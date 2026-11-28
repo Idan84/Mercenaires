@@ -40,8 +40,16 @@ const flush=()=>new Promise(resolve=>setTimeout(resolve,0));
 const current=()=>api.music.audio?.src||null;
 const THEME="assets/audio/blood-and-wages-theme.mp3",INTRO="assets/audio/intro.mp3";
 const ELFE_M="assets/audio/Filthy Velvet Theme Elfe Noir M.mp3",ELFE_F="assets/audio/Double Wages - Theme Elfe Noir F.mp3";
-assert.deepEqual(api.MUSIC_TRACKS.camp.map(t=>t.src),[THEME,INTRO,ELFE_M,ELFE_F],"au camp : le thème, l'intro, les deux thèmes des Elfes noirs");
-assert.deepEqual(api.MUSIC_TRACKS.camp.filter(t=>t.culture).map(t=>[t.culture,t.sexe]),[["Elfes noirs","M"],["Elfes noirs","F"]]);
+assert.deepEqual(api.MUSIC_TRACKS.camp.slice(0,4).map(t=>t.src),[THEME,INTRO,ELFE_M,ELFE_F],"au camp : le thème, l'intro, les deux thèmes des Elfes noirs, puis les autres cultures");
+// Les thèmes des cultures (Idan, 2026-11-16, puis 2026-11-28) : un par culture et par sexe, sous le nom exact de la culture
+// dans le jeu (celui du capitaine), jamais deux pour la même place.
+const themes=api.MUSIC_TRACKS.camp.filter(t=>t.culture);
+assert.deepEqual(themes.map(t=>[t.culture,t.sexe]),[["Elfes noirs","M"],["Elfes noirs","F"],["Elfes sylvains","M"],["Elfes sylvains","F"],
+  ["Cités libres","M"],["Cités libres","F"],["Terres des Deux Fleuves","M"],["Terres des Deux Fleuves","F"],["Royaumes du Soleil Levant","F"]]);
+const culturesDuJeu=JSON.parse(fs.readFileSync(path.join(root,"data/reference/cultures.json"),"utf8")).rows.map(r=>r.nom);
+for(const t of themes) assert.ok(culturesDuJeu.includes(t.culture),t.culture);
+assert.equal(new Set(themes.map(t=>t.culture+t.sexe)).size,themes.length);
+assert.ok(themes.every(t=>t.src.startsWith("assets/audio/")&&t.src.endsWith(".mp3")&&t.volume===0.6));
 
 (async()=>{
   // Menu : bloqué par le navigateur au chargement, débloqué au premier clic.
@@ -74,16 +82,17 @@ assert.deepEqual(api.MUSIC_TRACKS.camp.filter(t=>t.culture).map(t=>[t.culture,t.
   assert.equal(first.loop,false,"plusieurs morceaux au camp : chacun lance le suivant");
   await flush();
   assert.equal(first.paused,false);
-  // Puis au hasard, jamais deux fois le même de suite : 0 → le premier des autres, 0,99 → le dernier des autres.
+  // Puis au hasard, jamais deux fois le même de suite : 0 → le premier des autres, 0,99 → le dernier des autres (le thème
+  // Soleil levant F), 0,15 → le deuxième des dix autres (l'intro).
   rolls=[0]; first.finish();
   assert.equal(current(),THEME);
   assert.equal(api.music.audio.targetVolume,0.6,"chaque morceau à son volume");
   rolls=[0.99]; api.music.audio.finish();
-  assert.equal(current(),ELFE_F);
-  rolls=[0.5]; api.music.audio.finish();
+  assert.equal(current(),api.MUSIC_TRACKS.camp.at(-1).src);
+  rolls=[0.15]; api.music.audio.finish();
   assert.equal(current(),INTRO);
   assert.equal(api.music.audio.targetVolume,0.65);
-  for(let i=0;i<4;i++) for(const r of [0,0.3,0.6,0.99]){ rolls=[r]; assert.notEqual(api.nextTrack(api.MUSIC_TRACKS.camp,i),i,"jamais deux fois de suite"); }
+  for(let i=0;i<api.MUSIC_TRACKS.camp.length;i++) for(const r of [0,0.3,0.6,0.99]){ rolls=[r]; assert.notEqual(api.nextTrack(api.MUSIC_TRACKS.camp,i),i,"jamais deux fois de suite"); }
   // Un morceau qu'on a déjà quitté ne relance rien en finissant.
   const looped=api.music.audio;
   first.finish();
@@ -95,7 +104,7 @@ assert.deepEqual(api.MUSIC_TRACKS.camp.filter(t=>t.culture).map(t=>[t.culture,t.
   fakeDocument.body.dataset.campScene="tavern"; api.refreshMusic();
   assert.equal(current(),"assets/audio/tavern.mp3");
   assert.equal(api.music.audio.loop,true,"la Taverne : un seul morceau, en boucle");
-  // De retour au camp, le thème de la capitaine a déjà joué : le hasard (0 → le premier des quatre).
+  // De retour au camp, le thème de la capitaine a déjà joué : le hasard (0 → le premier de tous).
   rolls=[0]; fakeDocument.body.dataset.campScene="home"; api.refreshMusic();
   assert.equal(current(),THEME,"son thème n'est plus forcé en premier");
   screen="mission"; api.refreshMusic();
@@ -108,17 +117,27 @@ assert.deepEqual(api.MUSIC_TRACKS.camp.filter(t=>t.culture).map(t=>[t.culture,t.
   game.campaign={company:{captainId:7,roster:[{id:3,culture:"Elfes noirs",sex:"Femme"},{id:7,culture:"Elfes noirs",sex:"Homme"}]}};
   screen="camp"; api.refreshMusic();
   assert.equal(current(),ELFE_M,"un capitaine elfe noir : « Elfe noir M » en premier");
+  // Les thèmes déposés le 2026-11-28 : un capitaine elfe sylvain, une capitaine des Cités libres, chacun le sien en premier.
+  screen="home"; api.refreshMusic();
+  game.campaign={company:{captainId:2,roster:[{id:2,culture:"Elfes sylvains",sex:"Homme"}]}};
+  screen="camp"; api.refreshMusic();
+  assert.equal(current(),"assets/audio/Oh my sweet wood _ Theme Elfe Sylvain M.mp3","un capitaine elfe sylvain : « Elfe Sylvain M » en premier");
+  screen="home"; api.refreshMusic();
+  game.campaign={company:{captainId:4,roster:[{id:4,culture:"Cités libres",sex:"Femme"}]}};
+  screen="camp"; api.refreshMusic();
+  assert.equal(current(),"assets/audio/Dogaresse _ Theme Cites Libres F.mp3","une capitaine des Cités libres : « Cites Libres F » en premier");
   // Une autre culture (sans thème pour l'instant) : le hasard dès le premier morceau.
   screen="home"; api.refreshMusic();
   game.campaign={company:{captainId:1,roster:[{id:1,culture:"Nains des montagnes",sex:"Homme"}]}};
-  rolls=[0.3]; screen="camp"; api.refreshMusic();
+  rolls=[0.15]; screen="camp"; api.refreshMusic();
   assert.equal(current(),INTRO,"sans thème pour sa culture : au hasard");
   // Un fichier absent : on passe au suivant ; si aucun ne répond, on s'arrête au lieu de tourner en rond.
   rolls=[0]; api.music.audio.events.error();
   assert.equal(current(),THEME,"fichier absent : le suivant");
   const before=created.length;
-  for(let i=0;i<6;i++) api.music.audio.events.error();
-  assert.ok(created.length-before<=3,"tous absents : on s'arrête");
+  const n=api.MUSIC_TRACKS.camp.length;
+  for(let i=0;i<n+2;i++) api.music.audio.events.error();
+  assert.ok(created.length-before<=n-1,"tous absents : on s'arrête");
   screen="home"; api.refreshMusic();
 
   // Changement de lieu pendant le chargement : l'ancien morceau ne repart pas.

@@ -155,6 +155,12 @@ Un thème par culture et par sexe du capitaine (64 à terme ; Idan, 2026-11-16),
 
 - Elfes noirs, capitaine homme : `Filthy Velvet Theme Elfe Noir M.mp3`
 - Elfes noirs, capitaine femme : `Double Wages - Theme Elfe Noir F.mp3`
+- Elfes sylvains : `Oh my sweet wood _ Theme Elfe Sylvain M.mp3`, `Take your boot off _ Theme Elfe Sylvain F.mp3`
+- Cités libres : `Glorious Gold _ Theme Cites Libres M.mp3`, `Dogaresse _ Theme Cites Libres F.mp3`
+- Terres des Deux Fleuves : `Bring Me Dragons _ No master no chain _ Theme La terre des deux fleuves M.mp3`, `No master no chain _ Theme La terre des deux fleuves F.mp3`
+- Royaumes du Soleil Levant, capitaine femme : `Slaying monster bosses is so much fun! _ Theme Soleil levant F.mp3`
+
+Pas d'accent dans les noms de fichiers (2026-11-28) : FileZilla les envoyait dans l'encodage de Windows, et le navigateur ne retrouvait pas le fichier (« Cités » est devenu « Cites »).
 
 ## Netlify (abandonné)
 

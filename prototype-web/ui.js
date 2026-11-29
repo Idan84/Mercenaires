@@ -944,8 +944,9 @@ function evaluationContext(c){
 }
 // Son titre affiché : un seul tag (consolation comprise) devient son titre, avec la note du tag en infobulle (Idan,
 // 2026-11-24 : « S'il a un seul tag, son titre devient le tag » ; game-core/company-tags.js, titleTag) ; plusieurs : le
-// titre composé de ses tags (tagTitle) ; sans tags (pas d'intendant) : le titre calculé, au masculin pour tous (Idan,
-// 2026-11-15 : « garde au masculin (neutre) l'ensemble des titres »). {name, lines}.
+// titre composé de ses tags (tagTitle) ; sans tags (pas d'intendant) : pas de titre (Idan, 2026-11-29 : « Le titre doit être
+// le même partout. Donc le titre court se met partout », puis « pas de titre ; y'a pas beaucoup de cas où il n'y a pas
+// d'intendant »). {name, lines}, ou null.
 function characterTitle(c){
   const tags=typeof mercenaryTagList==="function"?mercenaryTagList(c):[];
   if(tags.length===1) return {name:tags[0].name,lines:tags[0].note?[tags[0].note]:[],tag:tags[0]};
@@ -953,10 +954,7 @@ function characterTitle(c){
   // les notes de ses tags en infobulle.
   const composed=tags.length>1&&typeof companyTagRules==="function"?companyTagRules()?.tagTitle?.(tags.map(t=>t.id)):null;
   if(composed?.name) return {name:composed.name,lines:composed.tags.map(t=>String(t.note||"").trim()).filter(Boolean),tags:composed.tags};
-  const rules=profileRules();
-  const context=evaluationContext(c);
-  const result=rules?.evaluate(c,context);
-  return result&&rules.composeTitle?.(c,result,context)||null;
+  return null;
 }
 function renderEvaluation(c){
   const copy=characterTitle(c);

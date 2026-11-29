@@ -259,7 +259,8 @@ l'équipe d'une mission…) et des titres plus drôles (historique, classement d
 - **Un seul tag devient le titre** (Idan, 2026-11-24 : « S'il a un seul tag, son titre devient le tag ») : un mercenaire
   qui n'a qu'un tag affiché, tag de consolation compris, porte ce tag comme titre, sur la fiche (la note du tag en
   infobulle), la fiche au survol et la fiche complète ; avec plusieurs tags, le titre composé (ci-dessous) ; aucun (sans
-  intendant), le titre calculé (doc 19). Le candidat aussi (« oui, candidats aussi ») : son titre suit les tags qu'il annonce en se vantant, et celui
+  intendant) : pas de titre (Idan, 2026-11-29 : « Le titre doit être le même partout », « pas de titre »), la Taverne
+  comprise (« pas encore de nom dans le métier »). Le candidat aussi (« oui, candidats aussi ») : son titre suit les tags qu'il annonce en se vantant, et celui
   que donne le tavernier, les tags sur ses estimations (`game-core/company-tags.js`, `titleTag`, `describedTags`).
 - **Plusieurs tags : un titre composé** (Idan, 2026-11-24 : « Construis la nouvelle structure multi tags pour les titres.
   Fais une passe des plus fréquents […] Faut juste pas que le titre soit trop long… l'objectif, c'est qu'il rentre sur
@@ -302,7 +303,7 @@ l'équipe d'une mission…) et des titres plus drôles (historique, classement d
   - **formes longues** quand il y a la place (Idan : « c'est parfait ! ») : Roc « solide comme un roc », Grosse brute
     « bâti comme une armoire », Cerveau sur pattes « étonnamment malin », Bolide « vif comme l'éclair », Insaisissable
     « glissant comme une anguille », Veinard « généralement veinard » ;
-  - l'infobulle de la fiche : les notes des tags du titre. Sans tags (sans intendant) : le titre calculé (doc 19). La
+  - l'infobulle de la fiche : les notes des tags du titre. Sans tags (sans intendant) : pas de titre (2026-11-29). La
     monture (« à cheval ») n'est plus ajoutée au titre tiré des tags.
   - **Banc d'essai** (3 200 recrues, équipement de départ et T4, compagnie à 1 et 5 étoiles) : 2 603 recrues à plusieurs
     tags à 1 étoile, 775 titres différents, aucun au-delà de 40 caractères ; les plus fréquents : Éclaireur à l'arbalète,

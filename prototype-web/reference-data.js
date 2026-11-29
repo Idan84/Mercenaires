@@ -90,7 +90,8 @@ const REFERENCE_FILES = {
   cultureColors: "culture-colors.json",
   cultureKits: "culture-kits.json",
   tagWorkshop: "tag-workshop.json",
-  tagConsolation: "tag-consolation.json"
+  tagConsolation: "tag-consolation.json",
+  tagTypes: "tag-types.json"
 };
 
 async function loadReferenceData(base = "/data/") {

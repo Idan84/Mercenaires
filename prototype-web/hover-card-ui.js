@@ -38,7 +38,9 @@ function originPhrase({people="",culture="",ascendance=""}={}){
 const HOVER_TAG_MAX=5;
 function hoverTagPlates(tags,max=HOVER_TAG_MAX){
   const extra=tags.length>max?tags.length-(max-1):0;
-  const plates=extra?[...tags.slice(0,max-1),{name:`${extra} autres rôles`,tone:"bleu",mission:false,more:true,hidden:tags.slice(max-1).map(tag=>tag.name)}]:tags.slice(0,max);
+  // La plaque « N autres rôles » garde les tags qu'elle cache : leurs noms (hidden) et les tags eux-mêmes (cache), qu'elle
+  // montre au survol (Idan, 2026-11-29).
+  const plates=extra?[...tags.slice(0,max-1),{name:`${extra} autres rôles`,type:"autre",more:true,hidden:tags.slice(max-1).map(tag=>tag.name),cache:tags.slice(max-1)}]:tags.slice(0,max);
   return plates.map((plate,i)=>{
     const row=i<3?0:1,inRow=row?plates.length-3:Math.min(3,plates.length),pos=row?i-3:i;
     return {...plate,col:1+(3-inRow)+2*pos};
@@ -56,9 +58,10 @@ function hoverTagFullName(parent,name){
 function mercenaryHoverData(c){
   const reference=game.referenceData||{};
   // Les tags (Idan, 2026-11-22 ; doc 20 §12 : « sur la fiche au survol, ça remplace les tags actuels ») : ceux de l'atelier
-  // des tags, calculés sur ce que l'intendant voit de lui (mercenaryTagList, ui.js), en bleu comme le rôle au combat ;
-  // déjà les plus précis (le plus bas de chaque branche).
-  const tags=(typeof mercenaryTagList==="function"?mercenaryTagList(c):[]).map(t=>({id:t.id,name:t.name,parent:t.parent,tone:"bleu",mission:false}));
+  // des tags, calculés sur ce que l'intendant voit de lui (mercenaryTagList, ui.js), dans la couleur de leur type (Idan,
+  // 2026-11-29 : magie, cac, tir, soin, autre ; data/reference/tag-types.json) ; déjà les plus précis (le plus bas de chaque
+  // branche).
+  const tags=(typeof mercenaryTagList==="function"?mercenaryTagList(c):[]).map(t=>({id:t.id,name:t.name,parent:t.parent,type:t.type||"autre"}));
   for(const tag of tags){
     if(tags.filter(other=>other.name===tag.name).length>1&&tag.parent) tag.fullName=hoverTagFullName(tag.parent,tag.name);
   }
@@ -341,6 +344,14 @@ function hoverHearts(filled){
 //   tavernier à la place des cœurs), bonus et salary (sa demande, puis la négociation ; la ligne Salaire n'existe que sur
 //   la fiche du candidat).
 const hoverUnknown=`<span class="hc-unknown">?</span>`;
+// Le type d'un tag par son nom (un candidat : on n'a que ses noms) : sa branche dans l'arbre de l'atelier des tags
+// (game-core/tag-engine.js, typeDuNom) ; un tag de consolation, ou sans atelier : autre.
+function hoverTagType(name){
+  const tree=typeof companyTagRules==="function"?companyTagRules()?.tree:null;
+  return tree?.typeDuNom?tree.typeDuNom(name,game.referenceData?.tagTypes):"autre";
+}
+// Une plaque de tag (Idan, 2026-11-29) : le contour à part (son ombre ne touche pas le texte), le nom sur deux lignes au plus.
+const hoverTagInner=name=>`<i class="hc-tag-contour" aria-hidden="true"></i><span>${esc(name)}</span>`;
 function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=null,affinityWord=null,knownTags=null,tagSource=null}={}){
   const d=mercenaryHoverData(c);
   const hidden=key=>Boolean(unknown&&unknown.has(key));
@@ -348,7 +359,7 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
   if(title!=null) d.title=title;
   // Les tags d'un candidat, tels qu'on les a appris (tavern-ui.js : lui, le tavernier ou l'intendant) ; tagSource, d'où ils
   // viennent, au survol des plaques.
-  if(knownTags!=null) d.tags=knownTags.map(name=>({name,tone:"bleu",mission:false}));
+  if(knownTags!=null) d.tags=knownTags.map(name=>({name,type:hoverTagType(name)}));
   const frame=hoverCultureFrame(d.culture);
   // Le nom en grand (Idan, 2026-11-15 : « on reste pour que 20 caractères rentrent dans le cartouche. On réduira auto pour
   // les noms plus longs ») : sa taille (styles.css) laisse tenir les noms de 20 caractères les plus larges ; au-delà, il
@@ -376,7 +387,9 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
     :rows.length?`<div class="hc-magic"><div class="hc-schools" style="--n:${rows[0].length}">${rows.map(row=>`<div class="hc-schools-row">${row.map(school).join("")}</div>`).join("")}</div></div>`:"";
   const steed=showSteed?hoverMountPortrait(d.mount):"";
   const foot=magic||steed?`<i class="hc-fente hc-fente--h" aria-hidden="true"></i><div class="hc-foot${magic&&steed?" is-2":""}">${magic}${magic&&steed?`<i class="hc-fente" aria-hidden="true"></i>`:""}${steed}</div>`:"";
-  const tags=hidden("tags")?`<li class="hc-tag hc-tag--bleu is-more hc-tag--unknown" style="grid-column:3/span 2">?</li>`:hoverTagPlates(d.tags).map(tag=>`<li class="hc-tag hc-tag--${esc(tag.tone)}${tag.mission?" is-mission":""}${tag.more?" is-more":""}" style="grid-column:${tag.col}/span 2"${tag.more?` title="${esc((tagSource?tagSource+" : ":"")+tag.hidden.join(", "))}"`:tagSource?` title="${esc(tagSource)}"`:""}>${esc(tag.name)}</li>`).join("");
+  // Les tags : la plaque de leur type ; « N autres rôles » montre au survol, sur un petit parchemin, les tags qu'elle cache,
+  // dans leur forme normale (Idan, 2026-11-29 : « pour qu'on comprenne bien »).
+  const tags=hidden("tags")?`<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:3/span 2">${hoverTagInner("?")}</li>`:hoverTagPlates(d.tags).map(tag=>`<li class="hc-tag hc-tag--${esc(tag.type||"autre")}${tag.more?" is-more":""}" style="grid-column:${tag.col}/span 2"${tagSource?` title="${esc(tagSource)}"`:""}>${hoverTagInner(tag.name)}${tag.more?`<ul class="hc-tag-autres">${tag.cache.map(t=>`<li class="hc-tag hc-tag--${esc(t.type||"autre")}">${hoverTagInner(t.name)}</li>`).join("")}</ul>`:""}</li>`).join("");
   return `<article class="hover-card${frame.cadre.survol?" hover-card--atelier":""}" data-culture="${esc(frame.key)}"${frame.kit?` data-kit="${esc(frame.kit.cle)}"${frame.kit.fiche.nom==="or"?' data-kit-nom="or"':""}`:""} style='${frame.vars};--hc-name-fit:${nameFit.toFixed(3)}' aria-label="${esc(d.name)}">
     <div class="hc-portrait">${renderAvatar(c,{variant:"detail",kind:"full"})}</div>
     <header class="hc-banner"><h3>${esc(d.name)}</h3>${d.title||hidden("title")?`<p class="hc-title"><i class="hc-orn hc-orn--l" aria-hidden="true"></i><span>${esc(hidden("title")?"?":d.title)}</span><i class="hc-orn hc-orn--r" aria-hidden="true"></i></p>`:""}</header>

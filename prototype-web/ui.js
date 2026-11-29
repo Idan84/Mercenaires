@@ -1705,7 +1705,9 @@ function mercenaryTagLists(list, ctx = companyTagContext()) {
     const member = ctx.members.includes(c) ? c : ctx.members.find(m => c?.id != null && m.id === c.id);
     if (!member) { out.set(c, []); continue; }
     out.set(c, ctx.rules.tagsOf(member, ctx).affiches.map(t => ({id: t.id, name: t.nom.trim(), note: String(t.note || "").trim(),
-      parent: t.parents.length ? ctx.rules.tree.nomTag(t.parents[0]).trim() : ""})));
+      parent: t.parents.length ? ctx.rules.tree.nomTag(t.parents[0]).trim() : "",
+      // Son type sur les fiches (Idan, 2026-11-29 ; data/reference/tag-types.json).
+      type: ctx.rules.tree.typeDe ? ctx.rules.tree.typeDe(t.id, game.referenceData?.tagTypes) : "autre"})));
   }
   return out;
 }

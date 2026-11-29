@@ -3099,21 +3099,34 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
    « Dans la couleur de la culture, on pose ça pour séparer avant les tags » ; planche d'Idan, tracée par
    scripts/build-hover-separators.sh), avec l'ombre de la phrase d'origine. */
 .hc-sep{display:block;justify-self:center;width:146px;height:34px;margin:8px 0 5px;background:var(--hc-culture,var(--encre));-webkit-mask:url("assets/fiche/separateurs/couronne.svg") center/contain no-repeat;mask:url("assets/fiche/separateurs/couronne.svg") center/contain no-repeat;filter:drop-shadow(0 1px 1.5px rgba(40,22,8,.3))}
-/* Les tags : plaques biseautées, bord d'argent ; celle de la mission, bord d'or. Au plus cinq, en quinconce : trois en haut,
-   deux décalés dessous (hoverTagPlates : chaque plaque prend 2 colonnes sur 6). */
+/* Les tags : au plus cinq, en quinconce : trois en haut, deux décalés dessous (hoverTagPlates : chaque plaque prend 2 colonnes
+   sur 6). */
 .hc-tags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 6px;margin:0;padding:0;list-style:none}
-.hc-tag{--hex:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-height:32px;box-sizing:border-box;padding:4px 14px 5px;clip-path:var(--hex);background:linear-gradient(#f4f1ec,#9da2a7 40%,#5d6267 60%,#b9bdc1);text-align:center;font:600 15px/1.08 var(--police-texte);color:#f4f1ec;text-shadow:0 1px 1px rgba(0,0,0,.65)}
-.hc-tag::before{content:"";position:absolute;inset:2px;z-index:-1;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%,0 50%);background:linear-gradient(var(--t1),var(--t2))}
-.hc-tag--rouge{--t1:#8b2f25;--t2:#521719}
-.hc-tag--vert{--t1:#2f6b3b;--t2:#1b3a21}
-.hc-tag--bleu{--t1:#38598c;--t2:#1b2f52}
-.hc-tag.is-mission{--t1:#64492e;--t2:#3b2a1b;background:linear-gradient(#fff3cf,#e0a95a 40%,#8a6120 62%,#f0c77f);color:#ffe1ac}
-/* Un tag allumé : la plaque pleine ci-dessus (les tags n'ont plus de niveau, Idan, 2026-11-20). La plaque « N autres
-   rôles » a le contour seul (Idan, 2026-11-16) : un contour de 2 px dans la couleur du tag autour du parchemin, le texte
-   dans la couleur foncée du tag. */
-.hc-tag.is-more{background:none;color:var(--t2);text-shadow:0 1px 0 rgba(255,250,236,.55)}
-.hc-tag.is-more::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--t1),var(--t2));clip-path:polygon(evenodd,12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%,12px 0,13px 2px,calc(100% - 13px) 2px,calc(100% - 2px) 50%,calc(100% - 13px) calc(100% - 2px),13px calc(100% - 2px),2px 50%,13px 2px)}
+/* Les plaques (Idan, 2026-11-29, la D2 ter de la fiche mercenaire) : la couleur de leur type (data/reference/tag-types.json ;
+   CAC et Tank bleu, tir vert, magie violet comme les domaines du combat, soin doré, autre brun) en contour vif, un voile
+   léger dessous et le texte dans le ton foncé du type ; l'ombre portée sur le contour seul (un élément à part,
+   .hc-tag-contour : posée sur un élément découpé, elle serait découpée avec lui). Toujours la hauteur de deux lignes, à une
+   seule taille ; au-delà, le nom est coupé (les noms trop longs se raccourcissent dans l'atelier des tags). « N autres
+   rôles » : le contour seul, sans ombre ; au survol, un petit parchemin avec les tags qu'elle cache, dans leur forme normale
+   (« pour qu'on comprenne bien »), deux par rangée, centré sur les tags (la plaque « N autres rôles » est toujours la
+   cinquième, décalée d'une demi-plaque à droite : left -25 % la ramène au milieu), pour rester dans la page. */
+.hc-tag{--vif:#9a8770;--fonce:color-mix(in srgb,var(--vif) 55%,#2c1b10);position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;height:42px;box-sizing:border-box;padding:4px 15px 5px;text-align:center;font:700 15px/1.08 var(--police-texte);color:var(--fonce)}
+.hc-tag>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;text-wrap:balance}
+.hc-tag::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--vif) 18%,transparent);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.hc-tag-contour{position:absolute;inset:0;z-index:-1;filter:drop-shadow(0 2px 1.5px rgba(40,25,10,.7))}
+.hc-tag-contour::before{content:"";position:absolute;inset:0;background:var(--vif);clip-path:polygon(evenodd,12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%,12px 0,13px 1.5px,calc(100% - 13px) 1.5px,calc(100% - 1.75px) 50%,calc(100% - 13px) calc(100% - 1.5px),13px calc(100% - 1.5px),1.75px 50%,13px 1.5px)}
+.hc-tag--cac{--vif:#5fa0d8}
+.hc-tag--tir{--vif:#6cc25a}
+.hc-tag--magie{--vif:#a97be6}
+.hc-tag--soin{--vif:#e6c470}
+.hc-tag--autre{--vif:#9a8770}
+.hc-tag.is-more{font-weight:600;cursor:help}
 .hc-tag.is-more::before{opacity:0}
+.hc-tag.is-more>.hc-tag-contour{filter:none}
+.hc-tag-autres{display:none;position:absolute;left:-25%;bottom:calc(100% + 5px);translate:-50% 0;z-index:5;width:max-content;max-width:392px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:8px 6px;
+  border:23px solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / 23px / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
+.hc-tag.is-more:hover>.hc-tag-autres{display:flex}
+.hc-tag-autres>.hc-tag{flex:0 0 163px;width:163px;font-weight:700}
 /* L'équipement en trois colonnes égales (Idan, 2026-11-16) : les armes du set 1, celles du set 2, l'armure ; les noms seuls
    (sans « Set 1 », « Set 2 » ni « Armure »), sur la même ligne. Entre les colonnes, et entre les écoles de magie, la fente
    du parchemin (Idan : « Oui »). */

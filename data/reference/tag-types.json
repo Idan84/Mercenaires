@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "name": "Types de tags",
+  "purpose": "Le type d'un tag sur les fiches (Idan, 2026-11-29 : « magie / cac / tir / soin / autre » ; « Tank avec CAC ») : la couleur de sa plaque. Un tag prend le type de la première branche de l'atelier des tags qui le contient, dans l'ordre des lignes (un soigneur par la magie est d'abord un soigneur) ; hors de ces branches, et pour les tags de consolation : autre (game-core/tag-engine.js, typeDe).",
+  "rows": [
+    {"type": "soin", "groupe": "soin", "nom": "Soigneur"},
+    {"type": "magie", "groupe": "magie", "nom": "Magie"},
+    {"type": "tir", "groupe": "z2qn61fz", "nom": "Tireur"},
+    {"type": "cac", "groupe": "degats", "nom": "CAC"},
+    {"type": "cac", "groupe": "protection", "nom": "Tank"}
+  ],
+  "defaut": "autre"
+}

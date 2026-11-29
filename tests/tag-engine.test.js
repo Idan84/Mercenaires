@@ -355,4 +355,22 @@ assert.ok(tireurs>0,"des tireurs parmi les recrues à 1 étoile");
   assert.ok("compagnie.max.aura.courage" in E.withCompany(vm,[cap],3),"la plus forte aura de la compagnie");
 }
 
+// Le type d'un tag sur les fiches (data/reference/tag-types.json ; Idan, 2026-11-29) : sa branche, le soin d'abord, Tank avec
+// CAC, le reste « autre » ; un nom inconnu (un tag de consolation) aussi.
+{
+  const types=JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname,"..","data","reference","tag-types.json"),"utf8"));
+  const atelier=E.createTagTree(E.clean(JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname,"..","data","reference","tag-workshop.json"),"utf8"))));
+  const t=nom=>atelier.typeDuNom(nom,types);
+  assert.equal(t("Illusionniste"),"magie");
+  assert.equal(t("Archer"),"tir");
+  assert.equal(t("Chevalier"),"cac");
+  assert.equal(t("Boîte de conserve"),"cac","Tank avec CAC");
+  assert.equal(t("Soigneur reconnu"),"soin","un soigneur par la magie est d'abord un soigneur");
+  assert.equal(t("Aumônier de guerre"),"soin");
+  assert.equal(t("Grosse Brute"),"autre");
+  assert.equal(t("Contrôleur du terrain"),"autre");
+  assert.equal(t("Mercenaire intérimaire"),"autre","un tag de consolation n'est pas dans l'atelier");
+  assert.equal(atelier.typeDe("degats-a-distance",types),"tir","par l'identifiant (Archer)");
+}
+
 console.log("tag-engine tests ok ("+recrues.length+" recrues, "+donnees.tests.length+" tests, "+tireurs+" tireurs à 1★)");

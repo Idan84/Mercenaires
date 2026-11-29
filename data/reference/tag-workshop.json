@@ -685,7 +685,7 @@
    "groupe": false,
    "id": "6n4899ab",
    "inactif": false,
-   "nom": "Grand Maître du soin",
+   "nom": "Faiseur de miracles",
    "note": "Le soin sous toutes ses formes, au plus haut niveau. Tant qu'il est là, la mort doit prendre un ticket.",
    "parents": [
     "5av4i928",
@@ -705,7 +705,7 @@
    "groupe": false,
    "id": "ehfdxqs9",
    "inactif": false,
-   "nom": "Grand soigneur dans la durée",
+   "nom": "Guérisseur",
    "note": "Des soins puissants et fiables qui agissent longtemps. Il soigne les blessures avant même qu'elles saignent.",
    "parents": [
     "soin-duree"
@@ -756,7 +756,7 @@
    "groupe": false,
    "id": "tnvt6pos",
    "inactif": false,
-   "nom": "Un hôpital sur le champ de bataille",
+   "nom": "Hôpital ambulant",
    "note": "Il soigne beaucoup, bien et vite. À lui seul, une infirmerie de campagne.",
    "parents": [
     "lyfdowvc"
@@ -1068,7 +1068,7 @@
    "groupe": false,
    "id": "siksg1ll",
    "inactif": false,
-   "nom": "Enfant de Cruxor Limortel",
+   "nom": "Enfant de Cruxor",
    "note": "Bouclier, armure lourde, riposte à chaque coup, et il refuse de mourir. Cruxor Limortel aurait été fier.",
    "parents": [
     "qg7xl92m",
@@ -1173,7 +1173,7 @@
    "groupe": false,
    "id": "sxp05nhd",
    "inactif": false,
-   "nom": "Maître du champ de bataille",
+   "nom": "Maître du terrain",
    "note": "Il maîtrise de nombreux sorts de terrain et peut les lancer souvent. Il redessine la carte à sa guise.",
    "parents": [
     "ypsqnotc"
@@ -1242,7 +1242,7 @@
    "groupe": false,
    "id": "6mdxudep",
    "inactif": false,
-   "nom": "Poseur de pièges émérite",
+   "nom": "Maître trappeur",
    "note": "Un poseur de pièges redoutable. Le sol devient son meilleur allié.",
    "parents": [
     "yt48k9y9"
@@ -1329,7 +1329,7 @@
    "groupe": false,
    "id": "x5vamdd5",
    "inactif": false,
-   "nom": "Grand maître du contrôle et de l'information",
+   "nom": "Maître espion",
    "note": "Il voit tout avant tout le monde et modèle le terrain à sa guise. La bataille est gagnée avant de commencer.",
    "parents": [
     "yanyx0p4",
@@ -1381,7 +1381,7 @@
    "groupe": false,
    "id": "ecole-eau",
    "inactif": false,
-   "nom": "Apprenti mage de l'eau",
+   "nom": "Apprenti hydromage",
    "note": "Il connaît quelques sorts de l'Eau et les lance sans trop se mouiller.",
    "parents": [
     "c3w01hat"
@@ -1483,7 +1483,7 @@
    "groupe": false,
    "id": "ecole-foudre",
    "inactif": false,
-   "nom": "Apprenti mage de la foudre",
+   "nom": "Apprenti foudroyeur",
    "note": "Il connaît quelques sorts de la Foudre et les lance sans finir les cheveux dressés.",
    "parents": [
     "c3w01hat"
@@ -1568,7 +1568,7 @@
    "groupe": false,
    "id": "nm0qhghl",
    "inactif": false,
-   "nom": "Créateur de mondes parallèles",
+   "nom": "Maître illusionniste",
    "note": "Un maître de l'Illusion, au vaste répertoire. Ce que vous voyez est peut-être vrai. Peut-être.",
    "parents": [
     "ltrdb20m"
@@ -1789,7 +1789,7 @@
    "groupe": false,
    "id": "ecole-vie",
    "inactif": false,
-   "nom": "Apprenti mage de la vie",
+   "nom": "Apprenti mage de vie",
    "note": "Il connaît quelques sorts de la Vie et les lance correctement.",
    "parents": [
     "c3w01hat"
@@ -2080,7 +2080,7 @@
    "groupe": false,
    "id": "o969o3js",
    "inactif": false,
-   "nom": "Grand maître du combat à distance",
+   "nom": "Tireur légendaire",
    "note": "Précis, discret, rapide et mobile : tout ce qu'un tireur peut rêver d'être, en une seule personne.",
    "parents": [
     "vhl8stgh",
@@ -2567,7 +2567,7 @@
    "groupe": false,
    "id": "8za94vzc",
    "inactif": false,
-   "nom": "Grand soigneur des masses",
+   "nom": "Grand guérisseur",
    "note": "Des soins de groupe puissants et fiables, qu'il peut lancer souvent. Toute la ligne se relève.",
    "parents": [
     "soin-de-zone"
@@ -2638,7 +2638,7 @@
    "groupe": false,
    "id": "chevalier-leg-contre",
    "inactif": false,
-   "nom": "Chevalier légendaire de contre",
+   "nom": "Légende du contre",
    "note": "Une charge légendaire, un bouclier, une armure lourde et une riposte pour chaque coup. Le chevalier ultime.",
    "parents": [
     "chevalier-leg",

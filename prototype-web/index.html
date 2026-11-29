@@ -526,6 +526,8 @@
       <nav id="dialog-tabs" class="sheet-tabs" role="tablist" aria-label="Fiche du mercenaire"></nav>
     </div>
     <div id="dialog-content" role="tabpanel"></div>
+    <!-- La fiche complète d'après la bible (full-sheet-ui.js) : par-dessus la fiche classique, dont elle garde la fenêtre. -->
+    <div id="fiche-complete" class="fiche-complete" role="region" tabindex="-1" autofocus></div>
   </dialog>
   <!-- Le Défi du capitaine (Idan, 2026-11-09 : « On va la faire gladiateur ! ») : le verdict après la victoire. -->
   <dialog id="duel-verdict-dialog" class="talk-dialog duel-verdict-dialog" aria-labelledby="duel-verdict-title">
@@ -708,6 +710,8 @@
   <script src="day-news-ui.js"></script>
   <script src="contract-ui.js"></script>
   <script src="hover-card-ui.js"></script>
+  <script src="vendor/mustache.min.js"></script>
+  <script src="full-sheet-view.js"></script>
   <script src="full-sheet-ui.js"></script>
   <script src="camp-buildings-ui.js"></script>
   <script src="quartermaster-ui.js"></script>

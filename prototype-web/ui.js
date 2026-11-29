@@ -1723,6 +1723,8 @@ function renderSheet() {
   ).join("");
   $("dialog-content").innerHTML = renderSheetTab(c, tab);
   $("dialog-content").setAttribute("aria-label", tabs.find(([key]) => key === tab)[1]);
+  // La fiche complète d'après la bible (full-sheet-ui.js), par-dessus : la fiche classique reste dessous, pour ses onglets.
+  if (typeof renderFicheComplete === "function") renderFicheComplete(c);
 }
 
 // Ordre de passage d'une fiche à l'autre (Idan, 2026-10-24) : le capitaine, puis les mercenaires dans l'ordre
@@ -1919,7 +1921,9 @@ async function init() {
     $("dialog-name").addEventListener("click", event => { if (event.target.closest("[data-rename='member']")) renameSheetCharacter(); });
     // Flèches du clavier : fiche précédente ou suivante, hors champ de saisie.
     $("character-dialog").addEventListener("keydown", event => {
-      if (!["ArrowLeft","ArrowRight"].includes(event.key) || event.target.closest?.("input,select,textarea")) return;
+      // (Le champ peut être dans un bloc de la fiche complète, dans sa bulle : on regarde ce qui a vraiment le clavier.)
+      const target = event.composedPath?.()[0] || event.target;
+      if (!["ArrowLeft","ArrowRight"].includes(event.key) || target.closest?.("input,select,textarea")) return;
       event.preventDefault();
       stepSheet(event.key === "ArrowLeft" ? -1 : 1);
     });

@@ -1,0 +1,290 @@
+{
+ "schema_version": 1,
+ "name": "fiche-complete",
+ "description": "La fiche complète du mercenaire, recopiée de la bible (l’artefact « Contenu de la fiche mercenaire » d’Idan) par scripts/build-fiche-complete.js : ne pas modifier à la main, refaire l’export. Le gabarit (toile 3840 × 2160), les onglets dans leur ordre, les blocs posés (zone, x, y, w, h en px de la toile ; onglet « * » : visible partout), le rendu de chaque bloc (CSS, HTML Mustache, textes), le CSS commun, les petites images de la page (étoiles, cœurs) et le cuir par culture. Affichée par prototype-web/full-sheet-ui.js.",
+ "gabarit": {
+  "carte": {
+   "haut": 370,
+   "largeur": 3100,
+   "hauteur": 1300,
+   "bordure": 24,
+   "ecart": 12
+  },
+  "barre": 170,
+  "gauche": 747,
+  "carre": {
+   "taille": 747,
+   "marge": 0
+  },
+  "contenu": 60,
+  "pied": 0,
+  "bouton": {
+   "largeur": 360,
+   "hauteur": 96,
+   "marge": 48
+  },
+  "debord": 60
+ },
+ "onglets": [
+  {
+   "id": "profil",
+   "nom": "En bref - Onglet par défaut",
+   "court": "En bref"
+  },
+  {
+   "id": "equipement",
+   "nom": "Équipement",
+   "court": "Équipement"
+  },
+  {
+   "id": "magie",
+   "nom": "Magie",
+   "court": "Magie"
+  },
+  {
+   "id": "caracs",
+   "nom": "Caractéristiques & Compétences",
+   "court": "Compétences"
+  },
+  {
+   "id": "monture",
+   "nom": "Monture",
+   "court": "Monture"
+  },
+  {
+   "id": "evolution",
+   "nom": "Évolution",
+   "court": "Évolution"
+  },
+  {
+   "id": "contrat",
+   "nom": "Contrat et postes & Camp",
+   "court": "Contrat"
+  },
+  {
+   "id": "historique",
+   "nom": "Historique",
+   "court": "Historique"
+  },
+  {
+   "id": "m6bq9cv5r4sghkfvzg20",
+   "nom": "Menu de discussion",
+   "court": "Discussions",
+   "barre": false
+  }
+ ],
+ "ouvert": "profil",
+ "blocs": [
+  {
+   "id": "b-bande",
+   "zone": "contenu",
+   "x": 60,
+   "y": 136,
+   "w": 1464,
+   "h": 344,
+   "onglet": "profil"
+  },
+  {
+   "id": "b-equipement",
+   "zone": "contenu",
+   "x": 60,
+   "y": 484,
+   "w": 720,
+   "h": 572,
+   "onglet": "profil"
+  },
+  {
+   "id": "b-magie",
+   "zone": "contenu",
+   "x": 794,
+   "y": 484,
+   "w": 730,
+   "h": 310,
+   "onglet": "profil"
+  },
+  {
+   "id": "b-progres",
+   "zone": "contenu",
+   "x": 794,
+   "y": 794,
+   "w": 730,
+   "h": 262,
+   "onglet": "profil"
+  },
+  {
+   "id": "etat",
+   "zone": "portrait",
+   "x": 24,
+   "y": 639,
+   "w": 699,
+   "h": 72,
+   "onglet": "*"
+  },
+  {
+   "id": "nav",
+   "zone": "barre",
+   "x": 44,
+   "y": 0,
+   "w": 200,
+   "h": 170,
+   "onglet": "*"
+  },
+  {
+   "id": "nom",
+   "zone": "barre",
+   "x": 268,
+   "y": 0,
+   "w": 1046,
+   "h": 118,
+   "onglet": "*"
+  },
+  {
+   "id": "t-tags",
+   "zone": "pictos",
+   "x": 32,
+   "y": 14,
+   "w": 683,
+   "h": 470,
+   "onglet": "*"
+  },
+  {
+   "id": "titre",
+   "zone": "barre",
+   "x": 268,
+   "y": 100,
+   "w": 1046,
+   "h": 68,
+   "onglet": "*"
+  },
+  {
+   "id": "v-discuter",
+   "zone": "pied",
+   "x": 150,
+   "y": 930,
+   "w": 400,
+   "h": 120,
+   "onglet": "*"
+  },
+  {
+   "id": "v-onglets",
+   "zone": "contenu",
+   "x": 72,
+   "y": 20,
+   "w": 1452,
+   "h": 128,
+   "onglet": "*"
+  }
+ ],
+ "rendus": {
+  "b-bande": {
+   "css": "/* La bande « En bref » (Idan, 2026-11-29, la maquette de Chatty) : le cadre octogonal du kit, ses pans obliques allongés de moitié\n   (kit/cadre-bande.webp, fabriqué depuis kit/cadre-large.webp ; Idan : « pas la même forme que les boutons »), une ombre\n   portée ; dedans\n   une bande de velours brun sombre avec les quatre étiquettes en capitales de la charte (Cinzel), puis quatre colonnes séparées\n   d'un filet : les pictos d'origine, les étoiles et la phrase de réputation, les cœurs et la phrase d'affinité, le salaire\n   journalier (la pièce d'or du jeu, le montant, la flèche vers l'onglet Contrat). Le bloc a 24 px de plus que la bande, en\n   bas : la place de l'ombre portée (un bloc coupe ce qui dépasse). */\n.carte{overflow:visible}\n.bande{position:absolute;inset:0 0 24px;isolation:isolate;display:grid;grid-template-columns:344fr 364fr 427fr auto;grid-template-rows:56px 1fr;\n  padding:28px 30px 26px;margin:0;filter:drop-shadow(0 12px 14px rgba(30,18,6,.5))}\n.bande::after{content:\"\";position:absolute;inset:0;z-index:2;pointer-events:none;border:92px solid transparent;\n  border-image:url(\"assets/kit/cadres/cadre-bande.webp\") 122 / 92px / 0 stretch}\n.bande::before{content:\"\";position:absolute;inset:15px;z-index:-1;\n  clip-path:polygon(65px 0,calc(100% - 65px) 0,100% 65px,100% calc(100% - 65px),calc(100% - 65px) 100%,65px 100%,0 calc(100% - 65px),0 65px);\n  background:linear-gradient(180deg,#4a3020 0,#2d1b0f 69px,rgba(70,45,20,.55) 69px,rgba(70,45,20,0) 75px),\n    radial-gradient(90% 120% at 50% 40%,rgba(255,250,236,.62),rgba(255,246,226,.35)) ,#efe2c6}\n.tete{display:contents}\n.tete>span{display:flex;align-items:center;justify-content:center;position:relative;\n  font:600 27px/1 var(--police-titre);letter-spacing:.12em;text-transform:uppercase;color:#ecdcba;text-shadow:0 2px 2px rgba(0,0,0,.7)}\n.tete>span+span::before{content:\"\";position:absolute;left:0;top:16px;bottom:16px;width:2px;background:linear-gradient(180deg,transparent,#a88a5c 25%,#a88a5c 75%,transparent)}\n.col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:6px 12px 0;position:relative;min-width:0;text-align:center}\n.col+.col::before{content:\"\";position:absolute;left:0;top:14px;bottom:4px;width:2px;background:linear-gradient(180deg,transparent,#b8986c 18%,#b8986c 82%,transparent)}\n.pictos{display:flex;align-items:center;gap:16px}\n.picto{display:block;width:96px;height:96px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}\nimg.picto{scale:var(--picto-s,1) calc(var(--picto-s,1) * var(--picto-sy,1));translate:0 var(--picto-dy,0)}\n.goutte{position:relative}\n.goutte>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}\n.etoiles{display:flex;gap:6px}.etoiles .etoile{width:52px;height:52px}\n.coeurs{display:flex;gap:7px}.coeurs .coeur{width:34px;height:34px}\n.phrase{margin:0;max-width:340px;font:italic 500 27px/1.32 var(--police-texte);color:#2a1d12;text-wrap:balance}\n.col--affinite .phrase{font-size:26px}\n.col--salaire{flex-direction:row;gap:14px;padding:6px 18px 0}\n.or{width:72px;height:auto;filter:drop-shadow(0 3px 3px rgba(60,35,10,.45))}\n.montant{font:700 46px/1 var(--police-texte);color:#2a1d12;white-space:nowrap}\n.montant small{margin-left:10px;font:600 28px/1 var(--police-titre);letter-spacing:.06em}\n.chevron{font:700 44px/1 var(--police-texte);color:#6b4a2a;margin-left:2px;margin-top:-4px}",
+   "html": "<section class=\"bande\"><div class=\"tete\"><span>{{t.origines}}</span><span>{{t.reputation}}</span><span>{{t.affinite}}</span><span>{{t.salaire}}</span></div>\n<div class=\"col col--origines\"><div class=\"pictos\">{{#pictos}}{{#goutte}}<span class=\"picto goutte\" title=\"{{nom}}\"><img src=\"assets/pictos/goutte-rubis.webp\" alt=\"\"><img src=\"{{src}}\" alt=\"{{nom}}\"></span>{{/goutte}}{{^goutte}}<img class=\"picto\" src=\"{{src}}\" alt=\"{{nom}}\" title=\"{{nom}}\" style=\"{{optique}}\">{{/goutte}}{{/pictos}}</div></div>\n<div class=\"col col--reputation\"><div class=\"etoiles\" role=\"img\" aria-label=\"{{reputation.niveau}}\">{{#reputation.liste}}<i class=\"etoile{{#plein}} etoile--{{metal}}{{/plein}}\"></i>{{/reputation.liste}}</div><p class=\"phrase\">{{reputation.phrase}}</p></div>\n<div class=\"col col--affinite\">{{#affinite}}<div class=\"coeurs\" role=\"img\" aria-label=\"{{coeurs}} cœurs sur 10\">{{#liste}}<i class=\"coeur{{#plein}} coeur--plein{{/plein}}\"></i>{{/liste}}</div><p class=\"phrase\">{{phrase}}</p>{{/affinite}}</div>\n<div class=\"col col--salaire\" title=\"{{t.salaire_detail}}\"><img class=\"or\" src=\"assets/hud/picto-or.webp\" alt=\"\"><span class=\"montant\">{{salaire_txt}}<small>{{t.unite}}</small></span><span class=\"chevron\" aria-hidden=\"true\">›</span></div></section>",
+   "textes": {
+    "affinite": "Affinité avec vous",
+    "origines": "Origines",
+    "reputation": "Réputation",
+    "salaire": "Salaire",
+    "salaire_detail": "Salaire journalier : voir l'onglet Contrat",
+    "unite": "PO"
+   }
+  },
+  "b-equipement": {
+   "css": "/* L'équipement (Idan, 2026-11-29, la maquette de Chatty) : la bascule des deux sets (le nom de l'arme principale de chacun, sans\n   « Set 1 / Set 2 » ; Idan : « le nom de l'arme suffit »),\n   les deux mains du set ouvert (une arme à deux mains se répète, estompée, dans la seconde), la monture, puis les objets\n   portés : l'armure et les quatre autres de plus haute valeur. Les cases sont celles de l'inventaire du jeu (fond noir,\n   cadre du tier en mode écran). Un filet sépare cette colonne de la suivante. */\n.titre{display:flex;align-items:center;gap:22px;margin:0;font:700 53px/1 var(--police-texte);color:#2a1d12;-webkit-text-stroke:.4px currentColor}\n.titre .fl{display:block;height:36px;width:auto;translate:0 9px;filter:drop-shadow(0 2px 2px rgba(60,35,10,.45))}\n.bascule{--rb:32px;position:relative;isolation:isolate;display:flex;align-items:stretch;padding:7px 8px;margin:0}\n.bascule::before{content:\"\";position:absolute;inset:3px;z-index:-1;border-radius:999px;background:rgba(255,249,236,.5);box-shadow:inset 0 2px 3px rgba(90,60,25,.18)}\n.bascule::after{content:\"\";position:absolute;inset:0;z-index:2;pointer-events:none;border:var(--rb) solid transparent;\n  border-image:url(\"assets/kit/cadres/anneau.webp\") 299 296 300 296 / var(--rb) / 0 stretch;filter:drop-shadow(0 1px 1px rgba(60,35,10,.3))}\n.bascule label{flex:1 1 0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 18px;white-space:nowrap;\n  font:700 31px/1 var(--police-texte);color:#2a1d12;cursor:pointer;pointer-events:auto;z-index:1}\n.bascule label::before{content:\"\";position:absolute;inset:0;z-index:-1;opacity:0;border-radius:12px;\n  background:radial-gradient(120% 90% at 50% 20%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#4b311f,#2b1a0e);\n  box-shadow:inset 0 1px 0 rgba(255,230,190,.15),0 1px 2px rgba(40,24,10,.35)}\n.bascule label:first-of-type::before{border-radius:999px 12px 12px 999px}\n.bascule label:last-of-type::before{border-radius:12px 999px 999px 12px}\n.r{position:absolute;opacity:0;pointer-events:none}\n.case{position:relative;flex:none;background:#000;box-shadow:0 3px 6px rgba(40,24,10,.45)}\n.case>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}\n.case>.ic{inset:9%;width:82%;height:82%}\n.case>.cadre{mix-blend-mode:screen}\n.case--fantome>.ic{filter:sepia(.55) brightness(.6) saturate(.7);opacity:.75}\n.case--vide>.cadre{opacity:.55}\n.carte{overflow:visible}\n.eq{position:absolute;inset:0;display:flex;flex-direction:column}\n.titre{margin-bottom:24px}\n.bascule{--rb:33px;height:66px}\n.eq .bascule{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;align-self:flex-start}\n.eq .bascule label{font-size:29px;padding:0 34px}\n.eq .bascule label.off{color:rgba(42,29,18,.32);cursor:default;pointer-events:none}\n.r1:checked~.bascule label[for=set-1]::before,.r2:checked~.bascule label[for=set-2]::before{opacity:1}\n.r1:checked~.bascule label[for=set-1],.r2:checked~.bascule label[for=set-2]{color:#f1e2c2;text-shadow:0 2px 2px rgba(0,0,0,.6)}\n.rang{display:flex;align-items:stretch;margin-top:28px}\n.armes{display:none;gap:22px}\n.r1:checked~.rang .armes--1,.r2:checked~.rang .armes--2{display:flex}\n.armes .case{width:158px;height:158px}\n.monture{margin-left:30px;padding-left:30px;border-left:2px solid #b8986c;display:flex;flex-direction:column;justify-content:center;gap:16px}\n.monture .titre{font-size:44px;gap:18px;margin:0}.monture .titre .fl{height:30px;translate:0 9px}\n.mont{display:flex;align-items:center;gap:18px;font:600 28px/1.1 var(--police-texte);color:#2a1d12;white-space:nowrap}\n.mont>.vignette--aucune{flex:none;width:96px;height:96px;filter:drop-shadow(0 2px 3px rgba(60,35,10,.3))}\n.mont>span.vignette{flex:none;width:92px;height:92px;border:2px solid #8a6a40;border-radius:8px;background:rgba(93,68,41,.12);box-shadow:inset 0 0 12px rgba(93,68,41,.32),0 2px 3px rgba(60,35,10,.2)}\n.filet{flex:none;height:2px;margin:28px 0 14px;background:linear-gradient(90deg,#b8986c,#b8986c 88%,transparent)}\n.sous-titre{font-size:47px;margin-bottom:22px}\n.objets{display:flex;gap:20px}\n.objets .case{width:128px;height:128px}",
+   "html": "<section class=\"eq\"><h3 class=\"titre\">{{t.titre}}<img class=\"fl\" src=\"assets/kit/fleches/droite.webp\" alt=\"\"></h3>\n{{#enbref.sets}}<input class=\"r r{{n}}\" type=\"radio\" name=\"set\" id=\"set-{{n}}\"{{#actif}} checked{{/actif}}{{#vide}} disabled{{/vide}}>{{/enbref.sets}}\n<div class=\"bascule\">{{#enbref.sets}}<label for=\"set-{{n}}\" class=\"{{#vide}}off{{/vide}}\" title=\"{{t.set}} {{n}}{{#vide}} : {{t.set_vide}}{{/vide}}\">{{#arme}}{{arme}}{{/arme}}{{^arme}}{{t.set}} {{n}}{{/arme}}</label>{{/enbref.sets}}</div>\n<div class=\"rang\">{{#enbref.sets}}<div class=\"armes armes--{{n}}\">{{#principale}}<span class=\"case{{#deux_mains}} case--fantome{{/deux_mains}}\" title=\"{{nom}}{{#deux_mains}} (à deux mains){{/deux_mains}}\">{{#src}}<img class=\"ic\" src=\"{{src}}\" alt=\"{{nom}}\">{{/src}}<img class=\"cadre\" src=\"{{cadre}}\" alt=\"\"></span>{{/principale}}{{#secondaire}}<span class=\"case{{#deux_mains}} case--fantome{{/deux_mains}}\" title=\"{{nom}}{{#deux_mains}} (à deux mains){{/deux_mains}}\">{{#src}}<img class=\"ic\" src=\"{{src}}\" alt=\"{{nom}}\">{{/src}}<img class=\"cadre\" src=\"{{cadre}}\" alt=\"\"></span>{{/secondaire}}</div>{{/enbref.sets}}\n<div class=\"monture\"><h3 class=\"titre\">{{t.monture}}<img class=\"fl\" src=\"assets/kit/fleches/droite.webp\" alt=\"\"></h3>\n<div class=\"mont\">{{#enbref.monture}}<span class=\"vignette\"></span><span>{{nom}}</span>{{/enbref.monture}}{{^enbref.monture}}<img class=\"vignette vignette--aucune\" src=\"assets/fiche/aucune-monture.webp\" alt=\"\"><span>{{t.sans_monture}}</span>{{/enbref.monture}}</div></div></div>\n{{^enbref.objets_aucun}}<div class=\"filet\"></div><h3 class=\"titre sous-titre\">{{t.objets}}</h3>\n<div class=\"objets\">{{#enbref.objets}}<span class=\"case\" title=\"{{nom}}\">{{#src}}<img class=\"ic\" src=\"{{src}}\" alt=\"{{nom}}\">{{/src}}<img class=\"cadre\" src=\"{{cadre}}\" alt=\"\"></span>{{/enbref.objets}}</div>{{/enbref.objets_aucun}}</section>",
+   "textes": {
+    "monture": "Monture",
+    "objets": "Objets équipés",
+    "sans_monture": "Aucune monture",
+    "set": "Set",
+    "set_vide": "aucune arme",
+    "titre": "Équipement"
+   }
+  },
+  "b-magie": {
+   "css": "/* La magie (Idan, 2026-11-29) : seulement les écoles qu'il connaît (au moins un sort), rien en grisé ; chaque picto est\n   d'autant plus gros que Puissance magique + niveau de l'école est haut (tailles et ordre calculés par la fiche :\n   enbref.magie). Une à trois écoles : une rangée, le nom sous le picto, les noms alignés, la plus forte au centre ; cinq :\n   en quinconce, la plus forte au centre et en grand ; quatre et six : une liste sur deux colonnes, le nom à droite ; sept à\n   neuf : trois colonnes. Un filet sous la section. */\n.titre{display:flex;align-items:center;gap:22px;margin:0;font:700 53px/1 var(--police-texte);color:#2a1d12;-webkit-text-stroke:.4px currentColor}\n.titre .fl{display:block;height:36px;width:auto;translate:0 9px;filter:drop-shadow(0 2px 2px rgba(60,35,10,.45))}\n.carte{overflow:visible}\n.mg{position:absolute;inset:0;display:flex;flex-direction:column;padding-left:14px}\n.mg::after{content:\"\";position:absolute;left:14px;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#b8986c,#b8986c 90%,transparent)}\n.mg::before{content:\"\";position:absolute;left:0;top:6px;bottom:0;width:2px;background:linear-gradient(180deg,transparent,#b8986c 12%,#b8986c)}\n.titre{margin-bottom:14px}\n.zone{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:12px}\n.rang{display:flex;justify-content:center;margin:0;padding:0;list-style:none}\n.ecole{flex:0 1 280px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;\n  font:600 28px/1 var(--police-texte);color:#2a1d12;white-space:nowrap}\n.ic{display:flex;align-items:center;justify-content:center;flex:none}\n.ic img{display:block;width:var(--t);height:var(--t);filter:drop-shadow(0 4px 4px rgba(40,24,10,.4))}\n.mg--liste .zone,.mg--trois .zone{display:grid;grid-template-columns:repeat(var(--cols),auto);justify-content:space-around;align-content:center;row-gap:6px}\n.mg--liste .rang,.mg--trois .rang{display:contents}\n.mg--liste .ecole,.mg--trois .ecole{flex-direction:row;justify-content:flex-start;gap:14px}\n.mg--liste .ic,.mg--trois .ic{width:var(--b);height:var(--b)}\n.mg--quinconce .zone{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;align-items:end;justify-items:center}\n.mg--quinconce .rang{display:contents}\n.mg--quinconce .ecole{flex:none}\n.ecole--c{grid-column:2;grid-row:1/3;align-self:center}\n.ecole--hg{grid-column:1;grid-row:1}.ecole--hd{grid-column:3;grid-row:1}.ecole--bg{grid-column:1;grid-row:2}.ecole--bd{grid-column:3;grid-row:2}\n.aucune{margin:0 0 0 2px;font:italic 500 29px/1.3 var(--police-texte);color:rgba(42,29,18,.7)}",
+   "html": "<section class=\"mg mg--{{enbref.magie.mode}}\" style=\"--cols:{{enbref.magie.cols}};--b:{{enbref.magie.boite}}px\"><h3 class=\"titre\">{{t.titre}}<img class=\"fl\" src=\"assets/kit/fleches/droite.webp\" alt=\"\"></h3>\n<div class=\"zone\">{{#enbref.magie.aucune}}<p class=\"aucune\">{{t.aucune}}</p>{{/enbref.magie.aucune}}{{#enbref.magie.rangees}}<ul class=\"rang\">{{#ecoles}}<li class=\"ecole{{#pos}} ecole--{{pos}}{{/pos}}\" title=\"{{nom}}\"><span class=\"ic\"><img src=\"{{src}}\" alt=\"\" style=\"--t:{{taille}}px\"></span>{{nom}}</li>{{/ecoles}}</ul>{{/enbref.magie.rangees}}</div></section>",
+   "textes": {
+    "aucune": "{{prenom}} ne connaît aucun sort.",
+    "inconnue": "aucun sort",
+    "titre": "Magie"
+   }
+  },
+  "b-progres": {
+   "css": "/* Les progrès (Idan, 2026-11-29 : « une case progrès avec un mini toggle pour 7j 30j 3m 12m et on met les 3 progrès les\n   plus importants » ; la maquette de Chatty) : la période de 30 jours ouverte, les autres au clic (sans script : des boutons\n   radio) ; chaque ligne : ce qui a progressé, la valeur d'avant → celle d'aujourd'hui, le gain en vert. Une arme progresse\n   sous son nom (jamais sa catégorie, doc 08). */\n.titre{display:flex;align-items:center;gap:22px;margin:0;font:700 53px/1 var(--police-texte);color:#2a1d12;-webkit-text-stroke:.4px currentColor}\n.titre .fl{display:block;height:36px;width:auto;translate:0 9px;filter:drop-shadow(0 2px 2px rgba(60,35,10,.45))}\n.bascule{--rb:32px;position:relative;isolation:isolate;display:flex;align-items:stretch;padding:7px 8px;margin:0}\n.bascule::before{content:\"\";position:absolute;inset:3px;z-index:-1;border-radius:999px;background:rgba(255,249,236,.5);box-shadow:inset 0 2px 3px rgba(90,60,25,.18)}\n.bascule::after{content:\"\";position:absolute;inset:0;z-index:2;pointer-events:none;border:var(--rb) solid transparent;\n  border-image:url(\"assets/kit/cadres/anneau.webp\") 299 296 300 296 / var(--rb) / 0 stretch;filter:drop-shadow(0 1px 1px rgba(60,35,10,.3))}\n.bascule label{flex:1 1 0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 18px;white-space:nowrap;\n  font:700 31px/1 var(--police-texte);color:#2a1d12;cursor:pointer;pointer-events:auto;z-index:1}\n.bascule label::before{content:\"\";position:absolute;inset:0;z-index:-1;opacity:0;border-radius:12px;\n  background:radial-gradient(120% 90% at 50% 20%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#4b311f,#2b1a0e);\n  box-shadow:inset 0 1px 0 rgba(255,230,190,.15),0 1px 2px rgba(40,24,10,.35)}\n.bascule label:first-of-type::before{border-radius:999px 12px 12px 999px}\n.bascule label:last-of-type::before{border-radius:12px 999px 999px 12px}\n.r{position:absolute;opacity:0;pointer-events:none}\n.carte{overflow:visible}\n.pg{position:absolute;inset:0;display:flex;flex-direction:column;padding:18px 0 0 14px}\n.pg::before{content:\"\";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#b8986c,#b8986c 85%,transparent)}\n.entete{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}\n.bascule{width:420px;height:64px}\n.bascule label{font-size:31px;padding:0 6px}\n.r-7j:checked~.entete label[for=p-7j]::before{opacity:1}.r-7j:checked~.entete label[for=p-7j]{color:#f1e2c2;text-shadow:0 2px 2px rgba(0,0,0,.6)}.r-7j:checked~.lignes--7j{display:block}\n.r-30j:checked~.entete label[for=p-30j]::before{opacity:1}.r-30j:checked~.entete label[for=p-30j]{color:#f1e2c2;text-shadow:0 2px 2px rgba(0,0,0,.6)}.r-30j:checked~.lignes--30j{display:block}\n.r-3m:checked~.entete label[for=p-3m]::before{opacity:1}.r-3m:checked~.entete label[for=p-3m]{color:#f1e2c2;text-shadow:0 2px 2px rgba(0,0,0,.6)}.r-3m:checked~.lignes--3m{display:block}\n.r-12m:checked~.entete label[for=p-12m]::before{opacity:1}.r-12m:checked~.entete label[for=p-12m]{color:#f1e2c2;text-shadow:0 2px 2px rgba(0,0,0,.6)}.r-12m:checked~.lignes--12m{display:block}\n/* Les lignes s'arrêtent 60 px avant le bord droit : l'ornement du cadre (le dragon des Elfes noirs) entre dans le coin bas droit. */\n.lignes{display:none;margin:0;padding:0 60px 0 0;list-style:none}\n.ligne{display:grid;grid-template-columns:1fr 180px 84px;align-items:center;height:56px;padding:0 6px 0 14px}\n.nom{font:700 34px/1 var(--police-texte);color:#2a1d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.val{font:500 34px/1 var(--police-texte);color:#2a1d12;white-space:nowrap}\n.gain{justify-self:end;font:700 36px/1 var(--police-texte);color:#2f6b3b}\n.gain--baisse{color:#8a2a1e}\n.vide{margin:18px 14px 0;font:italic 500 29px/1.3 var(--police-texte);color:rgba(42,29,18,.7)}",
+   "html": "<section class=\"pg\">{{#enbref.periodes}}<input class=\"r r-{{cle}}\" type=\"radio\" name=\"periode\" id=\"p-{{cle}}\"{{#actif}} checked{{/actif}}>{{/enbref.periodes}}\n<div class=\"entete\"><h3 class=\"titre\">{{t.titre}}<img class=\"fl\" src=\"assets/kit/fleches/droite.webp\" alt=\"\"></h3>\n<div class=\"bascule\">{{#enbref.periodes}}<label for=\"p-{{cle}}\" title=\"{{long}}\">{{court}}</label>{{/enbref.periodes}}</div></div>\n{{#enbref.periodes}}<ul class=\"lignes lignes--{{cle}}\">{{#lignes}}<li class=\"ligne\"><span class=\"nom\">{{nom}}</span><span class=\"val\">{{de}} → {{a}}</span><span class=\"gain{{#baisse}} gain--baisse{{/baisse}}\">{{delta_txt}}</span></li>{{/lignes}}\n{{#vide}}<li class=\"vide\">{{t.vide}}</li>{{/vide}}</ul>{{/enbref.periodes}}</section>",
+   "textes": {
+    "aucun": "Pas encore de progrès depuis son recrutement.",
+    "titre": "Progrès",
+    "vide": "{{prenom}} ne progresse pas en ce moment."
+   }
+  },
+  "etat": {
+   "css": "/* État et rôle particulier sur une ligne (Idan, 2026-11-28). Capitaine ou Lieutenant : deux pastilles, l'état puis le rôle. Un autre rôle (intendant,\n   médecin, directeur, maîtres) remplace l'état : une pastille, centrée. Sans rôle : l'état seul, centré.\n   Le cartel du jeu (.roster-status sous le portrait) à sa taille à l'écran : 13 px en 1920 = 26 px sur la toile 3840,\n   marge 6 → 12, bord 1 → 2. 26 px, c'est le plus grand qui laisse le plus long état (« Apprend l'empoisonnement »,\n   328 px) dans sa moitié (337 px). Mêmes couleurs que le jeu, posées sur le fond de sa fiche (#201916). */\n.carte{display:flex;align-items:center}\n/* Deux pastilles (Idan, 2026-11-29) : c'est la paire entière qui est centrée, avec 24 px entre les deux. */\n.badges{width:100%;display:flex;justify-content:center;align-items:center;gap:24px}\n.badge{padding:12px;border:2px solid;border-radius:12px;font:700 26px/1.25 var(--police-texte);text-align:center;white-space:nowrap}\n.badge--available{background:linear-gradient(rgba(92,170,96,.2),rgba(92,170,96,.2)),#201916;border-color:rgba(122,196,118,.55);color:#cfeec5}\n.badge--fatigued{background:linear-gradient(rgba(226,138,52,.22),rgba(226,138,52,.22)),#201916;border-color:rgba(236,156,78,.6);color:#f0d395}\n.badge--wounded{background:linear-gradient(rgba(206,64,58,.24),rgba(206,64,58,.24)),#201916;border-color:rgba(226,96,88,.6);color:#ffc4bd}\n.badge--steward,.badge--role{background:linear-gradient(180deg,#64492e,#3b2a1b);border-color:#c9a461;color:#ffe1ac}\n.badge--scheduled{background:linear-gradient(180deg,#64492e,#3b2a1b);border-color:#a08a4c;color:#ffe1ac}\n.badge--away{background:linear-gradient(180deg,#1b3a52,#1f2938);border-color:#6c86a8;color:#d6e4f7}\n",
+   "html": "{{#role.rang}}<div class=\"badges a-deux\"><span class=\"badge badge--{{etat.kind}}\">{{etat.label}}</span><span class=\"badge badge--role\">{{role.label}}</span></div>{{/role.rang}}{{^role.rang}}<div class=\"badges\">{{#role}}<span class=\"badge badge--role\">{{role.label}}</span>{{/role}}{{^role}}<span class=\"badge badge--{{etat.kind}}\">{{etat.label}}</span>{{/role}}</div>{{/role.rang}}",
+   "textes": {}
+  },
+  "nav": {
+   "css": "/* Les deux flèches dorées du kit (kit/fleches/gauche.webp, droite.webp : celles de la boîte de dialogue), sans rond ;\n   ombre portée comme le nom, plus claires au survol. La zone cliquable déborde du dessin. */\n.carte{display:flex;align-items:center;gap:8px}\n.fleche{flex:none;width:96px;height:120px;display:grid;place-items:center;cursor:pointer}\n.fleche img{display:block;width:60px;height:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));transition:filter .15s,transform .15s}\n.fleche:hover img{filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) brightness(1.18)}\n.fleche--g:hover img{transform:translateX(-3px)}.fleche--d:hover img{transform:translateX(3px)}",
+   "html": "<span class=\"fleche fleche--g\" title=\"{{t.precedente}}\"><img src=\"assets/kit/fleches/gauche.webp\" alt=\"{{t.precedente}}\"></span><span class=\"fleche fleche--d\" title=\"{{t.suivante}}\"><img src=\"assets/kit/fleches/droite.webp\" alt=\"{{t.suivante}}\"></span>",
+   "textes": {
+    "precedente": "Fiche précédente",
+    "suivante": "Fiche suivante"
+   }
+  },
+  "nom": {
+   "css": "/* Comme la fiche au survol (cartouche du nom) : en gras, les lettres remplies du parchemin, ombre portée.\n   92 px = 0,54 × la hauteur de la première ligne (170). Le crayon (.rename-btn du jeu) suit le nom, sans le décentrer. */\n.carte{display:flex;align-items:center;justify-content:center}\n.ligne{position:relative;max-width:100%}\n.nom{margin:0;white-space:nowrap;font:700 92px/1.05 var(--police-texte);letter-spacing:.01em;color:#eadcbc;background:var(--encre-titre);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}\n.crayon{position:absolute;left:100%;top:50%;margin-left:22px;transform:translateY(-38%);color:#a9814f;font:400 50px/1 Georgia,serif;opacity:.7;cursor:pointer;transition:opacity .15s}\n.crayon:hover{opacity:1}",
+   "html": "<div class=\"ligne\"><h1 class=\"nom\">{{nom}}</h1><span class=\"crayon\" title=\"{{t.renommer}}\">✎</span></div>",
+   "textes": {
+    "renommer": "Renommer"
+   }
+  },
+  "t-tags": {
+   "css": "/* Tags d'après la maquette de Chatty (Idan, 2026-11-29 : « regarde bien ce qu'il a fait : le gras, les alignements, les\n   ombrages ») : une carte de parchemin chaud presque plate (passe 2, Idan : « plus fin, plus équilibré… moins bombés ») : filet fin et\n   régulier, coins arrondis, ombre portée courte et légère ; une barre épaisse de la couleur du type collée au bord gauche, le nom en gras appuyé, en bloc centré dans la carte, ses lignes alignées à gauche (la page coupe\n   les noms en deux lignes équilibrées), dans le ton foncé du type ;\n   cartes plus plates (90 px) et aérées, texte à 30 px : « Grosse Brute » tient sur une ligne. Couleurs\n   des types plus profondes : tir vert, corps à corps bleu, magie violet, soin or, autre brun. Douze tags au plus, trois\n   par rangée ; une rangée incomplète se centre. */\n.carte{display:flex;flex-direction:column;align-items:stretch}\n/* « Points forts » (Idan, 2026-11-29, d'après Chatty) : le titre en gras, une ligne marron jusqu'au bord. */\n.pf{display:flex;align-items:center;gap:22px;margin:0 0 24px;font:700 44px/1 var(--police-texte);color:#2a1d12;-webkit-text-stroke:.5px currentColor}\n.pf::after{content:\"\";flex:1;height:3px;margin-top:6px;border-radius:2px;background:#8c6b48}\n.carte,:host{overflow:visible}\n.tags{width:100%;margin:0;padding:6px 0 0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:28px 24px}\n/* Quatre rangées (10 à 12 tags, Idan, 2026-11-29 : « on en met le plus possible ») : les cartes et les rangées se\n   resserrent un peu (84 px, 18 px entre deux rangées) pour tenir dans C6 ; jusqu'à 9, rien ne change. */\n.tags:has(>.tag:nth-child(10)){row-gap:18px}\n.tags:has(>.tag:nth-child(10))>.tag{height:84px}\n.tag{position:relative;box-sizing:border-box;flex:0 0 calc((100% - 48px) / 3);max-width:calc((100% - 48px) / 3);min-width:0;\n  display:flex;align-items:center;justify-content:center;height:90px;padding:5px 6px 7px 28px;\n  border:2px solid #a9875c;border-radius:15px;background:linear-gradient(180deg,#f7e6ca 0%,#f1dcbd 100%);\n  box-shadow:0 3px 4px rgba(70,45,20,.26),0 1px 1px rgba(70,45,20,.22);\n  font:700 30px/1.05 var(--police-texte);color:var(--fonce);text-align:left;-webkit-text-stroke:.45px currentColor}\n/* Le nom en une ou deux lignes coupées par la page (mesurées dans cette police) : le bloc prend la largeur de sa plus\n   longue ligne et se centre dans la plaque ; ses lignes restent alignées à gauche (Idan : « c'est plus joli »). */\n.nom{display:flex;flex-direction:column;align-items:flex-start;min-width:0}\n.nom>span{white-space:nowrap}\n.barre{position:absolute;left:2px;top:10px;bottom:10px;width:14px;border-radius:3px;\n  background:linear-gradient(90deg,color-mix(in srgb,var(--vif) 80%,#000) 0%,var(--vif) 28%,var(--vif) 72%,color-mix(in srgb,var(--vif) 82%,#000) 100%)}\n.tag--tir{--vif:#2c6f2c;--fonce:#1d3a1a}\n.tag--cac{--vif:#2f6fc0;--fonce:#1c2f52}\n.tag--magie{--vif:#5b2a9e;--fonce:#33195c}\n.tag--soin{--vif:#c8922f;--fonce:#6e4512}\n.tag--autre,.tag.plus{--vif:#6b4426;--fonce:#2a1d12}\n/* « +N autres points forts » (en dernier recours, au-delà de 12) : la même carte ; au survol, une petite fenêtre de parchemin (celui de la charte, en 9 parties) avec\n   les autres tags dans leur forme normale, deux par rangée, calée à droite. */\n.tag.plus{font-weight:600;pointer-events:auto;cursor:help}\n.autres{display:none;position:absolute;right:0;bottom:calc(100% + 12px);z-index:5;width:max-content;max-width:570px;margin:0;padding:8px;list-style:none;\n  flex-wrap:wrap;justify-content:center;gap:28px 24px;\n  border:46px solid transparent;border-image:var(--img-parchemin) 170 fill / 46px / 0 stretch;filter:drop-shadow(0 10px 12px rgba(30,18,8,.5))}\n.tag.plus:hover>.autres{display:flex}\n.autres>.tag{flex:0 0 212px;max-width:212px;cursor:default}",
+   "html": "{{#tags.length}}<div class=\"pf\"><span>{{t.titre}}</span></div><ul class=\"tags\">{{#tags}}<li class=\"tag tag--{{type}}{{#plus}} plus{{/plus}}\" title=\"{{nom}}\"><i class=\"barre\"></i><span class=\"nom\">{{#lignes}}<span>{{.}}</span>{{/lignes}}</span>{{#plus}}<ul class=\"autres\">{{#cache}}<li class=\"tag tag--{{type}}\"><i class=\"barre\"></i><span class=\"nom\">{{#lignes}}<span>{{.}}</span>{{/lignes}}</span></li>{{/cache}}</ul>{{/plus}}</li>{{/tags}}</ul>{{/tags.length}}",
+   "textes": {
+    "titre": "Points forts"
+   }
+  },
+  "titre": {
+   "css": "/* Comme la fiche au survol : en italique, les lettres remplies du parchemin. 49 px = 0,29 × 170. */\n.carte{display:flex;align-items:center}\n.titre{margin:auto;padding:0 .12em;white-space:nowrap;font:italic 500 49px/1.15 var(--police-texte);color:#eadcbc;background:var(--encre-titre);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 1px 1.5px rgba(0,0,0,.65))}",
+   "html": "<p class=\"titre\">{{titre}}</p>",
+   "textes": {}
+  },
+  "v-discuter": {
+   "css": "/* Le bouton « Discuter » sur l'avatar en pied (Idan, 2026-11-29 : « un bouton capitaine sur l'avatar, pas trop bas ») :\n   le bouton de la boîte de dialogue (creation/bouton-brun.webp, rouge au survol : bouton-rouge.webp), texte doré. */\n.carte,:host{overflow:visible}\n.carte{display:flex;align-items:stretch;padding:16px 0 20px}\n.bouton{position:relative;isolation:isolate;flex:1;display:flex;align-items:center;justify-content:center;padding:0 60px 4px;\n  font:700 42px/1 var(--police-texte);letter-spacing:.02em;color:#f0d395;text-shadow:0 2px 3px rgba(0,0,0,.85)}\n.bouton::before{content:\"\";position:absolute;inset:-16px 0 -20px;z-index:-1;border-style:solid;border-width:36px 72px;\n  border-image:url(\"assets/creation/bouton-brun.webp\") 64 128 fill / 36px 72px stretch;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}\n.bouton:hover::before{border-image-source:url(\"assets/creation/bouton-rouge.webp\")}\n/* Hors du camp (en mission, sur le retour) : le bouton se grise et ne réagit plus (Idan, 2026-11-29). */\n.bouton--off{color:rgba(240,211,149,.42);text-shadow:none;cursor:default}\n.bouton--off::before{filter:grayscale(1) brightness(.7) drop-shadow(0 6px 6px rgba(0,0,0,.4))}\n.bouton--off:hover::before{border-image-source:url(\"assets/creation/bouton-brun.webp\")}",
+   "html": "<span class=\"bouton{{^au_camp}} bouton--off{{/au_camp}}\" title=\"{{#au_camp}}{{t.libelle}}{{/au_camp}}{{^au_camp}}{{t.absent}}{{/au_camp}}\">{{t.libelle}}</span>",
+   "textes": {
+    "absent": "{{prenom}} n'est pas au camp.",
+    "libelle": "Discuter"
+   }
+  },
+  "v-onglets": {
+   "css": "/* La barre d'onglets (Idan, 2026-11-29 : piste A, « ça va encore bouger ») : les boutons capitaine de la boîte de dialogue\n   (creation/bouton-brun.webp ; rouge pour l'onglet ouvert et au survol, bouton-rouge.webp), texte doré du dialogue. Le nom\n   affiché est le nom court de l'onglet. Huit onglets depuis « En bref » (Idan, 2026-11-29, maquette de Chatty) : texte à 26 px\n   pour que « Compétences » tienne. Calée en haut de son bloc : le haut visible des\n   boutons à environ 32 px sous la barre de séparation (Idan, 2026-11-29). */\n.carte{display:flex;align-items:flex-start}\n.onglets{width:100%;display:flex;gap:14px;align-items:stretch;height:92px}\n.onglet{flex:1 1 0;min-width:0;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;padding:0 10px 4px;\n  font:700 26px/1.05 var(--police-texte);color:#f0d395;text-align:center;text-shadow:0 2px 3px rgba(0,0,0,.85)}\n.onglet::before{content:\"\";position:absolute;inset:-14px 0 -18px;z-index:-1;border-style:solid;border-width:30px 60px;\n  border-image:url(\"assets/creation/bouton-brun.webp\") 64 128 fill / 30px 60px stretch;filter:drop-shadow(0 5px 5px rgba(0,0,0,.5))}\n.onglet--actif::before{border-image-source:url(\"assets/creation/bouton-rouge.webp\")}\n.onglet--actif{color:#ffe7b0}\n.onglet:hover::before{border-image-source:url(\"assets/creation/bouton-rouge.webp\")}\n.carte,:host{overflow:visible}",
+   "html": "<nav class=\"onglets\">{{#onglets}}<span class=\"onglet{{#actif}} onglet--actif{{/actif}}\"><span>{{court}}</span></span>{{/onglets}}</nav>",
+   "textes": {}
+  }
+ },
+ "css_commun": "/* Commun à toutes les cartes de la fiche complète.\n   Tailles en px de la toile 3840 × 2160 (le double d'un écran 1080p). */\n.etiquette{display:block;font:600 28px/1 var(--police-titre);letter-spacing:.1em;text-transform:uppercase;color:var(--encre-2)}\n.phrase{margin:0;font:400 34px/1.3 var(--police-texte);color:var(--encre)}\n.etoiles,.coeurs{display:inline-flex;align-items:center;gap:4px}\n.etoile{display:block;width:64px;height:64px;background:var(--img-etoile-vide) center/contain no-repeat}\n.etoile--bronze{background-image:var(--img-etoile-bronze)}\n.etoile--argent{background-image:var(--img-etoile-argent)}\n.etoile--or{background-image:var(--img-etoile-or)}\n.etoile--bronze,.etoile--argent,.etoile--or{filter:drop-shadow(0 2px 0 rgba(70,42,18,.55)) drop-shadow(0 0 2px rgba(0,0,0,.55))}\n.coeur{display:block;width:44px;height:44px;background:var(--img-coeur-vide) center/contain no-repeat}\n.coeur--plein{background-image:var(--img-coeur-plein);filter:drop-shadow(0 2px 0 rgba(70,42,18,.55)) drop-shadow(0 0 2px rgba(0,0,0,.55))}\n/* Encre des lettres sur le cuir (nom, titre) : la texture du parchemin, éclairée en haut de chaque ligne, comme la fiche au survol. */\n.carte{--encre-titre:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,251,240,.1) 55%,rgba(60,35,12,.2)) 0 0/100% 1lh repeat-y,var(--img-parchemin) 50% 50%/1000px auto,#eadcbc}\n",
+ "images": {
+  "etoile_bronze": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48IS0tIEJsb29kICYgV2FnZXMgOiDDqXRvaWxlIGJyb256ZSAow6l0b2lsZSDDoCBmYWNldHRlcywgMjAyNi0xMS0xNSkgLS0+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDUwLDUuNSA2MS4xNywzNy4xMyIgZmlsbD0iIzg4NTEyNSIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA1MCw1LjUgMzguODMsMzcuMTMiIGZpbGw9IiNkZGEyNmMiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgOTQuNywzNy45OCA2OC4wNyw1OC4zNyIgZmlsbD0iIzY3MzkxOCIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA5NC43LDM3Ljk4IDYxLjE3LDM3LjEzIiBmaWxsPSIjZWViYTg3Ii8+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDc3LjYzLDkwLjUyIDUwLDcxLjUiIGZpbGw9IiNjMTdiM2QiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNzcuNjMsOTAuNTIgNjguMDcsNTguMzciIGZpbGw9IiNiZjc5M2IiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgMjIuMzcsOTAuNTIgMzEuOTMsNTguMzciIGZpbGw9IiNlZmJhODgiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgMjIuMzcsOTAuNTIgNTAsNzEuNSIgZmlsbD0iIzY2MzgxNyIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA1LjMsMzcuOTggMzguODMsMzcuMTMiIGZpbGw9IiNkY2ExNmEiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNS4zLDM3Ljk4IDMxLjkzLDU4LjM3IiBmaWxsPSIjOGE1MjI2Ii8+PHBvbHlnb24gcG9pbnRzPSI1MCw1LjUgNjEuMTcsMzcuMTMgOTQuNywzNy45OCA2OC4wNyw1OC4zNyA3Ny42Myw5MC41MiA1MCw3MS41IDIyLjM3LDkwLjUyIDMxLjkzLDU4LjM3IDUuMywzNy45OCAzOC44MywzNy4xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWUzMjE0IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=",
+  "etoile_argent": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48IS0tIEJsb29kICYgV2FnZXMgOiDDqXRvaWxlIGFyZ2VudCAow6l0b2lsZSDDoCBmYWNldHRlcywgMjAyNi0xMS0xNSkgLS0+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDUwLDUuNSA2MS4xNywzNy4xMyIgZmlsbD0iIzZmNzc4MSIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA1MCw1LjUgMzguODMsMzcuMTMiIGZpbGw9IiNkOGRiZTAiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgOTQuNywzNy45OCA2OC4wNyw1OC4zNyIgZmlsbD0iIzUxNTk2MyIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA5NC43LDM3Ljk4IDYxLjE3LDM3LjEzIiBmaWxsPSIjZjZmN2Y4Ii8+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDc3LjYzLDkwLjUyIDUwLDcxLjUiIGZpbGw9IiNhM2FjYjYiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNzcuNjMsOTAuNTIgNjguMDcsNTguMzciIGZpbGw9IiNhMWFhYjQiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgMjIuMzcsOTAuNTIgMzEuOTMsNTguMzciIGZpbGw9IiNmN2Y4ZjkiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgMjIuMzcsOTAuNTIgNTAsNzEuNSIgZmlsbD0iIzUwNTg2MiIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA1LjMsMzcuOTggMzguODMsMzcuMTMiIGZpbGw9IiNkNWQ5ZGUiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNS4zLDM3Ljk4IDMxLjkzLDU4LjM3IiBmaWxsPSIjNzE3OTgzIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw1LjUgNjEuMTcsMzcuMTMgOTQuNywzNy45OCA2OC4wNyw1OC4zNyA3Ny42Myw5MC41MiA1MCw3MS41IDIyLjM3LDkwLjUyIDMxLjkzLDU4LjM3IDUuMywzNy45OCAzOC44MywzNy4xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDk1MTViIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=",
+  "etoile_or": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48IS0tIEJsb29kICYgV2FnZXMgOiDDqXRvaWxlIG9yICjDqXRvaWxlIMOgIGZhY2V0dGVzLCAyMDI2LTExLTE1KSAtLT48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNTAsNS41IDYxLjE3LDM3LjEzIiBmaWxsPSIjYTI3ZDIxIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDUwLDUuNSAzOC44MywzNy4xMyIgZmlsbD0iI2YzZGE4MyIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA5NC43LDM3Ljk4IDY4LjA3LDU4LjM3IiBmaWxsPSIjN2Q1YTEyIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDk0LjcsMzcuOTggNjEuMTcsMzcuMTMiIGZpbGw9IiNmY2VlYWQiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNzcuNjMsOTAuNTIgNTAsNzEuNSIgZmlsbD0iI2UyYmEzZCIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA3Ny42Myw5MC41MiA2OC4wNyw1OC4zNyIgZmlsbD0iI2UwYjczYSIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSAyMi4zNyw5MC41MiAzMS45Myw1OC4zNyIgZmlsbD0iI2ZkZWVhZSIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSAyMi4zNyw5MC41MiA1MCw3MS41IiBmaWxsPSIjN2M1OTEyIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDUuMywzNy45OCAzOC44MywzNy4xMyIgZmlsbD0iI2YyZDk4MCIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA1LjMsMzcuOTggMzEuOTMsNTguMzciIGZpbGw9IiNhNTdmMjIiLz48cG9seWdvbiBwb2ludHM9IjUwLDUuNSA2MS4xNywzNy4xMyA5NC43LDM3Ljk4IDY4LjA3LDU4LjM3IDc3LjYzLDkwLjUyIDUwLDcxLjUgMjIuMzcsOTAuNTIgMzEuOTMsNTguMzcgNS4zLDM3Ljk4IDM4LjgzLDM3LjEzIiBmaWxsPSJub25lIiBzdHJva2U9IiM3MzUwMGUiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+Cg==",
+  "etoile_vide": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48IS0tIEJsb29kICYgV2FnZXMgOiDDqXRvaWxlIHZpZGUgKMOpdG9pbGUgw6AgZmFjZXR0ZXMsIDIwMjYtMTEtMTUpIC0tPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0idiIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2E2YTZhNiIgc3RvcC1vcGFjaXR5PSIuMzQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2YjZiNmIiIHN0b3Atb3BhY2l0eT0iLjQ2Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHBvbHlnb24gcG9pbnRzPSI1MCw1LjUgNjEuMTcsMzcuMTMgOTQuNywzNy45OCA2OC4wNyw1OC4zNyA3Ny42Myw5MC41MiA1MCw3MS41IDIyLjM3LDkwLjUyIDMxLjkzLDU4LjM3IDUuMywzNy45OCAzOC44MywzNy4xMyIgZmlsbD0idXJsKCN2KSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=",
+  "coeur_plein": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48IS0tIEJsb29kICYgV2FnZXMgOiBjxZN1ciBydWJpcyAoY8WTdXIgw6AgZmFjZXR0ZXMsIGNvbW1lIGxlcyDDqXRvaWxlcyBkZSByw6lwdXRhdGlvbiwgMjAyNi0xMS0xNikgLS0+PHBvbHlnb24gcG9pbnRzPSI1MCw0NyA1MCwyNSA2MCwxMi41IiBmaWxsPSIjZmZiM2FlIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw0NyA2MCwxMi41IDc0LDcuNSIgZmlsbD0iI2Y5OWI5OSIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNDcgNzQsNy41IDg4LDEyLjUiIGZpbGw9IiNmNjhkOGUiLz48cG9seWdvbiBwb2ludHM9IjUwLDQ3IDg4LDEyLjUgOTUsMjgiIGZpbGw9IiNhNDFlMmUiLz48cG9seWdvbiBwb2ludHM9IjUwLDQ3IDk1LDI4IDkxLDQ3IiBmaWxsPSIjODUxNDIzIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw0NyA5MSw0NyA3Myw3MCIgZmlsbD0iIzRmMGExNCIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNDcgNzMsNzAgNTAsOTMiIGZpbGw9IiM2MzBlMWEiLz48cG9seWdvbiBwb2ludHM9IjUwLDQ3IDUwLDkzIDI3LDcwIiBmaWxsPSIjOWYxZDJjIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw0NyAyNyw3MCA5LDQ3IiBmaWxsPSIjYzkzMzQxIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw0NyA5LDQ3IDUsMjgiIGZpbGw9IiNkNzQ4NTMiLz48cG9seWdvbiBwb2ludHM9IjUwLDQ3IDUsMjggMTIsMTIuNSIgZmlsbD0iI2ZmYjFhYyIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNDcgMTIsMTIuNSAyNiw3LjUiIGZpbGw9IiNmOTliOTkiLz48cG9seWdvbiBwb2ludHM9IjUwLDQ3IDI2LDcuNSA0MCwxMi41IiBmaWxsPSIjZjY4ZDhlIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw0NyA0MCwxMi41IDUwLDI1IiBmaWxsPSIjYmYyOTM4Ii8+PHBvbHlnb24gcG9pbnRzPSI1MCwyNSA2MCwxMi41IDc0LDcuNSA4OCwxMi41IDk1LDI4IDkxLDQ3IDczLDcwIDUwLDkzIDI3LDcwIDksNDcgNSwyOCAxMiwxMi41IDI2LDcuNSA0MCwxMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiMzZTA3MTAiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+Cg==",
+  "coeur_vide": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48IS0tIEJsb29kICYgV2FnZXMgOiBjxZN1ciB2aWRlIChjxZN1ciDDoCBmYWNldHRlcywgMjAyNi0xMS0xNikgLS0+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYTZhNmE2IiBzdG9wLW9wYWNpdHk9Ii4zNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZiNmI2YiIgc3RvcC1vcGFjaXR5PSIuNDYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cG9seWdvbiBwb2ludHM9IjUwLDI1IDYwLDEyLjUgNzQsNy41IDg4LDEyLjUgOTUsMjggOTEsNDcgNzMsNzAgNTAsOTMgMjcsNzAgOSw0NyA1LDI4IDEyLDEyLjUgMjYsNy41IDQwLDEyLjUiIGZpbGw9InVybCgjdikiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K"
+ },
+ "cuirs": {
+  "elfes-noirs": {
+   "voile": "12,2,16",
+   "sombre": 15,
+   "grain": 260,
+   "fond": "#1d1220"
+  },
+  "elfes-sylvains": {
+   "voile": "4,18,6",
+   "sombre": 20,
+   "grain": 100,
+   "fond": "#1d1220"
+  }
+ }
+}

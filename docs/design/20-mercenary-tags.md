@@ -614,7 +614,7 @@ compétences), que cette simulation n'a pas. Escarmouche (7 PM) est très rare.
   celles des domaines au combat (CAC bleu, tir vert, magie violet), soin doré, autre brun. Contour vif, voile léger, texte
   dans le ton foncé du type, une ombre sur le contour seul ; **toujours la hauteur de deux lignes**, à une seule taille
   (Idan : « je pense qu'ils doivent toujours faire deux lignes ») : les noms trop longs se **raccourcissent dans
-  l'atelier** (Idan : « on les raccourcit » ; 14 noms proposés le 2026-11-29). La plaque « N autres rôles » : son contour
+  l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). La plaque « N autres rôles » : son contour
   seul ; **au survol, un petit parchemin** avec les tags cachés, dans leur forme normale (Idan : « j'aurais laissé les tags
   dans la même forme que normal pour qu'on comprenne bien ») — là où la fiche se laisse survoler (la Taverne) ; au choix de
   l'escouade, la fiche suit la souris et ne se survole pas.

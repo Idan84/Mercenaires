@@ -16,6 +16,13 @@
 // restent branchés pour les onglets à venir. La mise en forme des faits : full-sheet-view.js.
 
 const FICHE={onglet:null,ouverte:null,choix:{},masques:new Map(),largeurs:new Map()};
+// Les onglets « pont » (étape 2 du portage ; Idan, 2026-11-29 : « oui, le seul joueur, c'est moi ! ») : en attendant leur
+// design, le contenu de la fiche classique (renderSheetTab, ui.js), jouable, dans le contenu principal sous les onglets.
+// Onglet de la bible → onglet de la fiche classique. D'abord l'Équipement (Idan, 2026-11-29 : « on garde la silhouette
+// actuelle, mais avec une opacité de 20 % ? On grossit cependant les cases »).
+const FICHE_PONTS={equipement:"equipment"};
+// Sa place dans le contenu principal (px de la toile) : sous la barre des onglets, comme les blocs d'« En bref ».
+const FICHE_PONT_PLACE={x:60,y:136,w:1464,h:920};
 const ficheData=()=>game.referenceData?.ficheComplete||null;
 const ficheOngletsBarre=()=>(ficheData()?.onglets||[]).filter(o=>o.barre!==false);
 
@@ -228,12 +235,17 @@ function ficheDessiner(c,data,box,dialog){
   const blocs=FICHE_VIEW.ficheBlocsVisibles(data.blocs,FICHE.onglet).filter(b=>G.zones[b.zone]);
   const fond=(cls,r,style="")=>`<div class="fc-fond ${cls}" style="${fichePlace(r,V)}${style?";"+style:""}"></div>`;
   const portrait=(cls,r,src)=>`<div class="fc-avatar ${cls}" style="${fichePlace(r,V)}${src?`;background-image:url('${src}')`:""}"></div>`;
+  // Le contenu classique (#dialog-content, branché par ui.js et deal-ui.js) ne se recrée pas : on le sort avant de redessiner.
+  const classique=$("dialog-content"),pont=FICHE_PONTS[FICHE.onglet]&&game.sheetTab===FICHE_PONTS[FICHE.onglet];
+  if(classique&&box.contains(classique)) dialog.insertBefore(classique,box);
+  const zp=G.zones.contenu,placePont={x:zp.x+FICHE_PONT_PLACE.x,y:zp.y+FICHE_PONT_PLACE.y,w:FICHE_PONT_PLACE.w,h:FICHE_PONT_PLACE.h};
   box.innerHTML=`<div class="fc-scene"><div class="fc-vue" style="left:${V.x}px;top:${V.y}px;width:${V.w}px;height:${V.h}px">
     <div class="fc-sous-cadre"${masque?` style="-webkit-mask-image:url('${masque}');mask-image:url('${masque}')"`:""}>
       ${fond("fc-carte",G.carte)}${fond("fc-papier",G.fonds.gauche)}${fond("fc-papier",G.fonds.contenu)}
       ${fond("fc-cuir",G.fonds.barre,ficheCuir(c.culture,G.fonds.barre.h))}
       ${portrait("fc-carre",G.carre.dessin,image("portrait"))}${portrait("fc-pied",G.pied.dessin,image("full"))}
       ${blocs.map(b=>{const z=G.zones[b.zone];return `<div class="fc-bloc" data-bloc="${esc(b.id)}" style="${fichePlace({x:z.x+b.x,y:z.y+b.y,w:b.w,h:b.h},V)}"></div>`;}).join("")}
+      ${pont?`<div class="fc-pont fc-pont--${esc(game.sheetTab)}" style="${fichePlace(placePont,V)}"><div class="fc-pont-echelle"></div></div>`:""}
     </div>
     ${cadre?`<div class="fc-cadre" style="background-image:url('${cadre}')"></div>`:ficheCadreProvisoire(G,V)}
   </div></div>`;
@@ -246,9 +258,25 @@ function ficheDessiner(c,data,box,dialog){
     if(!(typeof renamable==="function"&&renamable(c))) for(const p of root.querySelectorAll(".crayon")) p.remove();
   }
   dialog.classList.add("fc-on");
+  if(pont&&classique){
+    box.querySelector(".fc-pont-echelle").appendChild(classique);
+    ficheAjuster(box.querySelector(".fc-pont-echelle"),placePont.w,placePont.h);
+  }
   // Le clavier (flèches : fiche précédente ou suivante, Échap) : la fiche le garde quand elle se redessine.
   if(dialog.open&&!dialog.contains(document.activeElement)) box.focus({preventScroll:true});
   return true;
+}
+// Le contenu classique à sa taille d'écran de référence (1920 × 1080 : 2 px de la toile par px), rapetissé s'il ne tient
+// pas dans sa place (jamais de défilement) : une largeur plus grande, puis plus petite à l'écran, jusqu'à ce qu'il tienne.
+function ficheAjuster(echelle,w,h){
+  let s=2;
+  for(let i=0;i<16;i++){
+    echelle.style.width=w/s+"px";
+    echelle.style.transform=`scale(${s})`;
+    if(echelle.scrollHeight*s<=h+1) break;
+    s*=.94;
+  }
+  return s;
 }
 const ficheVoisins=()=>typeof sheetOrder==="function"&&sheetOrder().length>1&&sheetOrder().includes(game.sheetCharacter);
 
@@ -270,7 +298,12 @@ function ficheClic(event){
   const onglet=bloc==="v-onglets"&&a("onglet");
   if(onglet){
     const o=ficheOngletsBarre()[[...onglet.parentNode.querySelectorAll(".onglet")].indexOf(onglet)];
-    if(o&&o.id!==FICHE.onglet){ FICHE.onglet=o.id; renderFicheComplete(game.sheetCharacter); }
+    if(o&&o.id!==FICHE.onglet){
+      FICHE.onglet=o.id;
+      // Un onglet pont : la fiche classique dessine son contenu (renderSheet), puis la fiche complète se redessine.
+      if(FICHE_PONTS[o.id]){ game.sheetTab=FICHE_PONTS[o.id]; renderSheet(); }
+      else renderFicheComplete(game.sheetCharacter);
+    }
     return;
   }
   if(bloc==="nav"&&a("fleche--g")) return stepSheet(-1);

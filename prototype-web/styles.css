@@ -3508,3 +3508,13 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .fc-barre{position:absolute;box-shadow:inset 0 0 0 2px rgba(74,50,16,.55),0 4px 10px rgba(0,0,0,.4)}
 .fc-barre--h{background:linear-gradient(180deg,#7a5a26,#f0d395 42%,#c9a461 62%,#7a5a26)}
 .fc-barre--v{background:linear-gradient(90deg,#7a5a26,#f0d395 42%,#c9a461 62%,#7a5a26)}
+/* Les onglets pont (full-sheet-ui.js, FICHE_PONTS) : le contenu de la fiche classique sous les onglets, à sa taille d'écran
+   de référence (rapetissé s'il ne tient pas). L'Équipement (Idan, 2026-11-29) : la silhouette à 20 %, les cases plus grandes. */
+.fc-pont{position:absolute;overflow:hidden}
+.fc-pont-echelle{transform-origin:0 0}
+#character-dialog .fc-pont #dialog-content{padding:0}
+.fc-pont--equipment .equipment-mannequin-image{opacity:.2}
+.fc-pont--equipment .gear-spot .gear-tile{width:64px;height:64px}
+.fc-pont--equipment .gear-spot .gear-tile .gear-icon{width:34px;height:34px}
+.fc-pont--equipment .gear-spot--empty .gear-tile{width:38px;height:38px}
+.fc-pont--equipment .gear-spot--empty .gear-icon{width:20px;height:20px}

@@ -16,7 +16,7 @@
   "promote": {
     "proposal": "Je veux faire de toi {mon lieutenant|ma lieutenante}.",
     "demand": [
-      "{Lieutenant|Lieutenante} ? J’accepte. Mais les galons, ça se paie : {salaire} PO par jour.",
+      "Lieutenant ? J’accepte. Mais les galons, ça se paie : {salaire} PO par jour.",
       "Commander les autres ? Avec plaisir. Pour {salaire} PO par jour.",
       "C’est un honneur, capitaine. Un honneur qui vaut {salaire} PO par jour.",
       "Je veux bien porter le poids de la compagnie. Pas pour rien : {salaire} PO par jour."

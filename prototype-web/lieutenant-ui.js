@@ -32,7 +32,7 @@ function renderLieutenants(){
     const talk=rules.canRequest(c,m),away=!talk.ok&&!talk.busy;
     return `<article class="lieutenant-card">
       <button type="button" class="steward-face" data-character-id="${esc(m.id)}" aria-label="Voir la fiche de ${esc(m.name)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</button>
-      <div class="steward-info"><small>${esc(lieutenantFill("{Lieutenant|Lieutenante}",m))}</small><strong>${esc(m.name)}</strong>
+      <div class="steward-info"><small>Lieutenant</small><strong>${esc(m.name)}</strong>
         <span>${esc(lieutenantFill(copy.aura,m,{aura:fmt(lieutenantAura(m))}))} · ${fmt(Number(m.contract?.dailySalary)||0)} PO/j</span></div>
       <button type="button" class="talk-offer-btn" data-lieutenant-speak="${esc(m.id)}"${away?` disabled title="${esc(talk.reason)}"`:""}>${esc(copy.talk||"")}</button>
     </article>`;

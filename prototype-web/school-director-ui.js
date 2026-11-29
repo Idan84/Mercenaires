@@ -53,9 +53,10 @@ function directorFill(text,m,vars={}){
   const female=String(m?.sex||"").trim().toLowerCase().startsWith("f");
   return MercenairesRecruitDialogue.fill(text,{prenom:MercenairesRecruitDialogue.firstName(m),...vars},female);
 }
-// Son titre court (effectif, fiche) : Directeur, Doctore, Vétéran, Maître des lames.
+// Son titre court (effectif, fiche) : Directeur, Doctore, Vétéran, Maître des lames. Un titre ne s’accorde pas (Idan,
+// 2026-11-29 : « ce sont des titres. Donc au masculin / neutre »).
 function campPostLabel(post,m){
-  if(post==="director") return String(m?.sex||"").toLowerCase().startsWith("f")?"Directrice":"Directeur";
+  if(post==="director") return "Directeur";
   return directorFill(campPostCopy(post).label||"",m);
 }
 const CAMP_POST_PANELS={director:"director-panel",doctore:"doctore-panel",veteran:"veteran-panel",bladeMaster:"blade-master-panel",

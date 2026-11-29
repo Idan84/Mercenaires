@@ -167,16 +167,16 @@ const order=[...elements["doctore-panel"].innerHTML.matchAll(/title="Résistance
 assert.ok(order.length>=1&&order.join()===[...order].sort((a,b)=>b-a).join(),"les plus résistants d'abord");
 assert.match(elements["doctore-panel"].innerHTML,/class="steward-pick" data-post="doctore" data-director-offer="/);
 for(const id of [captain.id,survivor.id,fencer.id]) assert.doesNotMatch(elements["doctore-panel"].innerHTML,new RegExp(`data-director-offer="${id}"`));
-assert.match(elements["veteran-panel"].innerHTML,/<small>(Le Vétéran|La Vétérane)<\/small><strong>/);
+assert.match(elements["veteran-panel"].innerHTML,/<small>Le Vétéran<\/small><strong>/);
 assert.match(elements["veteran-panel"].innerHTML,/title="Boucliers \d+ · /);
 assert.match(elements["veteran-panel"].innerHTML,/data-post="veteran" data-director-recall>Le renvoyer sur le terrain<\/button>/);
-assert.match(elements["blade-master-panel"].innerHTML,/<small>(Le Maître|La Maîtresse) des lames<\/small>/);
+assert.match(elements["blade-master-panel"].innerHTML,/<small>Le Maître des lames<\/small>/);
 state.company.camp.buildings={};
 state.company.veteranId=null;
 ui.renderCampMasterPanels();
 assert.equal(elements["veteran-panel"].innerHTML,"","pas de panneau avant l'Académie");
 assert.deepEqual([ui.campPostLabel("veteran",{sex:"F"}),ui.campPostLabel("bladeMaster",{sex:"M"}),ui.campPostLabel("director",{sex:"F"})],
-  ["Vétérane","Maître des lames","Directrice"]);
+  ["Vétéran","Maître des lames","Directeur"]);
 
 // Fiche et effectif : le poste, le journal et les jours en poste pour chacun.
 const sheetJs=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");

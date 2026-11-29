@@ -40,7 +40,7 @@ function rosterStatus(c){
   // Recruté aujourd'hui : au jour J, on organise J+1 (Idan, 2026-11-02) ; on l'équipe et on planifie sa journée de demain.
   if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:"Disponible demain"};
   // L'intendant reste au camp (Idan, 2026-10-24).
-  if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:String(c.sex||"").toLowerCase().startsWith("f")?"Intendante":"Intendant"};
+  if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:"Intendant"};
   // Le médecin reste au camp, au Dispensaire (Idan, 2026-11-01).
   if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:"Médecin"};
   // À l'École de magie, jusqu'à ce que l'élève connaisse son sort (Idan, 2026-11-02).
@@ -87,7 +87,7 @@ function characterRow(c,hero=false){
     </span>
     <span class="roster-card-info">
       <strong class="roster-name" title="${esc(fullName)}">${esc(fullName)}</strong>
-      ${lieutenant?`<span class="roster-rank">${esc(lieutenantFill("{Lieutenant|Lieutenante} · aura +",c))}${fmt(lieutenantAura(c))} Courage</span>`:""}
+      ${lieutenant?`<span class="roster-rank">${esc("Lieutenant · aura +")}${fmt(lieutenantAura(c))} Courage</span>`:""}
       ${c.culture?`<span class="roster-culture">${esc([c.culture,c.ascendance].filter(Boolean).join(" · "))}</span>`:""}
       <span class="roster-metrics">
         <span class="roster-metric" title="Réputation">${rosterMetricIcon("reputation")}${renderReputationStars(c)}</span>
@@ -865,7 +865,7 @@ function renderSituation(c) {
   if (company && c.id === company.captainId) roles.push("Capitaine");
   if (company && c.id === company.intendantId) roles.push("Intendant");
   if (company && company.medicId != null && c.id === company.medicId) roles.push("Médecin");
-  if (company && company.directorId != null && c.id === company.directorId) roles.push(String(c.sex || "").toLowerCase().startsWith("f") ? "Directrice de l’École" : "Directeur de l’École");
+  if (company && company.directorId != null && c.id === company.directorId) roles.push("Directeur de l’École");
   const master = company ? MercenairesCampPosts.postOf(game.campaign, c) : null;
   if (master && master.key !== "director") roles.push(campPostLabel(master.key, c));
   const rows = [

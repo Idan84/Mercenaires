@@ -3100,17 +3100,17 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
    « Dans la couleur de la culture, on pose ça pour séparer avant les tags » ; planche d'Idan, tracée par
    scripts/build-hover-separators.sh), avec l'ombre de la phrase d'origine. */
 .hc-sep{display:block;justify-self:center;width:146px;height:34px;margin:8px 0 5px;background:var(--hc-culture,var(--encre));-webkit-mask:url("assets/fiche/separateurs/couronne.svg") center/contain no-repeat;mask:url("assets/fiche/separateurs/couronne.svg") center/contain no-repeat;filter:drop-shadow(0 1px 1.5px rgba(40,22,8,.3))}
-/* Les tags : au plus cinq, en quinconce : trois en haut, deux décalés dessous (hoverTagPlates : chaque plaque prend 2 colonnes
-   sur 6), centrés ; trois plaques de 106 px et leurs deux écarts. */
-.hc-tags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;width:342px;justify-self:center;margin:0;padding:0;list-style:none}
+/* Les tags : au plus huit, deux rangées de quatre au plus, centrées, la seconde décalée d'une demi-plaque si elle est plus
+   courte (hoverTagPlates : chaque plaque prend 2 colonnes sur 8) ; quatre plaques de 106 px et leurs trois écarts. */
+.hc-tags{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 12px;width:460px;justify-self:center;margin:0;padding:0;list-style:none}
 /* Les plaques (Idan, 2026-11-29 : les tags de Chatty, « le gras, les alignements, les ombrages ») : celles de la fiche
    mercenaire à l'échelle 1920 (la moitié de ses 212 × 90 px), pour que les tags aient la même taille partout. Une carte
    de parchemin clair, plate, au liseré fin et à l'ombre légère ; à gauche une bande de la couleur de son type
    (data/reference/tag-types.json : CAC et Tank bleu, tir vert, magie violet, soin doré, autre brun) ; le nom en gras dans le ton foncé du type, en une ou deux lignes coupées par la page (tagNameLines, hover-card-ui.js) et
-   alignées à gauche, le bloc centré dans la plaque. « N autres rôles » : la plaque brune, moins grasse ; au survol, un petit
-   parchemin avec les tags qu'elle cache, dans leur forme normale (« pour qu'on comprenne bien »), deux par rangée, centré
-   sur les tags (la plaque « N autres rôles » est toujours la cinquième, la deuxième de la rangée du bas : son bord gauche
-   moins un demi-écart est le milieu des tags), pour rester dans la page. */
+   alignées à gauche, le bloc centré dans la plaque. « +N autres points forts » (en dernier recours, à partir de 9 tags) : la
+   plaque brune, moins grasse ; au survol, un petit parchemin avec les tags qu'elle cache, dans leur forme normale (« pour
+   qu'on comprenne bien »), deux par rangée, centré sur les tags (elle est toujours la huitième, la dernière des quatre de la
+   rangée du bas : son bord gauche est à 354 px, le milieu des tags à 230 px), pour rester dans la page. */
 .hc-tag{--vif:#6b4426;--fonce:#2a1d12;position:relative;display:flex;align-items:center;justify-content:center;height:45px;box-sizing:border-box;padding:2.5px 3px 3.5px 14px;border:1px solid #a9875c;border-radius:8px;background:linear-gradient(180deg,#f7e6ca 0%,#f1dcbd 100%);box-shadow:0 1.5px 2px rgba(70,45,20,.26),0 .5px .5px rgba(70,45,20,.22);text-align:left;font:700 15px/1.05 var(--police-texte);color:var(--fonce);-webkit-text-stroke:.25px currentColor}
 .hc-tag-nom{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;overflow:hidden}
 .hc-tag-nom>span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -3121,7 +3121,7 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .hc-tag--soin{--vif:#c8922f;--fonce:#6e4512}
 .hc-tag--autre{--vif:#6b4426;--fonce:#2a1d12}
 .hc-tag.is-more{font-weight:600;cursor:help}
-.hc-tag-autres{display:none;position:absolute;left:-6px;bottom:calc(100% + 6px);translate:-50% 0;z-index:5;width:max-content;max-width:282px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:14px 12px;
+.hc-tag-autres{display:none;position:absolute;left:-124px;bottom:calc(100% + 6px);translate:-50% 0;z-index:5;width:max-content;max-width:282px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:14px 12px;
   border:23px solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / 23px / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
 .hc-tag.is-more:hover>.hc-tag-autres{display:flex}
 .hc-tag-autres>.hc-tag{flex:0 0 106px;width:106px;font-weight:700}

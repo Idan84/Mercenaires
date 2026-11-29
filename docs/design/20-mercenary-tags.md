@@ -620,7 +620,7 @@ compétences), que cette simulation n'a pas. Escarmouche (7 PM) est très rare.
   au survol, la pop-up et la fiche du candidat (1920) ; sur la fiche complète, un titre « Points forts » et sa ligne brune
   au-dessus. **Toujours la hauteur de deux lignes**, à une seule taille (Idan : « je pense qu'ils doivent toujours faire
   deux lignes ») : les noms trop longs se **raccourcissent dans
-  l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). La plaque « N autres rôles » : la plaque brune,
+  l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). **Combien** (Idan, 2026-11-29 : « on en met le plus possible et si on n'a pas le choix, on ajoute » la plaque des autres) : jusqu'à **12** sur la fiche complète (quatre rangées de trois), **8** sur la fiche au survol (deux rangées de quatre au plus, la plus longue en haut) ; au-delà, en dernier recours, la dernière plaque devient « **+N autres points forts** » : la plaque brune,
   moins grasse ; **au survol, un petit parchemin** avec les tags cachés, dans leur forme normale (Idan : « j'aurais laissé les tags
   dans la même forme que normal pour qu'on comprenne bien ») — là où la fiche se laisse survoler (la Taverne) ; au choix de
   l'escouade, la fiche suit la souris et ne se survole pas.
@@ -697,7 +697,7 @@ ValeurVue  = Valeur × (1 + Biais)
   mercenaires de la galerie, les plus portés d'abord, au-delà de quatre dans « Autres compétences », Idan, 2026-11-22) ; l'onglet du tag de la
   mission (camp, chasse, garde du corps) disparaît : l'atelier n'a pas de tags de mission.
 - **La fiche au survol** : les tags de l'atelier, dans l'ordre de l'atelier, en bleu comme l'ancien rôle au combat ; au
-  plus 5 plaques, comme avant (« N autres rôles »).
+  plus 8 plaques (« +N autres points forts » au-delà, voir « Leur plaque » plus haut).
 - **Les auras de courage** (Commandement, test 24 ; Idan, 2026-11-22) : `role` (capitaine, lieutenant ou rien, donné par le
   jeu ; une recrue n'en a pas), `aura.officier` (points de Courage de son aura d'officier : capitaine 0,35 × Courage +
   0,25 × Charisme, lieutenant la moitié), `aura.fouet` (5 / 10 / 15 / 20 % selon le tier), `bonus.<tag>` (le bonus de son

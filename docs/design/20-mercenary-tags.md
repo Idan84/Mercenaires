@@ -683,8 +683,8 @@ ValeurVue  = Valeur × (1 + Biais)
 - Un tag ne bascule que si le mercenaire est près d'un seuil : les très bons et les très mauvais restent bien vus.
 - **Le capitaine se voit tel qu'il est** (Idan, 2026-11-29 : « sur les tags du capitaine (et le titre) pas de biais de
   l'intendant. On est juste sur nous même ! ») : ses tags et son titre sur ses vraies valeurs, sans tirage ; les
-  autres le comparent aussi à ses vraies valeurs. Il a donc ses tags même sans intendant (déduit par JC de « on est juste
-  sur nous-même » : à confirmer par Idan).
+  autres le comparent aussi à ses vraies valeurs. Il a donc ses tags même sans intendant (confirmé par Idan le
+  2026-11-29).
 
 ### Ce que JC a dû préciser en codant (à valider par Idan)
 

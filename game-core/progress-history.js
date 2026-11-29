@@ -1,0 +1,162 @@
+"use strict";
+
+// Les progrès d'un mercenaire (Idan, 2026-11-29 : « fais qu'on garde progressions / régressions », « depuis le
+// recrutement et qu'on puisse afficher sur 12 derniers mois / 3 derniers mois / 30 jours / 7 jours »).
+// Ce qui a monté ou baissé, en points entiers, tels que la fiche les affiche (arrondi au point) : caractéristiques,
+// résistances, compétences (une aptitude binaire compte 1 quand il l'a), écoles de magie et maîtrise des sorts (un sort
+// appris apparaît). Aucune règle de jeu ici : un relevé, que l'interface racontera.
+// Données pures (JSON) sur le mercenaire, mercenary.progress :
+// - since : jour du premier relevé (le recrutement ; pour un membre d'une partie commencée avant, le premier jour suivi) ;
+// - base : ses valeurs ce jour-là ; last : ses valeurs au dernier relevé (une valeur absente vaut 0) ;
+// - days : ce qui a changé, jour par jour, sur les derniers jours (assez pour « 7 jours » et « 30 jours » exacts) ;
+// - weeks : au-delà, regroupé par semaine (jours 1 à 7 = semaine 0), sur un an ; plus ancien, oublié (« depuis le
+//   recrutement » se lit sur base).
+// Le relevé se fait au passage du jour (campaign.js) : une fois pour la journée qui finit (missions, entraînements du
+// jour), une fois pour la nuit et le matin du nouveau jour.
+(function(root,factory){
+  const api=factory();
+  if(typeof module!=="undefined"&&module.exports) module.exports=api;
+  root.MercenairesProgressHistory=api;
+})(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les périodes proposées à l'affichage, en jours (formula-constants.json, progress_history.period.*).
+  const DEFAULT_PERIODS={week:7,month:30,quarter:91,year:365};
+  const WEEK=7;
+
+  // Les valeurs suivies d'un mercenaire, en points entiers ; une valeur nulle est omise (absente = 0).
+  function valuesOf(mercenary){
+    const out={};
+    const put=(key,value)=>{
+      const n=typeof value==="boolean"?(value?1:0):Number(value);
+      if(!Number.isFinite(n)) return;
+      const rounded=Math.round(n);
+      if(rounded!==0) out[key]=rounded;
+    };
+    for(const [name,value] of Object.entries(mercenary?.stats||{})) put("stats:"+name,value);
+    for(const [name,value] of Object.entries(mercenary?.resistances||{})) put("resistances:"+name,value);
+    for(const [group,values] of Object.entries(mercenary?.skills||{})){
+      if(!values||typeof values!=="object") continue;
+      for(const [name,value] of Object.entries(values)) put(group+":"+name,value);
+    }
+    // Un sort connu compte au moins 1, même avant d'avoir une maîtrise.
+    for(const spell of mercenary?.spells||[]){
+      if(!spell?.code) continue;
+      const mastery=Number(spell.mastery);
+      put("spell:"+spell.code,Number.isFinite(mastery)?Math.max(1,Math.round(mastery)):1);
+    }
+    return out;
+  }
+
+  // Ce qui sépare deux relevés : {clé: écart}, sans les écarts nuls.
+  function difference(now,before){
+    const diff={};
+    for(const key of new Set([...Object.keys(now),...Object.keys(before)])){
+      const delta=(now[key]||0)-(before[key]||0);
+      if(delta) diff[key]=delta;
+    }
+    return diff;
+  }
+
+  function addInto(target,diff){
+    for(const [key,delta] of Object.entries(diff||{})){
+      const sum=(target[key]||0)+delta;
+      if(sum) target[key]=sum; else delete target[key];
+    }
+    return target;
+  }
+
+  function splitKey(key){
+    const at=key.indexOf(":");
+    return {group:key.slice(0,at),name:key.slice(at+1)};
+  }
+
+  function createProgressHistoryRules({reference=null}={}){
+    const constant=(code,fallback)=>{
+      const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
+      return Number.isFinite(value)&&value>0?value:fallback;
+    };
+    const PERIODS={
+      week:constant("progress_history.period.week",DEFAULT_PERIODS.week),
+      month:constant("progress_history.period.month",DEFAULT_PERIODS.month),
+      quarter:constant("progress_history.period.quarter",DEFAULT_PERIODS.quarter),
+      year:constant("progress_history.period.year",DEFAULT_PERIODS.year)
+    };
+    // Jour par jour sur la plus longue période exacte (30 jours) ; par semaine jusqu'à la plus longue (un an).
+    const DAILY_DAYS=Math.max(PERIODS.week,PERIODS.month)+1;
+    const KEPT_DAYS=Math.max(...Object.values(PERIODS))+WEEK;
+
+    const weekOf=day=>Math.floor((day-1)/WEEK);
+    const weekEnd=week=>WEEK*week+WEEK;
+
+    // Le premier relevé : au recrutement (ou à la création de la compagnie).
+    function start(mercenary,day){
+      const values=valuesOf(mercenary);
+      mercenary.progress={since:Number(day)||1,base:{...values},last:values,days:[],weeks:[]};
+      return mercenary.progress;
+    }
+
+    function progressOf(mercenary,day){
+      const p=mercenary.progress;
+      if(!p||typeof p!=="object"||!p.last) return start(mercenary,day);
+      if(!Array.isArray(p.days)) p.days=[];
+      if(!Array.isArray(p.weeks)) p.weeks=[];
+      return p;
+    }
+
+    // Les jours trop anciens passent dans leur semaine ; les semaines au-delà d'un an sont oubliées.
+    function compact(p,day){
+      while(p.days.length&&p.days[0].day<=day-DAILY_DAYS){
+        const old=p.days.shift(),week=weekOf(old.day);
+        let bucket=p.weeks.find(w=>w.week===week);
+        if(!bucket){ bucket={week,d:{}}; p.weeks.push(bucket); p.weeks.sort((a,b)=>a.week-b.week); }
+        addInto(bucket.d,old.d);
+        if(!Object.keys(bucket.d).length) p.weeks.splice(p.weeks.indexOf(bucket),1);
+      }
+      p.weeks=p.weeks.filter(w=>weekEnd(w.week)>day-KEPT_DAYS);
+    }
+
+    // Le relevé d'un mercenaire au jour donné : ce qui a changé depuis le précédent, ou null. Un mercenaire jamais
+    // relevé (partie commencée avant) commence ici.
+    function record(mercenary,day){
+      const fresh=!mercenary.progress;
+      const p=progressOf(mercenary,day);
+      if(fresh) return null;
+      const now=valuesOf(mercenary),diff=difference(now,p.last);
+      if(Object.keys(diff).length){
+        let bucket=p.days[p.days.length-1];
+        if(!bucket||bucket.day!==day){ bucket={day,d:{}}; p.days.push(bucket); }
+        addInto(bucket.d,diff);
+        if(!Object.keys(bucket.d).length) p.days.pop();
+        p.last=now;
+      }
+      compact(p,day);
+      return Object.keys(diff).length?diff:null;
+    }
+
+    function recordAll(roster,day){
+      for(const mercenary of roster||[]) record(mercenary,day);
+    }
+
+    // Ce qui a monté ou baissé sur les derniers `days` jours (jour en cours compris), ou depuis le recrutement si days est
+    // null. Liste de {key, group, name, from, to, delta}, les progrès d'abord puis les régressions, chacun du plus fort
+    // au plus faible. La période de « 3 mois » ou « 12 mois » se lit par semaines entières (à quelques jours près).
+    function changes(mercenary,day,days=null){
+      const p=mercenary?.progress;
+      if(!p?.last) return [];
+      const now=valuesOf(mercenary);
+      let diff;
+      if(days==null) diff=difference(now,p.base||{});
+      else{
+        diff=difference(now,p.last);
+        const from=(Number(day)||0)-Number(days);
+        for(const bucket of p.days||[]) if(bucket.day>from) addInto(diff,bucket.d);
+        for(const bucket of p.weeks||[]) if(weekEnd(bucket.week)>from) addInto(diff,bucket.d);
+      }
+      return Object.entries(diff).map(([key,delta])=>({key,...splitKey(key),from:(now[key]||0)-delta,to:now[key]||0,delta}))
+        .sort((a,b)=>(b.delta>0)-(a.delta>0)||Math.abs(b.delta)-Math.abs(a.delta)||a.key.localeCompare(b.key,"fr"));
+    }
+
+    return {PERIODS,valuesOf,start,record,recordAll,changes};
+  }
+
+  return {DEFAULT_PERIODS,valuesOf,difference,createProgressHistoryRules};
+});

@@ -229,3 +229,22 @@ XP de la famille et de Compagnon animal, selon la moyenne de ses Charisme, Intel
 
 Cette asymétrie est volontaire : toutes les caractéristiques n'ont pas besoin du même nombre de sources d'XP, ni de
 règles symétriques.
+
+## 5 — Historique des progrès (Idan, 2026-11-29)
+
+> « Progrès ! On les voit nulle part et c'est fondamental de voir comment notre mercenaire progresse. » « Fais qu'on garde
+> progressions / régressions depuis le recrutement et qu'on puisse afficher sur 12 derniers mois / 3 derniers mois /
+> 30 jours / 7 jours. »
+
+- Le jeu garde, pour chaque membre de la compagnie, ce qui a **monté** et ce qui a **baissé**, en **points entiers** tels
+  que la fiche les affiche (arrondi au point) : caractéristiques, résistances, compétences (une aptitude binaire compte 1
+  quand il l'a : un port d'armure appris est un progrès), écoles de magie et maîtrise des sorts (un sort appris apparaît).
+- Point de départ : la **signature** (le capitaine et l'escouade de départ : la création de la compagnie). Un membre
+  d'une partie commencée avant est suivi à partir du premier jour passé.
+- Périodes affichables : **7 jours**, **30 jours**, **3 derniers mois** (91 jours), **12 derniers mois** (365 jours) et
+  **depuis le recrutement** (constantes `progress_history.period.*`). 7 et 30 jours sont exacts au jour ; 3 et 12 mois se
+  lisent par semaines entières (à quelques jours près).
+- Relevé au passage du jour : ce qui a changé dans la journée qui finit (retour de mission, entraînements), puis ce qui a
+  changé dans la nuit et le matin (entraînement libre, apprentissages, Cantine…).
+- Aucune règle de jeu : un relevé, que l'interface racontera (sa place sur la fiche : à décider avec Idan).
+  Code : `game-core/progress-history.js` ; données sur le mercenaire : `progress`.

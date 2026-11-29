@@ -548,23 +548,39 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.deepEqual(six.map(p => p.name), ["T1", "T2", "T3", "T4", "2 autres rôles"]);
     assert.deepEqual([eight.length, eight[4].name, eight[4].more, eight[4].hidden], [5, "4 autres rôles", true, ["T5", "T6", "T7", "T8"]]);
     assert.match(hoverSrc, /hoverTagPlates\(d\.tags\)\.map\(tag=>`<li class="hc-tag[\s\S]*?style="grid-column:\$\{tag\.col\}\/span 2"/);
-    // Un tag allumé, sans niveau (Idan, 2026-11-20) : toujours la plaque pleine ; la plaque « N autres rôles » garde le
-    // contour seul (Idan, 2026-11-16).
+    // Un tag allumé, sans niveau (Idan, 2026-11-20) : toujours la plaque pleine.
     assert.doesNotMatch(hoverSrc, /level/, "plus de niveau sur les plaques");
     assert.doesNotMatch(css, /\.hc-tag\.is-n\d/);
     assert.ok(d.tags.every(t => !("level" in t)));
     assert.match(hoverSrc, /\$\{tag\.more\?" is-more":""\}" style=/);
-    assert.match(css, /\.hc-tag-contour::before\{[^}]*clip-path:polygon\(evenodd,/, "le contour : un anneau biseauté");
-    assert.match(css, /\.hc-tag\.is-more::before\{opacity:0\}/);
-    assert.equal(eight[4].more, true, "la plaque « N autres rôles » : le contour seul");
-    // Les plaques par type (Idan, 2026-11-29, D2 ter) : la couleur du type, toujours deux lignes, l'ombre sur le contour seul ;
-    // « N autres rôles » garde les tags cachés et les montre au survol, sur un parchemin, dans leur forme normale.
+    assert.equal(eight[4].more, true);
+    // Les plaques (Idan, 2026-11-29 : les tags de Chatty, comme la fiche mercenaire, à l'échelle 1920) : une carte de parchemin
+    // clair au liseré fin et à l'ombre légère, la bande de la couleur du type à gauche, le nom en gras en une ou deux lignes
+    // coupées par la page, alignées à gauche ; « N autres rôles » garde les tags cachés et les montre au survol, sur un
+    // parchemin, dans leur forme normale.
     assert.deepEqual(eight[4].cache.map(p => p.name), ["T5", "T6", "T7", "T8"]);
     assert.equal(eight[4].type, "autre");
-    for (const type of ["cac", "tir", "magie", "soin", "autre"]) assert.match(css, new RegExp("\\.hc-tag--" + type + "\\{--vif:#"));
-    assert.match(css, /\.hc-tag\{[^}]*height:42px;/, "la hauteur de deux lignes");
-    assert.match(css, /\.hc-tag>span\{[^}]*-webkit-line-clamp:2;/);
-    assert.match(css, /\.hc-tag-contour\{[^}]*filter:drop-shadow\(/);
+    for (const type of ["cac", "tir", "magie", "soin", "autre"]) assert.match(css, new RegExp("\\.hc-tag--" + type + "\\{--vif:#[0-9a-f]{6};--fonce:#[0-9a-f]{6}\\}"));
+    assert.match(css, /\.hc-tag\{[^}]*height:45px;[^}]*border:1px solid #a9875c;border-radius:8px;background:linear-gradient\(180deg,#f7e6ca 0%,#f1dcbd 100%\);box-shadow:/, "la carte de Chatty, la moitié de celle de la fiche (90 px)");
+    assert.match(css, /\.hc-tag\{[^}]*text-align:left;font:700 15px\/1\.05 /);
+    assert.match(css, /\.hc-tags\{[^}]*width:342px;justify-self:center;/, "trois plaques de 106 px et leurs écarts, centrées");
+    assert.match(css, /\.hc-tag-barre\{position:absolute;left:1px;top:5px;bottom:5px;width:7px;/, "la bande de couleur à gauche");
+    assert.match(css, /\.hc-tag-nom\{display:flex;flex-direction:column;align-items:flex-start;/, "les lignes alignées à gauche, en bloc centré");
+    assert.match(css, /\.hc-tag-nom>span\{[^}]*white-space:nowrap;/);
+    assert.match(css, /\.hc-tag\.is-more\{font-weight:600;/);
+    assert.match(css, /\.hc-tag-autres>\.hc-tag\{flex:0 0 106px;width:106px;/);
+    // La coupure des noms (Idan, 2026-11-29 : « c'est plus joli ») : entier s'il tient sur une ligne, sinon entre deux mots là
+    // où la plus longue des deux lignes est la plus courte ; sans mesure (Node), entier.
+    {
+      const {tagNameLines, HOVER_TAG_LINE} = require(path.join(root, "prototype-web/hover-card-ui.js"));
+      const w = text => text.length * 7;
+      assert.equal(HOVER_TAG_LINE, 86);
+      assert.deepEqual(tagNameLines("Archer", 86, w), ["Archer"]);
+      assert.deepEqual(tagNameLines("Hôpital ambulant", 86, w), ["Hôpital", "ambulant"]);
+      assert.deepEqual(tagNameLines("Maître du champ de bataille", 86, w), ["Maître du champ", "de bataille"], "les deux lignes les plus égales");
+      assert.deepEqual(tagNameLines("Illusionnistes", 86, w), ["Illusionnistes"], "un seul mot : jamais coupé");
+      assert.deepEqual(tagNameLines("Hôpital ambulant", 86), ["Hôpital ambulant"], "sans mesure : entier");
+    }
     assert.match(css, /\.hc-tag\.is-more:hover>\.hc-tag-autres\{display:flex\}/);
     assert.match(css, /\.hc-tag-autres\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\)/);
     assert.ok(fs.existsSync(path.join(root, "prototype-web/assets/creation/parchemin.webp")));
@@ -586,7 +602,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.match(full, /Épée longue et épée courte/);
     const masked = render(merc, {unknown: new Set(["title", "affinity", "bonus", "tags", "kit", "magic"]), bonus: 99});
     assert.equal((masked.match(/class="hc-unknown"/g) || []).length, 3, "affinité, prime, magie");
-    assert.match(masked, /<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:3\/span 2"><i class="hc-tag-contour" aria-hidden="true"><\/i><span>\?<\/span><\/li>/, "un seul tag « ? »");
+    assert.match(masked, /<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:3\/span 2"><i class="hc-tag-barre" aria-hidden="true"><\/i><span class="hc-tag-nom"><span>\?<\/span><\/span><\/li>/, "un seul tag « ? »");
     assert.equal((masked.match(/<span class="hc-kit-item"><i>\?<\/i><\/span>/g) || []).length, 3, "les deux sets et l'armure");
     assert.match(masked, /<p class="hc-title">[\s\S]*?<span>\?<\/span>/, "le titre");
     assert.doesNotMatch(masked, /Épée longue|Archer|hc-steed-portrait|hc-school"/, "rien de ce qu'on ne sait pas, ni la monture");

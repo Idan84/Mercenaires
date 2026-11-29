@@ -421,16 +421,16 @@
         "refus": "Refuse de quitter le Ludus."
       },
       "veteran": {
-        "accord": "Devient {le Vétéran|la Vétérane} de l’Académie de la survie.",
-        "refus": "Refuse de devenir {le Vétéran|la Vétérane} de l’Académie de la survie."
+        "accord": "Devient le Vétéran de l’Académie de la survie.",
+        "refus": "Refuse de devenir le Vétéran de l’Académie de la survie."
       },
       "veteran_recall": {
         "accord": "Quitte l’Académie de la survie et retourne sur le terrain après {jours}.",
         "refus": "Refuse de quitter l’Académie de la survie."
       },
       "bladeMaster": {
-        "accord": "Devient {le Maître|la Maîtresse} des lames du Cercle.",
-        "refus": "Refuse de devenir {le Maître|la Maîtresse} des lames du Cercle."
+        "accord": "Devient le Maître des lames du Cercle.",
+        "refus": "Refuse de devenir le Maître des lames du Cercle."
       },
       "bladeMaster_recall": {
         "accord": "Quitte le Cercle des Fines Lames et retourne sur le terrain après {jours}.",
@@ -445,16 +445,16 @@
         "refus": "Refuse de quitter le Labo d’alchimie."
       },
       "pleasureMaster": {
-        "accord": "Devient {le Maître|la Maîtresse} des plaisirs du Palais.",
-        "refus": "Refuse de devenir {le Maître|la Maîtresse} des plaisirs du Palais."
+        "accord": "Devient le Maître des plaisirs du Palais.",
+        "refus": "Refuse de devenir le Maître des plaisirs du Palais."
       },
       "pleasureMaster_recall": {
         "accord": "Quitte le Palais des plaisirs et retourne sur le terrain après {jours}.",
         "refus": "Refuse de quitter le Palais des plaisirs."
       },
       "trainer": {
-        "accord": "Devient {le Dresseur|la Dresseuse} de la Grange du dresseur.",
-        "refus": "Refuse de devenir {le Dresseur|la Dresseuse} de la Grange du dresseur."
+        "accord": "Devient le Dresseur de la Grange du dresseur.",
+        "refus": "Refuse de devenir le Dresseur de la Grange du dresseur."
       },
       "trainer_recall": {
         "accord": "Quitte la Grange du dresseur et retourne sur le terrain après {jours}.",

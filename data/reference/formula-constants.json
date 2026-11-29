@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 494,
+  "row_count": 498,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -1272,6 +1272,38 @@
       "description": "Une perte d'XP (la régression) ne fait pas descendre une compétence sous cette valeur ; une compétence déjà plus bas (une catégorie d'armes non pratiquée, à 0) n'en perd pas davantage (Idan, 2026-11-23 : « fais en sorte qu'on ne puisse pas perdre d'xp en dessous de 1 »). Les écoles de magie : progression.magic.school_floor.",
       "formule": "Progression",
       "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Progrès — période « 7 jours »",
+      "code": "progress_history.period.week",
+      "description": "Les progrès d'un mercenaire (Idan, 2026-11-29 : « depuis le recrutement et qu'on puisse afficher sur 12 derniers mois / 3 derniers mois / 30 jours / 7 jours ») : longueur de la période, en jours (game-core/progress-history.js ; 08 §5).",
+      "formule": "Historique des progrès",
+      "valeur": 7,
+      "version": "V1"
+    },
+    {
+      "nom": "Progrès — période « 30 jours »",
+      "code": "progress_history.period.month",
+      "description": "Les progrès d'un mercenaire (Idan, 2026-11-29 : « depuis le recrutement et qu'on puisse afficher sur 12 derniers mois / 3 derniers mois / 30 jours / 7 jours ») : longueur de la période, en jours (game-core/progress-history.js ; 08 §5).",
+      "formule": "Historique des progrès",
+      "valeur": 30,
+      "version": "V1"
+    },
+    {
+      "nom": "Progrès — période « 3 derniers mois »",
+      "code": "progress_history.period.quarter",
+      "description": "Les progrès d'un mercenaire (Idan, 2026-11-29 : « depuis le recrutement et qu'on puisse afficher sur 12 derniers mois / 3 derniers mois / 30 jours / 7 jours ») : longueur de la période, en jours (game-core/progress-history.js ; 08 §5). Trois mois du calendrier (doc 16) : 365 / 4, arrondi.",
+      "formule": "Historique des progrès",
+      "valeur": 91,
+      "version": "V1"
+    },
+    {
+      "nom": "Progrès — période « 12 derniers mois »",
+      "code": "progress_history.period.year",
+      "description": "Les progrès d'un mercenaire (Idan, 2026-11-29 : « depuis le recrutement et qu'on puisse afficher sur 12 derniers mois / 3 derniers mois / 30 jours / 7 jours ») : longueur de la période, en jours (game-core/progress-history.js ; 08 §5). Une année du calendrier (doc 16).",
+      "formule": "Historique des progrès",
+      "valeur": 365,
       "version": "V1"
     },
     {

@@ -45,10 +45,12 @@
   const mutiny=typeof module!=="undefined"&&module.exports?require("./mutiny.js"):root.MercenairesMutiny;
   // L'usurier (Idan, 2026-11-11) : l'emprunt, l'échéance, les voleurs.
   const usurer=typeof module!=="undefined"&&module.exports?require("./usurer.js"):root.MercenairesUsurer;
-  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer);
+  // Les progrès (Idan, 2026-11-29) : ce qui monte et baisse chez chacun, depuis son recrutement (facultatif hors du jeu).
+  const progressHistory=typeof module!=="undefined"&&module.exports?require("./progress-history.js"):root.MercenairesProgressHistory;
+  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory){
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -99,6 +101,8 @@
   // merchants (facultatif) : createMerchantRules(...) de game-core/merchants.js (le marchand du jour, doc 18).
   function createCampaignRules({generator,tavern,reference,biographies=null,avatars=null,progression=null,affinity=null,names=null,missions=null,lieutenants=null,bodyguard=null,magic=null,merchants=null,statOf=null,random=Math.random}){
     const STARTING_GOLD=referenceConstant(reference,"company.gold.initial",10000);
+    // Les progrès de chacun (progress-history.js) : relevés au recrutement puis à chaque passage du jour.
+    const progressRules=ProgressHistory?ProgressHistory.createProgressHistoryRules({reference}):null;
     // Bois et pierre (Idan, 2026-11-18 : « Stock de départ : fixe à 500 pour l'instant »).
     const STARTING_WOOD=referenceConstant(reference,"camp.resources.start_wood",500);
     const STARTING_STONE=referenceConstant(reference,"camp.resources.start_stone",500);
@@ -592,6 +596,8 @@
       // Historique (Idan, 2026-10-24) : le capitaine fonde la compagnie, l'escouade de départ l'accompagne.
       History.record(captain,state.day,"founded");
       for(const m of squad) History.record(m,state.day,"joined",{initial:true});
+      // Les progrès partent d'ici : le capitaine et l'escouade de départ.
+      if(progressRules) for(const m of state.company.roster) progressRules.start(m,state.day);
       return state;
     }
 
@@ -1178,6 +1184,8 @@
     // Une journée stratégique. Ordre V1 : guérison et repos, salaires du jour, puis Taverne
     // (départs du matin, puis remplissage des places libres).
     function advanceOneDay(state){
+      // Les progrès de la journée qui finit (retour de mission, entraînements du jour), au jour qui finit.
+      if(progressRules) progressRules.recordAll(rosterOf(state),state.day);
       state.day+=1;
       const recovered=recoverOneDay(state);
       // Les salaires et l'entretien des montures, chaque matin, sur une même note (les dettes : debts.js).
@@ -1224,6 +1232,8 @@
       if(generator?.recalculateReputation) for(const m of rosterOf(state)) generator.recalculateReputation(m);
       // Renégociation salariale (Idan, 2026-11-04) : ceux qui ont gagné une étoile.
       const salaryReview=salaryReviewRules?salaryReviewRules.morning(state):null;
+      // Les progrès de la nuit et du matin (entraînement libre, apprentissages, Cantine…), au nouveau jour.
+      if(progressRules) progressRules.recordAll(rosterOf(state),state.day);
       return {day:state.day,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
     }
 
@@ -1559,6 +1569,8 @@
       mercenary.contract={dailySalary:agreed.salary,missionBonus:agreed.bonus,signedDay:state.day,joinDay:state.day+1};
       rosterOf(state).push(mercenary);
       History.record(mercenary,state.day,"joined",{initial:false});
+      // Ses progrès partent de sa signature (progress-history.js).
+      if(progressRules) progressRules.start(mercenary,state.day);
       assignBiography(state,mercenary);
       tavern.removeCandidate(state.tavern,candidate);
       return {ok:true,mercenary};
@@ -1732,6 +1744,7 @@
     return {
       STARTING_GOLD,
       STARTING_DORMITORY_CAPACITY,
+      progressRules,
       createCampaign,
       advanceTime,
       fillTavernBoard,boardOffers,boardOffer,boardSize,companyRenownLevel,

@@ -133,6 +133,10 @@ Décisions d'Idan du 2026-11-06 : « Ce qu'il fait sur le terrain × comment il 
   *Assommeuse dévastatrice à la massue*, *Cheffe de guerre*, *Mage de Foudre paralyseuse*, *Transmutatrice* ; restent
   identiques : Épéiste, Samouraï, Coupe-jarret, Brise-plates, Bâtonniste, Rétiaire, Ambidextre, Duelliste, Mage de…,
   Télékinésiste, Illusionniste, Forgeflamme, Rempart, Insaisissable, Increvable, Augure.
+- **Les grades et les postes sont des titres, eux aussi** (Idan, 2026-11-29 : « Une femme est lieutenant ou capitaine »,
+  « ce sont des titres. Donc au masculin / neutre », « Madame le président ») : Capitaine, Lieutenant, Intendant,
+  Directeur, Vétéran, Maître des lames, Maître des plaisirs, Dresseur, pour une femme comme pour un homme. Un
+  **adjectif**, lui, s'accorde (« Courageuse ») : dans les répliques, *{vieux|vieille}*, *{né|née}* restent accordés.
 
 | Rôle | 4–5★ | 6–8★ | 9–10★ | 11–14★ | 15★ |
 |---|---|---|---|---|---|

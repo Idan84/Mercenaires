@@ -611,11 +611,17 @@ compétences), que cette simulation n'a pas. Escarmouche (7 PM) est très rare.
   magie, CAC, tir, soin ou autre ; « Tank avec CAC » —, celui de la première branche de l'atelier qui les contient, dans
   l'ordre de `data/reference/tag-types.json` (soin, magie, tir, CAC, Tank ; un soigneur par la magie est d'abord un
   soigneur ; « De loin et de près » est un tireur) ; hors de ces branches, et les tags de consolation : autre. Couleurs :
-  celles des domaines au combat (CAC bleu, tir vert, magie violet), soin doré, autre brun. Contour vif, voile léger, texte
-  dans le ton foncé du type, une ombre sur le contour seul ; **toujours la hauteur de deux lignes**, à une seule taille
-  (Idan : « je pense qu'ils doivent toujours faire deux lignes ») : les noms trop longs se **raccourcissent dans
-  l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). La plaque « N autres rôles » : son contour
-  seul ; **au survol, un petit parchemin** avec les tags cachés, dans leur forme normale (Idan : « j'aurais laissé les tags
+  celles des domaines au combat (CAC bleu, tir vert, magie violet), soin doré, autre brun. **Le style de Chatty** (Idan,
+  2026-11-29 : « le gras, les alignements, les ombrages », « plus fin, plus équilibré », « moins bombés ») : une carte de
+  parchemin clair, plate, au liseré fin et à l'ombre légère, une **bande de la couleur du type à gauche**, le nom en gras
+  dans le ton foncé du type ; coupé par la page en **une ou deux lignes alignées à gauche**, le bloc centré dans la plaque
+  (Idan : « c'est plus joli » ; entier s'il tient sur une ligne, sinon entre deux mots là où la plus longue des deux
+  lignes est la plus courte). La même plaque partout : 212 × 90 px sur la fiche complète (3840), 106 × 45 px sur la fiche
+  au survol, la pop-up et la fiche du candidat (1920) ; sur la fiche complète, un titre « Points forts » et sa ligne brune
+  au-dessus. **Toujours la hauteur de deux lignes**, à une seule taille (Idan : « je pense qu'ils doivent toujours faire
+  deux lignes ») : les noms trop longs se **raccourcissent dans
+  l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). La plaque « N autres rôles » : la plaque brune,
+  moins grasse ; **au survol, un petit parchemin** avec les tags cachés, dans leur forme normale (Idan : « j'aurais laissé les tags
   dans la même forme que normal pour qu'on comprenne bien ») — là où la fiche se laisse survoler (la Taverne) ; au choix de
   l'escouade, la fiche suit la souris et ne se survole pas.
 - **Ce qu'on retire** : l'onglet de l'intendant qui tague (Cruxor, §5 à §9), l'onglet « Rôle et formation » de la fiche

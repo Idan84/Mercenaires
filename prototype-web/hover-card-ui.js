@@ -350,8 +350,39 @@ function hoverTagType(name){
   const tree=typeof companyTagRules==="function"?companyTagRules()?.tree:null;
   return tree?.typeDuNom?tree.typeDuNom(name,game.referenceData?.tagTypes):"autre";
 }
-// Une plaque de tag (Idan, 2026-11-29) : le contour à part (son ombre ne touche pas le texte), le nom sur deux lignes au plus.
-const hoverTagInner=name=>`<i class="hc-tag-contour" aria-hidden="true"></i><span>${esc(name)}</span>`;
+// Le nom d'un tag en une ou deux lignes (Idan, 2026-11-29, les tags de Chatty : « c'est plus joli ») : tel quel s'il tient
+// sur une ligne de maxWidth ; sinon coupé entre deux mots, là où la plus longue des deux lignes est la plus courte. widthOf :
+// la largeur d'un texte dans la police de la plaque (sans mesure, le nom reste entier). Logique pure (tests, portage).
+function tagNameLines(name,maxWidth,widthOf){
+  const text=String(name??"");
+  if(typeof widthOf!=="function"||widthOf(text)<=maxWidth) return [text];
+  const words=text.split(" ");
+  let best=null;
+  for(let i=1;i<words.length;i++){
+    const lines=[words.slice(0,i).join(" "),words.slice(i).join(" ")],widest=Math.max(...lines.map(widthOf));
+    if(!best||widest<best.widest) best={widest,lines};
+  }
+  return best?best.lines:[text];
+}
+// La place du nom dans une plaque de la fiche au survol (106 px de large, moins le liseré, la bande de couleur et les marges ;
+// styles.css, .hc-tag), et sa police, mesurée par la page (un canvas, mis en cache ; refait quand la police est chargée).
+const HOVER_TAG_LINE=86,HOVER_TAG_FONT='700 15px "EB Garamond"';
+const hoverTagWidths=new Map();
+function hoverTagWidth(text){
+  if(typeof document==="undefined") return null;
+  if(!hoverTagWidths.has(text)){
+    const ctx=hoverTagWidth.ctx||(hoverTagWidth.ctx=document.createElement("canvas").getContext("2d"));
+    if(!ctx) return null;
+    ctx.font=HOVER_TAG_FONT;
+    hoverTagWidths.set(text,ctx.measureText(text).width);
+  }
+  return hoverTagWidths.get(text);
+}
+if(typeof document!=="undefined") document.fonts?.load?.(HOVER_TAG_FONT).then(()=>hoverTagWidths.clear()).catch(()=>{});
+const hoverTagMeasure=typeof document!=="undefined"?hoverTagWidth:null;
+// Une plaque de tag (Idan, 2026-11-29, d'après Chatty) : la bande de la couleur du type à gauche, le nom en une ou deux
+// lignes alignées à gauche, en bloc centré dans la plaque.
+const hoverTagInner=name=>`<i class="hc-tag-barre" aria-hidden="true"></i><span class="hc-tag-nom">${tagNameLines(name,HOVER_TAG_LINE,hoverTagMeasure).map(line=>`<span>${esc(line)}</span>`).join("")}</span>`;
 function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=null,affinityWord=null,knownTags=null,tagSource=null}={}){
   const d=mercenaryHoverData(c);
   const hidden=key=>Boolean(unknown&&unknown.has(key));
@@ -564,4 +595,4 @@ function hoverCardPlacement({anchor,view,card={w:HOVER_CARD.w,h:HOVER_CARD.h},ga
   return {x:Math.round(x),y:Math.round(y),scale:Number(scale.toFixed(3)),side};
 }
 
-if(typeof module!=="undefined"&&module.exports) module.exports={mercenaryHoverData,hoverWeapons,hoverSchoolRows,hoverMountPortrait,hoverTagPlates,hoverTagFullName,renderMercenaryHoverCard,hoverCultureFrame,hoverKitFrame,fitHoverCard,hoverCardPlacement,originPhrase,HOVER_CARD,POPUP_CARD,POPUP_DX,renderPopupCard,renderWelcomeCard,renderLeftCard};
+if(typeof module!=="undefined"&&module.exports) module.exports={mercenaryHoverData,hoverWeapons,hoverSchoolRows,hoverMountPortrait,hoverTagPlates,hoverTagFullName,tagNameLines,HOVER_TAG_LINE,renderMercenaryHoverCard,hoverCultureFrame,hoverKitFrame,fitHoverCard,hoverCardPlacement,originPhrase,HOVER_CARD,POPUP_CARD,POPUP_DX,renderPopupCard,renderWelcomeCard,renderLeftCard};

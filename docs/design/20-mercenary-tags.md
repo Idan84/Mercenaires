@@ -607,6 +607,17 @@ compétences), que cette simulation n'a pas. Escarmouche (7 PM) est très rare.
 - **Calcul automatique** : les tags de l'atelier (§11) sont recalculés à chaque mise à jour du mercenaire (équipement,
   XP, étoiles, sorts, monture…). Plus de demande de tags.
 - **Où on les voit** : sur la fiche au survol, à la place des tags d'aujourd'hui ; plus tard sur la fiche complète v2.
+- **Leur plaque** (Idan, 2026-11-29, la « D2 ter » de l'artefact Fiche mercenaire) : la couleur de leur **type** —
+  magie, CAC, tir, soin ou autre ; « Tank avec CAC » —, celui de la première branche de l'atelier qui les contient, dans
+  l'ordre de `data/reference/tag-types.json` (soin, magie, tir, CAC, Tank ; un soigneur par la magie est d'abord un
+  soigneur ; « De loin et de près » est un tireur) ; hors de ces branches, et les tags de consolation : autre. Couleurs :
+  celles des domaines au combat (CAC bleu, tir vert, magie violet), soin doré, autre brun. Contour vif, voile léger, texte
+  dans le ton foncé du type, une ombre sur le contour seul ; **toujours la hauteur de deux lignes**, à une seule taille
+  (Idan : « je pense qu'ils doivent toujours faire deux lignes ») : les noms trop longs se **raccourcissent dans
+  l'atelier** (Idan : « on les raccourcit » ; 14 noms proposés le 2026-11-29). La plaque « N autres rôles » : son contour
+  seul ; **au survol, un petit parchemin** avec les tags cachés, dans leur forme normale (Idan : « j'aurais laissé les tags
+  dans la même forme que normal pour qu'on comprenne bien ») — là où la fiche se laisse survoler (la Taverne) ; au choix de
+  l'escouade, la fiche suit la souris et ne se survole pas.
 - **Ce qu'on retire** : l'onglet de l'intendant qui tague (Cruxor, §5 à §9), l'onglet « Rôle et formation » de la fiche
   complète et tous les boutons de demande de tags.
 - **Le titre** (doc 19) reste calculé comme aujourd'hui ; il viendra plus tard des tags.

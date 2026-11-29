@@ -223,6 +223,13 @@
     const enfants=id=>doc.tags.filter(t=>t.parents.includes(id));
     function descendants(id,acc=new Set()){ for(const e of enfants(id)) if(!acc.has(e.id)){ acc.add(e.id); descendants(e.id,acc); } return acc; }
     function ancetres(id,acc=new Set()){ for(const p of tagPar(id)?.parents||[]) if(!acc.has(p)){ acc.add(p); ancetres(p,acc); } return acc; }
+    // Le type d'un tag sur les fiches (data/reference/tag-types.json ; Idan, 2026-11-29) : la première branche de la table qui le
+    // contient (lui-même ou un de ses ancêtres), sinon le type par défaut. typeDuNom : pareil pour un nom (les tags d'un candidat).
+    function typeDe(id,types){
+      const lignes=Array.isArray(types?.rows)?types.rows:[],dans=new Set([id,...ancetres(id)]);
+      return lignes.find(l=>dans.has(l.groupe))?.type||types?.defaut||"autre";
+    }
+    const typeDuNom=(nom,types)=>{ const t=doc.tags.find(x=>String(x.nom||"").trim()===String(nom||"").trim()); return t?typeDe(t.id,types):(types?.defaut||"autre"); };
     const branches=x=>x.type==="binaire"?["oui","non"]:x.paliers.map(p=>p.id);
     const suivants=(id,r)=>doc.tests.filter(t=>t.si&&t.si.test===id&&t.si.rep===r);
     const libRep=(x,r)=>x.type==="binaire"?r:(x.paliers.find(p=>p.id===r)?.nom||"palier "+(x.paliers.findIndex(p=>p.id===r)+1));
@@ -295,7 +302,7 @@
       const {reps,motif}=solve(x=>{ const a=answer(x,values,opts); return {a,rep:a.rep}; });
       return {...displayed(motif),motif,reps};
     }
-    return {tagPar,nomTag,enfants,descendants,ancetres,branches,suivants,libRep,constante,answer,solve,displayed,tags};
+    return {tagPar,nomTag,enfants,descendants,ancetres,typeDe,typeDuNom,branches,suivants,libRep,constante,answer,solve,displayed,tags};
   }
 
   // ---- La compagnie ----

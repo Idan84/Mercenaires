@@ -426,7 +426,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
   assert.match(html, /<script src="contract-ui\.js"><\/script>\s*<script src="hover-card-ui\.js"><\/script>/);
   const HUD_BARS = new Function(fs.readFileSync(path.join(root, "prototype-web/hud-bars.js"), "utf8") + "\nreturn HUD_BARS;")();
   // Les tags de l'atelier, calculés par le jeu (mercenaryTagList, ui.js) : déjà les plus précis.
-  const tagList = [{id: "a1", name: "Archer", parent: "Tireur"}, {id: "s1", name: "Soigneur occasionnel", parent: "Soigneur"}, {id: "g1", name: "Grosse Brute", parent: "Ce qu'il est"}];
+  const tagList = [{id: "a1", name: "Archer", parent: "Tireur", type: "tir"}, {id: "s1", name: "Soigneur occasionnel", parent: "Soigneur", type: "soin"}, {id: "g1", name: "Grosse Brute", parent: "Ce qu'il est", type: "autre"}];
   const stubs = {
     game: {referenceData: {spells: {rows: [{code: "boule", nom: "Boule de feu", ecole: "Feu"}, {code: "soin", nom: "Soin", ecole: "Vie"}]}, mounts: {rows: [{code: "loup", nom: "Loup de combat"}]}}},
     mercenaryTagList: () => tagList,
@@ -454,10 +454,10 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
   // Au masculin pour tous, la phrase comme le titre (« Humain (pour un homme et une femme) »).
   assert.doesNotMatch(hoverSrc, /isFemale|female/);
   // « Sur la fiche au survol, ça remplace les tags actuels » (Idan, 2026-11-22) : les tags de l'atelier, dans leur ordre,
-  // en bleu comme le rôle au combat.
+  // dans la couleur de leur type (Idan, 2026-11-29 ; data/reference/tag-types.json).
   assert.deepEqual(d.tags.map(t => t.name), ["Archer", "Soigneur occasionnel", "Grosse Brute"]);
-  assert.deepEqual(d.tags.map(t => t.tone), ["bleu", "bleu", "bleu"]);
-  assert.ok(d.tags.every(t => t.mission === false && !("parent" in t)));
+  assert.deepEqual(d.tags.map(t => t.type), ["tir", "soin", "autre"]);
+  assert.ok(d.tags.every(t => !("parent" in t) && !("tone" in t)));
   assert.doesNotMatch(hoverSrc, /tagRules|litIds|HOVER_TAG_BRANCHES/, "plus l'ancien arbre des tags");
   // Le nom de chaque arme et de l'armure (Idan, 2026-11-16 : « épée longue et écu », « Arc », « Armure de cuir »), les deux
   // mains (« deux épées, c'est pas épée et bouclier »).
@@ -541,7 +541,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
   // plaque dit combien d'autres (Idan, 2026-11-16).
   {
     const {hoverTagPlates} = require(path.join(root, "prototype-web/hover-card-ui.js"));
-    const t = n => Array.from({length: n}, (_, i) => ({name: "T" + (i + 1), tone: "bleu", mission: false}));
+    const t = n => Array.from({length: n}, (_, i) => ({name: "T" + (i + 1), type: "cac"}));
     const cols = n => hoverTagPlates(t(n)).map(p => p.col);
     assert.deepEqual([cols(1), cols(2), cols(3), cols(4), cols(5)], [[3], [2, 4], [1, 3, 5], [1, 3, 5, 3], [1, 3, 5, 2, 4]]);
     const six = hoverTagPlates(t(6)), eight = hoverTagPlates(t(8));
@@ -554,9 +554,21 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.doesNotMatch(css, /\.hc-tag\.is-n\d/);
     assert.ok(d.tags.every(t => !("level" in t)));
     assert.match(hoverSrc, /\$\{tag\.more\?" is-more":""\}" style=/);
-    assert.match(css, /\.hc-tag\.is-more::after\{[^}]*clip-path:polygon\(evenodd,/);
+    assert.match(css, /\.hc-tag-contour::before\{[^}]*clip-path:polygon\(evenodd,/, "le contour : un anneau biseauté");
     assert.match(css, /\.hc-tag\.is-more::before\{opacity:0\}/);
     assert.equal(eight[4].more, true, "la plaque « N autres rôles » : le contour seul");
+    // Les plaques par type (Idan, 2026-11-29, D2 ter) : la couleur du type, toujours deux lignes, l'ombre sur le contour seul ;
+    // « N autres rôles » garde les tags cachés et les montre au survol, sur un parchemin, dans leur forme normale.
+    assert.deepEqual(eight[4].cache.map(p => p.name), ["T5", "T6", "T7", "T8"]);
+    assert.equal(eight[4].type, "autre");
+    for (const type of ["cac", "tir", "magie", "soin", "autre"]) assert.match(css, new RegExp("\\.hc-tag--" + type + "\\{--vif:#"));
+    assert.match(css, /\.hc-tag\{[^}]*height:42px;/, "la hauteur de deux lignes");
+    assert.match(css, /\.hc-tag>span\{[^}]*-webkit-line-clamp:2;/);
+    assert.match(css, /\.hc-tag-contour\{[^}]*filter:drop-shadow\(/);
+    assert.match(css, /\.hc-tag\.is-more:hover>\.hc-tag-autres\{display:flex\}/);
+    assert.match(css, /\.hc-tag-autres\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\)/);
+    assert.ok(fs.existsSync(path.join(root, "prototype-web/assets/creation/parchemin.webp")));
+    assert.match(hoverSrc, /<ul class="hc-tag-autres">\$\{tag\.cache\.map\(t=>`<li class="hc-tag hc-tag--\$\{esc\(t\.type\|\|"autre"\)\}">/);
     // Deux tags au même nom : le nom du parent devant, l'adjectif accordé (Idan, 2026-11-16 : « oui »).
     const {hoverTagFullName} = require(path.join(root, "prototype-web/hover-card-ui.js"));
     assert.deepEqual([hoverTagFullName("Dégâts", "De zone"), hoverTagFullName("Soin", "De zone"), hoverTagFullName("Dégâts", "Brûlant"),
@@ -574,7 +586,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.match(full, /Épée longue et épée courte/);
     const masked = render(merc, {unknown: new Set(["title", "affinity", "bonus", "tags", "kit", "magic"]), bonus: 99});
     assert.equal((masked.match(/class="hc-unknown"/g) || []).length, 3, "affinité, prime, magie");
-    assert.match(masked, /<li class="hc-tag hc-tag--bleu is-more hc-tag--unknown" style="grid-column:3\/span 2">\?<\/li>/, "un seul tag « ? »");
+    assert.match(masked, /<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:3\/span 2"><i class="hc-tag-contour" aria-hidden="true"><\/i><span>\?<\/span><\/li>/, "un seul tag « ? »");
     assert.equal((masked.match(/<span class="hc-kit-item"><i>\?<\/i><\/span>/g) || []).length, 3, "les deux sets et l'armure");
     assert.match(masked, /<p class="hc-title">[\s\S]*?<span>\?<\/span>/, "le titre");
     assert.doesNotMatch(masked, /Épée longue|Archer|hc-steed-portrait|hc-school"/, "rien de ce qu'on ne sait pas, ni la monture");

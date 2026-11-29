@@ -529,6 +529,14 @@
     <!-- La fiche complète d'après la bible (full-sheet-ui.js) : par-dessus la fiche classique, dont elle garde la fenêtre. -->
     <div id="fiche-complete" class="fiche-complete" role="region" tabindex="-1" autofocus></div>
   </dialog>
+  <!-- L'encre de la silhouette d'équipement (onglet Équipement de la fiche complète) : le blanc du JPEG devient transparent,
+       le trait devient une encre brune (alpha = opacité − luminance, sans quoi les marges du filtre seraient noires). -->
+  <svg class="fc-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="fc-encre" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 0.165  0 0 0 0 0.114  0 0 0 0 0.071  -0.2126 -0.7152 -0.0722 1 0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="1.15" intercept="-0.1"/></feComponentTransfer>
+    </filter>
+  </svg>
   <!-- Le Défi du capitaine (Idan, 2026-11-09 : « On va la faire gladiateur ! ») : le verdict après la victoire. -->
   <dialog id="duel-verdict-dialog" class="talk-dialog duel-verdict-dialog" aria-labelledby="duel-verdict-title">
     <header class="talk-head">

@@ -3513,7 +3513,12 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .fc-pont{position:absolute;overflow:hidden}
 .fc-pont-echelle{transform-origin:0 0}
 #character-dialog .fc-pont #dialog-content{padding:0}
-.fc-pont--equipment .equipment-mannequin-image{opacity:.2}
+/* La silhouette se fond dans le papier froissé (Idan, 2026-11-29 : « il ne faut pas qu'on voit ses bords ») : plus de cadre crème,
+   le JPEG passé à l'encre brune transparente (filtre #fc-encre d'index.html), à 20 %. Le multiply ne suffit pas ici : le pont
+   (transform) isole la silhouette du papier, le blanc du JPEG y resterait en rectangle. */
+.fc-defs{position:absolute;width:0;height:0;overflow:hidden}
+.fc-pont--equipment .equipment-mannequin.gear-doll{background:none;border:0;border-radius:0;box-shadow:none}
+.fc-pont--equipment .equipment-mannequin-image{mix-blend-mode:normal;filter:url(#fc-encre);opacity:.2}
 .fc-pont--equipment .gear-spot .gear-tile{width:64px;height:64px}
 .fc-pont--equipment .gear-spot .gear-tile .gear-icon{width:34px;height:34px}
 .fc-pont--equipment .gear-spot--empty .gear-tile{width:38px;height:38px}

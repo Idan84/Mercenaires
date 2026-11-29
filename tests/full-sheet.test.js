@@ -126,6 +126,11 @@ const ui=read("prototype-web/full-sheet-ui.js");
 assert.match(ui,/cultureMediaUrl\(c\.culture,"ficheComplete"\)/);
 assert.match(read("prototype-web/ui.js"),/if \(typeof renderFicheComplete === "function"\) renderFicheComplete\(c\);/);
 assert.doesNotMatch(index,/apercu-ui\.js/);
+// L'onglet Équipement : la silhouette fondue dans le papier (encre transparente, sans cadre), à 20 %.
+assert.match(index,/<filter id="fc-encre"[^>]*>\s*<feColorMatrix type="matrix" values="0 0 0 0 [\d.]+  0 0 0 0 [\d.]+  0 0 0 0 [\d.]+  -0\.2126 -0\.7152 -0\.0722 1 0"\/>/);
+const css=read("prototype-web/styles.css");
+assert.match(css,/\.fc-pont--equipment \.equipment-mannequin\.gear-doll\{background:none;border:0;border-radius:0;box-shadow:none\}/);
+assert.match(css,/\.fc-pont--equipment \.equipment-mannequin-image\{mix-blend-mode:normal;filter:url\(#fc-encre\);opacity:\.2\}/);
 assert.doesNotMatch(read("prototype-web/design/index.html"),/data-mode="cultures"|cultures-lab\.js/);
 assert.ok(!fs.existsSync(path.join(ROOT,"prototype-web/design/api/reglages.php")),"plus d'enregistrement des réglages");
 

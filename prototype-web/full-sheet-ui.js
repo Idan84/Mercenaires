@@ -76,7 +76,11 @@ function ficheFaits(c){
   const ref=game.referenceData||{},company=game.campaign?.company;
   const captain=company?company.captainId===c.id:c.role==="Capitaine";
   const stars=starRules().personal(c.reputation);
-  const aff=captainAffinity(c),ap=aff?affinityPresentation(aff.total,c):null;
+  // Le capitaine (Idan, 2026-11-29 : « On note Salaire Moyen / Pour affinité : Affinité moyenne. Pas plus compliqué que
+  // ça. ») : l'affinité moyenne de ses membres envers lui (les cœurs, sans phrase) et le salaire moyen de leurs contrats.
+  const moyenne=captain&&company?affinityRules().averageAffinity(c,company.roster):null;
+  const aff=captain?null:captainAffinity(c),ap=aff?affinityPresentation(aff.total,c):null;
+  const apMoyen=moyenne==null?null:affinityPresentation(moyenne,c);
   // Les tags que l'intendant voit (comme la fiche au survol : mercenaryHoverData), dans la couleur de leur type.
   const tags=typeof mercenaryHoverData==="function"?mercenaryHoverData(c).tags.map(t=>({nom:t.name,type:t.type})):[];
   return {
@@ -89,8 +93,9 @@ function ficheFaits(c){
     alignement:c.alignment||"",
     reputation:{points:Math.round(c.reputation||0),etoiles:stars.stars,vides:5-stars.stars,metal:stars.metalKey,niveau:stars.label,
       phrase:variantPhrase([stars.phrase,...(stars.variants||[])],phraseSeed(c,"reputation",stars.level))},
-    affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:null,
-    salaire:Math.round(c.contract?.dailySalary??c.salary??0),
+    capitaine:captain,
+    affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:apMoyen?{coeurs:apMoyen.filled,vides:10-apMoyen.filled,phrase:""}:null,
+    salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
     etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c)
   };

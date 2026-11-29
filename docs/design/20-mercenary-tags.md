@@ -255,7 +255,7 @@ l'équipe d'une mission…) et des titres plus drôles (historique, classement d
   eux ! ») : un mercenaire ou un candidat sans aucun tag affiché en reçoit un parmi Mercenaire intérimaire, Stagiaire de
   première ligne, Éponges à flèches, Porte-torches, Piétaille à usage unique, Engrais de champ de bataille, Chair à
   canon, Prime de retour très incertaine (`data/reference/tag-consolation.json`). Tiré une fois et gardé sur lui ; il
-  disparaît dès qu'il a un vrai tag. Sans intendant, toujours aucun tag.
+  disparaît dès qu'il a un vrai tag. Sans intendant, toujours aucun tag (sauf le capitaine, qui se voit lui-même).
 - **Un seul tag devient le titre** (Idan, 2026-11-24 : « S'il a un seul tag, son titre devient le tag ») : un mercenaire
   qui n'a qu'un tag affiché, tag de consolation compris, porte ce tag comme titre, sur la fiche (la note du tag en
   infobulle), la fiche au survol et la fiche complète ; avec plusieurs tags, le titre composé (ci-dessous) ; aucun (sans
@@ -681,6 +681,10 @@ ValeurVue  = Valeur × (1 + Biais)
   s'annulerait, par exemple réserve de mana et coût d'un sort).
 - **« Le meilleur de la compagnie »** : l'intendant compare ce qu'il voit, chaque mercenaire avec son propre biais.
 - Un tag ne bascule que si le mercenaire est près d'un seuil : les très bons et les très mauvais restent bien vus.
+- **Le capitaine se voit tel qu'il est** (Idan, 2026-11-29 : « sur les tags du capitaine (et le titre) pas de biais de
+  l'intendant. On est juste sur nous même ! ») : ses tags et son titre sur ses vraies valeurs, sans tirage ; les
+  autres le comparent aussi à ses vraies valeurs. Il a donc ses tags même sans intendant (déduit par JC de « on est juste
+  sur nous-même » : à confirmer par Idan).
 
 ### Ce que JC a dû préciser en codant (à valider par Idan)
 

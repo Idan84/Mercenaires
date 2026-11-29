@@ -297,4 +297,7 @@ chaotique mauvais → humain neutre 0 ; humain neutre → elfe noir +22. Donnée
 - Taverne : le score seul ; l’alignement du candidat reste caché (doc 14 §6) ;
 - effets : salaire demandé × (1 − 0,2 × Affinité / 100) (doc 09 §4) ; résistance à la négociation − 0,25 × Affinité
   (doc 14 §9) ; **désertion** : quand elle a baissé, un test chaque matin (doc 11 §11) ; **renégociation salariale** : le
-  salaire théorique suit l’affinité du jour (doc 09 §6) ; **échanges d’équipement** : 0,5 × Affinité dans le jet (doc 05).
+  salaire théorique suit l’affinité du jour (doc 09 §6) ; **échanges d’équipement** : 0,5 × Affinité dans le jet (doc 05) ;
+- **affinité moyenne** (Idan, 2026-11-29) : la moyenne des scores de ses membres envers le capitaine, lui exclu
+  (`averageAffinity`). La fiche du capitaine l’affiche à la place de la sienne (en-tête « Affinité moyenne », les cœurs,
+  sans phrase) ; elle resservira ailleurs.

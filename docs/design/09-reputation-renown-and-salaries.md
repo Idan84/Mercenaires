@@ -161,6 +161,9 @@ durs »). **En V1, la prime est fixe** quelle que soit la mission ; une prime li
 
 - **L’escouade initiale est sous contrat** (Idan, 2026-10-04), aux conditions qu’elle demande, sans négociation ; le
   capitaine, non. Les recrues gardent le contrat négocié à la Taverne.
+- **Salaire moyen** (Idan, 2026-11-29) : la moyenne des salaires journaliers des contrats, le capitaine exclu, arrondie
+  (`averageSalary`). La fiche du capitaine l’affiche à la place du sien (en-tête « Salaire moyen ») ; il resservira
+  ailleurs.
 - Le **salaire est versé chaque jour**, après la guérison et avant la Taverne. Fatigués : 100 % ; blessés et corvées :
   politique sociale (§7). La prime est payée au retour (doc 10 §8 et §11).
 - **Les dettes** (Idan, 2026-11-10 : « on ne passe pas en négatif, on reste à 0 et on a des dettes envers chaque

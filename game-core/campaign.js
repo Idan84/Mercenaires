@@ -476,6 +476,13 @@
     function payroll(state){
       return Math.round(salaried(state).reduce((sum,m)=>sum+salaryToday(state,m),0));
     }
+    // Le salaire moyen de ses mercenaires (Idan, 2026-11-29 : « Salaire moyen », sur la fiche du capitaine ; « des valeurs
+    // qu'on réutilisera à d'autres endroits ») : la moyenne des salaires journaliers de leurs contrats, le capitaine exclu,
+    // arrondie à la pièce ; null sans mercenaire.
+    function averageSalary(state){
+      const list=rosterOf(state).filter(m=>m.id!==state.company.captainId);
+      return list.length?Math.round(list.reduce((sum,m)=>sum+(Number(m.contract?.dailySalary)||0),0)/list.length):null;
+    }
 
     // Les dettes (Idan, 2026-11-10 ; règles : debts.js) : la caisse ne descend jamais sous 0 ; quand elle ne suffit pas,
     // chacun est payé au prorata et le reste lui est dû.
@@ -1800,6 +1807,7 @@
       ensureArmorPorts,
       ensureHistories,
       payroll,
+      averageSalary,
       paySalaries
     };
   }

@@ -113,7 +113,7 @@ const copy=reference.palaceDialogue;
 assert.ok(copy.send.accepted.length>=3&&copy.send.refused.length>=3);
 const masters=reference.campMastersDialogue.masters.pleasureMaster;
 assert.ok(masters.offer.accepted.length>=3&&masters.offer.flattered.length>=3&&masters.offer.vexed.length>=3);
-assert.equal(masters.label,"{Maître|Maîtresse} des plaisirs");
+assert.equal(masters.label,"Maître des plaisirs");
 const sheet=reference.characterSheetCopy.history;
 assert.ok(sheet.counters.some(c=>c.key==="pleasureMasterDays")&&sheet.events.pleasureMaster&&sheet.events.pleasureMaster_recall);
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","history.js"),"utf8"),/"pleasureMasterDays"/);

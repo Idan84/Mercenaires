@@ -382,7 +382,7 @@ de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
 - salle principale **Le Grand Salon** (« Sourire, écouter, ne jamais annoncer son prix en premier. ») : on y travaille,
   on ne s'y entraîne pas (le Charisme ne s'entraîne pas) ; une aile, **L'Arrière-salle** : **Armes articulées** (« On y
   apprend le fouet. Officiellement, pour le dressage. »), apprises avec le **Charisme** ;
-- **le Maître des plaisirs** (la Maîtresse), nommé comme les autres maîtres et choisi sur son Charisme, aide
+- **le Maître des plaisirs**, nommé comme les autres maîtres et choisi sur son Charisme, aide
   l'Arrière-salle et **multiplie l'or de chacun par 1 + son Charisme ÷ 200** (Charisme 60 : +30 %) ;
 - **le travail**, comme une corvée (1 par niveau, une seule corvée à la fois, relance, **−1 d'affinité par jour**) ; le
   test des bûcherons sans le −30 : **~50 % à affinité 0**, 69 % à 50, 85 % à 100 ;

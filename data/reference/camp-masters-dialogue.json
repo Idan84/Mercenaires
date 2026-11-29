@@ -76,10 +76,10 @@
       }
     },
     "veteran": {
-      "label": "{Vétéran|Vétérane}",
+      "label": "Vétéran",
       "origin": "Académie de la survie",
       "panel": {
-        "title": "{Le Vétéran|La Vétérane}",
+        "title": "Le Vétéran",
         "appoint": "Nommer un Vétéran",
         "appoint_tip": "Le mercenaire choisi peut refuser le poste. Il quittera le terrain pour l’Académie de la survie."
       },
@@ -91,12 +91,12 @@
           "Enfin du repos. Enfin, façon de parler : eux, je les mets au four."
         ],
         "flattered": [
-          "{Vétéran|Vétérane}, moi ? Ça me touche… mais je n’ai pas fini de survivre.",
+          "Vétéran, moi ? Ça me touche… mais je n’ai pas fini de survivre.",
           "Je leur apprendrais volontiers à revenir vivants. Quand j’aurai fini d’y aller.",
           "Pas encore, capitaine. Il me reste quelques cicatrices à collectionner."
         ],
         "vexed": [
-          "{Vétéran|Vétérane} ? Vous voulez dire {vieux|vieille} ? Merci bien.",
+          "Vétéran ? Vous voulez dire {vieux|vieille} ? Merci bien.",
           "M’enfermer dans un placard pendant que les autres se battent ? Non.",
           "Je survis mieux sur le terrain que dans votre glacière."
         ],
@@ -108,10 +108,10 @@
       }
     },
     "bladeMaster": {
-      "label": "{Maître|Maîtresse} des lames",
+      "label": "Maître des lames",
       "origin": "Cercle des Fines Lames",
       "panel": {
-        "title": "{Le Maître|La Maîtresse} des lames",
+        "title": "Le Maître des lames",
         "appoint": "Nommer un Maître des lames",
         "appoint_tip": "Le mercenaire choisi peut refuser le poste. Il quittera le terrain pour le Cercle des Fines Lames."
       },
@@ -123,7 +123,7 @@
           "Les nobles, la rapière et les médisances ? Je suis {né|née} pour ça."
         ],
         "flattered": [
-          "{Maître|Maîtresse} des lames ? Quel joli titre… mais ma lame a encore à faire dehors.",
+          "Maître des lames ? Quel joli titre… mais ma lame a encore à faire dehors.",
           "Vous me flattez, capitaine. Je reviendrai prendre le thé plus tard.",
           "Le Salon de thé attendra : j’ai encore des duels à gagner."
         ],
@@ -172,10 +172,10 @@
       }
     },
     "pleasureMaster": {
-      "label": "{Maître|Maîtresse} des plaisirs",
+      "label": "Maître des plaisirs",
       "origin": "Palais des plaisirs",
       "panel": {
-        "title": "{Le Maître|La Maîtresse} des plaisirs",
+        "title": "Le Maître des plaisirs",
         "appoint": "Nommer un Maître des plaisirs",
         "appoint_tip": "Le mercenaire choisi peut refuser le poste. Il quittera le terrain pour le Palais des plaisirs."
       },
@@ -187,7 +187,7 @@
           "Des coussins, du vin et personne pour me tirer dessus ? Marché conclu."
         ],
         "flattered": [
-          "{Maître|Maîtresse} des plaisirs, moi ? C’est flatteur… mais j’ai encore à faire sur le terrain.",
+          "Maître des plaisirs, moi ? C’est flatteur… mais j’ai encore à faire sur le terrain.",
           "Je saurais tenir le Palais, c’est sûr. Mais pas tant que je tiens une arme.",
           "Redemandez-moi quand j’aurai fini de faire mes preuves dehors."
         ],
@@ -204,7 +204,7 @@
       }
     },
     "trainer": {
-      "label": "{Dresseur|Dresseuse}",
+      "label": "Dresseur",
       "origin": "Grange du dresseur",
       "panel": {
         "title": "Le Dresseur",

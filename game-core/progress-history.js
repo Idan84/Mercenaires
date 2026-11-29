@@ -5,6 +5,10 @@
 // Ce qui a monté ou baissé, en points entiers, tels que la fiche les affiche (arrondi au point) : caractéristiques,
 // résistances, compétences (une aptitude binaire compte 1 quand il l'a), écoles de magie et maîtrise des sorts (un sort
 // appris apparaît). Aucune règle de jeu ici : un relevé, que l'interface racontera.
+// Les armes comme la fiche les montre (doc 03, « Fiche : la valeur des armes » ; Idan, 2026-11-23 : « on affiche
+// uniquement l'arme avec la valeur arme+cat » ; 2026-11-29 : la catégorie « restait chez nous pour la technique, mais pas
+// en affichage joueur ») : une arme vaut arme + catégorie, un bouclier bouclier + Boucliers ; une catégorie d'armes n'est
+// pas relevée (sa progression se lit sur ses armes) ; les styles gardent leur valeur.
 // Données pures (JSON) sur le mercenaire, mercenary.progress :
 // - since : jour du premier relevé (le recrutement ; pour un membre d'une partie commencée avant, le premier jour suivi) ;
 // - base : ses valeurs ce jour-là ; last : ses valeurs au dernier relevé (une valeur absente vaut 0) ;
@@ -23,7 +27,8 @@
   const WEEK=7;
 
   // Les valeurs suivies d'un mercenaire, en points entiers ; une valeur nulle est omise (absente = 0).
-  function valuesOf(mercenary){
+  // martial (facultatif) : {parentOf, families}, pour lire les armes comme la fiche (sinon les valeurs brutes).
+  function valuesOf(mercenary,martial=null){
     const out={};
     const put=(key,value)=>{
       const n=typeof value==="boolean"?(value?1:0):Number(value);
@@ -35,7 +40,14 @@
     for(const [name,value] of Object.entries(mercenary?.resistances||{})) put("resistances:"+name,value);
     for(const [group,values] of Object.entries(mercenary?.skills||{})){
       if(!values||typeof values!=="object") continue;
-      for(const [name,value] of Object.entries(values)) put(group+":"+name,value);
+      for(const [name,value] of Object.entries(values)){
+        if(group==="martial"&&martial){
+          if(martial.families.has(name)) continue;
+          const family=martial.parentOf.get(name);
+          if(family&&Number.isFinite(Number(value))){ put("martial:"+name,Number(value)+(Number(values[family])||0)); continue; }
+        }
+        put(group+":"+name,value);
+      }
     }
     // Un sort connu compte au moins 1, même avant d'avoir une maîtrise.
     for(const spell of mercenary?.spells||[]){
@@ -83,13 +95,19 @@
     // Jour par jour sur la plus longue période exacte (30 jours) ; par semaine jusqu'à la plus longue (un an).
     const DAILY_DAYS=Math.max(PERIODS.week,PERIODS.month)+1;
     const KEPT_DAYS=Math.max(...Object.values(PERIODS))+WEEK;
+    // Les armes et leur catégorie (skills.json) ; les styles de combat (character-sheet-copy.json) gardent leur valeur.
+    const skillRows=reference?.skills?.rows||[];
+    const styles=new Set(reference?.characterSheetCopy?.skills_layout?.styles_de_combat||[]);
+    const parentOf=new Map(skillRows.filter(r=>r.parent&&String(r.domaine||"").includes("Martial")).map(r=>[r.nom,r.parent]));
+    const martial=parentOf.size?{parentOf,families:new Set([...parentOf.values()].filter(f=>!styles.has(f)))}:null;
+    const shownValues=mercenary=>valuesOf(mercenary,martial);
 
     const weekOf=day=>Math.floor((day-1)/WEEK);
     const weekEnd=week=>WEEK*week+WEEK;
 
     // Le premier relevé : au recrutement (ou à la création de la compagnie).
     function start(mercenary,day){
-      const values=valuesOf(mercenary);
+      const values=shownValues(mercenary);
       mercenary.progress={since:Number(day)||1,base:{...values},last:values,days:[],weeks:[]};
       return mercenary.progress;
     }
@@ -120,7 +138,7 @@
       const fresh=!mercenary.progress;
       const p=progressOf(mercenary,day);
       if(fresh) return null;
-      const now=valuesOf(mercenary),diff=difference(now,p.last);
+      const now=shownValues(mercenary),diff=difference(now,p.last);
       if(Object.keys(diff).length){
         let bucket=p.days[p.days.length-1];
         if(!bucket||bucket.day!==day){ bucket={day,d:{}}; p.days.push(bucket); }
@@ -142,7 +160,7 @@
     function changes(mercenary,day,days=null){
       const p=mercenary?.progress;
       if(!p?.last) return [];
-      const now=valuesOf(mercenary);
+      const now=shownValues(mercenary);
       let diff;
       if(days==null) diff=difference(now,p.base||{});
       else{
@@ -155,7 +173,23 @@
         .sort((a,b)=>(b.delta>0)-(a.delta>0)||Math.abs(b.delta)-Math.abs(a.delta)||a.key.localeCompare(b.key,"fr"));
     }
 
-    return {PERIODS,valuesOf,start,record,recordAll,changes};
+    // Les plus forts progrès de la période, pour une case de la fiche (Idan, 2026-11-29 : « les 3 progrès les plus
+    // importants ») : les hausses seulement ; une seule arme par catégorie (une hausse de la catégorie fait monter toutes
+    // ses armes d'autant) : la plus forte hausse, puis la meilleure valeur.
+    function highlights(mercenary,day,days=null,count=3){
+      const seen=new Set(),out=[];
+      const gains=changes(mercenary,day,days).filter(c=>c.delta>0)
+        .sort((a,b)=>b.delta-a.delta||b.to-a.to||a.key.localeCompare(b.key,"fr"));
+      for(const c of gains){
+        const family=c.group==="martial"?martial?.parentOf.get(c.name):null;
+        if(family){ if(seen.has(family)) continue; seen.add(family); }
+        out.push(c);
+        if(out.length>=count) break;
+      }
+      return out;
+    }
+
+    return {PERIODS,valuesOf:shownValues,start,record,recordAll,changes,highlights};
   }
 
   return {DEFAULT_PERIODS,valuesOf,difference,createProgressHistoryRules};

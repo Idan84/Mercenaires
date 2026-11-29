@@ -239,6 +239,13 @@ règles symétriques.
 - Le jeu garde, pour chaque membre de la compagnie, ce qui a **monté** et ce qui a **baissé**, en **points entiers** tels
   que la fiche les affiche (arrondi au point) : caractéristiques, résistances, compétences (une aptitude binaire compte 1
   quand il l'a : un port d'armure appris est un progrès), écoles de magie et maîtrise des sorts (un sort appris apparaît).
+- Les armes comme la fiche les montre (doc 03, « Fiche : la valeur des armes ») : une arme vaut **arme + catégorie**, un
+  bouclier bouclier + Boucliers ; une catégorie d'armes n'est jamais montrée au joueur (Idan, 2026-11-29 : elle « restait
+  chez nous pour la technique, mais pas en affichage joueur ») : sa progression se lit sur ses armes. Les styles gardent
+  leur valeur.
+- Les plus forts progrès d'une période (la case Progrès de la fiche : les 3 premiers) : les hausses seulement, une seule
+  arme par catégorie (une hausse de la catégorie fait monter toutes ses armes d'autant) : la plus forte hausse, puis la
+  meilleure valeur.
 - Point de départ : la **signature** (le capitaine et l'escouade de départ : la création de la compagnie). Un membre
   d'une partie commencée avant est suivi à partir du premier jour passé.
 - Périodes affichables : **7 jours**, **30 jours**, **3 derniers mois** (91 jours), **12 derniers mois** (365 jours) et

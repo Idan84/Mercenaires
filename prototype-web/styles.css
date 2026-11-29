@@ -1922,6 +1922,12 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
 .game-top-bar #hud-pause-btn{display:grid;place-items:center;flex:none;box-sizing:border-box;width:calc(var(--ht-u) * .7);height:calc(var(--ht-u) * .6);padding:0;border:2px solid #d8dee499;border-radius:calc(var(--ht-u) * .14);background:#05080a73;color:#f6e0da;cursor:pointer}
 .game-top-bar #hud-pause-btn .hud-svg{width:calc(var(--ht-u) * .37);height:calc(var(--ht-u) * .37);stroke-width:2.2}
 .game-top-bar #hud-pause-btn:hover,.game-top-bar #hud-pause-btn:focus-visible{border-color:#ffe1ac;color:#ffe1ac;outline:none}
+/* Le mini lecteur (Idan, 2026-11-29) : couper la musique, morceau suivant ; comme le bouton menu, en carré. */
+.game-top-bar .hud-music{display:flex;align-items:center;flex:none;gap:calc(var(--ht-u) * .12)}
+.game-top-bar .hud-music-btn{display:grid;place-items:center;box-sizing:border-box;width:calc(var(--ht-u) * .6);height:calc(var(--ht-u) * .6);padding:0;border:2px solid #d8dee499;border-radius:calc(var(--ht-u) * .14);background:#05080a73;color:#f6e0da;cursor:pointer}
+.game-top-bar .hud-music-btn .hud-svg{width:calc(var(--ht-u) * .34);height:calc(var(--ht-u) * .34);stroke-width:2.2}
+.game-top-bar .hud-music-btn:not(:disabled):hover,.game-top-bar .hud-music-btn:focus-visible{border-color:#ffe1ac;color:#ffe1ac;outline:none}
+.game-top-bar .hud-music-btn:disabled{opacity:.45;cursor:default}
 /* Le chiffre de l'or descend sous la barre (il montait au-dessus de la barre du bas). */
 .game-top-bar .hud-delta{bottom:auto;top:100%;animation-name:hud-sink}
 @keyframes hud-sink{0%{opacity:0;transform:translate(-50%,-6px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,22px)}}
@@ -1991,6 +1997,8 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
 .game-top-bar.is-dore .hud-calendar{border-left-color:#c29b52}
 .game-top-bar.is-dore #hud-pause-btn{color:#94681a;border-color:#c29b52;background:linear-gradient(180deg,#f6e9c4,#e6cf94)}
 .game-top-bar.is-dore #hud-pause-btn:hover,.game-top-bar.is-dore #hud-pause-btn:focus-visible{color:#6e4c10;border-color:#94681a}
+.game-top-bar.is-dore .hud-music-btn{color:#94681a;border-color:#c29b52;background:linear-gradient(180deg,#f6e9c4,#e6cf94)}
+.game-top-bar.is-dore .hud-music-btn:not(:disabled):hover,.game-top-bar.is-dore .hud-music-btn:focus-visible{color:#6e4c10;border-color:#94681a}
 .game-bottom-bar.is-dore .hud-nav-img{filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.02) drop-shadow(0 1px 1.5px #0006)}
 /* Le bouton du lieu, à droite des pictos (Idan, 2026-11-14) : caché là où il n'y a rien ; un rond sombre provisoire, en
    attendant son dessin (« on va le designer ce bouton pour qu'il soit joli »). Son menu s'ouvre vers le haut, calé à droite. */

@@ -16,7 +16,8 @@
     <!-- La barre du haut (Idan, 2026-11-13, d'après sa maquette ; réglée par culture dans l'Atelier des barres, 2026-11-14) :
          la barre illustrée de la culture du capitaine (packs d'Idan, hud-bars.js), sans embout à gauche (elle sort de l'écran)
          ni blason ; le nom de la compagnie et ses étoiles ; ses chiffres (or, salaires, mercenaires) avec les pictos d'Idan ;
-         la date et le bouton menu (Échap). Les mercenaires ouvrent « Mes mercenaires ». -->
+         la date et le bouton menu (Échap). Les mercenaires ouvrent « Mes mercenaires ». Avant la date, le mini lecteur
+         (Idan, 2026-11-29) : couper la musique, morceau suivant (music-ui.js). -->
     <div class="game-top-bar">
       <div class="hud-media" aria-hidden="true"></div>
       <div class="hud-bar-art" aria-hidden="true"><span class="hud-bar-piece hud-bar-center"></span><span class="hud-bar-piece hud-bar-right"></span></div>
@@ -33,6 +34,7 @@
           </dl>
         </div>
         <div class="hud-top-side hud-top-side--right">
+          <div class="hud-music" role="group" aria-label="Musique"><button id="hud-music-mute" class="hud-music-btn" type="button" aria-pressed="false" aria-label="Couper la musique" title="Couper la musique"><span class="hud-icon" data-hud-icon="son"></span></button><button id="hud-music-next" class="hud-music-btn" type="button" aria-label="Morceau suivant" title="Morceau suivant"><span class="hud-icon" data-hud-icon="suivant"></span></button></div>
           <div id="hud-calendar" class="hud-calendar" aria-live="polite"><strong id="hud-date">Lunbrume 1 Brumecendre</strong><small id="hud-day">Jour 1 · An 842</small></div>
           <button id="hud-pause-btn" type="button" aria-label="Ouvrir le menu de pause (Échap)" title="Menu (Échap)"><span class="hud-icon" data-hud-icon="menu"></span></button>
         </div>

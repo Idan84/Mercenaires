@@ -10,8 +10,12 @@ permet d'agrandir un peu la carte ») ; Échap ouvre le menu de pause.
   Idan. Pas d'embout à gauche : le milieu sort de l'écran. Pas de blason.
 - **Dans sa bande sombre** : le nom de la compagnie et ses étoiles ; l'**or**, le **bois**, la **pierre**, les
   **salaires** du jour et les **mercenaires** (places occupées / places au dortoir), chacun dans un fond sombre avec son
-  picto ; puis la **date** (« 1 Brumecendre · Jour 1 » ; l'ère et la citation au survol) et le **bouton menu** (Échap).
+  picto ; puis le **mini lecteur** (couper la musique, morceau suivant), la **date** (« 1 Brumecendre · Jour 1 » ; l'ère
+  et la citation au survol) et le **bouton menu** (Échap).
 - Les mercenaires ouvrent « Mes mercenaires ».
+- **Le mini lecteur** (Idan, 2026-11-29, pour tester en composant) : la musique coupée le reste d'une session à l'autre ;
+  « suivant » passe à un autre morceau du lieu (au hasard au camp ; rien là où il n'y en a qu'un, comme la Taverne), et
+  son infobulle donne le morceau en cours.
 - **Réglée culture par culture** par Idan dans l'**Atelier des barres** (taille de la barre, largeur de l'embout, taille
   du contenu, hauteur des fonds…). Une culture peut avoir une v2 de sa barre (les Terres des Deux Fleuves).
 - **Les cultures refaites avec leur kit graphique** (les trois cultures elfes ; les trois cultures naines, réglages de

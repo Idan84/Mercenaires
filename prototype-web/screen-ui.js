@@ -89,9 +89,12 @@ function gameAction(message){
   gameActionMessages.length=Math.min(gameActionMessages.length,35);
   renderGameHud();
 }
-// Icônes au trait des barres : le bouton menu et le journal (les lieux ont les pictos d'Idan).
+// Icônes au trait des barres : le bouton menu, le journal et le mini lecteur (les lieux ont les pictos d'Idan).
 const HUD_ICONS={
   menu:'<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>',
+  son:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
+  muet:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>',
+  suivant:'<path d="M5.5 6 14 12l-8.5 6z"/><path d="M18 6v12"/>',
   journal:'<path d="M7 4.5h10.5a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2H16v9.5a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2H8"/><path d="M7 4.5a2 2 0 0 0-2 2v9.5M10 9h3M10 12.5h3"/>'
 };
 function hudIcon(kind){

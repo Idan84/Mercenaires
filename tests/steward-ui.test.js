@@ -105,8 +105,9 @@ assert.match(elements["deal-talk-log"].innerHTML, /Isolde retourne sur le terrai
 
 // Ma Compagnie et les missions (ui.js, mission.js).
 const ui2 = fs.readFileSync(path.join(ROOT, "prototype-web/ui.js"), "utf8");
-assert.match(ui2, /\$\("captain-summary"\)\.innerHTML = characterRow\(game\.captain, true\) \+ \(steward \? characterRow\(steward\) : ""\)/);
-assert.match(ui2, /filter\(c=>c!==game\.captain&&c\.id!==game\.campaign\?\.company\.intendantId&&/);
+// Le capitaine et les postes sont avec les mercenaires (Idan, 2026-12-01).
+assert.match(ui2, /const squad=members\.filter\(c=>c!==captain\);/);
+assert.match(ui2, /\$\("initial-squad"\)\.innerHTML=\(captain\?characterRow\(captain,true\):""\)\+sortMercenaryRoster\(squad\)/);
 // L'intendant, le médecin et les maîtres partent en mission (Idan, 2026-12-01).
 assert.match(fs.readFileSync(path.join(ROOT, "prototype-web/mission.js"), "utf8"), /const eligible=allCharacters\(\)\.filter\(c=>!away\(c\)&&!studying\(c\)\);/);
 console.log("Intendant, interface : panneau, proposer, répondre, évaluer, revenir, Ma Compagnie, missions — OK");

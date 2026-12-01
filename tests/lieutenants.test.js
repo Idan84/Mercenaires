@@ -197,7 +197,7 @@ assert.equal(target.stats.Courage,90);
 
 // Interface : l'encart, le dialogue, le cadre, le combat, l'historique.
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<div id="captain-summary"><\/div>\s*<section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"><\/section>/);
+assert.match(index,/<section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"><\/section>/);
 assert.match(index,/<dialog id="lieutenant-talk-dialog" class="talk-dialog talk-dialog--recruit"/);
 assert.match(index,/<script src="\/core\/lieutenants\.js"><\/script>/);
 assert.match(index,/<script src="lieutenant-ui\.js"><\/script>/);

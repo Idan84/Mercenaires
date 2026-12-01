@@ -43,6 +43,8 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
 19. **Chambres VIP** (Idan, 2026-12-01, une idée) : « on va avoir la possibilité d'ajouter des chambres VIP pour éviter de
     se fâcher avec nos meilleurs mercenaires ou nos grands maîtres ». Rien n'est défini ; aujourd'hui, l'intendant, le
     médecin et les maîtres dorment au dortoir ([doc 11](/design/#doc=11-camp-and-ruined-castle.md)).
+20. **Une aura et un titre pour les postes** (Idan, 2026-12-01, plus tard) : « je leur mettrais bien une aura spéciale et
+    un titre spécifique » (intendant, médecin, directeur de l'École, maîtres). Rien n'est défini.
 
 ## 1 — Attend ta décision
 

@@ -154,12 +154,8 @@ function renderGame() {
   $("setup-panel").classList.add("hidden");
   $("game-panel").classList.remove("hidden");
   $("company-title").textContent = game.campaign?.company.name || `Compagnie de ${game.captain.name}`;
-  // Ma Compagnie : le capitaine, l'intendant (Idan, 2026-10-24), le médecin, le directeur de l'École (Idan, 2026-11-01) et
-  // les maîtres (Idan, 2026-11-03).
-  const steward = game.campaign?.company.roster.find(m => m.id === game.campaign.company.intendantId);
-  const medic = game.campaign?.company.medicId != null ? game.campaign.company.roster.find(m => m.id === game.campaign.company.medicId) : null;
-  const masters = game.campaign ? MercenairesCampPosts.POSTS.map(post => MercenairesCampPosts.holderOf(game.campaign, post)).filter(Boolean) : [];
-  $("captain-summary").innerHTML = characterRow(game.captain, true) + (steward ? characterRow(steward) : "") + (medic ? characterRow(medic) : "") + masters.map(m => characterRow(m)).join("");
+  // Le capitaine et les postes (intendant, médecin, directeur de l'École, maîtres) quittent Ma Compagnie pour Mes
+  // mercenaires (Idan, 2026-12-01 ; renderMercenaryRoster).
   renderGameHud();
   renderMercenaryRoster();
   renderGenerated();
@@ -207,10 +203,12 @@ function dormitoryPlacesText(places){
 }
 
 function renderMercenaryRoster() {
-  // L'intendant, le médecin, le directeur de l'École et les maîtres passent dans Ma Compagnie (Idan, 2026-10-24, 2026-11-01
-  // et 2026-11-03).
-  const squad=teamCharacters().filter(c=>c!==game.captain&&c.id!==game.campaign?.company.intendantId&&(game.campaign?.company.medicId==null||c.id!==game.campaign.company.medicId)
-    &&!(game.campaign&&MercenairesCampPosts.postOf(game.campaign,c)));
+  // Tout le monde (Idan, 2026-12-01 : « On a un écran avec la carte de tous les mercenaires : on y ajoute le capitaine et tous
+  // les postes ») : le capitaine en premier, puis les mercenaires, l'intendant, le médecin et les maîtres compris (leur poste
+  // sous le portrait).
+  const members=teamCharacters();
+  const captain=members.find(c=>c===game.captain||(game.campaign&&c.id===game.campaign.company.captainId))||null;
+  const squad=members.filter(c=>c!==captain);
   const company=game.campaign?.company;
   const occupied=game.campaign?campaignRules().dormitoryUsed(game.campaign):squad.length;
   const capacity=company?.camp?.dormitoryCapacity;
@@ -224,7 +222,7 @@ function renderMercenaryRoster() {
   direction.textContent=rosterSortDescending?"↓":"↑";
   direction.setAttribute("aria-label",rosterSortDescending?"Trier par ordre croissant":"Trier par ordre décroissant");
   direction.title=direction.getAttribute("aria-label");
-  $("initial-squad").innerHTML=sortMercenaryRoster(squad).map(c=>characterRow(c)).join("");
+  $("initial-squad").innerHTML=(captain?characterRow(captain,true):"")+sortMercenaryRoster(squad).map(c=>characterRow(c)).join("");
 }
 
 function renderGenerated() {

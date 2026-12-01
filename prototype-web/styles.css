@@ -2131,7 +2131,6 @@ body[data-screen="camp"] .camp-scene>.panel{background:rgba(30,22,16,.85);border
 body[data-screen="camp"] .camp-scene>.panel h2{font:normal 32px Georgia,serif;color:#f0d395}
 body[data-screen="camp"] .camp-scene>.panel .eyebrow{color:#d3ac76}
 body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
-#captain-summary{max-width:750px;margin:22px auto}
 /* Constructions du camp (Idan, 2026-10-25) : pour l'instant le dortoir, dans Ma Compagnie. */
 .camp-buildings{max-width:750px;margin:0 auto 8px}
 .camp-buildings h3{margin:0 0 10px;font:normal 13px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d3ac76}

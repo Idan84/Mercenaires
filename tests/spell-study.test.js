@@ -254,7 +254,7 @@ const at=src=>page.indexOf(`<script src="${src}"></script>`);
 assert.ok(at("/core/spell-manuals.js")>0&&at("/core/spell-manuals.js")<at("/core/spell-study.js")&&at("/core/spell-study.js")<at("/core/campaign.js"));
 assert.ok(at("spell-study-ui.js")>0);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/if\(typeof logSpellStudy==="function"\) logSpellStudy\(report\.study\);/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"),/const eligible=allCharacters\(\)\.filter\(c=>!offField\(c\)&&!away\(c\)&&!studying\(c\)\);/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"),/const eligible=allCharacters\(\)\.filter\(c=>!away\(c\)&&!studying\(c\)\);/);
 const copy=reference.spellStudyDialogue;
 for(const kind of ["offer","teacher"]) for(const mood of ["accepted","refused"]) assert.ok(copy[kind][mood].length>=3,`${kind} ${mood}`);
 const events=reference.characterSheetCopy.history.events;

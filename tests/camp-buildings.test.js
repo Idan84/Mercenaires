@@ -257,7 +257,8 @@ for(const row of reference.dormitoryQuality.rows){
 
 // Branchements : la page, le rendu, le journal du matin, la Renommée.
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<div id="captain-summary"><\/div>\s*<section id="lieutenants-panel"[^>]*><\/section>\s*<section id="camp-buildings"/);
+assert.match(index,/<section id="lieutenants-panel"[^>]*><\/section>\s*<section id="camp-buildings"/);
+assert.doesNotMatch(index,/captain-summary/,"le capitaine et les postes passent dans Mes mercenaires (Idan, 2026-12-01)");
 assert.match(index,/<script src="camp-buildings-ui.js"><\/script>/);
 assert.match(index,/<section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">[\s\S]*?<section id="dormitory-view" class="dormitory-panel"><\/section>/);
 // Le parchemin d'Idan, à gauche ; pas de « Retour au camp » au dortoir.

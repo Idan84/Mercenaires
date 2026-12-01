@@ -102,7 +102,15 @@ delete game.campaign.company.intendantId;
 squad[2].people="Elfe";
 roster.renderMercenaryRoster();
 assert.equal(elements["roster-sort"].value,"reputation");
-assert.equal(elements["initial-squad"].innerHTML,"<item>2</item><item>1</item><item>3</item>");
+assert.equal(elements["initial-squad"].innerHTML,"<item>0</item><item>2</item><item>1</item><item>3</item>","le capitaine en premier, puis le tri (Idan, 2026-12-01 : « on y ajoute le capitaine et tous les postes »)");
+// Les postes restent dans la liste (Idan, 2026-12-01).
+game.campaign.company.intendantId=1;
+game.campaign.company.medicId=3;
+roster.renderMercenaryRoster();
+assert.equal(elements["initial-squad"].innerHTML,"<item>0</item><item>2</item><item>1</item><item>3</item>","l'intendant et le médecin aussi");
+assert.match(elements["initial-count"].innerHTML,/3 mercenaires/);
+delete game.campaign.company.intendantId;
+game.campaign.company.medicId=null;
 assert.match(html,/id="roster-sort"/);
 assert.match(html,/value="affinity"/);
 assert.match(html,/id="roster-sort-direction"/);

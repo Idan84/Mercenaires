@@ -1,7 +1,7 @@
 "use strict";
 
-// Intendant, interface (Idan, 2026-10-24) : panneau de l'Intendance, réponses aux propositions, conversation
-// (évaluer un candidat), répliques ; carte dans Ma Compagnie, exclu des missions.
+// Intendant, interface (Idan, 2026-10-24) : panneau de l'Intendance, sa réponse à la nomination (il accepte toujours,
+// Idan, 2026-12-01), conversation (évaluer un candidat, lui retirer le poste), répliques ; il part en mission.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -12,13 +12,13 @@ const ROOT = path.resolve(__dirname, "..");
 const read = file => JSON.parse(fs.readFileSync(path.join(ROOT, "data", "reference", file), "utf8"));
 const reference = {formulaConstants:read("formula-constants.json"), stewardDialogue:read("steward-dialogue.json")};
 
-// Répliques : quatre variantes par réponse, toutes différentes.
+// Répliques : quatre variantes à la nomination, toutes différentes ; plus de refus (Idan, 2026-12-01).
 const copy = reference.stewardDialogue;
-for (const kind of ["offer","recall"]) {
-  for (const mood of ["accepted","flattered","vexed","neutral"]) assert.equal(copy[kind][mood].length, 4, `${kind} ${mood}`);
-  assert.ok(copy[kind].proposal && copy[kind].outcome_accepted && copy[kind].outcome_refused);
-}
-assert.equal(new Set(["offer","recall"].flatMap(k => ["accepted","flattered","vexed","neutral"].flatMap(m => copy[k][m]))).size, 32);
+assert.equal(new Set(copy.offer.accepted).size, 4);
+assert.ok(copy.offer.proposal && copy.offer.outcome_accepted.includes("{affinite}") && copy.recall.outcome.includes("{affinite}"));
+for (const mood of ["flattered","vexed","neutral","outcome_refused"]) assert.equal(copy.offer[mood], undefined, mood);
+assert.deepEqual(Object.keys(copy.recall), ["outcome"]);
+assert.equal(copy.talk.options.recall, "Lui retirer le poste");
 assert.equal(copy.talk.answers.length, 4);
 
 const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -28,43 +28,44 @@ const $ = id => elements[id] || (elements[id] = {innerHTML:"", textContent:"", s
 const variantPhrase = (list) => list[0];
 const merc = (id, name, sex, extra = {}) => ({id, name, firstName:name.split(" ")[0], sex, stats:{Courage:30, Intelligence:80},
   skills:{camp:{Intendance:62}}, history:{missions:0, timesWounded:0, log:[]}, ...extra});
-const roster = [merc(1, "Edda Brasfort", "femme"), merc(2, "Osric Holloway", "homme"), merc(3, "Isolde Marlowe", "femme", {stewardOfferDay:4})];
+const roster = [merc(1, "Edda Brasfort", "femme"), merc(2, "Osric Holloway", "homme"), merc(3, "Isolde Marlowe", "femme", {contract:{joinDay:5}})];
 const candidate = {mercenary:merc(9, "Borin Cendremarteau", "homme", {stats:{Force:60}})};
 const game = {referenceData:reference, campaign:{day:4, company:{captainId:1, intendantId:null, roster}, tavern:{candidates:[candidate]}}};
 let saved = 0, rendered = 0;
 const js = fs.readFileSync(path.join(ROOT, "prototype-web/steward-ui.js"), "utf8");
+const logs = [];
 const ui = new Function("game","$","esc","fmt","renderAvatar","variantPhrase","MercenairesSteward","MercenairesRecruitDialogue","saveGame","renderGame",
-  "recruitDialogue","adviceStats","tavernCandidate","sheetStatValue",
+  "recruitDialogue","adviceStats","tavernCandidate","sheetStatValue","tavernLog",
   js + "\nreturn {renderStewardPanel,offerStewardship,openStewardTalk,stewardTalk,stewardRules:()=>stewardRulesCache,setRules:r=>{stewardRulesCache=r;}};")(
   game, $, esc, fmt, m => `<avatar ${m.id}>`, variantPhrase, {createStewardRules}, recruit, () => saved++, () => rendered++,
   () => ({keeper:{groups:[{groupe:"physique", label:"Physique"}]}}), () => ["Force"],
-  id => game.campaign.tavern.candidates.find(c => c.mercenary.id === id), (m, stat) => m.stats[stat]);
+  id => game.campaign.tavern.candidates.find(c => c.mercenary.id === id), (m, stat) => m.stats[stat], (text, kind) => logs.push([text, kind]));
 
-// Sans intendant : proposer le poste, sauf au capitaine ; un mercenaire déjà sollicité aujourd'hui est grisé.
+// Sans intendant : le nommer, sauf le capitaine ; une recrue du jour attend le lendemain matin.
 ui.renderStewardPanel();
 const none = elements["steward-panel"].innerHTML;
-assert.match(none, /<summary class="talk-offer-btn" title="Le mercenaire choisi peut refuser le poste\.">Nommer un intendant<\/summary>/);
+assert.match(none, /<summary class="talk-offer-btn" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un intendant<\/summary>/);
 assert.doesNotMatch(none, /data-steward-offer="1"/, "jamais le capitaine");
 assert.match(none, /data-steward-offer="2">/);
-assert.match(none, /data-steward-offer="3" disabled title="déjà sollicité aujourd’hui">/);
-assert.doesNotMatch(none, /data-character-id/, "proposer n'ouvre pas la fiche");
+assert.match(none, /data-steward-offer="3" disabled title="Il rejoint la compagnie demain matin\.">/);
+assert.doesNotMatch(none, /data-character-id/, "nommer n'ouvre pas la fiche");
+// Dans Ma Compagnie aussi (Idan, 2026-12-01) : le panneau à remplir peut être donné.
+const company = $("company-steward-panel");
+ui.renderStewardPanel(company);
+assert.equal(company.innerHTML, none);
 
-// Refus (dé à 100) : la réponse s'affiche, rien ne change de poste.
-ui.setRules(createStewardRules({reference, random:() => 0.999}));
-ui.offerStewardship("2");
-assert.equal(game.campaign.company.intendantId, null);
-assert.match(elements["deal-talk-log"].innerHTML, /J’ai besoin de quelqu’un pour tenir l’Intendance/);
-assert.match(elements["deal-talk-log"].innerHTML, new RegExp(copy.offer.flattered[0].replace(/[?…]/g, ".")), "le malin, flatté");
-assert.match(elements["deal-talk-log"].innerHTML, /Osric reste sur le terrain\./);
-assert.equal(elements["deal-talk-dialog"].open, true);
-assert.deepEqual([saved, rendered], [1, 1]);
-
-// Accord (dé à 1) : elle devient l'intendante.
+// Nommée : elle accepte toujours, même au pire dé ; +10 d'affinité, dit dans la réponse.
 game.campaign.day = 5;
-ui.setRules(createStewardRules({reference, random:() => 0}));
+ui.setRules(createStewardRules({reference, random:() => 0.999}));
 ui.offerStewardship("3");
 assert.equal(game.campaign.company.intendantId, 3);
-assert.match(elements["deal-talk-log"].innerHTML, /Isolde devient l’intendante de la compagnie\./);
+assert.equal(roster[2].affinityAcquired, 10);
+assert.match(elements["deal-talk-log"].innerHTML, /J’ai besoin de quelqu’un pour tenir l’Intendance/);
+assert.match(elements["deal-talk-log"].innerHTML, new RegExp(copy.offer.accepted[0].replace(/[?…]/g, ".")));
+assert.match(elements["deal-talk-log"].innerHTML, /Isolde devient l’intendante de la compagnie\. Affinité \+10\./);
+assert.match(elements["deal-talk-choices"].innerHTML, /data-deal-leave>Partir/, "pas de relance");
+assert.equal(elements["deal-talk-dialog"].open, true);
+assert.deepEqual([saved, rendered], [1, 1]);
 ui.renderStewardPanel();
 const panel = elements["steward-panel"].innerHTML;
 assert.match(panel, /<small>L’intendante<\/small>/);
@@ -90,22 +91,20 @@ assert.ok(Number.isFinite(candidate.stewardEstimates.Force), "estimation figée 
 ui.stewardTalk("stat", "Force");
 assert.match(elements["steward-talk-line"].textContent, /Comme je vous l’ai dit : \d+ en Force\./);
 
-// Dortoir plein (Idan, 2026-10-24) : il ne peut pas revenir, et le dit.
-ui.setRules(createStewardRules({reference, random:() => 0, dormitory:{free:() => 0, places:() => 1}}));
-ui.stewardTalk("recall");
-assert.equal(game.campaign.company.intendantId, 3);
-assert.match(elements["steward-talk-line"].textContent, /où voulez-vous que je dorme, capitaine.+Le dortoir est plein\./);
-ui.setRules(createStewardRules({reference, random:() => 0}));
-
-// Revenir sur le terrain : accord (dé à 1), la compagnie n'a plus d'intendant.
+// Lui retirer le poste (Idan, 2026-12-01) : toujours ; −10 d'affinité ; une ligne au journal.
+ui.openStewardTalk();
+assert.match(elements["steward-talk-options"].innerHTML, /data-steward-choice="recall">Lui retirer le poste/);
 ui.stewardTalk("recall");
 assert.equal(game.campaign.company.intendantId, null);
+assert.equal(roster[2].affinityAcquired, 0);
 assert.equal(elements["steward-talk-dialog"].open, false);
-assert.match(elements["deal-talk-log"].innerHTML, /Isolde retourne sur le terrain : la compagnie n’a plus d’intendant\./);
+assert.deepEqual(logs.at(-1), ["Isolde n’est plus intendant. Affinité −10.", "info"]);
 
 // Ma Compagnie et les missions (ui.js, mission.js).
 const ui2 = fs.readFileSync(path.join(ROOT, "prototype-web/ui.js"), "utf8");
-assert.match(ui2, /\$\("captain-summary"\)\.innerHTML = characterRow\(game\.captain, true\) \+ \(steward \? characterRow\(steward\) : ""\)/);
-assert.match(ui2, /filter\(c=>c!==game\.captain&&c\.id!==game\.campaign\?\.company\.intendantId&&/);
-assert.match(fs.readFileSync(path.join(ROOT, "prototype-web/mission.js"), "utf8"), /const offField=c=>game\.campaign&&\(c\.id===game\.campaign\.company\.intendantId\|\|[^\n]*\n  const eligible=allCharacters\(\)\.filter\(c=>!offField\(c\)&&!away\(c\)(&&!studying\(c\))?\);/);
-console.log("Intendant, interface : panneau, proposer, répondre, évaluer, revenir, Ma Compagnie, missions — OK");
+// Le capitaine et les postes sont avec les mercenaires (Idan, 2026-12-01).
+assert.match(ui2, /const squad=members\.filter\(c=>c!==captain\);/);
+assert.match(ui2, /\$\("initial-squad"\)\.innerHTML=\(captain\?characterRow\(captain,true\):""\)\+sortMercenaryRoster\(squad\)/);
+// L'intendant, le médecin et les maîtres partent en mission (Idan, 2026-12-01).
+assert.match(fs.readFileSync(path.join(ROOT, "prototype-web/mission.js"), "utf8"), /const eligible=allCharacters\(\)\.filter\(c=>!away\(c\)&&!blocked\(c\)\);/);
+console.log("Intendant, interface : panneau, nommer, répondre, évaluer, retirer le poste, missions — OK");

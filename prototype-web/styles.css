@@ -1922,6 +1922,12 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
 .game-top-bar #hud-pause-btn{display:grid;place-items:center;flex:none;box-sizing:border-box;width:calc(var(--ht-u) * .7);height:calc(var(--ht-u) * .6);padding:0;border:2px solid #d8dee499;border-radius:calc(var(--ht-u) * .14);background:#05080a73;color:#f6e0da;cursor:pointer}
 .game-top-bar #hud-pause-btn .hud-svg{width:calc(var(--ht-u) * .37);height:calc(var(--ht-u) * .37);stroke-width:2.2}
 .game-top-bar #hud-pause-btn:hover,.game-top-bar #hud-pause-btn:focus-visible{border-color:#ffe1ac;color:#ffe1ac;outline:none}
+/* Le mini lecteur (Idan, 2026-11-29) : couper la musique, morceau suivant ; comme le bouton menu, en carré. */
+.game-top-bar .hud-music{display:flex;align-items:center;flex:none;gap:calc(var(--ht-u) * .12)}
+.game-top-bar .hud-music-btn{display:grid;place-items:center;box-sizing:border-box;width:calc(var(--ht-u) * .6);height:calc(var(--ht-u) * .6);padding:0;border:2px solid #d8dee499;border-radius:calc(var(--ht-u) * .14);background:#05080a73;color:#f6e0da;cursor:pointer}
+.game-top-bar .hud-music-btn .hud-svg{width:calc(var(--ht-u) * .34);height:calc(var(--ht-u) * .34);stroke-width:2.2}
+.game-top-bar .hud-music-btn:not(:disabled):hover,.game-top-bar .hud-music-btn:focus-visible{border-color:#ffe1ac;color:#ffe1ac;outline:none}
+.game-top-bar .hud-music-btn:disabled{opacity:.45;cursor:default}
 /* Le chiffre de l'or descend sous la barre (il montait au-dessus de la barre du bas). */
 .game-top-bar .hud-delta{bottom:auto;top:100%;animation-name:hud-sink}
 @keyframes hud-sink{0%{opacity:0;transform:translate(-50%,-6px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,22px)}}
@@ -1991,6 +1997,8 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
 .game-top-bar.is-dore .hud-calendar{border-left-color:#c29b52}
 .game-top-bar.is-dore #hud-pause-btn{color:#94681a;border-color:#c29b52;background:linear-gradient(180deg,#f6e9c4,#e6cf94)}
 .game-top-bar.is-dore #hud-pause-btn:hover,.game-top-bar.is-dore #hud-pause-btn:focus-visible{color:#6e4c10;border-color:#94681a}
+.game-top-bar.is-dore .hud-music-btn{color:#94681a;border-color:#c29b52;background:linear-gradient(180deg,#f6e9c4,#e6cf94)}
+.game-top-bar.is-dore .hud-music-btn:not(:disabled):hover,.game-top-bar.is-dore .hud-music-btn:focus-visible{color:#6e4c10;border-color:#94681a}
 .game-bottom-bar.is-dore .hud-nav-img{filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.02) drop-shadow(0 1px 1.5px #0006)}
 /* Le bouton du lieu, à droite des pictos (Idan, 2026-11-14) : caché là où il n'y a rien ; un rond sombre provisoire, en
    attendant son dessin (« on va le designer ce bouton pour qu'il soit joli »). Son menu s'ouvre vers le haut, calé à droite. */
@@ -2123,10 +2131,25 @@ body[data-screen="camp"] .camp-scene>.panel{background:rgba(30,22,16,.85);border
 body[data-screen="camp"] .camp-scene>.panel h2{font:normal 32px Georgia,serif;color:#f0d395}
 body[data-screen="camp"] .camp-scene>.panel .eyebrow{color:#d3ac76}
 body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
-#captain-summary{max-width:750px;margin:22px auto}
 /* Constructions du camp (Idan, 2026-10-25) : pour l'instant le dortoir, dans Ma Compagnie. */
 .camp-buildings{max-width:750px;margin:0 auto 8px}
 .camp-buildings h3{margin:0 0 10px;font:normal 13px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d3ac76}
+/* Construction en deux onglets de cartes (Idan, 2026-12-01 : « Css basique, ça n'a pas d'importance ») : l'image du
+   bâtiment (assets/batiments/<code>.webp, à venir), deux lignes de description, le bouton. */
+.build-tabs{display:flex;gap:6px;margin:0 0 12px}
+.build-tab{padding:6px 14px;border:1px solid #9a7a4f;border-radius:8px;background:#201916;color:#d3ac76;cursor:pointer}
+.build-tab[aria-selected="true"]{background:#4a3424;color:#f3e4c2}
+.build-tab span{opacity:.7}
+.build-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.build-card{display:flex;flex-direction:column;border:1px solid #9a7a4f;border-radius:12px;overflow:hidden;background:linear-gradient(130deg,#4a3424,#201916);color:#eadcbc}
+.build-card-art{aspect-ratio:16/9;background:#2a2019 center/cover no-repeat}
+.build-card-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:10px 12px 12px}
+.build-card-body h4{margin:0;font-size:15px}
+.build-card-body h4 small{font-weight:normal;opacity:.7}
+.build-card-parent{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d3ac76}
+.build-card-text{margin:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.build-card .building-action{margin-top:auto}
+.building-page{max-width:750px;margin:0 auto}
 .building-card{display:grid;gap:14px;padding:14px 18px;border:1px solid #9a7a4f;border-radius:13px;background:linear-gradient(130deg,#4a3424,#201916);color:#eadcbc;box-shadow:0 10px 25px #0005}
 .building-info{display:flex;flex-direction:column;gap:4px}
 .building-info strong{font:normal 21px Georgia,serif;color:#f0d395}
@@ -2663,6 +2686,17 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 /* Lieutenants (Idan, 2026-10-25) : encart de Ma Compagnie, cadre doré dans Mes mercenaires. */
 .lieutenants-panel{display:grid;gap:10px;max-width:750px;margin:0 auto 16px}
 .lieutenants-panel h3{margin:0;font:normal 13px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d3ac76}
+/* Les postes dans Ma Compagnie et sur la page de leur bâtiment (Idan, 2026-12-01) : CSS de base en attendant le graphisme. */
+.company-posts{display:grid;gap:10px;max-width:750px;margin:0 auto 16px}
+.company-posts h3{margin:0;font:normal 13px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d3ac76}
+.company-post-panels{justify-content:flex-start;align-items:flex-start}
+.company-post-panels .steward-panel,.building-post-panel{margin:0}
+.company-post-panels .steward-panel:empty,.building-post-panel:empty{display:none}
+.building-post-panel{margin-bottom:14px}
+/* Les manuels à l'École, les montures à la Grange (Idan, 2026-12-01) : CSS de base. */
+.building-stock{margin:0 0 14px}
+.building-stock h4{margin:0 0 6px;color:#d3ac76;font:700 13px Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
+.building-stock .stock-groups{margin-top:6px}
 .lieutenant-card{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid #e0a95a;border-radius:12px;background:linear-gradient(180deg,#4a3424,#2e231c);box-shadow:inset 0 0 0 1px rgba(242,210,122,.251),0 0 18px rgba(217,178,107,.133)}
 .lieutenant-blocker{margin:0;color:#c2b29e;font:italic 14px/1.4 Georgia,serif}
 .roster-lieutenant{border-color:#e3bd76;background:linear-gradient(130deg,#64492e,#201916);box-shadow:inset 0 0 0 1px rgba(255,215,122,.35),0 0 22px rgba(224,184,95,.22),0 10px 25px #0005}
@@ -3100,17 +3134,17 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
    « Dans la couleur de la culture, on pose ça pour séparer avant les tags » ; planche d'Idan, tracée par
    scripts/build-hover-separators.sh), avec l'ombre de la phrase d'origine. */
 .hc-sep{display:block;justify-self:center;width:146px;height:34px;margin:8px 0 5px;background:var(--hc-culture,var(--encre));-webkit-mask:url("assets/fiche/separateurs/couronne.svg") center/contain no-repeat;mask:url("assets/fiche/separateurs/couronne.svg") center/contain no-repeat;filter:drop-shadow(0 1px 1.5px rgba(40,22,8,.3))}
-/* Les tags : au plus cinq, en quinconce : trois en haut, deux décalés dessous (hoverTagPlates : chaque plaque prend 2 colonnes
-   sur 6), centrés ; trois plaques de 106 px et leurs deux écarts. */
-.hc-tags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;width:342px;justify-self:center;margin:0;padding:0;list-style:none}
+/* Les tags : au plus huit, deux rangées de quatre au plus, centrées, la seconde décalée d'une demi-plaque si elle est plus
+   courte (hoverTagPlates : chaque plaque prend 2 colonnes sur 8) ; quatre plaques de 106 px et leurs trois écarts. */
+.hc-tags{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 12px;width:460px;justify-self:center;margin:0;padding:0;list-style:none}
 /* Les plaques (Idan, 2026-11-29 : les tags de Chatty, « le gras, les alignements, les ombrages ») : celles de la fiche
    mercenaire à l'échelle 1920 (la moitié de ses 212 × 90 px), pour que les tags aient la même taille partout. Une carte
    de parchemin clair, plate, au liseré fin et à l'ombre légère ; à gauche une bande de la couleur de son type
    (data/reference/tag-types.json : CAC et Tank bleu, tir vert, magie violet, soin doré, autre brun) ; le nom en gras dans le ton foncé du type, en une ou deux lignes coupées par la page (tagNameLines, hover-card-ui.js) et
-   alignées à gauche, le bloc centré dans la plaque. « N autres rôles » : la plaque brune, moins grasse ; au survol, un petit
-   parchemin avec les tags qu'elle cache, dans leur forme normale (« pour qu'on comprenne bien »), deux par rangée, centré
-   sur les tags (la plaque « N autres rôles » est toujours la cinquième, la deuxième de la rangée du bas : son bord gauche
-   moins un demi-écart est le milieu des tags), pour rester dans la page. */
+   alignées à gauche, le bloc centré dans la plaque. « +N autres points forts » (en dernier recours, à partir de 9 tags) : la
+   plaque brune, moins grasse ; au survol, un petit parchemin avec les tags qu'elle cache, dans leur forme normale (« pour
+   qu'on comprenne bien »), deux par rangée, centré sur les tags (elle est toujours la huitième, la dernière des quatre de la
+   rangée du bas : son bord gauche est à 354 px, le milieu des tags à 230 px), pour rester dans la page. */
 .hc-tag{--vif:#6b4426;--fonce:#2a1d12;position:relative;display:flex;align-items:center;justify-content:center;height:45px;box-sizing:border-box;padding:2.5px 3px 3.5px 14px;border:1px solid #a9875c;border-radius:8px;background:linear-gradient(180deg,#f7e6ca 0%,#f1dcbd 100%);box-shadow:0 1.5px 2px rgba(70,45,20,.26),0 .5px .5px rgba(70,45,20,.22);text-align:left;font:700 15px/1.05 var(--police-texte);color:var(--fonce);-webkit-text-stroke:.25px currentColor}
 .hc-tag-nom{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;overflow:hidden}
 .hc-tag-nom>span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -3121,7 +3155,7 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .hc-tag--soin{--vif:#c8922f;--fonce:#6e4512}
 .hc-tag--autre{--vif:#6b4426;--fonce:#2a1d12}
 .hc-tag.is-more{font-weight:600;cursor:help}
-.hc-tag-autres{display:none;position:absolute;left:-6px;bottom:calc(100% + 6px);translate:-50% 0;z-index:5;width:max-content;max-width:282px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:14px 12px;
+.hc-tag-autres{display:none;position:absolute;left:-124px;bottom:calc(100% + 6px);translate:-50% 0;z-index:5;width:max-content;max-width:282px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:14px 12px;
   border:23px solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / 23px / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
 .hc-tag.is-more:hover>.hc-tag-autres{display:flex}
 .hc-tag-autres>.hc-tag{flex:0 0 106px;width:106px;font-weight:700}
@@ -3237,6 +3271,8 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .mission-pick-state--ready{color:#41602a}
 .mission-pick-state--tired{color:#9a2a20;font-style:italic}
 .mission-pick-state--rested{color:#55602c;font-style:italic;font-weight:500}
+/* Occupé au camp (Idan, 2026-12-01) : il peut partir ; le survol dit ce que devient son activité. */
+.mission-pick-state--busy{color:#6b4a1f;font-style:italic;cursor:help}
 .mission-roster-empty{grid-column:1 / -1;margin:24px 0;font:italic 500 19px/1.3 var(--police-texte);text-align:center;color:var(--encre-secondaire)}
 .mission-choice-error{margin:6px 0 0;font:italic 500 18px/1.3 var(--police-texte);text-align:center;color:var(--bordeaux)}
 .mission-choice-error:empty{display:none}
@@ -3487,50 +3523,39 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .tag-item.is-open>.tag-row>.tag-open{transform:rotate(90deg);color:var(--tag-head)}
 @media(max-width:900px){.sheet-tags{grid-template-columns:1fr}}
 
-/* ---- La fiche complète en plein écran (full-sheet-ui.js ; Idan, 2026-11-18) : barre du haut, colonne de gauche, onglets.
-   Le cadre vient du kit de la culture. Tailles en pixels d'un écran de 1080 px de haut × --fs-s. Les zones s'étendent sous
-   les bandes du cadre ; leur padding (posé par le script) commence au bord intérieur. ---- */
-.full-sheet{--s:var(--fs-s,1);--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;--fs-parchemin:#eadcbc;
-  --fs-encre-titre:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,251,240,.1) 55%,rgba(60,35,12,.2)) 0 0/100% 1lh repeat-y,url("assets/creation/parchemin.webp") 50% 50%/1000px auto,var(--fs-parchemin);
-  --fs-papier:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.55),transparent 78%),linear-gradient(rgba(239,226,197,.82),rgba(239,226,197,.82)),url("assets/taverne/papier-froisse.webp") center/420px,#eadcbc;
-  position:fixed;inset:0;z-index:150;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#2a2320,#0d0a0b 70%);font-family:var(--police-texte)}
-.fs-zone{position:absolute;box-sizing:border-box;overflow:hidden}
-.fs-cadre{position:absolute;inset:0;z-index:2;pointer-events:none}
-.fs-cadre>*,.fs-cadre span>img{position:absolute;display:block;max-width:none}
-.full-sheet.is-sans-kit .fs-zone{outline:calc(var(--s) * 2px) solid #5a4630}
-.fs-place{box-sizing:border-box;display:grid;place-items:center;text-align:center;padding:calc(var(--s) * 6px);border:calc(var(--s) * 2px) dashed rgba(70,48,26,.4);
-  border-radius:calc(var(--s) * 6px);color:rgba(70,48,26,.8);font:italic calc(var(--s) * 17px)/1.25 var(--police-texte)}
-/* La barre du haut : le cuir de la culture ; flèches, avatar, nom et titre alignés à gauche, la croix à droite. */
-.fs-haut{display:flex;align-items:center;gap:var(--fs-ecart,calc(var(--s) * 22px));
-  background:linear-gradient(rgba(var(--fs-voile,12,2,16),var(--fs-sombre,.3)),rgba(var(--fs-voile,12,2,16),var(--fs-sombre,.3))),var(--fs-texture,none) 50% 50%/var(--fs-grain,256px) repeat,#1d1220}
-.fs-fleche{flex:none;width:calc(var(--s) * 54px);height:calc(var(--s) * 54px);border-radius:50%;border:calc(var(--s) * 2px) solid rgba(240,226,200,.55);
-  display:grid;place-items:center;color:#f0e2c8;font:calc(var(--s) * 30px)/1 var(--police-texte)}
-.fs-fleche+.fs-fleche{margin-left:calc(var(--fs-ecart,calc(var(--s) * 22px)) * -.6)}
-.fs-avatar{flex:none;align-self:stretch;margin:var(--fs-avatar-marge,calc(var(--s) * 10px)) 0;aspect-ratio:1;position:relative}
-.fs-avatar .avatar-frame,.fs-pied .avatar-frame{position:absolute;inset:0;width:100%;height:100%;margin:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
-.fs-avatar .avatar-frame img,.fs-pied .avatar-frame img{object-fit:cover;object-position:50% 15%}
-.fs-ident{min-width:0;display:flex;align-items:baseline;gap:calc(var(--s) * 18px);white-space:nowrap}
-/* Le nom et le titre comme sur la fiche au survol (.hc-banner h3, .hc-title span) : encre parchemin, ombre portée. */
-.fs-nom{font:700 var(--fs-nom,calc(var(--s) * 44px))/1.05 var(--police-texte);letter-spacing:.01em;color:var(--fs-parchemin);background:var(--fs-encre-titre);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
-.fs-titre{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 .12em;font:italic 500 var(--fs-titre,calc(var(--s) * 23px))/1.15 var(--police-texte);color:var(--fs-parchemin);
-  background:var(--fs-encre-titre);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 1px 1.5px rgba(0,0,0,.65))}
-.full-sheet[data-kit-nom="or"] .fs-nom{background:linear-gradient(180deg,#b98a2e 0%,#94681a 55%,#6f4b10 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#94681a;filter:drop-shadow(0 1px 0 rgba(255,250,235,.7))}
-.full-sheet[data-kit-nom="or"] .fs-titre{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#2c1d0c;color:#2c1d0c;filter:drop-shadow(0 1px 0 rgba(255,250,235,.55))}
-.full-sheet[data-kit-nom="or"] .fs-fleche,.full-sheet[data-kit-nom="or"] .fs-fermer{color:#2c1d0c;border-color:rgba(44,29,12,.6);background:rgba(255,250,235,.35)}
-.fs-vide{flex:1}
-.fs-fermer{flex:none;width:calc(var(--s) * 58px);height:calc(var(--s) * 58px);border-radius:50%;background:rgba(0,0,0,.45);border:calc(var(--s) * 2px) solid #e7d2a6;
-  display:grid;place-items:center;color:#f3e4c2;font:calc(var(--s) * 30px)/1 var(--police-texte)}
-/* La colonne de gauche : parchemin, le portrait en pied sur toute la largeur. */
-.fs-gauche{display:flex;flex-direction:column;background:var(--fs-papier);box-shadow:inset 0 0 calc(var(--s) * 40px) rgba(120,86,42,.42)}
-.fs-pied{flex:none;width:100%;aspect-ratio:768/1376;position:relative;background:#0c0806}
-.fs-suite{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s) * 12px);padding:calc(var(--s) * 14px) calc(var(--s) * 16px);overflow:hidden}
-.fs-suite .fs-place{width:100%;min-height:calc(var(--s) * 40px)}
-.fs-pictos{display:flex;gap:calc(var(--s) * 14px)}
-.fs-pictos .picto{width:calc(var(--s) * 56px);height:calc(var(--s) * 56px)}
-.fs-principale{display:flex;flex-direction:column;background:var(--fs-papier);box-shadow:inset 0 0 calc(var(--s) * 40px) rgba(120,86,42,.42)}
-.fs-onglets{display:flex;flex-wrap:wrap;gap:calc(var(--s) * 6px);padding:calc(var(--s) * 22px) calc(var(--s) * 36px) 0;border-bottom:calc(var(--s) * 2px) solid rgba(90,60,30,.35)}
-.fs-onglet{padding:calc(var(--s) * 9px) calc(var(--s) * 16px);border-radius:calc(var(--s) * 8px) calc(var(--s) * 8px) 0 0;color:#5a3f22;
-  font:600 calc(var(--s) * 18px)/1 var(--police-texte);background:rgba(90,60,30,.08)}
-.fs-onglet.is-on{background:#7a1f1c;color:#f6e7c6}
-.fs-recap{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:calc(var(--s) * 16px);padding:calc(var(--s) * 26px) calc(var(--s) * 40px) calc(var(--s) * 30px)}
+/* La fiche complète d'après la bible (full-sheet-ui.js ; Idan, 2026-11-29 : « faire le portage pour toute la fiche ») : la
+   fenêtre de la fiche classique prend tout l'écran, sans fond ; la toile du gabarit (3840 × 2160) y tient à la moitié de sa
+   taille (l'écran de référence fait 1920 × 1080, la fenêtre est déjà à l'échelle de l'écran), centrée. */
+#character-dialog.fc-on{width:calc(100 * var(--vw));height:calc(100 * var(--vh));max-width:none;max-height:none;margin:0;padding:0;
+  border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
+#character-dialog:not(.fc-on) .fiche-complete,#character-dialog.fc-on>.dialog-head,#character-dialog.fc-on>#dialog-content{display:none}
+.fiche-complete{position:absolute;inset:0;overflow:hidden;outline:none}
+.fc-scene{position:absolute;left:50%;top:50%;width:3840px;height:2160px;transform:translate(-50%,-50%) scale(.5)}
+.fc-vue{position:absolute}
+.fc-sous-cadre{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.fc-fond,.fc-avatar,.fc-bloc{position:absolute}
+.fc-carte{background:#2a2019}
+/* Le papier de la fiche au survol, à gauche et au centre (Idan, 2026-11-28 : « c'est papier mâché comme au centre »). */
+.fc-papier{background:linear-gradient(rgba(239,226,197,.82),rgba(239,226,197,.82)),url("assets/taverne/papier-froisse.webp") center/320px,#eadcbc;
+  background-blend-mode:normal,multiply,normal}
+.fc-avatar{background:#3b2a1b center/cover no-repeat}
+.fc-cadre{position:absolute;inset:0;pointer-events:none;background:0 0/100% 100% no-repeat}
+/* Le cadre provisoire (Idan, 2026-11-29 : « Juste une barre dorée en attendant ») : l'or de la charte, éclairé au milieu. */
+.fc-barre{position:absolute;box-shadow:inset 0 0 0 2px rgba(74,50,16,.55),0 4px 10px rgba(0,0,0,.4)}
+.fc-barre--h{background:linear-gradient(180deg,#7a5a26,#f0d395 42%,#c9a461 62%,#7a5a26)}
+.fc-barre--v{background:linear-gradient(90deg,#7a5a26,#f0d395 42%,#c9a461 62%,#7a5a26)}
+/* Les onglets pont (full-sheet-ui.js, FICHE_PONTS) : le contenu de la fiche classique sous les onglets, à sa taille d'écran
+   de référence (rapetissé s'il ne tient pas). L'Équipement (Idan, 2026-11-29) : la silhouette à 20 %, les cases plus grandes. */
+.fc-pont{position:absolute;overflow:hidden}
+.fc-pont-echelle{transform-origin:0 0}
+#character-dialog .fc-pont #dialog-content{padding:0}
+/* La silhouette se fond dans le papier froissé (Idan, 2026-11-29 : « il ne faut pas qu'on voit ses bords ») : plus de cadre crème,
+   le JPEG passé à l'encre brune transparente (filtre #fc-encre d'index.html), à 20 %. Le multiply ne suffit pas ici : le pont
+   (transform) isole la silhouette du papier, le blanc du JPEG y resterait en rectangle. */
+.fc-defs{position:absolute;width:0;height:0;overflow:hidden}
+.fc-pont--equipment .equipment-mannequin.gear-doll{background:none;border:0;border-radius:0;box-shadow:none}
+.fc-pont--equipment .equipment-mannequin-image{mix-blend-mode:normal;filter:url(#fc-encre);opacity:.2}
+.fc-pont--equipment .gear-spot .gear-tile{width:64px;height:64px}
+.fc-pont--equipment .gear-spot .gear-tile .gear-icon{width:34px;height:34px}
+.fc-pont--equipment .gear-spot--empty .gear-tile{width:38px;height:38px}
+.fc-pont--equipment .gear-spot--empty .gear-icon{width:20px;height:20px}

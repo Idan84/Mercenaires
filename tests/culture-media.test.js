@@ -18,7 +18,7 @@ const {cultureMediaKey, cultureMediaResolve} = require(path.join(ROOT, "prototyp
 // celui d'Idan : elfes/elfes_sylvains. La clé est celle du jeu (la même que culture-colors.json).
 assert.equal(table.base, "media/cultures");
 assert.deepEqual(table.fichiers, {barreHaut: "Barre_haut.png", barreBas: "Barre_bas.png", picto: "picto.png", play: "play.png",
-  ficheSurvol: "Fiche_survol.png", fichePopup: "Fiche_popup.png"});
+  ficheSurvol: "Fiche_survol.png", fichePopup: "Fiche_popup.png", ficheComplete: "Fiche_complete.png"});
 assert.equal(table.row_count, 32);
 assert.deepEqual(table.rows.map(row => row.nom).sort(), [...cultures].sort());
 assert.equal(new Set(table.rows.map(row => row.dossier)).size, 32);

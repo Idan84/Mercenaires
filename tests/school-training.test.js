@@ -177,11 +177,14 @@ const log=[];
 const game={campaign:state};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,chooseCaptainTraining,logSchoolDay};")(
+  js+"\nreturn {renderCampBuildings,chooseCaptainTraining,logSchoolDay,campBuildingCard,captainTrainingChoice};")(
   game,$,fmt,esc,()=>rules,String,(message,kind)=>log.push({message,kind}),()=>{},()=>{},{baseURI:"https://jeu.test/",body:{style:{setProperty:()=>{}}}});
 rules.advanceTime(state,1);
 ui.renderCampBuildings();
-const html=elements["camp-buildings"].innerHTML;
+// La gestion d'un bâtiment passe par sa page (Idan, 2026-12-01) : ses encarts (l'encart de chaque bâtiment, ses salles
+// dedans, et le choix du capitaine) sont ceux des pages de bâtiment.
+const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("")+ui.captainTrainingChoice(game.campaign);
+const html=pages();
 const fireStudents=rules.schoolDayOf(state).entries.filter(e=>e.code==="magic_room_fire");
 assert.match(html,new RegExp(`Salle du Feu<\\/strong><span>Niveau 2 · <span class="building-places" title="Aujourd’hui : [^"]+">${fireStudents.length}\\/2 places<\\/span>`));
 // Le capitaine : une ligne sous les bâtiments, ses salles rangées par bâtiment (Idan, 2026-11-03).

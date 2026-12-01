@@ -1,162 +1,331 @@
 "use strict";
 
-// La fiche complète d'un mercenaire en plein écran (Idan, 2026-11-18 : « deux parties fixes. Une barre en haut. Une
-// colonne à gauche. Un onglet principal qui s'ouvre toujours en premier », « la carte doit être plein écran ? avec une
-// croix en haut à droite pour revenir là ou on était »). Le cadre vient du kit de la culture du mercenaire, avec les
-// mêmes réglages que la fiche au survol (Idan, 2026-11-18 : « Tu veux pas me donner les mêmes réglages que la fiche au
-// survol ? ») : côtés, coins, la bande sous la barre du haut et la séparation de la colonne (leurs jonctions en T), les
-// ornements de coin, posé, suspendu et allongé, le cuir. Pas encore branchée dans le jeu : le Design Lab (onglet
-// Cultures) la montre et la règle par culture (data/reference/culture-kits.json, « plein »).
-// Le contenu se décide avec Idan, zone par zone (son tableau « Contenu de la fiche mercenaire ») :
-// - la barre du haut (Idan, 2026-11-18) : le cuir de la culture ; alignée à gauche, à une marge du bord du cadre réglée
-//   selon son coin ; les deux flèches (fiche précédente, suivante), l'avatar carré (une marge en haut et en bas, 10 px),
-//   le nom (comme sur la fiche au survol), le titre à sa droite ; la croix à droite ;
-// - la colonne de gauche : un fond parchemin, le portrait en pied sur toute sa largeur ; le reste viendra ensuite.
-// Les réglages sont en pixels d'un écran de 1080 px de haut, mis à l'échelle de l'écran (hauteur / 1080).
+// La fiche complète d'un mercenaire (Idan, 2026-11-29 : « faire le portage pour toute la fiche avec tous ses onglets »),
+// dessinée d'après la bible : l'artefact « Contenu de la fiche mercenaire », recopié dans data/reference/fiche-complete.json
+// (scripts/build-fiche-complete.js). Sur le gabarit de la bible (toile 3840 × 2160, la moitié d'un écran 1080p), mis à
+// l'échelle de l'écran comme les autres fenêtres : le papier à gauche et au centre, le cuir de la culture dans la première
+// ligne, le portrait carré et l'avatar en pied, les blocs de la bible (chacun dans sa bulle, son CSS ne touche rien d'autre),
+// puis le cadre de la culture par-dessus.
+// Le cadre : celui qu'Idan exporte de l'Atelier des cultures (Fiche_complete.png, 3220 × 1420, la carte et son débord), lu
+// dans media/cultures/ (culture-media.js) ; sa silhouette cache ce qui dépasse (coin rond, biseauté ou orné). Sans cadre
+// déposé, un cadre provisoire tout simple (Idan, 2026-11-29 : « Fait une cadre temporaire. hyper simple. Juste une barre
+// dorée en attendant ») : une barre dorée autour de la carte et entre ses zones.
+// Étape 1 du portage (Idan, 2026-11-29) : la coquille (tout ce qui se voit sur tous les onglets) et « En bref ». Les autres
+// onglets suivront avec le contenu de la fiche classique (étape 2), puis leur design, un par un.
+// La fiche garde la fenêtre de la fiche classique (#character-dialog) : ses boutons et sa zone de contenu (#dialog-content)
+// restent branchés pour les onglets à venir. La mise en forme des faits : full-sheet-view.js.
 
-const FULL_SHEET_DEFAULTS={largeur:"ecran",haut:150,gauche:440,cadre:{ep:20},cotes:{haut:0,bas:0,gauche:0,droite:0},
-  bande:{ep:20,dy:0,jonctions:true,tGauche:{dx:0,dy:0},tDroite:{dx:0,dy:0}},
-  separation:{ep:20,dx:0,jonctions:true,tHaut:{dx:0,dy:0},tBas:{dx:0,dy:0}},
-  barre:{margeGauche:70,margeDroite:40,avatarMarge:10,ecart:22,nom:44,titre:23}};
-// Les onglets, dans l'ordre du tableau d'Idan (Récap toujours ouvert en premier).
-const FULL_SHEET_TABS=["Récap","Contrat et postes & Camp","Équipement","Caractéristiques & Compétences","Magie","Rôle et occupations","Historique"];
-// Les portraits en pied (768 × 1376).
-const FULL_SHEET_PORTRAIT=768/1376;
+const FICHE={onglet:null,ouverte:null,choix:{},masques:new Map(),largeurs:new Map()};
+// Les onglets « pont » (étape 2 du portage ; Idan, 2026-11-29 : « oui, le seul joueur, c'est moi ! ») : en attendant leur
+// design, le contenu de la fiche classique (renderSheetTab, ui.js), jouable, dans le contenu principal sous les onglets.
+// Onglet de la bible → onglet de la fiche classique. D'abord l'Équipement (Idan, 2026-11-29 : « on garde la silhouette
+// actuelle, mais avec une opacité de 20 % ? On grossit cependant les cases »).
+const FICHE_PONTS={equipement:"equipment"};
+// Sa place dans le contenu principal (px de la toile) : sous la barre des onglets, comme les blocs d'« En bref ».
+const FICHE_PONT_PLACE={x:60,y:136,w:1464,h:920};
+const ficheData=()=>game.referenceData?.ficheComplete||null;
+const ficheOngletsBarre=()=>(ficheData()?.onglets||[]).filter(o=>o.barre!==false);
 
-const fsObjet=v=>v&&typeof v==="object"&&!Array.isArray(v);
-// a, complété par b (b l'emporte), objet par objet.
-function fsFondre(a,b){
-  if(!fsObjet(a)||!fsObjet(b)) return b===undefined?a:b;
-  const out={...a};
-  for(const [k,v] of Object.entries(b)) out[k]=fsFondre(a[k],v);
-  return out;
-}
-// Les réglages d'un kit : ceux par défaut, ceux du kit pour la fiche au survol (coins, ornements de coin, nom, cuir ; les
-// ornements posé, suspendu et allongé sans place), puis les siens.
-function fullSheetSettings(kit){
-  const F=kit?.fiche||{};
-  const sansPlace=o=>o?{...o,place:"aucune",dx:0,dy:0}:undefined;
-  const herites=kit?{coins:F.coins,ornementsCoin:F.ornementsCoin,pose:sansPlace(F.pose),suspendu:sansPlace(F.suspendu),
-    allonge:sansPlace(F.allonge),nom:F.nom,cuir:F.cuir}:{};
-  return fsFondre(fsFondre(FULL_SHEET_DEFAULTS,JSON.parse(JSON.stringify(herites))),kit?.plein||{});
-}
+// ---- Les faits du mercenaire, tels que le jeu les connaît (dans la forme des exemples de la bible) ----
 
-// Les places, en pixels de l'écran (W × H). « 16:9 » : sur un écran plus large (21:9), la fiche garde la largeur d'un
-// 16:9 et se centre. Les épaisseurs restent des pixels entiers (le navigateur arrondit la taille d'un motif répété) ;
-// les côtés gardent les proportions de l'original (bande de gauche contre bande du haut). Les zones vont jusqu'au milieu
-// des bandes du cadre (le fond passe dessous) ; leur contenu commence au bord intérieur (pad). Logique pure.
-function fullSheetLayout(kit,W,H){
-  const P=fullSheetSettings(kit),s=H/1080,coin=kit?.geometrie?.cadre?.coin,C=P.cotes;
-  const SW=P.largeur==="16:9"?Math.min(W,Math.round(H*16/9)):W,x0=(W-SW)/2;
-  const e=Math.max(4,Math.round(P.cadre.ep*s)),eV=coin?Math.max(4,Math.round(e*coin.coeurV/coin.coeur)):e;
-  const B={x0:x0+C.gauche*s,y0:C.haut*s,x1:x0+SW+C.droite*s,y1:H+C.bas*s};
-  const bandEp=Math.max(4,Math.round(P.bande.ep*s)),sepEp=Math.max(4,Math.round(P.separation.ep*s));
-  const bandY=B.y0+P.haut*s+P.bande.dy*s,sepX=B.x0+P.gauche*s+P.separation.dx*s;
-  const mi={haut:B.y0+e/2,bas:B.y1-e/2,gauche:B.x0+eV/2,droite:B.x1-eV/2};
-  return {s,W,H,SW,B,e,eV,bandEp,sepEp,bandY,sepX,mi,P,
-    zones:{haut:{x0:mi.gauche,y0:mi.haut,x1:mi.droite,y1:bandY,pad:{t:e/2,b:bandEp/2,l:eV/2,r:eV/2}},
-      gauche:{x0:mi.gauche,y0:bandY,x1:sepX,y1:mi.bas,pad:{t:bandEp/2,b:e/2,l:eV/2,r:sepEp/2}},
-      principale:{x0:sepX,y0:bandY,x1:mi.droite,y1:mi.bas,pad:{t:bandEp/2,b:e/2,l:sepEp/2,r:eV/2}}}};
+// Son grade ou son poste (Idan, 2026-11-28 : Capitaine ou Lieutenant s'ajoutent à l'état, deux pastilles ; un autre poste le
+// remplace) ; un titre ne s'accorde pas (Idan, 2026-11-29 : « ce sont des titres. Donc au masculin / neutre »).
+function ficheRole(c){
+  const co=game.campaign?.company;
+  if(!co) return null;
+  if(c.id===co.captainId) return {label:"Capitaine",rang:true};
+  if((co.lieutenantIds||[]).includes(c.id)) return {label:"Lieutenant",rang:true};
+  if(c.id===co.intendantId) return {label:"Intendant",rang:false};
+  if(co.medicId!=null&&c.id===co.medicId) return {label:"Médecin",rang:false};
+  const post=typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
+  return post&&typeof campPostLabel==="function"?{label:campPostLabel(post.key,c),rang:false}:null;
 }
 
-// Le cadre (HTML, pièces en position absolue dans l'écran) : la bordure, la séparation de la colonne et la bande sous
-// la barre du haut, leurs jonctions, les coins, puis les ornements (allongé, de coin, suspendu, posé), à l'échelle.
-function fullSheetFrame(kit,L){
-  if(!kit) return "";
-  const G=kit.geometrie,K=G.cadre,dir=kit.dossier,P=L.P,B=L.B,e=L.e,eV=L.eV,s=L.s,mi=L.mi,out=[];
-  const coinsK={...kit,fiche:{...kit.fiche,coins:Object.fromEntries(Object.entries(P.coins||{})
-    .map(([a,c])=>[a,{...c,dx:c.dx*s,dy:c.dy*s}]))}};
-  const coins=Object.fromEntries(Object.keys(HOVER_KIT_ANGLES).map(a=>[a,hoverKitCorner(coinsK,a,B,e,eV)]));
-  out.push(hoverKitStrap(dir,K.m,"y",L.bandY,B.y1-e/2,L.sepX-L.sepEp/2,L.sepEp));
-  out.push(hoverKitStrap(dir,K.mh,"x",B.x0+eV/2,B.x1-eV/2,L.bandY-L.bandEp/2,L.bandEp));
-  const c=coins,lo=3,ph=(x,k)=>x[k]+lo;
-  out.push(hoverKitStrap(dir,K.h,"x",c.hg.finX-lo,c.hd.finX+lo,B.y0,e,ph(c.hg,"phaseX"),ph(c.hd,"phaseX")));
-  out.push(hoverKitStrap(dir,K.h,"x",c.bg.finX-lo,c.bd.finX+lo,B.y1,e,ph(c.bg,"phaseX"),ph(c.bd,"phaseX"),true));
-  out.push(hoverKitStrap(dir,K.v,"y",c.hg.finY-lo,c.bg.finY+lo,B.x0,eV,ph(c.hg,"phaseY"),ph(c.bg,"phaseY")));
-  out.push(hoverKitStrap(dir,K.v,"y",c.hd.finY-lo,c.bd.finY+lo,B.x1,eV,ph(c.hd,"phaseY"),ph(c.bd,"phaseY"),true));
-  // Les jonctions : la bande dans la bordure, à gauche et à droite ; la séparation dans la bande et dans la bordure du bas.
-  const o=t=>({dx:(t?.dx||0)*s,dy:(t?.dy||0)*s});
-  if(P.bande.jonctions) out.push(hoverKitJunction(kit,[B.x0,L.bandY],[1,0],[0,1],eV,L.bandEp,o(P.bande.tGauche)),
-    hoverKitJunction(kit,[B.x1,L.bandY],[-1,0],[0,1],eV,L.bandEp,o(P.bande.tDroite)));
-  if(P.separation.jonctions) out.push(hoverKitJunction(kit,[L.sepX,L.bandY-L.bandEp/2],[0,1],[1,0],L.bandEp,L.sepEp,o(P.separation.tHaut)),
-    hoverKitJunction(kit,[L.sepX,B.y1],[0,-1],[1,0],e,L.sepEp,o(P.separation.tBas)));
-  for(const k of Object.values(coins)) out.push(k.html);
-  // Les milieux : de la colonne, de tout le cadre, de la partie principale.
-  const cx={colonne:(B.x0+L.sepX)/2,centre:(B.x0+B.x1)/2,principale:(L.sepX+B.x1)/2};
-  const al=P.allonge,AG=G.allonge;
-  if(al&&AG&&al.place!=="aucune"){
-    const w=al.taille*s,h=w*AG.h/AG.w,pas=Math.max(2,h+al.espacement*s),vertical=["separation","gauche","droite"].includes(al.place);
-    const L0=vertical?(al.place==="separation"?B.y1-L.bandY:B.y1-B.y0):B.x1-B.x0;
-    const Lg=L0*al.longueur/100,nb=Math.max(1,Math.floor((Lg-h)/pas)+1),total=h+(nb-1)*pas;
-    const maillons=Array.from({length:nb},(_,i)=>`<img src="${dir}/${AG.f}" alt="" style="left:0;top:${hcPx(i*pas)};width:${hcPx(w)};height:${hcPx(h)}">`).join("");
-    if(vertical){
-      const x={separation:L.sepX,gauche:mi.gauche,droite:mi.droite}[al.place],milieu=al.place==="separation"?(L.bandY+B.y1)/2:(B.y0+B.y1)/2;
-      out.push(`<span style="left:${hcPx(x-w/2+al.dx*s)};top:${hcPx(milieu-total/2+al.dy*s)};width:${hcPx(w)};height:${hcPx(total)}">${maillons}</span>`);
-    }else{
-      const y={haut:mi.haut,bas:mi.bas,bande:L.bandY}[al.place];
-      out.push(`<span style="left:${hcPx(cx.centre-w/2+al.dx*s)};top:${hcPx(y-total/2+al.dy*s)};width:${hcPx(w)};height:${hcPx(total)};transform:rotate(90deg)">${maillons}</span>`);
-    }
-  }
-  for(const [a,A] of Object.entries(HOVER_KIT_ANGLES)){
-    const orn=P.ornementsCoin?.[a];
-    if(!orn||orn.modele==="aucun"||!G.ornementsCoin[orn.modele]) continue;
-    const t=orn.taille*s,[ox,oy]=hoverKitOrnamentShift(G,orn,A,t);
-    const x=(A.sx<0?B.x0:B.x1-t)+orn.dx*s+ox,y=(A.sy<0?B.y0:B.y1-t)+orn.dy*s+oy;
-    out.push(`<img src="${dir}/${G.ornementsCoin[orn.modele]}" alt="" style="left:${hcPx(x)};top:${hcPx(y)};width:${hcPx(t)};height:${hcPx(t)};object-fit:contain;object-position:0 0;transform:${A[orn.sens][0]}">`);
-  }
-  const su=P.suspendu,SG=G.suspendu;
-  if(su&&SG&&su.place!=="aucune"){
-    const Wd=su.taille*s,Hd=Wd*SG.h/SG.w;
-    if(su.place.startsWith("coin")){
-      const Ld=Wd/Math.SQRT2,g=su.place==="coin-g",x=(g?Ld/2+mi.gauche:B.x1-Ld/2-eV/2)+su.dx*s,y=Ld/2+mi.haut+su.dy*s;
-      out.push(`<img src="${dir}/${SG.f}" alt="" style="left:${hcPx(x-Wd/2)};top:${hcPx(y)};width:${hcPx(Wd)};height:${hcPx(Hd)};transform-origin:50% 0;transform:rotate(${g?-45:45}deg)">`);
-    }else{
-      const x=cx[su.place==="sous-bande-colonne"?"colonne":"principale"];
-      out.push(`<img src="${dir}/${SG.f}" alt="" style="left:${hcPx(x-Wd/2+su.dx*s)};top:${hcPx(L.bandY+su.dy*s-Hd*SG.attache)};width:${hcPx(Wd)};height:${hcPx(Hd)}">`);
-    }
-  }
-  const po=P.pose,PG=po&&(G.poses[po.modele]||Object.values(G.poses)[0]);
-  if(po&&PG&&po.place!=="aucune"){
-    const Wd=po.taille*s,Hd=Wd*PG.h/PG.w,[cote,ou]=po.place.split("-"),ligne={haut:mi.haut,bas:mi.bas,bande:L.bandY}[cote];
-    const haut=po.retourne?ligne-Hd*PG.base:ligne-Hd+Hd*PG.base;
-    out.push(`<img src="${dir}/${PG.f}" alt="" style="left:${hcPx(cx[ou]-Wd/2+po.dx*s)};top:${hcPx(haut+po.dy*s)};width:${hcPx(Wd)};height:${hcPx(Hd)};transform:${po.retourne?"scaleY(-1)":"none"}">`);
-  }
-  return `<div class="fs-cadre" aria-hidden="true">${out.join("")}</div>`;
+// « En bref » : l'équipement porté (les deux sets, une arme à deux mains répétée, estompée, en main secondaire ; l'armure
+// puis les 4 autres objets de plus haute valeur cachée), la monture, les écoles de ses sorts et ses progrès (les trois plus
+// grands gains de chaque période, progress-history.js).
+function ficheEnBref(c){
+  const ref=game.referenceData||{};
+  const slots=c.equipment?.slots||{},items=c.items||[];
+  const itemIn=slot=>slots[slot]==null?null:items.find(i=>String(i.id)===String(slots[slot]))||null;
+  const carre=it=>it?{nom:it.name,tier:it.tier,src:(typeof equipmentArt==="function"&&equipmentArt(it))||""}:null;
+  const prise=it=>(ref.weapons?.rows||[]).find(w=>w.nom===it?.name)?.prise||"";
+  const sets=[1,2].map(n=>{
+    const a=itemIn(`weapon_set_${n}_main`),b=itemIn(`weapon_set_${n}_off`);
+    const deux=a&&(b===a||prise(a)==="2 mains");
+    return {n,arme:a?a.name:"Mains nues",principale:carre(a),secondaire:b&&b!==a?carre(b):deux?{...carre(a),deux_mains:true}:null};
+  });
+  const values=typeof MercenairesItemValue!=="undefined"?MercenairesItemValue.createItemValues({reference:ref}):null;
+  const autres=Object.keys(slots).filter(k=>!/^weapon_|^armor$|^belt_item|^mount$/.test(k)).map(itemIn).filter(Boolean)
+    .map(it=>({it,v:values?.value(it)??-1})).sort((x,y)=>y.v-x.v);
+  const objets=[itemIn("armor"),...autres.slice(0,4).map(x=>x.it)].filter(Boolean).map(carre);
+  const mount=itemIn("mount");
+  const mountKind=mount?.mountCode?(ref.mounts?.rows||[]).find(r=>r.code===mount.mountCode)?.nom||"":"";
+  const spells=ref.spells?.rows||[];
+  const ecoles=[...new Set((c.spells||[]).map(s=>spells.find(r=>r.code===s.code||r.nom===(s.name||s.nom))?.ecole||s.school).filter(Boolean))]
+    .map(nom=>({nom,src:`assets/pictos/ecole-${ficheSlug(nom)}.webp`,niveau:Math.round(Number(c.skills?.magic?.[nom])||0)}));
+  const P=typeof campaignRules==="function"?campaignRules().progressRules:null,day=game.campaign?.day;
+  const progres=P&&day!=null?Object.fromEntries([["7j",7],["30j",30],["3m",91],["12m",365]]
+    .map(([k,d])=>[k,P.highlights(c,day,d,3).map(x=>({nom:x.name,de:x.from,a:x.to,delta:x.delta}))])):null;
+  return {equipement:{sets,objets,objets_caches:Math.max(0,autres.length-4)},
+    monture:mount?{nom:mount.petName||mount.name||mountKind,type:mountKind}:null,
+    ecoles,pm:Math.round(Number(c.stats?.["Puissance magique"])||0),progres};
 }
 
-// Le kit de la culture du mercenaire, s'il en a un.
-function fullSheetKit(culture){
-  const rows=typeof game!=="undefined"&&game.referenceData?.cultureKits?.rows||[];
-  return rows.find(kit=>kit.culture===culture)||null;
-}
-
-// La fiche d'un mercenaire, pour un écran W × H. options.tab : l'onglet ouvert (Récap par défaut).
-function renderFullSheet(c,{W,H,tab=FULL_SHEET_TABS[0]}={}){
-  const kit=fullSheetKit(c?.culture),L=fullSheetLayout(kit,W,H),Z=L.zones,P=L.P,s=L.s,R=P.barre;
-  const box=(z,cls,inner,pad={},style="")=>{
-    const p={t:z.pad.t+(pad.t||0),b:z.pad.b+(pad.b||0),l:z.pad.l+(pad.l||0),r:z.pad.r+(pad.r||0)};
-    return `<div class="fs-zone ${cls}" style="left:${hcPx(z.x0)};top:${hcPx(z.y0)};width:${hcPx(z.x1-z.x0)};height:${hcPx(z.y1-z.y0)};padding:${hcPx(p.t)} ${hcPx(p.r)} ${hcPx(p.b)} ${hcPx(p.l)};${style}">${inner}</div>`;
+function ficheFaits(c){
+  const ref=game.referenceData||{},company=game.campaign?.company;
+  const captain=company?company.captainId===c.id:c.role==="Capitaine";
+  const stars=starRules().personal(c.reputation);
+  // Le capitaine (Idan, 2026-11-29 : « On note Salaire Moyen / Pour affinité : Affinité moyenne. Pas plus compliqué que
+  // ça. ») : l'affinité moyenne de ses membres envers lui (les cœurs, sans phrase) et le salaire moyen de leurs contrats.
+  const moyenne=captain&&company?affinityRules().averageAffinity(c,company.roster):null;
+  const aff=captain?null:captainAffinity(c),ap=aff?affinityPresentation(aff.total,c):null;
+  const apMoyen=moyenne==null?null:affinityPresentation(moyenne,c);
+  // Les tags que l'intendant voit (comme la fiche au survol : mercenaryHoverData), dans la couleur de leur type.
+  const tags=typeof mercenaryHoverData==="function"?mercenaryHoverData(c).tags.map(t=>({nom:t.name,type:t.type})):[];
+  return {
+    nom:c.name,prenom:c.firstName||c.name,sexe:isFemale(c)?"femme":"homme",
+    peuple:c.people||"",culture:c.culture||"",
+    couleur_culture:(ref.cultureColors?.rows||[]).find(r=>r.nom===c.culture)?.couleur||"",
+    ascendance:c.ascendance||"",ascendance_niveau:c.ascendance?(c.ascendanceLevelName||""):"",
+    titre:typeof characterTitle==="function"?characterTitle(c)?.name||"":"",
+    phrase_origine:profileOriginLine(c,captain),phrase_ascendance:profileAncestryLine(c),
+    alignement:c.alignment||"",
+    reputation:{points:Math.round(c.reputation||0),etoiles:stars.stars,vides:5-stars.stars,metal:stars.metalKey,niveau:stars.label,
+      phrase:variantPhrase([stars.phrase,...(stars.variants||[])],phraseSeed(c,"reputation",stars.level))},
+    capitaine:captain,
+    affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:apMoyen?{coeurs:apMoyen.filled,vides:10-apMoyen.filled,phrase:""}:null,
+    salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
+    prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
+    etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c)
   };
-  const place=(label,cls="")=>`<div class="fs-place ${cls}">${esc(label)}</div>`;
-  const cuir=kit?`--fs-texture:url('${kit.dossier}/${kit.geometrie.texture}');--fs-voile:${kit.geometrie.voile};--fs-sombre:${P.cuir.sombre/100};--fs-grain:${hcPx(256*P.cuir.grain/100*s)}`:"";
-  const titre=typeof mercenaryHoverData==="function"?mercenaryHoverData(c).title:"";
-  const avatar=kind=>typeof renderAvatar==="function"?renderAvatar(c,{variant:"detail",kind}):"";
-  const picto=kind=>c?.[kind]&&typeof renderPicto==="function"?renderPicto(kind,c[kind],{size:"md"}):"";
-  // La barre du haut : la marge du bord gauche du cadre, l'écart entre les éléments, l'avatar à sa marge des bandes.
-  const haut=box(Z.haut,"fs-haut",`<span class="fs-fleche" title="Fiche précédente">‹</span><span class="fs-fleche" title="Fiche suivante">›</span>
-      <span class="fs-avatar">${avatar("portrait")}</span>
-      <div class="fs-ident"><span class="fs-nom">${esc(c?.name||"Nom du mercenaire")}</span>${titre?`<span class="fs-titre">${esc(titre)}</span>`:""}</div>
-      <span class="fs-vide"></span><span class="fs-fermer" title="Fermer et revenir où on était">✕</span>`,
-    {l:R.margeGauche*s,r:R.margeDroite*s},`--fs-ecart:${hcPx(R.ecart*s)};--fs-avatar-marge:${hcPx(R.avatarMarge*s)};--fs-nom:${hcPx(R.nom*s)};--fs-titre:${hcPx(R.titre*s)}`);
-  // La colonne de gauche : le portrait en pied sur toute sa largeur, puis ce qui reste à placer.
-  const gauche=box(Z.gauche,"fs-gauche",`<div class="fs-pied">${avatar("full")}</div>
-      <div class="fs-suite">${place("Rôle particulier")}<div class="fs-pictos">${["people","culture","ascendance"].map(picto).join("")}</div>
-        ${place("État")}${place("Une discussion qui l'attend")}</div>`);
-  const blocs=["Phrase d'origine","Phrase d'ascendance","Réputation","Affinité avec le capitaine","Alignement","Salaire journalier"];
-  const principale=box(Z.principale,"fs-principale",`<nav class="fs-onglets">${FULL_SHEET_TABS.map(t=>`<span class="fs-onglet${t===tab?" is-on":""}">${esc(t)}</span>`).join("")}</nav>
-      <div class="fs-recap">${blocs.map(b=>place(b,"fs-bloc")).join("")}</div>`);
-  return `<section class="full-sheet${kit?"":" is-sans-kit"}" data-kit="${esc(kit?.cle||"")}"${P.nom==="or"?' data-kit-nom="or"':""} style="--fs-s:${s};${cuir}" aria-label="Fiche de ${esc(c?.name||"")}">
-    ${haut}${gauche}${principale}${fullSheetFrame(kit,L)}</section>`;
 }
 
-if(typeof module!=="undefined"&&module.exports) module.exports={FULL_SHEET_DEFAULTS,FULL_SHEET_TABS,fullSheetSettings,fullSheetLayout};
+// ---- Mesures, cuir, cadre ----
+
+// La largeur d'un nom de tag dans la police des plaques (un canvas, mis en cache, refait quand la police est chargée).
+function ficheLargeur(texte){
+  if(!FICHE.largeurs.has(texte)){
+    const ctx=ficheLargeur.ctx||(ficheLargeur.ctx=document.createElement("canvas").getContext("2d"));
+    if(!ctx) return null;
+    ctx.font=FICHE_VIEW.TAG_POLICE;
+    FICHE.largeurs.set(texte,ctx.measureText(texte).width);
+  }
+  return FICHE.largeurs.get(texte);
+}
+document.fonts?.load?.(FICHE_VIEW.TAG_POLICE).then(()=>{
+  FICHE.largeurs.clear();
+  if($("character-dialog")?.open&&game.sheetCharacter) renderFicheComplete(game.sheetCharacter);
+}).catch(()=>{});
+
+// Le cuir de la première ligne (comme le cartouche de la fiche au survol) : la texture du kit de sa culture en tuile de
+// 512 px × grain, sous un voile de sa teinte (réglages de la bible, sinon ceux du kit) ; sans kit, la texture de sa barre du
+// camp (hoverCultureFrame).
+function ficheCuir(culture,h){
+  const kit=(game.referenceData?.cultureKits?.rows||[]).find(r=>r.culture===culture)||null;
+  if(kit){
+    const r=ficheData()?.cuirs?.[kit.cle]||{voile:kit.geometrie.voile,sombre:kit.fiche?.cuir?.sombre??30,grain:kit.fiche?.cuir?.grain??100,fond:"#1d1220"};
+    const a=Math.min(1,(Number(r.sombre)||0)/100),voile=`rgba(${r.voile},${a})`;
+    return `background:linear-gradient(${voile},${voile}),url("${kit.dossier}/${kit.geometrie.texture}") center/${512*(Number(r.grain)||100)/100}px auto repeat,${r.fond||"#1d1220"}`;
+  }
+  const f=typeof hoverCultureFrame==="function"?hoverCultureFrame(culture):null;
+  return f?`${f.vars};--h:${h}px;background:var(--hc-texture) 50% calc(var(--h) * var(--hc-tex-y) * -1)/max(100%,calc(var(--h) * var(--hc-tex-w))) calc(var(--h) * var(--hc-tex-h)) no-repeat,#1d2a22`
+    :"background:#1d2a22";
+}
+
+// La silhouette du cadre exporté (Idan : « en cas de coin rond, on affiche rien en dessous ») : le vide relié au bord de
+// l'image (les ombres douces comptent comme du vide) est hors de la fiche, tout le reste dedans. Calculée une fois par image,
+// au quart de sa taille ; un masque CSS cache ce qui dépasse. null tant qu'elle n'est pas prête (ou si l'image ne se lit pas).
+function ficheMasque(url,pret){
+  if(FICHE.masques.has(url)) return FICHE.masques.get(url);
+  FICHE.masques.set(url,null);
+  const img=new Image();
+  img.onload=()=>{
+    try{
+      const W=Math.max(1,Math.round(img.naturalWidth/4)),H=Math.max(1,Math.round(img.naturalHeight/4));
+      const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+      const g=cv.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,W,H);
+      const d=g.getImageData(0,0,W,H),px=d.data,dehors=new Uint8Array(W*H),pile=[];
+      const vide=i=>px[i*4+3]<128;
+      const pousse=i=>{ if(!dehors[i]&&vide(i)){ dehors[i]=1; pile.push(i); } };
+      for(let x=0;x<W;x++){ pousse(x); pousse((H-1)*W+x); }
+      for(let y=0;y<H;y++){ pousse(y*W); pousse(y*W+W-1); }
+      while(pile.length){
+        const i=pile.pop(),x=i%W;
+        if(x>0) pousse(i-1); if(x<W-1) pousse(i+1);
+        if(i>=W) pousse(i-W); if(i<W*(H-1)) pousse(i+W);
+      }
+      for(let i=0;i<W*H;i++){ px[i*4]=px[i*4+1]=px[i*4+2]=255; px[i*4+3]=dehors[i]?0:255; }
+      g.putImageData(d,0,0);
+      FICHE.masques.set(url,cv.toDataURL("image/png"));
+      pret();
+    }catch(error){ console.warn("Masque du cadre :",error); }
+  };
+  img.src=url;
+  return null;
+}
+
+// Le cadre provisoire : une barre dorée autour de la carte et entre ses zones (la bordure et les écarts du gabarit).
+function ficheCadreProvisoire(G,V){
+  const c=G.carte,b=ficheData().gabarit.carte.bordure;
+  const barres=[
+    {x:c.x,y:c.y,w:c.w,h:b,sens:"h"},{x:c.x,y:c.y+c.h-b,w:c.w,h:b,sens:"h"},
+    {x:c.x,y:c.y,w:b,h:c.h,sens:"v"},{x:c.x+c.w-b,y:c.y,w:b,h:c.h,sens:"v"},
+    ...G.separations.map(s=>({...s,sens:s.w<s.h?"v":"h"}))
+  ];
+  return `<div class="fc-cadre fc-cadre--provisoire" aria-hidden="true">${barres.map(r=>
+    `<i class="fc-barre fc-barre--${r.sens}" style="${fichePlace(r,V)}"></i>`).join("")}</div>`;
+}
+
+// ---- Le dessin ----
+
+const fichePlace=(r,V)=>`left:${r.x-V.x}px;top:${r.y-V.y}px;width:${r.w}px;height:${r.h}px`;
+
+// Le CSS de base de chaque bloc (comme la bible) : les couleurs et polices de la charte, les petites images (étoiles,
+// cœurs) et le parchemin. Dans le jeu, les blocs réagissent à la souris (onglets, flèches, Discuter, bascules).
+function ficheBaseCss(){
+  const img=Object.entries(ficheData()?.images||{}).map(([k,u])=>`--img-${k.replace(/_/g,"-")}:url("${u}")`).join(";");
+  return `:host{all:initial;display:block;position:absolute;inset:0;overflow:hidden}
+.carte{position:absolute;left:0;top:0;box-sizing:border-box;overflow:hidden;
+--encre:#2c1b10;--encre-2:#64492e;--trait:rgba(93,68,41,.4);--or:#c9a461;--or-clair:#f0d395;--parchemin:#eadcbc;--bordeaux:#521719;
+--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;${img};--img-parchemin:url("assets/creation/parchemin.webp");
+font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
+.carte *,.carte *::before,.carte *::after{box-sizing:border-box}
+.onglet,.bouton:not(.bouton--off){cursor:pointer}
+.rename-input{width:100%;font:700 80px/1.05 var(--police-texte);color:#2c1b10;background:#eadcbc;border:3px solid #a9814f;border-radius:10px;padding:2px 20px;text-align:center}`;
+}
+// Le HTML d'un bloc n'exécute rien : ni script, ni gestionnaire d'événement, ni lien javascript:.
+function ficheNettoie(html){
+  const t=document.createElement("template");t.innerHTML=html;
+  for(const el of t.content.querySelectorAll("script,iframe,object,embed,link,meta,base,form")) el.remove();
+  for(const el of t.content.querySelectorAll("*")) for(const a of [...el.attributes]) if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+  return t.innerHTML;
+}
+
+function fichePeindre(host,b,vue){
+  const data=ficheData(),r=data.rendus[b.id];
+  if(!r||!String(r.html||"").trim()) return;
+  const v={...vue,t:FICHE_VIEW.ficheTextes(r.textes,vue,(modele,donnees)=>Mustache.render(modele,donnees,{},{escape:s=>String(s)}))};
+  let html="";
+  try{ html=ficheNettoie(Mustache.render(String(r.html),v)); }catch(error){ console.warn("Fiche complète, bloc "+b.id+" :",error); return; }
+  const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
+  const root=host.attachShadow({mode:"open"});
+  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}</style><div class="carte" style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
+  // Les bascules (set 1 / set 2, 7j / 30j / 3m / 12m) gardent leur choix quand la fiche se redessine.
+  const choix=FICHE.choix[b.id]||(FICHE.choix[b.id]={});
+  for(const radio of root.querySelectorAll("input[type=radio]")) if(choix[radio.name]===radio.id&&!radio.disabled) radio.checked=true;
+  root.addEventListener("change",event=>{ const radio=event.target; if(radio?.type==="radio"&&radio.checked) choix[radio.name]=radio.id; });
+  return root;
+}
+
+// La fiche complète de c dans la fenêtre de la fiche ; false (et la fiche classique reste visible) si elle ne peut pas
+// s'afficher : données ou moteur absents, ou une erreur (signalée dans la console).
+function renderFicheComplete(c){
+  const data=ficheData(),box=$("fiche-complete"),dialog=$("character-dialog");
+  if(!data||!box||typeof Mustache==="undefined"||typeof FICHE_VIEW==="undefined"){ dialog?.classList.remove("fc-on"); return false; }
+  try{ return ficheDessiner(c,data,box,dialog); }
+  catch(error){ console.warn("Fiche complète :",error); dialog.classList.remove("fc-on"); return false; }
+}
+function ficheDessiner(c,data,box,dialog){
+  // Une fiche qui s'ouvre commence sur l'onglet par défaut (« En bref ») ; changer de mercenaire garde l'onglet.
+  if(!dialog.open) FICHE.onglet=null;
+  if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; }
+  if(!data.onglets.some(o=>o.id===FICHE.onglet)) FICHE.onglet=data.ouvert;
+  const G=FICHE_VIEW.ficheGeometrie(data.gabarit),V=G.vue;
+  const vue=FICHE_VIEW.ficheVue(ficheFaits(c),{onglets:ficheOngletsBarre(),actif:FICHE.onglet,mesure:ficheLargeur,
+    optiques:typeof PICTO_OPTIQUE!=="undefined"?PICTO_OPTIQUE.culture:{}});
+  const image=kind=>typeof mercenaryAvatarUrl==="function"?mercenaryAvatarUrl(c,kind):null;
+  const cadre=typeof cultureMediaUrl==="function"?cultureMediaUrl(c.culture,"ficheComplete"):null;
+  const masque=cadre?ficheMasque(cadre,()=>{ if(dialog.open&&game.sheetCharacter===c) renderFicheComplete(c); }):null;
+  const blocs=FICHE_VIEW.ficheBlocsVisibles(data.blocs,FICHE.onglet).filter(b=>G.zones[b.zone]);
+  const fond=(cls,r,style="")=>`<div class="fc-fond ${cls}" style="${fichePlace(r,V)}${style?";"+style:""}"></div>`;
+  const portrait=(cls,r,src)=>`<div class="fc-avatar ${cls}" style="${fichePlace(r,V)}${src?`;background-image:url('${src}')`:""}"></div>`;
+  // Le contenu classique (#dialog-content, branché par ui.js et deal-ui.js) ne se recrée pas : on le sort avant de redessiner.
+  const classique=$("dialog-content"),pont=FICHE_PONTS[FICHE.onglet]&&game.sheetTab===FICHE_PONTS[FICHE.onglet];
+  if(classique&&box.contains(classique)) dialog.insertBefore(classique,box);
+  const zp=G.zones.contenu,placePont={x:zp.x+FICHE_PONT_PLACE.x,y:zp.y+FICHE_PONT_PLACE.y,w:FICHE_PONT_PLACE.w,h:FICHE_PONT_PLACE.h};
+  box.innerHTML=`<div class="fc-scene"><div class="fc-vue" style="left:${V.x}px;top:${V.y}px;width:${V.w}px;height:${V.h}px">
+    <div class="fc-sous-cadre"${masque?` style="-webkit-mask-image:url('${masque}');mask-image:url('${masque}')"`:""}>
+      ${fond("fc-carte",G.carte)}${fond("fc-papier",G.fonds.gauche)}${fond("fc-papier",G.fonds.contenu)}
+      ${fond("fc-cuir",G.fonds.barre,ficheCuir(c.culture,G.fonds.barre.h))}
+      ${portrait("fc-carre",G.carre.dessin,image("portrait"))}${portrait("fc-pied",G.pied.dessin,image("full"))}
+      ${blocs.map(b=>{const z=G.zones[b.zone];return `<div class="fc-bloc" data-bloc="${esc(b.id)}" style="${fichePlace({x:z.x+b.x,y:z.y+b.y,w:b.w,h:b.h},V)}"></div>`;}).join("")}
+      ${pont?`<div class="fc-pont fc-pont--${esc(game.sheetTab)}" style="${fichePlace(placePont,V)}"><div class="fc-pont-echelle"></div></div>`:""}
+    </div>
+    ${cadre?`<div class="fc-cadre" style="background-image:url('${cadre}')"></div>`:ficheCadreProvisoire(G,V)}
+  </div></div>`;
+  box.setAttribute("aria-label","Fiche de "+c.name);
+  for(const host of box.querySelectorAll(".fc-bloc")){
+    const root=fichePeindre(host,blocs.find(b=>b.id===host.dataset.bloc),vue);
+    if(!root) continue;
+    // Les flèches : seulement s'il y a une autre fiche où aller ; le crayon : seulement pour un membre de la compagnie.
+    if(host.dataset.bloc==="nav"&&!ficheVoisins()) for(const f of root.querySelectorAll(".fleche")) f.remove();
+    if(!(typeof renamable==="function"&&renamable(c))) for(const p of root.querySelectorAll(".crayon")) p.remove();
+  }
+  dialog.classList.add("fc-on");
+  if(pont&&classique){
+    box.querySelector(".fc-pont-echelle").appendChild(classique);
+    ficheAjuster(box.querySelector(".fc-pont-echelle"),placePont.w,placePont.h);
+  }
+  // Le clavier (flèches : fiche précédente ou suivante, Échap) : la fiche le garde quand elle se redessine.
+  if(dialog.open&&!dialog.contains(document.activeElement)) box.focus({preventScroll:true});
+  return true;
+}
+// Le contenu classique à sa taille d'écran de référence (1920 × 1080 : 2 px de la toile par px), rapetissé s'il ne tient
+// pas dans sa place (jamais de défilement) : une largeur plus grande, puis plus petite à l'écran, jusqu'à ce qu'il tienne.
+function ficheAjuster(echelle,w,h){
+  let s=2;
+  for(let i=0;i<16;i++){
+    echelle.style.width=w/s+"px";
+    echelle.style.transform=`scale(${s})`;
+    if(echelle.scrollHeight*s<=h+1) break;
+    s*=.94;
+  }
+  return s;
+}
+const ficheVoisins=()=>typeof sheetOrder==="function"&&sheetOrder().length>1&&sheetOrder().includes(game.sheetCharacter);
+
+// Renommer depuis le crayon du nom (Idan, 2026-11-07) : le champ prend la place du nom ; Entrée ou un clic ailleurs valide,
+// Échap annule (renameField, ui.js).
+function ficheRenommer(crayon){
+  const c=game.sheetCharacter,ligne=crayon.closest(".ligne");
+  if(!c||!ligne||!renamable(c)) return;
+  renameField(ligne,c.name,name=>{
+    if(name!=null&&campaignRules().renameMember(game.campaign,c.id,name).ok){ saveGame(); renderGame(); }
+    showCharacter(c);
+  });
+}
+
+// Les clics dans la fiche : les blocs sont dans leur bulle (shadow DOM), on retrouve ce qui est cliqué par son chemin.
+function ficheClic(event){
+  const chemin=event.composedPath(),a=cls=>chemin.find(n=>n.classList?.contains(cls));
+  const bloc=chemin.find(n=>n.dataset?.bloc)?.dataset.bloc;
+  const onglet=bloc==="v-onglets"&&a("onglet");
+  if(onglet){
+    const o=ficheOngletsBarre()[[...onglet.parentNode.querySelectorAll(".onglet")].indexOf(onglet)];
+    if(o&&o.id!==FICHE.onglet){
+      FICHE.onglet=o.id;
+      // Un onglet pont : la fiche classique dessine son contenu (renderSheet), puis la fiche complète se redessine.
+      if(FICHE_PONTS[o.id]){ game.sheetTab=FICHE_PONTS[o.id]; renderSheet(); }
+      else renderFicheComplete(game.sheetCharacter);
+    }
+    return;
+  }
+  if(bloc==="nav"&&a("fleche--g")) return stepSheet(-1);
+  if(bloc==="nav"&&a("fleche--d")) return stepSheet(1);
+  const crayon=bloc==="nom"&&a("crayon");
+  if(crayon) return ficheRenommer(crayon);
+  // Discuter : le menu de discussion (l'onglet sans bouton de la bible) ; grisé hors du camp.
+  const bouton=bloc==="v-discuter"&&a("bouton");
+  if(bouton){
+    const menu=(ficheData()?.onglets||[]).find(o=>o.barre===false);
+    if(menu&&!bouton.classList.contains("bouton--off")){ FICHE.onglet=menu.id; renderFicheComplete(game.sheetCharacter); }
+    return;
+  }
+  // Un clic hors de la carte ferme la fiche (comme Échap).
+  if(!chemin.some(n=>n.classList?.contains("fc-vue"))) $("character-dialog").close();
+}
+if(typeof document!=="undefined"){
+  const brancher=()=>document.getElementById("fiche-complete")?.addEventListener("click",ficheClic);
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",brancher); else brancher();
+}

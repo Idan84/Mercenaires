@@ -17,6 +17,7 @@ const html=fs.readFileSync(path.join(WEB,"index.html"),"utf8");
 const css=fs.readFileSync(path.join(WEB,"styles.css"),"utf8");
 const js=fs.readFileSync(path.join(WEB,"screen-ui.js"),"utf8");
 const merchantJs=fs.readFileSync(path.join(WEB,"merchant-ui.js"),"utf8");
+const tavernJs=fs.readFileSync(path.join(WEB,"tavern-ui.js"),"utf8");
 const {HUD_BARS}=require("../prototype-web/hud-bars.js");
 const {bottomLayout}=require("../scripts/build-hud-bars.js");
 
@@ -199,6 +200,21 @@ assert.deepEqual(calls,[["scene","mercenaries"],["journal","Destination : Mes me
 calls.length=0;
 open({...button("merchant"),disabled:true});
 assert.deepEqual(calls,[],"un bouton grisé ne fait rien");
+// La Taverne (Idan, 2026-12-01 : « le désactiver uniquement sur la home de la taverne ») : grisée sur son accueil
+// seulement ; depuis Recruter (ou les missions…), son picto ramène à l'accueil.
+Object.assign(body.dataset,{campScene:"tavern",tavernView:"home"});
+mark({body,querySelectorAll:()=>buttons})();
+assert.equal(buttons[2].classes.has("is-current"),true,"accueil de la Taverne : grisée");
+open(buttons[2]);
+assert.deepEqual(calls,[],"rien sur l'accueil de la Taverne");
+body.dataset.tavernView="recruits";
+mark({body,querySelectorAll:()=>buttons})();
+assert.deepEqual([buttons[2].classes.has("is-current"),buttons[2].attrs["aria-current"]||""],[false,""],"Recruter : la Taverne reste cliquable");
+open(buttons[2]);
+assert.deepEqual(calls,[["scene","tavern"],["journal","Destination : tavern."]],"elle ramène à l'accueil de la Taverne");
+calls.length=0;
+Object.assign(body.dataset,{campScene:"quartermaster",tavernView:"home"});
+assert.match(tavernJs,/document\.body\.dataset\.tavernView=view;\n  \/\/ [^\n]*\n  if\(typeof updateCampHomeIcon==="function"\) updateCampHomeIcon\(\);/,"le picto suit la vue de la Taverne");
 // Le Marchand de la barre suit le marchand du jour (merchant-ui.js).
 assert.match(merchantJs,/hudButton\.disabled=!visit;\n  hudButton\.title=visit\?"Marchand : "\+visit\.merchant\.name:"Pas de marchand aujourd’hui";/);
 
@@ -212,12 +228,25 @@ const done=[];
 const fakeGame={campaign:{day:12,expeditions:[]}};
 let talks=[];
 const closedZones=new Set();
-const right=new Function("$","document","esc","TAVERN_ZONES","TAVERN_MENU","openTavernPlace","showTodayNews","openExpeditionDialog","pendingTalks","openTalk","game","tavernZoneOpen",
+let built=[];
+const right=new Function("$","document","esc","TAVERN_ZONES","TAVERN_MENU","openTavernPlace","showTodayNews","openExpeditionDialog","pendingTalks","openTalk","game","tavernZoneOpen","builtCampBuildings","openBuildingPage",
   js.slice(js.indexOf("function toggleHudJournal("),js.indexOf("function setPauseOpen("))+"return {updateHudContext,setHudContextMenu,chooseHudContext,runHudAction,updateHudCombat,updateHudTalks};")(
-  el,{body,querySelector:sel=>sel===`.hud-places [data-hud-scene="tavern"] .hud-nav-label`?{textContent:"Taverne"}:null}, x=>String(x),TAVERN.zones,TAVERN.menu,key=>done.push(["lieu",key]),()=>done.push(["nouvelles"]),id=>done.push(["combat",id]),()=>talks,key=>done.push(["parler",key]),fakeGame,key=>!closedZones.has(key));
+  el,{body,querySelector:sel=>sel===`.hud-places [data-hud-scene="tavern"] .hud-nav-label`?{textContent:"Taverne"}:sel===`.hud-places [data-hud-scene="home"] .hud-nav-label`?{textContent:"Château"}:null}, x=>String(x),TAVERN.zones,TAVERN.menu,key=>done.push(["lieu",key]),()=>done.push(["nouvelles"]),id=>done.push(["combat",id]),()=>talks,key=>done.push(["parler",key]),fakeGame,key=>!closedZones.has(key),
+  ()=>built,code=>done.push(["bâtiment",code]));
 Object.assign(body.dataset,{screen:"camp",campScene:"home"});
 right.updateHudContext();
-assert.ok(!els["hud-context"].classes.has("is-active")&&els["hud-context-menu"].innerHTML==="","au château, pas de bouton du lieu (pour l'instant)");
+assert.ok(!els["hud-context"].classes.has("is-active")&&els["hud-context-menu"].innerHTML==="","au château, sans bâtiment construit : pas de bouton du lieu");
+// Le menu du Château (Idan, 2026-12-01 : « on va rajouter un menu contextuel sur la home ») : les bâtiments construits,
+// chacun vers sa page.
+built=[{key:"magic_school",label:"École de magie"},{key:"pleasure_palace",label:"Palais des plaisirs"}];
+right.updateHudContext();
+assert.ok(els["hud-context"].classes.has("is-active"));
+assert.deepEqual([els["hud-context-name"].textContent,[...els["hud-context-menu"].innerHTML.matchAll(/data-hud-context="(\w+)">([^<]+)</g)].map(m=>[m[1],m[2]])],
+  ["Château",[["magic_school","École de magie"],["pleasure_palace","Palais des plaisirs"]]],"les bâtiments construits");
+right.chooseHudContext("pleasure_palace");
+assert.deepEqual(done.pop(),["bâtiment","pleasure_palace"],"sa page");
+built=[];
+right.updateHudContext();
 body.dataset.campScene="tavern";
 right.updateHudContext();
 assert.ok(els["hud-context"].classes.has("is-active"));

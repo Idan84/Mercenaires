@@ -903,13 +903,14 @@ function openMissionSelection(contract=null){
   // Garde du corps (Idan, 2026-10-25) : exactement le nombre demandé, du niveau de réputation demandé.
   if(contract&&contract.kind==="bodyguard") return openBodyguardSelection(contract);
   const offer=contract&&typeof contract==="object"&&contract.camp?contract:null;
-  // L'intendant ne part plus en mission (Idan, 2026-10-24) ; un mercenaire déjà en expédition non plus (doc 17).
+  // Un mercenaire déjà en expédition ne repart pas (doc 17).
   const away=c=>game.campaign&&campaignRules().expeditionOf(game.campaign,c.id);
-  // À l'École (élève ou professeur d'un sort ; Idan, 2026-11-02) : il reste au camp jusqu'à la fin.
-  const studying=c=>game.campaign&&campaignRules().studyBusy?campaignRules().studyBusy(game.campaign,c):null;
-  // Le médecin, le directeur de l'École et les maîtres (camp-posts.js) restent au camp, comme l'intendant.
-  const offField=c=>game.campaign&&(c.id===game.campaign.company.intendantId||(game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId)||Boolean(MercenairesCampPosts.postOf(game.campaign,c)));
-  const eligible=allCharacters().filter(c=>!offField(c)&&!away(c)&&!studying(c));
+  // Occupé au camp (apprentissage, dressage, corvée), il part quand même (Idan, 2026-12-01 : « sans les retirer pour lancer
+  // la mission » ; son cartouche le dit, missionCampActivity) ; seul le Cachot le retient.
+  const blocked=c=>game.campaign&&campaignRules().missionBlocker?campaignRules().missionBlocker(game.campaign,c):null;
+  // L'intendant, le médecin et les maîtres partent aussi (Idan, 2026-12-01 : « le maître peut s'absenter pour aller se
+  // battre mais pas s'entraîner » ; « oui le médecin, en première ligne ! »).
+  const eligible=allCharacters().filter(c=>!away(c)&&!blocked(c));
   // Un blessé ne peut pas partir (10-mission-time §4 à §6) : il n'est pas dans la galerie ; un fatigué, si.
   const available=eligible.filter(c=>!missionWounded(c));
   // Mission Test : les reposés d'abord.
@@ -926,18 +927,32 @@ function openMissionSelection(contract=null){
 function openBodyguardSelection(offer){
   const c=game.campaign,rules=campaignRules();
   game.missionSelect={bodyguard:offer,contract:null,min:offer.count,max:offer.count,order:[],tag:null,search:"",detailId:"bodyguard:"+offer.id,
-    // Pas de combat : prêt ou fatigué, sans plus.
-    state:m=>m.recovery?.kind==="fatigued"?{kind:"tired",label:missionFem(m,"Fatigué")}:{kind:"ready",label:missionFem(m,"Prêt")}};
+    // Pas de combat : prêt ou fatigué, sans plus ; occupé au camp, son activité (missionCampActivity).
+    state:m=>missionCampActivity(m)||(m.recovery?.kind==="fatigued"?{kind:"tired",label:missionFem(m,"Fatigué")}:{kind:"ready",label:missionFem(m,"Prêt")})};
   missionChoiceHeading(offer.client,offer.level,"Départ demain matin · absents "+missionChoiceDays(offer.days),offer.count>1?"Les gardes":"Le garde");
   // Ceux qui n'ont pas la réputation demandée, ou qui ne peuvent pas partir, ne sont pas dans la galerie.
-  const members=c.company.roster.filter(m=>m.id!==c.company.captainId&&m.id!==c.company.intendantId&&(c.company.medicId==null||m.id!==c.company.medicId)
-    &&!MercenairesCampPosts.postOf(c,m)&&!rules.expeditionOf(c,m.id)&&!(rules.studyBusy&&rules.studyBusy(c,m))&&rules.canGuard(c,m,offer).ok);
+  const members=c.company.roster.filter(m=>m.id!==c.company.captainId
+    &&!rules.expeditionOf(c,m.id)&&rules.canGuard(c,m,offer).ok);
   renderMissionChoice(members,{error:members.length<offer.count?"Pas assez de mercenaires de cette réputation pour cette garde.":""});
 }
 
 const missionFem=(c,word)=>word+(String(c?.sex||"").toLowerCase().startsWith("f")?"e":"");
-// L'état sous le portrait : prêt ; fatigué, encore au combat (−20 %) ; ou reposé en route.
+// Occupé au camp (Idan, 2026-12-01 : « On a le petit cartouche qui permet justement de choisir ») : où il est ; au survol,
+// ce que devient son activité s'il part (un apprentissage ou un dressage attend son retour, une corvée s'arrête).
+const MISSION_CAMP_ACTIVITY={spell:"À l’École",armor:"À l’Académie",poison:"Au Labo",taming:"Au dressage",
+  lumber:"À la Cabane",mine:"À la Guilde",palace:"Au Palais"};
+function missionCampActivity(c){
+  const activity=game.campaign&&campaignRules().campActivityOf?campaignRules().campActivityOf(game.campaign,c):null;
+  const label=activity&&MISSION_CAMP_ACTIVITY[activity.key];
+  if(!label) return null;
+  const tip=activity.chore?"S’il part, sa corvée s’arrête.":"S’il part, son apprentissage l’attend : il reprendra à son retour, une fois reposé.";
+  return {kind:"busy",label,title:`${activity.reason} ${tip}`};
+}
+// L'état sous le portrait : occupé au camp ; prêt ; fatigué, encore au combat (−20 %) ; ou reposé en route.
 function missionChoiceState(c,offer){
+  const busy=missionCampActivity(c);
+  // Occupé et fatigué : l'activité au cartouche, la fatigue au survol.
+  if(busy) return c.recovery?.kind==="fatigued"?{...busy,title:`${busy.title} ${missionFem(c,"Fatigué")} : ${missionFatigueNote(c,offer)}.`}:busy;
   if(c.recovery?.kind!=="fatigued") return {kind:"ready",label:missionFem(c,"Prêt")};
   const note=missionFatigueNote(c,offer);
   if(note&&!note.startsWith("−")) return {kind:"rested",label:missionFem(c,"Reposé")+" à l’arrivée"};
@@ -972,7 +987,7 @@ function renderMissionChoice(list,{error=""}={}){
       <span class="mission-pick-portrait">${renderAvatar(c,{variant:"compact",kind:"portrait"})}<i class="mission-pick-add" aria-hidden="true"></i></span>
       <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" title="Voir la fiche">${esc(c.name)}</button>
       ${renderReputationStars(c)}
-      <span class="mission-pick-state mission-pick-state--${state.kind}">${esc(state.label)}</span>
+      <span class="mission-pick-state mission-pick-state--${state.kind}"${state.title?` title="${esc(state.title)}"`:""}>${esc(state.label)}</span>
     </label>`;
   }).join("")+`<p class="mission-roster-empty" hidden>Personne ne correspond.</p>`;
   // Les tags : « Tous » (le filtre éteint, à l'ouverture), puis ceux que porte au moins l'un d'eux.
@@ -1292,7 +1307,8 @@ function updateMissionSelectionCount(event){
   // Les fatigués de l'escouade : ceux qui le seront encore au combat, ceux qui se reposent en route.
   const tired=chosen.filter(c=>c.recovery?.kind==="fatigued"),fatigue=$("mission-squad-fatigue");
   if(tired.length&&!bodyguard){
-    const still=tired.filter(c=>sel.state(c).kind==="tired").length,rested=tired.length-still;
+    // Encore fatigué au combat : missionFatigueNote (le cartouche d'un mercenaire occupé au camp montre son activité).
+    const still=tired.filter(c=>missionFatigueNote(c,sel.contract).startsWith("−")).length,rested=tired.length-still;
     fatigue.innerHTML=`${typeof missionIcon==="function"?missionIcon("hourglass"):""}<span><b>${tired.length} mercenaire${tired.length>1?"s":""} fatigué${tired.length>1?"s":""}</b>`
       +`<small>${[still?still+" encore fatigué"+(still>1?"s":"")+" au combat (−"+missionFatiguePercent()+" %)":"",rested?rested+" reposé"+(rested>1?"s":"")+" à l’arrivée":""].filter(Boolean).join(", ")}</small></span>`;
     fatigue.hidden=false;

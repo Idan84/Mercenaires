@@ -61,11 +61,12 @@ dice=[0];
 const accepted=study.offer(state,novice.id);
 assert.deepEqual([accepted.accepted,accepted.type,accepted.study.status,accepted.study.startDay],[true,"Légère","planned",state.day+1]);
 assert.deepEqual(novice.history.log.filter(e=>e.kind==="armor_study").map(e=>[e.accepted,e.armor]),[[false,"Légère"],[true,"Légère"]]);
-// Une place à l'Académie niveau 1 ; inscrit, il ne part plus en mission et n'apprend pas de sort.
+// Une place à l'Académie niveau 1 ; inscrit, il n'apprend pas de sort (il peut partir en mission : Idan, 2026-12-01).
 assert.equal(study.canStudy(state,second).reason,"L’Académie de la survie n’a plus de place.");
 assert.equal(rules.studyBusy(state,novice),"Il entre à l’Académie de la survie demain matin.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.equal(rules.departExpedition(state,[novice.id,second.id]).reason,"Il entre à l’Académie de la survie demain matin.");
+// Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
+{ const leaving=rules.departExpedition(state,[novice.id,second.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
 const manual=generator.createItemByName("manual",reference.spells.rows[0].nom);
 state.company.stock.push(manual);

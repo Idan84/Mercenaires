@@ -55,6 +55,10 @@ social.setRate(state,"wounded",0);
 assert.equal(rules.payroll(state),full-40);
 social.setRate(state,"wounded",100);
 assert.equal(rules.payroll(state),full);
+// Le salaire moyen (fiche du capitaine) : celui des contrats, le capitaine exclu, quel que soit l'état du jour.
+const others=company.roster.filter(m=>m.id!==company.captainId);
+assert.equal(rules.averageSalary(state),Math.round(others.reduce((s,m)=>s+m.contract.dailySalary,0)/others.length));
+assert.equal(rules.averageSalary({company:{roster:company.roster.filter(m=>m.id===company.captainId),captainId:company.captainId}}),null,"seul : rien");
 
 // Chaque jour de blessure : (taux − 50) ÷ 25 d'affinité ; le fatigué, rien.
 for(const [rate,delta] of [[0,-2],[25,-1],[50,0],[75,1],[100,2]]){

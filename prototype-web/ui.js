@@ -39,9 +39,9 @@ function rosterStatus(c){
   if(c.recovery) return {kind:"fatigued",label:recoveryLabel(c)};
   // Recruté aujourd'hui : au jour J, on organise J+1 (Idan, 2026-11-02) ; on l'équipe et on planifie sa journée de demain.
   if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:"Disponible demain"};
-  // L'intendant reste au camp (Idan, 2026-10-24).
+  // L'intendant, à son poste (Idan, 2026-10-24) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
   if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:"Intendant"};
-  // Le médecin reste au camp, au Dispensaire (Idan, 2026-11-01).
+  // Le médecin, à son poste (Idan, 2026-11-01) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
   if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:"Médecin"};
   // À l'École de magie, jusqu'à ce que l'élève connaisse son sort (Idan, 2026-11-02).
   const studying=game.campaign&&typeof campaignRules==="function"&&campaignRules().spellStudy?campaignRules().spellStudy:null;
@@ -67,7 +67,8 @@ function rosterStatus(c){
   // Au Palais des plaisirs (Idan, 2026-11-04).
   const palace=game.campaign&&typeof campaignRules==="function"&&campaignRules().palaceWorkers?campaignRules().palaceWorkers.busyReason(game.campaign,c.id):null;
   if(palace) return palace.includes("demain")?{kind:"available",label:"Au Palais demain"}:{kind:"steward",label:"Au Palais"};
-  // Le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres (Idan, 2026-11-03) restent au camp.
+  // Le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres (Idan, 2026-11-03), à leur poste ; ils partent en
+  // mission (Idan, 2026-12-01).
   const post=game.campaign&&typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
   if(post) return {kind:"steward",label:typeof campPostLabel==="function"?campPostLabel(post.key,c):post.noun};
   return {kind:"available",label:"Disponible"};
@@ -153,12 +154,8 @@ function renderGame() {
   $("setup-panel").classList.add("hidden");
   $("game-panel").classList.remove("hidden");
   $("company-title").textContent = game.campaign?.company.name || `Compagnie de ${game.captain.name}`;
-  // Ma Compagnie : le capitaine, l'intendant (Idan, 2026-10-24), le médecin, le directeur de l'École (Idan, 2026-11-01) et
-  // les maîtres (Idan, 2026-11-03).
-  const steward = game.campaign?.company.roster.find(m => m.id === game.campaign.company.intendantId);
-  const medic = game.campaign?.company.medicId != null ? game.campaign.company.roster.find(m => m.id === game.campaign.company.medicId) : null;
-  const masters = game.campaign ? MercenairesCampPosts.POSTS.map(post => MercenairesCampPosts.holderOf(game.campaign, post)).filter(Boolean) : [];
-  $("captain-summary").innerHTML = characterRow(game.captain, true) + (steward ? characterRow(steward) : "") + (medic ? characterRow(medic) : "") + masters.map(m => characterRow(m)).join("");
+  // Le capitaine et les postes (intendant, médecin, directeur de l'École, maîtres) quittent Ma Compagnie pour Mes
+  // mercenaires (Idan, 2026-12-01 ; renderMercenaryRoster).
   renderGameHud();
   renderMercenaryRoster();
   renderGenerated();
@@ -168,6 +165,8 @@ function renderGame() {
   if(typeof renderMemorial==="function") renderMemorial();
   if(typeof renderCanteen==="function") renderCanteen();
   renderLieutenants();
+  // Les postes, dans Ma Compagnie (Idan, 2026-12-01 ; school-director-ui.js).
+  if (typeof renderCompanyPosts === "function") renderCompanyPosts();
   if (typeof renderMerchant === "function") renderMerchant();
   // Un déserteur repéré par la Tour de guet : la scène, avant tout le reste (desertion-ui.js).
   if (typeof checkDesertions === "function") checkDesertions();
@@ -206,16 +205,18 @@ function dormitoryPlacesText(places){
 }
 
 function renderMercenaryRoster() {
-  // L'intendant, le médecin, le directeur de l'École et les maîtres passent dans Ma Compagnie (Idan, 2026-10-24, 2026-11-01
-  // et 2026-11-03).
-  const squad=teamCharacters().filter(c=>c!==game.captain&&c.id!==game.campaign?.company.intendantId&&(game.campaign?.company.medicId==null||c.id!==game.campaign.company.medicId)
-    &&!(game.campaign&&MercenairesCampPosts.postOf(game.campaign,c)));
+  // Tout le monde (Idan, 2026-12-01 : « On a un écran avec la carte de tous les mercenaires : on y ajoute le capitaine et tous
+  // les postes ») : le capitaine en premier, puis les mercenaires, l'intendant, le médecin et les maîtres compris (leur poste
+  // sous le portrait).
+  const members=teamCharacters();
+  const captain=members.find(c=>c===game.captain||(game.campaign&&c.id===game.campaign.company.captainId))||null;
+  const squad=members.filter(c=>c!==captain);
   const company=game.campaign?.company;
   const occupied=game.campaign?campaignRules().dormitoryUsed(game.campaign):squad.length;
   const capacity=company?.camp?.dormitoryCapacity;
   const count=$("initial-count");
   count.innerHTML=`<span class="roster-count-number">${squad.length} mercenaire${squad.length!==1?"s":""}</span><span class="roster-count-capacity">Dortoir : ${dormitoryPlacesText(occupied)} / ${Number.isFinite(capacity)?capacity:"—"}</span>`;
-  count.title="Places occupées au dortoir : un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi ; le capitaine et l’intendant n’en prennent pas.";
+  count.title="Places occupées au dortoir : un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi ; le capitaine n’en prend pas.";
   const link=$("roster-company-link");
   if(link) link.textContent=typeof companyPhrase==="function"?companyPhrase():(company?.name||"la compagnie");
   $("roster-sort").value=rosterSortKey;
@@ -223,7 +224,7 @@ function renderMercenaryRoster() {
   direction.textContent=rosterSortDescending?"↓":"↑";
   direction.setAttribute("aria-label",rosterSortDescending?"Trier par ordre croissant":"Trier par ordre décroissant");
   direction.title=direction.getAttribute("aria-label");
-  $("initial-squad").innerHTML=sortMercenaryRoster(squad).map(c=>characterRow(c)).join("");
+  $("initial-squad").innerHTML=(captain?characterRow(captain,true):"")+sortMercenaryRoster(squad).map(c=>characterRow(c)).join("");
 }
 
 function renderGenerated() {
@@ -944,8 +945,9 @@ function evaluationContext(c){
 }
 // Son titre affiché : un seul tag (consolation comprise) devient son titre, avec la note du tag en infobulle (Idan,
 // 2026-11-24 : « S'il a un seul tag, son titre devient le tag » ; game-core/company-tags.js, titleTag) ; plusieurs : le
-// titre composé de ses tags (tagTitle) ; sans tags (pas d'intendant) : le titre calculé, au masculin pour tous (Idan,
-// 2026-11-15 : « garde au masculin (neutre) l'ensemble des titres »). {name, lines}.
+// titre composé de ses tags (tagTitle) ; sans tags (pas d'intendant) : pas de titre (Idan, 2026-11-29 : « Le titre doit être
+// le même partout. Donc le titre court se met partout », puis « pas de titre ; y'a pas beaucoup de cas où il n'y a pas
+// d'intendant »). {name, lines}, ou null.
 function characterTitle(c){
   const tags=typeof mercenaryTagList==="function"?mercenaryTagList(c):[];
   if(tags.length===1) return {name:tags[0].name,lines:tags[0].note?[tags[0].note]:[],tag:tags[0]};
@@ -953,10 +955,7 @@ function characterTitle(c){
   // les notes de ses tags en infobulle.
   const composed=tags.length>1&&typeof companyTagRules==="function"?companyTagRules()?.tagTitle?.(tags.map(t=>t.id)):null;
   if(composed?.name) return {name:composed.name,lines:composed.tags.map(t=>String(t.note||"").trim()).filter(Boolean),tags:composed.tags};
-  const rules=profileRules();
-  const context=evaluationContext(c);
-  const result=rules?.evaluate(c,context);
-  return result&&rules.composeTitle?.(c,result,context)||null;
+  return null;
 }
 function renderEvaluation(c){
   const copy=characterTitle(c);
@@ -1423,7 +1422,7 @@ function historyEntryText(c,entry){
   if(entry.kind==="recall") return fill(copy.recall?.[entry.accepted?"accord":"refus"],{jours:historyPlural(entry.days||0,"jour","jours")});
   if(entry.kind==="medic") return fill(copy.medic?.[entry.accepted?"accord":"refus"]);
   if(entry.kind==="medic_recall") return fill(copy.medic_recall?.[entry.accepted?"accord":"refus"],{jours:historyPlural(entry.days||0,"jour","jours")});
-  // Directeur de l'École et maîtres (camp-posts.js) : nomination (kind = le poste) et retour sur le terrain (_recall).
+  // Directeur de l'École et maîtres (camp-posts.js) : nomination (kind = le poste) et poste retiré (_recall).
   if(MercenairesCampPosts.postByKey(String(entry.kind).replace(/_recall$/,"")))
     return fill(copy[entry.kind]?.[entry.accepted?"accord":"refus"],{jours:historyPlural(entry.days||0,"jour","jours")});
   // Apprentissage des sorts à l'École (Idan, 2026-11-02).
@@ -1723,6 +1722,8 @@ function renderSheet() {
   ).join("");
   $("dialog-content").innerHTML = renderSheetTab(c, tab);
   $("dialog-content").setAttribute("aria-label", tabs.find(([key]) => key === tab)[1]);
+  // La fiche complète d'après la bible (full-sheet-ui.js), par-dessus : la fiche classique reste dessous, pour ses onglets.
+  if (typeof renderFicheComplete === "function") renderFicheComplete(c);
 }
 
 // Ordre de passage d'une fiche à l'autre (Idan, 2026-10-24) : le capitaine, puis les mercenaires dans l'ordre
@@ -1919,7 +1920,9 @@ async function init() {
     $("dialog-name").addEventListener("click", event => { if (event.target.closest("[data-rename='member']")) renameSheetCharacter(); });
     // Flèches du clavier : fiche précédente ou suivante, hors champ de saisie.
     $("character-dialog").addEventListener("keydown", event => {
-      if (!["ArrowLeft","ArrowRight"].includes(event.key) || event.target.closest?.("input,select,textarea")) return;
+      // (Le champ peut être dans un bloc de la fiche complète, dans sa bulle : on regarde ce qui a vraiment le clavier.)
+      const target = event.composedPath?.()[0] || event.target;
+      if (!["ArrowLeft","ArrowRight"].includes(event.key) || target.closest?.("input,select,textarea")) return;
       event.preventDefault();
       stepSheet(event.key === "ArrowLeft" ? -1 : 1);
     });

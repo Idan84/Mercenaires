@@ -1,45 +1,12 @@
 {
   "schema_version": 1,
   "name": "camp-masters-dialogue",
-  "description": "Maîtres des bâtiments d’entraînement (Idan, 2026-11-03 : « Oui pour les maîtres ») : le Doctore au Ludus, le Vétéran à l’Académie de la survie, le Maître des lames au Cercle des Fines Lames, le Dresseur à la Grange du dresseur (Idan, 2026-11-07), nommés comme le directeur de l’École (school-director-dialogue.json). common : le panneau, les refus neutres, le retour sur le terrain ; masters : ce qui est propre à chacun (remplace common). Humeur d’un refus : flattered, vexed, neutral. {prenom} ; {masculin|féminin} selon celui qui parle ou dont on parle ; {jours}. Textes de JC, à retoucher librement.",
+  "description": "Maîtres des bâtiments d’entraînement (Idan, 2026-11-03 : « Oui pour les maîtres ») : le Doctore au Ludus, le Vétéran à l’Académie de la survie, le Maître des lames au Cercle des Fines Lames, le Dresseur à la Grange du dresseur (Idan, 2026-11-07), nommés comme le directeur de l’École (school-director-dialogue.json). common : le panneau ; masters : ce qui est propre à chacun (remplace common). Nommé, il accepte toujours (Idan, 2026-12-01) ; on peut lui retirer le poste. {prenom} ; {masculin|féminin} selon celui qui parle ou dont on parle ; {jours} ; {affinite} : l’affinité gagnée ou perdue. Textes de JC, à retoucher librement.",
   "common": {
     "panel": {
-      "asked_today": "déjà sollicité aujourd’hui",
       "since": "En poste depuis {jours}",
       "since_today": "{Nommé|Nommée} aujourd’hui",
-      "recall": "Le renvoyer sur le terrain"
-    },
-    "offer": {
-      "neutral": [
-        "Non merci, capitaine. Pas pour l’instant.",
-        "Très peu pour moi.",
-        "Je préfère rester où je suis."
-      ],
-      "outcome_refused": "{prenom} reste sur le terrain."
-    },
-    "recall": {
-      "proposal": "La compagnie a besoin de vous sur le terrain. Vous reprenez les armes ?",
-      "accepted": [
-        "Enfin ! À force de regarder les autres suer, je rouillais.",
-        "J’y retourne. Ils savent tout ce que je pouvais leur apprendre.",
-        "Je pensais que vous ne demanderiez jamais. Allons-y."
-      ],
-      "flattered": [
-        "Vous avez besoin de moi au front ? Touchant. Mais mes élèves aussi.",
-        "Qui les tiendrait, sans moi ? Pas encore, capitaine.",
-        "Plus tard, peut-être. Ils ne sont pas prêts."
-      ],
-      "vexed": [
-        "Vous me trouvez inutile ici ? Charmant.",
-        "Je les forme pour qu’ils reviennent vivants, et vous voulez me renvoyer me faire trouer ?",
-        "Non. Et ne me reposez pas la question."
-      ],
-      "neutral": [
-        "Non, je suis bien ici.",
-        "Pas tout de suite, capitaine.",
-        "Laissez-moi encore un peu de temps."
-      ],
-      "dorm_full": "Le dortoir est plein : il n’y a pas de place pour son retour."
+      "recall": "Lui retirer le poste"
     }
   },
   "masters": {
@@ -49,7 +16,7 @@
       "panel": {
         "title": "{Le|La} Doctore",
         "appoint": "Nommer un Doctore",
-        "appoint_tip": "Le mercenaire choisi peut refuser le poste. Il quittera le terrain pour le Ludus."
+        "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
       "offer": {
         "proposal": "Le Ludus a besoin d’un Doctore. Vous savez cogner et crier : ça vous dit ?",
@@ -58,21 +25,10 @@
           "Donnez-moi la meule. Dans un mois, ils la pousseront avec l’âne dessus.",
           "Enfin un poste où c’est moi qui frappe et les autres qui encaissent."
         ],
-        "flattered": [
-          "Doctore, moi ? Ça sonne bien… mais mes poings servent encore au front.",
-          "Je saurais les faire suer, c’est sûr. Mais j’ai encore des ennemis à faire suer.",
-          "Redemandez-moi quand j’aurai moins de cicatrices à gagner."
-        ],
-        "vexed": [
-          "Courir derrière un cochon graissé ? Je vaux mieux que ça !",
-          "Vous me trouvez trop {lent|lente} pour le terrain ? Je vous montre ?",
-          "Me ranger au Ludus comme une vieille quintaine ? Je m’en souviendrai."
-        ],
-        "outcome_accepted": "{prenom} prend le Ludus en main."
+        "outcome_accepted": "{prenom} prend le Ludus en main. Affinité {affinite}."
       },
       "recall": {
-        "outcome_accepted": "{prenom} retourne sur le terrain : le Ludus n’a plus de Doctore.",
-        "outcome_refused": "{prenom} reste au Ludus."
+        "outcome": "{prenom} n’est plus Doctore. Affinité {affinite}."
       }
     },
     "veteran": {
@@ -81,30 +37,19 @@
       "panel": {
         "title": "Le Vétéran",
         "appoint": "Nommer un Vétéran",
-        "appoint_tip": "Le mercenaire choisi peut refuser le poste. Il quittera le terrain pour l’Académie de la survie."
+        "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
       "offer": {
         "proposal": "L’Académie a besoin de quelqu’un qui sait revenir vivant. Vous en êtes la preuve. Ça vous dit ?",
         "accepted": [
           "Apprendre aux jeunes à ne pas mourir ? C’est la seule leçon qui compte. J’accepte.",
           "J’ai survécu à tout, même à la cantine. Je prends le poste.",
-          "Enfin du repos. Enfin, façon de parler : eux, je les mets au four."
+          "Je pars avec vous, je reviens avec des leçons. Eux, je les mets au four."
         ],
-        "flattered": [
-          "Vétéran, moi ? Ça me touche… mais je n’ai pas fini de survivre.",
-          "Je leur apprendrais volontiers à revenir vivants. Quand j’aurai fini d’y aller.",
-          "Pas encore, capitaine. Il me reste quelques cicatrices à collectionner."
-        ],
-        "vexed": [
-          "Vétéran ? Vous voulez dire {vieux|vieille} ? Merci bien.",
-          "M’enfermer dans un placard pendant que les autres se battent ? Non.",
-          "Je survis mieux sur le terrain que dans votre glacière."
-        ],
-        "outcome_accepted": "{prenom} prend l’Académie de la survie en main."
+        "outcome_accepted": "{prenom} prend l’Académie de la survie en main. Affinité {affinite}."
       },
       "recall": {
-        "outcome_accepted": "{prenom} retourne sur le terrain : l’Académie n’a plus de Vétéran.",
-        "outcome_refused": "{prenom} reste à l’Académie de la survie."
+        "outcome": "{prenom} n’est plus Vétéran. Affinité {affinite}."
       }
     },
     "bladeMaster": {
@@ -113,7 +58,7 @@
       "panel": {
         "title": "Le Maître des lames",
         "appoint": "Nommer un Maître des lames",
-        "appoint_tip": "Le mercenaire choisi peut refuser le poste. Il quittera le terrain pour le Cercle des Fines Lames."
+        "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
       "offer": {
         "proposal": "Le Cercle des Fines Lames cherche un maître. Du style, du mordant et une tasse de thé : ça vous dit ?",
@@ -122,21 +67,10 @@
           "Enfin des élèves qui savent se tenir. Ou qui l’apprendront, à coups de plat d’épée.",
           "Les nobles, la rapière et les médisances ? Je suis {né|née} pour ça."
         ],
-        "flattered": [
-          "Maître des lames ? Quel joli titre… mais ma lame a encore à faire dehors.",
-          "Vous me flattez, capitaine. Je reviendrai prendre le thé plus tard.",
-          "Le Salon de thé attendra : j’ai encore des duels à gagner."
-        ],
-        "vexed": [
-          "Servir le thé à des petits nobles ? Je suis {un tueur|une tueuse}, pas {un majordome|une gouvernante}.",
-          "Vous me voyez faire des révérences au Bal masqué ? Je préfère frapper.",
-          "Des rapières en dentelle ? Gardez votre Cercle."
-        ],
-        "outcome_accepted": "{prenom} prend le Cercle des Fines Lames en main."
+        "outcome_accepted": "{prenom} prend le Cercle des Fines Lames en main. Affinité {affinite}."
       },
       "recall": {
-        "outcome_accepted": "{prenom} retourne sur le terrain : le Cercle n’a plus de Maître des lames.",
-        "outcome_refused": "{prenom} reste au Cercle des Fines Lames."
+        "outcome": "{prenom} n’est plus Maître des lames. Affinité {affinite}."
       }
     },
     "alchemist": {
@@ -145,30 +79,19 @@
       "panel": {
         "title": "L’Alchimiste",
         "appoint": "Nommer un Alchimiste",
-        "appoint_tip": "Le mercenaire choisi peut refuser le poste. Il quittera le terrain pour le Labo d’alchimie."
+        "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
       "offer": {
         "proposal": "Le Labo a besoin de quelqu’un pour surveiller l’Alambic. Vous avez le nez pour ça : ça vous dit ?",
         "accepted": [
-          "Des fioles, des fumées et personne pour me tirer dessus ? J’accepte.",
+          "Des fioles au camp, et quelques-unes dans mes poches pour la route ? J’accepte.",
           "Quelqu’un doit bien empêcher ces apprentis de goûter à tout. Je prends le poste.",
           "Enfin un endroit où l’odeur de chou est normale. Marché conclu."
         ],
-        "flattered": [
-          "Alchimiste, moi ? C’est flatteur… mais j’ai encore des ennemis à empoisonner dehors.",
-          "Je saurais tenir l’Alambic, c’est sûr. Mais pas tant que je tiens une arme.",
-          "Redemandez-moi quand j’aurai fini de faire mes preuves sur le terrain."
-        ],
-        "vexed": [
-          "Remuer des marmites pendant que les autres se battent ? Non merci.",
-          "Vous me trouvez juste bon à respirer des vapeurs ? Charmant.",
-          "M’enfermer avec l’Alambic ? Je m’en souviendrai."
-        ],
-        "outcome_accepted": "{prenom} prend le Labo d’alchimie en main."
+        "outcome_accepted": "{prenom} prend le Labo d’alchimie en main. Affinité {affinite}."
       },
       "recall": {
-        "outcome_accepted": "{prenom} retourne sur le terrain : le Labo n’a plus d’Alchimiste.",
-        "outcome_refused": "{prenom} reste au Labo d’alchimie."
+        "outcome": "{prenom} n’est plus Alchimiste. Affinité {affinite}."
       }
     },
     "pleasureMaster": {
@@ -177,30 +100,19 @@
       "panel": {
         "title": "Le Maître des plaisirs",
         "appoint": "Nommer un Maître des plaisirs",
-        "appoint_tip": "Le mercenaire choisi peut refuser le poste. Il quittera le terrain pour le Palais des plaisirs."
+        "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
       "offer": {
         "proposal": "Le Palais a besoin de quelqu’un pour recevoir, sourire et compter les pièces. Vous avez ce qu’il faut : ça vous dit ?",
         "accepted": [
           "Recevoir, sourire, compter. Je prends le Palais.",
           "Enfin un poste à la hauteur de mes talents. J’accepte.",
-          "Des coussins, du vin et personne pour me tirer dessus ? Marché conclu."
+          "Des coussins, du vin, et l’épée jamais loin. Marché conclu."
         ],
-        "flattered": [
-          "Maître des plaisirs, moi ? C’est flatteur… mais j’ai encore à faire sur le terrain.",
-          "Je saurais tenir le Palais, c’est sûr. Mais pas tant que je tiens une arme.",
-          "Redemandez-moi quand j’aurai fini de faire mes preuves dehors."
-        ],
-        "vexed": [
-          "Tenir un salon pendant que les autres se battent ? Non merci.",
-          "Vous me trouvez juste bon à servir le vin ? Charmant.",
-          "M’enfermer dans un boudoir ? Je m’en souviendrai."
-        ],
-        "outcome_accepted": "{prenom} prend le Palais des plaisirs en main."
+        "outcome_accepted": "{prenom} prend le Palais des plaisirs en main. Affinité {affinite}."
       },
       "recall": {
-        "outcome_accepted": "{prenom} retourne sur le terrain : le Palais n’a plus de Maître des plaisirs.",
-        "outcome_refused": "{prenom} reste au Palais des plaisirs."
+        "outcome": "{prenom} n’est plus Maître des plaisirs. Affinité {affinite}."
       }
     },
     "trainer": {
@@ -209,30 +121,19 @@
       "panel": {
         "title": "Le Dresseur",
         "appoint": "Nommer un Dresseur",
-        "appoint_tip": "Le mercenaire choisi peut refuser le poste. Il quittera le terrain pour la Grange du dresseur."
+        "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
       "offer": {
         "proposal": "La Grange a besoin de quelqu’un qui parle aux bêtes. Vous avez la main pour ça : ça vous dit ?",
         "accepted": [
-          "Des chevaux plutôt que des orcs ? Ça me va, capitaine.",
+          "Des chevaux le matin, des orcs l’après-midi ? Ça me va, capitaine.",
           "Les bêtes, au moins, ne mentent pas. J’accepte.",
           "Quelqu’un doit bien leur apprendre qui commande. Je prends la Grange."
         ],
-        "flattered": [
-          "Dresseur, moi ? C’est flatteur… mais je préfère encore le champ de bataille.",
-          "Je saurais les tenir, c’est sûr. Mais pas tant que je tiens une arme.",
-          "Redemandez-moi quand j’aurai fini de faire mes preuves dehors."
-        ],
-        "vexed": [
-          "Ramasser le crottin pendant que les autres se battent ? Non merci.",
-          "Vous me trouvez juste bon à soigner des canassons ? Charmant.",
-          "M’enfermer dans une grange ? Je m’en souviendrai."
-        ],
-        "outcome_accepted": "{prenom} prend la Grange du dresseur en main."
+        "outcome_accepted": "{prenom} prend la Grange du dresseur en main. Affinité {affinite}."
       },
       "recall": {
-        "outcome_accepted": "{prenom} retourne sur le terrain : la Grange n’a plus de Dresseur.",
-        "outcome_refused": "{prenom} reste à la Grange du dresseur."
+        "outcome": "{prenom} n’est plus Dresseur. Affinité {affinite}."
       }
     }
   }

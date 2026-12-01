@@ -269,11 +269,12 @@ function companyPhrase(){
 // précision du tavernier), au masculin comme tous les titres. Un candidat n'est ni capitaine ni lieutenant. Un seul tag sur
 // ces mêmes capacités devient son titre (Idan, 2026-11-24 : « S'il a un seul tag, son titre devient le tag » ; « oui,
 // candidats aussi ») : tags, ses tags tels qu'on les décrit (sinon calculés ici) ; candidate garde son tag de consolation.
-// Plusieurs tags : le titre composé de ces tags (tagTitle).
+// Plusieurs tags : le titre composé de ces tags (tagTitle). Sans tags : pas de titre, comme sur les fiches (Idan, 2026-11-29 :
+// « Le titre doit être le même partout »).
 function describedTitle(m,estimate,candidate=null,tags=null){
   const rules=profileRules();
   if(!rules) return "";
-  const copy=recruitDialogue().described(m,estimate),context={captain:false,lieutenant:false};
+  const copy=recruitDialogue().described(m,estimate);
   const tagRules=typeof companyTagRules==="function"?companyTagRules():null;
   const ctx=typeof companyTagContext==="function"?companyTagContext():null;
   if(candidate&&tagRules?.titleTag&&(tags||ctx&&tagRules.describedTags)){
@@ -284,8 +285,7 @@ function describedTitle(m,estimate,candidate=null,tags=null){
     const composed=tagRules.tagTitle?.(res);
     if(composed?.name) return composed.name;
   }
-  const result=rules.evaluate(copy,context);
-  return result&&rules.composeTitle?.(copy,result,context)?.name||"";
+  return "";
 }
 // Il se vante (×1,10 à ×3,00, le même tirage que pour ses tags : companyTagRules().candidateFactor) ; son titre suit les
 // tags qu'il annonce (companyTagRules().candidateTags).
@@ -667,6 +667,8 @@ function showTavernView(view="home"){
   if(view==="canteen"&&typeof openCanteenChoice==="function") openCanteenChoice(false);
   if(view==="cellar"&&typeof renderCellar==="function") renderCellar();
   document.body.dataset.tavernView=view;
+  // Le picto de la Taverne n'est grisé que sur son accueil (Idan, 2026-12-01 ; screen-ui.js).
+  if(typeof updateCampHomeIcon==="function") updateCampHomeIcon();
 }
 // Bière : 1 PO ; tournée : 1 PO par membre de la compagnie. Le résultat va dans le journal (Idan, 2026-10-21).
 function buyTavernDrink(kind){

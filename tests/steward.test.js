@@ -1,8 +1,7 @@
 "use strict";
 
-// Intendant (Idan, 2026-10-24) : proposer le poste (Courage, missions, blessures), revenir sur le terrain (+ jours
-// d'intendance), une proposition par mercenaire et par jour, un seul intendant, affinité au refus, évaluation des
-// candidats, appui aux échanges d'équipement.
+// Intendant (Idan, 2026-10-24) : le nommer (il accepte toujours, +10 d'affinité ; Idan, 2026-12-01), lui retirer le
+// poste (−10), un seul intendant, évaluation des candidats, appui aux échanges d'équipement.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -18,70 +17,42 @@ const rules = createStewardRules({reference, random:() => roll});
 const merc = (id, Courage, Intelligence, history = {}) => ({id, name:"M" + id, stats:{Courage, Intelligence},
   skills:{camp:{Intendance:50}}, history:{missions:0, timesWounded:0, log:[], ...history}});
 
-// Les exemples envoyés à Idan : envie = 40 − 0,6 × Courage + 2 × missions + 8 × blessures, de 2 à 95 %.
-const chance = (courage, missions, wounds) => Math.round(rules.appointChance(merc(9, courage, 50, {missions, timesWounded:wounds})));
-assert.deepEqual([31, 49, 62].map(c => chance(c, 0, 0)), [21, 11, 3], "au début, dur de trouver un intendant");
-assert.deepEqual([31, 49, 62].map(c => chance(c, 5, 1)), [39, 29, 21]);
-assert.deepEqual([31, 49, 62].map(c => chance(c, 10, 2)), [57, 47, 39]);
-assert.deepEqual([31, 49, 62].map(c => chance(c, 20, 4)), [93, 83, 75]);
-assert.equal(chance(90, 0, 0), 2, "jamais moins de 2 %");
-assert.equal(chance(10, 40, 9), 95, "jamais plus de 95 %");
-
 function company(...members) {
   return {day:5, company:{captainId:1, intendantId:null, roster:[merc(1, 50, 50), ...members]}};
 }
 
-// Refus : rien ne change de poste ; le malin est flatté une seule fois, le brave se vexe à chaque fois.
+// Le test d'acceptation « n'a plus trop de sens » (Idan, 2026-12-01) : nommé, il accepte toujours, quel que soit le
+// dé, et son affinité monte (« oui mais on gagne de l'affinité ») ; les valeurs sont dans formula-constants.json.
+const constant = code => reference.formulaConstants.rows.find(r => r.code === code)?.valeur;
+assert.deepEqual([constant("camp_post.affinity.appointed"), constant("camp_post.affinity.removed")], [10, -10]);
+assert.deepEqual([rules.constants.appointedAffinity, rules.constants.removedAffinity], [10, -10]);
+for (const code of ["steward.appoint.base", "steward.return.base", "steward.chance.min", "steward.refusal.affinity_divisor"])
+  assert.equal(constant(code), undefined, code + " : plus de test d'acceptation");
 const clever = merc(2, 30, 80), brave = merc(3, 80, 30);
 const state = company(clever, brave);
 roll = 0.999;
-const first = rules.offer(state, 2);
-assert.deepEqual([first.ok, first.accepted, first.roll, first.affinityDelta, first.mood], [true, false, 100, 5, "flattered"]);
-assert.equal(clever.affinityAcquired, 5);
-assert.equal(state.company.intendantId, null);
-assert.deepEqual(rules.offer(state, 2), {ok:false, reason:"Vous lui en avez déjà parlé aujourd’hui."}, "une fois par jour");
-state.day = 6;
-assert.equal(rules.offer(state, 2).affinityDelta, 0, "flatté une seule fois");
-assert.equal(clever.affinityAcquired, 5);
-assert.equal(rules.offer(state, 3).affinityDelta, -5);
-state.day = 7;
-assert.equal(rules.offer(state, 3).mood, "vexed", "vexé à chaque fois");
-assert.equal(brave.affinityAcquired, -10);
-assert.deepEqual(clever.history.log.map(e => [e.day, e.kind, e.accepted]), [[5, "steward", false], [6, "steward", false]]);
 assert.equal(rules.offer(state, 1).reason, "Le capitaine ne peut pas être intendant.");
+const yes = rules.offer(state, 3);
+assert.deepEqual([yes.ok, yes.accepted, yes.affinityDelta, state.company.intendantId, state.company.intendantSince], [true, true, 10, 3, 5]);
+assert.equal(brave.affinityAcquired, 10, "même le brave accepte, et l'apprécie");
+assert.equal(rules.stewardOf(state), brave);
+assert.equal(rules.offer(state, 2).reason, "La compagnie a déjà un intendant.");
+assert.deepEqual(brave.history.log.map(e => [e.day, e.kind, e.accepted]), [[5, "steward", true]]);
 
-// Accord : il devient intendant ; un seul à la fois.
-state.day = 8;
-roll = 0;
-const yes = rules.offer(state, 2);
-assert.deepEqual([yes.accepted, state.company.intendantId, state.company.intendantSince], [true, 2, 8]);
-assert.equal(clever.affinityAcquired, 5, "un accord ne change pas l'affinité");
-assert.equal(rules.stewardOf(state), clever);
-state.day = 9;
-assert.equal(rules.offer(state, 3).reason, "La compagnie a déjà un intendant.");
-
-// Retour sur le terrain : 60 − Envie + 1 par jour d'intendance.
-const veteran = merc(4, 49, 50, {missions:10, timesWounded:2});
-const field = {day:10, company:{captainId:1, intendantId:4, intendantSince:10, roster:[merc(1, 50, 50), veteran]}};
-assert.deepEqual([0, 10, 30, 60].map(d => { field.day = 10 + d; return Math.round(rules.returnChance(field, veteran)); }), [13, 23, 43, 73]);
-field.day = 40;
-roll = 0.999;
-const stay = rules.recall(field);
-assert.deepEqual([stay.accepted, stay.days, field.company.intendantId], [false, 30, 4]);
-assert.equal(rules.recall(field).reason, "Vous lui en avez déjà parlé aujourd’hui.");
-field.day = 41;
-roll = 0;
-// Dortoir plein (Idan, 2026-10-24) : pas de retour sur le terrain, et la proposition du jour n'est pas consommée.
-const dorm = {free:() => 0.5, places:() => 1};
-const blocked = createStewardRules({reference, random:() => 0, dormitory:dorm}).recall(field);
-assert.deepEqual([blocked.ok, blocked.dormFull, blocked.reason], [false, true, "Le dortoir est plein : pas de place pour son retour."]);
-assert.equal(field.company.intendantId, 4);
-assert.notEqual(veteran.stewardOfferDay, 41, "le refus faute de place ne compte pas comme la proposition du jour");
-const back = rules.recall(field);
-assert.deepEqual([back.accepted, back.days, field.company.intendantId, field.company.intendantSince], [true, 31, null, undefined]);
-assert.equal(veteran.history.stewardDays, 31);
-assert.deepEqual(veteran.history.log.map(e => e.kind), ["recall", "recall"]);
-assert.equal(rules.recall(field).reason, "La compagnie n’a pas d’intendant.");
+// Lui retirer le poste : toujours, −10 d'affinité ; ses jours d'intendance sont comptés.
+state.day = 35;
+const back = rules.recall(state);
+assert.deepEqual([back.ok, back.accepted, back.days, back.affinityDelta, state.company.intendantId, state.company.intendantSince], [true, true, 30, -10, null, undefined]);
+assert.equal(brave.affinityAcquired, 0);
+assert.equal(brave.history.stewardDays, 30);
+assert.deepEqual(brave.history.log.map(e => e.kind), ["steward", "recall"]);
+assert.equal(rules.recall(state).reason, "La compagnie n’a pas d’intendant.");
+// Plus de « une fois par jour » : on peut le renommer aussitôt.
+assert.equal(rules.offer(state, 3).accepted, true);
+assert.equal(brave.affinityAcquired, 10);
+rules.recall(state);
+const field = company();
+state.company.intendantId = 2;
 
 // Évaluer un candidat : ±20 % × (1 − Intendance/100), figé, gratuit.
 const candidate = {mercenary:{id:50}};
@@ -113,4 +84,4 @@ const traveler = merc(7, 50, 50);
 const away = {...company(traveler), expeditions:[{memberIds:[7]}]};
 assert.deepEqual(rules.offer(away, 7), {ok:false, reason:"Il est en mission."});
 assert.deepEqual(deals.canDeal(away, traveler), {ok:false, reason:"Il est en mission."});
-console.log("Intendant : accepter, revenir, une fois par jour, un seul, affinité au refus, évaluer, appuyer les échanges — OK");
+console.log("Intendant : nommé (+10), poste retiré (−10), un seul, évaluer, appuyer les échanges — OK");

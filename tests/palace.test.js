@@ -112,7 +112,7 @@ assert.deepEqual(lines,[["Palais des plaisirs : 273 PO.","turn"]]);
 const copy=reference.palaceDialogue;
 assert.ok(copy.send.accepted.length>=3&&copy.send.refused.length>=3);
 const masters=reference.campMastersDialogue.masters.pleasureMaster;
-assert.ok(masters.offer.accepted.length>=3&&masters.offer.flattered.length>=3&&masters.offer.vexed.length>=3);
+assert.ok(masters.offer.accepted.length>=3,"nommé, il accepte toujours (Idan, 2026-12-01)");
 assert.equal(masters.label,"Maître des plaisirs");
 const sheet=reference.characterSheetCopy.history;
 assert.ok(sheet.counters.some(c=>c.key==="pleasureMasterDays")&&sheet.events.pleasureMaster&&sheet.events.pleasureMaster_recall);

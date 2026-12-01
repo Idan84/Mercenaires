@@ -1,13 +1,13 @@
 "use strict";
 
-// Postes du camp tenus par un mercenaire hors mission (il reste au camp, vit dans son bâtiment : pas de place au dortoir) :
+// Postes du camp tenus par un mercenaire (il part en mission et dort au dortoir, Idan, 2026-12-01 ; ni entraînement ni corvée) :
 // le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres des bâtiments d'entraînement (Idan, 2026-11-03 :
 // « Oui pour les maîtres ») : le Doctore au Ludus, le Vétéran à l'Académie de la survie, le Maître des lames au Cercle
 // des Fines Lames ; l'Alchimiste au Labo d'alchimie (Idan, 2026-11-03 : « on va nommer un alchimiste comme chef de salle »).
 // Le titulaire d'un poste : state.company[key + "Id"] (directorId, doctoreId, veteranId, bladeMasterId, alchemistId,
 // pleasureMasterId, trainerId). Le Maître des plaisirs au Palais des plaisirs (Idan, 2026-11-04) ; le Dresseur à la Grange
 // du dresseur (Idan, 2026-11-07).
-// Nomination et retour sur le terrain : school-director.js ; aide à l'entraînement : school-training.js.
+// Nomination et retrait du poste : school-director.js ; aide à l'entraînement : school-training.js.
 (function(root,factory){
   const api=factory();
   if(typeof module!=="undefined"&&module.exports) module.exports=api;

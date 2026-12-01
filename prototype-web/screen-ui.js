@@ -12,18 +12,21 @@ updateUiScale();
 // Il se déduit des panneaux visibles, sans toucher aux modules qui les affichent ; styles.css
 // en tire la mise en page (accueil = logo + menu sur le château). Purement visuel.
 const SCREEN_PANELS=[["mission","mission-panel"],["gameover","game-over-panel"],["creation","creation-wizard"],["intro","intro-panel"],["camp","game-panel"],["setup","setup-panel"]];
-const CAMP_SCENES=["company","dormitory","memorial","mercenaries","tavern","quartermaster","merchant"];
+const CAMP_SCENES=["company","dormitory","memorial","mercenaries","tavern","quartermaster","merchant","building"];
 
 // Scènes sans bouton retour (Idan, 2026-10-30) : un clic hors du cadre ramène au camp.
 const CAMP_SCENES_CLOSED_FROM_OUTSIDE=["mercenaries"];
 
 // Les lieux des barres (Idan, 2026-11-14) : le bouton du lieu où l'on est (le château compris) est marqué ; en bas, il
-// est grisé (« quand on est sur le château, on le grise »).
+// est grisé (« quand on est sur le château, on le grise »). La Taverne (Idan, 2026-12-01 : « le désactiver uniquement sur
+// la home de la taverne ») : grisée seulement sur son accueil ; depuis Recruter, les missions, la Cantine ou la Cave, son
+// picto ramène à l'accueil.
 function updateCampHomeIcon(){
   if(typeof document.querySelectorAll!=="function") return;
   const scene=document.body.dataset.screen==="camp"?document.body.dataset.campScene:"";
+  const tavernHome=scene!=="tavern"||(document.body.dataset.tavernView||"home")==="home";
   for(const button of document.querySelectorAll("#game-hud [data-hud-scene]")){
-    const current=button.dataset.hudScene===scene;
+    const current=button.dataset.hudScene===scene&&tavernHome;
     button.classList.toggle("is-current",current);
     if(current) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
@@ -89,9 +92,12 @@ function gameAction(message){
   gameActionMessages.length=Math.min(gameActionMessages.length,35);
   renderGameHud();
 }
-// Icônes au trait des barres : le bouton menu et le journal (les lieux ont les pictos d'Idan).
+// Icônes au trait des barres : le bouton menu, le journal et le mini lecteur (les lieux ont les pictos d'Idan).
 const HUD_ICONS={
   menu:'<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>',
+  son:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
+  muet:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>',
+  suivant:'<path d="M5.5 6 14 12l-8.5 6z"/><path d="M18 6v12"/>',
   journal:'<path d="M7 4.5h10.5a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2H16v9.5a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2H8"/><path d="M7 4.5a2 2 0 0 0-2 2v9.5M10 9h3M10 12.5h3"/>'
 };
 function hudIcon(kind){
@@ -284,19 +290,24 @@ function renderGameHud(){
     $("hud-"+key+"-stat").title=label+" de la compagnie : "+fmt(stock)+(daily?" · +"+fmt(daily)+" par jour":"");
   }
   $("hud-upkeep").textContent=hudNumber(rules?rules.payroll(game.campaign):0)+" PO/j";
-  // Places occupées au dortoir (un ogre en prend deux, un halfling, un gnome ou un gobelin une demi ; ni le capitaine ni
-  // l'intendant).
+  // Places occupées au dortoir (un ogre en prend deux, un halfling, un gnome ou un gobelin une demi ; pas le capitaine).
   $("hud-roster").textContent=dormitoryPlacesText(rules?rules.dormitoryUsed(game.campaign):company.roster.length)+" / "+(company.camp?.dormitoryCapacity??"—");
   renderCampCalendar();
   $("game-action-lines").innerHTML=gameActionMessages.map(x=>'<li><small>J'+(x.day||"—")+'</small> '+esc(x.message)+'</li>').join("");
   updateHudCombat();
   updateHudTalks();
+  // Un bâtiment qui s'achève rejoint le menu du Château (Idan, 2026-12-01).
+  updateHudContext();
 }
 // Les lieux de la barre du bas (Idan, 2026-11-14) : un clic ouvre le lieu, comme les boutons du château ; la Taverne a son
-// menu (tavern-ui.js). Rien ne se passe sur le lieu où l'on est déjà.
+// menu (tavern-ui.js). Rien ne se passe sur le lieu où l'on est déjà ; dans la Taverne, hors de son accueil, son picto y
+// ramène (Idan, 2026-12-01).
 function openHudScene(button){
   const scene=button.dataset.hudScene;
-  if(button.disabled||document.body.dataset.campScene===scene) return;
+  const here=document.body.dataset.campScene===scene;
+  const tavernHome=scene!=="tavern"||(document.body.dataset.tavernView||"home")==="home";
+  if(button.disabled||(here&&tavernHome)) return;
+  if(here&&typeof showTavernView==="function"){ showTavernView("home"); return; }
   openCampScene(scene);
   gameAction(scene==="home"?"Retour au château.":"Destination : "+(button.dataset.destination||button.textContent.trim())+".");
 }
@@ -309,9 +320,10 @@ function toggleHudJournal(open=$("hud-journal").hidden){
 }
 // Le bouton du lieu (Idan, 2026-11-14 : « à droite du bouton play, un bouton contextuel ») : son menu reprend les zones
 // cliquables du lieu où l'on est. Pour l'instant, la taverne seule (ses cinq zones, dans l'ordre d'Idan, tavern-scene-ui.js) ;
-// ailleurs, pas de bouton (« au château, on n'en a pas pour l'instant »), mais sa place reste, pour que les actions ne
-// bougent pas.
+// ailleurs, pas de bouton, mais sa place reste, pour que les actions ne bougent pas. Au Château (Idan, 2026-12-01 : « on va
+// rajouter un menu contextuel sur la home ») : les bâtiments construits, chacun vers sa page (camp-buildings-ui.js).
 function hudContextItems(scene){
+  if(scene==="home") return typeof builtCampBuildings==="function"?builtCampBuildings():[];
   if(scene!=="tavern"||typeof TAVERN_ZONES==="undefined"||typeof TAVERN_MENU==="undefined") return [];
   // Une salle pas encore construite (la Cantine) n'y est pas, comme sur le décor (tavern-scene-ui.js, tavernZoneOpen).
   const open=typeof tavernZoneOpen==="function"?tavernZoneOpen:()=>true;
@@ -354,6 +366,7 @@ function updateHudContext(){
 function chooseHudContext(key){
   setHudContextMenu(false);
   if(document.body.dataset.campScene==="tavern"&&typeof openTavernPlace==="function") openTavernPlace(key);
+  else if(document.body.dataset.campScene==="home"&&typeof openBuildingPage==="function") openBuildingPage(key);
 }
 // Le menu d'une action de droite (Combat : les combats du jour, s'il y en a plusieurs), au-dessus de son picto.
 function setHudActionMenu(button,items=[]){

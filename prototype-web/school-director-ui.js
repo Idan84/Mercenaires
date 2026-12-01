@@ -1,10 +1,10 @@
 "use strict";
 
 // Directeur de l'École de magie, interface (Idan, 2026-11-01 : « même mécanisme pour la nomination que l'intendant ») :
-// en haut de l'Intendance, à côté de l'intendant et du médecin. Sans directeur et avec une École construite : « Nommer
-// un directeur de l'École » ouvre la liste des mercenaires (meilleure école de chacun) ; avec un directeur : son
-// portrait, son nom, et « Le renvoyer sur le terrain ». Ses réponses passent par la boîte de dialogue des échanges, comme
-// celles de l'intendant et du médecin.
+// dans Ma Compagnie, à côté de l'intendant et du médecin, et sur la page de l'École (Idan, 2026-12-01 : plus à
+// l'Intendance). Sans directeur et avec une École construite : « Nommer un directeur de l'École » ouvre la liste des
+// mercenaires (meilleure école de chacun) ; avec un directeur : son portrait, son nom, et « Lui retirer le poste »
+// (Idan, 2026-12-01). Nommé, il accepte toujours ; sa réponse passe par la boîte de dialogue des échanges.
 // Les maîtres (Idan, 2026-11-03 : « Oui pour les maîtres ») : le Doctore, le Vétéran, le Maître des lames, à côté du
 // directeur ; leur panneau n'apparaît qu'une fois leur bâtiment construit ; la liste montre la valeur de chacun dans ce
 // que travaille la salle principale (Résistance physique, Boucliers, Dextérité : son nom en info-bulle).
@@ -12,7 +12,6 @@
 const schoolDirectorRulesCache={};
 function schoolDirectorRules(post="director"){
   if(!schoolDirectorRulesCache[post]&&game.referenceData) schoolDirectorRulesCache[post]=MercenairesSchoolDirector.createSchoolDirectorRules({reference:game.referenceData,
-    dormitory:{free:state=>campaignRules().dormitoryFree(state),places:m=>campaignRules().dormitoryPlaces(m)},
     buildingLevel:(state,code)=>campaignRules().buildingLevel(state,code),post});
   return schoolDirectorRulesCache[post];
 }
@@ -21,7 +20,7 @@ function schoolDirectorCopy(){ return game.referenceData?.schoolDirectorDialogue
 function campPostCopy(post="director"){
   if(post==="director") return schoolDirectorCopy();
   const all=game.referenceData?.campMastersDialogue||{},common=all.common||{},own=all.masters?.[post]||{};
-  return {...own,panel:{...common.panel,...own.panel},offer:{...common.offer,...own.offer},recall:{...common.recall,...own.recall}};
+  return {...own,panel:{...common.panel,...own.panel},offer:{...own.offer},recall:{...own.recall}};
 }
 function currentSchoolDirector(post="director"){ return game.campaign?schoolDirectorRules(post).directorOf(game.campaign):null; }
 // Sa meilleure école de magie (valeur de base) : { name, value } ou null.
@@ -62,8 +61,8 @@ function campPostLabel(post,m){
 const CAMP_POST_PANELS={director:"director-panel",doctore:"doctore-panel",veteran:"veteran-panel",bladeMaster:"blade-master-panel",
   alchemist:"alchemist-panel",pleasureMaster:"pleasure-master-panel",trainer:"trainer-panel"};
 
-function renderSchoolDirectorPanel(post="director"){
-  const panel=$(CAMP_POST_PANELS[post]);
+// Dans Ma Compagnie et sur la page de son bâtiment (Idan, 2026-12-01) : le panneau à remplir peut être donné.
+function renderSchoolDirectorPanel(post="director",panel=$(CAMP_POST_PANELS[post])){
   if(!panel||!game.campaign) return;
   const all=campPostCopy(post),copy=all.panel||{},director=currentSchoolDirector(post),c=game.campaign,rules=campaignRules();
   const postAttr=post==="director"?"":` data-post="${esc(post)}"`;
@@ -89,8 +88,8 @@ function renderSchoolDirectorPanel(post="director"){
   const picks=company.roster.filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&m.id!==company.medicId
       &&!lieutenants.includes(m.id)&&!MercenairesCampPosts.postOf(c,m)&&!rules.expeditionOf(c,m.id))
     .sort((a,b)=>postSkillValue(post,b)-postSkillValue(post,a)).map(m=>{
-      const asked=m[post+"OfferDay"]===c.day,school=postSkillText(post,m),arriving=Number(m.contract?.joinDay)>c.day;
-      return `<button type="button" class="steward-pick"${postAttr} data-director-offer="${esc(m.id)}"${asked||arriving?` disabled title="${esc(arriving?"Il rejoint la compagnie demain matin.":copy.asked_today||"")}"`:` title="${esc(school)}"`}>
+      const school=postSkillText(post,m),arriving=Number(m.contract?.joinDay)>c.day;
+      return `<button type="button" class="steward-pick"${postAttr} data-director-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:` title="${esc(school)}"`}>
         ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>${esc(post==="director"?school:fmt(postSkillValue(post,m)))}</small></button>`;
     }).join("");
   panel.innerHTML=picks?`<details class="steward-offer"><summary class="talk-offer-btn" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
@@ -99,32 +98,28 @@ function renderSchoolDirectorPanel(post="director"){
 function renderCampMasterPanels(){
   for(const post of ["doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer"]) renderSchoolDirectorPanel(post);
 }
+// Ma Compagnie : tous les postes (Idan, 2026-12-01 : les nominations n'ont « rien à faire » à l'Intendance ; « On va les
+// mettre dans ma compagnie et dans chaque bâtiment »). L'intendant reste aussi à l'Intendance, son lieu.
+function renderCompanyPosts(){
+  if(typeof renderStewardPanel==="function") renderStewardPanel($("company-steward-panel"));
+  if(typeof renderMedicPanel==="function") renderMedicPanel();
+  renderSchoolDirectorPanel();
+  renderCampMasterPanels();
+}
 
-// Réponse à une proposition (poste ou retour sur le terrain), dans la boîte de dialogue des échanges.
-function openSchoolDirectorAnswer(m,kind,result,post="director"){
-  const all=campPostCopy(post),copy=all[kind]||{};
-  const lines=copy[result.accepted?"accepted":result.mood]||copy.neutral||[];
-  const reply=variantPhrase(lines,`${m.id}|${game.campaign.day}|${post}-${kind}`);
+// Sa réponse à la nomination, dans la boîte de dialogue des échanges : il accepte toujours (Idan, 2026-12-01).
+function openSchoolDirectorAnswer(m,result,post="director"){
+  const all=campPostCopy(post),copy=all.offer||{};
+  const reply=variantPhrase(copy.accepted||[],`${m.id}|${game.campaign.day}|${post}-offer`);
   const first=MercenairesRecruitDialogue.firstName(m);
   $("deal-talk-portrait").innerHTML=renderAvatar(m,{variant:"talk",kind:"portrait"});
   $("deal-talk-name").textContent=m.name;
   $("deal-talk-origin").textContent=post==="director"?"École de magie":all.origin||"";
   $("deal-talk-log").innerHTML=`<p class="talk-say talk-say--you"><b>Vous</b><span>« ${esc(copy.proposal||"")} »</span></p>
     <p class="talk-say talk-say--merc"><b>${esc(first)}</b><span>« ${esc(directorFill(reply,m))} »</span></p>
-    <p class="talk-note">${esc(directorFill(result.accepted?copy.outcome_accepted:copy.outcome_refused,m))}</p>`;
-  // Après un refus, la relance (Idan, 2026-11-04 ; persuasion-ui.js).
-  if(typeof persuasionAfter==="function") persuasionAfter(result,"camp-post",{member:m.id,post});
-  else $("deal-talk-choices").innerHTML=`<ol class="talk-options"><li><button type="button" data-deal-leave>Partir</button></li></ol>`;
+    <p class="talk-note">${esc(directorFill(copy.outcome_accepted,m,{affinite:postAffinityText(result.affinityDelta)}))}</p>`;
+  $("deal-talk-choices").innerHTML=`<ol class="talk-options"><li><button type="button" data-deal-leave>Partir</button></li></ol>`;
   $("deal-talk-dialog").showModal();
-}
-function retryCampPost(memberId,post,approach){
-  const m=game.campaign?.company.roster.find(x=>String(x.id)===String(memberId));
-  if(!m) return;
-  const result=schoolDirectorRules(post).retry(game.campaign,m.id,approach);
-  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return; }
-  persuasionAppend(m,result,directorFill(campPostCopy(post)[result.kind]?.outcome_accepted||"",m),`${m.id}|${game.campaign.day}|${post}|${approach}`);
-  saveGame();
-  renderGame();
 }
 
 function offerSchoolDirectorPost(id,post="director"){
@@ -134,20 +129,20 @@ function offerSchoolDirectorPost(id,post="director"){
   if(!result.ok) return;
   saveGame();
   renderGame();
-  openSchoolDirectorAnswer(m,"offer",result,post);
+  openSchoolDirectorAnswer(m,result,post);
 }
+// Lui retirer le poste (Idan, 2026-12-01) : toujours ; son affinité baisse ; une ligne au journal.
 function recallSchoolDirector(post="director"){
   const m=currentSchoolDirector(post);
   if(!m) return;
   const result=schoolDirectorRules(post).recall(game.campaign);
-  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.dormFull?campPostCopy(post).recall?.dorm_full||result.reason:result.reason,"info"); return; }
+  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"info"); return; }
   saveGame();
   renderGame();
-  openSchoolDirectorAnswer(m,"recall",result,post);
+  if(typeof tavernLog==="function") tavernLog(directorFill(campPostCopy(post).recall?.outcome||"",m,{affinite:postAffinityText(result.affinityDelta)}),"info");
 }
 
 function initializeSchoolDirector(){
-  if(typeof registerPersuasion==="function") registerPersuasion("camp-post",(approach,data)=>retryCampPost(data.persuadeMember,data.persuadePost||"director",approach));
   document.addEventListener("click",event=>{
     const offer=event.target.closest?.("[data-director-offer]");
     if(offer){ offerSchoolDirectorPost(offer.dataset.directorOffer,offer.dataset.post||"director"); return; }

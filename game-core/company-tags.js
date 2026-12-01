@@ -8,7 +8,9 @@
 //   mercenaire, sa taille entre 0 et l'erreur au plus de l'intendant, son sens selon son affinité et l'écart d'étoiles ;
 //   gardée sur le mercenaire (tagBias) tant qu'il ne change pas d'étoile et qu'on ne change pas d'intendant.
 // « Le meilleur de la compagnie » se compare sur ce que l'intendant voit, chacun avec son biais. Sans intendant, personne
-// ne décrit nos mercenaires : aucun tag (Idan, 2026-11-22). Celui qui n'a aucun tag reçoit un tag de consolation (Idan,
+// ne décrit nos mercenaires : aucun tag (Idan, 2026-11-22). Le capitaine se connaît lui-même (Idan, 2026-11-29 : « sur les
+// tags du capitaine (et le titre) pas de biais de l'intendant. On est juste sur nous même ! ») : ses tags sur ses vraies
+// valeurs, sans biais, avec ou sans intendant. Celui qui n'a aucun tag reçoit un tag de consolation (Idan,
 // 2026-11-24 ; data/reference/tag-consolation.json). Un seul tag devient son titre (titleTag) ; plusieurs : un titre
 // composé (tagTitle). Les constantes : data/reference/formula-constants.json
 // (tags.*). Le hasard est donné (random).
@@ -113,22 +115,25 @@
       return (m.tagBias={steward:key,stars:level,size:d.size,sign:d.sign});
     }
     const factorOf=b=>b?1+b.sign*b.size:1;
+    // Le facteur d'un membre : 1 pour le capitaine (il se voit tel qu'il est), le biais de l'intendant pour les autres.
+    const memberFactor=(m,role,{steward,companyStars})=>role==="capitaine"?1:factorOf(stewardBias(m,{steward,companyStars}));
 
     // Ce que l'intendant voit de chaque membre (le capitaine et les mercenaires) : Map membre → valeurs vues.
     // roleOf(m) : « capitaine », « lieutenant » ou rien.
     function company({members=[],steward=null,companyStars=1,roleOf=()=>""}={}){
       const out=new Map();
-      for(const m of members) out.set(m,seen(valuesOf(m,roleOf(m)||""),factorOf(stewardBias(m,{steward,companyStars}))));
+      for(const m of members){ const role=roleOf(m)||""; out.set(m,seen(valuesOf(m,role),memberFactor(m,role,{steward,companyStars}))); }
       return out;
     }
     const others=(view,members,self)=>members.filter(x=>x!==self).map(x=>view.get(x)).filter(Boolean);
     // Les tags d'un membre : {affiches, restent, motif, reps} (tag-engine). view : company(), à réutiliser pour toute la
     // compagnie.
     function tagsOf(m,{members=[],steward=null,companyStars=1,roleOf=()=>"",view=null}={}){
-      // Sans intendant, aucun tag (Idan, 2026-11-22 : « Sans intendant […] aucun tag s'affiche »).
-      if(!steward) return {affiches:[],restent:[],motif:new Map(),reps:[]};
+      // Sans intendant, aucun tag (Idan, 2026-11-22 : « Sans intendant […] aucun tag s'affiche »), sauf pour le capitaine.
+      const role=roleOf(m)||"";
+      if(!steward&&role!=="capitaine") return {affiches:[],restent:[],motif:new Map(),reps:[]};
       const v=view||company({members,steward,companyStars,roleOf});
-      const mine=v.get(m)||seen(valuesOf(m,roleOf(m)||""),factorOf(stewardBias(m,{steward,companyStars})));
+      const mine=v.get(m)||seen(valuesOf(m,role),memberFactor(m,role,{steward,companyStars}));
       return consolation(m,tree.tags(Engine.withCompany(mine,others(v,members,m),companyStars)));
     }
     // Un personnage décrit par un autre (le tavernier qui estime un candidat, recruit-dialogue.js described) : ses tags sur

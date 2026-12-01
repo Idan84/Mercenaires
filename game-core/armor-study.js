@@ -11,8 +11,8 @@
 // - Conviction, comme pour un sort : chance = 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine + l'appui
 //   de l'intendant (0,2 × Intendance + 0,25 × affinité envers lui) ; une tentative par jour ; le capitaine sans test.
 // - Au jour J, on organise J+1 : il entre le lendemain matin (on peut annuler d'ici là) ; il prend une place de la salle
-//   principale et reste au camp (ni mission, ni garde du corps, ni entraînement libre, ni autre apprentissage) jusqu'à la
-//   fin.
+//   principale, sans entraînement libre ni autre apprentissage, jusqu'à la fin ; parti en mission, en pause (Idan,
+//   2026-12-01).
 // - Chaque matin (le premier test le matin suivant son entrée) : chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 ×
 //   niveau du bâtiment), au plus 95 % ;
 //   armure : X = (Force + Endurance) / 2 − 10 par cran au-delà de la légère + Transmission du savoir du Vétéran / 5 s'il a
@@ -227,6 +227,9 @@
       for(const study of [...studies]){
         const m=memberOf(state,study.studentId);
         if(!m){ studies.splice(studies.indexOf(study),1); continue; }
+        // Parti en mission (Idan, 2026-12-01) : en pause ; il reprend à son retour une fois reposé (ni blessé ni fatigué),
+        // sa place l'attend.
+        if(camp.awayOf?.(state,m.id)||m.recovery) continue;
         if(isPlanned(study)){
           if(state.day<Number(study.startDay)) continue;
           study.status="active";

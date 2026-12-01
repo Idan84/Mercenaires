@@ -1,0 +1,181 @@
+"use strict";
+
+// La fiche complète d'un mercenaire, partie sans page (Idan, 2026-11-29 : « faire le portage pour toute la fiche avec tous
+// ses onglets ») : ce que la fiche affiche et où, calculé à partir de ce que le jeu sait du mercenaire. Aucun accès à la page
+// ni à l'état du jeu : full-sheet-ui.js rassemble les faits (ficheFaits) et dessine ; ce fichier les met en forme, comme
+// l'artefact « Contenu de la fiche mercenaire » (la bible) les reçoit, pour que ses rendus (data/reference/fiche-complete.json)
+// s'affichent ici à l'identique. Logique pure : tests, portage Unreal.
+
+// ---- Le gabarit de la bible (toile 3840 × 2160) ----
+// La carte, ses zones et ce qui passe sous le cadre, comme geoFiche dans la bible. g : le gabarit exporté (fiche-complete.json,
+// gabarit) : la carte (haut, largeur, hauteur, bordure, ecart), la première ligne (barre), la colonne de gauche (gauche), le
+// portrait carré (carre), la marge du contenu, celle de l'avatar en pied (pied), le débord du cadre (debord).
+function ficheGeometrie(g){
+  const c=g.carte,x=Math.round(1920-c.largeur/2),y=c.haut,b=c.bordure,e=c.ecart,d=g.debord;
+  const X0=x+b,X1=x+c.largeur-b,Y0=y+b,Y1=y+c.hauteur-b,hG=Y1-Y0;
+  const mp=g.pied,ph=Math.max(0,hG-2*mp),pw=Math.round(ph*768/1376),xD=X1-(pw+2*mp);
+  const {taille:t,marge:mc}=g.carre,wg=g.gauche,xC=X0+wg+e,xCd=xD-e,yc=Y0+g.barre+e,sb=b/2,se=e/2;
+  // Ce qui passe sous le cadre (Idan, 2026-11-28 : « Il doit vraiment passer sous le cadre. L'avatar carré également ») : les
+  // fonds vont jusque sous la moitié des bandes qui les entourent ; le portrait carré aussi.
+  const carre={x:Math.round(X0+(wg-t)/2),y:Y0+mc,w:t,h:t},yp=Y0+mc+t+mc;
+  const cg=carre.x<=X0?sb:0,ch=carre.y<=Y0?sb:0,cd=carre.x+carre.w>=X0+wg?se:0;
+  carre.dessin={x:carre.x-cg,y:carre.y-ch,w:carre.w+cg+cd,h:carre.h+ch};
+  const pied={x:xD+mp,y:Y0+mp,w:pw,h:ph};
+  pied.dessin=mp?{...pied}:{x:xD-se,y:Y0-sb,w:pw+se+sb,h:ph+2*sb};
+  return {
+    vue:{x:x-d,y:y-d,w:c.largeur+2*d,h:c.hauteur+2*d},
+    carte:{x,y,w:c.largeur,h:c.hauteur},
+    fonds:{
+      gauche:{x:X0-sb,y:Y0-sb,w:wg+sb+se,h:Y1-Y0+2*sb},
+      barre:{x:xC-se,y:Y0-sb,w:xCd-xC+2*se,h:g.barre+sb+se},
+      contenu:{x:xC-se,y:yc-se,w:xCd-xC+2*se,h:Y1-yc+se+sb}
+    },
+    // Les zones où se posent les blocs (C3 première ligne, C5 sur le portrait, C8 sur l'avatar en pied, C6 sous le portrait,
+    // C7 contenu principal) ; « commun » : visibles sur tous les onglets.
+    zones:{
+      barre:{x:xC,y:Y0,w:xCd-xC,h:g.barre,commun:true},
+      portrait:{x:carre.x,y:carre.y,w:carre.w,h:carre.h,commun:true},
+      pied:{x:pied.x,y:pied.y,w:pw,h:ph,commun:true},
+      pictos:{x:X0+mc,y:yp,w:wg-2*mc,h:Y1-mc-yp,commun:true},
+      contenu:{x:xC,y:yc,w:xCd-xC,h:Y1-yc}
+    },
+    // Les bandes entre les zones (les écarts du gabarit) : colonne de gauche | contenu, contenu | avatar en pied, première
+    // ligne | contenu. Le cadre de la culture les dessine ; le cadre provisoire y pose sa barre dorée.
+    separations:[{x:X0+wg,y:Y0,w:e,h:hG},{x:xCd,y:Y0,w:e,h:hG},{x:X0+wg+e,y:Y0+g.barre,w:xCd-(X0+wg+e),h:e}],
+    carre,pied
+  };
+}
+
+// L'échelle et la place de la toile (3840 × 2160) dans une fenêtre de W × H : la toile entière, centrée.
+function ficheEchelle(W,H){
+  const k=Math.min(W/3840,H/2160);
+  return {k,x:(W-3840*k)/2,y:(H-2160*k)/2};
+}
+
+// Les blocs visibles sur un onglet : ceux de tous les onglets (« * ») et ceux de l'onglet ouvert.
+function ficheBlocsVisibles(blocs,onglet){
+  return (blocs||[]).filter(b=>b.onglet==="*"||b.onglet===onglet);
+}
+
+// ---- La magie d'« En bref » ----
+// Seulement les écoles qu'il connaît (au moins un sort), rien en grisé ; on doit voir tout de suite où il est fort (Idan,
+// 2026-11-29 : « si on peut marquer plus un peu partout »). Score = Puissance magique + niveau de l'école. La plus forte prend
+// une taille selon son score, de la base du mode (score MAGIE_BAS, 40, ou moins) à la plus grande (score MAGIE_PLEIN, 300, ou
+// plus) ; chaque autre école se place entre la base et cette taille selon (son score / le plus fort)³.
+// La place : la zone sous le titre (w × h, en px de la toile).
+// - 1 à 3 écoles (« une ») : une rangée d'emplacements de 280 px au plus, de 50 px à toute la hauteur ; à trois, la plus
+//   forte au centre (2e, 1re, 3e).
+// - 4 et 6 (« liste ») : deux colonnes, le nom à droite ; 4 : deux rangées (34 à 100 px), 6 : trois rangées (30 à 62 px).
+// - 5 (« quinconce ») : la plus forte au centre (60 à 170 px), les quatre autres aux coins (34 px jusqu'à la hauteur d'un
+//   coin, sans dépasser le centre).
+// - 7 à 9 (« trois ») : trois colonnes (30 à 58 px), la plus forte de chaque rangée au centre.
+// boite : la plus grande taille du mode, pour aligner les noms d'une même colonne.
+const MAGIE_BAS=40,MAGIE_PLEIN=300;
+function magieDe(ecoles,pm,{w=716,h=230,legende=38}={}){
+  const l=(ecoles||[]).map(x=>({...x,score:(pm||0)+(x.niveau||0)})).sort((a,b)=>b.score-a.score||a.nom.localeCompare(b.nom));
+  const n=l.length;if(!n) return {aucune:true,mode:"vide",cols:0,boite:0,rangees:[]};
+  if(n===5){
+    const haut=l[0].score,t=Math.min(1,Math.max(0,(haut-MAGIE_BAS)/(MAGIE_PLEIN-MAGIE_BAS)));
+    const centre=Math.round(60+(Math.min(170,h-legende)-60)*t),coinMax=Math.min(Math.floor(h/2)-legende-4,centre),coinMin=34;
+    const coin=x=>Math.round(coinMin+(Math.max(coinMin,coinMax)-coinMin)*Math.pow(Math.max(0,x.score)/Math.max(1,haut),3));
+    const pos=["c","hg","hd","bg","bd"];
+    return {aucune:false,mode:"quinconce",cols:3,boite:0,rangees:[{ecoles:l.map((x,i)=>({...x,pos:pos[i],taille:i?coin(x):centre}))}]};
+  }
+  const p=n<=3?{mode:"une",cols:n,min:50,max:Math.min(h-legende,Math.min(w/n,280)-24)}
+    :n<=6?{mode:"liste",cols:2,min:n===4?34:30,max:Math.min(100,Math.floor(h/Math.ceil(n/2))-14)}
+    :{mode:"trois",cols:3,min:30,max:58};
+  const haut=l[0].score,t=Math.min(1,Math.max(0,(haut-MAGIE_BAS)/(MAGIE_PLEIN-MAGIE_BAS)));
+  const tailleHaut=p.min+(p.max-p.min)*t;
+  const taille=x=>Math.round(p.min+(tailleHaut-p.min)*Math.pow(Math.max(0,x.score)/Math.max(1,haut),3));
+  const centre=r=>p.mode!=="liste"&&r.length===3?[r[1],r[0],r[2]]:r;
+  const rangees=[];for(let k=0;k<n;k+=p.cols) rangees.push({ecoles:centre(l.slice(k,k+p.cols)).map(x=>({...x,taille:taille(x)}))});
+  return {aucune:false,mode:p.mode,cols:p.cols,boite:Math.round(p.max),rangees};
+}
+
+// ---- Les tags (Points forts, sous le portrait) ----
+// Une plaque fait toujours deux lignes au plus : un nom qui ne tient pas sur une ligne de TAG_LIGNE px (Garamond gras 30 px,
+// rendu t-tags) se coupe en deux lignes les plus égales possible (mesure : la largeur d'un texte dans cette police ; sans
+// mesure, le nom reste entier). Douze tags au plus ; au-delà, en dernier recours, les 11 premiers et « +N autres points
+// forts », qui montre les autres au survol (Idan, 2026-11-29).
+const TAG_POLICE='700 30px "EB Garamond"',TAG_LIGNE=172;
+function lignesTag(nom,mesure){
+  const texte=String(nom??"");
+  if(typeof mesure!=="function"||mesure(texte)<=TAG_LIGNE) return [texte];
+  const mots=texte.split(" ");let mieux=null;
+  for(let i=1;i<mots.length;i++){
+    const l=[mots.slice(0,i).join(" "),mots.slice(i).join(" ")],w=Math.max(...l.map(mesure));
+    if(!mieux||w<mieux.w) mieux={w,l};
+  }
+  return mieux?mieux.l:[texte];
+}
+function plaquesDe(tags,{max=12,mesure=null}={}){
+  const t=x=>({nom:x.nom,lignes:lignesTag(x.nom,mesure),type:x.type||"autre"});
+  const extra=tags.length>max?tags.length-(max-1):0;
+  const plus=`+${extra} autres points forts`;
+  const liste=extra?[...tags.slice(0,max-1).map(t),{nom:plus,lignes:lignesTag(plus,mesure),plus:true,cache:tags.slice(max-1).map(t)}]
+    :tags.slice(0,max).map(t);
+  return liste.map((x,i,a)=>({...x,dernier:i===a.length-1}));
+}
+
+// ---- Les pictos peuple / culture / ascendance (picto-ui.js : pictoPath, PICTO_OPTIQUE) ----
+const ficheSlug=n=>String(n??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+function pictosDe(m,optiques={}){
+  const o=k=>{const x=optiques[k];return x?`--picto-s:${x.s};--picto-sy:${x.sy??1};--picto-dy:${x.dy}%`:"";};
+  const l=[{type:"peuple",nom:m.peuple,src:`assets/pictos/peuple-${ficheSlug(m.peuple)}.webp`}];
+  if(m.culture) l.push({type:"culture",nom:m.culture,src:`assets/pictos/culture-${ficheSlug(m.culture)}.webp`,optique:o(ficheSlug(m.culture))});
+  if(m.ascendance) l.push({type:"ascendance",nom:m.ascendance,src:`assets/pictos/ascendance-${ficheSlug(m.ascendance)}.webp`,goutte:true});
+  return l;
+}
+
+// ---- « En bref » (Idan, 2026-11-29 : la vue 1 de Chatty, « avec nos assets et notre charte ») ----
+// L'équipement : chaque case a le cadre de son tier (celui de l'inventaire du jeu). Les cas vides (Idan, 2026-11-29) : un set
+// sans arme est grisé et ne s'ouvre pas (« ce n'est pas ici qu'on équipe ») ; le set ouvert est le premier qui porte quelque
+// chose ; une main vide n'a pas de case. Les progrès : la période de 30 jours ouverte, les autres au clic.
+const PERIODES=[["7j","7j","7 derniers jours"],["30j","30j","30 derniers jours"],["3m","3m","3 derniers mois"],["12m","12m","12 derniers mois"]];
+const cadreTier=tier=>`assets/equipment/frames/frame-${Math.min(4,Math.max(1,Number(tier)||1))}.webp`;
+function enBrefDe(e){
+  e=e||{};
+  const q=o=>o?{...o,cadre:cadreTier(o.tier)}:null;
+  const eq=e.equipement||{sets:[],objets:[]};
+  const vide=x=>!x.principale&&!x.secondaire,ouvert=Math.max(0,(eq.sets||[]).findIndex(x=>!vide(x)));
+  const sets=(eq.sets||[]).map((x,i)=>({...x,vide:vide(x),actif:i===ouvert,principale:q(x.principale),secondaire:q(x.secondaire)}));
+  const prog=e.progres;
+  return {
+    sets,objets:(eq.objets||[]).map(q),objets_caches:eq.objets_caches||0,objets_aucun:!(eq.objets||[]).length,
+    monture:e.monture||null,magie:magieDe(e.ecoles,e.pm),
+    periodes:PERIODES.map(([cle,court,long])=>{const l=(prog?.[cle]||[]).map(x=>({...x,delta_txt:(x.delta>0?"+":"")+x.delta}));
+      return {cle,court,long,actif:cle==="30j",lignes:l,vide:!l.length};}),
+    progres_aucun:!prog
+  };
+}
+
+// ---- La vue que reçoivent les rendus ----
+// m : les faits du mercenaire (full-sheet-ui.js, ficheFaits), dans la forme des exemples de la bible ; onglets : ceux de la
+// barre ({id, nom, court}) ; actif : l'id de l'onglet ouvert.
+const ficheNombre=n=>Number(n||0).toLocaleString("fr-FR");
+function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
+  const rep=m.reputation||{etoiles:0,metal:"bronze"},aff=m.affinite;
+  const metal={bronze:"bronze",silver:"argent",gold:"or"}[rep.metal]||rep.metal;
+  const etat=m.etat||{label:"Disponible",kind:"available"};
+  return {...m,
+    reputation:{...rep,metal_fr:metal,liste:Array.from({length:5},(_,i)=>({plein:i<rep.etoiles,metal}))},
+    affinite:aff?{...aff,liste:Array.from({length:10},(_,i)=>({plein:i<aff.coeurs}))}:null,
+    salaire_txt:ficheNombre(m.salaire),prime_txt:ficheNombre(m.prime),etat,role:m.role||null,
+    pictos:pictosDe(m,optiques),tags:plaquesDe(m.tags||[],{mesure}),
+    // Hors du camp (en mission, sur le retour), on ne peut pas lui parler : le bouton Discuter se grise (Idan, 2026-11-29).
+    au_camp:etat.kind!=="away",
+    enbref:enBrefDe(m.enbref),
+    onglets:onglets.map(o=>({id:o.id,nom:o.nom,court:o.court,actif:o.id===actif}))};
+}
+// Les textes d'un rendu (ses libellés, qui peuvent citer la vue : « {{prenom}} n'est pas au camp. ») : rendre(modèle, vue).
+function ficheTextes(textes,vue,rendre){
+  const t={};
+  for(const [k,val] of Object.entries(textes||{})){
+    try{ t[k]=rendre(String(val),vue); }catch{ t[k]=String(val); }
+  }
+  return t;
+}
+
+const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
+  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug};
+if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

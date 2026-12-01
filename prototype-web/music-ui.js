@@ -29,7 +29,13 @@ const MUSIC_TRACKS={
   tavern:[{src:"assets/audio/tavern.mp3",volume:0.6}]
 };
 const MUSIC_SHUFFLED=new Set(["camp"]);
-const music={place:null,audio:null,captainPlayed:false};
+// Le mini lecteur de la barre du haut (Idan, 2026-11-29 : « mettre, dans la barre en haut à droite, un mini player pour
+// couper le son et passer à la suivante… C'est principalement pour moi quand je teste des trucs et que je compose en même
+// temps ») : la musique coupée le reste d'une session à l'autre ; « suivant » passe au morceau suivant du lieu (au hasard au
+// camp), et ne sert à rien là où il n'y en a qu'un (le menu, la Taverne).
+const MUSIC_MUTED_KEY="mercenaires.music.muted";
+const music={place:null,audio:null,index:-1,captainPlayed:false,muted:readMusicMuted()};
+function readMusicMuted(){ try{ return localStorage.getItem(MUSIC_MUTED_KEY)==="1"; }catch{ return false; } }
 
 // Le capitaine de la partie en cours (sa culture, son sexe), s'il y en a une.
 function musicCaptain(){
@@ -75,6 +81,7 @@ function fadeAudio(audio,target,ms,done){
 
 // Si l'on a déjà changé de lieu pendant le chargement, le morceau ne repart pas.
 function startMusic(audio){
+  if(music.muted) return;
   audio.play().then(()=>{
     if(music.audio===audio) fadeAudio(audio,audio.targetVolume,800);
     else audio.pause();
@@ -92,6 +99,7 @@ function refreshMusic(){
   // Une nouvelle partie (ou « Continuer ») repasse par le menu : le morceau du capitaine rejouera en premier.
   if(place==="menu") music.captainPlayed=false;
   if(MUSIC_TRACKS[place]) playTrack(nextTrack(MUSIC_TRACKS[place],-1));
+  else{ music.index=-1; renderMusicControls(); }
 }
 
 // Le morceau n° index du lieu. Seul, il boucle ; à plusieurs, chacun lance le suivant quand il finit (nextTrack).
@@ -99,6 +107,7 @@ function playTrack(index){
   const list=MUSIC_TRACKS[music.place];
   const track=list[index];
   const audio=new Audio(track.src);
+  music.index=index;
   audio.loop=list.length===1;
   audio.volume=0;
   audio.targetVolume=track.volume;
@@ -113,6 +122,41 @@ function playTrack(index){
   audio.addEventListener("playing",()=>{ music.failures=0; });
   music.audio=audio;
   startMusic(audio);
+  renderMusicControls();
+}
+
+// Couper ou remettre la musique (en fondu) ; remise, elle reprend où elle en était.
+function setMusicMuted(muted){
+  music.muted=Boolean(muted);
+  try{ localStorage.setItem(MUSIC_MUTED_KEY,music.muted?"1":"0"); }catch{}
+  const audio=music.audio;
+  if(music.muted){ if(audio) fadeAudio(audio,0,300,()=>{ if(music.muted) audio.pause(); }); }
+  else if(audio) startMusic(audio);
+  else if(MUSIC_TRACKS[music.place]) playTrack(nextTrack(MUSIC_TRACKS[music.place],-1));
+  renderMusicControls();
+}
+// Le morceau suivant du lieu (musique coupée : il attend qu'on la remette).
+function playNextMusic(){
+  const list=MUSIC_TRACKS[music.place];
+  if(!list||list.length<2) return;
+  const old=music.audio;
+  if(old){ music.audio=null; fadeAudio(old,0,300,()=>old.pause()); }
+  playTrack(nextTrack(list,music.index));
+}
+// Le nom d'un morceau : son fichier, sans le dossier ni l'extension.
+const musicTrackName=track=>decodeURIComponent(String(track?.src||"").split("/").pop().replace(/\.[a-z0-9]+$/i,""));
+function renderMusicControls(){
+  const mute=document.getElementById?.("hud-music-mute"),next=document.getElementById?.("hud-music-next");
+  if(mute){
+    const label=music.muted?"Remettre la musique":"Couper la musique",icon=mute.querySelector(".hud-icon");
+    mute.setAttribute("aria-pressed",String(music.muted));mute.setAttribute("aria-label",label);mute.title=label;
+    if(icon){ icon.dataset.hudIcon=music.muted?"muet":"son"; if(typeof hudIcon==="function") icon.innerHTML=hudIcon(icon.dataset.hudIcon); }
+  }
+  if(next){
+    const list=MUSIC_TRACKS[music.place]||[],track=list[music.index];
+    next.disabled=list.length<2;
+    next.title="Morceau suivant"+(track?" (en cours : "+musicTrackName(track)+")":"");
+  }
 }
 
 // Premier geste du joueur : le morceau bloqué par le navigateur peut enfin démarrer. Pas sur « Nouvelle
@@ -125,6 +169,8 @@ function unlockMusic(event){
 function initializeMusicUi(){
   document.addEventListener("pointerdown",unlockMusic,true);
   document.addEventListener("keydown",unlockMusic,true);
+  document.getElementById?.("hud-music-mute")?.addEventListener("click",()=>setMusicMuted(!music.muted));
+  document.getElementById?.("hud-music-next")?.addEventListener("click",playNextMusic);
   refreshMusic();
 }
 

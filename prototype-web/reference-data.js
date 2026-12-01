@@ -89,6 +89,7 @@ const REFERENCE_FILES = {
   renamedNames: "renamed-names.json",
   cultureColors: "culture-colors.json",
   cultureKits: "culture-kits.json",
+  ficheComplete: "fiche-complete.json",
   tagWorkshop: "tag-workshop.json",
   tagConsolation: "tag-consolation.json",
   tagTypes: "tag-types.json"

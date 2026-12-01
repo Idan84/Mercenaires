@@ -16,7 +16,8 @@
     <!-- La barre du haut (Idan, 2026-11-13, d'après sa maquette ; réglée par culture dans l'Atelier des barres, 2026-11-14) :
          la barre illustrée de la culture du capitaine (packs d'Idan, hud-bars.js), sans embout à gauche (elle sort de l'écran)
          ni blason ; le nom de la compagnie et ses étoiles ; ses chiffres (or, salaires, mercenaires) avec les pictos d'Idan ;
-         la date et le bouton menu (Échap). Les mercenaires ouvrent « Mes mercenaires ». -->
+         la date et le bouton menu (Échap). Les mercenaires ouvrent « Mes mercenaires ». Avant la date, le mini lecteur
+         (Idan, 2026-11-29) : couper la musique, morceau suivant (music-ui.js). -->
     <div class="game-top-bar">
       <div class="hud-media" aria-hidden="true"></div>
       <div class="hud-bar-art" aria-hidden="true"><span class="hud-bar-piece hud-bar-center"></span><span class="hud-bar-piece hud-bar-right"></span></div>
@@ -33,6 +34,7 @@
           </dl>
         </div>
         <div class="hud-top-side hud-top-side--right">
+          <div class="hud-music" role="group" aria-label="Musique"><button id="hud-music-mute" class="hud-music-btn" type="button" aria-pressed="false" aria-label="Couper la musique" title="Couper la musique"><span class="hud-icon" data-hud-icon="son"></span></button><button id="hud-music-next" class="hud-music-btn" type="button" aria-label="Morceau suivant" title="Morceau suivant"><span class="hud-icon" data-hud-icon="suivant"></span></button></div>
           <div id="hud-calendar" class="hud-calendar" aria-live="polite"><strong id="hud-date">Lunbrume 1 Brumecendre</strong><small id="hud-day">Jour 1 · An 842</small></div>
           <button id="hud-pause-btn" type="button" aria-label="Ouvrir le menu de pause (Échap)" title="Menu (Échap)"><span class="hud-icon" data-hud-icon="menu"></span></button>
         </div>
@@ -209,8 +211,10 @@
               <button id="mission-test-btn" class="primary">Mission Test</button>
             </div>
           </div>
-          <div id="captain-summary"></div>
           <section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"></section>
+          <!-- Les postes (Idan, 2026-12-01 : les nominations n'ont « rien à faire » à l'Intendance ; « On va les mettre dans ma
+               compagnie et dans chaque bâtiment ») : chacun aussi sur la page de son bâtiment (camp-buildings-ui.js). -->
+          <section class="company-posts" aria-label="Postes"><h3>Postes</h3><div class="role-panels company-post-panels"><div id="company-steward-panel" class="steward-panel"></div><div id="medic-panel" class="steward-panel medic-panel"></div><div id="director-panel" class="steward-panel director-panel"></div><div id="doctore-panel" class="steward-panel director-panel"></div><div id="veteran-panel" class="steward-panel director-panel"></div><div id="blade-master-panel" class="steward-panel director-panel"></div><div id="alchemist-panel" class="steward-panel director-panel"></div><div id="pleasure-master-panel" class="steward-panel director-panel"></div><div id="trainer-panel" class="steward-panel director-panel"></div></div></section>
           <section id="camp-buildings" class="camp-buildings" aria-label="Constructions du camp"></section>
         </section>
       </section>
@@ -218,6 +222,13 @@
       <section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">
         <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
         <section id="dormitory-view" class="dormitory-panel"></section>
+      </section>
+
+      <!-- La page d'un bâtiment construit (Idan, 2026-12-01 : « chaque bâtiment ait sa propre page une fois construit […]
+           au même niveau que le dortoir ») : ouverte depuis le menu du Château ; son graphisme viendra plus tard. -->
+      <section class="camp-scene hidden building-scene" data-camp-scene-panel="building" aria-label="Bâtiment">
+        <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
+        <section id="building-view" class="panel building-page"></section>
       </section>
 
       <!-- Le Mémorial (Idan, 2026-11-09) : les portraits de ceux qui sont morts dans la compagnie. -->
@@ -298,7 +309,7 @@
         <section class="panel quartermaster-panel">
           <div class="quartermaster-head">
             <h2>Intendance</h2>
-            <div class="role-panels"><div id="social-policy-panel" class="steward-panel"></div><div id="debts-panel" class="steward-panel"></div><div id="steward-panel" class="steward-panel"></div><div id="medic-panel" class="steward-panel medic-panel"></div><div id="director-panel" class="steward-panel director-panel"></div><div id="doctore-panel" class="steward-panel director-panel"></div><div id="veteran-panel" class="steward-panel director-panel"></div><div id="blade-master-panel" class="steward-panel director-panel"></div><div id="alchemist-panel" class="steward-panel director-panel"></div><div id="pleasure-master-panel" class="steward-panel director-panel"></div><div id="trainer-panel" class="steward-panel director-panel"></div></div>
+            <div class="role-panels"><div id="social-policy-panel" class="steward-panel"></div><div id="debts-panel" class="steward-panel"></div><div id="steward-panel" class="steward-panel"></div></div>
           </div>
           <nav id="quartermaster-tabs" class="stock-tabs" role="tablist" aria-label="Stock"></nav>
           <div id="quartermaster-stock" class="stock-groups"></div>
@@ -526,7 +537,17 @@
       <nav id="dialog-tabs" class="sheet-tabs" role="tablist" aria-label="Fiche du mercenaire"></nav>
     </div>
     <div id="dialog-content" role="tabpanel"></div>
+    <!-- La fiche complète d'après la bible (full-sheet-ui.js) : par-dessus la fiche classique, dont elle garde la fenêtre. -->
+    <div id="fiche-complete" class="fiche-complete" role="region" tabindex="-1" autofocus></div>
   </dialog>
+  <!-- L'encre de la silhouette d'équipement (onglet Équipement de la fiche complète) : le blanc du JPEG devient transparent,
+       le trait devient une encre brune (alpha = opacité − luminance, sans quoi les marges du filtre seraient noires). -->
+  <svg class="fc-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="fc-encre" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 0.165  0 0 0 0 0.114  0 0 0 0 0.071  -0.2126 -0.7152 -0.0722 1 0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="1.15" intercept="-0.1"/></feComponentTransfer>
+    </filter>
+  </svg>
   <!-- Le Défi du capitaine (Idan, 2026-11-09 : « On va la faire gladiateur ! ») : le verdict après la victoire. -->
   <dialog id="duel-verdict-dialog" class="talk-dialog duel-verdict-dialog" aria-labelledby="duel-verdict-title">
     <header class="talk-head">
@@ -708,6 +729,8 @@
   <script src="day-news-ui.js"></script>
   <script src="contract-ui.js"></script>
   <script src="hover-card-ui.js"></script>
+  <script src="vendor/mustache.min.js"></script>
+  <script src="full-sheet-view.js"></script>
   <script src="full-sheet-ui.js"></script>
   <script src="camp-buildings-ui.js"></script>
   <script src="quartermaster-ui.js"></script>

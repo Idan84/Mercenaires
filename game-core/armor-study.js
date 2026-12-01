@@ -227,8 +227,9 @@
       for(const study of [...studies]){
         const m=memberOf(state,study.studentId);
         if(!m){ studies.splice(studies.indexOf(study),1); continue; }
-        // Parti en mission (Idan, 2026-12-01) : en pause ; il reprend à son retour, sa place l'attend.
-        if(camp.awayOf?.(state,m.id)) continue;
+        // Parti en mission (Idan, 2026-12-01) : en pause ; il reprend à son retour une fois reposé (ni blessé ni fatigué),
+        // sa place l'attend.
+        if(camp.awayOf?.(state,m.id)||m.recovery) continue;
         if(isPlanned(study)){
           if(state.day<Number(study.startDay)) continue;
           study.status="active";

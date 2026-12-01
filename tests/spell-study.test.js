@@ -253,9 +253,27 @@ assert.equal(other.history.log.at(-1).kind,"study_stopped");
   gone.add(teacher.id);
   assert.ok(withTeacher>0&&paused.dailyChance(state,own,state.day+1).teacherBonus===0,"professeur parti : pas d'aide");
   gone.delete(teacher.id);
+  // Rentré fatigué (ou blessé) : la pause dure jusqu'à ce qu'il soit reposé (Idan, 2026-12-01 : « Une fois reposé »).
+  other.recovery={kind:"fatigued",daysLeft:2};
   state.day+=1; dice=[0.99];
-  assert.deepEqual([paused.advance(state).tested.length,own.days],[1,1],"rentré, il reprend");
+  assert.deepEqual([paused.advance(state).tested.length,own.days],[0,0],"fatigué : toujours en pause");
+  delete other.recovery;
+  state.day+=1; dice=[0.99];
+  assert.deepEqual([paused.advance(state).tested.length,own.days],[1,1],"reposé, il reprend");
   paused.stop(state,own.id);
+  // Mort en mission avant d'entrer : le manuel revient à l'Intendance (Idan, 2026-12-01).
+  const lastBook=manual();
+  dice=[0];
+  assert.equal(paused.offer(state,other.id,lastBook.id).accepted,true);
+  assert.ok(!state.company.stock.includes(lastBook),"inscrit : le manuel est réservé");
+  const roster=state.company.roster,at=roster.indexOf(other);
+  roster.splice(at,1);
+  state.day+=1;
+  paused.advance(state);
+  assert.ok(state.company.stock.includes(lastBook),"mort avant d'entrer : le manuel revient");
+  assert.equal(paused.studiesOf(state).length,0,"sa place se libère");
+  roster.splice(at,0,other);
+  state.company.stock.splice(state.company.stock.indexOf(lastBook),1);
 }
 
 // Dans la campagne : l'élève et le professeur restent au camp ; la place est prise avant l'entraînement libre.
@@ -295,10 +313,16 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"
 // Son cartouche dit où il est, le survol ce que devient son activité ; à l'École, « en pause » pendant la mission.
 const missionUi=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 assert.match(missionUi,/const MISSION_CAMP_ACTIVITY=\{spell:"À l’École",armor:"À l’Académie",poison:"Au Labo",taming:"Au dressage",\s*lumber:"À la Cabane",mine:"À la Guilde",palace:"Au Palais"\};/);
-assert.match(missionUi,/S’il part, son apprentissage l’attend : il reprendra à son retour\./);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/const CAMP_PAUSED_TEXT="en mission : reprend à son retour";/);
+assert.match(missionUi,/S’il part, son apprentissage l’attend : il reprendra à son retour, une fois reposé\./);
+{
+  const campPause=new Function("campaignRules",fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+"\nreturn campPause;")(
+    ()=>({awayOf:(c,id)=>id==="loin"?{}:null}));
+  assert.deepEqual(campPause({},{id:"loin",sex:"femme"}),{now:"en mission : reprend à son retour, une fois reposée",planned:"entre à son retour de mission, une fois reposée"});
+  assert.deepEqual(campPause({},{id:"ici",recovery:{kind:"wounded"}}),{now:"au repos : reprend une fois reposé",planned:"entre une fois reposé"});
+  assert.equal(campPause({},{id:"ici"}),null);
+}
 for(const file of ["spell-study-ui.js","armor-study-ui.js","stable-ui.js"])
-  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web",file),"utf8"),/campPaused\((c|game\.campaign),(m|c)\)/,file);
+  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web",file),"utf8"),/campPause\((c|game\.campaign),(m|c)\)/,file);
 const copy=reference.spellStudyDialogue;
 for(const kind of ["offer","teacher"]) for(const mood of ["accepted","refused"]) assert.ok(copy[kind][mood].length>=3,`${kind} ${mood}`);
 const events=reference.characterSheetCopy.history.events;

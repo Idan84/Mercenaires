@@ -675,8 +675,11 @@ cartouche qui permet justement de choisir ») : sur l'écran de mission, son car
 dressage », « À la Cabane »…), le survol ce que devient son activité. Seul le **Cachot** retient un mercenaire.
 
 - **Apprentissage** (sort, port d'armure, empoisonnement, perfectionner) et **dressage** : **en pause** ; il reprend à son
-  retour, là où il en était ; sa place l'attend. Inscrit pour le lendemain, il entre à son retour. Un **professeur** parti
+  retour **une fois reposé** (ni blessé ni fatigué : « Une fois reposé »), là où il en était ; **sa place l'attend**
+  (personne ne la prend). Inscrit pour le lendemain, il entre à son retour, une fois reposé. Un **professeur** parti
   n'aide pas l'élève tant qu'il n'est pas rentré ; le directeur et les maîtres, à leur poste, aident toujours.
+- **Il ne revient pas** (mort, capturé) : sa place se libère le lendemain matin ; inscrit mais pas encore entré, son
+  manuel revient à l'Intendance, comme pour une annulation ; une monture en dressage retourne à l'enclos.
 - **Corvée** (Cabane, Guilde, Palais) : elle **s'arrête** le matin du départ, sans perte ; il faudra le renvoyer.
 
 - **Évaluer les candidats de la Taverne** : comme le tavernier (candidat → catégorie → caractéristique), mais il répond

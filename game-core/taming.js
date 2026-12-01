@@ -140,8 +140,9 @@
       for(const taming of [...list]){
         const m=memberOf(state,taming.studentId),item=mountOf(m,taming.mountId);
         if(!m||!item||item.tamedBy===m.id){ list.splice(list.indexOf(taming),1); if(m) dropped.push({taming,mercenary:m}); continue; }
-        // Parti en mission (Idan, 2026-12-01) : en pause ; il reprend à son retour, sa place l'attend.
-        if(camp.awayOf?.(state,m.id)) continue;
+        // Parti en mission (Idan, 2026-12-01) : en pause ; il reprend à son retour une fois reposé (ni blessé ni fatigué),
+        // sa place l'attend.
+        if(camp.awayOf?.(state,m.id)||m.recovery) continue;
         if(isPlanned(taming)){
           if(state.day<Number(taming.startDay)) continue;
           taming.status="active";

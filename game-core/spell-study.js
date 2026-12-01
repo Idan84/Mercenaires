@@ -97,9 +97,11 @@
     const isPerfect=study=>study?.kind==="perfect";
     // Inscrit pour le lendemain matin, pas encore entré à l'École.
     const isPlanned=study=>study?.status==="planned";
-    // Parti en mission (Idan, 2026-12-01 : son apprentissage « en pause ») : il reprend à son retour, là où il en était ;
-    // sa place l'attend. Un professeur parti n'aide pas l'élève tant qu'il n'est pas rentré.
+    // Parti en mission (Idan, 2026-12-01 : son apprentissage « en pause ») : il reprend à son retour, une fois reposé (ni
+    // blessé ni fatigué : « Une fois reposé »), là où il en était ; sa place l'attend. Un professeur parti n'aide pas
+    // l'élève tant qu'il n'est pas rentré.
     const awayOf=(state,id)=>id!=null&&camp?.awayOf?camp.awayOf(state,id):null;
+    const paused=(state,m)=>Boolean(awayOf(state,m?.id)||m?.recovery);
     // Le professeur compte pour le test du matin testDay s'il enseignait la veille (accepté avant testDay − 1) et qu'il est
     // au camp.
     const teacherCounts=(state,study,testDay)=>study.teacherId!=null&&!(Number(study.teacherFrom)>=testDay)&&!awayOf(state,study.teacherId);
@@ -272,9 +274,14 @@
       const perfected=[],started=[];
       for(const study of [...studies]){
         const m=memberOf(state,study.studentId);
-        if(!m){ studies.splice(studies.indexOf(study),1); continue; }
-        // En mission : en pause, rien ne bouge (il entrera, ou reprendra, à son retour).
-        if(awayOf(state,m.id)) continue;
+        if(!m){
+          // Mort (ou parti) avant d'entrer : le manuel revient à l'Intendance, comme pour une annulation (Idan, 2026-12-01).
+          if(isPlanned(study)&&study.manual) (state.company.stock||(state.company.stock=[])).push(study.manual);
+          studies.splice(studies.indexOf(study),1);
+          continue;
+        }
+        // En mission, ou pas encore reposé : en pause, rien ne bouge (il entrera, ou reprendra, une fois reposé).
+        if(paused(state,m)) continue;
         // Inscrit la veille : il entre ce matin ; le manuel est détruit, l'affinité tombe ; premier test demain.
         if(isPlanned(study)){
           if(state.day<Number(study.startDay)) continue;
@@ -321,7 +328,7 @@
         learned.push({study,mercenary:m,teacher,level,days:study.days,affinityDelta,teacherDelta});
       }
       // Le directeur compte les élèves qui ont passé la veille à l'École.
-      const learners=studies.filter(s=>!isPlanned(s)&&!started.some(x=>x.study===s)&&!awayOf(state,s.studentId)).length+learned.length+perfected.length;
+      const learners=studies.filter(s=>!isPlanned(s)&&!started.some(x=>x.study===s)&&!paused(state,memberOf(state,s.studentId))).length+learned.length+perfected.length;
       const directorXp=director&&learners?C.directorXp*learners:0;
       if(director&&progression&&directorXp>0) progression.apply(director,{skills:{camp:{[TRANSMISSION]:directorXp}}});
       return {learned,tested,perfected,started,directorXp};

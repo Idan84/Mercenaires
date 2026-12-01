@@ -227,9 +227,15 @@ function openBuildingPage(code){
   openCampScene("building");
   if(typeof gameAction==="function") gameAction("Destination : "+row.nom+".");
 }
-// Parti en mission (Idan, 2026-12-01 : « En pause ») : son apprentissage ou son dressage attend son retour.
-function campPaused(c,m){ return Boolean(c&&m&&campaignRules().awayOf?.(c,m.id)); }
-const CAMP_PAUSED_TEXT="en mission : reprend à son retour";
+// En pause (Idan, 2026-12-01 : « En pause » ; « Une fois reposé ») : parti en mission, ou pas encore reposé (blessé,
+// fatigué), son apprentissage ou son dressage attend ; sa place aussi. {now, planned} : ce qu'on écrit, ou null.
+function campPause(c,m){
+  if(!c||!m) return null;
+  const rested="reposé"+(String(m.sex||"").toLowerCase().startsWith("f")?"e":"");
+  if(campaignRules().awayOf?.(c,m.id)) return {now:`en mission : reprend à son retour, une fois ${rested}`,planned:`entre à son retour de mission, une fois ${rested}`};
+  if(m.recovery) return {now:`au repos : reprend une fois ${rested}`,planned:`entre une fois ${rested}`};
+  return null;
+}
 
 // Le poste d'un bâtiment (Idan, 2026-12-01 : les nominations « dans ma compagnie et dans chaque bâtiment ») : le médecin
 // au Dispensaire, le directeur à l'École, chaque maître au sien (camp-posts.js).

@@ -945,7 +945,7 @@ function missionCampActivity(c){
   const activity=game.campaign&&campaignRules().campActivityOf?campaignRules().campActivityOf(game.campaign,c):null;
   const label=activity&&MISSION_CAMP_ACTIVITY[activity.key];
   if(!label) return null;
-  const tip=activity.chore?"S’il part, sa corvée s’arrête.":"S’il part, son apprentissage l’attend : il reprendra à son retour.";
+  const tip=activity.chore?"S’il part, sa corvée s’arrête.":"S’il part, son apprentissage l’attend : il reprendra à son retour, une fois reposé.";
   return {kind:"busy",label,title:`${activity.reason} ${tip}`};
 }
 // L'état sous le portrait : occupé au camp ; prêt ; fatigué, encore au combat (−20 %) ; ou reposé en route.

@@ -17,6 +17,7 @@ const html=fs.readFileSync(path.join(WEB,"index.html"),"utf8");
 const css=fs.readFileSync(path.join(WEB,"styles.css"),"utf8");
 const js=fs.readFileSync(path.join(WEB,"screen-ui.js"),"utf8");
 const merchantJs=fs.readFileSync(path.join(WEB,"merchant-ui.js"),"utf8");
+const tavernJs=fs.readFileSync(path.join(WEB,"tavern-ui.js"),"utf8");
 const {HUD_BARS}=require("../prototype-web/hud-bars.js");
 const {bottomLayout}=require("../scripts/build-hud-bars.js");
 
@@ -199,6 +200,21 @@ assert.deepEqual(calls,[["scene","mercenaries"],["journal","Destination : Mes me
 calls.length=0;
 open({...button("merchant"),disabled:true});
 assert.deepEqual(calls,[],"un bouton grisé ne fait rien");
+// La Taverne (Idan, 2026-12-01 : « le désactiver uniquement sur la home de la taverne ») : grisée sur son accueil
+// seulement ; depuis Recruter (ou les missions…), son picto ramène à l'accueil.
+Object.assign(body.dataset,{campScene:"tavern",tavernView:"home"});
+mark({body,querySelectorAll:()=>buttons})();
+assert.equal(buttons[2].classes.has("is-current"),true,"accueil de la Taverne : grisée");
+open(buttons[2]);
+assert.deepEqual(calls,[],"rien sur l'accueil de la Taverne");
+body.dataset.tavernView="recruits";
+mark({body,querySelectorAll:()=>buttons})();
+assert.deepEqual([buttons[2].classes.has("is-current"),buttons[2].attrs["aria-current"]||""],[false,""],"Recruter : la Taverne reste cliquable");
+open(buttons[2]);
+assert.deepEqual(calls,[["scene","tavern"],["journal","Destination : tavern."]],"elle ramène à l'accueil de la Taverne");
+calls.length=0;
+Object.assign(body.dataset,{campScene:"quartermaster",tavernView:"home"});
+assert.match(tavernJs,/document\.body\.dataset\.tavernView=view;\n  \/\/ [^\n]*\n  if\(typeof updateCampHomeIcon==="function"\) updateCampHomeIcon\(\);/,"le picto suit la vue de la Taverne");
 // Le Marchand de la barre suit le marchand du jour (merchant-ui.js).
 assert.match(merchantJs,/hudButton\.disabled=!visit;\n  hudButton\.title=visit\?"Marchand : "\+visit\.merchant\.name:"Pas de marchand aujourd’hui";/);
 

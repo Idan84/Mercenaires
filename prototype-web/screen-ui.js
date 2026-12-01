@@ -18,12 +18,15 @@ const CAMP_SCENES=["company","dormitory","memorial","mercenaries","tavern","quar
 const CAMP_SCENES_CLOSED_FROM_OUTSIDE=["mercenaries"];
 
 // Les lieux des barres (Idan, 2026-11-14) : le bouton du lieu où l'on est (le château compris) est marqué ; en bas, il
-// est grisé (« quand on est sur le château, on le grise »).
+// est grisé (« quand on est sur le château, on le grise »). La Taverne (Idan, 2026-12-01 : « le désactiver uniquement sur
+// la home de la taverne ») : grisée seulement sur son accueil ; depuis Recruter, les missions, la Cantine ou la Cave, son
+// picto ramène à l'accueil.
 function updateCampHomeIcon(){
   if(typeof document.querySelectorAll!=="function") return;
   const scene=document.body.dataset.screen==="camp"?document.body.dataset.campScene:"";
+  const tavernHome=scene!=="tavern"||(document.body.dataset.tavernView||"home")==="home";
   for(const button of document.querySelectorAll("#game-hud [data-hud-scene]")){
-    const current=button.dataset.hudScene===scene;
+    const current=button.dataset.hudScene===scene&&tavernHome;
     button.classList.toggle("is-current",current);
     if(current) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
@@ -296,10 +299,14 @@ function renderGameHud(){
   updateHudTalks();
 }
 // Les lieux de la barre du bas (Idan, 2026-11-14) : un clic ouvre le lieu, comme les boutons du château ; la Taverne a son
-// menu (tavern-ui.js). Rien ne se passe sur le lieu où l'on est déjà.
+// menu (tavern-ui.js). Rien ne se passe sur le lieu où l'on est déjà ; dans la Taverne, hors de son accueil, son picto y
+// ramène (Idan, 2026-12-01).
 function openHudScene(button){
   const scene=button.dataset.hudScene;
-  if(button.disabled||document.body.dataset.campScene===scene) return;
+  const here=document.body.dataset.campScene===scene;
+  const tavernHome=scene!=="tavern"||(document.body.dataset.tavernView||"home")==="home";
+  if(button.disabled||(here&&tavernHome)) return;
+  if(here&&typeof showTavernView==="function"){ showTavernView("home"); return; }
   openCampScene(scene);
   gameAction(scene==="home"?"Retour au château.":"Destination : "+(button.dataset.destination||button.textContent.trim())+".");
 }

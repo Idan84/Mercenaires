@@ -667,6 +667,8 @@ function showTavernView(view="home"){
   if(view==="canteen"&&typeof openCanteenChoice==="function") openCanteenChoice(false);
   if(view==="cellar"&&typeof renderCellar==="function") renderCellar();
   document.body.dataset.tavernView=view;
+  // Le picto de la Taverne n'est grisé que sur son accueil (Idan, 2026-12-01 ; screen-ui.js).
+  if(typeof updateCampHomeIcon==="function") updateCampHomeIcon();
 }
 // Bière : 1 PO ; tournée : 1 PO par membre de la compagnie. Le résultat va dans le journal (Idan, 2026-10-21).
 function buyTavernDrink(kind){

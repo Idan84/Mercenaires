@@ -64,9 +64,19 @@ function tamingOf(c,item){
 function tamingOddsText(c,item){
   const rules=tamingRules(),owner=stableRules()?.ownerOf(c,item);
   if(!rules||!owner) return "";
-  const odds=rules.dailyChance(c,{studentId:owner.id,mountId:item.id});
-  return `Chaque jour : ${pct(odds.skill)} % (dressage${odds.trainerBonus?", avec le Dresseur":""})`
-    +(odds.gap?` × ${pct(odds.alignment)} % (alignement, ${odds.gap} cran${odds.gap>1?"s":""} d’écart)`:"")+` = ${pct(odds.chance)} %`;
+  return tamingOddsDetail(rules.dailyChance(c,{studentId:owner.id,mountId:item.id}));
+}
+const tamingOddsDetail=odds=>`Chaque jour : ${pct(odds.skill)} % (dressage${odds.trainerBonus?", avec le Dresseur":""})`
+  +(odds.gap?` × ${pct(odds.alignment)} % (alignement, ${odds.gap} cran${odds.gap>1?"s":""} d’écart)`:"")+` = ${pct(odds.chance)} %`;
+// Avant de la lui donner (Idan, 2026-12-01 : « avant de donner une monture, montrer le taux de réussite de domptage sur
+// une journée. Ça manque ») : sa chance d'un jour, le détail au survol ; ou ce qui l'en empêche. {label, title}.
+function mountOfferOdds(c,m,item){
+  const rules=tamingRules();
+  if(!rules) return {label:"à apprivoiser chez le Dresseur",title:""};
+  if(rules.tooBig(m,item)) return {label:"trop grand pour la monter",title:"Il ne pourra pas l’apprivoiser."};
+  const odds=rules.oddsFor(c,m,item),detail=tamingOddsDetail(odds);
+  const barn=campaignRules().buildingLevel(c,rules.HALL)>0;
+  return {label:`à apprivoiser : ${pct(odds.chance)} % par jour`,title:barn?detail:`${detail}. Il faut d’abord construire la Grange du dresseur.`};
 }
 function tamingLine(c,item){
   const t=tamingOf(c,item);

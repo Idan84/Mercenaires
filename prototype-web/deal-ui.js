@@ -140,7 +140,9 @@ function mountDealMenu(item){
   const members=[...company.roster].sort((a,b)=>(b.id===company.captainId)-(a.id===company.captainId));
   const rows=members.map(m=>{
     const allowed=dealRules().canDeal(game.campaign,m,INV);
-    const choice=allowed.ok?`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${INV}" data-deal-stock="${esc(item.id)}">Inventaire<small>à apprivoiser chez le Dresseur</small></button>`
+    // Sa chance de l'apprivoiser en une journée (stable-ui.js, mountOfferOdds ; Idan, 2026-12-01).
+    const odds=typeof mountOfferOdds==="function"?mountOfferOdds(game.campaign,m,item):{label:"à apprivoiser chez le Dresseur",title:""};
+    const choice=allowed.ok?`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${INV}" data-deal-stock="${esc(item.id)}"${odds.title?` title="${esc(odds.title)}"`:""}>Inventaire<small>${esc(odds.label)}</small></button>`
       :`<small class="deal-menu-note">${esc(allowed.reason)}</small>`;
     return `<div class="deal-member"><b>${esc(m.name)}${m.id===company.captainId?" · capitaine":""}</b>${choice}</div>`;
   }).join("");

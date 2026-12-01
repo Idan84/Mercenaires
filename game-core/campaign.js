@@ -1749,12 +1749,6 @@
       return report;
     }
 
-    function askCandidate(state,mercenaryId,key){
-      const candidate=tavern.findCandidate(state.tavern,mercenaryId);
-      if(!candidate) return {ok:false,reason:"Candidat introuvable."};
-      return tavern.askQuestion(candidate,key,intendantOf(state));
-    }
-
     // Les questions à l'aubergiste (doc 14 §6 bis) : chacune coûte de l'or (tavern.advice.cost), même déjà posée ; la
     // réponse reste figée (tavern.keeperAnswer). compute(draw) : la réponse, estimée avec draw() (±10 %).
     function askTavernkeeper(state,mercenaryId,key,compute){
@@ -1807,7 +1801,6 @@
       askTavernkeeper,
       intendantOf,
       medicOf,medicCareFactor,medicRenown,
-      askCandidate,
       isAvailable,
       fatigueOnArrival,
       applyMissionAftermath,

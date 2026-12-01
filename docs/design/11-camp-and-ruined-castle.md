@@ -19,8 +19,9 @@ l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
 ## 2 — Taverne
 
 Le **cœur du début de partie**, tenue par un **vieux nain caustique** : personnage récurrent et aide volontaire, pas un
-assistant omniprésent ; on vient lui parler quand on veut. On y recrute, on y trouve les missions, on l'améliore (plus
-de candidats, plus de missions), on y achète des renseignements.
+assistant omniprésent ; on vient lui parler quand on veut. On y recrute, on y trouve les missions, on y achète des
+renseignements. Ses places de candidats et de missions suivent la renommée de la compagnie (doc 14 ; Idan, 2026-12-01 :
+plus d'amélioration de la Taverne).
 
 **Interface** (Idan, 2026-11-14) : le décor, en calques d'Idan, a ses zones cliquables : **tableau des primes** (Trouver
 une mission), **menu** (La Cantine), **deux tables de clients** (Recruter), **trappe** (La Cave), **tavernier** (lui

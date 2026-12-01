@@ -2,16 +2,13 @@
 
 // Taverne — recrutement V1 (docs/design/14-tavern-recruitment.md).
 // État pur et sérialisable : la Taverne contient des candidats `Mercenary` persistants,
-// enveloppés avec leur entretien et leur négociation, qui ne polluent pas le mercenaire.
+// enveloppés avec leur négociation, qui ne polluent pas le mercenaire. Les « 3 questions » de l'entretien sont retirées
+// (Idan, 2026-12-01 : « On retire tout ça, c'est vieux ») : l'intendant chiffre un candidat quand on lui parle (steward.js).
 (function(root,factory){
   const api=factory();
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesTavern=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
-  const QUESTIONS_PER_CANDIDATE=3;
-  // §7 sans Intendant : le candidat se survend (PLAYTEST).
-  const BOAST_MIN=1.10,BOAST_MAX=3.00;
-
   function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
 
   function referenceConstant(reference,code,fallback){
@@ -75,7 +72,6 @@
       return {
         mercenary,
         arrivedDay:day,
-        interview:{questionsLeft:QUESTIONS_PER_CANDIDATE,answers:[]},
         negotiation:null
       };
     }
@@ -118,34 +114,6 @@
 
     function findCandidate(tavern,id){
       return tavern.candidates.find(c=>c.mercenary.id===id)||null;
-    }
-
-    function readValue(m,key){
-      return key.split(".").reduce((node,part)=>node?.[part],m);
-    }
-
-    // §7 — Entretien : 3 questions par candidat pour tout son séjour ; une réponse obtenue reste figée.
-    // Avec un Intendant : ±20 % réduit par son Intendance. Sans Intendant : le candidat se survend (×1,10 à ×3,00).
-    function askQuestion(candidate,key,intendant=null){
-      const known=candidate.interview.answers.find(a=>a.key===key);
-      if(known) return {ok:true,answer:known,repeated:true};
-      if(candidate.interview.questionsLeft<=0) return {ok:false,reason:"Plus de question disponible pour ce candidat."};
-      const value=Number(readValue(candidate.mercenary,key));
-      if(!Number.isFinite(value)) return {ok:false,reason:"Valeur inconnue : "+key};
-      let estimate,source;
-      if(intendant){
-        const intendance=clamp(Number(intendant.skills?.camp?.Intendance)||0,0,100);
-        const maxError=0.20*(1-intendance/100);
-        estimate=Math.round(value*uniform(1-maxError,1+maxError));
-        source={type:"intendant",id:intendant.id,name:intendant.name,maxError};
-      }else{
-        estimate=Math.round(value*uniform(BOAST_MIN,BOAST_MAX));
-        source={type:"candidate"};
-      }
-      const answer={key,estimate,source};
-      candidate.interview.answers.push(answer);
-      candidate.interview.questionsLeft-=1;
-      return {ok:true,answer,repeated:false};
     }
 
     // Les questions à l'aubergiste (doc 14 §6 bis et §7 ; Idan, 2026-11-19) : il estime à ±10 % (Rand(0,90 ; 1,10)). Une
@@ -233,7 +201,6 @@
 
     return {
       INITIAL_SLOTS,
-      QUESTIONS_PER_CANDIDATE,
       createTavernState,
       renownLevel,
       slotsFor,
@@ -243,7 +210,6 @@
       fillTavern,
       tavernMorning,
       findCandidate,
-      askQuestion,
       keeperAnswer,
       negotiationState,
       negotiationResistance,

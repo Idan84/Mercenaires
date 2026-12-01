@@ -105,22 +105,12 @@ assert.equal(morning.tavern.arrivals.length,5);
 assert.equal(s2.tavern.candidates.length,5);
 assert.ok(s2.tavern.candidates.every(c=>!old.includes(c.mercenary.id)&&c.arrivedDay===2));
 
-// §7 — Entretien : sans Intendant, le candidat se survend (×1,10 à ×3,00).
-const low=always(0);
-const c1={mercenary:merc(),arrivedDay:1,interview:{questionsLeft:3,answers:[]},negotiation:null};
-assert.equal(low.askQuestion(c1,"stats.Force").answer.estimate,44);
-assert.equal(c1.interview.questionsLeft,2);
-const again=low.askQuestion(c1,"stats.Force");
-assert.equal(again.repeated,true);
-assert.equal(c1.interview.questionsLeft,2,"une réponse déjà obtenue ne coûte rien");
-// Avec un Intendant : ±20 % × (1 − Intendance/100).
-assert.equal(low.askQuestion(c1,"stats.Courage",merc({skills:{camp:{Intendance:0}}})).answer.estimate,40);
-assert.equal(low.askQuestion(c1,"stats.Intelligence",merc({skills:{camp:{Intendance:100}}})).answer.estimate,50);
-assert.equal(c1.interview.questionsLeft,0);
-assert.equal(low.askQuestion(c1,"stats.Volonté").ok,false,"3 questions par candidat");
+// §7 — Les « 3 questions » de l'entretien sont retirées (Idan, 2026-12-01 : « On retire tout ça, c'est vieux »).
+assert.equal(tavern.askQuestion,undefined);
+assert.equal(tavern.QUESTIONS_PER_CANDIDATE,undefined);
 
 // §9 — Négociation.
-function fresh(){ return {mercenary:merc(),arrivedDay:1,interview:{questionsLeft:3,answers:[]},negotiation:null}; }
+function fresh(){ return {mercenary:merc(),arrivedDay:1,negotiation:null}; }
 const nInit=tavern.negotiationState(fresh());
 assert.deepEqual([nInit.salary,nInit.bonus],[50,75]);
 
@@ -161,15 +151,7 @@ const gone=createCampaignRules({generator,tavern:quitter,reference}).offerToCand
 assert.equal(gone.outcome,"left");
 assert.equal(s3.tavern.candidates.length,4,"la place sera remplie le lendemain matin");
 
-// Intendant : un membre de la compagnie (nommé par steward.js) ; sans intendant, le candidat répond lui-même.
-const s5=campaignOf(always(0)).createCampaign({captain,squad});
-const asked=s5.tavern.candidates[0].mercenary.id;
-assert.equal(s5.company.intendantId,null);
-assert.equal(campaignOf(always(0)).askCandidate(s5,asked,"stats.Force").answer.source.type,"candidate");
-s5.company.intendantId=squad[0].id;
-assert.equal(campaignOf(always(0)).askCandidate(s5,asked,"stats.Courage").answer.source.name,squad[0].name);
-s5.company.intendantId=null;
-assert.equal(campaignOf(always(0)).askCandidate(s5,asked,"stats.Volonté").answer.source.type,"candidate");
+assert.equal(campaignOf(always(0)).askCandidate,undefined,"plus de questions chiffrées au candidat");
 
 // §10 — Signature : accord requis, puis place libre au Dortoir.
 const s4=stable.createCampaign({captain,squad});
@@ -209,7 +191,6 @@ const {serializeCampaign,restoreCampaign}=require("../game-core/campaign.js");
 const s6=stable.createCampaign({captain,squad});
 s6.company.intendantId=squad[1].id;
 const kept=s6.tavern.candidates[0];
-stable.askCandidate(s6,kept.mercenary.id,"stats.Force");
 stable.offerToCandidate(s6,kept.mercenary.id,{salary:1,bonus:1});
 stable.advanceTime(s6,2);
 const saved=serializeCampaign(s6,{tavernLog:[{message:"test"}]});
@@ -222,7 +203,6 @@ assert.ok(saved.length<JSON.stringify(s6).length/4,"sauvegarde au moins 4 fois p
 assert.deepEqual(loaded.extra,{tavernLog:[{message:"test"}]});
 assert.equal(stable.intendantOf(loaded.state).id,squad[1].id);
 const reloaded=tavern.findCandidate(loaded.state.tavern,kept.mercenary.id);
-assert.equal(reloaded.interview.questionsLeft,2,"entretien conservé");
 assert.deepEqual(reloaded.negotiation.refused,{salary:1,bonus:1},"négociation conservée");
 stable.advanceTime(loaded.state,1);
 assert.equal(loaded.state.day,4);
@@ -455,7 +435,6 @@ assert.equal(r2.answer,r1.answer,"même réponse");
 assert.equal(sK.company.gold,goldK-2,"chaque question se paie");
 assert.deepEqual(talked.keeperAnswers,{affinity:40},"gardée sur le candidat");
 for(let i=0;i<5;i++) assert.equal(keeperRules.askTavernkeeper(sK,talked.mercenary.id,"title "+i,()=>"Archer").ok,true,"pas de limite de questions");
-assert.equal(talked.interview.questionsLeft,3,"le budget de l'entretien n'est pas touché");
 sK.company.gold=0;
 assert.deepEqual(keeperRules.askTavernkeeper(sK,talked.mercenary.id,"title",()=>"Archer"),{ok:false,reason:"gold",cost:1});
 for(const [low,factor] of [[0,0.9],[0.999,1.1]]){

@@ -166,6 +166,9 @@ durs »). **En V1, la prime est fixe** quelle que soit la mission ; une prime li
   ailleurs.
 - Le **salaire est versé chaque jour**, après la guérison et avant la Taverne. Fatigués : 100 % ; blessés et corvées :
   politique sociale (§7). La prime est payée au retour (doc 10 §8 et §11).
+- **Les rentrées avant les dépenses** (Idan, 2026-12-01 : « fais les rentrées avant les dépenses, c'est plus simple ») :
+  chaque matin, la récompense d'une escouade qui rentre, l'or du Palais des plaisirs et l'acompte des gardes du corps qui
+  partent arrivent avant la paie (salaires et entretien des montures).
 - **Les dettes** (Idan, 2026-11-10 : « on ne passe pas en négatif, on reste à 0 et on a des dettes envers chaque
   mercenaire ») :
   - quand la caisse ne suffit pas (salaires et entretien des montures du matin ; primes), elle est vidée **au prorata**

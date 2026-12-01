@@ -1195,19 +1195,22 @@
       if(progressRules) progressRules.recordAll(rosterOf(state),state.day);
       state.day+=1;
       const recovered=recoverOneDay(state);
+      // Les rentrées avant les dépenses (Idan, 2026-12-01 : « fais les rentrées avant les dépenses, c'est plus simple ») :
+      // la récompense d'une escouade qui rentre, l'or du Palais des plaisirs et l'acompte des gardes du corps qui partent
+      // ce matin arrivent avant la paie.
+      const expeditions=advanceExpeditions(state);
+      const palace=palaceWorkers?palaceWorkers.morning(state):null;
+      payDepartureAdvances(state);
       // Les salaires et l'entretien des montures, chaque matin, sur une même note (les dettes : debts.js).
       const salaries=paySalaries(state,{upkeep:true});
       const stable=stableRules?{...(salaries.stable||{total:0,owed:0,count:0,released:[],debts:[]}),recovered:stableRules.recoverOneDay(state)}:null;
       const tavernReport=tavern.tavernMorning(state.tavern,state.day,candidateFactory(state),tavern.slotsFor?.(companyRenown(state).total));
       const offersLost=expireBoardOffers(state);
-      const expeditions=advanceExpeditions(state);
       const built=advanceConstruction(state);
       const buildings=advanceBuildings(state);
       // La Cabane et ses bûcherons : du bois ; la Guilde et ses mineurs : de la pierre.
       const lumber=lumberjacks?lumberjacks.morning(state):null;
       const mine=miners?miners.morning(state):null;
-      // Le Palais des plaisirs : l'or de la journée.
-      const palace=palaceWorkers?palaceWorkers.morning(state):null;
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.
@@ -1366,16 +1369,23 @@
     }
     // Le matin du départ : contrat en route (« outbound »), garde du corps absent (« away »). L'acompte de la garde du
     // corps arrive ce matin-là (Idan, 2026-11-02 : « On reçoit l'argent le lendemain matin ! »).
-    function departScheduled(state){
-      const departed=[];
+    // L'acompte, avant la paie du matin (les rentrées avant les dépenses) ; departScheduled ne le paie qu'une fois.
+    function payDepartureAdvances(state){
       for(const expedition of expeditionsOf(state)){
         if(expedition.status!=="scheduled"||state.day<expedition.departDay) continue;
-        expedition.status=expedition.kind==="bodyguard"?"away":"outbound";
         // payOnDeparture : les gardes signées avant cette règle ont déjà été payées à la signature (ancienne sauvegarde).
         if(expedition.kind==="bodyguard"&&expedition.payOnDeparture&&!expedition.paid){
           expedition.paid=Number(expedition.offer.payment)||0;
           state.company.gold+=expedition.paid;
         }
+      }
+    }
+    function departScheduled(state){
+      payDepartureAdvances(state);
+      const departed=[];
+      for(const expedition of expeditionsOf(state)){
+        if(expedition.status!=="scheduled"||state.day<expedition.departDay) continue;
+        expedition.status=expedition.kind==="bodyguard"?"away":"outbound";
         departed.push(expedition);
       }
       return departed;

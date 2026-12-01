@@ -106,5 +106,5 @@ const ui2 = fs.readFileSync(path.join(ROOT, "prototype-web/ui.js"), "utf8");
 assert.match(ui2, /const squad=members\.filter\(c=>c!==captain\);/);
 assert.match(ui2, /\$\("initial-squad"\)\.innerHTML=\(captain\?characterRow\(captain,true\):""\)\+sortMercenaryRoster\(squad\)/);
 // L'intendant, le médecin et les maîtres partent en mission (Idan, 2026-12-01).
-assert.match(fs.readFileSync(path.join(ROOT, "prototype-web/mission.js"), "utf8"), /const eligible=allCharacters\(\)\.filter\(c=>!away\(c\)&&!studying\(c\)\);/);
+assert.match(fs.readFileSync(path.join(ROOT, "prototype-web/mission.js"), "utf8"), /const eligible=allCharacters\(\)\.filter\(c=>!away\(c\)&&!blocked\(c\)\);/);
 console.log("Intendant, interface : panneau, nommer, répondre, évaluer, retirer le poste, missions — OK");

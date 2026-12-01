@@ -71,6 +71,8 @@ assert.equal(dungeon.jail(state,steward.id).reason,"Il est déjà au cachot.");
 const salary=m=>Number(m.contract?.dailySalary)||0;
 assert.equal(rules.payroll(state),payroll-salary(steward)-salary(worker)-salary(student));
 assert.equal(rules.studyBusy(state,steward),"Il est au cachot.");
+// Seul le Cachot retient un mercenaire au départ d'une mission (Idan, 2026-12-01).
+assert.equal(rules.missionBlocker(state,steward),"Il est au cachot.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 assert.equal(rules.departExpedition(state,[captain.id,steward.id]).reason,"Il est au cachot.");
 state.missionBoard=null;

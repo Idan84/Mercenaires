@@ -9,7 +9,8 @@
 // bien » ; « Oui Go ! ») :
 // - Places : 1 par niveau du bâtiment (camp.<course>.workers_per_level), prises tant qu'il y reste.
 // - On l'envoie aujourd'hui : il commence demain matin, puis chaque jour jusqu'à ce qu'on le retire ; retiré, il est libre
-//   le lendemain. Une seule corvée à la fois ; ni mission, ni garde du corps, ni entraînement libre, ni apprentissage.
+//   le lendemain. Une seule corvée à la fois ; ni entraînement libre, ni apprentissage ; parti en mission, sa corvée
+//   s'arrête (campaign.js, departScheduled ; Idan, 2026-12-01).
 // - Il peut refuser : chance d'accepter = 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine − 30
 //   (camp.lumber.offer_offset) + l'appui de l'intendant ; une relance après un refus (persuasion.js) : Intimider
 //   (+ Intimidation du capitaine) ou Convaincre (+ Charisme ÷ 2) ; puis c'est non pour aujourd'hui. Le capitaine, sans test.

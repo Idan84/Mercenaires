@@ -227,6 +227,10 @@ function openBuildingPage(code){
   openCampScene("building");
   if(typeof gameAction==="function") gameAction("Destination : "+row.nom+".");
 }
+// Parti en mission (Idan, 2026-12-01 : « En pause ») : son apprentissage ou son dressage attend son retour.
+function campPaused(c,m){ return Boolean(c&&m&&campaignRules().awayOf?.(c,m.id)); }
+const CAMP_PAUSED_TEXT="en mission : reprend à son retour";
+
 // Le poste d'un bâtiment (Idan, 2026-12-01 : les nominations « dans ma compagnie et dans chaque bâtiment ») : le médecin
 // au Dispensaire, le directeur à l'École, chaque maître au sien (camp-posts.js).
 function buildingPost(code){

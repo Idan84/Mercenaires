@@ -13,8 +13,8 @@
 // - La monture : un objet « mount » à lui (stables.js), qu'il n'a pas encore apprivoisé (item.tamedBy). Il faut la Grange,
 //   et pouvoir la monter (Idan, 2026-11-07 : « un ogre ne peut pas monter sur un cheval » : sa taille, ses places au
 //   dortoir, sous le gabarit de la monture) ; un compagnon (le loup, mounts.json compagnon), tout le monde.
-// - Au jour J, on organise J+1 : il entre à la Grange le lendemain matin (on peut annuler d'ici là), et reste au camp (ni
-//   mission, ni garde du corps, ni entraînement, ni autre apprentissage) jusqu'à la fin. Pas de test pour qu'il y aille : il
+// - Au jour J, on organise J+1 : il entre à la Grange le lendemain matin (on peut annuler d'ici là) ; ni entraînement ni
+//   autre apprentissage jusqu'à la fin ; parti en mission, en pause (Idan, 2026-12-01). Pas de test pour qu'il y aille : il
 //   a déjà accepté la monture.
 // - Chaque matin (le premier test le matin suivant son entrée), deux tests, à réussir le même jour :
 //   1. X = moyenne (Intelligence, Charisme, Intimidation, Compagnon animal, la famille de la monture : Équidés…) + bonus du
@@ -140,6 +140,8 @@
       for(const taming of [...list]){
         const m=memberOf(state,taming.studentId),item=mountOf(m,taming.mountId);
         if(!m||!item||item.tamedBy===m.id){ list.splice(list.indexOf(taming),1); if(m) dropped.push({taming,mercenary:m}); continue; }
+        // Parti en mission (Idan, 2026-12-01) : en pause ; il reprend à son retour, sa place l'attend.
+        if(camp.awayOf?.(state,m.id)) continue;
         if(isPlanned(taming)){
           if(state.day<Number(taming.startDay)) continue;
           taming.status="active";

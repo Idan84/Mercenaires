@@ -39,9 +39,12 @@ function aptitudeStudyHtml(c,course="armor"){
     if(!m) return "";
     const planned=rules.isPlanned(study);
     const chance=planned?0:Math.round(rules.dailyChance(c,study).chance);
+    // Parti en mission (Idan, 2026-12-01) : en pause.
+    const paused=typeof campPaused==="function"&&campPaused(c,m);
     return `<div class="study-row">
         <div class="building-info"><strong>${esc(m.name)}</strong>${planned
-          ?`<span>${esc(ui.row(study.type))} · entre demain matin</span>`
+          ?`<span>${esc(ui.row(study.type))} · ${paused?"entre à son retour de mission":"entre demain matin"}</span>`
+          :paused?`<span>${esc(ui.row(study.type))} · ${CAMP_PAUSED_TEXT}</span>`
           :`<span title="Chance de savoir demain matin : ${fmt(chance)} %">${esc(ui.row(study.type))} · jour ${fmt(study.days+1)}</span>`}</div>
         <div class="study-actions">${planned
           ?`<button type="button" class="secondary"${attr} data-armor-stop="${esc(study.id)}">Annuler</button>`

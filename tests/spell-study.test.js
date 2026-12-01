@@ -223,6 +223,41 @@ assert.deepEqual([stopped.ok,stopped.affinityDelta,other.affinityAcquired-before
 assert.ok(!state.company.stock.includes(third)&&!(other.spells||[]).length,"manuel perdu, rien d'acquis");
 assert.equal(other.history.log.at(-1).kind,"study_stopped");
 
+// Parti en mission (Idan, 2026-12-01 : « En pause ») : inscrit, il n'entre pas ; entré, il ne passe pas de test ; sa place
+// l'attend ; il reprend à son retour, là où il en était. Un professeur parti n'aide pas.
+{
+  const gone=new Set();
+  const paused=createSpellStudyRules({reference,random:()=>dice.length?dice.shift():0.5,affinity,progression,camp:{roomOfSchool,
+    buildingLevel:rules.buildingLevel,buildingPlaces:rules.buildingPlaces,expeditionOf:rules.expeditionOf,awayOf:(s,id)=>gone.has(id)?{status:"outbound"}:null,
+    directorOf:()=>null}});
+  const fourthBook=manual();
+  neutral(other); other.skills.magic.Feu=80;
+  dice=[0];
+  assert.equal(paused.offer(state,other.id,fourthBook.id).accepted,true);
+  const own=paused.studyOf(state,other.id);
+  gone.add(other.id);
+  state.day+=1; dice=[0];
+  assert.deepEqual([paused.advance(state).started.length,own.status],[0,"planned"],"parti : il n'entre pas");
+  assert.equal(paused.learnersIn(state,own.room),1,"sa place l'attend");
+  gone.delete(other.id);
+  state.day+=1;
+  assert.deepEqual([paused.advance(state).started.length,own.status,own.startDay],[1,"active",state.day],"rentré, il entre");
+  gone.add(other.id);
+  state.day+=1; dice=[0];
+  const away=paused.advance(state);
+  assert.deepEqual([away.tested.length,away.learned.length,own.days],[0,0,0],"en mission : pas de test");
+  gone.delete(other.id);
+  // Un professeur en mission n'aide pas.
+  own.teacherId=teacher.id; own.teacherFrom=0; own.teacherStarted=true;
+  const withTeacher=paused.dailyChance(state,own,state.day+1).teacherBonus;
+  gone.add(teacher.id);
+  assert.ok(withTeacher>0&&paused.dailyChance(state,own,state.day+1).teacherBonus===0,"professeur parti : pas d'aide");
+  gone.delete(teacher.id);
+  state.day+=1; dice=[0.99];
+  assert.deepEqual([paused.advance(state).tested.length,own.days],[1,1],"rentré, il reprend");
+  paused.stop(state,own.id);
+}
+
 // Dans la campagne : l'élève et le professeur restent au camp ; la place est prise avant l'entraînement libre.
 const campaignStudy=rules.spellStudy;
 assert.ok(campaignStudy,"la campagne a ses règles d'apprentissage");
@@ -232,9 +267,10 @@ let accepted2=null;
 for(let i=0;i<40&&!accepted2?.accepted;i++){ state.day+=1; accepted2=campaignStudy.offer(state,fourth.id,fourthBook.id); }
 assert.equal(accepted2.accepted,true);
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.deepEqual(rules.departExpedition(state,[fourth.id,fifth.id]),{ok:false,reason:"Il entre à l’École de magie demain matin."});
+// Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
+{ const leaving=rules.departExpedition(state,[fourth.id,fifth.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
-assert.equal(rules.canGuard(state,fourth,{level:1}).reason,"Il entre à l’École de magie demain matin.");
+assert.equal(rules.missionBlocker(state,fourth),null,"rien ne le retient, garde du corps comprise (canGuard)");
 const restored=restoreCampaign(serializeCampaign(state)).state;
 assert.equal(restored.company.camp.studies.length,1);
 fourth.stats.Intelligence=1; fourth.skills.magic.Feu=1;
@@ -254,7 +290,15 @@ const at=src=>page.indexOf(`<script src="${src}"></script>`);
 assert.ok(at("/core/spell-manuals.js")>0&&at("/core/spell-manuals.js")<at("/core/spell-study.js")&&at("/core/spell-study.js")<at("/core/campaign.js"));
 assert.ok(at("spell-study-ui.js")>0);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/if\(typeof logSpellStudy==="function"\) logSpellStudy\(report\.study\);/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"),/const eligible=allCharacters\(\)\.filter\(c=>!away\(c\)&&!studying\(c\)\);/);
+// Occupé au camp, il part quand même ; seul le Cachot le retient (Idan, 2026-12-01).
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"),/const eligible=allCharacters\(\)\.filter\(c=>!away\(c\)&&!blocked\(c\)\);/);
+// Son cartouche dit où il est, le survol ce que devient son activité ; à l'École, « en pause » pendant la mission.
+const missionUi=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
+assert.match(missionUi,/const MISSION_CAMP_ACTIVITY=\{spell:"À l’École",armor:"À l’Académie",poison:"Au Labo",taming:"Au dressage",\s*lumber:"À la Cabane",mine:"À la Guilde",palace:"Au Palais"\};/);
+assert.match(missionUi,/S’il part, son apprentissage l’attend : il reprendra à son retour\./);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/const CAMP_PAUSED_TEXT="en mission : reprend à son retour";/);
+for(const file of ["spell-study-ui.js","armor-study-ui.js","stable-ui.js"])
+  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web",file),"utf8"),/campPaused\((c|game\.campaign),(m|c)\)/,file);
 const copy=reference.spellStudyDialogue;
 for(const kind of ["offer","teacher"]) for(const mood of ["accepted","refused"]) assert.ok(copy[kind][mood].length>=3,`${kind} ${mood}`);
 const events=reference.characterSheetCopy.history.events;
@@ -286,4 +330,4 @@ assert.match(list,/data-study-stop="[^"]+" title="Le manuel est perdu et rien n�
 ui.logSpellStudy({learned:[{mercenary:{name:"Aldric"},teacher:{name:"Brune"},study:{spellName:"Boule de feu"},level:19,days:3}]});
 assert.deepEqual(log.at(-1),{message:"Aldric connaît désormais Boule de feu (niveau 19), après 3 jours, avec Brune.",kind:"turn"});
 
-console.log("Apprentissage d'un sort : manuel et salle, conviction, test du jour, professeur, niveau transmis, affinité, au camp jusqu'à la fin — OK");
+console.log("Apprentissage d'un sort : manuel et salle, conviction, test du jour, professeur, niveau transmis, affinité, en pause pendant une mission — OK");

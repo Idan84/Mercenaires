@@ -857,24 +857,24 @@
     const agenda=Agenda?Agenda.createAgenda():null;
     const elsewhere=key=>(state,id)=>agenda?agenda.elsewhere(key,state,id):null;
     // Apprentissage des sorts (Idan, 2026-11-02 ; règles : spell-study.js) : l'élève prend une place dans la salle de
-    // l'école du sort, avant l'entraînement libre ; élève et professeur restent au camp jusqu'à la fin.
+    // l'école du sort, avant l'entraînement libre ; parti en mission, l'élève est en pause (Idan, 2026-12-01).
     const spellStudy=Study?Study.createSpellStudyRules({reference,random,affinity,progression,camp:{
       roomOfSchool:school=>{
         const row=[...CAMP_BUILDINGS.values()].find(r=>r.requiert===SCHOOL_HALL&&r.ecole===school);
         return row?{code:row.code,name:row.nom}:null;
       },
-      buildingLevel,buildingPlaces,directorOf,expeditionOf,busyElsewhere:elsewhere("spell")}}):null;
+      buildingLevel,buildingPlaces,directorOf,expeditionOf,awayOf:(state,id)=>awayOf(state,id),busyElsewhere:elsewhere("spell")}}):null;
     // Apprendre un port d'armure à l'Académie, l'Empoisonnement des armes au Labo d'alchimie (Idan, 2026-11-03 ; règles :
-    // armor-study.js) : une place de la salle principale, avant l'entraînement libre ; l'élève reste au camp jusqu'à la fin.
+    // armor-study.js) : une place de la salle principale, avant l'entraînement libre ; en mission, en pause.
     const holderOfPost=key=>state=>Posts?Posts.holderOf(state,Posts.postByKey(key)):null;
     const aptitudeRules=(course,masterKey)=>ArmorStudy?ArmorStudy.createAptitudeStudyRules({reference,random,affinity,progression,course,camp:{
-      buildingLevel,buildingPlaces,expeditionOf,masterOf:holderOfPost(masterKey),busyElsewhere:elsewhere(course)}}):null;
+      buildingLevel,buildingPlaces,expeditionOf,awayOf:(state,id)=>awayOf(state,id),masterOf:holderOfPost(masterKey),busyElsewhere:elsewhere(course)}}):null;
     const armorStudy=aptitudeRules("armor","veteran");
     const poisonStudy=aptitudeRules("poison","alchemist");
-    // Apprivoiser une monture à la Grange du dresseur (Idan, 2026-11-07 ; règles : taming.js) : le Dresseur aide ; l'élève
-    // reste au camp jusqu'à la fin.
+    // Apprivoiser une monture à la Grange du dresseur (Idan, 2026-11-07 ; règles : taming.js) : le Dresseur aide ; parti en
+    // mission, l'élève est en pause (Idan, 2026-12-01).
     const tamingRules=Taming?Taming.createTamingRules({reference,random,progression,camp:{
-      buildingLevel,expeditionOf,trainerOf:holderOfPost("trainer"),busyElsewhere:elsewhere("taming")}}):null;
+      buildingLevel,expeditionOf,awayOf:(state,id)=>awayOf(state,id),trainerOf:holderOfPost("trainer"),busyElsewhere:elsewhere("taming")}}):null;
     // Cabane du bûcheron (Idan, 2026-11-03) et Guilde des mineurs (Idan, 2026-11-04) (règles : lumber.js) : les bûcherons et
     // les mineurs du jour, retenus au camp toute la journée ; le bois et la pierre de la journée (Idan, 2026-11-18).
     const campWorkRules=course=>Lumber?Lumber.createLumberRules({reference,random,affinity,course,camp:{
@@ -1083,6 +1083,17 @@
     // Ce qui le retient demain (mission, garde du corps : au jour J, on organise J+1) ; une corvée, tant qu'on ne l'a pas
     // retiré (Idan, 2026-11-04).
     const studyBusy=(state,m)=>m&&agenda?agenda.tomorrowReason(state,m.id):null;
+    // Partir en mission malgré une activité au camp (Idan, 2026-12-01 : « les mecs qui sont en entraînement, en domptage,
+    // bref qui sont au camp, faut qu'ils puissent partir le lendemain sans les retirer » ; « En pause ») : un apprentissage
+    // ou un dressage attend son retour (spell-study.js, armor-study.js, taming.js), une corvée s'arrête au départ
+    // (departScheduled). Seul le Cachot retient un mercenaire.
+    const CHORE_RULES=()=>({lumber:lumberjacks,mine:miners,palace:palaceWorkers});
+    function missionBlocker(state,m){ return m&&dungeonRules?dungeonRules.busyReason(state,m.id)||null:null; }
+    // Son activité au camp, pour le cartouche de l'écran de mission : {key, reason, chore} ou null.
+    function campActivityOf(state,m){
+      const entry=m&&agenda?agenda.entryOf(state,m.id):null;
+      return entry?{...entry,chore:entry.key in CHORE_RULES()}:null;
+    }
     // L'entraînement libre du jour : tout ce qui le retient, corvée du jour comprise.
     function trainingAvailable(state,m){ return Boolean(m)&&!m.recovery&&!expeditionOf(state,m.id)&&!(agenda&&agenda.reason(state,m.id)); }
     // Le choix du joueur pour le capitaine : une salle ou une aile construite, de n'importe quel bâtiment d'entraînement, ou
@@ -1395,6 +1406,10 @@
       for(const expedition of expeditionsOf(state)){
         if(expedition.status!=="scheduled"||state.day<expedition.departDay) continue;
         expedition.status=expedition.kind==="bodyguard"?"away":"outbound";
+        // Sa corvée s'arrête (Idan, 2026-12-01) ; ses apprentissages attendent son retour.
+        expedition.choresStopped=[];
+        for(const id of expedition.memberIds) for(const [course,rules] of Object.entries(CHORE_RULES()))
+          if(rules?.withdraw(state,id).ok) expedition.choresStopped.push({id,course});
         departed.push(expedition);
       }
       return departed;
@@ -1424,8 +1439,8 @@
       const wounded=rosterOf(state).find(m=>ids.includes(m.id)&&m.recovery?.kind==="wounded");
       const she=String(wounded?.sex||"").toLowerCase().startsWith("f");
       if(wounded) return {ok:false,reason:wounded.name+(she?" est blessée : elle":" est blessé : il")+" doit d’abord guérir."};
-      const studying=ids.map(id=>studyBusy(state,{id})).find(Boolean);
-      if(studying) return {ok:false,reason:studying};
+      const blocked=ids.map(id=>missionBlocker(state,{id})).find(Boolean);
+      if(blocked) return {ok:false,reason:blocked};
       // Départ le lendemain matin, puis les jours de marche.
       const expedition={id:offer.id,offer,memberIds:ids,signedDay:state.day,departDay:state.day+1,arriveDay:state.day+1+offer.distance,status:"scheduled"};
       expeditionsOf(state).push(expedition);
@@ -1513,7 +1528,7 @@
     function canGuard(state,m,offer=boardOffer(state,{kind:"bodyguard"})){
       if(!m||!offer) return {ok:false,reason:"Aucune offre."};
       if(m.id===state.company.captainId) return {ok:false,reason:"Le capitaine reste à la compagnie."};
-      if(studyBusy(state,m)) return {ok:false,reason:studyBusy(state,m)};
+      if(missionBlocker(state,m)) return {ok:false,reason:missionBlocker(state,m)};
       if(!isAvailable(m,state)) return {ok:false,reason:m.recovery?"Il doit d’abord se remettre.":busyReason(state,m.id)};
       if(bodyguard.levelOf(m.reputation)<offer.level) return {ok:false,reason:"Réputation trop faible."};
       return {ok:true};
@@ -1766,6 +1781,7 @@
       tavernSlots:state=>boardOf(state).slots,
       expeditionOf,
       awayOf,
+      missionBlocker,campActivityOf,
       busyReason,
       departScheduled,
       canAdvanceDay,

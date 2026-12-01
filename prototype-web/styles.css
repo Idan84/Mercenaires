@@ -3271,6 +3271,8 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .mission-pick-state--ready{color:#41602a}
 .mission-pick-state--tired{color:#9a2a20;font-style:italic}
 .mission-pick-state--rested{color:#55602c;font-style:italic;font-weight:500}
+/* Occupé au camp (Idan, 2026-12-01) : il peut partir ; le survol dit ce que devient son activité. */
+.mission-pick-state--busy{color:#6b4a1f;font-style:italic;cursor:help}
 .mission-roster-empty{grid-column:1 / -1;margin:24px 0;font:italic 500 19px/1.3 var(--police-texte);text-align:center;color:var(--encre-secondaire)}
 .mission-choice-error{margin:6px 0 0;font:italic 500 18px/1.3 var(--police-texte);text-align:center;color:var(--bordeaux)}
 .mission-choice-error:empty{display:none}

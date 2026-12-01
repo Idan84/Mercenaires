@@ -68,7 +68,8 @@ assert.equal(mine.canSend(state,first).reason,"Il travaille déjà à la mine.")
 assert.equal(lumber.canSend(state,first).reason,"Il descend à la mine demain matin.");
 assert.equal(rules.studyBusy(state,first),"Il descend à la mine demain matin.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.equal(rules.departExpedition(state,[first.id,third.id]).reason,"Il descend à la mine demain matin.");
+// Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
+{ const leaving=rules.departExpedition(state,[first.id,third.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
 dice=[0];
 assert.equal(lumber.send(state,third.id).accepted,true);

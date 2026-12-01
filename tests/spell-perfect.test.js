@@ -69,7 +69,8 @@ assert.ok(state.company.stock.includes(book),"annulé : le manuel revient");
 assert.equal(study.perfect(state,mage.id,book.id).ok,true);
 assert.equal(study.canTeach(state,study.studyOf(state,mage.id),other).reason,"Pas de professeur pour perfectionner un sort.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.deepEqual(rules.departExpedition(state,[mage.id,other.id]),{ok:false,reason:"Il entre à l’École de magie demain matin."});
+// Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
+{ const leaving=rules.departExpedition(state,[mage.id,other.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
 // Le capitaine aussi, sans test (il connaît le sort).
 captain.spells=[{code:fireball.code,name:fireball.nom,school:"Feu",mastery:5}];

@@ -278,7 +278,8 @@ l'**apprentissage des armures** (ci-dessous).
 - **le convaincre**, comme pour un sort : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine** + l'appui
   de l'intendant (50 % à affinité 0) ; une tentative par jour ; le capitaine sans test ;
 - il entre le lendemain matin (annulable d'ici là), prend **une place de la salle principale** avant l'entraînement
-  libre et reste au camp, sans autre activité, jusqu'à ce qu'il sache ;
+  libre et n'a pas d'autre activité jusqu'à ce qu'il sache (une mission le met en pause : voir « Partir en mission »,
+  §16) ;
 - **chaque matin** : chance = **100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau de l'Académie)**, au plus 95 %, **X =
   (Force + Endurance) / 2 − 10 par cran** (0 légère, 10 intermédiaire, 20 lourde) **+ Transmission du Vétéran / 5** s'il
   a lui-même ce port ; réussi : ce port et ceux d'en dessous. Moyen (Force 54, Endurance 59), Académie 1 : légère 11 %
@@ -312,7 +313,7 @@ rampe aussi. ») ; apprises avec l'**Intelligence**. Les **potions** (préparati
 la fabrication, qui fera monter l'Alchimie.
 
 **Apprendre l'Empoisonnement des armes au Labo** : comme un port d'armure à l'Académie (même conviction, entrée le
-lendemain matin, une place de l'Alambic, au camp jusqu'à la fin, même affinité, rien d'acquis s'il sort). Chaque matin,
+lendemain matin, une place de l'Alambic, pas d'autre activité jusqu'à la fin, même affinité, rien d'acquis s'il sort). Chaque matin,
 chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau du Labo), au plus 95 %, **X = (Intelligence + Dextérité) /
 2 + Résistance au poison + Transmission de l'Alchimiste / 5** s'il a lui-même l'aptitude (la Dextérité « pour pas en
 mettre partout ! »). Labo 1 : ~13 jours pour les 10 % les moins doués, ~7 en médiane (~5 avec un Alchimiste à 48), ~3
@@ -323,8 +324,8 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 2026-11-04) :
 
 - **1 par niveau** de la Cabane. Envoyé au jour J, il commence le lendemain matin et continue chaque jour **jusqu'à ce
-  qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni mission, ni garde du corps, ni
-  entraînement libre, ni apprentissage. Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé.
+  qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni entraînement libre, ni apprentissage ;
+  s'il part en mission, sa corvée s'arrête (Idan, 2026-12-01 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé.
 - **Il peut refuser** : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine − 30** + l'appui de
   l'intendant ; ~25 % à affinité 0, 45 % à 50, 69 % à 100 ; puis **une relance** (ci-dessous). Le capitaine accepte
   toujours.
@@ -459,8 +460,8 @@ recul des autres familles. Le Dresseur gagne 5 XP de Transmission du savoir par 
   taille, les places du dortoir de son peuple, sous le gabarit de la monture). Un compagnon (le loup) s'apprivoise par
   tout le monde : qui ne peut pas le monter l'emmène à pied (doc 04). Il faut la Grange. **Par monture**, pas par
   catégorie : s'il perd un cheval, il doit en apprivoiser un autre.
-- **Quand** : il entre à la Grange le lendemain matin (annulable d'ici là) et reste au camp jusqu'à la fin (ni mission,
-  ni autre apprentissage, ni corvée). Une monture à la fois.
+- **Quand** : il entre à la Grange le lendemain matin (annulable d'ici là) ; ni autre apprentissage ni corvée jusqu'à la
+  fin ; une mission le met en pause (§16). Une monture à la fois.
 - **Chaque matin**, dès le matin qui suit son entrée, deux tests à réussir le même jour :
   1. **Dressage** : X = moyenne de ses Intelligence, Charisme, Intimidation, Compagnon animal et compétence de la
      famille de la monture (Équidés…) + **bonus du Dresseur** (s'il n'est pas l'élève) = (Compagnon animal +
@@ -667,6 +668,16 @@ Alchimiste, Maître des plaisirs, Dresseur) partent en contrat et en garde du co
   (le bloquer serait « trop restrictif ») ;
 - ils **dorment au dortoir** (« On va les laisser en dortoir. J'ai trop de places actuellement ») ; seul le capitaine
   n'y prend pas de place.
+
+**Occupé au camp, il part quand même** (Idan, 2026-12-01 : « les mecs qui sont en entraînement, en domptage, bref qui
+sont au camp, faut qu'ils puissent partir le lendemain sans les retirer pour lancer la mission » ; « On a le petit
+cartouche qui permet justement de choisir ») : sur l'écran de mission, son cartouche dit où il est (« À l'École », « Au
+dressage », « À la Cabane »…), le survol ce que devient son activité. Seul le **Cachot** retient un mercenaire.
+
+- **Apprentissage** (sort, port d'armure, empoisonnement, perfectionner) et **dressage** : **en pause** ; il reprend à son
+  retour, là où il en était ; sa place l'attend. Inscrit pour le lendemain, il entre à son retour. Un **professeur** parti
+  n'aide pas l'élève tant qu'il n'est pas rentré ; le directeur et les maîtres, à leur poste, aident toujours.
+- **Corvée** (Cabane, Guilde, Palais) : elle **s'arrête** le matin du départ, sans perte ; il faudra le renvoyer.
 
 - **Évaluer les candidats de la Taverne** : comme le tavernier (candidat → catégorie → caractéristique), mais il répond
   par un chiffre, à ±20 % × (1 − Intendance/100) près (doc 14 §7) ; gratuit, et la réponse ne change pas si l'on repose

@@ -8,14 +8,14 @@
 // - Conviction, comme pour l'équipement : chance = 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine
 //   + 0,5 × (école du sort − 50) + l'appui de l'intendant (0,2 × Intendance + 0,25 × affinité envers lui) ; une
 //   tentative par jour ; le capitaine apprend sans test. Accord : le manuel est détruit, il prend une place dans la salle
-//   de l'école du sort et ne part plus en mission jusqu'à la fin.
+//   de l'école du sort jusqu'à la fin ; parti en mission, son apprentissage attend son retour (Idan, 2026-12-01).
 // - Chaque matin : chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau de la salle), au plus 95 %, avec
 //   X = (Intelligence + école du sort) / 2 + (école du directeur + sa Transmission du savoir) / 10 + Transmission du
 //   professeur / 5. Réussi : il connaît le sort au niveau de la salle (1 à 10) ou, avec un professeur, au niveau du sort
 //   chez le professeur × sa Transmission / 100 s'il est plus haut (sans plafond depuis le 2026-11-06).
 // - Professeur : il connaît le sort ; il accepte selon 10 + 80 / (1 + e^(−Δ/20)), Δ = (son affinité avec le capitaine
-//   + son affinité envers l'élève) / 2 ; le capitaine enseigne sans test ; il reste au camp jusqu'à la fin (on peut le
-//   libérer) ; +5 XP de Transmission du savoir par jour d'enseignement.
+//   + son affinité envers l'élève) / 2 ; le capitaine enseigne sans test ; il enseigne jusqu'à la fin (on peut le
+//   libérer ; parti en mission, il n'aide pas) ; +5 XP de Transmission du savoir par jour d'enseignement.
 // - Sortir avant la fin : le manuel est perdu, rien n'est acquis.
 // - Affinité avec le capitaine : l'élève +5 s'il accepte, −2 s'il refuse, +10 quand il connaît le sort, −10 si on le
 //   fait sortir ; le professeur +3 s'il accepte, −2 s'il refuse, +5 quand l'élève connaît le sort, −3 si on le libère.
@@ -97,8 +97,12 @@
     const isPerfect=study=>study?.kind==="perfect";
     // Inscrit pour le lendemain matin, pas encore entré à l'École.
     const isPlanned=study=>study?.status==="planned";
-    // Le professeur compte pour le test du matin testDay s'il enseignait la veille (accepté avant testDay − 1).
-    const teacherCounts=(study,testDay)=>study.teacherId!=null&&!(Number(study.teacherFrom)>=testDay);
+    // Parti en mission (Idan, 2026-12-01 : son apprentissage « en pause ») : il reprend à son retour, là où il en était ;
+    // sa place l'attend. Un professeur parti n'aide pas l'élève tant qu'il n'est pas rentré.
+    const awayOf=(state,id)=>id!=null&&camp?.awayOf?camp.awayOf(state,id):null;
+    // Le professeur compte pour le test du matin testDay s'il enseignait la veille (accepté avant testDay − 1) et qu'il est
+    // au camp.
+    const teacherCounts=(state,study,testDay)=>study.teacherId!=null&&!(Number(study.teacherFrom)>=testDay)&&!awayOf(state,study.teacherId);
     // Retenu ailleurs au camp (une armure à l'Académie) : la raison, ou null.
     const elsewhere=(state,mercenaryId)=>camp?.busyElsewhere?.(state,mercenaryId)||null;
     function busyReason(state,mercenaryId){
@@ -238,7 +242,7 @@
     function dailyChance(state,study,testDay=state.day+1){
       const m=memberOf(state,study.studentId);
       const director=camp.directorOf(state);
-      const teacher=teacherCounts(study,testDay)?memberOf(state,study.teacherId):null;
+      const teacher=teacherCounts(state,study,testDay)?memberOf(state,study.teacherId):null;
       const base=(stat(m,"Intelligence")+schoolOf(m,study.school))/2;
       const directorBonus=director?(schoolOf(director,study.school)+transmissionOf(director))/C.directorDivisor:0;
       const teacherBonus=teacher?transmissionOf(teacher)/C.teacherDivisor:0;
@@ -250,7 +254,7 @@
     // Le niveau du sort à la sortie : celui de la salle, ou celui du professeur × sa Transmission / 100 s'il est plus haut.
     function learnedLevel(state,study,testDay=state.day+1){
       const roomLevel=Math.max(1,camp.buildingLevel(state,study.room));
-      const teacher=teacherCounts(study,testDay)?memberOf(state,study.teacherId):null;
+      const teacher=teacherCounts(state,study,testDay)?memberOf(state,study.teacherId):null;
       const known=teacher?(teacher.spells||[]).find(s=>s.code===study.spellCode):null;
       const taught=known?Math.round((Number(known.mastery)||0)*transmissionOf(teacher)/C.transmissionDivisor):0;
       return Math.max(1,roomLevel,taught);
@@ -269,6 +273,8 @@
       for(const study of [...studies]){
         const m=memberOf(state,study.studentId);
         if(!m){ studies.splice(studies.indexOf(study),1); continue; }
+        // En mission : en pause, rien ne bouge (il entrera, ou reprendra, à son retour).
+        if(awayOf(state,m.id)) continue;
         // Inscrit la veille : il entre ce matin ; le manuel est détruit, l'affinité tombe ; premier test demain.
         if(isPlanned(study)){
           if(state.day<Number(study.startDay)) continue;
@@ -294,7 +300,7 @@
         }
         if(study.teacherId!=null&&!memberOf(state,study.teacherId)) study.teacherId=null;
         // Le professeur de la veille compte pour ce test ; celui accepté hier commence aujourd'hui (+3 d'affinité).
-        const teacher=teacherCounts(study,state.day)?memberOf(state,study.teacherId):null;
+        const teacher=teacherCounts(state,study,state.day)?memberOf(state,study.teacherId):null;
         if(study.teacherId!=null&&study.teacherStarted===false&&!(Number(study.teacherFrom)>state.day)){
           study.teacherStarted=true;
           shiftAffinity(state,memberOf(state,study.teacherId),C.affinity.teacherAccept*(persuasion?persuasion.gainFactor(study.teacherApproach):1));
@@ -315,7 +321,7 @@
         learned.push({study,mercenary:m,teacher,level,days:study.days,affinityDelta,teacherDelta});
       }
       // Le directeur compte les élèves qui ont passé la veille à l'École.
-      const learners=studies.filter(s=>!isPlanned(s)&&!started.some(x=>x.study===s)).length+learned.length+perfected.length;
+      const learners=studies.filter(s=>!isPlanned(s)&&!started.some(x=>x.study===s)&&!awayOf(state,s.studentId)).length+learned.length+perfected.length;
       const directorXp=director&&learners?C.directorXp*learners:0;
       if(director&&progression&&directorXp>0) progression.apply(director,{skills:{camp:{[TRANSMISSION]:directorXp}}});
       return {learned,tested,perfected,started,directorXp};

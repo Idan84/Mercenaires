@@ -144,10 +144,12 @@ function studyListHtml(c){
     const room=campaignRules().campBuildingRow(study.room);
     // Au jour J, on organise J+1 : inscrit pour demain, on peut encore annuler (le manuel revient).
     const planned=rules.isPlanned(study);
+    // Parti en mission (Idan, 2026-12-01) : en pause.
+    const paused=typeof campPaused==="function"&&campPaused(c,m);
     const cancel=`<button type="button" class="secondary" data-study-stop="${esc(study.id)}" title="Il n’est pas encore entré : le manuel revient à l’Intendance.">Annuler</button>`;
     // Perfectionner : une journée, l'XP le matin suivant ; ni professeur ni sortie.
     if(study.kind==="perfect") return `<div class="study-row">
-        <div class="building-info"><strong>${esc(m.name)}</strong><span>${esc(study.spellName)} · ${esc(room?.nom||"")} · ${planned?"perfectionne, entre demain matin":`perfectionne (+${fmt(rules.perfectXp(c,m,study.room))} XP demain)`}</span></div>
+        <div class="building-info"><strong>${esc(m.name)}</strong><span>${esc(study.spellName)} · ${esc(room?.nom||"")} · ${paused?(planned?"perfectionne, entre à son retour de mission":CAMP_PAUSED_TEXT):planned?"perfectionne, entre demain matin":`perfectionne (+${fmt(rules.perfectXp(c,m,study.room))} XP demain)`}</span></div>
         ${planned?`<div class="study-actions">${cancel}</div>`:""}
       </div>`;
     const chance=Math.round(rules.dailyChance(c,study).chance);
@@ -168,7 +170,8 @@ function studyListHtml(c){
     }
     return `<div class="study-row">
         <div class="building-info"><strong>${esc(m.name)}</strong>${planned
-          ?`<span>${esc(study.spellName)} · ${esc(room?.nom||"")} · entre demain matin</span>`
+          ?`<span>${esc(study.spellName)} · ${esc(room?.nom||"")} · ${paused?"entre à son retour de mission":"entre demain matin"}</span>`
+          :paused?`<span>${esc(study.spellName)} · ${esc(room?.nom||"")} · ${CAMP_PAUSED_TEXT}</span>`
           :`<span title="Chance de le savoir demain matin : ${fmt(chance)} %">${esc(study.spellName)} · ${esc(room?.nom||"")} · jour ${fmt(study.days+1)}</span>`}</div>
         <div class="study-actions">${teach}${planned?cancel:`<button type="button" class="secondary" data-study-stop="${esc(study.id)}" title="Le manuel est perdu et rien n’est acquis.">Le faire sortir</button>`}</div>
       </div>`;

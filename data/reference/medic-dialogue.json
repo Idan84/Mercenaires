@@ -15,9 +15,9 @@
   "offer": {
     "proposal": "Le Dispensaire a besoin de quelqu’un qui sait recoudre. Ça vous dirait ?",
     "accepted": [
-      "Recoudre plutôt que trancher ? Pour une fois, je veux bien.",
-      "J’ai assez vu de plaies de l’intérieur. Je prends le poste.",
-      "Mes mains tremblent moins avec une aiguille qu’avec une épée. J’accepte.",
+      "Recoudre après avoir tranché ? Au moins, je saurai où sont les plaies. J’accepte.",
+      "Je soignerai en première ligne : les blessés n’auront pas loin à ramper. Je prends le poste.",
+      "L’épée dans une main, l’aiguille dans l’autre. J’accepte.",
       "Ils vont hurler, mais ils vivront. Marché conclu."
     ],
     "outcome_accepted": "{prenom} devient {le médecin|la médecin} de la compagnie. Affinité {affinite}."

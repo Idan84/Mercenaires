@@ -5,9 +5,9 @@
   "offer": {
     "proposal": "J’ai besoin de quelqu’un pour tenir l’Intendance. Ça vous dirait ?",
     "accepted": [
-      "L’Intendance ? Enfin un peu de repos pour mes vieux os. J’accepte.",
-      "Compter les lances plutôt que de les recevoir dans le ventre ? Marché conclu.",
-      "J’ai assez saigné pour cette compagnie. Je prends le poste.",
+      "L’Intendance ? Je compterai les lances le soir et je les planterai le jour. J’accepte.",
+      "Tenir les comptes entre deux batailles ? Il me faudra un écritoire qui résiste au sang. Marché conclu.",
+      "Vous me confiez les clés de la compagnie ? Je ne l’oublierai pas, capitaine. Je prends le poste.",
       "Vous ne le regretterez pas, capitaine. Rien ne sortira de l’armurerie sans que je le sache."
     ],
     "outcome_accepted": "{prenom} devient {l’intendant|l’intendante} de la compagnie. Affinité {affinite}."

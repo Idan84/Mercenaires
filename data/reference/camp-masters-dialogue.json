@@ -44,7 +44,7 @@
         "accepted": [
           "Apprendre aux jeunes à ne pas mourir ? C’est la seule leçon qui compte. J’accepte.",
           "J’ai survécu à tout, même à la cantine. Je prends le poste.",
-          "Enfin du repos. Enfin, façon de parler : eux, je les mets au four."
+          "Je pars avec vous, je reviens avec des leçons. Eux, je les mets au four."
         ],
         "outcome_accepted": "{prenom} prend l’Académie de la survie en main. Affinité {affinite}."
       },
@@ -84,7 +84,7 @@
       "offer": {
         "proposal": "Le Labo a besoin de quelqu’un pour surveiller l’Alambic. Vous avez le nez pour ça : ça vous dit ?",
         "accepted": [
-          "Des fioles, des fumées et personne pour me tirer dessus ? J’accepte.",
+          "Des fioles au camp, et quelques-unes dans mes poches pour la route ? J’accepte.",
           "Quelqu’un doit bien empêcher ces apprentis de goûter à tout. Je prends le poste.",
           "Enfin un endroit où l’odeur de chou est normale. Marché conclu."
         ],
@@ -107,7 +107,7 @@
         "accepted": [
           "Recevoir, sourire, compter. Je prends le Palais.",
           "Enfin un poste à la hauteur de mes talents. J’accepte.",
-          "Des coussins, du vin et personne pour me tirer dessus ? Marché conclu."
+          "Des coussins, du vin, et l’épée jamais loin. Marché conclu."
         ],
         "outcome_accepted": "{prenom} prend le Palais des plaisirs en main. Affinité {affinite}."
       },
@@ -126,7 +126,7 @@
       "offer": {
         "proposal": "La Grange a besoin de quelqu’un qui parle aux bêtes. Vous avez la main pour ça : ça vous dit ?",
         "accepted": [
-          "Des chevaux plutôt que des orcs ? Ça me va, capitaine.",
+          "Des chevaux le matin, des orcs l’après-midi ? Ça me va, capitaine.",
           "Les bêtes, au moins, ne mentent pas. J’accepte.",
           "Quelqu’un doit bien leur apprendre qui commande. Je prends la Grange."
         ],

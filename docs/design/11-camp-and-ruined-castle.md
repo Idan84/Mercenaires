@@ -98,8 +98,8 @@ trophées.
 Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/reference/dormitory-quality.json`.
 
 - **Capacité initiale : 25** (l'escouade initiale en prend 22 au plus).
-- **Places** : **ogre 2** ; **halfling, gnome, gobelin ½** ; les autres **1** ; le capitaine et le médecin **0** (l'intendant
-  et les maîtres dorment au dortoir : Idan, 2026-12-01).
+- **Places** : **ogre 2** ; **halfling, gnome, gobelin ½** ; les autres **1** ; le capitaine **0** (l'intendant, le
+  médecin et les maîtres dorment au dortoir : Idan, 2026-12-01).
 - **Plein** (moins de places libres que n'en demande le candidat) : **impossible de recruter**, ni de renvoyer
   l'intendant sur le terrain.
 - **Un chantier à la fois** au dortoir (agrandissement, qualité ou quartier) ; l'or est payé au lancement ; c'est prêt
@@ -505,8 +505,8 @@ la durée des blessures.
 **Médecin** (Idan, 2026-11-01) :
 
 - nommé comme l'intendant (§16 : il peut refuser), **une fois le Dispensaire construit** ; un seul ; ni le capitaine, ni
-  un lieutenant, ni l'intendant ; **hors mission** comme l'intendant : il vit au Dispensaire (pas de place au dortoir),
-  ne part ni en mission ni en garde du corps, ne devient pas lieutenant ;
+  un lieutenant, ni l'intendant ; ne devient pas lieutenant ; comme l'intendant et les maîtres, il **part en mission**
+  et dort au dortoir (Idan, 2026-12-01 : « oui le médecin, en première ligne ! » ; §16) ;
 - **blessures** : durée × **1 − Médecine / 250**, en plus du Dispensaire (au moins 1 jour), pour les blessures reçues
   pendant qu'il est en poste. Médecine 46 (recrue moyenne) : −18 % ; 63 : −25 % ; 100 : −40 %. Dispensaire 1 et médecin
   à 50 : 10 jours → 8 ;
@@ -654,11 +654,15 @@ proposition par mercenaire et par jour**. On lui parle à l'Intendance.
 
 **Partir en mission** (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent partir en mission. C'est
 trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est qu'ils ne peuvent pas avoir
-une occupation autre… le maître peut s'absenter pour aller se battre mais pas s'entraîner ») : l'intendant et les maîtres
-(directeur de l'École, Doctore, Vétéran, Maître des lames, Alchimiste, Maître des plaisirs, Dresseur) partent en contrat
-et en garde du corps en gardant leur poste ; ni entraînement libre, ni corvée. Ils **dorment au dortoir** (Idan,
-2026-12-01 : « On va les laisser en dortoir. J'ai trop de places actuellement »). Le médecin, lui, reste au camp et vit au
-Dispensaire.
+une occupation autre… le maître peut s'absenter pour aller se battre mais pas s'entraîner ») : l'intendant, le médecin
+(« oui le médecin, en première ligne ! ») et les maîtres (directeur de l'École, Doctore, Vétéran, Maître des lames,
+Alchimiste, Maître des plaisirs, Dresseur) partent en contrat et en garde du corps en gardant leur poste :
+
+- **leur poste compte pendant leur absence** (« comme si de rien n'était. Ils bossent en remote depuis la forêt ! ») ;
+- ni entraînement libre, ni corvée ; ils peuvent **apprendre** un sort, une armure, l'empoisonnement, ou apprivoiser
+  (le bloquer serait « trop restrictif ») ;
+- ils **dorment au dortoir** (« On va les laisser en dortoir. J'ai trop de places actuellement ») ; seul le capitaine
+  n'y prend pas de place.
 
 - **Envie d'intendance** = 40 − 0,6 × Courage + 2 × Missions + 8 × Blessures (retours de mission blessé).
 - **Accepter le poste** : chance = Envie, de 2 à 95 %. Courage 31 / 49 / 62 : 21 / 11 / 3 % en début de partie ;

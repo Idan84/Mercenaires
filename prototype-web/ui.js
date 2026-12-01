@@ -41,7 +41,7 @@ function rosterStatus(c){
   if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:"Disponible demain"};
   // L'intendant, à son poste (Idan, 2026-10-24) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
   if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:"Intendant"};
-  // Le médecin reste au camp, au Dispensaire (Idan, 2026-11-01).
+  // Le médecin, à son poste (Idan, 2026-11-01) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
   if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:"Médecin"};
   // À l'École de magie, jusqu'à ce que l'élève connaisse son sort (Idan, 2026-11-02).
   const studying=game.campaign&&typeof campaignRules==="function"&&campaignRules().spellStudy?campaignRules().spellStudy:null;
@@ -216,7 +216,7 @@ function renderMercenaryRoster() {
   const capacity=company?.camp?.dormitoryCapacity;
   const count=$("initial-count");
   count.innerHTML=`<span class="roster-count-number">${squad.length} mercenaire${squad.length!==1?"s":""}</span><span class="roster-count-capacity">Dortoir : ${dormitoryPlacesText(occupied)} / ${Number.isFinite(capacity)?capacity:"—"}</span>`;
-  count.title="Places occupées au dortoir : un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi ; le capitaine et le médecin n’en prennent pas.";
+  count.title="Places occupées au dortoir : un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi ; le capitaine n’en prend pas.";
   const link=$("roster-company-link");
   if(link) link.textContent=typeof companyPhrase==="function"?companyPhrase():(company?.name||"la compagnie");
   $("roster-sort").value=rosterSortKey;

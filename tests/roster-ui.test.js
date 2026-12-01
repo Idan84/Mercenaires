@@ -1,6 +1,6 @@
 "use strict";
 
-// Tests UI du roster : affichage compact, places du dortoir (ni le capitaine ni le médecin ; un ogre en prend deux,
+// Tests UI du roster : affichage compact, places du dortoir (pas le capitaine ; un ogre en prend deux,
 // un halfling, un gnome ou un gobelin une demi ; Idan 2026-10-24), trois tris.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -90,7 +90,7 @@ assert.match(elements["initial-count"].innerHTML,/Dortoir : 4 \/ 40/,"l'intendan
 game.campaign.company.intendantId=null;
 game.campaign.company.medicId=2;
 roster.renderMercenaryRoster();
-assert.match(elements["initial-count"].innerHTML,/Dortoir : 3 \/ 40/,"le médecin vit au Dispensaire");
+assert.match(elements["initial-count"].innerHTML,/Dortoir : 4 \/ 40/,"le médecin aussi dort au dortoir (Idan, 2026-12-01)");
 game.campaign.company.medicId=null;
 game.campaign.company.intendantId=2;
 assert.match(elements["initial-count"].title,/un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi/);

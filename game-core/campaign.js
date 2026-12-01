@@ -136,7 +136,9 @@
     // maîtres et l'intendant partent en mission (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent
     // partir en mission. C'est trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est
     // qu'ils ne peuvent pas avoir une occupation autre… le maître peut s'absenter pour aller se battre mais pas
-    // s'entraîner ») ; le médecin reste au camp.
+    // s'entraîner ») ; le médecin aussi (« oui le médecin, en première ligne ! »). Leur poste compte pendant leur absence
+    // (« comme si de rien n'était. Ils bossent en remote depuis la forêt ! ») ; ils peuvent apprendre (« non trop
+    // restrictif »).
     const offField=(state,m)=>m.id===state.company.intendantId||(state.company.medicId!=null&&m.id===state.company.medicId)||Boolean(postOf(state,m));
     // Fatigue au retour (mission, garde du corps). Qualité du dortoir d'abord (Idan, 2026-11-08 : « La qualité du dortoir
     // réduit la fatigue de 10 % par niveau » ; dormitory-quality.json, fatigue) : arrondi au jour supérieur, et au niveau
@@ -613,16 +615,15 @@
     }
 
     // Dortoir (Idan, 2026-10-24) : un ogre prend deux places ; un halfling, un gnome ou un gobelin une demi ; tout autre
-    // mercenaire une (peoples.json, places_dortoir) ; le capitaine n'en prend pas, ni le médecin (il vit au Dispensaire).
-    // L'intendant et les maîtres dorment au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir. J'ai trop de places
-    // actuellement »).
+    // mercenaire une (peoples.json, places_dortoir) ; le capitaine n'en prend pas. L'intendant, le médecin et les maîtres
+    // dorment au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir. J'ai trop de places actuellement »).
     const PEOPLE_PLACES=new Map((reference?.peoples?.rows||[]).map(p=>[p.nom,Number(p.places_dortoir)||1]));
     function dormitoryPlaces(mercenary){
       return PEOPLE_PLACES.get(mercenary?.people)||1;
     }
     function dormitoryUsed(state){
       const company=state.company;
-      return rosterOf(state).filter(m=>m.id!==company.captainId&&!(company.medicId!=null&&m.id===company.medicId))
+      return rosterOf(state).filter(m=>m.id!==company.captainId)
         .reduce((sum,m)=>sum+dormitoryPlaces(m),0);
     }
     function dormitoryFree(state){
@@ -1421,7 +1422,6 @@
       const wounded=rosterOf(state).find(m=>ids.includes(m.id)&&m.recovery?.kind==="wounded");
       const she=String(wounded?.sex||"").toLowerCase().startsWith("f");
       if(wounded) return {ok:false,reason:wounded.name+(she?" est blessée : elle":" est blessé : il")+" doit d’abord guérir."};
-      if(state.company.medicId!=null&&ids.includes(state.company.medicId)) return {ok:false,reason:"Le médecin reste au camp."};
       const studying=ids.map(id=>studyBusy(state,{id})).find(Boolean);
       if(studying) return {ok:false,reason:studying};
       // Départ le lendemain matin, puis les jours de marche.
@@ -1507,11 +1507,10 @@
         .reduce((best,m)=>Math.max(best,bodyguard.levelOf(m.reputation)),0);
     }
     // Qui peut partir : un mercenaire au camp, disponible (pas blessé ; fatigué, il peut), du niveau demandé ; ni le
-    // capitaine ni le médecin (l'intendant et les maîtres, oui : Idan, 2026-12-01).
+    // capitaine (l'intendant, le médecin et les maîtres, oui : Idan, 2026-12-01).
     function canGuard(state,m,offer=boardOffer(state,{kind:"bodyguard"})){
       if(!m||!offer) return {ok:false,reason:"Aucune offre."};
       if(m.id===state.company.captainId) return {ok:false,reason:"Le capitaine reste à la compagnie."};
-      if(state.company.medicId!=null&&m.id===state.company.medicId) return {ok:false,reason:"Le médecin reste au camp."};
       if(studyBusy(state,m)) return {ok:false,reason:studyBusy(state,m)};
       if(!isAvailable(m,state)) return {ok:false,reason:m.recovery?"Il doit d’abord se remettre.":busyReason(state,m.id)};
       if(bodyguard.levelOf(m.reputation)<offer.level) return {ok:false,reason:"Réputation trop faible."};

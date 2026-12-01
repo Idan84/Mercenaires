@@ -907,10 +907,9 @@ function openMissionSelection(contract=null){
   const away=c=>game.campaign&&campaignRules().expeditionOf(game.campaign,c.id);
   // À l'École (élève ou professeur d'un sort ; Idan, 2026-11-02) : il reste au camp jusqu'à la fin.
   const studying=c=>game.campaign&&campaignRules().studyBusy?campaignRules().studyBusy(game.campaign,c):null;
-  // Le médecin reste au camp ; l'intendant et les maîtres partent (Idan, 2026-12-01 : « le maître peut s'absenter pour aller
-  // se battre mais pas s'entraîner »).
-  const offField=c=>game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId;
-  const eligible=allCharacters().filter(c=>!offField(c)&&!away(c)&&!studying(c));
+  // L'intendant, le médecin et les maîtres partent aussi (Idan, 2026-12-01 : « le maître peut s'absenter pour aller se
+  // battre mais pas s'entraîner » ; « oui le médecin, en première ligne ! »).
+  const eligible=allCharacters().filter(c=>!away(c)&&!studying(c));
   // Un blessé ne peut pas partir (10-mission-time §4 à §6) : il n'est pas dans la galerie ; un fatigué, si.
   const available=eligible.filter(c=>!missionWounded(c));
   // Mission Test : les reposés d'abord.
@@ -931,7 +930,7 @@ function openBodyguardSelection(offer){
     state:m=>m.recovery?.kind==="fatigued"?{kind:"tired",label:missionFem(m,"Fatigué")}:{kind:"ready",label:missionFem(m,"Prêt")}};
   missionChoiceHeading(offer.client,offer.level,"Départ demain matin · absents "+missionChoiceDays(offer.days),offer.count>1?"Les gardes":"Le garde");
   // Ceux qui n'ont pas la réputation demandée, ou qui ne peuvent pas partir, ne sont pas dans la galerie.
-  const members=c.company.roster.filter(m=>m.id!==c.company.captainId&&(c.company.medicId==null||m.id!==c.company.medicId)
+  const members=c.company.roster.filter(m=>m.id!==c.company.captainId
     &&!rules.expeditionOf(c,m.id)&&!(rules.studyBusy&&rules.studyBusy(c,m))&&rules.canGuard(c,m,offer).ok);
   renderMissionChoice(members,{error:members.length<offer.count?"Pas assez de mercenaires de cette réputation pour cette garde.":""});
 }

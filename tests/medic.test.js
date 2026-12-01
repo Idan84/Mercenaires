@@ -59,19 +59,23 @@ assert.equal(medic.medicOf(state),doc);
 assert.deepEqual(medic.offer(state,other.id),{ok:false,reason:"La compagnie a déjà un médecin."});
 assert.deepEqual(doc.history.log.filter(e=>e.kind==="medic").map(e=>e.accepted),[false,true]);
 
-// Hors mission, comme l'intendant.
+// À son poste, comme l'intendant : il part en mission et dort au dortoir (Idan, 2026-12-01).
 const lieutenants=createLieutenantRules({reference});
 assert.equal(steward.offer(state,doc.id).reason,"Le médecin ne peut pas être intendant.");
 assert.equal(lieutenants.canPromote(state,doc).reason,"Le médecin ne peut pas être lieutenant.");
 const usedWith=rules.dormitoryUsed(state);
 state.company.medicId=null;
-assert.equal(rules.dormitoryUsed(state),usedWith+rules.dormitoryPlaces(doc),"il vit au Dispensaire : pas de place au dortoir");
+assert.equal(rules.dormitoryUsed(state),usedWith,"il dort au dortoir (Idan, 2026-12-01)");
 state.company.medicId=doc.id;
 // Ancienne sauvegarde (une offre de contrat) : elle passe dans la première case de la Taverne à 5 missions.
+// Il part en mission (Idan, 2026-12-01 : « oui le médecin, en première ligne ! ») et garde son poste (la garde du corps :
+// bodyguard.test.js).
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.deepEqual(rules.departExpedition(state,[doc.id,other.id]),{ok:false,reason:"Le médecin reste au camp."});
+const leaving=rules.departExpedition(state,[doc.id,other.id]);
+assert.equal(leaving.ok,true,"le médecin part en contrat");
+assert.equal(state.company.medicId,doc.id,"il garde son poste");
+rules.cancelExpedition(state,leaving.expedition.id);
 state.missionBoard=null;
-assert.equal(rules.canGuard(state,doc,{level:1}).reason,"Le médecin reste au camp.");
 
 // Blessures : × (1 − Médecine / 250), en plus du Dispensaire (−10 % au niveau 1), au moins 1 jour.
 doc.skills.camp["Médecine"]=50;

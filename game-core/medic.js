@@ -3,8 +3,9 @@
 // Médecin (Idan, 2026-11-01) : une fois le Dispensaire construit, le capitaine propose à un mercenaire de devenir
 // médecin ; il peut refuser, « même règle que l'intendant » (game-core/steward.js) : même envie (40 − 0,6 × Courage
 // + 2 × Missions + 8 × Blessures, de 2 à 95 %), même retour sur le terrain, même effet d'un refus sur l'affinité
-// (± (Intelligence − Courage) / 10 ; flatté une seule fois), une proposition par jour. Comme l'intendant, c'est un
-// mercenaire hors mission : il reste au camp et vit au Dispensaire (pas de place au dortoir).
+// (± (Intelligence − Courage) / 10 ; flatté une seule fois), une proposition par jour. Comme l'intendant et les maîtres,
+// il part en mission (Idan, 2026-12-01 : « oui le médecin, en première ligne ! ») et dort au dortoir ; ni entraînement
+// libre ni corvée ; son poste compte pendant son absence.
 // Ses effets (blessures plus courtes, renommée, XP de Médecine à chaque blessé guéri) sont dans campaign.js.
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;

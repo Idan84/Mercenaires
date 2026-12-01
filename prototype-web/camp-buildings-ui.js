@@ -32,6 +32,9 @@ function dormitoryPlacesLine(c){
 function campBuildingEffectText(code,effects){
   if(code==="dispensary") return `blessures −${fmt(Math.round((1-effects.woundFactor)*100))} %`;
   if(code==="baths") return `fatigue −${campDays(effects.fatigueRelief)}, mana +${fmt(effects.manaBonus)} % par jour`;
+  // La Tour de guet (Idan, 2026-11-04) : elle repère les déserteurs, d'autant mieux qu'elle est haute et qu'ils sont peu
+  // discrets ; la page le dit pour un mercenaire de Discrétion moyenne (desertion.js, towerChance).
+  if(code==="watchtower"&&effects.watchtowerSpot) return `repère ${fmt(Math.round(effects.watchtowerSpot))} % des déserteurs (Discrétion moyenne)`;
   // Cercle des Fines Lames (Idan, 2026-11-03) : la garde du corps paie mieux.
   if(Number(campaignRules().campBuildingRow(code)?.garde_paie_par_niveau)>0&&effects.bodyguardPay) return `garde du corps +${fmt(Math.round(effects.bodyguardPay*100))} %`;
   // Les Écuries et le Chenil (Idan, 2026-11-07) : deux places par niveau pour les animaux ; on s'y entraîne aussi avec

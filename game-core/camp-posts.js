@@ -1,6 +1,6 @@
 "use strict";
 
-// Postes du camp tenus par un mercenaire hors mission (il reste au camp, vit dans son bâtiment : pas de place au dortoir) :
+// Postes du camp tenus par un mercenaire (il part en mission et dort au dortoir, Idan, 2026-12-01 ; ni entraînement ni corvée) :
 // le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres des bâtiments d'entraînement (Idan, 2026-11-03 :
 // « Oui pour les maîtres ») : le Doctore au Ludus, le Vétéran à l'Académie de la survie, le Maître des lames au Cercle
 // des Fines Lames ; l'Alchimiste au Labo d'alchimie (Idan, 2026-11-03 : « on va nommer un alchimiste comme chef de salle »).

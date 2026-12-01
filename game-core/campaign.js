@@ -132,7 +132,7 @@
       const id=state?.company?.directorId;
       return id==null?null:(state.company.roster||[]).find(m=>m.id===id)||null;
     }
-    // À leur poste (intendant, médecin, directeur de l'École, maîtres) : ni dortoir, ni entraînement libre, ni corvée. Les
+    // À leur poste (intendant, médecin, directeur de l'École, maîtres) : ni entraînement libre, ni corvée. Les
     // maîtres et l'intendant partent en mission (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent
     // partir en mission. C'est trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est
     // qu'ils ne peuvent pas avoir une occupation autre… le maître peut s'absenter pour aller se battre mais pas
@@ -613,14 +613,16 @@
     }
 
     // Dortoir (Idan, 2026-10-24) : un ogre prend deux places ; un halfling, un gnome ou un gobelin une demi ; tout autre
-    // mercenaire une (peoples.json, places_dortoir) ; le capitaine et l'intendant n'en prennent pas.
+    // mercenaire une (peoples.json, places_dortoir) ; le capitaine n'en prend pas, ni le médecin (il vit au Dispensaire).
+    // L'intendant et les maîtres dorment au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir. J'ai trop de places
+    // actuellement »).
     const PEOPLE_PLACES=new Map((reference?.peoples?.rows||[]).map(p=>[p.nom,Number(p.places_dortoir)||1]));
     function dormitoryPlaces(mercenary){
       return PEOPLE_PLACES.get(mercenary?.people)||1;
     }
     function dormitoryUsed(state){
       const company=state.company;
-      return rosterOf(state).filter(m=>m.id!==company.captainId&&!offField(state,m))
+      return rosterOf(state).filter(m=>m.id!==company.captainId&&!(company.medicId!=null&&m.id===company.medicId))
         .reduce((sum,m)=>sum+dormitoryPlaces(m),0);
     }
     function dormitoryFree(state){

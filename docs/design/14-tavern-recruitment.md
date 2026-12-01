@@ -25,7 +25,8 @@ puis d'argent, puis d'or), soit **4 à 18 places**. Une compagnie neuve démarre
 
 Ces places n'ont rien à voir avec le **Dortoir** (les membres de la compagnie) : un candidat n'y occupe aucune place.
 
-- Dortoir initial : **25 places** (Idan, 2026-11-01) ; le capitaine et l'intendant n'en prennent pas.
+- Dortoir initial : **25 places** (Idan, 2026-11-01) ; le capitaine et le médecin n'en prennent pas (l'intendant et les
+  maîtres, si : Idan, 2026-12-01).
 - Un ogre prend deux places ; un halfling, un gnome ou un gobelin une demie ; tout autre mercenaire une ; le capitaine et
   l'intendant aucune (Idan, 2026-10-24). Sans assez de places pour le candidat, la signature est impossible (« Il me faut
   deux lits, capitaine » pour un ogre).

@@ -77,7 +77,7 @@ assert.equal(medic.offer(state,mage.id).reason,"Le directeur de l’École ne pe
 assert.equal(lieutenants.canPromote(state,mage).reason,"Le directeur de l’École ne peut pas être lieutenant.");
 const usedWith=rules.dormitoryUsed(state);
 state.company.directorId=null;
-assert.equal(rules.dormitoryUsed(state),usedWith+rules.dormitoryPlaces(mage),"il vit à l'École : pas de place au dortoir");
+assert.equal(rules.dormitoryUsed(state),usedWith,"il dort au dortoir (Idan, 2026-12-01)");
 state.company.directorId=mage.id;
 // Ancienne sauvegarde (une offre de contrat) : elle passe dans la première case de la Taverne à 5 missions.
 // Il part en mission (Idan, 2026-12-01) : en contrat (la garde du corps : bodyguard.test.js), à son poste.

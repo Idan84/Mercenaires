@@ -4,8 +4,8 @@
 // l'École construite, le capitaine propose à un mercenaire de la diriger ; il peut refuser, même règle que l'intendant
 // (game-core/steward.js) : même envie (40 − 0,6 × Courage + 2 × Missions + 8 × Blessures, de 2 à 95 %), même retour
 // sur le terrain, même effet d'un refus sur l'affinité (± (Intelligence − Courage) / 10 ; flatté une seule fois), une
-// proposition par jour. Comme l'intendant et le médecin, c'est un mercenaire hors mission : il reste au camp et vit à
-// l'École (pas de place au dortoir). Son aide à l'entraînement : school-training.js.
+// proposition par jour. Comme l'intendant, il part en mission et dort au dortoir (Idan, 2026-12-01) ; ni entraînement
+// libre ni corvée. Son aide à l'entraînement : school-training.js.
 // Les maîtres (Idan, 2026-11-03 : « Oui pour les maîtres ») : le Doctore au Ludus, le Vétéran à l'Académie de la survie,
 // le Maître des lames au Cercle des Fines Lames, nommés de la même façon (post : camp-posts.js). Champs du poste key :
 // company[key + "Id"], company[key + "Since"], m[key + "OfferDay"], m[key + "Flattered"], journal key et key + "_recall",

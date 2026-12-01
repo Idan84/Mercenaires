@@ -178,7 +178,7 @@ const pick=s4.tavern.candidates[0];
 assert.equal(stable.signCandidate(s4,pick.mercenary.id).ok,false,"pas d'accord");
 const n=tavern.negotiationState(pick);
 stable.offerToCandidate(s4,pick.mercenary.id,{salary:n.salary,bonus:n.bonus});
-// Dortoir (Idan, 2026-10-24) : ni le capitaine ni l'intendant ne prennent de place ; un ogre en prend deux,
+// Dortoir (Idan, 2026-10-24) : le capitaine ne prend pas de place (l'intendant, si : Idan, 2026-12-01) ; un ogre en prend deux,
 // un halfling, un gobelin ou un gnome une demi, tout autre mercenaire une.
 const placesOf=people=>stable.dormitoryPlaces({people});
 assert.deepEqual(["Ogre","Halfling","Gobelin","Gnome","Humain","Nain","Elfe","Orc","Reptilien","Homme-bête"].map(placesOf),[2,0.5,0.5,0.5,1,1,1,1,1,1]);
@@ -196,7 +196,7 @@ assert.deepEqual([ogre.ok,ogre.places,ogre.reason],[false,2,"Dortoir plein : il 
 pick.mercenary.people=ogrePeople;
 const used=stable.dormitoryUsed(s4),steward=s4.company.roster.find(m=>m.id!==captain.id);
 s4.company.intendantId=steward.id;
-assert.equal(stable.dormitoryUsed(s4),used-stable.dormitoryPlaces(steward),"l'intendant libère sa place");
+assert.equal(stable.dormitoryUsed(s4),used,"l'intendant garde sa place au dortoir (Idan, 2026-12-01)");
 s4.company.intendantId=null;
 s4.company.camp.dormitoryCapacity=40;
 const signed=stable.signCandidate(s4,pick.mercenary.id);

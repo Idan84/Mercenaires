@@ -2,7 +2,7 @@
 
 // Les maîtres (Idan, 2026-11-03 : « Oui pour les maîtres, et je garde tes noms dandy ») : le Doctore au Ludus, le Vétéran
 // à l'Académie de la survie, le Maître des lames au Cercle des Fines Lames, nommés comme le directeur de l'École (bâtiment
-// construit, refus, retour sur le terrain, hors mission, pas de place au dortoir) ; ils aident à l'entraînement libre de
+// construit, refus, retour sur le terrain, en mission, au dortoir) ; ils aident à l'entraînement libre de
 // leur bâtiment comme le directeur à l'École (test + Charisme / 10 + affinité / 10 ; gain × (1 + niveau / 100) ×
 // (1 + Transmission / 100), niveau : leur valeur dans ce que travaille la salle) et gagnent 20 XP de Transmission par
 // élève de leur bâtiment. Un panneau par maître dans l'Intendance, une fois le bâtiment construit.
@@ -86,7 +86,7 @@ rules.cancelExpedition(state,leaving.expedition.id);
 state.missionBoard=null;
 const used=rules.dormitoryUsed(state);
 state.company.doctoreId=null;
-assert.equal(rules.dormitoryUsed(state),used+rules.dormitoryPlaces(brute),"il vit au Ludus : pas de place au dortoir");
+assert.equal(rules.dormitoryUsed(state),used,"il dort au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir »)");
 state.company.doctoreId=brute.id;
 
 // Le test et le gain dans une aile du Ludus : le Doctore aide comme le directeur à l'École.

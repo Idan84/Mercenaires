@@ -1,6 +1,6 @@
 "use strict";
 
-// Tests UI du roster : affichage compact, places du dortoir (ni le capitaine ni l'intendant ; un ogre en prend deux,
+// Tests UI du roster : affichage compact, places du dortoir (ni le capitaine ni le médecin ; un ogre en prend deux,
 // un halfling, un gnome ou un gobelin une demi ; Idan 2026-10-24), trois tris.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -86,11 +86,17 @@ roster.renderMercenaryRoster();
 assert.match(elements["initial-count"].innerHTML,/Dortoir : 4 \/ 40/,"un ogre prend deux places");
 game.campaign.company.intendantId=2;
 roster.renderMercenaryRoster();
-assert.match(elements["initial-count"].innerHTML,/Dortoir : 3 \/ 40/,"l'intendant ne prend pas de place");
+assert.match(elements["initial-count"].innerHTML,/Dortoir : 4 \/ 40/,"l'intendant garde sa place (Idan, 2026-12-01)");
+game.campaign.company.intendantId=null;
+game.campaign.company.medicId=2;
+roster.renderMercenaryRoster();
+assert.match(elements["initial-count"].innerHTML,/Dortoir : 3 \/ 40/,"le médecin vit au Dispensaire");
+game.campaign.company.medicId=null;
+game.campaign.company.intendantId=2;
 assert.match(elements["initial-count"].title,/un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi/);
 squad[0].people="Gobelin";
 roster.renderMercenaryRoster();
-assert.match(elements["initial-count"].innerHTML,/Dortoir : 2,5 \/ 40/,"un gobelin : une demi-place");
+assert.match(elements["initial-count"].innerHTML,/Dortoir : 3,5 \/ 40/,"un gobelin : une demi-place");
 squad[0].people="Humain";
 delete game.campaign.company.intendantId;
 squad[2].people="Elfe";

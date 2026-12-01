@@ -7,7 +7,7 @@
 // Le titulaire d'un poste : state.company[key + "Id"] (directorId, doctoreId, veteranId, bladeMasterId, alchemistId,
 // pleasureMasterId, trainerId). Le Maître des plaisirs au Palais des plaisirs (Idan, 2026-11-04) ; le Dresseur à la Grange
 // du dresseur (Idan, 2026-11-07).
-// Nomination et retour sur le terrain : school-director.js ; aide à l'entraînement : school-training.js.
+// Nomination et retrait du poste : school-director.js ; aide à l'entraînement : school-training.js.
 (function(root,factory){
   const api=factory();
   if(typeof module!=="undefined"&&module.exports) module.exports=api;

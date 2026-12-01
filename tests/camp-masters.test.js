@@ -44,29 +44,23 @@ const state=rules.createCampaign({captain,squad:[2,3,4,5,6].map(id=>generator.cr
 const [, brute, survivor, fencer, other]=state.company.roster;
 assert.deepEqual([state.company.doctoreId,state.company.veteranId,state.company.bladeMasterId],[null,null,null]);
 
-let dice=[];
-const dormitory={free:s=>rules.dormitoryFree(s),places:m=>rules.dormitoryPlaces(m)};
 const buildingLevel=(s,code)=>rules.buildingLevel(s,code);
-const post=key=>createSchoolDirectorRules({reference,random:()=>dice.length?dice.shift():0.999,dormitory,buildingLevel,post:key});
+const post=key=>createSchoolDirectorRules({reference,buildingLevel,post:key});
 const doctore=post("doctore"),veteran=post("veteran"),bladeMaster=post("bladeMaster"),director=post("director");
 
-// Nomination : le bâtiment d'abord, jamais le capitaine ; même chance que le directeur.
+// Nomination : le bâtiment d'abord, jamais le capitaine ; il accepte toujours, +10 d'affinité (Idan, 2026-12-01).
 assert.deepEqual(doctore.offer(state,brute.id),{ok:false,reason:"Il faut d’abord construire le Ludus."});
 assert.equal(veteran.offer(state,survivor.id).reason,"Il faut d’abord construire l’Académie de la survie.");
 assert.equal(bladeMaster.offer(state,fencer.id).reason,"Il faut d’abord construire le Cercle des Fines Lames.");
 state.company.camp.buildings={ludus:{level:1,construction:null},survival_academy:{level:1,construction:null},
   blade_circle:{level:1,construction:null},magic_school:{level:1,construction:null}};
 assert.deepEqual(doctore.offer(state,captain.id),{ok:false,reason:"Le capitaine ne peut pas diriger le Ludus."});
-assert.equal(doctore.appointChance(brute),director.appointChance(brute));
-dice=[0];
 const named=doctore.offer(state,brute.id);
-assert.deepEqual([named.accepted,state.company.doctoreId,state.company.doctoreSince,brute.doctoreOfferDay],[true,brute.id,state.day,state.day]);
+assert.deepEqual([named.accepted,named.affinityDelta,state.company.doctoreId,state.company.doctoreSince],[true,10,brute.id,state.day]);
 assert.deepEqual(brute.history.log.filter(e=>e.kind==="doctore").map(e=>e.accepted),[true]);
 assert.equal(doctore.offer(state,other.id).reason,"Le Ludus a déjà un Doctore.");
 assert.equal(doctore.offer(state,brute.id).reason,"Il dirige déjà le Ludus.");
-dice=[0];
 assert.equal(veteran.offer(state,survivor.id).accepted,true);
-dice=[0];
 assert.equal(bladeMaster.offer(state,fencer.id).accepted,true);
 assert.deepEqual(Posts.mastersOf(state),{ludus:brute,survival_academy:survivor,blade_circle:fencer});
 
@@ -74,7 +68,7 @@ assert.deepEqual(Posts.mastersOf(state),{ludus:brute,survival_academy:survivor,b
 assert.equal(veteran.canOffer(state,brute).reason,"Le Doctore ne peut pas diriger l’Académie.");
 assert.equal(director.canOffer(state,fencer).reason,"Le Maître des lames ne peut pas diriger l’École.");
 assert.equal(createStewardRules({reference,random:()=>0}).offer(state,brute.id).reason,"Le Doctore ne peut pas être intendant.");
-assert.equal(createMedicRules({reference,random:()=>0,dormitory,dispensaryLevel:()=>1}).offer(state,survivor.id).reason,"Le Vétéran ne peut pas être médecin.");
+assert.equal(createMedicRules({reference,dispensaryLevel:()=>1}).offer(state,survivor.id).reason,"Le Vétéran ne peut pas être médecin.");
 assert.equal(createLieutenantRules({reference}).canPromote(state,fencer).reason,"Le Maître des lames ne peut pas être lieutenant.");
 // Les maîtres partent en mission (Idan, 2026-12-01 : « le maître peut s'absenter pour aller se battre mais pas
 // s'entraîner ») : en contrat (la garde du corps : bodyguard.test.js), à leur poste.
@@ -116,11 +110,10 @@ for(const p of Posts.POSTS.slice(1)){
 }
 assert.ok(!day.entries.some(e=>[brute.id,survivor.id,fencer.id].includes(e.id)),"les maîtres enseignent");
 
-// Retour sur le terrain : comme le directeur ; ses jours en poste au journal.
+// Lui retirer le poste : comme le directeur, −10 d'affinité ; ses jours en poste au journal.
 state.day+=3;
-dice=[0];
 const back=doctore.recall(state);
-assert.deepEqual([back.accepted,back.days,state.company.doctoreId,brute.history.doctoreDays],[true,3,null,3]);
+assert.deepEqual([back.accepted,back.days,back.affinityDelta,state.company.doctoreId,brute.history.doctoreDays],[true,3,-10,null,3]);
 assert.equal(doctore.totalDirectorDays(state,brute),3);
 assert.deepEqual(brute.history.log.filter(e=>e.kind==="doctore_recall").map(e=>e.days),[3]);
 // Il quitte la compagnie : le poste se libère.
@@ -133,7 +126,6 @@ const alchemist=post("alchemist");
 assert.equal(alchemist.offer(state,other.id).reason,"Il faut d’abord construire le Labo d’alchimie.");
 assert.equal(alchemist.recall(state).reason,"Le Labo n’a pas d’Alchimiste.");
 state.company.camp.buildings.alchemy_lab={level:1,construction:null};
-dice=[0];
 assert.equal(alchemist.offer(state,other.id).accepted,true);
 assert.equal(createStewardRules({reference,random:()=>0}).offer(state,other.id).reason,"L’Alchimiste ne peut pas être intendant.");
 assert.equal(alchemist.offer(state,brute.id).reason,"Le Labo a déjà un Alchimiste.");
@@ -144,9 +136,9 @@ const copy=reference.campMastersDialogue;
 const sheet=reference.characterSheetCopy.history;
 for(const key of ["doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer"]){
   const own=copy.masters[key];
-  for(const mood of ["accepted","flattered","vexed"]) assert.ok(own.offer[mood].length>=3,`${key} ${mood}`);
-  for(const mood of ["accepted","flattered","vexed","neutral"]) assert.ok(copy.common.recall[mood].length>=3,`retour ${mood}`);
-  assert.ok(own.panel.title&&own.panel.appoint&&own.offer.proposal&&own.offer.outcome_accepted&&own.recall.outcome_accepted&&own.label);
+  assert.ok(own.offer.accepted.length>=3,key);
+  for(const mood of ["flattered","vexed"]) assert.equal(own.offer[mood],undefined,`${key} : plus de refus`);
+  assert.ok(own.panel.title&&own.panel.appoint&&own.offer.proposal&&own.offer.outcome_accepted.includes("{affinite}")&&own.recall.outcome.includes("{affinite}")&&own.label);
   assert.ok(sheet.events[key].accord&&sheet.events[key+"_recall"].accord,key);
   assert.ok(sheet.counters.some(k=>k.key===key+"Days"&&k.hideZero),key);
 }
@@ -173,14 +165,14 @@ const ui=new Function("game","$","fmt","esc","campaignRules","renderAvatar","ste
   js+"\nreturn {renderSchoolDirectorPanel,renderCampMasterPanels,campPostLabel};")(
   {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill,firstName:m=>m.name});
 ui.renderCampMasterPanels();
-assert.match(elements["doctore-panel"].innerHTML,/<summary class="talk-offer-btn" title="[^"]*le Ludus\.">Nommer un Doctore<\/summary>/);
+assert.match(elements["doctore-panel"].innerHTML,/<summary class="talk-offer-btn" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un Doctore<\/summary>/);
 const order=[...elements["doctore-panel"].innerHTML.matchAll(/title="Résistance physique (\d+)">[\s\S]*?<small>\1<\/small>/g)].map(m=>Number(m[1]));
 assert.ok(order.length>=1&&order.join()===[...order].sort((a,b)=>b-a).join(),"les plus résistants d'abord");
 assert.match(elements["doctore-panel"].innerHTML,/class="steward-pick" data-post="doctore" data-director-offer="/);
 for(const id of [captain.id,survivor.id,fencer.id]) assert.doesNotMatch(elements["doctore-panel"].innerHTML,new RegExp(`data-director-offer="${id}"`));
 assert.match(elements["veteran-panel"].innerHTML,/<small>Le Vétéran<\/small><strong>/);
 assert.match(elements["veteran-panel"].innerHTML,/title="Boucliers \d+ · /);
-assert.match(elements["veteran-panel"].innerHTML,/data-post="veteran" data-director-recall>Le renvoyer sur le terrain<\/button>/);
+assert.match(elements["veteran-panel"].innerHTML,/data-post="veteran" data-director-recall>Lui retirer le poste<\/button>/);
 assert.match(elements["blade-master-panel"].innerHTML,/<small>Le Maître des lames<\/small>/);
 {
   // La page d'un bâtiment : son poste en tête (médecin au Dispensaire, directeur à l'École, chaque maître au sien).
@@ -213,4 +205,4 @@ assert.match(sheetJs,/if\(MercenairesCampPosts\.postByKey\(String\(entry\.kind\)
 assert.match(sheetJs,/MercenairesCampPosts\.POSTS\.map\(post=>\[post\.key\+"Days",/);
 assert.match(sheetJs,/if\(post\) return \{kind:"steward",label:typeof campPostLabel==="function"\?campPostLabel\(post\.key,c\):post\.noun\};/);
 
-console.log("Maîtres : Doctore, Vétéran, Maître des lames — nomination, hors mission, aide à l'entraînement, Intendance — OK");
+console.log("Maîtres : Doctore, Vétéran, Maître des lames — nommés (+10), retirés (−10), en mission, aide à l'entraînement, Ma Compagnie et page du bâtiment — OK");

@@ -200,7 +200,7 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
   comme pour chaque salle ; **60 places** quand tout est au niveau 10 ;
 - chaque niveau de l'École réduira le temps d'apprentissage (par exemple −10 %).
 
-**Directeur de l'École** : nommé comme l'intendant (§16 : il peut refuser), une fois l'École construite ; un seul ; ni
+**Directeur de l'École** : nommé comme l'intendant (§16 : il accepte toujours), une fois l'École construite ; un seul ; ni
 le capitaine, ni un lieutenant, ni l'intendant, ni le médecin. Il ne devient pas lieutenant et ne compte pas pour les
 10 mercenaires d'un lieutenant. Il n'agit que sur l'entraînement libre. Comme les autres maîtres et l'intendant, il
 **peut partir en mission** et en garde du corps et **dort au dortoir** (Idan, 2026-12-01, §16), mais n'a pas d'autre
@@ -344,7 +344,7 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 
 **Relance après un refus** (Idan, 2026-11-04), pour tout test de refus :
 
-- corvées, Palais, apprentissages, échanges d'équipement (doc 05), postes : **une seule relance**, **Intimider** ou
+- corvées, Palais, apprentissages, échanges d'équipement (doc 05) : **une seule relance**, **Intimider** ou
   **Convaincre**, ou « Laisser tomber » ; puis c'est non pour aujourd'hui ;
 - **Intimider** refait le test en ajoutant l'**Intimidation du capitaine** (médiane 38) ; **Convaincre**, son **Charisme
   ÷ 2** (médiane 27) : un test à 50 % passe à ~77 % ou 70 % ;
@@ -354,9 +354,7 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 - **apprentissages** (sort, professeur, port d'armure, empoisonnement) : refus −2 d'affinité ; relance ratée −4
   (intimidé) ou −1 (convaincu) en tout ; réussie, il entre le lendemain, mais **intimidé, il perd les +5 du premier
   matin ; convaincu, il les garde** (de même pour le professeur et ses +3) ;
-- **postes** (et retour sur le terrain) : la relance ajoute l'Intimidation ou le Charisme ÷ 2 à leur chance, en points
-  (au plus 95 %) ; si le refus tient, **vexé** : perte × 2 ou × 0,5 ; **flatté** : bonus perdu s'il a été intimidé (il
-  pourra être flatté une autre fois), gardé s'il a été convaincu ; accepté, rien ne change ;
+- **postes** : plus de refus, donc plus de relance (Idan, 2026-12-01 ; §16) ;
 - **relance échouée** : en plus de « Partir », « **Au cachot !** », s'il reste une cellule (§11).
 
 **La Guilde des mineurs** — salle principale **Le Puits** : **Armes contondantes** (« On y descend avec une lanterne, on
@@ -504,7 +502,7 @@ la durée des blessures.
 
 **Médecin** (Idan, 2026-11-01) :
 
-- nommé comme l'intendant (§16 : il peut refuser), **une fois le Dispensaire construit** ; un seul ; ni le capitaine, ni
+- nommé comme l'intendant (§16 : il accepte toujours), **une fois le Dispensaire construit** ; un seul ; ni le capitaine, ni
   un lieutenant, ni l'intendant ; ne devient pas lieutenant ; comme l'intendant et les maîtres, il **part en mission**
   et dort au dortoir (Idan, 2026-12-01 : « oui le médecin, en première ligne ! » ; §16) ;
 - **blessures** : durée × **1 − Médecine / 250**, en plus du Dispensaire (au moins 1 jour), pour les blessures reçues
@@ -599,7 +597,7 @@ Idan, 2026-11-09 : « On va la faire gladiateur ! »
   s'il est épargné.
 - **Dans tous les cas** : **+150 XP d'Intimidation** et **+50 XP de Charisme** pour le capitaine, l'XP normale du combat
   pour les deux ; ni prime, ni réputation ; puis fatigue ou blessure de fin de mission, pour les deux.
-- **Après un refus** (apprentissage, échange, poste, corvée) : « Défier » est la troisième relance (grisée si l'un des
+- **Après un refus** (apprentissage, échange, corvée) : « Défier » est la troisième relance (grisée si l'un des
   deux ne peut pas se battre) et compte comme la relance du jour ; le duel compte comme depuis la fiche (verdict, XP,
   affinité de la compagnie). **Gagné et épargné, il cède** ; **perdu, le refus tient**, sans perte ni gain d'affinité en
   plus ; mis à mort, plus rien à demander. L'issue s'applique avant le bilan du duel.
@@ -649,8 +647,15 @@ onglet par grande catégorie, ses catégories en accordéon.
 
 ### L'intendant (Idan, 2026-10-24)
 
-Le capitaine **propose** le poste ; le mercenaire peut refuser. Un seul intendant, jamais le capitaine ; **une
-proposition par mercenaire et par jour**. On lui parle à l'Intendance.
+Le capitaine **nomme** l'intendant. Un seul intendant, jamais le capitaine. On lui parle à l'Intendance.
+
+**Nommer et retirer le poste** (Idan, 2026-12-01), pour tous les postes (intendant, médecin, directeur de l'École,
+maîtres) : le test d'acceptation « n'a plus trop de sens » depuis qu'ils partent en mission.
+
+- **Nommé, il accepte toujours** (« oui mais on gagne de l'affinité ») : **+10 d'affinité** avec le capitaine.
+- **« Lui retirer le poste »** : toujours possible (« on supprime mais on perd de l'affinité ») : **−10 d'affinité**.
+- Les deux valeurs sont de JC, comme pour un lieutenant promu ou qui refuse (`camp_post.affinity.*`).
+- Les nominations se font dans Ma Compagnie et sur la page du bâtiment de chaque poste (Idan, 2026-12-01).
 
 **Partir en mission** (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent partir en mission. C'est
 trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est qu'ils ne peuvent pas avoir
@@ -664,14 +669,6 @@ Alchimiste, Maître des plaisirs, Dresseur) partent en contrat et en garde du co
 - ils **dorment au dortoir** (« On va les laisser en dortoir. J'ai trop de places actuellement ») ; seul le capitaine
   n'y prend pas de place.
 
-- **Envie d'intendance** = 40 − 0,6 × Courage + 2 × Missions + 8 × Blessures (retours de mission blessé).
-- **Accepter le poste** : chance = Envie, de 2 à 95 %. Courage 31 / 49 / 62 : 21 / 11 / 3 % en début de partie ;
-  57 / 47 / 39 % après 10 missions et 2 blessures.
-- **Revenir sur le terrain** : chance = 60 − Envie + 1 par jour passé à l'intendance (le goût du sang), de 2 à 95 %.
-  Courage 49, 10 missions, 2 blessures : 13 % le premier jour, 43 % après 30 jours, 73 % après 60 jours.
-- **Refus** (même règle quand il refuse de revenir sur le terrain) : l'affinité change de (Intelligence − Courage) / 10,
-  arrondi : le malin est flatté (une seule fois, pour qu'on ne gonfle pas l'affinité en insistant), le brave vexé qu'on
-  l'écarte du combat (à chaque fois). Un accord ne change rien.
 - **Évaluer les candidats de la Taverne** : comme le tavernier (candidat → catégorie → caractéristique), mais il répond
   par un chiffre, à ±20 % × (1 − Intendance/100) près (doc 14 §7) ; gratuit, et la réponse ne change pas si l'on repose
   la question.
@@ -690,8 +687,8 @@ Alchimiste, Maître des plaisirs, Dresseur) partent en contrat et en garde du co
 - **Affinité** : chaque mercenaire (et chaque marchand) l'apprécie exactement comme le capitaine.
 - **Il demande à partir, mais n'ose pas de lui-même** : seulement quand on lui parle, en fin de phrase (« Vous savez, je
   pensais à ma retraite et… »).
-- **Remplacé, il part pour de bon** : dès qu'un mercenaire accepte le poste, il fait ses adieux ; il ne revient pas si
-  le nouvel intendant retourne sur le terrain ou meurt. Plus tard, on pourra lui parler à la Taverne.
+- **Remplacé, il part pour de bon** : dès qu'un mercenaire est nommé, il fait ses adieux ; il ne revient pas si le
+  nouvel intendant perd son poste ou meurt. Plus tard, on pourra lui parler à la Taverne.
 
 ## 17 — Laboratoire d’alchimie
 

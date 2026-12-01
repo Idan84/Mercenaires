@@ -1422,7 +1422,7 @@ function historyEntryText(c,entry){
   if(entry.kind==="recall") return fill(copy.recall?.[entry.accepted?"accord":"refus"],{jours:historyPlural(entry.days||0,"jour","jours")});
   if(entry.kind==="medic") return fill(copy.medic?.[entry.accepted?"accord":"refus"]);
   if(entry.kind==="medic_recall") return fill(copy.medic_recall?.[entry.accepted?"accord":"refus"],{jours:historyPlural(entry.days||0,"jour","jours")});
-  // Directeur de l'École et maîtres (camp-posts.js) : nomination (kind = le poste) et retour sur le terrain (_recall).
+  // Directeur de l'École et maîtres (camp-posts.js) : nomination (kind = le poste) et poste retiré (_recall).
   if(MercenairesCampPosts.postByKey(String(entry.kind).replace(/_recall$/,"")))
     return fill(copy[entry.kind]?.[entry.accepted?"accord":"refus"],{jours:historyPlural(entry.days||0,"jour","jours")});
   // Apprentissage des sorts à l'École (Idan, 2026-11-02).

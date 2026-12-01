@@ -389,76 +389,58 @@
         }
       },
       "steward": {
-        "accord": "Devient {l’intendant|l’intendante} de la compagnie.",
-        "refus": "Refuse le poste d’intendant."
+        "accord": "Devient {l’intendant|l’intendante} de la compagnie."
       },
       "recall": {
-        "accord": "Quitte l’Intendance et retourne sur le terrain après {jours}.",
-        "refus": "Refuse de quitter l’Intendance."
+        "accord": "Perd son poste d’intendant après {jours}."
       },
       "medic": {
-        "accord": "Devient {le médecin|la médecin} de la compagnie.",
-        "refus": "Refuse le poste de médecin."
+        "accord": "Devient {le médecin|la médecin} de la compagnie."
       },
       "medic_recall": {
-        "accord": "Quitte le Dispensaire et retourne sur le terrain après {jours}.",
-        "refus": "Refuse de quitter le Dispensaire."
+        "accord": "Perd son poste de médecin après {jours}."
       },
       "director": {
-        "accord": "Prend la direction de l’École de magie.",
-        "refus": "Refuse de diriger l’École de magie."
+        "accord": "Prend la direction de l’École de magie."
       },
       "director_recall": {
-        "accord": "Quitte l’École de magie et retourne sur le terrain après {jours}.",
-        "refus": "Refuse de quitter l’École de magie."
+        "accord": "Perd son poste de directeur de l’École de magie après {jours}."
       },
       "doctore": {
-        "accord": "Devient {le|la} Doctore du Ludus.",
-        "refus": "Refuse de devenir {le|la} Doctore du Ludus."
+        "accord": "Devient {le|la} Doctore du Ludus."
       },
       "doctore_recall": {
-        "accord": "Quitte le Ludus et retourne sur le terrain après {jours}.",
-        "refus": "Refuse de quitter le Ludus."
+        "accord": "Perd son poste de Doctore après {jours}."
       },
       "veteran": {
-        "accord": "Devient le Vétéran de l’Académie de la survie.",
-        "refus": "Refuse de devenir le Vétéran de l’Académie de la survie."
+        "accord": "Devient le Vétéran de l’Académie de la survie."
       },
       "veteran_recall": {
-        "accord": "Quitte l’Académie de la survie et retourne sur le terrain après {jours}.",
-        "refus": "Refuse de quitter l’Académie de la survie."
+        "accord": "Perd son poste de Vétéran après {jours}."
       },
       "bladeMaster": {
-        "accord": "Devient le Maître des lames du Cercle.",
-        "refus": "Refuse de devenir le Maître des lames du Cercle."
+        "accord": "Devient le Maître des lames du Cercle."
       },
       "bladeMaster_recall": {
-        "accord": "Quitte le Cercle des Fines Lames et retourne sur le terrain après {jours}.",
-        "refus": "Refuse de quitter le Cercle des Fines Lames."
+        "accord": "Perd son poste de Maître des lames après {jours}."
       },
       "alchemist": {
-        "accord": "Devient l’Alchimiste du Labo d’alchimie.",
-        "refus": "Refuse de devenir l’Alchimiste du Labo d’alchimie."
+        "accord": "Devient l’Alchimiste du Labo d’alchimie."
       },
       "alchemist_recall": {
-        "accord": "Quitte le Labo d’alchimie et retourne sur le terrain après {jours}.",
-        "refus": "Refuse de quitter le Labo d’alchimie."
+        "accord": "Perd son poste d’Alchimiste après {jours}."
       },
       "pleasureMaster": {
-        "accord": "Devient le Maître des plaisirs du Palais.",
-        "refus": "Refuse de devenir le Maître des plaisirs du Palais."
+        "accord": "Devient le Maître des plaisirs du Palais."
       },
       "pleasureMaster_recall": {
-        "accord": "Quitte le Palais des plaisirs et retourne sur le terrain après {jours}.",
-        "refus": "Refuse de quitter le Palais des plaisirs."
+        "accord": "Perd son poste de Maître des plaisirs après {jours}."
       },
       "trainer": {
-        "accord": "Devient le Dresseur de la Grange du dresseur.",
-        "refus": "Refuse de devenir le Dresseur de la Grange du dresseur."
+        "accord": "Devient le Dresseur de la Grange du dresseur."
       },
       "trainer_recall": {
-        "accord": "Quitte la Grange du dresseur et retourne sur le terrain après {jours}.",
-        "refus": "Refuse de quitter la Grange du dresseur."
+        "accord": "Perd son poste de Dresseur après {jours}."
       },
       "taming": "Entre à la Grange du dresseur pour apprivoiser {monture}.",
       "taming_done": "A apprivoisé {monture} après {jours} à la Grange du dresseur.",

@@ -129,6 +129,12 @@ ui.renderCampBuildings();
 // Construction (Idan, 2026-12-01) : une carte par bâtiment à construire, son image (dernier niveau), deux lignes, le bouton.
 assert.match(construction(),/<article class="build-card build-card--dispensary">\s*<div class="build-card-art" style="background-image:url\('assets\/batiments\/dispensary\.webp'\)" aria-hidden="true"><\/div>[\s\S]*?<h4>Dispensaire<\/h4>\s*<p class="build-card-text">On y recoud[^<]*<\/p>[\s\S]*?data-camp-build="dispensary">Construire<\/button>/);
 assert.doesNotMatch(construction(),/building-info/,"la gestion passe par la page du bâtiment");
+// La Cantine : son fond du niveau 10 (« l'effet Big Mac » ; canteen-ui.js).
+const canteenUi=new Function("$",fs.readFileSync(path.join(ROOT,"prototype-web","canteen-ui.js"),"utf8").match(/const CANTEEN_BG_DIR[^\n]*\nfunction canteenBackground[\s\S]*?\n\}/)[0]+"\nreturn canteenBackground;")($);
+const artUi=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document","canteenBackground",
+  js+"\nreturn {buildingArt};")(game,$,fmt,esc,()=>rules,String,()=>{},()=>{},()=>{},documentStub,canteenUi);
+assert.equal(artUi.buildingArt("canteen",rules.campBuildingRow("canteen")),"assets/cantine/cantine-10.webp");
+assert.equal(artUi.buildingArt("dispensary",rules.campBuildingRow("dispensary")),"assets/batiments/dispensary.webp");
 assert.match(company(),/<strong title="On y recoud[^"]*">Dispensaire<\/strong><span>À construire<\/span>/);
 assert.match(company(),/data-camp-build="dispensary">Construire<\/button>\s*<span class="building-cost">500 PO · 4 jours<\/span>/);
 assert.match(company(),/<strong title="Vapeur[^"]*">Bains chauds<\/strong><span>À construire<\/span>/);

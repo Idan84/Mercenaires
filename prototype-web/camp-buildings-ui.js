@@ -146,10 +146,17 @@ function constructionEntries(c){
   return codes.map(code=>({code,row:rules.campBuildingRow(code),level:rules.buildingLevel(c,code)}))
     .filter(({code,row})=>row&&(!row.lieu||CAMP_BUILT_HERE.has(code))&&(!row.requiert||rules.buildingLevel(c,row.requiert)>0));
 }
+// L'image du dernier niveau (Idan, 2026-12-01 : « tu mets toujours l'image lvl 10 dans construction/amélioration… J'aime
+// cette idée que ce que tu achètes ne ressemble pas du tout à ce que tu obtiens ! C'est l'effet Big Mac ! ») : la Cantine,
+// son fond du niveau 10 (canteen-ui.js) ; le Dortoir, celle de sa dernière qualité.
+function buildingArt(code,row){
+  if(code==="canteen"&&typeof canteenBackground==="function") return canteenBackground(Number(row?.niveaux)||10,Number(row?.niveaux)||10);
+  return `${BUILDING_ART_DIR}${code}.webp`;
+}
 function constructionCard(c,{code,row,level}){
   const parent=row.requiert?campaignRules().campBuildingRow(row.requiert):null;
   return `<article class="build-card build-card--${esc(code)}">
-      <div class="build-card-art" style="background-image:url('${BUILDING_ART_DIR}${esc(code)}.webp')" aria-hidden="true"></div>
+      <div class="build-card-art" style="background-image:url('${esc(buildingArt(code,row))}')" aria-hidden="true"></div>
       <div class="build-card-body">
         ${parent?`<p class="build-card-parent">${esc(parent.nom)}</p>`:""}
         <h4>${esc(row.nom)}${level?` <small>niveau ${fmt(level)}</small>`:""}</h4>
@@ -160,7 +167,8 @@ function constructionCard(c,{code,row,level}){
 }
 function dormitoryConstructionCard(c){
   const rules=campaignRules(),work=c.company.camp.construction,quality=rules.dormitoryQuality(c);
-  const art=quality.image?` style="background-image:url('${DORMITORY_ART_DIR}${esc(quality.image)}')"`:"";
+  const best=(game.referenceData?.dormitoryQuality?.rows||[]).slice().sort((a,b)=>a.niveau-b.niveau).at(-1)?.image||quality.image;
+  const art=best?` style="background-image:url('${DORMITORY_ART_DIR}${esc(best)}')"`:"";
   return `<article class="build-card build-card--dormitory">
       <div class="build-card-art"${art} aria-hidden="true"></div>
       <div class="build-card-body">

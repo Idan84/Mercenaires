@@ -173,7 +173,9 @@ assert.match(company(),/<h3>Constructions<\/h3>/);
 // sépare simplement en 2 onglets ») ; le Dortoir s'améliore sur sa page : sa carte, dans « À améliorer », y mène.
 assert.match(company(),/data-construction-tab="build" aria-selected="true">À construire <span>\d+<\/span>[\s\S]*data-construction-tab="upgrade" aria-selected="false">À améliorer <span>1<\/span>/);
 assert.doesNotMatch(company(),/Dortoir/,"le Dortoir n'est pas à construire");
+game.referenceData={dormitoryQuality:reference.dormitoryQuality};
 ui.chooseConstructionTab("upgrade");
+assert.match(company(),/<article class="build-card build-card--dormitory">\s*<div class="build-card-art" style="background-image:url\('assets\/dormitory\/dortoir-10\.jpg'\)"/,"l'image du niveau 10 (« l'effet Big Mac »)");
 assert.match(company(),/<h4>Dortoir <small>niveau 0<\/small><\/h4>\s*<p class="build-card-text">Paille humide · 0 \/ 25 places occupées<\/p>/);
 assert.match(company(),/<button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Aller au dortoir<\/button>/);
 assert.doesNotMatch(company(),/data-dorm-expand|data-dorm-quality/,"les chantiers se lancent au dortoir");

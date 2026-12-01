@@ -100,8 +100,7 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
 - **Capacité initiale : 25** (l'escouade initiale en prend 22 au plus).
 - **Places** : **ogre 2** ; **halfling, gnome, gobelin ½** ; les autres **1** ; le capitaine **0** (l'intendant, le
   médecin et les maîtres dorment au dortoir : Idan, 2026-12-01).
-- **Plein** (moins de places libres que n'en demande le candidat) : **impossible de recruter**, ni de renvoyer
-  l'intendant sur le terrain.
+- **Plein** (moins de places libres que n'en demande le candidat) : **impossible de recruter**.
 - **Un chantier à la fois** au dortoir (agrandissement, qualité ou quartier) ; l'or est payé au lancement ; c'est prêt
   le matin du dernier jour.
 - **Agrandissement** (Idan, 2026-10-25) : **+5 places**, **sans limite**. Le k-ième (k = 1 : de 25 à 30) coûte **100 ×
@@ -246,8 +245,8 @@ plus à son niveau, avec les places de l'École (1, +1 tous les 2 niveaux, par s
 
 **Les maîtres** : **le Doctore** (Ludus), **le Vétéran** (Académie), **le Maître des lames** (Cercle), **l'Alchimiste**
 (Labo d'alchimie) ; plus bas, le Maître des plaisirs (Palais) et le Dresseur (§8). Nommés **comme le directeur**, une
-fois le bâtiment construit ; ils vivent dans leur bâtiment (pas de place au dortoir). Un mercenaire ne tient qu'un poste
-(intendant, médecin, directeur, maître, lieutenant). **Niveau du maître** : sa valeur dans ce que travaille la salle (sa
+fois le bâtiment construit ; ils dorment au dortoir et partent en mission (Idan, 2026-12-01, §16). Un mercenaire ne
+tient qu'un poste (intendant, médecin, directeur, maître, lieutenant). **Niveau du maître** : sa valeur dans ce que travaille la salle (sa
 Force à la Meule…). Le directeur et ces quatre maîtres gagnent **20 XP de Transmission du savoir par élève de leur
 bâtiment et par jour**.
 

@@ -195,7 +195,6 @@
       return {ok:true,entry};
     }
 
-    // Les chantiers que le bois (niveaux 1 à 5) ou la pierre (6 à 10) peut accélérer aujourd'hui, pas déjà au plus court.
     // Le bois ou la pierre d'une journée : le bâtiment (niveau × étoiles de renommée), puis chaque ouvrier selon sa Force.
     const hallOutput=state=>Math.round(C.hallYield*C.starWeight*(Number(camp.companyLevel?.(state))||1)
       *(Number(camp.buildingLevel(state,hall))||0));

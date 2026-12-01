@@ -15,7 +15,7 @@
   const armorPorts=typeof module!=="undefined"&&module.exports?require("./armor-ports.js"):root.MercenairesArmorPorts;
   // Apprendre un port d'armure à l'Académie (facultatif hors du jeu, comme l'apprentissage des sorts).
   const armorStudy=typeof module!=="undefined"&&module.exports?require("./armor-study.js"):root.MercenairesArmorStudy;
-  // Cabane du bûcheron : les bûcherons du jour accélèrent les chantiers (facultatif hors du jeu, de même).
+  // Cabane du bûcheron et Guilde des mineurs : le bois et la pierre de chaque matin (facultatif hors du jeu, de même).
   const lumber=typeof module!=="undefined"&&module.exports?require("./lumber.js"):root.MercenairesLumber;
   // L'agenda : les apprentissages et les corvées qui retiennent un mercenaire au camp, en une seule liste.
   const agenda=typeof module!=="undefined"&&module.exports?require("./agenda.js"):root.MercenairesAgenda;

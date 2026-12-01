@@ -73,10 +73,14 @@
     // Les chances (en %).
     const stayChance=affinity=>clamp(logistic((Number(affinity)||0)+C.stayOffset,C.stayScale),C.stayMin,C.stayMax);
     const stealthOf=m=>camp.statOf?Number(camp.statOf(m,"Discrétion"))||0:Number(m?.skills?.martial?.["Discrétion"])||0;
+    // La chance de la Tour à ce niveau, pour une Discrétion donnée (par défaut, celle d'un mercenaire moyen : ce que la
+    // page de la Tour affiche).
+    function towerChance(level,stealth=C.stealthMedian){
+      if(!(Number(level)>0)) return 0;
+      return clamp(logistic(C.spotPerLevel*level-C.spotOffset-(stealth-C.stealthMedian),C.spotScale),C.spotMin,C.spotMax);
+    }
     function spotChance(state,m){
-      const level=Number(camp.buildingLevel(state,TOWER))||0;
-      if(level<=0) return 0;
-      return clamp(logistic(C.spotPerLevel*level-C.spotOffset-(stealthOf(m)-C.stealthMedian),C.spotScale),C.spotMin,C.spotMax);
+      return towerChance(Number(camp.buildingLevel(state,TOWER))||0,stealthOf(m));
     }
     function persuadeChance(state,m,key){
       const total=camp.affinityOf(state,m)?.total||0;
@@ -189,7 +193,7 @@
       return {ok:true,affinityDelta,...leave(state,m,{spotted:true,letGo:true})};
     }
 
-    return {constants:C,TOWER,stayChance,spotChance,persuadeChance,pending,pendingOf,canAdvance,morning,persuade,duelOutcome,letGo};
+    return {constants:C,TOWER,stayChance,towerChance,spotChance,persuadeChance,pending,pendingOf,canAdvance,morning,persuade,duelOutcome,letGo};
   }
 
   return {createDesertionRules};

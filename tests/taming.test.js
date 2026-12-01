@@ -159,10 +159,10 @@ assert.equal(taming.tamingsOf(state).length, 0);
 const post = Posts.postByKey("trainer");
 assert.deepEqual([post.building, post.noun, post.skill], ["trainer_barn", "Dresseur", "Compagnon animal"]);
 const master = reference.campMastersDialogue.masters.trainer;
-for (const mood of ["accepted", "flattered", "vexed"]) assert.ok(master.offer[mood].length >= 3, mood);
+assert.ok(master.offer.accepted.length >= 3, "nommé, il accepte toujours (Idan, 2026-12-01)");
 const sheet = reference.characterSheetCopy.history;
 assert.ok(sheet.counters.some(c => c.key === "trainerDays" && c.hideZero));
-for (const key of ["trainer", "trainer_recall"]) assert.ok(sheet.events[key].accord && sheet.events[key].refus, key);
+for (const key of ["trainer", "trainer_recall"]) assert.ok(sheet.events[key].accord, key);
 for (const key of ["taming", "taming_done", "taming_stopped"]) assert.match(sheet.events[key], /\{monture\}/, key);
 assert.match(read("game-core/history.js"), /"trainerDays"/);
 

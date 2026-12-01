@@ -25,7 +25,8 @@ puis d'argent, puis d'or), soit **4 à 18 places**. Une compagnie neuve démarre
 
 Ces places n'ont rien à voir avec le **Dortoir** (les membres de la compagnie) : un candidat n'y occupe aucune place.
 
-- Dortoir initial : **25 places** (Idan, 2026-11-01) ; le capitaine et l'intendant n'en prennent pas.
+- Dortoir initial : **25 places** (Idan, 2026-11-01) ; le capitaine n'en prend pas (l'intendant, le médecin et les
+  maîtres, si : Idan, 2026-12-01).
 - Un ogre prend deux places ; un halfling, un gnome ou un gobelin une demie ; tout autre mercenaire une ; le capitaine et
   l'intendant aucune (Idan, 2026-10-24). Sans assez de places pour le candidat, la signature est impossible (« Il me faut
   deux lits, capitaine » pour un ogre).
@@ -266,24 +267,11 @@ montre en 0 à 10 cœurs), puis y ajoute son biais, comme pour le titre. Sur la 
 mot, chacun pour un tiers de l'échelle : **Hostile** (le premier tiers, sous −33,3), **Neutre** (le tiers du milieu),
 **Amical** (le dernier tiers, au-dessus de +33,3).
 
-### En suspens : 3 questions et estimation de l'Intendant
+### Retiré : 3 questions au candidat
 
-L'Intendant est laissé de côté (Idan, 2026-11-19). L'ancienne règle, en attendant qu'Idan décide de la rebrancher ou de
-la retirer : **3 questions** par candidat pour tout son séjour (budget commun avec ou sans Intendant ; réponse figée),
-chacune sur une valeur chiffrée cachée (caractéristique, résistance, compétence de prédilection). L'Intendant est un rôle
-que le joueur assigne (sans assignation, pas d'Intendant ; Idan, 2026-10-03). Il estime avec sa compétence
-**Intendance** (PLAYTEST) :
-
-```
-ErreurMax = 0.20 × (1 - Clamp(Intendance, 0, 100) / 100)
-
-Estimation =
-Arrondi(
-  ValeurReelle × Rand(1 - ErreurMax ; 1 + ErreurMax)
-)
-```
-
-Intendance 0 → ±20 % ; 50 → ±10 % ; 75 → ±5 % ; 100 → exact. Le joueur reçoit une estimation, pas la valeur stockée.
+Les « 3 questions » par candidat (et leur estimation par l'Intendant) sont retirées (Idan, 2026-12-01 : « On retire tout
+ça, c'est vieux »). L'intendant chiffre encore un candidat quand on lui parle à l'Intendance (doc 11 §16, « Évaluer les
+candidats de la Taverne »).
 
 ## 8 — Salaire journalier et prime de mission
 

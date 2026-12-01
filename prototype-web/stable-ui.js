@@ -72,6 +72,9 @@ function tamingLine(c,item){
   const t=tamingOf(c,item);
   if(!t) return "";
   const rules=tamingRules();
+  // En mission ou au repos (Idan, 2026-12-01) : en pause.
+  const pause=typeof campPause==="function"?campPause(game.campaign,c):null;
+  if(pause) return `<span>${esc(rules.isPlanned(t)?"À la Grange : "+pause.planned:"À la Grange : "+pause.now)}</span>`;
   return `<span title="${esc(tamingOddsText(c,item))}">${rules.isPlanned(t)?"Entre à la Grange demain matin":"À la Grange : jour "+fmt(t.days+1)}</span>`;
 }
 function tamingAction(c,item){

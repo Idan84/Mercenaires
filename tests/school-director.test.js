@@ -1,8 +1,8 @@
 "use strict";
 
 // Directeur de l'École de magie (Idan, 2026-11-01 : « même mécanisme pour la nomination que l'intendant ») : nommé une
-// fois l'École construite ; il peut refuser, comme l'intendant ; hors mission comme l'intendant et le médecin (dortoir,
-// missions, garde du corps, lieutenant) ; pas encore d'effet. Fiche à côté de l'intendant et du médecin.
+// fois l'École construite ; il accepte toujours (+10 d'affinité) et on peut lui retirer le poste (−10), comme
+// l'intendant (Idan, 2026-12-01) ; en mission et au dortoir comme l'intendant et le médecin. Fiche dans Ma Compagnie.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -30,10 +30,7 @@ const state=rules.createCampaign({captain,squad:[2,3,4,5].map(id=>generator.crea
 const [, mage, other, , fifth]=state.company.roster;
 assert.equal(state.company.directorId,null,"pas de directeur au départ");
 
-let dice=[];
-const dormitory={free:s=>rules.dormitoryFree(s),places:m=>rules.dormitoryPlaces(m)};
-const director=createSchoolDirectorRules({reference,random:()=>dice.length?dice.shift():0.999,dormitory,
-  schoolLevel:s=>rules.buildingLevel(s,"magic_school")});
+const director=createSchoolDirectorRules({reference,schoolLevel:s=>rules.buildingLevel(s,"magic_school")});
 const steward=createStewardRules({reference,random:()=>0});
 
 // Il faut l'École de magie (le chantier ne suffit pas).
@@ -49,58 +46,50 @@ state.company.medicId=other.id;
 assert.deepEqual(director.offer(state,other.id),{ok:false,reason:"Le médecin ne peut pas diriger l’École."});
 state.company.medicId=null;
 
-// Même chance que pour l'Intendance ; un refus fait bouger l'affinité comme chez l'intendant ; une fois par jour.
-assert.equal(director.appointChance(mage),steward.appointChance(mage));
-mage.stats.Intelligence=70; mage.stats.Courage=20;
-dice=[0.999];
-const refused=director.offer(state,mage.id);
-assert.deepEqual([refused.ok,refused.accepted,refused.mood,refused.affinityDelta],[true,false,"flattered",5]);
-assert.equal(mage.directorFlattered,true);
-assert.deepEqual(director.offer(state,mage.id),{ok:false,reason:"Vous lui en avez déjà parlé aujourd’hui."});
-state.day+=1;
-dice=[0.999];
-assert.equal(director.offer(state,mage.id).affinityDelta,0,"flatté une seule fois");
-state.day+=1;
-dice=[0];
+// Comme l'intendant (Idan, 2026-12-01) : nommé, il accepte toujours, et son affinité monte de 10.
+state.day+=2;
+const affinityBefore=Number(mage.affinityAcquired)||0;
 const accepted=director.offer(state,mage.id);
-assert.deepEqual([accepted.accepted,state.company.directorId,state.company.directorSince],[true,mage.id,state.day]);
+assert.deepEqual([accepted.accepted,accepted.affinityDelta,state.company.directorId,state.company.directorSince],[true,10,mage.id,state.day]);
+assert.equal(mage.affinityAcquired,affinityBefore+10);
 assert.equal(director.directorOf(state),mage);
 assert.deepEqual(director.offer(state,other.id),{ok:false,reason:"L’École a déjà un directeur."});
 assert.deepEqual(director.offer(state,mage.id),{ok:false,reason:"Il dirige déjà l’École."});
-assert.deepEqual(mage.history.log.filter(e=>e.kind==="director").map(e=>e.accepted),[false,false,true]);
+assert.deepEqual(mage.history.log.filter(e=>e.kind==="director").map(e=>e.accepted),[true]);
 
 // Hors mission, comme l'intendant et le médecin.
 const lieutenants=createLieutenantRules({reference});
-const medic=createMedicRules({reference,random:()=>0,dormitory,dispensaryLevel:()=>1});
+const medic=createMedicRules({reference,dispensaryLevel:()=>1});
 assert.equal(steward.offer(state,mage.id).reason,"Le directeur de l’École ne peut pas être intendant.");
 assert.equal(medic.offer(state,mage.id).reason,"Le directeur de l’École ne peut pas être médecin.");
 assert.equal(lieutenants.canPromote(state,mage).reason,"Le directeur de l’École ne peut pas être lieutenant.");
 const usedWith=rules.dormitoryUsed(state);
 state.company.directorId=null;
-assert.equal(rules.dormitoryUsed(state),usedWith+rules.dormitoryPlaces(mage),"il vit à l'École : pas de place au dortoir");
+assert.equal(rules.dormitoryUsed(state),usedWith,"il dort au dortoir (Idan, 2026-12-01)");
 state.company.directorId=mage.id;
 // Ancienne sauvegarde (une offre de contrat) : elle passe dans la première case de la Taverne à 5 missions.
+// Il part en mission (Idan, 2026-12-01) : en contrat (la garde du corps : bodyguard.test.js), à son poste.
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.deepEqual(rules.departExpedition(state,[mage.id,other.id]),{ok:false,reason:"Le directeur de l’École reste au camp."});
+const leaving=rules.departExpedition(state,[mage.id,other.id]);
+assert.equal(leaving.ok,true,"le directeur part en contrat");
+assert.equal(state.company.directorId,mage.id,"il garde son poste");
+rules.cancelExpedition(state,leaving.expedition.id);
 state.missionBoard=null;
-assert.equal(rules.canGuard(state,mage,{level:1}).reason,"Le directeur de l’École reste au camp.");
 // Pas encore d'effet : ni Renommée ni soins.
 const renown=rules.companyRenown(state).total;
 state.company.directorId=null;
 assert.equal(rules.companyRenown(state).total,renown);
 state.company.directorId=mage.id;
 
-// Retour sur le terrain : même règle que l'intendant, place au dortoir comprise ; pas le jour de la nomination.
-assert.equal(director.recall(state).reason,"Vous lui en avez déjà parlé aujourd’hui.");
-state.day+=1;
+// Lui retirer le poste : toujours (même dortoir plein, il y dort déjà) ; −10 d'affinité.
 const capacity=state.company.camp.dormitoryCapacity;
 state.company.camp.dormitoryCapacity=rules.dormitoryUsed(state);
-assert.equal(director.recall(state).dormFull,true);
-state.company.camp.dormitoryCapacity=capacity;
-state.day+=4;
-dice=[0];
+state.day+=5;
+const affinityHeld=mage.affinityAcquired;
 const back=director.recall(state);
-assert.deepEqual([back.accepted,back.days,state.company.directorId],[true,5,null]);
+assert.deepEqual([back.accepted,back.days,back.affinityDelta,state.company.directorId],[true,5,-10,null]);
+assert.equal(mage.affinityAcquired,affinityHeld-10);
+state.company.camp.dormitoryCapacity=capacity;
 assert.equal(mage.history.directorDays,5);
 assert.equal(director.totalDirectorDays(state,mage),5);
 
@@ -114,13 +103,14 @@ assert.equal(director.directorOf(restoreCampaign(JSON.stringify(old)).state),nul
 // S'il meurt en mission, le poste se libère (comme l'intendant et le médecin ; camp-posts.js).
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8"),/if\(state\.company\.medicId===mercenary\.id\) state\.company\.medicId=null;\s*if\(Posts\) Posts\.release\(state,mercenary\);/);
 
-// Interface : sa fiche à côté de l'intendant et du médecin, en haut de l'Intendance.
+// Interface : sa fiche à côté de l'intendant et du médecin, dans Ma Compagnie (Idan, 2026-12-01).
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.match(html,/<div id="medic-panel" class="steward-panel medic-panel"><\/div><div id="director-panel" class="steward-panel director-panel"><\/div>/);
 assert.match(html,/<script src="\/core\/school-director\.js"><\/script>/);
 assert.match(html,/<script src="school-director-ui\.js"><\/script>/);
 const copy=reference.schoolDirectorDialogue;
-for(const kind of ["offer","recall"]) for(const mood of ["accepted","flattered","vexed","neutral"]) assert.ok(copy[kind][mood].length>=3,`${kind} ${mood}`);
+assert.ok(copy.offer.accepted.length>=3&&copy.offer.outcome_accepted.includes("{affinite}"));
+assert.equal(copy.recall.outcome,"{prenom} ne dirige plus l’École de magie. Affinité {affinite}.");
 const sheet=reference.characterSheetCopy.history;
 assert.ok(sheet.counters.some(k=>k.key==="directorDays"));
 assert.ok(sheet.events.director.accord&&sheet.events.director_recall.accord);
@@ -140,7 +130,7 @@ mage.skills.magic={Feu:42,Eau:12};
 ui.renderSchoolDirectorPanel();
 assert.match(elements["director-panel"].innerHTML,/Le directeur de l’École|La directrice de l’École/);
 assert.match(elements["director-panel"].innerHTML,/title="Meilleure école : Feu 42 · /);
-assert.match(elements["director-panel"].innerHTML,/data-director-recall>Le renvoyer sur le terrain<\/button>/);
+assert.match(elements["director-panel"].innerHTML,/data-director-recall>Lui retirer le poste<\/button>/);
 state.company.directorId=null;
 state.day+=1;
 ui.renderSchoolDirectorPanel();
@@ -154,4 +144,4 @@ ui.renderSchoolDirectorPanel();
 assert.match(elements["director-panel"].innerHTML,/<p class="medic-locked" title="Construisez d’abord l’École de magie pour nommer un directeur\.">/);
 assert.deepEqual(ui.directorBestSchool({skills:{magic:{}}}),null);
 
-console.log("Directeur de l'École : École construite, refus comme l'intendant, hors mission, retour sur le terrain, Intendance — OK");
+console.log("Directeur de l'École : École construite, nommé (+10) et retiré (−10) comme l'intendant, en mission, Ma Compagnie — OK");

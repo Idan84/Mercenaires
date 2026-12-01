@@ -112,7 +112,14 @@
       const gear=gearAffinity(mercenary);
       return {...result,gear:gear?.points||0,gearItem:gear?.item||null,total:clamp(result.initial+result.acquired+(gear?.points||0),-100,100)};
     }
-    return {constants:C,PEOPLES,PEOPLE_MATRIX,ALIGNMENT_GRID,RAW_MIN,RAW_MAX,alignmentPosition,affinity,gearAffinity,memberAffinity};
+    // L'affinité moyenne de la compagnie envers son capitaine (Idan, 2026-11-29 : « Affinité moyenne », sur la fiche du
+    // capitaine ; « des valeurs qu'on réutilisera à d'autres endroits ») : la moyenne des affinités (total, de −100 à +100)
+    // de ses membres, le capitaine exclu ; null sans membre.
+    function averageAffinity(captain,members){
+      const list=(members||[]).filter(m=>m&&m!==captain&&m.id!==captain?.id).map(m=>memberAffinity(captain,m)).filter(a=>a?.ok);
+      return list.length?list.reduce((sum,a)=>sum+a.total,0)/list.length:null;
+    }
+    return {constants:C,PEOPLES,PEOPLE_MATRIX,ALIGNMENT_GRID,RAW_MIN,RAW_MAX,alignmentPosition,affinity,gearAffinity,memberAffinity,averageAffinity};
   }
 
   return {createAffinityRules};

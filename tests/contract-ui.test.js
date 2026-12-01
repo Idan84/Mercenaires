@@ -537,33 +537,36 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
   for (const f of ["plein", "vide"]) assert.match(fs.readFileSync(path.join(root, "prototype-web/assets/ui/coeurs", f + ".svg"), "utf8"), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 100 100"><!-- Blood & Wages : cœur [^>]*à facettes/);
   assert.match(css, /\.hc-bonus img\{width:24px;height:24px;/, "des pièces d'or plus petites");
   assert.match(css, /\.hc-bonus b\{font:700 18px\/1 /);
-  // Les tags : au plus 5, en quinconce (trois en haut, deux décalés dessous, rangées centrées) ; à partir de 6, la dernière
-  // plaque dit combien d'autres (Idan, 2026-11-16).
+  // Les tags : au plus 8, deux rangées de quatre au plus, centrées, la plus longue en haut ; à partir de 9, en dernier
+  // recours, la dernière plaque dit combien d'autres (Idan, 2026-11-29 : « on en met le plus possible »).
   {
     const {hoverTagPlates} = require(path.join(root, "prototype-web/hover-card-ui.js"));
     const t = n => Array.from({length: n}, (_, i) => ({name: "T" + (i + 1), type: "cac"}));
     const cols = n => hoverTagPlates(t(n)).map(p => p.col);
-    assert.deepEqual([cols(1), cols(2), cols(3), cols(4), cols(5)], [[3], [2, 4], [1, 3, 5], [1, 3, 5, 3], [1, 3, 5, 2, 4]]);
-    const six = hoverTagPlates(t(6)), eight = hoverTagPlates(t(8));
-    assert.deepEqual(six.map(p => p.name), ["T1", "T2", "T3", "T4", "2 autres rôles"]);
-    assert.deepEqual([eight.length, eight[4].name, eight[4].more, eight[4].hidden], [5, "4 autres rôles", true, ["T5", "T6", "T7", "T8"]]);
+    assert.deepEqual([cols(1), cols(2), cols(3), cols(4), cols(5), cols(6), cols(7), cols(8)],
+      [[4], [3, 5], [2, 4, 6], [1, 3, 5, 7], [2, 4, 6, 3, 5], [2, 4, 6, 2, 4, 6], [1, 3, 5, 7, 2, 4, 6], [1, 3, 5, 7, 1, 3, 5, 7]]);
+    assert.ok(hoverTagPlates(t(8)).every(p => !p.more), "huit tags : tous montrés");
+    const nine = hoverTagPlates(t(9)), eight = hoverTagPlates(t(11));
+    assert.deepEqual(nine.map(p => p.name), ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "+2 autres points forts"]);
+    assert.deepEqual(cols(9), [1, 3, 5, 7, 1, 3, 5, 7], "la plaque des autres : la dernière de la rangée du bas");
+    assert.deepEqual([eight.length, eight[7].name, eight[7].more, eight[7].hidden], [8, "+4 autres points forts", true, ["T8", "T9", "T10", "T11"]]);
     assert.match(hoverSrc, /hoverTagPlates\(d\.tags\)\.map\(tag=>`<li class="hc-tag[\s\S]*?style="grid-column:\$\{tag\.col\}\/span 2"/);
     // Un tag allumé, sans niveau (Idan, 2026-11-20) : toujours la plaque pleine.
     assert.doesNotMatch(hoverSrc, /level/, "plus de niveau sur les plaques");
     assert.doesNotMatch(css, /\.hc-tag\.is-n\d/);
     assert.ok(d.tags.every(t => !("level" in t)));
     assert.match(hoverSrc, /\$\{tag\.more\?" is-more":""\}" style=/);
-    assert.equal(eight[4].more, true);
+    assert.equal(eight[7].more, true);
     // Les plaques (Idan, 2026-11-29 : les tags de Chatty, comme la fiche mercenaire, à l'échelle 1920) : une carte de parchemin
     // clair au liseré fin et à l'ombre légère, la bande de la couleur du type à gauche, le nom en gras en une ou deux lignes
     // coupées par la page, alignées à gauche ; « N autres rôles » garde les tags cachés et les montre au survol, sur un
     // parchemin, dans leur forme normale.
-    assert.deepEqual(eight[4].cache.map(p => p.name), ["T5", "T6", "T7", "T8"]);
-    assert.equal(eight[4].type, "autre");
+    assert.deepEqual(eight[7].cache.map(p => p.name), ["T8", "T9", "T10", "T11"]);
+    assert.equal(eight[7].type, "autre");
     for (const type of ["cac", "tir", "magie", "soin", "autre"]) assert.match(css, new RegExp("\\.hc-tag--" + type + "\\{--vif:#[0-9a-f]{6};--fonce:#[0-9a-f]{6}\\}"));
     assert.match(css, /\.hc-tag\{[^}]*height:45px;[^}]*border:1px solid #a9875c;border-radius:8px;background:linear-gradient\(180deg,#f7e6ca 0%,#f1dcbd 100%\);box-shadow:/, "la carte de Chatty, la moitié de celle de la fiche (90 px)");
     assert.match(css, /\.hc-tag\{[^}]*text-align:left;font:700 15px\/1\.05 /);
-    assert.match(css, /\.hc-tags\{[^}]*width:342px;justify-self:center;/, "trois plaques de 106 px et leurs écarts, centrées");
+    assert.match(css, /\.hc-tags\{[^}]*width:460px;justify-self:center;/, "quatre plaques de 106 px et leurs écarts, centrées");
     assert.match(css, /\.hc-tag-barre\{position:absolute;left:1px;top:5px;bottom:5px;width:7px;/, "la bande de couleur à gauche");
     assert.match(css, /\.hc-tag-nom\{display:flex;flex-direction:column;align-items:flex-start;/, "les lignes alignées à gauche, en bloc centré");
     assert.match(css, /\.hc-tag-nom>span\{[^}]*white-space:nowrap;/);
@@ -592,7 +595,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     const dupApi = new Function(...Object.keys(stubs), hoverSrc + "\nreturn {mercenaryHoverData};")(...Object.values({...stubs,
       mercenaryTagList: () => [{id: "d", name: "De zone", parent: "Dégâts"}, {id: "s", name: "De zone", parent: "Soin"}, {id: "p", name: "Protection", parent: "Rôles"}]}));
     assert.deepEqual(dupApi.mercenaryHoverData(merc).tags.map(t => t.name), ["Dégâts de zone", "Soin de zone", "Protection"], "le parent seulement en cas de doublon");
-    assert.match(css, /\.hc-tags\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\);/);
+    assert.match(css, /\.hc-tags\{display:grid;grid-template-columns:repeat\(8,minmax\(0,1fr\)\);/);
     // La fiche du candidat (Idan, 2026-11-22 : « la fiche au survol avec des ? quand on ne connait pas les infos ») : les cases
     // inconnues en « ? », les autres comme d'habitude ; la prime donnée (celle de la négociation).
     const render = new Function(...Object.keys(stubs), "renderAvatar", "renderPicto", "renderReputationStars", "goldAmount", "esc",
@@ -602,7 +605,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.match(full, /Épée longue et épée courte/);
     const masked = render(merc, {unknown: new Set(["title", "affinity", "bonus", "tags", "kit", "magic"]), bonus: 99});
     assert.equal((masked.match(/class="hc-unknown"/g) || []).length, 3, "affinité, prime, magie");
-    assert.match(masked, /<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:3\/span 2"><i class="hc-tag-barre" aria-hidden="true"><\/i><span class="hc-tag-nom"><span>\?<\/span><\/span><\/li>/, "un seul tag « ? »");
+    assert.match(masked, /<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:4\/span 2"><i class="hc-tag-barre" aria-hidden="true"><\/i><span class="hc-tag-nom"><span>\?<\/span><\/span><\/li>/, "un seul tag « ? »");
     assert.equal((masked.match(/<span class="hc-kit-item"><i>\?<\/i><\/span>/g) || []).length, 3, "les deux sets et l'armure");
     assert.match(masked, /<p class="hc-title">[\s\S]*?<span>\?<\/span>/, "le titre");
     assert.doesNotMatch(masked, /Épée longue|Archer|hc-steed-portrait|hc-school"/, "rien de ce qu'on ne sait pas, ni la monture");

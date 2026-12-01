@@ -103,7 +103,7 @@ assert.equal(rules.buildingPlaces(state,"dispensary"),0);
 for(const code of ["magic_school",...rooms.map(r=>r.code)]) at(code,10);
 assert.equal(["magic_school",...rooms.map(r=>r.code)].reduce((sum,code)=>sum+rules.buildingPlaces(state,code),0),60);
 // Pas encore d'effet : les bâtiments de soins ne bougent pas.
-assert.deepEqual(rules.campBuildingEffects(state),{woundFactor:1,medicFactor:1,fatigueRelief:0,manaBonus:0,bodyguardPay:0,stablePlaces:0,kennelPlaces:0,greenhousePlaces:0,wallowPlaces:0});
+assert.deepEqual(rules.campBuildingEffects(state),{woundFactor:1,medicFactor:1,fatigueRelief:0,manaBonus:0,bodyguardPay:0,stablePlaces:0,kennelPlaces:0,greenhousePlaces:0,wallowPlaces:0,watchtowerSpot:0});
 
 // Interface : l'encart de l'École dans Ma Compagnie, ses salles dedans une fois construite.
 const elements={};
@@ -115,15 +115,18 @@ const game={campaign:rules.createCampaign({captain,squad:[]})};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:()=>{}}}};
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings};")(
+  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings,campBuildingCard,captainTrainingChoice};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>{},()=>{},documentStub);
-const company=()=>elements["camp-buildings"].innerHTML;
+// La gestion d'un bâtiment passe par sa page (Idan, 2026-12-01) : ses encarts (l'encart de chaque bâtiment, ses salles
+// dedans, et le choix du capitaine) sont ceux des pages de bâtiment.
+const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("")+ui.captainTrainingChoice(game.campaign);
+const company=pages;
 game.campaign.company.gold=10000;
 ui.renderCampBuildings();
 assert.match(company(),/<strong title="Grimoires[^"]*">École de magie<\/strong><span>À construire<\/span>/);
 assert.match(company(),/data-camp-build="magic_school">Construire<\/button>\s*<span class="building-cost">500 PO · 4 jours<\/span>/);
 assert.doesNotMatch(company(),/Salle du Feu/,"pas de salle avant l'École");
-assert.equal((company().match(/<article /g)||[]).length,16,"dortoir, dispensaire, bains, École, Ludus, Académie de la survie, Cercle, Tour de guet, Labo d’alchimie, Cabane du bûcheron, Guilde des mineurs, Caverne de la terreur, Palais des plaisirs, Cachot, Grange du dresseur, la Cantine (Idan, 2026-11-26) : les salles ne sont pas des encarts à part");
+assert.equal((elements["camp-buildings"].innerHTML.match(/<article class="build-card /g)||[]).length,15,"Construction, à construire (le Dortoir s'améliore sur sa page) : dispensaire, bains, École, Ludus, Académie de la survie, Cercle, Tour de guet, Labo d’alchimie, Cabane du bûcheron, Guilde des mineurs, Caverne de la terreur, Palais des plaisirs, Cachot, Grange du dresseur, la Cantine (Idan, 2026-11-26) : les salles ne sont pas des encarts à part");
 ui.buildCampBuilding("magic_room_fire");
 assert.deepEqual(log.at(-1),{message:"Salle du Feu : il faut d’abord École de magie au niveau 1.",kind:"bad"});
 game.campaign.company.camp.buildings={magic_school:{level:2,construction:null},magic_room_fire:{level:2,construction:null},

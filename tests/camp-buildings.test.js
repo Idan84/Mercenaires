@@ -164,12 +164,32 @@ const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:(key,va
 const game={campaign:rules.createCampaign({captain,squad:[]})};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,renderDormitory,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork};")(
+  js+"\nreturn {renderCampBuildings,renderDormitory,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub);
 const company=()=>elements["camp-buildings"].innerHTML,dormitory=()=>elements["dormitory-view"].innerHTML;
+{
+  // Les manuels à l'École, les montures à la Grange (Idan, 2026-12-01 : « on doit avoir l'action dans l'école de magie.
+  // Montures idem ») : les cases de l'Intendance ; un clic ouvre son menu (« Apprendre à… », « Proposer à… »).
+  const stockUi=new Function("esc","stockGroups","renderStockTile",js+"\nreturn {buildingStockHtml};")(esc,
+    items=>items.length?[{category:"Vie",rows:items.map(item=>({item,count:1}))}]:[],({item})=>`<li data-stock-deal="${item.id}"></li>`);
+  const camp={company:{stock:[{id:"m1",itemType:"manual"},{id:"h1",itemType:"mount"},{id:"w1",itemType:"weapon"}]}};
+  assert.match(stockUi.buildingStockHtml(camp,"magic_school"),/data-building-stock="manual"><h4>Manuels<\/h4>[\s\S]*<h3>Vie<\/h3>[\s\S]*data-stock-deal="m1"/);
+  assert.doesNotMatch(stockUi.buildingStockHtml(camp,"magic_school"),/"h1"|"w1"/);
+  assert.match(stockUi.buildingStockHtml(camp,"trainer_barn"),/<h4>Montures sans cavalier<\/h4>[\s\S]*data-stock-deal="h1"/);
+  assert.match(stockUi.buildingStockHtml({company:{stock:[]}},"trainer_barn"),/Aucune monture à l’Intendance\./);
+  assert.equal(stockUi.buildingStockHtml(camp,"ludus"),"");
+  assert.match(js,/\$\{buildingStockHtml\(c,buildingPageCode\)\}/,"sur la page du bâtiment");
+}
 ui.renderCampBuildings();
 assert.match(company(),/<h3>Constructions<\/h3>/);
-assert.match(company(),/<strong>Dortoir<\/strong><span>0 \/ 25 places occupées · Paille humide<\/span><\/div>/);
+// Construction en deux onglets (Idan, 2026-12-01 : « Bâtiment ou salle à construire […] bâtiment à améliorer : idem, on
+// sépare simplement en 2 onglets ») ; le Dortoir s'améliore sur sa page : sa carte, dans « À améliorer », y mène.
+assert.match(company(),/data-construction-tab="build" aria-selected="true">À construire <span>\d+<\/span>[\s\S]*data-construction-tab="upgrade" aria-selected="false">À améliorer <span>1<\/span>/);
+assert.doesNotMatch(company(),/Dortoir/,"le Dortoir n'est pas à construire");
+game.referenceData={dormitoryQuality:reference.dormitoryQuality};
+ui.chooseConstructionTab("upgrade");
+assert.match(company(),/<article class="build-card build-card--dormitory">\s*<div class="build-card-art" style="background-image:url\('assets\/dormitory\/dortoir-10\.jpg'\)"/,"l'image du niveau 10 (« l'effet Big Mac »)");
+assert.match(company(),/<h4>Dortoir <small>niveau 0<\/small><\/h4>\s*<p class="build-card-text">Paille humide · 0 \/ 25 places occupées<\/p>/);
 assert.match(company(),/<button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Aller au dortoir<\/button>/);
 assert.doesNotMatch(company(),/data-dorm-expand|data-dorm-quality/,"les chantiers se lancent au dortoir");
 assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/dortoir-0.jpg")',"niveau 0 : son image");
@@ -250,7 +270,8 @@ for(const row of reference.dormitoryQuality.rows){
 
 // Branchements : la page, le rendu, le journal du matin, la Renommée.
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<div id="captain-summary"><\/div>\s*<section id="lieutenants-panel"[^>]*><\/section>\s*<section id="camp-buildings"/);
+assert.match(index,/<section id="lieutenants-panel"[^>]*><\/section>\s*(?:<!--[\s\S]*?-->\s*)?<section class="company-posts"[\s\S]*?<\/section>\s*<section id="camp-buildings"/);
+assert.doesNotMatch(index,/captain-summary/,"le capitaine et les postes passent dans Mes mercenaires (Idan, 2026-12-01)");
 assert.match(index,/<script src="camp-buildings-ui.js"><\/script>/);
 assert.match(index,/<section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">[\s\S]*?<section id="dormitory-view" class="dormitory-panel"><\/section>/);
 // Le parchemin d'Idan, à gauche ; pas de « Retour au camp » au dortoir.

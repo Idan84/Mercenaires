@@ -160,7 +160,7 @@ assert.ok(!/askTavernAdvice|t\.view==="stats"/.test(js),"plus de conseils sur le
     "saveGame","renderMercenaryHoverCard","renderPicto","esc","fmt","MercenairesRecruitDialogue","requestAnimationFrame",
     js.slice(js.indexOf("function recruitDialogue(){"),js.indexOf("function submitRecruitOffer(){"))+"return {openRecruitTalk,recruitChoices,recruitTalkChoice};")(
     game,$,id=>id===7?candidate:null,()=>({negotiationState:()=>negotiation}),
-    // Le titre suit sa Force : sa vantardise (×2 ici, le tirage de ses tags) se voit.
+    // L'ancien titre calculé (sur sa Force vantée) ne sert plus : sans tags, pas de titre.
     ()=>({evaluate:c=>({force:c.stats.Force}),composeTitle:(c,r)=>({name:"Colosse "+r.force})}),
     ()=>({candidateFactor:()=>2}),
     ()=>({sets:[["Épée longue","Écu"],[]],schools:["Eau","Vie"]}),()=>({total:0}),
@@ -178,8 +178,9 @@ assert.ok(!/askTavernAdvice|t\.view==="stats"/.test(js),"plus de conseils sur le
   api.recruitTalkChoice("title");
   assert.deepEqual(t.lines.slice(-2).map(l=>l.who),["you","merc"]);
   assert.equal(t.lines.at(-2).text,q.title);
-  assert.match(lastSay(),/Colosse 80/,"son titre, sur sa Force vantée (40 × 2)");
-  assert.equal(cards.at(-1).title,"Colosse 80");
+  // Sans tags (pas de règles des tags ici) : pas de titre, comme sur les fiches (Idan, 2026-11-29 : « pas de titre ») ; il le dit.
+  assert.ok(dialogueCopy.answers.no_title.includes(lastSay()),"pas de titre sans tags");
+  assert.ok(!cards.at(-1).title,"rien sur sa fiche");
   // Ses points forts, tels qu'il les annonce (sans les règles des tags ici : il préfère garder la surprise).
   api.recruitTalkChoice("tags");
   assert.equal(t.lines.at(-2).text,"Quels sont vos points forts ?");
@@ -240,7 +241,7 @@ assert.ok(!/askTavernAdvice|t\.view==="stats"/.test(js),"plus de conseils sur le
 }
 
 // Un seul tag annoncé devient son titre (Idan, 2026-11-24 : « S'il a un seul tag, son titre devient le tag » ; « oui,
-// candidats aussi ») ; plusieurs : le titre calculé.
+// candidats aussi ») ; plusieurs : le titre composé ; sans titre tiré des tags : pas de titre (Idan, 2026-11-29).
 {
   const dialogue=createRecruitDialogue({reference:{tavernDialogue:dialogueCopy}});
   const merc={id:7,name:"Inga Longueforge",sex:"femme",stats:{Force:40},items:[],equipment:{slots:{}}};
@@ -267,11 +268,11 @@ assert.ok(!/askTavernAdvice|t\.view==="stats"/.test(js),"plus de conseils sur le
   delete dialogue.known(candidate).asked.title;
   api.recruitTalkChoice("title");
   assert.equal(dialogue.known(candidate).title,"Trompe-la-mort","plusieurs tags : le titre composé");
-  // Sans titre composé (anciennes règles) : le titre calculé, sur sa Force vantée.
+  // Sans titre tiré des tags : pas de titre, comme sur les fiches (Idan, 2026-11-29 : « pas de titre »).
   delete tagRules.tagTitle;
   delete dialogue.known(candidate).asked.title;
   api.recruitTalkChoice("title");
-  assert.equal(dialogue.known(candidate).title,"Colosse 80","plusieurs tags : le titre calculé, sur sa Force vantée");
+  assert.equal(dialogue.known(candidate).title,"","sans titre tiré des tags : pas de titre");
   // Ses tags sur sa fiche (Idan, 2026-11-24 : « tes suggestions sont parfaites ») : ce qu'il annonce, puis l'avis de
   // l'intendant (une option du dialogue : « branche-le comme une option de dialogue pour l'instant »), qui passe devant.
   const t=game.recruitTalk, lastSay=()=>t.lines.at(-1);

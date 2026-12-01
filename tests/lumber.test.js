@@ -87,7 +87,8 @@ assert.equal(lumber.canSend(state,first).reason,"Il bûcheronne déjà.");
 // Au jour J, on organise J+1 : demain, il est retenu au camp.
 assert.equal(rules.studyBusy(state,first),"Il part bûcheronner demain matin.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.equal(rules.departExpedition(state,[first.id,second.id]).reason,"Il part bûcheronner demain matin.");
+// Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
+{ const leaving=rules.departExpedition(state,[first.id,second.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
 // Pas l'intendant (à son poste), pas le blessé.
 state.company.intendantId=steward.id;
@@ -159,5 +160,19 @@ const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8")
 assert.ok(index.indexOf('<script src="/core/persuasion.js">')<index.indexOf('<script src="/core/spell-study.js">'),"avant les apprentissages et les corvées");
 assert.ok(index.indexOf('<script src="persuasion-ui.js">')<index.indexOf('<script src="spell-study-ui.js">'));
 assert.match(index,/<script src="lumber-ui\.js"><\/script>/);
+
+// Il part en mission sans qu'on le retire (Idan, 2026-12-01) : le matin du départ, il ne travaille pas, et sa corvée
+// s'arrête (une corvée ne se met pas en pause, contrairement à un apprentissage).
+delete state.tavernBoard;
+state.missionBoard={offer:{id:"contrat-bois",code:"cleanup",distance:1}};
+assert.ok(lumber.entryOf(state,third.id),"il bûcheronne");
+const woodsman=rules.departExpedition(state,[third.id]);
+assert.equal(woodsman.ok,true,woodsman.reason);
+const [departure]=rules.advanceTime(state,1);
+assert.ok(!departure.lumber.workers.some(w=>w.id===third.id),"le matin du départ, il ne travaille pas");
+assert.deepEqual(woodsman.expedition.choresStopped,[{id:third.id,course:"lumber"}]);
+assert.equal(lumber.entryOf(state,third.id),null,"sa corvée s'arrête");
+assert.equal(woodsman.expedition.status,"outbound");
+state.expeditions=[];
 
 console.log("Cabane du bûcheron : 1 bûcheron par niveau, jusqu'au retrait, −1 d'affinité par jour, refus et relance, le bois du matin (Cabane et bûcherons selon leur Force) — OK");

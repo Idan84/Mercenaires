@@ -90,6 +90,11 @@ assert.deepEqual([briefs.gear,briefs.gearItem.name,briefs.acquired,briefs.total]
 assert.equal(withPants.memberAffinity(human,wearing("String du Charisme",4)).gear,0,"les autres culottes ne touchent pas l'affinité");
 assert.equal(withPants.memberAffinity(human,{...wearing("Slip d’Affinité",4),affinityAcquired:95}).total,100,"bornée à 100");
 assert.equal(withPants.memberAffinity(human,{...human,culture:"B"}).gear,0,"sans culotte : rien");
+// L'affinité moyenne (fiche du capitaine) : celle de ses membres, lui exclu ; null sans membre.
+const {averageAffinity}=createAffinityRules({reference});
+const captainH={...human,id:1},m1={...human,id:2,culture:"B",affinityAcquired:-30},m2={...human,id:3,affinityAcquired:10};
+assert.equal(averageAffinity(captainH,[captainH,m1,m2]),(memberAffinity(captainH,m1).total+memberAffinity(captainH,m2).total)/2);
+assert.equal(averageAffinity(captainH,[captainH]),null);
 
 // Personnages générés : tous ont un peuple et un alignement reconnus.
 const {createGenerator}=require("../game-core/mercenary-generator.js");

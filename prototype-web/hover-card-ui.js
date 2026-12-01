@@ -31,19 +31,21 @@ function originPhrase({people="",culture="",ascendance=""}={}){
   return (ascendance?`${phrase} au ${lower(ascendance)}`:phrase).trim();
 }
 
-// Les plaques des tags (Idan, 2026-11-16 : « on va en mettre jusqu'à 5 en quinconce. S'il existe 6 tags ou plus on marque
-// dans le dernier x autres rôles ») : au plus 5, trois en haut et deux décalés dessous, chaque rangée centrée ; à partir de
-// 6, les 4 premiers et une plaque « N autres rôles ». col : la colonne où commence la plaque, sur une grille de 6 (chaque
-// plaque en prend 2). Logique pure (tests, portage).
-const HOVER_TAG_MAX=5;
+// Les plaques des tags (Idan, 2026-11-29 : « on en met le plus possible et si on n'a pas le choix, on ajoute » la plaque
+// des autres) : au plus 8, deux rangées de quatre au plus, chaque rangée centrée ; jusqu'à 4, une seule rangée ; au-delà,
+// deux rangées les plus égales possible, la plus longue en haut (5 : 3 et 2 en quinconce ; 7 : 4 et 3). À partir de 9, les
+// 7 premiers et une plaque « +N autres points forts », en dernier recours. col : la colonne où commence la plaque, sur une
+// grille de 8 (chaque plaque en prend 2). Logique pure (tests, portage).
+const HOVER_TAG_MAX=8,HOVER_TAG_ROW=4;
 function hoverTagPlates(tags,max=HOVER_TAG_MAX){
   const extra=tags.length>max?tags.length-(max-1):0;
-  // La plaque « N autres rôles » garde les tags qu'elle cache : leurs noms (hidden) et les tags eux-mêmes (cache), qu'elle
-  // montre au survol (Idan, 2026-11-29).
-  const plates=extra?[...tags.slice(0,max-1),{name:`${extra} autres rôles`,type:"autre",more:true,hidden:tags.slice(max-1).map(tag=>tag.name),cache:tags.slice(max-1)}]:tags.slice(0,max);
+  // La plaque des autres garde les tags qu'elle cache : leurs noms (hidden) et les tags eux-mêmes (cache), qu'elle montre au
+  // survol (Idan, 2026-11-29).
+  const plates=extra?[...tags.slice(0,max-1),{name:`+${extra} autres points forts`,type:"autre",more:true,hidden:tags.slice(max-1).map(tag=>tag.name),cache:tags.slice(max-1)}]:tags.slice(0,max);
+  const first=plates.length<=HOVER_TAG_ROW?plates.length:Math.ceil(plates.length/2);
   return plates.map((plate,i)=>{
-    const row=i<3?0:1,inRow=row?plates.length-3:Math.min(3,plates.length),pos=row?i-3:i;
-    return {...plate,col:1+(3-inRow)+2*pos};
+    const row=i<first?0:1,inRow=row?plates.length-first:first,pos=row?i-first:i;
+    return {...plate,col:1+(HOVER_TAG_ROW-inRow)+2*pos};
   });
 }
 // Deux tags au même nom (« De zone » en Dégâts et en Soin ; « Brûlant » en Dégâts et en Dégâts élémentaires) : chacun
@@ -418,9 +420,9 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
     :rows.length?`<div class="hc-magic"><div class="hc-schools" style="--n:${rows[0].length}">${rows.map(row=>`<div class="hc-schools-row">${row.map(school).join("")}</div>`).join("")}</div></div>`:"";
   const steed=showSteed?hoverMountPortrait(d.mount):"";
   const foot=magic||steed?`<i class="hc-fente hc-fente--h" aria-hidden="true"></i><div class="hc-foot${magic&&steed?" is-2":""}">${magic}${magic&&steed?`<i class="hc-fente" aria-hidden="true"></i>`:""}${steed}</div>`:"";
-  // Les tags : la plaque de leur type ; « N autres rôles » montre au survol, sur un petit parchemin, les tags qu'elle cache,
+  // Les tags : la plaque de leur type ; « +N autres points forts » montre au survol, sur un petit parchemin, les tags qu'elle cache,
   // dans leur forme normale (Idan, 2026-11-29 : « pour qu'on comprenne bien »).
-  const tags=hidden("tags")?`<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:3/span 2">${hoverTagInner("?")}</li>`:hoverTagPlates(d.tags).map(tag=>`<li class="hc-tag hc-tag--${esc(tag.type||"autre")}${tag.more?" is-more":""}" style="grid-column:${tag.col}/span 2"${tagSource?` title="${esc(tagSource)}"`:""}>${hoverTagInner(tag.name)}${tag.more?`<ul class="hc-tag-autres">${tag.cache.map(t=>`<li class="hc-tag hc-tag--${esc(t.type||"autre")}">${hoverTagInner(t.name)}</li>`).join("")}</ul>`:""}</li>`).join("");
+  const tags=hidden("tags")?`<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:4/span 2">${hoverTagInner("?")}</li>`:hoverTagPlates(d.tags).map(tag=>`<li class="hc-tag hc-tag--${esc(tag.type||"autre")}${tag.more?" is-more":""}" style="grid-column:${tag.col}/span 2"${tagSource?` title="${esc(tagSource)}"`:""}>${hoverTagInner(tag.name)}${tag.more?`<ul class="hc-tag-autres">${tag.cache.map(t=>`<li class="hc-tag hc-tag--${esc(t.type||"autre")}">${hoverTagInner(t.name)}</li>`).join("")}</ul>`:""}</li>`).join("");
   return `<article class="hover-card${frame.cadre.survol?" hover-card--atelier":""}" data-culture="${esc(frame.key)}"${frame.kit?` data-kit="${esc(frame.kit.cle)}"${frame.kit.fiche.nom==="or"?' data-kit-nom="or"':""}`:""} style='${frame.vars};--hc-name-fit:${nameFit.toFixed(3)}' aria-label="${esc(d.name)}">
     <div class="hc-portrait">${renderAvatar(c,{variant:"detail",kind:"full"})}</div>
     <header class="hc-banner"><h3>${esc(d.name)}</h3>${d.title||hidden("title")?`<p class="hc-title"><i class="hc-orn hc-orn--l" aria-hidden="true"></i><span>${esc(hidden("title")?"?":d.title)}</span><i class="hc-orn hc-orn--r" aria-hidden="true"></i></p>`:""}</header>

@@ -847,6 +847,13 @@
           "author": "Idan"
         },
         {
+          "name": "cadre-bande.webp",
+          "source": "prototype-web/assets/kit/cadres/cadre-bande.webp",
+          "size": 69954,
+          "type": "image/webp",
+          "author": "Idan"
+        },
+        {
           "name": "cadre-carre.webp",
           "source": "prototype-web/assets/kit/cadres/cadre-carre.webp",
           "size": 60262,

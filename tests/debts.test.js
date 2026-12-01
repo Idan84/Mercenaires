@@ -179,4 +179,18 @@ assert.deepEqual(api.debtNews(day).map(e=>e.text),["Caisse vide",...day.stable.r
 rules.debtRules.forget(game,m2.id);
 assert.equal(api.debtsPanelHtml(game),"","pas de dettes : pas de menu");
 
-console.log("Dettes : la caisse à 0, le prorata, les primes, l'entretien (cavalier, Dresseur, relâchée), la mort, le départ, le remboursement individuel et total — OK");
+// 4. Les rentrées avant les dépenses (Idan, 2026-12-01 : « fais les rentrées avant les dépenses, c'est plus simple ») :
+// l'acompte d'une garde du corps qui part ce matin arrive avant la paie ; la caisse vide la veille ne crée pas de dette.
+{
+  const g=rules.createCampaign({captain:generator.createCaptain({id:101}),squad:[102,103].map(id=>generator.createMercenary({id,captain,forcedPeople:"Humain"}))});
+  const [,a1,a2]=g.company.roster;
+  a1.contract.dailySalary=60;a2.contract.dailySalary=40;
+  g.company.gold=0;
+  g.expeditions=[{id:"garde-test",kind:"bodyguard",status:"scheduled",departDay:g.day+1,signedDay:g.day,payOnDeparture:true,paid:0,
+    memberIds:[a2.id],offer:{payment:300}}];
+  const [morning]=rules.advanceTime(g,1);
+  assert.deepEqual([morning.salaries.paid,morning.salaries.owed,g.company.gold,rules.debtRules.total(g)],[100,0,200,0],"l'acompte paie les salaires du matin");
+  assert.equal(g.expeditions[0].paid,300,"l'acompte n'est versé qu'une fois");
+}
+
+console.log("Dettes : la caisse à 0, le prorata, les primes, l'entretien (cavalier, Dresseur, relâchée), la mort, le départ, le remboursement individuel et total, les rentrées avant la paie — OK");

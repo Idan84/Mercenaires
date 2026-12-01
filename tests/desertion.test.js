@@ -51,6 +51,11 @@ company.camp.buildings.watchtower.level=5;
 assert.equal(Math.round(desertion.spotChance(state,a)),42);
 a.skills.martial["Discrétion"]=45;
 assert.equal(Math.round(desertion.spotChance(state,a)),21);
+// Sur la page de la Tour (Idan, 2026-12-01 : l'effet n'était montré nulle part) : la chance pour une Discrétion moyenne.
+assert.deepEqual([0,1,3,5,10].map(l=>Math.round(desertion.towerChance(l))),[0,5,16,42,95]);
+assert.equal(desertion.towerChance(5,45),desertion.spotChance(state,a));
+const buildingsUi=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
+assert.match(buildingsUi,/if\(code==="watchtower"&&effects\.watchtowerSpot\) return `repère \$\{fmt\(Math\.round\(effects\.watchtowerSpot\)\)\} % des déserteurs \(Discrétion moyenne\)`;/);
 company.camp.buildings={};
 
 // Le premier matin note l'affinité de chacun, sans test ; ensuite, seulement ceux dont l'affinité a baissé.

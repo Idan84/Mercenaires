@@ -1,6 +1,6 @@
 "use strict";
 
-// Tests UI du roster : affichage compact, places du dortoir (ni le capitaine ni l'intendant ; un ogre en prend deux,
+// Tests UI du roster : affichage compact, places du dortoir (pas le capitaine ; un ogre en prend deux,
 // un halfling, un gnome ou un gobelin une demi ; Idan 2026-10-24), trois tris.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -86,17 +86,31 @@ roster.renderMercenaryRoster();
 assert.match(elements["initial-count"].innerHTML,/Dortoir : 4 \/ 40/,"un ogre prend deux places");
 game.campaign.company.intendantId=2;
 roster.renderMercenaryRoster();
-assert.match(elements["initial-count"].innerHTML,/Dortoir : 3 \/ 40/,"l'intendant ne prend pas de place");
+assert.match(elements["initial-count"].innerHTML,/Dortoir : 4 \/ 40/,"l'intendant garde sa place (Idan, 2026-12-01)");
+game.campaign.company.intendantId=null;
+game.campaign.company.medicId=2;
+roster.renderMercenaryRoster();
+assert.match(elements["initial-count"].innerHTML,/Dortoir : 4 \/ 40/,"le médecin aussi dort au dortoir (Idan, 2026-12-01)");
+game.campaign.company.medicId=null;
+game.campaign.company.intendantId=2;
 assert.match(elements["initial-count"].title,/un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi/);
 squad[0].people="Gobelin";
 roster.renderMercenaryRoster();
-assert.match(elements["initial-count"].innerHTML,/Dortoir : 2,5 \/ 40/,"un gobelin : une demi-place");
+assert.match(elements["initial-count"].innerHTML,/Dortoir : 3,5 \/ 40/,"un gobelin : une demi-place");
 squad[0].people="Humain";
 delete game.campaign.company.intendantId;
 squad[2].people="Elfe";
 roster.renderMercenaryRoster();
 assert.equal(elements["roster-sort"].value,"reputation");
-assert.equal(elements["initial-squad"].innerHTML,"<item>2</item><item>1</item><item>3</item>");
+assert.equal(elements["initial-squad"].innerHTML,"<item>0</item><item>2</item><item>1</item><item>3</item>","le capitaine en premier, puis le tri (Idan, 2026-12-01 : « on y ajoute le capitaine et tous les postes »)");
+// Les postes restent dans la liste (Idan, 2026-12-01).
+game.campaign.company.intendantId=1;
+game.campaign.company.medicId=3;
+roster.renderMercenaryRoster();
+assert.equal(elements["initial-squad"].innerHTML,"<item>0</item><item>2</item><item>1</item><item>3</item>","l'intendant et le médecin aussi");
+assert.match(elements["initial-count"].innerHTML,/3 mercenaires/);
+delete game.campaign.company.intendantId;
+game.campaign.company.medicId=null;
 assert.match(html,/id="roster-sort"/);
 assert.match(html,/value="affinity"/);
 assert.match(html,/id="roster-sort-direction"/);

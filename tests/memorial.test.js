@@ -184,7 +184,7 @@ assert.deepEqual([e3.cause.kind,e3.cause.by.name],["challenged",cap.name]);
 assert.ok(rules.memorialRules.describe(e3).cause.includes(cap.name));
 assert.equal(state.company.memorial.filter(e=>e.id===m3.id).length,1,"une seule fois");
 
-// 7. L'écran : la carte dans Ma Compagnie, la scène, les scripts, les textes de l'historique.
+// 7. L'écran : le menu du Château, la scène, les scripts, les textes de l'historique.
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.match(html,/<script src="\/core\/memorial\.js"><\/script>[\s\S]*<script src="\/core\/campaign\.js"><\/script>/);
 assert.match(html,/<script src="memorial-ui\.js"><\/script>/);
@@ -192,7 +192,9 @@ assert.match(html,/data-camp-scene-panel="memorial"/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","screen-ui.js"),"utf8"),/CAMP_SCENES=\[[^\]]*"memorial"/);
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","memorial-ui.js"),"utf8");
 assert.match(ui,/data-open-camp-scene="memorial"/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/memorialCardHtml\(c\)/);
+// On y vient par le menu du Château (Idan, 2026-12-01), plus par Construction ; sa place d'entraînement est sur sa page.
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/const memorial=typeof memorialRules==="function"&&memorialRules\(\)\?\[\{key:"memorial"/);
+assert.match(ui,/const training=memorialTrainingText\(c\)/);
 const events=reference.characterSheetCopy.history.events;
 assert.ok(events.death&&events.death_knockouts&&events.death_captured);
 

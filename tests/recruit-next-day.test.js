@@ -75,7 +75,7 @@ assert.notEqual(lieutenants.canPromote(state,recruit).reason,WAIT);
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
 assert.match(ui,/if\(game\.campaign&&Number\(c\.contract\?\.joinDay\)>game\.campaign\.day\) return \{kind:"available",label:"Disponible demain"\};/);
 for(const file of ["steward-ui.js","medic-ui.js","school-director-ui.js"])
-  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web",file),"utf8"),/arriving=Number\(m\.contract\?\.joinDay\)>[\w.]+day;[\s\S]{0,200}disabled title="\$\{esc\(arriving\?"Il rejoint la compagnie demain matin\.":copy\.asked_today\|\|""\)\}"/,file);
+  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web",file),"utf8"),/arriving=Number\(m\.contract\?\.joinDay\)>[\w.]+day;[\s\S]{0,200}\$\{arriving\?` disabled title="Il rejoint la compagnie demain matin\."`/,file);
 
 // Le panneau du directeur : la recrue du jour est grisée.
 state.day=signDay;

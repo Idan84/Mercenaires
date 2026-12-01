@@ -22,16 +22,6 @@ function memorialTrainingText(c){
   const level=(Math.round(room.level*10)/10).toLocaleString("fr-FR");
   return ` · ${esc(room.trains)} · niveau ${esc(level)} · <span class="building-places" title="${esc(typeof schoolStudentsTitle==="function"?schoolStudentsTitle(c,students):"")}">${fmt(students.length)}/${fmt(room.places)} place${room.places>1?"s":""}</span>`;
 }
-// Ma Compagnie : la carte du Mémorial (pas de chantier, pas de niveau à construire).
-function memorialCardHtml(c){
-  const rules=memorialRules();
-  if(!rules) return "";
-  const copy=memorialCopy();
-  return `<article class="building-card building-card--link building-card--memorial">
-      <div class="building-info"><strong title="${esc(copy.description||"")}">${esc(copy.name||"Mémorial")}</strong><span>${esc(memorialCountText(rules.deaths(c)))}${memorialTrainingText(c)}</span></div>
-      <button type="button" class="primary" data-open-camp-scene="memorial" data-destination="${esc(copy.name||"Mémorial")}">${esc(copy.go||"")}</button>
-    </article>`;
-}
 
 // Un portrait de la galerie : le visage, le nom, la date.
 function memorialPortraitHtml(entry){
@@ -75,10 +65,14 @@ function renderMemorial(){
   const copy=memorialCopy();
   const list=[...rules.entries(c)].reverse();
   const open=game.memorialOpen!=null?rules.entryOf(c,game.memorialOpen):null;
+  // La place d'entraînement en Nécromancie (Idan, 2026-12-01 : la carte du Mémorial quitte Construction ; on y vient par le
+  // menu du Château).
+  const training=memorialTrainingText(c).replace(/^ · /,"");
   const gallery=list.length?`<div class="memorial-grid">${list.map(memorialPortraitHtml).join("")}</div>`:`<p class="muted">${esc(copy.empty||"")}</p>`;
   box.innerHTML=`<p class="eyebrow">${esc(copy.eyebrow||"")}</p>
     <h2>${esc(copy.title||"")}</h2>
     <p class="memorial-intro">${esc(copy.intro||"")} ${esc(memorialCountText(list.length))}.</p>
+    ${training?`<p class="memorial-intro">${training}</p>`:""}
     ${open?memorialDetailHtml(open):gallery}`;
 }
 

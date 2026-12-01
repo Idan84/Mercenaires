@@ -52,10 +52,8 @@ function renderQuartermaster(){
   if(typeof renderSocialPolicyPanel==="function") renderSocialPolicyPanel();
   // Les dettes (Idan, 2026-11-10 ; debts-ui.js).
   if(typeof renderDebtsPanel==="function") renderDebtsPanel();
+  // L'intendant ; les autres postes sont dans Ma Compagnie et sur la page de leur bâtiment (Idan, 2026-12-01).
   if(typeof renderStewardPanel==="function") renderStewardPanel();
-  if(typeof renderMedicPanel==="function") renderMedicPanel();
-  if(typeof renderSchoolDirectorPanel==="function") renderSchoolDirectorPanel();
-  if(typeof renderCampMasterPanels==="function") renderCampMasterPanels();
   const kindOf=item=>STOCK_KINDS.includes(item.itemType)?item.itemType:"weapon";
   const count=kind=>items.filter(item=>kindOf(item)===kind).length;
   if(!count(stockView.tab)) stockView.tab=STOCK_TABS.find(([kind])=>count(kind))?.[0]||stockView.tab;

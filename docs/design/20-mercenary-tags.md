@@ -255,11 +255,12 @@ l'équipe d'une mission…) et des titres plus drôles (historique, classement d
   eux ! ») : un mercenaire ou un candidat sans aucun tag affiché en reçoit un parmi Mercenaire intérimaire, Stagiaire de
   première ligne, Éponges à flèches, Porte-torches, Piétaille à usage unique, Engrais de champ de bataille, Chair à
   canon, Prime de retour très incertaine (`data/reference/tag-consolation.json`). Tiré une fois et gardé sur lui ; il
-  disparaît dès qu'il a un vrai tag. Sans intendant, toujours aucun tag.
+  disparaît dès qu'il a un vrai tag. Sans intendant, toujours aucun tag (sauf le capitaine, qui se voit lui-même).
 - **Un seul tag devient le titre** (Idan, 2026-11-24 : « S'il a un seul tag, son titre devient le tag ») : un mercenaire
   qui n'a qu'un tag affiché, tag de consolation compris, porte ce tag comme titre, sur la fiche (la note du tag en
   infobulle), la fiche au survol et la fiche complète ; avec plusieurs tags, le titre composé (ci-dessous) ; aucun (sans
-  intendant), le titre calculé (doc 19). Le candidat aussi (« oui, candidats aussi ») : son titre suit les tags qu'il annonce en se vantant, et celui
+  intendant) : pas de titre (Idan, 2026-11-29 : « Le titre doit être le même partout », « pas de titre »), la Taverne
+  comprise (« pas encore de nom dans le métier »). Le candidat aussi (« oui, candidats aussi ») : son titre suit les tags qu'il annonce en se vantant, et celui
   que donne le tavernier, les tags sur ses estimations (`game-core/company-tags.js`, `titleTag`, `describedTags`).
 - **Plusieurs tags : un titre composé** (Idan, 2026-11-24 : « Construis la nouvelle structure multi tags pour les titres.
   Fais une passe des plus fréquents […] Faut juste pas que le titre soit trop long… l'objectif, c'est qu'il rentre sur
@@ -302,7 +303,7 @@ l'équipe d'une mission…) et des titres plus drôles (historique, classement d
   - **formes longues** quand il y a la place (Idan : « c'est parfait ! ») : Roc « solide comme un roc », Grosse brute
     « bâti comme une armoire », Cerveau sur pattes « étonnamment malin », Bolide « vif comme l'éclair », Insaisissable
     « glissant comme une anguille », Veinard « généralement veinard » ;
-  - l'infobulle de la fiche : les notes des tags du titre. Sans tags (sans intendant) : le titre calculé (doc 19). La
+  - l'infobulle de la fiche : les notes des tags du titre. Sans tags (sans intendant) : pas de titre (2026-11-29). La
     monture (« à cheval ») n'est plus ajoutée au titre tiré des tags.
   - **Banc d'essai** (3 200 recrues, équipement de départ et T4, compagnie à 1 et 5 étoiles) : 2 603 recrues à plusieurs
     tags à 1 étoile, 775 titres différents, aucun au-delà de 40 caractères ; les plus fréquents : Éclaireur à l'arbalète,
@@ -620,7 +621,7 @@ compétences), que cette simulation n'a pas. Escarmouche (7 PM) est très rare.
   au survol, la pop-up et la fiche du candidat (1920) ; sur la fiche complète, un titre « Points forts » et sa ligne brune
   au-dessus. **Toujours la hauteur de deux lignes**, à une seule taille (Idan : « je pense qu'ils doivent toujours faire
   deux lignes ») : les noms trop longs se **raccourcissent dans
-  l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). La plaque « N autres rôles » : la plaque brune,
+  l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). **Combien** (Idan, 2026-11-29 : « on en met le plus possible et si on n'a pas le choix, on ajoute » la plaque des autres) : jusqu'à **12** sur la fiche complète (quatre rangées de trois), **8** sur la fiche au survol (deux rangées de quatre au plus, la plus longue en haut) ; au-delà, en dernier recours, la dernière plaque devient « **+N autres points forts** » : la plaque brune,
   moins grasse ; **au survol, un petit parchemin** avec les tags cachés, dans leur forme normale (Idan : « j'aurais laissé les tags
   dans la même forme que normal pour qu'on comprenne bien ») — là où la fiche se laisse survoler (la Taverne) ; au choix de
   l'escouade, la fiche suit la souris et ne se survole pas.
@@ -680,6 +681,10 @@ ValeurVue  = Valeur × (1 + Biais)
   s'annulerait, par exemple réserve de mana et coût d'un sort).
 - **« Le meilleur de la compagnie »** : l'intendant compare ce qu'il voit, chaque mercenaire avec son propre biais.
 - Un tag ne bascule que si le mercenaire est près d'un seuil : les très bons et les très mauvais restent bien vus.
+- **Le capitaine se voit tel qu'il est** (Idan, 2026-11-29 : « sur les tags du capitaine (et le titre) pas de biais de
+  l'intendant. On est juste sur nous même ! ») : ses tags et son titre sur ses vraies valeurs, sans tirage ; les
+  autres le comparent aussi à ses vraies valeurs. Il a donc ses tags même sans intendant (confirmé par Idan le
+  2026-11-29).
 
 ### Ce que JC a dû préciser en codant (à valider par Idan)
 
@@ -697,7 +702,7 @@ ValeurVue  = Valeur × (1 + Biais)
   mercenaires de la galerie, les plus portés d'abord, au-delà de quatre dans « Autres compétences », Idan, 2026-11-22) ; l'onglet du tag de la
   mission (camp, chasse, garde du corps) disparaît : l'atelier n'a pas de tags de mission.
 - **La fiche au survol** : les tags de l'atelier, dans l'ordre de l'atelier, en bleu comme l'ancien rôle au combat ; au
-  plus 5 plaques, comme avant (« N autres rôles »).
+  plus 8 plaques (« +N autres points forts » au-delà, voir « Leur plaque » plus haut).
 - **Les auras de courage** (Commandement, test 24 ; Idan, 2026-11-22) : `role` (capitaine, lieutenant ou rien, donné par le
   jeu ; une recrue n'en a pas), `aura.officier` (points de Courage de son aura d'officier : capitaine 0,35 × Courage +
   0,25 × Charisme, lieutenant la moitié), `aura.fouet` (5 / 10 / 15 / 20 % selon le tier), `bonus.<tag>` (le bonus de son

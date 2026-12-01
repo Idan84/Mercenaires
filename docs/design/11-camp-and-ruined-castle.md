@@ -19,8 +19,9 @@ l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
 ## 2 — Taverne
 
 Le **cœur du début de partie**, tenue par un **vieux nain caustique** : personnage récurrent et aide volontaire, pas un
-assistant omniprésent ; on vient lui parler quand on veut. On y recrute, on y trouve les missions, on l'améliore (plus
-de candidats, plus de missions), on y achète des renseignements.
+assistant omniprésent ; on vient lui parler quand on veut. On y recrute, on y trouve les missions, on y achète des
+renseignements. Ses places de candidats et de missions suivent la renommée de la compagnie (doc 14 ; Idan, 2026-12-01 :
+plus d'amélioration de la Taverne).
 
 **Interface** (Idan, 2026-11-14) : le décor, en calques d'Idan, a ses zones cliquables : **tableau des primes** (Trouver
 une mission), **menu** (La Cantine), **deux tables de clients** (Recruter), **trappe** (La Cave), **tavernier** (lui
@@ -98,9 +99,9 @@ trophées.
 Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/reference/dormitory-quality.json`.
 
 - **Capacité initiale : 25** (l'escouade initiale en prend 22 au plus).
-- **Places** : **ogre 2** ; **halfling, gnome, gobelin ½** ; les autres **1** ; le capitaine et l'intendant **0**.
-- **Plein** (moins de places libres que n'en demande le candidat) : **impossible de recruter**, ni de renvoyer
-  l'intendant sur le terrain.
+- **Places** : **ogre 2** ; **halfling, gnome, gobelin ½** ; les autres **1** ; le capitaine **0** (l'intendant, le
+  médecin et les maîtres dorment au dortoir : Idan, 2026-12-01).
+- **Plein** (moins de places libres que n'en demande le candidat) : **impossible de recruter**.
 - **Un chantier à la fois** au dortoir (agrandissement, qualité ou quartier) ; l'or est payé au lancement ; c'est prêt
   le matin du dernier jour.
 - **Agrandissement** (Idan, 2026-10-25) : **+5 places**, **sans limite**. Le k-ième (k = 1 : de 25 à 30) coûte **100 ×
@@ -199,10 +200,11 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
   comme pour chaque salle ; **60 places** quand tout est au niveau 10 ;
 - chaque niveau de l'École réduira le temps d'apprentissage (par exemple −10 %).
 
-**Directeur de l'École** : nommé comme l'intendant (§16 : il peut refuser), une fois l'École construite ; un seul ; ni
-le capitaine, ni un lieutenant, ni l'intendant, ni le médecin. **Hors mission**, comme eux : il vit à l'École (pas de
-place au dortoir), ne part ni en mission ni en garde du corps, ne devient pas lieutenant et ne compte pas pour les 10
-mercenaires d'un lieutenant. Il n'agit que sur l'entraînement libre.
+**Directeur de l'École** : nommé comme l'intendant (§16 : il accepte toujours), une fois l'École construite ; un seul ; ni
+le capitaine, ni un lieutenant, ni l'intendant, ni le médecin. Il ne devient pas lieutenant et ne compte pas pour les
+10 mercenaires d'un lieutenant. Il n'agit que sur l'entraînement libre. Comme les autres maîtres et l'intendant, il
+**peut partir en mission** et en garde du corps et **dort au dortoir** (Idan, 2026-12-01, §16), mais n'a pas d'autre
+occupation : ni entraînement libre, ni corvée.
 
 **Entraînement libre** (Idan, 2026-11-02 : « un mercenaire hors mission, pas blessé pas fatigué ne restera pas oisif au
 camp ») :
@@ -244,8 +246,8 @@ plus à son niveau, avec les places de l'École (1, +1 tous les 2 niveaux, par s
 
 **Les maîtres** : **le Doctore** (Ludus), **le Vétéran** (Académie), **le Maître des lames** (Cercle), **l'Alchimiste**
 (Labo d'alchimie) ; plus bas, le Maître des plaisirs (Palais) et le Dresseur (§8). Nommés **comme le directeur**, une
-fois le bâtiment construit ; ils vivent dans leur bâtiment (pas de place au dortoir). Un mercenaire ne tient qu'un poste
-(intendant, médecin, directeur, maître, lieutenant). **Niveau du maître** : sa valeur dans ce que travaille la salle (sa
+fois le bâtiment construit ; ils dorment au dortoir et partent en mission (Idan, 2026-12-01, §16). Un mercenaire ne
+tient qu'un poste (intendant, médecin, directeur, maître, lieutenant). **Niveau du maître** : sa valeur dans ce que travaille la salle (sa
 Force à la Meule…). Le directeur et ces quatre maîtres gagnent **20 XP de Transmission du savoir par élève de leur
 bâtiment et par jour**.
 
@@ -277,7 +279,8 @@ l'**apprentissage des armures** (ci-dessous).
 - **le convaincre**, comme pour un sort : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine** + l'appui
   de l'intendant (50 % à affinité 0) ; une tentative par jour ; le capitaine sans test ;
 - il entre le lendemain matin (annulable d'ici là), prend **une place de la salle principale** avant l'entraînement
-  libre et reste au camp, sans autre activité, jusqu'à ce qu'il sache ;
+  libre et n'a pas d'autre activité jusqu'à ce qu'il sache (une mission le met en pause : voir « Partir en mission »,
+  §16) ;
 - **chaque matin** : chance = **100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau de l'Académie)**, au plus 95 %, **X =
   (Force + Endurance) / 2 − 10 par cran** (0 légère, 10 intermédiaire, 20 lourde) **+ Transmission du Vétéran / 5** s'il
   a lui-même ce port ; réussi : ce port et ceux d'en dessous. Moyen (Force 54, Endurance 59), Académie 1 : légère 11 %
@@ -311,7 +314,7 @@ rampe aussi. ») ; apprises avec l'**Intelligence**. Les **potions** (préparati
 la fabrication, qui fera monter l'Alchimie.
 
 **Apprendre l'Empoisonnement des armes au Labo** : comme un port d'armure à l'Académie (même conviction, entrée le
-lendemain matin, une place de l'Alambic, au camp jusqu'à la fin, même affinité, rien d'acquis s'il sort). Chaque matin,
+lendemain matin, une place de l'Alambic, pas d'autre activité jusqu'à la fin, même affinité, rien d'acquis s'il sort). Chaque matin,
 chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau du Labo), au plus 95 %, **X = (Intelligence + Dextérité) /
 2 + Résistance au poison + Transmission de l'Alchimiste / 5** s'il a lui-même l'aptitude (la Dextérité « pour pas en
 mettre partout ! »). Labo 1 : ~13 jours pour les 10 % les moins doués, ~7 en médiane (~5 avec un Alchimiste à 48), ~3
@@ -322,8 +325,8 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 2026-11-04) :
 
 - **1 par niveau** de la Cabane. Envoyé au jour J, il commence le lendemain matin et continue chaque jour **jusqu'à ce
-  qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni mission, ni garde du corps, ni
-  entraînement libre, ni apprentissage. Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé.
+  qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni entraînement libre, ni apprentissage ;
+  s'il part en mission, sa corvée s'arrête (Idan, 2026-12-01 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé.
 - **Il peut refuser** : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine − 30** + l'appui de
   l'intendant ; ~25 % à affinité 0, 45 % à 50, 69 % à 100 ; puis **une relance** (ci-dessous). Le capitaine accepte
   toujours.
@@ -342,7 +345,7 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 
 **Relance après un refus** (Idan, 2026-11-04), pour tout test de refus :
 
-- corvées, Palais, apprentissages, échanges d'équipement (doc 05), postes : **une seule relance**, **Intimider** ou
+- corvées, Palais, apprentissages, échanges d'équipement (doc 05) : **une seule relance**, **Intimider** ou
   **Convaincre**, ou « Laisser tomber » ; puis c'est non pour aujourd'hui ;
 - **Intimider** refait le test en ajoutant l'**Intimidation du capitaine** (médiane 38) ; **Convaincre**, son **Charisme
   ÷ 2** (médiane 27) : un test à 50 % passe à ~77 % ou 70 % ;
@@ -352,9 +355,7 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 - **apprentissages** (sort, professeur, port d'armure, empoisonnement) : refus −2 d'affinité ; relance ratée −4
   (intimidé) ou −1 (convaincu) en tout ; réussie, il entre le lendemain, mais **intimidé, il perd les +5 du premier
   matin ; convaincu, il les garde** (de même pour le professeur et ses +3) ;
-- **postes** (et retour sur le terrain) : la relance ajoute l'Intimidation ou le Charisme ÷ 2 à leur chance, en points
-  (au plus 95 %) ; si le refus tient, **vexé** : perte × 2 ou × 0,5 ; **flatté** : bonus perdu s'il a été intimidé (il
-  pourra être flatté une autre fois), gardé s'il a été convaincu ; accepté, rien ne change ;
+- **postes** : plus de refus, donc plus de relance (Idan, 2026-12-01 ; §16) ;
 - **relance échouée** : en plus de « Partir », « **Au cachot !** », s'il reste une cellule (§11).
 
 **La Guilde des mineurs** — salle principale **Le Puits** : **Armes contondantes** (« On y descend avec une lanterne, on
@@ -460,8 +461,8 @@ recul des autres familles. Le Dresseur gagne 5 XP de Transmission du savoir par 
   taille, les places du dortoir de son peuple, sous le gabarit de la monture). Un compagnon (le loup) s'apprivoise par
   tout le monde : qui ne peut pas le monter l'emmène à pied (doc 04). Il faut la Grange. **Par monture**, pas par
   catégorie : s'il perd un cheval, il doit en apprivoiser un autre.
-- **Quand** : il entre à la Grange le lendemain matin (annulable d'ici là) et reste au camp jusqu'à la fin (ni mission,
-  ni autre apprentissage, ni corvée). Une monture à la fois.
+- **Quand** : il entre à la Grange le lendemain matin (annulable d'ici là) ; ni autre apprentissage ni corvée jusqu'à la
+  fin ; une mission le met en pause (§16). Une monture à la fois.
 - **Chaque matin**, dès le matin qui suit son entrée, deux tests à réussir le même jour :
   1. **Dressage** : X = moyenne de ses Intelligence, Charisme, Intimidation, Compagnon animal et compétence de la
      famille de la monture (Équidés…) + **bonus du Dresseur** (s'il n'est pas l'élève) = (Compagnon animal +
@@ -502,9 +503,9 @@ la durée des blessures.
 
 **Médecin** (Idan, 2026-11-01) :
 
-- nommé comme l'intendant (§16 : il peut refuser), **une fois le Dispensaire construit** ; un seul ; ni le capitaine, ni
-  un lieutenant, ni l'intendant ; **hors mission** comme l'intendant : il vit au Dispensaire (pas de place au dortoir),
-  ne part ni en mission ni en garde du corps, ne devient pas lieutenant ;
+- nommé comme l'intendant (§16 : il accepte toujours), **une fois le Dispensaire construit** ; un seul ; ni le capitaine, ni
+  un lieutenant, ni l'intendant ; ne devient pas lieutenant ; comme l'intendant et les maîtres, il **part en mission**
+  et dort au dortoir (Idan, 2026-12-01 : « oui le médecin, en première ligne ! » ; §16) ;
 - **blessures** : durée × **1 − Médecine / 250**, en plus du Dispensaire (au moins 1 jour), pour les blessures reçues
   pendant qu'il est en poste. Médecine 46 (recrue moyenne) : −18 % ; 63 : −25 % ; 100 : −40 %. Dispensaire 1 et médecin
   à 50 : 10 jours → 8 ;
@@ -597,7 +598,7 @@ Idan, 2026-11-09 : « On va la faire gladiateur ! »
   s'il est épargné.
 - **Dans tous les cas** : **+150 XP d'Intimidation** et **+50 XP de Charisme** pour le capitaine, l'XP normale du combat
   pour les deux ; ni prime, ni réputation ; puis fatigue ou blessure de fin de mission, pour les deux.
-- **Après un refus** (apprentissage, échange, poste, corvée) : « Défier » est la troisième relance (grisée si l'un des
+- **Après un refus** (apprentissage, échange, corvée) : « Défier » est la troisième relance (grisée si l'un des
   deux ne peut pas se battre) et compte comme la relance du jour ; le duel compte comme depuis la fiche (verdict, XP,
   affinité de la compagnie). **Gagné et épargné, il cède** ; **perdu, le refus tient**, sans perte ni gain d'affinité en
   plus ; mis à mort, plus rien à demander. L'issue s'applique avant le bilan du duel.
@@ -647,17 +648,41 @@ onglet par grande catégorie, ses catégories en accordéon.
 
 ### L'intendant (Idan, 2026-10-24)
 
-Le capitaine **propose** le poste ; le mercenaire peut refuser. Un seul intendant, jamais le capitaine ; **une
-proposition par mercenaire et par jour**. L'intendant ne part plus en mission ; on lui parle à l'Intendance.
+Le capitaine **nomme** l'intendant. Un seul intendant, jamais le capitaine. On lui parle à l'Intendance.
 
-- **Envie d'intendance** = 40 − 0,6 × Courage + 2 × Missions + 8 × Blessures (retours de mission blessé).
-- **Accepter le poste** : chance = Envie, de 2 à 95 %. Courage 31 / 49 / 62 : 21 / 11 / 3 % en début de partie ;
-  57 / 47 / 39 % après 10 missions et 2 blessures.
-- **Revenir sur le terrain** : chance = 60 − Envie + 1 par jour passé à l'intendance (le goût du sang), de 2 à 95 %.
-  Courage 49, 10 missions, 2 blessures : 13 % le premier jour, 43 % après 30 jours, 73 % après 60 jours.
-- **Refus** (même règle quand il refuse de revenir sur le terrain) : l'affinité change de (Intelligence − Courage) / 10,
-  arrondi : le malin est flatté (une seule fois, pour qu'on ne gonfle pas l'affinité en insistant), le brave vexé qu'on
-  l'écarte du combat (à chaque fois). Un accord ne change rien.
+**Nommer et retirer le poste** (Idan, 2026-12-01), pour tous les postes (intendant, médecin, directeur de l'École,
+maîtres) : le test d'acceptation « n'a plus trop de sens » depuis qu'ils partent en mission.
+
+- **Nommé, il accepte toujours** (« oui mais on gagne de l'affinité ») : **+10 d'affinité** avec le capitaine.
+- **« Lui retirer le poste »** : toujours possible (« on supprime mais on perd de l'affinité ») : **−10 d'affinité**.
+- Les deux valeurs sont de JC, comme pour un lieutenant promu ou qui refuse (`camp_post.affinity.*`).
+- Les nominations se font dans Ma Compagnie et sur la page du bâtiment de chaque poste (Idan, 2026-12-01).
+
+**Partir en mission** (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent partir en mission. C'est
+trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est qu'ils ne peuvent pas avoir
+une occupation autre… le maître peut s'absenter pour aller se battre mais pas s'entraîner ») : l'intendant, le médecin
+(« oui le médecin, en première ligne ! ») et les maîtres (directeur de l'École, Doctore, Vétéran, Maître des lames,
+Alchimiste, Maître des plaisirs, Dresseur) partent en contrat et en garde du corps en gardant leur poste :
+
+- **leur poste compte pendant leur absence** (« comme si de rien n'était. Ils bossent en remote depuis la forêt ! ») ;
+- ni entraînement libre, ni corvée ; ils peuvent **apprendre** un sort, une armure, l'empoisonnement, ou apprivoiser
+  (le bloquer serait « trop restrictif ») ;
+- ils **dorment au dortoir** (« On va les laisser en dortoir. J'ai trop de places actuellement ») ; seul le capitaine
+  n'y prend pas de place.
+
+**Occupé au camp, il part quand même** (Idan, 2026-12-01 : « les mecs qui sont en entraînement, en domptage, bref qui
+sont au camp, faut qu'ils puissent partir le lendemain sans les retirer pour lancer la mission » ; « On a le petit
+cartouche qui permet justement de choisir ») : sur l'écran de mission, son cartouche dit où il est (« À l'École », « Au
+dressage », « À la Cabane »…), le survol ce que devient son activité. Seul le **Cachot** retient un mercenaire.
+
+- **Apprentissage** (sort, port d'armure, empoisonnement, perfectionner) et **dressage** : **en pause** ; il reprend à son
+  retour **une fois reposé** (ni blessé ni fatigué : « Une fois reposé »), là où il en était ; **sa place l'attend**
+  (personne ne la prend). Inscrit pour le lendemain, il entre à son retour, une fois reposé. Un **professeur** parti
+  n'aide pas l'élève tant qu'il n'est pas rentré ; le directeur et les maîtres, à leur poste, aident toujours.
+- **Il ne revient pas** (mort, capturé) : sa place se libère le lendemain matin ; inscrit mais pas encore entré, son
+  manuel revient à l'Intendance, comme pour une annulation ; une monture en dressage retourne à l'enclos.
+- **Corvée** (Cabane, Guilde, Palais) : elle **s'arrête** le matin du départ, sans perte ; il faudra le renvoyer.
+
 - **Évaluer les candidats de la Taverne** : comme le tavernier (candidat → catégorie → caractéristique), mais il répond
   par un chiffre, à ±20 % × (1 − Intendance/100) près (doc 14 §7) ; gratuit, et la réponse ne change pas si l'on repose
   la question.
@@ -676,8 +701,8 @@ proposition par mercenaire et par jour**. L'intendant ne part plus en mission ; 
 - **Affinité** : chaque mercenaire (et chaque marchand) l'apprécie exactement comme le capitaine.
 - **Il demande à partir, mais n'ose pas de lui-même** : seulement quand on lui parle, en fin de phrase (« Vous savez, je
   pensais à ma retraite et… »).
-- **Remplacé, il part pour de bon** : dès qu'un mercenaire accepte le poste, il fait ses adieux ; il ne revient pas si
-  le nouvel intendant retourne sur le terrain ou meurt. Plus tard, on pourra lui parler à la Taverne.
+- **Remplacé, il part pour de bon** : dès qu'un mercenaire est nommé, il fait ses adieux ; il ne revient pas si le
+  nouvel intendant perd son poste ou meurt. Plus tard, on pourra lui parler à la Taverne.
 
 ## 17 — Laboratoire d’alchimie
 

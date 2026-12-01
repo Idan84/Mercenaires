@@ -159,6 +159,18 @@ assert.ok(!isBiased("role","capitaine"));
   assert.ok(vue.get(captain)["aura.officier"]>0&&vue.get(roster[4])["aura.officier"]>0&&vue.get(roster[5])["aura.officier"]===0);
   assert.equal(vue.get(captain).role,"capitaine");
   assert.equal(tags.company({members,steward:parfait,companyStars:3}).get(captain)["aura.officier"],0,"sans place donnée : pas d'aura d'officier");
+  // Le capitaine se voit tel qu'il est (Idan, 2026-11-29 : « sur les tags du capitaine (et le titre) pas de biais de
+  // l'intendant. On est juste sur nous même ! ») : ses vraies valeurs, pas de tirage gardé sur lui ; et des tags même sans
+  // intendant. Les autres gardent le regard de l'intendant.
+  delete captain.tagBias;
+  const vueCruxor=tags.company({members,steward:cruxor,companyStars:3,roleOf});
+  assert.deepEqual(vueCruxor.get(captain),tags.valuesOf(captain,"capitaine"),"le capitaine : ses vraies valeurs");
+  assert.equal(captain.tagBias,undefined,"pas de biais tiré pour le capitaine");
+  assert.ok(roster[0].tagBias,"les mercenaires : le biais de l'intendant");
+  const seul=tags.tagsOf(captain,{members,steward:null,companyStars:3,roleOf});
+  assert.ok(seul.affiches.length>0,"le capitaine a ses tags, même sans intendant");
+  assert.deepEqual(seul.affiches.map(t=>t.id),tags.tagsOf(captain,{members,steward:null,companyStars:3,roleOf,view:tags.company({members,steward:null,companyStars:3,roleOf})}).affiches.map(t=>t.id));
+  assert.deepEqual(tags.tagsOf(roster[5],{members,steward:null,companyStars:3,roleOf}).affiches,[],"un mercenaire sans intendant : aucun tag");
 }
 
 // ---- Le candidat se vante ----

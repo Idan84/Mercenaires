@@ -35,7 +35,7 @@ const fakeMath=Object.create(Math);
 fakeMath.random=()=>rolls.length?rolls.shift():0;
 const game={};
 const api=new Function("Audio","document","currentScreen","game","Math",source.replace(/\ninitializeMusicUi\(\);\s*$/,"\n")+
-  "return {music,refreshMusic,unlockMusic,initializeMusicUi,nextTrack,MUSIC_TRACKS};")(FakeAudio,fakeDocument,()=>screen,game,fakeMath);
+  "return {music,refreshMusic,unlockMusic,initializeMusicUi,nextTrack,MUSIC_TRACKS,setMusicMuted,playNextMusic};")(FakeAudio,fakeDocument,()=>screen,game,fakeMath);
 const flush=()=>new Promise(resolve=>setTimeout(resolve,0));
 const current=()=>api.music.audio?.src||null;
 const THEME="assets/audio/blood-and-wages-theme.mp3",INTRO="assets/audio/intro.mp3";
@@ -146,6 +146,27 @@ assert.ok(themes.every(t=>t.src.startsWith("assets/audio/")&&t.src.endsWith(".mp
   fakeDocument.body.dataset.campScene="tavern"; api.refreshMusic();
   await flush();
   assert.equal(loading.paused,true);
+
+  // Le mini lecteur de la barre du haut (Idan, 2026-11-29) : couper (le morceau se tait, le suivant attend), suivant (au
+  // camp, un autre morceau ; à la Taverne, un seul : rien), remettre (il joue).
+  fakeDocument.body.dataset.campScene="home"; rolls=[0]; api.refreshMusic();
+  await flush();
+  const avant=api.music.audio;
+  assert.equal(avant.paused,false);
+  api.setMusicMuted(true);
+  assert.equal(api.music.muted,true);
+  rolls=[0.5]; api.playNextMusic();
+  const suivant=api.music.audio;
+  assert.notEqual(suivant.src,avant.src,"suivant : un autre morceau");
+  await flush();
+  assert.equal(suivant.paused,true,"musique coupée : le suivant attend");
+  api.setMusicMuted(false);
+  await flush();
+  assert.equal(suivant.paused,false,"musique remise : il joue");
+  fakeDocument.body.dataset.campScene="tavern"; api.refreshMusic();
+  const taverne=api.music.audio;
+  api.playNextMusic();
+  assert.equal(api.music.audio,taverne,"un seul morceau : « suivant » ne fait rien");
   setTimeout(()=>{
     assert.equal(menuAudio.paused,true,"coupée après le fondu");
     assert.equal(looped.paused,true);

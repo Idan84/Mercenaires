@@ -236,6 +236,20 @@ function renderBuildingPost(post,panel){
   if(post==="medic"){ if(typeof renderMedicPanel==="function") renderMedicPanel(panel); return; }
   if(typeof renderSchoolDirectorPanel==="function") renderSchoolDirectorPanel(post,panel);
 }
+// Le stock de l'Intendance dont le bâtiment se sert (Idan, 2026-12-01 : « Apprendre un sort […] on doit avoir l'action
+// dans l'école de magie. Montures idem ») : les manuels à l'École, les montures sans cavalier à la Grange ; un clic ouvre
+// le même menu qu'à l'Intendance (« Apprendre à… », « Proposer à… » et « Relâcher » ; deal-ui.js).
+const BUILDING_STOCK={magic_school:{kind:"manual",title:"Manuels",empty:"Aucun manuel à l’Intendance."},
+  trainer_barn:{kind:"mount",title:"Montures sans cavalier",empty:"Aucune monture à l’Intendance."}};
+function buildingStockHtml(c,code){
+  const spec=BUILDING_STOCK[code];
+  if(!spec||typeof stockGroups!=="function"||typeof renderStockTile!=="function") return "";
+  const groups=stockGroups((c.company.stock||[]).filter(item=>item.itemType===spec.kind));
+  const body=groups.length?`<div class="stock-groups">${groups.map(group=>`<section class="stock-group"><h3>${esc(group.category)}</h3>
+      <ul class="stock-grid">${group.rows.map(renderStockTile).join("")}</ul></section>`).join("")}</div>`
+    :`<p class="muted">${esc(spec.empty)}</p>`;
+  return `<section class="building-stock" data-building-stock="${esc(spec.kind)}"><h4>${esc(spec.title)}</h4>${body}</section>`;
+}
 function renderBuildingPage(){
   const box=$("building-view"),c=game.campaign;
   if(!box) return;
@@ -246,6 +260,7 @@ function renderBuildingPage(){
   const post=buildingPost(buildingPageCode);
   box.innerHTML=`<p class="eyebrow">Bâtiment</p><h2>${esc(row.nom)}</h2>${row.description?`<p class="muted">${esc(row.description)}</p>`:""}
     ${post?`<div id="building-post-panel" class="steward-panel building-post-panel"></div>`:""}
+    ${buildingStockHtml(c,buildingPageCode)}
     ${campBuildingCard(c,buildingPageCode)}${trains?captainTrainingChoice(c):""}`;
   renderBuildingPost(post,$("building-post-panel"));
 }

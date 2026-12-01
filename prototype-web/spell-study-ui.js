@@ -1,9 +1,9 @@
 "use strict";
 
-// Apprentissage d'un sort à l'École de magie, interface (Idan, 2026-11-02). « Apprendre à… » (Intendance, onglet
-// Manuels) propose le sort à un membre de la compagnie ; sa réponse passe par la boîte de dialogue des échanges. Dans
-// l'encart de l'École (Ma Compagnie) : chaque élève, son sort, ses jours, son professeur (« Ajouter un professeur »,
-// « Libérer ») et « Le faire sortir ». Le journal du matin dit qui connaît désormais son sort.
+// Apprentissage d'un sort à l'École de magie, interface (Idan, 2026-11-02). « Apprendre à… » (un manuel sur la page de
+// l'École, Idan, 2026-12-01 ; ou à l'Intendance, onglet Manuels) propose le sort à un membre de la compagnie ; sa
+// réponse passe par la boîte de dialogue des échanges. Sur la page de l'École : chaque élève, son sort, ses jours, son
+// professeur (« Ajouter un professeur », « Libérer ») et « Le faire sortir ». Le journal du matin dit qui connaît désormais son sort.
 // Règles : game-core/spell-study.js ; textes : data/reference/spell-study-dialogue.json.
 function spellStudyRules(){ return campaignRules().spellStudy; }
 function spellStudyCopy(){ return game.referenceData?.spellStudyDialogue||{}; }

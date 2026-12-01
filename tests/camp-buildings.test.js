@@ -167,6 +167,19 @@ const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesTex
   js+"\nreturn {renderCampBuildings,renderDormitory,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub);
 const company=()=>elements["camp-buildings"].innerHTML,dormitory=()=>elements["dormitory-view"].innerHTML;
+{
+  // Les manuels à l'École, les montures à la Grange (Idan, 2026-12-01 : « on doit avoir l'action dans l'école de magie.
+  // Montures idem ») : les cases de l'Intendance ; un clic ouvre son menu (« Apprendre à… », « Proposer à… »).
+  const stockUi=new Function("esc","stockGroups","renderStockTile",js+"\nreturn {buildingStockHtml};")(esc,
+    items=>items.length?[{category:"Vie",rows:items.map(item=>({item,count:1}))}]:[],({item})=>`<li data-stock-deal="${item.id}"></li>`);
+  const camp={company:{stock:[{id:"m1",itemType:"manual"},{id:"h1",itemType:"mount"},{id:"w1",itemType:"weapon"}]}};
+  assert.match(stockUi.buildingStockHtml(camp,"magic_school"),/data-building-stock="manual"><h4>Manuels<\/h4>[\s\S]*<h3>Vie<\/h3>[\s\S]*data-stock-deal="m1"/);
+  assert.doesNotMatch(stockUi.buildingStockHtml(camp,"magic_school"),/"h1"|"w1"/);
+  assert.match(stockUi.buildingStockHtml(camp,"trainer_barn"),/<h4>Montures sans cavalier<\/h4>[\s\S]*data-stock-deal="h1"/);
+  assert.match(stockUi.buildingStockHtml({company:{stock:[]}},"trainer_barn"),/Aucune monture à l’Intendance\./);
+  assert.equal(stockUi.buildingStockHtml(camp,"ludus"),"");
+  assert.match(js,/\$\{buildingStockHtml\(c,buildingPageCode\)\}/,"sur la page du bâtiment");
+}
 ui.renderCampBuildings();
 assert.match(company(),/<h3>Constructions<\/h3>/);
 // Construction en deux onglets (Idan, 2026-12-01 : « Bâtiment ou salle à construire […] bâtiment à améliorer : idem, on

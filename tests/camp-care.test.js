@@ -118,11 +118,17 @@ const game={campaign:rules.createCampaign({captain,squad:[]})};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:()=>{}}}};
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings};")(
+  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings,campBuildingCard,captainTrainingChoice};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>{},()=>{},documentStub);
-const company=()=>elements["camp-buildings"].innerHTML;
+// La gestion d'un bâtiment passe par sa page (Idan, 2026-12-01) : ses encarts (l'encart de chaque bâtiment, ses salles
+// dedans, et le choix du capitaine) sont ceux des pages de bâtiment.
+const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("")+ui.captainTrainingChoice(game.campaign);
+const company=pages,construction=()=>elements["camp-buildings"].innerHTML;
 game.campaign.company.gold=10000;
 ui.renderCampBuildings();
+// Construction (Idan, 2026-12-01) : une carte par bâtiment à construire, son image (dernier niveau), deux lignes, le bouton.
+assert.match(construction(),/<article class="build-card build-card--dispensary">\s*<div class="build-card-art" style="background-image:url\('assets\/batiments\/dispensary\.webp'\)" aria-hidden="true"><\/div>[\s\S]*?<h4>Dispensaire<\/h4>\s*<p class="build-card-text">On y recoud[^<]*<\/p>[\s\S]*?data-camp-build="dispensary">Construire<\/button>/);
+assert.doesNotMatch(construction(),/building-info/,"la gestion passe par la page du bâtiment");
 assert.match(company(),/<strong title="On y recoud[^"]*">Dispensaire<\/strong><span>À construire<\/span>/);
 assert.match(company(),/data-camp-build="dispensary">Construire<\/button>\s*<span class="building-cost">500 PO · 4 jours<\/span>/);
 assert.match(company(),/<strong title="Vapeur[^"]*">Bains chauds<\/strong><span>À construire<\/span>/);

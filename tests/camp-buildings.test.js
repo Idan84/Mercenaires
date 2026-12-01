@@ -164,12 +164,17 @@ const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:(key,va
 const game={campaign:rules.createCampaign({captain,squad:[]})};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,renderDormitory,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork};")(
+  js+"\nreturn {renderCampBuildings,renderDormitory,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub);
 const company=()=>elements["camp-buildings"].innerHTML,dormitory=()=>elements["dormitory-view"].innerHTML;
 ui.renderCampBuildings();
 assert.match(company(),/<h3>Constructions<\/h3>/);
-assert.match(company(),/<strong>Dortoir<\/strong><span>0 \/ 25 places occupées · Paille humide<\/span><\/div>/);
+// Construction en deux onglets (Idan, 2026-12-01 : « Bâtiment ou salle à construire […] bâtiment à améliorer : idem, on
+// sépare simplement en 2 onglets ») ; le Dortoir s'améliore sur sa page : sa carte, dans « À améliorer », y mène.
+assert.match(company(),/data-construction-tab="build" aria-selected="true">À construire <span>\d+<\/span>[\s\S]*data-construction-tab="upgrade" aria-selected="false">À améliorer <span>1<\/span>/);
+assert.doesNotMatch(company(),/Dortoir/,"le Dortoir n'est pas à construire");
+ui.chooseConstructionTab("upgrade");
+assert.match(company(),/<h4>Dortoir <small>niveau 0<\/small><\/h4>\s*<p class="build-card-text">Paille humide · 0 \/ 25 places occupées<\/p>/);
 assert.match(company(),/<button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Aller au dortoir<\/button>/);
 assert.doesNotMatch(company(),/data-dorm-expand|data-dorm-quality/,"les chantiers se lancent au dortoir");
 assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/dortoir-0.jpg")',"niveau 0 : son image");

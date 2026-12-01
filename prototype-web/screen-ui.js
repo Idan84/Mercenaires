@@ -12,7 +12,7 @@ updateUiScale();
 // Il se déduit des panneaux visibles, sans toucher aux modules qui les affichent ; styles.css
 // en tire la mise en page (accueil = logo + menu sur le château). Purement visuel.
 const SCREEN_PANELS=[["mission","mission-panel"],["gameover","game-over-panel"],["creation","creation-wizard"],["intro","intro-panel"],["camp","game-panel"],["setup","setup-panel"]];
-const CAMP_SCENES=["company","dormitory","memorial","mercenaries","tavern","quartermaster","merchant"];
+const CAMP_SCENES=["company","dormitory","memorial","mercenaries","tavern","quartermaster","merchant","building"];
 
 // Scènes sans bouton retour (Idan, 2026-10-30) : un clic hors du cadre ramène au camp.
 const CAMP_SCENES_CLOSED_FROM_OUTSIDE=["mercenaries"];
@@ -297,6 +297,8 @@ function renderGameHud(){
   $("game-action-lines").innerHTML=gameActionMessages.map(x=>'<li><small>J'+(x.day||"—")+'</small> '+esc(x.message)+'</li>').join("");
   updateHudCombat();
   updateHudTalks();
+  // Un bâtiment qui s'achève rejoint le menu du Château (Idan, 2026-12-01).
+  updateHudContext();
 }
 // Les lieux de la barre du bas (Idan, 2026-11-14) : un clic ouvre le lieu, comme les boutons du château ; la Taverne a son
 // menu (tavern-ui.js). Rien ne se passe sur le lieu où l'on est déjà ; dans la Taverne, hors de son accueil, son picto y
@@ -319,9 +321,10 @@ function toggleHudJournal(open=$("hud-journal").hidden){
 }
 // Le bouton du lieu (Idan, 2026-11-14 : « à droite du bouton play, un bouton contextuel ») : son menu reprend les zones
 // cliquables du lieu où l'on est. Pour l'instant, la taverne seule (ses cinq zones, dans l'ordre d'Idan, tavern-scene-ui.js) ;
-// ailleurs, pas de bouton (« au château, on n'en a pas pour l'instant »), mais sa place reste, pour que les actions ne
-// bougent pas.
+// ailleurs, pas de bouton, mais sa place reste, pour que les actions ne bougent pas. Au Château (Idan, 2026-12-01 : « on va
+// rajouter un menu contextuel sur la home ») : les bâtiments construits, chacun vers sa page (camp-buildings-ui.js).
 function hudContextItems(scene){
+  if(scene==="home") return typeof builtCampBuildings==="function"?builtCampBuildings():[];
   if(scene!=="tavern"||typeof TAVERN_ZONES==="undefined"||typeof TAVERN_MENU==="undefined") return [];
   // Une salle pas encore construite (la Cantine) n'y est pas, comme sur le décor (tavern-scene-ui.js, tavernZoneOpen).
   const open=typeof tavernZoneOpen==="function"?tavernZoneOpen:()=>true;
@@ -364,6 +367,7 @@ function updateHudContext(){
 function chooseHudContext(key){
   setHudContextMenu(false);
   if(document.body.dataset.campScene==="tavern"&&typeof openTavernPlace==="function") openTavernPlace(key);
+  else if(document.body.dataset.campScene==="home"&&typeof openBuildingPage==="function") openBuildingPage(key);
 }
 // Le menu d'une action de droite (Combat : les combats du jour, s'il y en a plusieurs), au-dessus de son picto.
 function setHudActionMenu(button,items=[]){

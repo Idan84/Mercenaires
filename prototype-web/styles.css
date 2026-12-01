@@ -2135,6 +2135,22 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 /* Constructions du camp (Idan, 2026-10-25) : pour l'instant le dortoir, dans Ma Compagnie. */
 .camp-buildings{max-width:750px;margin:0 auto 8px}
 .camp-buildings h3{margin:0 0 10px;font:normal 13px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d3ac76}
+/* Construction en deux onglets de cartes (Idan, 2026-12-01 : « Css basique, ça n'a pas d'importance ») : l'image du
+   bâtiment (assets/batiments/<code>.webp, à venir), deux lignes de description, le bouton. */
+.build-tabs{display:flex;gap:6px;margin:0 0 12px}
+.build-tab{padding:6px 14px;border:1px solid #9a7a4f;border-radius:8px;background:#201916;color:#d3ac76;cursor:pointer}
+.build-tab[aria-selected="true"]{background:#4a3424;color:#f3e4c2}
+.build-tab span{opacity:.7}
+.build-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.build-card{display:flex;flex-direction:column;border:1px solid #9a7a4f;border-radius:12px;overflow:hidden;background:linear-gradient(130deg,#4a3424,#201916);color:#eadcbc}
+.build-card-art{aspect-ratio:16/9;background:#2a2019 center/cover no-repeat}
+.build-card-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:10px 12px 12px}
+.build-card-body h4{margin:0;font-size:15px}
+.build-card-body h4 small{font-weight:normal;opacity:.7}
+.build-card-parent{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d3ac76}
+.build-card-text{margin:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.build-card .building-action{margin-top:auto}
+.building-page{max-width:750px;margin:0 auto}
 .building-card{display:grid;gap:14px;padding:14px 18px;border:1px solid #9a7a4f;border-radius:13px;background:linear-gradient(130deg,#4a3424,#201916);color:#eadcbc;box-shadow:0 10px 25px #0005}
 .building-info{display:flex;flex-direction:column;gap:4px}
 .building-info strong{font:normal 21px Georgia,serif;color:#f0d395}

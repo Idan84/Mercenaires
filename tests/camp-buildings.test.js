@@ -180,6 +180,10 @@ const company=()=>elements["camp-buildings"].innerHTML,dormitory=()=>elements["d
   assert.equal(stockUi.buildingStockHtml(camp,"ludus"),"");
   assert.match(js,/\$\{buildingStockHtml\(c,buildingPageCode\)\}/,"sur la page du bâtiment");
 }
+// Qui s'entraîne aujourd'hui, en clair sous chaque salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y
+// entraîne ») : sous le bâtiment et sous chacune de ses salles.
+assert.match(js,/return `<span class="building-trainees">Aujourd’hui : \$\{students\.map\(/);
+assert.equal((js.match(/<\/span>\$\{campTraineesLine\(c,(room|code),level\)\}<\/div>/g)||[]).length,2);
 ui.renderCampBuildings();
 assert.match(company(),/<h3>Constructions<\/h3>/);
 // Construction en deux onglets (Idan, 2026-12-01 : « Bâtiment ou salle à construire […] bâtiment à améliorer : idem, on

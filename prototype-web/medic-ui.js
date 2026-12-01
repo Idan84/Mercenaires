@@ -1,9 +1,10 @@
 "use strict";
 
-// Médecin, interface (Idan, 2026-11-01 : « on déplace sa fiche à côté de l'intendant ») : en haut de l'Intendance,
-// à côté de l'intendant. Sans médecin et avec un Dispensaire : « Nommer un médecin » ouvre la liste des mercenaires
-// (Médecine de chacun) ; avec un médecin : son portrait, son nom, ses effets au survol, et « Le renvoyer sur le
-// terrain ». Ses réponses passent par la boîte de dialogue des échanges, comme celles de l'intendant.
+// Médecin, interface (Idan, 2026-11-01 : « on déplace sa fiche à côté de l'intendant ») : dans Ma Compagnie, à côté de
+// l'intendant, et sur la page du Dispensaire (Idan, 2026-12-01 : plus à l'Intendance). Sans médecin et avec un
+// Dispensaire : « Nommer un médecin » ouvre la liste des mercenaires (Médecine de chacun) ; avec un médecin : son
+// portrait, son nom, ses effets au survol, et « Le renvoyer sur le terrain ». Ses réponses passent par la boîte de
+// dialogue des échanges, comme celles de l'intendant.
 // Règles : game-core/medic.js ; effets : game-core/campaign.js ; textes : data/reference/medic-dialogue.json.
 let medicRulesCache=null;
 function medicRules(){
@@ -20,8 +21,8 @@ function medicFill(text,m,vars={}){
   return MercenairesRecruitDialogue.fill(text,{prenom:MercenairesRecruitDialogue.firstName(m),...vars},female);
 }
 
-function renderMedicPanel(){
-  const panel=$("medic-panel");
+// Dans Ma Compagnie et sur la page du Dispensaire (Idan, 2026-12-01) : le panneau à remplir peut être donné.
+function renderMedicPanel(panel=$("medic-panel")){
   if(!panel||!game.campaign) return;
   const copy=medicCopy().panel||{},medic=currentMedic(),c=game.campaign,rules=campaignRules();
   if(medic){

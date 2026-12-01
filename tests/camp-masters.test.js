@@ -5,7 +5,7 @@
 // construit, refus, retour sur le terrain, en mission, au dortoir) ; ils aident à l'entraînement libre de
 // leur bâtiment comme le directeur à l'École (test + Charisme / 10 + affinité / 10 ; gain × (1 + niveau / 100) ×
 // (1 + Transmission / 100), niveau : leur valeur dans ce que travaille la salle) et gagnent 20 XP de Transmission par
-// élève de leur bâtiment. Un panneau par maître dans l'Intendance, une fois le bâtiment construit.
+// élève de leur bâtiment. Un panneau par maître dans Ma Compagnie et sur la page de son bâtiment, une fois celui-ci construit.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -155,7 +155,14 @@ for(const key of ["doctore","veteran","bladeMaster","alchemist","pleasureMaster"
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.match(html,/<div id="director-panel" class="steward-panel director-panel"><\/div><div id="doctore-panel" class="steward-panel director-panel"><\/div><div id="veteran-panel" class="steward-panel director-panel"><\/div><div id="blade-master-panel" class="steward-panel director-panel"><\/div><div id="alchemist-panel" class="steward-panel director-panel"><\/div><div id="pleasure-master-panel" class="steward-panel director-panel"><\/div>/);
 assert.match(html,/<script src="\/core\/camp-posts\.js"><\/script>\s*<script src="\/core\/steward\.js"><\/script>/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","quartermaster-ui.js"),"utf8"),/renderCampMasterPanels\(\);/);
+// Les nominations quittent l'Intendance (Idan, 2026-12-01 : « Ça n'a rien à faire là. On va les mettre dans ma compagnie
+// et dans chaque bâtiment ») : tous les postes dans Ma Compagnie, chacun sur la page de son bâtiment.
+assert.match(html,/<section id="lieutenants-panel"[^>]*><\/section>[\s\S]*?<section class="company-posts" aria-label="Postes"><h3>Postes<\/h3><div class="role-panels company-post-panels"><div id="company-steward-panel" class="steward-panel"><\/div><div id="medic-panel"/);
+const quartermasterUi=fs.readFileSync(path.join(ROOT,"prototype-web","quartermaster-ui.js"),"utf8");
+assert.doesNotMatch(quartermasterUi,/renderMedicPanel|renderSchoolDirectorPanel|renderCampMasterPanels/);
+assert.match(quartermasterUi,/renderStewardPanel\(\);/,"l'intendant reste à l'Intendance");
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8"),/function renderCompanyPosts\(\)\{\s*if\(typeof renderStewardPanel==="function"\) renderStewardPanel\(\$\("company-steward-panel"\)\);\s*if\(typeof renderMedicPanel==="function"\) renderMedicPanel\(\);\s*renderSchoolDirectorPanel\(\);\s*renderCampMasterPanels\(\);/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/renderLieutenants\(\);\s*\/\/[^\n]*\n\s*if \(typeof renderCompanyPosts === "function"\) renderCompanyPosts\(\);/);
 const elements={};
 const $=id=>elements[id]||(elements[id]={innerHTML:""});
 const fmt=value=>String(Math.round(Number(value)||0));
@@ -175,6 +182,24 @@ assert.match(elements["veteran-panel"].innerHTML,/<small>Le Vétéran<\/small><s
 assert.match(elements["veteran-panel"].innerHTML,/title="Boucliers \d+ · /);
 assert.match(elements["veteran-panel"].innerHTML,/data-post="veteran" data-director-recall>Le renvoyer sur le terrain<\/button>/);
 assert.match(elements["blade-master-panel"].innerHTML,/<small>Le Maître des lames<\/small>/);
+{
+  // La page d'un bâtiment : son poste en tête (médecin au Dispensaire, directeur à l'École, chaque maître au sien).
+  const drawn=[];
+  const page=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","MercenairesSchoolDirector","renderMedicPanel","renderSchoolDirectorPanel",
+    fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+"\nreturn {buildingPost,renderBuildingPage,open:code=>{buildingPageCode=code;}};")(
+    {campaign:state},$,fmt,esc,()=>rules,String,require("../game-core/school-director.js"),
+    panel=>drawn.push(["medic",panel===elements["building-post-panel"]]),(post,panel)=>drawn.push([post,panel===elements["building-post-panel"]]));
+  assert.deepEqual(["dispensary","magic_school","ludus","survival_academy","blade_circle","alchemy_lab","pleasure_palace","trainer_barn","dungeon"].map(page.buildingPost),
+    ["medic","director","doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer",null]);
+  page.open("ludus");
+  page.renderBuildingPage();
+  assert.match(elements["building-view"].innerHTML,/<h2>Ludus<\/h2>[\s\S]*?<div id="building-post-panel" class="steward-panel building-post-panel"><\/div>\s*<article/);
+  assert.deepEqual(drawn,[["doctore",true]]);
+  page.open("dungeon");
+  page.renderBuildingPage();
+  assert.doesNotMatch(elements["building-view"].innerHTML,/building-post-panel/,"pas de poste au Cachot");
+  assert.equal(drawn.length,1);
+}
 state.company.camp.buildings={};
 state.company.veteranId=null;
 ui.renderCampMasterPanels();

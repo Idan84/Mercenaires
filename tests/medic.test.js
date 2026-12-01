@@ -119,9 +119,10 @@ state.company.medicId=doc.id;
 const restored=restoreCampaign(serializeCampaign(state)).state;
 assert.equal(restored.company.medicId,doc.id);
 
-// Interface : sa fiche à côté de l'intendant, en haut de l'Intendance.
+// Interface : sa fiche à côté de l'intendant, dans Ma Compagnie (Idan, 2026-12-01 : plus à l'Intendance).
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(html,/<div id="steward-panel" class="steward-panel"><\/div><div id="medic-panel" class="steward-panel medic-panel"><\/div>/);
+assert.match(html,/<div id="company-steward-panel" class="steward-panel"><\/div><div id="medic-panel" class="steward-panel medic-panel"><\/div>/);
+assert.match(html,/<div id="steward-panel" class="steward-panel"><\/div><\/div>/,"à l'Intendance, l'intendant seul");
 assert.match(html,/<script src="\/core\/medic\.js"><\/script>/);
 assert.match(html,/<script src="medic-ui\.js"><\/script>/);
 const copy=reference.medicDialogue;

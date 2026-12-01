@@ -42,8 +42,8 @@ function stewardDays(n){ return `${fmt(n)} jour${n>1?"s":""}`; }
 // portrait, son nom, « Lui parler » ; sa compétence et son ancienneté au survol (« Retaguer la compagnie » est retiré, Idan,
 // 2026-11-22 : les tags sont calculés à chaque fois, doc 20 §12). Sans intendant : « Nommer un intendant » ouvre la liste
 // des mercenaires ; un mercenaire déjà sollicité aujourd'hui est grisé.
-function renderStewardPanel(){
-  const panel=$("steward-panel");
+// Aussi dans Ma Compagnie (Idan, 2026-12-01 ; renderCompanyPosts) : le panneau à remplir peut être donné.
+function renderStewardPanel(panel=$("steward-panel")){
   if(!panel||!game.campaign) return;
   const copy=stewardCopy().panel||{},steward=currentSteward();
   const company=game.campaign.company;

@@ -117,7 +117,7 @@ assert.equal(director.directorOf(restoreCampaign(JSON.stringify(old)).state),nul
 // S'il meurt en mission, le poste se libère (comme l'intendant et le médecin ; camp-posts.js).
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8"),/if\(state\.company\.medicId===mercenary\.id\) state\.company\.medicId=null;\s*if\(Posts\) Posts\.release\(state,mercenary\);/);
 
-// Interface : sa fiche à côté de l'intendant et du médecin, en haut de l'Intendance.
+// Interface : sa fiche à côté de l'intendant et du médecin, dans Ma Compagnie (Idan, 2026-12-01).
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.match(html,/<div id="medic-panel" class="steward-panel medic-panel"><\/div><div id="director-panel" class="steward-panel director-panel"><\/div>/);
 assert.match(html,/<script src="\/core\/school-director\.js"><\/script>/);

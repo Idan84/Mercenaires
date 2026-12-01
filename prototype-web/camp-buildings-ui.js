@@ -224,6 +224,18 @@ function openBuildingPage(code){
   openCampScene("building");
   if(typeof gameAction==="function") gameAction("Destination : "+row.nom+".");
 }
+// Le poste d'un bâtiment (Idan, 2026-12-01 : les nominations « dans ma compagnie et dans chaque bâtiment ») : le médecin
+// au Dispensaire, le directeur à l'École, chaque maître au sien (camp-posts.js).
+function buildingPost(code){
+  if(code==="dispensary") return "medic";
+  const posts=typeof MercenairesSchoolDirector!=="undefined"?MercenairesSchoolDirector.POSTS||[]:[];
+  return posts.find(p=>p.building===code)?.key||null;
+}
+function renderBuildingPost(post,panel){
+  if(!post||!panel) return;
+  if(post==="medic"){ if(typeof renderMedicPanel==="function") renderMedicPanel(panel); return; }
+  if(typeof renderSchoolDirectorPanel==="function") renderSchoolDirectorPanel(post,panel);
+}
 function renderBuildingPage(){
   const box=$("building-view"),c=game.campaign;
   if(!box) return;
@@ -231,8 +243,11 @@ function renderBuildingPage(){
   if(!row){ box.innerHTML=""; return; }
   // Le capitaine choisit sa salle d'entraînement (toutes les salles) depuis la page d'un bâtiment d'entraînement.
   const rules=campaignRules(),trains=rules.trainingRooms?rules.trainingRooms(c).some(room=>room.building===buildingPageCode):false;
+  const post=buildingPost(buildingPageCode);
   box.innerHTML=`<p class="eyebrow">Bâtiment</p><h2>${esc(row.nom)}</h2>${row.description?`<p class="muted">${esc(row.description)}</p>`:""}
+    ${post?`<div id="building-post-panel" class="steward-panel building-post-panel"></div>`:""}
     ${campBuildingCard(c,buildingPageCode)}${trains?captainTrainingChoice(c):""}`;
+  renderBuildingPost(post,$("building-post-panel"));
 }
 
 // Écran Dortoir, d'après la maquette d'Idan (2026-11-14) : le fond de son niveau de qualité ; à gauche, le parchemin d'Idan

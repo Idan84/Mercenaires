@@ -165,6 +165,8 @@ function renderGame() {
   if(typeof renderMemorial==="function") renderMemorial();
   if(typeof renderCanteen==="function") renderCanteen();
   renderLieutenants();
+  // Les postes, dans Ma Compagnie (Idan, 2026-12-01 ; school-director-ui.js).
+  if (typeof renderCompanyPosts === "function") renderCompanyPosts();
   if (typeof renderMerchant === "function") renderMerchant();
   // Un déserteur repéré par la Tour de guet : la scène, avant tout le reste (desertion-ui.js).
   if (typeof checkDesertions === "function") checkDesertions();

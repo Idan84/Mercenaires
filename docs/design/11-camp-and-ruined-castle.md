@@ -200,9 +200,10 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
 - chaque niveau de l'École réduira le temps d'apprentissage (par exemple −10 %).
 
 **Directeur de l'École** : nommé comme l'intendant (§16 : il peut refuser), une fois l'École construite ; un seul ; ni
-le capitaine, ni un lieutenant, ni l'intendant, ni le médecin. **Hors mission**, comme eux : il vit à l'École (pas de
-place au dortoir), ne part ni en mission ni en garde du corps, ne devient pas lieutenant et ne compte pas pour les 10
-mercenaires d'un lieutenant. Il n'agit que sur l'entraînement libre.
+le capitaine, ni un lieutenant, ni l'intendant, ni le médecin. Il vit à l'École (pas de place au dortoir), ne devient
+pas lieutenant et ne compte pas pour les 10 mercenaires d'un lieutenant. Il n'agit que sur l'entraînement libre. Comme
+les autres maîtres et l'intendant, il **peut partir en mission** et en garde du corps (Idan, 2026-12-01, §16), mais n'a
+pas d'autre occupation : ni entraînement libre, ni corvée.
 
 **Entraînement libre** (Idan, 2026-11-02 : « un mercenaire hors mission, pas blessé pas fatigué ne restera pas oisif au
 camp ») :
@@ -648,7 +649,14 @@ onglet par grande catégorie, ses catégories en accordéon.
 ### L'intendant (Idan, 2026-10-24)
 
 Le capitaine **propose** le poste ; le mercenaire peut refuser. Un seul intendant, jamais le capitaine ; **une
-proposition par mercenaire et par jour**. L'intendant ne part plus en mission ; on lui parle à l'Intendance.
+proposition par mercenaire et par jour**. On lui parle à l'Intendance.
+
+**Partir en mission** (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent partir en mission. C'est
+trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est qu'ils ne peuvent pas avoir
+une occupation autre… le maître peut s'absenter pour aller se battre mais pas s'entraîner ») : l'intendant et les maîtres
+(directeur de l'École, Doctore, Vétéran, Maître des lames, Alchimiste, Maître des plaisirs, Dresseur) partent en contrat
+et en garde du corps en gardant leur poste ; toujours ni place au dortoir, ni entraînement libre, ni corvée. Le médecin,
+lui, reste au camp.
 
 - **Envie d'intendance** = 40 − 0,6 × Courage + 2 × Missions + 8 × Blessures (retours de mission blessé).
 - **Accepter le poste** : chance = Envie, de 2 à 95 %. Courage 31 / 49 / 62 : 21 / 11 / 3 % en début de partie ;

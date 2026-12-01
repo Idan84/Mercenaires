@@ -39,7 +39,7 @@ function rosterStatus(c){
   if(c.recovery) return {kind:"fatigued",label:recoveryLabel(c)};
   // Recruté aujourd'hui : au jour J, on organise J+1 (Idan, 2026-11-02) ; on l'équipe et on planifie sa journée de demain.
   if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:"Disponible demain"};
-  // L'intendant reste au camp (Idan, 2026-10-24).
+  // L'intendant, à son poste (Idan, 2026-10-24) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
   if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:"Intendant"};
   // Le médecin reste au camp, au Dispensaire (Idan, 2026-11-01).
   if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:"Médecin"};
@@ -67,7 +67,8 @@ function rosterStatus(c){
   // Au Palais des plaisirs (Idan, 2026-11-04).
   const palace=game.campaign&&typeof campaignRules==="function"&&campaignRules().palaceWorkers?campaignRules().palaceWorkers.busyReason(game.campaign,c.id):null;
   if(palace) return palace.includes("demain")?{kind:"available",label:"Au Palais demain"}:{kind:"steward",label:"Au Palais"};
-  // Le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres (Idan, 2026-11-03) restent au camp.
+  // Le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres (Idan, 2026-11-03), à leur poste ; ils partent en
+  // mission (Idan, 2026-12-01).
   const post=game.campaign&&typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
   if(post) return {kind:"steward",label:typeof campPostLabel==="function"?campPostLabel(post.key,c):post.noun};
   return {kind:"available",label:"Disponible"};

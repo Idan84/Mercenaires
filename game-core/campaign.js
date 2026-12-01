@@ -132,7 +132,11 @@
       const id=state?.company?.directorId;
       return id==null?null:(state.company.roster||[]).find(m=>m.id===id)||null;
     }
-    // Hors mission, comme l'intendant : ni dortoir, ni mission, ni garde du corps (médecin, directeur de l'École, maîtres).
+    // À leur poste (intendant, médecin, directeur de l'École, maîtres) : ni dortoir, ni entraînement libre, ni corvée. Les
+    // maîtres et l'intendant partent en mission (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent
+    // partir en mission. C'est trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est
+    // qu'ils ne peuvent pas avoir une occupation autre… le maître peut s'absenter pour aller se battre mais pas
+    // s'entraîner ») ; le médecin reste au camp.
     const offField=(state,m)=>m.id===state.company.intendantId||(state.company.medicId!=null&&m.id===state.company.medicId)||Boolean(postOf(state,m));
     // Fatigue au retour (mission, garde du corps). Qualité du dortoir d'abord (Idan, 2026-11-08 : « La qualité du dortoir
     // réduit la fatigue de 10 % par niveau » ; dormitory-quality.json, fatigue) : arrondi au jour supérieur, et au niveau
@@ -1416,8 +1420,6 @@
       const she=String(wounded?.sex||"").toLowerCase().startsWith("f");
       if(wounded) return {ok:false,reason:wounded.name+(she?" est blessée : elle":" est blessé : il")+" doit d’abord guérir."};
       if(state.company.medicId!=null&&ids.includes(state.company.medicId)) return {ok:false,reason:"Le médecin reste au camp."};
-      const post=ids.map(id=>postOf(state,{id})).find(Boolean);
-      if(post) return {ok:false,reason:`${post.title} reste au camp.`};
       const studying=ids.map(id=>studyBusy(state,{id})).find(Boolean);
       if(studying) return {ok:false,reason:studying};
       // Départ le lendemain matin, puis les jours de marche.
@@ -1503,13 +1505,11 @@
         .reduce((best,m)=>Math.max(best,bodyguard.levelOf(m.reputation)),0);
     }
     // Qui peut partir : un mercenaire au camp, disponible (pas blessé ; fatigué, il peut), du niveau demandé ; ni le
-    // capitaine ni l'intendant.
+    // capitaine ni le médecin (l'intendant et les maîtres, oui : Idan, 2026-12-01).
     function canGuard(state,m,offer=boardOffer(state,{kind:"bodyguard"})){
       if(!m||!offer) return {ok:false,reason:"Aucune offre."};
       if(m.id===state.company.captainId) return {ok:false,reason:"Le capitaine reste à la compagnie."};
-      if(m.id===state.company.intendantId) return {ok:false,reason:"L’intendant reste au camp."};
       if(state.company.medicId!=null&&m.id===state.company.medicId) return {ok:false,reason:"Le médecin reste au camp."};
-      if(postOf(state,m)) return {ok:false,reason:`${postOf(state,m).title} reste au camp.`};
       if(studyBusy(state,m)) return {ok:false,reason:studyBusy(state,m)};
       if(!isAvailable(m,state)) return {ok:false,reason:m.recovery?"Il doit d’abord se remettre.":busyReason(state,m.id)};
       if(bodyguard.levelOf(m.reputation)<offer.level) return {ok:false,reason:"Réputation trop faible."};

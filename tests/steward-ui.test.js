@@ -107,5 +107,6 @@ assert.match(elements["deal-talk-log"].innerHTML, /Isolde retourne sur le terrai
 const ui2 = fs.readFileSync(path.join(ROOT, "prototype-web/ui.js"), "utf8");
 assert.match(ui2, /\$\("captain-summary"\)\.innerHTML = characterRow\(game\.captain, true\) \+ \(steward \? characterRow\(steward\) : ""\)/);
 assert.match(ui2, /filter\(c=>c!==game\.captain&&c\.id!==game\.campaign\?\.company\.intendantId&&/);
-assert.match(fs.readFileSync(path.join(ROOT, "prototype-web/mission.js"), "utf8"), /const offField=c=>game\.campaign&&\(c\.id===game\.campaign\.company\.intendantId\|\|[^\n]*\n  const eligible=allCharacters\(\)\.filter\(c=>!offField\(c\)&&!away\(c\)(&&!studying\(c\))?\);/);
+// L'intendant part en mission (Idan, 2026-12-01) ; le médecin reste au camp.
+assert.match(fs.readFileSync(path.join(ROOT, "prototype-web/mission.js"), "utf8"), /const offField=c=>game\.campaign&&game\.campaign\.company\.medicId!=null&&c\.id===game\.campaign\.company\.medicId;\n  const eligible=allCharacters\(\)\.filter\(c=>!offField\(c\)&&!away\(c\)&&!studying\(c\)\);/);
 console.log("Intendant, interface : panneau, proposer, répondre, évaluer, revenir, Ma Compagnie, missions — OK");

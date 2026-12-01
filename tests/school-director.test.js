@@ -80,10 +80,13 @@ state.company.directorId=null;
 assert.equal(rules.dormitoryUsed(state),usedWith+rules.dormitoryPlaces(mage),"il vit à l'École : pas de place au dortoir");
 state.company.directorId=mage.id;
 // Ancienne sauvegarde (une offre de contrat) : elle passe dans la première case de la Taverne à 5 missions.
+// Il part en mission (Idan, 2026-12-01) : en contrat (la garde du corps : bodyguard.test.js), à son poste.
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.deepEqual(rules.departExpedition(state,[mage.id,other.id]),{ok:false,reason:"Le directeur de l’École reste au camp."});
+const leaving=rules.departExpedition(state,[mage.id,other.id]);
+assert.equal(leaving.ok,true,"le directeur part en contrat");
+assert.equal(state.company.directorId,mage.id,"il garde son poste");
+rules.cancelExpedition(state,leaving.expedition.id);
 state.missionBoard=null;
-assert.equal(rules.canGuard(state,mage,{level:1}).reason,"Le directeur de l’École reste au camp.");
 // Pas encore d'effet : ni Renommée ni soins.
 const renown=rules.companyRenown(state).total;
 state.company.directorId=null;

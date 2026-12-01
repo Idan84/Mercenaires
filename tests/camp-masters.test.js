@@ -76,10 +76,14 @@ assert.equal(director.canOffer(state,fencer).reason,"Le Maître des lames ne peu
 assert.equal(createStewardRules({reference,random:()=>0}).offer(state,brute.id).reason,"Le Doctore ne peut pas être intendant.");
 assert.equal(createMedicRules({reference,random:()=>0,dormitory,dispensaryLevel:()=>1}).offer(state,survivor.id).reason,"Le Vétéran ne peut pas être médecin.");
 assert.equal(createLieutenantRules({reference}).canPromote(state,fencer).reason,"Le Maître des lames ne peut pas être lieutenant.");
+// Les maîtres partent en mission (Idan, 2026-12-01 : « le maître peut s'absenter pour aller se battre mais pas
+// s'entraîner ») : en contrat (la garde du corps : bodyguard.test.js), à leur poste.
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.deepEqual(rules.departExpedition(state,[other.id,survivor.id]),{ok:false,reason:"Le Vétéran reste au camp."});
+const leaving=rules.departExpedition(state,[other.id,survivor.id]);
+assert.equal(leaving.ok,true,"le Vétéran part en contrat");
+assert.equal(state.company.veteranId,survivor.id,"il garde son poste");
+rules.cancelExpedition(state,leaving.expedition.id);
 state.missionBoard=null;
-assert.equal(rules.canGuard(state,fencer,{level:1}).reason,"Le Maître des lames reste au camp.");
 const used=rules.dormitoryUsed(state);
 state.company.doctoreId=null;
 assert.equal(rules.dormitoryUsed(state),used+rules.dormitoryPlaces(brute),"il vit au Ludus : pas de place au dortoir");

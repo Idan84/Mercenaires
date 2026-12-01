@@ -86,6 +86,17 @@ const [a,b,c]=squad;
 a.reputation=120;b.reputation=110;c.reputation=50;
 assert.deepEqual(campaign.canGuard(state,captain),{ok:false,reason:"Le capitaine reste à la compagnie."});
 assert.deepEqual(campaign.canGuard(state,c),{ok:false,reason:"Réputation trop faible."});
+// L'intendant et les maîtres gardent aussi (Idan, 2026-12-01 : « le maître peut s'absenter pour aller se battre ») ; le
+// médecin reste au camp.
+state.company.intendantId=a.id;
+assert.deepEqual(campaign.canGuard(state,a),{ok:true},"l'intendant peut garder");
+state.company.intendantId=null;
+state.company.doctoreId=b.id;
+assert.deepEqual(campaign.canGuard(state,b),{ok:true},"un maître aussi");
+state.company.doctoreId=null;
+state.company.medicId=a.id;
+assert.deepEqual(campaign.canGuard(state,a),{ok:false,reason:"Le médecin reste au camp."});
+state.company.medicId=null;
 assert.equal(campaign.departBodyguard(state,[a.id]).ok,false,"exactement le nombre demandé");
 const gold=state.company.gold;
 const offerId=slot.offer.id;

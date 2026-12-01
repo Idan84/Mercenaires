@@ -1605,18 +1605,10 @@
       return result;
     }
 
-    // L'Intendant est un rôle que le joueur assigne à un mercenaire de la compagnie ;
-    // sans assignation, la compagnie n'a pas d'Intendant (décision Idan, PR #11).
+    // L'Intendant est un rôle que le joueur donne à un mercenaire de la compagnie (steward.js : la nomination) ;
+    // sans lui, la compagnie n'a pas d'Intendant (décision Idan, PR #11).
     function intendantOf(state){
       return rosterOf(state).find(m=>m.id===state.company.intendantId)||null;
-    }
-
-    function assignIntendant(state,mercenaryId){
-      if(mercenaryId===null||mercenaryId===undefined){ state.company.intendantId=null; return {ok:true,intendant:null}; }
-      const mercenary=rosterOf(state).find(m=>m.id===mercenaryId);
-      if(!mercenary) return {ok:false,reason:"Seul un membre de la compagnie peut être Intendant."};
-      state.company.intendantId=mercenary.id;
-      return {ok:true,intendant:mercenary};
     }
 
     // Bilan de fin de mission appliqué à la compagnie (10-mission-time §7 et §8, décisions Idan du 2026-10-03) :
@@ -1796,7 +1788,6 @@
       offerToCandidate,
       askTavernkeeper,
       intendantOf,
-      assignIntendant,
       medicOf,medicCareFactor,medicRenown,
       askCandidate,
       isAvailable,

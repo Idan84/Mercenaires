@@ -161,15 +161,14 @@ const gone=createCampaignRules({generator,tavern:quitter,reference}).offerToCand
 assert.equal(gone.outcome,"left");
 assert.equal(s3.tavern.candidates.length,4,"la place sera remplie le lendemain matin");
 
-// Intendant : un rôle assigné à un membre de la compagnie ; sans assignation, le candidat répond lui-même.
+// Intendant : un membre de la compagnie (nommé par steward.js) ; sans intendant, le candidat répond lui-même.
 const s5=campaignOf(always(0)).createCampaign({captain,squad});
 const asked=s5.tavern.candidates[0].mercenary.id;
 assert.equal(s5.company.intendantId,null);
 assert.equal(campaignOf(always(0)).askCandidate(s5,asked,"stats.Force").answer.source.type,"candidate");
-assert.equal(campaignOf(always(0)).assignIntendant(s5,s5.tavern.candidates[1].mercenary.id).ok,false,"un candidat ne peut pas être Intendant");
-assert.equal(campaignOf(always(0)).assignIntendant(s5,squad[0].id).ok,true);
+s5.company.intendantId=squad[0].id;
 assert.equal(campaignOf(always(0)).askCandidate(s5,asked,"stats.Courage").answer.source.name,squad[0].name);
-assert.equal(campaignOf(always(0)).assignIntendant(s5,null).ok,true);
+s5.company.intendantId=null;
 assert.equal(campaignOf(always(0)).askCandidate(s5,asked,"stats.Volonté").answer.source.type,"candidate");
 
 // §10 — Signature : accord requis, puis place libre au Dortoir.
@@ -208,7 +207,7 @@ assert.equal(s4.tavern.candidates.length,4);
 // Sauvegarde : aller-retour JSON fidèle, et la partie continue normalement après chargement.
 const {serializeCampaign,restoreCampaign}=require("../game-core/campaign.js");
 const s6=stable.createCampaign({captain,squad});
-stable.assignIntendant(s6,squad[1].id);
+s6.company.intendantId=squad[1].id;
 const kept=s6.tavern.candidates[0];
 stable.askCandidate(s6,kept.mercenary.id,"stats.Force");
 stable.offerToCandidate(s6,kept.mercenary.id,{salary:1,bonus:1});
@@ -239,7 +238,7 @@ const s7=stable.createCampaign({captain,squad});
 const [cap,vet,rookie]=s7.company.roster;
 rookie.contract={dailySalary:20,missionBonus:60,signedDay:1};
 vet.contract={dailySalary:30,missionBonus:90,signedDay:1};
-stable.assignIntendant(s7,vet.id);
+s7.company.intendantId=vet.id;
 const goldBefore=s7.company.gold;
 const report=stable.applyMissionAftermath(s7,{captainDead:false,results:[
   {id:cap.id,dead:false,wounded:true,woundDays:20,fatigueDays:null},

@@ -80,6 +80,13 @@ assert.deepEqual([odds.trainerBonus, odds.x, odds.skill], [10, 60, 50], "avec le
 state.company.trainerId = student.id;
 assert.equal(taming.dailyChance(state, {studentId: student.id, mountId: horse.id}).trainerBonus, 0, "pas son propre Dresseur");
 state.company.trainerId = trainer.id;
+// Avant de la lui donner (Idan, 2026-12-01 : « montrer le taux de réussite de domptage sur une journée ») : la même chance,
+// sans qu'il l'ait reçue ; un ogre est trop grand pour un destrier.
+assert.deepEqual(taming.oddsFor(state, student, horse), taming.dailyChance(state, {studentId: student.id, mountId: horse.id}));
+assert.deepEqual([taming.tooBig(ogre, ogreHorse), taming.tooBig(student, horse)], [true, false]);
+const dealUi = read("prototype-web/deal-ui.js"), stableUi = read("prototype-web/stable-ui.js");
+assert.match(dealUi, /const odds=typeof mountOfferOdds==="function"\?mountOfferOdds\(game\.campaign,m,item\)/);
+assert.match(stableUi, /return \{label:`à apprivoiser : \$\{pct\(odds\.chance\)\} % par jour`/);
 // La licorne : loyale bonne, entêtement (Intelligence + Volonté) / 2 = 82,5.
 odds = taming.dailyChance(state, {studentId: student.id, mountId: unicorn.id});
 assert.deepEqual([odds.gap, odds.stubborn], [4, 82.5]);

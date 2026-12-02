@@ -2165,6 +2165,9 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .building-card--care .building-action{display:grid;gap:4px;justify-items:end;text-align:right}
 .building-card--care .building-action button{width:auto}
 .building-info .building-work{font-size:14px}
+/* Qui s'entraîne aujourd'hui (Idan, 2026-12-01) : CSS de base en attendant le graphisme. */
+.building-info .building-trainees{color:#d8c7a6;font-size:13px}
+.building-trainees b{color:#f0d395;font-weight:600}
 .building-rooms{grid-column:1/-1;display:grid;gap:0;border-top:1px solid #9c795266}
 .building-room{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #9c795233}
 .building-room:last-child{border-bottom:0;padding-bottom:0}

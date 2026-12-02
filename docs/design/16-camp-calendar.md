@@ -41,6 +41,12 @@ permet d'agrandir un peu la carte ») ; Échap ouvre le menu de pause.
 - **Discussions** : ceux qui attendent une réponse (déserteur, mutins, usurier, demande d'augmentation). Le matin, leurs
   scènes s'ouvrent toutes seules l'une après l'autre ; on peut les **fermer sans répondre** (« Plus tard » ou Échap) et y
   revenir par le picto. Le bouton Jour suivant rouvre la première qui attend.
+- **Les nouvelles du jour racontent aussi le camp** (Idan, 2026-12-01 : « on nous parle un peu plus de ce qui s'est
+  passé... John a gagné un point en force, Paul ne sait toujours pas monter sur son Dragon ») : les réussites (sort appris
+  ou perfectionné, monture apprivoisée, port d'armure, empoisonnement), les échecs du jour (« Paul ne sait toujours pas
+  monter son destrier », jour N), les entrées à l'École, à l'Académie, au Labo ou à la Grange, une ligne des progrès du
+  matin (« John : Force +1 (53) », comme la fiche les compte) et ce que rapportent les corvées (bois, pierre, or du
+  Palais). Phrases et variantes : `data/reference/day-news.json`.
 - Le menu de l'accueil du camp n'existe plus : on se déplace avec la barre ; chaque lieu garde « ← Retour au camp ».
 - Réglée culture par culture dans l'Atelier des barres (hauteur, bouton, anneau, pictos et leurs écarts).
 

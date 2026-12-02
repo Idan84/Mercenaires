@@ -95,6 +95,8 @@
     // Ses montures à apprivoiser.
     const untamed=m=>(m?.items||[]).filter(i=>i.itemType==="mount"&&i.tamedBy!==m.id);
 
+    // Trop grand pour la monter (sa taille : les places du dortoir de son peuple) ; un compagnon, jamais.
+    const tooBig=(m,item)=>!sheetOf(item)?.compagnon&&(peopleSize.get(m?.people)||1)>=(Number(sheetOf(item)?.gabarit)||1);
     function canTame(state,m,mountId){
       if(!m) return no("Mercenaire introuvable.");
       if(!(camp.buildingLevel?.(state,HALL)>0)) return no("Il faut d’abord construire la Grange du dresseur.");
@@ -102,7 +104,7 @@
       if(!item) return no("Cette monture n’est pas à lui.");
       if(item.tamedBy===m.id) return no("Il l’a déjà apprivoisée.");
       // Un compagnon (le loup ; Idan, 2026-11-07 : « Loup de combat ») : celui qui ne peut pas le monter l'emmène à ses côtés.
-      if(!sheetOf(item)?.compagnon&&(peopleSize.get(m.people)||1)>=(Number(sheetOf(item)?.gabarit)||1)) return no("Il est trop grand pour la monter.");
+      if(tooBig(m,item)) return no("Il est trop grand pour la monter.");
       const expedition=camp.expeditionOf?.(state,m.id);
       if(expedition) return no(expedition.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
       const busy=busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id);
@@ -119,7 +121,13 @@
 
     // Les deux tests du matin : la chance (en %) de chacun, leur produit, et leur détail.
     function dailyChance(state,taming){
-      const m=memberOf(state,taming.studentId),item=mountOf(m,taming.mountId),sheet=sheetOf(item);
+      const m=memberOf(state,taming.studentId);
+      return oddsFor(state,m,mountOf(m,taming.mountId));
+    }
+    // Ses chances d'un jour avec cette monture, même avant qu'on la lui donne (Idan, 2026-12-01 : « avant de donner une
+    // monture, montrer le taux de réussite de domptage sur une journée »).
+    function oddsFor(state,m,item){
+      const sheet=sheetOf(item);
       const family=sheet?.espece||item?.category||null;
       const own=(stat(m,"Intelligence")+stat(m,"Charisme")+intimidation(m)+animal(m,"Compagnon animal")+(family?animal(m,family):0))/5;
       const trainer=trainerOf(state);
@@ -178,7 +186,7 @@
       return {ok:true,taming,mercenary:m,cancelled:isPlanned(taming)};
     }
 
-    return {constants:C,HALL,alignmentGap,tamingsOf,tamingById,tamingOf,isPlanned,busyReason,untamed,canTame,start,dailyChance,advance,stop};
+    return {constants:C,HALL,alignmentGap,tamingsOf,tamingById,tamingOf,isPlanned,busyReason,untamed,canTame,tooBig,start,dailyChance,oddsFor,advance,stop};
   }
 
   return {createTamingRules,alignmentGap,HALL};

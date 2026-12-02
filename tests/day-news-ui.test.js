@@ -83,4 +83,43 @@ for (const file of ["merchant-ui.js", "tavern-ui.js"]) {
   const source = fs.readFileSync(path.join(root, "prototype-web", file), "utf8");
   assert.doesNotMatch(source, /Pas de marchand au camp aujourd’hui|Personne n’a été engagé ailleurs/, file + " : pas de ligne pour ce qui n'a pas eu lieu");
 }
+// Ce qui s'est passé au camp (Idan, 2026-12-01 : « on nous parle un peu plus de ce qui s'est passé... John a gagné un
+// point en force, Paul ne sait toujours pas monter sur son Dragon ») : réussites, échecs du jour, entrées, progrès,
+// ressources.
+{
+  const recruit = require("../game-core/recruit-dialogue.js");
+  const john = {id:5, name:"John Forge", sex:"homme", items:[]}, paul = {id:6, name:"Paul Brume", sex:"homme", items:[{id:"d1", itemType:"mount", name:"Dragon"}]};
+  const mia = {id:7, name:"Mia Lune", sex:"femme"};
+  const studies = {s1:{id:"s1", spellName:"Boule de feu", days:3}}, tamings = {t1:{id:"t1", mountId:"d1", days:4}};
+  const rules = {spellStudy:{studyById:(c,id) => studies[id] || null}, tamingRules:{tamingById:(c,id) => tamings[id] || null},
+    armorStudy:{studyById:() => null}, poisonStudy:{studyById:() => null}};
+  const g = {campaign:{day:12, company:{gold:100, roster:[john, paul, mia]}}, referenceData:{dayNews:phrases, spells:{rows:[]}}};
+  const camp2 = new Function("game","$","esc","fmt","renderAvatar","campaignCalendarDate","openCampScene","campaignRules","MercenairesRecruitDialogue","mountWords","stableRules",
+    js + "\nreturn {dayDigest};")(g, node, esc, String, m => `<avatar ${m.id}>`, null, null, () => rules, recruit,
+    item => ({own:"son " + String(item?.name || "").toLocaleLowerCase("fr")}), () => ({rides:() => true}));
+  const lines = camp2.dayDigest({
+    progress:[{mercenary:john, gains:[{group:"stats", name:"Force", from:52, to:53, delta:1}]},
+      {mercenary:mia, gains:[{group:"spell", name:"fire", from:0, to:1, delta:1}]}],
+    study:{learned:[{mercenary:mia, study:{spellName:"Soin rapide"}, level:2, days:5}], tested:[{id:"s1", studentId:7}], started:[], perfected:[]},
+    taming:{tested:[{id:"t1", studentId:6, success:false}], tamed:[], started:[{mercenary:john}]},
+    lumber:{total:81}, palace:{gold:273}
+  });
+  const texts = lines.map(e => e.text);
+  assert.ok(texts.some(t => /^Mia (connaît désormais|a enfin compris) Soin rapide$/.test(t)), "la réussite");
+  assert.ok(texts.some(t => /Paul|dragon/i.test(t) && /(toujours pas|désarçonne)/.test(t)), "l'échec du dressage : " + texts.join(" | "));
+  assert.equal(lines.find(e => /Paul|dragon/i.test(e.text)).detail, "Jour 4 à la Grange");
+  assert.ok(texts.some(t => /Boule de feu/.test(t)) && lines.find(e => /Boule de feu/.test(e.text)).detail === "Jour 3 à l’École", "l'échec du sort");
+  assert.ok(texts.includes("John entre à la Grange du dresseur"), "l'entrée");
+  const progress = lines.find(e => e.icon === "up");
+  assert.equal(progress.detail, "John : Force +1 (53)", "John a gagné un point en Force ; le sort tout juste appris de Mia n'y est pas");
+  assert.ok(phrases.progres.includes(progress.text));
+  assert.equal(lines.at(-1).detail, "+81 bois · +273 PO (Palais)", "ce que rapportent les corvées, en dernier");
+  // Deux John : leur nom complet.
+  const john2 = {id:8, name:"John Cendre", sex:"homme"};
+  g.campaign.company.roster.push(john2);
+  const twins = camp2.dayDigest({progress:[{mercenary:john, gains:[{group:"stats", name:"Force", from:52, to:53, delta:1}]},
+    {mercenary:john2, gains:[{group:"stats", name:"Vitesse", from:30, to:31, delta:1}]}]});
+  assert.equal(twins.find(e => e.icon === "up").detail, "John Forge : Force +1 (53) · John Cendre : Vitesse +1 (31)");
+}
+
 console.log("Notification du jour : l'urgent d'abord, rien pour ce qui n'a pas eu lieu, visages, argent en pied — OK");

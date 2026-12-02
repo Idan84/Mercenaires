@@ -1262,9 +1262,16 @@
       if(generator?.recalculateReputation) for(const m of rosterOf(state)) generator.recalculateReputation(m);
       // Renégociation salariale (Idan, 2026-11-04) : ceux qui ont gagné une étoile.
       const salaryReview=salaryReviewRules?salaryReviewRules.morning(state):null;
-      // Les progrès de la nuit et du matin (entraînement libre, apprentissages, Cantine…), au nouveau jour.
-      if(progressRules) progressRules.recordAll(rosterOf(state),state.day);
-      return {day:state.day,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
+      // Les progrès de la nuit et du matin (entraînement libre, apprentissages, Cantine…), au nouveau jour ; les nouvelles du
+      // jour les racontent (Idan, 2026-12-01 : « John a gagné un point en force ») : {id, mercenary, gains}, les hausses du
+      // jour comme la fiche les montre (une arme par catégorie ; progress-history.js, highlights).
+      const progress=[];
+      if(progressRules) for(const m of rosterOf(state)){
+        if(!progressRules.record(m,state.day)) continue;
+        const gains=progressRules.highlights(m,state.day,1,5);
+        if(gains.length) progress.push({id:m.id,mercenary:m,gains});
+      }
+      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
     }
 
     // Recharge du mana (doc 12 ; Idan, 2026-10-25) : chaque jour, pour les membres présents au camp, pas pour ceux qui sont

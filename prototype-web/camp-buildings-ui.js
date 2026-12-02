@@ -70,6 +70,19 @@ function schoolStudentsTitle(c,students){
   const what=e=>e.spell?`apprend ${e.spell}`:e.learn?`apprend ${e.learn}`:`+${fmt(e.xp)} XP`;
   return students.length?"Aujourd’hui : "+students.map(e=>`${name(e.id)} (${what(e)})`).join(", "):"Personne aujourd’hui";
 }
+// Qui s'y entraîne aujourd'hui, en clair sous la salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y
+// entraîne ») : le nom, l'XP du jour ou ce qu'il apprend ; parti en mission ou au repos, « en pause ».
+function campTraineesLine(c,code,level){
+  if(!level||!(campaignRules().buildingPlaces?.(c,code)>0)) return "";
+  const students=schoolStudents(c,code);
+  if(!students.length) return "";
+  const member=id=>c.company.roster.find(m=>m.id===id);
+  const what=e=>{
+    const pause=typeof campPause==="function"?campPause(c,member(e.id)):null;
+    return pause?"en pause":e.spell?`apprend ${e.spell}`:e.learn?`apprend ${e.learn}`:`+${fmt(e.xp)} XP`;
+  };
+  return `<span class="building-trainees">Aujourd’hui : ${students.map(e=>`<b>${esc(member(e.id)?.name||"?")}</b> ${esc(what(e))}`).join(" · ")}</span>`;
+}
 function campBuildingState(c,code,level){
   // Bâtiments d'entraînement (Idan, 2026-11-03) : ce que travaille la salle principale ou l'aile, devant son état.
   const trains=campaignRules().campBuildingRow(code)?.entraine,lead=trains?`${esc(trains)} · `:"";
@@ -106,7 +119,7 @@ function campRoomsList(c,code){
   return `<div class="building-rooms">${rooms.map(room=>{
     const row=rules.campBuildingRow(room),level=rules.buildingLevel(c,room);
     return `<div class="building-room building-room--${esc(room)}">
-        <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,room,level)}</span></div>
+        <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,room,level)}</span>${campTraineesLine(c,room,level)}</div>
         ${campBuildingAction(c,room,level)}
       </div>`;
   }).join("")}</div>`;
@@ -122,7 +135,7 @@ function campBuildingCard(c,code){
   if(!row||row.requiert||(row.lieu&&!CAMP_BUILT_HERE.has(code))) return "";
   const level=rules.buildingLevel(c,code);
   return `<article class="building-card building-card--care building-card--${esc(code)}">
-      <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,code,level)}</span></div>
+      <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,code,level)}</span>${campTraineesLine(c,code,level)}</div>
       ${campBuildingAction(c,code,level)}
       ${campRoomsList(c,code)}
       ${code==="magic_school"&&typeof studyListHtml==="function"?studyListHtml(c):""}

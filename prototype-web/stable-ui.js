@@ -42,8 +42,8 @@ function stableHtml(c){
     const places=rules.places(c,house),mounts=rules.mountsIn(c,house);
     if(!places&&!mounts.length) return "";
     const rows=mounts.map(m=>`<div class="study-row">
-      <div class="building-info"><strong data-rename-host>${esc(mountName(m))}${typeof renameButton==="function"?renameButton("mount",m.id):""}</strong><span>${esc([m.petName?m.name:"",mountStatus(c,m),m.origin,m.day?"jour "+fmt(m.day):"",fmt(rules.upkeepOf(m))+" PO par jour"].filter(Boolean).join(" · "))}</span>${tamingLine(c,m)}</div>
-      ${m.owner==null?`<div class="study-actions"><button type="button" class="secondary" data-stable-release="${esc(m.id)}">Relâcher</button></div>`:tamingAction(c,m)}
+      <div class="building-info"><strong data-rename-host>${esc(mountName(m))}${typeof renameButton==="function"?renameButton("mount",m.id):""}</strong><span>${esc([m.petName?m.name:"",mountStatus(c,m),m.origin,m.day?"jour "+fmt(m.day):"",fmt(rules.upkeepOf(m))+" PO par jour"].filter(Boolean).join(" · "))}</span>${tamingLine(c,m)}${riderChip(c,m)}</div>
+      ${m.owner==null?`<div class="study-actions"><button type="button" class="cap-btn" data-stable-release="${esc(m.id)}">Relâcher</button></div>`:tamingAction(c,m)}
     </div>`).join("");
     const upkeep=mounts.reduce((sum,m)=>sum+rules.upkeepOf(m),0);
     const title=campaignRules().campBuildingRow?.(house)?.nom||"Les Écuries";
@@ -87,13 +87,18 @@ function tamingLine(c,item){
   if(pause) return `<span>${esc(rules.isPlanned(t)?"À la Grange : "+pause.planned:"À la Grange : "+pause.now)}</span>`;
   return `<span title="${esc(tamingOddsText(c,item))}">${rules.isPlanned(t)?"Entre à la Grange demain matin":"À la Grange : jour "+fmt(t.days+1)}</span>`;
 }
+// Son cavalier (Idan, 2026-12-04 : la fiche au survol partout où l'on parle d'eux ; merc-card-ui.js) : sa pastille.
+function riderChip(c,item){
+  const owner=stableRules()?.ownerOf(c,item);
+  return owner&&typeof renderMercChip==="function"?`<span class="stable-rider">${renderMercChip(owner)}</span>`:"";
+}
 function tamingAction(c,item){
   const owner=stableRules()?.ownerOf(c,item),rules=tamingRules();
   if(!rules||!owner||item.tamedBy===owner.id) return "";
   const t=tamingOf(c,item);
-  if(t) return `<div class="study-actions"><button type="button" class="secondary" data-taming-stop="${esc(t.id)}">${rules.isPlanned(t)?"Annuler":"Le faire sortir"}</button></div>`;
+  if(t) return `<div class="study-actions"><button type="button" class="cap-btn" data-taming-stop="${esc(t.id)}">${rules.isPlanned(t)?"Annuler":"Le faire sortir"}</button></div>`;
   const check=rules.canTame(c,owner,item.id);
-  return `<div class="study-actions"><button type="button" class="secondary" data-taming-start="${esc(item.id)}"${check.ok?"":" disabled"} title="${esc(check.ok?tamingOddsText(c,item):check.reason)}">Apprivoiser</button></div>`;
+  return `<div class="study-actions"><button type="button" class="cap-btn" data-taming-start="${esc(item.id)}"${check.ok?"":" disabled"} title="${esc(check.ok?tamingOddsText(c,item):check.reason)}">Apprivoiser</button></div>`;
 }
 function startTaming(mountId){
   const c=game.campaign,item=stableRules()?.mountsOf(c).find(i=>String(i.id)===String(mountId)),owner=item&&stableRules().ownerOf(c,item);

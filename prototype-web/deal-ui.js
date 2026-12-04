@@ -119,14 +119,14 @@ function stockDealMenu(itemId){
   const rows=members.map(m=>{
     let slots=dealRules().compatibleSlots(m,item);
     if(potion) slots=slots.filter(({current})=>!current).slice(0,1);
-    if(!slots.length) return potion?`<div class="deal-member"><b>${esc(m.name)}</b><small class="deal-menu-note">Ceinture pleine (4 fioles).</small></div>`:"";
+    if(!slots.length) return potion?`<div class="deal-member"><b data-merc-hover="${esc(m.id)}">${esc(m.name)}</b><small class="deal-menu-note">Ceinture pleine (4 fioles).</small></div>`:"";
     const allowed=dealRules().canDeal(game.campaign,m,slots[0].slot);
     // Donner (Idan, 2026-10-30) : dans son inventaire d'abord ; ou directement dans un emplacement.
     const bag=potion?"":`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${dealRules().INVENTORY}" data-deal-stock="${esc(item.id)}">Inventaire<small>il l’équipera quand vous voudrez</small></button>`;
     const choices=allowed.ok?bag+slots.map(({slot,current})=>`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${esc(slot)}" data-deal-stock="${esc(item.id)}">
         ${esc(dealSlotLabel(slot))}<small>${current?`contre ${esc(dealItemLabel(current))}`:"libre"}</small></button>`).join("")
       :`<small class="deal-menu-note">${esc(allowed.reason)}</small>`;
-    return `<div class="deal-member"><b>${esc(m.name)}${m.id===company.captainId?" · capitaine":""}</b>${choices}</div>`;
+    return `<div class="deal-member"><b data-merc-hover="${esc(m.id)}">${esc(m.name)}${m.id===company.captainId?" · capitaine":""}</b>${choices}</div>`;
   }).join("");
   return `<p class="deal-menu-title">Donner à…</p><p class="deal-menu-current">${esc(dealItemLabel(item))}</p>`
     +(rows||`<p class="deal-menu-note">Personne ne peut le porter.</p>`);
@@ -144,7 +144,7 @@ function mountDealMenu(item){
     const odds=typeof mountOfferOdds==="function"?mountOfferOdds(game.campaign,m,item):{label:"à apprivoiser chez le Dresseur",title:""};
     const choice=allowed.ok?`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${INV}" data-deal-stock="${esc(item.id)}"${odds.title?` title="${esc(odds.title)}"`:""}>Inventaire<small>${esc(odds.label)}</small></button>`
       :`<small class="deal-menu-note">${esc(allowed.reason)}</small>`;
-    return `<div class="deal-member"><b>${esc(m.name)}${m.id===company.captainId?" · capitaine":""}</b>${choice}</div>`;
+    return `<div class="deal-member"><b data-merc-hover="${esc(m.id)}">${esc(m.name)}${m.id===company.captainId?" · capitaine":""}</b>${choice}</div>`;
   }).join("");
   return `<p class="deal-menu-title">Proposer à…</p><p class="deal-menu-current">${esc(dealItemLabel(item))}</p>${rows}`
     +`<button type="button" class="deal-action" data-stable-release="${esc(item.id)}">Relâcher<small>une place se libère ${typeof mountHouse==="function"?mountHouse(item).at:"aux Écuries"}</small></button>`;

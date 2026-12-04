@@ -30,6 +30,10 @@ function renderLieutenants(){
   const rules=lieutenantRules(),copy=lieutenantCopy().panel||{};
   const cards=rules.lieutenantsOf(c).map(m=>{
     const talk=rules.canRequest(c,m),away=!talk.ok&&!talk.busy;
+    // Sa petite fiche, « Lieutenant » au cartouche, « Lui parler » en bouton capitaine (Idan, 2026-12-04 ; merc-card-ui.js).
+    if(typeof renderPostHolder==="function") return renderPostHolder(m,{title:"Lieutenant",
+      extra:esc(`${lieutenantFill(copy.aura,m,{aura:fmt(lieutenantAura(m))})} · ${fmt(Number(m.contract?.dailySalary)||0)} PO/j`),
+      action:`<button type="button" class="talk-offer-btn" data-lieutenant-speak="${esc(m.id)}"${away?` disabled title="${esc(talk.reason)}"`:""}>${esc(copy.talk||"")}</button>`});
     return `<article class="lieutenant-card">
       <button type="button" class="steward-face" data-character-id="${esc(m.id)}" aria-label="Voir la fiche de ${esc(m.name)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</button>
       <div class="steward-info"><small>Lieutenant</small><strong>${esc(m.name)}</strong>
@@ -41,7 +45,7 @@ function renderLieutenants(){
   let open="";
   if(block) open=`<p class="lieutenant-blocker">${esc(block.reason)}</p>`;
   else{
-    const picks=rules.candidates(c).map(m=>`<button type="button" class="steward-pick" data-lieutenant-offer="${esc(m.id)}">
+    const picks=rules.candidates(c).map(m=>`<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick" data-lieutenant-offer="${esc(m.id)}">
       ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<span><b>${esc(m.name)}</b>${m.lieutenantTalk?`<small>${esc(copy.asked||"")}</small>`:""}</span></button>`).join("");
     open=`<div class="steward-card steward-card--none"><div class="steward-info"><small>${esc(copy.free||"")}</small></div></div>`
       +(picks?`<details class="steward-offer"><summary>${esc(copy.offer||"")}</summary><div class="steward-picks">${picks}</div></details>`
@@ -49,7 +53,7 @@ function renderLieutenants(){
   }
   // Le décompte (quartiers, mercenaires comptés) au survol du titre (Idan, 2026-10-31).
   const posts=MercenairesRecruitDialogue.fill(copy.posts||"",{quartiers:fmt(campaignRules().lieutenantQuarters(c)),n:fmt(rules.countedMembers(c))},false);
-  box.innerHTML=`<h3 title="${esc(posts)}">${esc(copy.title||"Lieutenants")}</h3>${cards}${open}`;
+  box.innerHTML=`<h3 title="${esc(posts)}">${esc(copy.title||"Lieutenants")}</h3>${cards&&typeof renderPostHolder==="function"?`<div class="merc-tiles">${cards}</div>`:cards}${open}`;
 }
 
 // La promotion : il accepte le poste, puis on parle salaire.

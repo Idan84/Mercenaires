@@ -29,7 +29,7 @@ function campWorkHtml(c,course){
   const copy=campWorkCopy(course).panel||{},labels=game.referenceData?.persuasionDialogue?.labels||{},company=c.company;
   const entries=rules.entriesOf(c),slots=rules.slots(c);
   const members=[...company.roster].sort((a,b)=>(b.id===company.captainId)-(a.id===company.captainId));
-  const picks=members.filter(m=>rules.canSend(c,m).ok).map(m=>`<button type="button" class="steward-pick" data-course="${course}" data-work-send="${esc(m.id)}">
+  const picks=members.filter(m=>rules.canSend(c,m).ok).map(m=>`<button type="button" class="steward-pick" data-course="${course}" data-work-send="${esc(m.id)}" data-merc-hover="${esc(m.id)}">
       ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small></small></button>`).join("");
   const offer=picks?`<details class="steward-offer camp-work-offer camp-work-offer--${course}"><summary class="talk-offer-btn" title="${esc(copy.send_tip||"")}">${esc(copy.send||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
   const rows=entries.map(entry=>{
@@ -37,15 +37,15 @@ function campWorkHtml(c,course){
     if(!m) return "";
     const notes=[entry.startDay>c.day?copy.starting:"",entry.approach?studyFill(labels[entry.approach]||"",m):"",
       rules.workerOutput?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(m))):""].filter(Boolean);
-    return `<div class="study-row">
-        <div class="building-info"><strong>${esc(m.name)}</strong>${notes.length?`<span>${esc(notes.join(" · "))}</span>`:""}</div>
-        <div class="study-actions"><button type="button" class="secondary" data-course="${course}" data-work-withdraw="${esc(m.id)}">${esc(copy.withdraw||"")}</button></div>
-      </div>`;
+    // Sa petite fiche, « Retirer » en bouton capitaine (Idan, 2026-12-04 ; merc-card-ui.js).
+    const withdraw=`<button type="button" class="cap-btn" data-course="${course}" data-work-withdraw="${esc(m.id)}">${esc(copy.withdraw||"")}</button>`;
+    return typeof renderMercTile==="function"?renderMercTile(m,{state:notes.length?{kind:"ready",label:notes.join(" · ")}:null,actions:withdraw})
+      :`<div class="study-row"><strong>${esc(m.name)}</strong> ${esc(notes.join(" · "))} ${withdraw}</div>`;
   }).join("");
   // Bois ou pierre : ce que le bâtiment et ses ouvriers rapportent par jour.
   const output=rules.hallOutput
     ?`<p class="camp-work-output">${esc(String(copy.output||"").replace("{total}",fmt(resourceDaily(rules,c))))}</p>`:"";
-  return output+offer+(rows?`<div class="study-list"><h4>${esc(copy.title||"")} (${fmt(entries.length)} / ${fmt(slots)})</h4>${rows}</div>`:"");
+  return output+offer+(rows?`<div class="study-list"><h4>${esc(copy.title||"")} (${fmt(entries.length)} / ${fmt(slots)})</h4><div class="merc-tiles">${rows}</div></div>`:"");
 }
 function lumberHtml(c){ return campWorkHtml(c,"lumber"); }
 function mineHtml(c){ return campWorkHtml(c,"mine"); }

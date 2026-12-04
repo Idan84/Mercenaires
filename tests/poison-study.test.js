@@ -101,9 +101,10 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.j
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/\{kind:"steward",label:"Apprend l’empoisonnement"\}/);
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const card=new Function("game","campaignRules","renderAvatar","fmt","esc",
-  fs.readFileSync(path.join(ROOT,"prototype-web","armor-study-ui.js"),"utf8")+"\nreturn {poisonStudyHtml};")(
-  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc);
+// Les élèves : leur petite fiche et ses boutons capitaine (merc-card-ui.js ; Idan, 2026-12-04).
+const card=new Function("game","campaignRules","renderAvatar","fmt","esc","renderReputationStars",
+  fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","armor-study-ui.js"),"utf8")+"\nreturn {poisonStudyHtml};")(
+  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,()=>"");
 state.day+=1;
 let shown=card.poisonStudyHtml(state);
 assert.match(shown,/<summary class="talk-offer-btn" title="[^"]+">Apprendre l’empoisonnement<\/summary>/);
@@ -112,7 +113,7 @@ assert.doesNotMatch(shown,new RegExp(`data-armor-offer="${student.id}"`),"il sai
 dice=[0];
 study.offer(state,second.id);
 shown=card.poisonStudyHtml(state);
-assert.match(shown,new RegExp(`<strong>${second.name}</strong><span>Empoisonnement · entre demain matin</span>`));
+assert.match(shown,new RegExp(`>${second.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">Empoisonnement</span>\\s*</div><div class="merc-tile-extra">entre demain matin</div><div class="merc-tile-actions"><button type="button" class="cap-btn"[^>]*>Annuler</button>`));
 assert.match(shown,/data-course="poison" data-armor-stop="poison-/);
 
 console.log("Empoisonnement des armes au Labo : (Intelligence + Dextérité) / 2 + Résistance au poison, l'Alchimiste, une place — OK");

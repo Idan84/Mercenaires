@@ -106,19 +106,19 @@ const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").re
 const log=[];
 const game={campaign:state,referenceData:reference};
 mage.spells[0].mastery=30;
-const ui=new Function("game","$","fmt","esc","campaignRules","manualRules","tavernLog","saveGame","renderGame","renderAvatar","variantPhrase","MercenairesRecruitDialogue",
-  fs.readFileSync(path.join(ROOT,"prototype-web","spell-study-ui.js"),"utf8")+"\nreturn {studyLearnMenu,studyListHtml,logSpellStudy,perfectSpell};")(
+const ui=new Function("game","$","fmt","esc","campaignRules","manualRules","tavernLog","saveGame","renderGame","renderAvatar","variantPhrase","MercenairesRecruitDialogue","renderReputationStars",
+  fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","spell-study-ui.js"),"utf8")+"\nreturn {studyLearnMenu,studyListHtml,logSpellStudy,perfectSpell};")(
   game,$,fmt,esc,()=>rules,()=>({spellOf:item=>reference.spells.rows.find(s=>"Manuel : "+s.nom===item.name)}),(message,kind)=>log.push({message,kind}),()=>{},()=>{},()=>"",
-  lines=>lines[0],{fill:(text,vars)=>String(text||""),firstName:m=>m.name});
+  lines=>lines[0],{fill:(text,vars)=>String(text||""),firstName:m=>m.name},()=>"");
 const menuBook=manual();
 assert.match(ui.studyLearnMenu(menuBook),new RegExp(`data-study-perfect="${mage.id}" data-study-item="${menuBook.id}">Perfectionner<small>\\+5616 XP · une journée<\\/small>`));
 ui.perfectSpell(mage.id,menuBook.id);
 assert.deepEqual(log.at(-1),{message:`${mage.name} passera demain la journée à la Salle du Feu pour perfectionner Boule de feu (+5616 XP le surlendemain matin).`,kind:"gear"});
 // Inscrit pour demain : « Annuler » (le manuel revient) ; une fois entré : ni professeur ni sortie.
-assert.match(ui.studyListHtml(state),new RegExp(`<strong>${mage.name}<\\/strong><span>Boule de feu · Salle du Feu · perfectionne, entre demain matin<\\/span>`));
+assert.match(ui.studyListHtml(state),new RegExp(`>${mage.name}<\\/button>[\\s\\S]*?>Boule de feu<\\/span>\\s*<\\/div><div class="merc-tile-extra">Salle du Feu<br>perfectionne, entre demain matin<\\/div>`));
 assert.match(ui.studyListHtml(state),/data-study-stop="[^"]+" title="Il n’est pas encore entré : le manuel revient à l’Intendance\.">Annuler<\/button>/);
 rules.spellStudy.advance({...state,day:state.day+1});
-assert.match(ui.studyListHtml(state),new RegExp(`<strong>${mage.name}<\\/strong><span>Boule de feu · Salle du Feu · perfectionne \\(\\+5616 XP demain\\)<\\/span>`));
+assert.match(ui.studyListHtml(state),new RegExp(`<div class="merc-tile-extra">Salle du Feu<br>perfectionne \\(\\+5616 XP demain\\)<\\/div>`));
 assert.doesNotMatch(ui.studyListHtml(state),/data-study-stop/,"ni professeur ni sortie pour une journée");
 ui.logSpellStudy({started:[{mercenary:{name:"Aldric"},study:{kind:"perfect",room:"magic_room_fire",spellName:"Boule de feu"}}]});
 assert.deepEqual(log.at(-1),{message:"Aldric entre à la Salle du Feu pour perfectionner Boule de feu.",kind:"turn"});

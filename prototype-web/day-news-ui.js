@@ -160,7 +160,8 @@ function dayDigest(report){
 
 function renderDayFaces(faces){
   const shown=faces.filter(Boolean).slice(0,6),more=faces.filter(Boolean).length-shown.length;
-  return shown.length?`<span class="day-news-faces">${shown.map(m=>`<span class="day-news-face" title="${esc(m.name)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</span>`).join("")}${more>0?`<span class="day-news-more">+${more}</span>`:""}</span>`:"";
+  // Sa fiche au survol, un clic vers sa fiche complète (Idan, 2026-12-04 ; merc-card-ui.js) ; un déserteur n'en a plus.
+  return shown.length?`<span class="day-news-faces">${shown.map(m=>`<span class="day-news-face" title="${esc(m.name)}" data-merc-hover="${esc(m.id)}" data-character-id="${esc(m.id)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</span>`).join("")}${more>0?`<span class="day-news-more">+${more}</span>`:""}</span>`:"";
 }
 function renderDayEntry(e){
   return `<li class="day-news-entry${e.tone?" day-news-entry--"+e.tone:""}">

@@ -175,6 +175,18 @@ assert.match(elements["veteran-panel"].innerHTML,/title="Boucliers \d+ · /);
 assert.match(elements["veteran-panel"].innerHTML,/data-post="veteran" data-director-recall>Lui retirer le poste<\/button>/);
 assert.match(elements["blade-master-panel"].innerHTML,/<small>Le Maître des lames<\/small>/);
 {
+  // Avec les petites fiches (merc-card-ui.js ; Idan, 2026-12-04) : le titre au cartouche, le détail à son survol, « Lui
+  // retirer le poste » en bouton capitaine ; un clic vers la fiche complète.
+  const tiled=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue","renderReputationStars",
+    fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+js+"\nreturn {renderSchoolDirectorPanel};")(
+    {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill,firstName:m=>m.name},()=>"");
+  const box={innerHTML:""};
+  tiled.renderSchoolDirectorPanel("veteran",box);
+  assert.match(box.innerHTML,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${survivor.id}" data-character-id="${survivor.id}">`));
+  assert.match(box.innerHTML,/<span class="merc-mini-state merc-mini-state--ready" title="Boucliers \d+ · [^"]+">Le Vétéran<\/span>/);
+  assert.match(box.innerHTML,/<button type="button" class="cap-btn" data-post="veteran" data-director-recall>Lui retirer le poste<\/button>/);
+}
+{
   // La page d'un bâtiment : son poste en tête (médecin au Dispensaire, directeur à l'École, chaque maître au sien).
   const drawn=[];
   const page=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","MercenairesSchoolDirector","renderMedicPanel","renderSchoolDirectorPanel",

@@ -102,13 +102,14 @@ assert.deepEqual(state.company.lieutenantIds,[]);
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const MercenairesRecruitDialogue={fill:(text,vars)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a)=>a).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??""),firstName:m=>m.name};
-const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","MercenairesRecruitDialogue",
-  fs.readFileSync(path.join(ROOT,"prototype-web","dungeon-ui.js"),"utf8")+"\nreturn {dungeonHtml,dungeonChoiceHtml};")(
-  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,MercenairesRecruitDialogue);
+// Les prisonniers : leur petite fiche, « Libérer » en bouton capitaine (merc-card-ui.js ; Idan, 2026-12-04).
+const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","MercenairesRecruitDialogue","renderReputationStars",
+  fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","dungeon-ui.js"),"utf8")+"\nreturn {dungeonHtml,dungeonChoiceHtml};")(
+  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,MercenairesRecruitDialogue,()=>"");
 const full=ui.dungeonHtml(state);
 assert.doesNotMatch(full,/Envoyer au cachot/,"plein : plus de bouton");
-assert.match(full,new RegExp(`<h4>Au cachot \\(3 / 3\\)</h4>[\\s\\S]*<strong>${worker.name}</strong><span>depuis 1 jour</span>[\\s\\S]*data-dungeon-release="${worker.id}">Libérer`));
-assert.match(full,new RegExp(`<strong>${other.name}</strong><span>depuis aujourd’hui</span>`));
+assert.match(full,new RegExp(`<h4>Au cachot \\(3 / 3\\)</h4><div class="merc-tiles">[\\s\\S]*>${worker.name}</button>\\s*<span class="merc-mini-state merc-mini-state--busy">depuis 1 jour</span>[\\s\\S]*<button type="button" class="cap-btn" data-dungeon-release="${worker.id}">Libérer`));
+assert.match(full,new RegExp(`>${other.name}</button>\\s*<span class="merc-mini-state merc-mini-state--busy">depuis aujourd’hui</span>`));
 assert.equal(ui.dungeonChoiceHtml(master),"","plus de cellule libre");
 dungeon.release(state,other.id);
 assert.match(ui.dungeonHtml(state),/<summary class="talk-offer-btn" title="[^"]+">Envoyer au cachot<\/summary>/);

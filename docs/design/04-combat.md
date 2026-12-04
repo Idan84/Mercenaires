@@ -721,8 +721,12 @@ combat**.
   d'opportunité), puis frappe si possible ; le survol montre ce chemin. L'aperçu d'un sort donne réussite, coût, Toucher
   ou précision, fourchette d'effet (après protection élémentaire, Volonté, Blesser et Résistance physique selon le
   sort), bonus, zone, durée. Un journal détaille mouvements, jets et dégâts.
-- **Tour ennemi** : un ennemi après l'autre, animé, avec une pause d'environ 1 s ; **Accélérer** la raccourcit ; le
-  combat automatique joue d'un coup.
+- **Rythme** (Idan, 2026-12-04 : « Le but sur le combat, c'est de laisser le temps au petit cerveau humain de traiter
+  l'information ! Ne pas vouloir aller vite à tout prix, au contraire ! ») : chaque information a le temps d'être lue
+  avant la suivante.
+- **Tour ennemi** : un ennemi après l'autre : sa fenêtre de tour (la caméra sur lui s'il est visible), puis, une fois
+  la fenêtre repartie, son action animée, puis une pause de 1,5 s pour la lire ; **Accélérer** raccourcit la fenêtre et
+  la pause ; le combat automatique joue d'un coup.
 - **Caméra** (Idan, 2026-11-16 : « Zoomer et rester ») : au début de chaque tour, elle glisse sur celui qui joue et
   zoome (deux fois la carte entière, ou le zoom choisi par le joueur), sans vide au-delà des bords, et y reste ; « carte
   entière » pour reculer. Environ 0,7 s, moins avec **Accélérer**, rien si le système demande moins de mouvement. Elle
@@ -735,8 +739,8 @@ combat**.
   de la gauche très rapidement. Ça se fige au centre. Ça repart à droite. Ce qui manque c'est du rythme dans le jeu ») :
   au début de chaque activation, la fiche pop-up de la charte (portrait carré, cadre de sa culture) au centre de la
   carte : « Tour de … », ses PV, son mana s'il en a, son arme et son mouvement, ses états (fatigué, empoisonné, en
-  fuite…). Elle entre par la gauche (0,2 s), se fige (1,2 s), repart à droite (0,2 s) ; la suivante chasse la
-  précédente ; plus courte pour les ennemis quand on accélère ; rien en combat automatique (il joue d'un coup). Elle
+  fuite…). Elle entre par la gauche (0,2 s), se fige (2 s), repart à droite (0,2 s) ; un ennemi n'agit qu'une fois
+  elle repartie ; plus courte pour les ennemis quand on accélère ; rien en combat automatique (il joue d'un coup). Elle
   ne bloque pas les clics. **Un ennemi caché** a la sienne, anonyme (Idan, 2026-12-04 : « on doit sentir que quelque
   chose bouge et joue... On pourra même subir des dégâts de tir de l'ennemi caché ») : « Tour d'un ennemi caché », un
   point d'interrogation à la place du portrait, la même pause que les autres ; ni nom, ni caméra, ni repère sur lui.

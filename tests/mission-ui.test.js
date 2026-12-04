@@ -46,7 +46,7 @@ const EXPOSED="makeMissionUnit,sortMissionInitiative,selectNextMissionPlayer,tea
   +"handleMissionHexClick,missionChargeIfClear,missionRangeCells,missionSpellAreaCells,missionMeleeApproach,missionSpellPreviewRows,"
   +"missionAttackPreview,renderMissionHoverCard,runMissionEnemyTurn,missionFxEstimate,missionCells,missionKey,missionMagic,renderMission,"
   +"missionViewOn,startMissionCamera,missionView,missionMapSize,missionHexPixel,MISSION_CAMERA,fitMissionView,"
-  +"renderMissionTurnCard,missionTurnCardBody,showMissionTurnCard,MISSION_TURN_POP,MISSION_KEY_PAN";
+  +"renderMissionTurnCard,missionTurnCardBody,showMissionTurnCard,MISSION_TURN_POP,MISSION_TURN_POP_FAST,MISSION_KEY_PAN";
 // Le jeu sans page (les tests habituels) ; et avec une page factice, pour le rythme du tour ennemi.
 const load=(window,document,setTimeout)=>new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression",
   "MercenairesMissionEnd","MercenairesMagic","window","document","setTimeout",source+"\nreturn {"+EXPOSED+"};")
@@ -230,6 +230,19 @@ assert.equal(m.turn,2);
 assert.equal(m.pacedUnit,null);
 assert.ok(living>=2);
 delete game.missionFast;
+// Un ennemi caché qui le reste (Idan, 2026-12-04 : « on doit sentir que quelque chose bouge et joue ») : la même pause,
+// sans caméra ni repère sur lui.
+m=newMission();
+m.activeUnit=null;
+Object.defineProperty(m,"fx",{get:()=>[],set(){}});
+for(const x of m.enemies) x.camouflaged=true;
+timers.length=0;
+page.runMissionEnemyTurn();
+assert.ok(m.enemies.every(x=>x.camouflaged),"toujours cachés");
+assert.equal(timers.length,1,"il a joué, caché : la pause");
+assert.equal(timers[0].ms,900);
+assert.equal(m.pacedUnit,null,"ni caméra ni repère sur lui");
+while(timers.length) timers.shift().fn();
 
 // La caméra au début de chaque tour (Idan, 2026-11-14 : « une petite animation de caméra qui se met sur lui […] sauf si
 // après le dézoom on a des bords vides de la carte » ; 2026-11-16 : « Zoomer et rester »).
@@ -335,10 +348,21 @@ assert.doesNotMatch(css,/body\[data-screen="mission"\] \.app-shell\{[^}]*74px/);
   ui.showMissionTurnCard(me);
   assert.ok(pops[0].classes.has("is-out")&&!pops[0].classes.has("is-in"),"la suivante chasse la précédente, qui repart à droite");
   assert.match(pops[1].className,/mission-turn-pop is-in player/);
+  // Un ennemi caché : sa fenêtre, anonyme (ni nom, ni portrait).
   foeHidden.camouflaged=true;
+  foeHidden.character.name="Ombrelame";
   ui.showMissionTurnCard(foeHidden);
-  assert.equal(pops.length,2,"pas d'un ennemi caché");
+  assert.equal(pops.length,3);
   assert.ok(pops[1].classes.has("is-out"));
+  assert.match(pops[2].className,/mission-turn-pop is-in enemy hidden-foe/);
+  assert.match(pops[2].innerHTML,/Tour d’un ennemi caché/);
+  assert.doesNotMatch(pops[2].innerHTML,/Ombrelame|PV/);
+  // Accélérer : plus courte pour les ennemis.
+  game.missionFast=true;
+  popTimers.length=0;
+  ui.showMissionTurnCard(foeSeen);
+  assert.deepEqual(popTimers.map(t=>t.ms).slice(-1),[ui.MISSION_TURN_POP_FAST.inMs+ui.MISSION_TURN_POP_FAST.holdMs]);
+  delete game.missionFast;
   elements["mission-turn-card"]=undefined;
   // Les flèches du clavier : la carte glisse dans le sens de la flèche (on voit plus loin de ce côté).
   assert.deepEqual(page.MISSION_KEY_PAN,{ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]});

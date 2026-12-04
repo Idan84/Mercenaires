@@ -736,8 +736,10 @@ combat**.
   au début de chaque activation, la fiche pop-up de la charte (portrait carré, cadre de sa culture) au centre de la
   carte : « Tour de … », ses PV, son mana s'il en a, son arme et son mouvement, ses états (fatigué, empoisonné, en
   fuite…). Elle entre par la gauche (0,2 s), se fige (1,2 s), repart à droite (0,2 s) ; la suivante chasse la
-  précédente. Pour nos combattants et les ennemis qu'on voit, pas pour un ennemi caché ; ni en combat automatique, ni
-  pour les ennemis quand on accélère. Elle ne bloque pas les clics.
+  précédente ; plus courte pour les ennemis quand on accélère ; rien en combat automatique (il joue d'un coup). Elle
+  ne bloque pas les clics. **Un ennemi caché** a la sienne, anonyme (Idan, 2026-12-04 : « on doit sentir que quelque
+  chose bouge et joue... On pourra même subir des dégâts de tir de l'ennemi caché ») : « Tour d'un ennemi caché », un
+  point d'interrogation à la place du portrait, la même pause que les autres ; ni nom, ni caméra, ni repère sur lui.
 
 ### Simplifications volontaires du premier test
 

@@ -5166,9 +5166,16 @@ function stepMissionEnemyTurn(m){
     m.pacedUnit=unit;
     m.pacedStart={id:unit.id,q:unit.q,r:unit.r,unseen};
     enemyMissionAct(unit);
-    // Un ennemi resté caché : pas de pause (on devinerait qu'il bouge).
-    if(unseen&&!missionShownToPlayer(unit)){ m.pacedUnit=null; continue; }
     const wait=missionFxEstimate(m.fx)+(game.missionFast?MISSION_PACE.fastPause:MISSION_PACE.pause);
+    // Un ennemi resté caché (Idan, 2026-12-04 : « on doit sentir que quelque chose bouge et joue... On pourra même subir
+    // des dégâts de tir de l'ennemi caché ») : sa fenêtre de tour, anonyme, et la même pause ; ni caméra, ni repère sur lui.
+    if(unseen&&!missionShownToPlayer(unit)){
+      m.pacedUnit=null;
+      showMissionTurnCard(unit);
+      renderMission();
+      m.enemyTimer=setTimeout(()=>stepMissionEnemyTurn(m),wait);
+      return;
+    }
     renderMission();
     m.enemyTimer=setTimeout(()=>stepMissionEnemyTurn(m),wait);
     return;
@@ -5500,9 +5507,12 @@ function renderMissionActiveCard(u){
 // repart à droite. Ce qui manque c'est du rythme dans le jeu ») : au début de chaque activation, la nôtre comme celle d'un
 // ennemi qu'on voit (pas d'un ennemi caché), la fiche pop-up de la charte (hover-card-ui.js, renderPopupCard : son
 // portrait carré, le cadre de sa culture) au centre de la carte ; elle entre par la gauche, se fige, repart à droite ;
-// la suivante chasse la précédente. Elle ne bloque pas les clics. Ni en combat automatique, ni pour les ennemis quand on
-// accélère. Durées en millisecondes (styles.css les reçoit par --tc-in et --tc-out).
+// la suivante chasse la précédente. Elle ne bloque pas les clics. Un ennemi caché a la sienne, anonyme (Idan, 2026-12-04 :
+// « on doit sentir que quelque chose bouge et joue... On pourra même subir des dégâts de tir de l'ennemi caché ») : ni
+// nom, ni portrait, ni caméra sur lui. Plus courte quand on accélère ; rien en combat automatique (il joue d'un coup).
+// Durées en millisecondes (styles.css les reçoit par --tc-in et --tc-out).
 const MISSION_TURN_POP={inMs:200,holdMs:1200,outMs:220};
+const MISSION_TURN_POP_FAST={inMs:100,holdMs:250,outMs:110};
 const missionOfName=name=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(String(name||""))?"d’":"de ")+name;
 // Ce que dit la page : « Tour de … », ses PV, son mana, son arme et son mouvement, ses états.
 function missionTurnCardBody(u){
@@ -5519,8 +5529,14 @@ function missionTurnCardBody(u){
     <p class="mission-turn-line">${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""} · Mouvement ${e.movementBase(u)}</p>
     ${tags.length?`<p class="mission-turn-tags">${tags.join(" · ")}</p>`:""}`;
 }
+// L'ennemi caché : rien de lui, seulement qu'il joue.
+function renderMissionHiddenTurnCard(){
+  return `<div class="mission-turn-plain mission-turn-plain--hidden"><span class="mission-turn-plain-portrait" aria-hidden="true"><b>?</b></span>`
+    +`<div class="hc-page mission-turn-page"><p class="mission-turn-title">Tour d’un ennemi caché</p></div></div>`;
+}
 // La fiche pop-up de la charte ; sans elle (une bête sans fiche, un test sans page), son portrait et la même page.
 function renderMissionTurnCard(u){
+  if(!missionShownToPlayer(u)) return renderMissionHiddenTurnCard();
   const body=missionTurnCardBody(u);
   if(typeof renderPopupCard==="function"){
     try{ return renderPopupCard(u.character,{body,pageClass:"mission-turn-page",cardClass:"mission-turn-hc"}); }catch(error){ /* la page simple */ }
@@ -5534,7 +5550,7 @@ function leaveMissionTurnPop(pop){
   pop.leaving=true;
   pop.classList.remove("is-in");
   pop.classList.add("is-out");
-  pop.timer=setTimeout(()=>{ pop.remove?.(); missionTurnPops.delete(pop); },MISSION_TURN_POP.outMs);
+  pop.timer=setTimeout(()=>{ pop.remove?.(); missionTurnPops.delete(pop); },pop.outMs||MISSION_TURN_POP.outMs);
 }
 function hideMissionTurnCard(){
   for(const pop of missionTurnPops){ clearTimeout(pop.timer); pop.remove?.(); }
@@ -5545,17 +5561,19 @@ function showMissionTurnCard(u){
   if(!host) return;
   for(const pop of missionTurnPops) leaveMissionTurnPop(pop);
   const m=game.mission;
-  if(!u||!u.alive||u.offMap||!missionShownToPlayer(u)||m?.autoRunning||(game.missionFast&&u.team==="enemy")) return;
+  if(!u||!u.alive||u.offMap||m?.autoRunning) return;
+  const pace=game.missionFast&&u.team==="enemy"?MISSION_TURN_POP_FAST:MISSION_TURN_POP;
   const pop=document.createElement("div");
-  pop.className="mission-turn-pop is-in "+u.team;
-  pop.style?.setProperty?.("--tc-in",MISSION_TURN_POP.inMs+"ms");
-  pop.style?.setProperty?.("--tc-out",MISSION_TURN_POP.outMs+"ms");
+  pop.className="mission-turn-pop is-in "+(missionShownToPlayer(u)?u.team:"enemy hidden-foe");
+  pop.style?.setProperty?.("--tc-in",pace.inMs+"ms");
+  pop.style?.setProperty?.("--tc-out",pace.outMs+"ms");
+  pop.outMs=pace.outMs;
   pop.innerHTML=renderMissionTurnCard(u);
   host.appendChild(pop);
   missionTurnPops.add(pop);
   const card=pop.querySelector?.(".hover-card");
   if(card&&typeof fitHoverCard==="function") fitHoverCard(card);
-  pop.timer=setTimeout(()=>leaveMissionTurnPop(pop),MISSION_TURN_POP.inMs+MISSION_TURN_POP.holdMs);
+  pop.timer=setTimeout(()=>leaveMissionTurnPop(pop),pace.inMs+pace.holdMs);
 }
 
 // Vue de la carte (zoom et déplacement) : une transformation CSS sur #mission-map, qui garde sa taille réelle.

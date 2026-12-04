@@ -730,11 +730,14 @@ combat**.
   l'interrompt.
 - **Clavier** (Idan, 2026-12-04) : les flèches font glisser la carte tant qu'elles sont enfoncées ; + et − zooment,
   comme la molette.
-- **Fenêtre de tour** (Idan, 2026-12-04 : « une petite fenêtre qui dure 5 sec et qui dit tour de Jean-Paul avec son
-  portrait, ses pv actuels... Quelques infos de base » ; « Tout le monde ») : au début de chaque activation, en haut de
-  la carte, pendant 5 secondes : « Tour de … », son portrait, ses PV, son mana s'il en a, son arme et son mouvement, ses
-  états (fatigué, empoisonné, en fuite…). Pour nos combattants et les ennemis qu'on voit, pas pour un ennemi caché. Elle
-  ne bloque pas les clics.
+- **Fenêtre de tour** (Idan, 2026-12-04 : « tour de Jean-Paul avec son portrait, ses pv actuels... Quelques infos de
+  base » ; « Tout le monde » ; « au centre en gros au milieu comme une fenêtre Pop Up avec une petite animation ça arrive
+  de la gauche très rapidement. Ça se fige au centre. Ça repart à droite. Ce qui manque c'est du rythme dans le jeu ») :
+  au début de chaque activation, la fiche pop-up de la charte (portrait carré, cadre de sa culture) au centre de la
+  carte : « Tour de … », ses PV, son mana s'il en a, son arme et son mouvement, ses états (fatigué, empoisonné, en
+  fuite…). Elle entre par la gauche (0,2 s), se fige (1,2 s), repart à droite (0,2 s) ; la suivante chasse la
+  précédente. Pour nos combattants et les ennemis qu'on voit, pas pour un ennemi caché ; ni en combat automatique, ni
+  pour les ennemis quand on accélère. Elle ne bloque pas les clics.
 
 ### Simplifications volontaires du premier test
 

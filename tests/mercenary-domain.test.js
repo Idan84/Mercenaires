@@ -117,7 +117,7 @@ assert.equal(attr({team: "player", character: fighter}), ' data-domain="melee"',
 assert.equal(attr({team: "player", character: {equipment: {profile: {type: "magic"}}}}), ' data-domain="magic"');
 assert.equal(attr({team: "enemy", character: {domain: "magic"}}), "", "on ne touche pas aux ennemis");
 assert.equal(attr({team: "player", summon: true, character: {domain: "magic"}}), "", "ni aux invocations");
-assert.equal((mission.match(/\$\{missionDomainAttr\((u|x|unit)\)\}/g) || []).length, 4, "pion, ordre de jeu, liste, fenêtre de tour");
+assert.equal((mission.match(/\$\{missionDomainAttr\((u|x|unit)\)\}/g) || []).length, 3, "pion, ordre de jeu, liste");
 const css = read("styles.css");
 for (const [rule, active] of [[".mission-token[data-domain=\"ranged\"] .token-ring{border-color:#6cc25a}", ".mission-token.active .token-ring{"],
   [".mission-init[data-domain=\"magic\"]{border-color:#a97be6}", ".mission-init.active{"]]) {

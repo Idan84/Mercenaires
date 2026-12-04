@@ -5495,40 +5495,67 @@ function renderMissionActiveCard(u){
 }
 
 // La fenêtre de tour (Idan, 2026-12-04 : « une petite fenêtre qui dure 5 sec et qui dit tour de Jean-Paul avec son
-// portrait, ses pv actuels... Quelques infos de base » ; « Tout le monde ») : au début de chaque activation, la nôtre comme
-// celle d'un ennemi qu'on voit (pas d'un ennemi caché), en haut de la carte ; elle ne bloque pas les clics. CSS de base
-// en attendant le graphisme.
-const MISSION_TURN_CARD_MS=5000;
-const missionTurnCard={timer:0};
+// portrait, ses pv actuels... Quelques infos de base » ; « Tout le monde » ; puis « Mets moi ça au centre en gros au milieu
+// comme une fenêtre Pop Up avec une petite animation ça arrive de la gauche très rapidement. Ça se fige au centre. Ça
+// repart à droite. Ce qui manque c'est du rythme dans le jeu ») : au début de chaque activation, la nôtre comme celle d'un
+// ennemi qu'on voit (pas d'un ennemi caché), la fiche pop-up de la charte (hover-card-ui.js, renderPopupCard : son
+// portrait carré, le cadre de sa culture) au centre de la carte ; elle entre par la gauche, se fige, repart à droite ;
+// la suivante chasse la précédente. Elle ne bloque pas les clics. Ni en combat automatique, ni pour les ennemis quand on
+// accélère. Durées en millisecondes (styles.css les reçoit par --tc-in et --tc-out).
+const MISSION_TURN_POP={inMs:200,holdMs:1200,outMs:220};
 const missionOfName=name=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(String(name||""))?"d’":"de ")+name;
-function renderMissionTurnCard(u){
+// Ce que dit la page : « Tour de … », ses PV, son mana, son arme et son mouvement, ses états.
+function missionTurnCardBody(u){
   const e=game.mission.engine,magic=missionMagic(),pct=Math.max(0,Math.min(100,Math.round(u.hp/u.pvMax*100)));
   const weapon=e.activeWeaponItem(u),offhand=e.isDualWielding?.(u)?e.activeOffhandItem(u):null;
   const knows=magic&&magic.knownSpells(u).length;
   const mana=knows?magic.currentMana(u):0,manaMax=knows?Math.round(magic.manaMax(u)):0;
   const tags=[u.camouflaged&&"Camouflé",u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé",
     u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u)].filter(Boolean);
-  return `<span class="mission-turn-card-portrait ${u.team}"${missionDomainAttr(u)}>${renderMissionPortrait(u,"battle")}</span>
-    <div class="mission-turn-card-copy">
-      <strong>Tour ${esc(missionOfName(u.character.name))}</strong>
-      <span class="mission-meter hp${missionHpClass(pct)}"><b style="width:${pct}%"></b><em>${Math.max(0,u.hp)} / ${u.pvMax} PV</em></span>
-      ${knows?`<span class="mission-meter mana"><b style="width:${manaMax?Math.round(Math.max(0,mana)/manaMax*100):0}%"></b><em>${Math.floor(mana)} / ${manaMax} mana</em></span>`:""}
-      <small>${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""} · Mouvement ${e.movementBase(u)}</small>
-      ${tags.length?`<small class="mission-turn-card-tags">${tags.join(" · ")}</small>`:""}
-    </div>`;
+  return `<p class="mission-turn-title">Tour ${esc(missionOfName(u.character.name))}</p>
+    <i class="hc-fente hc-fente--h" aria-hidden="true"></i>
+    <span class="mission-meter hp${missionHpClass(pct)}"><b style="width:${pct}%"></b><em>${Math.max(0,u.hp)} / ${u.pvMax} PV</em></span>
+    ${knows?`<span class="mission-meter mana"><b style="width:${manaMax?Math.round(Math.max(0,mana)/manaMax*100):0}%"></b><em>${Math.floor(mana)} / ${manaMax} mana</em></span>`:""}
+    <p class="mission-turn-line">${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""} · Mouvement ${e.movementBase(u)}</p>
+    ${tags.length?`<p class="mission-turn-tags">${tags.join(" · ")}</p>`:""}`;
+}
+// La fiche pop-up de la charte ; sans elle (une bête sans fiche, un test sans page), son portrait et la même page.
+function renderMissionTurnCard(u){
+  const body=missionTurnCardBody(u);
+  if(typeof renderPopupCard==="function"){
+    try{ return renderPopupCard(u.character,{body,pageClass:"mission-turn-page",cardClass:"mission-turn-hc"}); }catch(error){ /* la page simple */ }
+  }
+  return `<div class="mission-turn-plain"><span class="mission-turn-plain-portrait">${renderMissionPortrait(u,"battle")}</span><div class="hc-page mission-turn-page">${body}</div></div>`;
+}
+const missionTurnPops=new Set();
+function leaveMissionTurnPop(pop){
+  clearTimeout(pop.timer);
+  if(pop.leaving) return;
+  pop.leaving=true;
+  pop.classList.remove("is-in");
+  pop.classList.add("is-out");
+  pop.timer=setTimeout(()=>{ pop.remove?.(); missionTurnPops.delete(pop); },MISSION_TURN_POP.outMs);
 }
 function hideMissionTurnCard(){
-  clearTimeout(missionTurnCard.timer);
-  if(typeof document!=="undefined") $("mission-turn-card")?.classList.add("hidden");
+  for(const pop of missionTurnPops){ clearTimeout(pop.timer); pop.remove?.(); }
+  missionTurnPops.clear();
 }
 function showMissionTurnCard(u){
-  const card=typeof document!=="undefined"?$("mission-turn-card"):null;
-  if(!card) return;
-  hideMissionTurnCard();
-  if(!u||!u.alive||u.offMap||!missionShownToPlayer(u)) return;
-  card.className="mission-turn-card "+u.team;
-  card.innerHTML=renderMissionTurnCard(u);
-  if(typeof setTimeout==="function") missionTurnCard.timer=setTimeout(hideMissionTurnCard,MISSION_TURN_CARD_MS);
+  const host=typeof document!=="undefined"&&document.createElement?$("mission-turn-card"):null;
+  if(!host) return;
+  for(const pop of missionTurnPops) leaveMissionTurnPop(pop);
+  const m=game.mission;
+  if(!u||!u.alive||u.offMap||!missionShownToPlayer(u)||m?.autoRunning||(game.missionFast&&u.team==="enemy")) return;
+  const pop=document.createElement("div");
+  pop.className="mission-turn-pop is-in "+u.team;
+  pop.style?.setProperty?.("--tc-in",MISSION_TURN_POP.inMs+"ms");
+  pop.style?.setProperty?.("--tc-out",MISSION_TURN_POP.outMs+"ms");
+  pop.innerHTML=renderMissionTurnCard(u);
+  host.appendChild(pop);
+  missionTurnPops.add(pop);
+  const card=pop.querySelector?.(".hover-card");
+  if(card&&typeof fitHoverCard==="function") fitHoverCard(card);
+  pop.timer=setTimeout(()=>leaveMissionTurnPop(pop),MISSION_TURN_POP.inMs+MISSION_TURN_POP.holdMs);
 }
 
 // Vue de la carte (zoom et déplacement) : une transformation CSS sur #mission-map, qui garde sa taille réelle.

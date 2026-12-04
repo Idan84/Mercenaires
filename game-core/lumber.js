@@ -150,7 +150,8 @@
       if(!(slots(state)>0)) return no(T.noHall);
       if(entryOf(state,m.id)) return no(T.already);
       if(camp.offField?.(state,m)) return no("Il ne quitte pas son poste au camp.");
-      if(m.recovery) return no("Il doit d’abord se remettre.");
+      // Un fatigué peut y aller (Idan, 2026-12-04 : « Le travail, c'est la santé »), pas un blessé.
+      if(m.recovery?.kind==="wounded") return no("Il doit d’abord se remettre.");
       const expedition=camp.expeditionOf(state,m.id);
       if(expedition) return no(expedition.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
       const busy=camp.busyElsewhere?.(state,m.id);

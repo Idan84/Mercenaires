@@ -95,6 +95,10 @@ state.company.intendantId=steward.id;
 assert.equal(lumber.canSend(state,steward).reason,"Il ne quitte pas son poste au camp.");
 hurt.recovery={kind:"wounded",daysLeft:3};
 assert.equal(lumber.canSend(state,hurt).reason,"Il doit d’abord se remettre.");
+// Un fatigué, si (Idan, 2026-12-04 : « Le travail, c'est la santé »).
+hurt.recovery={kind:"fatigued",daysLeft:3};
+assert.notEqual(lumber.canSend(state,hurt).reason,"Il doit d’abord se remettre.");
+hurt.recovery={kind:"wounded",daysLeft:3};
 state.company.intendantId=null;
 
 // Le bois du matin (Idan, 2026-11-18 : « ils rapportent du bois » ; « Cabane et Guilde produisent ») : la Cabane, 20 × 0,5

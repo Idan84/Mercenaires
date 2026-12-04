@@ -328,7 +328,8 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 
 - **1 par niveau** de la Cabane. Envoyé au jour J, il commence le lendemain matin et continue chaque jour **jusqu'à ce
   qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni entraînement libre, ni apprentissage ;
-  s'il part en mission, sa corvée s'arrête (Idan, 2026-12-01 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé.
+  s'il part en mission, sa corvée s'arrête (Idan, 2026-12-01 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé ;
+  un fatigué, si (Idan, 2026-12-04 : « Le travail, c'est la santé »).
 - **Il peut refuser** : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine − 30** + l'appui de
   l'intendant ; ~25 % à affinité 0, 45 % à 50, 69 % à 100 ; puis **une relance** (ci-dessous). Le capitaine accepte
   toujours.

@@ -192,7 +192,8 @@ durs »). **En V1, la prime est fixe** quelle que soit la mission ; une prime li
     Intimidation ÷ (Intimidation + la somme de leurs Courages). Réussi : camp tranquille pour la journée. Raté : « la
     conversation s’échauffe », combat contre tous les mutins ;
   - **le combat**, dans l’arène du duel : le capitaine et ses alliés contre les mutins, sans monture, sans se cacher.
-    Allié : chaque membre au camp, pas blessé, hors mutins, avec **0,5 × son affinité** % de chances (0 si négative), un
+    Allié : chaque membre au camp, pas blessé, hors mutins venus réclamer (un créancier resté à l'écart peut se battre
+    aux côtés du capitaine : Idan, 2026-12-04), avec **0,5 × son affinité** % de chances (0 si négative), un
     tirage par combat. **Gagné** (mutins à terre, ou enfuis : rattrapés, comme au duel) : **épargner ou mise à mort**
     pour chacun ; dettes toujours dues aux épargnés ; les **bonus du défi pour chaque mutin** (XP d’Intimidation et de
     Charisme, effets d’affinité, +50 pour l’épargné) ; camp tranquille pour la journée. **Perdu** (capitaine à terre ou

@@ -397,7 +397,8 @@ contact, non.
 - **Rapport et déploiement** : le combat s'ouvre sur **Déploiement · rapport de l'éclaireur** (la carte et les seuls
   ennemis qu'il a vus). On place les nôtres sur la **bande de 4 cases** autour de la carte (ni décor infranchissable, ni
   case prise), puis **Lancer le combat** (ennemis vus repérés ; nous jouons en premier) ou **Rebrousser chemin** :
-  contrat perdu (renommée de l'échec, −30), sans combat, sans mort, sans récompense. Sans éclaireur, ou s'il est
+  contrat perdu (renommée de l'échec, −30), sans combat, sans mort, sans récompense ; au retour, ni prime, ni fatigue,
+  ni réputation (Idan, 2026-12-04 : « ils ont juste fait une rando ! »). Sans éclaireur, ou s'il est
   capturé : déploiement au bord gauche.
 
 ## Décor (Idan, 2026-11-06)

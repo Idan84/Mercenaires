@@ -252,9 +252,7 @@ Plus tard : l’attractivité de la compagnie à la Taverne.
 
 ## 8 — Points encore ouverts
 
-- négociation du salaire contractuel ;
 - évolution des prétentions salariales ;
-- règles de renégociation en cours de carrière ;
 - arrondi / granularité d’affichage du salaire demandé ;
 - pondération exacte du Top 10 dans la renommée de compagnie ;
 - conversion des points de mission et du développement du camp en renommée ;

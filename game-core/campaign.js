@@ -155,6 +155,14 @@
       const daysLeft=fatigueDaysFor(days,state);
       return daysLeft>0?{kind:"fatigued",daysLeft,sinceDay:state.day}:null;
     };
+    // Les jours d'indisponibilité au camp d'un résultat de fin de mission (mission-end.js) : sa blessure selon la
+    // régénération, le Dispensaire et le médecin ; sa fatigue selon le dortoir et les Bains (0 : reposé). Le bilan de
+    // l'écran de mission affiche ces jours-là, pas les jours bruts.
+    function recoveryDaysFor(state,mercenary,result){
+      if(!result||result.dead) return 0;
+      if(result.wounded) return woundDaysFor(mercenary,result.woundDays,state);
+      return fatigueDaysFor(result.fatigueDays,state);
+    }
     const STARTING_DORMITORY_CAPACITY=referenceConstant(reference,"camp.dormitory.initial_capacity",25);
     const RENOWN_RANK_EXPONENT=referenceConstant(reference,"company.renown.rank_exponent",1.5);
     const RENOWN_HERITAGE_SHARE=referenceConstant(reference,"company.renown.heritage_share",0.2);
@@ -470,14 +478,15 @@
       return changed;
     }
 
-    // Masse salariale journalière : tous les membres sous contrat, blessés et fatigués compris
-    // (la politique de salaire des blessés, 09-reputation §7, n'existe pas encore : taux de 100 %).
+    // Masse salariale journalière : tous les membres sous contrat, blessés et fatigués compris.
     // Au cachot, pas de salaire (Idan, 2026-11-04).
     const salaried=state=>rosterOf(state).filter(m=>!m.dungeon);
     // Politique sociale (Idan, 2026-11-04 ; social-policy.js) : un blessé touche le taux des blessés (50 % par défaut), un
     // mercenaire en corvée aujourd'hui le taux de sa corvée (100 % par défaut).
     const social=SocialPolicy?SocialPolicy.createSocialPolicyRules({reference}):null;
-    const choreToday=(state,m)=>[lumberjacks,miners,palaceWorkers].find(chores=>chores?.working(state).some(e=>e.id===m.id))?.course||null;
+    // Le matin de son départ en mission, il ne travaille plus (lumber.js, morning) : son salaire normal.
+    const choreToday=(state,m)=>expeditionOf(state,m.id)?null
+      :[lumberjacks,miners,palaceWorkers].find(chores=>chores?.working(state).some(e=>e.id===m.id))?.course||null;
     const salaryToday=(state,m)=>(Number(m.contract?.dailySalary)||0)*(social?social.payFactor(state,m,choreToday(state,m)):1);
     function payroll(state){
       return Math.round(salaried(state).reduce((sum,m)=>sum+salaryToday(state,m),0));
@@ -1208,7 +1217,7 @@
       return recovered;
     }
 
-    // Une journée stratégique. Ordre V1 : guérison et repos, salaires du jour, puis Taverne
+    // Une journée stratégique. Ordre : guérison et repos, rentrées, salaires du jour, puis Taverne
     // (départs du matin, puis remplissage des places libres).
     function advanceOneDay(state){
       // Les progrès de la journée qui finit (retour de mission, entraînements du jour), au jour qui finit.
@@ -1724,16 +1733,17 @@
           const gain=duel?null:progression.reputationGains(result.progress,{wounded:result.wounded});
           report.progression.push({mercenary,xp,changes,reputation:gain?{...gain,...progression.applyReputation(mercenary,gain)}:null});
         }
+        const days=recoveryDaysFor(state,mercenary,result);
         if(result.wounded){
-          mercenary.recovery={kind:"wounded",daysLeft:woundDaysFor(mercenary,result.woundDays,state),sinceDay:state.day};
+          mercenary.recovery={kind:"wounded",daysLeft:days,sinceDay:state.day};
           report.wounded.push(mercenary);
         }else{
           const rest=fatigueRecovery(result.fatigueDays,state);
           if(rest){ mercenary.recovery=rest; report.fatigued.push(mercenary); }
         }
-        // Historique : une mission de plus, ses adversaires abattus, ses coups encaissés, sa blessure (un duel s'écrit à part).
-        if(!duel) History.recordMission(mercenary,state.day,{progress:result.progress,wounded:result.wounded,
-          days:result.wounded?mercenary.recovery.daysLeft:result.fatigueDays});
+        // Historique : une mission de plus, ses adversaires abattus, ses coups encaissés, sa blessure ou sa fatigue au camp
+        // (un duel s'écrit à part).
+        if(!duel) History.recordMission(mercenary,state.day,{progress:result.progress,wounded:result.wounded,days});
         // §8 — La prime de mission individuelle n'est payée que si le mercenaire revient ; pas à celui qui a fui hors de
         // la carte (Idan, 2026-10-24, doc 17 §8).
         const bonus=result.offMap||duel?0:Number(mercenary.contract?.missionBonus)||0;
@@ -1791,7 +1801,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,nextBuildingLevel,startBuilding,campBuildingEffects,
-      woundDaysFor,fatigueDaysFor,dormitoryFatigueCut,
+      woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,
       dormitoryPlaces,
       dormitoryExpansionCost,
       nextDormitoryExpansion,

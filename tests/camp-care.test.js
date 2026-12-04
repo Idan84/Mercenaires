@@ -96,6 +96,16 @@ assert.equal(rules.dormitoryFatigueCut(state),100);
 // Nos animaux ne dorment pas au dortoir : les Bains seulement.
 assert.equal(rules.fatigueDaysFor(7,state,{dormitory:false}),2);
 state.company.camp.dormitoryQuality=0;
+// Le bilan de fin de mission et l'historique : les jours au camp, pas les jours bruts (recoveryDaysFor).
+at("dispensary",5); at("baths",2); state.company.camp.dormitoryQuality=3;
+assert.equal(rules.recoveryDaysFor(state,m,{wounded:true,woundDays:27}),14,"blessé 27 j : 14 j au Dispensaire 5");
+assert.equal(rules.recoveryDaysFor(state,m,{wounded:false,fatigueDays:7}),3,"fatigué 7 j : 3 j (dortoir 3, Bains 2)");
+assert.equal(rules.recoveryDaysFor(state,m,{dead:true}),0);
+rules.applyMissionAftermath(state,{results:[{id:m.id,dead:false,wounded:false,fatigueDays:7}]});
+assert.equal(m.recovery.daysLeft,3);
+assert.equal(m.history.log.filter(e=>e.kind==="mission").at(-1).days,3,"l'historique note la fatigue au camp");
+delete m.recovery;
+at("baths",5);
 assert.equal(rules.campBuildingEffects(state).manaBonus,25);
 const mage={...m,mana:0};
 const plain=magic.rechargeMana({...mage}).gained,warm=magic.rechargeMana({...mage},{bonusPercent:25}).gained;

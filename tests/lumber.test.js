@@ -176,4 +176,12 @@ assert.equal(lumber.entryOf(state,third.id),null,"sa corvée s'arrête");
 assert.equal(woodsman.expedition.status,"outbound");
 state.expeditions=[];
 
+// Nommé à un poste pendant sa corvée (ici médecin) : il la quitte, pas de corvée pour un titulaire (11-camp).
+state.company.camp.lumberjacks.push({id:third.id,startDay:state.day,approach:null});
+assert.ok(lumber.entryOf(state,third.id));
+state.company.medicId=third.id;
+assert.equal(lumber.entryOf(state,third.id),null,"nommé médecin, il quitte la Cabane");
+assert.ok(!rules.advanceTime(state,1)[0].lumber.workers.some(w=>w.id===third.id),"et ne travaille plus");
+state.company.medicId=null;
+
 console.log("Cabane du bûcheron : 1 bûcheron par niveau, jusqu'au retrait, −1 d'affinité par jour, refus et relance, le bois du matin (Cabane et bûcherons selon leur Force) — OK");

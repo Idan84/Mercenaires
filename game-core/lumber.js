@@ -106,6 +106,10 @@
       const list=camp_[COURSE.key];
       for(let i=list.length-1;i>=0;i--){
         const e=list[i];
+        // Nommé à un poste (intendant, médecin, directeur, maîtres) : il quitte sa corvée, pas de corvée pour eux
+        // (11-camp, Cabane du bûcheron).
+        const m=camp.offField?memberOf(state,e.id):null;
+        if(m&&camp.offField(state,m)){ list.splice(i,1); continue; }
         if(e.startDay!=null) continue;
         if(!(Number(e.day)>=state.day)){ list.splice(i,1); continue; }
         list[i]={id:e.id,startDay:Number(e.day),approach:null};

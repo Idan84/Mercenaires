@@ -892,7 +892,8 @@ function missionFatiguePercent(){
 
 // Le choix de l'escouade (Idan, 2026-11-15 : « ni la mise en page, ni le contenu n'allait » ; puis « Oui, vas-y avec la
 // maquette de Chatty ») : la mission en grand ; à gauche, les mercenaires au camp (une recherche, les tags — « Tous »,
-// puis « comme premier tag, celui de la mission ! », les rôles, « Autres rôles » —, la galerie et ses flèches : « la
+// puis « comme premier tag, celui de la mission ! », les rôles, « Autres rôles » ; depuis le 2026-11-22 : les tags les
+// plus portés, doc 20 —, la galerie et ses flèches : « la
 // scroll bar : je ferais bien un bouton js pour descendre ») ; à droite, l'escouade (le compte, la croix pour retirer, les
 // fatigués, les primes, « Partir demain »). Seuls ceux qui peuvent partir sont dans la galerie : « tous ceux qui peuvent
 // pas partir en mission sont déjà filtrés (blessés, autres missions…). Les fatigués sont là bien entendu » ; pas de picto
@@ -2331,7 +2332,17 @@ function resolveMissionAftermath(){
   // Domaine évolutif (Idan, 2026-11-06) : le titre recalculé après l'expérience de la mission (ui.js).
   if(typeof refreshMercenaryDomains==="function")
     refreshMercenaryDomains((report.progression||[]).map(p=>p.mercenary),{log:text=>missionLog(text,"gear")});
-  if(m.contract&&!report.gameOver) resolveContractOutcome(m,report,victory);
+  if(m.contract&&!report.gameOver){
+    resolveContractOutcome(m,report,victory);
+    // Un échec baisse la renommée (completeExpeditionCombat) après le bilan : la note du bilan la suit, et une étoile
+    // perdue s'annonce.
+    const after=campaignRules().companyRenown(game.campaign).total;
+    if(report.renown&&after!==report.renown.after){
+      const stars=starChange(starRules().company(report.renown.after),starRules().company(after));
+      report.renown.after=after;
+      if(stars) missionLog("Renommée de la compagnie : "+stars.text+".",stars.up?"gear":"bad");
+    }
+  }
   // Mission Test : les montures capturées entrent tout de suite aux Écuries (un contrat les ramène avec l'escouade).
   else if(victory&&!report.gameOver) admitMissionMounts(missionCapturedMounts(m));
   if(report.gameOver){
@@ -2470,8 +2481,16 @@ function missionAftermathDetail(r){
   return parts.join(", ");
 }
 
+// Ses jours d'indisponibilité au camp (campaign.js, recoveryDaysFor : Dispensaire, médecin, dortoir, Bains) ; hors
+// compagnie (une monture, un personnage de test), les jours bruts de la fin de mission.
+function missionRecoveryDays(r){
+  const c=game.campaign?.company?.roster?.find(x=>x.id===r.id);
+  const rules=c&&typeof campaignRules==="function"?campaignRules():null;
+  return rules?.recoveryDaysFor?rules.recoveryDaysFor(game.campaign,c,r):r.wounded?r.woundDays:r.fatigueDays;
+}
+
 function missionAftermathText(r){
-  const status=r.dead?"Mort":r.wounded?"Blessé, indisponible "+r.woundDays+" j":"Fatigué, indisponible "+r.fatigueDays+" j";
+  const status=r.dead?"Mort":(r.wounded?"Blessé":"Fatigué")+", indisponible "+missionRecoveryDays(r)+" j";
   return status+" ("+missionAftermathDetail(r)+")";
 }
 
@@ -2481,7 +2500,7 @@ function renderMissionAftermath(m){
   const rows=m.aftermath.results.map(r=>`
     <li class="aftermath-${r.outcome}">
       <strong>${esc(r.name)}${r.isCaptain?" (capitaine)":""}</strong>
-      <span>${label[r.outcome]}${r.outcome==="standing"?" · ni blessé ni fatigué":r.dead?"":" · "+(r.wounded?r.woundDays:r.fatigueDays)+" j"}</span>
+      <span>${label[r.outcome]}${r.outcome==="standing"?" · ni blessé ni fatigué":r.dead?"":" · "+missionRecoveryDays(r)+" j"}</span>
       <small>${esc(missionAftermathDetail(r))}</small>
     </li>`).join("");
   const report=m.companyReport;
@@ -5402,8 +5421,11 @@ function targetableMissionCells(){
 function missionRosterMagic(u){
   const magic=missionMagic();
   if(!magic||!magic.knownSpells(u).length) return "";
+  // Les renforts en cours sous leur vrai nom (Arme de glace, Peau d'écailles…), pas seulement ceux de l'école du Feu.
+  const enchant=u.weaponEnchant?magic.spell(u.weaponEnchant.code)?.nom:null;
+  const shields=[...new Set(Object.values(u.elementalBonus||{}).map(b=>magic.spell(b?.code)?.nom).filter(Boolean))];
   return " · Mana "+Math.floor(magic.currentMana(u))+"/"+Math.round(magic.manaMax(u))+(u.regeneration?" · Régénération":"")
-    +(u.weaponEnchant?" · Arme enflammée":"")+(u.elementalBonus?.froid?" · Armure de feu":"");
+    +(enchant?" · "+enchant:"")+shields.map(name=>" · "+name).join("");
 }
 
 function missionHpClass(pct){ return pct<=30?" hp-low":pct<=60?" hp-mid":""; }

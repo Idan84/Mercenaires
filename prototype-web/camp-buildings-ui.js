@@ -70,18 +70,23 @@ function schoolStudentsTitle(c,students){
   const what=e=>e.spell?`apprend ${e.spell}`:e.learn?`apprend ${e.learn}`:`+${fmt(e.xp)} XP`;
   return students.length?"Aujourd’hui : "+students.map(e=>`${name(e.id)} (${what(e)})`).join(", "):"Personne aujourd’hui";
 }
-// Qui s'y entraîne aujourd'hui, en clair sous la salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y
-// entraîne ») : le nom, l'XP du jour ou ce qu'il apprend ; parti en mission ou au repos, « en pause ».
+// Qui s'y entraîne aujourd'hui, sous la salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y entraîne ») :
+// sa petite fiche avec la fiche au survol (Idan, 2026-12-04 ; merc-card-ui.js), et au cartouche l'XP du jour ou ce qu'il
+// apprend ; parti en mission ou au repos, « en pause ».
 function campTraineesLine(c,code,level){
   if(!level||!(campaignRules().buildingPlaces?.(c,code)>0)) return "";
   const students=schoolStudents(c,code);
   if(!students.length) return "";
   const member=id=>c.company.roster.find(m=>m.id===id);
-  const what=e=>{
+  const state=e=>{
     const pause=typeof campPause==="function"?campPause(c,member(e.id)):null;
-    return pause?"en pause":e.spell?`apprend ${e.spell}`:e.learn?`apprend ${e.learn}`:`+${fmt(e.xp)} XP`;
+    if(pause) return {kind:"busy",label:"en pause",title:pause.now};
+    return {kind:"ready",label:e.spell?`apprend ${e.spell}`:e.learn?`apprend ${e.learn}`:`+${fmt(e.xp)} XP`};
   };
-  return `<span class="building-trainees">Aujourd’hui : ${students.map(e=>`<b>${esc(member(e.id)?.name||"?")}</b> ${esc(what(e))}`).join(" · ")}</span>`;
+  const cards=students.map(e=>({e,m:member(e.id)})).filter(x=>x.m).map(({e,m})=>typeof renderMercMini==="function"
+    ?renderMercMini(m,{state:state(e)}):`<b>${esc(m.name)}</b> ${esc(state(e).label)}`);
+  return typeof renderMercMinis==="function"?`<div class="building-trainees">${renderMercMinis(cards)}</div>`
+    :`<span class="building-trainees">Aujourd’hui : ${cards.join(" · ")}</span>`;
 }
 function campBuildingState(c,code,level){
   // Bâtiments d'entraînement (Idan, 2026-11-03) : ce que travaille la salle principale ou l'aile, devant son état.

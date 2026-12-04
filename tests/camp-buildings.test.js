@@ -180,9 +180,17 @@ const company=()=>elements["camp-buildings"].innerHTML,dormitory=()=>elements["d
   assert.equal(stockUi.buildingStockHtml(camp,"ludus"),"");
   assert.match(js,/\$\{buildingStockHtml\(c,buildingPageCode\)\}/,"sur la page du bâtiment");
 }
-// Qui s'entraîne aujourd'hui, en clair sous chaque salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y
-// entraîne ») : sous le bâtiment et sous chacune de ses salles.
-assert.match(js,/return `<span class="building-trainees">Aujourd’hui : \$\{students\.map\(/);
+// Qui s'entraîne aujourd'hui, sous chaque salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y entraîne ») :
+// sous le bâtiment et sous chacune de ses salles ; leur petite fiche avec la fiche au survol (Idan, 2026-12-04).
+assert.match(js,/\?renderMercMini\(m,\{state:state\(e\)\}\)/);
+{
+  const cardJs=fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8");
+  const card=new Function("esc","renderReputationStars","renderAvatar",cardJs+"\nreturn {renderMercMini,renderMercMinis};")(esc,()=>"<stars>",m=>`<avatar ${m.id}>`);
+  const html=card.renderMercMini({id:7,name:"Vark Sangnoir"},{state:{kind:"ready",label:"+115 XP"}});
+  assert.match(html,/<div class="merc-mini" data-merc-hover="7">\s*<span class="merc-mini-portrait"><avatar 7><\/span>\s*<button type="button" class="merc-mini-name" data-character-id="7" title="Voir la fiche">Vark Sangnoir<\/button>\s*<stars><span class="merc-mini-state merc-mini-state--ready">\+115 XP<\/span>/);
+  assert.equal(card.renderMercMinis([]),"");
+  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8"),/<script src="full-sheet-ui\.js"><\/script>\s*<script src="merc-card-ui\.js"><\/script>/);
+}
 assert.equal((js.match(/<\/span>\$\{campTraineesLine\(c,(room|code),level\)\}<\/div>/g)||[]).length,2);
 ui.renderCampBuildings();
 assert.match(company(),/<h3>Constructions<\/h3>/);

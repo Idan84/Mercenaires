@@ -2168,6 +2168,19 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 /* Qui s'entraîne aujourd'hui (Idan, 2026-12-01) : CSS de base en attendant le graphisme. */
 .building-info .building-trainees{color:#d8c7a6;font-size:13px}
 .building-trainees b{color:#f0d395;font-weight:600}
+.building-info .building-trainees{margin-top:6px}
+/* La petite fiche d'un mercenaire partout où l'on parle de lui (Idan, 2026-12-04 ; merc-card-ui.js) : portrait, nom (sa
+   fiche), étoiles, cartouche ; la fiche au survol. CSS de base en attendant le graphisme. */
+.merc-minis{display:flex;flex-wrap:wrap;gap:10px}
+.merc-mini{display:grid;justify-items:center;align-content:start;gap:3px;width:88px;text-align:center}
+.merc-mini-portrait{display:block;width:72px;aspect-ratio:1}
+.merc-mini-portrait .avatar-frame{width:100%;height:100%;margin:0;aspect-ratio:auto;border:1px solid #9a7a4f;border-radius:4px}
+.merc-mini-name{all:unset;max-width:100%;cursor:pointer;color:#f0d395;font:600 13px/1.15 Georgia,serif;overflow-wrap:anywhere}
+.merc-mini-name:hover,.merc-mini-name:focus-visible{text-decoration:underline}
+.merc-mini .rep-stars{font-size:11px}
+.merc-mini-state{padding:1px 6px 2px;border:1px solid #7a5c3c;border-radius:3px;background:#2e231c;color:#d8c7a6;font:12px/1.2 Georgia,serif}
+.merc-mini-state--busy{font-style:italic;color:#c2b29e;cursor:help}
+.merc-hover{position:fixed;left:0;top:0;z-index:40;pointer-events:none;transform:scale(var(--hc-scale,1));transform-origin:0 0}
 .building-rooms{grid-column:1/-1;display:grid;gap:0;border-top:1px solid #9c795266}
 .building-room{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #9c795233}
 .building-room:last-child{border-bottom:0;padding-bottom:0}

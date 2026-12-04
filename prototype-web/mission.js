@@ -5494,9 +5494,49 @@ function renderMissionActiveCard(u){
     </div>`;
 }
 
+// La fenêtre de tour (Idan, 2026-12-04 : « une petite fenêtre qui dure 5 sec et qui dit tour de Jean-Paul avec son
+// portrait, ses pv actuels... Quelques infos de base » ; « Tout le monde ») : au début de chaque activation, la nôtre comme
+// celle d'un ennemi qu'on voit (pas d'un ennemi caché), en haut de la carte ; elle ne bloque pas les clics. CSS de base
+// en attendant le graphisme.
+const MISSION_TURN_CARD_MS=5000;
+const missionTurnCard={timer:0};
+const missionOfName=name=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(String(name||""))?"d’":"de ")+name;
+function renderMissionTurnCard(u){
+  const e=game.mission.engine,magic=missionMagic(),pct=Math.max(0,Math.min(100,Math.round(u.hp/u.pvMax*100)));
+  const weapon=e.activeWeaponItem(u),offhand=e.isDualWielding?.(u)?e.activeOffhandItem(u):null;
+  const knows=magic&&magic.knownSpells(u).length;
+  const mana=knows?magic.currentMana(u):0,manaMax=knows?Math.round(magic.manaMax(u)):0;
+  const tags=[u.camouflaged&&"Camouflé",u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé",
+    u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u)].filter(Boolean);
+  return `<span class="mission-turn-card-portrait ${u.team}"${missionDomainAttr(u)}>${renderMissionPortrait(u,"battle")}</span>
+    <div class="mission-turn-card-copy">
+      <strong>Tour ${esc(missionOfName(u.character.name))}</strong>
+      <span class="mission-meter hp${missionHpClass(pct)}"><b style="width:${pct}%"></b><em>${Math.max(0,u.hp)} / ${u.pvMax} PV</em></span>
+      ${knows?`<span class="mission-meter mana"><b style="width:${manaMax?Math.round(Math.max(0,mana)/manaMax*100):0}%"></b><em>${Math.floor(mana)} / ${manaMax} mana</em></span>`:""}
+      <small>${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""} · Mouvement ${e.movementBase(u)}</small>
+      ${tags.length?`<small class="mission-turn-card-tags">${tags.join(" · ")}</small>`:""}
+    </div>`;
+}
+function hideMissionTurnCard(){
+  clearTimeout(missionTurnCard.timer);
+  if(typeof document!=="undefined") $("mission-turn-card")?.classList.add("hidden");
+}
+function showMissionTurnCard(u){
+  const card=typeof document!=="undefined"?$("mission-turn-card"):null;
+  if(!card) return;
+  hideMissionTurnCard();
+  if(!u||!u.alive||u.offMap||!missionShownToPlayer(u)) return;
+  card.className="mission-turn-card "+u.team;
+  card.innerHTML=renderMissionTurnCard(u);
+  if(typeof setTimeout==="function") missionTurnCard.timer=setTimeout(hideMissionTurnCard,MISSION_TURN_CARD_MS);
+}
+
 // Vue de la carte (zoom et déplacement) : une transformation CSS sur #mission-map, qui garde sa taille réelle.
 // Tant que le joueur n'a ni zoomé ni déplacé la carte, elle tient entière dans l'écran.
 const MISSION_ZOOM={min:0.3,max:2.4,fitMax:1.3,step:1.2};
+// Les flèches du clavier : le sens où glisse la carte, et sa vitesse (pixels de la carte par seconde).
+const MISSION_KEY_PAN={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+const MISSION_KEY_SPEED=900;
 const missionView={mission:null,scale:1,x:0,y:0,fitted:true,activeId:null,drag:null,dragged:false};
 
 function missionMapSize(){
@@ -5729,7 +5769,9 @@ function renderMission(){
     const start=m.pacedStart?.id===turnUnit.id?m.pacedStart:null;
     const from=start?(start.unseen?turnUnit:start):missionView.pos?.[turnUnit.id]||turnUnit;
     startMissionCamera(turnUnit,from);
+    showMissionTurnCard(turnUnit);
   }
+  if(m.over) hideMissionTurnCard();
   applyMissionView();
   map.innerHTML=decorTiles+cells+tokens;
   missionHover.key=null;
@@ -6140,6 +6182,7 @@ function leaveMission(){
   const cellar=Boolean(game.mission?.cellar),duel=game.mission?.duel||null;
   const challenged=duel?game.campaign?.company.roster.find(x=>x.id===duel.mercenaryId):null;
   game.mission=null;
+  hideMissionTurnCard();
   $("mission-panel").classList.add("hidden");
   if(gameOver){ showGameOver(); return; }
   $("game-panel").classList.remove("hidden");
@@ -6294,6 +6337,42 @@ function initializeMissionMapView(){
     event.stopPropagation();
     event.preventDefault();
   },true);
+
+  // Le clavier (Idan, 2026-12-04 : « coder du déplacement de la carte via les flèches de clavier, zoom molette etc. ») :
+  // les flèches font glisser la carte tant qu'elles sont enfoncées, + et − zooment. Pas dans un champ, ni sous une
+  // fenêtre ou le menu de pause.
+  const held=new Set();
+  let last=null;
+  const keysOn=()=>game.mission&&!$("mission-panel").classList.contains("hidden")&&!document.querySelector("dialog[open]")
+    &&$("game-pause")?.classList.contains("hidden")!==false;
+  const glide=now=>{
+    if(!held.size||!keysOn()){ held.clear(); last=null; return; }
+    const dt=last===null?1/60:Math.min(0.05,(now-last)/1000);
+    last=now;
+    for(const key of held){
+      const [dx,dy]=MISSION_KEY_PAN[key];
+      missionView.x+=dx*MISSION_KEY_SPEED*dt;
+      missionView.y+=dy*MISSION_KEY_SPEED*dt;
+    }
+    clampMissionView();
+    applyMissionView();
+    window.requestAnimationFrame(glide);
+  };
+  window.addEventListener("keydown",event=>{
+    if(!keysOn()||event.ctrlKey||event.metaKey||event.altKey||event.target.matches?.("input,select,textarea,[contenteditable]")) return;
+    if(MISSION_KEY_PAN[event.key]){
+      event.preventDefault();
+      missionView.anim=null;
+      missionView.fitted=false;
+      hideMissionHover();
+      const starting=!held.size;
+      held.add(event.key);
+      if(starting) window.requestAnimationFrame(glide);
+    }else if(event.key==="+"||event.key==="="){ event.preventDefault(); zoomMissionView(MISSION_ZOOM.step); }
+    else if(event.key==="-"){ event.preventDefault(); zoomMissionView(1/MISSION_ZOOM.step); }
+  });
+  window.addEventListener("keyup",event=>held.delete(event.key));
+  window.addEventListener("blur",()=>held.clear());
 
   $("mission-zoom-in-btn").addEventListener("click",()=>zoomMissionView(MISSION_ZOOM.step));
   $("mission-zoom-out-btn").addEventListener("click",()=>zoomMissionView(1/MISSION_ZOOM.step));

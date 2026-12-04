@@ -728,6 +728,13 @@ combat**.
   entière » pour reculer. Environ 0,7 s, moins avec **Accélérer**, rien si le système demande moins de mouvement. Elle
   part de la case où l'ennemi a commencé son tour, sauf s'il y était caché. Zoomer ou faire glisser la carte
   l'interrompt.
+- **Clavier** (Idan, 2026-12-04) : les flèches font glisser la carte tant qu'elles sont enfoncées ; + et − zooment,
+  comme la molette.
+- **Fenêtre de tour** (Idan, 2026-12-04 : « une petite fenêtre qui dure 5 sec et qui dit tour de Jean-Paul avec son
+  portrait, ses pv actuels... Quelques infos de base » ; « Tout le monde ») : au début de chaque activation, en haut de
+  la carte, pendant 5 secondes : « Tour de … », son portrait, ses PV, son mana s'il en a, son arme et son mouvement, ses
+  états (fatigué, empoisonné, en fuite…). Pour nos combattants et les ennemis qu'on voit, pas pour un ennemi caché. Elle
+  ne bloque pas les clics.
 
 ### Simplifications volontaires du premier test
 

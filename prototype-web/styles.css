@@ -621,6 +621,23 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-command{flex:none;display:flex;align-items:center;gap:12px;padding:7px 10px;border:1px solid #7a5c3c;border-radius:12px;
   background:linear-gradient(180deg,rgba(255,214,150,.05),transparent 45%),linear-gradient(180deg,#3b2a1b,#15100c);box-shadow:inset 0 1px #ffe4a826}
 .mission-active-card{flex:0 0 268px;display:flex;align-items:center;gap:10px;min-width:0;min-height:64px}
+/* La fenêtre de tour (Idan, 2026-12-04 : « tour de Jean-Paul avec son portrait, ses pv actuels ») : en haut de la carte,
+   5 secondes ; elle ne bloque pas les clics. CSS de base en attendant le graphisme. */
+.mission-turn-card{position:absolute;z-index:24;top:12px;left:50%;display:flex;align-items:center;gap:10px;width:300px;padding:8px 12px;border:1px solid #8a6a40;border-radius:10px;background:#15100c;color:#eadcbc;box-shadow:0 12px 30px #000b;pointer-events:none;transform:translateX(-50%);animation:mission-turn-card-in .25s ease-out}
+.mission-turn-card.enemy{border-color:#9a4a32}
+/* L'anneau du pion : bleu pour votre équipe, vert ou violet selon le domaine, rouge pour l'ennemi. */
+.mission-turn-card-portrait{flex:none;width:56px;height:56px;overflow:hidden;border:3px solid #5fa0d8;border-radius:50%;background:#15100c}
+.mission-turn-card-portrait[data-domain="ranged"]{border-color:#6cc25a}
+.mission-turn-card-portrait[data-domain="magic"]{border-color:#a97be6}
+.mission-turn-card.enemy .mission-turn-card-portrait{border-color:#d4523c}
+.mission-turn-card-portrait:has(> .enemy-rank-portrait){border-width:0}
+.mission-turn-card-portrait .avatar-frame--battle{border-radius:50%}
+.mission-turn-card-copy{display:grid;flex:1;gap:3px;min-width:0}
+.mission-turn-card-copy strong{color:#ffe1ac;font:700 .9rem Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mission-turn-card-copy small{color:#d8c6a4;font-size:.66rem;line-height:1.25}
+.mission-turn-card-copy .mission-turn-card-tags{color:#e0a95a}
+@keyframes mission-turn-card-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mission-turn-card{animation:none}}
 .mission-active-portrait{flex:none;width:60px;height:60px;overflow:hidden;border:3px solid #f0c050;border-radius:50%;background:#15100c;box-shadow:0 0 12px #f0c05066}
 .mission-active-portrait .avatar-frame--battle{border-radius:50%}
 .mission-active-copy{flex:1;display:grid;gap:3px;min-width:0}

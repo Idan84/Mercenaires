@@ -101,12 +101,12 @@ assert.deepEqual(next.palace.workers.map(w=>w.id),[second.id]);
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const lines=[];
-const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","tavernLog","studyFill",
-  fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {palaceHtml,logCampWork};")(
-  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(message,kind)=>lines.push([message,kind]),text=>String(text||""));
+const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","tavernLog","studyFill","renderReputationStars",
+  fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {palaceHtml,logCampWork};")(
+  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(message,kind)=>lines.push([message,kind]),text=>String(text||""),()=>"");
 const html=ui.palaceHtml(state);
 assert.match(html,/<summary class="talk-offer-btn" title="[^"]+">Envoyer au Palais<\/summary>/);
-assert.match(html,new RegExp(`<h4>Au Palais \\(1 / 2\\)</h4>[\\s\\S]*<strong>${second.name}</strong>[\\s\\S]*data-course="palace" data-work-withdraw="${second.id}">Retirer`));
+assert.match(html,new RegExp(`<h4>Au Palais \\(1 / 2\\)</h4>[\\s\\S]*>${second.name}</button>[\\s\\S]*<button type="button" class="cap-btn" data-course="palace" data-work-withdraw="${second.id}">Retirer`));
 ui.logCampWork(morning.palace,"palace");
 assert.deepEqual(lines,[["Palais des plaisirs : 273 PO.","turn"]]);
 const copy=reference.palaceDialogue;

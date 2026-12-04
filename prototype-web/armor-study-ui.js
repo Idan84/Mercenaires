@@ -30,7 +30,7 @@ function aptitudeStudyHtml(c,course="armor"){
     const check=rules.canStudy(c,m),asked=check.reason==="Vous lui en avez déjà parlé aujourd’hui.";
     if(!check.ok&&!asked) return "";
     const type=rules.nextClass(m);
-    return `<button type="button" class="steward-pick"${attr} data-armor-offer="${esc(m.id)}"${asked?` disabled title="déjà sollicité aujourd’hui"`:""}>
+    return `<button type="button" class="steward-pick"${attr} data-armor-offer="${esc(m.id)}" data-merc-hover="${esc(m.id)}"${asked?` disabled title="déjà sollicité aujourd’hui"`:""}>
       ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>${esc(ui.pick(type))}</small></button>`;
   }).join("");
   const offer=picks?`<details class="steward-offer armor-study-offer"><summary class="talk-offer-btn" title="${esc(copy.learn_tip||"")}">${esc(copy.learn||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
@@ -41,17 +41,16 @@ function aptitudeStudyHtml(c,course="armor"){
     const chance=planned?0:Math.round(rules.dailyChance(c,study).chance);
     // En mission ou au repos (Idan, 2026-12-01) : en pause.
     const pause=typeof campPause==="function"?campPause(c,m):null;
-    return `<div class="study-row">
-        <div class="building-info"><strong>${esc(m.name)}</strong>${planned
-          ?`<span>${esc(ui.row(study.type))} · ${esc(pause?pause.planned:"entre demain matin")}</span>`
-          :pause?`<span>${esc(ui.row(study.type))} · ${esc(pause.now)}</span>`
-          :`<span title="Chance de savoir demain matin : ${fmt(chance)} %">${esc(ui.row(study.type))} · jour ${fmt(study.days+1)}</span>`}</div>
-        <div class="study-actions">${planned
-          ?`<button type="button" class="secondary"${attr} data-armor-stop="${esc(study.id)}">Annuler</button>`
-          :`<button type="button" class="secondary"${attr} data-armor-stop="${esc(study.id)}" title="Rien n’est acquis.">Le faire sortir</button>`}</div>
-      </div>`;
+    // Sa petite fiche, ses actions en boutons capitaine (Idan, 2026-12-04 ; merc-card-ui.js).
+    const status=planned?pause?pause.planned:"entre demain matin":pause?pause.now:`jour ${fmt(study.days+1)}`;
+    const action=planned
+      ?`<button type="button" class="cap-btn"${attr} data-armor-stop="${esc(study.id)}">Annuler</button>`
+      :`<button type="button" class="cap-btn"${attr} data-armor-stop="${esc(study.id)}" title="Rien n’est acquis.">Le faire sortir</button>`;
+    const state={kind:pause?"busy":"ready",label:ui.row(study.type),title:planned||pause?"":`Chance de savoir demain matin : ${fmt(chance)} %`};
+    return typeof renderMercTile==="function"?renderMercTile(m,{state,extra:esc(status),actions:action})
+      :`<div class="study-row"><strong>${esc(m.name)}</strong> ${esc(state.label)} · ${esc(status)} ${action}</div>`;
   }).join("");
-  return offer+(rows?`<div class="study-list"><h4>${esc(copy.title||"")}</h4>${rows}</div>`:"");
+  return offer+(rows?`<div class="study-list"><h4>${esc(copy.title||"")}</h4><div class="merc-tiles">${rows}</div></div>`:"");
 }
 const armorStudyHtml=c=>aptitudeStudyHtml(c,"armor");
 const poisonStudyHtml=c=>aptitudeStudyHtml(c,"poison");

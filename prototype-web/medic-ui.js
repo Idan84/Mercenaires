@@ -28,6 +28,11 @@ function renderMedicPanel(panel=$("medic-panel")){
     const days=medicRules().daysAsMedic(c),reduction=Math.round((1-rules.medicCareFactor(c))*100);
     const detail=[medicFill(copy.effect,medic,{medecine:fmt(medicSkill(medic)),reduction:reduction+" %",renommee:fmt(rules.medicRenown(c))}),
       medicFill(days?copy.since:copy.since_today,medic,{jours:stewardDays(days)})].join(" · ");
+    // Sa petite fiche, son titre au cartouche, « Lui retirer le poste » en bouton capitaine (Idan, 2026-12-04).
+    if(typeof renderPostHolder==="function"){
+      panel.innerHTML=renderPostHolder(medic,{title:medicFill(copy.medic_title,medic),detail,action:`<button type="button" class="talk-offer-btn" data-medic-recall>${esc(copy.recall||"")}</button>`});
+      return;
+    }
     panel.innerHTML=`<div class="steward-card medic-card" title="${esc(detail)}">
       <button type="button" class="steward-face" data-character-id="${esc(medic.id)}" aria-label="Voir la fiche de ${esc(medic.name)}">${renderAvatar(medic,{variant:"compact",kind:"portrait"})}</button>
       <div class="steward-info"><small>${esc(medicFill(copy.medic_title,medic))}</small><strong>${esc(medic.name)}</strong></div>
@@ -43,7 +48,7 @@ function renderMedicPanel(panel=$("medic-panel")){
   const picks=company.roster.filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&!MercenairesCampPosts.postOf(c,m)&&!lieutenants.includes(m.id)&&!rules.expeditionOf(c,m.id))
     .sort((a,b)=>medicSkill(b)-medicSkill(a)).map(m=>{
       const arriving=Number(m.contract?.joinDay)>c.day;
-      return `<button type="button" class="steward-pick" data-medic-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:` title="Médecine ${fmt(medicSkill(m))}"`}>
+      return `<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick" data-medic-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:` title="Médecine ${fmt(medicSkill(m))}"`}>
         ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>Médecine ${fmt(medicSkill(m))}</small></button>`;
     }).join("");
   panel.innerHTML=picks?`<details class="steward-offer"><summary class="talk-offer-btn" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";

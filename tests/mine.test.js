@@ -103,16 +103,16 @@ rules.advanceTime(state,1);
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const lines=[];
-const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","tavernLog","studyFill",
-  fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {mineHtml,lumberHtml,logCampWork};")(
-  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(message,kind)=>lines.push([message,kind]),(text)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a)=>a));
+const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","tavernLog","studyFill","renderReputationStars",
+  fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {mineHtml,lumberHtml,logCampWork};")(
+  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(message,kind)=>lines.push([message,kind]),(text)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a)=>a),()=>"");
 assert.doesNotMatch(ui.mineHtml(state),/Envoyer à la mine/,"plus de place");
 assert.equal(mine.withdraw(state,first.id).ok,true);
 let html=ui.mineHtml(state);
 assert.match(html,/<summary class="talk-offer-btn" title="[^"]+">Envoyer à la mine<\/summary>/);
 assert.match(html,new RegExp(`data-course="mine" data-work-send="${fourth.id}"`));
 assert.doesNotMatch(html,new RegExp(`data-work-send="${third.id}"`),"il y est déjà");
-assert.match(html,new RegExp(`<h4>Mineurs \\(1 / 2\\)</h4>[\\s\\S]*<strong>${third.name}</strong><span>\\+60 pierre</span></div>[\\s\\S]*data-course="mine" data-work-withdraw="${third.id}">Retirer`));
+assert.match(html,new RegExp(`<h4>Mineurs \\(1 / 2\\)</h4>[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+60 pierre</span>[\\s\\S]*<button type="button" class="cap-btn" data-course="mine" data-work-withdraw="${third.id}">Retirer`));
 assert.doesNotMatch(ui.lumberHtml(state),/Mineurs/);
 ui.logCampWork(morning.mine,"mine");
 ui.logCampWork({workers:[],resource:"stone",hall:20,total:20},"mine");

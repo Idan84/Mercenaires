@@ -134,16 +134,17 @@ assert.deepEqual(lumber.entriesOf(old),[{id:8,startDay:10,approach:null}]);
 // Interface : la carte de la Cabane.
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","studyFill",
-  fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {lumberHtml};")(
-  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(text,m)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a)=>a));
+// Les bûcherons : leur petite fiche, « Retirer » en bouton capitaine (merc-card-ui.js ; Idan, 2026-12-04).
+const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","studyFill","renderReputationStars",
+  fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {lumberHtml};")(
+  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(text,m)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a)=>a),()=>"");
 let html=ui.lumberHtml(state);
 assert.match(html,/<summary class="talk-offer-btn" title="[^"]+">Envoyer bûcheronner<\/summary>/);
 dice=[0.999,0];
 lumber.send(state,second.id);
 lumber.retry(state,second.id,"intimidate");
 html=ui.lumberHtml(state);
-assert.match(html,new RegExp(`<h4>Bûcherons \\(2 / 2\\)</h4>[\\s\\S]*<strong>${third.name}</strong><span>\\+1 bois</span></div>[\\s\\S]*<strong>${second.name}</strong><span>dès demain · intimidé · \\+\\d+ bois</span>`));
+assert.match(html,new RegExp(`<h4>Bûcherons \\(2 / 2\\)</h4><div class="merc-tiles">[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+1 bois</span>[\\s\\S]*>${second.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">dès demain · intimidé · \\+\\d+ bois</span>`));
 assert.match(html,/<p class="camp-work-output">Production : \+\d+ bois par jour<\/p>/);
 assert.match(html,new RegExp(`data-course="lumber" data-work-withdraw="${second.id}">Retirer`));
 const copy=reference.lumberDialogue,pers=reference.persuasionDialogue;

@@ -168,19 +168,20 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.j
 // La carte de l'Académie : le bouton, les membres et leur prochain port ; les élèves.
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const card=new Function("game","campaignRules","renderAvatar","fmt","esc",
-  fs.readFileSync(path.join(ROOT,"prototype-web","armor-study-ui.js"),"utf8")+"\nreturn {armorStudyHtml};")(
-  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc);
+// Les élèves : leur petite fiche et ses boutons capitaine (merc-card-ui.js ; Idan, 2026-12-04).
+const card=new Function("game","campaignRules","renderAvatar","fmt","esc","renderReputationStars",
+  fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","armor-study-ui.js"),"utf8")+"\nreturn {armorStudyHtml};")(
+  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,()=>"");
 state.day+=1;
 let shown=card.armorStudyHtml(state);
 assert.match(shown,/<summary class="talk-offer-btn" title="[^"]+">Apprendre une armure<\/summary>/);
-assert.match(shown,new RegExp(`data-armor-offer="${novice.id}">[\\s\\S]*?<small>Intermédiaire</small>`));
+assert.match(shown,new RegExp(`data-armor-offer="${novice.id}" data-merc-hover="${novice.id}">[\\s\\S]*?<small>Intermédiaire</small>`),"sa fiche au survol");
 assert.doesNotMatch(shown,new RegExp(`data-armor-offer="${second.id}"`),"il les a toutes");
 dice=[0];
 study.offer(state,novice.id);
 shown=card.armorStudyHtml(state);
 assert.match(shown,/<h4>Apprentissages<\/h4>/);
-assert.match(shown,new RegExp(`<strong>${novice.name}</strong><span>Armure intermédiaire · entre demain matin</span>`));
+assert.match(shown,new RegExp(`>${novice.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">Armure intermédiaire</span>\\s*</div><div class="merc-tile-extra">entre demain matin</div><div class="merc-tile-actions"><button type="button" class="cap-btn"[^>]*>Annuler</button>`));
 assert.doesNotMatch(shown,/Apprendre une armure/,"plus de place : plus de bouton");
 
 console.log("Ports d'armure à l'Académie : convaincre, une place, un test chaque matin, le Vétéran, sortir — OK");

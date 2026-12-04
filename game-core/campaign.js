@@ -115,9 +115,9 @@
       return factor<1&&base>0?Math.max(1,Math.ceil(base*factor-1e-9)):base;
     };
     // Médecin (Idan, 2026-11-01 ; nomination : medic.js) : en poste, il raccourcit les blessures de Médecine / 250, en
-    // plus du Dispensaire ; il apporte sa Médecine en Renommée ; il gagne 10 XP de Médecine par jour de blessure guéri.
+    // plus du Dispensaire ; il apporte sa Médecine en Renommée ; il gagne 40 XP de Médecine par jour de blessure guéri.
     const MEDIC={divisor:referenceConstant(reference,"medic.wound.skill_divisor",250),renown:referenceConstant(reference,"medic.renown.skill_share",1),
-      xpPerDay:referenceConstant(reference,"medic.xp.per_wound_day",10)};
+      xpPerDay:referenceConstant(reference,"medic.xp.per_wound_day",40)};
     function medicOf(state){
       const id=state?.company?.medicId;
       return id==null?null:(state.company.roster||[]).find(m=>m.id===id)||null;
@@ -1310,8 +1310,8 @@
     const offerKind=offer=>offer?.kind==="bodyguard"?"bodyguard":"cleanup";
     // Les chasses (Idan, 2026-11-07) : environ une case sur cinq ; les contrats et les gardes du corps se partagent le reste
     // (tavern.missions.weight_*).
-    const KIND_WEIGHTS={cleanup:referenceConstant(reference,"tavern.missions.weight_cleanup",2),
-      bodyguard:referenceConstant(reference,"tavern.missions.weight_bodyguard",2),hunt:referenceConstant(reference,"tavern.missions.weight_hunt",1)};
+    const KIND_WEIGHTS={cleanup:referenceConstant(reference,"tavern.missions.weight_cleanup",1),
+      bodyguard:referenceConstant(reference,"tavern.missions.weight_bodyguard",1),hunt:referenceConstant(reference,"tavern.missions.weight_hunt",1)};
     function missionKinds(){ return [missions&&"cleanup",bodyguard&&"bodyguard",missions?.createHunt&&"hunt"].filter(Boolean); }
     function pickKind(kinds){
       let r=random()*kinds.reduce((sum,k)=>sum+(KIND_WEIGHTS[k]||0),0);

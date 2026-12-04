@@ -44,7 +44,7 @@ assert.deepEqual(real.constants,{
 });
 const tuned=P.createProgressionRules({reference:{formulaConstants:{rows:[{code:"progression.charisma.knockout_xp",valeur:80}]}}});
 assert.equal(tuned.constants.charismaKnockout,80,"une constante modifiée est prise en compte");
-assert.equal(tuned.constants.courageChargeAttempt,50,"les autres gardent leur valeur par défaut");
+assert.equal(tuned.constants.courageChargeAttempt,200,"les autres gardent leur valeur par défaut (celle du référentiel)");
 
 // Courbe : XP cumulée = 10 × Niveau² ; la valeur est le niveau.
 assert.equal(rules.xpForLevel(50),25000);

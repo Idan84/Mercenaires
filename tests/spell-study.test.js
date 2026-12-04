@@ -334,10 +334,11 @@ const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const log=[];
 const game={campaign:state,referenceData:reference};
-const ui=new Function("game","$","fmt","esc","campaignRules","manualRules","tavernLog","saveGame","renderGame","renderAvatar","variantPhrase","MercenairesRecruitDialogue",
-  fs.readFileSync(path.join(ROOT,"prototype-web","spell-study-ui.js"),"utf8")+"\nreturn {studyLearnMenu,studyListHtml,logSpellStudy,offerSpellStudy};")(
+// Les élèves : leur petite fiche et ses boutons capitaine (merc-card-ui.js ; Idan, 2026-12-04).
+const ui=new Function("game","$","fmt","esc","campaignRules","manualRules","tavernLog","saveGame","renderGame","renderAvatar","variantPhrase","MercenairesRecruitDialogue","renderReputationStars",
+  fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","spell-study-ui.js"),"utf8")+"\nreturn {studyLearnMenu,studyListHtml,logSpellStudy,offerSpellStudy};")(
   game,$,fmt,esc,()=>rules,()=>({spellOf:item=>reference.spells.rows.find(s=>"Manuel : "+s.nom===item.name)}),(message,kind)=>log.push({message,kind}),()=>{},()=>{},()=>"",
-  lines=>lines[0],{fill:(text,vars)=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"").replace(/\{([^|}]*)\|[^}]*\}/g,"$1"),firstName:m=>m.name});
+  lines=>lines[0],{fill:(text,vars)=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"").replace(/\{([^|}]*)\|[^}]*\}/g,"$1"),firstName:m=>m.name},()=>"<stars>");
 const menuBook=manual();
 let menu=ui.studyLearnMenu(menuBook);
 assert.match(menu,/<p class="deal-menu-title">Apprendre à…<\/p><p class="deal-menu-current">Boule de feu · Feu<\/p>/);
@@ -348,9 +349,10 @@ assert.match(menu,new RegExp(`data-study-offer="${captain.id}" data-study-item="
 assert.match(menu,new RegExp(`data-study-offer="${fifth.id}" data-study-item="${menuBook.id}">Lui proposer<small>Salle du Feu<\\/small>`));
 const list=ui.studyListHtml(state);
 assert.match(list,/<h4>Apprentissages<\/h4>/);
-assert.match(list,new RegExp(`<strong>${fourth.name}<\\/strong><span title="Chance de le savoir demain matin : \\d+ %">Boule de feu · Salle du Feu · jour 2<\\/span>`));
+assert.match(list,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${fourth.id}" data-character-id="${fourth.id}">[\\s\\S]*?>${fourth.name}<\\/button>\\s*<stars><span class="merc-mini-state merc-mini-state--ready" title="Chance de le savoir demain matin : \\d+ %">Boule de feu<\\/span>\\s*<\\/div><div class="merc-tile-extra">Salle du Feu · jour 2<\\/div>`));
 assert.match(list,/data-study-teacher="[^"]+" data-teacher-id="[^"]+"><b>[^<]+<\/b><small>Transmission \d+<\/small>/,"ceux qui connaissent le sort");
-assert.match(list,/data-study-stop="[^"]+" title="Le manuel est perdu et rien n’est acquis\.">Le faire sortir<\/button>/);
+assert.match(list,/<button type="button" class="cap-btn" data-study-stop="[^"]+" title="Le manuel est perdu et rien n’est acquis\.">Le faire sortir<\/button>/);
+assert.match(list,/<summary class="cap-btn"[^>]*>Ajouter un professeur<\/summary>/,"les actions en boutons capitaine");
 ui.logSpellStudy({learned:[{mercenary:{name:"Aldric"},teacher:{name:"Brune"},study:{spellName:"Boule de feu"},level:19,days:3}]});
 assert.deepEqual(log.at(-1),{message:"Aldric connaît désormais Boule de feu (niveau 19), après 3 jours, avec Brune.",kind:"turn"});
 

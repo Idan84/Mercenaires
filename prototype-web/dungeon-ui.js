@@ -14,19 +14,19 @@ function dungeonHtml(c){
   const rules=c&&typeof campaignRules==="function"?dungeonRules():null;
   if(!rules||!(rules.cells(c)>0)) return "";
   const copy=dungeonCopy().panel||{},company=c.company;
-  const picks=company.roster.filter(m=>rules.canJail(c,m).ok).map(m=>`<button type="button" class="steward-pick" data-dungeon-jail="${esc(m.id)}">
+  const picks=company.roster.filter(m=>rules.canJail(c,m).ok).map(m=>`<button type="button" class="steward-pick" data-dungeon-jail="${esc(m.id)}" data-merc-hover="${esc(m.id)}">
       ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small></small></button>`).join("");
   const offer=picks?`<details class="steward-offer dungeon-offer"><summary class="talk-offer-btn" title="${esc(copy.send_tip||"")}">${esc(copy.send||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
   const prisoners=rules.prisoners(c);
   const rows=prisoners.map(m=>{
     const days=rules.daysIn(c,m);
     const since=days?dungeonFill(copy.since,m,{jours:`${fmt(days)} jour${days>1?"s":""}`}):copy.today||"";
-    return `<div class="study-row">
-        <div class="building-info"><strong>${esc(m.name)}</strong><span>${esc(since)}</span></div>
-        <div class="study-actions"><button type="button" class="secondary" data-dungeon-release="${esc(m.id)}">${esc(copy.release||"")}</button></div>
-      </div>`;
+    // Sa petite fiche, « Libérer » en bouton capitaine (Idan, 2026-12-04 ; merc-card-ui.js).
+    const release=`<button type="button" class="cap-btn" data-dungeon-release="${esc(m.id)}">${esc(copy.release||"")}</button>`;
+    return typeof renderMercTile==="function"?renderMercTile(m,{state:{kind:"busy",label:since},actions:release})
+      :`<div class="study-row"><strong>${esc(m.name)}</strong> ${esc(since)} ${release}</div>`;
   }).join("");
-  return offer+(rows?`<div class="study-list"><h4>${esc(copy.title||"")} (${fmt(prisoners.length)} / ${fmt(rules.cells(c))})</h4>${rows}</div>`:"");
+  return offer+(rows?`<div class="study-list"><h4>${esc(copy.title||"")} (${fmt(prisoners.length)} / ${fmt(rules.cells(c))})</h4><div class="merc-tiles">${rows}</div></div>`:"");
 }
 
 function jailMember(memberId,{fromDialog=false}={}){

@@ -134,10 +134,14 @@ function stopSpellStudy(studyId){
 }
 
 // Encart de l'École : les élèves en cours d'apprentissage.
+// Les élèves de l'École (Idan, 2026-12-04 : leur petite fiche, la fiche au survol, un clic vers la fiche complète ; les
+// actions en boutons capitaine dessous ; merc-card-ui.js) : le sort au cartouche, la salle et le jour dessous, son
+// professeur ; « Ajouter un professeur », « Libérer », « Annuler » ou « Le faire sortir ».
 function studyListHtml(c){
   const rules=c&&typeof campaignRules==="function"?campaignRules().spellStudy:null;
   const studies=rules?rules.studiesOf(c):[];
   if(!studies.length) return "";
+  const tile=(m,o)=>typeof renderMercTile==="function"?renderMercTile(m,o):`<div class="study-row"><strong>${esc(m.name)}</strong> ${o.extra||""} ${o.actions||""}</div>`;
   const rows=studies.map(study=>{
     const m=c.company.roster.find(x=>x.id===study.studentId);
     if(!m) return "";
@@ -146,37 +150,34 @@ function studyListHtml(c){
     const planned=rules.isPlanned(study);
     // En mission ou au repos (Idan, 2026-12-01) : en pause.
     const pause=typeof campPause==="function"?campPause(c,m):null;
-    const cancel=`<button type="button" class="secondary" data-study-stop="${esc(study.id)}" title="Il n’est pas encore entré : le manuel revient à l’Intendance.">Annuler</button>`;
+    const cancel=`<button type="button" class="cap-btn" data-study-stop="${esc(study.id)}" title="Il n’est pas encore entré : le manuel revient à l’Intendance.">Annuler</button>`;
     // Perfectionner : une journée, l'XP le matin suivant ; ni professeur ni sortie.
-    if(study.kind==="perfect") return `<div class="study-row">
-        <div class="building-info"><strong>${esc(m.name)}</strong><span>${esc(study.spellName)} · ${esc(room?.nom||"")} · ${pause?(planned?"perfectionne, "+pause.planned:pause.now):planned?"perfectionne, entre demain matin":`perfectionne (+${fmt(rules.perfectXp(c,m,study.room))} XP demain)`}</span></div>
-        ${planned?`<div class="study-actions">${cancel}</div>`:""}
-      </div>`;
+    if(study.kind==="perfect") return tile(m,{state:{kind:pause?"busy":"ready",label:study.spellName},
+      extra:`${esc(room?.nom||"")}<br>${esc(pause?(planned?"perfectionne, "+pause.planned:pause.now):planned?"perfectionne, entre demain matin":`perfectionne (+${fmt(rules.perfectXp(c,m,study.room))} XP demain)`)}`,
+      actions:planned?cancel:""});
     const chance=Math.round(rules.dailyChance(c,study).chance);
     const teacher=study.teacherId==null?null:c.company.roster.find(x=>x.id===study.teacherId);
-    let teach;
+    let teach="",teachLine="";
     if(teacher){
-      teach=`<span class="study-teacher">Professeur : ${esc(teacher.name)}${study.teacherStarted===false?" (dès demain)":""}</span><button type="button" class="secondary" data-study-release="${esc(study.id)}">Libérer</button>`;
+      teachLine=`<span class="study-teacher">Professeur : ${typeof renderMercChip==="function"?renderMercChip(teacher):esc(teacher.name)}${study.teacherStarted===false?" (dès demain)":""}</span>`;
+      teach=`<button type="button" class="cap-btn" data-study-release="${esc(study.id)}">Libérer le professeur</button>`;
     }else{
       // Ceux qui connaissent le sort et sont au camp ; déjà sollicités aujourd'hui : grisés.
       const picks=c.company.roster.filter(t=>{ const check=rules.canTeach(c,study,t); return check.ok||check.reason==="Vous lui en avez déjà parlé aujourd’hui."; });
       const options=picks.map(t=>{
         const asked=t.id!==c.company.captainId&&t.teachOfferDay===c.day;
         const transmission=Math.round(Number(t.skills?.camp?.["Transmission du savoir"])||0);
-        return `<button type="button" class="steward-pick" data-study-teacher="${esc(study.id)}" data-teacher-id="${esc(t.id)}"${asked?" disabled title=\"déjà sollicité aujourd’hui\"":""}><b>${esc(t.name)}</b><small>Transmission ${fmt(transmission)}</small></button>`;
+        return `<button type="button" class="steward-pick" data-merc-hover="${esc(t.id)}" data-study-teacher="${esc(study.id)}" data-teacher-id="${esc(t.id)}"${asked?" disabled title=\"déjà sollicité aujourd’hui\"":""}><b>${esc(t.name)}</b><small>Transmission ${fmt(transmission)}</small></button>`;
       }).join("");
-      teach=options?`<details class="study-teacher-offer"><summary class="talk-offer-btn" title="Il doit connaître le sort ; il peut refuser. Il reste à l’École jusqu’à la fin.">Ajouter un professeur</summary><div class="steward-picks">${options}</div></details>`
-        :`<span class="study-teacher study-teacher--none">Personne ne connaît ce sort</span>`;
+      teach=options?`<details class="study-teacher-offer"><summary class="cap-btn" title="Il doit connaître le sort ; il peut refuser. Il reste à l’École jusqu’à la fin.">Ajouter un professeur</summary><div class="steward-picks">${options}</div></details>`:"";
+      teachLine=options?"":`<span class="study-teacher study-teacher--none">Personne ne connaît ce sort</span>`;
     }
-    return `<div class="study-row">
-        <div class="building-info"><strong>${esc(m.name)}</strong>${planned
-          ?`<span>${esc(study.spellName)} · ${esc(room?.nom||"")} · ${esc(pause?pause.planned:"entre demain matin")}</span>`
-          :pause?`<span>${esc(study.spellName)} · ${esc(room?.nom||"")} · ${esc(pause.now)}</span>`
-          :`<span title="Chance de le savoir demain matin : ${fmt(chance)} %">${esc(study.spellName)} · ${esc(room?.nom||"")} · jour ${fmt(study.days+1)}</span>`}</div>
-        <div class="study-actions">${teach}${planned?cancel:`<button type="button" class="secondary" data-study-stop="${esc(study.id)}" title="Le manuel est perdu et rien n’est acquis.">Le faire sortir</button>`}</div>
-      </div>`;
+    const status=planned?pause?pause.planned:"entre demain matin":pause?pause.now:`jour ${fmt(study.days+1)}`;
+    return tile(m,{state:{kind:pause?"busy":"ready",label:study.spellName,title:planned||pause?"":`Chance de le savoir demain matin : ${fmt(chance)} %`},
+      extra:`${esc(room?.nom||"")} · ${esc(status)}${teachLine?"<br>"+teachLine:""}`,
+      actions:teach+(planned?cancel:`<button type="button" class="cap-btn" data-study-stop="${esc(study.id)}" title="Le manuel est perdu et rien n’est acquis.">Le faire sortir</button>`)});
   }).join("");
-  return `<div class="study-list"><h4>Apprentissages</h4>${rows}</div>`;
+  return `<div class="study-list"><h4>Apprentissages</h4><div class="merc-tiles">${rows}</div></div>`;
 }
 
 // Journal du matin : les sorts appris.

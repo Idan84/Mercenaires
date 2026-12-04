@@ -7,19 +7,33 @@
 // cartouche (ce qu'il fait) — et, au survol, sa fiche au cadre de sa culture (hover-card-ui.js). CSS de base en
 // attendant le graphisme.
 
-// state : {kind, label, title} (le cartouche ; kind : ready, tired, busy…), ou null.
+// state : {kind, label, title} (le cartouche ; kind : ready, tired, busy…), ou null. Un clic sur la fiche ouvre sa fiche
+// complète (Idan, 2026-12-04 : « Au click on doit pouvoir aller sur la fiche complète » ; ui.js, data-character-id).
 function renderMercMini(c,{state=null}={}){
   if(!c) return "";
   const stars=typeof renderReputationStars==="function"?renderReputationStars(c):"";
   const portrait=typeof renderAvatar==="function"?renderAvatar(c,{variant:"compact",kind:"portrait"}):"";
   const cartouche=state?.label?`<span class="merc-mini-state merc-mini-state--${esc(state.kind||"ready")}"${state.title?` title="${esc(state.title)}"`:""}>${esc(state.label)}</span>`:"";
-  return `<div class="merc-mini" data-merc-hover="${esc(c.id)}">
+  return `<div class="merc-mini" data-merc-hover="${esc(c.id)}" data-character-id="${esc(c.id)}">
       <span class="merc-mini-portrait">${portrait}</span>
-      <button type="button" class="merc-mini-name" data-character-id="${esc(c.id)}" title="Voir la fiche">${esc(c.name)}</button>
+      <button type="button" class="merc-mini-name" data-character-id="${esc(c.id)}" title="Voir la fiche complète">${esc(c.name)}</button>
       ${stars}${cartouche}
     </div>`;
 }
 const renderMercMinis=(items)=>items.length?`<div class="merc-minis">${items.join("")}</div>`:"";
+// En ligne, dans une phrase ou un menu : une pastille (petit portrait et nom), la fiche au survol, un clic vers la fiche
+// complète.
+function renderMercChip(c){
+  if(!c) return "";
+  const portrait=typeof renderAvatar==="function"?renderAvatar(c,{variant:"compact",kind:"portrait"}):"";
+  return `<span class="merc-chip" data-merc-hover="${esc(c.id)}" data-character-id="${esc(c.id)}" title="Voir la fiche complète"><span class="merc-chip-portrait">${portrait}</span><b>${esc(c.name)}</b></span>`;
+}
+// La petite fiche et, dessous, ce qu'on peut faire de lui : des boutons capitaine (Idan, 2026-12-04 : « Je te laisse faire
+// au mieux avec des boutons capitaines ! » ; styles.css, .cap-btn). extra : une ligne de plus (son professeur…).
+function renderMercTile(c,{state=null,actions="",extra=""}={}){
+  if(!c) return "";
+  return `<div class="merc-tile">${renderMercMini(c,{state})}${extra?`<div class="merc-tile-extra">${extra}</div>`:""}${actions?`<div class="merc-tile-actions">${actions}</div>`:""}</div>`;
+}
 
 // La fiche au survol : un court délai pour qu'elle ne clignote pas ; fermée quand la souris s'en va, au clic, au
 // défilement. Hors de l'écran de mission, qui a la sienne (mission.js).

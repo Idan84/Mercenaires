@@ -1435,8 +1435,6 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
     decor:terrain?.decor||[]
   };
   $("expedition-dialog")?.close?.();
-  $("game-panel").classList.add("hidden");
-  $("mission-panel").classList.remove("hidden");
   missionLog(offer.name+" : "+(offer.place?.le||"le "+offer.campName.toLocaleLowerCase("fr")+" de "+offer.fields.lieu)+". Votre équipe a l’initiative.","turn");
   // Une chasse (Idan, 2026-11-07) : les bêtes, en nombre.
   const beast=offer.camp?.beast;
@@ -1446,12 +1444,44 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
     :"Dans le camp : "+enemies.map(u=>u.character.name).join(", ")+".");
   logMissionFatigue(players);
   deployMissionCompanions();
-  // L'éclaireur (Idan, 2026-11-09) : avant le combat, sur le terrain déjà posé.
+  // L'éclaireur (Idan, 2026-11-09) : avant le combat, sur le terrain déjà posé. Puis (Idan, 2026-12-04 : « On ne voit pas
+  // encore la carte, on a un message qui dit que vous mangez au coin du feu... Et on fait patienter 10 secondes le joueur.
+  // Marcel revient (ou pas) et raconte... La on décide d'y aller ou non ») : la séquence du coin du feu (scout-ui.js),
+  // la carte seulement après la décision (goAfterScouting).
   const scout=scoutId!=null?players.find(u=>u.character.id===scoutId):null;
   const scouting=scout?resolveMissionScouting(scout):null;
+  if(scouting&&typeof openScoutSequence==="function"){
+    game.mission.phase="scout";
+    openScoutSequence(scout.character,scouting,{beast:missionScoutBeast(offer)});
+    return;
+  }
+  showMissionPanel();
   // Parti seul et capturé : plus personne pour se battre, la mission est perdue.
   if(scouting?.captured&&!livingMissionUnits("player").length&&checkMissionEnd()){ renderMission(); return; }
   // Revenu : son rapport, puis le déploiement libre ou la retraite.
+  if(scouting&&!scouting.captured){ startMissionDeployment(scouting); return; }
+  startMissionCamouflage();
+  selectNextMissionPlayer();
+}
+function showMissionPanel(){
+  $("game-panel").classList.add("hidden");
+  $("mission-panel").classList.remove("hidden");
+}
+// La bête d'une chasse, pour le récit de l'éclaireur : son nom et son pluriel (one-shot-missions.json).
+function missionScoutBeast(offer){
+  const beast=offer?.camp?.beast;
+  if(!beast) return null;
+  const name=beast.name||(typeof missionRules==="function"?missionRules().mountSheet(beast.code)?.nom:"")||beast.code;
+  return {name,plural:beast.plural||null};
+}
+// Après le récit (scout-ui.js), « Y aller » : revenu, la phase de placement ; capturé, le combat tout de suite, au bord
+// gauche ; parti seul et capturé, la mission est perdue (« Continuer »).
+function goAfterScouting(scouting){
+  const m=game.mission;
+  if(!m||m.phase!=="scout") return;
+  m.phase="player";
+  showMissionPanel();
+  if(scouting?.captured&&!livingMissionUnits("player").length&&checkMissionEnd()){ renderMission(); return; }
   if(scouting&&!scouting.captured){ startMissionDeployment(scouting); return; }
   startMissionCamouflage();
   selectNextMissionPlayer();
@@ -1508,9 +1538,23 @@ function startMissionDeployment(scouting){
   m.phase="deploy";m.mode=null;m.activeUnit=null;m.deploySelected=null;
   // Le brouillard de guerre : seuls les ennemis vus par l'éclaireur sont sur la carte.
   for(const u of m.enemies) u.camouflaged=!scouting.spotted.includes(u);
-  missionLog("Déploiement : cliquez un de vos hommes, puis sa case sur la bande de "+missionAiConstant("combat.deploy.band",4)
-    +" cases autour de la carte. Lancez le combat quand vous êtes prêt, ou rebroussez chemin.","turn");
+  missionLog("Déploiement : glissez vos hommes sur la bande de "+missionAiConstant("combat.deploy.band",4)
+    +" cases autour de la carte, puis lancez l’assaut.","turn");
   renderMission();
+  // Idan, 2026-12-04 : « la carte s'affiche avec un gros message au centre qui disparaît : phase de placement ».
+  showMissionPhaseBanner(game.referenceData?.scoutDialogue?.placement||"Phase de placement");
+}
+// Le grand message au centre de la carte : il apparaît, reste, puis s'efface ; il ne bloque pas les clics.
+const MISSION_PHASE_BANNER_MS=2600;
+function showMissionPhaseBanner(text){
+  const banner=typeof document!=="undefined"?$("mission-phase-banner"):null;
+  if(!banner) return;
+  clearTimeout(showMissionPhaseBanner.timer);
+  banner.textContent=text;
+  banner.classList.remove("is-on");
+  void banner.offsetWidth;
+  banner.classList.add("is-on");
+  if(typeof setTimeout==="function") showMissionPhaseBanner.timer=setTimeout(()=>banner.classList.remove("is-on"),MISSION_PHASE_BANNER_MS);
 }
 function handleMissionDeployClick(q,r){
   const m=game.mission;
@@ -1535,7 +1579,7 @@ function startMissionAfterDeployment(){
 // l'escouade rentre au camp.
 function retreatMissionExpedition(){
   const m=game.mission;
-  if(m?.phase!=="deploy"||!m.expeditionId||!game.campaign) return;
+  if(!["deploy","scout"].includes(m?.phase)||!m.expeditionId||!game.campaign) return;
   const result={...missionRules().outcome(m.contract,{victory:false}),retreat:true,mounts:[]};
   const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,bonuses:[]});
   m.over=true;m.winner="retreat";m.phase="player";m.deploySelected=null;
@@ -6297,9 +6341,6 @@ function initializeMissionUi(){
   $("mission-end-activation-btn").addEventListener("click",endMissionActivation);
   $("mission-auto-btn").addEventListener("click",autoResolveMission);
   $("mission-deploy-start-btn")?.addEventListener("click",startMissionAfterDeployment);
-  $("mission-retreat-btn")?.addEventListener("click",()=>{
-    if(typeof confirm!=="function"||confirm("Rebrousser chemin ? Le contrat est perdu et la renommée de la compagnie baisse, mais personne ne meurt.")) retreatMissionExpedition();
-  });
   $("mission-speed-btn")?.addEventListener("click",()=>{ game.missionFast=!game.missionFast; renderMission(); });
   $("mission-test-spells-btn").addEventListener("click",teachMissionTestSpells);
   $("mission-spells").addEventListener("click",event=>{
@@ -6339,6 +6380,42 @@ function initializeMissionUi(){
 
 function missionUnitById(id){ return missionUnits().find(unit=>String(unit.id)===String(id))||null; }
 
+// Le placement au glisser-déposer : pris sur un des nôtres, le pion suit la souris ; lâché sur une case libre de la
+// bande, il s'y pose (comme deux clics) ; ailleurs, il revient. Un simple clic le choisit, comme avant.
+function startMissionTokenDrag(event){
+  const m=game.mission;
+  if(!m||m.phase!=="deploy"||m.over) return false;
+  const token=event.target.closest?.(".mission-token.player");
+  const unit=token?missionUnitById(token.dataset.unitId):null;
+  if(!unit||!unit.alive||unit.offMap) return false;
+  missionView.tokenDrag={unit,token,x:event.clientX,y:event.clientY,moved:false};
+  missionView.dragged=false;
+  return true;
+}
+function moveMissionTokenDrag(event){
+  const drag=missionView.tokenDrag,dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<6) return;
+  if(!drag.moved){ drag.moved=true; hideMissionHover(); drag.token.classList.add("is-dragged"); game.mission.deploySelected=drag.unit; }
+  // Tout proportionnel : l'écart en pixels d'écran, ramené aux pixels de la carte (zoom de l'écran et de la vue).
+  const z=$("mission-map").parentElement.currentCSSZoom||1,s=missionView.scale||1;
+  drag.token.style.translate=`${dx/z/s}px ${dy/z/s}px`;
+  const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest?.(".hex-cell[data-hex-q]");
+  for(const el of document.querySelectorAll(".hex-cell.deploy-drop")) el.classList.remove("deploy-drop");
+  if(cell&&missionDeployCells(drag.unit).has(missionKey(Number(cell.dataset.hexQ),Number(cell.dataset.hexR)))) cell.classList.add("deploy-drop");
+}
+function dropMissionToken(event){
+  const drag=missionView.tokenDrag;
+  missionView.tokenDrag=null;
+  if(!drag.moved) return;
+  // Le clic qui suit le lâcher ne compte pas sur une case.
+  missionView.dragged=true;
+  const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest?.(".hex-cell[data-hex-q]");
+  const q=cell?Number(cell.dataset.hexQ):null,r=cell?Number(cell.dataset.hexR):null;
+  if(cell&&missionDeployCells(drag.unit).has(missionKey(q,r))){ drag.unit.q=q; drag.unit.r=r; }
+  game.mission.deploySelected=null;
+  renderMission();
+}
+
 function initializeMissionMapView(){
   const stage=$("mission-map").parentElement;
   // La place du plateau change (tiroirs, barre de sorts, fenêtre) : une carte encore cadrée se recadre.
@@ -6365,14 +6442,17 @@ function initializeMissionMapView(){
     if(cell) showMissionHover(Number(cell.dataset.hexQ),Number(cell.dataset.hexR));
   });
   stage.addEventListener("mouseleave",hideMissionHover);
-  // Glisser pour déplacer la carte ; au-delà de 6 px, le clic qui suit ne compte pas sur une case.
+  // Glisser pour déplacer la carte ; au-delà de 6 px, le clic qui suit ne compte pas sur une case. Au placement (Idan,
+  // 2026-12-04 : « On doit pouvoir faire du drag and drop sur nos mercenaires »), un des nôtres se prend et se pose.
   stage.addEventListener("pointerdown",event=>{
     if(event.button!==0&&event.button!==1) return;
+    if(event.button===0&&startMissionTokenDrag(event)) return;
     missionView.anim=null;
     missionView.drag={x:event.clientX,y:event.clientY,vx:missionView.x,vy:missionView.y};
     missionView.dragged=false;
   });
   window.addEventListener("pointermove",event=>{
+    if(missionView.tokenDrag){ moveMissionTokenDrag(event); return; }
     const drag=missionView.drag;
     if(!drag) return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
@@ -6388,7 +6468,10 @@ function initializeMissionMapView(){
     clampMissionView();
     applyMissionView();
   });
-  const release=()=>{ if(!missionView.drag) return; missionView.drag=null; stage.classList.remove("dragging"); };
+  const release=event=>{
+    if(missionView.tokenDrag){ dropMissionToken(event); return; }
+    if(!missionView.drag) return; missionView.drag=null; stage.classList.remove("dragging");
+  };
   window.addEventListener("pointerup",release);
   window.addEventListener("pointercancel",release);
   stage.addEventListener("click",event=>{

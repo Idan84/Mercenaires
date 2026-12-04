@@ -394,12 +394,28 @@ contact, non.
   succès : capturé**, avec son animal, il quitte le combat ; **victoire** : libéré **indemne** ; **défaite** : **mort**,
   son animal aussi. Parti seul et capturé : pas de combat, mission perdue. **Pas vu**, il cherche à son tour chaque
   ennemi, à 8 cases, à découvert : ceux qu'il voit **commencent le combat repérés** (il peut en manquer).
-- **Rapport et déploiement** : le combat s'ouvre sur **Déploiement · rapport de l'éclaireur** (la carte et les seuls
-  ennemis qu'il a vus). On place les nôtres sur la **bande de 4 cases** autour de la carte (ni décor infranchissable, ni
-  case prise), puis **Lancer le combat** (ennemis vus repérés ; nous jouons en premier) ou **Rebrousser chemin** :
-  contrat perdu (renommée de l'échec, −30), sans combat, sans mort, sans récompense ; au retour, ni prime, ni fatigue,
-  ni réputation (Idan, 2026-12-04 : « ils ont juste fait une rando ! »). Sans éclaireur, ou s'il est
-  capturé : déploiement au bord gauche.
+- **La séquence** (Idan, 2026-12-04 : « On envoi l'éclaireur. On ne voit pas encore la carte, on a un message qui dit
+  que vous mangez au coin du feu... Et on fait patienter 10 secondes le joueur. Marcel revient ( ou pas) et raconte.
+  "Ils sont 4 orcs sauvages...". La on décide d'y aller ou non. Si on y va, la carte s'affiche avec un gros message au
+  centre qui disparaît : phase de placement. On doit pouvoir faire du drag and drop sur nos mercenaires avec un bouton
+  vert. Ensuite le tour 1 commence » ; textes validés, `scout-dialogue.json`) :
+  1. **L'attente**, sur fond sombre, sans la carte : « Vous mangez au coin du feu en attendant {Prénom}… » ; à 5 s, « Un
+     craquement dans les fourrés. C'est {Prénom}. » ou « Le feu baisse. Toujours rien. » ; **10 s** en tout, sans
+     pouvoir passer.
+  2. **Son récit**, avec son portrait : une ouverture, ce qu'il a vu **regroupé par sorte d'ennemi**, sans leur niveau
+     (« Ils sont sept : trois lanciers gobelins, deux frondeurs gobelins, un assassin gobelin et leur chef. ») — le
+     nombre en lettres jusqu'à douze —, puis une fin **toujours vague** (« Il y en a peut-être d'autres. ») : on ne doit
+     pas deviner s'il a tout vu (`game-core/scout-report.js`). **Capturé** : « {Prénom} ne reviendra pas ce soir. Ils
+     l'ont sûrement pris. Si vous gagnez, vous le retrouverez. »
+  3. **La décision** : **Y aller** ou **Rebrousser chemin** : contrat perdu (renommée de l'échec, −30), sans combat, sans
+     mort, sans récompense ; au retour, ni prime, ni fatigue, ni réputation (Idan, 2026-12-04 : « ils ont juste fait une
+     rando ! »). Parti seul et capturé : « Continuer », la mission est perdue.
+  4. **Y aller, revenu** : la carte s'affiche, le grand message **« Phase de placement »** apparaît au centre puis
+     s'efface ; on **glisse** les nôtres (ou on les clique, puis leur case) sur la **bande de 4 cases** autour de la carte
+     (ni décor infranchissable, ni case prise) ; les seuls ennemis qu'il a vus sont sur la carte, repérés. Le **bouton
+     vert « Lancer l'assaut »** : le tour 1, nous jouons en premier. **Y aller, capturé** : le combat tout de suite,
+     déploiement au bord gauche. Sans éclaireur : déploiement au bord gauche.
+  Aucune mission n'interdit l'éclaireur pour l'instant (Idan, 2026-12-04 : « ça sera plutôt en amont »).
 
 ## Décor (Idan, 2026-11-06)
 

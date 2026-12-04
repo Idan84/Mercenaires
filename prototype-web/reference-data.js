@@ -69,6 +69,7 @@ const REFERENCE_FILES = {
   dungeonDialogue: "dungeon-dialogue.json",
   memorial: "memorial.json",
   duelDialogue: "duel-dialogue.json",
+  scoutDialogue: "scout-dialogue.json",
   cellarDialogue: "cellar-dialogue.json",
   desertionDialogue: "desertion-dialogue.json",
   salaryReviewDialogue: "salary-review-dialogue.json",

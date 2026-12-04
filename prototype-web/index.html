@@ -363,6 +363,8 @@
           </div>
           <p class="mission-map-hint">Molette : zoom · glisser ou flèches : déplacer la carte</p>
           <div id="mission-turn-card" class="mission-turn-card" aria-live="polite"></div>
+          <!-- Le grand message de phase (Idan, 2026-12-04 : « un gros message au centre qui disparaît : phase de placement »). -->
+          <p id="mission-phase-banner" class="mission-phase-banner" aria-live="polite"></p>
           <div id="mission-hover-card" class="mission-hover-card hidden" aria-hidden="true"></div>
           <div id="mission-result" class="mission-result hidden">
             <div class="mission-result-head">
@@ -386,9 +388,9 @@
         <div id="mission-active-card" class="mission-active-card"></div>
         <div class="mission-command-main">
           <div class="mission-actions" id="mission-actions">
-            <!-- Déploiement (rapport de l'éclaireur, Idan 2026-11-09) : seulement ces deux-là. -->
-            <button id="mission-deploy-start-btn" class="primary deploy-only" title="Les hommes sont en place : le combat commence">Lancer le combat</button>
-            <button id="mission-retreat-btn" class="secondary deploy-only" title="Le contrat est perdu et la renommée baisse, mais personne ne meurt">Rebrousser chemin</button>
+            <!-- Déploiement (rapport de l'éclaireur, Idan 2026-11-09) : le bouton vert seulement (Idan, 2026-12-04 : « on doit
+                 pouvoir faire du drag and drop sur nos mercenaires avec un bouton vert » ; on a décidé d'y aller avant). -->
+            <button id="mission-deploy-start-btn" class="primary deploy-only mission-go-btn" title="Les hommes sont en place : le combat commence">Lancer l’assaut</button>
             <!-- Le Défi du capitaine (Idan, 2026-11-09) : le capitaine peut se rendre. -->
             <button id="mission-surrender-btn" class="secondary hidden" title="Le capitaine abandonne le duel.">Se rendre</button>
             <button id="mission-move-btn" class="secondary">Se déplacer</button>
@@ -429,6 +431,21 @@
       <button type="button" id="expedition-dialog-fight" class="primary" data-expedition-fight="">Commencer le combat</button>
       <button type="button" id="expedition-dialog-scout" class="secondary" data-expedition-scout="">Envoyer un éclaireur</button>
       <button type="button" class="secondary" data-expedition-later>Plus tard</button>
+    </div>
+  </dialog>
+
+  <!-- L'éclaireur (Idan, 2026-12-04 ; scout-ui.js) : on ne voit pas encore la carte. L'attente au coin du feu, dix
+       secondes ; son retour et son récit (ou son absence) ; puis « Y aller » ou « Rebrousser chemin ». Fond sombre en
+       attendant l'image. -->
+  <dialog id="scout-dialog" class="scout-dialog" aria-label="L’éclaireur">
+    <div class="scout-scene">
+      <p id="scout-wait" class="scout-line"></p>
+      <p id="scout-wait-2" class="scout-line" hidden></p>
+      <div id="scout-report" class="scout-report" hidden>
+        <span id="scout-portrait" class="scout-portrait"></span>
+        <div id="scout-words" class="scout-words"></div>
+      </div>
+      <div id="scout-choices" class="scout-choices" hidden></div>
     </div>
   </dialog>
 
@@ -707,6 +724,7 @@
   <script src="/core/names.js"></script>
   <script src="/core/creation.js"></script>
   <script src="/core/recruit-dialogue.js"></script>
+  <script src="/core/scout-report.js"></script>
   <script src="/core/item-card.js"></script>
   <script src="/core/equipment-effects.js"></script>
   <script src="/core/equipment-deals.js"></script>
@@ -757,6 +775,7 @@
   <script src="usurer-ui.js"></script>
   <script src="discussions-ui.js"></script>
   <script src="lieutenant-ui.js"></script>
+  <script src="scout-ui.js"></script>
   <script src="merchant-ui.js"></script>
   <script src="save-ui.js"></script>
   <script src="hud-bars.js"></script>

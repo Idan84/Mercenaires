@@ -48,10 +48,12 @@ function renderStewardPanel(panel=$("steward-panel")){
   const copy=stewardCopy().panel||{},steward=currentSteward();
   const company=game.campaign.company;
   // Les mercenaires à qui proposer le poste : sans intendant, ou pour remplacer Cruxor.
+  // En tête de l'Intendance, la petite carte d'avant ; dans Ma Compagnie, sa petite fiche (Idan, 2026-12-04).
+  const compact=panel===$("steward-panel")||typeof renderPostHolder!=="function";
   const picks=()=>company.roster.filter(m=>m.id!==company.captainId&&!(company.lieutenantIds||[]).includes(m.id)&&m.id!==company.medicId&&!MercenairesCampPosts.postOf(game.campaign,m)).map(m=>{
     // Recruté aujourd'hui : un poste attend le lendemain matin (Idan, 2026-11-02).
     const arriving=Number(m.contract?.joinDay)>game.campaign.day;
-    return `<button type="button" class="steward-pick" data-steward-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:""}>
+    return `<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick" data-steward-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:""}>
       ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b></button>`;
   }).join("");
   const appoint=list=>list?`<details class="steward-offer"><summary class="talk-offer-btn" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</summary><div class="steward-picks">${list}</div></details>`:"";
@@ -68,8 +70,12 @@ function renderStewardPanel(panel=$("steward-panel")){
   if(steward){
     const skill=Math.round(Number(steward.skills?.camp?.Intendance)||0),days=stewardRules().daysAsSteward(game.campaign);
     const detail=`Intendance ${fmt(skill)} · ${stewardFill(days?copy.since:copy.since_today,steward,{jours:stewardDays(days)})}`;
+    if(!compact){
+      panel.innerHTML=renderPostHolder(steward,{title:stewardFill(copy.steward_title,steward),detail,action:`<button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>`});
+      return;
+    }
     panel.innerHTML=`<div class="steward-card" title="${esc(detail)}">
-      <button type="button" class="steward-face" data-character-id="${esc(steward.id)}" aria-label="Voir la fiche de ${esc(steward.name)}">${renderAvatar(steward,{variant:"compact",kind:"portrait"})}</button>
+      <button type="button" class="steward-face" data-character-id="${esc(steward.id)}" data-merc-hover="${esc(steward.id)}" aria-label="Voir la fiche de ${esc(steward.name)}">${renderAvatar(steward,{variant:"compact",kind:"portrait"})}</button>
       <div class="steward-info"><small>${esc(stewardFill(copy.steward_title,steward))}</small><strong>${esc(steward.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>
     </div>`;

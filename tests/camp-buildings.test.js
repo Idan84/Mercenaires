@@ -187,7 +187,9 @@ assert.match(js,/\?renderMercMini\(m,\{state:state\(e\)\}\)/);
   const cardJs=fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8");
   const card=new Function("esc","renderReputationStars","renderAvatar",cardJs+"\nreturn {renderMercMini,renderMercMinis};")(esc,()=>"<stars>",m=>`<avatar ${m.id}>`);
   const html=card.renderMercMini({id:7,name:"Vark Sangnoir"},{state:{kind:"ready",label:"+115 XP"}});
-  assert.match(html,/<div class="merc-mini" data-merc-hover="7">\s*<span class="merc-mini-portrait"><avatar 7><\/span>\s*<button type="button" class="merc-mini-name" data-character-id="7" title="Voir la fiche">Vark Sangnoir<\/button>\s*<stars><span class="merc-mini-state merc-mini-state--ready">\+115 XP<\/span>/);
+  // Toute la fiche s'ouvre au clic vers la fiche complète (Idan, 2026-12-04 : « Au click on doit pouvoir aller sur la
+  // fiche complète »).
+  assert.match(html,/<div class="merc-mini" data-merc-hover="7" data-character-id="7">\s*<span class="merc-mini-portrait"><avatar 7><\/span>\s*<button type="button" class="merc-mini-name" data-character-id="7" title="Voir la fiche complète">Vark Sangnoir<\/button>\s*<stars><span class="merc-mini-state merc-mini-state--ready">\+115 XP<\/span>/);
   assert.equal(card.renderMercMinis([]),"");
   assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8"),/<script src="full-sheet-ui\.js"><\/script>\s*<script src="merc-card-ui\.js"><\/script>/);
 }

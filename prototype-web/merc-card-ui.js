@@ -28,6 +28,12 @@ function renderMercChip(c){
   const portrait=typeof renderAvatar==="function"?renderAvatar(c,{variant:"compact",kind:"portrait"}):"";
   return `<span class="merc-chip" data-merc-hover="${esc(c.id)}" data-character-id="${esc(c.id)}" title="Voir la fiche complète"><span class="merc-chip-portrait">${portrait}</span><b>${esc(c.name)}</b></span>`;
 }
+// Le titulaire d'un poste (intendant, médecin, directeur, maîtres) ou un lieutenant : sa petite fiche, son titre au
+// cartouche (le détail au survol du cartouche), ses actions en boutons capitaine. En tête de l'Intendance, l'intendant
+// garde sa petite carte d'avant (Idan, 2026-10-31 : « l'essentiel au premier coup d'œil »), avec la fiche au survol.
+function renderPostHolder(m,{title="",detail="",action="",extra=""}={}){
+  return renderMercTile(m,{state:{kind:"ready",label:title,title:detail},extra,actions:action.replace(/class="talk-offer-btn"/g,'class="cap-btn"')});
+}
 // La petite fiche et, dessous, ce qu'on peut faire de lui : des boutons capitaine (Idan, 2026-12-04 : « Je te laisse faire
 // au mieux avec des boutons capitaines ! » ; styles.css, .cap-btn). extra : une ligne de plus (son professeur…).
 function renderMercTile(c,{state=null,actions="",extra=""}={}){

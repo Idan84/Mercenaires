@@ -2185,7 +2185,7 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .merc-mini:hover .avatar-frame{filter:brightness(1.1)}
 /* La petite fiche et ses actions (Idan, 2026-12-04 : « avec des boutons capitaines ») : le bouton de la création du
    capitaine en petit (velours brun, rouge au survol ; coins jamais déformés : border-image, comme .talk-options). */
-.merc-tile{display:grid;justify-items:center;align-content:start;gap:8px;width:132px;padding:8px 6px 10px;border:1px solid #7a5c3c55;border-radius:8px;background:rgba(20,14,10,.35)}
+.merc-tile{display:grid;justify-items:center;align-content:start;gap:8px;width:156px;padding:8px 6px 10px;border:1px solid #7a5c3c55;border-radius:8px;background:rgba(20,14,10,.35)}
 .merc-tile .merc-mini{width:100%}
 .merc-tile-extra{color:#c2b29e;font:12px/1.25 Georgia,serif;text-align:center}
 .merc-tile-actions{display:grid;gap:12px;justify-items:center;width:100%;padding-top:4px}
@@ -3435,6 +3435,7 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .day-news-faces{display:flex;align-items:center}
 .day-news-face .avatar-frame{width:34px;height:34px;margin:0 0 0 -6px;border:2px solid #2e231c;border-radius:50%}
 .day-news-face:first-child .avatar-frame{margin-left:0}
+.day-news-face[data-character-id]{cursor:pointer}
 .day-news-more{margin-left:4px;color:#bb9a6e;font:700 12px system-ui,sans-serif}
 .day-news-go{padding:6px 12px;border:1px solid #c9a461;border-radius:8px;background:linear-gradient(180deg,#64492e,#3b2a1b);color:#ffe1ac;font:700 13px Georgia,serif;cursor:pointer}
 .day-news-go:hover,.day-news-go:focus-visible{border-color:#ffe1ac;outline:none}

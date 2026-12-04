@@ -19,7 +19,7 @@ function studyLearnMenu(item){
   const members=[...company.roster].sort((a,b)=>(b.id===company.captainId)-(a.id===company.captainId));
   const rows=members.map(m=>{
     const captain=m.id===company.captainId;
-    const head=`<div class="deal-member"><b>${esc(m.name)}${captain?" · capitaine":""}</b>`;
+    const head=`<div class="deal-member"><b data-merc-hover="${esc(m.id)}">${esc(m.name)}${captain?" · capitaine":""}</b>`;
     // Perfectionner (Idan, 2026-11-02) : il connaît déjà le sort ; une journée à l'École, sans test.
     if((m.spells||[]).some(s=>s.code===spell?.code)){
       const perfect=rules.canPerfect(game.campaign,m,item);

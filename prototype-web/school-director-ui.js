@@ -71,6 +71,11 @@ function renderSchoolDirectorPanel(post="director",panel=$(CAMP_POST_PANELS[post
     const skill=post==="director"?directorFill(copy.school,director,{ecole:directorSchoolText(director)}):postSkillText(post,director);
     const detail=[skill,directorFill(days?copy.since:copy.since_today,director,{jours:stewardDays(days)})].join(" · ");
     const title=post==="director"?copy.director_title:copy.title;
+    // Sa petite fiche, son titre au cartouche, « Lui retirer le poste » en bouton capitaine (Idan, 2026-12-04).
+    if(typeof renderPostHolder==="function"){
+      panel.innerHTML=renderPostHolder(director,{title:directorFill(title,director),detail,action:`<button type="button" class="talk-offer-btn"${postAttr} data-director-recall>${esc(copy.recall||"")}</button>`});
+      return;
+    }
     panel.innerHTML=`<div class="steward-card director-card" title="${esc(detail)}">
       <button type="button" class="steward-face" data-character-id="${esc(director.id)}" aria-label="Voir la fiche de ${esc(director.name)}">${renderAvatar(director,{variant:"compact",kind:"portrait"})}</button>
       <div class="steward-info"><small>${esc(directorFill(title,director))}</small><strong>${esc(director.name)}</strong></div>
@@ -89,7 +94,7 @@ function renderSchoolDirectorPanel(post="director",panel=$(CAMP_POST_PANELS[post
       &&!lieutenants.includes(m.id)&&!MercenairesCampPosts.postOf(c,m)&&!rules.expeditionOf(c,m.id))
     .sort((a,b)=>postSkillValue(post,b)-postSkillValue(post,a)).map(m=>{
       const school=postSkillText(post,m),arriving=Number(m.contract?.joinDay)>c.day;
-      return `<button type="button" class="steward-pick"${postAttr} data-director-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:` title="${esc(school)}"`}>
+      return `<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick"${postAttr} data-director-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:` title="${esc(school)}"`}>
         ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>${esc(post==="director"?school:fmt(postSkillValue(post,m)))}</small></button>`;
     }).join("");
   panel.innerHTML=picks?`<details class="steward-offer"><summary class="talk-offer-btn" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";

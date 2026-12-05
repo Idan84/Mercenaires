@@ -1436,12 +1436,8 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
   };
   $("expedition-dialog")?.close?.();
   missionLog(offer.name+" : "+(offer.place?.le||"le "+offer.campName.toLocaleLowerCase("fr")+" de "+offer.fields.lieu)+". Votre équipe a l’initiative.","turn");
-  // Une chasse (Idan, 2026-11-07) : les bêtes, en nombre.
-  const beast=offer.camp?.beast;
-  // Le nom des bêtes : celui de la chasse (les chiens sauvages), sinon celui de leur fiche (mounts.json).
-  const beastLabel=beast?String(beast.name||(typeof missionRules==="function"?missionRules().mountSheet(beast.code)?.nom:"")||beast.code).toLocaleLowerCase("fr"):"";
-  missionLog(beast?"Sur place : "+enemies.length+" "+(enemies.length>1?(beast.plural||beastLabel+"s").toLocaleLowerCase("fr"):beastLabel)+"."
-    :"Dans le camp : "+enemies.map(u=>u.character.name).join(", ")+".");
+  // Le journal ne dit plus qui est dans le camp, ni combien de bêtes (Idan, 2026-12-05 : « Oui, retire la liste ») : on
+  // l'apprend par l'éclaireur ou en les voyant.
   logMissionFatigue(players);
   deployMissionCompanions();
   // L'éclaireur (Idan, 2026-11-09) : avant le combat, sur le terrain déjà posé. Puis (Idan, 2026-12-04 : « On ne voit pas
@@ -1504,8 +1500,10 @@ function resolveMissionScouting(scout){
     const roll=out.capture[out.capture.length-1];
     missionLog(name+" part en éclaireur"+(animals.length?" avec "+animals.map(u=>u.character.name).join(" et "):"")+" et ne revient pas : l’ennemi l’a repéré ("
       +missionPercent(roll.p)+", jet "+String(roll.roll).replace(".",",")+"). Prisonnier : vous le récupérerez indemne si vous gagnez ; sinon, il est perdu.","bad");
+  // Toujours « il y en a peut-être d'autres » (Idan, 2026-12-05 : « rends la phrase vague ») : on ne doit pas deviner s'il
+  // a tout vu.
   }else missionLog(name+" revient de son repérage sans avoir été vu : il a repéré "+out.spotted.length+" ennemi"+(out.spotted.length>1?"s":"")
-    +(out.spotted.length<foes.length?" (il y en a peut-être d’autres)":"")+".","info");
+    +" (il y en a peut-être d’autres).","info");
   return out;
 }
 function revealMissionScouted(scouting){

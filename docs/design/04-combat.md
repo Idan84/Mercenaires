@@ -377,7 +377,9 @@ contact, non.
 - **Exemples** : Perception 62 contre Discrétion 30 : 95 % à 3 comme à 8 cases ; Perception 43 : 60 % à 12 cases ;
   Perception 60 contre Discrétion 100 à 5 cases : 1,3 %.
 - **Brouillard de guerre** : un ennemi camouflé **n'apparaît nulle part** (carte, liste, ordre d'initiative ; le journal
-  dit « Un ennemi invisible », sans ses déplacements). Qui entre dans sa case **tombe nez à nez** avec lui : il
+  dit « Un ennemi invisible », sans ses déplacements). Le journal ne liste pas le camp au début du combat, ni le nombre de
+  bêtes d'une chasse, et le retour de l'éclaireur y dit toujours « il y en a peut-être d'autres » (Idan, 2026-12-05 :
+  « retire la liste et rends la phrase vague »). Qui entre dans sa case **tombe nez à nez** avec lui : il
   s'arrête, l'ennemi est repéré, les deux camps donnent l'alerte.
 - **IA aveugle** (Idan, 2026-11-09) : au début du combat, la moitié des ennemis font des **rondes** (2 pas par tour au
   plus, à 3 cases au plus de leur poste), les autres montent la **garde** sans bouger. Un ennemi **donne l'alerte**

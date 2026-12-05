@@ -126,6 +126,9 @@ for(const u of m.enemies) u.camouflaged=true;
 api.revealMissionScouted({spotted:[m.enemies[1]]});
 assert.deepEqual(m.enemies.map(u=>u.camouflaged),[true,false,true],"seuls les ennemis vus sont repérés");
 assert.ok(logged(/revient de son repérage sans avoir été vu : il a repéré 0 ennemi \(il y en a peut-être d’autres\)/));
+// Toujours vague, même s'il les a tous vus ; et le journal ne liste plus le camp (Idan, 2026-12-05).
+assert.match(mission,/\+" \(il y en a peut-être d’autres\)\.","info"\);/);
+assert.doesNotMatch(mission,/Dans le camp : |"Sur place : "/);
 
 // 3. Le combat d'expédition : l'éclaireur avant le camouflage, les ennemis vus révélés après ; le choix après les jours de
 // marche (fenêtre « Escouade sur place »), pas à la Taverne.

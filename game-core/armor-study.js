@@ -22,7 +22,7 @@
 //   Réussi : il a l'aptitude (pour une armure, ce port et ceux d'en dessous).
 // - Le faire sortir avant la fin : rien n'est acquis.
 // - Affinité avec le capitaine, comme pour un sort : +5 à l'entrée, −2 s'il refuse, +10 quand il sait, −10 si on le fait
-//   sortir. Le maître du bâtiment gagne 5 XP de Transmission du savoir par élève et par jour.
+//   sortir. Le maître du bâtiment gagne 20 XP de Transmission du savoir par élève et par jour.
 // Constantes : spell_study.* (les mêmes que pour un sort), armor_study.daily.*, poison_study.daily.*.
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
@@ -97,7 +97,7 @@
       stewardSkill:k("equipment_deal.steward_skill_weight",0.2),stewardAffinity:k("equipment_deal.steward_affinity_weight",0.25),
       dailyCenter:k("spell_study.daily.center",100),dailySlope:k("spell_study.daily.slope",20),
       roomBonus:k("spell_study.daily.room_bonus",0.1),dailyMax:k("spell_study.daily.max",95),
-      masterDivisor:RULE.divisor,masterXp:k("school.training.director_transmission_xp",5),
+      masterDivisor:RULE.divisor,masterXp:k("school.training.director_transmission_xp",20),
       affinity:{accept:k("spell_study.affinity.accept",5),refuse:k("spell_study.affinity.refuse",-2),
         learned:k("spell_study.affinity.learned",10),stopped:k("spell_study.affinity.stopped",-10)}
     };

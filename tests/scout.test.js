@@ -65,7 +65,8 @@ const mission=read("mission.js");
 const api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd","MercenairesMagic",
   mission+"\nreturn {makeMissionUnit,sortMissionInitiative,resolveMissionScouting,revealMissionScouted,startMissionCamouflage,"
   +"resolveMissionAftermath,checkMissionEnd,setMissionMapSize,missionDeployBand,missionDeployCells,startMissionDeployment,"
-  +"handleMissionHexClick,targetableMissionCells,startMissionAfterDeployment,retreatMissionExpedition,missionKey};")
+  +"handleMissionHexClick,targetableMissionCells,startMissionAfterDeployment,retreatMissionExpedition,missionKey,goAfterScouting,"
+  +"missionScoutBeast};")
   .call(null,game,$,v=>String(v??""),v=>String(Math.round(Number(v)||0)),()=>"",()=>engine,Progression,MissionEnd,Magic);
 function newMission(){
   const squad=[2,3,4].map(id=>generator.createMercenary({id,captain}));
@@ -125,12 +126,17 @@ for(const u of m.enemies) u.camouflaged=true;
 api.revealMissionScouted({spotted:[m.enemies[1]]});
 assert.deepEqual(m.enemies.map(u=>u.camouflaged),[true,false,true],"seuls les ennemis vus sont repérés");
 assert.ok(logged(/revient de son repérage sans avoir été vu : il a repéré 0 ennemi \(il y en a peut-être d’autres\)/));
+// Toujours vague, même s'il les a tous vus ; et le journal ne liste plus le camp (Idan, 2026-12-05).
+assert.match(mission,/\+" \(il y en a peut-être d’autres\)\.","info"\);/);
+assert.doesNotMatch(mission,/Dans le camp : |"Sur place : "/);
 
 // 3. Le combat d'expédition : l'éclaireur avant le camouflage, les ennemis vus révélés après ; le choix après les jours de
 // marche (fenêtre « Escouade sur place »), pas à la Taverne.
+// Puis (Idan, 2026-12-04) : on ne voit pas encore la carte ; la séquence du coin du feu (scout-ui.js), la décision ensuite.
 const start=mission.slice(mission.indexOf("function startExpeditionCombat("),mission.indexOf("function resolveMissionScouting("));
-assert.match(start,/const scouting=scout\?resolveMissionScouting\(scout\):null;\n[^\n]*\n  if\(scouting\?\.captured&&!livingMissionUnits\("player"\)\.length&&checkMissionEnd\(\)\)\{ renderMission\(\); return; \}\n[^\n]*\n  if\(scouting&&!scouting\.captured\)\{ startMissionDeployment\(scouting\); return; \}\n  startMissionCamouflage\(\);\n  selectNextMissionPlayer\(\);/,
-  "parti seul et capturé : la mission est perdue ; revenu : le déploiement ; sans éclaireur (ou capturé) : comme avant");
+assert.match(start,/const scouting=scout\?resolveMissionScouting\(scout\):null;\n  if\(scouting&&typeof openScoutSequence==="function"\)\{\n    game\.mission\.phase="scout";\n    openScoutSequence\(scout\.character,scouting,\{beast:missionScoutBeast\(offer\)\}\);\n    return;\n  \}\n  showMissionPanel\(\);/,
+  "l'éclaireur parti : la carte attend la fin de son récit");
+assert.ok(start.indexOf("showMissionPanel();")>start.indexOf("resolveMissionScouting(scout)"),"la carte s'affiche après le récit");
 const ui=read("contract-ui.js"),html=read("index.html");
 assert.match(html,/id="expedition-dialog-scout"[^>]*data-expedition-scout=""[^>]*>Envoyer un éclaireur</);
 assert.match(html,/id="expedition-scout-list"/);
@@ -164,7 +170,7 @@ assert.notDeepEqual([d1.q,d1.r],[center.q,center.r],"pas au milieu de la carte")
 const far=at(34,22);
 api.handleMissionHexClick(far.q,far.r);
 assert.deepEqual([d1.q,d1.r,m.deploySelected],[far.q,far.r,null],"posé de l'autre côté de la carte, sur la bande");
-assert.ok(logged(/Déploiement : cliquez un de vos hommes/));
+assert.ok(logged(/Déploiement : glissez vos hommes sur la bande de 4 cases autour de la carte, puis lancez l’assaut\./));
 force=0.999;
 api.startMissionAfterDeployment();
 force=null;
@@ -188,8 +194,78 @@ game.campaign=null;
 const retreatLine=m.log.map(x=>x.message).find(t=>/rebrousse chemin/.test(t));
 assert.equal(retreatLine,"L’escouade rebrousse chemin : le contrat est perdu, sans combat ni mort, et la renommée de la compagnie baisse (-30). Retour au camp dans 3 jours.");
 assert.ok(!m.aftermath,"personne ne passe la fin de mission : ni mort, ni blessure");
+// Rebrousser chemin depuis le récit de l'éclaireur (la carte pas encore affichée).
+m=newMission();
+m.phase="scout";
+calls.length=0;
+game.campaign={company:{captainId:1}};
+Object.assign(m,{expeditionId:"exp-2",contract:{distance:2}});
+api.retreatMissionExpedition();
+assert.deepEqual([calls.length,calls[0]?.id,game.mission],[1,"exp-2",null],"rebrousser chemin depuis le récit");
+game.campaign=null;
+// Y aller : revenu, la phase de placement ; capturé (les autres restent), le combat tout de suite.
+m=newMission();
+m.players.forEach((u,i)=>place(u,1,10+i));
+m.enemies.forEach((u,i)=>place(u,17+i,12));
+m.phase="scout";
+api.goAfterScouting({captured:false,spotted:[m.enemies[1]]});
+assert.equal(m.phase,"deploy");
+assert.deepEqual(m.enemies.map(u=>u.camouflaged),[true,false,true]);
+m=newMission();
+m.phase="scout";
+force=0.999;
+api.goAfterScouting({captured:true,spotted:[]});
+force=null;
+assert.equal(m.phase,"player","capturé : le combat tout de suite, sans placement");
+assert.ok(m.activeUnit&&m.activeUnit.team==="player");
+api.goAfterScouting({captured:false,spotted:[]});
+assert.equal(m.phase,"player","une seule fois");
+// La bête d'une chasse, pour son récit.
+assert.deepEqual(api.missionScoutBeast({camp:{beast:{code:"x",name:"Chien sauvage",plural:"chiens sauvages"}}}),{name:"Chien sauvage",plural:"chiens sauvages"});
+assert.equal(api.missionScoutBeast({camp:{enemies:[]}}),null);
 const html2=read("index.html");
-assert.match(html2,/id="mission-deploy-start-btn" class="primary deploy-only"[^>]*>Lancer le combat</);
-assert.match(html2,/id="mission-retreat-btn" class="secondary deploy-only"[^>]*>Rebrousser chemin</);
+assert.match(html2,/id="mission-deploy-start-btn" class="primary deploy-only mission-go-btn"[^>]*>Lancer l’assaut</,"le bouton vert");
+assert.doesNotMatch(html2,/id="mission-retreat-btn"/,"on a décidé d'y aller avant le placement");
+assert.match(html2,/<dialog id="scout-dialog" class="scout-dialog"/);
+assert.match(html2,/<p id="mission-phase-banner" class="mission-phase-banner"/);
+assert.ok(html2.indexOf('<script src="scout-ui.js">')>html2.indexOf('<script src="mission.js">'));
+
+// 5. La séquence du coin du feu (scout-ui.js) : dix secondes sans pouvoir passer ; la seconde ligne à cinq ; puis son
+// récit et la décision.
+{
+  const timers=[];
+  const els={};
+  const el=()=>({textContent:"",innerHTML:"",hidden:false,open:false,classList:{add(){},remove(){}},showModal(){ this.open=true; },close(){ this.open=false; },addEventListener(){}});
+  const $$=id=>els[id]||(els[id]=el());
+  let went=null;
+  const ui=new Function("game","$","esc","renderAvatar","MercenairesScoutReport","goAfterScouting","retreatMissionExpedition","livingMissionUnits","setTimeout","clearTimeout",
+    read("scout-ui.js")+"\nreturn {openScoutSequence,scoutChoice,SCOUT_WAIT};")
+    .call(null,{referenceData:{...reference,scoutDialogue:JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference","scout-dialogue.json"),"utf8"))}},
+      $$,v=>String(v??""),()=>"<img>",require("../game-core/scout-report.js"),s=>{ went=s; },()=>{ went="back"; },()=>[1],
+      (fn,ms)=>{ timers.push({fn,ms}); return timers.length; },()=>{});
+  const scouting={captured:false,spotted:[]};
+  ui.openScoutSequence({name:"Marcel",sex:"Homme"},scouting);
+  assert.equal(els["scout-dialog"].open,true);
+  assert.equal(els["scout-wait"].textContent,"Vous mangez au coin du feu en attendant Marcel…");
+  assert.deepEqual(timers.map(t=>t.ms),[5000,10000],"dix secondes, la seconde ligne à cinq");
+  assert.equal(ui.SCOUT_WAIT.total,10000);
+  timers[0].fn();
+  assert.equal(els["scout-wait-2"].hidden,false);
+  assert.equal(els["scout-wait-2"].textContent,"Un craquement dans les fourrés. C’est Marcel.");
+  timers[1].fn();
+  assert.match(els["scout-words"].innerHTML,/Je n’ai vu personne/);
+  assert.match(els["scout-choices"].innerHTML,/data-scout-choice="go">Y aller<.*data-scout-choice="back">Rebrousser chemin</);
+  ui.scoutChoice("go");
+  assert.equal(went,scouting,"y aller");
+  assert.equal(els["scout-dialog"].open,false);
+  // Capturé : son absence.
+  timers.length=0;
+  ui.openScoutSequence({name:"Jeanne",sex:"Femme"},{captured:true,spotted:[]});
+  timers[0].fn(); timers[1].fn();
+  assert.equal(els["scout-wait-2"].textContent,"Le feu baisse. Toujours rien.");
+  assert.match(els["scout-words"].innerHTML,/Jeanne ne reviendra pas ce soir\. Ils l’ont sûrement prise\./);
+  ui.scoutChoice("back");
+  assert.equal(went,"back");
+}
 
 console.log("Éclaireur : capture rare, prisonnier libéré ou perdu, ennemis vus repérés, choix après la marche — OK");

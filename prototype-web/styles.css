@@ -621,6 +621,60 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-command{flex:none;display:flex;align-items:center;gap:12px;padding:7px 10px;border:1px solid #7a5c3c;border-radius:12px;
   background:linear-gradient(180deg,rgba(255,214,150,.05),transparent 45%),linear-gradient(180deg,#3b2a1b,#15100c);box-shadow:inset 0 1px #ffe4a826}
 .mission-active-card{flex:0 0 268px;display:flex;align-items:center;gap:10px;min-width:0;min-height:64px}
+/* La fenêtre de tour (Idan, 2026-12-04 : « Mets moi ça au centre en gros au milieu comme une fenêtre Pop Up avec une
+   petite animation ça arrive de la gauche très rapidement. Ça se fige au centre. Ça repart à droite ») : la fiche pop-up
+   de la charte au centre de la carte ; elle ne bloque pas les clics. Les durées viennent de mission.js (--tc-in, --tc-out). */
+.mission-turn-card{--encre:#2c1b10;--encre-2:#64492e;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;position:absolute;z-index:24;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.mission-turn-pop{grid-area:1/1;filter:drop-shadow(14px 18px 22px rgba(0,0,0,.55))}
+.mission-turn-pop.is-in{animation:mission-turn-in var(--tc-in,.2s) cubic-bezier(.15,.85,.3,1) both}
+.mission-turn-pop.is-out{animation:mission-turn-out var(--tc-out,.22s) cubic-bezier(.6,0,.85,.4) both}
+@keyframes mission-turn-in{from{opacity:.4;translate:-120vw 0}to{opacity:1;translate:0 0}}
+@keyframes mission-turn-out{from{opacity:1;translate:0 0}to{opacity:.4;translate:120vw 0}}
+@media (prefers-reduced-motion:reduce){.mission-turn-pop.is-in,.mission-turn-pop.is-out{animation:none}.mission-turn-pop.is-out{opacity:0}}
+/* Sa page : « Tour de … » en titre, la fente, ses PV et son mana, son arme et son mouvement, ses états. */
+.hc-page.mission-turn-page{align-content:center;justify-items:stretch;gap:14px;text-align:center}
+.mission-turn-title{margin:0;font:700 30px/1.15 var(--police-titre);letter-spacing:.06em;text-transform:uppercase;color:var(--encre);text-wrap:balance}
+.mission-turn-pop.enemy .mission-turn-title{color:#7a2414}
+.mission-turn-page .hc-fente--h{justify-self:stretch;margin:0 24px}
+.mission-turn-page .mission-meter{height:20px;margin:0 24px}
+.mission-turn-page .mission-meter em{font-size:13px}
+.mission-turn-line{margin:0;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
+.mission-turn-tags{margin:0;font:italic 600 17px/1.2 var(--police-texte);color:#7a2414}
+/* Sans fiche pop-up (une bête) : son portrait rond et la même page. */
+.mission-turn-plain{display:flex;align-items:stretch;gap:0;width:640px;height:260px;border:1px solid #8a6a40;border-radius:12px;overflow:hidden;background:#15100c}
+.mission-turn-plain-portrait{flex:none;display:grid;place-items:center;width:240px}
+.mission-turn-plain-portrait > *{width:190px;height:190px;border-radius:50%;overflow:hidden}
+.mission-turn-plain .hc-page{position:relative;inset:auto;flex:1}
+/* L'ennemi caché : un point d'interrogation à la place du portrait, rien d'autre. */
+.mission-turn-plain-portrait b{display:grid;place-items:center;width:190px;height:190px;border:3px solid #d4523c;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2a1d14,#0b0806);color:#c9a45c;font:700 110px/1 var(--police-titre);text-shadow:0 2px 6px #000}
+/* Le grand message de phase (Idan, 2026-12-04 : « un gros message au centre qui disparaît : phase de placement ») : il
+   grossit un peu en apparaissant, reste, puis s'efface ; il ne bloque pas les clics. */
+.mission-phase-banner{position:absolute;z-index:23;left:50%;top:50%;margin:0;padding:18px 54px;border-block:2px solid rgba(240,192,80,.7);background:linear-gradient(90deg,transparent,rgba(12,9,6,.82) 18%,rgba(12,9,6,.82) 82%,transparent);color:#f0d395;font:700 46px/1.1 "Cinzel",Georgia,serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;white-space:nowrap;text-shadow:0 2px 8px #000;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.92)}
+.mission-phase-banner.is-on{animation:mission-phase-banner 2.6s ease-out both}
+@keyframes mission-phase-banner{0%{opacity:0;transform:translate(-50%,-50%) scale(.92)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.mission-phase-banner.is-on{animation:none;opacity:0}}
+/* Le placement au glisser-déposer : le pion pris suit la souris, la case visée s'éclaire. */
+.mission-token.is-dragged{z-index:30;pointer-events:none;opacity:.85;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.hex-cell.deploy-drop{outline:3px solid #8fd47d;outline-offset:-3px}
+/* L'éclaireur (Idan, 2026-12-04 ; scout-ui.js) : fond sombre en attendant l'image ; l'attente au coin du feu, puis son
+   récit ou son absence, puis la décision. */
+.scout-dialog{width:min(980px,calc(92 * var(--vw)));max-width:none;padding:0;border:0;background:transparent;color:#eadcbc;overflow:visible}
+.scout-dialog:focus,.scout-dialog:focus-visible{outline:none}
+.scout-dialog::backdrop{background:radial-gradient(ellipse at 50% 60%,#2a1a0e 0%,#0b0806 55%,#050403 100%)}
+.scout-dialog [hidden]{display:none}
+.scout-scene{display:grid;justify-items:center;gap:26px;padding:30px 20px;text-align:center}
+.scout-line{margin:0;max-width:820px;font:italic 500 30px/1.35 "EB Garamond",Georgia,serif;color:#e6d3ae;text-shadow:0 2px 6px #000;animation:scout-fade 1.2s ease-out both}
+.scout-dialog.is-told .scout-line{opacity:.5;font-size:22px;animation:none}
+.scout-report{display:flex;align-items:center;gap:28px;text-align:left;animation:scout-fade .9s ease-out both}
+.scout-portrait{flex:none;width:190px;height:190px;overflow:hidden;border:3px solid #b58a45;border-radius:50%;background:#15100c;box-shadow:0 10px 30px #000a}
+.scout-portrait .avatar-frame{width:100%;height:100%;border:0;border-radius:50%}
+.scout-words{display:grid;gap:12px;max-width:640px}
+.scout-words p{margin:0;font:500 25px/1.35 "EB Garamond",Georgia,serif;color:#f2e4c4;text-shadow:0 2px 6px #000}
+.scout-words .scout-said{font-style:italic}
+.scout-choices{display:flex;gap:18px;animation:scout-fade .6s ease-out both}
+.scout-choices .cap-btn{min-width:220px;min-height:52px;font-size:20px}
+@keyframes scout-fade{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.scout-line,.scout-report,.scout-choices{animation:none}}
 .mission-active-portrait{flex:none;width:60px;height:60px;overflow:hidden;border:3px solid #f0c050;border-radius:50%;background:#15100c;box-shadow:0 0 12px #f0c05066}
 .mission-active-portrait .avatar-frame--battle{border-radius:50%}
 .mission-active-copy{flex:1;display:grid;gap:3px;min-width:0}
@@ -648,7 +702,8 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 #mission-auto-btn{margin-left:auto}
 /* Déploiement (rapport de l'éclaireur) : seulement « Lancer le combat » et « Rebrousser chemin ». */
 .mission-actions:not(.deploying) .deploy-only,.mission-actions.deploying>button:not(.deploy-only){display:none}
-#mission-deploy-start-btn{border-color:#d0805a;background:linear-gradient(180deg,#9a3a2c,#5a1f16);color:#f4e5c7;--mission-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E")}
+/* Le bouton vert du placement (Idan, 2026-12-04 : « avec un bouton vert »). */
+#mission-deploy-start-btn{border-color:#7fcf6c;background:linear-gradient(180deg,#4f9a44,#2f6a2a);color:#f3ffe9;box-shadow:0 0 12px rgba(111,200,90,.35),inset 0 1px rgba(220,255,200,.2);--mission-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E")}
 #mission-retreat-btn{--mission-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 5 3 12l7 7M3 12h18'/%3E%3C/svg%3E")}
 /* « Se rendre » (le Défi du capitaine) : le drapeau blanc. */
 #mission-surrender-btn{--mission-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h12l-3 4 3 4H5'/%3E%3C/svg%3E")}

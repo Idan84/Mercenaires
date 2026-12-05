@@ -106,6 +106,10 @@
       const list=camp_[COURSE.key];
       for(let i=list.length-1;i>=0;i--){
         const e=list[i];
+        // Nommé à un poste (intendant, médecin, directeur, maîtres) : il quitte sa corvée, pas de corvée pour eux
+        // (11-camp, Cabane du bûcheron).
+        const m=camp.offField?memberOf(state,e.id):null;
+        if(m&&camp.offField(state,m)){ list.splice(i,1); continue; }
         if(e.startDay!=null) continue;
         if(!(Number(e.day)>=state.day)){ list.splice(i,1); continue; }
         list[i]={id:e.id,startDay:Number(e.day),approach:null};
@@ -146,7 +150,8 @@
       if(!(slots(state)>0)) return no(T.noHall);
       if(entryOf(state,m.id)) return no(T.already);
       if(camp.offField?.(state,m)) return no("Il ne quitte pas son poste au camp.");
-      if(m.recovery) return no("Il doit d’abord se remettre.");
+      // Un fatigué peut y aller (Idan, 2026-12-04 : « Le travail, c'est la santé »), pas un blessé.
+      if(m.recovery?.kind==="wounded") return no("Il doit d’abord se remettre.");
       const expedition=camp.expeditionOf(state,m.id);
       if(expedition) return no(expedition.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
       const busy=camp.busyElsewhere?.(state,m.id);

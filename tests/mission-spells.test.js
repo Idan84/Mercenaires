@@ -44,7 +44,7 @@ const source=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"
 const api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd","MercenairesMagic",
   source+"\nreturn {makeMissionUnit,sortMissionInitiative,selectNextMissionPlayer,teachMissionTestSpells,setMissionMode,targetableMissionCells,"
   +"handleMissionHexClick,resetMissionActivation,missionAiCast,missionActionAvailability,autoResolveMission,missionKey,renderMissionSpellBar,"
-  +"missionMagic,endMissionActivation,missionWeaponEnchantStrike,pruneMissionTerrain,occupiedMissionKeys,missionReachablePaths,"
+  +"missionMagic,missionRosterMagic,endMissionActivation,missionWeaponEnchantStrike,pruneMissionTerrain,occupiedMissionKeys,missionReachablePaths,"
   +"renderMissionProgression,missionLineOfSight,missionCanAttack,frenzyMissionActivation,maintainMissionSummons,checkMissionEnd,onMissionAttack,moveMissionUnitAlongPath,"
   +"renderMissionConsole,missionAttackFx,tickMissionStorms,missionParalyzedSkip,missionStormAt,damageMissionUnitBySpell,tickMissionBlizzards,missionAfterStrike};")
   .call(null,game,$,v=>String(v??""),v=>String(Math.round(Number(v)||0)),()=>"",()=>engine,Progression,MissionEnd,Magic);
@@ -311,6 +311,15 @@ api.setMissionMode("spell:fire_armor");
 queue.push(0);
 api.handleMissionHexClick(ally.q,ally.r);
 assert.equal(engine.elementalProtection(ally,"froid").bonus,magic.bonus(u,"fire_armor"));
+// La liste des équipes nomme les renforts en cours par leur sort : l'Armure de feu ici, l'Arme de glace (pas « Arme
+// enflammée »), l'Armure de froid.
+ally.knownSpells=[...(ally.knownSpells||[]),"fire_armor"];
+assert.match(api.missionRosterMagic(ally),/ · Armure de feu/);
+ally.weaponEnchant={code:"ice_weapon",element:"froid",turns:2};
+ally.elementalBonus={...ally.elementalBonus,feu:{code:"frost_armor",bonus:30,turns:2}};
+assert.match(api.missionRosterMagic(ally),/ · Arme de glace · Armure de feu · Armure de froid$/);
+assert.doesNotMatch(api.missionRosterMagic(ally),/Arme enflammée/);
+ally.weaponEnchant=null;
 // Flaque de magma : une case vide devient infranchissable, puis refroidit.
 reset();
 const spot={q:u.q,r:u.r+2};

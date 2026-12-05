@@ -671,8 +671,9 @@ l'entraînement libre et l'apprentissage des sorts.
   affinité 50 et école 80 : 80 %.
 - **S'il accepte** (doc 16) : il **entre à l'École le lendemain matin** ; d'ici là, le manuel est mis de côté et la
   place réservée, et « Annuler » rend le manuel, sans effet sur l'affinité. Au matin, le manuel est détruit, l'affinité
-  appliquée ; il prend une place (avant l'entraînement libre) et **reste au camp** (ni mission, ni garde du corps, ni
-  entraînement libre) jusqu'à connaître le sort. Premier test le matin suivant.
+  appliquée ; il prend une place (avant l'entraînement libre), sans entraînement libre, jusqu'à connaître le sort ; s'il
+  part en mission ou en garde du corps, l'apprentissage est **en pause** et reprend à son retour, une fois reposé (doc 11
+  §16). Premier test le matin suivant.
 - **Chaque matin** : chance = **100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau de la salle)**, au plus 95 %, avec
   **X = (Intelligence + école du sort) / 2 + (école du sort du directeur + sa Transmission du savoir) / 10 +
   Transmission du savoir du professeur / 5**. Salle niveau 1 : moyen (Intelligence 54, école 70) 14 % par jour, **7
@@ -684,9 +685,9 @@ l'entraînement libre et l'apprentissage des sorts.
   120).
 - **Professeur** (facultatif, à tout moment) : un membre qui **connaît le sort**, au camp, ni l'élève ni déjà pris par
   l'École. Il accepte selon 10 + 80 / (1 + e^(−Δ/20)), **Δ = (son affinité avec le capitaine + son affinité envers
-  l'élève) / 2** (50 % à 0) ; une tentative par jour ; le capitaine enseigne sans test. Il **reste au camp** jusqu'à la
-  fin et **enseigne dès le lendemain matin** (son affinité change alors) ; on peut le **libérer**, l'élève continue
-  seul. +20 XP de Transmission du savoir par jour d'enseignement ; le directeur : +20 XP par élève et par jour.
+  l'élève) / 2** (50 % à 0) ; une tentative par jour ; le capitaine enseigne sans test. Il enseigne jusqu'à la fin,
+  **dès le lendemain matin** (son affinité change alors) ; parti en mission, il n'aide pas tant qu'il n'est pas rentré
+  (doc 11 §16) ; on peut le **libérer**, l'élève continue seul. +20 XP de Transmission du savoir par jour d'enseignement ; le directeur : +20 XP par élève et par jour.
 - **Le faire sortir avant la fin** : manuel perdu, **rien n'est acquis**.
 - **Affinité avec le capitaine** : élève **+5** s'il accepte, **−2** s'il refuse, **+10** quand il connaît le sort,
   **−10** si on le fait sortir ; professeur **+3** s'il accepte, **−2** s'il refuse, **+5** quand son élève connaît le
@@ -699,8 +700,8 @@ l'entraînement libre et l'apprentissage des sorts.
 - **Un manuel du même sort**, pour un membre qui le **connaît déjà** (« Perfectionner », avec l'XP prévue). **Pas de
   test** ; affinité **+2**. La **salle de l'école du sort**, une place libre ; sans plafond de niveau.
 - **Une journée à l'École** : il **entre le lendemain matin** (annulable d'ici là) ; au matin, le manuel est détruit et
-  l'affinité appliquée ; il passe la journée dans la salle (une place, ni mission, ni garde du corps, ni entraînement
-  libre) ; l'XP tombe **le matin suivant**, puis il sort.
+  l'affinité appliquée ; il passe la journée dans la salle (une place, ni entraînement libre ; en pause s'il part en
+  mission, doc 11 §16) ; l'XP tombe **le matin suivant**, puis il sort.
 - **XP du sort = 4 000 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + Transmission du savoir du directeur /
   100)**. Intelligence 54, salle 3, sans directeur : **5 616 XP** (≈ 78 lancers) : un sort passe du niveau 1 à 44, de 10
   à 45, de 20 à 47, de 50 à 62, de 90 à 94 (courbe par zones, doc 08 §1) ; avec un directeur à 48 de Transmission :

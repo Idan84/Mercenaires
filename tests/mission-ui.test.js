@@ -45,11 +45,12 @@ const source=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"
 const EXPOSED="makeMissionUnit,sortMissionInitiative,selectNextMissionPlayer,teachMissionTestSpells,setMissionMode,targetableMissionCells,"
   +"handleMissionHexClick,missionChargeIfClear,missionRangeCells,missionSpellAreaCells,missionMeleeApproach,missionSpellPreviewRows,"
   +"missionAttackPreview,renderMissionHoverCard,runMissionEnemyTurn,missionFxEstimate,missionCells,missionKey,missionMagic,renderMission,"
-  +"missionViewOn,startMissionCamera,missionView,missionMapSize,missionHexPixel,MISSION_CAMERA,fitMissionView";
+  +"missionViewOn,startMissionCamera,missionView,missionMapSize,missionHexPixel,MISSION_CAMERA,fitMissionView,"
+  +"renderMissionTurnCard,missionTurnCardBody,showMissionTurnCard,MISSION_TURN_POP,MISSION_TURN_POP_FAST,MISSION_KEY_PAN,MISSION_PACE";
 // Le jeu sans page (les tests habituels) ; et avec une page factice, pour le rythme du tour ennemi.
-const load=(window,document,setTimeout)=>new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression",
-  "MercenairesMissionEnd","MercenairesMagic","window","document","setTimeout",source+"\nreturn {"+EXPOSED+"};")
-  .call(null,game,$,v=>String(v??""),v=>String(Math.round(Number(v)||0)),()=>"",()=>engine,Progression,MissionEnd,Magic,window,document,setTimeout);
+const load=(window,document,setTimeout,clearTimeout=globalThis.clearTimeout)=>new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression",
+  "MercenairesMissionEnd","MercenairesMagic","window","document","setTimeout","clearTimeout",source+"\nreturn {"+EXPOSED+"};")
+  .call(null,game,$,v=>String(v??""),v=>String(Math.round(Number(v)||0)),()=>"",()=>engine,Progression,MissionEnd,Magic,window,document,setTimeout,clearTimeout);
 const api=load(undefined,undefined,undefined);
 const timers=[];
 const page=load({innerWidth:1600,addEventListener(){}},{querySelector:()=>null,querySelectorAll:()=>[]},(fn,ms)=>{ timers.push({fn,ms}); return timers.length; });
@@ -218,7 +219,7 @@ page.runMissionEnemyTurn();
 assert.equal(m.phase,"enemy");
 assert.equal(timers.length,1,"un ennemi a joué, le suivant attend");
 assert.equal(m.pacedUnit,m.enemyOrder[0]);
-assert.equal(timers[0].ms,900);
+assert.equal(timers[0].ms,1500,"la pause pour lire son action");
 game.missionFast=true;
 timers.shift().fn();
 assert.equal(m.pacedUnit,m.enemyOrder[1]);
@@ -229,6 +230,19 @@ assert.equal(m.turn,2);
 assert.equal(m.pacedUnit,null);
 assert.ok(living>=2);
 delete game.missionFast;
+// Un ennemi caché qui le reste (Idan, 2026-12-04 : « on doit sentir que quelque chose bouge et joue ») : la même pause,
+// sans caméra ni repère sur lui.
+m=newMission();
+m.activeUnit=null;
+Object.defineProperty(m,"fx",{get:()=>[],set(){}});
+for(const x of m.enemies) x.camouflaged=true;
+timers.length=0;
+page.runMissionEnemyTurn();
+assert.ok(m.enemies.every(x=>x.camouflaged),"toujours cachés");
+assert.equal(timers.length,1,"il a joué, caché : la pause");
+assert.equal(timers[0].ms,1500);
+assert.equal(m.pacedUnit,null,"ni caméra ni repère sur lui");
+while(timers.length) timers.shift().fn();
 
 // La caméra au début de chaque tour (Idan, 2026-11-14 : « une petite animation de caméra qui se met sur lui […] sauf si
 // après le dézoom on a des bords vides de la carte » ; 2026-11-16 : « Zoomer et rester »).
@@ -304,5 +318,84 @@ assert.match(css,/\.hex-cell\.aoe,/);
 assert.match(css,/body\[data-screen="mission"\] \.game-hud\{display:none\}/);
 assert.match(css,/\.mission-panel\{[^}]*height:calc\(calc\(100 \* var\(--dvh\)\) - 16px\)/);
 assert.doesNotMatch(css,/body\[data-screen="mission"\] \.app-shell\{[^}]*74px/);
+
+// La fenêtre de tour (Idan, 2026-12-04 : « tour de Jean-Paul avec son portrait, ses pv actuels » ; « Tout le monde » ;
+// « au centre en gros… ça arrive de la gauche très rapidement. Ça se fige au centre. Ça repart à droite ») : nos
+// combattants et les ennemis qu'on voit, pas un ennemi caché ; la suivante chasse la précédente.
+{
+  const tm=newMission(),me=tm.activeUnit,foeSeen=tm.enemies[0],foeHidden=tm.enemies[1];
+  me.character.name="Aldric";
+  const body=page.missionTurnCardBody(me);
+  assert.match(body,/<p class="mission-turn-title">Tour d’Aldric<\/p>/,"élision devant une voyelle");
+  assert.match(body,new RegExp(Math.max(0,me.hp)+" / "+me.pvMax+" PV"));
+  assert.match(body,/Mouvement \d+/);
+  foeSeen.character.name="Grishnak";
+  assert.match(page.renderMissionTurnCard(foeSeen),/Tour de Grishnak/,"sans fiche pop-up : la page simple");
+  // Une page factice : chaque fenêtre est un élément posé dans #mission-turn-card.
+  const made=[];
+  const fakeDoc={createElement(){ const el={className:"",innerHTML:"",style:{setProperty(){}},classes:new Set(),removed:false,
+    classList:{add(c){ el.classes.add(c); },remove(c){ el.classes.delete(c); }},remove(){ el.removed=true; },querySelector:()=>null};
+    made.push(el); return el; },querySelector:()=>null,querySelectorAll:()=>[]};
+  const pops=[],popTimers=[];
+  const host={...$("mission-turn-card"),appendChild(el){ pops.push(el); }};
+  const ui=load({innerWidth:1600,addEventListener(){}},fakeDoc,(fn,ms)=>{ popTimers.push({fn,ms}); return popTimers.length; },
+    id=>{ if(popTimers[id-1]) popTimers[id-1].cancelled=true; });
+  elements["mission-turn-card"]=host;
+  ui.showMissionTurnCard(foeSeen);
+  assert.equal(pops.length,1);
+  assert.match(pops[0].className,/mission-turn-pop is-in enemy/);
+  assert.match(pops[0].innerHTML,/Tour de Grishnak/);
+  assert.deepEqual(popTimers.map(t=>t.ms),[ui.MISSION_TURN_POP.inMs+ui.MISSION_TURN_POP.holdMs],"elle entre, se fige");
+  ui.showMissionTurnCard(me);
+  assert.ok(pops[0].classes.has("is-out")&&!pops[0].classes.has("is-in"),"la suivante chasse la précédente, qui repart à droite");
+  // Repartie, elle est retirée de la page, même si une autre fenêtre arrive entre-temps.
+  const removal=popTimers.at(-2);
+  assert.equal(removal.ms,ui.MISSION_TURN_POP.outMs);
+  assert.match(pops[1].className,/mission-turn-pop is-in player/);
+  // Un ennemi caché : sa fenêtre, anonyme (ni nom, ni portrait).
+  foeHidden.camouflaged=true;
+  foeHidden.character.name="Ombrelame";
+  ui.showMissionTurnCard(foeHidden);
+  assert.equal(pops.length,3);
+  assert.ok(pops[1].classes.has("is-out"));
+  assert.match(pops[2].className,/mission-turn-pop is-in enemy hidden-foe/);
+  assert.ok(!removal.cancelled,"son retrait tient, même quand une autre fenêtre arrive");
+  removal.fn();
+  assert.ok(pops[0].removed,"la première est bien retirée");
+  assert.match(pops[2].innerHTML,/Tour d’un ennemi caché/);
+  assert.doesNotMatch(pops[2].innerHTML,/Ombrelame|PV/);
+  // Accélérer : plus courte pour les ennemis.
+  game.missionFast=true;
+  popTimers.length=0;
+  ui.showMissionTurnCard(foeSeen);
+  assert.deepEqual(popTimers.map(t=>t.ms).slice(-1),[ui.MISSION_TURN_POP_FAST.inMs+ui.MISSION_TURN_POP_FAST.holdMs]);
+  delete game.missionFast;
+  // Le tour ennemi (Idan, 2026-12-04 : « laisser le temps au petit cerveau humain de traiter l'information ») : sa
+  // fenêtre d'abord ; il n'agit qu'une fois elle repartie ; puis la pause pour lire son action.
+  {
+    const em=newMission();
+    em.activeUnit=null;
+    Object.defineProperty(em,"fx",{get:()=>[],set(){}});
+    for(const x of em.enemies) x.camouflaged=false;
+    const first=em.enemyOrder.find(x=>x.alive);
+    const before=JSON.stringify([first.q,first.r,em.players.map(x=>x.hp)]);
+    const acted=[];
+    const logged=em.log.length;
+    popTimers.length=0;
+    pops.length=0;
+    ui.runMissionEnemyTurn();
+    const P=ui.MISSION_TURN_POP;
+    assert.deepEqual(popTimers.map(t=>t.ms).slice(-2),[P.inMs+P.holdMs,P.inMs+P.holdMs+P.outMs],"la fenêtre, puis il agira");
+    assert.equal(JSON.stringify([first.q,first.r,em.players.map(x=>x.hp)]),before,"il n'a encore rien fait");
+    assert.match(pops.at(-1).innerHTML,/Tour d/);
+    popTimers.pop().fn();
+    assert.equal(popTimers.at(-1).ms,ui.MISSION_PACE.pause,"il a agi : la pause pour lire");
+    assert.ok(em.log.length>logged,"son action est au journal");
+    em.over=true;
+  }
+  elements["mission-turn-card"]=undefined;
+  // Les flèches du clavier : la carte glisse dans le sens de la flèche (on voit plus loin de ce côté).
+  assert.deepEqual(page.MISSION_KEY_PAN,{ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]});
+}
 
 console.log("Écran de combat : charge en ligne et en biais, portée et zone en surbrillance, approche au corps à corps, rythme du tour ennemi, aperçu des sorts — OK");

@@ -399,7 +399,7 @@
       for (const [source, school] of steps) {
         if (!school) continue;
         const base = level(school) <= unpracticedMax ? 0
-          : Math.min(constant("generation.spells.chance_max", 75), level(school) * intelligence / constant("generation.spells.chance_divisor", 150));
+          : Math.min(constant("generation.spells.chance_max", 75), level(school) * intelligence / constant("generation.spells.chance_divisor", 75));
         const chance = base * multipliers[Math.min(known.length, multipliers.length - 1)];
         const available = spellRows.filter(spell => spell.ecole === school && !known.some(k => k.code === spell.code));
         const draw = {source, school, chance, roll: null, spell: null};
@@ -1350,7 +1350,7 @@
       const {bestMelee, bestRanged} = choice.profile;
       if (choice.code === "magic") {
         const school = (character.spells || [])[0]?.school || choice.profile.bestMagic?.school || null;
-        moveSkill("magic", school, 1, constant("generation.domain.school_factor", 2));
+        moveSkill("magic", school, 1, constant("generation.domain.school_factor", 1));
         moveSkill("martial", bestMelee?.weapon, -1);
         moveSkill("martial", bestRanged?.weapon, -1);
       } else {

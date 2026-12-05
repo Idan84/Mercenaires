@@ -892,7 +892,8 @@ function missionFatiguePercent(){
 
 // Le choix de l'escouade (Idan, 2026-11-15 : « ni la mise en page, ni le contenu n'allait » ; puis « Oui, vas-y avec la
 // maquette de Chatty ») : la mission en grand ; à gauche, les mercenaires au camp (une recherche, les tags — « Tous »,
-// puis « comme premier tag, celui de la mission ! », les rôles, « Autres rôles » —, la galerie et ses flèches : « la
+// puis « comme premier tag, celui de la mission ! », les rôles, « Autres rôles » ; depuis le 2026-11-22 : les tags les
+// plus portés, doc 20 —, la galerie et ses flèches : « la
 // scroll bar : je ferais bien un bouton js pour descendre ») ; à droite, l'escouade (le compte, la croix pour retirer, les
 // fatigués, les primes, « Partir demain »). Seuls ceux qui peuvent partir sont dans la galerie : « tous ceux qui peuvent
 // pas partir en mission sont déjà filtrés (blessés, autres missions…). Les fatigués sont là bien entendu » ; pas de picto
@@ -1434,23 +1435,49 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
     decor:terrain?.decor||[]
   };
   $("expedition-dialog")?.close?.();
-  $("game-panel").classList.add("hidden");
-  $("mission-panel").classList.remove("hidden");
   missionLog(offer.name+" : "+(offer.place?.le||"le "+offer.campName.toLocaleLowerCase("fr")+" de "+offer.fields.lieu)+". Votre équipe a l’initiative.","turn");
-  // Une chasse (Idan, 2026-11-07) : les bêtes, en nombre.
-  const beast=offer.camp?.beast;
-  // Le nom des bêtes : celui de la chasse (les chiens sauvages), sinon celui de leur fiche (mounts.json).
-  const beastLabel=beast?String(beast.name||(typeof missionRules==="function"?missionRules().mountSheet(beast.code)?.nom:"")||beast.code).toLocaleLowerCase("fr"):"";
-  missionLog(beast?"Sur place : "+enemies.length+" "+(enemies.length>1?(beast.plural||beastLabel+"s").toLocaleLowerCase("fr"):beastLabel)+"."
-    :"Dans le camp : "+enemies.map(u=>u.character.name).join(", ")+".");
+  // Le journal ne dit plus qui est dans le camp, ni combien de bêtes (Idan, 2026-12-05 : « Oui, retire la liste ») : on
+  // l'apprend par l'éclaireur ou en les voyant.
   logMissionFatigue(players);
   deployMissionCompanions();
-  // L'éclaireur (Idan, 2026-11-09) : avant le combat, sur le terrain déjà posé.
+  // L'éclaireur (Idan, 2026-11-09) : avant le combat, sur le terrain déjà posé. Puis (Idan, 2026-12-04 : « On ne voit pas
+  // encore la carte, on a un message qui dit que vous mangez au coin du feu... Et on fait patienter 10 secondes le joueur.
+  // Marcel revient (ou pas) et raconte... La on décide d'y aller ou non ») : la séquence du coin du feu (scout-ui.js),
+  // la carte seulement après la décision (goAfterScouting).
   const scout=scoutId!=null?players.find(u=>u.character.id===scoutId):null;
   const scouting=scout?resolveMissionScouting(scout):null;
+  if(scouting&&typeof openScoutSequence==="function"){
+    game.mission.phase="scout";
+    openScoutSequence(scout.character,scouting,{beast:missionScoutBeast(offer)});
+    return;
+  }
+  showMissionPanel();
   // Parti seul et capturé : plus personne pour se battre, la mission est perdue.
   if(scouting?.captured&&!livingMissionUnits("player").length&&checkMissionEnd()){ renderMission(); return; }
   // Revenu : son rapport, puis le déploiement libre ou la retraite.
+  if(scouting&&!scouting.captured){ startMissionDeployment(scouting); return; }
+  startMissionCamouflage();
+  selectNextMissionPlayer();
+}
+function showMissionPanel(){
+  $("game-panel").classList.add("hidden");
+  $("mission-panel").classList.remove("hidden");
+}
+// La bête d'une chasse, pour le récit de l'éclaireur : son nom et son pluriel (one-shot-missions.json).
+function missionScoutBeast(offer){
+  const beast=offer?.camp?.beast;
+  if(!beast) return null;
+  const name=beast.name||(typeof missionRules==="function"?missionRules().mountSheet(beast.code)?.nom:"")||beast.code;
+  return {name,plural:beast.plural||null};
+}
+// Après le récit (scout-ui.js), « Y aller » : revenu, la phase de placement ; capturé, le combat tout de suite, au bord
+// gauche ; parti seul et capturé, la mission est perdue (« Continuer »).
+function goAfterScouting(scouting){
+  const m=game.mission;
+  if(!m||m.phase!=="scout") return;
+  m.phase="player";
+  showMissionPanel();
+  if(scouting?.captured&&!livingMissionUnits("player").length&&checkMissionEnd()){ renderMission(); return; }
   if(scouting&&!scouting.captured){ startMissionDeployment(scouting); return; }
   startMissionCamouflage();
   selectNextMissionPlayer();
@@ -1473,8 +1500,10 @@ function resolveMissionScouting(scout){
     const roll=out.capture[out.capture.length-1];
     missionLog(name+" part en éclaireur"+(animals.length?" avec "+animals.map(u=>u.character.name).join(" et "):"")+" et ne revient pas : l’ennemi l’a repéré ("
       +missionPercent(roll.p)+", jet "+String(roll.roll).replace(".",",")+"). Prisonnier : vous le récupérerez indemne si vous gagnez ; sinon, il est perdu.","bad");
+  // Toujours « il y en a peut-être d'autres » (Idan, 2026-12-05 : « rends la phrase vague ») : on ne doit pas deviner s'il
+  // a tout vu.
   }else missionLog(name+" revient de son repérage sans avoir été vu : il a repéré "+out.spotted.length+" ennemi"+(out.spotted.length>1?"s":"")
-    +(out.spotted.length<foes.length?" (il y en a peut-être d’autres)":"")+".","info");
+    +" (il y en a peut-être d’autres).","info");
   return out;
 }
 function revealMissionScouted(scouting){
@@ -1507,9 +1536,23 @@ function startMissionDeployment(scouting){
   m.phase="deploy";m.mode=null;m.activeUnit=null;m.deploySelected=null;
   // Le brouillard de guerre : seuls les ennemis vus par l'éclaireur sont sur la carte.
   for(const u of m.enemies) u.camouflaged=!scouting.spotted.includes(u);
-  missionLog("Déploiement : cliquez un de vos hommes, puis sa case sur la bande de "+missionAiConstant("combat.deploy.band",4)
-    +" cases autour de la carte. Lancez le combat quand vous êtes prêt, ou rebroussez chemin.","turn");
+  missionLog("Déploiement : glissez vos hommes sur la bande de "+missionAiConstant("combat.deploy.band",4)
+    +" cases autour de la carte, puis lancez l’assaut.","turn");
   renderMission();
+  // Idan, 2026-12-04 : « la carte s'affiche avec un gros message au centre qui disparaît : phase de placement ».
+  showMissionPhaseBanner(game.referenceData?.scoutDialogue?.placement||"Phase de placement");
+}
+// Le grand message au centre de la carte : il apparaît, reste, puis s'efface ; il ne bloque pas les clics.
+const MISSION_PHASE_BANNER_MS=2600;
+function showMissionPhaseBanner(text){
+  const banner=typeof document!=="undefined"?$("mission-phase-banner"):null;
+  if(!banner) return;
+  clearTimeout(showMissionPhaseBanner.timer);
+  banner.textContent=text;
+  banner.classList.remove("is-on");
+  void banner.offsetWidth;
+  banner.classList.add("is-on");
+  if(typeof setTimeout==="function") showMissionPhaseBanner.timer=setTimeout(()=>banner.classList.remove("is-on"),MISSION_PHASE_BANNER_MS);
 }
 function handleMissionDeployClick(q,r){
   const m=game.mission;
@@ -1534,7 +1577,7 @@ function startMissionAfterDeployment(){
 // l'escouade rentre au camp.
 function retreatMissionExpedition(){
   const m=game.mission;
-  if(m?.phase!=="deploy"||!m.expeditionId||!game.campaign) return;
+  if(!["deploy","scout"].includes(m?.phase)||!m.expeditionId||!game.campaign) return;
   const result={...missionRules().outcome(m.contract,{victory:false}),retreat:true,mounts:[]};
   const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,bonuses:[]});
   m.over=true;m.winner="retreat";m.phase="player";m.deploySelected=null;
@@ -2331,7 +2374,17 @@ function resolveMissionAftermath(){
   // Domaine évolutif (Idan, 2026-11-06) : le titre recalculé après l'expérience de la mission (ui.js).
   if(typeof refreshMercenaryDomains==="function")
     refreshMercenaryDomains((report.progression||[]).map(p=>p.mercenary),{log:text=>missionLog(text,"gear")});
-  if(m.contract&&!report.gameOver) resolveContractOutcome(m,report,victory);
+  if(m.contract&&!report.gameOver){
+    resolveContractOutcome(m,report,victory);
+    // Un échec baisse la renommée (completeExpeditionCombat) après le bilan : la note du bilan la suit, et une étoile
+    // perdue s'annonce.
+    const after=campaignRules().companyRenown(game.campaign).total;
+    if(report.renown&&after!==report.renown.after){
+      const stars=starChange(starRules().company(report.renown.after),starRules().company(after));
+      report.renown.after=after;
+      if(stars) missionLog("Renommée de la compagnie : "+stars.text+".",stars.up?"gear":"bad");
+    }
+  }
   // Mission Test : les montures capturées entrent tout de suite aux Écuries (un contrat les ramène avec l'escouade).
   else if(victory&&!report.gameOver) admitMissionMounts(missionCapturedMounts(m));
   if(report.gameOver){
@@ -2470,8 +2523,16 @@ function missionAftermathDetail(r){
   return parts.join(", ");
 }
 
+// Ses jours d'indisponibilité au camp (campaign.js, recoveryDaysFor : Dispensaire, médecin, dortoir, Bains) ; hors
+// compagnie (une monture, un personnage de test), les jours bruts de la fin de mission.
+function missionRecoveryDays(r){
+  const c=game.campaign?.company?.roster?.find(x=>x.id===r.id);
+  const rules=c&&typeof campaignRules==="function"?campaignRules():null;
+  return rules?.recoveryDaysFor?rules.recoveryDaysFor(game.campaign,c,r):r.wounded?r.woundDays:r.fatigueDays;
+}
+
 function missionAftermathText(r){
-  const status=r.dead?"Mort":r.wounded?"Blessé, indisponible "+r.woundDays+" j":"Fatigué, indisponible "+r.fatigueDays+" j";
+  const status=r.dead?"Mort":(r.wounded?"Blessé":"Fatigué")+", indisponible "+missionRecoveryDays(r)+" j";
   return status+" ("+missionAftermathDetail(r)+")";
 }
 
@@ -2481,7 +2542,7 @@ function renderMissionAftermath(m){
   const rows=m.aftermath.results.map(r=>`
     <li class="aftermath-${r.outcome}">
       <strong>${esc(r.name)}${r.isCaptain?" (capitaine)":""}</strong>
-      <span>${label[r.outcome]}${r.outcome==="standing"?" · ni blessé ni fatigué":r.dead?"":" · "+(r.wounded?r.woundDays:r.fatigueDays)+" j"}</span>
+      <span>${label[r.outcome]}${r.outcome==="standing"?" · ni blessé ni fatigué":r.dead?"":" · "+missionRecoveryDays(r)+" j"}</span>
       <small>${esc(missionAftermathDetail(r))}</small>
     </li>`).join("");
   const report=m.companyReport;
@@ -5105,7 +5166,9 @@ function autoResolveMission(){
 // les ennemis jouent l'un après l'autre ; les déplacements et les coups de chacun s'animent, puis une pause avant le suivant
 // (« Accélérer » la raccourcit) ; l'ennemi qui joue est mis en évidence. Sans page (tests) ou en combat automatique : tout le
 // tour d'un coup.
-const MISSION_PACE={pause:900,fastPause:150};
+// La pause après l'action d'un ennemi, le temps de lire ce qu'il a fait (Idan, 2026-12-04 : « laisser le temps au petit
+// cerveau humain de traiter l'information »).
+const MISSION_PACE={pause:1500,fastPause:150};
 function missionPaced(){
   return typeof window!=="undefined"&&typeof document!=="undefined"&&typeof setTimeout==="function"&&!game.mission?.autoRunning;
 }
@@ -5136,7 +5199,10 @@ function runMissionEnemyTurn(){
   m.enemyQueue=[...m.enemyOrder];
   stepMissionEnemyTurn(m);
 }
-// Un ennemi, puis la pause ; à la fin de la file, la fin du tour.
+// Un ennemi : sa fenêtre de tour (la caméra sur lui, s'il est visible), puis son action, puis la pause pour la lire ; à la
+// fin de la file, la fin du tour (Idan, 2026-12-04 : « laisser le temps au petit cerveau humain de traiter
+// l'information »). Un ennemi caché (« on doit sentir que quelque chose bouge et joue ») : sa fenêtre anonyme, la même
+// pause ; ni caméra, ni repère sur lui.
 function stepMissionEnemyTurn(m){
   if(!m||game.mission!==m||m.phase!=="enemy") return;
   m.enemyTimer=null;
@@ -5144,19 +5210,26 @@ function stepMissionEnemyTurn(m){
     const unit=m.enemyQueue.shift();
     if(!unit.alive||unit.decoy) continue;
     const unseen=!missionShownToPlayer(unit);
-    m.pacedUnit=unit;
+    m.pacedUnit=unseen?null:unit;
     m.pacedStart={id:unit.id,q:unit.q,r:unit.r,unseen};
-    enemyMissionAct(unit);
-    // Un ennemi resté caché : pas de pause (on devinerait qu'il bouge).
-    if(unseen&&!missionShownToPlayer(unit)){ m.pacedUnit=null; continue; }
-    const wait=missionFxEstimate(m.fx)+(game.missionFast?MISSION_PACE.fastPause:MISSION_PACE.pause);
+    const shown=showMissionTurnCard(unit);
     renderMission();
-    m.enemyTimer=setTimeout(()=>stepMissionEnemyTurn(m),wait);
+    if(shown){ m.enemyTimer=setTimeout(()=>actMissionEnemy(m,unit,unseen),shown); return; }
+    actMissionEnemy(m,unit,unseen);
     return;
   }
   m.pacedUnit=null;
   m.enemyQueue=null;
   finishMissionEnemyTurn();
+}
+function actMissionEnemy(m,unit,unseen){
+  if(game.mission!==m||m.over||m.phase!=="enemy") return;
+  m.enemyTimer=null;
+  enemyMissionAct(unit);
+  m.pacedUnit=unseen&&!missionShownToPlayer(unit)?null:unit;
+  const wait=missionFxEstimate(m.fx)+(game.missionFast?MISSION_PACE.fastPause:MISSION_PACE.pause);
+  renderMission();
+  m.enemyTimer=setTimeout(()=>stepMissionEnemyTurn(m),wait);
 }
 function finishMissionEnemyTurn(){
   const m=game.mission;
@@ -5402,8 +5475,11 @@ function targetableMissionCells(){
 function missionRosterMagic(u){
   const magic=missionMagic();
   if(!magic||!magic.knownSpells(u).length) return "";
+  // Les renforts en cours sous leur vrai nom (Arme de glace, Peau d'écailles…), pas seulement ceux de l'école du Feu.
+  const enchant=u.weaponEnchant?magic.spell(u.weaponEnchant.code)?.nom:null;
+  const shields=[...new Set(Object.values(u.elementalBonus||{}).map(b=>magic.spell(b?.code)?.nom).filter(Boolean))];
   return " · Mana "+Math.floor(magic.currentMana(u))+"/"+Math.round(magic.manaMax(u))+(u.regeneration?" · Régénération":"")
-    +(u.weaponEnchant?" · Arme enflammée":"")+(u.elementalBonus?.froid?" · Armure de feu":"");
+    +(enchant?" · "+enchant:"")+shields.map(name=>" · "+name).join("");
 }
 
 function missionHpClass(pct){ return pct<=30?" hp-low":pct<=60?" hp-mid":""; }
@@ -5472,9 +5548,97 @@ function renderMissionActiveCard(u){
     </div>`;
 }
 
+// La fenêtre de tour (Idan, 2026-12-04 : « une petite fenêtre qui dure 5 sec et qui dit tour de Jean-Paul avec son
+// portrait, ses pv actuels... Quelques infos de base » ; « Tout le monde » ; puis « Mets moi ça au centre en gros au milieu
+// comme une fenêtre Pop Up avec une petite animation ça arrive de la gauche très rapidement. Ça se fige au centre. Ça
+// repart à droite. Ce qui manque c'est du rythme dans le jeu ») : au début de chaque activation, la nôtre comme celle d'un
+// ennemi qu'on voit (pas d'un ennemi caché), la fiche pop-up de la charte (hover-card-ui.js, renderPopupCard : son
+// portrait carré, le cadre de sa culture) au centre de la carte ; elle entre par la gauche, se fige, repart à droite ;
+// un ennemi n'agit qu'une fois sa fenêtre repartie (Idan, 2026-12-04 : « Le but sur le combat, c'est de laisser le temps
+// au petit cerveau humain de traiter l'information ! Ne pas vouloir aller vite à tout prix, au contraire ! »). Elle ne
+// bloque pas les clics. Un ennemi caché a la sienne, anonyme (Idan, 2026-12-04 : « on doit sentir que quelque chose bouge
+// et joue... On pourra même subir des dégâts de tir de l'ennemi caché ») : ni nom, ni portrait, ni caméra sur lui. Plus
+// courte pour les ennemis quand on accélère ; rien en combat automatique (il joue d'un coup). Une seule par activation.
+// Durées en millisecondes (styles.css les reçoit par --tc-in et --tc-out).
+const MISSION_TURN_POP={inMs:200,holdMs:2000,outMs:220};
+const MISSION_TURN_POP_FAST={inMs:120,holdMs:600,outMs:120};
+const missionOfName=name=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(String(name||""))?"d’":"de ")+name;
+// Ce que dit la page : « Tour de … », ses PV, son mana, son arme et son mouvement, ses états.
+function missionTurnCardBody(u){
+  const e=game.mission.engine,magic=missionMagic(),pct=Math.max(0,Math.min(100,Math.round(u.hp/u.pvMax*100)));
+  const weapon=e.activeWeaponItem(u),offhand=e.isDualWielding?.(u)?e.activeOffhandItem(u):null;
+  const knows=magic&&magic.knownSpells(u).length;
+  const mana=knows?magic.currentMana(u):0,manaMax=knows?Math.round(magic.manaMax(u)):0;
+  const tags=[u.camouflaged&&"Camouflé",u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé",
+    u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u)].filter(Boolean);
+  return `<p class="mission-turn-title">Tour ${esc(missionOfName(u.character.name))}</p>
+    <i class="hc-fente hc-fente--h" aria-hidden="true"></i>
+    <span class="mission-meter hp${missionHpClass(pct)}"><b style="width:${pct}%"></b><em>${Math.max(0,u.hp)} / ${u.pvMax} PV</em></span>
+    ${knows?`<span class="mission-meter mana"><b style="width:${manaMax?Math.round(Math.max(0,mana)/manaMax*100):0}%"></b><em>${Math.floor(mana)} / ${manaMax} mana</em></span>`:""}
+    <p class="mission-turn-line">${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""} · Mouvement ${e.movementBase(u)}</p>
+    ${tags.length?`<p class="mission-turn-tags">${tags.join(" · ")}</p>`:""}`;
+}
+// L'ennemi caché : rien de lui, seulement qu'il joue.
+function renderMissionHiddenTurnCard(){
+  return `<div class="mission-turn-plain mission-turn-plain--hidden"><span class="mission-turn-plain-portrait" aria-hidden="true"><b>?</b></span>`
+    +`<div class="hc-page mission-turn-page"><p class="mission-turn-title">Tour d’un ennemi caché</p></div></div>`;
+}
+// La fiche pop-up de la charte ; sans elle (une bête sans fiche, un test sans page), son portrait et la même page.
+function renderMissionTurnCard(u){
+  if(!missionShownToPlayer(u)) return renderMissionHiddenTurnCard();
+  const body=missionTurnCardBody(u);
+  if(typeof renderPopupCard==="function"){
+    try{ return renderPopupCard(u.character,{body,pageClass:"mission-turn-page",cardClass:"mission-turn-hc"}); }catch(error){ /* la page simple */ }
+  }
+  return `<div class="mission-turn-plain"><span class="mission-turn-plain-portrait">${renderMissionPortrait(u,"battle")}</span><div class="hc-page mission-turn-page">${body}</div></div>`;
+}
+const missionTurnPops=new Set();
+const missionTurnPopShown={mission:null,key:null};
+function leaveMissionTurnPop(pop){
+  // Déjà en partance : son retrait est prévu, on n'y touche pas.
+  if(pop.leaving) return;
+  clearTimeout(pop.timer);
+  pop.leaving=true;
+  pop.classList.remove("is-in");
+  pop.classList.add("is-out");
+  pop.timer=setTimeout(()=>{ pop.remove?.(); missionTurnPops.delete(pop); },pop.outMs||MISSION_TURN_POP.outMs);
+}
+function hideMissionTurnCard(){
+  for(const pop of missionTurnPops){ clearTimeout(pop.timer); pop.remove?.(); }
+  missionTurnPops.clear();
+}
+// Renvoie sa durée (entrée, pause, sortie) en millisecondes, ou 0 si rien ne s'affiche.
+function showMissionTurnCard(u){
+  const host=typeof document!=="undefined"&&document.createElement?$("mission-turn-card"):null;
+  if(!host) return 0;
+  const m=game.mission;
+  if(!u||!u.alive||u.offMap||m?.autoRunning) return 0;
+  // Une seule fenêtre par activation, même si la carte se redessine.
+  const key=(m?.turn||0)+":"+(m?.phase==="enemy"||u.team==="enemy"?"e":"p")+":"+u.id;
+  if(missionTurnPopShown.mission===m&&missionTurnPopShown.key===key) return 0;
+  Object.assign(missionTurnPopShown,{mission:m,key});
+  for(const pop of missionTurnPops) leaveMissionTurnPop(pop);
+  const pace=game.missionFast&&u.team==="enemy"?MISSION_TURN_POP_FAST:MISSION_TURN_POP;
+  const pop=document.createElement("div");
+  pop.className="mission-turn-pop is-in "+(missionShownToPlayer(u)?u.team:"enemy hidden-foe");
+  pop.style?.setProperty?.("--tc-in",pace.inMs+"ms");
+  pop.style?.setProperty?.("--tc-out",pace.outMs+"ms");
+  pop.outMs=pace.outMs;
+  pop.innerHTML=renderMissionTurnCard(u);
+  host.appendChild(pop);
+  missionTurnPops.add(pop);
+  const card=pop.querySelector?.(".hover-card");
+  if(card&&typeof fitHoverCard==="function") fitHoverCard(card);
+  pop.timer=setTimeout(()=>leaveMissionTurnPop(pop),pace.inMs+pace.holdMs);
+  return pace.inMs+pace.holdMs+pace.outMs;
+}
+
 // Vue de la carte (zoom et déplacement) : une transformation CSS sur #mission-map, qui garde sa taille réelle.
 // Tant que le joueur n'a ni zoomé ni déplacé la carte, elle tient entière dans l'écran.
 const MISSION_ZOOM={min:0.3,max:2.4,fitMax:1.3,step:1.2};
+// Les flèches du clavier : le sens où glisse la carte, et sa vitesse (pixels de la carte par seconde).
+const MISSION_KEY_PAN={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+const MISSION_KEY_SPEED=900;
 const missionView={mission:null,scale:1,x:0,y:0,fitted:true,activeId:null,drag:null,dragged:false};
 
 function missionMapSize(){
@@ -5707,7 +5871,9 @@ function renderMission(){
     const start=m.pacedStart?.id===turnUnit.id?m.pacedStart:null;
     const from=start?(start.unseen?turnUnit:start):missionView.pos?.[turnUnit.id]||turnUnit;
     startMissionCamera(turnUnit,from);
+    showMissionTurnCard(turnUnit);
   }
+  if(m.over) hideMissionTurnCard();
   applyMissionView();
   map.innerHTML=decorTiles+cells+tokens;
   missionHover.key=null;
@@ -6118,6 +6284,7 @@ function leaveMission(){
   const cellar=Boolean(game.mission?.cellar),duel=game.mission?.duel||null;
   const challenged=duel?game.campaign?.company.roster.find(x=>x.id===duel.mercenaryId):null;
   game.mission=null;
+  hideMissionTurnCard();
   $("mission-panel").classList.add("hidden");
   if(gameOver){ showGameOver(); return; }
   $("game-panel").classList.remove("hidden");
@@ -6172,9 +6339,6 @@ function initializeMissionUi(){
   $("mission-end-activation-btn").addEventListener("click",endMissionActivation);
   $("mission-auto-btn").addEventListener("click",autoResolveMission);
   $("mission-deploy-start-btn")?.addEventListener("click",startMissionAfterDeployment);
-  $("mission-retreat-btn")?.addEventListener("click",()=>{
-    if(typeof confirm!=="function"||confirm("Rebrousser chemin ? Le contrat est perdu et la renommée de la compagnie baisse, mais personne ne meurt.")) retreatMissionExpedition();
-  });
   $("mission-speed-btn")?.addEventListener("click",()=>{ game.missionFast=!game.missionFast; renderMission(); });
   $("mission-test-spells-btn").addEventListener("click",teachMissionTestSpells);
   $("mission-spells").addEventListener("click",event=>{
@@ -6214,6 +6378,42 @@ function initializeMissionUi(){
 
 function missionUnitById(id){ return missionUnits().find(unit=>String(unit.id)===String(id))||null; }
 
+// Le placement au glisser-déposer : pris sur un des nôtres, le pion suit la souris ; lâché sur une case libre de la
+// bande, il s'y pose (comme deux clics) ; ailleurs, il revient. Un simple clic le choisit, comme avant.
+function startMissionTokenDrag(event){
+  const m=game.mission;
+  if(!m||m.phase!=="deploy"||m.over) return false;
+  const token=event.target.closest?.(".mission-token.player");
+  const unit=token?missionUnitById(token.dataset.unitId):null;
+  if(!unit||!unit.alive||unit.offMap) return false;
+  missionView.tokenDrag={unit,token,x:event.clientX,y:event.clientY,moved:false};
+  missionView.dragged=false;
+  return true;
+}
+function moveMissionTokenDrag(event){
+  const drag=missionView.tokenDrag,dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<6) return;
+  if(!drag.moved){ drag.moved=true; hideMissionHover(); drag.token.classList.add("is-dragged"); game.mission.deploySelected=drag.unit; }
+  // Tout proportionnel : l'écart en pixels d'écran, ramené aux pixels de la carte (zoom de l'écran et de la vue).
+  const z=$("mission-map").parentElement.currentCSSZoom||1,s=missionView.scale||1;
+  drag.token.style.translate=`${dx/z/s}px ${dy/z/s}px`;
+  const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest?.(".hex-cell[data-hex-q]");
+  for(const el of document.querySelectorAll(".hex-cell.deploy-drop")) el.classList.remove("deploy-drop");
+  if(cell&&missionDeployCells(drag.unit).has(missionKey(Number(cell.dataset.hexQ),Number(cell.dataset.hexR)))) cell.classList.add("deploy-drop");
+}
+function dropMissionToken(event){
+  const drag=missionView.tokenDrag;
+  missionView.tokenDrag=null;
+  if(!drag.moved) return;
+  // Le clic qui suit le lâcher ne compte pas sur une case.
+  missionView.dragged=true;
+  const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest?.(".hex-cell[data-hex-q]");
+  const q=cell?Number(cell.dataset.hexQ):null,r=cell?Number(cell.dataset.hexR):null;
+  if(cell&&missionDeployCells(drag.unit).has(missionKey(q,r))){ drag.unit.q=q; drag.unit.r=r; }
+  game.mission.deploySelected=null;
+  renderMission();
+}
+
 function initializeMissionMapView(){
   const stage=$("mission-map").parentElement;
   // La place du plateau change (tiroirs, barre de sorts, fenêtre) : une carte encore cadrée se recadre.
@@ -6240,14 +6440,17 @@ function initializeMissionMapView(){
     if(cell) showMissionHover(Number(cell.dataset.hexQ),Number(cell.dataset.hexR));
   });
   stage.addEventListener("mouseleave",hideMissionHover);
-  // Glisser pour déplacer la carte ; au-delà de 6 px, le clic qui suit ne compte pas sur une case.
+  // Glisser pour déplacer la carte ; au-delà de 6 px, le clic qui suit ne compte pas sur une case. Au placement (Idan,
+  // 2026-12-04 : « On doit pouvoir faire du drag and drop sur nos mercenaires »), un des nôtres se prend et se pose.
   stage.addEventListener("pointerdown",event=>{
     if(event.button!==0&&event.button!==1) return;
+    if(event.button===0&&startMissionTokenDrag(event)) return;
     missionView.anim=null;
     missionView.drag={x:event.clientX,y:event.clientY,vx:missionView.x,vy:missionView.y};
     missionView.dragged=false;
   });
   window.addEventListener("pointermove",event=>{
+    if(missionView.tokenDrag){ moveMissionTokenDrag(event); return; }
     const drag=missionView.drag;
     if(!drag) return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
@@ -6263,7 +6466,10 @@ function initializeMissionMapView(){
     clampMissionView();
     applyMissionView();
   });
-  const release=()=>{ if(!missionView.drag) return; missionView.drag=null; stage.classList.remove("dragging"); };
+  const release=event=>{
+    if(missionView.tokenDrag){ dropMissionToken(event); return; }
+    if(!missionView.drag) return; missionView.drag=null; stage.classList.remove("dragging");
+  };
   window.addEventListener("pointerup",release);
   window.addEventListener("pointercancel",release);
   stage.addEventListener("click",event=>{
@@ -6272,6 +6478,42 @@ function initializeMissionMapView(){
     event.stopPropagation();
     event.preventDefault();
   },true);
+
+  // Le clavier (Idan, 2026-12-04 : « coder du déplacement de la carte via les flèches de clavier, zoom molette etc. ») :
+  // les flèches font glisser la carte tant qu'elles sont enfoncées, + et − zooment. Pas dans un champ, ni sous une
+  // fenêtre ou le menu de pause.
+  const held=new Set();
+  let last=null;
+  const keysOn=()=>game.mission&&!$("mission-panel").classList.contains("hidden")&&!document.querySelector("dialog[open]")
+    &&$("game-pause")?.classList.contains("hidden")!==false;
+  const glide=now=>{
+    if(!held.size||!keysOn()){ held.clear(); last=null; return; }
+    const dt=last===null?1/60:Math.min(0.05,(now-last)/1000);
+    last=now;
+    for(const key of held){
+      const [dx,dy]=MISSION_KEY_PAN[key];
+      missionView.x+=dx*MISSION_KEY_SPEED*dt;
+      missionView.y+=dy*MISSION_KEY_SPEED*dt;
+    }
+    clampMissionView();
+    applyMissionView();
+    window.requestAnimationFrame(glide);
+  };
+  window.addEventListener("keydown",event=>{
+    if(!keysOn()||event.ctrlKey||event.metaKey||event.altKey||event.target.matches?.("input,select,textarea,[contenteditable]")) return;
+    if(MISSION_KEY_PAN[event.key]){
+      event.preventDefault();
+      missionView.anim=null;
+      missionView.fitted=false;
+      hideMissionHover();
+      const starting=!held.size;
+      held.add(event.key);
+      if(starting) window.requestAnimationFrame(glide);
+    }else if(event.key==="+"||event.key==="="){ event.preventDefault(); zoomMissionView(MISSION_ZOOM.step); }
+    else if(event.key==="-"){ event.preventDefault(); zoomMissionView(1/MISSION_ZOOM.step); }
+  });
+  window.addEventListener("keyup",event=>held.delete(event.key));
+  window.addEventListener("blur",()=>held.clear());
 
   $("mission-zoom-in-btn").addEventListener("click",()=>zoomMissionView(MISSION_ZOOM.step));
   $("mission-zoom-out-btn").addEventListener("click",()=>zoomMissionView(1/MISSION_ZOOM.step));

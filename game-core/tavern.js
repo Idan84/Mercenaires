@@ -27,8 +27,8 @@
     const SLOTS_PER_LEVEL=referenceConstant(options.reference,"tavern.slots.per_renown_level",1);
     const STAR_ROWS=[...(options.reference?.reputationStars?.rows||[])].sort((a,b)=>a.niveau-b.niveau);
     // Départ après un refus (PLAYTEST) : poids de la concession demandée et plafond de la probabilité.
-    const QUIT_CONCESSION_COEFFICIENT=referenceConstant(options.reference,"tavern.negotiation.quit_concession_coefficient",0.75);
-    const QUIT_MAX=referenceConstant(options.reference,"tavern.negotiation.quit_max",75);
+    const QUIT_CONCESSION_COEFFICIENT=referenceConstant(options.reference,"tavern.negotiation.quit_concession_coefficient",1.5);
+    const QUIT_MAX=referenceConstant(options.reference,"tavern.negotiation.quit_max",95);
     const MISSION_BONUS_MULTIPLIER=referenceConstant(options.reference,"tavern.mission_bonus.salary_multiplier",1.5);
     // Affinité avec le capitaine (14 §9 ; Idan, 2026-10-20) : une bonne affinité adoucit la négociation.
     const AFFINITY_RESISTANCE=referenceConstant(options.reference,"tavern.negotiation.affinity_coefficient",0.25);

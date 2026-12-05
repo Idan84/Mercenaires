@@ -196,13 +196,15 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
 - **barème des bâtiments du camp** (en attendant les prix d'Idan) : niveau n = **500 × n² PO** et **4 × n jours**
   (niveau 10 : 50 000 PO et 40 jours ; 192 500 PO pour les dix) ; **un chantier par bâtiment et par salle**, en
   parallèle entre eux et avec le dortoir ; or payé au lancement, niveau atteint le matin du dernier jour ;
-- **places** : **1 + ⌊niveau ÷ 2⌋**, pour l'École elle-même (la salle généraliste : Puissance magique, Réserve de mana)
-  comme pour chaque salle ; **60 places** quand tout est au niveau 10 ;
+- **places** : **1 + ⌊niveau ÷ 2⌋**, pour l'École elle-même (la salle généraliste : Puissance magique ; la Réserve de
+  mana se travaille au Sauna) comme pour chaque salle ; **66 places** quand tout est au niveau 10, Salle du Bâton
+  comprise ;
 - chaque niveau de l'École réduira le temps d'apprentissage (par exemple −10 %).
 
 **Directeur de l'École** : nommé comme l'intendant (§16 : il accepte toujours), une fois l'École construite ; un seul ; ni
 le capitaine, ni un lieutenant, ni l'intendant, ni le médecin. Il ne devient pas lieutenant et ne compte pas pour les
-10 mercenaires d'un lieutenant. Il n'agit que sur l'entraînement libre. Comme les autres maîtres et l'intendant, il
+10 mercenaires d'un lieutenant. Il agit sur l'entraînement libre de l'École, sur la chance d'apprendre un sort et sur
+l'XP de Perfectionner (doc 12). Comme les autres maîtres et l'intendant, il
 **peut partir en mission** et en garde du corps et **dort au dortoir** (Idan, 2026-12-01, §16), mais n'a pas d'autre
 occupation : ni entraînement libre, ni corvée.
 
@@ -235,8 +237,8 @@ camp ») :
 - un élève reste disponible pour une mission ;
 - à venir : le choix du mercenaire entre la magie et le combat selon ses goûts.
 
-**Apprendre un sort** : avec le manuel, dans la salle de l'école du sort, avant l'entraînement libre ; l'élève reste au
-camp jusqu'à ce qu'il sache ; professeur facultatif ; règles au doc 12.
+**Apprendre un sort** : avec le manuel, dans la salle de l'école du sort, avant l'entraînement libre, jusqu'à ce que
+l'élève sache ; s'il part en mission, son apprentissage est en pause (§16) ; professeur facultatif ; règles au doc 12.
 
 ### Bâtiments d'entraînement (Idan, 2026-11-02 et 2026-11-03)
 
@@ -326,7 +328,8 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 
 - **1 par niveau** de la Cabane. Envoyé au jour J, il commence le lendemain matin et continue chaque jour **jusqu'à ce
   qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni entraînement libre, ni apprentissage ;
-  s'il part en mission, sa corvée s'arrête (Idan, 2026-12-01 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé.
+  s'il part en mission, sa corvée s'arrête (Idan, 2026-12-01 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé ;
+  un fatigué, si (Idan, 2026-12-04 : « Le travail, c'est la santé »).
 - **Il peut refuser** : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine − 30** + l'appui de
   l'intendant ; ~25 % à affinité 0, 45 % à 50, 69 % à 100 ; puis **une relance** (ci-dessous). Le capitaine accepte
   toujours.
@@ -428,7 +431,7 @@ par jour ; trois, 1,6 %. Cerbère : (20 + 60) ÷ 2. Le rang 3 est celui du destr
 
 - **Capture** : les ennemis ont des montures, mises KO au combat. Après une victoire, chaque monture **capturable**
   restée KO, et chaque **loup de la Cour de sang**, passe le **test de survie** : le jet de mort de nos mercenaires (doc
-  10 §3 : à 0 PV ou plus, elle vit ; sous 0, mort = −1 000 × PV ÷ PV max − Volonté ÷ 20 %). Un cheval qui a fui, ou qui
+  10 §3 : à 0 PV ou plus, elle vit ; sous 0, mort = −500 × PV ÷ PV max − Volonté ÷ 20 %, au plus 90 %). Un cheval qui a fui, ou qui
   est parti avec son cavalier, est perdu.
 - **Arrivée** : après un contrat, les montures rentrent **avec l'escouade** et prennent une place dans leur aile
   (tableau), sinon elles sont **relâchées**.
@@ -453,7 +456,7 @@ Les **Écuries** (Équidés) et le **Chenil** (Canidés) entrent dans l'**entra�
 bâtiments d'entraînement et le Dresseur comme maître ; **seulement pour celui qui y a son animal apprivoisé**, pas au
 repos ; leurs places sont celles des animaux. **Gain** : la formule de l'entraînement libre, avec la **moyenne de ses
 Charisme, Intelligence et Intimidation** ; la famille de l'animal et **Compagnon animal** montent chacune du gain, sans
-recul des autres familles. Le Dresseur gagne 5 XP de Transmission du savoir par élève et par jour.
+recul des autres familles. Le Dresseur gagne 20 XP de Transmission du savoir par élève et par jour.
 
 ### Apprivoiser (Idan, 2026-11-07)
 

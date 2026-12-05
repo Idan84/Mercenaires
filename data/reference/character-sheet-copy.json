@@ -63,37 +63,44 @@
     {
       "nom": "Érudit",
       "homme": "érudit",
-      "femme": "érudite"
+      "femme": "érudite",
+      "gravure": "media/pictos/origines/erudit.png"
     },
     {
       "nom": "Ouvrier",
       "homme": "ouvrier",
-      "femme": "ouvrière"
+      "femme": "ouvrière",
+      "gravure": "media/pictos/origines/ouvrier.png"
     },
     {
       "nom": "Soldat / Guerrier / Combattant",
       "homme": "guerrier",
-      "femme": "guerrière"
+      "femme": "guerrière",
+      "gravure": "media/pictos/origines/guerrier.png"
     },
     {
       "nom": "Esclave",
       "homme": "esclave",
-      "femme": "esclave"
+      "femme": "esclave",
+      "gravure": "media/pictos/origines/esclave.png"
     },
     {
       "nom": "Commerçant",
       "homme": "commerçant",
-      "femme": "commerçante"
+      "femme": "commerçante",
+      "gravure": "media/pictos/origines/commercant.png"
     },
     {
       "nom": "Hors-la-loi",
       "homme": "hors-la-loi",
-      "femme": "hors-la-loi"
+      "femme": "hors-la-loi",
+      "gravure": "media/pictos/origines/hors-la-loi.png"
     },
     {
       "nom": "Noble",
       "homme": "noble",
-      "femme": "noble"
+      "femme": "noble",
+      "gravure": "media/pictos/origines/noble.png"
     }
   ],
   "stats": [
@@ -530,7 +537,7 @@
         "grave": "Survit à une grave blessure."
       },
       "boss": "Abat {nom}, le chef du camp.",
-      "grave_wound": "Survit à une grave blessure : {jours} de convalescence.",
+      "grave_wound": "Longue convalescence : {jours}.",
       "mission_sanglante": "Sa mission la plus sanglante : {n}."
     },
     "empty": "Rien à raconter pour l’instant.",

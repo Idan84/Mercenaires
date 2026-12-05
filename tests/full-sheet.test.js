@@ -186,6 +186,15 @@ assert.match(droite,/<span class="journal">Journal complet \(11\)<\/span>/);
 const recrue=peindre("h-journal",{...bioVue,histoire:{...bioVue.histoire,recrue:true,faits:[],aucun_fait:true,pages:false,journal:1}});
 assert.match(recrue,/<p class="arrivee">A rejoint la compagnie le 1er Brumecendre\.<\/p>/);
 assert.doesNotMatch(recrue,/class="chiffres"|class="faits"|Faits marquants|class="suite/);
+// Les gravures des sept métiers (Idan, 2026-12-05), déposées sur le site dans media/pictos/origines, sans accent.
+const sheetCopy=JSON.parse(read("data/reference/character-sheet-copy.json"));
+assert.equal(sheetCopy.origins.length,7);
+for(const o of sheetCopy.origins) assert.match(o.gravure,/^media\/pictos\/origines\/[a-z-]+\.png$/,o.nom);
+assert.equal(sheetCopy.origins.find(o=>o.nom==="Ouvrier").gravure,"media/pictos/origines/ouvrier.png");
+assert.equal(sheetCopy.history.events.grave_wound,"Longue convalescence : {jours}.");
+// Les flèches des faits marquants à droite de leur titre ; la roue garde ses quatre repères.
+assert.match(data.rendus["h-journal"].html,/<div class="faits-tete"><h3 class="entete">[\s\S]*?<\/h3>\{\{#histoire\.pages\}\}<span class="suites">/);
+assert.doesNotMatch(data.rendus.bio.css,/alignment-axis\{display:none/);
 // Les libellés du registre : au singulier ou au pluriel, accordés (character-sheet-copy.json, history.register).
 const register=JSON.parse(read("data/reference/character-sheet-copy.json")).history.register;
 assert.deepEqual(register.counters.map(k=>k.key),["days","missions","knockouts","timesWounded"]);

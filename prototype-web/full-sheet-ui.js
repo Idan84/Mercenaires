@@ -316,6 +316,7 @@ function ficheDessiner(c,data,box,dialog){
     if(host.dataset.bloc==="nav"&&!ficheVoisins()) for(const f of root.querySelectorAll(".fleche")) f.remove();
     if(!(typeof renamable==="function"&&renamable(c))) for(const p of root.querySelectorAll(".crayon")) p.remove();
     ficheSerre(root);
+    ficheSerreImages(root);
     document.fonts?.ready?.then(()=>ficheSerre(root)).catch(()=>{});
   }
   dialog.classList.add("fc-on");
@@ -339,6 +340,10 @@ function ficheSerre(root){
   if(!pages.some(pleine)) return;
   carte.classList.add("serre");
   for(const p of pages) for(let z=.96;pleine(p)&&z>.7;z*=.96) p.style.zoom=String(Math.round(z*1000)/1000);
+}
+// Une image qui arrive après coup (la gravure) change la hauteur : on refait la mesure à son chargement.
+function ficheSerreImages(root){
+  for(const img of root.querySelectorAll(".page img")) if(!img.complete) img.addEventListener("load",()=>ficheSerre(root),{once:true});
 }
 // Le contenu classique à sa taille d'écran de référence (1920 × 1080 : 2 px de la toile par px), rapetissé s'il ne tient
 // pas dans sa place (jamais de défilement) : une largeur plus grande, puis plus petite à l'écran, jusqu'à ce qu'il tienne.

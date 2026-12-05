@@ -93,8 +93,9 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
 - **À gauche, « Avant la compagnie »** : son ancien métier en titre (« Commerçant », accordé : « Commerçante ») ; dessous,
   sa culture et son ascendance en trois mots (« Orcs noirs · Enfant d'un troll » ; « Sang de troll », « Famille de
   trolls » selon la lignée ; rien sans ascendance) ; sa bio courte ; la rumeur en annotation, avec la **gravure de son
-  métier** à côté (une par métier, dessinée par Idan ; rien tant qu'elle n'existe pas) ; sa devise ; son alignement (la
-  petite roue en appui, son nom d'abord). Tout se suit : avec une bio courte, le blanc reste en bas.
+  métier** à côté (une par métier, dessinée par Idan : `media/pictos/origines/<métier>.png`, 450 × 300, sur le site) ;
+  sa devise ; son alignement : le mot, la petite roue avec ses **quatre repères** (Bon, Mauvais, Chaotique, Loyal :
+  « il faut impérativement »), un filet, son nom. Tout se suit : avec une bio courte, le blanc reste en bas.
 - **À droite, « États de service »** : quatre chiffres en grille (jours de service, missions, adversaires abattus,
   missions terminées blessé ou blessée ; au singulier ou au pluriel) ; tant qu'il n'a fait aucune mission, une seule ligne :
   « A rejoint la compagnie le 12 Soldehaut. » (le capitaine : « A pris la tête de la compagnie le … »). Puis ses faits
@@ -102,8 +103,13 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   partagent leur date ; un seul ornement (un losange), pour le plus marquant de tous. Le bouton « Journal complet (n) » est
   dessiné mais inactif pour l'instant (« fais le design et on le met en inactif »).
 - **Pas de barre de défilement** (« Ce que je veux pas, c'est une scroll bar mini et dur à utiliser ») : deux flèches
-  montrent les faits marquants suivants, cinq par page (les plus lourds d'abord) ; une page trop pleine efface d'abord la
-  gravure, puis rapetisse un peu.
+  (haut, bas), à droite du titre « Faits marquants », montrent les autres faits, cinq par page (les plus lourds d'abord) ;
+  une page trop pleine efface d'abord la gravure, puis rapetisse un peu.
+- **Le dessin suit la maquette de Chatty** (Idan : « Faut faire un effort ! Regarde la version de chatty ») : en-têtes en
+  petites capitales rouges entre deux filets, étoiles à quatre branches, chiffres dans un cadre à double filet, chronique
+  « jour | fait » sur un fil rouge ; sans les lauriers, la reliure ni les cadres de page.
+- Le fait « grave blessure » tiré des retours de mission s'appelle « Longue convalescence : 34 jours. » (Idan) : il ne se
+  confond plus avec « Survit à une grave blessure. »
 
 ## Encore ouvert
 

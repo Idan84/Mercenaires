@@ -27,8 +27,8 @@ Ces places n'ont rien à voir avec le **Dortoir** (les membres de la compagnie) 
 
 - Dortoir initial : **25 places** (Idan, 2026-11-01) ; le capitaine n'en prend pas (l'intendant, le médecin et les
   maîtres, si : Idan, 2026-12-01).
-- Un ogre prend deux places ; un halfling, un gnome ou un gobelin une demie ; tout autre mercenaire une ; le capitaine et
-  l'intendant aucune (Idan, 2026-10-24). Sans assez de places pour le candidat, la signature est impossible (« Il me faut
+- Un ogre prend deux places ; un halfling, un gnome ou un gobelin une demie ; tout autre mercenaire une ; le capitaine
+  aucune (Idan, 2026-10-24 ; l'intendant en prend une depuis le 2026-12-01). Sans assez de places pour le candidat, la signature est impossible (« Il me faut
   deux lits, capitaine » pour un ogre).
 
 ## 3 — Boucle quotidienne
@@ -290,7 +290,7 @@ FacteurPretentionsPrime =
 
 PrimeMissionDemandee =
 Arrondi(
-  3
+  1,5
   × SalaireDemande
   × FacteurCouragePrime
   × FacteurPretentionsPrime
@@ -298,10 +298,11 @@ Arrondi(
 ```
 
 Le salaire demandé porte déjà Réputation, Intelligence et Prétentions : le facteur de Prétentions n'est qu'une légère
-déformation en plus. Le `3` est un
-coefficient d'échelle de playtest.
+déformation en plus. Le `1,5` est un
+coefficient d'échelle de playtest (`tavern.mission_bonus.salary_multiplier` ; 3 auparavant, divisé par deux par Idan le
+2026-10-25 : « les temps sont durs »).
 
-Exemple, salaire demandé 50 PO, prétentions 35 : Courage 20 → environ **195 PO** ; 50 → **150 PO** ; 100 → **75 PO**.
+Exemple, salaire demandé 50 PO, prétentions 35 : Courage 20 → environ **98 PO** ; 50 → **75 PO** ; 100 → **38 PO**.
 
 - La prime est payée seulement si le mercenaire **revient** de mission (règles de fin de mission).
 - C'est un **montant fixe**, jamais recalculé selon le danger. Une éventuelle **prime de risque** de mission dangereuse
@@ -502,8 +503,7 @@ les candidats ne restent pas plusieurs jours), la renommée, la capacité du Dor
 3. coefficients de négociation ;
 4. qualité du mensonge du candidat (`Rand 1.10–3.00`) ;
 5. les questions sur les tags, avec leurs biais de niveau et de précision (§6 bis, refonte des tags du doc 20) ;
-6. renégociation après recrutement ;
-7. licenciement / indemnités ;
-8. **prime de risque** éventuelle, séparée de la prime de mission fixe.
+6. licenciement / indemnités ;
+7. **prime de risque** éventuelle, séparée de la prime de mission fixe.
 
 Ces points s'équilibrent sans remettre en cause la boucle.

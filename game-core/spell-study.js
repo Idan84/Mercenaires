@@ -15,13 +15,13 @@
 //   chez le professeur × sa Transmission / 100 s'il est plus haut (sans plafond depuis le 2026-11-06).
 // - Professeur : il connaît le sort ; il accepte selon 10 + 80 / (1 + e^(−Δ/20)), Δ = (son affinité avec le capitaine
 //   + son affinité envers l'élève) / 2 ; le capitaine enseigne sans test ; il enseigne jusqu'à la fin (on peut le
-//   libérer ; parti en mission, il n'aide pas) ; +5 XP de Transmission du savoir par jour d'enseignement.
+//   libérer ; parti en mission, il n'aide pas) ; +20 XP de Transmission du savoir par jour d'enseignement.
 // - Sortir avant la fin : le manuel est perdu, rien n'est acquis.
 // - Affinité avec le capitaine : l'élève +5 s'il accepte, −2 s'il refuse, +10 quand il connaît le sort, −10 si on le
 //   fait sortir ; le professeur +3 s'il accepte, −2 s'il refuse, +5 quand l'élève connaît le sort, −3 si on le libère.
 // - Perfectionner un sort (Idan, 2026-11-02 : « consommer des manuels contre de l'xp de sort ») : un manuel du même sort,
 //   sans test ; le manuel est détruit, il passe une journée dans la salle de l'école du sort (une place prise, au camp)
-//   et gagne le lendemain matin 1 000 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + Transmission du
+//   et gagne le lendemain matin 4 000 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + Transmission du
 //   savoir du directeur / 100) XP de sort, sans plafond (Idan, 2026-11-06) ; affinité +2.
 // - Au jour J, on organise J+1 (Idan, 2026-11-02) : à l'accord, il est inscrit pour le lendemain matin (sa place est
 //   réservée, le manuel mis de côté) ; le lendemain matin, il entre à l'École, le manuel est détruit et l'affinité tombe ;
@@ -65,8 +65,8 @@
       roomBonus:k("spell_study.daily.room_bonus",0.1),dailyMax:k("spell_study.daily.max",95),
       directorDivisor:k("spell_study.daily.director_divisor",10),teacherDivisor:k("spell_study.daily.teacher_divisor",5),
       transmissionDivisor:k("spell_study.teacher.transmission_divisor",100),
-      teacherXp:k("spell_study.xp.teacher_transmission",5),directorXp:k("school.training.director_transmission_xp",5),
-      perfectXp:k("spell_study.perfect.base_xp",1000),perfectIntelligence:k("spell_study.perfect.intelligence_divisor",50),
+      teacherXp:k("spell_study.xp.teacher_transmission",20),directorXp:k("school.training.director_transmission_xp",20),
+      perfectXp:k("spell_study.perfect.base_xp",4000),perfectIntelligence:k("spell_study.perfect.intelligence_divisor",50),
       perfectRoom:k("spell_study.perfect.room_bonus",0.1),perfectTransmission:k("spell_study.perfect.transmission_divisor",100),
       affinity:{accept:k("spell_study.affinity.accept",5),refuse:k("spell_study.affinity.refuse",-2),
         learned:k("spell_study.affinity.learned",10),stopped:k("spell_study.affinity.stopped",-10),

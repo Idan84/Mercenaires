@@ -377,7 +377,9 @@ contact, non.
 - **Exemples** : Perception 62 contre Discrétion 30 : 95 % à 3 comme à 8 cases ; Perception 43 : 60 % à 12 cases ;
   Perception 60 contre Discrétion 100 à 5 cases : 1,3 %.
 - **Brouillard de guerre** : un ennemi camouflé **n'apparaît nulle part** (carte, liste, ordre d'initiative ; le journal
-  dit « Un ennemi invisible », sans ses déplacements). Qui entre dans sa case **tombe nez à nez** avec lui : il
+  dit « Un ennemi invisible », sans ses déplacements). Le journal ne liste pas le camp au début du combat, ni le nombre de
+  bêtes d'une chasse, et le retour de l'éclaireur y dit toujours « il y en a peut-être d'autres » (Idan, 2026-12-05 :
+  « retire la liste et rends la phrase vague »). Qui entre dans sa case **tombe nez à nez** avec lui : il
   s'arrête, l'ennemi est repéré, les deux camps donnent l'alerte.
 - **IA aveugle** (Idan, 2026-11-09) : au début du combat, la moitié des ennemis font des **rondes** (2 pas par tour au
   plus, à 3 cases au plus de leur poste), les autres montent la **garde** sans bouger. Un ennemi **donne l'alerte**
@@ -394,11 +396,28 @@ contact, non.
   succès : capturé**, avec son animal, il quitte le combat ; **victoire** : libéré **indemne** ; **défaite** : **mort**,
   son animal aussi. Parti seul et capturé : pas de combat, mission perdue. **Pas vu**, il cherche à son tour chaque
   ennemi, à 8 cases, à découvert : ceux qu'il voit **commencent le combat repérés** (il peut en manquer).
-- **Rapport et déploiement** : le combat s'ouvre sur **Déploiement · rapport de l'éclaireur** (la carte et les seuls
-  ennemis qu'il a vus). On place les nôtres sur la **bande de 4 cases** autour de la carte (ni décor infranchissable, ni
-  case prise), puis **Lancer le combat** (ennemis vus repérés ; nous jouons en premier) ou **Rebrousser chemin** :
-  contrat perdu (renommée de l'échec, −30), sans combat, sans mort, sans récompense. Sans éclaireur, ou s'il est
-  capturé : déploiement au bord gauche.
+- **La séquence** (Idan, 2026-12-04 : « On envoi l'éclaireur. On ne voit pas encore la carte, on a un message qui dit
+  que vous mangez au coin du feu... Et on fait patienter 10 secondes le joueur. Marcel revient ( ou pas) et raconte.
+  "Ils sont 4 orcs sauvages...". La on décide d'y aller ou non. Si on y va, la carte s'affiche avec un gros message au
+  centre qui disparaît : phase de placement. On doit pouvoir faire du drag and drop sur nos mercenaires avec un bouton
+  vert. Ensuite le tour 1 commence » ; textes validés, `scout-dialogue.json`) :
+  1. **L'attente**, sur fond sombre, sans la carte : « Vous mangez au coin du feu en attendant {Prénom}… » ; à 5 s, « Un
+     craquement dans les fourrés. C'est {Prénom}. » ou « Le feu baisse. Toujours rien. » ; **10 s** en tout, sans
+     pouvoir passer.
+  2. **Son récit**, avec son portrait : une ouverture, ce qu'il a vu **regroupé par sorte d'ennemi**, sans leur niveau
+     (« Ils sont sept : trois lanciers gobelins, deux frondeurs gobelins, un assassin gobelin et leur chef. ») — le
+     nombre en lettres jusqu'à douze —, puis une fin **toujours vague** (« Il y en a peut-être d'autres. ») : on ne doit
+     pas deviner s'il a tout vu (`game-core/scout-report.js`). **Capturé** : « {Prénom} ne reviendra pas ce soir. Ils
+     l'ont sûrement pris. Si vous gagnez, vous le retrouverez. »
+  3. **La décision** : **Y aller** ou **Rebrousser chemin** : contrat perdu (renommée de l'échec, −30), sans combat, sans
+     mort, sans récompense ; au retour, ni prime, ni fatigue, ni réputation (Idan, 2026-12-04 : « ils ont juste fait une
+     rando ! »). Parti seul et capturé : « Continuer », la mission est perdue.
+  4. **Y aller, revenu** : la carte s'affiche, le grand message **« Phase de placement »** apparaît au centre puis
+     s'efface ; on **glisse** les nôtres (ou on les clique, puis leur case) sur la **bande de 4 cases** autour de la carte
+     (ni décor infranchissable, ni case prise) ; les seuls ennemis qu'il a vus sont sur la carte, repérés. Le **bouton
+     vert « Lancer l'assaut »** : le tour 1, nous jouons en premier. **Y aller, capturé** : le combat tout de suite,
+     déploiement au bord gauche. Sans éclaireur : déploiement au bord gauche.
+  Aucune mission n'interdit l'éclaireur pour l'instant (Idan, 2026-12-04 : « ça sera plutôt en amont »).
 
 ## Décor (Idan, 2026-11-06)
 
@@ -720,13 +739,29 @@ combat**.
   d'opportunité), puis frappe si possible ; le survol montre ce chemin. L'aperçu d'un sort donne réussite, coût, Toucher
   ou précision, fourchette d'effet (après protection élémentaire, Volonté, Blesser et Résistance physique selon le
   sort), bonus, zone, durée. Un journal détaille mouvements, jets et dégâts.
-- **Tour ennemi** : un ennemi après l'autre, animé, avec une pause d'environ 1 s ; **Accélérer** la raccourcit ; le
-  combat automatique joue d'un coup.
+- **Rythme** (Idan, 2026-12-04 : « Le but sur le combat, c'est de laisser le temps au petit cerveau humain de traiter
+  l'information ! Ne pas vouloir aller vite à tout prix, au contraire ! ») : chaque information a le temps d'être lue
+  avant la suivante.
+- **Tour ennemi** : un ennemi après l'autre : sa fenêtre de tour (la caméra sur lui s'il est visible), puis, une fois
+  la fenêtre repartie, son action animée, puis une pause de 1,5 s pour la lire ; **Accélérer** raccourcit la fenêtre et
+  la pause ; le combat automatique joue d'un coup.
 - **Caméra** (Idan, 2026-11-16 : « Zoomer et rester ») : au début de chaque tour, elle glisse sur celui qui joue et
   zoome (deux fois la carte entière, ou le zoom choisi par le joueur), sans vide au-delà des bords, et y reste ; « carte
   entière » pour reculer. Environ 0,7 s, moins avec **Accélérer**, rien si le système demande moins de mouvement. Elle
   part de la case où l'ennemi a commencé son tour, sauf s'il y était caché. Zoomer ou faire glisser la carte
   l'interrompt.
+- **Clavier** (Idan, 2026-12-04) : les flèches font glisser la carte tant qu'elles sont enfoncées ; + et − zooment,
+  comme la molette.
+- **Fenêtre de tour** (Idan, 2026-12-04 : « tour de Jean-Paul avec son portrait, ses pv actuels... Quelques infos de
+  base » ; « Tout le monde » ; « au centre en gros au milieu comme une fenêtre Pop Up avec une petite animation ça arrive
+  de la gauche très rapidement. Ça se fige au centre. Ça repart à droite. Ce qui manque c'est du rythme dans le jeu ») :
+  au début de chaque activation, la fiche pop-up de la charte (portrait carré, cadre de sa culture) au centre de la
+  carte : « Tour de … », ses PV, son mana s'il en a, son arme et son mouvement, ses états (fatigué, empoisonné, en
+  fuite…). Elle entre par la gauche (0,2 s), se fige (2 s), repart à droite (0,2 s) ; un ennemi n'agit qu'une fois
+  elle repartie ; plus courte pour les ennemis quand on accélère ; rien en combat automatique (il joue d'un coup). Elle
+  ne bloque pas les clics. **Un ennemi caché** a la sienne, anonyme (Idan, 2026-12-04 : « on doit sentir que quelque
+  chose bouge et joue... On pourra même subir des dégâts de tir de l'ennemi caché ») : « Tour d'un ennemi caché », un
+  point d'interrogation à la place du portrait, la même pause que les autres ; ni nom, ni caméra, ni repère sur lui.
 
 ### Simplifications volontaires du premier test
 

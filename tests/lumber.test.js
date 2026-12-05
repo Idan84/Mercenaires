@@ -95,6 +95,10 @@ state.company.intendantId=steward.id;
 assert.equal(lumber.canSend(state,steward).reason,"Il ne quitte pas son poste au camp.");
 hurt.recovery={kind:"wounded",daysLeft:3};
 assert.equal(lumber.canSend(state,hurt).reason,"Il doit d’abord se remettre.");
+// Un fatigué, si (Idan, 2026-12-04 : « Le travail, c'est la santé »).
+hurt.recovery={kind:"fatigued",daysLeft:3};
+assert.notEqual(lumber.canSend(state,hurt).reason,"Il doit d’abord se remettre.");
+hurt.recovery={kind:"wounded",daysLeft:3};
 state.company.intendantId=null;
 
 // Le bois du matin (Idan, 2026-11-18 : « ils rapportent du bois » ; « Cabane et Guilde produisent ») : la Cabane, 20 × 0,5
@@ -175,5 +179,13 @@ assert.deepEqual(woodsman.expedition.choresStopped,[{id:third.id,course:"lumber"
 assert.equal(lumber.entryOf(state,third.id),null,"sa corvée s'arrête");
 assert.equal(woodsman.expedition.status,"outbound");
 state.expeditions=[];
+
+// Nommé à un poste pendant sa corvée (ici médecin) : il la quitte, pas de corvée pour un titulaire (11-camp).
+state.company.camp.lumberjacks.push({id:third.id,startDay:state.day,approach:null});
+assert.ok(lumber.entryOf(state,third.id));
+state.company.medicId=third.id;
+assert.equal(lumber.entryOf(state,third.id),null,"nommé médecin, il quitte la Cabane");
+assert.ok(!rules.advanceTime(state,1)[0].lumber.workers.some(w=>w.id===third.id),"et ne travaille plus");
+state.company.medicId=null;
 
 console.log("Cabane du bûcheron : 1 bûcheron par niveau, jusqu'au retrait, −1 d'affinité par jour, refus et relance, le bois du matin (Cabane et bûcherons selon leur Force) — OK");

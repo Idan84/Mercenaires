@@ -477,7 +477,7 @@
     {
       "nom": "Dortoir — capacité initiale",
       "code": "camp.dormitory.initial_capacity",
-      "description": "Places du Dortoir en début de partie (le capitaine et l'intendant n'en prennent pas). Porté de 20 à 40 par Idan le 2026-10-03, ramené à 25 le 2026-11-01 : l'escouade initiale tient toujours (22 places au plus, garde-fou des domaines compris).",
+      "description": "Places du Dortoir en début de partie (le capitaine n'en prend pas ; l'intendant, le médecin et les maîtres, si : Idan, 2026-12-01). Porté de 20 à 40 par Idan le 2026-10-03, ramené à 25 le 2026-11-01 : l'escouade initiale tient toujours (22 places au plus, garde-fou des domaines compris).",
       "formule": "Camp & château en ruines",
       "valeur": 25,
       "version": "V1"
@@ -501,7 +501,7 @@
     {
       "nom": "Dortoir — croissance du prix",
       "code": "camp.dormitory.expansion_gold_growth",
-      "description": "Chaque agrandissement coûte ce facteur × le prix du précédent : 100 PO pour 45 places, 740 PO pour 100 places, environ 28 500 PO pour 200 places (JC, 2026-10-25).",
+      "description": "Chaque agrandissement coûte ce facteur × le prix du précédent : 100 PO pour le premier, 1 280 PO pour 100 places, environ 49 220 PO pour 200 places (JC, 2026-10-25 ; dortoir de départ à 25 places).",
       "formule": "Agrandissement du dortoir",
       "valeur": 1.2,
       "version": "V1"
@@ -3253,7 +3253,7 @@
     {
       "nom": "Perfectionner — XP de base",
       "code": "spell_study.perfect.base_xp",
-      "description": "Perfectionner un sort (Idan, 2026-11-02 : « consommer des manuels contre de l’xp de sort ») : un manuel du même sort, une journée dans la salle de son école ; le lendemain, XP du sort = cette base × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + Transmission du savoir du directeur / 100), jusqu’au niveau 100. Intelligence 54, salle 3 : 1 404 XP (un sort au niveau 1 passe à 11, au niveau 20 à 23, au niveau 50 à 51). Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »).",
+      "description": "Perfectionner un sort (Idan, 2026-11-02 : « consommer des manuels contre de l’xp de sort ») : un manuel du même sort, une journée dans la salle de son école ; le lendemain, XP du sort = cette base × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + Transmission du savoir du directeur / 100), sans plafond (Idan, 2026-11-06). Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »). Intelligence 54, salle 3 : 5 616 XP (un sort passe du niveau 1 à 44, de 20 à 47, de 50 à 62 ; doc 12).",
       "formule": "Perfectionner un sort à l’École de magie",
       "valeur": 4000,
       "version": "V1"

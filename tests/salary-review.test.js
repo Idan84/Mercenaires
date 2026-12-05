@@ -210,4 +210,21 @@ assert.ok(events.salary_raise&&events.salary_refused);
 const scene=reference.salaryReviewDialogue.scene;
 assert.ok(scene.demand.length>=3&&scene.you.refuse.length>=3&&scene.merc.counter.length>=3&&scene.merc.broken.length>=3);
 
+// Une recrue partie en mission dès son premier matin (signée la veille du départ) : son niveau est noté quand même,
+// l'étoile gagnée en route est testée à son retour (09-reputation §6 : « sinon au premier matin où il y est »).
+{
+  const cap=generator.createCaptain({id:101});
+  const camp=rules.createCampaign({captain:cap,squad:[generator.createMercenary({id:102,captain:cap})]});
+  const recruit=camp.company.roster[1];
+  camp.expeditions=[{id:"x",memberIds:[recruit.id],status:"outbound"}];
+  const level=review.starLevel(recruit.reputation);
+  camp.day+=1;
+  assert.deepEqual(review.morning(camp).tests,[],"en mission : pas de test");
+  assert.equal(recruit.salaryStars,level,"mais son niveau de départ est noté");
+  nextStar(recruit);
+  camp.expeditions=[];
+  camp.day+=1;
+  assert.deepEqual(review.morning(camp).tests.map(t=>[t.id,t.level]),[[recruit.id,level+1]],"l'étoile gagnée en mission est testée au retour");
+}
+
 console.log("Renégociation salariale : une étoile de plus, le test (écart et Intelligence), la demande, la négociation, la relance, l'affinité — OK");

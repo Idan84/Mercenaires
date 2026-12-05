@@ -89,6 +89,12 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
   ([doc 20](/design/#doc=20-mercenary-tags.md)), ou selon son niveau de réputation
   ([doc 09](/design/#doc=09-reputation-renown-and-salaries.md)). À décider : quels tags, quels paliers de réputation, sur
   quelles fiches, et les ornements eux-mêmes.
+- **Trois avatars par mercenaire selon sa réputation** (Idan, 2026-12-05 : « faire 3 avatars par mercenaire qui est servi
+  en fonction de son nombre d'étoiles. Une version moins fort quand il est bronze. Et une version gold quand il est à 10
+  étoiles ou plus... Mais vu les 3000 avatars à faire ça va être long....on garde l'idée pour plus tard ») : le même
+  mercenaire, son portrait qui change avec ses étoiles ([doc 09](/design/#doc=09-reputation-renown-and-salaries.md)).
+  À décider : les paliers (bronze, normal, à partir de 10 étoiles), et si le jeu garde le portrait actuel quand une
+  version manque (on pourrait alors les ajouter peu à peu). Voisin des ornements conditionnels ci-dessus.
 - **Siège du château** ([doc 11](/design/#doc=11-camp-and-ruined-castle.md)).
 - **Sonner l'alerte** (Idan, 2026-11-18) : un ennemi qui sonne l'alerte change le comportement de l'IA. Le
   comportement dépendra de la mission : aujourd'hui c'est nous qui attaquons, l'IA garde ou fait sa ronde tant qu'elle

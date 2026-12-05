@@ -186,6 +186,8 @@ jobs:
       - run: node tests/captain-choices.test.js
       - run: node tests/avatar-catalog.test.js
       - run: node tests/avatar-demand.test.js
+      - run: node tests/constant-fallbacks.test.js
+      - run: node tests/scout-report.test.js
       - run: node --check scripts/build-avatar-demand.js
       - run: php tests/avatar-index.test.php
       - run: php tests/depots.test.php

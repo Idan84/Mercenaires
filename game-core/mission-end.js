@@ -17,10 +17,10 @@
   function createMissionEndRules({random=Math.random,reference}={}){
     const k=(code,fallback)=>referenceConstant(reference,code,fallback);
     const C={
-      deathHpCoefficient:k("mission.death.hp_ratio_coefficient",1000),
+      deathHpCoefficient:k("mission.death.hp_ratio_coefficient",500),
       deathWillpowerDivisor:k("mission.death.willpower_divisor",20),
       // Plafond du jet de mort (Idan, 2026-11-07, après le bêta-test : « on bloque à 90% de chance de mourir max »).
-      deathMaxChance:k("mission.death.max_chance",100),
+      deathMaxChance:k("mission.death.max_chance",90),
       woundZoneRatio:k("mission.wound.zone_ratio",0.5),
       woundBase:k("mission.wound.base",35),
       woundDangerCoefficient:k("mission.wound.danger_coefficient",0.65),

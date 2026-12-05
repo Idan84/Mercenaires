@@ -25,7 +25,7 @@
 //      / 2. La licorne (82,5) : 17,5 % pour un cran, 0,1 % pour quatre (un orc chaotique mauvais : environ 1 pour 1000) ;
 //      le destrier (20), peu têtu : 80 % pour un cran, 64 % pour deux.
 //   Réussi : il l'a apprivoisée (item.tamedBy) et peut l'équiper (emplacement Monture) ; il sort de la Grange.
-// - Le Dresseur gagne 5 XP de Transmission du savoir par élève et par jour, comme les autres maîtres.
+// - Le Dresseur gagne 20 XP de Transmission du savoir par élève et par jour, comme les autres maîtres.
 // - Le faire sortir, ou la monture qui n'est plus à lui : rien n'est acquis.
 // - Son historique : l'entrée à la Grange (taming), la monture apprivoisée (taming_done), la sortie sans elle
 //   (taming_stopped).
@@ -63,7 +63,7 @@
     const k=(code,fallback)=>referenceConstant(reference,code,fallback);
     const C={
       center:k("taming.daily.center",60),slope:k("taming.daily.slope",10),
-      trainerDivisor:k("taming.trainer.divisor",20),masterXp:k("school.training.director_transmission_xp",5)
+      trainerDivisor:k("taming.trainer.divisor",20),masterXp:k("school.training.director_transmission_xp",20)
     };
     const sheets=new Map(rows(reference?.mounts).map(s=>[s.code,s]));
     // La taille d'un peuple : ses places au dortoir, comme en combat (combat-engine.js, canRide).

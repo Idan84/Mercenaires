@@ -82,6 +82,10 @@ const before=rules.payroll(state);
 state.day+=1;
 social.setRate(state,"lumber",150);
 assert.equal(rules.payroll(state),before+Math.round(0.5*20+0.5*10),"en corvée : 150 % du salaire");
+// Le matin de son départ en mission, il ne travaille plus (lumber.js) : son salaire normal.
+state.expeditions=[{id:"x",memberIds:[c.id],status:"scheduled",departDay:state.day}];
+assert.equal(rules.payroll(state),before+Math.round(0.5*10),"en partance : 100 %");
+state.expeditions=[];
 for(const [rate,plain,intimidated] of [[0,-2,-4],[100,-1,-2],[150,-0.5,-1],[200,0,0]]){
   social.setRate(state,"lumber",rate);
   const r=rules.lumberjacks.morning(state);

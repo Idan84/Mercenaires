@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "name": "scout-dialogue",
+  "description": "L'éclaireur (Idan, 2026-12-04 : « On envoie l'éclaireur. On ne voit pas encore la carte, on a un message qui dit que vous mangez au coin du feu... Et on fait patienter 10 secondes le joueur. Marcel revient (ou pas) et raconte. \"Ils sont 4 orcs sauvages...\" La on decide d'y aller ou non. Si on y va, la carte s'affiche avec un gros message au centre qui disparaît : phase de placement » ; textes validés le 2026-12-04). {prenom} : l'éclaireur ; {a|b} : masculin|féminin de l'éclaireur ; {nombre} : en lettres jusqu'à douze ; {liste} : ce qu'il a vu, regroupé par sorte d'ennemi (game-core/scout-report.js). Une liste de répliques : une au hasard. noms : le pluriel des noms d'ennemis qui ne prennent pas simplement un s, et les noms féminins.",
+  "attente": "Vous mangez au coin du feu en attendant {prenom}…",
+  "retour": "Un craquement dans les fourrés. C’est {prenom}.",
+  "sans_retour": "Le feu baisse. Toujours rien.",
+  "ouverture": [
+    "Je les ai vus, capitaine.",
+    "Je suis passé{|e} tout près. Ils ne m’ont pas vu{|e}.",
+    "Écoutez bien, capitaine."
+  ],
+  "compte": "Ils sont {nombre} : {liste}.",
+  "seul": "Il n’y en a qu’un : {liste}.",
+  "seule": "Il n’y en a qu’une : {liste}.",
+  "personne": "Je n’ai vu personne. Ça ne me plaît pas.",
+  "fin": [
+    "Il y en a peut-être d’autres.",
+    "C’est tout ce que j’ai pu voir.",
+    "Je n’ai pas pu faire le tour."
+  ],
+  "perdu": "{prenom} ne reviendra pas ce soir. Ils l’ont sûrement pris{|e}.",
+  "perdu_espoir": "Si vous gagnez, vous {le|la} retrouverez.",
+  "chef": "leur chef",
+  "chefs": "leurs {nombre} chefs",
+  "y_aller": "Y aller",
+  "rebrousser": "Rebrousser chemin",
+  "continuer": "Continuer",
+  "placement": "Phase de placement",
+  "assaut": "Lancer l’assaut",
+  "noms": {
+    "pluriels": {
+      "Coupe-jarret": "coupe-jarrets"
+    },
+    "feminins": [
+      "Goule",
+      "Chauve-souris"
+    ]
+  }
+}

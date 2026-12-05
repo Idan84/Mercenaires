@@ -216,7 +216,7 @@ Données : `data/reference/one-shot-missions.json`.
   jours de distance (§16) : arrivée un jour après la signature, plus la distance. Le joueur continue de gérer son camp.
 - **Arrivée** : une fenêtre propose **Commencer le combat** ; « Plus tard » laisse finir la journée au camp, mais **le
   jour suivant est bloqué tant que le combat n'est pas livré** (le bouton du jour rouvre la fenêtre ; « Commencer le
-  combat » reste aussi au tableau des contrats).
+  combat » reste aussi au bouton **Combat** de la barre du bas, doc 16).
 - **Combat** : carte de **36 × 25** cases, le **camp au centre** (comme les chasses) : le chef au milieu, les autres
   autour, au plus près d'abord ; l'escouade se déploie à gauche. On peut d'abord **envoyer un éclaireur** (doc 04) :
   revenu, il permet de **se déployer** où l'on veut sur une bande de 4 cases autour de la carte, ou de **rebrousser
@@ -253,8 +253,8 @@ Une mission sans combat pour gagner de l'or ; la contrepartie : on est privé de
   | 15★ | 9 050 | 53 400 | 111 970 | 246 160 | 420 660 |
 
 - **Cercle des Fines Lames** (doc 11 §7) : paiement × (1 + 5 % par niveau du Cercle), arrondi à 10 PO.
-- **Qui** : exactement le nombre demandé, au camp, disponibles (pas blessés ; un fatigué peut partir), du niveau demandé ; ni le
-  capitaine ni l'intendant. Les salaires courent.
+- **Qui** : exactement le nombre demandé, au camp, disponibles (pas blessés ; un fatigué peut partir), du niveau demandé ; pas le
+  capitaine (l'intendant, le médecin et les maîtres, si : Idan, 2026-12-01, doc 11 §16). Les salaires courent.
 - **Au retour**, chacun tire son sort : **50 %** rentré ; **25 %** fatigué (« il a trop gardé le corps de charmantes
   demoiselles », 1D3 jours) ; **25 %** blessé (« bagarre dans une taverne », 1D3 jours). Une fenêtre le dit, une ligne
   par mercenaire (plusieurs gardes le même matin : les fenêtres se suivent). Prime de mission ; **réputation** +5
@@ -287,8 +287,8 @@ Une mission sans combat pour gagner de l'or ; la contrepartie : on est privé de
   seule feuille par mission** : pour un contrat, l'annonce à gauche du pli, la lettre du commanditaire à droite ; une
   garde du corps n'a pas de lettre. Pas de libellés techniques.
 - **Le choix de l'escouade** (2026-11-15) : à gauche, les mercenaires au camp qui peuvent partir (« Les fatigués sont là
-  bien entendu »), avec une recherche par nom et des onglets de tags (Tous, le tag de la mission, doc 20, Dégâts,
-  Soutien, Protection, Magie, Autres rôles). Une carte : portrait, nom (un clic ouvre la fiche), étoiles, état : Prêt,
+  bien entendu »), avec une recherche par nom et des onglets de tags (Tous, puis les tags les plus portés, au-delà
+  de quatre dans « Autres compétences » : Idan, 2026-11-22, doc 20). Une carte : portrait, nom (un clic ouvre la fiche), étoiles, état : Prêt,
   Fatigué −20 % (encore fatigué au combat) ou Reposé à l'arrivée (une garde du corps : Prêt ou Fatigué). Un mercenaire
   choisi quitte la galerie. **Des pages, jamais de défilement** (« le défilement ne fait pas très jeux », choix pour
   tout le jeu) : flèches de clic et molette. À droite, l'escouade (« 6 / 20 » ; une garde : toutes ses places) : ses

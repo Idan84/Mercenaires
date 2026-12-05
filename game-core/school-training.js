@@ -10,11 +10,11 @@
 //   elle-même) ; plus de place : il passe la journée à la taverne.
 // - Test : chance = 100 / (1 + e^(−Δ/15)) %, de 2 à 95 %, Δ = (Volonté − 50) / 2 + (meilleure école − 70)
 //   + Charisme du directeur / 10 + affinité avec le directeur / 10 (affinity.js, comme avec le capitaine).
-// - Gain par jour : 20 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + niveau du directeur / 100)
+// - Gain par jour : 80 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + niveau du directeur / 100)
 //   × (1 + Transmission du savoir du directeur / 100) ; niveau du directeur : son école dans la salle de cette école, sa
 //   Puissance magique dans la salle généraliste ; sans directeur, ces deux facteurs valent 1. Salle d'une école : l'XP va
 //   à l'école, ses deux opposées perdent la moitié du gain à elles deux (progression.js) ; salle généraliste : l'XP va à
-//   la Puissance magique. Le directeur gagne 5 XP de Transmission du savoir par élève et par jour.
+//   la Puissance magique. Le directeur gagne 20 XP de Transmission du savoir par élève et par jour.
 // Ludus, Académie de la survie, Cercle des Fines Lames (Idan, 2026-11-03 : « Là où il est le plus doué à 75 % de chance,
 // sinon au hasard » ; « Le reste, c'est nickel ») : le même entraînement pour tous les bâtiments, École comprise.
 // - Chaque mercenaire (après le capitaine) va, à 75 % (camp.training.talent_share), là où il se classe le mieux dans la
@@ -22,13 +22,13 @@
 //   hasard parmi elles. Plus de place nulle part : la taverne.
 // - Test hors École : chance = 100 / (1 + e^(−Δ/15)), de 2 à 95 %, Δ = (Volonté − 50) / 2 (le choix de la salle tient déjà
 //   compte du talent) + Charisme du maître / 10 + affinité avec le maître / 10 ; à l'École, le test ci-dessus.
-// - Gain : 20 × carac / 50 × (1 + 0,1 × niveau) × (1 + niveau du maître / 100) × (1 + Transmission du savoir du maître
+// - Gain : 80 × carac / 50 × (1 + 0,1 × niveau) × (1 + niveau du maître / 100) × (1 + Transmission du savoir du maître
 //   / 100), la carac du bâtiment (apprend_avec : Intelligence, Endurance, Volonté, Dextérité) ; caractéristiques et
 //   résistances montent ; une arme, une catégorie ou un style fait reculer les autres comme en combat
 //   (progression.martialSpread).
 // Les maîtres (Idan, 2026-11-03 : « Oui pour les maîtres ») : le Doctore au Ludus, le Vétéran à l'Académie de la survie,
 // le Maître des lames au Cercle des Fines Lames aident comme le directeur à l'École : même test, même gain ; niveau du
-// maître : sa valeur dans ce que travaille la salle ou l'aile. Chacun gagne 5 XP de Transmission du savoir par élève de
+// maître : sa valeur dans ce que travaille la salle ou l'aile. Chacun gagne 20 XP de Transmission du savoir par élève de
 // son bâtiment et par jour.
 // Avec son compagnon (Idan, 2026-11-07 : « Charisme + Intelligence + Intimidation. Un mix des trois. C'est un
 // entraînement libre comme pour les écoles de magie. Il y va en fonction de ses envies ») : les Écuries (Équidés) et le
@@ -59,9 +59,9 @@
       willCenter:k("school.training.will_center",50),willDivisor:k("school.training.will_divisor",2),
       schoolCenter:k("school.training.school_center",70),
       charismaDivisor:k("school.training.director_charisma_divisor",10),affinityDivisor:k("school.training.director_affinity_divisor",10),
-      baseXp:k("school.training.base_xp",20),intelligenceDivisor:k("school.training.intelligence_divisor",50),
+      baseXp:k("school.training.base_xp",80),intelligenceDivisor:k("school.training.intelligence_divisor",50),
       roomBonus:k("school.training.room_level_bonus",0.1),directorDivisor:k("school.training.director_level_divisor",100),
-      transmissionDivisor:k("school.training.transmission_divisor",100),directorXp:k("school.training.director_transmission_xp",5),
+      transmissionDivisor:k("school.training.transmission_divisor",100),directorXp:k("school.training.director_transmission_xp",20),
       oppositeRatio:k("progression.magic.opposite_regression_ratio",0.5),talentShare:k("camp.training.talent_share",0.75)
     };
     const skillRows=reference?.skills?.rows||[];

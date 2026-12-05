@@ -101,7 +101,7 @@
       gap:constant("combat.stealth.gap_factor",2),
       distance:constant("combat.stealth.distance_factor",5),
       scale:constant("combat.stealth.scale",15),
-      min:constant("combat.stealth.min",5),
+      min:constant("combat.stealth.min",0.1),
       max:constant("combat.stealth.max",95),
       // L'éclaireur se cache comme derrière une couverture totale (Idan, 2026-11-09) : + scoutCover à sa Discrétion.
       scoutCover:constant("combat.stealth.cover_total",60),

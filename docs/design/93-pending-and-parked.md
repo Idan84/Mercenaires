@@ -89,6 +89,9 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
   ([doc 20](/design/#doc=20-mercenary-tags.md)), ou selon son niveau de réputation
   ([doc 09](/design/#doc=09-reputation-renown-and-salaries.md)). À décider : quels tags, quels paliers de réputation, sur
   quelles fiches, et les ornements eux-mêmes.
+- **Un alignement qui évolue** (Idan, 2026-12-05 : « L'alignement et son petit schéma va là. ( A terme, je voudrais qu'il
+  évolue...) ») : aujourd'hui fixé à la génération ; plus tard, il bougerait selon ce que vit le mercenaire. À décider :
+  ce qui le fait bouger, et de combien ([doc 15](/design/#doc=15-biographies-and-narrative-tags.md), l'onglet Bio).
 - **Trois avatars par mercenaire selon sa réputation** (Idan, 2026-12-05 : « faire 3 avatars par mercenaire qui est servi
   en fonction de son nombre d'étoiles. Une version moins fort quand il est bronze. Et une version gold quand il est à 10
   étoiles ou plus... Mais vu les 3000 avatars à faire ça va être long....on garde l'idée pour plus tard ») : le même

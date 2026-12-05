@@ -1414,6 +1414,10 @@ function historyEntryText(c,entry){
   // Mort en mission (le Mémorial, Idan, 2026-11-09).
   if(entry.kind==="death") return entry.captured?fill(copy.death_captured)
     :entry.knockouts?fill(copy.death_knockouts,{n:historyPlural(entry.knockouts,"adversaire","adversaires")}):fill(copy.death);
+  // Les faits marquants (Idan, 2026-12-05) : il a survécu là où il pouvait mourir (sans parler du jet de mort) ; il a
+  // abattu le chef du camp.
+  if(entry.kind==="near_death") return fill(copy.near_death?.[Number(entry.chance)>=historyHighlightRules().constants.deadlyChance?"mortelle":"grave"]||"");
+  if(entry.kind==="boss") return fill(copy.boss||"",{nom:entry.name||""});
   if(entry.kind==="mission"){
     const back=entry.knockouts?fill(copy.mission_knockouts,{n:historyPlural(entry.knockouts,"adversaire","adversaires")}):fill(copy.mission);
     return entry.wounded?`${back} ${fill(copy.mission_wounded,{jours:historyPlural(entry.days,"jour","jours")})}`:back;
@@ -1471,6 +1475,25 @@ function historyDate(day){
   catch{ return `Jour ${fmt(day)}`; }
 }
 // day : arrêter le compte à ce jour (le Mémorial : le jour de sa mort).
+// Les faits marquants de l'onglet Bio (game-core/history-highlights.js) et leur texte : celui du journal, sauf les deux faits
+// tirés des retours de mission (sa mission la plus sanglante, une grave blessure).
+let historyHighlightRulesCache=null;
+function historyHighlightRules(){
+  if(!historyHighlightRulesCache) historyHighlightRulesCache=MercenairesHistoryHighlights.createHistoryHighlightRules({reference:game.referenceData});
+  return historyHighlightRulesCache;
+}
+function historyHighlightText(c,fact){
+  const copy=game.referenceData?.characterSheetCopy?.history?.events||{};
+  const fill=(text,vars={})=>MercenairesRecruitDialogue.fill(text,vars,String(c?.sex||"").trim().toLowerCase().startsWith("f"));
+  if(fact.kind==="grave_wound") return fill(copy.grave_wound||"",{jours:historyPlural(fact.entry.days,"jour","jours")});
+  if(fact.kind==="mission"&&fact.variant==="sanglante")
+    return fill(copy.mission_sanglante||"",{n:historyPlural(fact.entry.knockouts,"adversaire abattu","adversaires abattus")});
+  return historyEntryText(c,fact.entry);
+}
+function historyHighlights(c){
+  return historyHighlightRules().highlights(c).map(fact=>({...fact,text:historyHighlightText(c,fact)})).filter(f=>f.text);
+}
+
 function renderHistoryTab(c,{day=null}={}){
   const copy=game.referenceData?.characterSheetCopy?.history||{};
   const history=c.history||{};

@@ -64,6 +64,28 @@ garde son sérieux.
 - Autre exemple, hors banque (Nécromancie) : « Soutient que parler aux morts est une compétence sociale comme une autre.
   Les morts n'ont pas encore déposé de plainte. »
 
+## L'onglet Bio de la fiche complète (Idan, 2026-12-05)
+
+« Ça sera court et ça regroupe son passé avant la compagnie et pendant » ; « il faut hiérarchiser les infos. Savoir qu'il
+a accepté une arme y'a 6 mois, c'est cool mais pas indispensable ». Trois niveaux ; l'onglet montre les deux premiers.
+
+1. **L'essentiel, toujours visible.**
+   - *Avant la compagnie* : sa **devise** (`motto`) en exergue ; sa **phrase d'origine** (peuple, culture, ascendance,
+     origine sociale) ; sa **bio courte** (`short`) ; **ce qu'on dit de lui** (`rumor`) ; son **alignement** et son petit
+     schéma (la roue des neuf alignements ; « À terme, je voudrais qu'il évolue », doc 93).
+   - *Dans la compagnie* : quatre chiffres (jours dans la compagnie, missions, adversaires abattus, blessures) et **trois
+     à cinq faits marquants**, datés.
+2. **Les faits marquants**, choisis par le jeu (`game-core/history-highlights.js`) : chaque fait du journal a un poids de
+   0 à 100 (`data/reference/history-highlights.json` ; « fais les poids, je te fais confiance ») ; les plus lourds
+   d'abord, à égalité le plus récent ; au plus deux d'une même sorte (cinq chefs). En tête : la fin (mort, départ), **les
+   chefs abattus** (« Les boss, c'est super important » : notés au combat, le chef du camp mis hors combat), la survie
+   (« Survit à une attaque qui aurait tué n'importe qui » quand sa chance de mourir était d'au moins 50 %, « Survit à une
+   grave blessure » sinon ; **on ne parle pas de jet de mort**), être fait lieutenant, un duel ou une mutinerie, un poste,
+   une désertion ratée, le cachot, une grave blessure (30 jours de convalescence ou plus), sa mission la plus sanglante (3
+   adversaires abattus ou plus : une seule), un sort appris, une monture apprivoisée, une augmentation.
+3. **Le quotidien**, jamais affiché d'office (poids 0) : un échange d'objet, une mission ordinaire, un apprentissage
+   commencé ou arrêté ; le **journal complet**, derrière un bouton, par pages.
+
 ## Encore ouvert
 
 - Des biographies évolutives : une ligne ajoutée après un exploit, une blessure, une trahison ?

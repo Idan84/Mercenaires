@@ -188,6 +188,7 @@ jobs:
       - run: node tests/avatar-demand.test.js
       - run: node tests/constant-fallbacks.test.js
       - run: node tests/scout-report.test.js
+      - run: node tests/history-highlights.test.js
       - run: node --check scripts/build-avatar-demand.js
       - run: php tests/avatar-index.test.php
       - run: php tests/depots.test.php

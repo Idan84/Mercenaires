@@ -43,7 +43,7 @@
       criticalSuccesses:0,criticalFailures:0,
       chains:0,woundsTaken:0,heavyArmorHexes:0,courageHeld:0,recoveries:0,worstChoices:0,
       weaponUses:{},twoHandedAttacks:0,oneHandedAttacks:0,dualSequences:0,blocks:{},intimidations:0,
-      enemyWounds:{},enemyKnockouts:{},
+      enemyWounds:{},enemyKnockouts:{},bosses:[],
       spellCasts:{},manaSpent:0,spellCriticalSuccesses:0,spellCriticalFailures:0,
       animalUses:{},
       // XP de combat (Idan, 2026-11-08) : cases parcourues, PV encaissés, tours au contact, tirs au loin, sorts ennemis
@@ -58,6 +58,15 @@
   // appliqués qu'en fin de mission : la valeur lue en cours de mission est celle du début de la mission.
   function reputationOf(unit){ return Number(unit?.reputation??unit?.character?.reputation)||0; }
   function unitKey(unit){ return String(unit?.id??unit?.character?.id??unit?.name); }
+  // Le chef du camp mis hors combat (Idan, 2026-12-05 : « Les boss, c'est super important ») : son nom, pour l'historique
+  // (history.js, un fait « boss »).
+  function recordBoss(attacker,defender){
+    const c=defender?.character;
+    if(!c?.chief) return;
+    const log=logOf(attacker);
+    if(!Array.isArray(log.bosses)) log.bosses=[];
+    log.bosses.push(String(c.name||"").replace(/\s*\([^)]*\)\s*$/,""));
+  }
 
   // Après chaque attaque résolue par le moteur de combat (crochet onAttack de createCombatEngine).
   function recordAttack(attacker,defender,options,result){
@@ -115,6 +124,7 @@
     if(result.targetDown&&adversary){
       logOf(attacker).knockouts++;
       logOf(attacker).enemyKnockouts[unitKey(defender)]=reputationOf(defender);
+      recordBoss(attacker,defender);
     }
     // Les exploits de sa monture comptent pour son cavalier (Idan, 2026-11-07 : « réputation 1 ») : participation aux blessures
     // et coups de grâce, pour la réputation (une fois par ennemi, comme les siens) ; la monture garde son XP.
@@ -217,6 +227,7 @@
     if(down){
       logOf(source).knockouts++;
       logOf(source).enemyKnockouts[unitKey(target)]=reputationOf(target);
+      recordBoss(source,target);
     }
   }
   // Critiques : success = critique positif, failure = échec critique confirmé.

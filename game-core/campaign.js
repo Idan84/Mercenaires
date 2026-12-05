@@ -1743,7 +1743,8 @@
         }
         // Historique : une mission de plus, ses adversaires abattus, ses coups encaissés, sa blessure ou sa fatigue au camp
         // (un duel s'écrit à part).
-        if(!duel) History.recordMission(mercenary,state.day,{progress:result.progress,wounded:result.wounded,days});
+        if(!duel) History.recordMission(mercenary,state.day,{progress:result.progress,wounded:result.wounded,days,
+          nearDeath:result.death&&!result.dead?Number(result.death.p)||0:0});
         // §8 — La prime de mission individuelle n'est payée que si le mercenaire revient ; pas à celui qui a fui hors de
         // la carte (Idan, 2026-10-24, doc 17 §8).
         const bonus=result.offMap||duel?0:Number(mercenary.contract?.missionBonus)||0;

@@ -290,7 +290,7 @@
     "animal": "Compagnon animal"
   },
   "history": {
-    "description": "Onglet Historique de la fiche (Idan, 2026-10-24) : compteurs cumulés et journal. {n}, {jours} : nombres ; {recu}, {cede} : objets ; {masculin|féminin}.",
+    "description": "Onglet Historique de la fiche (Idan, 2026-10-24) : compteurs cumulés et journal. {n}, {jours} : nombres ; {recu}, {cede} : objets ; {masculin|féminin}. Faits marquants de l’onglet Bio (Idan, 2026-12-05) : near_death (sans parler du jet de mort), boss ({nom} : le chef abattu), grave_wound et mission_sanglante (tirés des retours de mission).",
     "counters": [
       {
         "key": "days",
@@ -524,7 +524,14 @@
       "usurer": "Tombe sous les coups des voleurs de l’usurier.",
       "usurer_fight": {
         "won": "Disperse les voleurs de l’usurier : plus de dette, mais plus de crédit."
-      }
+      },
+      "near_death": {
+        "mortelle": "Survit à une attaque qui aurait tué n’importe qui.",
+        "grave": "Survit à une grave blessure."
+      },
+      "boss": "Abat {nom}, le chef du camp.",
+      "grave_wound": "Survit à une grave blessure : {jours} de convalescence.",
+      "mission_sanglante": "Sa mission la plus sanglante : {n}."
     },
     "empty": "Rien à raconter pour l’instant."
   },

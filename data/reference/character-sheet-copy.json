@@ -66,9 +66,9 @@
       "femme": "érudite"
     },
     {
-      "nom": "Paysan / Ouvrier",
-      "homme": "paysan ou ouvrier",
-      "femme": "paysanne ou ouvrière"
+      "nom": "Ouvrier",
+      "homme": "ouvrier",
+      "femme": "ouvrière"
     },
     {
       "nom": "Soldat / Guerrier / Combattant",

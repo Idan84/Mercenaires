@@ -97,7 +97,33 @@ function ficheFaits(c){
     affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:apMoyen?{coeurs:apMoyen.filled,vides:10-apMoyen.filled,phrase:""}:null,
     salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
-    etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c)
+    etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
+    roue_alignement:typeof renderAlignmentWheel==="function"&&typeof alignmentNames==="function"&&alignmentNames().length
+      ?renderAlignmentWheel(alignmentNames(),c.alignment,{interactive:false}):"",
+    ...ficheBio(c)
+  };
+}
+
+// L'onglet Bio (Idan, 2026-12-05 : « Ça sera court et ça regroupe son passé avant la compagnie et pendant » ; « il faut
+// hiérarchiser les infos ») : sa biographie (le texte court, la rumeur, la devise), quatre compteurs, ses faits marquants
+// (game-core/history-highlights.js, les plus lourds d'abord, puis affichés du plus récent au plus ancien) et le nombre
+// d'entrées du journal complet.
+const FICHE_BIO_COMPTEURS=["days","missions","knockouts","timesWounded"];
+function ficheBio(c){
+  const b=typeof characterBiography==="function"?characterBiography(c):null;
+  const compteurs=typeof historyCounters==="function"?historyCounters(c):[];
+  const faits=typeof historyHighlights==="function"?historyHighlights(c):[];
+  const copy=game.referenceData?.characterSheetCopy?.history||{};
+  const journal=(c.history?.log||[]).filter(e=>typeof historyEntryText!=="function"||historyEntryText(c,e)).length;
+  return {
+    bio:b?{courte:b.short||"",rumeur:b.rumor||"",devise:b.motto||""}:null,
+    histoire:{
+      chiffres:FICHE_BIO_COMPTEURS.map(k=>compteurs.find(x=>x.key===k)).filter(Boolean)
+        .map(x=>({n:Number(x.value).toLocaleString("fr-FR"),label:x.label})),
+      faits:[...faits].sort((a,b)=>b.day-a.day).map(f=>({jour:`Jour ${Number(f.day).toLocaleString("fr-FR")}`,
+        date:typeof historyDate==="function"?historyDate(f.day):"",texte:f.text,categorie:f.category})),
+      aucun_fait:!faits.length,vide:copy.empty||"",journal
+    }
   };
 }
 

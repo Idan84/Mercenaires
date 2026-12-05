@@ -20,13 +20,20 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
   ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres","etat","nav","nom","t-tags","titre","v-discuter","v-onglets"]);
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["alignement","b-bande","b-equipement","b-magie","b-progres","bio","etat","h-compteurs","h-journal",
+  "nav","nom","phrase-ascendance","phrase-origine","t-tags","titre","v-discuter","v-onglets"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
   assert.ok(["barre","portrait","pied","pictos","contenu"].includes(b.zone),b.id+" : une zone du gabarit");
   assert.ok(b.onglet==="*"||data.onglets.some(o=>o.id===b.onglet),b.id+" : un onglet");
 }
 assert.deepEqual(data.blocs.filter(b=>b.onglet==="profil").map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres"]);
+// L'onglet Bio (Historique, Idan, 2026-12-05) : son passé (origine, ascendance, biographie, alignement), puis la compagnie
+// (quatre compteurs, les faits marquants).
+assert.deepEqual(data.blocs.filter(b=>b.onglet==="historique").map(b=>b.id).sort(),
+  ["alignement","bio","h-compteurs","h-journal","phrase-ascendance","phrase-origine"]);
+// Un bloc posé sans rendu reste dans la bible (une place réservée) : il n'entre pas dans le jeu.
+assert.match(read("scripts/build-fiche-complete.js"),/blocs:Object\.entries\(blocs\)\.filter\(\(\[id\]\)=>rendus\[id\]\)/);
 const images=new Set();
 for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:)/.test(m[1])) images.add(m[1]);
@@ -133,5 +140,37 @@ assert.match(css,/\.fc-pont--equipment \.equipment-mannequin\.gear-doll\{backgro
 assert.match(css,/\.fc-pont--equipment \.equipment-mannequin-image\{mix-blend-mode:normal;filter:url\(#fc-encre\);opacity:\.2\}/);
 assert.doesNotMatch(read("prototype-web/design/index.html"),/data-mode="cultures"|cultures-lab\.js/);
 assert.ok(!fs.existsSync(path.join(ROOT,"prototype-web/design/api/reglages.php")),"plus d'enregistrement des réglages");
+
+// 8. L'onglet Bio : les faits du jeu (full-sheet-ui.js, ficheBio) dans les rendus de la bible.
+assert.match(ui,/roue_alignement:typeof renderAlignmentWheel==="function"/);
+assert.match(ui,/\.\.\.ficheBio\(c\)/);
+assert.match(ui,/const FICHE_BIO_COMPTEURS=\["days","missions","knockouts","timesWounded"\];/);
+assert.match(read("prototype-web/ui.js"),/function historyCounters\(c,\{day=null\}=\{\}\)/);
+const Mustache=require(path.join(ROOT,"prototype-web/vendor/mustache.min.js"));
+const peindre=(id,v)=>{
+  const r=data.rendus[id],t={};
+  for(const [k,val] of Object.entries(r.textes||{})) t[k]=Mustache.render(String(val),v,{},{escape:x=>String(x)});
+  return Mustache.render(r.html,{...v,t});
+};
+const bioVue={...vue,prenom:"Lytha",phrase_origine:"Issue des Elfes noirs, elle était commerçante avant de rejoindre votre compagnie.",
+  phrase_ascendance:"",alignement:"Chaotique neutre",roue_alignement:"<svg class=\"alignment-wheel\"></svg>",
+  bio:{courte:"A servi dans trois armées.",rumeur:"",devise:"On verra bien."},
+  histoire:{chiffres:[{n:"213",label:"Jours dans la compagnie"},{n:"4",label:"Missions"}],
+    faits:[{jour:"Jour 163",date:"Jour 163 · Martel",texte:"Abat Grisk, le chef du camp.",categorie:"exploit"}],aucun_fait:false,vide:"Rien.",journal:11}};
+assert.match(peindre("phrase-origine",bioVue),/Issue des Elfes noirs/);
+assert.equal(peindre("phrase-ascendance",bioVue).trim(),"","sans ascendance, rien");
+const bioHtml=peindre("bio",bioVue);
+assert.match(bioHtml,/A servi dans trois armées\./);
+assert.match(bioHtml,/« On verra bien\. »/);
+assert.doesNotMatch(bioHtml,/class="rumeur"/,"sans rumeur, pas de ligne");
+assert.equal(peindre("bio",{...bioVue,bio:null}).trim(),"","sans biographie, rien");
+assert.match(peindre("alignement",bioVue),/<svg class="alignment-wheel"><\/svg>[\s\S]*Chaotique neutre/);
+assert.equal((peindre("h-compteurs",bioVue).match(/<li>/g)||[]).length,2);
+const journal=peindre("h-journal",bioVue);
+assert.match(journal,/<li class="fait fait--exploit"><time>Jour 163 · Martel<\/time><span>Abat Grisk, le chef du camp\.<\/span><\/li>/);
+assert.match(journal,/Journal complet \(11\)/);
+const sansFait=peindre("h-journal",{...bioVue,histoire:{...bioVue.histoire,faits:[],aucun_fait:true,journal:0}});
+assert.match(sansFait,/<p class="vide">Rien\.<\/p>/);
+assert.doesNotMatch(sansFait,/class="journal"|class="faits"/);
 
 console.log("Fiche complète d'après la bible — OK");

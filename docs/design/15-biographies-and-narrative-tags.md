@@ -86,6 +86,12 @@ a accepté une arme y'a 6 mois, c'est cool mais pas indispensable ». Trois nive
 3. **Le quotidien**, jamais affiché d'office (poids 0) : un échange d'objet, une mission ordinaire, un apprentissage
    commencé ou arrêté ; le **journal complet**, derrière un bouton, par pages.
 
+**Pré-mise en page (2026-12-05, à valider par Idan)**, dans la bible (onglet Historique) puis dans le jeu : en tête, sur
+toute la largeur, la phrase d'origine puis celle d'ascendance ; à gauche, « Biographie » (bio courte, rumeur en italique,
+devise en exergue) puis « Alignement » (la petite roue et son nom) ; à droite, les quatre compteurs puis « Faits
+marquants » (les cinq retenus, affichés du plus récent au plus ancien, chacun daté) et le bouton « Journal complet (n) ».
+Sans biographie (la banque n'en a que 30), la carte reste vide. Le bouton n'est pas encore branché.
+
 ## Encore ouvert
 
 - Des biographies évolutives : une ligne ajoutée après un exploit, une blessure, une trahison ?

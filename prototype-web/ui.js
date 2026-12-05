@@ -999,12 +999,15 @@ function renderProfileTab(c){
 
 // Biographie figée sur le mercenaire (game-core/biography.js). Hors campagne (banc de test),
 // elle est attribuée à la première ouverture de la fiche, sans réutilisation dans la session.
-function renderBiography(c) {
+function characterBiography(c) {
   if (!c.biography?.id && !game.campaign?.company.roster.includes(c)) {
     game.biographiesUsed = game.biographiesUsed || new Set(game.campaign?.biographiesUsed || []);
     biographyRules().assign(c, game.biographiesUsed);
   }
-  const bio = biographyRules().render(c);
+  return biographyRules().render(c);
+}
+function renderBiography(c) {
+  const bio = characterBiography(c);
   if (!bio) {
     return `<p class="character-bio-placeholder"><strong>Biographie</strong><span>Pas encore de biographie : la banque n’en contient que ${biographyRules().packs.length} pour l’instant, et une bio ne sert qu’une fois par partie.</span></p>`;
   }
@@ -1474,7 +1477,6 @@ function historyDate(day){
   try{ return `Jour ${fmt(day)} · ${campaignCalendarDate(day,game.referenceData).dateLabel}`; }
   catch{ return `Jour ${fmt(day)}`; }
 }
-// day : arrêter le compte à ce jour (le Mémorial : le jour de sa mort).
 // Les faits marquants de l'onglet Bio (game-core/history-highlights.js) et leur texte : celui du journal, sauf les deux faits
 // tirés des retours de mission (sa mission la plus sanglante, une grave blessure).
 let historyHighlightRulesCache=null;
@@ -1494,7 +1496,9 @@ function historyHighlights(c){
   return historyHighlightRules().highlights(c).map(fact=>({...fact,text:historyHighlightText(c,fact)})).filter(f=>f.text);
 }
 
-function renderHistoryTab(c,{day=null}={}){
+// Ses compteurs (character-sheet-copy.json, history.counters) : [{key, label, value}], sans ceux à zéro marqués hideZero.
+// day : arrêter le compte à ce jour (le Mémorial : le jour de sa mort).
+function historyCounters(c,{day=null}={}){
   const copy=game.referenceData?.characterSheetCopy?.history||{};
   const history=c.history||{};
   const values={...history,days:MercenairesHistory.daysInCompany(c,day??game.campaign?.day),
@@ -1502,7 +1506,13 @@ function renderHistoryTab(c,{day=null}={}){
     medicDays:typeof medicRules==="function"&&game.campaign?medicRules().totalMedicDays(game.campaign,c):Number(history.medicDays)||0,
     ...Object.fromEntries(MercenairesCampPosts.POSTS.map(post=>[post.key+"Days",
       typeof schoolDirectorRules==="function"&&game.campaign?schoolDirectorRules(post.key).totalDirectorDays(game.campaign,c):Number(history[post.key+"Days"])||0]))};
-  const counters=(copy.counters||[]).filter(k=>!k.hideZero||Number(values[k.key])>0).map(k=>`<div class="sheet-history-counter"><strong>${fmt(Number(values[k.key])||0)}</strong><small>${esc(k.label)}</small></div>`).join("");
+  return (copy.counters||[]).filter(k=>!k.hideZero||Number(values[k.key])>0).map(k=>({key:k.key,label:k.label,value:Number(values[k.key])||0}));
+}
+// day : arrêter le compte à ce jour (le Mémorial : le jour de sa mort).
+function renderHistoryTab(c,{day=null}={}){
+  const copy=game.referenceData?.characterSheetCopy?.history||{};
+  const history=c.history||{};
+  const counters=historyCounters(c,{day}).map(k=>`<div class="sheet-history-counter"><strong>${fmt(k.value)}</strong><small>${esc(k.label)}</small></div>`).join("");
   const entries=[...(history.log||[])].map((entry,index)=>({entry,index})).sort((a,b)=>b.entry.day-a.entry.day||b.index-a.index)
     .map(({entry})=>({entry,text:historyEntryText(c,entry)})).filter(x=>x.text);
   return `<section class="sheet-history">

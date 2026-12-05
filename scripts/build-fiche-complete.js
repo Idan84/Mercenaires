@@ -94,7 +94,9 @@ const sortie={
   gabarit:GABARIT,
   onglets,
   ouvert:parDefaut,
-  blocs:Object.entries(blocs).sort(([a],[b])=>a.localeCompare(b))
+  // Un bloc sans rendu ne dessine rien : il reste dans la bible (une place réservée) et n'entre pas dans le jeu, où sa case
+  // vide couvrirait ce qui est dessous (le contenu d'un onglet pont).
+  blocs:Object.entries(blocs).filter(([id])=>rendus[id]).sort(([a],[b])=>a.localeCompare(b))
     .map(([id,b])=>({id,zone:b.zone,x:b.x,y:b.y,w:b.w,h:b.h,onglet:ongletDe(id,b)})),
   rendus:Object.fromEntries(Object.entries(rendus).filter(([id])=>id!=="css-commun"&&blocs[id])
     .map(([id,r])=>[id,{css:traduit(r.css),html:traduit(r.html),textes:r.textes||{}}])),
@@ -102,7 +104,7 @@ const sortie={
   images:imagesFile?JSON.parse(fs.readFileSync(imagesFile,"utf8")):{},
   cuirs:CUIRS
 };
-for(const b of sortie.blocs) if(!sortie.rendus[b.id]) console.warn("Bloc sans rendu (rien ne s'affichera) :",b.id);
+for(const id of Object.keys(blocs)) if(!rendus[id]) console.warn("Bloc sans rendu (laissé dans la bible) :",id);
 const out=path.join(ROOT,"data/reference/fiche-complete.json");
 fs.writeFileSync(out,JSON.stringify(sortie,null,1)+"\n");
 console.log(`fiche-complete.json : ${onglets.length} onglets (ouvert : ${parDefaut}), ${sortie.blocs.length} blocs, `+

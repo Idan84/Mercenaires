@@ -1495,6 +1495,11 @@ function historyHighlightText(c,fact){
 function historyHighlights(c){
   return historyHighlightRules().highlights(c).map(fact=>({...fact,text:historyHighlightText(c,fact)})).filter(f=>f.text);
 }
+// Par pages (les flèches de l'onglet Bio) : la première, ses faits marquants ; les suivantes, les autres faits pesés.
+function historyHighlightPages(c){
+  return historyHighlightRules().pages(c).map(page=>page.map(fact=>({...fact,text:historyHighlightText(c,fact)})).filter(f=>f.text))
+    .filter(page=>page.length);
+}
 
 // Ses compteurs (character-sheet-copy.json, history.counters) : [{key, label, value}], sans ceux à zéro marqués hideZero.
 // day : arrêter le compte à ce jour (le Mémorial : le jour de sa mort).

@@ -54,6 +54,16 @@ const ts=rules.highlights(s,{count:20});
 assert.equal(ts.filter(f=>f.kind==="study_done").length,2);
 assert.equal(ts.filter(f=>f.kind==="boss").length,5);
 assert.deepEqual(ts.filter(f=>f.kind==="boss").map(f=>f.entry.name),["C6","C5","C4","C3","C2"],"à égalité, le plus récent");
+// Par pages (les flèches de l'onglet Bio) : la première est celle de highlights ; puis les autres faits pesés, des plus
+// lourds aux plus légers (la bagarre de la Cave pèse peu, mais pèse), sans le quotidien ni ce qui est déjà montré.
+const pages=rules.pages(m,{size:5});
+assert.deepEqual(pages[0],top);
+assert.deepEqual(pages.slice(1).flat().map(f=>f.kind+(f.variant?":"+f.variant:"")),["mission:sanglante","study_done","cellar_fight"]);
+assert.equal(pages.length,2);
+const ps=rules.pages(s,{size:5});
+assert.deepEqual(ps.map(p=>p.length),[5,5],"cinq chefs, puis le sixième et les études");
+assert.deepEqual(ps[1].map(f=>f.entry.name||f.entry.spell),["C1","S4","S3","S2","S1"],"le chef d'abord, puis le plus récent");
+assert.deepEqual(rules.pages({history:{log:[{day:1,kind:"joined"}]}}),[],"sans fait marquant, aucune page");
 // Un refus pèse moins qu'un accord.
 assert.ok(rules.rowOf("lieutenant","refus").poids<rules.rowOf("lieutenant",null).poids);
 

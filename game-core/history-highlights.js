@@ -60,7 +60,26 @@
       }
       return taken;
     }
-    return {constants:C,rowOf,facts,highlights};
+    // Les faits marquants par pages (Idan, 2026-12-05 : « deux flèches qui montrent les faits marquants suivants ») : la
+    // première, ce que highlights choisit ; les suivantes, les autres faits pesés, des plus lourds aux plus légers, size par
+    // page. L'ordre d'affichage d'une page (du plus récent au plus ancien) revient à la fiche.
+    function pages(mercenary,{size=C.count}={}){
+      const first=highlights(mercenary,{count:size});
+      if(!first.length) return [];
+      // Un retour de mission peut donner deux faits (une grave blessure, sa mission la plus sanglante) : un fait, c'est son
+      // entrée du journal et sa sorte.
+      const same=(a,b)=>a.entry===b.entry&&a.kind===b.kind&&(a.variant||"")===(b.variant||"");
+      const rest=facts(mercenary).filter(f=>!first.some(t=>same(t,f)))
+        .map(f=>{ const row=rowOf(f.kind,f.variant); return {day:f.entry.day,kind:f.kind,variant:f.variant,weight:Number(row?.poids)||0,
+          category:row?.categorie||"quotidien",entry:f.entry,key:f.kind+":"+(f.variant||""),index:f.index}; })
+        .filter(f=>f.weight>0)
+        .sort((a,b)=>b.weight-a.weight||b.day-a.day||b.index-a.index)
+        .map(({index,...f})=>f);
+      const out=[first];
+      for(let i=0;i<rest.length;i+=size) out.push(rest.slice(i,i+size));
+      return out;
+    }
+    return {constants:C,rowOf,facts,highlights,pages};
   }
   return {createHistoryHighlightRules};
 });

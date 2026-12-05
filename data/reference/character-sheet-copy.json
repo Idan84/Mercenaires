@@ -533,7 +533,34 @@
       "grave_wound": "Survit à une grave blessure : {jours} de convalescence.",
       "mission_sanglante": "Sa mission la plus sanglante : {n}."
     },
-    "empty": "Rien à raconter pour l’instant."
+    "empty": "Rien à raconter pour l’instant.",
+    "register": {
+      "description": "L'onglet Bio de la fiche complète, page « États de service » (Idan, 2026-12-05 : « registre de compagnie à double page ») : quatre chiffres, au singulier (un) ou au pluriel (plusieurs), {masculin|féminin} ; une recrue (aucune mission) n'a que sa ligne d'arrivée ({date} : « 12 Soldehaut », « 1er Brumecendre »).",
+      "counters": [
+        {
+          "key": "days",
+          "un": "Jour de service",
+          "plusieurs": "Jours de service"
+        },
+        {
+          "key": "missions",
+          "un": "Mission",
+          "plusieurs": "Missions"
+        },
+        {
+          "key": "knockouts",
+          "un": "Adversaire abattu",
+          "plusieurs": "Adversaires abattus"
+        },
+        {
+          "key": "timesWounded",
+          "un": "Mission terminée {blessé|blessée}",
+          "plusieurs": "Missions terminées {blessé|blessée}"
+        }
+      ],
+      "joined": "A rejoint la compagnie le {date}.",
+      "founded": "A pris la tête de la compagnie le {date}."
+    }
   },
   "skills_usage": {
     "Lames longues": "Toucher et blesser avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",

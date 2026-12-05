@@ -76,15 +76,6 @@
  "ouvert": "profil",
  "blocs": [
   {
-   "id": "alignement",
-   "zone": "contenu",
-   "x": 60,
-   "y": 740,
-   "w": 720,
-   "h": 316,
-   "onglet": "historique"
-  },
-  {
    "id": "b-bande",
    "zone": "contenu",
    "x": 60,
@@ -124,9 +115,9 @@
    "id": "bio",
    "zone": "contenu",
    "x": 60,
-   "y": 300,
-   "w": 720,
-   "h": 424,
+   "y": 164,
+   "w": 712,
+   "h": 878,
    "onglet": "historique"
   },
   {
@@ -139,21 +130,12 @@
    "onglet": "*"
   },
   {
-   "id": "h-compteurs",
-   "zone": "contenu",
-   "x": 794,
-   "y": 296,
-   "w": 730,
-   "h": 190,
-   "onglet": "historique"
-  },
-  {
    "id": "h-journal",
    "zone": "contenu",
-   "x": 794,
-   "y": 500,
-   "w": 730,
-   "h": 556,
+   "x": 788,
+   "y": 164,
+   "w": 736,
+   "h": 878,
    "onglet": "historique"
   },
   {
@@ -173,24 +155,6 @@
    "w": 1046,
    "h": 118,
    "onglet": "*"
-  },
-  {
-   "id": "phrase-ascendance",
-   "zone": "contenu",
-   "x": 60,
-   "y": 224,
-   "w": 1464,
-   "h": 56,
-   "onglet": "historique"
-  },
-  {
-   "id": "phrase-origine",
-   "zone": "contenu",
-   "x": 60,
-   "y": 150,
-   "w": 1464,
-   "h": 74,
-   "onglet": "historique"
   },
   {
    "id": "t-tags",
@@ -230,13 +194,6 @@
   }
  ],
  "rendus": {
-  "alignement": {
-   "css": "/* La roue du jeu (renderAlignmentWheel), son secteur en surbrillance, et son nom à côté (Idan, 2026-12-05 :\n   « L'alignement et son petit schéma va là. (A terme, je voudrais qu'il évolue...) »). */\n.titre{display:flex;align-items:center;gap:22px;margin:0;font:700 53px/1 var(--police-texte);color:#2a1d12;-webkit-text-stroke:.4px currentColor}\n.titre .fl{display:block;height:36px;width:auto;translate:0 9px;filter:drop-shadow(0 2px 2px rgba(60,35,10,.45))}\n.carte{overflow:visible}\n.al{position:absolute;inset:0;display:flex;flex-direction:column;padding:6px 24px 0 28px}\n.al::before{content:\"\";position:absolute;left:0;top:6px;bottom:0;width:2px;background:linear-gradient(180deg,transparent,#b8986c 12%,#b8986c 85%,transparent)}\n.rang{flex:1;display:flex;align-items:center;gap:36px}\n.roue .alignment-wheel-wrap{position:relative;width:250px;padding:18px}\n.alignment-wheel{width:100%;display:block;overflow:visible;filter:drop-shadow(0 8px 12px rgba(40,22,8,.35))}\n.alignment-sector path,.alignment-sector circle{fill:#2e231c;stroke:#bba68a;stroke-width:2}\n.alignment-sector text{display:none}\n.alignment-sector.is-selected path,.alignment-sector.is-selected circle{fill:#80512e;stroke:#ffd77a;stroke-width:5}\n.alignment-axis{position:absolute;font:700 13px/1 var(--police-titre);letter-spacing:.12em;color:var(--encre-2);text-align:center}\n.alignment-axis-top{top:0;left:0;right:0}.alignment-axis-bottom{bottom:0;left:0;right:0}\n.alignment-axis-left{left:0;top:50%;transform:translate(-38%,-50%) rotate(-90deg)}\n.alignment-axis-right{right:0;top:50%;transform:translate(38%,-50%) rotate(90deg)}\n.nom{font:700 48px/1.1 var(--police-texte);color:#2a1d12}\n",
-   "html": "<section class=\"al\"><h3 class=\"titre\">{{t.titre}}<img class=\"fl\" src=\"assets/kit/fleches/droite.webp\" alt=\"\"></h3>\n<div class=\"rang\"><div class=\"roue\">{{{roue_alignement}}}</div><strong class=\"nom\">{{alignement}}</strong></div></section>",
-   "textes": {
-    "titre": "Alignement"
-   }
-  },
   "b-bande": {
    "css": "/* La bande « En bref » (Idan, 2026-11-29, la maquette de Chatty) : le cadre octogonal du kit, ses pans obliques allongés de moitié\n   (kit/cadre-bande.webp, fabriqué depuis kit/cadre-large.webp ; Idan : « pas la même forme que les boutons »), une ombre\n   portée ; dedans\n   une bande de velours brun sombre avec les quatre étiquettes en capitales de la charte (Cinzel), puis quatre colonnes séparées\n   d'un filet : les pictos d'origine, les étoiles et la phrase de réputation, les cœurs et la phrase d'affinité, le salaire\n   journalier (la pièce d'or du jeu, le montant, la flèche vers l'onglet Contrat). Le bloc a 24 px de plus que la bande, en\n   bas : la place de l'ombre portée (un bloc coupe ce qui dépasse). */\n.carte{overflow:visible}\n.bande{position:absolute;inset:0 0 24px;isolation:isolate;display:grid;grid-template-columns:344fr 364fr 427fr auto;grid-template-rows:56px 1fr;\n  padding:28px 30px 26px;margin:0;filter:drop-shadow(0 12px 14px rgba(30,18,6,.5))}\n.bande::after{content:\"\";position:absolute;inset:0;z-index:2;pointer-events:none;border:92px solid transparent;\n  border-image:url(\"assets/kit/cadres/cadre-bande.webp\") 122 / 92px / 0 stretch}\n.bande::before{content:\"\";position:absolute;inset:15px;z-index:-1;\n  clip-path:polygon(65px 0,calc(100% - 65px) 0,100% 65px,100% calc(100% - 65px),calc(100% - 65px) 100%,65px 100%,0 calc(100% - 65px),0 65px);\n  background:linear-gradient(180deg,#4a3020 0,#2d1b0f 69px,rgba(70,45,20,.55) 69px,rgba(70,45,20,0) 75px),\n    radial-gradient(90% 120% at 50% 40%,rgba(255,250,236,.62),rgba(255,246,226,.35)) ,#efe2c6}\n.tete{display:contents}\n.tete>span{display:flex;align-items:center;justify-content:center;position:relative;\n  font:600 27px/1 var(--police-titre);letter-spacing:.12em;text-transform:uppercase;color:#ecdcba;text-shadow:0 2px 2px rgba(0,0,0,.7)}\n/* Un peu d'air autour des étiquettes (« Salaire moyen » du capitaine touchait le filet et passait sous le coin du cadre). */\n.tete>span{padding:0 22px}.tete>span:last-child{padding-right:44px}\n.tete>span+span::before{content:\"\";position:absolute;left:0;top:16px;bottom:16px;width:2px;background:linear-gradient(180deg,transparent,#a88a5c 25%,#a88a5c 75%,transparent)}\n.col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:6px 12px 0;position:relative;min-width:0;text-align:center}\n.col+.col::before{content:\"\";position:absolute;left:0;top:14px;bottom:4px;width:2px;background:linear-gradient(180deg,transparent,#b8986c 18%,#b8986c 82%,transparent)}\n.pictos{display:flex;align-items:center;gap:16px}\n.picto{display:block;width:96px;height:96px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}\nimg.picto{scale:var(--picto-s,1) calc(var(--picto-s,1) * var(--picto-sy,1));translate:0 var(--picto-dy,0)}\n.goutte{position:relative}\n.goutte>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}\n.etoiles{display:flex;gap:6px}.etoiles .etoile{width:52px;height:52px}\n.coeurs{display:flex;gap:7px}.coeurs .coeur{width:34px;height:34px}\n/* Le capitaine (affinité moyenne, sans phrase) : deux lignes de cinq cœurs (Idan, 2026-11-29). */\n.coeurs--deux{display:grid;grid-template-columns:repeat(5,34px)}\n.phrase{margin:0;max-width:340px;font:italic 500 27px/1.32 var(--police-texte);color:#2a1d12;text-wrap:balance}\n.col--affinite .phrase{font-size:26px}\n.col--salaire{flex-direction:row;gap:14px;padding:6px 18px 0}\n.or{width:72px;height:auto;filter:drop-shadow(0 3px 3px rgba(60,35,10,.45))}\n.montant{font:700 46px/1 var(--police-texte);color:#2a1d12;white-space:nowrap}\n.montant small{margin-left:10px;font:600 28px/1 var(--police-titre);letter-spacing:.06em}\n.chevron{font:700 44px/1 var(--police-texte);color:#6b4a2a;margin-left:2px;margin-top:-4px}",
    "html": "<section class=\"bande\"><div class=\"tete\"><span>{{t.origines}}</span><span>{{t.reputation}}</span><span>{{#capitaine}}{{t.affinite_moyenne}}{{/capitaine}}{{^capitaine}}{{t.affinite}}{{/capitaine}}</span><span>{{#capitaine}}{{t.salaire_moyen}}{{/capitaine}}{{^capitaine}}{{t.salaire}}{{/capitaine}}</span></div>\n<div class=\"col col--origines\"><div class=\"pictos\">{{#pictos}}{{#goutte}}<span class=\"picto goutte\" title=\"{{nom}}\"><img src=\"assets/pictos/goutte-rubis.webp\" alt=\"\"><img src=\"{{src}}\" alt=\"{{nom}}\"></span>{{/goutte}}{{^goutte}}<img class=\"picto\" src=\"{{src}}\" alt=\"{{nom}}\" title=\"{{nom}}\" style=\"{{optique}}\">{{/goutte}}{{/pictos}}</div></div>\n<div class=\"col col--reputation\"><div class=\"etoiles\" role=\"img\" aria-label=\"{{reputation.niveau}}\">{{#reputation.liste}}<i class=\"etoile{{#plein}} etoile--{{metal}}{{/plein}}\"></i>{{/reputation.liste}}</div><p class=\"phrase\">{{reputation.phrase}}</p></div>\n<div class=\"col col--affinite\">{{#affinite}}<div class=\"coeurs{{#capitaine}} coeurs--deux{{/capitaine}}\" role=\"img\" aria-label=\"{{coeurs}} cœurs sur 10\">{{#liste}}<i class=\"coeur{{#plein}} coeur--plein{{/plein}}\"></i>{{/liste}}</div>{{#phrase}}<p class=\"phrase\">{{phrase}}</p>{{/phrase}}{{/affinite}}</div>\n<div class=\"col col--salaire\"{{^capitaine}} title=\"{{t.salaire_detail}}\"{{/capitaine}}><img class=\"or\" src=\"assets/hud/picto-or.webp\" alt=\"\"><span class=\"montant\">{{salaire_txt}}<small>{{t.unite}}</small></span>{{^capitaine}}<span class=\"chevron\" aria-hidden=\"true\">›</span>{{/capitaine}}</div></section>",
@@ -282,10 +239,11 @@
    }
   },
   "bio": {
-   "css": "/* Son passé avant la compagnie (Idan, 2026-12-05) : le texte court, ce qu'on raconte sur lui, sa devise en exergue.\n   Sans biographie (la banque n'en a que 30), la carte reste vide. Le filet à gauche, comme « En bref ». */\n.titre{display:flex;align-items:center;gap:22px;margin:0;font:700 53px/1 var(--police-texte);color:#2a1d12;-webkit-text-stroke:.4px currentColor}\n.titre .fl{display:block;height:36px;width:auto;translate:0 9px;filter:drop-shadow(0 2px 2px rgba(60,35,10,.45))}\n.carte{overflow:visible}\n.bi{position:absolute;inset:0;display:flex;flex-direction:column;gap:22px;padding:10px 24px 0 28px}\n.bi::before{content:\"\";position:absolute;left:0;top:6px;bottom:0;width:2px;background:linear-gradient(180deg,transparent,#b8986c 12%,#b8986c 85%,transparent)}\n.courte{margin:0;font:400 36px/1.32 var(--police-texte);color:#2a1d12}\n.rumeur{margin:0;font:italic 400 33px/1.3 var(--police-texte);color:var(--encre-2)}\n.devise{margin:auto 0 18px;text-align:center;font:600 34px/1.25 var(--police-titre);letter-spacing:.04em;color:var(--bordeaux)}\n",
-   "html": "{{#bio}}<section class=\"bi\"><h3 class=\"titre\">{{t.titre}}<img class=\"fl\" src=\"assets/kit/fleches/droite.webp\" alt=\"\"></h3>\n<p class=\"courte\">{{courte}}</p>\n{{#rumeur}}<p class=\"rumeur\">{{rumeur}}</p>{{/rumeur}}\n{{#devise}}<p class=\"devise\">« {{devise}} »</p>{{/devise}}</section>{{/bio}}",
+   "css": "/* Onglet Bio, page de gauche : « Avant la compagnie » (Idan, 2026-12-05 : le registre de compagnie à double page).\n   Son ancien métier en titre, sa culture et son ascendance ; sa biographie (la rumeur en annotation, la gravure du métier\n   à côté quand Idan l'a déposée ; elle s'efface d'abord si la page est trop pleine : .cede) ; sa devise ; son alignement.\n   Tout se suit : avec une bio courte, le blanc reste en bas. */\n.carte{overflow:visible;--rouge:#6a1d1b;--filet:#b8986c}\n.page{position:absolute;inset:0;display:flex;flex-direction:column}\n/* L'en-tête de page : petites capitales rouges entre deux filets, un losange de chaque côté. */\n.entete{display:flex;align-items:center;gap:16px;margin:0;font:600 29px/1 var(--police-titre);letter-spacing:.14em;text-transform:uppercase;color:var(--rouge);white-space:nowrap}\n.entete::before,.entete::after{content:\"\";flex:1;height:2px;background:linear-gradient(90deg,transparent,rgba(106,29,27,.5))}\n.entete::after{background:linear-gradient(90deg,rgba(106,29,27,.5),transparent)}\n.losange{flex:none;width:9px;height:9px;transform:rotate(45deg);background:var(--rouge)}\n.page{padding:6px 30px 0 30px}\n.metier{margin:24px 0 0;font:700 82px/1 var(--police-texte);letter-spacing:-.01em;color:#2a1d12;text-wrap:balance}\n.origines{margin:10px 0 0;font:italic 500 34px/1.2 var(--police-texte);color:var(--encre-2)}\n.filet{position:relative;flex:none;height:2px;margin:22px 60px;background:linear-gradient(90deg,transparent,var(--filet) 22%,var(--filet) 78%,transparent)}\n.filet .losange{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);background:var(--filet)}\n.courte{margin:0;font:400 36px/1.34 var(--police-texte);color:#2a1d12}\n.dit{display:flex;align-items:center;gap:26px;margin:20px 0 0}\n.gravure{display:block;flex:none;width:240px;height:auto;mix-blend-mode:multiply}\n.serre .cede{display:none}\n.rumeur{margin:0;padding:4px 0 4px 24px;border-left:2px solid var(--filet);font:italic 400 32px/1.3 var(--police-texte);color:var(--encre-2)}\n.devise{margin:22px 0 0;text-align:center;text-wrap:balance;font:600 31px/1.25 var(--police-titre);letter-spacing:.06em;color:var(--rouge)}\n/* La roue (renderAlignmentWheel) en appui, sans ses légendes (illisibles à cette taille) : son nom d'abord. */\n.align{display:flex;align-items:center;gap:32px}\n.roue .alignment-wheel-wrap{position:relative;width:146px}\n.alignment-wheel{width:100%;display:block;overflow:visible;filter:drop-shadow(0 6px 10px rgba(40,22,8,.3))}\n.alignment-sector path,.alignment-sector circle{fill:#2e231c;stroke:#bba68a;stroke-width:2}\n.alignment-sector text,.alignment-axis{display:none}\n.alignment-sector.is-selected path,.alignment-sector.is-selected circle{fill:#8a5530;stroke:#f3cf7a;stroke-width:5}\n.nom{display:flex;flex-direction:column;gap:10px}\n.nom small{font:600 21px/1 var(--police-titre);letter-spacing:.14em;text-transform:uppercase;color:var(--encre-2)}\n.nom strong{font:700 48px/1.04 var(--police-texte);color:#2a1d12}\n",
+   "html": "<section class=\"page\"><h3 class=\"entete\"><i class=\"losange\"></i><span>{{t.entete}}</span><i class=\"losange\"></i></h3>\n{{#bio.metier}}<h2 class=\"metier\">{{bio.metier}}</h2>{{/bio.metier}}\n{{#bio.origines}}<p class=\"origines\">{{bio.origines}}</p>{{/bio.origines}}\n<div class=\"filet\"><i class=\"losange\"></i></div>\n{{#bio.courte}}<p class=\"courte\">{{bio.courte}}</p>{{/bio.courte}}\n{{#bio.dit}}<div class=\"dit\">{{#bio.gravure}}<img class=\"gravure cede\" src=\"{{bio.gravure}}\" alt=\"\">{{/bio.gravure}}{{#bio.rumeur}}<p class=\"rumeur\">{{bio.rumeur}}</p>{{/bio.rumeur}}</div>{{/bio.dit}}\n{{#bio.devise}}<p class=\"devise\">« {{bio.devise}} »</p>{{/bio.devise}}\n<div class=\"filet\"><i class=\"losange\"></i></div>\n<div class=\"align\"><div class=\"roue\">{{{roue_alignement}}}</div><div class=\"nom\"><small>{{t.alignement}}</small><strong>{{alignement}}</strong></div></div></section>",
    "textes": {
-    "titre": "Biographie"
+    "alignement": "Alignement",
+    "entete": "Avant la compagnie"
    }
   },
   "etat": {
@@ -293,17 +251,13 @@
    "html": "{{#role.rang}}<div class=\"badges a-deux\"><span class=\"badge badge--{{etat.kind}}\">{{etat.label}}</span><span class=\"badge badge--role\">{{role.label}}</span></div>{{/role.rang}}{{^role.rang}}<div class=\"badges\">{{#role}}<span class=\"badge badge--role\">{{role.label}}</span>{{/role}}{{^role}}<span class=\"badge badge--{{etat.kind}}\">{{etat.label}}</span>{{/role}}</div>{{/role.rang}}",
    "textes": {}
   },
-  "h-compteurs": {
-   "css": "/* Quatre chiffres de sa vie dans la compagnie (les autres compteurs restent au journal complet). */\n.carte{overflow:visible}\n.ch{position:absolute;inset:0;margin:0;padding:0 40px 0 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);align-items:start}\n.ch li{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 0;text-align:center}\n.ch li+li{border-left:2px solid rgba(184,152,108,.6)}\n.ch strong{font:700 66px/1 var(--police-texte);color:#2a1d12}\n.ch small{font:600 20px/1.12 var(--police-titre);letter-spacing:.06em;text-transform:uppercase;color:var(--encre-2);text-wrap:balance}\n",
-   "html": "<ul class=\"ch\">{{#histoire.chiffres}}<li><strong>{{n}}</strong><small>{{label}}</small></li>{{/histoire.chiffres}}</ul>",
-   "textes": {}
-  },
   "h-journal": {
-   "css": "/* Ses faits marquants (game-core/history-highlights.js : les plus lourds, au plus cinq), du plus récent au plus ancien,\n   puis le bouton du journal complet. Le quotidien reste au journal complet. */\n.titre{display:flex;align-items:center;gap:22px;margin:0;font:700 53px/1 var(--police-texte);color:#2a1d12;-webkit-text-stroke:.4px currentColor}\n.titre .fl{display:block;height:36px;width:auto;translate:0 9px;filter:drop-shadow(0 2px 2px rgba(60,35,10,.45))}\n.carte{overflow:visible}\n.hj{position:absolute;inset:0;display:flex;flex-direction:column;padding:6px 60px 0 28px}\n.hj::before{content:\"\";position:absolute;left:0;top:6px;bottom:0;width:2px;background:linear-gradient(180deg,transparent,#b8986c 12%,#b8986c 85%,transparent)}\n.faits{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}\n.fait{display:flex;flex-direction:column;gap:2px;padding-left:18px;border-left:4px solid rgba(184,152,108,.55)}\n.fait--fin,.fait--exploit{border-left-color:var(--bordeaux)}\n.fait time{font:600 19px/1.2 var(--police-titre);letter-spacing:.06em;color:var(--encre-2)}\n.fait span{font:500 30px/1.2 var(--police-texte);color:#2a1d12}\n.vide{margin:18px 0 0;font:italic 500 30px/1.3 var(--police-texte);color:rgba(42,29,18,.7)}\n/* Le bouton de la boîte de dialogue (comme Discuter), en petit. */\n.journal{position:relative;isolation:isolate;flex:none;margin:auto 0 30px;align-self:flex-start;padding:30px 72px 38px;border:0;background:none;\n  font:700 32px/1 var(--police-texte);color:#f0d395;text-shadow:0 2px 3px rgba(0,0,0,.85);cursor:pointer;pointer-events:auto}\n.journal::before{content:\"\";position:absolute;inset:0;z-index:-1;border-style:solid;border-width:30px 60px;\n  border-image:url(\"assets/creation/bouton-brun.webp\") 64 128 fill / 30px 60px stretch;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}\n.journal:hover::before{border-image-source:url(\"assets/creation/bouton-rouge.webp\")}\n",
-   "html": "<section class=\"hj\"><h3 class=\"titre\">{{t.titre}}<img class=\"fl\" src=\"assets/kit/fleches/droite.webp\" alt=\"\"></h3>\n{{^histoire.aucun_fait}}<ol class=\"faits\">{{#histoire.faits}}<li class=\"fait fait--{{categorie}}\"><time>{{date}}</time><span>{{texte}}</span></li>{{/histoire.faits}}</ol>{{/histoire.aucun_fait}}\n{{#histoire.aucun_fait}}<p class=\"vide\">{{histoire.vide}}</p>{{/histoire.aucun_fait}}\n{{#histoire.journal}}<button type=\"button\" class=\"journal\">{{t.journal}}</button>{{/histoire.journal}}</section>",
+   "css": "/* Onglet Bio, page de droite : « États de service » (Idan, 2026-12-05). Quatre chiffres en grille (ou, tant qu'il n'a\n   fait aucune mission, sa ligne d'arrivée) ; ses faits marquants en chronique, cinq par page, du plus récent au plus\n   ancien, le plus marquant de tous marqué d'un losange ; deux flèches pour les pages suivantes (sans barre de défilement) ;\n   le journal complet (inactif pour l'instant). Un filet sépare les deux pages, à la reliure. Le coin bas droit reste libre\n   (l'ornement du cadre de la culture). */\n.carte{overflow:visible;--rouge:#6a1d1b;--filet:#b8986c}\n.page{position:absolute;inset:0;display:flex;flex-direction:column}\n/* L'en-tête de page : petites capitales rouges entre deux filets, un losange de chaque côté. */\n.entete{display:flex;align-items:center;gap:16px;margin:0;font:600 29px/1 var(--police-titre);letter-spacing:.14em;text-transform:uppercase;color:var(--rouge);white-space:nowrap}\n.entete::before,.entete::after{content:\"\";flex:1;height:2px;background:linear-gradient(90deg,transparent,rgba(106,29,27,.5))}\n.entete::after{background:linear-gradient(90deg,rgba(106,29,27,.5),transparent)}\n.losange{flex:none;width:9px;height:9px;transform:rotate(45deg);background:var(--rouge)}\n.page{padding:6px 40px 0 48px}\n.page::before{content:\"\";position:absolute;left:2px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,transparent,var(--filet) 7%,var(--filet) 93%,transparent);box-shadow:2px 0 0 rgba(255,250,236,.55)}\n.chiffres{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 0;padding:0;list-style:none}\n.chiffres li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 12px 12px;text-align:center}\n.chiffres li:nth-child(even){border-left:2px solid rgba(184,152,108,.55)}\n.chiffres li:nth-child(n+3){border-top:2px solid rgba(184,152,108,.55)}\n.chiffres strong{font:700 58px/1 var(--police-texte);color:#2a1d12;font-variant-numeric:lining-nums}\n.chiffres small{font:600 19px/1.2 var(--police-titre);letter-spacing:.09em;text-transform:uppercase;color:var(--encre-2);text-wrap:balance}\n.arrivee{margin:30px 0 0;text-align:center;font:italic 500 36px/1.3 var(--police-texte);color:#2a1d12}\n.entete--faits{margin-top:24px}\n.faits{position:relative;margin:8px 0 0;padding:0;list-style:none}\n.faits::before{content:\"\";position:absolute;left:9px;top:24px;bottom:24px;width:2px;background:rgba(106,29,27,.45)}\n.fait{position:relative;display:grid;grid-template-columns:20px 146px 1fr;column-gap:18px;align-items:first baseline;padding:9px 0}\n.fait+.fait::before{content:\"\";position:absolute;left:40px;right:0;top:0;height:1.5px;background:rgba(184,152,108,.45)}\n.puce{position:relative;z-index:1;align-self:start;box-sizing:border-box;width:20px;height:20px;margin-top:6px;border:2.5px solid var(--rouge);border-radius:50%;background:#ece2cb}\n.fait--marquant .puce{width:18px;height:18px;margin:7px 0 0 1px;border:0;border-radius:0;transform:rotate(45deg);background:var(--rouge);box-shadow:0 0 0 4px #ece2cb}\n.quand{display:flex;flex-direction:column;gap:4px}\n.quand b{font:600 22px/1.1 var(--police-titre);letter-spacing:.08em;text-transform:uppercase;color:var(--rouge)}\n.quand i{font:italic 500 22px/1.15 var(--police-texte);color:var(--encre-2)}\n.quoi{font:400 30px/1.18 var(--police-texte);color:#2a1d12}\n.pied{display:flex;align-items:center;gap:30px;margin-top:auto;padding:16px 0 26px}\n.suites{display:flex;align-items:center;gap:6px}\n.suite{display:grid;place-items:center;width:52px;height:64px;cursor:pointer;pointer-events:auto}\n.suite img{display:block;width:34px;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:filter .15s,transform .15s}\n.suite:hover img{filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) brightness(1.18)}\n.suite--prec:hover img{transform:translateX(-3px)}.suite--suiv:hover img{transform:translateX(3px)}\n.suite--off{cursor:default}.suite--off img,.suite--off:hover img{opacity:.28;filter:grayscale(1);transform:none}\n/* Le bouton de la boîte de dialogue (comme Discuter, en plus petit), inactif pour l'instant : le journal complet viendra\n   plus tard (Idan, 2026-12-05 : « fais le design et on le met en inactif »). */\n.journal{position:relative;isolation:isolate;display:flex;align-items:center;height:62px;padding:0 54px 4px;opacity:.6;cursor:default;\n  font:700 30px/1 var(--police-texte);white-space:nowrap;color:#f0d395;text-shadow:0 2px 3px rgba(0,0,0,.85)}\n.journal::before{content:\"\";position:absolute;inset:-12px 0 -14px;z-index:-1;border-style:solid;border-width:30px 60px;\n  border-image:url(\"assets/creation/bouton-brun.webp\") 64 128 fill / 30px 60px stretch;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}\n",
+   "html": "<section class=\"page\"><h3 class=\"entete\"><i class=\"losange\"></i><span>{{t.entete}}</span><i class=\"losange\"></i></h3>\n{{#histoire.recrue}}<p class=\"arrivee\">{{histoire.arrivee}}</p>{{/histoire.recrue}}\n{{^histoire.recrue}}<ul class=\"chiffres\">{{#histoire.chiffres}}<li><strong>{{n}}</strong><small>{{label}}</small></li>{{/histoire.chiffres}}</ul>{{/histoire.recrue}}\n{{^histoire.aucun_fait}}<h3 class=\"entete entete--faits\"><i class=\"losange\"></i><span>{{t.faits}}</span><i class=\"losange\"></i></h3>\n<ol class=\"faits\">{{#histoire.faits}}<li class=\"fait{{#marquant}} fait--marquant{{/marquant}}\"><span class=\"puce\"></span><span class=\"quand\"><b>{{jour}}</b>{{#date}}<i>{{date}}</i>{{/date}}</span><span class=\"quoi\">{{texte}}</span></li>{{/histoire.faits}}</ol>{{/histoire.aucun_fait}}\n<div class=\"pied\">{{#histoire.pages}}<span class=\"suites\"><span class=\"suite suite--prec{{^histoire.prec}} suite--off{{/histoire.prec}}\"><img src=\"assets/kit/fleches/gauche.webp\" alt=\"\"></span><span class=\"suite suite--suiv{{^histoire.suiv}} suite--off{{/histoire.suiv}}\"><img src=\"assets/kit/fleches/droite.webp\" alt=\"\"></span></span>{{/histoire.pages}}{{#histoire.journal}}<span class=\"journal\">{{t.journal}}</span>{{/histoire.journal}}</div></section>",
    "textes": {
-    "journal": "Journal complet ({{histoire.journal}})",
-    "titre": "Faits marquants"
+    "entete": "États de service",
+    "faits": "Faits marquants",
+    "journal": "Journal complet ({{histoire.journal}})"
    }
   },
   "nav": {
@@ -320,16 +274,6 @@
    "textes": {
     "renommer": "Renommer"
    }
-  },
-  "phrase-ascendance": {
-   "css": "/* Seulement s'il a une ascendance (la phrase du jeu, profileAncestryLine). */\n.carte{display:flex;align-items:center;justify-content:center}\n.ascendance{margin:0;text-align:center;font:italic 500 34px/1.2 var(--police-texte);color:var(--encre-2)}\n",
-   "html": "{{#phrase_ascendance}}<p class=\"ascendance\">{{phrase_ascendance}}</p>{{/phrase_ascendance}}",
-   "textes": {}
-  },
-  "phrase-origine": {
-   "css": "/* Onglet Bio, en tête : d'où il vient (la phrase du jeu, profileOriginLine), en gras, à la couleur de sa culture. */\n.carte{display:flex;align-items:center;justify-content:center}\n.origine{margin:0;max-width:1400px;text-align:center;text-wrap:balance;font:700 40px/1.2 var(--police-texte);color:var(--culture,var(--encre));text-shadow:0 1px 3px rgba(40,22,8,.3)}\n",
-   "html": "<p class=\"origine\">{{phrase_origine}}</p>",
-   "textes": {}
   },
   "t-tags": {
    "css": "/* Tags d'après la maquette de Chatty (Idan, 2026-11-29 : « regarde bien ce qu'il a fait : le gras, les alignements, les\n   ombrages ») : une carte de parchemin chaud presque plate (passe 2, Idan : « plus fin, plus équilibré… moins bombés ») : filet fin et\n   régulier, coins arrondis, ombre portée courte et légère ; une barre épaisse de la couleur du type collée au bord gauche, le nom en gras appuyé, en bloc centré dans la carte, ses lignes alignées à gauche (la page coupe\n   les noms en deux lignes équilibrées), dans le ton foncé du type ;\n   cartes plus plates (90 px) et aérées, texte à 30 px : « Grosse Brute » tient sur une ligne. Couleurs\n   des types plus profondes : tir vert, corps à corps bleu, magie violet, soin or, autre brun. Douze tags au plus, trois\n   par rangée ; une rangée incomplète se centre. */\n.carte{display:flex;flex-direction:column;align-items:stretch}\n/* « Points forts » (Idan, 2026-11-29, d'après Chatty) : le titre en gras, une ligne marron jusqu'au bord. */\n.pf{display:flex;align-items:center;gap:22px;margin:0 0 24px;font:700 44px/1 var(--police-texte);color:#2a1d12;-webkit-text-stroke:.5px currentColor}\n.pf::after{content:\"\";flex:1;height:3px;margin-top:6px;border-radius:2px;background:#8c6b48}\n.carte,:host{overflow:visible}\n.tags{width:100%;margin:0;padding:6px 0 0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:28px 24px}\n/* Quatre rangées (10 à 12 tags, Idan, 2026-11-29 : « on en met le plus possible ») : les cartes et les rangées se\n   resserrent un peu (84 px, 18 px entre deux rangées) pour tenir dans C6 ; jusqu'à 9, rien ne change. */\n.tags:has(>.tag:nth-child(10)){row-gap:18px}\n.tags:has(>.tag:nth-child(10))>.tag{height:84px}\n.tag{position:relative;box-sizing:border-box;flex:0 0 calc((100% - 48px) / 3);max-width:calc((100% - 48px) / 3);min-width:0;\n  display:flex;align-items:center;justify-content:center;height:90px;padding:5px 6px 7px 28px;\n  border:2px solid #a9875c;border-radius:15px;background:linear-gradient(180deg,#f7e6ca 0%,#f1dcbd 100%);\n  box-shadow:0 3px 4px rgba(70,45,20,.26),0 1px 1px rgba(70,45,20,.22);\n  font:700 30px/1.05 var(--police-texte);color:var(--fonce);text-align:left;-webkit-text-stroke:.45px currentColor}\n/* Le nom en une ou deux lignes coupées par la page (mesurées dans cette police) : le bloc prend la largeur de sa plus\n   longue ligne et se centre dans la plaque ; ses lignes restent alignées à gauche (Idan : « c'est plus joli »). */\n.nom{display:flex;flex-direction:column;align-items:flex-start;min-width:0}\n.nom>span{white-space:nowrap}\n.barre{position:absolute;left:2px;top:10px;bottom:10px;width:14px;border-radius:3px;\n  background:linear-gradient(90deg,color-mix(in srgb,var(--vif) 80%,#000) 0%,var(--vif) 28%,var(--vif) 72%,color-mix(in srgb,var(--vif) 82%,#000) 100%)}\n.tag--tir{--vif:#2c6f2c;--fonce:#1d3a1a}\n.tag--cac{--vif:#2f6fc0;--fonce:#1c2f52}\n.tag--magie{--vif:#5b2a9e;--fonce:#33195c}\n.tag--soin{--vif:#c8922f;--fonce:#6e4512}\n.tag--autre,.tag.plus{--vif:#6b4426;--fonce:#2a1d12}\n/* « +N autres points forts » (en dernier recours, au-delà de 12) : la même carte ; au survol, une petite fenêtre de parchemin (celui de la charte, en 9 parties) avec\n   les autres tags dans leur forme normale, deux par rangée, calée à droite. */\n.tag.plus{font-weight:600;pointer-events:auto;cursor:help}\n.autres{display:none;position:absolute;right:0;bottom:calc(100% + 12px);z-index:5;width:max-content;max-width:570px;margin:0;padding:8px;list-style:none;\n  flex-wrap:wrap;justify-content:center;gap:28px 24px;\n  border:46px solid transparent;border-image:var(--img-parchemin) 170 fill / 46px / 0 stretch;filter:drop-shadow(0 10px 12px rgba(30,18,8,.5))}\n.tag.plus:hover>.autres{display:flex}\n.autres>.tag{flex:0 0 212px;max-width:212px;cursor:default}",

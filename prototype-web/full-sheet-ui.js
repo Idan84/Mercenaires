@@ -98,31 +98,59 @@ function ficheFaits(c){
     salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
     etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
-    roue_alignement:typeof renderAlignmentWheel==="function"&&typeof alignmentNames==="function"&&alignmentNames().length
-      ?renderAlignmentWheel(alignmentNames(),c.alignment,{interactive:false}):"",
     ...ficheBio(c)
   };
 }
 
-// L'onglet Bio (Idan, 2026-12-05 : « Ça sera court et ça regroupe son passé avant la compagnie et pendant » ; « il faut
-// hiérarchiser les infos ») : sa biographie (le texte court, la rumeur, la devise), quatre compteurs, ses faits marquants
-// (game-core/history-highlights.js, les plus lourds d'abord, puis affichés du plus récent au plus ancien) et le nombre
-// d'entrées du journal complet.
-const FICHE_BIO_COMPTEURS=["days","missions","knockouts","timesWounded"];
+// L'onglet Bio (Idan, 2026-12-05), un registre de compagnie à double page : à gauche « Avant la compagnie » (son ancien
+// métier en titre, sa culture et son ascendance, sa biographie, son alignement) ; à droite « États de service » (quatre
+// chiffres, ou sa ligne d'arrivée tant qu'il n'a fait aucune mission ; ses faits marquants, game-core/history-highlights.js,
+// par pages de cinq : les plus lourds d'abord, chaque page du plus récent au plus ancien ; le journal complet).
+// La page de faits ouverte : FICHE.choix.faits (oubliée en changeant de mercenaire).
 function ficheBio(c){
+  const ref=game.referenceData||{},copy=ref.characterSheetCopy?.history||{},reg=copy.register||{};
+  const female=isFemale(c);
+  const fill=(text,vars={})=>typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fill(String(text||""),vars,female):String(text||"");
+  const maj=t=>t?t.charAt(0).toLocaleUpperCase("fr")+t.slice(1):"";
+  // Son ancien métier (character-sheet-copy.json, origins) et sa gravure, quand Idan l'a déposée.
+  const origin=(ref.characterSheetCopy?.origins||[]).find(r=>r.nom===c.origin)||null;
+  const metier=maj(origin?(female?origin.femme:origin.homme):String(c.origin||""));
+  // Son ascendance en trois mots, d'après les textes de la phrase d'ascendance : « Sang de troll », « Famille de trolls »,
+  // « Enfant d'un troll ».
+  const asc=c.ascendance?(ref.characterSheetCopy?.ancestries||[]).find(r=>r.nom===c.ascendance)||null:null;
+  const niveau=Number(c.ascendanceLevel)||1;
+  const ascendance=!c.ascendance?"":asc&&niveau>=3?"Enfant "+asc.parent:asc&&niveau===2?"Famille "+asc.famille:String(c.ascendance);
   const b=typeof characterBiography==="function"?characterBiography(c):null;
-  const compteurs=typeof historyCounters==="function"?historyCounters(c):[];
-  const faits=typeof historyHighlights==="function"?historyHighlights(c):[];
-  const copy=game.referenceData?.characterSheetCopy?.history||{};
-  const journal=(c.history?.log||[]).filter(e=>typeof historyEntryText!=="function"||historyEntryText(c,e)).length;
+  // Le calendrier du jeu : « 12 Soldehaut », « 1er Brumecendre ».
+  const date=day=>{
+    try{ const d=campaignCalendarDate(day,ref); return `${d.dayOfMonth===1?"1er":d.dayOfMonth} ${d.month}`; }catch{ return ""; }
+  };
+  const valeurs=new Map((typeof historyCounters==="function"?historyCounters(c):[]).map(x=>[x.key,x.value]));
+  const missions=Number(c.history?.missions)||0;
+  const captain=game.campaign?.company?game.campaign.company.captainId===c.id:false;
+  const since=Number(c.history?.since??c.contract?.signedDay??1);
+  const pages=(typeof historyHighlightPages==="function"?historyHighlightPages(c):[]);
+  const n=pages.length,page=Math.max(0,Math.min(n-1,Number(FICHE.choix.faits)||0));
+  const marquant=pages[0]?.[0]||null;
   return {
-    bio:b?{courte:b.short||"",rumeur:b.rumor||"",devise:b.motto||""}:null,
+    bio:{
+      metier,origines:[c.culture||"",ascendance].filter(Boolean).join(" · "),
+      courte:b?.short||"",rumeur:b?.rumor||"",devise:b?.motto||"",
+      gravure:origin?.gravure||"",dit:Boolean(b?.rumor||origin?.gravure)
+    },
+    roue_alignement:typeof renderAlignmentWheel==="function"&&typeof alignmentNames==="function"&&alignmentNames().length
+      ?renderAlignmentWheel(alignmentNames(),c.alignment,{interactive:false}):"",
     histoire:{
-      chiffres:FICHE_BIO_COMPTEURS.map(k=>compteurs.find(x=>x.key===k)).filter(Boolean)
-        .map(x=>({n:Number(x.value).toLocaleString("fr-FR"),label:x.label})),
-      faits:[...faits].sort((a,b)=>b.day-a.day).map(f=>({jour:`Jour ${Number(f.day).toLocaleString("fr-FR")}`,
-        date:typeof historyDate==="function"?historyDate(f.day):"",texte:f.text,categorie:f.category})),
-      aucun_fait:!faits.length,vide:copy.empty||"",journal
+      recrue:missions===0,
+      arrivee:fill(captain?reg.founded:reg.joined,{date:date(since)}),
+      chiffres:(reg.counters||[]).map(k=>{ const v=Number(valeurs.get(k.key))||0;
+        return {n:v.toLocaleString("fr-FR"),label:fill(v>1?k.plusieurs:k.un)}; }),
+      // Deux faits du même jour partagent leur date : elle n'est écrite qu'au premier.
+      faits:(pages[page]||[]).slice().sort((x,y)=>y.day-x.day).map((f,i,l)=>{ const meme=i>0&&l[i-1].day===f.day;
+        return {jour:meme?"":`Jour ${Number(f.day).toLocaleString("fr-FR")}`,date:meme?"":date(f.day),texte:f.text,marquant:f===marquant}; }),
+      aucun_fait:!n,vide:copy.empty||"",
+      pages:n>1,prec:page>0,suiv:page<n-1,
+      journal:(c.history?.log||[]).filter(e=>typeof historyEntryText!=="function"||historyEntryText(c,e)).length
     }
   };
 }
@@ -287,6 +315,8 @@ function ficheDessiner(c,data,box,dialog){
     // Les flèches : seulement s'il y a une autre fiche où aller ; le crayon : seulement pour un membre de la compagnie.
     if(host.dataset.bloc==="nav"&&!ficheVoisins()) for(const f of root.querySelectorAll(".fleche")) f.remove();
     if(!(typeof renamable==="function"&&renamable(c))) for(const p of root.querySelectorAll(".crayon")) p.remove();
+    ficheSerre(root);
+    document.fonts?.ready?.then(()=>ficheSerre(root)).catch(()=>{});
   }
   dialog.classList.add("fc-on");
   if(pont&&classique){
@@ -296,6 +326,19 @@ function ficheDessiner(c,data,box,dialog){
   // Le clavier (flèches : fiche précédente ou suivante, Échap) : la fiche le garde quand elle se redessine.
   if(dialog.open&&!dialog.contains(document.activeElement)) box.focus({preventScroll:true});
   return true;
+}
+// Une page trop pleine (une longue biographie, Idan, 2026-12-05 : pas de barre de défilement) : ce que le rendu marque
+// « cede » (la gravure du métier) s'efface d'abord (classe « serre » sur la carte), puis la page rapetisse un peu, jusqu'à
+// tenir. Refait quand les polices sont chargées.
+function ficheSerre(root){
+  const carte=root.querySelector(".carte"),pages=carte?[...carte.querySelectorAll(".page")]:[];
+  if(!pages.length) return;
+  carte.classList.remove("serre");
+  for(const p of pages) p.style.zoom="";
+  const pleine=p=>p.scrollHeight>p.clientHeight+1;
+  if(!pages.some(pleine)) return;
+  carte.classList.add("serre");
+  for(const p of pages) for(let z=.96;pleine(p)&&z>.7;z*=.96) p.style.zoom=String(Math.round(z*1000)/1000);
 }
 // Le contenu classique à sa taille d'écran de référence (1920 × 1080 : 2 px de la toile par px), rapetissé s'il ne tient
 // pas dans sa place (jamais de défilement) : une largeur plus grande, puis plus petite à l'écran, jusqu'à ce qu'il tienne.
@@ -334,6 +377,15 @@ function ficheClic(event){
       // Un onglet pont : la fiche classique dessine son contenu (renderSheet), puis la fiche complète se redessine.
       if(FICHE_PONTS[o.id]){ game.sheetTab=FICHE_PONTS[o.id]; renderSheet(); }
       else renderFicheComplete(game.sheetCharacter);
+    }
+    return;
+  }
+  // Les faits marquants précédents ou suivants (Idan, 2026-12-05 : « deux flèches qui montrent les faits marquants suivants »).
+  const suite=bloc==="h-journal"&&a("suite");
+  if(suite){
+    if(!suite.classList.contains("suite--off")){
+      FICHE.choix.faits=(Number(FICHE.choix.faits)||0)+(suite.classList.contains("suite--prec")?-1:1);
+      renderFicheComplete(game.sheetCharacter);
     }
     return;
   }

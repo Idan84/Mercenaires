@@ -86,11 +86,24 @@ a accepté une arme y'a 6 mois, c'est cool mais pas indispensable ». Trois nive
 3. **Le quotidien**, jamais affiché d'office (poids 0) : un échange d'objet, une mission ordinaire, un apprentissage
    commencé ou arrêté ; le **journal complet**, derrière un bouton, par pages.
 
-**Pré-mise en page (2026-12-05, à valider par Idan)**, dans la bible (onglet Historique) puis dans le jeu : en tête, sur
-toute la largeur, la phrase d'origine puis celle d'ascendance ; à gauche, « Biographie » (bio courte, rumeur en italique,
-devise en exergue) puis « Alignement » (la petite roue et son nom) ; à droite, les quatre compteurs puis « Faits
-marquants » (les cinq retenus, affichés du plus récent au plus ancien, chacun daté) et le bouton « Journal complet (n) ».
-Sans biographie (la banque n'en a que 30), la carte reste vide. Le bouton n'est pas encore branché.
+**Le registre de compagnie à double page (Idan, 2026-12-05)**, dans la bible (onglet Historique, un bloc par page) puis
+dans le jeu. Un filet sépare les deux pages à la reliure ; ni reliure dessinée ni cadre de page (le cadre de la culture
+entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans les tailles, les graisses, les espacements. »
+
+- **À gauche, « Avant la compagnie »** : son ancien métier en titre (« Commerçant », accordé : « Commerçante ») ; dessous,
+  sa culture et son ascendance en trois mots (« Orcs noirs · Enfant d'un troll » ; « Sang de troll », « Famille de
+  trolls » selon la lignée ; rien sans ascendance) ; sa bio courte ; la rumeur en annotation, avec la **gravure de son
+  métier** à côté (une par métier, dessinée par Idan ; rien tant qu'elle n'existe pas) ; sa devise ; son alignement (la
+  petite roue en appui, son nom d'abord). Tout se suit : avec une bio courte, le blanc reste en bas.
+- **À droite, « États de service »** : quatre chiffres en grille (jours de service, missions, adversaires abattus,
+  missions terminées blessé ou blessée ; au singulier ou au pluriel) ; tant qu'il n'a fait aucune mission, une seule ligne :
+  « A rejoint la compagnie le 12 Soldehaut. » (le capitaine : « A pris la tête de la compagnie le … »). Puis ses faits
+  marquants en chronique, du plus récent au plus ancien : le jour, la date du calendrier dessous ; deux faits du même jour
+  partagent leur date ; un seul ornement (un losange), pour le plus marquant de tous. Le bouton « Journal complet (n) » est
+  dessiné mais inactif pour l'instant (« fais le design et on le met en inactif »).
+- **Pas de barre de défilement** (« Ce que je veux pas, c'est une scroll bar mini et dur à utiliser ») : deux flèches
+  montrent les faits marquants suivants, cinq par page (les plus lourds d'abord) ; une page trop pleine efface d'abord la
+  gravure, puis rapetisse un peu.
 
 ## Encore ouvert
 

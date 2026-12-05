@@ -105,9 +105,14 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
 - **Pas de barre de défilement** (« Ce que je veux pas, c'est une scroll bar mini et dur à utiliser ») : deux flèches
   (haut, bas), à droite du titre « Faits marquants », montrent les autres faits, cinq par page (les plus lourds d'abord) ;
   une page trop pleine efface d'abord la gravure, puis rapetisse un peu.
-- **Le dessin suit la maquette de Chatty** (Idan : « Faut faire un effort ! Regarde la version de chatty ») : en-têtes en
-  petites capitales rouges entre deux filets, étoiles à quatre branches, chiffres dans un cadre à double filet, chronique
-  « jour | fait » sur un fil rouge ; sans les lauriers, la reliure ni les cadres de page.
+- **Le dessin suit la maquette de Chatty, mesurée** (Idan : « Faut faire un effort ! Regarde la version de chatty » ;
+  « Mesure les colonnes de chatty, regarde les écarts, les graisses, les polices ») : la maquette est posée sur notre
+  gabarit (1 px de la maquette = 0,829 px de la toile) ; la page de gauche est plus étroite (colonne de texte de 597 px,
+  reliure à 697 px du bord du contenu) ; tout est en EB Garamond (les en-têtes en capitales grasses, pas en Cinzel ; le
+  métier et le nom de l'alignement très gras) ; tailles relevées à la hauteur d'œil, interlignes serrés (texte 36 px,
+  interligne 42 ; faits 30 px), couleurs relevées sur la maquette (rouge #5a1a17, encre #2a1d13). En-têtes entre deux
+  filets, étoiles à quatre branches, chiffres dans un cadre à double filet, chronique « jour | fait » sur un fil rouge ;
+  sans les lauriers, la reliure ni les cadres de page.
 - Le fait « grave blessure » tiré des retours de mission s'appelle « Longue convalescence : 34 jours. » (Idan) : il ne se
   confond plus avec « Survit à une grave blessure. »
 

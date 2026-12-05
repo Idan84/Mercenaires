@@ -193,7 +193,11 @@ for(const o of sheetCopy.origins) assert.match(o.gravure,/^media\/pictos\/origin
 assert.equal(sheetCopy.origins.find(o=>o.nom==="Ouvrier").gravure,"media/pictos/origines/ouvrier.png");
 assert.equal(sheetCopy.history.events.grave_wound,"Longue convalescence : {jours}.");
 // Les flèches des faits marquants à droite de leur titre ; la roue garde ses quatre repères.
-assert.match(data.rendus["h-journal"].html,/<div class="faits-tete"><h3 class="entete">[\s\S]*?<\/h3>\{\{#histoire\.pages\}\}<span class="suites">/);
+assert.match(data.rendus["h-journal"].html,/<div class="faits-tete"><h3 class="entete[^"]*">[\s\S]*?<\/h3>\{\{#histoire\.pages\}\}<span class="suites">/);
+// Les cotes de la maquette de Chatty (Idan, 2026-12-05 : « Mesure les colonnes de chatty ») : la page de gauche plus étroite
+// (652 px), la reliure à 697 ; les titres en Garamond gras, sans Cinzel.
+assert.deepEqual(["bio","h-journal"].map(id=>{const b=data.blocs.find(x=>x.id===id);return [b.x,b.w];}),[[45,652],[697,833]]);
+assert.doesNotMatch(data.rendus.bio.css+data.rendus["h-journal"].css,/police-titre/);
 assert.doesNotMatch(data.rendus.bio.css,/alignment-axis\{display:none/);
 // Les libellés du registre : au singulier ou au pluriel, accordés (character-sheet-copy.json, history.register).
 const register=JSON.parse(read("data/reference/character-sheet-copy.json")).history.register;

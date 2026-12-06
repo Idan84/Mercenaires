@@ -115,7 +115,8 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   filets, étoiles à quatre branches, chiffres dans un cadre à double filet, chronique « jour | fait » sur un fil rouge ;
   sans les lauriers, la reliure ni les cadres de page. Retouches d'Idan (2026-12-06) : en-têtes remontés, la place gagnée
   rendue au-dessus de la bio et avant l'alignement ; la gravure plus petite, centrée, 20 px au-dessus et au-dessous ;
-  « Faits marquants » plus éloigné des chiffres, ses lignes plus écartées ; un filet doré très léger autour des chiffres.
+  « Faits marquants » plus éloigné des chiffres, ses lignes plus écartées ; autour des chiffres, le cadre doré fin du kit
+  (`kit/cadres/cadre-fin.webp`, « un cadre doré type png […] un truc fin »).
 - Le fait « grave blessure » tiré des retours de mission s'appelle « Longue convalescence : 34 jours. » (Idan) : il ne se
   confond plus avec « Survit à une grave blessure. »
 

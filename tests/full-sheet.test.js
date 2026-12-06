@@ -39,7 +39,10 @@ const images=new Set();
 for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,9);
+assert.equal(images.size,10);
+// Le cadre doré fin du kit autour des chiffres de l'onglet Bio (Idan, 2026-12-06 : « un cadre doré type png »).
+assert.ok(images.has("assets/kit/cadres/cadre-fin.webp"));
+assert.match(data.rendus["h-journal"].css,/\.chiffres::before\{[^}]*border-image:url\("assets\/kit\/cadres\/cadre-fin\.webp"\) 50 \/ 16px/);
 for(const f of images) assert.ok(f.startsWith("assets/")&&fs.existsSync(path.join(ROOT,"prototype-web",f)),"image du jeu : "+f);
 assert.deepEqual(Object.keys(data.images).sort(),["coeur_plein","coeur_vide","etoile_argent","etoile_bronze","etoile_or","etoile_vide"]);
 

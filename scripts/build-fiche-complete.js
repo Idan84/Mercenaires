@@ -47,6 +47,7 @@ const CUIRS={
 const CHEMINS={
   "kit/anneau.webp":"assets/kit/cadres/anneau.webp",
   "kit/cadre-bande.webp":"assets/kit/cadres/cadre-bande.webp",
+  "kit/cadre-fin.webp":"assets/kit/cadres/cadre-fin.webp",
   "kit/fleche-titre.webp":"assets/kit/fleches/droite.webp",
   "kit/fleche-gauche.webp":"assets/kit/fleches/gauche.webp",
   "kit/fleche-droite.webp":"assets/kit/fleches/droite.webp",

@@ -205,6 +205,8 @@ for(const id of ["bio","h-journal"]) assert.match(data.rendus[id].css,/\.entete\
 // La gravure : 20 px au-dessus et au-dessous, centrée dans sa place ; « Alignement » en italique peu gras.
 assert.match(data.rendus.bio.css,/\.gravure\{[^}]*margin:20px 2px 20px 3px/);
 assert.match(data.rendus.bio.css,/\.align-titre\{[^}]*font:italic 500/);
+// Le nom de l'alignement un peu resserré (Idan, 2026-12-06) : « Chaotique » ne touche plus le filet de la reliure.
+assert.match(data.rendus.bio.css,/\.align-nom\{[^}]*letter-spacing:-\.03em/);
 assert.doesNotMatch(data.rendus.bio.css,/alignment-axis\{display:none/);
 // Les libellés du registre : au singulier ou au pluriel, accordés (character-sheet-copy.json, history.register).
 const register=JSON.parse(read("data/reference/character-sheet-copy.json")).history.register;

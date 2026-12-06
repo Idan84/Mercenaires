@@ -116,7 +116,8 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   sans les lauriers, la reliure ni les cadres de page. Retouches d'Idan (2026-12-06) : en-têtes remontés, la place gagnée
   rendue au-dessus de la bio et avant l'alignement ; la gravure plus petite, centrée, 20 px au-dessus et au-dessous ;
   « Faits marquants » plus éloigné des chiffres, ses lignes plus écartées ; autour des chiffres, le cadre doré fin du kit
-  (`kit/cadres/cadre-fin.webp`, « un cadre doré type png […] un truc fin »).
+  (`kit/cadres/cadre-fin.webp`, « un cadre doré type png […] un truc fin ») ; le nom de l'alignement un peu resserré
+  (« Chaotique » touchait le filet de la reliure).
 - **Le volet de droite** (Idan, 2026-12-06 : « Je valide tout ») : il glisse sur l'avatar en pied et prend la place du
   bouton Discuter (« l'un ou l'autre »), l'onglet restant sous les yeux. Il servira au journal complet, puis au détail de
   chaque partie de la fiche, puis à Discuter. Le journal : « Journal de Morga », le nombre d'entrées, toutes les entrées du

@@ -167,6 +167,35 @@ function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
     enbref:enBrefDe(m.enbref),
     onglets:onglets.map(o=>({id:o.id,nom:o.nom,court:o.court,actif:o.id===actif}))};
 }
+// ---- L'onglet Magie : ses capacités brutes face à la compagnie (Idan, 2026-12-06) ----
+// « Il faut toujours qu'on puisse évaluer notre mercenaire dans l'absolu et par rapport au reste de la compagnie » ; la
+// moyenne et la médiane « en excluant ceux qui ont 1 du calcul. Ça fausse la lecture sinon ». v : sa valeur ; valeurs :
+// celles de la compagnie (lui compris). La jauge part de 0 (on lit la valeur dans l'absolu) et va un peu au-delà du plus
+// fort ; ses positions sont en % de sa largeur. Sans membre au-dessus de 1 : rien.
+function ficheMediane(l){
+  const s=[...l].sort((a,b)=>a-b),m=Math.floor(s.length/2);
+  return s.length?s.length%2?s[m]:(s[m-1]+s[m])/2:null;
+}
+function ficheComparer(v,valeurs){
+  const vals=(valeurs||[]).map(Number).filter(x=>Number.isFinite(x)&&x>1);
+  if(!vals.length) return null;
+  const n=x=>Math.round(Number(x)||0),min=Math.min(...vals),max=Math.max(...vals);
+  const moy=vals.reduce((a,b)=>a+b,0)/vals.length,med=ficheMediane(vals);
+  const haut=Math.max(max,Number(v)||0)*1.05||1,pos=x=>Math.round(Math.max(0,x)/haut*1000)/10;
+  const rang=v>1?vals.filter(x=>x>v).length+1:null;
+  return {min:n(min),max:n(max),moy:n(moy),med:n(med),sur:vals.length,rang,premier:rang===1,
+    pos_min:pos(min),pos_max:pos(max),pos_moy:pos(moy),pos_med:pos(med),pos_lui:pos(v),
+    largeur:Math.round((pos(max)-pos(min))*10)/10};
+}
+// Les entraves de l'équipement à ses sorts (doc 12) : entrave, le malus de ce qu'il porte, en points de réussite ; reste,
+// ce qu'il en reste après la Magie en armure. La barre : en or ce que la compétence efface, en rouge ce qui reste, sur 70
+// points (plates, pavois et casque) ou plus si son équipement gêne davantage.
+const ENTRAVE_ECHELLE=70;
+function ficheEntrave(entrave,reste){
+  const e=Math.max(0,Math.round(Number(entrave)||0)),r=Math.min(e,Math.max(0,Math.round(Number(reste)||0)));
+  const echelle=Math.max(ENTRAVE_ECHELLE,e),pct=x=>Math.round(x/echelle*1000)/10;
+  return {entrave:e,reste:r,efface:e-r,libre:e===0,pct_efface:pct(e-r),pct_reste:pct(r)};
+}
 // Les textes d'un rendu (ses libellés, qui peuvent citer la vue : « {{prenom}} n'est pas au camp. ») : rendre(modèle, vue).
 function ficheTextes(textes,vue,rendre){
   const t={};
@@ -177,5 +206,5 @@ function ficheTextes(textes,vue,rendre){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug};
+  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

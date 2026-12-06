@@ -21,7 +21,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
 assert.deepEqual(data.blocs.map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres","bio","etat","h-journal",
-  "nav","nom","t-tags","titre","v-discuter","v-onglets"]);
+  "m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
   assert.ok(["barre","portrait","pied","pictos","contenu"].includes(b.zone),b.id+" : une zone du gabarit");
@@ -62,7 +62,7 @@ assert.deepEqual(plain(G.separations),[{x:1141,y:394,w:12,h:1252},{x:2735,y:394,
 assert.deepEqual(plain(G.fonds.contenu),{x:1147,y:570,w:1594,h:1088});
 assert.deepEqual(V.ficheEchelle(1920,1080),{k:.5,x:0,y:0});
 assert.deepEqual(V.ficheEchelle(2560,1080),{k:.5,x:320,y:0});
-assert.deepEqual(V.ficheBlocsVisibles(data.blocs,"magie").map(b=>b.id).sort(),["etat","nav","nom","t-tags","titre","v-discuter","v-onglets"]);
+assert.deepEqual(V.ficheBlocsVisibles(data.blocs,"magie").map(b=>b.id).sort(),["etat","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 
 // 3. La magie d'« En bref » (Idan, 2026-11-29) : seulement les écoles connues, la plus forte au centre et plus grosse.
 assert.deepEqual(plain(V.magieDe([],50)),{aucune:true,mode:"vide",cols:0,boite:0,rangees:[]});
@@ -184,6 +184,7 @@ assert.match(droite,/<li class="fait"><span class="puce"><\/span><span class="qu
 assert.match(droite,/suite suite--prec suite--off/);
 assert.match(droite,/suite suite--suiv"/);
 assert.match(droite,/<span class="journal">Journal complet \(11\)<\/span>/);
+assert.match(data.rendus["h-journal"].css,/\.journal\{[^}]*cursor:pointer;pointer-events:auto/,"le bouton du journal est actif");
 // Une recrue : sa ligne d'arrivée au lieu des chiffres ; sans fait marquant, ni titre ni chronique ; une seule page, pas de
 // flèches.
 const recrue=peindre("h-journal",{...bioVue,histoire:{...bioVue.histoire,recrue:true,faits:[],aucun_fait:true,pages:false,journal:1}});
@@ -211,5 +212,66 @@ assert.deepEqual(register.counters.map(k=>k.key),["days","missions","knockouts",
 assert.equal(register.counters[3].plusieurs,"Missions terminées {blessé|blessée}");
 assert.match(register.joined,/\{date\}/);
 assert.match(register.founded,/\{date\}/);
+
+// 9. Le volet de droite (Idan, 2026-12-06 : « Je valide tout ») : il glisse sur l'avatar en pied, à la place du bouton
+// Discuter (« l'un ou l'autre ») ; le journal complet s'y ouvre depuis l'onglet Bio, par pages, avec deux flèches ; ✕ ou
+// Échap le ferment.
+const volet=data.blocs.find(b=>b.id==="volet-journal");
+assert.deepEqual([volet.zone,volet.x,volet.y,volet.w,volet.h],["pied",0,0,G.pied.w,G.pied.h]);
+assert.match(ui,/\.filter\(b=>b\.id\.startsWith\("volet-"\)\?b\.id==="volet-"\+FICHE\.volet:!\(FICHE\.volet&&b\.id==="v-discuter"\)\)/);
+assert.match(ui,/if\(bloc==="h-journal"&&a\("journal"\)\)\{ FICHE\.volet="journal";/);
+assert.match(ui,/if\(bloc==="volet-journal"&&a\("fermer"\)\)\{ FICHE\.volet=null;/);
+assert.match(ui,/addEventListener\("cancel"/);
+const journalVue={...bioVue,journal_complet:{entrees:[{jour:"Jour 201",date:"3 Fanecendre",texte:"Obtient une augmentation."},
+  {jour:"",date:"",texte:"Gagne une bagarre."}],n:16,pluriel:true,page:1,pages:2,plusieurs:true,prec:false,suiv:true,vide:false}};
+const voletHtml=peindre("volet-journal",journalVue);
+assert.match(voletHtml,/Journal de Dorg/);
+assert.match(voletHtml,/16 entrées, du plus récent au plus ancien/);
+assert.equal((voletHtml.match(/<li class="entree">/g)||[]).length,2);
+assert.match(voletHtml,/<span class="quand"><b><\/b><\/span>/,"même jour : la date une seule fois");
+assert.match(voletHtml,/suite suite--prec suite--off[\s\S]*<span class="pages">1 \/ 2<\/span>[\s\S]*suite suite--suiv"/);
+assert.match(voletHtml,/class="fermer"/);
+const voletVide=peindre("volet-journal",{...bioVue,journal_complet:{entrees:[],n:0,pluriel:false,page:1,pages:1,plusieurs:false,vide:true}});
+assert.match(voletVide,/<p class="vide">/);
+assert.doesNotMatch(voletVide,/class="entrees"|class="pied"/);
+
+// 10. L'onglet Magie, la bande du haut (Idan, 2026-12-06 : ses capacités brutes ; « une bande en haut et ensuite deux
+// colonnes pour la partie école et la partie sort »). Chaque valeur face à la compagnie, moyenne et médiane « en excluant
+// ceux qui ont 1 du calcul » ; la jauge part de 0.
+assert.deepEqual(data.blocs.filter(b=>b.onglet==="magie").map(b=>b.id),["m-stats"]);
+const bande=data.blocs.find(b=>b.id==="m-stats");
+assert.ok(bande.y+bande.h<=G.zones.contenu.h/2,"la bande laisse la place aux deux colonnes");
+assert.equal(V.ficheComparer(40,[1,1,1]),null,"sans membre au-dessus de 1, rien");
+const cmp=V.ficheComparer(60,[1,1,30,40,60,90]);
+assert.deepEqual([cmp.sur,cmp.min,cmp.max,cmp.moy,cmp.med,cmp.rang,cmp.premier],[4,30,90,55,50,2,false]);
+assert.equal(cmp.pos_lui,Math.round(60/(90*1.05)*1000)/10,"de 0 à un peu plus que le plus fort");
+assert.equal(V.ficheComparer(1,[1,30,40]).rang,null,"à 1, pas de rang");
+assert.equal(V.ficheComparer(95,[95,30]).premier,true);
+assert.equal(V.ficheMediane([3,1,2]),2);
+assert.deepEqual(plain(V.ficheEntrave(0,0)),{entrave:0,reste:0,efface:0,libre:true,pct_efface:0,pct_reste:0});
+assert.deepEqual(plain(V.ficheEntrave(70,40)),{entrave:70,reste:40,efface:30,libre:false,pct_efface:42.9,pct_reste:57.1});
+const lourd=V.ficheEntrave(84,84);
+assert.equal(lourd.pct_efface+lourd.pct_reste,100,"au-delà de 70 points, la barre ne déborde pas");
+assert.match(ui,/volonte:\{\.\.\.vol,recharge_pct:nombre\(M\.rechargePercent\(u,bonus\)\)\}/);
+assert.match(read("game-core/magic.js"),/function dailyRecharge\(unit,bonusPercent=0\)\{\s*return Math\.ceil\(manaMax\(unit\)\*rechargePercent\(unit,bonusPercent\)\/100-1e-9\);/);
+const comp=cmp;
+const magieVue={...vue,magie:{pm:{valeur:70,facteur:"1,4",compagnie:{...comp,rang:1,premier:true}},
+  mana:{valeur:58,actuel:32,pct:55.2,recharge:17,jours:2,plein:false,un_jour:false,compagnie:comp},
+  intelligence:{valeur:52,compagnie:comp},volonte:{valeur:36,recharge_pct:28,compagnie:comp},charisme:{valeur:48,compagnie:null},
+  armure:{valeur:1,compagnie:null,...V.ficheEntrave(54,54)}}};
+const magieHtml=peindre("m-stats",magieVue);
+assert.equal((magieHtml.match(/<div class="tuile tuile--/g)||[]).length,6,"six tuiles");
+assert.match(magieHtml,/<strong class="val">32<small> \/ 58<\/small><\/strong>/);
+assert.match(magieHtml,/effets × 1,4/);
+assert.match(magieHtml,/\+17 par jour au camp\. Plein dans 2 jours\./);
+assert.match(magieHtml,/28 % de la réserve par jour/);
+assert.match(magieHtml,/<b>1<sup>er<\/sup><\/b> sur 4 · médiane 50 · moyenne 55/);
+assert.match(magieHtml,/Équipement : −54 points de réussite\./);
+assert.match(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,armure:{valeur:40,...V.ficheEntrave(54,34)}}}),
+  /Équipement : −54 points de réussite, −34 avec sa compétence\./);
+assert.match(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,armure:{valeur:1,...V.ficheEntrave(0,0)}}}),
+  /Son équipement ne gêne pas ses sorts\./);
+assert.equal((magieHtml.match(/class="jauge"/g)||[]).length,4,"sans compagnie (Charisme, armure ici), pas de jauge");
+assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
 
 console.log("Fiche complète d'après la bible — OK");

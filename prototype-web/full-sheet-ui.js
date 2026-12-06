@@ -15,7 +15,10 @@
 // La fiche garde la fenêtre de la fiche classique (#character-dialog) : ses boutons et sa zone de contenu (#dialog-content)
 // restent branchés pour les onglets à venir. La mise en forme des faits : full-sheet-view.js.
 
-const FICHE={onglet:null,ouverte:null,choix:{},masques:new Map(),largeurs:new Map()};
+const FICHE={onglet:null,ouverte:null,volet:null,choix:{},masques:new Map(),largeurs:new Map()};
+// Le volet de droite (Idan, 2026-12-06) : il glisse sur l'avatar en pied, à la place du bouton Discuter, l'un ou l'autre ;
+// l'onglet reste sous les yeux. FICHE.volet : null ou le nom du volet (son bloc de la bible : « volet-<nom> »).
+const FICHE_JOURNAL_PAGE=10;
 // Les onglets « pont » (étape 2 du portage ; Idan, 2026-11-29 : « oui, le seul joueur, c'est moi ! ») : en attendant leur
 // design, le contenu de la fiche classique (renderSheetTab, ui.js), jouable, dans le contenu principal sous les onglets.
 // Onglet de la bible → onglet de la fiche classique. D'abord l'Équipement (Idan, 2026-11-29 : « on garde la silhouette
@@ -98,7 +101,8 @@ function ficheFaits(c){
     salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
     etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
-    ...ficheBio(c)
+    ...ficheBio(c),
+    magie:ficheMagie(c)
   };
 }
 
@@ -151,7 +155,51 @@ function ficheBio(c){
       aucun_fait:!n,vide:copy.empty||"",
       pages:n>1,prec:page>0,suiv:page<n-1,
       journal:(c.history?.log||[]).filter(e=>typeof historyEntryText!=="function"||historyEntryText(c,e)).length
-    }
+    },
+    journal_complet:ficheJournal(c,date)
+  };
+}
+
+// Le journal complet, pour le volet de droite : toutes les entrées, du plus récent au plus ancien, par pages de
+// FICHE_JOURNAL_PAGE (pas de barre de défilement : deux flèches) ; deux entrées du même jour partagent leur date.
+function ficheJournal(c,date){
+  const toutes=(c.history?.log||[]).map((e,i)=>({e,i})).sort((a,b)=>b.e.day-a.e.day||b.i-a.i)
+    .map(({e})=>({day:e.day,texte:typeof historyEntryText==="function"?historyEntryText(c,e):""})).filter(x=>x.texte);
+  const n=toutes.length,pages=Math.max(1,Math.ceil(n/FICHE_JOURNAL_PAGE));
+  const page=Math.max(0,Math.min(pages-1,Number(FICHE.choix.journal)||0));
+  const entrees=toutes.slice(page*FICHE_JOURNAL_PAGE,(page+1)*FICHE_JOURNAL_PAGE).map((x,i,l)=>{const meme=i>0&&l[i-1].day===x.day;
+    return {jour:meme?"":`Jour ${Number(x.day).toLocaleString("fr-FR")}`,date:meme?"":date(x.day),texte:x.texte};});
+  return {entrees,n,pluriel:n>1,page:page+1,pages,plusieurs:pages>1,prec:page>0,suiv:page<pages-1,vide:!n};
+}
+
+// L'onglet Magie, sa première partie (Idan, 2026-12-06 : « ses capacités brutes ») : Puissance magique, mana (réserve, mana
+// actuel, recharge), Intelligence, Volonté, Charisme, Magie en armure et les entraves de son équipement ; chacun avec sa
+// place dans la compagnie (min, médiane, moyenne, max, rang), sans les membres à 1 (« ça fausse la lecture sinon »).
+// Les chiffres viennent des règles (game-core/magic.js, doc 12) : rien n'est recalculé ici.
+function ficheMagie(c){
+  const M=typeof magicRules==="function"?magicRules():null;
+  if(!M||typeof sheetEquippedValue!=="function"||typeof FICHE_VIEW==="undefined") return null;
+  const unit=m=>({character:m,activeSet:1}),u=unit(c);
+  const equipe=typeof teamCharacters==="function"?teamCharacters():[];
+  const ARMURE=game.referenceData?.characterSheetCopy?.skills_layout?.magie_en_armure||"Magie en armure";
+  const nombre=v=>Math.round(Number(v)||0);
+  const place=(v,acces)=>FICHE_VIEW.ficheComparer(v,equipe.map(acces));
+  const carac=(cle,nom)=>{const v=nombre(sheetEquippedValue(c,nom));return {cle,nom,valeur:v,compagnie:place(v,m=>sheetEquippedValue(m,nom))};};
+  const pm=carac("pm","Puissance magique"),intel=carac("intelligence","Intelligence"),vol=carac("volonte","Volonté"),cha=carac("charisme","Charisme");
+  const bonus=Number(game.campaign&&campaignRules().campBuildingEffects?.(game.campaign)?.manaBonus)||0;
+  const reserve=nombre(M.manaMax(u)),actuel=Math.min(reserve,nombre(M.currentMana(u))),recharge=M.dailyRecharge(u,bonus);
+  const jours=recharge>0&&actuel<reserve?Math.ceil((reserve-actuel)/recharge):0;
+  const competence=nombre(M.armorSkill(u));
+  return {
+    // L'effet de ses sorts : × 2 × Puissance magique / 100 (doc 12), avant la maîtrise du sort.
+    pm:{...pm,facteur:(2*pm.valeur/100).toLocaleString("fr-FR",{maximumFractionDigits:2})},
+    mana:{nom:"Réserve de mana",valeur:reserve,actuel,plein:actuel>=reserve,pct:reserve?Math.round(actuel/reserve*1000)/10:0,recharge,
+      jours,un_jour:jours===1,compagnie:place(reserve,m=>M.manaMax(unit(m)))},
+    intelligence:intel,
+    volonte:{...vol,recharge_pct:nombre(M.rechargePercent(u,bonus))},
+    charisme:cha,
+    armure:{nom:ARMURE,valeur:competence,compagnie:place(competence,m=>skillValue(m,"martial",ARMURE)),
+      ...FICHE_VIEW.ficheEntrave(M.gearPenalty(u),M.armorPenalty(u))}
   };
 }
 
@@ -282,7 +330,7 @@ function renderFicheComplete(c){
 }
 function ficheDessiner(c,data,box,dialog){
   // Une fiche qui s'ouvre commence sur l'onglet par défaut (« En bref ») ; changer de mercenaire garde l'onglet.
-  if(!dialog.open) FICHE.onglet=null;
+  if(!dialog.open){ FICHE.onglet=null; FICHE.volet=null; }
   if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; }
   if(!data.onglets.some(o=>o.id===FICHE.onglet)) FICHE.onglet=data.ouvert;
   const G=FICHE_VIEW.ficheGeometrie(data.gabarit),V=G.vue;
@@ -291,7 +339,9 @@ function ficheDessiner(c,data,box,dialog){
   const image=kind=>typeof mercenaryAvatarUrl==="function"?mercenaryAvatarUrl(c,kind):null;
   const cadre=typeof cultureMediaUrl==="function"?cultureMediaUrl(c.culture,"ficheComplete"):null;
   const masque=cadre?ficheMasque(cadre,()=>{ if(dialog.open&&game.sheetCharacter===c) renderFicheComplete(c); }):null;
-  const blocs=FICHE_VIEW.ficheBlocsVisibles(data.blocs,FICHE.onglet).filter(b=>G.zones[b.zone]);
+  // Un volet ouvert remplace l'avatar en pied et le bouton Discuter ; les autres volets restent fermés.
+  const blocs=FICHE_VIEW.ficheBlocsVisibles(data.blocs,FICHE.onglet).filter(b=>G.zones[b.zone])
+    .filter(b=>b.id.startsWith("volet-")?b.id==="volet-"+FICHE.volet:!(FICHE.volet&&b.id==="v-discuter"));
   const fond=(cls,r,style="")=>`<div class="fc-fond ${cls}" style="${fichePlace(r,V)}${style?";"+style:""}"></div>`;
   const portrait=(cls,r,src)=>`<div class="fc-avatar ${cls}" style="${fichePlace(r,V)}${src?`;background-image:url('${src}')`:""}"></div>`;
   // Le contenu classique (#dialog-content, branché par ui.js et deal-ui.js) ne se recrée pas : on le sort avant de redessiner.
@@ -302,7 +352,7 @@ function ficheDessiner(c,data,box,dialog){
     <div class="fc-sous-cadre"${masque?` style="-webkit-mask-image:url('${masque}');mask-image:url('${masque}')"`:""}>
       ${fond("fc-carte",G.carte)}${fond("fc-papier",G.fonds.gauche)}${fond("fc-papier",G.fonds.contenu)}
       ${fond("fc-cuir",G.fonds.barre,ficheCuir(c.culture,G.fonds.barre.h))}
-      ${portrait("fc-carre",G.carre.dessin,image("portrait"))}${portrait("fc-pied",G.pied.dessin,image("full"))}
+      ${portrait("fc-carre",G.carre.dessin,image("portrait"))}${FICHE.volet?fond("fc-papier fc-volet",G.pied.dessin):portrait("fc-pied",G.pied.dessin,image("full"))}
       ${blocs.map(b=>{const z=G.zones[b.zone];return `<div class="fc-bloc" data-bloc="${esc(b.id)}" style="${fichePlace({x:z.x+b.x,y:z.y+b.y,w:b.w,h:b.h},V)}"></div>`;}).join("")}
       ${pont?`<div class="fc-pont fc-pont--${esc(game.sheetTab)}" style="${fichePlace(placePont,V)}"><div class="fc-pont-echelle"></div></div>`:""}
     </div>
@@ -385,6 +435,15 @@ function ficheClic(event){
     }
     return;
   }
+  // Le journal complet (Idan, 2026-12-06) : le bouton de l'onglet Bio ouvre le volet de droite ; ✕ le ferme ; deux flèches
+  // le feuillettent.
+  if(bloc==="h-journal"&&a("journal")){ FICHE.volet="journal"; FICHE.choix.journal=0; return renderFicheComplete(game.sheetCharacter); }
+  if(bloc==="volet-journal"&&a("fermer")){ FICHE.volet=null; return renderFicheComplete(game.sheetCharacter); }
+  const page=bloc==="volet-journal"&&a("suite");
+  if(page){
+    if(!page.classList.contains("suite--off")){ FICHE.choix.journal=(Number(FICHE.choix.journal)||0)+(page.classList.contains("suite--prec")?-1:1); renderFicheComplete(game.sheetCharacter); }
+    return;
+  }
   // Les faits marquants précédents ou suivants (Idan, 2026-12-05 : « deux flèches qui montrent les faits marquants suivants »).
   const suite=bloc==="h-journal"&&a("suite");
   if(suite){
@@ -409,6 +468,13 @@ function ficheClic(event){
   if(!chemin.some(n=>n.classList?.contains("fc-vue"))) $("character-dialog").close();
 }
 if(typeof document!=="undefined"){
-  const brancher=()=>document.getElementById("fiche-complete")?.addEventListener("click",ficheClic);
+  const brancher=()=>{
+    document.getElementById("fiche-complete")?.addEventListener("click",ficheClic);
+    // Échap ferme d'abord le volet ouvert, puis la fiche.
+    document.getElementById("character-dialog")?.addEventListener("cancel",event=>{
+      if(!FICHE.volet||!event.currentTarget.classList.contains("fc-on")) return;
+      event.preventDefault(); FICHE.volet=null; renderFicheComplete(game.sheetCharacter);
+    });
+  };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",brancher); else brancher();
 }

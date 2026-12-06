@@ -719,6 +719,22 @@ connus à la création.
 - **Bouton « Sorts (test) »** : pour ce combat, l'escouade reçoit tous les sorts au niveau 1, sans toucher au grimoire
   ni au niveau d'un sort connu ; le mana est dépensé ; l'XP de ces sorts n'est pas gardée, celle de leur école compte.
 
+### La fiche complète : l'onglet Magie (Idan, 2026-12-06)
+
+Trois parties, peut-être dépliables : ses **capacités brutes** (une bande en haut), puis deux colonnes, ses **écoles** et
+son **grimoire** (« bien plus grand et détaillé qu'aujourd'hui »). « Il faut toujours qu'on puisse évaluer notre
+mercenaire dans l'absolu et par rapport au reste de la compagnie. » Pas de formule nouvelle : Puissance magique et école
+ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec le grimoire.
+
+- **La bande « Capacités magiques »** (bible : bloc `m-stats`), deux rangées de trois : Puissance magique (« effets
+  × 2 × PM / 100 »), **mana** (le mana actuel sur la Réserve, une barre bleue, la recharge et le nombre de jours avant
+  d'être plein), **Magie en armure** (la barre des entraves de l'équipement : en or ce que la compétence efface, en rouge
+  ce qui reste, sur 70 points ; « Équipement : −54 points de réussite, −34 avec sa compétence »), puis Intelligence,
+  Volonté (la part de la réserve rendue chaque jour) et Charisme. Chaque valeur : quelques mots, une jauge de 0 au plus
+  fort de la compagnie (la plage min–max, la moyenne, la médiane, lui en losange) et son rang ; moyenne et médiane **sans
+  les membres à 1** (« ça fausse la lecture sinon »). Le détail de chacune viendra dans le volet de droite.
+- Pré-maquette : les écoles et le grimoire restent à dessiner.
+
 ## Architecture d'un sort
 
 - **Apprentissage au camp** : un entraînement d'une certaine durée (l'École de magie), avec une chance qui dépend

@@ -100,8 +100,8 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   missions terminées blessé ou blessée ; au singulier ou au pluriel) ; tant qu'il n'a fait aucune mission, une seule ligne :
   « A rejoint la compagnie le 12 Soldehaut. » (le capitaine : « A pris la tête de la compagnie le … »). Puis ses faits
   marquants en chronique, du plus récent au plus ancien : le jour, la date du calendrier dessous ; deux faits du même jour
-  partagent leur date ; un seul ornement (un losange), pour le plus marquant de tous. Le bouton « Journal complet (n) » est
-  dessiné mais inactif pour l'instant (« fais le design et on le met en inactif »).
+  partagent leur date ; un seul ornement (un losange), pour le plus marquant de tous. Le bouton « Journal complet (n) »
+  ouvre le journal dans le volet de droite.
 - **Pas de barre de défilement** (« Ce que je veux pas, c'est une scroll bar mini et dur à utiliser ») : deux flèches
   (haut, bas), à droite du titre « Faits marquants », montrent les autres faits, cinq par page (les plus lourds d'abord) ;
   une page trop pleine efface d'abord la gravure, puis rapetisse un peu.
@@ -117,6 +117,11 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   rendue au-dessus de la bio et avant l'alignement ; la gravure plus petite, centrée, 20 px au-dessus et au-dessous ;
   « Faits marquants » plus éloigné des chiffres, ses lignes plus écartées ; autour des chiffres, le cadre doré fin du kit
   (`kit/cadres/cadre-fin.webp`, « un cadre doré type png […] un truc fin »).
+- **Le volet de droite** (Idan, 2026-12-06 : « Je valide tout ») : il glisse sur l'avatar en pied et prend la place du
+  bouton Discuter (« l'un ou l'autre »), l'onglet restant sous les yeux. Il servira au journal complet, puis au détail de
+  chaque partie de la fiche, puis à Discuter. Le journal : « Journal de Morga », le nombre d'entrées, toutes les entrées du
+  plus récent au plus ancien, dix par page, deux faits du même jour partageant leur date ; deux flèches et « 1 / 2 » en
+  bas, pas de barre de défilement ; ✕ ou Échap le ferment (bible : bloc `volet-journal`).
 - Le fait « grave blessure » tiré des retours de mission s'appelle « Longue convalescence : 34 jours. » (Idan) : il ne se
   confond plus avec « Survit à une grave blessure. »
 

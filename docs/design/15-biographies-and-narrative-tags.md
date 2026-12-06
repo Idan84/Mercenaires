@@ -151,7 +151,8 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
     pas par exemple ») : toute réponse d'un mercenaire (un objet donné, retiré ou troqué, un poste, un apprentissage, une
     corvée, le cachot, la relance : Intimider, Convaincre, Défier) tombe dans la bulle de sa fiche complète, d'où qu'on
     l'ait demandée (l'Intendance, Ma Compagnie, un bâtiment, la fiche) ; la fiche ouverte pour l'échange se referme avec
-    lui. Pas de bouton grisé : ce qui n'est pas possible n'apparaît pas.
+    lui. Pas de bouton grisé : ce qui n'est pas possible n'apparaît pas. Défier après un refus (Idan, 2026-12-06 :
+    « Defier : dans la bulle ») : la question s'écrit dans la bulle, avec Défier et Retour (Retour remet les relances).
   - **Les scènes qui l'attendent** (l'augmentation, la désertion) se jouent dans la bulle, sur sa fiche complète, d'où
     qu'elles s'ouvrent (le matin, le picto Discussions, Discuter) : « C'est important que ça s'affiche avec la fiche
     complète, ça permet au joueur de voir qui est qui ». ✕, Échap ou un clic à côté la remettent à plus tard ; négocier

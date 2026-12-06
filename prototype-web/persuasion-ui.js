@@ -42,6 +42,8 @@ function persuasionAppend(m,result,outcome,seed){
 
 function initializePersuasion(){
   document.addEventListener("click",event=>{
+    // Retour, après la question du défi (mission.js, challengeAsk).
+    if(event.target.closest?.("[data-duel-back]")){ if(typeof challengeAskBack==="function") challengeAskBack(); return; }
     const button=event.target.closest?.("[data-persuade]");
     if(!button||button.disabled) return;
     // Défier : le duel d'abord (mission.js) ; la relance reçoit son issue ensuite.

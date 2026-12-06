@@ -67,7 +67,7 @@
       "source": "Le jeu tire au hasard parmi plusieurs versions de ces images : la Design Lab propose « Ajouter une variante » en plus de « Remplacer » (Idan, 2026-11-16)."
     }
   ],
-  "row_count": 28,
+  "row_count": 29,
   "rows": [
     {
       "cle": "fond-camp",
@@ -586,6 +586,28 @@
       ],
       "motifs": [
         "assets/fiche/separateurs/*.svg"
+      ],
+      "variantes": false
+    },
+    {
+      "cle": "icones-magie",
+      "famille": "Icônes de l'onglet Magie (fiche complète)",
+      "nombre": 6,
+      "ou": "Fiche complète, onglet Magie, la bande du haut : Puissance magique, mana, Magie en armure, Intelligence, Volonté, Charisme.",
+      "pourquoi": "Reconnaître chaque capacité magique d'un coup d'œil (la maquette d'Idan, 2026-12-06).",
+      "fichiers": "assets/fiche/magie/<puissance|mana|armure|intelligence|volonte|charisme>.webp",
+      "affichage": "Environ 30 à 42 px (84 px et moins sur la toile 3840 × 2160), encre brune sur le parchemin.",
+      "depot": "Une icône par capacité, en PNG transparent, encre brune.",
+      "format_jeu": "WebP transparent, 55 à 123 px de haut.",
+      "alternates": "Non.",
+      "source": "Détourées de la maquette d'Idan (fond parchemin retiré), en attendant les fichiers d'origine.",
+      "exemples": [
+        "assets/fiche/magie/puissance.webp",
+        "assets/fiche/magie/mana.webp",
+        "assets/fiche/magie/armure.webp"
+      ],
+      "motifs": [
+        "assets/fiche/magie/*.webp"
       ],
       "variantes": false
     },

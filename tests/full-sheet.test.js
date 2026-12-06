@@ -39,7 +39,9 @@ const images=new Set();
 for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,10);
+assert.equal(images.size,16);
+// Les icônes de l'onglet Magie (Idan, 2026-12-06 : sa maquette ; détourées de la maquette).
+for(const k of ["puissance","mana","armure","intelligence","volonte","charisme"]) assert.ok(images.has(`assets/fiche/magie/${k}.webp`));
 // Le cadre doré fin du kit autour des chiffres de l'onglet Bio (Idan, 2026-12-06 : « un cadre doré type png »).
 assert.ok(images.has("assets/kit/cadres/cadre-fin.webp"));
 assert.match(data.rendus["h-journal"].css,/\.chiffres::before\{[^}]*border-image:url\("assets\/kit\/cadres\/cadre-fin\.webp"\) 50 \/ 16px/);
@@ -264,18 +266,30 @@ const magieVue={...vue,magie:{pm:{valeur:70,facteur:"1,4",compagnie:{...comp,ran
   intelligence:{valeur:52,compagnie:comp},volonte:{valeur:36,recharge_pct:28,compagnie:comp},charisme:{valeur:48,compagnie:null},
   armure:{valeur:1,compagnie:null,...V.ficheEntrave(54,54)}}};
 const magieHtml=peindre("m-stats",magieVue);
-assert.equal((magieHtml.match(/<div class="tuile tuile--/g)||[]).length,6,"six tuiles");
+// La maquette d'Idan (2026-12-06) : en haut, Puissance magique, mana, armure ; un filet ; Intelligence, Volonté, Charisme.
+assert.equal((magieHtml.match(/<div class="bloc bloc--/g)||[]).length,3,"trois blocs en haut");
+assert.equal((magieHtml.match(/<div class="carac carac--/g)||[]).length,3,"trois caractéristiques mentales");
 assert.match(magieHtml,/<strong class="val">32<small> \/ 58<\/small><\/strong>/);
-assert.match(magieHtml,/effets × 1,4/);
-assert.match(magieHtml,/\+17 par jour au camp\. Plein dans 2 jours\./);
+assert.match(magieHtml,/Effets × 1,4\./);
+assert.match(magieHtml,/\+17 par jour au camp · Plein dans 2 jours\./);
+assert.match(magieHtml,/<p class="mots mots--rouge">−54 points de réussite\.<\/p>/);
+// « un bouton capitaine qui fera descendre la barre dorée horizontale pour laisser la place à plus d'infos » : le tiroir,
+// fermé par défaut, ouvert par la case que le bouton coche ; dedans, ce que fait chacune et sa place dans la compagnie.
+assert.match(magieHtml,/<input type="checkbox" id="details" class="bascule">/);
+assert.match(magieHtml,/<div class="tiroir">[\s\S]*<\/div><div class="barre-or"><label class="poignee" for="details" title="Plus de détails">/);
+assert.match(data.rendus["m-stats"].css,/\.tiroir\{display:grid;grid-template-rows:0fr;[^}]*\}[\s\S]*\.bascule:checked~\.tiroir\{grid-template-rows:1fr\}/);
+assert.equal((magieHtml.match(/<div class="detail">/g)||[]).length,6,"six détails");
 assert.match(magieHtml,/28 % de la réserve par jour/);
 assert.match(magieHtml,/<b>1<sup>er<\/sup><\/b> sur 4 · médiane 50 · moyenne 55/);
 assert.match(magieHtml,/Équipement : −54 points de réussite\./);
-assert.match(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,armure:{valeur:40,...V.ficheEntrave(54,34)}}}),
-  /Équipement : −54 points de réussite, −34 avec sa compétence\./);
-assert.match(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,armure:{valeur:1,...V.ficheEntrave(0,0)}}}),
-  /Son équipement ne gêne pas ses sorts\./);
+const efface=peindre("m-stats",{...magieVue,magie:{...magieVue.magie,armure:{valeur:40,...V.ficheEntrave(54,34)}}});
+assert.match(efface,/−34 points de réussite\./);
+assert.match(efface,/Équipement : −54 points de réussite, −34 avec sa compétence\./);
+const libre=peindre("m-stats",{...magieVue,magie:{...magieVue.magie,armure:{valeur:1,...V.ficheEntrave(0,0)}}});
+assert.match(libre,/<p class="mots">Son équipement ne gêne pas ses sorts\.<\/p>/);
 assert.equal((magieHtml.match(/class="jauge"/g)||[]).length,4,"sans compagnie (Charisme, armure ici), pas de jauge");
+// La case garde son choix quand la fiche se redessine, et d'un mercenaire à l'autre (FICHE.cases).
+assert.match(ui,/for\(const c of root\.querySelectorAll\("input\[type=checkbox\]"\)\) c\.checked=Boolean\(FICHE\.cases\[b\.id\+"\/"\+c\.id\]\);/);
 assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
 
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La

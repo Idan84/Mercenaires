@@ -15,7 +15,7 @@
 // La fiche garde la fenêtre de la fiche classique (#character-dialog) : ses boutons et sa zone de contenu (#dialog-content)
 // restent branchés pour les onglets à venir. La mise en forme des faits : full-sheet-view.js.
 
-const FICHE={onglet:null,ouverte:null,volet:null,choix:{},masques:new Map(),largeurs:new Map()};
+const FICHE={onglet:null,ouverte:null,volet:null,choix:{},cases:{},masques:new Map(),largeurs:new Map()};
 // Le volet de droite (Idan, 2026-12-06) : il glisse sur l'avatar en pied, à la place du bouton Discuter, l'un ou l'autre ;
 // l'onglet reste sous les yeux. FICHE.volet : null ou le nom du volet (son bloc de la bible : « volet-<nom> »).
 const FICHE_JOURNAL_PAGE=10;
@@ -313,10 +313,16 @@ function fichePeindre(host,b,vue){
   const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
   const root=host.attachShadow({mode:"open"});
   root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}</style><div class="carte" style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
-  // Les bascules (set 1 / set 2, 7j / 30j / 3m / 12m) gardent leur choix quand la fiche se redessine.
+  // Les bascules (set 1 / set 2, 7j / 30j / 3m / 12m) gardent leur choix quand la fiche se redessine ; une case (le tiroir de
+  // l'onglet Magie) le garde aussi d'un mercenaire à l'autre (FICHE.cases).
   const choix=FICHE.choix[b.id]||(FICHE.choix[b.id]={});
   for(const radio of root.querySelectorAll("input[type=radio]")) if(choix[radio.name]===radio.id&&!radio.disabled) radio.checked=true;
-  root.addEventListener("change",event=>{ const radio=event.target; if(radio?.type==="radio"&&radio.checked) choix[radio.name]=radio.id; });
+  for(const c of root.querySelectorAll("input[type=checkbox]")) c.checked=Boolean(FICHE.cases[b.id+"/"+c.id]);
+  root.addEventListener("change",event=>{
+    const input=event.target;
+    if(input?.type==="radio"&&input.checked) choix[input.name]=input.id;
+    if(input?.type==="checkbox") FICHE.cases[b.id+"/"+input.id]=input.checked;
+  });
   return root;
 }
 

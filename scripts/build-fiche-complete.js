@@ -56,7 +56,10 @@ const CHEMINS={
   "pictos/goutte-rubis.webp":"assets/pictos/goutte-rubis.webp",
   "pictos/goutte-halo.webp":"assets/pictos/goutte-halo.webp",
   "pictos/picto-or.webp":"assets/hud/picto-or.webp",
-  "pictos/aucune-monture.webp":"assets/fiche/aucune-monture.webp"
+  "pictos/aucune-monture.webp":"assets/fiche/aucune-monture.webp",
+  // L'onglet Magie (Idan, 2026-12-06 : sa maquette ; les icônes détourées de la maquette).
+  ...Object.fromEntries(["puissance","mana","armure","intelligence","volonte","charisme"]
+    .map(k=>[`pictos/magie-${k}.webp`,`assets/fiche/magie/${k}.webp`]))
 };
 const traduit=texte=>String(texte||"").replace(/(url\(\s*["']?|src=")([^"')]+)/g,(m,avant,chemin)=>{
   if(/^(?:\{\{|data:|https?:|\/|assets\/)/.test(chemin)) return m;

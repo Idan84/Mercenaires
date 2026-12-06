@@ -726,13 +726,19 @@ son **grimoire** (« bien plus grand et détaillé qu'aujourd'hui »). « Il fau
 mercenaire dans l'absolu et par rapport au reste de la compagnie. » Pas de formule nouvelle : Puissance magique et école
 ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec le grimoire.
 
-- **La bande « Capacités magiques »** (bible : bloc `m-stats`), deux rangées de trois : Puissance magique (« effets
-  × 2 × PM / 100 »), **mana** (le mana actuel sur la Réserve, une barre bleue, la recharge et le nombre de jours avant
-  d'être plein), **Magie en armure** (la barre des entraves de l'équipement : en or ce que la compétence efface, en rouge
-  ce qui reste, sur 70 points ; « Équipement : −54 points de réussite, −34 avec sa compétence »), puis Intelligence,
-  Volonté (la part de la réserve rendue chaque jour) et Charisme. Chaque valeur : quelques mots, une jauge de 0 au plus
-  fort de la compagnie (la plage min–max, la moyenne, la médiane, lui en losange) et son rang ; moyenne et médiane **sans
-  les membres à 1** (« ça fausse la lecture sinon »). Le détail de chacune viendra dans le volet de droite.
+- **La bande du haut** (bible : bloc `m-stats` ; la maquette d'Idan, 2026-12-06), en deux rangées : en haut, trois blocs
+  avec leur icône, **Puissance magique** (« Effets × 2 × PM / 100 »), **mana** (le mana actuel sur la Réserve, une barre
+  bleue ; « +8 par jour au camp · Plein dans 3 jours ») et **Magie en armure** (la barre des entraves de l'équipement :
+  en or ce que la compétence efface, en rouge ce qui reste, sur 70 points ; en rouge, « −54 points de réussite » : ce qui
+  reste) ; un filet ; puis **Intelligence**, **Volonté** et **Charisme**, chacune avec son icône. Les icônes sont
+  détourées de la maquette.
+- **Le tiroir** (« un bouton capitaine qui fera descendre la barre dorée horizontale pour laisser la place à plus
+  d'infos ») : sous les caractéristiques mentales, la barre dorée et son bouton capitaine (la flèche du kit) ; ouvert, la
+  barre descend et montre, pour chacune des six, ce qu'elle fait (« La réussite de ses sorts », « Recharge son mana : 28 %
+  de la réserve par jour », « Équipement : −54 points de réussite, −34 avec sa compétence »…) et sa place dans la
+  compagnie : une jauge de 0 au plus fort (la plage min–max, la moyenne, la médiane, lui en losange) et son rang ; moyenne
+  et médiane **sans les membres à 1** (« ça fausse la lecture sinon »). Fermé par défaut ; il reste ouvert ou fermé d'une
+  fiche à l'autre.
 - Pré-maquette : les écoles et le grimoire restent à dessiner.
 
 ## Architecture d'un sort

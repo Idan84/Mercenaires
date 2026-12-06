@@ -195,9 +195,12 @@ assert.equal(sheetCopy.history.events.grave_wound,"Longue convalescence : {jours
 // Les flèches des faits marquants à droite de leur titre ; la roue garde ses quatre repères.
 assert.match(data.rendus["h-journal"].html,/<div class="faits-tete"><h3 class="entete[^"]*">[\s\S]*?<\/h3>\{\{#histoire\.pages\}\}<span class="suites">/);
 // Les cotes de la maquette de Chatty (Idan, 2026-12-05 : « Mesure les colonnes de chatty ») : la page de gauche plus étroite
-// (652 px), la reliure à 697 ; les titres en Garamond gras, sans Cinzel.
+// (652 px), la reliure à 697 ; les en-têtes en Cinzel (Idan, 2026-12-06 : « Garde le cinzel »), le reste en Garamond.
 assert.deepEqual(["bio","h-journal"].map(id=>{const b=data.blocs.find(x=>x.id===id);return [b.x,b.w];}),[[45,652],[697,833]]);
-assert.doesNotMatch(data.rendus.bio.css+data.rendus["h-journal"].css,/police-titre/);
+for(const id of ["bio","h-journal"]) assert.match(data.rendus[id].css,/\.entete\{[^}]*font:700 30px\/1 var\(--police-titre\)/,id);
+// La gravure : 20 px au-dessus et au-dessous, centrée dans sa place ; « Alignement » en italique peu gras.
+assert.match(data.rendus.bio.css,/\.gravure\{[^}]*margin:20px 2px 20px 3px/);
+assert.match(data.rendus.bio.css,/\.align-titre\{[^}]*font:italic 500/);
 assert.doesNotMatch(data.rendus.bio.css,/alignment-axis\{display:none/);
 // Les libellés du registre : au singulier ou au pluriel, accordés (character-sheet-copy.json, history.register).
 const register=JSON.parse(read("data/reference/character-sheet-copy.json")).history.register;

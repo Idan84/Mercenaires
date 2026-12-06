@@ -52,7 +52,8 @@ function pendingTalks(){
 }
 
 const TALK_DIALOGS=["desertion-dialog","mutiny-dialog","usurer-dialog","salary-dialog"];
-function talkOpen(){ return TALK_DIALOGS.some(id=>$(id)?.open); }
+// Une scène ouverte : dans sa fenêtre, ou dans la bulle de la fiche complète (full-sheet-ui.js, ficheScene).
+function talkOpen(){ return TALK_DIALOGS.some(id=>$(id)?.open)||(typeof ficheSceneActive==="function"&&ficheSceneActive()); }
 
 // Parler à quelqu'un (le menu du picto, le jour suivant) : sa scène, même remise à plus tard.
 function openTalk(key){

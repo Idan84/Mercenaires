@@ -119,7 +119,7 @@ function openUsurerScene(){
 function checkUsurer(){
   const dialog=$("usurer-dialog");
   if(!game.campaign||!dialog||dialog.open||!usurerRules()||game.mission) return;
-  if(["desertion-dialog","mutiny-dialog"].some(id=>$(id)?.open)) return;
+  if(["desertion-dialog","mutiny-dialog"].some(id=>$(id)?.open)||(typeof ficheSceneActive==="function"&&ficheSceneActive("desertion"))) return;
   // Les mutins d'abord, sauf remis à plus tard ; l'usurier remis à plus tard attend le picto Discussions (discussions-ui.js).
   const later=key=>typeof talkPutOff==="function"&&talkPutOff(key);
   if(campaignRules().mutinyRules?.pending(game.campaign)&&!later("mutiny")) return;

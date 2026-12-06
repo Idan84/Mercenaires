@@ -220,7 +220,9 @@ assert.match(register.founded,/\{date\}/);
 // Échap le ferment.
 const volet=data.blocs.find(b=>b.id==="volet-journal");
 assert.deepEqual([volet.zone,volet.x,volet.y,volet.w,volet.h],["pied",0,0,G.pied.w,G.pied.h]);
-assert.match(ui,/\.filter\(b=>b\.id\.startsWith\("volet-"\)\?b\.id==="volet-"\+FICHE\.volet:!\(FICHE\.volet&&b\.id==="v-discuter"\)\)/);
+assert.match(ui,/\.filter\(b=>b\.id\.startsWith\("volet-"\)\?b\.id==="volet-"\+FICHE\.volet:!\(\(FICHE\.volet\|\|capitaine\)&&b\.id==="v-discuter"\)\)/);
+// Sur la fiche du capitaine, pas de bouton Discuter (Idan, 2026-12-06 : « Le capitaine ne se parle pas à lui-même »).
+assert.match(ui,/const capitaine=c\.id===game\.campaign\?\.company\?\.captainId;/);
 assert.match(ui,/if\(bloc==="h-journal"&&a\("journal"\)\)\{ FICHE\.volet="journal";/);
 assert.match(ui,/if\(bloc==="volet-journal"&&a\("fermer"\)\)\{ FICHE\.volet=null;/);
 assert.match(ui,/addEventListener\("cancel"/);
@@ -289,9 +291,11 @@ assert.match(styles,/\.conv #recruit-talk-choices,\.conv #tavern-talk-choices,\.
 // La colonne du centre (1153 à 2735 sur la toile, à moitié à l'écran) finit sous la bulle (à 930 px), qui la mord de 24 px.
 assert.equal(Math.round((G.zones.contenu.x+G.zones.contenu.w)/2-930-24),414);
 assert.match(ui,/if\(!bouton\.classList\.contains\("bouton--off"\)\) ficheDiscuter\(game\.sheetCharacter\);/);
-assert.match(ui,/if\(ficheBulleOuverte\(\)\)\{ event\.preventDefault\(\); return ficheBulleFermer\(\); \}/,"Échap remonte d'abord la bulle");
-assert.match(ui,/if\(ficheBulleOuverte\(\)\) ficheBulleFermer\(\); else \$\("character-dialog"\)\.close\(\);/);
-assert.match(ui,/function ficheBulle\(m,\{lignes=\[\],choix=\[\],choisir=null\}=\{\}\)/);
+assert.match(ui,/if\(ficheBulleOuverte\(\)\)\{ event\.preventDefault\(\); return ficheBulleQuitter\(\); \}/,"Échap remonte d'abord la bulle");
+assert.match(ui,/if\(ficheBulleOuverte\(\)\) ficheBulleQuitter\(\); else \$\("character-dialog"\)\.close\(\);/);
+// Quitter la bulle remet à plus tard la scène qui l'attend.
+assert.match(ui,/if\(scene&&typeof laterTalk==="function"\)\{ laterTalk\(scene\);/);
+assert.match(ui,/function ficheBulle\(m,\{lignes=\[\],choix=\[\],choisir=null,offre=null\}=\{\}\)/);
 assert.equal(JSON.parse(read("data/reference/character-sheet-copy.json")).discussion.partir,"Partir");
 // La languette (Idan : « Il manque la flèche pour déplier en grand la partie discussion ») : comme au recrutement, la bulle
 // glisse par-dessus la fiche (.is-folded), qui dépasse ; un clic sur ce qui dépasse la replie.
@@ -304,12 +308,9 @@ assert.match(ui,/if\(ficheBulleOuverte\(\)&&FICHE_BULLE\.grand&&chemin\.some\(n=
 // 12. Le menu et l'historique de Discuter (Idan, 2026-12-06 : « Les discussions qui l'attendent passent en premier et bloquent
 // les autres conversations. Sinon, toutes les actions » ; « l'onglet discuter doit garder l'historique des discussions » ;
 // « Bonjour Capitaine, vous souhaitiez me parler ? »).
-const menuAttente=V.ficheMenuDiscussion({attentes:[{cle:"attente:salary:7",libelle:"Une augmentation"}],
-  actions:[{cle:"defier",libelle:"Défier",ok:true}],partir:"Partir",bloque:"Il attend d’abord votre réponse."});
-assert.deepEqual(plain(menuAttente).map(q=>[q.cle,q.ok,q.raison]),
-  [["attente:salary:7",true,""],["defier",false,"Il attend d’abord votre réponse."],["partir",true,""]],"l'attente d'abord, le reste bloqué");
-assert.deepEqual(plain(V.ficheMenuDiscussion({actions:[{cle:"defier",libelle:"Défier",ok:false,raison:"Blessé."}]})).map(q=>[q.cle,q.ok,q.raison]),
-  [["defier",false,"Blessé."],["partir",true,""]],"sinon les actions, grisées avec leur raison");
+// « Pas de bouton grisé ici. Simplement les options » : ce qui n'est pas possible aujourd'hui disparaît.
+assert.deepEqual(plain(V.ficheMenuDiscussion({actions:[{cle:"defier",libelle:"Défier",ok:false},{cle:"poste",libelle:"Proposer un poste",ok:true}],partir:"Partir"})),
+  [{cle:"poste",libelle:"Proposer un poste"},{cle:"partir",libelle:"Partir"}]);
 assert.equal(V.ficheDiscussionBonjour([],4),true);
 const histo=V.ficheDiscussionAjoute([],[{who:"merc",text:"Bonjour",kind:"bonjour"}],4);
 assert.equal(V.ficheDiscussionBonjour(histo,4),false,"un bonjour par jour");
@@ -320,10 +321,17 @@ assert.deepEqual(plain(V.ficheDiscussionLignes(histo2,d=>d+" Brumecendre")),[{wh
 assert.equal(V.ficheDiscussionAjoute(Array.from({length:V.DISCUSSION_MAX},(_,i)=>({day:1,who:"merc",text:String(i)})),[{who:"you",text:"x"}],2).length,V.DISCUSSION_MAX);
 const discussion=JSON.parse(read("data/reference/character-sheet-copy.json")).discussion;
 assert.equal(discussion.bonjour,"Bonjour Capitaine, vous souhaitiez me parler ?");
-assert.match(discussion.attend,/\{Il\|Elle\}/);
 assert.match(ui,/c\.talkLog=FICHE_VIEW\.ficheDiscussionAjoute\(c\.talkLog,\[\{who:"merc",text:ficheDiscussionFill\(c,copy\.bonjour\),kind:"bonjour"\}\],day\)/);
+// Une discussion qui l'attend passe d'abord : sa scène s'ouvre directement (« seul le menu lié à l'augmentation apparaît »).
 assert.match(ui,/pendingTalks\(\):\[\]\)\.filter\(t=>t\.key\.endsWith\(":"\+c\.id\)\)/,"ses discussions en attente");
-assert.match(ui,/if\(cle\.startsWith\("attente:"\)\)\{ ficheBulleFermer\(\); if\(typeof openTalk==="function"\) openTalk\(cle\.slice\(8\)\); return; \}/);
+assert.match(ui,/const attente=!choix&&ficheAttentes\(c\)\[0\];\n  if\(attente&&typeof openTalk==="function"&&openTalk\(attente\.key\)\) return;/);
+// Les scènes qui l'attendent se jouent dans la bulle, sur sa fiche (Idan, 2026-12-06 : « ça permet au joueur de voir qui est
+// qui ») : l'augmentation, la désertion ; une seule à la fois (talkOpen) ; l'offre d'un montant comme à la Taverne.
+assert.deepEqual([...ui.matchAll(/^  (\w+):\{vue:\(\)=>typeof (\w+)==="function"/gm)].map(m=>[m[1],m[2]]),[["salary","salaryBubble"],["desertion","desertionBubble"]]);
+assert.match(ui,/if\(!dialog\.open\|\|game\.sheetCharacter!==m\) showCharacter\(m\);/);
+assert.match(read("prototype-web/discussions-ui.js"),/function talkOpen\(\)\{ return TALK_DIALOGS\.some\(id=>\$\(id\)\?\.open\)\|\|\(typeof ficheSceneActive==="function"&&ficheSceneActive\(\)\); \}/);
+assert.match(ui,/<form id="sheet-offer" class="offer-contract offer-contract--une">/);
+assert.match(styles,/\.conv \.offer-contract--une\{grid-template-columns:/);
 assert.match(ui,/const check=rules\.canChallenge\(state,c\.id\);/);
 assert.match(ui,/if\(startCaptainDuel\(c\.id\)\) \$\("character-dialog"\)\?\.close\?\.\(\);/);
 assert.match(read("docs/design/93-pending-and-parked.md"),/## 2 bis — Optimisation V2 : la qualité des textes[\s\S]*Whaaa/);

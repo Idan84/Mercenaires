@@ -131,9 +131,16 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   déplier en grand la partie discussion ») : elle glisse par-dessus la fiche, qui dépasse ; un clic sur ce qui dépasse la
   replie. Échap, ✕, « Partir » ou un clic à côté la remontent ; le volet se ferme (l'un ou l'autre).
   - **Les questions** (« tout ! ») : « Les discussions qui l'attendent passent en premier et bloquent les autres
-    conversations » (grisées, la raison au survol) ; « Sinon, toutes les actions » : augmentation, poste de lieutenant,
-    nommer à un poste, renvoyer sur le terrain, défier. Branchés : ses discussions en attente (leur scène, pour l'instant
-    dans sa propre fenêtre) et Défier (la confirmation dans la bulle, puis l'arène).
+    conversations » : sa scène s'ouvre directement (« Si on doit donner une réponse sur une augmentation, seul le menu lié
+    à l'augmentation apparaît ») ; « Sinon, toutes les actions », rangées en menus et sous-menus (« Proposer un poste »
+    liste les postes libres, avec Retour). « Pas de bouton grisé ici. Simplement les options » : ce qui n'est pas
+    possible aujourd'hui n'apparaît pas. Branché : Défier (la confirmation dans la bulle, puis l'arène).
+  - **Les scènes qui l'attendent** (l'augmentation, la désertion) se jouent dans la bulle, sur sa fiche complète, d'où
+    qu'elles s'ouvrent (le matin, le picto Discussions, Discuter) : « C'est important que ça s'affiche avec la fiche
+    complète, ça permet au joueur de voir qui est qui ». ✕, Échap ou un clic à côté la remettent à plus tard ; négocier
+    son salaire : le champ au cadre doré entre les flèches, comme à la Taverne. Réglée, elle rejoint l'historique.
+  - **Le capitaine** : pas de bouton Discuter sur sa fiche (« Le capitaine ne se parle pas à lui-même ») ; le bouton
+    n'est grisé que si c'est impossible en ce moment (hors du camp).
   - **L'historique** : « l'onglet discuter doit garder l'historique des discussions » : la bulle garde ses répliques, un
     repère par jour. Il dit d'abord « Bonjour Capitaine, vous souhaitiez me parler ? », une fois par jour ; ses variantes
     (affinité, culture, façon de nommer le capitaine) : [doc 93](/design/#doc=93-pending-and-parked.md), optimisation V2.

@@ -24,14 +24,19 @@ function openSalaryTalk(entry,resumed=false){
   const line=resumed?variantPhrase(scene.resume||[],seed):variantPhrase(scene.demand||[],seed);
   game.salaryTalk={id:m.id,mode:entry.broken?"broken":"choices",
     lines:[{who:"merc",text:salaryFill(line,m,{salaire:fmt(entry.salary),actuel:fmt(entry.current)})}]};
+  // Sur sa fiche complète, dans la bulle (Idan, 2026-12-06 : « ça permet au joueur de voir qui est qui ») ; sinon sa fenêtre.
+  if(typeof ficheScene==="function"&&ficheScene(m,"salary")) return;
   renderSalaryTalk();
   $("salary-dialog").showModal();
 }
+// La scène est-elle déjà ouverte, dans sa fenêtre ou dans la bulle de la fiche ?
+function salaryTalkShown(){ return Boolean($("salary-dialog")?.open||typeof ficheSceneActive==="function"&&ficheSceneActive("salary")); }
+function anyTalkScene(){ return typeof ficheSceneActive==="function"&&ficheSceneActive(); }
 // Le premier qui attend (après les déserteurs ; au chargement, après la scène précédente), sauf ceux remis à plus tard
 // (discussions-ui.js) ; les scènes d'avant passent d'abord, sauf remises à plus tard.
 function checkSalaryReviews(){
   const dialog=$("salary-dialog");
-  if(!game.campaign||!dialog||dialog.open||typeof campaignRules!=="function") return;
+  if(!game.campaign||!dialog||salaryTalkShown()||anyTalkScene()||typeof campaignRules!=="function") return;
   const later=key=>typeof talkPutOff==="function"&&talkPutOff(key);
   if($("desertion-dialog")?.open||campaignRules().desertionRules?.pending(game.campaign).some(e=>!later("desertion:"+e.id))) return;
   // Des mutins d'abord (mutiny-ui.js).
@@ -42,21 +47,37 @@ function checkSalaryReviews(){
   if(entry) openSalaryTalk(entry,game.salaryTalk?.id===entry.id||entry.rounds>0);
 }
 
-function salaryChoicesHtml(m,entry,mode){
+// Les choix du moment, en données (la bulle de la fiche) : {key,label}.
+function salaryChoices(m,entry,mode){
   const scene=salaryCopy().scene||{},options=game.referenceData?.persuasionDialogue?.options||{};
+  return mode==="ended"||!entry?[{key:"continue",label:scene.continue}]
+    :mode==="broken"?[{key:"intimidate",label:options.intimidate},{key:"convince",label:options.convince},{key:"give_up",label:options.leave}]
+    :[{key:"accept",label:salaryFill(scene.accept_terms,m,{salaire:fmt(entry.salary)})},{key:"negotiate",label:scene.negotiate},{key:"refuse",label:scene.refuse}];
+}
+// Dans la bulle de la fiche complète (full-sheet-ui.js, ficheScene) : ses répliques, ses choix, ou l'offre quand on négocie
+// (le champ au cadre doré entre les flèches, comme à la Taverne).
+function salaryBubble(){
+  const t=game.salaryTalk,m=salaryTalkMember()||t?.mercenary;
+  if(!t||!m) return null;
+  const scene=salaryCopy().scene||{},entry=salaryReviewRules()?.pendingOf(game.campaign,m.id);
+  const offre=t.mode==="negotiate"&&entry?{libelle:scene.salary_label,valeur:entry.salary,plancher:entry.current,proposer:scene.submit,
+    retour:scene.back,cle:"offer",cleRetour:"back"}:null;
+  return {m,lignes:t.lines,choix:salaryChoices(m,entry,t.mode).map(o=>({cle:o.key,libelle:o.label||""})),offre};
+}
+function salaryChoicesHtml(m,entry,mode){
+  const scene=salaryCopy().scene||{};
   if(mode==="negotiate"&&entry) return `<form id="salary-offer" class="talk-offer">
       <label>${esc(scene.salary_label||"")}<span><input id="salary-offer-salary" type="number" min="${entry.current}" value="${entry.salary}"> PO</span></label>
       <button type="submit" class="talk-offer-btn">${esc(scene.submit||"")}</button>
       <button type="button" class="talk-offer-back" data-salary-talk="back">${esc(scene.back||"")}</button>
     </form>`;
-  const choices=mode==="ended"||!entry?[{key:"continue",label:scene.continue}]
-    :mode==="broken"?[{key:"intimidate",label:options.intimidate},{key:"convince",label:options.convince},{key:"give_up",label:options.leave}]
-    :[{key:"accept",label:salaryFill(scene.accept_terms,m,{salaire:fmt(entry.salary)})},{key:"negotiate",label:scene.negotiate},{key:"refuse",label:scene.refuse}];
+  const choices=salaryChoices(m,entry,mode);
   return `<ol class="talk-options">${choices.map(o=>`<li><button type="button" data-salary-talk="${o.key}">${esc(o.label||"")}</button></li>`).join("")}</ol>`;
 }
 function renderSalaryTalk(){
   const t=game.salaryTalk,m=salaryTalkMember()||t?.mercenary;
   if(!t||!m) return;
+  if(typeof ficheSceneActive==="function"&&ficheSceneActive("salary")){ ficheSceneRendre(); return; }
   const first=MercenairesRecruitDialogue.firstName(m);
   $("salary-portrait").innerHTML=renderAvatar(m,{variant:"talk",kind:"portrait"});
   $("salary-name").textContent=m.name;
@@ -81,6 +102,8 @@ function salaryTalkChoice(key,amount){
   const t=game.salaryTalk,m=salaryTalkMember();
   if(!t) return;
   if(key==="continue"){
+    // Dans la bulle : réglée, la discussion rejoint son historique ; la bulle remonte.
+    if(typeof ficheSceneFin==="function") ficheSceneFin("salary",salaryTalkMember()||t.mercenary,t.lines,t.mode==="ended");
     game.salaryTalk=null;
     $("salary-dialog").close();
     renderGame();
@@ -90,7 +113,7 @@ function salaryTalkChoice(key,amount){
   const rules=salaryReviewRules(),c=game.campaign,scene=salaryCopy().scene||{},you=scene.you||{},merc=scene.merc||{};
   const seed=`${m.id}|${c.day}|${t.lines.length}`,say=(who,text,vars={})=>t.lines.push({who,text:salaryFill(text,m,vars)});
   if(key==="back"){ t.mode="choices"; renderSalaryTalk(); return; }
-  if(key==="negotiate"){ t.mode="negotiate"; renderSalaryTalk(); $("salary-offer-salary")?.focus(); return; }
+  if(key==="negotiate"){ t.mode="negotiate"; renderSalaryTalk(); ($("salary-offer-salary")||$("sheet-offer-montant"))?.focus(); return; }
   if(key==="accept"){
     const salary=rules.pendingOf(c,m.id)?.salary;
     const result=rules.accept(c,m.id);

@@ -219,14 +219,11 @@ function ficheDiscussionLignes(log,dateDe=()=>""){
   }
   return out;
 }
-// Le menu (« Les discussions qui l'attendent passent en premier et bloquent les autres conversations. Sinon, toutes les
-// actions ») : attentes [{cle,libelle}], actions [{cle,libelle,ok,raison}] ; bloque : la raison des actions bloquées.
-// Partir, toujours, à la fin.
-function ficheMenuDiscussion({attentes=[],actions=[],partir="Partir",bloque=""}={}){
-  const attend=attentes.length>0;
-  return [...attentes.map(a=>({cle:a.cle,libelle:a.libelle,ok:true,raison:""})),
-    ...actions.map(a=>attend?{cle:a.cle,libelle:a.libelle,ok:false,raison:bloque}:{cle:a.cle,libelle:a.libelle,ok:a.ok!==false,raison:a.ok===false?a.raison||"":""}),
-    {cle:"partir",libelle:partir,ok:true,raison:""}];
+// Le menu (Idan, 2026-12-06 : « Pas de bouton grisé ici. Simplement les options ») : les actions possibles aujourd'hui
+// (actions [{cle,libelle,ok}] : celles qui ne le sont pas disparaissent), puis Partir. Une discussion qui l'attend ne passe
+// pas par ce menu : sa scène s'ouvre directement (full-sheet-ui.js, ficheDiscuter).
+function ficheMenuDiscussion({actions=[],partir="Partir"}={}){
+  return [...actions.filter(a=>a.ok!==false).map(a=>({cle:a.cle,libelle:a.libelle})),{cle:"partir",libelle:partir}];
 }
 // Les textes d'un rendu (ses libellés, qui peuvent citer la vue : « {{prenom}} n'est pas au camp. ») : rendre(modèle, vue).
 function ficheTextes(textes,vue,rendre){

@@ -177,9 +177,10 @@ assert.equal(createCampaignRules({generator,tavern:createTavernRules({random:()=
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const MercenairesRecruitDialogue={fill:(text,vars,female)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,w)=>female?w:m).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??""),firstName:m=>m.name};
+const uiGame={campaign:state,referenceData:reference};
 const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","MercenairesRecruitDialogue",
-  fs.readFileSync(path.join(ROOT,"prototype-web","salary-review-ui.js"),"utf8")+"\nreturn {salaryReviewNews,salaryChoicesHtml};")(
-  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,MercenairesRecruitDialogue);
+  fs.readFileSync(path.join(ROOT,"prototype-web","salary-review-ui.js"),"utf8")+"\nreturn {salaryReviewNews,salaryChoicesHtml,salaryBubble};")(
+  uiGame,()=>rules,()=>"",fmt,esc,MercenairesRecruitDialogue);
 const zia={id:9,name:"Zia",sex:"F"};
 assert.deepEqual(ui.salaryReviewNews({requests:[{mercenary:zia,demand:64}]}).map(n=>[n.tone,n.icon,n.text,n.detail]),
   [["alert","gold","Zia veut vous parler de son salaire","Elle demande 64 PO par jour"]]);
@@ -189,7 +190,25 @@ assert.deepEqual(labels(ui.salaryChoicesHtml(zia,open,"choices")),[["accept","Ac
 assert.deepEqual(labels(ui.salaryChoicesHtml(zia,open,"broken")),[["intimidate","Intimider"],["convince","Convaincre"],["give_up","Laisser tomber"]]);
 assert.deepEqual(labels(ui.salaryChoicesHtml(zia,null,"ended")),[["continue","Continuer"]]);
 assert.match(ui.salaryChoicesHtml(zia,open,"negotiate"),/<form id="salary-offer" class="talk-offer">[\s\S]*<input id="salary-offer-salary" type="number" min="40" value="64">/);
+// Dans la bulle de la fiche complète (Idan, 2026-12-06 : « C'est important que ça s'affiche avec la fiche complète, ça
+// permet au joueur de voir qui est qui ») : ses répliques, les mêmes choix ; en négociant, l'offre au cadre doré.
+{
+  const bubbleRules={...rules,salaryReviewRules:{...rules.salaryReviewRules,pendingOf:()=>open}};
+  const ui2=new Function("game","campaignRules","renderAvatar","fmt","esc","MercenairesRecruitDialogue",
+    fs.readFileSync(path.join(ROOT,"prototype-web","salary-review-ui.js"),"utf8")+"\nreturn {salaryBubble};")(
+    {campaign:{company:{roster:[zia]}},referenceData:reference,salaryTalk:{id:9,mode:"choices",lines:[{who:"merc",text:"J'ai gagné une étoile."}]}},
+    ()=>bubbleRules,()=>"",fmt,esc,MercenairesRecruitDialogue);
+  const b=ui2.salaryBubble();
+  assert.equal(b.m,zia);
+  assert.deepEqual(b.lignes,[{who:"merc",text:"J'ai gagné une étoile."}]);
+  assert.deepEqual(b.choix.map(q=>q.cle),["accept","negotiate","refuse"]);
+  assert.equal(b.offre,null);
+}
 const salaryUi=fs.readFileSync(path.join(ROOT,"prototype-web","salary-review-ui.js"),"utf8");
+assert.match(salaryUi,/if\(typeof ficheScene==="function"&&ficheScene\(m,"salary"\)\) return;\n  renderSalaryTalk\(\);\n  \$\("salary-dialog"\)\.showModal\(\);/,"sur sa fiche, sinon sa fenêtre");
+assert.match(salaryUi,/offre=t\.mode==="negotiate"&&entry\?\{libelle:scene\.salary_label,valeur:entry\.salary,plancher:entry\.current/);
+assert.match(salaryUi,/ficheSceneFin\("salary",salaryTalkMember\(\)\|\|t\.mercenary,t\.lines,t\.mode==="ended"\)/,"réglée, elle rejoint l'historique");
+assert.match(salaryUi,/salaryTalkShown\(\)\|\|anyTalkScene\(\)/,"pas deux scènes à la fois");
 // Depuis le 14 novembre (Idan) : on peut la remettre à plus tard (discussions-ui.js) ; le jour suivant attend toujours.
 assert.doesNotMatch(salaryUi,/addEventListener\("cancel"/,"Échap : discussions-ui.js");
 assert.match(salaryUi,/desertionRules\?\.pending\(game\.campaign\)\.some\(e=>!later\("desertion:"\+e\.id\)\)\) return;/,"les déserteurs d'abord, sauf remis à plus tard");

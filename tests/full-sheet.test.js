@@ -129,7 +129,7 @@ assert.equal(t.absent,"Lytha n'est pas au camp.");
 // fenêtre de la fiche classique ; ses données chargées avec les autres ; le cadre de la culture (Fiche_complete.png).
 const index=read("prototype-web/index.html");
 assert.match(index,/<script src="hover-card-ui\.js"><\/script>\s*<script src="vendor\/mustache\.min\.js"><\/script>\s*<script src="full-sheet-view\.js"><\/script>\s*<script src="full-sheet-ui\.js"><\/script>/);
-assert.match(index,/<dialog id="character-dialog">[\s\S]*<div id="dialog-content" role="tabpanel"><\/div>[\s\S]*<div id="fiche-complete" class="fiche-complete"[^>]*autofocus><\/div>\s*<\/dialog>/);
+assert.match(index,/<dialog id="character-dialog">[\s\S]*<div id="dialog-content" role="tabpanel"><\/div>[\s\S]*<div id="fiche-complete" class="fiche-complete"[^>]*autofocus><\/div>\s*<!--[\s\S]*?-->\s*<div id="sheet-talk"[\s\S]*?<\/dialog>/);
 assert.match(read("prototype-web/vendor/mustache.LICENSE.txt"),/The MIT License/);
 assert.match(read("prototype-web/reference-data.js"),/ficheComplete: "fiche-complete\.json"/);
 assert.equal(JSON.parse(read("data/reference/culture-media.json")).fichiers.ficheComplete,"Fiche_complete.png");
@@ -275,5 +275,30 @@ assert.match(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,armure:{val
   /Son équipement ne gêne pas ses sorts\./);
 assert.equal((magieHtml.match(/class="jauge"/g)||[]).length,4,"sans compagnie (Charisme, armure ici), pas de jauge");
 assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
+
+// 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La
+// fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse
+// de la bulle avec les questions ») : la boîte des candidats (.conv), dans la fenêtre de la fiche ; la fiche glisse de 414 px.
+const indexHtml=read("prototype-web/index.html");
+assert.match(indexHtml,/<div id="fiche-complete"[^>]*><\/div>\s*<!--[\s\S]*?-->\s*<div id="sheet-talk" class="talk-dialog--fiche sheet-talk">\s*<div class="recruit-talk-box conv">[\s\S]*?<div id="sheet-talk-log" class="talk-log"[\s\S]*?<div id="sheet-talk-choices"><\/div>\s*<\/div>\s*<\/div>\s*<\/dialog>/);
+const styles=read("prototype-web/styles.css");
+assert.match(styles,/#character-dialog\.fc-discute \.fc-scene\{transform:translate\(calc\(-50% - 414px\),-50%\) scale\(\.5\)\}/);
+assert.match(styles,/\.sheet-talk>\.recruit-talk-box\{pointer-events:auto;transform:translateY\(-1100px\)/,"elle descend d'en haut");
+assert.match(styles,/#character-dialog:not\(\.fc-on\) \.sheet-talk/);
+assert.match(styles,/\.conv #recruit-talk-choices,\.conv #tavern-talk-choices,\.conv #sheet-talk-choices\{position:relative/,"les questions comme au recrutement");
+// La colonne du centre (1153 à 2735 sur la toile, à moitié à l'écran) finit sous la bulle (à 930 px), qui la mord de 24 px.
+assert.equal(Math.round((G.zones.contenu.x+G.zones.contenu.w)/2-930-24),414);
+assert.match(ui,/if\(!bouton\.classList\.contains\("bouton--off"\)\) ficheDiscuter\(game\.sheetCharacter\);/);
+assert.match(ui,/if\(ficheBulleOuverte\(\)\)\{ event\.preventDefault\(\); return ficheBulleFermer\(\); \}/,"Échap remonte d'abord la bulle");
+assert.match(ui,/if\(ficheBulleOuverte\(\)\) ficheBulleFermer\(\); else \$\("character-dialog"\)\.close\(\);/);
+assert.match(ui,/function ficheBulle\(m,\{lignes=\[\],choix=\[\],choisir=null\}=\{\}\)/);
+assert.equal(JSON.parse(read("data/reference/character-sheet-copy.json")).discussion.partir,"Partir");
+// La languette (Idan : « Il manque la flèche pour déplier en grand la partie discussion ») : comme au recrutement, la bulle
+// glisse par-dessus la fiche (.is-folded), qui dépasse ; un clic sur ce qui dépasse la replie.
+assert.match(indexHtml,/<div id="sheet-talk"[\s\S]*?<button type="button" class="conv-fold" aria-expanded="true"[^>]*><\/button>/);
+assert.match(styles,/\.talk-dialog--fiche\.is-folded>\.recruit-talk-box\{left:calc\(var\(--talk-marge\) \+ var\(--talk-depasse\) - 10px\)\}/);
+assert.match(styles,/\.sheet-talk>\.recruit-talk-box\{[^}]*transition:transform \.4s ease-in,left \.35s ease\}/);
+assert.match(ui,/if\(event\.target\.closest\?\.\("\.conv-fold"\)\) return ficheBulleGrand\(!FICHE_BULLE\.grand\);/);
+assert.match(ui,/if\(ficheBulleOuverte\(\)&&FICHE_BULLE\.grand&&chemin\.some\(n=>n\.classList\?\.contains\("fc-vue"\)\)\) return ficheBulleGrand\(false\);/);
 
 console.log("Fiche complète d'après la bible — OK");

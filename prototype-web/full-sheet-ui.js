@@ -331,7 +331,8 @@ function renderFicheComplete(c){
 function ficheDessiner(c,data,box,dialog){
   // Une fiche qui s'ouvre commence sur l'onglet par défaut (« En bref ») ; changer de mercenaire garde l'onglet.
   if(!dialog.open){ FICHE.onglet=null; FICHE.volet=null; }
-  if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; }
+  // Un autre mercenaire (les flèches) : la bulle de l'ancien remonte.
+  if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; if(ficheBulleOuverte()) ficheBulleFermer(); }
   if(!data.onglets.some(o=>o.id===FICHE.onglet)) FICHE.onglet=data.ouvert;
   const G=FICHE_VIEW.ficheGeometrie(data.gabarit),V=G.vue;
   const vue=FICHE_VIEW.ficheVue(ficheFaits(c),{onglets:ficheOngletsBarre(),actif:FICHE.onglet,mesure:ficheLargeur,
@@ -424,6 +425,8 @@ function ficheRenommer(crayon){
 function ficheClic(event){
   const chemin=event.composedPath(),a=cls=>chemin.find(n=>n.classList?.contains(cls));
   const bloc=chemin.find(n=>n.dataset?.bloc)?.dataset.bloc;
+  // La bulle dépliée en grand : un clic sur ce qui dépasse de la fiche la replie.
+  if(ficheBulleOuverte()&&FICHE_BULLE.grand&&chemin.some(n=>n.classList?.contains("fc-vue"))) return ficheBulleGrand(false);
   const onglet=bloc==="v-onglets"&&a("onglet");
   if(onglet){
     const o=ficheOngletsBarre()[[...onglet.parentNode.querySelectorAll(".onglet")].indexOf(onglet)];
@@ -457,24 +460,84 @@ function ficheClic(event){
   if(bloc==="nav"&&a("fleche--d")) return stepSheet(1);
   const crayon=bloc==="nom"&&a("crayon");
   if(crayon) return ficheRenommer(crayon);
-  // Discuter : le menu de discussion (l'onglet sans bouton de la bible) ; grisé hors du camp.
+  // Discuter : la bulle descend (ficheDiscuter) ; grisé hors du camp.
   const bouton=bloc==="v-discuter"&&a("bouton");
   if(bouton){
-    const menu=(ficheData()?.onglets||[]).find(o=>o.barre===false);
-    if(menu&&!bouton.classList.contains("bouton--off")){ FICHE.onglet=menu.id; renderFicheComplete(game.sheetCharacter); }
+    if(!bouton.classList.contains("bouton--off")) ficheDiscuter(game.sheetCharacter);
     return;
   }
-  // Un clic hors de la carte ferme la fiche (comme Échap).
-  if(!chemin.some(n=>n.classList?.contains("fc-vue"))) $("character-dialog").close();
+  // Un clic hors de la carte ferme la bulle si elle est ouverte, sinon la fiche (comme Échap).
+  if(!chemin.some(n=>n.classList?.contains("fc-vue"))){
+    if(ficheBulleOuverte()) ficheBulleFermer(); else $("character-dialog").close();
+  }
+}
+
+// ---- Discuter : la bulle sur la fiche ----
+// Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La fiche complète se
+// décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse de la bulle avec
+// les questions. Cette bulle va tomber souvent : quand on donne une arme à un mercenaire qu'il ne veut pas par exemple ».
+// ficheBulle(m,{lignes,choix,choisir}) : ses répliques, comme au recrutement ({who:"merc"|"you"|"note",text}), et les
+// questions ({cle,libelle}) ; choisir(cle) reçoit la question cliquée. ficheBulleFermer() remonte la bulle, la fiche revient.
+// Le dessin : styles.css (.sheet-talk, #character-dialog.fc-discute).
+// grand : la bulle dépliée par-dessus la fiche (la languette, comme au recrutement) ; le choix tient le temps de la partie.
+const FICHE_BULLE={m:null,choisir:null,grand:false};
+function ficheBulleOuverte(){ return Boolean(FICHE_BULLE.m); }
+function ficheBulle(m,{lignes=[],choix=[],choisir=null}={}){
+  const dialog=$("character-dialog");
+  if(!m||!dialog?.classList.contains("fc-on")) return false;
+  FICHE_BULLE.m=m; FICHE_BULLE.choisir=choisir;
+  const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):m.name;
+  $("sheet-talk-name").textContent=m.name;
+  $("sheet-talk-origin").textContent=[m.people,m.culture].filter(Boolean).join(" · ");
+  $("sheet-talk-log").innerHTML=typeof renderTalkLines==="function"
+    ?renderTalkLines(lignes,ligne=>ligne.who==="you"&&typeof talkCaptain==="function"?talkCaptain():m,prenom):"";
+  // La ponctuation double reste collée au mot qui la précède, comme au recrutement.
+  const libelle=t=>esc(t).replace(/ ([?!:;»])/g,"\u00a0$1");
+  $("sheet-talk-choices").innerHTML=`<ol class="talk-options">${choix.map((q,i)=>`<li><button type="button" data-sheet-talk="${esc(q.cle)}"><span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${libelle(q.libelle)}</span></button></li>`).join("")}</ol>`;
+  ficheBulleGrand(FICHE_BULLE.grand);
+  // La fiche vient d'être redessinée : sa position de départ est posée avant qu'elle glisse.
+  void $("fiche-complete").offsetWidth;
+  dialog.classList.add("fc-discute");
+  return true;
+}
+// Déplier la bulle en grand (la fiche passe dessous et dépasse un peu) ou la replier : la languette et son libellé
+// (setTalkFolded, tavern-ui.js).
+function ficheBulleGrand(grand){
+  FICHE_BULLE.grand=Boolean(grand);
+  const bulle=$("sheet-talk");
+  if(typeof setTalkFolded==="function") setTalkFolded(bulle,FICHE_BULLE.grand); else bulle?.classList.toggle("is-folded",FICHE_BULLE.grand);
+}
+function ficheBulleFermer(){
+  FICHE_BULLE.m=null; FICHE_BULLE.choisir=null;
+  $("character-dialog")?.classList.remove("fc-discute");
+}
+// Le menu Discuter : les questions qu'on peut lui poser (à définir avec Idan) ; Partir (ou ✕) remonte la bulle. Le volet de
+// droite se ferme : c'est l'un ou l'autre.
+function ficheDiscuter(c){
+  const copy=game.referenceData?.characterSheetCopy?.discussion||{};
+  if(FICHE.volet){ FICHE.volet=null; renderFicheComplete(c); }
+  ficheBulle(c,{choix:[{cle:"partir",libelle:copy.partir||"Partir"}]});
+}
+function ficheBulleClic(event){
+  if(event.target.closest?.(".conv-fold")) return ficheBulleGrand(!FICHE_BULLE.grand);
+  const q=event.target.closest?.("[data-sheet-talk]");
+  if(!q) return;
+  if(q.dataset.sheetTalk==="partir") return ficheBulleFermer();
+  FICHE_BULLE.choisir?.(q.dataset.sheetTalk);
 }
 if(typeof document!=="undefined"){
   const brancher=()=>{
     document.getElementById("fiche-complete")?.addEventListener("click",ficheClic);
-    // Échap ferme d'abord le volet ouvert, puis la fiche.
-    document.getElementById("character-dialog")?.addEventListener("cancel",event=>{
-      if(!FICHE.volet||!event.currentTarget.classList.contains("fc-on")) return;
+    document.getElementById("sheet-talk")?.addEventListener("click",ficheBulleClic);
+    // Échap remonte d'abord la bulle, puis ferme le volet ouvert, puis la fiche.
+    const dialog=document.getElementById("character-dialog");
+    dialog?.addEventListener("cancel",event=>{
+      if(!event.currentTarget.classList.contains("fc-on")) return;
+      if(ficheBulleOuverte()){ event.preventDefault(); return ficheBulleFermer(); }
+      if(!FICHE.volet) return;
       event.preventDefault(); FICHE.volet=null; renderFicheComplete(game.sheetCharacter);
     });
+    dialog?.addEventListener("close",ficheBulleFermer);
   };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",brancher); else brancher();
 }

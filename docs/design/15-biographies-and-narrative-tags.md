@@ -120,9 +120,17 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   (« Chaotique » touchait le filet de la reliure).
 - **Le volet de droite** (Idan, 2026-12-06 : « Je valide tout ») : il glisse sur l'avatar en pied et prend la place du
   bouton Discuter (« l'un ou l'autre »), l'onglet restant sous les yeux. Il servira au journal complet, puis au détail de
-  chaque partie de la fiche, puis à Discuter. Le journal : « Journal de Morga », le nombre d'entrées, toutes les entrées du
+  chaque partie de la fiche. Le journal : « Journal de Morga », le nombre d'entrées, toutes les entrées du
   plus récent au plus ancien, dix par page, deux faits du même jour partageant leur date ; deux flèches et « 1 / 2 » en
   bas, pas de barre de défilement ; ✕ ou Échap le ferment (bible : bloc `volet-journal`).
+- **Discuter** (Idan, 2026-12-06) : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend.
+  La fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie
+  basse de la bulle avec les questions. Cette bulle va tomber souvent : quand on donne une arme à un mercenaire qu'il ne
+  veut pas par exemple. » La boîte de dialogue des candidats descend à sa place, à droite ; la fiche glisse de 414 px, la
+  colonne du centre finissant sous la boîte. La languette du recrutement la déplie en grand (« Il manque la flèche pour
+  déplier en grand la partie discussion ») : elle glisse par-dessus la fiche, qui dépasse ; un clic sur ce qui dépasse la
+  replie. Échap, ✕, « Partir » ou un clic à côté la remontent ; le volet se ferme (l'un ou l'autre). Les questions restent
+  à choisir.
 - Le fait « grave blessure » tiré des retours de mission s'appelle « Longue convalescence : 34 jours. » (Idan) : il ne se
   confond plus avec « Survit à une grave blessure. »
 

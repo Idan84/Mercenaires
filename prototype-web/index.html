@@ -557,6 +557,21 @@
     <div id="dialog-content" role="tabpanel"></div>
     <!-- La fiche complète d'après la bible (full-sheet-ui.js) : par-dessus la fiche classique, dont elle garde la fenêtre. -->
     <div id="fiche-complete" class="fiche-complete" role="region" tabindex="-1" autofocus></div>
+    <!-- Discuter (Idan, 2026-12-06) : la bulle du recrutement descend sur la droite et la fiche se décale à gauche ; le menu,
+         ce sont les questions du bas de la bulle. La même bulle tombera souvent (une arme qu'il ne veut pas…) :
+         full-sheet-ui.js, ficheBulle. -->
+    <div id="sheet-talk" class="talk-dialog--fiche sheet-talk">
+      <div class="recruit-talk-box conv">
+        <header class="talk-head">
+          <div><p id="sheet-talk-origin" class="eyebrow"></p><h2 id="sheet-talk-name"></h2></div>
+        </header>
+        <span class="conv-emblem" aria-hidden="true"></span>
+        <button type="button" class="conv-close" data-sheet-talk="partir" aria-label="Fermer" title="Fermer">✕</button>
+        <button type="button" class="conv-fold" aria-expanded="true" aria-label="Replier la fiche" title="Replier la fiche"></button>
+        <div class="conv-page"><div id="sheet-talk-log" class="talk-log" aria-live="polite"></div></div>
+        <div id="sheet-talk-choices"></div>
+      </div>
+    </div>
   </dialog>
   <!-- L'encre de la silhouette d'équipement (onglet Équipement de la fiche complète) : le blanc du JPEG devient transparent,
        le trait devient une encre brune (alpha = opacité − luminance, sans quoi les marges du filtre seraient noires). -->

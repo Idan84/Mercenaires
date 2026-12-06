@@ -132,9 +132,19 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   replie. Échap, ✕, « Partir » ou un clic à côté la remontent ; le volet se ferme (l'un ou l'autre).
   - **Les questions** (« tout ! ») : « Les discussions qui l'attendent passent en premier et bloquent les autres
     conversations » : sa scène s'ouvre directement (« Si on doit donner une réponse sur une augmentation, seul le menu lié
-    à l'augmentation apparaît ») ; « Sinon, toutes les actions », rangées en menus et sous-menus (« Proposer un poste »
-    liste les postes libres, avec Retour). « Pas de bouton grisé ici. Simplement les options » : ce qui n'est pas
-    possible aujourd'hui n'apparaît pas. Branché : Défier (la confirmation dans la bulle, puis l'arène).
+    à l'augmentation apparaît ») ; « Sinon, toutes les actions », rangées en menus et sous-menus. « Pas de bouton grisé
+    ici. Simplement les options » : ce qui n'est pas possible aujourd'hui n'apparaît pas. L'arbre (validé par Idan) :
+    1. **Proposer un poste** : les postes libres qu'il peut prendre (Lieutenant, Intendant, Médecin, Directeur de l'École,
+       Doctore, Vétéran, Maître des lames, Alchimiste, Maître des plaisirs, Dresseur, et Professeur d'un sort), puis
+       Retour ; le lieutenant renégocie son salaire dans la bulle (le champ au cadre doré). Fait, sauf le professeur.
+    2. **Le renvoyer sur le terrain**, s'il tient un poste. Fait.
+    3. **Corvées** : bûcheronner, la mine, le Palais des plaisirs, ou l'en retirer.
+    4. **Apprendre** : un sort, un port d'armure, l'empoisonnement, apprivoiser sa monture, ou arrêter son apprentissage.
+    5. **Sa dette** : la rembourser. 6. **Le cachot** : l'y envoyer, le libérer. 7. **Défier** (fait). 8. Partir.
+    Les objets et la monture restent dans l'onglet Équipement (« equipement uniquement ») ; « en faire la cible d'un
+    lieutenant » se demande au lieutenant, dans son Discuter. À ajouter : l'inciter à suivre un entraînement (« Vous
+    devriez aller à telle salle du ludus ») : la règle attend la décision d'Idan
+    ([doc 93](/design/#doc=93-pending-and-parked.md), §1).
   - **Les scènes qui l'attendent** (l'augmentation, la désertion) se jouent dans la bulle, sur sa fiche complète, d'où
     qu'elles s'ouvrent (le matin, le picto Discussions, Discuter) : « C'est important que ça s'affiche avec la fiche
     complète, ça permet au joueur de voir qui est qui ». ✕, Échap ou un clic à côté la remettent à plus tard ; négocier

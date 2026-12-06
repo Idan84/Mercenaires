@@ -703,9 +703,23 @@
     ]
   },
   "discussion": {
-    "description": "Le bouton Discuter de la fiche complète (Idan, 2026-12-06) : la bulle du recrutement descend, la fiche se décale à gauche ; le menu, ce sont les questions du bas de la bulle. Une discussion qui l'attend s'ouvre d'abord (sa scène, dans la bulle) ; sinon les actions possibles, sans bouton grisé. La bulle garde l'historique des discussions ; bonjour : sa première réplique, une fois par jour (V1 : une phrase générale ; doc 93, optimisation V2). retour : revenir au menu.",
+    "description": "Le bouton Discuter de la fiche complète (Idan, 2026-12-06) : la bulle du recrutement descend, la fiche se décale à gauche ; le menu, ce sont les questions du bas de la bulle. Une discussion qui l'attend s'ouvre d'abord (sa scène, dans la bulle) ; sinon les actions possibles, sans bouton grisé. La bulle garde l'historique des discussions ; bonjour : sa première réplique, une fois par jour (V1 : une phrase générale ; doc 93, optimisation V2). retour : revenir au menu. proposer_poste, renvoyer, postes : le menu des postes (Idan, 2026-12-06 : « On fait un menu proposer un poste, puis ça doit lister tous les postes disponibles et un bouton retour »).",
     "bonjour": "Bonjour Capitaine, vous souhaitiez me parler ?",
     "retour": "Retour",
+    "proposer_poste": "Proposer un poste",
+    "renvoyer": "Le renvoyer sur le terrain",
+    "postes": {
+      "lieutenant": "Lieutenant",
+      "steward": "Intendant",
+      "medic": "Médecin",
+      "director": "Directeur de l’École",
+      "doctore": "Doctore",
+      "veteran": "Vétéran",
+      "bladeMaster": "Maître des lames",
+      "alchemist": "Alchimiste",
+      "pleasureMaster": "Maître des plaisirs",
+      "trainer": "Dresseur"
+    },
     "partir": "Partir"
   }
 }

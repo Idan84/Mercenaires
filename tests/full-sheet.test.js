@@ -294,7 +294,7 @@ assert.match(ui,/if\(!bouton\.classList\.contains\("bouton--off"\)\) ficheDiscut
 assert.match(ui,/if\(ficheBulleOuverte\(\)\)\{ event\.preventDefault\(\); return ficheBulleQuitter\(\); \}/,"Échap remonte d'abord la bulle");
 assert.match(ui,/if\(ficheBulleOuverte\(\)\) ficheBulleQuitter\(\); else \$\("character-dialog"\)\.close\(\);/);
 // Quitter la bulle remet à plus tard la scène qui l'attend.
-assert.match(ui,/if\(scene&&typeof laterTalk==="function"\)\{ laterTalk\(scene\);/);
+assert.match(ui,/if\(quitter\) quitter\(\); else if\(typeof laterTalk==="function"\) laterTalk\(scene\);/);
 assert.match(ui,/function ficheBulle\(m,\{lignes=\[\],choix=\[\],choisir=null,offre=null\}=\{\}\)/);
 assert.equal(JSON.parse(read("data/reference/character-sheet-copy.json")).discussion.partir,"Partir");
 // La languette (Idan : « Il manque la flèche pour déplier en grand la partie discussion ») : comme au recrutement, la bulle
@@ -324,10 +324,10 @@ assert.equal(discussion.bonjour,"Bonjour Capitaine, vous souhaitiez me parler ?"
 assert.match(ui,/c\.talkLog=FICHE_VIEW\.ficheDiscussionAjoute\(c\.talkLog,\[\{who:"merc",text:ficheDiscussionFill\(c,copy\.bonjour\),kind:"bonjour"\}\],day\)/);
 // Une discussion qui l'attend passe d'abord : sa scène s'ouvre directement (« seul le menu lié à l'augmentation apparaît »).
 assert.match(ui,/pendingTalks\(\):\[\]\)\.filter\(t=>t\.key\.endsWith\(":"\+c\.id\)\)/,"ses discussions en attente");
-assert.match(ui,/const attente=!choix&&ficheAttentes\(c\)\[0\];\n  if\(attente&&typeof openTalk==="function"&&openTalk\(attente\.key\)\) return;/);
+assert.match(ui,/const attente=!choix&&ficheAttentes\(c\)\[0\];\n  if\(attente&&typeof openTalk==="function"\)\{\n    FICHE_BULLE\.depuisMenu=true;\n    const ouverte=openTalk\(attente\.key\);/);
 // Les scènes qui l'attendent se jouent dans la bulle, sur sa fiche (Idan, 2026-12-06 : « ça permet au joueur de voir qui est
 // qui ») : l'augmentation, la désertion ; une seule à la fois (talkOpen) ; l'offre d'un montant comme à la Taverne.
-assert.deepEqual([...ui.matchAll(/^  (\w+):\{vue:\(\)=>typeof (\w+)==="function"/gm)].map(m=>[m[1],m[2]]),[["salary","salaryBubble"],["desertion","desertionBubble"]]);
+assert.deepEqual([...ui.matchAll(/^  (\w+):\{vue:\(\)=>typeof (\w+)==="function"/gm)].map(m=>[m[1],m[2]]),[["salary","salaryBubble"],["desertion","desertionBubble"],["lieutenant","lieutenantBubble"]]);
 assert.match(ui,/if\(!dialog\.open\|\|game\.sheetCharacter!==m\) showCharacter\(m\);/);
 assert.match(read("prototype-web/discussions-ui.js"),/function talkOpen\(\)\{ return TALK_DIALOGS\.some\(id=>\$\(id\)\?\.open\)\|\|\(typeof ficheSceneActive==="function"&&ficheSceneActive\(\)\); \}/);
 assert.match(ui,/<form id="sheet-offer" class="offer-contract offer-contract--une">/);
@@ -335,5 +335,27 @@ assert.match(styles,/\.conv \.offer-contract--une\{grid-template-columns:/);
 assert.match(ui,/const check=rules\.canChallenge\(state,c\.id\);/);
 assert.match(ui,/if\(startCaptainDuel\(c\.id\)\) \$\("character-dialog"\)\?\.close\?\.\(\);/);
 assert.match(read("docs/design/93-pending-and-parked.md"),/## 2 bis — Optimisation V2 : la qualité des textes[\s\S]*Whaaa/);
+
+// 13. Proposer un poste (Idan, 2026-12-06 : « On fait un menu proposer un poste, puis ça doit lister tous les postes
+// disponibles et un bouton retour ») et le renvoyer sur le terrain : les postes libres qu'il peut prendre (les règles du jeu,
+// canOffer), le lieutenant avec sa négociation dans la bulle.
+assert.match(ui,/if\(fichePostesLibres\(c\)\.length\) actions\.push\(\{cle:"postes",libelle:copy\.proposer_poste/);
+assert.match(ui,/if\(fichePosteTenu\(c\)\) actions\.push\(\{cle:"renvoyer"/);
+assert.match(ui,/if\(cle==="postes"\) return ficheDiscuter\(c,\{choix:\[\.\.\.fichePostesLibres\(c\)\.map\(p=>\(\{cle:"poste:"\+p\.cle,libelle:p\.libelle\}\)\),\n    \{cle:"retour"/);
+assert.match(ui,/return !p\.titulaire\(state\)&&p\.regles\(\)\.canOffer\(state,c\)\.ok;/,"un poste libre, qu'il peut prendre");
+assert.match(ui,/for\(const P of MercenairesCampPosts\.POSTS\) list\.push/,"le directeur et les maîtres");
+assert.match(ui,/lieutenant:\{vue:\(\)=>typeof lieutenantBubble==="function"/);
+assert.deepEqual(Object.keys(discussion.postes),["lieutenant","steward","medic","director","doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer"]);
+assert.equal(discussion.proposer_poste,"Proposer un poste");
+assert.equal(discussion.renvoyer,"Le renvoyer sur le terrain");
+const ltUi=read("prototype-web/lieutenant-ui.js");
+assert.match(ltUi,/if\(typeof ficheScene==="function"&&ficheScene\(m,"lieutenant"\)\) return;/);
+assert.match(ltUi,/if\(typeof ficheSceneFin==="function"\) ficheSceneFin\("lieutenant",m,t\.lines,t\.mode==="ended"\);/);
+// Une scène lancée depuis le menu y revient, réglée ; quitter (✕) ne l'y ramène pas.
+assert.match(ui,/if\(retour&&m&&game\.campaign\?\.company\.roster\.includes\(m\)\) ficheDiscuter\(m\);/);
+assert.match(ui,/function ficheBulleQuitter\(\)\{\n  const scene=FICHE_BULLE\.scene;\n  FICHE_BULLE\.retour=false;/);
+// Cruxor, l'ancien intendant, fait ses adieux dans la bulle : un autre que lui qui parle (name, face), gardé dans l'historique.
+assert.deepEqual(plain(V.ficheDiscussionLignes([{day:2,who:"merc",text:"Adieu.",name:"Cruxor Limortel",face:"cruxor"}])).slice(1),
+  [{who:"merc",text:"Adieu.",name:"Cruxor Limortel",face:"cruxor"}]);
 
 console.log("Fiche complète d'après la bible — OK");

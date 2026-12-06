@@ -492,8 +492,10 @@ function ficheBulle(m,{lignes=[],choix=[],choisir=null,offre=null}={}){
   const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):m.name;
   $("sheet-talk-name").textContent=m.name;
   $("sheet-talk-origin").textContent=[m.people,m.culture].filter(Boolean).join(" · ");
+  // Qui parle : le capitaine (« Vous »), lui, ou un autre (face : Cruxor, l'ancien intendant, ses initiales).
+  const autre=ligne=>({miniHtml:`<span class="talk-mini" aria-hidden="true"><i>${esc(String(ligne.name||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</i></span>`});
   $("sheet-talk-log").innerHTML=typeof renderTalkLines==="function"
-    ?renderTalkLines(lignes,ligne=>ligne.who==="you"&&typeof talkCaptain==="function"?talkCaptain():m,prenom):"";
+    ?renderTalkLines(lignes,ligne=>ligne.face?autre(ligne):ligne.who==="you"&&typeof talkCaptain==="function"?talkCaptain():m,prenom):"";
   // La ponctuation double reste collée au mot qui la précède, comme au recrutement.
   const libelle=t=>esc(t).replace(/ ([?!:;»])/g,"\u00a0$1");
   $("sheet-talk-choices").innerHTML=offre?ficheOffreHtml(offre)
@@ -539,11 +541,17 @@ function ficheOffreSync(){
 // remise à plus tard (discussions-ui.js, laterTalk) ; sinon la bulle remonte.
 function ficheBulleQuitter(){
   const scene=FICHE_BULLE.scene;
-  if(scene&&typeof laterTalk==="function"){ laterTalk(scene); if(FICHE_BULLE.scene===scene) ficheSceneFin(scene); return; }
+  FICHE_BULLE.retour=false;
+  if(scene){
+    const quitter=FICHE_SCENES[scene]?.quitter;
+    if(quitter) quitter(); else if(typeof laterTalk==="function") laterTalk(scene);
+    if(FICHE_BULLE.scene===scene) ficheSceneFin(scene);
+    return;
+  }
   ficheBulleFermer();
 }
 function ficheBulleFermer(){
-  FICHE_BULLE.m=null; FICHE_BULLE.choisir=null; FICHE_BULLE.scene=null; FICHE_BULLE.offre=null;
+  FICHE_BULLE.m=null; FICHE_BULLE.choisir=null; FICHE_BULLE.scene=null; FICHE_BULLE.offre=null; FICHE_BULLE.retour=false;
   $("character-dialog")?.classList.remove("fc-discute");
 }
 // Discuter (Idan, 2026-12-06) : la bulle garde l'historique des discussions (talkLog, sur le mercenaire) ; il dit bonjour une
@@ -567,7 +575,12 @@ function ficheDiscuter(c,{temporaires=[],choix=null}={}){
   const copy=ficheDiscussionCopie(),day=Number(game.campaign?.day)||0;
   if(FICHE.volet){ FICHE.volet=null; renderFicheComplete(c); }
   const attente=!choix&&ficheAttentes(c)[0];
-  if(attente&&typeof openTalk==="function"&&openTalk(attente.key)) return;
+  if(attente&&typeof openTalk==="function"){
+    FICHE_BULLE.depuisMenu=true;
+    const ouverte=openTalk(attente.key);
+    FICHE_BULLE.depuisMenu=false;
+    if(ouverte) return;
+  }
   if(FICHE_VIEW.ficheDiscussionBonjour(c.talkLog,day)){
     c.talkLog=FICHE_VIEW.ficheDiscussionAjoute(c.talkLog,[{who:"merc",text:ficheDiscussionFill(c,copy.bonjour),kind:"bonjour"}],day);
     if(typeof saveGame==="function") saveGame();
@@ -579,6 +592,10 @@ function ficheDiscuter(c,{temporaires=[],choix=null}={}){
 function ficheDiscussionMenu(c){
   const copy=ficheDiscussionCopie(),state=game.campaign,actions=[];
   const rules=state&&typeof campaignRules==="function"?campaignRules():null;
+  if(state&&c.id!==state.company.captainId){
+    if(fichePostesLibres(c).length) actions.push({cle:"postes",libelle:copy.proposer_poste||"Proposer un poste"});
+    if(fichePosteTenu(c)) actions.push({cle:"renvoyer",libelle:copy.renvoyer||"Le renvoyer sur le terrain"});
+  }
   if(rules?.canChallenge&&c.id!==state.company.captainId){
     const check=rules.canChallenge(state,c.id);
     actions.push({cle:"defier",libelle:(typeof duelCopy==="function"&&duelCopy().button)||"Défier",ok:check.ok});
@@ -588,6 +605,11 @@ function ficheDiscussionMenu(c){
 function ficheDiscussionChoix(c,cle){
   const copy=ficheDiscussionCopie();
   if(cle==="retour") return ficheDiscuter(c);
+  // Proposer un poste : les postes libres qu'il peut prendre, puis Retour.
+  if(cle==="postes") return ficheDiscuter(c,{choix:[...fichePostesLibres(c).map(p=>({cle:"poste:"+p.cle,libelle:p.libelle})),
+    {cle:"retour",libelle:copy.retour||"Retour"}]});
+  if(cle.startsWith("poste:")) return ficheProposerPoste(c,cle.slice(6));
+  if(cle==="renvoyer") return ficheRenvoyer(c);
   // Défier : la confirmation dans la bulle (duel-dialogue.json, confirm), puis l'arène.
   if(cle==="defier"){
     const duel=typeof duelCopy==="function"?duelCopy():{};
@@ -607,7 +629,11 @@ function ficheDiscussionChoix(c,cle){
 // Échap, un clic à côté la remettent à plus tard (laterTalk). Réglée, ses répliques rejoignent l'historique de la bulle.
 const FICHE_SCENES={
   salary:{vue:()=>typeof salaryBubble==="function"?salaryBubble():null,choisir:(cle,montant)=>salaryTalkChoice(cle,montant)},
-  desertion:{vue:()=>typeof desertionBubble==="function"?desertionBubble():null,choisir:cle=>desertionChoice(cle,game.desertionScene?.id)}
+  desertion:{vue:()=>typeof desertionBubble==="function"?desertionBubble():null,choisir:cle=>desertionChoice(cle,game.desertionScene?.id)},
+  // La promotion au poste de lieutenant (lieutenant-ui.js), lancée depuis « Proposer un poste » : il accepte et renégocie
+  // son salaire ; quitter, c'est partir (lieutenantTalkChoice("leave")).
+  lieutenant:{vue:()=>typeof lieutenantBubble==="function"?lieutenantBubble():null,
+    choisir:(cle,montant)=>cle==="offer"?lieutenantOffer(montant):lieutenantTalkChoice(cle),quitter:()=>lieutenantTalkChoice("leave")}
 };
 function ficheSceneActive(kind){ return Boolean(FICHE_BULLE.scene&&(!kind||FICHE_BULLE.scene===kind)); }
 // Ouvrir la scène kind sur la fiche complète de m ; false sans la fiche complète (la scène garde alors sa fenêtre).
@@ -617,8 +643,11 @@ function ficheScene(m,kind){
   if(!dialog.open||game.sheetCharacter!==m) showCharacter(m);
   if(!dialog.classList.contains("fc-on")) return false;
   FICHE_BULLE.scene=kind;
+  // Lancée depuis le menu Discuter : réglée, la bulle y revient (FICHE_BULLE.retour, lu par ficheSceneFin).
+  const retour=Boolean(FICHE_BULLE.depuisMenu);
   if(FICHE.volet){ FICHE.volet=null; renderFicheComplete(m); }
   ficheSceneRendre();
+  FICHE_BULLE.retour=retour;
   return true;
 }
 function ficheSceneRendre(){
@@ -631,11 +660,86 @@ function ficheSceneRendre(){
 // La scène se ferme : réglée (regle), ses répliques rejoignent l'historique ; la bulle remonte.
 function ficheSceneFin(kind,m=null,lignes=[],regle=false){
   if(FICHE_BULLE.scene!==kind) return;
-  if(m&&regle&&lignes.length){
-    m.talkLog=FICHE_VIEW.ficheDiscussionAjoute(m.talkLog,lignes.map(l=>({who:l.who,text:l.text})),Number(game.campaign?.day)||0);
-    if(typeof saveGame==="function") saveGame();
-  }
+  const retour=FICHE_BULLE.retour;
+  if(m&&regle&&lignes.length) ficheHistoriqueAjoute(m,lignes);
   ficheBulleFermer();
+  if(retour&&m&&game.campaign?.company.roster.includes(m)) ficheDiscuter(m);
+}
+// Ses répliques gardées dans l'historique de la bulle (qui parle, ce qu'il dit, et un autre que lui : name, face).
+function ficheHistoriqueAjoute(m,lignes){
+  m.talkLog=FICHE_VIEW.ficheDiscussionAjoute(m.talkLog,lignes.map(l=>({who:l.who,text:l.text,...(l.name?{name:l.name}:{}),...(l.face?{face:l.face}:{})})),
+    Number(game.campaign?.day)||0);
+  if(typeof saveGame==="function") saveGame();
+}
+
+// ---- Discuter : les postes ----
+// Idan, 2026-12-06 : « On fait un menu proposer un poste, puis ça doit lister tous les postes disponibles et un bouton
+// retour ». Chaque poste : sa règle (canOffer, offer, recall : steward.js, medic.js, school-director.js pour le directeur et
+// les maîtres de camp-posts.js ; lieutenants.js pour le lieutenant), ses textes (la proposition, sa réponse, l'issue), qui le
+// tient. Un poste est libre quand personne ne le tient (Cruxor, l'ancien intendant, laisse sa place).
+function fichePostes(){
+  const L=ficheDiscussionCopie().postes||{},list=[];
+  if(typeof lieutenantRules==="function") list.push({cle:"lieutenant",libelle:L.lieutenant||"Lieutenant",lieutenant:true});
+  if(typeof stewardRules==="function") list.push({cle:"steward",libelle:L.steward||"Intendant",regles:()=>stewardRules(),
+    copie:()=>stewardCopy(),titulaire:s=>stewardRules().stewardOf(s),fill:stewardFill,graine:"offer"});
+  if(typeof medicRules==="function") list.push({cle:"medic",libelle:L.medic||"Médecin",regles:()=>medicRules(),
+    copie:()=>medicCopy(),titulaire:s=>medicRules().medicOf(s),fill:medicFill,graine:"medic-offer"});
+  if(typeof schoolDirectorRules==="function"&&typeof MercenairesCampPosts!=="undefined")
+    for(const P of MercenairesCampPosts.POSTS) list.push({cle:P.key,libelle:L[P.key]||P.noun,regles:()=>schoolDirectorRules(P.key),
+      copie:()=>campPostCopy(P.key),titulaire:s=>MercenairesCampPosts.holderOf(s,P),fill:directorFill,graine:P.key+"-offer"});
+  return list;
+}
+function fichePostesLibres(c){
+  const state=game.campaign;
+  if(!state) return [];
+  return fichePostes().filter(p=>{
+    if(p.lieutenant){ const r=lieutenantRules(); return !r.blocker(state)&&r.candidates(state).some(x=>x.id===c.id); }
+    return !p.titulaire(state)&&p.regles().canOffer(state,c).ok;
+  });
+}
+// Le poste du camp qu'il tient (pas le lieutenant), ou null.
+function fichePosteTenu(c){
+  const state=game.campaign;
+  return state?fichePostes().find(p=>!p.lieutenant&&p.titulaire(state)?.id===c.id)||null:null;
+}
+// Il accepte toujours (Idan, 2026-12-01) : notre proposition, sa réponse, l'issue ; l'ancien intendant fait ses adieux.
+// Le lieutenant : la scène de la promotion, avec la négociation du salaire (FICHE_SCENES.lieutenant).
+function ficheProposerPoste(c,cle){
+  const state=game.campaign,p=fichePostesLibres(c).find(x=>x.cle===cle);
+  if(!p) return ficheDiscuter(c);
+  if(p.lieutenant){
+    FICHE_BULLE.depuisMenu=true;
+    openLieutenantTalk(c.id);
+    FICHE_BULLE.depuisMenu=false;
+    return;
+  }
+  const result=p.regles().offer(state,c.id);
+  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }
+  const copy=p.copie().offer||{},day=state.day;
+  const lignes=[{who:"you",text:copy.proposal||""},
+    {who:"merc",text:p.fill(variantPhrase(copy.accepted||[],`${c.id}|${day}|${p.graine}`),c)},
+    {who:"note",text:p.fill(copy.outcome_accepted,c,{affinite:postAffinityText(result.affinityDelta)})}];
+  if(result.oldRetired&&typeof oldStewardCopy==="function"){
+    const old=oldStewardCopy(),nom=old.nom||"Cruxor Limortel";
+    if(typeof tavernLog==="function") tavernLog(`${nom} part à la retraite.`,"info");
+    lignes.push({who:"merc",name:nom,face:"cruxor",text:stewardFill(variantPhrase(old.talk?.farewell||[],`${day}|farewell`),c,
+      {intendant:MercenairesRecruitDialogue.firstName(c)})});
+  }
+  ficheHistoriqueAjoute(c,lignes);
+  if(typeof renderGame==="function") renderGame();
+  ficheDiscuter(c);
+}
+// Le renvoyer sur le terrain : il quitte son poste (toujours ; son affinité baisse) ; l'issue, aussi au journal.
+function ficheRenvoyer(c){
+  const state=game.campaign,p=fichePosteTenu(c);
+  if(!p) return ficheDiscuter(c);
+  const result=p.regles().recall(state);
+  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"info"); return ficheDiscuter(c); }
+  const issue=p.fill(p.copie().recall?.outcome||"",c,{affinite:postAffinityText(result.affinityDelta)});
+  if(typeof tavernLog==="function") tavernLog(issue,"info");
+  ficheHistoriqueAjoute(c,[{who:"note",text:issue}]);
+  if(typeof renderGame==="function") renderGame();
+  ficheDiscuter(c);
 }
 function ficheBulleClic(event){
   if(event.target.closest?.(".conv-fold")) return ficheBulleGrand(!FICHE_BULLE.grand);

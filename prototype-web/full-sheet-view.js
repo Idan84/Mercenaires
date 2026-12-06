@@ -215,7 +215,8 @@ function ficheDiscussionLignes(log,dateDe=()=>""){
       const d=dateDe(l.day);
       out.push({who:"note",text:`Jour ${Number(l.day).toLocaleString("fr-FR")}${d?" · "+d:""}`});
     }
-    out.push({who:l.who,text:l.text});
+    // name, face : un autre que lui qui parle (Cruxor, l'ancien intendant, à sa retraite).
+    out.push({who:l.who,text:l.text,...(l.name?{name:l.name}:{}),...(l.face?{face:l.face}:{})});
   }
   return out;
 }

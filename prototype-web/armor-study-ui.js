@@ -69,7 +69,8 @@ function openArmorStudyAnswer(m,result,course="armor"){
   // Après un refus, la relance (Idan, 2026-11-04 ; persuasion-ui.js).
   if(typeof persuasionAfter==="function") persuasionAfter(result,"aptitude",{member:m.id,course});
   else $("deal-talk-choices").innerHTML=`<ol class="talk-options"><li><button type="button" data-deal-leave>Partir</button></li></ol>`;
-  $("deal-talk-dialog").showModal();
+  // Dans la bulle de sa fiche complète (full-sheet-ui.js, ficheEchange), sinon la fenêtre des échanges.
+  if(!(typeof ficheEchange==="function"&&ficheEchange(m))) $("deal-talk-dialog").showModal();
 }
 function retryArmorStudy(memberId,course,approach){
   const ui=APTITUDE_STUDIES[course],m=studyMember(memberId);
@@ -94,13 +95,15 @@ function offerArmorStudy(memberId,course="armor"){
   }
   openArmorStudyAnswer(m,result,course);
 }
-function stopArmorStudy(studyId,course="armor"){
+// La question avant de le faire sortir (dans la bulle de sa fiche, la confirmation est déjà donnée : confirme).
+function aptitudeStopQuestion(study,m,course="armor"){ return `Faire sortir ${m.name} ${APTITUDE_STUDIES[course].out} ? Rien n’est acquis.`; }
+function stopArmorStudy(studyId,course="armor",{confirme=false}={}){
   const ui=APTITUDE_STUDIES[course],rules=ui.rules();
   const study=rules.studyById(game.campaign,studyId);
   const m=study?studyMember(study.studentId):null;
   if(!study||!m) return;
   const planned=rules.isPlanned(study);
-  if(!planned&&typeof confirm==="function"&&!confirm(`Faire sortir ${m.name} ${ui.out} ? Rien n’est acquis.`)) return;
+  if(!planned&&!confirme&&typeof confirm==="function"&&!confirm(aptitudeStopQuestion(study,m,course))) return;
   const result=rules.stop(game.campaign,studyId);
   if(!result.ok){ tavernLog(result.reason,"warn"); return; }
   tavernLog(planned?`${m.name} n’entrera pas ${ui.into}.`:`${m.name} sort ${ui.out} sans avoir appris à ${ui.learn(study.type)}.`,planned?"info":"bad");

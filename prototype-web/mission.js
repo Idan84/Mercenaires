@@ -1626,6 +1626,8 @@ function challengeFromRequest(kind,data={}){
   if(typeof confirm==="function"&&!confirm(text)) return false;
   if(!campaignRules().canChallenge(game.campaign,m.id).ok) return false;
   $("deal-talk-dialog")?.close?.();
+  // Depuis la bulle de sa fiche : la bulle et la fiche se ferment le temps du duel (l'échange reprend ensuite).
+  if(typeof ficheSceneActive==="function"&&ficheSceneActive("echange")){ ficheBulleFermer(); $("character-dialog")?.close?.(); }
   return startCaptainDuel(m.id,{request:{kind,data:{...data}}});
 }
 // Étape 3 (Idan, 2026-11-09 : « Le vrai duel remplace le duel automatique. Si on gagne, il reste, ou il est mis à mort. Si
@@ -6291,7 +6293,11 @@ function leaveMission(){
   if(game.campaign) renderGame();
   if(cellar&&typeof renderCellar==="function") renderCellar();
   // Défié après un refus : la discussion reprend, avec l'issue (il cède, ou le refus tient).
-  if(duel?.requestSettled&&challenged&&typeof $("deal-talk-dialog")?.showModal==="function") $("deal-talk-dialog").showModal();
+  if(duel?.requestSettled&&challenged&&typeof $("deal-talk-dialog")?.showModal==="function"){
+    // Sur sa fiche complète, dans la bulle (full-sheet-ui.js, ficheEchange), sinon la fenêtre des échanges.
+    const m=game.campaign?.company.roster.find(x=>String(x.id)===String(duel.request?.data?.persuadeMember));
+    if(!(m&&typeof ficheEchange==="function"&&ficheEchange(m))) $("deal-talk-dialog").showModal();
+  }
   // Un déserteur : le suivant, s'il y en a.
   if(duel?.desertion&&typeof checkDesertions==="function") checkDesertions();
 }

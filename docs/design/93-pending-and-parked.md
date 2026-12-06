@@ -69,14 +69,6 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
   - **Gardes du corps de haut rang** : 300 à 800 PO par personne et par jour, sans risque, à 5★–7★ (28 600 PO pour
     2 personnes et 19 jours) ; elles dominent l'économie à partir du jour 250.
 
-- **L'inciter à suivre un entraînement** (Idan, 2026-12-06 : « l'inciter à suivre un entrainement particulier. Vous
-  devriez aller à telle salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il
-  y aille ») : dans Discuter ([doc 15](/design/#doc=15-biographies-and-narrative-tags.md)). Aujourd'hui, chaque matin, il
-  va à 75 % là où il est le plus doué, sinon au hasard, puis passe le test de l'entraînement (doc 11 §7). Proposition à
-  valider : le conseil remplace ce choix avec une chance de 50 % + affinité / 2 (de 0 % à −100 à 100 % à +100), si la
-  salle a une place ; sinon, le choix habituel ; le test reste le même. À décider : la formule, la durée du conseil
-  (jusqu'à un autre conseil, ou quelques jours), et les salles concernées (toutes, École de magie et ailes comprises ?).
-
 ## 2 — Reporté volontairement
 
 - **Ennemis typés** (Idan, 2026-10-20).

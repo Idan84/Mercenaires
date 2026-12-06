@@ -218,7 +218,8 @@ function openDealDialog(m,result){
     <p class="talk-note">${esc(lines.outcome)}</p>`;
   if(typeof persuasionAfter==="function") persuasionAfter(result,"deal",{member:m.id});
   else $("deal-talk-choices").innerHTML=`<ol class="talk-options"><li><button type="button" data-deal-leave>Partir</button></li></ol>`;
-  $("deal-talk-dialog").showModal();
+  // Dans la bulle de sa fiche complète (full-sheet-ui.js, ficheEchange), sinon la fenêtre des échanges.
+  if(!(typeof ficheEchange==="function"&&ficheEchange(m))) $("deal-talk-dialog").showModal();
 }
 // Relancer après un refus : Intimider ou Convaincre, sur le même échange.
 function retryDeal(memberId,approach){
@@ -278,7 +279,7 @@ function initializeDeals(){
       runOwnMove({member:game.sheetCharacter.id,swap:true});
       return;
     }
-    if(event.target.closest?.("[data-deal-leave]")){ $("deal-talk-dialog").close(); return; }
+    if(event.target.closest?.("[data-deal-leave]")){ $("deal-talk-dialog").close(); if(typeof ficheEchangeFin==="function") ficheEchangeFin(); return; }
     // Fiche : une case de l'onglet Équipement d'un membre de la compagnie.
     const tile=event.target.closest?.("#dialog-content .gear-tile[data-slot]");
     const m=game.sheetCharacter;

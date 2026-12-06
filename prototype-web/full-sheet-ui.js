@@ -485,20 +485,21 @@ function ficheClic(event){
 // scene : la scène qui l'attend jouée dans la bulle (FICHE_SCENES), sinon null.
 const FICHE_BULLE={m:null,choisir:null,grand:false,scene:null};
 function ficheBulleOuverte(){ return Boolean(FICHE_BULLE.m); }
-function ficheBulle(m,{lignes=[],choix=[],choisir=null,offre=null}={}){
+function ficheBulle(m,{lignes=[],choix=[],choisir=null,offre=null,choixHtml=null}={}){
   const dialog=$("character-dialog");
   if(!m||!dialog?.classList.contains("fc-on")) return false;
   FICHE_BULLE.m=m; FICHE_BULLE.choisir=choisir;
   const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):m.name;
   $("sheet-talk-name").textContent=m.name;
   $("sheet-talk-origin").textContent=[m.people,m.culture].filter(Boolean).join(" · ");
-  // Qui parle : le capitaine (« Vous »), lui, ou un autre (face : Cruxor, l'ancien intendant, ses initiales).
+  // Qui parle : le capitaine (« Vous »), lui, ou un autre (face : Cruxor, l'ancien intendant, l'intendant qui appuie… ses
+  // initiales).
   const autre=ligne=>({miniHtml:`<span class="talk-mini" aria-hidden="true"><i>${esc(String(ligne.name||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</i></span>`});
   $("sheet-talk-log").innerHTML=typeof renderTalkLines==="function"
     ?renderTalkLines(lignes,ligne=>ligne.face?autre(ligne):ligne.who==="you"&&typeof talkCaptain==="function"?talkCaptain():m,prenom):"";
   // La ponctuation double reste collée au mot qui la précède, comme au recrutement.
   const libelle=t=>esc(t).replace(/ ([?!:;»])/g,"\u00a0$1");
-  $("sheet-talk-choices").innerHTML=offre?ficheOffreHtml(offre)
+  $("sheet-talk-choices").innerHTML=offre?ficheOffreHtml(offre):choixHtml!=null?choixHtml
     :`<ol class="talk-options">${choix.map((q,i)=>`<li><button type="button" data-sheet-talk="${esc(q.cle)}"><span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${libelle(q.libelle)}</span></button></li>`).join("")}</ol>`;
   FICHE_BULLE.offre=offre;
   ficheOffreSync();
@@ -552,6 +553,7 @@ function ficheBulleQuitter(){
 }
 function ficheBulleFermer(){
   FICHE_BULLE.m=null; FICHE_BULLE.choisir=null; FICHE_BULLE.scene=null; FICHE_BULLE.offre=null; FICHE_BULLE.retour=false;
+  FICHE_BULLE.ouvertePar=false; FICHE_BULLE.echangeM=null;
   $("character-dialog")?.classList.remove("fc-discute");
 }
 // Discuter (Idan, 2026-12-06) : la bulle garde l'historique des discussions (talkLog, sur le mercenaire) ; il dit bonjour une
@@ -593,8 +595,16 @@ function ficheDiscussionMenu(c){
   const copy=ficheDiscussionCopie(),state=game.campaign,actions=[];
   const rules=state&&typeof campaignRules==="function"?campaignRules():null;
   if(state&&c.id!==state.company.captainId){
-    if(fichePostesLibres(c).length) actions.push({cle:"postes",libelle:copy.proposer_poste||"Proposer un poste"});
-    if(fichePosteTenu(c)) actions.push({cle:"renvoyer",libelle:copy.renvoyer||"Le renvoyer sur le terrain"});
+    const fill=t=>ficheDiscussionFill(c,t);
+    if(fichePostesLibres(c).length||ficheProfesseurs(c).length) actions.push({cle:"postes",libelle:copy.proposer_poste||"Proposer un poste"});
+    if(fichePosteTenu(c)) actions.push({cle:"renvoyer",libelle:fill(copy.renvoyer||"Le renvoyer sur le terrain")});
+    if(ficheSallesConseil(c).length) actions.push({cle:"conseil",libelle:copy.conseiller||"Lui conseiller une salle"});
+    if(ficheCorvees(c).length) actions.push({cle:"corvees",libelle:copy.corvees||"Corvées"});
+    if(ficheApprendre(c).length) actions.push({cle:"apprendre",libelle:copy.apprendre||"Apprendre"});
+    const dette=ficheDette(c);
+    if(dette) actions.push({cle:"dette",libelle:ficheDiscussionFill(c,copy.dette,{montant:fmt(dette.amount)})});
+    const cachot=ficheCachot(c);
+    if(cachot) actions.push({cle:cachot,libelle:fill(cachot==="liberer"?copy.liberer:copy.cachot)});
   }
   if(rules?.canChallenge&&c.id!==state.company.captainId){
     const check=rules.canChallenge(state,c.id);
@@ -607,9 +617,40 @@ function ficheDiscussionChoix(c,cle){
   if(cle==="retour") return ficheDiscuter(c);
   // Proposer un poste : les postes libres qu'il peut prendre, puis Retour.
   if(cle==="postes") return ficheDiscuter(c,{choix:[...fichePostesLibres(c).map(p=>({cle:"poste:"+p.cle,libelle:p.libelle})),
-    {cle:"retour",libelle:copy.retour||"Retour"}]});
+    ...ficheProfesseurs(c),{cle:"retour",libelle:copy.retour||"Retour"}]});
   if(cle.startsWith("poste:")) return ficheProposerPoste(c,cle.slice(6));
   if(cle==="renvoyer") return ficheRenvoyer(c);
+  const retour=(vers="retour")=>({cle:vers,libelle:copy.retour||"Retour"});
+  const sous=(liste,vers)=>ficheDiscuter(c,{choix:[...liste.map(x=>({cle:x.cle,libelle:x.libelle})),retour(vers)]});
+  // Professeur d'un sort (dans « Proposer un poste ») : il enseigne à un élève de l'École le sort qu'il connaît.
+  if(cle.startsWith("professeur:")) return ficheAction(c,()=>offerStudyTeacher(cle.slice(11),c.id));
+  // Lui conseiller une salle : les bâtiments, puis leurs salles.
+  if(cle==="conseil") return sous(ficheSallesConseil(c).map(g=>({cle:"conseil:"+g.cle,libelle:g.libelle})));
+  if(cle.startsWith("conseil:")) return sous((ficheSallesConseil(c).find(g=>g.cle===cle.slice(8))?.salles||[]),"conseil");
+  if(cle.startsWith("salle:")) return ficheConseiller(c,cle.slice(6));
+  // Corvées : la Cabane, la mine, le Palais, ou l'en retirer (lumber-ui.js : sa réponse tombe dans la bulle).
+  if(cle==="corvees") return sous(ficheCorvees(c));
+  if(cle.startsWith("corvee:")) return ficheAction(c,()=>sendCampWorker(c.id,cle.slice(7)));
+  if(cle.startsWith("corvee-retirer:")) return ficheAction(c,()=>withdrawCampWorker(c.id,cle.slice(15)));
+  // Apprendre : un sort (le manuel de l'Intendance), un port d'armure, l'empoisonnement, sa monture ; ou arrêter.
+  if(cle==="apprendre") return sous(ficheApprendre(c));
+  if(cle==="apprendre-sort") return sous(ficheSorts(c),"apprendre");
+  if(cle.startsWith("sort:")) return ficheAction(c,()=>offerSpellStudy(c.id,cle.slice(5)));
+  if(cle.startsWith("perfectionner:")) return ficheAction(c,()=>perfectSpell(c.id,cle.slice(14)));
+  if(cle.startsWith("aptitude:")) return ficheAction(c,()=>offerArmorStudy(c.id,cle.slice(9)));
+  if(cle.startsWith("apprivoiser:")) return ficheAction(c,()=>startTaming(cle.slice(12)));
+  if(cle==="arreter"){
+    const e=ficheEtude(c);
+    if(!e) return ficheDiscuter(c);
+    if(!e.question) return ficheAction(c,e.arreter);
+    return ficheDiscuter(c,{temporaires:[{who:"note",text:e.question}],
+      choix:[{cle:"arreter-oui",libelle:ficheDiscussionFill(c,copy.faire_sortir)},retour("apprendre")]});
+  }
+  if(cle==="arreter-oui"){ const e=ficheEtude(c); return e?ficheAction(c,e.arreter):ficheDiscuter(c); }
+  // Sa dette, le cachot (debts-ui.js, dungeon-ui.js) : ce qu'ils écrivent au journal s'écrit dans la bulle.
+  if(cle==="dette") return ficheAction(c,()=>repayDebt(c.id));
+  if(cle==="cachot") return ficheAction(c,()=>jailMember(c.id));
+  if(cle==="liberer") return ficheAction(c,()=>releaseMember(c.id));
   // Défier : la confirmation dans la bulle (duel-dialogue.json, confirm), puis l'arène.
   if(cle==="defier"){
     const duel=typeof duelCopy==="function"?duelCopy():{};
@@ -633,13 +674,17 @@ const FICHE_SCENES={
   // La promotion au poste de lieutenant (lieutenant-ui.js), lancée depuis « Proposer un poste » : il accepte et renégocie
   // son salaire ; quitter, c'est partir (lieutenantTalkChoice("leave")).
   lieutenant:{vue:()=>typeof lieutenantBubble==="function"?lieutenantBubble():null,
-    choisir:(cle,montant)=>cle==="offer"?lieutenantOffer(montant):lieutenantTalkChoice(cle),quitter:()=>lieutenantTalkChoice("leave")}
+    choisir:(cle,montant)=>cle==="offer"?lieutenantOffer(montant):lieutenantTalkChoice(cle),quitter:()=>lieutenantTalkChoice("leave")},
+  // Les échanges (ficheEchange) : la fenêtre des échanges recopiée ; ses boutons gardent leurs actions.
+  echange:{vue:()=>ficheEchangeVue(),choisir:()=>{},quitter:()=>ficheEchangeFin()}
 };
 function ficheSceneActive(kind){ return Boolean(FICHE_BULLE.scene&&(!kind||FICHE_BULLE.scene===kind)); }
 // Ouvrir la scène kind sur la fiche complète de m ; false sans la fiche complète (la scène garde alors sa fenêtre).
 function ficheScene(m,kind){
   const dialog=$("character-dialog");
   if(!m||!FICHE_SCENES[kind]||!dialog||!ficheData()||typeof showCharacter!=="function") return false;
+  // La fiche ouverte pour la scène se referme avec elle (on revient là où l'on était).
+  const ouvertePar=!dialog.open||Boolean(FICHE_BULLE.ouvertePar&&FICHE_BULLE.scene);
   if(!dialog.open||game.sheetCharacter!==m) showCharacter(m);
   if(!dialog.classList.contains("fc-on")) return false;
   FICHE_BULLE.scene=kind;
@@ -648,28 +693,200 @@ function ficheScene(m,kind){
   if(FICHE.volet){ FICHE.volet=null; renderFicheComplete(m); }
   ficheSceneRendre();
   FICHE_BULLE.retour=retour;
+  FICHE_BULLE.ouvertePar=ouvertePar;
   return true;
 }
 function ficheSceneRendre(){
   const kind=FICHE_BULLE.scene,v=kind?FICHE_SCENES[kind].vue():null;
   if(!v?.m) return;
-  ficheBulle(v.m,{lignes:[...FICHE_VIEW.ficheDiscussionLignes(v.m.talkLog,ficheDiscussionDate),...v.lignes],choix:v.choix,offre:v.offre,
-    choisir:(cle,montant)=>FICHE_SCENES[kind].choisir(cle,montant)});
+  ficheBulle(v.m,{lignes:[...FICHE_VIEW.ficheDiscussionLignes(v.m.talkLog,ficheDiscussionDate),...v.lignes],choix:v.choix||[],offre:v.offre,
+    choixHtml:v.choixHtml??null,choisir:(cle,montant)=>FICHE_SCENES[kind].choisir(cle,montant)});
   FICHE_BULLE.scene=kind;
 }
 // La scène se ferme : réglée (regle), ses répliques rejoignent l'historique ; la bulle remonte.
 function ficheSceneFin(kind,m=null,lignes=[],regle=false){
   if(FICHE_BULLE.scene!==kind) return;
-  const retour=FICHE_BULLE.retour;
+  const retour=FICHE_BULLE.retour,ouvertePar=FICHE_BULLE.ouvertePar;
   if(m&&regle&&lignes.length) ficheHistoriqueAjoute(m,lignes);
   ficheBulleFermer();
   if(retour&&m&&game.campaign?.company.roster.includes(m)) ficheDiscuter(m);
+  else if(ouvertePar) $("character-dialog")?.close?.();
+}
+
+// ---- Les échanges, dans la bulle ----
+// Idan, 2026-12-06 : « Cette bulle va tomber souvent : quand on donne une arme à un mercenaire qu'il ne veut pas par
+// exemple » ; « C'est important que ça s'affiche avec la fiche complète ». Ses réponses (un objet donné, retiré ou refusé, un
+// poste, un apprentissage, une corvée, le cachot, la relance : Intimider, Convaincre, Défier) s'écrivent dans la fenêtre des
+// échanges (#deal-talk-dialog, deal-ui.js et les autres écrans) ; ficheEchange(m) la montre dans la bulle de sa fiche : ses
+// répliques et ses boutons y sont recopiés, et suivent la fenêtre tant que l'échange dure (ficheEchangeSuivre). Partir, ✕
+// ou Échap le terminent (ficheEchangeFin) : il rejoint l'historique. false sans la fiche complète : la fenêtre s'ouvre.
+function ficheEchange(m){
+  if(!m||!game.campaign?.company.roster.includes(m)) return false;
+  const avant=FICHE_BULLE.echangeM;
+  FICHE_BULLE.echangeM=m;
+  if(ficheScene(m,"echange")) return true;
+  FICHE_BULLE.echangeM=avant;
+  return false;
+}
+function ficheEchangeVue(){
+  const m=FICHE_BULLE.echangeM;
+  return m?{m,lignes:ficheLignesRecopiees($("deal-talk-log"),m),choixHtml:ficheChoixRecopies($("deal-talk-choices"))}:null;
+}
+function ficheEchangeFin(){
+  if(!ficheSceneActive("echange")) return;
+  const m=FICHE_BULLE.echangeM;
+  ficheSceneFin("echange",m,ficheLignesRecopiees($("deal-talk-log"),m),true);
+}
+// Les répliques de la fenêtre : « Vous », lui, un autre (l'intendant qui appuie : ses initiales), le récit.
+function ficheLignesRecopiees(log,m){
+  const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):"";
+  return [...(log?.children||[])].map(el=>{
+    const text=(el.querySelector?.("span")?.textContent??el.textContent??"").trim().replace(/^«\s*/,"").replace(/\s*»$/,"");
+    if(el.classList?.contains("talk-note")) return {who:"note",text:(el.textContent||"").trim()};
+    if(!el.classList?.contains("talk-say")) return null;
+    const who=el.classList.contains("talk-say--you")?"you":"merc",nom=(el.querySelector("b")?.textContent||"").trim();
+    return who==="merc"&&nom&&nom!==prenom?{who,text,name:nom,face:"autre"}:{who,text};
+  }).filter(l=>l&&l.text);
+}
+// Ses boutons, tels quels (leurs data-* gardent leur action) ; pas de bouton grisé dans la bulle (« Simplement les options »).
+function ficheChoixRecopies(box){
+  const boutons=[...(box?.querySelectorAll?.("button")||[])].filter(b=>!b.disabled&&b.type!=="submit");
+  return `<ol class="talk-options">${boutons.map((b,i)=>{
+    const attrs=[...b.attributes].filter(a=>a.name.startsWith("data-")).map(a=>` ${a.name}="${esc(a.value)}"`).join("");
+    return `<li><button type="button"${attrs}><span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${esc(b.textContent.trim())}</span></button></li>`;
+  }).join("")}</ol>`;
+}
+// La fenêtre change (une relance, le cachot…) : la bulle suit, une fois par tour.
+let ficheEchangeAttente=false;
+function ficheEchangeSuivre(){
+  if(ficheEchangeAttente||!ficheSceneActive("echange")) return;
+  ficheEchangeAttente=true;
+  queueMicrotask(()=>{ ficheEchangeAttente=false; if(ficheSceneActive("echange")) ficheSceneRendre(); });
 }
 // Ses répliques gardées dans l'historique de la bulle (qui parle, ce qu'il dit, et un autre que lui : name, face).
 function ficheHistoriqueAjoute(m,lignes){
   m.talkLog=FICHE_VIEW.ficheDiscussionAjoute(m.talkLog,lignes.map(l=>({who:l.who,text:l.text,...(l.name?{name:l.name}:{}),...(l.face?{face:l.face}:{})})),
     Number(game.campaign?.day)||0);
   if(typeof saveGame==="function") saveGame();
+}
+
+// ---- Discuter : une action du jeu, lancée depuis la bulle ----
+// Elle passe par la fonction de l'écran du jeu (la même règle, les mêmes textes). Si elle répond dans la fenêtre des échanges
+// (il accepte, il refuse, la relance), l'échange tombe dans la bulle (ficheEchange) et revient au menu une fois réglé ; ce
+// qu'elle écrit au journal s'écrit aussi dans la bulle, et dans l'historique de ses discussions.
+function ficheAction(c,agir){
+  const avant=game.tavernLog?.[0];
+  FICHE_BULLE.depuisMenu=true;
+  try{ agir(); }finally{ FICHE_BULLE.depuisMenu=false; }
+  if(ficheSceneActive()) return;
+  const notes=[];
+  for(const e of game.tavernLog||[]){ if(e===avant) break; notes.push(e.message); }
+  if(notes.length) ficheHistoriqueAjoute(c,notes.reverse().map(text=>({who:"note",text})));
+  if(game.campaign?.company.roster.includes(c)&&$("character-dialog")?.open) ficheDiscuter(c);
+}
+const ficheFill=(c,text,vars={})=>ficheDiscussionFill(c,text,vars);
+// Lui conseiller une salle (Idan, 2026-12-06 : « toutes » les salles) : par bâtiment, les salles où il peut aller.
+function ficheSallesConseil(c){
+  const state=game.campaign,rules=state&&typeof campaignRules==="function"?campaignRules():null;
+  if(!rules?.adviseTraining||c.id===state.company.captainId) return [];
+  const groupes=new Map();
+  for(const room of rules.trainingRooms(state)){
+    // Une salle réservée à d'autres (les ailes des animaux), ou qui n'entraîne rien : pas de conseil.
+    if(room.only&&!room.only.has(c.id)||!room.trains&&!room.school) continue;
+    const b=room.building||room.code;
+    if(!groupes.has(b)) groupes.set(b,{cle:b,libelle:rules.campBuildingRow?.(b)?.nom||room.name,salles:[]});
+    groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:room.trains&&room.label!==room.trains?`${room.label} · ${room.trains}`:room.label||room.name});
+  }
+  return [...groupes.values()];
+}
+function ficheConseiller(c,code){
+  const copy=ficheDiscussionCopie(),state=game.campaign,result=campaignRules().adviseTraining(state,c.id,code);
+  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }
+  const salle=result.room.label||result.room.name;
+  ficheHistoriqueAjoute(c,[{who:"you",text:ficheFill(c,copy.conseil_dit,{salle})},
+    {who:"note",text:ficheFill(c,result.ignored?copy.conseil_ignore:copy.conseil_suivi,{chance:fmt(result.chance)})}]);
+  if(typeof saveGame==="function") saveGame();
+  ficheDiscuter(c);
+}
+// Corvées (lumber-ui.js, CAMP_WORKS) : là où on peut l'envoyer ; ou l'en retirer.
+function ficheCorvees(c){
+  const state=game.campaign,copy=ficheDiscussionCopie();
+  if(!state||typeof CAMP_WORKS==="undefined"||typeof campWorkRules!=="function") return [];
+  const out=[];
+  for(const course of Object.keys(CAMP_WORKS)){
+    const rules=campWorkRules(course);
+    if(!rules) continue;
+    if(rules.entriesOf(state).some(e=>e.id===c.id)) out.unshift({cle:"corvee-retirer:"+course,libelle:copy.corvee_retirer||"L’en retirer"});
+    else if(rules.canSend(state,c).ok) out.push({cle:"corvee:"+course,libelle:copy["corvee_"+course]||course});
+  }
+  return out;
+}
+// Apprendre : un sort (un manuel de l'Intendance qu'il peut apprendre ou perfectionner), un port d'armure,
+// l'empoisonnement, apprivoiser sa monture ; s'il apprend déjà : arrêter son apprentissage.
+function ficheSorts(c){
+  const state=game.campaign,copy=ficheDiscussionCopie(),rules=campaignRules().spellStudy;
+  if(!rules||typeof manualRules!=="function") return [];
+  const vus=new Set(),out=[];
+  for(const item of state.company.stock||[]){
+    const spell=manualRules().spellOf(item);
+    if(!spell||vus.has(spell.code)) continue;
+    const connu=(c.spells||[]).some(x=>x.code===spell.code);
+    if(connu?rules.canPerfect(state,c,item).ok:rules.canStudy(state,c,item).ok){
+      vus.add(spell.code);
+      out.push(connu?{cle:"perfectionner:"+item.id,libelle:ficheFill(c,copy.perfectionner,{sort:spell.nom})}:{cle:"sort:"+item.id,libelle:spell.nom});
+    }
+  }
+  return out;
+}
+function ficheEtude(c){
+  const state=game.campaign,rules=campaignRules();
+  const spell=rules.spellStudy?.studyOf(state,c.id);
+  if(spell&&spell.kind!=="perfect") return {question:rules.spellStudy.isPlanned(spell)?null:spellStudyStopQuestion(spell,c),arreter:()=>stopSpellStudy(spell.id,{confirme:true})};
+  for(const course of ["armor","poison"]){
+    const r=typeof APTITUDE_STUDIES!=="undefined"?APTITUDE_STUDIES[course].rules():null,study=r?.studyOf(state,c.id);
+    if(study) return {question:r.isPlanned(study)?null:aptitudeStopQuestion(study,c,course),arreter:()=>stopArmorStudy(study.id,course,{confirme:true})};
+  }
+  const taming=rules.tamingRules?.tamingOf(state,c.id);
+  if(taming) return {question:null,arreter:()=>stopTaming(taming.id)};
+  return null;
+}
+function ficheApprendre(c){
+  const state=game.campaign,copy=ficheDiscussionCopie(),rules=state&&typeof campaignRules==="function"?campaignRules():null;
+  if(!rules) return [];
+  const out=[];
+  if(ficheEtude(c)) out.push({cle:"arreter",libelle:copy.arreter||"Arrêter son apprentissage"});
+  if(ficheSorts(c).length) out.push({cle:"apprendre-sort",libelle:copy.apprendre_sort||"Un sort"});
+  for(const course of ["armor","poison"]){
+    const r=typeof APTITUDE_STUDIES!=="undefined"?APTITUDE_STUDIES[course].rules():null;
+    if(r&&r.canStudy(state,c).ok) out.push({cle:"aptitude:"+course,libelle:copy["apprendre_"+course]||course});
+  }
+  const taming=rules.tamingRules;
+  if(taming&&typeof startTaming==="function") for(const item of taming.untamed(c)) if(taming.canTame(state,c,item.id).ok)
+    out.push({cle:"apprivoiser:"+item.id,libelle:ficheFill(c,copy.apprendre_monture,{monture:typeof mountName==="function"?mountName(item):item.name})});
+  return out;
+}
+// Professeur d'un sort (spell-study-ui.js) : les élèves de l'École qui apprennent un sort qu'il connaît.
+function ficheProfesseurs(c){
+  const state=game.campaign,copy=ficheDiscussionCopie(),rules=state&&typeof campaignRules==="function"?campaignRules().spellStudy:null;
+  if(!rules||typeof offerStudyTeacher!=="function") return [];
+  return rules.studiesOf(state).filter(study=>study.kind!=="perfect"&&study.studentId!==c.id&&rules.canTeach(state,study,c).ok).map(study=>{
+    const eleve=state.company.roster.find(x=>x.id===study.studentId);
+    return {cle:"professeur:"+study.id,libelle:ficheFill(c,copy.professeur,{sort:study.spellName,eleve:eleve?MercenairesRecruitDialogue.firstName(eleve):""})};
+  });
+}
+// Sa dette (debts-ui.js) : si la compagnie lui doit de l'argent et peut le rembourser.
+function ficheDette(c){
+  const state=game.campaign,rules=typeof debtRules==="function"?debtRules():null;
+  if(!rules||typeof repayDebt!=="function") return null;
+  const entry=rules.list(state).find(e=>String(e.id)===String(c.id));
+  return entry&&rules.canRepay(state,entry.id).ok?entry:null;
+}
+// Le cachot (dungeon-ui.js) : l'y envoyer, ou le libérer.
+function ficheCachot(c){
+  const state=game.campaign,rules=typeof dungeonRules==="function"?dungeonRules():null;
+  if(!rules||typeof jailMember!=="function") return null;
+  if(c.dungeon) return "liberer";
+  return rules.canJail(state,c).ok?"cachot":null;
 }
 
 // ---- Discuter : les postes ----
@@ -779,6 +996,11 @@ if(typeof document!=="undefined"){
     // La fiche fermée : la bulle aussi (une scène est remise à plus tard). L'événement arrive après coup : si la fiche s'est
     // rouverte entre-temps (une scène qui l'attend, sur une autre fiche), on n'y touche pas.
     dialog?.addEventListener("close",()=>{ if(!dialog.open&&ficheBulleOuverte()) ficheBulleQuitter(); });
+    // La fenêtre des échanges, suivie par la bulle (ficheEchange).
+    if(typeof MutationObserver!=="undefined") for(const id of ["deal-talk-log","deal-talk-choices"]){
+      const box=document.getElementById(id);
+      if(box) new MutationObserver(ficheEchangeSuivre).observe(box,{childList:true,subtree:true,characterData:true});
+    }
   };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",brancher); else brancher();
 }

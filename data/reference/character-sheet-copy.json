@@ -703,11 +703,11 @@
     ]
   },
   "discussion": {
-    "description": "Le bouton Discuter de la fiche complète (Idan, 2026-12-06) : la bulle du recrutement descend, la fiche se décale à gauche ; le menu, ce sont les questions du bas de la bulle. Une discussion qui l'attend s'ouvre d'abord (sa scène, dans la bulle) ; sinon les actions possibles, sans bouton grisé. La bulle garde l'historique des discussions ; bonjour : sa première réplique, une fois par jour (V1 : une phrase générale ; doc 93, optimisation V2). retour : revenir au menu. proposer_poste, renvoyer, postes : le menu des postes (Idan, 2026-12-06 : « On fait un menu proposer un poste, puis ça doit lister tous les postes disponibles et un bouton retour »).",
+    "description": "Le bouton Discuter de la fiche complète (Idan, 2026-12-06) : la bulle du recrutement descend, la fiche se décale à gauche ; le menu, ce sont les questions du bas de la bulle, rangées en menus et sous-menus (l'arbre validé par Idan : doc 15). Une discussion qui l'attend s'ouvre d'abord ; sinon les actions possibles, sans bouton grisé. La bulle garde l'historique ; bonjour : sa première réplique, une fois par jour (V1 : une phrase générale ; doc 93, optimisation V2). {Le|La}, {il|elle} : accordés au mercenaire. conseil_* : le conseil d'une salle d'entraînement ({salle}, {chance}).",
     "bonjour": "Bonjour Capitaine, vous souhaitiez me parler ?",
     "retour": "Retour",
     "proposer_poste": "Proposer un poste",
-    "renvoyer": "Le renvoyer sur le terrain",
+    "renvoyer": "{Le|La} renvoyer sur le terrain",
     "postes": {
       "lieutenant": "Lieutenant",
       "steward": "Intendant",
@@ -720,6 +720,27 @@
       "pleasureMaster": "Maître des plaisirs",
       "trainer": "Dresseur"
     },
+    "conseiller": "Lui conseiller une salle",
+    "conseil_dit": "{salle} : vous devriez aller vous y entraîner.",
+    "conseil_suivi": "Chaque matin, {chance} % de chances qu’{il|elle} y aille.",
+    "conseil_ignore": "{Il|Elle} n’en tiendra pas compte.",
+    "corvees": "Corvées",
+    "corvee_lumber": "Bûcheronner",
+    "corvee_mine": "La mine",
+    "corvee_palace": "Le Palais des plaisirs",
+    "corvee_retirer": "L’en retirer",
+    "apprendre": "Apprendre",
+    "apprendre_sort": "Un sort",
+    "apprendre_armor": "Un port d’armure",
+    "apprendre_poison": "L’empoisonnement",
+    "apprendre_monture": "Apprivoiser {monture}",
+    "perfectionner": "Perfectionner {sort}",
+    "arreter": "Arrêter son apprentissage",
+    "faire_sortir": "{Le|La} faire sortir",
+    "dette": "Rembourser sa dette ({montant} PO)",
+    "cachot": "L’envoyer au cachot",
+    "liberer": "{Le|La} libérer du cachot",
+    "professeur": "Professeur : {sort} ({eleve})",
     "partir": "Partir"
   }
 }

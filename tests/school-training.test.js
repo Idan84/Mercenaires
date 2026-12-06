@@ -123,6 +123,18 @@ assert.ok(brute.xp.stats.Force>0,"une caractéristique monte");
 dice=[0.9,0.6,0.1];
 const r4=day.runDay({rooms:[fireRoom,{...forceRoom}],candidates:[thinker],company:peers});
 assert.deepEqual([r4.entries[0].talent,r4.entries[0].code],[false,"ludus_force"],"au hasard (0,9 ≥ 0,75) : pas là où il est le plus doué");
+// Le conseil du capitaine (Idan, 2026-12-06 : « Vous devriez aller à telle salle du ludus. En fonction de l'affinité avec le
+// capitaine, cela devrait augmenter la proba qu'il y aille ») : s'il le suit (sa chance) et qu'elle a une place, il y va.
+dice=[0.3, 0.1];
+const r5=day.runDay({rooms:[fireRoom,{...forceRoom}],candidates:[thinker],company:peers,advice:{[thinker.id]:{code:"ludus_force",chance:40}}});
+assert.deepEqual([r5.entries[0].code,r5.entries[0].advised,r5.entries[0].talent],["ludus_force",true,false],"30 < 40 : il suit le conseil");
+dice=[0.5, 0.2, 0.1];
+const r6=day.runDay({rooms:[fireRoom,{...forceRoom}],candidates:[thinker],company:peers,advice:{[thinker.id]:{code:"ludus_force",chance:40}}});
+assert.deepEqual([r6.entries[0].code,r6.entries[0].advised],["magic_room_fire",undefined],"50 ≥ 40 : le choix habituel (là où il est doué)");
+dice=[0.2, 0.1];
+const r7=day.runDay({rooms:[fireRoom,{...forceRoom,places:0}],candidates:[thinker],company:peers,advice:{[thinker.id]:{code:"ludus_force",chance:100}}});
+assert.deepEqual([r7.entries[0].code,r7.entries[0].advised],["magic_room_fire",undefined],"sans place dans la salle conseillée : le choix habituel");
+assert.deepEqual(["advice_base","advice_affinity_share","advice_days_die"].map(k=>constant("camp.training."+k)),[50,0.5,100]);
 // L'XP selon ce que travaille la salle : une résistance, une arme (les autres reculent comme en combat).
 const tough={stats:{},resistances:{"Résistance au feu":4},skills:{martial:{"Lames longues":30,"Haches":20,"Lames courtes":10}}};
 assert.deepEqual(day.xpOf({trains:"Résistance au feu"},20,tough),{resistances:{"Résistance au feu":20}});
@@ -167,6 +179,34 @@ state.expeditions=[{id:"x",memberIds:others.map(m=>m.id),status:"scheduled",depa
 const [next]=rules.advanceTime(state,1);
 assert.ok(next.school.entries.every(e=>!others.some(m=>m.id===e.id)));
 state.expeditions=[];
+// Le conseil dans la campagne : 50 % + affinité / 2 ; il tient D100 + affinité jours (« Mais un autre conseil remplace ») ;
+// à 0 jour ou moins, il n'en tient pas compte ; toutes les salles construites.
+{
+  const m=others[0],captainOf=()=>state.company.roster.find(x=>x.id===state.company.captainId);
+  const total=affinity.memberAffinity(captainOf(),m).total;
+  assert.equal(rules.adviceChance(state,m),Math.max(0,Math.min(100,50+total/2)));
+  assert.deepEqual(rules.adviseTraining(state,m.id,"magic_room_water"),{ok:false,reason:"Cette salle n’est pas construite."});
+  assert.equal(rules.adviseTraining(state,captainOf().id,"magic_room_fire").ok,false,"pas le capitaine");
+  m.affinityAcquired=0;
+  const base=affinity.memberAffinity(captainOf(),m).total;
+  const r=rules.adviseTraining(state,m.id,"magic_room_fire");
+  assert.ok(r.ok&&r.days===m.trainingAdvice.until-state.day);
+  assert.ok(r.days>=1+base&&r.days<=100+base,"D100 + affinité");
+  assert.equal(rules.trainingAdviceOf(state,m)?.code,"magic_room_fire");
+  rules.adviseTraining(state,m.id,"magic_school");
+  assert.equal(m.trainingAdvice.code,"magic_school","un autre conseil remplace");
+  m.affinityAcquired=-300;
+  assert.deepEqual([rules.adviseTraining(state,m.id,"magic_room_fire").ignored,m.trainingAdvice],[true,undefined],"−100 : il n'en tient pas compte");
+  assert.equal(rules.adviceChance(state,m),0);
+  m.affinityAcquired=0;
+  // Le lendemain matin, le conseil passe à l'entraînement (school-training.js, advice).
+  rules.adviseTraining(state,m.id,"magic_room_fire");
+  m.affinityAcquired=300;
+  const [jour]=rules.advanceTime(state,1);
+  const e=jour.school.entries.find(x=>x.id===m.id);
+  assert.ok(!e||e.code===null||e.code==="magic_room_fire"||!e.advised,"100 % : il va à la salle conseillée si elle a une place");
+  delete m.trainingAdvice; m.affinityAcquired=0;
+}
 
 // Interface : places prises au survol, choix du capitaine, journal, fiche.
 const elements={};

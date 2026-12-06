@@ -133,18 +133,25 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   - **Les questions** (« tout ! ») : « Les discussions qui l'attendent passent en premier et bloquent les autres
     conversations » : sa scène s'ouvre directement (« Si on doit donner une réponse sur une augmentation, seul le menu lié
     à l'augmentation apparaît ») ; « Sinon, toutes les actions », rangées en menus et sous-menus. « Pas de bouton grisé
-    ici. Simplement les options » : ce qui n'est pas possible aujourd'hui n'apparaît pas. L'arbre (validé par Idan) :
+    ici. Simplement les options » : ce qui n'est pas possible aujourd'hui n'apparaît pas. L'arbre (validé par Idan ;
+    « Vas y tu peux tout faire ! ») :
     1. **Proposer un poste** : les postes libres qu'il peut prendre (Lieutenant, Intendant, Médecin, Directeur de l'École,
-       Doctore, Vétéran, Maître des lames, Alchimiste, Maître des plaisirs, Dresseur, et Professeur d'un sort), puis
-       Retour ; le lieutenant renégocie son salaire dans la bulle (le champ au cadre doré). Fait, sauf le professeur.
-    2. **Le renvoyer sur le terrain**, s'il tient un poste. Fait.
-    3. **Corvées** : bûcheronner, la mine, le Palais des plaisirs, ou l'en retirer.
-    4. **Apprendre** : un sort, un port d'armure, l'empoisonnement, apprivoiser sa monture, ou arrêter son apprentissage.
-    5. **Sa dette** : la rembourser. 6. **Le cachot** : l'y envoyer, le libérer. 7. **Défier** (fait). 8. Partir.
-    Les objets et la monture restent dans l'onglet Équipement (« equipement uniquement ») ; « en faire la cible d'un
-    lieutenant » se demande au lieutenant, dans son Discuter. À ajouter : l'inciter à suivre un entraînement (« Vous
-    devriez aller à telle salle du ludus ») : la règle attend la décision d'Idan
-    ([doc 93](/design/#doc=93-pending-and-parked.md), §1).
+       Doctore, Vétéran, Maître des lames, Alchimiste, Maître des plaisirs, Dresseur) et **Professeur d'un sort** (un élève
+       de l'École qui apprend un sort qu'il connaît), puis Retour ; le lieutenant renégocie son salaire dans la bulle.
+    2. **{Le|La} renvoyer sur le terrain**, s'il tient un poste.
+    3. **Lui conseiller une salle** : par bâtiment, puis la salle (la règle : doc 11 §7).
+    4. **Corvées** : bûcheronner, la mine, le Palais des plaisirs, ou l'en retirer.
+    5. **Apprendre** : un sort (un manuel de l'Intendance : l'apprendre ou le perfectionner), un port d'armure,
+       l'empoisonnement, apprivoiser sa monture ; ou arrêter son apprentissage (la question dans la bulle).
+    6. **Rembourser sa dette**. 7. **L'envoyer au cachot**, ou {le|la} libérer. 8. **Défier**. 9. Partir.
+    Chaque entrée passe par l'action de l'écran du jeu (la même règle, les mêmes textes) ; ce qu'elle écrit au journal
+    s'écrit aussi dans la bulle. Les objets et la monture restent dans l'onglet Équipement (« equipement uniquement ») ;
+    « en faire la cible d'un lieutenant » se demande au lieutenant, dans son Discuter.
+  - **Les échanges dans la bulle** (« Cette bulle va tomber souvent : quand on donne une arme à un mercenaire qu'il ne veut
+    pas par exemple ») : toute réponse d'un mercenaire (un objet donné, retiré ou troqué, un poste, un apprentissage, une
+    corvée, le cachot, la relance : Intimider, Convaincre, Défier) tombe dans la bulle de sa fiche complète, d'où qu'on
+    l'ait demandée (l'Intendance, Ma Compagnie, un bâtiment, la fiche) ; la fiche ouverte pour l'échange se referme avec
+    lui. Pas de bouton grisé : ce qui n'est pas possible n'apparaît pas.
   - **Les scènes qui l'attendent** (l'augmentation, la désertion) se jouent dans la bulle, sur sa fiche complète, d'où
     qu'elles s'ouvrent (le matin, le picto Discussions, Discuter) : « C'est important que ça s'affiche avec la fiche
     complète, ça permet au joueur de voir qui est qui ». ✕, Échap ou un clic à côté la remettent à plus tard ; négocier

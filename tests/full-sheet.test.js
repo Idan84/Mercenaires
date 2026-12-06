@@ -295,7 +295,7 @@ assert.match(ui,/if\(ficheBulleOuverte\(\)\)\{ event\.preventDefault\(\); return
 assert.match(ui,/if\(ficheBulleOuverte\(\)\) ficheBulleQuitter\(\); else \$\("character-dialog"\)\.close\(\);/);
 // Quitter la bulle remet à plus tard la scène qui l'attend.
 assert.match(ui,/if\(quitter\) quitter\(\); else if\(typeof laterTalk==="function"\) laterTalk\(scene\);/);
-assert.match(ui,/function ficheBulle\(m,\{lignes=\[\],choix=\[\],choisir=null,offre=null\}=\{\}\)/);
+assert.match(ui,/function ficheBulle\(m,\{lignes=\[\],choix=\[\],choisir=null,offre=null,choixHtml=null\}=\{\}\)/);
 assert.equal(JSON.parse(read("data/reference/character-sheet-copy.json")).discussion.partir,"Partir");
 // La languette (Idan : « Il manque la flèche pour déplier en grand la partie discussion ») : comme au recrutement, la bulle
 // glisse par-dessus la fiche (.is-folded), qui dépasse ; un clic sur ce qui dépasse la replie.
@@ -339,15 +339,15 @@ assert.match(read("docs/design/93-pending-and-parked.md"),/## 2 bis — Optimisa
 // 13. Proposer un poste (Idan, 2026-12-06 : « On fait un menu proposer un poste, puis ça doit lister tous les postes
 // disponibles et un bouton retour ») et le renvoyer sur le terrain : les postes libres qu'il peut prendre (les règles du jeu,
 // canOffer), le lieutenant avec sa négociation dans la bulle.
-assert.match(ui,/if\(fichePostesLibres\(c\)\.length\) actions\.push\(\{cle:"postes",libelle:copy\.proposer_poste/);
-assert.match(ui,/if\(fichePosteTenu\(c\)\) actions\.push\(\{cle:"renvoyer"/);
-assert.match(ui,/if\(cle==="postes"\) return ficheDiscuter\(c,\{choix:\[\.\.\.fichePostesLibres\(c\)\.map\(p=>\(\{cle:"poste:"\+p\.cle,libelle:p\.libelle\}\)\),\n    \{cle:"retour"/);
+assert.match(ui,/if\(fichePostesLibres\(c\)\.length\|\|ficheProfesseurs\(c\)\.length\) actions\.push\(\{cle:"postes",libelle:copy\.proposer_poste/);
+assert.match(ui,/if\(fichePosteTenu\(c\)\) actions\.push\(\{cle:"renvoyer",libelle:fill\(copy\.renvoyer/);
+assert.match(ui,/if\(cle==="postes"\) return ficheDiscuter\(c,\{choix:\[\.\.\.fichePostesLibres\(c\)\.map\(p=>\(\{cle:"poste:"\+p\.cle,libelle:p\.libelle\}\)\),\n    \.\.\.ficheProfesseurs\(c\),\{cle:"retour"/);
 assert.match(ui,/return !p\.titulaire\(state\)&&p\.regles\(\)\.canOffer\(state,c\)\.ok;/,"un poste libre, qu'il peut prendre");
 assert.match(ui,/for\(const P of MercenairesCampPosts\.POSTS\) list\.push/,"le directeur et les maîtres");
 assert.match(ui,/lieutenant:\{vue:\(\)=>typeof lieutenantBubble==="function"/);
 assert.deepEqual(Object.keys(discussion.postes),["lieutenant","steward","medic","director","doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer"]);
 assert.equal(discussion.proposer_poste,"Proposer un poste");
-assert.equal(discussion.renvoyer,"Le renvoyer sur le terrain");
+assert.equal(discussion.renvoyer,"{Le|La} renvoyer sur le terrain");
 const ltUi=read("prototype-web/lieutenant-ui.js");
 assert.match(ltUi,/if\(typeof ficheScene==="function"&&ficheScene\(m,"lieutenant"\)\) return;/);
 assert.match(ltUi,/if\(typeof ficheSceneFin==="function"\) ficheSceneFin\("lieutenant",m,t\.lines,t\.mode==="ended"\);/);
@@ -357,5 +357,32 @@ assert.match(ui,/function ficheBulleQuitter\(\)\{\n  const scene=FICHE_BULLE\.sc
 // Cruxor, l'ancien intendant, fait ses adieux dans la bulle : un autre que lui qui parle (name, face), gardé dans l'historique.
 assert.deepEqual(plain(V.ficheDiscussionLignes([{day:2,who:"merc",text:"Adieu.",name:"Cruxor Limortel",face:"cruxor"}])).slice(1),
   [{who:"merc",text:"Adieu.",name:"Cruxor Limortel",face:"cruxor"}]);
+
+// 14. Tout l'arbre (Idan, 2026-12-06 : « Vas y tu peux tout faire ! ») : chaque entrée appelle l'action de l'écran du jeu
+// (la même règle, les mêmes textes) ; sa réponse tombe dans la bulle (les échanges : ficheEchange), ce qu'elle écrit au
+// journal s'écrit dans la bulle et son historique (ficheAction).
+for(const [cle,appel] of [["corvee:","sendCampWorker(c.id,cle.slice(7))"],["corvee-retirer:","withdrawCampWorker(c.id,cle.slice(15))"],
+  ["sort:","offerSpellStudy(c.id,cle.slice(5))"],["perfectionner:","perfectSpell(c.id,cle.slice(14))"],["aptitude:","offerArmorStudy(c.id,cle.slice(9))"],
+  ["apprivoiser:","startTaming(cle.slice(12))"],["professeur:","offerStudyTeacher(cle.slice(11),c.id)"]])
+  assert.ok(ui.includes(`if(cle.startsWith("${cle}")) return ficheAction(c,()=>${appel});`),cle);
+for(const [cle,appel] of [["dette","repayDebt(c.id)"],["cachot","jailMember(c.id)"],["liberer","releaseMember(c.id)"]])
+  assert.ok(ui.includes(`if(cle==="${cle}") return ficheAction(c,()=>${appel});`),cle);
+assert.match(ui,/for\(const e of game\.tavernLog\|\|\[\]\)\{ if\(e===avant\) break; notes\.push\(e\.message\); \}/,"le journal de l'action, dans la bulle");
+// Arrêter un apprentissage : la question dans la bulle (plus de fenêtre du navigateur), puis {Le|La} faire sortir.
+assert.match(read("prototype-web/spell-study-ui.js"),/if\(!planned&&!confirme&&typeof confirm==="function"&&!confirm\(spellStudyStopQuestion\(study,m\)\)\) return;/);
+assert.match(read("prototype-web/armor-study-ui.js"),/if\(!planned&&!confirme&&typeof confirm==="function"&&!confirm\(aptitudeStopQuestion\(study,m,course\)\)\) return;/);
+// Les échanges : toutes les réponses de la fenêtre des échanges tombent dans la bulle de sa fiche (sinon, la fenêtre).
+for(const f of ["armor-study-ui","deal-ui","lumber-ui","medic-ui","school-director-ui","spell-study-ui","steward-ui"])
+  assert.match(read(`prototype-web/${f}.js`),/if\(!\(typeof ficheEchange==="function"&&ficheEchange\(m\)\)\) \$\("deal-talk-dialog"\)\.showModal\(\);/,f);
+assert.match(read("prototype-web/deal-ui.js"),/\[data-deal-leave\]"\)\)\{ \$\("deal-talk-dialog"\)\.close\(\); if\(typeof ficheEchangeFin==="function"\) ficheEchangeFin\(\); return; \}/);
+assert.match(ui,/new MutationObserver\(ficheEchangeSuivre\)\.observe\(box,\{childList:true,subtree:true,characterData:true\}\)/,"la bulle suit la relance");
+assert.match(ui,/const boutons=\[\.\.\.\(box\?\.querySelectorAll\?\.\("button"\)\|\|\[\]\)\]\.filter\(b=>!b\.disabled&&b\.type!=="submit"\);/,"pas de bouton grisé");
+// La fiche ouverte pour une scène se referme avec elle.
+assert.match(ui,/else if\(ouvertePar\) \$\("character-dialog"\)\?\.close\?\.\(\);/);
+// Lui conseiller une salle : par bâtiment, puis la salle ; la règle dans le jeu (campaign.js, adviseTraining).
+assert.match(ui,/result=campaignRules\(\)\.adviseTraining\(state,c\.id,code\);/);
+assert.equal(discussion.conseil_suivi,"Chaque matin, {chance} % de chances qu’{il|elle} y aille.");
+for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_retirer","apprendre","apprendre_sort","apprendre_armor","apprendre_poison",
+  "apprendre_monture","perfectionner","arreter","faire_sortir","dette","cachot","liberer","professeur","conseiller"]) assert.ok(discussion[k],k);
 
 console.log("Fiche complète d'après la bible — OK");

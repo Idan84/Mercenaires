@@ -1116,6 +1116,35 @@
       state.company.camp.captainTraining=code||null;
       return {ok:true,code:code||null};
     }
+    // Le conseil du capitaine (Idan, 2026-12-06 : « l'inciter à suivre un entrainement particulier. Vous devriez aller à telle
+    // salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il y aille ») : chaque
+    // matin, il suit le conseil avec une chance de 50 % + affinité / 2 (« formule : parfaite »), de 0 à 100 %, si la salle a
+    // une place (school-training.js) ; le conseil tient D100 + affinité jours (« Mais un autre conseil remplace ») ; à 0 jour
+    // ou moins, il n'en tient pas compte. Toutes les salles d'entraînement (« toutes »). m.trainingAdvice : { code, day,
+    // until } (le conseil du jour day vaut du lendemain matin au matin until).
+    const ADVICE={base:referenceConstant(reference,"camp.training.advice_base",50),share:referenceConstant(reference,"camp.training.advice_affinity_share",0.5),
+      die:Math.max(1,Math.round(referenceConstant(reference,"camp.training.advice_days_die",100)))};
+    function captainAffinityOf(state,m){
+      const captain=rosterOf(state).find(x=>x.id===state.company.captainId);
+      const result=affinity&&captain&&m&&captain!==m?affinity.memberAffinity(captain,m):null;
+      return result?.ok?Number(result.total)||0:0;
+    }
+    function adviceChance(state,m){ return Math.max(0,Math.min(100,ADVICE.base+ADVICE.share*captainAffinityOf(state,m))); }
+    function trainingAdviceOf(state,m){
+      const a=m?.trainingAdvice;
+      return a&&state.day<=a.until&&trainingRooms(state).some(room=>room.code===a.code)?a:null;
+    }
+    function adviseTraining(state,mercenaryId,code){
+      const m=rosterOf(state).find(x=>x.id===mercenaryId);
+      if(!m) return {ok:false,reason:"Mercenaire introuvable."};
+      if(m.id===state.company.captainId) return {ok:false,reason:"Le capitaine choisit sa salle lui-même."};
+      const room=trainingRooms(state).find(r=>r.code===code);
+      if(!room) return {ok:false,reason:"Cette salle n’est pas construite."};
+      const days=1+Math.floor(random()*ADVICE.die)+captainAffinityOf(state,m);
+      if(days<=0){ delete m.trainingAdvice; return {ok:true,ignored:true,days:0,room,chance:adviceChance(state,m)}; }
+      m.trainingAdvice={code,day:state.day,until:state.day+days};
+      return {ok:true,ignored:false,days,room,chance:adviceChance(state,m)};
+    }
     function runSchoolDay(state){
       const camp=state.company.camp;
       const rooms=trainingRooms(state);
@@ -1125,10 +1154,16 @@
       // Les places prises par les élèves qui apprennent un sort ne sont plus libres.
       for(const room of rooms) room.places=Math.max(0,room.places-(spellStudy?spellStudy.learnersIn(state,room.code):0)
         -(armorStudy?armorStudy.learnersIn(state,room.code):0)-(poisonStudy?poisonStudy.learnersIn(state,room.code):0));
-      const result=schoolTraining.runDay({rooms,candidates,captain:trainingAvailable(state,captain)?captain:null,
+      // Les conseils du capitaine qui valent ce matin (donnés avant aujourd'hui).
+      const advice={};
+      for(const m of candidates){
+        const a=trainingAdviceOf(state,m);
+        if(a&&state.day>a.day) advice[m.id]={code:a.code,chance:adviceChance(state,m)};
+      }
+      const result=schoolTraining.runDay({rooms,candidates,captain:trainingAvailable(state,captain)?captain:null,advice,
         captainChoice:captainTraining(state),masters:Posts?Posts.mastersOf(state):{magic_school:directorOf(state)},company:rosterOf(state)});
       camp.schoolDay={day:state.day,directorXp:result.directorXp,masterXp:result.masterXp,
-        entries:result.entries.map(e=>({id:e.id,code:e.code,xp:e.xp,chance:e.chance,captain:e.captain||undefined,full:e.full||undefined}))};
+        entries:result.entries.map(e=>({id:e.id,code:e.code,xp:e.xp,chance:e.chance,captain:e.captain||undefined,full:e.full||undefined,advised:e.advised||undefined}))};
       return {day:state.day,entries:result.entries,directorXp:result.directorXp,masterXp:result.masterXp,director:directorOf(state)};
     }
     // La journée d'entraînement du jour (gardée le matin) : { day, entries, directorXp } ou null.
@@ -1801,7 +1836,8 @@
       completeExpeditionCombat,
       dormitoryFree,
       dormitoryUsed,
-      campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
+      adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,
       dormitoryPlaces,
       dormitoryExpansionCost,

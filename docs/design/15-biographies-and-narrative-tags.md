@@ -129,8 +129,14 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   veut pas par exemple. » La boîte de dialogue des candidats descend à sa place, à droite ; la fiche glisse de 414 px, la
   colonne du centre finissant sous la boîte. La languette du recrutement la déplie en grand (« Il manque la flèche pour
   déplier en grand la partie discussion ») : elle glisse par-dessus la fiche, qui dépasse ; un clic sur ce qui dépasse la
-  replie. Échap, ✕, « Partir » ou un clic à côté la remontent ; le volet se ferme (l'un ou l'autre). Les questions restent
-  à choisir.
+  replie. Échap, ✕, « Partir » ou un clic à côté la remontent ; le volet se ferme (l'un ou l'autre).
+  - **Les questions** (« tout ! ») : « Les discussions qui l'attendent passent en premier et bloquent les autres
+    conversations » (grisées, la raison au survol) ; « Sinon, toutes les actions » : augmentation, poste de lieutenant,
+    nommer à un poste, renvoyer sur le terrain, défier. Branchés : ses discussions en attente (leur scène, pour l'instant
+    dans sa propre fenêtre) et Défier (la confirmation dans la bulle, puis l'arène).
+  - **L'historique** : « l'onglet discuter doit garder l'historique des discussions » : la bulle garde ses répliques, un
+    repère par jour. Il dit d'abord « Bonjour Capitaine, vous souhaitiez me parler ? », une fois par jour ; ses variantes
+    (affinité, culture, façon de nommer le capitaine) : [doc 93](/design/#doc=93-pending-and-parked.md), optimisation V2.
 - Le fait « grave blessure » tiré des retours de mission s'appelle « Longue convalescence : 34 jours. » (Idan) : il ne se
   confond plus avec « Survit à une grave blessure. »
 

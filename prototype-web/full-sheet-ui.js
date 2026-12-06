@@ -493,7 +493,11 @@ function ficheBulle(m,{lignes=[],choix=[],choisir=null}={}){
     ?renderTalkLines(lignes,ligne=>ligne.who==="you"&&typeof talkCaptain==="function"?talkCaptain():m,prenom):"";
   // La ponctuation double reste collée au mot qui la précède, comme au recrutement.
   const libelle=t=>esc(t).replace(/ ([?!:;»])/g,"\u00a0$1");
-  $("sheet-talk-choices").innerHTML=`<ol class="talk-options">${choix.map((q,i)=>`<li><button type="button" data-sheet-talk="${esc(q.cle)}"><span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${libelle(q.libelle)}</span></button></li>`).join("")}</ol>`;
+  // Une question bloquée est grisée, sa raison au survol.
+  $("sheet-talk-choices").innerHTML=`<ol class="talk-options">${choix.map((q,i)=>`<li><button type="button" data-sheet-talk="${esc(q.cle)}"${q.ok===false?` disabled title="${esc(q.raison||"")}"`:""}><span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${libelle(q.libelle)}</span></button></li>`).join("")}</ol>`;
+  const log=$("sheet-talk-log");
+  log.scrollTop=log.scrollHeight;
+  requestAnimationFrame(()=>{ log.scrollTop=log.scrollHeight; });
   ficheBulleGrand(FICHE_BULLE.grand);
   // La fiche vient d'être redessinée : sa position de départ est posée avant qu'elle glisse.
   void $("fiche-complete").offsetWidth;
@@ -511,12 +515,58 @@ function ficheBulleFermer(){
   FICHE_BULLE.m=null; FICHE_BULLE.choisir=null;
   $("character-dialog")?.classList.remove("fc-discute");
 }
-// Le menu Discuter : les questions qu'on peut lui poser (à définir avec Idan) ; Partir (ou ✕) remonte la bulle. Le volet de
-// droite se ferme : c'est l'un ou l'autre.
-function ficheDiscuter(c){
-  const copy=game.referenceData?.characterSheetCopy?.discussion||{};
+// Discuter (Idan, 2026-12-06) : la bulle garde l'historique des discussions (talkLog, sur le mercenaire) ; il dit bonjour une
+// fois par jour (« Bonjour Capitaine, vous souhaitiez me parler ? » ; ses variantes : doc 93, optimisation V2). Le menu :
+// d'abord les discussions qui l'attendent, qui bloquent les autres ; sinon toutes les actions ; Partir (ou ✕) remonte la
+// bulle. Le volet de droite se ferme : c'est l'un ou l'autre. temporaires : des lignes du moment, non gardées (une
+// confirmation) ; choix : un autre menu que celui des questions.
+function ficheDiscussionCopie(){ return game.referenceData?.characterSheetCopy?.discussion||{}; }
+function ficheDiscussionFill(c,text,vars={}){
+  return typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fill(String(text||""),vars,isFemale(c)):String(text||"");
+}
+function ficheDiscuter(c,{temporaires=[],choix=null}={}){
+  if(!c) return;
+  const copy=ficheDiscussionCopie(),ref=game.referenceData||{},day=Number(game.campaign?.day)||0;
   if(FICHE.volet){ FICHE.volet=null; renderFicheComplete(c); }
-  ficheBulle(c,{choix:[{cle:"partir",libelle:copy.partir||"Partir"}]});
+  const capitaine=c.id===game.campaign?.company?.captainId;
+  if(!capitaine&&FICHE_VIEW.ficheDiscussionBonjour(c.talkLog,day)){
+    c.talkLog=FICHE_VIEW.ficheDiscussionAjoute(c.talkLog,[{who:"merc",text:ficheDiscussionFill(c,copy.bonjour),kind:"bonjour"}],day);
+    if(typeof saveGame==="function") saveGame();
+  }
+  const date=jour=>{ try{ const d=campaignCalendarDate(jour,ref); return `${d.dayOfMonth===1?"1er":d.dayOfMonth} ${d.month}`; }catch{ return ""; } };
+  ficheBulle(c,{lignes:[...FICHE_VIEW.ficheDiscussionLignes(c.talkLog,date),...temporaires],choix:choix||ficheDiscussionMenu(c),
+    choisir:cle=>ficheDiscussionChoix(c,cle)});
+}
+// Les questions : ses discussions en attente (une désertion, une augmentation, discussions-ui.js), puis les actions. Défier :
+// grisé avec sa raison s'il ne peut pas l'être aujourd'hui (campaign.js, canChallenge).
+function ficheDiscussionMenu(c){
+  const copy=ficheDiscussionCopie(),state=game.campaign;
+  if(!state||c.id===state.company.captainId) return FICHE_VIEW.ficheMenuDiscussion({partir:copy.partir});
+  const attentes=(typeof pendingTalks==="function"?pendingTalks():[]).filter(t=>t.key.endsWith(":"+c.id))
+    .map(t=>({cle:"attente:"+t.key,libelle:t.label}));
+  const actions=[];
+  const rules=typeof campaignRules==="function"?campaignRules():null;
+  if(rules?.canChallenge){
+    const check=rules.canChallenge(state,c.id);
+    actions.push({cle:"defier",libelle:(typeof duelCopy==="function"&&duelCopy().button)||"Défier",ok:check.ok,raison:check.reason});
+  }
+  return FICHE_VIEW.ficheMenuDiscussion({attentes,actions,partir:copy.partir,bloque:ficheDiscussionFill(c,copy.attend)});
+}
+function ficheDiscussionChoix(c,cle){
+  const copy=ficheDiscussionCopie();
+  // Une discussion qui l'attend : sa scène (la bulle remonte).
+  if(cle.startsWith("attente:")){ ficheBulleFermer(); if(typeof openTalk==="function") openTalk(cle.slice(8)); return; }
+  if(cle==="retour") return ficheDiscuter(c);
+  // Défier : la confirmation dans la bulle (duel-dialogue.json, confirm), puis l'arène.
+  if(cle==="defier"){
+    const duel=typeof duelCopy==="function"?duelCopy():{};
+    return ficheDiscuter(c,{temporaires:[{who:"note",text:ficheDiscussionFill(c,duel.confirm,{nom:c.name})}],
+      choix:[{cle:"defier-oui",libelle:duel.button||"Défier",ok:true},{cle:"retour",libelle:copy.retour||"Retour",ok:true}]});
+  }
+  if(cle==="defier-oui"&&typeof startCaptainDuel==="function"){
+    ficheBulleFermer();
+    if(startCaptainDuel(c.id)) $("character-dialog")?.close?.();
+  }
 }
 function ficheBulleClic(event){
   if(event.target.closest?.(".conv-fold")) return ficheBulleGrand(!FICHE_BULLE.grand);

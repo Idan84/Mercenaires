@@ -106,6 +106,15 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
 - **Passe sur le texte de l'interface** : retirer tout ce qui est évident, pour l'immersion (Idan, 2026-10-30 : « on va
   virer du texte un peu partout »).
 
+## 2 bis — Optimisation V2 : la qualité des textes
+
+- **Le bonjour de Discuter qui varie** (Idan, 2026-12-06) : en V1, une phrase générale, « Bonjour Capitaine, vous
+  souhaitiez me parler ? ». Plus tard, elle variera selon son **affinité** avec le capitaine et sa **culture** (« L'ogre
+  aura tendance à dire Whaaa alors que l'Elfe : Bien le bonjour »), et selon **la manière de nommer le capitaine** : son
+  prénom quand l'amitié est forte, « Capitaine » et son nom, ou son prénom et son nom
+  ([doc 15](/design/#doc=15-biographies-and-narrative-tags.md), Discuter). À décider : les paliers d'affinité, les
+  cultures qui ont leur façon de parler, et les phrases.
+
 ## 3 — À surveiller en jouant
 
 Des chiffres mesurés, rien n'est décidé ([doc 92](/design/#doc=92-balance-questions.md)).

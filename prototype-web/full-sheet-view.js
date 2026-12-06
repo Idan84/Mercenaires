@@ -196,6 +196,38 @@ function ficheEntrave(entrave,reste){
   const echelle=Math.max(ENTRAVE_ECHELLE,e),pct=x=>Math.round(x/echelle*1000)/10;
   return {entrave:e,reste:r,efface:e-r,libre:e===0,pct_efface:pct(e-r),pct_reste:pct(r)};
 }
+// ---- Discuter (Idan, 2026-12-06) ----
+// L'historique (« l'onglet discuter doit garder l'historique des discussions ») : ses répliques et les nôtres, jour après jour,
+// gardées sur le mercenaire (talkLog : {day,who,text,kind}), les plus anciennes oubliées au-delà de DISCUSSION_MAX.
+const DISCUSSION_MAX=200;
+function ficheDiscussionAjoute(log,lignes,day){
+  return [...(Array.isArray(log)?log:[]),...lignes.map(l=>({day,...l}))].slice(-DISCUSSION_MAX);
+}
+// Son bonjour, une fois par jour.
+function ficheDiscussionBonjour(log,day){ return !(Array.isArray(log)?log:[]).some(l=>l.day===day&&l.kind==="bonjour"); }
+// Les répliques à afficher, un repère à chaque nouveau jour (« Jour 12 · 3 Brumecendre ») ; dateDe(jour) : la date.
+function ficheDiscussionLignes(log,dateDe=()=>""){
+  const out=[];
+  let jour=null;
+  for(const l of Array.isArray(log)?log:[]){
+    if(l.day!==jour){
+      jour=l.day;
+      const d=dateDe(l.day);
+      out.push({who:"note",text:`Jour ${Number(l.day).toLocaleString("fr-FR")}${d?" · "+d:""}`});
+    }
+    out.push({who:l.who,text:l.text});
+  }
+  return out;
+}
+// Le menu (« Les discussions qui l'attendent passent en premier et bloquent les autres conversations. Sinon, toutes les
+// actions ») : attentes [{cle,libelle}], actions [{cle,libelle,ok,raison}] ; bloque : la raison des actions bloquées.
+// Partir, toujours, à la fin.
+function ficheMenuDiscussion({attentes=[],actions=[],partir="Partir",bloque=""}={}){
+  const attend=attentes.length>0;
+  return [...attentes.map(a=>({cle:a.cle,libelle:a.libelle,ok:true,raison:""})),
+    ...actions.map(a=>attend?{cle:a.cle,libelle:a.libelle,ok:false,raison:bloque}:{cle:a.cle,libelle:a.libelle,ok:a.ok!==false,raison:a.ok===false?a.raison||"":""}),
+    {cle:"partir",libelle:partir,ok:true,raison:""}];
+}
 // Les textes d'un rendu (ses libellés, qui peuvent citer la vue : « {{prenom}} n'est pas au camp. ») : rendre(modèle, vue).
 function ficheTextes(textes,vue,rendre){
   const t={};
@@ -206,5 +238,6 @@ function ficheTextes(textes,vue,rendre){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE};
+  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,
+  DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

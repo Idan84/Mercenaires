@@ -301,4 +301,31 @@ assert.match(styles,/\.sheet-talk>\.recruit-talk-box\{[^}]*transition:transform 
 assert.match(ui,/if\(event\.target\.closest\?\.\("\.conv-fold"\)\) return ficheBulleGrand\(!FICHE_BULLE\.grand\);/);
 assert.match(ui,/if\(ficheBulleOuverte\(\)&&FICHE_BULLE\.grand&&chemin\.some\(n=>n\.classList\?\.contains\("fc-vue"\)\)\) return ficheBulleGrand\(false\);/);
 
+// 12. Le menu et l'historique de Discuter (Idan, 2026-12-06 : « Les discussions qui l'attendent passent en premier et bloquent
+// les autres conversations. Sinon, toutes les actions » ; « l'onglet discuter doit garder l'historique des discussions » ;
+// « Bonjour Capitaine, vous souhaitiez me parler ? »).
+const menuAttente=V.ficheMenuDiscussion({attentes:[{cle:"attente:salary:7",libelle:"Une augmentation"}],
+  actions:[{cle:"defier",libelle:"Défier",ok:true}],partir:"Partir",bloque:"Il attend d’abord votre réponse."});
+assert.deepEqual(plain(menuAttente).map(q=>[q.cle,q.ok,q.raison]),
+  [["attente:salary:7",true,""],["defier",false,"Il attend d’abord votre réponse."],["partir",true,""]],"l'attente d'abord, le reste bloqué");
+assert.deepEqual(plain(V.ficheMenuDiscussion({actions:[{cle:"defier",libelle:"Défier",ok:false,raison:"Blessé."}]})).map(q=>[q.cle,q.ok,q.raison]),
+  [["defier",false,"Blessé."],["partir",true,""]],"sinon les actions, grisées avec leur raison");
+assert.equal(V.ficheDiscussionBonjour([],4),true);
+const histo=V.ficheDiscussionAjoute([],[{who:"merc",text:"Bonjour",kind:"bonjour"}],4);
+assert.equal(V.ficheDiscussionBonjour(histo,4),false,"un bonjour par jour");
+assert.equal(V.ficheDiscussionBonjour(histo,5),true);
+const histo2=V.ficheDiscussionAjoute(histo,[{who:"you",text:"A"},{who:"merc",text:"B"}],5);
+assert.deepEqual(plain(V.ficheDiscussionLignes(histo2,d=>d+" Brumecendre")),[{who:"note",text:"Jour 4 · 4 Brumecendre"},{who:"merc",text:"Bonjour"},
+  {who:"note",text:"Jour 5 · 5 Brumecendre"},{who:"you",text:"A"},{who:"merc",text:"B"}],"un repère à chaque nouveau jour");
+assert.equal(V.ficheDiscussionAjoute(Array.from({length:V.DISCUSSION_MAX},(_,i)=>({day:1,who:"merc",text:String(i)})),[{who:"you",text:"x"}],2).length,V.DISCUSSION_MAX);
+const discussion=JSON.parse(read("data/reference/character-sheet-copy.json")).discussion;
+assert.equal(discussion.bonjour,"Bonjour Capitaine, vous souhaitiez me parler ?");
+assert.match(discussion.attend,/\{Il\|Elle\}/);
+assert.match(ui,/c\.talkLog=FICHE_VIEW\.ficheDiscussionAjoute\(c\.talkLog,\[\{who:"merc",text:ficheDiscussionFill\(c,copy\.bonjour\),kind:"bonjour"\}\],day\)/);
+assert.match(ui,/pendingTalks\(\):\[\]\)\.filter\(t=>t\.key\.endsWith\(":"\+c\.id\)\)/,"ses discussions en attente");
+assert.match(ui,/if\(cle\.startsWith\("attente:"\)\)\{ ficheBulleFermer\(\); if\(typeof openTalk==="function"\) openTalk\(cle\.slice\(8\)\); return; \}/);
+assert.match(ui,/const check=rules\.canChallenge\(state,c\.id\);/);
+assert.match(ui,/if\(startCaptainDuel\(c\.id\)\) \$\("character-dialog"\)\?\.close\?\.\(\);/);
+assert.match(read("docs/design/93-pending-and-parked.md"),/## 2 bis — Optimisation V2 : la qualité des textes[\s\S]*Whaaa/);
+
 console.log("Fiche complète d'après la bible — OK");

@@ -703,7 +703,10 @@
     ]
   },
   "discussion": {
-    "description": "Le bouton Discuter de la fiche complète (Idan, 2026-12-06) : la bulle du recrutement descend, la fiche se décale à gauche ; le menu, ce sont les questions du bas de la bulle.",
+    "description": "Le bouton Discuter de la fiche complète (Idan, 2026-12-06) : la bulle du recrutement descend, la fiche se décale à gauche ; le menu, ce sont les questions du bas de la bulle : d'abord les discussions qui l'attendent, qui bloquent les autres (attend : la raison au survol, {Il|Elle} du mercenaire), sinon toutes les actions. La bulle garde l'historique des discussions ; bonjour : sa première réplique, une fois par jour (V1 : une phrase générale ; doc 93, optimisation V2). retour : revenir au menu.",
+    "bonjour": "Bonjour Capitaine, vous souhaitiez me parler ?",
+    "attend": "{Il|Elle} attend d’abord votre réponse.",
+    "retour": "Retour",
     "partir": "Partir"
   }
 }

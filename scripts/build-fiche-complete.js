@@ -53,6 +53,7 @@ const CHEMINS={
   "kit/fleche-droite.webp":"assets/kit/fleches/droite.webp",
   "kit/bouton-brun.webp":"assets/creation/bouton-brun.webp",
   "kit/bouton-rouge.webp":"assets/creation/bouton-rouge.webp",
+  "kit/barre.webp":"assets/kit/bordures/barre.webp",
   "pictos/goutte-rubis.webp":"assets/pictos/goutte-rubis.webp",
   "pictos/goutte-halo.webp":"assets/pictos/goutte-halo.webp",
   "pictos/picto-or.webp":"assets/hud/picto-or.webp",

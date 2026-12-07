@@ -39,9 +39,11 @@ const images=new Set();
 for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,17);
+assert.equal(images.size,18);
 // Le tiroir de l'onglet Magie a le parchemin de la page (Idan, 2026-12-07 : il « recouvrira le contenu en dessous »).
 assert.ok(images.has("assets/taverne/papier-froisse.webp"));
+// Sa barre dorée : celle du kit (Idan, 2026-12-07 : « On reprend de la barre dorée en PNG de notre kit »).
+assert.ok(images.has("assets/kit/bordures/barre.webp"));
 // Les icônes de l'onglet Magie (Idan, 2026-12-06 : sa maquette ; détourées de la maquette).
 for(const k of ["puissance","mana","armure","intelligence","volonte","charisme"]) assert.ok(images.has(`assets/fiche/magie/${k}.webp`));
 // Le cadre doré fin du kit autour des chiffres de l'onglet Bio (Idan, 2026-12-06 : « un cadre doré type png »).
@@ -280,16 +282,22 @@ assert.match(magieHtml,/<strong class="val">32<small> \/ 58<\/small><\/strong>/)
 assert.match(magieHtml,/Effets × 1,4\./);
 assert.match(magieHtml,/\+17 par jour au camp · Plein dans 2 jours\./);
 assert.match(magieHtml,/<p class="mots mots--rouge">−54 points de réussite\.<\/p>/);
-// Entre la valeur et son nom, une barre dorée, sans flèches (Idan, 2026-12-07).
-assert.equal((magieHtml.match(/<i class="trait" aria-hidden="true"><\/i>/g)||[]).length,2);
-// « On va faire une vraie barre dorée plus épaisse. Le bouton va à droite » : la barre du cadre, son bouton capitaine ;
+// Rien entre la valeur et son nom (Idan, 2026-12-07 : « Les filets à gauche de puissance magique ou magie en armure, c'est
+// pas possible »).
+assert.doesNotMatch(magieHtml,/class="trait"/);
+// « Le bouton est au-dessus de la barre, aligné avec Intelligence - Volonté - Charisme » : au bout de leur rangée ; la barre
+// dorée du kit dessous ;
 // « Fais descendre le tiroir par une petite animation qui recouvrira le contenu en dessous » : la coulisse grandit
 // jusqu'en bas du bloc, la barre en bas d'elle.
 const magieCss=data.rendus["m-stats"].css;
 assert.match(magieHtml,/<input type="checkbox" id="details" class="bascule">/);
-assert.match(magieHtml,/<div class="barre-or"><label class="poignee" for="details"><span class="p-ouvrir">Détails<\/span><span class="p-fermer">Fermer<\/span><\/label><\/div>/);
-assert.match(magieCss,/\.barre-or\{[^}]*height:24px;background:linear-gradient\(180deg,#7a5a26,#f0d395 42%,#c9a461 62%,#7a5a26\)/);
-assert.match(magieCss,/\.coulisse\{[^}]*height:42px;[^}]*transition:height/);
+assert.match(magieHtml,/<div class="mentales">(?:<div class="carac carac--\w+">[\s\S]*?<\/div>){3}<label class="poignee" for="details"><span class="p-ouvrir">Détails<\/span><span class="p-fermer">Fermer<\/span><\/label><\/div>/);
+assert.match(magieHtml,/<div class="barre-or"><\/div>/);
+assert.match(magieCss,/\.barre-or\{[^}]*height:30px;[^}]*border-image:url\("assets\/kit\/bordures\/barre\.webp"\) 0 31 fill \/ 0 15px round/);
+assert.match(magieCss,/\.coulisse\{[^}]*height:48px;[^}]*transition:height/);
+// Le tiroir a le parchemin de la page, sa texture multipliée comme elle (styles.css, .fc-papier).
+assert.match(magieCss,/\.tiroir\{[^}]*background-blend-mode:normal,multiply,normal\}/);
+assert.match(read("prototype-web/styles.css"),/\.fc-papier\{[^}]*papier-froisse\.webp"\) center\/320px,#eadcbc;\s*background-blend-mode:normal,multiply,normal\}/);
 assert.match(magieCss,/\.bascule:checked~\.coulisse\{height:calc\(100% - var\(--haut-bande\)\)\}/);
 // « À gauche on situe » : la roue, lui, la moyenne et la médiane des autres, son rang à chaque sommet.
 const roue=V.ficheRoue([{cle:"a",valeur:50,moy:40,med:45},{cle:"b",valeur:120,moy:1,med:1},{cle:"c",valeur:0,moy:null,med:3}]);

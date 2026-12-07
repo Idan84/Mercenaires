@@ -730,15 +730,17 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   trois blocs avec leur icône, **Puissance magique** (« Effets × 2 × PM / 100 »), **mana** (le mana actuel sur la
   Réserve, une barre bleue ; « +8 par jour au camp · Plein dans 3 jours ») et **Magie en armure** (la barre des entraves
   de l'équipement : en or ce que la compétence efface, en rouge ce qui reste, sur 70 points ; en rouge, « −54 points de
-  réussite » : ce qui reste) ; entre la valeur et son nom, une barre dorée (« pas de flèches mais une barre plus
-  importante et plus visible ») ; un filet gravé ; puis **Intelligence**, **Volonté** et **Charisme**, resserrées. Les
-  icônes sont détourées de la maquette.
-- **La barre dorée et le tiroir** (« On va faire une vraie barre dorée plus épaisse. Le bouton va à droite » ; « Fais
-  descendre le tiroir par une petite animation qui recouvrira le contenu en dessous » ; « Le tiroir descend jusqu'en bas
-  du parchemin ») : sous la bande, une barre comme celles du cadre, d'un bord à l'autre du parchemin, et à droite son
-  bouton capitaine (« Détails », « Fermer »). Elle descend jusqu'en bas du parchemin et découvre le tiroir, qui recouvre ce
-  qu'il y a dessous. Fermé par défaut ; il reste ouvert ou fermé d'une fiche à l'autre.
-- **Le tiroir** (« à gauche on situe, à droite on explique » ; « pas forcément 50/50 » : 40 / 60) :
+  réussite » : ce qui reste) ; un filet gravé ; puis **Intelligence**, **Volonté** et **Charisme**, resserrées, et au
+  bout de leur rangée le bouton capitaine (« Le bouton est au-dessus de la barre, aligné avec Intelligence - Volonté -
+  Charisme »). Rien entre une valeur et son nom (« Les filets à gauche de puissance magique ou magie en armure, c'est pas
+  possible »). Les icônes sont détourées de la maquette.
+- **La barre dorée et le tiroir** (« On reprend de la barre dorée en PNG de notre kit » : `kit/bordures/barre.webp`, ses
+  bouts biseautés ; pas les barres du cadre provisoire, hors charte ; « Fais descendre le tiroir par une petite animation
+  qui recouvrira le contenu en dessous » ; « Le tiroir descend jusqu'en bas du parchemin ») : sous la bande, la barre du
+  kit ; le bouton (« Détails », « Fermer ») la fait descendre jusqu'en bas du parchemin et découvre le tiroir, sur le même
+  parchemin que la page, qui recouvre ce qu'il y a dessous. Fermé par défaut ; il reste ouvert ou fermé d'une fiche à
+  l'autre.
+- **Le tiroir** (proposition, son contenu se reprend ensuite ; « à gauche on situe, à droite on explique » ; « pas forcément 50/50 » : 40 / 60) :
   - **à gauche, la roue** (« comme pour les écoles de magie ») : six axes de 0 à 100, du haut dans le sens des aiguilles
     Intelligence, Puissance magique, mana (la Réserve), Volonté, Charisme, Magie en armure ; sa surface, la moyenne et la
     médiane des **autres** mercenaires (sans les membres à 1 : « ça fausse la lecture sinon » ; tous à 1 : 1) ; à chaque

@@ -253,7 +253,7 @@ l'équipe d'une mission…) et des titres plus drôles (historique, classement d
   affiché** : un enfant écarté par une catégorie limitée ne cache pas son parent (Idan, 2026-11-24).
 - **Tags de consolation** (Idan, 2026-11-24 : « Ceux qui ont aucun tag en gagnent un au hasard parmi ces 8 ! Bravo à
   eux ! ») : un mercenaire ou un candidat sans aucun tag affiché en reçoit un parmi Mercenaire intérimaire, Stagiaire de
-  première ligne, Éponges à flèches, Porte-torches, Piétaille à usage unique, Engrais de champ de bataille, Chair à
+  1re ligne (Idan, 2026-12-07 : le nom tenait mal dans sa plaque), Éponges à flèches, Porte-torches, Piétaille à usage unique, Engrais de champ de bataille, Chair à
   canon, Prime de retour très incertaine (`data/reference/tag-consolation.json`). Tiré une fois et gardé sur lui ; il
   disparaît dès qu'il a un vrai tag. Sans intendant, toujours aucun tag (sauf le capitaine, qui se voit lui-même).
 - **Un seul tag devient le titre** (Idan, 2026-11-24 : « S'il a un seul tag, son titre devient le tag ») : un mercenaire

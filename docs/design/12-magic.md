@@ -726,19 +726,30 @@ son **grimoire** (« bien plus grand et détaillé qu'aujourd'hui »). « Il fau
 mercenaire dans l'absolu et par rapport au reste de la compagnie. » Pas de formule nouvelle : Puissance magique et école
 ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec le grimoire.
 
-- **La bande du haut** (bible : bloc `m-stats` ; la maquette d'Idan, 2026-12-06), en deux rangées : en haut, trois blocs
-  avec leur icône, **Puissance magique** (« Effets × 2 × PM / 100 »), **mana** (le mana actuel sur la Réserve, une barre
-  bleue ; « +8 par jour au camp · Plein dans 3 jours ») et **Magie en armure** (la barre des entraves de l'équipement :
-  en or ce que la compétence efface, en rouge ce qui reste, sur 70 points ; en rouge, « −54 points de réussite » : ce qui
-  reste) ; un filet ; puis **Intelligence**, **Volonté** et **Charisme**, chacune avec son icône. Les icônes sont
-  détourées de la maquette.
-- **Le tiroir** (« un bouton capitaine qui fera descendre la barre dorée horizontale pour laisser la place à plus
-  d'infos ») : sous les caractéristiques mentales, la barre dorée et son bouton capitaine (la flèche du kit) ; ouvert, la
-  barre descend et montre, pour chacune des six, ce qu'elle fait (« La réussite de ses sorts », « Recharge son mana : 28 %
-  de la réserve par jour », « Équipement : −54 points de réussite, −34 avec sa compétence »…) et sa place dans la
-  compagnie : une jauge de 0 au plus fort (la plage min–max, la moyenne, la médiane, lui en losange) et son rang ; moyenne
-  et médiane **sans les membres à 1** (« ça fausse la lecture sinon »). Fermé par défaut ; il reste ouvert ou fermé d'une
-  fiche à l'autre.
+- **La bande du haut** (bible : bloc `m-stats` ; les maquettes d'Idan, 2026-12-06 et 07), en deux rangées : en haut,
+  trois blocs avec leur icône, **Puissance magique** (« Effets × 2 × PM / 100 »), **mana** (le mana actuel sur la
+  Réserve, une barre bleue ; « +8 par jour au camp · Plein dans 3 jours ») et **Magie en armure** (la barre des entraves
+  de l'équipement : en or ce que la compétence efface, en rouge ce qui reste, sur 70 points ; en rouge, « −54 points de
+  réussite » : ce qui reste) ; entre la valeur et son nom, une barre dorée (« pas de flèches mais une barre plus
+  importante et plus visible ») ; un filet gravé ; puis **Intelligence**, **Volonté** et **Charisme**, resserrées. Les
+  icônes sont détourées de la maquette.
+- **La barre dorée et le tiroir** (« On va faire une vraie barre dorée plus épaisse. Le bouton va à droite » ; « Fais
+  descendre le tiroir par une petite animation qui recouvrira le contenu en dessous » ; « Le tiroir descend jusqu'en bas
+  du parchemin ») : sous la bande, une barre comme celles du cadre, d'un bord à l'autre du parchemin, et à droite son
+  bouton capitaine (« Détails », « Fermer »). Elle descend jusqu'en bas du parchemin et découvre le tiroir, qui recouvre ce
+  qu'il y a dessous. Fermé par défaut ; il reste ouvert ou fermé d'une fiche à l'autre.
+- **Le tiroir** (« à gauche on situe, à droite on explique » ; « pas forcément 50/50 » : 40 / 60) :
+  - **à gauche, la roue** (« comme pour les écoles de magie ») : six axes de 0 à 100, du haut dans le sens des aiguilles
+    Intelligence, Puissance magique, mana (la Réserve), Volonté, Charisme, Magie en armure ; sa surface, la moyenne et la
+    médiane des **autres** mercenaires (sans les membres à 1 : « ça fausse la lecture sinon » ; tous à 1 : 1) ; à chaque
+    sommet, son icône, sa valeur et son rang dans la compagnie ;
+  - **à droite, d'où viennent ses chiffres**, en quatre parties : **ses sorts** (la réussite : la moyenne de sa maîtrise
+    de l'école et de son Intelligence ; les effets : × 2 × PM / 100), **son mana** (la Réserve, la Volonté ; chaque jour
+    au camp, la base, la part de la Volonté et les Bains chauds), **en armure** (les entraves pièce par pièce : armure,
+    bouclier tenu, casque ; ce que sa compétence efface ; ce qui reste sur chaque sort), **ses invocations** (le maintien :
+    la moyenne de sa maîtrise et de son Charisme ; un mort relevé garde (maîtrise + Charisme) / 2 % de ses valeurs).
+    Chaque valeur montre la séparation (« les détails de l'équipement qui influent ») : sa base en brun, ce que son
+    équipement ajoute en or, ce qu'il retire en rouge, et chaque objet avec son apport.
 - Pré-maquette : les écoles et le grimoire restent à dessiner.
 
 ## Architecture d'un sort

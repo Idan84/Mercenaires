@@ -196,6 +196,40 @@ function ficheEntrave(entrave,reste){
   const echelle=Math.max(ENTRAVE_ECHELLE,e),pct=x=>Math.round(x/echelle*1000)/10;
   return {entrave:e,reste:r,efface:e-r,libre:e===0,pct_efface:pct(e-r),pct_reste:pct(r)};
 }
+// La roue de l'onglet Magie (Idan, 2026-12-07 : « une roue (comme pour les écoles de magie) qui montre le mercenaire sur les
+// différents aspects des caracs avec la moyenne et la médiane des autres mercenaires ») : axes [{cle,nom,valeur,moy,med}],
+// dans l'ordre, du haut dans le sens des aiguilles ; chaque valeur de 0 à 100 (au-delà, au bord). Ses anneaux (25, 50, 75,
+// 100), ses rayons, sa surface (lui), la moyenne et la médiane des autres (sans eux : rien) ; ses étiquettes collées à leur
+// sommet, du côté où elles tombent (cote : haut, bas, gauche, droite), placées en % de la boîte (left, top).
+const ROUE={w:640,h:580,cx:320,cy:290,r:172,ecart:12};
+function ficheRoue(axes,geo=ROUE){
+  const n=axes.length;
+  if(!n) return null;
+  const {w,h,cx,cy,r}=geo,angle=i=>-Math.PI/2+2*Math.PI*i/n;
+  const pt=(i,v)=>{ const k=r*Math.max(0,Math.min(100,Number(v)||0))/100;return [cx+k*Math.cos(angle(i)),cy+k*Math.sin(angle(i))]; };
+  const xy=p=>p.map(v=>Math.round(v*10)/10);
+  const poly=vals=>vals.every(v=>Number.isFinite(Number(v))&&v!==null)?vals.map((v,i)=>xy(pt(i,v)).join(",")).join(" "):"";
+  return {
+    vb:`0 0 ${w} ${h}`,cx,cy,
+    anneaux:[25,50,75,100].map(v=>({points:poly(axes.map(()=>v)),bord:v===100})),
+    rayons:axes.map((a,i)=>{ const [x,y]=xy(pt(i,100));return {x,y}; }),
+    lui:poly(axes.map(a=>a.valeur)),moy:poly(axes.map(a=>a.moy)),med:poly(axes.map(a=>a.med)),
+    points:axes.map((a,i)=>{ const [x,y]=xy(pt(i,a.valeur));return {x,y,cle:a.cle}; }),
+    etiquettes:axes.map((a,i)=>{
+      const k=r+geo.ecart,c=Math.cos(angle(i)),s=Math.sin(angle(i)),x=cx+k*c,y=cy+k*s;
+      const cote=Math.abs(c)<.3?(s<0?"haut":"bas"):c<0?"gauche":"droite";
+      return {...a,cote,left:Math.round(x/w*1000)/10,top:Math.round(y/h*1000)/10};
+    })
+  };
+}
+// Ce qui vient de lui et ce que l'équipement ajoute ou retire (Idan, 2026-12-07 : « les détails de l'équipement qui influent,
+// pour voir la séparation ») : la barre de 0 à echelle, sa base (jusqu'à la valeur), le gain en or, la perte en rouge.
+function ficheSepare(base,valeur,echelle=100){
+  const b=Math.max(0,Math.round(Number(base)||0)),v=Math.max(0,Math.round(Number(valeur)||0)),e=Math.max(echelle,b,v)||1;
+  const pct=x=>Math.round(x/e*1000)/10;
+  return {base:b,valeur:v,gain:Math.max(0,v-b),perte:Math.max(0,b-v),pct_base:pct(Math.min(b,v)),pct_gain:pct(Math.max(0,v-b)),
+    pct_perte:pct(Math.max(0,b-v))};
+}
 // ---- Discuter (Idan, 2026-12-06) ----
 // L'historique (« l'onglet discuter doit garder l'historique des discussions ») : ses répliques et les nôtres, jour après jour,
 // gardées sur le mercenaire (talkLog : {day,who,text,kind}), les plus anciennes oubliées au-delà de DISCUSSION_MAX.
@@ -236,6 +270,6 @@ function ficheTextes(textes,vue,rendre){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,
+  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ficheRoue,ficheSepare,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

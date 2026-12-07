@@ -172,14 +172,20 @@
     // bouclier tenu en main (set actif) et le casque, chacun × le multiplicateur de malus de sa qualité (Usée 1,2 ; De bonne
     // facture 0,8 ; De luxe 0,6 ; un casque : celle de son tier).
     function gearPenalty(unit){
+      return gearPenaltyLines(unit).reduce((total,line)=>total+line.value,0);
+    }
+    // Le même malus, pièce par pièce (la fiche complète, onglet Magie : « les détails de l'équipement qui influent ») :
+    // {slot, item, base, multiplier, value}, seulement les pièces qui gênent.
+    function gearPenaltyLines(unit){
       const malus=item=>Number(combat.gearQuality?combat.gearQuality(item).multiplicateur_malus:combat.quality(item).multiplicateur_malus)||1;
+      const lines=[],add=(slot,item,base,multiplier)=>{ if(base) lines.push({slot,item,base,multiplier,value:base*multiplier}); };
       const armor=combat.armorItem(unit),armorTemplate=combat.armorTemplate(armor);
-      let total=armorTemplate?(Number(armorTemplate.alteration_magique_base)||0)*(Number(combat.quality(armor).multiplicateur_malus)||1):0;
+      if(armorTemplate) add("armor",armor,Number(armorTemplate.alteration_magique_base)||0,Number(combat.quality(armor).multiplicateur_malus)||1);
       const shield=combat.heldShieldItem?.(unit);
-      if(shield) total+=(shieldAlteration.get(combat.weaponTemplate(shield)?.nom||shield.name)||0)*malus(shield);
+      if(shield) add("shield",shield,shieldAlteration.get(combat.weaponTemplate(shield)?.nom||shield.name)||0,malus(shield));
       const head=combat.itemBySlot?.(unit,"head");
-      if(head) total+=(helmetAlteration.get(head.name)||0)*malus(head);
-      return total;
+      if(head) add("head",head,helmetAlteration.get(head.name)||0,malus(head));
+      return lines;
     }
     // Magie en armure (Idan, 2026-11-09 : « Piste 2 ») : sa valeur (1 si elle manque : « tous les autres à 1 »).
     function armorSkill(unit){
@@ -782,7 +788,9 @@
       rechargePercent,
       dailyRecharge,
       rechargeMana,
-      armorPenalty,gearPenalty,armorSkill,
+      armorPenalty,gearPenalty,gearPenaltyLines,armorSkill,
+      // Les constantes que la fiche cite (la recharge, la Magie en armure, le maintien des invocations).
+      constants:{recharge:{...RECHARGE},armorSkill:{...ARMOR_SKILL},cast:{...CAST},summon:{...SUMMON}},
       castChance,
       isUndead,
       isPoisoned,

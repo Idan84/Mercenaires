@@ -190,17 +190,49 @@ function ficheMagie(c){
   const reserve=nombre(M.manaMax(u)),actuel=Math.min(reserve,nombre(M.currentMana(u))),recharge=M.dailyRecharge(u,bonus);
   const jours=recharge>0&&actuel<reserve?Math.ceil((reserve-actuel)/recharge):0;
   const competence=nombre(M.armorSkill(u));
-  return {
-    // L'effet de ses sorts : × 2 × Puissance magique / 100 (doc 12), avant la maîtrise du sort.
-    pm:{...pm,facteur:(2*pm.valeur/100).toLocaleString("fr-FR",{maximumFractionDigits:2})},
-    mana:{nom:"Réserve de mana",valeur:reserve,actuel,plein:actuel>=reserve,pct:reserve?Math.round(actuel/reserve*1000)/10:0,recharge,
-      jours,un_jour:jours===1,compagnie:place(reserve,m=>M.manaMax(unit(m)))},
-    intelligence:intel,
-    volonte:{...vol,recharge_pct:nombre(M.rechargePercent(u,bonus))},
-    charisme:cha,
-    armure:{nom:ARMURE,valeur:competence,compagnie:place(competence,m=>skillValue(m,"martial",ARMURE)),
-      ...FICHE_VIEW.ficheEntrave(M.gearPenalty(u),M.armorPenalty(u))}
+  // Le tiroir (Idan, 2026-12-07 : « à gauche on situe, à droite on explique ») : la roue (lui, la moyenne et la médiane
+  // des autres, sans les membres à 1 ; tous à 1 : 1) ; ce qui vient de lui et de son équipement ; les entraves pièce par
+  // pièce ; la recharge, part par part.
+  const fr=v=>(Math.round(Number(v)*10)/10).toLocaleString("fr-FR",{maximumFractionDigits:1});
+  const autres=equipe.filter(m=>m!==c);
+  const autour=(v,acces)=>{
+    if(!autres.length) return {moy:null,med:null};
+    const x=FICHE_VIEW.ficheComparer(v,autres.map(acces));
+    return x?{moy:x.moy,med:x.med}:{moy:1,med:1};
   };
+  const effets=typeof equipmentEffectRules==="function"&&c.stats?equipmentEffectRules().effects(c):{};
+  const separe=(nom,v)=>{
+    const e=effets[nom];
+    return {...FICHE_VIEW.ficheSepare(e?e.base:v,v),equipement:(e?.lines||[]).filter(l=>Math.round(l.delta))
+      .map(l=>({nom:l.label,delta:(l.delta>0?"+":"−")+fr(Math.abs(Math.round(l.delta)))}))};
+  };
+  const C=M.constants||{},facteur=Number(C.armorSkill?.factor)||0;
+  const pieces=(M.gearPenaltyLines?.(u)||[]).map(l=>({nom:l.item.qualityName?`${l.item.name} (${l.item.qualityName})`:l.item.name,valeur:fr(l.value)}));
+  const vue={
+    // L'effet de ses sorts : × 2 × Puissance magique / 100 (doc 12), avant la maîtrise du sort.
+    pm:{...pm,facteur:(2*pm.valeur/100).toLocaleString("fr-FR",{maximumFractionDigits:2}),separe:separe("Puissance magique",pm.valeur),
+      ...autour(pm.valeur,m=>sheetEquippedValue(m,"Puissance magique"))},
+    mana:{nom:"Réserve de mana",valeur:reserve,actuel,plein:actuel>=reserve,pct:reserve?Math.round(actuel/reserve*1000)/10:0,recharge,
+      jours,un_jour:jours===1,compagnie:place(reserve,m=>M.manaMax(unit(m))),separe:separe("Réserve de mana",reserve),
+      ...autour(reserve,m=>M.manaMax(unit(m))),
+      // Chaque jour au camp : la base, la part de la Volonté, les Bains chauds (magic.js, rechargePercent).
+      recharge_base:fr(C.recharge?.base),recharge_volonte:fr((Number(C.recharge?.willShare)||0)*vol.valeur),bains:bonus?fr(bonus):"",
+      recharge_total:fr(M.rechargePercent(u,bonus))},
+    intelligence:{...intel,separe:separe("Intelligence",intel.valeur),...autour(intel.valeur,m=>sheetEquippedValue(m,"Intelligence"))},
+    volonte:{...vol,recharge_pct:nombre(M.rechargePercent(u,bonus)),separe:separe("Volonté",vol.valeur),
+      ...autour(vol.valeur,m=>sheetEquippedValue(m,"Volonté"))},
+    charisme:{...cha,separe:separe("Charisme",cha.valeur),...autour(cha.valeur,m=>sheetEquippedValue(m,"Charisme"))},
+    armure:{nom:ARMURE,valeur:competence,compagnie:place(competence,m=>skillValue(m,"martial",ARMURE)),
+      ...FICHE_VIEW.ficheEntrave(M.gearPenalty(u),M.armorPenalty(u)),
+      ...autour(competence,m=>skillValue(m,"martial",ARMURE)),pieces,facteur:fr(facteur),efface_max:fr(facteur*competence)}
+  };
+  // La roue : du haut, dans le sens des aiguilles d'une montre, Intelligence, Puissance magique, mana, Volonté (elle le
+  // recharge), Charisme, Magie en armure (à côté de l'Intelligence : toutes deux comptent dans la réussite d'un sort).
+  const axe=(cle,icone,nom)=>({cle,icone,nom,valeur:vue[cle].valeur,moy:vue[cle].moy,med:vue[cle].med,
+    rang:vue[cle].compagnie?.rang??null,sur:vue[cle].compagnie?.sur??null,premier:Boolean(vue[cle].compagnie?.premier)});
+  vue.roue=FICHE_VIEW.ficheRoue([axe("intelligence","intelligence","Intelligence"),axe("pm","puissance","Puissance magique"),
+    axe("mana","mana","Mana"),axe("volonte","volonte","Volonté"),axe("charisme","charisme","Charisme"),axe("armure","armure","Magie en armure")]);
+  return vue;
 }
 
 // ---- Mesures, cuir, cadre ----

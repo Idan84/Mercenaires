@@ -124,7 +124,7 @@ assert.deepEqual(seul.affiches.map(t=>t.id),tags.tagsOf(roster[3],{members,stewa
 // ---- Les tags de consolation (Idan, 2026-11-24 : « Ceux qui ont aucun tag en gagnent un au hasard parmi ces 8 ! ») ----
 {
   const noms=reference.tagConsolation.rows.map(r=>r.nom);
-  assert.deepEqual(noms,["Mercenaire intérimaire","Stagiaire de première ligne","Éponges à flèches","Porte-torches",
+  assert.deepEqual(noms,["Mercenaire intérimaire","Stagiaire de 1re ligne","Éponges à flèches","Porte-torches",
     "Piétaille à usage unique","Engrais de champ de bataille","Chair à canon","Prime de retour très incertaine"]);
   // Un atelier où personne n'a de tag : chacun reçoit un tag de consolation, tiré une fois et gardé sur lui.
   const vide=createCompanyTags({reference,workshop:{tags:[{id:"x",nom:"Inaccessible",parents:[]}],tests:[{id:"t",nom:"Jamais",calcul:"faux",non:["x"]}]},

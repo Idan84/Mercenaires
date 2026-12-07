@@ -772,7 +772,8 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
       dégâts).
     - Le camp : les Bains chauds, s'ils ne sont pas au maximum (le mana de plus par jour et par niveau, sur sa réserve).
     - Validé par Idan : **sans aucun sort connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure) ; ôter
-      une pièce d'armure se dit avec son prix : « mais moins protégé ».
+      une pièce d'armure se dit avec son prix : « mais moins protégé » ; ce sont **les conseils de l'intendant** (« Les
+      conseils de » et son prénom) : **pas d'intendant, pas de conseils** (comme les tags).
 - Pré-maquette : les écoles et le grimoire restent à dessiner.
 
 ## Architecture d'un sort

@@ -748,11 +748,20 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     de mana, Volonté, Charisme, Magie en armure) ; du centre au bord, du dernier au 1er rang ; seuls les membres
     au-dessus de 1 sont classés (à 1 : « — », le point au centre) ; un pointillé pour le milieu de la compagnie.
     Dessous, son point fort et son point faible (son meilleur et son moins bon rang).
-  - **Ce que chacune lui apporte** : une ligne par carac, une phrase simple (« ses sorts réussissent plus souvent », « son
-    mana revient plus vite au camp »…), sa barre (ce qui vient de lui en brun, ce que son équipement ajoute en or, ce
-    qu'il retire en rouge) et chaque objet avec son apport. Les chiffres en gros de la bande ne sont pas répétés.
+  - **Ce que chacune lui apporte** : une ligne par carac, sa barre (ce qui vient de lui en brun, ce que son équipement
+    ajoute en or, ce qu'il retire en rouge), chaque objet avec son apport, et une phrase courte (« C'est long pour rien »),
+    seulement ce qui touche sa magie (la Volonté le protège aussi des sorts mentaux : « c'est sa défense pas sa magie ») :
+    Puissance magique « Augmente la puissance de ses sorts. » ; Intelligence « Augmente la réussite de ses sorts. Accélère
+    son apprentissage à l'École de magie. » ; Magie en armure « Réduit la gêne de son armure. » ; Réserve de mana « Permet
+    de lancer plus de sorts. » ; Volonté « Accélère la récupération du mana. Renforce ses sorts mentaux. » (Peur, Choc
+    psychique, Brouillage mental) ; Charisme « Maintient ses invocations plus longtemps. Renforce ses morts relevés. ».
+    Les chiffres en gros de la bande ne sont pas répétés.
   - **Pour le faire progresser** : trois conseils au plus, calculés pour chaque mercenaire, avec un résultat quand il y en
-    a un ; rien à conseiller : la partie disparaît.
+    a un, au même format court (« Sans sa cotte de mailles : +30 en réussite, mais moins protégé. », « De bonne facture :
+    −20 au lieu de −30. », « Magie en armure à 60 : plus aucune gêne. », « Bague de mana, Bâton court. », « Entraînement au
+    Sauna. », « Bains chauds : +2 mana par jour, par niveau. ») ; rien à conseiller : la partie disparaît. Tout vient des
+    données (objets, salles, armures, qualités, bâtiments) : un nouvel objet ou une nouvelle salle y entre tout seul ; les
+    modèles de phrases sont dans la bible.
     - En armure, si une pièce gêne encore : le gain sans chaque pièce (recalculé avec sa compétence) ; la qualité au-dessus
       (pour un casque, le tier au-dessus) ; la valeur de Magie en armure qui effacerait tout, et qu'elle progresse à chaque
       sort raté en armure.

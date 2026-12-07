@@ -293,8 +293,8 @@ const magieCss=data.rendus["m-stats"].css;
 assert.match(magieHtml,/<input type="checkbox" id="details" class="bascule">/);
 assert.match(magieHtml,/<div class="mentales">(?:<div class="carac carac--\w+">[\s\S]*?<\/div>){3}<label class="poignee" for="details"><span class="p-ouvrir">Détails<\/span><span class="p-fermer">Fermer<\/span><\/label><\/div>/);
 assert.match(magieHtml,/<div class="barre-or"><\/div>/);
-assert.match(magieCss,/\.barre-or\{[^}]*height:30px;[^}]*border-image:url\("assets\/kit\/bordures\/barre\.webp"\) 0 31 fill \/ 0 15px round/);
-assert.match(magieCss,/\.coulisse\{[^}]*height:48px;[^}]*transition:height/);
+assert.match(magieCss,/\.barre-or\{[^}]*height:15px;[^}]*border-image:url\("assets\/kit\/bordures\/barre\.webp"\) 0 31 fill \/ 0 8px round/);
+assert.match(magieCss,/\.coulisse\{[^}]*height:33px;[^}]*transition:height/);
 // Le tiroir a le parchemin de la page, sa texture multipliée comme elle (styles.css, .fc-papier).
 assert.match(magieCss,/\.tiroir\{[^}]*background-blend-mode:normal,multiply,normal\}/);
 assert.match(read("prototype-web/styles.css"),/\.fc-papier\{[^}]*papier-froisse\.webp"\) center\/320px,#eadcbc;\s*background-blend-mode:normal,multiply,normal\}/);

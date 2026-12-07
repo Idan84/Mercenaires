@@ -740,40 +740,33 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   kit ; le bouton (« Détails », « Fermer ») la fait descendre jusqu'en bas du parchemin et découvre le tiroir, sur le même
   parchemin que la page, qui recouvre ce qu'il y a dessous. Fermé par défaut ; il reste ouvert ou fermé d'une fiche à
   l'autre.
-- **Le contenu du tiroir** (Idan, 2026-12-07 ; contenu v3, sa mise en page viendra de Chatty, le jeu montre encore la
-  première proposition). « On ne donne pas de formules, on explique éventuellement en quoi ça aide. Ou alors, on donne un
-  résultat » ; « réfléchis à ce qu'un joueur veut voir et comprendre ». À gauche on situe, à droite on explique (« pas
-  forcément 50/50 ») :
-  - **Où il se situe** (l'idée de Chatty) : la roue des rangs, six axes (Intelligence en haut, Puissance magique, Réserve
-    de mana, Volonté, Charisme, Magie en armure) ; du centre au bord, du dernier au 1er rang ; seuls les membres
-    au-dessus de 1 sont classés (à 1 : « — », le point au centre) ; un pointillé pour le milieu de la compagnie.
-    Dessous, son point fort et son point faible (son meilleur et son moins bon rang).
-  - **Ce que chacune lui apporte** : une ligne par carac, sa barre (ce qui vient de lui en brun, ce que son équipement
-    ajoute en or, ce qu'il retire en rouge), chaque objet avec son apport, et une phrase courte (« C'est long pour rien »),
-    seulement ce qui touche sa magie (la Volonté le protège aussi des sorts mentaux : « c'est sa défense pas sa magie ») :
-    Puissance magique « Augmente la puissance de ses sorts. » ; Intelligence « Augmente la réussite de ses sorts. Accélère
-    son apprentissage à l'École de magie. » ; Magie en armure « Réduit la gêne de son armure. » ; Réserve de mana « Permet
-    de lancer plus de sorts. » ; Volonté « Accélère la récupération du mana. Renforce ses sorts mentaux. » (Peur, Choc
-    psychique, Brouillage mental) ; Charisme « Maintient ses invocations plus longtemps. Renforce ses morts relevés. ».
-    Les chiffres en gros de la bande ne sont pas répétés.
-  - **Pour le faire progresser** : trois conseils au plus, calculés pour chaque mercenaire, avec un résultat quand il y en
-    a un, au même format court (« Sans sa cotte de mailles : +30 en réussite, mais moins protégé. », « De bonne facture :
-    −20 au lieu de −30. », « Magie en armure à 60 : plus aucune gêne. », « Bague de mana, Bâton court. », « Entraînement au
-    Sauna. », « Bains chauds : +2 mana par jour, par niveau. ») ; rien à conseiller : la partie disparaît. Tout vient des
-    données (objets, salles, armures, qualités, bâtiments) : un nouvel objet ou une nouvelle salle y entre tout seul ; les
-    modèles de phrases sont dans la bible.
-    - En armure, si une pièce gêne encore : le gain sans chaque pièce (recalculé avec sa compétence) ; la qualité au-dessus
-      (pour un casque, le tier au-dessus) ; la valeur de Magie en armure qui effacerait tout, et qu'elle progresse à chaque
-      sort raté en armure.
-    - Son point faible : les objets qui l'augmentent (sauf ceux qu'il porte ; à l'intendance s'il y en a) ; la salle qui
-      l'entraîne (le Sauna, pour la Réserve) ; comment elle progresse en mission (Puissance magique : chaque sort réussi ;
-      Réserve : le mana dépensé ; Volonté : les sorts ennemis résistés et les tests de Courage ; Charisme : les
-      adversaires mis hors combat). L'Intelligence n'a pas ce conseil (elle progresse quand il choisit le pire type de
-      dégâts).
-    - Le camp : les Bains chauds, s'ils ne sont pas au maximum (le mana de plus par jour et par niveau, sur sa réserve).
-    - Validé par Idan : **sans aucun sort connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure) ; ôter
-      une pièce d'armure se dit avec son prix : « mais moins protégé » ; ce sont **les conseils de l'intendant** (« Les
-      conseils de » et son prénom) : **pas d'intendant, pas de conseils** (comme les tags).
+- **Le contenu du tiroir** (Idan, 2026-12-07 ; maquette v6 validée, sa mise en page viendra de Chatty ; le jeu montre
+  encore la première proposition). « On ne donne pas de formules, on explique éventuellement en quoi ça aide. Ou alors, on
+  donne un résultat » ; « réfléchis à ce qu'un joueur veut voir et comprendre » ; phrases courtes (« C'est long pour
+  rien »). À gauche on situe, à droite on explique (« pas forcément 50/50 ») :
+  - **Dans la compagnie** (l'idée de Chatty) : la roue des rangs, cinq axes (Intelligence en haut, Puissance magique,
+    Réserve de mana, Volonté, Charisme ; pas Magie en armure : presque tous à 1) ; du centre au bord, du dernier au 1er
+    rang ; seuls les membres au-dessus de 1 sont classés ; un pointillé pour le milieu de la compagnie. Au survol d'un rang :
+    les trois premiers de la compagnie. Ni légende, ni point fort / point faible.
+  - **Rôle des caractéristiques** : une ligne par carac (les six), sans sa valeur (la bande la montre) ni jauge : sa
+    progression sur 30 jours (« — » : rien), chaque objet qui joue (son icône et ce qu'il apporte, en or ; en rouge s'il
+    retire ; au survol, ses stats en %), et une phrase courte, seulement ce qui touche sa magie (la Volonté le protège aussi
+    des sorts mentaux : « c'est sa défense pas sa magie ») : Puissance magique « Augmente la puissance de ses sorts. » ;
+    Intelligence « Augmente la réussite de ses sorts. Accélère son apprentissage à l'École de magie. » ; Magie en armure
+    « Réduit la gêne de son armure. » ; Réserve de mana « Permet de lancer plus de sorts. » ; Volonté « Accélère la
+    récupération du mana. Renforce ses sorts mentaux. » (Peur, Choc psychique, Brouillage mental) ; Charisme « Maintient
+    ses invocations plus longtemps. Renforce ses morts relevés. ».
+  - **Les conseils de** (le prénom de l'intendant) : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
+    connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure). Recalculés pour chaque mercenaire à partir
+    des données (objets, salles, armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles
+    de phrases sont dans la bible. Phrases courtes, un résultat quand il y en a un :
+    - En armure, si une pièce gêne encore : « Sans sa cotte de mailles : +30 en réussite, mais moins protégé. » (le gain
+      recalculé avec sa compétence) ; « De bonne facture : −20 au lieu de −30. » (la qualité au-dessus ; un casque : le
+      tier au-dessus) ; « Magie en armure à 60 : plus aucune gêne. ».
+    - Son point faible (son moins bon rang) : les objets qui l'augmentent, **seulement ceux qu'on peut avoir** (« À
+      l'intendance : Bague de mana. », « Chez le marchand : Bâton court. ») ; la salle qui l'entraîne, si elle est
+      construite (« Entraînement au Sauna. »).
+    - Les Bains chauds ne sont pas un conseil de sa fiche : ils iront chez l'intendant, au camp.
 - Pré-maquette : les écoles et le grimoire restent à dessiner.
 
 ## Architecture d'un sort

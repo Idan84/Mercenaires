@@ -740,18 +740,30 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   kit ; le bouton (« Détails », « Fermer ») la fait descendre jusqu'en bas du parchemin et découvre le tiroir, sur le même
   parchemin que la page, qui recouvre ce qu'il y a dessous. Fermé par défaut ; il reste ouvert ou fermé d'une fiche à
   l'autre.
-- **Le tiroir** (proposition, son contenu se reprend ensuite ; « à gauche on situe, à droite on explique » ; « pas forcément 50/50 » : 40 / 60) :
-  - **à gauche, la roue** (« comme pour les écoles de magie ») : six axes de 0 à 100, du haut dans le sens des aiguilles
-    Intelligence, Puissance magique, mana (la Réserve), Volonté, Charisme, Magie en armure ; sa surface, la moyenne et la
-    médiane des **autres** mercenaires (sans les membres à 1 : « ça fausse la lecture sinon » ; tous à 1 : 1) ; à chaque
-    sommet, son icône, sa valeur et son rang dans la compagnie ;
-  - **à droite, d'où viennent ses chiffres**, en quatre parties : **ses sorts** (la réussite : la moyenne de sa maîtrise
-    de l'école et de son Intelligence ; les effets : × 2 × PM / 100), **son mana** (la Réserve, la Volonté ; chaque jour
-    au camp, la base, la part de la Volonté et les Bains chauds), **en armure** (les entraves pièce par pièce : armure,
-    bouclier tenu, casque ; ce que sa compétence efface ; ce qui reste sur chaque sort), **ses invocations** (le maintien :
-    la moyenne de sa maîtrise et de son Charisme ; un mort relevé garde (maîtrise + Charisme) / 2 % de ses valeurs).
-    Chaque valeur montre la séparation (« les détails de l'équipement qui influent ») : sa base en brun, ce que son
-    équipement ajoute en or, ce qu'il retire en rouge, et chaque objet avec son apport.
+- **Le contenu du tiroir** (Idan, 2026-12-07 ; contenu v3, sa mise en page viendra de Chatty, le jeu montre encore la
+  première proposition). « On ne donne pas de formules, on explique éventuellement en quoi ça aide. Ou alors, on donne un
+  résultat » ; « réfléchis à ce qu'un joueur veut voir et comprendre ». À gauche on situe, à droite on explique (« pas
+  forcément 50/50 ») :
+  - **Où il se situe** (l'idée de Chatty) : la roue des rangs, six axes (Intelligence en haut, Puissance magique, Réserve
+    de mana, Volonté, Charisme, Magie en armure) ; du centre au bord, du dernier au 1er rang ; seuls les membres
+    au-dessus de 1 sont classés (à 1 : « — », le point au centre) ; un pointillé pour le milieu de la compagnie.
+    Dessous, son point fort et son point faible (son meilleur et son moins bon rang).
+  - **Ce que chacune lui apporte** : une ligne par carac, une phrase simple (« ses sorts réussissent plus souvent », « son
+    mana revient plus vite au camp »…), sa barre (ce qui vient de lui en brun, ce que son équipement ajoute en or, ce
+    qu'il retire en rouge) et chaque objet avec son apport. Les chiffres en gros de la bande ne sont pas répétés.
+  - **Pour le faire progresser** : trois conseils au plus, calculés pour chaque mercenaire, avec un résultat quand il y en
+    a un ; rien à conseiller : la partie disparaît.
+    - En armure, si une pièce gêne encore : le gain sans chaque pièce (recalculé avec sa compétence) ; la qualité au-dessus
+      (pour un casque, le tier au-dessus) ; la valeur de Magie en armure qui effacerait tout, et qu'elle progresse à chaque
+      sort raté en armure.
+    - Son point faible : les objets qui l'augmentent (sauf ceux qu'il porte ; à l'intendance s'il y en a) ; la salle qui
+      l'entraîne (le Sauna, pour la Réserve) ; comment elle progresse en mission (Puissance magique : chaque sort réussi ;
+      Réserve : le mana dépensé ; Volonté : les sorts ennemis résistés et les tests de Courage ; Charisme : les
+      adversaires mis hors combat). L'Intelligence n'a pas ce conseil (elle progresse quand il choisit le pire type de
+      dégâts).
+    - Le camp : les Bains chauds, s'ils ne sont pas au maximum (le mana de plus par jour et par niveau, sur sa réserve).
+    - Validé par Idan : **sans aucun sort connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure) ; ôter
+      une pièce d'armure se dit avec son prix : « mais moins protégé ».
 - Pré-maquette : les écoles et le grimoire restent à dessiner.
 
 ## Architecture d'un sort

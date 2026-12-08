@@ -90,6 +90,9 @@ function ficheFaits(c){
     nom:c.name,prenom:c.firstName||c.name,sexe:isFemale(c)?"femme":"homme",
     peuple:c.people||"",culture:c.culture||"",
     couleur_culture:(ref.cultureColors?.rows||[]).find(r=>r.nom===c.culture)?.couleur||"",
+    // Un cuir clair (le kit des Grandes cités, nom « or » : data/reference/culture-kits.json) : les textes posés sur le cuir
+    // passent à l'encre et à l'or, comme sur la fiche au survol (Idan, 2026-12-08 : « les tons inversés »).
+    cuir_clair:(ref.cultureKits?.rows||[]).find(r=>r.culture===c.culture)?.fiche?.nom==="or",
     ascendance:c.ascendance||"",ascendance_niveau:c.ascendance?(c.ascendanceLevelName||""):"",
     titre:typeof characterTitle==="function"?characterTitle(c)?.name||"":"",
     phrase_origine:profileOriginLine(c,captain),phrase_ascendance:profileAncestryLine(c),
@@ -244,13 +247,16 @@ function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
   const changes=P&&day!=null?P.changes(c,day,30):[];
   const delta=nom=>Math.round(changes.find(x=>x.name===nom)?.delta||0);
   const engine=typeof combatEngine==="function"?combatEngine():null;
+  // Chaque objet dans sa case, avec le cadre de son tier, comme dans « En bref ».
   const objet=(item,valeur,effet,malus=false)=>({nom:item.name,src:(typeof equipmentArt==="function"&&equipmentArt(item))||"",
-    qualite:item.qualityName||"",tier:item.tier?`T${item.tier}`:"",valeur,effet,malus});
+    cadre:FICHE_VIEW.cadreTier(item.tier),qualite:item.qualityName||"",tier:item.tier?`T${item.tier}`:"",valeur,effet,malus});
+  // Un objet qui retire (le malus d'un casque) : en rouge, comme les entraves.
   const objets=nom=>(engine?.gearBonuses?.(u,nom)||[]).filter(x=>Math.round(x.bonus)).map(x=>objet(x.item,signe(Math.round(x.bonus)),
-    x.points!=null?`${x.points>0?"+":"−"}${Math.abs(x.points)} points de ${nom}`:`${x.percent>0?"+":"−"}${Math.abs(x.percent)} % de ${nom}`));
+    x.points!=null?`${x.points>0?"+":"−"}${Math.abs(x.points)} points de ${nom}`:`${x.percent>0?"+":"−"}${Math.abs(x.percent)} % de ${nom}`,
+    Math.round(x.bonus)<0));
   const pieces=M.gearPenaltyLines?.(u)||[];
   const lignes=FICHE_TIROIR_AXES.map(([cle,nom])=>({cle,nom,progres:delta(nom)?signe(delta(nom)):"—",zero:!delta(nom),baisse:delta(nom)<0,
-    objets:cle==="armure"?pieces.map(p=>objet(p.item,`−${fr(p.value)} en réussite`,`Gêne ses sorts : −${fr(p.value)} en réussite`,true)):objets(nom)}));
+    objets:cle==="armure"?pieces.map(p=>objet(p.item,`−${fr(p.value)}`,`Gêne ses sorts : −${fr(p.value)} en réussite`,true)):objets(nom)}));
   // Le panneau de gauche, dans le cuir de sa culture (comme la première ligne de la fiche).
   return {roue,lignes,l:Object.fromEntries(lignes.map(x=>[x.cle,x])),cuir:ficheCuir(c.culture,FICHE_VIEW.ROUE_RANGS.panneau),
     conseils:ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces})};
@@ -387,7 +393,8 @@ function ficheCadreProvisoire(G,V){
 const fichePlace=(r,V)=>`left:${r.x-V.x}px;top:${r.y-V.y}px;width:${r.w}px;height:${r.h}px`;
 
 // Le CSS de base de chaque bloc (comme la bible) : les couleurs et polices de la charte, les petites images (étoiles,
-// cœurs) et le parchemin. Dans le jeu, les blocs réagissent à la souris (onglets, flèches, Discuter, bascules).
+// cœurs) et le parchemin. Dans le jeu, les blocs réagissent à la souris (onglets, flèches, Discuter, bascules). Sur un cuir
+// clair (data-cuir, les Grandes cités), le nom en or et le titre à l'encre dans la première ligne, comme la fiche au survol.
 function ficheBaseCss(){
   const img=Object.entries(ficheData()?.images||{}).map(([k,u])=>`--img-${k.replace(/_/g,"-")}:url("${u}")`).join(";");
   return `:host{all:initial;display:block;position:absolute;inset:0;overflow:hidden}
@@ -397,7 +404,9 @@ function ficheBaseCss(){
 font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 .carte *,.carte *::before,.carte *::after{box-sizing:border-box}
 .onglet,.bouton:not(.bouton--off){cursor:pointer}
-.rename-input{width:100%;font:700 80px/1.05 var(--police-texte);color:#2c1b10;background:#eadcbc;border:3px solid #a9814f;border-radius:10px;padding:2px 20px;text-align:center}`;
+.rename-input{width:100%;font:700 80px/1.05 var(--police-texte);color:#2c1b10;background:#eadcbc;border:3px solid #a9814f;border-radius:10px;padding:2px 20px;text-align:center}
+.carte[data-cuir=clair][data-zone=barre] .nom{background:linear-gradient(180deg,#b98a2e 0%,#94681a 55%,#6f4b10 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#94681a;filter:drop-shadow(0 1px 0 rgba(255,250,235,.7))}
+.carte[data-cuir=clair][data-zone=barre] .titre{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#2c1d0c;color:#2c1d0c;filter:drop-shadow(0 1px 0 rgba(255,250,235,.55))}`;
 }
 // Le HTML d'un bloc n'exécute rien : ni script, ni gestionnaire d'événement, ni lien javascript:.
 function ficheNettoie(html){
@@ -415,7 +424,7 @@ function fichePeindre(host,b,vue){
   try{ html=ficheNettoie(Mustache.render(String(r.html),v)); }catch(error){ console.warn("Fiche complète, bloc "+b.id+" :",error); return; }
   const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
   const root=host.attachShadow({mode:"open"});
-  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}</style><div class="carte" style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
+  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
   // Les bascules (set 1 / set 2, 7j / 30j / 3m / 12m) gardent leur choix quand la fiche se redessine ; une case (le tiroir de
   // l'onglet Magie) le garde aussi d'un mercenaire à l'autre (FICHE.cases).
   const choix=FICHE.choix[b.id]||(FICHE.choix[b.id]={});
@@ -454,7 +463,8 @@ function ficheDessiner(c,data,box,dialog){
   const capitaine=c.id===game.campaign?.company?.captainId;
   const blocs=FICHE_VIEW.ficheBlocsVisibles(data.blocs,FICHE.onglet).filter(b=>G.zones[b.zone])
     .filter(b=>b.id.startsWith("volet-")?b.id==="volet-"+FICHE.volet:!((FICHE.volet||capitaine)&&b.id==="v-discuter"));
-  const fond=(cls,r,style="")=>`<div class="fc-fond ${cls}" style="${fichePlace(r,V)}${style?";"+style:""}"></div>`;
+  // Le style d'un fond (le cuir : url("…") entre guillemets) est échappé, sinon ses guillemets coupent l'attribut.
+  const fond=(cls,r,style="")=>`<div class="fc-fond ${cls}" style="${fichePlace(r,V)}${style?";"+esc(style):""}"></div>`;
   const portrait=(cls,r,src)=>`<div class="fc-avatar ${cls}" style="${fichePlace(r,V)}${src?`;background-image:url('${src}')`:""}"></div>`;
   // Le contenu classique (#dialog-content, branché par ui.js et deal-ui.js) ne se recrée pas : on le sort avant de redessiner.
   const classique=$("dialog-content"),pont=FICHE_PONTS[FICHE.onglet]&&game.sheetTab===FICHE_PONTS[FICHE.onglet];

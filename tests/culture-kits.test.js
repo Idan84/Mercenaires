@@ -294,7 +294,7 @@ near(Le.bas.bouton * B, 144, "bouton des Nains esclaves");
 {
   const js = read("prototype-web/screen-ui.js");
   const start = js.indexOf("const HUD_BAR_PIECES=");
-  const hud = new Function("document", "HUD_BARS", "hudKitFor", "hudKitBars", js.slice(start, js.indexOf("// Le nom de la compagnie tient dans sa place", start)) + "return {applyHudBar};");
+  const hud = new Function("document", "HUD_BARS", "hudKitFor", "hudKitBars", "cultureMediaUrl", js.slice(start, js.indexOf("// Le nom de la compagnie tient dans sa place", start)) + "return {applyHudBar};");
   const fakeEl = () => {
     const el = {props: {}, classes: new Set(), layer: {innerHTML: ""}, pieces: {center: {style: {}}, right: {style: {}}}};
     el.style = {setProperty: (k, v) => { el.props[k] = v; }, removeProperty: k => { delete el.props[k]; }};
@@ -307,7 +307,9 @@ near(Le.bas.bouton * B, 144, "bouton des Nains esclaves");
   const play = {attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }};
   const doc = {documentElement: {style: {setProperty: (k, v) => { rootProps[k] = v; }, removeProperty: k => { delete rootProps[k]; }}},
     querySelector: sel => ({".game-top-bar": topBar, ".game-bottom-bar": bottomBar, ".hud-ornament": ornament, ".hud-play-img": play})[sel] || null};
-  const ui = hud(doc, HUD_BARS, forKit, kitUi.hudKitBars);
+  let deposees = [];
+  const mediaUrl = (culture, kind) => deposees.includes(culture) ? `/media/${culture}/${kind}.png` : null;
+  const ui = hud(doc, HUD_BARS, forKit, kitUi.hudKitBars, mediaUrl);
   ui.applyHudBar("elfes-noirs");
   assert.ok(topBar.classes.has("has-kit") && bottomBar.classes.has("has-kit") && !topBar.classes.has("has-art") && !bottomBar.classes.has("has-ornament"));
   assert.deepEqual([topBar.layer.innerHTML, bottomBar.layer.innerHTML], [L.piecesHaut, L.piecesBas]);
@@ -325,6 +327,15 @@ near(Le.bas.bouton * B, 144, "bouton des Nains esclaves");
   assert.ok(topBar.classes.has("has-art") && !topBar.classes.has("has-kit") && !bottomBar.classes.has("has-kit") && !topBar.classes.has("is-dore"));
   assert.ok(!("--hud-inactifs" in bottomBar.props));
   assert.deepEqual([topBar.layer.innerHTML, play.attrs.src, rootProps["--ht-gauche"], rootProps["--bb-bouton-dx"]], ["", "assets/hud/next.webp", undefined, undefined]);
+  // Les barres de l'Atelier (Barre_haut.png, Barre_bas.png) : sans les pièces du kit, mais dorées sur une culture au cuir
+  // clair (les Grandes cités), comme ses barres du kit.
+  deposees = ["elfes-des-grandes-cites", "elfes-noirs"];
+  ui.applyHudBar("elfes-des-grandes-cites");
+  assert.ok(!topBar.classes.has("has-kit") && topBar.classes.has("is-dore") && bottomBar.classes.has("is-dore"));
+  assert.equal(bottomBar.props["--hud-inactifs"], "0.5");
+  ui.applyHudBar("elfes-noirs");
+  assert.ok(!topBar.classes.has("has-kit") && !topBar.classes.has("is-dore") && !bottomBar.classes.has("is-dore"));
+  assert.ok(!("--hud-inactifs" in bottomBar.props));
 }
 const html2 = read("prototype-web/index.html");
 assert.equal((html2.match(/<div class="hud-kit" aria-hidden="true"><\/div>/g) || []).length, 2, "une couche du kit dans chaque barre");

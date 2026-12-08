@@ -748,17 +748,22 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     Réserve de mana, Volonté, Charisme, Magie en armure : les nains la commencent à 2D6, et elle monte chez les vétérans,
     à chaque sort raté en armure) ; du centre au bord, du dernier au 1er
     rang ; seuls les membres au-dessus de 1 sont classés (à 1 : « — », le point au centre) ; un pointillé pour le milieu de
-    la compagnie, et sa légende (son prénom, « Milieu de la compagnie ») ; au survol d'un rang : les trois premiers de la
-    compagnie. Le panneau est dans le cuir de sa culture, comme la première ligne de la fiche.
-  - **Caractéristiques** : un tableau, une ligne par carac (les six), sans sa valeur (la bande la montre) ni jauge ; deux
-    colonnes, « 30 jours » (sa progression ; « — » : rien) et « Équipement » (chaque objet qui joue : son icône et ce qu'il
-    apporte ; une pièce d'armure qui gêne, en rouge ; au survol, ses stats) ; et une phrase courte, seulement ce qui touche
+    la compagnie, sans légende (« On comprend et elle prend de la place ») ; au survol d'un rang : les trois premiers de
+    la compagnie. Un encart dans le cuir de sa culture, comme la première ligne de la fiche, avec de l'air autour (« C'est
+    un encart ») ; le titre centré, dans la police du nom ; le rang en gros et en gras, le reste plus petit.
+  - **Le rôle des caractéristiques** : un tableau sans titre (« ça n'apporte rien »), une ligne par carac (les six), sans
+    sa valeur (la bande la montre) ni jauge ; la première colonne fixe, étroite, des lignes hautes (« on fait respirer en
+    hauteur »), une sur deux opacifiée à 10 % ; deux colonnes, « Evo. 30j » (sa progression ; « — » : rien) et
+    « Équipement » (chaque objet qui joue, dans sa case avec le cadre de son tier comme dans « En bref », plus petite
+    quand il y en a plusieurs, et ce qu'il apporte ; ce qui retire, une pièce d'armure qui gêne ou le malus d'un casque, en
+    rouge ; au survol, ses stats) ; et une phrase courte, seulement ce qui touche
     sa magie (la Volonté le protège aussi des sorts mentaux : « c'est sa défense pas sa magie ») : Puissance magique
     « Renforce ses sorts. » ; Intelligence « Réussit mieux ses sorts et apprend plus vite à l'École de magie. » ; Magie en
     armure « Réduit la gêne de son armure. » ; Réserve de mana « Permet de lancer plus de sorts. » ; Volonté « Récupère son
     mana plus vite et renforce ses sorts mentaux. » (Peur, Choc psychique, Brouillage mental) ; Charisme « Prolonge ses
     invocations et renforce ses morts relevés. ».
-  - **Les conseils de** (le prénom de l'intendant) : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
+  - **Les conseils de** (le prénom de l'intendant), à droite du tableau, dans un encart capitaine pour qu'ils ressortent
+    (la baguette du bouton capitaine sur son velours brun) : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
     connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure). Recalculés pour chaque mercenaire à partir
     des données (objets, salles, armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles
     de phrases sont dans la bible. Phrases courtes, un résultat quand il y en a un :
@@ -770,6 +775,9 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
       construite qui l'entraîne (Entraînement : le Sauna pour la Réserve, la salle généraliste de l'École pour la
       Puissance magique). Rien de tout cela : pas de carte.
     - Les Bains chauds ne sont pas un conseil de sa fiche : ils iront chez l'intendant, au camp.
+  - La mise en page (Idan, 2026-12-08 : « Marge et padding partout. Les choses doivent respirer ») : sur un cuir clair
+    (les Grandes cités), l'encart passe à l'encre et à l'or, comme le nom. Les cases d'objets ne prennent pas la taille de
+    « En bref » (128 px de la toile) : six lignes de 128 px ne tiennent pas dans le tiroir (631 px de haut) ; 72 px.
 - Pré-maquette : les écoles et le grimoire restent à dessiner.
 
 ## Architecture d'un sort

@@ -59,10 +59,13 @@ mesure ; seulement ce qui existe dans le jeu ; rien de ce qui relève de l'équi
 - **Soutien** → Enchantements, Dégâts élémentaires (Brûlant, Glaçant, Foudroyant), Discrétion, Récupération de mana, Purges.
 - **Protection** → Protection élémentaire (Contre le feu, Contre le froid, Contre la foudre), Protection à distance.
 - **Entrave** → Immobilisation, Affaiblissement, Démoralisateur, Anti-magie, Anti-soins.
-- **Contrôle du terrain**, **Commandement**, **Éclaireur**.
+- **Contrôle du terrain**, **Commandement**, **Éclaireur**, **Mobilité**, **Invocation**.
 - **Magie** → les 9 écoles.
 - **Animal** → les familles qui ont des animaux, puis leurs animaux.
 - **Régénération**, **Vol**.
+
+Chaque sort a au moins un rôle (spells.json, `tags`) : une seule source pour l'intendant et pour le type du sort dans le
+grimoire de la fiche (Idan, 2026-12-08 : « je veux qu'on ait qu'une seule source de vérité ! »).
 
 ## 3 — Les listes viennent des données
 
@@ -116,14 +119,16 @@ constats, mis en phrases.
 - **Soin** : il connaît un sort qui soigne quelqu'un (Soin rapide, Soin profond, Régénération, Soin de masse, Lien de vie,
   Eau guérissante, Cautérisation). Classement : chance de réussite × soin moyen de son meilleur sort de soin (les calculs
   de l'aperçu des sorts). **De zone**, **Dans la durée** : d'après le sort.
-- **Soutien** : un sort lancé sur un allié pour l'aider sans le soigner (pas ceux qui ne visent que le lanceur :
-  Célérité, Siphon d'âme, Pacte de sang), ou un objet à aura (le fouet). Classement : la somme des chances de réussite
+- **Soutien** : un sort lancé sur un allié pour l'aider sans le soigner, ou sur le lanceur seul (Célérité, Drain de vie,
+  Pacte de sang : Idan, 2026-12-08, « Renforcement -> C'est soutien » ; Siphon d'âme reste une Entrave), ou un objet à
+  aura (le fouet). Classement : la somme des chances de réussite
   de ses sorts de soutien (un objet : 100 %). **Enchantements** (bonus de caractéristique sur un allié, dont Frénésie,
   Crachat de venin, Soutien illusoire, Courage de masse), **Dégâts élémentaires** → Brûlant (Arme enflammée, Torche
   vivante), Glaçant (Arme de glace), Foudroyant (Arme électrique), **Discrétion** (Avancée cachée), **Récupération de
   mana** (Source vive), **Purges** (Purge, Délivrance).
 - **Protection** : un sort qui protège un allié ou lui-même (Armure de feu, Armure de froid, Peau d'écailles, Champ de
-  protection, Peau de pierre — qui donne aussi Enchantements), ou sa **solidité** au-dessus de la médiane : le nombre de
+  protection, Peau de pierre — qui donne aussi Enchantements ; Création de double, qui détourne les coups : Idan,
+  2026-12-08, « Doubles : Protection »), ou sa **solidité** au-dessus de la médiane : le nombre de
   coups moyens qu'il encaisse (PV, esquive, bouclier, armure, avec les calculs du combat). Classement : sa meilleure
   place entre sa solidité et ses sorts. **Protection élémentaire** → Contre le feu, Contre le froid, Contre la foudre :
   un sort (croisé : l'Armure de froid protège du feu, l'Armure de feu du froid, la Peau d'écailles des trois) ou sa
@@ -136,6 +141,10 @@ constats, mis en phrases.
 - **Contrôle du terrain** : les sorts qui changent le terrain ou déplacent (Flaque de magma, Mur de flammes, Brouillard,
   Bourbier, Blizzard, Tempête, Onde de choc, Déplacement, Attraction, Projection). Ni les armes d'hast ni Création de
   double.
+- **Mobilité** : un sort qui déplace le lanceur lui-même (Bond : Idan, 2026-12-08, « Bond : Mobilité »).
+- **Invocation** : un sort qui invoque (les huit invocations) ; chacune a aussi le rôle de ce qu'elle fait (les loups :
+  Dégâts ; le Corbeau : Éclaireur ; Idan, 2026-12-08 : « Invocation, c'est forcément deux catégories en fonction de ce
+  que fait l'invocation »).
 - **Commandement**, sur ses troupes seulement : le grade (capitaine, officiers), les sorts Courage de masse et Soutien
   illusoire, un objet à aura (le fouet) ; sinon son aura d'officier (17,5 % du Courage + 12,5 % du Charisme, la formule
   du lieutenant) au-dessus de la médiane. Peur et Désespoir n'en donnent pas.

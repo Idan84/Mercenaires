@@ -1791,7 +1791,9 @@
       "cadre": "spells/foudre/cadre.webp",
       "icone": "spells/foudre/celerity.webp",
       "illustration": "spells/foudre/celerity-large.webp",
-      "tags": []
+      "tags": [
+        "role/soutien"
+      ]
     },
     {
       "nom": "Étincelle",
@@ -2184,7 +2186,9 @@
       "mana_diviseur_maitrise": 300,
       "description": "Le lanceur se propulse sur une case libre à 2 à 4 cases, par-dessus tout, sans attaque d’opportunité ; ce n’est pas un déplacement. Action rapide.",
       "cadre": "spells/telekinesie/cadre.webp",
-      "tags": []
+      "tags": [
+        "role/mobilite"
+      ]
     },
     {
       "nom": "Écrasement",
@@ -2495,7 +2499,9 @@
       "critique": false,
       "mana_diviseur_maitrise": 300,
       "cadre": "spells/illusion/cadre.webp",
-      "tags": []
+      "tags": [
+        "role/protection"
+      ]
     },
     {
       "nom": "Sommeil",
@@ -2657,6 +2663,7 @@
       "invocation_de": null,
       "invocation_pas_maitrise": null,
       "tags": [
+        "role/invocation",
         "role/degats"
       ]
     },
@@ -2724,7 +2731,9 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
-      "tags": []
+      "tags": [
+        "role/soutien"
+      ]
     },
     {
       "nom": "Flèche de mort",
@@ -2989,6 +2998,7 @@
       "icone": "spells/necromancie/bone_army.webp",
       "illustration": "spells/necromancie/bone_army-large.webp",
       "tags": [
+        "role/invocation",
         "role/degats"
       ]
     },
@@ -3041,7 +3051,9 @@
       "cadre": "spells/necromancie/cadre.webp",
       "icone": "spells/necromancie/blood_pact.webp",
       "illustration": "spells/necromancie/blood_pact-large.webp",
-      "tags": []
+      "tags": [
+        "role/soutien"
+      ]
     },
     {
       "nom": "Corbeau",
@@ -3064,6 +3076,7 @@
       "invocation_pas_maitrise": null,
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
+        "role/invocation",
         "role/eclaireur"
       ]
     },
@@ -3140,6 +3153,7 @@
       "invocation_pas_maitrise": 50,
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
+        "role/invocation",
         "role/degats"
       ]
     },
@@ -3164,6 +3178,7 @@
       "invocation_pas_maitrise": null,
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
+        "role/invocation",
         "role/degats",
         "role/protection"
       ]
@@ -3189,6 +3204,7 @@
       "invocation_pas_maitrise": null,
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
+        "role/invocation",
         "role/degats"
       ]
     },
@@ -3243,6 +3259,7 @@
       "description": "Invoque 1D4 sangliers autour d'une case libre voisine : rapides, ils chargent fort mais tiennent mal. Un test de Charisme et un entretien chaque tour pour le groupe. Action principale.",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
+        "role/invocation",
         "role/degats",
         "role/degats/charge"
       ]
@@ -3267,6 +3284,7 @@
       "description": "Invoque 1D2 araignées géantes autour d'une case libre voisine : leur morsure empoisonne, et leur toile empêche la cible de se déplacer à sa prochaine activation. Un test de Charisme et un entretien chaque tour pour le groupe. Action principale.",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
+        "role/invocation",
         "role/degats",
         "role/degats/poison",
         "role/entrave",

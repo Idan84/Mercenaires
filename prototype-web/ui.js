@@ -1659,33 +1659,64 @@ const SPELL_EFFECT_LABELS = {soin:"Soins", soin_de_zone:"Soins", soin_sur_duree:
   transfert_pv:"PV donnés", degats_sur_duree:"Dégâts par tour", aura_de_feu:"Dégâts par tour", mur_de_flammes:"Dégâts par brûlure",
   blizzard:"Dégâts par tour", rend_mana:"Mana rendu", malediction:"Dégâts par tour", siphon_mana:"Mana volé", pacte_de_sang:"Mana regagné"};
 const SPELL_MANA_EFFECTS = ["rend_mana", "siphon_mana", "pacte_de_sang"];
-// Ses chiffres pour ce mercenaire, équipement compris ([{label, value}]) : l'infobulle du grimoire et la carte du sort de la
-// fiche complète (Idan, 2026-12-08 : « sa portée et ses dégâts calculés pour le mercenaire »).
+// Ses chiffres pour ce mercenaire, équipement compris ([{cle, label, value, texte}]) : l'infobulle du grimoire et la carte du
+// sort de la fiche complète (Idan, 2026-12-08 : « sa portée et ses dégâts calculés pour le mercenaire »). texte : la valeur
+// telle que la description la cite ({effet} : « 9 à 35 », sans unité).
 function spellFigures(c, row) {
   const magic = typeof magicRules === "function" ? magicRules() : null;
   const unit = {character:c, activeSet:1};
-  const line = (label, value) => ({label, value:String(value)});
+  const line = (cle, label, value, texte = value) => ({cle, label, value:String(value), texte:String(texte)});
   const lines = [];
   if (row?.code && magic) {
     const range = magic.range(unit, row.code), duration = magic.duration(unit, row.code), radius = magic.zoneRadius(unit, row.code);
     const amount = SPELL_EFFECT_LABELS[row.effet] && magic.dice(row.code).count ? magic.effectRange(unit, row.code) : null;
     const bonus = row.bonus_unite ? magic.bonus(unit, row.code) : 0;
-    lines.push(line("Mana", magic.manaCost(unit, row.code)), line("Réussite", `${Math.round(magic.castChance(unit, row.code).p)} %`));
-    if (range > 0) lines.push(line("Portée", `${range} case${range > 1 ? "s" : ""}`));
-    if (amount) lines.push(line(SPELL_EFFECT_LABELS[row.effet], `${amount.min} à ${amount.max} ${SPELL_MANA_EFFECTS.includes(row.effet) ? "mana" : "PV"}`));
+    lines.push(line("mana", "Mana", magic.manaCost(unit, row.code)), line("reussite", "Réussite", `${Math.round(magic.castChance(unit, row.code).p)} %`));
+    if (range > 0) lines.push(line("portee", "Portée", `${range} case${range > 1 ? "s" : ""}`));
+    if (amount) lines.push(line("effet", SPELL_EFFECT_LABELS[row.effet], `${amount.min} à ${amount.max} ${SPELL_MANA_EFFECTS.includes(row.effet) ? "mana" : "PV"}`, `${amount.min} à ${amount.max}`));
     // Désespoir, Brouillage mental : un malus sur la cible (colonne malus) ; le Brouillage retire des % de réussite.
-    if (bonus > 0) lines.push(row.malus || row.effet === "nuee" ? line("Malus", row.effet === "brouillage" ? `−${bonus} % de réussite` : row.bonus_unite === "pourcentage" ? `−${bonus} %` : `−${bonus}`)
-      : line("Bonus", row.bonus_unite === "pourcentage" ? `+${bonus} %` : `+${bonus}`));
-    if (duration > 0) lines.push(line("Durée", `${duration} tour${duration > 1 ? "s" : ""}`));
-    if (radius > 0) lines.push(line("Zone", `${radius} case${radius > 1 ? "s" : ""} autour`));
+    if (bonus > 0) lines.push(row.malus || row.effet === "nuee" ? line("bonus", "Malus", row.effet === "brouillage" ? `−${bonus} % de réussite` : row.bonus_unite === "pourcentage" ? `−${bonus} %` : `−${bonus}`)
+      : line("bonus", "Bonus", row.bonus_unite === "pourcentage" ? `+${bonus} %` : `+${bonus}`));
+    if (duration > 0) lines.push(line("duree", "Durée", `${duration} tour${duration > 1 ? "s" : ""}`));
+    if (radius > 0) lines.push(line("zone", "Zone", `${radius} case${radius > 1 ? "s" : ""} autour`, `${radius} case${radius > 1 ? "s" : ""}`));
   }
   return lines;
+}
+// Les valeurs qu'une description peut citer, entre accolades (Idan, 2026-12-08 : « Invoque 1D6 loups en rouge et ne parle
+// pas de 1 de plus par maîtrise… Soit, c'est fixe, soit c'est une variable qu'on fixe à l'instant où on regarde la
+// fiche ») : ses chiffres (spellFigures, par leur clé), le bonus d'un sort qui en donne sans unité (Armure de feu), la
+// longueur d'un mur, le nombre d'invocations (« 1D6+1 » : les dés, plus ce que sa maîtrise ajoute).
+function spellValues(c, row) {
+  const magic = typeof magicRules === "function" ? magicRules() : null;
+  const values = Object.fromEntries(spellFigures(c, row).map(l => [l.cle, l.texte]));
+  if (!row?.code || !magic) return values;
+  const unit = {character:c, activeSet:1};
+  if (values.bonus == null && row.bonus_base != null) { const b = magic.bonus(unit, row.code); if (b > 0) values.bonus = `+${b}`; }
+  const length = typeof magic.zoneLength === "function" ? magic.zoneLength(unit, row.code) : 0;
+  if (length > 0) values.longueur = `${length} case${length > 1 ? "s" : ""}`;
+  if (row.invocation_nb_des && row.invocation_de) {
+    const step = Number(row.invocation_pas_maitrise) || 0, plus = step > 0 ? Math.floor(magic.mastery(unit, row.code) / step) : 0;
+    values.nombre = `${row.invocation_nb_des}D${row.invocation_de}${plus ? "+" + plus : ""}`;
+  }
+  return values;
+}
+// Sa description pour ce mercenaire : [{t} | {v, cle}] (le texte, et chaque valeur citée), et les clés citées.
+function spellText(c, row) {
+  const values = spellValues(c, row), used = new Set(), parts = [];
+  String(row?.description || "").split(/(\{[a-z_]+\})/).forEach(bout => {
+    const cle = bout.match(/^\{([a-z_]+)\}$/)?.[1];
+    if (cle && values[cle] != null) { parts.push({v:values[cle], cle}); used.add(cle); }
+    else if (bout && parts.at(-1)?.t != null) parts.at(-1).t += bout;
+    else if (bout) parts.push({t:bout});
+  });
+  return {parts, used};
 }
 function spellTip(c, row) {
   if (!row?.code) return "";
   const lines = spellFigures(c, row).map(l => `<div><dt>${esc(l.label)}</dt><dd>${esc(l.value)}</dd></div>`);
+  const text = spellText(c, row).parts.map(p => esc(p.v ?? p.t)).join("");
   return `<span class="sheet-stat-tip spell-tip" role="tooltip"><strong>${esc(row.nom)}</strong><span>${esc(row.ecole)}</span>`
-    + `<em>${esc(row.description || "")}</em>${lines.length ? `<dl>${lines.join("")}</dl>` : ""}</span>`;
+    + `<em>${text}</em>${lines.length ? `<dl>${lines.join("")}</dl>` : ""}</span>`;
 }
 
 // Grimoire : mercenary.spells = [{code, name, school, mastery}] (mastery : niveau du sort, 1 à 100).

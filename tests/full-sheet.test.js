@@ -536,9 +536,24 @@ assert.match(ui,/mana:Math\.round\(Number\(M\.manaCost\(u,row\.code\)\)\|\|0\),n
 // La carte d'un sort (Idan, 2026-12-08 : « Grande image de l'icône du sort ; Barre d'xp du sort ; … sa portée et ses dégâts
 // calculés pour le mercenaire ; Ils maîtrisent également ce sort ») : la grande image ; le niveau et l'XP vers le suivant
 // (la courbe des sorts) ; ses chiffres comme l'infobulle du grimoire ; les autres qui le connaissent, du plus haut niveau.
-assert.match(ui,/grande:row\.icone\?"assets\/"\+row\.icone\.replace\(\/\\\.webp\$\/,"-large\.webp"\):""/);
+assert.match(ui,/grande:row\.illustration\?"assets\/"\+row\.illustration:""/);
 assert.match(ui,/const bas=P\.xpForLevel\(lvl\),haut=P\.xpForLevel\(lvl\+1\)/);
-assert.match(ui,/chiffres:typeof spellFigures==="function"\?spellFigures\(c,row\):\[\]/);
+// La description avec ses valeurs pour lui (Idan, 2026-12-08 : « Invoque 1D6 loups en rouge… une variable qu'on fixe à
+// l'instant où on regarde la fiche ») ; dessous, les chiffres qu'elle ne cite pas.
+assert.match(ui,/const chiffres=typeof spellFigures==="function"\?spellFigures\(c,row\)\.filter\(l=>!used\.has\(l\.cle\)\):\[\];/);
+{
+  const code=read("prototype-web/ui.js"),bout=code.slice(code.indexOf("const SPELL_EFFECT_LABELS"),code.indexOf("// Grimoire : mercenary.spells"));
+  const figures=[{cle:"mana",label:"Mana",value:"21",texte:"21"},{cle:"portee",label:"Portée",value:"1 case",texte:"1 case"}];
+  const magie={range:()=>1,duration:()=>0,zoneRadius:()=>0,zoneLength:()=>0,dice:()=>({count:0}),manaCost:()=>21,castChance:()=>({p:59}),
+    bonus:()=>0,mastery:()=>61,effectRange:()=>({min:0,max:0})};
+  const {spellText}=new Function("esc","magicRules",bout+"\nreturn {spellText};")(x=>String(x),()=>magie);
+  const loups={code:"summon_wolves",effet:"invocation",invocation_nb_des:1,invocation_de:6,invocation_pas_maitrise:50,
+    description:"Invoque {nombre} loups à {portee} {inconnu}."};
+  const t=spellText({},loups);
+  assert.deepEqual(t.parts,[{t:"Invoque "},{v:"1D6+1",cle:"nombre"},{t:" loups à "},{v:"1 case",cle:"portee"},{t:" {inconnu}."}]);
+  assert.deepEqual([...t.used].sort(),["nombre","portee"]);
+  assert.equal(figures.length,2);
+}
 assert.match(ui,/\.filter\(x=>x\.sp\)\.sort\(\(a,b\)=>niveauDe\(b\.sp\)-niveauDe\(a\.sp\)\)/);
 assert.match(read("prototype-web/ui.js"),/function spellTip\(c, row\) \{\n  if \(!row\?\.code\) return "";\n  const lines = spellFigures\(c, row\)/);
 assert.match(ui,/compagnie:FICHE_VIEW\.ficheComparer\(valeur,equipe\.map\(m=>sheetEquippedValue\(m,nom\)\)\)/);

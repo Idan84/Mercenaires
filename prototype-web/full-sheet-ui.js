@@ -220,7 +220,8 @@ function ficheMagie(c){
 // (ficheReflete).
 // La carte d'un sort (Idan, 2026-12-08 : « Grande image de l'icône du sort ; Barre d'xp du sort ; On affiche la
 // description du sort avec sa portée et ses dégâts calculés pour le mercenaire ; Ils maîtrisent également ce sort : les
-// portraits des autres de la compagnie qui le maîtrisent ») : la grande image (la petite s'il n'y en a pas) ; son niveau et
+// portraits des autres de la compagnie qui le maîtrisent ») : la grande image (spells.json, illustration ; la petite à
+// défaut ; sans icône encore, l'icône de l'école : « Tous les sorts vont avoir une icône. Tu peux mettre un placeholder ») ; son niveau et
 // l'XP vers le suivant (la courbe des sorts, game-core/progression.js) ; ses chiffres pour lui, comme l'infobulle du
 // grimoire (spellFigures) ; les autres membres qui le connaissent, du plus haut niveau au plus bas.
 function ficheGrimoires(c,{M,u,equipe}){
@@ -235,6 +236,14 @@ function ficheGrimoires(c,{M,u,equipe}){
     return {niveau:lvl,suivant:lvl+1,dans:Math.round(dans),sur:Math.round(sur),pct:Math.round(Math.min(1,dans/sur)*1000)/10};
   };
   const prenom=m=>typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):m.name;
+  // Sa description avec ses valeurs pour lui (spellText : en rouge sur la carte) ; ses autres chiffres dessous (ceux que la
+  // description ne cite pas : le mana, la réussite…).
+  const texteDe=row=>{
+    const {parts,used}=typeof spellText==="function"?spellText(c,row):{parts:[{t:row.description||""}],used:new Set()};
+    const chiffres=typeof spellFigures==="function"?spellFigures(c,row).filter(l=>!used.has(l.cle)):[];
+    // Pour le rendu : chaque morceau a t et v (vides s'il n'en a pas), sinon Mustache les chercherait plus haut (t : les textes).
+    return {texte:parts.map(p=>({t:p.t||"",v:p.v||""})),chiffres};
+  };
   const autresDe=code=>equipe.filter(m=>m!==c&&m.id!==c.id).map(m=>({m,sp:(Array.isArray(m.spells)?m.spells:[]).find(x=>x.code===code)}))
     .filter(x=>x.sp).sort((a,b)=>niveauDe(b.sp)-niveauDe(a.sp))
     .map(({m,sp})=>({nom:prenom(m),portrait:typeof mercenaryAvatarUrl==="function"?mercenaryAvatarUrl(m,"portrait")||"":"",niveau:Math.floor(niveauDe(sp))}));
@@ -245,10 +254,10 @@ function ficheGrimoires(c,{M,u,equipe}){
     const sorts=siens.filter(x=>x.row.ecole===nom).sort((a,b)=>rows.indexOf(a.row)-rows.indexOf(b.row)).map(({sp,row})=>({
       code:row.code,nom:row.nom,icone:row.icone?"assets/"+row.icone:"",types:FICHE_VIEW.ficheTypesSort(row),
       mana:Math.round(Number(M.manaCost(u,row.code))||0),niveau:Math.floor(niveauDe(sp)),
-      grande:row.icone?"assets/"+row.icone.replace(/\.webp$/,"-large.webp"):"",xp:xpDe(c,{...sp,code:row.code}),
-      description:row.description||"",chiffres:typeof spellFigures==="function"?spellFigures(c,row):[],
-      autres:autresDe(row.code)}));
-    return {cle:FICHE_VIEW.ficheSlug(nom),nom,titre:FICHE_VIEW.ficheEcoleDe(nom),valeur,
+      grande:row.illustration?"assets/"+row.illustration:"",xp:xpDe(c,{...sp,code:row.code}),
+      action:row.action==="rapide"?"Action rapide":row.action==="principale"?"Action principale":"",
+      ...texteDe(row),autres:autresDe(row.code)}));
+    return {cle:FICHE_VIEW.ficheSlug(nom),nom,titre:FICHE_VIEW.ficheEcoleDe(nom),valeur,picto:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
       compagnie:FICHE_VIEW.ficheComparer(valeur,equipe.map(m=>sheetEquippedValue(m,nom))),sorts};
   });
   return {ecoles,multi:{cle:"multi",sorts:[]}};

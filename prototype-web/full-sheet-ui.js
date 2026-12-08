@@ -208,7 +208,19 @@ function ficheMagie(c){
     armure:{nom:ARMURE,valeur:competence,compagnie:place(competence,acces.armure),...FICHE_VIEW.ficheEntrave(M.gearPenalty(u),M.armorPenalty(u))}
   };
   vue.tiroir=ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces});
+  vue.ecoles=ficheEcolesMagie(c);
   return vue;
+}
+// La roue des écoles (Idan, 2026-12-08 : « On reprend un arrière plan parchemin. On met les icônes des écoles de magie. On
+// grise celles dont il ne connaît aucun sort ») : les neuf écoles dans l'ordre de la roue de la fiche classique (chacune en
+// face de ses deux opposées : magicWheelOrder), sa maîtrise avec l'équipement (les bagues), connue ou non (knownSchools).
+function ficheEcolesMagie(c){
+  if(typeof magicSchools!=="function"||typeof magicWheelOrder!=="function") return null;
+  const rows=magicSchools(),connues=typeof knownSchools==="function"?knownSchools(c):new Set();
+  const ecoles=magicWheelOrder(rows).map(nom=>({nom,src:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
+    valeur:Math.round(Number(sheetEquippedValue(c,nom))||0),connue:connues.has(nom),
+    opposees:schoolOpposites(rows.find(r=>r.nom===nom))}));
+  return FICHE_VIEW.ficheEcoles(ecoles,FICHE_VIEW.ROUE_ECOLES);
 }
 // Le tiroir de l'onglet Magie (Idan, 2026-12-07 et 08 : la maquette v6, mise en page par Chatty ; doc 12). À gauche, sa place
 // dans la compagnie : la roue des rangs (du centre au bord, du dernier au 1er ; seuls les membres au-dessus de 1 sont

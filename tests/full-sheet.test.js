@@ -409,6 +409,20 @@ assert.match(read("game-core/magic.js"),/function gearPenalty\(unit\)\{\s*return
 assert.match(ui,/for\(const c of root\.querySelectorAll\("input\[type=checkbox\]"\)\) c\.checked=Boolean\(FICHE\.cases\[b\.id\+"\/"\+c\.id\]\);/);
 assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
 
+// La roue des écoles (premier jet, Idan, 2026-12-08 : « On met les icônes des écoles de magie. On grise celles dont il
+// ne connaît aucun sort ») : chaque école à sa place sur le cercle, l'étoile des oppositions (une fois par paire).
+{
+  const rows=JSON.parse(read("data/reference/skills.json")).rows.filter(r=>r.domaine==="Magie"&&r.niveau==="Catégorie");
+  const ecoles=rows.map(r=>({nom:r.nom,src:"",valeur:10,connue:r.nom==="Feu",opposees:String(r.ecoles_opposees).split(",").map(x=>x.trim())}));
+  const roueEc=V.ficheEcoles(ecoles,V.ROUE_ECOLES);
+  assert.equal(roueEc.ecoles.length,9);
+  assert.equal(roueEc.liens.length,9,"neuf paires d'opposées");
+  assert.equal(roueEc.ecoles[0].left,50,"la première en haut");
+  assert.deepEqual([roueEc.aucune,roueEc.ecoles.filter(e=>e.connue).map(e=>e.nom)],[false,["Feu"]]);
+  assert.match(ui,/connue:connues\.has\(nom\)/);
+  assert.equal(V.ficheEcoles([]),null);
+}
+
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La
 // fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse
 // de la bulle avec les questions ») : la boîte des candidats (.conv), dans la fenêtre de la fiche ; la fiche glisse de 414 px.

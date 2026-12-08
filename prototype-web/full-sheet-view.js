@@ -227,6 +227,26 @@ function ficheRoue(axes,geo=ROUE){
     })
   };
 }
+// La roue des écoles (onglet Magie, à gauche) : ecoles [{nom,src,valeur,connue,opposees}] dans l'ordre de la roue, du haut
+// dans le sens des aiguilles ; chaque école à sa place (left, top en % de la boîte), ses liens vers ses opposées (l'étoile ;
+// connu : les deux écoles connues), une fois par paire.
+const ROUE_ECOLES={w:560,h:470,cx:280,cy:225,r:180};
+function ficheEcoles(ecoles,geo=ROUE_ECOLES){
+  const n=ecoles.length;
+  if(!n) return null;
+  const {w,h,cx,cy,r}=geo,angle=i=>-Math.PI/2+2*Math.PI*i/n,r1=v=>Math.round(v*10)/10;
+  const pt=i=>[r1(cx+r*Math.cos(angle(i))),r1(cy+r*Math.sin(angle(i)))];
+  const index=new Map(ecoles.map((e,i)=>[e.nom,i])),vus=new Set(),liens=[];
+  for(const e of ecoles) for(const o of e.opposees||[]){
+    const cle=[e.nom,o].sort().join("|");
+    if(!index.has(o)||vus.has(cle)) continue;
+    vus.add(cle);
+    const [x1,y1]=pt(index.get(e.nom)),[x2,y2]=pt(index.get(o));
+    liens.push({x1,y1,x2,y2,connu:Boolean(e.connue&&ecoles[index.get(o)].connue)});
+  }
+  return {vb:`0 0 ${w} ${h}`,liens,aucune:!ecoles.some(e=>e.connue),
+    ecoles:ecoles.map((e,i)=>{ const [x,y]=pt(i);return {...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100)}; })};
+}
 // ---- Discuter (Idan, 2026-12-06) ----
 // L'historique (« l'onglet discuter doit garder l'historique des discussions ») : ses répliques et les nôtres, jour après jour,
 // gardées sur le mercenaire (talkLog : {day,who,text,kind}), les plus anciennes oubliées au-delà de DISCUSSION_MAX.
@@ -267,6 +287,6 @@ function ficheTextes(textes,vue,rendre){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,ficheEcoles,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

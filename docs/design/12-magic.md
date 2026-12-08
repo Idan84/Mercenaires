@@ -744,8 +744,9 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   encore la première proposition). « On ne donne pas de formules, on explique éventuellement en quoi ça aide. Ou alors, on
   donne un résultat » ; « réfléchis à ce qu'un joueur veut voir et comprendre » ; phrases courtes (« C'est long pour
   rien »). À gauche on situe, à droite on explique (« pas forcément 50/50 ») :
-  - **Dans la compagnie** (l'idée de Chatty) : la roue des rangs, cinq axes (Intelligence en haut, Puissance magique,
-    Réserve de mana, Volonté, Charisme ; pas Magie en armure : presque tous à 1) ; du centre au bord, du dernier au 1er
+  - **Dans la compagnie** (l'idée de Chatty) : la roue des rangs, six axes (Intelligence en haut, Puissance magique,
+    Réserve de mana, Volonté, Charisme, Magie en armure : les nains la commencent à 2D6, et elle monte chez les vétérans,
+    à chaque sort raté en armure) ; du centre au bord, du dernier au 1er
     rang ; seuls les membres au-dessus de 1 sont classés ; un pointillé pour le milieu de la compagnie. Au survol d'un rang :
     les trois premiers de la compagnie. Ni légende, ni point fort / point faible.
   - **Rôle des caractéristiques** : une ligne par carac (les six), sans sa valeur (la bande la montre) ni jauge : sa

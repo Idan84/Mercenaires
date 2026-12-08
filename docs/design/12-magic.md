@@ -787,7 +787,30 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   - La mise en page (Idan, 2026-12-08 : « Marge et padding partout. Les choses doivent respirer ») : sur un cuir clair
     (les Grandes cités), l'encart passe à l'encre et à l'or, comme le nom. Les cases d'objets ne prennent pas la taille de
     « En bref » (128 px de la toile) : six lignes de 128 px ne tiennent pas dans le tiroir (664 px de haut) ; 72 px.
-- Pré-maquette : les écoles et le grimoire restent à dessiner.
+- **La roue des écoles** (bible : bloc `m-roue`, à gauche sous la bande ; validée par Idan le 2026-12-08 : « je crois qu'on
+  est bon sur cette roue ! »). Sans fond, sans titre, sans valeur sous les icônes : les neuf icônes des écoles en cercle,
+  chacune en face de ses deux opposées, et **l'étoile des oppositions** (« les lignes d'opposition étaient mieux »).
+  - Chaque pointe de l'étoile, prolongée jusqu'au croisement suivant, forme un **losange qui sert de jauge** (« se servir
+    des triangles qui partent de l'icône vers le centre pour faire une jauge », « Fais partir le début de la jauge d'un peu
+    plus loin ») : rempli depuis le centre jusqu'à sa maîtrise sur 100, dans la matière de sa branche (Idan :
+    `media/magie/branches-matieres.zip`), effacé en dégradé au bout ; les jauges recouvrent les traits de l'étoile.
+  - Une école **dont il ne connaît aucun sort** : jauge et icône à 50 % de saturation et 50 % d'opacité (« qu'on puisse
+    voir que Marcel a 80 en feu mais ne connaît aucun sort »).
+  - **La moyenne des autres** (les autres membres au-dessus de 1) n'est pas dessinée (« On vire totalement les
+    pointillés. Pas assez lisibles. On mettra l'info ailleurs, à droite ») : on la lit dans la bulle.
+  - Au survol d'une icône, une bulle : son nom, sa maîtrise, la moyenne des autres, ses opposées (« Aucun sort connu. »).
+  - Au centre, **le disque des sorts multi-écoles** (l'image d'Idan), entouré d'un métal clair, presque blanc, texturé
+    (« je veux pas quelque chose d'uni »).
+  - **Une école se choisit** (pour la partie de droite) : les écoles connues, leurs jauges et le disque se cliquent ; une
+    seule à la fois ; par défaut, l'école où il connaît le plus de sorts (la meilleure maîtrise à égalité), sans sort le
+    disque ; le choix tient tant que sa fiche reste ouverte. L'école choisie : sa jauge par-dessus les autres, en grosse ombre
+    portée ; son icône grossie dans un halo d'or ; **son aura** (Idan : `media/magie/auras-magiques.zip`) teinte la roue,
+    sous elle et, légère, par-dessus ; les autres écoles connues s'éteignent d'un cran. Le disque choisi : une aura
+    blanche.
+  - Les couleurs des écoles (Idan) : Transmutation cyan turquoise, Eau bleu mer, Nécromancie charbon, Invocation rouge
+    sang, Télékinésie rose, Foudre jaune, Feu orange, Vie vert, Illusion violet. Les icônes de la Transmutation et de la
+    Télékinésie ont été refaites pour les suivre.
+- Pré-maquette : le grimoire (à droite, les sorts de l'école choisie ou les sorts multi-écoles) reste à dessiner.
 
 ## Architecture d'un sort
 

@@ -63,9 +63,9 @@ const CHEMINS={
   "pictos/picto-or.webp":"assets/hud/picto-or.webp",
   "pictos/aucune-monture.webp":"assets/fiche/aucune-monture.webp",
   // L'onglet Magie (Idan, 2026-12-06 : sa maquette ; les icônes détourées de la maquette ; 2026-12-08 : au centre de la roue
-  // des écoles, le bouton des sorts multi-écoles, le nœud ou le disque ; l'aura et la matière de la branche de chaque école,
+  // des écoles, le disque des sorts multi-écoles ; l'aura et la matière de la branche de chaque école,
   // media/magie/auras-magiques.zip et branches-matieres.zip ; le métal clair du cœur, autour du disque).
-  ...Object.fromEntries(["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles","multi-ecoles-orbe","coeur-metal",
+  ...Object.fromEntries(["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles-orbe","coeur-metal",
     ...["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"].flatMap(e=>[`aura-${e}`,`branche-${e}`])]
     .map(k=>[`pictos/magie-${k}.webp`,`assets/fiche/magie/${k}.webp`]))
 };

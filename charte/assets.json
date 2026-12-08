@@ -381,13 +381,13 @@
         {
           "name": "telekinesie.webp",
           "source": "prototype-web/assets/pictos/ecole-telekinesie.webp",
-          "size": 20332,
+          "size": 19648,
           "type": "image/webp"
         },
         {
           "name": "transmutation.webp",
           "source": "prototype-web/assets/pictos/ecole-transmutation.webp",
-          "size": 11514,
+          "size": 11420,
           "type": "image/webp"
         },
         {

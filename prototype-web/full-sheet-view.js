@@ -229,12 +229,13 @@ function ficheRoue(axes,geo=ROUE){
 }
 // La roue des écoles (onglet Magie, à gauche) : ecoles [{nom,cle,src,valeur,connue,moyenne,opposees,choisie}] dans l'ordre
 // de la roue, du haut dans le sens des aiguilles, chacune en face de ses deux opposées. L'étoile des oppositions (liens : de
-// chaque école à ses opposées, une fois par paire ; au centre, le nœud des sorts multi-écoles). Pour chaque école, son
+// chaque école à ses opposées, une fois par paire ; au centre, le disque des sorts multi-écoles). Pour chaque école, son
 // losange (Idan, 2026-12-08 : « se servir des triangles qui partent de l'icône vers le centre pour faire une jauge », puis
 // « Fais partir le début de la jauge d'un peu plus loin : ça formera une sorte de losange ») : la pointe de l'étoile, du
 // sommet aux deux premiers croisements, prolongée jusqu'au croisement suivant, sur son axe (bas). Jauge : le losange rempli
-// depuis le bas jusqu'à sa maîtrise sur 100 ; moy : la moyenne des autres en travers (rien sans autres) ; degrade : d'un
-// côté à l'autre du losange ; axe : son orientation, en degrés. L'icône au-delà du sommet (icone ; left, top en % de la boîte).
+// depuis le bas jusqu'à sa maîtrise sur 100 (la moyenne des autres, Idan 2026-12-08 : « On vire totalement les pointillés […]
+// On mettra l'info ailleurs, à droite » : dans la bulle seulement, moyenne_txt) ; axe : son orientation, en degrés. L'icône
+// au-delà du sommet (icone ; left, top en % de la boîte).
 const ROUE_ECOLES={w:760,h:637,cx:380,cy:326,r:205,icone:60,aura:55};
 // Les images des branches (Idan, 2026-12-08 : branches-matieres.zip) : leur taille ; le fondu de part et d'autre de la maîtrise.
 const BRANCHE={w:200,h:640,fondu:.07};
@@ -285,20 +286,16 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
       const [x,y]=pt(i,r+geo.icone),base={...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),axe:r1(angle(i)),
         moyenne_txt:e.moyenne==null?"—":String(e.moyenne)};
       const bas=g&&d?coupe(...g.ligne,...d.ligne):null;
-      if(!bas) return {...base,losange:"",jauge:"",moy:null,degrade:null};
+      if(!bas) return {...base,losange:"",jauge:""};
       const Q=bas.p,L=Math.hypot(P[i][0]-Q[0],P[i][1]-Q[1]),u=[(P[i][0]-Q[0])/L,(P[i][1]-Q[1])/L],haut=plan(Q,u);
-      const losange=[Q,g.p,P[i],d.p],f=part(e.valeur),m=e.moyenne==null?null:part(e.moyenne);
-      const travers=k=>[haut(g.p)>=k*L?vers(Q,g.p,k*L/haut(g.p)):vers(g.p,P[i],(k*L-haut(g.p))/(L-haut(g.p))),
-        haut(d.p)>=k*L?vers(Q,d.p,k*L/haut(d.p)):vers(d.p,P[i],(k*L-haut(d.p))/(L-haut(d.p)))];
-      const moy=m==null?null:(([a,b])=>({x1:r1(a[0]),y1:r1(a[1]),x2:r1(b[0]),y2:r1(b[1])}))(travers(m));
+      const losange=[Q,g.p,P[i],d.p],f=part(e.valeur);
       // La branche (Idan, 2026-12-08 : une matière par école, son image de BRANCHE.w × BRANCHE.h px, la pointe en haut) posée sur
       // le losange : sa pointe au sommet, son bas au bas ; effacée en dégradé autour de la maîtrise (fondu : du bas au sommet,
       // plein jusqu'à plein, vide à partir de vide), pour que le bout ne soit pas coupé net.
       const W=Math.hypot(g.p[0]-d.p[0],g.p[1]-d.p[1]),nrm=[-u[1],u[0]],sx=W/BRANCHE.w,sy=L/BRANCHE.h;
       const e0=[Q[0]+u[0]*L-nrm[0]*sx*BRANCHE.w/2,Q[1]+u[1]*L-nrm[1]*sx*BRANCHE.w/2];
       const r4=v=>Math.round(v*1e4)/1e4,borne=v=>r4(Math.max(0,Math.min(1,v)));
-      return {...base,losange:losange.map(xy).join(" "),jauge:f?sous(losange,haut,f*L).map(xy).join(" "):"",moy,
-        degrade:{x1:r1(g.p[0]),y1:r1(g.p[1]),x2:r1(d.p[0]),y2:r1(d.p[1])},
+      return {...base,losange:losange.map(xy).join(" "),jauge:f?sous(losange,haut,f*L).map(xy).join(" "):"",
         branche:`matrix(${[nrm[0]*sx,nrm[1]*sx,-u[0]*sy,-u[1]*sy,e0[0],e0[1]].map(r4).join(" ")})`,
         fondu:{x1:r1(Q[0]),y1:r1(Q[1]),x2:r1(P[i][0]),y2:r1(P[i][1]),plein:borne(f-BRANCHE.fondu),vide:borne(f+BRANCHE.fondu)},
         _coeur:[Q,g.p,d.p]};

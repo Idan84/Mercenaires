@@ -21,7 +21,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
 assert.deepEqual(data.blocs.map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres","bio","etat","h-journal",
-  "m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
+  "m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
   assert.ok(["barre","portrait","pied","pictos","contenu"].includes(b.zone),b.id+" : une zone du gabarit");
@@ -37,9 +37,12 @@ assert.ok(bioPages[0].x+bioPages[0].w<=bioPages[1].x&&bioPages[0].y===bioPages[1
 assert.match(read("scripts/build-fiche-complete.js"),/blocs:Object\.entries\(blocs\)\.filter\(\(\[id\]\)=>rendus\[id\]\)/);
 const images=new Set();
 for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
-  for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:)/.test(m[1])) images.add(m[1]);
+  // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
+  for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,19);
+assert.equal(images.size,20);
+// Au centre de la roue des écoles, le disque des sorts multi-écoles (Idan, 2026-12-08).
+assert.ok(images.has("assets/fiche/magie/multi-ecoles-orbe.webp"));
 // Le tiroir de l'onglet Magie a le parchemin de la page (Idan, 2026-12-07 : il « recouvrira le contenu en dessous »).
 assert.ok(images.has("assets/taverne/papier-froisse.webp"));
 // Sa barre dorée : celle du kit (Idan, 2026-12-07 : « On reprend de la barre dorée en PNG de notre kit »).
@@ -71,7 +74,7 @@ assert.deepEqual(plain(G.separations),[{x:1141,y:394,w:12,h:1252},{x:2735,y:394,
 assert.deepEqual(plain(G.fonds.contenu),{x:1147,y:570,w:1594,h:1088});
 assert.deepEqual(V.ficheEchelle(1920,1080),{k:.5,x:0,y:0});
 assert.deepEqual(V.ficheEchelle(2560,1080),{k:.5,x:320,y:0});
-assert.deepEqual(V.ficheBlocsVisibles(data.blocs,"magie").map(b=>b.id).sort(),["etat","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
+assert.deepEqual(V.ficheBlocsVisibles(data.blocs,"magie").map(b=>b.id).sort(),["etat","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 
 // 3. La magie d'« En bref » (Idan, 2026-11-29) : seulement les écoles connues, la plus forte au centre et plus grosse.
 assert.deepEqual(plain(V.magieDe([],50)),{aucune:true,mode:"vide",cols:0,boite:0,rangees:[]});
@@ -258,7 +261,7 @@ assert.doesNotMatch(voletVide,/class="entrees"|class="pied"/);
 // 10. L'onglet Magie, la bande du haut (Idan, 2026-12-06 : ses capacités brutes ; « une bande en haut et ensuite deux
 // colonnes pour la partie école et la partie sort »). Chaque valeur face à la compagnie, moyenne et médiane « en excluant
 // ceux qui ont 1 du calcul » ; la jauge part de 0.
-assert.deepEqual(data.blocs.filter(b=>b.onglet==="magie").map(b=>b.id),["m-stats"]);
+assert.deepEqual(data.blocs.filter(b=>b.onglet==="magie").map(b=>b.id).sort(),["m-roue","m-stats"]);
 const bande=data.blocs.find(b=>b.id==="m-stats");
 // Le bloc couvre le contenu jusqu'en bas (« Le tiroir descend jusqu'en bas du parchemin ») ; fermé, la bande n'en prend
 // que le haut (--haut-bande) et rien n'y capte la souris en dessous.
@@ -416,7 +419,7 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   // Puis (« se servir des triangles qui partent de l'icône vers le centre pour faire une jauge », « les lignes d'opposition
   // étaient mieux », « Fais partir le début de la jauge d'un peu plus loin : ça formera une sorte de losange ») : l'étoile
   // des oppositions ; chaque losange, du sommet aux deux premiers croisements et au suivant sur son axe, rempli depuis le bas
-  // jusqu'à la maîtrise ; la moyenne des autres en travers ; sans autres au-dessus de 1, rien ; au centre, le nœud.
+  // jusqu'à la maîtrise ; la moyenne des autres (dans la bulle) ; sans autres au-dessus de 1, « — » ; au centre, le disque.
   const names=rows.map(r=>r.nom),opp=new Map(rows.map(r=>[r.nom,String(r.ecoles_opposees).split(",").map(x=>x.trim())]));
   const cycle=[names[0]];
   while(cycle.length<9) cycle.push(opp.get(cycle[cycle.length-1]).find(x=>!cycle.includes(x)));
@@ -436,19 +439,19 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   const L=Math.hypot(sommet[0]-bas[0],sommet[1]-bas[1]),u=[(sommet[0]-bas[0])/L,(sommet[1]-bas[1])/L];
   const niveau=p=>((p[0]-bas[0])*u[0]+(p[1]-bas[1])*u[1])/L;
   assert.ok(Math.abs(Math.max(...pts(feu.jauge).map(niveau))-.8)<.002,"80 : rempli aux 4/5 depuis le bas");
-  assert.ok(Math.abs(niveau([feu.moy.x1,feu.moy.y1])-.4)<.002&&Math.abs(niveau([feu.moy.x2,feu.moy.y2])-.4)<.002,"la moyenne des autres à 40");
-  assert.deepEqual([feu.connue,eau.moy,eau.moyenne_txt],[false,null,"—"]);
-  assert.deepEqual(feu.degrade&&[feu.degrade.x1,feu.degrade.y1],cote1.map(v=>Math.round(v*10)/10),"le dégradé d'un côté à l'autre");
-  assert.equal(V.ficheEcoles(ecoles.map(e=>({...e,choisie:false}))).multi_choisi,true,"aucune école choisie : le nœud");
+  // La moyenne des autres (Idan, 2026-12-08 : « On vire totalement les pointillés ») : dans la bulle seulement.
+  assert.deepEqual([feu.connue,feu.moyenne_txt,eau.moyenne_txt,"moy" in feu,"degrade" in feu],[false,"40","—",false,false]);
+  assert.equal(V.ficheEcoles(ecoles.map(e=>({...e,choisie:false}))).multi_choisi,true,"aucune école choisie : le disque");
   assert.match(ui,/connue:connues\.has\(nom\),moyenne:moyenne\(nom\)/);
   assert.match(ui,/const v=autres\.map\(m=>Number\(sheetEquippedValue\(m,nom\)\)\|\|0\)\.filter\(x=>x>1\);/);
   // Par défaut, l'école où il connaît le plus de sorts (la meilleure maîtrise à égalité) ; une jauge se clique (data-coche).
   assert.match(ui,/filter\(e=>e\.connue&&e\.sorts\)\.sort\(\(a,b\)=>b\.sorts-a\.sorts\|\|b\.valeur-a\.valeur\)\[0\]/);
   assert.match(ui,/const cible=event\.target\?\.closest\?\.\("\[data-coche\]"\),input=cible\?root\.getElementById\(cible\.dataset\.coche\):null;/);
-  // Le nœud des sorts multi-écoles (l'image d'Idan) ; un dégradé SVG (url(#…)) n'est pas une image pour l'export.
-  // Deux essais pour le centre : le nœud et le disque ; l'aura de chaque école (Idan, 2026-12-08 : auras-magiques.zip).
+  // Le disque des sorts multi-écoles (l'image d'Idan) ; un dégradé SVG (url(#…)) n'est pas une image pour l'export.
+  // Au centre, le disque (le nœud, essayé avant, retiré) ; l'aura de chaque école (Idan, 2026-12-08 : auras-magiques.zip).
   const auras=["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"];
-  for(const f of ["multi-ecoles","multi-ecoles-orbe",...auras.flatMap(e=>["aura-"+e,"branche-"+e])]) assert.ok(fs.existsSync(path.join(ROOT,`prototype-web/assets/fiche/magie/${f}.webp`)));
+  assert.ok(!fs.existsSync(path.join(ROOT,"prototype-web/assets/fiche/magie/multi-ecoles.webp")));
+  for(const f of ["multi-ecoles-orbe",...auras.flatMap(e=>["aura-"+e,"branche-"+e])]) assert.ok(fs.existsSync(path.join(ROOT,`prototype-web/assets/fiche/magie/${f}.webp`)));
   assert.match(read("scripts/build-fiche-complete.js"),/\.\.\.\["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"\]\.flatMap\(e=>\[`aura-\$\{e\}`,`branche-\$\{e\}`\]\)\]/);
   // Une adresse faite par le rendu (une image par école) : son préfixe se traduit.
   assert.match(read("scripts/build-fiche-complete.js"),/const PREFIXES=\{"pictos\/magie-":"assets\/fiche\/magie\/"\};/);
@@ -483,8 +486,26 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
     assert.ok(Math.abs(roueEc.coeur.x-(G.cx-R))<.11&&Math.abs(roueEc.coeur.y-(G.cy-R))<.11&&Math.abs(roueEc.coeur.d-2*R)<.11);
   }
   assert.ok(fs.existsSync(path.join(ROOT,"prototype-web/assets/fiche/magie/coeur-metal.webp")));
-  assert.match(read("scripts/build-fiche-complete.js"),/"multi-ecoles","multi-ecoles-orbe","coeur-metal",/);
+  assert.match(read("scripts/build-fiche-complete.js"),/"charisme","multi-ecoles-orbe","coeur-metal",/);
   assert.equal(V.ficheEcoles([]),null);
+  // Le rendu de la bible (validé par Idan le 2026-12-08) : à gauche sous la bande, sous le tiroir ; une radio par école
+  // connue et le disque ; l'école choisie cochée ; les jauges, le métal du cœur, les auras et le disque avec les images du
+  // jeu ; plus de pointillés pour la moyenne (dans la bulle seulement) ; une école sans sort, pâle et sans radio.
+  const roueBloc=data.blocs.find(b=>b.id==="m-roue");
+  assert.deepEqual([roueBloc.onglet,roueBloc.zone,roueBloc.w,roueBloc.h],["magie","contenu",G.w,G.h]);
+  assert.ok(roueBloc.y>=bande.y+hautBande,"sous la bande");
+  assert.match(data.rendus["m-roue"].css,/:host\{z-index:1\}/);
+  const roueHtml=peindre("m-roue",{...magieVue,magie:{...magieVue.magie,ecoles:roueEc}});
+  assert.doesNotMatch(roueHtml,/\{\{|\}\}|part-moy/);
+  assert.equal((roueHtml.match(/class="ec-choix"/g)||[]).length,9,"huit écoles connues et le disque");
+  assert.doesNotMatch(roueHtml,/id="ec-feu"/,"le Feu, sans sort : pas de radio");
+  assert.match(roueHtml,/id="ec-vie" class="ec-choix" checked>/);
+  assert.match(roueHtml,/class="part part--feu part--inconnue"/);
+  assert.match(roueHtml,/href="assets\/fiche\/magie\/coeur-metal\.webp"[^>]*clip-path="url\(#coeur-clip\)"/);
+  assert.match(roueHtml,/href="assets\/fiche\/magie\/branche-feu\.webp"/);
+  assert.match(roueHtml,/href="assets\/fiche\/magie\/aura-vie\.webp"/);
+  assert.match(roueHtml,/src="assets\/fiche\/magie\/multi-ecoles-orbe\.webp" alt="Sorts multi-écoles"/);
+  assert.match(roueHtml,/Moyenne des autres : 40/);
 }
 
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La

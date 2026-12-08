@@ -224,7 +224,7 @@ function ficheEcolesMagie(c){
     return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null;
   };
   // Ses sorts par école ; choisie par défaut (Idan, 2026-12-08 : « l'école où le mercenaire a le plus de sorts connus »),
-  // la meilleure maîtrise à égalité ; aucun sort : aucune école, le nœud des sorts multi-écoles.
+  // la meilleure maîtrise à égalité ; aucun sort : aucune école, le disque des sorts multi-écoles.
   const sorts=game.referenceData?.spells?.rows||[],compte=new Map();
   for(const sp of Array.isArray(c.spells)?c.spells:[]){
     const ecole=sorts.find(r=>r.code===sp.code||r.nom===(sp.name||sp.nom))?.ecole||sp.school;

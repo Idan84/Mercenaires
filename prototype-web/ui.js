@@ -1659,13 +1659,14 @@ const SPELL_EFFECT_LABELS = {soin:"Soins", soin_de_zone:"Soins", soin_sur_duree:
   transfert_pv:"PV donnés", degats_sur_duree:"Dégâts par tour", aura_de_feu:"Dégâts par tour", mur_de_flammes:"Dégâts par brûlure",
   blizzard:"Dégâts par tour", rend_mana:"Mana rendu", malediction:"Dégâts par tour", siphon_mana:"Mana volé", pacte_de_sang:"Mana regagné"};
 const SPELL_MANA_EFFECTS = ["rend_mana", "siphon_mana", "pacte_de_sang"];
-function spellTip(c, row) {
-  if (!row?.code) return "";
+// Ses chiffres pour ce mercenaire, équipement compris ([{label, value}]) : l'infobulle du grimoire et la carte du sort de la
+// fiche complète (Idan, 2026-12-08 : « sa portée et ses dégâts calculés pour le mercenaire »).
+function spellFigures(c, row) {
   const magic = typeof magicRules === "function" ? magicRules() : null;
   const unit = {character:c, activeSet:1};
-  const line = (label, value) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+  const line = (label, value) => ({label, value:String(value)});
   const lines = [];
-  if (magic) {
+  if (row?.code && magic) {
     const range = magic.range(unit, row.code), duration = magic.duration(unit, row.code), radius = magic.zoneRadius(unit, row.code);
     const amount = SPELL_EFFECT_LABELS[row.effet] && magic.dice(row.code).count ? magic.effectRange(unit, row.code) : null;
     const bonus = row.bonus_unite ? magic.bonus(unit, row.code) : 0;
@@ -1678,6 +1679,11 @@ function spellTip(c, row) {
     if (duration > 0) lines.push(line("Durée", `${duration} tour${duration > 1 ? "s" : ""}`));
     if (radius > 0) lines.push(line("Zone", `${radius} case${radius > 1 ? "s" : ""} autour`));
   }
+  return lines;
+}
+function spellTip(c, row) {
+  if (!row?.code) return "";
+  const lines = spellFigures(c, row).map(l => `<div><dt>${esc(l.label)}</dt><dd>${esc(l.value)}</dd></div>`);
   return `<span class="sheet-stat-tip spell-tip" role="tooltip"><strong>${esc(row.nom)}</strong><span>${esc(row.ecole)}</span>`
     + `<em>${esc(row.description || "")}</em>${lines.length ? `<dl>${lines.join("")}</dl>` : ""}</span>`;
 }

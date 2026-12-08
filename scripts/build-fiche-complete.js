@@ -51,6 +51,7 @@ const CHEMINS={
   "kit/fleche-titre.webp":"assets/kit/fleches/droite.webp",
   "kit/fleche-gauche.webp":"assets/kit/fleches/gauche.webp",
   "kit/fleche-droite.webp":"assets/kit/fleches/droite.webp",
+  "kit/separateur-fin.webp":"assets/kit/bordures/separateur-fin.webp",
   "kit/bouton-brun.webp":"assets/creation/bouton-brun.webp",
   "kit/bouton-rouge.webp":"assets/creation/bouton-rouge.webp",
   "kit/barre.webp":"assets/kit/bordures/barre.webp",

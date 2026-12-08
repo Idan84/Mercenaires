@@ -532,7 +532,15 @@ assert.match(ui,/vue\.grimoires=ficheGrimoires\(c,\{M,u,equipe\}\);/);
 }
 assert.match(ui,/icone:row\.icone\?"assets\/"\+row\.icone:"",types:FICHE_VIEW\.ficheTypesSort\(row\),/);
 assert.match(ui,/sort\(\(a,b\)=>rows\.indexOf\(a\.row\)-rows\.indexOf\(b\.row\)\)/);
-assert.match(ui,/mana:Math\.round\(Number\(M\.manaCost\(u,row\.code\)\)\|\|0\),niveau:Math\.round\(Number\(sp\.mastery\)\|\|0\)/);
+assert.match(ui,/mana:Math\.round\(Number\(M\.manaCost\(u,row\.code\)\)\|\|0\),niveau:Math\.floor\(niveauDe\(sp\)\),/);
+// La carte d'un sort (Idan, 2026-12-08 : « Grande image de l'icône du sort ; Barre d'xp du sort ; … sa portée et ses dégâts
+// calculés pour le mercenaire ; Ils maîtrisent également ce sort ») : la grande image ; le niveau et l'XP vers le suivant
+// (la courbe des sorts) ; ses chiffres comme l'infobulle du grimoire ; les autres qui le connaissent, du plus haut niveau.
+assert.match(ui,/grande:row\.icone\?"assets\/"\+row\.icone\.replace\(\/\\\.webp\$\/,"-large\.webp"\):""/);
+assert.match(ui,/const bas=P\.xpForLevel\(lvl\),haut=P\.xpForLevel\(lvl\+1\)/);
+assert.match(ui,/chiffres:typeof spellFigures==="function"\?spellFigures\(c,row\):\[\]/);
+assert.match(ui,/\.filter\(x=>x\.sp\)\.sort\(\(a,b\)=>niveauDe\(b\.sp\)-niveauDe\(a\.sp\)\)/);
+assert.match(read("prototype-web/ui.js"),/function spellTip\(c, row\) \{\n  if \(!row\?\.code\) return "";\n  const lines = spellFigures\(c, row\)/);
 assert.match(ui,/compagnie:FICHE_VIEW\.ficheComparer\(valeur,equipe\.map\(m=>sheetEquippedValue\(m,nom\)\)\)/);
 assert.match(ui,/for\(const autre of hotes\) autre\.setAttribute\("data-"\+radio\.name,radio\.id\);/);
 assert.match(ui,/choix\[input\.name\]=input\.id; ficheReflete\(host\.closest\("\.fc-scene"\)\);/);

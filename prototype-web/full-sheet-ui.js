@@ -218,15 +218,36 @@ function ficheMagie(c){
 // parchemin, sans le cadre de l'école : « on retire le cadre »), le nom, son type, le coût en mana pour lui (équipement
 // compris, comme en combat) et le niveau du sort. Le disque de la roue : les sorts multi-écoles (aucun pour l'instant). La roue choisit lequel se voit
 // (ficheReflete).
+// La carte d'un sort (Idan, 2026-12-08 : « Grande image de l'icône du sort ; Barre d'xp du sort ; On affiche la
+// description du sort avec sa portée et ses dégâts calculés pour le mercenaire ; Ils maîtrisent également ce sort : les
+// portraits des autres de la compagnie qui le maîtrisent ») : la grande image (la petite s'il n'y en a pas) ; son niveau et
+// l'XP vers le suivant (la courbe des sorts, game-core/progression.js) ; ses chiffres pour lui, comme l'infobulle du
+// grimoire (spellFigures) ; les autres membres qui le connaissent, du plus haut niveau au plus bas.
 function ficheGrimoires(c,{M,u,equipe}){
   const rows=game.referenceData?.spells?.rows||[];
+  const P=typeof MercenairesProgression!=="undefined"?MercenairesProgression.createProgressionRules({reference:game.referenceData}):null;
+  const niveauDe=sp=>Math.max(1,Number(sp?.mastery)||1);
+  const xpDe=(m,sp)=>{
+    if(!P) return null;
+    const v=niveauDe(sp),lvl=Math.floor(v),gardee=Number(m.xp?.spells?.[sp.code]);
+    const xp=Number.isFinite(gardee)&&Math.abs(P.continuousLevel(gardee)-v)<1e-6?gardee:P.xpForContinuous(v);
+    const bas=P.xpForLevel(lvl),haut=P.xpForLevel(lvl+1),dans=Math.max(0,xp-bas),sur=Math.max(1,haut-bas);
+    return {niveau:lvl,suivant:lvl+1,dans:Math.round(dans),sur:Math.round(sur),pct:Math.round(Math.min(1,dans/sur)*1000)/10};
+  };
+  const prenom=m=>typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):m.name;
+  const autresDe=code=>equipe.filter(m=>m!==c&&m.id!==c.id).map(m=>({m,sp:(Array.isArray(m.spells)?m.spells:[]).find(x=>x.code===code)}))
+    .filter(x=>x.sp).sort((a,b)=>niveauDe(b.sp)-niveauDe(a.sp))
+    .map(({m,sp})=>({nom:prenom(m),portrait:typeof mercenaryAvatarUrl==="function"?mercenaryAvatarUrl(m,"portrait")||"":"",niveau:Math.floor(niveauDe(sp))}));
   const siens=(Array.isArray(c.spells)?c.spells:[]).map(sp=>({sp,row:rows.find(r=>r.code===sp.code||r.nom===(sp.name||sp.nom))})).filter(x=>x.row);
   const ordre=typeof magicWheelOrder==="function"&&typeof magicSchools==="function"?magicWheelOrder(magicSchools()):[];
   const ecoles=ordre.filter(nom=>siens.some(x=>x.row.ecole===nom)).map(nom=>{
     const valeur=Math.round(Number(sheetEquippedValue(c,nom))||0);
     const sorts=siens.filter(x=>x.row.ecole===nom).sort((a,b)=>rows.indexOf(a.row)-rows.indexOf(b.row)).map(({sp,row})=>({
       code:row.code,nom:row.nom,icone:row.icone?"assets/"+row.icone:"",types:FICHE_VIEW.ficheTypesSort(row),
-      mana:Math.round(Number(M.manaCost(u,row.code))||0),niveau:Math.round(Number(sp.mastery)||0)}));
+      mana:Math.round(Number(M.manaCost(u,row.code))||0),niveau:Math.floor(niveauDe(sp)),
+      grande:row.icone?"assets/"+row.icone.replace(/\.webp$/,"-large.webp"):"",xp:xpDe(c,{...sp,code:row.code}),
+      description:row.description||"",chiffres:typeof spellFigures==="function"?spellFigures(c,row):[],
+      autres:autresDe(row.code)}));
     return {cle:FICHE_VIEW.ficheSlug(nom),nom,titre:FICHE_VIEW.ficheEcoleDe(nom),valeur,
       compagnie:FICHE_VIEW.ficheComparer(valeur,equipe.map(m=>sheetEquippedValue(m,nom))),sorts};
   });

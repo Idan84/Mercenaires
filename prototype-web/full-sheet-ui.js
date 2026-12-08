@@ -209,7 +209,28 @@ function ficheMagie(c){
   };
   vue.tiroir=ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces});
   vue.ecoles=ficheEcolesMagie(c);
+  vue.grimoires=ficheGrimoires(c,{M,u,equipe});
   return vue;
+}
+// Le grimoire (Idan, 2026-12-08 : « un grimoire par école… qui s'affiche au clic. Par défaut l'école avec le plus de
+// sorts ») : pour chaque école dont il connaît un sort, dans l'ordre de la roue, « École de… », sa maîtrise, son rang et la
+// moyenne de la compagnie (comme la bande : sans les membres à 1), puis ses sorts dans l'ordre du catalogue : l'icône (le
+// parchemin sous le cadre de l'école), le nom, le coût en mana pour lui (équipement compris, comme en combat) et le niveau
+// du sort. Le disque de la roue : les sorts multi-écoles (aucun pour l'instant). La roue choisit lequel se voit
+// (ficheReflete).
+function ficheGrimoires(c,{M,u,equipe}){
+  const rows=game.referenceData?.spells?.rows||[];
+  const siens=(Array.isArray(c.spells)?c.spells:[]).map(sp=>({sp,row:rows.find(r=>r.code===sp.code||r.nom===(sp.name||sp.nom))})).filter(x=>x.row);
+  const ordre=typeof magicWheelOrder==="function"&&typeof magicSchools==="function"?magicWheelOrder(magicSchools()):[];
+  const ecoles=ordre.filter(nom=>siens.some(x=>x.row.ecole===nom)).map(nom=>{
+    const valeur=Math.round(Number(sheetEquippedValue(c,nom))||0);
+    const sorts=siens.filter(x=>x.row.ecole===nom).sort((a,b)=>rows.indexOf(a.row)-rows.indexOf(b.row)).map(({sp,row})=>({
+      code:row.code,nom:row.nom,icone:row.icone?"assets/"+row.icone:"",cadre:row.cadre?"assets/"+row.cadre:"",
+      mana:Math.round(Number(M.manaCost(u,row.code))||0),niveau:Math.round(Number(sp.mastery)||0)}));
+    return {cle:FICHE_VIEW.ficheSlug(nom),nom,titre:FICHE_VIEW.ficheEcoleDe(nom),valeur,
+      compagnie:FICHE_VIEW.ficheComparer(valeur,equipe.map(m=>sheetEquippedValue(m,nom))),sorts};
+  });
+  return {ecoles,multi:{cle:"multi",sorts:[]}};
 }
 // La roue des écoles (Idan, 2026-12-08 : « On met les icônes des écoles de magie. On grise celles dont il ne connaît aucun
 // sort », « C'est important qu'on puisse voir que Marcel a 80 en feu mais ne connaît aucun sort ») : les neuf écoles dans
@@ -484,7 +505,7 @@ function fichePeindre(host,b,vue){
   });
   root.addEventListener("change",event=>{
     const input=event.target;
-    if(input?.type==="radio"&&input.checked) choix[input.name]=input.id;
+    if(input?.type==="radio"&&input.checked){ choix[input.name]=input.id; ficheReflete(host.closest(".fc-scene")); }
     if(input?.type==="checkbox") FICHE.cases[b.id+"/"+input.id]=input.checked;
   });
   return root;
@@ -545,6 +566,7 @@ function ficheDessiner(c,data,box,dialog){
     ficheTagsPlace(root);
     document.fonts?.ready?.then(()=>{ ficheSerre(root); ficheRaccourcit(root); ficheTagsPlace(root); }).catch(()=>{});
   }
+  ficheReflete(box);
   dialog.classList.add("fc-on");
   if(pont&&classique){
     box.querySelector(".fc-pont-echelle").appendChild(classique);
@@ -553,6 +575,13 @@ function ficheDessiner(c,data,box,dialog){
   // Le clavier (flèches : fiche précédente ou suivante, Échap) : la fiche le garde quand elle se redessine.
   if(dialog.open&&!dialog.contains(document.activeElement)) box.focus({preventScroll:true});
   return true;
+}
+// Un choix qu'un autre bloc suit (Idan, 2026-12-08 : l'école cochée dans la roue ouvre son grimoire) : chaque bouton radio
+// coché se lit sur l'hôte de tous les blocs (data-<son nom>="<son id>" ; dans un rendu : :host([data-ecole=ec-feu])).
+function ficheReflete(scene){
+  const hotes=[...(scene?.querySelectorAll(".fc-bloc")||[])];
+  for(const hote of hotes) for(const radio of hote.shadowRoot?.querySelectorAll("input[type=radio]:checked")||[])
+    if(/^[a-z][a-z0-9-]*$/.test(radio.name)) for(const autre of hotes) autre.setAttribute("data-"+radio.name,radio.id);
 }
 // Une page trop pleine (une longue biographie, Idan, 2026-12-05 : pas de barre de défilement) : ce que le rendu marque
 // « cede » (la gravure du métier) s'efface d'abord (classe « serre » sur la carte), puis la page rapetisse un peu, jusqu'à

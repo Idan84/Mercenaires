@@ -507,6 +507,19 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.match(roueHtml,/src="assets\/fiche\/magie\/multi-ecoles-orbe\.webp" alt="Sorts multi-écoles"/);
   assert.match(roueHtml,/Moyenne des autres : 40/);
 }
+// Le grimoire (Idan, 2026-12-08 : « un grimoire par école… qui s'affiche au clic. Par défaut l'école avec le plus de
+// sorts » ; « Une première ligne avec École de… ») : le titre de chaque école (doc 12) ; ses sorts dans l'ordre du
+// catalogue, leur coût en mana pour lui, leur niveau ; sa place dans la compagnie comme la bande. L'école cochée dans la
+// roue se lit sur tous les blocs (data-ecole), le grimoire la suit.
+assert.deepEqual(["Feu","Eau","Vie","Illusion","Invocation","Nécromancie"].map(V.ficheEcoleDe),
+  ["École du Feu","École de l’Eau","École de la Vie","École de l’Illusion","École de l’Invocation","École de la Nécromancie"]);
+assert.match(ui,/vue\.grimoires=ficheGrimoires\(c,\{M,u,equipe\}\);/);
+assert.match(ui,/sort\(\(a,b\)=>rows\.indexOf\(a\.row\)-rows\.indexOf\(b\.row\)\)/);
+assert.match(ui,/mana:Math\.round\(Number\(M\.manaCost\(u,row\.code\)\)\|\|0\),niveau:Math\.round\(Number\(sp\.mastery\)\|\|0\)/);
+assert.match(ui,/compagnie:FICHE_VIEW\.ficheComparer\(valeur,equipe\.map\(m=>sheetEquippedValue\(m,nom\)\)\)/);
+assert.match(ui,/for\(const autre of hotes\) autre\.setAttribute\("data-"\+radio\.name,radio\.id\);/);
+assert.match(ui,/choix\[input\.name\]=input\.id; ficheReflete\(host\.closest\("\.fc-scene"\)\);/);
+assert.match(ui,/  ficheReflete\(box\);\n  dialog\.classList\.add\("fc-on"\);/);
 
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La
 // fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse

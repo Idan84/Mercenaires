@@ -313,6 +313,10 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
     liens:paires.map(([a,b])=>({x1:r1(P[a][0]),y1:r1(P[a][1]),x2:r1(P[b][0]),y2:r1(P[b][1])})),
     ecoles:liste.map(({_coeur,...e})=>e)};
 }
+// Le titre du grimoire d'une école (Idan, 2026-12-08 : « Une première ligne avec École de… ») : les noms de doc 12 (École
+// de la Vie, du Feu, de l'Eau…).
+const ECOLE_DE={"Feu":"du ","Eau":"de l’","Illusion":"de l’","Invocation":"de l’"};
+const ficheEcoleDe=nom=>`École ${ECOLE_DE[nom]??"de la "}${nom}`;
 // ---- Discuter (Idan, 2026-12-06) ----
 // L'historique (« l'onglet discuter doit garder l'historique des discussions ») : ses répliques et les nôtres, jour après jour,
 // gardées sur le mercenaire (talkLog : {day,who,text,kind}), les plus anciennes oubliées au-delà de DISCUSSION_MAX.
@@ -353,6 +357,6 @@ function ficheTextes(textes,vue,rendre){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

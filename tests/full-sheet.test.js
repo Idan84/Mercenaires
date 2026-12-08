@@ -520,7 +520,10 @@ assert.match(ui,/vue\.grimoires=ficheGrimoires\(c,\{M,u,equipe\}\);/);
   const sorts=JSON.parse(read("data/reference/spells.json")).rows,de=nom=>V.ficheTypesSort(sorts.find(r=>r.nom===nom));
   assert.deepEqual([de("Boule de feu"),de("Soin rapide"),de("Écrasement"),de("Invocation de loups"),de("Bond")],
     [["Dégâts"],["Soin"],["Dégâts","Entrave"],["Invocation"],[]]);
-  assert.ok(sorts.every(r=>V.ficheTypesSort(r).every(t=>Object.values(V.TYPES_SORT).includes(t)||t==="Invocation")),"chaque type a son nom");
+  assert.deepEqual(["Célérité","Drain de vie","Pacte de sang"].map(de),[["Renforcement"],["Renforcement"],["Renforcement"]]);
+  assert.ok(sorts.every(r=>V.ficheTypesSort(r).every(t=>[...Object.values(V.TYPES_SORT),...Object.values(V.TYPES_GRIMOIRE),"Invocation"].includes(t))),"chaque type a son nom");
+  // Les types du grimoire seuls : les rôles des sorts (lus par l'intendant) n'en changent pas.
+  for(const nom of ["Célérité","Drain de vie","Pacte de sang"]) assert.deepEqual(sorts.find(r=>r.nom===nom).tags,[]);
 }
 assert.match(ui,/icone:row\.icone\?"assets\/"\+row\.icone:"",types:FICHE_VIEW\.ficheTypesSort\(row\),/);
 assert.match(ui,/sort\(\(a,b\)=>rows\.indexOf\(a\.row\)-rows\.indexOf\(b\.row\)\)/);

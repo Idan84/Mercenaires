@@ -321,8 +321,12 @@ const ficheEcoleDe=nom=>`École ${ECOLE_DE[nom]??"de la "}${nom}`;
 // tags role/… : la liste du doc 20), une invocation en « Invocation » ; rien s'il n'en a pas.
 const TYPES_SORT={degats:"Dégâts",soin:"Soin",soutien:"Soutien",protection:"Protection",entrave:"Entrave",
   "controle-du-terrain":"Contrôle du terrain",commandement:"Commandement",eclaireur:"Éclaireur"};
+// Les sorts sans rôle au combat, pour le grimoire seulement (les tags de l'intendant n'en changent pas) : Idan, 2026-12-08,
+// « Mets pacte de sang et Drain de vie en renforcement » (Célérité : « Buff », Renforcement).
+const TYPES_GRIMOIRE={celerity:"Renforcement",life_drain:"Renforcement",blood_pact:"Renforcement"};
 function ficheTypesSort(row){
   if(row?.effet==="invocation") return ["Invocation"];
+  if(TYPES_GRIMOIRE[row?.code]) return [TYPES_GRIMOIRE[row.code]];
   const roles=(Array.isArray(row?.tags)?row.tags:[]).map(t=>String(t).split("/")).filter(p=>p[0]==="role"&&p.length===2);
   return [...new Set(roles.map(p=>TYPES_SORT[p[1]]).filter(Boolean))];
 }
@@ -366,6 +370,6 @@ function ficheTextes(textes,vue,rendre){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,TYPES_GRIMOIRE,ficheTypesSort,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

@@ -463,7 +463,7 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
     assert.deepEqual([feu.fondu.plein,feu.fondu.vide],[.8-V.BRANCHE.fondu,.8+V.BRANCHE.fondu].map(v=>Math.round(v*1e4)/1e4));
   }
   assert.deepEqual(roueEc.ecoles.map(e=>e.cle).sort(),auras,"une aura par école");
-  assert.match(read("scripts/build-fiche-complete.js"),/\|assets\\\/\|#\)\/\.test\(chemin\)\) return m;/);
+  assert.match(read("scripts/build-fiche-complete.js"),/\|assets\\\/\|#\|%23\)\/\.test\(chemin\)\) return m;/);
   // Le métal brossé du jeu sous la couleur des jauges (un motif SVG : <image href>, orienté sur l'axe de l'école).
   assert.match(read("scripts/build-fiche-complete.js"),/"kit\/metal-brosse\.webp":"assets\/hud\/metal-brosse\.webp"/);
   assert.match(read("scripts/build-fiche-complete.js"),/\(url\\\(\\s\*\["'\]\?\|src="\|href="\)/);
@@ -555,6 +555,8 @@ assert.match(ui,/const chiffres=typeof spellFigures==="function"\?spellFigures\(
   assert.equal(figures.length,2);
 }
 assert.match(ui,/\.filter\(x=>x\.sp\)\.sort\(\(a,b\)=>niveauDe\(b\.sp\)-niveauDe\(a\.sp\)\)/);
+// Plus de six qui le connaissent : leurs portraits se resserrent (Idan, 2026-12-08 : pas de barre de défilement).
+assert.match(ui,/\.\.\.\(autres=>\(\{autres,autres_nombreux:autres\.length>6\}\)\)\(autresDe\(row\.code\)\)/);
 assert.match(read("prototype-web/ui.js"),/function spellTip\(c, row\) \{\n  if \(!row\?\.code\) return "";\n  const lines = spellFigures\(c, row\)/);
 assert.match(ui,/compagnie:FICHE_VIEW\.ficheComparer\(valeur,equipe\.map\(m=>sheetEquippedValue\(m,nom\)\)\)/);
 assert.match(ui,/for\(const autre of hotes\) autre\.setAttribute\("data-"\+radio\.name,radio\.id\);/);

@@ -73,8 +73,8 @@ const CHEMINS={
 // Les préfixes d'images que le rendu complète lui-même (une par école), et leur place dans le jeu.
 const PREFIXES={"pictos/magie-":"assets/fiche/magie/"};
 const traduit=texte=>String(texte||"").replace(/(url\(\s*["']?|src="|href=")([^"')]+)/g,(m,avant,chemin)=>{
-  // Une adresse dans le dessin lui-même (url(#…) : un dégradé SVG) n'est pas une image.
-  if(/^(?:\{\{|data:|https?:|\/|assets\/|#)/.test(chemin)) return m;
+  // Une adresse dans le dessin lui-même (url(#…) : un dégradé SVG ; url(%23…) dans un SVG en data: URI) n'est pas une image.
+  if(/^(?:\{\{|data:|https?:|\/|assets\/|#|%23)/.test(chemin)) return m;
   // Une adresse faite par le rendu (pictos/magie-branche-{{cle}}.webp : une image par école) : son préfixe se traduit.
   const prefixe=chemin.includes("{{")?Object.keys(PREFIXES).find(p=>chemin.startsWith(p)):null;
   if(prefixe) return avant+PREFIXES[prefixe]+chemin.slice(prefixe.length);

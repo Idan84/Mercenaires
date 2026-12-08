@@ -256,7 +256,7 @@ function ficheGrimoires(c,{M,u,equipe}){
       mana:Math.round(Number(M.manaCost(u,row.code))||0),niveau:Math.floor(niveauDe(sp)),
       grande:row.illustration?"assets/"+row.illustration:"",xp:xpDe(c,{...sp,code:row.code}),
       action:row.action==="rapide"?"Action rapide":row.action==="principale"?"Action principale":"",
-      ...texteDe(row),autres:autresDe(row.code)}));
+      ...texteDe(row),...(autres=>({autres,autres_nombreux:autres.length>6}))(autresDe(row.code))}));
     return {cle:FICHE_VIEW.ficheSlug(nom),nom,titre:FICHE_VIEW.ficheEcoleDe(nom),valeur,picto:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
       compagnie:FICHE_VIEW.ficheComparer(valeur,equipe.map(m=>sheetEquippedValue(m,nom))),sorts};
   });

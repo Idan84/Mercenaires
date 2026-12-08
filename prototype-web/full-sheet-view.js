@@ -235,7 +235,7 @@ function ficheRoue(axes,geo=ROUE){
 // sommet aux deux premiers croisements, prolongée jusqu'au croisement suivant, sur son axe (bas). Jauge : le losange rempli
 // depuis le bas jusqu'à sa maîtrise sur 100 ; moy : la moyenne des autres en travers (rien sans autres) ; degrade : d'un
 // côté à l'autre du losange ; axe : son orientation, en degrés. L'icône au-delà du sommet (icone ; left, top en % de la boîte).
-const ROUE_ECOLES={w:760,h:637,cx:380,cy:326,r:205,icone:60};
+const ROUE_ECOLES={w:760,h:637,cx:380,cy:326,r:205,icone:60,aura:55};
 function ficheEcoles(ecoles,geo=ROUE_ECOLES){
   const n=ecoles.length;
   if(!n) return null;
@@ -278,8 +278,8 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
     return out;
   };
   return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),centre:{left:r1(cx/w*100),top:r1(cy/h*100)},
-    // L'aura de l'école choisie (Idan, 2026-12-08) : du centre de l'étoile jusqu'aux icônes.
-    aura:{cx,cy,r:r+geo.icone},
+    // L'aura de l'école choisie (Idan, 2026-12-08) : du centre de l'étoile un peu au-delà des icônes (aura).
+    aura:{cx,cy,r:r+geo.icone+(geo.aura||0)},
     multi_choisi:!ecoles.some(e=>e.choisie),
     liens:paires.map(([a,b])=>({x1:r1(P[a][0]),y1:r1(P[a][1]),x2:r1(P[b][0]),y2:r1(P[b][1])})),
     ecoles:ecoles.map((e,i)=>{

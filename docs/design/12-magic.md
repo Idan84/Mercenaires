@@ -737,9 +737,9 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
 - **La barre dorée et le tiroir** (« On reprend de la barre dorée en PNG de notre kit » : `kit/bordures/barre.webp`, ses
   bouts biseautés ; pas les barres du cadre provisoire, hors charte ; « Fais descendre le tiroir par une petite animation
   qui recouvrira le contenu en dessous » ; « Le tiroir descend jusqu'en bas du parchemin ») : sous la bande, la barre du
-  kit ; le bouton (« Détails », « Fermer ») la fait descendre jusqu'en bas du parchemin et découvre le tiroir, sur le même
-  parchemin que la page, qui recouvre ce qu'il y a dessous. Fermé par défaut ; il reste ouvert ou fermé d'une fiche à
-  l'autre.
+  kit ; le bouton (« Détails », « Fermer ») la fait descendre et découvre le tiroir, sur le même parchemin que la page,
+  qui recouvre ce qu'il y a dessous jusqu'en bas ; ouvert, la barre passe sous le cadre de la fiche, et remonte à la
+  fermeture (Idan, 2026-12-08). Fermé par défaut ; il reste ouvert ou fermé d'une fiche à l'autre.
 - **Le contenu du tiroir** (Idan, 2026-12-07 ; maquette v6 validée ; intégré le 2026-12-08 d'après la mise en page de
   Chatty : « C'est bien, non ? »). « On ne donne pas de formules, on explique éventuellement en quoi ça aide. Ou alors, on
   donne un résultat » ; « réfléchis à ce qu'un joueur veut voir et comprendre » ; phrases courtes (« C'est long pour
@@ -760,7 +760,10 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     « Équipement » (chaque objet qui joue, dans sa case avec le cadre de son tier comme dans « En bref », plus petite
     quand il y en a plusieurs, et ce qu'il apporte ; ce qui retire, une pièce d'armure qui gêne ou le malus d'un casque, en
     rouge ; au survol, ses stats ; les objets pareils, comme six bagues de mana, dans une seule case avec leur nombre
-    (« ×4 ») et ce qu'ils apportent ensemble) ; et une phrase courte, seulement ce qui touche
+    (« ×4 ») et ce qu'ils apportent ensemble ; à partir de trois objets différents (« 6 objets différents ! C'est là mon
+    problème »), de petites cases, quatre par rang au plus, et le total au bout, ce que chacun apporte étant au survol.
+    Le plus chargé aujourd'hui : la Réserve de mana, six bagues de quatre tiers et la Ceinture de mana, cinq cases) ; et
+    une phrase courte, seulement ce qui touche
     sa magie (la Volonté le protège aussi des sorts mentaux : « c'est sa défense pas sa magie ») : Puissance magique
     « Renforce ses sorts. » ; Intelligence « Réussit mieux ses sorts et apprend plus vite à l'École de magie. » ; Magie en
     armure « Réduit la gêne de son armure. » ; Réserve de mana « Permet de lancer plus de sorts. » ; Volonté « Récupère son
@@ -768,7 +771,8 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     invocations et renforce ses morts relevés. ».
   - **Conseils de** (le prénom de l'intendant), sur une ligne ; un prénom trop long pour la ligne : « Conseils » seul. À
     droite du tableau, dans un cadre capitaine pour qu'ils ressortent, sans fond (« Cadre capitaine veut pas dire fond de
-    couleur ») : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
+    couleur »), aéré : le titre de chaque conseil en gras (« Point faible : charisme »), de l'air entre les conseils ; trop
+    plein, l'encart rapetisse un peu pour tenir : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
     connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure). Recalculés pour chaque mercenaire à partir
     des données (objets, salles, armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles
     de phrases sont dans la bible. Phrases courtes, un résultat quand il y en a un :
@@ -782,7 +786,7 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     - Les Bains chauds ne sont pas un conseil de sa fiche : ils iront chez l'intendant, au camp.
   - La mise en page (Idan, 2026-12-08 : « Marge et padding partout. Les choses doivent respirer ») : sur un cuir clair
     (les Grandes cités), l'encart passe à l'encre et à l'or, comme le nom. Les cases d'objets ne prennent pas la taille de
-    « En bref » (128 px de la toile) : six lignes de 128 px ne tiennent pas dans le tiroir (631 px de haut) ; 72 px.
+    « En bref » (128 px de la toile) : six lignes de 128 px ne tiennent pas dans le tiroir (664 px de haut) ; 72 px.
 - Pré-maquette : les écoles et le grimoire restent à dessiner.
 
 ## Architecture d'un sort

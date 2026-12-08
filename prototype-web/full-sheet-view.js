@@ -204,7 +204,7 @@ function ficheEntrave(entrave,reste){
 const ROUE={w:640,h:580,cx:320,cy:290,r:172,ecart:12};
 // La roue des rangs du tiroir (Idan, 2026-12-08, la mise en page de Chatty) : dans le panneau de gauche (sa hauteur :
 // panneau), un peu plus grande, ses étiquettes plus loin.
-const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,ecartV:18,panneau:631};
+const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,ecartV:18,panneau:664};
 function ficheRoue(axes,geo=ROUE){
   const n=axes.length;
   if(!n) return null;

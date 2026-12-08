@@ -308,7 +308,10 @@ assert.match(magieCss,/\.coulisse\{[^}]*height:33px;[^}]*transition:height/);
 // Le tiroir a le parchemin de la page, sa texture multipliée comme elle (styles.css, .fc-papier).
 assert.match(magieCss,/\.tiroir\{[^}]*background-blend-mode:normal,multiply,normal\}/);
 assert.match(read("prototype-web/styles.css"),/\.fc-papier\{[^}]*papier-froisse\.webp"\) center\/320px,#eadcbc;\s*background-blend-mode:normal,multiply,normal\}/);
-assert.match(magieCss,/\.bascule:checked~\.coulisse\{height:calc\(100% - var\(--haut-bande\)\)\}/);
+// Ouvert, la barre descend sous le cadre de la fiche (Idan, 2026-12-08) ; elle remonte à la fermeture.
+assert.match(magieCss,/\.bascule:checked~\.coulisse\{height:calc\(100% - var\(--haut-bande\) \+ var\(--sous-cadre\)\)\}/);
+assert.ok(Number(magieCss.match(/--sous-cadre:(\d+)px/)[1])>=data.gabarit.carte.bordure+15,"la barre (15 px) passe sous la bordure du cadre");
+assert.equal(Number(magieCss.match(/--tiroir:(\d+)px/)[1]),G.zones.contenu.h-bande.y-hautBande,"le tiroir va jusqu'en bas du parchemin");
 // « À gauche on situe » : la roue, lui, la moyenne et la médiane des autres, son rang à chaque sommet.
 const roue=V.ficheRoue([{cle:"a",valeur:50,moy:40,med:45},{cle:"b",valeur:120,moy:1,med:1},{cle:"c",valeur:0,moy:null,med:3}]);
 assert.equal(roue.anneaux.length,4);
@@ -321,7 +324,7 @@ assert.deepEqual(roue.etiquettes.map(e=>e.cote),["haut","droite","gauche"]);
 // cuir de sa culture, la roue des rangs (du centre au bord, du dernier au 1er ; le milieu en pointillé ; au survol d'un
 // rang, les trois premiers ; à 1 : pas classé), sans légende ; au milieu, le rôle des caractéristiques (Evo. 30j ; les
 // objets dans leur case, au survol leurs stats) ; à droite, les conseils de l'intendant dans un encart capitaine.
-assert.deepEqual([V.ROUE_RANGS.panneau,V.ROUE_RANGS.w],[631,600]);
+assert.deepEqual([V.ROUE_RANGS.panneau,V.ROUE_RANGS.w],[664,600]);
 const rangs=V.ficheRoue([{cle:"intelligence",nom:"Intelligence",valeur:75,moy:50,med:null,rang:2,sur:5,premier:false,
   premiers:[{rang:1,premier:true,nom:"Zorg",valeur:74},{rang:2,premier:false,nom:"Mira",valeur:61}]},
   {cle:"armure",nom:"Magie en armure",valeur:0,moy:50,med:null,rang:null,sur:0,premiers:[]}],V.ROUE_RANGS);
@@ -352,7 +355,7 @@ assert.match(tiroirHtml,/<span class="l-prog l-prog--zero">—<\/span>/);
 assert.match(tiroirHtml,/<b class="o-val o-val--malus">−30<\/b>/);
 assert.doesNotMatch(tiroirHtml,/l-nom">Intelligence/,"sans données, pas de ligne");
 // « Conseils de » sur une ligne ; trop long, « Conseils » (ficheRaccourcit).
-assert.match(tiroirHtml,/<div class="k-encart"><section class="conseils"><h4 class="k-titre raccourci"><span class="long">Conseils de Cruxor<\/span><span class="court">Conseils<\/span><\/h4>/);
+assert.match(tiroirHtml,/<div class="k-encart"><section class="conseils page"><h4 class="k-titre raccourci"><span class="long">Conseils de Cruxor<\/span><span class="court">Conseils<\/span><\/h4>/);
 assert.match(ui,/function ficheRaccourcit\(root\)\{[\s\S]*?if\(el\.scrollWidth>el\.clientWidth\+1\) el\.classList\.add\("court"\);/);
 assert.match(ui,/\.raccourci\{white-space:nowrap;overflow:hidden\}\.raccourci>\.court,\.raccourci\.court>\.long\{display:none\}/);
 // La mise en page (Idan, 2026-12-08 : « Marge et padding partout. Les choses doivent respirer ») : la première colonne fixe,
@@ -365,7 +368,22 @@ assert.match(magieCss,/\.carte\[data-cuir=clair\] \.s-titre\{background:none;[^}
 // Un objet qui retire (le malus d'un casque) : en rouge ; les objets pareils (six bagues) : une case, leur nombre, leur somme.
 assert.match(ui,/cadre:FICHE_VIEW\.cadreTier\(item\.tier\),qualite:item\.qualityName\|\|"",tier:[^,]+,brut,effet,malus:brut<0\}\)/);
 assert.match(ui,/const k=\[o\.nom,o\.tier,o\.qualite,o\.malus\]\.join\("\|"\)/);
-assert.match(ui,/valeur:signe\(brut\),plusieurs:o\.nombre>1,/);
+assert.match(ui,/valeur:signe\(o\.brut\),plusieurs:o\.nombre>1,/);
+// Beaucoup d'objets différents (Idan, 2026-12-08 : « 6 objets différents ! ») : à partir de 3, de petites cases, le total
+// au bout ; ce que chacun apporte, au survol.
+assert.match(ui,/return \{objets:liste,nombreux:liste\.length>2,total:somme\?signe\(somme\):"0",total_malus:somme<0\};/);
+{
+  const bague=t=>({nom:"Bague de mana",src:"",cadre:V.cadreTier(t),qualite:"",tier:"T"+t,valeur:"+"+(5*t),effet:"+"+(5*t)+" % de Réserve de mana",malus:false});
+  const html=peindre("m-stats",{...magieVue,magie:{...magieVue.magie,tiroir:{...tiroir,l:{mana:{cle:"mana",nom:"Réserve de mana",progres:"—",zero:true,
+    objets:[1,2,3,4].map(bague),nombreux:true,total:"+50",total_malus:false}}}}});
+  assert.match(html,/<div class="l-objets l-objets--nombreux"><div class="o-cases">(?:<span class="objet"[\s\S]*?<\/span><\/span><\/span>){4}<\/div><b class="o-total">\+50<\/b><\/div>/);
+  assert.match(html,/<span class="o-effet">\+15 · \+15 % de Réserve de mana<\/span>/,"au survol, ce qu'il apporte");
+}
+assert.match(magieCss,/\.ligne \.l-objets--nombreux \.o-cases \.case\{width:36px;height:36px\}/);
+assert.match(magieCss,/\.l-objets--nombreux \.o-val\{display:none\}/);
+// Les conseils trop pleins rapetissent pour tenir (.page : ficheSerre).
+assert.match(magieCss,/\.k-encart\{[^}]*align-self:stretch;display:flex;flex-direction:column\}/);
+assert.match(magieCss,/\.conseils\{[^}]*flex:0 1 auto;min-height:0;overflow:hidden;/);
 assert.match(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,tiroir:{...tiroir,l:{mana:{cle:"mana",nom:"Réserve de mana",progres:"—",zero:true,
   objets:[{nom:"Bague de mana",src:"",cadre:V.cadreTier(2),qualite:"Correcte",tier:"T2",valeur:"+30",effet:"6 × +10 % de Réserve de mana",
   malus:false,nombre:6,plusieurs:true}]}}}}}),/<img class="cadre" src="[^"]+" alt=""><span class="o-nombre">×6<\/span><\/span><b class="o-val">\+30<\/b>/);

@@ -260,14 +260,20 @@ function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
       if(g){ g.nombre++; g.brut+=o.brut; }
       else groupes.set(k,{...o,nombre:1});
     }
-    return [...groupes.values()].map(({brut,...o})=>({...o,valeur:signe(brut),plusieurs:o.nombre>1,
+    return [...groupes.values()].map(o=>({...o,valeur:signe(o.brut),plusieurs:o.nombre>1,
       effet:o.nombre>1?`${o.nombre} × ${o.effet}`:o.effet}));
+  };
+  // Beaucoup d'objets différents sur une ligne (Idan, 2026-12-08 : « 6 objets différents ! C'est là mon problème ») : à
+  // partir de 3, des cases plus petites sur deux rangs, le total au bout ; ce que chacun apporte, au survol.
+  const ligneObjets=liste=>{
+    const somme=liste.reduce((s,o)=>s+o.brut,0);
+    return {objets:liste,nombreux:liste.length>2,total:somme?signe(somme):"0",total_malus:somme<0};
   };
   const objets=nom=>regroupe((engine?.gearBonuses?.(u,nom)||[]).filter(x=>Math.round(x.bonus)).map(x=>objet(x.item,Math.round(x.bonus),
     x.points!=null?`${x.points>0?"+":"−"}${Math.abs(x.points)} points de ${nom}`:`${x.percent>0?"+":"−"}${Math.abs(x.percent)} % de ${nom}`)));
   const pieces=M.gearPenaltyLines?.(u)||[];
   const lignes=FICHE_TIROIR_AXES.map(([cle,nom])=>({cle,nom,progres:delta(nom)?signe(delta(nom)):"—",zero:!delta(nom),baisse:delta(nom)<0,
-    objets:cle==="armure"?regroupe(pieces.map(p=>objet(p.item,-p.value,`Gêne ses sorts : −${fr(p.value)} en réussite`))):objets(nom)}));
+    ...ligneObjets(cle==="armure"?regroupe(pieces.map(p=>objet(p.item,-p.value,`Gêne ses sorts : −${fr(p.value)} en réussite`))):objets(nom))}));
   // Le panneau de gauche, dans le cuir de sa culture (comme la première ligne de la fiche).
   return {roue,lignes,l:Object.fromEntries(lignes.map(x=>[x.cle,x])),cuir:ficheCuir(c.culture,FICHE_VIEW.ROUE_RANGS.panneau),
     conseils:ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces})};

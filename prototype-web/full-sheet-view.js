@@ -236,6 +236,8 @@ function ficheRoue(axes,geo=ROUE){
 // depuis le bas jusqu'à sa maîtrise sur 100 ; moy : la moyenne des autres en travers (rien sans autres) ; degrade : d'un
 // côté à l'autre du losange ; axe : son orientation, en degrés. L'icône au-delà du sommet (icone ; left, top en % de la boîte).
 const ROUE_ECOLES={w:760,h:637,cx:380,cy:326,r:205,icone:60,aura:55};
+// Les images des branches (Idan, 2026-12-08 : branches-matieres.zip) : leur taille ; le fondu de part et d'autre de la maîtrise.
+const BRANCHE={w:200,h:640,fondu:.07};
 function ficheEcoles(ecoles,geo=ROUE_ECOLES){
   const n=ecoles.length;
   if(!n) return null;
@@ -294,8 +296,16 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
       const travers=k=>[haut(g.p)>=k*L?vers(Q,g.p,k*L/haut(g.p)):vers(g.p,P[i],(k*L-haut(g.p))/(L-haut(g.p))),
         haut(d.p)>=k*L?vers(Q,d.p,k*L/haut(d.p)):vers(d.p,P[i],(k*L-haut(d.p))/(L-haut(d.p)))];
       const moy=m==null?null:(([a,b])=>({x1:r1(a[0]),y1:r1(a[1]),x2:r1(b[0]),y2:r1(b[1])}))(travers(m));
+      // La branche (Idan, 2026-12-08 : une matière par école, son image de BRANCHE.w × BRANCHE.h px, la pointe en haut) posée sur
+      // le losange : sa pointe au sommet, son bas au bas ; effacée en dégradé autour de la maîtrise (fondu : du bas au sommet,
+      // plein jusqu'à plein, vide à partir de vide), pour que le bout ne soit pas coupé net.
+      const W=Math.hypot(g.p[0]-d.p[0],g.p[1]-d.p[1]),nrm=[-u[1],u[0]],sx=W/BRANCHE.w,sy=L/BRANCHE.h;
+      const e0=[Q[0]+u[0]*L-nrm[0]*sx*BRANCHE.w/2,Q[1]+u[1]*L-nrm[1]*sx*BRANCHE.w/2];
+      const r4=v=>Math.round(v*1e4)/1e4,borne=v=>r4(Math.max(0,Math.min(1,v)));
       return {...base,losange:losange.map(xy).join(" "),jauge:f?sous(losange,haut,f*L).map(xy).join(" "):"",moy,
-        degrade:{x1:r1(g.p[0]),y1:r1(g.p[1]),x2:r1(d.p[0]),y2:r1(d.p[1])}};
+        degrade:{x1:r1(g.p[0]),y1:r1(g.p[1]),x2:r1(d.p[0]),y2:r1(d.p[1])},
+        branche:`matrix(${[nrm[0]*sx,nrm[1]*sx,-u[0]*sy,-u[1]*sy,e0[0],e0[1]].map(r4).join(" ")})`,
+        fondu:{x1:r1(Q[0]),y1:r1(Q[1]),x2:r1(P[i][0]),y2:r1(P[i][1]),plein:borne(f-BRANCHE.fondu),vide:borne(f+BRANCHE.fondu)}};
     })};
 }
 // ---- Discuter (Idan, 2026-12-06) ----
@@ -338,6 +348,6 @@ function ficheTextes(textes,vue,rendre){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,ficheEcoles,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

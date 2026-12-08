@@ -448,8 +448,17 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   // Le nœud des sorts multi-écoles (l'image d'Idan) ; un dégradé SVG (url(#…)) n'est pas une image pour l'export.
   // Deux essais pour le centre : le nœud et le disque ; l'aura de chaque école (Idan, 2026-12-08 : auras-magiques.zip).
   const auras=["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"];
-  for(const f of ["multi-ecoles","multi-ecoles-orbe",...auras.map(e=>"aura-"+e)]) assert.ok(fs.existsSync(path.join(ROOT,`prototype-web/assets/fiche/magie/${f}.webp`)));
-  assert.match(read("scripts/build-fiche-complete.js"),/\.\.\.\["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"\]\.map\(e=>`aura-\$\{e\}`\)\]/);
+  for(const f of ["multi-ecoles","multi-ecoles-orbe",...auras.flatMap(e=>["aura-"+e,"branche-"+e])]) assert.ok(fs.existsSync(path.join(ROOT,`prototype-web/assets/fiche/magie/${f}.webp`)));
+  assert.match(read("scripts/build-fiche-complete.js"),/\.\.\.\["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"\]\.flatMap\(e=>\[`aura-\$\{e\}`,`branche-\$\{e\}`\]\)\]/);
+  // Une adresse faite par le rendu (une image par école) : son préfixe se traduit.
+  assert.match(read("scripts/build-fiche-complete.js"),/const PREFIXES=\{"pictos\/magie-":"assets\/fiche\/magie\/"\};/);
+  // La branche posée sur le losange (sa pointe au sommet, son bas au bas), effacée en dégradé autour de la maîtrise.
+  {
+    const m=feu.branche.match(/[-\d.]+/g).map(Number),ap=(x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+    const proche=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<.5;
+    assert.ok(proche(ap(V.BRANCHE.w/2,0),sommet)&&proche(ap(V.BRANCHE.w/2,V.BRANCHE.h),bas),"la pointe au sommet, le bas au bas");
+    assert.deepEqual([feu.fondu.plein,feu.fondu.vide],[.8-V.BRANCHE.fondu,.8+V.BRANCHE.fondu].map(v=>Math.round(v*1e4)/1e4));
+  }
   assert.deepEqual(roueEc.ecoles.map(e=>e.cle).sort(),auras,"une aura par école");
   assert.match(read("scripts/build-fiche-complete.js"),/\|assets\\\/\|#\)\/\.test\(chemin\)\) return m;/);
   // Le métal brossé du jeu sous la couleur des jauges (un motif SVG : <image href>, orienté sur l'axe de l'école).

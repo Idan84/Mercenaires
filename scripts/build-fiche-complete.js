@@ -63,14 +63,20 @@ const CHEMINS={
   "pictos/picto-or.webp":"assets/hud/picto-or.webp",
   "pictos/aucune-monture.webp":"assets/fiche/aucune-monture.webp",
   // L'onglet Magie (Idan, 2026-12-06 : sa maquette ; les icônes détourées de la maquette ; 2026-12-08 : au centre de la roue
-  // des écoles, le bouton des sorts multi-écoles, le nœud ou le disque ; l'aura de chaque école, media/magie/auras-magiques.zip).
+  // des écoles, le bouton des sorts multi-écoles, le nœud ou le disque ; l'aura et la matière de la branche de chaque école,
+  // media/magie/auras-magiques.zip et branches-matieres.zip).
   ...Object.fromEntries(["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles","multi-ecoles-orbe",
-    ...["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"].map(e=>`aura-${e}`)]
+    ...["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"].flatMap(e=>[`aura-${e}`,`branche-${e}`])]
     .map(k=>[`pictos/magie-${k}.webp`,`assets/fiche/magie/${k}.webp`]))
 };
+// Les préfixes d'images que le rendu complète lui-même (une par école), et leur place dans le jeu.
+const PREFIXES={"pictos/magie-":"assets/fiche/magie/"};
 const traduit=texte=>String(texte||"").replace(/(url\(\s*["']?|src="|href=")([^"')]+)/g,(m,avant,chemin)=>{
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé SVG) n'est pas une image.
   if(/^(?:\{\{|data:|https?:|\/|assets\/|#)/.test(chemin)) return m;
+  // Une adresse faite par le rendu (pictos/magie-branche-{{cle}}.webp : une image par école) : son préfixe se traduit.
+  const prefixe=chemin.includes("{{")?Object.keys(PREFIXES).find(p=>chemin.startsWith(p)):null;
+  if(prefixe) return avant+PREFIXES[prefixe]+chemin.slice(prefixe.length);
   const jeu=CHEMINS[chemin];
   if(!jeu) throw new Error("Image de la bible sans place dans le jeu : "+chemin);
   return avant+jeu;

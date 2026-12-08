@@ -413,13 +413,21 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
 // ne connaît aucun sort ») : chaque école à sa place sur le cercle, l'étoile des oppositions (une fois par paire).
 {
   const rows=JSON.parse(read("data/reference/skills.json")).rows.filter(r=>r.domaine==="Magie"&&r.niveau==="Catégorie");
-  const ecoles=rows.map(r=>({nom:r.nom,src:"",valeur:10,connue:r.nom==="Feu",opposees:String(r.ecoles_opposees).split(",").map(x=>x.trim())}));
+  // Puis (« se servir des triangles qui partent de l'icône vers le centre pour faire une jauge », « la moyenne des autres ») :
+  // le triangle rempli jusqu'à la maîtrise, la moyenne des autres en travers ; sans autres au-dessus de 1, rien.
+  const ecoles=rows.map(r=>({nom:r.nom,src:"",valeur:r.nom==="Feu"?80:10,connue:r.nom!=="Feu",moyenne:r.nom==="Eau"?null:40,
+    opposees:String(r.ecoles_opposees).split(",").map(x=>x.trim())}));
   const roueEc=V.ficheEcoles(ecoles,V.ROUE_ECOLES);
+  const G=V.ROUE_ECOLES,dist=p=>{const [x,y]=p.split(",").map(Number);return Math.hypot(x-G.cx,y-G.cy);};
   assert.equal(roueEc.ecoles.length,9);
-  assert.equal(roueEc.liens.length,9,"neuf paires d'opposées");
   assert.equal(roueEc.ecoles[0].left,50,"la première en haut");
-  assert.deepEqual([roueEc.aucune,roueEc.ecoles.filter(e=>e.connue).map(e=>e.nom)],[false,["Feu"]]);
-  assert.match(ui,/connue:connues\.has\(nom\)/);
+  const feu=roueEc.ecoles.find(e=>e.nom==="Feu"),eau=roueEc.ecoles.find(e=>e.nom==="Eau");
+  assert.ok(Math.abs(dist(feu.jauge.split(" ")[1])-.8*G.r)<.2,"80 : rempli aux 4/5");
+  assert.ok(Math.abs(dist(feu.fond.split(" ")[1])-G.r)<.2);
+  assert.ok(Math.abs(Math.hypot(feu.moy.x1-G.cx,feu.moy.y1-G.cy)-.4*G.r)<.2,"la moyenne des autres à 40");
+  assert.deepEqual([feu.connue,eau.moy,eau.moyenne_txt],[false,null,"—"]);
+  assert.match(ui,/connue:connues\.has\(nom\),moyenne:moyenne\(nom\)/);
+  assert.match(ui,/const v=autres\.map\(m=>Number\(sheetEquippedValue\(m,nom\)\)\|\|0\)\.filter\(x=>x>1\);/);
   assert.equal(V.ficheEcoles([]),null);
 }
 

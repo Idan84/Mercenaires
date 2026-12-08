@@ -227,25 +227,27 @@ function ficheRoue(axes,geo=ROUE){
     })
   };
 }
-// La roue des écoles (onglet Magie, à gauche) : ecoles [{nom,src,valeur,connue,opposees}] dans l'ordre de la roue, du haut
-// dans le sens des aiguilles ; chaque école à sa place (left, top en % de la boîte), ses liens vers ses opposées (l'étoile ;
-// connu : les deux écoles connues), une fois par paire.
-const ROUE_ECOLES={w:560,h:470,cx:280,cy:225,r:180};
+// La roue des écoles (onglet Magie, à gauche ; Idan, 2026-12-08 : « se servir des triangles qui partent de l'icône vers le
+// centre pour faire une jauge plus ou moins remplie », « la moyenne des autres ») : ecoles [{nom,src,valeur,connue,
+// moyenne,opposees}] dans l'ordre de la roue, du haut dans le sens des aiguilles. Pour chacune : son triangle, du centre
+// jusqu'à r (fond), rempli jusqu'à sa maîtrise sur 100 (jauge) ; la moyenne des autres en travers (moy : une corde, ou
+// rien sans autres) ; son icône au-delà (icone : sa distance au bout du triangle ; left, top en % de la boîte).
+const ROUE_ECOLES={w:760,h:625,cx:380,cy:305,r:210,icone:52,demi:17.5};
 function ficheEcoles(ecoles,geo=ROUE_ECOLES){
   const n=ecoles.length;
   if(!n) return null;
-  const {w,h,cx,cy,r}=geo,angle=i=>-Math.PI/2+2*Math.PI*i/n,r1=v=>Math.round(v*10)/10;
-  const pt=i=>[r1(cx+r*Math.cos(angle(i))),r1(cy+r*Math.sin(angle(i)))];
-  const index=new Map(ecoles.map((e,i)=>[e.nom,i])),vus=new Set(),liens=[];
-  for(const e of ecoles) for(const o of e.opposees||[]){
-    const cle=[e.nom,o].sort().join("|");
-    if(!index.has(o)||vus.has(cle)) continue;
-    vus.add(cle);
-    const [x1,y1]=pt(index.get(e.nom)),[x2,y2]=pt(index.get(o));
-    liens.push({x1,y1,x2,y2,connu:Boolean(e.connue&&ecoles[index.get(o)].connue)});
-  }
-  return {vb:`0 0 ${w} ${h}`,liens,aucune:!ecoles.some(e=>e.connue),
-    ecoles:ecoles.map((e,i)=>{ const [x,y]=pt(i);return {...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100)}; })};
+  const {w,h,cx,cy,r}=geo,r1=v=>Math.round(v*10)/10,rad=d=>d*Math.PI/180;
+  const pt=(a,k)=>[r1(cx+k*Math.cos(rad(a))),r1(cy+k*Math.sin(rad(a)))];
+  const triangle=(a,k)=>[[cx,cy],pt(a-geo.demi,k),pt(a+geo.demi,k)].map(p=>p.join(",")).join(" ");
+  const part=v=>Math.max(0,Math.min(100,Number(v)||0))/100;
+  return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),
+    ecoles:ecoles.map((e,i)=>{
+      const a=-90+360*i/n,[x,y]=pt(a,r+geo.icone),m=e.moyenne==null?null:part(e.moyenne)*r;
+      const [x1,y1]=m==null?[]:pt(a-geo.demi,m),[x2,y2]=m==null?[]:pt(a+geo.demi,m);
+      return {...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),fond:triangle(a,r),
+        jauge:part(e.valeur)?triangle(a,part(e.valeur)*r):"",moy:m==null?null:{x1,y1,x2,y2},
+        moyenne_txt:e.moyenne==null?"—":String(e.moyenne)};
+    })};
 }
 // ---- Discuter (Idan, 2026-12-06) ----
 // L'historique (« l'onglet discuter doit garder l'historique des discussions ») : ses répliques et les nôtres, jour après jour,

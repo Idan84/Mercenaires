@@ -211,14 +211,20 @@ function ficheMagie(c){
   vue.ecoles=ficheEcolesMagie(c);
   return vue;
 }
-// La roue des écoles (Idan, 2026-12-08 : « On reprend un arrière plan parchemin. On met les icônes des écoles de magie. On
-// grise celles dont il ne connaît aucun sort ») : les neuf écoles dans l'ordre de la roue de la fiche classique (chacune en
-// face de ses deux opposées : magicWheelOrder), sa maîtrise avec l'équipement (les bagues), connue ou non (knownSchools).
+// La roue des écoles (Idan, 2026-12-08 : « On met les icônes des écoles de magie. On grise celles dont il ne connaît aucun
+// sort », « C'est important qu'on puisse voir que Marcel a 80 en feu mais ne connaît aucun sort ») : les neuf écoles dans
+// l'ordre de la roue de la fiche classique (chacune en face de ses deux opposées : magicWheelOrder), sa maîtrise avec
+// l'équipement (les bagues), connue ou non (knownSchools), et la moyenne des autres membres (sans ceux à 1, comme la bande).
 function ficheEcolesMagie(c){
   if(typeof magicSchools!=="function"||typeof magicWheelOrder!=="function") return null;
   const rows=magicSchools(),connues=typeof knownSchools==="function"?knownSchools(c):new Set();
+  const autres=(typeof teamCharacters==="function"?teamCharacters():[]).filter(m=>m!==c&&m.id!==c.id);
+  const moyenne=nom=>{
+    const v=autres.map(m=>Number(sheetEquippedValue(m,nom))||0).filter(x=>x>1);
+    return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null;
+  };
   const ecoles=magicWheelOrder(rows).map(nom=>({nom,src:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
-    valeur:Math.round(Number(sheetEquippedValue(c,nom))||0),connue:connues.has(nom),
+    valeur:Math.round(Number(sheetEquippedValue(c,nom))||0),connue:connues.has(nom),moyenne:moyenne(nom),
     opposees:schoolOpposites(rows.find(r=>r.nom===nom))}));
   return FICHE_VIEW.ficheEcoles(ecoles,FICHE_VIEW.ROUE_ECOLES);
 }

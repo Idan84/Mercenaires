@@ -446,8 +446,9 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.match(ui,/filter\(e=>e\.connue&&e\.sorts\)\.sort\(\(a,b\)=>b\.sorts-a\.sorts\|\|b\.valeur-a\.valeur\)\[0\]/);
   assert.match(ui,/const cible=event\.target\?\.closest\?\.\("\[data-coche\]"\),input=cible\?root\.getElementById\(cible\.dataset\.coche\):null;/);
   // Le nœud des sorts multi-écoles (l'image d'Idan) ; un dégradé SVG (url(#…)) n'est pas une image pour l'export.
-  assert.ok(fs.existsSync(path.join(ROOT,"prototype-web/assets/fiche/magie/multi-ecoles.webp")));
-  assert.match(read("scripts/build-fiche-complete.js"),/\["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles"\]/);
+  // Deux essais pour le centre : le nœud et le disque (Idan, 2026-12-08).
+  for(const f of ["multi-ecoles","multi-ecoles-orbe"]) assert.ok(fs.existsSync(path.join(ROOT,`prototype-web/assets/fiche/magie/${f}.webp`)));
+  assert.match(read("scripts/build-fiche-complete.js"),/\["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles","multi-ecoles-orbe"\]/);
   assert.match(read("scripts/build-fiche-complete.js"),/\|assets\\\/\|#\)\/\.test\(chemin\)\) return m;/);
   // Le métal brossé du jeu sous la couleur des jauges (un motif SVG : <image href>, orienté sur l'axe de l'école).
   assert.match(read("scripts/build-fiche-complete.js"),/"kit\/metal-brosse\.webp":"assets\/hud\/metal-brosse\.webp"/);

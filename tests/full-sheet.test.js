@@ -472,6 +472,18 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
     assert.deepEqual(roueEc.aura,{cx:G.cx,cy:G.cy,r:R,x:G.cx-R,y:G.cy-R,d:2*R},"son cercle, et le carré d'une image d'aura");
   }
   assert.ok(G.cy-(G.r+G.icone)-40*1.3>=0&&G.cy+Math.sin(Math.PI*7/18)*(G.r+G.icone)+40*1.3<=G.h);
+  // Le cœur (Idan, 2026-12-08 : un métal clair dans les parties vides autour du disque) : entre les losanges, leurs bas et
+  // les coins qu'ils partagent, en alternance autour du centre ; le carré de son image autour du centre.
+  {
+    const c=pts(roueEc.coeur.points),rayons=c.map(dist);
+    assert.equal(c.length,18);
+    assert.ok(rayons.every((v,i)=>Math.abs(v-(i%2?Math.max(...rayons):Math.min(...rayons)))<.2)||rayons.every((v,i)=>Math.abs(v-(i%2?Math.min(...rayons):Math.max(...rayons)))<.2),"bas et coins en alternance");
+    assert.ok(Math.abs(Math.min(...rayons)-dist(bas))<.2&&Math.abs(Math.max(...rayons)-dist(cote1))<.2,"les bas des losanges et leurs coins");
+    const R=Math.max(...rayons);
+    assert.ok(Math.abs(roueEc.coeur.x-(G.cx-R))<.11&&Math.abs(roueEc.coeur.y-(G.cy-R))<.11&&Math.abs(roueEc.coeur.d-2*R)<.11);
+  }
+  assert.ok(fs.existsSync(path.join(ROOT,"prototype-web/assets/fiche/magie/coeur-metal.webp")));
+  assert.match(read("scripts/build-fiche-complete.js"),/"multi-ecoles","multi-ecoles-orbe","coeur-metal",/);
   assert.equal(V.ficheEcoles([]),null);
 }
 

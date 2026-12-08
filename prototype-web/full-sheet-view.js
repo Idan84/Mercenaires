@@ -279,12 +279,7 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
     });
     return out;
   };
-  return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),centre:{left:r1(cx/w*100),top:r1(cy/h*100)},
-    // L'aura de l'école choisie (Idan, 2026-12-08) : du centre de l'étoile un peu au-delà des icônes (aura).
-    aura:(R=>({cx,cy,r:R,x:cx-R,y:cy-R,d:2*R}))(r+geo.icone+(geo.aura||0)),
-    multi_choisi:!ecoles.some(e=>e.choisie),
-    liens:paires.map(([a,b])=>({x1:r1(P[a][0]),y1:r1(P[a][1]),x2:r1(P[b][0]),y2:r1(P[b][1])})),
-    ecoles:ecoles.map((e,i)=>{
+  const liste=ecoles.map((e,i)=>{
       const [o1,o2]=paires.filter(p=>p.includes(i)).map(p=>p[0]===i?p[1]:p[0]);
       const g=o1==null||o2==null?null:croise(i,o1),d=o1==null||o2==null?null:croise(i,o2);
       const [x,y]=pt(i,r+geo.icone),base={...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),axe:r1(angle(i)),
@@ -305,8 +300,21 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
       return {...base,losange:losange.map(xy).join(" "),jauge:f?sous(losange,haut,f*L).map(xy).join(" "):"",moy,
         degrade:{x1:r1(g.p[0]),y1:r1(g.p[1]),x2:r1(d.p[0]),y2:r1(d.p[1])},
         branche:`matrix(${[nrm[0]*sx,nrm[1]*sx,-u[0]*sy,-u[1]*sy,e0[0],e0[1]].map(r4).join(" ")})`,
-        fondu:{x1:r1(Q[0]),y1:r1(Q[1]),x2:r1(P[i][0]),y2:r1(P[i][1]),plein:borne(f-BRANCHE.fondu),vide:borne(f+BRANCHE.fondu)}};
-    })};
+        fondu:{x1:r1(Q[0]),y1:r1(Q[1]),x2:r1(P[i][0]),y2:r1(P[i][1]),plein:borne(f-BRANCHE.fondu),vide:borne(f+BRANCHE.fondu)},
+        _coeur:[Q,g.p,d.p]};
+    });
+  // Le cœur (Idan, 2026-12-08 : « dans les parties vides autour du disque […] un métal clair ») : ce qui reste entre les
+  // losanges et le centre, leurs bas et les coins qu'ils partagent, dans l'ordre autour du centre.
+  const coins=[];
+  for(const e of liste) for(const p of e._coeur||[]) if(!coins.some(c=>Math.hypot(c[0]-p[0],c[1]-p[1])<.5)) coins.push(p);
+  coins.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+  return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),centre:{left:r1(cx/w*100),top:r1(cy/h*100)},
+    coeur:coins.length>2?(R=>({points:coins.map(xy).join(" "),x:r1(cx-R),y:r1(cy-R),d:r1(2*R)}))(Math.max(...coins.map(c=>Math.hypot(c[0]-cx,c[1]-cy)))):null,
+    // L'aura de l'école choisie (Idan, 2026-12-08) : du centre de l'étoile un peu au-delà des icônes (aura).
+    aura:(R=>({cx,cy,r:R,x:cx-R,y:cy-R,d:2*R}))(r+geo.icone+(geo.aura||0)),
+    multi_choisi:!ecoles.some(e=>e.choisie),
+    liens:paires.map(([a,b])=>({x1:r1(P[a][0]),y1:r1(P[a][1]),x2:r1(P[b][0]),y2:r1(P[b][1])})),
+    ecoles:liste.map(({_coeur,...e})=>e)};
 }
 // ---- Discuter (Idan, 2026-12-06) ----
 // L'historique (« l'onglet discuter doit garder l'historique des discussions ») : ses répliques et les nôtres, jour après jour,

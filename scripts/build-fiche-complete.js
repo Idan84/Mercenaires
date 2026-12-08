@@ -54,9 +54,8 @@ const CHEMINS={
   "kit/bouton-brun.webp":"assets/creation/bouton-brun.webp",
   "kit/bouton-rouge.webp":"assets/creation/bouton-rouge.webp",
   "kit/barre.webp":"assets/kit/bordures/barre.webp",
-  // L'encart capitaine (les conseils du tiroir Magie) : la baguette du bouton capitaine sur son velours brun.
+  // Le cadre capitaine (les encarts du tiroir Magie) : la baguette du bouton capitaine.
   "kit/bouton-cadre.webp":"assets/kit/boutons/bouton-cadre.webp",
-  "kit/velours-brun.webp":"assets/creation/velours-brun.webp",
   "pictos/goutte-rubis.webp":"assets/pictos/goutte-rubis.webp",
   "pictos/goutte-halo.webp":"assets/pictos/goutte-halo.webp",
   "pictos/picto-or.webp":"assets/hud/picto-or.webp",

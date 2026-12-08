@@ -39,7 +39,7 @@ const images=new Set();
 for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,20);
+assert.equal(images.size,19);
 // Le tiroir de l'onglet Magie a le parchemin de la page (Idan, 2026-12-07 : il « recouvrira le contenu en dessous »).
 assert.ok(images.has("assets/taverne/papier-froisse.webp"));
 // Sa barre dorée : celle du kit (Idan, 2026-12-07 : « On reprend de la barre dorée en PNG de notre kit »).
@@ -48,8 +48,9 @@ assert.ok(images.has("assets/kit/bordures/barre.webp"));
 for(const k of ["puissance","mana","armure","intelligence","volonte","charisme"]) assert.ok(images.has(`assets/fiche/magie/${k}.webp`));
 // Le cadre doré fin du kit autour des chiffres de l'onglet Bio (Idan, 2026-12-06 : « un cadre doré type png »).
 assert.ok(images.has("assets/kit/cadres/cadre-fin.webp"));
-// L'encart capitaine des conseils du tiroir Magie (Idan, 2026-12-08) : la baguette du bouton capitaine sur son velours brun.
-assert.ok(images.has("assets/kit/boutons/bouton-cadre.webp")&&images.has("assets/creation/velours-brun.webp"));
+// Le cadre capitaine des encarts du tiroir Magie (Idan, 2026-12-08) : la baguette du bouton capitaine, sans fond (« Cadre
+// capitaine veut pas dire fond de couleur »).
+assert.ok(images.has("assets/kit/boutons/bouton-cadre.webp")&&!images.has("assets/creation/velours-brun.webp"));
 assert.match(data.rendus["h-journal"].css,/\.chiffres::before\{[^}]*border-image:url\("assets\/kit\/cadres\/cadre-fin\.webp"\) 50 \/ 16px/);
 for(const f of images) assert.ok(f.startsWith("assets/")&&fs.existsSync(path.join(ROOT,"prototype-web",f)),"image du jeu : "+f);
 assert.deepEqual(Object.keys(data.images).sort(),["coeur_plein","coeur_vide","etoile_argent","etoile_bronze","etoile_or","etoile_vide"]);
@@ -333,10 +334,16 @@ const tiroir={roue:rangs,cuir:"background:#123",l:{
   conseils:{intendant:"Cruxor",deux:true,armure:{retirer:{piece:"cotte de mailles",gain:30},qualite:{qualite:"Correcte",apres:25,avant:30},
     competence:{niveau:60}},point:{nom:"réserve de mana",cle:"mana",intendance:"Bague de mana",marchand:"Bâton court",entrainement:""}}};
 const tiroirHtml=peindre("m-stats",{...magieVue,prenom:"Hargra",magie:{...magieVue.magie,tiroir}});
-assert.match(tiroirHtml,/<div class="situer" style="background:#123"><h4 class="s-titre">Dans la compagnie<\/h4>/);
+assert.match(tiroirHtml,/<div class="situer"><i class="s-cuir" style="background:#123"><\/i><h4 class="s-titre">Dans la compagnie<\/h4>/);
 assert.match(tiroirHtml,/<polygon class="milieu" points="[\d., ]+"\/><polygon class="lui" points="[\d., ]+"\/>/);
 assert.match(tiroirHtml,/<span class="e-nom">Intelligence<\/span><span class="e-rang">2<sup>e<\/sup><small>sur 5<\/small><\/span><span class="top3"><b>Intelligence<\/b><span>1<sup>er<\/sup> Zorg · 74<\/span><span>2<sup>e<\/sup> Mira · 61<\/span><\/span>/);
-assert.match(tiroirHtml,/<span class="e-nom">Magie en armure<\/span><span class="e-rang">—<\/span><\/div>/,"à 1 : pas classé, pas de survol");
+assert.match(tiroirHtml,/<span class="e-nom">Magie en armure<\/span><\/div>/,"à 1 : pas classé, rien d'écrit, pas de survol");
+// Les étiquettes du haut et du bas un peu plus loin de la roue (ecartV).
+{
+  const G=V.ROUE_RANGS,haut=rangs.etiquettes.find(e=>e.cote==="haut");
+  assert.ok(G.ecartV>0);
+  assert.equal(haut.top,Math.round((G.cy-G.r-G.ecart-G.ecartV)/G.h*1000)/10);
+}
 assert.doesNotMatch(tiroirHtml,/class="legende"|Caractéristiques/,"ni légende, ni titre au tableau");
 assert.match(tiroirHtml,/<div class="tableau"><div class="tete"><span><\/span><span class="col">Evo\. 30j<\/span><span class="col">Équipement<\/span><\/div>/);
 assert.match(tiroirHtml,/<span class="l-nom">Puissance magique<\/span><span class="l-role">Renforce ses sorts\.<\/span><\/div><\/div><span class="l-prog">\+3<\/span>/);
@@ -344,15 +351,24 @@ assert.match(tiroirHtml,/<span class="case"><img class="ic" src="assets(?:\/|&#x
 assert.match(tiroirHtml,/<span class="l-prog l-prog--zero">—<\/span>/);
 assert.match(tiroirHtml,/<b class="o-val o-val--malus">−30<\/b>/);
 assert.doesNotMatch(tiroirHtml,/l-nom">Intelligence/,"sans données, pas de ligne");
-assert.match(tiroirHtml,/<div class="k-encart"><section class="conseils"><h4 class="k-titre">Les conseils de Cruxor<\/h4>/);
+// « Conseils de » sur une ligne ; trop long, « Conseils » (ficheRaccourcit).
+assert.match(tiroirHtml,/<div class="k-encart"><section class="conseils"><h4 class="k-titre raccourci"><span class="long">Conseils de Cruxor<\/span><span class="court">Conseils<\/span><\/h4>/);
+assert.match(ui,/function ficheRaccourcit\(root\)\{[\s\S]*?if\(el\.scrollWidth>el\.clientWidth\+1\) el\.classList\.add\("court"\);/);
+assert.match(ui,/\.raccourci\{white-space:nowrap;overflow:hidden\}\.raccourci>\.court,\.raccourci\.court>\.long\{display:none\}/);
 // La mise en page (Idan, 2026-12-08 : « Marge et padding partout. Les choses doivent respirer ») : la première colonne fixe,
 // une ligne sur deux opacifiée à 10 % ; l'encart capitaine ; sur un cuir clair, l'encre et l'or.
 assert.match(magieCss,/\.tete,\.ligne\{display:grid;grid-template-columns:\d+px \d+px minmax\(0,1fr\)/);
 assert.match(magieCss,/\.ligne:nth-child\(2n\+3\)\{background:rgba\(93,68,41,\.1\)\}/);
-assert.match(magieCss,/\.conseils::after\{[^}]*border-image:url\("assets\/kit\/boutons\/bouton-cadre\.webp"\) 100 \/ 30px stretch/);
-assert.match(magieCss,/\.carte\[data-cuir=clair\] \.s-titre\{background:linear-gradient\(180deg,#b98a2e/);
-// Un objet qui retire (le malus d'un casque) : en rouge.
-assert.match(ui,/Math\.round\(x\.bonus\)<0\)\);/);
+assert.match(magieCss,/\.situer::after,\.conseils::after\{[^}]*border-image:url\("assets\/kit\/boutons\/bouton-cadre\.webp"\) 100 \/ 30px stretch/);
+assert.doesNotMatch(magieCss,/velours/);
+assert.match(magieCss,/\.carte\[data-cuir=clair\] \.s-titre\{background:none;[^}]*color:#2c1d0c;/);
+// Un objet qui retire (le malus d'un casque) : en rouge ; les objets pareils (six bagues) : une case, leur nombre, leur somme.
+assert.match(ui,/cadre:FICHE_VIEW\.cadreTier\(item\.tier\),qualite:item\.qualityName\|\|"",tier:[^,]+,brut,effet,malus:brut<0\}\)/);
+assert.match(ui,/const k=\[o\.nom,o\.tier,o\.qualite,o\.malus\]\.join\("\|"\)/);
+assert.match(ui,/valeur:signe\(brut\),plusieurs:o\.nombre>1,/);
+assert.match(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,tiroir:{...tiroir,l:{mana:{cle:"mana",nom:"Réserve de mana",progres:"—",zero:true,
+  objets:[{nom:"Bague de mana",src:"",cadre:V.cadreTier(2),qualite:"Correcte",tier:"T2",valeur:"+30",effet:"6 × +10 % de Réserve de mana",
+  malus:false,nombre:6,plusieurs:true}]}}}}}),/<img class="cadre" src="[^"]+" alt=""><span class="o-nombre">×6<\/span><\/span><b class="o-val">\+30<\/b>/);
 assert.match(tiroirHtml,/<p>Sans cotte de mailles : <b class="gain">\+30 en réussite<\/b>, protection réduite\.<\/p><p>Correcte : −25 au lieu de −30\.<\/p><p>À 60 en Magie en armure, la gêne disparaît\.<\/p>/);
 assert.match(tiroirHtml,/Point faible : réserve de mana<\/h5><dl class="k-liste"><dt>Intendance<\/dt><dd>Bague de mana<\/dd><dt>Marchand<\/dt><dd>Bâton court<\/dd><\/dl>/);
 assert.doesNotMatch(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,tiroir:{...tiroir,conseils:null}}}),/class="conseils/);

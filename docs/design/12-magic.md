@@ -747,23 +747,28 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   - **Dans la compagnie** (l'idée de Chatty) : la roue des rangs, six axes (Intelligence en haut, Puissance magique,
     Réserve de mana, Volonté, Charisme, Magie en armure : les nains la commencent à 2D6, et elle monte chez les vétérans,
     à chaque sort raté en armure) ; du centre au bord, du dernier au 1er
-    rang ; seuls les membres au-dessus de 1 sont classés (à 1 : « — », le point au centre) ; un pointillé pour le milieu de
-    la compagnie, sans légende (« On comprend et elle prend de la place ») ; au survol d'un rang : les trois premiers de
-    la compagnie. Un encart dans le cuir de sa culture, comme la première ligne de la fiche, avec de l'air autour (« C'est
-    un encart ») ; le titre centré, dans la police du nom ; le rang en gros et en gras, le reste plus petit.
+    rang ; seuls les membres au-dessus de 1 sont classés (à 1 : rien d'écrit sous le nom de l'axe, le point au centre) ;
+    un pointillé pour le milieu de la compagnie, sans légende (« On comprend et elle prend de la place ») ; au survol d'un
+    rang : les trois premiers de la compagnie. Un encart au cadre capitaine (la baguette du bouton capitaine), dans le cuir
+    de sa culture comme la première ligne de la fiche, avec de l'air autour (« C'est un encart ») ; le titre centré, comme
+    le titre sous le nom (« Stagiaire de 1re ligne »), plus petit, en italique, fin ; le rang en gros et en gras, le reste
+    plus petit, sans surcharger (« C'est trop chargé ») ; les étiquettes du haut et du bas un peu plus loin de la roue ;
+    des traits un peu épais.
   - **Le rôle des caractéristiques** : un tableau sans titre (« ça n'apporte rien »), une ligne par carac (les six), sans
     sa valeur (la bande la montre) ni jauge ; la première colonne fixe, étroite, des lignes hautes (« on fait respirer en
     hauteur »), une sur deux opacifiée à 10 % ; deux colonnes, « Evo. 30j » (sa progression ; « — » : rien) et
     « Équipement » (chaque objet qui joue, dans sa case avec le cadre de son tier comme dans « En bref », plus petite
     quand il y en a plusieurs, et ce qu'il apporte ; ce qui retire, une pièce d'armure qui gêne ou le malus d'un casque, en
-    rouge ; au survol, ses stats) ; et une phrase courte, seulement ce qui touche
+    rouge ; au survol, ses stats ; les objets pareils, comme six bagues de mana, dans une seule case avec leur nombre
+    (« ×4 ») et ce qu'ils apportent ensemble) ; et une phrase courte, seulement ce qui touche
     sa magie (la Volonté le protège aussi des sorts mentaux : « c'est sa défense pas sa magie ») : Puissance magique
     « Renforce ses sorts. » ; Intelligence « Réussit mieux ses sorts et apprend plus vite à l'École de magie. » ; Magie en
     armure « Réduit la gêne de son armure. » ; Réserve de mana « Permet de lancer plus de sorts. » ; Volonté « Récupère son
     mana plus vite et renforce ses sorts mentaux. » (Peur, Choc psychique, Brouillage mental) ; Charisme « Prolonge ses
     invocations et renforce ses morts relevés. ».
-  - **Les conseils de** (le prénom de l'intendant), à droite du tableau, dans un encart capitaine pour qu'ils ressortent
-    (la baguette du bouton capitaine sur son velours brun) : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
+  - **Conseils de** (le prénom de l'intendant), sur une ligne ; un prénom trop long pour la ligne : « Conseils » seul. À
+    droite du tableau, dans un cadre capitaine pour qu'ils ressortent, sans fond (« Cadre capitaine veut pas dire fond de
+    couleur ») : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
     connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure). Recalculés pour chaque mercenaire à partir
     des données (objets, salles, armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles
     de phrases sont dans la bible. Phrases courtes, un résultat quand il y en a un :

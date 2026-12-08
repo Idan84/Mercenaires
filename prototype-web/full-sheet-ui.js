@@ -247,16 +247,27 @@ function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
   const changes=P&&day!=null?P.changes(c,day,30):[];
   const delta=nom=>Math.round(changes.find(x=>x.name===nom)?.delta||0);
   const engine=typeof combatEngine==="function"?combatEngine():null;
-  // Chaque objet dans sa case, avec le cadre de son tier, comme dans « En bref ».
-  const objet=(item,valeur,effet,malus=false)=>({nom:item.name,src:(typeof equipmentArt==="function"&&equipmentArt(item))||"",
-    cadre:FICHE_VIEW.cadreTier(item.tier),qualite:item.qualityName||"",tier:item.tier?`T${item.tier}`:"",valeur,effet,malus});
-  // Un objet qui retire (le malus d'un casque) : en rouge, comme les entraves.
-  const objets=nom=>(engine?.gearBonuses?.(u,nom)||[]).filter(x=>Math.round(x.bonus)).map(x=>objet(x.item,signe(Math.round(x.bonus)),
-    x.points!=null?`${x.points>0?"+":"−"}${Math.abs(x.points)} points de ${nom}`:`${x.percent>0?"+":"−"}${Math.abs(x.percent)} % de ${nom}`,
-    Math.round(x.bonus)<0));
+  // Chaque objet dans sa case, avec le cadre de son tier, comme dans « En bref » ; brut : ce qu'il apporte (négatif : ce
+  // qu'il retire, en rouge).
+  const objet=(item,brut,effet)=>({nom:item.name,src:(typeof equipmentArt==="function"&&equipmentArt(item))||"",
+    cadre:FICHE_VIEW.cadreTier(item.tier),qualite:item.qualityName||"",tier:item.tier?`T${item.tier}`:"",brut,effet,malus:brut<0});
+  // Les objets pareils (six bagues de mana ; Idan, 2026-12-08 : « pour voir comment on gère ») : une case, leur nombre et
+  // ce qu'ils apportent ensemble.
+  const regroupe=liste=>{
+    const groupes=new Map();
+    for(const o of liste){
+      const k=[o.nom,o.tier,o.qualite,o.malus].join("|"),g=groupes.get(k);
+      if(g){ g.nombre++; g.brut+=o.brut; }
+      else groupes.set(k,{...o,nombre:1});
+    }
+    return [...groupes.values()].map(({brut,...o})=>({...o,valeur:signe(brut),plusieurs:o.nombre>1,
+      effet:o.nombre>1?`${o.nombre} × ${o.effet}`:o.effet}));
+  };
+  const objets=nom=>regroupe((engine?.gearBonuses?.(u,nom)||[]).filter(x=>Math.round(x.bonus)).map(x=>objet(x.item,Math.round(x.bonus),
+    x.points!=null?`${x.points>0?"+":"−"}${Math.abs(x.points)} points de ${nom}`:`${x.percent>0?"+":"−"}${Math.abs(x.percent)} % de ${nom}`)));
   const pieces=M.gearPenaltyLines?.(u)||[];
   const lignes=FICHE_TIROIR_AXES.map(([cle,nom])=>({cle,nom,progres:delta(nom)?signe(delta(nom)):"—",zero:!delta(nom),baisse:delta(nom)<0,
-    objets:cle==="armure"?pieces.map(p=>objet(p.item,`−${fr(p.value)}`,`Gêne ses sorts : −${fr(p.value)} en réussite`,true)):objets(nom)}));
+    objets:cle==="armure"?regroupe(pieces.map(p=>objet(p.item,-p.value,`Gêne ses sorts : −${fr(p.value)} en réussite`))):objets(nom)}));
   // Le panneau de gauche, dans le cuir de sa culture (comme la première ligne de la fiche).
   return {roue,lignes,l:Object.fromEntries(lignes.map(x=>[x.cle,x])),cuir:ficheCuir(c.culture,FICHE_VIEW.ROUE_RANGS.panneau),
     conseils:ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces})};
@@ -395,6 +406,7 @@ const fichePlace=(r,V)=>`left:${r.x-V.x}px;top:${r.y-V.y}px;width:${r.w}px;heigh
 // Le CSS de base de chaque bloc (comme la bible) : les couleurs et polices de la charte, les petites images (étoiles,
 // cœurs) et le parchemin. Dans le jeu, les blocs réagissent à la souris (onglets, flèches, Discuter, bascules). Sur un cuir
 // clair (data-cuir, les Grandes cités), le nom en or et le titre à l'encre dans la première ligne, comme la fiche au survol.
+// Un titre .raccourci : sa forme courte quand la longue ne tient pas sur sa ligne (ficheRaccourcit).
 function ficheBaseCss(){
   const img=Object.entries(ficheData()?.images||{}).map(([k,u])=>`--img-${k.replace(/_/g,"-")}:url("${u}")`).join(";");
   return `:host{all:initial;display:block;position:absolute;inset:0;overflow:hidden}
@@ -405,6 +417,7 @@ font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 .carte *,.carte *::before,.carte *::after{box-sizing:border-box}
 .onglet,.bouton:not(.bouton--off){cursor:pointer}
 .rename-input{width:100%;font:700 80px/1.05 var(--police-texte);color:#2c1b10;background:#eadcbc;border:3px solid #a9814f;border-radius:10px;padding:2px 20px;text-align:center}
+.raccourci{white-space:nowrap;overflow:hidden}.raccourci>.court,.raccourci.court>.long{display:none}.raccourci.court>.court{display:inline}
 .carte[data-cuir=clair][data-zone=barre] .nom{background:linear-gradient(180deg,#b98a2e 0%,#94681a 55%,#6f4b10 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#94681a;filter:drop-shadow(0 1px 0 rgba(255,250,235,.7))}
 .carte[data-cuir=clair][data-zone=barre] .titre{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#2c1d0c;color:#2c1d0c;filter:drop-shadow(0 1px 0 rgba(255,250,235,.55))}`;
 }
@@ -489,7 +502,8 @@ function ficheDessiner(c,data,box,dialog){
     if(!(typeof renamable==="function"&&renamable(c))) for(const p of root.querySelectorAll(".crayon")) p.remove();
     ficheSerre(root);
     ficheSerreImages(root);
-    document.fonts?.ready?.then(()=>ficheSerre(root)).catch(()=>{});
+    ficheRaccourcit(root);
+    document.fonts?.ready?.then(()=>{ ficheSerre(root); ficheRaccourcit(root); }).catch(()=>{});
   }
   dialog.classList.add("fc-on");
   if(pont&&classique){
@@ -512,6 +526,14 @@ function ficheSerre(root){
   if(!pages.some(pleine)) return;
   carte.classList.add("serre");
   for(const p of pages) for(let z=.96;pleine(p)&&z>.7;z*=.96) p.style.zoom=String(Math.round(z*1000)/1000);
+}
+// Un titre trop long pour sa ligne prend sa forme courte (Idan, 2026-12-08 : « Conseils de » et le prénom de l'intendant
+// sur une ligne ; trop long, « Conseils ») : le rendu met ses deux formes (.long, .court) dans un élément .raccourci.
+function ficheRaccourcit(root){
+  for(const el of root.querySelectorAll(".raccourci")){
+    el.classList.remove("court");
+    if(el.scrollWidth>el.clientWidth+1) el.classList.add("court");
+  }
 }
 // Une image qui arrive après coup (la gravure) change la hauteur : on refait la mesure à son chargement.
 function ficheSerreImages(root){

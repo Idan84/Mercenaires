@@ -204,7 +204,7 @@ function ficheEntrave(entrave,reste){
 const ROUE={w:640,h:580,cx:320,cy:290,r:172,ecart:12};
 // La roue des rangs du tiroir (Idan, 2026-12-08, la mise en page de Chatty) : dans le panneau de gauche (sa hauteur :
 // panneau), un peu plus grande, ses étiquettes plus loin.
-const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,panneau:631};
+const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,ecartV:18,panneau:631};
 function ficheRoue(axes,geo=ROUE){
   const n=axes.length;
   if(!n) return null;
@@ -218,9 +218,11 @@ function ficheRoue(axes,geo=ROUE){
     rayons:axes.map((a,i)=>{ const [x,y]=xy(pt(i,100));return {x,y}; }),
     lui:poly(axes.map(a=>a.valeur)),moy:poly(axes.map(a=>a.moy)),med:poly(axes.map(a=>a.med)),
     points:axes.map((a,i)=>{ const [x,y]=xy(pt(i,a.valeur));return {x,y,cle:a.cle}; }),
+    // Les étiquettes du haut et du bas un peu plus loin (ecartV ; Idan, 2026-12-08 : « écarter un peu plus vers le haut et
+    // vers le bas les légendes »).
     etiquettes:axes.map((a,i)=>{
-      const k=r+geo.ecart,c=Math.cos(angle(i)),s=Math.sin(angle(i)),x=cx+k*c,y=cy+k*s;
-      const cote=Math.abs(c)<.3?(s<0?"haut":"bas"):c<0?"gauche":"droite";
+      const c=Math.cos(angle(i)),s=Math.sin(angle(i)),cote=Math.abs(c)<.3?(s<0?"haut":"bas"):c<0?"gauche":"droite";
+      const k=r+geo.ecart+(cote==="haut"||cote==="bas"?Number(geo.ecartV)||0:0),x=cx+k*c,y=cy+k*s;
       return {...a,cote,left:Math.round(x/w*1000)/10,top:Math.round(y/h*1000)/10};
     })
   };

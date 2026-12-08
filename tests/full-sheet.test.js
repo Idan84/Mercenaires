@@ -446,9 +446,9 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.match(ui,/filter\(e=>e\.connue&&e\.sorts\)\.sort\(\(a,b\)=>b\.sorts-a\.sorts\|\|b\.valeur-a\.valeur\)\[0\]/);
   assert.match(ui,/const cible=event\.target\?\.closest\?\.\("\[data-coche\]"\),input=cible\?root\.getElementById\(cible\.dataset\.coche\):null;/);
   // Le nœud des sorts multi-écoles (l'image d'Idan) ; un dégradé SVG (url(#…)) n'est pas une image pour l'export.
-  // Deux essais pour le centre : le nœud et le disque (Idan, 2026-12-08).
-  for(const f of ["multi-ecoles","multi-ecoles-orbe"]) assert.ok(fs.existsSync(path.join(ROOT,`prototype-web/assets/fiche/magie/${f}.webp`)));
-  assert.match(read("scripts/build-fiche-complete.js"),/\["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles","multi-ecoles-orbe"\]/);
+  // Deux essais pour le centre : le nœud et le disque ; l'essai de la fumée turquoise pour l'aura (Idan, 2026-12-08).
+  for(const f of ["multi-ecoles","multi-ecoles-orbe","aura-transmutation"]) assert.ok(fs.existsSync(path.join(ROOT,`prototype-web/assets/fiche/magie/${f}.webp`)));
+  assert.match(read("scripts/build-fiche-complete.js"),/\["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles","multi-ecoles-orbe","aura-transmutation"\]/);
   assert.match(read("scripts/build-fiche-complete.js"),/\|assets\\\/\|#\)\/\.test\(chemin\)\) return m;/);
   // Le métal brossé du jeu sous la couleur des jauges (un motif SVG : <image href>, orienté sur l'axe de l'école).
   assert.match(read("scripts/build-fiche-complete.js"),/"kit\/metal-brosse\.webp":"assets\/hud\/metal-brosse\.webp"/);
@@ -456,7 +456,10 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.equal(roueEc.ecoles[0].axe,-90,"la première, vers le haut");
   // L'aura de l'école choisie : du centre de l'étoile un peu au-delà des icônes. L'icône du haut, grossie, reste dans le bloc.
   assert.ok(G.aura>0);
-  assert.deepEqual(roueEc.aura,{cx:G.cx,cy:G.cy,r:G.r+G.icone+G.aura});
+  {
+    const R=G.r+G.icone+G.aura;
+    assert.deepEqual(roueEc.aura,{cx:G.cx,cy:G.cy,r:R,x:G.cx-R,y:G.cy-R,d:2*R},"son cercle, et le carré d'une image d'aura");
+  }
   assert.ok(G.cy-(G.r+G.icone)-40*1.3>=0&&G.cy+Math.sin(Math.PI*7/18)*(G.r+G.icone)+40*1.3<=G.h);
   assert.equal(V.ficheEcoles([]),null);
 }

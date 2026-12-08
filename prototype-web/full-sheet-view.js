@@ -279,7 +279,7 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
   };
   return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),centre:{left:r1(cx/w*100),top:r1(cy/h*100)},
     // L'aura de l'école choisie (Idan, 2026-12-08) : du centre de l'étoile un peu au-delà des icônes (aura).
-    aura:{cx,cy,r:r+geo.icone+(geo.aura||0)},
+    aura:(R=>({cx,cy,r:R,x:cx-R,y:cy-R,d:2*R}))(r+geo.icone+(geo.aura||0)),
     multi_choisi:!ecoles.some(e=>e.choisie),
     liens:paires.map(([a,b])=>({x1:r1(P[a][0]),y1:r1(P[a][1]),x2:r1(P[b][0]),y2:r1(P[b][1])})),
     ecoles:ecoles.map((e,i)=>{

@@ -356,6 +356,11 @@ assert.match(tiroirHtml,/<b class="o-val o-val--malus">−30<\/b>/);
 assert.doesNotMatch(tiroirHtml,/l-nom">Intelligence/,"sans données, pas de ligne");
 // « Conseils de » sur une ligne ; trop long, « Conseils » (ficheRaccourcit).
 assert.match(tiroirHtml,/<div class="k-encart"><section class="conseils page"><h4 class="k-titre raccourci"><span class="long">Conseils de Cruxor<\/span><span class="court">Conseils<\/span><\/h4>/);
+// Une plaque de tag dont le nom déborde (Idan, 2026-12-08 : « si on a la place globalement, on agrandit le cadre ») :
+// elle s'élargit tant que les rangées restent aussi nombreuses ; sinon son nom se resserre (80 % au plus) ; à chaque dessin.
+assert.match(ui,/const large=Math\.ceil\(t\.offsetWidth\+d\+2\);\s*t\.style\.flex=`0 0 \$\{large\}px`;\s*t\.style\.maxWidth=large\+"px";\s*if\(rangees\(\)<=avant\) continue;/);
+assert.match(ui,/for\(let k=\.96;deborde\(t\)>1&&k>=\.8;k-=\.04\) t\.style\.fontSize=/);
+assert.match(ui,/ficheRaccourcit\(root\); ficheTagsPlace\(root\); \}\)/);
 assert.match(ui,/function ficheRaccourcit\(root\)\{[\s\S]*?if\(el\.scrollWidth>el\.clientWidth\+1\) el\.classList\.add\("court"\);/);
 assert.match(ui,/\.raccourci\{white-space:nowrap;overflow:hidden\}\.raccourci>\.court,\.raccourci\.court>\.long\{display:none\}/);
 // La mise en page (Idan, 2026-12-08 : « Marge et padding partout. Les choses doivent respirer ») : la première colonne fixe,

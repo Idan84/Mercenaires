@@ -509,7 +509,8 @@ function ficheDessiner(c,data,box,dialog){
     ficheSerre(root);
     ficheSerreImages(root);
     ficheRaccourcit(root);
-    document.fonts?.ready?.then(()=>{ ficheSerre(root); ficheRaccourcit(root); }).catch(()=>{});
+    ficheTagsPlace(root);
+    document.fonts?.ready?.then(()=>{ ficheSerre(root); ficheRaccourcit(root); ficheTagsPlace(root); }).catch(()=>{});
   }
   dialog.classList.add("fc-on");
   if(pont&&classique){
@@ -539,6 +540,30 @@ function ficheRaccourcit(root){
   for(const el of root.querySelectorAll(".raccourci")){
     el.classList.remove("court");
     if(el.scrollWidth>el.clientWidth+1) el.classList.add("court");
+  }
+}
+// Une plaque de tag dont le nom déborde (« Engrais de champ de bataille » ; Idan, 2026-12-08 : « si on a la place
+// globalement, on agrandit le cadre ») : elle s'élargit à la mesure de son nom, tant que les tags gardent le même nombre de
+// rangées ; sinon, son nom se resserre (jusqu'à 80 % de sa taille) pour tenir dans la plaque. Mesures de mise en page
+// (offsetWidth, offsetTop) : la scène réduite de moitié ne les change pas.
+function ficheTagsPlace(root){
+  const liste=root.querySelector(".tags");
+  if(!liste) return;
+  const plaques=[...liste.children].filter(t=>t.classList.contains("tag"));
+  for(const t of plaques){ t.style.flex=t.style.maxWidth=t.style.fontSize=""; }
+  const rangees=()=>new Set(plaques.map(t=>t.offsetTop)).size;
+  const deborde=t=>{ const nom=t.querySelector(".nom");return nom?nom.scrollWidth-nom.clientWidth:0; };
+  const avant=rangees();
+  for(const t of plaques){
+    const d=deborde(t);
+    if(d<=1) continue;
+    const large=Math.ceil(t.offsetWidth+d+2);
+    t.style.flex=`0 0 ${large}px`;
+    t.style.maxWidth=large+"px";
+    if(rangees()<=avant) continue;
+    t.style.flex=t.style.maxWidth="";
+    const taille=parseFloat(getComputedStyle(t).fontSize)||30;
+    for(let k=.96;deborde(t)>1&&k>=.8;k-=.04) t.style.fontSize=(taille*k).toFixed(1)+"px";
   }
 }
 // Une image qui arrive après coup (la gravure) change la hauteur : on refait la mesure à son chargement.

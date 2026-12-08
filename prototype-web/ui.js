@@ -1685,18 +1685,26 @@ function spellFigures(c, row) {
 // Les valeurs qu'une description peut citer, entre accolades (Idan, 2026-12-08 : « Invoque 1D6 loups en rouge et ne parle
 // pas de 1 de plus par maîtrise… Soit, c'est fixe, soit c'est une variable qu'on fixe à l'instant où on regarde la
 // fiche ») : ses chiffres (spellFigures, par leur clé), le bonus d'un sort qui en donne sans unité (Armure de feu), la
-// longueur d'un mur, le nombre d'invocations (« 1D6+1 » : les dés, plus ce que sa maîtrise ajoute).
+// longueur d'un mur ou d'une ligne, le nombre d'invocations (« 1D6+1 » : les dés, plus ce que sa maîtrise ajoute), le recul
+// d'un déplacement forcé, la part d'un zombie relevé, l'entretien d'une invocation et sa chance de la garder chaque tour.
 function spellValues(c, row) {
   const magic = typeof magicRules === "function" ? magicRules() : null;
   const values = Object.fromEntries(spellFigures(c, row).map(l => [l.cle, l.texte]));
   if (!row?.code || !magic) return values;
-  const unit = {character:c, activeSet:1};
-  if (values.bonus == null && row.bonus_base != null) { const b = magic.bonus(unit, row.code); if (b > 0) values.bonus = `+${b}`; }
+  const unit = {character:c, activeSet:1}, cases = n => `${n} case${n > 1 ? "s" : ""}`;
+  // Le Gel : un malus sans unité (−26 en Vitesse et en Dextérité).
+  if (values.bonus == null && row.bonus_base != null) { const b = magic.bonus(unit, row.code); if (b > 0) values.bonus = `${row.effet === "malus_caracteristiques" ? "−" : "+"}${b}`; }
   const length = typeof magic.zoneLength === "function" ? magic.zoneLength(unit, row.code) : 0;
-  if (length > 0) values.longueur = `${length} case${length > 1 ? "s" : ""}`;
+  if (length > 0) values.longueur = cases(length);
+  if (row.deplacement_base != null && typeof magic.forceSteps === "function") { const n = magic.forceSteps(unit, row.code); if (n > 0) values.recul = cases(n); }
   if (row.invocation_nb_des && row.invocation_de) {
     const step = Number(row.invocation_pas_maitrise) || 0, plus = step > 0 ? Math.floor(magic.mastery(unit, row.code) / step) : 0;
     values.nombre = `${row.invocation_nb_des}D${row.invocation_de}${plus ? "+" + plus : ""}`;
+  }
+  if (row.effet === "resurrection" && typeof magic.zombieShare === "function") values.part = `${Math.round(magic.zombieShare(unit, row.code))} %`;
+  if (row.entretien_mana && typeof magic.upkeepCost === "function") {
+    values.entretien = `${magic.upkeepCost(unit, row.code)} mana`;
+    if (typeof magic.holdChance === "function") values.maintien = `${Math.round(magic.holdChance(unit, row.code))} %`;
   }
   return values;
 }

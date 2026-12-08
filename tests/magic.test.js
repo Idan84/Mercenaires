@@ -1027,7 +1027,9 @@ assert.equal(magic.cast(recruit,foeSummon,"banish").banish,true);
   const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const spellTip=new Function("esc","magicRules",code+"\nreturn spellTip;")(esc,()=>magic);
   const tip=spellTip(beginner.character,magic.spell("quick_heal"));
-  assert.match(tip,/<strong>Soin rapide<\/strong><span>Vie<\/span><em>Restaure des PV à un allié ou au lanceur[^<]*<\/em>/);
+  // La description pour les joueurs, ses valeurs pour lui (Idan, 2026-12-08 : « Faut réécrire les descriptions pour des
+  // joueurs » ; « une variable qu'on fixe à l'instant où on regarde la fiche »).
+  assert.match(tip,/<strong>Soin rapide<\/strong><span>Vie<\/span><em>Soigne un allié, ou le lanceur, jusqu'à 3 cases : il récupère 9 à 35 PV\.<\/em>/);
   assert.match(tip,/<dt>Mana<\/dt><dd>11<\/dd>/);
   assert.match(tip,/<dt>Réussite<\/dt><dd>57 %<\/dd>/);
   assert.match(tip,/<dt>Portée<\/dt><dd>3 cases<\/dd>/);

@@ -560,6 +560,8 @@ assert.match(ui,/compagnie:FICHE_VIEW\.ficheComparer\(valeur,equipe\.map\(m=>she
 assert.match(ui,/for\(const autre of hotes\) autre\.setAttribute\("data-"\+radio\.name,radio\.id\);/);
 assert.match(ui,/choix\[input\.name\]=input\.id; ficheReflete\(host\.closest\("\.fc-scene"\)\);/);
 assert.match(ui,/  ficheReflete\(box\);\n  dialog\.classList\.add\("fc-on"\);/);
+// La ligne du sort ouvert (« surligne la ligne ») : un élément data-suit est marqué quand son bouton radio est coché.
+assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById\(el\.dataset\.suit\)\?\.checked\)\)/);
 
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La
 // fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse

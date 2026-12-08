@@ -612,6 +612,12 @@ function ficheReflete(scene){
   const hotes=[...(scene?.querySelectorAll(".fc-bloc")||[])];
   for(const hote of hotes) for(const radio of hote.shadowRoot?.querySelectorAll("input[type=radio]:checked")||[])
     if(/^[a-z][a-z0-9-]*$/.test(radio.name)) for(const autre of hotes) autre.setAttribute("data-"+radio.name,radio.id);
+  // Un élément qui suit un bouton radio de son bloc (data-suit="<son id>") est marqué data-actif quand il est coché (Idan,
+  // 2026-12-08 : la ligne du sort ouvert dans le grimoire, « surligne la ligne »).
+  for(const hote of hotes){
+    const root=hote.shadowRoot;
+    for(const el of root?.querySelectorAll("[data-suit]")||[]) el.toggleAttribute("data-actif",Boolean(root.getElementById(el.dataset.suit)?.checked));
+  }
 }
 // Une page trop pleine (une longue biographie, Idan, 2026-12-05 : pas de barre de défilement) : ce que le rendu marque
 // « cede » (la gravure du métier) s'efface d'abord (classe « serre » sur la carte), puis la page rapetisse un peu, jusqu'à

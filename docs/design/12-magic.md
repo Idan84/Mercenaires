@@ -105,6 +105,13 @@ soin moyen ≈ 135, ≈ 29 % des PV d'un allié du même stade.
 - **Infobulle du grimoire** (Idan, 2026-10-30 : « on doit savoir à qui il sert, combien de mana il utilise ») : la
   description (cible, action), puis ses chiffres pour ce mercenaire, équipement compris, comme en combat : mana,
   réussite, portée, soins ou dégâts, bonus, durée, zone.
+- **Les descriptions des sorts** (Idan, 2026-12-08 : « Faut réécrire les descriptions pour des joueurs, pas pour le mémo
+  IA / Game designer ! ») : courtes, sans formule ; les valeurs y sont citées entre accolades et remplies pour le
+  mercenaire au moment où on regarde (« Invoque 1D6 loups en rouge et ne parle pas de 1 de plus par maîtrise… soit c'est
+  fixe, soit c'est une variable ») : `{portee}`, `{effet}` (dégâts, soins ou mana), `{duree}`, `{zone}`, `{longueur}`,
+  `{bonus}`, `{recul}`, `{nombre}` (« 1D6+1 » loups), `{part}` (le zombie), `{entretien}` et `{maintien}` (garder une
+  invocation). Un seul texte partout : l'infobulle du grimoire, la carte du sort de la fiche complète (les valeurs en rouge
+  italique). Les règles détaillées restent ici.
 
 | | Débutant (Vie 31) | Recrue moyenne (Vie 56) | Expert (Vie 84, sort 100) |
 |---|---|---|---|

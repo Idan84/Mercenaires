@@ -227,25 +227,50 @@ function ficheRoue(axes,geo=ROUE){
     })
   };
 }
-// La roue des écoles (onglet Magie, à gauche ; Idan, 2026-12-08 : « se servir des triangles qui partent de l'icône vers le
-// centre pour faire une jauge plus ou moins remplie », « la moyenne des autres ») : ecoles [{nom,src,valeur,connue,
-// moyenne,opposees}] dans l'ordre de la roue, du haut dans le sens des aiguilles. Pour chacune : son triangle, du centre
-// jusqu'à r (fond), rempli jusqu'à sa maîtrise sur 100 (jauge) ; la moyenne des autres en travers (moy : une corde, ou
-// rien sans autres) ; son icône au-delà (icone : sa distance au bout du triangle ; left, top en % de la boîte).
-const ROUE_ECOLES={w:760,h:625,cx:380,cy:305,r:210,icone:52,demi:17.5};
+// La roue des écoles (onglet Magie, à gauche) : ecoles [{nom,cle,src,valeur,connue,moyenne,opposees}] dans l'ordre de la
+// roue, du haut dans le sens des aiguilles, chacune en face de ses deux opposées. L'étoile des oppositions (liens : de
+// chaque école à ses opposées, une fois par paire ; au milieu, le rond central reste libre) ; ses pointes, de chaque école
+// vers le centre jusqu'au premier croisement (Idan, 2026-12-08 : « se servir des triangles qui partent de l'icône vers le
+// centre pour faire une jauge plus ou moins remplie ») : pointe, la pointe entière ; jauge, remplie de sa base vers l'école
+// jusqu'à sa maîtrise sur 100 ; moy, la moyenne des autres en travers (rien sans autres). L'icône au-delà de la pointe
+// (icone : sa distance au sommet ; left, top en % de la boîte).
+const ROUE_ECOLES={w:760,h:625,cx:380,cy:305,r:210,icone:52};
 function ficheEcoles(ecoles,geo=ROUE_ECOLES){
   const n=ecoles.length;
   if(!n) return null;
-  const {w,h,cx,cy,r}=geo,r1=v=>Math.round(v*10)/10,rad=d=>d*Math.PI/180;
-  const pt=(a,k)=>[r1(cx+k*Math.cos(rad(a))),r1(cy+k*Math.sin(rad(a)))];
-  const triangle=(a,k)=>[[cx,cy],pt(a-geo.demi,k),pt(a+geo.demi,k)].map(p=>p.join(",")).join(" ");
+  const {w,h,cx,cy,r}=geo,r1=v=>Math.round(v*10)/10,rad=d=>d*Math.PI/180,angle=i=>-90+360*i/n;
+  const pt=(i,k)=>[cx+k*Math.cos(rad(angle(i))),cy+k*Math.sin(rad(angle(i)))];
+  const P=ecoles.map((e,i)=>pt(i,r)),index=new Map(ecoles.map((e,i)=>[e.nom,i]));
+  const paires=[],vus=new Set();
+  ecoles.forEach((e,i)=>(e.opposees||[]).forEach(o=>{
+    const cle=[e.nom,o].sort().join("|");
+    if(index.has(o)&&!vus.has(cle)){ vus.add(cle);paires.push([i,index.get(o)]); }
+  }));
+  // Le premier croisement, depuis le sommet i, du côté qui va vers j.
+  const croise=(i,j)=>{
+    const [x1,y1]=P[i],[x2,y2]=P[j];let mieux=null;
+    for(const [a,b] of paires){
+      if([a,b].includes(i)||[a,b].includes(j)) continue;
+      const [x3,y3]=P[a],[x4,y4]=P[b],den=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);
+      if(Math.abs(den)<1e-9) continue;
+      const t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/den,u=-((x1-x2)*(y1-y3)-(y1-y2)*(x1-x3))/den;
+      if(t>1e-6&&t<1&&u>0&&u<1&&(!mieux||t<mieux.t)) mieux={t,p:[x1+t*(x2-x1),y1+t*(y2-y1)]};
+    }
+    return mieux?mieux.p:[cx,cy];
+  };
+  const xy=p=>p.map(r1).join(",");
+  const vers=(a,b,f)=>[a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])];
   const part=v=>Math.max(0,Math.min(100,Number(v)||0))/100;
   return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),
+    liens:paires.map(([a,b])=>({x1:r1(P[a][0]),y1:r1(P[a][1]),x2:r1(P[b][0]),y2:r1(P[b][1])})),
     ecoles:ecoles.map((e,i)=>{
-      const a=-90+360*i/n,[x,y]=pt(a,r+geo.icone),m=e.moyenne==null?null:part(e.moyenne)*r;
-      const [x1,y1]=m==null?[]:pt(a-geo.demi,m),[x2,y2]=m==null?[]:pt(a+geo.demi,m);
-      return {...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),fond:triangle(a,r),
-        jauge:part(e.valeur)?triangle(a,part(e.valeur)*r):"",moy:m==null?null:{x1,y1,x2,y2},
+      const [o1,o2]=paires.filter(p=>p.includes(i)).map(p=>p[0]===i?p[1]:p[0]);
+      const g=o1==null||o2==null?null:croise(i,o1),d=o1==null||o2==null?null:croise(i,o2);
+      const [x,y]=pt(i,r+geo.icone),f=part(e.valeur),m=e.moyenne==null?null:part(e.moyenne);
+      return {...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),
+        pointe:g?[P[i],g,d].map(xy).join(" "):"",
+        jauge:g&&f?[g,d,vers(d,P[i],f),vers(g,P[i],f)].map(xy).join(" "):"",
+        moy:g&&m!=null?(()=>{const [x1,y1]=vers(g,P[i],m).map(r1),[x2,y2]=vers(d,P[i],m).map(r1);return {x1,y1,x2,y2};})():null,
         moyenne_txt:e.moyenne==null?"—":String(e.moyenne)};
     })};
 }

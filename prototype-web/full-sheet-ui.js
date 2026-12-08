@@ -223,7 +223,7 @@ function ficheEcolesMagie(c){
     const v=autres.map(m=>Number(sheetEquippedValue(m,nom))||0).filter(x=>x>1);
     return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null;
   };
-  const ecoles=magicWheelOrder(rows).map(nom=>({nom,src:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
+  const ecoles=magicWheelOrder(rows).map(nom=>({nom,cle:FICHE_VIEW.ficheSlug(nom),src:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
     valeur:Math.round(Number(sheetEquippedValue(c,nom))||0),connue:connues.has(nom),moyenne:moyenne(nom),
     opposees:schoolOpposites(rows.find(r=>r.nom===nom))}));
   return FICHE_VIEW.ficheEcoles(ecoles,FICHE_VIEW.ROUE_ECOLES);

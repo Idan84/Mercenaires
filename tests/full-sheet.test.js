@@ -413,18 +413,26 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
 // ne connaît aucun sort ») : chaque école à sa place sur le cercle, l'étoile des oppositions (une fois par paire).
 {
   const rows=JSON.parse(read("data/reference/skills.json")).rows.filter(r=>r.domaine==="Magie"&&r.niveau==="Catégorie");
-  // Puis (« se servir des triangles qui partent de l'icône vers le centre pour faire une jauge », « la moyenne des autres ») :
-  // le triangle rempli jusqu'à la maîtrise, la moyenne des autres en travers ; sans autres au-dessus de 1, rien.
-  const ecoles=rows.map(r=>({nom:r.nom,src:"",valeur:r.nom==="Feu"?80:10,connue:r.nom!=="Feu",moyenne:r.nom==="Eau"?null:40,
-    opposees:String(r.ecoles_opposees).split(",").map(x=>x.trim())}));
+  // Puis (« se servir des triangles qui partent de l'icône vers le centre pour faire une jauge », « la moyenne des autres »,
+  // « les lignes d'opposition étaient mieux ») : l'étoile des oppositions ; chaque pointe, de l'école au premier croisement,
+  // remplie de sa base vers l'école jusqu'à la maîtrise ; la moyenne des autres en travers ; sans autres au-dessus de 1, rien.
+  const names=rows.map(r=>r.nom),opp=new Map(rows.map(r=>[r.nom,String(r.ecoles_opposees).split(",").map(x=>x.trim())]));
+  const cycle=[names[0]];
+  while(cycle.length<9) cycle.push(opp.get(cycle[cycle.length-1]).find(x=>!cycle.includes(x)));
+  const ordre=new Array(9);cycle.forEach((nom,k)=>{ordre[(k*4)%9]=nom;});
+  const ecoles=ordre.map(nom=>({nom,cle:V.ficheSlug(nom),src:"",valeur:nom==="Feu"?80:10,connue:nom!=="Feu",moyenne:nom==="Eau"?null:40,opposees:opp.get(nom)}));
   const roueEc=V.ficheEcoles(ecoles,V.ROUE_ECOLES);
-  const G=V.ROUE_ECOLES,dist=p=>{const [x,y]=p.split(",").map(Number);return Math.hypot(x-G.cx,y-G.cy);};
+  const G=V.ROUE_ECOLES,pts=s=>s.split(" ").map(p=>p.split(",").map(Number)),dist=([x,y])=>Math.hypot(x-G.cx,y-G.cy);
   assert.equal(roueEc.ecoles.length,9);
+  assert.equal(roueEc.liens.length,9,"neuf paires d'opposées");
   assert.equal(roueEc.ecoles[0].left,50,"la première en haut");
   const feu=roueEc.ecoles.find(e=>e.nom==="Feu"),eau=roueEc.ecoles.find(e=>e.nom==="Eau");
-  assert.ok(Math.abs(dist(feu.jauge.split(" ")[1])-.8*G.r)<.2,"80 : rempli aux 4/5");
-  assert.ok(Math.abs(dist(feu.fond.split(" ")[1])-G.r)<.2);
-  assert.ok(Math.abs(Math.hypot(feu.moy.x1-G.cx,feu.moy.y1-G.cy)-.4*G.r)<.2,"la moyenne des autres à 40");
+  const [sommet,base1,base2]=pts(feu.pointe);
+  assert.ok(Math.abs(dist(sommet)-G.r)<.2,"la pointe part de l'école");
+  assert.ok(Math.abs(dist(base1)-dist(base2))<.2&&dist(base1)<G.r/2,"sa base au premier croisement, vers le centre");
+  const [,,j3]=pts(feu.jauge);
+  assert.ok(Math.abs(j3[0]-(base2[0]+.8*(sommet[0]-base2[0])))<.2&&Math.abs(j3[1]-(base2[1]+.8*(sommet[1]-base2[1])))<.2,"80 : remplie aux 4/5 depuis la base");
+  assert.ok(Math.abs(feu.moy.y1-(base1[1]+.4*(sommet[1]-base1[1])))<.2,"la moyenne des autres à 40");
   assert.deepEqual([feu.connue,eau.moy,eau.moyenne_txt],[false,null,"—"]);
   assert.match(ui,/connue:connues\.has\(nom\),moyenne:moyenne\(nom\)/);
   assert.match(ui,/const v=autres\.map\(m=>Number\(sheetEquippedValue\(m,nom\)\)\|\|0\)\.filter\(x=>x>1\);/);

@@ -514,6 +514,15 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
 assert.deepEqual(["Feu","Eau","Vie","Illusion","Invocation","Nécromancie"].map(V.ficheEcoleDe),
   ["École du Feu","École de l’Eau","École de la Vie","École de l’Illusion","École de l’Invocation","École de la Nécromancie"]);
 assert.match(ui,/vue\.grimoires=ficheGrimoires\(c,\{M,u,equipe\}\);/);
+// Le type d'un sort (Idan, 2026-12-08 : « type de sort : Dégâts, Soin, Invocation… ») : ses rôles au combat (doc 20), une
+// invocation en « Invocation » ; rien sans rôle. Sans le cadre de l'école (« on retire le cadre »).
+{
+  const sorts=JSON.parse(read("data/reference/spells.json")).rows,de=nom=>V.ficheTypesSort(sorts.find(r=>r.nom===nom));
+  assert.deepEqual([de("Boule de feu"),de("Soin rapide"),de("Écrasement"),de("Invocation de loups"),de("Bond")],
+    [["Dégâts"],["Soin"],["Dégâts","Entrave"],["Invocation"],[]]);
+  assert.ok(sorts.every(r=>V.ficheTypesSort(r).every(t=>Object.values(V.TYPES_SORT).includes(t)||t==="Invocation")),"chaque type a son nom");
+}
+assert.match(ui,/icone:row\.icone\?"assets\/"\+row\.icone:"",types:FICHE_VIEW\.ficheTypesSort\(row\),/);
 assert.match(ui,/sort\(\(a,b\)=>rows\.indexOf\(a\.row\)-rows\.indexOf\(b\.row\)\)/);
 assert.match(ui,/mana:Math\.round\(Number\(M\.manaCost\(u,row\.code\)\)\|\|0\),niveau:Math\.round\(Number\(sp\.mastery\)\|\|0\)/);
 assert.match(ui,/compagnie:FICHE_VIEW\.ficheComparer\(valeur,equipe\.map\(m=>sheetEquippedValue\(m,nom\)\)\)/);

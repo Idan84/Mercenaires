@@ -215,8 +215,8 @@ function ficheMagie(c){
 // Le grimoire (Idan, 2026-12-08 : « un grimoire par école… qui s'affiche au clic. Par défaut l'école avec le plus de
 // sorts ») : pour chaque école dont il connaît un sort, dans l'ordre de la roue, « École de… », sa maîtrise, son rang et la
 // moyenne de la compagnie (comme la bande : sans les membres à 1), puis ses sorts dans l'ordre du catalogue : l'icône (le
-// parchemin sous le cadre de l'école), le nom, le coût en mana pour lui (équipement compris, comme en combat) et le niveau
-// du sort. Le disque de la roue : les sorts multi-écoles (aucun pour l'instant). La roue choisit lequel se voit
+// parchemin, sans le cadre de l'école : « on retire le cadre »), le nom, son type, le coût en mana pour lui (équipement
+// compris, comme en combat) et le niveau du sort. Le disque de la roue : les sorts multi-écoles (aucun pour l'instant). La roue choisit lequel se voit
 // (ficheReflete).
 function ficheGrimoires(c,{M,u,equipe}){
   const rows=game.referenceData?.spells?.rows||[];
@@ -225,7 +225,7 @@ function ficheGrimoires(c,{M,u,equipe}){
   const ecoles=ordre.filter(nom=>siens.some(x=>x.row.ecole===nom)).map(nom=>{
     const valeur=Math.round(Number(sheetEquippedValue(c,nom))||0);
     const sorts=siens.filter(x=>x.row.ecole===nom).sort((a,b)=>rows.indexOf(a.row)-rows.indexOf(b.row)).map(({sp,row})=>({
-      code:row.code,nom:row.nom,icone:row.icone?"assets/"+row.icone:"",cadre:row.cadre?"assets/"+row.cadre:"",
+      code:row.code,nom:row.nom,icone:row.icone?"assets/"+row.icone:"",types:FICHE_VIEW.ficheTypesSort(row),
       mana:Math.round(Number(M.manaCost(u,row.code))||0),niveau:Math.round(Number(sp.mastery)||0)}));
     return {cle:FICHE_VIEW.ficheSlug(nom),nom,titre:FICHE_VIEW.ficheEcoleDe(nom),valeur,
       compagnie:FICHE_VIEW.ficheComparer(valeur,equipe.map(m=>sheetEquippedValue(m,nom))),sorts};

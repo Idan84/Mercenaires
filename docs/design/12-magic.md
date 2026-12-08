@@ -740,33 +740,35 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   kit ; le bouton (« Détails », « Fermer ») la fait descendre jusqu'en bas du parchemin et découvre le tiroir, sur le même
   parchemin que la page, qui recouvre ce qu'il y a dessous. Fermé par défaut ; il reste ouvert ou fermé d'une fiche à
   l'autre.
-- **Le contenu du tiroir** (Idan, 2026-12-07 ; maquette v6 validée, sa mise en page viendra de Chatty ; le jeu montre
-  encore la première proposition). « On ne donne pas de formules, on explique éventuellement en quoi ça aide. Ou alors, on
+- **Le contenu du tiroir** (Idan, 2026-12-07 ; maquette v6 validée ; intégré le 2026-12-08 d'après la mise en page de
+  Chatty : « C'est bien, non ? »). « On ne donne pas de formules, on explique éventuellement en quoi ça aide. Ou alors, on
   donne un résultat » ; « réfléchis à ce qu'un joueur veut voir et comprendre » ; phrases courtes (« C'est long pour
   rien »). À gauche on situe, à droite on explique (« pas forcément 50/50 ») :
   - **Dans la compagnie** (l'idée de Chatty) : la roue des rangs, six axes (Intelligence en haut, Puissance magique,
     Réserve de mana, Volonté, Charisme, Magie en armure : les nains la commencent à 2D6, et elle monte chez les vétérans,
     à chaque sort raté en armure) ; du centre au bord, du dernier au 1er
-    rang ; seuls les membres au-dessus de 1 sont classés ; un pointillé pour le milieu de la compagnie. Au survol d'un rang :
-    les trois premiers de la compagnie. Ni légende, ni point fort / point faible.
-  - **Rôle des caractéristiques** : une ligne par carac (les six), sans sa valeur (la bande la montre) ni jauge : sa
-    progression sur 30 jours (« — » : rien), chaque objet qui joue (son icône et ce qu'il apporte, en or ; en rouge s'il
-    retire ; au survol, ses stats en %), et une phrase courte, seulement ce qui touche sa magie (la Volonté le protège aussi
-    des sorts mentaux : « c'est sa défense pas sa magie ») : Puissance magique « Augmente la puissance de ses sorts. » ;
-    Intelligence « Augmente la réussite de ses sorts. Accélère son apprentissage à l'École de magie. » ; Magie en armure
-    « Réduit la gêne de son armure. » ; Réserve de mana « Permet de lancer plus de sorts. » ; Volonté « Accélère la
-    récupération du mana. Renforce ses sorts mentaux. » (Peur, Choc psychique, Brouillage mental) ; Charisme « Maintient
-    ses invocations plus longtemps. Renforce ses morts relevés. ».
+    rang ; seuls les membres au-dessus de 1 sont classés (à 1 : « — », le point au centre) ; un pointillé pour le milieu de
+    la compagnie, et sa légende (son prénom, « Milieu de la compagnie ») ; au survol d'un rang : les trois premiers de la
+    compagnie. Le panneau est dans le cuir de sa culture, comme la première ligne de la fiche.
+  - **Caractéristiques** : un tableau, une ligne par carac (les six), sans sa valeur (la bande la montre) ni jauge ; deux
+    colonnes, « 30 jours » (sa progression ; « — » : rien) et « Équipement » (chaque objet qui joue : son icône et ce qu'il
+    apporte ; une pièce d'armure qui gêne, en rouge ; au survol, ses stats) ; et une phrase courte, seulement ce qui touche
+    sa magie (la Volonté le protège aussi des sorts mentaux : « c'est sa défense pas sa magie ») : Puissance magique
+    « Renforce ses sorts. » ; Intelligence « Réussit mieux ses sorts et apprend plus vite à l'École de magie. » ; Magie en
+    armure « Réduit la gêne de son armure. » ; Réserve de mana « Permet de lancer plus de sorts. » ; Volonté « Récupère son
+    mana plus vite et renforce ses sorts mentaux. » (Peur, Choc psychique, Brouillage mental) ; Charisme « Prolonge ses
+    invocations et renforce ses morts relevés. ».
   - **Les conseils de** (le prénom de l'intendant) : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
     connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure). Recalculés pour chaque mercenaire à partir
     des données (objets, salles, armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles
     de phrases sont dans la bible. Phrases courtes, un résultat quand il y en a un :
-    - En armure, si une pièce gêne encore : « Sans sa cotte de mailles : +30 en réussite, mais moins protégé. » (le gain
-      recalculé avec sa compétence) ; « De bonne facture : −20 au lieu de −30. » (la qualité au-dessus ; un casque : le
-      tier au-dessus) ; « Magie en armure à 60 : plus aucune gêne. ».
-    - Son point faible (son moins bon rang) : les objets qui l'augmentent, **seulement ceux qu'on peut avoir** (« À
-      l'intendance : Bague de mana. », « Chez le marchand : Bâton court. ») ; la salle qui l'entraîne, si elle est
-      construite (« Entraînement au Sauna. »).
+    - En armure, si une pièce gêne encore : « Sans cotte de mailles : +30 en réussite, protection réduite. » (la pièce qui
+      gêne le plus ; le gain recalculé avec sa compétence) ; « Correcte : −25 au lieu de −30. » (la qualité juste
+      au-dessus ; un casque : le tier au-dessus) ; « À 60 en Magie en armure, la gêne disparaît. ».
+    - « Point faible : » son moins bon rang, **s'il est sous le milieu de la compagnie** : les objets qui le servent,
+      **seulement ceux qu'on peut avoir** (Intendance : le stock ; Marchand : celui du jour), deux au plus ; la salle
+      construite qui l'entraîne (Entraînement : le Sauna pour la Réserve, la salle généraliste de l'École pour la
+      Puissance magique). Rien de tout cela : pas de carte.
     - Les Bains chauds ne sont pas un conseil de sa fiche : ils iront chez l'intendant, au camp.
 - Pré-maquette : les écoles et le grimoire restent à dessiner.
 

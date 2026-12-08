@@ -202,6 +202,9 @@ function ficheEntrave(entrave,reste){
 // 100), ses rayons, sa surface (lui), la moyenne et la médiane des autres (sans eux : rien) ; ses étiquettes collées à leur
 // sommet, du côté où elles tombent (cote : haut, bas, gauche, droite), placées en % de la boîte (left, top).
 const ROUE={w:640,h:580,cx:320,cy:290,r:172,ecart:12};
+// La roue des rangs du tiroir (Idan, 2026-12-08, la mise en page de Chatty) : dans le panneau de gauche (sa hauteur :
+// panneau), un peu plus grande, ses étiquettes plus loin.
+const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,panneau:631};
 function ficheRoue(axes,geo=ROUE){
   const n=axes.length;
   if(!n) return null;
@@ -221,14 +224,6 @@ function ficheRoue(axes,geo=ROUE){
       return {...a,cote,left:Math.round(x/w*1000)/10,top:Math.round(y/h*1000)/10};
     })
   };
-}
-// Ce qui vient de lui et ce que l'équipement ajoute ou retire (Idan, 2026-12-07 : « les détails de l'équipement qui influent,
-// pour voir la séparation ») : la barre de 0 à echelle, sa base (jusqu'à la valeur), le gain en or, la perte en rouge.
-function ficheSepare(base,valeur,echelle=100){
-  const b=Math.max(0,Math.round(Number(base)||0)),v=Math.max(0,Math.round(Number(valeur)||0)),e=Math.max(echelle,b,v)||1;
-  const pct=x=>Math.round(x/e*1000)/10;
-  return {base:b,valeur:v,gain:Math.max(0,v-b),perte:Math.max(0,b-v),pct_base:pct(Math.min(b,v)),pct_gain:pct(Math.max(0,v-b)),
-    pct_perte:pct(Math.max(0,b-v))};
 }
 // ---- Discuter (Idan, 2026-12-06) ----
 // L'historique (« l'onglet discuter doit garder l'historique des discussions ») : ses répliques et les nôtres, jour après jour,
@@ -270,6 +265,6 @@ function ficheTextes(textes,vue,rendre){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ficheRoue,ficheSepare,
+  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

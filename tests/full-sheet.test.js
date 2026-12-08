@@ -267,7 +267,7 @@ assert.deepEqual(plain(V.ficheEntrave(0,0)),{entrave:0,reste:0,efface:0,libre:tr
 assert.deepEqual(plain(V.ficheEntrave(70,40)),{entrave:70,reste:40,efface:30,libre:false,pct_efface:42.9,pct_reste:57.1});
 const lourd=V.ficheEntrave(84,84);
 assert.equal(lourd.pct_efface+lourd.pct_reste,100,"au-delà de 70 points, la barre ne déborde pas");
-assert.match(ui,/volonte:\{\.\.\.vol,recharge_pct:nombre\(M\.rechargePercent\(u,bonus\)\),/);
+assert.match(ui,/volonte:\{\.\.\.vol,recharge_pct:nombre\(M\.rechargePercent\(u,bonus\)\)\}/);
 assert.match(read("game-core/magic.js"),/function dailyRecharge\(unit,bonusPercent=0\)\{\s*return Math\.ceil\(manaMax\(unit\)\*rechargePercent\(unit,bonusPercent\)\/100-1e-9\);/);
 const comp=cmp;
 const magieVue={...vue,magie:{pm:{valeur:70,facteur:"1,4",compagnie:{...comp,rang:1,premier:true}},
@@ -307,26 +307,45 @@ assert.equal(roue.moy,"","sans la moyenne d'un axe, pas de polygone");
 assert.deepEqual(roue.points[1],{x:Math.round((V.ROUE.cx+V.ROUE.r*Math.cos(Math.PI/6))*10)/10,y:Math.round((V.ROUE.cy+V.ROUE.r*Math.sin(Math.PI/6))*10)/10,cle:"b"},
   "au-delà de 100, au bord");
 assert.deepEqual(roue.etiquettes.map(e=>e.cote),["haut","droite","gauche"]);
-const roueVue={...magieVue,prenom:"Brakka",magie:{...magieVue.magie,roue:V.ficheRoue([
-  {cle:"intelligence",nom:"Intelligence",valeur:52,moy:40,med:41,rang:2,sur:9,premier:false},{cle:"pm",nom:"Puissance magique",valeur:70,moy:50,med:48,rang:1,sur:9,premier:true}])}};
-const roueHtml=peindre("m-stats",roueVue);
-assert.match(roueHtml,/<polygon class="aire-lui" points="[\d., ]+"\/>/);
-assert.match(roueHtml,/<polygon class="aire-moy"/);
-assert.match(roueHtml,/<div class="repere repere--bas"[^>]*><i class="mini mini--pm"[^>]*><\/i><span class="e-nom">Puissance magique<\/span><span class="e-val">70<\/span><span class="e-rang">1<sup>er<\/sup> sur 9<\/span><\/div>/);
-assert.match(roueHtml,/<span class="l-lui"><i><\/i>Brakka<\/span>/);
-// « À droite, on explique » : ce qui vient de lui et de son équipement (« pour voir la séparation »).
-assert.deepEqual(plain(V.ficheSepare(45,50)),{base:45,valeur:50,gain:5,perte:0,pct_base:45,pct_gain:5,pct_perte:0});
-assert.deepEqual(plain(V.ficheSepare(60,52)),{base:60,valeur:52,gain:0,perte:8,pct_base:52,pct_gain:0,pct_perte:8});
-const separe={...V.ficheSepare(45,50),equipement:[{nom:"Amulette de puissance magique (Correcte)",delta:"+5"}]};
-const detailHtml=peindre("m-stats",{...magieVue,magie:{...magieVue.magie,pm:{...magieVue.magie.pm,valeur:50,separe},
-  armure:{valeur:40,...V.ficheEntrave(54,34),pieces:[{nom:"Armure de plates (Usée)",valeur:"54"}],facteur:"0,5"}}});
-assert.match(detailHtml,/<i class="s-base" style="width:45%"><\/i><i class="s-gain" style="width:5%"><\/i>/);
-assert.match(detailHtml,/<span>45 de base<\/span><span>Amulette de puissance magique \(Correcte\) <b>\+5<\/b><\/span>/);
-assert.match(detailHtml,/<p><span>Armure de plates \(Usée\)<\/span><b>−54<\/b><\/p><p class="c-efface"><span>Sa compétence \(40\)<\/span><b>\+20<\/b><\/p><p class="c-total"><span>Sur chaque sort<\/span><b>−34<\/b><\/p>/);
-assert.match(magieHtml,/Chaque tour, ses invocations et ses morts-vivants tiennent sur un jet/);
-const libre=peindre("m-stats",{...magieVue,magie:{...magieVue.magie,armure:{valeur:1,...V.ficheEntrave(0,0)}}});
-assert.match(libre,/<p class="mots">Son équipement ne gêne pas ses sorts\.<\/p>/);
-assert.match(libre,/<p class="c-libre">Son équipement ne gêne pas ses sorts\.<\/p>/);
+// Le tiroir (Idan, 2026-12-08 : la mise en page de Chatty ; doc 12) : à gauche, dans le cuir de sa culture, la roue des
+// rangs (du centre au bord, du dernier au 1er ; le milieu en pointillé ; au survol d'un rang, les trois premiers ; à 1 : pas
+// classé) ; à droite, le rôle des caractéristiques (30 jours ; les objets, au survol leurs stats) ; les conseils de
+// l'intendant.
+assert.deepEqual([V.ROUE_RANGS.panneau,V.ROUE_RANGS.w],[631,600]);
+const rangs=V.ficheRoue([{cle:"intelligence",nom:"Intelligence",valeur:75,moy:50,med:null,rang:2,sur:5,premier:false,
+  premiers:[{rang:1,premier:true,nom:"Zorg",valeur:74},{rang:2,premier:false,nom:"Mira",valeur:61}]},
+  {cle:"armure",nom:"Magie en armure",valeur:0,moy:50,med:null,rang:null,sur:0,premiers:[]}],V.ROUE_RANGS);
+const tiroir={roue:rangs,cuir:"background:#123",l:{
+  pm:{cle:"pm",nom:"Puissance magique",progres:"+3",zero:false,baisse:false,objets:[{nom:"Amulette de puissance magique",
+    src:"assets/equipment/amulettes/amulette-de-puissance-magique-3.webp",qualite:"De bonne facture",tier:"T3",valeur:"+8",
+    effet:"+15 % de Puissance magique",malus:false}]},
+  armure:{cle:"armure",nom:"Magie en armure",progres:"—",zero:true,baisse:false,objets:[{nom:"Cotte de mailles",src:"",qualite:"Usée",
+    tier:"",valeur:"−30 en réussite",effet:"Gêne ses sorts : −30 en réussite",malus:true}]}},
+  conseils:{intendant:"Cruxor",deux:true,armure:{retirer:{piece:"cotte de mailles",gain:30},qualite:{qualite:"Correcte",apres:25,avant:30},
+    competence:{niveau:60}},point:{nom:"réserve de mana",cle:"mana",intendance:"Bague de mana",marchand:"Bâton court",entrainement:""}}};
+const tiroirHtml=peindre("m-stats",{...magieVue,prenom:"Hargra",magie:{...magieVue.magie,tiroir}});
+assert.match(tiroirHtml,/<div class="situer" style="background:#123"><h4 class="s-titre">Dans la compagnie<\/h4>/);
+assert.match(tiroirHtml,/<polygon class="milieu" points="[\d., ]+"\/><polygon class="lui" points="[\d., ]+"\/>/);
+assert.match(tiroirHtml,/<span class="e-nom">Intelligence<\/span><span class="e-rang">2<sup>e<\/sup> <small>sur 5<\/small><\/span><span class="top3"><b>Intelligence<\/b><span>1<sup>er<\/sup> Zorg · 74<\/span><span>2<sup>e<\/sup> Mira · 61<\/span><\/span>/);
+assert.match(tiroirHtml,/<span class="e-nom">Magie en armure<\/span><span class="e-rang">—<\/span><\/div>/,"à 1 : pas classé, pas de survol");
+assert.match(tiroirHtml,/<span class="l-lui"><i><\/i>Hargra<\/span><span class="l-milieu"><i><\/i>Milieu de la compagnie<\/span>/);
+assert.match(tiroirHtml,/<span class="l-nom">Puissance magique<\/span><span class="l-role">Renforce ses sorts\.<\/span><\/div><span class="l-prog">\+3<\/span>/);
+assert.match(tiroirHtml,/<img src="assets(?:\/|&#x2F;)equipment(?:\/|&#x2F;)amulettes(?:\/|&#x2F;)amulette-de-puissance-magique-3\.webp" alt=""><b class="o-val">\+8<\/b><span class="o-survol"><b>Amulette de puissance magique<\/b><span>De bonne facture · T3<\/span><span class="o-effet">\+15 % de Puissance magique<\/span><\/span>/);
+assert.match(tiroirHtml,/<span class="l-prog l-prog--zero">—<\/span>/);
+assert.match(tiroirHtml,/<b class="o-val o-val--malus">−30 en réussite<\/b>/);
+assert.doesNotMatch(tiroirHtml,/l-nom">Intelligence/,"sans données, pas de ligne");
+assert.match(tiroirHtml,/<section class="conseils conseils--deux"><h4 class="k-titre">Les conseils de Cruxor<\/h4>/);
+assert.match(tiroirHtml,/<p>Sans cotte de mailles : <b class="gain">\+30 en réussite<\/b>, protection réduite\.<\/p><p>Correcte : −25 au lieu de −30\.<\/p><p>À 60 en Magie en armure, la gêne disparaît\.<\/p>/);
+assert.match(tiroirHtml,/Point faible : réserve de mana<\/h5><dl class="k-liste"><dt>Intendance<\/dt><dd>Bague de mana<\/dd><dt>Marchand<\/dt><dd>Bâton court<\/dd><\/dl>/);
+assert.doesNotMatch(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,tiroir:{...tiroir,conseils:null}}}),/class="conseils/);
+// Les règles des conseils (full-sheet-ui.js) : pas d'intendant ou aucun sort connu, rien ; le point faible sous le milieu de la
+// compagnie ; les objets lus dans les tables (un nouvel objet y entre tout seul), au stock ou chez le marchand du jour ; la
+// salle construite (trainingRooms) ; la qualité et le tier du moteur.
+assert.match(ui,/if\(!intendant\|\|!\(Array\.isArray\(c\.spells\)&&c\.spells\.length\)\) return null;/);
+assert.match(ui,/const faible=axes\.filter\(a=>a\.faible!=null&&a\.faible>\.5\)/);
+assert.match(ui,/for\(const key of \["boots","belts","amulets","capes","gloves","pants","rings","helmets"\]\)/);
+assert.match(ui,/campaignRules\(\)\.trainingRooms\(state\)/);
+assert.match(ui,/engine\.gearQuality\(\{\.\.\.p\.item,tier:t\+1\}\)/);
 // Les entraves pièce par pièce (magic.js) : leur somme est l'entrave.
 assert.match(read("game-core/magic.js"),/function gearPenalty\(unit\)\{\s*return gearPenaltyLines\(unit\)\.reduce\(\(total,line\)=>total\+line\.value,0\);/);
 // La case garde son choix quand la fiche se redessine, et d'un mercenaire à l'autre (FICHE.cases).

@@ -190,49 +190,120 @@ function ficheMagie(c){
   const reserve=nombre(M.manaMax(u)),actuel=Math.min(reserve,nombre(M.currentMana(u))),recharge=M.dailyRecharge(u,bonus);
   const jours=recharge>0&&actuel<reserve?Math.ceil((reserve-actuel)/recharge):0;
   const competence=nombre(M.armorSkill(u));
-  // Le tiroir (Idan, 2026-12-07 : « à gauche on situe, à droite on explique ») : la roue (lui, la moyenne et la médiane
-  // des autres, sans les membres à 1 ; tous à 1 : 1) ; ce qui vient de lui et de son équipement ; les entraves pièce par
-  // pièce ; la recharge, part par part.
   const fr=v=>(Math.round(Number(v)*10)/10).toLocaleString("fr-FR",{maximumFractionDigits:1});
-  const autres=equipe.filter(m=>m!==c);
-  const autour=(v,acces)=>{
-    if(!autres.length) return {moy:null,med:null};
-    const x=FICHE_VIEW.ficheComparer(v,autres.map(acces));
-    return x?{moy:x.moy,med:x.med}:{moy:1,med:1};
-  };
-  const effets=typeof equipmentEffectRules==="function"&&c.stats?equipmentEffectRules().effects(c):{};
-  const separe=(nom,v)=>{
-    const e=effets[nom];
-    return {...FICHE_VIEW.ficheSepare(e?e.base:v,v),equipement:(e?.lines||[]).filter(l=>Math.round(l.delta))
-      .map(l=>({nom:l.label,delta:(l.delta>0?"+":"−")+fr(Math.abs(Math.round(l.delta)))}))};
-  };
-  const C=M.constants||{},facteur=Number(C.armorSkill?.factor)||0;
-  const pieces=(M.gearPenaltyLines?.(u)||[]).map(l=>({nom:l.item.qualityName?`${l.item.name} (${l.item.qualityName})`:l.item.name,valeur:fr(l.value)}));
+  // Les accès à chaque valeur, pour la compagnie (son rang, les trois premiers).
+  const acces={pm:m=>sheetEquippedValue(m,"Puissance magique"),intelligence:m=>sheetEquippedValue(m,"Intelligence"),mana:m=>M.manaMax(unit(m)),
+    volonte:m=>sheetEquippedValue(m,"Volonté"),charisme:m=>sheetEquippedValue(m,"Charisme"),armure:m=>skillValue(m,"martial",ARMURE)};
   const vue={
     // L'effet de ses sorts : × 2 × Puissance magique / 100 (doc 12), avant la maîtrise du sort.
-    pm:{...pm,facteur:(2*pm.valeur/100).toLocaleString("fr-FR",{maximumFractionDigits:2}),separe:separe("Puissance magique",pm.valeur),
-      ...autour(pm.valeur,m=>sheetEquippedValue(m,"Puissance magique"))},
+    pm:{...pm,facteur:(2*pm.valeur/100).toLocaleString("fr-FR",{maximumFractionDigits:2})},
     mana:{nom:"Réserve de mana",valeur:reserve,actuel,plein:actuel>=reserve,pct:reserve?Math.round(actuel/reserve*1000)/10:0,recharge,
-      jours,un_jour:jours===1,compagnie:place(reserve,m=>M.manaMax(unit(m))),separe:separe("Réserve de mana",reserve),
-      ...autour(reserve,m=>M.manaMax(unit(m))),
-      // Chaque jour au camp : la base, la part de la Volonté, les Bains chauds (magic.js, rechargePercent).
-      recharge_base:fr(C.recharge?.base),recharge_volonte:fr((Number(C.recharge?.willShare)||0)*vol.valeur),bains:bonus?fr(bonus):"",
-      recharge_total:fr(M.rechargePercent(u,bonus))},
-    intelligence:{...intel,separe:separe("Intelligence",intel.valeur),...autour(intel.valeur,m=>sheetEquippedValue(m,"Intelligence"))},
-    volonte:{...vol,recharge_pct:nombre(M.rechargePercent(u,bonus)),separe:separe("Volonté",vol.valeur),
-      ...autour(vol.valeur,m=>sheetEquippedValue(m,"Volonté"))},
-    charisme:{...cha,separe:separe("Charisme",cha.valeur),...autour(cha.valeur,m=>sheetEquippedValue(m,"Charisme"))},
-    armure:{nom:ARMURE,valeur:competence,compagnie:place(competence,m=>skillValue(m,"martial",ARMURE)),
-      ...FICHE_VIEW.ficheEntrave(M.gearPenalty(u),M.armorPenalty(u)),
-      ...autour(competence,m=>skillValue(m,"martial",ARMURE)),pieces,facteur:fr(facteur),efface_max:fr(facteur*competence)}
+      jours,un_jour:jours===1,compagnie:place(reserve,acces.mana)},
+    intelligence:intel,
+    volonte:{...vol,recharge_pct:nombre(M.rechargePercent(u,bonus))},
+    charisme:cha,
+    armure:{nom:ARMURE,valeur:competence,compagnie:place(competence,acces.armure),...FICHE_VIEW.ficheEntrave(M.gearPenalty(u),M.armorPenalty(u))}
   };
-  // La roue : du haut, dans le sens des aiguilles d'une montre, Intelligence, Puissance magique, mana, Volonté (elle le
-  // recharge), Charisme, Magie en armure (à côté de l'Intelligence : toutes deux comptent dans la réussite d'un sort).
-  const axe=(cle,icone,nom)=>({cle,icone,nom,valeur:vue[cle].valeur,moy:vue[cle].moy,med:vue[cle].med,
-    rang:vue[cle].compagnie?.rang??null,sur:vue[cle].compagnie?.sur??null,premier:Boolean(vue[cle].compagnie?.premier)});
-  vue.roue=FICHE_VIEW.ficheRoue([axe("intelligence","intelligence","Intelligence"),axe("pm","puissance","Puissance magique"),
-    axe("mana","mana","Mana"),axe("volonte","volonte","Volonté"),axe("charisme","charisme","Charisme"),axe("armure","armure","Magie en armure")]);
+  vue.tiroir=ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces});
   return vue;
+}
+// Le tiroir de l'onglet Magie (Idan, 2026-12-07 et 08 : la maquette v6, mise en page par Chatty ; doc 12). À gauche, sa place
+// dans la compagnie : la roue des rangs (du centre au bord, du dernier au 1er ; seuls les membres au-dessus de 1 sont
+// classés), le milieu de la compagnie, et au survol d'un rang les trois premiers. À droite, le rôle de chaque carac : sa
+// progression sur 30 jours, les objets qui jouent (icône, apport ; au survol, leurs stats). Dessous, les conseils de
+// l'intendant : pas d'intendant ou aucun sort connu, pas de conseils ; recalculés à partir des données (objets, salles,
+// armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul.
+const FICHE_TIROIR_AXES=[["intelligence","Intelligence"],["pm","Puissance magique"],["mana","Réserve de mana"],["volonte","Volonté"],
+  ["charisme","Charisme"],["armure","Magie en armure"]];
+const FICHE_ICONES={pm:"puissance",mana:"mana",armure:"armure",intelligence:"intelligence",volonte:"volonte",charisme:"charisme"};
+// Les objets qui servent une carac : bottes, ceinture, amulette, cape, gants, culotte, bague, casque (leur caractéristique),
+// et les armes qui la servent (bonus_caracteristique ; combat-engine.js, gearBonuses).
+function ficheObjetServira(item,stat){
+  const ref=game.referenceData||{},nom=item?.name;
+  if(!nom) return false;
+  for(const key of ["boots","belts","amulets","capes","gloves","pants","rings","helmets"])
+    if((ref[key]?.rows||[]).some(r=>r.nom===nom&&r.caracteristique===stat)) return true;
+  return (ref.weapons?.rows||[]).some(r=>r.nom===nom&&r.bonus_caracteristique===stat);
+}
+function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
+  const state=game.campaign,day=state?.day;
+  const prenom=m=>typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):m.name;
+  const signe=v=>(v>0?"+":"−")+fr(Math.abs(v));
+  // La roue des rangs : 0 au centre (le dernier, ou à 1 : pas classé), 100 au bord (le 1er) ; le milieu à 50.
+  const axes=FICHE_TIROIR_AXES.map(([cle,nom])=>{
+    const comp=vue[cle].compagnie,rang=vue[cle].valeur>1?comp?.rang??null:null,sur=comp?.sur??0;
+    // Les trois premiers (au survol de son rang ; « premiers » : left et top sont la place de l'étiquette).
+    const premiers=equipe.map(m=>({m,v:Math.round(Number(acces[cle](m))||0)})).filter(x=>x.v>1).sort((a,b)=>b.v-a.v).slice(0,3)
+      .map((x,i)=>({rang:i+1,premier:i===0,nom:prenom(x.m),valeur:x.v}));
+    return {cle,nom,valeur:rang?(sur>1?(sur-rang)/(sur-1)*100:100):0,moy:50,med:null,rang,sur,premier:rang===1,premiers,
+      faible:rang&&sur>1?(rang-1)/(sur-1):null};
+  });
+  const roue=FICHE_VIEW.ficheRoue(axes,FICHE_VIEW.ROUE_RANGS);
+  // Le rôle des caracs : la progression sur 30 jours, les objets qui jouent.
+  const P=typeof campaignRules==="function"?campaignRules().progressRules:null;
+  const changes=P&&day!=null?P.changes(c,day,30):[];
+  const delta=nom=>Math.round(changes.find(x=>x.name===nom)?.delta||0);
+  const engine=typeof combatEngine==="function"?combatEngine():null;
+  const objet=(item,valeur,effet,malus=false)=>({nom:item.name,src:(typeof equipmentArt==="function"&&equipmentArt(item))||"",
+    qualite:item.qualityName||"",tier:item.tier?`T${item.tier}`:"",valeur,effet,malus});
+  const objets=nom=>(engine?.gearBonuses?.(u,nom)||[]).filter(x=>Math.round(x.bonus)).map(x=>objet(x.item,signe(Math.round(x.bonus)),
+    x.points!=null?`${x.points>0?"+":"−"}${Math.abs(x.points)} points de ${nom}`:`${x.percent>0?"+":"−"}${Math.abs(x.percent)} % de ${nom}`));
+  const pieces=M.gearPenaltyLines?.(u)||[];
+  const lignes=FICHE_TIROIR_AXES.map(([cle,nom])=>({cle,nom,progres:delta(nom)?signe(delta(nom)):"—",zero:!delta(nom),baisse:delta(nom)<0,
+    objets:cle==="armure"?pieces.map(p=>objet(p.item,`−${fr(p.value)} en réussite`,`Gêne ses sorts : −${fr(p.value)} en réussite`,true)):objets(nom)}));
+  // Le panneau de gauche, dans le cuir de sa culture (comme la première ligne de la fiche).
+  return {roue,lignes,l:Object.fromEntries(lignes.map(x=>[x.cle,x])),cuir:ficheCuir(c.culture,FICHE_VIEW.ROUE_RANGS.panneau),
+    conseils:ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces})};
+}
+// Les conseils de l'intendant (doc 12 : pas d'intendant, ou aucun sort connu : rien) : l'armure qui gêne encore (sans la
+// pièce qui gêne le plus, sa compétence recalculée ; la qualité au-dessus, le tier au-dessus pour un casque ; la Magie en
+// armure qui effacerait tout) ; son point faible, s'il est sous le milieu de la compagnie (les objets qui le servent, à
+// l'Intendance ou chez le marchand du jour ; la salle construite qui l'entraîne).
+function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
+  const state=game.campaign,company=state?.company;
+  const intendant=company?.roster?.find(m=>m.id===company.intendantId);
+  if(!intendant||!(Array.isArray(c.spells)&&c.spells.length)) return null;
+  const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(intendant):intendant.name;
+  const factor=Number(M.constants?.armorSkill?.factor)||0,skill=Number(M.armorSkill(u))||0;
+  const entrave=pieces.reduce((s,p)=>s+p.value,0),reste=v=>Math.max(0,v-factor*skill),avant=Math.round(reste(entrave));
+  const minuscule=t=>String(t||"").charAt(0).toLocaleLowerCase("fr")+String(t||"").slice(1);
+  const armure={};
+  if(avant>0){
+    const gains=pieces.map(p=>({p,gain:avant-Math.round(reste(entrave-p.value))})).sort((a,b)=>b.gain-a.gain);
+    if(gains[0]?.gain>0) armure.retirer={piece:minuscule(gains[0].p.item.name),gain:gains[0].gain};
+    // La qualité au-dessus (son malus plus bas) ; un casque sans qualité : le tier au-dessus.
+    const qualites=[...(game.referenceData?.itemQualities?.rows||[])].sort((a,b)=>Number(b.multiplicateur_malus)-Number(a.multiplicateur_malus));
+    for(const {p} of gains){
+      let mieux=null;
+      if(p.slot==="head"&&!p.item.qualityCode){
+        const t=Number(p.item.tier)||1,engine=typeof combatEngine==="function"?combatEngine():null;
+        if(t<4&&engine?.gearQuality) mieux={label:`${p.item.name} T${t+1}`,mult:Number(engine.gearQuality({...p.item,tier:t+1}).multiplicateur_malus)};
+      }else{
+        const q=qualites.find(x=>Number(x.multiplicateur_malus)<p.multiplier);
+        if(q) mieux={label:q.nom,mult:Number(q.multiplicateur_malus)};
+      }
+      if(!mieux||!Number.isFinite(mieux.mult)) continue;
+      const apres=Math.round(reste(entrave-p.value+p.base*mieux.mult));
+      if(apres<avant){ armure.qualite={qualite:mieux.label,apres,avant};break; }
+    }
+    const n=factor?Math.ceil(entrave/factor-1e-9):0;
+    if(n>skill) armure.competence={niveau:n};
+  }
+  // Son point faible : son moins bon rang, s'il est sous le milieu de la compagnie.
+  const faible=axes.filter(a=>a.faible!=null&&a.faible>.5).sort((a,b)=>b.faible-a.faible)[0];
+  let point=null;
+  if(faible){
+    const noms=items=>[...new Set(items.filter(i=>ficheObjetServira(i,faible.nom)).map(i=>i.name))].slice(0,2).join(", ");
+    const visite=state.market?.visit&&state.market.visit.day===state.day?state.market.visit:null;
+    const salles=typeof campaignRules==="function"&&campaignRules().trainingRooms?campaignRules().trainingRooms(state)
+      .filter(r=>r.trains===faible.nom&&!(r.only&&!r.only.has(c.id))).map(r=>r.label||r.name):[];
+    const liste={intendance:noms(company.stock||[]),marchand:noms((visite?.stock||[]).map(a=>a.item)),
+      entrainement:[...new Set(salles)].slice(0,2).join(", ")};
+    if(Object.values(liste).some(Boolean)) point={nom:minuscule(faible.nom),cle:faible.cle,...liste};
+  }
+  const conseilArmure=Object.keys(armure).length?armure:null;
+  if(!conseilArmure&&!point) return null;
+  return {intendant:prenom,armure:conseilArmure,point,deux:Boolean(conseilArmure&&point)};
 }
 
 // ---- Mesures, cuir, cadre ----

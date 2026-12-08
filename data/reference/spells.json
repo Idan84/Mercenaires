@@ -2187,7 +2187,7 @@
       "description": "Le lanceur se propulse sur une case libre à 2 à 4 cases, par-dessus tout, sans attaque d’opportunité ; ce n’est pas un déplacement. Action rapide.",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
-        "role/mobilite"
+        "role/controle-du-terrain"
       ]
     },
     {

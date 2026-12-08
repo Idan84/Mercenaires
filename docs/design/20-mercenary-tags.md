@@ -59,7 +59,7 @@ mesure ; seulement ce qui existe dans le jeu ; rien de ce qui relève de l'équi
 - **Soutien** → Enchantements, Dégâts élémentaires (Brûlant, Glaçant, Foudroyant), Discrétion, Récupération de mana, Purges.
 - **Protection** → Protection élémentaire (Contre le feu, Contre le froid, Contre la foudre), Protection à distance.
 - **Entrave** → Immobilisation, Affaiblissement, Démoralisateur, Anti-magie, Anti-soins.
-- **Contrôle du terrain**, **Commandement**, **Éclaireur**, **Mobilité**, **Invocation**.
+- **Contrôle du terrain**, **Commandement**, **Éclaireur**, **Invocation**.
 - **Magie** → les 9 écoles.
 - **Animal** → les familles qui ont des animaux, puis leurs animaux.
 - **Régénération**, **Vol**.
@@ -139,9 +139,9 @@ constats, mis en phrases.
   ¼ Volonté − ¼ Intimidation adverse »), **Anti-magie** (Brouillage mental, Siphon d'âme), **Anti-soins**
   (Flétrissement). Classement : sa meilleure place entre ses sorts et son Intimidation.
 - **Contrôle du terrain** : les sorts qui changent le terrain ou déplacent (Flaque de magma, Mur de flammes, Brouillard,
-  Bourbier, Blizzard, Tempête, Onde de choc, Déplacement, Attraction, Projection). Ni les armes d'hast ni Création de
-  double.
-- **Mobilité** : un sort qui déplace le lanceur lui-même (Bond : Idan, 2026-12-08, « Bond : Mobilité »).
+  Bourbier, Blizzard, Tempête, Onde de choc, Déplacement, Attraction, Projection, Transposition, et Bond, qui déplace le
+  lanceur : Idan, 2026-12-08, « Passe bond en contrôle du terrain. Il faut limiter le nombre de catégories »). Ni les
+  armes d'hast ni Création de double.
 - **Invocation** : un sort qui invoque (les huit invocations) ; chacune a aussi le rôle de ce qu'elle fait (les loups :
   Dégâts ; le Corbeau : Éclaireur ; Idan, 2026-12-08 : « Invocation, c'est forcément deux catégories en fonction de ce
   que fait l'invocation »).

@@ -516,14 +516,16 @@ assert.deepEqual(["Feu","Eau","Vie","Illusion","Invocation","Nécromancie"].map(
 assert.match(ui,/vue\.grimoires=ficheGrimoires\(c,\{M,u,equipe\}\);/);
 // Le type d'un sort (Idan, 2026-12-08 : « type de sort : Dégâts, Soin, Invocation… » ; « je veux qu'on ait qu'une seule
 // source de vérité ») : ses rôles au combat, ceux que lit l'intendant (doc 20), tous ; chaque sort en a un. « Renforcement
-// -> C'est soutien » ; « Bond : Mobilité » ; « Doubles : Protection » ; « Invocation, c'est forcément deux catégories en
-// fonction de ce que fait l'invocation ». Sans le cadre de l'école (« on retire le cadre »).
+// -> C'est soutien » ; « Passe bond en contrôle du terrain. Il faut limiter le nombre de catégories » ; « Doubles :
+// Protection » ; « Invocation, c'est forcément deux catégories en fonction de ce que fait l'invocation ». Sans le cadre
+// de l'école (« on retire le cadre »).
 {
   const sorts=JSON.parse(read("data/reference/spells.json")).rows,de=nom=>V.ficheTypesSort(sorts.find(r=>r.nom===nom));
   assert.deepEqual([de("Boule de feu"),de("Soin rapide"),de("Écrasement"),de("Invocation de loups"),de("Corbeau")],
     [["Dégâts"],["Soin"],["Dégâts","Entrave"],["Invocation","Dégâts"],["Invocation","Éclaireur"]]);
   assert.deepEqual(["Célérité","Drain de vie","Pacte de sang","Bond","Création de double"].map(de),
-    [["Soutien"],["Soutien"],["Soutien"],["Mobilité"],["Protection"]]);
+    [["Soutien"],["Soutien"],["Soutien"],["Contrôle du terrain"],["Protection"]]);
+  assert.deepEqual(Object.values(V.TYPES_SORT).length,9,"neuf catégories");
   assert.ok(sorts.every(r=>V.ficheTypesSort(r).length),"chaque sort a un type");
   assert.ok(sorts.filter(r=>r.effet==="invocation").every(r=>de(r.nom)[0]==="Invocation"&&de(r.nom).length>=2),"une invocation : Invocation et ce qu'elle fait");
   assert.ok(sorts.every(r=>r.tags.filter(t=>t.split("/").length===2).every(t=>V.TYPES_SORT[t.slice(5)])),"chaque rôle a son nom");

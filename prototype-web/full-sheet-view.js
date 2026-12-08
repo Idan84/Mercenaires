@@ -320,8 +320,7 @@ const ficheEcoleDe=nom=>`École ${ECOLE_DE[nom]??"de la "}${nom}`;
 // Le type d'un sort (Idan, 2026-12-08 : « type de sort : Dégâts, Soin, Invocation… » ; « je veux qu'on ait qu'une seule
 // source de vérité ») : ses rôles au combat, ceux que lit l'intendant (spells.json, tags role/… ; doc 20), tous.
 const TYPES_SORT={degats:"Dégâts",soin:"Soin",soutien:"Soutien",protection:"Protection",entrave:"Entrave",
-  "controle-du-terrain":"Contrôle du terrain",commandement:"Commandement",eclaireur:"Éclaireur",mobilite:"Mobilité",
-  invocation:"Invocation"};
+  "controle-du-terrain":"Contrôle du terrain",commandement:"Commandement",eclaireur:"Éclaireur",invocation:"Invocation"};
 function ficheTypesSort(row){
   const roles=(Array.isArray(row?.tags)?row.tags:[]).map(t=>String(t).split("/")).filter(p=>p[0]==="role"&&p.length===2);
   return [...new Set(roles.map(p=>TYPES_SORT[p[1]]).filter(Boolean))];

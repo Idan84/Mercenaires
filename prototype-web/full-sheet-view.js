@@ -227,14 +227,15 @@ function ficheRoue(axes,geo=ROUE){
     })
   };
 }
-// La roue des écoles (onglet Magie, à gauche) : ecoles [{nom,cle,src,valeur,connue,moyenne,opposees}] dans l'ordre de la
-// roue, du haut dans le sens des aiguilles, chacune en face de ses deux opposées. L'étoile des oppositions (liens : de
-// chaque école à ses opposées, une fois par paire ; au milieu, le rond central reste libre) ; ses pointes, de chaque école
-// vers le centre jusqu'au premier croisement (Idan, 2026-12-08 : « se servir des triangles qui partent de l'icône vers le
-// centre pour faire une jauge plus ou moins remplie ») : pointe, la pointe entière ; jauge, remplie de sa base vers l'école
-// jusqu'à sa maîtrise sur 100 ; moy, la moyenne des autres en travers (rien sans autres). L'icône au-delà de la pointe
-// (icone : sa distance au sommet ; left, top en % de la boîte).
-const ROUE_ECOLES={w:760,h:625,cx:380,cy:305,r:210,icone:52};
+// La roue des écoles (onglet Magie, à gauche) : ecoles [{nom,cle,src,valeur,connue,moyenne,opposees,choisie}] dans l'ordre
+// de la roue, du haut dans le sens des aiguilles, chacune en face de ses deux opposées. L'étoile des oppositions (liens : de
+// chaque école à ses opposées, une fois par paire ; au centre, le nœud des sorts multi-écoles). Pour chaque école, son
+// losange (Idan, 2026-12-08 : « se servir des triangles qui partent de l'icône vers le centre pour faire une jauge », puis
+// « Fais partir le début de la jauge d'un peu plus loin : ça formera une sorte de losange ») : la pointe de l'étoile, du
+// sommet aux deux premiers croisements, prolongée jusqu'au croisement suivant, sur son axe (bas). Jauge : le losange rempli
+// depuis le bas jusqu'à sa maîtrise sur 100 ; moy : la moyenne des autres en travers (rien sans autres) ; degrade : d'un
+// côté à l'autre du losange ; axe : son orientation, en degrés. L'icône au-delà du sommet (icone ; left, top en % de la boîte).
+const ROUE_ECOLES={w:760,h:625,cx:380,cy:315,r:210,icone:64};
 function ficheEcoles(ecoles,geo=ROUE_ECOLES){
   const n=ecoles.length;
   if(!n) return null;
@@ -246,32 +247,53 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
     const cle=[e.nom,o].sort().join("|");
     if(index.has(o)&&!vus.has(cle)){ vus.add(cle);paires.push([i,index.get(o)]); }
   }));
-  // Le premier croisement, depuis le sommet i, du côté qui va vers j.
+  // Le croisement de deux droites (a-b, c-d) : t le long de a-b, u le long de c-d.
+  const coupe=(a,b,c,d)=>{
+    const den=(a[0]-b[0])*(c[1]-d[1])-(a[1]-b[1])*(c[0]-d[0]);
+    if(Math.abs(den)<1e-9) return null;
+    const t=((a[0]-c[0])*(c[1]-d[1])-(a[1]-c[1])*(c[0]-d[0]))/den,u=-((a[0]-b[0])*(a[1]-c[1])-(a[1]-b[1])*(a[0]-c[0]))/den;
+    return {t,u,p:[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]};
+  };
+  // Le premier croisement, depuis le sommet i, du côté qui va vers j : son point et la ligne qui le croise.
   const croise=(i,j)=>{
-    const [x1,y1]=P[i],[x2,y2]=P[j];let mieux=null;
+    let mieux=null;
     for(const [a,b] of paires){
       if([a,b].includes(i)||[a,b].includes(j)) continue;
-      const [x3,y3]=P[a],[x4,y4]=P[b],den=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);
-      if(Math.abs(den)<1e-9) continue;
-      const t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/den,u=-((x1-x2)*(y1-y3)-(y1-y2)*(x1-x3))/den;
-      if(t>1e-6&&t<1&&u>0&&u<1&&(!mieux||t<mieux.t)) mieux={t,p:[x1+t*(x2-x1),y1+t*(y2-y1)]};
+      const x=coupe(P[i],P[j],P[a],P[b]);
+      if(x&&x.t>1e-6&&x.t<1&&x.u>0&&x.u<1&&(!mieux||x.t<mieux.t)) mieux={...x,ligne:[P[a],P[b]]};
     }
-    return mieux?mieux.p:[cx,cy];
+    return mieux;
   };
-  const xy=p=>p.map(r1).join(",");
+  const xy=p=>p.map(r1).join(","),plan=(a,u)=>p=>(p[0]-a[0])*u[0]+(p[1]-a[1])*u[1];
   const vers=(a,b,f)=>[a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])];
   const part=v=>Math.max(0,Math.min(100,Number(v)||0))/100;
-  return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),
+  // Ce qui, du polygone, est sous le niveau (plan : la distance le long de l'axe).
+  const sous=(poly,haut,niveau)=>{
+    const out=[];
+    poly.forEach((a,k)=>{
+      const b=poly[(k+1)%poly.length],ha=haut(a),hb=haut(b);
+      if(ha<=niveau) out.push(a);
+      if((ha<niveau)!==(hb<niveau)) out.push(vers(a,b,(niveau-ha)/(hb-ha)));
+    });
+    return out;
+  };
+  return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),centre:{left:r1(cx/w*100),top:r1(cy/h*100)},
+    multi_choisi:!ecoles.some(e=>e.choisie),
     liens:paires.map(([a,b])=>({x1:r1(P[a][0]),y1:r1(P[a][1]),x2:r1(P[b][0]),y2:r1(P[b][1])})),
     ecoles:ecoles.map((e,i)=>{
       const [o1,o2]=paires.filter(p=>p.includes(i)).map(p=>p[0]===i?p[1]:p[0]);
       const g=o1==null||o2==null?null:croise(i,o1),d=o1==null||o2==null?null:croise(i,o2);
-      const [x,y]=pt(i,r+geo.icone),f=part(e.valeur),m=e.moyenne==null?null:part(e.moyenne);
-      return {...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),
-        pointe:g?[P[i],g,d].map(xy).join(" "):"",
-        jauge:g&&f?[g,d,vers(d,P[i],f),vers(g,P[i],f)].map(xy).join(" "):"",
-        moy:g&&m!=null?(()=>{const [x1,y1]=vers(g,P[i],m).map(r1),[x2,y2]=vers(d,P[i],m).map(r1);return {x1,y1,x2,y2};})():null,
+      const [x,y]=pt(i,r+geo.icone),base={...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),axe:r1(angle(i)),
         moyenne_txt:e.moyenne==null?"—":String(e.moyenne)};
+      const bas=g&&d?coupe(...g.ligne,...d.ligne):null;
+      if(!bas) return {...base,losange:"",jauge:"",moy:null,degrade:null};
+      const Q=bas.p,L=Math.hypot(P[i][0]-Q[0],P[i][1]-Q[1]),u=[(P[i][0]-Q[0])/L,(P[i][1]-Q[1])/L],haut=plan(Q,u);
+      const losange=[Q,g.p,P[i],d.p],f=part(e.valeur),m=e.moyenne==null?null:part(e.moyenne);
+      const travers=k=>[haut(g.p)>=k*L?vers(Q,g.p,k*L/haut(g.p)):vers(g.p,P[i],(k*L-haut(g.p))/(L-haut(g.p))),
+        haut(d.p)>=k*L?vers(Q,d.p,k*L/haut(d.p)):vers(d.p,P[i],(k*L-haut(d.p))/(L-haut(d.p)))];
+      const moy=m==null?null:(([a,b])=>({x1:r1(a[0]),y1:r1(a[1]),x2:r1(b[0]),y2:r1(b[1])}))(travers(m));
+      return {...base,losange:losange.map(xy).join(" "),jauge:f?sous(losange,haut,f*L).map(xy).join(" "):"",moy,
+        degrade:{x1:r1(g.p[0]),y1:r1(g.p[1]),x2:r1(d.p[0]),y2:r1(d.p[1])}};
     })};
 }
 // ---- Discuter (Idan, 2026-12-06) ----

@@ -223,9 +223,18 @@ function ficheEcolesMagie(c){
     const v=autres.map(m=>Number(sheetEquippedValue(m,nom))||0).filter(x=>x>1);
     return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null;
   };
+  // Ses sorts par école ; choisie par défaut (Idan, 2026-12-08 : « l'école où le mercenaire a le plus de sorts connus »),
+  // la meilleure maîtrise à égalité ; aucun sort : aucune école, le nœud des sorts multi-écoles.
+  const sorts=game.referenceData?.spells?.rows||[],compte=new Map();
+  for(const sp of Array.isArray(c.spells)?c.spells:[]){
+    const ecole=sorts.find(r=>r.code===sp.code||r.nom===(sp.name||sp.nom))?.ecole||sp.school;
+    if(ecole) compte.set(ecole,(compte.get(ecole)||0)+1);
+  }
   const ecoles=magicWheelOrder(rows).map(nom=>({nom,cle:FICHE_VIEW.ficheSlug(nom),src:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
-    valeur:Math.round(Number(sheetEquippedValue(c,nom))||0),connue:connues.has(nom),moyenne:moyenne(nom),
+    valeur:Math.round(Number(sheetEquippedValue(c,nom))||0),connue:connues.has(nom),moyenne:moyenne(nom),sorts:compte.get(nom)||0,
     opposees:schoolOpposites(rows.find(r=>r.nom===nom))}));
+  const premiere=[...ecoles].filter(e=>e.connue&&e.sorts).sort((a,b)=>b.sorts-a.sorts||b.valeur-a.valeur)[0];
+  for(const e of ecoles) e.choisie=e===premiere;
   return FICHE_VIEW.ficheEcoles(ecoles,FICHE_VIEW.ROUE_ECOLES);
 }
 // Le tiroir de l'onglet Magie (Idan, 2026-12-07 et 08 : la maquette v6, mise en page par Chatty ; doc 12). À gauche, sa place
@@ -467,6 +476,12 @@ function fichePeindre(host,b,vue){
   const choix=FICHE.choix[b.id]||(FICHE.choix[b.id]={});
   for(const radio of root.querySelectorAll("input[type=radio]")) if(choix[radio.name]===radio.id&&!radio.disabled) radio.checked=true;
   for(const c of root.querySelectorAll("input[type=checkbox]")) c.checked=Boolean(FICHE.cases[b.id+"/"+c.id]);
+  // Un dessin qui se clique comme une étiquette (la jauge d'une école, dans la roue de l'onglet Magie) : data-coche, l'id
+  // de la case ou du bouton radio qu'il coche.
+  root.addEventListener("click",event=>{
+    const cible=event.target?.closest?.("[data-coche]"),input=cible?root.getElementById(cible.dataset.coche):null;
+    if(input&&!input.disabled&&!input.checked) input.click();
+  });
   root.addEventListener("change",event=>{
     const input=event.target;
     if(input?.type==="radio"&&input.checked) choix[input.name]=input.id;

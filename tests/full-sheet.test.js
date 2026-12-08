@@ -413,29 +413,46 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
 // ne connaît aucun sort ») : chaque école à sa place sur le cercle, l'étoile des oppositions (une fois par paire).
 {
   const rows=JSON.parse(read("data/reference/skills.json")).rows.filter(r=>r.domaine==="Magie"&&r.niveau==="Catégorie");
-  // Puis (« se servir des triangles qui partent de l'icône vers le centre pour faire une jauge », « la moyenne des autres »,
-  // « les lignes d'opposition étaient mieux ») : l'étoile des oppositions ; chaque pointe, de l'école au premier croisement,
-  // remplie de sa base vers l'école jusqu'à la maîtrise ; la moyenne des autres en travers ; sans autres au-dessus de 1, rien.
+  // Puis (« se servir des triangles qui partent de l'icône vers le centre pour faire une jauge », « les lignes d'opposition
+  // étaient mieux », « Fais partir le début de la jauge d'un peu plus loin : ça formera une sorte de losange ») : l'étoile
+  // des oppositions ; chaque losange, du sommet aux deux premiers croisements et au suivant sur son axe, rempli depuis le bas
+  // jusqu'à la maîtrise ; la moyenne des autres en travers ; sans autres au-dessus de 1, rien ; au centre, le nœud.
   const names=rows.map(r=>r.nom),opp=new Map(rows.map(r=>[r.nom,String(r.ecoles_opposees).split(",").map(x=>x.trim())]));
   const cycle=[names[0]];
   while(cycle.length<9) cycle.push(opp.get(cycle[cycle.length-1]).find(x=>!cycle.includes(x)));
   const ordre=new Array(9);cycle.forEach((nom,k)=>{ordre[(k*4)%9]=nom;});
-  const ecoles=ordre.map(nom=>({nom,cle:V.ficheSlug(nom),src:"",valeur:nom==="Feu"?80:10,connue:nom!=="Feu",moyenne:nom==="Eau"?null:40,opposees:opp.get(nom)}));
+  const ecoles=ordre.map(nom=>({nom,cle:V.ficheSlug(nom),src:"",valeur:nom==="Feu"?80:10,connue:nom!=="Feu",moyenne:nom==="Eau"?null:40,
+    choisie:nom==="Vie",opposees:opp.get(nom)}));
   const roueEc=V.ficheEcoles(ecoles,V.ROUE_ECOLES);
   const G=V.ROUE_ECOLES,pts=s=>s.split(" ").map(p=>p.split(",").map(Number)),dist=([x,y])=>Math.hypot(x-G.cx,y-G.cy);
   assert.equal(roueEc.ecoles.length,9);
   assert.equal(roueEc.liens.length,9,"neuf paires d'opposées");
   assert.equal(roueEc.ecoles[0].left,50,"la première en haut");
+  assert.deepEqual([roueEc.centre,roueEc.multi_choisi],[{left:50,top:Math.round(G.cy/G.h*1000)/10},false]);
   const feu=roueEc.ecoles.find(e=>e.nom==="Feu"),eau=roueEc.ecoles.find(e=>e.nom==="Eau");
-  const [sommet,base1,base2]=pts(feu.pointe);
-  assert.ok(Math.abs(dist(sommet)-G.r)<.2,"la pointe part de l'école");
-  assert.ok(Math.abs(dist(base1)-dist(base2))<.2&&dist(base1)<G.r/2,"sa base au premier croisement, vers le centre");
-  const [,,j3]=pts(feu.jauge);
-  assert.ok(Math.abs(j3[0]-(base2[0]+.8*(sommet[0]-base2[0])))<.2&&Math.abs(j3[1]-(base2[1]+.8*(sommet[1]-base2[1])))<.2,"80 : remplie aux 4/5 depuis la base");
-  assert.ok(Math.abs(feu.moy.y1-(base1[1]+.4*(sommet[1]-base1[1])))<.2,"la moyenne des autres à 40");
+  const [bas,cote1,sommet,cote2]=pts(feu.losange);
+  assert.ok(Math.abs(dist(sommet)-G.r)<.2,"le losange part de l'école");
+  assert.ok(Math.abs(dist(cote1)-dist(cote2))<.2&&dist(bas)<dist(cote1),"ses côtés aux premiers croisements, son bas plus près du centre");
+  const L=Math.hypot(sommet[0]-bas[0],sommet[1]-bas[1]),u=[(sommet[0]-bas[0])/L,(sommet[1]-bas[1])/L];
+  const niveau=p=>((p[0]-bas[0])*u[0]+(p[1]-bas[1])*u[1])/L;
+  assert.ok(Math.abs(Math.max(...pts(feu.jauge).map(niveau))-.8)<.002,"80 : rempli aux 4/5 depuis le bas");
+  assert.ok(Math.abs(niveau([feu.moy.x1,feu.moy.y1])-.4)<.002&&Math.abs(niveau([feu.moy.x2,feu.moy.y2])-.4)<.002,"la moyenne des autres à 40");
   assert.deepEqual([feu.connue,eau.moy,eau.moyenne_txt],[false,null,"—"]);
+  assert.deepEqual(feu.degrade&&[feu.degrade.x1,feu.degrade.y1],cote1.map(v=>Math.round(v*10)/10),"le dégradé d'un côté à l'autre");
+  assert.equal(V.ficheEcoles(ecoles.map(e=>({...e,choisie:false}))).multi_choisi,true,"aucune école choisie : le nœud");
   assert.match(ui,/connue:connues\.has\(nom\),moyenne:moyenne\(nom\)/);
   assert.match(ui,/const v=autres\.map\(m=>Number\(sheetEquippedValue\(m,nom\)\)\|\|0\)\.filter\(x=>x>1\);/);
+  // Par défaut, l'école où il connaît le plus de sorts (la meilleure maîtrise à égalité) ; une jauge se clique (data-coche).
+  assert.match(ui,/filter\(e=>e\.connue&&e\.sorts\)\.sort\(\(a,b\)=>b\.sorts-a\.sorts\|\|b\.valeur-a\.valeur\)\[0\]/);
+  assert.match(ui,/const cible=event\.target\?\.closest\?\.\("\[data-coche\]"\),input=cible\?root\.getElementById\(cible\.dataset\.coche\):null;/);
+  // Le nœud des sorts multi-écoles (l'image d'Idan) ; un dégradé SVG (url(#…)) n'est pas une image pour l'export.
+  assert.ok(fs.existsSync(path.join(ROOT,"prototype-web/assets/fiche/magie/multi-ecoles.webp")));
+  assert.match(read("scripts/build-fiche-complete.js"),/\["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles"\]/);
+  assert.match(read("scripts/build-fiche-complete.js"),/\|assets\\\/\|#\)\/\.test\(chemin\)\) return m;/);
+  // Le métal brossé du jeu sous la couleur des jauges (un motif SVG : <image href>, orienté sur l'axe de l'école).
+  assert.match(read("scripts/build-fiche-complete.js"),/"kit\/metal-brosse\.webp":"assets\/hud\/metal-brosse\.webp"/);
+  assert.match(read("scripts/build-fiche-complete.js"),/\(url\\\(\\s\*\["'\]\?\|src="\|href="\)/);
+  assert.equal(roueEc.ecoles[0].axe,-90,"la première, vers le haut");
   assert.equal(V.ficheEcoles([]),null);
 }
 

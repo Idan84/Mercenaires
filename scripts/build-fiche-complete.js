@@ -56,16 +56,20 @@ const CHEMINS={
   "kit/barre.webp":"assets/kit/bordures/barre.webp",
   // Le cadre capitaine (les encarts du tiroir Magie) : la baguette du bouton capitaine.
   "kit/bouton-cadre.webp":"assets/kit/boutons/bouton-cadre.webp",
+  // Le métal brossé (celui du menu du lieu), sous la couleur des jauges de la roue des écoles.
+  "kit/metal-brosse.webp":"assets/hud/metal-brosse.webp",
   "pictos/goutte-rubis.webp":"assets/pictos/goutte-rubis.webp",
   "pictos/goutte-halo.webp":"assets/pictos/goutte-halo.webp",
   "pictos/picto-or.webp":"assets/hud/picto-or.webp",
   "pictos/aucune-monture.webp":"assets/fiche/aucune-monture.webp",
-  // L'onglet Magie (Idan, 2026-12-06 : sa maquette ; les icônes détourées de la maquette).
-  ...Object.fromEntries(["puissance","mana","armure","intelligence","volonte","charisme"]
+  // L'onglet Magie (Idan, 2026-12-06 : sa maquette ; les icônes détourées de la maquette ; 2026-12-08 : le nœud des sorts
+  // multi-écoles, au centre de la roue des écoles).
+  ...Object.fromEntries(["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles"]
     .map(k=>[`pictos/magie-${k}.webp`,`assets/fiche/magie/${k}.webp`]))
 };
-const traduit=texte=>String(texte||"").replace(/(url\(\s*["']?|src=")([^"')]+)/g,(m,avant,chemin)=>{
-  if(/^(?:\{\{|data:|https?:|\/|assets\/)/.test(chemin)) return m;
+const traduit=texte=>String(texte||"").replace(/(url\(\s*["']?|src="|href=")([^"')]+)/g,(m,avant,chemin)=>{
+  // Une adresse dans le dessin lui-même (url(#…) : un dégradé SVG) n'est pas une image.
+  if(/^(?:\{\{|data:|https?:|\/|assets\/|#)/.test(chemin)) return m;
   const jeu=CHEMINS[chemin];
   if(!jeu) throw new Error("Image de la bible sans place dans le jeu : "+chemin);
   return avant+jeu;

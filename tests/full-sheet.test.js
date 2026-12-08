@@ -454,6 +454,9 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.match(read("scripts/build-fiche-complete.js"),/"kit\/metal-brosse\.webp":"assets\/hud\/metal-brosse\.webp"/);
   assert.match(read("scripts/build-fiche-complete.js"),/\(url\\\(\\s\*\["'\]\?\|src="\|href="\)/);
   assert.equal(roueEc.ecoles[0].axe,-90,"la première, vers le haut");
+  // L'aura de l'école choisie : du centre de l'étoile jusqu'aux icônes. L'icône du haut, grossie, reste dans le bloc.
+  assert.deepEqual(roueEc.aura,{cx:G.cx,cy:G.cy,r:G.r+G.icone});
+  assert.ok(G.cy-(G.r+G.icone)-40*1.3>=0&&G.cy+Math.sin(Math.PI*7/18)*(G.r+G.icone)+40*1.3<=G.h);
   assert.equal(V.ficheEcoles([]),null);
 }
 

@@ -171,16 +171,61 @@ for(const member of state.company.roster){
 }
 assert.ok(rules.changes(captain,state.day,null).some(c=>c.key==="stats:Force"&&c.delta>=3),"depuis le recrutement");
 
-// Chaque source de la journée et des combats est notée avec sa cause (campaign.js).
+// Chaque source de la journée et des combats est notée avec sa cause (campaign.js ; Idan, 2026-12-10 : les causes affinées).
 {
   const src=fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8");
-  for(const re of [/tracked\(state,"soins",\(\)=>recoverOneDay\(state\)\)/,/tracked\(state,"etude",\(\)=>spellStudy\.advance\(state\)\)/,
-    /tracked\(state,"etude",\(\)=>armorStudy\.advance\(state\)\)/,/tracked\(state,"etude",\(\)=>poisonStudy\.advance\(state\)\)/,
-    /tracked\(state,"entrainement",\(\)=>tamingRules\.advance\(state\)\)/,/tracked\(state,"entrainement",\(\)=>runSchoolDay\(state\)\)/,
-    /tracked\(state,"cantine",\(\)=>canteenRules\.morning\(state\)\)/,/tracked\(state,"combat",\(\)=>cellarRules\.settle\(state,\{winnerId,fled\}\)\)/,
-    /if\(progressRules\) progressRules\.claim\(mercenary,"combat"\);/])
+  for(const re of [/tracked\(state,"soins",\(\)=>recoverOneDay\(state\)\)/,/tracked\(state,"apprentissage_sort",\(\)=>spellStudy\.advance\(state\)\)/,
+    /tracked\(state,"apprentissage_armure",\(\)=>armorStudy\.advance\(state\)\)/,/tracked\(state,"apprentissage_poison",\(\)=>poisonStudy\.advance\(state\)\)/,
+    /tracked\(state,"apprivoisement",\(\)=>tamingRules\.advance\(state\)\)/,/tracked\(state,trainingCause,\(\)=>runSchoolDay\(state\)\)/,
+    /tracked\(state,"alimentation",\(\)=>canteenRules\.morning\(state\)\)/,/tracked\(state,"combat_camp",\(\)=>cellarRules\.settle\(state,\{winnerId,fled\}\)\)/,
+    /const xp=progression\.gains\(result\.progress,mercenary,\{stars:options\.stars,why\}\);/,
+    /if\(progressRules\) progressRules\.claim\(mercenary,missionCause\(why,Boolean\(options\.duel\)\)\);/,
+    /createProgressHistoryRules\(\{reference,progression\}\)/,
+    /return code\?"entrainement:"\+code:"entrainement";/])
     assert.match(src,re);
-  assert.equal((src.match(/tracked\(state,"combat",\(\)=>duelRules\.applyEffects/g)||[]).length,2,"le défi et la mutinerie");
+  assert.equal((src.match(/tracked\(state,"combat_camp",\(\)=>duelRules\.applyEffects/g)||[]).length,2,"le défi et la mutinerie");
+}
+
+// En mission, l'XP de chaque caractéristique par cause (progression.gains, why) : la fuite, la lâcheté ; les adversaires
+// abattus, les ennemis vaincus ; les tirs de loin ; la Puissance magique et le mana, la magie au combat ; le reste, le combat.
+{
+  const progression=createProgressionRules({reference});
+  const why={};
+  progression.gains({fleeHexes:3,hexesMoved:10,knockouts:2,auraHolds:1,longShots:2,backstabWounds:1,manaSpent:20,
+    spellCasts:{x:{effects:1}},chains:2},null,{why});
+  assert.deepEqual(Object.keys(why.Vitesse).sort(),["combat_mission","lachete_mission"]);
+  assert.deepEqual(Object.keys(why.Charisme).sort(),["combat_mission","ennemis_vaincus"]);
+  assert.deepEqual(Object.keys(why.Perception).sort(),["combat_mission","tirs_mission"]);
+  assert.deepEqual([why["Puissance magique"],why["Réserve de mana"]].map(w=>Object.keys(w)),[["magie_combat"],["magie_combat"]]);
+  assert.deepEqual(Object.keys(why.Dextérité),["combat_mission"]);
+  const sans=progression.gains({fleeHexes:3,hexesMoved:10},null),avec=progression.gains({fleeHexes:3,hexesMoved:10},null,{why:{}});
+  assert.deepEqual(sans,avec,"why ne change pas l'XP");
+}
+
+// La courbe en XP (Idan, 2026-12-10 : « Oui pour la courbe en XP ») : l'XP de chaque valeur sous les mêmes clés (une arme :
+// la sienne et celle de sa catégorie), relevée chaque jour même quand le point ne bouge pas ; les causes en XP, partagées
+// selon les poids ; la Transmission du savoir qui monte : l'enseignement.
+{
+  const progression=createProgressionRules({reference});
+  const xr=createProgressHistoryRules({reference,progression});
+  const m=merc();m.skills.camp["Transmission du savoir"]=5;xr.start(m,1);
+  const x0=xr.xpValues(m)["stats:Force"];
+  assert.equal(x0,progression.startingXp(60),"sans XP gardée : celle d'où la valeur part");
+  assert.equal(xr.xpValues(m)["martial:Hache de guerre"],Math.round(progression.xpForContinuous(20.5)+progression.xpForContinuous(10.2)));
+  xr.track(m,"entrainement:ludus",()=>progression.apply(m,{stats:{Force:30}}));
+  xr.record(m,2);
+  assert.equal(m.progress.days.at(-1).x["stats:Force"],30,"30 XP, même sans point gagné");
+  assert.deepEqual(m.progress.days.at(-1).c["stats:Force"],{"entrainement:ludus":30});
+  xr.track(m,(mm,key)=>({combat_mission:3,lachete_mission:1}),()=>progression.apply(m,{stats:{Force:40}}));
+  assert.deepEqual(m.progress.causes["stats:Force"],{combat_mission:30,lachete_mission:10});
+  xr.track(m,"entrainement",()=>progression.apply(m,{skills:{camp:{"Transmission du savoir":50}}}));
+  assert.deepEqual(m.progress.causes["camp:Transmission du savoir"],{enseignement:50});
+  xr.record(m,3);
+  const s=xr.series(m,3,"stats:Force",30,{xp:true});
+  assert.deepEqual(s.points.map(p=>p.value),[x0,x0+30,x0+70]);
+  assert.deepEqual(xr.causesOf(m,3,"stats:Force",30).map(x=>[x.cause,x.delta]),[["combat_mission",30],["entrainement:ludus",30],["lachete_mission",10]]);
+  assert.equal(xr.valueAt(m,3,"stats:Force",1,{xp:true}),x0);
+  assert.equal(xr.series(merc(),3,"stats:Force",30,{xp:true}),null);
 }
 
 console.log("progress-history.test.js : OK");

@@ -102,10 +102,28 @@
   function createCampaignRules({generator,tavern,reference,biographies=null,avatars=null,progression=null,affinity=null,names=null,missions=null,lieutenants=null,bodyguard=null,magic=null,merchants=null,statOf=null,random=Math.random}){
     const STARTING_GOLD=referenceConstant(reference,"company.gold.initial",10000);
     // Les progrès de chacun (progress-history.js) : relevés au recrutement puis à chaque passage du jour.
-    const progressRules=ProgressHistory?ProgressHistory.createProgressHistoryRules({reference}):null;
-    // La cause de ce qu'une source fait bouger (Idan, 2026-12-09 : « Entraînement 56 % » ; progress-history.js, track) :
-    // combat, entrainement, etude, soins, cantine ; les baisses d'écoles et d'armes ont leur propre cause.
+    const progressRules=ProgressHistory?ProgressHistory.createProgressHistoryRules({reference,progression}):null;
+    // La cause de ce qu'une source fait bouger (Idan, 2026-12-09 : « Entraînement 56 % » ; affinées le 2026-12-10 ;
+    // progress-history.js, track) : l'entraînement et sa salle, les apprentissages (sort, port d'armure, empoisonnement),
+    // l'apprivoisement, soigner les blessés, la bonne alimentation ; en mission, chaque action (missionCause). Les baisses
+    // d'écoles et d'armes, l'enseignement ont leur propre cause (progress-history.js).
     const tracked=(state,cause,fn)=>progressRules?progressRules.trackAll(rosterOf(state),cause,fn):fn();
+    // La salle où il s'est entraîné ce matin : « Entraînement : Ludus ».
+    const trainingCause=(m,key,delta,result)=>{
+      const code=(result?.entries||[]).find(e=>e.id===m.id)?.code;
+      return code?"entrainement:"+code:"entrainement";
+    };
+    // En mission (Idan, 2026-12-10) : la magie au combat (sorts, écoles, Puissance magique, mana dépensé) ; la lâcheté
+    // (la Vitesse de la fuite), les ennemis vaincus (le Charisme des adversaires abattus), les tirs (la Perception des
+    // tirs de loin) ; tout le reste, le combat en mission (why : l'XP de chaque caractéristique par cause,
+    // progression.gains). Un combat au camp (défi, mutinerie, voleurs, la Cave) : le combat au camp, la magie à part.
+    const missionCause=(why,camp)=>(m,key)=>{
+      const group=key.slice(0,key.indexOf(":")),name=key.slice(key.indexOf(":")+1);
+      if(group==="magic"||group==="spell") return "magie_combat";
+      const weights=group==="stats"?why[name]:null;
+      if(camp) return weights&&Object.keys(weights).every(k=>k==="magie_combat")?"magie_combat":"combat_camp";
+      return weights||"combat_mission";
+    };
     // Bois et pierre (Idan, 2026-11-18 : « Stock de départ : fixe à 500 pour l'instant »).
     const STARTING_WOOD=referenceConstant(reference,"camp.resources.start_wood",500);
     const STARTING_STONE=referenceConstant(reference,"camp.resources.start_stone",500);
@@ -960,7 +978,7 @@
       if(!duelRules||!captain||!m||!aftermath) return null;
       const report=applyMissionAftermath(state,aftermath,{duel:true,stars:1});
       const dead=!rosterOf(state).includes(m);
-      const effects=report.gameOver?null:tracked(state,"combat",()=>duelRules.applyEffects(state,{captain,challenged:m,won,killed:won&&killed&&dead}));
+      const effects=report.gameOver?null:tracked(state,"combat_camp",()=>duelRules.applyEffects(state,{captain,challenged:m,won,killed:won&&killed&&dead}));
       const outcome=!won?"lost":killed&&dead?"killed":"spared";
       if(!report.gameOver) History.record(captain,state.day,"duel_fought",{opponent:m.name,role:"captain",outcome});
       if(!dead) History.record(m,state.day,"duel_fought",{opponent:captain.name,role:"challenged",outcome});
@@ -984,7 +1002,7 @@
       if(!report.gameOver){
         for(const m of mutineers){
           const killed=Boolean(verdicts[m.id])&&!rosterOf(state).includes(m);
-          effects.push({mercenary:m,killed,...tracked(state,"combat",()=>duelRules.applyEffects(state,{captain,challenged:m,won:true,killed}))});
+          effects.push({mercenary:m,killed,...tracked(state,"combat_camp",()=>duelRules.applyEffects(state,{captain,challenged:m,won:true,killed}))});
           if(!killed) History.record(m,state.day,"mutiny_fought",{role:"mutineer",outcome:"spared"});
         }
         History.record(captain,state.day,"mutiny_fought",{role:"captain",outcome:"won",count:mutineers.length});
@@ -1025,7 +1043,7 @@
       const c=cellarRules?.tonight(state);
       if(!c||c.none||c.done||!aftermath||!c.fighters.includes(winnerId)) return null;
       const report=applyMissionAftermath(state,aftermath,{duel:true,stars:1});
-      const settled=tracked(state,"combat",()=>cellarRules.settle(state,{winnerId,fled}));
+      const settled=tracked(state,"combat_camp",()=>cellarRules.settle(state,{winnerId,fled}));
       const [winner,loser]=[winnerId,settled.loserId].map(id=>rosterOf(state).find(m=>m.id===id)||null);
       if(winner) History.record(winner,state.day,"cellar_fight",{opponent:loser?.name||"",outcome:"won"});
       if(loser) History.record(loser,state.day,"cellar_fight",{opponent:winner?.name||"",outcome:fled?"fled":"lost"});
@@ -1288,16 +1306,16 @@
       // Le marchand de la veille repart ; un autre passe peut-être (doc 18 ; Idan, 2026-10-30).
       const merchant=merchants?merchants.morning(state,{renown:companyRenown(state).total}):null;
       // Apprentissage des sorts (Idan, 2026-11-02) : un test par élève ; ceux qui savent sortent de l'École.
-      const study=spellStudy?tracked(state,"etude",()=>spellStudy.advance(state)):null;
+      const study=spellStudy?tracked(state,"apprentissage_sort",()=>spellStudy.advance(state)):null;
       // Ports d'armure à l'Académie, empoisonnement au Labo (Idan, 2026-11-03) : de même.
-      const armor=armorStudy?tracked(state,"etude",()=>armorStudy.advance(state)):null;
-      const poison=poisonStudy?tracked(state,"etude",()=>poisonStudy.advance(state)):null;
+      const armor=armorStudy?tracked(state,"apprentissage_armure",()=>armorStudy.advance(state)):null;
+      const poison=poisonStudy?tracked(state,"apprentissage_poison",()=>poisonStudy.advance(state)):null;
       // Apprivoisement (Idan, 2026-11-07) : les deux tests du matin, à la Grange du dresseur.
-      const tamingReport=tamingRules?tracked(state,"entrainement",()=>tamingRules.advance(state)):null;
+      const tamingReport=tamingRules?tracked(state,"apprivoisement",()=>tamingRules.advance(state)):null;
       // Entraînement libre (Idan, 2026-11-02) : ceux qui restent au camp choisissent leur journée.
-      const school=tracked(state,"entrainement",()=>runSchoolDay(state));
+      const school=tracked(state,trainingCause,()=>runSchoolDay(state));
       // La Cantine (Idan, 2026-11-08) : le plat du jour pour tous ceux qui sont au camp, blessés et fatigués compris.
-      const canteen=canteenRules?tracked(state,"cantine",()=>canteenRules.morning(state)):null;
+      const canteen=canteenRules?tracked(state,"alimentation",()=>canteenRules.morning(state)):null;
       // La mutinerie (Idan, 2026-11-10) : l'affinité de ceux à qui l'on doit de l'argent, puis les tests du matin.
       const mutiny=mutinyRules?mutinyRules.morning(state):null;
       // L'usurier (Idan, 2026-11-11) : sa visite, l'échéance, les voleurs.
@@ -1764,15 +1782,16 @@
         // XP naturelle de la mission (08-progression-and-experience.md §2 ; Idan, 2026-10-06) : appliquée
         // en fin de mission aux survivants, y compris ceux qui ont fui le combat.
         // Réputation de carrière (09 §1) : retour de mission, critiques et ennemis blessés / mis hors combat.
+        const why={};
         if(progression){
-          const xp=progression.gains(result.progress,mercenary,{stars:options.stars});
+          const xp=progression.gains(result.progress,mercenary,{stars:options.stars,why});
           const changes=progression.apply(mercenary,xp);
           // Un duel ne rapporte pas de réputation (ni retour de mission, ni adversaire abattu).
           const gain=duel?null:progression.reputationGains(result.progress,{wounded:result.wounded});
           report.progression.push({mercenary,xp,changes,reputation:gain?{...gain,...progression.applyReputation(mercenary,gain)}:null});
         }
-        // Tout ce que la mission a fait bouger (en mission : les compagnons animaux) : le combat.
-        if(progressRules) progressRules.claim(mercenary,"combat");
+        // Tout ce que la mission a fait bouger (en mission : les compagnons animaux), par cause (missionCause).
+        if(progressRules) progressRules.claim(mercenary,missionCause(why,Boolean(options.duel)));
         const days=recoveryDaysFor(state,mercenary,result);
         if(result.wounded){
           mercenary.recovery={kind:"wounded",daysLeft:days,sinceDay:state.day};

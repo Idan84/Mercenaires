@@ -369,7 +369,7 @@ function ficheTextes(textes,vue,rendre){
 // d'une valeur dans un cadre de w × h. lui, autres : [{day, value}] (autres : la moyenne des autres membres, value null
 // là où personne ne compte). Une échelle ronde (au moins 4 points de haut), de 3 à 6 graduations ; le tracé, l'aire sous
 // sa courbe, son dernier point.
-const COURBE_PAS=[1,2,5,10,20,25,50,100,200,250,500,1000];
+const COURBE_PAS=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,250000,500000,1000000];
 function ficheCourbe(lui,autres=[],{w=600,h=300}={}){
   const pts=(lui||[]).filter(p=>Number.isFinite(Number(p?.value)));
   if(!pts.length) return null;

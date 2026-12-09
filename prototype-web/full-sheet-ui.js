@@ -113,23 +113,42 @@ function ficheFaits(c){
 // L'onglet Évolution (Idan, 2026-12-09 : « On divise l'écran en deux. D'un côté un encart avec la stat qui a évolué sur la
 // période choisie. De l'autre côté un graph avec l'évolution sur la période. Dans le graph, on peut mettre l'évolution de la
 // compagnie ») : les périodes d'« En bref » ; ce qui a monté puis ce qui a baissé (progress-history.js), une arme par
-// catégorie et par sens, regroupé par type en accordéon (« on va regrouper les caracs en accordéon par type » : un type
-// ouvert à la fois, celui de la valeur choisie au départ) ; la courbe de la valeur choisie (la plus forte hausse par
-// défaut) et la moyenne des autres membres qui l'ont (au-dessus de 1, comme partout sur la fiche) ; la cause principale et
-// sa part (« Entraînement 56 % »), s'il y en a une de notée. Le choix : FICHE.choix.evolution (oublié en changeant de
-// mercenaire).
+// catégorie et par sens, regroupé en accordéon (« on va regrouper les caracs en accordion par type » ; « Parfait pour les
+// 12 accordions » : un type ouvert à la fois, celui de la valeur choisie au départ) ; la courbe de l'XP gagnée sur la
+// période par la valeur choisie (la plus forte hausse par défaut ; « Oui pour la courbe en XP ») et celle de la moyenne
+// des autres membres qui l'ont (au-dessus de 1, comme partout sur la fiche) ; la cause principale et sa part
+// (« Entraînement 56 % »), s'il y en a une de notée. Le choix : FICHE.choix.evolution (oublié en changeant de mercenaire).
 const EVOLUTION_JOURS={"7j":7,"30j":30,"3m":91,"12m":365};
-const EVOLUTION_TYPES=[["stats",["stats"]],["resistances",["resistances"]],["combat",["martial"]],["magie",["magic","spell"]]];
-const evolutionType=group=>(EVOLUTION_TYPES.find(([,groups])=>groups.includes(group))||["competences"])[0];
+const EVOLUTION_ORDRE=["stats","resistances","armes","styles","armures","discretion","aptitudes","animal","ecoles","sorts","camp","metiers"];
+// La catégorie d'une valeur, comme l'onglet Compétences la range (character-sheet-copy.json, skills_layout).
+function evolutionType(x,layout={}){
+  const nom=x.name,armures=(layout.armures||[]).map(a=>a?.nom||a);
+  switch(x.group){
+    case "stats": return "stats";
+    case "resistances": return "resistances";
+    case "magic": return "ecoles";
+    case "spell": return "sorts";
+    case "animal": return "animal";
+    case "craft": case "technique": return "metiers";
+    case "physiology": return "aptitudes";
+    case "martial":
+      if((layout.styles_de_combat||[]).includes(nom)) return "styles";
+      if(armures.includes(nom)||nom===layout.magie_en_armure) return "armures";
+      if((layout.discretion_et_pieges||[]).includes(nom)) return "discretion";
+      if((layout.aptitudes||[]).includes(nom)) return "aptitudes";
+      return "armes";
+    default: return "camp";
+  }
+}
 function ficheEvolution(c){
   const P=typeof campaignRules==="function"?campaignRules().progressRules:null,day=game.campaign?.day;
   if(!P||day==null) return null;
   const choix=FICHE.choix.evolution||(FICHE.choix.evolution={});
   const cle=EVOLUTION_JOURS[choix.periode]?choix.periode:"30j",jours=EVOLUTION_JOURS[cle];
   const periodes=FICHE_VIEW.PERIODES.map(([k,court,long])=>({cle:k,court,long,actif:k===cle}));
-  const ref=game.referenceData||{},copy=ref.characterSheetCopy?.evolution||{};
+  const ref=game.referenceData||{},copy=ref.characterSheetCopy?.evolution||{},layout=ref.characterSheetCopy?.skills_layout||{};
   const nomDe=x=>x.group==="spell"?(ref.spells?.rows||[]).find(r=>r.code===x.name)?.nom||x.name:x.name;
-  const GENRES={stats:"Caractéristique",resistances:"Résistance",magic:"École",spell:"Sort"};
+  const typeDe=x=>evolutionType(x,layout);
   const vus=new Set();
   const changes=(c.progress?P.changes(c,day,jours):[]).filter(x=>{
     const famille=x.group==="martial"?P.familyOf(x.name):null;
@@ -139,33 +158,41 @@ function ficheEvolution(c){
     vus.add(k); return true;
   });
   const choisie=changes.find(x=>x.key===choix.cle)||changes[0]||null;
-  const signe=d=>(d>0?"+":d<0?"−":"")+Math.abs(d);
-  const presents=["stats","resistances","combat","competences","magie"].filter(t=>changes.some(x=>evolutionType(x.group)===t));
-  const ouvert=choix.groupe==="aucun"?null:presents.includes(choix.groupe)?choix.groupe:choisie?evolutionType(choisie.group):null;
+  const signe=d=>(d>0?"+":d<0?"−":"")+Math.abs(d).toLocaleString("fr-FR");
+  const presents=EVOLUTION_ORDRE.filter(t=>changes.some(x=>typeDe(x)===t));
+  const ouvert=choix.groupe==="aucun"?null:presents.includes(choix.groupe)?choix.groupe:choisie?typeDe(choisie):null;
   const groupes=presents.map(t=>{
-    const siens=changes.filter(x=>evolutionType(x.group)===t);
+    const siens=changes.filter(x=>typeDe(x)===t);
     return {cle:t,nom:copy.types?.[t]||t,ouvert:t===ouvert,hausses:siens.filter(x=>x.delta>0).length,baisses:siens.filter(x=>x.delta<0).length,
       lignes:siens.map(x=>({cle:x.key,nom:nomDe(x),de:x.from,a:x.to,delta_txt:signe(x.delta),baisse:x.delta<0,actif:x===choisie}))};
   });
   let graphe=null;
-  if(choisie){
-    const s=P.series(c,day,choisie.key,jours);
-    const autres=(typeof teamCharacters==="function"?teamCharacters():[]).filter(m=>m!==c&&m.progress);
+  const s=choisie?P.series(c,day,choisie.key,jours,{xp:true}):null;
+  if(s){
+    // L'XP gagnée depuis le début de la période (depuis son arrivée pour celui qui est arrivé pendant).
+    const lui=s.points.map(p=>({day:p.day,value:p.value-s.points[0].value}));
+    const autres=(typeof teamCharacters==="function"?teamCharacters():[]).filter(m=>m!==c&&m.progress?.xlast);
+    const departs=new Map(autres.map(m=>[m,Math.max(s.from,Number(m.progress.since)||1)]));
     const moyenne=s.points.map(p=>{
-      const v=autres.map(m=>P.valueAt(m,day,choisie.key,p.day)).filter(v=>v!=null&&v>1);
+      const v=autres.filter(m=>p.day>=departs.get(m)&&(P.valueAt(m,day,choisie.key,p.day)||0)>1)
+        .map(m=>P.valueAt(m,day,choisie.key,p.day,{xp:true})-P.valueAt(m,day,choisie.key,departs.get(m),{xp:true}));
       return {day:p.day,value:v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
     });
-    const courbe=FICHE_VIEW.ficheCourbe(s.points,moyenne,{w:EVOLUTION_GRAPHE.w,h:EVOLUTION_GRAPHE.h});
+    const courbe=FICHE_VIEW.ficheCourbe(lui,moyenne,{w:EVOLUTION_GRAPHE.w,h:EVOLUTION_GRAPHE.h});
     const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
-    const connus=moyenne.filter(p=>p.value!=null),m0=connus[0],m1=connus.at(-1);
+    const connus=moyenne.filter(p=>p.value!=null);
     const principale=P.causesOf(c,day,choisie.key,jours)[0];
-    graphe={...courbe,nom:nomDe(choisie),genre:GENRES[choisie.group]||"Compétence",de:choisie.from,a:choisie.to,
+    const salle=code=>(ref.campBuildings?.rows||[]).find(r=>r.code===code)?.nom||"";
+    const nomCause=k=>k.startsWith("entrainement:")&&salle(k.slice(13))?String(copy.entrainement_salle||"{salle}").replace("{salle}",salle(k.slice(13)))
+      :copy.causes?.[k.split(":")[0]]||k;
+    graphe={...courbe,graduations:courbe.graduations.map(g=>({...g,valeur:g.valeur.toLocaleString("fr-FR")})),
+      nom:nomDe(choisie),genre:copy.types?.[typeDe(choisie)]||"",de:choisie.from,a:choisie.to,
       delta_txt:signe(choisie.delta),baisse:choisie.delta<0,
+      xp_txt:signe(Math.round(lui.at(-1).value)),xp_baisse:lui.at(-1).value<0,
       dates:[s.from,Math.round((s.from+s.to)/2),s.to].map((d,i)=>({x:Math.round((d-s.from)/Math.max(1,s.to-s.from)*EVOLUTION_GRAPHE.w),
         texte:i===2?"Aujourd’hui":date(d),premier:i===0,dernier:i===2})),
-      compagnie:m0&&m1?{de:Math.round(m0.value),a:Math.round(m1.value),delta_txt:signe(Math.round(m1.value)-Math.round(m0.value)),
-        baisse:Math.round(m1.value)<Math.round(m0.value)}:null,
-      cause:principale?.cause?{nom:copy.causes?.[principale.cause]||principale.cause,part:Math.round(principale.part*100)}:null};
+      compagnie:connus.length?{xp_txt:signe(Math.round(connus.at(-1).value)),baisse:connus.at(-1).value<0}:null,
+      cause:principale?.cause?{nom:nomCause(principale.cause),part:Math.round(principale.part*100)}:null};
   }
   return {periodes,groupes,graphe,aucune:!changes.length,suivi:Boolean(c.progress)};
 }

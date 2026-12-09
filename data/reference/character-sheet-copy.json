@@ -744,22 +744,39 @@
     "partir": "Partir"
   },
   "evolution": {
-    "description": "L’onglet Évolution de la fiche complète (Idan, 2026-12-09 : « On garde quelque chose de simple : Entraînement 56 % ») : les types qui regroupent ce qui a évolué (Idan : « on va regrouper les caracs en accordéon par type ») ; le nom de la cause principale d’une évolution (progress-history.js, causesOf ; campaign.js note chaque source).",
+    "description": "L’onglet Évolution de la fiche complète (Idan, 2026-12-09 et 10) : les catégories qui regroupent ce qui a évolué (« Parfait pour les 12 accordions », calquées sur l’onglet Compétences) ; le nom de la cause principale d’une évolution (« Entraînement 56 % » ; progress-history.js, causesOf ; campaign.js note chaque source ; les causes affinées par Idan le 2026-12-10). entrainement_salle : l’entraînement dans une salle du camp ({salle} : son nom).",
     "types": {
       "stats": "Caractéristiques",
       "resistances": "Résistances",
-      "combat": "Combat",
-      "competences": "Compétences",
-      "magie": "Magie"
+      "armes": "Maniement des armes",
+      "styles": "Styles de combat",
+      "armures": "Armures",
+      "discretion": "Discrétion et pièges",
+      "aptitudes": "Aptitudes",
+      "animal": "Compagnon animal",
+      "ecoles": "Écoles de magie",
+      "sorts": "Sorts",
+      "camp": "Camp",
+      "metiers": "Métiers"
     },
     "causes": {
-      "combat": "Combat",
+      "combat_mission": "Combat en mission",
+      "magie_combat": "Magie au combat",
+      "lachete_mission": "Lâcheté en mission",
+      "ennemis_vaincus": "Ennemis vaincus",
+      "tirs_mission": "Tirs en mission",
+      "combat_camp": "Combat au camp",
       "entrainement": "Entraînement",
-      "etude": "Étude",
-      "soins": "Soins aux blessés",
-      "cantine": "Cantine",
+      "apprentissage_sort": "Apprentissage d’un sort",
+      "apprentissage_armure": "Apprentissage d’un port d’armure",
+      "apprentissage_poison": "Apprentissage de l’empoisonnement",
+      "apprivoisement": "Apprivoisement",
+      "enseignement": "Enseignement",
+      "soins": "Soigner les blessés",
+      "alimentation": "Bonne alimentation",
       "magie_opposee": "Magie opposée",
       "detriment": "Au détriment des autres"
-    }
+    },
+    "entrainement_salle": "Entraînement : {salle}"
   }
 }

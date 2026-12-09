@@ -253,13 +253,23 @@ règles symétriques.
   lisent par semaines entières (à quelques jours près).
 - Relevé au passage du jour : ce qui a changé dans la journée qui finit (retour de mission, entraînements), puis ce qui a
   changé dans la nuit et le matin (entraînement libre, apprentissages, Cantine…).
-- **La cause de chaque changement** (Idan, 2026-12-09 : « Parfait pour noter l'évolution. On garde quelque chose de
-  simple : Entraînement 56 % ») : chaque source note ce qu'elle fait bouger — **Combat** (missions, défis, mutineries,
-  combats de la Cave ; en mission, les compagnons animaux), **Entraînement** (entraînement libre, salles, apprivoisement),
-  **Étude** (sorts, ports d'armure, empoisonnement), **Soins aux blessés** (le médecin), **Cantine**. Une école qui baisse :
-  **Magie opposée** (doc 12) ; une arme ou un style qui baisse : **Au détriment des autres** (§ ci-dessus). La cause
-  principale d'une évolution sur une période : celle qui a fait bouger le plus de points, et sa part de tout ce qui a
-  bougé. Ce qu'aucune source n'a noté n'a pas de cause (rien n'est affiché).
+- **L'XP aussi** (Idan, 2026-12-10 : « Oui pour la courbe en XP ») : chaque jour, l'XP de chaque valeur (une arme : la
+  sienne et celle de sa catégorie), même quand le point ne bouge pas. L'onglet Évolution trace l'XP gagnée sur la période.
+- **La cause de chaque changement** (Idan, 2026-12-09 : « On garde quelque chose de simple : Entraînement 56 % » ;
+  affinées le 2026-12-10), comptée en XP :
+  - en mission : **Combat en mission** (maniement des armes, porter son équipement, coups encaissés, soins reçus,
+    blessures subies, charges, déplacements, aura de commandement, attaques dans le dos, enchaînements, armure lourde,
+    mêlée, courage tenu, se relever, sorts résistés, mauvais choix d'arme, coups critiques, intimidation, compagnon
+    animal) ; **Magie au combat** (sorts, écoles, Puissance magique, mana dépensé) ; **Lâcheté en mission** (la Vitesse
+    de la fuite) ; **Ennemis vaincus** (le Charisme des adversaires abattus) ; **Tirs en mission** (la Perception des tirs
+    de loin) ;
+  - au camp : **Entraînement : [la salle]** ; **Apprentissage d'un sort**, **d'un port d'armure**, **de
+    l'empoisonnement** ; **Apprivoisement** ; **Enseignement** (le maître, le professeur, le directeur : la Transmission
+    du savoir) ; **Soigner les blessés** ; **Bonne alimentation** (la Cantine) ; les combats au camp (défi, mutinerie,
+    voleurs, la Cave) : **Combat au camp** (à valider avec Idan) ;
+  - les baisses : une école, **Magie opposée** (doc 12) ; une arme ou un style, **Au détriment des autres** (§ ci-dessus).
+  La cause principale d'une évolution sur une période : celle qui a fait bouger le plus d'XP, et sa part de toute l'XP qui
+  a bougé. Ce qu'aucune source n'a noté n'a pas de cause (rien n'est affiché).
 - Aucune règle de jeu : un relevé, que l'interface raconte (la case Progrès d'« En bref », l'onglet Évolution de la fiche
   complète).
   Code : `game-core/progress-history.js` ; données sur le mercenaire : `progress` ; les noms des causes :

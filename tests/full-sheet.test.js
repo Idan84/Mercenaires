@@ -644,24 +644,46 @@ assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById
 }
 assert.match(ui,/evolution:ficheEvolution\(c\)/);
 assert.match(ui,/const EVOLUTION_JOURS=\{"7j":7,"30j":30,"3m":91,"12m":365\};/);
-assert.match(ui,/const s=P\.series\(c,day,choisie\.key,jours\);/);
-assert.match(ui,/const v=autres\.map\(m=>P\.valueAt\(m,day,choisie\.key,p\.day\)\)\.filter\(v=>v!=null&&v>1\);/,"la moyenne des autres, au-dessus de 1");
+// La courbe de l'XP gagnée sur la période (Idan, 2026-12-10 : « Oui pour la courbe en XP »), la sienne et celle de la
+// moyenne des autres qui ont la valeur (au-dessus de 1), chacun depuis le début de la période ou son arrivée.
+assert.match(ui,/const s=choisie\?P\.series\(c,day,choisie\.key,jours,\{xp:true\}\):null;/);
+assert.match(ui,/const lui=s\.points\.map\(p=>\(\{day:p\.day,value:p\.value-s\.points\[0\]\.value\}\)\);/);
+assert.match(ui,/const v=autres\.filter\(m=>p\.day>=departs\.get\(m\)&&\(P\.valueAt\(m,day,choisie\.key,p\.day\)\|\|0\)>1\)/,"la moyenne des autres, au-dessus de 1");
+assert.match(ui,/\.map\(m=>P\.valueAt\(m,day,choisie\.key,p\.day,\{xp:true\}\)-P\.valueAt\(m,day,choisie\.key,departs\.get\(m\),\{xp:true\}\)\);/);
 assert.match(ui,/const evo=bloc==="ev-liste"&&chemin\.find\(n=>n\.dataset\?\.periode\|\|n\.dataset\?\.stat\|\|n\.dataset\?\.groupe\);/);
-// Regroupé par type en accordéon (Idan, 2026-12-09 : « on va regrouper les caracs en accordion par type ») : un type ouvert
-// à la fois, celui de la valeur choisie au départ ; un clic sur un type ouvert le ferme.
-assert.match(ui,/const EVOLUTION_TYPES=\[\["stats",\["stats"\]\],\["resistances",\["resistances"\]\],\["combat",\["martial"\]\],\["magie",\["magic","spell"\]\]\];/);
-assert.match(ui,/const presents=\["stats","resistances","combat","competences","magie"\]\.filter/);
-assert.match(ui,/const ouvert=choix\.groupe==="aucun"\?null:presents\.includes\(choix\.groupe\)\?choix\.groupe:choisie\?evolutionType\(choisie\.group\):null;/);
+// Regroupé en accordéon (Idan, 2026-12-09 : « on va regrouper les caracs en accordion par type » ; 2026-12-10 : « Parfait
+// pour les 12 accordions ») : un type ouvert à la fois, celui de la valeur choisie au départ ; un clic sur un type ouvert le
+// ferme. Les catégories de l'onglet Compétences (skills_layout).
+assert.match(ui,/const EVOLUTION_ORDRE=\["stats","resistances","armes","styles","armures","discretion","aptitudes","animal","ecoles","sorts","camp","metiers"\];/);
+assert.match(ui,/const ouvert=choix\.groupe==="aucun"\?null:presents\.includes\(choix\.groupe\)\?choix\.groupe:choisie\?typeDe\(choisie\):null;/);
 assert.match(ui,/else choix\.groupe=evo\.hasAttribute\("data-ouvert"\)\?"aucun":evo\.dataset\.groupe;/);
-// La cause principale et sa part (« On garde quelque chose de simple : Entraînement 56 % ») ; rien si aucune n'est notée.
-assert.match(ui,/const principale=P\.causesOf\(c,day,choisie\.key,jours\)\[0\];/);
-assert.match(ui,/cause:principale\?\.cause\?\{nom:copy\.causes\?\.\[principale\.cause\]\|\|principale\.cause,part:Math\.round\(principale\.part\*100\)\}:null/);
 {
-  const evo=JSON.parse(read("data/reference/character-sheet-copy.json")).evolution;
-  assert.deepEqual(Object.keys(evo.types),["stats","resistances","combat","competences","magie"]);
-  assert.deepEqual(Object.keys(evo.causes).sort(),["cantine","combat","detriment","entrainement","etude","magie_opposee","soins"]);
-  assert.equal(evo.causes.entrainement,"Entraînement");
+  const copy=JSON.parse(read("data/reference/character-sheet-copy.json"));
+  const bout=ui.slice(ui.indexOf("function evolutionType("),ui.indexOf("function ficheEvolution("));
+  const evolutionType=new Function(bout+"\nreturn evolutionType;")();
+  const L=copy.skills_layout,t=(group,name)=>evolutionType({group,name},L);
+  assert.deepEqual([t("stats","Force"),t("resistances","Résistance au feu"),t("martial","Estoc"),t("martial","Écu"),t("martial","Combat à une main"),
+    t("martial","Boucliers"),t("martial","Port d’armure lourde"),t("martial","Magie en armure"),t("martial","Discrétion"),t("martial","Pièges"),
+    t("martial","Empoisonnement des armes"),t("physiology","Vol"),t("animal","Canidés"),t("magic","Feu"),t("spell","fireball"),
+    t("camp","Médecine"),t("social","Intimidation"),t("craft","Forge")],
+    ["stats","resistances","armes","armes","styles","styles","armures","armures","discretion","discretion","aptitudes","aptitudes","animal",
+     "ecoles","sorts","camp","camp","metiers"]);
+  const evo=copy.evolution;
+  assert.deepEqual(Object.keys(evo.types),["stats","resistances","armes","styles","armures","discretion","aptitudes","animal","ecoles","sorts","camp","metiers"]);
+  assert.equal(evo.types.armes,"Maniement des armes","« La catégorie combat ne va pas. C'est maniement des armes »");
+  // Les causes affinées par Idan (2026-12-10).
+  assert.deepEqual(evo.causes,{combat_mission:"Combat en mission",magie_combat:"Magie au combat",lachete_mission:"Lâcheté en mission",
+    ennemis_vaincus:"Ennemis vaincus",tirs_mission:"Tirs en mission",combat_camp:"Combat au camp",entrainement:"Entraînement",
+    apprentissage_sort:"Apprentissage d’un sort",apprentissage_armure:"Apprentissage d’un port d’armure",
+    apprentissage_poison:"Apprentissage de l’empoisonnement",apprivoisement:"Apprivoisement",enseignement:"Enseignement",
+    soins:"Soigner les blessés",alimentation:"Bonne alimentation",magie_opposee:"Magie opposée",detriment:"Au détriment des autres"});
+  assert.equal(evo.entrainement_salle,"Entraînement : {salle}");
 }
+// La cause principale et sa part (« On garde quelque chose de simple : Entraînement 56 % ») ; rien si aucune n'est notée.
+// L'entraînement dit sa salle (« Entraînement : Ludus »).
+assert.match(ui,/const principale=P\.causesOf\(c,day,choisie\.key,jours\)\[0\];/);
+assert.match(ui,/cause:principale\?\.cause\?\{nom:nomCause\(principale\.cause\),part:Math\.round\(principale\.part\*100\)\}:null/);
+assert.match(ui,/k\.startsWith\("entrainement:"\)&&salle\(k\.slice\(13\)\)\?String\(copy\.entrainement_salle\|\|"\{salle\}"\)\.replace\("\{salle\}",salle\(k\.slice\(13\)\)\)/);
 assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif\.offsetHeight>liste\.scrollTop\+liste\.clientHeight\)/);
 
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La

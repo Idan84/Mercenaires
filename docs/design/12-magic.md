@@ -817,7 +817,25 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   - Les couleurs des écoles (Idan) : Transmutation cyan turquoise, Eau bleu mer, Nécromancie charbon, Invocation rouge
     sang, Télékinésie rose, Foudre jaune, Feu orange, Vie vert, Illusion violet. Les icônes de la Transmutation et de la
     Télékinésie ont été refaites pour les suivre.
-- Pré-maquette : le grimoire (à droite, les sorts de l'école choisie ou les sorts multi-écoles) reste à dessiner.
+- **Le grimoire** (bible : bloc `m-grimoire`, à droite de la roue ; Idan, 2026-12-09 : « Onglet terminé ! »). Un grimoire
+  par école, celui de l'école choisie dans la roue (« un grimoire par école… qui s'affiche au clic ») ; le disque : les
+  sorts multi-écoles (aucun pour l'instant).
+  - En tête, « École de… » ; dessous, sa maîtrise, son rang dans la compagnie et la moyenne de la compagnie.
+  - Ses sorts, dans l'ordre du catalogue : l'icône (120 px, sans cadre), le nom, **le type**, le coût en mana pour lui, le
+    niveau du sort, une flèche qui ouvre sa carte. Un sort sans icône encore : l'icône de son école en attendant.
+  - **Le type** (« type de sort : Dégâts, Soin, Invocation… ? » ; « je veux qu'on ait qu'une seule source de vérité ») :
+    ses rôles au combat, les tags `role/…` de `spells.json`, ceux que lit l'intendant (doc 20) ; neuf catégories. Une
+    invocation : Invocation et ce qu'elle fait.
+  - Trois sorts à la fois, sans barre de défilement (« on met pas de barres de défilement comme ça ») : à la molette, sort
+    par sort ; les flèches du kit à gauche, alignées avec les images, en haut et en bas, seulement s'il reste des sorts de
+    ce côté ; un clic fait défiler d'un sort.
+  - **La carte du sort** (« La partie sort passera notre roue et un panneau de détail arrivera de la droite ») : la liste
+    glisse sur la roue, la carte arrive de la droite dans le cadre capitaine, la ligne du sort ouvert est surlignée ; la
+    flèche à gauche de la carte la referme. Sur la carte : la grande image, le nom, les types et l'action (rapide ou
+    principale), le niveau et la barre d'XP vers le suivant, les chiffres que la description ne cite pas, la description
+    avec ses valeurs pour lui en rouge italique ; en bas, sous le séparateur de la fiche au survol, « Ils maîtrisent
+    également ce sort : » et les portraits des autres de la compagnie qui le connaissent, du plus haut niveau (plus de
+    six : plus petits).
 
 ## Architecture d'un sort
 

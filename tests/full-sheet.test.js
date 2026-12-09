@@ -21,7 +21,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
 assert.deepEqual(data.blocs.map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres","bio","etat","h-journal",
-  "m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
+  "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
   assert.ok(["barre","portrait","pied","pictos","contenu"].includes(b.zone),b.id+" : une zone du gabarit");
@@ -40,7 +40,9 @@ for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,20);
+assert.equal(images.size,23);
+// Les flèches du kit du grimoire (Idan, 2026-12-09) : ouvrir un sort, revenir, faire défiler.
+for(const k of ["gauche","droite","haut","bas"]) assert.ok(images.has(`assets/kit/fleches/${k}.webp`));
 // Au centre de la roue des écoles, le disque des sorts multi-écoles (Idan, 2026-12-08).
 assert.ok(images.has("assets/fiche/magie/multi-ecoles-orbe.webp"));
 // Le tiroir de l'onglet Magie a le parchemin de la page (Idan, 2026-12-07 : il « recouvrira le contenu en dessous »).
@@ -74,7 +76,7 @@ assert.deepEqual(plain(G.separations),[{x:1141,y:394,w:12,h:1252},{x:2735,y:394,
 assert.deepEqual(plain(G.fonds.contenu),{x:1147,y:570,w:1594,h:1088});
 assert.deepEqual(V.ficheEchelle(1920,1080),{k:.5,x:0,y:0});
 assert.deepEqual(V.ficheEchelle(2560,1080),{k:.5,x:320,y:0});
-assert.deepEqual(V.ficheBlocsVisibles(data.blocs,"magie").map(b=>b.id).sort(),["etat","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
+assert.deepEqual(V.ficheBlocsVisibles(data.blocs,"magie").map(b=>b.id).sort(),["etat","m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 
 // 3. La magie d'« En bref » (Idan, 2026-11-29) : seulement les écoles connues, la plus forte au centre et plus grosse.
 assert.deepEqual(plain(V.magieDe([],50)),{aucune:true,mode:"vide",cols:0,boite:0,rangees:[]});
@@ -261,7 +263,7 @@ assert.doesNotMatch(voletVide,/class="entrees"|class="pied"/);
 // 10. L'onglet Magie, la bande du haut (Idan, 2026-12-06 : ses capacités brutes ; « une bande en haut et ensuite deux
 // colonnes pour la partie école et la partie sort »). Chaque valeur face à la compagnie, moyenne et médiane « en excluant
 // ceux qui ont 1 du calcul » ; la jauge part de 0.
-assert.deepEqual(data.blocs.filter(b=>b.onglet==="magie").map(b=>b.id).sort(),["m-roue","m-stats"]);
+assert.deepEqual(data.blocs.filter(b=>b.onglet==="magie").map(b=>b.id).sort(),["m-grimoire","m-roue","m-stats"]);
 const bande=data.blocs.find(b=>b.id==="m-stats");
 // Le bloc couvre le contenu jusqu'en bas (« Le tiroir descend jusqu'en bas du parchemin ») ; fermé, la bande n'en prend
 // que le haut (--haut-bande) et rien n'y capte la souris en dessous.
@@ -571,6 +573,59 @@ assert.match(ui,/const zone=liste\.closest\("\[data-defile-zone\]"\)\|\|liste\.p
 assert.match(ui,/liste\.scrollBy\(\{top:Math\.sign\(Number\(fleche\.dataset\.defileVers\)\|\|0\)\*\(liste\.firstElementChild\?\.offsetHeight\|\|100\),behavior:"smooth"\}\)/);
 // La ligne du sort ouvert (« surligne la ligne ») : un élément data-suit est marqué quand son bouton radio est coché.
 assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById\(el\.dataset\.suit\)\?\.checked\)\)/);
+// Le rendu de la bible (Idan, 2026-12-09 : « Onglet terminé ! ») : à droite de la roue, sous la bande, au-dessus de la
+// roue ; le grimoire de l'école cochée dans la roue (data-ecole) ; une radio par sort, suivie de sa carte ; la liste glisse
+// sur la roue quand une carte est ouverte ; trois sorts de 120 px à la fois, sans barre, les flèches du kit à gauche.
+{
+  const gBloc=data.blocs.find(b=>b.id==="m-grimoire"),roue=data.blocs.find(b=>b.id==="m-roue");
+  assert.deepEqual([gBloc.onglet,gBloc.zone],["magie","contenu"]);
+  assert.ok(gBloc.y>=bande.y+hautBande,"sous la bande");
+  assert.ok(gBloc.x<=roue.x&&gBloc.x+gBloc.w>roue.x+roue.w,"sur la roue et à sa droite");
+  const css=data.rendus["m-grimoire"].css;
+  assert.match(css,/:host\{z-index:2;pointer-events:none\}/,"entre la roue (1) et la bande (3)");
+  for(const k of ["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie","multi"])
+    assert.ok(css.includes(`:host([data-ecole=ec-${k}]) .gr--${k}`),"le grimoire suit la roue : "+k);
+  assert.match(css,/\.so-choix:checked\+\.c-carte\{visibility:visible;opacity:1;transform:none;/);
+  assert.match(css,/\.so-choix:not\(#so-aucun\):checked~\.volet\{transform:translateX\(calc\(-1 \* var\(--decale\)\)\)/);
+  assert.match(css,/\.grimoires\{position:absolute;inset:0;--icone:120px;--decale:730px\}/);
+  assert.match(css,/\.gr-liste\{flex:none;height:calc\(3 \* \(var\(--icone\) \+ 12px\)\);overflow-y:auto;scrollbar-width:none;/);
+  assert.match(css,/\.gr-liste::-webkit-scrollbar\{display:none\}/);
+  assert.match(css,/\.gr-zone\[data-plus-haut\] \.defile--haut,\.gr-zone\[data-plus-bas\] \.defile--bas\{visibility:visible;opacity:1;/);
+  assert.match(css,/\.sort\[data-actif\]\{background:/);
+  assert.match(css,/\.c-val\{font-style:italic;font-weight:600;color:#9a1c14\}/,"ses valeurs en rouge italique");
+  const sort={code:"heal",nom:"Soin rapide",icone:"",grande:"",types:["Soin"],mana:21,niveau:3,action:"Action rapide",
+    xp:{niveau:3,suivant:4,dans:120,sur:400,pct:30},texte:[{t:"Soigne de ",v:""},{t:"",v:"12 PV"},{t:".",v:""}],
+    chiffres:[{label:"Mana",value:"21"}],autres:[{nom:"Brak",portrait:"assets/p.webp",niveau:2}],autres_nombreux:false};
+  const loups={...sort,code:"summon_wolves",nom:"Invocation de loups",icone:"assets/l.webp",grande:"assets/L.webp",types:["Invocation","Dégâts"],autres:[]};
+  const gVue={...magieVue,magie:{...magieVue.magie,grimoires:{ecoles:[{cle:"vie",nom:"Vie",titre:"École de la Vie",valeur:61,
+    picto:"assets/pictos/ecole-vie.webp",compagnie:{rang:1,premier:true,moy:40},sorts:[sort,loups]}],multi:{cle:"multi",sorts:[]}}}};
+  const h=peindre("m-grimoire",gVue);
+  assert.doesNotMatch(h,/\{\{|\}\}|\[object Object\]/);
+  assert.match(h,/<input type="radio" name="sort" id="so-aucun" class="so-choix" checked>/);
+  assert.match(h,/id="so-heal" class="so-choix"><article class="c-carte">/,"la carte suit sa radio");
+  assert.match(h,/<div class="gr gr--vie"><h3 class="gr-titre">École de la Vie<\/h3>/);
+  assert.match(h,/Maîtrise <b>61<\/b><span class="sep">·<\/span><b>1<sup>er<\/sup><\/b> de la compagnie<span class="sep">·<\/span>Moyenne <b>40<\/b>/);
+  assert.equal((h.match(/class="sort" data-suit="so-/g)||[]).length,2);
+  assert.match(h,/<label class="s-ouvrir" for="so-heal"/);
+  assert.match(h,/<div class="gr-zone" data-defile-zone>/);
+  assert.match(h,/<div class="gr-liste" data-defile>/);
+  assert.match(h,/data-defile-vers="-1"[^>]*><img src="assets\/kit\/fleches\/haut\.webp"/);
+  assert.match(h,/data-defile-vers="1"[^>]*><img src="assets\/kit\/fleches\/bas\.webp"/);
+  // Un sort sans icône encore : l'icône de son école en attendant (« Tu peux mettre un placeholder »).
+  const sl="(?:\\/|&#x2F;)";
+  assert.match(h,new RegExp(`<span class="s-attente"><img src="assets${sl}pictos${sl}ecole-vie\\.webp" alt=""><\\/span>`));
+  assert.match(h,new RegExp(`<div class="c-image c-attente"><img src="assets${sl}pictos${sl}ecole-vie\\.webp" alt=""><\\/div>`));
+  assert.match(h,new RegExp(`<div class="c-image" style="background-image:url\\('assets${sl}L\\.webp'\\),url\\('assets${sl}l\\.webp'\\)"><\\/div>`));
+  assert.match(h,/<p class="c-desc">Soigne de <em class="c-val">12 PV<\/em>\.<\/p>/);
+  assert.match(h,/<b>Niveau 3<\/b><span>120 \/ 400 XP<\/span>/);
+  assert.match(h,/<i style="width:30%"><\/i>/);
+  assert.match(h,/<span>Soin<\/span><span class="c-action">Action rapide<\/span>/);
+  assert.match(h,/Ils maîtrisent également ce sort :/);
+  assert.match(h,/<figcaption>Brak<small>Niv\. 2<\/small><\/figcaption>/);
+  assert.equal((h.match(/class="c-bas"/g)||[]).length,1,"personne d'autre : rien en bas");
+  assert.match(h,/<label class="c-retour" for="so-aucun"/);
+  assert.match(h,/<div class="gr gr--multi"><h3 class="gr-titre">Sorts multi-écoles<\/h3><p class="gr-vide">Aucun sort multi-écoles\.<\/p><\/div>/);
+}
 
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La
 // fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse

@@ -55,7 +55,7 @@ const logged=[];
 const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 const api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd",
   "MercenairesMagic","MercenairesMissionTerrain","campaignRules","PERSUASION_HANDLERS","tavernLog","confirm","renderGame",
-  mission+"\nreturn {challengeFromRequest,challengeDeserter,startCaptainDuel,surrenderMissionDuel,chooseDuelVerdict,checkMissionEnd,leaveMission};")
+  mission+"\nreturn {challengeFromRequest,challengeAskBack,challengeDeserter,startCaptainDuel,surrenderMissionDuel,chooseDuelVerdict,checkMissionEnd,leaveMission};")
   .call(null,game,$,v=>String(v??""),v=>String(Math.round(Number(v)||0)),()=>"",()=>engine,Progression,MissionEnd,
     {createMagicRules},MissionTerrain,()=>rules,PERSUASION_HANDLERS,(message,kind)=>logged.push([message,kind]),()=>true,()=>{});
 const [boss,a,b,c,d,e,f]=state.company.roster;
@@ -63,9 +63,23 @@ const rest=()=>{ for(const m of state.company.roster) delete m.recovery; };
 const flee=()=>{ Object.assign(game.mission.enemies[0],{offMap:true,fleeing:true,alive:false}); assert.equal(api.checkMissionEnd(),true); };
 const lines=()=>game.mission.log.map(l=>l.message);
 
-// Étape 2. Défier après un refus : la discussion se ferme, le duel commence.
+// Étape 2. Défier après un refus : la question dans la fenêtre des échanges (Idan, 2026-12-06 : « Defier : dans la
+// bulle »), avec Défier et Retour ; Retour remet les choix d'avant.
+const talkLog=$("deal-talk-log"),talkChoices=$("deal-talk-choices");
+let question=null;
+Object.assign(talkLog,{insertAdjacentHTML(where,html){ question=html; },querySelector:()=>question?{remove(){ question=null; }}:null});
+talkChoices.innerHTML="<ol>avant</ol>";
 $("deal-talk-dialog").open=true;
-assert.equal(api.challengeFromRequest("deal",{persuadeMember:String(a.id),persuadeKind:"deal"}),true);
+assert.equal(api.challengeFromRequest("deal",{persuade:"challenge",persuadeMember:String(a.id),persuadeKind:"deal"}),false,"la question d'abord");
+assert.ok(question.includes(`Défier ${a.name} en combat singulier ?`)&&question.includes("data-duel-question"));
+assert.match(talkChoices.innerHTML,new RegExp(`data-persuade="challenge" data-persuade-kind="deal" data-persuade-member="${a.id}" data-duel-confirme="1">Défier<`));
+assert.match(talkChoices.innerHTML,/data-duel-back>Retour</);
+assert.equal(game.mission,undefined,"pas encore de duel");
+api.challengeAskBack();
+assert.deepEqual([question,talkChoices.innerHTML],[null,"<ol>avant</ol>"],"Retour : la question s'efface, les choix reviennent");
+// Défier : la discussion se ferme, le duel commence.
+assert.equal(api.challengeFromRequest("deal",{persuade:"challenge",persuadeMember:String(a.id),persuadeKind:"deal"}),false);
+assert.equal(api.challengeFromRequest("deal",{persuadeMember:String(a.id),persuadeKind:"deal",duelConfirme:"1"}),true);
 assert.equal($("deal-talk-dialog").open,false,"la discussion se ferme");
 assert.deepEqual(game.mission.duel.request,{kind:"deal",data:{persuadeMember:String(a.id),persuadeKind:"deal"}});
 // Il fuit (rattrapé) : victoire ; épargné, il cède — avant le bilan du duel, qui le laisse fatigué ou blessé.
@@ -78,14 +92,14 @@ api.leaveMission();
 assert.equal($("deal-talk-dialog").open,true,"la discussion reprend, avec l'issue");
 // Le capitaine se rend : le refus tient.
 rest();
-assert.equal(api.challengeFromRequest("deal",{persuadeMember:String(b.id)}),true);
+assert.equal(api.challengeFromRequest("deal",{persuadeMember:String(b.id),duelConfirme:"1"}),true);
 api.surrenderMissionDuel();
 assert.deepEqual(calls.at(-1).approach,"challenge_lost");
 assert.ok(lines().includes(`${boss.name} a perdu le duel : le refus de ${b.name} tient.`));
 // Mis à mort : il ne refusera plus rien ; pas de relance.
 rest();
 const before=calls.length;
-assert.equal(api.challengeFromRequest("deal",{persuadeMember:String(c.id)}),true);
+assert.equal(api.challengeFromRequest("deal",{persuadeMember:String(c.id),duelConfirme:"1"}),true);
 flee();
 api.chooseDuelVerdict(true);
 assert.equal(calls.length,before,"mort : pas de relance");
@@ -96,7 +110,7 @@ assert.equal($("deal-talk-dialog").open,false,"pas de discussion à reprendre");
 // Impossible s'il ne peut pas se battre aujourd'hui.
 rest();
 d.recovery={kind:"wounded",daysLeft:5};
-assert.equal(api.challengeFromRequest("deal",{persuadeMember:String(d.id)}),false);
+assert.equal(api.challengeFromRequest("deal",{persuadeMember:String(d.id),duelConfirme:"1"}),false);
 
 // Étape 3. La désertion : le vrai duel, depuis la scène.
 rest();

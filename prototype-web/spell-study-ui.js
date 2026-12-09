@@ -49,7 +49,8 @@ function openStudyAnswer(m,kind,result,vars,retry=null){
     <p class="talk-note">${esc(studyFill(result.accepted?copy.outcome_accepted:copy.outcome_refused,m,vars))}</p>`;
   if(retry&&typeof persuasionAfter==="function") persuasionAfter(result,retry.kind,retry.data);
   else $("deal-talk-choices").innerHTML=`<ol class="talk-options"><li><button type="button" data-deal-leave>Partir</button></li></ol>`;
-  $("deal-talk-dialog").showModal();
+  // Dans la bulle de sa fiche complète (full-sheet-ui.js, ficheEchange), sinon la fenêtre des échanges.
+  if(!(typeof ficheEchange==="function"&&ficheEchange(m))) $("deal-talk-dialog").showModal();
 }
 
 function offerSpellStudy(memberId,itemId){
@@ -118,13 +119,15 @@ function releaseStudyTeacher(studyId){
   saveGame();
   renderGame();
 }
-function stopSpellStudy(studyId){
+// La question avant de le faire sortir (dans la bulle de sa fiche, la confirmation est déjà donnée : confirme).
+function spellStudyStopQuestion(study,m){ return `Faire sortir ${m.name} de l’École ? Le manuel de ${study.spellName} est perdu et rien n’est acquis.`; }
+function stopSpellStudy(studyId,{confirme=false}={}){
   const study=spellStudyRules().studyById(game.campaign,studyId);
   const m=study?studyMember(study.studentId):null;
   if(!study||!m) return;
   // Pas encore entré (au jour J, on organise J+1) : on change d'avis, le manuel revient.
   const planned=spellStudyRules().isPlanned(study);
-  if(!planned&&typeof confirm==="function"&&!confirm(`Faire sortir ${m.name} de l’École ? Le manuel de ${study.spellName} est perdu et rien n’est acquis.`)) return;
+  if(!planned&&!confirme&&typeof confirm==="function"&&!confirm(spellStudyStopQuestion(study,m))) return;
   const result=spellStudyRules().stop(game.campaign,studyId);
   if(!result.ok){ tavernLog(result.reason,"warn"); return; }
   tavernLog(planned?`${m.name} n’entrera pas à l’École : le manuel de ${study.spellName} revient à l’Intendance.`

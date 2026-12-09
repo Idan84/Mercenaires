@@ -15,7 +15,10 @@
 // La fiche garde la fenêtre de la fiche classique (#character-dialog) : ses boutons et sa zone de contenu (#dialog-content)
 // restent branchés pour les onglets à venir. La mise en forme des faits : full-sheet-view.js.
 
-const FICHE={onglet:null,ouverte:null,choix:{},masques:new Map(),largeurs:new Map()};
+const FICHE={onglet:null,ouverte:null,volet:null,choix:{},cases:{},masques:new Map(),largeurs:new Map()};
+// Le volet de droite (Idan, 2026-12-06) : il glisse sur l'avatar en pied, à la place du bouton Discuter, l'un ou l'autre ;
+// l'onglet reste sous les yeux. FICHE.volet : null ou le nom du volet (son bloc de la bible : « volet-<nom> »).
+const FICHE_JOURNAL_PAGE=10;
 // Les onglets « pont » (étape 2 du portage ; Idan, 2026-11-29 : « oui, le seul joueur, c'est moi ! ») : en attendant leur
 // design, le contenu de la fiche classique (renderSheetTab, ui.js), jouable, dans le contenu principal sous les onglets.
 // Onglet de la bible → onglet de la fiche classique. D'abord l'Équipement (Idan, 2026-11-29 : « on garde la silhouette
@@ -87,6 +90,9 @@ function ficheFaits(c){
     nom:c.name,prenom:c.firstName||c.name,sexe:isFemale(c)?"femme":"homme",
     peuple:c.people||"",culture:c.culture||"",
     couleur_culture:(ref.cultureColors?.rows||[]).find(r=>r.nom===c.culture)?.couleur||"",
+    // Un cuir clair (le kit des Grandes cités, nom « or » : data/reference/culture-kits.json) : les textes posés sur le cuir
+    // passent à l'encre et à l'or, comme sur la fiche au survol (Idan, 2026-12-08 : « les tons inversés »).
+    cuir_clair:(ref.cultureKits?.rows||[]).find(r=>r.culture===c.culture)?.fiche?.nom==="or",
     ascendance:c.ascendance||"",ascendance_niveau:c.ascendance?(c.ascendanceLevelName||""):"",
     titre:typeof characterTitle==="function"?characterTitle(c)?.name||"":"",
     phrase_origine:profileOriginLine(c,captain),phrase_ascendance:profileAncestryLine(c),
@@ -97,8 +103,308 @@ function ficheFaits(c){
     affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:apMoyen?{coeurs:apMoyen.filled,vides:10-apMoyen.filled,phrase:""}:null,
     salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
-    etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c)
+    etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
+    ...ficheBio(c),
+    magie:ficheMagie(c)
   };
+}
+
+// L'onglet Bio (Idan, 2026-12-05), un registre de compagnie à double page : à gauche « Avant la compagnie » (son ancien
+// métier en titre, sa culture et son ascendance, sa biographie, son alignement) ; à droite « États de service » (quatre
+// chiffres, ou sa ligne d'arrivée tant qu'il n'a fait aucune mission ; ses faits marquants, game-core/history-highlights.js,
+// par pages de cinq : les plus lourds d'abord, chaque page du plus récent au plus ancien ; le journal complet).
+// La page de faits ouverte : FICHE.choix.faits (oubliée en changeant de mercenaire).
+function ficheBio(c){
+  const ref=game.referenceData||{},copy=ref.characterSheetCopy?.history||{},reg=copy.register||{};
+  const female=isFemale(c);
+  const fill=(text,vars={})=>typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fill(String(text||""),vars,female):String(text||"");
+  const maj=t=>t?t.charAt(0).toLocaleUpperCase("fr")+t.slice(1):"";
+  // Son ancien métier (character-sheet-copy.json, origins) et sa gravure, quand Idan l'a déposée.
+  const origin=(ref.characterSheetCopy?.origins||[]).find(r=>r.nom===c.origin)||null;
+  const metier=maj(origin?(female?origin.femme:origin.homme):String(c.origin||""));
+  // Son ascendance en trois mots, d'après les textes de la phrase d'ascendance : « Sang de troll », « Famille de trolls »,
+  // « Enfant d'un troll ».
+  const asc=c.ascendance?(ref.characterSheetCopy?.ancestries||[]).find(r=>r.nom===c.ascendance)||null:null;
+  const niveau=Number(c.ascendanceLevel)||1;
+  const ascendance=!c.ascendance?"":asc&&niveau>=3?"Enfant "+asc.parent:asc&&niveau===2?"Famille "+asc.famille:String(c.ascendance);
+  const b=typeof characterBiography==="function"?characterBiography(c):null;
+  // Le calendrier du jeu : « 12 Soldehaut », « 1er Brumecendre ».
+  const date=day=>{
+    try{ const d=campaignCalendarDate(day,ref); return `${d.dayOfMonth===1?"1er":d.dayOfMonth} ${d.month}`; }catch{ return ""; }
+  };
+  const valeurs=new Map((typeof historyCounters==="function"?historyCounters(c):[]).map(x=>[x.key,x.value]));
+  const missions=Number(c.history?.missions)||0;
+  const captain=game.campaign?.company?game.campaign.company.captainId===c.id:false;
+  const since=Number(c.history?.since??c.contract?.signedDay??1);
+  const pages=(typeof historyHighlightPages==="function"?historyHighlightPages(c):[]);
+  const n=pages.length,page=Math.max(0,Math.min(n-1,Number(FICHE.choix.faits)||0));
+  const marquant=pages[0]?.[0]||null;
+  return {
+    bio:{
+      metier,origines:[c.culture||"",ascendance].filter(Boolean).join(" · "),
+      courte:b?.short||"",rumeur:b?.rumor||"",devise:b?.motto||"",
+      gravure:origin?.gravure||"",dit:Boolean(b?.rumor||origin?.gravure)
+    },
+    roue_alignement:typeof renderAlignmentWheel==="function"&&typeof alignmentNames==="function"&&alignmentNames().length
+      ?renderAlignmentWheel(alignmentNames(),c.alignment,{interactive:false}):"",
+    histoire:{
+      recrue:missions===0,
+      arrivee:fill(captain?reg.founded:reg.joined,{date:date(since)}),
+      chiffres:(reg.counters||[]).map(k=>{ const v=Number(valeurs.get(k.key))||0;
+        return {n:v.toLocaleString("fr-FR"),label:fill(v>1?k.plusieurs:k.un)}; }),
+      // Deux faits du même jour partagent leur date : elle n'est écrite qu'au premier.
+      faits:(pages[page]||[]).slice().sort((x,y)=>y.day-x.day).map((f,i,l)=>{ const meme=i>0&&l[i-1].day===f.day;
+        return {jour:meme?"":`Jour ${Number(f.day).toLocaleString("fr-FR")}`,date:meme?"":date(f.day),texte:f.text,marquant:f===marquant}; }),
+      aucun_fait:!n,vide:copy.empty||"",
+      pages:n>1,prec:page>0,suiv:page<n-1,
+      journal:(c.history?.log||[]).filter(e=>typeof historyEntryText!=="function"||historyEntryText(c,e)).length
+    },
+    journal_complet:ficheJournal(c,date)
+  };
+}
+
+// Le journal complet, pour le volet de droite : toutes les entrées, du plus récent au plus ancien, par pages de
+// FICHE_JOURNAL_PAGE (pas de barre de défilement : deux flèches) ; deux entrées du même jour partagent leur date.
+function ficheJournal(c,date){
+  const toutes=(c.history?.log||[]).map((e,i)=>({e,i})).sort((a,b)=>b.e.day-a.e.day||b.i-a.i)
+    .map(({e})=>({day:e.day,texte:typeof historyEntryText==="function"?historyEntryText(c,e):""})).filter(x=>x.texte);
+  const n=toutes.length,pages=Math.max(1,Math.ceil(n/FICHE_JOURNAL_PAGE));
+  const page=Math.max(0,Math.min(pages-1,Number(FICHE.choix.journal)||0));
+  const entrees=toutes.slice(page*FICHE_JOURNAL_PAGE,(page+1)*FICHE_JOURNAL_PAGE).map((x,i,l)=>{const meme=i>0&&l[i-1].day===x.day;
+    return {jour:meme?"":`Jour ${Number(x.day).toLocaleString("fr-FR")}`,date:meme?"":date(x.day),texte:x.texte};});
+  return {entrees,n,pluriel:n>1,page:page+1,pages,plusieurs:pages>1,prec:page>0,suiv:page<pages-1,vide:!n};
+}
+
+// L'onglet Magie, sa première partie (Idan, 2026-12-06 : « ses capacités brutes ») : Puissance magique, mana (réserve, mana
+// actuel, recharge), Intelligence, Volonté, Charisme, Magie en armure et les entraves de son équipement ; chacun avec sa
+// place dans la compagnie (min, médiane, moyenne, max, rang), sans les membres à 1 (« ça fausse la lecture sinon »).
+// Les chiffres viennent des règles (game-core/magic.js, doc 12) : rien n'est recalculé ici.
+function ficheMagie(c){
+  const M=typeof magicRules==="function"?magicRules():null;
+  if(!M||typeof sheetEquippedValue!=="function"||typeof FICHE_VIEW==="undefined") return null;
+  const unit=m=>({character:m,activeSet:1}),u=unit(c);
+  const equipe=typeof teamCharacters==="function"?teamCharacters():[];
+  const ARMURE=game.referenceData?.characterSheetCopy?.skills_layout?.magie_en_armure||"Magie en armure";
+  const nombre=v=>Math.round(Number(v)||0);
+  const place=(v,acces)=>FICHE_VIEW.ficheComparer(v,equipe.map(acces));
+  const carac=(cle,nom)=>{const v=nombre(sheetEquippedValue(c,nom));return {cle,nom,valeur:v,compagnie:place(v,m=>sheetEquippedValue(m,nom))};};
+  const pm=carac("pm","Puissance magique"),intel=carac("intelligence","Intelligence"),vol=carac("volonte","Volonté"),cha=carac("charisme","Charisme");
+  const bonus=Number(game.campaign&&campaignRules().campBuildingEffects?.(game.campaign)?.manaBonus)||0;
+  const reserve=nombre(M.manaMax(u)),actuel=Math.min(reserve,nombre(M.currentMana(u))),recharge=M.dailyRecharge(u,bonus);
+  const jours=recharge>0&&actuel<reserve?Math.ceil((reserve-actuel)/recharge):0;
+  const competence=nombre(M.armorSkill(u));
+  const fr=v=>(Math.round(Number(v)*10)/10).toLocaleString("fr-FR",{maximumFractionDigits:1});
+  // Les accès à chaque valeur, pour la compagnie (son rang, les trois premiers).
+  const acces={pm:m=>sheetEquippedValue(m,"Puissance magique"),intelligence:m=>sheetEquippedValue(m,"Intelligence"),mana:m=>M.manaMax(unit(m)),
+    volonte:m=>sheetEquippedValue(m,"Volonté"),charisme:m=>sheetEquippedValue(m,"Charisme"),armure:m=>skillValue(m,"martial",ARMURE)};
+  const vue={
+    // L'effet de ses sorts : × 2 × Puissance magique / 100 (doc 12), avant la maîtrise du sort.
+    pm:{...pm,facteur:(2*pm.valeur/100).toLocaleString("fr-FR",{maximumFractionDigits:2})},
+    mana:{nom:"Réserve de mana",valeur:reserve,actuel,plein:actuel>=reserve,pct:reserve?Math.round(actuel/reserve*1000)/10:0,recharge,
+      jours,un_jour:jours===1,compagnie:place(reserve,acces.mana)},
+    intelligence:intel,
+    volonte:{...vol,recharge_pct:nombre(M.rechargePercent(u,bonus))},
+    charisme:cha,
+    armure:{nom:ARMURE,valeur:competence,compagnie:place(competence,acces.armure),...FICHE_VIEW.ficheEntrave(M.gearPenalty(u),M.armorPenalty(u))}
+  };
+  vue.tiroir=ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces});
+  vue.ecoles=ficheEcolesMagie(c);
+  vue.grimoires=ficheGrimoires(c,{M,u,equipe});
+  return vue;
+}
+// Le grimoire (Idan, 2026-12-08 : « un grimoire par école… qui s'affiche au clic. Par défaut l'école avec le plus de
+// sorts ») : pour chaque école dont il connaît un sort, dans l'ordre de la roue, « École de… », sa maîtrise, son rang et la
+// moyenne de la compagnie (comme la bande : sans les membres à 1), puis ses sorts dans l'ordre du catalogue : l'icône (le
+// parchemin, sans le cadre de l'école : « on retire le cadre »), le nom, son type, le coût en mana pour lui (équipement
+// compris, comme en combat) et le niveau du sort. Le disque de la roue : les sorts multi-écoles (aucun pour l'instant). La roue choisit lequel se voit
+// (ficheReflete).
+// La carte d'un sort (Idan, 2026-12-08 : « Grande image de l'icône du sort ; Barre d'xp du sort ; On affiche la
+// description du sort avec sa portée et ses dégâts calculés pour le mercenaire ; Ils maîtrisent également ce sort : les
+// portraits des autres de la compagnie qui le maîtrisent ») : la grande image (spells.json, illustration ; la petite à
+// défaut ; sans icône encore, l'icône de l'école : « Tous les sorts vont avoir une icône. Tu peux mettre un placeholder ») ; son niveau et
+// l'XP vers le suivant (la courbe des sorts, game-core/progression.js) ; ses chiffres pour lui, comme l'infobulle du
+// grimoire (spellFigures) ; les autres membres qui le connaissent, du plus haut niveau au plus bas.
+function ficheGrimoires(c,{M,u,equipe}){
+  const rows=game.referenceData?.spells?.rows||[];
+  const P=typeof MercenairesProgression!=="undefined"?MercenairesProgression.createProgressionRules({reference:game.referenceData}):null;
+  const niveauDe=sp=>Math.max(1,Number(sp?.mastery)||1);
+  const xpDe=(m,sp)=>{
+    if(!P) return null;
+    const v=niveauDe(sp),lvl=Math.floor(v),gardee=Number(m.xp?.spells?.[sp.code]);
+    const xp=Number.isFinite(gardee)&&Math.abs(P.continuousLevel(gardee)-v)<1e-6?gardee:P.xpForContinuous(v);
+    const bas=P.xpForLevel(lvl),haut=P.xpForLevel(lvl+1),dans=Math.max(0,xp-bas),sur=Math.max(1,haut-bas);
+    return {niveau:lvl,suivant:lvl+1,dans:Math.round(dans),sur:Math.round(sur),pct:Math.round(Math.min(1,dans/sur)*1000)/10};
+  };
+  const prenom=m=>typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):m.name;
+  // Sa description avec ses valeurs pour lui (spellText : en rouge sur la carte) ; ses autres chiffres dessous (ceux que la
+  // description ne cite pas : le mana, la réussite…).
+  const texteDe=row=>{
+    const {parts,used}=typeof spellText==="function"?spellText(c,row):{parts:[{t:row.description||""}],used:new Set()};
+    const chiffres=typeof spellFigures==="function"?spellFigures(c,row).filter(l=>!used.has(l.cle)):[];
+    // Pour le rendu : chaque morceau a t et v (vides s'il n'en a pas), sinon Mustache les chercherait plus haut (t : les textes).
+    return {texte:parts.map(p=>({t:p.t||"",v:p.v||""})),chiffres};
+  };
+  const autresDe=code=>equipe.filter(m=>m!==c&&m.id!==c.id).map(m=>({m,sp:(Array.isArray(m.spells)?m.spells:[]).find(x=>x.code===code)}))
+    .filter(x=>x.sp).sort((a,b)=>niveauDe(b.sp)-niveauDe(a.sp))
+    .map(({m,sp})=>({nom:prenom(m),portrait:typeof mercenaryAvatarUrl==="function"?mercenaryAvatarUrl(m,"portrait")||"":"",niveau:Math.floor(niveauDe(sp))}));
+  const siens=(Array.isArray(c.spells)?c.spells:[]).map(sp=>({sp,row:rows.find(r=>r.code===sp.code||r.nom===(sp.name||sp.nom))})).filter(x=>x.row);
+  const ordre=typeof magicWheelOrder==="function"&&typeof magicSchools==="function"?magicWheelOrder(magicSchools()):[];
+  const ecoles=ordre.filter(nom=>siens.some(x=>x.row.ecole===nom)).map(nom=>{
+    const valeur=Math.round(Number(sheetEquippedValue(c,nom))||0);
+    const sorts=siens.filter(x=>x.row.ecole===nom).sort((a,b)=>rows.indexOf(a.row)-rows.indexOf(b.row)).map(({sp,row})=>({
+      code:row.code,nom:row.nom,icone:row.icone?"assets/"+row.icone:"",types:FICHE_VIEW.ficheTypesSort(row),
+      mana:Math.round(Number(M.manaCost(u,row.code))||0),niveau:Math.floor(niveauDe(sp)),
+      grande:row.illustration?"assets/"+row.illustration:"",xp:xpDe(c,{...sp,code:row.code}),
+      action:row.action==="rapide"?"Action rapide":row.action==="principale"?"Action principale":"",
+      ...texteDe(row),...(autres=>({autres,autres_nombreux:autres.length>6}))(autresDe(row.code))}));
+    return {cle:FICHE_VIEW.ficheSlug(nom),nom,titre:FICHE_VIEW.ficheEcoleDe(nom),valeur,picto:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
+      compagnie:FICHE_VIEW.ficheComparer(valeur,equipe.map(m=>sheetEquippedValue(m,nom))),sorts};
+  });
+  return {ecoles,multi:{cle:"multi",sorts:[]}};
+}
+// La roue des écoles (Idan, 2026-12-08 : « On met les icônes des écoles de magie. On grise celles dont il ne connaît aucun
+// sort », « C'est important qu'on puisse voir que Marcel a 80 en feu mais ne connaît aucun sort ») : les neuf écoles dans
+// l'ordre de la roue de la fiche classique (chacune en face de ses deux opposées : magicWheelOrder), sa maîtrise avec
+// l'équipement (les bagues), connue ou non (knownSchools), et la moyenne des autres membres (sans ceux à 1, comme la bande).
+function ficheEcolesMagie(c){
+  if(typeof magicSchools!=="function"||typeof magicWheelOrder!=="function") return null;
+  const rows=magicSchools(),connues=typeof knownSchools==="function"?knownSchools(c):new Set();
+  const autres=(typeof teamCharacters==="function"?teamCharacters():[]).filter(m=>m!==c&&m.id!==c.id);
+  const moyenne=nom=>{
+    const v=autres.map(m=>Number(sheetEquippedValue(m,nom))||0).filter(x=>x>1);
+    return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null;
+  };
+  // Ses sorts par école ; choisie par défaut (Idan, 2026-12-08 : « l'école où le mercenaire a le plus de sorts connus »),
+  // la meilleure maîtrise à égalité ; aucun sort : aucune école, le disque des sorts multi-écoles.
+  const sorts=game.referenceData?.spells?.rows||[],compte=new Map();
+  for(const sp of Array.isArray(c.spells)?c.spells:[]){
+    const ecole=sorts.find(r=>r.code===sp.code||r.nom===(sp.name||sp.nom))?.ecole||sp.school;
+    if(ecole) compte.set(ecole,(compte.get(ecole)||0)+1);
+  }
+  const ecoles=magicWheelOrder(rows).map(nom=>({nom,cle:FICHE_VIEW.ficheSlug(nom),src:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
+    valeur:Math.round(Number(sheetEquippedValue(c,nom))||0),connue:connues.has(nom),moyenne:moyenne(nom),sorts:compte.get(nom)||0,
+    opposees:schoolOpposites(rows.find(r=>r.nom===nom))}));
+  const premiere=[...ecoles].filter(e=>e.connue&&e.sorts).sort((a,b)=>b.sorts-a.sorts||b.valeur-a.valeur)[0];
+  for(const e of ecoles) e.choisie=e===premiere;
+  return FICHE_VIEW.ficheEcoles(ecoles,FICHE_VIEW.ROUE_ECOLES);
+}
+// Le tiroir de l'onglet Magie (Idan, 2026-12-07 et 08 : la maquette v6, mise en page par Chatty ; doc 12). À gauche, sa place
+// dans la compagnie : la roue des rangs (du centre au bord, du dernier au 1er ; seuls les membres au-dessus de 1 sont
+// classés), le milieu de la compagnie, et au survol d'un rang les trois premiers. À droite, le rôle de chaque carac : sa
+// progression sur 30 jours, les objets qui jouent (icône, apport ; au survol, leurs stats). Dessous, les conseils de
+// l'intendant : pas d'intendant ou aucun sort connu, pas de conseils ; recalculés à partir des données (objets, salles,
+// armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul.
+const FICHE_TIROIR_AXES=[["intelligence","Intelligence"],["pm","Puissance magique"],["mana","Réserve de mana"],["volonte","Volonté"],
+  ["charisme","Charisme"],["armure","Magie en armure"]];
+const FICHE_ICONES={pm:"puissance",mana:"mana",armure:"armure",intelligence:"intelligence",volonte:"volonte",charisme:"charisme"};
+// Les objets qui servent une carac : bottes, ceinture, amulette, cape, gants, culotte, bague, casque (leur caractéristique),
+// et les armes qui la servent (bonus_caracteristique ; combat-engine.js, gearBonuses).
+function ficheObjetServira(item,stat){
+  const ref=game.referenceData||{},nom=item?.name;
+  if(!nom) return false;
+  for(const key of ["boots","belts","amulets","capes","gloves","pants","rings","helmets"])
+    if((ref[key]?.rows||[]).some(r=>r.nom===nom&&r.caracteristique===stat)) return true;
+  return (ref.weapons?.rows||[]).some(r=>r.nom===nom&&r.bonus_caracteristique===stat);
+}
+function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
+  const state=game.campaign,day=state?.day;
+  const prenom=m=>typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):m.name;
+  const signe=v=>(v>0?"+":"−")+fr(Math.abs(v));
+  // La roue des rangs : 0 au centre (le dernier, ou à 1 : pas classé), 100 au bord (le 1er) ; le milieu à 50.
+  const axes=FICHE_TIROIR_AXES.map(([cle,nom])=>{
+    const comp=vue[cle].compagnie,rang=vue[cle].valeur>1?comp?.rang??null:null,sur=comp?.sur??0;
+    // Les trois premiers (au survol de son rang ; « premiers » : left et top sont la place de l'étiquette).
+    const premiers=equipe.map(m=>({m,v:Math.round(Number(acces[cle](m))||0)})).filter(x=>x.v>1).sort((a,b)=>b.v-a.v).slice(0,3)
+      .map((x,i)=>({rang:i+1,premier:i===0,nom:prenom(x.m),valeur:x.v}));
+    return {cle,nom,valeur:rang?(sur>1?(sur-rang)/(sur-1)*100:100):0,moy:50,med:null,rang,sur,premier:rang===1,premiers,
+      faible:rang&&sur>1?(rang-1)/(sur-1):null};
+  });
+  const roue=FICHE_VIEW.ficheRoue(axes,FICHE_VIEW.ROUE_RANGS);
+  // Le rôle des caracs : la progression sur 30 jours, les objets qui jouent.
+  const P=typeof campaignRules==="function"?campaignRules().progressRules:null;
+  const changes=P&&day!=null?P.changes(c,day,30):[];
+  const delta=nom=>Math.round(changes.find(x=>x.name===nom)?.delta||0);
+  const engine=typeof combatEngine==="function"?combatEngine():null;
+  // Chaque objet dans sa case, avec le cadre de son tier, comme dans « En bref » ; brut : ce qu'il apporte (négatif : ce
+  // qu'il retire, en rouge).
+  const objet=(item,brut,effet)=>({nom:item.name,src:(typeof equipmentArt==="function"&&equipmentArt(item))||"",
+    cadre:FICHE_VIEW.cadreTier(item.tier),qualite:item.qualityName||"",tier:item.tier?`T${item.tier}`:"",brut,effet,malus:brut<0});
+  // Les objets pareils (six bagues de mana ; Idan, 2026-12-08 : « pour voir comment on gère ») : une case, leur nombre et
+  // ce qu'ils apportent ensemble.
+  const regroupe=liste=>{
+    const groupes=new Map();
+    for(const o of liste){
+      const k=[o.nom,o.tier,o.qualite,o.malus].join("|"),g=groupes.get(k);
+      if(g){ g.nombre++; g.brut+=o.brut; }
+      else groupes.set(k,{...o,nombre:1});
+    }
+    return [...groupes.values()].map(o=>({...o,valeur:signe(o.brut),plusieurs:o.nombre>1,
+      effet:o.nombre>1?`${o.nombre} × ${o.effet}`:o.effet}));
+  };
+  // Beaucoup d'objets différents sur une ligne (Idan, 2026-12-08 : « 6 objets différents ! C'est là mon problème ») : à
+  // partir de 3, des cases plus petites sur deux rangs, le total au bout ; ce que chacun apporte, au survol.
+  const ligneObjets=liste=>{
+    const somme=liste.reduce((s,o)=>s+o.brut,0);
+    return {objets:liste,nombreux:liste.length>2,total:somme?signe(somme):"0",total_malus:somme<0};
+  };
+  const objets=nom=>regroupe((engine?.gearBonuses?.(u,nom)||[]).filter(x=>Math.round(x.bonus)).map(x=>objet(x.item,Math.round(x.bonus),
+    x.points!=null?`${x.points>0?"+":"−"}${Math.abs(x.points)} points de ${nom}`:`${x.percent>0?"+":"−"}${Math.abs(x.percent)} % de ${nom}`)));
+  const pieces=M.gearPenaltyLines?.(u)||[];
+  const lignes=FICHE_TIROIR_AXES.map(([cle,nom])=>({cle,nom,progres:delta(nom)?signe(delta(nom)):"—",zero:!delta(nom),baisse:delta(nom)<0,
+    ...ligneObjets(cle==="armure"?regroupe(pieces.map(p=>objet(p.item,-p.value,`Gêne ses sorts : −${fr(p.value)} en réussite`))):objets(nom))}));
+  // Le panneau de gauche, dans le cuir de sa culture (comme la première ligne de la fiche).
+  return {roue,lignes,l:Object.fromEntries(lignes.map(x=>[x.cle,x])),cuir:ficheCuir(c.culture,FICHE_VIEW.ROUE_RANGS.panneau),
+    conseils:ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces})};
+}
+// Les conseils de l'intendant (doc 12 : pas d'intendant, ou aucun sort connu : rien) : l'armure qui gêne encore (sans la
+// pièce qui gêne le plus, sa compétence recalculée ; la qualité au-dessus, le tier au-dessus pour un casque ; la Magie en
+// armure qui effacerait tout) ; son point faible, s'il est sous le milieu de la compagnie (les objets qui le servent, à
+// l'Intendance ou chez le marchand du jour ; la salle construite qui l'entraîne).
+function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
+  const state=game.campaign,company=state?.company;
+  const intendant=company?.roster?.find(m=>m.id===company.intendantId);
+  if(!intendant||!(Array.isArray(c.spells)&&c.spells.length)) return null;
+  const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(intendant):intendant.name;
+  const factor=Number(M.constants?.armorSkill?.factor)||0,skill=Number(M.armorSkill(u))||0;
+  const entrave=pieces.reduce((s,p)=>s+p.value,0),reste=v=>Math.max(0,v-factor*skill),avant=Math.round(reste(entrave));
+  const minuscule=t=>String(t||"").charAt(0).toLocaleLowerCase("fr")+String(t||"").slice(1);
+  const armure={};
+  if(avant>0){
+    const gains=pieces.map(p=>({p,gain:avant-Math.round(reste(entrave-p.value))})).sort((a,b)=>b.gain-a.gain);
+    if(gains[0]?.gain>0) armure.retirer={piece:minuscule(gains[0].p.item.name),gain:gains[0].gain};
+    // La qualité au-dessus (son malus plus bas) ; un casque sans qualité : le tier au-dessus.
+    const qualites=[...(game.referenceData?.itemQualities?.rows||[])].sort((a,b)=>Number(b.multiplicateur_malus)-Number(a.multiplicateur_malus));
+    for(const {p} of gains){
+      let mieux=null;
+      if(p.slot==="head"&&!p.item.qualityCode){
+        const t=Number(p.item.tier)||1,engine=typeof combatEngine==="function"?combatEngine():null;
+        if(t<4&&engine?.gearQuality) mieux={label:`${p.item.name} T${t+1}`,mult:Number(engine.gearQuality({...p.item,tier:t+1}).multiplicateur_malus)};
+      }else{
+        const q=qualites.find(x=>Number(x.multiplicateur_malus)<p.multiplier);
+        if(q) mieux={label:q.nom,mult:Number(q.multiplicateur_malus)};
+      }
+      if(!mieux||!Number.isFinite(mieux.mult)) continue;
+      const apres=Math.round(reste(entrave-p.value+p.base*mieux.mult));
+      if(apres<avant){ armure.qualite={qualite:mieux.label,apres,avant};break; }
+    }
+    const n=factor?Math.ceil(entrave/factor-1e-9):0;
+    if(n>skill) armure.competence={niveau:n};
+  }
+  // Son point faible : son moins bon rang, s'il est sous le milieu de la compagnie.
+  const faible=axes.filter(a=>a.faible!=null&&a.faible>.5).sort((a,b)=>b.faible-a.faible)[0];
+  let point=null;
+  if(faible){
+    const noms=items=>[...new Set(items.filter(i=>ficheObjetServira(i,faible.nom)).map(i=>i.name))].slice(0,2).join(", ");
+    const visite=state.market?.visit&&state.market.visit.day===state.day?state.market.visit:null;
+    const salles=typeof campaignRules==="function"&&campaignRules().trainingRooms?campaignRules().trainingRooms(state)
+      .filter(r=>r.trains===faible.nom&&!(r.only&&!r.only.has(c.id))).map(r=>r.label||r.name):[];
+    const liste={intendance:noms(company.stock||[]),marchand:noms((visite?.stock||[]).map(a=>a.item)),
+      entrainement:[...new Set(salles)].slice(0,2).join(", ")};
+    if(Object.values(liste).some(Boolean)) point={nom:minuscule(faible.nom),cle:faible.cle,...liste};
+  }
+  const conseilArmure=Object.keys(armure).length?armure:null;
+  if(!conseilArmure&&!point) return null;
+  return {intendant:prenom,armure:conseilArmure,point,deux:Boolean(conseilArmure&&point)};
 }
 
 // ---- Mesures, cuir, cadre ----
@@ -182,7 +488,9 @@ function ficheCadreProvisoire(G,V){
 const fichePlace=(r,V)=>`left:${r.x-V.x}px;top:${r.y-V.y}px;width:${r.w}px;height:${r.h}px`;
 
 // Le CSS de base de chaque bloc (comme la bible) : les couleurs et polices de la charte, les petites images (étoiles,
-// cœurs) et le parchemin. Dans le jeu, les blocs réagissent à la souris (onglets, flèches, Discuter, bascules).
+// cœurs) et le parchemin. Dans le jeu, les blocs réagissent à la souris (onglets, flèches, Discuter, bascules). Sur un cuir
+// clair (data-cuir, les Grandes cités), le nom en or et le titre à l'encre dans la première ligne, comme la fiche au survol.
+// Un titre .raccourci : sa forme courte quand la longue ne tient pas sur sa ligne (ficheRaccourcit).
 function ficheBaseCss(){
   const img=Object.entries(ficheData()?.images||{}).map(([k,u])=>`--img-${k.replace(/_/g,"-")}:url("${u}")`).join(";");
   return `:host{all:initial;display:block;position:absolute;inset:0;overflow:hidden}
@@ -192,7 +500,10 @@ function ficheBaseCss(){
 font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 .carte *,.carte *::before,.carte *::after{box-sizing:border-box}
 .onglet,.bouton:not(.bouton--off){cursor:pointer}
-.rename-input{width:100%;font:700 80px/1.05 var(--police-texte);color:#2c1b10;background:#eadcbc;border:3px solid #a9814f;border-radius:10px;padding:2px 20px;text-align:center}`;
+.rename-input{width:100%;font:700 80px/1.05 var(--police-texte);color:#2c1b10;background:#eadcbc;border:3px solid #a9814f;border-radius:10px;padding:2px 20px;text-align:center}
+.raccourci{white-space:nowrap;overflow:hidden}.raccourci>.court,.raccourci.court>.long{display:none}.raccourci.court>.court{display:inline}
+.carte[data-cuir=clair][data-zone=barre] .nom{background:linear-gradient(180deg,#b98a2e 0%,#94681a 55%,#6f4b10 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#94681a;filter:drop-shadow(0 1px 0 rgba(255,250,235,.7))}
+.carte[data-cuir=clair][data-zone=barre] .titre{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#2c1d0c;color:#2c1d0c;filter:drop-shadow(0 1px 0 rgba(255,250,235,.55))}`;
 }
 // Le HTML d'un bloc n'exécute rien : ni script, ni gestionnaire d'événement, ni lien javascript:.
 function ficheNettoie(html){
@@ -210,11 +521,27 @@ function fichePeindre(host,b,vue){
   try{ html=ficheNettoie(Mustache.render(String(r.html),v)); }catch(error){ console.warn("Fiche complète, bloc "+b.id+" :",error); return; }
   const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
   const root=host.attachShadow({mode:"open"});
-  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}</style><div class="carte" style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
-  // Les bascules (set 1 / set 2, 7j / 30j / 3m / 12m) gardent leur choix quand la fiche se redessine.
+  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
+  // Les bascules (set 1 / set 2, 7j / 30j / 3m / 12m) gardent leur choix quand la fiche se redessine ; une case (le tiroir de
+  // l'onglet Magie) le garde aussi d'un mercenaire à l'autre (FICHE.cases).
   const choix=FICHE.choix[b.id]||(FICHE.choix[b.id]={});
   for(const radio of root.querySelectorAll("input[type=radio]")) if(choix[radio.name]===radio.id&&!radio.disabled) radio.checked=true;
-  root.addEventListener("change",event=>{ const radio=event.target; if(radio?.type==="radio"&&radio.checked) choix[radio.name]=radio.id; });
+  for(const c of root.querySelectorAll("input[type=checkbox]")) c.checked=Boolean(FICHE.cases[b.id+"/"+c.id]);
+  // Un dessin qui se clique comme une étiquette (la jauge d'une école, dans la roue de l'onglet Magie) : data-coche, l'id
+  // de la case ou du bouton radio qu'il coche.
+  root.addEventListener("click",event=>{
+    const cible=event.target?.closest?.("[data-coche]"),input=cible?root.getElementById(cible.dataset.coche):null;
+    if(input&&!input.disabled&&!input.checked) input.click();
+    // Une flèche de liste (data-defile-vers : -1 vers le haut, 1 vers le bas) : sa liste défile d'un élément.
+    const fleche=event.target?.closest?.("[data-defile-vers]"),liste=(fleche?.closest("[data-defile-zone]")||fleche?.parentElement)?.querySelector("[data-defile]");
+    if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
+  });
+  for(const liste of root.querySelectorAll("[data-defile]")) ficheDefile(liste);
+  root.addEventListener("change",event=>{
+    const input=event.target;
+    if(input?.type==="radio"&&input.checked){ choix[input.name]=input.id; ficheReflete(host.closest(".fc-scene")); }
+    if(input?.type==="checkbox") FICHE.cases[b.id+"/"+input.id]=input.checked;
+  });
   return root;
 }
 
@@ -228,8 +555,9 @@ function renderFicheComplete(c){
 }
 function ficheDessiner(c,data,box,dialog){
   // Une fiche qui s'ouvre commence sur l'onglet par défaut (« En bref ») ; changer de mercenaire garde l'onglet.
-  if(!dialog.open) FICHE.onglet=null;
-  if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; }
+  if(!dialog.open){ FICHE.onglet=null; FICHE.volet=null; }
+  // Un autre mercenaire (les flèches) : la bulle de l'ancien remonte.
+  if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; if(ficheBulleOuverte()) ficheBulleQuitter(); }
   if(!data.onglets.some(o=>o.id===FICHE.onglet)) FICHE.onglet=data.ouvert;
   const G=FICHE_VIEW.ficheGeometrie(data.gabarit),V=G.vue;
   const vue=FICHE_VIEW.ficheVue(ficheFaits(c),{onglets:ficheOngletsBarre(),actif:FICHE.onglet,mesure:ficheLargeur,
@@ -237,8 +565,13 @@ function ficheDessiner(c,data,box,dialog){
   const image=kind=>typeof mercenaryAvatarUrl==="function"?mercenaryAvatarUrl(c,kind):null;
   const cadre=typeof cultureMediaUrl==="function"?cultureMediaUrl(c.culture,"ficheComplete"):null;
   const masque=cadre?ficheMasque(cadre,()=>{ if(dialog.open&&game.sheetCharacter===c) renderFicheComplete(c); }):null;
-  const blocs=FICHE_VIEW.ficheBlocsVisibles(data.blocs,FICHE.onglet).filter(b=>G.zones[b.zone]);
-  const fond=(cls,r,style="")=>`<div class="fc-fond ${cls}" style="${fichePlace(r,V)}${style?";"+style:""}"></div>`;
+  // Un volet ouvert remplace l'avatar en pied et le bouton Discuter ; les autres volets restent fermés. Sur la fiche du
+  // capitaine, pas de bouton Discuter (Idan, 2026-12-06 : « Le capitaine ne se parle pas à lui-même »).
+  const capitaine=c.id===game.campaign?.company?.captainId;
+  const blocs=FICHE_VIEW.ficheBlocsVisibles(data.blocs,FICHE.onglet).filter(b=>G.zones[b.zone])
+    .filter(b=>b.id.startsWith("volet-")?b.id==="volet-"+FICHE.volet:!((FICHE.volet||capitaine)&&b.id==="v-discuter"));
+  // Le style d'un fond (le cuir : url("…") entre guillemets) est échappé, sinon ses guillemets coupent l'attribut.
+  const fond=(cls,r,style="")=>`<div class="fc-fond ${cls}" style="${fichePlace(r,V)}${style?";"+esc(style):""}"></div>`;
   const portrait=(cls,r,src)=>`<div class="fc-avatar ${cls}" style="${fichePlace(r,V)}${src?`;background-image:url('${src}')`:""}"></div>`;
   // Le contenu classique (#dialog-content, branché par ui.js et deal-ui.js) ne se recrée pas : on le sort avant de redessiner.
   const classique=$("dialog-content"),pont=FICHE_PONTS[FICHE.onglet]&&game.sheetTab===FICHE_PONTS[FICHE.onglet];
@@ -248,7 +581,7 @@ function ficheDessiner(c,data,box,dialog){
     <div class="fc-sous-cadre"${masque?` style="-webkit-mask-image:url('${masque}');mask-image:url('${masque}')"`:""}>
       ${fond("fc-carte",G.carte)}${fond("fc-papier",G.fonds.gauche)}${fond("fc-papier",G.fonds.contenu)}
       ${fond("fc-cuir",G.fonds.barre,ficheCuir(c.culture,G.fonds.barre.h))}
-      ${portrait("fc-carre",G.carre.dessin,image("portrait"))}${portrait("fc-pied",G.pied.dessin,image("full"))}
+      ${portrait("fc-carre",G.carre.dessin,image("portrait"))}${FICHE.volet?fond("fc-papier fc-volet",G.pied.dessin):portrait("fc-pied",G.pied.dessin,image("full"))}
       ${blocs.map(b=>{const z=G.zones[b.zone];return `<div class="fc-bloc" data-bloc="${esc(b.id)}" style="${fichePlace({x:z.x+b.x,y:z.y+b.y,w:b.w,h:b.h},V)}"></div>`;}).join("")}
       ${pont?`<div class="fc-pont fc-pont--${esc(game.sheetTab)}" style="${fichePlace(placePont,V)}"><div class="fc-pont-echelle"></div></div>`:""}
     </div>
@@ -261,7 +594,13 @@ function ficheDessiner(c,data,box,dialog){
     // Les flèches : seulement s'il y a une autre fiche où aller ; le crayon : seulement pour un membre de la compagnie.
     if(host.dataset.bloc==="nav"&&!ficheVoisins()) for(const f of root.querySelectorAll(".fleche")) f.remove();
     if(!(typeof renamable==="function"&&renamable(c))) for(const p of root.querySelectorAll(".crayon")) p.remove();
+    ficheSerre(root);
+    ficheSerreImages(root);
+    ficheRaccourcit(root);
+    ficheTagsPlace(root);
+    document.fonts?.ready?.then(()=>{ ficheSerre(root); ficheRaccourcit(root); ficheTagsPlace(root); }).catch(()=>{});
   }
+  ficheReflete(box);
   dialog.classList.add("fc-on");
   if(pont&&classique){
     box.querySelector(".fc-pont-echelle").appendChild(classique);
@@ -270,6 +609,84 @@ function ficheDessiner(c,data,box,dialog){
   // Le clavier (flèches : fiche précédente ou suivante, Échap) : la fiche le garde quand elle se redessine.
   if(dialog.open&&!dialog.contains(document.activeElement)) box.focus({preventScroll:true});
   return true;
+}
+// Une liste qui défile sans barre (Idan, 2026-12-09 : « on met pas de barres de défilement comme ça » ; les flèches du kit
+// au-dessus et au-dessous de la liste, « une flèche n'apparaît que s'il reste des sorts cachés de ce côté », un clic fait
+// défiler d'un sort ; « mets-les à gauche alignées avec les images des sorts ») : la liste [data-defile] ; sa zone
+// ([data-defile-zone], sinon son parent : elle contient aussi ses flèches) porte data-plus-haut et data-plus-bas quand il en
+// reste à voir de ce côté, mis à jour quand elle défile ou change de taille (une liste cachée qui s'affiche : l'école choisie
+// dans la roue).
+function ficheDefile(liste){
+  const zone=liste.closest("[data-defile-zone]")||liste.parentElement;
+  const voir=()=>{
+    zone.toggleAttribute("data-plus-haut",liste.scrollTop>1);
+    zone.toggleAttribute("data-plus-bas",liste.scrollTop+liste.clientHeight<liste.scrollHeight-1);
+  };
+  liste.addEventListener("scroll",voir,{passive:true});
+  if(typeof ResizeObserver!=="undefined") new ResizeObserver(voir).observe(liste);
+  voir();
+}
+// Un choix qu'un autre bloc suit (Idan, 2026-12-08 : l'école cochée dans la roue ouvre son grimoire) : chaque bouton radio
+// coché se lit sur l'hôte de tous les blocs (data-<son nom>="<son id>" ; dans un rendu : :host([data-ecole=ec-feu])).
+function ficheReflete(scene){
+  const hotes=[...(scene?.querySelectorAll(".fc-bloc")||[])];
+  for(const hote of hotes) for(const radio of hote.shadowRoot?.querySelectorAll("input[type=radio]:checked")||[])
+    if(/^[a-z][a-z0-9-]*$/.test(radio.name)) for(const autre of hotes) autre.setAttribute("data-"+radio.name,radio.id);
+  // Un élément qui suit un bouton radio de son bloc (data-suit="<son id>") est marqué data-actif quand il est coché (Idan,
+  // 2026-12-08 : la ligne du sort ouvert dans le grimoire, « surligne la ligne »).
+  for(const hote of hotes){
+    const root=hote.shadowRoot;
+    for(const el of root?.querySelectorAll("[data-suit]")||[]) el.toggleAttribute("data-actif",Boolean(root.getElementById(el.dataset.suit)?.checked));
+  }
+}
+// Une page trop pleine (une longue biographie, Idan, 2026-12-05 : pas de barre de défilement) : ce que le rendu marque
+// « cede » (la gravure du métier) s'efface d'abord (classe « serre » sur la carte), puis la page rapetisse un peu, jusqu'à
+// tenir. Refait quand les polices sont chargées.
+function ficheSerre(root){
+  const carte=root.querySelector(".carte"),pages=carte?[...carte.querySelectorAll(".page")]:[];
+  if(!pages.length) return;
+  carte.classList.remove("serre");
+  for(const p of pages) p.style.zoom="";
+  const pleine=p=>p.scrollHeight>p.clientHeight+1;
+  if(!pages.some(pleine)) return;
+  carte.classList.add("serre");
+  for(const p of pages) for(let z=.96;pleine(p)&&z>.7;z*=.96) p.style.zoom=String(Math.round(z*1000)/1000);
+}
+// Un titre trop long pour sa ligne prend sa forme courte (Idan, 2026-12-08 : « Conseils de » et le prénom de l'intendant
+// sur une ligne ; trop long, « Conseils ») : le rendu met ses deux formes (.long, .court) dans un élément .raccourci.
+function ficheRaccourcit(root){
+  for(const el of root.querySelectorAll(".raccourci")){
+    el.classList.remove("court");
+    if(el.scrollWidth>el.clientWidth+1) el.classList.add("court");
+  }
+}
+// Une plaque de tag dont le nom déborde (« Engrais de champ de bataille » ; Idan, 2026-12-08 : « si on a la place
+// globalement, on agrandit le cadre ») : elle s'élargit à la mesure de son nom, tant que les tags gardent le même nombre de
+// rangées ; sinon, son nom se resserre (jusqu'à 80 % de sa taille) pour tenir dans la plaque. Mesures de mise en page
+// (offsetWidth, offsetTop) : la scène réduite de moitié ne les change pas.
+function ficheTagsPlace(root){
+  const liste=root.querySelector(".tags");
+  if(!liste) return;
+  const plaques=[...liste.children].filter(t=>t.classList.contains("tag"));
+  for(const t of plaques){ t.style.flex=t.style.maxWidth=t.style.fontSize=""; }
+  const rangees=()=>new Set(plaques.map(t=>t.offsetTop)).size;
+  const deborde=t=>{ const nom=t.querySelector(".nom");return nom?nom.scrollWidth-nom.clientWidth:0; };
+  const avant=rangees();
+  for(const t of plaques){
+    const d=deborde(t);
+    if(d<=1) continue;
+    const large=Math.ceil(t.offsetWidth+d+2);
+    t.style.flex=`0 0 ${large}px`;
+    t.style.maxWidth=large+"px";
+    if(rangees()<=avant) continue;
+    t.style.flex=t.style.maxWidth="";
+    const taille=parseFloat(getComputedStyle(t).fontSize)||30;
+    for(let k=.96;deborde(t)>1&&k>=.8;k-=.04) t.style.fontSize=(taille*k).toFixed(1)+"px";
+  }
+}
+// Une image qui arrive après coup (la gravure) change la hauteur : on refait la mesure à son chargement.
+function ficheSerreImages(root){
+  for(const img of root.querySelectorAll(".page img")) if(!img.complete) img.addEventListener("load",()=>ficheSerre(root),{once:true});
 }
 // Le contenu classique à sa taille d'écran de référence (1920 × 1080 : 2 px de la toile par px), rapetissé s'il ne tient
 // pas dans sa place (jamais de défilement) : une largeur plus grande, puis plus petite à l'écran, jusqu'à ce qu'il tienne.
@@ -300,6 +717,8 @@ function ficheRenommer(crayon){
 function ficheClic(event){
   const chemin=event.composedPath(),a=cls=>chemin.find(n=>n.classList?.contains(cls));
   const bloc=chemin.find(n=>n.dataset?.bloc)?.dataset.bloc;
+  // La bulle dépliée en grand : un clic sur ce qui dépasse de la fiche la replie.
+  if(ficheBulleOuverte()&&FICHE_BULLE.grand&&chemin.some(n=>n.classList?.contains("fc-vue"))) return ficheBulleGrand(false);
   const onglet=bloc==="v-onglets"&&a("onglet");
   if(onglet){
     const o=ficheOngletsBarre()[[...onglet.parentNode.querySelectorAll(".onglet")].indexOf(onglet)];
@@ -311,21 +730,567 @@ function ficheClic(event){
     }
     return;
   }
+  // Le journal complet (Idan, 2026-12-06) : le bouton de l'onglet Bio ouvre le volet de droite ; ✕ le ferme ; deux flèches
+  // le feuillettent.
+  if(bloc==="h-journal"&&a("journal")){ FICHE.volet="journal"; FICHE.choix.journal=0; return renderFicheComplete(game.sheetCharacter); }
+  if(bloc==="volet-journal"&&a("fermer")){ FICHE.volet=null; return renderFicheComplete(game.sheetCharacter); }
+  const page=bloc==="volet-journal"&&a("suite");
+  if(page){
+    if(!page.classList.contains("suite--off")){ FICHE.choix.journal=(Number(FICHE.choix.journal)||0)+(page.classList.contains("suite--prec")?-1:1); renderFicheComplete(game.sheetCharacter); }
+    return;
+  }
+  // Les faits marquants précédents ou suivants (Idan, 2026-12-05 : « deux flèches qui montrent les faits marquants suivants »).
+  const suite=bloc==="h-journal"&&a("suite");
+  if(suite){
+    if(!suite.classList.contains("suite--off")){
+      FICHE.choix.faits=(Number(FICHE.choix.faits)||0)+(suite.classList.contains("suite--prec")?-1:1);
+      renderFicheComplete(game.sheetCharacter);
+    }
+    return;
+  }
   if(bloc==="nav"&&a("fleche--g")) return stepSheet(-1);
   if(bloc==="nav"&&a("fleche--d")) return stepSheet(1);
   const crayon=bloc==="nom"&&a("crayon");
   if(crayon) return ficheRenommer(crayon);
-  // Discuter : le menu de discussion (l'onglet sans bouton de la bible) ; grisé hors du camp.
+  // Discuter : la bulle descend (ficheDiscuter) ; grisé hors du camp.
   const bouton=bloc==="v-discuter"&&a("bouton");
   if(bouton){
-    const menu=(ficheData()?.onglets||[]).find(o=>o.barre===false);
-    if(menu&&!bouton.classList.contains("bouton--off")){ FICHE.onglet=menu.id; renderFicheComplete(game.sheetCharacter); }
+    if(!bouton.classList.contains("bouton--off")) ficheDiscuter(game.sheetCharacter);
     return;
   }
-  // Un clic hors de la carte ferme la fiche (comme Échap).
-  if(!chemin.some(n=>n.classList?.contains("fc-vue"))) $("character-dialog").close();
+  // Un clic hors de la carte ferme la bulle si elle est ouverte, sinon la fiche (comme Échap).
+  if(!chemin.some(n=>n.classList?.contains("fc-vue"))){
+    if(ficheBulleOuverte()) ficheBulleQuitter(); else $("character-dialog").close();
+  }
+}
+
+// ---- Discuter : la bulle sur la fiche ----
+// Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La fiche complète se
+// décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse de la bulle avec
+// les questions. Cette bulle va tomber souvent : quand on donne une arme à un mercenaire qu'il ne veut pas par exemple ».
+// ficheBulle(m,{lignes,choix,choisir}) : ses répliques, comme au recrutement ({who:"merc"|"you"|"note",text}), et les
+// questions ({cle,libelle}) ; choisir(cle) reçoit la question cliquée. ficheBulleFermer() remonte la bulle, la fiche revient.
+// Le dessin : styles.css (.sheet-talk, #character-dialog.fc-discute).
+// grand : la bulle dépliée par-dessus la fiche (la languette, comme au recrutement) ; le choix tient le temps de la partie.
+// scene : la scène qui l'attend jouée dans la bulle (FICHE_SCENES), sinon null.
+const FICHE_BULLE={m:null,choisir:null,grand:false,scene:null};
+function ficheBulleOuverte(){ return Boolean(FICHE_BULLE.m); }
+function ficheBulle(m,{lignes=[],choix=[],choisir=null,offre=null,choixHtml=null}={}){
+  const dialog=$("character-dialog");
+  if(!m||!dialog?.classList.contains("fc-on")) return false;
+  FICHE_BULLE.m=m; FICHE_BULLE.choisir=choisir;
+  const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):m.name;
+  $("sheet-talk-name").textContent=m.name;
+  $("sheet-talk-origin").textContent=[m.people,m.culture].filter(Boolean).join(" · ");
+  // Qui parle : le capitaine (« Vous »), lui, ou un autre (face : Cruxor, l'ancien intendant, l'intendant qui appuie… ses
+  // initiales).
+  const autre=ligne=>({miniHtml:`<span class="talk-mini" aria-hidden="true"><i>${esc(String(ligne.name||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</i></span>`});
+  $("sheet-talk-log").innerHTML=typeof renderTalkLines==="function"
+    ?renderTalkLines(lignes,ligne=>ligne.face?autre(ligne):ligne.who==="you"&&typeof talkCaptain==="function"?talkCaptain():m,prenom):"";
+  // La ponctuation double reste collée au mot qui la précède, comme au recrutement.
+  const libelle=t=>esc(t).replace(/ ([?!:;»])/g,"\u00a0$1");
+  $("sheet-talk-choices").innerHTML=offre?ficheOffreHtml(offre):choixHtml!=null?choixHtml
+    :`<ol class="talk-options">${choix.map((q,i)=>`<li><button type="button" data-sheet-talk="${esc(q.cle)}"><span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${libelle(q.libelle)}</span></button></li>`).join("")}</ol>`;
+  FICHE_BULLE.offre=offre;
+  ficheOffreSync();
+  const log=$("sheet-talk-log");
+  log.scrollTop=log.scrollHeight;
+  requestAnimationFrame(()=>{ log.scrollTop=log.scrollHeight; });
+  ficheBulleGrand(FICHE_BULLE.grand);
+  // La fiche vient d'être redessinée : sa position de départ est posée avant qu'elle glisse.
+  void $("fiche-complete").offsetWidth;
+  dialog.classList.add("fc-discute");
+  return true;
+}
+// Déplier la bulle en grand (la fiche passe dessous et dépasse un peu) ou la replier : la languette et son libellé
+// (setTalkFolded, tavern-ui.js).
+function ficheBulleGrand(grand){
+  FICHE_BULLE.grand=Boolean(grand);
+  const bulle=$("sheet-talk");
+  if(typeof setTalkFolded==="function") setTalkFolded(bulle,FICHE_BULLE.grand); else bulle?.classList.toggle("is-folded",FICHE_BULLE.grand);
+}
+// L'offre d'un montant (Idan, 2026-11-26 : comme à la Taverne) : le champ au cadre doré entre les flèches du kit (1 PO), la
+// flèche du bas éteinte au plancher ; Proposer et Retour. offre : {libelle,valeur,plancher,proposer,retour,cle,cleRetour}.
+function ficheOffreHtml(o){
+  const step=(dir,label)=>`<button type="button" class="offer-step offer-step--${dir}" data-offer-step="${dir==="down"?-1:1}" aria-label="1 PO ${label}"></button>`;
+  return `<form id="sheet-offer" class="offer-contract offer-contract--une">
+    <div class="offer-amount" data-floor="${Number(o.plancher)||0}"><span class="offer-label">${esc(o.libelle||"")}</span>
+      <div class="offer-stepper">${step("down","de moins")}<label class="offer-field"><img src="assets/hud/picto-or.webp" alt=""><input id="sheet-offer-montant" type="number" inputmode="numeric" min="${Number(o.plancher)||0}" step="1" value="${Number(o.valeur)||0}" aria-label="${esc(o.libelle||"")}"><span>PO</span></label>${step("up","de plus")}</div></div>
+    <ol class="talk-options offer-actions">
+      <li><button type="submit"><span class="talk-choice">${esc(o.proposer||"")}</span></button></li>
+      <li><button type="button" data-sheet-talk="${esc(o.cleRetour||"back")}"><span class="talk-choice">${esc(o.retour||"")}</span></button></li>
+    </ol>
+  </form>`;
+}
+function ficheOffreSync(){
+  for(const box of document.querySelectorAll("#sheet-offer .offer-amount")){
+    const value=Math.max(0,Math.round(Number(box.querySelector("input").value)||0));
+    box.querySelector(".offer-step--down").disabled=value<=(Number(box.dataset.floor)||0);
+  }
+}
+// Quitter la bulle (✕, Partir, Échap, un clic à côté, un autre mercenaire, la fiche fermée) : une scène qui l'attend est
+// remise à plus tard (discussions-ui.js, laterTalk) ; sinon la bulle remonte.
+function ficheBulleQuitter(){
+  const scene=FICHE_BULLE.scene;
+  FICHE_BULLE.retour=false;
+  if(scene){
+    const quitter=FICHE_SCENES[scene]?.quitter;
+    if(quitter) quitter(); else if(typeof laterTalk==="function") laterTalk(scene);
+    if(FICHE_BULLE.scene===scene) ficheSceneFin(scene);
+    return;
+  }
+  ficheBulleFermer();
+}
+function ficheBulleFermer(){
+  FICHE_BULLE.m=null; FICHE_BULLE.choisir=null; FICHE_BULLE.scene=null; FICHE_BULLE.offre=null; FICHE_BULLE.retour=false;
+  FICHE_BULLE.ouvertePar=false; FICHE_BULLE.echangeM=null;
+  $("character-dialog")?.classList.remove("fc-discute");
+}
+// Discuter (Idan, 2026-12-06) : la bulle garde l'historique des discussions (talkLog, sur le mercenaire) ; il dit bonjour une
+// fois par jour (« Bonjour Capitaine, vous souhaitiez me parler ? » ; ses variantes : doc 93, optimisation V2). Une
+// discussion qui l'attend passe d'abord : sa scène s'ouvre directement (« Si on doit donner une réponse sur une
+// augmentation, seul le menu lié à l'augmentation apparaît ») ; sinon le menu, seulement les options possibles (« Pas de
+// bouton grisé ici ») ; Partir (ou ✕) remonte la bulle. Le volet de droite se ferme : c'est l'un ou l'autre.
+// temporaires : des lignes du moment, non gardées (une confirmation) ; choix : un autre menu que celui des questions.
+function ficheDiscussionCopie(){ return game.referenceData?.characterSheetCopy?.discussion||{}; }
+function ficheDiscussionFill(c,text,vars={}){
+  return typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fill(String(text||""),vars,isFemale(c)):String(text||"");
+}
+function ficheDiscussionDate(jour){
+  try{ const d=campaignCalendarDate(jour,game.referenceData||{}); return `${d.dayOfMonth===1?"1er":d.dayOfMonth} ${d.month}`; }catch{ return ""; }
+}
+function ficheAttentes(c){
+  return (typeof pendingTalks==="function"?pendingTalks():[]).filter(t=>t.key.endsWith(":"+c.id));
+}
+function ficheDiscuter(c,{temporaires=[],choix=null}={}){
+  if(!c) return;
+  const copy=ficheDiscussionCopie(),day=Number(game.campaign?.day)||0;
+  if(FICHE.volet){ FICHE.volet=null; renderFicheComplete(c); }
+  const attente=!choix&&ficheAttentes(c)[0];
+  if(attente&&typeof openTalk==="function"){
+    FICHE_BULLE.depuisMenu=true;
+    const ouverte=openTalk(attente.key);
+    FICHE_BULLE.depuisMenu=false;
+    if(ouverte) return;
+  }
+  if(FICHE_VIEW.ficheDiscussionBonjour(c.talkLog,day)){
+    c.talkLog=FICHE_VIEW.ficheDiscussionAjoute(c.talkLog,[{who:"merc",text:ficheDiscussionFill(c,copy.bonjour),kind:"bonjour"}],day);
+    if(typeof saveGame==="function") saveGame();
+  }
+  ficheBulle(c,{lignes:[...FICHE_VIEW.ficheDiscussionLignes(c.talkLog,ficheDiscussionDate),...temporaires],choix:choix||ficheDiscussionMenu(c),
+    choisir:cle=>ficheDiscussionChoix(c,cle)});
+}
+// Les actions possibles aujourd'hui. Défier : seulement s'il peut l'être (campaign.js, canChallenge).
+function ficheDiscussionMenu(c){
+  const copy=ficheDiscussionCopie(),state=game.campaign,actions=[];
+  const rules=state&&typeof campaignRules==="function"?campaignRules():null;
+  if(state&&c.id!==state.company.captainId){
+    const fill=t=>ficheDiscussionFill(c,t);
+    if(fichePostesLibres(c).length||ficheProfesseurs(c).length) actions.push({cle:"postes",libelle:copy.proposer_poste||"Proposer un poste"});
+    if(fichePosteTenu(c)) actions.push({cle:"renvoyer",libelle:fill(copy.renvoyer||"Le renvoyer sur le terrain")});
+    if(ficheSallesConseil(c).length) actions.push({cle:"conseil",libelle:copy.conseiller||"Lui conseiller une salle"});
+    if(ficheCorvees(c).length) actions.push({cle:"corvees",libelle:copy.corvees||"Corvées"});
+    if(ficheApprendre(c).length) actions.push({cle:"apprendre",libelle:copy.apprendre||"Apprendre"});
+    const dette=ficheDette(c);
+    if(dette) actions.push({cle:"dette",libelle:ficheDiscussionFill(c,copy.dette,{montant:fmt(dette.amount)})});
+    const cachot=ficheCachot(c);
+    if(cachot) actions.push({cle:cachot,libelle:fill(cachot==="liberer"?copy.liberer:copy.cachot)});
+  }
+  if(rules?.canChallenge&&c.id!==state.company.captainId){
+    const check=rules.canChallenge(state,c.id);
+    actions.push({cle:"defier",libelle:(typeof duelCopy==="function"&&duelCopy().button)||"Défier",ok:check.ok});
+  }
+  return FICHE_VIEW.ficheMenuDiscussion({actions,partir:copy.partir});
+}
+function ficheDiscussionChoix(c,cle){
+  const copy=ficheDiscussionCopie();
+  if(cle==="retour") return ficheDiscuter(c);
+  // Proposer un poste : les postes libres qu'il peut prendre, puis Retour.
+  if(cle==="postes") return ficheDiscuter(c,{choix:[...fichePostesLibres(c).map(p=>({cle:"poste:"+p.cle,libelle:p.libelle})),
+    ...ficheProfesseurs(c),{cle:"retour",libelle:copy.retour||"Retour"}]});
+  if(cle.startsWith("poste:")) return ficheProposerPoste(c,cle.slice(6));
+  if(cle==="renvoyer") return ficheRenvoyer(c);
+  const retour=(vers="retour")=>({cle:vers,libelle:copy.retour||"Retour"});
+  const sous=(liste,vers)=>ficheDiscuter(c,{choix:[...liste.map(x=>({cle:x.cle,libelle:x.libelle})),retour(vers)]});
+  // Professeur d'un sort (dans « Proposer un poste ») : il enseigne à un élève de l'École le sort qu'il connaît.
+  if(cle.startsWith("professeur:")) return ficheAction(c,()=>offerStudyTeacher(cle.slice(11),c.id));
+  // Lui conseiller une salle : les bâtiments, puis leurs salles.
+  if(cle==="conseil") return sous(ficheSallesConseil(c).map(g=>({cle:"conseil:"+g.cle,libelle:g.libelle})));
+  if(cle.startsWith("conseil:")) return sous((ficheSallesConseil(c).find(g=>g.cle===cle.slice(8))?.salles||[]),"conseil");
+  if(cle.startsWith("salle:")) return ficheConseiller(c,cle.slice(6));
+  // Corvées : la Cabane, la mine, le Palais, ou l'en retirer (lumber-ui.js : sa réponse tombe dans la bulle).
+  if(cle==="corvees") return sous(ficheCorvees(c));
+  if(cle.startsWith("corvee:")) return ficheAction(c,()=>sendCampWorker(c.id,cle.slice(7)));
+  if(cle.startsWith("corvee-retirer:")) return ficheAction(c,()=>withdrawCampWorker(c.id,cle.slice(15)));
+  // Apprendre : un sort (le manuel de l'Intendance), un port d'armure, l'empoisonnement, sa monture ; ou arrêter.
+  if(cle==="apprendre") return sous(ficheApprendre(c));
+  if(cle==="apprendre-sort") return sous(ficheSorts(c),"apprendre");
+  if(cle.startsWith("sort:")) return ficheAction(c,()=>offerSpellStudy(c.id,cle.slice(5)));
+  if(cle.startsWith("perfectionner:")) return ficheAction(c,()=>perfectSpell(c.id,cle.slice(14)));
+  if(cle.startsWith("aptitude:")) return ficheAction(c,()=>offerArmorStudy(c.id,cle.slice(9)));
+  if(cle.startsWith("apprivoiser:")) return ficheAction(c,()=>startTaming(cle.slice(12)));
+  if(cle==="arreter"){
+    const e=ficheEtude(c);
+    if(!e) return ficheDiscuter(c);
+    if(!e.question) return ficheAction(c,e.arreter);
+    return ficheDiscuter(c,{temporaires:[{who:"note",text:e.question}],
+      choix:[{cle:"arreter-oui",libelle:ficheDiscussionFill(c,copy.faire_sortir)},retour("apprendre")]});
+  }
+  if(cle==="arreter-oui"){ const e=ficheEtude(c); return e?ficheAction(c,e.arreter):ficheDiscuter(c); }
+  // Sa dette, le cachot (debts-ui.js, dungeon-ui.js) : ce qu'ils écrivent au journal s'écrit dans la bulle.
+  if(cle==="dette") return ficheAction(c,()=>repayDebt(c.id));
+  if(cle==="cachot") return ficheAction(c,()=>jailMember(c.id));
+  if(cle==="liberer") return ficheAction(c,()=>releaseMember(c.id));
+  // Défier : la confirmation dans la bulle (duel-dialogue.json, confirm), puis l'arène.
+  if(cle==="defier"){
+    const duel=typeof duelCopy==="function"?duelCopy():{};
+    return ficheDiscuter(c,{temporaires:[{who:"note",text:ficheDiscussionFill(c,duel.confirm,{nom:c.name})}],
+      choix:[{cle:"defier-oui",libelle:duel.button||"Défier"},{cle:"retour",libelle:copy.retour||"Retour"}]});
+  }
+  if(cle==="defier-oui"&&typeof startCaptainDuel==="function"){
+    ficheBulleFermer();
+    if(startCaptainDuel(c.id)) $("character-dialog")?.close?.();
+  }
+}
+
+// ---- Les scènes qui l'attendent, dans la bulle ----
+// Idan, 2026-12-06 : « C'est important que ça s'affiche avec la fiche complète, ça permet au joueur de voir qui est qui ».
+// L'augmentation (salary-review-ui.js) et la désertion (desertion-ui.js) se jouent sur sa fiche, d'où qu'elles s'ouvrent :
+// le matin, le picto Discussions, ou Discuter. Chaque scène donne sa vue ({m,lignes,choix,offre}) et reçoit le choix ; ✕,
+// Échap, un clic à côté la remettent à plus tard (laterTalk). Réglée, ses répliques rejoignent l'historique de la bulle.
+const FICHE_SCENES={
+  salary:{vue:()=>typeof salaryBubble==="function"?salaryBubble():null,choisir:(cle,montant)=>salaryTalkChoice(cle,montant)},
+  desertion:{vue:()=>typeof desertionBubble==="function"?desertionBubble():null,choisir:cle=>desertionChoice(cle,game.desertionScene?.id)},
+  // La promotion au poste de lieutenant (lieutenant-ui.js), lancée depuis « Proposer un poste » : il accepte et renégocie
+  // son salaire ; quitter, c'est partir (lieutenantTalkChoice("leave")).
+  lieutenant:{vue:()=>typeof lieutenantBubble==="function"?lieutenantBubble():null,
+    choisir:(cle,montant)=>cle==="offer"?lieutenantOffer(montant):lieutenantTalkChoice(cle),quitter:()=>lieutenantTalkChoice("leave")},
+  // Les échanges (ficheEchange) : la fenêtre des échanges recopiée ; ses boutons gardent leurs actions.
+  echange:{vue:()=>ficheEchangeVue(),choisir:()=>{},quitter:()=>ficheEchangeFin()}
+};
+function ficheSceneActive(kind){ return Boolean(FICHE_BULLE.scene&&(!kind||FICHE_BULLE.scene===kind)); }
+// Ouvrir la scène kind sur la fiche complète de m ; false sans la fiche complète (la scène garde alors sa fenêtre).
+function ficheScene(m,kind){
+  const dialog=$("character-dialog");
+  if(!m||!FICHE_SCENES[kind]||!dialog||!ficheData()||typeof showCharacter!=="function") return false;
+  // La fiche ouverte pour la scène se referme avec elle (on revient là où l'on était).
+  const ouvertePar=!dialog.open||Boolean(FICHE_BULLE.ouvertePar&&FICHE_BULLE.scene);
+  if(!dialog.open||game.sheetCharacter!==m) showCharacter(m);
+  if(!dialog.classList.contains("fc-on")) return false;
+  FICHE_BULLE.scene=kind;
+  // Lancée depuis le menu Discuter : réglée, la bulle y revient (FICHE_BULLE.retour, lu par ficheSceneFin).
+  const retour=Boolean(FICHE_BULLE.depuisMenu);
+  if(FICHE.volet){ FICHE.volet=null; renderFicheComplete(m); }
+  ficheSceneRendre();
+  FICHE_BULLE.retour=retour;
+  FICHE_BULLE.ouvertePar=ouvertePar;
+  return true;
+}
+function ficheSceneRendre(){
+  const kind=FICHE_BULLE.scene,v=kind?FICHE_SCENES[kind].vue():null;
+  if(!v?.m) return;
+  ficheBulle(v.m,{lignes:[...FICHE_VIEW.ficheDiscussionLignes(v.m.talkLog,ficheDiscussionDate),...v.lignes],choix:v.choix||[],offre:v.offre,
+    choixHtml:v.choixHtml??null,choisir:(cle,montant)=>FICHE_SCENES[kind].choisir(cle,montant)});
+  FICHE_BULLE.scene=kind;
+}
+// La scène se ferme : réglée (regle), ses répliques rejoignent l'historique ; la bulle remonte.
+function ficheSceneFin(kind,m=null,lignes=[],regle=false){
+  if(FICHE_BULLE.scene!==kind) return;
+  const retour=FICHE_BULLE.retour,ouvertePar=FICHE_BULLE.ouvertePar;
+  if(m&&regle&&lignes.length) ficheHistoriqueAjoute(m,lignes);
+  ficheBulleFermer();
+  if(retour&&m&&game.campaign?.company.roster.includes(m)) ficheDiscuter(m);
+  else if(ouvertePar) $("character-dialog")?.close?.();
+}
+
+// ---- Les échanges, dans la bulle ----
+// Idan, 2026-12-06 : « Cette bulle va tomber souvent : quand on donne une arme à un mercenaire qu'il ne veut pas par
+// exemple » ; « C'est important que ça s'affiche avec la fiche complète ». Ses réponses (un objet donné, retiré ou refusé, un
+// poste, un apprentissage, une corvée, le cachot, la relance : Intimider, Convaincre, Défier) s'écrivent dans la fenêtre des
+// échanges (#deal-talk-dialog, deal-ui.js et les autres écrans) ; ficheEchange(m) la montre dans la bulle de sa fiche : ses
+// répliques et ses boutons y sont recopiés, et suivent la fenêtre tant que l'échange dure (ficheEchangeSuivre). Partir, ✕
+// ou Échap le terminent (ficheEchangeFin) : il rejoint l'historique. false sans la fiche complète : la fenêtre s'ouvre.
+function ficheEchange(m){
+  if(!m||!game.campaign?.company.roster.includes(m)) return false;
+  const avant=FICHE_BULLE.echangeM;
+  FICHE_BULLE.echangeM=m;
+  if(ficheScene(m,"echange")) return true;
+  FICHE_BULLE.echangeM=avant;
+  return false;
+}
+function ficheEchangeVue(){
+  const m=FICHE_BULLE.echangeM;
+  return m?{m,lignes:ficheLignesRecopiees($("deal-talk-log"),m),choixHtml:ficheChoixRecopies($("deal-talk-choices"))}:null;
+}
+function ficheEchangeFin(){
+  if(!ficheSceneActive("echange")) return;
+  const m=FICHE_BULLE.echangeM;
+  ficheSceneFin("echange",m,ficheLignesRecopiees($("deal-talk-log"),m),true);
+}
+// Les répliques de la fenêtre : « Vous », lui, un autre (l'intendant qui appuie : ses initiales), le récit.
+function ficheLignesRecopiees(log,m){
+  const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(m):"";
+  return [...(log?.children||[])].map(el=>{
+    const text=(el.querySelector?.("span")?.textContent??el.textContent??"").trim().replace(/^«\s*/,"").replace(/\s*»$/,"");
+    if(el.classList?.contains("talk-note")) return {who:"note",text:(el.textContent||"").trim()};
+    if(!el.classList?.contains("talk-say")) return null;
+    const who=el.classList.contains("talk-say--you")?"you":"merc",nom=(el.querySelector("b")?.textContent||"").trim();
+    return who==="merc"&&nom&&nom!==prenom?{who,text,name:nom,face:"autre"}:{who,text};
+  }).filter(l=>l&&l.text);
+}
+// Ses boutons, tels quels (leurs data-* gardent leur action) ; pas de bouton grisé dans la bulle (« Simplement les options »).
+function ficheChoixRecopies(box){
+  const boutons=[...(box?.querySelectorAll?.("button")||[])].filter(b=>!b.disabled&&b.type!=="submit");
+  return `<ol class="talk-options">${boutons.map((b,i)=>{
+    const attrs=[...b.attributes].filter(a=>a.name.startsWith("data-")).map(a=>` ${a.name}="${esc(a.value)}"`).join("");
+    return `<li><button type="button"${attrs}><span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${esc(b.textContent.trim())}</span></button></li>`;
+  }).join("")}</ol>`;
+}
+// La fenêtre change (une relance, le cachot…) : la bulle suit, une fois par tour.
+let ficheEchangeAttente=false;
+function ficheEchangeSuivre(){
+  if(ficheEchangeAttente||!ficheSceneActive("echange")) return;
+  ficheEchangeAttente=true;
+  queueMicrotask(()=>{ ficheEchangeAttente=false; if(ficheSceneActive("echange")) ficheSceneRendre(); });
+}
+// Ses répliques gardées dans l'historique de la bulle (qui parle, ce qu'il dit, et un autre que lui : name, face).
+function ficheHistoriqueAjoute(m,lignes){
+  m.talkLog=FICHE_VIEW.ficheDiscussionAjoute(m.talkLog,lignes.map(l=>({who:l.who,text:l.text,...(l.name?{name:l.name}:{}),...(l.face?{face:l.face}:{})})),
+    Number(game.campaign?.day)||0);
+  if(typeof saveGame==="function") saveGame();
+}
+
+// ---- Discuter : une action du jeu, lancée depuis la bulle ----
+// Elle passe par la fonction de l'écran du jeu (la même règle, les mêmes textes). Si elle répond dans la fenêtre des échanges
+// (il accepte, il refuse, la relance), l'échange tombe dans la bulle (ficheEchange) et revient au menu une fois réglé ; ce
+// qu'elle écrit au journal s'écrit aussi dans la bulle, et dans l'historique de ses discussions.
+function ficheAction(c,agir){
+  const avant=game.tavernLog?.[0];
+  FICHE_BULLE.depuisMenu=true;
+  try{ agir(); }finally{ FICHE_BULLE.depuisMenu=false; }
+  if(ficheSceneActive()) return;
+  const notes=[];
+  for(const e of game.tavernLog||[]){ if(e===avant) break; notes.push(e.message); }
+  if(notes.length) ficheHistoriqueAjoute(c,notes.reverse().map(text=>({who:"note",text})));
+  if(game.campaign?.company.roster.includes(c)&&$("character-dialog")?.open) ficheDiscuter(c);
+}
+const ficheFill=(c,text,vars={})=>ficheDiscussionFill(c,text,vars);
+// Lui conseiller une salle (Idan, 2026-12-06 : « toutes » les salles) : par bâtiment, les salles où il peut aller.
+function ficheSallesConseil(c){
+  const state=game.campaign,rules=state&&typeof campaignRules==="function"?campaignRules():null;
+  if(!rules?.adviseTraining||c.id===state.company.captainId) return [];
+  const groupes=new Map();
+  for(const room of rules.trainingRooms(state)){
+    // Une salle réservée à d'autres (les ailes des animaux), ou qui n'entraîne rien : pas de conseil.
+    if(room.only&&!room.only.has(c.id)||!room.trains&&!room.school) continue;
+    const b=room.building||room.code;
+    if(!groupes.has(b)) groupes.set(b,{cle:b,libelle:rules.campBuildingRow?.(b)?.nom||room.name,salles:[]});
+    groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:room.trains&&room.label!==room.trains?`${room.label} · ${room.trains}`:room.label||room.name});
+  }
+  return [...groupes.values()];
+}
+function ficheConseiller(c,code){
+  const copy=ficheDiscussionCopie(),state=game.campaign,result=campaignRules().adviseTraining(state,c.id,code);
+  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }
+  const salle=result.room.label||result.room.name;
+  ficheHistoriqueAjoute(c,[{who:"you",text:ficheFill(c,copy.conseil_dit,{salle})},
+    {who:"note",text:ficheFill(c,result.ignored?copy.conseil_ignore:copy.conseil_suivi,{chance:fmt(result.chance)})}]);
+  if(typeof saveGame==="function") saveGame();
+  ficheDiscuter(c);
+}
+// Corvées (lumber-ui.js, CAMP_WORKS) : là où on peut l'envoyer ; ou l'en retirer.
+function ficheCorvees(c){
+  const state=game.campaign,copy=ficheDiscussionCopie();
+  if(!state||typeof CAMP_WORKS==="undefined"||typeof campWorkRules!=="function") return [];
+  const out=[];
+  for(const course of Object.keys(CAMP_WORKS)){
+    const rules=campWorkRules(course);
+    if(!rules) continue;
+    if(rules.entriesOf(state).some(e=>e.id===c.id)) out.unshift({cle:"corvee-retirer:"+course,libelle:copy.corvee_retirer||"L’en retirer"});
+    else if(rules.canSend(state,c).ok) out.push({cle:"corvee:"+course,libelle:copy["corvee_"+course]||course});
+  }
+  return out;
+}
+// Apprendre : un sort (un manuel de l'Intendance qu'il peut apprendre ou perfectionner), un port d'armure,
+// l'empoisonnement, apprivoiser sa monture ; s'il apprend déjà : arrêter son apprentissage.
+function ficheSorts(c){
+  const state=game.campaign,copy=ficheDiscussionCopie(),rules=campaignRules().spellStudy;
+  if(!rules||typeof manualRules!=="function") return [];
+  const vus=new Set(),out=[];
+  for(const item of state.company.stock||[]){
+    const spell=manualRules().spellOf(item);
+    if(!spell||vus.has(spell.code)) continue;
+    const connu=(c.spells||[]).some(x=>x.code===spell.code);
+    if(connu?rules.canPerfect(state,c,item).ok:rules.canStudy(state,c,item).ok){
+      vus.add(spell.code);
+      out.push(connu?{cle:"perfectionner:"+item.id,libelle:ficheFill(c,copy.perfectionner,{sort:spell.nom})}:{cle:"sort:"+item.id,libelle:spell.nom});
+    }
+  }
+  return out;
+}
+function ficheEtude(c){
+  const state=game.campaign,rules=campaignRules();
+  const spell=rules.spellStudy?.studyOf(state,c.id);
+  if(spell&&spell.kind!=="perfect") return {question:rules.spellStudy.isPlanned(spell)?null:spellStudyStopQuestion(spell,c),arreter:()=>stopSpellStudy(spell.id,{confirme:true})};
+  for(const course of ["armor","poison"]){
+    const r=typeof APTITUDE_STUDIES!=="undefined"?APTITUDE_STUDIES[course].rules():null,study=r?.studyOf(state,c.id);
+    if(study) return {question:r.isPlanned(study)?null:aptitudeStopQuestion(study,c,course),arreter:()=>stopArmorStudy(study.id,course,{confirme:true})};
+  }
+  const taming=rules.tamingRules?.tamingOf(state,c.id);
+  if(taming) return {question:null,arreter:()=>stopTaming(taming.id)};
+  return null;
+}
+function ficheApprendre(c){
+  const state=game.campaign,copy=ficheDiscussionCopie(),rules=state&&typeof campaignRules==="function"?campaignRules():null;
+  if(!rules) return [];
+  const out=[];
+  if(ficheEtude(c)) out.push({cle:"arreter",libelle:copy.arreter||"Arrêter son apprentissage"});
+  if(ficheSorts(c).length) out.push({cle:"apprendre-sort",libelle:copy.apprendre_sort||"Un sort"});
+  for(const course of ["armor","poison"]){
+    const r=typeof APTITUDE_STUDIES!=="undefined"?APTITUDE_STUDIES[course].rules():null;
+    if(r&&r.canStudy(state,c).ok) out.push({cle:"aptitude:"+course,libelle:copy["apprendre_"+course]||course});
+  }
+  const taming=rules.tamingRules;
+  if(taming&&typeof startTaming==="function") for(const item of taming.untamed(c)) if(taming.canTame(state,c,item.id).ok)
+    out.push({cle:"apprivoiser:"+item.id,libelle:ficheFill(c,copy.apprendre_monture,{monture:typeof mountName==="function"?mountName(item):item.name})});
+  return out;
+}
+// Professeur d'un sort (spell-study-ui.js) : les élèves de l'École qui apprennent un sort qu'il connaît.
+function ficheProfesseurs(c){
+  const state=game.campaign,copy=ficheDiscussionCopie(),rules=state&&typeof campaignRules==="function"?campaignRules().spellStudy:null;
+  if(!rules||typeof offerStudyTeacher!=="function") return [];
+  return rules.studiesOf(state).filter(study=>study.kind!=="perfect"&&study.studentId!==c.id&&rules.canTeach(state,study,c).ok).map(study=>{
+    const eleve=state.company.roster.find(x=>x.id===study.studentId);
+    return {cle:"professeur:"+study.id,libelle:ficheFill(c,copy.professeur,{sort:study.spellName,eleve:eleve?MercenairesRecruitDialogue.firstName(eleve):""})};
+  });
+}
+// Sa dette (debts-ui.js) : si la compagnie lui doit de l'argent et peut le rembourser.
+function ficheDette(c){
+  const state=game.campaign,rules=typeof debtRules==="function"?debtRules():null;
+  if(!rules||typeof repayDebt!=="function") return null;
+  const entry=rules.list(state).find(e=>String(e.id)===String(c.id));
+  return entry&&rules.canRepay(state,entry.id).ok?entry:null;
+}
+// Le cachot (dungeon-ui.js) : l'y envoyer, ou le libérer.
+function ficheCachot(c){
+  const state=game.campaign,rules=typeof dungeonRules==="function"?dungeonRules():null;
+  if(!rules||typeof jailMember!=="function") return null;
+  if(c.dungeon) return "liberer";
+  return rules.canJail(state,c).ok?"cachot":null;
+}
+
+// ---- Discuter : les postes ----
+// Idan, 2026-12-06 : « On fait un menu proposer un poste, puis ça doit lister tous les postes disponibles et un bouton
+// retour ». Chaque poste : sa règle (canOffer, offer, recall : steward.js, medic.js, school-director.js pour le directeur et
+// les maîtres de camp-posts.js ; lieutenants.js pour le lieutenant), ses textes (la proposition, sa réponse, l'issue), qui le
+// tient. Un poste est libre quand personne ne le tient (Cruxor, l'ancien intendant, laisse sa place).
+function fichePostes(){
+  const L=ficheDiscussionCopie().postes||{},list=[];
+  if(typeof lieutenantRules==="function") list.push({cle:"lieutenant",libelle:L.lieutenant||"Lieutenant",lieutenant:true});
+  if(typeof stewardRules==="function") list.push({cle:"steward",libelle:L.steward||"Intendant",regles:()=>stewardRules(),
+    copie:()=>stewardCopy(),titulaire:s=>stewardRules().stewardOf(s),fill:stewardFill,graine:"offer"});
+  if(typeof medicRules==="function") list.push({cle:"medic",libelle:L.medic||"Médecin",regles:()=>medicRules(),
+    copie:()=>medicCopy(),titulaire:s=>medicRules().medicOf(s),fill:medicFill,graine:"medic-offer"});
+  if(typeof schoolDirectorRules==="function"&&typeof MercenairesCampPosts!=="undefined")
+    for(const P of MercenairesCampPosts.POSTS) list.push({cle:P.key,libelle:L[P.key]||P.noun,regles:()=>schoolDirectorRules(P.key),
+      copie:()=>campPostCopy(P.key),titulaire:s=>MercenairesCampPosts.holderOf(s,P),fill:directorFill,graine:P.key+"-offer"});
+  return list;
+}
+function fichePostesLibres(c){
+  const state=game.campaign;
+  if(!state) return [];
+  return fichePostes().filter(p=>{
+    if(p.lieutenant){ const r=lieutenantRules(); return !r.blocker(state)&&r.candidates(state).some(x=>x.id===c.id); }
+    return !p.titulaire(state)&&p.regles().canOffer(state,c).ok;
+  });
+}
+// Le poste du camp qu'il tient (pas le lieutenant), ou null.
+function fichePosteTenu(c){
+  const state=game.campaign;
+  return state?fichePostes().find(p=>!p.lieutenant&&p.titulaire(state)?.id===c.id)||null:null;
+}
+// Il accepte toujours (Idan, 2026-12-01) : notre proposition, sa réponse, l'issue ; l'ancien intendant fait ses adieux.
+// Le lieutenant : la scène de la promotion, avec la négociation du salaire (FICHE_SCENES.lieutenant).
+function ficheProposerPoste(c,cle){
+  const state=game.campaign,p=fichePostesLibres(c).find(x=>x.cle===cle);
+  if(!p) return ficheDiscuter(c);
+  if(p.lieutenant){
+    FICHE_BULLE.depuisMenu=true;
+    openLieutenantTalk(c.id);
+    FICHE_BULLE.depuisMenu=false;
+    return;
+  }
+  const result=p.regles().offer(state,c.id);
+  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }
+  const copy=p.copie().offer||{},day=state.day;
+  const lignes=[{who:"you",text:copy.proposal||""},
+    {who:"merc",text:p.fill(variantPhrase(copy.accepted||[],`${c.id}|${day}|${p.graine}`),c)},
+    {who:"note",text:p.fill(copy.outcome_accepted,c,{affinite:postAffinityText(result.affinityDelta)})}];
+  if(result.oldRetired&&typeof oldStewardCopy==="function"){
+    const old=oldStewardCopy(),nom=old.nom||"Cruxor Limortel";
+    if(typeof tavernLog==="function") tavernLog(`${nom} part à la retraite.`,"info");
+    lignes.push({who:"merc",name:nom,face:"cruxor",text:stewardFill(variantPhrase(old.talk?.farewell||[],`${day}|farewell`),c,
+      {intendant:MercenairesRecruitDialogue.firstName(c)})});
+  }
+  ficheHistoriqueAjoute(c,lignes);
+  if(typeof renderGame==="function") renderGame();
+  ficheDiscuter(c);
+}
+// Le renvoyer sur le terrain : il quitte son poste (toujours ; son affinité baisse) ; l'issue, aussi au journal.
+function ficheRenvoyer(c){
+  const state=game.campaign,p=fichePosteTenu(c);
+  if(!p) return ficheDiscuter(c);
+  const result=p.regles().recall(state);
+  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"info"); return ficheDiscuter(c); }
+  const issue=p.fill(p.copie().recall?.outcome||"",c,{affinite:postAffinityText(result.affinityDelta)});
+  if(typeof tavernLog==="function") tavernLog(issue,"info");
+  ficheHistoriqueAjoute(c,[{who:"note",text:issue}]);
+  if(typeof renderGame==="function") renderGame();
+  ficheDiscuter(c);
+}
+function ficheBulleClic(event){
+  if(event.target.closest?.(".conv-fold")) return ficheBulleGrand(!FICHE_BULLE.grand);
+  const step=event.target.closest?.("#sheet-offer [data-offer-step]");
+  if(step){
+    if(!step.disabled){
+      const box=step.closest(".offer-amount"),input=box.querySelector("input"),floor=Number(box.dataset.floor)||0;
+      input.value=Math.max(floor,Math.round(Number(input.value)||0)+Number(step.dataset.offerStep));
+      ficheOffreSync();
+    }
+    return;
+  }
+  const q=event.target.closest?.("[data-sheet-talk]");
+  if(!q) return;
+  if(q.dataset.sheetTalk==="partir") return ficheBulleQuitter();
+  FICHE_BULLE.choisir?.(q.dataset.sheetTalk);
+}
+function ficheOffreProposer(event){
+  if(event.target?.id!=="sheet-offer") return;
+  event.preventDefault();
+  FICHE_BULLE.choisir?.(FICHE_BULLE.offre?.cle||"offer",Math.max(0,Math.round(Number($("sheet-offer-montant")?.value)||0)));
 }
 if(typeof document!=="undefined"){
-  const brancher=()=>document.getElementById("fiche-complete")?.addEventListener("click",ficheClic);
+  const brancher=()=>{
+    document.getElementById("fiche-complete")?.addEventListener("click",ficheClic);
+    document.getElementById("sheet-talk")?.addEventListener("click",ficheBulleClic);
+    document.getElementById("sheet-talk")?.addEventListener("submit",ficheOffreProposer);
+    document.getElementById("sheet-talk")?.addEventListener("input",ficheOffreSync);
+    // Échap remonte d'abord la bulle, puis ferme le volet ouvert, puis la fiche.
+    const dialog=document.getElementById("character-dialog");
+    dialog?.addEventListener("cancel",event=>{
+      if(!event.currentTarget.classList.contains("fc-on")) return;
+      if(ficheBulleOuverte()){ event.preventDefault(); return ficheBulleQuitter(); }
+      if(!FICHE.volet) return;
+      event.preventDefault(); FICHE.volet=null; renderFicheComplete(game.sheetCharacter);
+    });
+    // La fiche fermée : la bulle aussi (une scène est remise à plus tard). L'événement arrive après coup : si la fiche s'est
+    // rouverte entre-temps (une scène qui l'attend, sur une autre fiche), on n'y touche pas.
+    dialog?.addEventListener("close",()=>{ if(!dialog.open&&ficheBulleOuverte()) ficheBulleQuitter(); });
+    // La fenêtre des échanges, suivie par la bulle (ficheEchange).
+    if(typeof MutationObserver!=="undefined") for(const id of ["deal-talk-log","deal-talk-choices"]){
+      const box=document.getElementById(id);
+      if(box) new MutationObserver(ficheEchangeSuivre).observe(box,{childList:true,subtree:true,characterData:true});
+    }
+  };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",brancher); else brancher();
 }

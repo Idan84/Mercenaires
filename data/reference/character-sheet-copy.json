@@ -63,37 +63,44 @@
     {
       "nom": "Érudit",
       "homme": "érudit",
-      "femme": "érudite"
+      "femme": "érudite",
+      "gravure": "media/pictos/origines/erudit.png"
     },
     {
-      "nom": "Paysan / Ouvrier",
-      "homme": "paysan ou ouvrier",
-      "femme": "paysanne ou ouvrière"
+      "nom": "Ouvrier",
+      "homme": "ouvrier",
+      "femme": "ouvrière",
+      "gravure": "media/pictos/origines/ouvrier.png"
     },
     {
       "nom": "Soldat / Guerrier / Combattant",
       "homme": "guerrier",
-      "femme": "guerrière"
+      "femme": "guerrière",
+      "gravure": "media/pictos/origines/guerrier.png"
     },
     {
       "nom": "Esclave",
       "homme": "esclave",
-      "femme": "esclave"
+      "femme": "esclave",
+      "gravure": "media/pictos/origines/esclave.png"
     },
     {
       "nom": "Commerçant",
       "homme": "commerçant",
-      "femme": "commerçante"
+      "femme": "commerçante",
+      "gravure": "media/pictos/origines/commercant.png"
     },
     {
       "nom": "Hors-la-loi",
       "homme": "hors-la-loi",
-      "femme": "hors-la-loi"
+      "femme": "hors-la-loi",
+      "gravure": "media/pictos/origines/hors-la-loi.png"
     },
     {
       "nom": "Noble",
       "homme": "noble",
-      "femme": "noble"
+      "femme": "noble",
+      "gravure": "media/pictos/origines/noble.png"
     }
   ],
   "stats": [
@@ -290,7 +297,7 @@
     "animal": "Compagnon animal"
   },
   "history": {
-    "description": "Onglet Historique de la fiche (Idan, 2026-10-24) : compteurs cumulés et journal. {n}, {jours} : nombres ; {recu}, {cede} : objets ; {masculin|féminin}.",
+    "description": "Onglet Historique de la fiche (Idan, 2026-10-24) : compteurs cumulés et journal. {n}, {jours} : nombres ; {recu}, {cede} : objets ; {masculin|féminin}. Faits marquants de l’onglet Bio (Idan, 2026-12-05) : near_death (sans parler du jet de mort), boss ({nom} : le chef abattu), grave_wound et mission_sanglante (tirés des retours de mission).",
     "counters": [
       {
         "key": "days",
@@ -524,9 +531,43 @@
       "usurer": "Tombe sous les coups des voleurs de l’usurier.",
       "usurer_fight": {
         "won": "Disperse les voleurs de l’usurier : plus de dette, mais plus de crédit."
-      }
+      },
+      "near_death": {
+        "mortelle": "Survit à une attaque qui aurait tué n’importe qui.",
+        "grave": "Survit à une grave blessure."
+      },
+      "boss": "Abat {nom}, le chef du camp.",
+      "grave_wound": "Longue convalescence : {jours}.",
+      "mission_sanglante": "Sa mission la plus sanglante : {n}."
     },
-    "empty": "Rien à raconter pour l’instant."
+    "empty": "Rien à raconter pour l’instant.",
+    "register": {
+      "description": "L'onglet Bio de la fiche complète, page « États de service » (Idan, 2026-12-05 : « registre de compagnie à double page ») : quatre chiffres, au singulier (un) ou au pluriel (plusieurs), {masculin|féminin} ; une recrue (aucune mission) n'a que sa ligne d'arrivée ({date} : « 12 Soldehaut », « 1er Brumecendre »).",
+      "counters": [
+        {
+          "key": "days",
+          "un": "Jour de service",
+          "plusieurs": "Jours de service"
+        },
+        {
+          "key": "missions",
+          "un": "Mission",
+          "plusieurs": "Missions"
+        },
+        {
+          "key": "knockouts",
+          "un": "Adversaire abattu",
+          "plusieurs": "Adversaires abattus"
+        },
+        {
+          "key": "timesWounded",
+          "un": "Mission terminée {blessé|blessée}",
+          "plusieurs": "Missions terminées {blessé|blessée}"
+        }
+      ],
+      "joined": "A rejoint la compagnie le {date}.",
+      "founded": "A pris la tête de la compagnie le {date}."
+    }
   },
   "skills_usage": {
     "Lames longues": "Toucher et blesser avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
@@ -660,5 +701,46 @@
         }
       ]
     ]
+  },
+  "discussion": {
+    "description": "Le bouton Discuter de la fiche complète (Idan, 2026-12-06) : la bulle du recrutement descend, la fiche se décale à gauche ; le menu, ce sont les questions du bas de la bulle, rangées en menus et sous-menus (l'arbre validé par Idan : doc 15). Une discussion qui l'attend s'ouvre d'abord ; sinon les actions possibles, sans bouton grisé. La bulle garde l'historique ; bonjour : sa première réplique, une fois par jour (V1 : une phrase générale ; doc 93, optimisation V2). {Le|La}, {il|elle} : accordés au mercenaire. conseil_* : le conseil d'une salle d'entraînement ({salle}, {chance}).",
+    "bonjour": "Bonjour Capitaine, vous souhaitiez me parler ?",
+    "retour": "Retour",
+    "proposer_poste": "Proposer un poste",
+    "renvoyer": "{Le|La} renvoyer sur le terrain",
+    "postes": {
+      "lieutenant": "Lieutenant",
+      "steward": "Intendant",
+      "medic": "Médecin",
+      "director": "Directeur de l’École",
+      "doctore": "Doctore",
+      "veteran": "Vétéran",
+      "bladeMaster": "Maître des lames",
+      "alchemist": "Alchimiste",
+      "pleasureMaster": "Maître des plaisirs",
+      "trainer": "Dresseur"
+    },
+    "conseiller": "Lui conseiller une salle",
+    "conseil_dit": "{salle} : vous devriez aller vous y entraîner.",
+    "conseil_suivi": "Chaque matin, {chance} % de chances qu’{il|elle} y aille.",
+    "conseil_ignore": "{Il|Elle} n’en tiendra pas compte.",
+    "corvees": "Corvées",
+    "corvee_lumber": "Bûcheronner",
+    "corvee_mine": "La mine",
+    "corvee_palace": "Le Palais des plaisirs",
+    "corvee_retirer": "L’en retirer",
+    "apprendre": "Apprendre",
+    "apprendre_sort": "Un sort",
+    "apprendre_armor": "Un port d’armure",
+    "apprendre_poison": "L’empoisonnement",
+    "apprendre_monture": "Apprivoiser {monture}",
+    "perfectionner": "Perfectionner {sort}",
+    "arreter": "Arrêter son apprentissage",
+    "faire_sortir": "{Le|La} faire sortir",
+    "dette": "Rembourser sa dette ({montant} PO)",
+    "cachot": "L’envoyer au cachot",
+    "liberer": "{Le|La} libérer du cachot",
+    "professeur": "Professeur : {sort} ({eleve})",
+    "partir": "Partir"
   }
 }

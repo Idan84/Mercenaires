@@ -66,7 +66,8 @@ function openMedicAnswer(m,result){
     <p class="talk-say talk-say--merc"><b>${esc(first)}</b><span>« ${esc(medicFill(reply,m))} »</span></p>
     <p class="talk-note">${esc(medicFill(copy.outcome_accepted,m,{affinite:postAffinityText(result.affinityDelta)}))}</p>`;
   $("deal-talk-choices").innerHTML=`<ol class="talk-options"><li><button type="button" data-deal-leave>Partir</button></li></ol>`;
-  $("deal-talk-dialog").showModal();
+  // Dans la bulle de sa fiche complète (full-sheet-ui.js, ficheEchange), sinon la fenêtre des échanges.
+  if(!(typeof ficheEchange==="function"&&ficheEchange(m))) $("deal-talk-dialog").showModal();
 }
 
 function offerMedicPost(id){

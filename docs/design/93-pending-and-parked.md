@@ -89,6 +89,9 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
   ([doc 20](/design/#doc=20-mercenary-tags.md)), ou selon son niveau de réputation
   ([doc 09](/design/#doc=09-reputation-renown-and-salaries.md)). À décider : quels tags, quels paliers de réputation, sur
   quelles fiches, et les ornements eux-mêmes.
+- **Un alignement qui évolue** (Idan, 2026-12-05 : « L'alignement et son petit schéma va là. ( A terme, je voudrais qu'il
+  évolue...) ») : aujourd'hui fixé à la génération ; plus tard, il bougerait selon ce que vit le mercenaire. À décider :
+  ce qui le fait bouger, et de combien ([doc 15](/design/#doc=15-biographies-and-narrative-tags.md), l'onglet Bio).
 - **Trois avatars par mercenaire selon sa réputation** (Idan, 2026-12-05 : « faire 3 avatars par mercenaire qui est servi
   en fonction de son nombre d'étoiles. Une version moins fort quand il est bronze. Et une version gold quand il est à 10
   étoiles ou plus... Mais vu les 3000 avatars à faire ça va être long....on garde l'idée pour plus tard ») : le même
@@ -102,6 +105,15 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
 - **Équilibrage** en général (Idan, 2026-10-03 ; section 3).
 - **Passe sur le texte de l'interface** : retirer tout ce qui est évident, pour l'immersion (Idan, 2026-10-30 : « on va
   virer du texte un peu partout »).
+
+## 2 bis — Optimisation V2 : la qualité des textes
+
+- **Le bonjour de Discuter qui varie** (Idan, 2026-12-06) : en V1, une phrase générale, « Bonjour Capitaine, vous
+  souhaitiez me parler ? ». Plus tard, elle variera selon son **affinité** avec le capitaine et sa **culture** (« L'ogre
+  aura tendance à dire Whaaa alors que l'Elfe : Bien le bonjour »), et selon **la manière de nommer le capitaine** : son
+  prénom quand l'amitié est forte, « Capitaine » et son nom, ou son prénom et son nom
+  ([doc 15](/design/#doc=15-biographies-and-narrative-tags.md), Discuter). À décider : les paliers d'affinité, les
+  cultures qui ont leur façon de parler, et les phrases.
 
 ## 3 — À surveiller en jouant
 

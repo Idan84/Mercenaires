@@ -1688,7 +1688,7 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    plus foncée et moins floue qui part des coins du bas et monte en s'amincissant jusqu'aux coins du haut (deux bandes
    étroites, inclinées, dont seule l'ombre dépasse), plus forte à droite. « On écrit pas en italique ». */
 .conv .talk-note{padding:0 18px;color:#64492e;font:italic 500 18px/1.4 "EB Garamond",Georgia,serif}
-.conv>#recruit-talk-choices,.conv>#tavern-talk-choices{flex:none}
+.conv>#recruit-talk-choices,.conv>#tavern-talk-choices,.conv>#sheet-talk-choices{flex:none}
 /* Les choix (Idan, 2026-11-25 : « 3 colonnes de 3 boutons (9 au total)… les boutons rouges d'avant… grossir et graisser le
    texte ») : le bouton d'Idan de la création du capitaine (assets/creation/bouton.webp : coins jamais déformés ; l'image
    déborde de ses marges transparentes pour que le bouton visible remplisse sa case), ses états (survol plus lumineux, appui
@@ -1715,10 +1715,10 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    intérieurs sont sur ::before, découpé ; l'ombre portée est sur ::after, une forme aux mêmes angles coupés (dégradés aux
    coins) floutée et décalée vers le bas à droite, pour qu'elle suive les angles ; elle est évidée sous le plateau (comme
    une ombre portée), pour ne pas assombrir le cuir vu à travers. */
-.conv #recruit-talk-choices,.conv #tavern-talk-choices{position:relative;z-index:0;padding:11px 7.5px 4px}
-.conv #recruit-talk-choices::before,.conv #recruit-talk-choices::after,.conv #tavern-talk-choices::before,.conv #tavern-talk-choices::after{content:"";position:absolute;inset:0;pointer-events:none}
-.conv #recruit-talk-choices::before,.conv #tavern-talk-choices::before{z-index:-1;background:rgba(12,6,2,.4);box-shadow:inset 12px 12px 30px -10px rgba(255,228,168,.2),inset -12px -12px 30px -10px rgba(0,0,0,.42);clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
-.conv #recruit-talk-choices::after,.conv #tavern-talk-choices::after{z-index:-2;background:linear-gradient(135deg,transparent 11px,#000 0) top left,linear-gradient(225deg,transparent 11px,#000 0) top right,linear-gradient(315deg,transparent 11px,#000 0) bottom right,linear-gradient(45deg,transparent 11px,#000 0) bottom left;background-size:51% 51%;background-repeat:no-repeat;opacity:.62;filter:blur(15px);transform:translate(6px,12px);clip-path:polygon(evenodd,-80px -80px,calc(100% + 80px) -80px,calc(100% + 80px) calc(100% + 80px),-80px calc(100% + 80px),-80px -80px,5px -12px,calc(100% - 17px) -12px,calc(100% - 6px) -1px,calc(100% - 6px) calc(100% - 23px),calc(100% - 17px) calc(100% - 12px),5px calc(100% - 12px),-6px calc(100% - 23px),-6px -1px,5px -12px,-80px -80px)}
+.conv #recruit-talk-choices,.conv #tavern-talk-choices,.conv #sheet-talk-choices{position:relative;z-index:0;padding:11px 7.5px 4px}
+.conv #recruit-talk-choices::before,.conv #recruit-talk-choices::after,.conv #tavern-talk-choices::before,.conv #tavern-talk-choices::after,.conv #sheet-talk-choices::before,.conv #sheet-talk-choices::after{content:"";position:absolute;inset:0;pointer-events:none}
+.conv #recruit-talk-choices::before,.conv #tavern-talk-choices::before,.conv #sheet-talk-choices::before{z-index:-1;background:rgba(12,6,2,.4);box-shadow:inset 12px 12px 30px -10px rgba(255,228,168,.2),inset -12px -12px 30px -10px rgba(0,0,0,.42);clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
+.conv #recruit-talk-choices::after,.conv #tavern-talk-choices::after,.conv #sheet-talk-choices::after{z-index:-2;background:linear-gradient(135deg,transparent 11px,#000 0) top left,linear-gradient(225deg,transparent 11px,#000 0) top right,linear-gradient(315deg,transparent 11px,#000 0) bottom right,linear-gradient(45deg,transparent 11px,#000 0) bottom left;background-size:51% 51%;background-repeat:no-repeat;opacity:.62;filter:blur(15px);transform:translate(6px,12px);clip-path:polygon(evenodd,-80px -80px,calc(100% + 80px) -80px,calc(100% + 80px) calc(100% + 80px),-80px calc(100% + 80px),-80px -80px,5px -12px,calc(100% - 17px) -12px,calc(100% - 6px) -1px,calc(100% - 6px) calc(100% - 23px),calc(100% - 17px) calc(100% - 12px),5px calc(100% - 12px),-6px calc(100% - 23px),-6px -1px,5px -12px,-80px -80px)}
 .conv .talk-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:64px;grid-auto-flow:row;gap:19px 12px;padding:16px 6px 12px}
 .conv .talk-options li{display:flex;min-width:0}
 .conv .talk-options button{position:relative;isolation:isolate;flex:1;display:flex;align-items:center;justify-content:center;min-width:0;height:100%;padding:2px 30px 4px;border:0;border-radius:0;background:transparent;color:#f0d395;font:700 18px/1.12 "EB Garamond",Georgia,serif;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.85);transition:color .12s,transform .12s}
@@ -1778,6 +1778,8 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .offer-field:focus-within{filter:drop-shadow(0 0 5px rgba(240,211,149,.45)) drop-shadow(1px 3px 3px rgba(30,16,4,.5))}
 .offer-field span{color:#c9a461;font:700 15px/1 "EB Garamond",Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.85)}
 .conv .offer-actions{grid-template-columns:1fr;grid-auto-rows:52px;gap:22px;padding:8px 0 12px}
+/* L'offre d'un seul montant (le salaire, dans la bulle de la fiche complète) : le montant, puis Proposer et Retour. */
+.conv .offer-contract--une{grid-template-columns:minmax(0,1fr) 172px}
 .conv .offer-actions button{padding:2px 24px 4px}
 .hc-unknown{font:700 22px/1 var(--police-texte);color:var(--encre);opacity:.7}
 .hc-magic>.hc-unknown{display:block;text-align:center}
@@ -3628,7 +3630,7 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
    taille (l'écran de référence fait 1920 × 1080, la fenêtre est déjà à l'échelle de l'écran), centrée. */
 #character-dialog.fc-on{width:calc(100 * var(--vw));height:calc(100 * var(--vh));max-width:none;max-height:none;margin:0;padding:0;
   border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
-#character-dialog:not(.fc-on) .fiche-complete,#character-dialog.fc-on>.dialog-head,#character-dialog.fc-on>#dialog-content{display:none}
+#character-dialog:not(.fc-on) .fiche-complete,#character-dialog:not(.fc-on) .sheet-talk,#character-dialog.fc-on>.dialog-head,#character-dialog.fc-on>#dialog-content{display:none}
 .fiche-complete{position:absolute;inset:0;overflow:hidden;outline:none}
 .fc-scene{position:absolute;left:50%;top:50%;width:3840px;height:2160px;transform:translate(-50%,-50%) scale(.5)}
 .fc-vue{position:absolute}
@@ -3644,6 +3646,21 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .fc-barre{position:absolute;box-shadow:inset 0 0 0 2px rgba(74,50,16,.55),0 4px 10px rgba(0,0,0,.4)}
 .fc-barre--h{background:linear-gradient(180deg,#7a5a26,#f0d395 42%,#c9a461 62%,#7a5a26)}
 .fc-barre--v{background:linear-gradient(90deg,#7a5a26,#f0d395 42%,#c9a461 62%,#7a5a26)}
+/* Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La fiche
+   complète se décale sur la gauche pour qu'on puisse voir la colonne du centre ») : la boîte de dialogue des candidats, à
+   sa place (à droite, à 94 px du bord de l'écran), descend d'en haut ; la fiche glisse à gauche jusqu'à ce que la colonne du
+   centre finisse sous la boîte, qui la mord de 24 px comme la fiche du candidat (1367,5 − 930 − 24 : 414 px).
+   La languette (Idan : « Il manque la flèche pour déplier en grand la partie discussion ») : comme au recrutement, la boîte
+   glisse par-dessus la fiche (.is-folded), qui dépasse de --talk-depasse ; un clic sur ce qui dépasse la rouvre. */
+.fc-scene{transition:transform .45s ease}
+#character-dialog.fc-discute .fc-scene{transform:translate(calc(-50% - 414px),-50%) scale(.5)}
+.sheet-talk{position:absolute;left:50%;top:50%;z-index:5;transform:translate(-50%,-50%);pointer-events:none;visibility:hidden;
+  transition:visibility 0s .45s}
+.sheet-talk>.recruit-talk-box{pointer-events:auto;transform:translateY(-1100px);transition:transform .4s ease-in,left .35s ease}
+#character-dialog.fc-discute .sheet-talk{visibility:visible;transition:none}
+#character-dialog.fc-discute:has(.sheet-talk.is-folded) .fc-vue{cursor:pointer}
+#character-dialog.fc-discute .sheet-talk>.recruit-talk-box{transform:none;transition:transform .55s cubic-bezier(.2,.8,.3,1),left .35s ease}
+@media (prefers-reduced-motion:reduce){.fc-scene,.sheet-talk,.sheet-talk>.recruit-talk-box{transition:none!important}}
 /* Les onglets pont (full-sheet-ui.js, FICHE_PONTS) : le contenu de la fiche classique sous les onglets, à sa taille d'écran
    de référence (rapetissé s'il ne tient pas). L'Équipement (Idan, 2026-11-29) : la silhouette à 20 %, les cases plus grandes. */
 .fc-pont{position:absolute;overflow:hidden}

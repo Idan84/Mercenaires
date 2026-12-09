@@ -167,6 +167,194 @@ function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
     enbref:enBrefDe(m.enbref),
     onglets:onglets.map(o=>({id:o.id,nom:o.nom,court:o.court,actif:o.id===actif}))};
 }
+// ---- L'onglet Magie : ses capacités brutes face à la compagnie (Idan, 2026-12-06) ----
+// « Il faut toujours qu'on puisse évaluer notre mercenaire dans l'absolu et par rapport au reste de la compagnie » ; la
+// moyenne et la médiane « en excluant ceux qui ont 1 du calcul. Ça fausse la lecture sinon ». v : sa valeur ; valeurs :
+// celles de la compagnie (lui compris). La jauge part de 0 (on lit la valeur dans l'absolu) et va un peu au-delà du plus
+// fort ; ses positions sont en % de sa largeur. Sans membre au-dessus de 1 : rien.
+function ficheMediane(l){
+  const s=[...l].sort((a,b)=>a-b),m=Math.floor(s.length/2);
+  return s.length?s.length%2?s[m]:(s[m-1]+s[m])/2:null;
+}
+function ficheComparer(v,valeurs){
+  const vals=(valeurs||[]).map(Number).filter(x=>Number.isFinite(x)&&x>1);
+  if(!vals.length) return null;
+  const n=x=>Math.round(Number(x)||0),min=Math.min(...vals),max=Math.max(...vals);
+  const moy=vals.reduce((a,b)=>a+b,0)/vals.length,med=ficheMediane(vals);
+  const haut=Math.max(max,Number(v)||0)*1.05||1,pos=x=>Math.round(Math.max(0,x)/haut*1000)/10;
+  const rang=v>1?vals.filter(x=>x>v).length+1:null;
+  return {min:n(min),max:n(max),moy:n(moy),med:n(med),sur:vals.length,rang,premier:rang===1,
+    pos_min:pos(min),pos_max:pos(max),pos_moy:pos(moy),pos_med:pos(med),pos_lui:pos(v),
+    largeur:Math.round((pos(max)-pos(min))*10)/10};
+}
+// Les entraves de l'équipement à ses sorts (doc 12) : entrave, le malus de ce qu'il porte, en points de réussite ; reste,
+// ce qu'il en reste après la Magie en armure. La barre : en or ce que la compétence efface, en rouge ce qui reste, sur 70
+// points (plates, pavois et casque) ou plus si son équipement gêne davantage.
+const ENTRAVE_ECHELLE=70;
+function ficheEntrave(entrave,reste){
+  const e=Math.max(0,Math.round(Number(entrave)||0)),r=Math.min(e,Math.max(0,Math.round(Number(reste)||0)));
+  const echelle=Math.max(ENTRAVE_ECHELLE,e),pct=x=>Math.round(x/echelle*1000)/10;
+  return {entrave:e,reste:r,efface:e-r,libre:e===0,pct_efface:pct(e-r),pct_reste:pct(r)};
+}
+// La roue de l'onglet Magie (Idan, 2026-12-07 : « une roue (comme pour les écoles de magie) qui montre le mercenaire sur les
+// différents aspects des caracs avec la moyenne et la médiane des autres mercenaires ») : axes [{cle,nom,valeur,moy,med}],
+// dans l'ordre, du haut dans le sens des aiguilles ; chaque valeur de 0 à 100 (au-delà, au bord). Ses anneaux (25, 50, 75,
+// 100), ses rayons, sa surface (lui), la moyenne et la médiane des autres (sans eux : rien) ; ses étiquettes collées à leur
+// sommet, du côté où elles tombent (cote : haut, bas, gauche, droite), placées en % de la boîte (left, top).
+const ROUE={w:640,h:580,cx:320,cy:290,r:172,ecart:12};
+// La roue des rangs du tiroir (Idan, 2026-12-08, la mise en page de Chatty) : dans le panneau de gauche (sa hauteur :
+// panneau), un peu plus grande, ses étiquettes plus loin.
+const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,ecartV:18,panneau:664};
+function ficheRoue(axes,geo=ROUE){
+  const n=axes.length;
+  if(!n) return null;
+  const {w,h,cx,cy,r}=geo,angle=i=>-Math.PI/2+2*Math.PI*i/n;
+  const pt=(i,v)=>{ const k=r*Math.max(0,Math.min(100,Number(v)||0))/100;return [cx+k*Math.cos(angle(i)),cy+k*Math.sin(angle(i))]; };
+  const xy=p=>p.map(v=>Math.round(v*10)/10);
+  const poly=vals=>vals.every(v=>Number.isFinite(Number(v))&&v!==null)?vals.map((v,i)=>xy(pt(i,v)).join(",")).join(" "):"";
+  return {
+    vb:`0 0 ${w} ${h}`,cx,cy,
+    anneaux:[25,50,75,100].map(v=>({points:poly(axes.map(()=>v)),bord:v===100})),
+    rayons:axes.map((a,i)=>{ const [x,y]=xy(pt(i,100));return {x,y}; }),
+    lui:poly(axes.map(a=>a.valeur)),moy:poly(axes.map(a=>a.moy)),med:poly(axes.map(a=>a.med)),
+    points:axes.map((a,i)=>{ const [x,y]=xy(pt(i,a.valeur));return {x,y,cle:a.cle}; }),
+    // Les étiquettes du haut et du bas un peu plus loin (ecartV ; Idan, 2026-12-08 : « écarter un peu plus vers le haut et
+    // vers le bas les légendes »).
+    etiquettes:axes.map((a,i)=>{
+      const c=Math.cos(angle(i)),s=Math.sin(angle(i)),cote=Math.abs(c)<.3?(s<0?"haut":"bas"):c<0?"gauche":"droite";
+      const k=r+geo.ecart+(cote==="haut"||cote==="bas"?Number(geo.ecartV)||0:0),x=cx+k*c,y=cy+k*s;
+      return {...a,cote,left:Math.round(x/w*1000)/10,top:Math.round(y/h*1000)/10};
+    })
+  };
+}
+// La roue des écoles (onglet Magie, à gauche) : ecoles [{nom,cle,src,valeur,connue,moyenne,opposees,choisie}] dans l'ordre
+// de la roue, du haut dans le sens des aiguilles, chacune en face de ses deux opposées. L'étoile des oppositions (liens : de
+// chaque école à ses opposées, une fois par paire ; au centre, le disque des sorts multi-écoles). Pour chaque école, son
+// losange (Idan, 2026-12-08 : « se servir des triangles qui partent de l'icône vers le centre pour faire une jauge », puis
+// « Fais partir le début de la jauge d'un peu plus loin : ça formera une sorte de losange ») : la pointe de l'étoile, du
+// sommet aux deux premiers croisements, prolongée jusqu'au croisement suivant, sur son axe (bas). Jauge : le losange rempli
+// depuis le bas jusqu'à sa maîtrise sur 100 (la moyenne des autres, Idan 2026-12-08 : « On vire totalement les pointillés […]
+// On mettra l'info ailleurs, à droite » : dans la bulle seulement, moyenne_txt) ; axe : son orientation, en degrés. L'icône
+// au-delà du sommet (icone ; left, top en % de la boîte).
+const ROUE_ECOLES={w:760,h:637,cx:380,cy:326,r:205,icone:60,aura:55};
+// Les images des branches (Idan, 2026-12-08 : branches-matieres.zip) : leur taille ; le fondu de part et d'autre de la maîtrise.
+const BRANCHE={w:200,h:640,fondu:.07};
+function ficheEcoles(ecoles,geo=ROUE_ECOLES){
+  const n=ecoles.length;
+  if(!n) return null;
+  const {w,h,cx,cy,r}=geo,r1=v=>Math.round(v*10)/10,rad=d=>d*Math.PI/180,angle=i=>-90+360*i/n;
+  const pt=(i,k)=>[cx+k*Math.cos(rad(angle(i))),cy+k*Math.sin(rad(angle(i)))];
+  const P=ecoles.map((e,i)=>pt(i,r)),index=new Map(ecoles.map((e,i)=>[e.nom,i]));
+  const paires=[],vus=new Set();
+  ecoles.forEach((e,i)=>(e.opposees||[]).forEach(o=>{
+    const cle=[e.nom,o].sort().join("|");
+    if(index.has(o)&&!vus.has(cle)){ vus.add(cle);paires.push([i,index.get(o)]); }
+  }));
+  // Le croisement de deux droites (a-b, c-d) : t le long de a-b, u le long de c-d.
+  const coupe=(a,b,c,d)=>{
+    const den=(a[0]-b[0])*(c[1]-d[1])-(a[1]-b[1])*(c[0]-d[0]);
+    if(Math.abs(den)<1e-9) return null;
+    const t=((a[0]-c[0])*(c[1]-d[1])-(a[1]-c[1])*(c[0]-d[0]))/den,u=-((a[0]-b[0])*(a[1]-c[1])-(a[1]-b[1])*(a[0]-c[0]))/den;
+    return {t,u,p:[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]};
+  };
+  // Le premier croisement, depuis le sommet i, du côté qui va vers j : son point et la ligne qui le croise.
+  const croise=(i,j)=>{
+    let mieux=null;
+    for(const [a,b] of paires){
+      if([a,b].includes(i)||[a,b].includes(j)) continue;
+      const x=coupe(P[i],P[j],P[a],P[b]);
+      if(x&&x.t>1e-6&&x.t<1&&x.u>0&&x.u<1&&(!mieux||x.t<mieux.t)) mieux={...x,ligne:[P[a],P[b]]};
+    }
+    return mieux;
+  };
+  const xy=p=>p.map(r1).join(","),plan=(a,u)=>p=>(p[0]-a[0])*u[0]+(p[1]-a[1])*u[1];
+  const vers=(a,b,f)=>[a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])];
+  const part=v=>Math.max(0,Math.min(100,Number(v)||0))/100;
+  // Ce qui, du polygone, est sous le niveau (plan : la distance le long de l'axe).
+  const sous=(poly,haut,niveau)=>{
+    const out=[];
+    poly.forEach((a,k)=>{
+      const b=poly[(k+1)%poly.length],ha=haut(a),hb=haut(b);
+      if(ha<=niveau) out.push(a);
+      if((ha<niveau)!==(hb<niveau)) out.push(vers(a,b,(niveau-ha)/(hb-ha)));
+    });
+    return out;
+  };
+  const liste=ecoles.map((e,i)=>{
+      const [o1,o2]=paires.filter(p=>p.includes(i)).map(p=>p[0]===i?p[1]:p[0]);
+      const g=o1==null||o2==null?null:croise(i,o1),d=o1==null||o2==null?null:croise(i,o2);
+      const [x,y]=pt(i,r+geo.icone),base={...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),axe:r1(angle(i)),
+        moyenne_txt:e.moyenne==null?"—":String(e.moyenne)};
+      const bas=g&&d?coupe(...g.ligne,...d.ligne):null;
+      if(!bas) return {...base,losange:"",jauge:""};
+      const Q=bas.p,L=Math.hypot(P[i][0]-Q[0],P[i][1]-Q[1]),u=[(P[i][0]-Q[0])/L,(P[i][1]-Q[1])/L],haut=plan(Q,u);
+      const losange=[Q,g.p,P[i],d.p],f=part(e.valeur);
+      // La branche (Idan, 2026-12-08 : une matière par école, son image de BRANCHE.w × BRANCHE.h px, la pointe en haut) posée sur
+      // le losange : sa pointe au sommet, son bas au bas ; effacée en dégradé autour de la maîtrise (fondu : du bas au sommet,
+      // plein jusqu'à plein, vide à partir de vide), pour que le bout ne soit pas coupé net.
+      const W=Math.hypot(g.p[0]-d.p[0],g.p[1]-d.p[1]),nrm=[-u[1],u[0]],sx=W/BRANCHE.w,sy=L/BRANCHE.h;
+      const e0=[Q[0]+u[0]*L-nrm[0]*sx*BRANCHE.w/2,Q[1]+u[1]*L-nrm[1]*sx*BRANCHE.w/2];
+      const r4=v=>Math.round(v*1e4)/1e4,borne=v=>r4(Math.max(0,Math.min(1,v)));
+      return {...base,losange:losange.map(xy).join(" "),jauge:f?sous(losange,haut,f*L).map(xy).join(" "):"",
+        branche:`matrix(${[nrm[0]*sx,nrm[1]*sx,-u[0]*sy,-u[1]*sy,e0[0],e0[1]].map(r4).join(" ")})`,
+        fondu:{x1:r1(Q[0]),y1:r1(Q[1]),x2:r1(P[i][0]),y2:r1(P[i][1]),plein:borne(f-BRANCHE.fondu),vide:borne(f+BRANCHE.fondu)},
+        _coeur:[Q,g.p,d.p]};
+    });
+  // Le cœur (Idan, 2026-12-08 : « dans les parties vides autour du disque […] un métal clair ») : ce qui reste entre les
+  // losanges et le centre, leurs bas et les coins qu'ils partagent, dans l'ordre autour du centre.
+  const coins=[];
+  for(const e of liste) for(const p of e._coeur||[]) if(!coins.some(c=>Math.hypot(c[0]-p[0],c[1]-p[1])<.5)) coins.push(p);
+  coins.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+  return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),centre:{left:r1(cx/w*100),top:r1(cy/h*100)},
+    coeur:coins.length>2?(R=>({points:coins.map(xy).join(" "),x:r1(cx-R),y:r1(cy-R),d:r1(2*R)}))(Math.max(...coins.map(c=>Math.hypot(c[0]-cx,c[1]-cy)))):null,
+    // L'aura de l'école choisie (Idan, 2026-12-08) : du centre de l'étoile un peu au-delà des icônes (aura).
+    aura:(R=>({cx,cy,r:R,x:cx-R,y:cy-R,d:2*R}))(r+geo.icone+(geo.aura||0)),
+    multi_choisi:!ecoles.some(e=>e.choisie),
+    liens:paires.map(([a,b])=>({x1:r1(P[a][0]),y1:r1(P[a][1]),x2:r1(P[b][0]),y2:r1(P[b][1])})),
+    ecoles:liste.map(({_coeur,...e})=>e)};
+}
+// Le titre du grimoire d'une école (Idan, 2026-12-08 : « Une première ligne avec École de… ») : les noms de doc 12 (École
+// de la Vie, du Feu, de l'Eau…).
+const ECOLE_DE={"Feu":"du ","Eau":"de l’","Illusion":"de l’","Invocation":"de l’"};
+const ficheEcoleDe=nom=>`École ${ECOLE_DE[nom]??"de la "}${nom}`;
+// Le type d'un sort (Idan, 2026-12-08 : « type de sort : Dégâts, Soin, Invocation… » ; « je veux qu'on ait qu'une seule
+// source de vérité ») : ses rôles au combat, ceux que lit l'intendant (spells.json, tags role/… ; doc 20), tous.
+const TYPES_SORT={degats:"Dégâts",soin:"Soin",soutien:"Soutien",protection:"Protection",entrave:"Entrave",
+  "controle-du-terrain":"Contrôle du terrain",commandement:"Commandement",eclaireur:"Éclaireur",invocation:"Invocation"};
+function ficheTypesSort(row){
+  const roles=(Array.isArray(row?.tags)?row.tags:[]).map(t=>String(t).split("/")).filter(p=>p[0]==="role"&&p.length===2);
+  return [...new Set(roles.map(p=>TYPES_SORT[p[1]]).filter(Boolean))];
+}
+// ---- Discuter (Idan, 2026-12-06) ----
+// L'historique (« l'onglet discuter doit garder l'historique des discussions ») : ses répliques et les nôtres, jour après jour,
+// gardées sur le mercenaire (talkLog : {day,who,text,kind}), les plus anciennes oubliées au-delà de DISCUSSION_MAX.
+const DISCUSSION_MAX=200;
+function ficheDiscussionAjoute(log,lignes,day){
+  return [...(Array.isArray(log)?log:[]),...lignes.map(l=>({day,...l}))].slice(-DISCUSSION_MAX);
+}
+// Son bonjour, une fois par jour.
+function ficheDiscussionBonjour(log,day){ return !(Array.isArray(log)?log:[]).some(l=>l.day===day&&l.kind==="bonjour"); }
+// Les répliques à afficher, un repère à chaque nouveau jour (« Jour 12 · 3 Brumecendre ») ; dateDe(jour) : la date.
+function ficheDiscussionLignes(log,dateDe=()=>""){
+  const out=[];
+  let jour=null;
+  for(const l of Array.isArray(log)?log:[]){
+    if(l.day!==jour){
+      jour=l.day;
+      const d=dateDe(l.day);
+      out.push({who:"note",text:`Jour ${Number(l.day).toLocaleString("fr-FR")}${d?" · "+d:""}`});
+    }
+    // name, face : un autre que lui qui parle (Cruxor, l'ancien intendant, à sa retraite).
+    out.push({who:l.who,text:l.text,...(l.name?{name:l.name}:{}),...(l.face?{face:l.face}:{})});
+  }
+  return out;
+}
+// Le menu (Idan, 2026-12-06 : « Pas de bouton grisé ici. Simplement les options ») : les actions possibles aujourd'hui
+// (actions [{cle,libelle,ok}] : celles qui ne le sont pas disparaissent), puis Partir. Une discussion qui l'attend ne passe
+// pas par ce menu : sa scène s'ouvre directement (full-sheet-ui.js, ficheDiscuter).
+function ficheMenuDiscussion({actions=[],partir="Partir"}={}){
+  return [...actions.filter(a=>a.ok!==false).map(a=>({cle:a.cle,libelle:a.libelle})),{cle:"partir",libelle:partir}];
+}
 // Les textes d'un rendu (ses libellés, qui peuvent citer la vue : « {{prenom}} n'est pas au camp. ») : rendre(modèle, vue).
 function ficheTextes(textes,vue,rendre){
   const t={};
@@ -177,5 +365,6 @@ function ficheTextes(textes,vue,rendre){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,PERIODES,ficheVue,ficheTextes,ficheSlug};
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,
+  DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

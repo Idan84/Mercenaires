@@ -218,6 +218,12 @@ camp ») :
   dépasse dans ce que travaille la salle : les échelles ne se comparent pas, résistances 4 à 8, caractéristiques 55,
   armes 28, meilleure école 75 en médiane), parmi les salles et ailes à place libre de tous les bâtiments
   d'entraînement ; sinon **au hasard** ; plus de place : la taverne ;
+- **le conseil du capitaine** (Idan, 2026-12-06 : « l'inciter à suivre un entrainement particulier. Vous devriez aller à
+  telle salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il y aille ») :
+  dans Discuter (doc 15), le capitaine lui conseille une salle, **n'importe laquelle** (« toutes »). Chaque matin, il la
+  suit avec une chance de **50 % + affinité / 2** (« formule : parfaite » ; 0 % à −100, 100 % à +100), si elle a une
+  place ; sinon il choisit comme ci-dessus ; le test reste le même. Le conseil tient **D100 + affinité jours** ; « un autre
+  conseil remplace » ; à 0 jour ou moins, il n'en tient pas compte (`camp.training.advice_*`) ;
 - **test à l'École** : chance = **100 / (1 + e^(−Δ/15))**, de 2 à 95 %, **Δ = (Volonté − 50) / 2 + (meilleure école −
   70) + Charisme du directeur / 10 + affinité avec le directeur / 10** (affinité comme avec le capitaine ; −100 à +100).
   Raté : la taverne. Meilleure école d'une recrue : 78 en médiane ; doué (Volonté 50, école 100) 88 % ; moyen (50, 78)

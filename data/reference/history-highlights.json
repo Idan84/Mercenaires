@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "name": "history-highlights",
+  "description": "Les faits marquants de l'onglet Bio de la fiche complète (Idan, 2026-12-05 : « il faut hiérarchiser les infos. Savoir qu'il a accepté une arme y'a 6 mois, c'est cool mais pas indispensable » ; « Pour les faits, fais les poids, je te fais confiance » ; « Les boss, c'est super important »). Chaque fait du journal (game-core/history.js) a un poids de 0 à 100 : l'onglet montre les plus lourds (nombre), à égalité le plus récent ; 0 : le journal complet seulement. variante : refus (un refus), mortelle ou grave (near_death : sa chance de mourir, au moins attaque_mortelle_chance %, ou moins), sanglante (sa mission la plus sanglante, au moins mission_sanglante_min adversaires abattus : une seule). grave_wound : une mission dont la convalescence dure au moins grave_blessure_jours. max : au plus tant de faits de cette sorte (max_par_fait sinon). Catégories : fin, vie (ça a changé sa vie), capitaine (une décision du capitaine), exploit, quotidien. Sans mention du jet de mort (Idan, 2026-12-05). Lu par game-core/history-highlights.js.",
+  "nombre": 5,
+  "max_par_fait": 2,
+  "grave_blessure_jours": 30,
+  "mission_sanglante_min": 3,
+  "attaque_mortelle_chance": 50,
+  "columns": [
+    {
+      "key": "fait"
+    },
+    {
+      "key": "variante"
+    },
+    {
+      "key": "poids"
+    },
+    {
+      "key": "categorie"
+    },
+    {
+      "key": "max"
+    }
+  ],
+  "row_count": 74,
+  "rows": [
+    {
+      "fait": "death",
+      "variante": null,
+      "poids": 100,
+      "categorie": "fin"
+    },
+    {
+      "fait": "duel",
+      "variante": null,
+      "poids": 100,
+      "categorie": "fin"
+    },
+    {
+      "fait": "mutiny",
+      "variante": null,
+      "poids": 100,
+      "categorie": "fin"
+    },
+    {
+      "fait": "usurer",
+      "variante": null,
+      "poids": 100,
+      "categorie": "fin"
+    },
+    {
+      "fait": "desertion",
+      "variante": null,
+      "poids": 100,
+      "categorie": "fin"
+    },
+    {
+      "fait": "desertion_let_go",
+      "variante": null,
+      "poids": 100,
+      "categorie": "fin"
+    },
+    {
+      "fait": "founded",
+      "variante": null,
+      "poids": 100,
+      "categorie": "vie"
+    },
+    {
+      "fait": "boss",
+      "variante": null,
+      "poids": 95,
+      "categorie": "exploit",
+      "max": 5
+    },
+    {
+      "fait": "near_death",
+      "variante": "mortelle",
+      "poids": 90,
+      "categorie": "vie"
+    },
+    {
+      "fait": "near_death",
+      "variante": "grave",
+      "poids": 70,
+      "categorie": "vie"
+    },
+    {
+      "fait": "grave_wound",
+      "variante": null,
+      "poids": 65,
+      "categorie": "vie"
+    },
+    {
+      "fait": "mission",
+      "variante": "sanglante",
+      "poids": 55,
+      "categorie": "exploit",
+      "max": 1
+    },
+    {
+      "fait": "taming_done",
+      "variante": null,
+      "poids": 55,
+      "categorie": "exploit"
+    },
+    {
+      "fait": "study_done",
+      "variante": null,
+      "poids": 50,
+      "categorie": "exploit"
+    },
+    {
+      "fait": "armor_study_done",
+      "variante": null,
+      "poids": 40,
+      "categorie": "exploit"
+    },
+    {
+      "fait": "poison_study_done",
+      "variante": null,
+      "poids": 40,
+      "categorie": "exploit"
+    },
+    {
+      "fait": "teach_done",
+      "variante": null,
+      "poids": 35,
+      "categorie": "exploit"
+    },
+    {
+      "fait": "usurer_fight",
+      "variante": null,
+      "poids": 70,
+      "categorie": "exploit"
+    },
+    {
+      "fait": "bodyguard",
+      "variante": null,
+      "poids": 20,
+      "categorie": "exploit"
+    },
+    {
+      "fait": "perfect",
+      "variante": null,
+      "poids": 15,
+      "categorie": "exploit"
+    },
+    {
+      "fait": "lieutenant",
+      "variante": null,
+      "poids": 85,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "lieutenant",
+      "variante": "refus",
+      "poids": 40,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "duel_fought",
+      "variante": null,
+      "poids": 85,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "mutiny_fought",
+      "variante": null,
+      "poids": 80,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "steward",
+      "variante": null,
+      "poids": 75,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "steward",
+      "variante": "refus",
+      "poids": 30,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "medic",
+      "variante": null,
+      "poids": 75,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "medic",
+      "variante": "refus",
+      "poids": 30,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "director",
+      "variante": null,
+      "poids": 75,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "director",
+      "variante": "refus",
+      "poids": 30,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "doctore",
+      "variante": null,
+      "poids": 75,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "doctore",
+      "variante": "refus",
+      "poids": 30,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "veteran",
+      "variante": null,
+      "poids": 75,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "veteran",
+      "variante": "refus",
+      "poids": 30,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "bladeMaster",
+      "variante": null,
+      "poids": 75,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "bladeMaster",
+      "variante": "refus",
+      "poids": 30,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "alchemist",
+      "variante": null,
+      "poids": 75,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "alchemist",
+      "variante": "refus",
+      "poids": 30,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "pleasureMaster",
+      "variante": null,
+      "poids": 75,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "pleasureMaster",
+      "variante": "refus",
+      "poids": 30,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "trainer",
+      "variante": null,
+      "poids": 75,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "trainer",
+      "variante": "refus",
+      "poids": 30,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "recall",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "medic_recall",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "director_recall",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "doctore_recall",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "veteran_recall",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "bladeMaster_recall",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "alchemist_recall",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "pleasureMaster_recall",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "trainer_recall",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "desertion_stayed",
+      "variante": null,
+      "poids": 70,
+      "categorie": "vie"
+    },
+    {
+      "fait": "dungeon",
+      "variante": null,
+      "poids": 65,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "dungeon_release",
+      "variante": null,
+      "poids": 20,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "salary_raise",
+      "variante": null,
+      "poids": 45,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "salary_refused",
+      "variante": null,
+      "poids": 35,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "lieutenant_request",
+      "variante": null,
+      "poids": 10,
+      "categorie": "vie"
+    },
+    {
+      "fait": "cellar_fight",
+      "variante": null,
+      "poids": 15,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "joined",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "mission",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "deal",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "taming",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "taming_stopped",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "study",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "study_stopped",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "armor_study",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "armor_study_stopped",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "poison_study",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "poison_study_stopped",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "teach",
+      "variante": null,
+      "poids": 0,
+      "categorie": "quotidien"
+    },
+    {
+      "fait": "study",
+      "variante": "refus",
+      "poids": 10,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "armor_study",
+      "variante": "refus",
+      "poids": 10,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "poison_study",
+      "variante": "refus",
+      "poids": 10,
+      "categorie": "capitaine"
+    },
+    {
+      "fait": "teach",
+      "variante": "refus",
+      "poids": 10,
+      "categorie": "capitaine"
+    }
+  ]
+}

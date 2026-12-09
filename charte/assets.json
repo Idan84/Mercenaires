@@ -1529,6 +1529,137 @@
       ]
     },
     {
+      "name": "Ornements dorés",
+      "tile": "m",
+      "files": [
+        {
+          "name": "anneau-fin.webp",
+          "source": "prototype-web/assets/kit/ornements/anneau-fin.webp",
+          "size": 32038,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "coin-dore-bas-droit.webp",
+          "source": "prototype-web/assets/kit/ornements/coin-dore-bas-droit.webp",
+          "size": 10330,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "coin-dore-bas-gauche.webp",
+          "source": "prototype-web/assets/kit/ornements/coin-dore-bas-gauche.webp",
+          "size": 10398,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "coin-dore-haut-droit.webp",
+          "source": "prototype-web/assets/kit/ornements/coin-dore-haut-droit.webp",
+          "size": 10254,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "coin-dore-haut-gauche.webp",
+          "source": "prototype-web/assets/kit/ornements/coin-dore-haut-gauche.webp",
+          "size": 10438,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "coin-laiton-bas-droit.webp",
+          "source": "prototype-web/assets/kit/ornements/coin-laiton-bas-droit.webp",
+          "size": 25056,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "coin-laiton-bas-gauche.webp",
+          "source": "prototype-web/assets/kit/ornements/coin-laiton-bas-gauche.webp",
+          "size": 25302,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "coin-laiton-haut-droit.webp",
+          "source": "prototype-web/assets/kit/ornements/coin-laiton-haut-droit.webp",
+          "size": 25014,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "coin-laiton-haut-gauche.webp",
+          "source": "prototype-web/assets/kit/ornements/coin-laiton-haut-gauche.webp",
+          "size": 25144,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "laurier-droit.webp",
+          "source": "prototype-web/assets/kit/ornements/laurier-droit.webp",
+          "size": 28112,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "laurier-gauche.webp",
+          "source": "prototype-web/assets/kit/ornements/laurier-gauche.webp",
+          "size": 28180,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "ornement-croix.webp",
+          "source": "prototype-web/assets/kit/ornements/ornement-croix.webp",
+          "size": 6606,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "volute-bas-droit.webp",
+          "source": "prototype-web/assets/kit/ornements/volute-bas-droit.webp",
+          "size": 25840,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "volute-bas-gauche.webp",
+          "source": "prototype-web/assets/kit/ornements/volute-bas-gauche.webp",
+          "size": 26040,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "volute-haut-droit.webp",
+          "source": "prototype-web/assets/kit/ornements/volute-haut-droit.webp",
+          "size": 25884,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        },
+        {
+          "name": "volute-haut-gauche.webp",
+          "source": "prototype-web/assets/kit/ornements/volute-haut-gauche.webp",
+          "size": 25876,
+          "type": "image/webp",
+          "author": "Chatty (envoyé par Idan)"
+        }
+      ]
+    },
+    {
+      "name": "Cuirs",
+      "tile": "l",
+      "files": [
+        {
+          "name": "panneau-cuir-rouge.webp",
+          "source": "prototype-web/assets/kit/cuirs/panneau-cuir-rouge.webp",
+          "size": 213586,
+          "type": "image/webp",
+          "author": "Idan"
+        }
+      ]
+    },
+    {
       "name": "Pictos du camp",
       "tile": "s",
       "files": [

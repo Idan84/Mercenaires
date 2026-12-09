@@ -1,0 +1,23 @@
+# Kit « Registre » (Chatty, Idan, 2026-12-10)
+
+Les ornements dorés que Chatty a envoyés pour l'onglet Contrat de la fiche complète (son « envoi 2 »), et le panneau de
+cuir rouge à coins de laiton qu'Idan a fourni pour la page « Dépenses » (« surtout le cuir rouge, il est très beau »).
+Rangés dans la librairie à la demande d'Idan (2026-12-10 : « Mets également les ornements envoyés avant et le cuir rouge de
+côté dans notre librairie »).
+
+Les sources sont gardées telles qu'envoyées (PNG détourés, WebP pour le cuir). Les copies WebP du jeu (qualité 90, alpha
+intact, taille d'origine ; le cuir rogné de sa marge transparente) sont dans `prototype-web/assets/kit/ornements/` et
+`prototype-web/assets/kit/cuirs/` ; la charte les montre (groupes Ornements dorés et Cuirs, `scripts/build-charte.js`).
+
+| Fichier | Pièce | Taille |
+|---|---|---|
+| `coin-dore-{haut,bas}-{gauche,droit}.png` | Coin de cadre doré fin, à l'angle en escalier | 426 × 405 |
+| `coin-laiton-{haut,bas}-{gauche,droit}.png` | Coin de laiton ciselé, à rivet | 377 × 370 |
+| `volute-{haut,bas}-{gauche,droit}.png` | Volute d'angle dorée (rinceaux) | 406 × 352 |
+| `anneau-fin.png` | Anneau doré fin (le tour du camembert) | 512 × 512 |
+| `ornement-croix.png` | Filet doré à la croix (sous un titre) | 451 × 85 |
+| `laurier-gauche.png`, `laurier-droit.png` | Branches de laurier (de part et d'autre d'un cartouche) | 212 × 467 |
+| `panneau-cuir-rouge.webp` | Panneau de cuir rouge cousu, quatre coins de laiton (taille fixe : une seule image) | 1219 × 1290 |
+
+Le coin « haut gauche » est celui qui se pose dans l'angle haut gauche d'un panneau ; le laurier « gauche » est celui
+qui se pose à gauche (courbé comme une parenthèse ouvrante).

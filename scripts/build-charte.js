@@ -223,6 +223,11 @@ function buildAssets() {
     ...[["Cadres dorés", "m", "cadres"], ["Boutons dorés", "m", "boutons"], ["Velours", "m", "velours"], ["Bordures dorées", "m", "bordures"],
       ["Flèches dorées", "s", "fleches"], ["Icônes dorées", "s", "icones"], ["Curseurs dorés", "s", "curseurs"]]
       .map(([name, tile, dir]) => group(name, tile, listDir(`assets/kit/${dir}`).map(f => ({name: f, source: `prototype-web/assets/kit/${dir}/${f}`, author: IDAN})))),
+    // Le kit « Registre » (Idan, 2026-12-10 : « Mets également les ornements envoyés avant et le cuir rouge de côté dans
+    // notre librairie ») : les ornements dorés de Chatty (coins, volutes, anneau, filet à la croix, lauriers) et le panneau
+    // de cuir rouge d'Idan. Sources : assets-src/Kits/registre/.
+    group("Ornements dorés", "m", listDir("assets/kit/ornements").map(f => ({name: f, source: `prototype-web/assets/kit/ornements/${f}`, author: "Chatty (envoyé par Idan)"}))),
+    group("Cuirs", "l", listDir("assets/kit/cuirs").map(f => ({name: f, source: `prototype-web/assets/kit/cuirs/${f}`, author: IDAN}))),
     group("Pictos du camp", "s", [
       ...["picto-or.webp", "picto-mercenaires.webp", "picto-salaires.webp", "next.webp"].map(f => ({name: f, source: `prototype-web/assets/hud/${f}`})),
       ...listDir("assets/hud/pictos-bas").map(f => ({name: `bas-${f}`, source: `prototype-web/assets/hud/pictos-bas/${f}`})),

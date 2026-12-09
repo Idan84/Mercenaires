@@ -742,9 +742,14 @@ assert.match(ui,/const dette=R\?\.debtRules\?Number\(R\.debtRules\.owedTo\(st,c\
 assert.match(ui,/const hausse=\(c\.history\?\.log\|\|\[\]\)\.filter\(e=>e\.kind==="salary_raise"\)\.at\(-1\)\|\|null;/);
 assert.match(ui,/return k===0\?"aujourd’hui":k===1\?"hier":`il y a \$\{k\.toLocaleString\("fr-FR"\)\} jours`;/);
 assert.match(ui,/const L=R\?\.ledgerRules\?\.summary\(c,day\)\|\|null;/);
+// Trois colonnes (Idan, 2026-12-10 : « Dépenses | Recette | Rentabilité ») : l'entretien de sa monture dans ses dépenses ;
+// le bois et la pierre dans ses recettes ; la balance recettes / dépenses à l'échelle de la plus grande.
+assert.match(ui,/const CONTRAT_SOURCES=\["missions","bodyguard","palace","wood","stone"\];/);
+assert.match(ui,/entretien=S\?S\.mountsOf\(st\)\.filter\(item=>S\.ownerOf\(st,item\)===c\)\.reduce\(\(a,item\)=>a\+\(Number\(S\.upkeepOf\(item\)\)\|\|0\),0\):0;/);
+assert.match(ui,/const recettes=L\?\.earned\|\|0,depenses=L\?\.cost\|\|0,haut=Math\.max\(recettes,depenses\)\|\|1;/);
 {
   const contrat=JSON.parse(read("data/reference/character-sheet-copy.json")).contrat;
-  assert.deepEqual(contrat.sources,{missions:"Missions",bodyguard:"Garde du corps",palace:"Maison des plaisirs"});
+  assert.deepEqual(contrat.sources,{missions:"Missions",bodyguard:"Garde du corps",palace:"Maison des plaisirs",wood:"Bois",stone:"Pierre"});
   assert.deepEqual(contrat.goods,{wood:"bois",stone:"pierre"});
 }
 

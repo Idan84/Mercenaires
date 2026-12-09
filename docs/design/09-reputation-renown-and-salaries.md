@@ -250,16 +250,20 @@ Le jeu tient, pour chaque membre, depuis son arrivée (un membre d'une partie d'
 - **ce qu'il rapporte** (« On fait un camembert avec Garde du corps / Maison des plaisirs / Missions (au prorata de
   l'argent gagné incluant le butin et divisant par le nombre de mercenaires envoyés) ») : la récompense d'une mission,
   l'or du coffre et la valeur du butin, partagés entre les mercenaires envoyés ; le paiement d'une garde du corps, de
-  même ; l'or de la Maison des plaisirs ;
-- **ce qu'il produit** : le bois et la pierre de ses corvées (« Il faudra compter à la valeur du jour » : leur valeur en
-  or viendra avec leur prix, qui variera) ;
+  même ; l'or de la Maison des plaisirs ; le bois et la pierre de ses corvées, à leur prix du jour (« Il faudra compter à
+  la valeur du jour » ; « Mets 1 PO par unité pour l'instant. On ajustera plus tard » : constantes
+  `economy.resources.wood_price` et `economy.resources.stone_price`) ;
 - **sa rentabilité**, en PO par jour : (ce qu'il rapporte − ce qu'il coûte) ÷ ses jours suivis (« on va pas demander à
   nos joueurs d'aller jusqu'à lire le TRI de leurs Ogres ! »).
 
-L'onglet Contrat de la fiche complète, en haut, le raconte : salaire, prime de mission, **rapport qualité-prix** (son
-salaire ÷ ses étoiles de réputation ; « je mettrais bien Rapport Qualité Prix comme titre »), rang de son salaire dans la
-compagnie, versé depuis son arrivée, ce que la caisse lui doit, sa dernière augmentation (« il y a X jours ») ; le
-camembert de ce qu'il rapporte, ce qu'il coûte, sa rentabilité. Code : `game-core/ledger.js` (données sur le mercenaire :
+L'onglet Contrat de la fiche complète, en haut, le raconte en trois colonnes (« Dépenses | Recette | Rentabilité. On met
+un cadre que sur la colonne du milieu ») :
+- **Dépenses** : son salaire (dans un bandeau), sa prime de mission, l'entretien de sa monture, son **rapport
+  qualité-prix** (son salaire ÷ ses étoiles de réputation ; « je mettrais bien Rapport Qualité Prix comme titre »), le rang
+  de son salaire dans la compagnie, sa dernière augmentation (« il y a X jours »), ce qui lui a été versé depuis son
+  arrivée, ce qui reste à lui payer ;
+- **Recettes** (« on écrit Recettes ») : le camembert de ses recettes et leur total ;
+- **Rentabilité** : en PO par jour, en grand ; la balance des recettes et des dépenses, le solde. Code : `game-core/ledger.js` (données sur le mercenaire :
 `ledger`), tenu par `campaign.js` à chaque paiement.
 
 ## 7 — Politique des blessés — « T’es pas à la Sécu ici »

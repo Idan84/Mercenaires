@@ -11,9 +11,9 @@
 // - Ce qu'il rapporte (« On fait un camembert avec Garde du corps / Maison des plaisirs / Missions (au prorata de l'argent
 //   gagné incluant le butin et divisant par le nombre de mercenaires envoyés) ») : earned, missions (la récompense, l'or du
 //   coffre et la valeur du butin, partagés entre les mercenaires envoyés), bodyguard (le paiement de la garde, partagé de
-//   même), palace (l'or de la Maison des plaisirs).
-// - Ce qu'il produit (« Bûcheron et mine : Oui, faut le mettre… Il faudra compter à la valeur du jour ») : goods, le bois
-//   et la pierre de ses corvées ; leur valeur en or viendra avec leur prix.
+//   même), palace (l'or de la Maison des plaisirs), wood et stone (le bois et la pierre de ses corvées, à leur prix du jour :
+//   « Bûcheron et mine : Oui, faut le mettre… Il faudra compter à la valeur du jour » ; « Mets 1 PO par unité pour
+//   l'instant ») ; goods, leurs quantités.
 // - La rentabilité (« en PO par jour ») : (ce qu'il rapporte − ce qu'il coûte) ÷ ses jours suivis.
 // Données pures (JSON) sur le mercenaire, mercenary.ledger : {since, due:{…}, paid, earned:{…}, goods:{…}} (PO entières
 // ou arrondies au centième pour les parts ; un champ vide n'est pas gardé, la sauvegarde reste légère). Aucune règle de
@@ -24,7 +24,7 @@
   root.MercenairesLedger=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   const DUE=["salary","bonus","upkeep"];
-  const EARNED=["missions","bodyguard","palace"];
+  const EARNED=["missions","bodyguard","palace","wood","stone"];
   const GOODS=["wood","stone"];
   const round=x=>Math.round((Number(x)||0)*100)/100;
   const sum=obj=>Object.values(obj||{}).reduce((a,b)=>a+(Number(b)||0),0);

@@ -200,12 +200,14 @@ function ficheEvolution(c){
 // La taille du tracé dans le bloc de droite (px de la toile), pour que le dessin et ses graduations s'accordent.
 const EVOLUTION_GRAPHE={w:600,h:430};
 
-// L'onglet Contrat, sa partie du haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût ») : son salaire,
-// sa prime de mission ; son « Rapport qualité-prix » (son salaire ÷ ses étoiles de réputation) ; son rang parmi les salaires
-// de la compagnie ; ce qui lui a été versé depuis son arrivée et ce que la caisse lui doit encore (« oui, important ») ;
-// sa dernière augmentation (« il y a X jours ») ; ce qu'il a rapporté (le camembert : missions, garde du corps, Maison des
-// plaisirs ; le bois et la pierre à part, sans prix pour l'instant) ; sa rentabilité en PO par jour (ledger.js).
+// L'onglet Contrat, sa partie du haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût » ; « Je ferais
+// 3 colonnes : Dépenses | Recette | Rentabilité ») : ses dépenses (son salaire, sa prime de mission, l'entretien de sa
+// monture ; son « Rapport qualité-prix », salaire ÷ étoiles ; son rang parmi les salaires de la compagnie ; sa dernière
+// augmentation, « il y a X jours » ; ce qui lui a été versé depuis son arrivée et ce que la caisse lui doit encore, « oui,
+// important ») ; ses recettes (le camembert : missions, garde du corps, Maison des plaisirs, bois et pierre à leur prix du
+// jour) ; sa rentabilité en PO par jour et la balance recettes / dépenses (ledger.js).
 const FICHE_CAMEMBERT_R=150;
+const CONTRAT_SOURCES=["missions","bodyguard","palace","wood","stone"];
 function ficheContrat(c){
   const st=game.campaign,co=st?.company;
   if(!co) return null;
@@ -219,24 +221,27 @@ function ficheContrat(c){
   const etoiles=starRules().personal(c.reputation).stars;
   const salaries=co.roster.filter(m=>m.id!==co.captainId).map(m=>Number(m.contract?.dailySalary??m.salary)||0).filter(v=>v>0);
   const rang=salaire>0?salaries.filter(v=>v>salaire).length+1:null;
+  const S=R?.stableRules,entretien=S?S.mountsOf(st).filter(item=>S.ownerOf(st,item)===c).reduce((a,item)=>a+(Number(S.upkeepOf(item))||0),0):0;
   const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
   const ilya=d=>{ const k=Math.max(0,day-d); return k===0?"aujourd’hui":k===1?"hier":`il y a ${k.toLocaleString("fr-FR")} jours`; };
   const hausse=(c.history?.log||[]).filter(e=>e.kind==="salary_raise").at(-1)||null;
   const arrivee=Number(c.contract?.signedDay??c.history?.since??1);
   const L=R?.ledgerRules?.summary(c,day)||null;
   const dette=R?.debtRules?Number(R.debtRules.owedTo(st,c.id))||0:0;
-  const camembert=L?FICHE_VIEW.ficheCamembert(["missions","bodyguard","palace"].map(k=>({cle:k,nom:copy.sources?.[k]||k,valeur:L.sources[k]})),{r:FICHE_CAMEMBERT_R}):null;
-  const biens=L?["wood","stone"].filter(k=>L.goods[k]>0).map(k=>({nom:copy.goods?.[k]||k,quantite:n(L.goods[k])})):[];
+  const camembert=L?FICHE_VIEW.ficheCamembert(CONTRAT_SOURCES.map(k=>({cle:k,nom:copy.sources?.[k]||k,valeur:L.sources[k]})),{r:FICHE_CAMEMBERT_R}):null;
+  const recettes=L?.earned||0,depenses=L?.cost||0,haut=Math.max(recettes,depenses)||1;
+  const pct=x=>Math.round(x/haut*1000)/10;
   return {
-    capitaine:captain,salaire:n(salaire),prime:n(prime),
+    capitaine:captain,salaire:n(salaire),prime:n(prime),entretien:entretien>0?n(entretien):null,
     qualite_prix:salaire>0&&etoiles>0?(Math.round(salaire/etoiles*10)/10).toLocaleString("fr-FR"):null,etoiles,
     rang:rang?{rang,premier:rang===1,sur:salaries.length}:null,
     verse:L?n(L.paid):"0",dette:dette>0?n(dette):null,
     augmentation:hausse?{date:date(hausse.day),il_y_a:ilya(hausse.day),de:n(hausse.from),a:n(hausse.to)}:null,
     arrivee:{date:date(arrivee),il_y_a:ilya(arrivee)},
-    rapporte:{total:n(L?.earned),camembert:camembert?{r:FICHE_CAMEMBERT_R,parts:camembert.parts.map(p=>({...p,valeur:n(p.valeur)}))}:null,biens},
-    cout:n(L?.cost),
+    recettes:{total:n(recettes),camembert:camembert?{r:FICHE_CAMEMBERT_R,parts:camembert.parts.map(p=>({...p,valeur:n(p.valeur)}))}:null},
+    depenses:n(depenses),
     rentabilite:L?.perDay!=null?{txt:signe(L.perDay),baisse:L.perDay<0}:null,
+    balance:{recettes_pct:pct(recettes),depenses_pct:pct(depenses),solde:signe(recettes-depenses),perte:recettes<depenses},
     jours:L?L.days.toLocaleString("fr-FR"):"0"
   };
 }

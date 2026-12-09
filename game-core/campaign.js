@@ -109,6 +109,8 @@
     // Le livre de comptes de chacun (ledger.js ; Idan, 2026-12-10 : l'onglet Contrat) : ce qu'il coûte, touche, rapporte.
     const ledgerRules=Ledger?Ledger.createLedgerRules():null;
     const itemValues=ItemValue?ItemValue.createItemValues({reference}):null;
+    // Le prix du jour d'une unité de bois ou de pierre (provisoire : une constante ; il variera).
+    const resourcePrice=(state,resource)=>referenceConstant(reference,`economy.resources.${resource}_price`,1);
     // La cause de ce qu'une source fait bouger (Idan, 2026-12-09 : « Entraînement 56 % » ; affinées le 2026-12-10 ;
     // progress-history.js, track) : l'entraînement et sa salle, les apprentissages (sort, port d'armure, empoisonnement),
     // l'apprivoisement, soigner les blessés, la bonne alimentation ; en mission, chaque action (missionCause). Les baisses
@@ -1315,7 +1317,12 @@
       // La Cabane et ses bûcherons : du bois ; la Guilde et ses mineurs : de la pierre.
       const lumber=lumberjacks?lumberjacks.morning(state):null;
       const mine=miners?miners.morning(state):null;
-      if(ledgerRules) for(const done of [lumber,mine]) for(const w of done?.workers||[]) if(w.mercenary) ledgerRules.addGoods(w.mercenary,done.resource,w.output,state.day);
+      // Le bois et la pierre de ses corvées, et leur valeur au prix du jour (Idan, 2026-12-10 : « Mets 1 PO par unité pour
+      // l'instant. On ajustera plus tard »).
+      if(ledgerRules) for(const done of [lumber,mine]) for(const w of done?.workers||[]) if(w.mercenary){
+        ledgerRules.addGoods(w.mercenary,done.resource,w.output,state.day);
+        ledgerRules.addEarned(w.mercenary,done.resource,w.output*resourcePrice(state,done.resource),state.day);
+      }
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.

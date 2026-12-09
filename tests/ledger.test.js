@@ -30,7 +30,10 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
   L.addEarned(a,"palace",35,13);L.addEarned(a,"bodyguard",0,13);L.addGoods(a,"wood",12,13);L.addDue(a,"nope",5,13);
   const s=L.summary(a,19);
   assert.deepEqual(s,{since:10,days:10,cost:94,paid:75,earned:135,due:{salary:40,bonus:50,upkeep:4},
-    sources:{missions:100,bodyguard:0,palace:35},goods:{wood:12,stone:0},perDay:4.1});
+    sources:{missions:100,bodyguard:0,palace:35,wood:0,stone:0},goods:{wood:12,stone:0},perDay:4.1});
+  // Le bois et la pierre, à leur prix du jour (« Mets 1 PO par unité pour l'instant »).
+  L.addEarned(a,"wood",12,13);
+  assert.equal(L.summary(a,19).sources.wood,12);
   assert.equal(L.summary(b,19).earned,100);
   assert.equal(L.summary({},19),null,"sans livre");
   const z={};L.start(z,1);
@@ -83,11 +86,15 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
     /memberIds:ids,sent:ids\.length,signedDay:state\.day,departDay:state\.day\+1,arriveDay/,
     /kind:"bodyguard",offer,memberIds:ids,sent:ids\.length/,
     /for\(const w of palace\?\.workers\|\|\[\]\) if\(w\.mercenary\) ledgerRules\.addEarned\(w\.mercenary,"palace",w\.gold,state\.day\);/,
-    /for\(const done of \[lumber,mine\]\) for\(const w of done\?\.workers\|\|\[\]\) if\(w\.mercenary\) ledgerRules\.addGoods\(w\.mercenary,done\.resource,w\.output,state\.day\);/,
+    /ledgerRules\.addGoods\(w\.mercenary,done\.resource,w\.output,state\.day\);/,
+    /ledgerRules\.addEarned\(w\.mercenary,done\.resource,w\.output\*resourcePrice\(state,done\.resource\),state\.day\);/,
+    /const resourcePrice=\(state,resource\)=>referenceConstant\(reference,`economy\.resources\.\$\{resource\}_price`,1\);/,
     /for\(const l of bill\.lines\)\{ ledgerRules\.addDue\(l\.creditor,"bonus",l\.amount,state\.day\);/,
     /for\(const l of kept\) if\(l\.owner&&!l\.captain\) ledgerRules\.addDue\(l\.owner,"upkeep",l\.amount,state\.day\);/,
     /if\(ledgerRules\) ledgerRules\.start\(mercenary,state\.day\);/])
     assert.match(src,re);
+  const prix=JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference","formula-constants.json"),"utf8")).rows.filter(r=>/^economy\.resources\./.test(r.code));
+  assert.deepEqual(prix.map(r=>[r.code,r.valeur]),[["economy.resources.wood_price",1],["economy.resources.stone_price",1]]);
   // Le jeu charge le livre et la valeur des objets avant la campagne.
   const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
   assert.ok(html.indexOf("/core/ledger.js")<html.indexOf("/core/campaign.js")&&html.indexOf("/core/item-value.js")<html.indexOf("/core/campaign.js"));

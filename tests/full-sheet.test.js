@@ -863,4 +863,19 @@ assert.equal(discussion.conseil_suivi,"Chaque matin, {chance} % de chances qu’
 for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_retirer","apprendre","apprendre_sort","apprendre_armor","apprendre_poison",
   "apprendre_monture","perfectionner","arreter","faire_sortir","dette","cachot","liberer","professeur","conseiller"]) assert.ok(discussion[k],k);
 
+// Pas d'onglet Contrat pour le capitaine (Idan, 2026-12-10 : « L'onglet n'existe pas pour le capitaine, c'est le mieux ») :
+// ni dans la barre, ni au clic ; arrivé par les flèches sur le Contrat, la fiche du capitaine revient à l'onglet par défaut.
+{
+  const debut=ui.indexOf("const FICHE_SANS_CAPITAINE="),fin=ui.indexOf("\n",ui.indexOf("const ficheOngletsBarre="));
+  const fabrique=new Function("game","ficheData",ui.slice(debut,fin)+"\nreturn ficheOngletsBarre;");
+  const tabs=[{id:"profil"},{id:"contrat"},{id:"historique"},{id:"discussions",barre:false}];
+  const barre=fabrique({campaign:{company:{captainId:"cap"}}},()=>({onglets:tabs}));
+  assert.deepEqual(barre({id:"m1"}).map(o=>o.id),["profil","contrat","historique"]);
+  assert.deepEqual(barre({id:"cap"}).map(o=>o.id),["profil","historique"]);
+  assert.deepEqual(barre().map(o=>o.id),["profil","contrat","historique"]);
+  assert.match(ui,/onglets:ficheOngletsBarre\(c\),/);
+  assert.match(ui,/const o=ficheOngletsBarre\(game\.sheetCharacter\)\[/);
+  assert.match(ui,/\|\|\(ficheEstCapitaine\(c\)&&FICHE_SANS_CAPITAINE\.has\(FICHE\.onglet\)\)\) FICHE\.onglet=data\.ouvert;/);
+}
+
 console.log("Fiche complète d'après la bible — OK");

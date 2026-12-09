@@ -27,7 +27,11 @@ const FICHE_PONTS={equipement:"equipment"};
 // Sa place dans le contenu principal (px de la toile) : sous la barre des onglets, comme les blocs d'« En bref ».
 const FICHE_PONT_PLACE={x:60,y:136,w:1464,h:920};
 const ficheData=()=>game.referenceData?.ficheComplete||null;
-const ficheOngletsBarre=()=>(ficheData()?.onglets||[]).filter(o=>o.barre!==false);
+// Les onglets que le capitaine n'a pas (Idan, 2026-12-10 : « L'onglet n'existe pas pour le capitaine, c'est le mieux » :
+// il ne touche pas de salaire, son contrat n'a rien à montrer).
+const FICHE_SANS_CAPITAINE=new Set(["contrat"]);
+const ficheEstCapitaine=c=>Boolean(c)&&c.id===game.campaign?.company?.captainId;
+const ficheOngletsBarre=(c=null)=>(ficheData()?.onglets||[]).filter(o=>o.barre!==false&&!(ficheEstCapitaine(c)&&FICHE_SANS_CAPITAINE.has(o.id)));
 
 // ---- Les faits du mercenaire, tels que le jeu les connaît (dans la forme des exemples de la bible) ----
 
@@ -697,9 +701,10 @@ function ficheDessiner(c,data,box,dialog){
   if(!dialog.open){ FICHE.onglet=null; FICHE.volet=null; }
   // Un autre mercenaire (les flèches) : la bulle de l'ancien remonte.
   if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; if(ficheBulleOuverte()) ficheBulleQuitter(); }
-  if(!data.onglets.some(o=>o.id===FICHE.onglet)) FICHE.onglet=data.ouvert;
+  // Un onglet que ce mercenaire n'a pas (le Contrat du capitaine, atteint par les flèches) : la fiche revient à l'onglet par défaut.
+  if(!data.onglets.some(o=>o.id===FICHE.onglet)||(ficheEstCapitaine(c)&&FICHE_SANS_CAPITAINE.has(FICHE.onglet))) FICHE.onglet=data.ouvert;
   const G=FICHE_VIEW.ficheGeometrie(data.gabarit),V=G.vue;
-  const vue=FICHE_VIEW.ficheVue(ficheFaits(c),{onglets:ficheOngletsBarre(),actif:FICHE.onglet,mesure:ficheLargeur,
+  const vue=FICHE_VIEW.ficheVue(ficheFaits(c),{onglets:ficheOngletsBarre(c),actif:FICHE.onglet,mesure:ficheLargeur,
     optiques:typeof PICTO_OPTIQUE!=="undefined"?PICTO_OPTIQUE.culture:{}});
   const image=kind=>typeof mercenaryAvatarUrl==="function"?mercenaryAvatarUrl(c,kind):null;
   const cadre=typeof cultureMediaUrl==="function"?cultureMediaUrl(c.culture,"ficheComplete"):null;
@@ -864,7 +869,7 @@ function ficheClic(event){
   if(ficheBulleOuverte()&&FICHE_BULLE.grand&&chemin.some(n=>n.classList?.contains("fc-vue"))) return ficheBulleGrand(false);
   const onglet=bloc==="v-onglets"&&a("onglet");
   if(onglet){
-    const o=ficheOngletsBarre()[[...onglet.parentNode.querySelectorAll(".onglet")].indexOf(onglet)];
+    const o=ficheOngletsBarre(game.sheetCharacter)[[...onglet.parentNode.querySelectorAll(".onglet")].indexOf(onglet)];
     if(o&&o.id!==FICHE.onglet){
       FICHE.onglet=o.id;
       // Un onglet pont : la fiche classique dessine son contenu (renderSheet), puis la fiche complète se redessine.

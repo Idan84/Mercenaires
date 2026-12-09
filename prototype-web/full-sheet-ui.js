@@ -532,7 +532,11 @@ function fichePeindre(host,b,vue){
   root.addEventListener("click",event=>{
     const cible=event.target?.closest?.("[data-coche]"),input=cible?root.getElementById(cible.dataset.coche):null;
     if(input&&!input.disabled&&!input.checked) input.click();
+    // Une flèche de liste (data-defile-vers : -1 vers le haut, 1 vers le bas) : sa liste défile d'un élément.
+    const fleche=event.target?.closest?.("[data-defile-vers]"),liste=fleche?.parentElement?.querySelector("[data-defile]");
+    if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
   });
+  for(const liste of root.querySelectorAll("[data-defile]")) ficheDefile(liste);
   root.addEventListener("change",event=>{
     const input=event.target;
     if(input?.type==="radio"&&input.checked){ choix[input.name]=input.id; ficheReflete(host.closest(".fc-scene")); }
@@ -605,6 +609,20 @@ function ficheDessiner(c,data,box,dialog){
   // Le clavier (flèches : fiche précédente ou suivante, Échap) : la fiche le garde quand elle se redessine.
   if(dialog.open&&!dialog.contains(document.activeElement)) box.focus({preventScroll:true});
   return true;
+}
+// Une liste qui défile sans barre (Idan, 2026-12-09 : « on met pas de barres de défilement comme ça » ; les flèches du kit
+// au-dessus et au-dessous de la liste, « une flèche n'apparaît que s'il reste des sorts cachés de ce côté », un clic fait
+// défiler d'un sort) : la liste [data-defile] ; son parent porte data-plus-haut et data-plus-bas quand il en reste à voir de
+// ce côté, mis à jour quand elle défile ou change de taille (une liste cachée qui s'affiche : l'école choisie dans la roue).
+function ficheDefile(liste){
+  const zone=liste.parentElement;
+  const voir=()=>{
+    zone.toggleAttribute("data-plus-haut",liste.scrollTop>1);
+    zone.toggleAttribute("data-plus-bas",liste.scrollTop+liste.clientHeight<liste.scrollHeight-1);
+  };
+  liste.addEventListener("scroll",voir,{passive:true});
+  if(typeof ResizeObserver!=="undefined") new ResizeObserver(voir).observe(liste);
+  voir();
 }
 // Un choix qu'un autre bloc suit (Idan, 2026-12-08 : l'école cochée dans la roue ouvre son grimoire) : chaque bouton radio
 // coché se lit sur l'hôte de tous les blocs (data-<son nom>="<son id>" ; dans un rendu : :host([data-ecole=ec-feu])).

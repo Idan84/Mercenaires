@@ -562,6 +562,12 @@ assert.match(ui,/compagnie:FICHE_VIEW\.ficheComparer\(valeur,equipe\.map\(m=>she
 assert.match(ui,/for\(const autre of hotes\) autre\.setAttribute\("data-"\+radio\.name,radio\.id\);/);
 assert.match(ui,/choix\[input\.name\]=input\.id; ficheReflete\(host\.closest\("\.fc-scene"\)\);/);
 assert.match(ui,/  ficheReflete\(box\);\n  dialog\.classList\.add\("fc-on"\);/);
+// Une liste qui défile sans barre (Idan, 2026-12-09 : les flèches du kit au-dessus et au-dessous ; une flèche seulement s'il
+// en reste à voir de ce côté ; un clic fait défiler d'un élément).
+assert.match(ui,/zone\.toggleAttribute\("data-plus-haut",liste\.scrollTop>1\);/);
+assert.match(ui,/zone\.toggleAttribute\("data-plus-bas",liste\.scrollTop\+liste\.clientHeight<liste\.scrollHeight-1\);/);
+assert.match(ui,/new ResizeObserver\(voir\)\.observe\(liste\);/);
+assert.match(ui,/liste\.scrollBy\(\{top:Math\.sign\(Number\(fleche\.dataset\.defileVers\)\|\|0\)\*\(liste\.firstElementChild\?\.offsetHeight\|\|100\),behavior:"smooth"\}\)/);
 // La ligne du sort ouvert (« surligne la ligne ») : un élément data-suit est marqué quand son bouton radio est coché.
 assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById\(el\.dataset\.suit\)\?\.checked\)\)/);
 

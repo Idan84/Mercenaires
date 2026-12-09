@@ -731,6 +731,8 @@ assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif
   assert.equal(k.total,400);
   assert.deepEqual(k.parts.map(p=>[p.cle,p.pct,p.d]),[["missions",75,"M100 100 L100 0 A100 100 0 1 1 0 100 Z"],["bodyguard",25,"M100 100 L0 100 A100 100 0 0 1 100 0 Z"]]);
   assert.equal(V.ficheCamembert([{cle:"missions",valeur:5}]).parts[0].plein,true);
+  // Ses bornes en % du tour (le dégradé conique de la maquette de Chatty) ; sa part écrite au milieu de son arc.
+  assert.deepEqual(k.parts.map(p=>[p.de,p.a,p.etiquette]),[[0,75,{x:71.2,y:71.2}],[75,100,{x:28.8,y:28.8}]]);
   assert.equal(V.ficheCamembert([{cle:"missions",valeur:0}]),null);
 }
 assert.match(ui,/contrat:ficheContrat\(c\)/);
@@ -745,6 +747,7 @@ assert.match(ui,/const L=R\?\.ledgerRules\?\.summary\(c,day\)\|\|null;/);
 // Trois colonnes (Idan, 2026-12-10 : « Dépenses | Recette | Rentabilité ») : l'entretien de sa monture dans ses dépenses ;
 // le bois et la pierre dans ses recettes ; la balance recettes / dépenses à l'échelle de la plus grande.
 assert.match(ui,/const CONTRAT_SOURCES=\["missions","bodyguard","palace","wood","stone"\];/);
+assert.match(ui,/conique:camembert\.parts\.map\(p=>`var\(--c-\$\{p\.cle\}\) \$\{p\.de\}% \$\{p\.a\}%`\)\.join\(","\)/);
 assert.match(ui,/entretien=S\?S\.mountsOf\(st\)\.filter\(item=>S\.ownerOf\(st,item\)===c\)\.reduce\(\(a,item\)=>a\+\(Number\(S\.upkeepOf\(item\)\)\|\|0\),0\):0;/);
 assert.match(ui,/const recettes=L\?\.earned\|\|0,depenses=L\?\.cost\|\|0,haut=Math\.max\(recettes,depenses\)\|\|1;/);
 {

@@ -238,7 +238,9 @@ function ficheContrat(c){
     verse:L?n(L.paid):"0",dette:dette>0?n(dette):null,
     augmentation:hausse?{date:date(hausse.day),il_y_a:ilya(hausse.day),de:n(hausse.from),a:n(hausse.to)}:null,
     arrivee:{date:date(arrivee),il_y_a:ilya(arrivee)},
-    recettes:{total:n(recettes),camembert:camembert?{r:FICHE_CAMEMBERT_R,parts:camembert.parts.map(p=>({...p,valeur:n(p.valeur)}))}:null},
+    // conique : le camembert en dégradé conique, chaque part dans la couleur de sa source (--c-missions… : le rendu).
+    recettes:{total:n(recettes),camembert:camembert?{r:FICHE_CAMEMBERT_R,parts:camembert.parts.map(p=>({...p,valeur:n(p.valeur),grande:p.pct>=5})),
+      conique:camembert.parts.map(p=>`var(--c-${p.cle}) ${p.de}% ${p.a}%`).join(",")}:null},
     depenses:n(depenses),
     rentabilite:L?.perDay!=null?{txt:signe(L.perDay),baisse:L.perDay<0}:null,
     balance:{recettes_pct:pct(recettes),depenses_pct:pct(depenses),solde:signe(recettes-depenses),perte:recettes<depenses},

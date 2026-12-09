@@ -403,11 +403,14 @@ function ficheCamembert(parts,{r=100}={}){
   const k=x=>Math.round(x*10)/10;
   const point=a=>`${k(r+r*Math.sin(a))} ${k(r-r*Math.cos(a))}`;
   let angle=0;
+  // de, a : ses bornes en % du tour (pour un dégradé conique) ; etiquette : où écrire sa part, au milieu de son arc, aux
+  // trois cinquièmes du rayon, en % du carré.
   return {total,parts:vals.map(p=>{
     const part=p.valeur/total,from=angle,to=angle+part*2*Math.PI;
     angle=to;
-    const plein=vals.length===1;
-    return {...p,pct:Math.round(part*100),plein,
+    const plein=vals.length===1,mid=(from+to)/2,pc=a=>Math.round(a/(2*Math.PI)*1000)/10;
+    return {...p,pct:Math.round(part*100),plein,de:pc(from),a:pc(to),
+      etiquette:plein?{x:50,y:50}:{x:Math.round((50+30*Math.sin(mid))*10)/10,y:Math.round((50-30*Math.cos(mid))*10)/10},
       d:plein?"":`M${r} ${r} L${point(from)} A${r} ${r} 0 ${part>0.5?1:0} 1 ${point(to)} Z`};
   })};
 }

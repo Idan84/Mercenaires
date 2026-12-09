@@ -724,6 +724,30 @@ assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif
   assert.match(peindre("ev-liste",{...evVue,evolution:{...evVue.evolution,groupes:[],aucune:true}}),/<p class="vide">Rien n’a changé sur cette période\.<\/p>/);
 }
 
+// L'onglet Contrat, en haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût ») : le camembert de ce qu'il
+// rapporte, depuis midi dans le sens des aiguilles ; une part seule : le cercle entier.
+{
+  const k=V.ficheCamembert([{cle:"missions",valeur:300},{cle:"bodyguard",valeur:100},{cle:"palace",valeur:0}],{r:100});
+  assert.equal(k.total,400);
+  assert.deepEqual(k.parts.map(p=>[p.cle,p.pct,p.d]),[["missions",75,"M100 100 L100 0 A100 100 0 1 1 0 100 Z"],["bodyguard",25,"M100 100 L0 100 A100 100 0 0 1 100 0 Z"]]);
+  assert.equal(V.ficheCamembert([{cle:"missions",valeur:5}]).parts[0].plein,true);
+  assert.equal(V.ficheCamembert([{cle:"missions",valeur:0}]),null);
+}
+assert.match(ui,/contrat:ficheContrat\(c\)/);
+// « Rapport qualité-prix » : son salaire ÷ ses étoiles ; son rang parmi les salaires (le plus haut : 1er) ; ce que la caisse
+// lui doit ; sa dernière augmentation, « il y a X jours » ; le livre de comptes (ledger.js).
+assert.match(ui,/qualite_prix:salaire>0&&etoiles>0\?\(Math\.round\(salaire\/etoiles\*10\)\/10\)\.toLocaleString\("fr-FR"\):null/);
+assert.match(ui,/const rang=salaire>0\?salaries\.filter\(v=>v>salaire\)\.length\+1:null;/);
+assert.match(ui,/const dette=R\?\.debtRules\?Number\(R\.debtRules\.owedTo\(st,c\.id\)\)\|\|0:0;/);
+assert.match(ui,/const hausse=\(c\.history\?\.log\|\|\[\]\)\.filter\(e=>e\.kind==="salary_raise"\)\.at\(-1\)\|\|null;/);
+assert.match(ui,/return k===0\?"aujourd’hui":k===1\?"hier":`il y a \$\{k\.toLocaleString\("fr-FR"\)\} jours`;/);
+assert.match(ui,/const L=R\?\.ledgerRules\?\.summary\(c,day\)\|\|null;/);
+{
+  const contrat=JSON.parse(read("data/reference/character-sheet-copy.json")).contrat;
+  assert.deepEqual(contrat.sources,{missions:"Missions",bodyguard:"Garde du corps",palace:"Maison des plaisirs"});
+  assert.deepEqual(contrat.goods,{wood:"bois",stone:"pierre"});
+}
+
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La
 // fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse
 // de la bulle avec les questions ») : la boîte des candidats (.conv), dans la fenêtre de la fiche ; la fiche glisse de 414 px.

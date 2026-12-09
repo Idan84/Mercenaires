@@ -237,6 +237,31 @@ fonction de son intelligence, il vient demander un meilleur salaire au capitaine
   Intimidation ou Charisme ÷ 2, au plus 95 % ; ratée : −20 (intimidé) ou −5 (convaincu)), ou **Laisser tomber** (−10).
   Une baisse d’affinité déclenche le test de désertion du lendemain (doc 11 §11).
 
+### Le livre de comptes (Idan, 2026-12-10)
+
+> « En haut, une partie salaire et analytique de son coût… Je trouve ça drôle dans un jeu de dark fantasy. »
+
+Le jeu tient, pour chaque membre, depuis son arrivée (un membre d'une partie d'avant : depuis le premier jour suivi) :
+
+- **ce qu'il coûte** : son salaire, ses primes de mission et l'entretien de sa monture aux Écuries (« Côté dépenses, pour
+  la rentabilité : l'entretien de sa monture aux Écuries, en plus du salaire et des primes ? oui ! »), dus, payés ou non ;
+- **ce qui lui a été versé** : les salaires et les primes réellement payés, et les remboursements de sa dette ; ce que la
+  caisse lui doit encore s'affiche à part (« oui, important ») ;
+- **ce qu'il rapporte** (« On fait un camembert avec Garde du corps / Maison des plaisirs / Missions (au prorata de
+  l'argent gagné incluant le butin et divisant par le nombre de mercenaires envoyés) ») : la récompense d'une mission,
+  l'or du coffre et la valeur du butin, partagés entre les mercenaires envoyés ; le paiement d'une garde du corps, de
+  même ; l'or de la Maison des plaisirs ;
+- **ce qu'il produit** : le bois et la pierre de ses corvées (« Il faudra compter à la valeur du jour » : leur valeur en
+  or viendra avec leur prix, qui variera) ;
+- **sa rentabilité**, en PO par jour : (ce qu'il rapporte − ce qu'il coûte) ÷ ses jours suivis (« on va pas demander à
+  nos joueurs d'aller jusqu'à lire le TRI de leurs Ogres ! »).
+
+L'onglet Contrat de la fiche complète, en haut, le raconte : salaire, prime de mission, **rapport qualité-prix** (son
+salaire ÷ ses étoiles de réputation ; « je mettrais bien Rapport Qualité Prix comme titre »), rang de son salaire dans la
+compagnie, versé depuis son arrivée, ce que la caisse lui doit, sa dernière augmentation (« il y a X jours ») ; le
+camembert de ce qu'il rapporte, ce qu'il coûte, sa rentabilité. Code : `game-core/ledger.js` (données sur le mercenaire :
+`ledger`), tenu par `campaign.js` à chaque paiement.
+
 ## 7 — Politique des blessés — « T’es pas à la Sécu ici »
 
 **Politique sociale** (Idan, 2026-11-04) : un menu de l’Intendance, un curseur par ligne (pas de 5 %), sans intendant :

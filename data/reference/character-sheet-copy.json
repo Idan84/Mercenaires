@@ -778,5 +778,17 @@
       "detriment": "Au détriment des autres"
     },
     "entrainement_salle": "Entraînement : {salle}"
+  },
+  "contrat": {
+    "description": "L’onglet Contrat de la fiche complète, sa partie du haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût… Je trouve ça drôle dans un jeu de dark fantasy ») : les sources de l’argent qu’il rapporte (le camembert) et ce qu’il produit (ledger.js).",
+    "sources": {
+      "missions": "Missions",
+      "bodyguard": "Garde du corps",
+      "palace": "Maison des plaisirs"
+    },
+    "goods": {
+      "wood": "bois",
+      "stone": "pierre"
+    }
   }
 }

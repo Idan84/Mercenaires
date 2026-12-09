@@ -199,7 +199,9 @@ assert.equal(loaded.ok,true);
 assert.deepEqual(loaded.state,JSON.parse(JSON.stringify(s6,(key,value)=>key==="generationTrace"?undefined:value)));
 assert.ok(s6.company.roster[0].generationTrace,"la trace reste en mémoire pendant la partie");
 assert.equal(loaded.state.company.roster[0].generationTrace,undefined,"la trace n'est pas sauvegardée");
-assert.ok(saved.length<JSON.stringify(s6).length/4,"sauvegarde au moins 4 fois plus légère sans la trace");
+// Au moins 3,5 fois (4 jusqu'au 2026-12-10 : l'XP des progrès et le livre de comptes de chacun pèsent un peu dans la
+// sauvegarde ; la trace, elle, n'y est jamais : voir ci-dessus).
+assert.ok(saved.length<JSON.stringify(s6).length/3.5,"sauvegarde au moins 3,5 fois plus légère sans la trace");
 assert.deepEqual(loaded.extra,{tavernLog:[{message:"test"}]});
 assert.equal(stable.intendantOf(loaded.state).id,squad[1].id);
 const reloaded=tavern.findCandidate(loaded.state.tavern,kept.mercenary.id);

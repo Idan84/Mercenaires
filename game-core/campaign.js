@@ -47,10 +47,13 @@
   const usurer=typeof module!=="undefined"&&module.exports?require("./usurer.js"):root.MercenairesUsurer;
   // Les progrès (Idan, 2026-11-29) : ce qui monte et baisse chez chacun, depuis son recrutement (facultatif hors du jeu).
   const progressHistory=typeof module!=="undefined"&&module.exports?require("./progress-history.js"):root.MercenairesProgressHistory;
-  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory);
+  // Le livre de comptes de chacun (Idan, 2026-12-10 : l'onglet Contrat) et la valeur du butin (facultatifs hors du jeu).
+  const ledger=typeof module!=="undefined"&&module.exports?require("./ledger.js"):root.MercenairesLedger;
+  const itemValue=typeof module!=="undefined"&&module.exports?require("./item-value.js"):root.MercenairesItemValue;
+  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue){
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -103,6 +106,9 @@
     const STARTING_GOLD=referenceConstant(reference,"company.gold.initial",10000);
     // Les progrès de chacun (progress-history.js) : relevés au recrutement puis à chaque passage du jour.
     const progressRules=ProgressHistory?ProgressHistory.createProgressHistoryRules({reference,progression}):null;
+    // Le livre de comptes de chacun (ledger.js ; Idan, 2026-12-10 : l'onglet Contrat) : ce qu'il coûte, touche, rapporte.
+    const ledgerRules=Ledger?Ledger.createLedgerRules():null;
+    const itemValues=ItemValue?ItemValue.createItemValues({reference}):null;
     // La cause de ce qu'une source fait bouger (Idan, 2026-12-09 : « Entraînement 56 % » ; affinées le 2026-12-10 ;
     // progress-history.js, track) : l'entraînement et sa salle, les apprentissages (sort, port d'armure, empoisonnement),
     // l'apprivoisement, soigner les blessés, la bonne alimentation ; en mission, chaque action (missionCause). Les baisses
@@ -522,7 +528,13 @@
 
     // Les dettes (Idan, 2026-11-10 ; règles : debts.js) : la caisse ne descend jamais sous 0 ; quand elle ne suffit pas,
     // chacun est payé au prorata et le reste lui est dû.
-    const debtRules=Debts?Debts.createDebtRules({reference}):null;
+    const baseDebtRules=Debts?Debts.createDebtRules({reference}):null;
+    // Rembourser sa dette, c'est lui verser ce qu'on lui devait (son livre de comptes).
+    const debtRules=baseDebtRules?{...baseDebtRules,repay(state,id){
+      const result=baseDebtRules.repay(state,id),m=rosterOf(state).find(x=>String(x.id)===String(id));
+      if(result?.ok&&m&&ledgerRules) ledgerRules.addPaid(m,result.amount,state.day);
+      return result;
+    }}:null;
     // Payer une note (lines : { creditor, amount, kind }) ; sans le module des dettes, la caisse paie tout.
     function settleBill(state,lines){
       if(debtRules) return debtRules.settle(state,lines,{day:state.day});
@@ -555,6 +567,11 @@
       const bill=settleBill(state,[...salaries,...mounts]);
       const sum=(list,key)=>list.reduce((s,l)=>s+(Number(l[key])||0),0);
       const billed=bill.lines.filter(l=>l.kind==="salary"),kept=bill.lines.filter(l=>l.kind==="upkeep");
+      // Son livre : le salaire du jour (dû, et ce qui a été versé) ; l'entretien de sa monture (dû).
+      if(ledgerRules){
+        for(const l of billed){ ledgerRules.addDue(l.creditor,"salary",l.amount,state.day); ledgerRules.addPaid(l.creditor,l.amount-(Number(l.missing)||0),state.day); }
+        for(const l of kept) if(l.owner&&!l.captain) ledgerRules.addDue(l.owner,"upkeep",l.amount,state.day);
+      }
       const total=Math.round(sum(salaries,"amount")),owed=sum(billed,"missing");
       // Sans Dresseur : la monture impayée sans propriétaire, ou celle du capitaine, est relâchée.
       const released=[];
@@ -641,6 +658,7 @@
       for(const m of squad) History.record(m,state.day,"joined",{initial:true});
       // Les progrès partent d'ici : le capitaine et l'escouade de départ.
       if(progressRules) for(const m of state.company.roster) progressRules.start(m,state.day);
+      if(ledgerRules) for(const m of state.company.roster) ledgerRules.start(m,state.day);
       return state;
     }
 
@@ -1285,6 +1303,7 @@
       // ce matin arrivent avant la paie.
       const expeditions=advanceExpeditions(state);
       const palace=palaceWorkers?palaceWorkers.morning(state):null;
+      if(ledgerRules) for(const w of palace?.workers||[]) if(w.mercenary) ledgerRules.addEarned(w.mercenary,"palace",w.gold,state.day);
       payDepartureAdvances(state);
       // Les salaires et l'entretien des montures, chaque matin, sur une même note (les dettes : debts.js).
       const salaries=paySalaries(state,{upkeep:true});
@@ -1296,6 +1315,7 @@
       // La Cabane et ses bûcherons : du bois ; la Guilde et ses mineurs : de la pierre.
       const lumber=lumberjacks?lumberjacks.morning(state):null;
       const mine=miners?miners.morning(state):null;
+      if(ledgerRules) for(const done of [lumber,mine]) for(const w of done?.workers||[]) if(w.mercenary) ledgerRules.addGoods(w.mercenary,done.resource,w.output,state.day);
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.
@@ -1469,6 +1489,7 @@
         if(expedition.kind==="bodyguard"&&expedition.payOnDeparture&&!expedition.paid){
           expedition.paid=Number(expedition.offer.payment)||0;
           state.company.gold+=expedition.paid;
+          if(ledgerRules) ledgerRules.share(rosterOf(state).filter(m=>expedition.memberIds.includes(m.id)),"bodyguard",expedition.paid,state.day,expedition.sent||expedition.memberIds.length);
         }
       }
     }
@@ -1514,7 +1535,7 @@
       const blocked=ids.map(id=>missionBlocker(state,{id})).find(Boolean);
       if(blocked) return {ok:false,reason:blocked};
       // Départ le lendemain matin, puis les jours de marche.
-      const expedition={id:offer.id,offer,memberIds:ids,signedDay:state.day,departDay:state.day+1,arriveDay:state.day+1+offer.distance,status:"scheduled"};
+      const expedition={id:offer.id,offer,memberIds:ids,sent:ids.length,signedDay:state.day,departDay:state.day+1,arriveDay:state.day+1+offer.distance,status:"scheduled"};
       expeditionsOf(state).push(expedition);
       takeBoardOffer(state,offer);
       return {ok:true,expedition};
@@ -1550,6 +1571,13 @@
         const bill=settleBill(state,due);
         report.bonusPaid=bill.paid;
         report.bonusOwed=bill.owed;
+        // Son livre : la récompense, l'or du coffre et la valeur du butin, partagés entre les mercenaires envoyés ; sa prime
+        // (due, et ce qui a été versé).
+        if(ledgerRules){
+          const loot=(pending.items||[]).reduce((s,it)=>s+(Number(itemValues?.value(it))||0),0);
+          ledgerRules.share(rosterOf(state).filter(m=>expedition.memberIds.includes(m.id)),"missions",report.gold+loot,state.day,expedition.sent||expedition.memberIds.length);
+          for(const l of bill.lines){ ledgerRules.addDue(l.creditor,"bonus",l.amount,state.day); ledgerRules.addPaid(l.creditor,l.amount-(Number(l.missing)||0),state.day); }
+        }
         // Les montures capturées rentrent avec l'escouade : une place aux Écuries chacune, sinon relâchées.
         if(stableRules&&pending.mounts?.length) report.mounts=stableRules.admit(state,pending.mounts);
       }
@@ -1614,7 +1642,7 @@
       if(ids.length!==offer.count) return {ok:false,reason:`Il faut ${offer.count} mercenaire${offer.count>1?"s":""}.`};
       const members=ids.map(id=>rosterOf(state).find(m=>m.id===id));
       for(const m of members){ const ok=canGuard(state,m,offer); if(!ok.ok) return {ok:false,reason:(m?.name?m.name+" : ":"")+ok.reason}; }
-      const expedition={id:offer.id,kind:"bodyguard",offer,memberIds:ids,signedDay:state.day,departDay:state.day+1,returnDay:state.day+1+offer.days,status:"scheduled",payOnDeparture:true};
+      const expedition={id:offer.id,kind:"bodyguard",offer,memberIds:ids,sent:ids.length,signedDay:state.day,departDay:state.day+1,returnDay:state.day+1+offer.days,status:"scheduled",payOnDeparture:true};
       expeditionsOf(state).push(expedition);
       takeBoardOffer(state,offer);
       return {ok:true,expedition,gold:offer.payment};
@@ -1678,6 +1706,7 @@
       History.record(mercenary,state.day,"joined",{initial:false});
       // Ses progrès partent de sa signature (progress-history.js).
       if(progressRules) progressRules.start(mercenary,state.day);
+      if(ledgerRules) ledgerRules.start(mercenary,state.day);
       assignBiography(state,mercenary);
       tavern.removeCandidate(state.tavern,candidate);
       return {ok:true,mercenary};
@@ -1842,7 +1871,7 @@
     return {
       STARTING_GOLD,
       STARTING_DORMITORY_CAPACITY,
-      progressRules,
+      progressRules,ledgerRules,
       createCampaign,
       advanceTime,
       fillTavernBoard,boardOffers,boardOffer,boardSize,companyRenownLevel,

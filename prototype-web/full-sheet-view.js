@@ -393,7 +393,26 @@ function ficheCourbe(lui,autres=[],{w=600,h=300}={}){
   };
 }
 
+// Le camembert de l'onglet Contrat (Idan, 2026-12-10 : « On fait un camembert avec Garde du corps / Maison des plaisirs /
+// Missions ») : parts [{cle, valeur}] → {total, parts:[{cle, valeur, pct, d}]} ; d : le tracé SVG de la part dans un cercle de
+// rayon r centré en (r, r), depuis midi dans le sens des aiguilles ; une part seule : le cercle entier (plein). null sans rien.
+function ficheCamembert(parts,{r=100}={}){
+  const vals=(parts||[]).map(p=>({...p,valeur:Math.max(0,Number(p.valeur)||0)})).filter(p=>p.valeur>0);
+  const total=vals.reduce((a,p)=>a+p.valeur,0);
+  if(!total) return null;
+  const k=x=>Math.round(x*10)/10;
+  const point=a=>`${k(r+r*Math.sin(a))} ${k(r-r*Math.cos(a))}`;
+  let angle=0;
+  return {total,parts:vals.map(p=>{
+    const part=p.valeur/total,from=angle,to=angle+part*2*Math.PI;
+    angle=to;
+    const plein=vals.length===1;
+    return {...p,pct:Math.round(part*100),plein,
+      d:plein?"":`M${r} ${r} L${point(from)} A${r} ${r} 0 ${part>0.5?1:0} 1 ${point(to)} Z`};
+  })};
+}
+
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

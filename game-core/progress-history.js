@@ -17,6 +17,11 @@
 //   recrutement » se lit sur base).
 // Le relevé se fait au passage du jour (campaign.js) : une fois pour la journée qui finit (missions, entraînements du
 // jour), une fois pour la nuit et le matin du nouveau jour.
+// La cause d'un changement (Idan, 2026-12-09 : « Parfait pour noter l'évolution. On garde quelque chose de simple :
+// Entraînement 56 % ») : campaign.js entoure chaque source (track) ; ce qu'elle fait bouger attend le relevé dans
+// causes ({clé: {cause: écart}}), puis rejoint son jour (days[].c, weeks[].c, même forme). Une école qui baisse : la magie
+// opposée ; une arme ou un style qui baisse : au détriment des autres (doc 08) ; le reste : la cause de la source. Ce
+// qu'aucune source n'a noté n'a pas de cause.
 (function(root,factory){
   const api=factory();
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
@@ -76,6 +81,16 @@
     return target;
   }
 
+  // Les causes d'un relevé dans celles d'un autre : {clé: {cause: écart}}, sans les écarts nuls.
+  function addCauses(target,causes){
+    for(const [key,byCause] of Object.entries(causes||{})){
+      const into=target[key]||(target[key]={});
+      addInto(into,byCause);
+      if(!Object.keys(into).length) delete target[key];
+    }
+    return target;
+  }
+
   function splitKey(key){
     const at=key.indexOf(":");
     return {group:key.slice(0,at),name:key.slice(at+1)};
@@ -127,6 +142,7 @@
         let bucket=p.weeks.find(w=>w.week===week);
         if(!bucket){ bucket={week,d:{}}; p.weeks.push(bucket); p.weeks.sort((a,b)=>a.week-b.week); }
         addInto(bucket.d,old.d);
+        if(old.c) bucket.c=addCauses(bucket.c||{},old.c);
         if(!Object.keys(bucket.d).length) p.weeks.splice(p.weeks.indexOf(bucket),1);
       }
       p.weeks=p.weeks.filter(w=>weekEnd(w.week)>day-KEPT_DAYS);
@@ -143,9 +159,12 @@
         let bucket=p.days[p.days.length-1];
         if(!bucket||bucket.day!==day){ bucket={day,d:{}}; p.days.push(bucket); }
         addInto(bucket.d,diff);
+        const causes=Object.fromEntries(Object.entries(p.causes||{}).filter(([key])=>diff[key]));
+        if(Object.keys(causes).length) bucket.c=addCauses(bucket.c||{},causes);
         if(!Object.keys(bucket.d).length) p.days.pop();
         p.last=now;
       }
+      delete p.causes;
       compact(p,day);
       return Object.keys(diff).length?diff:null;
     }
@@ -189,6 +208,56 @@
       return out;
     }
 
+    // Les causes (Idan, 2026-12-09) : ce qui a bougé pendant fn, attribué à cause (voir en tête), pour les mercenaires suivis.
+    const LOSS_CAUSES={magic:"magie_opposee",martial:"detriment"};
+    function attribute(mercenary,diff,cause){
+      const p=mercenary?.progress;
+      if(!p?.last||!cause) return;
+      const causes=p.causes||(p.causes={});
+      for(const [key,delta] of Object.entries(diff)){
+        const by=delta<0&&LOSS_CAUSES[splitKey(key).group]||cause;
+        addCauses(causes,{[key]:{[by]:delta}});
+      }
+      if(!Object.keys(causes).length) delete p.causes;
+    }
+    function trackAll(roster,cause,fn){
+      const before=(roster||[]).filter(m=>m?.progress?.last).map(m=>[m,shownValues(m)]);
+      const result=fn();
+      for(const [m,values] of before) attribute(m,difference(shownValues(m),values),cause);
+      return result;
+    }
+    const track=(mercenary,cause,fn)=>trackAll([mercenary],cause,fn);
+    // Ce qui a changé depuis le dernier relevé sans cause notée (en mission : les compagnons animaux) va à cause.
+    function claim(mercenary,cause){
+      const p=mercenary?.progress;
+      if(!p?.last) return;
+      const diff=difference(shownValues(mercenary),p.last);
+      for(const [key,byCause] of Object.entries(p.causes||{})) for(const delta of Object.values(byCause)) diff[key]=(diff[key]||0)-delta;
+      attribute(mercenary,Object.fromEntries(Object.entries(diff).filter(([,d])=>d)),cause);
+    }
+    // Les causes d'une valeur sur les derniers `days` jours (null : depuis le recrutement) : [{cause, delta, part}], de la
+    // plus forte à la plus faible (en valeur absolue) ; part : sa part de tout ce qui a bougé ; ce qu'aucune source n'a
+    // noté : cause null.
+    function causesOf(mercenary,day,key,days=null){
+      const p=mercenary?.progress;
+      if(!p?.last) return [];
+      const from=days==null?-Infinity:(Number(day)||0)-Number(days);
+      const sums={};
+      let orphan=0;
+      const add=(total,byCause)=>{
+        let rest=total||0;
+        for(const [cause,delta] of Object.entries(byCause||{})){ sums[cause]=(sums[cause]||0)+delta; rest-=delta; }
+        orphan+=rest;
+      };
+      for(const b of p.days||[]) if(b.day>from) add(b.d?.[key],b.c?.[key]);
+      for(const b of p.weeks||[]) if(weekEnd(b.week)>from) add(b.d?.[key],b.c?.[key]);
+      add((shownValues(mercenary)[key]||0)-(p.last[key]||0),p.causes?.[key]);
+      const list=[...Object.entries(sums).map(([cause,delta])=>({cause,delta})),{cause:null,delta:orphan}].filter(x=>x.delta);
+      const total=list.reduce((a,x)=>a+Math.abs(x.delta),0);
+      return list.map(x=>({...x,part:Math.abs(x.delta)/(total||1)}))
+        .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)||String(a.cause).localeCompare(String(b.cause)));
+    }
+
     // Sa valeur à la fin du jour t (Idan, 2026-12-09 : l'onglet Évolution), relue à rebours depuis aujourd'hui : les jours,
     // les semaines (leurs changements comptent à leur dernier jour) et ce qui n'est pas encore relevé (aujourd'hui).
     // null avant son premier relevé ou sans relevé.
@@ -220,7 +289,7 @@
     // La catégorie d'une arme (skills.json), pour n'en montrer qu'une par catégorie ; null pour le reste.
     const familyOf=name=>martial?.parentOf.get(name)||null;
 
-    return {PERIODS,valuesOf:shownValues,start,record,recordAll,changes,highlights,valueAt,series,familyOf};
+    return {PERIODS,valuesOf:shownValues,start,record,recordAll,changes,highlights,valueAt,series,familyOf,track,trackAll,claim,causesOf};
   }
 
   return {DEFAULT_PERIODS,valuesOf,difference,createProgressHistoryRules};

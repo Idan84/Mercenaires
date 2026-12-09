@@ -646,7 +646,22 @@ assert.match(ui,/evolution:ficheEvolution\(c\)/);
 assert.match(ui,/const EVOLUTION_JOURS=\{"7j":7,"30j":30,"3m":91,"12m":365\};/);
 assert.match(ui,/const s=P\.series\(c,day,choisie\.key,jours\);/);
 assert.match(ui,/const v=autres\.map\(m=>P\.valueAt\(m,day,choisie\.key,p\.day\)\)\.filter\(v=>v!=null&&v>1\);/,"la moyenne des autres, au-dessus de 1");
-assert.match(ui,/const evo=bloc==="ev-liste"&&chemin\.find\(n=>n\.dataset\?\.periode\|\|n\.dataset\?\.stat\);/);
+assert.match(ui,/const evo=bloc==="ev-liste"&&chemin\.find\(n=>n\.dataset\?\.periode\|\|n\.dataset\?\.stat\|\|n\.dataset\?\.groupe\);/);
+// Regroupé par type en accordéon (Idan, 2026-12-09 : « on va regrouper les caracs en accordion par type ») : un type ouvert
+// à la fois, celui de la valeur choisie au départ ; un clic sur un type ouvert le ferme.
+assert.match(ui,/const EVOLUTION_TYPES=\[\["stats",\["stats"\]\],\["resistances",\["resistances"\]\],\["combat",\["martial"\]\],\["magie",\["magic","spell"\]\]\];/);
+assert.match(ui,/const presents=\["stats","resistances","combat","competences","magie"\]\.filter/);
+assert.match(ui,/const ouvert=choix\.groupe==="aucun"\?null:presents\.includes\(choix\.groupe\)\?choix\.groupe:choisie\?evolutionType\(choisie\.group\):null;/);
+assert.match(ui,/else choix\.groupe=evo\.hasAttribute\("data-ouvert"\)\?"aucun":evo\.dataset\.groupe;/);
+// La cause principale et sa part (« On garde quelque chose de simple : Entraînement 56 % ») ; rien si aucune n'est notée.
+assert.match(ui,/const principale=P\.causesOf\(c,day,choisie\.key,jours\)\[0\];/);
+assert.match(ui,/cause:principale\?\.cause\?\{nom:copy\.causes\?\.\[principale\.cause\]\|\|principale\.cause,part:Math\.round\(principale\.part\*100\)\}:null/);
+{
+  const evo=JSON.parse(read("data/reference/character-sheet-copy.json")).evolution;
+  assert.deepEqual(Object.keys(evo.types),["stats","resistances","combat","competences","magie"]);
+  assert.deepEqual(Object.keys(evo.causes).sort(),["cantine","combat","detriment","entrainement","etude","magie_opposee","soins"]);
+  assert.equal(evo.causes.entrainement,"Entraînement");
+}
 assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif\.offsetHeight>liste\.scrollTop\+liste\.clientHeight\)/);
 
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La

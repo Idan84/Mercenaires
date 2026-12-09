@@ -109,6 +109,35 @@ assert.ok(JSON.stringify(n.progress).length<6000,"léger dans la sauvegarde : "+
   assert.equal(rules.series(merc(),500,"stats:Force",30),null,"sans relevé");
 }
 
+// 4 bis. La cause de chaque changement (Idan, 2026-12-09 : « On garde quelque chose de simple : Entraînement 56 % ») :
+// chaque source est entourée (track) ; une école qui baisse : la magie opposée ; une arme qui baisse : au détriment des
+// autres ; ce qu'aucune source n'a noté : sans cause. Les causes rejoignent leur jour au relevé, puis leur semaine.
+{
+  const c=merc();rules.start(c,1);
+  rules.track(c,"entrainement",()=>{ c.stats.Force+=5; c.skills.magic.Feu+=4; });
+  rules.track(c,"combat",()=>{ c.stats.Force+=4; c.skills.martial.Hachette+=2; });
+  rules.track(c,"entrainement",()=>{ c.skills.magic.Feu-=2; c.skills.martial["Hache de guerre"]-=3; });
+  assert.deepEqual(c.progress.causes,{"stats:Force":{entrainement:5,combat:4},"magic:Feu":{entrainement:4,magie_opposee:-2},
+    "martial:Hachette":{combat:2},"martial:Hache de guerre":{detriment:-3}});
+  c.stats.Force+=1;                    // une source qui n'a rien noté
+  assert.deepEqual(rules.causesOf(c,1,"stats:Force",7).map(x=>[x.cause,x.delta,Math.round(x.part*100)]),
+    [["entrainement",5,50],["combat",4,40],[null,1,10]],"avant le relevé aussi");
+  rules.record(c,2);
+  assert.equal(c.progress.causes,undefined,"rangées dans leur jour");
+  assert.deepEqual(c.progress.days[0].c["stats:Force"],{entrainement:5,combat:4});
+  assert.deepEqual(rules.causesOf(c,2,"magic:Feu",7).map(x=>[x.cause,x.delta]),[["entrainement",4],["magie_opposee",-2]]);
+  // claim : ce qui a bougé sans cause depuis le relevé va au combat (les compagnons animaux en mission).
+  rules.track(c,"etude",()=>{ c.stats.Esquive+=2; });
+  c.stats.Esquive+=1; c.stats.Force+=2;
+  rules.claim(c,"combat");
+  assert.deepEqual(c.progress.causes,{"stats:Esquive":{etude:2,combat:1},"stats:Force":{combat:2}});
+  // Un mois plus tard, le jour passe dans sa semaine avec ses causes.
+  for(let day=3;day<=45;day++) rules.record(c,day);
+  assert.ok(c.progress.weeks.some(w=>w.c?.["stats:Force"]?.entrainement===5));
+  assert.deepEqual(rules.causesOf(c,45,"stats:Force",91).map(x=>[x.cause,x.delta]),[["combat",6],["entrainement",5],[null,1]]);
+  assert.deepEqual(rules.causesOf(c,45,"stats:Force",7),[],"rien sur la dernière semaine");
+}
+
 // 5. Un mercenaire d'une partie commencée avant : son suivi commence au premier relevé.
 const old=merc();
 assert.equal(rules.record(old,40),null);
@@ -141,5 +170,17 @@ for(const member of state.company.roster){
   assert.deepEqual(member.progress.last,campaign.progressRules.valuesOf(member),"le dernier relevé suit le mercenaire");
 }
 assert.ok(rules.changes(captain,state.day,null).some(c=>c.key==="stats:Force"&&c.delta>=3),"depuis le recrutement");
+
+// Chaque source de la journée et des combats est notée avec sa cause (campaign.js).
+{
+  const src=fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8");
+  for(const re of [/tracked\(state,"soins",\(\)=>recoverOneDay\(state\)\)/,/tracked\(state,"etude",\(\)=>spellStudy\.advance\(state\)\)/,
+    /tracked\(state,"etude",\(\)=>armorStudy\.advance\(state\)\)/,/tracked\(state,"etude",\(\)=>poisonStudy\.advance\(state\)\)/,
+    /tracked\(state,"entrainement",\(\)=>tamingRules\.advance\(state\)\)/,/tracked\(state,"entrainement",\(\)=>runSchoolDay\(state\)\)/,
+    /tracked\(state,"cantine",\(\)=>canteenRules\.morning\(state\)\)/,/tracked\(state,"combat",\(\)=>cellarRules\.settle\(state,\{winnerId,fled\}\)\)/,
+    /if\(progressRules\) progressRules\.claim\(mercenary,"combat"\);/])
+    assert.match(src,re);
+  assert.equal((src.match(/tracked\(state,"combat",\(\)=>duelRules\.applyEffects/g)||[]).length,2,"le défi et la mutinerie");
+}
 
 console.log("progress-history.test.js : OK");

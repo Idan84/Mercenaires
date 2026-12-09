@@ -113,17 +113,21 @@ function ficheFaits(c){
 // L'onglet Évolution (Idan, 2026-12-09 : « On divise l'écran en deux. D'un côté un encart avec la stat qui a évolué sur la
 // période choisie. De l'autre côté un graph avec l'évolution sur la période. Dans le graph, on peut mettre l'évolution de la
 // compagnie ») : les périodes d'« En bref » ; ce qui a monté puis ce qui a baissé (progress-history.js), une arme par
-// catégorie et par sens ; la courbe de la valeur choisie (la plus forte hausse par défaut) et la moyenne des autres
-// membres qui l'ont (au-dessus de 1, comme partout sur la fiche). Le choix : FICHE.choix.evolution (oublié en changeant de
-// mercenaire). La cause de l'évolution n'est pas encore relevée.
+// catégorie et par sens, regroupé par type en accordéon (« on va regrouper les caracs en accordéon par type » : un type
+// ouvert à la fois, celui de la valeur choisie au départ) ; la courbe de la valeur choisie (la plus forte hausse par
+// défaut) et la moyenne des autres membres qui l'ont (au-dessus de 1, comme partout sur la fiche) ; la cause principale et
+// sa part (« Entraînement 56 % »), s'il y en a une de notée. Le choix : FICHE.choix.evolution (oublié en changeant de
+// mercenaire).
 const EVOLUTION_JOURS={"7j":7,"30j":30,"3m":91,"12m":365};
+const EVOLUTION_TYPES=[["stats",["stats"]],["resistances",["resistances"]],["combat",["martial"]],["magie",["magic","spell"]]];
+const evolutionType=group=>(EVOLUTION_TYPES.find(([,groups])=>groups.includes(group))||["competences"])[0];
 function ficheEvolution(c){
   const P=typeof campaignRules==="function"?campaignRules().progressRules:null,day=game.campaign?.day;
   if(!P||day==null) return null;
   const choix=FICHE.choix.evolution||(FICHE.choix.evolution={});
   const cle=EVOLUTION_JOURS[choix.periode]?choix.periode:"30j",jours=EVOLUTION_JOURS[cle];
   const periodes=FICHE_VIEW.PERIODES.map(([k,court,long])=>({cle:k,court,long,actif:k===cle}));
-  const ref=game.referenceData||{};
+  const ref=game.referenceData||{},copy=ref.characterSheetCopy?.evolution||{};
   const nomDe=x=>x.group==="spell"?(ref.spells?.rows||[]).find(r=>r.code===x.name)?.nom||x.name:x.name;
   const GENRES={stats:"Caractéristique",resistances:"Résistance",magic:"École",spell:"Sort"};
   const vus=new Set();
@@ -136,8 +140,13 @@ function ficheEvolution(c){
   });
   const choisie=changes.find(x=>x.key===choix.cle)||changes[0]||null;
   const signe=d=>(d>0?"+":d<0?"−":"")+Math.abs(d);
-  const lignes=changes.map(x=>({cle:x.key,nom:nomDe(x),genre:GENRES[x.group]||"Compétence",de:x.from,a:x.to,delta_txt:signe(x.delta),
-    baisse:x.delta<0,actif:x===choisie}));
+  const presents=["stats","resistances","combat","competences","magie"].filter(t=>changes.some(x=>evolutionType(x.group)===t));
+  const ouvert=choix.groupe==="aucun"?null:presents.includes(choix.groupe)?choix.groupe:choisie?evolutionType(choisie.group):null;
+  const groupes=presents.map(t=>{
+    const siens=changes.filter(x=>evolutionType(x.group)===t);
+    return {cle:t,nom:copy.types?.[t]||t,ouvert:t===ouvert,hausses:siens.filter(x=>x.delta>0).length,baisses:siens.filter(x=>x.delta<0).length,
+      lignes:siens.map(x=>({cle:x.key,nom:nomDe(x),de:x.from,a:x.to,delta_txt:signe(x.delta),baisse:x.delta<0,actif:x===choisie}))};
+  });
   let graphe=null;
   if(choisie){
     const s=P.series(c,day,choisie.key,jours);
@@ -149,15 +158,16 @@ function ficheEvolution(c){
     const courbe=FICHE_VIEW.ficheCourbe(s.points,moyenne,{w:EVOLUTION_GRAPHE.w,h:EVOLUTION_GRAPHE.h});
     const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
     const connus=moyenne.filter(p=>p.value!=null),m0=connus[0],m1=connus.at(-1);
+    const principale=P.causesOf(c,day,choisie.key,jours)[0];
     graphe={...courbe,nom:nomDe(choisie),genre:GENRES[choisie.group]||"Compétence",de:choisie.from,a:choisie.to,
       delta_txt:signe(choisie.delta),baisse:choisie.delta<0,
       dates:[s.from,Math.round((s.from+s.to)/2),s.to].map((d,i)=>({x:Math.round((d-s.from)/Math.max(1,s.to-s.from)*EVOLUTION_GRAPHE.w),
         texte:i===2?"Aujourd’hui":date(d),premier:i===0,dernier:i===2})),
       compagnie:m0&&m1?{de:Math.round(m0.value),a:Math.round(m1.value),delta_txt:signe(Math.round(m1.value)-Math.round(m0.value)),
         baisse:Math.round(m1.value)<Math.round(m0.value)}:null,
-      cause:null};
+      cause:principale?.cause?{nom:copy.causes?.[principale.cause]||principale.cause,part:Math.round(principale.part*100)}:null};
   }
-  return {periodes,lignes,graphe,aucune:!lignes.length,suivi:Boolean(c.progress)};
+  return {periodes,groupes,graphe,aucune:!changes.length,suivi:Boolean(c.progress)};
 }
 // La taille du tracé dans le bloc de droite (px de la toile), pour que le dessin et ses graduations s'accordent.
 const EVOLUTION_GRAPHE={w:600,h:430};
@@ -806,10 +816,13 @@ function ficheClic(event){
     return;
   }
   // L'onglet Évolution : une période, une valeur de la liste ; la fiche se redessine.
-  const evo=bloc==="ev-liste"&&chemin.find(n=>n.dataset?.periode||n.dataset?.stat);
+  // Un type de l'accordéon : il s'ouvre (les autres se ferment), ou se ferme s'il était ouvert.
+  const evo=bloc==="ev-liste"&&chemin.find(n=>n.dataset?.periode||n.dataset?.stat||n.dataset?.groupe);
   if(evo){
     const choix=FICHE.choix.evolution||(FICHE.choix.evolution={});
-    if(evo.dataset.periode) choix.periode=evo.dataset.periode; else choix.cle=evo.dataset.stat;
+    if(evo.dataset.periode) choix.periode=evo.dataset.periode;
+    else if(evo.dataset.stat) choix.cle=evo.dataset.stat;
+    else choix.groupe=evo.hasAttribute("data-ouvert")?"aucun":evo.dataset.groupe;
     return renderFicheComplete(game.sheetCharacter);
   }
   if(bloc==="nav"&&a("fleche--g")) return stepSheet(-1);

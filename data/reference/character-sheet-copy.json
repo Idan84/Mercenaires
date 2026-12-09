@@ -742,5 +742,24 @@
     "liberer": "{Le|La} libérer du cachot",
     "professeur": "Professeur : {sort} ({eleve})",
     "partir": "Partir"
+  },
+  "evolution": {
+    "description": "L’onglet Évolution de la fiche complète (Idan, 2026-12-09 : « On garde quelque chose de simple : Entraînement 56 % ») : les types qui regroupent ce qui a évolué (Idan : « on va regrouper les caracs en accordéon par type ») ; le nom de la cause principale d’une évolution (progress-history.js, causesOf ; campaign.js note chaque source).",
+    "types": {
+      "stats": "Caractéristiques",
+      "resistances": "Résistances",
+      "combat": "Combat",
+      "competences": "Compétences",
+      "magie": "Magie"
+    },
+    "causes": {
+      "combat": "Combat",
+      "entrainement": "Entraînement",
+      "etude": "Étude",
+      "soins": "Soins aux blessés",
+      "cantine": "Cantine",
+      "magie_opposee": "Magie opposée",
+      "detriment": "Au détriment des autres"
+    }
   }
 }

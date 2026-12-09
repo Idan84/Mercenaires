@@ -253,5 +253,14 @@ règles symétriques.
   lisent par semaines entières (à quelques jours près).
 - Relevé au passage du jour : ce qui a changé dans la journée qui finit (retour de mission, entraînements), puis ce qui a
   changé dans la nuit et le matin (entraînement libre, apprentissages, Cantine…).
-- Aucune règle de jeu : un relevé, que l'interface racontera (sa place sur la fiche : à décider avec Idan).
-  Code : `game-core/progress-history.js` ; données sur le mercenaire : `progress`.
+- **La cause de chaque changement** (Idan, 2026-12-09 : « Parfait pour noter l'évolution. On garde quelque chose de
+  simple : Entraînement 56 % ») : chaque source note ce qu'elle fait bouger — **Combat** (missions, défis, mutineries,
+  combats de la Cave ; en mission, les compagnons animaux), **Entraînement** (entraînement libre, salles, apprivoisement),
+  **Étude** (sorts, ports d'armure, empoisonnement), **Soins aux blessés** (le médecin), **Cantine**. Une école qui baisse :
+  **Magie opposée** (doc 12) ; une arme ou un style qui baisse : **Au détriment des autres** (§ ci-dessus). La cause
+  principale d'une évolution sur une période : celle qui a fait bouger le plus de points, et sa part de tout ce qui a
+  bougé. Ce qu'aucune source n'a noté n'a pas de cause (rien n'est affiché).
+- Aucune règle de jeu : un relevé, que l'interface raconte (la case Progrès d'« En bref », l'onglet Évolution de la fiche
+  complète).
+  Code : `game-core/progress-history.js` ; données sur le mercenaire : `progress` ; les noms des causes :
+  `character-sheet-copy.json` (`evolution.causes`).

@@ -266,10 +266,17 @@ règles symétriques.
   - au camp : **Entraînement : [la salle]** ; **Apprentissage d'un sort**, **d'un port d'armure**, **de
     l'empoisonnement** ; **Apprivoisement** ; **Enseignement** (le maître, le professeur, le directeur : la Transmission
     du savoir) ; **Soigner les blessés** ; **Bonne alimentation** (la Cantine) ; les combats au camp (défi, mutinerie,
-    voleurs, la Cave) : **Combat au camp** (à valider avec Idan) ;
+    voleurs, la Cave) : **Combat au camp** (Idan, 2026-12-10 : « Combat au camp, ça me va ») ;
   - les baisses : une école, **Magie opposée** (doc 12) ; une arme ou un style, **Au détriment des autres** (§ ci-dessus).
   La cause principale d'une évolution sur une période : celle qui a fait bouger le plus d'XP, et sa part de toute l'XP qui
   a bougé. Ce qu'aucune source n'a noté n'a pas de cause (rien n'est affiché).
+- **L'onglet Évolution** de la fiche complète (bible : blocs `ev-liste` et `ev-graphe` ; Idan, 2026-12-09 et 10 : « On
+  divise l'écran en deux ») : à gauche, dans le cadre capitaine, sans titre, les périodes d'« En bref » et ce qui a
+  évolué, regroupé en accordéon dans les 12 catégories de l'onglet Compétences (un type ouvert à la fois ; son en-tête
+  compte ses hausses et ses baisses ; dans un type, les hausses puis les baisses, d'avant → aujourd'hui) ; à droite, la
+  courbe de l'XP gagnée sur la période par la valeur choisie (la plus forte hausse par défaut) et par la moyenne des
+  autres qui l'ont, et l'encart de la cause principale (« Entraînement : La Meule 67 % »), aligné sur le bas du cadre de
+  gauche.
 - Aucune règle de jeu : un relevé, que l'interface raconte (la case Progrès d'« En bref », l'onglet Évolution de la fiche
   complète).
   Code : `game-core/progress-history.js` ; données sur le mercenaire : `progress` ; les noms des causes :

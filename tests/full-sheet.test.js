@@ -20,7 +20,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
   ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres","bio","etat","h-journal",
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres","bio","etat","ev-graphe","ev-liste","h-journal",
   "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
@@ -685,6 +685,44 @@ assert.match(ui,/const principale=P\.causesOf\(c,day,choisie\.key,jours\)\[0\];/
 assert.match(ui,/cause:principale\?\.cause\?\{nom:nomCause\(principale\.cause\),part:Math\.round\(principale\.part\*100\)\}:null/);
 assert.match(ui,/k\.startsWith\("entrainement:"\)&&salle\(k\.slice\(13\)\)\?String\(copy\.entrainement_salle\|\|"\{salle\}"\)\.replace\("\{salle\}",salle\(k\.slice\(13\)\)\)/);
 assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif\.offsetHeight>liste\.scrollTop\+liste\.clientHeight\)/);
+// Le rendu de la bible (Idan, 2026-12-10 : « Tu pousses tout ça sur Hostinger ? ») : l'écran en deux, sous les onglets ; à
+// gauche le cadre capitaine (sans titre : « titre inutile »), les périodes, l'accordéon, les flèches du kit ; à droite la
+// courbe de l'XP gagnée, la légende, l'encart de la cause, son bas aligné sur celui de gauche (« ça sera plus joli ! »).
+{
+  assert.deepEqual(V.ficheBlocsVisibles(data.blocs,"evolution").map(b=>b.id).filter(id=>id.startsWith("ev-")).sort(),["ev-graphe","ev-liste"]);
+  const [gl,gg]=["ev-liste","ev-graphe"].map(id=>data.blocs.find(b=>b.id===id));
+  assert.deepEqual([gl.onglet,gl.zone,gg.onglet,gg.zone],["evolution","contenu","evolution","contenu"]);
+  assert.ok(gl.x+gl.w<=gg.x,"côte à côte");
+  assert.equal(gl.y+gl.h,gg.y+gg.h,"les deux cadres finissent au même niveau");
+  assert.match(data.rendus["ev-graphe"].css,/\.cause\{left:86px;right:60px;bottom:0;/);
+  assert.doesNotMatch(data.rendus["ev-liste"].html,/t\.titre/,"sans titre");
+  const evVue={...vue,prenom:"Goruk",evolution:{periodes:[{cle:"7j",court:"7j",long:"7 derniers jours"},{cle:"30j",court:"30j",long:"30 derniers jours",actif:true}],
+    groupes:[{cle:"stats",nom:"Caractéristiques",ouvert:true,hausses:2,baisses:1,lignes:[{cle:"stats:Force",nom:"Force",de:73,a:82,delta_txt:"+9",actif:true},
+      {cle:"stats:Courage",nom:"Courage",de:34,a:38,delta_txt:"+4"},{cle:"stats:Charisme",nom:"Charisme",de:30,a:28,delta_txt:"−2",baisse:true}]},
+      {cle:"armes",nom:"Maniement des armes",ouvert:false,hausses:1,baisses:0,lignes:[{cle:"martial:Estoc",nom:"Estoc",de:20,a:24,delta_txt:"+4"}]}],
+    graphe:{w:600,h:430,lui:"M0 400 L600 20",aire:"M0 400 L600 20 L600 430 L0 430 Z",autres:"M0 420 L600 300",point:{x:600,y:20},
+      graduations:[{y:430,valeur:"0"},{y:0,valeur:"1 500"}],nom:"Force",genre:"Caractéristiques",de:73,a:82,delta_txt:"+9",xp_txt:"+1 369",
+      dates:[{x:0,texte:"5 Brumecendre",premier:true},{x:600,texte:"Aujourd’hui",dernier:true}],compagnie:{xp_txt:"+610"},
+      cause:{nom:"Entraînement : La Meule",part:67}},aucune:false,suivi:true}};
+  const l=peindre("ev-liste",evVue),g=peindre("ev-graphe",evVue);
+  assert.doesNotMatch(l+g,/\{\{|\}\}|\[object Object\]/);
+  assert.match(l,/<button type="button" class="per per--actif" data-periode="30j" title="30 derniers jours">30j<\/button>/);
+  assert.match(l,/<button type="button" class="groupe" data-ouvert data-groupe="stats"><span class="g-nom">Caractéristiques<\/span><span class="g-compte"><span class="g-haut">▲ 2<\/span><span class="g-bas">▼ 1<\/span><\/span>/);
+  assert.match(l,/<button type="button" class="ligne" data-actif data-stat="stats:Force"><span class="nom">Force<\/span><span class="val">73 → 82<\/span><span class="gain">\+9<\/span><\/button>/);
+  assert.match(l,/class="ligne ligne--baisse" data-stat="stats:Charisme"/);
+  assert.doesNotMatch(l,/data-stat="martial:Estoc"/,"un type fermé ne montre pas ses lignes");
+  assert.match(l,/<div class="zone" data-defile-zone>/);
+  assert.match(l,/data-defile-vers="-1"/);
+  assert.match(g,/<h3 class="nom">Force<\/h3><p class="genre">Caractéristiques<\/p>/);
+  assert.match(g,/<span class="unite">XP gagnée<\/span>/);
+  assert.match(g,/<path class="lui" d="M0 400 L600 20"\/>/);
+  assert.match(g,/<path class="autres" d="M0 420 L600 300"\/>/);
+  assert.match(g,/<li class="l-lui">Goruk : <span class="delta">\+1 369 XP<\/span><\/li>/);
+  assert.match(g,/<li class="l-autres">Moyenne des autres : <span class="delta">\+610 XP<\/span><\/li>/);
+  assert.match(g,/<aside class="cause cadre"><h4 class="c-titre">Cause principale<\/h4><p class="c-texte"><b>Entraînement : La Meule<\/b><span class="c-part">67 %<\/span><\/p><\/aside>/);
+  assert.doesNotMatch(peindre("ev-graphe",{...evVue,evolution:{...evVue.evolution,graphe:{...evVue.evolution.graphe,cause:null}}}),/class="cause/,"sans cause notée : rien");
+  assert.match(peindre("ev-liste",{...evVue,evolution:{...evVue.evolution,groupes:[],aucune:true}}),/<p class="vide">Rien n’a changé sur cette période\.<\/p>/);
+}
 
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La
 // fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse

@@ -189,7 +189,38 @@
       return out;
     }
 
-    return {PERIODS,valuesOf:shownValues,start,record,recordAll,changes,highlights};
+    // Sa valeur à la fin du jour t (Idan, 2026-12-09 : l'onglet Évolution), relue à rebours depuis aujourd'hui : les jours,
+    // les semaines (leurs changements comptent à leur dernier jour) et ce qui n'est pas encore relevé (aujourd'hui).
+    // null avant son premier relevé ou sans relevé.
+    function valueAt(mercenary,day,key,t){
+      const p=mercenary?.progress;
+      if(!p?.last||t<(Number(p.since)||1)) return null;
+      const today=Number(day)||0,now=shownValues(mercenary)[key]||0;
+      if(t>=today) return now;
+      let value=p.last[key]||0;
+      for(const b of p.days||[]) if(b.day>t) value-=b.d?.[key]||0;
+      for(const b of p.weeks||[]) if(weekEnd(b.week)>t) value-=b.d?.[key]||0;
+      return value;
+    }
+
+    // La courbe d'une valeur sur les derniers `days` jours (Idan, 2026-12-09 : « un graph avec l'évolution sur la
+    // période ») : {from, to, points:[{day, value}]}, sa valeur à la fin de chaque jour (de chaque semaine au-delà de
+    // 31 jours ; le dernier point : aujourd'hui), depuis son arrivée s'il est arrivé pendant la période. null sans relevé.
+    function series(mercenary,day,key,days){
+      const p=mercenary?.progress;
+      if(!p?.last) return null;
+      const today=Number(day)||0;
+      const from=Math.min(today,Math.max(Number(p.since)||1,today-Number(days)));
+      const step=today-from>Math.max(PERIODS.week,PERIODS.month)+1?WEEK:1,points=[];
+      for(let t=from;t<today;t+=step) points.push({day:t,value:valueAt(mercenary,today,key,t)});
+      points.push({day:today,value:valueAt(mercenary,today,key,today)});
+      return {from,to:today,points};
+    }
+
+    // La catégorie d'une arme (skills.json), pour n'en montrer qu'une par catégorie ; null pour le reste.
+    const familyOf=name=>martial?.parentOf.get(name)||null;
+
+    return {PERIODS,valuesOf:shownValues,start,record,recordAll,changes,highlights,valueAt,series,familyOf};
   }
 
   return {DEFAULT_PERIODS,valuesOf,difference,createProgressHistoryRules};

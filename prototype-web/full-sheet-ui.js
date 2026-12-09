@@ -105,9 +105,62 @@ function ficheFaits(c){
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
     etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
     ...ficheBio(c),
-    magie:ficheMagie(c)
+    magie:ficheMagie(c),
+    evolution:ficheEvolution(c)
   };
 }
+
+// L'onglet Évolution (Idan, 2026-12-09 : « On divise l'écran en deux. D'un côté un encart avec la stat qui a évolué sur la
+// période choisie. De l'autre côté un graph avec l'évolution sur la période. Dans le graph, on peut mettre l'évolution de la
+// compagnie ») : les périodes d'« En bref » ; ce qui a monté puis ce qui a baissé (progress-history.js), une arme par
+// catégorie et par sens ; la courbe de la valeur choisie (la plus forte hausse par défaut) et la moyenne des autres
+// membres qui l'ont (au-dessus de 1, comme partout sur la fiche). Le choix : FICHE.choix.evolution (oublié en changeant de
+// mercenaire). La cause de l'évolution n'est pas encore relevée.
+const EVOLUTION_JOURS={"7j":7,"30j":30,"3m":91,"12m":365};
+function ficheEvolution(c){
+  const P=typeof campaignRules==="function"?campaignRules().progressRules:null,day=game.campaign?.day;
+  if(!P||day==null) return null;
+  const choix=FICHE.choix.evolution||(FICHE.choix.evolution={});
+  const cle=EVOLUTION_JOURS[choix.periode]?choix.periode:"30j",jours=EVOLUTION_JOURS[cle];
+  const periodes=FICHE_VIEW.PERIODES.map(([k,court,long])=>({cle:k,court,long,actif:k===cle}));
+  const ref=game.referenceData||{};
+  const nomDe=x=>x.group==="spell"?(ref.spells?.rows||[]).find(r=>r.code===x.name)?.nom||x.name:x.name;
+  const GENRES={stats:"Caractéristique",resistances:"Résistance",magic:"École",spell:"Sort"};
+  const vus=new Set();
+  const changes=(c.progress?P.changes(c,day,jours):[]).filter(x=>{
+    const famille=x.group==="martial"?P.familyOf(x.name):null;
+    if(!famille) return true;
+    const k=famille+(x.delta>0?"+":"-");
+    if(vus.has(k)) return false;
+    vus.add(k); return true;
+  });
+  const choisie=changes.find(x=>x.key===choix.cle)||changes[0]||null;
+  const signe=d=>(d>0?"+":d<0?"−":"")+Math.abs(d);
+  const lignes=changes.map(x=>({cle:x.key,nom:nomDe(x),genre:GENRES[x.group]||"Compétence",de:x.from,a:x.to,delta_txt:signe(x.delta),
+    baisse:x.delta<0,actif:x===choisie}));
+  let graphe=null;
+  if(choisie){
+    const s=P.series(c,day,choisie.key,jours);
+    const autres=(typeof teamCharacters==="function"?teamCharacters():[]).filter(m=>m!==c&&m.progress);
+    const moyenne=s.points.map(p=>{
+      const v=autres.map(m=>P.valueAt(m,day,choisie.key,p.day)).filter(v=>v!=null&&v>1);
+      return {day:p.day,value:v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+    });
+    const courbe=FICHE_VIEW.ficheCourbe(s.points,moyenne,{w:EVOLUTION_GRAPHE.w,h:EVOLUTION_GRAPHE.h});
+    const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
+    const connus=moyenne.filter(p=>p.value!=null),m0=connus[0],m1=connus.at(-1);
+    graphe={...courbe,nom:nomDe(choisie),genre:GENRES[choisie.group]||"Compétence",de:choisie.from,a:choisie.to,
+      delta_txt:signe(choisie.delta),baisse:choisie.delta<0,
+      dates:[s.from,Math.round((s.from+s.to)/2),s.to].map((d,i)=>({x:Math.round((d-s.from)/Math.max(1,s.to-s.from)*EVOLUTION_GRAPHE.w),
+        texte:i===2?"Aujourd’hui":date(d),premier:i===0,dernier:i===2})),
+      compagnie:m0&&m1?{de:Math.round(m0.value),a:Math.round(m1.value),delta_txt:signe(Math.round(m1.value)-Math.round(m0.value)),
+        baisse:Math.round(m1.value)<Math.round(m0.value)}:null,
+      cause:null};
+  }
+  return {periodes,lignes,graphe,aucune:!lignes.length,suivi:Boolean(c.progress)};
+}
+// La taille du tracé dans le bloc de droite (px de la toile), pour que le dessin et ses graduations s'accordent.
+const EVOLUTION_GRAPHE={w:600,h:430};
 
 // L'onglet Bio (Idan, 2026-12-05), un registre de compagnie à double page : à gauche « Avant la compagnie » (son ancien
 // métier en titre, sa culture et son ascendance, sa biographie, son alignement) ; à droite « États de service » (quatre
@@ -622,6 +675,10 @@ function ficheDefile(liste){
     zone.toggleAttribute("data-plus-haut",liste.scrollTop>1);
     zone.toggleAttribute("data-plus-bas",liste.scrollTop+liste.clientHeight<liste.scrollHeight-1);
   };
+  // La ligne choisie dès le dessin (data-actif : l'onglet Évolution) reste en vue quand la fiche se redessine.
+  const actif=liste.querySelector(":scope>[data-actif]");
+  if(actif&&actif.offsetParent===liste&&actif.offsetTop+actif.offsetHeight>liste.scrollTop+liste.clientHeight)
+    liste.scrollTop=actif.offsetTop+actif.offsetHeight-liste.clientHeight;
   liste.addEventListener("scroll",voir,{passive:true});
   if(typeof ResizeObserver!=="undefined") new ResizeObserver(voir).observe(liste);
   voir();
@@ -747,6 +804,13 @@ function ficheClic(event){
       renderFicheComplete(game.sheetCharacter);
     }
     return;
+  }
+  // L'onglet Évolution : une période, une valeur de la liste ; la fiche se redessine.
+  const evo=bloc==="ev-liste"&&chemin.find(n=>n.dataset?.periode||n.dataset?.stat);
+  if(evo){
+    const choix=FICHE.choix.evolution||(FICHE.choix.evolution={});
+    if(evo.dataset.periode) choix.periode=evo.dataset.periode; else choix.cle=evo.dataset.stat;
+    return renderFicheComplete(game.sheetCharacter);
   }
   if(bloc==="nav"&&a("fleche--g")) return stepSheet(-1);
   if(bloc==="nav"&&a("fleche--d")) return stepSheet(1);

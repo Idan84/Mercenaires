@@ -91,6 +91,23 @@ assert.ok(Math.abs(forceOver(91)-46)<=4,"3 mois, à la semaine près : "+forceOv
 assert.ok(Math.abs(forceOver(365)-183)<=4,"12 mois, à la semaine près : "+forceOver(365));
 assert.equal(forceOver(null),Math.round(n.stats.Force)-60,"depuis le recrutement : toute la progression");
 assert.ok(JSON.stringify(n.progress).length<6000,"léger dans la sauvegarde : "+JSON.stringify(n.progress).length+" octets");
+// La courbe de l'onglet Évolution : jour par jour sur 30 jours, par semaine au-delà ; le dernier point, aujourd'hui.
+{
+  const s30=rules.series(n,500,"stats:Force",30),s365=rules.series(n,500,"stats:Force",365);
+  assert.equal(s30.from,470);
+  assert.equal(s30.points.length,31);
+  assert.deepEqual(s30.points.at(-1),{day:500,value:Math.round(n.stats.Force)});
+  assert.equal(s30.points.at(-1).value-s30.points[0].value,forceOver(30),"la courbe suit les changements");
+  assert.ok(s30.points.every((p,i)=>!i||p.value>=s30.points[i-1].value));
+  assert.equal(s365.points[1].day-s365.points[0].day,7,"par semaine sur un an");
+  assert.equal(s365.points.at(-1).day,500);
+  assert.ok(Math.abs(s365.points.at(-1).value-s365.points[0].value-forceOver(365))<=4);
+  // Arrivé pendant la période : sa courbe commence à son arrivée, à sa valeur d'alors.
+  const r=merc();rules.start(r,490);r.stats.Force+=2;rules.record(r,495);
+  const sr=rules.series(r,500,"stats:Force",30);
+  assert.deepEqual([sr.from,sr.points[0].value,sr.points.at(-1).value],[490,60,62]);
+  assert.equal(rules.series(merc(),500,"stats:Force",30),null,"sans relevé");
+}
 
 // 5. Un mercenaire d'une partie commencée avant : son suivi commence au premier relevé.
 const old=merc();

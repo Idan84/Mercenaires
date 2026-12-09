@@ -627,6 +627,28 @@ assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById
   assert.match(h,/<div class="gr gr--multi"><h3 class="gr-titre">Sorts multi-écoles<\/h3><p class="gr-vide">Aucun sort multi-écoles\.<\/p><\/div>/);
 }
 
+// L'onglet Évolution (Idan, 2026-12-09 : « D'un côté un encart avec la stat qui a évolué sur la période choisie. De l'autre
+// côté un graph avec l'évolution sur la période. Dans le graph, on peut mettre l'évolution de la compagnie ») : la courbe
+// dans son cadre, une échelle ronde ; la moyenne des autres saute les jours où personne ne compte.
+{
+  const k=V.ficheCourbe([{day:1,value:40},{day:5,value:42},{day:10,value:47}],[{day:1,value:38},{day:5,value:null},{day:10,value:39}],{w:100,h:50});
+  assert.equal(k.lui,"M0 40 L44.4 30 L100 5");
+  assert.equal(k.aire,"M0 40 L44.4 30 L100 5 L100 50 L0 50 Z");
+  assert.equal(k.autres,"M0 50 L100 45");
+  assert.deepEqual(k.point,{x:100,y:5});
+  assert.deepEqual(k.graduations.map(g=>g.valeur),[38,40,42,44,46,48]);
+  const plat=V.ficheCourbe([{day:1,value:20},{day:2,value:20}],[],{w:100,h:40});
+  assert.deepEqual(plat.graduations.map(g=>g.valeur),[18,19,20,21,22],"au moins 4 points de haut");
+  assert.equal(plat.autres,"");
+  assert.equal(V.ficheCourbe([],[]),null);
+}
+assert.match(ui,/evolution:ficheEvolution\(c\)/);
+assert.match(ui,/const EVOLUTION_JOURS=\{"7j":7,"30j":30,"3m":91,"12m":365\};/);
+assert.match(ui,/const s=P\.series\(c,day,choisie\.key,jours\);/);
+assert.match(ui,/const v=autres\.map\(m=>P\.valueAt\(m,day,choisie\.key,p\.day\)\)\.filter\(v=>v!=null&&v>1\);/,"la moyenne des autres, au-dessus de 1");
+assert.match(ui,/const evo=bloc==="ev-liste"&&chemin\.find\(n=>n\.dataset\?\.periode\|\|n\.dataset\?\.stat\);/);
+assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif\.offsetHeight>liste\.scrollTop\+liste\.clientHeight\)/);
+
 // 11. Discuter (Idan, 2026-12-06 : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend. La
 // fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie basse
 // de la bulle avec les questions ») : la boîte des candidats (.conv), dans la fenêtre de la fiche ; la fiche glisse de 414 px.

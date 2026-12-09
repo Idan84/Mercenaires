@@ -492,29 +492,40 @@
       }
       return out;
     }
-    function gains(log,mercenary=null,{stars=1}={}){
-      return scaled(baseGains(log,mercenary),starMultiplier(stars));
+    // why (facultatif) : rempli, pour chaque caractéristique, de l'XP de base que chaque cause lui donne (Idan, 2026-12-10 :
+    // les causes de l'onglet Évolution, « Combat en mission », « Magie au combat », « Lâcheté en mission », « Ennemis
+    // vaincus », « Tirs en mission ») : {nom: {cause: XP}}.
+    function gains(log,mercenary=null,{stars=1,why=null}={}){
+      return scaled(baseGains(log,mercenary,why),starMultiplier(stars));
     }
-    function baseGains(log,mercenary=null){
+    function baseGains(log,mercenary=null,why=null){
       const l={...emptyLog(),...(log||{})};
       const stats={},resistances={};
-      const add=(target,name,xp)=>{ if(xp) target[name]=(target[name]||0)+xp; };
+      const add=(target,name,xp,cause=null)=>{
+        if(!xp) return;
+        target[name]=(target[name]||0)+xp;
+        if(why&&cause){ const w=why[name]||(why[name]={}); w[cause]=(w[cause]||0)+xp; }
+      };
+      const COMBAT="combat_mission",MAGIE="magie_combat";
       add(stats,"Chance",(l.criticalFailures+l.spellCriticalFailures)*C.chanceCriticalFailure
-        +(l.criticalSuccesses+l.spellCriticalSuccesses)*C.chanceCriticalSuccess);
-      add(stats,"Constitution",l.hpHealed*C.constitutionHpHealed+(Number(l.damageTaken)||0)*C.constitutionDamageTaken);
-      add(stats,"Courage",l.chargeAttempts*C.courageChargeAttempt);
-      add(stats,"Vitesse",l.fleeHexes*C.speedFleeHex+(Number(l.hexesMoved)||0)*C.speedHexMoved);
-      add(stats,"Charisme",l.knockouts*C.charismaKnockout+(Number(l.auraHolds)||0)*C.charismaAuraHold);
-      add(stats,"Perception",l.backstabWounds*C.perceptionBackstabWound+(Number(l.longShots)||0)*C.perceptionLongShot);
-      add(stats,"Force",Math.round((l.loadRatios||[]).reduce((sum,ratio)=>sum+C.forceLoadXp*Math.max(0,ratio-C.forceLoadThreshold),0)));
-      add(stats,"Dextérité",l.chains*C.dexterityChain);
-      add(stats,"Esquive",l.woundsTaken*C.dodgeWoundTaken);
-      add(stats,"Endurance",l.heavyArmorHexes*C.enduranceHeavyArmorHex+(Number(l.contactTurns)||0)*C.enduranceContactTurn);
-      add(stats,"Volonté",l.courageHeld*C.willCourageHeld+l.recoveries*C.willRecovery+(Number(l.spellsResisted)||0)*C.willSpellResisted);
-      add(stats,"Intelligence",l.worstChoices*C.intelligenceWorstChoice);
+        +(l.criticalSuccesses+l.spellCriticalSuccesses)*C.chanceCriticalSuccess,COMBAT);
+      add(stats,"Constitution",l.hpHealed*C.constitutionHpHealed+(Number(l.damageTaken)||0)*C.constitutionDamageTaken,COMBAT);
+      add(stats,"Courage",l.chargeAttempts*C.courageChargeAttempt,COMBAT);
+      add(stats,"Vitesse",l.fleeHexes*C.speedFleeHex,"lachete_mission");
+      add(stats,"Vitesse",(Number(l.hexesMoved)||0)*C.speedHexMoved,COMBAT);
+      add(stats,"Charisme",l.knockouts*C.charismaKnockout,"ennemis_vaincus");
+      add(stats,"Charisme",(Number(l.auraHolds)||0)*C.charismaAuraHold,COMBAT);
+      add(stats,"Perception",l.backstabWounds*C.perceptionBackstabWound,COMBAT);
+      add(stats,"Perception",(Number(l.longShots)||0)*C.perceptionLongShot,"tirs_mission");
+      add(stats,"Force",Math.round((l.loadRatios||[]).reduce((sum,ratio)=>sum+C.forceLoadXp*Math.max(0,ratio-C.forceLoadThreshold),0)),COMBAT);
+      add(stats,"Dextérité",l.chains*C.dexterityChain,COMBAT);
+      add(stats,"Esquive",l.woundsTaken*C.dodgeWoundTaken,COMBAT);
+      add(stats,"Endurance",l.heavyArmorHexes*C.enduranceHeavyArmorHex+(Number(l.contactTurns)||0)*C.enduranceContactTurn,COMBAT);
+      add(stats,"Volonté",l.courageHeld*C.willCourageHeld+l.recoveries*C.willRecovery+(Number(l.spellsResisted)||0)*C.willSpellResisted,COMBAT);
+      add(stats,"Intelligence",l.worstChoices*C.intelligenceWorstChoice,COMBAT);
       // Puissance magique : chaque sort réussi qui a un vrai effet ; Réserve de mana : chaque point de mana dépensé.
-      add(stats,"Puissance magique",Object.values(l.spellCasts||{}).reduce((sum,cast)=>sum+(Number(cast.effects)||0),0)*C.magicPowerSpellEffect);
-      add(stats,"Réserve de mana",Math.round((Number(l.manaSpent)||0)*C.manaReserveManaSpent));
+      add(stats,"Puissance magique",Object.values(l.spellCasts||{}).reduce((sum,cast)=>sum+(Number(cast.effects)||0),0)*C.magicPowerSpellEffect,MAGIE);
+      add(stats,"Réserve de mana",Math.round((Number(l.manaSpent)||0)*C.manaReserveManaSpent),MAGIE);
       // Chaque blessure : +XP à la résistance du type, −XP à chacune des quatre autres.
       for(const [hit,count] of Object.entries(l.wounds||{})){
         for(const resistance of RESISTANCES) add(resistances,resistance,count*(resistance===hit?C.resistanceWound:C.resistanceOthers));

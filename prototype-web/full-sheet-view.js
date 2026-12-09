@@ -364,7 +364,36 @@ function ficheTextes(textes,vue,rendre){
   return t;
 }
 
+// L'onglet Évolution (Idan, 2026-12-09 : « D'un côté un encart avec la stat qui a évolué sur la période choisie. De l'autre
+// côté un graph avec l'évolution sur la période. Dans le graph, on peut mettre l'évolution de la compagnie ») : la courbe
+// d'une valeur dans un cadre de w × h. lui, autres : [{day, value}] (autres : la moyenne des autres membres, value null
+// là où personne ne compte). Une échelle ronde (au moins 4 points de haut), de 3 à 6 graduations ; le tracé, l'aire sous
+// sa courbe, son dernier point.
+const COURBE_PAS=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,250000,500000,1000000];
+function ficheCourbe(lui,autres=[],{w=600,h=300}={}){
+  const pts=(lui||[]).filter(p=>Number.isFinite(Number(p?.value)));
+  if(!pts.length) return null;
+  const leurs=(autres||[]).filter(p=>p&&p.value!=null&&Number.isFinite(Number(p.value)));
+  const valeurs=[...pts,...leurs].map(p=>Number(p.value));
+  let bas=Math.min(...valeurs),haut=Math.max(...valeurs);
+  if(haut-bas<4){ const milieu=(haut+bas)/2; bas=milieu-2; haut=milieu+2; }
+  const pas=COURBE_PAS.find(x=>Math.ceil(haut/x)-Math.floor(bas/x)<=5)||COURBE_PAS.at(-1);
+  bas=Math.floor(bas/pas)*pas; haut=Math.ceil(haut/pas)*pas;
+  if(bas<0&&Math.min(...valeurs)>=0) bas=0;
+  const debut=pts[0].day,fin=pts.at(-1).day,duree=Math.max(1,fin-debut);
+  const r=x=>Math.round(x*10)/10;
+  const X=day=>r((day-debut)/duree*w),Y=v=>r(h-(v-bas)/(haut-bas)*h);
+  const trace=l=>l.map((p,i)=>`${i?"L":"M"}${X(p.day)} ${Y(Number(p.value))}`).join(" ");
+  const dernier=pts.at(-1);
+  return {
+    w,h,lui:trace(pts),aire:`${trace(pts)} L${X(fin)} ${h} L${X(debut)} ${h} Z`,autres:leurs.length>1?trace(leurs):"",
+    point:{x:X(dernier.day),y:Y(Number(dernier.value))},
+    graduations:Array.from({length:Math.round((haut-bas)/pas)+1},(_,i)=>{const v=bas+i*pas;return {y:Y(v),valeur:v};}),
+    debut,fin
+  };
+}
+
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

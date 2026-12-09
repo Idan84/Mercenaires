@@ -533,7 +533,7 @@ function fichePeindre(host,b,vue){
     const cible=event.target?.closest?.("[data-coche]"),input=cible?root.getElementById(cible.dataset.coche):null;
     if(input&&!input.disabled&&!input.checked) input.click();
     // Une flèche de liste (data-defile-vers : -1 vers le haut, 1 vers le bas) : sa liste défile d'un élément.
-    const fleche=event.target?.closest?.("[data-defile-vers]"),liste=fleche?.parentElement?.querySelector("[data-defile]");
+    const fleche=event.target?.closest?.("[data-defile-vers]"),liste=(fleche?.closest("[data-defile-zone]")||fleche?.parentElement)?.querySelector("[data-defile]");
     if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
   });
   for(const liste of root.querySelectorAll("[data-defile]")) ficheDefile(liste);
@@ -612,10 +612,12 @@ function ficheDessiner(c,data,box,dialog){
 }
 // Une liste qui défile sans barre (Idan, 2026-12-09 : « on met pas de barres de défilement comme ça » ; les flèches du kit
 // au-dessus et au-dessous de la liste, « une flèche n'apparaît que s'il reste des sorts cachés de ce côté », un clic fait
-// défiler d'un sort) : la liste [data-defile] ; son parent porte data-plus-haut et data-plus-bas quand il en reste à voir de
-// ce côté, mis à jour quand elle défile ou change de taille (une liste cachée qui s'affiche : l'école choisie dans la roue).
+// défiler d'un sort ; « mets-les à gauche alignées avec les images des sorts ») : la liste [data-defile] ; sa zone
+// ([data-defile-zone], sinon son parent : elle contient aussi ses flèches) porte data-plus-haut et data-plus-bas quand il en
+// reste à voir de ce côté, mis à jour quand elle défile ou change de taille (une liste cachée qui s'affiche : l'école choisie
+// dans la roue).
 function ficheDefile(liste){
-  const zone=liste.parentElement;
+  const zone=liste.closest("[data-defile-zone]")||liste.parentElement;
   const voir=()=>{
     zone.toggleAttribute("data-plus-haut",liste.scrollTop>1);
     zone.toggleAttribute("data-plus-bas",liste.scrollTop+liste.clientHeight<liste.scrollHeight-1);

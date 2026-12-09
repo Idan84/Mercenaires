@@ -567,6 +567,7 @@ assert.match(ui,/  ficheReflete\(box\);\n  dialog\.classList\.add\("fc-on"\);/);
 assert.match(ui,/zone\.toggleAttribute\("data-plus-haut",liste\.scrollTop>1\);/);
 assert.match(ui,/zone\.toggleAttribute\("data-plus-bas",liste\.scrollTop\+liste\.clientHeight<liste\.scrollHeight-1\);/);
 assert.match(ui,/new ResizeObserver\(voir\)\.observe\(liste\);/);
+assert.match(ui,/const zone=liste\.closest\("\[data-defile-zone\]"\)\|\|liste\.parentElement;/);
 assert.match(ui,/liste\.scrollBy\(\{top:Math\.sign\(Number\(fleche\.dataset\.defileVers\)\|\|0\)\*\(liste\.firstElementChild\?\.offsetHeight\|\|100\),behavior:"smooth"\}\)/);
 // La ligne du sort ouvert (« surligne la ligne ») : un élément data-suit est marqué quand son bouton radio est coché.
 assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById\(el\.dataset\.suit\)\?\.checked\)\)/);

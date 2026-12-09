@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 const txt=s=>esc(s).replace(/ ([:;!?»])/g,"\u202f$1").replace(/« /g,"«\u202f");
 const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const ORIGIN_LABELS={"Soldat / Guerrier / Combattant":"Guerrier","Paysan / Ouvrier":"Travailleur"};
+const ORIGIN_LABELS={"Soldat / Guerrier / Combattant":"Guerrier"};
 
 let DATA=null;
 const S={step:0,prenom:"",nom:"",people:null,culture:null,origin:null,ascendance:"",weapon:null,armor:null,spirit:null,trait:null,

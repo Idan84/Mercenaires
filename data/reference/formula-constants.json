@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 491,
+  "row_count": 494,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -2768,6 +2768,30 @@
       "description": "Chaque matin, un mercenaire disponible va, avec cette chance, là où il se classe le mieux dans la compagnie parmi les salles et ailes qui ont une place libre ; sinon au hasard parmi elles (Idan, 2026-11-03 : « Là où il est le plus doué à 75 % de chance, sinon au hasard »).",
       "formule": "Entraînement libre V1",
       "valeur": 0.75,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil d’entraînement — chance de base",
+      "code": "camp.training.advice_base",
+      "description": "Le capitaine lui conseille une salle (Discuter, Idan, 2026-12-06 : « Vous devriez aller à telle salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il y aille ») : chaque matin, il y va avec une chance de advice_base + affinité × advice_affinity_share % (de 0 à 100), si la salle a une place ; sinon il choisit comme d'habitude (« formule : parfaite »).",
+      "formule": "Conseil d’entraînement V1",
+      "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil d’entraînement — part de l’affinité",
+      "code": "camp.training.advice_affinity_share",
+      "description": "La part de l’affinité avec le capitaine (de −100 à +100) ajoutée à la chance de suivre le conseil : 50 % + affinité / 2, de 0 % à −100 à 100 % à +100.",
+      "formule": "Conseil d’entraînement V1",
+      "valeur": 0.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil d’entraînement — durée",
+      "code": "camp.training.advice_days_die",
+      "description": "Le conseil tient D(advice_days_die) + affinité jours (Idan, 2026-12-06 : « Durée en jours : D100 + affinité. Mais un autre conseil remplace ») ; à 0 jour ou moins, il n’en tient pas compte.",
+      "formule": "Conseil d’entraînement V1",
+      "valeur": 100,
       "version": "V1"
     },
     {

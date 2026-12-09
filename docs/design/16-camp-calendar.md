@@ -22,8 +22,8 @@ permet d'agrandir un peu la carte ») ; Échap ouvre le menu de pause.
   départ repris des Elfes sylvains ; cinq cultures humaines, réglages de départ repris des Nains des montagnes, à
   régler) : leurs deux barres sont faites des pièces du kit (bande de cuir entre deux
   sangles, emblème au bout, ornement suspendu dessous). Les Elfes des grandes cités,
-  au cuir ivoire, ont leurs textes et pictos **dorés** (« pastilles or pâle, chiffres à l'encre »). Réglages :
-  `data/reference/culture-kits.json`.
+  au cuir ivoire, ont leurs textes et pictos **dorés** (« pastilles or pâle, chiffres à l'encre »), aussi sur les barres
+  claires exportées par l'Atelier des cultures (Idan, 2026-12-08). Réglages : `data/reference/culture-kits.json`.
 - Tout garde les proportions de la maquette, quelle que soit la largeur de l'écran. Le logo Blood & Wages reste sur
   l'écran titre.
 

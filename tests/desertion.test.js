@@ -205,7 +205,23 @@ assert.deepEqual(labels(ui.desertionChoicesHtml({id:9,name:"Zia",sex:"F"},{attem
   [["intimidate","Intimider"],["convince","Convaincre"],["duel","La défier en combat singulier"],["let_go","La laisser partir"]]);
 assert.deepEqual(labels(ui.desertionChoicesHtml(runaway,{attempted:"convince"})),[["duel","Le défier en combat singulier"],["let_go","Le laisser partir"]]);
 assert.deepEqual(labels(ui.desertionChoicesHtml(runaway,null)),[["continue","Continuer"]]);
+// Dans la bulle de la fiche complète (Idan, 2026-12-06) : ses répliques ; pas de bouton grisé (« Simplement les options ») :
+// le défi impossible aujourd'hui disparaît.
+{
+  const zia={id:9,name:"Zia",sex:"F"};
+  const blocked={...rules,canChallenge:()=>({ok:false,reason:"Blessée."})};
+  const ui3=new Function("game","campaignRules","renderAvatar","fmt","esc","MercenairesRecruitDialogue","tavernLog",
+    fs.readFileSync(path.join(ROOT,"prototype-web","desertion-ui.js"),"utf8")+"\nreturn {desertionBubble,desertionChoicesHtml};")(
+    {campaign:state,referenceData:reference,desertionScene:{id:9,mercenary:zia,entry:{attempted:null},lines:[{who:"note",text:"La Vigie l'a repérée."}]}},
+    ()=>blocked,()=>"",fmt,esc,MercenairesRecruitDialogue,()=>{});
+  const b=ui3.desertionBubble();
+  assert.deepEqual(b.lignes,[{who:"note",text:"La Vigie l'a repérée."}]);
+  assert.deepEqual(b.choix.map(q=>q.cle),["intimidate","convince","let_go"],"le défi impossible disparaît de la bulle");
+  assert.match(ui3.desertionChoicesHtml(zia,{attempted:null}),/data-desertion="duel"[^>]* disabled title="Blessée\."/,"sa fenêtre le grise toujours");
+}
 const desertionUi=fs.readFileSync(path.join(ROOT,"prototype-web","desertion-ui.js"),"utf8");
+assert.match(desertionUi,/if\(typeof ficheScene==="function"&&ficheScene\(m,"desertion"\)\) return;/,"sur sa fiche, sinon sa fenêtre");
+assert.match(desertionUi,/ficheSceneFin\("desertion",t\.mercenary,t\.lines,!t\.entry\)/);
 // Depuis le 14 novembre (Idan) : on peut la remettre à plus tard (« Plus tard », Échap ; discussions-ui.js), sauf le jour
 // suivant, qui attend toujours.
 assert.doesNotMatch(desertionUi,/addEventListener\("cancel"/,"Échap : discussions-ui.js");

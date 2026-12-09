@@ -35,6 +35,10 @@
 // Chenil (Canidés), ailes de la Grange du dresseur ; seulement pour celui qui y a son animal apprivoisé (room.only) ; gain
 // avec la moyenne de ses Charisme, Intelligence et Intimidation (apprend_avec : une liste) ; la famille et Compagnon
 // animal montent du gain chacune (sans recul des autres familles, comme en combat).
+// Le conseil du capitaine (Idan, 2026-12-06 : « l'inciter à suivre un entrainement particulier. Vous devriez aller à telle
+// salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il y aille ») : advice,
+// pour chaque mercenaire conseillé, la salle et sa chance de la suivre (campaign.js : 50 % + affinité / 2) ; s'il la suit et
+// qu'elle a une place, il y va au lieu du choix habituel ; le test reste le même.
 // Constantes : formula-constants.json (school.training.*, camp.training.*). Doc 11 §7.
 (function(root,factory){
   const api=factory();
@@ -184,11 +188,12 @@
     // candidates : les mercenaires disponibles, sans le capitaine ; captain : le capitaine s'il est disponible ;
     // captainChoice : le code de la salle choisie pour lui (null : la taverne) ; masters : les maîtres par bâtiment
     // ({ magic_school: directeur, ludus: Doctore, … }) ; director : l'ancien paramètre, le directeur de l'École seul ;
-    // company : toute la compagnie (pour le rang ; par défaut, le capitaine et les candidats).
+    // company : toute la compagnie (pour le rang ; par défaut, le capitaine et les candidats) ; advice : les conseils du
+    // capitaine ({ id: { code, chance } }, chance en %).
     // Renvoie { entries, directorXp, masterXp } (masterXp : l'XP de Transmission par bâtiment) ; chaque entrée : { id,
     // name, code, school, xp, chance, roll, captain, talent }, code null pour la taverne (test raté, ou plus de place :
     // full). L'XP est appliquée si progression est fourni.
-    function runDay({rooms=[],candidates=[],captain=null,captainChoice=null,director=null,masters=null,company=null}={}){
+    function runDay({rooms=[],candidates=[],captain=null,captainChoice=null,director=null,masters=null,company=null,advice=null}={}){
       const free=new Map(rooms.map(room=>[room.code,Math.max(0,Number(room.places)||0)]));
       const byCode=new Map(rooms.map(room=>[room.code,room]));
       const peers=company||[captain,...candidates].filter(Boolean);
@@ -212,12 +217,15 @@
       for(const m of shuffled(candidates)){
         const open=rooms.filter(room=>free.get(room.code)>0&&allows(room,m));
         if(!open.length){ entries.push({id:m.id,name:m.name,code:null,school:null,xp:0,captain:false,chance:null,roll:null,full:true}); continue; }
-        // Là où il est le plus doué (75 %), sinon au hasard parmi les places libres.
-        const talent=random()<C.talentShare;
-        const room=talent?bestRoom(m,open,peers):open[Math.min(open.length-1,Math.floor(random()*open.length))];
+        // Conseillé par le capitaine : sa salle, s'il suit le conseil et qu'elle a une place ; sinon là où il est le plus doué
+        // (75 %), sinon au hasard parmi les places libres.
+        const conseil=advice?.[m.id],conseillee=conseil?open.find(room=>room.code===conseil.code):null;
+        const suit=Boolean(conseillee)&&random()*100<(Number(conseil.chance)||0);
+        const talent=!suit&&random()<C.talentShare;
+        const room=suit?conseillee:talent?bestRoom(m,open,peers):open[Math.min(open.length-1,Math.floor(random()*open.length))];
         const test=atSchool(room)?chance(m,masterOf(room)):trainingChance(m,masterOf(room));
         const roll=random()*100;
-        const extra={captain:false,talent,chance:Math.round(test.chance*10)/10,roll:Math.round(roll*10)/10};
+        const extra={captain:false,talent,chance:Math.round(test.chance*10)/10,roll:Math.round(roll*10)/10,...(suit?{advised:true}:{})};
         if(roll<test.chance) train(m,room,extra);
         else entries.push({id:m.id,name:m.name,code:null,school:null,xp:0,aimed:room.code,...extra});
       }

@@ -64,7 +64,8 @@ function openCampWork(m,result,course){
     +talkSay(MercenairesRecruitDialogue.firstName(m),studyFill(reply,m),false)
     +(result.accepted?`<p class="talk-note">${esc(studyFill(copy.outcome_accepted,m))}</p>`:"");
   persuasionAfter(result,"work",{member:m.id,course});
-  $("deal-talk-dialog").showModal();
+  // Dans la bulle de sa fiche complète (full-sheet-ui.js, ficheEchange), sinon la fenêtre des échanges.
+  if(!(typeof ficheEchange==="function"&&ficheEchange(m))) $("deal-talk-dialog").showModal();
 }
 // Relancer après un refus : Intimider ou Convaincre (persuasion-ui.js).
 function retryCampWorker(memberId,course,approach){

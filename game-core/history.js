@@ -26,7 +26,11 @@
   }
 
   // Retour de mission : progress est le journal de combat (progression.js) ; days, la convalescence ou le repos.
-  function recordMission(mercenary,day,{progress=null,wounded=false,days=0}={}){
+  // nearDeath : il a survécu alors qu'il pouvait mourir (mission-end.js, sa chance de mourir, en %) ; on ne parle pas de
+  // jet de mort (Idan, 2026-12-05 : « Il a survécu à une grave blessure ou à une attaque qui aurait tué n'importe qui ») :
+  // l'onglet Bio le raconte selon cette chance (history-highlights.js).
+  // Les chefs qu'il a abattus (progress.bosses) : un fait chacun (« Les boss, c'est super important »).
+  function recordMission(mercenary,day,{progress=null,wounded=false,days=0,nearDeath=false}={}){
     const history=historyOf(mercenary);
     const knockouts=Number(progress?.knockouts)||0;
     history.missions+=1;
@@ -35,6 +39,11 @@
     history.criticals+=Number(progress?.criticalSuccesses)||0;
     if(wounded) history.timesWounded+=1;
     history.log.push({day,kind:"mission",knockouts,wounded:Boolean(wounded),days:Number(days)||0});
+    recordBosses(history,day,progress);
+    if(Number(nearDeath)>0) history.log.push({day,kind:"near_death",chance:Number(nearDeath)});
+  }
+  function recordBosses(history,day,progress){
+    for(const name of Array.isArray(progress?.bosses)?progress.bosses:[]) history.log.push({day,kind:"boss",name});
   }
 
   // Mort en mission (le Mémorial, Idan, 2026-11-09) : sa dernière mission compte (adversaires abattus, coups encaissés,
@@ -46,6 +55,7 @@
     history.knockouts+=knockouts;
     history.woundsTaken+=Number(progress?.woundsTaken)||0;
     history.criticals+=Number(progress?.criticalSuccesses)||0;
+    recordBosses(history,day,progress);
     history.log.push({day,kind:"death",knockouts,...(captured?{captured:true}:{})});
   }
 

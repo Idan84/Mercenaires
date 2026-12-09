@@ -105,6 +105,13 @@ soin moyen ≈ 135, ≈ 29 % des PV d'un allié du même stade.
 - **Infobulle du grimoire** (Idan, 2026-10-30 : « on doit savoir à qui il sert, combien de mana il utilise ») : la
   description (cible, action), puis ses chiffres pour ce mercenaire, équipement compris, comme en combat : mana,
   réussite, portée, soins ou dégâts, bonus, durée, zone.
+- **Les descriptions des sorts** (Idan, 2026-12-08 : « Faut réécrire les descriptions pour des joueurs, pas pour le mémo
+  IA / Game designer ! ») : courtes, sans formule ; les valeurs y sont citées entre accolades et remplies pour le
+  mercenaire au moment où on regarde (« Invoque 1D6 loups en rouge et ne parle pas de 1 de plus par maîtrise… soit c'est
+  fixe, soit c'est une variable ») : `{portee}`, `{effet}` (dégâts, soins ou mana), `{duree}`, `{zone}`, `{longueur}`,
+  `{bonus}`, `{recul}`, `{nombre}` (« 1D6+1 » loups), `{part}` (le zombie), `{entretien}` et `{maintien}` (garder une
+  invocation). Un seul texte partout : l'infobulle du grimoire, la carte du sort de la fiche complète (les valeurs en rouge
+  italique). Les règles détaillées restent ici.
 
 | | Débutant (Vie 31) | Recrue moyenne (Vie 56) | Expert (Vie 84, sort 100) |
 |---|---|---|---|
@@ -718,6 +725,117 @@ connus à la création.
   de l'attaque ; Soin rapide sous 60 %.
 - **Bouton « Sorts (test) »** : pour ce combat, l'escouade reçoit tous les sorts au niveau 1, sans toucher au grimoire
   ni au niveau d'un sort connu ; le mana est dépensé ; l'XP de ces sorts n'est pas gardée, celle de leur école compte.
+
+### La fiche complète : l'onglet Magie (Idan, 2026-12-06)
+
+Trois parties, peut-être dépliables : ses **capacités brutes** (une bande en haut), puis deux colonnes, ses **écoles** et
+son **grimoire** (« bien plus grand et détaillé qu'aujourd'hui »). « Il faut toujours qu'on puisse évaluer notre
+mercenaire dans l'absolu et par rapport au reste de la compagnie. » Pas de formule nouvelle : Puissance magique et école
+ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec le grimoire.
+
+- **La bande du haut** (bible : bloc `m-stats` ; les maquettes d'Idan, 2026-12-06 et 07), en deux rangées : en haut,
+  trois blocs avec leur icône, **Puissance magique** (« Effets × 2 × PM / 100 »), **mana** (le mana actuel sur la
+  Réserve, une barre bleue ; « +8 par jour au camp · Plein dans 3 jours ») et **Magie en armure** (la barre des entraves
+  de l'équipement : en or ce que la compétence efface, en rouge ce qui reste, sur 70 points ; en rouge, « −54 points de
+  réussite » : ce qui reste) ; un filet gravé ; puis **Intelligence**, **Volonté** et **Charisme**, resserrées, et au
+  bout de leur rangée le bouton capitaine (« Le bouton est au-dessus de la barre, aligné avec Intelligence - Volonté -
+  Charisme »). Rien entre une valeur et son nom (« Les filets à gauche de puissance magique ou magie en armure, c'est pas
+  possible »). Les icônes sont détourées de la maquette.
+- **La barre dorée et le tiroir** (« On reprend de la barre dorée en PNG de notre kit » : `kit/bordures/barre.webp`, ses
+  bouts biseautés ; pas les barres du cadre provisoire, hors charte ; « Fais descendre le tiroir par une petite animation
+  qui recouvrira le contenu en dessous » ; « Le tiroir descend jusqu'en bas du parchemin ») : sous la bande, la barre du
+  kit ; le bouton (« Détails », « Fermer ») la fait descendre et découvre le tiroir, sur le même parchemin que la page,
+  qui recouvre ce qu'il y a dessous jusqu'en bas ; ouvert, la barre passe sous le cadre de la fiche, et remonte à la
+  fermeture (Idan, 2026-12-08). Fermé par défaut ; il reste ouvert ou fermé d'une fiche à l'autre.
+- **Le contenu du tiroir** (Idan, 2026-12-07 ; maquette v6 validée ; intégré le 2026-12-08 d'après la mise en page de
+  Chatty : « C'est bien, non ? »). « On ne donne pas de formules, on explique éventuellement en quoi ça aide. Ou alors, on
+  donne un résultat » ; « réfléchis à ce qu'un joueur veut voir et comprendre » ; phrases courtes (« C'est long pour
+  rien »). À gauche on situe, à droite on explique (« pas forcément 50/50 ») :
+  - **Dans la compagnie** (l'idée de Chatty) : la roue des rangs, six axes (Intelligence en haut, Puissance magique,
+    Réserve de mana, Volonté, Charisme, Magie en armure : les nains la commencent à 2D6, et elle monte chez les vétérans,
+    à chaque sort raté en armure) ; du centre au bord, du dernier au 1er
+    rang ; seuls les membres au-dessus de 1 sont classés (à 1 : rien d'écrit sous le nom de l'axe, le point au centre) ;
+    un pointillé pour le milieu de la compagnie, sans légende (« On comprend et elle prend de la place ») ; au survol d'un
+    rang : les trois premiers de la compagnie. Un encart au cadre capitaine (la baguette du bouton capitaine), dans le cuir
+    de sa culture comme la première ligne de la fiche, avec de l'air autour (« C'est un encart ») ; le titre centré, comme
+    le titre sous le nom (« Stagiaire de 1re ligne »), plus petit, en italique, fin ; le rang en gros et en gras, le reste
+    plus petit, sans surcharger (« C'est trop chargé ») ; les étiquettes du haut et du bas un peu plus loin de la roue ;
+    des traits un peu épais.
+  - **Le rôle des caractéristiques** : un tableau sans titre (« ça n'apporte rien »), une ligne par carac (les six), sans
+    sa valeur (la bande la montre) ni jauge ; la première colonne fixe, étroite, des lignes hautes (« on fait respirer en
+    hauteur »), une sur deux opacifiée à 10 % ; deux colonnes, « Evo. 30j » (sa progression ; « — » : rien) et
+    « Équipement » (chaque objet qui joue, dans sa case avec le cadre de son tier comme dans « En bref », plus petite
+    quand il y en a plusieurs, et ce qu'il apporte ; ce qui retire, une pièce d'armure qui gêne ou le malus d'un casque, en
+    rouge ; au survol, ses stats ; les objets pareils, comme six bagues de mana, dans une seule case avec leur nombre
+    (« ×4 ») et ce qu'ils apportent ensemble ; à partir de trois objets différents (« 6 objets différents ! C'est là mon
+    problème »), de petites cases, quatre par rang au plus, et le total au bout, ce que chacun apporte étant au survol.
+    Le plus chargé aujourd'hui : la Réserve de mana, six bagues de quatre tiers et la Ceinture de mana, cinq cases) ; et
+    une phrase courte, seulement ce qui touche
+    sa magie (la Volonté le protège aussi des sorts mentaux : « c'est sa défense pas sa magie ») : Puissance magique
+    « Renforce ses sorts. » ; Intelligence « Réussit mieux ses sorts et apprend plus vite à l'École de magie. » ; Magie en
+    armure « Réduit la gêne de son armure. » ; Réserve de mana « Permet de lancer plus de sorts. » ; Volonté « Récupère son
+    mana plus vite et renforce ses sorts mentaux. » (Peur, Choc psychique, Brouillage mental) ; Charisme « Prolonge ses
+    invocations et renforce ses morts relevés. ».
+  - **Conseils de** (le prénom de l'intendant), sur une ligne ; un prénom trop long pour la ligne : « Conseils » seul. À
+    droite du tableau, dans un cadre capitaine pour qu'ils ressortent, sans fond (« Cadre capitaine veut pas dire fond de
+    couleur »), aéré : le titre de chaque conseil en gras (« Point faible : charisme »), de l'air entre les conseils ; trop
+    plein, l'encart rapetisse un peu pour tenir : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
+    connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure). Recalculés pour chaque mercenaire à partir
+    des données (objets, salles, armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles
+    de phrases sont dans la bible. Phrases courtes, un résultat quand il y en a un :
+    - En armure, si une pièce gêne encore : « Sans cotte de mailles : +30 en réussite, protection réduite. » (la pièce qui
+      gêne le plus ; le gain recalculé avec sa compétence) ; « Correcte : −25 au lieu de −30. » (la qualité juste
+      au-dessus ; un casque : le tier au-dessus) ; « À 60 en Magie en armure, la gêne disparaît. ».
+    - « Point faible : » son moins bon rang, **s'il est sous le milieu de la compagnie** : les objets qui le servent,
+      **seulement ceux qu'on peut avoir** (Intendance : le stock ; Marchand : celui du jour), deux au plus ; la salle
+      construite qui l'entraîne (Entraînement : le Sauna pour la Réserve, la salle généraliste de l'École pour la
+      Puissance magique). Rien de tout cela : pas de carte.
+    - Les Bains chauds ne sont pas un conseil de sa fiche : ils iront chez l'intendant, au camp.
+  - La mise en page (Idan, 2026-12-08 : « Marge et padding partout. Les choses doivent respirer ») : sur un cuir clair
+    (les Grandes cités), l'encart passe à l'encre et à l'or, comme le nom. Les cases d'objets ne prennent pas la taille de
+    « En bref » (128 px de la toile) : six lignes de 128 px ne tiennent pas dans le tiroir (664 px de haut) ; 72 px.
+- **La roue des écoles** (bible : bloc `m-roue`, à gauche sous la bande ; validée par Idan le 2026-12-08 : « je crois qu'on
+  est bon sur cette roue ! »). Sans fond, sans titre, sans valeur sous les icônes : les neuf icônes des écoles en cercle,
+  chacune en face de ses deux opposées, et **l'étoile des oppositions** (« les lignes d'opposition étaient mieux »).
+  - Chaque pointe de l'étoile, prolongée jusqu'au croisement suivant, forme un **losange qui sert de jauge** (« se servir
+    des triangles qui partent de l'icône vers le centre pour faire une jauge », « Fais partir le début de la jauge d'un peu
+    plus loin ») : rempli depuis le centre jusqu'à sa maîtrise sur 100, dans la matière de sa branche (Idan :
+    `media/magie/branches-matieres.zip`), effacé en dégradé au bout ; les jauges recouvrent les traits de l'étoile.
+  - Une école **dont il ne connaît aucun sort** : jauge et icône à 50 % de saturation et 50 % d'opacité (« qu'on puisse
+    voir que Marcel a 80 en feu mais ne connaît aucun sort »).
+  - **La moyenne des autres** (les autres membres au-dessus de 1) n'est pas dessinée (« On vire totalement les
+    pointillés. Pas assez lisibles. On mettra l'info ailleurs, à droite ») : on la lit dans la bulle.
+  - Au survol d'une icône, une bulle : son nom, sa maîtrise, la moyenne des autres, ses opposées (« Aucun sort connu. »).
+  - Au centre, **le disque des sorts multi-écoles** (l'image d'Idan), entouré d'un métal clair, presque blanc, texturé
+    (« je veux pas quelque chose d'uni »).
+  - **Une école se choisit** (pour la partie de droite) : les écoles connues, leurs jauges et le disque se cliquent ; une
+    seule à la fois ; par défaut, l'école où il connaît le plus de sorts (la meilleure maîtrise à égalité), sans sort le
+    disque ; le choix tient tant que sa fiche reste ouverte. L'école choisie : sa jauge par-dessus les autres, en grosse ombre
+    portée ; son icône grossie dans un halo d'or ; **son aura** (Idan : `media/magie/auras-magiques.zip`) teinte la roue,
+    sous elle et, légère, par-dessus ; les autres écoles connues s'éteignent d'un cran. Le disque choisi : une aura
+    blanche.
+  - Les couleurs des écoles (Idan) : Transmutation cyan turquoise, Eau bleu mer, Nécromancie charbon, Invocation rouge
+    sang, Télékinésie rose, Foudre jaune, Feu orange, Vie vert, Illusion violet. Les icônes de la Transmutation et de la
+    Télékinésie ont été refaites pour les suivre.
+- **Le grimoire** (bible : bloc `m-grimoire`, à droite de la roue ; Idan, 2026-12-09 : « Onglet terminé ! »). Un grimoire
+  par école, celui de l'école choisie dans la roue (« un grimoire par école… qui s'affiche au clic ») ; le disque : les
+  sorts multi-écoles (aucun pour l'instant).
+  - En tête, « École de… » ; dessous, sa maîtrise, son rang dans la compagnie et la moyenne de la compagnie.
+  - Ses sorts, dans l'ordre du catalogue : l'icône (120 px, sans cadre), le nom, **le type**, le coût en mana pour lui, le
+    niveau du sort, une flèche qui ouvre sa carte. Un sort sans icône encore : l'icône de son école en attendant.
+  - **Le type** (« type de sort : Dégâts, Soin, Invocation… ? » ; « je veux qu'on ait qu'une seule source de vérité ») :
+    ses rôles au combat, les tags `role/…` de `spells.json`, ceux que lit l'intendant (doc 20) ; neuf catégories. Une
+    invocation : Invocation et ce qu'elle fait.
+  - Trois sorts à la fois, sans barre de défilement (« on met pas de barres de défilement comme ça ») : à la molette, sort
+    par sort ; les flèches du kit à gauche, alignées avec les images, en haut et en bas, seulement s'il reste des sorts de
+    ce côté ; un clic fait défiler d'un sort.
+  - **La carte du sort** (« La partie sort passera notre roue et un panneau de détail arrivera de la droite ») : la liste
+    glisse sur la roue, la carte arrive de la droite dans le cadre capitaine, la ligne du sort ouvert est surlignée ; la
+    flèche à gauche de la carte la referme. Sur la carte : la grande image, le nom, les types et l'action (rapide ou
+    principale), le niveau et la barre d'XP vers le suivant, les chiffres que la description ne cite pas, la description
+    avec ses valeurs pour lui en rouge italique ; en bas, sous le séparateur de la fiche au survol, « Ils maîtrisent
+    également ce sort : » et les portraits des autres de la compagnie qui le connaissent, du plus haut niveau (plus de
+    six : plus petits).
 
 ## Architecture d'un sort
 

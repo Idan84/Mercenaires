@@ -47,18 +47,37 @@ const CUIRS={
 const CHEMINS={
   "kit/anneau.webp":"assets/kit/cadres/anneau.webp",
   "kit/cadre-bande.webp":"assets/kit/cadres/cadre-bande.webp",
+  "kit/cadre-fin.webp":"assets/kit/cadres/cadre-fin.webp",
   "kit/fleche-titre.webp":"assets/kit/fleches/droite.webp",
   "kit/fleche-gauche.webp":"assets/kit/fleches/gauche.webp",
   "kit/fleche-droite.webp":"assets/kit/fleches/droite.webp",
+  "kit/separateur-fin.webp":"assets/kit/bordures/separateur-fin.webp",
   "kit/bouton-brun.webp":"assets/creation/bouton-brun.webp",
   "kit/bouton-rouge.webp":"assets/creation/bouton-rouge.webp",
+  "kit/barre.webp":"assets/kit/bordures/barre.webp",
+  // Le cadre capitaine (les encarts du tiroir Magie) : la baguette du bouton capitaine.
+  "kit/bouton-cadre.webp":"assets/kit/boutons/bouton-cadre.webp",
+  // Le métal brossé (celui du menu du lieu), sous la couleur des jauges de la roue des écoles.
+  "kit/metal-brosse.webp":"assets/hud/metal-brosse.webp",
   "pictos/goutte-rubis.webp":"assets/pictos/goutte-rubis.webp",
   "pictos/goutte-halo.webp":"assets/pictos/goutte-halo.webp",
   "pictos/picto-or.webp":"assets/hud/picto-or.webp",
-  "pictos/aucune-monture.webp":"assets/fiche/aucune-monture.webp"
+  "pictos/aucune-monture.webp":"assets/fiche/aucune-monture.webp",
+  // L'onglet Magie (Idan, 2026-12-06 : sa maquette ; les icônes détourées de la maquette ; 2026-12-08 : au centre de la roue
+  // des écoles, le disque des sorts multi-écoles ; l'aura et la matière de la branche de chaque école,
+  // media/magie/auras-magiques.zip et branches-matieres.zip ; le métal clair du cœur, autour du disque).
+  ...Object.fromEntries(["puissance","mana","armure","intelligence","volonte","charisme","multi-ecoles-orbe","coeur-metal",
+    ...["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"].flatMap(e=>[`aura-${e}`,`branche-${e}`])]
+    .map(k=>[`pictos/magie-${k}.webp`,`assets/fiche/magie/${k}.webp`]))
 };
-const traduit=texte=>String(texte||"").replace(/(url\(\s*["']?|src=")([^"')]+)/g,(m,avant,chemin)=>{
-  if(/^(?:\{\{|data:|https?:|\/|assets\/)/.test(chemin)) return m;
+// Les préfixes d'images que le rendu complète lui-même (une par école), et leur place dans le jeu.
+const PREFIXES={"pictos/magie-":"assets/fiche/magie/"};
+const traduit=texte=>String(texte||"").replace(/(url\(\s*["']?|src="|href=")([^"')]+)/g,(m,avant,chemin)=>{
+  // Une adresse dans le dessin lui-même (url(#…) : un dégradé SVG ; url(%23…) dans un SVG en data: URI) n'est pas une image.
+  if(/^(?:\{\{|data:|https?:|\/|assets\/|#|%23)/.test(chemin)) return m;
+  // Une adresse faite par le rendu (pictos/magie-branche-{{cle}}.webp : une image par école) : son préfixe se traduit.
+  const prefixe=chemin.includes("{{")?Object.keys(PREFIXES).find(p=>chemin.startsWith(p)):null;
+  if(prefixe) return avant+PREFIXES[prefixe]+chemin.slice(prefixe.length);
   const jeu=CHEMINS[chemin];
   if(!jeu) throw new Error("Image de la bible sans place dans le jeu : "+chemin);
   return avant+jeu;
@@ -94,7 +113,9 @@ const sortie={
   gabarit:GABARIT,
   onglets,
   ouvert:parDefaut,
-  blocs:Object.entries(blocs).sort(([a],[b])=>a.localeCompare(b))
+  // Un bloc sans rendu ne dessine rien : il reste dans la bible (une place réservée) et n'entre pas dans le jeu, où sa case
+  // vide couvrirait ce qui est dessous (le contenu d'un onglet pont).
+  blocs:Object.entries(blocs).filter(([id])=>rendus[id]).sort(([a],[b])=>a.localeCompare(b))
     .map(([id,b])=>({id,zone:b.zone,x:b.x,y:b.y,w:b.w,h:b.h,onglet:ongletDe(id,b)})),
   rendus:Object.fromEntries(Object.entries(rendus).filter(([id])=>id!=="css-commun"&&blocs[id])
     .map(([id,r])=>[id,{css:traduit(r.css),html:traduit(r.html),textes:r.textes||{}}])),
@@ -102,7 +123,7 @@ const sortie={
   images:imagesFile?JSON.parse(fs.readFileSync(imagesFile,"utf8")):{},
   cuirs:CUIRS
 };
-for(const b of sortie.blocs) if(!sortie.rendus[b.id]) console.warn("Bloc sans rendu (rien ne s'affichera) :",b.id);
+for(const id of Object.keys(blocs)) if(!rendus[id]) console.warn("Bloc sans rendu (laissé dans la bible) :",id);
 const out=path.join(ROOT,"data/reference/fiche-complete.json");
 fs.writeFileSync(out,JSON.stringify(sortie,null,1)+"\n");
 console.log(`fiche-complete.json : ${onglets.length} onglets (ouvert : ${parDefaut}), ${sortie.blocs.length} blocs, `+

@@ -70,13 +70,28 @@ function openLieutenantTalk(id){
     {who:"merc",text:lieutenantFill(variantPhrase(resumed?copy.resume:copy.demand,seed),m,{salaire:fmt(n.salary)})},
     {who:"note",text:lieutenantFill(copy.bonus_note,m,{prime:fmt(n.bonus)})}]};
   saveGame();
+  // Sur sa fiche complète, dans la bulle (Discuter, « Proposer un poste ») ; sinon sa fenêtre.
+  if(typeof ficheScene==="function"&&ficheScene(m,"lieutenant")) return;
   renderLieutenantTalk();
   $("lieutenant-talk-dialog").showModal();
+}
+// Dans la bulle de la fiche complète (full-sheet-ui.js, ficheScene) : ses répliques, les choix, ou l'offre quand on négocie
+// (le champ au cadre doré entre les flèches, comme à la Taverne).
+function lieutenantBubble(){
+  const t=game.lieutenantTalk,m=lieutenantTalkMember();
+  if(!t||!m) return null;
+  const copy=lieutenantCopy().promote||{},n=m.lieutenantTalk;
+  if(t.mode==="negotiate"&&n) return {m,lignes:t.lines,choix:[],offre:{libelle:copy.salary_label,valeur:n.salary,plancher:n.current,
+    proposer:copy.submit,retour:copy.back,cle:"offer",cleRetour:"back"}};
+  const choix=t.mode==="ended"||!n?[{cle:"leave",libelle:copy.leave}]
+    :[{cle:"accept",libelle:lieutenantFill(copy.accept_terms,m,{salaire:fmt(n.salary)})},{cle:"negotiate",libelle:copy.negotiate},{cle:"leave",libelle:copy.leave}];
+  return {m,lignes:t.lines,choix:choix.map(q=>({cle:q.cle,libelle:q.libelle||""}))};
 }
 function lieutenantTalkMember(){ return game.campaign?.company.roster.find(x=>x.id===game.lieutenantTalk?.id)||null; }
 function renderLieutenantTalk(){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
   if(!t||!m) return;
+  if(typeof ficheSceneActive==="function"&&ficheSceneActive("lieutenant")){ ficheSceneRendre(); return; }
   const copy=lieutenantCopy().promote||{},first=MercenairesRecruitDialogue.firstName(m);
   $("lieutenant-talk-portrait").innerHTML=renderAvatar(m,{variant:"talk",kind:"portrait"});
   $("lieutenant-talk-name").textContent=m.name;
@@ -129,9 +144,13 @@ function lieutenantOffer(salary){
 function lieutenantTalkChoice(key){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
   if(!t) return;
-  if(key==="leave"){ $("lieutenant-talk-dialog").close(); game.lieutenantTalk=null; return; }
+  // Partir : dans la bulle, une promotion réglée rejoint l'historique de ses discussions.
+  if(key==="leave"){
+    if(typeof ficheSceneFin==="function") ficheSceneFin("lieutenant",m,t.lines,t.mode==="ended");
+    $("lieutenant-talk-dialog").close(); game.lieutenantTalk=null; return;
+  }
   if(key==="back"){ t.mode="choices"; renderLieutenantTalk(); return; }
-  if(key==="negotiate"){ t.mode="negotiate"; renderLieutenantTalk(); $("lieutenant-offer-salary")?.focus(); return; }
+  if(key==="negotiate"){ t.mode="negotiate"; renderLieutenantTalk(); ($("lieutenant-offer-salary")||$("sheet-offer-montant"))?.focus(); return; }
   if(key==="accept"&&m?.lieutenantTalk) lieutenantOffer(m.lieutenantTalk.salary);
 }
 

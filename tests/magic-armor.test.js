@@ -63,6 +63,13 @@ assert.equal(magic.gearPenalty(caster({head:"Chapeau d’intelligence"})),0);
 // Tout s'ajoute : plates (45) + pavois (20) + casque T2 (5) = 70.
 const plated=extra=>caster({armor:"Armure de plates",set1:["Épée courte","Pavois"],head:"Casque de constitution",...extra});
 assert.equal(magic.gearPenalty(plated()),70);
+// Pièce par pièce (la fiche complète, onglet Magie, Idan 2026-12-07 : « les détails de l'équipement qui influent ») : leur
+// somme est l'entrave ; un chapeau, qui ne gêne pas, n'y est pas.
+assert.deepEqual(magic.gearPenaltyLines(plated()).map(l=>[l.slot,l.item.name,l.base,l.multiplier,l.value]),
+  [["armor","Armure de plates",45,1,45],["shield","Pavois",20,1,20],["head","Casque de constitution",5,1,5]]);
+assert.deepEqual(magic.gearPenaltyLines(caster({head:"Chapeau d’intelligence"})),[]);
+assert.equal(magic.gearPenaltyLines(caster({set1:["Épée courte","Pavois","worn"]}))[0].value,24);
+assert.deepEqual([magic.constants.recharge.base,magic.constants.recharge.willShare,magic.constants.armorSkill.factor],[10,0.5,0.5]);
 
 // La compétence retire la moitié de sa valeur, jamais sous 0 ; sans valeur notée, 1.
 assert.equal(magic.armorSkill(plated()),1);

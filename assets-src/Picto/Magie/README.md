@@ -12,6 +12,10 @@ renommés ici d'après l'école (slug du nom, comme `prototype-web/picto-ui.js`)
 | `ecole-illusion.png` | Illusion | Œil mystique de l’illusion-4.png |
 | `ecole-vie.png` | Vie | Graine lumineuse aux trois feuilles-5.png |
 | `ecole-necromancie.png` | Nécromancie | Crâne nécromant à fumée sombre-6.png |
-| `ecole-telekinesie.png` | Télékinésie | Sphère télékinétique et fragments flottants-7.png |
+| `ecole-telekinesie.png` | Télékinésie | icone_telekinesie.png (refaite le 2026-12-08 : l'orbe en rose) |
 | `ecole-invocation.png` | Invocation | Tête de loup, cercle d’invocation-8.png |
-| `ecole-transmutation.png` | Transmutation | Cristal transmuté en métal doré-9.png |
+| `ecole-transmutation.png` | Transmutation | icone_transmutation.png (refaite le 2026-12-08 : le cristal en turquoise) |
+
+Le 2026-12-08, Idan a refait la Transmutation et la Télékinésie (`media/pictos/magie/icone_transmutation.png`,
+`icone_telekinesie.png`) : leurs couleurs étaient inversées par rapport à celles des écoles (Transmutation turquoise,
+Télékinésie rose).

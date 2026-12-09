@@ -193,10 +193,12 @@ function applyHudBar(culture){
   bottomBar?.classList.toggle("has-ornament",Boolean(bottom));
   paintHudKit(topBar,layout?.piecesHaut);
   paintHudKit(bottomBar,layout?.piecesBas);
-  // Un kit au cuir clair (les Grandes cités, Idan, 2026-11-18) : textes et pictos dorés, pictos inactifs à son opacité.
-  topBar?.classList.toggle("is-dore",Boolean(layout?.dore));
-  bottomBar?.classList.toggle("is-dore",Boolean(layout?.dore));
-  if(layout?.inactifs!=null) bottomBar?.style.setProperty("--hud-inactifs",String(layout.inactifs));
+  // Un kit au cuir clair (les Grandes cités, Idan, 2026-11-18) : textes et pictos dorés, pictos inactifs à son opacité ;
+  // aussi sur les barres claires de l'Atelier de cette culture (Idan, 2026-12-08 : « on avait fait un doré à la place »).
+  const dore=media?hudMediaDore(culture):{dore:Boolean(layout?.dore),inactifs:layout?.inactifs??null};
+  topBar?.classList.toggle("is-dore",dore.dore);
+  bottomBar?.classList.toggle("is-dore",dore.dore);
+  if(dore.inactifs!=null) bottomBar?.style.setProperty("--hud-inactifs",String(dore.inactifs));
   else bottomBar?.style.removeProperty("--hud-inactifs");
   const play=hudFind(".hud-play-img");
   if(play) play.setAttribute("src",media?.play||layout?.bouton||"assets/hud/next.webp");
@@ -204,6 +206,13 @@ function applyHudBar(culture){
   if(!ring) return;
   if(bottom) ring.setAttribute("src",`assets/hud/barres/${culture}/ornement.webp`);
   ring.hidden=!bottom;
+}
+// Les barres de l'Atelier d'une culture au cuir clair (son kit : barres.contenu « dore ») : textes et pictos dorés, comme
+// sur les barres du kit.
+function hudMediaDore(culture){
+  const kit=typeof hudKitFor==="function"?hudKitFor(culture):null;
+  const dore=kit?.barres?.contenu==="dore";
+  return {dore,inactifs:dore&&kit.barres.inactifs!=null?kit.barres.inactifs/100:null};
 }
 // Les pièces du kit dans la barre (sa couche .hud-kit), ou rien.
 function paintHudKit(bar,pieces){

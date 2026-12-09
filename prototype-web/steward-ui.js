@@ -97,7 +97,8 @@ function openStewardAnswer(m,result){
     <p class="talk-note">${esc(stewardFill(copy.outcome_accepted,m,{affinite:postAffinityText(result.affinityDelta)}))}</p>
     ${result.oldRetired?oldStewardFarewell(m):""}`;
   $("deal-talk-choices").innerHTML=`<ol class="talk-options"><li><button type="button" data-deal-leave>Partir</button></li></ol>`;
-  $("deal-talk-dialog").showModal();
+  // Dans la bulle de sa fiche complète (full-sheet-ui.js, ficheEchange), sinon la fenêtre des échanges.
+  if(!(typeof ficheEchange==="function"&&ficheEchange(m))) $("deal-talk-dialog").showModal();
 }
 
 function offerStewardship(id){

@@ -1622,11 +1622,40 @@ function challengeFromSheet(mercenaryId){
 function challengeFromRequest(kind,data={}){
   const m=game.campaign?.company.roster.find(x=>String(x.id)===String(data.persuadeMember));
   if(!m) return false;
-  const text=duelFill(duelCopy().request_confirm,{nom:m.name},duelFemale(m));
-  if(typeof confirm==="function"&&!confirm(text)) return false;
+  // La question d'abord, dans la fenêtre des échanges (challengeAsk) ; « Défier » y revient avec duelConfirme.
+  const {duelConfirme,...demande}=data;
+  if(!duelConfirme){
+    if(challengeAsk(kind,demande,m)) return false;
+    const text=duelFill(duelCopy().request_confirm,{nom:m.name},duelFemale(m));
+    if(typeof confirm==="function"&&!confirm(text)) return false;
+  }
   if(!campaignRules().canChallenge(game.campaign,m.id).ok) return false;
+  challengeAskSaved=null;
   $("deal-talk-dialog")?.close?.();
-  return startCaptainDuel(m.id,{request:{kind,data:{...data}}});
+  // Depuis la bulle de sa fiche : la bulle et la fiche se ferment le temps du duel (l'échange reprend ensuite).
+  if(typeof ficheSceneActive==="function"&&ficheSceneActive("echange")){ ficheBulleFermer(); $("character-dialog")?.close?.(); }
+  return startCaptainDuel(m.id,{request:{kind,data:demande}});
+}
+// La question (Idan, 2026-12-06 : « Defier : dans la bulle ») : elle s'écrit dans la fenêtre des échanges, que la bulle de
+// sa fiche recopie, avec Défier et Retour ; Retour l'efface et remet les choix d'avant (challengeAskBack). false si la
+// fenêtre n'est pas là.
+let challengeAskSaved=null;
+function challengeAsk(kind,data,m){
+  const log=$("deal-talk-log"),box=$("deal-talk-choices");
+  if(!log?.insertAdjacentHTML||!box) return false;
+  const copy=duelCopy();
+  const attrs=Object.entries(data).filter(([key])=>/^persuade[A-Z]/.test(key)&&key!=="persuadeKind")
+    .map(([key,value])=>` data-${key.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())}="${esc(value)}"`).join("");
+  challengeAskSaved={choices:box.innerHTML};
+  log.insertAdjacentHTML("beforeend",`<p class="talk-note" data-duel-question>${esc(duelFill(copy.request_confirm,{nom:m.name},duelFemale(m)))}</p>`);
+  box.innerHTML=`<ol class="talk-options"><li><button type="button" data-persuade="challenge" data-persuade-kind="${esc(kind)}"${attrs} data-duel-confirme="1">${esc(copy.button||"Défier")}</button></li>
+    <li><button type="button" data-duel-back>${esc(copy.request_back||"Retour")}</button></li></ol>`;
+  return true;
+}
+function challengeAskBack(){
+  $("deal-talk-log")?.querySelector?.("[data-duel-question]")?.remove();
+  if(challengeAskSaved) $("deal-talk-choices").innerHTML=challengeAskSaved.choices;
+  challengeAskSaved=null;
 }
 // Étape 3 (Idan, 2026-11-09 : « Le vrai duel remplace le duel automatique. Si on gagne, il reste, ou il est mis à mort. Si
 // on perd, il part avec son sac ») : le duel contre un déserteur repéré, depuis sa scène (desertion-ui.js).
@@ -6291,7 +6320,11 @@ function leaveMission(){
   if(game.campaign) renderGame();
   if(cellar&&typeof renderCellar==="function") renderCellar();
   // Défié après un refus : la discussion reprend, avec l'issue (il cède, ou le refus tient).
-  if(duel?.requestSettled&&challenged&&typeof $("deal-talk-dialog")?.showModal==="function") $("deal-talk-dialog").showModal();
+  if(duel?.requestSettled&&challenged&&typeof $("deal-talk-dialog")?.showModal==="function"){
+    // Sur sa fiche complète, dans la bulle (full-sheet-ui.js, ficheEchange), sinon la fenêtre des échanges.
+    const m=game.campaign?.company.roster.find(x=>String(x.id)===String(duel.request?.data?.persuadeMember));
+    if(!(m&&typeof ficheEchange==="function"&&ficheEchange(m))) $("deal-talk-dialog").showModal();
+  }
   // Un déserteur : le suivant, s'il y en a.
   if(duel?.desertion&&typeof checkDesertions==="function") checkDesertions();
 }

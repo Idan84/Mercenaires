@@ -59,10 +59,13 @@ mesure ; seulement ce qui existe dans le jeu ; rien de ce qui relève de l'équi
 - **Soutien** → Enchantements, Dégâts élémentaires (Brûlant, Glaçant, Foudroyant), Discrétion, Récupération de mana, Purges.
 - **Protection** → Protection élémentaire (Contre le feu, Contre le froid, Contre la foudre), Protection à distance.
 - **Entrave** → Immobilisation, Affaiblissement, Démoralisateur, Anti-magie, Anti-soins.
-- **Contrôle du terrain**, **Commandement**, **Éclaireur**.
+- **Contrôle du terrain**, **Commandement**, **Éclaireur**, **Invocation**.
 - **Magie** → les 9 écoles.
 - **Animal** → les familles qui ont des animaux, puis leurs animaux.
 - **Régénération**, **Vol**.
+
+Chaque sort a au moins un rôle (spells.json, `tags`) : une seule source pour l'intendant et pour le type du sort dans le
+grimoire de la fiche (Idan, 2026-12-08 : « je veux qu'on ait qu'une seule source de vérité ! »).
 
 ## 3 — Les listes viennent des données
 
@@ -116,14 +119,16 @@ constats, mis en phrases.
 - **Soin** : il connaît un sort qui soigne quelqu'un (Soin rapide, Soin profond, Régénération, Soin de masse, Lien de vie,
   Eau guérissante, Cautérisation). Classement : chance de réussite × soin moyen de son meilleur sort de soin (les calculs
   de l'aperçu des sorts). **De zone**, **Dans la durée** : d'après le sort.
-- **Soutien** : un sort lancé sur un allié pour l'aider sans le soigner (pas ceux qui ne visent que le lanceur :
-  Célérité, Siphon d'âme, Pacte de sang), ou un objet à aura (le fouet). Classement : la somme des chances de réussite
+- **Soutien** : un sort lancé sur un allié pour l'aider sans le soigner, ou sur le lanceur seul (Célérité, Drain de vie,
+  Pacte de sang : Idan, 2026-12-08, « Renforcement -> C'est soutien » ; Siphon d'âme reste une Entrave), ou un objet à
+  aura (le fouet). Classement : la somme des chances de réussite
   de ses sorts de soutien (un objet : 100 %). **Enchantements** (bonus de caractéristique sur un allié, dont Frénésie,
   Crachat de venin, Soutien illusoire, Courage de masse), **Dégâts élémentaires** → Brûlant (Arme enflammée, Torche
   vivante), Glaçant (Arme de glace), Foudroyant (Arme électrique), **Discrétion** (Avancée cachée), **Récupération de
   mana** (Source vive), **Purges** (Purge, Délivrance).
 - **Protection** : un sort qui protège un allié ou lui-même (Armure de feu, Armure de froid, Peau d'écailles, Champ de
-  protection, Peau de pierre — qui donne aussi Enchantements), ou sa **solidité** au-dessus de la médiane : le nombre de
+  protection, Peau de pierre — qui donne aussi Enchantements ; Création de double, qui détourne les coups : Idan,
+  2026-12-08, « Doubles : Protection »), ou sa **solidité** au-dessus de la médiane : le nombre de
   coups moyens qu'il encaisse (PV, esquive, bouclier, armure, avec les calculs du combat). Classement : sa meilleure
   place entre sa solidité et ses sorts. **Protection élémentaire** → Contre le feu, Contre le froid, Contre la foudre :
   un sort (croisé : l'Armure de froid protège du feu, l'Armure de feu du froid, la Peau d'écailles des trois) ou sa
@@ -134,8 +139,12 @@ constats, mis en phrases.
   ¼ Volonté − ¼ Intimidation adverse »), **Anti-magie** (Brouillage mental, Siphon d'âme), **Anti-soins**
   (Flétrissement). Classement : sa meilleure place entre ses sorts et son Intimidation.
 - **Contrôle du terrain** : les sorts qui changent le terrain ou déplacent (Flaque de magma, Mur de flammes, Brouillard,
-  Bourbier, Blizzard, Tempête, Onde de choc, Déplacement, Attraction, Projection). Ni les armes d'hast ni Création de
-  double.
+  Bourbier, Blizzard, Tempête, Onde de choc, Déplacement, Attraction, Projection, Transposition, et Bond, qui déplace le
+  lanceur : Idan, 2026-12-08, « Passe bond en contrôle du terrain. Il faut limiter le nombre de catégories »). Ni les
+  armes d'hast ni Création de double.
+- **Invocation** : un sort qui invoque (les huit invocations) ; chacune a aussi le rôle de ce qu'elle fait (les loups :
+  Dégâts ; le Corbeau : Éclaireur ; Idan, 2026-12-08 : « Invocation, c'est forcément deux catégories en fonction de ce
+  que fait l'invocation »).
 - **Commandement**, sur ses troupes seulement : le grade (capitaine, officiers), les sorts Courage de masse et Soutien
   illusoire, un objet à aura (le fouet) ; sinon son aura d'officier (17,5 % du Courage + 12,5 % du Charisme, la formule
   du lieutenant) au-dessus de la médiane. Peur et Désespoir n'en donnent pas.
@@ -253,7 +262,7 @@ l'équipe d'une mission…) et des titres plus drôles (historique, classement d
   affiché** : un enfant écarté par une catégorie limitée ne cache pas son parent (Idan, 2026-11-24).
 - **Tags de consolation** (Idan, 2026-11-24 : « Ceux qui ont aucun tag en gagnent un au hasard parmi ces 8 ! Bravo à
   eux ! ») : un mercenaire ou un candidat sans aucun tag affiché en reçoit un parmi Mercenaire intérimaire, Stagiaire de
-  première ligne, Éponges à flèches, Porte-torches, Piétaille à usage unique, Engrais de champ de bataille, Chair à
+  1re ligne (Idan, 2026-12-07 : le nom tenait mal dans sa plaque), Éponges à flèches, Porte-torches, Piétaille à usage unique, Engrais de champ de bataille, Chair à
   canon, Prime de retour très incertaine (`data/reference/tag-consolation.json`). Tiré une fois et gardé sur lui ; il
   disparaît dès qu'il a un vrai tag. Sans intendant, toujours aucun tag (sauf le capitaine, qui se voit lui-même).
 - **Un seul tag devient le titre** (Idan, 2026-11-24 : « S'il a un seul tag, son titre devient le tag ») : un mercenaire
@@ -620,8 +629,10 @@ compétences), que cette simulation n'a pas. Escarmouche (7 PM) est très rare.
   lignes est la plus courte). La même plaque partout : 212 × 90 px sur la fiche complète (3840), 106 × 45 px sur la fiche
   au survol, la pop-up et la fiche du candidat (1920) ; sur la fiche complète, un titre « Points forts » et sa ligne brune
   au-dessus. **Toujours la hauteur de deux lignes**, à une seule taille (Idan : « je pense qu'ils doivent toujours faire
-  deux lignes ») : les noms trop longs se **raccourcissent dans
-  l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). **Combien** (Idan, 2026-11-29 : « on en met le plus possible et si on n'a pas le choix, on ajoute » la plaque des autres) : jusqu'à **12** sur la fiche complète (quatre rangées de trois), **8** sur la fiche au survol (deux rangées de quatre au plus, la plus longue en haut) ; au-delà, en dernier recours, la dernière plaque devient « **+N autres points forts** » : la plaque brune,
+  deux lignes ») ; sur la fiche complète, une plaque dont le nom ne tient pas **s'élargit à la mesure de son nom**, tant
+  que les tags gardent le même nombre de rangées (Idan, 2026-12-08 : « si on a la place globalement, on agrandit le
+  cadre »), sinon son nom se resserre un peu (jusqu'à 80 %) pour tenir dans la plaque ; les noms trop longs se
+  **raccourcissent dans l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). **Combien** (Idan, 2026-11-29 : « on en met le plus possible et si on n'a pas le choix, on ajoute » la plaque des autres) : jusqu'à **12** sur la fiche complète (quatre rangées de trois), **8** sur la fiche au survol (deux rangées de quatre au plus, la plus longue en haut) ; au-delà, en dernier recours, la dernière plaque devient « **+N autres points forts** » : la plaque brune,
   moins grasse ; **au survol, un petit parchemin** avec les tags cachés, dans leur forme normale (Idan : « j'aurais laissé les tags
   dans la même forme que normal pour qu'on comprenne bien ») — là où la fiche se laisse survoler (la Taverne) ; au choix de
   l'escouade, la fiche suit la souris et ne se survole pas.

@@ -27,7 +27,11 @@ const FICHE_PONTS={equipement:"equipment"};
 // Sa place dans le contenu principal (px de la toile) : sous la barre des onglets, comme les blocs d'« En bref ».
 const FICHE_PONT_PLACE={x:60,y:136,w:1464,h:920};
 const ficheData=()=>game.referenceData?.ficheComplete||null;
-const ficheOngletsBarre=()=>(ficheData()?.onglets||[]).filter(o=>o.barre!==false);
+// Les onglets que le capitaine n'a pas (Idan, 2026-12-10 : « L'onglet n'existe pas pour le capitaine, c'est le mieux » :
+// il ne touche pas de salaire, son contrat n'a rien à montrer).
+const FICHE_SANS_CAPITAINE=new Set(["contrat"]);
+const ficheEstCapitaine=c=>Boolean(c)&&c.id===game.campaign?.company?.captainId;
+const ficheOngletsBarre=(c=null)=>(ficheData()?.onglets||[]).filter(o=>o.barre!==false&&!(ficheEstCapitaine(c)&&FICHE_SANS_CAPITAINE.has(o.id)));
 
 // ---- Les faits du mercenaire, tels que le jeu les connaît (dans la forme des exemples de la bible) ----
 
@@ -106,7 +110,8 @@ function ficheFaits(c){
     etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
     ...ficheBio(c),
     magie:ficheMagie(c),
-    evolution:ficheEvolution(c)
+    evolution:ficheEvolution(c),
+    contrat:ficheContrat(c)
   };
 }
 
@@ -198,6 +203,54 @@ function ficheEvolution(c){
 }
 // La taille du tracé dans le bloc de droite (px de la toile), pour que le dessin et ses graduations s'accordent.
 const EVOLUTION_GRAPHE={w:600,h:430};
+
+// L'onglet Contrat, sa partie du haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût » ; « Je ferais
+// 3 colonnes : Dépenses | Recette | Rentabilité ») : ses dépenses (son salaire, sa prime de mission, l'entretien de sa
+// monture ; son « Rapport qualité-prix », salaire ÷ étoiles ; son rang parmi les salaires de la compagnie ; sa dernière
+// augmentation, « il y a X jours » ; ce qui lui a été versé depuis son arrivée et ce que la caisse lui doit encore, « oui,
+// important ») ; ses recettes (le camembert : missions, garde du corps, Maison des plaisirs, bois et pierre à leur prix du
+// jour) ; sa rentabilité en PO par jour et la balance recettes / dépenses (ledger.js).
+const FICHE_CAMEMBERT_R=150;
+const CONTRAT_SOURCES=["missions","bodyguard","palace","wood","stone"];
+function ficheContrat(c){
+  const st=game.campaign,co=st?.company;
+  if(!co) return null;
+  const R=typeof campaignRules==="function"?campaignRules():null;
+  const ref=game.referenceData||{},copy=ref.characterSheetCopy?.contrat||{},day=st.day;
+  const n=x=>Math.round(Number(x)||0).toLocaleString("fr-FR");
+  const signe=x=>(x>0?"+":x<0?"−":"")+Math.abs(Math.round(x)).toLocaleString("fr-FR");
+  const captain=c.id===co.captainId;
+  const salaire=captain?0:Math.round(Number(c.contract?.dailySalary??c.salary)||0);
+  const prime=captain?0:Math.round(Number(c.contract?.missionBonus)||0);
+  const etoiles=starRules().personal(c.reputation).stars;
+  const salaries=co.roster.filter(m=>m.id!==co.captainId).map(m=>Number(m.contract?.dailySalary??m.salary)||0).filter(v=>v>0);
+  const rang=salaire>0?salaries.filter(v=>v>salaire).length+1:null;
+  const S=R?.stableRules,entretien=S?S.mountsOf(st).filter(item=>S.ownerOf(st,item)===c).reduce((a,item)=>a+(Number(S.upkeepOf(item))||0),0):0;
+  const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
+  const ilya=d=>{ const k=Math.max(0,day-d); return k===0?"aujourd’hui":k===1?"hier":`il y a ${k.toLocaleString("fr-FR")} jours`; };
+  const hausse=(c.history?.log||[]).filter(e=>e.kind==="salary_raise").at(-1)||null;
+  const arrivee=Number(c.contract?.signedDay??c.history?.since??1);
+  const L=R?.ledgerRules?.summary(c,day)||null;
+  const dette=R?.debtRules?Number(R.debtRules.owedTo(st,c.id))||0:0;
+  const camembert=L?FICHE_VIEW.ficheCamembert(CONTRAT_SOURCES.map(k=>({cle:k,nom:copy.sources?.[k]||k,valeur:L.sources[k]})),{r:FICHE_CAMEMBERT_R}):null;
+  const recettes=L?.earned||0,depenses=L?.cost||0,haut=Math.max(recettes,depenses)||1;
+  const pct=x=>Math.round(x/haut*1000)/10;
+  return {
+    capitaine:captain,salaire:n(salaire),prime:n(prime),entretien:entretien>0?n(entretien):null,
+    qualite_prix:salaire>0&&etoiles>0?(Math.round(salaire/etoiles*10)/10).toLocaleString("fr-FR"):null,etoiles,
+    rang:rang?{rang,premier:rang===1,sur:salaries.length}:null,
+    verse:L?n(L.paid):"0",dette:dette>0?n(dette):null,
+    augmentation:hausse?{date:date(hausse.day),il_y_a:ilya(hausse.day),de:n(hausse.from),a:n(hausse.to)}:null,
+    arrivee:{date:date(arrivee),il_y_a:ilya(arrivee)},
+    // Le camembert : chaque part (de, a : ses bornes en % du tour) découpe le disque de cuir de sa source (le rendu) ; sa
+    // part écrite si elle fait au moins 5 %.
+    recettes:{total:n(recettes),camembert:camembert?{r:FICHE_CAMEMBERT_R,parts:camembert.parts.map(p=>({...p,valeur:n(p.valeur),grande:p.pct>=5}))}:null},
+    depenses:n(depenses),
+    rentabilite:L?.perDay!=null?{txt:signe(L.perDay),baisse:L.perDay<0}:null,
+    balance:{recettes_pct:pct(recettes),depenses_pct:pct(depenses),solde:signe(recettes-depenses),perte:recettes<depenses},
+    jours:L?L.days.toLocaleString("fr-FR"):"0"
+  };
+}
 
 // L'onglet Bio (Idan, 2026-12-05), un registre de compagnie à double page : à gauche « Avant la compagnie » (son ancien
 // métier en titre, sa culture et son ascendance, sa biographie, son alignement) ; à droite « États de service » (quatre
@@ -648,9 +701,10 @@ function ficheDessiner(c,data,box,dialog){
   if(!dialog.open){ FICHE.onglet=null; FICHE.volet=null; }
   // Un autre mercenaire (les flèches) : la bulle de l'ancien remonte.
   if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; if(ficheBulleOuverte()) ficheBulleQuitter(); }
-  if(!data.onglets.some(o=>o.id===FICHE.onglet)) FICHE.onglet=data.ouvert;
+  // Un onglet que ce mercenaire n'a pas (le Contrat du capitaine, atteint par les flèches) : la fiche revient à l'onglet par défaut.
+  if(!data.onglets.some(o=>o.id===FICHE.onglet)||(ficheEstCapitaine(c)&&FICHE_SANS_CAPITAINE.has(FICHE.onglet))) FICHE.onglet=data.ouvert;
   const G=FICHE_VIEW.ficheGeometrie(data.gabarit),V=G.vue;
-  const vue=FICHE_VIEW.ficheVue(ficheFaits(c),{onglets:ficheOngletsBarre(),actif:FICHE.onglet,mesure:ficheLargeur,
+  const vue=FICHE_VIEW.ficheVue(ficheFaits(c),{onglets:ficheOngletsBarre(c),actif:FICHE.onglet,mesure:ficheLargeur,
     optiques:typeof PICTO_OPTIQUE!=="undefined"?PICTO_OPTIQUE.culture:{}});
   const image=kind=>typeof mercenaryAvatarUrl==="function"?mercenaryAvatarUrl(c,kind):null;
   const cadre=typeof cultureMediaUrl==="function"?cultureMediaUrl(c.culture,"ficheComplete"):null;
@@ -815,7 +869,7 @@ function ficheClic(event){
   if(ficheBulleOuverte()&&FICHE_BULLE.grand&&chemin.some(n=>n.classList?.contains("fc-vue"))) return ficheBulleGrand(false);
   const onglet=bloc==="v-onglets"&&a("onglet");
   if(onglet){
-    const o=ficheOngletsBarre()[[...onglet.parentNode.querySelectorAll(".onglet")].indexOf(onglet)];
+    const o=ficheOngletsBarre(game.sheetCharacter)[[...onglet.parentNode.querySelectorAll(".onglet")].indexOf(onglet)];
     if(o&&o.id!==FICHE.onglet){
       FICHE.onglet=o.id;
       // Un onglet pont : la fiche classique dessine son contenu (renderSheet), puis la fiche complète se redessine.

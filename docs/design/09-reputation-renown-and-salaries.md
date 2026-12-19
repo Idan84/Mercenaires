@@ -237,6 +237,44 @@ fonction de son intelligence, il vient demander un meilleur salaire au capitaine
   Intimidation ou Charisme ÷ 2, au plus 95 % ; ratée : −20 (intimidé) ou −5 (convaincu)), ou **Laisser tomber** (−10).
   Une baisse d’affinité déclenche le test de désertion du lendemain (doc 11 §11).
 
+### Le livre de comptes (Idan, 2026-12-10)
+
+> « En haut, une partie salaire et analytique de son coût… Je trouve ça drôle dans un jeu de dark fantasy. »
+
+Le jeu tient, pour chaque membre, depuis son arrivée (un membre d'une partie d'avant : depuis le premier jour suivi) :
+
+- **ce qu'il coûte** : son salaire, ses primes de mission et l'entretien de sa monture aux Écuries (« Côté dépenses, pour
+  la rentabilité : l'entretien de sa monture aux Écuries, en plus du salaire et des primes ? oui ! »), dus, payés ou non ;
+- **ce qui lui a été versé** : les salaires et les primes réellement payés, et les remboursements de sa dette ; ce que la
+  caisse lui doit encore s'affiche à part (« oui, important ») ;
+- **ce qu'il rapporte** (« On fait un camembert avec Garde du corps / Maison des plaisirs / Missions (au prorata de
+  l'argent gagné incluant le butin et divisant par le nombre de mercenaires envoyés) ») : la récompense d'une mission,
+  l'or du coffre et la valeur du butin, partagés entre les mercenaires envoyés ; le paiement d'une garde du corps, de
+  même ; l'or de la Maison des plaisirs ; le bois et la pierre de ses corvées, à leur prix du jour (« Il faudra compter à
+  la valeur du jour » ; « Mets 1 PO par unité pour l'instant. On ajustera plus tard » : constantes
+  `economy.resources.wood_price` et `economy.resources.stone_price`) ;
+- **sa rentabilité**, en PO par jour : (ce qu'il rapporte − ce qu'il coûte) ÷ ses jours suivis (« on va pas demander à
+  nos joueurs d'aller jusqu'à lire le TRI de leurs Ogres ! »).
+
+L'onglet Contrat de la fiche complète le raconte comme un registre de comptes, d'après la maquette de Chatty (validé par
+Idan le 2026-12-19 ; bible : carte, bloc et rendu `co-registre`) :
+- **Dépenses**, à gauche, sur un panneau de cuir rouge d'une seule image (« Étant donné que la taille est fixe, pas besoin
+  de le casser en mille morceaux ») : son salaire par jour, sa prime de mission, l'entretien de sa monture, son **rapport
+  qualité-prix** (son salaire ÷ ses étoiles de réputation ; « je mettrais bien Rapport Qualité Prix comme titre »), le rang
+  de son salaire dans la compagnie ; sa dernière augmentation (« il y a X jours ») dans un cartouche à lauriers, centré
+  entre le rang et ce qui suit ; en bas, sur une bande sombre et toujours à la même hauteur, ce qui lui a été versé depuis
+  son arrivée et, dessous, ce qui reste à lui payer ;
+- **Recettes**, à droite, sur un parchemin à la même hauteur que le cuir : leur total et un camembert dont chaque part est
+  un disque de cuir de sa source (rouge les missions, ocre la garde du corps, violet la Maison des plaisirs, brun le bois,
+  gris la pierre), séparées par des barres dorées, un petit rond doré au centre, l'anneau doré du kit autour ; le
+  camembert remonte entre le titre et le total et mord sur la légende (sources, montants, parts) ;
+- **le bilan**, en bas sur toute la largeur, sur un bandeau de velours vert : la balance des recettes et des dépenses, le
+  solde, la **rentabilité** en PO par jour avec la durée sur laquelle elle est calculée.
+
+Le capitaine n'a pas d'onglet Contrat (« L'onglet n'existe pas pour le capitaine, c'est le mieux »). Les images : voir
+`assets-src/Kits/registre/README.md`. Code : `game-core/ledger.js` (données sur le mercenaire : `ledger`), tenu par
+`campaign.js` à chaque paiement ; les faits de l'onglet : `ficheContrat` (`prototype-web/full-sheet-ui.js`).
+
 ## 7 — Politique des blessés — « T’es pas à la Sécu ici »
 
 **Politique sociale** (Idan, 2026-11-04) : un menu de l’Intendance, un curseur par ligne (pas de 5 %), sans intendant :

@@ -20,7 +20,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
   ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres","bio","etat","ev-graphe","ev-liste","h-journal",
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal",
   "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
@@ -40,7 +40,7 @@ for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,23);
+assert.equal(images.size,37);
 // Les flèches du kit du grimoire (Idan, 2026-12-09) : ouvrir un sort, revenir, faire défiler.
 for(const k of ["gauche","droite","haut","bas"]) assert.ok(images.has(`assets/kit/fleches/${k}.webp`));
 // Au centre de la roue des écoles, le disque des sorts multi-écoles (Idan, 2026-12-08).
@@ -747,7 +747,7 @@ assert.match(ui,/const L=R\?\.ledgerRules\?\.summary\(c,day\)\|\|null;/);
 // Trois colonnes (Idan, 2026-12-10 : « Dépenses | Recette | Rentabilité ») : l'entretien de sa monture dans ses dépenses ;
 // le bois et la pierre dans ses recettes ; la balance recettes / dépenses à l'échelle de la plus grande.
 assert.match(ui,/const CONTRAT_SOURCES=\["missions","bodyguard","palace","wood","stone"\];/);
-assert.match(ui,/conique:camembert\.parts\.map\(p=>`var\(--c-\$\{p\.cle\}\) \$\{p\.de\}% \$\{p\.a\}%`\)\.join\(","\)/);
+assert.doesNotMatch(ui,/conique:/,"le camembert n\u2019est plus un dégradé conique : des disques de cuir");
 assert.match(ui,/entretien=S\?S\.mountsOf\(st\)\.filter\(item=>S\.ownerOf\(st,item\)===c\)\.reduce\(\(a,item\)=>a\+\(Number\(S\.upkeepOf\(item\)\)\|\|0\),0\):0;/);
 assert.match(ui,/const recettes=L\?\.earned\|\|0,depenses=L\?\.cost\|\|0,haut=Math\.max\(recettes,depenses\)\|\|1;/);
 {
@@ -862,6 +862,52 @@ assert.match(ui,/result=campaignRules\(\)\.adviseTraining\(state,c\.id,code\);/)
 assert.equal(discussion.conseil_suivi,"Chaque matin, {chance} % de chances qu’{il|elle} y aille.");
 for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_retirer","apprendre","apprendre_sort","apprendre_armor","apprendre_poison",
   "apprendre_monture","perfectionner","arreter","faire_sortir","dette","cachot","liberer","professeur","conseiller"]) assert.ok(discussion[k],k);
+
+// L'onglet Contrat validé (Idan, 2026-12-19 : « Valider le Contrat ») : un registre de comptes d'après la maquette de Chatty,
+// sur tout le contenu : les dépenses sur le cuir rouge, les recettes et leur camembert de cuirs sur le parchemin, le bilan
+// sur le velours vert.
+{
+  const b=data.blocs.find(x=>x.id==="co-registre"),r=data.rendus["co-registre"];
+  assert.deepEqual([b.onglet,b.zone,b.x,b.y,b.w,b.h],["contrat","contenu",8,124,1566,940]);
+  // Les images de l'onglet (assets/fiche/contrat/) ; le reste vient de la librairie (le cuir rouge, les ornements, la barre,
+  // le petit rond doré, la plaque du cartouche).
+  for(const f of ["parchemin-recettes","pied-bilan","anneau-kit-fin",...["rouge","ocre","violet","brun","pierre"].map(c=>"disque-cuir-"+c)])
+    assert.ok(images.has(`assets/fiche/contrat/${f}.webp`),f);
+  for(const f of ["cuirs/panneau-cuir-rouge","ornements/ornement-croix","ornements/laurier-gauche","ornements/laurier-droit","bordures/barre",
+    "icones/rond-coche","cadre-dialogue/planche2-08"]) assert.ok(images.has(`assets/kit/${f}.webp`),f);
+  // Ses pages s'appellent « feuille » : la fiche rapetisse toute « .page » qui déborde (ficheSerre), et les coins posés sur
+  // le cadre en débordent.
+  assert.doesNotMatch(r.html,/class="[^"]*\bpage\b/);
+  assert.doesNotMatch(r.css,/\.page\b/);
+  // Une part par source, chacune son disque de cuir ; une barre dorée entre deux parts ; le petit rond doré au centre, et
+  // seulement s'il y a des barres.
+  const parts=V.ficheCamembert([{cle:"missions",valeur:720},{cle:"bodyguard",valeur:160},{cle:"wood",valeur:120}],{r:150}).parts
+    .map(p=>({...p,valeur:String(p.valeur),grande:p.pct>=5}));
+  const contrat={capitaine:false,salaire:"24",prime:"150",entretien:null,qualite_prix:"12",rang:{rang:2,premier:false,sur:9},verse:"4 800",
+    dette:null,augmentation:{de:"18",a:"24",il_y_a:"il y a 12 jours"},recettes:{total:"1 000",camembert:{r:150,parts}},depenses:"800",
+    rentabilite:{txt:"+1",baisse:false},balance:{recettes_pct:100,depenses_pct:80,solde:"+200",perte:false},jours:"200"};
+  const h=peindre("co-registre",{contrat});
+  assert.deepEqual([...h.matchAll(/class="part part--(\w+)" style="--de:([\d.]+)%;--a:([\d.]+)%"/g)].map(m=>[m[1],Number(m[2]),Number(m[3])]),
+    [["missions",0,72],["bodyguard",72,88],["wood",88,100]]);
+  assert.equal((h.match(/class="barre"/g)||[]).length,3);
+  assert.match(h,/<i class="moyeu"><\/i><i class="anneau"><\/i>/);
+  for(const [cle,disque] of [["missions","rouge"],["bodyguard","ocre"],["palace","violet"],["wood","brun"],["stone","pierre"]])
+    assert.match(r.css,new RegExp(`\\.part--${cle}\\{background-image:url\\("assets/fiche/contrat/disque-cuir-${disque}\\.webp"\\)\\}`),cle);
+  assert.match(r.css,/\.pie:not\(:has\(\.barre\)\) \.moyeu\{display:none\}/);
+  // « Dépenses » pour titre ; la dernière augmentation dans son cartouche ; sans dette, la place de « Reste à payer » est
+  // gardée (« Versé » ne bouge pas).
+  assert.match(h,/<h2 class="titre">Dépenses<\/h2>/);
+  assert.match(h,/<b>18 → 24 PO (?:\/|&#x2F;) jour<\/b><small>il y a 12 jours<\/small>/);
+  assert.match(h,/<div class="ligne ligne--vide" aria-hidden="true"><\/div>/);
+  assert.doesNotMatch(peindre("co-registre",{contrat:{...contrat,dette:"320"}}),/ligne--vide/);
+  // Une seule source : le cercle entier, sans barre.
+  const seul=V.ficheCamembert([{cle:"missions",valeur:5}],{r:150}).parts.map(p=>({...p,valeur:"5",grande:true}));
+  assert.equal((peindre("co-registre",{contrat:{...contrat,recettes:{total:"5",camembert:{r:150,parts:seul}}}}).match(/class="barre"/g)||[]).length,0);
+  // Le parchemin à la hauteur du cuir visible (l'image du cuir a une marge transparente : 0,46 % en haut, 1,48 % en bas).
+  assert.match(r.css,/\.recettes::before\{[^}]*inset:\.46% 0 1\.48%/);
+  // Le bilan sur le fond d'Idan : ses colonnes suivent les deux filets dorés de l'image.
+  assert.match(r.css,/\.bilan\{grid-column:1 \/ -1;display:grid;grid-template-columns:784px 361px minmax\(0,1fr\)/);
+}
 
 // Pas d'onglet Contrat pour le capitaine (Idan, 2026-12-10 : « L'onglet n'existe pas pour le capitaine, c'est le mieux ») :
 // ni dans la barre, ni au clic ; arrivé par les flèches sur le Contrat, la fiche du capitaine revient à l'onglet par défaut.

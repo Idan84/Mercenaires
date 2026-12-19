@@ -256,15 +256,24 @@ Le jeu tient, pour chaque membre, depuis son arrivée (un membre d'une partie d'
 - **sa rentabilité**, en PO par jour : (ce qu'il rapporte − ce qu'il coûte) ÷ ses jours suivis (« on va pas demander à
   nos joueurs d'aller jusqu'à lire le TRI de leurs Ogres ! »).
 
-L'onglet Contrat de la fiche complète, en haut, le raconte en trois colonnes (« Dépenses | Recette | Rentabilité. On met
-un cadre que sur la colonne du milieu ») :
-- **Dépenses** : son salaire (dans un bandeau), sa prime de mission, l'entretien de sa monture, son **rapport
+L'onglet Contrat de la fiche complète le raconte comme un registre de comptes, d'après la maquette de Chatty (validé par
+Idan le 2026-12-19 ; bible : carte, bloc et rendu `co-registre`) :
+- **Dépenses**, à gauche, sur un panneau de cuir rouge d'une seule image (« Étant donné que la taille est fixe, pas besoin
+  de le casser en mille morceaux ») : son salaire par jour, sa prime de mission, l'entretien de sa monture, son **rapport
   qualité-prix** (son salaire ÷ ses étoiles de réputation ; « je mettrais bien Rapport Qualité Prix comme titre »), le rang
-  de son salaire dans la compagnie, sa dernière augmentation (« il y a X jours »), ce qui lui a été versé depuis son
-  arrivée, ce qui reste à lui payer ;
-- **Recettes** (« on écrit Recettes ») : le camembert de ses recettes et leur total ;
-- **Rentabilité** : en PO par jour, en grand ; la balance des recettes et des dépenses, le solde. Code : `game-core/ledger.js` (données sur le mercenaire :
-`ledger`), tenu par `campaign.js` à chaque paiement.
+  de son salaire dans la compagnie ; sa dernière augmentation (« il y a X jours ») dans un cartouche à lauriers, centré
+  entre le rang et ce qui suit ; en bas, sur une bande sombre et toujours à la même hauteur, ce qui lui a été versé depuis
+  son arrivée et, dessous, ce qui reste à lui payer ;
+- **Recettes**, à droite, sur un parchemin à la même hauteur que le cuir : leur total et un camembert dont chaque part est
+  un disque de cuir de sa source (rouge les missions, ocre la garde du corps, violet la Maison des plaisirs, brun le bois,
+  gris la pierre), séparées par des barres dorées, un petit rond doré au centre, l'anneau doré du kit autour ; le
+  camembert remonte entre le titre et le total et mord sur la légende (sources, montants, parts) ;
+- **le bilan**, en bas sur toute la largeur, sur un bandeau de velours vert : la balance des recettes et des dépenses, le
+  solde, la **rentabilité** en PO par jour avec la durée sur laquelle elle est calculée.
+
+Le capitaine n'a pas d'onglet Contrat (« L'onglet n'existe pas pour le capitaine, c'est le mieux »). Les images : voir
+`assets-src/Kits/registre/README.md`. Code : `game-core/ledger.js` (données sur le mercenaire : `ledger`), tenu par
+`campaign.js` à chaque paiement ; les faits de l'onglet : `ficheContrat` (`prototype-web/full-sheet-ui.js`).
 
 ## 7 — Politique des blessés — « T’es pas à la Sécu ici »
 

@@ -21,3 +21,19 @@ intact, taille d'origine ; le cuir rogné de sa marge transparente) sont dans `p
 
 Le coin « haut gauche » est celui qui se pose dans l'angle haut gauche d'un panneau ; le laurier « gauche » est celui
 qui se pose à gauche (courbé comme une parenthèse ouvrante).
+
+## L'onglet Contrat (validé par Idan le 2026-12-19)
+
+Les images propres à l'onglet, envoyées ensuite (Chatty, Idan), et leurs copies du jeu dans
+`prototype-web/assets/fiche/contrat/` :
+
+| Source | Copie du jeu | Ce que c'est, comment elle a été préparée |
+|---|---|---|
+| `fond-recettes.webp` (1363 × 1154) | `parchemin-recettes.webp` | Le parchemin des recettes (coins fleuris, filet), d'Idan ; tel quel (WebP qualité 88) |
+| `fond-bilan.webp` (2000 × 667) | `pied-bilan.webp` (1940 × 224) | Le bandeau du bilan (velours vert, cadre doré, deux filets, un ornement), d'Idan ; rogné à sa partie opaque |
+| `disque-cuir-{rouge,ocre,violet,brun,pierre}.webp` (1254 × 1254) | même nom (640 × 640) | Les disques de cuir du camembert, de Chatty ; recadrés sur leur cercle (opacité > 50 %) puis ramenés à 640 × 640 pour que leurs anneaux se raccordent |
+| `kit/cadres/anneau.webp` (le kit doré) | `anneau-kit-fin.webp` (600 × 600) | L'anneau du kit affiné à 62 % de son épaisseur, biseau gardé : `convert anneau.webp -resize 600x600! -channel RGBA -virtual-pixel transparent -fx "dx=i-299.5; dy=j-299; rr=hypot(dx,dy); ro=296.5; kk=0.62; rn=ro-kk*42.2; ss=(ro-(ro-rr)/kk)/max(rr,0.001); rr<rn-1 ? 0 : u.p{299.5+dx*ss, 299+dy*ss}"` |
+
+Le reste de l'onglet vient de la librairie : le cuir rouge (`kit/cuirs/panneau-cuir-rouge.webp`), le filet à la croix et
+les lauriers (`kit/ornements/`), la barre (`kit/bordures/barre.webp`), le petit rond doré (`kit/icones/rond-coche.webp`)
+et la plaque du cartouche (`kit/cadre-dialogue/planche2-08.webp`).

@@ -400,6 +400,11 @@ de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
   (Charisme 39, niveau 2), ~86 pour un moyen (54, niveau 3), ~124 pour un très bon (69, niveau 4) ; le salaire médian
   est de 48 PO.
 
+**Sur la fiche complète** (Idan, 2026-12-20 : « court. Pas de montant d'xp. Juste "A la meule du ludus" ») : libre mais à
+l'entraînement libre ce jour-là, sa pastille d'état dit où il est, sans l'XP : la salle puis son bâtiment (« À la Meule du
+Ludus », « À l'Assommoir de l'Académie ») ; la salle principale, le bâtiment seul (« Au Ludus ») ; une salle d'une école de
+magie, la salle seule (« À la Salle du Feu »). Les noms des bâtiments : `character-sheet-copy.json`, `camp.entrainement`.
+
 ## 8 — Bâtiments pour animaux et montures
 
 Des structures selon les espèces (écuries, souille, antre pour dragon, autres à définir), pour des unités montées, y
@@ -698,6 +703,70 @@ dressage », « À la Cabane »…), le survol ce que devient son activité. Seu
 - **Appuyer les échanges d'équipement** : Δ + 0,2 × son Intendance + 0,25 × l'affinité du mercenaire envers lui (peuple,
   culture, alignement). Intendance 50 et affinité +40 : « Troquer son T1 contre un T3 » (Int 20) passe de 42 à 62 %. Pas
   d'appui quand c'est à lui qu'on parle.
+
+#### Le conseil de l'intendant (Idan, 2026-12-20)
+
+« Une petite case qui serait le conseil de notre intendant qui dirait, Marcel, son meilleur fit, c'est ça. » Sur la fiche
+complète (onglet Camp), une phrase, sans chiffre (« Il ferait un bon Doctore suffit ») : « Conseil de Marcel —
+Celandor ferait un bon Doctore. »
+
+- **Parmi quoi** : ce qu'on peut lui proposer aujourd'hui, les choix du menu Discuter : les **postes libres** (lieutenant
+  compris), les **corvées** où il reste une place (Cabane, Guilde, Palais), les **apprentissages** (un sort, le
+  perfectionner, un port d'armure, l'empoisonnement, apprivoiser sa monture) et **enseigner un sort**.
+- **Sa valeur pour un choix** (« toutes les stats qui influent sur une fonction / corvée ») : la moyenne des valeurs qui
+  jouent dans les formules de ce choix, chacune comptant pareil.
+
+  | Choix | Valeurs |
+  |---|---|
+  | Intendant | Intendance, Intelligence |
+  | Médecin | Médecine |
+  | Lieutenant | Charisme, Intelligence, Courage |
+  | Directeur, Doctore, Vétéran, Maître des lames, Alchimiste | les salles construites du bâtiment, Transmission du savoir, Charisme |
+  | Maître des plaisirs | Charisme, les salles construites (l'Arrière-salle), Transmission du savoir |
+  | Dresseur | Compagnon animal, Intelligence, Charisme, Intimidation, les ailes construites, Transmission du savoir |
+  | Cabane, Guilde | Force |
+  | Palais (y travailler) | Charisme, réputation (son niveau sur 100 : niveau ÷ 15 × 100 ; « faut le prendre en compte ») |
+  | Apprendre un sort | Intelligence, école du sort |
+  | Perfectionner un sort | Intelligence |
+  | Port d'armure | Force, Endurance |
+  | Empoisonnement | Intelligence, Dextérité, Résistance au poison |
+  | Apprivoiser sa monture | Intelligence, Charisme, Intimidation, Compagnon animal, famille de la monture |
+  | Enseigner un sort | Transmission du savoir |
+
+  Les salles d'un bâtiment (sa valeur dans ce que chacune travaille) comptent ensemble pour une valeur, leur moyenne :
+  le niveau dans la salle et la Transmission du savoir multiplient le gain des élèves de la même façon (« pour le Doctore
+  ou autre, il faut aussi prendre transmission du savoir, sinon, ça sert à rien »).
+- **Son rang** : la part de ses camarades qu'il dépasse sur cette valeur (égalité : la moitié ; seul : 0,5), comme pour
+  choisir une salle d'entraînement.
+- **Note = rang × valeur** (« A pondéré par B ») : la plus haute donne le conseil ; à égalité, la plus haute valeur, puis
+  l'ordre des choix. Une grosse valeur dans la moyenne ne passe pas devant un vrai talent ; un premier de la compagnie
+  avec une valeur faible non plus.
+- **Quand** : avec un intendant nommé (comme les conseils de l'onglet Magie) ; ni pour l'intendant lui-même, ni pour le
+  capitaine ; rien à lui proposer : pas de case.
+- Les phrases (`character-sheet-copy.json`, `camp.conseil`) : « ferait un bon {poste} » (un titre, au masculin pour
+  tous), « ferait {un bon bûcheron|une bonne bûcheronne} », « ferait des merveilles au Palais des plaisirs », « devrait
+  apprendre {sort} », « devrait apprendre à porter une armure intermédiaire », « devrait apprivoiser {monture} »,
+  « pourrait enseigner {sort} à {élève} ».
+
+Règle : `game-core/steward-advice.js` ; les choix et leurs valeurs : `prototype-web/full-sheet-ui.js`
+(`ficheConseilCamp`).
+
+#### L'onglet Camp de la fiche complète (Idan, 2026-12-20)
+
+« Une roue pour les compétences de camp. Une roue pour l'artisanat. et une ligne en dessous pour le conseil de
+l'intendant. Dans la roue, on met aussi les stats des autres (moyenne, max, min...) » ; le jet 1 validé tel quel (« On
+laisse comme ca et on met en ligne ! »). Après l'onglet Contrat (bible : « Contrat et postes », puis « Camp »).
+
+- **Deux roues**, sur le cuir de sa culture, dans le cadre capitaine (comme la roue de l'onglet Magie) : à gauche les
+  trois compétences de camp (Transmission du savoir, Intendance, Médecine), à droite les 8 métiers de l'Artisanat, sa
+  valeur d'Artisanat en titre. Dans chaque roue : sa surface, la **moyenne** des autres en pointillés, la **bande du
+  min au max** des autres ; au survol d'une valeur, la moyenne, le min et le max des autres. Sans les membres à 1 ou
+  moins, comme l'onglet Magie (« ça fausse la lecture sinon »).
+- **Le conseil de l'intendant** en dessous, sur le velours rouge du kit (voir plus haut) ; pas de conseil, pas de bandeau.
+- Plus de « Point fort au camp » ni de « Meilleur métier » (« les roues suffisent ») ; plus d'« Aujourd'hui » : la
+  pastille d'état dit où il s'entraîne (§7).
+
+Rendus : bible (`a-camp`, `a-artisanat`, `a-conseil`) ; données : `prototype-web/full-sheet-ui.js` (`ficheCamp`).
 
 #### Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12)
 

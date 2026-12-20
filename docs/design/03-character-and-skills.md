@@ -166,6 +166,17 @@ qui découle du style.
   qu'elle lui fait perdre une moins grande part de ses réussites qu'elle ne lui évite de dégâts. Sur la fiche, presque
   toujours un mage sans armure ; en armure lourde avec environ 70 de Magie en armure (plates) ou 20 (écailles), sous 80
   d'Esquive.
+- **L'arme préférée du mage** : jamais une arme de tir (elle n'apporte rien à sa magie et il frappe déjà de loin).
+- **Mage de contact** (« On fait la règle 1, mais on donne un coefficient de boost au baton et aux armes de l'école. On
+  peut faire arbitrairement 30% en plus pour les armes "magiques" ») : sa meilleure arme de contact, à la valeur de la
+  fiche (arme + catégorie), les armes magiques comptant **30 % de plus** : les bâtons (long : Puissance magique ; court
+  : Réserve de mana) et l'arme de son école (Feu : épée à deux mains ; Eau : trident ; Foudre : marteau de guerre ;
+  Invocation et Nécromancie : le fouet, pour le Charisme qui tient ses invocations et renforce ses morts relevés).
+- **Mage à distance** : une arme qui booste sa magie (laquelle : en cours).
+- **Mesure** (2026-12-20 ; un mage de l'Eau du générateur, face aux ennemis de mêlée normal à élite) : le trident T1 lui
+  donne +0,5 point de réussite et +3 % d'effet (T4 : +2 points, +11 %) ; au contact, sans l'avoir jamais pratiqué, 8
+  dégâts par coup, contre 16 à la hache de guerre (Haches 38) et 26 (Haches 80). On regarde sa nature : les armes se
+  comparent au niveau 1.
 
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 

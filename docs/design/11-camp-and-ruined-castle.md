@@ -699,6 +699,53 @@ dressage », « À la Cabane »…), le survol ce que devient son activité. Seu
   culture, alignement). Intendance 50 et affinité +40 : « Troquer son T1 contre un T3 » (Int 20) passe de 42 à 62 %. Pas
   d'appui quand c'est à lui qu'on parle.
 
+#### Le conseil de l'intendant (Idan, 2026-12-20)
+
+« Une petite case qui serait le conseil de notre intendant qui dirait, Marcel, son meilleur fit, c'est ça. » Sur la fiche
+complète (onglet Camp), une phrase, sans chiffre (« Il ferait un bon Doctore suffit ») : « Conseil de Marcel —
+Celandor ferait un bon Doctore. »
+
+- **Parmi quoi** : ce qu'on peut lui proposer aujourd'hui, les choix du menu Discuter : les **postes libres** (lieutenant
+  compris), les **corvées** où il reste une place (Cabane, Guilde, Palais), les **apprentissages** (un sort, le
+  perfectionner, un port d'armure, l'empoisonnement, apprivoiser sa monture) et **enseigner un sort**.
+- **Sa valeur pour un choix** (« toutes les stats qui influent sur une fonction / corvée ») : la moyenne des valeurs qui
+  jouent dans les formules de ce choix, chacune comptant pareil.
+
+  | Choix | Valeurs |
+  |---|---|
+  | Intendant | Intendance, Intelligence |
+  | Médecin | Médecine |
+  | Lieutenant | Charisme, Intelligence, Courage |
+  | Directeur, Doctore, Vétéran, Maître des lames, Alchimiste | les salles construites du bâtiment, Transmission du savoir, Charisme |
+  | Maître des plaisirs | Charisme, les salles construites (l'Arrière-salle), Transmission du savoir |
+  | Dresseur | Compagnon animal, Intelligence, Charisme, Intimidation, les ailes construites, Transmission du savoir |
+  | Cabane, Guilde | Force |
+  | Palais (y travailler) | Charisme, réputation (son niveau sur 100 : niveau ÷ 15 × 100 ; « faut le prendre en compte ») |
+  | Apprendre un sort | Intelligence, école du sort |
+  | Perfectionner un sort | Intelligence |
+  | Port d'armure | Force, Endurance |
+  | Empoisonnement | Intelligence, Dextérité, Résistance au poison |
+  | Apprivoiser sa monture | Intelligence, Charisme, Intimidation, Compagnon animal, famille de la monture |
+  | Enseigner un sort | Transmission du savoir |
+
+  Les salles d'un bâtiment (sa valeur dans ce que chacune travaille) comptent ensemble pour une valeur, leur moyenne :
+  le niveau dans la salle et la Transmission du savoir multiplient le gain des élèves de la même façon (« pour le Doctore
+  ou autre, il faut aussi prendre transmission du savoir, sinon, ça sert à rien »).
+- **Son rang** : la part de ses camarades qu'il dépasse sur cette valeur (égalité : la moitié ; seul : 0,5), comme pour
+  choisir une salle d'entraînement.
+- **Note = rang × valeur** (« A pondéré par B ») : la plus haute donne le conseil ; à égalité, la plus haute valeur, puis
+  l'ordre des choix. Une grosse valeur dans la moyenne ne passe pas devant un vrai talent ; un premier de la compagnie
+  avec une valeur faible non plus.
+- **Quand** : avec un intendant nommé (comme les conseils de l'onglet Magie) ; ni pour l'intendant lui-même, ni pour le
+  capitaine ; rien à lui proposer : pas de case.
+- Les phrases (`character-sheet-copy.json`, `camp.conseil`) : « ferait un bon {poste} » (un titre, au masculin pour
+  tous), « ferait {un bon bûcheron|une bonne bûcheronne} », « ferait des merveilles au Palais des plaisirs », « devrait
+  apprendre {sort} », « devrait apprendre à porter une armure intermédiaire », « devrait apprivoiser {monture} »,
+  « pourrait enseigner {sort} à {élève} ».
+
+Règle : `game-core/steward-advice.js` ; les choix et leurs valeurs : `prototype-web/full-sheet-ui.js`
+(`ficheConseilCamp`).
+
 #### Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12)
 
 « Un vieux qui […] veut juste partir à la retraite, et qui demande en permanence à être remplacé. » Données :

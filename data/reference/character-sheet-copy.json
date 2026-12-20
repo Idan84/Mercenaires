@@ -792,5 +792,32 @@
       "wood": "bois",
       "stone": "pierre"
     }
+  },
+  "camp": {
+    "description": "L’onglet Camp de la fiche complète. conseil : le conseil de l’intendant (Idan, 2026-12-20 : « Il ferait un bon Doctore suffit » ; règle : game-core/steward-advice.js, doc 11 « Le conseil de l’intendant ») : son titre, puis une phrase par sorte de choix ({prenom}, {poste}, {sort}, {eleve}, {apprendre}, {monture} ; {masculin|féminin}). Les postes sont des titres, au masculin pour tous (Idan, 2026-11-29).",
+    "conseil": {
+      "titre": "Conseil de {intendant}",
+      "poste": "{prenom} ferait un bon {poste}.",
+      "postes": {
+        "steward": "intendant",
+        "medic": "médecin",
+        "lieutenant": "lieutenant",
+        "director": "directeur de l’École",
+        "doctore": "Doctore",
+        "veteran": "Vétéran",
+        "bladeMaster": "Maître des lames",
+        "alchemist": "Alchimiste",
+        "pleasureMaster": "Maître des plaisirs",
+        "trainer": "Dresseur"
+      },
+      "lumber": "{prenom} ferait {un bon bûcheron|une bonne bûcheronne}.",
+      "mine": "{prenom} ferait {un bon mineur|une bonne mineuse}.",
+      "palace": "{prenom} ferait des merveilles au Palais des plaisirs.",
+      "sort": "{prenom} devrait apprendre {sort}.",
+      "perfectionner": "{prenom} devrait perfectionner {sort}.",
+      "aptitude": "{prenom} devrait apprendre à {apprendre}.",
+      "monture": "{prenom} devrait apprivoiser {monture}.",
+      "professeur": "{prenom} pourrait enseigner {sort} à {eleve}."
+    }
   }
 }

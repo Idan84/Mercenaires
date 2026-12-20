@@ -384,6 +384,20 @@ if(typeof document!=="undefined") document.fonts?.load?.(HOVER_TAG_FONT).then(()
 const hoverTagMeasure=typeof document!=="undefined"?hoverTagWidth:null;
 // Une plaque de tag (Idan, 2026-11-29, d'après Chatty) : la bande de la couleur du type à gauche, le nom en une ou deux
 // lignes alignées à gauche, en bloc centré dans la plaque.
+// La note d'un tag dans l'atelier des tags (Idan, 2026-11-24 : « La partie note de chaque tag, on va s'en servir comme
+// infobulle pour le joueur ») : par son identifiant (un membre), sinon par son nom (un candidat : on n'a que ses noms).
+function hoverTagNote(tag){
+  const all=game.referenceData?.tagWorkshop?.tags||[];
+  const found=(tag?.id&&all.find(t=>t.id===tag.id))||all.find(t=>!t.groupe&&[t.nom,t.court,t.titre].includes(tag?.name));
+  return String(found?.note||"").trim();
+}
+// Sa bulle au survol (Idan, 2026-12-20 : « ni la mise en page, ni le texte ») : son nom, sa note, et pour un candidat, d'où on
+// le tient (tagSource) ; calée à gauche ou à droite au bord de la fiche.
+function hoverTagBubble(tag,source){
+  const note=hoverTagNote(tag);
+  if(!note&&!source) return "";
+  return `<span class="hc-tag-bulle"><b>${esc(tag.name)}</b>${note?esc(note):""}${source?`<small>${esc(source)}</small>`:""}</span>`;
+}
 const hoverTagInner=name=>`<i class="hc-tag-barre" aria-hidden="true"></i><span class="hc-tag-nom">${tagNameLines(name,HOVER_TAG_LINE,hoverTagMeasure).map(line=>`<span>${esc(line)}</span>`).join("")}</span>`;
 function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=null,affinityWord=null,knownTags=null,tagSource=null}={}){
   const d=mercenaryHoverData(c);
@@ -422,7 +436,8 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
   const foot=magic||steed?`<i class="hc-fente hc-fente--h" aria-hidden="true"></i><div class="hc-foot${magic&&steed?" is-2":""}">${magic}${magic&&steed?`<i class="hc-fente" aria-hidden="true"></i>`:""}${steed}</div>`:"";
   // Les tags : la plaque de leur type ; « +N autres points forts » montre au survol, sur un petit parchemin, les tags qu'elle cache,
   // dans leur forme normale (Idan, 2026-11-29 : « pour qu'on comprenne bien »).
-  const tags=hidden("tags")?`<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:4/span 2">${hoverTagInner("?")}</li>`:hoverTagPlates(d.tags).map(tag=>`<li class="hc-tag hc-tag--${esc(tag.type||"autre")}${tag.more?" is-more":""}" style="grid-column:${tag.col}/span 2"${tagSource?` title="${esc(tagSource)}"`:""}>${hoverTagInner(tag.name)}${tag.more?`<ul class="hc-tag-autres">${tag.cache.map(t=>`<li class="hc-tag hc-tag--${esc(t.type||"autre")}">${hoverTagInner(t.name)}</li>`).join("")}</ul>`:""}</li>`).join("");
+  const tags=hidden("tags")?`<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:4/span 2">${hoverTagInner("?")}</li>`:hoverTagPlates(d.tags).map(tag=>{ const bulle=tag.more?"":hoverTagBubble(tag,tagSource);
+    return `<li class="hc-tag hc-tag--${esc(tag.type||"autre")}${tag.more?" is-more":""}${bulle?` has-bulle${tag.col<=2?" bulle-g":tag.col>=6?" bulle-d":""}`:""}" style="grid-column:${tag.col}/span 2">${hoverTagInner(tag.name)}${bulle}${tag.more?`<ul class="hc-tag-autres">${tag.cache.map(t=>`<li class="hc-tag hc-tag--${esc(t.type||"autre")}">${hoverTagInner(t.name)}</li>`).join("")}</ul>`:""}</li>`; }).join("");
   return `<article class="hover-card${frame.cadre.survol?" hover-card--atelier":""}" data-culture="${esc(frame.key)}"${frame.kit?` data-kit="${esc(frame.kit.cle)}"${frame.kit.fiche.nom==="or"?' data-kit-nom="or"':""}`:""} style='${frame.vars};--hc-name-fit:${nameFit.toFixed(3)}' aria-label="${esc(d.name)}">
     <div class="hc-portrait">${renderAvatar(c,{variant:"detail",kind:"full"})}</div>
     <header class="hc-banner"><h3>${esc(d.name)}</h3>${d.title||hidden("title")?`<p class="hc-title"><i class="hc-orn hc-orn--l" aria-hidden="true"></i><span>${esc(hidden("title")?"?":d.title)}</span><i class="hc-orn hc-orn--r" aria-hidden="true"></i></p>`:""}</header>
@@ -597,4 +612,4 @@ function hoverCardPlacement({anchor,view,card={w:HOVER_CARD.w,h:HOVER_CARD.h},ga
   return {x:Math.round(x),y:Math.round(y),scale:Number(scale.toFixed(3)),side};
 }
 
-if(typeof module!=="undefined"&&module.exports) module.exports={mercenaryHoverData,hoverWeapons,hoverSchoolRows,hoverMountPortrait,hoverTagPlates,hoverTagFullName,tagNameLines,HOVER_TAG_LINE,renderMercenaryHoverCard,hoverCultureFrame,hoverKitFrame,fitHoverCard,hoverCardPlacement,originPhrase,HOVER_CARD,POPUP_CARD,POPUP_DX,renderPopupCard,renderWelcomeCard,renderLeftCard};
+if(typeof module!=="undefined"&&module.exports) module.exports={mercenaryHoverData,hoverWeapons,hoverSchoolRows,hoverMountPortrait,hoverTagPlates,hoverTagNote,hoverTagBubble,hoverTagFullName,tagNameLines,HOVER_TAG_LINE,renderMercenaryHoverCard,hoverCultureFrame,hoverKitFrame,fitHoverCard,hoverCardPlacement,originPhrase,HOVER_CARD,POPUP_CARD,POPUP_DX,renderPopupCard,renderWelcomeCard,renderLeftCard};

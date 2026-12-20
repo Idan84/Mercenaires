@@ -552,12 +552,29 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.deepEqual(nine.map(p => p.name), ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "+2 autres points forts"]);
     assert.deepEqual(cols(9), [1, 3, 5, 7, 1, 3, 5, 7], "la plaque des autres : la dernière de la rangée du bas");
     assert.deepEqual([eight.length, eight[7].name, eight[7].more, eight[7].hidden], [8, "+4 autres points forts", true, ["T8", "T9", "T10", "T11"]]);
-    assert.match(hoverSrc, /hoverTagPlates\(d\.tags\)\.map\(tag=>`<li class="hc-tag[\s\S]*?style="grid-column:\$\{tag\.col\}\/span 2"/);
+    assert.match(hoverSrc, /hoverTagPlates\(d\.tags\)\.map\(tag=>\{[\s\S]*?`<li class="hc-tag[\s\S]*?style="grid-column:\$\{tag\.col\}\/span 2"/);
+    // Au survol d'une plaque, sa note de l'atelier des tags dans une bulle (Idan, 2026-12-20 : « ni la mise en page, ni le
+    // texte ») ; pour un candidat, d'où on le tient, en petit ; ni note ni source : pas de bulle.
+    {
+      const {hoverTagNote, hoverTagBubble} = require(path.join(root, "prototype-web/hover-card-ui.js"));
+      const saved = global.game;
+      global.game = {referenceData: {tagWorkshop: {tags: [{id: "fer", nom: "Fer de lance", note: "Il charge l'ennemi."}, {id: "g", nom: "Groupe", groupe: true, note: "note de travail"}]}}};
+      global.esc = global.esc || (x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"));
+      try {
+        assert.equal(hoverTagNote({id: "fer", name: "x"}), "Il charge l'ennemi.", "par son identifiant");
+        assert.equal(hoverTagNote({name: "Fer de lance"}), "Il charge l'ennemi.", "un candidat : par son nom");
+        assert.equal(hoverTagNote({name: "Groupe"}), "", "pas la note d'un groupe");
+        assert.match(hoverTagBubble({name: "Fer de lance"}, "D’après le tavernier"), /^<span class="hc-tag-bulle"><b>Fer de lance<\/b>Il charge l'ennemi\.<small>D’après le tavernier<\/small><\/span>$/);
+        assert.equal(hoverTagBubble({name: "Inconnu"}, null), "");
+      } finally { global.game = saved; }
+    }
+    assert.match(css, /\.hc-tag\.has-bulle:hover>\.hc-tag-bulle\{display:block\}/);
+    assert.doesNotMatch(hoverSrc, /title="\$\{esc\(tagSource\)\}"/, "plus de title du navigateur");
     // Un tag allumé, sans niveau (Idan, 2026-11-20) : toujours la plaque pleine.
     assert.doesNotMatch(hoverSrc, /level/, "plus de niveau sur les plaques");
     assert.doesNotMatch(css, /\.hc-tag\.is-n\d/);
     assert.ok(d.tags.every(t => !("level" in t)));
-    assert.match(hoverSrc, /\$\{tag\.more\?" is-more":""\}" style=/);
+    assert.match(hoverSrc, /\$\{tag\.more\?" is-more":""\}\$\{bulle\?/);
     assert.equal(eight[7].more, true);
     // Les plaques (Idan, 2026-11-29 : les tags de Chatty, comme la fiche mercenaire, à l'échelle 1920) : une carte de parchemin
     // clair au liseré fin et à l'ombre légère, la bande de la couleur du type à gauche, le nom en gras en une ou deux lignes

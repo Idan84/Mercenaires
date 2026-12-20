@@ -198,6 +198,15 @@
    "onglet": "historique"
   },
   {
+   "id": "k-liste",
+   "zone": "contenu",
+   "x": 24,
+   "y": 326,
+   "w": 1536,
+   "h": 740,
+   "onglet": "caracs"
+  },
+  {
    "id": "k-predilection",
    "zone": "contenu",
    "x": 24,
@@ -434,6 +443,15 @@
     "entete": "États de service",
     "faits": "Faits marquants",
     "journal": "Journal complet ({{histoire.journal}})"
+   }
+  },
+  "k-liste": {
+   "css": "/* La liste et la roue (Idan, 2026-12-20 : « une liste de grandes catégories à gauche et à droite une roue avec les valeurs\n   précises et comparées » ; mise en page minimaliste : « On va faire tout le contenu puis le design »). À gauche, les\n   lignes (les groupes de caractéristiques en tête) ; un clic ouvre la roue de la ligne à droite, comme l'onglet Camp : sa\n   surface, la moyenne des autres en pointillés, la bande du plus faible au plus fort des autres ; à chaque sommet, son nom\n   et sa valeur ; au survol, la moyenne, le min et le max des autres. */\n.kl{position:absolute;inset:0;display:grid;grid-template-columns:480px;align-content:start;padding:6px 0 0 14px}\n.kl-choix{display:none}\n.kl-ligne{display:block;padding:3px 18px;border-left:4px solid transparent;font:500 25px/1.2 var(--police-texte);color:var(--encre);\n  cursor:pointer;pointer-events:auto}\n.kl-ligne:hover{background:rgba(201,150,46,.12)}\n.kl-ligne--section{margin-top:12px}\n.kl-choix:checked+.kl-ligne{font-weight:700;border-left-color:#b8862f;\n  background:linear-gradient(90deg,rgba(201,150,46,.34),rgba(201,150,46,.14) 70%,rgba(201,150,46,.06))}\n.kr{display:none;position:absolute;left:520px;right:0;top:0;bottom:0;align-items:center;justify-content:center}\n.kl-choix:checked+.kl-ligne+.kr{display:flex}\n.roue{position:relative;flex:none;width:860px;height:700px}\n.roue svg{display:block;width:100%;height:100%;overflow:visible}\n.anneau{fill:none;stroke:rgba(90,63,28,.28);stroke-width:2}\n.anneau--bord{stroke:rgba(90,63,28,.7);stroke-width:3}\n.rayon{stroke:rgba(90,63,28,.3);stroke-width:2}\n.bande{fill:rgba(184,134,47,.16);fill-rule:evenodd;stroke:rgba(184,134,47,.5);stroke-width:1.6}\n.moy{fill:none;stroke:rgba(58,40,18,.75);stroke-width:3;stroke-dasharray:11 8}\n.lui{fill:rgba(90,63,28,.2);stroke:#3a2812;stroke-width:4.4;stroke-linejoin:round}\n.point{fill:#3a2812;stroke:rgba(255,250,235,.6);stroke-width:1.5}\n.repere{position:absolute;width:max-content;max-width:210px;display:flex;flex-direction:column;align-items:center;text-align:center;\n  outline:none;cursor:default;pointer-events:auto}\n.repere--haut{transform:translate(-50%,-100%)}\n.repere--bas{transform:translate(-50%,0)}\n.repere--droite{transform:translate(0,-50%);align-items:flex-start;text-align:left}\n.repere--gauche{transform:translate(-100%,-50%);align-items:flex-end;text-align:right}\n.e-nom{font:700 19px/1.15 var(--police-titre);letter-spacing:.06em;text-transform:uppercase;color:#5a3f1c}\n.e-val{margin-top:4px;font:700 40px/1 var(--police-texte);color:#2c1d0c;font-variant-numeric:lining-nums}\n.e-autres{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:3;margin-top:8px;padding:10px 16px;\n  width:max-content;font:500 24px/1.3 var(--police-texte);color:#2c1b10;background:#f3e9d2;border:2px solid #a9814f;border-radius:8px;\n  box-shadow:0 4px 10px rgba(0,0,0,.3);text-align:left;text-transform:none;letter-spacing:0}\n.e-autres b{font-weight:700}\n.repere:hover .e-autres,.repere:focus .e-autres{display:block}\n",
+   "html": "{{#liste_competences}}<section class=\"kl\">{{#lignes}}<input type=\"radio\" name=\"kligne\" id=\"kl-{{cle}}\" class=\"kl-choix\"{{#choisie}} checked{{/choisie}}><label class=\"kl-ligne{{#section}} kl-ligne--section{{/section}}\" for=\"kl-{{cle}}\">{{titre}}</label><div class=\"kr\">{{#roue}}<div class=\"roue\"><svg viewBox=\"{{vb}}\" aria-hidden=\"true\">{{#anneaux}}<polygon class=\"anneau{{#bord}} anneau--bord{{/bord}}\" points=\"{{points}}\"/>{{/anneaux}}{{#rayons}}<line class=\"rayon\" x1=\"{{cx}}\" y1=\"{{cy}}\" x2=\"{{x}}\" y2=\"{{y}}\"/>{{/rayons}}{{#bande}}<path class=\"bande\" d=\"{{bande}}\"/>{{/bande}}{{#moy}}<polygon class=\"moy\" points=\"{{moy}}\"/>{{/moy}}<polygon class=\"lui\" points=\"{{lui}}\"/>{{#points}}<circle class=\"point\" cx=\"{{x}}\" cy=\"{{y}}\" r=\"7\"/>{{/points}}</svg>{{#etiquettes}}<div class=\"repere repere--{{cote}}\" style=\"left:{{left}}%;top:{{top}}%\" tabindex=\"0\"><span class=\"e-nom\">{{nom}}</span><span class=\"e-val\">{{valeur}}</span>{{#autres}}<span class=\"e-autres\">{{t.moyenne}} <b>{{moy}}</b><br>{{t.de}} <b>{{min}}</b> {{t.a}} <b>{{max}}</b></span>{{/autres}}</div>{{/etiquettes}}</div>{{/roue}}</div>{{/lignes}}</section>{{/liste_competences}}",
+   "textes": {
+    "a": "à",
+    "de": "De",
+    "moyenne": "Moyenne des autres :"
    }
   },
   "k-predilection": {

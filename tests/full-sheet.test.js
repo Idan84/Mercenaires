@@ -21,7 +21,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
   ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Camp","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal","k-predilection",
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal","k-liste","k-predilection",
   "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
@@ -963,6 +963,61 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   const aPlaces=r=>Number(r.places_base)>0||Number(r.places_par_niveau)>0;
   for(const r of batiments) if(!r.requiert&&(aPlaces(r)||batiments.some(x=>x.requiert===r.code&&aPlaces(x))))
     assert.ok(copie.camp.entrainement.batiments[r.code],"le nom du bâtiment d'entraînement "+r.code);
+}
+
+// La liste et la roue de l'onglet Compétences (Idan, 2026-12-20 ; doc 03, « La liste et la roue ») : les groupes de
+// caractéristiques en tête (Vitesse avec le Mouvement, Défense sans la Régénération), les styles, une ligne par catégorie
+// d'armes (les bâtons avec les armes contondantes : « Le B me semble bien »), Discrétion et Pièges avec la Perception ;
+// chaque axe sur l'échelle de sa ligne ; la roue ouverte sur la catégorie de son arme préférée.
+{
+  const V=require("../prototype-web/full-sheet-view.js");
+  const copie=JSON.parse(read("data/reference/character-sheet-copy.json")),skills=JSON.parse(read("data/reference/skills.json"));
+  const enfants=p=>skills.rows.filter(r=>r.parent===p).map(r=>r.nom);
+  const lignes=V.ficheListeLignes(copie.competences.liste,copie.stats_layout,copie.skills_layout,enfants);
+  assert.deepEqual(lignes.map(l=>l.cle),["attaque","defense","vitesse","moral","magie","resistance","protection","styles","lames-longues",
+    "lames-courtes","armes-d-hast","armes-articulees","haches","armes-contondantes","boucliers","armes-de-tir","armes-a-feu","discretion"]);
+  const L=cle=>lignes.find(l=>l.cle===cle);
+  assert.deepEqual(L("vitesse").noms,["Vitesse","Initiative","Mouvement"]);
+  assert.ok(!L("defense").noms.includes("Régénération"),"pas la Régénération");
+  assert.deepEqual(L("discretion").noms,["Discrétion","Pièges","Perception"]);
+  assert.equal(L("armes-contondantes").titre,"Armes contondantes et bâtons");
+  assert.ok(["Bâton court","Bâton long","Massue"].every(n=>L("armes-contondantes").noms.includes(n)));
+  assert.ok(!lignes.some(l=>l.cle==="batons"),"pas de ligne Bâtons");
+  assert.ok(lignes.every(l=>l.noms.length>=3),"au moins trois axes par roue");
+  assert.deepEqual(lignes.filter(l=>l.section).map(l=>l.cle),["styles","discretion"]);
+  assert.deepEqual(["Résistance au feu","Résistance à la foudre","Protection contre le tranchant","Combat à deux armes","Boucliers","Épée longue"]
+    .map(V.ficheAxeNom),["Feu","Foudre","Tranchant","Deux armes","Boucliers","Épée longue"]);
+  // L'échelle d'un axe (echelle : le bord) ; les étiquettes gardent la vraie valeur.
+  const axes=[{cle:"a",nom:"A",valeur:100,echelle:200,moy:50,min:20,max:200,autres:true},{cle:"b",nom:"B",valeur:4,echelle:8,moy:2,min:1,max:8,autres:true},
+    {cle:"c",nom:"C",valeur:50,moy:40,min:10,max:90,autres:true}];
+  const r=V.ficheRoue(axes,V.ROUE_COMPETENCES),G=V.ROUE_COMPETENCES;
+  assert.equal(r.vb,`0 0 ${G.w} ${G.h}`);
+  const pts=r.lui.split(" ").map(p=>p.split(",").map(Number)),dist=([x,y])=>Math.round(Math.hypot(x-G.cx,y-G.cy));
+  assert.deepEqual(pts.map(dist),[G.r/2,G.r/2,G.r/2].map(Math.round),"100 sur 200, 4 sur 8, 50 sur 100 : à mi-chemin");
+  assert.deepEqual(r.etiquettes.map(e=>e.valeur),[100,4,50]);
+  assert.equal(V.ficheRoue([{cle:"a",nom:"A",valeur:50}],V.ROUE_CAMP).lui,V.ficheRoue([{cle:"a",nom:"A",valeur:50,echelle:100}],V.ROUE_CAMP).lui,"sans échelle : 100");
+  assert.match(ui,/\.\.\.\(k=>\(\{competences:k,liste_competences:ficheListeCompetences\(c,k\?\.armes\)\}\)\)\(ficheCompetences\(c\)\)/);
+  assert.match(ui,/const preferee=\(armes\|\|\[\]\)\.map\(a=>lignes\.find\(L=>L\.type==="arme"&&L\.noms\.includes\(a\)\)\)\.find\(Boolean\)\|\|lignes\[0\];/);
+  assert.match(ui,/if\(type==="arme"\) return shownSkillValue\(m,"martial",nom\);/);
+  assert.match(ui,/if\(nom==="Mouvement"\) return moteur\?\.movementBase\?moteur\.movementBase\(\{character:m,activeSet:1\}\):NaN;/);
+  assert.match(ui,/const echelle=parCompagnie\.has\(nom\)\?haut:Math\.max\(L\.type==="arme"\?Number\(ech\.arme\)\|\|200:Number\(ech\.defaut\)\|\|100,haut\);/);
+  assert.deepEqual(copie.competences.liste.echelles,{defaut:100,arme:200,compagnie:["Points de vie","Mouvement"]});
+  // Le rendu (bible, 2026-12-20 : mise en page minimaliste) : sous le style et l'arme préférée ; une radio par ligne, la
+  // roue de la ligne cochée à droite ; au survol d'un sommet, la moyenne, le min et le max des autres.
+  const bloc=data.blocs.find(b=>b.id==="k-liste");
+  assert.deepEqual([bloc.onglet,bloc.zone,bloc.x,bloc.y,bloc.w,bloc.h],["caracs","contenu",24,326,1536,740]);
+  const haut=data.blocs.find(b=>b.id==="k-predilection");
+  assert.ok(bloc.y>=haut.y+haut.h,"sous le style et l'arme préférée");
+  const css=data.rendus["k-liste"].css;
+  assert.match(css,/\.kl-choix:checked\+\.kl-ligne\+\.kr\{display:flex\}/);
+  const roue=V.ficheRoue(axes,V.ROUE_COMPETENCES);
+  const h=peindre("k-liste",{liste_competences:{lignes:[{cle:"attaque",titre:"Attaque",section:false,choisie:false,roue},
+    {cle:"haches",titre:"Haches",section:true,choisie:true,roue}]}});
+  assert.doesNotMatch(h,/\{\{|\}\}/);
+  assert.match(h,/<input type="radio" name="kligne" id="kl-haches" class="kl-choix" checked><label class="kl-ligne kl-ligne--section" for="kl-haches">Haches<\/label><div class="kr">/);
+  assert.match(h,/id="kl-attaque" class="kl-choix">/);
+  assert.match(h,/<span class="e-autres">Moyenne des autres : <b>50<\/b><br>De <b>20<\/b> à <b>200<\/b><\/span>/);
+  assert.match(h,/<path class="bande" d="M/);
 }
 
 // L'onglet Camp (Idan, 2026-12-20 : « Une roue pour les compétences de camp. Une roue pour l'artisanat. […] Dans la roue,

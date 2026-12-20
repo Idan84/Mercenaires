@@ -210,6 +210,9 @@ const ROUE={w:640,h:580,cx:320,cy:290,r:172,ecart:12};
 const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,ecartV:18,panneau:664};
 // Les roues de l'onglet Camp (Idan, 2026-12-20) : les compétences de camp, les métiers de l'Artisanat.
 const ROUE_CAMP={w:640,h:600,cx:320,cy:310,r:190,ecart:18,ecartV:22,panneau:750};
+// La roue de l'onglet Compétences (Idan, 2026-12-20 : « à droite une roue avec les valeurs précises et comparées ») : à
+// droite de la liste, jusqu'à six axes (les lames longues), leurs noms d'armes sur les côtés.
+const ROUE_COMPETENCES={w:860,h:700,cx:430,cy:350,r:220,ecart:18,ecartV:22};
 function ficheRoue(axes,geo=ROUE){
   const n=axes.length;
   if(!n) return null;
@@ -217,16 +220,18 @@ function ficheRoue(axes,geo=ROUE){
   const pt=(i,v)=>{ const k=r*Math.max(0,Math.min(100,Number(v)||0))/100;return [cx+k*Math.cos(angle(i)),cy+k*Math.sin(angle(i))]; };
   const xy=p=>p.map(v=>Math.round(v*10)/10);
   const poly=vals=>vals.every(v=>Number.isFinite(Number(v))&&v!==null)?vals.map((v,i)=>xy(pt(i,v)).join(",")).join(" "):"";
+  // Une valeur sur l'échelle de son axe (echelle : le bord de la roue ; 100 par défaut) ; les étiquettes gardent la vraie.
+  const pc=(a,v)=>v==null||!Number.isFinite(Number(v))?v:100*Number(v)/(Number(a.echelle)||100);
   return {
     vb:`0 0 ${w} ${h}`,cx,cy,
     anneaux:[25,50,75,100].map(v=>({points:poly(axes.map(()=>v)),bord:v===100})),
     rayons:axes.map((a,i)=>{ const [x,y]=xy(pt(i,100));return {x,y}; }),
-    lui:poly(axes.map(a=>a.valeur)),moy:poly(axes.map(a=>a.moy)),med:poly(axes.map(a=>a.med)),
+    lui:poly(axes.map(a=>pc(a,a.valeur))),moy:poly(axes.map(a=>pc(a,a.moy))),med:poly(axes.map(a=>pc(a,a.med))),
     // L'écart des autres (onglet Camp, Idan, 2026-12-20 : « les stats des autres (moyenne, max, min...) ») : leur min, leur
     // max, et la bande entre les deux (un chemin à deux tours, rempli en evenodd).
-    min:poly(axes.map(a=>a.min)),max:poly(axes.map(a=>a.max)),
-    bande:(([mn,mx])=>mn&&mx?`M${mx.replace(/ /g," L")} Z M${mn.replace(/ /g," L")} Z`:"")([poly(axes.map(a=>a.min)),poly(axes.map(a=>a.max))]),
-    points:axes.map((a,i)=>{ const [x,y]=xy(pt(i,a.valeur));return {x,y,cle:a.cle}; }),
+    min:poly(axes.map(a=>pc(a,a.min))),max:poly(axes.map(a=>pc(a,a.max))),
+    bande:(([mn,mx])=>mn&&mx?`M${mx.replace(/ /g," L")} Z M${mn.replace(/ /g," L")} Z`:"")([poly(axes.map(a=>pc(a,a.min))),poly(axes.map(a=>pc(a,a.max)))]),
+    points:axes.map((a,i)=>{ const [x,y]=xy(pt(i,pc(a,a.valeur)));return {x,y,cle:a.cle}; }),
     // Les étiquettes du haut et du bas un peu plus loin (ecartV ; Idan, 2026-12-08 : « écarter un peu plus vers le haut et
     // vers le bas les légendes »).
     etiquettes:axes.map((a,i)=>{
@@ -235,6 +240,35 @@ function ficheRoue(axes,geo=ROUE){
       return {...a,cote,left:Math.round(x/w*1000)/10,top:Math.round(y/h*1000)/10};
     })
   };
+}
+// Les lignes de la liste de l'onglet Compétences (Idan, 2026-12-20 ; character-sheet-copy.json, competences.liste) : un
+// groupe de caractéristiques (stats_layout), une liste de compétences (skills_layout), ou une ligne par catégorie d'armes,
+// ses armes pour axes (enfants : les armes d'une catégorie) ; une catégorie fusionnée donne ses armes à une autre ligne
+// (les bâtons, aux armes contondantes). Chaque ligne : {cle, titre, type (carac, competence, arme), noms, section}.
+function ficheListeLignes(liste,statsLayout,skillsLayout,enfants=()=>[]){
+  const groupes=(statsLayout?.colonnes||[]).flat(),fusion=liste?.fusion||{},titres=liste?.titres||{},lignes=[];
+  for(const L of liste?.lignes||[]){
+    const section=Boolean(L.section);
+    if(L.groupe){
+      const g=groupes.find(x=>x.code===L.groupe);
+      if(g) lignes.push({cle:g.code,titre:L.titre||g.titre,type:"carac",noms:[...(g.stats||[]).filter(n=>!(L.sans||[]).includes(n)),...(L.plus||[])],section});
+    }else if(L.competences){
+      lignes.push({cle:L.cle,titre:L.titre,type:"competence",noms:[...(skillsLayout?.[L.competences]||[]),...(L.plus||[])],section});
+    }else{
+      const cats=L.categories?skillsLayout?.[L.categories]||[]:L.categorie?[L.categorie]:[];
+      for(const cat of cats){
+        if(fusion[cat]) continue;
+        const noms=[...enfants(cat),...Object.keys(fusion).filter(k=>fusion[k]===cat).flatMap(k=>enfants(k))];
+        if(noms.length) lignes.push({cle:ficheSlug(cat),titre:titres[cat]||cat,type:"arme",noms,section});
+      }
+    }
+  }
+  return lignes;
+}
+// Le nom d'un axe de la roue des Compétences : court (« Feu », « Tranchant », « Deux armes »).
+function ficheAxeNom(nom){
+  const court=String(nom||"").replace(/^Résistance (au |à la |aux )(?=\S)/,"").replace(/^Protection contre le /,"").replace(/^Combat à /,"");
+  return court.charAt(0).toLocaleUpperCase("fr")+court.slice(1);
 }
 // La roue des écoles (onglet Magie, à gauche) : ecoles [{nom,cle,src,valeur,connue,moyenne,opposees,choisie}] dans l'ordre
 // de la roue, du haut dans le sens des aiguilles, chacune en face de ses deux opposées. L'étoile des oppositions (liens : de
@@ -428,6 +462,6 @@ function ficheCamembert(parts,{r=100}={}){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ROUE_COMPETENCES,ficheRoue,ficheListeLignes,ficheAxeNom,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

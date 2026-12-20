@@ -278,6 +278,11 @@ apparaît ») : à gauche, la liste ; un clic sur une ligne ouvre sa roue à dro
   deux cases du haut regardent sa nature) ; une arme : l'arme plus sa catégorie. La roue : sa valeur, la moyenne de la
   compagnie, la bande entre le min et le max ; au survol, le détail des autres. Elle s'ouvre sur la catégorie de son
   arme préférée.
+- **Codé** (« Vas y », mise en page minimaliste) : les lignes dans character-sheet-copy.json (competences.liste) ; la
+  roue de l'onglet Camp, à l'encre sur le parchemin (bible : carte, bloc et rendu k-liste, sous k-predilection). Le bord
+  de la roue : 100, une arme 200 (arme + catégorie), ou la plus haute valeur de la compagnie si elle va au-delà ; pour
+  les PV et le Mouvement, qui n'ont pas d'échelle sur 100, la plus haute valeur de la compagnie. La ligne **Boucliers**
+  (écu, rondache, pavois : bouclier + Boucliers) suit les catégories de corps à corps.
 
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 

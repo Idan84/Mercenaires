@@ -113,7 +113,7 @@ function ficheFaits(c){
     evolution:ficheEvolution(c),
     contrat:ficheContrat(c),
     camp:ficheCamp(c),
-    competences:ficheCompetences(c)
+    ...(k=>({competences:k,liste_competences:ficheListeCompetences(c,k?.armes)}))(ficheCompetences(c))
   };
 }
 
@@ -146,7 +146,42 @@ function ficheCompetences(c){
   const majuscule=t=>t?t.charAt(0).toLocaleUpperCase("fr")+t.slice(1):"";
   const arme=s.arme.length===2&&s.arme[0]===s.arme[1]?majuscule(deux(s.arme[0]))||s.arme[0]
     :s.arme.length===2?String(copy.paire||"{a} et {b}").replace("{a}",s.arme[0]).replace("{b}",s.arme[1]):s.arme[0]||"";
-  return {branche:s.branche,style:style.filter(Boolean).join(" "),arme,armure:s.armure?.nom||""};
+  return {branche:s.branche,style:style.filter(Boolean).join(" "),arme,armure:s.armure?.nom||"",armes:s.arme};
+}
+
+// La liste et la roue de l'onglet Compétences (Idan, 2026-12-20 ; doc 03, « La liste et la roue ») : les lignes de
+// character-sheet-copy.json (competences.liste ; full-sheet-view.js, ficheListeLignes) ; chacune sa roue, comme l'onglet
+// Camp : sa valeur, et des autres membres (au-dessus de 1) la moyenne, le min et le max. Les valeurs : celles de la fiche,
+// équipement compris (sheetEquippedValue) ; une arme : arme + catégorie (shownSkillValue) ; la protection de l'armure
+// portée ; le Mouvement : ses cases par tour (le moteur de combat, movementBase). Le bord de la roue : 100 (une arme :
+// 200), ou la plus haute valeur de la compagnie si elle va au-delà ; PV et Mouvement : la plus haute de la compagnie
+// (echelles). Ouverte sur la ligne de son arme préférée (armes : celles du style de combat), sinon sur la première.
+function ficheListeCompetences(c,armes=[]){
+  const copy=game.referenceData?.characterSheetCopy,liste=copy?.competences?.liste;
+  const lignes=FICHE_VIEW.ficheListeLignes(liste,copy?.stats_layout,copy?.skills_layout,typeof skillChildren==="function"?skillChildren:()=>[]);
+  if(!lignes.length) return null;
+  const roster=game.campaign?.company?.roster||[],autres=roster.filter(m=>m!==c),tous=[c,...autres];
+  const effets=new Map(),eff=m=>{ if(!effets.has(m)) effets.set(m,m?.stats?equipmentEffectRules().effects(m):{});return effets.get(m); };
+  const moteur=typeof combatEngine==="function"?combatEngine():null;
+  const valeur=(m,type,nom)=>{
+    if(type==="arme") return shownSkillValue(m,"martial",nom);
+    if(nom==="Mouvement") return moteur?.movementBase?moteur.movementBase({character:m,activeSet:1}):NaN;
+    if(ARMOR_PROTECTIONS[nom]) return armorProtection(m,nom);
+    const e=eff(m)[nom];
+    if(e) return Math.round(e.value);
+    const v=sheetStatValue(m,nom);
+    return Number.isFinite(v)?v:skillValue(m,"martial",nom);
+  };
+  const ech=liste.echelles||{},parCompagnie=new Set(ech.compagnie||[]);
+  const roue=L=>FICHE_VIEW.ficheRoue(L.noms.map(nom=>{
+    const v=Math.round(Number(valeur(c,L.type,nom))||0),vals=autres.map(m=>Number(valeur(m,L.type,nom))||0);
+    const haut=Math.max(1,v,...vals),comp=FICHE_VIEW.ficheComparer(v,vals);
+    const echelle=parCompagnie.has(nom)?haut:Math.max(L.type==="arme"?Number(ech.arme)||200:Number(ech.defaut)||100,haut);
+    return {cle:FICHE_VIEW.ficheSlug(nom),nom:FICHE_VIEW.ficheAxeNom(nom),valeur:v,echelle,
+      moy:comp?.moy??null,min:comp?.min??null,max:comp?.max??null,sur:comp?.sur||0,autres:Boolean(comp)};
+  }),FICHE_VIEW.ROUE_COMPETENCES);
+  const preferee=(armes||[]).map(a=>lignes.find(L=>L.type==="arme"&&L.noms.includes(a))).find(Boolean)||lignes[0];
+  return {lignes:lignes.map(L=>({cle:L.cle,titre:L.titre,section:L.section,choisie:L===preferee,roue:roue(L)}))};
 }
 
 // L'onglet Évolution (Idan, 2026-12-09 : « On divise l'écran en deux. D'un côté un encart avec la stat qui a évolué sur la

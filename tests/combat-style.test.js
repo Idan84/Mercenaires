@@ -111,7 +111,7 @@ assert.equal(copy.ecoles.Feu,"Pyromancien");
 assert.deepEqual(copy.guerrier,{"Vêtement":"Guerrier léger","Légère":"Guerrier léger","Intermédiaire":"Guerrier","Lourde":"Guerrier lourd"});
 assert.equal(reference.tavernDialogue.weapons.find(w=>w.nom==="Bâton court").deux,"deux bâtons courts");
 const ui=read("prototype-web/full-sheet-ui.js");
-assert.match(ui,/competences:ficheCompetences\(c\)/);
+assert.match(ui,/\(k=>\(\{competences:k,liste_competences:ficheListeCompetences\(c,k\?\.armes\)\}\)\)\(ficheCompetences\(c\)\)/);
 assert.match(ui,/MercenairesCombatStyle\.createCombatStyleRules\(\{reference:game\.referenceData,engine:combatEngine\(\)/);
 assert.match(read("prototype-web/index.html"),/<script src="\/core\/combat-style\.js"><\/script>/);
 const fiche=JSON.parse(read("data/reference/fiche-complete.json"));

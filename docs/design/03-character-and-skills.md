@@ -127,7 +127,7 @@ arme+cat. » Les règles ne changent pas : la catégorie et l'arme restent deux 
 Une arme jamais pratiquée montre **1** (arme 1 + catégorie 0 : doc 02, « Compétences non pratiquées », Idan,
 2026-11-23) ; une perte d'XP ne fait pas descendre une compétence sous 1 (doc 08).
 
-## Fiche : onglet Compétences, le style de combat (Idan, 2026-12-20, en cours)
+## Fiche : onglet Compétences, le style de combat (Idan, 2026-12-20)
 
 « L'objectif ici va être de pouvoir déterminer en un clin d'œil, comment on l'équipe, quels sont ses points forts et ses
 points faibles, le positionner par rapport aux autres, voir là où il doit progresser. » Beaucoup de tiroirs. Les
@@ -141,8 +141,8 @@ qui découle du style.
   titre ne changent pas.
 - **Trois branches** : **Magicien**, **Tireur**, **Guerrier**. Le Guerrier : léger, sans mot (intermédiaire) ou lourd ;
   à deux armes, à deux mains, au bouclier, ou à une main (« il peut avec certaines armes taper à deux mains ou à une »).
-  Une armure qu'il ne sait pas porter ne compte pas, et la fiche n'en dit rien ici (« On verra après pour un onglet
-  conseil »).
+  Une armure qu'il ne sait pas porter ne compte pas, et la fiche n'en dit rien ici : les conseils iront dans une case de
+  l'écran (« C'est pas un onglet conseil, ça va être une case / partie de l'écran »).
 
 ### La branche Magie
 
@@ -204,6 +204,59 @@ qui découle du style.
   à chaque tour ; 20,9 avec sa meilleure autre arme) : à deux armes, sa Dextérité baisse à chaque tir (Combat à deux
   armes), et une Action rapide ne recharge qu'une arme par tour (doc armes-a-feu-recharge-et-double-pistolet-v1). Seul,
   le pistolet tient : chez les 9 tireurs dont c'est la meilleure arme, il bat leur arme suivante 5 fois sur 9.
+- **L'armure** (« On garde la discrétion ») : la mesure du mage, adaptée au tir : parmi les armures qu'il sait porter,
+  celle qui donne le plus de dégâts faits pour les dégâts pris, face aux ennemis de tir normal à élite. Avec la
+  Discrétion (doc 04, « Discrétion et camouflage ») : tant qu'il est caché, il ne prend rien et ses tirs sont des
+  frappes dans le dos ; au début de chaque tour, 5 ennemis (un camp au niveau 1) tentent de le repérer, à la mi-portée
+  de son arme, sur un combat de 15 tours (la durée mesurée) ; l'armure retire sa Discrétion comme son Esquive. Ni « Se
+  cacher » ni les bonus de case.
+- **Mesure** (2026-12-20 ; 120 tireurs du générateur) : l'armure ne lui retire presque rien au tir (−6 % en plates), les
+  plates lui évitent environ 27 % des dégâts, les armures légères et intermédiaires presque rien. Avec ses ports (84
+  tireurs sur 120 n'en ont aucun) : sans armure 103, plates 9, brigandine 7, gambison 1. Les recrues (Discrétion 20 à
+  40, Perception des ennemis 61 en médiane) sont repérées dès le premier tour ; vers 100 de Discrétion, rester caché
+  vaut plus que les plates (caché 73 % des tours sans armure, 18 % en plates) : sans armure.
+
+### La branche Guerrier
+
+- **Son style d'abord** (« Le style de combat. Il déterminera l'arme et pas l'inverse » ; « Oui, A ») : sa valeur de
+  style la plus haute, celle que montre la fiche : Combat à deux armes, Combat à deux mains, Combat à une main,
+  Boucliers.
+- **Mesure** (2026-12-20 ; 150 guerriers du générateur) : par la valeur de style, deux armes 64, deux mains 47, bouclier
+  34, une main 5. Par les dégâts faits pour les dégâts pris (chaque style avec sa meilleure arme, sans armure, contre
+  les vrais ennemis de mêlée normal à élite), seulement le bouclier (71) et les deux mains (79) : le bouclier divise
+  presque par deux les coups reçus, les deux mains frappent le plus fort, deux armes ne gagnent presque rien (la
+  Dextérité baisse à deux armes) et une main n'apporte que +0,2 × sa valeur en Esquive. À regarder plus tard :
+  l'équilibre de deux armes et d'une main.
+- **Son arme** (« Valider les armes ») : la meilleure valeur de la fiche (arme + catégorie) parmi les armes que son
+  style permet. Deux mains : une arme à deux mains ou « au choix » ; une main : une arme à une main ou « au choix »
+  tenue d'une main ; bouclier : la meilleure arme à une main et son meilleur bouclier (écu, rondache, pavois ; bouclier
+  + Boucliers) ; deux armes : la meilleure arme à une main, et en main secondaire sa meilleure arme légère pratiquée
+  (malus de vitesse de base de 8 au plus), sinon la dague, la règle de l'équipement de départ (doc 05, « Main secondaire
+  »).
+- **Son armure** : la mesure du tireur, au contact : parmi les armures qu'il sait porter, celle qui donne le plus de
+  dégâts faits pour les dégâts pris, avec son style et son arme, contre les vrais ennemis de mêlée normal à élite (le
+  bouclier bloque, le saï pare).
+- **Ce qu'on lit** : **Guerrier léger** (sans armure ou en armure légère : « J'avais même pas envisagé le sans armure !
+  On va les mettre dans les légers »), **Guerrier** (intermédiaire), **Guerrier lourd**, puis son style : à deux armes,
+  à deux mains, au bouclier, à une main.
+- **Mesure** (2026-12-20 ; 150 guerriers du générateur) : 7 recrues de mêlée sur 10 n'ont aucun port d'armure (400
+  recrues : 285 sans port, 40 léger, 35 intermédiaire, 40 lourd ; seule l'origine Soldat / Guerrier / Combattant en
+  donne souvent) ; armure retenue : sans armure 118, plates 15, brigandine 14, cuir 3. L'armure ne lui retire presque
+  rien en attaque (−1 %) ; les plates lui évitent environ 9 % des dégâts (deux mains, Esquive 64 : 48,7 sans armure,
+  44,2 en plates), l'armure légère rien (49,2 en cuir). À regarder plus tard, avec l'arc et deux armes : l'armure légère
+  sert à peu de chose, chez les mages, les tireurs et les guerriers.
+
+### Ce qui est codé
+
+- **L'équilibrage, plus tard** (Idan, 2026-12-20) : l'arc, « flèches magiques et enflammées » (doc 90) ; deux armes :
+  « quand les armes magiques et les cristaux d'armes seront là, ça compensera je pense » ; une main : « c'est un peu
+  logique cela dit ! ».
+- **Le calcul** : game-core/combat-style.js (module pur ; le domaine de la naissance, chooseDomain, exporté par le
+  générateur), refait à chaque fiche ; constantes fiche.style.* (formula-constants.json) ; textes :
+  character-sheet-copy.json, competences ; les tireurs prennent le nom de leur arme (mercenary-titles.json, armes) ;
+  deux armes pareilles : tavern-dialogue.json (« Deux bâtons courts »). Sur la fiche (« Code le calcul et intègre cette
+  carte dans l'onglet avec une mise en page minimaliste. On va faire tout le contenu puis le design ») : en tête de
+  l'onglet, deux cases, **Style de combat** et **Arme préférée** (bible : carte, bloc et rendu k-predilection).
 
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 

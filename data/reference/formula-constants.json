@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 497,
+  "row_count": 502,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -4008,6 +4008,46 @@
       "description": "Les biais des tags (Idan, 2026-11-22 ; doc 20 §12) : l'affinité de Cruxor Limortel, l'ancien intendant, envers chaque mercenaire : neutre (« cruxor … affinité neutre »).",
       "formule": "Tags V1",
       "valeur": 0,
+      "version": "V1"
+    },
+    {
+      "nom": "Fiche, style — armes magiques",
+      "code": "fiche.style.magic_weapon_boost",
+      "description": "Onglet Compétences, mage de contact : sa meilleure arme de mêlée, les armes magiques (bâtons, arme de son école, fouet pour l'Invocation et la Nécromancie) comptant pour 130 % (Idan, 2026-12-20 : « On peut faire arbitrairement 30% en plus pour les armes \"magiques\" »).",
+      "formule": "Fiche, onglet Compétences",
+      "valeur": 1.3,
+      "version": "V1"
+    },
+    {
+      "nom": "Fiche, style — bâton long",
+      "code": "fiche.style.long_staff_casts",
+      "description": "Onglet Compétences, mage à distance : le bâton long si sa Réserve de mana lance au moins ce nombre de sorts (coût moyen), sinon deux bâtons courts (Idan, 2026-12-20 : « Passe à 8 sorts »).",
+      "formule": "Fiche, onglet Compétences",
+      "valeur": 8,
+      "version": "V1"
+    },
+    {
+      "nom": "Fiche, style — durée d'un combat",
+      "code": "fiche.style.fight_turns",
+      "description": "Onglet Compétences, armure du tireur : la durée d'un combat en tours (mesurée au combat automatique, 2026-12-20 : 15 tours de médiane au niveau 1).",
+      "formule": "Fiche, onglet Compétences",
+      "valeur": 15,
+      "version": "V1"
+    },
+    {
+      "nom": "Fiche, style — ennemis qui cherchent",
+      "code": "fiche.style.observers",
+      "description": "Onglet Compétences, armure du tireur : les ennemis qui tentent de le repérer à chaque tour (un camp au niveau 1 : 5 ennemis de médiane).",
+      "formule": "Fiche, onglet Compétences",
+      "valeur": 5,
+      "version": "V1"
+    },
+    {
+      "nom": "Fiche, style — sort qui compte",
+      "code": "fiche.style.spell_min_chance",
+      "description": "Onglet Compétences : un sort compte s'il le réussit à plus de ce pourcentage, sans objet, et que sa Réserve le lance au moins une fois (le garde-fou des tags).",
+      "formule": "Fiche, onglet Compétences",
+      "valeur": 50,
       "version": "V1"
     }
   ]

@@ -746,7 +746,9 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   qui recouvrira le contenu en dessous » ; « Le tiroir descend jusqu'en bas du parchemin ») : sous la bande, la barre du
   kit ; le bouton (« Détails », « Fermer ») la fait descendre et découvre le tiroir, sur le même parchemin que la page,
   qui recouvre ce qu'il y a dessous jusqu'en bas ; ouvert, la barre passe sous le cadre de la fiche, et remonte à la
-  fermeture (Idan, 2026-12-08). Fermé par défaut ; il reste ouvert ou fermé d'une fiche à l'autre.
+  fermeture (Idan, 2026-12-08). Fermé par défaut ; il reste ouvert ou fermé d'une fiche à l'autre. Avec le cadre
+  provisoire (une culture sans `Fiche_complete.png`), le contenu est coupé au bord de la carte, comme avec un vrai cadre
+  (Idan, 2026-12-20 : « La barre descend trop bas au lieu de disparaître »).
 - **Le contenu du tiroir** (Idan, 2026-12-07 ; maquette v6 validée ; intégré le 2026-12-08 d'après la mise en page de
   Chatty : « C'est bien, non ? »). « On ne donne pas de formules, on explique éventuellement en quoi ça aide. Ou alors, on
   donne un résultat » ; « réfléchis à ce qu'un joueur veut voir et comprendre » ; phrases courtes (« C'est long pour
@@ -807,6 +809,8 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
   - **La moyenne des autres** (les autres membres au-dessus de 1) n'est pas dessinée (« On vire totalement les
     pointillés. Pas assez lisibles. On mettra l'info ailleurs, à droite ») : on la lit dans la bulle.
   - Au survol d'une icône, une bulle : son nom, sa maîtrise, la moyenne des autres, ses opposées (« Aucun sort connu. »).
+    Sur les côtés de la roue, la bulle s'ouvre vers l'intérieur, sans sortir du parchemin (Idan, 2026-12-20 : celle de
+    Vie était coupée à gauche).
   - Au centre, **le disque des sorts multi-écoles** (l'image d'Idan), entouré d'un métal clair, presque blanc, texturé
     (« je veux pas quelque chose d'uni »).
   - **Une école se choisit** (pour la partie de droite) : les écoles connues, leurs jauges et le disque se cliquent ; une
@@ -832,7 +836,8 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     ce côté ; un clic fait défiler d'un sort.
   - **La carte du sort** (« La partie sort passera notre roue et un panneau de détail arrivera de la droite ») : la liste
     glisse sur la roue, la carte arrive de la droite dans le cadre capitaine, la ligne du sort ouvert est surlignée ; la
-    flèche à gauche de la carte la referme. Sur la carte : la grande image, le nom, les types et l'action (rapide ou
+    flèche à gauche de la carte la referme, entière, par-dessus la liste ; pas d'ombre portée entre la liste et la carte
+    (Idan, 2026-12-20). Sur la carte : la grande image, le nom, les types et l'action (rapide ou
     principale), le niveau et la barre d'XP vers le suivant, les chiffres que la description ne cite pas, la description
     avec ses valeurs pour lui en rouge italique ; en bas, sous le séparateur de la fiche au survol, « Ils maîtrisent
     également ce sort : » et les portraits des autres de la compagnie qui le connaissent, du plus haut niveau (plus de

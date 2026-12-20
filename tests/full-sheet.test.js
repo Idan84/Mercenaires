@@ -21,7 +21,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
   ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Camp","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal",
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal","k-predilection",
   "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
@@ -152,6 +152,10 @@ assert.match(read("prototype-web/vendor/mustache.LICENSE.txt"),/The MIT License/
 assert.match(read("prototype-web/reference-data.js"),/ficheComplete: "fiche-complete\.json"/);
 assert.equal(JSON.parse(read("data/reference/culture-media.json")).fichiers.ficheComplete,"Fiche_complete.png");
 const ui=read("prototype-web/full-sheet-ui.js");
+// Sans le masque du cadre de la culture (cadre provisoire) : le contenu coupé au bord de la carte (Idan, 2026-12-20 : le
+// tiroir Magie ouvert dépassait sous le cadre).
+assert.match(ui,/const C=G\.carte,coupe=`clip-path:inset\(\$\{C\.y-V\.y\}px /);
+assert.match(ui,/<div class="fc-sous-cadre" style="\$\{masque\?`-webkit-mask-image:url\('\$\{masque\}'\);mask-image:url\('\$\{masque\}'\)`:coupe\}">/);
 assert.match(ui,/cultureMediaUrl\(c\.culture,"ficheComplete"\)/);
 // Un cuir clair (les Grandes cités) : le nom en or et le titre à l'encre dans la première ligne, comme la fiche au survol.
 assert.match(ui,/cuir_clair:\(ref\.cultureKits\?\.rows\|\|\[\]\)\.find\(r=>r\.culture===c\.culture\)\?\.fiche\?\.nom==="or"/);
@@ -477,6 +481,9 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.match(read("scripts/build-fiche-complete.js"),/"kit\/metal-brosse\.webp":"assets\/hud\/metal-brosse\.webp"/);
   assert.match(read("scripts/build-fiche-complete.js"),/\(url\\\(\\s\*\["'\]\?\|src="\|href="\)/);
   assert.equal(roueEc.ecoles[0].axe,-90,"la première, vers le haut");
+  // Sa bulle s'ouvre vers l'intérieur de la roue (Idan, 2026-12-20 : celle de Vie était coupée à gauche) : le côté de chaque
+  // icône (cote), et une classe par côté dans le rendu.
+  assert.deepEqual(roueEc.ecoles.map(e=>e.cote),["milieu","droite","droite","droite","droite","gauche","gauche","gauche","gauche"]);
   // L'aura de l'école choisie : du centre de l'étoile un peu au-delà des icônes. L'icône du haut, grossie, reste dans le bloc.
   assert.ok(G.aura>0);
   {
@@ -515,6 +522,9 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.match(roueHtml,/href="assets\/fiche\/magie\/aura-vie\.webp"/);
   assert.match(roueHtml,/src="assets\/fiche\/magie\/multi-ecoles-orbe\.webp" alt="Sorts multi-écoles"/);
   assert.match(roueHtml,/Moyenne des autres : 40/);
+  assert.match(roueHtml,/class="ec ec--vie ec--gauche"/);
+  assert.match(data.rendus["m-roue"].css,/\.ec--gauche \.ec-bulle\{left:-40px;transform:none\}/);
+  assert.match(data.rendus["m-roue"].css,/\.ec--droite \.ec-bulle\{left:auto;right:-40px;transform:none\}/);
 }
 // Le grimoire (Idan, 2026-12-08 : « un grimoire par école… qui s'affiche au clic. Par défaut l'école avec le plus de
 // sorts » ; « Une première ligne avec École de… ») : le titre de chaque école (doc 12) ; ses sorts dans l'ordre du
@@ -595,6 +605,9 @@ assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById
   assert.match(css,/\.so-choix:checked\+\.c-carte\{visibility:visible;opacity:1;transform:none;/);
   assert.match(css,/\.so-choix:not\(#so-aucun\):checked~\.volet\{transform:translateX\(calc\(-1 \* var\(--decale\)\)\)/);
   assert.match(css,/\.grimoires\{position:absolute;inset:0;--icone:120px;--decale:730px\}/);
+  // La carte au-dessus de la liste (sa flèche de retour n'est plus coupée), sans ombre portée entre les deux (Idan, 2026-12-20).
+  assert.match(css,/\.c-carte\{[^}]*pointer-events:auto;z-index:1;/);
+  assert.doesNotMatch(css,/~\.volet\{[^}]*box-shadow/);
   assert.match(css,/\.gr-liste\{flex:none;height:calc\(3 \* \(var\(--icone\) \+ 12px\)\);overflow-y:auto;scrollbar-width:none;/);
   assert.match(css,/\.gr-liste::-webkit-scrollbar\{display:none\}/);
   assert.match(css,/\.gr-zone\[data-plus-haut\] \.defile--haut,\.gr-zone\[data-plus-bas\] \.defile--bas\{visibility:visible;opacity:1;/);

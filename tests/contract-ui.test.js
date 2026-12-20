@@ -112,6 +112,8 @@ assert.match(board, /<span class="board-notice-pins" aria-hidden="true"><i><\/i>
 for (const wax of ["rouge", "noire", "bleue"]) assert.ok(fs.existsSync(path.join(root, "prototype-web/assets/taverne/cire-" + wax + ".webp")), "la cire " + wax);
 // La matière du panneau (Jean-Mi, détourée par scripts/key-green-sheet.js) : chaque fichier existe et le CSS s'en sert.
 const boardCss = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");
+// Le titre positionné, sinon Chrome peint la gravure masquée par-dessus (Idan, 2026-12-20 : titres invisibles).
+assert.match(boardCss, /\.board-notice-title\{position:relative;display:grid;/);
 // (La flèche de fer n'est plus utilisée : le panneau, Recruter et l'escouade ont la flèche du kit ; Idan, 2026-11-26.)
 for (const file of ["clou-1", "clou-2", "clou-3", "punaise-1", "punaise-2", "punaise-3", "lambeau-1", "lambeau-2", "lambeau-3"]) {
   assert.ok(fs.existsSync(path.join(root, "prototype-web/assets/taverne/" + file + ".webp")), file);

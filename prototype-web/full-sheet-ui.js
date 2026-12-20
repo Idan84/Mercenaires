@@ -112,8 +112,41 @@ function ficheFaits(c){
     magie:ficheMagie(c),
     evolution:ficheEvolution(c),
     contrat:ficheContrat(c),
-    camp:ficheCamp(c)
+    camp:ficheCamp(c),
+    competences:ficheCompetences(c)
   };
+}
+
+// L'onglet Compétences, son style de combat (Idan, 2026-12-20 ; doc 03, « Fiche : onglet Compétences, le style de
+// combat ») : sa nature, pas son équipement, recalculée à chaque fiche (game-core/combat-style.js). Ce qu'on lit : un mage,
+// le nom de son école ; un tireur, le nom de son arme (mercenary-titles.json, armes) ; un mage ou un tireur en armure, la
+// suite « en armure lourde » ; un guerrier, « Guerrier léger » (sans armure aussi), « Guerrier » ou « Guerrier lourd » et son
+// style. Son arme préférée : une arme, deux armes pareilles (« Deux bâtons courts », tavern-dialogue.json), ou deux
+// différentes (« Pic de guerre et Sai »). Textes : character-sheet-copy.json, competences.
+function ficheStyleRules(){
+  if(game.combatStyleRules) return game.combatStyleRules;
+  if(typeof MercenairesCombatStyle==="undefined"||typeof MercenairesArmorPorts==="undefined"||!game.generator?.chooseDomain) return null;
+  const magic=typeof magicRules==="function"?magicRules():null,profile=typeof profileRules==="function"?profileRules():null;
+  const missions=typeof missionRules==="function"?missionRules():null;
+  if(!magic||!profile||!missions) return null;
+  return game.combatStyleRules=MercenairesCombatStyle.createCombatStyleRules({reference:game.referenceData,engine:combatEngine(),
+    magic,profile,missions,ports:MercenairesArmorPorts.createArmorPorts(game.referenceData),chooseDomain:game.generator.chooseDomain});
+}
+function ficheCompetences(c){
+  const ref=game.referenceData||{},copy=ref.characterSheetCopy?.competences,rules=ficheStyleRules();
+  if(!copy||!rules) return null;
+  const s=rules.styleOf(c);
+  if(!s) return null;
+  const suite=copy.armures?.[s.armure?.type]||"";
+  const titleOf=weapon=>ref.mercenaryTitles?.armes?.[weapon]?.titre?.m||weapon||"";
+  const style=s.branche==="magie"?[copy.ecoles?.[s.ecole]||s.ecole||"",suite]
+    :s.branche==="tir"?[titleOf(s.arme[0]),suite]
+    :[copy.guerrier?.[s.armure?.type]||"",copy.styles?.[s.style]||""];
+  const deux=nom=>(ref.tavernDialogue?.weapons||[]).find(w=>w.nom===nom)?.deux||"";
+  const majuscule=t=>t?t.charAt(0).toLocaleUpperCase("fr")+t.slice(1):"";
+  const arme=s.arme.length===2&&s.arme[0]===s.arme[1]?majuscule(deux(s.arme[0]))||s.arme[0]
+    :s.arme.length===2?String(copy.paire||"{a} et {b}").replace("{a}",s.arme[0]).replace("{b}",s.arme[1]):s.arme[0]||"";
+  return {branche:s.branche,style:style.filter(Boolean).join(" "),arme,armure:s.armure?.nom||""};
 }
 
 // L'onglet Évolution (Idan, 2026-12-09 : « On divise l'écran en deux. D'un côté un encart avec la stat qui a évolué sur la
@@ -844,8 +877,11 @@ function ficheDessiner(c,data,box,dialog){
   const classique=$("dialog-content"),pont=FICHE_PONTS[FICHE.onglet]&&game.sheetTab===FICHE_PONTS[FICHE.onglet];
   if(classique&&box.contains(classique)) dialog.insertBefore(classique,box);
   const zp=G.zones.contenu,placePont={x:zp.x+FICHE_PONT_PLACE.x,y:zp.y+FICHE_PONT_PLACE.y,w:FICHE_PONT_PLACE.w,h:FICHE_PONT_PLACE.h};
+  // Sans le masque du cadre de la culture (cadre provisoire, ou masque pas encore prêt) : le contenu est coupé au bord de la
+  // carte, et les barres du cadre passent par-dessus (Idan, 2026-12-20 : le tiroir Magie ouvert dépassait sous le cadre).
+  const C=G.carte,coupe=`clip-path:inset(${C.y-V.y}px ${V.x+V.w-C.x-C.w}px ${V.y+V.h-C.y-C.h}px ${C.x-V.x}px)`;
   box.innerHTML=`<div class="fc-scene"><div class="fc-vue" style="left:${V.x}px;top:${V.y}px;width:${V.w}px;height:${V.h}px">
-    <div class="fc-sous-cadre"${masque?` style="-webkit-mask-image:url('${masque}');mask-image:url('${masque}')"`:""}>
+    <div class="fc-sous-cadre" style="${masque?`-webkit-mask-image:url('${masque}');mask-image:url('${masque}')`:coupe}">
       ${fond("fc-carte",G.carte)}${fond("fc-papier",G.fonds.gauche)}${fond("fc-papier",G.fonds.contenu)}
       ${fond("fc-cuir",G.fonds.barre,ficheCuir(c.culture,G.fonds.barre.h))}
       ${portrait("fc-carre",G.carre.dessin,image("portrait"))}${FICHE.volet?fond("fc-papier fc-volet",G.pied.dessin):portrait("fc-pied",G.pied.dessin,image("full"))}

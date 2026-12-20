@@ -1954,6 +1954,9 @@
     return {
       createMercenary,
       createCaptain,
+      // Le domaine comme à la naissance (doc 02), refait sur ses valeurs du jour par l'onglet Compétences de la fiche
+      // (game-core/combat-style.js ; Idan, 2026-12-20).
+      chooseDomain,
       salaryDemand,
       recalculateReputation,
       createInitialSquad,

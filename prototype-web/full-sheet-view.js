@@ -205,6 +205,8 @@ const ROUE={w:640,h:580,cx:320,cy:290,r:172,ecart:12};
 // La roue des rangs du tiroir (Idan, 2026-12-08, la mise en page de Chatty) : dans le panneau de gauche (sa hauteur :
 // panneau), un peu plus grande, ses étiquettes plus loin.
 const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,ecartV:18,panneau:664};
+// Les roues de l'onglet Camp (Idan, 2026-12-20) : les compétences de camp, les métiers de l'Artisanat.
+const ROUE_CAMP={w:640,h:600,cx:320,cy:310,r:190,ecart:18,ecartV:22,panneau:750};
 function ficheRoue(axes,geo=ROUE){
   const n=axes.length;
   if(!n) return null;
@@ -217,6 +219,10 @@ function ficheRoue(axes,geo=ROUE){
     anneaux:[25,50,75,100].map(v=>({points:poly(axes.map(()=>v)),bord:v===100})),
     rayons:axes.map((a,i)=>{ const [x,y]=xy(pt(i,100));return {x,y}; }),
     lui:poly(axes.map(a=>a.valeur)),moy:poly(axes.map(a=>a.moy)),med:poly(axes.map(a=>a.med)),
+    // L'écart des autres (onglet Camp, Idan, 2026-12-20 : « les stats des autres (moyenne, max, min...) ») : leur min, leur
+    // max, et la bande entre les deux (un chemin à deux tours, rempli en evenodd).
+    min:poly(axes.map(a=>a.min)),max:poly(axes.map(a=>a.max)),
+    bande:(([mn,mx])=>mn&&mx?`M${mx.replace(/ /g," L")} Z M${mn.replace(/ /g," L")} Z`:"")([poly(axes.map(a=>a.min)),poly(axes.map(a=>a.max))]),
     points:axes.map((a,i)=>{ const [x,y]=xy(pt(i,a.valeur));return {x,y,cle:a.cle}; }),
     // Les étiquettes du haut et du bas un peu plus loin (ecartV ; Idan, 2026-12-08 : « écarter un peu plus vers le haut et
     // vers le bas les légendes »).
@@ -416,6 +422,6 @@ function ficheCamembert(parts,{r=100}={}){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

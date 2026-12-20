@@ -945,4 +945,23 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
     assert.ok(copie.camp.entrainement.batiments[r.code],"le nom du bâtiment d'entraînement "+r.code);
 }
 
+// L'onglet Camp (Idan, 2026-12-20 : « Une roue pour les compétences de camp. Une roue pour l'artisanat. […] Dans la roue,
+// on met aussi les stats des autres (moyenne, max, min...) ») : ses valeurs face aux autres (ficheComparer : sans ceux à 1 ou
+// moins), la bande du min au max des autres (un chemin à deux tours), le cuir de sa culture, le conseil de l'intendant.
+{
+  const V=require("../prototype-web/full-sheet-view.js");
+  const axes=[{cle:"a",nom:"A",valeur:50,moy:40,min:10,max:80},{cle:"b",nom:"B",valeur:70,moy:30,min:5,max:60},{cle:"c",nom:"C",valeur:20,moy:20,min:3,max:90}];
+  const r=V.ficheRoue(axes,V.ROUE_CAMP);
+  assert.equal(r.vb,"0 0 640 600");
+  assert.match(r.bande,/^M[\d.,]+ L[\d.,]+ L[\d.,]+ Z M[\d.,]+ L[\d.,]+ L[\d.,]+ Z$/);
+  assert.ok(r.min&&r.max);
+  assert.equal(V.ficheRoue(axes.map((a,i)=>i?a:{...a,min:null}),V.ROUE_CAMP).bande,"","sans les autres sur un axe : pas de bande");
+  assert.equal(V.ficheRoue([{cle:"a",nom:"A",valeur:50,moy:40,med:45}]).bande,"","l'onglet Magie : rien ne change");
+  assert.match(ui,/camp:ficheCamp\(c\)/);
+  assert.match(ui,/competences:roue\(camp\.map\(n=>axe\("camp",n\)\)\),/);
+  assert.match(ui,/artisanat:\{valeur:Math\.round\(val\(c,"camp","Artisanat"\)\),\.\.\.roue\(metiers\.map\(n=>axe\("craft",n\)\)\)\},/);
+  assert.match(ui,/FICHE_VIEW\.ficheComparer\(v,autres\.map\(m=>val\(m,group,nom\)\)\)/);
+  assert.match(ui,/cuir:ficheCuir\(c\.culture,FICHE_VIEW\.ROUE_CAMP\.panneau\),/);
+}
+
 console.log("Fiche complète d'après la bible — OK");

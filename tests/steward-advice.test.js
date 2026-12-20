@@ -53,7 +53,8 @@ assert.equal(Advice.bestAdvice([{key:"x",own:[1],others:[],texte:"t"}]).texte,"t
 // Palais) ; les choix du menu Discuter.
 assert.match(read("prototype-web/index.html"),/<script src="\/core\/steward\.js"><\/script>\n  <script src="\/core\/steward-advice\.js"><\/script>/);
 const ui=read("prototype-web/full-sheet-ui.js");
-assert.match(ui,/camp:\{conseil:ficheConseilCamp\(c\)\}/);
+assert.match(ui,/camp:ficheCamp\(c\)/);
+assert.match(ui,/conseil:ficheConseilCamp\(c\)/);
 assert.match(ui,/if\(!copy\|\|!intendant\|\|intendant===c\|\|c\.id===company\.captainId\|\|typeof MercenairesStewardAdvice==="undefined"\) return null;/);
 assert.match(ui,/:m=>\[s\(m\),t\(m\),v\("Charisme"\)\(m\)\];/,"un maître : ses salles, sa Transmission, son Charisme");
 assert.match(ui,/ajoute\(x\.cle,m=>\[v\("Charisme"\)\(m\),100\*\(Number\(r\?\.reputationLevel\?\.\(m\)\)\|\|1\)\/max\],copy\.palace\)/);

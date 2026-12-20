@@ -65,7 +65,8 @@ assert.match(ui,/const best=MercenairesStewardAdvice\.bestAdvice\(choix\);/);
 const conseil=JSON.parse(read("data/reference/character-sheet-copy.json")).camp.conseil;
 assert.equal(conseil.titre,"Conseil {de_intendant}");
 // « de » élidé devant une voyelle ou un h (« Conseil d’Eluniel », « Conseil de Krogar »).
-const de=new Function(ui.match(/const ficheDe=[^\n]+/)[0]+"return ficheDe;")();
+const de=require("../prototype-web/full-sheet-view.js").ficheDe;
+assert.match(ui,/de_intendant:FICHE_VIEW\.ficheDe\(/);
 assert.equal(de("Krogar"),"de Krogar");
 assert.equal(de("Eluniel"),"d’Eluniel");
 assert.equal(de("Éowyn"),"d’Éowyn");

@@ -776,13 +776,14 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     armure « Réduit la gêne de son armure. » ; Réserve de mana « Permet de lancer plus de sorts. » ; Volonté « Récupère son
     mana plus vite et renforce ses sorts mentaux. » (Peur, Choc psychique, Brouillage mental) ; Charisme « Prolonge ses
     invocations et renforce ses morts relevés. ».
-  - **Conseils de** (le prénom de l'intendant), sur une ligne ; un prénom trop long pour la ligne : « Conseils » seul. À
-    droite du tableau, dans un cadre capitaine pour qu'ils ressortent, sans fond (« Cadre capitaine veut pas dire fond de
-    couleur »), aéré : le titre de chaque conseil en gras (« Point faible : charisme »), de l'air entre les conseils ; trop
-    plein, l'encart rapetisse un peu pour tenir : **pas d'intendant, pas de conseils** (comme les tags) ; **aucun sort
-    connu, pas de conseil** (sinon on dirait à un guerrier d'ôter son armure). Recalculés pour chaque mercenaire à partir
-    des données (objets, salles, armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles
-    de phrases sont dans la bible. Phrases courtes, un résultat quand il y en a un :
+  - **Conseils de** (le prénom de l'intendant ; « Conseils d’Elrion » devant une voyelle), sur une ligne ; un prénom
+    trop long pour la ligne : « Conseils » seul. À droite du tableau, dans un cadre capitaine pour qu'ils ressortent,
+    sans fond (« Cadre capitaine veut pas dire fond de couleur »), aéré : le titre de chaque conseil en gras (« Point
+    faible : charisme »), de l'air entre les conseils ; trop plein, l'encart rapetisse un peu pour tenir : **pas
+    d'intendant, pas de conseils** (comme les tags) ; **aucun sort connu, pas de conseil** (sinon on dirait à un
+    guerrier d'ôter son armure). Recalculés pour chaque mercenaire à partir des données (objets, salles, armures,
+    qualités) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles de phrases sont dans la bible.
+    Phrases courtes, un résultat quand il y en a un :
     - En armure, si une pièce gêne encore : « Sans cotte de mailles : +30 en réussite, protection réduite. » (la pièce qui
       gêne le plus ; le gain recalculé avec sa compétence) ; « Correcte : −25 au lieu de −30. » (la qualité juste
       au-dessus ; un casque : le tier au-dessus) ; « À 60 en Magie en armure, la gêne disparaît. ».

@@ -708,7 +708,7 @@ dressage », « À la Cabane »…), le survol ce que devient son activité. Seu
 
 « Une petite case qui serait le conseil de notre intendant qui dirait, Marcel, son meilleur fit, c'est ça. » Sur la fiche
 complète (onglet Camp), une phrase, sans chiffre (« Il ferait un bon Doctore suffit ») : « Conseil de Marcel —
-Celandor ferait un bon Doctore. »
+Celandor ferait un bon Doctore. » (« d’ » devant une voyelle : « Conseil d’Elrion ».)
 
 - **Parmi quoi** : ce qu'on peut lui proposer aujourd'hui, les choix du menu Discuter : les **postes libres** (lieutenant
   compris), les **corvées** où il reste une place (Cabane, Guilde, Palais), les **apprentissages** (un sort, le

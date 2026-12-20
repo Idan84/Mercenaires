@@ -548,7 +548,7 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
   }
   const conseilArmure=Object.keys(armure).length?armure:null;
   if(!conseilArmure&&!point) return null;
-  return {intendant:prenom,armure:conseilArmure,point,deux:Boolean(conseilArmure&&point)};
+  return {intendant:prenom,de_intendant:FICHE_VIEW.ficheDe(prenom),armure:conseilArmure,point,deux:Boolean(conseilArmure&&point)};
 }
 
 // ---- La pastille d'état ----
@@ -609,8 +609,6 @@ function ficheCamp(c){
 // une fonction / corvée ») ; un maître : les salles construites de son bâtiment (une valeur, leur moyenne), sa Transmission
 // du savoir et son Charisme. Comme les conseils de l'onglet Magie : seulement avec un intendant nommé ; ni pour l'intendant
 // lui-même, ni pour le capitaine. Textes : character-sheet-copy.json, camp.conseil.
-// « de » devant un prénom, élidé devant une voyelle ou un h muet (« d’Eluniel », « de Krogar »).
-const ficheDe=nom=>(/^[aeiouyàâäéèêëîïôöûùüœh]/i.test(String(nom||""))?"d’":"de ")+String(nom||"");
 const ficheValeur=(m,nom)=>{
   for(const g of [m?.stats,m?.resistances,m?.skills?.martial,m?.skills?.magic,m?.skills?.animal,m?.skills?.camp,m?.skills?.social])
     if(g&&nom in g) return Number(g[nom])||0;
@@ -671,7 +669,7 @@ function ficheConseilCamp(c){
   const best=MercenairesStewardAdvice.bestAdvice(choix);
   if(!best) return null;
   const prenom=MercenairesRecruitDialogue.firstName(c);
-  return {titre:ficheFill(c,copy.titre,{de_intendant:ficheDe(MercenairesRecruitDialogue.firstName(intendant))}),
+  return {titre:ficheFill(c,copy.titre,{de_intendant:FICHE_VIEW.ficheDe(MercenairesRecruitDialogue.firstName(intendant))}),
     texte:ficheFill(c,best.texte,{prenom,...best.vars}),cle:best.key};
 }
 

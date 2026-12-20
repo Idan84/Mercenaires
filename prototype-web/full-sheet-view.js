@@ -208,8 +208,27 @@ const ROUE={w:640,h:580,cx:320,cy:290,r:172,ecart:12};
 // La roue des rangs du tiroir (Idan, 2026-12-08, la mise en page de Chatty) : dans le panneau de gauche (sa hauteur :
 // panneau), un peu plus grande, ses étiquettes plus loin.
 const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,ecartV:18,panneau:664};
-// Les roues de l'onglet Camp (Idan, 2026-12-20) : les compétences de camp, les métiers de l'Artisanat.
-const ROUE_CAMP={w:640,h:600,cx:320,cy:310,r:190,ecart:18,ecartV:22,panneau:750};
+// L'établi du Camp. Coordonnées dans l'illustration de 1625 × 968. Les quatre premiers
+// métiers descendent à droite, les quatre suivants remontent à gauche, dans l'ordre des axes.
+const ROUE_CAMP={w:640,h:600,cx:320,cy:310,r:190,ecart:18,ecartV:22};
+function ficheAtelier(competences,metiers){
+  function repere({nom,valeur,autres}){
+    const v=Math.round(valeur),comp=ficheComparer(v,autres);
+    // ficheComparer compte les autres seulement. Au rang, on se compte aussi, sauf à 1 ou moins.
+    const lignes=nom.split(/ (?=du savoir$|& )/);
+    return {cle:ficheSlug(nom),nom,ligne:lignes[0],suite:lignes[1],valeur:v,troisChiffres:v>=100,
+      autres:Boolean(comp),grandeCompagnie:comp?.sur>=99,
+      rang:comp?.rang??null,premier:comp?.premier??false,sur:comp?.rang?comp.sur+1:null,
+      moy:comp?.moy??null,min:comp?.min??null,max:comp?.max??null};
+  }
+  const axes=metiers.map((m,i)=>{
+    const droite=i<4;
+    return {...repere(m),gauche:!droite,x:droite?1220:404,y:372+140*(droite?i:7-i),
+      texte:droite?63:-63,ancre:droite?"start":"end"};
+  });
+  return {competences:competences.map((c,i)=>({...repere(c),x:[414,906,1412][i]})),
+    metiers:axes,roue:ficheRoue(axes,ROUE_CAMP)};
+}
 // La roue de l'onglet Compétences (Idan, 2026-12-20 : « à droite une roue avec les valeurs précises et comparées ») : à
 // droite de la liste, jusqu'à six axes (les lames longues), leurs noms d'armes sur les côtés.
 const ROUE_COMPETENCES={w:620,h:620,cx:310,cy:310,r:170,ecart:14,ecartV:18};
@@ -464,6 +483,6 @@ function ficheCamembert(parts,{r=100}={}){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ROUE_COMPETENCES,ficheRoue,ficheListeLignes,ficheAxeNom,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ROUE_COMPETENCES,ficheAtelier,ficheRoue,ficheListeLignes,ficheAxeNom,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

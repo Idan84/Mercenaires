@@ -757,16 +757,24 @@ Règle : `game-core/steward-advice.js` ; les choix et leurs valeurs : `prototype
 l'intendant. Dans la roue, on met aussi les stats des autres (moyenne, max, min...) » ; le jet 1 validé tel quel (« On
 laisse comme ca et on met en ligne ! »). Après l'onglet Contrat (bible : « Contrat et postes », puis « Camp »).
 
-- **Deux roues**, sur le cuir de sa culture, dans le cadre capitaine (comme la roue de l'onglet Magie) : à gauche les
-  trois compétences de camp (Transmission du savoir, Intendance, Médecine), à droite les 8 métiers de l'Artisanat, sa
-  valeur d'Artisanat en titre. Dans chaque roue : sa surface, la **moyenne** des autres en pointillés, la **bande du
-  min au max** des autres ; au survol d'une valeur, la moyenne, le min et le max des autres. Sans les membres à 1 ou
-  moins, comme l'onglet Magie (« ça fausse la lecture sinon »).
-- **Le conseil de l'intendant** en dessous, sur le velours rouge du kit (voir plus haut) ; pas de conseil, pas de bandeau.
+Le jet 1 (deux roues sur le cuir de sa culture) est remplacé par **l'établi de Chatty** (2026-12-20 ; Idan : « Fait
+ça propre pour que ça reste fidèle à son graphisme et que ça soit propre dans la bible et partout et corrige ses
+infobulles ») : un seul panneau peint (`assets/fiche/camp/etabli.webp`).
+
+- **En haut**, les trois compétences de camp (Transmission du savoir, Intendance, Médecine), chacune avec son objet
+  peint, sa valeur et son rang dans la compagnie.
+- **Au centre**, l'Artisanat (sa valeur en titre) et le cadran octogonal de ses 8 métiers : la valeur et le rang de
+  chacun, sa surface, la **moyenne** des autres en pointillés, leur **étendue** (du min au max) en voile. Sans les
+  membres à 1 ou moins, comme l'onglet Magie (« ça fausse la lecture sinon »).
+- **Au survol** d'une valeur, la moyenne et l'étendue des autres remplacent le rang, sur place : pas de bulle (rien que
+  le cadre puisse couper), pas d'infobulle du navigateur.
+- **La légende** (son prénom, « Moyenne des autres ») en haut, de part et d'autre du titre, pour tout le monde.
+- **Le conseil de l'intendant** en bas de l'établi (voir plus haut) ; pas de conseil, pas de ligne.
 - Plus de « Point fort au camp » ni de « Meilleur métier » (« les roues suffisent ») ; plus d'« Aujourd'hui » : la
   pastille d'état dit où il s'entraîne (§7).
 
-Rendus : bible (`a-camp`, `a-artisanat`, `a-conseil`) ; données : `prototype-web/full-sheet-ui.js` (`ficheCamp`).
+Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-conseil` sont retirées) ; données :
+`prototype-web/full-sheet-ui.js` (`ficheCamp`) et `full-sheet-view.js` (`ficheAtelier`).
 
 #### Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12)
 

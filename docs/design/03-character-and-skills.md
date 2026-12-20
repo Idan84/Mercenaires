@@ -199,6 +199,11 @@ qui découle du style.
   tour, 27,4 à l'arbalète où il n'a que 81 (l'arbalète fait 1D10, l'arc 1D6, la fronde 1D4, toutes en rafale). Par la
   valeur de la fiche : arc 52, arbalète 41, arquebuse 20, fronde 11, canon 10, pistolet 9, sarbacane 5, tromblon 2. À
   regarder plus tard : l'équilibre de l'arc et de la fronde.
+- **Le pistolet** (« Garde le pistolier ») : un seul. Deux pistolets font moins bien qu'un (2026-12-20, 150 tireurs,
+  médiane : 14,4 dégâts par tour avec un pistolet ; 9,0 avec deux sur un combat de 15 tours ; 17,0 si les deux tiraient
+  à chaque tour ; 20,9 avec sa meilleure autre arme) : à deux armes, sa Dextérité baisse à chaque tir (Combat à deux
+  armes), et une Action rapide ne recharge qu'une arme par tour (doc armes-a-feu-recharge-et-double-pistolet-v1). Seul,
+  le pistolet tient : chez les 9 tireurs dont c'est la meilleure arme, il bat leur arme suivante 5 fois sur 9.
 
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 

@@ -329,8 +329,9 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
       const g=o1==null||o2==null?null:croise(i,o1),d=o1==null||o2==null?null:croise(i,o2);
       // cote : le côté de la roue où est l'icône (gauche, droite ou haut/bas au milieu) ; sa bulle s'ouvre vers l'intérieur de
       // la roue, pour ne pas sortir du parchemin (Idan, 2026-12-20 : la bulle de Vie était coupée à gauche).
-      const [x,y]=pt(i,r+geo.icone),dx=x-cx,cote=Math.abs(dx)<geo.icone?"milieu":dx<0?"gauche":"droite";
-      const base={...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),axe:r1(angle(i)),cote,
+      // moitie : une icône du haut ouvre sa bulle vers le bas, dans la roue (vers le haut, elle passerait sous la bande).
+      const [x,y]=pt(i,r+geo.icone),dx=x-cx,cote=Math.abs(dx)<geo.icone?"milieu":dx<0?"gauche":"droite",moitie=y<cy?"haut":"bas";
+      const base={...e,opposees:(e.opposees||[]).join(" et "),left:r1(x/w*100),top:r1(y/h*100),axe:r1(angle(i)),cote,moitie,
         moyenne_txt:e.moyenne==null?"—":String(e.moyenne)};
       const bas=g&&d?coupe(...g.ligne,...d.ligne):null;
       if(!bas) return {...base,losange:"",jauge:""};

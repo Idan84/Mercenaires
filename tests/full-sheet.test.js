@@ -496,6 +496,15 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   // Sa bulle s'ouvre vers l'intérieur de la roue (Idan, 2026-12-20 : celle de Vie était coupée à gauche) : le côté de chaque
   // icône (cote), et une classe par côté dans le rendu.
   assert.deepEqual(roueEc.ecoles.map(e=>e.cote),["milieu","droite","droite","droite","droite","gauche","gauche","gauche","gauche"]);
+  // Une icône du haut ouvre sa bulle vers le bas (Idan, 2026-12-20 : la bulle de l'Eau passait sous la bande).
+  assert.deepEqual(roueEc.ecoles.map(e=>e.moitie),["haut","haut","haut","bas","bas","bas","bas","haut","haut"]);
+  assert.match(data.rendus["m-roue"].css,/\.moitie--haut \.ec-bulle\{bottom:auto;top:48px\}/);
+  assert.match(data.rendus["m-roue"].html,/class="ec ec--\{\{cle\}\} ec--\{\{cote\}\} moitie--\{\{moitie\}\}/);
+  // Les bulles de l'onglet Camp s'ouvrent vers le centre (la bulle de la Forge était coupée par le bas du panneau).
+  for(const id of ["a-camp","a-artisanat"]){
+    assert.match(data.rendus[id].html,/class="repere repere--\{\{cote\}\} moitie--\{\{moitie\}\}"/);
+    assert.match(data.rendus[id].css,/\.moitie--bas \.e-autres\{top:auto;bottom:100%;margin:0 0 8px\}/);
+  }
   // L'aura de l'école choisie : du centre de l'étoile un peu au-delà des icônes. L'icône du haut, grossie, reste dans le bloc.
   assert.ok(G.aura>0);
   {
@@ -534,7 +543,7 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.match(roueHtml,/href="assets\/fiche\/magie\/aura-vie\.webp"/);
   assert.match(roueHtml,/src="assets\/fiche\/magie\/multi-ecoles-orbe\.webp" alt="Sorts multi-écoles"/);
   assert.match(roueHtml,/Moyenne des autres : 40/);
-  assert.match(roueHtml,/class="ec ec--vie ec--gauche"/);
+  assert.match(roueHtml,/class="ec ec--vie ec--gauche moitie--haut"/);
   assert.match(data.rendus["m-roue"].css,/\.ec--gauche \.ec-bulle\{left:-40px;transform:none\}/);
   assert.match(data.rendus["m-roue"].css,/\.ec--droite \.ec-bulle\{left:auto;right:-40px;transform:none\}/);
 }

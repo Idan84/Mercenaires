@@ -233,6 +233,18 @@ qui découle du style.
   + Boucliers) ; deux armes : la meilleure arme à une main, et en main secondaire sa meilleure arme légère pratiquée
   (malus de vitesse de base de 8 au plus), sinon la dague, la règle de l'équipement de départ (doc 05, « Main secondaire
   »).
+- **Son armure** : la mesure du tireur, au contact : parmi les armures qu'il sait porter, celle qui donne le plus de
+  dégâts faits pour les dégâts pris, avec son style et son arme, contre les vrais ennemis de mêlée normal à élite (le
+  bouclier bloque, le saï pare).
+- **Ce qu'on lit** : **Guerrier léger** (sans armure ou en armure légère : « J'avais même pas envisagé le sans armure !
+  On va les mettre dans les légers »), **Guerrier** (intermédiaire), **Guerrier lourd**, puis son style : à deux armes,
+  à deux mains, au bouclier, à une main.
+- **Mesure** (2026-12-20 ; 150 guerriers du générateur) : 7 recrues de mêlée sur 10 n'ont aucun port d'armure (400
+  recrues : 285 sans port, 40 léger, 35 intermédiaire, 40 lourd ; seule l'origine Soldat / Guerrier / Combattant en
+  donne souvent) ; armure retenue : sans armure 118, plates 15, brigandine 14, cuir 3. L'armure ne lui retire presque
+  rien en attaque (−1 %) ; les plates lui évitent environ 9 % des dégâts (deux mains, Esquive 64 : 48,7 sans armure,
+  44,2 en plates), l'armure légère rien (49,2 en cuir). À regarder plus tard, avec l'arc et deux armes : l'armure légère
+  sert à peu de chose, chez les mages, les tireurs et les guerriers.
 
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 

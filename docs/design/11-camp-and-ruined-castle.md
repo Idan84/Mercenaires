@@ -751,6 +751,23 @@ Celandor ferait un bon Doctore. »
 Règle : `game-core/steward-advice.js` ; les choix et leurs valeurs : `prototype-web/full-sheet-ui.js`
 (`ficheConseilCamp`).
 
+#### L'onglet Camp de la fiche complète (Idan, 2026-12-20)
+
+« Une roue pour les compétences de camp. Une roue pour l'artisanat. et une ligne en dessous pour le conseil de
+l'intendant. Dans la roue, on met aussi les stats des autres (moyenne, max, min...) » ; le jet 1 validé tel quel (« On
+laisse comme ca et on met en ligne ! »). Après l'onglet Contrat (bible : « Contrat et postes », puis « Camp »).
+
+- **Deux roues**, sur le cuir de sa culture, dans le cadre capitaine (comme la roue de l'onglet Magie) : à gauche les
+  trois compétences de camp (Transmission du savoir, Intendance, Médecine), à droite les 8 métiers de l'Artisanat, sa
+  valeur d'Artisanat en titre. Dans chaque roue : sa surface, la **moyenne** des autres en pointillés, la **bande du
+  min au max** des autres ; au survol d'une valeur, la moyenne, le min et le max des autres. Sans les membres à 1 ou
+  moins, comme l'onglet Magie (« ça fausse la lecture sinon »).
+- **Le conseil de l'intendant** en dessous, sur le velours rouge du kit (voir plus haut) ; pas de conseil, pas de bandeau.
+- Plus de « Point fort au camp » ni de « Meilleur métier » (« les roues suffisent ») ; plus d'« Aujourd'hui » : la
+  pastille d'état dit où il s'entraîne (§7).
+
+Rendus : bible (`a-camp`, `a-artisanat`, `a-conseil`) ; données : `prototype-web/full-sheet-ui.js` (`ficheCamp`).
+
 #### Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12)
 
 « Un vieux qui […] veut juste partir à la retraite, et qui demande en permanence à être remplacé. » Données :

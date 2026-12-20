@@ -14,13 +14,14 @@ const V=require(path.join(ROOT,"prototype-web/full-sheet-view.js"));
 const data=JSON.parse(read("data/reference/fiche-complete.json"));
 const plain=x=>JSON.parse(JSON.stringify(x));
 
-// 1. Les données de la bible : les huit onglets de la barre dans l'ordre d'Idan (2026-11-29), « En bref » ouvert d'abord,
+// 1. Les données de la bible : les neuf onglets de la barre dans l'ordre d'Idan (2026-11-29 ; le Camp après le Contrat,
+// 2026-12-20), « En bref » ouvert d'abord,
 // le menu de discussion sans bouton ; chaque bloc posé a son rendu ; ses images sont celles du jeu.
 assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
-  ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Historique"]);
+  ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Camp","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal",
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal",
   "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
@@ -40,7 +41,7 @@ for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,37);
+assert.equal(images.size,38,"une de plus : le velours du conseil de l'intendant (onglet Camp)");
 // Les flèches du kit du grimoire (Idan, 2026-12-09) : ouvrir un sort, revenir, faire défiler.
 for(const k of ["gauche","droite","haut","bas"]) assert.ok(images.has(`assets/kit/fleches/${k}.webp`));
 // Au centre de la roue des écoles, le disque des sorts multi-écoles (Idan, 2026-12-08).
@@ -962,6 +963,21 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   assert.match(ui,/artisanat:\{valeur:Math\.round\(val\(c,"camp","Artisanat"\)\),\.\.\.roue\(metiers\.map\(n=>axe\("craft",n\)\)\)\},/);
   assert.match(ui,/FICHE_VIEW\.ficheComparer\(v,autres\.map\(m=>val\(m,group,nom\)\)\)/);
   assert.match(ui,/cuir:ficheCuir\(c\.culture,FICHE_VIEW\.ROUE_CAMP\.panneau\),/);
+  // Le rendu (bible, 2026-12-20, jet 1 validé : « On laisse comme ca et on met en ligne ! ») : deux roues sur le cuir de sa
+  // culture dans le cadre capitaine, le conseil sur le velours ; la bande, la moyenne, sa surface ; les images du kit.
+  assert.deepEqual(data.blocs.filter(b=>b.onglet==="camp").map(b=>[b.id,b.zone,b.x,b.y,b.w,b.h]).sort(),
+    [["a-artisanat","contenu",740,150,820,750],["a-camp","contenu",24,150,700,750],["a-conseil","contenu",24,914,1536,150]]);
+  for(const id of ["a-camp","a-artisanat"]){
+    const r=data.rendus[id];
+    for(const cls of ["bande","moy","lui","anneau","rayon","point","repere"]) assert.match(r.html,new RegExp(`class="${cls}`),id+" : "+cls);
+    assert.match(r.html,/<i class="fond" style="\{\{cuir\}\}"><\/i>/);
+    assert.match(r.css,/border-image:url\("assets\/kit\/boutons\/bouton-cadre\.webp"\)/);
+  }
+  assert.match(data.rendus["a-artisanat"].html,/\{\{artisanat\.valeur\}\}/);
+  assert.match(data.rendus["a-conseil"].html,/^\{\{#camp\.conseil\}\}.*\{\{titre\}\}.*\{\{texte\}\}.*\{\{\/camp\.conseil\}\}$/);
+  assert.match(data.rendus["a-conseil"].css,/assets\/kit\/velours\/panneau-velours\.webp/);
+  for(const id of ["a-camp","a-artisanat","a-conseil"]) for(const m of (data.rendus[id].css+data.rendus[id].html).matchAll(/assets\/[^"')\s]+\.webp/g))
+    assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",m[0])),id+" : "+m[0]);
 }
 
 console.log("Fiche complète d'après la bible — OK");

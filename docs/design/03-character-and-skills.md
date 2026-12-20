@@ -152,8 +152,8 @@ qui découle du style.
   voulu.
 - **L'école** : la plus haute parmi celles où il a au moins un sort qui compte ; à égalité, celle où il en a le plus.
 - **Un sort qui compte** : les garde-fous des tags (réussite, mana), mais « ce qui compte ici, ce ne sont pas les
-  compétence, mais le potentiel ! Nos garde fous sont bons mais attention ». Pour l'instant, la formule de la naissance et
-  les garde-fous des tags restent tels quels (« On touche pas pour l'instant, on verra en test »).
+  compétence, mais le potentiel ! Nos garde fous sont bons mais attention ». Pour l'instant, la formule de la naissance
+  et les garde-fous des tags restent tels quels (« On touche pas pour l'instant, on verra en test »).
 - **L'armure** (« Garder cette mesure ») : pour chaque armure qu'il sait porter, les sorts qu'il réussit avant de
   tomber, soit la réussite moyenne de ses sorts (avec la gêne qui reste après Magie en armure) divisée par les dégâts
   qu'il prend par attaque (toucher × blesser × dégâts, formules du combat), face aux vrais ennemis du jeu de niveau

@@ -507,6 +507,15 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.match(data.rendus["m-stats"].css,/\.repere:hover,\.repere:focus\{z-index:5\}/);
   assert.match(data.rendus["m-stats"].css,/\.repere--droite \.top3\{left:auto;right:0;transform:none\}/);
   assert.match(data.rendus["m-stats"].css,/\.moitie--bas \.top3\{top:auto;bottom:100%;margin:0 0 6px\}/);
+  // Les bulles passent devant le cadre (Idan, 2026-12-20 : « L'infobulle devrait passer devant le cadre ») : une bulle
+  // ouverte est recopiée avec ses styles calculés dans un calque au-dessus du cadre ; chaque bulle des rendus y est listée.
+  assert.match(ui,/const FICHE_BULLES="\.t-bulle,\.autres,\.e-autres,\.ec-bulle,\.top3,\.o-survol";/);
+  for(const [id,sel] of [["t-tags","t-bulle"],["t-tags","autres"],["k-liste","e-autres"],["m-roue","ec-bulle"],["m-stats","top3"],["m-stats","o-survol"]])
+    assert.ok(data.rendus[id].html.includes(`class="${sel}`),`${id} : ${sel}`);
+  assert.match(ui,/for\(const type of \["mouseover","mouseout","focusin","focusout"\]\) root\.addEventListener\(type,\(\)=>fichePorteBullesBientot\(box\)\);/);
+  assert.match(ui,/portail\.className="fc-portail";/);
+  assert.match(ui,/dst\[i\]\.style\.cssText=t\+"pointer-events:none;";/,"la souris passe à travers la copie");
+  assert.match(read("prototype-web/styles.css"),/\.fc-portail\{position:absolute;inset:0;pointer-events:none\}/);
   // L'aura de l'école choisie : du centre de l'étoile un peu au-delà des icônes. L'icône du haut, grossie, reste dans le bloc.
   assert.ok(G.aura>0);
   {

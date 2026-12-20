@@ -636,6 +636,10 @@ compétences), que cette simulation n'a pas. Escarmouche (7 PM) est très rare.
   moins grasse ; **au survol, un petit parchemin** avec les tags cachés, dans leur forme normale (Idan : « j'aurais laissé les tags
   dans la même forme que normal pour qu'on comprenne bien ») — là où la fiche se laisse survoler (la Taverne) ; au choix de
   l'escouade, la fiche suit la souris et ne se survole pas.
+- **Au survol d'un tag, sa note de l'atelier** dans une bulle (Idan, 2026-12-20 : l'ancienne infobulle n'allait pas,
+  « ni la mise en page, ni le texte ») ; sur la fiche complète, la bulle passe **devant le cadre** (Idan : « L'infobulle
+  devrait passer devant le cadre ») : recopiée au-dessus du cadre, comme toutes les bulles de la fiche
+  (full-sheet-ui.js, fichePorteBulles).
 - **Ce qu'on retire** : l'onglet de l'intendant qui tague (Cruxor, §5 à §9), l'onglet « Rôle et formation » de la fiche
   complète et tous les boutons de demande de tags.
 - **Le titre** (doc 19) reste calculé comme aujourd'hui ; il viendra plus tard des tags.

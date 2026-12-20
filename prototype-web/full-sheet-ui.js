@@ -1015,6 +1015,7 @@ function ficheDessiner(c,data,box,dialog){
     ficheRaccourcit(root);
     ficheTagsPlace(root);
     document.fonts?.ready?.then(()=>{ ficheSerre(root); ficheRaccourcit(root); ficheTagsPlace(root); }).catch(()=>{});
+    for(const type of ["mouseover","mouseout","focusin","focusout"]) root.addEventListener(type,()=>fichePorteBullesBientot(box));
   }
   ficheReflete(box);
   dialog.classList.add("fc-on");
@@ -1025,6 +1026,55 @@ function ficheDessiner(c,data,box,dialog){
   // Le clavier (flèches : fiche précédente ou suivante, Échap) : la fiche le garde quand elle se redessine.
   if(dialog.open&&!dialog.contains(document.activeElement)) box.focus({preventScroll:true});
   return true;
+}
+// Les bulles passent devant le cadre (Idan, 2026-12-20 : « L'infobulle devrait passer devant le cadre »). Les blocs sont
+// sous le cadre et dans son masque (le tiroir Magie doit passer sous la barre du bas) : une bulle ouverte est recopiée, avec
+// ses styles calculés, au même endroit dans un calque au-dessus du cadre (.fc-portail), et l'originale s'efface le temps
+// qu'elle est ouverte. Les bulles des rendus : FICHE_BULLES (une bulle dans une autre part avec elle).
+const FICHE_BULLES=".t-bulle,.autres,.e-autres,.ec-bulle,.top3,.o-survol";
+const FICHE_PORTAIL={effacees:[],prevu:false};
+function fichePorteBullesBientot(box){
+  if(FICHE_PORTAIL.prevu) return;
+  FICHE_PORTAIL.prevu=true;
+  requestAnimationFrame(()=>{ FICHE_PORTAIL.prevu=false; fichePorteBulles(box); });
+}
+function fichePorteBulles(box){
+  const vue=box?.querySelector?.(".fc-vue");
+  for(const b of FICHE_PORTAIL.effacees.splice(0)) b.style.removeProperty("visibility");
+  if(!vue) return;
+  let portail=vue.querySelector(":scope>.fc-portail");
+  const ouvertes=[];
+  for(const host of vue.querySelectorAll(".fc-bloc")) for(const b of host.shadowRoot?.querySelectorAll(FICHE_BULLES)||[])
+    if(getComputedStyle(b).display!=="none"&&b.getBoundingClientRect().width) ouvertes.push(b);
+  const bulles=ouvertes.filter(b=>!ouvertes.some(a=>a!==b&&a.contains(b)));
+  if(!bulles.length){ portail?.remove(); return; }
+  if(!portail){
+    portail=document.createElement("div");
+    portail.className="fc-portail";
+    portail.setAttribute("aria-hidden","true");
+    vue.appendChild(portail);
+  }
+  // La toile est mise à l'échelle : les positions de l'écran se ramènent à ses pixels.
+  const R=vue.getBoundingClientRect(),k=R.width/(vue.offsetWidth||R.width)||1;
+  portail.replaceChildren(...bulles.map(b=>{
+    const r=b.getBoundingClientRect(),copie=ficheCopieStyles(b);
+    copie.style.cssText+=`;position:absolute;inset:auto;margin:0;transform:none;translate:none;box-sizing:border-box;`+
+      `left:${(r.left-R.left)/k}px;top:${(r.top-R.top)/k}px;width:${r.width/k}px;height:${r.height/k}px`;
+    return copie;
+  }));
+  for(const b of bulles){ b.style.visibility="hidden"; FICHE_PORTAIL.effacees.push(b); }
+}
+// Un élément et ses enfants, avec leurs styles calculés en style en ligne (la copie ne dépend plus des règles de son bloc) ;
+// la souris passe à travers.
+function ficheCopieStyles(el){
+  const copie=el.cloneNode(true),src=[el,...el.querySelectorAll("*")],dst=[copie,...copie.querySelectorAll("*")];
+  src.forEach((s,i)=>{
+    const cs=getComputedStyle(s);
+    let t="";
+    for(const p of cs) t+=`${p}:${cs.getPropertyValue(p)};`;
+    dst[i].style.cssText=t+"pointer-events:none;";
+  });
+  return copie;
 }
 // Une liste qui défile sans barre (Idan, 2026-12-09 : « on met pas de barres de défilement comme ça » ; les flèches du kit
 // au-dessus et au-dessous de la liste, « une flèche n'apparaît que s'il reste des sorts cachés de ce côté », un clic fait

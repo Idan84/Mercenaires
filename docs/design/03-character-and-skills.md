@@ -284,6 +284,34 @@ apparaît ») : à gauche, la liste ; un clic sur une ligne ouvre sa roue à dro
   les PV et le Mouvement, qui n'ont pas d'échelle sur 100, la plus haute valeur de la compagnie. La ligne **Boucliers**
   (écu, rondache, pavois : bouclier + Boucliers) suit les catégories de corps à corps.
 
+### Les autres cases de l'onglet (Idan, 2026-12-20)
+
+« On va ajouter des cases sur cette page, on verra ensuite comment on organise ça » ; « On met tout ça en vrac pour
+l'instant, on fera du design plus tard ! » (pour l'instant : à droite de la roue, les Aptitudes puis les Conseils).
+
+- **Aptitudes** (« C'est indispensable ») : ses ports d'armure, oui ou non ; ses aptitudes (Empoisonnement des armes,
+  Vision nocturne, Vol) et ses capacités de terrain (déplacements aquatique et sylvain, respiration aquatique), au
+  survol ce qu'elles donnent ; l'**aura du capitaine**, et celle d'un **lieutenant** (« c'est une case dans la
+  partie 1 - 2 ») : ce que ses alliés à portée gagnent en Courage. Les **séquelles** y viendront plus tard.
+- **Le détail de l'équipement**, « au survol sur la roue » : avec la moyenne et l'écart des autres, sa base, ce que
+  chaque objet ajoute ou retire, le total ; la bulle s'ouvre vers le centre de la roue.
+- **Ouvrir la fiche du meilleur ou du moins bon** : « Je sais pas encore. On fera dans tous les cas des filtres et tri »
+  dans la liste de tous les mercenaires.
+- **Les actions** (apprendre un port d'armure, l'empoisonnement, la salle du capitaine) : « Non, tout part dans
+  Discuter ». Le capitaine n'a pas de bouton Discuter : sa salle se choisit aujourd'hui depuis les cartes des bâtiments.
+- **Les conseils de l'intendant** (« très bien, un peu comme Magie » ; pas d'intendant, pas de conseils) :
+  - **Armure** : « Il serait meilleur en armure lourde s'il l'apprenait. » La mesure de son style (plus haut), sur
+    toutes les armures : la meilleure, si c'est une armure qu'il ne sait pas porter, d'un autre type ; l'Académie de la
+    survie si elle est construite. Presque tous les guerriers qui ne portent pas la lourde l'ont : les plates restent la
+    seule vraie protection.
+  - **Arme** : son arme préférée, s'il ne l'a pas en main, seulement si on peut l'avoir (Intendance : le stock ;
+    Marchand : celui du jour).
+  - **Point faible** : son moins bon rang sous le milieu de la compagnie, parmi son style, la catégorie de son arme
+    préférée, l'Attaque et la Défense ; les objets qui le servent (deux au plus, seulement ceux qu'on peut avoir) et la
+    salle construite qui l'entraîne ; rien de tout cela : pas de conseil.
+- **Codé** : full-sheet-ui.js (ficheAptitudes, ficheConseilsCompetences, ficheDetailEquipement) ; combat-style.js
+  (armure.ideale) ; bible : cartes, blocs et rendus k-aptitudes et k-conseils, le rendu k-liste (la bulle).
+
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 
 - **Camp** : Transmission du savoir, Intendance, Médecine, et l'Artisanat avec ses huit métiers, du meilleur au moins

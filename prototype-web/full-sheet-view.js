@@ -212,7 +212,7 @@ const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,ecartV:18,panneau:664
 const ROUE_CAMP={w:640,h:600,cx:320,cy:310,r:190,ecart:18,ecartV:22,panneau:750};
 // La roue de l'onglet Compétences (Idan, 2026-12-20 : « à droite une roue avec les valeurs précises et comparées ») : à
 // droite de la liste, jusqu'à six axes (les lames longues), leurs noms d'armes sur les côtés.
-const ROUE_COMPETENCES={w:860,h:700,cx:430,cy:350,r:220,ecart:18,ecartV:22};
+const ROUE_COMPETENCES={w:620,h:620,cx:310,cy:310,r:170,ecart:14,ecartV:18};
 function ficheRoue(axes,geo=ROUE){
   const n=axes.length;
   if(!n) return null;
@@ -237,7 +237,8 @@ function ficheRoue(axes,geo=ROUE){
     etiquettes:axes.map((a,i)=>{
       const c=Math.cos(angle(i)),s=Math.sin(angle(i)),cote=Math.abs(c)<.3?(s<0?"haut":"bas"):c<0?"gauche":"droite";
       const k=r+geo.ecart+(cote==="haut"||cote==="bas"?Number(geo.ecartV)||0:0),x=cx+k*c,y=cy+k*s;
-      return {...a,cote,left:Math.round(x/w*1000)/10,top:Math.round(y/h*1000)/10};
+      // moitie : la moitié de la roue où tombe l'étiquette ; sa bulle s'ouvre vers le centre (l'onglet Compétences).
+      return {...a,cote,moitie:y>cy+1?"bas":"haut",left:Math.round(x/w*1000)/10,top:Math.round(y/h*1000)/10};
     })
   };
 }

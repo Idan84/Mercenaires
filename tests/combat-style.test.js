@@ -104,6 +104,24 @@ if(cm.branche==="magie"){
   assert.ok(["Bâton long","Bâton court","Épée à deux mains"].includes(cm.arme[0])||value(contactMage,cm.arme[0])>=55,cm.arme[0]);
 }
 
+// 5 bis. L'armure idéale (le conseil de l'onglet Compétences, Idan, 2026-12-20 : « Il serait meilleur en armure lourde s'il
+// l'apprenait ») : la meilleure de toutes, seulement s'il ne sait pas la porter et qu'elle est d'un autre type.
+{
+  let vus=0;
+  const recruits=Array.from({length:12},()=>recruit("melee"));
+  for(const m of recruits){
+    const s=rules.styleOf(m);
+    if(!s?.armure?.ideale) continue;
+    vus++;
+    assert.notEqual(s.armure.ideale.type,s.armure.type);
+    assert.ok(["Légère","Intermédiaire","Lourde"].includes(s.armure.ideale.type));
+    const need=["Légère","Intermédiaire","Lourde"].indexOf(s.armure.ideale.type)+1;
+    assert.ok((ports.portLevel(m)||0)<need,"une armure qu'il ne sait pas porter");
+  }
+  assert.ok(vus>0,"au moins une recrue mieux armée s'il apprenait");
+  assert.deepEqual(rules.STYLES.map(x=>x[1]),["Combat à deux armes","Combat à deux mains","Boucliers","Combat à une main"]);
+}
+
 // 6. Les textes, la fiche, la bible.
 const copy=reference.characterSheetCopy.competences;
 assert.deepEqual(Object.keys(copy.ecoles).sort(),["Eau","Feu","Foudre","Illusion","Invocation","Nécromancie","Télékinésie","Transmutation","Vie"].sort());
@@ -111,7 +129,8 @@ assert.equal(copy.ecoles.Feu,"Pyromancien");
 assert.deepEqual(copy.guerrier,{"Vêtement":"Guerrier léger","Légère":"Guerrier léger","Intermédiaire":"Guerrier","Lourde":"Guerrier lourd"});
 assert.equal(reference.tavernDialogue.weapons.find(w=>w.nom==="Bâton court").deux,"deux bâtons courts");
 const ui=read("prototype-web/full-sheet-ui.js");
-assert.match(ui,/\(k=>\(\{competences:k,liste_competences:ficheListeCompetences\(c,k\?\.armes\)\}\)\)\(ficheCompetences\(c\)\)/);
+assert.match(ui,/\(k=>\(\{competences:k,liste_competences:ficheListeCompetences\(c,k\?\.armes\),/);
+assert.match(ui,/\}\)\)\(ficheCompetences\(c\)\)/);
 assert.match(ui,/MercenairesCombatStyle\.createCombatStyleRules\(\{reference:game\.referenceData,engine:combatEngine\(\)/);
 assert.match(read("prototype-web/index.html"),/<script src="\/core\/combat-style\.js"><\/script>/);
 const fiche=JSON.parse(read("data/reference/fiche-complete.json"));

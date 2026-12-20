@@ -118,10 +118,17 @@
     }
 
     // ---- L'armure : la meilleure mesure parmi celles qu'il sait porter ----
+    // ideale : la meilleure de toutes, s'il ne sait pas la porter et qu'elle est d'un autre type (le conseil de l'onglet
+    // Compétences, Idan, 2026-12-20 : « Il serait meilleur en armure lourde s'il l'apprenait »).
     function bestArmor(c,measure){
-      const scored=wearable(c).map(a=>({armor:a,score:measure(a.nom)}));
-      const best=scored.filter(x=>Number.isFinite(x.score)).sort((a,b)=>b.score-a.score)[0]||{armor:armors.find(a=>a.type_armure==="Vêtement")};
-      return {nom:best.armor?.nom||"Vêtements",type:best.armor?.type_armure||"Vêtement"};
+      const scores=new Map(),of=a=>{ if(!scores.has(a.nom)) scores.set(a.nom,measure(a.nom));return scores.get(a.nom); };
+      const pick=list=>list.map(a=>({armor:a,score:of(a)})).filter(x=>Number.isFinite(x.score)).sort((a,b)=>b.score-a.score)[0]||null;
+      const best=pick(wearable(c))||{armor:armors.find(a=>a.type_armure==="Vêtement")};
+      const out={nom:best.armor?.nom||"Vêtements",type:best.armor?.type_armure||"Vêtement"};
+      const top=pick(armors);
+      if(top&&top.armor.type_armure!==out.type&&!wearable(c).includes(top.armor)&&!(top.score<=best.score))
+        out.ideale={nom:top.armor.nom,type:top.armor.type_armure};
+      return out;
     }
 
     // ---- Magicien ----
@@ -192,14 +199,14 @@
       return {branche:"guerrier",style,arme:[kitOf.main,kitOf.off].filter(Boolean),armure};
     }
 
-    // Son style du jour : {branche, ecole?, contact?, style?, arme: [noms], armure: {nom, type}}.
+    // Son style du jour : {branche, ecole?, contact?, style?, arme: [noms], armure: {nom, type, ideale?: {nom, type}}}.
     function styleOf(c){
       if(!c?.stats||!c?.skills) return null;
       const domain=domainOf(c);
       return domain==="magic"?mage(c):domain==="ranged"?shooter(c):fighter(c);
     }
 
-    return {styleOf,domainOf,countingSpells,opponents,constants:K};
+    return {styleOf,domainOf,countingSpells,opponents,constants:K,STYLES};
   }
 
   return {createCombatStyleRules};

@@ -21,7 +21,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
   ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Camp","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal","k-liste","k-predilection",
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal","k-aptitudes","k-conseils","k-liste","k-predilection",
   "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
@@ -988,15 +988,18 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   assert.deepEqual(["Résistance au feu","Résistance à la foudre","Protection contre le tranchant","Combat à deux armes","Boucliers","Épée longue"]
     .map(V.ficheAxeNom),["Feu","Foudre","Tranchant","Deux armes","Boucliers","Épée longue"]);
   // L'échelle d'un axe (echelle : le bord) ; les étiquettes gardent la vraie valeur.
-  const axes=[{cle:"a",nom:"A",valeur:100,echelle:200,moy:50,min:20,max:200,autres:true},{cle:"b",nom:"B",valeur:4,echelle:8,moy:2,min:1,max:8,autres:true},
-    {cle:"c",nom:"C",valeur:50,moy:40,min:10,max:90,autres:true}];
+  const equipement={base:57,lignes:[{nom:"Armure d’écailles",delta:"−14",malus:true}],total:43};
+  const axes=[{cle:"a",nom:"A",valeur:100,echelle:200,moy:50,min:20,max:200,autres:true,bulle:true},
+    {cle:"b",nom:"B",valeur:4,echelle:8,moy:2,min:1,max:8,autres:true,bulle:true},
+    {cle:"c",nom:"C",valeur:50,moy:40,min:10,max:90,autres:true,equipement,bulle:true}];
   const r=V.ficheRoue(axes,V.ROUE_COMPETENCES),G=V.ROUE_COMPETENCES;
   assert.equal(r.vb,`0 0 ${G.w} ${G.h}`);
   const pts=r.lui.split(" ").map(p=>p.split(",").map(Number)),dist=([x,y])=>Math.round(Math.hypot(x-G.cx,y-G.cy));
   assert.deepEqual(pts.map(dist),[G.r/2,G.r/2,G.r/2].map(Math.round),"100 sur 200, 4 sur 8, 50 sur 100 : à mi-chemin");
   assert.deepEqual(r.etiquettes.map(e=>e.valeur),[100,4,50]);
+  assert.deepEqual(r.etiquettes.map(e=>e.moitie),["haut","bas","bas"],"la bulle s'ouvre vers le centre");
   assert.equal(V.ficheRoue([{cle:"a",nom:"A",valeur:50}],V.ROUE_CAMP).lui,V.ficheRoue([{cle:"a",nom:"A",valeur:50,echelle:100}],V.ROUE_CAMP).lui,"sans échelle : 100");
-  assert.match(ui,/\.\.\.\(k=>\(\{competences:k,liste_competences:ficheListeCompetences\(c,k\?\.armes\)\}\)\)\(ficheCompetences\(c\)\)/);
+  assert.match(ui,/\.\.\.\(k=>\(\{competences:k,liste_competences:ficheListeCompetences\(c,k\?\.armes\),/);
   assert.match(ui,/const preferee=\(armes\|\|\[\]\)\.map\(a=>lignes\.find\(L=>L\.type==="arme"&&L\.noms\.includes\(a\)\)\)\.find\(Boolean\)\|\|lignes\[0\];/);
   assert.match(ui,/if\(type==="arme"\) return shownSkillValue\(m,"martial",nom\);/);
   assert.match(ui,/if\(nom==="Mouvement"\) return moteur\?\.movementBase\?moteur\.movementBase\(\{character:m,activeSet:1\}\):NaN;/);
@@ -1005,7 +1008,7 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   // Le rendu (bible, 2026-12-20 : mise en page minimaliste) : sous le style et l'arme préférée ; une radio par ligne, la
   // roue de la ligne cochée à droite ; au survol d'un sommet, la moyenne, le min et le max des autres.
   const bloc=data.blocs.find(b=>b.id==="k-liste");
-  assert.deepEqual([bloc.onglet,bloc.zone,bloc.x,bloc.y,bloc.w,bloc.h],["caracs","contenu",24,326,1536,740]);
+  assert.deepEqual([bloc.onglet,bloc.zone,bloc.x,bloc.y,bloc.w,bloc.h],["caracs","contenu",24,326,1120,740]);
   const haut=data.blocs.find(b=>b.id==="k-predilection");
   assert.ok(bloc.y>=haut.y+haut.h,"sous le style et l'arme préférée");
   const css=data.rendus["k-liste"].css;
@@ -1016,7 +1019,33 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   assert.doesNotMatch(h,/\{\{|\}\}/);
   assert.match(h,/<input type="radio" name="kligne" id="kl-haches" class="kl-choix" checked><label class="kl-ligne kl-ligne--section" for="kl-haches">Haches<\/label><div class="kr">/);
   assert.match(h,/id="kl-attaque" class="kl-choix">/);
-  assert.match(h,/<span class="e-autres">Moyenne des autres : <b>50<\/b><br>De <b>20<\/b> à <b>200<\/b><\/span>/);
+  assert.match(h,/<span class="e-autres"><span class="e-comp">Moyenne des autres : <b>50<\/b><br>De <b>20<\/b> à <b>200<\/b><\/span><\/span>/);
+  // Au survol, le détail de l'équipement (Idan, 2026-12-20 : « au survol sur la roue ») : la base, chaque objet, le total.
+  assert.match(h,/<span class="e-equip"><span class="eq-ligne"><span>Base<\/span><b>57<\/b><\/span><span class="eq-ligne eq-ligne--malus"><span>Armure d’écailles<\/span><b>−14<\/b><\/span><span class="eq-ligne eq-ligne--total"><span>Total<\/span><b>43<\/b><\/span><\/span>/);
+  assert.match(h,/class="repere repere--gauche moitie--bas"/);
+  assert.match(css,/\.moitie--bas \.e-autres\{top:auto;bottom:100%;margin:0 0 8px\}/);
+  assert.match(ui,/const equipement=L\.type==="arme"\?null:ficheDetailEquipement\(eff\(c\)\[nom\]\);/);
+  assert.match(ui,/return lignes\.length\?\{base:Math\.round\(Number\(effet\.base\)\|\|0\),lignes,total:Math\.round\(Number\(effet\.value\)\|\|0\)\}:null;/);
+  // Les aptitudes (« C'est indispensable », ports d'armure compris) et l'aura du capitaine ou d'un lieutenant ; les conseils
+  // de l'intendant (« un peu comme Magie ») : à droite de la roue, en vrac.
+  const geo=id=>(b=>[b.x,b.y,b.w,b.h])(data.blocs.find(b=>b.id===id));
+  assert.deepEqual([geo("k-aptitudes"),geo("k-conseils")],[[1150,326,410,330],[1150,672,410,394]]);
+  const apt=peindre("k-aptitudes",{aptitudes_competences:{ports:[{nom:"Légère",oui:true},{nom:"Lourde",oui:false}],
+    aptitudes:[{nom:"Vision nocturne",texte:"Voit dans le noir."}],aucune:false,aura:{capitaine:true,lieutenant:false,bonus:25,portee:10}}});
+  assert.match(apt,/<span class="puce">Légère<\/span><span class="puce puce--non">Lourde<\/span>/);
+  assert.match(apt,/<span class="puce" title="Voit dans le noir\.">Vision nocturne<\/span>/);
+  assert.match(apt,/<b>Aura du capitaine :<\/b> \+25 en Courage pour ses alliés à 10 cases ou moins\./);
+  assert.match(peindre("k-aptitudes",{aptitudes_competences:{ports:[],aptitudes:[],aucune:true,aura:null}}),/<span class="ka-vide">Aucune aptitude\.<\/span>/);
+  const cons=peindre("k-conseils",{conseils_competences:{intendant:"Elrion",de_intendant:"d’Elrion",armure:{en:"en armure lourde",lieu:"Académie de la survie"},
+    arme:{nom:"Hache double",intendance:"Hache double",marchand:""},point:{nom:"esquive",intendance:"Bottes d’esquive",marchand:"",entrainement:"La Quintaine"}}});
+  assert.match(cons,/Conseils d’Elrion/);
+  assert.match(cons,/<b>Armure<\/b><p>Il serait meilleur en armure lourde s’il l’apprenait\.<\/p><p><span>Apprendre<\/span> Académie de la survie<\/p>/);
+  assert.match(cons,/<b>Arme : Hache double<\/b><p><span>Intendance<\/span> Hache double<\/p><\/div>/);
+  assert.match(cons,/<b>Point faible : esquive<\/b><p><span>Intendance<\/span> Bottes d’esquive<\/p><p><span>Entraînement<\/span> La Quintaine<\/p>/);
+  assert.match(ui,/aptitudes_competences:ficheAptitudes\(c\),\s*conseils_competences:ficheConseilsCompetences\(c,k\)/);
+  assert.match(ui,/if\(!intendant\|\|!k\|\|!c\?\.stats\) return null;/,"pas d'intendant, pas de conseils");
+  assert.match(ui,/const candidats=\[\.\.\.\(k\.style_competence\?\[k\.style_competence\]:\[\]\),\.\.\.\(famille\?\[famille\]:\[\]\),\.\.\.stats\("attaque"\),\.\.\.stats\("defense"\)\];/);
+  assert.match(ui,/const arme=manque\.length&&\(ou\(stock\)\.length\|\|ou\(marche\)\.length\)\?/,"seulement une arme qu'on peut avoir");
   assert.match(h,/<path class="bande" d="M/);
 }
 

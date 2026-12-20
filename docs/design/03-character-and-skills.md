@@ -172,7 +172,16 @@ qui découle du style.
   fiche (arme + catégorie), les armes magiques comptant **30 % de plus** : les bâtons (long : Puissance magique ; court
   : Réserve de mana) et l'arme de son école (Feu : épée à deux mains ; Eau : trident ; Foudre : marteau de guerre ;
   Invocation et Nécromancie : le fouet, pour le Charisme qui tient ses invocations et renforce ses morts relevés).
-- **Mage à distance** : une arme qui booste sa magie (laquelle : en cours).
+- **Mage à distance** (« Valider, mesure la durée ») : **deux bâtons courts** (+5 % de Réserve de mana chacun au niveau
+  1 : des sorts en plus quand il tombe à sec), sauf si son mana tient tout un combat (sa Réserve divisée par le coût
+  moyen de ses sorts, au moins 15 sorts) : alors le **bâton long** (+5 % d'effet sur chaque sort). Au niveau 1, les
+  autres armes rapportent moins (trident : +3 % d'effet et +0,5 point de réussite ; épée à deux mains et marteau de
+  guerre, moins ; fouet : 1 à 2 points pour garder une invocation).
+- **Mesure** (2026-12-20) : une réserve pleine lui permet de lancer 4 sorts (médiane de 300 mages du générateur ; 2 pour
+  les 10 % les plus faibles, 7 pour les 10 % les plus forts). Combat automatique, escouades de 5 recrues (1 mage, 1
+  tireur, 3 au contact) contre les camps tirés par le jeu : au niveau 1 (29 victoires sur 40), **15 tours** de médiane
+  (9 à 27) ; aux niveaux 2 à 4, les recrues perdent presque toujours (8 à 11 tours). Le combat automatique fait peu
+  lancer nos mages (il écarte les sorts sous 40 % de réussite et ne soigne pas) : il donne la durée, pas leur rythme.
 - **Mesure** (2026-12-20 ; un mage de l'Eau du générateur, face aux ennemis de mêlée normal à élite) : le trident T1 lui
   donne +0,5 point de réussite et +3 % d'effet (T4 : +2 points, +11 %) ; au contact, sans l'avoir jamais pratiqué, 8
   dégâts par coup, contre 16 à la hache de guerre (Haches 38) et 26 (Haches 80). On regarde sa nature : les armes se

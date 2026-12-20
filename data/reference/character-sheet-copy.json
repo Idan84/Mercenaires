@@ -836,5 +836,37 @@
         "memorial": "du Mémorial"
       }
     }
+  },
+  "competences": {
+    "description": "L’onglet Compétences de la fiche complète, son style de combat (Idan, 2026-12-20 ; doc 03, « Fiche : onglet Compétences, le style de combat » ; règle : game-core/combat-style.js) : sa nature, pas son équipement. ecoles : un nom par école pour un mage, au masculin pour tous (les noms du doc 19) ; un tireur prend le nom de son arme (mercenary-titles.json, armes) ; guerrier : selon le type de son armure (« J’avais même pas envisagé le sans armure ! On va les mettre dans les légers ») ; styles : ce qui suit « Guerrier » ; armures : ce qui suit le nom d’un mage ou d’un tireur en armure. paire : deux armes différentes ({a}, {b}) ; deux armes pareilles : tavern-dialogue.json, weapons, deux.",
+    "ecoles": {
+      "Feu": "Pyromancien",
+      "Eau": "Hydromancien",
+      "Foudre": "Mage de Foudre",
+      "Vie": "Mage de Vie",
+      "Transmutation": "Transmutateur",
+      "Télékinésie": "Télékinésiste",
+      "Illusion": "Illusionniste",
+      "Nécromancie": "Nécromancien",
+      "Invocation": "Invocateur"
+    },
+    "guerrier": {
+      "Vêtement": "Guerrier léger",
+      "Légère": "Guerrier léger",
+      "Intermédiaire": "Guerrier",
+      "Lourde": "Guerrier lourd"
+    },
+    "styles": {
+      "deux_armes": "à deux armes",
+      "deux_mains": "à deux mains",
+      "bouclier": "au bouclier",
+      "une_main": "à une main"
+    },
+    "armures": {
+      "Légère": "en armure légère",
+      "Intermédiaire": "en armure intermédiaire",
+      "Lourde": "en armure lourde"
+    },
+    "paire": "{a} et {b}"
   }
 }

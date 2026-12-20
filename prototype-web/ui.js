@@ -79,6 +79,8 @@ function characterRow(c,hero=false){
   // Lieutenant (Idan, 2026-10-25) : il reste dans les mercenaires, avec un cadre plus classe que les autres.
   const lieutenant=typeof isCompanyLieutenant=="function"&&isCompanyLieutenant(c);
   const status=rosterStatus(c);
+  // Le capitaine n'a pas de salaire (pas de contrat ; Idan, 2026-12-20 : « Le capitaine a un salaire indiqué… même si cette
+  // page n'est pas encore faite ») : sa carte ne montre pas la ligne du salaire.
   const salary=Number(c.contract?.dailySalary??c.salary)||0;
   const fullName=[c.firstName,c.familyName].filter(Boolean).join(" ")||c.name||"Mercenaire";
   return `<button type="button" class="roster-card ${captain?"roster-captain":""}${lieutenant?" roster-lieutenant":""}" data-character-id="${esc(c.id)}" aria-label="Voir la fiche de ${esc(fullName)}">
@@ -92,7 +94,7 @@ function characterRow(c,hero=false){
       ${c.culture?`<span class="roster-culture">${esc([c.culture,c.ascendance].filter(Boolean).join(" · "))}</span>`:""}
       <span class="roster-metrics">
         <span class="roster-metric" title="Réputation">${rosterMetricIcon("reputation")}${renderReputationStars(c)}</span>
-        <span class="roster-metric" title="Salaire quotidien">${rosterMetricIcon("salary")}<span>${fmt(salary)} PO</span></span>
+        ${captain?"":`<span class="roster-metric" title="Salaire quotidien">${rosterMetricIcon("salary")}<span>${fmt(salary)} PO</span></span>`}
       </span>
       ${renderRosterAffinity(c)}
     </span>

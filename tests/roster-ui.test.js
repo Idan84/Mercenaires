@@ -42,6 +42,12 @@ assert.match(blooded,/title="Nain"><img class="picto" alt="" title="Montagnards"
 assert.match(blooded,/class="roster-culture">Montagnards · Sang de dragon<\/span>/);
 assert.match(card,/class="roster-metric-icon"/);
 assert.match(card,/37 PO/);
+// Le capitaine n'a pas de salaire (Idan, 2026-12-20) : pas de ligne de salaire sur sa carte, même avec un salaire de création.
+{
+  const chef=renderCard({...captain,culture:"Montagnards",salary:51});
+  assert.doesNotMatch(chef,/ PO<|Salaire quotidien/);
+  assert.match(chef,/roster-captain/);
+}
 assert.match(card,/roster-affinity-hearts/);
 assert.match(card,/Affinité test/);
 assert.match(card,/Tribus de la jungle/);

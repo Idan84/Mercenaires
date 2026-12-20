@@ -130,6 +130,10 @@
     {
       "source": "… part ajoutée (nunchaku : 0,1)",
       "key": "attaque_part"
+    },
+    {
+      "source": "Tir : la Force du tireur compte (Idan, 2026-12-20 : fronde) — pour blesser, Perception + Force × combat.ranged.force_share ; pour les dégâts, × 2 × Force / 100, comme au corps à corps",
+      "key": "force_au_tir"
     }
   ],
   "row_count": 38,
@@ -165,7 +169,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Arc",
@@ -198,7 +203,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Arme d’hast double",
@@ -231,7 +237,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Arquebuse",
@@ -264,7 +271,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Bardiche",
@@ -297,7 +305,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Bâton court",
@@ -330,7 +339,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Bâton long",
@@ -363,7 +373,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Canon à main",
@@ -396,7 +407,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Dague",
@@ -429,7 +441,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Écu",
@@ -462,7 +475,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Épée courte",
@@ -495,7 +509,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Épée double",
@@ -528,7 +543,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Épée longue",
@@ -561,7 +577,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Estoc",
@@ -594,7 +611,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Fléau d’armes",
@@ -627,7 +645,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Fouet",
@@ -660,7 +679,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Fronde",
@@ -693,7 +713,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": true
     },
     {
       "nom": "Épée à deux mains",
@@ -726,7 +747,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Hache de guerre",
@@ -759,7 +781,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Hache double",
@@ -792,7 +815,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Hachette",
@@ -825,7 +849,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Hallebarde",
@@ -858,7 +883,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Katana",
@@ -891,7 +917,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Kukri",
@@ -924,7 +951,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Lance",
@@ -957,7 +985,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Marteau de guerre",
@@ -990,7 +1019,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Masse d’armes",
@@ -1023,7 +1053,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Massue",
@@ -1056,7 +1087,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Nunchaku",
@@ -1089,7 +1121,8 @@
       "empoisonne": null,
       "attaque_caracteristique": "Dextérité",
       "attaque_source": "Télékinésie",
-      "attaque_part": 0.1
+      "attaque_part": 0.1,
+      "force_au_tir": null
     },
     {
       "nom": "Pavois",
@@ -1122,7 +1155,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Pic de guerre",
@@ -1155,7 +1189,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Pistolet",
@@ -1188,7 +1223,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Rondache",
@@ -1221,7 +1257,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Sabre",
@@ -1254,7 +1291,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Sai",
@@ -1287,7 +1325,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Sarbacane",
@@ -1320,7 +1359,8 @@
       "empoisonne": true,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Trident",
@@ -1353,7 +1393,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     },
     {
       "nom": "Tromblon",
@@ -1386,7 +1427,8 @@
       "empoisonne": null,
       "attaque_caracteristique": null,
       "attaque_source": null,
-      "attaque_part": null
+      "attaque_part": null,
+      "force_au_tir": null
     }
   ]
 }

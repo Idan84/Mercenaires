@@ -132,7 +132,8 @@
       const factors=[
         low.qualityMultiplier!==1?{label:item.qualityName||"Qualité",factor:low.qualityMultiplier}:null,
         twoHands?{label:"À deux mains",factor:1.5}:null,
-        mode==="melee"?{label:"Force",factor:2*engine.statWithGear(unit,"Force")/100}:null
+        // La Force : au corps à corps, et au tir avec une fronde (weapons.json, force_au_tir ; Idan, 2026-12-20).
+        mode==="melee"||engine.forceAtRange?.(weapon)?{label:"Force",factor:2*engine.statWithGear(unit,"Force")/100}:null
       ].filter(Boolean);
       return {hand,name:item.name,mode,twoHands,dice:low.weaponDice,min:low.damage,max:high.damage,factors,
         precision:engine.attackPrecision(unit),power:engine.attackPower(unit,mode),

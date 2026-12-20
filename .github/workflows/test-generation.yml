@@ -182,6 +182,7 @@ jobs:
       - run: node tests/ledger.test.js
       - run: node tests/steward.test.js
       - run: node tests/steward-advice.test.js
+      - run: node tests/sling-force.test.js
       - run: node tests/steward-ui.test.js
       - run: node tests/avatars.test.js
       - run: node tests/creation.test.js

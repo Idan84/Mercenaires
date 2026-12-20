@@ -68,6 +68,11 @@
       return Number.isFinite(value)?value:fallback;
     }
     const ONE_HAND_DODGE=constant("combat.one_handed.dodge_factor",0.2);
+    // La Force au tir (Idan, 2026-12-20 : la fronde, « Perception + Force/5 pour blesser, et B pour les dégâts ») : une arme
+    // de tir marquée force_au_tir (weapons.json) ajoute cette part de la Force à la Perception pour blesser, et multiplie ses
+    // dégâts par 2 × Force / 100, comme au corps à corps.
+    const RANGED_FORCE_SHARE=constant("combat.ranged.force_share",0.2);
+    const forceAtRange=weapon=>Boolean(weapon?.force_au_tir);
     // Partir fatigué (Idan, 2026-11-10 : « Il aura juste un malus de 20% de ses stats pour tout s'il commence le combat
     // encore fatigué ») : unit.fatigued, posé au début du combat (makeMissionUnit). Ses caractéristiques, résistances et
     // compétences comptent pour 1 − malus ; l'équipement en pourcentage suit. Ses PV max restent entiers (maxHp).
@@ -803,8 +808,8 @@
     // Précision et Puissance (Idan, 2026-10-30 : la case des dégâts de la fiche les montre en scores) : la part de
     // l'attaquant dans le delta du Toucher et dans celui de Blesser, sans la cible, la distance ni la charge.
     // Précision = Dextérité effective + 0,2 × (maîtrises de catégorie et d'arme + Perception + Vitesse au combat) ;
-    // Puissance = Force (Perception au tir) + 0,2 × (maîtrises de catégorie et d'arme + Combat à deux mains si l'arme
-    // est réellement maniée à deux mains au corps à corps).
+    // Puissance = Force (Perception au tir, + 0,2 × Force avec une fronde) + 0,2 × (maîtrises de catégorie et d'arme
+    // + Combat à deux mains si l'arme est réellement maniée à deux mains au corps à corps).
     function attackPrecision(attacker){
       const m=mastery(attacker,weaponTemplate(activeWeaponItem(attacker)));
       return effectiveDexterity(attacker)
@@ -813,7 +818,8 @@
     function attackPower(attacker,mode){
       const weapon=weaponTemplate(activeWeaponItem(attacker));
       const m=mastery(attacker,weapon);
-      if(mode==="ranged") return statWithGear(attacker,"Perception")+0.2*(m.categoryScore+m.weaponScore);
+      if(mode==="ranged") return statWithGear(attacker,"Perception")
+        +(forceAtRange(weapon)?RANGED_FORCE_SHARE*statWithGear(attacker,"Force"):0)+0.2*(m.categoryScore+m.weaponScore);
       const twoHands=usesTwoHands(attacker,weapon)?skillValue(attacker,"martial","Combat à deux mains"):0;
       return statWithGear(attacker,"Force")+0.2*(m.categoryScore+m.weaponScore+twoHands);
     }
@@ -893,7 +899,7 @@
       const resistanceFactor=1-(physicalResistance/100)*((resistanceRoll+8)/10);
       const strengthFactor=mode==="melee"
         ? 2*(statWithGear(attacker,"Force")+mountChargeForce(attacker,chargePower))/100
-        : 1;
+        : forceAtRange(weapon)?2*statWithGear(attacker,"Force")/100:1;
 
       return {
         damage:iced(defender,Math.max(0,Math.ceil(10*effective*strengthFactor*resistanceFactor))),
@@ -1574,6 +1580,7 @@
       canAttackAtDistance,
       attackPrecision,
       attackPower,
+      forceAtRange,
       hitProbability,
       damageMatchups,
       effectiveArmorResistance,

@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 496,
+  "row_count": 497,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -360,6 +360,14 @@
       "description": "Malus de Delta atteint à la portée maximale ; progression linéaire après le quart de portée.",
       "formule": "Toucher distance V1",
       "valeur": 40,
+      "version": "V1"
+    },
+    {
+      "nom": "Tir — part de la Force (fronde)",
+      "code": "combat.ranged.force_share",
+      "description": "Avec une arme de tir qui le permet (weapons.json, force_au_tir : la fronde), la part de la Force ajoutée à la Perception pour blesser (Idan, 2026-12-20 : « Perception + Force/5 pour blesser »).",
+      "formule": "Blesser distance V1",
+      "valeur": 0.2,
       "version": "V1"
     },
     {

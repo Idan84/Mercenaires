@@ -127,6 +127,45 @@ arme+cat. » Les règles ne changent pas : la catégorie et l'arme restent deux 
 Une arme jamais pratiquée montre **1** (arme 1 + catégorie 0 : doc 02, « Compétences non pratiquées », Idan,
 2026-11-23) ; une perte d'XP ne fait pas descendre une compétence sous 1 (doc 08).
 
+## Fiche : onglet Compétences, le style de combat (Idan, 2026-12-20, en cours)
+
+« L'objectif ici va être de pouvoir déterminer en un clin d'œil, comment on l'équipe, quels sont ses points forts et ses
+points faibles, le positionner par rapport aux autres, voir là où il doit progresser. » Beaucoup de tiroirs. Les
+compétences animales vont dans l'onglet Monture. Première ligne : son **style de combat**, puis son **arme préférée**,
+qui découle du style.
+
+- **Sa nature, pas son équipement** (« ici on ne se base pas sur les mêmes calculs que les tags qui prend en compte
+  l'équipement. Ici, c'est sa nature ») : chaque matin, le domaine est recalculé **comme à la naissance** (doc 02,
+  « Domaine du mercenaire » : les scores Corps à corps, Distance et Magie, et le sort qui pousse vers Mage), avec ses
+  valeurs du jour ; « ça n'a d'impact que dans l'onglet compétences » : le domaine du jeu, l'anneau du combat et le
+  titre ne changent pas.
+- **Trois branches** : **Magicien**, **Tireur**, **Guerrier**. Le Guerrier : léger, sans mot (intermédiaire) ou lourd ;
+  à deux armes, à deux mains, au bouclier, ou à une main (« il peut avec certaines armes taper à deux mains ou à une »).
+  Une armure qu'il ne sait pas porter ne compte pas, mais si elle le rendrait meilleur, la fiche le dit (« Il serait
+  meilleur en … s'il l'apprenait »).
+
+### La branche Magie
+
+- **Un nom par école**, au masculin pour tous (les noms du doc 19) : Feu **Pyromancien**, Eau **Hydromancien**, Foudre
+  **Mage de Foudre**, Vie **Mage de Vie**, Transmutation **Transmutateur**, Télékinésie **Télékinésiste**, Illusion
+  **Illusionniste**, Nécromancie **Nécromancien**, Invocation **Invocateur**. Moins précis que l'onglet Magie, c'est
+  voulu.
+- **L'école** : la plus haute parmi celles où il a au moins un sort qui compte ; à égalité, celle où il en a le plus.
+- **Un sort qui compte** : les garde-fous des tags (réussite, mana), mais « ce qui compte ici, ce ne sont pas les
+  compétence, mais le potentiel ! Nos garde fous sont bons mais attention » (à préciser).
+- **L'armure** (« Garder cette mesure ») : pour chaque armure qu'il sait porter, les sorts qu'il réussit avant de
+  tomber, soit la réussite moyenne de ses sorts (avec la gêne qui reste après Magie en armure) divisée par les dégâts
+  qu'il prend par attaque (toucher × blesser × dégâts, formules du combat), face aux vrais ennemis du jeu de niveau
+  normal, vétéran et élite (enemy-archetypes.json) : de mêlée s'il a un sort de contact (portée 1 sur un ennemi ou une
+  case, ou une arme enchantée), de tir sinon. La meilleure armure gagne.
+- **Mesure** (2026-12-20 ; 200 mages du générateur, 132 ennemis) : sans armure, il prend moins de dégâts au-dessus de
+  **80 d'Esquive** face à la mêlée, **85** face au tir, de normal à élite (les novices font exception : l'armure gagne
+  toujours) ; les armures légères et intermédiaires n'évitent presque aucun dégât à un mage (l'Esquive et la Vitesse
+  perdues coûtent autant que leur protection), les écailles 2 à 5 %, les plates 7 à 15 % ; une armure vaut le coup tant
+  qu'elle lui fait perdre une moins grande part de ses réussites qu'elle ne lui évite de dégâts. Sur la fiche, presque
+  toujours un mage sans armure ; en armure lourde avec environ 70 de Magie en armure (plates) ou 20 (écailles), sous 80
+  d'Esquive.
+
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 
 - **Camp** : Transmission du savoir, Intendance, Médecine, et l'Artisanat avec ses huit métiers, du meilleur au moins

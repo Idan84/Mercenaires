@@ -322,9 +322,10 @@ Le tir est un combat physique à distance, sur le même moteur.
 - **Toucher** : [Toucher distance V1](/design/#doc=formulas/toucher-distance-v1.md). Aucun malus jusqu'au quart de la
   portée max, puis jusqu'à `−40` au Delta à portée max. L'Esquive du terrain s'applique.
 - **Blesser** : [Blesser distance V1](/design/#doc=formulas/blesser-distance-v1.md) ; la **Perception remplace la
-  Force**.
+  Force**, sauf la **fronde** (Idan, 2026-12-20) : Perception + Force / 5.
 - **Dégâts physiques** : [Dégâts PV physiques distance V1](/design/#doc=formulas/degats-pv-physiques-distance-v1.md) ;
-  sans Force, l'énergie est dans les dés et puissances de l'arme.
+  sans Force, l'énergie est dans les dés et puissances de l'arme, sauf la **fronde** : × 2 × Force / 100, comme au corps
+  à corps.
 - **Cadence** : [Enchaînement de tirs distance V1](/design/#doc=formulas/enchainement-de-tirs-distance-v1.md) pour les
   armes `Répétable` : arc, arbalète (Idan, 2026-11-06), fronde, sarbacane. Les armes à feu tirent une fois.
 - **Approximation** : [Approximation projectile V1](/design/#doc=formulas/approximation-projectile-v1.md) : un tir raté

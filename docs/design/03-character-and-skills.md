@@ -127,6 +127,84 @@ arme+cat. » Les règles ne changent pas : la catégorie et l'arme restent deux 
 Une arme jamais pratiquée montre **1** (arme 1 + catégorie 0 : doc 02, « Compétences non pratiquées », Idan,
 2026-11-23) ; une perte d'XP ne fait pas descendre une compétence sous 1 (doc 08).
 
+## Fiche : onglet Compétences, le style de combat (Idan, 2026-12-20, en cours)
+
+« L'objectif ici va être de pouvoir déterminer en un clin d'œil, comment on l'équipe, quels sont ses points forts et ses
+points faibles, le positionner par rapport aux autres, voir là où il doit progresser. » Beaucoup de tiroirs. Les
+compétences animales vont dans l'onglet Monture. Première ligne : son **style de combat**, puis son **arme préférée**,
+qui découle du style.
+
+- **Sa nature, pas son équipement** (« ici on ne se base pas sur les mêmes calculs que les tags qui prend en compte
+  l'équipement. Ici, c'est sa nature ») : chaque matin, le domaine est recalculé **comme à la naissance** (doc 02,
+  « Domaine du mercenaire » : les scores Corps à corps, Distance et Magie, et le sort qui pousse vers Mage), avec ses
+  valeurs du jour ; « ça n'a d'impact que dans l'onglet compétences » : le domaine du jeu, l'anneau du combat et le
+  titre ne changent pas.
+- **Trois branches** : **Magicien**, **Tireur**, **Guerrier**. Le Guerrier : léger, sans mot (intermédiaire) ou lourd ;
+  à deux armes, à deux mains, au bouclier, ou à une main (« il peut avec certaines armes taper à deux mains ou à une »).
+  Une armure qu'il ne sait pas porter ne compte pas, et la fiche n'en dit rien ici (« On verra après pour un onglet
+  conseil »).
+
+### La branche Magie
+
+- **Un nom par école**, au masculin pour tous (les noms du doc 19) : Feu **Pyromancien**, Eau **Hydromancien**, Foudre
+  **Mage de Foudre**, Vie **Mage de Vie**, Transmutation **Transmutateur**, Télékinésie **Télékinésiste**, Illusion
+  **Illusionniste**, Nécromancie **Nécromancien**, Invocation **Invocateur**. Moins précis que l'onglet Magie, c'est
+  voulu.
+- **L'école** : la plus haute parmi celles où il a au moins un sort qui compte ; à égalité, celle où il en a le plus.
+- **Un sort qui compte** : les garde-fous des tags (réussite, mana), mais « ce qui compte ici, ce ne sont pas les
+  compétence, mais le potentiel ! Nos garde fous sont bons mais attention ». Pour l'instant, la formule de la naissance
+  et les garde-fous des tags restent tels quels (« On touche pas pour l'instant, on verra en test »).
+- **L'armure** (« Garder cette mesure ») : pour chaque armure qu'il sait porter, les sorts qu'il réussit avant de
+  tomber, soit la réussite moyenne de ses sorts (avec la gêne qui reste après Magie en armure) divisée par les dégâts
+  qu'il prend par attaque (toucher × blesser × dégâts, formules du combat), face aux vrais ennemis du jeu de niveau
+  normal, vétéran et élite (enemy-archetypes.json) : de mêlée s'il a un sort de contact (portée 1 sur un ennemi ou une
+  case, ou une arme enchantée), de tir sinon. La meilleure armure gagne.
+- **Mesure** (2026-12-20 ; 200 mages du générateur, 132 ennemis) : sans armure, il prend moins de dégâts au-dessus de
+  **80 d'Esquive** face à la mêlée, **85** face au tir, de normal à élite (les novices font exception : l'armure gagne
+  toujours) ; les armures légères et intermédiaires n'évitent presque aucun dégât à un mage (l'Esquive et la Vitesse
+  perdues coûtent autant que leur protection), les écailles 2 à 5 %, les plates 7 à 15 % ; une armure vaut le coup tant
+  qu'elle lui fait perdre une moins grande part de ses réussites qu'elle ne lui évite de dégâts. Sur la fiche, presque
+  toujours un mage sans armure ; en armure lourde avec environ 70 de Magie en armure (plates) ou 20 (écailles), sous 80
+  d'Esquive.
+- **L'arme préférée du mage** : jamais une arme de tir (elle n'apporte rien à sa magie et il frappe déjà de loin).
+- **Mage de contact** (« On fait la règle 1, mais on donne un coefficient de boost au baton et aux armes de l'école. On
+  peut faire arbitrairement 30% en plus pour les armes "magiques" ») : sa meilleure arme de contact, à la valeur de la
+  fiche (arme + catégorie), les armes magiques comptant **30 % de plus** : les bâtons (long : Puissance magique ; court
+  : Réserve de mana) et l'arme de son école (Feu : épée à deux mains ; Eau : trident ; Foudre : marteau de guerre ;
+  Invocation et Nécromancie : le fouet, pour le Charisme qui tient ses invocations et renforce ses morts relevés).
+- **Mage à distance** (« Valider, mesure la durée ») : **deux bâtons courts** (+5 % de Réserve de mana chacun au niveau
+  1 : des sorts en plus quand il tombe à sec), sauf si son mana tient tout un combat : sa Réserve divisée par le coût
+  moyen de ses sorts, **au moins 8 sorts** (« c'est arbitraire, mais ça me semble plus juste parce qu'il peut être hors
+  de portée, ne pas avoir de sort utile à ce moment-là etc. ») : alors le **bâton long** (+5 % d'effet sur chaque sort).
+  Au niveau 1, les autres armes rapportent moins (trident : +3 % d'effet et +0,5 point de réussite ; épée à deux mains
+  et marteau de guerre, moins ; fouet : 1 à 2 points pour garder une invocation).
+- **Mesure** (2026-12-20) : une réserve pleine lui permet de lancer 4 sorts (médiane de 300 mages du générateur ; 2 pour
+  les 10 % les plus faibles, 7 pour les 10 % les plus forts). Combat automatique, escouades de 5 recrues (1 mage, 1
+  tireur, 3 au contact) contre les camps tirés par le jeu : au niveau 1 (29 victoires sur 40), **15 tours** de médiane
+  (9 à 27) ; aux niveaux 2 à 4, les recrues perdent presque toujours (8 à 11 tours). Le combat automatique fait peu
+  lancer nos mages (il écarte les sorts sous 40 % de réussite et ne soigne pas) : il donne la durée, pas leur rythme.
+- **Mesure** (2026-12-20 ; un mage de l'Eau du générateur, face aux ennemis de mêlée normal à élite) : le trident T1 lui
+  donne +0,5 point de réussite et +3 % d'effet (T4 : +2 points, +11 %) ; au contact, sans l'avoir jamais pratiqué, 8
+  dégâts par coup, contre 16 à la hache de guerre (Haches 38) et 26 (Haches 80). On regarde sa nature : les armes se
+  comparent au niveau 1.
+
+### La branche Tireur
+
+- **Son arme, son nom** (« On part sur A ») : sa meilleure arme de tir à la valeur de la fiche (arme + catégorie), comme
+  le mage de contact ; elle donne son nom (doc 19) : Archer, Arbalétrier, Frondeur, Souffleur de dards, Arquebusier,
+  Tireur au tromblon, Canonnier, Pistolier.
+- **Mesure** (2026-12-20 ; 150 tireurs du générateur, armes au niveau 1, à mi-portée, contre les vrais ennemis normal à
+  élite) : choisie par les dégâts par tour, l'arme serait presque toujours l'arbalète (101 sur 150), puis le canon à
+  main (38) et l'arquebuse (11), jamais l'arc, la fronde ni la sarbacane ; un archer à 113 à l'arc fait 18,9 dégâts par
+  tour, 27,4 à l'arbalète où il n'a que 81 (l'arbalète fait 1D10, l'arc 1D6, la fronde 1D4, toutes en rafale). Par la
+  valeur de la fiche : arc 52, arbalète 41, arquebuse 20, fronde 11, canon 10, pistolet 9, sarbacane 5, tromblon 2. À
+  regarder plus tard : l'équilibre de l'arc et de la fronde.
+- **Le pistolet** (« Garde le pistolier ») : un seul. Deux pistolets font moins bien qu'un (2026-12-20, 150 tireurs,
+  médiane : 14,4 dégâts par tour avec un pistolet ; 9,0 avec deux sur un combat de 15 tours ; 17,0 si les deux tiraient
+  à chaque tour ; 20,9 avec sa meilleure autre arme) : à deux armes, sa Dextérité baisse à chaque tir (Combat à deux
+  armes), et une Action rapide ne recharge qu'une arme par tour (doc armes-a-feu-recharge-et-double-pistolet-v1). Seul,
+  le pistolet tient : chez les 9 tireurs dont c'est la meilleure arme, il bat leur arme suivante 5 fois sur 9.
+
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 
 - **Camp** : Transmission du savoir, Intendance, Médecine, et l'Artisanat avec ses huit métiers, du meilleur au moins

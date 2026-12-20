@@ -4,9 +4,9 @@
 
 Code: combat.ranged.physical_hp_damage
 Domaine: Combat
-Expression: effective_weapon_damage_roll = weapon_damage_roll  item_quality.multiplier; hp_loss = ceil(10  effective_weapon_damage_roll  (1 - (defender.physical_resistance/100)  ((d3+8)/10)))
+Expression: effective_weapon_damage_roll = weapon_damage_roll  item_quality.multiplier; strength_factor = weapon.force_au_tir ? 2*attacker.strength/100 : 1; hp_loss = ceil(10  effective_weapon_damage_roll  strength_factor  (1 - (defender.physical_resistance/100)  ((d3+8)/10)))
 Minimum: 0
-Notes: Pas de facteur Force à distance. Les dés de dégâts de l'arme encodent l'énergie propre du projectile. La résistance physique conserve sa variation D3.
+Notes: Pas de facteur Force à distance, sauf avec une arme de tir marquée force_au_tir (weapons.json : la fronde ; Idan, 2026-12-20) : × 2 × Force / 100, comme au corps à corps. Les dés de dégâts de l'arme encodent l'énergie propre du projectile. La résistance physique conserve sa variation D3.
 Statut: Validée
 Type attaque: Distance
 Version: V1
@@ -19,7 +19,9 @@ DegatsArmeEffectifs=JetDegatsArme\times MultiplicateurQualite
 $$
 
 $$
-PVPerdus=\left\lceil 10\times DegatsArmeEffectifs\times\left(1-\frac{ResistancePhysique}{100}\times\frac{D3+8}{10}\right)\right\rceil
+PVPerdus=\left\lceil 10\times DegatsArmeEffectifs\times FacteurForce\times\left(1-\frac{ResistancePhysique}{100}\times\frac{D3+8}{10}\right)\right\rceil
 $$
 
-La Force de l'attaquant n'intervient pas dans les dégâts physiques d'un tir.
+La Force de l'attaquant n'intervient pas dans les dégâts physiques d'un tir (`FacteurForce` = 1), sauf avec une arme de tir
+marquée `force_au_tir` (weapons.json) : la **fronde** (Idan, 2026-12-20), `FacteurForce` = 2 × Force / 100, comme au
+corps à corps.

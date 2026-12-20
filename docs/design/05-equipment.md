@@ -254,6 +254,7 @@ varient avec le tier (Idan, 2026-11-05).
 | Marteau de guerre | **+3 / 6 / 9 / 12 %** en magie de la **Foudre** (T1 à T4) |
 | Épée à deux mains | **+3 / 6 / 9 / 12 %** en magie du **Feu** (T1 à T4 ; la « flamberge ») |
 | Nunchaku | en attaquant avec lui, **+10 % de sa Télékinésie** en Dextérité (Toucher et enchaînements) |
+| Fronde | **la Force compte** (Idan, 2026-12-20 : « Sur une fronde, ça joue, non ? ») : Perception + Force / 5 pour **blesser**, et dégâts × 2 × Force / 100, comme au corps à corps (weapons.json, `force_au_tir`) |
 | Sarbacane | une fléchette qui **blesse** (elle passe par l'armure, comme une flèche) **empoisonne** la cible : le poison du doc 12, 3 tours, 10 PV par tour (× la qualité), jet de résistance à chaque activation |
 
 ### Échanges d’équipement : Donner, Retirer, Troquer (Idan, 2026-10-24)

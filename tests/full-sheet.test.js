@@ -42,7 +42,7 @@ for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
 assert.equal(images.size,38);
-assert.ok(images.has("assets/fiche/camp/etabli.png"));
+assert.ok(images.has("assets/fiche/camp/etabli.webp"));
 // Les flèches du kit du grimoire (Idan, 2026-12-09) : ouvrir un sort, revenir, faire défiler.
 for(const k of ["gauche","droite","haut","bas"]) assert.ok(images.has(`assets/kit/fleches/${k}.webp`));
 // Au centre de la roue des écoles, le disque des sorts multi-écoles (Idan, 2026-12-08).
@@ -1086,11 +1086,17 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   assert.match(ui,/camp:ficheCamp\(c\)/);
   assert.deepEqual(data.blocs.filter(b=>b.onglet==="camp").map(b=>[b.id,b.zone,b.x,b.y,b.w,b.h]),
     [["a-camp","contenu",8,124,1566,940]]);
-  const exporte={blocs:["a-artisanat","a-camp","a-conseil"].map(id=>({id,zone:"contenu",onglet:"camp"})),
-    rendus:{"a-artisanat":{},"a-camp":{},"a-conseil":{}}};
-  require("../scripts/fiche-camp.js")(exporte);
-  assert.deepEqual(exporte.blocs,data.blocs.filter(b=>b.onglet==="camp"));
-  assert.deepEqual(exporte.rendus,{"a-camp":data.rendus["a-camp"]});
+  // L'établi vient de la bible comme les autres onglets (rendu a-camp) : plus de rendu à part dans l'export, et ses
+  // anciennes cases (a-artisanat, a-conseil) n'y sont plus. Son fond : un webp léger, à la place du PNG de 2 Mo.
+  assert.ok(!data.rendus["a-artisanat"]&&!data.rendus["a-conseil"]);
+  assert.ok(!fs.existsSync(path.join(__dirname,"../scripts/fiche-camp.js")));
+  assert.doesNotMatch(read("scripts/build-fiche-complete.js"),/fiche-camp/);
+  assert.match(data.rendus["a-camp"].css,/url\("assets\/fiche\/camp\/etabli\.webp"\)/);
+  assert.ok(fs.existsSync(path.join(__dirname,"../prototype-web/assets/fiche/camp/etabli.webp")));
+  // Ses infobulles (Idan, 2026-12-20 : « corrige ses infobulles ») : la moyenne et l'étendue remplacent le rang sur
+  // place, sans la petite bulle grise du navigateur (plus de <title>) ; le même texte reste lisible (aria-label).
+  assert.doesNotMatch(data.rendus["a-camp"].html,/<title>/);
+  assert.match(data.rendus["a-camp"].html,/aria-label="\{\{nom\}\} · \{\{t\.moyenne\}\} \{\{moy\}\}/);
 
   const skills=JSON.parse(read("data/reference/skills.json")).rows;
   const skillChildren=parent=>skills.filter(r=>r.parent===parent).map(r=>r.nom);
@@ -1118,6 +1124,8 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   assert.match(rendu,/Moyenne des autres 63 · De 56 à 70/);
   assert.match(rendu,/&amp; Explosifs/);
   assert.doesNotMatch(rendu,/class="avis"|NaN|undefined/);
+  // La légende reste en haut, de part et d'autre du titre, qu'il y ait un conseil ou non.
+  assert.match(rendu,/class="legende">\s*<g transform="translate\(80 268\)">/);
   const conseil={titre:"Conseil de Cruxor",texte:"Hildegard ferait un bon médecin."};
   const avec=peindre("a-camp",{prenom:"Hildegard",camp:{...camp,conseil}});
   assert.match(avec,/class="avis".*Conseil de Cruxor.*un bon médecin/);

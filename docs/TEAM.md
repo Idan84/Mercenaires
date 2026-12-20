@@ -93,7 +93,6 @@ Une ligne par chantier ouvert ; on la retire quand il est fusionné.
 
 | Chantier | Responsable | Branche / PR | État |
 |---|---|---|---|
-| Fiche mercenaire · Atelier du camp et rangs dans la compagnie | Chatty | `chatty/atelier-camp-comparaison` | Validation visuelle avant fusion |
 
 ## En attente de décision
 

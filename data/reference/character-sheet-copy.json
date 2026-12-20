@@ -721,6 +721,7 @@
       "trainer": "Dresseur"
     },
     "conseiller": "Lui conseiller une salle",
+    "proposer_monture": "Lui proposer une monture",
     "conseil_dit": "{salle} : vous devriez aller vous y entraîner.",
     "conseil_suivi": "Chaque matin, {chance} % de chances qu’{il|elle} y aille.",
     "conseil_ignore": "{Il|Elle} n’en tiendra pas compte.",

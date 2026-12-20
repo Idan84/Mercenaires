@@ -906,6 +906,45 @@ assert.equal(discussion.conseil_suivi,"Chaque matin, {chance} % de chances qu’
 for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_retirer","apprendre","apprendre_sort","apprendre_armor","apprendre_poison",
   "apprendre_monture","perfectionner","arreter","faire_sortir","dette","cachot","liberer","professeur","conseiller"]) assert.ok(discussion[k],k);
 
+// 15. La monture et le lieutenant (Idan, 2026-12-20 : « Oui, ajoute les deux ») : lui proposer une monture de l'Intendance
+// (l'échange habituel, dans la bulle) ; à un lieutenant, lui confier quelqu'un à rendre plus courageux ou plus respectueux
+// (une demande par jour, sa réponse le lendemain). Rien s'il n'y a rien à proposer : pas de bouton grisé.
+assert.equal(discussion.proposer_monture,"Lui proposer une monture");
+assert.match(ui,/if\(ficheMontures\(c\)\.length\) actions\.push\(\{cle:"montures",libelle:copy\.proposer_monture/);
+assert.match(ui,/actions\.push\(\.\.\.ficheLieutenantDemandes\(c\)\);/);
+assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>runDeal({member:c.id,slot:dealRules().INVENTORY,stock:cle.slice(8)}));'));
+{
+  const V=require("../prototype-web/full-sheet-view.js");
+  const cap={id:0,name:"Aldric"},lt={id:1,name:"Argosh Sangnoir"},vark={id:2,name:"Vark Croc"},moa={id:3,name:"Moa Fer",sex:"F"};
+  const company={captainId:0,roster:[cap,lt,vark,moa],stock:[{id:"m1",itemType:"mount",name:"Destrier"},{id:"x",itemType:"weapon",name:"Épée"}]};
+  const demandes=[],vu=[];
+  const jeu={game:{campaign:{company,day:3}},FICHE_VIEW:V,document:{readyState:"loading",addEventListener(){}}};
+  require("node:vm").runInNewContext(ui,jeu);
+  Object.assign(jeu,{
+    stableRules:()=>({isMount:i=>i.itemType==="mount"}),
+    dealRules:()=>({INVENTORY:"inventory",canDeal:(s,m)=>({ok:m!==moa})}),
+    mountOfferOdds:()=>({label:"à apprivoiser : 6,4 % par jour"}),mountName:i=>i.name,
+    lieutenantRules:()=>({isLieutenant:(s,m)=>m===lt,canRequest:(s,l,type,t)=>({ok:!t||(t===vark&&type==="courage")}),
+      request:(s,id,type,cible)=>{ demandes.push([id,type,cible]); return {ok:true}; }}),
+    lieutenantCopy:()=>({talk:{ask_courage:"Rends quelqu’un un peu plus courageux.",ask_respect:"Rends quelqu’un un peu plus respectueux.",
+      order_courage:"Rends {cible} un peu plus {courageux|courageuse}.",accepted:["Compris. {cible}, je m’en occupe."],note:"Réponse demain matin."}}),
+    lieutenantFill:(t,m,vars={})=>t.replace("{cible}",vars.cible||""),variantPhrase:l=>l[0],
+    MercenairesRecruitDialogue:{firstName:m=>m.name.split(" ")[0],
+      fill:(t,vars,f)=>t.replace("{cible}",vars.cible).replace("{courageux|courageuse}",f?"courageuse":"courageux")},
+    isFemale:m=>m.sex==="F",saveGame(){},renderGame(){},ficheDiscuter:(c,o)=>vu.push([c.id,o])
+  });
+  assert.deepEqual(plain(jeu.ficheMontures(vark)),[{cle:"monture:m1",libelle:"Destrier — à apprivoiser : 6,4 % par jour"}]);
+  assert.deepEqual(plain(jeu.ficheMontures(moa)),[],"il ne peut rien recevoir aujourd'hui");
+  assert.deepEqual(plain(jeu.ficheLieutenantDemandes(vark)),[],"pas lieutenant");
+  assert.deepEqual(plain(jeu.ficheLieutenantDemandes(lt)),[{cle:"lt:courage",libelle:"Rends quelqu’un un peu plus courageux."}],
+    "personne à rendre plus respectueux : pas de question");
+  assert.deepEqual(plain(jeu.ficheLieutenantCibles(lt,"courage")),[{cle:"lt-cible:courage:2",libelle:"Vark Croc"}],"ni lui, ni le capitaine");
+  jeu.ficheLieutenantDemande(lt,"courage:2");
+  assert.deepEqual(demandes,[[1,"courage",2]]);
+  assert.deepEqual(lt.talkLog.map(l=>l.text).slice(-3),["Rends Vark un peu plus courageux.","Compris. Vark, je m’en occupe.","Réponse demain matin."]);
+  assert.deepEqual(vu.at(-1),[1,undefined],"puis le menu");
+}
+
 // L'onglet Contrat validé (Idan, 2026-12-19 : « Valider le Contrat ») : un registre de comptes d'après la maquette de Chatty,
 // sur tout le contenu : les dépenses sur le cuir rouge, les recettes et leur camembert de cuirs sur le parchemin, le bilan
 // sur le velours vert.

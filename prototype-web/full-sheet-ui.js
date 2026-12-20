@@ -1319,7 +1319,11 @@ function ficheDiscussionMenu(c){
     if(fichePostesLibres(c).length||ficheProfesseurs(c).length) actions.push({cle:"postes",libelle:copy.proposer_poste||"Proposer un poste"});
     if(fichePosteTenu(c)) actions.push({cle:"renvoyer",libelle:fill(copy.renvoyer||"Le renvoyer sur le terrain")});
     if(ficheSallesConseil(c).length) actions.push({cle:"conseil",libelle:copy.conseiller||"Lui conseiller une salle"});
+    // Un lieutenant : lui confier quelqu'un à rendre plus courageux ou plus respectueux (Idan, 2026-12-20 : « ajoute les
+    // deux » ; « en faire la cible d'un lieutenant » se demande au lieutenant).
+    actions.push(...ficheLieutenantDemandes(c));
     if(ficheCorvees(c).length) actions.push({cle:"corvees",libelle:copy.corvees||"Corvées"});
+    if(ficheMontures(c).length) actions.push({cle:"montures",libelle:copy.proposer_monture||"Lui proposer une monture"});
     if(ficheApprendre(c).length) actions.push({cle:"apprendre",libelle:copy.apprendre||"Apprendre"});
     const dette=ficheDette(c);
     if(dette) actions.push({cle:"dette",libelle:ficheDiscussionFill(c,copy.dette,{montant:fmt(dette.amount)})});
@@ -1352,6 +1356,16 @@ function ficheDiscussionChoix(c,cle){
   if(cle==="corvees") return sous(ficheCorvees(c));
   if(cle.startsWith("corvee:")) return ficheAction(c,()=>sendCampWorker(c.id,cle.slice(7)));
   if(cle.startsWith("corvee-retirer:")) return ficheAction(c,()=>withdrawCampWorker(c.id,cle.slice(15)));
+  // Lui proposer une monture : celles de l'Intendance ; il accepte ou refuse dans la bulle (deal-ui.js, runDeal).
+  if(cle==="montures") return sous(ficheMontures(c));
+  if(cle.startsWith("monture:")) return ficheAction(c,()=>runDeal({member:c.id,slot:dealRules().INVENTORY,stock:cle.slice(8)}));
+  // Le lieutenant : qui rendre plus courageux ou plus respectueux, puis sa réponse (lieutenant-ui.js, la même règle).
+  if(cle.startsWith("lt:")){
+    const type=cle.slice(3),talk=lieutenantCopy().talk||{};
+    return ficheDiscuter(c,{temporaires:[{who:"merc",text:lieutenantFill(type==="courage"?talk.who_courage:talk.who_respect,c)}],
+      choix:[...ficheLieutenantCibles(c,type),retour()]});
+  }
+  if(cle.startsWith("lt-cible:")) return ficheLieutenantDemande(c,cle.slice(9));
   // Apprendre : un sort (le manuel de l'Intendance), un port d'armure, l'empoisonnement, sa monture ; ou arrêter.
   if(cle==="apprendre") return sous(ficheApprendre(c));
   if(cle==="apprendre-sort") return sous(ficheSorts(c),"apprendre");
@@ -1526,6 +1540,48 @@ function ficheConseiller(c,code){
   ficheHistoriqueAjoute(c,[{who:"you",text:ficheFill(c,copy.conseil_dit,{salle})},
     {who:"note",text:ficheFill(c,result.ignored?copy.conseil_ignore:copy.conseil_suivi,{chance:fmt(result.chance)})}]);
   if(typeof saveGame==="function") saveGame();
+  ficheDiscuter(c);
+}
+// Lui proposer une monture (Idan, 2026-12-20 : « ajoute les deux ») : les montures de l'Intendance, comme son onglet
+// Montures (deal-ui.js, mountDealMenu), avec sa chance de l'apprivoiser en un jour (stable-ui.js, mountOfferOdds) ; rien
+// s'il ne peut rien recevoir aujourd'hui (en mission, au repos…).
+function ficheMontures(c){
+  const state=game.campaign,rules=typeof stableRules==="function"?stableRules():null;
+  if(!state||!rules?.isMount||typeof dealRules!=="function") return [];
+  if(!dealRules().canDeal(state,c,dealRules().INVENTORY).ok) return [];
+  return (state.company.stock||[]).filter(rules.isMount).map(item=>{
+    const odds=typeof mountOfferOdds==="function"?mountOfferOdds(state,c,item):null;
+    return {cle:"monture:"+item.id,libelle:[typeof mountName==="function"?mountName(item):item.name,odds?.label].filter(Boolean).join(" — ")};
+  });
+}
+// Un lieutenant (lieutenant-ui.js, openLieutenantSpeak) : une demande par jour, seulement s'il a quelqu'un à qui l'appliquer.
+function ficheLieutenantRegles(c){
+  const state=game.campaign,rules=typeof lieutenantRules==="function"?lieutenantRules():null;
+  return state&&rules?.isLieutenant?.(state,c)&&rules.canRequest(state,c).ok?rules:null;
+}
+function ficheLieutenantCibles(c,type){
+  const state=game.campaign,rules=ficheLieutenantRegles(c);
+  if(!rules) return [];
+  return state.company.roster.filter(x=>x!==c&&x.id!==state.company.captainId&&rules.canRequest(state,c,type,x).ok)
+    .map(x=>({cle:`lt-cible:${type}:${x.id}`,libelle:x.name}));
+}
+function ficheLieutenantDemandes(c){
+  if(!ficheLieutenantRegles(c)) return [];
+  const talk=typeof lieutenantCopy==="function"?lieutenantCopy().talk||{}:{};
+  return [["courage",talk.ask_courage],["respect",talk.ask_respect]]
+    .filter(([type,libelle])=>libelle&&ficheLieutenantCibles(c,type).length).map(([type,libelle])=>({cle:"lt:"+type,libelle}));
+}
+// Sa réponse s'écrit dans la bulle et l'historique, comme dans sa fenêtre : l'ordre, il accepte, « Réponse demain matin. ».
+function ficheLieutenantDemande(c,arg){
+  const state=game.campaign,i=arg.indexOf(":"),type=arg.slice(0,i),id=arg.slice(i+1);
+  const target=state?.company.roster.find(x=>String(x.id)===id);
+  const result=target&&ficheLieutenantRegles(c)?lieutenantRules().request(state,c.id,type,target.id):null;
+  if(!result?.ok) return ficheDiscuter(c);
+  const talk=lieutenantCopy().talk||{},vars={cible:MercenairesRecruitDialogue.firstName(target)};
+  ficheHistoriqueAjoute(c,[{who:"you",text:MercenairesRecruitDialogue.fill(type==="courage"?talk.order_courage:talk.order_respect,vars,isFemale(target))},
+    {who:"merc",text:lieutenantFill(variantPhrase(talk.accepted,`${c.id}|${state.day}|${target.id}`),c,vars)},
+    {who:"note",text:talk.note||""}].filter(l=>l.text));
+  if(typeof renderGame==="function") renderGame();
   ficheDiscuter(c);
 }
 // Corvées (lumber-ui.js, CAMP_WORKS) : là où on peut l'envoyer ; ou l'en retirer.

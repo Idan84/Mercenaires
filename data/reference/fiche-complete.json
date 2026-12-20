@@ -198,6 +198,33 @@
    "onglet": "historique"
   },
   {
+   "id": "k-aptitudes",
+   "zone": "contenu",
+   "x": 1150,
+   "y": 326,
+   "w": 410,
+   "h": 330,
+   "onglet": "caracs"
+  },
+  {
+   "id": "k-conseils",
+   "zone": "contenu",
+   "x": 1150,
+   "y": 672,
+   "w": 410,
+   "h": 394,
+   "onglet": "caracs"
+  },
+  {
+   "id": "k-liste",
+   "zone": "contenu",
+   "x": 24,
+   "y": 326,
+   "w": 1120,
+   "h": 740,
+   "onglet": "caracs"
+  },
+  {
    "id": "k-predilection",
    "zone": "contenu",
    "x": 24,
@@ -434,6 +461,44 @@
     "entete": "États de service",
     "faits": "Faits marquants",
     "journal": "Journal complet ({{histoire.journal}})"
+   }
+  },
+  "k-aptitudes": {
+   "css": "/* Les aptitudes (Idan, 2026-12-20 : « C'est indispensable », ports d'armure compris ; en vrac, le design viendra) : ses\n   ports d'armure (les absents pâlis), ses aptitudes et capacités de terrain (au survol, ce qu'elles donnent), l'aura du\n   capitaine ou d'un lieutenant. Les séquelles y viendront. */\n.ka{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:6px 8px}\n.ka-sous{margin:4px 0 0;font:italic 500 24px/1.2 var(--police-texte);color:var(--encre-2)}\n.ka-puces{display:flex;flex-wrap:wrap;gap:8px}\n.puce{padding:4px 14px;border:2px solid rgba(122,90,38,.55);border-radius:6px;font:600 23px/1.2 var(--police-texte);color:var(--encre);\n  background:rgba(201,150,46,.12);pointer-events:auto;cursor:default}\n.puce--non{opacity:.4;text-decoration:line-through;background:none}\n.ka-vide{font:italic 500 23px/1.2 var(--police-texte);color:var(--encre-2)}\n.ka-aura{margin:4px 0 0;font:500 24px/1.3 var(--police-texte);color:var(--encre)}\n",
+   "html": "{{#aptitudes_competences}}<section class=\"ka\"><span class=\"etiquette\">{{t.titre}}</span><p class=\"ka-sous\">{{t.ports}}</p><div class=\"ka-puces\">{{#ports}}<span class=\"puce{{^oui}} puce--non{{/oui}}\">{{nom}}</span>{{/ports}}</div><div class=\"ka-puces\">{{#aptitudes}}<span class=\"puce\" title=\"{{texte}}\">{{nom}}</span>{{/aptitudes}}{{#aucune}}<span class=\"ka-vide\">{{t.aucune}}</span>{{/aucune}}</div>{{#aura}}<p class=\"ka-aura\"><b>{{#capitaine}}{{t.aura_capitaine}}{{/capitaine}}{{#lieutenant}}{{t.aura_lieutenant}}{{/lieutenant}}</b> {{t.aura}}</p>{{/aura}}</section>{{/aptitudes_competences}}",
+   "textes": {
+    "aucune": "Aucune aptitude.",
+    "aura": "+{{aptitudes_competences.aura.bonus}} en Courage pour ses alliés à {{aptitudes_competences.aura.portee}} cases ou moins.",
+    "aura_capitaine": "Aura du capitaine :",
+    "aura_lieutenant": "Aura du lieutenant :",
+    "ports": "Ports d’armure",
+    "titre": "Aptitudes"
+   }
+  },
+  "k-conseils": {
+   "css": "/* Les conseils de l'intendant, comme l'onglet Magie (Idan, 2026-12-20 : « très bien, un peu comme Magie » ; en vrac) :\n   l'armure qui lui irait mieux s'il l'apprenait, son arme préférée s'il ne l'a pas et qu'on peut l'avoir, son point\n   faible ; pas d'intendant, pas de conseils. */\n.kc{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding:6px 8px}\n.kc-c{display:grid;gap:3px}\n.kc-c b{font:700 25px/1.2 var(--police-texte);color:#7a1f1c}\n.kc-c p{margin:0;font:500 24px/1.3 var(--police-texte);color:var(--encre)}\n.kc-c p span{display:inline-block;min-width:130px;font-style:italic;color:var(--encre-2)}\n",
+   "html": "{{#conseils_competences}}<section class=\"kc\"><span class=\"etiquette\">{{t.titre}} {{de_intendant}}</span>{{#armure}}<div class=\"kc-c\"><b>{{t.armure}}</b><p>{{t.armure_texte}}</p>{{#lieu}}<p><span>{{t.apprendre}}</span> {{lieu}}</p>{{/lieu}}</div>{{/armure}}{{#arme}}<div class=\"kc-c\"><b>{{t.arme}} {{nom}}</b>{{#intendance}}<p><span>{{t.intendance}}</span> {{intendance}}</p>{{/intendance}}{{#marchand}}<p><span>{{t.marchand}}</span> {{marchand}}</p>{{/marchand}}</div>{{/arme}}{{#point}}<div class=\"kc-c\"><b>{{t.point}} {{nom}}</b>{{#intendance}}<p><span>{{t.intendance}}</span> {{intendance}}</p>{{/intendance}}{{#marchand}}<p><span>{{t.marchand}}</span> {{marchand}}</p>{{/marchand}}{{#entrainement}}<p><span>{{t.entrainement}}</span> {{entrainement}}</p>{{/entrainement}}</div>{{/point}}</section>{{/conseils_competences}}",
+   "textes": {
+    "apprendre": "Apprendre",
+    "arme": "Arme :",
+    "armure": "Armure",
+    "armure_texte": "Il serait meilleur {{conseils_competences.armure.en}} s’il l’apprenait.",
+    "entrainement": "Entraînement",
+    "intendance": "Intendance",
+    "marchand": "Marchand",
+    "point": "Point faible :",
+    "titre": "Conseils"
+   }
+  },
+  "k-liste": {
+   "css": "/* La liste et la roue (Idan, 2026-12-20 : « une liste de grandes catégories à gauche et à droite une roue avec les valeurs\n   précises et comparées » ; mise en page minimaliste : « On va faire tout le contenu puis le design »). À gauche, les\n   lignes (les groupes de caractéristiques en tête) ; un clic ouvre la roue de la ligne à droite, comme l'onglet Camp : sa\n   surface, la moyenne des autres en pointillés, la bande du plus faible au plus fort des autres ; à chaque sommet, son nom\n   et sa valeur ; au survol, la moyenne, le min et le max des autres. */\n.kl{position:absolute;inset:0;display:grid;grid-template-columns:400px;align-content:start;padding:6px 0 0 14px}\n.kl-choix{display:none}\n.kl-ligne{display:block;padding:3px 18px;border-left:4px solid transparent;font:500 25px/1.2 var(--police-texte);color:var(--encre);\n  cursor:pointer;pointer-events:auto}\n.kl-ligne:hover{background:rgba(201,150,46,.12)}\n.kl-ligne--section{margin-top:12px}\n.kl-choix:checked+.kl-ligne{font-weight:700;border-left-color:#b8862f;\n  background:linear-gradient(90deg,rgba(201,150,46,.34),rgba(201,150,46,.14) 70%,rgba(201,150,46,.06))}\n.kr{display:none;position:absolute;left:420px;right:0;top:0;bottom:0;align-items:center;justify-content:center}\n.kl-choix:checked+.kl-ligne+.kr{display:flex}\n.roue{position:relative;flex:none;width:620px;height:620px}\n.roue svg{display:block;width:100%;height:100%;overflow:visible}\n.anneau{fill:none;stroke:rgba(90,63,28,.28);stroke-width:2}\n.anneau--bord{stroke:rgba(90,63,28,.7);stroke-width:3}\n.rayon{stroke:rgba(90,63,28,.3);stroke-width:2}\n.bande{fill:rgba(184,134,47,.16);fill-rule:evenodd;stroke:rgba(184,134,47,.5);stroke-width:1.6}\n.moy{fill:none;stroke:rgba(58,40,18,.75);stroke-width:3;stroke-dasharray:11 8}\n.lui{fill:rgba(90,63,28,.2);stroke:#3a2812;stroke-width:4.4;stroke-linejoin:round}\n.point{fill:#3a2812;stroke:rgba(255,250,235,.6);stroke-width:1.5}\n.repere{position:absolute;width:max-content;max-width:170px;display:flex;flex-direction:column;align-items:center;text-align:center;\n  outline:none;cursor:default;pointer-events:auto}\n.repere--haut{transform:translate(-50%,-100%)}\n.repere--bas{transform:translate(-50%,0)}\n.repere--droite{transform:translate(0,-50%);align-items:flex-start;text-align:left}\n.repere--gauche{transform:translate(-100%,-50%);align-items:flex-end;text-align:right}\n.e-nom{font:700 17px/1.15 var(--police-titre);letter-spacing:.06em;text-transform:uppercase;color:#5a3f1c}\n.e-val{margin-top:4px;font:700 34px/1 var(--police-texte);color:#2c1d0c;font-variant-numeric:lining-nums}\n.e-autres{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:3;margin-top:8px;padding:10px 16px;\n  width:max-content;font:500 24px/1.3 var(--police-texte);color:#2c1b10;background:#f3e9d2;border:2px solid #a9814f;border-radius:8px;\n  box-shadow:0 4px 10px rgba(0,0,0,.3);text-align:left;text-transform:none;letter-spacing:0}\n.e-autres b{font-weight:700}\n/* Le détail de l'équipement (Idan, 2026-12-20 : « au survol sur la roue ») : sa base, chaque objet, le total. */\n.e-comp{display:block}\n.e-comp+.e-equip{margin-top:10px;padding-top:8px;border-top:1.5px solid rgba(122,90,38,.45)}\n.e-equip{display:grid;gap:2px;min-width:240px}\n.eq-ligne{display:flex;justify-content:space-between;gap:18px}\n.eq-ligne b{color:#3d6b1f}\n.eq-ligne--malus b{color:#8a2a1c}\n.eq-ligne:first-child b,.eq-ligne--total b{color:#2c1b10}\n.eq-ligne--total{margin-top:4px;padding-top:4px;border-top:1px solid rgba(122,90,38,.35)}\n.repere:hover .e-autres,.repere:focus .e-autres{display:block}\n/* La bulle s'ouvre vers l'intérieur de la roue, sans sortir du bloc. */\n.repere--droite .e-autres{left:auto;right:0;transform:none}\n.repere--gauche .e-autres{left:0;transform:none}\n.repere:hover,.repere:focus{z-index:5}\n.moitie--bas .e-autres{top:auto;bottom:100%;margin:0 0 8px}\n",
+   "html": "{{#liste_competences}}<section class=\"kl\">{{#lignes}}<input type=\"radio\" name=\"kligne\" id=\"kl-{{cle}}\" class=\"kl-choix\"{{#choisie}} checked{{/choisie}}><label class=\"kl-ligne{{#section}} kl-ligne--section{{/section}}\" for=\"kl-{{cle}}\">{{titre}}</label><div class=\"kr\">{{#roue}}<div class=\"roue\"><svg viewBox=\"{{vb}}\" aria-hidden=\"true\">{{#anneaux}}<polygon class=\"anneau{{#bord}} anneau--bord{{/bord}}\" points=\"{{points}}\"/>{{/anneaux}}{{#rayons}}<line class=\"rayon\" x1=\"{{cx}}\" y1=\"{{cy}}\" x2=\"{{x}}\" y2=\"{{y}}\"/>{{/rayons}}{{#bande}}<path class=\"bande\" d=\"{{bande}}\"/>{{/bande}}{{#moy}}<polygon class=\"moy\" points=\"{{moy}}\"/>{{/moy}}<polygon class=\"lui\" points=\"{{lui}}\"/>{{#points}}<circle class=\"point\" cx=\"{{x}}\" cy=\"{{y}}\" r=\"7\"/>{{/points}}</svg>{{#etiquettes}}<div class=\"repere repere--{{cote}} moitie--{{moitie}}\" style=\"left:{{left}}%;top:{{top}}%\" tabindex=\"0\"><span class=\"e-nom\">{{nom}}</span><span class=\"e-val\">{{valeur}}</span>{{#bulle}}<span class=\"e-autres\">{{#autres}}<span class=\"e-comp\">{{t.moyenne}} <b>{{moy}}</b><br>{{t.de}} <b>{{min}}</b> {{t.a}} <b>{{max}}</b></span>{{/autres}}{{#equipement}}<span class=\"e-equip\"><span class=\"eq-ligne\"><span>{{t.base}}</span><b>{{base}}</b></span>{{#lignes}}<span class=\"eq-ligne{{#malus}} eq-ligne--malus{{/malus}}\"><span>{{nom}}</span><b>{{delta}}</b></span>{{/lignes}}<span class=\"eq-ligne eq-ligne--total\"><span>{{t.total}}</span><b>{{total}}</b></span></span>{{/equipement}}</span>{{/bulle}}</div>{{/etiquettes}}</div>{{/roue}}</div>{{/lignes}}</section>{{/liste_competences}}",
+   "textes": {
+    "a": "à",
+    "base": "Base",
+    "de": "De",
+    "moyenne": "Moyenne des autres :",
+    "total": "Total"
    }
   },
   "k-predilection": {

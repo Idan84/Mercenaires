@@ -113,7 +113,8 @@ function ficheFaits(c){
     evolution:ficheEvolution(c),
     contrat:ficheContrat(c),
     camp:ficheCamp(c),
-    competences:ficheCompetences(c)
+    ...(k=>({competences:k,liste_competences:ficheListeCompetences(c,k?.armes),aptitudes_competences:ficheAptitudes(c),
+      conseils_competences:ficheConseilsCompetences(c,k)}))(ficheCompetences(c))
   };
 }
 
@@ -146,7 +147,124 @@ function ficheCompetences(c){
   const majuscule=t=>t?t.charAt(0).toLocaleUpperCase("fr")+t.slice(1):"";
   const arme=s.arme.length===2&&s.arme[0]===s.arme[1]?majuscule(deux(s.arme[0]))||s.arme[0]
     :s.arme.length===2?String(copy.paire||"{a} et {b}").replace("{a}",s.arme[0]).replace("{b}",s.arme[1]):s.arme[0]||"";
-  return {branche:s.branche,style:style.filter(Boolean).join(" "),arme,armure:s.armure?.nom||""};
+  return {branche:s.branche,style:style.filter(Boolean).join(" "),arme,armure:s.armure?.nom||"",armes:s.arme,
+    style_competence:s.branche==="guerrier"?(rules.STYLES||[]).find(([k])=>k===s.style)?.[1]||null:null,ideale:s.armure?.ideale||null};
+}
+
+// La liste et la roue de l'onglet Compétences (Idan, 2026-12-20 ; doc 03, « La liste et la roue ») : les lignes de
+// character-sheet-copy.json (competences.liste ; full-sheet-view.js, ficheListeLignes) ; chacune sa roue, comme l'onglet
+// Camp : sa valeur, et des autres membres (au-dessus de 1) la moyenne, le min et le max. Les valeurs : celles de la fiche,
+// équipement compris (sheetEquippedValue) ; une arme : arme + catégorie (shownSkillValue) ; la protection de l'armure
+// portée ; le Mouvement : ses cases par tour (le moteur de combat, movementBase). Le bord de la roue : 100 (une arme :
+// 200), ou la plus haute valeur de la compagnie si elle va au-delà ; PV et Mouvement : la plus haute de la compagnie
+// (echelles). Ouverte sur la ligne de son arme préférée (armes : celles du style de combat), sinon sur la première.
+// Les valeurs de l'onglet Compétences, mises en cache pour une fiche : valeur(m, type, nom) ; eff(m), ses effets
+// d'équipement (equipment-effects.js).
+function ficheMesures(){
+  const effets=new Map(),eff=m=>{ if(!effets.has(m)) effets.set(m,m?.stats?equipmentEffectRules().effects(m):{});return effets.get(m); };
+  const moteur=typeof combatEngine==="function"?combatEngine():null;
+  const valeur=(m,type,nom)=>{
+    if(type==="arme") return shownSkillValue(m,"martial",nom);
+    if(nom==="Mouvement") return moteur?.movementBase?moteur.movementBase({character:m,activeSet:1}):NaN;
+    if(ARMOR_PROTECTIONS[nom]) return armorProtection(m,nom);
+    const e=eff(m)[nom];
+    if(e) return Math.round(e.value);
+    const v=sheetStatValue(m,nom);
+    return Number.isFinite(v)?v:skillValue(m,"martial",nom);
+  };
+  return {valeur,eff,moteur};
+}
+// Le détail de l'équipement sur une valeur (Idan, 2026-12-20 : « au survol sur la roue ») : sa base, ce que chaque objet
+// ajoute ou retire, le total ; rien si l'équipement n'y change rien.
+function ficheDetailEquipement(effet){
+  const lignes=(effet?.lines||[]).map(l=>({nom:l.label,d:Math.round(Number(l.delta)||0)})).filter(l=>l.d)
+    .map(l=>({nom:l.nom,delta:(l.d>0?"+":"−")+Math.abs(l.d),malus:l.d<0}));
+  return lignes.length?{base:Math.round(Number(effet.base)||0),lignes,total:Math.round(Number(effet.value)||0)}:null;
+}
+function ficheListeCompetences(c,armes=[]){
+  const copy=game.referenceData?.characterSheetCopy,liste=copy?.competences?.liste;
+  const lignes=FICHE_VIEW.ficheListeLignes(liste,copy?.stats_layout,copy?.skills_layout,typeof skillChildren==="function"?skillChildren:()=>[]);
+  if(!lignes.length) return null;
+  const roster=game.campaign?.company?.roster||[],autres=roster.filter(m=>m!==c);
+  const {valeur,eff}=ficheMesures();
+  const ech=liste.echelles||{},parCompagnie=new Set(ech.compagnie||[]);
+  const roue=L=>FICHE_VIEW.ficheRoue(L.noms.map(nom=>{
+    const v=Math.round(Number(valeur(c,L.type,nom))||0),vals=autres.map(m=>Number(valeur(m,L.type,nom))||0);
+    const haut=Math.max(1,v,...vals),comp=FICHE_VIEW.ficheComparer(v,vals);
+    const echelle=parCompagnie.has(nom)?haut:Math.max(L.type==="arme"?Number(ech.arme)||200:Number(ech.defaut)||100,haut);
+    const equipement=L.type==="arme"?null:ficheDetailEquipement(eff(c)[nom]);
+    return {cle:FICHE_VIEW.ficheSlug(nom),nom:FICHE_VIEW.ficheAxeNom(nom),valeur:v,echelle,
+      moy:comp?.moy??null,min:comp?.min??null,max:comp?.max??null,sur:comp?.sur||0,autres:Boolean(comp),equipement,bulle:Boolean(comp||equipement)};
+  }),FICHE_VIEW.ROUE_COMPETENCES);
+  const preferee=(armes||[]).map(a=>lignes.find(L=>L.type==="arme"&&L.noms.includes(a))).find(Boolean)||lignes[0];
+  return {lignes:lignes.map(L=>({cle:L.cle,titre:L.titre,section:L.section,choisie:L===preferee,roue:roue(L)}))};
+}
+// Les aptitudes (Idan, 2026-12-20 : « C'est indispensable », ports d'armure compris ; les séquelles y viendront) : ses
+// ports d'armure, oui ou non ; ses aptitudes (character-sheet-copy.json, skills_layout.aptitudes) et ses capacités de
+// terrain (combat-engine.js, terrainSkillsOf), au survol ce qu'elles donnent ; l'aura du capitaine ou d'un lieutenant
+// (« c'est une case dans la partie 1 - 2 ») : ce que ses alliés à portée gagnent en Courage.
+function ficheAptitudes(c){
+  const layout=game.referenceData?.characterSheetCopy?.skills_layout;
+  if(!layout||!c?.skills) return null;
+  const oui=nom=>c.skills?.martial?.[nom]===true||c.skills?.physiology?.[nom]===true;
+  const moteur=typeof combatEngine==="function"?combatEngine():null,unit={character:c,activeSet:1};
+  const usage=nom=>typeof skillUsage==="function"?skillUsage(nom):"";
+  const vues=new Set(),aptitudes=[];
+  for(const a of [...(layout.aptitudes||[]).filter(oui).map(nom=>({nom,texte:usage(nom)})),
+    ...(moteur?.terrainSkillsOf?.(unit)||[]).map(s=>({nom:s.nom,texte:s.description||""}))])
+    if(!vues.has(a.nom)){ vues.add(a.nom);aptitudes.push(a); }
+  const constante=(code,defaut)=>{ const v=Number((game.referenceData?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);return Number.isFinite(v)?v:defaut; };
+  const capitaine=c.id===game.campaign?.company?.captainId,lieutenant=!capitaine&&typeof isCompanyLieutenant==="function"&&isCompanyLieutenant(c);
+  const bonus=capitaine?moteur?.captainAuraBonus?.(unit):lieutenant?moteur?.lieutenantAuraBonus?.(unit):null;
+  return {ports:(layout.armures||[]).map(a=>({nom:a.label||a.nom,oui:oui(a.nom)})),aptitudes,aucune:!aptitudes.length,
+    aura:Number.isFinite(bonus)?{capitaine,lieutenant,bonus:Math.round(bonus),portee:constante("captain.aura.range_hex",10)}:null};
+}
+// Les conseils de l'intendant, comme l'onglet Magie (Idan, 2026-12-20 : « très bien, un peu comme Magie » ; pas d'intendant,
+// pas de conseils) : l'armure qui lui irait mieux s'il l'apprenait (combat-style.js, armure.ideale ; l'Académie de la survie
+// si elle est construite) ; son arme préférée, s'il ne l'a pas en main et qu'on peut l'avoir (Intendance : le stock ;
+// Marchand : celui du jour) ; son point faible, son moins bon rang sous le milieu de la compagnie parmi ce qui compte pour
+// son style (son style, la catégorie de son arme préférée, l'Attaque et la Défense) : les objets qui le servent, qu'on peut
+// avoir, et la salle construite qui l'entraîne.
+function ficheConseilsCompetences(c,k){
+  const state=game.campaign,company=state?.company,ref=game.referenceData||{};
+  const intendant=company?.roster?.find(m=>m.id===company.intendantId);
+  if(!intendant||!k||!c?.stats) return null;
+  const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(intendant):intendant.name;
+  const minuscule=t=>String(t||"").charAt(0).toLocaleLowerCase("fr")+String(t||"").slice(1);
+  const visite=state.market?.visit&&state.market.visit.day===state.day?state.market.visit:null;
+  const stock=company.stock||[],marche=(visite?.stock||[]).map(a=>a.item).filter(Boolean);
+  const construit=code=>(Number(company.camp?.buildings?.[code]?.level)||0)>0;
+  // L'armure.
+  const academie=(ref.campBuildings?.rows||[]).find(r=>r.code==="survival_academy");
+  const armure=k.ideale?{en:ref.characterSheetCopy?.competences?.armures?.[k.ideale.type]||"",lieu:academie&&construit("survival_academy")?academie.nom:""}:null;
+  // L'arme préférée, s'il ne l'a pas en main.
+  const {valeur,moteur}=ficheMesures(),unit={character:c,activeSet:1};
+  const tenues=["weapon_set_1_main","weapon_set_1_off"].map(sl=>moteur?.itemBySlot?.(unit,sl)?.name).filter(Boolean);
+  const compte=l=>l.reduce((m,n)=>m.set(n,(m.get(n)||0)+1),new Map());
+  const voulu=compte(k.armes||[]),tenu=compte(tenues);
+  const manque=[...voulu].filter(([n,q])=>(tenu.get(n)||0)<q).map(([n])=>n);
+  const ou=liste=>manque.filter(n=>liste.some(i=>i?.name===n));
+  const arme=manque.length&&(ou(stock).length||ou(marche).length)?{nom:k.arme,intendance:ou(stock).join(", "),marchand:ou(marche).join(", ")}:null;
+  // Le point faible.
+  const groupes=(ref.characterSheetCopy?.stats_layout?.colonnes||[]).flat(),stats=code=>(groupes.find(g=>g.code===code)?.stats||[]).filter(n=>n!=="Régénération");
+  const famille=(k.armes||[])[0]&&typeof martialWeaponFamily==="function"?martialWeaponFamily(k.armes[0]):null;
+  const candidats=[...(k.style_competence?[k.style_competence]:[]),...(famille?[famille]:[]),...stats("attaque"),...stats("defense")];
+  const autres=company.roster.filter(m=>m!==c);
+  const faible=candidats.map(nom=>{
+    const v=Math.round(Number(valeur(c,"carac",nom))||0),comp=FICHE_VIEW.ficheComparer(v,autres.map(m=>Number(valeur(m,"carac",nom))||0));
+    const rang=v>1?comp?.rang??null:null,sur=comp?.sur??0;
+    return {nom,faible:rang&&sur>1?(rang-1)/(sur-1):null};
+  }).filter(a=>a.faible!=null&&a.faible>.5).sort((a,b)=>b.faible-a.faible)[0];
+  let point=null;
+  if(faible){
+    const noms=items=>[...new Set(items.filter(i=>ficheObjetServira(i,faible.nom)).map(i=>i.name))].slice(0,2).join(", ");
+    const salles=typeof campaignRules==="function"&&campaignRules().trainingRooms?campaignRules().trainingRooms(state)
+      .filter(r=>r.trains===faible.nom&&!(r.only&&!r.only.has(c.id))).map(r=>r.label||r.name):[];
+    const liste={intendance:noms(stock),marchand:noms(marche),entrainement:[...new Set(salles)].slice(0,2).join(", ")};
+    if(Object.values(liste).some(Boolean)) point={nom:minuscule(faible.nom),...liste};
+  }
+  if(!armure&&!arme&&!point) return null;
+  return {intendant:prenom,de_intendant:FICHE_VIEW.ficheDe(prenom),armure,arme,point};
 }
 
 // L'onglet Évolution (Idan, 2026-12-09 : « On divise l'écran en deux. D'un côté un encart avec la stat qui a évolué sur la

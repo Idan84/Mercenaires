@@ -21,7 +21,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
   ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Camp","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal",
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal","k-predilection",
   "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");

@@ -22,7 +22,8 @@ idées](/design/#doc=91-combat-ideas.md).
 
 ## Tir & zones
 
-- munitions spéciales ;
+- munitions spéciales ; pour les archers, **flèches magiques et enflammées** (Idan, 2026-12-20 : « Dans les idées :
+  flèches magiques et enflammés à faire pour les archers ») ;
 - forme et rayon du **Tromblon** (les sorts de zone ont les leurs, doc 12).
 
 ## En Fuite — à playtester

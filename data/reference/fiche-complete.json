@@ -198,6 +198,15 @@
    "onglet": "historique"
   },
   {
+   "id": "k-predilection",
+   "zone": "contenu",
+   "x": 24,
+   "y": 150,
+   "w": 1536,
+   "h": 160,
+   "onglet": "caracs"
+  },
+  {
    "id": "m-grimoire",
    "zone": "contenu",
    "x": 30,
@@ -425,6 +434,14 @@
     "entete": "États de service",
     "faits": "Faits marquants",
     "journal": "Journal complet ({{histoire.journal}})"
+   }
+  },
+  "k-predilection": {
+   "css": "/* Le style de combat et l’arme préférée (Idan, 2026-12-20 : « une mise en page minimaliste. On va faire tout le contenu\n   puis le design ») : deux cases côte à côte, une étiquette et une ligne. */\n.carte{display:flex;gap:48px;padding:0 28px;border-top:2px solid var(--trait);border-bottom:2px solid var(--trait)}\n.case{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px}\n.valeur{font:700 44px/1.1 var(--police-texte);color:var(--encre)}\n",
+   "html": "{{#competences}}<div class=\"case\"><span class=\"etiquette\">{{t.style}}</span><strong class=\"valeur\">{{style}}</strong></div><div class=\"case\"><span class=\"etiquette\">{{t.arme}}</span><strong class=\"valeur\">{{arme}}</strong></div>{{/competences}}",
+   "textes": {
+    "arme": "Arme préférée",
+    "style": "Style de combat"
    }
   },
   "m-grimoire": {

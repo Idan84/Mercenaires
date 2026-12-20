@@ -112,8 +112,41 @@ function ficheFaits(c){
     magie:ficheMagie(c),
     evolution:ficheEvolution(c),
     contrat:ficheContrat(c),
-    camp:ficheCamp(c)
+    camp:ficheCamp(c),
+    competences:ficheCompetences(c)
   };
+}
+
+// L'onglet Compétences, son style de combat (Idan, 2026-12-20 ; doc 03, « Fiche : onglet Compétences, le style de
+// combat ») : sa nature, pas son équipement, recalculée à chaque fiche (game-core/combat-style.js). Ce qu'on lit : un mage,
+// le nom de son école ; un tireur, le nom de son arme (mercenary-titles.json, armes) ; un mage ou un tireur en armure, la
+// suite « en armure lourde » ; un guerrier, « Guerrier léger » (sans armure aussi), « Guerrier » ou « Guerrier lourd » et son
+// style. Son arme préférée : une arme, deux armes pareilles (« Deux bâtons courts », tavern-dialogue.json), ou deux
+// différentes (« Pic de guerre et Sai »). Textes : character-sheet-copy.json, competences.
+function ficheStyleRules(){
+  if(game.combatStyleRules) return game.combatStyleRules;
+  if(typeof MercenairesCombatStyle==="undefined"||typeof MercenairesArmorPorts==="undefined"||!game.generator?.chooseDomain) return null;
+  const magic=typeof magicRules==="function"?magicRules():null,profile=typeof profileRules==="function"?profileRules():null;
+  const missions=typeof missionRules==="function"?missionRules():null;
+  if(!magic||!profile||!missions) return null;
+  return game.combatStyleRules=MercenairesCombatStyle.createCombatStyleRules({reference:game.referenceData,engine:combatEngine(),
+    magic,profile,missions,ports:MercenairesArmorPorts.createArmorPorts(game.referenceData),chooseDomain:game.generator.chooseDomain});
+}
+function ficheCompetences(c){
+  const ref=game.referenceData||{},copy=ref.characterSheetCopy?.competences,rules=ficheStyleRules();
+  if(!copy||!rules) return null;
+  const s=rules.styleOf(c);
+  if(!s) return null;
+  const suite=copy.armures?.[s.armure?.type]||"";
+  const titleOf=weapon=>ref.mercenaryTitles?.armes?.[weapon]?.titre?.m||weapon||"";
+  const style=s.branche==="magie"?[copy.ecoles?.[s.ecole]||s.ecole||"",suite]
+    :s.branche==="tir"?[titleOf(s.arme[0]),suite]
+    :[copy.guerrier?.[s.armure?.type]||"",copy.styles?.[s.style]||""];
+  const deux=nom=>(ref.tavernDialogue?.weapons||[]).find(w=>w.nom===nom)?.deux||"";
+  const majuscule=t=>t?t.charAt(0).toLocaleUpperCase("fr")+t.slice(1):"";
+  const arme=s.arme.length===2&&s.arme[0]===s.arme[1]?majuscule(deux(s.arme[0]))||s.arme[0]
+    :s.arme.length===2?String(copy.paire||"{a} et {b}").replace("{a}",s.arme[0]).replace("{b}",s.arme[1]):s.arme[0]||"";
+  return {branche:s.branche,style:style.filter(Boolean).join(" "),arme,armure:s.armure?.nom||""};
 }
 
 // L'onglet Évolution (Idan, 2026-12-09 : « On divise l'écran en deux. D'un côté un encart avec la stat qui a évolué sur la

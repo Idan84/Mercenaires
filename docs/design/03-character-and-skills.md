@@ -127,7 +127,7 @@ arme+cat. » Les règles ne changent pas : la catégorie et l'arme restent deux 
 Une arme jamais pratiquée montre **1** (arme 1 + catégorie 0 : doc 02, « Compétences non pratiquées », Idan,
 2026-11-23) ; une perte d'XP ne fait pas descendre une compétence sous 1 (doc 08).
 
-## Fiche : onglet Compétences, le style de combat (Idan, 2026-12-20, en cours)
+## Fiche : onglet Compétences, le style de combat (Idan, 2026-12-20)
 
 « L'objectif ici va être de pouvoir déterminer en un clin d'œil, comment on l'équipe, quels sont ses points forts et ses
 points faibles, le positionner par rapport aux autres, voir là où il doit progresser. » Beaucoup de tiroirs. Les
@@ -141,8 +141,8 @@ qui découle du style.
   titre ne changent pas.
 - **Trois branches** : **Magicien**, **Tireur**, **Guerrier**. Le Guerrier : léger, sans mot (intermédiaire) ou lourd ;
   à deux armes, à deux mains, au bouclier, ou à une main (« il peut avec certaines armes taper à deux mains ou à une »).
-  Une armure qu'il ne sait pas porter ne compte pas, et la fiche n'en dit rien ici (« On verra après pour un onglet
-  conseil »).
+  Une armure qu'il ne sait pas porter ne compte pas, et la fiche n'en dit rien ici : les conseils iront dans une case de
+  l'écran (« C'est pas un onglet conseil, ça va être une case / partie de l'écran »).
 
 ### La branche Magie
 
@@ -245,6 +245,18 @@ qui découle du style.
   rien en attaque (−1 %) ; les plates lui évitent environ 9 % des dégâts (deux mains, Esquive 64 : 48,7 sans armure,
   44,2 en plates), l'armure légère rien (49,2 en cuir). À regarder plus tard, avec l'arc et deux armes : l'armure légère
   sert à peu de chose, chez les mages, les tireurs et les guerriers.
+
+### Ce qui est codé
+
+- **L'équilibrage, plus tard** (Idan, 2026-12-20) : l'arc, « flèches magiques et enflammées » (doc 90) ; deux armes :
+  « quand les armes magiques et les cristaux d'armes seront là, ça compensera je pense » ; une main : « c'est un peu
+  logique cela dit ! ».
+- **Le calcul** : game-core/combat-style.js (module pur ; le domaine de la naissance, chooseDomain, exporté par le
+  générateur), refait à chaque fiche ; constantes fiche.style.* (formula-constants.json) ; textes :
+  character-sheet-copy.json, competences ; les tireurs prennent le nom de leur arme (mercenary-titles.json, armes) ;
+  deux armes pareilles : tavern-dialogue.json (« Deux bâtons courts »). Sur la fiche (« Code le calcul et intègre cette
+  carte dans l'onglet avec une mise en page minimaliste. On va faire tout le contenu puis le design ») : en tête de
+  l'onglet, deux cases, **Style de combat** et **Arme préférée** (bible : carte, bloc et rendu k-predilection).
 
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 

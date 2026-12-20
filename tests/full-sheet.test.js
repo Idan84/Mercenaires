@@ -505,6 +505,12 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
     assert.match(data.rendus[id].html,/class="repere repere--\{\{cote\}\} moitie--\{\{moitie\}\}"/);
     assert.match(data.rendus[id].css,/\.moitie--bas \.e-autres\{top:auto;bottom:100%;margin:0 0 8px\}/);
   }
+  // La roue du tiroir Magie (le top 3 au survol) : devant les étiquettes voisines, vers le centre (Idan, 2026-12-20 : celui
+  // de la Puissance magique passait sous la Réserve de mana et sortait du cadre noir).
+  assert.match(data.rendus["m-stats"].html,/class="repere repere--\{\{cote\}\} moitie--\{\{moitie\}\}"/);
+  assert.match(data.rendus["m-stats"].css,/\.repere:hover,\.repere:focus\{z-index:5\}/);
+  assert.match(data.rendus["m-stats"].css,/\.repere--droite \.top3\{left:auto;right:0;transform:none\}/);
+  assert.match(data.rendus["m-stats"].css,/\.moitie--bas \.top3\{top:auto;bottom:100%;margin:0 0 6px\}/);
   // L'aura de l'école choisie : du centre de l'étoile un peu au-delà des icônes. L'icône du haut, grossie, reste dans le bloc.
   assert.ok(G.aura>0);
   {

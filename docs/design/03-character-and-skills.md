@@ -175,9 +175,9 @@ qui découle du style.
 - **Mage à distance** (« Valider, mesure la durée ») : **deux bâtons courts** (+5 % de Réserve de mana chacun au niveau
   1 : des sorts en plus quand il tombe à sec), sauf si son mana tient tout un combat : sa Réserve divisée par le coût
   moyen de ses sorts, **au moins 8 sorts** (« c'est arbitraire, mais ça me semble plus juste parce qu'il peut être hors
-  de portée, ne pas avoir de sort utile à ce moment-là etc. ») : alors le **bâton long** (+5 % d'effet sur chaque sort). Au niveau 1, les
-  autres armes rapportent moins (trident : +3 % d'effet et +0,5 point de réussite ; épée à deux mains et marteau de
-  guerre, moins ; fouet : 1 à 2 points pour garder une invocation).
+  de portée, ne pas avoir de sort utile à ce moment-là etc. ») : alors le **bâton long** (+5 % d'effet sur chaque sort).
+  Au niveau 1, les autres armes rapportent moins (trident : +3 % d'effet et +0,5 point de réussite ; épée à deux mains
+  et marteau de guerre, moins ; fouet : 1 à 2 points pour garder une invocation).
 - **Mesure** (2026-12-20) : une réserve pleine lui permet de lancer 4 sorts (médiane de 300 mages du générateur ; 2 pour
   les 10 % les plus faibles, 7 pour les 10 % les plus forts). Combat automatique, escouades de 5 recrues (1 mage, 1
   tireur, 3 au contact) contre les camps tirés par le jeu : au niveau 1 (29 victoires sur 40), **15 tours** de médiane

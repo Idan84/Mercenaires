@@ -400,6 +400,11 @@ de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
   (Charisme 39, niveau 2), ~86 pour un moyen (54, niveau 3), ~124 pour un très bon (69, niveau 4) ; le salaire médian
   est de 48 PO.
 
+**Sur la fiche complète** (Idan, 2026-12-20 : « court. Pas de montant d'xp. Juste "A la meule du ludus" ») : libre mais à
+l'entraînement libre ce jour-là, sa pastille d'état dit où il est, sans l'XP : la salle puis son bâtiment (« À la Meule du
+Ludus », « À l'Assommoir de l'Académie ») ; la salle principale, le bâtiment seul (« Au Ludus ») ; une salle d'une école de
+magie, la salle seule (« À la Salle du Feu »). Les noms des bâtiments : `character-sheet-copy.json`, `camp.entrainement`.
+
 ## 8 — Bâtiments pour animaux et montures
 
 Des structures selon les espèces (écuries, souille, antre pour dragon, autres à définir), pour des unités montées, y

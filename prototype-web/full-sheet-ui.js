@@ -107,7 +107,7 @@ function ficheFaits(c){
     affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:apMoyen?{coeurs:apMoyen.filled,vides:10-apMoyen.filled,phrase:""}:null,
     salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
-    etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
+    etat:ficheEtat(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
     ...ficheBio(c),
     magie:ficheMagie(c),
     evolution:ficheEvolution(c),
@@ -549,6 +549,32 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
   const conseilArmure=Object.keys(armure).length?armure:null;
   if(!conseilArmure&&!point) return null;
   return {intendant:prenom,armure:conseilArmure,point,deux:Boolean(conseilArmure&&point)};
+}
+
+// ---- La pastille d'état ----
+// Celle du jeu (rosterStatus) ; libre aujourd'hui mais à l'entraînement libre, la salle où il est (Idan, 2026-12-20 :
+// « court. Pas de montant d'xp. Juste "A la meule du ludus" »). Seulement sur la fiche complète. La salle avec son article
+// (« La Meule » : « à la Meule »), puis son bâtiment (character-sheet-copy.json, camp.entrainement) ; la salle principale :
+// le bâtiment seul (« Au Ludus ») ; une salle d'une école de magie : la salle seule (« À la Salle du Feu »).
+function ficheLieuEntrainement(room){
+  const batiment=game.referenceData?.characterSheetCopy?.camp?.entrainement?.batiments?.[room?.building];
+  if(!batiment) return "";
+  const a=t=>t.replace(/^du /,"au ").replace(/^des /,"aux ").replace(/^de la /,"à la ").replace(/^de l’/,"à l’");
+  const n=String(room.name||"");
+  const salle=/^La /.test(n)?"à la "+n.slice(3):/^Le /.test(n)?"au "+n.slice(3):/^Les /.test(n)?"aux "+n.slice(4)
+    :/^L[’']/.test(n)?"à l’"+n.slice(2):"à la "+n;
+  const texte=room.code===room.building?a(batiment):room.school?salle:salle+" "+batiment;
+  return texte.charAt(0).toLocaleUpperCase("fr")+texte.slice(1);
+}
+function ficheEtat(c){
+  const etat=rosterStatus(c),state=game.campaign;
+  if(etat.kind!=="available"||etat.label!=="Disponible"||!state) return etat;
+  const rules=typeof campaignRules==="function"?campaignRules():null;
+  const day=rules?.schoolDayOf&&state.company.roster.includes(c)?rules.schoolDayOf(state):null;
+  const entry=day?.entries?.find(e=>e.id===c.id);
+  const room=entry?.code?(rules.trainingRooms?.(state)||[]).find(r=>r.code===entry.code):null;
+  const lieu=room?ficheLieuEntrainement(room):"";
+  return lieu?{kind:"steward",label:lieu}:etat;
 }
 
 // ---- L'onglet Camp ----

@@ -924,4 +924,25 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   assert.match(ui,/\|\|\(ficheEstCapitaine\(c\)&&FICHE_SANS_CAPITAINE\.has\(FICHE\.onglet\)\)\) FICHE\.onglet=data\.ouvert;/);
 }
 
+// La pastille d'état (Idan, 2026-12-20 : « court. Pas de montant d'xp. Juste "A la meule du ludus" ») : libre aujourd'hui
+// mais à l'entraînement libre, la salle où il est, avec son bâtiment ; chaque bâtiment d'entraînement a son nom.
+{
+  assert.match(ui,/etat:ficheEtat\(c\),role:ficheRole\(c\)/);
+  const src=ui.slice(ui.indexOf("function ficheLieuEntrainement"),ui.indexOf("function ficheEtat"));
+  const copie=JSON.parse(read("data/reference/character-sheet-copy.json"));
+  const lieu=new Function("game",src+"return ficheLieuEntrainement;")({referenceData:{characterSheetCopy:copie}});
+  assert.equal(lieu({code:"ludus_force",building:"ludus",name:"La Meule"}),"À la Meule du Ludus");
+  assert.equal(lieu({code:"ludus",building:"ludus",name:"Ludus"}),"Au Ludus");
+  assert.equal(lieu({code:"magic_school",building:"magic_school",name:"École de magie"}),"À l’École");
+  assert.equal(lieu({code:"magic_room_fire",building:"magic_school",name:"Salle du Feu",school:"Feu"}),"À la Salle du Feu");
+  assert.equal(lieu({code:"survival_poison",building:"survival_academy",name:"L’Assommoir"}),"À l’Assommoir de l’Académie");
+  assert.equal(lieu({code:"trainer_stables",building:"trainer_barn",name:"Les Écuries"}),"Aux Écuries de la Grange");
+  assert.equal(lieu({code:"blade_short",building:"blade_circle",name:"Le Boudoir"}),"Au Boudoir du Cercle");
+  assert.equal(lieu({code:"x",building:"inconnu",name:"X"}),"","un bâtiment sans nom : la pastille du jeu");
+  const batiments=(j=>j.rows||j)(JSON.parse(read("data/reference/camp-buildings.json")));
+  const aPlaces=r=>Number(r.places_base)>0||Number(r.places_par_niveau)>0;
+  for(const r of batiments) if(!r.requiert&&(aPlaces(r)||batiments.some(x=>x.requiert===r.code&&aPlaces(x))))
+    assert.ok(copie.camp.entrainement.batiments[r.code],"le nom du bâtiment d'entraînement "+r.code);
+}
+
 console.log("Fiche complète d'après la bible — OK");

@@ -794,7 +794,7 @@
     }
   },
   "camp": {
-    "description": "L’onglet Camp de la fiche complète. conseil : le conseil de l’intendant (Idan, 2026-12-20 : « Il ferait un bon Doctore suffit » ; règle : game-core/steward-advice.js, doc 11 « Le conseil de l’intendant ») : son titre, puis une phrase par sorte de choix ({prenom}, {poste}, {sort}, {eleve}, {apprendre}, {monture} ; {masculin|féminin}). Les postes sont des titres, au masculin pour tous (Idan, 2026-11-29).",
+    "description": "L’onglet Camp de la fiche complète. conseil : le conseil de l’intendant (Idan, 2026-12-20 : « Il ferait un bon Doctore suffit » ; règle : game-core/steward-advice.js, doc 11 « Le conseil de l’intendant ») : son titre, puis une phrase par sorte de choix ({prenom}, {poste}, {sort}, {eleve}, {apprendre}, {monture} ; {masculin|féminin}). Les postes sont des titres, au masculin pour tous (Idan, 2026-11-29). entrainement : la pastille d’état quand il est libre mais à l’entraînement ce jour-là (Idan, 2026-12-20 : « court. Pas de montant d’xp. Juste \"A la meule du ludus\" ») : chaque bâtiment d’entraînement après sa salle (« du Ludus » : « À la Meule du Ludus ») ; la salle principale, le bâtiment seul (« Au Ludus ») ; une salle d’une école de magie, la salle seule (« À la Salle du Feu »).",
     "conseil": {
       "titre": "Conseil de {intendant}",
       "poste": "{prenom} ferait un bon {poste}.",
@@ -818,6 +818,23 @@
       "aptitude": "{prenom} devrait apprendre à {apprendre}.",
       "monture": "{prenom} devrait apprivoiser {monture}.",
       "professeur": "{prenom} pourrait enseigner {sort} à {eleve}."
+    },
+    "entrainement": {
+      "batiments": {
+        "baths": "des Bains chauds",
+        "magic_school": "de l’École",
+        "ludus": "du Ludus",
+        "survival_academy": "de l’Académie",
+        "blade_circle": "du Cercle",
+        "watchtower": "de la Tour de guet",
+        "alchemy_lab": "du Labo",
+        "lumber_camp": "de la Cabane",
+        "miners_guild": "de la Guilde",
+        "terror_cave": "de la Caverne",
+        "pleasure_palace": "du Palais",
+        "trainer_barn": "de la Grange",
+        "memorial": "du Mémorial"
+      }
     }
   }
 }

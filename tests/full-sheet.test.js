@@ -21,7 +21,7 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
   ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Camp","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-artisanat","a-camp","a-conseil","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal","k-aptitudes","k-conseils","k-liste","k-predilection",
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-camp","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","etat","ev-graphe","ev-liste","h-journal","k-aptitudes","k-conseils","k-liste","k-predilection",
   "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
@@ -41,7 +41,8 @@ for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,38,"une de plus : le velours du conseil de l'intendant (onglet Camp)");
+assert.equal(images.size,38);
+assert.ok(images.has("assets/fiche/camp/etabli.png"));
 // Les flèches du kit du grimoire (Idan, 2026-12-09) : ouvrir un sort, revenir, faire défiler.
 for(const k of ["gauche","droite","haut","bas"]) assert.ok(images.has(`assets/kit/fleches/${k}.webp`));
 // Au centre de la roue des écoles, le disque des sorts multi-écoles (Idan, 2026-12-08).
@@ -1049,9 +1050,8 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   assert.match(h,/<path class="bande" d="M/);
 }
 
-// L'onglet Camp (Idan, 2026-12-20 : « Une roue pour les compétences de camp. Une roue pour l'artisanat. […] Dans la roue,
-// on met aussi les stats des autres (moyenne, max, min...) ») : ses valeurs face aux autres (ficheComparer : sans ceux à 1 ou
-// moins), la bande du min au max des autres (un chemin à deux tours), le cuir de sa culture, le conseil de l'intendant.
+// Camp : l'établi compare chaque valeur à la compagnie. L'étendue et la moyenne
+// ne forment un polygone que si tous les axes ont au moins un autre membre classé.
 {
   const V=require("../prototype-web/full-sheet-view.js");
   const axes=[{cle:"a",nom:"A",valeur:50,moy:40,min:10,max:80},{cle:"b",nom:"B",valeur:70,moy:30,min:5,max:60},{cle:"c",nom:"C",valeur:20,moy:20,min:3,max:90}];
@@ -1062,25 +1062,52 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
   assert.equal(V.ficheRoue(axes.map((a,i)=>i?a:{...a,min:null}),V.ROUE_CAMP).bande,"","sans les autres sur un axe : pas de bande");
   assert.equal(V.ficheRoue([{cle:"a",nom:"A",valeur:50,moy:40,med:45}]).bande,"","l'onglet Magie : rien ne change");
   assert.match(ui,/camp:ficheCamp\(c\)/);
-  assert.match(ui,/competences:roue\(camp\.map\(n=>axe\("camp",n\)\)\),/);
-  assert.match(ui,/artisanat:\{valeur:Math\.round\(val\(c,"camp","Artisanat"\)\),\.\.\.roue\(metiers\.map\(n=>axe\("craft",n\)\)\)\},/);
-  assert.match(ui,/FICHE_VIEW\.ficheComparer\(v,autres\.map\(m=>val\(m,group,nom\)\)\)/);
-  assert.match(ui,/cuir:ficheCuir\(c\.culture,FICHE_VIEW\.ROUE_CAMP\.panneau\),/);
-  // Le rendu (bible, 2026-12-20, jet 1 validé : « On laisse comme ca et on met en ligne ! ») : deux roues sur le cuir de sa
-  // culture dans le cadre capitaine, le conseil sur le velours ; la bande, la moyenne, sa surface ; les images du kit.
-  assert.deepEqual(data.blocs.filter(b=>b.onglet==="camp").map(b=>[b.id,b.zone,b.x,b.y,b.w,b.h]).sort(),
-    [["a-artisanat","contenu",740,150,820,750],["a-camp","contenu",24,150,700,750],["a-conseil","contenu",24,914,1536,150]]);
-  for(const id of ["a-camp","a-artisanat"]){
-    const r=data.rendus[id];
-    for(const cls of ["bande","moy","lui","anneau","rayon","point","repere"]) assert.match(r.html,new RegExp(`class="${cls}`),id+" : "+cls);
-    assert.match(r.html,/<i class="fond" style="\{\{cuir\}\}"><\/i>/);
-    assert.match(r.css,/border-image:url\("assets\/kit\/boutons\/bouton-cadre\.webp"\)/);
+  assert.deepEqual(data.blocs.filter(b=>b.onglet==="camp").map(b=>[b.id,b.zone,b.x,b.y,b.w,b.h]),
+    [["a-camp","contenu",8,124,1566,940]]);
+  const exporte={blocs:["a-artisanat","a-camp","a-conseil"].map(id=>({id,zone:"contenu",onglet:"camp"})),
+    rendus:{"a-artisanat":{},"a-camp":{},"a-conseil":{}}};
+  require("../scripts/fiche-camp.js")(exporte);
+  assert.deepEqual(exporte.blocs,data.blocs.filter(b=>b.onglet==="camp"));
+  assert.deepEqual(exporte.rendus,{"a-camp":data.rendus["a-camp"]});
+
+  const skills=JSON.parse(read("data/reference/skills.json")).rows;
+  const skillChildren=parent=>skills.filter(r=>r.parent===parent).map(r=>r.nom);
+  const personnage=(id,v)=>({id,skills:{camp:{"Transmission du savoir":63,Intendance:v,Médecine:38,Artisanat:57},
+    craft:Object.fromEntries(skillChildren("Artisanat").map(n=>[n,v]))}});
+  const elle=personnage(1,56),autre=personnage(2,70),exAequo=personnage(3,56),debutant=personnage(4,1);
+  const company={roster:[elle,autre,exAequo,debutant]};
+  const jeu={game:{campaign:{company}},FICHE_VIEW:V,skillChildren,document:{readyState:"loading",addEventListener(){}}};
+  require("node:vm").runInNewContext(ui,jeu);
+  const camp=jeu.ficheCamp(plain(elle));
+  assert.equal(camp.artisanat,57);
+  assert.equal(camp.competences.length,3);
+  assert.equal(camp.metiers.length,8);
+  assert.equal(camp.conseil,null);
+  assert.equal(camp.competences[0].rang,1,"à égalité en tête");
+  for(const a of [camp.competences[1],...camp.metiers]){
+    assert.deepEqual([a.valeur,a.rang,a.sur,a.moy,a.min,a.max],[56,2,3,63,56,70],"ni le double de la fiche ni les débutants");
   }
-  assert.match(data.rendus["a-artisanat"].html,/\{\{artisanat\.valeur\}\}/);
-  assert.match(data.rendus["a-conseil"].html,/^\{\{#camp\.conseil\}\}.*\{\{titre\}\}.*\{\{texte\}\}.*\{\{\/camp\.conseil\}\}$/);
-  assert.match(data.rendus["a-conseil"].css,/assets\/kit\/velours\/panneau-velours\.webp/);
-  for(const id of ["a-camp","a-artisanat","a-conseil"]) for(const m of (data.rendus[id].css+data.rendus[id].html).matchAll(/assets\/[^"')\s]+\.webp/g))
-    assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",m[0])),id+" : "+m[0]);
+  assert.equal(jeu.ficheCamp(debutant).metiers[0].rang,null);
+  assert.equal(new Set(camp.metiers.map(a=>[a.x,a.y].join(","))).size,8);
+  const rendu=peindre("a-camp",{prenom:"Hildegard",camp});
+  for(const cls of ["bande","moy","lui","anneau","rayon","point","repere"]) assert.ok(rendu.includes('class="'+cls),cls);
+  assert.equal((rendu.match(/class="rang"/g)||[]).length,11);
+  assert.equal((rendu.match(/class="point"/g)||[]).length,9,"huit métiers et la légende");
+  assert.match(rendu,/Moyenne des autres 63 · De 56 à 70/);
+  assert.match(rendu,/&amp; Explosifs/);
+  assert.doesNotMatch(rendu,/class="avis"|NaN|undefined/);
+  const conseil={titre:"Conseil de Cruxor",texte:"Hildegard ferait un bon médecin."};
+  const avec=peindre("a-camp",{prenom:"Hildegard",camp:{...camp,conseil}});
+  assert.match(avec,/class="avis".*Conseil de Cruxor.*un bon médecin/);
+  assert.match(avec,/class="legende"/);
+  company.roster=[elle,debutant];
+  const partiel=jeu.ficheCamp(elle);
+  assert.equal(partiel.competences[0].sur,2);
+  assert.equal(partiel.metiers[0].rang,null);
+  company.roster=[elle];
+  const seul=peindre("a-camp",{camp:jeu.ficheCamp(elle)});
+  assert.doesNotMatch(seul,/class="(?:rang|moy|bande|legende|avis)"|tabindex|NaN|undefined/);
+  assert.ok(seul.includes('class="lui"'));
 }
 
 console.log("Fiche complète d'après la bible — OK");

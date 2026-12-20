@@ -729,27 +729,19 @@ function ficheEtat(c){
 }
 
 // ---- L'onglet Camp ----
-// Ses deux roues (Idan, 2026-12-20 : « Une roue pour les compétences de camp. Une roue pour l'artisanat. et une ligne en
-// dessous pour le conseil de l'intendant. Dans la roue, on met aussi les stats des autres (moyenne, max, min...) ») : les
-// compétences de camp (Transmission du savoir, Intendance, Médecine), les 8 métiers de l'Artisanat (sa valeur à part, en
-// titre) ; chaque axe, sa valeur et, des autres membres, la moyenne, le min et le max, sans ceux à 1 ou moins (comme
-// l'onglet Magie : « ça fausse la lecture sinon » ; full-sheet-view.js, ficheComparer). Les valeurs : celles de l'ancien
-// onglet Camp (ui.js, skillValue).
+// Les mêmes valeurs que la fiche courte. On exclut aussi le double éventuel du mercenaire
+// affiché (fiche ouverte à partir d'une copie de la liste de la compagnie).
 function ficheCamp(c){
-  const autres=(game.campaign?.company?.roster||[]).filter(m=>m!==c);
+  const autres=(game.campaign?.company?.roster||[]).filter(m=>m!==c&&(c.id==null||m.id!==c.id));
   const val=(m,group,nom)=>{ const v=typeof skillValue==="function"?skillValue(m,group,nom):Number(m?.skills?.[group]?.[nom]);return Number.isFinite(v)?v:0; };
-  const axe=(group,nom)=>{
-    const v=Math.round(val(c,group,nom)),comp=FICHE_VIEW.ficheComparer(v,autres.map(m=>val(m,group,nom)));
-    return {cle:FICHE_VIEW.ficheSlug(nom),nom,valeur:v,moy:comp?.moy??null,min:comp?.min??null,max:comp?.max??null,sur:comp?.sur||0,autres:Boolean(comp)};
-  };
-  const roue=axes=>({axes,roue:FICHE_VIEW.ficheRoue(axes,FICHE_VIEW.ROUE_CAMP)});
+  const serie=(groupe,noms)=>noms.map(nom=>({nom,valeur:val(c,groupe,nom),autres:autres.map(m=>val(m,groupe,nom))}));
   const camp=typeof CAMP_SKILLS!=="undefined"?CAMP_SKILLS:["Transmission du savoir","Intendance","Médecine"];
   const metiers=typeof skillChildren==="function"?skillChildren("Artisanat"):[];
+  const prenom=c.firstName||c.name||"";
   return {
-    // Le cuir de sa culture sous les roues, comme la roue des rangs de l'onglet Magie.
-    cuir:ficheCuir(c.culture,FICHE_VIEW.ROUE_CAMP.panneau),
-    competences:roue(camp.map(n=>axe("camp",n))),
-    artisanat:{valeur:Math.round(val(c,"camp","Artisanat")),...roue(metiers.map(n=>axe("craft",n)))},
+    ...FICHE_VIEW.ficheAtelier(serie("camp",camp),serie("craft",metiers)),
+    legende:prenom.length>16?prenom.slice(0,15)+"…":prenom,
+    artisanat:Math.round(val(c,"camp","Artisanat")),
     conseil:ficheConseilCamp(c)
   };
 }

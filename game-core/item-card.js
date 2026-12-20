@@ -92,6 +92,7 @@
         blockCut:number(weapon.malus_blocage_pourcentage)>0?number(weapon.malus_blocage_pourcentage):null,
         // Sarbacane : la fléchette qui blesse empoisonne ; Nunchaku : + 10 % de Télékinésie en Dextérité pour attaquer.
         poison:Boolean(weapon.empoisonne),
+        forceAtRange:Boolean(weapon.force_au_tir),
         attackBonus:weapon.attaque_caracteristique&&number(weapon.attaque_part)>0
           ?{stat:weapon.attaque_caracteristique,source:weapon.attaque_source,percent:Math.round(number(weapon.attaque_part)*100)}:null,
         counterCharge:Boolean(weapon.contre_charge),

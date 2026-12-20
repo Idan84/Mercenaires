@@ -76,7 +76,8 @@ function weaponCardBody(card){
     card.chainShots?"Tirs enchaînés tant qu’ils font mouche":"",
     card.reload?"Une action rapide pour recharger après chaque tir":"",
     card.area?"Attaque de zone":"",
-    card.poison?"Une fléchette qui blesse empoisonne la cible (3 tours)":""
+    card.poison?"Une fléchette qui blesse empoisonne la cible (3 tours)":"",
+    card.forceAtRange?"La Force du tireur compte : pour blesser et pour les dégâts":""
   ].filter(Boolean);
   return {rows,traits,flavor:card.examples};
 }

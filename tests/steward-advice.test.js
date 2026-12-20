@@ -63,7 +63,13 @@ assert.match(ui,/const best=MercenairesStewardAdvice\.bestAdvice\(choix\);/);
 
 // 5. Les textes : un titre, une phrase par sorte de choix, le nom de chaque poste (un titre, au masculin pour tous).
 const conseil=JSON.parse(read("data/reference/character-sheet-copy.json")).camp.conseil;
-assert.equal(conseil.titre,"Conseil de {intendant}");
+assert.equal(conseil.titre,"Conseil {de_intendant}");
+// « de » élidé devant une voyelle ou un h (« Conseil d’Eluniel », « Conseil de Krogar »).
+const de=new Function(ui.match(/const ficheDe=[^\n]+/)[0]+"return ficheDe;")();
+assert.equal(de("Krogar"),"de Krogar");
+assert.equal(de("Eluniel"),"d’Eluniel");
+assert.equal(de("Éowyn"),"d’Éowyn");
+assert.equal(de("Halbrand"),"d’Halbrand");
 assert.equal(conseil.poste,"{prenom} ferait un bon {poste}.");
 for(const k of ["lumber","mine","palace","sort","perfectionner","aptitude","monture","professeur"]) assert.match(conseil[k],/^\{prenom\} /,k);
 assert.deepEqual(Object.keys(conseil.postes).sort(),["alchemist","bladeMaster","director","doctore","lieutenant","medic","pleasureMaster","steward","trainer","veteran"]);

@@ -3262,6 +3262,18 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
   border:23px solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / 23px / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
 .hc-tag.is-more:hover>.hc-tag-autres{display:flex}
 .hc-tag-autres>.hc-tag{flex:0 0 106px;width:106px;font-weight:700}
+/* La bulle d'un tag (Idan, 2026-12-20 : « ni la mise en page, ni le texte : on avait prévu un texte sauvé dans l'atelier des
+   tags ») : comme sur la fiche complète, sombre au filet d'or, son nom puis sa note de l'atelier ; pour un candidat, d'où on
+   le tient, en petit ; au-dessus de la plaque, calée sur le bord de la fiche dans les colonnes du bord. */
+.hc-tag.has-bulle{cursor:help}
+.hc-tag-bulle{display:none;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:6;width:max-content;max-width:270px;
+  padding:9px 12px;border:1px solid #b38c48;border-radius:5px;background:#2c1f14;box-shadow:0 5px 12px rgba(0,0,0,.5);
+  font:500 15px/1.35 var(--police-texte);color:#efe1c2;text-align:left;white-space:normal;-webkit-text-stroke:0}
+.hc-tag-bulle b{display:block;margin-bottom:3px;font:700 12px/1.25 var(--police-titre);letter-spacing:.08em;text-transform:uppercase;color:#f0d395}
+.hc-tag-bulle small{display:block;margin-top:5px;font:italic 500 13px/1.3 var(--police-texte);color:#cbb58c}
+.hc-tag.bulle-g>.hc-tag-bulle{left:0;transform:none}
+.hc-tag.bulle-d>.hc-tag-bulle{left:auto;right:0;transform:none}
+.hc-tag.has-bulle:hover>.hc-tag-bulle{display:block}
 /* L'équipement en trois colonnes égales (Idan, 2026-11-16) : les armes du set 1, celles du set 2, l'armure ; les noms seuls
    (sans « Set 1 », « Set 2 » ni « Armure »), sur la même ligne. Entre les colonnes, et entre les écoles de magie, la fente
    du parchemin (Idan : « Oui »). */

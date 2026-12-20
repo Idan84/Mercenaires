@@ -190,6 +190,18 @@ const peindre=(id,v)=>{
   for(const [k,val] of Object.entries(r.textes||{})) t[k]=Mustache.render(String(val),v,{},{escape:x=>String(x)});
   return Mustache.render(r.html,{...v,t});
 };
+// Au survol d'un tag, sa note de l'atelier des tags dans une bulle (Idan, 2026-12-20 : « ni la mise en page, ni le texte ») ;
+// sans note, pas de bulle.
+{
+  const p=V.plaquesDe([{nom:"Fer de lance",type:"cac",note:"Il est doué pour charger l'ennemi."},{nom:"Roc",type:"autre"}]);
+  assert.deepEqual(p.map(x=>x.note),["Il est doué pour charger l'ennemi.",""]);
+  const h=peindre("t-tags",{tags:p.map(x=>({...x,lignes:[x.nom]}))});
+  assert.match(h,/<li class="tag tag--cac avec-note"><i class="barre"><\/i><span class="nom"><span>Fer de lance<\/span><\/span><span class="t-bulle"><b>Fer de lance<\/b>Il est doué pour charger l(?:'|&#39;)ennemi\.<\/span>/);
+  assert.match(h,/<li class="tag tag--autre"><i class="barre"><\/i><span class="nom"><span>Roc<\/span><\/span><\/li>/);
+  assert.doesNotMatch(h,/title="/,"plus de title du navigateur");
+  assert.match(data.rendus["t-tags"].css,/\.tag\.avec-note:hover>\.t-bulle\{display:block\}/);
+  assert.match(ui,/note:notes\.get\(t\.id\)\|\|""/);
+}
 const bioVue={...vue,prenom:"Dorg",de_prenom:V.ficheDe("Dorg"),alignement:"Neutre mauvais",roue_alignement:"<svg class=\"alignment-wheel\"></svg>",
   bio:{metier:"Commerçant",origines:"Orcs noirs · Enfant d’un troll",courte:"A appris la magie du feu.",rumeur:"",devise:"C’était presque maîtrisé.",gravure:"",dit:false},
   histoire:{recrue:false,arrivee:"A rejoint la compagnie le 1er Brumecendre.",
@@ -484,6 +496,21 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   // Sa bulle s'ouvre vers l'intérieur de la roue (Idan, 2026-12-20 : celle de Vie était coupée à gauche) : le côté de chaque
   // icône (cote), et une classe par côté dans le rendu.
   assert.deepEqual(roueEc.ecoles.map(e=>e.cote),["milieu","droite","droite","droite","droite","gauche","gauche","gauche","gauche"]);
+  // Une icône du haut ouvre sa bulle vers le bas (Idan, 2026-12-20 : la bulle de l'Eau passait sous la bande).
+  assert.deepEqual(roueEc.ecoles.map(e=>e.moitie),["haut","haut","haut","bas","bas","bas","bas","haut","haut"]);
+  assert.match(data.rendus["m-roue"].css,/\.moitie--haut \.ec-bulle\{bottom:auto;top:48px\}/);
+  assert.match(data.rendus["m-roue"].html,/class="ec ec--\{\{cle\}\} ec--\{\{cote\}\} moitie--\{\{moitie\}\}/);
+  // Les bulles de l'onglet Camp s'ouvrent vers le centre (la bulle de la Forge était coupée par le bas du panneau).
+  for(const id of ["a-camp","a-artisanat"]){
+    assert.match(data.rendus[id].html,/class="repere repere--\{\{cote\}\} moitie--\{\{moitie\}\}"/);
+    assert.match(data.rendus[id].css,/\.moitie--bas \.e-autres\{top:auto;bottom:100%;margin:0 0 8px\}/);
+  }
+  // La roue du tiroir Magie (le top 3 au survol) : devant les étiquettes voisines, vers le centre (Idan, 2026-12-20 : celui
+  // de la Puissance magique passait sous la Réserve de mana et sortait du cadre noir).
+  assert.match(data.rendus["m-stats"].html,/class="repere repere--\{\{cote\}\} moitie--\{\{moitie\}\}"/);
+  assert.match(data.rendus["m-stats"].css,/\.repere:hover,\.repere:focus\{z-index:5\}/);
+  assert.match(data.rendus["m-stats"].css,/\.repere--droite \.top3\{left:auto;right:0;transform:none\}/);
+  assert.match(data.rendus["m-stats"].css,/\.moitie--bas \.top3\{top:auto;bottom:100%;margin:0 0 6px\}/);
   // L'aura de l'école choisie : du centre de l'étoile un peu au-delà des icônes. L'icône du haut, grossie, reste dans le bloc.
   assert.ok(G.aura>0);
   {
@@ -522,7 +549,7 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.match(roueHtml,/href="assets\/fiche\/magie\/aura-vie\.webp"/);
   assert.match(roueHtml,/src="assets\/fiche\/magie\/multi-ecoles-orbe\.webp" alt="Sorts multi-écoles"/);
   assert.match(roueHtml,/Moyenne des autres : 40/);
-  assert.match(roueHtml,/class="ec ec--vie ec--gauche"/);
+  assert.match(roueHtml,/class="ec ec--vie ec--gauche moitie--haut"/);
   assert.match(data.rendus["m-roue"].css,/\.ec--gauche \.ec-bulle\{left:-40px;transform:none\}/);
   assert.match(data.rendus["m-roue"].css,/\.ec--droite \.ec-bulle\{left:auto;right:-40px;transform:none\}/);
 }

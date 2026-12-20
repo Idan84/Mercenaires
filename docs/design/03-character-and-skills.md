@@ -258,6 +258,27 @@ qui découle du style.
   carte dans l'onglet avec une mise en page minimaliste. On va faire tout le contenu puis le design ») : en tête de
   l'onglet, deux cases, **Style de combat** et **Arme préférée** (bible : carte, bloc et rendu k-predilection).
 
+### La liste et la roue (Idan, 2026-12-20)
+
+Sous les deux cases du haut (« Je verrais bien une liste de grandes catégories à gauche et à droite une roue avec les
+valeurs précises et comparées. Par exemple Lames longues, on clique et la roue avec les différentes lames longues
+apparaît ») : à gauche, la liste ; un clic sur une ligne ouvre sa roue à droite, comme dans l'onglet Camp.
+
+- **Les groupes de caractéristiques en tête** (« les groupes de caractéristiques doivent être en haut de la liste ») :
+  Attaque (Force, Dextérité, Perception, Chance) ; Défense (PV, Constitution, Endurance, Esquive, Résistance physique) ;
+  Vitesse (Vitesse, Initiative, **Mouvement**, les cases parcourues par tour, pour une roue à trois axes) ; Moral
+  (Courage, Volonté, Charisme, Intimidation) ; Magie (Puissance magique, Réserve de mana, Intelligence, comme dans
+  l'onglet Magie) ; Résistances (Feu, Froid, Foudre, Poison : pas la Régénération, que seul le sang de troll donne) ;
+  Protection (Tranchant, Perforant, Contondant, ceux de l'armure portée).
+- **Puis** : les Styles de combat (Deux armes, Deux mains, Une main, Boucliers) ; les catégories d'armes, chacune avec
+  ses armes ; les bâtons rejoignent les armes contondantes (« Le B me semble bien » : **Armes contondantes et bâtons**,
+  six armes ; leur catégorie seule n'en a que deux, trop peu pour une roue) ; Discrétion et Pièges, avec la Perception
+  (« Parfait pour la perception »).
+- **Les valeurs** : celles de la fiche, équipement compris (la partie sert aussi à voir comment l'équiper ; seules les
+  deux cases du haut regardent sa nature) ; une arme : l'arme plus sa catégorie. La roue : sa valeur, la moyenne de la
+  compagnie, la bande entre le min et le max ; au survol, le détail des autres. Elle s'ouvre sur la catégorie de son
+  arme préférée.
+
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 
 - **Camp** : Transmission du savoir, Intendance, Médecine, et l'Artisanat avec ses huit métiers, du meilleur au moins

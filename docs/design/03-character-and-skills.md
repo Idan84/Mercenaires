@@ -227,6 +227,12 @@ qui découle du style.
   presque par deux les coups reçus, les deux mains frappent le plus fort, deux armes ne gagnent presque rien (la
   Dextérité baisse à deux armes) et une main n'apporte que +0,2 × sa valeur en Esquive. À regarder plus tard :
   l'équilibre de deux armes et d'une main.
+- **Son arme** (« Valider les armes ») : la meilleure valeur de la fiche (arme + catégorie) parmi les armes que son
+  style permet. Deux mains : une arme à deux mains ou « au choix » ; une main : une arme à une main ou « au choix »
+  tenue d'une main ; bouclier : la meilleure arme à une main et son meilleur bouclier (écu, rondache, pavois ; bouclier
+  + Boucliers) ; deux armes : la meilleure arme à une main, et en main secondaire sa meilleure arme légère pratiquée
+  (malus de vitesse de base de 8 au plus), sinon la dague, la règle de l'équipement de départ (doc 05, « Main secondaire
+  »).
 
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 

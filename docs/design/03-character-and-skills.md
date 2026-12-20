@@ -216,6 +216,18 @@ qui découle du style.
   40, Perception des ennemis 61 en médiane) sont repérées dès le premier tour ; vers 100 de Discrétion, rester caché
   vaut plus que les plates (caché 73 % des tours sans armure, 18 % en plates) : sans armure.
 
+### La branche Guerrier
+
+- **Son style d'abord** (« Le style de combat. Il déterminera l'arme et pas l'inverse » ; « Oui, A ») : sa valeur de
+  style la plus haute, celle que montre la fiche : Combat à deux armes, Combat à deux mains, Combat à une main,
+  Boucliers.
+- **Mesure** (2026-12-20 ; 150 guerriers du générateur) : par la valeur de style, deux armes 64, deux mains 47, bouclier
+  34, une main 5. Par les dégâts faits pour les dégâts pris (chaque style avec sa meilleure arme, sans armure, contre
+  les vrais ennemis de mêlée normal à élite), seulement le bouclier (71) et les deux mains (79) : le bouclier divise
+  presque par deux les coups reçus, les deux mains frappent le plus fort, deux armes ne gagnent presque rien (la
+  Dextérité baisse à deux armes) et une main n'apporte que +0,2 × sa valeur en Esquive. À regarder plus tard :
+  l'équilibre de deux armes et d'une main.
+
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 
 - **Camp** : Transmission du savoir, Intendance, Médecine, et l'Artisanat avec ses huit métiers, du meilleur au moins

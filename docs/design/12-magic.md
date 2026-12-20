@@ -758,7 +758,9 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     à chaque sort raté en armure) ; du centre au bord, du dernier au 1er
     rang ; seuls les membres au-dessus de 1 sont classés (à 1 : rien d'écrit sous le nom de l'axe, le point au centre) ;
     un pointillé pour le milieu de la compagnie, sans légende (« On comprend et elle prend de la place ») ; au survol d'un
-    rang : les trois premiers de la compagnie. Un encart au cadre capitaine (la baguette du bouton capitaine), dans le cuir
+    rang : les trois premiers de la compagnie, dans une bulle devant les étiquettes voisines, ouverte vers le centre de
+    la roue, dans l'encart (Idan, 2026-12-20 : celle de la Puissance magique passait sous la Réserve de mana). Un encart
+    au cadre capitaine (la baguette du bouton capitaine), dans le cuir
     de sa culture comme la première ligne de la fiche, avec de l'air autour (« C'est un encart ») ; le titre centré, comme
     le titre sous le nom (« Stagiaire de 1re ligne »), plus petit, en italique, fin ; le rang en gros et en gras, le reste
     plus petit, sans surcharger (« C'est trop chargé ») ; les étiquettes du haut et du bas un peu plus loin de la roue ;

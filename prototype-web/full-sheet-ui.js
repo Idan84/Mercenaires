@@ -89,7 +89,10 @@ function ficheFaits(c){
   const aff=captain?null:captainAffinity(c),ap=aff?affinityPresentation(aff.total,c):null;
   const apMoyen=moyenne==null?null:affinityPresentation(moyenne,c);
   // Les tags que l'intendant voit (comme la fiche au survol : mercenaryHoverData), dans la couleur de leur type.
-  const tags=typeof mercenaryHoverData==="function"?mercenaryHoverData(c).tags.map(t=>({nom:t.name,type:t.type})):[];
+  // Au survol d'un tag, sa note de l'atelier des tags (Idan, 2026-11-24 : « La partie note de chaque tag, on va s'en servir
+  // comme infobulle pour le joueur »).
+  const notes=new Map((typeof mercenaryTagList==="function"?mercenaryTagList(c):[]).map(t=>[t.id,String(t.note||"").trim()]));
+  const tags=typeof mercenaryHoverData==="function"?mercenaryHoverData(c).tags.map(t=>({nom:t.name,type:t.type,note:notes.get(t.id)||""})):[];
   return {
     nom:c.name,prenom:c.firstName||c.name,sexe:isFemale(c)?"femme":"homme",
     peuple:c.people||"",culture:c.culture||"",

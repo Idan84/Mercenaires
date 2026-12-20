@@ -877,8 +877,11 @@ function ficheDessiner(c,data,box,dialog){
   const classique=$("dialog-content"),pont=FICHE_PONTS[FICHE.onglet]&&game.sheetTab===FICHE_PONTS[FICHE.onglet];
   if(classique&&box.contains(classique)) dialog.insertBefore(classique,box);
   const zp=G.zones.contenu,placePont={x:zp.x+FICHE_PONT_PLACE.x,y:zp.y+FICHE_PONT_PLACE.y,w:FICHE_PONT_PLACE.w,h:FICHE_PONT_PLACE.h};
+  // Sans le masque du cadre de la culture (cadre provisoire, ou masque pas encore prêt) : le contenu est coupé au bord de la
+  // carte, et les barres du cadre passent par-dessus (Idan, 2026-12-20 : le tiroir Magie ouvert dépassait sous le cadre).
+  const C=G.carte,coupe=`clip-path:inset(${C.y-V.y}px ${V.x+V.w-C.x-C.w}px ${V.y+V.h-C.y-C.h}px ${C.x-V.x}px)`;
   box.innerHTML=`<div class="fc-scene"><div class="fc-vue" style="left:${V.x}px;top:${V.y}px;width:${V.w}px;height:${V.h}px">
-    <div class="fc-sous-cadre"${masque?` style="-webkit-mask-image:url('${masque}');mask-image:url('${masque}')"`:""}>
+    <div class="fc-sous-cadre" style="${masque?`-webkit-mask-image:url('${masque}');mask-image:url('${masque}')`:coupe}">
       ${fond("fc-carte",G.carte)}${fond("fc-papier",G.fonds.gauche)}${fond("fc-papier",G.fonds.contenu)}
       ${fond("fc-cuir",G.fonds.barre,ficheCuir(c.culture,G.fonds.barre.h))}
       ${portrait("fc-carre",G.carre.dessin,image("portrait"))}${FICHE.volet?fond("fc-papier fc-volet",G.pied.dessin):portrait("fc-pied",G.pied.dessin,image("full"))}

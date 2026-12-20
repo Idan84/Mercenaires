@@ -141,8 +141,8 @@ qui découle du style.
   titre ne changent pas.
 - **Trois branches** : **Magicien**, **Tireur**, **Guerrier**. Le Guerrier : léger, sans mot (intermédiaire) ou lourd ;
   à deux armes, à deux mains, au bouclier, ou à une main (« il peut avec certaines armes taper à deux mains ou à une »).
-  Une armure qu'il ne sait pas porter ne compte pas, mais si elle le rendrait meilleur, la fiche le dit (« Il serait
-  meilleur en … s'il l'apprenait »).
+  Une armure qu'il ne sait pas porter ne compte pas, et la fiche n'en dit rien ici (« On verra après pour un onglet
+  conseil »).
 
 ### La branche Magie
 

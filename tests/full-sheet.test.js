@@ -190,6 +190,18 @@ const peindre=(id,v)=>{
   for(const [k,val] of Object.entries(r.textes||{})) t[k]=Mustache.render(String(val),v,{},{escape:x=>String(x)});
   return Mustache.render(r.html,{...v,t});
 };
+// Au survol d'un tag, sa note de l'atelier des tags dans une bulle (Idan, 2026-12-20 : « ni la mise en page, ni le texte ») ;
+// sans note, pas de bulle.
+{
+  const p=V.plaquesDe([{nom:"Fer de lance",type:"cac",note:"Il est doué pour charger l'ennemi."},{nom:"Roc",type:"autre"}]);
+  assert.deepEqual(p.map(x=>x.note),["Il est doué pour charger l'ennemi.",""]);
+  const h=peindre("t-tags",{tags:p.map(x=>({...x,lignes:[x.nom]}))});
+  assert.match(h,/<li class="tag tag--cac avec-note"><i class="barre"><\/i><span class="nom"><span>Fer de lance<\/span><\/span><span class="t-bulle"><b>Fer de lance<\/b>Il est doué pour charger l(?:'|&#39;)ennemi\.<\/span>/);
+  assert.match(h,/<li class="tag tag--autre"><i class="barre"><\/i><span class="nom"><span>Roc<\/span><\/span><\/li>/);
+  assert.doesNotMatch(h,/title="/,"plus de title du navigateur");
+  assert.match(data.rendus["t-tags"].css,/\.tag\.avec-note:hover>\.t-bulle\{display:block\}/);
+  assert.match(ui,/note:notes\.get\(t\.id\)\|\|""/);
+}
 const bioVue={...vue,prenom:"Dorg",de_prenom:V.ficheDe("Dorg"),alignement:"Neutre mauvais",roue_alignement:"<svg class=\"alignment-wheel\"></svg>",
   bio:{metier:"Commerçant",origines:"Orcs noirs · Enfant d’un troll",courte:"A appris la magie du feu.",rumeur:"",devise:"C’était presque maîtrisé.",gravure:"",dit:false},
   histoire:{recrue:false,arrivee:"A rejoint la compagnie le 1er Brumecendre.",

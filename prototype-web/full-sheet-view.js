@@ -109,7 +109,7 @@ function lignesTag(nom,mesure){
   return mieux?mieux.l:[texte];
 }
 function plaquesDe(tags,{max=12,mesure=null}={}){
-  const t=x=>({nom:x.nom,lignes:lignesTag(x.nom,mesure),type:x.type||"autre"});
+  const t=x=>({nom:x.nom,lignes:lignesTag(x.nom,mesure),type:x.type||"autre",note:x.note||""});
   const extra=tags.length>max?tags.length-(max-1):0;
   const plus=`+${extra} autres points forts`;
   const liste=extra?[...tags.slice(0,max-1).map(t),{nom:plus,lignes:lignesTag(plus,mesure),plus:true,cache:tags.slice(max-1).map(t)}]

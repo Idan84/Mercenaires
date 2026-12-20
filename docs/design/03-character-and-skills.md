@@ -204,6 +204,17 @@ qui découle du style.
   à chaque tour ; 20,9 avec sa meilleure autre arme) : à deux armes, sa Dextérité baisse à chaque tir (Combat à deux
   armes), et une Action rapide ne recharge qu'une arme par tour (doc armes-a-feu-recharge-et-double-pistolet-v1). Seul,
   le pistolet tient : chez les 9 tireurs dont c'est la meilleure arme, il bat leur arme suivante 5 fois sur 9.
+- **L'armure** (« On garde la discrétion ») : la mesure du mage, adaptée au tir : parmi les armures qu'il sait porter,
+  celle qui donne le plus de dégâts faits pour les dégâts pris, face aux ennemis de tir normal à élite. Avec la
+  Discrétion (doc 04, « Discrétion et camouflage ») : tant qu'il est caché, il ne prend rien et ses tirs sont des
+  frappes dans le dos ; au début de chaque tour, 5 ennemis (un camp au niveau 1) tentent de le repérer, à la mi-portée
+  de son arme, sur un combat de 15 tours (la durée mesurée) ; l'armure retire sa Discrétion comme son Esquive. Ni « Se
+  cacher » ni les bonus de case.
+- **Mesure** (2026-12-20 ; 120 tireurs du générateur) : l'armure ne lui retire presque rien au tir (−6 % en plates), les
+  plates lui évitent environ 27 % des dégâts, les armures légères et intermédiaires presque rien. Avec ses ports (84
+  tireurs sur 120 n'en ont aucun) : sans armure 103, plates 9, brigandine 7, gambison 1. Les recrues (Discrétion 20 à
+  40, Perception des ennemis 61 en médiane) sont repérées dès le premier tour ; vers 100 de Discrétion, rester caché
+  vaut plus que les plates (caché 73 % des tours sans armure, 18 % en plates) : sans armure.
 
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 

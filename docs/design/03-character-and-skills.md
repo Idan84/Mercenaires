@@ -188,6 +188,18 @@ qui découle du style.
   dégâts par coup, contre 16 à la hache de guerre (Haches 38) et 26 (Haches 80). On regarde sa nature : les armes se
   comparent au niveau 1.
 
+### La branche Tireur
+
+- **Son arme, son nom** (« On part sur A ») : sa meilleure arme de tir à la valeur de la fiche (arme + catégorie), comme
+  le mage de contact ; elle donne son nom (doc 19) : Archer, Arbalétrier, Frondeur, Souffleur de dards, Arquebusier,
+  Tireur au tromblon, Canonnier, Pistolier.
+- **Mesure** (2026-12-20 ; 150 tireurs du générateur, armes au niveau 1, à mi-portée, contre les vrais ennemis normal à
+  élite) : choisie par les dégâts par tour, l'arme serait presque toujours l'arbalète (101 sur 150), puis le canon à
+  main (38) et l'arquebuse (11), jamais l'arc, la fronde ni la sarbacane ; un archer à 113 à l'arc fait 18,9 dégâts par
+  tour, 27,4 à l'arbalète où il n'a que 81 (l'arbalète fait 1D10, l'arc 1D6, la fronde 1D4, toutes en rafale). Par la
+  valeur de la fiche : arc 52, arbalète 41, arquebuse 20, fronde 11, canon 10, pistolet 9, sarbacane 5, tromblon 2. À
+  regarder plus tard : l'équilibre de l'arc et de la fronde.
+
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 
 - **Camp** : Transmission du savoir, Intendance, Médecine, et l'Artisanat avec ses huit métiers, du meilleur au moins

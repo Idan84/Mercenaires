@@ -173,8 +173,9 @@ qui découle du style.
   : Réserve de mana) et l'arme de son école (Feu : épée à deux mains ; Eau : trident ; Foudre : marteau de guerre ;
   Invocation et Nécromancie : le fouet, pour le Charisme qui tient ses invocations et renforce ses morts relevés).
 - **Mage à distance** (« Valider, mesure la durée ») : **deux bâtons courts** (+5 % de Réserve de mana chacun au niveau
-  1 : des sorts en plus quand il tombe à sec), sauf si son mana tient tout un combat (sa Réserve divisée par le coût
-  moyen de ses sorts, au moins 15 sorts) : alors le **bâton long** (+5 % d'effet sur chaque sort). Au niveau 1, les
+  1 : des sorts en plus quand il tombe à sec), sauf si son mana tient tout un combat : sa Réserve divisée par le coût
+  moyen de ses sorts, **au moins 8 sorts** (« c'est arbitraire, mais ça me semble plus juste parce qu'il peut être hors
+  de portée, ne pas avoir de sort utile à ce moment-là etc. ») : alors le **bâton long** (+5 % d'effet sur chaque sort). Au niveau 1, les
   autres armes rapportent moins (trident : +3 % d'effet et +0,5 point de réussite ; épée à deux mains et marteau de
   guerre, moins ; fouet : 1 à 2 points pour garder une invocation).
 - **Mesure** (2026-12-20) : une réserve pleine lui permet de lancer 4 sorts (médiane de 300 mages du générateur ; 2 pour

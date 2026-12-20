@@ -548,7 +548,7 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
   }
   const conseilArmure=Object.keys(armure).length?armure:null;
   if(!conseilArmure&&!point) return null;
-  return {intendant:prenom,armure:conseilArmure,point,deux:Boolean(conseilArmure&&point)};
+  return {intendant:prenom,de_intendant:FICHE_VIEW.ficheDe(prenom),armure:conseilArmure,point,deux:Boolean(conseilArmure&&point)};
 }
 
 // ---- La pastille d'état ----
@@ -669,7 +669,7 @@ function ficheConseilCamp(c){
   const best=MercenairesStewardAdvice.bestAdvice(choix);
   if(!best) return null;
   const prenom=MercenairesRecruitDialogue.firstName(c);
-  return {titre:ficheFill(c,copy.titre,{intendant:MercenairesRecruitDialogue.firstName(intendant)}),
+  return {titre:ficheFill(c,copy.titre,{de_intendant:FICHE_VIEW.ficheDe(MercenairesRecruitDialogue.firstName(intendant))}),
     texte:ficheFill(c,best.texte,{prenom,...best.vars}),cle:best.key};
 }
 

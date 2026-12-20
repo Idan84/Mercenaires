@@ -153,6 +153,9 @@ function enBrefDe(e){
 // m : les faits du mercenaire (full-sheet-ui.js, ficheFaits), dans la forme des exemples de la bible ; onglets : ceux de la
 // barre ({id, nom, court}) ; actif : l'id de l'onglet ouvert.
 const ficheNombre=n=>Number(n||0).toLocaleString("fr-FR");
+// « de » devant un prénom, élidé devant une voyelle ou un h (« de Krogar », « d’Elrion ») : les titres « Conseil d’Elrion »,
+// « Journal d’Aelindra » (Idan, 2026-12-20).
+const ficheDe=nom=>(/^[aeiouyàâäéèêëîïôöûùüœh]/i.test(String(nom||""))?"d’":"de ")+String(nom||"");
 function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
   const rep=m.reputation||{etoiles:0,metal:"bronze"},aff=m.affinite;
   const metal={bronze:"bronze",silver:"argent",gold:"or"}[rep.metal]||rep.metal;
@@ -160,7 +163,7 @@ function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
   return {...m,
     reputation:{...rep,metal_fr:metal,liste:Array.from({length:5},(_,i)=>({plein:i<rep.etoiles,metal}))},
     affinite:aff?{...aff,liste:Array.from({length:10},(_,i)=>({plein:i<aff.coeurs}))}:null,
-    salaire_txt:ficheNombre(m.salaire),prime_txt:ficheNombre(m.prime),etat,role:m.role||null,
+    salaire_txt:ficheNombre(m.salaire),prime_txt:ficheNombre(m.prime),etat,role:m.role||null,de_prenom:ficheDe(m.prenom),
     pictos:pictosDe(m,optiques),tags:plaquesDe(m.tags||[],{mesure}),
     // Hors du camp (en mission, sur le retour), on ne peut pas lui parler : le bouton Discuter se grise (Idan, 2026-11-29).
     au_camp:etat.kind!=="away",
@@ -422,6 +425,6 @@ function ficheCamembert(parts,{r=100}={}){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ficheRoue,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

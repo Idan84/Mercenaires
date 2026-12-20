@@ -133,6 +133,9 @@ assert.equal(vue.reputation.metal_fr,"argent");
 assert.equal(vue.affinite.liste.filter(c=>c.plein).length,7);
 assert.equal(vue.au_camp,false);
 assert.equal(V.ficheVue({...m,etat:{label:"Disponible",kind:"available"}}).au_camp,true);
+// « de » élidé devant une voyelle (« Journal d’Aelindra », « Journal de Velkyn ») : de_prenom, pour les rendus.
+assert.equal(V.ficheVue({...m,prenom:"Aelindra"}).de_prenom,"d’Aelindra");
+assert.equal(V.ficheVue({...m,prenom:"Velkyn"}).de_prenom,"de Velkyn");
 assert.deepEqual(vue.onglets.filter(o=>o.actif).map(o=>o.court),["Magie"]);
 assert.deepEqual(vue.pictos.map(p=>p.src),["assets/pictos/peuple-elfe.webp","assets/pictos/culture-elfes-noirs.webp","assets/pictos/ascendance-sang-de-fee.webp"]);
 assert.equal(vue.pictos[1].optique,"--picto-s:0.9;--picto-sy:1;--picto-dy:2%");
@@ -183,7 +186,7 @@ const peindre=(id,v)=>{
   for(const [k,val] of Object.entries(r.textes||{})) t[k]=Mustache.render(String(val),v,{},{escape:x=>String(x)});
   return Mustache.render(r.html,{...v,t});
 };
-const bioVue={...vue,prenom:"Dorg",alignement:"Neutre mauvais",roue_alignement:"<svg class=\"alignment-wheel\"></svg>",
+const bioVue={...vue,prenom:"Dorg",de_prenom:V.ficheDe("Dorg"),alignement:"Neutre mauvais",roue_alignement:"<svg class=\"alignment-wheel\"></svg>",
   bio:{metier:"Commerçant",origines:"Orcs noirs · Enfant d’un troll",courte:"A appris la magie du feu.",rumeur:"",devise:"C’était presque maîtrisé.",gravure:"",dit:false},
   histoire:{recrue:false,arrivee:"A rejoint la compagnie le 1er Brumecendre.",
     chiffres:[{n:"213",label:"Jours de service"},{n:"4",label:"Missions"},{n:"15",label:"Adversaires abattus"},{n:"2",label:"Missions terminées blessé"}],
@@ -252,6 +255,7 @@ const journalVue={...bioVue,journal_complet:{entrees:[{jour:"Jour 201",date:"3 F
   {jour:"",date:"",texte:"Gagne une bagarre."}],n:16,pluriel:true,page:1,pages:2,plusieurs:true,prec:false,suiv:true,vide:false}};
 const voletHtml=peindre("volet-journal",journalVue);
 assert.match(voletHtml,/Journal de Dorg/);
+assert.match(peindre("volet-journal",{...journalVue,de_prenom:V.ficheDe("Aelindra")}),/Journal d’Aelindra/);
 assert.match(voletHtml,/16 entrées, du plus récent au plus ancien/);
 assert.equal((voletHtml.match(/<li class="entree">/g)||[]).length,2);
 assert.match(voletHtml,/<span class="quand"><b><\/b><\/span>/,"même jour : la date une seule fois");
@@ -340,7 +344,7 @@ const tiroir={roue:rangs,cuir:"background:#123",l:{
     effet:"+15 % de Puissance magique",malus:false}]},
   armure:{cle:"armure",nom:"Magie en armure",progres:"—",zero:true,baisse:false,objets:[{nom:"Cotte de mailles",src:"",cadre:V.cadreTier(1),qualite:"Usée",
     tier:"",valeur:"−30",effet:"Gêne ses sorts : −30 en réussite",malus:true}]}},
-  conseils:{intendant:"Cruxor",deux:true,armure:{retirer:{piece:"cotte de mailles",gain:30},qualite:{qualite:"Correcte",apres:25,avant:30},
+  conseils:{intendant:"Cruxor",de_intendant:V.ficheDe("Cruxor"),deux:true,armure:{retirer:{piece:"cotte de mailles",gain:30},qualite:{qualite:"Correcte",apres:25,avant:30},
     competence:{niveau:60}},point:{nom:"réserve de mana",cle:"mana",intendance:"Bague de mana",marchand:"Bâton court",entrainement:""}}};
 const tiroirHtml=peindre("m-stats",{...magieVue,prenom:"Hargra",magie:{...magieVue.magie,tiroir}});
 assert.match(tiroirHtml,/<div class="situer"><i class="s-cuir" style="background:#123"><\/i><h4 class="s-titre">Dans la compagnie<\/h4>/);
@@ -362,6 +366,8 @@ assert.match(tiroirHtml,/<b class="o-val o-val--malus">−30<\/b>/);
 assert.doesNotMatch(tiroirHtml,/l-nom">Intelligence/,"sans données, pas de ligne");
 // « Conseils de » sur une ligne ; trop long, « Conseils » (ficheRaccourcit).
 assert.match(tiroirHtml,/<div class="k-encart"><section class="conseils page"><h4 class="k-titre raccourci"><span class="long">Conseils de Cruxor<\/span><span class="court">Conseils<\/span><\/h4>/);
+assert.match(peindre("m-stats",{...magieVue,prenom:"Hargra",magie:{...magieVue.magie,tiroir:{...tiroir,conseils:{...tiroir.conseils,intendant:"Elrion",de_intendant:V.ficheDe("Elrion")}}}}),
+  /<span class="long">Conseils d’Elrion<\/span>/);
 // Une plaque de tag dont le nom déborde (Idan, 2026-12-08 : « si on a la place globalement, on agrandit le cadre ») :
 // elle s'élargit tant que les rangées restent aussi nombreuses ; sinon son nom se resserre (80 % au plus) ; à chaque dessin.
 assert.match(ui,/const large=Math\.ceil\(t\.offsetWidth\+d\+2\);\s*t\.style\.flex=`0 0 \$\{large\}px`;\s*t\.style\.maxWidth=large\+"px";\s*if\(rangees\(\)<=avant\) continue;/);

@@ -119,10 +119,10 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
   (`kit/cadres/cadre-fin.webp`, « un cadre doré type png […] un truc fin ») ; le nom de l'alignement un peu resserré
   (« Chaotique » touchait le filet de la reliure).
 - **Le volet de droite** (Idan, 2026-12-06 : « Je valide tout ») : il glisse sur l'avatar en pied et prend la place du
-  bouton Discuter (« l'un ou l'autre »), l'onglet restant sous les yeux. Il servira au journal complet, puis au détail de
-  chaque partie de la fiche. Le journal : « Journal de Morga », le nombre d'entrées, toutes les entrées du
-  plus récent au plus ancien, dix par page, deux faits du même jour partageant leur date ; deux flèches et « 1 / 2 » en
-  bas, pas de barre de défilement ; ✕ ou Échap le ferment (bible : bloc `volet-journal`).
+  bouton Discuter (« l'un ou l'autre »), l'onglet restant sous les yeux. Il servira au journal complet, puis au détail
+  de chaque partie de la fiche. Le journal : « Journal de Morga » (« Journal d’Aelindra »), le nombre d'entrées, toutes
+  les entrées du plus récent au plus ancien, dix par page, deux faits du même jour partageant leur date ; deux flèches
+  et « 1 / 2 » en bas, pas de barre de défilement ; ✕ ou Échap le ferment (bible : bloc `volet-journal`).
 - **Discuter** (Idan, 2026-12-06) : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend.
   La fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie
   basse de la bulle avec les questions. Cette bulle va tomber souvent : quand on donne une arme à un mercenaire qu'il ne

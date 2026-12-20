@@ -107,11 +107,12 @@ function ficheFaits(c){
     affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:apMoyen?{coeurs:apMoyen.filled,vides:10-apMoyen.filled,phrase:""}:null,
     salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
-    etat:rosterStatus(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
+    etat:ficheEtat(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
     ...ficheBio(c),
     magie:ficheMagie(c),
     evolution:ficheEvolution(c),
-    contrat:ficheContrat(c)
+    contrat:ficheContrat(c),
+    camp:ficheCamp(c)
   };
 }
 
@@ -548,6 +549,128 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
   const conseilArmure=Object.keys(armure).length?armure:null;
   if(!conseilArmure&&!point) return null;
   return {intendant:prenom,armure:conseilArmure,point,deux:Boolean(conseilArmure&&point)};
+}
+
+// ---- La pastille d'état ----
+// Celle du jeu (rosterStatus) ; libre aujourd'hui mais à l'entraînement libre, la salle où il est (Idan, 2026-12-20 :
+// « court. Pas de montant d'xp. Juste "A la meule du ludus" »). Seulement sur la fiche complète. La salle avec son article
+// (« La Meule » : « à la Meule »), puis son bâtiment (character-sheet-copy.json, camp.entrainement) ; la salle principale :
+// le bâtiment seul (« Au Ludus ») ; une salle d'une école de magie : la salle seule (« À la Salle du Feu »).
+function ficheLieuEntrainement(room){
+  const batiment=game.referenceData?.characterSheetCopy?.camp?.entrainement?.batiments?.[room?.building];
+  if(!batiment) return "";
+  const a=t=>t.replace(/^du /,"au ").replace(/^des /,"aux ").replace(/^de la /,"à la ").replace(/^de l’/,"à l’");
+  const n=String(room.name||"");
+  const salle=/^La /.test(n)?"à la "+n.slice(3):/^Le /.test(n)?"au "+n.slice(3):/^Les /.test(n)?"aux "+n.slice(4)
+    :/^L[’']/.test(n)?"à l’"+n.slice(2):"à la "+n;
+  const texte=room.code===room.building?a(batiment):room.school?salle:salle+" "+batiment;
+  return texte.charAt(0).toLocaleUpperCase("fr")+texte.slice(1);
+}
+function ficheEtat(c){
+  const etat=rosterStatus(c),state=game.campaign;
+  if(etat.kind!=="available"||etat.label!=="Disponible"||!state) return etat;
+  const rules=typeof campaignRules==="function"?campaignRules():null;
+  const day=rules?.schoolDayOf&&state.company.roster.includes(c)?rules.schoolDayOf(state):null;
+  const entry=day?.entries?.find(e=>e.id===c.id);
+  const room=entry?.code?(rules.trainingRooms?.(state)||[]).find(r=>r.code===entry.code):null;
+  const lieu=room?ficheLieuEntrainement(room):"";
+  return lieu?{kind:"steward",label:lieu}:etat;
+}
+
+// ---- L'onglet Camp ----
+// Ses deux roues (Idan, 2026-12-20 : « Une roue pour les compétences de camp. Une roue pour l'artisanat. et une ligne en
+// dessous pour le conseil de l'intendant. Dans la roue, on met aussi les stats des autres (moyenne, max, min...) ») : les
+// compétences de camp (Transmission du savoir, Intendance, Médecine), les 8 métiers de l'Artisanat (sa valeur à part, en
+// titre) ; chaque axe, sa valeur et, des autres membres, la moyenne, le min et le max, sans ceux à 1 ou moins (comme
+// l'onglet Magie : « ça fausse la lecture sinon » ; full-sheet-view.js, ficheComparer). Les valeurs : celles de l'ancien
+// onglet Camp (ui.js, skillValue).
+function ficheCamp(c){
+  const autres=(game.campaign?.company?.roster||[]).filter(m=>m!==c);
+  const val=(m,group,nom)=>{ const v=typeof skillValue==="function"?skillValue(m,group,nom):Number(m?.skills?.[group]?.[nom]);return Number.isFinite(v)?v:0; };
+  const axe=(group,nom)=>{
+    const v=Math.round(val(c,group,nom)),comp=FICHE_VIEW.ficheComparer(v,autres.map(m=>val(m,group,nom)));
+    return {cle:FICHE_VIEW.ficheSlug(nom),nom,valeur:v,moy:comp?.moy??null,min:comp?.min??null,max:comp?.max??null,sur:comp?.sur||0,autres:Boolean(comp)};
+  };
+  const roue=axes=>({axes,roue:FICHE_VIEW.ficheRoue(axes,FICHE_VIEW.ROUE_CAMP)});
+  const camp=typeof CAMP_SKILLS!=="undefined"?CAMP_SKILLS:["Transmission du savoir","Intendance","Médecine"];
+  const metiers=typeof skillChildren==="function"?skillChildren("Artisanat"):[];
+  return {
+    // Le cuir de sa culture sous les roues, comme la roue des rangs de l'onglet Magie.
+    cuir:ficheCuir(c.culture,FICHE_VIEW.ROUE_CAMP.panneau),
+    competences:roue(camp.map(n=>axe("camp",n))),
+    artisanat:{valeur:Math.round(val(c,"camp","Artisanat")),...roue(metiers.map(n=>axe("craft",n)))},
+    conseil:ficheConseilCamp(c)
+  };
+}
+// Le conseil de l'intendant (Idan, 2026-12-20 : « Marcel, son meilleur fit, c'est ça » ; « Il ferait un bon Doctore
+// suffit ») : parmi ce qu'on peut lui proposer aujourd'hui, les choix du menu Discuter (postes libres, corvées où il reste
+// une place, apprentissages, enseigner un sort), celui où il vaut le plus (game-core/steward-advice.js : rang dans la
+// compagnie × valeur). Chaque choix : toutes les valeurs qui jouent dans ses formules (« toutes les stats qui influent sur
+// une fonction / corvée ») ; un maître : les salles construites de son bâtiment (une valeur, leur moyenne), sa Transmission
+// du savoir et son Charisme. Comme les conseils de l'onglet Magie : seulement avec un intendant nommé ; ni pour l'intendant
+// lui-même, ni pour le capitaine. Textes : character-sheet-copy.json, camp.conseil.
+const ficheValeur=(m,nom)=>{
+  for(const g of [m?.stats,m?.resistances,m?.skills?.martial,m?.skills?.magic,m?.skills?.animal,m?.skills?.camp,m?.skills?.social])
+    if(g&&nom in g) return Number(g[nom])||0;
+  return 0;
+};
+function ficheConseilCamp(c){
+  const state=game.campaign,company=state?.company,copy=game.referenceData?.characterSheetCopy?.camp?.conseil;
+  const intendant=company?.roster?.find(m=>m.id===company.intendantId);
+  if(!copy||!intendant||intendant===c||c.id===company.captainId||typeof MercenairesStewardAdvice==="undefined") return null;
+  const rules=typeof campaignRules==="function"?campaignRules():null;
+  const camarades=company.roster.filter(m=>m!==c),v=nom=>m=>ficheValeur(m,nom);
+  const choix=[];
+  const ajoute=(cle,valeurs,texte,vars={})=>choix.push({key:cle,own:valeurs(c),others:camarades.map(valeurs),texte,vars});
+  // Les postes : les salles construites du bâtiment (ce qu'elles travaillent : une école, une stat, une compétence).
+  const salles=b=>{const rooms=(rules?.trainingRooms?.(state)||[]).filter(r=>r.building===b&&(r.school||r.trains));
+    return m=>rooms.map(r=>r.school?Number(m?.skills?.magic?.[r.school])||0:ficheValeur(m,r.trains));};
+  const valeursPoste={steward:m=>[v("Intendance")(m),v("Intelligence")(m)],medic:m=>[v("Médecine")(m)],
+    lieutenant:m=>[v("Charisme")(m),v("Intelligence")(m),v("Courage")(m)]};
+  for(const P of typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.POSTS:[]){
+    const s=salles(P.building),t=v("Transmission du savoir");
+    valeursPoste[P.key]=P.key==="pleasureMaster"?m=>[v("Charisme")(m),s(m),t(m)]
+      :P.key==="trainer"?m=>[v("Compagnon animal")(m),v("Intelligence")(m),v("Charisme")(m),v("Intimidation")(m),s(m),t(m)]
+      :m=>[s(m),t(m),v("Charisme")(m)];
+  }
+  for(const p of fichePostesLibres(c)) if(valeursPoste[p.cle]) ajoute("poste:"+p.cle,valeursPoste[p.cle],copy.poste,{poste:copy.postes?.[p.cle]||p.libelle});
+  // Les corvées : la Force ; au Palais, le Charisme et la réputation (son niveau sur 100 ; Idan : « faut le prendre en compte »).
+  const niveaux=(game.referenceData?.reputationStars?.rows||[]).map(r=>Number(r.niveau)||0),max=Math.max(1,...niveaux);
+  for(const x of ficheCorvees(c)){
+    const course=x.cle.startsWith("corvee:")?x.cle.slice(7):null;
+    if(course==="palace"){ const r=campWorkRules("palace");
+      ajoute(x.cle,m=>[v("Charisme")(m),100*(Number(r?.reputationLevel?.(m))||1)/max],copy.palace); }
+    else if(course) ajoute(x.cle,m=>[v("Force")(m)],copy[course]);
+  }
+  // Les apprentissages : les valeurs de leur test du matin (spell-study.js, armor-study.js, taming.js).
+  const stock=company.stock||[];
+  for(const x of ficheApprendre(c)){
+    if(x.cle==="apprendre-sort") for(const s of ficheSorts(c)){
+      const [sorte,id]=s.cle.split(":"),item=stock.find(i=>String(i.id)===id),spell=item&&typeof manualRules==="function"?manualRules().spellOf(item):null;
+      if(!spell) continue;
+      if(sorte==="perfectionner") ajoute(s.cle,m=>[v("Intelligence")(m)],copy.perfectionner,{sort:spell.nom});
+      else ajoute(s.cle,m=>[v("Intelligence")(m),Number(m?.skills?.magic?.[spell.ecole])||0],copy.sort,{sort:spell.nom});
+    }
+    else if(x.cle==="aptitude:armor"){ const type=rules?.armorStudy?.nextClass?.(c);
+      ajoute(x.cle,m=>[v("Force")(m),v("Endurance")(m)],copy.aptitude,{apprendre:APTITUDE_STUDIES.armor.learn(type)}); }
+    else if(x.cle==="aptitude:poison")
+      ajoute(x.cle,m=>[v("Intelligence")(m),v("Dextérité")(m),v("Résistance au poison")(m)],copy.aptitude,{apprendre:APTITUDE_STUDIES.poison.learn()});
+    else if(x.cle.startsWith("apprivoiser:")){
+      const taming=rules?.tamingRules,item=taming?.untamed(c).find(i=>String(i.id)===x.cle.slice(12));
+      if(item) ajoute(x.cle,m=>[Number(taming.oddsFor(state,m,item)?.own)||0],copy.monture,{monture:typeof mountName==="function"?mountName(item):item.name});
+    }
+  }
+  // Enseigner un sort : sa Transmission du savoir.
+  const etudes=rules?.spellStudy?.studiesOf?.(state)||[];
+  for(const x of ficheProfesseurs(c)){
+    const study=etudes.find(s=>"professeur:"+s.id===x.cle),eleve=study&&company.roster.find(m=>m.id===study.studentId);
+    if(study) ajoute(x.cle,m=>[v("Transmission du savoir")(m)],copy.professeur,{sort:study.spellName,eleve:eleve?MercenairesRecruitDialogue.firstName(eleve):""});
+  }
+  const best=MercenairesStewardAdvice.bestAdvice(choix);
+  if(!best) return null;
+  const prenom=MercenairesRecruitDialogue.firstName(c);
+  return {titre:ficheFill(c,copy.titre,{intendant:MercenairesRecruitDialogue.firstName(intendant)}),
+    texte:ficheFill(c,best.texte,{prenom,...best.vars}),cle:best.key};
 }
 
 // ---- Mesures, cuir, cadre ----

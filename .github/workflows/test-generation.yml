@@ -181,6 +181,7 @@ jobs:
       - run: node tests/progress-history.test.js
       - run: node tests/ledger.test.js
       - run: node tests/steward.test.js
+      - run: node tests/steward-advice.test.js
       - run: node tests/steward-ui.test.js
       - run: node tests/avatars.test.js
       - run: node tests/creation.test.js
@@ -230,6 +231,7 @@ jobs:
       - run: node --check game-core/spell-manuals.js
       - run: node --check game-core/regeneration.js
       - run: node --check game-core/camp-posts.js
+      - run: node --check game-core/steward-advice.js
       - run: node --check game-core/armor-ports.js
       - run: node --check game-core/armor-study.js
       - run: node --check prototype-web/armor-study-ui.js

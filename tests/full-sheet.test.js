@@ -1092,22 +1092,24 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   const imageJeu=src=>assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",src)),src);
   for(const style of Object.keys(copie.competences.styles)){
     const e=V.ficheEmbleme({branche:"guerrier",style});
-    imageJeu(e.src);assert.ok(e.src.endsWith("/"+V.ficheSlug(style)+".png"));assert.equal(e.ecole,null);
+    imageJeu(e.src);assert.ok(e.src.endsWith("/"+V.ficheSlug(style)+".webp"));assert.equal(e.ecole,null);
   }
   for(const famille of copie.skills_layout.tir) for(const arme of enfants(famille)){
     const e=V.ficheEmbleme({branche:"tir",arme:[arme]},famille);
     imageJeu(e.src);
-    assert.ok(e.src.endsWith("/"+(famille==="Armes à feu"?"poudre":arme==="Arbalète"?"arbalete":"tir")+".png"));
+    assert.ok(e.src.endsWith("/"+(famille==="Armes à feu"?"poudre":arme==="Arbalète"?"arbalete":"tir")+".webp"));
   }
   for(const ecole of Object.keys(copie.competences.ecoles)){
     const embleme=V.ficheEmbleme({branche:"magie",ecole}),cle=V.ficheSlug(ecole);
     assert.equal(embleme.ecole.src,"assets/pictos/ecole-"+cle+".webp");
     imageJeu(embleme.src);imageJeu(embleme.ecole.src);
     const bande=peindre("k-predilection",{competences:{embleme,style:"Mage",arme:"Deux bâtons courts"}});
-    assert.ok(bande.includes('class="part part--'+cle+'"')&&bande.includes('grimoire.png'));
+    assert.ok(bande.includes('class="part part--'+cle+'"')&&bande.includes('grimoire.webp'));
     assert.ok(data.css_commun.includes(".part--"+cle+"{--ec:"),ecole);
   }
   assert.equal(V.ficheEmbleme({branche:"magie"}).ecole,null);
+  // Les emblèmes en webp, comme les autres images de la fiche (Idan : « images webp ») ; plus de PNG dans le dossier.
+  assert.deepEqual(fs.readdirSync(path.join(ROOT,"prototype-web/assets/fiche/competences")).filter(f=>!f.endsWith(".webp")),[]);
   const css=data.rendus["k-liste"].css;
   assert.match(css,/\.kl-choix:checked\+\.kl-ligne\+\.kr\{display:flex\}/);
   const roue=V.ficheRoue(axes,V.ROUE_COMPETENCES);

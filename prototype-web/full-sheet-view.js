@@ -240,7 +240,7 @@ function ficheEmbleme(s,famille){
   const dessin=s.branche==="magie"?"grimoire"
     :s.branche==="tir"?(famille==="Armes à feu"?"poudre":arme==="Arbalète"?"arbalete":"tir")
     :({deux_armes:"deux-armes",deux_mains:"deux-mains",bouclier:"bouclier",une_main:"une-main"})[s.style]||"une-main";
-  return {src:"assets/fiche/competences/"+dessin+".png",
+  return {src:"assets/fiche/competences/"+dessin+".webp",
     ecole:ecole?{cle:ecole,src:"assets/pictos/ecole-"+ecole+".webp"}:null};
 }
 function ficheRoue(axes,geo=ROUE){

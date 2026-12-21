@@ -93,7 +93,6 @@ Une ligne par chantier ouvert ; on la retire quand il est fusionné.
 
 | Chantier | Responsable | Branche / PR | État |
 |---|---|---|---|
-| Fiche · Compétences V2, cuir par culture et emblème de combat | Chatty | #953 | Prêt pour les essais sur `test` |
 
 ## En attente de décision
 

@@ -292,6 +292,8 @@ La dorure reste indépendante. L’emblème central suit le style de combat. Les
 portent le picto de leur école sur les pages, avec la même couleur que dans Magie.
 À droite, les ports d’armure et les aptitudes restent visibles jusqu’à l’ouverture du volet de l’intendant.
 Le bouton indique le nombre de conseils disponibles et disparaît quand il n’y en a aucun.
+Emblèmes et textures en webp (`assets/fiche/competences/`) ; les rendus dans la bible (k-predilection, k-liste,
+k-aptitudes, k-conseils), la palette des écoles dans le CSS commun.
 
 - **Aptitudes** (« C'est indispensable ») : ses ports d'armure, oui ou non ; ses aptitudes (Empoisonnement des armes,
   Vision nocturne, Vol) et ses capacités de terrain (déplacements aquatique et sylvain, respiration aquatique), au

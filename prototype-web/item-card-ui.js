@@ -5,7 +5,8 @@
 // focus, sans sortir de l'écran ; elle vit dans la fenêtre ouverte (fiche) ou dans la page.
 let itemCards=null;
 function itemCardRules(){
-  if(!itemCards&&game.referenceData) itemCards=MercenairesItemCard.createItemCards({reference:game.referenceData});
+  if(!itemCards&&game.referenceData) itemCards=MercenairesItemCard.createItemCards({reference:game.referenceData,
+    gearQuality:typeof combatEngine==="function"?item=>combatEngine()?.gearQuality?.(item):null});
   return itemCards;
 }
 
@@ -87,6 +88,7 @@ function armorCardBody(card){
   const hindrance=[
     card.dodge>0?cardRow("Esquive",cardNumber(-card.dodge),"malus"):"",
     card.speed>0?cardRow("Vitesse",cardNumber(-card.speed),"malus"):"",
+    card.stealth>0?cardRow("Discrétion",cardNumber(-card.stealth),"malus"):"",
     card.magic>0?cardRow("Magie",cardNumber(-card.magic),"malus"):""
   ].filter(Boolean);
   // « Protection » (Idan, 2026-10-30) : ce que l'armure oppose à la Pénétration d'armure, pour ne pas la confondre
@@ -109,6 +111,8 @@ function statGearCardBody(card){
   if(card.malus&&card.opposites?.length) rows.push(...card.opposites.map(o=>cardRow(o,`−${cardNumber(card.malus)} %`,"malus")));
   // Poids du casque (Idan, 2026-10-25).
   if(card.speed) rows.push(cardRow("Vitesse",`−${cardNumber(card.speed)}`,"malus"));
+  // Gêne aux sorts du casque (Idan, 2026-11-09), comme celle des armures.
+  if(card.magic>0) rows.push(cardRow("Magie",cardNumber(-card.magic),"malus"));
   return {rows,traits:[],flavor:null};
 }
 

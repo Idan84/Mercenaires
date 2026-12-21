@@ -106,6 +106,31 @@ function manualRules(){
 }
 function manualLearnMenu(item){ return studyLearnMenu(item); }
 
+// Ce qu'un membre peut faire d'un objet de l'Intendance (Idan, 2026-10-30) : le prendre dans son inventaire d'abord, ou
+// directement à un emplacement ; une fiole (2026-10-29) : la première poche de ceinture libre. {html, full} : full, la
+// ceinture est pleine ; html vide, il ne peut rien en faire.
+function stockMemberChoices(m,item){
+  const potion=item.itemType==="potion";
+  let slots=dealRules().compatibleSlots(m,item);
+  if(potion) slots=slots.filter(({current})=>!current).slice(0,1);
+  if(!slots.length) return {full:potion,html:potion?`<small class="deal-menu-note">Ceinture pleine (4 fioles).</small>`:""};
+  const allowed=dealRules().canDeal(game.campaign,m,slots[0].slot);
+  const bag=potion?"":`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${dealRules().INVENTORY}" data-deal-stock="${esc(item.id)}">Inventaire<small>il l’équipera quand vous voudrez</small></button>`;
+  return {full:false,html:allowed.ok?bag+slots.map(({slot,current})=>`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${esc(slot)}" data-deal-stock="${esc(item.id)}">
+        ${esc(dealSlotLabel(slot))}<small>${current?`contre ${esc(dealItemLabel(current))}`:"libre"}</small></button>`).join("")
+      :`<small class="deal-menu-note">${esc(allowed.reason)}</small>`};
+}
+// Équiper un objet de l'Intendance depuis sa fiche (onglet Équipement, full-sheet-ui.js) : ses choix seulement ; rien,
+// la raison de l'emplacement (« Il ne sait pas porter… »).
+function memberStockMenu(m,itemId){
+  const item=(game.campaign.company.stock||[]).find(x=>String(x.id)===String(itemId));
+  if(!item) return "";
+  const choices=stockMemberChoices(m,item);
+  const reason=!choices.html&&typeof ficheEquipRules==="function"?dealRules().slotAccepts(m,ficheEquipRules().emplacement(m,item),item).reason:"";
+  return `<p class="deal-menu-title">${esc(dealItemLabel(item))}</p>`
+    +(choices.html||`<p class="deal-menu-note">${esc(reason||"")}</p>`);
+}
+
 // Menu de l'Intendance : les membres qui peuvent recevoir l'objet, emplacement par emplacement.
 function stockDealMenu(itemId){
   const item=(game.campaign.company.stock||[]).find(x=>String(x.id)===String(itemId));
@@ -117,16 +142,10 @@ function stockDealMenu(itemId){
   // Une fiole (Idan, 2026-10-29) : la première poche de ceinture libre ; ceinture pleine, rien à proposer.
   const potion=item.itemType==="potion";
   const rows=members.map(m=>{
-    let slots=dealRules().compatibleSlots(m,item);
-    if(potion) slots=slots.filter(({current})=>!current).slice(0,1);
-    if(!slots.length) return potion?`<div class="deal-member"><b data-merc-hover="${esc(m.id)}">${esc(m.name)}</b><small class="deal-menu-note">Ceinture pleine (4 fioles).</small></div>`:"";
-    const allowed=dealRules().canDeal(game.campaign,m,slots[0].slot);
-    // Donner (Idan, 2026-10-30) : dans son inventaire d'abord ; ou directement dans un emplacement.
-    const bag=potion?"":`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${dealRules().INVENTORY}" data-deal-stock="${esc(item.id)}">Inventaire<small>il l’équipera quand vous voudrez</small></button>`;
-    const choices=allowed.ok?bag+slots.map(({slot,current})=>`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${esc(slot)}" data-deal-stock="${esc(item.id)}">
-        ${esc(dealSlotLabel(slot))}<small>${current?`contre ${esc(dealItemLabel(current))}`:"libre"}</small></button>`).join("")
-      :`<small class="deal-menu-note">${esc(allowed.reason)}</small>`;
-    return `<div class="deal-member"><b data-merc-hover="${esc(m.id)}">${esc(m.name)}${m.id===company.captainId?" · capitaine":""}</b>${choices}</div>`;
+    const choices=stockMemberChoices(m,item);
+    if(choices.full) return `<div class="deal-member"><b data-merc-hover="${esc(m.id)}">${esc(m.name)}</b>${choices.html}</div>`;
+    if(!choices.html) return "";
+    return `<div class="deal-member"><b data-merc-hover="${esc(m.id)}">${esc(m.name)}${m.id===company.captainId?" · capitaine":""}</b>${choices.html}</div>`;
   }).join("");
   return `<p class="deal-menu-title">Donner à…</p><p class="deal-menu-current">${esc(dealItemLabel(item))}</p>`
     +(rows||`<p class="deal-menu-note">Personne ne peut le porter.</p>`);

@@ -1042,5 +1042,32 @@
       "Foudroyant": "Foudre",
       "Corrosif": "Corrosif"
     }
+  },
+  "monture": {
+    "description": "L’onglet Monture de la fiche complète (Idan, 2026-12-21 : « Donc faut ses compétences. Ses montures et quand on clique sur une des montures, on a le détail de la monture » ; « Affichons les neufs »). Des mots courts, pas de phrases. statuts : la case de chaque monture ; repos : {n} jours ; entretien : {n} PO ; apprivoiser : {p} %, sa chance par jour à la Grange ; particularites : ce qu’elle sait faire de spécial (mounts.json : physiologie, charge_aerienne, compagnon, attaque).",
+    "statuts": {
+      "equipee": "Équipée",
+      "apprivoisee": "Apprivoisée",
+      "a_apprivoiser": "À apprivoiser",
+      "grange": "À la Grange",
+      "repos": "Au repos"
+    },
+    "repos": {
+      "wounded": "Blessée, {n} j",
+      "fatigued": "Fatiguée, {n} j"
+    },
+    "entretien": "{n} PO par jour",
+    "apprivoiser": "{p} % par jour",
+    "trop_grand": "Trop grand pour la monter",
+    "particularites": {
+      "vol": "Vol",
+      "charge": "Charge aérienne",
+      "charge_montee": "Charge aérienne, montée",
+      "vision": "Vision nocturne",
+      "regeneration": "Régénération {n}",
+      "compagnon": "Compagnon",
+      "empoisonne": "Empoisonne",
+      "attaques": "{n} attaques"
+    }
   }
 }

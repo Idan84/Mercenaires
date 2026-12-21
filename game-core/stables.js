@@ -58,6 +58,7 @@
     const sheets=new Map(rows(reference?.mounts).map(s=>[s.code,s]));
     const spellRows=new Map(rows(reference?.spells).map(s=>[s.code,s]));
     const namesByCode=new Map(rows(reference?.animalNames).map(r=>[r.code,r.noms||[]]));
+    const avatarsByCode=new Map(rows(reference?.mountAvatars).map(r=>[r.code,r.avatars||[]]));
     const houseRows=new Map(rows(reference?.campBuildings).filter(r=>r.code in HOUSE_WORDS).map(r=>[r.code,r]));
     const MissionEnd=missionEnd();
     const endRules=MissionEnd?MissionEnd.createMissionEndRules({reference,random}):null;
@@ -123,7 +124,7 @@
         const item=typeof makeItem==="function"?makeItem("mount",s.nom):null;
         if(!item){ released.push(c); continue; }
         Object.assign(item,{owner:null,origin:c.origin||null,day});
-        giveName(state,item);
+        welcome(state,item);
         if(!Array.isArray(state.company.stock)) state.company.stock=[];
         state.company.stock.push(item);
         kept.push(item);
@@ -171,7 +172,7 @@
       for(const r of results||[]){
         const item=mountById(state,r.id);
         if(!item) continue;
-        if(r.dead){ remove(state,item); report.dead.push(item); continue; }
+        if(r.dead){ remove(state,item); noteDeadAvatar(state,item); report.dead.push(item); continue; }
         const sheet=ownSheet(item);
         if(sheet&&Number.isFinite(Number(r.mana))) sheet.mana=Number(r.mana);
         if(sheet&&learn&&r.progress){
@@ -225,6 +226,42 @@
       item.petName=name;
       return name;
     }
+    // Son avatar (Idan, 2026-12-21 : « j'en ferai plusieurs par type de monture […] A la création de la monture, on lui
+    // attribuera un avatar et si on est à court d'avatar, on réutilise, de préférence, les montures mortes ») : un avatar de
+    // son type (mount-avatars.json) jamais donné ; à court, celui d'une monture morte ; puis un qu'aucune des nôtres ne porte
+    // plus (relâchée, vendue) ; puis un au hasard. Pas d'avatar pour son type (en attendant ceux d'Idan) : aucun, la fiche
+    // montre un cadre provisoire. company.mountAvatars : {donnes, morts} (les identifiants).
+    function avatarMemo(state){
+      const memo=state.company.mountAvatars||(state.company.mountAvatars={donnes:[],morts:[]});
+      if(!Array.isArray(memo.donnes)) memo.donnes=[];
+      if(!Array.isArray(memo.morts)) memo.morts=[];
+      return memo;
+    }
+    function giveAvatar(state,item){
+      if(!isMount(item)) return null;
+      const liste=avatarsByCode.get(item.mountCode)||[];
+      if(item.avatar&&liste.some(a=>a.id===item.avatar)) return item.avatar;
+      if(!liste.length) return null;
+      const memo=avatarMemo(state);
+      const portes=new Set(mountsOf(state).filter(i=>i!==item).map(i=>i.avatar).filter(Boolean));
+      const libres=liste.filter(a=>!portes.has(a.id));
+      const tire=l=>l.length?l[Math.floor(random()*l.length)]:null;
+      const choix=tire(libres.filter(a=>!memo.donnes.includes(a.id)))||tire(libres.filter(a=>memo.morts.includes(a.id)))||tire(libres)||tire(liste);
+      item.avatar=choix.id;
+      if(!memo.donnes.includes(choix.id)) memo.donnes.push(choix.id);
+      memo.morts=memo.morts.filter(id=>id!==choix.id);
+      return choix.id;
+    }
+    // Une monture morte rend son avatar, à donner d'abord quand on sera à court.
+    function noteDeadAvatar(state,item){
+      if(!item?.avatar) return;
+      const memo=avatarMemo(state);
+      if(!memo.morts.includes(item.avatar)) memo.morts.push(item.avatar);
+    }
+    // Ses images : {id, carre, portrait}, ou null (le cadre provisoire).
+    function avatarOf(item){ return (avatarsByCode.get(item?.mountCode)||[]).find(a=>a.id===item?.avatar)||null; }
+    // Son arrivée (capture, achat) : son nom, son avatar.
+    function welcome(state,item){ giveName(state,item);giveAvatar(state,item);return item; }
     // Le renommer librement (Idan, 2026-11-07 : « renommer un mercenaire ou un animal librement »).
     function rename(state,id,name){
       const item=mountById(state,id),clean=cleanName(name);
@@ -236,7 +273,7 @@
     }
 
     return {BARN,STABLES,KENNEL,GREENHOUSE,WALLOW,houseOf,houseWords,mountsIn,placeOf,used,rides,sheet,sheetOf,isMount,mountsOf,ownerOf,places,free,canStore,upkeepOf,upkeep,rollSurvival,capturable,admit,release,
-      remove,applyAftermath,recoverOneDay,returnToStable,ownSheet,giveName,rename};
+      remove,applyAftermath,recoverOneDay,returnToStable,ownSheet,giveName,giveAvatar,avatarOf,welcome,noteDeadAvatar,rename};
   }
 
   return {createStableRules,BARN,STABLES,KENNEL,GREENHOUSE,WALLOW,isMount,cleanName,houseWords};

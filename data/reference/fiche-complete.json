@@ -207,6 +207,15 @@
    "onglet": "historique"
   },
   {
+   "id": "k-animal",
+   "zone": "contenu",
+   "x": 30,
+   "y": 105,
+   "w": 1522,
+   "h": 140,
+   "onglet": "monture"
+  },
+  {
    "id": "k-aptitudes",
    "zone": "contenu",
    "x": 1122,
@@ -268,6 +277,24 @@
    "w": 1582,
    "h": 920,
    "onglet": "magie"
+  },
+  {
+   "id": "mo-detail",
+   "zone": "contenu",
+   "x": 460,
+   "y": 270,
+   "w": 1092,
+   "h": 765,
+   "onglet": "monture"
+  },
+  {
+   "id": "mo-montures",
+   "zone": "contenu",
+   "x": 30,
+   "y": 270,
+   "w": 400,
+   "h": 765,
+   "onglet": "monture"
   },
   {
    "id": "nav",
@@ -490,6 +517,15 @@
     "journal": "Journal complet ({{histoire.journal}})"
    }
   },
+  "k-animal": {
+   "css": "/* L'onglet Monture, ses compétences (Idan, 2026-12-21 : « Donc faut ses compétences » ; « Affichons les neufs ») :\n   Compagnon animal, puis ses neuf familles (skills.json) ; au survol, la compagnie (la moyenne des autres, de min à max).\n   Pas de phrase. */\n.ka{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);color:var(--encre)}\n.c{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:0 6px;text-align:center;outline:none;cursor:default}\n.c+.c{border-left:2px solid rgba(201,164,97,.5)}\n.c--tete{background:rgba(201,164,97,.18);border-radius:8px}\n.n{display:flex;align-items:center;min-height:2.3em;font:700 21px/1.15 var(--police-titre);letter-spacing:.06em;text-transform:uppercase;color:#5a4030}\n.c>b{font:700 56px/1 var(--police-texte);color:#4b1512}\n.autres{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;padding:14px 20px;width:360px;font:500 26px/1.25 var(--police-texte);color:#ffedcd;background:linear-gradient(#392516ee,#20140bee);border:3px solid #c8a05d;border-radius:10px;box-shadow:0 7px 17px #10090788;text-align:left;z-index:5}\n.autres strong{display:block;text-align:center;font-size:30px;color:var(--or-clair,#f0d395);border-bottom:1px solid #bd955d;padding-bottom:6px;margin-bottom:8px}\n.autres b{color:#ffda96}\n.c:hover .autres,.c:focus .autres{display:block}\n.c:first-child .autres{left:0;transform:none}\n.c:last-child .autres{left:auto;right:0;transform:none}\n",
+   "html": "{{#monture}}<section class=\"ka\">{{#competences}}<div class=\"c{{#categorie}} c--tete{{/categorie}}\" tabindex=\"0\"><span class=\"n\">{{nom}}</span><b>{{valeur}}</b>{{#comp}}<span class=\"autres\"><strong>{{nom}}</strong>{{t.moyenne}} <b>{{moy}}</b><br>{{t.de}} <b>{{min}}</b> {{t.a}} <b>{{max}}</b></span>{{/comp}}</div>{{/competences}}</section>{{/monture}}",
+   "textes": {
+    "a": "à",
+    "de": "De",
+    "moyenne": "Moyenne des autres :"
+   }
+  },
   "k-aptitudes": {
    "css": ".ka{position:absolute;inset:0;text-align:center;background:url(\"assets/fiche/competences/aptitudes.webp\") center/100% 100% no-repeat}\n.ka h3{margin:0 40px;color:var(--bordeaux);font:700 36px/1.1 var(--police-texte)}\n.ka>h3{margin-top:27px;padding-bottom:13px;border-bottom:2px solid var(--trait)}\n.ka-ports{position:absolute;top:93px;width:100%;display:flex;justify-content:center}\n.ka-ports .puce{position:relative;width:141px;padding-top:180px;font:700 26px/1 var(--police-texte)}\n.ka-ports .puce--non{color:#675136;font-weight:500}\n.puce--non:before{content:\"\";position:absolute;inset:0 0 15px;backdrop-filter:grayscale(.85) sepia(.35);background:#f4dfbb88;mask-image:radial-gradient(ellipse 75% 65%,black 60%,transparent);-webkit-mask-image:radial-gradient(ellipse 75% 65%,black 60%,transparent)}\n.puce i{position:absolute;left:50%;top:152px;transform:translate(-50%,-50%);width:36px;height:36px;color:#fff4d3;background:#184a33;border:2px solid #c59242;box-shadow:0 2px 3px #37150688;border-radius:50%;font:700 24px/32px sans-serif}\n.puce i:before{content:\"\";position:absolute;left:8px;top:8px;width:17px;height:10px;border:solid currentColor;border-width:0 0 4px 4px;transform:rotate(-45deg)}\n.puce--non i:before{top:14px;border:0;height:4px;background:currentColor;transform:none}\n.puce--non i{color:#725438;background:#e6c690;border-color:#88603c}\n.statut{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}\n.ka-bas{position:absolute;inset:322px 14px 28px}\n.ka-bas.avec-conseils{bottom:134px}\n.ka-bas .page{position:absolute;inset:0}\n.ka-bas h3{padding-top:15px;border-top:2px solid var(--trait)}\n.ka-liste{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;margin:17px 0;min-height:75px;font:500 31px/1.08 var(--police-texte)}\n.ka-vide{font-style:italic;color:var(--encre-2)}\n.talent{position:relative;cursor:default}\n.talent[tabindex]:hover,.talent:focus{color:var(--bordeaux);text-decoration:underline}\n.e-autres{display:none;pointer-events:none;position:absolute;z-index:3;top:50%;right:calc(100% + 15px);transform:translateY(-50%);padding:19px;width:495px;background:linear-gradient(#392516ee,#20140bee),var(--img-parchemin);border:3px solid #c8a05d;border-radius:10px;box-shadow:0 7px 17px #10090788;color:#ffedcd;font:500 30px/1.2 var(--police-texte)}\n.e-autres b{display:block;color:var(--or-clair);padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #bd955d}\n.talent:hover .e-autres,.talent:focus .e-autres{display:block}\n.aura{background:linear-gradient(transparent,#f7e6c5e0 35%,#f7e6c5b3 85%,transparent);padding-bottom:12px}\n.aura h3{font-size:33px}\n.aura strong,.aura i{display:block}\n.aura strong{font:700 38px/1.25 var(--police-texte);color:#164234}\n.aura i{font:italic 500 28px/1.1 var(--police-texte)}\n.serre .ka-liste{gap:4px;min-height:0;font-size:28px;margin:10px 0}\n.serre .ka-bas h3{font-size:31px;padding-top:7px}\n.serre .aura strong{font-size:33px}",
    "html": "{{#aptitudes_competences}}<section class=\"ka\"><h3>{{t.ports}}</h3><div class=\"ka-ports\">{{#ports}}<span class=\"puce{{^oui}} puce--non{{/oui}}\"><i aria-hidden=\"true\"></i>{{nom}}<span class=\"statut\">{{#oui}}{{t.oui}}{{/oui}}{{^oui}}{{t.non}}{{/oui}}</span></span>{{/ports}}</div><div class=\"ka-bas{{#conseils_competences}} avec-conseils{{/conseils_competences}}\"><div class=\"page\"><h3>{{t.titre}}</h3><div class=\"ka-liste\">{{#aptitudes}}<span class=\"talent\"{{#texte}} tabindex=\"0\"{{/texte}}>{{nom}}{{#texte}}<span class=\"e-autres\"><b>{{nom}}</b>{{texte}}</span>{{/texte}}</span>{{/aptitudes}}{{#aucune}}<span class=\"ka-vide\">{{t.aucune}}</span>{{/aucune}}</div>{{#aura}}<div class=\"aura\"><h3>{{#capitaine}}{{t.aura_capitaine}}{{/capitaine}}{{#lieutenant}}{{t.aura_lieutenant}}{{/lieutenant}}</h3><strong>{{t.bonus}}</strong><i>{{t.portee}}</i></div>{{/aura}}</div></div></section>{{/aptitudes_competences}}",
@@ -607,6 +643,33 @@
     "role_volonte": "Récupère son mana plus vite et renforce ses sorts mentaux.",
     "trente": "Evo. 30j",
     "volonte": "Volonté"
+   }
+  },
+  "mo-detail": {
+   "css": "/* L'onglet Monture, la monture choisie (Idan, 2026-12-21 : « quand on clique sur une des montures, on a le détail de\n   la monture ») : l'avatar 9:16 (le cadre provisoire en attendant), son nom (le crayon pour la renommer), espèce et\n   famille, son statut ; alignement, entretien, logement, sa chance d'être apprivoisée ; son attaque, ses particularités,\n   ses compétences, ses sorts ; ses caractéristiques et résistances. Pas de phrase. */\n.md{position:absolute;inset:0;display:grid;grid-template-columns:360px 1.12fr .88fr;gap:0 36px;color:var(--encre)}\n.portrait{display:grid;place-items:center;width:360px;height:640px;border:3px solid #a9814f;border-radius:10px;background:rgba(90,64,48,.12);color:#8a6a45;overflow:hidden}\n.portrait img{display:block;width:100%;height:100%;object-fit:cover}\n.portrait svg{width:160px;height:160px}\n.col{min-width:0;display:flex;flex-direction:column}\n.col>*{flex:none}\n.ligne{position:relative;display:flex;align-items:baseline;gap:16px}\n.mo-nom{margin:0;min-width:0;font:700 46px/1.1 var(--police-titre);color:#36261a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.crayon{flex:none;color:#a9814f;font:400 38px/1 Georgia,serif;opacity:.7;cursor:pointer}\n.crayon:hover{opacity:1}\n.rename-input{width:100%;font:700 40px/1.1 var(--police-titre);color:#36261a;background:#f6ecd6;border:2px solid #a9814f;border-radius:6px;padding:2px 8px}\n.espece{margin:6px 0 0;font:italic 400 28px/1.2 var(--police-texte);color:#5a4030}\n.statut{margin:4px 0 6px;font:700 28px/1.2 var(--police-texte);color:#7a2a1c}\n.alerte{margin:0 0 8px;font:italic 700 25px/1.2 var(--police-texte);color:#a8321f}\nh3{margin:10px 0 3px;font:700 23px/1.2 var(--police-titre);letter-spacing:.1em;text-transform:uppercase;color:#7a2a1c;border-bottom:2px solid rgba(201,164,97,.6)}\n.col>h3:first-child{margin-top:0}\n.l{display:flex;justify-content:space-between;gap:14px;font:26px/1.1 var(--police-texte)}\n.l span{color:#5a4030}\n.l b{text-align:right;font-weight:700;white-space:nowrap}\n.att{margin:0;font:700 28px/1.15 var(--police-texte)}\n.tags{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:6px}\n.tags span{padding:2px 12px;border:1px solid #b98a45;border-radius:14px;font:600 25px/1.3 var(--police-texte);background:rgba(201,164,97,.16)}\n",
+   "html": "{{#monture.detail}}<section class=\"md\"><div class=\"portrait\">{{#portrait}}<img src=\"{{portrait}}\" alt=\"\">{{/portrait}}{{^portrait}}{{{icone}}}{{/portrait}}</div><div class=\"col\"><div class=\"ligne\"><h2 class=\"mo-nom\">{{nom}}</h2>{{#renommable}}<span class=\"crayon\" data-mo-renommer=\"{{id}}\" title=\"{{t.renommer}}\">✎</span>{{/renommable}}</div><p class=\"espece\">{{espece}} · {{famille}}</p><p class=\"statut\">{{statut}}{{#etat}} · {{etat}}{{/etat}}</p>{{#trop_grand}}<p class=\"alerte\">{{trop_grand}}</p>{{/trop_grand}}<div class=\"l\"><span>{{t.alignement}}</span><b>{{alignement}}</b></div><div class=\"l\"><span>{{t.entretien}}</span><b>{{entretien}}</b></div><div class=\"l\"><span>{{t.logement}}</span><b>{{logement}}</b></div>{{#apprivoiser}}<div class=\"l\"><span>{{t.apprivoiser}}</span><b>{{apprivoiser}}</b></div>{{/apprivoiser}}{{#attaque}}<h3>{{t.attaque}}</h3><p class=\"att\">{{nom}}</p>{{#degats}}<div class=\"l\"><span>{{t.degats}}</span><b>{{degats}}</b></div>{{/degats}}{{#penetration}}<div class=\"l\"><span>{{t.penetration}}</span><b>{{penetration}}</b></div>{{/penetration}}{{/attaque}}{{#particularites.length}}<h3>{{t.particularites}}</h3><p class=\"tags\">{{#particularites}}<span>{{nom}}</span>{{/particularites}}</p>{{/particularites.length}}{{#competences.length}}<h3>{{t.competences}}</h3>{{#competences}}<div class=\"l\"><span>{{nom}}</span><b>{{valeur}}</b></div>{{/competences}}{{/competences.length}}{{#sorts.length}}<h3>{{t.sorts}}</h3><p class=\"tags\">{{#sorts}}<span>{{nom}}</span>{{/sorts}}</p>{{/sorts.length}}</div><div class=\"col\"><h3>{{t.caracteristiques}}</h3>{{#caracs}}<div class=\"l\"><span>{{nom}}</span><b>{{valeur}}</b></div>{{/caracs}}<h3>{{t.resistances}}</h3>{{#resistances}}<div class=\"l\"><span>{{nom}}</span><b>{{valeur}}</b></div>{{/resistances}}</div></section>{{/monture.detail}}",
+   "textes": {
+    "alignement": "Alignement",
+    "apprivoiser": "Apprivoiser",
+    "attaque": "Attaque",
+    "caracteristiques": "Caractéristiques",
+    "competences": "Compétences",
+    "degats": "Dégâts",
+    "entretien": "Entretien",
+    "logement": "Logement",
+    "particularites": "Particularités",
+    "penetration": "Pénétration",
+    "renommer": "Renommer",
+    "resistances": "Résistances",
+    "sorts": "Sorts"
+   }
+  },
+  "mo-montures": {
+   "css": "/* L'onglet Monture, ses montures (Idan, 2026-12-21 : « Les montures vont avoir des avatars carrés et 9:16 » ; « Tu\n   peux mettre en placeholder en attendant ») : l'avatar carré (sans image pour son type : le cadre provisoire, son\n   icône), son nom, son espèce, son statut ; un clic la montre à droite. Beaucoup de montures : les flèches du kit. */\n.mm{position:absolute;inset:0;display:flex;flex-direction:column;color:var(--encre)}\nh3{margin:0 0 10px;font:700 23px/1.2 var(--police-titre);letter-spacing:.1em;text-transform:uppercase;color:#7a2a1c;border-bottom:2px solid rgba(201,164,97,.6)}\n.zone{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center}\n.liste{flex:1;min-height:0;align-self:stretch;overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:10px}\n.defile{display:none;flex:none;width:70px;height:46px;cursor:pointer}\n.zone[data-plus-haut] .defile--haut,.zone[data-plus-bas] .defile--bas{display:block}\n.liste::-webkit-scrollbar{display:none}\n.m{display:flex;align-items:center;gap:18px;padding:8px;border:2px solid transparent;border-radius:10px;cursor:pointer}\n.m:hover{background:rgba(177,128,53,.14)}\n.m--choisie{border-color:#b98a45;background:rgba(201,164,97,.22)}\n.av{flex:none;display:grid;place-items:center;width:124px;height:124px;border:3px solid #a9814f;border-radius:8px;background:rgba(90,64,48,.12);color:#8a6a45;overflow:hidden}\n.av img{display:block;width:100%;height:100%;object-fit:cover}\n.av svg{width:64px;height:64px}\n.txt{min-width:0;display:flex;flex-direction:column;gap:2px}\n.txt b{font:700 32px/1.1 var(--police-texte);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.txt small{font:400 27px/1.15 var(--police-texte);color:#5a4030}\n.txt em{font:italic 600 26px/1.15 var(--police-texte);color:#7a2a1c}\n.rien{margin:0;font:italic 400 28px/1.2 var(--police-texte);color:#7a5c3c}\n",
+   "html": "{{#monture}}<section class=\"mm\"><h3>{{t.titre}}</h3><div class=\"zone\" data-defile-zone><img class=\"defile defile--haut\" data-defile-vers=\"-1\" src=\"assets/kit/fleches/haut.webp\" alt=\"\"><div class=\"liste\" data-defile>{{#montures}}<div class=\"m{{#choisie}} m--choisie{{/choisie}}\"{{#choisie}} data-actif{{/choisie}} data-mo-choisir=\"{{id}}\"><span class=\"av\">{{#src}}<img src=\"{{src}}\" alt=\"\">{{/src}}{{^src}}{{{icone}}}{{/src}}</span><span class=\"txt\"><b>{{nom}}</b><small>{{espece}}</small><em>{{statut}}</em></span></div>{{/montures}}{{^montures}}<p class=\"rien\">{{t.aucune}}</p>{{/montures}}</div><img class=\"defile defile--bas\" data-defile-vers=\"1\" src=\"assets/kit/fleches/bas.webp\" alt=\"\"></div></section>{{/monture}}",
+   "textes": {
+    "aucune": "Aucune monture",
+    "titre": "Ses montures"
    }
   },
   "nav": {

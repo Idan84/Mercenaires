@@ -118,6 +118,7 @@ function ficheFaits(c){
     contrat:ficheContrat(c),
     camp:ficheCamp(c),
     equipement:FICHE.onglet==="equipement"?ficheEquipement(c):null,
+    monture:FICHE.onglet==="monture"?ficheMonture(c):null,
     ...(k=>({competences:k,liste_competences:ficheListeCompetences(c,k?.armes),aptitudes_competences:ficheAptitudes(c),
       conseils_competences:ficheConseilsCompetences(c,k)}))(ficheCompetences(c))
   };
@@ -923,6 +924,76 @@ font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 .carte[data-cuir=clair][data-zone=barre] .titre{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#2c1d0c;color:#2c1d0c;filter:drop-shadow(0 1px 0 rgba(255,250,235,.55))}`;
 }
 // Le HTML d'un bloc n'exécute rien : ni script, ni gestionnaire d'événement, ni lien javascript:.
+// ---- L'onglet Monture (Idan, 2026-12-21 : « Donc faut ses compétences. Ses montures et quand on clique sur une des
+// montures, on a le détail de la monture » ; « Affichons les neufs, ça va vite de faire des montures ») ----
+// En haut, Compagnon animal et ses neuf familles (skills.json), comparés à la compagnie au survol ; à gauche, ses montures
+// (l'avatar carré, son nom, son statut) ; à droite, le détail de celle qu'on a choisie (l'avatar 9:16, sa fiche, sa chance
+// d'être apprivoisée). Sans avatar pour son type (en attendant ceux d'Idan) : un cadre provisoire. Règles : stables.js
+// (avatars, fiche, logement, entretien), taming.js (la Grange) ; mots : character-sheet-copy.json, monture.
+const ficheRemplir=(modele,vars)=>String(modele||"").replace(/\{(\w+)\}/g,(m,k)=>vars[k]??"");
+function ficheMonture(c){
+  const ref=game.referenceData||{},copie=ref.characterSheetCopy?.monture||{},state=game.campaign,company=state?.company;
+  const familles=["Compagnon animal",...(ref.skills?.rows||[]).filter(r=>r.parent==="Compagnon animal").map(r=>r.nom)];
+  const val=(m,nom)=>Math.round(Number(m?.skills?.animal?.[nom])||0);
+  const autres=(company?.roster||[]).filter(m=>m!==c);
+  const competences=familles.map((nom,i)=>({nom,valeur:val(c,nom),categorie:i===0,
+    comp:FICHE_VIEW.ficheComparer(val(c,nom),autres.map(m=>val(m,nom)))}));
+  const rules=typeof stableRules==="function"?stableRules():null;
+  if(!rules) return {competences,montures:[],detail:null};
+  const siennes=(c.items||[]).filter(i=>rules.isMount(i));
+  // Une monture d'avant les avatars en reçoit un dès qu'il en existe pour son type (stables.js, giveAvatar).
+  if(state) for(const i of siennes) rules.giveAvatar(state,i);
+  const icone=typeof gearIcon==="function"?gearIcon("mount"):"";
+  const st=copie.statuts||{};
+  const statut=i=>i.recovery?st.repos:state&&typeof tamingOf==="function"&&tamingOf(state,i)?st.grange
+    :String(c.equipment?.slots?.mount)===String(i.id)?st.equipee:i.tamedBy===c.id?st.apprivoisee:st.a_apprivoiser;
+  const choisie=siennes.find(i=>String(i.id)===String(FICHE.choix.monture))||siennes[0]||null;
+  const montures=siennes.map(i=>({id:String(i.id),nom:mountName(i),espece:i.name,statut:statut(i),src:rules.avatarOf(i)?.carre||"",
+    icone:rules.avatarOf(i)?"":icone,choisie:i===choisie}));
+  if(!choisie) return {competences,montures,detail:null};
+  const row=rules.sheetOf(choisie)||{},feuille=rules.ownSheet(choisie)||{},av=rules.avatarOf(choisie);
+  const n=v=>Math.round(Number(v)||0),liste=o=>Object.entries(o||{}).map(([nom,v])=>({nom,valeur:n(v)}));
+  // Ses caractéristiques dans l'ordre de la fiche d'un mercenaire (ui.js, STAT_ICONS), quel que soit l'ordre des données.
+  const ordre=typeof STAT_ICONS==="object"?Object.keys(STAT_ICONS):[],rang=k=>ordre.includes(k)?ordre.indexOf(k):ordre.length;
+  const at=row.attaque,P=copie.particularites||{};
+  // La pénétration de son attaque, nommée comme sur la carte d'une arme (item-card.js) : Tranchant, Perforant, Contondant.
+  const TYPES={tranchante:"Tranchant",perforante:"Perforant",contondante:"Contondant"};
+  const penetration=at?Object.entries(at).filter(([k,v])=>TYPES[k.slice(10)]&&n(v)>0).map(([k,v])=>`${TYPES[k.slice(10)]} ${n(v)}`).join(" · "):"";
+  const phy=feuille.skills?.physiology||row.physiologie||{};
+  const particularites=[phy.Vol===true&&P.vol,row.charge_aerienne==="toujours"&&P.charge,row.charge_aerienne==="montée"&&P.charge_montee,
+    phy["Vision nocturne"]===true&&P.vision,n(phy["Régénération"])>0&&ficheRemplir(P.regeneration,{n:n(phy["Régénération"])}),
+    row.compagnon===true&&P.compagnon,at?.empoisonne===true&&P.empoisonne,Number(at?.attaques)>1&&ficheRemplir(P.attaques,{n:at.attaques})]
+    .filter(Boolean).map(nom=>({nom}));
+  const t=typeof tamingRules==="function"?tamingRules():null;
+  const apprivoiser=choisie.tamedBy!==c.id&&t&&state&&!t.tooBig(c,choisie)?ficheRemplir(copie.apprivoiser,{p:pct(t.oddsFor(state,c,choisie).chance)}):"";
+  const maison=rules.houseWords(rules.houseOf(choisie)).the||"";
+  const sk=feuille.skills||{};
+  return {competences,montures,detail:{id:String(choisie.id),nom:mountName(choisie),espece:row.nom||choisie.name,famille:row.espece||"",
+    statut:statut(choisie),etat:choisie.recovery?ficheRemplir(copie.repos?.[choisie.recovery.kind],{n:choisie.recovery.daysLeft}):"",
+    alignement:row.alignement||"",entretien:ficheRemplir(copie.entretien,{n:rules.upkeepOf(choisie)}),
+    logement:maison.replace(/^(les|le|la|l’)\s*/i,"").replace(/^./,x=>x.toUpperCase()),apprivoiser,
+    trop_grand:row.compagnon!==true&&!rules.rides(c,choisie)?copie.trop_grand:"",
+    portrait:av?.portrait||"",icone:av?"":icone,
+    attaque:at?{nom:at.nom,degats:at.sans_degats?"":typeof damageRange==="function"?damageRange(at.degats_pv_base):"",penetration}:null,
+    caracs:liste(feuille.stats||row.caracteristiques).sort((a,b)=>rang(a.nom)-rang(b.nom)),
+    resistances:liste(feuille.resistances||row.resistances).map(r=>({...r,nom:r.nom.replace(/^Résistance\s+(au|aux|à la|à l’)?\s*/i,"").replace(/^./,x=>x.toUpperCase())})),
+    competences:[...liste(sk.martial),...liste(sk.social),...liste(sk.magic)].filter(x=>x.valeur>0),
+    sorts:(feuille.spells||[]).map(s=>({nom:s.name})),particularites,
+    renommable:typeof renamable==="function"&&renamable(c)}};
+}
+// Les gestes de l'onglet (ficheClic) : choisir une de ses montures ; la renommer (le crayon ; stables.js, rename).
+function ficheMontureClic(el){
+  const c=game.sheetCharacter;
+  if(!c) return;
+  if(el.dataset.moChoisir){ FICHE.choix.monture=el.dataset.moChoisir; return renderFicheComplete(c); }
+  const item=(c.items||[]).find(i=>String(i.id)===el.dataset.moRenommer),ligne=el.closest(".ligne");
+  if(!item||!ligne||!renamable(c)) return;
+  renameField(ligne,mountName(item),texte=>{
+    if(texte!=null&&stableRules()?.rename(game.campaign,item.id,texte)?.ok) saveGame();
+    renderFicheComplete(c);
+  });
+}
+
 // ---- L'onglet Équipement (Idan, 2026-12-21 : « Intègre cet onglet au jeu » ; doc 05, « L'onglet Équipement ») ----
 // À gauche, ce qu'il porte : la grille validée dans la bible (fiche-complete.json, equipement : les cases de la silhouette et
 // celles des cadres) ; à côté, le bilan en gros. Tout à droite, la barre dorée et ses deux poignées : le tiroir s'ouvre sur
@@ -1421,6 +1492,9 @@ function ficheClic(event){
     else choix.groupe=evo.hasAttribute("data-ouvert")?"aucun":evo.dataset.groupe;
     return renderFicheComplete(game.sheetCharacter);
   }
+  // L'onglet Monture : une de ses montures, ou le crayon de son nom.
+  const monture=/^mo-(montures|detail)$/.test(bloc||"")&&chemin.find(n=>n.dataset?.moChoisir||n.dataset?.moRenommer);
+  if(monture) return ficheMontureClic(monture);
   if(bloc==="nav"&&a("fleche--g")) return stepSheet(-1);
   if(bloc==="nav"&&a("fleche--d")) return stepSheet(1);
   const crayon=bloc==="nom"&&a("crayon");

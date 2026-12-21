@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "name": "mount-avatars",
+  "description": "Les avatars des montures (Idan, 2026-12-21 : « j’en ferai plusieurs par type de monture. Tu peux mettre en placeholder en attendant. A la création de la monture, on lui attribuera un avatar et si on est à court d’avatar, on réutilise, de préférence, les montures mortes ! On pourra utiliser aussi ses avatars pour le combat. »). Une ligne par type de monture (mounts.json, code) ; avatars : {id, carre, portrait} ; carre : l’image carrée, portrait : l’image 9:16, dans prototype-web/assets/montures/<code>/ (<code>-<n>-carre.webp, <code>-<n>-portrait.webp ; sans accent). Liste vide : un cadre provisoire sur la fiche. Règle d’attribution : game-core/stables.js, giveAvatar.",
+  "row_count": 12,
+  "rows": [
+    {
+      "code": "destrier",
+      "avatars": []
+    },
+    {
+      "code": "licorne",
+      "avatars": []
+    },
+    {
+      "code": "pegase",
+      "avatars": []
+    },
+    {
+      "code": "loup",
+      "avatars": []
+    },
+    {
+      "code": "molosse",
+      "avatars": []
+    },
+    {
+      "code": "cerbere",
+      "avatars": []
+    },
+    {
+      "code": "papillon_telepathe",
+      "avatars": []
+    },
+    {
+      "code": "papillon_veneneux",
+      "avatars": []
+    },
+    {
+      "code": "papillon_geant",
+      "avatars": []
+    },
+    {
+      "code": "sanglier",
+      "avatars": []
+    },
+    {
+      "code": "mammouth",
+      "avatars": []
+    },
+    {
+      "code": "triceratops",
+      "avatars": []
+    }
+  ]
+}

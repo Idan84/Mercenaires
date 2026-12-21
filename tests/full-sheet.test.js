@@ -21,8 +21,8 @@ assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
   ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Camp","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
-assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-camp","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","e-bilan","e-silhouette","e-tiroir","etat","ev-graphe","ev-liste","h-journal","k-aptitudes","k-conseils","k-liste","k-predilection",
-  "m-grimoire","m-roue","m-stats","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
+assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-camp","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","e-bilan","e-silhouette","e-tiroir","etat","ev-graphe","ev-liste","h-journal","k-animal","k-aptitudes","k-conseils","k-liste","k-predilection",
+  "m-grimoire","m-roue","m-stats","mo-detail","mo-montures","nav","nom","t-tags","titre","v-discuter","v-onglets","volet-journal"]);
 for(const b of data.blocs){
   assert.ok(data.rendus[b.id]?.html,b.id+" : un rendu");
   assert.ok(["barre","portrait","pied","pictos","contenu"].includes(b.zone),b.id+" : une zone du gabarit");
@@ -1357,6 +1357,120 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.ok(ui.includes("else if(a.texte&&!aptitudes.find(x=>x.nom===a.nom).texte) aptitudes.find(x=>x.nom===a.nom).texte=a.texte;"));
   assert.match(ui,/for\(const nom of root\.querySelectorAll\("h1\.nom"\)\)\{/);
   assert.match(ui,/const place=\(carte\?\.clientWidth\|\|0\)-2\*\(\(crayon\?\.offsetWidth\|\|0\)\+22\);/);
+}
+
+// 19. L'onglet Monture (Idan, 2026-12-21 : « Donc faut ses compétences. Ses montures et quand on clique sur une des
+// montures, on a le détail de la monture » ; « Affichons les neufs ») : les blocs de la bible ; la vue sur une vraie
+// compagnie (stables.js, taming.js, stable-ui.js) ; le rendu ; les gestes.
+{
+  const geo=id=>(b=>[b.zone,b.x,b.y,b.w,b.h,b.onglet])(data.blocs.find(b=>b.id===id));
+  assert.deepEqual([geo("k-animal"),geo("mo-montures"),geo("mo-detail")],[["contenu",30,105,1522,140,"monture"],
+    ["contenu",30,270,400,765,"monture"],["contenu",460,270,1092,765,"monture"]]);
+  for(const id of ["k-animal","mo-montures","mo-detail"]) assert.doesNotMatch(data.rendus[id].html,/ title="[^{]/,id+" : pas de bulle du navigateur");
+  // Beaucoup de montures : les flèches du kit, pas de barre ; le détail ne se tasse pas.
+  assert.match(data.rendus["mo-montures"].html,/<div class="zone" data-defile-zone><img class="defile defile--haut" data-defile-vers="-1"/);
+  assert.match(data.rendus["mo-montures"].css,/scrollbar-width:none/);
+  assert.match(data.rendus["mo-detail"].css,/\.col>\*\{flex:none\}/);
+  const copie=JSON.parse(read("data/reference/character-sheet-copy.json"));
+  assert.deepEqual(Object.keys(copie.monture.statuts),["equipee","apprivoisee","a_apprivoiser","grange","repos"]);
+
+  const source=read("prototype-web/reference-data.js");
+  const bloc=source.slice(source.indexOf("REFERENCE_FILES"),source.indexOf("};",source.indexOf("REFERENCE_FILES")));
+  const ref=Object.fromEntries([...bloc.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)"/gm)].map(x=>[x[1],JSON.parse(read("data/reference/"+x[2]))]));
+  // Un catalogue d'essai : un avatar de destrier ; les autres types attendent les images d'Idan.
+  ref.mountAvatars={rows:[{code:"destrier",avatars:[{id:"destrier-1",carre:"assets/montures/destrier/destrier-1-carre.webp",
+    portrait:"assets/montures/destrier/destrier-1-portrait.webp"}]}]};
+  const {createGenerator}=require("../game-core/mercenary-generator.js");
+  const {createStableRules}=require("../game-core/stables.js"),{createTamingRules}=require("../game-core/taming.js");
+  let seed=23;const random=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  const generator=createGenerator(ref,{random,nameGenerator:(p,id)=>p+" "+id});
+  const cap=generator.createCaptain({id:1}),m=generator.createMercenary({id:2,captain:cap}),autre=generator.createMercenary({id:3,captain:cap});
+  m.people="Humain";
+  m.skills.animal={...m.skills.animal,"Compagnon animal":34,"Équidés":41};
+  autre.skills.animal={...autre.skills.animal,"Compagnon animal":20,"Équidés":12};
+  const state={day:5,company:{captainId:1,roster:[cap,m,autre],stock:[],camp:{buildings:{trainer_barn:{level:1}}}}};
+  const stables=createStableRules({reference:ref,random,camp:{buildingLevel:()=>1}});
+  const taming=createTamingRules({reference:ref,random,camp:{buildingLevel:()=>1}});
+  const rows=ref.mounts.rows;
+  const donne=(code,extra={})=>{const r=rows.find(x=>x.code===code);
+    const it={id:"mo-"+code,templateId:"mount:"+code,name:r.nom,itemType:"mount",slot:"mount",category:r.espece,mountCode:code,owner:m.id,...extra};
+    stables.welcome(state,it);m.items.push(it);return it;};
+  m.items=(m.items||[]).filter(i=>i.itemType!=="mount");
+  const destrier=donne("destrier",{tamedBy:m.id}),licorne=donne("licorne");
+  donne("loup",{tamedBy:m.id,recovery:{kind:"wounded",daysLeft:3}});donne("pegase",{tamedBy:m.id});donne("triceratops");
+  m.equipment={slots:{...(m.equipment?.slots||{}),mount:destrier.id}};
+  assert.equal(taming.start(state,m.id,"mo-triceratops").ok,true);
+  const icones=read("prototype-web/ui.js"),debut=icones.indexOf("const STAT_ICONS={");
+  const STAT_ICONS=Object.fromEntries([...icones.slice(debut,icones.indexOf("};",debut)).matchAll(/^  "([^"]+)":/gm)].map(x=>[x[1],""]));
+  const carte=read("prototype-web/item-card-ui.js"),dr=carte.slice(carte.indexOf("function damageRange("),carte.indexOf("const RANGED_CATEGORIES"));
+  const ctx=require("node:vm").createContext({game:{campaign:state,referenceData:{...ref,ficheComplete:data,characterSheetCopy:copie}},
+    FICHE_VIEW:V,document:{readyState:"loading",addEventListener(){}},campaignRules:()=>({stableRules:stables,tamingRules:taming}),
+    fmt:n=>Number.isFinite(n)?String(Math.round(n)):"—",gearIcon:k=>`<svg data-k="${k}"></svg>`,STAT_ICONS,
+    renamable:c=>Boolean(state.company.roster.some(x=>x===c))});
+  require("node:vm").runInContext(dr,ctx);
+  require("node:vm").runInContext(read("prototype-web/stable-ui.js"),ctx);
+  require("node:vm").runInContext(ui,ctx);
+  const vue=()=>plain(ctx.ficheMonture(m));
+  let v=vue();
+  // Ses compétences : Compagnon animal, puis les neuf familles de skills.json ; la compagnie au survol (les autres).
+  assert.deepEqual(v.competences.map(c=>c.nom),["Compagnon animal","Rapaces","Canidés","Bêtes à cornes","Équidés","Papillons",
+    "Dragons","Grands monstres","Araignées géantes","Félins"]);
+  assert.deepEqual([v.competences[0].categorie,v.competences[0].valeur,v.competences[4].valeur],[true,34,41]);
+  // Les autres : le capitaine et l'autre mercenaire (ficheComparer ignore les valeurs à 1 ou moins).
+  assert.ok(v.competences[0].comp.max>=20);
+  // Ses montures, et leur statut ; la première choisie par défaut.
+  assert.deepEqual(v.montures.map(x=>[x.espece,x.statut,x.choisie]),[["Destrier","Équipée",true],["Licorne","À apprivoiser",false],
+    ["Loup","Au repos",false],["Pégase","Apprivoisée",false],["Tricératops","À la Grange",false]]);
+  assert.ok(v.montures.every(x=>x.nom&&x.nom!==x.espece),"un nom donné à l'arrivée");
+  assert.deepEqual([v.montures[0].src,v.montures[0].icone,v.montures[1].src],["assets/montures/destrier/destrier-1-carre.webp","",""]);
+  assert.equal(v.montures[1].icone,'<svg data-k="mount"></svg>',"sans avatar : le cadre provisoire");
+  // Le détail du destrier : sa fiche, son attaque, l'ordre des caractéristiques de la fiche d'un mercenaire.
+  let d=v.detail;
+  assert.deepEqual([d.espece,d.famille,d.statut,d.alignement,d.entretien,d.logement,d.apprivoiser,d.trop_grand,d.renommable],
+    ["Destrier","Équidés","Équipée","Neutre","10 PO par jour","Écuries","","",true]);
+  assert.equal(d.portrait,"assets/montures/destrier/destrier-1-portrait.webp");
+  assert.deepEqual(d.attaque,{nom:"Sabots",degats:"10 à 80 PV",penetration:"Contondant 50"});
+  assert.deepEqual(d.caracs.map(c=>c.nom).slice(0,6),["Force","Constitution","Dextérité","Vitesse","Endurance","Esquive"]);
+  assert.deepEqual(d.resistances.map(r=>r.nom),["Physique","Feu","Froid","Foudre","Poison"]);
+  assert.deepEqual(d.competences.map(c=>c.nom),["Armes naturelles","Sabots","Discrétion","Intimidation"]);
+  // La licorne : sa chance d'un jour, son sort ; le loup au repos ; le pégase vole ; le tricératops : trop grand ? non, compagnon.
+  require("node:vm").runInContext("FICHE.choix.monture='mo-licorne'",ctx);
+  d=vue().detail;
+  assert.match(d.apprivoiser,/^\d+(,\d)? % par jour$/);
+  assert.equal(d.apprivoiser,require("node:vm").runInContext("pct",ctx)(taming.oddsFor(state,m,licorne).chance)+" % par jour");
+  assert.deepEqual(d.sorts.length,1);
+  require("node:vm").runInContext("FICHE.choix.monture='mo-loup'",ctx);
+  d=vue().detail;
+  assert.deepEqual([d.statut,d.etat,d.logement],["Au repos","Blessée, 3 j","Chenil"]);
+  assert.deepEqual(d.particularites.map(x=>x.nom),["Compagnon"]);
+  require("node:vm").runInContext("FICHE.choix.monture='mo-pegase'",ctx);
+  assert.deepEqual(vue().detail.particularites.map(x=>x.nom),["Vol","Charge aérienne"]);
+  // Trop grand pour la monter : un peuple plus grand que la bête (combat-engine.js, canRide).
+  m.people=ref.peoples.rows.reduce((a,b)=>(Number(b.places_dortoir)||1)>(Number(a.places_dortoir)||1)?b:a).nom;
+  assert.equal(vue().detail.trop_grand,copie.monture.trop_grand);
+  m.people="Humain";
+  // Le rendu : sans balise oubliée ; le choix et le crayon ; l'avatar ou le cadre provisoire.
+  require("node:vm").runInContext("FICHE.choix.monture=null",ctx);
+  v=vue();
+  const k=peindre("k-animal",{monture:v}),liste=peindre("mo-montures",{monture:v}),detail=peindre("mo-detail",{monture:v});
+  for(const html of [k,liste,detail]) assert.doesNotMatch(html,/\{\{|\}\}|undefined/);
+  assert.equal((k.match(/class="c( c--tete)?" tabindex="0"/g)||[]).length,10);
+  assert.match(k,/<span class="autres"><strong>Compagnon animal<\/strong>Moyenne des autres : <b>\d+<\/b><br>De <b>\d+<\/b> à <b>\d+<\/b><\/span>/);
+  assert.match(liste,/<div class="m m--choisie" data-actif data-mo-choisir="mo-destrier"><span class="av"><img src="assets(&#x2F;|\/)montures(&#x2F;|\/)destrier(&#x2F;|\/)destrier-1-carre\.webp" alt="">/);
+  assert.match(liste,/data-mo-choisir="mo-licorne"><span class="av"><svg data-k="mount"><\/svg><\/span>/);
+  assert.match(detail,/<div class="ligne"><h2 class="mo-nom">[^<]+<\/h2><span class="crayon" data-mo-renommer="mo-destrier" title="Renommer">✎<\/span><\/div>/);
+  assert.match(detail,/<span>Pénétration<\/span><b>Contondant 50<\/b>/);
+  assert.equal(peindre("mo-montures",{monture:{montures:[],competences:[],detail:null}}).includes("Aucune monture"),true);
+  assert.equal(peindre("mo-detail",{monture:{montures:[],competences:[],detail:null}}),"");
+  // Les gestes (ficheClic) ; le branchement de la vue.
+  assert.match(ui,/monture:FICHE\.onglet==="monture"\?ficheMonture\(c\):null,/);
+  assert.match(ui,/const monture=\/\^mo-\(montures\|detail\)\$\/\.test\(bloc\|\|""\)&&chemin\.find\(n=>n\.dataset\?\.moChoisir\|\|n\.dataset\?\.moRenommer\);/);
+  assert.match(ui,/if\(el\.dataset\.moChoisir\)\{ FICHE\.choix\.monture=el\.dataset\.moChoisir; return renderFicheComplete\(c\); \}/);
+  assert.match(ui,/if\(texte!=null&&stableRules\(\)\?\.rename\(game\.campaign,item\.id,texte\)\?\.ok\) saveGame\(\);/);
+  // Hors de la compagnie : pas de crayon.
+  state.company.roster=[cap,autre];
+  assert.equal(vue().detail.renommable,false);
+  state.company.roster=[cap,m,autre];
 }
 
 console.log("Fiche complète d'après la bible — OK");

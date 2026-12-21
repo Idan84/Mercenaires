@@ -240,7 +240,9 @@ const ImagesLab=(()=>{
     }catch{ return false; }
   }
   // Les vérifications avant l'envoi : des avertissements (le dépôt reste possible), sauf format et poids.
-  async function checkFile(file,target){
+  // repere : une famille dont l'image se dépose à l'échelle d'une scène (images.json, la taverne : 1376 × 768), comparée à
+  // la scène et non au calque recadré du jeu.
+  async function checkFile(file,target,repere=null){
     const notes=[],svgTarget=/\.svg$/i.test(target.chemin),isSvg=/\.svg$/i.test(file.name);
     if(file.size>DEPOT_MAX) return {block:true,notes:[{bad:true,text:`Trop lourd : ${poids(file.size)} pour 30 Mo au plus.`}]};
     if(svgTarget!==isSvg) return {block:true,notes:[{bad:true,text:svgTarget?"Cette image est un SVG : dépose un fichier .svg.":"Dépose une image PNG, JPEG, WebP ou GIF."}]};
@@ -248,13 +250,14 @@ const ImagesLab=(()=>{
     let w=0,h=0;
     try{ const bmp=await createImageBitmap(file);w=bmp.width;h=bmp.height;bmp.close(); }
     catch{ return {block:true,notes:[{bad:true,text:"Ce fichier n'est pas une image lisible."}]}; }
-    if(target.largeur){
-      if(w<target.largeur||h<target.hauteur) notes.push({warn:true,text:`Plus petite que l'image du jeu (${target.largeur} × ${target.hauteur} px) : elle risque d'être floue.`});
-      const r1=target.largeur/target.hauteur,r2=w/h;
-      if(Math.abs(r2-r1)/r1>.03) notes.push({warn:true,text:`Proportions différentes : ${r1.toFixed(2).replace(".",",")} dans le jeu, ${r2.toFixed(2).replace(".",",")} pour ton fichier. Elle sera recadrée ou déformée : à vérifier.`});
+    const ref=repere?{largeur:repere[0],hauteur:repere[1],ou:"la scène"}:{largeur:target.largeur,hauteur:target.hauteur,ou:"l'image du jeu"};
+    if(ref.largeur){
+      if(w<ref.largeur||h<ref.hauteur) notes.push({warn:true,text:`Plus petite que ${ref.ou} (${ref.largeur} × ${ref.hauteur} px) : elle risque d'être floue.`});
+      const r1=ref.largeur/ref.hauteur,r2=w/h;
+      if(Math.abs(r2-r1)/r1>.03) notes.push({warn:true,text:`Proportions différentes : ${r1.toFixed(2).replace(".",",")} pour ${ref.ou}, ${r2.toFixed(2).replace(".",",")} pour ton fichier. Elle sera recadrée ou déformée : à vérifier.`});
     }
     if(target.largeur&&/\.jpe?g$/i.test(file.name)&&await hasAlpha("/"+target.chemin)) notes.push({warn:true,text:"L'image du jeu est transparente et ton JPEG ne l'est pas : un fond uni à retirer ?"});
-    if(!notes.length) notes.push({text:"Taille et proportions cohérentes avec l'image du jeu."});
+    if(!notes.length) notes.push({text:`Taille et proportions cohérentes avec ${ref.ou}.`});
     return {block:false,notes,w,h};
   }
   function depotDialog(){
@@ -266,17 +269,20 @@ const ImagesLab=(()=>{
     }
     return dlg;
   }
+  // Plusieurs variantes d'un coup (Idan, 2026-12-21 : « c'est possible de faire en sorte que je puisse déposer plusieurs
+  // variantes d'un coup ? ») : chaque fichier part comme une variante, l'un après l'autre ; un fichier refusé par les
+  // vérifications reste de côté, les autres partent.
   function openDepot(data,row,target,type){
     if(!target) return;
     const dlg=depotDialog(),svg=/\.svg$/i.test(target.chemin);
-    const nouvelle=type==="nouvelle";
+    const nouvelle=type==="nouvelle",multi=type==="variante"&&!svg;
     dlg.innerHTML=`<form class="depot-form"><header class="img-dlg-head"><div><h3>${type==="variante"?"Ajouter une variante":nouvelle?"Nouvelle image":"Remplacer"} : ${html(fileName(target.chemin))}</h3>`
       +`<p>${html(row.famille)}</p></div><button type="button" class="img-dlg-close" aria-label="Fermer">×</button></header>`
       +`<div class="depot-compare"><figure><div class="depot-img">${nouvelle?"<span>Pas encore d'image</span>":`<img src="/${html(target.chemin)}" alt="">`}</div>`
       +`<figcaption>Dans le jeu${target.largeur?` · ${target.largeur} × ${target.hauteur} px`:""}</figcaption></figure>`
-      +`<figure><label class="depot-img depot-drop" for="depot-file"><span>Glisse ton fichier ici<br>ou clique pour le choisir</span></label>`
-      +`<figcaption class="depot-new-caption">Ton fichier</figcaption></figure></div>`
-      +`<input type="file" id="depot-file" class="depot-file" accept="${svg?".svg,image/svg+xml":"image/png,image/jpeg,image/webp,image/gif"}">`
+      +`<figure><label class="depot-img depot-drop" for="depot-file"><span>${multi?"Glisse tes fichiers ici (un ou plusieurs)<br>ou clique pour les choisir":"Glisse ton fichier ici<br>ou clique pour le choisir"}</span></label>`
+      +`<figcaption class="depot-new-caption">${multi?"Tes fichiers":"Ton fichier"}</figcaption></figure></div>`
+      +`<input type="file" id="depot-file" class="depot-file"${multi?" multiple":""} accept="${svg?".svg,image/svg+xml":"image/png,image/jpeg,image/webp,image/gif"}">`
       +`<dl class="img-dlg-specs"><div class="cat-row"><dt>À déposer</dt><dd>${html(row.depot)}</dd></div></dl>`
       +`<ul class="depot-checks"></ul>`
       +`<label class="depot-note-field" for="depot-note">Note pour JC (facultatif)<textarea id="depot-note" maxlength="500" rows="2" placeholder="Ce qui change, ce qu'il faut savoir…"></textarea></label>`
@@ -284,35 +290,54 @@ const ImagesLab=(()=>{
       +`<div class="depot-actions"><button type="button" class="depot-cancel">Annuler</button><button type="submit" class="depot-send" disabled>Envoyer</button></div></form>`;
     const input=dlg.querySelector(".depot-file"),drop=dlg.querySelector(".depot-drop"),send=dlg.querySelector(".depot-send");
     const status=dlg.querySelector(".depot-status");
-    let chosen=null;
-    const choose=async file=>{
-      if(!file) return;
-      chosen=null;send.disabled=true;status.textContent="";
-      drop.innerHTML=`<img src="${URL.createObjectURL(file)}" alt="">`;
-      const res=await checkFile(file,target);
-      dlg.querySelector(".depot-new-caption").textContent=`${file.name}${res.w?` · ${res.w} × ${res.h} px`:""} · ${poids(file.size)}`;
-      dlg.querySelector(".depot-checks").innerHTML=res.notes.map(n=>`<li class="${n.bad?"bad":n.warn?"warn":"ok"}">${html(n.text)}</li>`).join("");
-      if(!res.block){ chosen=file;send.disabled=false; }
+    let chosen=[];
+    const choose=async fileList=>{
+      const files=[...(fileList||[])].slice(0,multi?Infinity:1);
+      if(!files.length) return;
+      chosen=[];send.disabled=true;status.textContent="";
+      drop.classList.toggle("depot-multi",files.length>1);
+      drop.innerHTML=files.map(f=>`<img src="${URL.createObjectURL(f)}" alt="">`).join("");
+      const checks=[];
+      for(const file of files){
+        const res=await checkFile(file,target,row.repere),nom=`${file.name}${res.w?` · ${res.w} × ${res.h} px`:""} · ${poids(file.size)}`;
+        checks.push(...res.notes.map(n=>({...n,text:files.length>1?`${file.name} : ${n.text}`:n.text})));
+        if(!res.block) chosen.push(file);
+        if(files.length===1) dlg.querySelector(".depot-new-caption").textContent=nom;
+      }
+      if(files.length>1) dlg.querySelector(".depot-new-caption").textContent=`${files.length} fichiers · ${chosen.length} à envoyer`;
+      dlg.querySelector(".depot-checks").innerHTML=checks.map(n=>`<li class="${n.bad?"bad":n.warn?"warn":"ok"}">${html(n.text)}</li>`).join("");
+      send.textContent=chosen.length>1?`Envoyer les ${chosen.length}`:"Envoyer";
+      send.disabled=!chosen.length;
     };
-    input.onchange=()=>choose(input.files[0]);
+    input.onchange=()=>choose(input.files);
     drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("is-over");});
     drop.addEventListener("dragleave",()=>drop.classList.remove("is-over"));
-    drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("is-over");choose(e.dataTransfer.files[0]);});
+    drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("is-over");choose(e.dataTransfer.files);});
     dlg.querySelector(".depot-form").onsubmit=async e=>{
       e.preventDefault();
-      if(!chosen) return;
-      send.disabled=true;status.className="depot-status";status.textContent="Envoi…";
-      const body=new FormData();
-      body.append("famille",row.cle);body.append("cible",target.chemin);body.append("type",type);
-      body.append("note",dlg.querySelector("#depot-note").value);body.append("fichier",chosen,chosen.name);
-      try{
-        const r=await fetch(DEPOT_URL,{method:"POST",body,headers:{"X-Depot":"1"},credentials:"same-origin"});
-        const res=await r.json().catch(()=>({ok:false,erreur:`Le serveur a répondu ${r.status}.`}));
-        if(!res.ok) throw new Error(res.erreur||`Erreur ${r.status}.`);
-        status.className="depot-status ok";status.textContent="Déposé. En attente : dis à JC « regarde les dépôts ».";
-        await refreshDepots(data);
-      }catch(err){
-        status.className="depot-status bad";status.textContent="Dépôt impossible : "+err.message;send.disabled=false;
+      if(!chosen.length) return;
+      send.disabled=true;status.className="depot-status";
+      const ratees=[];
+      for(const [i,file] of chosen.entries()){
+        status.textContent=chosen.length>1?`Envoi ${i+1} / ${chosen.length}…`:"Envoi…";
+        const body=new FormData();
+        body.append("famille",row.cle);body.append("cible",target.chemin);body.append("type",type);
+        body.append("note",dlg.querySelector("#depot-note").value);body.append("fichier",file,file.name);
+        try{
+          const r=await fetch(DEPOT_URL,{method:"POST",body,headers:{"X-Depot":"1"},credentials:"same-origin"});
+          const res=await r.json().catch(()=>({ok:false,erreur:`Le serveur a répondu ${r.status}.`}));
+          if(!res.ok) throw new Error(res.erreur||`Erreur ${r.status}.`);
+        }catch(err){ ratees.push(`${file.name} : ${err.message}`); }
+      }
+      await refreshDepots(data);
+      const parties=chosen.length-ratees.length;
+      if(!ratees.length){
+        status.className="depot-status ok";
+        status.textContent=`${parties>1?`${parties} fichiers déposés`:"Déposé"}. En attente : dis à JC « regarde les dépôts ».`;
+      }else{
+        status.className="depot-status bad";
+        status.textContent=`${parties?`${parties} déposé${parties>1?"s":""} ; `:""}dépôt impossible : ${ratees.join(" · ")}`;
+        chosen=chosen.filter(f=>ratees.some(x=>x.startsWith(f.name+" : ")));send.disabled=false;
       }
     };
     dlg.showModal();

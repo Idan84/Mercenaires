@@ -150,7 +150,8 @@ function ficheCompetences(c){
   const majuscule=t=>t?t.charAt(0).toLocaleUpperCase("fr")+t.slice(1):"";
   const arme=s.arme.length===2&&s.arme[0]===s.arme[1]?majuscule(deux(s.arme[0]))||s.arme[0]
     :s.arme.length===2?String(copy.paire||"{a} et {b}").replace("{a}",s.arme[0]).replace("{b}",s.arme[1]):s.arme[0]||"";
-  return {branche:s.branche,style:style.filter(Boolean).join(" "),arme,armure:s.armure?.nom||"",armes:s.arme,
+  const famille=s.branche==="tir"&&typeof martialWeaponFamily==="function"?martialWeaponFamily(s.arme[0]):null;
+  return {embleme:FICHE_VIEW.ficheEmbleme(s,famille),branche:s.branche,style:style.filter(Boolean).join(" "),arme,armure:s.armure?.nom||"",armes:s.arme,
     style_competence:s.branche==="guerrier"?(rules.STYLES||[]).find(([k])=>k===s.style)?.[1]||null:null,ideale:s.armure?.ideale||null};
 }
 
@@ -267,7 +268,7 @@ function ficheConseilsCompetences(c,k){
     if(Object.values(liste).some(Boolean)) point={nom:minuscule(faible.nom),...liste};
   }
   if(!armure&&!arme&&!point) return null;
-  return {intendant:prenom,de_intendant:FICHE_VIEW.ficheDe(prenom),armure,arme,point};
+  return {nombre:[armure,arme,point].filter(Boolean).length,intendant:prenom,de_intendant:FICHE_VIEW.ficheDe(prenom),armure,arme,point};
 }
 
 // L'onglet Évolution (Idan, 2026-12-09 : « On divise l'écran en deux. D'un côté un encart avec la stat qui a évolué sur la
@@ -948,6 +949,11 @@ function fichePeindre(host,b,vue){
     const fleche=event.target?.closest?.("[data-defile-vers]"),liste=(fleche?.closest("[data-defile-zone]")||fleche?.parentElement)?.querySelector("[data-defile]");
     if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
   });
+  // Le volet de l'intendant se mesure une fois déplié, quand son contenu a une hauteur.
+  root.querySelector(".kc")?.addEventListener("toggle",event=>{
+    if(event.target.open) ficheSerre(root);
+    ficheRaccourcit(root);
+  });
   for(const liste of root.querySelectorAll("[data-defile]")) ficheDefile(liste);
   root.addEventListener("change",event=>{
     const input=event.target;
@@ -1125,6 +1131,13 @@ function ficheSerre(root){
 // Un titre trop long pour sa ligne prend sa forme courte (Idan, 2026-12-08 : « Conseils de » et le prénom de l'intendant
 // sur une ligne ; trop long, « Conseils ») : le rendu met ses deux formes (.long, .court) dans un élément .raccourci.
 function ficheRaccourcit(root){
+  // L'arme double et le style (armure comprise) restent sous le filet du cuir.
+  for(const titre of root.querySelectorAll(".kp strong")){
+    titre.style.fontSize="";
+    const largeur=titre.firstElementChild?.offsetWidth;
+    if(titre.clientWidth&&largeur>titre.clientWidth)
+      titre.style.fontSize=Math.floor(parseFloat(getComputedStyle(titre).fontSize)*titre.clientWidth/largeur)+"px";
+  }
   for(const el of root.querySelectorAll(".raccourci")){
     el.classList.remove("court");
     if(el.scrollWidth>el.clientWidth+1) el.classList.add("court");

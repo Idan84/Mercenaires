@@ -584,7 +584,9 @@
     "Combat à deux mains": "Avec une arme tenue à deux mains, blesse plus souvent.",
     "Discrétion": "Rester caché au début du combat, puis frapper sans être vu.",
     "Magie en armure": "Lancer ses sorts malgré l’armure, le bouclier et le casque : retire la moitié de sa valeur au malus magique de l’équipement porté. Progresse à chaque sort raté tant que l’équipement gêne encore.",
-    "Intendance": "Pour l’intendant : estimer la valeur des recrues de la Taverne, et appuyer les échanges d’équipement."
+    "Intendance": "Pour l’intendant : estimer la valeur des recrues de la Taverne, et appuyer les échanges d’équipement.",
+    "Empoisonnement des armes": "Enduit son arme d’une fiole de poison, en action rapide : tant que dure la fiole, chaque coup qui blesse empoisonne la cible. Armes tranchantes ou perforantes, pas les armes à feu.",
+    "Vision nocturne": "Voit dans l’obscurité."
   },
   "attack_usage": {
     "description": "Case Dégâts de l’onglet Équipement (Idan, 2026-10-30) : quatre chiffres pour comparer les mercenaires, des scores et non des chances. usage : l’infobulle ; recrues : le plus bas et le plus haut mesurés sur 3 000 recrues générées avec l’arme de leur set 1 (2026-10-30), arrondis à 5 ; les vétérans peuvent dépasser. La Pénétration d’armure va de la plus faible à la plus forte des armes (weapons.json).",

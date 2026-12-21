@@ -1346,4 +1346,17 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   company.roster=[cap,m];
 }
 
+// 18. Les textes au survol des aptitudes (Idan, 2026-12-21 : « Tu veux bien me les écrire ? » ; « Vol a un texte, mais je
+// pense qu'on peut le réécrire ») ; le nom trop long rétrécit dans le cartouche (« Grishka Croc-d'Obsidienn »).
+{
+  const copie=JSON.parse(read("data/reference/character-sheet-copy.json")).skills_usage;
+  for(const nom of ["Empoisonnement des armes","Vision nocturne"]) assert.ok(copie[nom],nom+" : un texte au survol");
+  assert.match(copie["Empoisonnement des armes"],/fiole de poison.*action rapide.*pas les armes à feu/);
+  const vol=JSON.parse(read("data/reference/terrain-skills.json")).rows.find(r=>r.code==="vol");
+  assert.equal(vol.description,"Vole au-dessus du décor : chaque case lui coûte 1 point de mouvement. Charge par les airs. Monté, c’est sa monture qui compte.");
+  assert.ok(ui.includes("else if(a.texte&&!aptitudes.find(x=>x.nom===a.nom).texte) aptitudes.find(x=>x.nom===a.nom).texte=a.texte;"));
+  assert.match(ui,/for\(const nom of root\.querySelectorAll\("h1\.nom"\)\)\{/);
+  assert.match(ui,/const place=\(carte\?\.clientWidth\|\|0\)-2\*\(\(crayon\?\.offsetWidth\|\|0\)\+22\);/);
+}
+
 console.log("Fiche complète d'après la bible — OK");

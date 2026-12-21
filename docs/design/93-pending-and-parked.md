@@ -30,11 +30,13 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
 14. **Traumatismes physiques et psychologiques après une mission** (Idan, 2026-11-06) ; ils reprennent les séquelles
     permanentes des blessures ([doc 10](/design/#doc=10-mission-time-and-unavailability.md)). Exemple d'Idan
     (2026-11-16) : blessé par des gobelins, il peut garder le trait « Phobie des gobelins », −30 en Courage face aux
-    gobelins. La fiche leur réserve déjà une place.
+    gobelins. La fiche leur réserve déjà une place : l'onglet Compétences, avec les aptitudes (2026-12-21 : « Notes les
+    pour plus tard »).
 15. **Marchands** : leurs portraits et la négociation du capitaine ([doc 18](/design/#doc=18-merchants.md)).
 16. **Rompre le contrat d'un mercenaire** (Idan, 2026-11-16) : plusieurs moyens, aux conséquences diverses, dont le
     licenciement définitif, la nuit, pendant son sommeil (« C'est ce qu'on appelle être un vrai cost killer ! »). Ni les
     moyens ni leurs conséquences ne sont définis. Aujourd'hui, on ne peut pas renvoyer un mercenaire.
+    La fiche lui garde sa place dans l'onglet Contrat (bible : carte p-rompre-contrat ; 2026-12-21 : pour plus tard).
 17. **Refonte de « Mes mercenaires »** (Idan, 2026-11-16) : filtres et tri. Pas de score de combat global (écarté le
     2026-10-31, [doc 19](/design/#doc=19-mercenary-profile.md)) ; piste de JC3 : trier par rôle avec les étoiles cachées
     du titre, sans les afficher.

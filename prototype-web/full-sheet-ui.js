@@ -218,7 +218,9 @@ function ficheAptitudes(c){
   const vues=new Set(),aptitudes=[];
   for(const a of [...(layout.aptitudes||[]).filter(oui).map(nom=>({nom,texte:usage(nom)})),
     ...(moteur?.terrainSkillsOf?.(unit)||[]).map(s=>({nom:s.nom,texte:s.description||""}))])
+    // Listée deux fois (Vol : l'aptitude et la capacité de terrain), elle garde le texte qu'elle a (terrain-skills.json).
     if(!vues.has(a.nom)){ vues.add(a.nom);aptitudes.push(a); }
+    else if(a.texte&&!aptitudes.find(x=>x.nom===a.nom).texte) aptitudes.find(x=>x.nom===a.nom).texte=a.texte;
   const constante=(code,defaut)=>{ const v=Number((game.referenceData?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);return Number.isFinite(v)?v:defaut; };
   const capitaine=c.id===game.campaign?.company?.captainId,lieutenant=!capitaine&&typeof isCompanyLieutenant==="function"&&isCompanyLieutenant(c);
   const bonus=capitaine?moteur?.captainAuraBonus?.(unit):lieutenant?moteur?.lieutenantAuraBonus?.(unit):null;
@@ -1307,6 +1309,14 @@ function ficheRaccourcit(root){
     const largeur=titre.firstElementChild?.offsetWidth;
     if(titre.clientWidth&&largeur>titre.clientWidth)
       titre.style.fontSize=Math.floor(parseFloat(getComputedStyle(titre).fontSize)*titre.clientWidth/largeur)+"px";
+  }
+  // Un nom trop long pour le cartouche (Idan, 2026-12-21 : « Grishka Croc-d'Obsidienn », coupé) : sa police rétrécit
+  // jusqu'à tenir, la place du crayon gardée de chaque côté (le nom reste centré).
+  for(const nom of root.querySelectorAll("h1.nom")){
+    nom.style.fontSize="";
+    const carte=nom.closest(".carte"),crayon=nom.parentElement?.querySelector(".crayon");
+    const place=(carte?.clientWidth||0)-2*((crayon?.offsetWidth||0)+22);
+    if(place>0&&nom.scrollWidth>place) nom.style.fontSize=Math.floor(parseFloat(getComputedStyle(nom).fontSize)*place/nom.scrollWidth)+"px";
   }
   for(const el of root.querySelectorAll(".raccourci")){
     el.classList.remove("court");

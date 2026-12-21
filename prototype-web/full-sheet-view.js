@@ -313,7 +313,7 @@ function ficheAxeNom(nom){
 // depuis le bas jusqu'à sa maîtrise sur 100 (la moyenne des autres, Idan 2026-12-08 : « On vire totalement les pointillés […]
 // On mettra l'info ailleurs, à droite » : dans la bulle seulement, moyenne_txt) ; axe : son orientation, en degrés. L'icône
 // au-delà du sommet (icone ; left, top en % de la boîte).
-const ROUE_ECOLES={w:760,h:637,cx:380,cy:326,r:205,icone:60,aura:55};
+const ROUE_ECOLES={w:783,h:704,cx:391.5,cy:345,r:214,icone:67,aura:55};
 // Les images des branches (Idan, 2026-12-08 : branches-matieres.zip) : leur taille ; le fondu de part et d'autre de la maîtrise.
 const BRANCHE={w:200,h:640,fondu:.07};
 function ficheEcoles(ecoles,geo=ROUE_ECOLES){
@@ -376,7 +376,11 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
       const W=Math.hypot(g.p[0]-d.p[0],g.p[1]-d.p[1]),nrm=[-u[1],u[0]],sx=W/BRANCHE.w,sy=L/BRANCHE.h;
       const e0=[Q[0]+u[0]*L-nrm[0]*sx*BRANCHE.w/2,Q[1]+u[1]*L-nrm[1]*sx*BRANCHE.w/2];
       const r4=v=>Math.round(v*1e4)/1e4,borne=v=>r4(Math.max(0,Math.min(1,v)));
-      return {...base,losange:losange.map(xy).join(" "),jauge:f?sous(losange,haut,f*L).map(xy).join(" "):"",
+      // Repère de la moyenne des autres, limité au segment intérieur de la branche.
+      const limite=part(e.moyenne)*L;
+      const bord=e.moyenne==null?[]:sous(losange,haut,limite).filter(p=>Math.abs(haut(p)-limite)<1e-6);
+      const repere=bord.length===2?{x1:r1(bord[0][0]),y1:r1(bord[0][1]),x2:r1(bord[1][0]),y2:r1(bord[1][1])}:null;
+      return {...base,repere,losange:losange.map(xy).join(" "),jauge:f?sous(losange,haut,f*L).map(xy).join(" "):"",
         branche:`matrix(${[nrm[0]*sx,nrm[1]*sx,-u[0]*sy,-u[1]*sy,e0[0],e0[1]].map(r4).join(" ")})`,
         fondu:{x1:r1(Q[0]),y1:r1(Q[1]),x2:r1(P[i][0]),y2:r1(P[i][1]),plein:borne(f-BRANCHE.fondu),vide:borne(f+BRANCHE.fondu)},
         _coeur:[Q,g.p,d.p]};
@@ -387,7 +391,7 @@ function ficheEcoles(ecoles,geo=ROUE_ECOLES){
   for(const e of liste) for(const p of e._coeur||[]) if(!coins.some(c=>Math.hypot(c[0]-p[0],c[1]-p[1])<.5)) coins.push(p);
   coins.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
   return {vb:`0 0 ${w} ${h}`,aucune:!ecoles.some(e=>e.connue),centre:{left:r1(cx/w*100),top:r1(cy/h*100)},
-    coeur:coins.length>2?(R=>({points:coins.map(xy).join(" "),x:r1(cx-R),y:r1(cy-R),d:r1(2*R)}))(Math.max(...coins.map(c=>Math.hypot(c[0]-cx,c[1]-cy)))):null,
+    coeur:coins.length>2?(R=>({points:coins.map(xy).join(" "),x:r1(cx-R),y:r1(cy-R),d:r1(2*R)}))(Math.max(...coins.map(c=>Math.hypot(r1(c[0])-cx,r1(c[1])-cy)))):null,
     // L'aura de l'école choisie (Idan, 2026-12-08) : du centre de l'étoile un peu au-delà des icônes (aura).
     aura:(R=>({cx,cy,r:R,x:cx-R,y:cy-R,d:2*R}))(r+geo.icone+(geo.aura||0)),
     multi_choisi:!ecoles.some(e=>e.choisie),

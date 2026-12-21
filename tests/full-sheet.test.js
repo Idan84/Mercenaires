@@ -41,7 +41,7 @@ for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,43);
+assert.equal(images.size,45);
 for(const nom of ["cuir","dorure","registre","aptitudes","conseils"])
   assert.ok(images.has("assets/fiche/competences/"+nom+".webp"),nom);
 assert.ok(images.has("assets/fiche/camp/etabli.webp"));
@@ -57,9 +57,9 @@ assert.ok(images.has("assets/kit/bordures/barre.webp"));
 for(const k of ["puissance","mana","armure","intelligence","volonte","charisme"]) assert.ok(images.has(`assets/fiche/magie/${k}.webp`));
 // Le cadre doré fin du kit autour des chiffres de l'onglet Bio (Idan, 2026-12-06 : « un cadre doré type png »).
 assert.ok(images.has("assets/kit/cadres/cadre-fin.webp"));
-// Le cadre capitaine des encarts du tiroir Magie (Idan, 2026-12-08) : la baguette du bouton capitaine, sans fond (« Cadre
-// capitaine veut pas dire fond de couleur »).
-assert.ok(images.has("assets/kit/boutons/bouton-cadre.webp")&&!images.has("assets/creation/velours-brun.webp"));
+// Le grimoire et le tiroir partagent les deux pages. La Vie a sa propre gravure.
+for(const fond of ["ciel","folio","herbier"]) assert.ok(images.has("assets/fiche/magie/"+fond+".webp"));
+assert.ok(!images.has("assets/creation/velours-brun.webp"));
 assert.match(data.rendus["h-journal"].css,/\.chiffres::before\{[^}]*border-image:url\("assets\/kit\/cadres\/cadre-fin\.webp"\) 50 \/ 16px/);
 for(const f of images) assert.ok(f.startsWith("assets/")&&fs.existsSync(path.join(ROOT,"prototype-web",f)),"image du jeu : "+f);
 assert.deepEqual(Object.keys(data.images).sort(),["coeur_plein","coeur_vide","etoile_argent","etoile_bronze","etoile_or","etoile_vide"]);
@@ -321,8 +321,8 @@ assert.equal((magieHtml.match(/<div class="bloc bloc--/g)||[]).length,3,"trois b
 assert.equal((magieHtml.match(/<div class="carac carac--/g)||[]).length,3,"trois caractéristiques mentales");
 assert.match(magieHtml,/<strong class="val">32<small> \/ 58<\/small><\/strong>/);
 assert.match(magieHtml,/Effets × 1,4\./);
-assert.match(magieHtml,/\+17 par jour au camp · Plein dans 2 jours\./);
-assert.match(magieHtml,/<p class="mots mots--rouge">−54 points de réussite\.<\/p>/);
+assert.ok(magieHtml.includes("Mana · plein en 2 j.")&&magieHtml.includes("+17 &#x2F; jour au camp"));
+assert.ok(magieHtml.includes('<p class="mots mots--rouge">−54 en réussite</p>'));
 // Rien entre la valeur et son nom (Idan, 2026-12-07 : « Les filets à gauche de puissance magique ou magie en armure, c'est
 // pas possible »).
 assert.doesNotMatch(magieHtml,/class="trait"/);
@@ -335,12 +335,12 @@ assert.match(magieHtml,/<input type="checkbox" id="details" class="bascule">/);
 assert.match(magieHtml,/<div class="mentales">(?:<div class="carac carac--\w+">[\s\S]*?<\/div>){3}<label class="poignee" for="details"><span class="p-ouvrir">Détails<\/span><span class="p-fermer">Fermer<\/span><\/label><\/div>/);
 assert.match(magieHtml,/<div class="barre-or"><\/div>/);
 assert.match(magieCss,/\.barre-or\{[^}]*height:15px;[^}]*border-image:url\("assets\/kit\/bordures\/barre\.webp"\) 0 31 fill \/ 0 8px round/);
-assert.match(magieCss,/\.coulisse\{[^}]*height:33px;[^}]*transition:height/);
-// Le tiroir a le parchemin de la page, sa texture multipliée comme elle (styles.css, .fc-papier).
-assert.match(magieCss,/\.tiroir\{[^}]*background-blend-mode:normal,multiply,normal\}/);
+assert.match(magieCss,/\.coulisse\{[^}]*height:0;[^}]*transition:height/);
+// Le tiroir prolonge exactement les deux pages du grimoire.
+for(const fond of ["ciel","folio"]) assert.ok(magieCss.includes("assets/fiche/magie/"+fond+".webp"));
 assert.match(read("prototype-web/styles.css"),/\.fc-papier\{[^}]*papier-froisse\.webp"\) center\/320px,#eadcbc;\s*background-blend-mode:normal,multiply,normal\}/);
 // Ouvert, la barre descend sous le cadre de la fiche (Idan, 2026-12-08) ; elle remonte à la fermeture.
-assert.match(magieCss,/\.bascule:checked~\.coulisse\{height:calc\(100% - var\(--haut-bande\) \+ var\(--sous-cadre\)\)\}/);
+assert.match(magieCss,/\.bascule:checked~\.coulisse\{visibility:visible;transition-delay:0s;height:calc\(100% - var\(--haut-bande\) \+ var\(--sous-cadre\)\)\}/);
 assert.ok(Number(magieCss.match(/--sous-cadre:(\d+)px/)[1])>=data.gabarit.carte.bordure+15,"la barre (15 px) passe sous la bordure du cadre");
 assert.equal(Number(magieCss.match(/--tiroir:(\d+)px/)[1]),G.zones.contenu.h-bande.y-hautBande,"le tiroir va jusqu'en bas du parchemin");
 // « À gauche on situe » : la roue, lui, la moyenne et la médiane des autres, son rang à chaque sommet.
@@ -351,15 +351,15 @@ assert.equal(roue.moy,"","sans la moyenne d'un axe, pas de polygone");
 assert.deepEqual(roue.points[1],{x:Math.round((V.ROUE.cx+V.ROUE.r*Math.cos(Math.PI/6))*10)/10,y:Math.round((V.ROUE.cy+V.ROUE.r*Math.sin(Math.PI/6))*10)/10,cle:"b"},
   "au-delà de 100, au bord");
 assert.deepEqual(roue.etiquettes.map(e=>e.cote),["haut","droite","gauche"]);
-// Le tiroir (Idan, 2026-12-08 : la mise en page de Chatty, puis ses ajustements ; doc 12) : à gauche, l'encart dans le
-// cuir de sa culture, la roue des rangs (du centre au bord, du dernier au 1er ; le milieu en pointillé ; au survol d'un
-// rang, les trois premiers ; à 1 : pas classé), sans légende ; au milieu, le rôle des caractéristiques (Evo. 30j ; les
-// objets dans leur case, au survol leurs stats) ; à droite, les conseils de l'intendant dans un encart capitaine.
+// Cinq axes classés à gauche, six caractéristiques et les conseils sur la page de droite.
+assert.ok(ui.includes('axes.filter(a=>a.cle!=="armure")'));
+assert.doesNotMatch(magieHtml,/id="avis"|class="k-encart"/,"aucun conseil, aucun bouton");
+assert.ok(magieCss.includes(".coulisse{visibility:hidden;"));
 assert.deepEqual([V.ROUE_RANGS.panneau,V.ROUE_RANGS.w],[664,600]);
 const rangs=V.ficheRoue([{cle:"intelligence",nom:"Intelligence",valeur:75,moy:50,med:null,rang:2,sur:5,premier:false,
   premiers:[{rang:1,premier:true,nom:"Zorg",valeur:74},{rang:2,premier:false,nom:"Mira",valeur:61}]},
-  {cle:"armure",nom:"Magie en armure",valeur:0,moy:50,med:null,rang:null,sur:0,premiers:[]}],V.ROUE_RANGS);
-const tiroir={roue:rangs,cuir:"background:#123",l:{
+  {cle:"mana",nom:"Mana",valeur:0,moy:50,med:null,rang:null,sur:0,premiers:[]}],V.ROUE_RANGS);
+const tiroir={roue:rangs,l:{
   pm:{cle:"pm",nom:"Puissance magique",progres:"+3",zero:false,baisse:false,objets:[{nom:"Amulette de puissance magique",
     src:"assets/equipment/amulettes/amulette-de-puissance-magique-3.webp",cadre:V.cadreTier(3),qualite:"De bonne facture",tier:"T3",valeur:"+8",
     effet:"+15 % de Puissance magique",malus:false}]},
@@ -368,25 +368,25 @@ const tiroir={roue:rangs,cuir:"background:#123",l:{
   conseils:{intendant:"Cruxor",de_intendant:V.ficheDe("Cruxor"),deux:true,armure:{retirer:{piece:"cotte de mailles",gain:30},qualite:{qualite:"Correcte",apres:25,avant:30},
     competence:{niveau:60}},point:{nom:"réserve de mana",cle:"mana",intendance:"Bague de mana",marchand:"Bâton court",entrainement:""}}};
 const tiroirHtml=peindre("m-stats",{...magieVue,prenom:"Hargra",magie:{...magieVue.magie,tiroir}});
-assert.match(tiroirHtml,/<div class="situer"><i class="s-cuir" style="background:#123"><\/i><h4 class="s-titre">Dans la compagnie<\/h4>/);
+assert.ok(tiroirHtml.includes('<div class="situer"><div class="roue">'));
 assert.match(tiroirHtml,/<polygon class="milieu" points="[\d., ]+"\/><polygon class="lui" points="[\d., ]+"\/>/);
 assert.match(tiroirHtml,/<span class="e-nom">Intelligence<\/span><span class="e-rang">2<sup>e<\/sup><small>sur 5<\/small><\/span><span class="top3"><b>Intelligence<\/b><span>1<sup>er<\/sup> Zorg · 74<\/span><span>2<sup>e<\/sup> Mira · 61<\/span><\/span>/);
-assert.match(tiroirHtml,/<span class="e-nom">Magie en armure<\/span><\/div>/,"à 1 : pas classé, rien d'écrit, pas de survol");
+assert.match(tiroirHtml,/<span class="e-nom">Mana<\/span><\/div>/,"à 1 : pas classé, rien d'écrit, pas de survol");
 // Les étiquettes du haut et du bas un peu plus loin de la roue (ecartV).
 {
   const G=V.ROUE_RANGS,haut=rangs.etiquettes.find(e=>e.cote==="haut");
   assert.ok(G.ecartV>0);
   assert.equal(haut.top,Math.round((G.cy-G.r-G.ecart-G.ecartV)/G.h*1000)/10);
 }
-assert.doesNotMatch(tiroirHtml,/class="legende"|Caractéristiques/,"ni légende, ni titre au tableau");
-assert.match(tiroirHtml,/<div class="tableau"><div class="tete"><span><\/span><span class="col">Evo\. 30j<\/span><span class="col">Équipement<\/span><\/div>/);
+assert.ok(tiroirHtml.includes('<div class="legende"><b>Hargra</b><span>Milieu de la compagnie</span></div>'));
+assert.ok(tiroirHtml.includes('<h4 class="titre">Caractéristiques</h4><div class="tableau"><div class="tete"><span>Effet</span><span class="col">30 jours</span><span class="col">Objets</span></div>'));
 assert.match(tiroirHtml,/<span class="l-nom">Puissance magique<\/span><span class="l-role">Renforce ses sorts\.<\/span><\/div><\/div><span class="l-prog">\+3<\/span>/);
-assert.match(tiroirHtml,/<span class="case"><img class="ic" src="assets(?:\/|&#x2F;)equipment(?:\/|&#x2F;)amulettes(?:\/|&#x2F;)amulette-de-puissance-magique-3\.webp" alt=""><img class="cadre" src="assets(?:\/|&#x2F;)equipment(?:\/|&#x2F;)frames(?:\/|&#x2F;)frame-3\.webp" alt=""><\/span><b class="o-val">\+8<\/b><span class="o-survol"><b>Amulette de puissance magique<\/b><span>De bonne facture · T3<\/span><span class="o-effet">\+15 % de Puissance magique<\/span><\/span>/);
+assert.match(tiroirHtml,/<span class="case"><img class="ic" src="assets(?:\/|&#x2F;)equipment(?:\/|&#x2F;)amulettes(?:\/|&#x2F;)amulette-de-puissance-magique-3\.webp" alt=""><img class="cadre" src="assets(?:\/|&#x2F;)equipment(?:\/|&#x2F;)frames(?:\/|&#x2F;)frame-3\.webp" alt=""><\/span><b class="o-val">\+8<\/b><span class="o-survol"><b>Amulette de puissance magique<\/b><span>De bonne facture<\/span><span class="o-effet">\+15 % de Puissance magique<\/span><\/span>/);
 assert.match(tiroirHtml,/<span class="l-prog l-prog--zero">—<\/span>/);
 assert.match(tiroirHtml,/<b class="o-val o-val--malus">−30<\/b>/);
 assert.doesNotMatch(tiroirHtml,/l-nom">Intelligence/,"sans données, pas de ligne");
 // « Conseils de » sur une ligne ; trop long, « Conseils » (ficheRaccourcit).
-assert.match(tiroirHtml,/<div class="k-encart"><section class="conseils page"><h4 class="k-titre raccourci"><span class="long">Conseils de Cruxor<\/span><span class="court">Conseils<\/span><\/h4>/);
+assert.match(tiroirHtml,/<div class="k-encart"><label for="avis" class="k-retour">.*?<section class="conseils page"><h4 class="k-titre raccourci"><span class="long">Conseils de Cruxor<\/span><span class="court">Conseils<\/span><\/h4>/);
 assert.match(peindre("m-stats",{...magieVue,prenom:"Hargra",magie:{...magieVue.magie,tiroir:{...tiroir,conseils:{...tiroir.conseils,intendant:"Elrion",de_intendant:V.ficheDe("Elrion")}}}}),
   /<span class="long">Conseils d’Elrion<\/span>/);
 // Une plaque de tag dont le nom déborde (Idan, 2026-12-08 : « si on a la place globalement, on agrandit le cadre ») :
@@ -396,13 +396,13 @@ assert.match(ui,/for\(let k=\.96;deborde\(t\)>1&&k>=\.8;k-=\.04\) t\.style\.font
 assert.match(ui,/ficheRaccourcit\(root\); ficheTagsPlace\(root\); \}\)/);
 assert.match(ui,/function ficheRaccourcit\(root\)\{[\s\S]*?if\(el\.scrollWidth>el\.clientWidth\+1\) el\.classList\.add\("court"\);/);
 assert.match(ui,/\.raccourci\{white-space:nowrap;overflow:hidden\}\.raccourci>\.court,\.raccourci\.court>\.long\{display:none\}/);
-// La mise en page (Idan, 2026-12-08 : « Marge et padding partout. Les choses doivent respirer ») : la première colonne fixe,
-// une ligne sur deux opacifiée à 10 % ; l'encart capitaine ; sur un cuir clair, l'encre et l'or.
+// Le bandeau suit la culture. Une ligne sur deux est teintée à 10 %.
+assert.ok(tiroirHtml.includes('<label for="avis" class="appel raccourci">'));
 assert.match(magieCss,/\.tete,\.ligne\{display:grid;grid-template-columns:\d+px \d+px minmax\(0,1fr\)/);
 assert.match(magieCss,/\.ligne:nth-child\(2n\+3\)\{background:rgba\(93,68,41,\.1\)\}/);
-assert.match(magieCss,/\.situer::after,\.conseils::after\{[^}]*border-image:url\("assets\/kit\/boutons\/bouton-cadre\.webp"\) 100 \/ 30px stretch/);
+assert.ok(magieCss.includes("var(--culture)")&&magieCss.includes("assets/fiche/competences/cuir.webp"));
 assert.doesNotMatch(magieCss,/velours/);
-assert.match(magieCss,/\.carte\[data-cuir=clair\] \.s-titre\{background:none;[^}]*color:#2c1d0c;/);
+assert.ok(magieCss.includes("assets/fiche/competences/dorure.webp"));
 // Un objet qui retire (le malus d'un casque) : en rouge ; les objets pareils (six bagues) : une case, leur nombre, leur somme.
 assert.match(ui,/cadre:FICHE_VIEW\.cadreTier\(item\.tier\),qualite:item\.qualityName\|\|"",tier:[^,]+,brut,effet,malus:brut<0\}\)/);
 assert.match(ui,/const k=\[o\.nom,o\.tier,o\.qualite,o\.malus\]\.join\("\|"\)/);
@@ -417,10 +417,10 @@ assert.match(ui,/return \{objets:liste,nombreux:liste\.length>2,total:somme\?sig
   assert.match(html,/<div class="l-objets l-objets--nombreux"><div class="o-cases">(?:<span class="objet"[\s\S]*?<\/span><\/span><\/span>){4}<\/div><b class="o-total">\+50<\/b><\/div>/);
   assert.match(html,/<span class="o-effet">\+15 · \+15 % de Réserve de mana<\/span>/,"au survol, ce qu'il apporte");
 }
-assert.match(magieCss,/\.ligne \.l-objets--nombreux \.o-cases \.case\{width:36px;height:36px\}/);
+assert.match(magieCss,/\.ligne \.l-objets--nombreux \.o-cases \.case\{width:32px;height:32px\}/);
 assert.match(magieCss,/\.l-objets--nombreux \.o-val\{display:none\}/);
 // Les conseils trop pleins rapetissent pour tenir (.page : ficheSerre).
-assert.match(magieCss,/\.k-encart\{[^}]*align-self:stretch;display:flex;flex-direction:column\}/);
+assert.ok(magieCss.includes("#avis:checked~.k-encart{display:flex")&&magieCss.includes("#avis:checked~.tableau"));
 assert.match(magieCss,/\.conseils\{[^}]*flex:0 1 auto;min-height:0;overflow:hidden;/);
 assert.match(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,tiroir:{...tiroir,l:{mana:{cle:"mana",nom:"Réserve de mana",progres:"—",zero:true,
   objets:[{nom:"Bague de mana",src:"",cadre:V.cadreTier(2),qualite:"Correcte",tier:"T2",valeur:"+30",effet:"6 × +10 % de Réserve de mana",
@@ -469,7 +469,9 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   const L=Math.hypot(sommet[0]-bas[0],sommet[1]-bas[1]),u=[(sommet[0]-bas[0])/L,(sommet[1]-bas[1])/L];
   const niveau=p=>((p[0]-bas[0])*u[0]+(p[1]-bas[1])*u[1])/L;
   assert.ok(Math.abs(Math.max(...pts(feu.jauge).map(niveau))-.8)<.002,"80 : rempli aux 4/5 depuis le bas");
-  // La moyenne des autres (Idan, 2026-12-08 : « On vire totalement les pointillés ») : dans la bulle seulement.
+  // La moyenne coupe chaque branche à la bonne hauteur. Aucun repère sans autre mage.
+  assert.equal(eau.repere,null);
+  for(const [x,y] of [[feu.repere.x1,feu.repere.y1],[feu.repere.x2,feu.repere.y2]]) assert.ok(Math.abs(niveau([x,y])-.4)<.002);
   assert.deepEqual([feu.connue,feu.moyenne_txt,eau.moyenne_txt,"moy" in feu,"degrade" in feu],[false,"40","—",false,false]);
   assert.equal(V.ficheEcoles(ecoles.map(e=>({...e,choisie:false}))).multi_choisi,true,"aucune école choisie : le disque");
   assert.match(ui,/connue:connues\.has\(nom\),moyenne:moyenne\(nom\)/);
@@ -542,13 +544,13 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   assert.equal(V.ficheEcoles([]),null);
   // Le rendu de la bible (validé par Idan le 2026-12-08) : à gauche sous la bande, sous le tiroir ; une radio par école
   // connue et le disque ; l'école choisie cochée ; les jauges, le métal du cœur, les auras et le disque avec les images du
-  // jeu ; plus de pointillés pour la moyenne (dans la bulle seulement) ; une école sans sort, pâle et sans radio.
+  // jeu ; la moyenne dans la bulle et sur la branche ; une école sans sort, pâle et sans radio.
   const roueBloc=data.blocs.find(b=>b.id==="m-roue");
   assert.deepEqual([roueBloc.onglet,roueBloc.zone,roueBloc.w,roueBloc.h],["magie","contenu",G.w,G.h]);
   assert.ok(roueBloc.y>=bande.y+hautBande,"sous la bande");
   assert.match(data.rendus["m-roue"].css,/:host\{z-index:1\}/);
   const roueHtml=peindre("m-roue",{...magieVue,magie:{...magieVue.magie,ecoles:roueEc}});
-  assert.doesNotMatch(roueHtml,/\{\{|\}\}|part-moy/);
+  assert.equal((roueHtml.match(/<line class="moy"/g)||[]).length,8);
   assert.equal((roueHtml.match(/class="ec-choix"/g)||[]).length,9,"huit écoles connues et le disque");
   assert.doesNotMatch(roueHtml,/id="ec-feu"/,"le Feu, sans sort : pas de radio");
   assert.match(roueHtml,/id="ec-vie" class="ec-choix" checked>/);
@@ -611,8 +613,34 @@ assert.match(ui,/const chiffres=typeof spellFigures==="function"\?spellFigures\(
 }
 assert.match(ui,/\.filter\(x=>x\.sp\)\.sort\(\(a,b\)=>niveauDe\(b\.sp\)-niveauDe\(a\.sp\)\)/);
 // Plus de six qui le connaissent : leurs portraits se resserrent (Idan, 2026-12-08 : pas de barre de défilement).
-assert.match(ui,/\.\.\.\(autres=>\(\{autres,autres_nombreux:autres\.length>6\}\)\)\(autresDe\(row\.code\)\)/);
-assert.match(read("prototype-web/ui.js"),/function spellTip\(c, row\) \{\n  if \(!row\?\.code\) return "";\n  const lines = spellFigures\(c, row\)/);
+{
+  // Les 90 sorts du catalogue passent par les mêmes valeurs que la fiche de combat.
+  const spells=JSON.parse(read("data/reference/spells.json")),reference={spells,ficheComplete:data,formulaConstants:JSON.parse(read("data/reference/formula-constants.json"))};
+  const ecoles=[...new Set(spells.rows.map(s=>s.ecole))];
+  const combat={statWithGear:()=>84,armorTemplate:()=>null,weaponTemplate:()=>null,armorItem:()=>null,itemBySlot:()=>null,heldShieldItem:()=>null};
+  const M=require("../game-core/magic.js").createMagicRules({reference,combat});
+  const jeu={game:{referenceData:reference},FICHE_VIEW:V,document:{readyState:"loading",addEventListener(){}},
+    magicRules:()=>M,magicSchools:()=>ecoles,magicWheelOrder:x=>x,sheetEquippedValue:()=>84};
+  const moteur=read("prototype-web/ui.js");
+  require("node:vm").runInNewContext(moteur.slice(moteur.indexOf("const SPELL_EFFECT_LABELS"),moteur.indexOf("function spellTip("))+"\n"+ui,jeu);
+  const c={id:1,spells:spells.rows.map(s=>({code:s.code,mastery:1}))},u={character:c};
+  const grim=jeu.ficheGrimoires(c,{M,u,equipe:[c]});
+  const sorts=grim.ecoles.flatMap(e=>e.sorts);
+  assert.equal(sorts.length,spells.rows.length);
+  for(const s of sorts){
+    assert.equal(s.mana,M.manaCost(u,s.code));
+    assert.doesNotMatch(s.resultat+s.texte.map(p=>p.t||p.v).join(""),/\{[a-z_]+\}/,s.nom);
+  }
+  for(const code of ["fireball","deep_heal"]){
+    const s=sorts.find(x=>x.code===code),effet=M.effectRange(u,code);
+    assert.ok(s.resultat.startsWith(effet.min+" à "+effet.max+" "));
+    assert.ok(!s.chiffres.some(l=>l.cle==="effet")&&s.chiffres.some(l=>l.cle==="portee"));
+  }
+  assert.equal(jeu.ficheGrimoires({id:1,spells:[]},{M,u,equipe:[]}).ecoles.length,0);
+}
+
+// Les autres mages sont tous disponibles, triés par niveau et paginés côté rendu.
+assert.ok(ui.includes("autres:autresDe(row.code)"));
 assert.match(ui,/compagnie:FICHE_VIEW\.ficheComparer\(valeur,equipe\.map\(m=>sheetEquippedValue\(m,nom\)\)\)/);
 assert.match(ui,/for\(const autre of hotes\) autre\.setAttribute\("data-"\+radio\.name,radio\.id\);/);
 assert.match(ui,/choix\[input\.name\]=input\.id; ficheReflete\(host\.closest\("\.fc-scene"\)\);/);
@@ -628,7 +656,7 @@ assert.match(ui,/liste\.scrollBy\(\{top:Math\.sign\(Number\(fleche\.dataset\.def
 assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById\(el\.dataset\.suit\)\?\.checked\)\)/);
 // Le rendu de la bible (Idan, 2026-12-09 : « Onglet terminé ! ») : à droite de la roue, sous la bande, au-dessus de la
 // roue ; le grimoire de l'école cochée dans la roue (data-ecole) ; une radio par sort, suivie de sa carte ; la liste glisse
-// sur la roue quand une carte est ouverte ; trois sorts de 120 px à la fois, sans barre, les flèches du kit à gauche.
+// sur la roue quand une carte est ouverte. Les sorts, les textes longs et les autres mages ont des pages distinctes.
 {
   const gBloc=data.blocs.find(b=>b.id==="m-grimoire"),roue=data.blocs.find(b=>b.id==="m-roue");
   assert.deepEqual([gBloc.onglet,gBloc.zone],["magie","contenu"]);
@@ -640,15 +668,16 @@ assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById
     assert.ok(css.includes(`:host([data-ecole=ec-${k}]) .gr--${k}`),"le grimoire suit la roue : "+k);
   assert.match(css,/\.so-choix:checked\+\.c-carte\{visibility:visible;opacity:1;transform:none;/);
   assert.match(css,/\.so-choix:not\(#so-aucun\):checked~\.volet\{transform:translateX\(calc\(-1 \* var\(--decale\)\)\)/);
-  assert.match(css,/\.grimoires\{position:absolute;inset:0;--icone:120px;--decale:730px\}/);
+  assert.equal(gBloc.w,2*roue.w);
+  assert.ok(css.includes("--decale:"+roue.w+"px"));
   // La carte au-dessus de la liste (sa flèche de retour n'est plus coupée), sans ombre portée entre les deux (Idan, 2026-12-20).
   assert.match(css,/\.c-carte\{[^}]*pointer-events:auto;z-index:1;/);
   assert.doesNotMatch(css,/~\.volet\{[^}]*box-shadow/);
-  assert.match(css,/\.gr-liste\{flex:none;height:calc\(3 \* \(var\(--icone\) \+ 12px\)\);overflow-y:auto;scrollbar-width:none;/);
-  assert.match(css,/\.gr-liste::-webkit-scrollbar\{display:none\}/);
-  assert.match(css,/\.gr-zone\[data-plus-haut\] \.defile--haut,\.gr-zone\[data-plus-bas\] \.defile--bas\{visibility:visible;opacity:1;/);
+  assert.ok(css.includes(".gr-zone.dense"));
+  assert.ok(css.includes(".colonnes{column-count:1;column-fill:auto;column-gap:0;overflow:hidden"));
+  assert.ok(css.includes(".pages button[hidden]"));
   assert.match(css,/\.sort\[data-actif\]\{background:/);
-  assert.match(css,/\.c-val\{font-style:italic;font-weight:600;color:#9a1c14\}/,"ses valeurs en rouge italique");
+  assert.ok(css.includes(".c-val{font-style:normal;font-weight:700;color:var(--accent)}"));
   const sort={code:"heal",nom:"Soin rapide",icone:"",grande:"",types:["Soin"],mana:21,niveau:3,action:"Action rapide",
     xp:{niveau:3,suivant:4,dans:120,sur:400,pct:30},texte:[{t:"Soigne de ",v:""},{t:"",v:"12 PV"},{t:".",v:""}],
     chiffres:[{label:"Mana",value:"21"}],autres:[{nom:"Brak",portrait:"assets/p.webp",niveau:2}],autres_nombreux:false};
@@ -663,10 +692,10 @@ assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById
   assert.match(h,/Maîtrise <b>61<\/b><span class="sep">·<\/span><b>1<sup>er<\/sup><\/b> de la compagnie<span class="sep">·<\/span>Moyenne <b>40<\/b>/);
   assert.equal((h.match(/class="sort" data-suit="so-/g)||[]).length,2);
   assert.match(h,/<label class="s-ouvrir" for="so-heal"/);
-  assert.match(h,/<div class="gr-zone" data-defile-zone>/);
-  assert.match(h,/<div class="gr-liste" data-defile>/);
-  assert.match(h,/data-defile-vers="-1"[^>]*><img src="assets\/kit\/fleches\/haut\.webp"/);
-  assert.match(h,/data-defile-vers="1"[^>]*><img src="assets\/kit\/fleches\/bas\.webp"/);
+  assert.ok(h.includes('<div class="gr-zone">')&&h.includes('<div class="gr-liste">'));
+  for(const nav of ["feuillets","suite","mages"]) assert.ok(h.includes('class="pages '+nav+'" hidden'));
+  assert.match(h,/data-tour="-1"[^>]*><img src="assets\/kit\/fleches\/gauche\.webp"/);
+  assert.match(h,/data-tour="1"[^>]*><img src="assets\/kit\/fleches\/droite\.webp"/);
   // Un sort sans icône encore : l'icône de son école en attendant (« Tu peux mettre un placeholder »).
   const sl="(?:\\/|&#x2F;)";
   assert.match(h,new RegExp(`<span class="s-attente"><img src="assets${sl}pictos${sl}ecole-vie\\.webp" alt=""><\\/span>`));
@@ -676,7 +705,7 @@ assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById
   assert.match(h,/<b>Niveau 3<\/b><span>120 \/ 400 XP<\/span>/);
   assert.match(h,/<i style="width:30%"><\/i>/);
   assert.match(h,/<span>Soin<\/span><span class="c-action">Action rapide<\/span>/);
-  assert.match(h,/Ils maîtrisent également ce sort :/);
+  assert.match(h,/Autres mages/);
   assert.match(h,/<figcaption>Brak<small>Niv\. 2<\/small><\/figcaption>/);
   assert.equal((h.match(/class="c-bas"/g)||[]).length,1,"personne d'autre : rien en bas");
   assert.match(h,/<label class="c-retour" for="so-aucun"/);

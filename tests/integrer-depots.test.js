@@ -1,0 +1,120 @@
+"use strict";
+
+// L'intégration automatique des dépôts de la Design Lab (Idan, 2026-12-21 : « Ça peut pas se retraiter de manière
+// auto ? Y'a besoin que tu regardes à chaque fois ? ») : scripts/integrer-depots.js (les dépôts en attente, où ranger
+// leur master, les vérifications), scripts/build-tavern.js (les images intégrées passent devant celles de Hostinger),
+// scripts/build-equipment.js (un PNG transparent posé sur le noir ; --only).
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const os=require("node:os");
+const path=require("node:path");
+const {enAttente,destination,verifier,SEUILS}=require("../scripts/integrer-depots.js");
+const Tavern=require("../scripts/build-tavern.js");
+const Equipment=require("../scripts/build-equipment.js");
+
+const ROOT=path.resolve(__dirname,"..");
+const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
+
+// 1. Les dépôts en attente : pas au registre ; d'un « remplacer » sur la même image, le plus récent (l'index est trié du
+// plus récent au plus ancien).
+{
+  const depots=[{id:"c",type:"remplacer",cible:"x"},{id:"b",type:"remplacer",cible:"x"},{id:"a",type:"variante",cible:"x"},
+    {id:"z",type:"variante",cible:"y"}];
+  const {aTraiter,remplaces}=enAttente(depots,{rows:[{id:"z"}]});
+  assert.deepEqual(aTraiter.map(d=>d.id),["c","a"]);
+  assert.deepEqual(remplaces.map(d=>d.id),["b"]);
+}
+
+// 2. Où ranger le master.
+{
+  const objet=destination({id:"20261221-214219-520f3c",famille:"objets",type:"remplacer",fichier:"media/depots/x/casque.png",
+    cible:"assets/equipment-large/casques/casque-de-constitution-1.webp"});
+  assert.equal(objet.master,path.join("assets-src","Equipements","Casques","Casque_de_constitution_T1.png"));
+  assert.equal(objet.only,"Casques/Casque_de_constitution_T1.png");
+  const fam=Equipment.families.find(f=>f.dir==="Casques");
+  assert.equal(Equipment.masterOut(fam,"Casque_de_constitution_T1.png"),"casques/casque-de-constitution-1");
+  // La taverne : un calque remplacé, une variante d'un calque, une variante remplacée.
+  const t=(cible,type,fichier="media/depots/x/f.png")=>destination({id:"20261221-213324-a9697c",famille:"taverne",type,cible,fichier});
+  assert.equal(t("assets/taverne/table1.webp","remplacer").master,path.join("assets-src","Taverne","Table_1.png"));
+  assert.equal(t("assets/taverne/table1.webp","variante").master,path.join("assets-src","Taverne","Alternate table 1","depot-a9697c.png"));
+  assert.equal(t("assets/taverne/taverniers/smiling-conf.webp","remplacer").master,path.join("assets-src","Taverne","Alternate tavernier","smiling-conf.png"));
+  assert.equal(t("assets/taverne/table1/orcs-table.webp","variante").cle,"depot-a9697c");
+  assert.match(t("assets/taverne/trappe.webp","variante").erreur,/n'a pas de variantes/);
+  // Les noms rangés suivent les motifs de build-tavern.js.
+  for(const L of Tavern.LAYERS) assert.ok(L.match.test(path.basename(t(`assets/taverne/${L.key}.webp`,"remplacer").master)),L.key);
+  assert.equal(Tavern.variantKey("depot-a9697c.png"),"depot-a9697c");
+  // Pas encore automatique : une autre famille, un rôle.
+  assert.match(destination({id:"x",famille:"pictos",type:"remplacer",cible:"assets/pictos/a.webp",fichier:"f.png"}).erreur,/pas encore automatique/);
+  assert.match(destination({id:"x",famille:"objets",type:"reutiliser",cible:"assets/x.webp"}).erreur,/pas encore automatique/);
+}
+
+// 3. Les vérifications.
+{
+  const objet={famille:"objets",type:"remplacer"},dest={famille:"objets"};
+  const bon={w:1600,h:1600,transparent:true,fondUni:true,cadre:[0.2,0.1,0.6,0.8],vert:0,poussieres:3};
+  const jeu={w:512,h:512,cadre:[0.2,0.1,0.61,0.8]};
+  let v=verifier(objet,dest,bon,jeu,null);
+  assert.equal(v.bloque,false);
+  assert.ok(v.notes.some(n=>/Même cadrage/.test(n.texte)));
+  assert.ok(!v.notes.some(n=>/poussière/.test(n.texte)),"sur un objet, les étincelles sont gardées : rien à signaler");
+  assert.equal(verifier(objet,dest,{...bon,h:1200},jeu,null).bloque,true,"pas carrée");
+  assert.equal(verifier(objet,dest,{...bon,w:400,h:400},jeu,null).bloque,true,"trop petite");
+  assert.equal(verifier(objet,dest,{...bon,vert:SEUILS.vert+0.01},jeu,null).bloque,true,"liseré vert");
+  assert.equal(verifier(objet,dest,{...bon,cadre:[0.05,0.05,0.9,0.9]},jeu,null).bloque,true,"cadrage différent");
+  assert.equal(verifier(objet,dest,{...bon,transparent:false,fondUni:false},jeu,null).bloque,true,"ni transparente ni fond uni");
+  assert.equal(verifier(objet,dest,null,jeu,null).bloque,true,"illisible");
+  // La taverne se compare à la scène (images.json, repere), pas au calque recadré du jeu.
+  const tav={famille:"taverne",type:"variante"},tdest={famille:"taverne",calque:"table1",cle:"depot-a"};
+  const scene={w:1600,h:900,transparent:true,fondUni:true,cadre:[0.03,0.27,0.5,0.6],vert:0,poussieres:2};
+  v=verifier(tav,tdest,scene,{w:495,h:333,cadre:[0,0,1,1]},[1376,768]);
+  assert.equal(v.bloque,false);
+  assert.ok(v.notes.some(n=>/largeur et aux pieds de la table/.test(n.texte)));
+  assert.ok(v.notes.some(n=>/2 poussières presque invisibles : sans effet/.test(n.texte)));
+  assert.equal(verifier(tav,tdest,{...scene,w:1600,h:1600},null,[1376,768]).bloque,true,"pas au format de la scène");
+}
+
+// 4. La taverne : les images intégrées passent devant celles de Hostinger ; une variante du même nom est remplacée.
+{
+  const from=fs.mkdtempSync(path.join(os.tmpdir(),"from-")),overlay=fs.mkdtempSync(path.join(os.tmpdir(),"overlay-"));
+  fs.mkdirSync(path.join(from,"Alternate tavernier"));
+  fs.writeFileSync(path.join(from,"Alternate tavernier","Dwarf_tavern_keeper_smiling_conf_9a3b22fa.jpg"),"ancien");
+  fs.writeFileSync(path.join(from,"Alternate tavernier","Dwarf_tavern_keeper_laughing_12345678.jpg"),"autre");
+  fs.mkdirSync(path.join(overlay,"Alternate tavernier"));fs.mkdirSync(path.join(overlay,"Alternate table 1"));
+  fs.writeFileSync(path.join(overlay,"Alternate tavernier","smiling-conf.png"),"nouveau");
+  fs.writeFileSync(path.join(overlay,"Alternate table 1","depot-a9697c.png"),"table");
+  fs.writeFileSync(path.join(overlay,"Table_1.png"),"calque");
+  const copies=Tavern.applyOverlay(from,overlay);
+  assert.deepEqual(fs.readdirSync(path.join(from,"Alternate tavernier")).sort(),["Dwarf_tavern_keeper_laughing_12345678.jpg","smiling-conf.png"]);
+  assert.ok(fs.existsSync(path.join(from,"Alternate table 1","depot-a9697c.png")));
+  assert.equal(copies.size,3);
+  assert.equal(Tavern.sameBox([0,255,495,333],[2,250,500,340]),true);
+  assert.equal(Tavern.sameBox([47,209,773,501],[0,255,495,333]),false,"1,6 fois trop grande : ramenée");
+  const src=read("scripts/build-tavern.js");
+  assert.match(src,/const screen=clear>border\*0\.9\?null:keyPixels\(d,w,h,key\);/,"déjà détourée : rien à retirer");
+  assert.match(src,/gardée telle quelle \(sa source n'est plus là\)/);
+}
+
+// 5. Les objets : un PNG transparent posé sur le noir ; --only ne convertit que les masters intégrés.
+{
+  const src=read("scripts/build-equipment.js");
+  assert.match(src,/const flat=\["-background","black","-alpha","remove","-alpha","off"\];/);
+  assert.match(src,/const wanted=rel=>!ONLY\|\|ONLY\.has\(rel\);/);
+  assert.match(src,/if\(require\.main===module\) main\(\);/);
+}
+
+// 6. Le registre, la doc, le dépôt de plusieurs variantes.
+{
+  const reg=JSON.parse(read("assets-src/depots-integres.json"));
+  assert.equal(reg.row_count,reg.rows.length);
+  for(const r of reg.rows) assert.ok(r.id&&["integre","ecarte","remplace"].includes(r.statut),r.id);
+  for(const r of reg.rows.filter(r=>r.statut==="integre"&&r.master)) assert.ok(fs.existsSync(path.join(ROOT,r.master)),r.master);
+  assert.match(read("docs/DEPLOYMENT.md"),/## Dépôts de la Design Lab : intégration automatique \(Idan, 2026-12-21\)/);
+  assert.match(read("assets-src/README.md"),/\| `Taverne\/` \|/);
+  // Après une intégration, le catalogue des images compte les fichiers de la famille et les variantes de la taverne.
+  const taverne=JSON.parse(read("data/reference/images.json")).rows.find(r=>r.cle==="taverne");
+  const V=require("../prototype-web/tavern-layers.js").TAVERN_VARIANTS;
+  assert.ok(taverne.alternates.includes(`tavernier (${V.tavernier.length} versions), table 1 (${V.table1.length}), table 2 (${V.table2.length})`));
+  assert.match(read("scripts/integrer-depots.js"),/fiche\.avant=fs\.existsSync\(jeuFichier\)\?\(fs\.copyFileSync\(jeuFichier,avant\),avant\):null;/);
+}
+
+console.log("Dépôts de la Design Lab : en attente, rangement, vérifications, taverne et objets — OK");

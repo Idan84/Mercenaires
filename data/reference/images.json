@@ -506,7 +506,7 @@
     {
       "cle": "taverne",
       "famille": "Taverne en calques",
-      "nombre": 39,
+      "nombre": 46,
       "ou": "La taverne : le fond, puis l'annonce, le menu, les tables, la trappe, le tavernier, le premier plan, chacun cliquable.",
       "pourquoi": "Un décor vivant où chaque élément s'allume au survol et mène à une action.",
       "fichiers": "assets/taverne/fond.webp et un fichier par calque ; variantes dans taverniers/, table1/, table2/",
@@ -517,7 +517,7 @@
       ],
       "depot": "PNG transparent à l'échelle de la scène (ou sur un fond de couleur vive uni, que JC3 retire).",
       "format_jeu": "WebP qualité 95 ; calques transparents.",
-      "alternates": "Oui : tavernier (28 versions), table 1 (2), table 2 (1) ; une au hasard à chaque entrée dans la taverne.",
+      "alternates": "Oui : tavernier (28 versions), table 1 (8), table 2 (2) ; une au hasard à chaque entrée dans la taverne.",
       "source": "Hostinger media/background/Taverne/ (dossiers « alternate ») → scripts/build-tavern.js (écrit tavern-layers.js).",
       "exemples": [
         "assets/taverne/fond.webp",

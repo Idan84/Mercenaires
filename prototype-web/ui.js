@@ -659,6 +659,12 @@ function gearKind(slot,item){
   if(/^weapon_/.test(slot.id)) return "melee";
   return GEAR_ICONS[slot.id]?slot.id:"pouch";
 }
+// La description d'un objet ; celle d'un manuel cite les valeurs de départ de son sort (spellTextBase).
+function manualDescription(item){
+  if(item?.itemType!=="manual") return item?.description||"";
+  const row=(game?.referenceData?.spells?.rows||[]).find(s=>s.code===item.spellCode);
+  return row?spellTextBase(row):item.description||"";
+}
 // Carte de l'objet au survol (item-card-ui.js), gardée dans un modèle caché de la case.
 function gearTooltip(item){
   // Une monture (Idan, 2026-11-07 ; stable-ui.js) : sa famille, son alignement, son entretien, son statut.
@@ -666,7 +672,7 @@ function gearTooltip(item){
   return `<template class="item-card-template">${card||`<div class="item-card item-card--t${Number(item.tier)||1}">
     <div class="item-card-names"><strong class="item-card-title">${esc(itemPublicName(item))}</strong>
     <span class="item-card-sub">${esc(item.category||item.itemType||"")}</span></div>
-    ${item.description?`<p class="item-card-flavor">${esc(item.description)}</p>`:""}
+    ${item.description?`<p class="item-card-flavor">${esc(manualDescription(item))}</p>`:""}
   </div>`}</template>`;
 }
 // Image d'un objet selon son tier (Idan, 2026-10-23 : masters dans assets-src/Equipements/, versions du jeu
@@ -1720,6 +1726,11 @@ function spellText(c, row) {
     else if (bout) parts.push({t:bout});
   });
   return {parts, used};
+}
+// Un sort que personne ne lance encore (un manuel chez un marchand ou à l'Intendance) : sa description avec ses valeurs de
+// départ, à maîtrise 0 (Idan, 2026-12-21 : « {portee}, {duree} » s'affichaient tels quels sur la carte du manuel).
+function spellTextBase(row) {
+  return spellText({stats:{}, skills:{}, spells:[]}, row).parts.map(p => p.v ?? p.t).join("");
 }
 function spellTip(c, row) {
   if (!row?.code) return "";

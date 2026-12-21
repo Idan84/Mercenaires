@@ -609,6 +609,19 @@ assert.match(ui,/const chiffres=typeof spellFigures==="function"\?spellFigures\(
   assert.deepEqual([...t.used].sort(),["nombre","portee"]);
   assert.equal(figures.length,2);
 }
+// Un manuel (chez un marchand, à l'Intendance) : la description de son sort avec ses valeurs de départ, à maîtrise 0
+// (Idan, 2026-12-21 : « {portee}, {duree} » s'affichaient tels quels sur la carte du manuel).
+{
+  const code=read("prototype-web/ui.js"),bout=code.slice(code.indexOf("const SPELL_EFFECT_LABELS"),code.indexOf("// Grimoire : mercenary.spells"));
+  const source=read("prototype-web/reference-data.js");
+  const liste=source.slice(source.indexOf("REFERENCE_FILES"),source.indexOf("};",source.indexOf("REFERENCE_FILES")));
+  const ref=Object.fromEntries([...liste.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)"/gm)].map(x=>[x[1],JSON.parse(read("data/reference/"+x[2]))]));
+  const {createCombatEngine}=require("../game-core/combat-engine.js"),{createMagicRules}=require("../game-core/magic.js");
+  const magie=createMagicRules({reference:ref,combat:createCombatEngine(ref)});
+  const {spellTextBase}=new Function("esc","magicRules",bout+"\nreturn {spellTextBase};")(x=>String(x),()=>magie);
+  for(const row of ref.spells.rows) assert.doesNotMatch(spellTextBase(row),/[{}]|NaN|undefined/,row.code);
+  assert.match(code,/\$\{item\.description\?`<p class="item-card-flavor">\$\{esc\(manualDescription\(item\)\)\}<\/p>`:""\}/);
+}
 assert.match(ui,/\.filter\(x=>x\.sp\)\.sort\(\(a,b\)=>niveauDe\(b\.sp\)-niveauDe\(a\.sp\)\)/);
 // Plus de six qui le connaissent : leurs portraits se resserrent (Idan, 2026-12-08 : pas de barre de défilement).
 assert.match(ui,/\.\.\.\(autres=>\(\{autres,autres_nombreux:autres\.length>6\}\)\)\(autresDe\(row\.code\)\)/);

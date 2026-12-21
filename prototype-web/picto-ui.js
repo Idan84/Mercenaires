@@ -115,7 +115,11 @@ function showPictoTip(picto){
   const tip=pictoTipElement(),esc=value=>String(value).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
   tip.innerHTML=`<small>${esc(PICTO_LABELS[kind]||"")}</small><strong>${esc(name)}</strong>${text?`<span>${esc(text)}</span>`:""}`;
   tip.classList.add("is-visible");
-  const box=picto.getBoundingClientRect(),card=tip.getBoundingClientRect(),margin=8;
+  placeGameTip(tip,picto);
+}
+// Une bulle du jeu, au-dessus de ce qu'on survole (sinon dessous), dans l'écran.
+function placeGameTip(tip,anchor){
+  const box=anchor.getBoundingClientRect(),card=tip.getBoundingClientRect(),margin=8;
   const left=Math.max(margin,Math.min(box.left+box.width/2-card.width/2,innerWidth-margin-card.width));
   const top=box.top-card.height-10>=margin?box.top-card.height-10:box.bottom+10;
   // Tout proportionnel : la position se calcule en pixels d'écran, l'élément est mis à l'échelle (zoom) : on divise.
@@ -123,14 +127,25 @@ function showPictoTip(picto){
   tip.style.left=left/z+"px";
   tip.style.top=top/z+"px";
 }
+// La même bulle pour un bouton du jeu (Idan, 2026-12-20 : l'infobulle grise du navigateur sur un sort, en combat) :
+// data-bulle-titre (le nom, en titre) et data-bulle (ses lignes, séparées par des retours à la ligne), au lieu de title.
+function showBulleTip(el){
+  const tip=pictoTipElement(),esc=value=>String(value).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const titre=el.dataset.bulleTitre||"",lignes=String(el.dataset.bulle||"").split("\n").filter(Boolean);
+  tip.innerHTML=`${titre?`<strong>${esc(titre)}</strong>`:""}${lignes.map(l=>`<span>${esc(l)}</span>`).join("")}`;
+  tip.classList.add("is-visible");
+  placeGameTip(tip,el);
+}
 function hidePictoTip(){ document.getElementById("picto-tip")?.classList.remove("is-visible"); }
 function initializePictoTips(){
   const pictoOf=event=>event.target?.closest?.(".picto[data-picto-name]");
+  const bulleOf=event=>event.target?.closest?.("[data-bulle]");
+  const show=event=>{ const picto=pictoOf(event),bulle=!picto&&bulleOf(event); if(picto) showPictoTip(picto); else if(bulle) showBulleTip(bulle); else hidePictoTip(); };
   // Hors d'un picto, la bulle se ferme (aussi quand le picto disparaît sous la souris : changement d'onglet).
-  document.addEventListener("mouseover",event=>{ const picto=pictoOf(event); if(picto) showPictoTip(picto); else hidePictoTip(); });
-  document.addEventListener("mouseout",event=>{ if(pictoOf(event)) hidePictoTip(); });
+  document.addEventListener("mouseover",show);
+  document.addEventListener("mouseout",event=>{ if(pictoOf(event)||bulleOf(event)) hidePictoTip(); });
   document.addEventListener("click",hidePictoTip,true);
-  document.addEventListener("focusin",event=>{ const picto=pictoOf(event); if(picto) showPictoTip(picto); else hidePictoTip(); });
+  document.addEventListener("focusin",show);
   document.addEventListener("scroll",hidePictoTip,true);
   document.addEventListener("close",hidePictoTip,true);
 }

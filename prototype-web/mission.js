@@ -4718,7 +4718,7 @@ function renderMissionPotionButtons(u){
   }
   return [...groups.values()].map(({slot,potion,count})=>{
     const effect=missionPotionEffect(potion),reason=missionPotionBlock(u,potion,missionPotionDrinker(u,potion));
-    return `<button class="secondary mission-spell mission-potion" data-potion="${esc(slot)}" title="${esc(potion.nom+" — action rapide, sur soi · "+effect+(reason?"\n"+reason:""))}"${reason?" disabled":""}>`
+    return `<button class="secondary mission-spell mission-potion" data-potion="${esc(slot)}" data-bulle-titre="${esc(potion.nom)}" data-bulle="${esc("Action rapide, sur soi · "+effect+(reason?"\n"+reason:""))}"${reason?" disabled":""}>`
       +`<span class="mission-spell-text">${esc(potion.nom)}${count>1?" ×"+count:""}<small>rapide · ${effect}</small></span></button>`;
   }).join("");
 }
@@ -4761,10 +4761,12 @@ function missionSpellButton(u,s,caster=null){
   const cost=magic.manaCost(u,s.code),p=magic.castChance(u,s.code).p,quick=s.action==="rapide";
   const used=quick?u.quickAvailable===false:u.attackAvailable===false;
   const reason=used?(quick?"Action rapide déjà utilisée.":"Action principale déjà utilisée."):mana<cost?"Pas assez de mana.":"";
-  const title=s.nom+" — "+(quick?"action rapide":"action principale")+" · "+cost+" mana · "+Math.round(p)+" % de réussite\n"
-    +s.description+(reason?"\n"+reason:"");
+  // La bulle du jeu (picto-ui.js, data-bulle ; Idan, 2026-12-20) : sa description remplie pour ce lanceur, comme sur la fiche
+  // (ui.js, spellText : la portée, l'effet, la durée… au lieu de {portee}, {effet}, {duree}).
+  const description=typeof spellText==="function"?spellText(u.character||u,s).parts.map(x=>x.v??x.t).join(""):s.description;
+  const bulle=[(quick?"Action rapide":"Action principale")+" · "+cost+" mana · "+Math.round(p)+" % de réussite",description,reason].filter(Boolean).join("\n");
   const selected=m.mode==="spell:"+s.code&&(m.spellCaster||null)===caster;
-  return `<button class="secondary mission-spell${selected?" selected":""}" data-spell="${esc(s.code)}"${caster?` data-spell-caster="${caster}"`:""} title="${esc(title)}"${reason?" disabled":""}>`
+  return `<button class="secondary mission-spell${selected?" selected":""}" data-spell="${esc(s.code)}"${caster?` data-spell-caster="${caster}"`:""} data-bulle-titre="${esc(s.nom)}" data-bulle="${esc(bulle)}"${reason?" disabled":""}>`
     +`${typeof spellIconHtml==="function"?spellIconHtml(s):""}`
     +`<span class="mission-spell-text">${esc(s.nom)}<small>${quick?"rapide":"principale"} · ${cost} mana · ${Math.round(p)} %</small></span></button>`;
 }
@@ -4773,7 +4775,7 @@ function renderMissionOwnSpellBar(u){
   if(!magic) return renderMissionPotionButtons(u);
   const spells=magic.knownSpells(u);
   // Crachat de venin reçu : un bouton de tir, même sans sort connu.
-  const venom=u.venom?`<button class="secondary mission-spell${m.mode==="venom"?" selected":""}" data-venom="1" title="${esc("Cracher du venin — action rapide · "
+  const venom=u.venom?`<button class="secondary mission-spell${m.mode==="venom"?" selected":""}" data-venom="1" data-bulle-titre="Cracher du venin" data-bulle="${esc("Action rapide · "
     +u.venom.min+" à "+u.venom.max+" cases\nDégâts de poison ; la cible blessée est empoisonnée."+(u.quickAvailable===false?"\nAction rapide déjà utilisée.":""))}"`
     +`${u.quickAvailable===false?" disabled":""}><span class="mission-spell-text">Cracher du venin<small>rapide · ${u.venom.min}–${u.venom.max} cases</small></span></button>`:"";
   const potions=renderMissionPotionButtons(u);

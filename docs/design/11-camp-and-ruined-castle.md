@@ -491,6 +491,33 @@ recul des autres familles. Le Dresseur gagne 20 XP de Transmission du savoir par
   s'équipe pas. Le Dresseur gagne 20 XP de Transmission par élève et par jour.
 - **Le faire sortir**, la monture qui n'est plus à lui, le Cachot : rien n'est acquis.
 
+### Les avatars des montures (Idan, 2026-12-21)
+
+« Les montures vont avoir des avatars carrés et 9:16 » ; « j'en ferai plusieurs par type de monture ». Catalogue :
+`data/reference/mount-avatars.json`, une ligne par type (le code de `mounts.json`), chaque avatar avec son image carrée
+et son image 9:16 (`prototype-web/assets/montures/<code>/`, sans accent). Liste vide : un cadre provisoire sur la fiche.
+
+- **À son arrivée** (capture, achat), avec son nom : un avatar de son type jamais donné ; à court, de préférence celui
+  d'une **monture morte** ; puis un qu'aucune des nôtres ne porte plus ; puis un au hasard. Une monture d'avant les
+  avatars en reçoit un dès qu'il en existe pour son type. Règle : `game-core/stables.js`, `giveAvatar`.
+- « On pourra utiliser aussi ses avatars pour le combat » : pas encore branché.
+
+### L'onglet Monture de la fiche complète (Idan, 2026-12-21)
+
+« Donc faut ses compétences. Ses montures et quand on clique sur une des montures, on a le détail de la monture » ;
+« Affichons les neufs ». En mode contenu (la passe de design viendra) ; blocs de la bible `k-animal`, `mo-montures`,
+`mo-detail` ; mots : `character-sheet-copy.json`, `monture`.
+
+- **En haut** : Compagnon animal, puis ses neuf familles (`skills.json`) ; au survol, la compagnie (la moyenne des
+  autres, de min à max).
+- **À gauche, ses montures** : l'avatar carré, son nom, son espèce, son statut (Équipée, Apprivoisée, À apprivoiser,
+  À la Grange, Au repos). Un clic la montre à droite ; beaucoup de montures : les flèches du kit.
+- **À droite, la monture choisie** : l'avatar 9:16 ; son nom (le crayon pour la renommer) ; espèce et famille ; son
+  statut et son repos ; alignement, entretien, logement ; sa chance d'être apprivoisée en un jour ; « Trop grand pour
+  la monter » ; son attaque (dégâts, pénétration) ; ses particularités (Vol, Charge aérienne, Vision nocturne,
+  Régénération, Compagnon, Empoisonne, plusieurs attaques) ; ses compétences et ses sorts ; ses caractéristiques (dans
+  l'ordre de la fiche d'un mercenaire) et ses résistances.
+
 ## 9 — Soins & mémorial
 
 ### Soins

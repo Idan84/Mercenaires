@@ -49,7 +49,7 @@
     {
       "code": "vol",
       "nom": "Vol",
-      "description": "Il vole (comme les chauves-souris : 1 point de mouvement par case, au-dessus du décor) et charge par les airs (charge aérienne). Pas à cheval.",
+      "description": "Vole au-dessus du décor : chaque case lui coûte 1 point de mouvement. Charge par les airs. Monté, c’est sa monture qui compte.",
       "peuples": [],
       "cultures": [],
       "ascendances": [

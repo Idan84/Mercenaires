@@ -720,7 +720,9 @@ l'entraînement libre et l'apprentissage des sorts.
 connus à la création.
 
 - **En combat** : une barre de sorts du mercenaire actif (action, mana, réussite), les cases ciblables en vert, le mana
-  dans la liste des équipes.
+  dans la liste des équipes. Au survol d'un sort, la bulle du jeu (pas celle du navigateur) : son action, son mana, sa
+  réussite et sa description remplie pour ce lanceur, comme sur la fiche (Idan, 2026-12-20 : la Malédiction affichait
+  « {portee} », « {effet} » et « {duree} ») ; de même pour le venin et les fioles.
 - **IA simple** (aussi en combat automatique) : Soin profond sur l'allié le plus blessé sous 35 % de ses PV, à la place
   de l'attaque ; Soin rapide sous 60 %.
 - **Bouton « Sorts (test) »** : pour ce combat, l'escouade reçoit tous les sorts au niveau 1, sans toucher au grimoire

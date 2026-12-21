@@ -294,11 +294,14 @@ l'instant, on fera du design plus tard ! » (pour l'instant : à droite de la ro
   survol ce qu'elles donnent ; l'**aura du capitaine**, et celle d'un **lieutenant** (« c'est une case dans la
   partie 1 - 2 ») : ce que ses alliés à portée gagnent en Courage. Les **séquelles** y viendront plus tard.
 - **Le détail de l'équipement**, « au survol sur la roue » : avec la moyenne et l'écart des autres, sa base, ce que
-  chaque objet ajoute ou retire, le total ; la bulle s'ouvre vers le centre de la roue.
+  chaque objet ajoute ou retire, le total ; la bulle s'ouvre vers le centre de la roue. Ni médiane ni rang : « la
+  bulle suffit ».
 - **Ouvrir la fiche du meilleur ou du moins bon** : « Je sais pas encore. On fera dans tous les cas des filtres et tri »
-  dans la liste de tous les mercenaires.
+  dans la liste de tous les mercenaires ; puis « Non, c'est pas important » : retiré.
 - **Les actions** (apprendre un port d'armure, l'empoisonnement, la salle du capitaine) : « Non, tout part dans
-  Discuter ». Le capitaine n'a pas de bouton Discuter : sa salle se choisit aujourd'hui depuis les cartes des bâtiments.
+  Discuter ». Le capitaine n'a pas de bouton Discuter : sa salle se choisit depuis les cartes des bâtiments (« Oui, on
+  garde ça »).
+- **Le compagnon animal** (ses 9 familles : équidés, canidés, rapaces, félins, dragons…) : dans l'onglet Monture.
 - **Les conseils de l'intendant** (« très bien, un peu comme Magie » ; pas d'intendant, pas de conseils) :
   - **Armure** : « Il serait meilleur en armure lourde s'il l'apprenait. » La mesure de son style (plus haut), sur
     toutes les armures : la meilleure, si c'est une armure qu'il ne sait pas porter, d'un autre type ; l'Académie de la

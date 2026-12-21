@@ -130,6 +130,38 @@ Handicap d’une armure : Esquive, Vitesse, **Discrétion** et **Magie** (gêne 
 **Magie**, × le malus de la qualité de son tier quand il n’en a pas (Idan, 2026-12-21 : « Ajoute ce qu’il manque sur les
 cartes d’objets »).
 
+### L’onglet Équipement de la fiche complète (Idan, 2026-12-21)
+
+« Intègre cet onglet au jeu », après trois maquettes. Pas de phrase à l’écran (« Faut virer le phrasé ») : des titres
+courts et des chiffres.
+
+- **À gauche, ce qu’il porte** : la grille validée dans la bible le 30 novembre (les cases de la silhouette, puis les
+  cadres Set de rechange avec son bouton ⇄, Bagues, Ceinture et Monture, qui déborde un peu à droite) ; la silhouette à
+  l’encre, à 20 %. Un clic sur une case : retirer, troquer, donner, réaménager (les échanges d’avant).
+- **Le bilan, en gros** (« Grille + bilan ») : les dégâts de chaque set (son arme, précision, puissance, dégâts et leur
+  type, pénétration, portée), puis Protection (Corrosif compris), Résistances et Handicap (Vitesse, Esquive, Discrétion,
+  Initiative, Magie) ; le petit chiffre en couleur : ce que son équipement ajoute ou retire.
+- **Le tiroir** (« des tiroirs qui s’étalent et permettent de mettre les infos en gros » ; « Toute la page ») : tout à
+  droite, la barre dorée du kit, debout, et deux poignées, Inventaire et Comparer ; ouvert, il couvre tout le parchemin,
+  comme celui de Magie ; la flèche le referme.
+- **Inventaire** : les siens (ce qu’il possède sans le porter) ou l’Intendance ; filtres par type, par carac (ce que la
+  carte de l’objet améliore) et un tri (tier, nom, type) ; des cases de 120 px, des flèches du kit pour défiler, sans
+  barre. L’objet choisi face à ce qu’il porte, seules les lignes qui changent ; Équiper ouvre le menu de l’objet (son
+  inventaire ou un emplacement ; il peut refuser) ; l’épingle le garde pour Comparer.
+- **Comparer** (« pouvoir épingler 2 ou 3 items identiques ») : ce qu’il porte et jusqu’à trois objets épinglés, du
+  même emplacement ; un objet d’un autre emplacement recommence la comparaison.
+
+Les lignes de la comparaison, par groupe : Dégâts (« il manque une partie comparaison des dégâts »), Maniement (portée,
+prise, charge, blocage, parade, aura, bouclier adverse, contre-charge, tirs enchaînés, recharge, attaque de zone,
+poison, force au tir), Protection, Résistances, Handicap, Caractéristiques (« On est certain que toutes les caracs sont
+bien listées dans la comparaison ? » : chaque objet des données est vérifié, tests/equipment-compare.test.js). Magie :
+la gêne aux sorts de l’armure, du bouclier et du casque, moins sa Magie en armure. Corrosif : la valeur de l’armure,
+gardée même sans dégâts corrosifs au combat (« on ajoutera des ennemis, des sorts et d’autres trucs qui font des dégâts
+corrosifs »). Une arme s’essaie en main principale du set 1, un bouclier en main secondaire, une bague ou une fiole à
+la première place libre. Code : game-core/equipment-compare.js (les calculs, sur une copie), full-sheet-ui.js
+(ficheEquipement), rendus de la bible e-silhouette, e-bilan, e-tiroir ; les mots : character-sheet-copy.json
+(equipement).
+
 ### Caractéristiques équipées (Idan, 2026-10-24)
 
 L’onglet Caractéristiques montre les valeurs **au combat**, équipement compris (set 1 en main) : rouge si elles baissent,

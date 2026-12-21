@@ -144,6 +144,33 @@
    "onglet": "contrat"
   },
   {
+   "id": "e-bilan",
+   "zone": "contenu",
+   "x": 880,
+   "y": 140,
+   "w": 480,
+   "h": 920,
+   "onglet": "equipement"
+  },
+  {
+   "id": "e-silhouette",
+   "zone": "contenu",
+   "x": 0,
+   "y": 100,
+   "w": 860,
+   "h": 964,
+   "onglet": "equipement"
+  },
+  {
+   "id": "e-tiroir",
+   "zone": "contenu",
+   "x": 0,
+   "y": 140,
+   "w": 1582,
+   "h": 924,
+   "onglet": "equipement"
+  },
+  {
    "id": "etat",
    "zone": "portrait",
    "x": 24,
@@ -401,6 +428,34 @@
     "verse": "Versé depuis son arrivée"
    }
   },
+  "e-bilan": {
+   "css": "/* L'onglet Équipement, le bilan de ce qu'il porte, en gros (Idan, 2026-12-21 : « Grille + bilan ») : les dégâts de chaque\n   set (son arme, précision, puissance, dégâts et leur type, pénétration, portée), puis protection, résistances et\n   handicap ; le petit chiffre en couleur : ce que son équipement ajoute ou retire. Pas de phrase. */\n.eb{position:absolute;inset:0;display:flex;flex-direction:column;color:var(--encre)}\n.eb h3{margin:14px 0 4px;font:700 24px/1.2 var(--police-titre);letter-spacing:.1em;text-transform:uppercase;color:#7a2a1c;border-bottom:2px solid rgba(201,164,97,.6)}\n.eb h3:first-child{margin-top:0}\n.l{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:baseline;font:28px/1.2 var(--police-texte)}\n.l--sets{grid-template-columns:1fr repeat(var(--n,1),150px)}\n.l span{color:#5a4030}\n.l b{text-align:right;font-weight:700;white-space:nowrap}\n.l small{display:block;font:italic 400 20px/1.1 var(--police-texte);color:#7a5c3c;white-space:normal}\n.l--tete b{font:700 24px/1.1 var(--police-titre);white-space:normal}\n.l em{margin-left:8px;font:italic 700 22px var(--police-texte)}\n.plus{color:#2f7a34}.moins{color:#a8321f}",
+   "html": "{{#equipement.bilan}}<section class=\"eb\" style=\"--n:{{sets.length}}\"><h3>{{titres.degats}}</h3><div class=\"l l--sets l--tete\"><span></span>{{#sets}}<b><small>{{titre}}</small>{{arme}}</b>{{/sets}}</div>{{#lignes_sets}}<div class=\"l l--sets\"><span>{{nom}}</span>{{#valeurs}}<b>{{texte}}{{#petit}}<small>{{petit}}</small>{{/petit}}</b>{{/valeurs}}</div>{{/lignes_sets}}<h3>{{titres.protection}}</h3>{{#protection}}<div class=\"l\"><span>{{nom}}</span><b>{{texte}}</b></div>{{/protection}}<h3>{{titres.resistances}}</h3>{{#resistances}}<div class=\"l\"><span>{{nom}}</span><b>{{texte}}{{#ecart}}<em class=\"{{#plus}}plus{{/plus}}{{#moins}}moins{{/moins}}\">{{texte}}</em>{{/ecart}}</b></div>{{/resistances}}<h3>{{titres.handicap}}</h3>{{#handicap}}<div class=\"l\"><span>{{nom}}</span><b>{{texte}}{{#ecart}}<em class=\"{{#plus}}plus{{/plus}}{{#moins}}moins{{/moins}}\">{{texte}}</em>{{/ecart}}</b></div>{{/handicap}}</section>{{/equipement.bilan}}",
+   "textes": {}
+  },
+  "e-silhouette": {
+   "css": "/* L'onglet Équipement, à gauche (Idan, 2026-11-30 : la grille validée ; 2026-12-21 : « à gauche on voit ce qu'il porte ») :\n   la silhouette à 20 %, ses dix cases, puis les cadres du set de rechange (son bouton ⇄), des bagues, de la ceinture et de\n   la monture (qui déborde un peu à droite). Les places : la bible (cases, silhouettes et blocs réservés e-set2, e-bagues,\n   e-ceinture, e-monture). Un clic sur une case : retirer, troquer, donner, réaménager (deal-ui.js). */\n.eg{position:absolute;inset:0}\n/* L'encre de la silhouette (le filtre #fc-encre d'index.html, recopié ici : une bulle ne voit pas les filtres de la page). */\n.defs{position:absolute;width:0;height:0;overflow:hidden}\n.sil{position:absolute;object-fit:contain;opacity:.2;filter:url(#eg-encre);pointer-events:none}\n.cadre-g{position:absolute;pointer-events:none}\n.cadre-g::before{content:\"\";position:absolute;left:-2px;right:-2px;top:12px;bottom:-2px;border:3px solid #a8823f;border-radius:14px;\n  box-shadow:inset 0 0 0 2px rgba(240,211,149,.33)}\n.cadre-g--e-monture::before{right:-22px}\n.cadre-g h3{position:absolute;left:8px;top:-8px;display:flex;align-items:center;gap:12px;margin:0;padding:0 8px;background:#ece0c4;\n  font:700 22px/24px var(--police-titre);letter-spacing:.08em;text-transform:uppercase;color:#7a2a1c;white-space:nowrap}\n.echange{pointer-events:auto;display:inline-grid;place-items:center;width:38px;height:28px;padding:0;border:2px solid #a8823f;border-radius:7px;\n  background:#f4ead3;font:700 22px/1 var(--police-texte);color:#5a4030;cursor:pointer}\n.echange:hover{background:#7a2a1c;color:#ffe1ac}\n.case{position:absolute;display:block;padding:0;border:0;border-radius:8px;background:#000;box-shadow:0 3px 6px rgba(40,24,10,.45);cursor:pointer;outline:none}\n.case>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}\n.case>.ic{inset:9%;width:82%;height:82%}\n.case>.cadre{mix-blend-mode:screen}\n.case>svg{position:absolute;inset:0;margin:auto;width:46%;height:46%;color:#c9a461;opacity:.75;pointer-events:none}\n.case--vide{background:rgba(120,90,50,.16);box-shadow:inset 0 0 0 2px rgba(120,90,50,.38)}\n.case--vide>svg{color:#7a5c3c;opacity:.55}\n.case--fantome>.ic{filter:sepia(.55) brightness(.6) saturate(.7);opacity:.75}\n.case:hover,.case:focus-visible{box-shadow:0 0 0 3px #f0d395,0 3px 8px rgba(40,24,10,.5)}\n.case>template{display:none}",
+   "html": "{{#equipement.grille}}<section class=\"eg\"><svg class=\"defs\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\"><filter id=\"eg-encre\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0.165  0 0 0 0 0.114  0 0 0 0 0.071  -0.2126 -0.7152 -0.0722 1 0\"/><feComponentTransfer><feFuncA type=\"linear\" slope=\"1.15\" intercept=\"-0.1\"/></feComponentTransfer></filter></svg>{{#sil}}<img class=\"sil\" src=\"{{src}}\" alt=\"\" style=\"left:{{x}}px;top:{{y}}px;width:{{t}}px;height:{{t}}px\">{{/sil}}{{#cadres}}<div class=\"cadre-g cadre-g--{{id}}\" style=\"left:{{x}}px;top:{{y}}px;width:{{w}}px;height:{{h}}px\"><h3>{{titre}}{{#echange}}<button type=\"button\" class=\"echange\" data-eq-echange aria-label=\"{{t.echanger}}\">⇄</button>{{/echange}}</h3></div>{{/cadres}}{{#cases}}<span class=\"case{{^plein}} case--vide{{/plein}}{{#fantome}} case--fantome{{/fantome}}\" data-eq-case=\"{{slot}}\"{{#plein}} data-item=\"{{id}}\"{{/plein}} tabindex=\"0\" style=\"left:{{x}}px;top:{{y}}px;width:{{t}}px;height:{{t}}px\">{{#src}}<img class=\"ic\" src=\"{{src}}\" alt=\"\">{{/src}}{{{icone}}}{{#plein}}<img class=\"cadre\" src=\"{{cadre}}\" alt=\"\">{{/plein}}</span>{{/cases}}</section>{{/equipement.grille}}",
+   "textes": {
+    "echanger": "Échanger avec le set 1"
+   }
+  },
+  "e-tiroir": {
+   "css": "/* L'onglet Équipement, le tiroir (Idan, 2026-12-21 : « des tiroirs qui s'étalent et permettent de mettre les infos en gros » ;\n   « Toute la page ») : tout à droite, la barre dorée du kit, debout, et ses poignées (Inventaire, Comparer) ; ouvert, la\n   barre glisse à gauche et le tiroir couvre tout le parchemin, comme celui de Magie ; la flèche le referme.\n   Inventaire : les siens ou l'Intendance, les types, Carac, le tri, les objets (flèches du kit, sans barre de\n   défilement) ; à droite, l'objet choisi face à ce qu'il porte (seules les lignes qui changent), Équiper et l'épingle.\n   Comparer : ce qu'il porte et jusqu'à trois objets épinglés, du même emplacement. */\n:host,.carte{pointer-events:none}\n.bascule,.r{position:absolute;opacity:0;pointer-events:none}\n.et{position:absolute;inset:0;overflow:hidden;pointer-events:none}\n.coulisse{position:absolute;top:0;bottom:0;left:calc(100% - 200px);width:calc(100% - 16px);pointer-events:auto;transition:left .6s cubic-bezier(.33,.8,.25,1)}\n.bascule:checked~.et .coulisse{left:16px}\n.barre{position:absolute;left:0;top:0;width:var(--haut,900px);height:15px;transform-origin:0 0;transform:translateX(15px) rotate(90deg);\n  border-style:solid;border-width:0 8px;border-image:url(\"assets/kit/bordures/barre.webp\") 0 31 fill / 0 8px round;filter:drop-shadow(0 -2px 3px rgba(40,22,6,.45));z-index:2}\n.poignees{position:absolute;left:28px;top:10px;width:160px;display:grid;gap:26px;z-index:3}\n.poignee{position:relative;isolation:isolate;height:60px;display:grid;grid-auto-flow:column;place-items:center;justify-content:center;gap:8px;padding:0;border:0;background:none;cursor:pointer;\n  font:700 24px/1 var(--police-texte);color:#f0d395;text-shadow:0 2px 3px rgba(0,0,0,.85);white-space:nowrap}\n.poignee::before{content:\"\";position:absolute;inset:-15px -6px -19px;z-index:-1;border-style:solid;border-width:24px 48px;\n  border-image:url(\"assets/creation/bouton-brun.webp\") 64 128 fill / 24px 48px stretch;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55))}\n.poignee:hover::before,#eq-inv:checked~.et .poignee--inv::before,#eq-comp:checked~.et .poignee--comp::before{border-image-source:url(\"assets/creation/bouton-rouge.webp\")}\n.bascule:not(:checked)~.et .poignee::before{border-image-source:url(\"assets/creation/bouton-brun.webp\")}\n.poignee b{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:99px;background:#f0c050;color:#2a1d12;font-size:18px;text-shadow:none}\n.fermer{display:none;justify-self:center;width:70px;height:50px;background:url(\"assets/kit/fleches/droite.webp\") center/contain no-repeat;cursor:pointer}\n.bascule:checked~.et .fermer{display:block}\n.tiroir{position:absolute;left:15px;right:0;top:0;bottom:0;overflow:hidden;padding:0 34px 0 214px;\n  background:linear-gradient(rgba(239,226,197,.82),rgba(239,226,197,.82)),url(\"assets/taverne/papier-froisse.webp\") 0 0/320px,#eadcbc;background-blend-mode:normal,multiply,normal}\n.inv,.comp{display:none;height:100%}\n#eq-inv:checked~.et .inv{display:grid}\n#eq-comp:checked~.et .comp{display:grid}\n/* Inventaire. */\n.inv{grid-template-rows:auto auto minmax(0,1fr);gap:16px;padding-top:6px}\n.filtres,.types{display:flex;flex-wrap:wrap;gap:12px;align-items:center}\n.switch{display:flex;border-radius:99px;overflow:hidden;border:2px solid #7a5c3c}\n.switch button,.types button,.filtres select{padding:8px 20px;border:0;background:#2e231c;color:#cdb38c;font:600 28px var(--police-texte);cursor:pointer}\n.types button,.filtres select{border:1px solid #7a5c3c;border-radius:10px}\n.switch button.on,.types button.on{background:#7a2a1c;color:#ffe1ac}\n.filtres select{appearance:auto}\n.compte{margin-left:auto;font:italic 28px var(--police-texte);color:#7a5c3c}\n.corps{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:30px;min-height:0;padding-bottom:16px}\n.zone{position:relative;min-height:0;height:100%;display:flex;flex-direction:column;align-items:center}\n.grille{flex:0 1 auto;min-height:0;display:grid;grid-template-columns:repeat(6,120px);grid-auto-rows:120px;gap:16px;padding:6px;overflow:hidden;scroll-snap-type:y mandatory;scrollbar-width:none}\n.grille .case{scroll-snap-align:start;scroll-margin-top:6px}\n.grille .case{position:relative}\n.case--epingle{box-shadow:0 0 0 3px #f0c050}\n.case--choisie{box-shadow:0 0 0 4px #7a2a1c}\n.pin{position:absolute;top:-10px;right:-8px;font-style:normal;font-size:22px}\n.defile{display:none;flex:none;width:70px;height:46px;cursor:pointer}\n.zone[data-plus-haut] .defile--haut,.zone[data-plus-bas] .defile--bas{display:block}\n.defile--haut{order:-1}\n.impact{display:grid;align-content:start;overflow:hidden;padding:10px 18px;border-radius:14px;background:rgba(240,211,149,.18);box-shadow:inset 0 0 0 2px rgba(201,164,97,.6)}\n.impact:empty{visibility:hidden}\n.it,.cl{display:grid;gap:8px;align-items:baseline}\n.it{grid-template-columns:1fr 120px 150px}\n.it-tete{display:grid;grid-template-columns:1fr 120px 150px;gap:8px;align-items:end}\n.it-tete .case{position:relative;width:72px;height:72px;justify-self:center}\n.ct .case{position:relative;justify-self:center}\n.it-nom{margin-top:4px;font:700 28px/1.1 var(--police-titre);text-align:right}\n.it-cat{font:italic 22px var(--police-texte);color:#7a5c3c;text-align:right}\n.impact h3{margin:4px 0 0;font-size:20px}\n.impact h3,.comp h3{margin-top:6px;font:700 22px/1.2 var(--police-titre);letter-spacing:.1em;text-transform:uppercase;color:#7a2a1c;border-bottom:2px solid rgba(201,164,97,.6)}\n.it,.impact .cl{font:25px/1.1 var(--police-texte)}\n.cl span,.it span{color:#5a4030}\n.cl b,.it b{text-align:right;color:#2a1d12}\n.cl small{display:block;font:italic 400 20px/1.1 var(--police-texte);color:#7a5c3c}\n.impact .cl{grid-template-columns:1fr 120px 150px}\n.impact--serre .cl{font-size:22px;line-height:1.04}\n.impact--serre h3{margin-top:2px}\n.actions{display:flex;gap:16px;justify-content:flex-end;margin:8px 0 4px}\n.actions button{padding:10px 30px;border:0;border-radius:10px;background:#7a2a1c;color:#ffe1ac;font:700 28px var(--police-texte);box-shadow:0 3px 6px rgba(0,0,0,.4);cursor:pointer}\n.actions .epingler{background:#2e231c}\n.actions .epingler.on{background:#f0c050;color:#2a1d12}\nem{margin-left:6px;font:italic 700 22px var(--police-texte)}\n.plus{color:#2f7a34}.moins{color:#a8321f}\n/* Comparer. */\n.comp{grid-auto-rows:min-content;gap:4px;align-content:start;padding-top:6px;overflow:hidden}\n.ct,.comp .cl{grid-template-columns:260px repeat(4,1fr);gap:14px}\n.ct{display:grid;align-items:end;margin-bottom:6px}\n.mini{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;padding:8px 6px;border-radius:12px}\n.mini .case{width:96px;height:96px}\n.mini strong{font:700 28px/1.05 var(--police-titre);color:#3a2a1a}\n.mini i{font:italic 24px/1.1 var(--police-texte);color:#7a5c3c}\n.mini--epingle{background:rgba(240,211,149,.24);box-shadow:inset 0 0 0 2px #c9a461}\n.mini--epingle button{position:absolute;top:4px;right:8px;padding:0;border:0;background:none;font-size:28px;cursor:pointer}\n.mini--vide{height:170px;border:2px dashed rgba(201,164,97,.6);color:#c9a461;font-size:32px;align-content:center}\n.comp .cl{font:30px/1.14 var(--police-texte)}\n.comp .cl b{text-align:center}\n.comp--serre .cl{font-size:25px;line-height:1.04}\n.comp--serre h3{margin-top:2px;font-size:20px}\n.comp--serre .mini .case{width:80px;height:80px}\n.comp--serre .mini strong{font-size:24px}\n.comp--serre .mini i{font-size:20px}\n.case{position:absolute;display:block;padding:0;border:0;border-radius:8px;background:#000;box-shadow:0 3px 6px rgba(40,24,10,.45);cursor:pointer;outline:none}\n.case>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}\n.case>.ic{inset:9%;width:82%;height:82%}\n.case>.cadre{mix-blend-mode:screen}\n.case>svg{position:absolute;inset:0;margin:auto;width:46%;height:46%;color:#c9a461;opacity:.75;pointer-events:none}\n.case--vide{background:rgba(120,90,50,.16);box-shadow:inset 0 0 0 2px rgba(120,90,50,.38)}\n.case--vide>svg{color:#7a5c3c;opacity:.55}\n.case--fantome>.ic{filter:sepia(.55) brightness(.6) saturate(.7);opacity:.75}\n.case:hover,.case:focus-visible{box-shadow:0 0 0 3px #f0d395,0 3px 8px rgba(40,24,10,.5)}\n.case>template{display:none}",
+   "html": "{{#equipement.tiroir}}<input type=\"checkbox\" id=\"eq-ouvert\" class=\"bascule\"><input type=\"radio\" name=\"eq-onglet\" id=\"eq-inv\" class=\"r\" checked><input type=\"radio\" name=\"eq-onglet\" id=\"eq-comp\" class=\"r\"><div class=\"et\" style=\"--haut:{{haut}}px\"><div class=\"coulisse\"><i class=\"barre\"></i><div class=\"poignees\"><button type=\"button\" class=\"poignee poignee--inv\" data-eq-poignee=\"inv\">{{t.inventaire}}</button><button type=\"button\" class=\"poignee poignee--comp\" data-eq-poignee=\"comp\">{{t.comparer}}{{#epingles}}<b>{{epingles}}</b>{{/epingles}}</button><label for=\"eq-ouvert\" class=\"fermer\" aria-label=\"{{t.fermer}}\"></label></div><div class=\"tiroir\"><section class=\"inv\"><div class=\"filtres\"><div class=\"switch\"><button type=\"button\" data-eq=\"source:siens\" class=\"{{#siens}}on{{/siens}}\">{{t.siens}}</button><button type=\"button\" data-eq=\"source:intendance\" class=\"{{^siens}}on{{/siens}}\">{{t.intendance}}</button></div><select data-eq-select=\"carac\" aria-label=\"{{t.carac}}\">{{#caracs}}<option value=\"{{cle}}\"{{#on}} selected{{/on}}>{{nom}}</option>{{/caracs}}</select><select data-eq-select=\"tri\" aria-label=\"{{t.tri}}\">{{#tris}}<option value=\"{{cle}}\"{{#on}} selected{{/on}}>{{nom}}</option>{{/tris}}</select><span class=\"compte\">{{compte}}</span></div><div class=\"types\">{{#types}}<button type=\"button\" data-eq=\"type:{{cle}}\" class=\"{{#on}}on{{/on}}\">{{nom}}</button>{{/types}}</div><div class=\"corps\"><div class=\"zone\" data-defile-zone><img class=\"defile defile--haut\" data-defile-vers=\"-1\" src=\"assets/kit/fleches/haut.webp\" alt=\"\"><div class=\"grille\" data-defile>{{#objets}}<button type=\"button\" class=\"case{{#epingle}} case--epingle{{/epingle}}{{#choisi}} case--choisie{{/choisi}}\" data-eq=\"choisir:{{id}}\" data-item=\"{{id}}\"{{#choisi}} data-actif{{/choisi}}>{{#src}}<img class=\"ic\" src=\"{{src}}\" alt=\"\">{{/src}}{{{icone}}}{{#plein}}<img class=\"cadre\" src=\"{{cadre}}\" alt=\"\">{{/plein}}{{#epingle}}<i class=\"pin\">📌</i>{{/epingle}}</button>{{/objets}}</div><img class=\"defile defile--bas\" data-defile-vers=\"1\" src=\"assets/kit/fleches/bas.webp\" alt=\"\"></div><div class=\"impact{{#impact.serre}} impact--serre{{/impact.serre}}\">{{#impact}}<div class=\"it-tete\"><span></span>{{#porte}}<span class=\"case{{^plein}} case--vide{{/plein}}\"{{#plein}} data-item=\"{{id}}\" tabindex=\"0\"{{/plein}}>{{#src}}<img class=\"ic\" src=\"{{src}}\" alt=\"\">{{/src}}{{{icone}}}{{#plein}}<img class=\"cadre\" src=\"{{cadre}}\" alt=\"\">{{/plein}}</span>{{/porte}}{{#choisi}}<span class=\"case\" data-item=\"{{id}}\" tabindex=\"0\">{{#src}}<img class=\"ic\" src=\"{{src}}\" alt=\"\">{{/src}}{{{icone}}}{{#plein}}<img class=\"cadre\" src=\"{{cadre}}\" alt=\"\">{{/plein}}</span>{{/choisi}}</div>{{#choisi}}<b class=\"it-nom\">{{nom}}</b><i class=\"it-cat\">{{categorie}}</i>{{/choisi}}<div class=\"actions\"><button type=\"button\" data-eq=\"equiper:{{choisi.id}}\">{{t.equiper}}</button><button type=\"button\" class=\"epingler{{#epingle}} on{{/epingle}}\" data-eq=\"epingle:{{choisi.id}}\" aria-label=\"{{t.epingler}}\">📌</button></div>{{#groupes}}<h3>{{nom}}</h3>{{#lignes}}<div class=\"cl\"><span>{{nom}}</span><b>{{porte.texte}}{{#porte.petit}}<small>{{porte.petit}}</small>{{/porte.petit}}</b>{{#valeurs}}<b>{{texte}}{{#ecart}}<em class=\"{{#plus}}plus{{/plus}}{{#moins}}moins{{/moins}}\">{{texte}}</em>{{/ecart}}{{#petit}}<small>{{petit}}</small>{{/petit}}</b>{{/valeurs}}</div>{{/lignes}}{{/groupes}}{{/impact}}</div></div></section><section class=\"comp{{#comp.serre}} comp--serre{{/comp.serre}}\">{{#comp}}<div class=\"ct\"><span></span>{{#porte}}<div class=\"mini\"><span class=\"case{{^plein}} case--vide{{/plein}}\"{{#plein}} data-item=\"{{id}}\" tabindex=\"0\"{{/plein}}>{{#src}}<img class=\"ic\" src=\"{{src}}\" alt=\"\">{{/src}}{{{icone}}}{{#plein}}<img class=\"cadre\" src=\"{{cadre}}\" alt=\"\">{{/plein}}</span><strong>{{nom}}</strong><i>{{categorie}}</i></div>{{/porte}}{{#tete}}<div class=\"mini mini--epingle\"><span class=\"case\" data-item=\"{{id}}\" tabindex=\"0\">{{#src}}<img class=\"ic\" src=\"{{src}}\" alt=\"\">{{/src}}{{{icone}}}{{#plein}}<img class=\"cadre\" src=\"{{cadre}}\" alt=\"\">{{/plein}}</span><strong>{{nom}}</strong><i>{{categorie}}</i><button type=\"button\" data-eq=\"epingle:{{id}}\" aria-label=\"{{t.desepingler}}\">📌</button></div>{{/tete}}{{#vides}}<div class=\"mini mini--vide\">📌</div>{{/vides}}</div>{{#groupes}}<h3>{{nom}}</h3>{{#lignes}}<div class=\"cl\"><span>{{nom}}</span><b>{{porte.texte}}{{#porte.petit}}<small>{{porte.petit}}</small>{{/porte.petit}}</b>{{#valeurs}}<b>{{texte}}{{#ecart}}<em class=\"{{#plus}}plus{{/plus}}{{#moins}}moins{{/moins}}\">{{texte}}</em>{{/ecart}}{{#petit}}<small>{{petit}}</small>{{/petit}}</b>{{/valeurs}}</div>{{/lignes}}{{/groupes}}{{/comp}}</section></div></div></div>{{/equipement.tiroir}}",
+   "textes": {
+    "carac": "Carac",
+    "comparer": "Comparer",
+    "desepingler": "Retirer de la comparaison",
+    "epingler": "Épingler pour comparer",
+    "equiper": "Équiper",
+    "fermer": "Refermer le tiroir",
+    "intendance": "Intendance",
+    "inventaire": "Inventaire",
+    "siens": "Les siens",
+    "tri": "Tri"
+   }
+  },
   "etat": {
    "css": "/* État et rôle particulier sur une ligne (Idan, 2026-11-28). Capitaine ou Lieutenant : deux pastilles, l'état puis le rôle. Un autre rôle (intendant,\n   médecin, directeur, maîtres) remplace l'état : une pastille, centrée. Sans rôle : l'état seul, centré.\n   Le cartel du jeu (.roster-status sous le portrait) à sa taille à l'écran : 13 px en 1920 = 26 px sur la toile 3840,\n   marge 6 → 12, bord 1 → 2. 26 px, c'est le plus grand qui laisse le plus long état (« Apprend l'empoisonnement »,\n   328 px) dans sa moitié (337 px). Mêmes couleurs que le jeu, posées sur le fond de sa fiche (#201916). */\n.carte{display:flex;align-items:center}\n/* Deux pastilles (Idan, 2026-11-29) : c'est la paire entière qui est centrée, avec 24 px entre les deux. */\n.badges{width:100%;display:flex;justify-content:center;align-items:center;gap:24px}\n.badge{padding:12px;border:2px solid;border-radius:12px;font:700 26px/1.25 var(--police-texte);text-align:center;white-space:nowrap}\n.badge--available{background:linear-gradient(rgba(92,170,96,.2),rgba(92,170,96,.2)),#201916;border-color:rgba(122,196,118,.55);color:#cfeec5}\n.badge--fatigued{background:linear-gradient(rgba(226,138,52,.22),rgba(226,138,52,.22)),#201916;border-color:rgba(236,156,78,.6);color:#f0d395}\n.badge--wounded{background:linear-gradient(rgba(206,64,58,.24),rgba(206,64,58,.24)),#201916;border-color:rgba(226,96,88,.6);color:#ffc4bd}\n.badge--steward,.badge--role{background:linear-gradient(180deg,#64492e,#3b2a1b);border-color:#c9a461;color:#ffe1ac}\n.badge--scheduled{background:linear-gradient(180deg,#64492e,#3b2a1b);border-color:#a08a4c;color:#ffe1ac}\n.badge--away{background:linear-gradient(180deg,#1b3a52,#1f2938);border-color:#6c86a8;color:#d6e4f7}\n",
    "html": "{{#role.rang}}<div class=\"badges a-deux\"><span class=\"badge badge--{{etat.kind}}\">{{etat.label}}</span><span class=\"badge badge--role\">{{role.label}}</span></div>{{/role.rang}}{{^role.rang}}<div class=\"badges\">{{#role}}<span class=\"badge badge--role\">{{role.label}}</span>{{/role}}{{^role}}<span class=\"badge badge--{{etat.kind}}\">{{etat.label}}</span>{{/role}}</div>{{/role.rang}}",
@@ -606,6 +661,184 @@
   }
  },
  "css_commun": "/* Commun à toutes les cartes de la fiche complète.\n   Tailles en px de la toile 3840 × 2160 (le double d'un écran 1080p). */\n.etiquette{display:block;font:600 28px/1 var(--police-titre);letter-spacing:.1em;text-transform:uppercase;color:var(--encre-2)}\n.phrase{margin:0;font:400 34px/1.3 var(--police-texte);color:var(--encre)}\n.etoiles,.coeurs{display:inline-flex;align-items:center;gap:4px}\n.etoile{display:block;width:64px;height:64px;background:var(--img-etoile-vide) center/contain no-repeat}\n.etoile--bronze{background-image:var(--img-etoile-bronze)}\n.etoile--argent{background-image:var(--img-etoile-argent)}\n.etoile--or{background-image:var(--img-etoile-or)}\n.etoile--bronze,.etoile--argent,.etoile--or{filter:drop-shadow(0 2px 0 rgba(70,42,18,.55)) drop-shadow(0 0 2px rgba(0,0,0,.55))}\n.coeur{display:block;width:44px;height:44px;background:var(--img-coeur-vide) center/contain no-repeat}\n.coeur--plein{background-image:var(--img-coeur-plein);filter:drop-shadow(0 2px 0 rgba(70,42,18,.55)) drop-shadow(0 0 2px rgba(0,0,0,.55))}\n/* Encre des lettres sur le cuir (nom, titre) : la texture du parchemin, éclairée en haut de chaque ligne, comme la fiche au survol. */\n.carte{--encre-titre:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,251,240,.1) 55%,rgba(60,35,12,.2)) 0 0/100% 1lh repeat-y,var(--img-parchemin) 50% 50%/1000px auto,#eadcbc}\n/* Écoles : jauges de Magie et emblème de combat. */\n.part{--ec:#8a6a3a}\n.part--eau{--ec:#1b5ea8}.part--feu{--ec:#e8731c}.part--foudre{--ec:#e8c21e}.part--illusion{--ec:#7a3fb0}.part--invocation{--ec:#8e1418}.part--necromancie{--ec:#2c2a29}.part--telekinesie{--ec:#e2579f}.part--transmutation{--ec:#1fb3ae}.part--vie{--ec:#4f9a2a}\n",
+ "equipement": {
+  "silhouettes": {
+   "elfe-homme": {
+    "sil": {
+     "t": 846,
+     "x": -146,
+     "y": 104
+    },
+    "cases": {
+     "amulet": {
+      "t": 130,
+      "x": 380,
+      "y": 314
+     },
+     "armor": {
+      "t": 130,
+      "x": 80,
+      "y": 314
+     },
+     "belt": {
+      "t": 130,
+      "x": 80,
+      "y": 614
+     },
+     "boots": {
+      "t": 130,
+      "x": 380,
+      "y": 764
+     },
+     "cape": {
+      "t": 130,
+      "x": 380,
+      "y": 164
+     },
+     "gloves": {
+      "t": 130,
+      "x": 80,
+      "y": 764
+     },
+     "head": {
+      "t": 130,
+      "x": 80,
+      "y": 164
+     },
+     "pants": {
+      "t": 130,
+      "x": 380,
+      "y": 614
+     },
+     "weapon_set_1_main": {
+      "t": 130,
+      "x": 80,
+      "y": 464
+     },
+     "weapon_set_1_off": {
+      "t": 130,
+      "x": 380,
+      "y": 464
+     }
+    }
+   }
+  },
+  "cadres": [
+   {
+    "id": "rechange",
+    "bloc": "e-set2",
+    "place": {
+     "x": 524,
+     "y": 144,
+     "w": 292,
+     "h": 150
+    },
+    "cases": {
+     "weapon_set_2_main": {
+      "t": 130,
+      "x": 6,
+      "y": 20
+     },
+     "weapon_set_2_off": {
+      "t": 130,
+      "x": 156,
+      "y": 20
+     }
+    }
+   },
+   {
+    "id": "bagues",
+    "bloc": "e-bagues",
+    "place": {
+     "x": 524,
+     "y": 444,
+     "w": 292,
+     "h": 450
+    },
+    "cases": {
+     "ring_1": {
+      "t": 130,
+      "x": 6,
+      "y": 20
+     },
+     "ring_2": {
+      "t": 130,
+      "x": 156,
+      "y": 20
+     },
+     "ring_3": {
+      "t": 130,
+      "x": 6,
+      "y": 170
+     },
+     "ring_4": {
+      "t": 130,
+      "x": 156,
+      "y": 170
+     },
+     "ring_5": {
+      "t": 130,
+      "x": 6,
+      "y": 320
+     },
+     "ring_6": {
+      "t": 130,
+      "x": 156,
+      "y": 320
+     }
+    }
+   },
+   {
+    "id": "ceinture",
+    "bloc": "e-ceinture",
+    "place": {
+     "x": 74,
+     "y": 894,
+     "w": 592,
+     "h": 150
+    },
+    "cases": {
+     "belt_item_1": {
+      "t": 130,
+      "x": 6,
+      "y": 20
+     },
+     "belt_item_2": {
+      "t": 130,
+      "x": 156,
+      "y": 20
+     },
+     "belt_item_3": {
+      "t": 130,
+      "x": 306,
+      "y": 20
+     },
+     "belt_item_4": {
+      "t": 130,
+      "x": 456,
+      "y": 20
+     }
+    }
+   },
+   {
+    "id": "monture",
+    "bloc": "e-monture",
+    "place": {
+     "x": 674,
+     "y": 894,
+     "w": 142,
+     "h": 150
+    },
+    "cases": {
+     "mount": {
+      "t": 130,
+      "x": 6,
+      "y": 20
+     }
+    }
+   }
+  ]
+ },
  "images": {
   "etoile_bronze": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48IS0tIEJsb29kICYgV2FnZXMgOiDDqXRvaWxlIGJyb256ZSAow6l0b2lsZSDDoCBmYWNldHRlcywgMjAyNi0xMS0xNSkgLS0+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDUwLDUuNSA2MS4xNywzNy4xMyIgZmlsbD0iIzg4NTEyNSIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA1MCw1LjUgMzguODMsMzcuMTMiIGZpbGw9IiNkZGEyNmMiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgOTQuNywzNy45OCA2OC4wNyw1OC4zNyIgZmlsbD0iIzY3MzkxOCIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA5NC43LDM3Ljk4IDYxLjE3LDM3LjEzIiBmaWxsPSIjZWViYTg3Ii8+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDc3LjYzLDkwLjUyIDUwLDcxLjUiIGZpbGw9IiNjMTdiM2QiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNzcuNjMsOTAuNTIgNjguMDcsNTguMzciIGZpbGw9IiNiZjc5M2IiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgMjIuMzcsOTAuNTIgMzEuOTMsNTguMzciIGZpbGw9IiNlZmJhODgiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgMjIuMzcsOTAuNTIgNTAsNzEuNSIgZmlsbD0iIzY2MzgxNyIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA1LjMsMzcuOTggMzguODMsMzcuMTMiIGZpbGw9IiNkY2ExNmEiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNS4zLDM3Ljk4IDMxLjkzLDU4LjM3IiBmaWxsPSIjOGE1MjI2Ii8+PHBvbHlnb24gcG9pbnRzPSI1MCw1LjUgNjEuMTcsMzcuMTMgOTQuNywzNy45OCA2OC4wNyw1OC4zNyA3Ny42Myw5MC41MiA1MCw3MS41IDIyLjM3LDkwLjUyIDMxLjkzLDU4LjM3IDUuMywzNy45OCAzOC44MywzNy4xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWUzMjE0IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=",
   "etoile_argent": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48IS0tIEJsb29kICYgV2FnZXMgOiDDqXRvaWxlIGFyZ2VudCAow6l0b2lsZSDDoCBmYWNldHRlcywgMjAyNi0xMS0xNSkgLS0+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDUwLDUuNSA2MS4xNywzNy4xMyIgZmlsbD0iIzZmNzc4MSIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA1MCw1LjUgMzguODMsMzcuMTMiIGZpbGw9IiNkOGRiZTAiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgOTQuNywzNy45OCA2OC4wNyw1OC4zNyIgZmlsbD0iIzUxNTk2MyIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA5NC43LDM3Ljk4IDYxLjE3LDM3LjEzIiBmaWxsPSIjZjZmN2Y4Ii8+PHBvbHlnb24gcG9pbnRzPSI1MCw1Mi41IDc3LjYzLDkwLjUyIDUwLDcxLjUiIGZpbGw9IiNhM2FjYjYiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNzcuNjMsOTAuNTIgNjguMDcsNTguMzciIGZpbGw9IiNhMWFhYjQiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgMjIuMzcsOTAuNTIgMzEuOTMsNTguMzciIGZpbGw9IiNmN2Y4ZjkiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgMjIuMzcsOTAuNTIgNTAsNzEuNSIgZmlsbD0iIzUwNTg2MiIvPjxwb2x5Z29uIHBvaW50cz0iNTAsNTIuNSA1LjMsMzcuOTggMzguODMsMzcuMTMiIGZpbGw9IiNkNWQ5ZGUiLz48cG9seWdvbiBwb2ludHM9IjUwLDUyLjUgNS4zLDM3Ljk4IDMxLjkzLDU4LjM3IiBmaWxsPSIjNzE3OTgzIi8+PHBvbHlnb24gcG9pbnRzPSI1MCw1LjUgNjEuMTcsMzcuMTMgOTQuNywzNy45OCA2OC4wNyw1OC4zNyA3Ny42Myw5MC41MiA1MCw3MS41IDIyLjM3LDkwLjUyIDMxLjkzLDU4LjM3IDUuMywzNy45OCAzOC44MywzNy4xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDk1MTViIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=",

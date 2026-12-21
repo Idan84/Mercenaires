@@ -23,7 +23,8 @@ const FICHE_JOURNAL_PAGE=10;
 // design, le contenu de la fiche classique (renderSheetTab, ui.js), jouable, dans le contenu principal sous les onglets.
 // Onglet de la bible → onglet de la fiche classique. D'abord l'Équipement (Idan, 2026-11-29 : « on garde la silhouette
 // actuelle, mais avec une opacité de 20 % ? On grossit cependant les cases »).
-const FICHE_PONTS={equipement:"equipment"};
+// L'Équipement a ses blocs depuis le 2026-12-21 (« Intègre cet onglet au jeu ») : plus d'onglet pont pour l'instant.
+const FICHE_PONTS={};
 // Sa place dans le contenu principal (px de la toile) : sous la barre des onglets, comme les blocs d'« En bref ».
 const FICHE_PONT_PLACE={x:60,y:136,w:1464,h:920};
 const ficheData=()=>game.referenceData?.ficheComplete||null;
@@ -116,6 +117,7 @@ function ficheFaits(c){
     evolution:ficheEvolution(c),
     contrat:ficheContrat(c),
     camp:ficheCamp(c),
+    equipement:FICHE.onglet==="equipement"?ficheEquipement(c):null,
     ...(k=>({competences:k,liste_competences:ficheListeCompetences(c,k?.armes),aptitudes_competences:ficheAptitudes(c),
       conseils_competences:ficheConseilsCompetences(c,k)}))(ficheCompetences(c))
   };
@@ -919,6 +921,173 @@ font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 .carte[data-cuir=clair][data-zone=barre] .titre{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#2c1d0c;color:#2c1d0c;filter:drop-shadow(0 1px 0 rgba(255,250,235,.55))}`;
 }
 // Le HTML d'un bloc n'exécute rien : ni script, ni gestionnaire d'événement, ni lien javascript:.
+// ---- L'onglet Équipement (Idan, 2026-12-21 : « Intègre cet onglet au jeu » ; doc 05, « L'onglet Équipement ») ----
+// À gauche, ce qu'il porte : la grille validée dans la bible (fiche-complete.json, equipement : les cases de la silhouette et
+// celles des cadres) ; à côté, le bilan en gros. Tout à droite, la barre dorée et ses deux poignées : le tiroir s'ouvre sur
+// tout le parchemin (« Toute la page », comme Magie) : l'Inventaire (les siens ou l'Intendance ; filtres par type et par
+// carac, tri ; l'objet choisi face à ce qu'il porte, Équiper, l'épingle) et Comparer (jusqu'à trois objets épinglés, du
+// même emplacement, face à ce qu'il porte). Les calculs : game-core/equipment-compare.js ; les échanges : deal-ui.js.
+const FICHE_EQUIP_ETAT={source:"intendance",type:"",carac:"",tri:"tier",choisi:null,epingles:[]};
+const FICHE_EQUIP_EPINGLES=3;
+function ficheEquipRules(){
+  return game.equipCompare||(game.equipCompare=MercenairesEquipmentCompare.createEquipmentCompare({engine:combatEngine(),
+    effects:equipmentEffectRules(),magic:magicRules(),cards:itemCardRules()}));
+}
+// Une case : l'image dans le cadre de son tier ; sans image, le picto de l'objet ou de l'emplacement.
+function ficheEquipTuile(item,slot=""){
+  const src=item&&typeof equipmentArt==="function"?equipmentArt(item)||"":"";
+  return {id:item?String(item.id):"",plein:Boolean(item),src,cadre:item?FICHE_VIEW.cadreTier(item.tier):"",
+    icone:src?"":gearIcon(gearKind({id:slot},item))};
+}
+// Ce qu'une carte d'objet dit qu'il améliore (le filtre Carac) : sa caractéristique ; une armure, sa protection.
+function ficheEquipCaracs(item,copie){
+  const k=itemCardRules()?.card(item);
+  if(!k) return [];
+  if(k.kind==="armor") return k.resistances.filter(r=>r.value>0).map(r=>copie.caracs_armure?.[r.type]||r.type);
+  if(k.kind==="weapon") return k.stat?[k.stat.name]:[];
+  return k.stat?[k.stat]:[];
+}
+function ficheEquipement(c){
+  const data=ficheData(),E=data?.equipement,copie=game.referenceData?.characterSheetCopy?.equipement||{};
+  if(!E||typeof MercenairesEquipmentCompare==="undefined"||!c?.equipment) return null;
+  const R=ficheEquipRules(),company=game.campaign?.company,membre=Boolean(company?.roster?.includes(c));
+  // Les objets de ce dessin, pour leur carte au survol et pour Équiper.
+  const objets=FICHE.equipObjets=new Map();
+  const garde=item=>{ if(item) objets.set(String(item.id),item); return item; };
+  // La grille, à la place du bloc e-silhouette ; une silhouette par peuple et sexe, sinon la première.
+  const bloc=data.blocs.find(b=>b.id==="e-silhouette")||{x:0,y:0};
+  const cle=`${FICHE_VIEW.ficheSlug(c.people||"")}-${isFemale(c)?"femme":"homme"}`;
+  const S=E.silhouettes[cle]||Object.values(E.silhouettes)[0];
+  const cases=[],cadres=[];
+  const pose=(slot,k,ox,oy)=>{
+    let item=garde(R.porteDans(c,slot)),fantome=false,cible=slot;
+    // Une arme à deux mains se voit aussi, estompée, dans la main secondaire (et la désigne).
+    if(!item&&/_off$/.test(slot)){
+      const main=R.porteDans(c,slot.replace(/_off$/,"_main"));
+      if(main&&(itemCardRules()?.card(main)?.grip||main.grip)==="2 mains"){ item=main;fantome=true;cible=slot.replace(/_off$/,"_main"); }
+    }
+    cases.push({slot:cible,x:ox+k.x-bloc.x,y:oy+k.y-bloc.y,t:k.t,fantome,...ficheEquipTuile(item,slot)});
+  };
+  if(S) for(const [slot,k] of Object.entries(S.cases)) pose(slot,k,0,0);
+  for(const g of E.cadres){
+    cadres.push({id:g.bloc,x:g.place.x-bloc.x,y:g.place.y-bloc.y,w:g.place.w,h:g.place.h,titre:copie.cadres?.[g.bloc]||"",
+      echange:membre&&g.bloc==="e-set2"});
+    for(const [slot,k] of Object.entries(g.cases)) pose(slot,k,g.place.x,g.place.y);
+  }
+  const src=typeof equipmentSilhouetteSrc==="function"?equipmentSilhouetteSrc(c)||"":"";
+  const grille={membre,cases,cadres,sil:S&&src?{src,x:S.sil.x-bloc.x,y:S.sil.y-bloc.y,t:S.sil.t}:null};
+  const bilan=FICHE_VIEW.ficheBilan(R.bilan(c),copie,R.NOMS);
+  if(!membre) return {grille,bilan,tiroir:null};
+  // L'inventaire : les siens (ce qu'il possède sans le porter) ou l'Intendance ; ni monture (onglet Monture) ni manuel.
+  const etat=FICHE.equip||(FICHE.equip={...FICHE_EQUIP_ETAT,epingles:[]});
+  const types=copie.types||[],connus=new Set(types.map(([k])=>k)),rang=new Map(types.map(([k],i)=>[k,i]));
+  const portes=new Set(Object.values(c.equipment.slots||{}).filter(x=>x!=null).map(String));
+  const siens=(c.items||[]).filter(i=>!portes.has(String(i.id))&&connus.has(i.itemType));
+  const stock=(company.stock||[]).filter(i=>connus.has(i.itemType));
+  const liste=etat.source==="siens"?siens:stock;
+  const presents=new Set(liste.map(i=>i.itemType));
+  if(etat.type&&!presents.has(etat.type)) etat.type="";
+  const parType=liste.filter(i=>!etat.type||i.itemType===etat.type);
+  const caracs=[...new Set(parType.flatMap(i=>ficheEquipCaracs(i,copie)))].sort((a,b)=>a.localeCompare(b,"fr"));
+  if(etat.carac&&!caracs.includes(etat.carac)) etat.carac="";
+  const nom=i=>typeof itemPublicName==="function"?itemPublicName(i):i.name;
+  const parNom=(a,b)=>nom(a).localeCompare(nom(b),"fr");
+  const tri={tier:(a,b)=>(Number(b.tier)||0)-(Number(a.tier)||0)||parNom(a,b),nom:parNom,
+    type:(a,b)=>(rang.get(a.itemType)??99)-(rang.get(b.itemType)??99)||(Number(b.tier)||0)-(Number(a.tier)||0)||parNom(a,b)}[etat.tri]||parNom;
+  const filtres=parType.filter(i=>!etat.carac||ficheEquipCaracs(i,copie).includes(etat.carac)).sort(tri);
+  // Les épinglés (les siens et l'Intendance) : ceux qui existent encore.
+  const tous=new Map([...siens,...stock].map(i=>[String(i.id),i]));
+  const epingles=etat.epingles.map(id=>tous.get(id)).filter(Boolean);
+  etat.epingles=epingles.map(i=>String(i.id));
+  const epingle=new Set(etat.epingles);
+  const choisi=filtres.find(i=>String(i.id)===etat.choisi)||null;
+  const carte=(item,extra={})=>({...ficheEquipTuile(garde(item)),nom:item?nom(item):"",categorie:item?.category||"",...extra});
+  const essai=(items)=>{
+    const slot=R.emplacement(c,items[0]);
+    return {porte:carte(R.porteDans(c,slot)),...FICHE_VIEW.ficheComparaison(R.comparer(c,items),copie)};
+  };
+  return {grille,bilan,tiroir:{
+    // La hauteur du tiroir (la barre dorée, debout, fait toute sa hauteur).
+    haut:data.blocs.find(b=>b.id==="e-tiroir")?.h||900,
+    siens:etat.source==="siens",compte:filtres.length,epingles:epingles.length,
+    types:[{cle:"",nom:copie.tout||"",on:!etat.type},...types.filter(([k])=>presents.has(k)).map(([k,n])=>({cle:k,nom:n,on:etat.type===k}))],
+    caracs:[{cle:"",nom:copie.carac||"",on:!etat.carac},...caracs.map(n=>({cle:n,nom:n,on:etat.carac===n}))],
+    tris:(copie.tris||[]).map(([k,n])=>({cle:k,nom:n,on:etat.tri===k})),
+    objets:filtres.map(i=>({...ficheEquipTuile(garde(i)),epingle:epingle.has(String(i.id)),choisi:i===choisi})),
+    // Beaucoup de lignes (une armure lourde change presque tout) : le panneau se resserre pour tenir sans défiler.
+    impact:choisi?(r=>({...r,serre:r.groupes.reduce((n,g)=>n+g.lignes.length+1,0)>16,choisi:carte(choisi),
+      epingle:epingle.has(String(choisi.id))}))(essai([choisi])):null,
+    comp:epingles.length?(r=>({...r,serre:r.groupes.reduce((n,g)=>n+g.lignes.length+1,0)>14,tete:epingles.map(i=>carte(i)),
+      vides:Array.from({length:FICHE_EQUIP_EPINGLES-epingles.length},()=>({}))}))(essai(epingles))
+      :{tete:[],vides:Array.from({length:FICHE_EQUIP_EPINGLES},()=>({})),groupes:[]}
+  }};
+}
+// Épingler : trois au plus ; un objet d'un autre emplacement commence une nouvelle comparaison.
+function ficheEquipEpingler(c,id){
+  const etat=FICHE.equip||(FICHE.equip={...FICHE_EQUIP_ETAT,epingles:[]}),R=ficheEquipRules();
+  if(etat.epingles.includes(id)){ etat.epingles=etat.epingles.filter(x=>x!==id); return; }
+  const item=FICHE.equipObjets?.get(id),premier=FICHE.equipObjets?.get(etat.epingles[0]);
+  if(!item) return;
+  if(premier&&R.emplacement(c,premier)!==R.emplacement(c,item)) etat.epingles=[];
+  etat.epingles=[...etat.epingles,id].slice(-FICHE_EQUIP_EPINGLES);
+}
+// Les gestes de l'onglet, dans les bulles de ses blocs : une case porte un menu d'échange (deal-ui.js) ; les poignées
+// ouvrent le tiroir sur Inventaire ou Comparer ; les filtres, le tri, le choix et l'épingle redessinent la fiche ; Équiper
+// ouvre le menu de l'objet. Au survol d'un objet, sa carte (item-card-ui.js).
+function ficheEquipBrancher(root){
+  const c=()=>game.sheetCharacter,redessine=()=>{ if(c()) renderFicheComplete(c()); };
+  root.addEventListener("click",event=>{
+    const m=c(),cible=event.target?.closest?.("[data-eq-case],[data-eq-echange],[data-eq-poignee],[data-eq]");
+    if(!cible||!m) return;
+    if(cible.dataset.eqCase){
+      if(!game.campaign?.company?.roster?.includes(m)||typeof sheetDealMenu!=="function") return;
+      event.stopPropagation();
+      openDealMenu(cible,sheetDealMenu(m,cible.dataset.eqCase));
+      return;
+    }
+    if(cible.hasAttribute("data-eq-echange")){ event.stopPropagation(); runOwnMove({member:m.id,swap:true}); return; }
+    if(cible.dataset.eqPoignee){
+      const onglet=root.getElementById("eq-"+cible.dataset.eqPoignee),ouvert=root.getElementById("eq-ouvert");
+      if(ouvert?.checked&&onglet?.checked){ ouvert.click(); return; }
+      if(onglet&&!onglet.checked) onglet.click();
+      if(ouvert&&!ouvert.checked) ouvert.click();
+      return;
+    }
+    const [action,valeur=""]=String(cible.dataset.eq).split(/:(.*)/s);
+    const etat=FICHE.equip||(FICHE.equip={...FICHE_EQUIP_ETAT,epingles:[]});
+    if(action==="equiper"){
+      event.stopPropagation();
+      const siens=etat.source==="siens";
+      openDealMenu(cible,siens?inventoryDealMenu(m,valeur):memberStockMenu(m,valeur));
+      return;
+    }
+    if(action==="source"){ etat.source=valeur;etat.type="";etat.carac="";etat.choisi=null; }
+    else if(action==="type") etat.type=valeur;
+    else if(action==="choisir") etat.choisi=etat.choisi===valeur?null:valeur;
+    else if(action==="epingle") ficheEquipEpingler(m,valeur);
+    else return;
+    redessine();
+  });
+  root.addEventListener("change",event=>{
+    const select=event.target?.closest?.("[data-eq-select]");
+    if(!select) return;
+    const etat=FICHE.equip||(FICHE.equip={...FICHE_EQUIP_ETAT,epingles:[]});
+    etat[select.dataset.eqSelect]=select.value;
+    redessine();
+  });
+  const tuile=event=>event.target?.closest?.("[data-item]");
+  const montre=el=>{
+    const item=FICHE.equipObjets?.get(el.dataset.item);
+    if(!item||typeof showItemCard!=="function") return;
+    if(!el.querySelector("template.item-card-template")) el.insertAdjacentHTML("beforeend",gearTooltip(item));
+    showItemCard(el);
+  };
+  root.addEventListener("mouseover",event=>{ const el=tuile(event); if(el) montre(el); });
+  root.addEventListener("mouseout",event=>{ const el=tuile(event); if(el&&!el.contains(event.relatedTarget)) hideItemCard(); });
+  root.addEventListener("focusin",event=>{ const el=tuile(event); if(el) montre(el); });
+  root.addEventListener("focusout",event=>{ if(tuile(event)) hideItemCard(); });
+}
+
 function ficheNettoie(html){
   const t=document.createElement("template");t.innerHTML=html;
   for(const el of t.content.querySelectorAll("script,iframe,object,embed,link,meta,base,form")) el.remove();
@@ -955,6 +1124,7 @@ function fichePeindre(host,b,vue){
     ficheRaccourcit(root);
   });
   for(const liste of root.querySelectorAll("[data-defile]")) ficheDefile(liste);
+  if(/^e-(silhouette|bilan|tiroir)$/.test(b.id)) ficheEquipBrancher(root);
   root.addEventListener("change",event=>{
     const input=event.target;
     if(input?.type==="radio"&&input.checked){ choix[input.name]=input.id; ficheReflete(host.closest(".fc-scene")); }

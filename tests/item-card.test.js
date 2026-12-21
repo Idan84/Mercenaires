@@ -88,6 +88,7 @@ near(plates.resistances.find(r => r.type === "Foudroyant").value, -56.25);
 near(plates.dodge, 19.2);
 near(plates.speed, 14.4);
 near(plates.magic, 54);
+near(plates.stealth, 19.2, "Discrétion : les mêmes points que l'Esquive (Idan, 2026-11-12)");
 assert.equal(cards.card(item("ring","Anneau",2,"standard")), null, "ni arme, ni armure, ni bottes : pas de carte");
 
 // Bottes (Idan, 2026-10-24) : +5 / 10 / 15 / 20 % de la caractéristique de base selon le tier ; la qualité n'y change rien.
@@ -149,6 +150,8 @@ assert.match(platesCard, /item-card-row--malus"><dt>Foudroyant<\/dt><dd>−56<\/
 assert.match(platesCard, /item-card-row--bonus"><dt>Tranchant<\/dt><dd>\+72<\/dd>/);
 assert.match(platesCard, /<p class="item-card-group">Protection<\/p>/, "pas « Résistances » : la Résistance physique est autre chose (Idan, 2026-10-30)");
 assert.match(platesCard, /<p class="item-card-group">Handicap<\/p>/);
+assert.match(platesCard, /item-card-row--malus"><dt>Vitesse<\/dt><dd>−14<\/dd><\/div><div class="item-card-row item-card-row--malus"><dt>Discrétion<\/dt><dd>−19<\/dd>/,
+  "la Discrétion perdue, entre la Vitesse et la Magie");
 assert.doesNotMatch(platesCard, /Usée/);
 assert.equal(renderItemCard(item("ring","Anneau",2,"standard")), "");
 // L'image de l'objet dans le cadre de la carte (Idan, 2026-10-30).

@@ -103,6 +103,14 @@ const html=renderItemCard({itemType:"helmet",name:"Casque de constitution",tier:
 assert.match(html,/item-card-row--bonus"><dt>Constitution<\/dt><dd>\+10 %<\/dd>/);
 assert.match(html,/item-card-row--malus"><dt>Puissance magique<\/dt><dd>−15 %<\/dd>/);
 assert.match(html,/item-card-row--malus"><dt>Vitesse<\/dt><dd>−3<\/dd>/);
+// La gêne aux sorts (Idan, 2026-11-09 : « encore 5 pour les casques ») : × le malus de la qualité, comme magic.js.
+assert.equal(card.magic,5);
+assert.match(html,/item-card-row--malus"><dt>Magie<\/dt><dd>−5<\/dd>/);
+assert.doesNotMatch(renderItemCard({itemType:"helmet",name:"Chapeau d’intelligence",tier:2,qualityCode:"standard"}),/<dt>Magie/);
+// Sans qualité propre, celle de son tier (combat-engine.js, gearQuality) : T1, usée, × 1,2.
+const tierCards=createItemCards({reference,gearQuality:item=>engine.gearQuality(item)});
+near(tierCards.card({itemType:"helmet",name:"Casque de constitution",tier:1}).magic,6);
+near(tierCards.card({itemType:"helmet",name:"Casque de constitution",tier:4}).magic,3);
 assert.doesNotMatch(html,/item-card-traits|Ajoute|Retire|Pèse/);
 assert.match(renderItemCard({itemType:"helmet",name:"Chapeau du dresseur",tier:4,qualityCode:"luxury"}),/<dt>Compagnon animal<\/dt><dd>\+20 %<\/dd>/);
 for(const h of helmets){

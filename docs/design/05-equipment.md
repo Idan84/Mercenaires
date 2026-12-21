@@ -126,6 +126,9 @@ valeur.
 
 Au survol, une carte de jeu : l’image dans le cadre du tier, un **titre selon le tier** (Vieille lance / Lance basique /
 Lance de guerrier / Lance luxueuse) et les **effets réels**, qualité comprise, tels que le combat les applique.
+Handicap d’une armure : Esquive, Vitesse, **Discrétion** et **Magie** (gêne aux sorts) ; un casque : Vitesse et
+**Magie**, × le malus de la qualité de son tier quand il n’en a pas (Idan, 2026-12-21 : « Ajoute ce qu’il manque sur les
+cartes d’objets »).
 
 ### Caractéristiques équipées (Idan, 2026-10-24)
 

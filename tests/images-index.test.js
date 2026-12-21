@@ -48,5 +48,13 @@ const lab = read("prototype-web/design/images-lab.js");
 assert.match(lab, /fetch\("\/data\/images-fichiers\.json"/);
 assert.match(lab, /Voir les \$\{files\.length\} images/);
 assert.match(read("prototype-web/design/design.js"), /ImagesLab\.wire\(\$\("viewer"\),data\)/);
+// Plusieurs variantes d'un coup (Idan, 2026-12-21) : « Variante » accepte plusieurs fichiers, chacun envoyé à part ;
+// « Remplacer » en garde un. La taverne se dépose à l'échelle de la scène : ses fichiers se comparent à elle.
+assert.match(lab, /multi=type==="variante"&&!svg/);
+assert.match(lab, /class="depot-file"\$\{multi\?" multiple":""\}/);
+assert.match(lab, /for\(const \[i,file\] of chosen\.entries\(\)\)\{/);
+assert.match(lab, /const res=await checkFile\(file,target,row\.repere\)/);
+const taverne = JSON.parse(read("data/reference/images.json")).rows.find(r => r.cle === "taverne");
+assert.deepEqual(taverne.repere, [1376, 768]);
 
 console.log(`Inventaire des images : ${all.length} fichiers dans ${Object.keys(index.familles).length} familles — OK`);

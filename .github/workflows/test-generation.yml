@@ -176,6 +176,7 @@ jobs:
       - run: node tests/starting-spells.test.js
       - run: node tests/equipment-effects.test.js
       - run: node tests/equipment-compare.test.js
+      - run: node tests/mount-avatars.test.js
       - run: node tests/equipment-deals.test.js
       - run: node tests/deal-ui.test.js
       - run: node tests/history.test.js

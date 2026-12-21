@@ -32,6 +32,7 @@ const REFERENCE_FILES = {
   terrainSkills: "terrain-skills.json",
   missionLandscapes: "mission-landscapes.json",
   mounts: "mounts.json",
+  mountAvatars: "mount-avatars.json",
   animalNames: "animal-names.json",
   potions: "potions.json",
   oneShotMissions: "one-shot-missions.json",

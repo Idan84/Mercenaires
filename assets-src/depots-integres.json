@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "description": "Les dépôts de la Design Lab déjà traités par scripts/integrer-depots.js : intégrés au jeu, ou écartés. Un dépôt absent d'ici est en attente.",
+  "rows": [
+    {
+      "id": "20261118-140600-c62565",
+      "statut": "integre",
+      "famille": "icones-dortoir",
+      "cible": "assets/dormitory/icones/mercenaires.webp",
+      "type": "reutiliser",
+      "master": null,
+      "raison": "intégré à la main (Idan84/Mercenaires#890)",
+      "le": "2026-11-21"
+    },
+    {
+      "id": "20261117-115050-451340",
+      "statut": "integre",
+      "famille": "pictos",
+      "cible": "assets/pictos/culture-elfes-des-grandes-cites.webp",
+      "type": "remplacer",
+      "master": null,
+      "raison": "intégré à la main (Idan84/Mercenaires#873)",
+      "le": "2026-11-18"
+    },
+    {
+      "id": "20261221-221241-f451e6",
+      "statut": "integre",
+      "famille": "taverne",
+      "cible": "assets/taverne/table1/elfes-table.webp",
+      "type": "variante",
+      "master": "assets-src/Taverne/Alternate table 1/depot-f451e6.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-221226-7d6be7",
+      "statut": "integre",
+      "famille": "taverne",
+      "cible": "assets/taverne/table1/orcs-table.webp",
+      "type": "variante",
+      "master": "assets-src/Taverne/Alternate table 1/depot-7d6be7.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-221204-011afe",
+      "statut": "integre",
+      "famille": "taverne",
+      "cible": "assets/taverne/table1.webp",
+      "type": "variante",
+      "master": "assets-src/Taverne/Alternate table 1/depot-011afe.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-221140-ef7d0e",
+      "statut": "integre",
+      "famille": "taverne",
+      "cible": "assets/taverne/table1.webp",
+      "type": "variante",
+      "master": "assets-src/Taverne/Alternate table 1/depot-ef7d0e.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-221101-a3ee57",
+      "statut": "integre",
+      "famille": "taverne",
+      "cible": "assets/taverne/table1.webp",
+      "type": "variante",
+      "master": "assets-src/Taverne/Alternate table 1/depot-a3ee57.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-220249-6618f0",
+      "statut": "integre",
+      "famille": "taverne",
+      "cible": "assets/taverne/table2.webp",
+      "type": "variante",
+      "master": "assets-src/Taverne/Alternate table 2/depot-6618f0.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-214343-95ee7b",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/casque-de-constitution-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Casque_de_constitution_T4.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-214309-8fae42",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/casque-de-constitution-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Casque_de_constitution_T3.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-214252-375249",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/casque-de-constitution-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Casque_de_constitution_T2.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-214219-520f3c",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/casque-de-constitution-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Casque_de_constitution_T1.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-213324-a9697c",
+      "statut": "integre",
+      "famille": "taverne",
+      "cible": "assets/taverne/table1.webp",
+      "type": "variante",
+      "master": "assets-src/Taverne/Alternate table 1/depot-a9697c.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-213235-2d213f",
+      "statut": "integre",
+      "famille": "taverne",
+      "cible": "assets/taverne/table1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Taverne/Table_1.png",
+      "le": "2026-12-21"
+    },
+    {
+      "id": "20261221-212638-bfe7ea",
+      "statut": "integre",
+      "famille": "taverne",
+      "cible": "assets/taverne/taverniers/smiling-conf.webp",
+      "type": "remplacer",
+      "master": "assets-src/Taverne/Alternate tavernier/smiling-conf.png",
+      "le": "2026-12-21"
+    }
+  ],
+  "row_count": 15
+}

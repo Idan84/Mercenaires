@@ -31,6 +31,10 @@ const ROOT=path.resolve(__dirname,"..");
 const SITE="https://bloodandwages.idanwizen.com";
 const OUT=path.join(ROOT,"prototype-web","assets","taverne");
 const DATA=path.join(ROOT,"prototype-web","tavern-layers.js");
+// Les images déposées depuis la Design Lab et intégrées (scripts/integrer-depots.js), rangées comme sur Hostinger : elles
+// passent devant celles de Hostinger (un calque ; une variante du même nom), et peuvent être déjà détourées (PNG
+// transparent, Idan 2026-12-21 : « moins de vert »).
+const OVERLAY=path.join(ROOT,"assets-src","Taverne");
 // Le repère de la taverne dans le jeu (celui des premières images d'Idan).
 const SCENE={width:1376,height:768};
 // La qualité des WebP (0 à 1) : sans différence visible avec l'original, quatre fois plus léger que sans perte.
@@ -185,7 +189,11 @@ async function keyImage(page,file,{keep=null,fit=null}={}){
     const g=c.getContext("2d",{willReadFrequently:true});
     g.drawImage(img,0,0);
     const im=g.getImageData(0,0,w,h),d=im.data;
-    const screen=keyPixels(d,w,h,key);
+    // Déjà détourée (son pourtour est transparent) : rien à retirer.
+    let border=0,clear=0;
+    for(let x=0;x<w;x+=4) for(const y of [0,h-1]){ border++; if(d[(y*w+x)*4+3]<250) clear++; }
+    for(let y=0;y<h;y+=4) for(const x of [0,w-1]){ border++; if(d[(y*w+x)*4+3]<250) clear++; }
+    const screen=clear>border*0.9?null:keyPixels(d,w,h,key);
     const s=w/sceneWidth,step=Math.max(1,Math.round(s));
     if(keep){
       // Les morceaux d'un seul tenant (pixels pas tout à fait transparents, 8 voisins) ; on efface ceux qui ne touchent
@@ -253,14 +261,55 @@ async function encodeWebp(page,file){
 }
 const writeWebp=(dataUrl,dest)=>fs.writeFileSync(dest,Buffer.from(dataUrl.split(",")[1],"base64"));
 
+// Copie les images intégrées (OVERLAY) dans l'arborescence téléchargée : un calque à côté de ceux de Hostinger (il passe
+// devant, find) ; une variante dans le dossier de son jeu de variantes, à la place de celle de Hostinger qui porte le même
+// nom (variantKey). Renvoie les chemins copiés.
+function applyOverlay(from,overlay=OVERLAY){
+  const copied=new Set();
+  if(!fs.existsSync(overlay)) return copied;
+  for(const entry of fs.readdirSync(overlay,{withFileTypes:true})){
+    if(entry.isFile()&&/\.(png|jpe?g|webp)$/i.test(entry.name)){
+      const dest=path.join(from,entry.name);
+      fs.copyFileSync(path.join(overlay,entry.name),dest);
+      copied.add(dest);
+    }
+    if(!entry.isDirectory()) continue;
+    const set=VARIANT_SETS.find(s=>s.dir.test(entry.name));
+    if(!set) continue;
+    const dirName=fs.readdirSync(from).find(d=>set.dir.test(d)&&fs.statSync(path.join(from,d)).isDirectory())||entry.name;
+    const dir=path.join(from,dirName);
+    fs.mkdirSync(dir,{recursive:true});
+    for(const file of fs.readdirSync(path.join(overlay,entry.name)).filter(f=>/\.(png|jpe?g|webp)$/i.test(f))){
+      const key=variantKey(file);
+      for(const old of fs.readdirSync(dir)) if(variantKey(old)===key) fs.rmSync(path.join(dir,old));
+      const dest=path.join(dir,file);
+      fs.copyFileSync(path.join(overlay,entry.name,file),dest);
+      copied.add(dest);
+    }
+  }
+  return copied;
+}
+// Deux cadres [x, y, largeur, hauteur] du repère de la taverne à peu près pareils (largeur à 10 % près, pieds et côté
+// gauche à 3 % de la scène près).
+function sameBox(a,b){
+  return Math.abs(a[2]/b[2]-1)<=0.1&&Math.abs(a[0]-b[0])<=0.03*SCENE.width&&Math.abs((a[1]+a[3])-(b[1]+b[3]))<=0.03*SCENE.height;
+}
+
 async function main(){
   const args=process.argv.slice(2);
   const from=args.includes("--from")?path.resolve(args[args.indexOf("--from")+1]):download();
   const images=dir=>fs.readdirSync(dir).filter(f=>/\.(png|jpe?g|webp)$/i.test(f)).sort().map(f=>path.join(dir,f));
   // Une image en plusieurs tailles (« BG_EMPTY…_2K.jpg » à côté de « BG_EMPTY….jpg ») : la plus grande.
   const sizeOf=file=>execFileSync("identify",["-format","%w %h",file],{encoding:"utf8"}).trim().split(" ").map(Number);
+  const overlaid=applyOverlay(from);
   const files=images(from);
-  const find=re=>files.filter(f=>re.test(path.basename(f))).map(f=>({f,w:sizeOf(f)[0]})).sort((a,b)=>b.w-a.w)[0]?.f;
+  // Le plus grand des fichiers qui portent ce nom ; un fichier intégré depuis la Design Lab passe devant ceux de Hostinger.
+  const largest=list=>list.map(f=>({f,w:sizeOf(f)[0]})).sort((a,b)=>b.w-a.w)[0]?.f;
+  const find=(re,{original=false}={})=>{
+    const list=files.filter(f=>re.test(path.basename(f)));
+    const own=list.filter(f=>overlaid.has(f)),theirs=list.filter(f=>!overlaid.has(f));
+    return largest(original?theirs:own.length?own:theirs);
+  };
   const background=find(BACKGROUND);
   if(!background) throw new Error("Pas de décor vide (BG_EMPTY) dans "+from);
   const [bw,bh]=sizeOf(background);
@@ -286,7 +335,17 @@ async function main(){
   for(const L of LAYERS){
     const file=find(L.match);
     if(!file) throw new Error("Calque introuvable : "+L.key);
-    const r=await keyImage(page,file);
+    let r=await keyImage(page,file);
+    // Un calque remplacé depuis la Design Lab, plus grand ou ailleurs que celui d'origine (Idan, 2026-12-21 : ses tables
+    // sont « 1,6 fois trop grandes et centrées ») : ramené à la largeur et aux pieds du calque d'origine.
+    const original=overlaid.has(file)?find(L.match,{original:true}):null;
+    if(original&&r){
+      const r0=await keyImage(page,original);
+      if(r0&&!sameBox(r.box,r0.box)){
+        r=await keyImage(page,file,{fit:r0.box});
+        console.log(`${L.key} : ${path.basename(file)} ramené à la place du calque d'origine`);
+      }
+    }
     if(!sameFormat(r)) throw new Error(`${path.basename(file)} : pas au format de la taverne (${r?.w} × ${r?.h})`);
     writeWebp(r.webp,path.join(OUT,L.key+".webp"));
     layers[L.key]=r.box.map(round2);
@@ -295,9 +354,16 @@ async function main(){
   // Les variantes : une par nom (la plus grande des versions), détourées de même ; leurs contours s'ajoutent à
   // l'enveloppe de leur calque.
   const variants={};
+  // Les variantes déjà dans le jeu (la construction d'avant) : celle dont la source n'est plus ni sur Hostinger ni dans
+  // OVERLAY reste telle quelle (Idan, 2026-12-21 : le dossier « Alternate table 1 » n'est plus sur Hostinger, ses tables
+  // des elfes et des orcs restent dans le jeu).
+  let previous={};
+  try{ delete require.cache[require.resolve(DATA)]; previous=require(DATA).TAVERN_VARIANTS||{}; }catch{ previous={}; }
   for(const set of VARIANT_SETS){
     const list=variants[set.layer]=[];
     const out=path.join(OUT,set.out);
+    const old=new Map((previous[set.layer]||[]).filter(v=>fs.existsSync(path.join(OUT,v.src)))
+      .map(v=>[v.key,{...v,bytes:fs.readFileSync(path.join(OUT,v.src))}]));
     fs.rmSync(out,{recursive:true,force:true});
     fs.mkdirSync(out,{recursive:true});
     const dir=fs.readdirSync(from).find(d=>set.dir.test(d)&&fs.statSync(path.join(from,d)).isDirectory());
@@ -313,6 +379,14 @@ async function main(){
       writeWebp(r.webp,path.join(out,key+".webp"));
       list.push({key,src:set.out+"/"+key+".webp",box:r.box.map(round2)});
       target.pts.push(...r.pts);
+    }
+    for(const [key,v] of old){
+      if(byKey.has(key)) continue;
+      fs.writeFileSync(path.join(OUT,v.src),v.bytes);
+      list.push({key,src:v.src,box:v.box});
+      const [x,y,w,h]=v.box;
+      target.pts.push([x,y],[x+w,y],[x,y+h],[x+w,y+h]);
+      console.log(`${set.layer} : ${key} gardée telle quelle (sa source n'est plus là)`);
     }
   }
   await browser.close();
@@ -336,4 +410,4 @@ if(typeof module!=="undefined") module.exports={TAVERN_SOURCE_SIZE,TAVERN_LAYER_
 }
 
 if(require.main===module) main().catch(error=>{ console.error(error); process.exit(1); });
-module.exports={variantKey,hull,keyPixels,KEY,SHADOW_EDIT};
+module.exports={variantKey,hull,keyPixels,applyOverlay,sameBox,VARIANT_SETS,LAYERS,OVERLAY,KEY,SHADOW_EDIT,SCENE};

@@ -85,6 +85,7 @@ jobs:
       - run: bash -n scripts/build-hover-separators.sh
       - run: node tests/charte.test.js
       - run: node tests/images-index.test.js
+      - run: node tests/integrer-depots.test.js
       - run: node --check prototype-web/design/images-lab.js
       - run: node tests/equipment-art.test.js
       - run: node tests/item-card.test.js

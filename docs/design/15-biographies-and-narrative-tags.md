@@ -140,13 +140,17 @@ entoure déjà la fiche). « Le design, c'est aussi un travail de détail dans l
        de l'École qui apprend un sort qu'il connaît), puis Retour ; le lieutenant renégocie son salaire dans la bulle.
     2. **{Le|La} renvoyer sur le terrain**, s'il tient un poste.
     3. **Lui conseiller une salle** : par bâtiment, puis la salle (la règle : doc 11 §7).
-    4. **Corvées** : bûcheronner, la mine, le Palais des plaisirs, ou l'en retirer.
-    5. **Apprendre** : un sort (un manuel de l'Intendance : l'apprendre ou le perfectionner), un port d'armure,
+    4. **À un lieutenant** : « Rends quelqu’un un peu plus courageux. » ou « … plus respectueux. », puis qui ; une
+       demande par jour, sa réponse le lendemain matin (« en faire la cible d'un lieutenant » se demande au lieutenant).
+    5. **Corvées** : bûcheronner, la mine, le Palais des plaisirs, ou l'en retirer.
+    6. **Lui proposer une monture** : celles de l'Intendance, avec sa chance de l'apprivoiser en un jour ; il accepte ou
+       refuse dans la bulle, comme tout échange.
+    7. **Apprendre** : un sort (un manuel de l'Intendance : l'apprendre ou le perfectionner), un port d'armure,
        l'empoisonnement, apprivoiser sa monture ; ou arrêter son apprentissage (la question dans la bulle).
-    6. **Rembourser sa dette**. 7. **L'envoyer au cachot**, ou {le|la} libérer. 8. **Défier**. 9. Partir.
+    8. **Rembourser sa dette**. 9. **L'envoyer au cachot**, ou {le|la} libérer. 10. **Défier**. 11. Partir.
     Chaque entrée passe par l'action de l'écran du jeu (la même règle, les mêmes textes) ; ce qu'elle écrit au journal
-    s'écrit aussi dans la bulle. Les objets et la monture restent dans l'onglet Équipement (« equipement uniquement ») ;
-    « en faire la cible d'un lieutenant » se demande au lieutenant, dans son Discuter.
+    s'écrit aussi dans la bulle. Les objets restent dans l'onglet Équipement (« equipement uniquement ») ; la monture et
+    la demande au lieutenant rejoignent le menu (Idan, 2026-12-20 : « Oui, ajoute les deux »).
   - **Les échanges dans la bulle** (« Cette bulle va tomber souvent : quand on donne une arme à un mercenaire qu'il ne veut
     pas par exemple ») : toute réponse d'un mercenaire (un objet donné, retiré ou troqué, un poste, un apprentissage, une
     corvée, le cachot, la relance : Intimider, Convaincre, Défier) tombe dans la bulle de sa fiche complète, d'où qu'on

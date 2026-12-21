@@ -116,7 +116,12 @@ assert.equal(u.quickAvailable,false);
 assert.equal(u.character.mana,53-cost,"le mana est dépensé");
 assert.equal(m.mode,null);
 assert.ok(logged(/lance Soin rapide sur (lui|elle)-même/));
-assert.match(api.renderMissionSpellBar(u),/data-spell="quick_heal" title="[^"]*Action rapide déjà utilisée/);
+assert.match(api.renderMissionSpellBar(u),/data-spell="quick_heal" data-bulle-titre="Soin rapide" data-bulle="[^"]*Action rapide déjà utilisée/);
+// La bulle du jeu, pas celle du navigateur (Idan, 2026-12-20) ; la description remplie pour ce lanceur, comme sur la fiche
+// (ui.js, spellText : plus de {portee}, {effet}, {duree} à l'écran).
+assert.doesNotMatch(api.renderMissionSpellBar(u),/ title="/);
+assert.match(fs.readFileSync(path.join(__dirname,"../prototype-web/mission.js"),"utf8"),
+  /const description=typeof spellText==="function"\?spellText\(u\.character\|\|u,s\)\.parts\.map\(x=>x\.v\?\?x\.t\)\.join\(""\):s\.description;/);
 
 // Soin profond : action principale ; l'action rapide déjà prise ne l'empêche pas.
 const ally=others[0];

@@ -189,7 +189,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   delete c.skills.martial["Empoisonnement des armes"];
   assert.equal(engine.canPoisonWeapon(u),false);
   assert.equal(api.useMissionPotion(u,"belt_item_4"),false,"sans l'aptitude, pas de fiole");
-  assert.match(api.renderMissionSpellBar(u),/data-potion="belt_item_4" title="[^"]*\nIl ne sait pas empoisonner une arme\." disabled>/);
+  assert.match(api.renderMissionSpellBar(u),/data-potion="belt_item_4" data-bulle-titre="Fiole de poison" data-bulle="[^"]*\nIl ne sait pas empoisonner une arme\." disabled>/);
   c.skills.martial["Empoisonnement des armes"]=true;
   // L'arme active est enduite le tour où on l'applique et les deux suivants.
   const weapon=engine.activeWeaponItem(u);

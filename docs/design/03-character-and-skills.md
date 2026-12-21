@@ -278,16 +278,20 @@ apparaît ») : à gauche, la liste ; un clic sur une ligne ouvre sa roue à dro
   deux cases du haut regardent sa nature) ; une arme : l'arme plus sa catégorie. La roue : sa valeur, la moyenne de la
   compagnie, la bande entre le min et le max ; au survol, le détail des autres. Elle s'ouvre sur la catégorie de son
   arme préférée.
-- **Codé** (« Vas y », mise en page minimaliste) : les lignes dans character-sheet-copy.json (competences.liste) ; la
-  roue de l'onglet Camp, à l'encre sur le parchemin (bible : carte, bloc et rendu k-liste, sous k-predilection). Le bord
+- **Présentation V2** (Idan, 2026-12-21). Les lignes de `character-sheet-copy.json` (`competences.liste`) occupent le
+  parchemin de gauche. Le cadran central sur métal montre le mercenaire en turquoise, la moyenne des autres en
+  pointillés et leur étendue en hachures quand tous les axes ont une comparaison. Le bord
   de la roue : 100, une arme 200 (arme + catégorie), ou la plus haute valeur de la compagnie si elle va au-delà ; pour
   les PV et le Mouvement, qui n'ont pas d'échelle sur 100, la plus haute valeur de la compagnie. La ligne **Boucliers**
   (écu, rondache, pavois : bouclier + Boucliers) suit les catégories de corps à corps.
 
 ### Les autres cases de l'onglet (Idan, 2026-12-20)
 
-« On va ajouter des cases sur cette page, on verra ensuite comment on organise ça » ; « On met tout ça en vrac pour
-l'instant, on fera du design plus tard ! » (pour l'instant : à droite de la roue, les Aptitudes puis les Conseils).
+La culture teinte le cuir du bandeau et la catégorie sélectionnée depuis `culture-colors.json` à chaque rendu.
+La dorure reste indépendante. L’emblème central suit le style de combat. Les mages partagent le grimoire et
+portent le picto de leur école sur les pages, avec la même couleur que dans Magie.
+À droite, les ports d’armure et les aptitudes restent visibles jusqu’à l’ouverture du volet de l’intendant.
+Le bouton indique le nombre de conseils disponibles et disparaît quand il n’y en a aucun.
 
 - **Aptitudes** (« C'est indispensable ») : ses ports d'armure, oui ou non ; ses aptitudes (Empoisonnement des armes,
   Vision nocturne, Vol) et ses capacités de terrain (déplacements aquatique et sylvain, respiration aquatique), au

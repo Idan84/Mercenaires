@@ -41,7 +41,9 @@ for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,38);
+assert.equal(images.size,43);
+for(const nom of ["cuir","dorure","registre","aptitudes","conseils"])
+  assert.ok(images.has("assets/fiche/competences/"+nom+".webp"),nom);
 assert.ok(images.has("assets/fiche/camp/etabli.webp"));
 // Les flèches du kit du grimoire (Idan, 2026-12-09) : ouvrir un sort, revenir, faire défiler.
 for(const k of ["gauche","droite","haut","bas"]) assert.ok(images.has(`assets/kit/fleches/${k}.webp`));
@@ -1076,12 +1078,36 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.match(ui,/if\(nom==="Mouvement"\) return moteur\?\.movementBase\?moteur\.movementBase\(\{character:m,activeSet:1\}\):NaN;/);
   assert.match(ui,/const echelle=parCompagnie\.has\(nom\)\?haut:Math\.max\(L\.type==="arme"\?Number\(ech\.arme\)\|\|200:Number\(ech\.defaut\)\|\|100,haut\);/);
   assert.deepEqual(copie.competences.liste.echelles,{defaut:100,arme:200,compagnie:["Points de vie","Mouvement"]});
-  // Le rendu (bible, 2026-12-20 : mise en page minimaliste) : sous le style et l'arme préférée ; une radio par ligne, la
+  // Le registre de compétences (2026-12-21) : sous le style et l'arme préférée ; une radio par ligne, la
   // roue de la ligne cochée à droite ; au survol d'un sommet, la moyenne, le min et le max des autres.
   const bloc=data.blocs.find(b=>b.id==="k-liste");
-  assert.deepEqual([bloc.onglet,bloc.zone,bloc.x,bloc.y,bloc.w,bloc.h],["caracs","contenu",24,326,1120,740]);
+  assert.deepEqual([bloc.onglet,bloc.zone,bloc.x,bloc.y,bloc.w,bloc.h],["caracs","contenu",8,283,1114,781]);
   const haut=data.blocs.find(b=>b.id==="k-predilection");
   assert.ok(bloc.y>=haut.y+haut.h,"sous le style et l'arme préférée");
+  assert.deepEqual([haut.x,haut.y,haut.w,haut.h],[8,124,1566,159]);
+  // Les seules sources de teintes sont la culture courante et les neuf couleurs de Magie.
+  for(const id of ["k-predilection","k-liste"])
+    assert.ok(data.rendus[id].css.includes('var(--culture) url("assets/fiche/competences/cuir.webp")'));
+  assert.ok(ui.includes("ref.cultureColors?.rows")&&ui.includes("--culture:${vue.couleur_culture"));
+  const imageJeu=src=>assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",src)),src);
+  for(const style of Object.keys(copie.competences.styles)){
+    const e=V.ficheEmbleme({branche:"guerrier",style});
+    imageJeu(e.src);assert.ok(e.src.endsWith("/"+V.ficheSlug(style)+".png"));assert.equal(e.ecole,null);
+  }
+  for(const famille of copie.skills_layout.tir) for(const arme of enfants(famille)){
+    const e=V.ficheEmbleme({branche:"tir",arme:[arme]},famille);
+    imageJeu(e.src);
+    assert.ok(e.src.endsWith("/"+(famille==="Armes à feu"?"poudre":arme==="Arbalète"?"arbalete":"tir")+".png"));
+  }
+  for(const ecole of Object.keys(copie.competences.ecoles)){
+    const embleme=V.ficheEmbleme({branche:"magie",ecole}),cle=V.ficheSlug(ecole);
+    assert.equal(embleme.ecole.src,"assets/pictos/ecole-"+cle+".webp");
+    imageJeu(embleme.src);imageJeu(embleme.ecole.src);
+    const bande=peindre("k-predilection",{competences:{embleme,style:"Mage",arme:"Deux bâtons courts"}});
+    assert.ok(bande.includes('class="part part--'+cle+'"')&&bande.includes('grimoire.png'));
+    assert.ok(data.css_commun.includes(".part--"+cle+"{--ec:"),ecole);
+  }
+  assert.equal(V.ficheEmbleme({branche:"magie"}).ecole,null);
   const css=data.rendus["k-liste"].css;
   assert.match(css,/\.kl-choix:checked\+\.kl-ligne\+\.kr\{display:flex\}/);
   const roue=V.ficheRoue(axes,V.ROUE_COMPETENCES);
@@ -1090,7 +1116,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.doesNotMatch(h,/\{\{|\}\}/);
   assert.match(h,/<input type="radio" name="kligne" id="kl-haches" class="kl-choix" checked><label class="kl-ligne kl-ligne--section" for="kl-haches">Haches<\/label><div class="kr">/);
   assert.match(h,/id="kl-attaque" class="kl-choix">/);
-  assert.match(h,/<span class="e-autres"><span class="e-comp">Moyenne des autres : <b>50<\/b><br>De <b>20<\/b> à <b>200<\/b><\/span><\/span>/);
+  assert.match(h,/<span class="e-autres"><strong>A<\/strong><span class="e-comp">Moyenne des autres : <b>50<\/b><br>De <b>20<\/b> à <b>200<\/b><\/span><\/span>/);
   // Au survol, le détail de l'équipement (Idan, 2026-12-20 : « au survol sur la roue ») : la base, chaque objet, le total.
   assert.match(h,/<span class="e-equip"><span class="eq-ligne"><span>Base<\/span><b>57<\/b><\/span><span class="eq-ligne eq-ligne--malus"><span>Armure d’écailles<\/span><b>−14<\/b><\/span><span class="eq-ligne eq-ligne--total"><span>Total<\/span><b>43<\/b><\/span><\/span>/);
   assert.match(h,/class="repere repere--gauche moitie--bas"/);
@@ -1098,17 +1124,21 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.match(ui,/const equipement=L\.type==="arme"\?null:ficheDetailEquipement\(eff\(c\)\[nom\]\);/);
   assert.match(ui,/return lignes\.length\?\{base:Math\.round\(Number\(effet\.base\)\|\|0\),lignes,total:Math\.round\(Number\(effet\.value\)\|\|0\)\}:null;/);
   // Les aptitudes (« C'est indispensable », ports d'armure compris) et l'aura du capitaine ou d'un lieutenant ; les conseils
-  // de l'intendant (« un peu comme Magie ») : à droite de la roue, en vrac.
+  // de l'intendant (« un peu comme Magie ») : dans un volet posé sur les aptitudes.
   const geo=id=>(b=>[b.x,b.y,b.w,b.h])(data.blocs.find(b=>b.id===id));
-  assert.deepEqual([geo("k-aptitudes"),geo("k-conseils")],[[1150,326,410,330],[1150,672,410,394]]);
+  assert.deepEqual([geo("k-aptitudes"),geo("k-conseils")],[[1122,283,452,781],[1122,944,452,120]]);
   const apt=peindre("k-aptitudes",{aptitudes_competences:{ports:[{nom:"Légère",oui:true},{nom:"Lourde",oui:false}],
     aptitudes:[{nom:"Vision nocturne",texte:"Voit dans le noir."}],aucune:false,aura:{capitaine:true,lieutenant:false,bonus:25,portee:10}}});
-  assert.match(apt,/<span class="puce">Légère<\/span><span class="puce puce--non">Lourde<\/span>/);
-  assert.match(apt,/<span class="puce" title="Voit dans le noir\.">Vision nocturne<\/span>/);
-  assert.match(apt,/<b>Aura du capitaine :<\/b> \+25 en Courage pour ses alliés à 10 cases ou moins\./);
+  assert.ok(apt.includes('class="puce"')&&apt.includes('Légère<span class="statut">Maîtrisée'));
+  assert.ok(apt.includes('class="puce puce--non"')&&apt.includes('Lourde<span class="statut">Non maîtrisée'));
+  assert.ok(apt.includes('class="talent" tabindex="0"')&&apt.includes('<span class="e-autres"><b>Vision nocturne</b>Voit dans le noir.</span>'));
+  assert.ok(apt.includes("<h3>Aura du capitaine</h3><strong>+25 en Courage</strong><i>Alliés à 10 cases ou moins</i>"));
+  assert.ok(!apt.includes("avec-conseils"));
+  assert.equal(peindre("k-conseils",{conseils_competences:null}),"");
   assert.match(peindre("k-aptitudes",{aptitudes_competences:{ports:[],aptitudes:[],aucune:true,aura:null}}),/<span class="ka-vide">Aucune aptitude\.<\/span>/);
-  const cons=peindre("k-conseils",{conseils_competences:{intendant:"Elrion",de_intendant:"d’Elrion",armure:{en:"en armure lourde",lieu:"Académie de la survie"},
+  const cons=peindre("k-conseils",{conseils_competences:{nombre:3,intendant:"Elrion",de_intendant:"d’Elrion",armure:{en:"en armure lourde",lieu:"Académie de la survie"},
     arme:{nom:"Hache double",intendance:"Hache double",marchand:""},point:{nom:"esquive",intendance:"Bottes d’esquive",marchand:"",entrainement:"La Quintaine"}}});
+  assert.ok(cons.includes('<details class="kc"><summary>')&&cons.includes("<b>3</b>")&&cons.includes("Retour aux aptitudes"));
   assert.match(cons,/Conseils d’Elrion/);
   assert.match(cons,/<b>Armure<\/b><p>Il serait meilleur en armure lourde s’il l’apprenait\.<\/p><p><span>Apprendre<\/span> Académie de la survie<\/p>/);
   assert.match(cons,/<b>Arme : Hache double<\/b><p><span>Intendance<\/span> Hache double<\/p><\/div>/);

@@ -231,7 +231,18 @@ function ficheAtelier(competences,metiers){
 }
 // La roue de l'onglet Compétences (Idan, 2026-12-20 : « à droite une roue avec les valeurs précises et comparées ») : à
 // droite de la liste, jusqu'à six axes (les lames longues), leurs noms d'armes sur les côtés.
-const ROUE_COMPETENCES={w:620,h:620,cx:310,cy:310,r:170,ecart:14,ecartV:18};
+const ROUE_COMPETENCES={w:720,h:658,cx:354,cy:326,r:174,ecart:29,ecartOblique:18};
+
+// Un emplacement commun à tous les peuples. L'école du style, indépendante de
+// l'école consultée dans le grimoire, garde le vrai picto de l'onglet Magie.
+function ficheEmbleme(s,famille){
+  const arme=s.arme?.[0],ecole=s.branche==="magie"&&ficheSlug(s.ecole);
+  const dessin=s.branche==="magie"?"grimoire"
+    :s.branche==="tir"?(famille==="Armes à feu"?"poudre":arme==="Arbalète"?"arbalete":"tir")
+    :({deux_armes:"deux-armes",deux_mains:"deux-mains",bouclier:"bouclier",une_main:"une-main"})[s.style]||"une-main";
+  return {src:"assets/fiche/competences/"+dessin+".png",
+    ecole:ecole?{cle:ecole,src:"assets/pictos/ecole-"+ecole+".webp"}:null};
+}
 function ficheRoue(axes,geo=ROUE){
   const n=axes.length;
   if(!n) return null;
@@ -255,7 +266,10 @@ function ficheRoue(axes,geo=ROUE){
     // vers le bas les légendes »).
     etiquettes:axes.map((a,i)=>{
       const c=Math.cos(angle(i)),s=Math.sin(angle(i)),cote=Math.abs(c)<.3?(s<0?"haut":"bas"):c<0?"gauche":"droite";
-      const k=r+geo.ecart+(cote==="haut"||cote==="bas"?Number(geo.ecartV)||0:0),x=cx+k*c,y=cy+k*s;
+      // Dégager les libellés en diagonale de la couronne du cadran.
+      const vertical=cote==="haut"||cote==="bas";
+      const ajout=vertical?geo.ecartV:Math.abs(s)>.3?geo.ecartOblique:0;
+      const k=r+geo.ecart+(Number(ajout)||0),x=cx+k*c,y=cy+k*s;
       // moitie : la moitié de la roue où tombe l'étiquette ; sa bulle s'ouvre vers le centre (l'onglet Compétences).
       return {...a,cote,moitie:y>cy+1?"bas":"haut",left:Math.round(x/w*1000)/10,top:Math.round(y/h*1000)/10};
     })
@@ -483,6 +497,6 @@ function ficheCamembert(parts,{r=100}={}){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ROUE_COMPETENCES,ficheAtelier,ficheRoue,ficheListeLignes,ficheAxeNom,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ROUE_COMPETENCES,ficheAtelier,ficheRoue,ficheEmbleme,ficheListeLignes,ficheAxeNom,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

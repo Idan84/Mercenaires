@@ -179,6 +179,8 @@ details.cov-family{margin-top:10px}details.cov-family summary{cursor:pointer;fon
 .depot-img img{display:block;width:100%;height:100%;object-fit:contain}
 .depot-drop{border:2px dashed #8a7d6c;cursor:pointer;color:#e9e1d4;text-align:center;font-size:.86rem;line-height:1.4}
 .depot-drop.is-over{border-color:#e0a24c;background:#2a231c}
+.depot-drop.depot-multi{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));align-content:start;gap:6px;overflow:auto;scrollbar-width:none}
+.depot-drop.depot-multi img{height:64px}
 .depot-file{position:absolute;width:1px;height:1px;opacity:0}
 .depot-file:focus-visible+*,.depot-drop:focus-within{outline:2px solid #26221d}
 .depot-checks{margin:4px 0 10px;padding:0;list-style:none;display:grid;gap:4px;font-size:.84rem}

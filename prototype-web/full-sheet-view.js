@@ -231,7 +231,18 @@ function ficheAtelier(competences,metiers){
 }
 // La roue de l'onglet Compétences (Idan, 2026-12-20 : « à droite une roue avec les valeurs précises et comparées ») : à
 // droite de la liste, jusqu'à six axes (les lames longues), leurs noms d'armes sur les côtés.
-const ROUE_COMPETENCES={w:620,h:620,cx:310,cy:310,r:170,ecart:14,ecartV:18};
+const ROUE_COMPETENCES={w:720,h:658,cx:354,cy:326,r:174,ecart:29,ecartOblique:18};
+
+// Un emplacement commun à tous les peuples. L'école du style, indépendante de
+// l'école consultée dans le grimoire, garde le vrai picto de l'onglet Magie.
+function ficheEmbleme(s,famille){
+  const arme=s.arme?.[0],ecole=s.branche==="magie"&&ficheSlug(s.ecole);
+  const dessin=s.branche==="magie"?"grimoire"
+    :s.branche==="tir"?(famille==="Armes à feu"?"poudre":arme==="Arbalète"?"arbalete":"tir")
+    :({deux_armes:"deux-armes",deux_mains:"deux-mains",bouclier:"bouclier",une_main:"une-main"})[s.style]||"une-main";
+  return {src:"assets/fiche/competences/"+dessin+".webp",
+    ecole:ecole?{cle:ecole,src:"assets/pictos/ecole-"+ecole+".webp"}:null};
+}
 function ficheRoue(axes,geo=ROUE){
   const n=axes.length;
   if(!n) return null;
@@ -255,7 +266,10 @@ function ficheRoue(axes,geo=ROUE){
     // vers le bas les légendes »).
     etiquettes:axes.map((a,i)=>{
       const c=Math.cos(angle(i)),s=Math.sin(angle(i)),cote=Math.abs(c)<.3?(s<0?"haut":"bas"):c<0?"gauche":"droite";
-      const k=r+geo.ecart+(cote==="haut"||cote==="bas"?Number(geo.ecartV)||0:0),x=cx+k*c,y=cy+k*s;
+      // Dégager les libellés en diagonale de la couronne du cadran.
+      const vertical=cote==="haut"||cote==="bas";
+      const ajout=vertical?geo.ecartV:Math.abs(s)>.3?geo.ecartOblique:0;
+      const k=r+geo.ecart+(Number(ajout)||0),x=cx+k*c,y=cy+k*s;
       // moitie : la moitié de la roue où tombe l'étiquette ; sa bulle s'ouvre vers le centre (l'onglet Compétences).
       return {...a,cote,moitie:y>cy+1?"bas":"haut",left:Math.round(x/w*1000)/10,top:Math.round(y/h*1000)/10};
     })
@@ -482,7 +496,52 @@ function ficheCamembert(parts,{r=100}={}){
   })};
 }
 
+// L'onglet Équipement (Idan, 2026-12-21 ; doc 05, « L'onglet Équipement ») : les lignes de la comparaison
+// (game-core/equipment-compare.js) à l'écran. Plus haut est toujours mieux : l'écart avec ce qu'il porte, en vert s'il
+// monte, en rouge s'il baisse. Les mots : character-sheet-copy.json, equipement.
+const ficheEquipRemplir=(modele,vars)=>String(modele||"").replace(/\{(\w+)\}/g,(m,k)=>vars[k]??"");
+const ficheEquipNombre=n=>n<0?"−"+Math.abs(n):String(n);
+function ficheEquipValeur(l,v,mots={}){
+  if(v==null) return mots.rien||"–";
+  if(l.forme==="plage") return ficheEquipRemplir(mots.plage,{a:v[0],b:v[1]});
+  if(l.forme==="portee") return v[1]<=1?mots.contact:v[0]===v[1]?ficheEquipRemplir(mots.cases,{n:v[1]}):ficheEquipRemplir(mots.plage_cases,{a:v[0],b:v[1]});
+  if(l.forme==="prise") return mots.prises?.[v]||String(v);
+  if(l.forme==="pourcent") return `${l.signe||""}${String(v).replace(".",",")} %`;
+  if(l.forme==="oui") return v?mots.oui:mots.rien||"–";
+  return ficheEquipNombre(v);
+}
+// L'écart, au dixième (une charge de 0,8 % à 2 % : « +1,2 »).
+function ficheEquipEcart(a,b){
+  if(typeof a!=="number"||typeof b!=="number") return null;
+  const d=Math.round(Math.abs(b-a)*10)/10;
+  return d?{texte:(b>a?"+":"−")+String(d).replace(".",","),plus:b>a,moins:b<a}:null;
+}
+const ficheEquipNom=(l,mots)=>l.cle==="aura"?ficheEquipRemplir(mots.aura,{nom:l.nom}):l.nom;
+// Une comparaison : ses groupes, chaque ligne avec ce qu'il porte et les objets essayés (types : sous les dégâts).
+function ficheComparaison(r,mots={}){
+  return {groupes:(r?.groupes||[]).map(g=>({nom:mots.groupes?.[g.groupe]||g.groupe,lignes:g.lignes.map(l=>({
+    nom:ficheEquipNom(l,mots),
+    porte:{texte:ficheEquipValeur(l,l.porte,mots),petit:(l.types||[]).join(" ou ")},
+    valeurs:l.valeurs.map((v,i)=>({texte:ficheEquipValeur(l,v,mots),petit:(l.types_essais?.[i]||[]).join(" ou "),ecart:ficheEquipEcart(l.porte,v)}))
+  }))}))};
+}
+// Le bilan de ce qu'il porte : un set par colonne (son arme ; précision, puissance, dégâts, pénétration, portée), puis
+// protection, résistances et handicap, avec ce que l'équipement y ajoute ou retire. noms : les noms des lignes de dégâts
+// (game-core/equipment-compare.js, NOMS).
+function ficheBilan(b,mots={},noms={}){
+  const sets=b?.sets||[],portee={forme:"portee"},plage={forme:"plage"};
+  const rang=(cle,texte,petit=()=>"")=>({nom:noms[cle]||cle,valeurs:sets.map(s=>({texte:texte(s),petit:petit(s)}))});
+  const ligne=l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:l.base==null?null:ficheEquipEcart(l.base,l.valeur)});
+  return {titres:mots.groupes||{},sets:sets.map(s=>({titre:ficheEquipRemplir(mots.set,{n:s.set}),arme:s.nom})),
+    lignes_sets:[rang("precision",s=>ficheEquipNombre(s.precision)),rang("puissance",s=>ficheEquipNombre(s.puissance)),
+      rang("degats",s=>ficheEquipValeur(plage,s.degats,mots),s=>s.types.join(" ou ")),
+      rang("penetration",s=>s.penetration==null?mots.rien||"–":ficheEquipNombre(s.penetration)),
+      rang("portee",s=>ficheEquipValeur(portee,s.portee,mots))],
+    protection:(b?.protection||[]).map(l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:null})),
+    resistances:(b?.resistances||[]).map(ligne),handicap:(b?.handicap||[]).map(ligne)};
+}
+
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ROUE_COMPETENCES,ficheAtelier,ficheRoue,ficheListeLignes,ficheAxeNom,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ROUE_COMPETENCES,ficheAtelier,ficheRoue,ficheEmbleme,ficheListeLignes,ficheAxeNom,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,ficheEquipValeur,ficheEquipEcart,ficheComparaison,ficheBilan,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

@@ -23,7 +23,9 @@
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const number=value=>Number(value)||0;
 
-  function createItemCards({reference}={}){
+  // gearQuality (facultatif) : la qualité que le combat donne à un objet sans qualité propre (un casque : celle de son tier ;
+  // combat-engine.js), pour que la carte dise le même malus que le jeu.
+  function createItemCards({reference,gearQuality}={}){
     const weapons=new Map(rows(reference?.weapons).map(r=>[r.nom,r]));
     const skills=new Map(rows(reference?.skills).map(r=>[r.nom,r]));
     const armors=rows(reference?.baseArmors);
@@ -113,6 +115,8 @@
         }),
         dodge:number(armor.malus_esquive_base)*q.bad,
         speed:number(armor.malus_vitesse_base)*q.bad,
+        // Discrétion (Idan, 2026-11-12 : les grosses armures, les mêmes points que l'Esquive) ; combat-engine.js, armorMobility.
+        stealth:number(armor.malus_discretion_base)*q.bad,
         magic:number(armor.alteration_magique_base)*q.bad,
         description:armor.description||null
       };
@@ -120,6 +124,10 @@
 
     // Bague de magie (Idan, 2026-10-24) : malus en % sur les deux écoles opposées (skills.json, ecoles_opposees).
     // Casque de constitution (Idan, 2026-10-25) : malus en % sur une caractéristique (malus_caracteristique) et Vitesse.
+    function gearMalus(item){
+      const q=gearQuality?gearQuality(item):null;
+      return Number(q?.multiplicateur_malus)||quality(item).bad;
+    }
     function statGearCard(item,template){
       const tier=Number(item.tier)||1;
       const own=template.malus_caracteristique?number(template["malus_t"+tier]):0;
@@ -127,7 +135,10 @@
       const opposites=own?[template.malus_caracteristique]
         :malus?String(skills.get(template.caracteristique)?.ecoles_opposees||"").split(",").map(x=>x.trim()).filter(Boolean):[];
       return {kind:item.itemType,category:statGear[item.itemType].category,stat:template.caracteristique,
-        bonus:number(template["bonus_t"+tier]),points:template.type_bonus==="points",malus,opposites,speed:number(template["vitesse_t"+tier])};
+        bonus:number(template["bonus_t"+tier]),points:template.type_bonus==="points",malus,opposites,speed:number(template["vitesse_t"+tier]),
+        // Casques (Idan, 2026-11-09 : « encore 5 pour les casques ») : l'altération magique × le malus de leur qualité, comme
+        // magic.js (gearPenaltyLines) la compte.
+        magic:number(template.alteration_magique_base)*gearMalus(item)};
     }
 
     // Carte d'un objet, ou null si ce n'est ni une arme, ni une armure, ni des bottes, une ceinture, une amulette, une

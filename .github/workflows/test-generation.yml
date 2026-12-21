@@ -175,6 +175,7 @@ jobs:
       - run: node tests/spell-icons.test.js
       - run: node tests/starting-spells.test.js
       - run: node tests/equipment-effects.test.js
+      - run: node tests/equipment-compare.test.js
       - run: node tests/equipment-deals.test.js
       - run: node tests/deal-ui.test.js
       - run: node tests/history.test.js
@@ -236,6 +237,7 @@ jobs:
       - run: node --check game-core/steward-advice.js
       - run: node --check game-core/combat-style.js
       - run: node --check game-core/armor-ports.js
+      - run: node --check game-core/equipment-compare.js
       - run: node --check game-core/armor-study.js
       - run: node --check prototype-web/armor-study-ui.js
       - run: node --check game-core/lumber.js

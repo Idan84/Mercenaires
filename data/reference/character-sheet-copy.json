@@ -939,5 +939,106 @@
         ]
       }
     }
+  },
+  "equipement": {
+    "description": "L’onglet Équipement de la fiche complète (Idan, 2026-12-21 ; doc 05, « L’onglet Équipement ») : la grille validée, le bilan de ce qu’il porte, le tiroir (Inventaire, Comparer). Des mots courts, pas de phrases (Idan : « Faut virer le phrasé »). cadres : le titre de chaque cadre de la grille (son bloc réservé dans la bible) ; groupes : les groupes de la comparaison (game-core/equipment-compare.js) ; set, plage, cases, plage_cases, aura : {n}, {a}, {b}, {nom} ; types : les filtres de l’inventaire, dans l’ordre (itemType, nom) ; tris : le tri de l’inventaire ; caracs_armure : la protection d’une armure, nommée comme dans la comparaison, pour le filtre Carac.",
+    "cadres": {
+      "e-set2": "Set de rechange",
+      "e-bagues": "Bagues",
+      "e-ceinture": "Ceinture",
+      "e-monture": "Monture"
+    },
+    "groupes": {
+      "degats": "Dégâts",
+      "maniement": "Maniement",
+      "protection": "Protection",
+      "resistances": "Résistances",
+      "handicap": "Handicap",
+      "caracs": "Caractéristiques"
+    },
+    "set": "Set {n}",
+    "plage": "{a} à {b}",
+    "contact": "Contact",
+    "cases": "{n} cases",
+    "plage_cases": "{a} à {b} cases",
+    "prises": {
+      "1 main": "Une main",
+      "2 mains": "Deux mains",
+      "Au choix": "Au choix"
+    },
+    "oui": "Oui",
+    "rien": "–",
+    "aura": "{nom} des alliés",
+    "types": [
+      [
+        "weapon",
+        "Armes"
+      ],
+      [
+        "armor",
+        "Armures"
+      ],
+      [
+        "helmet",
+        "Casques"
+      ],
+      [
+        "cape",
+        "Capes"
+      ],
+      [
+        "gloves",
+        "Gants"
+      ],
+      [
+        "boots",
+        "Bottes"
+      ],
+      [
+        "pants",
+        "Culottes"
+      ],
+      [
+        "belt",
+        "Ceinturons"
+      ],
+      [
+        "amulet",
+        "Amulettes"
+      ],
+      [
+        "ring",
+        "Bagues"
+      ],
+      [
+        "potion",
+        "Fioles"
+      ]
+    ],
+    "tout": "Tout",
+    "carac": "Carac",
+    "tris": [
+      [
+        "tier",
+        "Tri : tier"
+      ],
+      [
+        "nom",
+        "Tri : nom"
+      ],
+      [
+        "type",
+        "Tri : type"
+      ]
+    ],
+    "caracs_armure": {
+      "Tranchant": "Tranchant",
+      "Perforant": "Perforant",
+      "Contondant": "Contondant",
+      "Brûlant": "Feu",
+      "Glaçant": "Froid",
+      "Foudroyant": "Foudre",
+      "Corrosif": "Corrosif"
+    }
   }
 }

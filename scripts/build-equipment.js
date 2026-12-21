@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 
-// Images d'équipement (Idan, 2026-10-23) : masters dans assets-src/Equipements/ (1024 px, fond noir)
+// Images d'équipement (Idan, 2026-10-23) : masters dans assets-src/Equipements/ (1024 px, fond noir ; ou PNG transparent,
+// posé sur le noir)
 // → versions du jeu dans prototype-web/assets/equipment/ (WebP 256 px) et, pour la grande image de la carte d'objet
 // (Idan, 2026-10-25), prototype-web/assets/equipment-large/ (WebP 512 px, mêmes chemins).
 // - Armures/, Armes/, Bottes/, Ceintures/, Amulettes/, Capes/, Gants/, Culottes/, Bagues/ et Casques/<Nom>_[T]<tier>[_horodatage].jpg : le nom est reconnu sans accents,
@@ -64,40 +65,59 @@ const families=[
   {dir:"Bagues",out:"bagues",names:rows("rings.json").map(r=>r.nom)},
   {dir:"Casques",out:"casques",names:rows("helmets.json").map(r=>r.nom)}
 ];
-const available=[];
-const problems=[];
+// La sortie d'un master (« Casque_de_constitution_T1.png » dans Casques/) : « casques/casque-de-constitution-1 », ou null.
+function masterOut(family,file){
+  // Tier en fin de nom, avec ou sans « T » (« Bottes_vitesse_2 », « Ceinture_de_mana_T2 »).
+  const match=path.parse(file).name.match(/^(.*?)[ _-]+T?(\d)(?:[ _-]+\d{6,})?$/i);
+  const name=match&&findReference(match[1],family.names);
+  return name?`${family.out}/${slug(name)}-${match[2]}`:null;
+}
 
-for(const family of families){
-  fs.mkdirSync(path.join(OUT,family.out),{recursive:true});
-  fs.mkdirSync(path.join(OUT_LARGE,family.out),{recursive:true});
-  for(const file of masters(family.dir)){
-    // Tier en fin de nom, avec ou sans « T » (« Bottes_vitesse_2 », « Ceinture_de_mana_T2 »).
-    const match=path.parse(file).name.match(/^(.*?)[ _-]+T?(\d)(?:[ _-]+\d{6,})?$/i);
-    const name=match&&findReference(match[1],family.names);
-    if(!name){ problems.push(`${family.dir}/${file} : nom ou tier non reconnu`); continue; }
-    const out=`${family.out}/${slug(name)}-${match[2]}`;
-    convert([path.join(SRC,family.dir,file),"-resize","256x256","-quality","82",path.join(OUT,out+".webp")]);
-    convert([path.join(SRC,family.dir,file),"-resize","512x512","-quality","80",path.join(OUT_LARGE,out+".webp")]);
-    available.push(out);
-    console.log(`${family.dir}/${file} → ${out}.webp`);
+function main(){
+  const available=[];
+  const problems=[];
+  // --only Casques/Casque_de_constitution_T1.png … : ne convertit que ces masters (une intégration de dépôts,
+  // scripts/integrer-depots.js) ; equipment-art.js liste toujours tout.
+  const ONLY=process.argv.includes("--only")?new Set(process.argv.slice(process.argv.indexOf("--only")+1)):null;
+  const wanted=rel=>!ONLY||ONLY.has(rel);
+
+  for(const family of families){
+    fs.mkdirSync(path.join(OUT,family.out),{recursive:true});
+    fs.mkdirSync(path.join(OUT_LARGE,family.out),{recursive:true});
+    for(const file of masters(family.dir)){
+      const out=masterOut(family,file);
+      if(!out){ problems.push(`${family.dir}/${file} : nom ou tier non reconnu`); continue; }
+      // Un master PNG transparent (Idan, 2026-12-21 : « J'ai rajouté 4 casques en PNG ») est posé sur le noir, comme les
+      // autres : le jeu ne change pas ; le master garde sa transparence pour plus tard.
+      const flat=["-background","black","-alpha","remove","-alpha","off"];
+      if(wanted(`${family.dir}/${file}`)){
+      convert([path.join(SRC,family.dir,file),...flat,"-resize","256x256","-quality","82",path.join(OUT,out+".webp")]);
+      convert([path.join(SRC,family.dir,file),...flat,"-resize","512x512","-quality","80",path.join(OUT_LARGE,out+".webp")]);
+      console.log(`${family.dir}/${file} → ${out}.webp`);
+      }
+      available.push(out);
+    }
   }
-}
 
-fs.mkdirSync(path.join(OUT,"frames"),{recursive:true});
-for(const file of masters("Frames")){
-  const match=file.match(/frame[ _-]*(\d)/i);
-  if(!match){ problems.push(`Frames/${file} : tier non reconnu`); continue; }
-  const out=`frames/frame-${match[1]}`;
-  // Recadré sur le cadre (le noir autour disparaît à l'écran, mode « screen »), puis carré de 256 px.
-  convert([path.join(SRC,"Frames",file),"-fuzz","12%","-trim","+repage","-resize","256x256!","-quality","85",path.join(OUT,out+".webp")]);
-  available.push(out);
-  console.log(`Frames/${file} → ${out}.webp`);
-}
+  fs.mkdirSync(path.join(OUT,"frames"),{recursive:true});
+  for(const file of masters("Frames")){
+    const match=file.match(/frame[ _-]*(\d)/i);
+    if(!match){ problems.push(`Frames/${file} : tier non reconnu`); continue; }
+    const out=`frames/frame-${match[1]}`;
+    available.push(out);
+    if(!wanted(`Frames/${file}`)) continue;
+    // Recadré sur le cadre (le noir autour disparaît à l'écran, mode « screen »), puis carré de 256 px.
+    convert([path.join(SRC,"Frames",file),"-fuzz","12%","-trim","+repage","-resize","256x256!","-quality","85",path.join(OUT,out+".webp")]);
+    console.log(`Frames/${file} → ${out}.webp`);
+  }
 
-available.sort();
-fs.writeFileSync(path.join(ROOT,"prototype-web","equipment-art.js"),
-  `"use strict";\n\n// Généré par scripts/build-equipment.js : images d'équipement présentes dans assets/equipment/.\n`+
-  `const EQUIPMENT_ART=new Set(${JSON.stringify(available,null,2)});\n`);
-for(const problem of problems) console.warn("⚠ "+problem);
-console.log(`${available.length} images d'équipement.`);
-if(problems.length) process.exitCode=1;
+  available.sort();
+  fs.writeFileSync(path.join(ROOT,"prototype-web","equipment-art.js"),
+    `"use strict";\n\n// Généré par scripts/build-equipment.js : images d'équipement présentes dans assets/equipment/.\n`+
+    `const EQUIPMENT_ART=new Set(${JSON.stringify(available,null,2)});\n`);
+  for(const problem of problems) console.warn("⚠ "+problem);
+  console.log(`${available.length} images d'équipement.`);
+  if(problems.length) process.exitCode=1;
+}
+if(require.main===module) main();
+module.exports={SRC,OUT,OUT_LARGE,families,masters,masterOut,slug,findReference};

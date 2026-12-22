@@ -585,8 +585,8 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.match(css, /\.hc-tag\{[^}]*--blason:0%;[^}]*height:45px;[^}]*padding:2px 3px 2px 25px;/, "blason par défaut et place réservée");
     assert.match(css, /\.hc-tag\{[^}]*text-align:center;font:700 15px\//);
     assert.match(css, /\.hc-tags\{[^}]*width:460px;justify-self:center;/, "quatre plaques de 106 px et leurs écarts, centrées");
-    assert.match(css, /\.hc-tag-barre\{[^}]*background:url\("assets\/fiche\/bref\/blasons\.png"\) var\(--blason\) center\/500% 100% no-repeat/);
-    assert.ok(fs.existsSync(path.join(root,"prototype-web/assets/fiche/bref/blasons.png")));
+    assert.match(css, /\.hc-tag-barre\{[^}]*background:url\("assets\/fiche\/bref\/blasons\.webp"\) var\(--blason\) center\/500% 100% no-repeat/);
+    assert.ok(fs.existsSync(path.join(root,"prototype-web/assets/fiche/bref/blasons.webp")));
     assert.match(css, /\.hc-tag-nom\{display:flex;flex-direction:column;align-items:center;/);
     assert.match(css, /\.hc-tag-nom>span\{[^}]*white-space:nowrap[;}]/);
     assert.match(css, /\.hc-tag--unknown>\.hc-tag-barre\{display:none\}/, "le blason ne révèle pas le type inconnu");

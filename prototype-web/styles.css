@@ -3246,7 +3246,7 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .hc-tag:hover{background:linear-gradient(#fffbd9,#ffe8b5,#ffdaa0);border-color:#915214}
 .hc-tag-nom{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
 .hc-tag-nom>span{white-space:nowrap}
-.hc-tag-barre{position:absolute;left:1px;top:50%;width:24px;height:34px;transform:translateY(-50%);background:url("assets/fiche/bref/blasons.png") var(--blason) center/500% 100% no-repeat}
+.hc-tag-barre{position:absolute;left:1px;top:50%;width:24px;height:34px;transform:translateY(-50%);background:url("assets/fiche/bref/blasons.webp") var(--blason) center/500% 100% no-repeat}
 .hc-tag--cac{--blason:25%;--fonce:#1c2f52}
 .hc-tag--tir{--blason:50%;--fonce:#1d3a1a}
 .hc-tag--magie{--blason:75%;--fonce:#33195c}

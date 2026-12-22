@@ -107,7 +107,7 @@ const cultures = CULTURE_COLORS.map(row => ({...row,
   sombre: midTone(row.couleur, TONES.sombre.L, TONES.sombre.maxC), clair: midTone(row.couleur, TONES.clair.L, TONES.clair.maxC)}));
 const CULTURE_TOKENS = cultures.flatMap(c => [
   color(`culture-${c.cle}-sombre`, c.sombre, `${c.nom} : ton sombre (proposé, pas encore utilisé) — texte ou trait de la culture sur un fond clair.`),
-  color(`culture-${c.cle}-moyen`, c.couleur, `${c.nom} : ton moyen (validé) — phrase d'origine de la fiche au survol, sur \`hc-page\`.`),
+  color(`culture-${c.cle}-moyen`, c.couleur, `${c.nom} : ton moyen (validé) — teinte du cuir de l’équipement et des fenêtres de recrutement et de combat.`),
   color(`culture-${c.cle}-clair`, c.clair, `${c.nom} : ton clair (proposé, pas encore utilisé) — fond léger ou reflet de la culture.`),
 ]);
 
@@ -138,7 +138,8 @@ const TYPE_GROUPS = [
     // Tailles de la fiche : une part de la hauteur du cartouche (565 px × 14,35 % = 81,08 px) ; ici en pixels.
     checkedStyle("font:700 calc(var(--hc-cart-h) * .54 * var(--hc-name-fit,1))/1.05 var(--police-texte);letter-spacing:.01em", ".hc-banner h3", ST, "nom-fiche", "texte", "43.8px", 1.05, 700, {letterSpacing: ".01em"}, "Hargrim Pierremarteau", "Le nom, dans le cartouche (0,54 × la hauteur du cartouche ; plus petit au-delà de 20 caractères)"),
     checkedStyle("font:italic 500 calc(var(--hc-cart-h) * .29)/1.15 var(--police-texte)", ".hc-title", ST, "titre-fiche", "texte", "23.5px", 1.15, 500, {fontStyle: "italic"}, "Canonnier en herbe", "En italique, le titre sous le nom (0,29 × la hauteur du cartouche ; au masculin pour tous)"),
-    checkedStyle("font:700 20px/1.15 var(--police-texte)", ".hc-origin", ST, "phrase-origine", "texte", "20px", 1.15, 700, {}, "Nain des montagnes au sang de dragon", "La phrase d'origine, dans le ton moyen de la culture"),
+    checkedStyle("font:700 22px/1.04 var(--police-texte)", ".hc-origin", ST, "phrase-origine", "texte", "22px", 1.04, 700, {}, "Nain des montagnes", "Le peuple et la culture au pied du portrait"),
+    checkedStyle("font:italic 500 21px/1.03 var(--police-texte)", ".hc-origin em", ST, "ascendance-fiche", "texte", "21px", 1.03, 500, {fontStyle: "italic"}, "au sang de dragon", "L’ascendance sous le peuple, si elle existe"),
   ]},
 ];
 
@@ -154,8 +155,8 @@ const SHADOWS = [
   shadow("ombre-nom-fiche", ST, ".hc-banner h3", "0 3px 3px rgba(0,0,0,.55)", "Sous le nom de la fiche au survol (en filtre drop-shadow : les lettres sont remplies de texture)."),
   shadow("ombre-titre-fiche", ST, ".hc-title span", "1px 1px 1.5px rgba(0,0,0,.65)", "Sous le titre de la fiche au survol (en filtre drop-shadow)."),
   shadow("ombre-ornement-titre", ST, ".hc-orn", "1px 1px 1.5px rgba(0,0,0,.65)", "Sous les ornements du titre de la fiche au survol (en filtre drop-shadow)."),
-  shadow("ombre-picto", ST, ".hc-emblem .picto", "0 2px 3px rgba(36,24,12,.55)", "Sous les pictos peuple, culture, ascendance de la fiche au survol (en filtre drop-shadow)."),
-  shadow("ombre-phrase-origine", ST, ".hc-origin", "0 1px 1.5px rgba(40,22,8,.3)", "Sous la phrase d'origine de la fiche au survol (text-shadow)."),
+  shadow("ombre-picto", ST, ".hc-emblem .picto", "0 2px 4px #070403", "Sous les pictos peuple, culture, ascendance de la fiche au survol (en filtre drop-shadow)."),
+  shadow("ombre-phrase-origine", ST, ".hc-origins,.hc-event", "0 2px 4px #000", "Sous la phrase d'origine de la fiche au survol (text-shadow)."),
 ];
 
 const dim = (name, file, selector, literal, value, usage) => (cssLiteral(file, selector, literal), {name, value, usage});
@@ -166,8 +167,8 @@ const DIMENSIONS = [
   dim("parchemin-bord", CC, ".parch::before", "border-width:100px", "100px", "Épaisseur des bords du parchemin d'Idan (ses coins ne sont jamais déformés)."),
   dim("fiche-largeur", ST, ".hover-card", "--hc-w:860px", "860px", "Largeur de la fiche au survol."),
   dim("fiche-hauteur", ST, ".hover-card", "--hc-h:565px", "565px", "Hauteur de la fiche au survol."),
-  dim("picto-origine", ST, ".hc-emblem .picto", "width:48px;height:48px", "48px", "Taille des pictos peuple, culture, ascendance de la fiche au survol."),
-  dim("ecart-pictos-origine", ST, ".hc-emblems", "gap:12px", "12px", "Écart entre les pictos peuple, culture, ascendance de la fiche au survol."),
+  dim("picto-origine", ST, ".hc-emblem .picto", "width:52px;height:52px", "52px", "Taille des pictos peuple, culture, ascendance de la fiche au survol."),
+  dim("ecart-pictos-origine", ST, ".hc-emblems", "gap:9px", "9px", "Écart entre les pictos peuple, culture, ascendance de la fiche au survol."),
 ];
 
 function families() {
@@ -263,7 +264,7 @@ const BUNDLE_RULES = [
     ".btn", ".btn::before", ".btn .fl", ".btn:hover", ".btn:hover::before", ".btn:active", ".btn:active::before", ".btn:focus-visible",
     ".btn[disabled]", ".btn[disabled]::before"],
   [ST, ".hover-card", ".hc-portrait", ".hc-banner", ".hc-banner h3", ".hc-title", ".hc-title span", ".hc-title.is-two-lines span",
-    ".hc-orn", ".hc-orn--r", ".hc-page", ".hc-origins", ".hc-emblems", ".hc-emblem", ".hc-emblem .picto", ".hc-origin",
+    ".hc-orn", ".hc-orn--r", ".hc-page", ".hc-origins,.hc-event", ".hc-origins", ".hc-emblems", ".hc-emblem", ".hc-emblem .picto", ".hc-origin", ".hc-origin em",
     ".hover-card--popup", ".hover-card--popup .hc-portrait", ".hover-card--popup :is(.hc-banner,.hc-page)", ".hover-card--popup .hc-banner",
     ".hover-card--popup .hc-page"],
 ];
@@ -372,11 +373,12 @@ function fichePreview() {
   const cards = FICHE_EXAMPLES.map(e => {
     const c = cultures.find(x => x.cle === e.cle);
     const pictos = [`Peuples/${slug(e.people)}.webp`, `Cultures/${e.cle}.webp`, ...(e.ascendance ? [`Ascendances/${slug(e.ascendance)}.webp`] : [])];
+    const origin = HOVER.originPhrase({people: e.people, culture: c.nom});
     const phrase = HOVER.originPhrase({people: e.people, culture: c.nom, ascendance: e.ascendance});
     return `<div class="extrait"><article class="hover-card" style="${esc(cultureFrameVars(e.cle))}">
-  <div class="hc-portrait"></div>
+  <div class="hc-portrait"><section class="hc-origins" aria-label="Origines"><div class="hc-emblems">${pictos.map(p => `<span class="hc-emblem"><img class="picto" src="{{asset:${p}}}" alt=""></span>`).join("")}</div><p class="hc-origin">${esc(origin)}${e.ascendance ? ` <em>${esc(phrase.slice(origin.length).trim())}</em>` : ""}</p></section></div>
   <header class="hc-banner"><h3>${esc(e.name)}</h3><p class="hc-title"><i class="hc-orn"></i><span>${esc(e.title)}</span><i class="hc-orn hc-orn--r"></i></p></header>
-  <div class="hc-page"><section class="hc-origins" aria-label="Origines"><div class="hc-emblems">${pictos.map(p => `<span class="hc-emblem"><img class="picto" src="{{asset:${p}}}" alt=""></span>`).join("")}</div><p class="hc-origin">${esc(phrase)}</p></section></div>
+  <div class="hc-page"></div>
 </article></div>`;
   }).join("\n");
   return `<!-- @dsCard group="Fiches" height=820 subtitle="Zones 1 (cartouche du nom) et 2 (origines), sur trois cultures" -->
@@ -384,7 +386,7 @@ function fichePreview() {
 <html lang="fr">
 <head><meta charset="utf-8"><title>Fiche au survol</title>
 ${FONTS_LINK}
-<style>body{margin:0;padding:20px 0;background:var(--ink);display:grid;gap:20px;justify-content:center}.extrait{height:245px;overflow:hidden}</style></head>
+<style>body{margin:0;padding:20px 0;background:var(--ink);display:grid;gap:20px;justify-content:center}.extrait{height:245px;overflow:hidden}.extrait .hc-portrait{height:235px}</style></head>
 <body>
 ${cards}
 </body>

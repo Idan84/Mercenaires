@@ -3,7 +3,7 @@
 // L'intégration automatique des dépôts de la Design Lab (Idan, 2026-12-21 : « Ça peut pas se retraiter de manière
 // auto ? Y'a besoin que tu regardes à chaque fois ? ») : scripts/integrer-depots.js (les dépôts en attente, où ranger
 // leur master, les vérifications), scripts/build-tavern.js (les images intégrées passent devant celles de Hostinger),
-// scripts/build-equipment.js (un PNG transparent posé sur le noir ; --only).
+// scripts/build-equipment.js (transparence des objets, --only).
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const os=require("node:os");
@@ -94,10 +94,29 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
   assert.match(src,/gardée telle quelle \(sa source n'est plus là\)/);
 }
 
-// 5. Les objets : un PNG transparent posé sur le noir ; --only ne convertit que les masters intégrés.
+// 5. Les deux tailles conservent la transparence. --only ne convertit que les masters intégrés.
 {
   const src=read("scripts/build-equipment.js");
-  assert.match(src,/const flat=\["-background","black","-alpha","remove","-alpha","off"\];/);
+  const appels=[];
+  Equipment.convertirObjet("Arc_T2.png","petit.webp","grand.webp",args=>appels.push(args));
+  assert.deepEqual(appels,[
+    ["Arc_T2.png","-resize","256x256","-quality","82","petit.webp"],
+    ["Arc_T2.png","-resize","512x512","-quality","80","grand.webp"]
+  ]);
+  // Sur les postes avec ImageMagick, vérifier aussi les pixels des WebP produits.
+  const {spawnSync,execFileSync}=require("node:child_process");
+  if(spawnSync("convert",["-version"],{encoding:"utf8"}).stdout?.includes("ImageMagick")){
+    const dir=fs.mkdtempSync(path.join(os.tmpdir(),"equipement-"));
+    try{
+      const png=path.join(dir,"Arc_T2.png"),sorties=[256,512].map(n=>path.join(dir,n+".webp"));
+      execFileSync("convert",["-size","64x64","xc:none","-fill","red","-draw","rectangle 16,16 48,48",png]);
+      Equipment.convertirObjet(png,...sorties);
+      for(const [i,image] of sorties.entries()){
+        const format="%wx%h %[fx:p{0,0}.a] %[fx:p{w/2,h/2}.a]";
+        assert.equal(execFileSync("convert",[image,"-format",format,"info:"],{encoding:"utf8"}),["256x256 0 1","512x512 0 1"][i]);
+      }
+    } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+  }
   assert.match(src,/const wanted=rel=>!ONLY\|\|ONLY\.has\(rel\);/);
   assert.match(src,/if\(require\.main===module\) main\(\);/);
 }

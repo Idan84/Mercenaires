@@ -277,6 +277,11 @@ règles symétriques.
   courbe de l'XP gagnée sur la période par la valeur choisie (la plus forte hausse par défaut) et par la moyenne des
   autres qui l'ont, et l'encart de la cause principale (« Entraînement : La Meule 67 % »), aligné sur le bas du cadre de
   gauche.
+  Le registre de Chatty (2026-12-22) : les deux pages jointives d'un registre, le cuir de gauche à la couleur de sa
+  culture ; à gauche toujours sans titre (Idan : « Retirer le titre »), les écoles et les sorts avec leur image, des
+  pages de lignes entières (flèches ou molette) ; à droite, au survol ou au clavier, une sonde donne le relevé le plus
+  proche (son XP et celle des autres) ; la moyenne des autres s'interrompt les jours sans comparaison ; la zone colorée
+  part de zéro, même pour une perte. Rien n'a changé : « Aucun changement » et ses deux phrases (Idan : gardées).
 - Aucune règle de jeu : un relevé, que l'interface raconte (la case Progrès d'« En bref », l'onglet Évolution de la fiche
   complète).
   Code : `game-core/progress-history.js` ; données sur le mercenaire : `progress` ; les noms des causes :

@@ -135,21 +135,26 @@ cartes d’objets »).
 « Intègre cet onglet au jeu », après trois maquettes. Pas de phrase à l’écran (« Faut virer le phrasé ») : des titres
 courts et des chiffres.
 
-- **À gauche, ce qu’il porte** : la grille validée dans la bible le 30 novembre (les cases de la silhouette, puis les
-  cadres Set de rechange avec son bouton ⇄, Bagues, Ceinture et Monture, qui déborde un peu à droite) ; la silhouette à
-  l’encre, à 20 %. Un clic sur une case : retirer, troquer, donner, réaménager (les échanges d’avant).
+- **À gauche, la tenue** (Chatty, 2026-12-22 ; Idan : « Remplacer la silhouette ») : plus de silhouette ; les 23
+  emplacements sur le cuir teinté de sa culture : Tenue (tête, armure, cape, amulette, gants, ceinturon, culotte,
+  bottes), Bagues (6, rondes), Set 1 et Set 2 avec le bouton ⇄ pour les permuter, Ceinture (4 fioles) et Monture. Une
+  arme à deux mains se voit aussi, estompée, dans la main secondaire. Un clic sur une case : retirer, troquer, donner,
+  réaménager (les échanges d’avant). La place des cases est dans le CSS du rendu e-silhouette de la bible ; le nom
+  sous chaque case, dans character-sheet-copy.json (courts).
 - **Le bilan, en gros** (« Grille + bilan ») : les dégâts de chaque set (son arme, précision, puissance, dégâts et leur
   type, pénétration, portée), puis Protection (Corrosif compris), Résistances et Handicap (Vitesse, Esquive, Discrétion,
   Initiative, Magie) ; le petit chiffre en couleur : ce que son équipement ajoute ou retire.
-- **Le tiroir** (« des tiroirs qui s’étalent et permettent de mettre les infos en gros » ; « Toute la page ») : tout à
-  droite, la barre dorée du kit, debout, et deux poignées, Inventaire et Comparer ; ouvert, il couvre tout le parchemin,
-  comme celui de Magie ; la flèche le referme.
-- **Inventaire** : les siens (ce qu’il possède sans le porter) ou l’Intendance ; filtres par type, par carac (ce que la
-  carte de l’objet améliore) et un tri (tier, nom, type) ; des cases de 120 px, des flèches du kit pour défiler, sans
-  barre. L’objet choisi face à ce qu’il porte, seules les lignes qui changent ; Équiper ouvre le menu de l’objet (son
-  inventaire ou un emplacement ; il peut refuser) ; l’épingle le garde pour Comparer.
+- **Le tiroir** (« des tiroirs qui s’étalent et permettent de mettre les infos en gros » ; « Toute la page ») : les
+  boutons Inventaire et Comparer sous le bilan ; ouvert, il couvre la tenue et le bilan ; le bouton Équipement le
+  referme.
+- **Inventaire** : l’Intendance ou le sac personnel (ce qu’il possède sans le porter) ; trois menus : le type, la carac
+  (ce que la carte de l’objet améliore) et le tri (qualité, nom, type) ; 16 objets par page, avec les flèches du kit ou
+  la molette, sans barre. L’objet choisi face à ce qu’il porte, seules les lignes qui changent, et ce qu’il faudrait
+  ranger (un bouclier sous une arme à deux mains) ; Équiper ouvre le menu de l’objet (son inventaire ou un emplacement ;
+  il peut refuser) ; Épingler le garde pour Comparer.
 - **Comparer** (« pouvoir épingler 2 ou 3 items identiques ») : ce qu’il porte et jusqu’à trois objets épinglés, du
-  même emplacement ; un objet d’un autre emplacement recommence la comparaison.
+  même emplacement, en pages si c’est long ; un objet d’un autre emplacement recommence la comparaison.
+- **Les menus et la carte de l’objet**, dans cet onglet, prennent le cuir de la fiche (styles.css).
 
 Les lignes de la comparaison, par groupe : Dégâts (« il manque une partie comparaison des dégâts »), Maniement (portée,
 prise, charge, blocage, parade, aura, bouclier adverse, contre-charge, tirs enchaînés, recharge, attaque de zone,

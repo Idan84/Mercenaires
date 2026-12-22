@@ -311,9 +311,18 @@ function ficheEvolution(c){
   if(!P||day==null) return null;
   const choix=FICHE.choix.evolution||(FICHE.choix.evolution={});
   const cle=EVOLUTION_JOURS[choix.periode]?choix.periode:"30j",jours=EVOLUTION_JOURS[cle];
-  const periodes=FICHE_VIEW.PERIODES.map(([k,court,long])=>({cle:k,court,long,actif:k===cle}));
+  const periodes=FICHE_VIEW.PERIODES.map(([k,,long])=>({cle:k,court:long.replace(" derniers",""),long,actif:k===cle}));
   const ref=game.referenceData||{},copy=ref.characterSheetCopy?.evolution||{},layout=ref.characterSheetCopy?.skills_layout||{};
-  const nomDe=x=>x.group==="spell"?(ref.spells?.rows||[]).find(r=>r.code===x.name)?.nom||x.name:x.name;
+  const sort=x=>ref.spells?.rows?.find(r=>r.code===x.name);
+  const nomDe=x=>x.group==="spell"?sort(x)?.nom||x.name:x.name;
+  const picto=x=>x.group==="magic"?"assets/pictos/ecole-"+FICHE_VIEW.ficheSlug(x.name)+".webp":"";
+  const icone=x=>{
+    if(x.group==="magic") return picto(x);
+    if(x.group==="spell"&&sort(x)?.icone) return "assets/"+sort(x).icone;
+    const nom=({"Intelligence":"intelligence","Volonté":"volonte","Charisme":"charisme",
+      "Puissance magique":"puissance","Réserve de mana":"mana","Magie en armure":"armure"})[x.name];
+    return nom?"assets/fiche/magie/"+nom+".webp":"";
+  };
   const typeDe=x=>evolutionType(x,layout);
   const vus=new Set();
   const changes=(c.progress?P.changes(c,day,jours):[]).filter(x=>{
@@ -330,7 +339,7 @@ function ficheEvolution(c){
   const groupes=presents.map(t=>{
     const siens=changes.filter(x=>typeDe(x)===t);
     return {cle:t,nom:copy.types?.[t]||t,ouvert:t===ouvert,hausses:siens.filter(x=>x.delta>0).length,baisses:siens.filter(x=>x.delta<0).length,
-      lignes:siens.map(x=>({cle:x.key,nom:nomDe(x),de:x.from,a:x.to,delta_txt:signe(x.delta),baisse:x.delta<0,actif:x===choisie}))};
+      lignes:siens.map(x=>({cle:x.key,nom:nomDe(x),picto:picto(x),de:x.from,a:x.to,delta_txt:signe(x.delta),baisse:x.delta<0,actif:x===choisie}))};
   });
   let graphe=null;
   const s=choisie?P.series(c,day,choisie.key,jours,{xp:true}):null;
@@ -344,26 +353,28 @@ function ficheEvolution(c){
         .map(m=>P.valueAt(m,day,choisie.key,p.day,{xp:true})-P.valueAt(m,day,choisie.key,departs.get(m),{xp:true}));
       return {day:p.day,value:v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
     });
-    const courbe=FICHE_VIEW.ficheCourbe(lui,moyenne,{w:EVOLUTION_GRAPHE.w,h:EVOLUTION_GRAPHE.h});
+    const principale=P.causesOf(c,day,choisie.key,jours)[0];
+    const courbe=FICHE_VIEW.ficheCourbe(lui,moyenne,{w:676,h:principale?.cause?261:313});
     const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
     const connus=moyenne.filter(p=>p.value!=null);
-    const principale=P.causesOf(c,day,choisie.key,jours)[0];
+    const dates=s.from===s.to?[s.to]:s.to-s.from<4?[s.from,s.to]:[s.from,Math.round((s.from+s.to)/2),s.to];
     const salle=code=>(ref.campBuildings?.rows||[]).find(r=>r.code===code)?.nom||"";
     const nomCause=k=>k.startsWith("entrainement:")&&salle(k.slice(13))?String(copy.entrainement_salle||"{salle}").replace("{salle}",salle(k.slice(13)))
       :copy.causes?.[k.split(":")[0]]||k;
-    graphe={...courbe,graduations:courbe.graduations.map(g=>({...g,valeur:g.valeur.toLocaleString("fr-FR")})),
+    graphe={...courbe,icone:icone(choisie),graduations:courbe.graduations.map(g=>({...g,zero:g.valeur===0,valeur:g.valeur.toLocaleString("fr-FR")})),
+      releves:courbe.releves.map(p=>({...p,date:date(p.day),xp:signe(Math.round(p.value)),
+        autres:p.moyenne==null?null:signe(Math.round(p.moyenne))})),
       nom:nomDe(choisie),genre:copy.types?.[typeDe(choisie)]||"",de:choisie.from,a:choisie.to,
       delta_txt:signe(choisie.delta),baisse:choisie.delta<0,
       xp_txt:signe(Math.round(lui.at(-1).value)),xp_baisse:lui.at(-1).value<0,
-      dates:[s.from,Math.round((s.from+s.to)/2),s.to].map((d,i)=>({x:Math.round((d-s.from)/Math.max(1,s.to-s.from)*EVOLUTION_GRAPHE.w),
-        texte:i===2?"Aujourd’hui":date(d),premier:i===0,dernier:i===2})),
+      dates:dates.map((d,i)=>({x:Math.round((d-s.from)/Math.max(1,s.to-s.from)*courbe.w),
+        texte:d===s.to?"Aujourd’hui":date(d),premier:i===0,dernier:i>0&&d===s.to})),
       compagnie:connus.length?{xp_txt:signe(Math.round(connus.at(-1).value)),baisse:connus.at(-1).value<0}:null,
       cause:principale?.cause?{nom:nomCause(principale.cause),part:Math.round(principale.part*100)}:null};
   }
-  return {periodes,groupes,graphe,aucune:!changes.length,suivi:Boolean(c.progress)};
+  return {periodes,periode:periodes.find(p=>p.actif).long,extensible:cle!=="12m",groupes,graphe,selection:choisie&&nomDe(choisie),
+    aucune:!changes.length,suivi:Boolean(c.progress)};
 }
-// La taille du tracé dans le bloc de droite (px de la toile), pour que le dessin et ses graduations s'accordent.
-const EVOLUTION_GRAPHE={w:600,h:430};
 
 // L'onglet Contrat, sa partie du haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût » ; « Je ferais
 // 3 colonnes : Dépenses | Recette | Rentabilité ») : ses dépenses (son salaire, sa prime de mission, l'entretien de sa
@@ -1008,13 +1019,39 @@ function ficheMontureClic(el){
 }
 
 // ---- L'onglet Équipement (Idan, 2026-12-21 : « Intègre cet onglet au jeu » ; doc 05, « L'onglet Équipement ») ----
-// À gauche, ce qu'il porte : la grille validée dans la bible (fiche-complete.json, equipement : les cases de la silhouette et
-// celles des cadres) ; à côté, le bilan en gros. Tout à droite, la barre dorée et ses deux poignées : le tiroir s'ouvre sur
-// tout le parchemin (« Toute la page », comme Magie) : l'Inventaire (les siens ou l'Intendance ; filtres par type et par
-// carac, tri ; l'objet choisi face à ce qu'il porte, Équiper, l'épingle) et Comparer (jusqu'à trois objets épinglés, du
-// même emplacement, face à ce qu'il porte). Les calculs : game-core/equipment-compare.js ; les échanges : deal-ui.js.
-const FICHE_EQUIP_ETAT={source:"intendance",type:"",carac:"",tri:"tier",choisi:null,epingles:[]};
-const FICHE_EQUIP_EPINGLES=3;
+// L'armurerie : tenue sur cuir, bilan sur parchemin et deux vues du tiroir (inventaire et comparaison).
+// Les calculs : game-core/equipment-compare.js ; les échanges : deal-ui.js.
+const FICHE_EQUIP_ETAT={source:"intendance",type:"",carac:"",tri:"tier",page:0,choisi:null,epingles:[]};
+const FICHE_EQUIP_EPINGLES=3,FICHE_EQUIP_PAGE=16;
+// Les trois colonnes d'essai restent alignées. Un type de dégâts sous une valeur compte pour une deuxième ligne.
+function ficheEquipPages(comparaison){
+  const pages=[];
+  const taille=l=>l.porte.petit||l.valeurs.some(v=>v.petit)?2:1;
+  const total=comparaison.groupes.reduce((n,g)=>n+1+g.lignes.reduce((s,l)=>s+taille(l),0),0);
+  // Deux lignes réservées aux flèches uniquement quand on dépasse la page.
+  const limite=total>17?15:17;
+  let page,reste=0;
+  for(const groupe of comparaison.groupes){
+    let bloc=null;
+    for(const ligne of groupe.lignes){
+      const cout=taille(ligne);
+      if(reste<cout+(bloc?0:1)){
+        page={active:!pages.length,groupes:[]};
+        pages.push(page);
+        reste=limite;
+        bloc=null;
+      }
+      if(!bloc){
+        bloc={nom:groupe.nom,lignes:[]};
+        page.groupes.push(bloc);
+        reste--;
+      }
+      bloc.lignes.push(ligne);
+      reste-=cout;
+    }
+  }
+  return {...comparaison,pages,serre:total>14,suite:pages.length>1};
+}
 function ficheEquipRules(){
   return game.equipCompare||(game.equipCompare=MercenairesEquipmentCompare.createEquipmentCompare({engine:combatEngine(),
     effects:equipmentEffectRules(),magic:magicRules(),cards:itemCardRules()}));
@@ -1023,7 +1060,7 @@ function ficheEquipRules(){
 function ficheEquipTuile(item,slot=""){
   const src=item&&typeof equipmentArt==="function"?equipmentArt(item)||"":"";
   return {id:item?String(item.id):"",plein:Boolean(item),src,cadre:item?FICHE_VIEW.cadreTier(item.tier):"",
-    icone:src?"":gearIcon(gearKind({id:slot},item))};
+    icone:src?"":gearIcon(gearKind({id:slot||({helmet:"head",ring:"ring_1"})[item?.itemType]||item?.itemType||""},item))};
 }
 // Ce qu'une carte d'objet dit qu'il améliore (le filtre Carac) : sa caractéristique ; une armure, sa protection.
 function ficheEquipCaracs(item,copie){
@@ -1034,34 +1071,29 @@ function ficheEquipCaracs(item,copie){
   return k.stat?[k.stat]:[];
 }
 function ficheEquipement(c){
-  const data=ficheData(),E=data?.equipement,copie=game.referenceData?.characterSheetCopy?.equipement||{};
-  if(!E||typeof MercenairesEquipmentCompare==="undefined"||!c?.equipment) return null;
+  const copie=game.referenceData?.characterSheetCopy?.equipement||{};
+  const slots=game.referenceData?.equipmentSlots?.rows||[];
+  if(!slots.length||typeof MercenairesEquipmentCompare==="undefined"||!c?.equipment) return null;
   const R=ficheEquipRules(),company=game.campaign?.company,membre=Boolean(company?.roster?.includes(c));
   // Les objets de ce dessin, pour leur carte au survol et pour Équiper.
   const objets=FICHE.equipObjets=new Map();
   const garde=item=>{ if(item) objets.set(String(item.id),item); return item; };
-  // La grille, à la place du bloc e-silhouette ; une silhouette par peuple et sexe, sinon la première.
-  const bloc=data.blocs.find(b=>b.id==="e-silhouette")||{x:0,y:0};
-  const cle=`${FICHE_VIEW.ficheSlug(c.people||"")}-${isFemale(c)?"femme":"homme"}`;
-  const S=E.silhouettes[cle]||Object.values(E.silhouettes)[0];
-  const cases=[],cadres=[];
-  const pose=(slot,k,ox,oy)=>{
+  const nom=i=>typeof itemPublicName==="function"?itemPublicName(i):i.name;
+  // La tenue : les 23 emplacements (equipment-slots.json). Leur place est dans le CSS du rendu e-silhouette de la bible
+  // ([data-place]) ; le nom sous la case, dans character-sheet-copy.json (courts).
+  const cases=slots.map(({id:slot})=>{
     let item=garde(R.porteDans(c,slot)),fantome=false,cible=slot;
-    // Une arme à deux mains se voit aussi, estompée, dans la main secondaire (et la désigne).
     if(!item&&/_off$/.test(slot)){
       const main=R.porteDans(c,slot.replace(/_off$/,"_main"));
-      if(main&&(itemCardRules()?.card(main)?.grip||main.grip)==="2 mains"){ item=main;fantome=true;cible=slot.replace(/_off$/,"_main"); }
+      if(main&&(itemCardRules()?.card(main)?.grip||main.grip)==="2 mains"){
+        item=main;fantome=true;cible=slot.replace(/_off$/,"_main");
+      }
     }
-    cases.push({slot:cible,x:ox+k.x-bloc.x,y:oy+k.y-bloc.y,t:k.t,fantome,...ficheEquipTuile(item,slot)});
-  };
-  if(S) for(const [slot,k] of Object.entries(S.cases)) pose(slot,k,0,0);
-  for(const g of E.cadres){
-    cadres.push({id:g.bloc,x:g.place.x-bloc.x,y:g.place.y-bloc.y,w:g.place.w,h:g.place.h,titre:copie.cadres?.[g.bloc]||"",
-      echange:membre&&g.bloc==="e-set2"});
-    for(const [slot,k] of Object.entries(g.cases)) pose(slot,k,g.place.x,g.place.y);
-  }
-  const src=typeof equipmentSilhouetteSrc==="function"?equipmentSilhouetteSrc(c)||"":"";
-  const grille={membre,cases,cadres,sil:S&&src?{src,x:S.sil.x-bloc.x,y:S.sil.y-bloc.y,t:S.sil.t}:null};
+    const label=typeof dealSlotLabel==="function"?dealSlotLabel(slot):slot;
+    return {place:slot,slot:cible,court:copie.courts?.[slot]||"",label,nom:item?nom(item):"",fantome,bague:slot.startsWith("ring_"),
+      ...ficheEquipTuile(item,slot)};
+  });
+  const grille={membre,cases};
   const bilan=FICHE_VIEW.ficheBilan(R.bilan(c),copie,R.NOMS);
   if(!membre) return {grille,bilan,tiroir:null};
   // L'inventaire : les siens (ce qu'il possède sans le porter) ou l'Intendance ; ni monture (onglet Monture) ni manuel.
@@ -1076,7 +1108,6 @@ function ficheEquipement(c){
   const parType=liste.filter(i=>!etat.type||i.itemType===etat.type);
   const caracs=[...new Set(parType.flatMap(i=>ficheEquipCaracs(i,copie)))].sort((a,b)=>a.localeCompare(b,"fr"));
   if(etat.carac&&!caracs.includes(etat.carac)) etat.carac="";
-  const nom=i=>typeof itemPublicName==="function"?itemPublicName(i):i.name;
   const parNom=(a,b)=>nom(a).localeCompare(nom(b),"fr");
   const tri={tier:(a,b)=>(Number(b.tier)||0)-(Number(a.tier)||0)||parNom(a,b),nom:parNom,
     type:(a,b)=>(rang.get(a.itemType)??99)-(rang.get(b.itemType)??99)||(Number(b.tier)||0)-(Number(a.tier)||0)||parNom(a,b)}[etat.tri]||parNom;
@@ -1086,25 +1117,32 @@ function ficheEquipement(c){
   const epingles=etat.epingles.map(id=>tous.get(id)).filter(Boolean);
   etat.epingles=epingles.map(i=>String(i.id));
   const epingle=new Set(etat.epingles);
-  const choisi=filtres.find(i=>String(i.id)===etat.choisi)||null;
-  const carte=(item,extra={})=>({...ficheEquipTuile(garde(item)),nom:item?nom(item):"",categorie:item?.category||"",...extra});
+  etat.page=Math.max(0,Math.min(etat.page,Math.ceil(filtres.length/FICHE_EQUIP_PAGE)-1));
+  const debut=etat.page*FICHE_EQUIP_PAGE,fin=Math.min(filtres.length,debut+FICHE_EQUIP_PAGE);
+  const visibles=filtres.slice(debut,fin);
+  const choisi=visibles.find(i=>String(i.id)===etat.choisi)||null;
+  const carte=item=>({...ficheEquipTuile(garde(item)),nom:item?nom(item):"",
+    categorie:item?(itemCardRules()?.card(item)?.category||item.category||""):""});
   const essai=(items)=>{
     const slot=R.emplacement(c,items[0]);
-    return {porte:carte(R.porteDans(c,slot)),...FICHE_VIEW.ficheComparaison(R.comparer(c,items),copie)};
+    let range="";
+    if(items.length===1&&items[0].itemType==="weapon"){
+      const apres=R.essayer(c,slot,items[0]);
+      const autre=Object.keys(c.equipment.slots||{}).find(k=>k!==slot&&R.porteDans(c,k)&&!R.porteDans(apres,k));
+      if(autre) range=nom(R.porteDans(c,autre));
+    }
+    return {range,porte:carte(R.porteDans(c,slot)),...ficheEquipPages(FICHE_VIEW.ficheComparaison(R.comparer(c,items),copie))};
   };
   return {grille,bilan,tiroir:{
-    // La hauteur du tiroir (la barre dorée, debout, fait toute sa hauteur).
-    haut:data.blocs.find(b=>b.id==="e-tiroir")?.h||900,
+    court:filtres.length>0&&filtres.length<=8,seul:filtres.length===1,multiple:filtres.length>FICHE_EQUIP_PAGE,
+    debut:debut+1,fin,avant:debut>0,apres:fin<filtres.length,
     siens:etat.source==="siens",compte:filtres.length,epingles:epingles.length,
     types:[{cle:"",nom:copie.tout||"",on:!etat.type},...types.filter(([k])=>presents.has(k)).map(([k,n])=>({cle:k,nom:n,on:etat.type===k}))],
     caracs:[{cle:"",nom:copie.carac||"",on:!etat.carac},...caracs.map(n=>({cle:n,nom:n,on:etat.carac===n}))],
     tris:(copie.tris||[]).map(([k,n])=>({cle:k,nom:n,on:etat.tri===k})),
-    objets:filtres.map(i=>({...ficheEquipTuile(garde(i)),epingle:epingle.has(String(i.id)),choisi:i===choisi})),
-    // Beaucoup de lignes (une armure lourde change presque tout) : le panneau se resserre pour tenir sans défiler.
-    impact:choisi?(r=>({...r,serre:r.groupes.reduce((n,g)=>n+g.lignes.length+1,0)>16,choisi:carte(choisi),
-      epingle:epingle.has(String(choisi.id))}))(essai([choisi])):null,
-    comp:epingles.length?(r=>({...r,serre:r.groupes.reduce((n,g)=>n+g.lignes.length+1,0)>14,tete:epingles.map(i=>carte(i)),
-      vides:Array.from({length:FICHE_EQUIP_EPINGLES-epingles.length},()=>({}))}))(essai(epingles))
+    objets:visibles.map(i=>({...ficheEquipTuile(garde(i)),nom:nom(i),epingle:epingle.has(String(i.id)),choisi:i===choisi})),
+    impact:choisi?{...essai([choisi]),choisi:carte(choisi),epingle:epingle.has(String(choisi.id))}:null,
+    comp:epingles.length?{...essai(epingles),tete:epingles.map(carte),vides:Array.from({length:FICHE_EQUIP_EPINGLES-epingles.length},()=>({}))}
       :{tete:[],vides:Array.from({length:FICHE_EQUIP_EPINGLES},()=>({})),groupes:[]}
   }};
 }
@@ -1121,8 +1159,51 @@ function ficheEquipEpingler(c,id){
 // ouvrent le tiroir sur Inventaire ou Comparer ; les filtres, le tri, le choix et l'épingle redessinent la fiche ; Équiper
 // ouvre le menu de l'objet. Au survol d'un objet, sa carte (item-card-ui.js).
 function ficheEquipBrancher(root){
-  const c=()=>game.sheetCharacter,redessine=()=>{ if(c()) renderFicheComplete(c()); };
+  const c=()=>game.sheetCharacter,redessine=()=>{
+    if(typeof hideItemCard==="function") hideItemCard();
+    if(c()) renderFicheComplete(c());
+  };
+  const ouvert=root.getElementById("eq-ouvert");
+  const ajuste=()=>{
+    if(!root.host.isConnected) return;
+    // Le tiroir superposé masque aussi les cases portées pour la navigation au clavier.
+    const tenue=ouvert&&root.host.closest(".fc-scene")?.querySelector('[data-bloc="e-silhouette"]');
+    if(tenue) tenue.inert=ouvert.checked;
+    for(const el of root.querySelectorAll("[data-ajuste]")){
+      if(!el.clientWidth) continue;
+      el.style.fontSize="";
+      if(el.scrollWidth>el.clientWidth)
+        el.style.fontSize=Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth)+"px";
+    }
+  };
+  requestAnimationFrame(ajuste);
+  document.fonts?.ready.then(ajuste);
+  const tourne=(table,sens)=>{
+    const feuilles=[...table.querySelectorAll(".feuille")],index=feuilles.findIndex(el=>!el.hidden);
+    if(!feuilles[index+sens]) return;
+    feuilles[index].hidden=true;
+    feuilles[index+sens].hidden=false;
+    const nav=table.querySelector("nav");
+    nav.firstElementChild.hidden=index+sens===0;
+    nav.lastElementChild.hidden=index+sens===feuilles.length-1;
+    nav.querySelector("span").textContent=(index+sens+1)+" / "+feuilles.length;
+    ajuste();
+  };
+  const sac=root.querySelector(".sac");
+  if(sac) root.addEventListener("wheel",event=>{
+    const table=event.target.closest(".impact,.comp")?.querySelector(".tableau");
+    if(!event.deltaY||!(table||sac.contains(event.target))||event.target.closest("select")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.timeStamp-(FICHE.equip?.dernierCran??-Infinity)<140) return;
+    if(FICHE.equip) FICHE.equip.dernierCran=event.timeStamp;
+    const sens=Math.sign(event.deltaY);
+    if(table) tourne(table,sens);
+    else sac.querySelector('[data-eq="page:'+sens+'"]:not([hidden])')?.click();
+  },{passive:false});
   root.addEventListener("click",event=>{
+    const tour=event.target.closest("[data-tour]");
+    if(tour){ tourne(tour.closest(".tableau"),Number(tour.dataset.tour)); return; }
     const m=c(),cible=event.target?.closest?.("[data-eq-case],[data-eq-echange],[data-eq-poignee],[data-eq]");
     if(!cible||!m) return;
     if(cible.dataset.eqCase){
@@ -1133,10 +1214,11 @@ function ficheEquipBrancher(root){
     }
     if(cible.hasAttribute("data-eq-echange")){ event.stopPropagation(); runOwnMove({member:m.id,swap:true}); return; }
     if(cible.dataset.eqPoignee){
-      const onglet=root.getElementById("eq-"+cible.dataset.eqPoignee),ouvert=root.getElementById("eq-ouvert");
-      if(ouvert?.checked&&onglet?.checked){ ouvert.click(); return; }
+      const onglet=root.getElementById("eq-"+cible.dataset.eqPoignee);
+      if(ouvert?.checked&&onglet?.checked){ ouvert.click(); ajuste(); return; }
       if(onglet&&!onglet.checked) onglet.click();
       if(ouvert&&!ouvert.checked) ouvert.click();
+      ajuste();
       return;
     }
     const [action,valeur=""]=String(cible.dataset.eq).split(/:(.*)/s);
@@ -1147,8 +1229,9 @@ function ficheEquipBrancher(root){
       openDealMenu(cible,siens?inventoryDealMenu(m,valeur):memberStockMenu(m,valeur));
       return;
     }
-    if(action==="source"){ etat.source=valeur;etat.type="";etat.carac="";etat.choisi=null; }
-    else if(action==="type") etat.type=valeur;
+    if(action==="fermer"){ ouvert.click(); ajuste(); return; }
+    if(action==="source"){ etat.source=valeur;etat.type="";etat.carac="";etat.choisi=null;etat.page=0; }
+    else if(action==="page"){ etat.page+=Number(valeur);etat.choisi=null; }
     else if(action==="choisir") etat.choisi=etat.choisi===valeur?null:valeur;
     else if(action==="epingle") ficheEquipEpingler(m,valeur);
     else return;
@@ -1159,6 +1242,9 @@ function ficheEquipBrancher(root){
     if(!select) return;
     const etat=FICHE.equip||(FICHE.equip={...FICHE_EQUIP_ETAT,epingles:[]});
     etat[select.dataset.eqSelect]=select.value;
+    if(select.dataset.eqSelect==="type") etat.carac="";
+    etat.page=0;
+    etat.choisi=null;
     redessine();
   });
   const tuile=event=>event.target?.closest?.("[data-item]");
@@ -1181,40 +1267,111 @@ function ficheNettoie(html){
   return t.innerHTML;
 }
 
+function ficheNavigation(zone,nav,afficher){
+  const precedent=nav.querySelector('[data-tour="-1"]'),suivant=nav.querySelector('[data-tour="1"]');
+  let page=0,total=1,derniereMolette=-Infinity;
+  const ouvrir=(n,nb=total)=>{
+    total=Math.max(1,nb);
+    page=Math.max(0,Math.min(total-1,n));
+    nav.hidden=total===1;
+    precedent.hidden=page===0;
+    suivant.hidden=page===total-1;
+    nav.querySelector("span").textContent=afficher(page)||`${page+1} / ${total}`;
+  };
+  nav.addEventListener("click",event=>{
+    const bouton=event.target.closest("[data-tour]");
+    if(bouton) ouvrir(page+Number(bouton.dataset.tour));
+  });
+  zone.addEventListener("wheel",event=>{
+    if(!event.deltaY||total<=1) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.timeStamp-derniereMolette<150) return;
+    derniereMolette=event.timeStamp;
+    ouvrir(page+Math.sign(event.deltaY));
+  },{passive:false});
+  return ouvrir;
+}
+
+// Le registre garde ses lignes entières, même pour les familles très fournies.
+// L'ouverture d'une famille en bas de page doit aussi révéler ses premières valeurs.
+function fichePagesEvolution(root){
+  const zone=root.querySelector(".zone");
+  if(!zone) return;
+  const lignes=[...zone.querySelectorAll(".liste button")];
+  const taille=lignes.length<=10?10:9;
+  const pages=[];
+  for(let i=0;i<lignes.length;){
+    let fin=Math.min(lignes.length,i+taille);
+    if(fin<lignes.length&&lignes[fin-1].hasAttribute("data-ouvert")) fin--;
+    pages.push(lignes.slice(i,fin));
+    i=fin;
+  }
+  const cible=zone.querySelector("[data-actif]")||zone.querySelector("[data-ouvert]");
+  const ouvrir=ficheNavigation(zone,zone.querySelector("nav"),page=>{
+    for(const ligne of lignes) ligne.hidden=!pages[page].includes(ligne);
+    ficheAjusteLibelles(zone);
+  });
+  ouvrir(pages.findIndex(page=>page.includes(cible)),pages.length);
+}
+
+// Les relevés anciens sont hebdomadaires. Même avec une fiche mise à l'échelle,
+// la sonde choisit la date la plus proche et ne crée pas de points intermédiaires.
+function ficheSondeEvolution(root,graphe){
+  const trace=root.querySelector(".trace"),points=graphe?.releves;
+  if(!trace||!points?.length) return;
+  const bulle=trace.querySelector(".bulle"),repere=trace.querySelector(".repere");
+  const [perso,moyenne]=bulle.querySelectorAll("div");
+  let index=-1;
+  const cacher=()=>{ index=-1; bulle.hidden=repere.hidden=true; };
+  const montrer=i=>{
+    if(index===i) return;
+    index=i;
+    const p=points[i];
+    bulle.hidden=repere.hidden=false;
+    repere.style.left=p.x+"px";
+    repere.firstElementChild.style.top=p.y+"px";
+    moyenne.hidden=repere.lastElementChild.hidden=p.autres==null;
+    bulle.querySelector("h4").textContent=p.date;
+    perso.querySelector("b").textContent=p.xp+" XP";
+    if(p.autres!=null){
+      repere.lastElementChild.style.top=p.yAutres+"px";
+      moyenne.querySelector("b").textContent=p.autres+" XP";
+    }
+    bulle.style.left=(p.x>graphe.w/2?p.x-bulle.offsetWidth-24:p.x+24)+"px";
+    ficheAjusteLibelles(bulle);
+  };
+  const sonder=e=>{
+    const rect=trace.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*graphe.w/rect.width;
+    montrer(points.reduce((best,p,i)=>Math.abs(p.x-x)<Math.abs(points[best].x-x)?i:best,0));
+  };
+  trace.addEventListener("pointermove",sonder);
+  trace.addEventListener("pointerdown",sonder);
+  trace.addEventListener("pointerleave",cacher);
+  trace.addEventListener("blur",cacher);
+  trace.addEventListener("keydown",event=>{
+    if(event.key==="Escape") return cacher();
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const dernier=points.length-1;
+    if(event.key==="Home"||event.key==="End") montrer(event.key==="Home"?0:dernier);
+    else if(event.key==="ArrowLeft") montrer(index<0?dernier:Math.max(0,index-1));
+    else montrer(Math.min(dernier,index+1));
+  });
+}
+
+
 // Le nombre de sorts visibles reste indépendant de la longueur des noms. Les portraits
 // ont leur propre pagination, sans perdre la page du grimoire quand on revient aux écoles.
 function fichePagesMagie(root){
-  function navigation(zone,nav,afficher){
-    const precedent=nav.querySelector('[data-tour="-1"]'),suivant=nav.querySelector('[data-tour="1"]');
-    let page=0,total=1,derniereMolette=-Infinity;
-    const ouvrir=(n,nb=total)=>{
-      total=Math.max(1,nb);
-      page=Math.max(0,Math.min(total-1,n));
-      nav.hidden=total===1;
-      precedent.hidden=page===0;
-      suivant.hidden=page===total-1;
-      nav.querySelector("span").textContent=afficher(page)||`${page+1} / ${total}`;
-    };
-    nav.addEventListener("click",event=>{
-      const bouton=event.target.closest("[data-tour]");
-      if(bouton) ouvrir(page+Number(bouton.dataset.tour));
-    });
-    zone.addEventListener("wheel",event=>{
-      if(!event.deltaY||total<=1) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if(event.timeStamp-derniereMolette<150) return;
-      derniereMolette=event.timeStamp;
-      ouvrir(page+Math.sign(event.deltaY));
-    },{passive:false});
-    return ouvrir;
-  }
   for(const zone of root.querySelectorAll(".gr-zone,.c-bas")){
     const sorts=zone.classList.contains("gr-zone"),taille=sorts?5:2;
     const lignes=[...zone.querySelectorAll(sorts?".sort":".c-perso")];
     zone.classList.toggle("dense",lignes.length>2);
     let initial=true;
-    const ouvrir=navigation(zone,zone.querySelector(".pages"),page=>{
+    const ouvrir=ficheNavigation(zone,zone.querySelector(".pages"),page=>{
       const debut=page*taille,fin=Math.min(debut+taille,lignes.length);
       lignes.forEach((ligne,i)=>{ ligne.hidden=i<debut||i>=fin; });
       if(!initial) ficheAjusteLibelles(zone);
@@ -1227,7 +1384,7 @@ function fichePagesMagie(root){
   // Texte long : colonnes de lignes entières. On ne mesure que le sort ouvert.
   for(const lecture of root.querySelectorAll(".lecture")){
     const texte=lecture.querySelector(".colonnes"),nav=lecture.querySelector(".pages");
-    const ouvrir=navigation(lecture,nav,page=>{ texte.scrollLeft=page*texte.clientWidth; });
+    const ouvrir=ficheNavigation(lecture,nav,page=>{ texte.scrollLeft=page*texte.clientWidth; });
     const mesurer=()=>{
       if(!texte.clientWidth) return;
       nav.hidden=true;
@@ -1241,14 +1398,14 @@ function fichePagesMagie(root){
   }
 }
 function ficheAjusteLibelles(zone){
-  const lignes=[...zone.querySelectorAll(".s-nom,.s-type,.gr-titre,.gr-place,.l-role,.l-nom,.so-choix:checked+.c-carte .c-perso figcaption,.bloc .nom,.bloc .mots,.legende b")];
+  const lignes=[...zone.querySelectorAll("[data-mesure],.s-nom,.s-type,.gr-titre,.gr-place,.l-role,.l-nom,.so-choix:checked+.c-carte .c-perso figcaption,.bloc .nom,.bloc .mots,.legende b")];
   const visibles=lignes.filter(el=>el.clientWidth);
   for(const el of visibles){ el.style.fontSize=""; el.style.transform=""; }
   // Mesurer ensemble avant de modifier les tailles (un grimoire peut compter 90 sorts).
   const longs=visibles.filter(el=>el.scrollWidth>el.clientWidth+1);
   const tailles=longs.map(el=>Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth));
   longs.forEach((el,i)=>{ el.style.fontSize=Math.max(24,tailles[i])+"px"; });
-  for(const el of longs) if(el.matches(".s-nom,.s-type,.l-role")&&el.scrollWidth>el.clientWidth+1){
+  for(const el of longs) if(el.matches("[data-mesure],.s-nom,.s-type,.l-role")&&el.scrollWidth>el.clientWidth+1){
     el.style.transformOrigin="left";
     el.style.transform="scaleX("+(el.clientWidth/el.scrollWidth)+")";
   }
@@ -1277,6 +1434,13 @@ function fichePeindre(host,b,vue){
     const fleche=event.target?.closest?.("[data-defile-vers]"),liste=(fleche?.closest("[data-defile-zone]")||fleche?.parentElement)?.querySelector("[data-defile]");
     if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
   });
+  if(b.id==="ev-liste") fichePagesEvolution(root);
+  if(b.id==="ev-graphe") ficheSondeEvolution(root,vue.evolution?.graphe);
+  if(b.id.startsWith("ev-")){
+    const mesurer=()=>{ if(host.isConnected) ficheAjusteLibelles(root); };
+    requestAnimationFrame(mesurer);
+    document.fonts?.ready.then(mesurer);
+  }
   if(b.id==="m-grimoire") fichePagesMagie(root);
   if(b.id==="m-stats"){
     const details=root.getElementById("details"),avis=root.getElementById("avis");
@@ -1287,6 +1451,12 @@ function fichePeindre(host,b,vue){
     };
     details?.addEventListener("change",actualiser);
     avis?.addEventListener("change",actualiser);
+    // Pendant sa descente, le tiroir passe sous le cadre : Chrome repeint ces bords du cadre en basse qualité, pour la
+    // fluidité, et ne les repeint pas ensuite (Idan, 2026-12-22 : « Quand je déploie, le cadre devient flou... » ; « Reste
+    // flou » une fois refermé). La descente ou la remontée finie, le cadre est repeint.
+    root.querySelector(".coulisse")?.addEventListener("transitionend",event=>{
+      if(event.propertyName==="height") ficheRepeintCadre(host);
+    });
   }
   // Le volet de l'intendant se mesure une fois déplié, quand son contenu a une hauteur.
   root.querySelector(".kc")?.addEventListener("toggle",event=>{
@@ -1315,7 +1485,13 @@ function ficheDessiner(c,data,box,dialog){
   // Une fiche qui s'ouvre commence sur l'onglet par défaut (« En bref ») ; changer de mercenaire garde l'onglet.
   if(!dialog.open){ FICHE.onglet=null; FICHE.volet=null; }
   // Un autre mercenaire (les flèches) : la bulle de l'ancien remonte.
-  if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; if(ficheBulleOuverte()) ficheBulleQuitter(); }
+  if(FICHE.ouverte!==c){
+    FICHE.equip=null;
+    FICHE.cases["e-tiroir/eq-ouvert"]=false;
+    FICHE.choix={};
+    FICHE.ouverte=c;
+    if(ficheBulleOuverte()) ficheBulleQuitter();
+  }
   // Un onglet que ce mercenaire n'a pas (le Contrat du capitaine, atteint par les flèches) : la fiche revient à l'onglet par défaut.
   if(!data.onglets.some(o=>o.id===FICHE.onglet)||(ficheEstCapitaine(c)&&FICHE_SANS_CAPITAINE.has(FICHE.onglet))) FICHE.onglet=data.ouvert;
   const G=FICHE_VIEW.ficheGeometrie(data.gabarit),V=G.vue;
@@ -1460,6 +1636,13 @@ function ficheReflete(scene){
 // Une page trop pleine (une longue biographie, Idan, 2026-12-05 : pas de barre de défilement) : ce que le rendu marque
 // « cede » (la gravure du métier) s'efface d'abord (classe « serre » sur la carte), puis la page rapetisse un peu, jusqu'à
 // tenir. Refait quand les polices sont chargées.
+// Repeindre le cadre et ce qu'il recouvre, sans rien changer à l'écran : un contour transparent, le temps de deux images.
+function ficheRepeintCadre(host){
+  const scene=host?.closest?.(".fc-scene");
+  if(!scene) return;
+  scene.classList.add("fc-repeint");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>scene.classList.remove("fc-repeint")));
+}
 function ficheSerre(root){
   const carte=root.querySelector(".carte"),pages=carte?[...carte.querySelectorAll(".page")]:[];
   if(!pages.length) return;
@@ -1587,7 +1770,7 @@ function ficheClic(event){
   const evo=bloc==="ev-liste"&&chemin.find(n=>n.dataset?.periode||n.dataset?.stat||n.dataset?.groupe);
   if(evo){
     const choix=FICHE.choix.evolution||(FICHE.choix.evolution={});
-    if(evo.dataset.periode) choix.periode=evo.dataset.periode;
+    if(evo.dataset.periode){ choix.periode=evo.dataset.periode; delete choix.groupe; }
     else if(evo.dataset.stat) choix.cle=evo.dataset.stat;
     else choix.groupe=evo.hasAttribute("data-ouvert")?"aucun":evo.dataset.groupe;
     return renderFicheComplete(game.sheetCharacter);

@@ -493,9 +493,13 @@ recul des autres familles. Le Dresseur gagne 20 XP de Transmission du savoir par
 
 ### Les avatars des montures (Idan, 2026-12-21)
 
-« Les montures vont avoir des avatars carrés et 9:16 » ; « j'en ferai plusieurs par type de monture ». Catalogue :
-`data/reference/mount-avatars.json`, une ligne par type (le code de `mounts.json`), chaque avatar avec son image carrée
-et son image 9:16 (`prototype-web/assets/montures/<code>/`, sans accent). Liste vide : un cadre provisoire sur la fiche.
+« Les montures vont avoir des avatars carrés et 9:16 » ; « j'en ferai plusieurs par type de monture ». Idan,
+2026-12-22 : « comme les avatars de mercenaires, un dossier sur le FTP dans lequel le jeu va piocher un truc dispo ».
+Les images sont sur Hostinger, dans `media/Avatars_Montures/`, nommées par Flow comme les mercenaires :
+`Destrier_12.jpg` (le 9:16) et `Destrier_12_square.jpg` (le carré). Le type se lit dans le nom ou dans un sous-dossier
+(son nom ou son code dans `mounts.json`, sans souci d'accents ni de pluriel). Index : `api/montures.php` ; catalogue :
+`game-core/avatar-catalog.js` (`buildMountAvatarCatalog`), réuni à `data/reference/mount-avatars.json` (Git, vide). Un
+type sans avatar : un cadre provisoire sur la fiche. La mise en ligne crée le dossier avec un `LISEZ-MOI.txt`.
 
 - **À son arrivée** (capture, achat), avec son nom : un avatar de son type jamais donné ; à court, de préférence celui
   d'une **monture morte** ; puis un qu'aucune des nôtres ne porte plus ; puis un au hasard. Une monture d'avant les

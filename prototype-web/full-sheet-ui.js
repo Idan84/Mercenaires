@@ -543,10 +543,22 @@ function ficheGrimoires(c,{M,u,equipe}){
   // Sa description avec ses valeurs pour lui (spellText : en rouge sur la carte) ; ses autres chiffres dessous (ceux que la
   // description ne cite pas : le mana, la réussite…).
   const texteDe=row=>{
+    // Si la fiche fournit une version courte, elle emploie les mêmes valeurs que le catalogue.
+    const copie=ficheData()?.rendus?.["m-grimoire"]?.textes;
+    const titre=copie?.["effet_"+row.code],description=copie?.["court_"+row.code];
+    let resultat="";
+    if(titre&&description&&typeof spellText==="function"){
+      const effet=spellText(c,{...row,description:titre});
+      if(effet.used.has("effet")){
+        resultat=effet.parts.map(p=>p.t||p.v).join("");
+        row={...row,description};
+      }
+    }
     const {parts,used}=typeof spellText==="function"?spellText(c,row):{parts:[{t:row.description||""}],used:new Set()};
+    if(resultat) used.add("effet");
     const chiffres=typeof spellFigures==="function"?spellFigures(c,row).filter(l=>!used.has(l.cle)):[];
     // Pour le rendu : chaque morceau a t et v (vides s'il n'en a pas), sinon Mustache les chercherait plus haut (t : les textes).
-    return {texte:parts.map(p=>({t:p.t||"",v:p.v||""})),chiffres};
+    return {resultat,texte:parts.map(p=>({t:p.t||"",v:p.v||""})),chiffres};
   };
   const autresDe=code=>equipe.filter(m=>m!==c&&m.id!==c.id).map(m=>({m,sp:(Array.isArray(m.spells)?m.spells:[]).find(x=>x.code===code)}))
     .filter(x=>x.sp).sort((a,b)=>niveauDe(b.sp)-niveauDe(a.sp))
@@ -560,7 +572,7 @@ function ficheGrimoires(c,{M,u,equipe}){
       mana:Math.round(Number(M.manaCost(u,row.code))||0),niveau:Math.floor(niveauDe(sp)),
       grande:row.illustration?"assets/"+row.illustration:"",xp:xpDe(c,{...sp,code:row.code}),
       action:row.action==="rapide"?"Action rapide":row.action==="principale"?"Action principale":"",
-      ...texteDe(row),...(autres=>({autres,autres_nombreux:autres.length>6}))(autresDe(row.code))}));
+      ...texteDe(row),autres:autresDe(row.code)}));
     return {cle:FICHE_VIEW.ficheSlug(nom),nom,titre:FICHE_VIEW.ficheEcoleDe(nom),valeur,picto:`assets/pictos/ecole-${FICHE_VIEW.ficheSlug(nom)}.webp`,
       compagnie:FICHE_VIEW.ficheComparer(valeur,equipe.map(m=>sheetEquippedValue(m,nom))),sorts};
   });
@@ -623,7 +635,9 @@ function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
     return {cle,nom,valeur:rang?(sur>1?(sur-rang)/(sur-1)*100:100):0,moy:50,med:null,rang,sur,premier:rang===1,premiers,
       faible:rang&&sur>1?(rang-1)/(sur-1):null};
   });
-  const roue=FICHE_VIEW.ficheRoue(axes,FICHE_VIEW.ROUE_RANGS);
+  // Les six axes classés, Magie en armure comprise (Idan, 2026-12-22 : « Remettre l'armure ») ; Puissance et Mana en court.
+  const classement=axes.map(a=>({...a,nom:({pm:"Puissance",mana:"Mana"})[a.cle]||a.nom}));
+  const roue=FICHE_VIEW.ficheRoue(classement,FICHE_VIEW.ROUE_RANGS);
   // Le rôle des caracs : la progression sur 30 jours, les objets qui jouent.
   const P=typeof campaignRules==="function"?campaignRules().progressRules:null;
   const changes=P&&day!=null?P.changes(c,day,30):[];
@@ -656,8 +670,7 @@ function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
   const pieces=M.gearPenaltyLines?.(u)||[];
   const lignes=FICHE_TIROIR_AXES.map(([cle,nom])=>({cle,nom,progres:delta(nom)?signe(delta(nom)):"—",zero:!delta(nom),baisse:delta(nom)<0,
     ...ligneObjets(cle==="armure"?regroupe(pieces.map(p=>objet(p.item,-p.value,`Gêne ses sorts : −${fr(p.value)} en réussite`))):objets(nom))}));
-  // Le panneau de gauche, dans le cuir de sa culture (comme la première ligne de la fiche).
-  return {roue,lignes,l:Object.fromEntries(lignes.map(x=>[x.cle,x])),cuir:ficheCuir(c.culture,FICHE_VIEW.ROUE_RANGS.panneau),
+  return {roue,lignes,l:Object.fromEntries(lignes.map(x=>[x.cle,x])),
     conseils:ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces})};
 }
 // Les conseils de l'intendant (doc 12 : pas d'intendant, ou aucun sort connu : rien) : l'armure qui gêne encore (sans la
@@ -1168,6 +1181,79 @@ function ficheNettoie(html){
   return t.innerHTML;
 }
 
+// Le nombre de sorts visibles reste indépendant de la longueur des noms. Les portraits
+// ont leur propre pagination, sans perdre la page du grimoire quand on revient aux écoles.
+function fichePagesMagie(root){
+  function navigation(zone,nav,afficher){
+    const precedent=nav.querySelector('[data-tour="-1"]'),suivant=nav.querySelector('[data-tour="1"]');
+    let page=0,total=1,derniereMolette=-Infinity;
+    const ouvrir=(n,nb=total)=>{
+      total=Math.max(1,nb);
+      page=Math.max(0,Math.min(total-1,n));
+      nav.hidden=total===1;
+      precedent.hidden=page===0;
+      suivant.hidden=page===total-1;
+      nav.querySelector("span").textContent=afficher(page)||`${page+1} / ${total}`;
+    };
+    nav.addEventListener("click",event=>{
+      const bouton=event.target.closest("[data-tour]");
+      if(bouton) ouvrir(page+Number(bouton.dataset.tour));
+    });
+    zone.addEventListener("wheel",event=>{
+      if(!event.deltaY||total<=1) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if(event.timeStamp-derniereMolette<150) return;
+      derniereMolette=event.timeStamp;
+      ouvrir(page+Math.sign(event.deltaY));
+    },{passive:false});
+    return ouvrir;
+  }
+  for(const zone of root.querySelectorAll(".gr-zone,.c-bas")){
+    const sorts=zone.classList.contains("gr-zone"),taille=sorts?5:2;
+    const lignes=[...zone.querySelectorAll(sorts?".sort":".c-perso")];
+    zone.classList.toggle("dense",lignes.length>2);
+    let initial=true;
+    const ouvrir=navigation(zone,zone.querySelector(".pages"),page=>{
+      const debut=page*taille,fin=Math.min(debut+taille,lignes.length);
+      lignes.forEach((ligne,i)=>{ ligne.hidden=i<debut||i>=fin; });
+      if(!initial) ficheAjusteLibelles(zone);
+      return sorts?`${debut+1} à ${fin} sur ${lignes.length}`:"";
+    });
+    const selection=sorts?lignes.findIndex(l=>root.getElementById(l.dataset.suit)?.checked):0;
+    ouvrir(Math.floor(Math.max(selection,0)/taille),Math.ceil(lignes.length/taille));
+    initial=false;
+  }
+  // Texte long : colonnes de lignes entières. On ne mesure que le sort ouvert.
+  for(const lecture of root.querySelectorAll(".lecture")){
+    const texte=lecture.querySelector(".colonnes"),nav=lecture.querySelector(".pages");
+    const ouvrir=navigation(lecture,nav,page=>{ texte.scrollLeft=page*texte.clientWidth; });
+    const mesurer=()=>{
+      if(!texte.clientWidth) return;
+      nav.hidden=true;
+      if(texte.scrollWidth>texte.clientWidth+1) nav.hidden=false;
+      ouvrir(0,Math.round(texte.scrollWidth/texte.clientWidth));
+    };
+    const radio=lecture.closest(".c-carte").previousElementSibling;
+    radio.addEventListener("change",mesurer);
+    if(radio.checked) requestAnimationFrame(mesurer);
+    if(document.fonts?.status==="loading") document.fonts.ready.then(()=>{ if(radio.checked) mesurer(); });
+  }
+}
+function ficheAjusteLibelles(zone){
+  const lignes=[...zone.querySelectorAll(".s-nom,.s-type,.gr-titre,.gr-place,.l-role,.l-nom,.so-choix:checked+.c-carte .c-perso figcaption,.bloc .nom,.bloc .mots,.legende b")];
+  const visibles=lignes.filter(el=>el.clientWidth);
+  for(const el of visibles){ el.style.fontSize=""; el.style.transform=""; }
+  // Mesurer ensemble avant de modifier les tailles (un grimoire peut compter 90 sorts).
+  const longs=visibles.filter(el=>el.scrollWidth>el.clientWidth+1);
+  const tailles=longs.map(el=>Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth));
+  longs.forEach((el,i)=>{ el.style.fontSize=Math.max(24,tailles[i])+"px"; });
+  for(const el of longs) if(el.matches(".s-nom,.s-type,.l-role")&&el.scrollWidth>el.clientWidth+1){
+    el.style.transformOrigin="left";
+    el.style.transform="scaleX("+(el.clientWidth/el.scrollWidth)+")";
+  }
+}
+
 function fichePeindre(host,b,vue){
   const data=ficheData(),r=data.rendus[b.id];
   if(!r||!String(r.html||"").trim()) return;
@@ -1191,6 +1277,17 @@ function fichePeindre(host,b,vue){
     const fleche=event.target?.closest?.("[data-defile-vers]"),liste=(fleche?.closest("[data-defile-zone]")||fleche?.parentElement)?.querySelector("[data-defile]");
     if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
   });
+  if(b.id==="m-grimoire") fichePagesMagie(root);
+  if(b.id==="m-stats"){
+    const details=root.getElementById("details"),avis=root.getElementById("avis");
+    const actualiser=()=>{
+      if(!details?.checked&&avis){ avis.checked=false; FICHE.cases["m-stats/avis"]=false; }
+      ficheSerre(root);
+      ficheRaccourcit(root);
+    };
+    details?.addEventListener("change",actualiser);
+    avis?.addEventListener("change",actualiser);
+  }
   // Le volet de l'intendant se mesure une fois déplié, quand son contenu a une hauteur.
   root.querySelector(".kc")?.addEventListener("toggle",event=>{
     if(event.target.open) ficheSerre(root);
@@ -1351,6 +1448,8 @@ function ficheReflete(scene){
   const hotes=[...(scene?.querySelectorAll(".fc-bloc")||[])];
   for(const hote of hotes) for(const radio of hote.shadowRoot?.querySelectorAll("input[type=radio]:checked")||[])
     if(/^[a-z][a-z0-9-]*$/.test(radio.name)) for(const autre of hotes) autre.setAttribute("data-"+radio.name,radio.id);
+  const grimoire=hotes.find(h=>h.dataset.bloc==="m-grimoire")?.shadowRoot;
+  if(grimoire) ficheAjusteLibelles(grimoire);
   // Un élément qui suit un bouton radio de son bloc (data-suit="<son id>") est marqué data-actif quand il est coché (Idan,
   // 2026-12-08 : la ligne du sort ouvert dans le grimoire, « surligne la ligne »).
   for(const hote of hotes){
@@ -1374,6 +1473,7 @@ function ficheSerre(root){
 // Un titre trop long pour sa ligne prend sa forme courte (Idan, 2026-12-08 : « Conseils de » et le prénom de l'intendant
 // sur une ligne ; trop long, « Conseils ») : le rendu met ses deux formes (.long, .court) dans un élément .raccourci.
 function ficheRaccourcit(root){
+  if(root.querySelector(".magie,.grimoires")) ficheAjusteLibelles(root);
   // L'arme double et le style (armure comprise) restent sous le filet du cuir.
   for(const titre of root.querySelectorAll(".kp strong")){
     titre.style.fontSize="";

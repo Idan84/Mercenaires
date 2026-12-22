@@ -368,7 +368,7 @@ function tagNameLines(name,maxWidth,widthOf){
 }
 // La place du nom dans une plaque de la fiche au survol (106 px de large, moins le liseré, la bande de couleur et les marges ;
 // styles.css, .hc-tag), et sa police, mesurée par la page (un canvas, mis en cache ; refait quand la police est chargée).
-const HOVER_TAG_LINE=86,HOVER_TAG_FONT='700 15px "EB Garamond"';
+const HOVER_TAG_LINE=76,HOVER_TAG_FONT='700 15px "EB Garamond"';
 const hoverTagWidths=new Map();
 function hoverTagWidth(text){
   if(typeof document==="undefined") return null;
@@ -382,8 +382,6 @@ function hoverTagWidth(text){
 }
 if(typeof document!=="undefined") document.fonts?.load?.(HOVER_TAG_FONT).then(()=>hoverTagWidths.clear()).catch(()=>{});
 const hoverTagMeasure=typeof document!=="undefined"?hoverTagWidth:null;
-// Une plaque de tag (Idan, 2026-11-29, d'après Chatty) : la bande de la couleur du type à gauche, le nom en une ou deux
-// lignes alignées à gauche, en bloc centré dans la plaque.
 // La note d'un tag dans l'atelier des tags (Idan, 2026-11-24 : « La partie note de chaque tag, on va s'en servir comme
 // infobulle pour le joueur ») : par son identifiant (un membre), sinon par son nom (un candidat : on n'a que ses noms).
 function hoverTagNote(tag){
@@ -398,7 +396,13 @@ function hoverTagBubble(tag,source){
   if(!note&&!source) return "";
   return `<span class="hc-tag-bulle"><b>${esc(tag.name)}</b>${note?esc(note):""}${source?`<small>${esc(source)}</small>`:""}</span>`;
 }
-const hoverTagInner=name=>`<i class="hc-tag-barre" aria-hidden="true"></i><span class="hc-tag-nom">${tagNameLines(name,HOVER_TAG_LINE,hoverTagMeasure).map(line=>`<span>${esc(line)}</span>`).join("")}</span>`;
+// La plaque de 106 px réserve 25 px au blason. Un mot long se resserre sans couper le nom.
+function hoverTagInner(name){
+  const lignes=tagNameLines(name,HOVER_TAG_LINE,hoverTagMeasure);
+  const largeur=hoverTagMeasure?Math.max(...lignes.map(hoverTagMeasure)):0;
+  const taille=largeur>HOVER_TAG_LINE?` style="font-size:${(15*HOVER_TAG_LINE/largeur).toFixed(2)}px"`:"";
+  return `<i class="hc-tag-barre" aria-hidden="true"></i><span class="hc-tag-nom"${taille}>${lignes.map(line=>`<span>${esc(line)}</span>`).join("")}</span>`;
+}
 function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=null,affinityWord=null,knownTags=null,tagSource=null}={}){
   const d=mercenaryHoverData(c);
   const hidden=key=>Boolean(unknown&&unknown.has(key));

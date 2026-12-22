@@ -140,10 +140,15 @@ function enBrefDe(e){
   const vide=x=>!x.principale&&!x.secondaire,ouvert=Math.max(0,(eq.sets||[]).findIndex(x=>!vide(x)));
   const sets=(eq.sets||[]).map((x,i)=>({...x,vide:vide(x),actif:i===ouvert,principale:q(x.principale),secondaire:q(x.secondaire)}));
   const prog=e.progres;
+  const magie=magieDe(e.ecoles,e.pm,{w:708,h:236});
+  if(magie.mode==="une"||magie.mode==="quinconce"){
+    const ligne=magie.rangees[0].ecoles;
+    ligne[magie.mode==="une"&&ligne.length===3?1:0].dominante=true;
+  }
   return {
-    sets,objets:(eq.objets||[]).map(q),objets_caches:eq.objets_caches||0,objets_aucun:!(eq.objets||[]).length,
-    monture:e.monture||null,magie:magieDe(e.ecoles,e.pm),
-    periodes:PERIODES.map(([cle,court,long])=>{const l=(prog?.[cle]||[]).map(x=>({...x,delta_txt:(x.delta>0?"+":"")+x.delta}));
+    sets,sans_armes:sets.every(x=>x.vide),objets:(eq.objets||[]).map(q),objets_caches:eq.objets_caches||0,objets_aucun:!(eq.objets||[]).length,
+    monture:e.monture||null,magie,
+    periodes:PERIODES.map(([cle,court,long])=>{const l=(prog?.[cle]||[]).map(x=>({...x,baisse:x.delta<0,delta_txt:(x.delta>0?"+":"")+x.delta}));
       return {cle,court,long,actif:cle==="30j",lignes:l,vide:!l.length};}),
     progres_aucun:!prog
   };
@@ -159,12 +164,16 @@ const ficheDe=nom=>(/^[aeiouyàâäéèêëîïôöûùüœh]/i.test(String(nom|
 function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
   const rep=m.reputation||{etoiles:0,metal:"bronze"},aff=m.affinite;
   const metal={bronze:"bronze",silver:"argent",gold:"or"}[rep.metal]||rep.metal;
+  // Les largeurs sont mesurées à 30 px. Les plaques du surplus gardent le format dense.
+  const colonnes_tags=Math.min(3,Math.max(1,Math.ceil((m.tags||[]).length/3)));
+  const largeur=[0,303,206,151][colonnes_tags];
   const etat=m.etat||{label:"Disponible",kind:"available"};
   return {...m,
     reputation:{...rep,metal_fr:metal,liste:Array.from({length:5},(_,i)=>({plein:i<rep.etoiles,metal}))},
     affinite:aff?{...aff,liste:Array.from({length:10},(_,i)=>({plein:i<aff.coeurs}))}:null,
     salaire_txt:ficheNombre(m.salaire),prime_txt:ficheNombre(m.prime),etat,role:m.role||null,de_prenom:ficheDe(m.prenom),
-    pictos:pictosDe(m,optiques),tags:plaquesDe(m.tags||[],{mesure}),
+    pictos:pictosDe(m,optiques),colonnes_tags,
+    tags:plaquesDe(m.tags||[],{mesure:mesure?texte=>mesure(texte)*TAG_LIGNE/largeur:null}),
     // Hors du camp (en mission, sur le retour), on ne peut pas lui parler : le bouton Discuter se grise (Idan, 2026-11-29).
     au_camp:etat.kind!=="away",
     enbref:enBrefDe(m.enbref),

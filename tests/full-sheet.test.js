@@ -193,6 +193,37 @@ const peindre=(id,v)=>{
   for(const [k,val] of Object.entries(r.textes||{})) t[k]=Mustache.render(String(val),v,{},{escape:x=>String(x)});
   return Mustache.render(r.html,{...v,t});
 };
+// La V1 utilise les identifiants des onglets. Un capitaine ne peut pas ouvrir son propre contrat.
+for(const capitaine of [true,false]){
+  const liste=onglets.filter(o=>!capitaine||o.id!=="contrat");
+  const v=V.ficheVue({...m,capitaine},{onglets:liste,actif:"profil"});
+  const nav=peindre("v-onglets",v);
+  assert.deepEqual([...nav.matchAll(/data-fiche="([^"]+)"/g)].map(x=>x[1]),liste.map(o=>o.id));
+  assert.equal((nav.match(/aria-current="page"/g)||[]).length,1);
+  assert.equal(peindre("b-bande",v).includes('data-fiche="contrat"'),!capitaine);
+  const resume=["b-equipement","b-magie","b-progres"].map(id=>peindre(id,v)).join("");
+  for(const id of ["equipement","monture","magie","evolution"]) assert.ok(resume.includes('data-fiche="'+id+'"'));
+}
+for(const [n,colonnes] of [[0,1],[1,1],[3,1],[4,2],[6,2],[7,3],[12,3],[14,3]]){
+  const v=V.ficheVue({...m,tags:tags.slice(0,n)},{mesure}),h=peindre("t-tags",v);
+  assert.equal(v.colonnes_tags,colonnes);
+  assert.equal(v.tags.length,Math.min(12,n));
+  if(n) assert.ok(h.includes("tags--"+colonnes));
+  else assert.equal(h.trim(),"");
+}
+for(let n=0;n<=9;n++){
+  const ecoles=Array.from({length:n},(_,i)=>({nom:"École "+i,niveau:i+1}));
+  const liste=V.enBrefDe({ecoles,pm:50}).magie.rangees.flatMap(r=>r.ecoles);
+  assert.equal(liste.length,n);
+  assert.deepEqual(liste.filter(e=>e.dominante).map(e=>e.niveau),[1,2,3,5].includes(n)?[n]:[]);
+}
+{
+  const enbref=V.enBrefDe({equipement:{sets:[{n:1},{n:2}]},progres:{"30j":[{nom:"Force",de:58,a:55,delta:-3}]}});
+  assert.equal(eb.sans_armes,false);
+  assert.equal(enbref.sans_armes,true);
+  assert.match(peindre("b-equipement",{enbref}),/sets--vides/);
+  assert.match(peindre("b-progres",{enbref}),/gain--baisse">-3</);
+}
 // Au survol d'un tag, sa note de l'atelier des tags dans une bulle (Idan, 2026-12-20 : « ni la mise en page, ni le texte ») ;
 // sans note, pas de bulle.
 {
@@ -1164,7 +1195,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.deepEqual(barre({id:"cap"}).map(o=>o.id),["profil","historique"]);
   assert.deepEqual(barre().map(o=>o.id),["profil","contrat","historique"]);
   assert.match(ui,/onglets:ficheOngletsBarre\(c\),/);
-  assert.match(ui,/const o=ficheOngletsBarre\(game\.sheetCharacter\)\[/);
+  assert.match(ui,/const o=ficheOngletsBarre\(game\.sheetCharacter\)\.find\(o=>o\.id===cible\)/);
   assert.match(ui,/\|\|\(ficheEstCapitaine\(c\)&&FICHE_SANS_CAPITAINE\.has\(FICHE\.onglet\)\)\) FICHE\.onglet=data\.ouvert;/);
 }
 

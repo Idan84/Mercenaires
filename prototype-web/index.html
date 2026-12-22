@@ -237,8 +237,10 @@
         <section id="memorial-view" class="memorial-panel"></section>
       </section>
 
-      <section class="camp-scene hidden" data-camp-scene-panel="mercenaries" aria-label="Mes mercenaires">
-        <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
+      <!-- Tous les mercenaires, dans le dortoir (Idan, 2026-12-22 : « C'est une partie qui devrait être dans le dortoir ») :
+           son fond, et le retour au dortoir ; les filtres à facettes (roster-facets-ui.js). -->
+      <section class="camp-scene hidden roster-scene" data-camp-scene-panel="mercenaries" aria-label="Mes mercenaires">
+        <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-open-camp-scene="dormitory" data-destination="Dortoir">← Dortoir</button></div>
         <section class="panel">
           <div class="section-title-row">
             <!-- Idan, 2026-10-30 : « Les mercenaires de » + le nom de la compagnie, qui ouvre Ma Compagnie. -->
@@ -246,6 +248,7 @@
             <span id="initial-count" class="roster-count" aria-live="polite"></span>
           </div>
           <div class="roster-toolbar">
+            <input type="search" id="roster-search" class="roster-search" placeholder="Chercher un nom" aria-label="Chercher un mercenaire par son nom" autocomplete="off">
             <select id="roster-sort" aria-label="Trier les mercenaires">
               <option value="reputation">Réputation</option>
               <option value="salary">Salaire quotidien</option>
@@ -253,7 +256,13 @@
             </select>
             <button type="button" id="roster-sort-direction" class="roster-sort-direction" aria-label="Trier par ordre croissant">↓</button>
           </div>
-          <div id="initial-squad" class="character-list"></div>
+          <div class="roster-layout">
+            <aside id="roster-facets" class="roster-facets" aria-label="Filtres"></aside>
+            <div class="roster-main">
+              <div id="roster-active" class="roster-active" aria-live="polite"></div>
+              <div id="initial-squad" class="character-list"></div>
+            </div>
+          </div>
         </section>
       </section>
 
@@ -745,6 +754,7 @@
   <script src="/core/mission-terrain.js"></script>
   <script src="/core/merchants.js"></script>
   <script src="/core/godmode.js"></script>
+  <script src="/core/roster-facets.js"></script>
   <script src="reference-data.js"></script>
   <script src="core-data.js"></script>
   <script src="generation.js"></script>
@@ -796,6 +806,7 @@
   <script src="screen-ui.js"></script>
   <script src="intro-ui.js"></script>
   <script src="music-ui.js"></script>
+  <script src="roster-facets-ui.js"></script>
   <script src="ui.js"></script>
   <script src="godmode-ui.js"></script>
 </body>

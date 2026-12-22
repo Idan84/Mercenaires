@@ -26,7 +26,8 @@ function updateCampHomeIcon(){
   const scene=document.body.dataset.screen==="camp"?document.body.dataset.campScene:"";
   const tavernHome=scene!=="tavern"||(document.body.dataset.tavernView||"home")==="home";
   for(const button of document.querySelectorAll("#game-hud [data-hud-scene]")){
-    const current=button.dataset.hudScene===scene&&tavernHome;
+    // Tous les mercenaires est dans le dortoir (Idan, 2026-12-22) : le bouton du Dortoir reste marqué.
+    const current=(button.dataset.hudScene===scene||(scene==="mercenaries"&&button.dataset.hudScene==="dormitory"))&&tavernHome;
     button.classList.toggle("is-current",current);
     if(current) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
@@ -37,8 +38,11 @@ function closeCampSceneFromOutside(event){
   const scene=document.body.dataset.campScene;
   if(document.body.dataset.screen!=="camp"||!CAMP_SCENES_CLOSED_FROM_OUTSIDE.includes(scene)) return;
   if(document.querySelector("dialog[open]")||!(event.target instanceof Element)) return;
+  // Un bouton redessiné par son propre clic (un filtre retiré) n'est plus dans la page : ce n'est pas un clic dehors.
+  if(!event.target.isConnected) return;
   if(event.target.closest(`[data-camp-scene-panel="${scene}"] .panel, [data-open-camp-scene], #camp-home, #game-hud, #game-pause, dialog, #item-card-float`)) return;
-  openCampScene("home");
+  // Tous les mercenaires est dans le dortoir (Idan, 2026-12-22) : un clic hors du cadre y ramène.
+  openCampScene(scene==="mercenaries"?"dormitory":"home");
 }
 
 function openCampScene(scene="home"){

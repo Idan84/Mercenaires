@@ -1,0 +1,238 @@
+"use strict";
+
+// Tous les mercenaires, dans le dortoir (Idan, 2026-12-22 : « C'est une partie qui devrait être dans le dortoir » ;
+// « un truc à la Facet ! … savoir à qui donner l'arc… donc beaucoup de choix » ; liste validée le même jour). Ce fichier
+// calcule le profil de chaque membre (ce que le jeu sait de lui) et dessine les facettes ; le filtre, les nombres, le tri
+// et les rangs sont dans game-core/roster-facets.js. Le contenu et les fonctions d'abord ; la mise en page viendra de
+// Chatty. La sélection n'est pas sauvegardée : c'est un réglage d'écran.
+
+const ROSTER_FACETS=[
+  {cle:"etat",titre:"État"},
+  {cle:"role",titre:"Rôle"},
+  {cle:"armes",titre:"Armes",classee:true},
+  {cle:"magie",titre:"Magie",classee:true},
+  {cle:"armure",titre:"Armure"},
+  {cle:"monture",titre:"Monture et animaux"},
+  {cle:"aptitudes",titre:"Aptitudes"},
+  {cle:"tags",titre:"Points forts"},
+  {cle:"peuple",titre:"Peuple"},
+  {cle:"culture",titre:"Culture"},
+  {cle:"ascendance",titre:"Ascendance"},
+  {cle:"metiers",titre:"Métiers du camp",classee:true},
+  {cle:"reputation",titre:"Réputation"},
+  {cle:"affinite",titre:"Affinité"},
+  {cle:"salaire",titre:"Salaire"},
+];
+const ROSTER_ETATS=["Disponible","En mission","Blessé","Fatigué","À un poste","Occupé au camp","Au cachot"];
+const ROSTER_SANS_ASCENDANCE="Sans ascendance",ROSTER_SANS_MONTURE="Sans monture",ROSTER_APPRIVOISEE="Monture apprivoisée";
+let rosterFacetSelection={};
+let rosterFacetSearch="";
+const rosterFacetOpen=new Set(["etat"]);
+
+// Son état, d'après le cartel sous son portrait (ui.js, rosterStatus).
+function rosterFacetEtat(c){
+  const company=game.campaign?.company,s=rosterStatus(c);
+  if(s.kind==="away"||s.kind==="scheduled") return "En mission";
+  if(c.dungeon) return "Au cachot";
+  if(s.kind==="wounded") return "Blessé";
+  if(s.kind==="fatigued") return "Fatigué";
+  if(s.label==="Disponible"||s.label==="Disponible demain") return "Disponible";
+  const poste=company&&(c.id===company.intendantId||(company.medicId!=null&&c.id===company.medicId)
+    ||(typeof MercenairesCampPosts!=="undefined"&&MercenairesCampPosts.postOf(game.campaign,c)));
+  return poste?"À un poste":"Occupé au camp";
+}
+
+// Les familles d'armes de la fiche (character-sheet-copy.json, skills_layout), et leurs armes (skills.json).
+function rosterWeaponFamilies(){
+  const layout=game.referenceData?.characterSheetCopy?.skills_layout||{};
+  return [...(layout.corps_a_corps||[]),...(layout.tir||[]),"Boucliers"]
+    .map(famille=>({famille,armes:skillChildren(famille).filter(a=>martialWeaponFamily(a)===famille)}))
+    .filter(f=>f.armes.length);
+}
+function rosterSkillNames(domain){
+  return (game.referenceData?.skills?.rows||[]).filter(r=>String(r.domaine||"")===domain).map(r=>r.nom);
+}
+// Son rôle : la ligne de tag-types.json de chacun de ses points forts (Soigneur, Magie, Tireur, CAC, Tank).
+function rosterRoleOf(tagId,ctx){
+  const rows=game.referenceData?.tagTypes?.rows||[],tree=ctx?.rules?.tree;
+  if(!tree?.ancetres) return null;
+  const inside=new Set([tagId,...tree.ancetres(tagId)]);
+  return rows.find(r=>inside.has(r.groupe))?.nom||null;
+}
+
+// Le profil d'un membre pour game-core/roster-facets.js, et l'ordre d'affichage des valeurs (ordres).
+function rosterFacetProfiles(members){
+  const company=game.campaign?.company,ctx=typeof companyTagContext==="function"?companyTagContext():null;
+  const tags=typeof mercenaryTagLists==="function"?mercenaryTagLists(members,ctx):new Map();
+  const families=rosterWeaponFamilies(),schools=rosterSkillNames("Magie").filter(n=>n!=="Sort à créer");
+  const trades=[...rosterSkillNames("Camp"),...rosterSkillNames("Technique")];
+  const mounts=game.referenceData?.mounts?.rows||[];
+  const ordres={reputation:new Map(),affinite:new Map(),salaire:new Map()};
+  const profiles=members.map(c=>{
+    const captain=company?.captainId===c.id;
+    const ownTags=tags.get(c)||[];
+    const apt=typeof ficheAptitudes==="function"?ficheAptitudes(c):null;
+    const own=(c.items||[]).filter(i=>i.mountCode&&(i.owner==null||i.owner===c.id));
+    const species=[...new Set(own.map(i=>mounts.find(r=>r.code===i.mountCode)?.espece||i.category||i.name).filter(Boolean))];
+    const armes={};
+    for(const f of families) for(const a of f.armes){ const v=shownSkillValue(c,"martial",a);if(Number.isFinite(v)) armes[a]=Math.round(v); }
+    const magie={};
+    for(const s of schools){ const v=skillValue(c,"magic",s);if(Number.isFinite(v)) magie[s]=Math.round(v); }
+    const metiers={};
+    for(const t of trades){ const v=[skillValue(c,"camp",t),skillValue(c,"craft",t)].find(Number.isFinite);if(Number.isFinite(v)) metiers[t]=Math.round(v); }
+    const rep=starRules().personal(c.reputation);
+    if(rep) ordres.reputation.set(rep.label,rep.level);
+    const aff=captain?null:captainAffinity(c);
+    const coeurs=aff?affinityPresentation(aff.total,c).filled:null;
+    const affLabel=coeurs==null?null:`${coeurs} cœur${coeurs>1?"s":""}`;
+    if(affLabel) ordres.affinite.set(affLabel,coeurs);
+    const salary=Number(c.contract?.dailySalary??c.salary)||0;
+    const tranche=Math.floor(salary/10)*10,salLabel=captain?null:`${tranche} à ${tranche+9} PO`;
+    if(salLabel) ordres.salaire.set(salLabel,tranche);
+    return {id:c.id,nom:[c.firstName,c.familyName].filter(Boolean).join(" ")||c.name||"",capitaine:captain,
+      valeurs:{
+        etat:[rosterFacetEtat(c)],
+        role:[...new Set(ownTags.map(t=>rosterRoleOf(t.id,ctx)).filter(Boolean))],
+        armure:(apt?.ports||[]).filter(p=>p.oui).map(p=>p.nom),
+        monture:[...species,...(own.some(i=>i.tamedBy===c.id)?[ROSTER_APPRIVOISEE]:[]),...(own.length?[]:[ROSTER_SANS_MONTURE])],
+        aptitudes:(apt?.aptitudes||[]).map(a=>a.nom),
+        tags:ownTags.map(t=>t.name),
+        peuple:c.people?[c.people]:[],
+        culture:c.culture?[c.culture]:[],
+        ascendance:[c.ascendance||ROSTER_SANS_ASCENDANCE],
+        reputation:rep?[rep.label]:[],
+        affinite:affLabel?[affLabel]:[],
+        salaire:salLabel?[salLabel]:[],
+      },
+      scores:{armes,magie,metiers},
+      tri:{reputation:Number(c.reputation)||0,salary:captain?null:salary,affinity:aff?.total??null}};
+  });
+  return {profiles,ordres,families,trades};
+}
+
+// L'ordre des valeurs d'une facette : l'ordre du jeu quand il y en a un, sinon l'alphabet.
+function rosterFacetValues(facet,counts,{ordres,families,trades}){
+  const values=[...counts.keys()];
+  const alpha=(a,b)=>a.localeCompare(b,"fr");
+  const byList=list=>(a,b)=>{ const i=list.indexOf(a),j=list.indexOf(b);return (i<0?99:i)-(j<0?99:j)||alpha(a,b); };
+  const last=special=>(a,b)=>(a===special)-(b===special)||alpha(a,b);
+  switch(facet.cle){
+    case "etat": return values.sort(byList(ROSTER_ETATS));
+    case "armure": return values.sort(byList(["Légère","Intermédiaire","Lourde"]));
+    case "metiers": return values.sort(byList(trades));
+    case "ascendance": return values.sort(last(ROSTER_SANS_ASCENDANCE));
+    case "monture": return values.sort((a,b)=>(a===ROSTER_SANS_MONTURE)-(b===ROSTER_SANS_MONTURE)||(a===ROSTER_APPRIVOISEE)-(b===ROSTER_APPRIVOISEE)||alpha(a,b));
+    case "reputation": return values.sort((a,b)=>(ordres.reputation.get(b)??0)-(ordres.reputation.get(a)??0));
+    case "affinite": return values.sort((a,b)=>(ordres.affinite.get(b)??0)-(ordres.affinite.get(a)??0));
+    case "salaire": return values.sort((a,b)=>(ordres.salaire.get(a)??0)-(ordres.salaire.get(b)??0));
+    case "armes": return values.sort(byList(families.flatMap(f=>f.armes)));
+    default: return values.sort(alpha);
+  }
+}
+
+function rosterFacetValueHtml(facet,value,n){
+  const on=(rosterFacetSelection[facet.cle]||[]).includes(value);
+  return `<label class="roster-facet-value${!n&&!on?" is-zero":""}${on?" is-on":""}">
+      <input type="checkbox" data-roster-facet="${esc(facet.cle)}" value="${esc(value)}"${on?" checked":""}${!n&&!on?" disabled":""}>
+      <span>${esc(value)}</span><em>${fmt(n)}</em></label>`;
+}
+
+function renderRosterFacetPanel(view,info){
+  const box=$("roster-facets");
+  if(!box) return;
+  box.innerHTML=ROSTER_FACETS.map(facet=>{
+    const counts=view.nombres[facet.cle];
+    if(!counts?.size) return "";
+    const values=rosterFacetValues(facet,counts,info);
+    const n=(rosterFacetSelection[facet.cle]||[]).length;
+    let body;
+    if(facet.cle==="armes"){
+      // Les armes par famille (« Armes de tir » : Fronde, Sarbacane, Arbalète, Arc).
+      body=info.families.map(f=>{
+        const own=values.filter(v=>f.armes.includes(v));
+        return own.length?`<p class="roster-facet-group">${esc(f.famille)}</p>${own.map(v=>rosterFacetValueHtml(facet,v,counts.get(v))).join("")}`:"";
+      }).join("");
+    }else body=values.map(v=>rosterFacetValueHtml(facet,v,counts.get(v))).join("");
+    const open=rosterFacetOpen.has(facet.cle)||n>0;
+    return `<details class="roster-facet" data-roster-facet-group="${esc(facet.cle)}"${open?" open":""}>
+      <summary>${esc(facet.titre)}${n?`<span class="roster-facet-count">${fmt(n)}</span>`:""}</summary>
+      <div class="roster-facet-values">${body}</div>
+    </details>`;
+  }).join("");
+}
+
+// Les filtres actifs au-dessus de la liste : chacun se retire d'un clic ; « Tout effacer ».
+function renderRosterActive(view,total){
+  const box=$("roster-active");
+  if(!box) return;
+  const chips=ROSTER_FACETS.flatMap(facet=>(rosterFacetSelection[facet.cle]||[]).map(value=>
+    `<button type="button" class="roster-chip" data-roster-chip="${esc(facet.cle)}" data-value="${esc(value)}" title="Retirer ce filtre">${esc(value)} <span aria-hidden="true">×</span></button>`));
+  const any=chips.length||rosterFacetSearch;
+  box.innerHTML=`<span class="roster-shown">${fmt(view.liste.length)} sur ${fmt(total)}</span>${chips.join("")}
+    ${any?`<button type="button" class="roster-clear" data-roster-clear>Tout effacer</button>`:""}`;
+}
+
+// Sous le nom, pour chaque arme, école ou métier choisi : sa valeur et son rang dans la compagnie (« Arc 93 · 1er sur 21 »).
+function rosterRankLines(profile,ranked){
+  return ranked.map(({valeur,rangs})=>{
+    const r=rangs[profile.id];
+    if(!r) return "";
+    const rang=r.rang?`${fmt(r.rang)}<sup>${r.rang===1?"er":"e"}</sup> sur ${fmt(r.sur)}`:"non classé";
+    return `<span class="roster-rank-line"><b>${esc(valeur)}</b> ${fmt(Math.round(r.score))} · ${rang}</span>`;
+  }).join("");
+}
+
+// Appelé par renderMercenaryRoster (ui.js) : les facettes, les filtres actifs et la liste.
+function renderRosterWithFacets(members){
+  const api=typeof MercenairesRosterFacets!=="undefined"?MercenairesRosterFacets:null;
+  if(!api) return false;
+  const info=rosterFacetProfiles(members);
+  const view=api.view(info.profiles,ROSTER_FACETS,rosterFacetSelection,{recherche:rosterFacetSearch,cle:rosterSortKey,descendant:rosterSortDescending});
+  const ranked=view.classees.map(c=>({...c,rangs:api.ranks(info.profiles,c.facette,c.valeur)}));
+  const byId=new Map(members.map(m=>[m.id,m]));
+  renderRosterFacetPanel(view,info);
+  renderRosterActive(view,info.profiles.length);
+  $("initial-squad").innerHTML=view.liste.length
+    ?view.liste.map(p=>characterRow(byId.get(p.id),p.capitaine,rosterRankLines(p,ranked))).join("")
+    :`<p class="roster-empty">Aucun mercenaire ne correspond à ces filtres.</p>`;
+  // Le tri du joueur ne sert pas quand une arme, une école ou un métier est choisi : la liste suit son classement.
+  const sort=$("roster-sort");
+  if(sort) sort.disabled=ranked.length>0;
+  const direction=$("roster-sort-direction");
+  if(direction) direction.disabled=ranked.length>0;
+  return true;
+}
+
+function toggleRosterFacet(key,value,on){
+  const list=new Set(rosterFacetSelection[key]||[]);
+  if(on) list.add(value); else list.delete(value);
+  rosterFacetSelection={...rosterFacetSelection,[key]:[...list]};
+  if(!list.size) delete rosterFacetSelection[key];
+  renderMercenaryRoster();
+}
+
+function bindRosterFacets(){
+  const panel=$("roster-facets"),active=$("roster-active"),search=$("roster-search");
+  panel?.addEventListener("change",event=>{
+    const box=event.target.closest("[data-roster-facet]");
+    if(box) toggleRosterFacet(box.dataset.rosterFacet,box.value,box.checked);
+  });
+  // Les facettes ouvertes restent ouvertes d'un rendu à l'autre (toggle ne remonte pas : on l'écoute à la capture).
+  panel?.addEventListener("toggle",event=>{
+    const group=event.target.closest?.("[data-roster-facet-group]");
+    if(!group) return;
+    if(group.open) rosterFacetOpen.add(group.dataset.rosterFacetGroup); else rosterFacetOpen.delete(group.dataset.rosterFacetGroup);
+  },true);
+  active?.addEventListener("click",event=>{
+    const chip=event.target.closest("[data-roster-chip]");
+    if(chip){ toggleRosterFacet(chip.dataset.rosterChip,chip.dataset.value,false);return; }
+    if(event.target.closest("[data-roster-clear]")){
+      rosterFacetSelection={};rosterFacetSearch="";
+      if(search) search.value="";
+      renderMercenaryRoster();
+    }
+  });
+  search?.addEventListener("input",()=>{ rosterFacetSearch=search.value;renderMercenaryRoster(); });
+}
+
+if(typeof module!=="undefined"&&module.exports) module.exports={ROSTER_FACETS,ROSTER_ETATS,rosterFacetEtat,rosterFacetProfiles,rosterFacetValues,rosterRankLines,renderRosterWithFacets};

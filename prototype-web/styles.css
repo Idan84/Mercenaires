@@ -2424,6 +2424,30 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .roster-sort-direction{min-width:42px;padding:3px 11px;border:1px solid #8a6a40;border-radius:8px;background:#2e231c;color:#eadcbc;font-size:22px;line-height:1.2;white-space:nowrap}
 .roster-sort-direction:hover,.roster-sort-direction:focus-visible,.roster-toolbar select:focus-visible{border-color:#f0c77f;outline:2px solid #ebc17d55}
 @media(max-width:1080px){#initial-squad{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Tous les mercenaires, dans le dortoir (Idan, 2026-12-22) : le fond du dortoir ; les facettes à gauche, la liste à droite
+   (roster-facets-ui.js). Mise en page provisoire : Chatty la reprendra. */
+body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image:var(--dormitory-bg,url("assets/dormitory/dortoir-0.jpg"));opacity:1}
+.roster-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.roster-facets{display:grid;gap:8px}
+.roster-facet{border:1px solid #8a6a40;border-radius:9px;background:#2e231c;color:#eadcbc}
+.roster-facet summary{display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:14px;font-weight:700;cursor:pointer}
+.roster-facet-count{margin-left:auto;border-radius:9px;background:#c79a52;color:#24170d;padding:0 7px;font-size:12px}
+.roster-facet-values{display:grid;gap:2px;padding:0 9px 9px}
+.roster-facet-group{margin:7px 0 2px;color:#d8bc8d;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.roster-facet-value{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;margin:0;padding:2px;color:#eadcbc;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;cursor:pointer}
+.roster-facet-value input{width:auto;margin:0}
+.roster-facet-value em{color:#d8bc8d;font-size:12px;font-style:normal}
+.roster-facet-value.is-zero{opacity:.45;cursor:default}
+.roster-facet-value.is-on span{color:#f6d797;font-weight:700}
+.roster-active{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-height:30px;margin-bottom:10px;color:#eadcbc;font-size:13px}
+.roster-shown{margin-right:6px;font-weight:700}
+.roster-chip,.roster-clear{border:1px solid #8a6a40;border-radius:14px;background:#3b2a1b;color:#eadcbc;padding:3px 10px;font-size:12px;cursor:pointer}
+.roster-clear{background:transparent;text-decoration:underline}
+.roster-toolbar .roster-search{flex:0 1 280px;width:auto;margin-right:auto;padding:8px 10px;background:#2e231c;border:1px solid #8a6a40;border-radius:8px;color:#eadcbc;font-size:13px}
+.roster-toolbar select:disabled,.roster-sort-direction:disabled{opacity:.45;cursor:default}
+.roster-rank-line{display:block;color:#f6d797;font-size:13px}
+.roster-empty{color:#eadcbc;font-style:italic}
+.roster-scene #initial-squad{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
 @media(max-width:720px){#initial-squad{grid-template-columns:1fr}.roster-card{grid-template-columns:86px minmax(0,1fr) auto}.roster-card .avatar-frame{width:86px}.roster-count{width:100%}.roster-count-capacity{border-left:0;padding-left:0}.roster-toolbar{justify-content:flex-start}}
 @media(max-width:480px){.roster-card{padding:11px;gap:11px}.roster-card-info .roster-name{font-size:17px}.roster-pictos .picto{width:27px;height:27px}.roster-affinity-hearts{font-size:14px}.roster-toolbar select{flex:1}}
 #character-dialog{background:#201916;color:#eadcbc;border:1px solid #9a7a4f;border-radius:15px;box-shadow:0 24px 70px #000d}

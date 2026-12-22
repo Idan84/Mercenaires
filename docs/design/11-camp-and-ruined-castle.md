@@ -153,6 +153,18 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
 
 - **Écran** (maquette d'Idan, 2026-11-14) : fond selon la qualité (une image par niveau) ; Agrandir, Améliorer, Quartier
   du lieutenant, Mes mercenaires.
+- **Tous les mercenaires, dans le dortoir** (Idan, 2026-12-22 : « C'est une partie qui devrait être dans le dortoir » ;
+  « un truc à la Facet ! … savoir à qui donner l'arc… donc beaucoup de choix » ; liste validée le même jour). La
+  ligne Mes mercenaires et le compteur de la barre du haut ouvrent la liste sur le fond du dortoir, avec « ← Dortoir » ;
+  un clic hors du cadre y ramène aussi. Le contenu et les fonctions d'abord, la mise en page viendra de Chatty.
+  - Les facettes : État, Rôle, Armes (par famille), Magie, Armure, Monture et animaux, Aptitudes, Points forts, Peuple,
+    Culture, Ascendance, Métiers du camp, Réputation, Affinité, Salaire (par tranche de 10 PO). Dans une facette, une
+    valeur ou une autre ; d'une facette à l'autre, toutes. Chaque valeur montre son nombre de mercenaires ; à 0, elle
+    est grisée. Une recherche par nom, les filtres actifs au-dessus de la liste, « Tout effacer ».
+  - Armes, écoles et métiers sont classés : on n'y compte que les valeurs au-dessus de 1, comme le rang de la fiche. En
+    choisir un trie la liste du meilleur au moins bon, le capitaine compris, et montre sous chaque nom sa valeur et son
+    rang (« Arc 93 · 1er sur 21 ») ; le tri par réputation, salaire ou affinité attend qu'on le retire.
+  - La sélection n'est pas sauvegardée : c'est un réglage d'écran. Logique : `game-core/roster-facets.js`.
 
 ### Le lieutenant (Idan, 2026-10-25)
 

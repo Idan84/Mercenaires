@@ -74,7 +74,7 @@ function rosterStatus(c){
   return {kind:"available",label:"Disponible"};
 }
 
-function characterRow(c,hero=false){
+function characterRow(c,hero=false,extra=""){
   const captain=game.campaign&&game.campaign.company.captainId===c.id;
   // Lieutenant (Idan, 2026-10-25) : il reste dans les mercenaires, avec un cadre plus classe que les autres.
   const lieutenant=typeof isCompanyLieutenant=="function"&&isCompanyLieutenant(c);
@@ -97,6 +97,7 @@ function characterRow(c,hero=false){
         ${captain?"":`<span class="roster-metric" title="Salaire quotidien">${rosterMetricIcon("salary")}<span>${fmt(salary)} PO</span></span>`}
       </span>
       ${renderRosterAffinity(c)}
+      ${extra}
     </span>
     <span class="roster-pictos">${["people","culture","ascendance"].map(kind=>renderPicto(kind,c[kind],{size:"sm"})).join("")}</span>
   </button>`;
@@ -226,6 +227,8 @@ function renderMercenaryRoster() {
   direction.textContent=rosterSortDescending?"↓":"↑";
   direction.setAttribute("aria-label",rosterSortDescending?"Trier par ordre croissant":"Trier par ordre décroissant");
   direction.title=direction.getAttribute("aria-label");
+  // Les filtres à facettes (roster-facets-ui.js) ; sans eux, la liste simple.
+  if(typeof renderRosterWithFacets==="function"&&renderRosterWithFacets(members)) return;
   $("initial-squad").innerHTML=(captain?characterRow(captain,true):"")+sortMercenaryRoster(squad).map(c=>characterRow(c)).join("");
 }
 
@@ -2003,6 +2006,7 @@ async function init() {
       rosterSortDescending=!rosterSortDescending;
       renderMercenaryRoster();
     });
+    if(typeof bindRosterFacets==="function") bindRosterFacets();
 
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-character-id]");

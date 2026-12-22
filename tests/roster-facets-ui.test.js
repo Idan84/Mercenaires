@@ -1,0 +1,54 @@
+"use strict";
+
+// Tous les mercenaires dans le dortoir : l'écran des facettes (prototype-web/roster-facets-ui.js ; Idan, 2026-12-22).
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+global.esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+global.fmt = n => String(n);
+const UI = require(path.join(root, "prototype-web/roster-facets-ui.js"));
+
+// 1. Les facettes validées par Idan, dans l'ordre ; armes, écoles et métiers sont classés.
+assert.deepEqual(UI.ROSTER_FACETS.map(f => f.cle), ["etat", "role", "armes", "magie", "armure", "monture", "aptitudes", "tags",
+  "peuple", "culture", "ascendance", "metiers", "reputation", "affinite", "salaire"]);
+assert.deepEqual(UI.ROSTER_FACETS.filter(f => f.classee).map(f => f.cle), ["armes", "magie", "metiers"]);
+
+// 2. L'ordre des valeurs : celui du jeu quand il existe, sinon l'alphabet.
+const info = {ordres: {reputation: new Map([["1 étoile de bronze", 1], ["3 étoiles de bronze", 3]]), affinite: new Map([["2 cœurs", 2], ["7 cœurs", 7]]),
+  salaire: new Map([["40 à 49 PO", 40], ["20 à 29 PO", 20]])}, families: [{famille: "Armes de tir", armes: ["Fronde", "Arc"]}], trades: ["Intendance", "Forge"]};
+const values = (cle, list) => UI.rosterFacetValues({cle}, new Map(list.map(v => [v, 1])), info);
+assert.deepEqual(values("etat", ["Blessé", "Disponible", "En mission"]), ["Disponible", "En mission", "Blessé"]);
+assert.deepEqual(values("armure", ["Lourde", "Légère"]), ["Légère", "Lourde"]);
+assert.deepEqual(values("armes", ["Arc", "Fronde"]), ["Fronde", "Arc"]);
+assert.deepEqual(values("reputation", ["1 étoile de bronze", "3 étoiles de bronze"]), ["3 étoiles de bronze", "1 étoile de bronze"]);
+assert.deepEqual(values("affinite", ["2 cœurs", "7 cœurs"]), ["7 cœurs", "2 cœurs"]);
+assert.deepEqual(values("salaire", ["40 à 49 PO", "20 à 29 PO"]), ["20 à 29 PO", "40 à 49 PO"]);
+assert.deepEqual(values("ascendance", ["Sans ascendance", "Sang de troll"]), ["Sang de troll", "Sans ascendance"]);
+assert.deepEqual(values("monture", ["Sans monture", "Équidé"]), ["Équidé", "Sans monture"]);
+
+// 3. Sous le nom, la valeur et le rang de chaque arme choisie ; « non classé » à 1.
+const lines = UI.rosterRankLines({id: 7}, [{valeur: "Arc", rangs: {7: {score: 93.4, rang: 1, sur: 21}}},
+  {valeur: "Fronde", rangs: {7: {score: 1, rang: null, sur: 4}}}]);
+assert.match(lines, /<b>Arc<\/b> 93 · 1<sup>er<\/sup> sur 21/);
+assert.match(lines, /<b>Fronde<\/b> 1 · non classé/);
+
+// 4. L'écran est dans le dortoir : son fond, « ← Dortoir », un clic dehors y ramène, le bouton du Dortoir marqué.
+const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
+assert.match(html, /data-camp-scene-panel="mercenaries"[^>]*>\s*<div class="camp-scene-nav"><button[^>]*data-open-camp-scene="dormitory"[^>]*>← Dortoir<\/button>/);
+assert.match(html, /<aside id="roster-facets"/);
+assert.match(html, /<input type="search" id="roster-search"/);
+assert.ok(html.indexOf('src="/core/roster-facets.js"') < html.indexOf('src="roster-facets-ui.js"'));
+assert.ok(html.indexOf('src="roster-facets-ui.js"') < html.indexOf('src="ui.js"'));
+const css = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");
+assert.match(css, /body\[data-screen="camp"\]\[data-camp-scene="mercenaries"\]::before\{background-image:var\(--dormitory-bg/);
+const screen = fs.readFileSync(path.join(root, "prototype-web/screen-ui.js"), "utf8");
+assert.match(screen, /openCampScene\(scene==="mercenaries"\?"dormitory":"home"\)/);
+assert.match(screen, /if\(!event\.target\.isConnected\) return;/);
+assert.match(screen, /scene==="mercenaries"&&button\.dataset\.hudScene==="dormitory"/);
+const ui = fs.readFileSync(path.join(root, "prototype-web/ui.js"), "utf8");
+assert.match(ui, /renderRosterWithFacets\(members\)\) return;/);
+assert.match(ui, /bindRosterFacets\(\)/);
+
+console.log("roster-facets-ui.test.js : OK");

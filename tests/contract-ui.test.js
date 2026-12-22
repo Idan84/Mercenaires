@@ -576,19 +576,20 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.ok(d.tags.every(t => !("level" in t)));
     assert.match(hoverSrc, /\$\{tag\.more\?" is-more":""\}\$\{bulle\?/);
     assert.equal(eight[7].more, true);
-    // Les plaques (Idan, 2026-11-29 : les tags de Chatty, comme la fiche mercenaire, à l'échelle 1920) : une carte de parchemin
-    // clair au liseré fin et à l'ombre légère, la bande de la couleur du type à gauche, le nom en gras en une ou deux lignes
-    // coupées par la page, alignées à gauche ; « N autres rôles » garde les tags cachés et les montre au survol, sur un
-    // parchemin, dans leur forme normale.
+    // Le même blason que sous le portrait. La plaque de surplus donne accès aux tags cachés.
     assert.deepEqual(eight[7].cache.map(p => p.name), ["T8", "T9", "T10", "T11"]);
     assert.equal(eight[7].type, "autre");
-    for (const type of ["cac", "tir", "magie", "soin", "autre"]) assert.match(css, new RegExp("\\.hc-tag--" + type + "\\{--vif:#[0-9a-f]{6};--fonce:#[0-9a-f]{6}\\}"));
-    assert.match(css, /\.hc-tag\{[^}]*height:45px;[^}]*border:1px solid #a9875c;border-radius:8px;background:linear-gradient\(180deg,#f7e6ca 0%,#f1dcbd 100%\);box-shadow:/, "la carte de Chatty, la moitié de celle de la fiche (90 px)");
-    assert.match(css, /\.hc-tag\{[^}]*text-align:left;font:700 15px\/1\.05 /);
+    for (const [type,x] of Object.entries({cac:25,tir:50,magie:75,soin:100})) {
+      assert.ok(css.includes(".hc-tag--"+type+"{--blason:"+x+"%;"), type);
+    }
+    assert.match(css, /\.hc-tag\{[^}]*--blason:0%;[^}]*height:45px;[^}]*padding:2px 3px 2px 25px;/, "blason par défaut et place réservée");
+    assert.match(css, /\.hc-tag\{[^}]*text-align:center;font:700 15px\//);
     assert.match(css, /\.hc-tags\{[^}]*width:460px;justify-self:center;/, "quatre plaques de 106 px et leurs écarts, centrées");
-    assert.match(css, /\.hc-tag-barre\{position:absolute;left:1px;top:5px;bottom:5px;width:7px;/, "la bande de couleur à gauche");
-    assert.match(css, /\.hc-tag-nom\{display:flex;flex-direction:column;align-items:flex-start;/, "les lignes alignées à gauche, en bloc centré");
-    assert.match(css, /\.hc-tag-nom>span\{[^}]*white-space:nowrap;/);
+    assert.match(css, /\.hc-tag-barre\{[^}]*background:url\("assets\/fiche\/bref\/blasons\.png"\) var\(--blason\) center\/500% 100% no-repeat/);
+    assert.ok(fs.existsSync(path.join(root,"prototype-web/assets/fiche/bref/blasons.png")));
+    assert.match(css, /\.hc-tag-nom\{display:flex;flex-direction:column;align-items:center;/);
+    assert.match(css, /\.hc-tag-nom>span\{[^}]*white-space:nowrap[;}]/);
+    assert.match(css, /\.hc-tag--unknown>\.hc-tag-barre\{display:none\}/, "le blason ne révèle pas le type inconnu");
     assert.match(css, /\.hc-tag\.is-more\{font-weight:600;/);
     assert.match(css, /\.hc-tag-autres>\.hc-tag\{flex:0 0 106px;width:106px;/);
     // La coupure des noms (Idan, 2026-11-29 : « c'est plus joli ») : entier s'il tient sur une ligne, sinon entre deux mots là
@@ -596,12 +597,12 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     {
       const {tagNameLines, HOVER_TAG_LINE} = require(path.join(root, "prototype-web/hover-card-ui.js"));
       const w = text => text.length * 7;
-      assert.equal(HOVER_TAG_LINE, 86);
-      assert.deepEqual(tagNameLines("Archer", 86, w), ["Archer"]);
-      assert.deepEqual(tagNameLines("Hôpital ambulant", 86, w), ["Hôpital", "ambulant"]);
-      assert.deepEqual(tagNameLines("Maître du champ de bataille", 86, w), ["Maître du champ", "de bataille"], "les deux lignes les plus égales");
-      assert.deepEqual(tagNameLines("Illusionnistes", 86, w), ["Illusionnistes"], "un seul mot : jamais coupé");
-      assert.deepEqual(tagNameLines("Hôpital ambulant", 86), ["Hôpital ambulant"], "sans mesure : entier");
+      assert.equal(HOVER_TAG_LINE, 106 - 2 - 25 - 3);
+      assert.deepEqual(tagNameLines("Archer", HOVER_TAG_LINE, w), ["Archer"]);
+      assert.deepEqual(tagNameLines("Hôpital ambulant", HOVER_TAG_LINE, w), ["Hôpital", "ambulant"]);
+      assert.deepEqual(tagNameLines("Maître du champ de bataille", HOVER_TAG_LINE, w), ["Maître du champ", "de bataille"], "les deux lignes les plus égales");
+      assert.deepEqual(tagNameLines("Illusionnistes", HOVER_TAG_LINE, w), ["Illusionnistes"], "un seul mot : jamais coupé");
+      assert.deepEqual(tagNameLines("Hôpital ambulant", HOVER_TAG_LINE), ["Hôpital ambulant"], "sans mesure : entier");
     }
     assert.match(css, /\.hc-tag\.is-more:hover>\.hc-tag-autres\{display:flex\}/);
     assert.match(css, /\.hc-tag-autres\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\)/);

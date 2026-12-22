@@ -3240,23 +3240,21 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 /* Les tags : au plus huit, deux rangées de quatre au plus, centrées, la seconde décalée d'une demi-plaque si elle est plus
    courte (hoverTagPlates : chaque plaque prend 2 colonnes sur 8) ; quatre plaques de 106 px et leurs trois écarts. */
 .hc-tags{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 12px;width:460px;justify-self:center;margin:0;padding:0;list-style:none}
-/* Les plaques (Idan, 2026-11-29 : les tags de Chatty, « le gras, les alignements, les ombrages ») : celles de la fiche
-   mercenaire à l'échelle 1920 (la moitié de ses 212 × 90 px), pour que les tags aient la même taille partout. Une carte
-   de parchemin clair, plate, au liseré fin et à l'ombre légère ; à gauche une bande de la couleur de son type
-   (data/reference/tag-types.json : CAC et Tank bleu, tir vert, magie violet, soin doré, autre brun) ; le nom en gras dans le ton foncé du type, en une ou deux lignes coupées par la page (tagNameLines, hover-card-ui.js) et
-   alignées à gauche, le bloc centré dans la plaque. « +N autres points forts » (en dernier recours, à partir de 9 tags) : la
-   plaque brune, moins grasse ; au survol, un petit parchemin avec les tags qu'elle cache, dans leur forme normale (« pour
-   qu'on comprenne bien »), deux par rangée, centré sur les tags (elle est toujours la huitième, la dernière des quatre de la
-   rangée du bas : son bord gauche est à 354 px, le milieu des tags à 230 px), pour rester dans la page. */
-.hc-tag{--vif:#6b4426;--fonce:#2a1d12;position:relative;display:flex;align-items:center;justify-content:center;height:45px;box-sizing:border-box;padding:2.5px 3px 3.5px 14px;border:1px solid #a9875c;border-radius:8px;background:linear-gradient(180deg,#f7e6ca 0%,#f1dcbd 100%);box-shadow:0 1.5px 2px rgba(70,45,20,.26),0 .5px .5px rgba(70,45,20,.22);text-align:left;font:700 15px/1.05 var(--police-texte);color:var(--fonce);-webkit-text-stroke:.25px currentColor}
-.hc-tag-nom{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;overflow:hidden}
-.hc-tag-nom>span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.hc-tag-barre{position:absolute;left:1px;top:5px;bottom:5px;width:7px;border-radius:1.5px;background:linear-gradient(90deg,color-mix(in srgb,var(--vif) 80%,#000) 0%,var(--vif) 28%,var(--vif) 72%,color-mix(in srgb,var(--vif) 82%,#000) 100%)}
-.hc-tag--cac{--vif:#2f6fc0;--fonce:#1c2f52}
-.hc-tag--tir{--vif:#2c6f2c;--fonce:#1d3a1a}
-.hc-tag--magie{--vif:#5b2a9e;--fonce:#33195c}
-.hc-tag--soin{--vif:#c8922f;--fonce:#6e4512}
-.hc-tag--autre{--vif:#6b4426;--fonce:#2a1d12}
+/* La même planche de blasons que « Points forts » en 106 × 45 sur la fiche
+   au survol, les candidats et la pop-up. Le type vient de tag-types.json. */
+.hc-tag{--blason:0%;--fonce:#371d10;position:relative;display:flex;align-items:center;justify-content:center;height:45px;box-sizing:border-box;padding:2px 3px 2px 25px;border:1px solid #a37840;border-radius:5px;background:linear-gradient(#fff4d8,#f6e5c4,#e6c997);box-shadow:inset 0 0 0 1.5px #ffeecc,0 2px 2.5px #60330e50;text-align:center;font:700 15px/1.02 var(--police-texte);color:var(--fonce)}
+.hc-tag:hover{background:linear-gradient(#fffbd9,#ffe8b5,#ffdaa0);border-color:#915214}
+.hc-tag-nom{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.hc-tag-nom>span{white-space:nowrap}
+.hc-tag-barre{position:absolute;left:1px;top:50%;width:24px;height:34px;transform:translateY(-50%);background:url("assets/fiche/bref/blasons.png") var(--blason) center/500% 100% no-repeat}
+.hc-tag--cac{--blason:25%;--fonce:#1c2f52}
+.hc-tag--tir{--blason:50%;--fonce:#1d3a1a}
+.hc-tag--magie{--blason:75%;--fonce:#33195c}
+.hc-tag--soin{--blason:100%;--fonce:#6e4512}
+.hc-tag.is-more>.hc-tag-barre{background:none;line-height:30px}
+.hc-tag.is-more>.hc-tag-barre::before{content:"…"}
+.hc-tag.hc-tag--unknown{padding-left:3px}
+.hc-tag--unknown>.hc-tag-barre{display:none}
 .hc-tag.is-more{font-weight:600;cursor:help}
 .hc-tag-autres{display:none;position:absolute;left:-124px;bottom:calc(100% + 6px);translate:-50% 0;z-index:5;width:max-content;max-width:282px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:14px 12px;
   border:23px solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / 23px / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
@@ -3650,6 +3648,8 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .fc-vue{position:absolute}
 .fc-sous-cadre{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .fc-fond,.fc-avatar,.fc-bloc{position:absolute}
+/* Même papier sous les blasons et le résumé. Les autres onglets gardent leur fond. */
+.fc-papier.fc-folio{background:linear-gradient(#fff5df2a,#fffaed73,#fff1d84f,#d3a05422),url("assets/fiche/magie/folio.webp") center/126% 139%,#eadcbc}
 .fc-carte{background:#2a2019}
 /* Le papier de la fiche au survol, à gauche et au centre (Idan, 2026-11-28 : « c'est papier mâché comme au centre »). */
 .fc-papier{background:linear-gradient(rgba(239,226,197,.82),rgba(239,226,197,.82)),url("assets/taverne/papier-froisse.webp") center/320px,#eadcbc;

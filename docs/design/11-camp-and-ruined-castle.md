@@ -522,6 +522,14 @@ type sans avatar : un cadre provisoire sur la fiche. La mise en ligne crée le d
   Régénération, Compagnon, Empoisonne, plusieurs attaques) ; ses compétences et ses sorts ; ses caractéristiques (dans
   l'ordre de la fiche d'un mercenaire) et ses résistances.
 
+**La passe de design de Chatty** (PR 978, 2026-12-22 ; maquette validée par Idan). Le bandeau suit le cuir de sa
+culture et met en avant la famille de la monture choisie ; au survol, la compagnie reste. Sans monture : l'écurie
+(`assets/fiche/monture/ecurie.webp`), « Aucune monture ». Une seule : l'aperçu et les caractéristiques côte à côte.
+Plusieurs : les vignettes, quatre par page (flèches, molette) ; au-delà de quatre, un filtre par famille si plusieurs
+sont représentées ; à droite, Aperçu ou Caractéristiques. Les portraits viennent des avatars (9:16 et carré) ; sans
+image, l'écurie dans la fiche et le picto dans la vignette. La légende descend pour les Dragons et les Grands monstres ;
+un avatar peut préciser `legende` (`haut` ou `bas`). Aucune espèce ni règle ajoutée.
+
 ## 9 — Soins & mémorial
 
 ### Soins

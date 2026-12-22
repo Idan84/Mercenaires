@@ -534,15 +534,18 @@ function ficheComparaison(r,mots={}){
 // (game-core/equipment-compare.js, NOMS).
 function ficheBilan(b,mots={},noms={}){
   const sets=b?.sets||[],portee={forme:"portee"},plage={forme:"plage"};
-  const rang=(cle,texte,petit=()=>"")=>({nom:noms[cle]||cle,valeurs:sets.map(s=>({texte:texte(s),petit:petit(s)}))});
-  const ligne=l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:l.base==null?null:ficheEquipEcart(l.base,l.valeur)});
-  return {titres:mots.groupes||{},sets:sets.map(s=>({titre:ficheEquipRemplir(mots.set,{n:s.set}),arme:s.nom})),
+  const rang=(cle,texte,petit=()=>"")=>({degats:cle==="degats",nom:noms[cle]||cle,valeurs:sets.map(s=>({texte:texte(s),petit:petit(s)}))});
+  const ligne=l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:l.base==null||l.cle==="Magie"?null:ficheEquipEcart(l.base,l.valeur)});
+  const titres=mots.groupes||{},resistances=(b?.resistances||[]).map(ligne),handicap=(b?.handicap||[]).map(ligne);
+  return {titres,embleme:ficheEmbleme({style:"bouclier"}).src,
+    sets:sets.map(s=>({titre:ficheEquipRemplir(mots.set,{n:s.set}),arme:s.nom,
+      degats:ficheEquipValeur(plage,s.degats,mots),nature:s.types.join(" ou ")})),
     lignes_sets:[rang("precision",s=>ficheEquipNombre(s.precision)),rang("puissance",s=>ficheEquipNombre(s.puissance)),
       rang("degats",s=>ficheEquipValeur(plage,s.degats,mots),s=>s.types.join(" ou ")),
       rang("penetration",s=>s.penetration==null?mots.rien||"–":ficheEquipNombre(s.penetration)),
       rang("portee",s=>ficheEquipValeur(portee,s.portee,mots))],
     protection:(b?.protection||[]).map(l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:null})),
-    resistances:(b?.resistances||[]).map(ligne),handicap:(b?.handicap||[]).map(ligne)};
+    resistances,handicap,colonnes:[{titre:titres.resistances,lignes:resistances},{titre:titres.handicap,lignes:handicap}]};
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,

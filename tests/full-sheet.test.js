@@ -169,13 +169,10 @@ assert.match(ui,/\.carte\[data-cuir=clair\]\[data-zone=barre\] \.titre\{backgrou
 assert.match(ui,/style="\$\{fichePlace\(r,V\)\}\$\{style\?";"\+esc\(style\):""\}"/);
 assert.match(read("prototype-web/ui.js"),/if \(typeof renderFicheComplete === "function"\) renderFicheComplete\(c\);/);
 assert.doesNotMatch(index,/apercu-ui\.js/);
-// L'onglet Équipement : la silhouette fondue dans le papier (encre transparente, sans cadre), à 20 %.
-assert.match(index,/<filter id="fc-encre"[^>]*>\s*<feColorMatrix type="matrix" values="0 0 0 0 [\d.]+  0 0 0 0 [\d.]+  0 0 0 0 [\d.]+  -0\.2126 -0\.7152 -0\.0722 1 0"\/>/);
 const css=read("prototype-web/styles.css");
 assert.doesNotMatch(css,/\.fc-pont--equipment/,"plus d'onglet pont : l'Équipement a ses blocs");
-// Le filtre d'encre recopié dans le rendu (une bulle ne voit pas le #fc-encre de la page), aux mêmes valeurs.
-assert.match(data.rendus["e-silhouette"].css,/\.sil\{position:absolute;object-fit:contain;opacity:\.2;filter:url\(#eg-encre\);pointer-events:none\}/);
-assert.ok(data.rendus["e-silhouette"].html.includes(index.match(/<feColorMatrix type="matrix" values="[^"]+"\/>/)[0]));
+assert.doesNotMatch(data.rendus["e-silhouette"].html,/class="sil"/);
+assert.match(data.rendus["e-silhouette"].css,/background:var\(--culture\)/);
 assert.doesNotMatch(read("prototype-web/design/index.html"),/data-mode="cultures"|cultures-lab\.js/);
 assert.ok(!fs.existsSync(path.join(ROOT,"prototype-web/design/api/reglages.php")),"plus d'enregistrement des réglages");
 
@@ -1267,21 +1264,27 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
 }
 
 // 17. L'onglet Équipement (Idan, 2026-12-21 : « Intègre cet onglet au jeu » ; doc 05, « L'onglet Équipement ») : la grille
-// validée dans la bible (exportée : cases de la silhouette, cadres), le bilan, le tiroir (Inventaire, Comparer) ; la vue
+// de l’armurerie sur cuir, le bilan, le tiroir (Inventaire, Comparer) ; la vue
 // des valeurs ; les gestes ; une vraie fiche, avec le moteur du jeu.
 {
+  const verif=plain(data);
+  require("../scripts/fiche-equipement.js")(verif);
+  assert.deepEqual(verif,data,"l'export de l'armurerie est à jour");
   const E=data.equipement,copie=JSON.parse(read("data/reference/character-sheet-copy.json"));
-  assert.deepEqual(Object.keys(E.silhouettes),["elfe-homme"]);
-  assert.deepEqual(Object.keys(E.silhouettes["elfe-homme"].cases).sort(),["amulet","armor","belt","boots","cape","gloves","head","pants",
-    "weapon_set_1_main","weapon_set_1_off"]);
-  assert.deepEqual(E.cadres.map(g=>[g.bloc,Object.keys(g.cases).length]),[["e-set2",2],["e-bagues",6],["e-ceinture",4],["e-monture",1]]);
+  const slots=JSON.parse(read("data/reference/equipment-slots.json")).rows;
+  assert.deepEqual(Object.keys(E.cases).sort(),slots.map(s=>s.id).sort());
+  for(const a of Object.values(E.cases)){
+    assert.ok(a.x>=0&&a.y>=0&&a.x+a.t<=832&&a.y+a.t<=924);
+    for(const b of Object.values(E.cases)) if(a!==b)
+      assert.ok(a.x+a.t<=b.x||b.x+b.t<=a.x||a.y+a.t<=b.y||b.y+b.t<=a.y,"cases distinctes");
+  }
   const geo=id=>(b=>[b.zone,b.x,b.y,b.w,b.h,b.onglet])(data.blocs.find(b=>b.id===id));
-  assert.deepEqual([geo("e-silhouette"),geo("e-bilan"),geo("e-tiroir")],[["contenu",0,100,860,964,"equipement"],
-    ["contenu",880,140,480,920,"equipement"],["contenu",0,140,1582,924,"equipement"]]);
+  assert.deepEqual([geo("e-silhouette"),geo("e-bilan"),geo("e-tiroir")],[["contenu",8,140,832,924,"equipement"],
+    ["contenu",840,140,734,924,"equipement"],["contenu",8,140,1566,924,"equipement"]]);
   for(const id of ["e-silhouette","e-bilan","e-tiroir"]) assert.doesNotMatch(data.rendus[id].html,/ title=/,id+" : pas de bulle du navigateur");
-  // Fermé, le tiroir laisse passer les clics vers la grille ; seule sa coulisse (barre et poignées) les prend.
+  // Fermé, le tiroir laisse passer les clics vers la grille ; seules les poignées les prennent.
   assert.match(data.rendus["e-tiroir"].css,/:host,\.carte\{pointer-events:none\}/);
-  assert.match(data.rendus["e-tiroir"].css,/\.bascule:checked~\.et \.coulisse\{left:16px\}/);
+  assert.match(data.rendus["e-tiroir"].css,/#eq-ouvert:checked~#eq-inv:checked~\.inv/);
   // La vue des valeurs : plus haut, mieux ; les mots de character-sheet-copy.json.
   const mots=copie.equipement;
   assert.deepEqual([[1,1],[4,4],[1,6]].map(v=>V.ficheEquipValeur({forme:"portee"},v,mots)),["Contact","4 cases","1 à 6 cases"]);
@@ -1301,12 +1304,12 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
     impact:{porte:{plein:false,icone:"<svg></svg>"},choisi:{...tuile,nom:"Plates",categorie:"Lourde"},groupes:cmp.groupes,epingle:true,serre:true},
     comp:{porte:{plein:false,icone:""},tete:[{...tuile,nom:"Plates",categorie:"Lourde"}],vides:[{},{}],groupes:cmp.groupes}}}});
   assert.doesNotMatch(peint,/\{\{|\}\}|undefined/);
-  assert.match(peint,/style="--haut:924px"/);
-  assert.match(peint,/data-eq-poignee="inv">Inventaire<\/button><button type="button" class="poignee poignee--comp" data-eq-poignee="comp">Comparer<b>2<\/b>/);
-  assert.match(peint,/class="case case--epingle case--choisie" data-eq="choisir:a" data-item="a" data-actif>/);
-  assert.match(peint,/class="impact impact--serre">.*<b class="it-nom">Plates<\/b><i class="it-cat">Lourde<\/i><div class="actions"><button type="button" data-eq="equiper:a">Équiper<\/button><button type="button" class="epingler on" data-eq="epingle:a"/s);
-  assert.equal((peint.match(/class="mini mini--vide"/g)||[]).length,2);
-  assert.match(peint,/data-eq="epingle:a" aria-label="Retirer de la comparaison">📌/);
+  for(const cle of ["inv","comp"]) assert.ok(peint.includes('data-eq-poignee="'+cle+'"'));
+  assert.ok(peint.includes('data-eq="choisir:a" data-item="a"'));
+  assert.ok(peint.includes('data-eq="equiper:a"'));
+  assert.ok(peint.includes('data-eq="epingle:a"'));
+  assert.ok(peint.includes('data-eq-select="type"'));
+  assert.equal((peint.match(/class="mini libre"/g)||[]).length,2);
   // Les gestes et le branchement.
   assert.match(ui,/const FICHE_PONTS=\{\};/);
   assert.match(ui,/equipement:FICHE\.onglet==="equipement"\?ficheEquipement\(c\):null,/);
@@ -1342,18 +1345,34 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
     gearKind:(slot,item)=>item?.itemType||slot.id||"pouch",itemPublicName:i=>i.name,isFemale:()=>false,equipmentSilhouetteSrc:()=>"assets/sil.jpg"});
   require("node:vm").runInContext(ui,ctx);
   const vue=plain(ctx.ficheEquipement(m)),g=vue.grille;
-  assert.deepEqual(g.sil,{src:"assets/sil.jpg",x:-146,y:4,t:846});
+  assert.equal(g.membre,true);
+  const vide=V.ficheBilan({sets:[]},mots);
+  assert.match(peindre("e-bilan",{equipement:{bilan:vide}}),/Aucune arme équipée/);
   assert.equal(g.cases.length,23);
   const kase=slot=>g.cases.find(k=>k.slot===slot);
-  assert.deepEqual([kase("head").x,kase("head").y,kase("ring_1").x,kase("ring_1").y,kase("mount").x,kase("mount").y],[80,64,530,364,680,814]);
+  assert.deepEqual([kase("head").x,kase("head").y,kase("ring_1").x,kase("ring_1").y,kase("mount").x,kase("mount").y],[51,95,581,88,625,759]);
   assert.deepEqual([kase("armor").plein,kase("armor").src,kase("head").plein,kase("head").icone],[true,"assets/a.webp",false,'<svg data-k="head"></svg>']);
-  assert.deepEqual(g.cadres.map(k=>[k.titre,k.echange]),[["Set de rechange",true],["Bagues",false],["Ceinture",false],["Monture",false]]);
+  const tenue=peindre("e-silhouette",{equipement:vue});
+  assert.equal((tenue.match(/data-eq-case=/g)||[]).length,23);
+  assert.match(tenue,/data-eq-echange/);
+  assert.match(peindre("e-bilan",{equipement:vue}),/Massue/);
   assert.deepEqual(vue.bilan.lignes_sets.map(l=>l.nom),["Précision","Puissance","Dégâts","Pénétration","Portée"]);
   assert.deepEqual(vue.bilan.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant","Corrosif"]);
   assert.deepEqual(vue.bilan.handicap.map(l=>l.nom),["Vitesse","Esquive","Discrétion","Initiative","Magie"]);
   // L'Intendance : ni monture ni manuel ; les filtres présents ; tri par tier.
   const T=()=>plain(ctx.ficheEquipement(m).tiroir);
   assert.equal(T().compte,6);
+  const added=Array.from({length:29},()=>objet("potion","Potion de soins"));
+  stock.push(...added);
+  assert.deepEqual([T().objets.length,T().apres,T().avant],[16,true,false]);
+  require("node:vm").runInContext("FICHE.equip.page=2",ctx);
+  assert.deepEqual([T().objets.length,T().debut,T().fin],[3,33,35]);
+  stock.splice(-added.length);
+  assert.equal(T().debut,1);
+  const longues=Array.from({length:30},(_,i)=>({nom:String(i),porte:{petit:"Feu"},valeurs:[]}));
+  const pages=plain(ctx.ficheEquipPages({groupes:[{nom:"Essai",lignes:longues}]}));
+  assert.ok(pages.suite&&pages.pages.every(p=>p.groupes[0].lignes.length<=7));
+  assert.deepEqual(pages.pages.flatMap(p=>p.groupes[0].lignes),longues);
   assert.deepEqual(T().types.map(t=>t.nom),["Tout","Armes","Armures","Fioles"]);
   require("node:vm").runInContext("FICHE.equip.type='armor'",ctx);
   assert.equal(T().compte,4);
@@ -1370,6 +1389,11 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   for(const id of ids.slice(0,4)) ctx.ficheEquipEpingler(m,id);
   let t=T();
   assert.equal(t.epingles,3,"trois au plus");
+  assert.deepEqual(t.comp.pages.flatMap(p=>p.groupes.flatMap(g=>g.lignes)),t.comp.groupes.flatMap(g=>g.lignes));
+  const comparatif=peindre("e-tiroir",{equipement:{tiroir:t}});
+  assert.match(comparatif,/Armure de plates|Gambison/);
+  assert.match(comparatif,/Protection/);
+  assert.doesNotMatch(comparatif,/undefined|NaN|Tri : tier/);
   assert.deepEqual([t.comp.tete.length,t.comp.vides.length,t.comp.porte.id],[3,0,"cuir"]);
   assert.ok(t.comp.groupes.flatMap(x=>x.lignes).every(l=>l.valeurs.length===3));
   ctx.ficheEquipEpingler(m,t.comp.tete[0].id);
@@ -1380,13 +1404,30 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   t=T();
   assert.deepEqual([t.epingles,t.comp.porte.id],[1,"massue"],"une arme : une nouvelle comparaison, face à son arme");
   assert.ok(t.comp.groupes.some(x=>x.nom==="Maniement"));
+  // L'essai d'une hallebarde retire l'écu sur la copie uniquement.
+  const ecu=objet("weapon","Écu",{category:"Boucliers"});
+  m.items.push(ecu);
+  m.equipment.slots.weapon_set_1_off=ecu.id;
+  ctx.hallebarde=stock.find(i=>i.name==="Hallebarde");
+  require("node:vm").runInContext("FICHE.equip.choisi=hallebarde.id",ctx);
+  const essai=T();
+  assert.equal(essai.impact.range,"Écu");
+  assert.equal(m.equipment.slots.weapon_set_1_off,ecu.id);
+  assert.match(peindre("e-tiroir",{equipement:{tiroir:essai}}),/À ranger · Écu/);
+  m.equipment.slots.weapon_set_2_main=ctx.hallebarde.id;
+  m.items.push(ctx.hallebarde);
+  const deux=plain(ctx.ficheEquipement(m));
+  assert.equal(deux.grille.cases.find(k=>k.fantome).slot,"weapon_set_2_main");
+  assert.match(peindre("e-silhouette",{equipement:deux}),/>2 mains</);
+  m.items.pop();
+  m.equipment.slots.weapon_set_2_main=null;
   // Les siens : ce qu'il possède sans le porter.
   require("node:vm").runInContext("FICHE.equip.source='siens'",ctx);
   assert.deepEqual(T().objets.map(o=>o.id),["bague"]);
   // Hors de la compagnie : la grille et le bilan, pas de tiroir.
   company.roster=[cap];
   assert.equal(ctx.ficheEquipement(m).tiroir,null);
-  assert.equal(plain(ctx.ficheEquipement(m)).grille.cadres[0].echange,false);
+  assert.doesNotMatch(peindre("e-silhouette",{equipement:plain(ctx.ficheEquipement(m))}),/data-eq-echange/);
   company.roster=[cap,m];
 }
 

@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
-// Images d'équipement (Idan, 2026-10-23) : masters dans assets-src/Equipements/ (1024 px, fond noir ; ou PNG transparent,
-// posé sur le noir)
+// Images d'équipement (Idan, 2026-10-23) : masters dans assets-src/Equipements/ (1024 px, fond noir ou PNG transparent)
 // → versions du jeu dans prototype-web/assets/equipment/ (WebP 256 px) et, pour la grande image de la carte d'objet
 // (Idan, 2026-10-25), prototype-web/assets/equipment-large/ (WebP 512 px, mêmes chemins).
 // - Armures/, Armes/, Bottes/, Ceintures/, Amulettes/, Capes/, Gants/, Culottes/, Bagues/ et Casques/<Nom>_[T]<tier>[_horodatage].jpg : le nom est reconnu sans accents,
@@ -87,13 +86,12 @@ function main(){
     for(const file of masters(family.dir)){
       const out=masterOut(family,file);
       if(!out){ problems.push(`${family.dir}/${file} : nom ou tier non reconnu`); continue; }
-      // Un master PNG transparent (Idan, 2026-12-21 : « J'ai rajouté 4 casques en PNG ») est posé sur le noir, comme les
-      // autres : le jeu ne change pas ; le master garde sa transparence pour plus tard.
-      const flat=["-background","black","-alpha","remove","-alpha","off"];
+      // Préserver le canal alpha du master dans les deux tailles. Les anciens JPG restent opaques.
       if(wanted(`${family.dir}/${file}`)){
-      convert([path.join(SRC,family.dir,file),...flat,"-resize","256x256","-quality","82",path.join(OUT,out+".webp")]);
-      convert([path.join(SRC,family.dir,file),...flat,"-resize","512x512","-quality","80",path.join(OUT_LARGE,out+".webp")]);
-      console.log(`${family.dir}/${file} → ${out}.webp`);
+        const source=path.join(SRC,family.dir,file);
+        convert([source,"-resize","256x256","-quality","82",path.join(OUT,out+".webp")]);
+        convert([source,"-resize","512x512","-quality","80",path.join(OUT_LARGE,out+".webp")]);
+        console.log(`${family.dir}/${file} → ${out}.webp`);
       }
       available.push(out);
     }

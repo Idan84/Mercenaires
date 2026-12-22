@@ -20,6 +20,9 @@ n'importe quel ordre, et peut être abrégé s'il reste sans ambiguïté : `Hach
 « Fléau d'armes ». Un horodatage final
 (`Gambison_2_20261023225327.jpg`) est ignoré. Le T4 n'est pas encore en jeu, mais il est déjà préparé.
 
+Des PNG transparents remplacent les JPEG par le FTP, dans `media/Equipements_PNG/` (Idan, 2026-12-22 ;
+docs/DEPLOYMENT.md) : `scripts/integrer-depots.js` les range ici à la place du JPEG, sous le même nom.
+
 Après un ajout ou une retouche, `node scripts/build-equipment.js` régénère les versions du jeu
 (`prototype-web/assets/equipment/`, WebP 256 px) et la liste des images disponibles
 (`prototype-web/equipment-art.js`). Un fichier dont le nom n'est pas reconnu est signalé.

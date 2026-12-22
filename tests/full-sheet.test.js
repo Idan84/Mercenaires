@@ -400,6 +400,9 @@ assert.deepEqual(roue.etiquettes.map(e=>e.cote),["haut","droite","gauche"]);
 // les conseils sur la page de droite.
 assert.ok(ui.includes('const classement=axes.map(a=>({...a,nom:({pm:"Puissance",mana:"Mana"})[a.cle]||a.nom}));'));
 assert.ok(magieCss.includes(".roue{position:absolute;inset:20px 30px 100px;"),"la roue remonte : Volonté au-dessus de la légende");
+// Les faits et le journal gardent « : ; ! ? » sur la ligne de leur mot (« Sa mission la plus sanglante : 5 … », 2026-12-22).
+assert.match(ui,/const ficheInsecable=t=>String\(t\|\|""\)\.replace\(\/ \(\[\?!:;»\]\)\/g,"\\u00a0\$1"\)/);
+assert.ok(ui.includes("texte:ficheInsecable(f.text)")&&ui.includes("texte:ficheInsecable(typeof historyEntryText"));
 // Le cadre repeint une fois le tiroir de Magie descendu ou remonté (Idan, 2026-12-22 : « le cadre devient flou », « Reste
 // flou ») : Chrome le laissait en basse qualité.
 assert.match(ui,/root\.querySelector\("\.coulisse"\)\?\.addEventListener\("transitionend",event=>\{\n\s*if\(event\.propertyName==="height"\) ficheRepeintCadre\(host\);/);

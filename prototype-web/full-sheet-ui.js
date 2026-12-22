@@ -472,7 +472,8 @@ function ficheBio(c){
         return {n:v.toLocaleString("fr-FR"),label:fill(v>1?k.plusieurs:k.un)}; }),
       // Deux faits du même jour partagent leur date : elle n'est écrite qu'au premier.
       faits:(pages[page]||[]).slice().sort((x,y)=>y.day-x.day).map((f,i,l)=>{ const meme=i>0&&l[i-1].day===f.day;
-        return {jour:meme?"":`Jour ${Number(f.day).toLocaleString("fr-FR")}`,date:meme?"":date(f.day),texte:f.text,marquant:f===marquant}; }),
+        return {jour:meme?"":`Jour ${Number(f.day).toLocaleString("fr-FR")}`,date:meme?"":date(f.day),texte:ficheInsecable(f.text),
+          marquant:f===marquant}; }),
       aucun_fait:!n,vide:copy.empty||"",
       pages:n>1,page:page+1,total:n,prec:page>0,suiv:page<n-1,
       livre:!n?(ref.characterSheetCopy?.origins||[]).find(o=>o.nom==="Érudit")?.gravure||"":"",
@@ -484,9 +485,12 @@ function ficheBio(c){
 
 // Le journal complet, pour le volet de droite : toutes les entrées, du plus récent au plus ancien, par pages de
 // FICHE_JOURNAL_PAGE (pas de barre de défilement : deux flèches) ; deux entrées du même jour partagent leur date.
+// L'espace avant « : ; ! ? » ne coupe pas la ligne (« Sa mission la plus sanglante : 5 adversaires abattus » passait le
+// deux-points à la ligne, 2026-12-22).
+const ficheInsecable=t=>String(t||"").replace(/ ([?!:;»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
 function ficheJournal(c,date){
   const toutes=(c.history?.log||[]).map((e,i)=>({e,i})).sort((a,b)=>b.e.day-a.e.day||b.i-a.i)
-    .map(({e})=>({day:e.day,texte:typeof historyEntryText==="function"?historyEntryText(c,e):""})).filter(x=>x.texte);
+    .map(({e})=>({day:e.day,texte:ficheInsecable(typeof historyEntryText==="function"?historyEntryText(c,e):"")})).filter(x=>x.texte);
   const n=toutes.length,pages=Math.max(1,Math.ceil(n/FICHE_JOURNAL_PAGE));
   const page=Math.max(0,Math.min(pages-1,Number(FICHE.choix.journal)||0));
   const entrees=toutes.slice(page*FICHE_JOURNAL_PAGE,(page+1)*FICHE_JOURNAL_PAGE).map((x,i,l)=>{const meme=i>0&&l[i-1].day===x.day;

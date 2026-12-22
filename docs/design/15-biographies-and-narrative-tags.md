@@ -86,29 +86,27 @@ a accepté une arme y'a 6 mois, c'est cool mais pas indispensable ». Trois nive
 3. **Le quotidien**, jamais affiché d'office (poids 0) : un échange d'objet, une mission ordinaire, un apprentissage
    commencé ou arrêté ; le **journal complet**, derrière un bouton, par pages.
 
-**Les mémoires du mercenaire (maquette validée le 2026-12-22)**
+**Les mémoires du mercenaire (Chatty, maquette validée par Idan le 2026-12-22)**, après le registre à double page du
+2026-12-05. L'onglet Historique ouvre un livre illustré de 1 566 × 940 px sur la toile ; les deux blocs (`bio` et
+`h-journal`) partagent la même image, le ruban à 678 px du bord gauche du livre. Titres en Cinzel (Idan, 2026-12-06 :
+« Garde le cinzel »), récit en EB Garamond.
 
-L'onglet Historique ouvre un livre illustré de 1 566 × 940 sur la toile de référence. Les deux blocs de la fiche
-(`bio` et `h-journal`) partagent la même image, avec le ruban à 678 px du bord gauche du livre.
-Les titres sont en Cinzel et le récit en EB Garamond.
-
-- **Avant la compagnie.** La gravure accompagne l'ancien métier, accordé au personnage. Elle vient des sept gravures
-  d'Idan dans `media/pictos/origines/` (PNG 450 × 300 sur le serveur). La culture et l'ascendance, si elle existe,
-  figurent sous le métier. Le récit commence par une lettrine. La rumeur vient en italique et la devise en exergue.
-  L'alignement garde son nom et les quatre repères de la roue. Si la page déborde, la gravure cède sa place avant
-  que le texte ne rétrécisse. Une gravure absente ne laisse pas de cadre vide.
-- **États de service.** Le cuir reprend la teinte de la culture. Il regroupe les jours de service, les missions, les
-  adversaires abattus et les missions terminées blessé ou blessée. Avant la première mission, il donne la date
-  d'arrivée ou, pour le capitaine, la date de prise de commandement.
-- **Faits marquants.** Les poids déterminent les pages de cinq faits. Chaque page va ensuite du plus récent au plus
-  ancien. Deux événements du même jour partagent leur date. Un sceau distingue le fait de plus grand poids, même
-  si un événement plus récent le précède. Sans fait marquant, une gravure de livre accompagne le texte d'attente.
-- **Journal complet.** Le bouton indique le nombre d'entrées lisibles et disparaît si le journal est vide. Le volet
-  remplace l'avatar en pied et le bouton Discuter. Il donne dix entrées par page, de la plus récente à la plus ancienne.
-  Les flèches et la molette tournent les pages des faits et celles du journal indépendamment. La croix et Échap
-  ferment le volet en conservant la page des faits marquants.
-
-
+- **Avant la compagnie** : la gravure de son ancien métier (une par métier, dessinée par Idan :
+  `media/pictos/origines/<métier>.png`, 450 × 300), le métier accordé (« Commerçante »), sa culture et son ascendance
+  s'il en a une ; le récit en lettrine, la rumeur en italique, la devise en exergue ; l'alignement, son nom et la roue
+  avec ses **quatre repères** (Bon, Mauvais, Chaotique, Loyal : « il faut impérativement »). Une page trop pleine efface
+  d'abord la gravure, puis rapetisse le texte ; une gravure absente ne laisse pas de cadre vide.
+- **États de service** : sur le cuir de sa culture, quatre chiffres (jours de service, missions, adversaires abattus,
+  missions terminées blessé ou blessée) ; tant qu'il n'a fait aucune mission, sa date d'arrivée (« A rejoint la
+  compagnie le 12 Soldehaut » ; le capitaine : « A pris la tête de la compagnie le … »).
+- **Faits marquants** : par pages de cinq, les plus lourds d'abord, puis du plus récent au plus ancien sur la page ;
+  deux faits du même jour partagent leur date ; un sceau sur le plus marquant de tous ; sans fait, une gravure de
+  livre et « Rien à raconter pour l'instant. ». **Pas de barre de défilement** (Idan : « Ce que je veux pas, c'est une
+  scroll bar mini et dur à utiliser ») : les flèches et « 1 / 2 », ou la molette.
+- **Journal complet** : le bouton dit le nombre d'entrées (absent si le journal est vide) ; le journal s'ouvre dans le
+  **volet de droite** (Idan, 2026-12-06 : « Je valide tout »), qui prend la place de l'avatar en pied et du bouton
+  Discuter (« l'un ou l'autre ») : « Journal de Morga » (« Journal d'Aelindra »), le nombre d'entrées, dix par page, du
+  plus récent au plus ancien ; flèches, « 1 / 2 » ou la molette ; ✕ ou Échap le ferment, la page des faits reste.
 - **Discuter** (Idan, 2026-12-06) : « Quand on clique sur discuter, la bulle (la même que celle du recrutement) descend.
   La fiche complète se décale sur la gauche pour qu'on puisse voir la colonne du centre. Le menu discuter, c'est la partie
   basse de la bulle avec les questions. Cette bulle va tomber souvent : quand on donne une arme à un mercenaire qu'il ne

@@ -200,8 +200,12 @@ function ficheListeCompetences(c,armes=[]){
     const haut=Math.max(1,v,...vals),comp=FICHE_VIEW.ficheComparer(v,vals);
     const echelle=parCompagnie.has(nom)?haut:Math.max(L.type==="arme"?Number(ech.arme)||200:Number(ech.defaut)||100,haut);
     const equipement=L.type==="arme"?null:ficheDetailEquipement(eff(c)[nom]);
+    // Son rang dans la compagnie (Idan, 2026-12-22 : « Il manque au survol le rang dans la compagnie ») : comme l'onglet
+    // Magie, les ex aequo partagent leur rang, les membres à 1 ne sont pas classés ; classes : lui compris.
+    const rang=comp?.rang??null;
     return {cle:FICHE_VIEW.ficheSlug(nom),nom:FICHE_VIEW.ficheAxeNom(nom),valeur:v,echelle,
-      moy:comp?.moy??null,min:comp?.min??null,max:comp?.max??null,sur:comp?.sur||0,autres:Boolean(comp),equipement,bulle:Boolean(comp||equipement)};
+      moy:comp?.moy??null,min:comp?.min??null,max:comp?.max??null,sur:comp?.sur||0,
+      rang,premier:rang===1,classes:rang?comp.sur+1:0,autres:Boolean(comp),equipement,bulle:Boolean(comp||equipement)};
   }),FICHE_VIEW.ROUE_COMPETENCES);
   const preferee=(armes||[]).map(a=>lignes.find(L=>L.type==="arme"&&L.noms.includes(a))).find(Boolean)||lignes[0];
   return {lignes:lignes.map(L=>({cle:L.cle,titre:L.titre,section:L.section,choisie:L===preferee,roue:roue(L)}))};
@@ -454,35 +458,43 @@ function ficheBio(c){
   const pages=(typeof historyHighlightPages==="function"?historyHighlightPages(c):[]);
   const n=pages.length,page=Math.max(0,Math.min(n-1,Number(FICHE.choix.faits)||0));
   const marquant=pages[0]?.[0]||null;
+  const journal=ficheJournal(c,date);
+  // La date se compose sur sa propre ligne sous le libellé de la recrue.
+  const arrivee=captain?reg.founded:reg.joined;
   return {
     bio:{
-      metier,origines:[c.culture||"",ascendance].filter(Boolean).join(" · "),
+      metier,ascendance,
       courte:b?.short||"",rumeur:b?.rumor||"",devise:b?.motto||"",
-      gravure:origin?.gravure||"",dit:Boolean(b?.rumor||origin?.gravure)
+      gravure:origin?.gravure||""
     },
     roue_alignement:typeof renderAlignmentWheel==="function"&&typeof alignmentNames==="function"&&alignmentNames().length
       ?renderAlignmentWheel(alignmentNames(),c.alignment,{interactive:false}):"",
     histoire:{
       recrue:missions===0,
-      arrivee:fill(captain?reg.founded:reg.joined,{date:date(since)}),
+      arrivee:fill(arrivee,{date:""}).replace(/\s*\.$/,""),date:date(since),
       chiffres:(reg.counters||[]).map(k=>{ const v=Number(valeurs.get(k.key))||0;
         return {n:v.toLocaleString("fr-FR"),label:fill(v>1?k.plusieurs:k.un)}; }),
       // Deux faits du même jour partagent leur date : elle n'est écrite qu'au premier.
       faits:(pages[page]||[]).slice().sort((x,y)=>y.day-x.day).map((f,i,l)=>{ const meme=i>0&&l[i-1].day===f.day;
-        return {jour:meme?"":`Jour ${Number(f.day).toLocaleString("fr-FR")}`,date:meme?"":date(f.day),texte:f.text,marquant:f===marquant}; }),
+        return {jour:meme?"":`Jour ${Number(f.day).toLocaleString("fr-FR")}`,date:meme?"":date(f.day),texte:ficheInsecable(f.text),
+          marquant:f===marquant}; }),
       aucun_fait:!n,vide:copy.empty||"",
-      pages:n>1,prec:page>0,suiv:page<n-1,
-      journal:(c.history?.log||[]).filter(e=>typeof historyEntryText!=="function"||historyEntryText(c,e)).length
+      pages:n>1,page:page+1,total:n,prec:page>0,suiv:page<n-1,
+      livre:!n?(ref.characterSheetCopy?.origins||[]).find(o=>o.nom==="Érudit")?.gravure||"":"",
+      journal:journal.n,ouvert:FICHE.volet==="journal"
     },
-    journal_complet:ficheJournal(c,date)
+    journal_complet:journal
   };
 }
 
 // Le journal complet, pour le volet de droite : toutes les entrées, du plus récent au plus ancien, par pages de
 // FICHE_JOURNAL_PAGE (pas de barre de défilement : deux flèches) ; deux entrées du même jour partagent leur date.
+// L'espace avant « : ; ! ? » ne coupe pas la ligne (« Sa mission la plus sanglante : 5 adversaires abattus » passait le
+// deux-points à la ligne, 2026-12-22).
+const ficheInsecable=t=>String(t||"").replace(/ ([?!:;»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
 function ficheJournal(c,date){
   const toutes=(c.history?.log||[]).map((e,i)=>({e,i})).sort((a,b)=>b.e.day-a.e.day||b.i-a.i)
-    .map(({e})=>({day:e.day,texte:typeof historyEntryText==="function"?historyEntryText(c,e):""})).filter(x=>x.texte);
+    .map(({e})=>({day:e.day,texte:ficheInsecable(typeof historyEntryText==="function"?historyEntryText(c,e):"")})).filter(x=>x.texte);
   const n=toutes.length,pages=Math.max(1,Math.ceil(n/FICHE_JOURNAL_PAGE));
   const page=Math.max(0,Math.min(pages-1,Number(FICHE.choix.journal)||0));
   const entrees=toutes.slice(page*FICHE_JOURNAL_PAGE,(page+1)*FICHE_JOURNAL_PAGE).map((x,i,l)=>{const meme=i>0&&l[i-1].day===x.day;
@@ -1434,6 +1446,7 @@ function fichePeindre(host,b,vue){
     const fleche=event.target?.closest?.("[data-defile-vers]"),liste=(fleche?.closest("[data-defile-zone]")||fleche?.parentElement)?.querySelector("[data-defile]");
     if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
   });
+  if(b.id==="h-journal"||b.id==="volet-journal") ficheFeuilleter(root,b.id);
   if(b.id==="ev-liste") fichePagesEvolution(root);
   if(b.id==="ev-graphe") ficheSondeEvolution(root,vue.evolution?.graphe);
   if(b.id.startsWith("ev-")){
@@ -1656,7 +1669,7 @@ function ficheSerre(root){
 // Un titre trop long pour sa ligne prend sa forme courte (Idan, 2026-12-08 : « Conseils de » et le prénom de l'intendant
 // sur une ligne ; trop long, « Conseils ») : le rendu met ses deux formes (.long, .court) dans un élément .raccourci.
 function ficheRaccourcit(root){
-  if(root.querySelector(".magie,.grimoires")) ficheAjusteLibelles(root);
+  if(root.querySelector(".magie,.grimoires,.feuillet,.entete[data-mesure]")) ficheAjusteLibelles(root);
   // L'arme double et le style (armure comprise) restent sous le filet du cuir.
   for(const titre of root.querySelectorAll(".kp strong")){
     titre.style.fontSize="";
@@ -1701,8 +1714,31 @@ function ficheTagsPlace(root){
     for(let k=.96;deborde(t)>1&&k>=.8;k-=.04) t.style.fontSize=(taille*k).toFixed(1)+"px";
   }
 }
+// La molette suit les mêmes bornes que les flèches. Conserver la temporisation
+// quand le clic redessine le bloc, indépendamment pour le livre et le volet.
+const ficheDerniereMolette=new Map();
+function ficheFeuilleter(root,id){
+  if(!root.querySelector(".suite")) return;
+  root.addEventListener("wheel",event=>{
+    if(!event.deltaY||event.ctrlKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.timeStamp-(ficheDerniereMolette.get(id)??-Infinity)<150) return;
+    const bouton=root.querySelector(event.deltaY<0?".suite--prec":".suite--suiv");
+    if(!bouton||bouton.classList.contains("suite--off")) return;
+    ficheDerniereMolette.set(id,event.timeStamp);
+    bouton.click();
+  },{passive:false});
+}
+
 // Une image qui arrive après coup (la gravure) change la hauteur : on refait la mesure à son chargement.
 function ficheSerreImages(root){
+  // Les gravures vivent sur le serveur média et peuvent manquer en local.
+  for(const img of root.querySelectorAll(".feuillet .gravure,.feuillet .vierge img")){
+    const retirer=()=>{img.remove(); ficheSerre(root); ficheAjusteLibelles(root);};
+    if(img.complete){ if(!img.naturalWidth) retirer(); }
+    else img.addEventListener("error",retirer,{once:true});
+  }
   for(const img of root.querySelectorAll(".page img")) if(!img.complete) img.addEventListener("load",()=>ficheSerre(root),{once:true});
 }
 // Le contenu classique à sa taille d'écran de référence (1920 × 1080 : 2 px de la toile par px), rapetissé s'il ne tient

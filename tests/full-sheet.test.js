@@ -1352,6 +1352,10 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   // Fermé, le tiroir laisse passer les clics vers la grille ; seules les poignées les prennent.
   assert.match(data.rendus["e-tiroir"].css,/:host,\.carte\{pointer-events:none\}/);
   assert.match(data.rendus["e-tiroir"].css,/#eq-ouvert:checked~#eq-inv:checked~\.inv/);
+  // Les objets tels quels, sans « screen » qui les voilait ; une page de comparaison à la fois (Idan, 2026-12-22).
+  for(const id of ["e-silhouette","e-bilan","e-tiroir"]) assert.doesNotMatch(data.rendus[id].css,/\.ic\{mix-blend-mode:screen\}/,id);
+  assert.match(data.rendus["e-tiroir"].css,/\.tableau \.feuille\{display:flow-root\}\n[^\n]*\n\.tableau \.feuille\[hidden\]\{display:none\}/);
+  assert.doesNotMatch(read("prototype-web/styles.css"),/\.item-card-art img\{mix-blend-mode:screen/);
   // La vue des valeurs : plus haut, mieux ; les mots de character-sheet-copy.json.
   const mots=copie.equipement;
   assert.deepEqual([[1,1],[4,4],[1,6]].map(v=>V.ficheEquipValeur({forme:"portee"},v,mots)),["Contact","4 cases","1 à 6 cases"]);

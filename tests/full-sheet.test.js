@@ -351,8 +351,10 @@ assert.equal(roue.moy,"","sans la moyenne d'un axe, pas de polygone");
 assert.deepEqual(roue.points[1],{x:Math.round((V.ROUE.cx+V.ROUE.r*Math.cos(Math.PI/6))*10)/10,y:Math.round((V.ROUE.cy+V.ROUE.r*Math.sin(Math.PI/6))*10)/10,cle:"b"},
   "au-delà de 100, au bord");
 assert.deepEqual(roue.etiquettes.map(e=>e.cote),["haut","droite","gauche"]);
-// Cinq axes classés à gauche, six caractéristiques et les conseils sur la page de droite.
-assert.ok(ui.includes('axes.filter(a=>a.cle!=="armure")'));
+// Six axes classés à gauche, Magie en armure comprise (Idan, 2026-12-22 : « Remettre l'armure ») ; six caractéristiques et
+// les conseils sur la page de droite.
+assert.ok(ui.includes('const classement=axes.map(a=>({...a,nom:({pm:"Puissance",mana:"Mana"})[a.cle]||a.nom}));'));
+assert.ok(magieCss.includes(".roue{position:absolute;inset:20px 30px 100px;"),"la roue remonte : Volonté au-dessus de la légende");
 assert.doesNotMatch(magieHtml,/id="avis"|class="k-encart"/,"aucun conseil, aucun bouton");
 assert.ok(magieCss.includes(".coulisse{visibility:hidden;"));
 assert.deepEqual([V.ROUE_RANGS.panneau,V.ROUE_RANGS.w],[664,600]);

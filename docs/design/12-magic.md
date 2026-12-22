@@ -759,29 +759,30 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     Réserve de mana, Volonté, Charisme, Magie en armure : les nains la commencent à 2D6, et elle monte chez les vétérans,
     à chaque sort raté en armure) ; du centre au bord, du dernier au 1er
     rang ; seuls les membres au-dessus de 1 sont classés (à 1 : rien d'écrit sous le nom de l'axe, le point au centre) ;
-    un pointillé pour le milieu de la compagnie, sans légende (« On comprend et elle prend de la place ») ; au survol d'un
+    un pointillé pour le milieu de la compagnie, légendé sous la roue (Chatty, 2026-12-21) ; au survol d'un
     rang : les trois premiers de la compagnie, dans une bulle devant les étiquettes voisines, ouverte vers le centre de
     la roue, dans l'encart (Idan, 2026-12-20 : celle de la Puissance magique passait sous la Réserve de mana). Un encart
-    au cadre capitaine (la baguette du bouton capitaine), dans le cuir
-    de sa culture comme la première ligne de la fiche, avec de l'air autour (« C'est un encart ») ; le titre centré, comme
+    au cadre capitaine (la baguette du bouton capitaine), sur la page céleste de Chatty (2026-12-21 ; avant, le cuir de
+    sa culture), avec de l'air autour (« C'est un encart ») ; le titre centré, comme
     le titre sous le nom (« Stagiaire de 1re ligne »), plus petit, en italique, fin ; le rang en gros et en gras, le reste
     plus petit, sans surcharger (« C'est trop chargé ») ; les étiquettes du haut et du bas un peu plus loin de la roue ;
     des traits un peu épais.
   - **Le rôle des caractéristiques** : un tableau sans titre (« ça n'apporte rien »), une ligne par carac (les six), sans
     sa valeur (la bande la montre) ni jauge ; la première colonne fixe, étroite, des lignes hautes (« on fait respirer en
-    hauteur »), une sur deux opacifiée à 10 % ; deux colonnes, « Evo. 30j » (sa progression ; « — » : rien) et
-    « Équipement » (chaque objet qui joue, dans sa case avec le cadre de son tier comme dans « En bref », plus petite
+    hauteur »), une sur deux opacifiée à 10 % ; deux colonnes, « 30 jours » (sa progression ; « — » : rien) et
+    « Objets » (Chatty, 2026-12-21 ; chaque objet qui joue, dans sa case avec le cadre de son tier comme dans
+    « En bref », plus petite
     quand il y en a plusieurs, et ce qu'il apporte ; ce qui retire, une pièce d'armure qui gêne ou le malus d'un casque, en
     rouge ; au survol, ses stats ; les objets pareils, comme six bagues de mana, dans une seule case avec leur nombre
     (« ×4 ») et ce qu'ils apportent ensemble ; à partir de trois objets différents (« 6 objets différents ! C'est là mon
     problème »), de petites cases, quatre par rang au plus, et le total au bout, ce que chacun apporte étant au survol.
     Le plus chargé aujourd'hui : la Réserve de mana, six bagues de quatre tiers et la Ceinture de mana, cinq cases) ; et
     une phrase courte, seulement ce qui touche
-    sa magie (la Volonté le protège aussi des sorts mentaux : « c'est sa défense pas sa magie ») : Puissance magique
-    « Renforce ses sorts. » ; Intelligence « Réussit mieux ses sorts et apprend plus vite à l'École de magie. » ; Magie en
-    armure « Réduit la gêne de son armure. » ; Réserve de mana « Permet de lancer plus de sorts. » ; Volonté « Récupère son
-    mana plus vite et renforce ses sorts mentaux. » (Peur, Choc psychique, Brouillage mental) ; Charisme « Prolonge ses
-    invocations et renforce ses morts relevés. ».
+    sa magie (la Volonté le protège aussi des sorts mentaux : « c'est sa défense pas sa magie »), raccourcie par Chatty
+    (2026-12-21) : Puissance magique « Renforce ses sorts. » ; Intelligence « Réussite et apprentissage des sorts. » ;
+    Magie en armure « Réduit la gêne de son armure. » ; Réserve de mana « Plus de sorts avant épuisement. » ; Volonté
+    « Recharge du mana et sorts mentaux. » (Peur, Choc psychique, Brouillage mental) ; Charisme « Invocations
+    prolongées, morts renforcés. ».
   - **Conseils de** (le prénom de l'intendant ; « Conseils d’Elrion » devant une voyelle), sur une ligne ; un prénom
     trop long pour la ligne : « Conseils » seul. À droite du tableau, dans un cadre capitaine pour qu'ils ressortent,
     sans fond (« Cadre capitaine veut pas dire fond de couleur »), aéré : le titre de chaque conseil en gras (« Point
@@ -810,8 +811,9 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     `media/magie/branches-matieres.zip`), effacé en dégradé au bout ; les jauges recouvrent les traits de l'étoile.
   - Une école **dont il ne connaît aucun sort** : jauge et icône à 50 % de saturation et 50 % d'opacité (« qu'on puisse
     voir que Marcel a 80 en feu mais ne connaît aucun sort »).
-  - **La moyenne des autres** (les autres membres au-dessus de 1) n'est pas dessinée (« On vire totalement les
-    pointillés. Pas assez lisibles. On mettra l'info ailleurs, à droite ») : on la lit dans la bulle.
+  - **La moyenne des autres** (les autres membres au-dessus de 1) : un trait pointillé sur chaque branche, dans la
+    version de Chatty (Idan, 2026-12-22 : « Garder les pointillés » ; le 2026-12-08, il les avait retirés : « Pas assez
+    lisibles ») ; aussi dans la bulle, et en tête du grimoire (« Moyenne 32 »).
   - Au survol d'une icône, une bulle : son nom, sa maîtrise, la moyenne des autres, ses opposées (« Aucun sort connu. »).
     Sur les côtés de la roue, la bulle s'ouvre vers l'intérieur, sans sortir du parchemin (Idan, 2026-12-20 : celle de
     Vie était coupée à gauche).

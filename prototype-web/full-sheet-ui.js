@@ -635,8 +635,8 @@ function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
     return {cle,nom,valeur:rang?(sur>1?(sur-rang)/(sur-1)*100:100):0,moy:50,med:null,rang,sur,premier:rang===1,premiers,
       faible:rang&&sur>1?(rang-1)/(sur-1):null};
   });
-  // L'armure garde sa ligne et ses conseils mais ne déforme pas le rang sur les cinq axes.
-  const classement=axes.filter(a=>a.cle!=="armure").map(a=>({...a,nom:({pm:"Puissance",mana:"Mana"})[a.cle]||a.nom}));
+  // Les six axes classés, Magie en armure comprise (Idan, 2026-12-22 : « Remettre l'armure ») ; Puissance et Mana en court.
+  const classement=axes.map(a=>({...a,nom:({pm:"Puissance",mana:"Mana"})[a.cle]||a.nom}));
   const roue=FICHE_VIEW.ficheRoue(classement,FICHE_VIEW.ROUE_RANGS);
   // Le rôle des caracs : la progression sur 30 jours, les objets qui jouent.
   const P=typeof campaignRules==="function"?campaignRules().progressRules:null;

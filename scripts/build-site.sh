@@ -19,6 +19,8 @@ rm -rf "$OUT"
 mkdir -p "$OUT/data" "$OUT/docs" "$OUT/core"
 cp -R prototype-web/. "$OUT/"
 cp -R data/reference/. "$OUT/data/"
+# Le registre des dépôts déjà traités (scripts/integrer-depots.js) : la Design Lab n'affiche que ceux qui attendent.
+cp assets-src/depots-integres.json "$OUT/data/"
 cp -R docs/design/. "$OUT/docs/"
 cp -R game-core/. "$OUT/core/"
 # La charte (onglet Charte de la Design Lab) : ses jetons, ses images, ses règles, et ses aperçus pour le site.

@@ -205,8 +205,15 @@ const ImagesLab=(()=>{
   // Les dépôts (étape B, Idan 2026-11-16 : « Remplacer » ou « Ajouter une variante » ; JC intègre ensuite). Le fichier part
   // sur Hostinger, dans media/depots/ (design/api/depot.php) ; media/depots/index.json les liste.
   const DEPOT_URL="api/depot.php", DEPOT_MAX=30*1024*1024;
+  // Seuls ceux qui attendent (Idan, 2026-12-22 : « j'ai toujours ça ? C'est fait, non ? ») : le registre des dépôts déjà
+  // traités (assets-src/depots-integres.json, publié dans data/ avec les images intégrées) les retire de la liste.
   async function loadDepots(){
-    try{ const r=await fetch("/media/depots/index.json?t="+Date.now(),{cache:"no-store"}); return r.ok?((await r.json()).depots||[]):[]; }catch{ return []; }
+    try{
+      const [r,reg]=await Promise.all([fetch("/media/depots/index.json?t="+Date.now(),{cache:"no-store"}),
+        fetch("/data/depots-integres.json",{cache:"no-store"}).then(x=>x.ok?x.json():null).catch(()=>null)]);
+      const faits=new Set((reg?.rows||[]).map(x=>x.id));
+      return r.ok?((await r.json()).depots||[]).filter(d=>!faits.has(d.id)):[];
+    }catch{ return []; }
   }
   const dateFr=iso=>new Date(iso).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
   function renderDepots(data){

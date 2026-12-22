@@ -240,11 +240,19 @@
             </select>
             <button type="button" id="roster-sort-direction" class="roster-sort-direction" aria-label="Trier par ordre croissant">↓</button>
           </div>
+          <!-- Pas de barre de défilement : les flèches du kit, chacune seulement s'il reste à voir de son côté (Idan,
+               2026-12-22 : « je vois rien pour faire défiler les mercenaires » ; comme la fiche, 2026-12-09). -->
           <div class="roster-layout">
-            <aside id="roster-facets" class="roster-facets" aria-label="Filtres"></aside>
+            <div class="roster-facets-zone">
+              <button type="button" class="roster-fleche roster-fleche--haut" data-roster-defile="roster-facets" data-sens="-1" aria-label="Faire défiler les filtres vers le haut"></button>
+              <aside id="roster-facets" class="roster-facets" aria-label="Filtres"></aside>
+              <button type="button" class="roster-fleche roster-fleche--bas" data-roster-defile="roster-facets" data-sens="1" aria-label="Faire défiler les filtres vers le bas"></button>
+            </div>
             <div class="roster-main">
               <div id="roster-active" class="roster-active" aria-live="polite"></div>
+              <button type="button" class="roster-fleche roster-fleche--haut" data-roster-defile="initial-squad" data-sens="-1" aria-label="Faire défiler les mercenaires vers le haut"></button>
               <div id="initial-squad" class="character-list"></div>
+              <button type="button" class="roster-fleche roster-fleche--bas" data-roster-defile="initial-squad" data-sens="1" aria-label="Faire défiler les mercenaires vers le bas"></button>
             </div>
           </div>
         </section>

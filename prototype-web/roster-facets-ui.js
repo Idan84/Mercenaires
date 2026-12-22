@@ -195,12 +195,31 @@ function renderRosterWithFacets(members){
   $("initial-squad").innerHTML=view.liste.length
     ?view.liste.map(p=>characterRow(byId.get(p.id),p.capitaine,rosterRankLines(p,ranked))).join("")
     :`<p class="roster-empty">Aucun mercenaire ne correspond à ces filtres.</p>`;
+  rosterDefileVoir("initial-squad");rosterDefileVoir("roster-facets");
   // Le tri du joueur ne sert pas quand une arme, une école ou un métier est choisi : la liste suit son classement.
   const sort=$("roster-sort");
   if(sort) sort.disabled=ranked.length>0;
   const direction=$("roster-sort-direction");
   if(direction) direction.disabled=ranked.length>0;
   return true;
+}
+
+// Les flèches d'une colonne (la liste ou les filtres) : allumées s'il reste à voir de leur côté.
+function rosterDefileVoir(id){
+  const liste=$(id);
+  if(!liste||typeof document==="undefined") return;
+  for(const fleche of document.querySelectorAll(`[data-roster-defile="${id}"]`)){
+    const bas=Number(fleche.dataset.sens)>0;
+    fleche.classList.toggle("is-on",bas?liste.scrollTop+liste.clientHeight<liste.scrollHeight-1:liste.scrollTop>1);
+  }
+}
+// Un clic : la liste défile d'une rangée de cartes ; les filtres, d'un tiers de leur hauteur.
+function rosterDefile(id,sens){
+  const liste=$(id);
+  if(!liste) return;
+  const carte=liste.querySelector(".roster-card");
+  const pas=id==="initial-squad"&&carte?carte.offsetHeight+(parseFloat(getComputedStyle(liste).rowGap)||0):liste.clientHeight/3;
+  liste.scrollBy({top:sens*pas,behavior:"smooth"});
 }
 
 function toggleRosterFacet(key,value,on){
@@ -233,6 +252,17 @@ function bindRosterFacets(){
     }
   });
   search?.addEventListener("input",()=>{ rosterFacetSearch=search.value;renderMercenaryRoster(); });
+  $("roster-panel")?.addEventListener("click",event=>{
+    const fleche=event.target.closest("[data-roster-defile]");
+    if(fleche) rosterDefile(fleche.dataset.rosterDefile,Math.sign(Number(fleche.dataset.sens)||0));
+  });
+  for(const id of ["initial-squad","roster-facets"]){
+    const liste=$(id);
+    liste?.addEventListener("scroll",()=>rosterDefileVoir(id),{passive:true});
+    if(liste&&typeof ResizeObserver!=="undefined") new ResizeObserver(()=>rosterDefileVoir(id)).observe(liste);
+  }
+  // Une facette qu'on ouvre ou ferme change la hauteur des filtres.
+  panel?.addEventListener("toggle",()=>rosterDefileVoir("roster-facets"),true);
 }
 
 if(typeof module!=="undefined"&&module.exports) module.exports={ROSTER_FACETS,ROSTER_ETATS,rosterFacetEtat,rosterFacetProfiles,rosterFacetValues,rosterRankLines,renderRosterWithFacets};

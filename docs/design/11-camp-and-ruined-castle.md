@@ -159,8 +159,10 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   centré en hauteur (« tout en gardant le menu à gauche »). Pas de bouton retour (« On a la barre de jeu pour ça ») :
   un second clic sur la ligne ou un clic hors du cadre referme la liste. La page ne défile jamais (« pas la scroll du
   navigateur, c'est pas très unreal ! ») : le titre, la recherche, le tri et les filtres actifs restent en place ; les
-  facettes et les mercenaires défilent chacun dans leur colonne, sans barre visible. Le contenu et les fonctions
-  d'abord, la mise en page viendra de Chatty.
+  facettes et les mercenaires défilent chacun dans leur colonne, sans barre, avec les flèches du kit au-dessus et
+  au-dessous (« je vois rien pour faire défiler les mercenaires ») : chacune ne s'allume que s'il reste à voir de son
+  côté, un clic fait défiler d'une rangée de cartes, la molette aussi. Le contenu et les fonctions d'abord, la mise en
+  page viendra de Chatty.
   - Les facettes : État, Rôle, Armes (par famille), Magie, Armure, Monture et animaux, Aptitudes, Points forts, Peuple,
     Culture, Ascendance, Métiers du camp, Réputation, Affinité, Salaire (par tranche de 10 PO). Dans une facette, une
     valeur ou une autre ; d'une facette à l'autre, toutes. Chaque valeur montre son nombre de mercenaires ; à 0, elle

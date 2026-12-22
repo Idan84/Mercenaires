@@ -2458,10 +2458,16 @@ body[data-camp-scene="mercenaries"] .dormitory-scene .roster-panel{display:flex;
   height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z));overflow:hidden}
 .roster-panel>.section-title-row,.roster-panel>.roster-toolbar{flex:none}
 .roster-panel .roster-layout{flex:1;min-height:0}
-.roster-panel .roster-main{display:flex;flex-direction:column;height:100%;min-height:0}
+.roster-panel .roster-main,.roster-panel .roster-facets-zone{display:flex;flex-direction:column;height:100%;min-height:0}
 .roster-panel .roster-active{flex:none}
-.roster-panel .roster-facets,.roster-panel #initial-squad{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-.roster-panel #initial-squad{flex:1;height:auto;align-content:start}
+.roster-panel .roster-facets,.roster-panel #initial-squad{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.roster-panel #initial-squad{align-content:start}
+/* Les flèches du kit au-dessus et au-dessous de chaque colonne ; leur place reste réservée, elles ne s'allument que s'il
+   reste à voir de leur côté. */
+.roster-fleche{flex:none;display:block;width:100%;height:30px;margin:2px 0;padding:0;border:0;background:center/30px auto no-repeat url("assets/kit/fleches/haut.webp");cursor:pointer;visibility:hidden}
+.roster-fleche--bas{background-image:url("assets/kit/fleches/bas.webp")}
+.roster-fleche.is-on{visibility:visible}
+.roster-fleche:hover,.roster-fleche:focus-visible{filter:brightness(1.35)}
 .roster-panel .roster-facets{align-content:start}
 .roster-panel .roster-facets::-webkit-scrollbar,.roster-panel #initial-squad::-webkit-scrollbar{display:none}
 /* La ligne ouverte garde le liseré doré du survol. */

@@ -3682,9 +3682,6 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .fc-pont{position:absolute;overflow:hidden}
 .fc-pont-echelle{transform-origin:0 0}
 #character-dialog .fc-pont #dialog-content{padding:0}
-/* La silhouette de l'onglet Équipement se fond dans le papier froissé (Idan, 2026-11-29 : « il ne faut pas qu'on voit ses
-   bords ») : le JPEG passé à l'encre brune transparente (filtre #fc-encre d'index.html), à 20 % (rendu e-silhouette). */
-.fc-defs{position:absolute;width:0;height:0;overflow:hidden}
 
 /* Armurerie de la fiche. Les cartes et menus restent ceux du jeu, hors des bulles des trois blocs. */
 #character-dialog:has([data-bloc="e-tiroir"]) :is(.deal-menu,.item-card){

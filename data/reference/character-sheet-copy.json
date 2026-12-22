@@ -943,12 +943,16 @@
     }
   },
   "equipement": {
-    "description": "L’onglet Équipement de la fiche complète (Idan, 2026-12-21 ; doc 05, « L’onglet Équipement ») : la grille validée, le bilan de ce qu’il porte, le tiroir (Inventaire, Comparer). Des mots courts, pas de phrases (Idan : « Faut virer le phrasé »). cadres : le titre de chaque cadre de la grille (son bloc réservé dans la bible) ; groupes : les groupes de la comparaison (game-core/equipment-compare.js) ; set, plage, cases, plage_cases, aura : {n}, {a}, {b}, {nom} ; types : les filtres de l’inventaire, dans l’ordre (itemType, nom) ; tris : le tri de l’inventaire ; caracs_armure : la protection d’une armure, nommée comme dans la comparaison, pour le filtre Carac.",
-    "cadres": {
-      "e-set2": "Set de rechange",
-      "e-bagues": "Bagues",
-      "e-ceinture": "Ceinture",
-      "e-monture": "Monture"
+    "description": "L’onglet Équipement de la fiche complète (Idan, 2026-12-21 ; doc 05, « L’onglet Équipement ») : la tenue (grille de Chatty, 2026-12-22), le bilan de ce qu’il porte, le tiroir (Inventaire, Comparer). Des mots courts, pas de phrases (Idan : « Faut virer le phrasé »). courts : le nom écrit sous chaque case de la tenue ; groupes : les groupes de la comparaison (game-core/equipment-compare.js) ; set, plage, cases, plage_cases, aura : {n}, {a}, {b}, {nom} ; types : les filtres de l’inventaire, dans l’ordre (itemType, nom) ; tris : le tri de l’inventaire ; caracs_armure : la protection d’une armure, nommée comme dans la comparaison, pour le filtre Carac.",
+    "courts": {
+      "head": "Tête",
+      "armor": "Armure",
+      "cape": "Cape",
+      "amulet": "Amulette",
+      "gloves": "Gants",
+      "belt": "Ceinturon",
+      "pants": "Culotte",
+      "boots": "Bottes"
     },
     "groupes": {
       "degats": "Dégâts",

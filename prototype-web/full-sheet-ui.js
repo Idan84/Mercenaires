@@ -1060,14 +1060,17 @@ function ficheEquipCaracs(item,copie){
   return k.stat?[k.stat]:[];
 }
 function ficheEquipement(c){
-  const data=ficheData(),E=data?.equipement,copie=game.referenceData?.characterSheetCopy?.equipement||{};
-  if(!E||typeof MercenairesEquipmentCompare==="undefined"||!c?.equipment) return null;
+  const copie=game.referenceData?.characterSheetCopy?.equipement||{};
+  const slots=game.referenceData?.equipmentSlots?.rows||[];
+  if(!slots.length||typeof MercenairesEquipmentCompare==="undefined"||!c?.equipment) return null;
   const R=ficheEquipRules(),company=game.campaign?.company,membre=Boolean(company?.roster?.includes(c));
   // Les objets de ce dessin, pour leur carte au survol et pour Équiper.
   const objets=FICHE.equipObjets=new Map();
   const garde=item=>{ if(item) objets.set(String(item.id),item); return item; };
   const nom=i=>typeof itemPublicName==="function"?itemPublicName(i):i.name;
-  const cases=Object.entries(E.cases).map(([slot,place])=>{
+  // La tenue : les 23 emplacements (equipment-slots.json). Leur place est dans le CSS du rendu e-silhouette de la bible
+  // ([data-place]) ; le nom sous la case, dans character-sheet-copy.json (courts).
+  const cases=slots.map(({id:slot})=>{
     let item=garde(R.porteDans(c,slot)),fantome=false,cible=slot;
     if(!item&&/_off$/.test(slot)){
       const main=R.porteDans(c,slot.replace(/_off$/,"_main"));
@@ -1076,7 +1079,8 @@ function ficheEquipement(c){
       }
     }
     const label=typeof dealSlotLabel==="function"?dealSlotLabel(slot):slot;
-    return {...place,slot:cible,label,nom:item?nom(item):"",fantome,bague:slot.startsWith("ring_"),...ficheEquipTuile(item,slot)};
+    return {place:slot,slot:cible,court:copie.courts?.[slot]||"",label,nom:item?nom(item):"",fantome,bague:slot.startsWith("ring_"),
+      ...ficheEquipTuile(item,slot)};
   });
   const grille={membre,cases};
   const bilan=FICHE_VIEW.ficheBilan(R.bilan(c),copie,R.NOMS);

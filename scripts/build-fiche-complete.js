@@ -123,7 +123,6 @@ const sortie={
   cuirs:CUIRS
 };
 for(const id of Object.keys(blocs)) if(!rendus[id]) console.warn("Bloc sans rendu (laissé dans la bible) :",id);
-require("./fiche-equipement.js")(sortie);
 const out=path.join(ROOT,"data/reference/fiche-complete.json");
 fs.writeFileSync(out,JSON.stringify(sortie,null,1)+"\n");
 console.log(`fiche-complete.json : ${onglets.length} onglets (ouvert : ${parDefaut}), ${sortie.blocs.length} blocs, `+

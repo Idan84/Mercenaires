@@ -1263,21 +1263,30 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.ok(seul.includes('class="lui"'));
 }
 
-// 17. L'onglet Équipement (Idan, 2026-12-21 : « Intègre cet onglet au jeu » ; doc 05, « L'onglet Équipement ») : la grille
-// de l’armurerie sur cuir, le bilan, le tiroir (Inventaire, Comparer) ; la vue
+// 17. L'onglet Équipement (Idan, 2026-12-21 : « Intègre cet onglet au jeu » ; doc 05, « L'onglet Équipement ») : la tenue
+// de Chatty sur cuir (2026-12-22, Idan : « Remplacer la silhouette »), le bilan, le tiroir (Inventaire, Comparer) ; la vue
 // des valeurs ; les gestes ; une vraie fiche, avec le moteur du jeu.
 {
-  const verif=plain(data);
-  require("../scripts/fiche-equipement.js")(verif);
-  assert.deepEqual(verif,data,"l'export de l'armurerie est à jour");
-  const E=data.equipement,copie=JSON.parse(read("data/reference/character-sheet-copy.json"));
+  const copie=JSON.parse(read("data/reference/character-sheet-copy.json"));
   const slots=JSON.parse(read("data/reference/equipment-slots.json")).rows;
-  assert.deepEqual(Object.keys(E.cases).sort(),slots.map(s=>s.id).sort());
-  for(const a of Object.values(E.cases)){
+  // Tout vient de la bible : plus de silhouette ni de cases exportées ; la place des 23 cases est dans le CSS du rendu.
+  assert.equal(data.equipement,undefined);
+  assert.ok(!fs.existsSync(path.join(ROOT,"scripts/fiche-equipement.js")),"pas de source hors de la bible");
+  assert.doesNotMatch(read("scripts/build-fiche-complete.js"),/silhouettes|fiche-equipement/);
+  const cssTenue=data.rendus["e-silhouette"].css,place={},cote={};
+  for(const [,s,x,y] of cssTenue.matchAll(/\[data-place=(\w+)\]\{left:(\d+)px;top:(\d+)px\}/g)) place[s]={x:+x,y:+y};
+  for(const [,sel,t] of cssTenue.matchAll(/((?:\[data-place=\w+\],?)+)\{width:(\d+)px;height:\2px\}/g))
+    for(const [,s] of sel.matchAll(/data-place=(\w+)/g)) cote[s]=+t;
+  assert.deepEqual(Object.keys(place).sort(),slots.map(s=>s.id).sort());
+  assert.deepEqual(Object.keys(cote).sort(),slots.map(s=>s.id).sort());
+  const cases=Object.values(place).map((p,i)=>({...p,t:cote[Object.keys(place)[i]]}));
+  for(const a of cases){
     assert.ok(a.x>=0&&a.y>=0&&a.x+a.t<=832&&a.y+a.t<=924);
-    for(const b of Object.values(E.cases)) if(a!==b)
+    for(const b of cases) if(a!==b)
       assert.ok(a.x+a.t<=b.x||b.x+b.t<=a.x||a.y+a.t<=b.y||b.y+b.t<=a.y,"cases distinctes");
   }
+  assert.match(data.rendus["e-silhouette"].html,/ data-place="\{\{place\}\}">/);
+  assert.deepEqual(Object.keys(copie.equipement.courts),["head","armor","cape","amulet","gloves","belt","pants","boots"]);
   const geo=id=>(b=>[b.zone,b.x,b.y,b.w,b.h,b.onglet])(data.blocs.find(b=>b.id===id));
   assert.deepEqual([geo("e-silhouette"),geo("e-bilan"),geo("e-tiroir")],[["contenu",8,140,832,924,"equipement"],
     ["contenu",840,140,734,924,"equipement"],["contenu",8,140,1566,924,"equipement"]]);
@@ -1342,7 +1351,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
     FICHE_VIEW:V,document:{readyState:"loading",addEventListener(){}},MercenairesEquipmentCompare,
     combatEngine:()=>engine,equipmentEffectRules:()=>createEquipmentEffects({engine}),magicRules:()=>createMagicRules({reference:ref,combat:engine}),
     itemCardRules:()=>cartes,equipmentArt:i=>i.itemType==="armor"?"assets/a.webp":null,gearIcon:k=>`<svg data-k="${k}"></svg>`,
-    gearKind:(slot,item)=>item?.itemType||slot.id||"pouch",itemPublicName:i=>i.name,isFemale:()=>false,equipmentSilhouetteSrc:()=>"assets/sil.jpg"});
+    gearKind:(slot,item)=>item?.itemType||slot.id||"pouch",itemPublicName:i=>i.name,isFemale:()=>false});
   require("node:vm").runInContext(ui,ctx);
   const vue=plain(ctx.ficheEquipement(m)),g=vue.grille;
   assert.equal(g.membre,true);
@@ -1350,7 +1359,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.match(peindre("e-bilan",{equipement:{bilan:vide}}),/Aucune arme équipée/);
   assert.equal(g.cases.length,23);
   const kase=slot=>g.cases.find(k=>k.slot===slot);
-  assert.deepEqual([kase("head").x,kase("head").y,kase("ring_1").x,kase("ring_1").y,kase("mount").x,kase("mount").y],[51,95,581,88,625,759]);
+  assert.deepEqual([kase("head").place,kase("head").court,kase("ring_1").court,kase("mount").place],["head","Tête","","mount"]);
   assert.deepEqual([kase("armor").plein,kase("armor").src,kase("head").plein,kase("head").icone],[true,"assets/a.webp",false,'<svg data-k="head"></svg>']);
   const tenue=peindre("e-silhouette",{equipement:vue});
   assert.equal((tenue.match(/data-eq-case=/g)||[]).length,23);

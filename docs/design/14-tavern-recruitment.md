@@ -237,6 +237,14 @@ propre ») : la baguette dorée du kit, le cartouche au velours brun des boutons
 `data/reference/tavern-keeper-scenes.json`. Dans sa boîte, une réponse longue (la demande à l'usurier) prend deux
 colonnes (Idan : « Bouton sur 2 colonnes »).
 
+**La passe de design de Chatty (PR 982, 2026-12-22)** sur la fiche au survol, la fiche du candidat et les deux pop-ups.
+Les origines (pictos, peuple et culture, l'ascendance en italique dessous) passent au bas du portrait, en ivoire sur un
+dégradé sombre. La page porte des intertitres : Points forts, Magie, Monture. Les armes et l'armure gardent leur nom et
+prennent leur illustration, dans le même cadre de qualité que l'onglet Équipement, sur le cuir de la culture. Une case
+encore inconnue reste un « ? » sans image. La monture montre son portrait dans un médaillon, ou son espèce s'il n'en a
+pas ; le survol ne tire jamais d'avatar. Sur les pop-ups, le portrait porte « Nouvelle recrue » ou « Départ », et le
+salaire journalier et la prime de mission sont sur le même cuir.
+
 ## 7 — La précision des réponses (Idan, 2026-11-19)
 
 Le « facteur de précision » : le candidat se vante, l'aubergiste estime.

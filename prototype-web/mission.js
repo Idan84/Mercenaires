@@ -5602,12 +5602,19 @@ function missionTurnCardBody(u){
   const mana=knows?magic.currentMana(u):0,manaMax=knows?Math.round(magic.manaMax(u)):0;
   const tags=[u.camouflaged&&"Camouflé",u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé",
     u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u)].filter(Boolean);
+  const meter=(kind,label,n,total,value)=>`<div class="mission-turn-gauge">
+    <span>${label==="PV"?"Points de vie":label}</span><strong>${n} / ${total}</strong>
+    <span class="mission-meter ${kind}" role="img" aria-label="${n} / ${total} ${label}"><b style="width:${Math.min(100,Math.max(0,value))}%"></b></span></div>`;
+  const icons=typeof hoverItemIcon==="function"?[weapon,offhand].map(hoverItemIcon).join(""):"";
+  const movement=e.movementBase(u);
   return `<p class="mission-turn-title">Tour ${esc(missionOfName(u.character.name))}</p>
-    <i class="hc-fente hc-fente--h" aria-hidden="true"></i>
-    <span class="mission-meter hp${missionHpClass(pct)}"><b style="width:${pct}%"></b><em>${Math.max(0,u.hp)} / ${u.pvMax} PV</em></span>
-    ${knows?`<span class="mission-meter mana"><b style="width:${manaMax?Math.round(Math.max(0,mana)/manaMax*100):0}%"></b><em>${Math.floor(mana)} / ${manaMax} mana</em></span>`:""}
-    <p class="mission-turn-line">${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""} · Mouvement ${e.movementBase(u)}</p>
-    ${tags.length?`<p class="mission-turn-tags">${tags.join(" · ")}</p>`:""}`;
+    ${meter("hp"+missionHpClass(pct),"PV",Math.max(0,u.hp),u.pvMax,pct)}
+    ${knows?meter("mana","Mana",Math.floor(mana),manaMax,manaMax?Math.round(mana/manaMax*100):0):""}
+    <div class="mission-turn-kit hc-leather">
+      <div class="mission-turn-weapon">${icons}<span class="hc-weapon-name">${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""}</span></div>
+      <div class="mission-turn-move" aria-label="Mouvement ${movement}">Mouvement <b>${movement}</b></div>
+    </div>
+    ${tags.length?`<p class="mission-turn-tags hc-heading${tags.length===1&&u.sentinel?" is-ready":""}">${tags.join(" · ")}</p>`:""}`;
 }
 // L'ennemi caché : rien de lui, seulement qu'il joue.
 function renderMissionHiddenTurnCard(){
@@ -5619,7 +5626,7 @@ function renderMissionTurnCard(u){
   if(!missionShownToPlayer(u)) return renderMissionHiddenTurnCard();
   const body=missionTurnCardBody(u);
   if(typeof renderPopupCard==="function"){
-    try{ return renderPopupCard(u.character,{body,pageClass:"mission-turn-page",cardClass:"mission-turn-hc"}); }catch(error){ /* la page simple */ }
+    try{ return renderPopupCard(u.character,{eventLabel:u.team==="enemy"?"Tour ennemi":"Tour allié",body,pageClass:"mission-turn-page",cardClass:"mission-turn-hc"}); }catch(error){ /* la page simple */ }
   }
   return `<div class="mission-turn-plain"><span class="mission-turn-plain-portrait">${renderMissionPortrait(u,"battle")}</span><div class="hc-page mission-turn-page">${body}</div></div>`;
 }

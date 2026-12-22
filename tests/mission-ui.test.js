@@ -329,6 +329,9 @@ assert.doesNotMatch(css,/body\[data-screen="mission"\] \.app-shell\{[^}]*74px/);
   assert.match(body,/<p class="mission-turn-title">Tour d’Aldric<\/p>/,"élision devant une voyelle");
   assert.match(body,new RegExp(Math.max(0,me.hp)+" / "+me.pvMax+" PV"));
   assert.match(body,/Mouvement \d+/);
+  assert.match(body,/Points de vie[\s\S]*class="mission-meter hp/);
+  const injured=page.missionTurnCardBody({...me,hp:20,pvMax:100});
+  assert.match(injured,/hp-low"[^>]+><b style="width:20%"/);
   foeSeen.character.name="Grishnak";
   assert.match(page.renderMissionTurnCard(foeSeen),/Tour de Grishnak/,"sans fiche pop-up : la page simple");
   // Une page factice : chaque fenêtre est un élément posé dans #mission-turn-card.
@@ -363,7 +366,7 @@ assert.doesNotMatch(css,/body\[data-screen="mission"\] \.app-shell\{[^}]*74px/);
   removal.fn();
   assert.ok(pops[0].removed,"la première est bien retirée");
   assert.match(pops[2].innerHTML,/Tour d’un ennemi caché/);
-  assert.doesNotMatch(pops[2].innerHTML,/Ombrelame|PV/);
+  assert.doesNotMatch(pops[2].innerHTML,/Ombrelame|PV|mission-meter|hc-item-art|Mouvement/);
   // Accélérer : plus courte pour les ennemis.
   game.missionFast=true;
   popTimers.length=0;

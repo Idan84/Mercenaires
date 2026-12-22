@@ -56,7 +56,7 @@ function ficheEnBref(c){
   const ref=game.referenceData||{};
   const slots=c.equipment?.slots||{},items=c.items||[];
   const itemIn=slot=>slots[slot]==null?null:items.find(i=>String(i.id)===String(slots[slot]))||null;
-  const carre=it=>it?{nom:it.name,tier:it.tier,src:(typeof equipmentArt==="function"&&equipmentArt(it))||""}:null;
+  const carre=it=>it?{...ficheEquipTuile(it),nom:it.name,tier:it.tier}:null;
   const prise=it=>(ref.weapons?.rows||[]).find(w=>w.nom===it?.name)?.prise||"";
   const sets=[1,2].map(n=>{
     const a=itemIn(`weapon_set_${n}_main`),b=itemIn(`weapon_set_${n}_off`);
@@ -68,6 +68,9 @@ function ficheEnBref(c){
     .map(it=>({it,v:values?.value(it)??-1})).sort((x,y)=>y.v-x.v);
   const objets=[itemIn("armor"),...autres.slice(0,4).map(x=>x.it)].filter(Boolean).map(carre);
   const mount=itemIn("mount");
+  const ecurie=FICHE.onglet==="profil"&&mount&&typeof stableRules==="function"?stableRules():null;
+  if(ecurie&&game.campaign) ecurie.giveAvatar(game.campaign,mount);
+
   const mountKind=mount?.mountCode?(ref.mounts?.rows||[]).find(r=>r.code===mount.mountCode)?.nom||"":"";
   const spells=ref.spells?.rows||[];
   const ecoles=[...new Set((c.spells||[]).map(s=>spells.find(r=>r.code===s.code||r.nom===(s.name||s.nom))?.ecole||s.school).filter(Boolean))]
@@ -76,7 +79,8 @@ function ficheEnBref(c){
   const progres=P&&day!=null?Object.fromEntries([["7j",7],["30j",30],["3m",91],["12m",365]]
     .map(([k,d])=>[k,P.highlights(c,day,d,3).map(x=>({nom:x.name,de:x.from,a:x.to,delta:x.delta}))])):null;
   return {equipement:{sets,objets,objets_caches:Math.max(0,autres.length-4)},
-    monture:mount?{nom:mount.petName||mount.name||mountKind,type:mountKind}:null,
+    monture:mount?{nom:mount.petName||mount.name||mountKind,type:mountKind,
+      src:ecurie?.avatarOf(mount)?.carre||"",icone:gearIcon("mount")}:null,
     ecoles,pm:Math.round(Number(c.stats?.["Puissance magique"])||0),progres};
 }
 
@@ -1038,12 +1042,15 @@ function ficheMonture(c){
 }
 // Conserver la liste et les deux pages de la fiche indépendantes. La sélection seule
 // change le portrait. Les flèches et la molette ne changent jamais l'animal équipé.
-function ficheBrancherMonture(root){
+function ficheAvatarMonture(root){
   for(const image of root.querySelectorAll("img[data-avatar]")){
     const repli=()=>image.remove();
     image.addEventListener("error",repli,{once:true});
     if(image.complete&&!image.naturalWidth) repli();
   }
+}
+function ficheBrancherMonture(root){
+  ficheAvatarMonture(root);
   for(const nom of root.querySelectorAll(".txt b,.mo-nom")) nom.classList.toggle("long",nom.textContent.length>10);
   const liste=root.querySelector(".mm");
   if(liste){
@@ -1572,6 +1579,7 @@ function fichePeindre(host,b,vue){
     if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
   });
   if(b.id==="h-journal"||b.id==="volet-journal") ficheFeuilleter(root,b.id);
+  if(b.id==="b-equipement") ficheAvatarMonture(root);
   if(b.id==="mo-montures"||b.id==="mo-detail") ficheBrancherMonture(root);
   if(b.id==="ev-liste") fichePagesEvolution(root);
   if(b.id==="ev-graphe") ficheSondeEvolution(root,vue.evolution?.graphe);
@@ -1606,7 +1614,7 @@ function fichePeindre(host,b,vue){
   if(/^e-(silhouette|bilan|tiroir)$/.test(b.id)) ficheEquipBrancher(root);
   root.addEventListener("change",event=>{
     const input=event.target;
-    if(input?.type==="radio"&&input.checked){ choix[input.name]=input.id; ficheReflete(host.closest(".fc-scene")); }
+    if(input?.type==="radio"&&input.checked){ if(b.id==="b-progres") ficheAjusteLibelles(root); choix[input.name]=input.id; ficheReflete(host.closest(".fc-scene")); }
     if(input?.type==="checkbox") FICHE.cases[b.id+"/"+input.id]=input.checked;
   });
   return root;
@@ -1656,7 +1664,7 @@ function ficheDessiner(c,data,box,dialog){
   const C=G.carte,coupe=`clip-path:inset(${C.y-V.y}px ${V.x+V.w-C.x-C.w}px ${V.y+V.h-C.y-C.h}px ${C.x-V.x}px)`;
   box.innerHTML=`<div class="fc-scene"><div class="fc-vue" style="left:${V.x}px;top:${V.y}px;width:${V.w}px;height:${V.h}px">
     <div class="fc-sous-cadre" style="${masque?`-webkit-mask-image:url('${masque}');mask-image:url('${masque}')`:coupe}">
-      ${fond("fc-carte",G.carte)}${fond("fc-papier",G.fonds.gauche)}${fond("fc-papier",G.fonds.contenu)}
+      ${fond("fc-carte",G.carte)}${fond("fc-papier fc-folio",G.fonds.gauche)}${fond(FICHE.onglet==="profil"?"fc-papier fc-folio":"fc-papier",G.fonds.contenu)}
       ${fond("fc-cuir",G.fonds.barre,ficheCuir(c.culture,G.fonds.barre.h))}
       ${portrait("fc-carre",G.carre.dessin,image("portrait"))}${FICHE.volet?fond("fc-papier fc-volet",G.pied.dessin):portrait("fc-pied",G.pied.dessin,image("full"))}
       ${blocs.map(b=>{const z=G.zones[b.zone];return `<div class="fc-bloc" data-bloc="${esc(b.id)}" style="${fichePlace({x:z.x+b.x,y:z.y+b.y,w:b.w,h:b.h},V)}"></div>`;}).join("")}
@@ -1795,7 +1803,13 @@ function ficheSerre(root){
 // Un titre trop long pour sa ligne prend sa forme courte (Idan, 2026-12-08 : « Conseils de » et le prénom de l'intendant
 // sur une ligne ; trop long, « Conseils ») : le rendu met ses deux formes (.long, .court) dans un élément .raccourci.
 function ficheRaccourcit(root){
-  if(root.querySelector(".magie,.grimoires,.feuillet,.entete[data-mesure]")) ficheAjusteLibelles(root);
+  if(root.querySelector(".magie,.grimoires,.feuillet,.entete[data-mesure],.bande,.mg,.pg")) ficheAjusteLibelles(root);
+  for(const texte of root.querySelectorAll(".bande .phrase,.eq [data-mesure]")){
+    texte.style.fontSize="";
+    const debut=parseFloat(getComputedStyle(texte).fontSize);
+    for(let taille=debut-1;taille>=23&&texte.scrollHeight>texte.clientHeight+3;taille--)
+      texte.style.fontSize=taille+"px";
+  }
   // L'arme double et le style (armure comprise) restent sous le filet du cuir.
   for(const titre of root.querySelectorAll(".kp strong")){
     titre.style.fontSize="";
@@ -1898,9 +1912,10 @@ function ficheClic(event){
   const bloc=chemin.find(n=>n.dataset?.bloc)?.dataset.bloc;
   // La bulle dépliée en grand : un clic sur ce qui dépasse de la fiche la replie.
   if(ficheBulleOuverte()&&FICHE_BULLE.grand&&chemin.some(n=>n.classList?.contains("fc-vue"))) return ficheBulleGrand(false);
-  const onglet=bloc==="v-onglets"&&a("onglet");
-  if(onglet){
-    const o=ficheOngletsBarre(game.sheetCharacter)[[...onglet.parentNode.querySelectorAll(".onglet")].indexOf(onglet)];
+  // Les raccourcis du résumé passent par les mêmes onglets que la barre, y compris pour le capitaine.
+  const cible=chemin.find(n=>n.dataset?.fiche)?.dataset.fiche;
+  if(cible){
+    const o=ficheOngletsBarre(game.sheetCharacter).find(o=>o.id===cible);
     if(o&&o.id!==FICHE.onglet){
       FICHE.onglet=o.id;
       // Un onglet pont : la fiche classique dessine son contenu (renderSheet), puis la fiche complète se redessine.

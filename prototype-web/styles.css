@@ -3656,6 +3656,8 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
   background-blend-mode:normal,multiply,normal}
 .fc-avatar{background:#3b2a1b center/cover no-repeat}
 .fc-cadre{position:absolute;inset:0;pointer-events:none;background:0 0/100% 100% no-repeat}
+/* Le cadre repeint après la descente du tiroir de Magie (full-sheet-ui.js, ficheRepeintCadre) : rien ne change à l'écran. */
+.fc-repeint :is(.fc-cadre,.fc-sous-cadre){outline:1px solid transparent}
 /* Les bulles ouvertes, recopiées au-dessus du cadre (full-sheet-ui.js, fichePorteBulles). */
 .fc-portail{position:absolute;inset:0;pointer-events:none}
 /* Le cadre provisoire (Idan, 2026-11-29 : « Juste une barre dorée en attendant ») : l'or de la charte, éclairé au milieu. */

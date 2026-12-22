@@ -1451,6 +1451,12 @@ function fichePeindre(host,b,vue){
     };
     details?.addEventListener("change",actualiser);
     avis?.addEventListener("change",actualiser);
+    // Pendant sa descente, le tiroir passe sous le cadre : Chrome repeint ces bords du cadre en basse qualité, pour la
+    // fluidité, et ne les repeint pas ensuite (Idan, 2026-12-22 : « Quand je déploie, le cadre devient flou... » ; « Reste
+    // flou » une fois refermé). La descente ou la remontée finie, le cadre est repeint.
+    root.querySelector(".coulisse")?.addEventListener("transitionend",event=>{
+      if(event.propertyName==="height") ficheRepeintCadre(host);
+    });
   }
   // Le volet de l'intendant se mesure une fois déplié, quand son contenu a une hauteur.
   root.querySelector(".kc")?.addEventListener("toggle",event=>{
@@ -1630,6 +1636,13 @@ function ficheReflete(scene){
 // Une page trop pleine (une longue biographie, Idan, 2026-12-05 : pas de barre de défilement) : ce que le rendu marque
 // « cede » (la gravure du métier) s'efface d'abord (classe « serre » sur la carte), puis la page rapetisse un peu, jusqu'à
 // tenir. Refait quand les polices sont chargées.
+// Repeindre le cadre et ce qu'il recouvre, sans rien changer à l'écran : un contour transparent, le temps de deux images.
+function ficheRepeintCadre(host){
+  const scene=host?.closest?.(".fc-scene");
+  if(!scene) return;
+  scene.classList.add("fc-repeint");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>scene.classList.remove("fc-repeint")));
+}
 function ficheSerre(root){
   const carte=root.querySelector(".carte"),pages=carte?[...carte.querySelectorAll(".page")]:[];
   if(!pages.length) return;

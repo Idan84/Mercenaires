@@ -25,12 +25,6 @@ const lire=collection=>{
     .map(f=>[path.basename(f,".json"),(j=>j.data||j)(JSON.parse(fs.readFileSync(path.join(dir,f),"utf8")))]));
 };
 const tabs=lire("tabs"),cards=lire("cards"),blocs=lire("blocs"),rendus=lire("rendus");
-// La grille de l'onglet Équipement (Idan, 2026-11-30, validée dans la bible) : les cases de la silhouette (une par
-// silhouette ; « elfe-homme » pour toutes en attendant les autres) et les cases des cadres (Set de rechange, Bagues,
-// Ceinture, Monture), à la place de leur bloc réservé (e-set2, e-bagues, e-ceinture, e-monture).
-const silhouettes=lire("silhouettes"),casesEquipement=lire("cases");
-if(blocs["e-silhouette"]&&!Object.keys(casesEquipement).length) throw new Error("La base recopiée n'a pas les cases de l'Équipement (cases/).");
-
 // Le gabarit de la fiche complète (bible, toile 3840 × 2160 ; artefact : BIBLE).
 const GABARIT={carte:{haut:370,largeur:3100,hauteur:1300,bordure:24,ecart:12},barre:170,gauche:747,carre:{taille:747,marge:0},
   contenu:60,pied:0,bouton:{largeur:360,hauteur:96,marge:48},debord:60};
@@ -125,15 +119,11 @@ const sortie={
   rendus:Object.fromEntries(Object.entries(rendus).filter(([id])=>id!=="css-commun"&&blocs[id])
     .map(([id,r])=>[id,{css:traduit(r.css),html:traduit(r.html),textes:r.textes||{}}])),
   css_commun:traduit(rendus["css-commun"]?.css||""),
-  equipement:{
-    silhouettes:Object.fromEntries(Object.entries(silhouettes).map(([id,s])=>[id,{sil:s.sil,cases:s.cases}])),
-    cadres:Object.entries(casesEquipement).map(([id,g])=>({id,bloc:g.carte,place:(b=>b?{x:b.x,y:b.y,w:b.w,h:b.h}:null)(blocs[g.carte]),cases:g.cases}))
-      .filter(g=>g.place).sort((a,b)=>a.place.y-b.place.y||a.place.x-b.place.x)
-  },
   images:imagesFile?JSON.parse(fs.readFileSync(imagesFile,"utf8")):{},
   cuirs:CUIRS
 };
 for(const id of Object.keys(blocs)) if(!rendus[id]) console.warn("Bloc sans rendu (laissé dans la bible) :",id);
+require("./fiche-equipement.js")(sortie);
 const out=path.join(ROOT,"data/reference/fiche-complete.json");
 fs.writeFileSync(out,JSON.stringify(sortie,null,1)+"\n");
 console.log(`fiche-complete.json : ${onglets.length} onglets (ouvert : ${parDefaut}), ${sortie.blocs.length} blocs, `+

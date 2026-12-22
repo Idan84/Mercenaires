@@ -1022,15 +1022,15 @@
     "tris": [
       [
         "tier",
-        "Tri : tier"
+        "Qualité"
       ],
       [
         "nom",
-        "Tri : nom"
+        "Tri par nom"
       ],
       [
         "type",
-        "Tri : type"
+        "Tri par type"
       ]
     ],
     "caracs_armure": {

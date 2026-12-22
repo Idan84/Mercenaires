@@ -1008,13 +1008,39 @@ function ficheMontureClic(el){
 }
 
 // ---- L'onglet Équipement (Idan, 2026-12-21 : « Intègre cet onglet au jeu » ; doc 05, « L'onglet Équipement ») ----
-// À gauche, ce qu'il porte : la grille validée dans la bible (fiche-complete.json, equipement : les cases de la silhouette et
-// celles des cadres) ; à côté, le bilan en gros. Tout à droite, la barre dorée et ses deux poignées : le tiroir s'ouvre sur
-// tout le parchemin (« Toute la page », comme Magie) : l'Inventaire (les siens ou l'Intendance ; filtres par type et par
-// carac, tri ; l'objet choisi face à ce qu'il porte, Équiper, l'épingle) et Comparer (jusqu'à trois objets épinglés, du
-// même emplacement, face à ce qu'il porte). Les calculs : game-core/equipment-compare.js ; les échanges : deal-ui.js.
-const FICHE_EQUIP_ETAT={source:"intendance",type:"",carac:"",tri:"tier",choisi:null,epingles:[]};
-const FICHE_EQUIP_EPINGLES=3;
+// L'armurerie : tenue sur cuir, bilan sur parchemin et deux vues du tiroir (inventaire et comparaison).
+// Les calculs : game-core/equipment-compare.js ; les échanges : deal-ui.js.
+const FICHE_EQUIP_ETAT={source:"intendance",type:"",carac:"",tri:"tier",page:0,choisi:null,epingles:[]};
+const FICHE_EQUIP_EPINGLES=3,FICHE_EQUIP_PAGE=16;
+// Les trois colonnes d'essai restent alignées. Un type de dégâts sous une valeur compte pour une deuxième ligne.
+function ficheEquipPages(comparaison){
+  const pages=[];
+  const taille=l=>l.porte.petit||l.valeurs.some(v=>v.petit)?2:1;
+  const total=comparaison.groupes.reduce((n,g)=>n+1+g.lignes.reduce((s,l)=>s+taille(l),0),0);
+  // Deux lignes réservées aux flèches uniquement quand on dépasse la page.
+  const limite=total>17?15:17;
+  let page,reste=0;
+  for(const groupe of comparaison.groupes){
+    let bloc=null;
+    for(const ligne of groupe.lignes){
+      const cout=taille(ligne);
+      if(reste<cout+(bloc?0:1)){
+        page={active:!pages.length,groupes:[]};
+        pages.push(page);
+        reste=limite;
+        bloc=null;
+      }
+      if(!bloc){
+        bloc={nom:groupe.nom,lignes:[]};
+        page.groupes.push(bloc);
+        reste--;
+      }
+      bloc.lignes.push(ligne);
+      reste-=cout;
+    }
+  }
+  return {...comparaison,pages,serre:total>14,suite:pages.length>1};
+}
 function ficheEquipRules(){
   return game.equipCompare||(game.equipCompare=MercenairesEquipmentCompare.createEquipmentCompare({engine:combatEngine(),
     effects:equipmentEffectRules(),magic:magicRules(),cards:itemCardRules()}));
@@ -1023,7 +1049,7 @@ function ficheEquipRules(){
 function ficheEquipTuile(item,slot=""){
   const src=item&&typeof equipmentArt==="function"?equipmentArt(item)||"":"";
   return {id:item?String(item.id):"",plein:Boolean(item),src,cadre:item?FICHE_VIEW.cadreTier(item.tier):"",
-    icone:src?"":gearIcon(gearKind({id:slot},item))};
+    icone:src?"":gearIcon(gearKind({id:slot||({helmet:"head",ring:"ring_1"})[item?.itemType]||item?.itemType||""},item))};
 }
 // Ce qu'une carte d'objet dit qu'il améliore (le filtre Carac) : sa caractéristique ; une armure, sa protection.
 function ficheEquipCaracs(item,copie){
@@ -1040,28 +1066,19 @@ function ficheEquipement(c){
   // Les objets de ce dessin, pour leur carte au survol et pour Équiper.
   const objets=FICHE.equipObjets=new Map();
   const garde=item=>{ if(item) objets.set(String(item.id),item); return item; };
-  // La grille, à la place du bloc e-silhouette ; une silhouette par peuple et sexe, sinon la première.
-  const bloc=data.blocs.find(b=>b.id==="e-silhouette")||{x:0,y:0};
-  const cle=`${FICHE_VIEW.ficheSlug(c.people||"")}-${isFemale(c)?"femme":"homme"}`;
-  const S=E.silhouettes[cle]||Object.values(E.silhouettes)[0];
-  const cases=[],cadres=[];
-  const pose=(slot,k,ox,oy)=>{
+  const nom=i=>typeof itemPublicName==="function"?itemPublicName(i):i.name;
+  const cases=Object.entries(E.cases).map(([slot,place])=>{
     let item=garde(R.porteDans(c,slot)),fantome=false,cible=slot;
-    // Une arme à deux mains se voit aussi, estompée, dans la main secondaire (et la désigne).
     if(!item&&/_off$/.test(slot)){
       const main=R.porteDans(c,slot.replace(/_off$/,"_main"));
-      if(main&&(itemCardRules()?.card(main)?.grip||main.grip)==="2 mains"){ item=main;fantome=true;cible=slot.replace(/_off$/,"_main"); }
+      if(main&&(itemCardRules()?.card(main)?.grip||main.grip)==="2 mains"){
+        item=main;fantome=true;cible=slot.replace(/_off$/,"_main");
+      }
     }
-    cases.push({slot:cible,x:ox+k.x-bloc.x,y:oy+k.y-bloc.y,t:k.t,fantome,...ficheEquipTuile(item,slot)});
-  };
-  if(S) for(const [slot,k] of Object.entries(S.cases)) pose(slot,k,0,0);
-  for(const g of E.cadres){
-    cadres.push({id:g.bloc,x:g.place.x-bloc.x,y:g.place.y-bloc.y,w:g.place.w,h:g.place.h,titre:copie.cadres?.[g.bloc]||"",
-      echange:membre&&g.bloc==="e-set2"});
-    for(const [slot,k] of Object.entries(g.cases)) pose(slot,k,g.place.x,g.place.y);
-  }
-  const src=typeof equipmentSilhouetteSrc==="function"?equipmentSilhouetteSrc(c)||"":"";
-  const grille={membre,cases,cadres,sil:S&&src?{src,x:S.sil.x-bloc.x,y:S.sil.y-bloc.y,t:S.sil.t}:null};
+    const label=typeof dealSlotLabel==="function"?dealSlotLabel(slot):slot;
+    return {...place,slot:cible,label,nom:item?nom(item):"",fantome,bague:slot.startsWith("ring_"),...ficheEquipTuile(item,slot)};
+  });
+  const grille={membre,cases};
   const bilan=FICHE_VIEW.ficheBilan(R.bilan(c),copie,R.NOMS);
   if(!membre) return {grille,bilan,tiroir:null};
   // L'inventaire : les siens (ce qu'il possède sans le porter) ou l'Intendance ; ni monture (onglet Monture) ni manuel.
@@ -1076,7 +1093,6 @@ function ficheEquipement(c){
   const parType=liste.filter(i=>!etat.type||i.itemType===etat.type);
   const caracs=[...new Set(parType.flatMap(i=>ficheEquipCaracs(i,copie)))].sort((a,b)=>a.localeCompare(b,"fr"));
   if(etat.carac&&!caracs.includes(etat.carac)) etat.carac="";
-  const nom=i=>typeof itemPublicName==="function"?itemPublicName(i):i.name;
   const parNom=(a,b)=>nom(a).localeCompare(nom(b),"fr");
   const tri={tier:(a,b)=>(Number(b.tier)||0)-(Number(a.tier)||0)||parNom(a,b),nom:parNom,
     type:(a,b)=>(rang.get(a.itemType)??99)-(rang.get(b.itemType)??99)||(Number(b.tier)||0)-(Number(a.tier)||0)||parNom(a,b)}[etat.tri]||parNom;
@@ -1086,25 +1102,32 @@ function ficheEquipement(c){
   const epingles=etat.epingles.map(id=>tous.get(id)).filter(Boolean);
   etat.epingles=epingles.map(i=>String(i.id));
   const epingle=new Set(etat.epingles);
-  const choisi=filtres.find(i=>String(i.id)===etat.choisi)||null;
-  const carte=(item,extra={})=>({...ficheEquipTuile(garde(item)),nom:item?nom(item):"",categorie:item?.category||"",...extra});
+  etat.page=Math.max(0,Math.min(etat.page,Math.ceil(filtres.length/FICHE_EQUIP_PAGE)-1));
+  const debut=etat.page*FICHE_EQUIP_PAGE,fin=Math.min(filtres.length,debut+FICHE_EQUIP_PAGE);
+  const visibles=filtres.slice(debut,fin);
+  const choisi=visibles.find(i=>String(i.id)===etat.choisi)||null;
+  const carte=item=>({...ficheEquipTuile(garde(item)),nom:item?nom(item):"",
+    categorie:item?(itemCardRules()?.card(item)?.category||item.category||""):""});
   const essai=(items)=>{
     const slot=R.emplacement(c,items[0]);
-    return {porte:carte(R.porteDans(c,slot)),...FICHE_VIEW.ficheComparaison(R.comparer(c,items),copie)};
+    let range="";
+    if(items.length===1&&items[0].itemType==="weapon"){
+      const apres=R.essayer(c,slot,items[0]);
+      const autre=Object.keys(c.equipment.slots||{}).find(k=>k!==slot&&R.porteDans(c,k)&&!R.porteDans(apres,k));
+      if(autre) range=nom(R.porteDans(c,autre));
+    }
+    return {range,porte:carte(R.porteDans(c,slot)),...ficheEquipPages(FICHE_VIEW.ficheComparaison(R.comparer(c,items),copie))};
   };
   return {grille,bilan,tiroir:{
-    // La hauteur du tiroir (la barre dorée, debout, fait toute sa hauteur).
-    haut:data.blocs.find(b=>b.id==="e-tiroir")?.h||900,
+    court:filtres.length>0&&filtres.length<=8,seul:filtres.length===1,multiple:filtres.length>FICHE_EQUIP_PAGE,
+    debut:debut+1,fin,avant:debut>0,apres:fin<filtres.length,
     siens:etat.source==="siens",compte:filtres.length,epingles:epingles.length,
     types:[{cle:"",nom:copie.tout||"",on:!etat.type},...types.filter(([k])=>presents.has(k)).map(([k,n])=>({cle:k,nom:n,on:etat.type===k}))],
     caracs:[{cle:"",nom:copie.carac||"",on:!etat.carac},...caracs.map(n=>({cle:n,nom:n,on:etat.carac===n}))],
     tris:(copie.tris||[]).map(([k,n])=>({cle:k,nom:n,on:etat.tri===k})),
-    objets:filtres.map(i=>({...ficheEquipTuile(garde(i)),epingle:epingle.has(String(i.id)),choisi:i===choisi})),
-    // Beaucoup de lignes (une armure lourde change presque tout) : le panneau se resserre pour tenir sans défiler.
-    impact:choisi?(r=>({...r,serre:r.groupes.reduce((n,g)=>n+g.lignes.length+1,0)>16,choisi:carte(choisi),
-      epingle:epingle.has(String(choisi.id))}))(essai([choisi])):null,
-    comp:epingles.length?(r=>({...r,serre:r.groupes.reduce((n,g)=>n+g.lignes.length+1,0)>14,tete:epingles.map(i=>carte(i)),
-      vides:Array.from({length:FICHE_EQUIP_EPINGLES-epingles.length},()=>({}))}))(essai(epingles))
+    objets:visibles.map(i=>({...ficheEquipTuile(garde(i)),nom:nom(i),epingle:epingle.has(String(i.id)),choisi:i===choisi})),
+    impact:choisi?{...essai([choisi]),choisi:carte(choisi),epingle:epingle.has(String(choisi.id))}:null,
+    comp:epingles.length?{...essai(epingles),tete:epingles.map(carte),vides:Array.from({length:FICHE_EQUIP_EPINGLES-epingles.length},()=>({}))}
       :{tete:[],vides:Array.from({length:FICHE_EQUIP_EPINGLES},()=>({})),groupes:[]}
   }};
 }
@@ -1121,8 +1144,51 @@ function ficheEquipEpingler(c,id){
 // ouvrent le tiroir sur Inventaire ou Comparer ; les filtres, le tri, le choix et l'épingle redessinent la fiche ; Équiper
 // ouvre le menu de l'objet. Au survol d'un objet, sa carte (item-card-ui.js).
 function ficheEquipBrancher(root){
-  const c=()=>game.sheetCharacter,redessine=()=>{ if(c()) renderFicheComplete(c()); };
+  const c=()=>game.sheetCharacter,redessine=()=>{
+    if(typeof hideItemCard==="function") hideItemCard();
+    if(c()) renderFicheComplete(c());
+  };
+  const ouvert=root.getElementById("eq-ouvert");
+  const ajuste=()=>{
+    if(!root.host.isConnected) return;
+    // Le tiroir superposé masque aussi les cases portées pour la navigation au clavier.
+    const tenue=ouvert&&root.host.closest(".fc-scene")?.querySelector('[data-bloc="e-silhouette"]');
+    if(tenue) tenue.inert=ouvert.checked;
+    for(const el of root.querySelectorAll("[data-ajuste]")){
+      if(!el.clientWidth) continue;
+      el.style.fontSize="";
+      if(el.scrollWidth>el.clientWidth)
+        el.style.fontSize=Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth)+"px";
+    }
+  };
+  requestAnimationFrame(ajuste);
+  document.fonts?.ready.then(ajuste);
+  const tourne=(table,sens)=>{
+    const feuilles=[...table.querySelectorAll(".feuille")],index=feuilles.findIndex(el=>!el.hidden);
+    if(!feuilles[index+sens]) return;
+    feuilles[index].hidden=true;
+    feuilles[index+sens].hidden=false;
+    const nav=table.querySelector("nav");
+    nav.firstElementChild.hidden=index+sens===0;
+    nav.lastElementChild.hidden=index+sens===feuilles.length-1;
+    nav.querySelector("span").textContent=(index+sens+1)+" / "+feuilles.length;
+    ajuste();
+  };
+  const sac=root.querySelector(".sac");
+  if(sac) root.addEventListener("wheel",event=>{
+    const table=event.target.closest(".impact,.comp")?.querySelector(".tableau");
+    if(!event.deltaY||!(table||sac.contains(event.target))||event.target.closest("select")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.timeStamp-(FICHE.equip?.dernierCran??-Infinity)<140) return;
+    if(FICHE.equip) FICHE.equip.dernierCran=event.timeStamp;
+    const sens=Math.sign(event.deltaY);
+    if(table) tourne(table,sens);
+    else sac.querySelector('[data-eq="page:'+sens+'"]:not([hidden])')?.click();
+  },{passive:false});
   root.addEventListener("click",event=>{
+    const tour=event.target.closest("[data-tour]");
+    if(tour){ tourne(tour.closest(".tableau"),Number(tour.dataset.tour)); return; }
     const m=c(),cible=event.target?.closest?.("[data-eq-case],[data-eq-echange],[data-eq-poignee],[data-eq]");
     if(!cible||!m) return;
     if(cible.dataset.eqCase){
@@ -1133,10 +1199,11 @@ function ficheEquipBrancher(root){
     }
     if(cible.hasAttribute("data-eq-echange")){ event.stopPropagation(); runOwnMove({member:m.id,swap:true}); return; }
     if(cible.dataset.eqPoignee){
-      const onglet=root.getElementById("eq-"+cible.dataset.eqPoignee),ouvert=root.getElementById("eq-ouvert");
-      if(ouvert?.checked&&onglet?.checked){ ouvert.click(); return; }
+      const onglet=root.getElementById("eq-"+cible.dataset.eqPoignee);
+      if(ouvert?.checked&&onglet?.checked){ ouvert.click(); ajuste(); return; }
       if(onglet&&!onglet.checked) onglet.click();
       if(ouvert&&!ouvert.checked) ouvert.click();
+      ajuste();
       return;
     }
     const [action,valeur=""]=String(cible.dataset.eq).split(/:(.*)/s);
@@ -1147,8 +1214,9 @@ function ficheEquipBrancher(root){
       openDealMenu(cible,siens?inventoryDealMenu(m,valeur):memberStockMenu(m,valeur));
       return;
     }
-    if(action==="source"){ etat.source=valeur;etat.type="";etat.carac="";etat.choisi=null; }
-    else if(action==="type") etat.type=valeur;
+    if(action==="fermer"){ ouvert.click(); ajuste(); return; }
+    if(action==="source"){ etat.source=valeur;etat.type="";etat.carac="";etat.choisi=null;etat.page=0; }
+    else if(action==="page"){ etat.page+=Number(valeur);etat.choisi=null; }
     else if(action==="choisir") etat.choisi=etat.choisi===valeur?null:valeur;
     else if(action==="epingle") ficheEquipEpingler(m,valeur);
     else return;
@@ -1159,6 +1227,9 @@ function ficheEquipBrancher(root){
     if(!select) return;
     const etat=FICHE.equip||(FICHE.equip={...FICHE_EQUIP_ETAT,epingles:[]});
     etat[select.dataset.eqSelect]=select.value;
+    if(select.dataset.eqSelect==="type") etat.carac="";
+    etat.page=0;
+    etat.choisi=null;
     redessine();
   });
   const tuile=event=>event.target?.closest?.("[data-item]");
@@ -1315,7 +1386,13 @@ function ficheDessiner(c,data,box,dialog){
   // Une fiche qui s'ouvre commence sur l'onglet par défaut (« En bref ») ; changer de mercenaire garde l'onglet.
   if(!dialog.open){ FICHE.onglet=null; FICHE.volet=null; }
   // Un autre mercenaire (les flèches) : la bulle de l'ancien remonte.
-  if(FICHE.ouverte!==c){ FICHE.choix={}; FICHE.ouverte=c; if(ficheBulleOuverte()) ficheBulleQuitter(); }
+  if(FICHE.ouverte!==c){
+    FICHE.equip=null;
+    FICHE.cases["e-tiroir/eq-ouvert"]=false;
+    FICHE.choix={};
+    FICHE.ouverte=c;
+    if(ficheBulleOuverte()) ficheBulleQuitter();
+  }
   // Un onglet que ce mercenaire n'a pas (le Contrat du capitaine, atteint par les flèches) : la fiche revient à l'onglet par défaut.
   if(!data.onglets.some(o=>o.id===FICHE.onglet)||(ficheEstCapitaine(c)&&FICHE_SANS_CAPITAINE.has(FICHE.onglet))) FICHE.onglet=data.ouvert;
   const G=FICHE_VIEW.ficheGeometrie(data.gabarit),V=G.vue;

@@ -469,9 +469,17 @@ function ficheCourbe(lui,autres=[],{w=600,h=300}={}){
   const r=x=>Math.round(x*10)/10;
   const X=day=>r((day-debut)/duree*w),Y=v=>r(h-(v-bas)/(haut-bas)*h);
   const trace=l=>l.map((p,i)=>`${i?"L":"M"}${X(p.day)} ${Y(Number(p.value))}`).join(" ");
+  const parJour=new Map(leurs.map(p=>[p.day,p.value]));
+  const releves=pts.map(p=>{
+    const moyenne=parJour.get(p.day);
+    return {day:p.day,x:X(p.day),y:Y(p.value),value:p.value,moyenne,yAutres:moyenne==null?null:Y(moyenne)};
+  });
+  const zero=Y(Math.max(bas,Math.min(haut,0)));
   const dernier=pts.at(-1);
   return {
-    w,h,lui:trace(pts),aire:`${trace(pts)} L${X(fin)} ${h} L${X(debut)} ${h} Z`,autres:leurs.length>1?trace(leurs):"",
+    w,h,releves,lui:trace(pts),aire:`${trace(pts)} L${X(fin)} ${zero} L${X(debut)} ${zero} Z`,
+    autres:releves.map((p,i)=>p.yAutres==null?"":`${releves[i-1]?.yAutres==null?"M":"L"}${p.x} ${p.yAutres}`).filter(Boolean).join(" "),
+    finAutres:leurs.length?{x:X(leurs.at(-1).day),y:Y(leurs.at(-1).value)}:null,
     point:{x:X(dernier.day),y:Y(Number(dernier.value))},
     graduations:Array.from({length:Math.round((haut-bas)/pas)+1},(_,i)=>{const v=bas+i*pas;return {y:Y(v),valeur:v};}),
     debut,fin

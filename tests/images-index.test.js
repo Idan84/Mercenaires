@@ -52,6 +52,10 @@ assert.match(read("prototype-web/design/design.js"), /ImagesLab\.wire\(\$\("view
 // « Remplacer » en garde un. La taverne se dépose à l'échelle de la scène : ses fichiers se comparent à elle.
 assert.match(lab, /multi=type==="variante"&&!svg/);
 assert.match(lab, /class="depot-file"\$\{multi\?" multiple":""\}/);
+// Seuls les dépôts en attente (Idan, 2026-12-22 : « C'est fait, non ? ») : le registre publié retire ceux déjà traités.
+assert.match(lab, /fetch\("\/data\/depots-integres\.json"/);
+assert.match(lab, /\.filter\(d=>!faits\.has\(d\.id\)\)/);
+assert.match(read("scripts/build-site.sh"), /cp assets-src\/depots-integres\.json "\$OUT\/data\/"/);
 assert.match(lab, /for\(const \[i,file\] of chosen\.entries\(\)\)\{/);
 assert.match(lab, /const res=await checkFile\(file,target,row\.repere\)/);
 const taverne = JSON.parse(read("data/reference/images.json")).rows.find(r => r.cle === "taverne");

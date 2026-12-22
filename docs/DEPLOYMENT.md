@@ -197,4 +197,7 @@ transparent ou uni, liseré vert au bord, cadrage d'un objet remplacé. Ceux qui
 (`assets-src/Taverne/`, `build-tavern.js`). Les autres familles, et un dépôt qui ne passe pas, restent « à voir » dans
 le rapport (avant, dépôt, après, vérifications). Il reste à relire le rapport et à mettre en ligne. Les fichiers sont
 lus à travers le CDN de Hostinger, qui sert les grandes images réduites à 1600 px de large : c'est la taille du master.
+Le registre est publié avec le site (`data/depots-integres.json`, `build-site.sh`) : l'onglet Images n'affiche que
+les dépôts en attente (Idan, 2026-12-22 : « j'ai toujours ça ? C'est fait, non ? »). Un dépôt intégré quitte la liste
+à la mise en ligne qui publie son image.
 

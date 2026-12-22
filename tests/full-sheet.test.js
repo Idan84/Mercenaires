@@ -827,9 +827,11 @@ assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif
     assert.ok(vide.includes(titre));
     assert.doesNotMatch(vide,/<svg/);
   }
-  const exporte=plain(data);
-  require("../scripts/fiche-evolution.js")(exporte);
-  assert.deepEqual(exporte,data,"l'export du registre est à jour");
+  // Le registre vient de la bible, sans source à côté ; sans titre (Idan, 2026-12-10 : « titre inutile », redit le 2026-12-22).
+  assert.ok(!fs.existsSync(path.join(ROOT,"scripts/fiche-evolution.js")),"pas de source hors de la bible");
+  assert.doesNotMatch(read("scripts/build-fiche-complete.js"),/fiche-evolution/);
+  assert.doesNotMatch(data.rendus["ev-liste"].html,/t\.titre|<h3/,"sans titre");
+  assert.equal(data.rendus["ev-liste"].textes.titre,undefined);
 }
 
 // Les chiffres de la sonde viennent des relevés du moteur, y compris les baisses et les arrivées en cours de période.

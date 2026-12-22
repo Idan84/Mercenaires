@@ -122,7 +122,6 @@ const sortie={
   images:imagesFile?JSON.parse(fs.readFileSync(imagesFile,"utf8")):{},
   cuirs:CUIRS
 };
-require("./fiche-evolution.js")(sortie);
 for(const id of Object.keys(blocs)) if(!rendus[id]) console.warn("Bloc sans rendu (laissé dans la bible) :",id);
 const out=path.join(ROOT,"data/reference/fiche-complete.json");
 fs.writeFileSync(out,JSON.stringify(sortie,null,1)+"\n");

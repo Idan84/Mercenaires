@@ -61,7 +61,7 @@ assert.ok(images.has("assets/kit/cadres/cadre-fin.webp"));
 // Le grimoire et le tiroir partagent les deux pages. La Vie a sa propre gravure.
 for(const fond of ["ciel","folio","herbier"]) assert.ok(images.has("assets/fiche/magie/"+fond+".webp"));
 assert.ok(!images.has("assets/creation/velours-brun.webp"));
-assert.match(data.rendus["h-journal"].css,/\.chiffres::before\{[^}]*border-image:url\("assets\/kit\/cadres\/cadre-fin\.webp"\) 50 \/ 16px/);
+assert.match(data.rendus["h-journal"].css,/\.bande::after\{[^}]*border-image:url\("assets\/kit\/cadres\/cadre-fin\.webp"\) 50 \/ 16px/);
 for(const f of images) assert.ok(f.startsWith("assets/")&&fs.existsSync(path.join(ROOT,"prototype-web",f)),"image du jeu : "+f);
 assert.deepEqual(Object.keys(data.images).sort(),["coeur_plein","coeur_vide","etoile_argent","etoile_bronze","etoile_or","etoile_vide"]);
 
@@ -205,34 +205,36 @@ const peindre=(id,v)=>{
   assert.match(data.rendus["t-tags"].css,/\.tag\.avec-note:hover>\.t-bulle\{display:block\}/);
   assert.match(ui,/note:notes\.get\(t\.id\)\|\|""/);
 }
-const bioVue={...vue,prenom:"Dorg",de_prenom:V.ficheDe("Dorg"),alignement:"Neutre mauvais",roue_alignement:"<svg class=\"alignment-wheel\"></svg>",
-  bio:{metier:"Commerçant",origines:"Orcs noirs · Enfant d’un troll",courte:"A appris la magie du feu.",rumeur:"",devise:"C’était presque maîtrisé.",gravure:"",dit:false},
-  histoire:{recrue:false,arrivee:"A rejoint la compagnie le 1er Brumecendre.",
+const bioVue={...vue,culture:"Orcs noirs",prenom:"Dorg",de_prenom:V.ficheDe("Dorg"),alignement:"Neutre mauvais",roue_alignement:"<svg class=\"alignment-wheel\"></svg>",
+  bio:{metier:"Commerçant",ascendance:"Enfant d’un troll",courte:"A appris la magie du feu.",rumeur:"",devise:"C’était presque maîtrisé.",gravure:""},
+  histoire:{recrue:false,arrivee:"A rejoint la compagnie le",date:"1er Brumecendre",
     chiffres:[{n:"213",label:"Jours de service"},{n:"4",label:"Missions"},{n:"15",label:"Adversaires abattus"},{n:"2",label:"Missions terminées blessé"}],
     faits:[{jour:"Jour 163",date:"12 Soldehaut",texte:"Abat Grisk, le chef du camp.",marquant:true},{jour:"",date:"",texte:"Survit à une grave blessure.",marquant:false}],
-    aucun_fait:false,pages:true,prec:false,suiv:true,journal:11}};
+    aucun_fait:false,pages:true,page:1,total:2,prec:false,suiv:true,journal:11,ouvert:false}};
 const gauche=peindre("bio",bioVue);
-assert.match(gauche,/<h2 class="metier">Commerçant<\/h2>/);
-assert.match(gauche,/<p class="origines">Orcs noirs · Enfant d’un troll<\/p>/);
-assert.match(gauche,/« C’était presque maîtrisé\. »/);
-assert.doesNotMatch(gauche,/class="dit"/,"ni rumeur ni gravure : pas de ligne");
-assert.match(peindre("bio",{...bioVue,bio:{...bioVue.bio,rumeur:"On raconte.",gravure:"assets/x.webp",dit:true}}),
-  /<div class="dit"><img class="gravure cede" src="assets(?:\/|&#x2F;)x\.webp" alt=""><p class="rumeur">On raconte\.<\/p><\/div>/);
+assert.match(gauche,/<h2 class="metier" data-mesure>Commerçant<\/h2>/);
+assert.match(gauche,/<p class="culture">Orcs noirs<\/p>\s*<p class="ascendance">Enfant d’un troll<\/p>/);
+assert.match(gauche,/« C’était presque maîtrisé\. »/);
+assert.doesNotMatch(gauche,/class="rumeur"|class="gravure/,"ni rumeur ni gravure : pas de ligne");
+assert.match(peindre("bio",{...bioVue,bio:{...bioVue.bio,rumeur:"On raconte.",gravure:"assets/x.webp"}}),
+  /<img class="gravure cede" src="assets(?:\/|&#x2F;)x\.webp" alt="">[\s\S]*Commerçant[\s\S]*<p class="rumeur">On raconte\.<\/p>/);
 assert.match(gauche,/<svg class="alignment-wheel"><\/svg>[\s\S]*Neutre mauvais/);
 assert.match(data.rendus.bio.css,/\.serre \.cede\{display:none\}/);
 const droite=peindre("h-journal",bioVue);
-assert.equal((droite.match(/<li><strong>/g)||[]).length,4,"quatre chiffres");
+assert.equal((droite.match(/<li><strong data-mesure>/g)||[]).length,4,"quatre chiffres");
 assert.doesNotMatch(droite,/class="arrivee"/);
 assert.match(droite,/<li class="fait fait--marquant"><span class="puce"><\/span><span class="quand"><b>Jour 163<\/b><i>12 Soldehaut<\/i><\/span><span class="quoi">Abat Grisk, le chef du camp\.<\/span><\/li>/);
 assert.match(droite,/<li class="fait"><span class="puce"><\/span><span class="quand"><b><\/b><\/span>/,"même jour : la date n'est écrite qu'une fois");
 assert.match(droite,/suite suite--prec suite--off/);
 assert.match(droite,/suite suite--suiv"/);
-assert.match(droite,/<span class="journal">Journal complet \(11\)<\/span>/);
-assert.match(data.rendus["h-journal"].css,/\.journal\{[^}]*cursor:pointer;pointer-events:auto/,"le bouton du journal est actif");
+assert.match(droite,/<button type="button" class="journal" aria-expanded="false">Journal complet \(11\)<\/button>/);
+assert.match(data.rendus["h-journal"].css,/\.journal,\.fermer\{[^}]*cursor:pointer;pointer-events:auto/,"le bouton du journal est actif");
 // Une recrue : sa ligne d'arrivée au lieu des chiffres ; sans fait marquant, ni titre ni chronique ; une seule page, pas de
 // flèches.
-const recrue=peindre("h-journal",{...bioVue,histoire:{...bioVue.histoire,recrue:true,faits:[],aucun_fait:true,pages:false,journal:1}});
-assert.match(recrue,/<p class="arrivee">A rejoint la compagnie le 1er Brumecendre\.<\/p>/);
+const recrue=peindre("h-journal",{...bioVue,histoire:{...bioVue.histoire,recrue:true,faits:[],aucun_fait:true,vide:"Rien à raconter pour l’instant.",pages:false,journal:1}});
+assert.match(recrue,/<p class="arrivee">A rejoint la compagnie le<strong>1er Brumecendre<\/strong><\/p>/);
+assert.match(recrue,/Rien à raconter pour l’instant/);
+assert.match(droite,/<span class="pages">1 \/ 2<\/span>/);
 assert.doesNotMatch(recrue,/class="chiffres"|class="faits"|Faits marquants|class="suite/);
 // Les gravures des sept métiers (Idan, 2026-12-05), déposées sur le site dans media/pictos/origines, sans accent.
 const sheetCopy=JSON.parse(read("data/reference/character-sheet-copy.json"));
@@ -242,13 +244,18 @@ assert.equal(sheetCopy.origins.find(o=>o.nom==="Ouvrier").gravure,"media/pictos/
 assert.equal(sheetCopy.history.events.grave_wound,"Longue convalescence : {jours}.");
 // Les flèches des faits marquants à droite de leur titre ; la roue garde ses quatre repères.
 assert.match(data.rendus["h-journal"].html,/<div class="faits-tete"><h3 class="entete[^"]*">[\s\S]*?<\/h3>\{\{#histoire\.pages\}\}<span class="suites">/);
-// Les cotes de la maquette de Chatty (Idan, 2026-12-05 : « Mesure les colonnes de chatty ») : la page de gauche plus étroite
-// (652 px), la reliure à 697 ; les en-têtes en Cinzel (Idan, 2026-12-06 : « Garde le cinzel »), le reste en Garamond.
-assert.deepEqual(["bio","h-journal"].map(id=>{const b=data.blocs.find(x=>x.id===id);return [b.x,b.w];}),[[45,652],[697,833]]);
-for(const id of ["bio","h-journal"]) assert.match(data.rendus[id].css,/\.entete\{[^}]*font:700 30px\/1 var\(--police-titre\)/,id);
-// La gravure : 20 px au-dessus et au-dessous, centrée dans sa place ; « Alignement » en italique peu gras.
-assert.match(data.rendus.bio.css,/\.gravure\{[^}]*margin:20px 2px 20px 3px/);
-assert.match(data.rendus.bio.css,/\.align-titre\{[^}]*font:italic 500/);
+// Le livre illustré reste continu à la reliure et suit l'emprise du registre d’Évolution.
+assert.deepEqual(bioPages.map(b=>[b.x,b.y,b.w,b.h]),[[8,124,678,940],[686,124,888,940]]);
+for(const id of ["bio","h-journal"]){
+  const css=data.rendus[id].css;
+  assert.ok(css.includes("assets/fiche/historique/memoires.webp"));
+  assert.match(css,/\.entete\{[^}]*font:700 36px\/1\.2 var\(--police-titre\)/);
+}
+assert.match(data.rendus["h-journal"].css,/background-position:-678px 0/);
+assert.match(data.rendus["h-journal"].css,/var\(--culture\)/);
+assert.match(data.rendus.bio.css,/\.courte::first-letter/);
+assert.match(data.rendus.bio.css,/\.gravure\{[^}]*object-fit:contain/);
+assert.match(data.rendus.bio.css,/\.align-titre\{[^}]*var\(--police-titre\)/);
 // Le nom de l'alignement un peu resserré (Idan, 2026-12-06) : « Chaotique » ne touche plus le filet de la reliure.
 assert.match(data.rendus.bio.css,/\.align-nom\{[^}]*letter-spacing:-\.03em/);
 assert.doesNotMatch(data.rendus.bio.css,/alignment-axis\{display:none/);
@@ -277,12 +284,52 @@ assert.match(voletHtml,/Journal de Dorg/);
 assert.match(peindre("volet-journal",{...journalVue,de_prenom:V.ficheDe("Aelindra")}),/Journal d’Aelindra/);
 assert.match(voletHtml,/16 entrées, du plus récent au plus ancien/);
 assert.equal((voletHtml.match(/<li class="entree">/g)||[]).length,2);
-assert.match(voletHtml,/<span class="quand"><b><\/b><\/span>/,"même jour : la date une seule fois");
+assert.match(voletHtml,/<span class="quand sans-date"><b><\/b><\/span>/,"même jour : la date une seule fois");
 assert.match(voletHtml,/suite suite--prec suite--off[\s\S]*<span class="pages">1 \/ 2<\/span>[\s\S]*suite suite--suiv"/);
 assert.match(voletHtml,/class="fermer"/);
 const voletVide=peindre("volet-journal",{...bioVue,journal_complet:{entrees:[],n:0,pluriel:false,page:1,pages:1,plusieurs:false,vide:true}});
 assert.match(voletVide,/<p class="vide">/);
 assert.doesNotMatch(voletVide,/class="entrees"|class="pied"/);
+
+// Vraies données d’affichage, avec une date commune à deux faits et une seconde page indépendante du volet.
+{
+  const FICHE={choix:{},volet:null};
+  const game={referenceData:{characterSheetCopy:sheetCopy},campaign:{company:{captainId:2}}};
+  const extrait=ui.slice(ui.indexOf("function ficheBio("),ui.indexOf("function ficheMagie("));
+  const bio=new Function("game","FICHE","FICHE_JOURNAL_PAGE","isFemale","MercenairesRecruitDialogue",
+    "campaignCalendarDate","historyHighlightPages","historyEntryText",extrait+"\nreturn ficheBio;")(
+    game,FICHE,10,()=>true,require("../game-core/recruit-dialogue.js"),
+    day=>({dayOfMonth:day,month:"Brumecendre"}),c=>c.pages,(_,e)=>e.text);
+  const c={id:2,origin:"Commerçant",pages:[],history:{since:1,missions:0,log:[]}};
+  const debut=bio(c);
+  assert.equal(debut.bio.metier,"Commerçante");
+  assert.equal(debut.bio.ascendance,"");
+  assert.equal(debut.histoire.arrivee,"A pris la tête de la compagnie le");
+  assert.equal(debut.histoire.date,"1er Brumecendre");
+  assert.doesNotMatch(peindre("h-journal",debut),/Journal complet|Faits marquants/);
+  assert.match(peindre("h-journal",debut),/erudit\.png/);
+  c.id=3;
+  c.history.missions=1;
+  c.history.log=Array.from({length:12},(_,i)=>({day:i+1,text:i?"Fait "+i:""}));
+  c.history.log[10].day=12;
+  c.pages=[[{day:4,text:"Premier"},{day:8,text:"Second"},{day:8,text:"Troisième"}],[{day:1,text:"Autre"}]];
+  const a=bio(c);
+  assert.equal(a.histoire.journal,11);
+  assert.equal(a.histoire.total,2);
+  assert.deepEqual(a.histoire.faits.map(x=>[x.jour,x.marquant]),[["Jour 8",false],["",false],["Jour 4",true]]);
+  assert.equal(a.journal_complet.entrees.length,10);
+  assert.equal(a.journal_complet.entrees[0].texte,"Fait 11");
+  assert.equal(a.journal_complet.entrees[1].jour,"");
+  FICHE.choix.faits=1;
+  FICHE.volet="journal";
+  const b=bio(c);
+  assert.equal(b.histoire.page,2);
+  assert.equal(b.histoire.faits[0].marquant,false);
+  assert.equal(b.journal_complet.page,1);
+  assert.match(peindre("h-journal",b),/journal--ouvert" aria-expanded="true"/);
+  FICHE.choix.journal=1;
+  assert.deepEqual(bio(c).journal_complet.entrees.map(x=>x.texte),["Fait 1"]);
+}
 
 // 10. L'onglet Magie, la bande du haut (Idan, 2026-12-06 : ses capacités brutes ; « une bande en haut et ensuite deux
 // colonnes pour la partie école et la partie sort »). Chaque valeur face à la compagnie, moyenne et médiane « en excluant
@@ -353,6 +400,9 @@ assert.deepEqual(roue.etiquettes.map(e=>e.cote),["haut","droite","gauche"]);
 // les conseils sur la page de droite.
 assert.ok(ui.includes('const classement=axes.map(a=>({...a,nom:({pm:"Puissance",mana:"Mana"})[a.cle]||a.nom}));'));
 assert.ok(magieCss.includes(".roue{position:absolute;inset:20px 30px 100px;"),"la roue remonte : Volonté au-dessus de la légende");
+// Les faits et le journal gardent « : ; ! ? » sur la ligne de leur mot (« Sa mission la plus sanglante : 5 … », 2026-12-22).
+assert.match(ui,/const ficheInsecable=t=>String\(t\|\|""\)\.replace\(\/ \(\[\?!:;»\]\)\/g,"\\u00a0\$1"\)/);
+assert.ok(ui.includes("texte:ficheInsecable(f.text)")&&ui.includes("texte:ficheInsecable(typeof historyEntryText"));
 // Le cadre repeint une fois le tiroir de Magie descendu ou remonté (Idan, 2026-12-22 : « le cadre devient flou », « Reste
 // flou ») : Chrome le laissait en basse qualité.
 assert.match(ui,/root\.querySelector\("\.coulisse"\)\?\.addEventListener\("transitionend",event=>\{\n\s*if\(event\.propertyName==="height"\) ficheRepeintCadre\(host\);/);
@@ -1220,6 +1270,14 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.match(h,/<input type="radio" name="kligne" id="kl-haches" class="kl-choix" checked><label class="kl-ligne kl-ligne--section" for="kl-haches">Haches<\/label><div class="kr">/);
   assert.match(h,/id="kl-attaque" class="kl-choix">/);
   assert.match(h,/<span class="e-autres"><strong>A<\/strong><span class="e-comp">Moyenne des autres : <b>50<\/b><br>De <b>20<\/b> à <b>200<\/b><\/span><\/span>/);
+  // Son rang dans la compagnie au survol (Idan, 2026-12-22 : « Il manque au survol le rang dans la compagnie ») : comme
+  // l'onglet Magie, « 1er », « 3e », sur les membres classés (au-dessus de 1), lui compris.
+  const classe=(rang,classes)=>V.ficheRoue(axes.map(a=>({...a,rang,premier:rang===1,classes})),V.ROUE_COMPETENCES);
+  const avecRang=r=>peindre("k-liste",{liste_competences:{lignes:[{cle:"attaque",titre:"Attaque",section:false,choisie:true,roue:r}]}});
+  assert.match(avecRang(classe(1,8)),/à <b>200<\/b><br>Rang : <b>1<sup>er<\/sup><\/b> sur <b>8<\/b><\/span>/);
+  assert.match(avecRang(classe(3,14)),/Rang : <b>3<sup>e<\/sup><\/b> sur <b>14<\/b>/);
+  assert.doesNotMatch(h,/Rang :/,"pas classé (à 1), pas de rang");
+  assert.match(ui,/rang,premier:rang===1,classes:rang\?comp\.sur\+1:0,/);
   // Au survol, le détail de l'équipement (Idan, 2026-12-20 : « au survol sur la roue ») : la base, chaque objet, le total.
   assert.match(h,/<span class="e-equip"><span class="eq-ligne"><span>Base<\/span><b>57<\/b><\/span><span class="eq-ligne eq-ligne--malus"><span>Armure d’écailles<\/span><b>−14<\/b><\/span><span class="eq-ligne eq-ligne--total"><span>Total<\/span><b>43<\/b><\/span><\/span>/);
   assert.match(h,/class="repere repere--gauche moitie--bas"/);
@@ -1352,6 +1410,10 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   // Fermé, le tiroir laisse passer les clics vers la grille ; seules les poignées les prennent.
   assert.match(data.rendus["e-tiroir"].css,/:host,\.carte\{pointer-events:none\}/);
   assert.match(data.rendus["e-tiroir"].css,/#eq-ouvert:checked~#eq-inv:checked~\.inv/);
+  // Les objets tels quels, sans « screen » qui les voilait ; une page de comparaison à la fois (Idan, 2026-12-22).
+  for(const id of ["e-silhouette","e-bilan","e-tiroir"]) assert.doesNotMatch(data.rendus[id].css,/\.ic\{mix-blend-mode:screen\}/,id);
+  assert.match(data.rendus["e-tiroir"].css,/\.tableau \.feuille\{display:flow-root\}\n[^\n]*\n\.tableau \.feuille\[hidden\]\{display:none\}/);
+  assert.doesNotMatch(read("prototype-web/styles.css"),/\.item-card-art img\{mix-blend-mode:screen/);
   // La vue des valeurs : plus haut, mieux ; les mots de character-sheet-copy.json.
   const mots=copie.equipement;
   assert.deepEqual([[1,1],[4,4],[1,6]].map(v=>V.ficheEquipValeur({forme:"portee"},v,mots)),["Contact","4 cases","1 à 6 cases"]);

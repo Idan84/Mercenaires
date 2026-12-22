@@ -278,6 +278,9 @@ apparaît ») : à gauche, la liste ; un clic sur une ligne ouvre sa roue à dro
   deux cases du haut regardent sa nature) ; une arme : l'arme plus sa catégorie. La roue : sa valeur, la moyenne de la
   compagnie, la bande entre le min et le max ; au survol, le détail des autres. Elle s'ouvre sur la catégorie de son
   arme préférée.
+- **Son rang au survol** (Idan, 2026-12-22 : « Il manque au survol le rang dans la compagnie ») : sous la moyenne
+  et l'étendue des autres, « Rang : 3e sur 14 », comme dans l'onglet Magie. Seuls les membres au-dessus de 1 sont
+  classés, lui compris ; les ex aequo partagent leur rang. À 1, pas de rang.
 - **Présentation V2** (Idan, 2026-12-21). Les lignes de `character-sheet-copy.json` (`competences.liste`) occupent le
   parchemin de gauche. Le cadran central sur métal montre le mercenaire en turquoise, la moyenne des autres en
   pointillés et leur étendue en hachures quand tous les axes ont une comparaison. Le bord

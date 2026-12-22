@@ -69,7 +69,10 @@
     function weaponCard(item,weapon,q){
       const skill=skills.get(weapon.nom)||{};
       const min=Number(weapon.portee_min_hex),max=Number(weapon.portee_max_hex);
-      const charge=Number(weapon.bonus_charge_base);
+      // Un tireur ne charge pas (combat-engine.js, chargeData : armes de corps à corps seules) : pas de charge affichée pour
+      // les armes de tir et à feu, malgré leur bonus dans les données (Idan, 2026-12-22 : « On a un problème avec la charge de
+      // l'arc » ; « Cacher la Charge »).
+      const charge=/Armes de tir|Armes à feu/.test(String(weapon.domaine||""))?0:Number(weapon.bonus_charge_base);
       const block=Number(skill.bonus_blocage_base);
       return {
         kind:"weapon",

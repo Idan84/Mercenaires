@@ -40,6 +40,9 @@ near(lance.charge, 2.4);
 assert.equal(lance.counterCharge, true);
 assert.equal(lance.block, null);
 assert.equal(lance.stat, null);
+// Un tireur ne charge pas (Idan, 2026-12-22 : « Cacher la Charge ») : pas de charge sur la carte des armes de tir et à feu.
+for (const nom of ["Arc","Arbalète","Fronde","Sarbacane","Pistolet","Arquebuse","Tromblon","Canon à main"])
+  assert.equal(cards.card(item("weapon",nom,2,null)).charge, null, nom);
 
 // Bâtons (Idan, 2026-10-29) : un pourcentage de Puissance magique ou de Réserve de mana, selon le tier (5 / 10 / 15 / 20 ;
 // Idan, 2026-11-05), quelle que soit la qualité.

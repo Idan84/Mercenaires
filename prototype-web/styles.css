@@ -3712,6 +3712,6 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 #character-dialog:has([data-bloc="e-tiroir"]) .deal-offer small{display:none}
 #character-dialog:has([data-bloc="e-tiroir"]) .item-card{gap:7px}
 #character-dialog:has([data-bloc="e-tiroir"]) .item-card-art{height:124px;border:0;background:none}
-#character-dialog:has([data-bloc="e-tiroir"]) .item-card-art img{mix-blend-mode:screen;filter:drop-shadow(1px 3px 4px #160903)}
+#character-dialog:has([data-bloc="e-tiroir"]) .item-card-art img{filter:drop-shadow(1px 3px 4px #160903)}
 #character-dialog:has([data-bloc="e-tiroir"]) .item-card-row dt{color:#f3dec2}
 

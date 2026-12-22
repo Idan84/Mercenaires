@@ -32,6 +32,8 @@ node scripts/build-charte.js --site "$OUT/charte/site" >/dev/null
 node scripts/build-culture-folders.js "$OUT" >/dev/null
 # Le dossier des avatars des montures (media/Avatars_Montures/, Idan, 2026-12-22), avec son LISEZ-MOI.txt.
 node scripts/build-mount-avatar-folder.js "$OUT" >/dev/null
+# Le dossier des PNG d'équipement (media/Equipements_PNG/, Idan, 2026-12-22), avec son LISEZ-MOI.txt.
+node scripts/build-equipment-png-folder.js "$OUT" >/dev/null
 # L'inventaire des images, fichier par fichier, pour l'onglet Images de la Design Lab (scripts/build-images-index.js).
 node scripts/build-images-index.js "$OUT/data/images-fichiers.json" >/dev/null
 # L'atelier des tags de la Design Lab (design/atelier/, Idan, 2026-11-22) : la page, le moteur des tags et des recrues

@@ -15,11 +15,14 @@
 //    - taverne : le master dans assets-src/Taverne/ (un calque, ou une variante dans « Alternate … »), puis
 //      scripts/build-tavern.js (un calque trop grand ou ailleurs est ramené à la place de l'original) ;
 //    les autres familles, et un dépôt qui ne passe pas, restent « à voir » ;
-// 4. écrit le registre et un rapport (avant / après, vérifications) en PNG.
+// 4. écrit le registre et un rapport (avant / après, vérifications) en PNG, en pages de 30 au-delà.
+// Les PNG d'équipement qu'Idan dépose par FTP dans media/Equipements_PNG/ (2026-12-22, api/equipements-png.php) passent
+// par le même chemin : chacun est un dépôt « remplacer » de l'objet que son nom désigne.
 // Usage : node scripts/integrer-depots.js <rapport.png> [--essai]   (--essai : vérifie et fait le rapport, n'intègre rien)
 //         node scripts/integrer-depots.js --ecarter <id> [raison]   (un dépôt qu'on ne veut pas : il ne revient plus)
 // Nécessite Playwright (mesures, rapport), ImageMagick (build-equipment.js) et l'accès au site.
 const fs=require("fs");
+const crypto=require("crypto");
 const os=require("os");
 const path=require("path");
 const {execFileSync}=require("child_process");
@@ -28,6 +31,7 @@ const Tavern=require("./build-tavern.js");
 
 const ROOT=path.resolve(__dirname,"..");
 const SITE="https://bloodandwages.idanwizen.com";
+const PNG_API=SITE+"/api/equipements-png.php";
 const REGISTRE=path.join(ROOT,"assets-src","depots-integres.json");
 const WEB=path.join(ROOT,"prototype-web");
 // Les seuils des vérifications.
@@ -50,7 +54,7 @@ function enAttente(depots,reg){
   const faits=new Set(reg.rows.map(r=>r.id)),vus=new Set(),out=[],remplaces=[];
   for(const d of depots){ // les plus récents d'abord (depots.php, depot_reindexer)
     if(faits.has(d.id)) continue;
-    if(d.type==="remplacer"){
+    if(d.type==="remplacer"&&d.cible){
       if(vus.has(d.cible)){ remplaces.push(d); continue; }
       vus.add(d.cible);
     }
@@ -59,12 +63,32 @@ function enAttente(depots,reg){
   return {aTraiter:out,remplaces};
 }
 
+// Les PNG d'équipement déposés par FTP (Idan, 2026-12-22 : « Comment je fais pour remplacer rapidement tous les JPEG
+// d'équipement par des PNG ? ») : chacun devient un dépôt « remplacer » de l'objet que son nom désigne (build-equipment.js,
+// masterOut ; un sous-dossier de famille lève un doute). Son id suit le chemin, la taille et la date du fichier : un PNG
+// déjà intégré n'est repris que s'il change.
+function depotsPng(liste){
+  const base=liste?.base||"media/Equipements_PNG",cle=s=>Equipment.slug(s).replace(/s$/,"");
+  return (liste?.files||[]).map(f=>{
+    const parties=String(f.path).split("/"),nom=parties.at(-1),sous=parties.length>1?cle(parties[0]):null;
+    const familles=Equipment.families.filter(fa=>sous&&cle(fa.dir)===sous);
+    const sorties=[...new Set((familles.length?familles:Equipment.families).map(fa=>Equipment.masterOut(fa,nom)).filter(Boolean))];
+    const id="png-"+crypto.createHash("sha1").update(`${f.path}|${f.octets}|${f.date}`).digest("hex").slice(0,12);
+    const d={id,type:"remplacer",famille:"objets",fichier:`${base}/${f.path}`,date:f.date,png:f.path};
+    if(sorties.length===1) d.cible=`assets/equipment-large/${sorties[0]}.webp`;
+    else d.erreur=sorties.length?`Nom ambigu (${sorties.join(", ")}) : le ranger dans le sous-dossier de sa famille.`
+      :"Nom ou tier non reconnu : l'objet et son tier, comme « Hache_guerre_2.png ».";
+    return d;
+  });
+}
+
 // Où ranger le master d'un dépôt, selon sa famille et son image cible. {famille, master (chemin relatif à la racine),
 // supprimer (anciens masters), build} ou {erreur}.
 const COUCHES={fond:"BG_EMPTY",annonce:"Annonce",menu:"Menu",table1:"Table_1",table2:"Table_2",trappe:"Trappe",
   tavernier:"Tavernier","premier-plan":"Premier_plan"};
 const DOSSIERS_VARIANTES={tavernier:"Alternate tavernier",table1:"Alternate table 1",table2:"Alternate table 2"};
 function destination(d){
+  if(d.erreur) return {erreur:d.erreur};
   const ext=path.extname(d.fichier||"").toLowerCase()||".png",court=String(d.id).slice(-6);
   if(d.type==="reutiliser") return {erreur:"Donner un rôle à une image : pas encore automatique."};
   if(d.famille==="objets"){
@@ -204,7 +228,12 @@ async function main(){
   const rapport=args.find(a=>!a.startsWith("--")),essai=args.includes("--essai");
   if(!rapport) throw new Error("Usage : node scripts/integrer-depots.js <rapport.png> [--essai]");
   const index=JSON.parse(execFileSync("curl",["-sf","--max-time","60",SITE+"/media/depots/index.json?t="+Date.now()],{encoding:"utf8"}));
-  const reg=lireRegistre(),{aTraiter,remplaces}=enAttente(index.depots||[],reg);
+  let png={files:[]};
+  try{ png=JSON.parse(execFileSync("curl",["-sf","--max-time","60",PNG_API+"?t="+Date.now()],{encoding:"utf8"})); }
+  catch{ console.warn("PNG d'équipement : liste indisponible ("+PNG_API+")."); }
+  // Les dépôts et les PNG, du plus récent au plus ancien : d'un « remplacer » sur la même image, le plus récent compte.
+  const tous=[...(index.depots||[]),...depotsPng(png)].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+  const reg=lireRegistre(),{aTraiter,remplaces}=enAttente(tous,reg);
   const catalogue=JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference","images.json"),"utf8"));
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"depots-"));
   const {chromium}=require("playwright");
@@ -246,11 +275,18 @@ async function main(){
       le:new Date().toISOString().slice(0,10)});
     ecrireRegistre(reg);
   }
-  await faireRapport(page,fiches,remplaces,rapport,essai);
+  // Le rapport, ceux à voir d'abord, en pages de 30 (des centaines de PNG d'un coup) : rapport.png, ou rapport-1.png…
+  fiches.sort((a,b)=>b.verif.bloque-a.verif.bloque);
+  const PAGE=30,pages=Math.max(1,Math.ceil(fiches.length/PAGE)),rapports=[];
+  for(let i=0;i<pages;i++){
+    const out=pages===1?rapport:rapport.replace(/(\.png)?$/i,`-${i+1}.png`);
+    await faireRapport(page,fiches.slice(i*PAGE,(i+1)*PAGE),i===pages-1?remplaces:[],out,essai,pages>1?` — ${i+1} / ${pages}`:"",tmp);
+    rapports.push(out);
+  }
   await browser.close();
   const n=s=>fiches.filter(f=>s(f)).length;
   console.log(`${aTraiter.length} dépôt(s) en attente : ${essai?n(f=>!f.verif.bloque)+" bon(s) (essai : rien d'intégré)":n(f=>f.apres)+" intégré(s)"}, `
-    +`${n(f=>f.verif.bloque)} à voir ; ${remplaces.length} remplacé(s) par un plus récent. Rapport : ${rapport}`);
+    +`${n(f=>f.verif.bloque)} à voir ; ${remplaces.length} remplacé(s) par un plus récent. Rapport : ${rapports.join(", ")}`);
 }
 
 // Le catalogue des images (data/reference/images.json) après intégration : le nombre de fichiers des familles touchées
@@ -285,7 +321,7 @@ function resultat(f){
 }
 
 // Le rapport : une ligne par dépôt (avant, le dépôt, après dans le jeu, les vérifications), en PNG.
-async function faireRapport(page,fiches,remplaces,out,essai){
+async function faireRapport(page,fiches,remplaces,out,essai,suite="",tmp=os.tmpdir()){
   const html=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const uri=f=>f&&fs.existsSync(f)?`data:image/${/\.png$/i.test(f)?"png":/\.webp$/i.test(f)?"webp":"jpeg"};base64,`+fs.readFileSync(f).toString("base64"):"";
   const fond=uri(path.join(WEB,"assets","taverne","fond.webp"));
@@ -294,9 +330,16 @@ async function faireRapport(page,fiches,remplaces,out,essai){
     if(quoi?.box&&fond) return `<div class="scene"><img src="${fond}" class="fond"><img src="${uri(f)}" style="left:${quoi.box[0]/13.76}%;top:${quoi.box[1]/7.68}%;width:${quoi.box[2]/13.76}%;height:${quoi.box[3]/7.68}%"></div>`;
     return `<div class="img"><img src="${uri(f)}"></div>`;
   };
-  const lignes=fiches.map(f=>`<section class="${f.verif.bloque?"voir":"bon"}"><h2>${html(f.d.cible.split("/").pop())} · ${html(f.d.type)}`
-    +` <small>${html(f.d.famille)} · ${html(f.d.date?.slice(0,16).replace("T"," "))}</small><b>${f.verif.bloque?"À voir":f.apres?"Intégré":essai?"Bon":"—"}</b></h2>`
-    +`<div class="l"><figure>${vue(f.avant)}<figcaption>Dans le jeu</figcaption></figure><figure>${vue(f.local)}<figcaption>Ton dépôt</figcaption></figure>`
+  // Le dépôt en vignette de 600 px (transparence gardée) : une page de 30 PNG de 1600 px resterait légère.
+  const vignette=f=>{
+    if(!f||!fs.existsSync(f)) return f;
+    const v=path.join(tmp,"vignette-"+path.basename(f).replace(/\.[^.]+$/,"")+".png");
+    try{ execFileSync("convert",[f,"-resize","600x600>",v]);return v; }catch{ return f; }
+  };
+  const lignes=fiches.map(f=>`<section class="${f.verif.bloque?"voir":"bon"}"><h2>${html((f.d.cible||f.d.png||"").split("/").pop())} · ${html(f.d.type)}`
+    +` <small>${html(f.d.famille)} · ${html(f.d.date?.slice(0,16).replace("T"," "))}${f.d.png?` · PNG ${html(f.d.png)}`:""}</small>`
+    +`<b>${f.verif.bloque?"À voir":f.apres?"Intégré":essai?"Bon":"—"}</b></h2>`
+    +`<div class="l"><figure>${vue(f.avant)}<figcaption>Dans le jeu</figcaption></figure><figure>${vue(vignette(f.local))}<figcaption>Ton dépôt</figcaption></figure>`
     +`<figure>${vue(f.apres?.fichier,f.apres)}<figcaption>Après</figcaption></figure>`
     +`<ul>${f.verif.notes.map(n=>`<li class="${n.alerte?"alerte":""}">${html(n.texte)}</li>`).join("")}</ul></div></section>`).join("");
   const plus=remplaces.length?`<p class="note">${remplaces.length} dépôt(s) plus ancien(s) remplacé(s) par un plus récent sur la même image.</p>`:"";
@@ -308,10 +351,10 @@ async function faireRapport(page,fiches,remplaces,out,essai){
     figure{margin:0}figcaption{text-align:center;font-size:13px;color:#5a5249}.img,.vide,.scene{height:200px;border-radius:6px;overflow:hidden;background:#1d1915 repeating-conic-gradient(#2a241e 0 25%,#1d1915 0 50%) 0 0/16px 16px}
     .img img{width:100%;height:100%;object-fit:contain}.vide{display:grid;place-items:center;color:#aaa}.scene{position:relative;height:168px}.scene img{position:absolute}.scene .fond{inset:0;width:100%;height:100%}
     ul{margin:0;padding-left:18px}li.alerte{color:#b4471a;font-weight:600}.note{color:#5a5249}</style>
-    <h1>Dépôts de la Design Lab${essai?" (essai : rien d'intégré)":""}</h1>${lignes||"<p>Aucun dépôt en attente.</p>"}${plus}`);
+    <h1>Dépôts de la Design Lab${essai?" (essai : rien d'intégré)":""}${html(suite)}</h1>${lignes||"<p>Aucun dépôt en attente.</p>"}${plus}`);
   await page.waitForTimeout(400);
   await page.screenshot({path:out,fullPage:true});
 }
 
 if(require.main===module) main().catch(e=>{ console.error(e.message||e); process.exit(1); });
-module.exports={enAttente,destination,verifier,majCatalogue,SEUILS};
+module.exports={enAttente,depotsPng,destination,verifier,majCatalogue,SEUILS,PNG_API};

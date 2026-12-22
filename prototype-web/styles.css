@@ -631,22 +631,35 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 @keyframes mission-turn-in{from{opacity:.4;translate:-120vw 0}to{opacity:1;translate:0 0}}
 @keyframes mission-turn-out{from{opacity:1;translate:0 0}to{opacity:.4;translate:120vw 0}}
 @media (prefers-reduced-motion:reduce){.mission-turn-pop.is-in,.mission-turn-pop.is-out{animation:none}.mission-turn-pop.is-out{opacity:0}}
-/* Sa page : « Tour de … » en titre, la fente, ses PV et son mana, son arme et son mouvement, ses états. */
-.hc-page.mission-turn-page{align-content:center;justify-items:stretch;gap:14px;text-align:center}
-.mission-turn-title{margin:0;font:700 30px/1.15 var(--police-titre);letter-spacing:.06em;text-transform:uppercase;color:var(--encre);text-wrap:balance}
-.mission-turn-pop.enemy .mission-turn-title{color:#7a2414}
-.mission-turn-page .hc-fente--h{justify-self:stretch;margin:0 24px}
-.mission-turn-page .mission-meter{height:20px;margin:0 24px}
-.mission-turn-page .mission-meter em{font-size:13px}
-.mission-turn-line{margin:0;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
-.mission-turn-tags{margin:0;font:italic 600 17px/1.2 var(--police-texte);color:#7a2414}
-/* Sans fiche pop-up (une bête) : son portrait rond et la même page. */
-.mission-turn-plain{display:flex;align-items:stretch;gap:0;width:640px;height:260px;border:1px solid #8a6a40;border-radius:12px;overflow:hidden;background:#15100c}
-.mission-turn-plain-portrait{flex:none;display:grid;place-items:center;width:240px}
+/* La carte d'activation garde les durées du combat. Le nom est déjà dans le bandeau. */
+.hover-card .hc-page.mission-turn-page{padding:16px 38px 46px;gap:12px}
+.mission-turn-hc .mission-turn-title{display:none}
+.mission-turn-gauge{display:grid;grid-template-columns:1fr auto;align-items:baseline;color:#351c0f;padding:0 6px}
+.mission-turn-gauge>strong{font:700 27px/1.1 var(--police-texte)}
+.mission-turn-gauge .mission-meter{grid-column:1/-1;margin-top:3px;height:16px;border:1px solid #7e4c19;border-radius:4px;
+  background:#342218;box-shadow:0 1px 2px #44210861,inset 0 0 3px #1e0f08}
+.mission-turn-gauge .mission-meter b{box-shadow:inset 0 1px 4px #221604aa,inset -1px 0 #fff6cf}
+.mission-turn-kit{grid-template-columns:minmax(0,1fr) 137px;min-height:70px;padding:8px 11px}
+.mission-turn-weapon{display:flex;align-items:center;gap:6px;min-width:0}
+.mission-turn-weapon .hc-item-art{width:47px;height:47px}
+.mission-turn-weapon .hc-weapon-name{text-align:left;padding:0 5px;font-size:22px;height:48px}
+.mission-turn-kit .mission-turn-move{color:#f6d797;text-align:center}
+.mission-turn-move b{display:block;color:#ffefcf;font:700 28px/1 var(--police-texte)}
+.mission-turn-page .mission-turn-tags{font-size:18px;color:#7a1f1c}
+.mission-turn-pop.player .mission-turn-tags.is-ready{color:#204925}
+.mission-turn-plain{display:flex;align-items:stretch;width:640px;min-height:260px;border:3px double #cda45e;border-radius:10px;overflow:hidden;background:#15100c}
+.mission-turn-plain-portrait{flex:none;display:grid;place-items:center;width:224px;border-right:3px double #cda45e;background:linear-gradient(#240d03a6,#140804e6),url("assets/fiche/competences/cuir.webp") center/cover}
 .mission-turn-plain-portrait > *{width:190px;height:190px;border-radius:50%;overflow:hidden}
-.mission-turn-plain .hc-page{position:relative;inset:auto;flex:1}
-/* L'ennemi caché : un point d'interrogation à la place du portrait, rien d'autre. */
-.mission-turn-plain-portrait b{display:grid;place-items:center;width:190px;height:190px;border:3px solid #d4523c;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2a1d14,#0b0806);color:#c9a45c;font:700 110px/1 var(--police-titre);text-shadow:0 2px 6px #000}
+.mission-turn-plain .hc-page{position:relative;inset:auto;flex:1;gap:6px;padding:15px}
+.mission-turn-plain .mission-turn-title{margin:0;color:#741f19;text-align:center;font:700 26px/1.08 var(--police-texte,"EB Garamond",Georgia,serif);text-wrap:balance}
+.mission-turn-plain .mission-turn-kit{grid-template-columns:minmax(0,1fr) 115px}
+.mission-turn-plain--hidden .mission-turn-title{font-size:36px}
+.mission-turn-plain-portrait b{display:grid;place-items:center;background:url("assets/kit/cadres/anneau.webp") center/cover,radial-gradient(#493322,#100907);color:#f6d797;font:italic 600 100px/1 var(--police-texte,"EB Garamond",Georgia,serif)}
+
+.mission-turn-plain--hidden .mission-turn-title{max-width:240px;justify-self:center}
+.mission-turn-plain--hidden .mission-turn-title::first-line{color:#432a1a;font:italic 500 30px/1.28 var(--police-texte)}
+.mission-turn-plain--hidden .mission-turn-title::before,.mission-turn-plain--hidden .mission-turn-title::after{content:"";display:block;width:208px;height:12px;margin:14px auto;
+  background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat,linear-gradient(90deg,transparent,#bc934d,transparent) center/100% 1px no-repeat}
 /* Le grand message de phase (Idan, 2026-12-04 : « un gros message au centre qui disparaît : phase de placement ») : il
    grossit un peu en apparaissant, reste, puis s'efface ; il ne bloque pas les clics. */
 .mission-phase-banner{position:absolute;z-index:23;left:50%;top:50%;margin:0;padding:18px 54px;border-block:2px solid rgba(240,192,80,.7);background:linear-gradient(90deg,transparent,rgba(12,9,6,.82) 18%,rgba(12,9,6,.82) 82%,transparent);color:#f0d395;font:700 46px/1.1 "Cinzel",Georgia,serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;white-space:nowrap;text-shadow:0 2px 8px #000;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.92)}
@@ -3140,37 +3153,48 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .hover-card--keeper .hc-keeper{gap:9px;padding-left:28px;padding-right:calc(28px + 24px)}
 .hc-keeper p{margin:0;font:400 16px/1.38 var(--police-texte);color:var(--encre);text-align:justify;hyphens:auto}
 .hover-card--keeper .hc-portrait .avatar-frame img{object-position:50% 50%}
-/* Sous le cartouche, deux colonnes (Idan, 2026-11-16) : à gauche les origines, à droite la réputation, l'affinité et la
-   prime de mission (« Prime » : « ça va nous permettre de gagner de la place à gauche ») ; entre les deux, une fente dans
-   le parchemin, plus épaisse au milieu qu'aux extrémités, fine, marron parchemin foncé (la couleur des filets), centrée
-   dans l'axe de la couronne dessous (« il faut que la fente… soit centrée »). */
-.hc-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:12px}
-.hc-fente{display:block;align-self:stretch;width:3px;margin:2px 0;background:#8a6a40;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-/* La même fente, couchée, sous les tags et sous l'équipement (Idan, 2026-11-16 : « séparateur horizontal (parchemin
-   fendu) ») ; de l'air au-dessus et au-dessous (« Il faut de la marge avant et après le bloc armes »). */
-.hc-fente--h{align-self:auto;width:auto;height:3px;margin:6px 2px}
-.hc-origins{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px}
-/* Zone 2, les origines (Idan, 2026-11-15) : les deux ou trois pictos (peuple, culture, ascendance) centrés, alignés, à la
-   même taille, ombrés ; dessous, une seule phrase (« Nain des montagnes au sang de dragon »), en gras, dans la couleur de
-   la culture (culture-colors.json), avec une légère ombre. */
-.hc-emblems{display:flex;justify-content:center;align-items:center;gap:12px}
+/* En bref en format compact. Les origines restent avec l'avatar, y compris en entretien. */
+.hc-origins,.hc-event{position:absolute;inset:auto 0 0;padding:62px 24px 20px;text-align:center;color:#ffefcf;
+  background:linear-gradient(transparent,rgba(13,9,7,.88) 39%,#100c0a 85%);text-shadow:0 2px 4px #000}
+.hc-origins{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:7px;min-height:110px;box-sizing:content-box}
+.hc-emblems{display:flex;align-items:center;justify-content:center;gap:9px}
 .hc-emblem{display:block;line-height:0}
-.hc-emblem .picto{display:block;width:48px;height:48px;margin:0;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(36,24,12,.55))}
-.hc-origin{margin:0;max-width:100%;text-align:center;text-wrap:balance;font:700 20px/1.15 var(--police-texte);color:var(--hc-culture,var(--encre));text-shadow:0 1px 1.5px rgba(40,22,8,.3)}
-.hc-stats{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px 10px}
-.hc-stat{display:contents}
-.hc-stat>:not(.hc-label){justify-self:start}
-.hc-bonus{display:inline-flex;align-items:center;gap:6px}
-.hc-label{font:600 16px/1 var(--police-texte);color:#3b2a1b}
-.hc-stats .rep-stars{font-size:20px;gap:0}
-.hc-stats .rep-star:not(.rep-star--empty){filter:drop-shadow(0 1px 0 rgba(70,42,18,.55)) drop-shadow(0 0 1px rgba(0,0,0,.55))}
-/* Les cœurs de l'affinité, à facettes comme les étoiles (Idan, 2026-11-16 : « un style commun ») : pleins en rubis,
-   vides en gris transparent ; la même ombre que les étoiles. */
+.hc-emblem .picto{display:block;width:52px;height:52px;margin:0;object-fit:contain;filter:drop-shadow(0 2px 4px #070403)}
+.hc-origin{margin:0;max-width:100%;text-wrap:balance;font:700 22px/1.04 var(--police-texte);color:#ffefcf}
+.hc-origin::before,.hc-event::after,.hc-welcome .hc-fente--h{content:"";display:block;width:188px;height:11px;margin:0 auto 6px;
+  background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat,linear-gradient(90deg,transparent,#bc934d,transparent) center/100% 1px no-repeat}
+.hc-event{font:700 27px/1.08 var(--police-titre);color:#f6d797;padding:60px 40px 12px}
+.hc-event::after{margin:8px auto 0}
+.hover-card--left .hc-event,.mission-turn-pop.enemy .hc-event{color:#ffbfa9}
+
+.hc-page.hc-profile,.hc-page.hc-welcome,.hc-page.mission-turn-page{
+  background:linear-gradient(#fff5df2a,#fffaed73,#fff1d84f,#d3a05422),url("assets/fiche/magie/folio.webp") center/126% 139%,#eadcbc;
+  background-blend-mode:normal;grid-template-columns:minmax(0,1fr);align-content:center}
+.hover-card .hc-page.hc-profile{padding:21px 30px 44px;gap:18px}
+.hover-card .hc-page.hc-profile.hc-dense{gap:8px}
+.hover-card .hc-page.hc-profile.hc-no-foot{gap:32px}
+.hc-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center}
+.hc-stat{display:grid;min-width:0;justify-items:center;align-content:center;gap:6px;grid-template-rows:auto 27px;align-items:center}
+.hc-stat+.hc-stat,.hc-kit-item+.hc-kit-item,.hc-foot.is-2>.hc-mount,.mission-turn-move{
+  border-inline-start:1px solid #91653170}
+.hc-label,.hc-heading,.mission-turn-gauge>span:first-child,.mission-turn-move{
+  font:700 16px/1.15 var(--police-titre);color:#741f19}
+.hc-stats .rep-stars{font-size:21px;gap:0}
+.hc-stats .rep-star:not(.rep-star--empty){filter:drop-shadow(0 1px 1px #462a1299)}
 .hc-hearts{display:inline-flex;gap:1px}
 .hc-heart{display:block;flex:none;width:14px;height:14px;background:url("assets/ui/coeurs/vide.svg") center/contain no-repeat}
-.hc-heart.is-full{background-image:url("assets/ui/coeurs/plein.svg");filter:drop-shadow(0 1px 0 rgba(70,42,18,.55)) drop-shadow(0 0 1px rgba(0,0,0,.55))}
-.hc-bonus img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(60,40,20,.45))}
-.hc-bonus b{font:700 18px/1 var(--police-texte);color:var(--encre)}
+.hc-heart.is-full{background-image:url("assets/ui/coeurs/plein.svg");filter:drop-shadow(0 1px 1px #462a1299)}
+.hc-bonus{display:flex;align-items:center;gap:5px;max-width:100%;white-space:nowrap}
+.hc-bonus img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 1px #48260755)}
+.hc-bonus b{font:700 22px/1 var(--police-texte);min-width:0;color:var(--encre)}
+.hc-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;font-size:18px;text-align:center;text-wrap:balance}
+.hc-heading::before,.hc-heading::after{content:"";flex:1;height:7px;background:linear-gradient(90deg,transparent,#ad7b41) left center/100% 1px no-repeat,radial-gradient(circle,#95602a 2px,transparent 3px) right center/6px 6px no-repeat}
+.hc-heading::after{transform:scaleX(-1)}
+.hc-points{display:grid;gap:9px}
+.hc-profile.hc-dense .hc-points{gap:6px}
+.hc-profile .hc-tags{row-gap:6px;max-width:100%}
+.hc-origin em{display:block;color:#ecd1a3;font:italic 500 21px/1.03 var(--police-texte)}
+.hc-affinity-word{font:700 20px/1 var(--police-texte);max-width:100%;text-align:center}
 /* Le pop-up de bienvenue après la signature (Idan, 2026-11-26 : « un pop up apparaît avec son portrait carré sur la partie
    gauche. À droite, la bande du haut de la fiche au survol et en dessous dans une case de la fiche : Prénom fait maintenant
    partie de votre compagnie. On remet les icônes et les montants pour salaire et prime de mission. En dessous 3 boutons
@@ -3210,12 +3234,12 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .hover-card.hover-card--atelier .hc-page{padding:calc(var(--hc-h) * 60 / 1130);gap:5px}
 .hover-card--popup .hc-cadre-atelier{left:calc(100% * -60 / 1886);top:calc(100% * -60 / 818);width:calc(100% * 2006 / 1886);height:calc(100% * 938 / 818)}
 /* La bienvenue : son contenu centré dans la page. */
-.hover-card--popup .hc-welcome{align-content:center;justify-items:center;gap:10px;text-align:center}
+
 /* Le départ, quand un candidat renverse la table (Idan, 2026-11-26 : « une idée graphique pour que ça soit sympa
    (certainement en mode pop up pour forcer à quitter...) » ; idée 1) : sa fiche pop-up tombée de travers, penchée de 6°,
-   arrivée d'une petite chute et d'une secousse ; son portrait passé en gris. Sans animation si le joueur les a coupées. */
+   arrivée d'une petite chute et d'une secousse ; le portrait sous la croix rouge. Sans animation si le joueur les a coupées. */
 .hover-card--left{rotate:-6deg;animation:table-renversee .6s cubic-bezier(.3,.7,.4,1) both}
-.hover-card--left .hc-portrait .avatar-frame img{filter:grayscale(1) brightness(.9)}
+
 @keyframes table-renversee{0%{opacity:0;translate:0 -60px;rotate:5deg}45%{opacity:1;translate:0 8px;rotate:-9deg}65%{translate:0 -3px;rotate:-4.5deg}82%{translate:0 1px;rotate:-6.6deg}100%{translate:0 0;rotate:-6deg}}
 @media (prefers-reduced-motion:reduce){.hover-card--left{animation:none}}
 /* La croix rouge au feutre sur son portrait (Idan, 2026-11-26) : posée sur tout le portrait, l'encre un peu transparente
@@ -3227,80 +3251,84 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 @media (prefers-reduced-motion:reduce){.hc-croix path{animation:none;stroke-dashoffset:0}}
 /* Sa réplique, entre guillemets ; puis la phrase d'accueil, comme la phrase d'origine (couleur de sa culture) ; la fente ;
    le salaire et la prime côte à côte, séparés d'une fente. */
-.hc-welcome-line{margin:0;max-width:100%;text-wrap:balance;font:italic 500 18px/1.3 var(--police-texte);color:var(--encre-2)}
-.hc-welcome-join{margin:0;max-width:100%;text-wrap:balance;font:700 21px/1.2 var(--police-texte);color:var(--hc-culture,var(--encre));text-shadow:0 1px 1.5px rgba(40,22,8,.3)}
-.hc-welcome .hc-fente--h{justify-self:stretch;margin:2px 24px}
-.hc-welcome-pay{display:flex;align-items:center;justify-content:center;gap:24px}
-.hc-welcome-pay .hc-stat{display:inline-flex;align-items:center;gap:10px}
-.hc-welcome-pay .hc-fente{height:30px;margin:0}
-/* Sous la tête de la page, avant les tags : la couronne et ses rinceaux, dans la couleur de la culture (Idan, 2026-11-16 :
-   « Dans la couleur de la culture, on pose ça pour séparer avant les tags » ; planche d'Idan, tracée par
-   scripts/build-hover-separators.sh), avec l'ombre de la phrase d'origine. */
-.hc-sep{display:block;justify-self:center;width:146px;height:34px;margin:8px 0 5px;background:var(--hc-culture,var(--encre));-webkit-mask:url("assets/fiche/separateurs/couronne.svg") center/contain no-repeat;mask:url("assets/fiche/separateurs/couronne.svg") center/contain no-repeat;filter:drop-shadow(0 1px 1.5px rgba(40,22,8,.3))}
+.hover-card .hc-page.hc-welcome{padding:18px 34px 46px;gap:12px;justify-items:center;text-align:center}
+.hc-welcome-line,.hc-welcome-join{margin:0;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
+.hc-welcome-line{font:italic 500 26px/1.1 var(--police-texte);color:var(--encre-2)}
+.hc-welcome-join{font:700 28px/1.05 var(--police-texte);color:#741f19}
+.hc-welcome .hc-fente--h{margin:0}
+.hc-welcome-pay{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));height:83px}
+.hc-welcome-pay .hc-label{color:#f6d797}
+.hc-welcome-pay .hc-stat{grid-template-rows:auto 31px}
+.hc-welcome-pay .hc-bonus b{font-size:30px;color:#ffefcf}
+.hc-welcome-pay .hc-bonus img{width:34px;height:34px}
+.hc-leather .hc-stat+.hc-stat,.hc-kit-item+.hc-kit-item,.mission-turn-move{border-color:#d6ad7059}
 /* Les tags : au plus huit, deux rangées de quatre au plus, centrées, la seconde décalée d'une demi-plaque si elle est plus
    courte (hoverTagPlates : chaque plaque prend 2 colonnes sur 8) ; quatre plaques de 106 px et leurs trois écarts. */
 .hc-tags{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 12px;width:460px;justify-self:center;margin:0;padding:0;list-style:none}
-/* Les plaques (Idan, 2026-11-29 : les tags de Chatty, « le gras, les alignements, les ombrages ») : celles de la fiche
-   mercenaire à l'échelle 1920 (la moitié de ses 212 × 90 px), pour que les tags aient la même taille partout. Une carte
-   de parchemin clair, plate, au liseré fin et à l'ombre légère ; à gauche une bande de la couleur de son type
-   (data/reference/tag-types.json : CAC et Tank bleu, tir vert, magie violet, soin doré, autre brun) ; le nom en gras dans le ton foncé du type, en une ou deux lignes coupées par la page (tagNameLines, hover-card-ui.js) et
-   alignées à gauche, le bloc centré dans la plaque. « +N autres points forts » (en dernier recours, à partir de 9 tags) : la
-   plaque brune, moins grasse ; au survol, un petit parchemin avec les tags qu'elle cache, dans leur forme normale (« pour
-   qu'on comprenne bien »), deux par rangée, centré sur les tags (elle est toujours la huitième, la dernière des quatre de la
-   rangée du bas : son bord gauche est à 354 px, le milieu des tags à 230 px), pour rester dans la page. */
-.hc-tag{--vif:#6b4426;--fonce:#2a1d12;position:relative;display:flex;align-items:center;justify-content:center;height:45px;box-sizing:border-box;padding:2.5px 3px 3.5px 14px;border:1px solid #a9875c;border-radius:8px;background:linear-gradient(180deg,#f7e6ca 0%,#f1dcbd 100%);box-shadow:0 1.5px 2px rgba(70,45,20,.26),0 .5px .5px rgba(70,45,20,.22);text-align:left;font:700 15px/1.05 var(--police-texte);color:var(--fonce);-webkit-text-stroke:.25px currentColor}
-.hc-tag-nom{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;overflow:hidden}
-.hc-tag-nom>span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.hc-tag-barre{position:absolute;left:1px;top:5px;bottom:5px;width:7px;border-radius:1.5px;background:linear-gradient(90deg,color-mix(in srgb,var(--vif) 80%,#000) 0%,var(--vif) 28%,var(--vif) 72%,color-mix(in srgb,var(--vif) 82%,#000) 100%)}
-.hc-tag--cac{--vif:#2f6fc0;--fonce:#1c2f52}
-.hc-tag--tir{--vif:#2c6f2c;--fonce:#1d3a1a}
-.hc-tag--magie{--vif:#5b2a9e;--fonce:#33195c}
-.hc-tag--soin{--vif:#c8922f;--fonce:#6e4512}
-.hc-tag--autre{--vif:#6b4426;--fonce:#2a1d12}
+/* La même planche de blasons que « Points forts » en 106 × 45 sur la fiche
+   au survol, les candidats et la pop-up. Le type vient de tag-types.json. */
+.hc-tag{--blason:0%;--fonce:#371d10;position:relative;display:flex;align-items:center;justify-content:center;height:45px;box-sizing:border-box;padding:2px 3px 2px 25px;border:1px solid #a37840;border-radius:5px;background:linear-gradient(#fff4d8,#f6e5c4,#e6c997);box-shadow:inset 0 0 0 1.5px #ffeecc,0 2px 2.5px #60330e50;text-align:center;font:700 15px/1.02 var(--police-texte);color:var(--fonce)}
+.hc-tag:hover{background:linear-gradient(#fffbd9,#ffe8b5,#ffdaa0);border-color:#915214}
+.hc-tag-nom{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.hc-tag-nom>span{white-space:nowrap}
+.hc-tag-barre{position:absolute;left:1px;top:50%;width:24px;height:34px;transform:translateY(-50%);background:url("assets/fiche/bref/blasons.webp") var(--blason) center/500% 100% no-repeat}
+.hc-tag--cac{--blason:25%;--fonce:#1c2f52}
+.hc-tag--tir{--blason:50%;--fonce:#1d3a1a}
+.hc-tag--magie{--blason:75%;--fonce:#33195c}
+.hc-tag--soin{--blason:100%;--fonce:#6e4512}
+.hc-tag.is-more>.hc-tag-barre{background:none;line-height:30px}
+.hc-tag.is-more>.hc-tag-barre::before{content:"…"}
+.hc-tag.hc-tag--unknown{padding-left:3px}
+.hc-tag--unknown>.hc-tag-barre{display:none}
 .hc-tag.is-more{font-weight:600;cursor:help}
-.hc-tag-autres{display:none;position:absolute;left:-124px;bottom:calc(100% + 6px);translate:-50% 0;z-index:5;width:max-content;max-width:282px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:14px 12px;
+.hc-tag-autres{display:none;position:absolute;right:-15px;top:100%;transform-origin:top right;z-index:5;width:max-content;box-sizing:border-box;max-width:496px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:6px;
   border:23px solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / 23px / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
 .hc-tag.is-more:hover>.hc-tag-autres{display:flex}
 .hc-tag-autres>.hc-tag{flex:0 0 106px;width:106px;font-weight:700}
 /* La bulle d'un tag (Idan, 2026-12-20 : « ni la mise en page, ni le texte : on avait prévu un texte sauvé dans l'atelier des
    tags ») : comme sur la fiche complète, sombre au filet d'or, son nom puis sa note de l'atelier ; pour un candidat, d'où on
-   le tient, en petit ; au-dessus de la plaque, calée sur le bord de la fiche dans les colonnes du bord. */
+   le tient, en petit ; sous la plaque, calée sur le bord de la fiche dans les colonnes du bord. */
 .hc-tag.has-bulle{cursor:help}
-.hc-tag-bulle{display:none;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:6;width:max-content;max-width:270px;
+.hc-tag-bulle{display:none;position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);z-index:6;width:max-content;max-width:340px;
   padding:9px 12px;border:1px solid #b38c48;border-radius:5px;background:#2c1f14;box-shadow:0 5px 12px rgba(0,0,0,.5);
-  font:500 15px/1.35 var(--police-texte);color:#efe1c2;text-align:left;white-space:normal;-webkit-text-stroke:0}
-.hc-tag-bulle b{display:block;margin-bottom:3px;font:700 12px/1.25 var(--police-titre);letter-spacing:.08em;text-transform:uppercase;color:#f0d395}
-.hc-tag-bulle small{display:block;margin-top:5px;font:italic 500 13px/1.3 var(--police-texte);color:#cbb58c}
+  font:500 17px/1.18 var(--police-texte);color:#efe1c2;text-align:center;white-space:normal;-webkit-text-stroke:0}
+.hc-tag-bulle b{display:block;margin-bottom:3px;font:700 21px/1.15 var(--police-texte);color:#f0d395}
+.hc-tag-bulle small{display:block;margin-top:6px;border-top:1px solid #b38c4866;padding-top:5px;font:italic 500 17px/1.15 var(--police-texte);color:#f6d797}
 .hc-tag.bulle-g>.hc-tag-bulle{left:0;transform:none}
 .hc-tag.bulle-d>.hc-tag-bulle{left:auto;right:0;transform:none}
 .hc-tag.has-bulle:hover>.hc-tag-bulle{display:block}
-/* L'équipement en trois colonnes égales (Idan, 2026-11-16) : les armes du set 1, celles du set 2, l'armure ; les noms seuls
-   (sans « Set 1 », « Set 2 » ni « Armure »), sur la même ligne. Entre les colonnes, et entre les écoles de magie, la fente
-   du parchemin (Idan : « Oui »). */
-.hc-kit{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
-.hc-kit-item{display:grid;align-content:end;gap:2px;padding:0 8px;text-align:center}
-.hc-kit-item{position:relative}
-.hc-kit-item+.hc-kit-item::before,.hc-school+.hc-school::before{content:"";position:absolute;left:-1.5px;top:-4px;bottom:-4px;width:3px;background:#8a6a40;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.hc-kit-item i{font:italic 500 17px/1.15 var(--police-texte);color:var(--encre)}
-/* Dessous, deux colonnes (Idan, 2026-11-16) : les écoles de magie à gauche, la monture à droite, la fente entre les deux dans
-   l'axe de celle du haut (même grille que .hc-head) ; seule, l'une ou l'autre se centre. La monture : son portrait seul (un
-   cadre à son espèce tant qu'il n'existe pas), sans son nom, en 72 px (Idan, 2026-11-16 : « réduire un peu l'avatar
-   monture, virer le nom de la monture »). */
-.hc-foot{display:grid;justify-items:center}
-.hc-foot.is-2{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:12px}
-.hc-steed-portrait{display:grid;place-items:center;width:72px;height:72px;margin:0;box-sizing:border-box;border:2px solid #8a6a40;background:rgba(93,68,41,.12);box-shadow:inset 0 0 10px rgba(93,68,41,.3)}
-.hc-steed-portrait>span{padding:0 4px;font:italic 500 14px/1.1 var(--police-texte);text-align:center;color:var(--encre-2)}
-/* Les écoles : les pictos d’Idan (assets/pictos/ecole-<slug>.webp), seuls, sans plaque ni nom (« Retire le école de
-   magie » ; « Pictos seuls en 48 px avec la possibilité de les rétrécir pour tout rentrer ») : 48 px chacun, sur une
-   ligne, ou deux à côté de la monture (hoverSchoolRows : « Deux lignes ») ; --n pictos sur la plus longue ; s'ils ne
-   tiennent pas dans la largeur, ils rétrécissent tous d'autant. Chaque ligne centrée ; la fente au milieu de l'écart. */
-.hc-magic{display:grid;justify-items:center;width:100%}
-.hc-schools{--ecart:10px;display:grid;row-gap:10px;width:100%}
-.hc-schools-row{display:flex;justify-content:center;gap:var(--ecart)}
-.hc-school{position:relative;flex:0 0 min(var(--hc-school,48px),calc((100% - (var(--n,1) - 1) * var(--ecart)) / var(--n,1)));display:grid;place-items:center;min-width:0}
-.hc-school+.hc-school::before{left:calc(var(--ecart) / -2 - 1.5px)}
-.hc-school .picto{width:100%;height:auto;aspect-ratio:1;margin:0;filter:drop-shadow(0 3px 3px rgba(60,40,20,.45))}
-
+/* Le cuir et le filet sont communs aux armes, à la solde et au tour actif. */
+.hc-leather{--hc-tone:var(--hc-culture,#674735);position:relative;display:grid;align-items:center;
+  color:#fff1d3;box-sizing:border-box;border:3px double #cda45e;border-radius:10px;
+  background:linear-gradient(#1208048c,#10090877,#140706ad),url("assets/fiche/competences/cuir.webp") 50% 20%/130% 330%,var(--hc-tone);
+  background-blend-mode:normal,multiply,normal;box-shadow:0 0 0 1px #512608,0 3px 6px #441c0966,inset 0 0 14px #120604}
+.hc-leather::before{content:"";position:absolute;inset:4px;pointer-events:none;border:1px solid #d5ab674d;border-radius:5px}
+.hc-kit{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;height:115px;padding:8px}
+.hc-kit-item{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:3px;height:88px;padding:0 5px}
+.hc-items{display:flex;gap:3px}
+.hc-item-art,.hc-mystery{isolation:isolate;position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;background:radial-gradient(#483326,#160e09 70%);box-shadow:0 2px 4px #0009}
+.hc-item-art>*{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;pointer-events:none}
+.hc-item-art .hc-item-frame{mix-blend-mode:screen;inset:0;width:100%;height:100%}
+.hc-item-art.hc-loaded svg{display:none}
+.hc-mystery{border:1px solid #b18f58;border-radius:5px;color:#edcf8f;font:italic 600 36px/1 var(--police-texte)}
+.hc-kit-item i,.hc-weapon-name{display:grid;align-content:center;text-align:center;font:700 17.5px/1.02 var(--police-texte);
+  width:100%;height:35px;text-wrap:balance;min-width:0}
+.hc-mystery+i{font-style:italic;font-weight:500}
+.hc-foot{display:grid;justify-items:center;align-items:start}
+.hc-foot.is-2{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.hc-magic,.hc-mount{width:100%;box-sizing:border-box;display:grid;justify-items:center;gap:5px}
+.hc-foot .hc-heading{width:89%;font-size:16px}
+.hc-foot.is-2 .hc-magic{padding-right:10px}
+.hc-steed-portrait{position:relative;display:grid;place-items:center;width:72px;height:72px;margin:0;background:#372718;
+  border-radius:50%;box-shadow:0 2px 5px #562f145e}
+.hc-steed-portrait>span{display:block;width:80%;max-height:46px;font:italic 500 15px/1.1 var(--police-texte);text-align:center;color:#ffedc5}
+.hc-steed-portrait img{position:absolute;width:96%;height:96%;border-radius:50%;object-fit:cover}
+.hc-steed-portrait::after{content:"";position:absolute;inset:-1px;background:url("assets/kit/cadres/anneau.webp") center/contain no-repeat}
+.hc-dense .hc-steed-portrait{width:61px;height:61px}
+.hc-schools{--ecart:5px;--hc-school:54px;width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;gap:var(--ecart)}
+.hc-school{position:relative;flex:0 0 min(var(--hc-school,48px),calc((100% - (var(--n,1) - 1) * var(--ecart)) / var(--n,1)));display:grid;place-items:center}
+.hc-school .picto{width:100%;height:auto;aspect-ratio:1;object-fit:contain;margin:0;filter:drop-shadow(0 2px 2px #3c281445)}
+.hc-magic>.hc-unknown{line-height:52px}
 /* Le choix de l'escouade, d'après la maquette de Chatty (Idan, 2026-11-15 : « Oui, vas-y avec la maquette de Chatty ») :
    sur le panneau des missions assombri, la mission en grand ; à gauche, les mercenaires au camp sur le parchemin de la
    création ; à droite, l'escouade dans un panneau de cuir sombre aux coins de bronze ; le retour en bas à gauche. Pensé
@@ -3650,6 +3678,8 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .fc-vue{position:absolute}
 .fc-sous-cadre{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .fc-fond,.fc-avatar,.fc-bloc{position:absolute}
+/* Même papier sous les blasons et le résumé. Les autres onglets gardent leur fond. */
+.fc-papier.fc-folio{background:linear-gradient(#fff5df2a,#fffaed73,#fff1d84f,#d3a05422),url("assets/fiche/magie/folio.webp") center/126% 139%,#eadcbc}
 .fc-carte{background:#2a2019}
 /* Le papier de la fiche au survol, à gauche et au centre (Idan, 2026-11-28 : « c'est papier mâché comme au centre »). */
 .fc-papier{background:linear-gradient(rgba(239,226,197,.82),rgba(239,226,197,.82)),url("assets/taverne/papier-froisse.webp") center/320px,#eadcbc;

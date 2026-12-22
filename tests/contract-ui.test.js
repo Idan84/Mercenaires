@@ -504,9 +504,9 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.doesNotMatch(svg, /(?:fill|stroke)="(?!#000"|none")/, file + " : monochrome");
   }
   const css = choiceCss;
-  assert.match(hoverSrc, /<section class="hc-origins" aria-label="Origines"><div class="hc-emblems">\$\{emblems\}<\/div><p class="hc-origin">\$\{esc\(d\.origin\)\}<\/p><\/section>/);
+  assert.match(hoverSrc, /<section class="hc-origins" aria-label="Origines"><div class="hc-emblems">/);
   assert.match(css, /\.hc-emblem \.picto\{[^}]*filter:drop-shadow/);
-  assert.match(css, /\.hc-origin\{[^}]*font:700 [^}]*color:var\(--hc-culture,var\(--encre\)\);text-shadow:/);
+  assert.match(css, /\.hc-origin\{[^}]*font:700 [^}]*color:#ffefcf/);
   // Le nom (en gras) et le titre : en réserve du parchemin, remplis de sa texture, une légère ombre portée ; le titre plus grand.
   assert.match(css, /--hc-encre-titre:linear-gradient\([^;]*url\("assets\/creation\/parchemin\.webp"\)[^;]*var\(--hc-parchemin\);/);
   // Le nom en grand : les noms de 20 caractères tiennent ; au-delà, il rapetisse d'autant (20 / longueur).
@@ -523,22 +523,14 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
   assert.match(css, /\.hc-portrait\{position:absolute;left:1\.2%;top:1\.5%;width:34%;height:97%;/);
   assert.match(css, /\.hc-banner\{position:absolute;left:36\.2%;right:1\.2%;top:1\.5%;height:14\.35%;/);
   assert.doesNotMatch(hoverSrc + css, /hc-corner|hover-card-ring|hover-card-bar|hc-side/, "plus de cadres : ils viendront en dernier");
-  // Sous le cartouche, deux colonnes (Idan, 2026-11-16) : à gauche les origines, une fente dans le parchemin (plus épaisse
-  // au milieu qu'aux extrémités, « beaucoup plus fine »), à droite la réputation, l'affinité et la prime ; les cœurs à
-  // facettes, comme les étoiles de la réputation (« un style commun »).
-  const head = hoverSrc.slice(hoverSrc.indexOf('<div class="hc-head">'), hoverSrc.indexOf("${tags?"));
-  const at2 = needle => head.indexOf(needle);
-  assert.ok(at2('<section class="hc-origins"') > 0 && at2('<section class="hc-origins"') < at2('<i class="hc-fente" aria-hidden="true"></i>')
-    && at2('<i class="hc-fente"') < at2('<div class="hc-stats">') && at2("Réputation") < at2("${affinity}") && at2("${affinity}") < at2('<span class="hc-label" title="Prime de mission">Prime</span>'), "origines | fente | réputation, affinité, prime");
-  assert.match(css, /\.hc-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto minmax\(0,1fr\);/, "la fente au milieu, dans l'axe de la couronne");
-  assert.match(css, /\.hc-fente\{[^}]*width:3px;[^}]*background:#8a6a40;clip-path:polygon\(50% 0,100% 50%,50% 100%,0 50%\)\}/);
+  assert.match(css, /\.hc-stats\{display:grid;grid-auto-flow:column;/);
   assert.match(css, /\.hc-origins\{display:grid;grid-template-columns:minmax\(0,1fr\);/, "la phrase passe sur deux lignes dans sa colonne");
   assert.match(hoverSrc, /`<i class="hc-heart\$\{i<filled\?" is-full":""\}"><\/i>`/);
   assert.match(css, /\.hc-heart\{[^}]*background:url\("assets\/ui\/coeurs\/vide\.svg"\)/);
   assert.match(css, /\.hc-heart\.is-full\{background-image:url\("assets\/ui\/coeurs\/plein\.svg"\)/);
   for (const f of ["plein", "vide"]) assert.match(fs.readFileSync(path.join(root, "prototype-web/assets/ui/coeurs", f + ".svg"), "utf8"), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 100 100"><!-- Blood & Wages : cœur [^>]*à facettes/);
   assert.match(css, /\.hc-bonus img\{width:24px;height:24px;/, "des pièces d'or plus petites");
-  assert.match(css, /\.hc-bonus b\{font:700 18px\/1 /);
+  assert.match(css, /\.hc-bonus b\{font:700 22px\/1 /);
   // Les tags : au plus 8, deux rangées de quatre au plus, centrées, la plus longue en haut ; à partir de 9, en dernier
   // recours, la dernière plaque dit combien d'autres (Idan, 2026-11-29 : « on en met le plus possible »).
   {
@@ -576,19 +568,20 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.ok(d.tags.every(t => !("level" in t)));
     assert.match(hoverSrc, /\$\{tag\.more\?" is-more":""\}\$\{bulle\?/);
     assert.equal(eight[7].more, true);
-    // Les plaques (Idan, 2026-11-29 : les tags de Chatty, comme la fiche mercenaire, à l'échelle 1920) : une carte de parchemin
-    // clair au liseré fin et à l'ombre légère, la bande de la couleur du type à gauche, le nom en gras en une ou deux lignes
-    // coupées par la page, alignées à gauche ; « N autres rôles » garde les tags cachés et les montre au survol, sur un
-    // parchemin, dans leur forme normale.
+    // Le même blason que sous le portrait. La plaque de surplus donne accès aux tags cachés.
     assert.deepEqual(eight[7].cache.map(p => p.name), ["T8", "T9", "T10", "T11"]);
     assert.equal(eight[7].type, "autre");
-    for (const type of ["cac", "tir", "magie", "soin", "autre"]) assert.match(css, new RegExp("\\.hc-tag--" + type + "\\{--vif:#[0-9a-f]{6};--fonce:#[0-9a-f]{6}\\}"));
-    assert.match(css, /\.hc-tag\{[^}]*height:45px;[^}]*border:1px solid #a9875c;border-radius:8px;background:linear-gradient\(180deg,#f7e6ca 0%,#f1dcbd 100%\);box-shadow:/, "la carte de Chatty, la moitié de celle de la fiche (90 px)");
-    assert.match(css, /\.hc-tag\{[^}]*text-align:left;font:700 15px\/1\.05 /);
+    for (const [type,x] of Object.entries({cac:25,tir:50,magie:75,soin:100})) {
+      assert.ok(css.includes(".hc-tag--"+type+"{--blason:"+x+"%;"), type);
+    }
+    assert.match(css, /\.hc-tag\{[^}]*--blason:0%;[^}]*height:45px;[^}]*padding:2px 3px 2px 25px;/, "blason par défaut et place réservée");
+    assert.match(css, /\.hc-tag\{[^}]*text-align:center;font:700 15px\//);
     assert.match(css, /\.hc-tags\{[^}]*width:460px;justify-self:center;/, "quatre plaques de 106 px et leurs écarts, centrées");
-    assert.match(css, /\.hc-tag-barre\{position:absolute;left:1px;top:5px;bottom:5px;width:7px;/, "la bande de couleur à gauche");
-    assert.match(css, /\.hc-tag-nom\{display:flex;flex-direction:column;align-items:flex-start;/, "les lignes alignées à gauche, en bloc centré");
-    assert.match(css, /\.hc-tag-nom>span\{[^}]*white-space:nowrap;/);
+    assert.match(css, /\.hc-tag-barre\{[^}]*background:url\("assets\/fiche\/bref\/blasons\.webp"\) var\(--blason\) center\/500% 100% no-repeat/);
+    assert.ok(fs.existsSync(path.join(root,"prototype-web/assets/fiche/bref/blasons.webp")));
+    assert.match(css, /\.hc-tag-nom\{display:flex;flex-direction:column;align-items:center;/);
+    assert.match(css, /\.hc-tag-nom>span\{[^}]*white-space:nowrap[;}]/);
+    assert.match(css, /\.hc-tag--unknown>\.hc-tag-barre\{display:none\}/, "le blason ne révèle pas le type inconnu");
     assert.match(css, /\.hc-tag\.is-more\{font-weight:600;/);
     assert.match(css, /\.hc-tag-autres>\.hc-tag\{flex:0 0 106px;width:106px;/);
     // La coupure des noms (Idan, 2026-11-29 : « c'est plus joli ») : entier s'il tient sur une ligne, sinon entre deux mots là
@@ -596,12 +589,12 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     {
       const {tagNameLines, HOVER_TAG_LINE} = require(path.join(root, "prototype-web/hover-card-ui.js"));
       const w = text => text.length * 7;
-      assert.equal(HOVER_TAG_LINE, 86);
-      assert.deepEqual(tagNameLines("Archer", 86, w), ["Archer"]);
-      assert.deepEqual(tagNameLines("Hôpital ambulant", 86, w), ["Hôpital", "ambulant"]);
-      assert.deepEqual(tagNameLines("Maître du champ de bataille", 86, w), ["Maître du champ", "de bataille"], "les deux lignes les plus égales");
-      assert.deepEqual(tagNameLines("Illusionnistes", 86, w), ["Illusionnistes"], "un seul mot : jamais coupé");
-      assert.deepEqual(tagNameLines("Hôpital ambulant", 86), ["Hôpital ambulant"], "sans mesure : entier");
+      assert.equal(HOVER_TAG_LINE, 106 - 2 - 25 - 3);
+      assert.deepEqual(tagNameLines("Archer", HOVER_TAG_LINE, w), ["Archer"]);
+      assert.deepEqual(tagNameLines("Hôpital ambulant", HOVER_TAG_LINE, w), ["Hôpital", "ambulant"]);
+      assert.deepEqual(tagNameLines("Maître du champ de bataille", HOVER_TAG_LINE, w), ["Maître du champ", "de bataille"], "les deux lignes les plus égales");
+      assert.deepEqual(tagNameLines("Illusionnistes", HOVER_TAG_LINE, w), ["Illusionnistes"], "un seul mot : jamais coupé");
+      assert.deepEqual(tagNameLines("Hôpital ambulant", HOVER_TAG_LINE), ["Hôpital ambulant"], "sans mesure : entier");
     }
     assert.match(css, /\.hc-tag\.is-more:hover>\.hc-tag-autres\{display:flex\}/);
     assert.match(css, /\.hc-tag-autres\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\)/);
@@ -625,7 +618,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     const masked = render(merc, {unknown: new Set(["title", "affinity", "bonus", "tags", "kit", "magic"]), bonus: 99});
     assert.equal((masked.match(/class="hc-unknown"/g) || []).length, 3, "affinité, prime, magie");
     assert.match(masked, /<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:4\/span 2"><i class="hc-tag-barre" aria-hidden="true"><\/i><span class="hc-tag-nom"><span>\?<\/span><\/span><\/li>/, "un seul tag « ? »");
-    assert.equal((masked.match(/<span class="hc-kit-item"><i>\?<\/i><\/span>/g) || []).length, 3, "les deux sets et l'armure");
+    assert.equal((masked.match(/class="hc-mystery"/g) || []).length,3,"les deux sets et l’armure");
     assert.match(masked, /<p class="hc-title">[\s\S]*?<span>\?<\/span>/, "le titre");
     assert.doesNotMatch(masked, /Épée longue|Archer|hc-steed-portrait|hc-school"/, "rien de ce qu'on ne sait pas, ni la monture");
     assert.match(masked, /class="avatar"/, "son portrait");
@@ -639,7 +632,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     const learnt = render(merc, {unknown: new Set(["tags", "mount", "set2", "armor"]), salary: 12, bonus: 30, title: "Mage Légendaire Omnipotent",
       affinityWord: "Amical"});
     assert.match(learnt, /Salaire<\/span><span class="hc-bonus"><img src="assets\/hud\/picto-or\.webp" alt=""><b>12 PO<\/b><\/span><\/div>\s*<div class="hc-stat hc-stat--bonus">[\s\S]*?<b>30 PO<\/b>/, "le salaire, puis la prime");
-    assert.deepEqual([...learnt.matchAll(/<span class="hc-kit-item"><i>([^<]*)<\/i><\/span>/g)].map(x => x[1]), ["Épée longue et épée courte", "?", "?"], "chaque case à part");
+    assert.match(learnt,/Épée longue et épée courte[\s\S]*hc-mystery[\s\S]*Arme II[\s\S]*hc-mystery[\s\S]*Armure/);
     assert.match(learnt, /<span>Mage Légendaire Omnipotent<\/span>/, "le titre entendu (vanté)");
     assert.match(learnt, /<span class="hc-label">Affinité<\/span><b class="hc-affinity-word">Amical<\/b>/, "un mot à la place des cœurs");
     assert.match(learnt, /<span class="hc-school" role="img" aria-label="Feu">[\s\S]*?aria-label="Vie"/, "ses écoles, toutes");
@@ -696,23 +689,36 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.match(css, /\.talk-dialog--fiche>\.recruit-fiche\{position:absolute;left:calc\(var\(--talk-marge\) - 10px\);top:calc\(50% - 282\.5px\);width:860px;height:565px\}/);
     assert.match(css, /\.talk-dialog--fiche>\.recruit-talk-box\{position:absolute;z-index:1;top:calc\(var\(--talk-marge\) - 10px\);right:calc\(var\(--talk-marge\) - 10px\);bottom:calc\(var\(--talk-marge\) - 21\.8px\);left:calc\(var\(--talk-marge\) \+ 860px - var\(--talk-mord\) - 10px\);[^}]*box-shadow:none;filter:drop-shadow\(0 0 8px rgba\(0,0,0,\.6\)\) drop-shadow\(6px 18px 25px #000a\)\}/);
   }
-  // Avant les tags, la couronne et ses rinceaux dans la couleur de la culture (Idan, 2026-11-16) : la planche d'Idan
-  // tracée en SVG noir, servi de masque.
-  assert.match(hoverSrc, /<\/div>\s*<i class="hc-sep" aria-hidden="true"><\/i>\s*\$\{tags\?`<ul class="hc-tags">\$\{tags\}<\/ul><i class="hc-fente hc-fente--h" aria-hidden="true"><\/i>`:""\}\s*<div class="hc-kit">/);
-  // Sous les tags, la fente du parchemin couchée, puis l'équipement en trois colonnes : set 1, set 2, armure (Idan, 2026-11-16).
-  assert.match(css, /\.hc-fente--h\{align-self:auto;width:auto;height:3px;margin:6px 2px\}/, "de la marge avant et après le bloc armes");
-  assert.match(hoverSrc, /const kitValues=\[hoverWeapons\(d\.sets\[0\]\)\|\|"Mains nues",hoverWeapons\(d\.sets\[1\]\)\|\|"—",d\.armor\|\|"Sans armure"\];\s*const kit=\["set1","set2","armor"\]\.map\(\(key,i\)=>hidden\("kit"\)\|\|hidden\(key\)\?"\?":kitValues\[i\]\)\s*\.map\(value=>`<span class="hc-kit-item"><i>\$\{esc\(value\)\}<\/i><\/span>`\)/, "les noms seuls");
-  // Entre les colonnes de l'équipement et entre les écoles, la fente du parchemin (Idan : « Oui »).
-  assert.match(css, /\.hc-kit-item\+\.hc-kit-item::before,\.hc-school\+\.hc-school::before\{content:"";position:absolute;[^}]*width:3px;background:#8a6a40;clip-path:polygon\(50% 0,100% 50%,50% 100%,0 50%\)\}/);
-  assert.doesNotMatch(css, /\.hc-(kit-item|school)[^{]*\{[^}]*border-left/);
-  // Dessous, deux colonnes : les écoles de magie à gauche, la monture à droite, la fente entre les deux ; seule, l'une ou
-  // l'autre se centre (Idan, 2026-11-16).
-  assert.match(hoverSrc, /<div class="hc-foot\$\{magic&&steed\?" is-2":""\}">\$\{magic\}\$\{magic&&steed\?`<i class="hc-fente" aria-hidden="true"><\/i>`:""\}\$\{steed\}<\/div>/);
-  assert.match(hoverSrc, /<div class="hc-kit">\$\{kit\}<\/div>\s*\$\{foot\}\s*<\/div>/);
-  assert.match(css, /\.hc-foot\.is-2\{grid-template-columns:minmax\(0,1fr\) auto minmax\(0,1fr\);/);
-  // La monture : son portrait seul, un peu plus petit (Idan, 2026-11-16 : « réduire un peu l'avatar monture, virer le nom
-  // de la monture ») ; son nom reste pour les lecteurs d'écran.
-  assert.match(hoverSrc, /const showSteed=Boolean\(d\.mount\)&&!hidden\("magic"\)&&!hidden\("mount"\);[\s\S]*?const steed=showSteed\?hoverMountPortrait\(d\.mount\):"";/, "le portrait seul, sans le nom");
+  // Les masques de la taverne s'appliquent aux noms, aux cadres et aux images.
+  {
+    const seen=[];
+    const stubs2={...stubs,esc,renderAvatar:()=>"<i></i>",renderPicto:()=>"",renderReputationStars:()=>"",goldAmount:String,
+      ficheEquipTuile:item=>{seen.push(item.id);return {icone:"",src:"gear-"+item.id+".webp",cadre:"cadre.webp"};},
+      stableRules:()=>({avatarOf:item=>({carre:"mount-"+item.id+".webp"})})};
+    const {renderMercenaryHoverCard:paint,renderWelcomeCard:welcome,renderLeftCard:left}=new Function(...Object.keys(stubs2),
+      hoverSrc+"\nreturn {renderMercenaryHoverCard,renderWelcomeCard,renderLeftCard};")(...Object.values(stubs2));
+    const partial=paint(merc,{unknown:new Set(["set1","armor","magic","tags"])});
+    assert.deepEqual(seen,[3]);
+    assert.doesNotMatch(partial,/gear-[124]|mount-5|hc-steed-portrait|hc-school"|Épée longue|Armure de cuir|Archer/);
+    const all=paint(merc);
+    assert.match(paint({...merc,ascendance:"Sang divin"}),/Orc des steppes <em>au sang divin<\/em>/);
+    assert.match(paint(merc,{affinityWord:"Amical"}),/Réputation[\s\S]+Affinité[\s\S]+Prime de mission/);
+    assert.match(css,/\.hc-item-frame\{mix-blend-mode:screen/);
+    assert.match(all,/hc-portrait[\s\S]+hc-origins[\s\S]+hc-banner[\s\S]+hc-stats[\s\S]+Points forts[\s\S]+hc-kit hc-leather[\s\S]+hc-foot is-2/);
+    assert.match(all,/mount-5\.webp/);
+    assert.doesNotMatch(paint(merc,{unknown:new Set(["mount"])}),/mount-5|Croc-Noir/);
+    const empty=paint({...merc,items:[],spells:[]});
+    assert.doesNotMatch(empty,/hc-foot|hc-magic|hc-mount|hc-item-art/);
+    assert.match(empty,/Mains nues[\s\S]*Sans armure/);
+    const twoHands=paint({...merc,equipment:{slots:{weapon_set_1_main:1,weapon_set_1_off:1}}});
+    assert.equal((twoHands.match(/gear-1.webp/g)||[]).length,1);
+    const nine=["Transmutation","Nécromancie","Télékinésie","Invocation","Illusion","Foudre","Feu","Eau","Vie"];
+    const mage=paint({...merc,spells:nine.map(school=>({school}))});
+    assert.equal((mage.match(/class="hc-school"/g)||[]).length,9);
+    assert.match(mage,/--n:9/);
+    assert.match(welcome(merc,{salary:24,bonus:74,join:"Bienvenue"}),/Nouvelle recrue[\s\S]+Bienvenue[\s\S]+Salaire journalier[\s\S]+24 PO[\s\S]+74 PO/);
+    assert.match(left(merc,{gone:"Parti"}),/hc-croix[\s\S]+Départ[\s\S]+Parti/);
+  }
   assert.match(css, /\.hc-steed-portrait\{[^}]*width:72px;height:72px;/, "réduire un peu l'avatar monture");
   assert.doesNotMatch(css, /\.hc-steed[\s>{]/, "plus de bloc portrait + nom");
   {
@@ -721,23 +727,10 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.match(fig, /aria-label="Croc-Noir, Loup de combat"/);
     assert.doesNotMatch(fig.replace(/aria-label="[^"]*"/, ""), /Croc-Noir/, "le nom n'est plus affiché");
   }
-  assert.doesNotMatch(hoverSrc + css, /hc-rule/, "plus de filet : les fentes du parchemin");
-  // Les écoles : les pictos seuls, 48 px, sur une ligne, qui rétrécissent pour tout faire tenir (Idan, 2026-11-16).
+  // Pictos alignés sur une ligne, y compris à côté du portrait de la monture.
   assert.match(hoverSrc, /`<span class="hc-school" role="img" aria-label="\$\{esc\(name\)\}">\$\{renderPicto\("school",name,\{size:"md"\}\)\}<\/span>`/, "pictos seuls, sans nom");
   assert.match(css, /\.hc-school\{position:relative;flex:0 0 min\(var\(--hc-school,48px\),calc\(\(100% - \(var\(--n,1\) - 1\) \* var\(--ecart\)\) \/ var\(--n,1\)\)\);/, "48 px, rétrécis pour tout faire tenir");
-  // Une ligne ; à côté de la monture, au-delà de 4, deux lignes, la première la plus longue (« Deux lignes »).
-  const {hoverSchoolRows} = new Function(...Object.keys(stubs), hoverSrc + "\nreturn {hoverSchoolRows};")(...Object.values(stubs));
-  const nine = ["Transmutation", "Nécromancie", "Télékinésie", "Invocation", "Illusion", "Foudre", "Feu", "Eau", "Vie"];
-  assert.deepEqual(hoverSchoolRows(nine, false).map(r => r.length), [9]);
-  assert.deepEqual(hoverSchoolRows(nine.slice(0, 4), true).map(r => r.length), [4]);
-  assert.deepEqual(hoverSchoolRows(nine.slice(0, 5), true).map(r => r.length), [3, 2]);
-  assert.deepEqual(hoverSchoolRows(nine, true).map(r => r.length), [5, 4]);
-  assert.deepEqual(hoverSchoolRows([], true), []);
-  assert.doesNotMatch(hoverSrc, /Écoles de magie/, "« Retire le école de magie »");
-  assert.doesNotMatch(hoverSrc, /"Set [12]"|\["Armure",/, "« pas besoin de mettre set 1 ou set 2 », « pas besoin de mettre armure également »");
-  assert.match(css, /\.hc-kit\{display:grid;grid-auto-columns:minmax\(0,1fr\);grid-auto-flow:column\}/);
-  assert.match(css, /\.hc-sep\{[^}]*height:34px;margin:8px 0 5px;/, "la couronne descendue sous la tête, de l\'air dessous");
-  assert.match(css, /\.hc-sep\{[^}]*background:var\(--hc-culture,var\(--encre\)\);[^}]*mask:url\("assets\/fiche\/separateurs\/couronne\.svg"\) center\/contain no-repeat;/);
+  assert.match(css, /\.hc-kit\{display:grid;grid-auto-columns:minmax\(0,1fr\);grid-auto-flow:column;/);
   const sep = fs.readFileSync(path.join(root, "prototype-web/assets/fiche/separateurs/couronne.svg"), "utf8");
   assert.match(sep, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 1278\.0+ 298\.0+">/);
   assert.doesNotMatch(sep, /(?:fill|stroke)="(?!#000"|none")/, "monochrome, coloré par le CSS");

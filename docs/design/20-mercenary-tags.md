@@ -616,23 +616,19 @@ compétences), que cette simulation n'a pas. Escarmouche (7 PM) est très rare.
 
 - **Calcul automatique** : les tags de l'atelier (§11) sont recalculés à chaque mise à jour du mercenaire (équipement,
   XP, étoiles, sorts, monture…). Plus de demande de tags.
-- **Où on les voit** : sur la fiche au survol, à la place des tags d'aujourd'hui ; plus tard sur la fiche complète v2.
+- **Où on les voit** : sur la fiche complète sous le portrait, au survol et sur les fiches des candidats.
 - **Leur plaque** (Idan, 2026-11-29, la « D2 ter » de l'artefact Fiche mercenaire) : la couleur de leur **type** —
   magie, CAC, tir, soin ou autre ; « Tank avec CAC » —, celui de la première branche de l'atelier qui les contient, dans
   l'ordre de `data/reference/tag-types.json` (soin, magie, tir, CAC, Tank ; un soigneur par la magie est d'abord un
   soigneur ; « De loin et de près » est un tireur) ; hors de ces branches, et les tags de consolation : autre. Couleurs :
-  celles des domaines au combat (CAC bleu, tir vert, magie violet), soin doré, autre brun. **Le style de Chatty** (Idan,
-  2026-11-29 : « le gras, les alignements, les ombrages », « plus fin, plus équilibré », « moins bombés ») : une carte de
-  parchemin clair, plate, au liseré fin et à l'ombre légère, une **bande de la couleur du type à gauche**, le nom en gras
-  dans le ton foncé du type ; coupé par la page en **une ou deux lignes alignées à gauche**, le bloc centré dans la plaque
-  (Idan : « c'est plus joli » ; entier s'il tient sur une ligne, sinon entre deux mots là où la plus longue des deux
-  lignes est la plus courte). La même plaque partout : 212 × 90 px sur la fiche complète (3840), 106 × 45 px sur la fiche
-  au survol, la pop-up et la fiche du candidat (1920) ; sur la fiche complète, un titre « Points forts » et sa ligne brune
-  au-dessus. **Toujours la hauteur de deux lignes**, à une seule taille (Idan : « je pense qu'ils doivent toujours faire
-  deux lignes ») ; sur la fiche complète, une plaque dont le nom ne tient pas **s'élargit à la mesure de son nom**, tant
-  que les tags gardent le même nombre de rangées (Idan, 2026-12-08 : « si on a la place globalement, on agrandit le
-  cadre »), sinon son nom se resserre un peu (jusqu'à 80 %) pour tenir dans la plaque ; les noms trop longs se
-  **raccourcissent dans l'atelier** (Idan : « on les raccourcit ») : 14 noms raccourcis le 2026-11-29 dans `data/reference/tag-workshop.json`, la copie que lisent le jeu et l'atelier tant que rien n'est enregistré sur Hostinger (« Un hôpital sur le champ de bataille » → « Hôpital ambulant », « Grand maître du contrôle et de l'information » → « Maître espion », « Chevalier légendaire de contre » → « Légende du contre »…). **Combien** (Idan, 2026-11-29 : « on en met le plus possible et si on n'a pas le choix, on ajoute » la plaque des autres) : jusqu'à **12** sur la fiche complète (quatre rangées de trois), **8** sur la fiche au survol (deux rangées de quatre au plus, la plus longue en haut) ; au-delà, en dernier recours, la dernière plaque devient « **+N autres points forts** » : la plaque brune,
+  celles des domaines au combat (CAC bleu, tir vert, magie violet), soin doré, autre brun. **Points forts** (Idan, 2026-12-22).
+  La plaque en parchemin porte à gauche un blason. La croix dorée identifie le soin, l’astre violet la magie,
+  la flèche verte le tir, le bouclier bleu le corps à corps et la protection, l’éclat brun les autres tags.
+  Les cinq motifs partagent la même image dans la fiche et ses formats compacts.
+  Le nom en gras se centre sur une ou deux lignes équilibrées selon la place disponible.
+  Sous le portrait, les trois premiers tags occupent une colonne, quatre à six tags se répartissent en deux
+  colonnes et sept ou plus en trois colonnes. Sans tag, le titre disparaît aussi.
+- **Combien** (Idan, 2026-11-29 : « on en met le plus possible et si on n'a pas le choix, on ajoute » la plaque des autres) : jusqu'à **12** sur la fiche complète (quatre rangées de trois), **8** sur la fiche au survol (deux rangées de quatre au plus, la plus longue en haut) ; au-delà, en dernier recours, la dernière plaque devient « **+N autres points forts** » : la plaque brune,
   moins grasse ; **au survol, un petit parchemin** avec les tags cachés, dans leur forme normale (Idan : « j'aurais laissé les tags
   dans la même forme que normal pour qu'on comprenne bien ») — là où la fiche se laisse survoler (la Taverne) ; au choix de
   l'escouade, la fiche suit la souris et ne se survole pas.
@@ -716,7 +712,7 @@ ValeurVue  = Valeur × (1 + Biais)
 - **Le choix de l'escouade** : les onglets de filtre prennent les nouveaux tags (« Tous », puis les tags que portent les
   mercenaires de la galerie, les plus portés d'abord, au-delà de quatre dans « Autres compétences », Idan, 2026-11-22) ; l'onglet du tag de la
   mission (camp, chasse, garde du corps) disparaît : l'atelier n'a pas de tags de mission.
-- **La fiche au survol** : les tags de l'atelier, dans l'ordre de l'atelier, en bleu comme l'ancien rôle au combat ; au
+- **La fiche au survol** : les tags de l'atelier, dans l'ordre de l'atelier, avec le blason de leur type ; au
   plus 8 plaques (« +N autres points forts » au-delà, voir « Leur plaque » plus haut).
 - **Les auras de courage** (Commandement, test 24 ; Idan, 2026-11-22) : `role` (capitaine, lieutenant ou rien, donné par le
   jeu ; une recrue n'en a pas), `aura.officier` (points de Courage de son aura d'officier : capitaine 0,35 × Courage +

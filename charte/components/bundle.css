@@ -78,11 +78,16 @@
   -webkit-mask:var(--hc-orn) center/contain no-repeat;mask:var(--hc-orn) center/contain no-repeat}
 .hc-orn--r{transform:scaleX(-1)}
 .hc-page{position:absolute;left:36.2%;right:1.2%;top:17.25%;bottom:1.5%;overflow:hidden;box-sizing:border-box;display:grid;align-content:start;gap:8px;padding:14px 18px 16px;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.6),transparent 78%),linear-gradient(rgba(239,226,197,.82),rgba(239,226,197,.82)),url("{{asset:Interface/papier-froisse.webp}}") center/420px,var(--hc-page);background-blend-mode:normal,normal,multiply,normal;box-shadow:inset 0 0 28px rgba(120,86,42,.42)}
-.hc-origins{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px}
-.hc-emblems{display:flex;justify-content:center;align-items:center;gap:12px}
+.hc-origins,.hc-event{position:absolute;inset:auto 0 0;padding:62px 24px 20px;text-align:center;color:#ffefcf;
+  background:linear-gradient(transparent,rgba(13,9,7,.88) 39%,#100c0a 85%);text-shadow:var(--ombre-phrase-origine)}
+.hc-origins{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:7px;min-height:110px;box-sizing:content-box}
+.hc-emblems{display:flex;align-items:center;justify-content:center;gap:9px}
 .hc-emblem{display:block;line-height:0}
-.hc-emblem .picto{display:block;width:48px;height:48px;margin:0;object-fit:contain;filter:drop-shadow(var(--ombre-picto))}
-.hc-origin{margin:0;max-width:100%;text-align:center;text-wrap:balance;font:700 20px/1.15 var(--police-texte);color:var(--hc-culture,var(--encre));text-shadow:var(--ombre-phrase-origine)}
+.hc-emblem .picto{display:block;width:52px;height:52px;margin:0;object-fit:contain;filter:drop-shadow(var(--ombre-picto))}
+.hc-origin{margin:0;max-width:100%;text-wrap:balance;font:700 22px/1.04 var(--police-texte);color:#ffefcf}
+.hc-origin::before,.hc-event::after,.hc-welcome .hc-fente--h{content:"";display:block;width:188px;height:11px;margin:0 auto 6px;
+  background:url("{{asset:Ornements dorés/ornement-croix.webp}}") center/contain no-repeat,linear-gradient(90deg,transparent,#bc934d,transparent) center/100% 1px no-repeat}
+.hc-origin em{display:block;color:#ecd1a3;font:italic 500 21px/1.03 var(--police-texte)}
 .hover-card--popup{width:var(--hc-popup-w);height:var(--hc-popup-h)}
 .hover-card--popup .hc-portrait{left:calc(var(--hc-w) * .012);top:calc(var(--hc-h) * .015);bottom:calc(var(--hc-h) * .015);width:calc(var(--hc-w) * .34 + var(--hc-popup-dx));height:auto}
 .hover-card--popup :is(.hc-banner,.hc-page){left:calc(var(--hc-w) * .362 + var(--hc-popup-dx));right:calc(var(--hc-w) * .012)}

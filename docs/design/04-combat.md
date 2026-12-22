@@ -763,6 +763,9 @@ combat**.
   ne bloque pas les clics. **Un ennemi caché** a la sienne, anonyme (Idan, 2026-12-04 : « on doit sentir que quelque
   chose bouge et joue... On pourra même subir des dégâts de tir de l'ennemi caché ») : « Tour d'un ennemi caché », un
   point d'interrogation à la place du portrait, la même pause que les autres ; ni nom, ni caméra, ni repère sur lui.
+  Passe de design de Chatty (PR 982, 2026-12-22) : le portrait porte « Tour allié » ou « Tour ennemi » ; les points de
+  vie et le mana deviennent deux jauges titrées, avec leurs valeurs ; l'arme, avec son illustration, et le mouvement
+  sont sur le cuir de la culture ; les états forment un intertitre sous ce cuir.
 
 ### Simplifications volontaires du premier test
 

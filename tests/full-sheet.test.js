@@ -41,7 +41,8 @@ for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,45);
+for(const id of ["ev-liste","ev-graphe"]) assert.ok(data.rendus[id].css.includes("assets/fiche/evolution/registre.webp"));
+assert.ok(images.has("assets/fiche/evolution/registre.webp"));
 for(const nom of ["cuir","dorure","registre","aptitudes","conseils"])
   assert.ok(images.has("assets/fiche/competences/"+nom+".webp"),nom);
 assert.ok(images.has("assets/fiche/camp/etabli.webp"));
@@ -50,7 +51,7 @@ for(const k of ["gauche","droite","haut","bas"]) assert.ok(images.has(`assets/ki
 // Au centre de la roue des écoles, le disque des sorts multi-écoles (Idan, 2026-12-08).
 assert.ok(images.has("assets/fiche/magie/multi-ecoles-orbe.webp"));
 // Le tiroir de l'onglet Magie a le parchemin de la page (Idan, 2026-12-07 : il « recouvrira le contenu en dessous »).
-assert.ok(images.has("assets/taverne/papier-froisse.webp"));
+assert.ok(data.rendus["m-stats"].css.includes("assets/fiche/magie/folio.webp"));
 // Sa barre dorée : celle du kit (Idan, 2026-12-07 : « On reprend de la barre dorée en PNG de notre kit »).
 assert.ok(images.has("assets/kit/bordures/barre.webp"));
 // Les icônes de l'onglet Magie (Idan, 2026-12-06 : sa maquette ; détourées de la maquette).
@@ -734,7 +735,10 @@ assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById
   const k=V.ficheCourbe([{day:1,value:40},{day:5,value:42},{day:10,value:47}],[{day:1,value:38},{day:5,value:null},{day:10,value:39}],{w:100,h:50});
   assert.equal(k.lui,"M0 40 L44.4 30 L100 5");
   assert.equal(k.aire,"M0 40 L44.4 30 L100 5 L100 50 L0 50 Z");
-  assert.equal(k.autres,"M0 50 L100 45");
+  assert.equal(k.autres,"M0 50 M100 45","la courbe ne traverse pas un jour sans comparaison");
+  assert.equal(k.releves[1].yAutres,null);
+  const perte=V.ficheCourbe([{day:1,value:0},{day:2,value:-10}],[],{w:100,h:50});
+  assert.equal(perte.aire,"M0 0 L100 50 L100 0 L0 0 Z");
   assert.deepEqual(k.point,{x:100,y:5});
   assert.deepEqual(k.graduations.map(g=>g.valeur),[38,40,42,44,46,48]);
   const plat=V.ficheCourbe([{day:1,value:20},{day:2,value:20}],[],{w:100,h:40});
@@ -785,17 +789,15 @@ assert.match(ui,/const principale=P\.causesOf\(c,day,choisie\.key,jours\)\[0\];/
 assert.match(ui,/cause:principale\?\.cause\?\{nom:nomCause\(principale\.cause\),part:Math\.round\(principale\.part\*100\)\}:null/);
 assert.match(ui,/k\.startsWith\("entrainement:"\)&&salle\(k\.slice\(13\)\)\?String\(copy\.entrainement_salle\|\|"\{salle\}"\)\.replace\("\{salle\}",salle\(k\.slice\(13\)\)\)/);
 assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif\.offsetHeight>liste\.scrollTop\+liste\.clientHeight\)/);
-// Le rendu de la bible (Idan, 2026-12-10 : « Tu pousses tout ça sur Hostinger ? ») : l'écran en deux, sous les onglets ; à
-// gauche le cadre capitaine (sans titre : « titre inutile »), les périodes, l'accordéon, les flèches du kit ; à droite la
-// courbe de l'XP gagnée, la légende, l'encart de la cause, son bas aligné sur celui de gauche (« ça sera plus joli ! »).
+// Le registre, sur deux pages jointives.
 {
   assert.deepEqual(V.ficheBlocsVisibles(data.blocs,"evolution").map(b=>b.id).filter(id=>id.startsWith("ev-")).sort(),["ev-graphe","ev-liste"]);
   const [gl,gg]=["ev-liste","ev-graphe"].map(id=>data.blocs.find(b=>b.id===id));
   assert.deepEqual([gl.onglet,gl.zone,gg.onglet,gg.zone],["evolution","contenu","evolution","contenu"]);
   assert.ok(gl.x+gl.w<=gg.x,"côte à côte");
   assert.equal(gl.y+gl.h,gg.y+gg.h,"les deux cadres finissent au même niveau");
-  assert.match(data.rendus["ev-graphe"].css,/\.cause\{left:86px;right:60px;bottom:0;/);
-  assert.doesNotMatch(data.rendus["ev-liste"].html,/t\.titre/,"sans titre");
+  assert.equal(gl.x+gl.w,gg.x);
+  assert.ok(data.rendus["ev-liste"].css.includes("var(--culture)"));
   const evVue={...vue,prenom:"Goruk",evolution:{periodes:[{cle:"7j",court:"7j",long:"7 derniers jours"},{cle:"30j",court:"30j",long:"30 derniers jours",actif:true}],
     groupes:[{cle:"stats",nom:"Caractéristiques",ouvert:true,hausses:2,baisses:1,lignes:[{cle:"stats:Force",nom:"Force",de:73,a:82,delta_txt:"+9",actif:true},
       {cle:"stats:Courage",nom:"Courage",de:34,a:38,delta_txt:"+4"},{cle:"stats:Charisme",nom:"Charisme",de:30,a:28,delta_txt:"−2",baisse:true}]},
@@ -806,23 +808,73 @@ assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif
       cause:{nom:"Entraînement : La Meule",part:67}},aucune:false,suivi:true}};
   const l=peindre("ev-liste",evVue),g=peindre("ev-graphe",evVue);
   assert.doesNotMatch(l+g,/\{\{|\}\}|\[object Object\]/);
-  assert.match(l,/<button type="button" class="per per--actif" data-periode="30j" title="30 derniers jours">30j<\/button>/);
-  assert.match(l,/<button type="button" class="groupe" data-ouvert data-groupe="stats"><span class="g-nom">Caractéristiques<\/span><span class="g-compte"><span class="g-haut">▲ 2<\/span><span class="g-bas">▼ 1<\/span><\/span>/);
-  assert.match(l,/<button type="button" class="ligne" data-actif data-stat="stats:Force"><span class="nom">Force<\/span><span class="val">73 → 82<\/span><span class="gain">\+9<\/span><\/button>/);
+  assert.match(l,/class="per per--actif" data-periode="30j" title="30 derniers jours" aria-pressed="true"/);
+  assert.match(l,/data-ouvert data-groupe="stats" aria-expanded="true"/);
+  assert.match(l,/Caractéristiques<\/span>.*▲ 2.*▼ 1/);
+  assert.match(l,/data-actif aria-current="true" data-stat="stats:Force"/);
+  assert.match(l,/Force<\/span>.*73.*→.*82.*\+9/);
   assert.match(l,/class="ligne ligne--baisse" data-stat="stats:Charisme"/);
   assert.doesNotMatch(l,/data-stat="martial:Estoc"/,"un type fermé ne montre pas ses lignes");
-  assert.match(l,/<div class="zone" data-defile-zone>/);
-  assert.match(l,/data-defile-vers="-1"/);
-  assert.match(g,/<h3 class="nom">Force<\/h3><p class="genre">Caractéristiques<\/p>/);
-  assert.match(g,/<span class="unite">XP gagnée<\/span>/);
+  assert.match(l,/data-tour="-1"/);
+  assert.match(l,/data-tour="1"/);
+  assert.match(g,/Caractéristiques<\/p><h3 class="nom" data-mesure>Force/);
+  assert.match(g,/tabindex="0" role="group" aria-label="Évolution en XP"/);
   assert.match(g,/<path class="lui" d="M0 400 L600 20"\/>/);
   assert.match(g,/<path class="autres" d="M0 420 L600 300"\/>/);
-  assert.match(g,/<li class="l-lui">Goruk : <span class="delta">\+1 369 XP<\/span><\/li>/);
-  assert.match(g,/<li class="l-autres">Moyenne des autres : <span class="delta">\+610 XP<\/span><\/li>/);
-  assert.match(g,/<aside class="cause cadre"><h4 class="c-titre">Cause principale<\/h4><p class="c-texte"><b>Entraînement : La Meule<\/b><span class="c-part">67 %<\/span><\/p><\/aside>/);
-  assert.doesNotMatch(peindre("ev-graphe",{...evVue,evolution:{...evVue.evolution,graphe:{...evVue.evolution.graphe,cause:null}}}),/class="cause/,"sans cause notée : rien");
-  assert.match(peindre("ev-liste",{...evVue,evolution:{...evVue.evolution,groupes:[],aucune:true}}),/<p class="vide">Rien n’a changé sur cette période\.<\/p>/);
+  assert.match(g,/Goruk<\/b><span>\+1 369 XP/);
+  assert.match(g,/Moyenne des autres<\/b><span>\+610 XP/);
+  assert.match(g,/Cause principale.*Entraînement : La Meule.*67 %/);
+  assert.doesNotMatch(peindre("ev-graphe",{...evVue,evolution:{...evVue.evolution,graphe:{...evVue.evolution.graphe,cause:null,compagnie:null,autres:""}}}),/class="cause|class="l-autres"|class="autres"/);
+  for(const [suivi,titre] of [[true,"Aucun changement"],[false,"Aucun relevé"]]){
+    const vide=peindre("ev-graphe",{evolution:{aucune:true,suivi}});
+    assert.ok(vide.includes(titre));
+    assert.doesNotMatch(vide,/<svg/);
+  }
+  const exporte=plain(data);
+  require("../scripts/fiche-evolution.js")(exporte);
+  assert.deepEqual(exporte,data,"l'export du registre est à jour");
 }
+
+// Les chiffres de la sonde viennent des relevés du moteur, y compris les baisses et les arrivées en cours de période.
+{
+  const reference={characterSheetCopy:JSON.parse(read("data/reference/character-sheet-copy.json")),
+    formulaConstants:JSON.parse(read("data/reference/formula-constants.json"))};
+  const progression=require("../game-core/progression.js").createProgressionRules({reference});
+  const P=require("../game-core/progress-history.js").createProgressHistoryRules({reference,progression});
+  const c={skills:{magic:{Vie:76,Illusion:58}}},autre={skills:{magic:{Vie:10,Illusion:1}}};
+  const jeu={referenceData:reference,campaign:{day:40}},choix={};
+  const code=ui.slice(ui.indexOf("const EVOLUTION_JOURS"),ui.indexOf("function ficheContrat("));
+  const lire=new Function("game","FICHE","FICHE_VIEW","teamCharacters","campaignRules",code+"\nreturn ficheEvolution;")(
+    jeu,{choix},V,()=>[c,autre],()=>({progressRules:P}));
+  assert.equal(lire(c).suivi,false);
+  P.start(c,1);
+  assert.equal(lire(c).aucune,true);
+  P.trackAll([c],"magie_combat",()=>{ c.skills.magic.Vie=84; c.skills.magic.Illusion=54; });
+  P.record(c,20);
+  P.start(autre,31);
+  autre.skills.magic.Vie=12;
+  P.record(autre,39);
+  const e=lire(c),g=e.graphe;
+  assert.deepEqual(e.periodes.map(p=>p.court),["7 jours","30 jours","3 mois","12 mois"]);
+  assert.equal(g.icone,"assets/pictos/ecole-vie.webp");
+  assert.equal(g.releves.length,31);
+  assert.equal(g.releves[0].autres,null);
+  assert.equal(g.releves.find(r=>r.day===31).autres,"0");
+  assert.equal(g.releves.at(-1).xp,g.xp_txt);
+  assert.equal(g.releves.at(-1).value,progression.xpForLevel(84)-progression.xpForLevel(76));
+  assert.equal(g.releves.at(-1).autres,g.compagnie.xp_txt);
+  choix.evolution.cle="magic:Illusion";
+  const baisse=lire(c).graphe;
+  assert.equal(baisse.compagnie,null);
+  assert.ok(baisse.baisse&&baisse.xp_baisse);
+  assert.equal(baisse.cause.nom,"Magie opposée");
+  assert.equal(baisse.cause.part,100);
+  choix.evolution.periode="7j";
+  assert.ok(lire(c).aucune);
+  choix.evolution.periode="12m";
+  assert.equal(lire(c).graphe.releves[1].day,8);
+}
+
 
 // L'onglet Contrat, en haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût ») : le camembert de ce qu'il
 // rapporte, depuis midi dans le sens des aiguilles ; une part seule : le cercle entier.

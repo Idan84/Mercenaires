@@ -311,9 +311,18 @@ function ficheEvolution(c){
   if(!P||day==null) return null;
   const choix=FICHE.choix.evolution||(FICHE.choix.evolution={});
   const cle=EVOLUTION_JOURS[choix.periode]?choix.periode:"30j",jours=EVOLUTION_JOURS[cle];
-  const periodes=FICHE_VIEW.PERIODES.map(([k,court,long])=>({cle:k,court,long,actif:k===cle}));
+  const periodes=FICHE_VIEW.PERIODES.map(([k,,long])=>({cle:k,court:long.replace(" derniers",""),long,actif:k===cle}));
   const ref=game.referenceData||{},copy=ref.characterSheetCopy?.evolution||{},layout=ref.characterSheetCopy?.skills_layout||{};
-  const nomDe=x=>x.group==="spell"?(ref.spells?.rows||[]).find(r=>r.code===x.name)?.nom||x.name:x.name;
+  const sort=x=>ref.spells?.rows?.find(r=>r.code===x.name);
+  const nomDe=x=>x.group==="spell"?sort(x)?.nom||x.name:x.name;
+  const picto=x=>x.group==="magic"?"assets/pictos/ecole-"+FICHE_VIEW.ficheSlug(x.name)+".webp":"";
+  const icone=x=>{
+    if(x.group==="magic") return picto(x);
+    if(x.group==="spell"&&sort(x)?.icone) return "assets/"+sort(x).icone;
+    const nom=({"Intelligence":"intelligence","Volonté":"volonte","Charisme":"charisme",
+      "Puissance magique":"puissance","Réserve de mana":"mana","Magie en armure":"armure"})[x.name];
+    return nom?"assets/fiche/magie/"+nom+".webp":"";
+  };
   const typeDe=x=>evolutionType(x,layout);
   const vus=new Set();
   const changes=(c.progress?P.changes(c,day,jours):[]).filter(x=>{
@@ -330,7 +339,7 @@ function ficheEvolution(c){
   const groupes=presents.map(t=>{
     const siens=changes.filter(x=>typeDe(x)===t);
     return {cle:t,nom:copy.types?.[t]||t,ouvert:t===ouvert,hausses:siens.filter(x=>x.delta>0).length,baisses:siens.filter(x=>x.delta<0).length,
-      lignes:siens.map(x=>({cle:x.key,nom:nomDe(x),de:x.from,a:x.to,delta_txt:signe(x.delta),baisse:x.delta<0,actif:x===choisie}))};
+      lignes:siens.map(x=>({cle:x.key,nom:nomDe(x),picto:picto(x),de:x.from,a:x.to,delta_txt:signe(x.delta),baisse:x.delta<0,actif:x===choisie}))};
   });
   let graphe=null;
   const s=choisie?P.series(c,day,choisie.key,jours,{xp:true}):null;
@@ -344,26 +353,28 @@ function ficheEvolution(c){
         .map(m=>P.valueAt(m,day,choisie.key,p.day,{xp:true})-P.valueAt(m,day,choisie.key,departs.get(m),{xp:true}));
       return {day:p.day,value:v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
     });
-    const courbe=FICHE_VIEW.ficheCourbe(lui,moyenne,{w:EVOLUTION_GRAPHE.w,h:EVOLUTION_GRAPHE.h});
+    const principale=P.causesOf(c,day,choisie.key,jours)[0];
+    const courbe=FICHE_VIEW.ficheCourbe(lui,moyenne,{w:676,h:principale?.cause?261:313});
     const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
     const connus=moyenne.filter(p=>p.value!=null);
-    const principale=P.causesOf(c,day,choisie.key,jours)[0];
+    const dates=s.from===s.to?[s.to]:s.to-s.from<4?[s.from,s.to]:[s.from,Math.round((s.from+s.to)/2),s.to];
     const salle=code=>(ref.campBuildings?.rows||[]).find(r=>r.code===code)?.nom||"";
     const nomCause=k=>k.startsWith("entrainement:")&&salle(k.slice(13))?String(copy.entrainement_salle||"{salle}").replace("{salle}",salle(k.slice(13)))
       :copy.causes?.[k.split(":")[0]]||k;
-    graphe={...courbe,graduations:courbe.graduations.map(g=>({...g,valeur:g.valeur.toLocaleString("fr-FR")})),
+    graphe={...courbe,icone:icone(choisie),graduations:courbe.graduations.map(g=>({...g,zero:g.valeur===0,valeur:g.valeur.toLocaleString("fr-FR")})),
+      releves:courbe.releves.map(p=>({...p,date:date(p.day),xp:signe(Math.round(p.value)),
+        autres:p.moyenne==null?null:signe(Math.round(p.moyenne))})),
       nom:nomDe(choisie),genre:copy.types?.[typeDe(choisie)]||"",de:choisie.from,a:choisie.to,
       delta_txt:signe(choisie.delta),baisse:choisie.delta<0,
       xp_txt:signe(Math.round(lui.at(-1).value)),xp_baisse:lui.at(-1).value<0,
-      dates:[s.from,Math.round((s.from+s.to)/2),s.to].map((d,i)=>({x:Math.round((d-s.from)/Math.max(1,s.to-s.from)*EVOLUTION_GRAPHE.w),
-        texte:i===2?"Aujourd’hui":date(d),premier:i===0,dernier:i===2})),
+      dates:dates.map((d,i)=>({x:Math.round((d-s.from)/Math.max(1,s.to-s.from)*courbe.w),
+        texte:d===s.to?"Aujourd’hui":date(d),premier:i===0,dernier:i>0&&d===s.to})),
       compagnie:connus.length?{xp_txt:signe(Math.round(connus.at(-1).value)),baisse:connus.at(-1).value<0}:null,
       cause:principale?.cause?{nom:nomCause(principale.cause),part:Math.round(principale.part*100)}:null};
   }
-  return {periodes,groupes,graphe,aucune:!changes.length,suivi:Boolean(c.progress)};
+  return {periodes,periode:periodes.find(p=>p.actif).long,extensible:cle!=="12m",groupes,graphe,selection:choisie&&nomDe(choisie),
+    aucune:!changes.length,suivi:Boolean(c.progress)};
 }
-// La taille du tracé dans le bloc de droite (px de la toile), pour que le dessin et ses graduations s'accordent.
-const EVOLUTION_GRAPHE={w:600,h:430};
 
 // L'onglet Contrat, sa partie du haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût » ; « Je ferais
 // 3 colonnes : Dépenses | Recette | Rentabilité ») : ses dépenses (son salaire, sa prime de mission, l'entretien de sa
@@ -1181,40 +1192,111 @@ function ficheNettoie(html){
   return t.innerHTML;
 }
 
+function ficheNavigation(zone,nav,afficher){
+  const precedent=nav.querySelector('[data-tour="-1"]'),suivant=nav.querySelector('[data-tour="1"]');
+  let page=0,total=1,derniereMolette=-Infinity;
+  const ouvrir=(n,nb=total)=>{
+    total=Math.max(1,nb);
+    page=Math.max(0,Math.min(total-1,n));
+    nav.hidden=total===1;
+    precedent.hidden=page===0;
+    suivant.hidden=page===total-1;
+    nav.querySelector("span").textContent=afficher(page)||`${page+1} / ${total}`;
+  };
+  nav.addEventListener("click",event=>{
+    const bouton=event.target.closest("[data-tour]");
+    if(bouton) ouvrir(page+Number(bouton.dataset.tour));
+  });
+  zone.addEventListener("wheel",event=>{
+    if(!event.deltaY||total<=1) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.timeStamp-derniereMolette<150) return;
+    derniereMolette=event.timeStamp;
+    ouvrir(page+Math.sign(event.deltaY));
+  },{passive:false});
+  return ouvrir;
+}
+
+// Le registre garde ses lignes entières, même pour les familles très fournies.
+// L'ouverture d'une famille en bas de page doit aussi révéler ses premières valeurs.
+function fichePagesEvolution(root){
+  const zone=root.querySelector(".zone");
+  if(!zone) return;
+  const lignes=[...zone.querySelectorAll(".liste button")];
+  const taille=lignes.length<=10?10:9;
+  const pages=[];
+  for(let i=0;i<lignes.length;){
+    let fin=Math.min(lignes.length,i+taille);
+    if(fin<lignes.length&&lignes[fin-1].hasAttribute("data-ouvert")) fin--;
+    pages.push(lignes.slice(i,fin));
+    i=fin;
+  }
+  const cible=zone.querySelector("[data-actif]")||zone.querySelector("[data-ouvert]");
+  const ouvrir=ficheNavigation(zone,zone.querySelector("nav"),page=>{
+    for(const ligne of lignes) ligne.hidden=!pages[page].includes(ligne);
+    ficheAjusteLibelles(zone);
+  });
+  ouvrir(pages.findIndex(page=>page.includes(cible)),pages.length);
+}
+
+// Les relevés anciens sont hebdomadaires. Même avec une fiche mise à l'échelle,
+// la sonde choisit la date la plus proche et ne crée pas de points intermédiaires.
+function ficheSondeEvolution(root,graphe){
+  const trace=root.querySelector(".trace"),points=graphe?.releves;
+  if(!trace||!points?.length) return;
+  const bulle=trace.querySelector(".bulle"),repere=trace.querySelector(".repere");
+  const [perso,moyenne]=bulle.querySelectorAll("div");
+  let index=-1;
+  const cacher=()=>{ index=-1; bulle.hidden=repere.hidden=true; };
+  const montrer=i=>{
+    if(index===i) return;
+    index=i;
+    const p=points[i];
+    bulle.hidden=repere.hidden=false;
+    repere.style.left=p.x+"px";
+    repere.firstElementChild.style.top=p.y+"px";
+    moyenne.hidden=repere.lastElementChild.hidden=p.autres==null;
+    bulle.querySelector("h4").textContent=p.date;
+    perso.querySelector("b").textContent=p.xp+" XP";
+    if(p.autres!=null){
+      repere.lastElementChild.style.top=p.yAutres+"px";
+      moyenne.querySelector("b").textContent=p.autres+" XP";
+    }
+    bulle.style.left=(p.x>graphe.w/2?p.x-bulle.offsetWidth-24:p.x+24)+"px";
+    ficheAjusteLibelles(bulle);
+  };
+  const sonder=e=>{
+    const rect=trace.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*graphe.w/rect.width;
+    montrer(points.reduce((best,p,i)=>Math.abs(p.x-x)<Math.abs(points[best].x-x)?i:best,0));
+  };
+  trace.addEventListener("pointermove",sonder);
+  trace.addEventListener("pointerdown",sonder);
+  trace.addEventListener("pointerleave",cacher);
+  trace.addEventListener("blur",cacher);
+  trace.addEventListener("keydown",event=>{
+    if(event.key==="Escape") return cacher();
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const dernier=points.length-1;
+    if(event.key==="Home"||event.key==="End") montrer(event.key==="Home"?0:dernier);
+    else if(event.key==="ArrowLeft") montrer(index<0?dernier:Math.max(0,index-1));
+    else montrer(Math.min(dernier,index+1));
+  });
+}
+
+
 // Le nombre de sorts visibles reste indépendant de la longueur des noms. Les portraits
 // ont leur propre pagination, sans perdre la page du grimoire quand on revient aux écoles.
 function fichePagesMagie(root){
-  function navigation(zone,nav,afficher){
-    const precedent=nav.querySelector('[data-tour="-1"]'),suivant=nav.querySelector('[data-tour="1"]');
-    let page=0,total=1,derniereMolette=-Infinity;
-    const ouvrir=(n,nb=total)=>{
-      total=Math.max(1,nb);
-      page=Math.max(0,Math.min(total-1,n));
-      nav.hidden=total===1;
-      precedent.hidden=page===0;
-      suivant.hidden=page===total-1;
-      nav.querySelector("span").textContent=afficher(page)||`${page+1} / ${total}`;
-    };
-    nav.addEventListener("click",event=>{
-      const bouton=event.target.closest("[data-tour]");
-      if(bouton) ouvrir(page+Number(bouton.dataset.tour));
-    });
-    zone.addEventListener("wheel",event=>{
-      if(!event.deltaY||total<=1) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if(event.timeStamp-derniereMolette<150) return;
-      derniereMolette=event.timeStamp;
-      ouvrir(page+Math.sign(event.deltaY));
-    },{passive:false});
-    return ouvrir;
-  }
   for(const zone of root.querySelectorAll(".gr-zone,.c-bas")){
     const sorts=zone.classList.contains("gr-zone"),taille=sorts?5:2;
     const lignes=[...zone.querySelectorAll(sorts?".sort":".c-perso")];
     zone.classList.toggle("dense",lignes.length>2);
     let initial=true;
-    const ouvrir=navigation(zone,zone.querySelector(".pages"),page=>{
+    const ouvrir=ficheNavigation(zone,zone.querySelector(".pages"),page=>{
       const debut=page*taille,fin=Math.min(debut+taille,lignes.length);
       lignes.forEach((ligne,i)=>{ ligne.hidden=i<debut||i>=fin; });
       if(!initial) ficheAjusteLibelles(zone);
@@ -1227,7 +1309,7 @@ function fichePagesMagie(root){
   // Texte long : colonnes de lignes entières. On ne mesure que le sort ouvert.
   for(const lecture of root.querySelectorAll(".lecture")){
     const texte=lecture.querySelector(".colonnes"),nav=lecture.querySelector(".pages");
-    const ouvrir=navigation(lecture,nav,page=>{ texte.scrollLeft=page*texte.clientWidth; });
+    const ouvrir=ficheNavigation(lecture,nav,page=>{ texte.scrollLeft=page*texte.clientWidth; });
     const mesurer=()=>{
       if(!texte.clientWidth) return;
       nav.hidden=true;
@@ -1241,14 +1323,14 @@ function fichePagesMagie(root){
   }
 }
 function ficheAjusteLibelles(zone){
-  const lignes=[...zone.querySelectorAll(".s-nom,.s-type,.gr-titre,.gr-place,.l-role,.l-nom,.so-choix:checked+.c-carte .c-perso figcaption,.bloc .nom,.bloc .mots,.legende b")];
+  const lignes=[...zone.querySelectorAll("[data-mesure],.s-nom,.s-type,.gr-titre,.gr-place,.l-role,.l-nom,.so-choix:checked+.c-carte .c-perso figcaption,.bloc .nom,.bloc .mots,.legende b")];
   const visibles=lignes.filter(el=>el.clientWidth);
   for(const el of visibles){ el.style.fontSize=""; el.style.transform=""; }
   // Mesurer ensemble avant de modifier les tailles (un grimoire peut compter 90 sorts).
   const longs=visibles.filter(el=>el.scrollWidth>el.clientWidth+1);
   const tailles=longs.map(el=>Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth));
   longs.forEach((el,i)=>{ el.style.fontSize=Math.max(24,tailles[i])+"px"; });
-  for(const el of longs) if(el.matches(".s-nom,.s-type,.l-role")&&el.scrollWidth>el.clientWidth+1){
+  for(const el of longs) if(el.matches("[data-mesure],.s-nom,.s-type,.l-role")&&el.scrollWidth>el.clientWidth+1){
     el.style.transformOrigin="left";
     el.style.transform="scaleX("+(el.clientWidth/el.scrollWidth)+")";
   }
@@ -1277,6 +1359,13 @@ function fichePeindre(host,b,vue){
     const fleche=event.target?.closest?.("[data-defile-vers]"),liste=(fleche?.closest("[data-defile-zone]")||fleche?.parentElement)?.querySelector("[data-defile]");
     if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
   });
+  if(b.id==="ev-liste") fichePagesEvolution(root);
+  if(b.id==="ev-graphe") ficheSondeEvolution(root,vue.evolution?.graphe);
+  if(b.id.startsWith("ev-")){
+    const mesurer=()=>{ if(host.isConnected) ficheAjusteLibelles(root); };
+    requestAnimationFrame(mesurer);
+    document.fonts?.ready.then(mesurer);
+  }
   if(b.id==="m-grimoire") fichePagesMagie(root);
   if(b.id==="m-stats"){
     const details=root.getElementById("details"),avis=root.getElementById("avis");
@@ -1587,7 +1676,7 @@ function ficheClic(event){
   const evo=bloc==="ev-liste"&&chemin.find(n=>n.dataset?.periode||n.dataset?.stat||n.dataset?.groupe);
   if(evo){
     const choix=FICHE.choix.evolution||(FICHE.choix.evolution={});
-    if(evo.dataset.periode) choix.periode=evo.dataset.periode;
+    if(evo.dataset.periode){ choix.periode=evo.dataset.periode; delete choix.groupe; }
     else if(evo.dataset.stat) choix.cle=evo.dataset.stat;
     else choix.groupe=evo.hasAttribute("data-ouvert")?"aucun":evo.dataset.groupe;
     return renderFicheComplete(game.sheetCharacter);

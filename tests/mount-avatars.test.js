@@ -60,3 +60,55 @@ assert.ok(avatars.some(x=>x.id===rules.giveAvatar(state,a)));
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","merchant-ui.js"),"utf8"),/onAcquire:\(state,item\)=>\{ if\(typeof campaignRules==="function"\) campaignRules\(\)\.stableRules\?\.welcome\(state,item\); \}/);
 
 console.log("Avatars des montures : catalogue, attribution, montures mortes d'abord — OK");
+
+// Le dossier sur Hostinger (Idan, 2026-12-22 : « comme les avatars de mercenaires, un dossier sur le FTP dans lequel le
+// jeu va piocher un truc dispo ») : media/Avatars_Montures, indexé par api/montures.php ; les noms de Flow, comme les
+// mercenaires (« Destrier_12.jpg » et « Destrier_12_square.jpg ») ; le type dans le nom ou un sous-dossier.
+{
+  const {buildMountAvatarCatalog}=require("../game-core/avatar-catalog.js");
+  const HAUT={w:768,h:1376},CARRE={w:1024,h:1024};
+  const fichiers=[
+    {path:"Destrier_12.jpg",...HAUT},{path:"Destrier_12_square.jpg",...CARRE},
+    {path:"Papillon-télépathe_3.png",...HAUT},{path:"Papillon-télépathe_3_Square.png",...CARRE},
+    {path:"Pegases/1.jpg",...HAUT},{path:"Pegases/1_square.jpg",...CARRE},
+    {path:"Sanglier de combat_2.webp",...HAUT},{path:"Sanglier de combat_2_square.webp",...CARRE},
+    {path:"Loup_5.jpg",...HAUT},
+    {path:"Dragon_1.jpg",...HAUT}
+  ];
+  const {rows,warnings}=buildMountAvatarCatalog(fichiers,{mounts},{baseUrl:"/media/Avatars_Montures/"});
+  assert.deepEqual(rows.map(r=>r.code),mounts.rows.map(r=>r.code),"une ligne par type de monture");
+  const de=code=>rows.find(r=>r.code===code).avatars;
+  assert.deepEqual(de("destrier"),[{id:"destrier-012",carre:"/media/Avatars_Montures/Destrier_12_square.jpg",
+    portrait:"/media/Avatars_Montures/Destrier_12.jpg",source:"Destrier_12.jpg"}]);
+  assert.deepEqual(de("papillon_telepathe").map(a=>a.id),["papillon_telepathe-003"],"accents et tirets indifférents");
+  assert.equal(de("papillon_telepathe")[0].carre,"/media/Avatars_Montures/Papillon-t%C3%A9l%C3%A9pathe_3_Square.png");
+  assert.deepEqual(de("pegase").map(a=>a.id),["pegase-001"],"le type dans le sous-dossier, au pluriel");
+  assert.deepEqual(de("sanglier").map(a=>a.id),["sanglier-002"],"son nom ou son code");
+  assert.deepEqual(de("loup"),[],"il manque le carré");
+  assert.ok(warnings.some(w=>/loup-005 : il manque le carré/.test(w)));
+  assert.ok(warnings.some(w=>/Dragon_1\.jpg : type de monture inconnu/.test(w)));
+  // Le jeu pioche dedans : un avatar libre de son type.
+  const regles=createStableRules({reference:{...reference,mountAvatars:{rows}},random,makeItem,camp:{buildingLevel:()=>10}});
+  const etat={day:1,company:{roster:[],stock:[]}};
+  const sanglier=makeItem("mount",mounts.rows.find(r=>r.code==="sanglier").nom);
+  regles.welcome(etat,sanglier);
+  assert.equal(sanglier.avatar,"sanglier-002");
+  assert.equal(regles.avatarOf(sanglier).portrait,"/media/Avatars_Montures/Sanglier%20de%20combat_2.webp");
+  // Le chargement du jeu (Git et Hostinger réunis), l'index PHP, le dossier créé à la mise en ligne avec son LISEZ-MOI.
+  assert.match(source,/fetch\("\/api\/montures\.php"/);
+  assert.match(source,/buildMountAvatarCatalog\(/);
+  assert.match(source,/const montures = loadMountAvatarCatalog\(data\);[^]*data\.mountAvatars = await montures;/);
+  const php=fs.readFileSync(path.join(ROOT,"prototype-web","api","montures.php"),"utf8");
+  assert.match(php,/avatar_find_dir\(\$site, \['media', 'avatars_montures'\]\)/);
+  assert.match(fs.readFileSync(path.join(ROOT,"scripts","build-site.sh"),"utf8"),/node scripts\/build-mount-avatar-folder\.js "\$OUT"/);
+  const lisezMoi=require("../scripts/build-mount-avatar-folder.js").lisezMoi();
+  for(const m of mounts.rows) assert.ok(lisezMoi.includes(`: ${m.nom}\n`),m.nom);
+  assert.match(lisezMoi,/Papillon-telepathe_1\.jpg et Papillon-telepathe_1_square\.jpg/);
+  // Les noms d'exemple du LISEZ-MOI sont bien reconnus.
+  const exemples=[...lisezMoi.matchAll(/^- (\S+_1)\.jpg et \S+_1_square\.jpg : (.+)$/gm)];
+  assert.equal(exemples.length,mounts.rows.length);
+  const essai=buildMountAvatarCatalog(exemples.flatMap(([,nom])=>[{path:nom+".jpg",...HAUT},{path:nom+"_square.jpg",...CARRE}]),{mounts});
+  assert.deepEqual(essai.warnings,[]);
+  assert.ok(essai.rows.every(r=>r.avatars.length===1));
+}
+console.log("Avatars des montures : dossier Hostinger, noms de Flow — OK");

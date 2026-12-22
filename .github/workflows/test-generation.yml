@@ -205,6 +205,7 @@ jobs:
       - run: php -l prototype-web/api/lib/atelier.php
       - run: php -l prototype-web/api/avatars.php
       - run: php -l prototype-web/api/silhouettes.php
+      - run: php -l prototype-web/api/montures.php
       - run: php -l prototype-web/api/pictos.php
       - run: php -l prototype-web/api/equipment.php
       - run: php -l prototype-web/api/hud-pack.php

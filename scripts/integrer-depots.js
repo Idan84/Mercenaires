@@ -11,7 +11,7 @@
 //    (pixels presque transparents loin du sujet : ignorés), et pour un remplacement, le cadrage face à l'image du jeu ;
 // 3. intègre ceux qui passent, dans les familles prises en charge :
 //    - objets : le master dans assets-src/Equipements/<Type>/ (même nom, en PNG), puis scripts/build-equipment.js
-//      (posé sur le noir, comme les autres) ;
+//      (transparence conservée dans les deux tailles) ;
 //    - taverne : le master dans assets-src/Taverne/ (un calque, ou une variante dans « Alternate … »), puis
 //      scripts/build-tavern.js (un calque trop grand ou ailleurs est ramené à la place de l'original) ;
 //    les autres familles, et un dépôt qui ne passe pas, restent « à voir » ;

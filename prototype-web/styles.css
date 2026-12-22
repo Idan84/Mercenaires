@@ -3656,6 +3656,8 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
   background-blend-mode:normal,multiply,normal}
 .fc-avatar{background:#3b2a1b center/cover no-repeat}
 .fc-cadre{position:absolute;inset:0;pointer-events:none;background:0 0/100% 100% no-repeat}
+/* Le cadre repeint après la descente du tiroir de Magie (full-sheet-ui.js, ficheRepeintCadre) : rien ne change à l'écran. */
+.fc-repeint :is(.fc-cadre,.fc-sous-cadre){outline:1px solid transparent}
 /* Les bulles ouvertes, recopiées au-dessus du cadre (full-sheet-ui.js, fichePorteBulles). */
 .fc-portail{position:absolute;inset:0;pointer-events:none}
 /* Le cadre provisoire (Idan, 2026-11-29 : « Juste une barre dorée en attendant ») : l'or de la charte, éclairé au milieu. */
@@ -3682,6 +3684,34 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 .fc-pont{position:absolute;overflow:hidden}
 .fc-pont-echelle{transform-origin:0 0}
 #character-dialog .fc-pont #dialog-content{padding:0}
-/* La silhouette de l'onglet Équipement se fond dans le papier froissé (Idan, 2026-11-29 : « il ne faut pas qu'on voit ses
-   bords ») : le JPEG passé à l'encre brune transparente (filtre #fc-encre d'index.html), à 20 % (rendu e-silhouette). */
-.fc-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* Armurerie de la fiche. Les cartes et menus restent ceux du jeu, hors des bulles des trois blocs. */
+#character-dialog:has([data-bloc="e-tiroir"]) :is(.deal-menu,.item-card){
+  border:3px double #c49a5a;border-radius:8px;padding:15px 19px;
+  background:linear-gradient(145deg,#321f14ed,#1c100aec),url("assets/kit/cuirs/panneau-cuir-rouge.webp") center/120% 120%;
+  box-shadow:3px 9px 18px #14090699;color:#ffefcf;font:500 16px/1.15 "EB Garamond",Georgia,serif
+}
+#character-dialog:has([data-bloc="e-tiroir"]) .deal-menu{width:362px;gap:6px;max-height:calc(90 * var(--vh))}
+#character-dialog:has([data-bloc="e-tiroir"]) :is(.deal-menu-title,.item-card-title,.deal-menu-current){
+  letter-spacing:0;text-transform:none;color:#f6d797;font:700 22px/1.1 "EB Garamond",Georgia,serif
+}
+#character-dialog:has([data-bloc="e-tiroir"]) :is(.deal-menu-label,.item-card-group){
+  color:#edca85;font:700 14px/1.2 Cinzel,Georgia,serif;letter-spacing:.025em;margin-top:5px
+}
+#character-dialog:has([data-bloc="e-tiroir"]) :is(.deal-action,.deal-slot,.deal-offer){
+  background:#190e0744;border-radius:5px;border-bottom-color:#b4874666;font:600 17px/1.05 "EB Garamond",Georgia,serif
+}
+#character-dialog:has([data-bloc="e-tiroir"]) :is(.deal-action,.deal-slot,.deal-offer):is(:hover,:focus-visible){
+  border-color:#c49a5a;background:#743122ad;color:#ffe9b8
+}
+#character-dialog:has([data-bloc="e-tiroir"]) :is(.deal-menu small,.deal-menu-note,.item-card-sub,.item-card-flavor){
+  font:italic 500 15px/1.12 "EB Garamond",Georgia,serif;color:#dec59c
+}
+#character-dialog:has([data-bloc="e-tiroir"]) .deal-offers{grid-template-columns:repeat(2,minmax(0,1fr))}
+#character-dialog:has([data-bloc="e-tiroir"]) .deal-offer{padding:5px;gap:6px;overflow-wrap:anywhere}
+#character-dialog:has([data-bloc="e-tiroir"]) .deal-offer small{display:none}
+#character-dialog:has([data-bloc="e-tiroir"]) .item-card{gap:7px}
+#character-dialog:has([data-bloc="e-tiroir"]) .item-card-art{height:124px;border:0;background:none}
+#character-dialog:has([data-bloc="e-tiroir"]) .item-card-art img{mix-blend-mode:screen;filter:drop-shadow(1px 3px 4px #160903)}
+#character-dialog:has([data-bloc="e-tiroir"]) .item-card-row dt{color:#f3dec2}
+

@@ -41,7 +41,8 @@ for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
   for(const m of (r.css+r.html).matchAll(/(?:url\(\s*["']?|src=")([^"')]+)/g)) if(!/^(?:\{\{|data:|#)/.test(m[1])) images.add(m[1]);
 }
-assert.equal(images.size,45);
+for(const id of ["ev-liste","ev-graphe"]) assert.ok(data.rendus[id].css.includes("assets/fiche/evolution/registre.webp"));
+assert.ok(images.has("assets/fiche/evolution/registre.webp"));
 for(const nom of ["cuir","dorure","registre","aptitudes","conseils"])
   assert.ok(images.has("assets/fiche/competences/"+nom+".webp"),nom);
 assert.ok(images.has("assets/fiche/camp/etabli.webp"));
@@ -50,7 +51,7 @@ for(const k of ["gauche","droite","haut","bas"]) assert.ok(images.has(`assets/ki
 // Au centre de la roue des écoles, le disque des sorts multi-écoles (Idan, 2026-12-08).
 assert.ok(images.has("assets/fiche/magie/multi-ecoles-orbe.webp"));
 // Le tiroir de l'onglet Magie a le parchemin de la page (Idan, 2026-12-07 : il « recouvrira le contenu en dessous »).
-assert.ok(images.has("assets/taverne/papier-froisse.webp"));
+assert.ok(data.rendus["m-stats"].css.includes("assets/fiche/magie/folio.webp"));
 // Sa barre dorée : celle du kit (Idan, 2026-12-07 : « On reprend de la barre dorée en PNG de notre kit »).
 assert.ok(images.has("assets/kit/bordures/barre.webp"));
 // Les icônes de l'onglet Magie (Idan, 2026-12-06 : sa maquette ; détourées de la maquette).
@@ -169,13 +170,10 @@ assert.match(ui,/\.carte\[data-cuir=clair\]\[data-zone=barre\] \.titre\{backgrou
 assert.match(ui,/style="\$\{fichePlace\(r,V\)\}\$\{style\?";"\+esc\(style\):""\}"/);
 assert.match(read("prototype-web/ui.js"),/if \(typeof renderFicheComplete === "function"\) renderFicheComplete\(c\);/);
 assert.doesNotMatch(index,/apercu-ui\.js/);
-// L'onglet Équipement : la silhouette fondue dans le papier (encre transparente, sans cadre), à 20 %.
-assert.match(index,/<filter id="fc-encre"[^>]*>\s*<feColorMatrix type="matrix" values="0 0 0 0 [\d.]+  0 0 0 0 [\d.]+  0 0 0 0 [\d.]+  -0\.2126 -0\.7152 -0\.0722 1 0"\/>/);
 const css=read("prototype-web/styles.css");
 assert.doesNotMatch(css,/\.fc-pont--equipment/,"plus d'onglet pont : l'Équipement a ses blocs");
-// Le filtre d'encre recopié dans le rendu (une bulle ne voit pas le #fc-encre de la page), aux mêmes valeurs.
-assert.match(data.rendus["e-silhouette"].css,/\.sil\{position:absolute;object-fit:contain;opacity:\.2;filter:url\(#eg-encre\);pointer-events:none\}/);
-assert.ok(data.rendus["e-silhouette"].html.includes(index.match(/<feColorMatrix type="matrix" values="[^"]+"\/>/)[0]));
+assert.doesNotMatch(data.rendus["e-silhouette"].html,/class="sil"/);
+assert.match(data.rendus["e-silhouette"].css,/background:var\(--culture\)/);
 assert.doesNotMatch(read("prototype-web/design/index.html"),/data-mode="cultures"|cultures-lab\.js/);
 assert.ok(!fs.existsSync(path.join(ROOT,"prototype-web/design/api/reglages.php")),"plus d'enregistrement des réglages");
 
@@ -355,6 +353,10 @@ assert.deepEqual(roue.etiquettes.map(e=>e.cote),["haut","droite","gauche"]);
 // les conseils sur la page de droite.
 assert.ok(ui.includes('const classement=axes.map(a=>({...a,nom:({pm:"Puissance",mana:"Mana"})[a.cle]||a.nom}));'));
 assert.ok(magieCss.includes(".roue{position:absolute;inset:20px 30px 100px;"),"la roue remonte : Volonté au-dessus de la légende");
+// Le cadre repeint une fois le tiroir de Magie descendu ou remonté (Idan, 2026-12-22 : « le cadre devient flou », « Reste
+// flou ») : Chrome le laissait en basse qualité.
+assert.match(ui,/root\.querySelector\("\.coulisse"\)\?\.addEventListener\("transitionend",event=>\{\n\s*if\(event\.propertyName==="height"\) ficheRepeintCadre\(host\);/);
+assert.match(read("prototype-web/styles.css"),/\.fc-repeint :is\(\.fc-cadre,\.fc-sous-cadre\)\{outline:1px solid transparent\}/);
 assert.doesNotMatch(magieHtml,/id="avis"|class="k-encart"/,"aucun conseil, aucun bouton");
 assert.ok(magieCss.includes(".coulisse{visibility:hidden;"));
 assert.deepEqual([V.ROUE_RANGS.panneau,V.ROUE_RANGS.w],[664,600]);
@@ -734,7 +736,10 @@ assert.match(ui,/el\.toggleAttribute\("data-actif",Boolean\(root\.getElementById
   const k=V.ficheCourbe([{day:1,value:40},{day:5,value:42},{day:10,value:47}],[{day:1,value:38},{day:5,value:null},{day:10,value:39}],{w:100,h:50});
   assert.equal(k.lui,"M0 40 L44.4 30 L100 5");
   assert.equal(k.aire,"M0 40 L44.4 30 L100 5 L100 50 L0 50 Z");
-  assert.equal(k.autres,"M0 50 L100 45");
+  assert.equal(k.autres,"M0 50 M100 45","la courbe ne traverse pas un jour sans comparaison");
+  assert.equal(k.releves[1].yAutres,null);
+  const perte=V.ficheCourbe([{day:1,value:0},{day:2,value:-10}],[],{w:100,h:50});
+  assert.equal(perte.aire,"M0 0 L100 50 L100 0 L0 0 Z");
   assert.deepEqual(k.point,{x:100,y:5});
   assert.deepEqual(k.graduations.map(g=>g.valeur),[38,40,42,44,46,48]);
   const plat=V.ficheCourbe([{day:1,value:20},{day:2,value:20}],[],{w:100,h:40});
@@ -785,17 +790,15 @@ assert.match(ui,/const principale=P\.causesOf\(c,day,choisie\.key,jours\)\[0\];/
 assert.match(ui,/cause:principale\?\.cause\?\{nom:nomCause\(principale\.cause\),part:Math\.round\(principale\.part\*100\)\}:null/);
 assert.match(ui,/k\.startsWith\("entrainement:"\)&&salle\(k\.slice\(13\)\)\?String\(copy\.entrainement_salle\|\|"\{salle\}"\)\.replace\("\{salle\}",salle\(k\.slice\(13\)\)\)/);
 assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif\.offsetHeight>liste\.scrollTop\+liste\.clientHeight\)/);
-// Le rendu de la bible (Idan, 2026-12-10 : « Tu pousses tout ça sur Hostinger ? ») : l'écran en deux, sous les onglets ; à
-// gauche le cadre capitaine (sans titre : « titre inutile »), les périodes, l'accordéon, les flèches du kit ; à droite la
-// courbe de l'XP gagnée, la légende, l'encart de la cause, son bas aligné sur celui de gauche (« ça sera plus joli ! »).
+// Le registre, sur deux pages jointives.
 {
   assert.deepEqual(V.ficheBlocsVisibles(data.blocs,"evolution").map(b=>b.id).filter(id=>id.startsWith("ev-")).sort(),["ev-graphe","ev-liste"]);
   const [gl,gg]=["ev-liste","ev-graphe"].map(id=>data.blocs.find(b=>b.id===id));
   assert.deepEqual([gl.onglet,gl.zone,gg.onglet,gg.zone],["evolution","contenu","evolution","contenu"]);
   assert.ok(gl.x+gl.w<=gg.x,"côte à côte");
   assert.equal(gl.y+gl.h,gg.y+gg.h,"les deux cadres finissent au même niveau");
-  assert.match(data.rendus["ev-graphe"].css,/\.cause\{left:86px;right:60px;bottom:0;/);
-  assert.doesNotMatch(data.rendus["ev-liste"].html,/t\.titre/,"sans titre");
+  assert.equal(gl.x+gl.w,gg.x);
+  assert.ok(data.rendus["ev-liste"].css.includes("var(--culture)"));
   const evVue={...vue,prenom:"Goruk",evolution:{periodes:[{cle:"7j",court:"7j",long:"7 derniers jours"},{cle:"30j",court:"30j",long:"30 derniers jours",actif:true}],
     groupes:[{cle:"stats",nom:"Caractéristiques",ouvert:true,hausses:2,baisses:1,lignes:[{cle:"stats:Force",nom:"Force",de:73,a:82,delta_txt:"+9",actif:true},
       {cle:"stats:Courage",nom:"Courage",de:34,a:38,delta_txt:"+4"},{cle:"stats:Charisme",nom:"Charisme",de:30,a:28,delta_txt:"−2",baisse:true}]},
@@ -806,23 +809,75 @@ assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif
       cause:{nom:"Entraînement : La Meule",part:67}},aucune:false,suivi:true}};
   const l=peindre("ev-liste",evVue),g=peindre("ev-graphe",evVue);
   assert.doesNotMatch(l+g,/\{\{|\}\}|\[object Object\]/);
-  assert.match(l,/<button type="button" class="per per--actif" data-periode="30j" title="30 derniers jours">30j<\/button>/);
-  assert.match(l,/<button type="button" class="groupe" data-ouvert data-groupe="stats"><span class="g-nom">Caractéristiques<\/span><span class="g-compte"><span class="g-haut">▲ 2<\/span><span class="g-bas">▼ 1<\/span><\/span>/);
-  assert.match(l,/<button type="button" class="ligne" data-actif data-stat="stats:Force"><span class="nom">Force<\/span><span class="val">73 → 82<\/span><span class="gain">\+9<\/span><\/button>/);
+  assert.match(l,/class="per per--actif" data-periode="30j" title="30 derniers jours" aria-pressed="true"/);
+  assert.match(l,/data-ouvert data-groupe="stats" aria-expanded="true"/);
+  assert.match(l,/Caractéristiques<\/span>.*▲ 2.*▼ 1/);
+  assert.match(l,/data-actif aria-current="true" data-stat="stats:Force"/);
+  assert.match(l,/Force<\/span>.*73.*→.*82.*\+9/);
   assert.match(l,/class="ligne ligne--baisse" data-stat="stats:Charisme"/);
   assert.doesNotMatch(l,/data-stat="martial:Estoc"/,"un type fermé ne montre pas ses lignes");
-  assert.match(l,/<div class="zone" data-defile-zone>/);
-  assert.match(l,/data-defile-vers="-1"/);
-  assert.match(g,/<h3 class="nom">Force<\/h3><p class="genre">Caractéristiques<\/p>/);
-  assert.match(g,/<span class="unite">XP gagnée<\/span>/);
+  assert.match(l,/data-tour="-1"/);
+  assert.match(l,/data-tour="1"/);
+  assert.match(g,/Caractéristiques<\/p><h3 class="nom" data-mesure>Force/);
+  assert.match(g,/tabindex="0" role="group" aria-label="Évolution en XP"/);
   assert.match(g,/<path class="lui" d="M0 400 L600 20"\/>/);
   assert.match(g,/<path class="autres" d="M0 420 L600 300"\/>/);
-  assert.match(g,/<li class="l-lui">Goruk : <span class="delta">\+1 369 XP<\/span><\/li>/);
-  assert.match(g,/<li class="l-autres">Moyenne des autres : <span class="delta">\+610 XP<\/span><\/li>/);
-  assert.match(g,/<aside class="cause cadre"><h4 class="c-titre">Cause principale<\/h4><p class="c-texte"><b>Entraînement : La Meule<\/b><span class="c-part">67 %<\/span><\/p><\/aside>/);
-  assert.doesNotMatch(peindre("ev-graphe",{...evVue,evolution:{...evVue.evolution,graphe:{...evVue.evolution.graphe,cause:null}}}),/class="cause/,"sans cause notée : rien");
-  assert.match(peindre("ev-liste",{...evVue,evolution:{...evVue.evolution,groupes:[],aucune:true}}),/<p class="vide">Rien n’a changé sur cette période\.<\/p>/);
+  assert.match(g,/Goruk<\/b><span>\+1 369 XP/);
+  assert.match(g,/Moyenne des autres<\/b><span>\+610 XP/);
+  assert.match(g,/Cause principale.*Entraînement : La Meule.*67 %/);
+  assert.doesNotMatch(peindre("ev-graphe",{...evVue,evolution:{...evVue.evolution,graphe:{...evVue.evolution.graphe,cause:null,compagnie:null,autres:""}}}),/class="cause|class="l-autres"|class="autres"/);
+  for(const [suivi,titre] of [[true,"Aucun changement"],[false,"Aucun relevé"]]){
+    const vide=peindre("ev-graphe",{evolution:{aucune:true,suivi}});
+    assert.ok(vide.includes(titre));
+    assert.doesNotMatch(vide,/<svg/);
+  }
+  // Le registre vient de la bible, sans source à côté ; sans titre (Idan, 2026-12-10 : « titre inutile », redit le 2026-12-22).
+  assert.ok(!fs.existsSync(path.join(ROOT,"scripts/fiche-evolution.js")),"pas de source hors de la bible");
+  assert.doesNotMatch(read("scripts/build-fiche-complete.js"),/fiche-evolution/);
+  assert.doesNotMatch(data.rendus["ev-liste"].html,/t\.titre|<h3/,"sans titre");
+  assert.equal(data.rendus["ev-liste"].textes.titre,undefined);
 }
+
+// Les chiffres de la sonde viennent des relevés du moteur, y compris les baisses et les arrivées en cours de période.
+{
+  const reference={characterSheetCopy:JSON.parse(read("data/reference/character-sheet-copy.json")),
+    formulaConstants:JSON.parse(read("data/reference/formula-constants.json"))};
+  const progression=require("../game-core/progression.js").createProgressionRules({reference});
+  const P=require("../game-core/progress-history.js").createProgressHistoryRules({reference,progression});
+  const c={skills:{magic:{Vie:76,Illusion:58}}},autre={skills:{magic:{Vie:10,Illusion:1}}};
+  const jeu={referenceData:reference,campaign:{day:40}},choix={};
+  const code=ui.slice(ui.indexOf("const EVOLUTION_JOURS"),ui.indexOf("function ficheContrat("));
+  const lire=new Function("game","FICHE","FICHE_VIEW","teamCharacters","campaignRules",code+"\nreturn ficheEvolution;")(
+    jeu,{choix},V,()=>[c,autre],()=>({progressRules:P}));
+  assert.equal(lire(c).suivi,false);
+  P.start(c,1);
+  assert.equal(lire(c).aucune,true);
+  P.trackAll([c],"magie_combat",()=>{ c.skills.magic.Vie=84; c.skills.magic.Illusion=54; });
+  P.record(c,20);
+  P.start(autre,31);
+  autre.skills.magic.Vie=12;
+  P.record(autre,39);
+  const e=lire(c),g=e.graphe;
+  assert.deepEqual(e.periodes.map(p=>p.court),["7 jours","30 jours","3 mois","12 mois"]);
+  assert.equal(g.icone,"assets/pictos/ecole-vie.webp");
+  assert.equal(g.releves.length,31);
+  assert.equal(g.releves[0].autres,null);
+  assert.equal(g.releves.find(r=>r.day===31).autres,"0");
+  assert.equal(g.releves.at(-1).xp,g.xp_txt);
+  assert.equal(g.releves.at(-1).value,progression.xpForLevel(84)-progression.xpForLevel(76));
+  assert.equal(g.releves.at(-1).autres,g.compagnie.xp_txt);
+  choix.evolution.cle="magic:Illusion";
+  const baisse=lire(c).graphe;
+  assert.equal(baisse.compagnie,null);
+  assert.ok(baisse.baisse&&baisse.xp_baisse);
+  assert.equal(baisse.cause.nom,"Magie opposée");
+  assert.equal(baisse.cause.part,100);
+  choix.evolution.periode="7j";
+  assert.ok(lire(c).aucune);
+  choix.evolution.periode="12m";
+  assert.equal(lire(c).graphe.releves[1].day,8);
+}
+
 
 // L'onglet Contrat, en haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût ») : le camembert de ce qu'il
 // rapporte, depuis midi dans le sens des aiguilles ; une part seule : le cercle entier.
@@ -1266,22 +1321,37 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.ok(seul.includes('class="lui"'));
 }
 
-// 17. L'onglet Équipement (Idan, 2026-12-21 : « Intègre cet onglet au jeu » ; doc 05, « L'onglet Équipement ») : la grille
-// validée dans la bible (exportée : cases de la silhouette, cadres), le bilan, le tiroir (Inventaire, Comparer) ; la vue
+// 17. L'onglet Équipement (Idan, 2026-12-21 : « Intègre cet onglet au jeu » ; doc 05, « L'onglet Équipement ») : la tenue
+// de Chatty sur cuir (2026-12-22, Idan : « Remplacer la silhouette »), le bilan, le tiroir (Inventaire, Comparer) ; la vue
 // des valeurs ; les gestes ; une vraie fiche, avec le moteur du jeu.
 {
-  const E=data.equipement,copie=JSON.parse(read("data/reference/character-sheet-copy.json"));
-  assert.deepEqual(Object.keys(E.silhouettes),["elfe-homme"]);
-  assert.deepEqual(Object.keys(E.silhouettes["elfe-homme"].cases).sort(),["amulet","armor","belt","boots","cape","gloves","head","pants",
-    "weapon_set_1_main","weapon_set_1_off"]);
-  assert.deepEqual(E.cadres.map(g=>[g.bloc,Object.keys(g.cases).length]),[["e-set2",2],["e-bagues",6],["e-ceinture",4],["e-monture",1]]);
+  const copie=JSON.parse(read("data/reference/character-sheet-copy.json"));
+  const slots=JSON.parse(read("data/reference/equipment-slots.json")).rows;
+  // Tout vient de la bible : plus de silhouette ni de cases exportées ; la place des 23 cases est dans le CSS du rendu.
+  assert.equal(data.equipement,undefined);
+  assert.ok(!fs.existsSync(path.join(ROOT,"scripts/fiche-equipement.js")),"pas de source hors de la bible");
+  assert.doesNotMatch(read("scripts/build-fiche-complete.js"),/silhouettes|fiche-equipement/);
+  const cssTenue=data.rendus["e-silhouette"].css,place={},cote={};
+  for(const [,s,x,y] of cssTenue.matchAll(/\[data-place=(\w+)\]\{left:(\d+)px;top:(\d+)px\}/g)) place[s]={x:+x,y:+y};
+  for(const [,sel,t] of cssTenue.matchAll(/((?:\[data-place=\w+\],?)+)\{width:(\d+)px;height:\2px\}/g))
+    for(const [,s] of sel.matchAll(/data-place=(\w+)/g)) cote[s]=+t;
+  assert.deepEqual(Object.keys(place).sort(),slots.map(s=>s.id).sort());
+  assert.deepEqual(Object.keys(cote).sort(),slots.map(s=>s.id).sort());
+  const cases=Object.values(place).map((p,i)=>({...p,t:cote[Object.keys(place)[i]]}));
+  for(const a of cases){
+    assert.ok(a.x>=0&&a.y>=0&&a.x+a.t<=832&&a.y+a.t<=924);
+    for(const b of cases) if(a!==b)
+      assert.ok(a.x+a.t<=b.x||b.x+b.t<=a.x||a.y+a.t<=b.y||b.y+b.t<=a.y,"cases distinctes");
+  }
+  assert.match(data.rendus["e-silhouette"].html,/ data-place="\{\{place\}\}">/);
+  assert.deepEqual(Object.keys(copie.equipement.courts),["head","armor","cape","amulet","gloves","belt","pants","boots"]);
   const geo=id=>(b=>[b.zone,b.x,b.y,b.w,b.h,b.onglet])(data.blocs.find(b=>b.id===id));
-  assert.deepEqual([geo("e-silhouette"),geo("e-bilan"),geo("e-tiroir")],[["contenu",0,100,860,964,"equipement"],
-    ["contenu",880,140,480,920,"equipement"],["contenu",0,140,1582,924,"equipement"]]);
+  assert.deepEqual([geo("e-silhouette"),geo("e-bilan"),geo("e-tiroir")],[["contenu",8,140,832,924,"equipement"],
+    ["contenu",840,140,734,924,"equipement"],["contenu",8,140,1566,924,"equipement"]]);
   for(const id of ["e-silhouette","e-bilan","e-tiroir"]) assert.doesNotMatch(data.rendus[id].html,/ title=/,id+" : pas de bulle du navigateur");
-  // Fermé, le tiroir laisse passer les clics vers la grille ; seule sa coulisse (barre et poignées) les prend.
+  // Fermé, le tiroir laisse passer les clics vers la grille ; seules les poignées les prennent.
   assert.match(data.rendus["e-tiroir"].css,/:host,\.carte\{pointer-events:none\}/);
-  assert.match(data.rendus["e-tiroir"].css,/\.bascule:checked~\.et \.coulisse\{left:16px\}/);
+  assert.match(data.rendus["e-tiroir"].css,/#eq-ouvert:checked~#eq-inv:checked~\.inv/);
   // La vue des valeurs : plus haut, mieux ; les mots de character-sheet-copy.json.
   const mots=copie.equipement;
   assert.deepEqual([[1,1],[4,4],[1,6]].map(v=>V.ficheEquipValeur({forme:"portee"},v,mots)),["Contact","4 cases","1 à 6 cases"]);
@@ -1301,12 +1371,12 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
     impact:{porte:{plein:false,icone:"<svg></svg>"},choisi:{...tuile,nom:"Plates",categorie:"Lourde"},groupes:cmp.groupes,epingle:true,serre:true},
     comp:{porte:{plein:false,icone:""},tete:[{...tuile,nom:"Plates",categorie:"Lourde"}],vides:[{},{}],groupes:cmp.groupes}}}});
   assert.doesNotMatch(peint,/\{\{|\}\}|undefined/);
-  assert.match(peint,/style="--haut:924px"/);
-  assert.match(peint,/data-eq-poignee="inv">Inventaire<\/button><button type="button" class="poignee poignee--comp" data-eq-poignee="comp">Comparer<b>2<\/b>/);
-  assert.match(peint,/class="case case--epingle case--choisie" data-eq="choisir:a" data-item="a" data-actif>/);
-  assert.match(peint,/class="impact impact--serre">.*<b class="it-nom">Plates<\/b><i class="it-cat">Lourde<\/i><div class="actions"><button type="button" data-eq="equiper:a">Équiper<\/button><button type="button" class="epingler on" data-eq="epingle:a"/s);
-  assert.equal((peint.match(/class="mini mini--vide"/g)||[]).length,2);
-  assert.match(peint,/data-eq="epingle:a" aria-label="Retirer de la comparaison">📌/);
+  for(const cle of ["inv","comp"]) assert.ok(peint.includes('data-eq-poignee="'+cle+'"'));
+  assert.ok(peint.includes('data-eq="choisir:a" data-item="a"'));
+  assert.ok(peint.includes('data-eq="equiper:a"'));
+  assert.ok(peint.includes('data-eq="epingle:a"'));
+  assert.ok(peint.includes('data-eq-select="type"'));
+  assert.equal((peint.match(/class="mini libre"/g)||[]).length,2);
   // Les gestes et le branchement.
   assert.match(ui,/const FICHE_PONTS=\{\};/);
   assert.match(ui,/equipement:FICHE\.onglet==="equipement"\?ficheEquipement\(c\):null,/);
@@ -1339,21 +1409,37 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
     FICHE_VIEW:V,document:{readyState:"loading",addEventListener(){}},MercenairesEquipmentCompare,
     combatEngine:()=>engine,equipmentEffectRules:()=>createEquipmentEffects({engine}),magicRules:()=>createMagicRules({reference:ref,combat:engine}),
     itemCardRules:()=>cartes,equipmentArt:i=>i.itemType==="armor"?"assets/a.webp":null,gearIcon:k=>`<svg data-k="${k}"></svg>`,
-    gearKind:(slot,item)=>item?.itemType||slot.id||"pouch",itemPublicName:i=>i.name,isFemale:()=>false,equipmentSilhouetteSrc:()=>"assets/sil.jpg"});
+    gearKind:(slot,item)=>item?.itemType||slot.id||"pouch",itemPublicName:i=>i.name,isFemale:()=>false});
   require("node:vm").runInContext(ui,ctx);
   const vue=plain(ctx.ficheEquipement(m)),g=vue.grille;
-  assert.deepEqual(g.sil,{src:"assets/sil.jpg",x:-146,y:4,t:846});
+  assert.equal(g.membre,true);
+  const vide=V.ficheBilan({sets:[]},mots);
+  assert.match(peindre("e-bilan",{equipement:{bilan:vide}}),/Aucune arme équipée/);
   assert.equal(g.cases.length,23);
   const kase=slot=>g.cases.find(k=>k.slot===slot);
-  assert.deepEqual([kase("head").x,kase("head").y,kase("ring_1").x,kase("ring_1").y,kase("mount").x,kase("mount").y],[80,64,530,364,680,814]);
+  assert.deepEqual([kase("head").place,kase("head").court,kase("ring_1").court,kase("mount").place],["head","Tête","","mount"]);
   assert.deepEqual([kase("armor").plein,kase("armor").src,kase("head").plein,kase("head").icone],[true,"assets/a.webp",false,'<svg data-k="head"></svg>']);
-  assert.deepEqual(g.cadres.map(k=>[k.titre,k.echange]),[["Set de rechange",true],["Bagues",false],["Ceinture",false],["Monture",false]]);
+  const tenue=peindre("e-silhouette",{equipement:vue});
+  assert.equal((tenue.match(/data-eq-case=/g)||[]).length,23);
+  assert.match(tenue,/data-eq-echange/);
+  assert.match(peindre("e-bilan",{equipement:vue}),/Massue/);
   assert.deepEqual(vue.bilan.lignes_sets.map(l=>l.nom),["Précision","Puissance","Dégâts","Pénétration","Portée"]);
   assert.deepEqual(vue.bilan.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant","Corrosif"]);
   assert.deepEqual(vue.bilan.handicap.map(l=>l.nom),["Vitesse","Esquive","Discrétion","Initiative","Magie"]);
   // L'Intendance : ni monture ni manuel ; les filtres présents ; tri par tier.
   const T=()=>plain(ctx.ficheEquipement(m).tiroir);
   assert.equal(T().compte,6);
+  const added=Array.from({length:29},()=>objet("potion","Potion de soins"));
+  stock.push(...added);
+  assert.deepEqual([T().objets.length,T().apres,T().avant],[16,true,false]);
+  require("node:vm").runInContext("FICHE.equip.page=2",ctx);
+  assert.deepEqual([T().objets.length,T().debut,T().fin],[3,33,35]);
+  stock.splice(-added.length);
+  assert.equal(T().debut,1);
+  const longues=Array.from({length:30},(_,i)=>({nom:String(i),porte:{petit:"Feu"},valeurs:[]}));
+  const pages=plain(ctx.ficheEquipPages({groupes:[{nom:"Essai",lignes:longues}]}));
+  assert.ok(pages.suite&&pages.pages.every(p=>p.groupes[0].lignes.length<=7));
+  assert.deepEqual(pages.pages.flatMap(p=>p.groupes[0].lignes),longues);
   assert.deepEqual(T().types.map(t=>t.nom),["Tout","Armes","Armures","Fioles"]);
   require("node:vm").runInContext("FICHE.equip.type='armor'",ctx);
   assert.equal(T().compte,4);
@@ -1370,6 +1456,11 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   for(const id of ids.slice(0,4)) ctx.ficheEquipEpingler(m,id);
   let t=T();
   assert.equal(t.epingles,3,"trois au plus");
+  assert.deepEqual(t.comp.pages.flatMap(p=>p.groupes.flatMap(g=>g.lignes)),t.comp.groupes.flatMap(g=>g.lignes));
+  const comparatif=peindre("e-tiroir",{equipement:{tiroir:t}});
+  assert.match(comparatif,/Armure de plates|Gambison/);
+  assert.match(comparatif,/Protection/);
+  assert.doesNotMatch(comparatif,/undefined|NaN|Tri : tier/);
   assert.deepEqual([t.comp.tete.length,t.comp.vides.length,t.comp.porte.id],[3,0,"cuir"]);
   assert.ok(t.comp.groupes.flatMap(x=>x.lignes).every(l=>l.valeurs.length===3));
   ctx.ficheEquipEpingler(m,t.comp.tete[0].id);
@@ -1380,13 +1471,30 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   t=T();
   assert.deepEqual([t.epingles,t.comp.porte.id],[1,"massue"],"une arme : une nouvelle comparaison, face à son arme");
   assert.ok(t.comp.groupes.some(x=>x.nom==="Maniement"));
+  // L'essai d'une hallebarde retire l'écu sur la copie uniquement.
+  const ecu=objet("weapon","Écu",{category:"Boucliers"});
+  m.items.push(ecu);
+  m.equipment.slots.weapon_set_1_off=ecu.id;
+  ctx.hallebarde=stock.find(i=>i.name==="Hallebarde");
+  require("node:vm").runInContext("FICHE.equip.choisi=hallebarde.id",ctx);
+  const essai=T();
+  assert.equal(essai.impact.range,"Écu");
+  assert.equal(m.equipment.slots.weapon_set_1_off,ecu.id);
+  assert.match(peindre("e-tiroir",{equipement:{tiroir:essai}}),/À ranger · Écu/);
+  m.equipment.slots.weapon_set_2_main=ctx.hallebarde.id;
+  m.items.push(ctx.hallebarde);
+  const deux=plain(ctx.ficheEquipement(m));
+  assert.equal(deux.grille.cases.find(k=>k.fantome).slot,"weapon_set_2_main");
+  assert.match(peindre("e-silhouette",{equipement:deux}),/>2 mains</);
+  m.items.pop();
+  m.equipment.slots.weapon_set_2_main=null;
   // Les siens : ce qu'il possède sans le porter.
   require("node:vm").runInContext("FICHE.equip.source='siens'",ctx);
   assert.deepEqual(T().objets.map(o=>o.id),["bague"]);
   // Hors de la compagnie : la grille et le bilan, pas de tiroir.
   company.roster=[cap];
   assert.equal(ctx.ficheEquipement(m).tiroir,null);
-  assert.equal(plain(ctx.ficheEquipement(m)).grille.cadres[0].echange,false);
+  assert.doesNotMatch(peindre("e-silhouette",{equipement:plain(ctx.ficheEquipement(m))}),/data-eq-echange/);
   company.roster=[cap,m];
 }
 

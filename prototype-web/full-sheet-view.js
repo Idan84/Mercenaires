@@ -469,9 +469,17 @@ function ficheCourbe(lui,autres=[],{w=600,h=300}={}){
   const r=x=>Math.round(x*10)/10;
   const X=day=>r((day-debut)/duree*w),Y=v=>r(h-(v-bas)/(haut-bas)*h);
   const trace=l=>l.map((p,i)=>`${i?"L":"M"}${X(p.day)} ${Y(Number(p.value))}`).join(" ");
+  const parJour=new Map(leurs.map(p=>[p.day,p.value]));
+  const releves=pts.map(p=>{
+    const moyenne=parJour.get(p.day);
+    return {day:p.day,x:X(p.day),y:Y(p.value),value:p.value,moyenne,yAutres:moyenne==null?null:Y(moyenne)};
+  });
+  const zero=Y(Math.max(bas,Math.min(haut,0)));
   const dernier=pts.at(-1);
   return {
-    w,h,lui:trace(pts),aire:`${trace(pts)} L${X(fin)} ${h} L${X(debut)} ${h} Z`,autres:leurs.length>1?trace(leurs):"",
+    w,h,releves,lui:trace(pts),aire:`${trace(pts)} L${X(fin)} ${zero} L${X(debut)} ${zero} Z`,
+    autres:releves.map((p,i)=>p.yAutres==null?"":`${releves[i-1]?.yAutres==null?"M":"L"}${p.x} ${p.yAutres}`).filter(Boolean).join(" "),
+    finAutres:leurs.length?{x:X(leurs.at(-1).day),y:Y(leurs.at(-1).value)}:null,
     point:{x:X(dernier.day),y:Y(Number(dernier.value))},
     graduations:Array.from({length:Math.round((haut-bas)/pas)+1},(_,i)=>{const v=bas+i*pas;return {y:Y(v),valeur:v};}),
     debut,fin
@@ -534,15 +542,18 @@ function ficheComparaison(r,mots={}){
 // (game-core/equipment-compare.js, NOMS).
 function ficheBilan(b,mots={},noms={}){
   const sets=b?.sets||[],portee={forme:"portee"},plage={forme:"plage"};
-  const rang=(cle,texte,petit=()=>"")=>({nom:noms[cle]||cle,valeurs:sets.map(s=>({texte:texte(s),petit:petit(s)}))});
-  const ligne=l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:l.base==null?null:ficheEquipEcart(l.base,l.valeur)});
-  return {titres:mots.groupes||{},sets:sets.map(s=>({titre:ficheEquipRemplir(mots.set,{n:s.set}),arme:s.nom})),
+  const rang=(cle,texte,petit=()=>"")=>({degats:cle==="degats",nom:noms[cle]||cle,valeurs:sets.map(s=>({texte:texte(s),petit:petit(s)}))});
+  const ligne=l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:l.base==null||l.cle==="Magie"?null:ficheEquipEcart(l.base,l.valeur)});
+  const titres=mots.groupes||{},resistances=(b?.resistances||[]).map(ligne),handicap=(b?.handicap||[]).map(ligne);
+  return {titres,embleme:ficheEmbleme({style:"bouclier"}).src,
+    sets:sets.map(s=>({titre:ficheEquipRemplir(mots.set,{n:s.set}),arme:s.nom,
+      degats:ficheEquipValeur(plage,s.degats,mots),nature:s.types.join(" ou ")})),
     lignes_sets:[rang("precision",s=>ficheEquipNombre(s.precision)),rang("puissance",s=>ficheEquipNombre(s.puissance)),
       rang("degats",s=>ficheEquipValeur(plage,s.degats,mots),s=>s.types.join(" ou ")),
       rang("penetration",s=>s.penetration==null?mots.rien||"–":ficheEquipNombre(s.penetration)),
       rang("portee",s=>ficheEquipValeur(portee,s.portee,mots))],
     protection:(b?.protection||[]).map(l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:null})),
-    resistances:(b?.resistances||[]).map(ligne),handicap:(b?.handicap||[]).map(ligne)};
+    resistances,handicap,colonnes:[{titre:titres.resistances,lignes:resistances},{titre:titres.handicap,lignes:handicap}]};
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,

@@ -2308,9 +2308,10 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
    Pas de bouton retour : la barre du bas mène partout. */
 .dormitory-scene{max-width:none;margin:0}
 .dormitory-scene .camp-scene-nav{display:none}
-body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="dormitory"]{display:flex;align-items:flex-start;min-height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z))}
+/* Le parchemin centré en hauteur (Idan, 2026-12-22 : « qu'il faut centrer verticalement ») ; Mes mercenaires à sa droite. */
+body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="mercenaries"]) [data-camp-scene-panel="dormitory"]{display:flex;align-items:center;gap:24px;min-height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z))}
 /* Le parchemin à gauche de l'écran, comme sur la maquette, hors de la colonne centrale du camp (1 200 px). */
-.dormitory-panel{width:clamp(420px,calc(34 * var(--vw)),600px);max-width:100%;margin-left:calc(-1 * max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px + max(16px,calc(2.5 * var(--vw))))}
+.dormitory-panel{flex:none;width:clamp(420px,calc(34 * var(--vw)),600px);max-width:100%;margin-left:calc(-1 * max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px + max(16px,calc(2.5 * var(--vw))))}
 .dorm-sheet{--encre:#2c1b10;--encre-2:#64492e;--bordeaux:#7a1f1c;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
   --fil-centre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 2' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpolygon points='0,1 50,0 100,1 50,2' fill='url(%23g)'/%3E%3C/svg%3E");
   position:relative;isolation:isolate;display:grid;gap:clamp(5px,.9vh,9px);box-sizing:border-box;padding:clamp(26px,calc(4 * var(--vh)),40px) clamp(28px,calc(2.4 * var(--vw)),40px);color:var(--encre);font:500 17px/1.3 var(--police-texte)}
@@ -2427,7 +2428,7 @@ body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="do
 /* Tous les mercenaires, dans le dortoir (Idan, 2026-12-22) : le fond du dortoir ; les facettes à gauche, la liste à droite
    (roster-facets-ui.js). Mise en page provisoire : Chatty la reprendra. */
 body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image:var(--dormitory-bg,url("assets/dormitory/dortoir-0.jpg"));opacity:1}
-.roster-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.roster-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:stretch}
 .roster-facets{display:grid;gap:8px}
 .roster-facet{border:1px solid #8a6a40;border-radius:9px;background:#2e231c;color:#eadcbc}
 .roster-facet summary{display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:14px;font-weight:700;cursor:pointer}
@@ -2447,7 +2448,24 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .roster-toolbar select:disabled,.roster-sort-direction:disabled{opacity:.45;cursor:default}
 .roster-rank-line{display:block;color:#f6d797;font-size:13px}
 .roster-empty{color:#eadcbc;font-style:italic}
-.roster-scene #initial-squad{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.roster-panel #initial-squad{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+/* Mes mercenaires dans le dortoir, à droite du parchemin jusqu'au bord de l'écran, à la hauteur de l'écran entre les barres.
+   Pas de défilement de la page (Idan, 2026-12-22 : « pas la scroll du navigateur, c'est pas très unreal ! ») : le titre,
+   la recherche et le tri restent en haut ; les filtres et la liste défilent chacun dans leur colonne, sans barre visible. */
+.dormitory-scene .roster-panel{display:none}
+body[data-camp-scene="mercenaries"] .dormitory-scene .roster-panel{display:flex;flex-direction:column;flex:1;min-width:0;box-sizing:border-box;margin:0;
+  margin-right:calc(-1 * max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px + max(16px,calc(2.5 * var(--vw))));
+  height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z));overflow:hidden}
+.roster-panel>.section-title-row,.roster-panel>.roster-toolbar{flex:none}
+.roster-panel .roster-layout{flex:1;min-height:0}
+.roster-panel .roster-main{display:flex;flex-direction:column;height:100%;min-height:0}
+.roster-panel .roster-active{flex:none}
+.roster-panel .roster-facets,.roster-panel #initial-squad{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.roster-panel #initial-squad{flex:1;height:auto;align-content:start}
+.roster-panel .roster-facets{align-content:start}
+.roster-panel .roster-facets::-webkit-scrollbar,.roster-panel #initial-squad::-webkit-scrollbar{display:none}
+/* La ligne ouverte garde le liseré doré du survol. */
+body[data-camp-scene="mercenaries"] .dorm-row[data-open-camp-scene="mercenaries"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(120,86,42,.18),0 0 0 2px rgba(201,164,97,.7)}
 @media(max-width:720px){#initial-squad{grid-template-columns:1fr}.roster-card{grid-template-columns:86px minmax(0,1fr) auto}.roster-card .avatar-frame{width:86px}.roster-count{width:100%}.roster-count-capacity{border-left:0;padding-left:0}.roster-toolbar{justify-content:flex-start}}
 @media(max-width:480px){.roster-card{padding:11px;gap:11px}.roster-card-info .roster-name{font-size:17px}.roster-pictos .picto{width:27px;height:27px}.roster-affinity-hearts{font-size:14px}.roster-toolbar select{flex:1}}
 #character-dialog{background:#201916;color:#eadcbc;border:1px solid #9a7a4f;border-radius:15px;box-shadow:0 24px 70px #000d}

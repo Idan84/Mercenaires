@@ -34,16 +34,25 @@ const lines = UI.rosterRankLines({id: 7}, [{valeur: "Arc", rangs: {7: {score: 93
 assert.match(lines, /<b>Arc<\/b> 93 · 1<sup>er<\/sup> sur 21/);
 assert.match(lines, /<b>Fronde<\/b> 1 · non classé/);
 
-// 4. L'écran est dans le dortoir : son fond, « ← Dortoir », un clic dehors y ramène, le bouton du Dortoir marqué.
+// 4. La liste est dans le dortoir, à droite de son parchemin, sans bouton retour ; un clic dehors ou un second clic sur la
+// ligne la referme ; le bouton du Dortoir reste marqué.
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
-assert.match(html, /data-camp-scene-panel="mercenaries"[^>]*>\s*<div class="camp-scene-nav"><button[^>]*data-open-camp-scene="dormitory"[^>]*>← Dortoir<\/button>/);
+const debut = html.indexOf('data-camp-scene-panel="dormitory"');
+const dortoir = html.slice(debut, html.indexOf("<!-- La Taverne", debut));
+assert.match(dortoir, /<section id="dormitory-view" class="dormitory-panel"><\/section>[\s\S]*<section id="roster-panel" class="panel roster-panel"/);
+assert.doesNotMatch(html, /data-camp-scene-panel="mercenaries"|← Dortoir/);
 assert.match(html, /<aside id="roster-facets"/);
 assert.match(html, /<input type="search" id="roster-search"/);
 assert.ok(html.indexOf('src="/core/roster-facets.js"') < html.indexOf('src="roster-facets-ui.js"'));
 assert.ok(html.indexOf('src="roster-facets-ui.js"') < html.indexOf('src="ui.js"'));
 const css = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");
 assert.match(css, /body\[data-screen="camp"\]\[data-camp-scene="mercenaries"\]::before\{background-image:var\(--dormitory-bg/);
+assert.match(css, /body\[data-camp-scene="mercenaries"\] \.dormitory-scene \.roster-panel\{display:flex;flex-direction:column;flex:1/);
+assert.match(css, /\.roster-panel \.roster-facets,\.roster-panel #initial-squad\{height:100%;min-height:0;overflow-y:auto/);
+assert.match(css, /:is\(\[data-camp-scene="dormitory"\],\[data-camp-scene="mercenaries"\]\) \[data-camp-scene-panel="dormitory"\]\{display:flex;align-items:center/);
 const screen = fs.readFileSync(path.join(root, "prototype-web/screen-ui.js"), "utf8");
+assert.match(screen, /const campScenePanelOf=scene=>scene==="mercenaries"\?"dormitory":scene;/);
+assert.match(screen, /scene==="mercenaries"&&document\.body\.dataset\.campScene==="mercenaries"&&open\.closest\("\.dorm-sheet"\)\?"dormitory":scene/);
 assert.match(screen, /openCampScene\(scene==="mercenaries"\?"dormitory":"home"\)/);
 assert.match(screen, /if\(!event\.target\.isConnected\) return;/);
 assert.match(screen, /scene==="mercenaries"&&button\.dataset\.hudScene==="dormitory"/);

@@ -72,6 +72,12 @@ function masterOut(family,file){
   return name?`${family.out}/${slug(name)}-${match[2]}`:null;
 }
 
+// Préserver le canal alpha du master dans les deux tailles. Les anciens JPG restent opaques.
+function convertirObjet(source,petit,grand,convertir=convert){
+  convertir([source,"-resize","256x256","-quality","82",petit]);
+  convertir([source,"-resize","512x512","-quality","80",grand]);
+}
+
 function main(){
   const available=[];
   const problems=[];
@@ -86,11 +92,9 @@ function main(){
     for(const file of masters(family.dir)){
       const out=masterOut(family,file);
       if(!out){ problems.push(`${family.dir}/${file} : nom ou tier non reconnu`); continue; }
-      // Préserver le canal alpha du master dans les deux tailles. Les anciens JPG restent opaques.
       if(wanted(`${family.dir}/${file}`)){
         const source=path.join(SRC,family.dir,file);
-        convert([source,"-resize","256x256","-quality","82",path.join(OUT,out+".webp")]);
-        convert([source,"-resize","512x512","-quality","80",path.join(OUT_LARGE,out+".webp")]);
+        convertirObjet(source,path.join(OUT,out+".webp"),path.join(OUT_LARGE,out+".webp"));
         console.log(`${family.dir}/${file} → ${out}.webp`);
       }
       available.push(out);
@@ -118,4 +122,4 @@ function main(){
   if(problems.length) process.exitCode=1;
 }
 if(require.main===module) main();
-module.exports={SRC,OUT,OUT_LARGE,families,masters,masterOut,slug,findReference};
+module.exports={SRC,OUT,OUT_LARGE,families,masters,masterOut,slug,findReference,convertirObjet};

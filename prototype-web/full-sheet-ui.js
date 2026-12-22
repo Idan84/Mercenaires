@@ -967,6 +967,7 @@ font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 // d'être apprivoisée). Sans avatar pour son type (en attendant ceux d'Idan) : un cadre provisoire. Règles : stables.js
 // (avatars, fiche, logement, entretien), taming.js (la Grange) ; mots : character-sheet-copy.json, monture.
 const ficheRemplir=(modele,vars)=>String(modele||"").replace(/\{(\w+)\}/g,(m,k)=>vars[k]??"");
+const MONTURES_PAR_PAGE=4;
 function ficheMonture(c){
   const ref=game.referenceData||{},copie=ref.characterSheetCopy?.monture||{},state=game.campaign,company=state?.company;
   const familles=["Compagnon animal",...(ref.skills?.rows||[]).filter(r=>r.parent==="Compagnon animal").map(r=>r.nom)];
@@ -983,9 +984,19 @@ function ficheMonture(c){
   const st=copie.statuts||{};
   const statut=i=>i.recovery?st.repos:state&&typeof tamingOf==="function"&&tamingOf(state,i)?st.grange
     :String(c.equipment?.slots?.mount)===String(i.id)?st.equipee:i.tamedBy===c.id?st.apprivoisee:st.a_apprivoiser;
-  const choisie=siennes.find(i=>String(i.id)===String(FICHE.choix.monture))||siennes[0]||null;
-  const montures=siennes.map(i=>({id:String(i.id),nom:mountName(i),espece:i.name,statut:statut(i),src:rules.avatarOf(i)?.carre||"",
-    icone:rules.avatarOf(i)?"":icone,choisie:i===choisie}));
+  // La liste se filtre par famille réelle, jamais par un catalogue d'espèces figé.
+  const famille=i=>rules.sheetOf(i)?.espece||i.category||"";
+  const effectifs=new Map();
+  for(const i of siennes) effectifs.set(famille(i),(effectifs.get(famille(i))||0)+1);
+  const filtrable=siennes.length>MONTURES_PAR_PAGE&&effectifs.size>1;
+  const filtre=filtrable&&effectifs.has(FICHE.choix.familleMonture)?FICHE.choix.familleMonture:"";
+  const visibles=filtre?siennes.filter(i=>famille(i)===filtre):siennes;
+  const choisie=visibles.find(i=>String(i.id)===String(FICHE.choix.monture))||visibles[0]||null;
+  const filtres=[...effectifs].filter(([nom])=>nom).sort(([a],[b])=>a.localeCompare(b,"fr"))
+    .map(([nom,n])=>({nom,n,active:nom===filtre}));
+  for(const k of competences) k.active=!!choisie&&k.nom===famille(choisie);
+  const montures=visibles.map(i=>({id:String(i.id),nom:mountName(i),espece:i.name,statut:statut(i),
+    repos:!!i.recovery,liee:!!i.tamedBy,src:rules.avatarOf(i)?.carre||"",icone,choisie:i===choisie}));
   if(!choisie) return {competences,montures,detail:null};
   const row=rules.sheetOf(choisie)||{},feuille=rules.ownSheet(choisie)||{},av=rules.avatarOf(choisie);
   const n=v=>Math.round(Number(v)||0),liste=o=>Object.entries(o||{}).map(([nom,v])=>({nom,valeur:n(v)}));
@@ -1004,19 +1015,133 @@ function ficheMonture(c){
   const apprivoiser=choisie.tamedBy!==c.id&&t&&state&&!t.tooBig(c,choisie)?ficheRemplir(copie.apprivoiser,{p:pct(t.oddsFor(state,c,choisie).chance)}):"";
   const maison=rules.houseWords(rules.houseOf(choisie)).the||"";
   const sk=feuille.skills||{};
-  return {competences,montures,detail:{id:String(choisie.id),nom:mountName(choisie),espece:row.nom||choisie.name,famille:row.espece||"",
+  const picto=nom=>typeof statIcon==="function"?statIcon(nom):"";
+  const sorts=(feuille.spells||[]).map(s=>{
+    const ecole=(ref.spells?.rows||[]).find(x=>(s.code&&x.code===s.code)||x.nom===s.name)?.ecole;
+    return {nom:s.name,picto:ecole?"assets/pictos/ecole-"+FICHE_VIEW.ficheSlug(ecole)+".webp":""};
+  });
+  const seule=siennes.length===1;
+  return {competences,montures,seule,filtre,filtrable,filtres,total:siennes.length,plusieurs:!seule,
+    pages:montures.length>MONTURES_PAR_PAGE,detail:{id:String(choisie.id),nom:mountName(choisie),espece:row.nom||choisie.name,famille:row.espece||"",
     statut:statut(choisie),etat:choisie.recovery?ficheRemplir(copie.repos?.[choisie.recovery.kind],{n:choisie.recovery.daysLeft}):"",
     alignement:row.alignement||"",entretien:ficheRemplir(copie.entretien,{n:rules.upkeepOf(choisie)}),
     logement:maison.replace(/^(les|le|la|l’)\s*/i,"").replace(/^./,x=>x.toUpperCase()),apprivoiser,
     trop_grand:row.compagnon!==true&&!rules.rides(c,choisie)?copie.trop_grand:"",
-    portrait:av?.portrait||"",icone:av?"":icone,
+    portrait:av?.portrait||"",icone,
+    legendeBasse:av?.legende==="bas"||(!av?.legende&&["Dragons","Grands monstres"].includes(famille(choisie))),
     attaque:at?{nom:at.nom,degats:at.sans_degats?"":typeof damageRange==="function"?damageRange(at.degats_pv_base):"",penetration}:null,
-    caracs:liste(feuille.stats||row.caracteristiques).sort((a,b)=>rang(a.nom)-rang(b.nom)),
-    resistances:liste(feuille.resistances||row.resistances).map(r=>({...r,nom:r.nom.replace(/^Résistance\s+(au|aux|à la|à l’)?\s*/i,"").replace(/^./,x=>x.toUpperCase())})),
+    caracs:liste(feuille.stats||row.caracteristiques).map(r=>({...r,icone:picto(r.nom)})).sort((a,b)=>rang(a.nom)-rang(b.nom)),
+    resistances:liste(feuille.resistances||row.resistances).map(r=>({...r,icone:picto(r.nom),nom:r.nom.replace(/^Résistance\s+(au|aux|à la|à l’)?\s*/i,"").replace(/^./,x=>x.toUpperCase())})),
     competences:[...liste(sk.martial),...liste(sk.social),...liste(sk.magic)].filter(x=>x.valeur>0),
-    sorts:(feuille.spells||[]).map(s=>({nom:s.name})),particularites,
+    sorts,particularites,unSort:sorts.length===1,unTrait:particularites.length===1,
     renommable:typeof renamable==="function"&&renamable(c)}};
 }
+// Conserver la liste et les deux pages de la fiche indépendantes. La sélection seule
+// change le portrait. Les flèches et la molette ne changent jamais l'animal équipé.
+function ficheBrancherMonture(root){
+  for(const image of root.querySelectorAll("img[data-avatar]")){
+    const repli=()=>image.remove();
+    image.addEventListener("error",repli,{once:true});
+    if(image.complete&&!image.naturalWidth) repli();
+  }
+  for(const nom of root.querySelectorAll(".txt b,.mo-nom")) nom.classList.toggle("long",nom.textContent.length>10);
+  const liste=root.querySelector(".mm");
+  if(liste){
+    const filtre=liste.querySelector("details");
+    if(filtre){
+      filtre.addEventListener("click",event=>{
+        const option=event.target.closest("[data-famille]");
+        if(!option) return;
+        FICHE.choix.familleMonture=option.dataset.famille;
+        renderFicheComplete(game.sheetCharacter);
+      });
+      filtre.addEventListener("keydown",event=>{
+        if(event.key==="Escape"&&filtre.open){
+          event.preventDefault();
+          event.stopPropagation();
+          filtre.open=false;
+          filtre.querySelector("summary").focus();
+        }
+      });
+      filtre.addEventListener("focusout",event=>{ if(!filtre.contains(event.relatedTarget)) filtre.open=false; });
+    }
+    document.fonts?.ready.then(()=>ficheAjusteLibelles(liste));
+    const items=[...liste.querySelectorAll(".m")],taille=MONTURES_PAR_PAGE;
+    const ouvrir=ficheNavigation(liste,liste.querySelector(".pages"),page=>{
+      items.forEach((item,i)=>{ item.hidden=Math.floor(i/taille)!==page; });
+      ficheAjusteLibelles(liste);
+    });
+    ouvrir(Math.floor(items.findIndex(el=>el.classList.contains("m--choisie"))/taille),Math.ceil(items.length/taille));
+  }
+  const fiche=root.querySelector(".md");
+  if(!fiche) return;
+  const apercu=fiche.querySelector(".apercu"),stats=fiche.querySelector(".stats");
+  function choisir(details){
+    if(fiche.classList.contains("solo")) return;
+    apercu.hidden=details;
+    stats.hidden=!details;
+    for(const bouton of fiche.querySelectorAll("[data-vue]"))
+      bouton.setAttribute("aria-pressed",String((bouton.dataset.vue==="stats")===details));
+  }
+  for(const bouton of fiche.querySelectorAll("[data-vue]")) bouton.addEventListener("click",()=>{
+    FICHE.choix.statsMonture=bouton.dataset.vue==="stats";
+    choisir(FICHE.choix.statsMonture);
+    ficheAjusteLibelles(fiche);
+  });
+  // Mesurer le contenu avant de restaurer la page des caractéristiques.
+  stats.hidden=!fiche.classList.contains("solo");
+  fichePagesAnimal(apercu);
+  choisir(!!FICHE.choix.statsMonture);
+  const ajuster=()=>ficheAjusteLibelles(fiche);
+  ajuster();
+  document.fonts?.ready.then(ajuster);
+}
+
+// Les rubriques sont composées de lignes à hauteur fixe. Les garder ensemble si possible.
+// Un animal particulièrement fourni garde le titre en tête de chaque page de sa rubrique.
+function fichePagesAnimal(zone){
+  const nav=zone.querySelector(".pages"),corps=zone.querySelector(".contenu");
+  const savoir=corps.querySelector(".savoir"),pas=zone.closest(".solo")?1:2;
+  if(savoir){
+    const valeurs=[...savoir.querySelectorAll(".val")];
+    for(let i=0;i<valeurs.length;i+=pas){
+      const ligne=document.createElement("div");
+      ligne.className="rangee";
+      ligne.append(...valeurs.slice(i,i+pas));
+      savoir.append(ligne);
+    }
+  }
+  const blocs=[...corps.children],tient=()=>blocs.reduce((h,b)=>h+b.offsetHeight,0)<=corps.clientHeight;
+  if(tient()) return;
+  zone.classList.add("dense");
+  if(tient()) return;
+  nav.hidden=false;
+  const limite=corps.clientHeight,pages=[[]];
+  let reste=limite;
+  function ajouter(el,h){
+    if(h>reste&&pages.at(-1).length){ pages.push([]); reste=limite; }
+    pages.at(-1).push(el);
+    reste-=h;
+  }
+  for(const bloc of blocs){
+    const lignes=[...bloc.querySelectorAll(".rangee")];
+    if(bloc.offsetHeight<=limite||lignes.length<2){ ajouter(bloc,bloc.offsetHeight); continue; }
+    const hauteur=lignes[0].offsetHeight;
+    const titre=bloc.offsetHeight-hauteur*lignes.length,taille=Math.max(1,Math.floor((limite-titre)/hauteur));
+    for(let i=0;i<lignes.length;i+=taille){
+      const section=bloc.cloneNode(false);
+      section.append(bloc.firstElementChild.cloneNode(true),...lignes.slice(i,i+taille));
+      ajouter(section,titre+hauteur*Math.min(taille,lignes.length-i));
+    }
+  }
+  const ouvrir=ficheNavigation(zone,nav,page=>{
+    corps.textContent="";
+    corps.append(...pages[page]);
+    ficheAjusteLibelles(corps);
+  });
+  ouvrir(0,pages.length);
+}
+
 // Les gestes de l'onglet (ficheClic) : choisir une de ses montures ; la renommer (le crayon ; stables.js, rename).
 function ficheMontureClic(el){
   const c=game.sheetCharacter;
@@ -1447,6 +1572,7 @@ function fichePeindre(host,b,vue){
     if(liste) liste.scrollBy({top:Math.sign(Number(fleche.dataset.defileVers)||0)*(liste.firstElementChild?.offsetHeight||100),behavior:"smooth"});
   });
   if(b.id==="h-journal"||b.id==="volet-journal") ficheFeuilleter(root,b.id);
+  if(b.id==="mo-montures"||b.id==="mo-detail") ficheBrancherMonture(root);
   if(b.id==="ev-liste") fichePagesEvolution(root);
   if(b.id==="ev-graphe") ficheSondeEvolution(root,vue.evolution?.graphe);
   if(b.id.startsWith("ev-")){

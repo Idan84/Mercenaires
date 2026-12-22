@@ -134,6 +134,21 @@ Idan y dépose les décors des lieux (2026-11-14) : `media/background/Taverne/`,
 
 Premier dépôt des images des objets (2026-10-23) : `media/equipements/armures/` (une image par armure et par tier, T1 à T4 ; le T4 n'est pas encore en jeu) et `media/equipements/Frames/` (les cadres de tier). Le dossier n'est pas listable de l'extérieur (403) : `api/equipment.php` le liste, sous-dossiers compris, avec la même bibliothèque que les avatars : https://bloodandwages.idanwizen.com/api/equipment.php. **Le jeu ne lit pas ce dossier** : depuis le même jour, les masters sont dans Git (`assets-src/Equipements/`, plus simple pour Idan comme pour JC3) et les versions du jeu sont tirées par `scripts/build-equipment.js`.
 
+### PNG d'équipement : `media/Equipements_PNG/`
+
+Idan, 2026-12-22 : « Comment je fais pour remplacer rapidement tous les JPEG d'équipement par des PNG ? » Pour des
+centaines d'images, le FTP plutôt que la Design Lab (un « Remplacer » par image). Idan dépose ses PNG transparents dans
+`media/Equipements_PNG/` (FTP ou gestionnaire de fichiers de hPanel), en vrac ou dans un sous-dossier par famille
+(`Armes/`, `Casques/`…), nommés comme les masters : l'objet et son tier (`Hache_guerre_2.png`), reconnus par
+`build-equipment.js` comme les JPEG. La mise en ligne pose dans le dossier un `LISEZ-MOI.txt`
+(`scripts/build-equipment-png-folder.js`, un exemple par famille) ; `api/equipements-png.php` le liste (chemin, taille,
+date) : https://bloodandwages.idanwizen.com/api/equipements-png.php. Quand Idan dit « regarde les PNG »,
+`node scripts/integrer-depots.js <rapport.png>` les traite avec les dépôts : chaque PNG est un dépôt « remplacer » de
+son objet, mêmes vérifications, le master PNG prend la place du JPEG dans `assets-src/Equipements/`, puis
+`build-equipment.js --only`. Le registre retient le chemin, la taille et la date : un PNG laissé dans le dossier n'est
+repris que s'il change. Un nom non reconnu, ou ambigu hors de son sous-dossier, reste « à voir ». Le rapport montre
+ceux à voir d'abord, en pages de 30 (`rapport-1.png`, `rapport-2.png`…). Le jeu ne lit pas ce dossier.
+
 ### Silhouettes d'équipement : `media/Avatars_Equipements/`
 
 Décision d'Idan du 2026-10-21. Il s'agit d'une silhouette par peuple et par sexe, soit 20 images. Elle remplace le mannequin de l'onglet Équipement de la fiche et s'affiche en multiply : le blanc disparaît sur le fond beige, sans détourage.

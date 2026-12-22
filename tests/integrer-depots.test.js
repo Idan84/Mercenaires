@@ -8,7 +8,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const os=require("node:os");
 const path=require("node:path");
-const {enAttente,destination,verifier,SEUILS}=require("../scripts/integrer-depots.js");
+const {enAttente,depotsPng,destination,verifier,SEUILS,PNG_API}=require("../scripts/integrer-depots.js");
 const Tavern=require("../scripts/build-tavern.js");
 const Equipment=require("../scripts/build-equipment.js");
 
@@ -136,4 +136,40 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
   assert.match(read("scripts/integrer-depots.js"),/fiche\.avant=fs\.existsSync\(jeuFichier\)\?\(fs\.copyFileSync\(jeuFichier,avant\),avant\):null;/);
 }
 
-console.log("Dépôts de la Design Lab : en attente, rangement, vérifications, taverne et objets — OK");
+// 7. Les PNG d'équipement déposés par FTP (media/Equipements_PNG/, Idan, 2026-12-22 : « Comment je fais pour remplacer
+// rapidement tous les JPEG d'équipement par des PNG ? ») : chacun remplace l'objet que son nom désigne.
+{
+  const liste={base:"media/Equipements_PNG",files:[
+    {path:"Armes/Hache_guerre_2.png",octets:10,date:"2026-12-22T18:00:00Z"},
+    {path:"Cape d esquive T3.png",octets:11,date:"2026-12-22T18:01:00Z"},
+    {path:"Truc_9.png",octets:12,date:"2026-12-22T18:02:00Z"}]};
+  const [hache,cape,truc]=depotsPng(liste);
+  assert.deepEqual([hache.type,hache.famille,hache.cible,hache.fichier],
+    ["remplacer","objets","assets/equipment-large/armes/hache-de-guerre-2.webp","media/Equipements_PNG/Armes/Hache_guerre_2.png"]);
+  assert.equal(cape.cible,"assets/equipment-large/capes/cape-d-esquive-3.webp","en vrac, sans sous-dossier");
+  assert.match(truc.erreur,/Nom ou tier non reconnu/);
+  assert.match(destination(truc).erreur,/Nom ou tier non reconnu/);
+  // Le master garde le nom de l'ancien, en PNG ; l'ancien JPEG part.
+  const dest=destination(hache);
+  assert.match(dest.master,/^assets-src\/Equipements\/Armes\/Hache_guerre_2(_\d+)?\.png$/);
+  assert.ok(dest.supprimer.length&&dest.supprimer.every(f=>/\.jpg$/.test(f)));
+  // Un PNG qui change (taille ou date) est repris ; deux noms inconnus ne se remplacent pas l'un l'autre.
+  const change=depotsPng({files:[{...liste.files[0],octets:99}]})[0];
+  assert.notEqual(change.id,hache.id);
+  assert.equal(depotsPng(liste)[0].id,hache.id);
+  const {aTraiter}=enAttente([truc,{...truc,id:"png-autre",png:"Machin_1.png"}],{rows:[]});
+  assert.equal(aTraiter.length,2);
+  // Le dossier sur Hostinger : la liste (api/equipements-png.php), le LISEZ-MOI que la mise en ligne y pose.
+  assert.equal(PNG_API,"https://bloodandwages.idanwizen.com/api/equipements-png.php");
+  assert.match(read("prototype-web/api/equipements-png.php"),/avatar_find_dir\(\$site, \['media', 'equipements_png'\]\)/);
+  assert.match(read("scripts/build-site.sh"),/node scripts\/build-equipment-png-folder\.js "\$OUT"/);
+  const lisez=require("../scripts/build-equipment-png-folder.js").lisezMoi();
+  assert.match(lisez,/regarde les PNG/);
+  assert.match(lisez,/- Casques\/Casque_de_constitution_T1\.png/);
+  for(const l of lisez.split("\n").filter(l=>/^- \w+\//.test(l)))
+    assert.doesNotMatch(l,/_\d{8,}\.png|[éèàù']/,"exemples sans horodatage, accent ni apostrophe : "+l);
+  // Le rapport : ceux à voir d'abord, en pages de 30.
+  assert.match(read("scripts/integrer-depots.js"),/const PAGE=30,pages=/);
+}
+
+console.log("Dépôts de la Design Lab et PNG d'équipement : en attente, rangement, vérifications, taverne et objets — OK");

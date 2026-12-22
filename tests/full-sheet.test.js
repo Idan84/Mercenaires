@@ -1578,13 +1578,14 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
 // compagnie (stables.js, taming.js, stable-ui.js) ; le rendu ; les gestes.
 {
   const geo=id=>(b=>[b.zone,b.x,b.y,b.w,b.h,b.onglet])(data.blocs.find(b=>b.id===id));
-  assert.deepEqual([geo("k-animal"),geo("mo-montures"),geo("mo-detail")],[["contenu",30,105,1522,140,"monture"],
-    ["contenu",30,270,400,765,"monture"],["contenu",460,270,1092,765,"monture"]]);
+  assert.deepEqual([geo("k-animal"),geo("mo-montures"),geo("mo-detail")],[["contenu",8,124,1566,200,"monture"],
+    ["contenu",8,324,400,740,"monture"],["contenu",8,324,1566,740,"monture"]]);
   for(const id of ["k-animal","mo-montures","mo-detail"]) assert.doesNotMatch(data.rendus[id].html,/ title="[^{]/,id+" : pas de bulle du navigateur");
-  // Beaucoup de montures : les flèches du kit, pas de barre ; le détail ne se tasse pas.
-  assert.match(data.rendus["mo-montures"].html,/<div class="zone" data-defile-zone><img class="defile defile--haut" data-defile-vers="-1"/);
-  assert.match(data.rendus["mo-montures"].css,/scrollbar-width:none/);
-  assert.match(data.rendus["mo-detail"].css,/\.col>\*\{flex:none\}/);
+  for(const id of ["mo-montures","mo-detail"]){
+    for(const sens of [-1,1]) assert.ok(data.rendus[id].html.includes('data-tour="'+sens+'"'));
+    assert.doesNotMatch(data.rendus[id].css,/overflow(-y)?:\s*(auto|scroll)/);
+  }
+  assert.match(data.rendus["k-animal"].css,/var\(--culture\)/);
   const copie=JSON.parse(read("data/reference/character-sheet-copy.json"));
   assert.deepEqual(Object.keys(copie.monture.statuts),["equipee","apprivoisee","a_apprivoiser","grange","repos"]);
 
@@ -1636,7 +1637,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.deepEqual(v.montures.map(x=>[x.espece,x.statut,x.choisie]),[["Destrier","Équipée",true],["Licorne","À apprivoiser",false],
     ["Loup","Au repos",false],["Pégase","Apprivoisée",false],["Tricératops","À la Grange",false]]);
   assert.ok(v.montures.every(x=>x.nom&&x.nom!==x.espece),"un nom donné à l'arrivée");
-  assert.deepEqual([v.montures[0].src,v.montures[0].icone,v.montures[1].src],["assets/montures/destrier/destrier-1-carre.webp","",""]);
+  assert.deepEqual([v.montures[0].src,v.montures[0].icone,v.montures[1].src],["assets/montures/destrier/destrier-1-carre.webp",'<svg data-k="mount"></svg>',""]);
   assert.equal(v.montures[1].icone,'<svg data-k="mount"></svg>',"sans avatar : le cadre provisoire");
   // Le détail du destrier : sa fiche, son attaque, l'ordre des caractéristiques de la fiche d'un mercenaire.
   let d=v.detail;
@@ -1668,14 +1669,47 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   v=vue();
   const k=peindre("k-animal",{monture:v}),liste=peindre("mo-montures",{monture:v}),detail=peindre("mo-detail",{monture:v});
   for(const html of [k,liste,detail]) assert.doesNotMatch(html,/\{\{|\}\}|undefined/);
-  assert.equal((k.match(/class="c( c--tete)?" tabindex="0"/g)||[]).length,10);
-  assert.match(k,/<span class="autres"><strong>Compagnon animal<\/strong>Moyenne des autres : <b>\d+<\/b><br>De <b>\d+<\/b> à <b>\d+<\/b><\/span>/);
-  assert.match(liste,/<div class="m m--choisie" data-actif data-mo-choisir="mo-destrier"><span class="av"><img src="assets(&#x2F;|\/)montures(&#x2F;|\/)destrier(&#x2F;|\/)destrier-1-carre\.webp" alt="">/);
-  assert.match(liste,/data-mo-choisir="mo-licorne"><span class="av"><svg data-k="mount"><\/svg><\/span>/);
-  assert.match(detail,/<div class="ligne"><h2 class="mo-nom">[^<]+<\/h2><span class="crayon" data-mo-renommer="mo-destrier" title="Renommer">✎<\/span><\/div>/);
-  assert.match(detail,/<span>Pénétration<\/span><b>Contondant 50<\/b>/);
-  assert.equal(peindre("mo-montures",{monture:{montures:[],competences:[],detail:null}}).includes("Aucune monture"),true);
-  assert.equal(peindre("mo-detail",{monture:{montures:[],competences:[],detail:null}}),"");
+  assert.equal((k.match(/tabindex="0"/g)||[]).length,10);
+  assert.match(k,/Moyenne des autres : <b>\d+<\/b><br>De <b>\d+<\/b> à <b>\d+<\/b>/);
+  assert.deepEqual(v.competences.filter(c=>c.active).map(c=>c.nom),["Équidés"]);
+  assert.match(liste,/aria-pressed="true" data-mo-choisir="mo-destrier"/);
+  assert.match(liste,/data-avatar src="assets(&#x2F;|\/)montures(&#x2F;|\/)destrier(&#x2F;|\/)destrier-1-carre\.webp"/);
+  assert.match(liste,/data-mo-choisir="mo-licorne">\s*<span class="av"><svg data-k="mount"><\/svg><\/span>/);
+  assert.match(detail,/data-mo-renommer="mo-destrier" aria-label="Renommer"/);
+  assert.match(detail,/aria-label="Pénétration" data-mesure>Contondant 50/);
+  assert.match(detail,/data-vue="stats"/);
+  assert.equal(v.filtrable&&v.pages,true);
+  assert.deepEqual(v.filtres.map(x=>[x.nom,x.n]),[["Bêtes à cornes",1],["Canidés",1],["Équidés",3]]);
+  const filtrer=nom=>require("node:vm").runInContext("FICHE.choix.familleMonture="+JSON.stringify(nom),ctx);
+  filtrer("Canidés");
+  const chiens=vue();
+  assert.equal(chiens.detail.id,"mo-loup");
+  assert.deepEqual([chiens.seule,chiens.filtrable,chiens.pages,chiens.montures.length],[false,true,false,1]);
+  assert.match(peindre("mo-montures",{monture:chiens}),/data-famille="Canidés" aria-pressed="true"/);
+  filtrer("Famille disparue");
+  assert.equal(vue().filtre,"");
+  filtrer("");
+  const items=m.items;
+  m.items=[licorne];
+  const unique=vue(),solo=peindre("mo-detail",{monture:unique});
+  assert.equal(peindre("mo-montures",{monture:unique}),"");
+  assert.equal(unique.seule,true);
+  assert.match(solo,/class="md solo"/);
+  assert.match(solo,/Création de double/);
+  assert.equal(unique.detail.sorts[0].picto,"assets/pictos/ecole-illusion.webp");
+  assert.doesNotMatch(solo,/data-vue=/);
+  assert.equal((solo.match(/class="val"/g)||[]).length,14+unique.detail.competences.length);
+  m.items=[];
+  const sans=vue();
+  assert.equal(sans.detail,null);
+  assert.match(peindre("mo-detail",{monture:sans}),/Aucune monture/);
+  assert.equal(peindre("mo-montures",{monture:sans}),"");
+  assert.equal(sans.competences.length,10);
+  donne("papillon_telepathe",{petName:"<Songe>"});
+  const papillon=peindre("mo-detail",{monture:vue()});
+  assert.match(papillon,/&lt;Songe&gt;/);
+  assert.doesNotMatch(papillon,/class="combat"|class="sorts"/);
+  m.items=items;
   // Les gestes (ficheClic) ; le branchement de la vue.
   assert.match(ui,/monture:FICHE\.onglet==="monture"\?ficheMonture\(c\):null,/);
   assert.match(ui,/const monture=\/\^mo-\(montures\|detail\)\$\/\.test\(bloc\|\|""\)&&chemin\.find\(n=>n\.dataset\?\.moChoisir\|\|n\.dataset\?\.moRenommer\);/);

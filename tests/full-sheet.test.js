@@ -1270,6 +1270,14 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.match(h,/<input type="radio" name="kligne" id="kl-haches" class="kl-choix" checked><label class="kl-ligne kl-ligne--section" for="kl-haches">Haches<\/label><div class="kr">/);
   assert.match(h,/id="kl-attaque" class="kl-choix">/);
   assert.match(h,/<span class="e-autres"><strong>A<\/strong><span class="e-comp">Moyenne des autres : <b>50<\/b><br>De <b>20<\/b> à <b>200<\/b><\/span><\/span>/);
+  // Son rang dans la compagnie au survol (Idan, 2026-12-22 : « Il manque au survol le rang dans la compagnie ») : comme
+  // l'onglet Magie, « 1er », « 3e », sur les membres classés (au-dessus de 1), lui compris.
+  const classe=(rang,classes)=>V.ficheRoue(axes.map(a=>({...a,rang,premier:rang===1,classes})),V.ROUE_COMPETENCES);
+  const avecRang=r=>peindre("k-liste",{liste_competences:{lignes:[{cle:"attaque",titre:"Attaque",section:false,choisie:true,roue:r}]}});
+  assert.match(avecRang(classe(1,8)),/à <b>200<\/b><br>Rang : <b>1<sup>er<\/sup><\/b> sur <b>8<\/b><\/span>/);
+  assert.match(avecRang(classe(3,14)),/Rang : <b>3<sup>e<\/sup><\/b> sur <b>14<\/b>/);
+  assert.doesNotMatch(h,/Rang :/,"pas classé (à 1), pas de rang");
+  assert.match(ui,/rang,premier:rang===1,classes:rang\?comp\.sur\+1:0,/);
   // Au survol, le détail de l'équipement (Idan, 2026-12-20 : « au survol sur la roue ») : la base, chaque objet, le total.
   assert.match(h,/<span class="e-equip"><span class="eq-ligne"><span>Base<\/span><b>57<\/b><\/span><span class="eq-ligne eq-ligne--malus"><span>Armure d’écailles<\/span><b>−14<\/b><\/span><span class="eq-ligne eq-ligne--total"><span>Total<\/span><b>43<\/b><\/span><\/span>/);
   assert.match(h,/class="repere repere--gauche moitie--bas"/);

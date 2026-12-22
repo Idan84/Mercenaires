@@ -200,8 +200,12 @@ function ficheListeCompetences(c,armes=[]){
     const haut=Math.max(1,v,...vals),comp=FICHE_VIEW.ficheComparer(v,vals);
     const echelle=parCompagnie.has(nom)?haut:Math.max(L.type==="arme"?Number(ech.arme)||200:Number(ech.defaut)||100,haut);
     const equipement=L.type==="arme"?null:ficheDetailEquipement(eff(c)[nom]);
+    // Son rang dans la compagnie (Idan, 2026-12-22 : « Il manque au survol le rang dans la compagnie ») : comme l'onglet
+    // Magie, les ex aequo partagent leur rang, les membres à 1 ne sont pas classés ; classes : lui compris.
+    const rang=comp?.rang??null;
     return {cle:FICHE_VIEW.ficheSlug(nom),nom:FICHE_VIEW.ficheAxeNom(nom),valeur:v,echelle,
-      moy:comp?.moy??null,min:comp?.min??null,max:comp?.max??null,sur:comp?.sur||0,autres:Boolean(comp),equipement,bulle:Boolean(comp||equipement)};
+      moy:comp?.moy??null,min:comp?.min??null,max:comp?.max??null,sur:comp?.sur||0,
+      rang,premier:rang===1,classes:rang?comp.sur+1:0,autres:Boolean(comp),equipement,bulle:Boolean(comp||equipement)};
   }),FICHE_VIEW.ROUE_COMPETENCES);
   const preferee=(armes||[]).map(a=>lignes.find(L=>L.type==="arme"&&L.noms.includes(a))).find(Boolean)||lignes[0];
   return {lignes:lignes.map(L=>({cle:L.cle,titre:L.titre,section:L.section,choisie:L===preferee,roue:roue(L)}))};

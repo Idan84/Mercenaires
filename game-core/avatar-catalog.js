@@ -175,6 +175,43 @@
     return {rows,warnings};
   }
 
+  // Avatars des montures (Idan, 2026-12-22 : « comme les avatars de mercenaires, un dossier sur le FTP dans lequel le jeu
+  // va piocher un truc dispo ») : déposés sur Hostinger dans media/Avatars_Montures (index : api/montures.php). Un avatar =
+  // deux images du même type et du même numéro, nommées comme les mercenaires par Flow : « Destrier_12.jpg » (le 9:16) et
+  // « Destrier_12_square.jpg » (le carré, reconnu à sa forme). Le type se lit dans le nom, ou dans un sous-dossier
+  // (« Destriers/12.jpg ») : son nom ou son code dans mounts.json, accents, majuscules, tirets et pluriel indifférents
+  // (« Papillon-telepathe_3 », « Pegases_1 »). L'identifiant (« destrier-012 ») ne dépend que du type et du numéro.
+  // Renvoie une ligne par type de monture, au format de data/reference/mount-avatars.json, et les remarques.
+  function buildMountAvatarCatalog(files,reference,{baseUrl="/media/Avatars_Montures/"}={}){
+    const cle=value=>norm(value).split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>3?w.replace(/[sx]$/,""):w).join("");
+    const types=rowsOf(reference.mounts);
+    const parCle=new Map();
+    for(const t of types) for(const v of [t.nom,t.code,t.pluriel]) if(v) parCle.set(cle(v),t.code);
+    const groups=new Map(),warnings=[];
+    const sorted=[...(files||[])].filter(f=>f&&f.path).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+    for(const file of sorted){
+      const parts=file.path.split("/"),name=parts[parts.length-1];
+      const match=name.match(/^(.*?)_?(\d+)(?:[_ .-]|$)/);
+      if(!match){ warnings.push(`${file.path} : nom sans « Monture_Numéro », ignoré`); continue; }
+      const code=parCle.get(cle(match[1]))||(parts.length>1?parCle.get(cle(parts[parts.length-2])):null);
+      if(!code){ warnings.push(`${file.path} : type de monture inconnu (« ${match[1]||parts[parts.length-2]||""} »), ignoré`); continue; }
+      const id=`${code}-${String(Number(match[2])).padStart(3,"0")}`;
+      const w=Number(file.w)||0,h=Number(file.h)||0;
+      const kind=w>0?(Math.abs(w-h)<=w*0.05?"carre":"portrait"):(/square/i.test(name)?"carre":"portrait");
+      const g=groups.get(id)||{id,code,files:{}};
+      if(g.files[kind]) warnings.push(`${id} : deux images « ${kind} » (${g.files[kind].path}, ${file.path})`);
+      g.files[kind]=file;
+      groups.set(id,g);
+    }
+    const avatars=new Map(types.map(t=>[t.code,[]]));
+    for(const g of [...groups.values()].sort((a,b)=>a.id.localeCompare(b.id))){
+      if(!g.files.carre||!g.files.portrait){ warnings.push(`${g.id} : il manque ${g.files.carre?"le 9:16":"le carré"}, ignoré`); continue; }
+      avatars.get(g.code).push({id:g.id,carre:fileUrl(baseUrl,g.files.carre.path),portrait:fileUrl(baseUrl,g.files.portrait.path),
+        source:g.files.portrait.path});
+    }
+    return {rows:types.map(t=>({code:t.code,avatars:avatars.get(t.code)})),warnings};
+  }
+
   // Deux catalogues réunis ; à identifiant égal, le second (Hostinger) remplace le premier (Git).
   function mergeCatalogs(base,override){
     const byId=new Map((base||[]).map(a=>[a.id,a]));
@@ -182,5 +219,6 @@
     return [...byId.values()].sort((a,b)=>a.id.localeCompare(b.id));
   }
 
-  return {PROFILES,SEXES,ASCENDANCE_ONLY,norm,slug,vocabulary,classifier,groupAvatarFiles,buildAvatarCatalog,buildSilhouetteCatalog,mergeCatalogs,fileUrl};
+  return {PROFILES,SEXES,ASCENDANCE_ONLY,norm,slug,vocabulary,classifier,groupAvatarFiles,buildAvatarCatalog,buildSilhouetteCatalog,
+    buildMountAvatarCatalog,mergeCatalogs,fileUrl};
 });

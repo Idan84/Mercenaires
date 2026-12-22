@@ -105,9 +105,35 @@ async function loadReferenceData(base = "/data/") {
     return [key, await response.json()];
   }));
   const data = Object.fromEntries(entries);
+  const montures = loadMountAvatarCatalog(data);
   [data.avatars, data.equipmentSilhouettes, data.tagWorkshop] = await Promise.all([loadAvatarCatalog(data, base),
     loadSilhouetteCatalog(data), loadTagWorkshop(data.tagWorkshop)]);
+  data.mountAvatars = await montures;
   return data;
+}
+
+// Avatars des montures (Idan, 2026-12-22 : « comme les avatars de mercenaires, un dossier sur le FTP dans lequel le jeu
+// va piocher un truc dispo ») : déposés sur Hostinger dans media/Avatars_Montures, indexés par api/montures.php, réunis
+// à ceux de Git (mount-avatars.json) ; à identifiant égal, Hostinger l'emporte. Sans index (serveur local sans PHP) :
+// ceux de Git seuls ; un type sans avatar garde le cadre provisoire de la fiche.
+async function loadMountAvatarCatalog(reference) {
+  const catalog = globalThis.MercenairesAvatarCatalog, git = reference.mountAvatars || { rows: [] };
+  try {
+    let index = null;
+    for (let i = 0; i <= AVATAR_INDEX_RETRIES && (!index || index.complete === false); i++) {
+      const response = await fetch("/api/montures.php", { cache: "no-cache" });
+      if (!response.ok || !/json/i.test(response.headers.get("content-type") || "")) return git;
+      index = await response.json();
+    }
+    const built = catalog.buildMountAvatarCatalog(index.files || [], reference,
+      { baseUrl: catalog.fileUrl("/", index.base || "media/Avatars_Montures") });
+    if (built.warnings.length) console.warn("Avatars des montures Hostinger :", built.warnings);
+    const deGit = new Map((git.rows || []).map(r => [r.code, r.avatars || []]));
+    const rows = built.rows.map(r => ({ code: r.code, avatars: catalog.mergeCatalogs(deGit.get(r.code), r.avatars) }));
+    return { ...git, row_count: rows.length, rows, warnings: built.warnings };
+  } catch {
+    return git;
+  }
 }
 
 // L'atelier des tags en direct (Idan, 2026-11-22 : « je veux que le jeu lise les datas de l'atelier ») : la dernière version

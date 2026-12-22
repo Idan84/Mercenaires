@@ -145,6 +145,24 @@ Décision d'Idan du 2026-10-21. Il s'agit d'une silhouette par peuple et par sex
 
 Pour vérifier un dépôt : https://bloodandwages.idanwizen.com/api/silhouettes.php
 
+### Avatars des montures : `media/Avatars_Montures/`
+
+Décision d'Idan du 2026-12-22 : « comme les avatars de mercenaires, un dossier sur le FTP dans lequel le jeu va piocher
+un truc dispo ». La mise en ligne crée le dossier, avec un `LISEZ-MOI.txt` (`scripts/build-mount-avatar-folder.js`).
+
+- Majuscules indifférentes, comme pour les avatars.
+- Un avatar = deux images du même type et du même numéro, nommées par Flow comme les mercenaires : `Destrier_12.jpg`
+  (le 9:16) et `Destrier_12_square.jpg` (le carré, reconnu à sa forme). JPG, PNG ou WEBP.
+- Le type se lit dans le nom, ou dans un sous-dossier (`Destriers/12.jpg`) : son nom ou son code dans `mounts.json`,
+  accents, majuscules, tirets et pluriel indifférents (`Papillon-telepathe_3.jpg`, `Sanglier_2.jpg`).
+- `api/montures.php` liste le dossier, et `game-core/avatar-catalog.js` (`buildMountAvatarCatalog`) range chaque
+  image ; le jeu les réunit à `data/reference/mount-avatars.json` (Git, vide). Une image sans type connu, ou sans sa
+  sœur, est ignorée et signalée dans la console du navigateur.
+- Le jeu donne à chaque nouvelle monture un avatar de son type que personne n'a encore eu (`game-core/stables.js`,
+  `giveAvatar`) ; une monture d'avant reçoit le sien quand on ouvre sa fiche.
+
+Pour vérifier un dépôt : https://bloodandwages.idanwizen.com/api/montures.php
+
 ### Musique de la Taverne : `assets/audio/tavern.mp3`
 
 Déposée par Idan le 2026-10-21 directement dans `public_html/bloodandwages/assets/audio/`, à côté des musiques suivies par Git. La mise en ligne automatique n'efface que ce qu'elle avait elle-même envoyé (son manifeste) : ce fichier, qui n'existe que sur Hostinger, ne risque donc rien. Le jeu la joue en boucle à la Taverne (`prototype-web/music-ui.js`, qui gère aussi la musique du menu et le thème du camp) ; sans fichier, la Taverne reste silencieuse.

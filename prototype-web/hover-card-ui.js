@@ -75,7 +75,7 @@ function mercenaryHoverData(c){
   const handLabel=item=>item?(item.name||item.category||""):"";
   const set=n=>{
     const main=itemIn(`weapon_set_${n}_main`),off=itemIn(`weapon_set_${n}_off`);
-    return [main,off&&off!==main?off:null].map(handLabel).filter(Boolean);
+    return [main,off&&off!==main?off:null].filter(Boolean);
   };
   // La sorte d'arme d'un set (true : de tir, false : de corps à corps, null : vide), d'après son arme principale : le set 1
   // porte l'arme principale du mercenaire, de corps à corps ou de tir, le set 2 l'autre sorte (doc 05, arme secondaire).
@@ -83,7 +83,7 @@ function mercenaryHoverData(c){
     const item=itemIn(`weapon_set_${n}_main`)||itemIn(`weapon_set_${n}_off`);
     return item?item.combatFamily==="ranged":null;
   };
-  const armor=itemIn("armor");
+  const armor=itemIn("armor"),hands=[set(1),set(2)];
   const ARMOR={"Lourde":"Armure lourde","Intermédiaire":"Armure intermédiaire","Légère":"Armure légère","Vêtement":"Vêtement"};
   // Les écoles où il a au moins un sort.
   const spellRows=reference.spells?.rows||[];
@@ -101,7 +101,8 @@ function mercenaryHoverData(c){
     origin:originPhrase({people:c.people||"",culture:c.culture||"",ascendance:c.ascendance||""}),
     bonus:Number(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0))||0,
     affinity:affinity?affinityPresentation(affinity.total,c):null,
-    sets:[set(1),set(2)],setRanged:[setRanged(1),setRanged(2)],
+    sets:hands.map(items=>items.map(handLabel).filter(Boolean)),loadout:[...hands,armor?[armor]:[]],mountItem,
+    setRanged:[setRanged(1),setRanged(2)],
     armor:armor?(armor.name||ARMOR[armor.category]||armor.category):"",
     schools,
     // Son nom (celui qu'on lui a donné, stables.js), son espèce (mounts.json), son code (pour son portrait).
@@ -142,7 +143,7 @@ function hoverCultureFrame(culture){
   const bar=all[key],inset=(bar.bandBottom-bar.bandTop)*HOVER_TEXTURE_INSET;
   const top=bar.bandTop+inset,band=bar.bandBottom-bar.bandTop-2*inset;
   const ornament=HOVER_TITLE_ORNAMENTS[key]||"lys";
-  // Sa couleur (data/reference/culture-colors.json), pour la phrase d'origine.
+  // Sa couleur (data/reference/culture-colors.json), pour le cuir des fiches.
   const ref=typeof game!=="undefined"?game.referenceData||{}:{};
   const color=(ref.cultureColors?.rows||[]).find(row=>row.nom===culture)?.couleur;
   // Son kit graphique, s'il en a un (data/reference/culture-kits.json) : le cuir du cartouche (sa teinte, assombri) et
@@ -313,22 +314,35 @@ function hoverAtelierFrame(url){
 // cartouche du nom, puis une page claire : origines, réputation, affinité, prime, tags, armes, écoles.
 // Les cœurs de l'affinité : à facettes, comme les étoiles de la réputation (Idan, 2026-11-16 : « des coeurs assortis aux
 // étoiles… avoir un style commun, c'est important » ; images : assets/ui/coeurs/, styles.css).
-// Les rangées de pictos d'écoles. Une seule ligne, sauf à côté de la monture au-delà de 4 (ce qui tient en 48 px dans sa
-// demi-colonne) : deux lignes (Idan, 2026-11-16 : « Deux lignes »), la première la plus longue (5 + 4 pour 9).
-const HOVER_SCHOOLS_BESIDE_MOUNT=4;
-function hoverSchoolRows(schools,withMount){
-  if(!schools.length) return [];
-  const perRow=withMount&&schools.length>HOVER_SCHOOLS_BESIDE_MOUNT?Math.ceil(schools.length/2):schools.length;
-  const rows=[];
-  for(let i=0;i<schools.length;i+=perRow) rows.push(schools.slice(i,i+perRow));
-  return rows;
-}
-// Le portrait de la monture, carré (Idan, 2026-11-16 : « L'avatar de la monture sera carré »), seul : « virer le nom de la
-// monture » (il ne reste que pour les lecteurs d'écran). Il n'en existe pas encore : en attendant, un cadre carré à son
-// espèce (« Destrier »), à la taille du portrait (72 px, styles.css : « réduire un peu l'avatar monture »).
-function hoverMountPortrait(mount){
+// Au survol, on ne tire jamais d'avatar et on ne modifie pas la sauvegarde.
+// Une ancienne monture sans portrait garde son espèce dans le médaillon.
+function hoverMountPortrait(mount,item){
   const label=[mount.name,mount.kind].filter(Boolean).join(", ");
-  return `<figure class="hc-steed-portrait" data-mount="${esc(mount.code)}" aria-label="${esc(label)}"><span>${esc(mount.kind||mount.name)}</span></figure>`;
+  const src=item&&typeof stableRules==="function"?stableRules()?.avatarOf?.(item)?.carre:"";
+  return `<figure class="hc-steed-portrait" data-mount="${esc(mount.code)}" aria-label="${esc(label)}">
+    <span>${esc(mount.kind||mount.name)}</span>${src?`<img src="${esc(src)}" alt="">`:""}</figure>`;
+}
+
+// Même cadre de qualité, même illustration et même silhouette de secours que dans Équipement.
+// La sélection des objets visibles reste à la charge de la fiche appelante.
+function hoverItemIcon(item){
+  if(!item||typeof ficheEquipTuile!=="function") return "";
+  const tile=ficheEquipTuile(item);
+  const icon=tile.icone||(typeof gearIcon==="function"&&typeof gearKind==="function"?gearIcon(gearKind({id:""},item)):"");
+  return `<span class="hc-item-art" aria-hidden="true">${icon}${tile.src?`<img class="hc-item-img" src="${esc(tile.src)}" alt="">`:""}
+    <img class="hc-item-frame" src="${esc(tile.cadre)}" alt=""></span>`;
+}
+
+function hoverLoadout(d,hidden){
+  const labels=["Arme I","Arme II","Armure"];
+  const values=[hoverWeapons(d.sets[0])||"Mains nues",hoverWeapons(d.sets[1]),d.armor||"Sans armure"];
+  return ["set1","set2","armor"].map((key,i)=>{
+    // Vérifier le masque avant de supprimer une case vide ou de demander son image.
+    if(hidden("kit")||hidden(key)) return `<span class="hc-kit-item"><span class="hc-mystery">?</span><i>${labels[i]}</i></span>`;
+    if(!values[i]) return "";
+    const art=d.loadout[i].map(hoverItemIcon).join("");
+    return `<span class="hc-kit-item">${art?`<span class="hc-items">${art}</span>`:""}<i>${esc(values[i])}</i></span>`;
+  }).join("");
 }
 // Les armes d'un set, comme Idan les dit : « Épée longue et écu » ; deux armes identiques : « Épée courte × 2 » (Idan,
 // 2026-11-24).
@@ -417,48 +431,36 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
   // rapetisse d'autant (20 / longueur), et fitHoverCard finit le travail s'il le faut.
   const nameFit=Math.max(.6,Math.min(1,20/d.name.length));
   // Zone 2, les origines : les deux ou trois pictos (peuple, culture, ascendance), puis la phrase d'origine.
+  const origin=originPhrase({people:d.people,culture:d.culture});
   const emblems=["people","culture","ascendance"].filter(kind=>d[kind])
     .map(kind=>`<span class="hc-emblem">${renderPicto(kind,d[kind],{size:"md"})}</span>`).join("");
   const affinity=hidden("affinity")?`<div class="hc-stat"><span class="hc-label">Affinité</span>${hoverUnknown}</div>`
     :affinityWord?`<div class="hc-stat"><span class="hc-label">Affinité</span><b class="hc-affinity-word">${esc(affinityWord)}</b></div>`
     :d.affinity?`<div class="hc-stat"><span class="hc-label">Affinité</span><span class="hc-hearts" title="${esc(d.affinity.phrase)}">${hoverHearts(d.affinity.filled)}</span></div>`:"";
-  // L'équipement en trois colonnes (Idan, 2026-11-16) : les armes du set 1 (« épée longue et écu »), celles du set 2, l'armure ;
-  // les noms seuls (« pas besoin de mettre set 1 ou set 2 », « pas besoin de mettre armure également »).
-  const kitValues=[hoverWeapons(d.sets[0])||"Mains nues",hoverWeapons(d.sets[1])||"—",d.armor||"Sans armure"];
-  const kit=["set1","set2","armor"].map((key,i)=>hidden("kit")||hidden(key)?"?":kitValues[i])
-    .map(value=>`<span class="hc-kit-item"><i>${esc(value)}</i></span>`).join("");
-  // Dessous, deux colonnes (Idan, 2026-11-16 : « Les pictos d'écoles de magie à gauche, l'avatar de la monture à droite ») ;
-  // seule, l'une ou l'autre se centre. Les pictos des écoles d'Idan (assets/pictos/ecole-<slug>.webp), sans plaque « Écoles
-  // de magie » (Idan, 2026-11-16 : « Retire le école de magie ») ni nom : « Pictos seuls en 48 px avec la possibilité de les
-  // rétrécir pour tout rentrer » (une seule ligne, styles.css).
+  const kit=hoverLoadout(d,hidden);
   const school=name=>`<span class="hc-school" role="img" aria-label="${esc(name)}">${renderPicto("school",name,{size:"md"})}</span>`;
   const showSteed=Boolean(d.mount)&&!hidden("magic")&&!hidden("mount");
-  const rows=hoverSchoolRows(d.schools,showSteed);
-  const magic=hidden("magic")?`<div class="hc-magic">${hoverUnknown}</div>`
-    :rows.length?`<div class="hc-magic"><div class="hc-schools" style="--n:${rows[0].length}">${rows.map(row=>`<div class="hc-schools-row">${row.map(school).join("")}</div>`).join("")}</div></div>`:"";
-  const steed=showSteed?hoverMountPortrait(d.mount):"";
-  const foot=magic||steed?`<i class="hc-fente hc-fente--h" aria-hidden="true"></i><div class="hc-foot${magic&&steed?" is-2":""}">${magic}${magic&&steed?`<i class="hc-fente" aria-hidden="true"></i>`:""}${steed}</div>`:"";
+  const showMagic=hidden("magic")||d.schools.length>0;
+  const magic=showMagic?`<div class="hc-magic"><h4 class="hc-heading">Magie</h4>
+    ${hidden("magic")?hoverUnknown:`<div class="hc-schools" style="--n:${d.schools.length}">${d.schools.map(school).join("")}</div>`}</div>`:"";
+  const steed=showSteed?`<div class="hc-mount"><h4 class="hc-heading">Monture</h4>${hoverMountPortrait(d.mount,d.mountItem)}</div>`:"";
+  const foot=magic||steed?`<div class="hc-foot${magic&&steed?" is-2":""}">${magic}${steed}</div>`:"";
   // Les tags : la plaque de leur type ; « +N autres points forts » montre au survol, sur un petit parchemin, les tags qu'elle cache,
   // dans leur forme normale (Idan, 2026-11-29 : « pour qu'on comprenne bien »).
   const tags=hidden("tags")?`<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:4/span 2">${hoverTagInner("?")}</li>`:hoverTagPlates(d.tags).map(tag=>{ const bulle=tag.more?"":hoverTagBubble(tag,tagSource);
     return `<li class="hc-tag hc-tag--${esc(tag.type||"autre")}${tag.more?" is-more":""}${bulle?` has-bulle${tag.col<=2?" bulle-g":tag.col>=6?" bulle-d":""}`:""}" style="grid-column:${tag.col}/span 2">${hoverTagInner(tag.name)}${bulle}${tag.more?`<ul class="hc-tag-autres">${tag.cache.map(t=>`<li class="hc-tag hc-tag--${esc(t.type||"autre")}">${hoverTagInner(t.name)}</li>`).join("")}</ul>`:""}</li>`; }).join("");
   return `<article class="hover-card${frame.cadre.survol?" hover-card--atelier":""}" data-culture="${esc(frame.key)}"${frame.kit?` data-kit="${esc(frame.kit.cle)}"${frame.kit.fiche.nom==="or"?' data-kit-nom="or"':""}`:""} style='${frame.vars};--hc-name-fit:${nameFit.toFixed(3)}' aria-label="${esc(d.name)}">
-    <div class="hc-portrait">${renderAvatar(c,{variant:"detail",kind:"full"})}</div>
+    <div class="hc-portrait">${renderAvatar(c,{variant:"detail",kind:"full"})}<section class="hc-origins" aria-label="Origines"><div class="hc-emblems">${emblems}</div><p class="hc-origin">${esc(origin)}${d.ascendance?` <em>${esc(d.origin.slice(origin.length).trim())}</em>`:""}</p></section></div>
     <header class="hc-banner"><h3>${esc(d.name)}</h3>${d.title||hidden("title")?`<p class="hc-title"><i class="hc-orn hc-orn--l" aria-hidden="true"></i><span>${esc(hidden("title")?"?":d.title)}</span><i class="hc-orn hc-orn--r" aria-hidden="true"></i></p>`:""}</header>
-    <div class="hc-page">
-      <div class="hc-head">
-        <section class="hc-origins" aria-label="Origines"><div class="hc-emblems">${emblems}</div><p class="hc-origin">${esc(d.origin)}</p></section>
-        <i class="hc-fente" aria-hidden="true"></i>
+    <div class="hc-page hc-profile${!foot?" hc-no-foot":""}${!hidden("tags")&&d.tags.length>4?" hc-dense":""}">
         <div class="hc-stats">
           <div class="hc-stat"><span class="hc-label">Réputation</span>${renderReputationStars(c)}</div>
           ${affinity}
           ${salary!=null||hidden("salary")?`<div class="hc-stat hc-stat--salary"><span class="hc-label" title="Salaire journalier">Salaire</span>${hidden("salary")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(salary))} PO</b></span>`}</div>`:""}
           <div class="hc-stat hc-stat--bonus"><span class="hc-label" title="Prime de mission">Prime</span>${hidden("bonus")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(d.bonus))} PO</b></span>`}</div>
         </div>
-      </div>
-      <i class="hc-sep" aria-hidden="true"></i>
-      ${tags?`<ul class="hc-tags">${tags}</ul><i class="hc-fente hc-fente--h" aria-hidden="true"></i>`:""}
-      <div class="hc-kit">${kit}</div>
+      ${tags?`<section class="hc-points"><h4 class="hc-heading">Points forts</h4><ul class="hc-tags">${tags}</ul></section>`:""}
+      <div class="hc-kit hc-leather">${kit}</div>
       ${foot}
     </div>
     ${frame.cadre.survol?hoverAtelierFrame(frame.cadre.survol):hoverKitFrame(frame.kit)}
@@ -476,11 +478,11 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
 const POPUP_DX=100;
 const POPUP_CARD={...HOVER_CARD,w:HOVER_CARD.w+POPUP_DX,h:+(HOVER_CARD.w*.34+POPUP_DX+HOVER_CARD.h*.015*2).toFixed(2),
   sepX:HOVER_CARD.sepX+POPUP_DX,pageCx:HOVER_CARD.pageCx+POPUP_DX,portraitCx:HOVER_CARD.portraitCx+POPUP_DX/2,cx:HOVER_CARD.cx+POPUP_DX};
-function renderPopupCard(c,{body="",pageClass="",cardClass="",overPortrait=""}={}){
+function renderPopupCard(c,{eventLabel="",body="",pageClass="",cardClass="",overPortrait=""}={}){
   const d=mercenaryHoverData(c),frame=hoverCultureFrame(d.culture);
   const nameFit=Math.max(.6,Math.min(1,20/d.name.length));
   return `<article class="hover-card hover-card--popup${frame.cadre.popup?" hover-card--atelier":""}${cardClass?" "+cardClass:""}" data-culture="${esc(frame.key)}"${frame.kit?` data-kit="${esc(frame.kit.cle)}"${frame.kit.fiche.nom==="or"?' data-kit-nom="or"':""}`:""} style='${frame.vars};--hc-name-fit:${nameFit.toFixed(3)};--hc-popup-w:${POPUP_CARD.w}px;--hc-popup-h:${POPUP_CARD.h}px;--hc-popup-dx:${POPUP_DX}px' aria-label="${esc(d.name)}">
-    <div class="hc-portrait">${renderAvatar(c,{variant:"detail",kind:"portrait"})}${overPortrait}</div>
+    <div class="hc-portrait">${renderAvatar(c,{variant:"detail",kind:"portrait"})}${overPortrait}${eventLabel?`<strong class="hc-event">${esc(eventLabel)}</strong>`:""}</div>
     <header class="hc-banner"><h3>${esc(d.name)}</h3>${d.title?`<p class="hc-title"><i class="hc-orn hc-orn--l" aria-hidden="true"></i><span>${esc(d.title)}</span><i class="hc-orn hc-orn--r" aria-hidden="true"></i></p>`:""}</header>
     <div class="hc-page${pageClass?" "+pageClass:""}">${body}</div>
     ${frame.cadre.popup?hoverAtelierFrame(frame.cadre.popup):hoverKitFrame(frame.kit,POPUP_CARD)}
@@ -493,12 +495,12 @@ function renderPopupCard(c,{body="",pageClass="",cardClass="",overPortrait=""}={
 // met sa réplique dans le pop up au-dessus » ; le cadre de sa culture) : la fiche pop-up, et dans sa page, sa réplique
 // (line), la phrase d'accueil (join), le salaire et la prime.
 function renderWelcomeCard(c,{line="",join="",salary=0,bonus=0}={}){
-  const pay=(label,full,amount)=>`<div class="hc-stat"><span class="hc-label" title="${esc(full)}">${esc(label)}</span><span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(amount))} PO</b></span></div>`;
-  return renderPopupCard(c,{pageClass:"hc-welcome",body:`
+  const pay=(label,amount)=>`<div class="hc-stat"><span class="hc-label">${esc(label)}</span><span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(amount))} PO</b></span></div>`;
+  return renderPopupCard(c,{eventLabel:"Nouvelle recrue",pageClass:"hc-welcome",body:`
       ${line?`<p class="hc-welcome-line">« ${esc(line)} »</p>`:""}
       <p class="hc-welcome-join">${esc(join)}</p>
       <i class="hc-fente hc-fente--h" aria-hidden="true"></i>
-      <div class="hc-welcome-pay">${pay("Salaire","Salaire journalier",salary)}<i class="hc-fente" aria-hidden="true"></i>${pay("Prime","Prime de mission",bonus)}</div>
+      <div class="hc-welcome-pay hc-leather">${pay("Salaire journalier",salary)}${pay("Prime de mission",bonus)}</div>
     `});
 }
 
@@ -528,7 +530,7 @@ const HC_FEUTRE=`<svg class="hc-croix" viewBox="0 0 100 100" preserveAspectRatio
   </g>
 </svg>`;
 function renderLeftCard(c,{line="",gone=""}={}){
-  return renderPopupCard(c,{pageClass:"hc-welcome",cardClass:"hover-card--left",overPortrait:HC_FEUTRE,body:`
+  return renderPopupCard(c,{eventLabel:"Départ",pageClass:"hc-welcome",cardClass:"hover-card--left",overPortrait:HC_FEUTRE,body:`
       <p class="hc-welcome-line">${esc(line)}</p>
       <p class="hc-welcome-join">${esc(gone)}</p>
     `});
@@ -587,18 +589,41 @@ function fitHoverCard(root){
     if(name) shrink(name,bannerFits,.8);
     shrink(title,()=>title.scrollWidth<=title.clientWidth+1&&bannerFits(),.8);
   }
-  // La page tient dans la carte (les fiches de l'atelier gardent la marge de la bible) : au besoin, les pictos des écoles
-  // rapetissent (Idan, 2026-11-16 : « Pictos seuls en 48 px avec la possibilité de les rétrécir pour tout rentrer »),
-  // jusqu'à 32 px.
+  // Les deux jeux d'armes peuvent comporter chacun deux noms. Le texte reste entier.
+  for(const el of root.querySelectorAll(".hc-kit-item i,.hc-stat .hc-bonus b,.hc-weapon-name,.hc-event,.hc-steed-portrait span")){
+    shrink(el,()=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1,.65);
+  }
+  for(const image of root.querySelectorAll(".hc-item-img,.hc-steed-portrait img")){
+    const loaded=()=>image.parentElement?.classList.add("hc-loaded");
+    if(image.complete){ if(image.naturalWidth) loaded(); else image.remove(); }
+    else{
+      image.addEventListener("load",loaded,{once:true});
+      image.addEventListener("error",()=>image.remove(),{once:true});
+    }
+  }
+  // Une longue réplique, un nom de compagnie ou plusieurs états peuvent prendre une ligne de plus.
   const page=root.querySelector(".hc-page"),schools=root.querySelector(".hc-schools");
-  if(page&&schools){
+  if(page){
     const pad=parseFloat(getComputedStyle(page).paddingBottom)||0;
     const pageFits=()=>{
       const last=[...page.children].filter(el=>el.offsetHeight).pop();
       return !last||last.offsetTop+last.offsetHeight<=page.clientHeight-pad+1;
     };
-    for(let px=46;!pageFits()&&px>=32;px-=2) schools.style.setProperty("--hc-school",px+"px");
+    if(schools) for(let px=46;!pageFits()&&px>=32;px-=2) schools.style.setProperty("--hc-school",px+"px");
+    for(const text of page.querySelectorAll(".hc-welcome-line,.hc-welcome-join,.mission-turn-tags")){
+      shrink(text,()=>pageFits()&&text.scrollWidth<=text.clientWidth+1,.66);
+    }
   }
+
+  // Les points forts supplémentaires se déplient sous la dernière plaque, quatre par rangée.
+  const extra=root.querySelector(".hc-tag-autres");
+  if(extra&&page){
+    const tag=extra.parentElement;
+    const room=page.clientHeight-tag.offsetTop-tag.offsetHeight;
+    const height=48+51*Math.ceil(extra.children.length/4);
+    if(room>0&&room<height) extra.style.transform="scale("+room/height+")";
+  }
+
 }
 
 // Où poser la fiche à côté de ce qu'on survole (anchor : son rectangle à l'écran ; view : l'écran ; card : la fiche).
@@ -616,4 +641,4 @@ function hoverCardPlacement({anchor,view,card={w:HOVER_CARD.w,h:HOVER_CARD.h},ga
   return {x:Math.round(x),y:Math.round(y),scale:Number(scale.toFixed(3)),side};
 }
 
-if(typeof module!=="undefined"&&module.exports) module.exports={mercenaryHoverData,hoverWeapons,hoverSchoolRows,hoverMountPortrait,hoverTagPlates,hoverTagNote,hoverTagBubble,hoverTagFullName,tagNameLines,HOVER_TAG_LINE,renderMercenaryHoverCard,hoverCultureFrame,hoverKitFrame,fitHoverCard,hoverCardPlacement,originPhrase,HOVER_CARD,POPUP_CARD,POPUP_DX,renderPopupCard,renderWelcomeCard,renderLeftCard};
+if(typeof module!=="undefined"&&module.exports) module.exports={mercenaryHoverData,hoverWeapons,hoverMountPortrait,hoverTagPlates,hoverTagNote,hoverTagBubble,hoverTagFullName,tagNameLines,HOVER_TAG_LINE,renderMercenaryHoverCard,hoverCultureFrame,hoverKitFrame,fitHoverCard,hoverCardPlacement,originPhrase,HOVER_CARD,POPUP_CARD,POPUP_DX,renderPopupCard,renderWelcomeCard,renderLeftCard};

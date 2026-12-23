@@ -88,7 +88,7 @@ function campDayNews(report){
     const first=m=>twice.has(firstOf(m))?m.name:firstOf(m);
     const listed=shown.slice(0,6).map(p=>`${first(p.m)} : ${p.gains.map(label).join(", ")}`);
     if(shown.length>6) listed.push(`et ${fmt(shown.length-6)} ${dayPlural(shown.length-6,"autre","autres")}`);
-    out.push({tone:"good",icon:"up",text:dayPhrase("progres",c.day),detail:listed.join(" · "),faces:shown.map(p=>p.m)});
+    out.push({tone:"good",icon:"up",text:dayPhrase("progres",c.day),detail:listed.join(" · "),faces:shown.map(p=>p.m),gains:shown.map(p=>p.gains.map(label))});
   }
   return out;
 }
@@ -110,7 +110,7 @@ function dayDigest(report){
   const place=(e,form)=>e.offer.place?.[form]||{le:"le ",au:"au ",du:"du "}[form]+e.offer.campName.toLocaleLowerCase("fr")+" de "+e.offer.fields.lieu;
   const ex=report.expeditions||{};
   // L'urgent.
-  for(const e of ex.arrived||[]) entries.push({tone:"alert",icon:"swords",text:"Escouade arrivée "+place(e,"au"),detail:"Le combat vous attend",faces:e.memberIds.map(member)});
+  for(const e of ex.arrived||[]) entries.push({tone:"alert",icon:"swords",battle:e.id,text:"Escouade arrivée "+place(e,"au"),detail:"Le combat vous attend",faces:e.memberIds.map(member)});
   // Désertion (Idan, 2026-11-04 ; desertion-ui.js) : celui qui a filé, celui que la Vigie a repéré.
   if(typeof desertionNews==="function") entries.push(...desertionNews(report.desertion));
   // La mutinerie (Idan, 2026-11-10 ; mutiny-ui.js) : des mutins attendent le capitaine.
@@ -127,13 +127,13 @@ function dayDigest(report){
   // Retours et départs.
   for(const r of ex.returned||[]){
     const e=r.expedition;
-    entries.push({tone:r.gold?"good":"",icon:"back",text:e.memberIds.length?"Retour "+place(e,"du"):"Personne ne revient "+place(e,"du"),
+    entries.push({tone:r.gold?"good":"",icon:"back",expedition:e.id,text:e.memberIds.length?"Retour "+place(e,"du"):"Personne ne revient "+place(e,"du"),
       detail:[r.gold?"+"+fmt(r.gold)+" PO":"",r.items?r.items+" "+dayPlural(r.items,"objet","objets")+" à l’Intendance":""].filter(Boolean).join(" · "),
       faces:e.memberIds.map(member)});
   }
   for(const e of ex.departed||[]){
     const bodyguard=e.kind==="bodyguard",days=bodyguard?e.offer.days:e.offer.distance;
-    entries.push({icon:"march",text:bodyguard?"Départ en garde du corps : "+e.offer.client.toLocaleLowerCase("fr"):"Départ pour "+place(e,"le"),
+    entries.push({icon:"march",expedition:e.id,text:bodyguard?"Départ en garde du corps : "+e.offer.client.toLocaleLowerCase("fr"):"Départ pour "+place(e,"le"),
       detail:(bodyguard?"Retour dans ":"Arrivée dans ")+days+" "+dayPlural(days,"jour","jours"),faces:e.memberIds.map(member)});
   }
   // La compagnie.
@@ -144,10 +144,10 @@ function dayDigest(report){
   // Le camp : réussites, échecs du jour, entrées, progrès (Idan, 2026-12-01).
   entries.push(...campDayNews(report));
   // La Taverne (Idan, 2026-10-31) : une note du tavernier quand de nouvelles têtes arrivent ; les départs ne comptent pas.
-  if((report.tavern?.arrivals||[]).length) entries.push({icon:"tavern",text:dayPhrase("taverne",c.day),go:"tavern"});
+  if((report.tavern?.arrivals||[]).length) entries.push({icon:"tavern",text:dayPhrase("taverne",c.day),go:"tavern",faces:report.tavern.arrivals.map(a=>a.mercenary).filter(Boolean)});
   // Le marchand.
   const merchant=report.merchant?.arrived;
-  if(merchant) entries.push({icon:"merchant",text:(dayFemale(merchant)?"Marchande":"Marchand")+" au camp : "+merchant.name,detail:"Jusqu’à demain matin",go:"merchant"});
+  if(merchant) entries.push({icon:"merchant",text:(dayFemale(merchant)?"Marchande":"Marchand")+" au camp : "+merchant.name,detail:"Jusqu’à demain matin",go:"merchant",visitor:merchant.id});
   // Les travaux du camp.
   const built=report.built;
   if(built) entries.push({tone:"good",icon:"build",text:built.kind==="lieutenant_quarter"?"Quartier du lieutenant n° "+fmt(built.number)+" prêt"
@@ -188,6 +188,7 @@ function showTodayNews(){
 }
 
 function showDayNews(news){
+  if(typeof CampJournal!=="undefined"&&game.campaign&&news) return CampJournal.bulletin(news);
   const dialog=$("day-news-dialog");
   if(!dialog||!game.campaign||!news) return;
   const day=news.day,entries=news.entries||[];

@@ -1584,6 +1584,10 @@ function retreatMissionExpedition(){
   const days=m.contract.distance;
   const text="L’escouade rebrousse chemin : le contrat est perdu, sans combat ni mort, et la renommée de la compagnie baisse ("
     +result.renown+")."+(back?.expedition?" Retour au camp dans "+days+" jour"+(days>1?"s":"")+".":"");
+  if(typeof CampJournal!=="undefined"){
+    const arrival=game.dayNews?.entries.find(e=>e.battle===m.expeditionId);
+    if(arrival) arrival.outcome="Retraite sans combat";
+  }
   missionLog(text,"bad");
   if(typeof tavernLog==="function") tavernLog(text,"bad");
   if(typeof saveGame==="function") saveGame();
@@ -1892,6 +1896,7 @@ function resolveMissionMutiny(){
   if(!game.campaign||typeof campaignRules!=="function"){ if(typeof renderMission==="function") renderMission(); return null; }
   const report=m.companyReport=campaignRules().applyMutinyFight(game.campaign,{won,verdicts:d.verdicts,aftermath:m.aftermath,allies:d.allies});
   if(report?.mutiny?.won&&!report.gameOver){
+    if(typeof CampJournal!=="undefined") CampJournal.answer("mutiny","Mutinerie réprimée");
     const fx=report.mutiny.effects,C=campaignRules().duelRules.constants,dcopy=duelCopy();
     if(fx.length) missionLog(duelFill(copy.xp,{capitaine:captain.character.name,intimidation:C.intimidationXp*fx.length,charisme:C.charismaXp*fx.length,mutins:mutineersText(fx.length)}),"gear");
     for(const e of fx) if(e.spared) missionLog(duelFill(dcopy.affinity_spared,{nom:e.mercenary.name,n:e.spared},duelFemale(e.mercenary)),"gear");
@@ -1960,6 +1965,7 @@ function endUsurerWarning(){
   missionLog(text,"bad");
   if(game.campaign&&typeof campaignRules==="function"){
     campaignRules().usurerRules.warned(game.campaign);
+    if(typeof CampJournal!=="undefined") CampJournal.answer("usurer",game.referenceData?.usurerDialogue?.log?.warned);
     if(typeof tavernLog==="function") tavernLog(game.referenceData?.usurerDialogue?.log?.warned,"bad");
     if(typeof saveGame==="function") saveGame();
   }
@@ -1983,6 +1989,7 @@ function finishUsurerFight(){
   const loot=won?missionRules().lootFrom(dead,(type,nm,tier)=>game.generator?.createItemByName(type,nm,tier)):[];
   const report=m.companyReport=campaignRules().applyUsurerFight(game.campaign,{won,aftermath:m.aftermath,loot});
   if(report?.usurer?.won){
+    if(typeof CampJournal!=="undefined") CampJournal.answer("usurer",copy.usurer);
     if(loot.length) missionLog(loot.length+" objet"+(loot.length>1?"s":"")+" des voleurs à l’Intendance.","gear");
     missionLog(copy.usurer,"gear");
     if(typeof tavernLog==="function") tavernLog(copy.usurer,"gear");
@@ -2175,6 +2182,7 @@ function settleDuelDesertion(d,won,foe){
   const log=game.referenceData?.desertionDialogue?.log||{};
   const line=out.outcome==="killed"?log.duel:out.outcome==="stayed"?log.stayed:log.duel_lost;
   const text=duelFill(line,{nom:foe.name,prenom:MercenairesRecruitDialogue.firstName(foe)},duelFemale(foe));
+  if(typeof CampJournal!=="undefined") CampJournal.answer("desertion:"+d.mercenaryId,text);
   missionLog(text,out.outcome==="stayed"?"gear":"bad");
   if(typeof tavernLog==="function") tavernLog(text,out.outcome==="stayed"?"info":"bad");
   if(typeof saveGame==="function") saveGame();
@@ -2387,6 +2395,8 @@ function resolveMissionAftermath(){
   // Expédition : les primes sont versées au retour de l'escouade (doc 17).
   // Multiplicateur d'étoiles (Idan, 2026-11-08) : toute l'XP de la mission selon son niveau.
   const report=m.companyReport=campaignRules().applyMissionAftermath(game.campaign,m.aftermath,{deferBonuses:Boolean(m.expeditionId),stars:m.contract?.level||1});
+  if(m.expeditionId!=null&&!report.gameOver&&typeof CampJournal!=="undefined")
+    CampJournal.combat(m,victory);
   for(const h of report.heritage||[]) missionLog(h.name+" entre dans la mémoire de la compagnie.","death");
   // Réputation et renommée en étoiles : une ligne seulement quand le niveau change.
   const renownStars=report.renown&&starChange(starRules().company(report.renown.before),starRules().company(report.renown.after));

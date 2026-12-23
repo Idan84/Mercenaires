@@ -146,6 +146,10 @@ function merchantTrade(kind,id){
   const result=kind==="buy"?rules.buy(game.campaign,id,options):kind==="special"?rules.buySpecial(game.campaign,options):rules.sell(game.campaign,id,options);
   if(!result.ok){ tavernLog(result.reason,"warn"); renderMerchant(); return; }
   const name=itemPublicName(result.item);
+  if(typeof CampJournal!=="undefined") CampJournal.record({
+    icon:"merchant",text:(kind==="sell"?"Vente · ":"Achat · ")+name,
+    detail:result.merchant.name+" · "+(kind==="sell"?"+":"−")+fmt(result.price)+" PO"
+  });
   tavernLog(kind==="sell"?`Vendu à ${result.merchant.name} : ${name} pour ${fmt(result.price)} PO.`:`Acheté à ${result.merchant.name} : ${name} pour ${fmt(result.price)} PO.`,"gear");
   saveGame();
   renderGame();

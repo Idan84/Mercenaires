@@ -332,7 +332,7 @@ right.runHudAction("talk",talkBtn);
 assert.deepEqual([el("hud-action-menu").hidden,el("hud-action-menu").style.left,[...el("hud-action-menu").innerHTML.matchAll(/data-hud-pick="([\w:]+)">([^<]+)</g)].map(m=>m[1])],
   [false,"300px",["desertion:1","salary:2"]],"dans l'ordre qu'on veut");
 assert.deepEqual(done,[]);
-assert.match(fs.readFileSync(path.join(WEB,"save-ui.js"),"utf8"),/serializeCampaign\(game\.campaign,\{tavernLog:game\.tavernLog\|\|\[\],dayNews:game\.dayNews\|\|null\}\)/,"les nouvelles du jour, gardées avec la partie");
+assert.match(fs.readFileSync(path.join(WEB,"save-ui.js"),"utf8"),/const extra=\{tavernLog:game\.tavernLog\|\|\[\],dayNews:game\.dayNews\|\|null,journal:game\.journal\|\|\[\]\}[\s\S]*serializeCampaign\(game\.campaign,extra\)/,"les nouvelles du jour, gardées avec la partie");
 assert.match(fs.readFileSync(path.join(WEB,"save-ui.js"),"utf8"),/game\.dayNews=save\.extra\.dayNews\|\|null;/);
 assert.match(js,/function openCampScene[\s\S]*?updateCampHomeIcon\(\);\n  updateHudContext\(\);/,"le bouton du lieu suit le lieu");
 

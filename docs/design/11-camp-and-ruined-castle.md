@@ -155,17 +155,24 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   du lieutenant, Mes mercenaires.
 - **Tous les mercenaires, dans le dortoir** (Idan, 2026-12-22 : « C'est une partie qui devrait être dans le dortoir » ;
   « un truc à la Facet ! … savoir à qui donner l'arc… donc beaucoup de choix » ; liste validée le même jour). La
-  ligne Mes mercenaires et le compteur de la barre du haut ouvrent la liste à droite du parchemin, qui reste à gauche,
-  centré en hauteur (« tout en gardant le menu à gauche »). Pas de bouton retour (« On a la barre de jeu pour ça ») :
-  un second clic sur la ligne ou un clic hors du cadre referme la liste. La page ne défile jamais (« pas la scroll du
-  navigateur, c'est pas très unreal ! ») : le titre, le classement, la recherche et les filtres actifs restent en
-  place ; les facettes et les mercenaires défilent chacun dans leur colonne, sans barre, avec les flèches du kit
-  au-dessus et au-dessous (« je vois rien pour faire défiler les mercenaires ») : chacune ne s'allume que s'il reste à
-  voir de son côté, un clic fait défiler d'une rangée de cartes, la molette aussi. Le contenu et les fonctions d'abord,
-  la mise en page viendra de Chatty.
-  - À gauche la liste ; à droite les outils, de haut en bas : Classer par, la recherche par nom, les filtres (Idan,
-    2026-12-23 : « regroupe les tris en haut à droite avec les filtres »). Les filtres actifs sont au-dessus de la
-    liste, chacun se retire d'un clic ; « Tout effacer ».
+  ligne Mes mercenaires et le compteur de la barre du haut l'ouvrent. La page ne défile jamais (« pas la scroll du
+  navigateur, c'est pas très unreal ! »).
+  - La galerie de Chatty (PR 988, 2026-12-23) : plein écran, les barres du camp s'effacent ; le bouton Dortoir et
+    Échap y ramènent (Échap annule d'abord une comparaison en cours). Le nom de la compagnie ouvre sa page. Neuf cartes
+    par page, avec les numéros de page : le portrait, l'état, le titre de la fiche (sans intendant, pas de points
+    forts : la ligne garde l'équipement) et les armes du premier jeu ; les deux jeux au survol. Le retour de la fiche
+    rouvre la même page, à jour.
+  - L'emblème de la carte suit le premier tag du titre et ses ancêtres, par identifiant (PR 991, 2026-12-23) : une
+    arme, une école ou le blason du commandement ; la pierre tombale pour les huit titres de consolation ; un objet par
+    trait de « Ce qu'il est », dont ses descendants héritent ; la longue-vue, le piège à mâchoires et la pince pour les
+    éclaireurs, le terrain et les démineurs. Un titre sans motif n'a pas d'image (Idan : « mieux vaut ne rien mettre
+    que mettre un élément qui va pas »). Images : `prototype-web/assets/fiche/emblemes/`.
+  - En haut de la liste, les raccourcis d'état (Tous, Disponibles, Fatigués, Blessés, En mission) puis Classer par ; à
+    droite, la recherche par nom et les filtres, en groupes (Effectif, Combat, Origines, Contrat). Les filtres actifs
+    se retirent d'un clic ; « Tout effacer ».
+  - Comparer : deux résultats se comparent d'un bouton ; sinon « Comparer deux membres », puis deux portraits, même sur
+    des pages différentes. Côte à côte : en main, arme de prédilection, armure portée, écoles, rôle, monture, et la
+    valeur du classement. Avec un seul filtre d'école, les sorts, le mana et la puissance.
   - Les filtres ne gardent que des faits, oui ou non (Idan, 2026-12-23 : « Un filtre Arc, ça correspond à quoi ? … les
     filtres sont pas clairs ») : État, Rôle, En main (l'arme qu'il porte), Arme de prédilection (celle de son style de
     combat, onglet Compétences), Armure portée, Sait porter (ses ports d'armure), Écoles (où il connaît au moins un

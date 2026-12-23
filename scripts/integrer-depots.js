@@ -215,6 +215,16 @@ function verifier(d,dest,m,jeu,repere){
 }
 
 const telecharger=(url,dest)=>execFileSync("curl",["-sfL","--max-time","180","-o",dest,url]);
+// Un nom accentué déposé par FTP peut être écrit en Latin-1 chez Hostinger (2026-12-23 : « Amulette_de_volonté_T1.png »
+// introuvable en UTF-8) ; la liste des PNG le donne en UTF-8 (api/lib/avatar-index.php, avatar_utf8) : on essaie les deux.
+const urlLatin1=chemin=>chemin.split("/").map(part=>[...part].map(ch=>{
+  const c=ch.codePointAt(0);
+  return c>=128&&c<256?"%"+c.toString(16).toUpperCase().padStart(2,"0"):encodeURIComponent(ch);
+}).join("")).join("/");
+function telechargerDepot(fichier,dest){
+  try{ telecharger(SITE+"/"+fichier.split("/").map(encodeURIComponent).join("/"),dest); }
+  catch(e){ if(/^[\x00-\x7f]*$/.test(fichier)) throw e; telecharger(SITE+"/"+urlLatin1(fichier),dest); }
+}
 
 async function main(){
   const args=process.argv.slice(2);
@@ -244,7 +254,7 @@ async function main(){
     fiches.push(fiche);
     if(dest.erreur){ fiche.verif={bloque:true,notes:[{alerte:true,texte:dest.erreur}]}; continue; }
     const local=path.join(tmp,d.id+path.extname(d.fichier).toLowerCase());
-    try{ telecharger(SITE+"/"+d.fichier.split("/").map(encodeURIComponent).join("/"),local); }
+    try{ telechargerDepot(d.fichier,local); }
     catch{ fiche.verif={bloque:true,notes:[{alerte:true,texte:"Fichier introuvable sur le site."}]}; continue; }
     fiche.local=local;
     // L'image du jeu avant l'intégration, copiée : le rapport la montre telle qu'elle était.
@@ -357,4 +367,4 @@ async function faireRapport(page,fiches,remplaces,out,essai,suite="",tmp=os.tmpd
 }
 
 if(require.main===module) main().catch(e=>{ console.error(e.message||e); process.exit(1); });
-module.exports={enAttente,depotsPng,destination,verifier,majCatalogue,SEUILS,PNG_API};
+module.exports={enAttente,depotsPng,destination,verifier,majCatalogue,urlLatin1,SEUILS,PNG_API};

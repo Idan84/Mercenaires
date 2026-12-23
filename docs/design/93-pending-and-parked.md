@@ -40,6 +40,8 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
 17. **Refonte de « Mes mercenaires »** (Idan, 2026-11-16) : filtres et tri. Pas de score de combat global (écarté le
     2026-10-31, [doc 19](/design/#doc=19-mercenary-profile.md)) ; piste de JC3 : trier par rôle avec les étoiles cachées
     du titre, sans les afficher.
+    Filtres et tri faits le 2026-12-22 : les facettes, dans le dortoir
+    ([doc 11](/design/#doc=11-camp-and-ruined-castle.md), Dortoir). Reste la mise en page (Chatty).
 18. **Après les cases carrées** ([doc 04](/design/#doc=04-combat.md), « Passage aux cases carrées ») : la vue
     isométrique, puis le brouillard de guerre et la découverte des adversaires à la X-COM (notes de « Repérage »).
 19. **Chambres VIP** (Idan, 2026-12-01, une idée) : « on va avoir la possibilité d'ajouter des chambres VIP pour éviter de

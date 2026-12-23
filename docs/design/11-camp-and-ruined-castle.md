@@ -153,6 +153,31 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
 
 - **Écran** (maquette d'Idan, 2026-11-14) : fond selon la qualité (une image par niveau) ; Agrandir, Améliorer, Quartier
   du lieutenant, Mes mercenaires.
+- **Tous les mercenaires, dans le dortoir** (Idan, 2026-12-22 : « C'est une partie qui devrait être dans le dortoir » ;
+  « un truc à la Facet ! … savoir à qui donner l'arc… donc beaucoup de choix » ; liste validée le même jour). La
+  ligne Mes mercenaires et le compteur de la barre du haut ouvrent la liste à droite du parchemin, qui reste à gauche,
+  centré en hauteur (« tout en gardant le menu à gauche »). Pas de bouton retour (« On a la barre de jeu pour ça ») :
+  un second clic sur la ligne ou un clic hors du cadre referme la liste. La page ne défile jamais (« pas la scroll du
+  navigateur, c'est pas très unreal ! ») : le titre, le classement, la recherche et les filtres actifs restent en
+  place ; les facettes et les mercenaires défilent chacun dans leur colonne, sans barre, avec les flèches du kit
+  au-dessus et au-dessous (« je vois rien pour faire défiler les mercenaires ») : chacune ne s'allume que s'il reste à
+  voir de son côté, un clic fait défiler d'une rangée de cartes, la molette aussi. Le contenu et les fonctions d'abord,
+  la mise en page viendra de Chatty.
+  - À gauche la liste ; à droite les outils, de haut en bas : Classer par, la recherche par nom, les filtres (Idan,
+    2026-12-23 : « regroupe les tris en haut à droite avec les filtres »). Les filtres actifs sont au-dessus de la
+    liste, chacun se retire d'un clic ; « Tout effacer ».
+  - Les filtres ne gardent que des faits, oui ou non (Idan, 2026-12-23 : « Un filtre Arc, ça correspond à quoi ? … les
+    filtres sont pas clairs ») : État, Rôle, En main (l'arme qu'il porte), Arme de prédilection (celle de son style de
+    combat, onglet Compétences), Armure portée, Sait porter (ses ports d'armure), Écoles (où il connaît au moins un
+    sort), Monture et animaux, Aptitudes, Points forts, Peuple, Culture, Ascendance, Réputation, Affinité, Salaire (par
+    tranche de 10 PO). Dans une facette, une valeur ou une autre ; d'une facette à l'autre, toutes. Chaque valeur
+    montre son nombre de mercenaires ; à 0, elle est grisée. L'arme de prédilection, longue à mesurer, ne se calcule
+    qu'à l'ouverture de sa facette, une fois par jour.
+  - Classer par ne filtre rien : réputation, salaire, affinité (le capitaine en premier), ou une compétence : une
+    arme (par famille), une école, un métier du camp. Classé par compétence, du meilleur au moins bon, le capitaine
+    compris ; sous chaque nom, sa valeur et son rang dans la compagnie (« Arc 93 · 1er sur 21 » ; à 1, non classé,
+    comme la fiche). « À qui donner l'arc » : Classer par Arc, et cocher Disponible.
+  - La sélection n'est pas sauvegardée : c'est un réglage d'écran. Logique : `game-core/roster-facets.js`.
 
 ### Le lieutenant (Idan, 2026-10-25)
 

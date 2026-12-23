@@ -18,6 +18,7 @@ Noyau de logique indépendant de l'interface, préparé pour un futur portage Un
 | `regeneration.js` | Régénération (sang de troll) : PV par activation en combat, convalescence au camp | `02-generation-and-identity.md` |
 | `merchants.js` | Marchands : passage du jour selon la renommée, étal de 10 articles (liste du marchand, tier selon la renommée), affinité acquise, prix d'achat et de rachat (quantité, rareté, plafond), aide de l'intendant, achat et vente | `18-merchants.md` |
 | `mercenary-profile.js` | Titres des mercenaires : sous-catégories mesurées avec le combat et l'équipement, notes des 10 catégories sur l'échelle de la réputation (seuils dans `mercenary-profile.json`), 1 à 3 titres ou « Chair à canon », spécificité | `19-mercenary-profile.md` |
+| `roster-facets.js` | Tous les mercenaires : filtres à facettes cumulables (des faits, oui ou non), nombre de chaque valeur, classement par réputation, salaire, affinité ou compétence, rang dans la compagnie (profils calculés par `prototype-web/roster-facets-ui.js`) | `11-camp-and-ruined-castle.md` (Dortoir) |
 | `campaign.js` | État de partie, horloge `AdvanceTime(days)`, signature, Intendant, sauvegarde | `07-architecture.md`, `10-mission-time-and-unavailability.md` |
 
 Les tests sont dans `tests/`.

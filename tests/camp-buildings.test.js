@@ -217,7 +217,8 @@ const costs=(gold,days)=>`<img src="assets/hud/picto-or.webp" alt="">${gold}<spa
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b><small>\\+5 places</small>[\\s\\S]*?'+costs(100,2)));
 assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" title="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Paillasses</small>[\\s\\S]*?'+costs(500,3)));
 assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 1"','<b>Quartier du lieutenant</b><small>Construire</small>[\\s\\S]*?'+costs("1 000",5)));
-assert.match(dormitory(),row('data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"','<b>Mes mercenaires</b><small>1 mercenaire</small>'));
+// Sans le capitaine, comme le titre de la liste à côté (Idan, 2026-12-22) : ici, le capitaine seul.
+assert.match(dormitory(),row('data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"','<b>Mes mercenaires</b><small>0 mercenaire</small>'));
 for(const icon of ["agrandir","ameliorer","quartier","mercenaires","lit","chevrons"]){
   assert.match(dormitory(),new RegExp(`src="assets/dormitory/icones/${icon}\\.webp"`),icon);
   assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","dormitory","icones",icon+".webp")),icon);

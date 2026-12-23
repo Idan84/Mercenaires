@@ -79,6 +79,8 @@ assert.match(bottom,/<div class="hud-bar-art" aria-hidden="true"><span class="hu
 assert.match(html,/<section id="camp-home" class="camp-hub" aria-label="Accueil du camp"><\/section>/);
 assert.doesNotMatch(html+css,/camp-hub-menu|camp-hub-btn|camp-merchant/);
 assert.equal((html.match(/data-camp-back>← Retour au camp<\/button>/g)||[]).length,(html.match(/class="camp-scene-nav"/g)||[]).length);
+// Mes mercenaires, dans le dortoir, n'a pas de bouton retour (Idan, 2026-12-22 : « On a la barre de jeu pour ça »).
+assert.doesNotMatch(html,/← Dortoir|data-camp-scene-panel="mercenaries"/);
 // Sauf la Taverne (Idan, 2026-11-14 : « tu peux retirer le bouton retour au camp, il ne sert à rien »).
 assert.doesNotMatch(html.slice(html.indexOf('data-camp-scene-panel="tavern"'),html.indexOf('id="tavern-home"')),/data-camp-back/);
 

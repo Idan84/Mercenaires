@@ -16,6 +16,9 @@ const CAMP_SCENES=["company","dormitory","memorial","mercenaries","tavern","quar
 
 // Scènes sans bouton retour (Idan, 2026-10-30) : un clic hors du cadre ramène au camp.
 const CAMP_SCENES_CLOSED_FROM_OUTSIDE=["mercenaries"];
+// Mes mercenaires s'ouvre dans le dortoir, à droite de son parchemin (Idan, 2026-12-22 : « ouvrir cette fenêtre tout en
+// gardant le menu à gauche ») : la scène garde son nom, le panneau est celui du dortoir.
+const campScenePanelOf=scene=>scene==="mercenaries"?"dormitory":scene;
 
 // Les lieux des barres (Idan, 2026-11-14) : le bouton du lieu où l'on est (le château compris) est marqué ; en bas, il
 // est grisé (« quand on est sur le château, on le grise »). La Taverne (Idan, 2026-12-01 : « le désactiver uniquement sur
@@ -26,7 +29,8 @@ function updateCampHomeIcon(){
   const scene=document.body.dataset.screen==="camp"?document.body.dataset.campScene:"";
   const tavernHome=scene!=="tavern"||(document.body.dataset.tavernView||"home")==="home";
   for(const button of document.querySelectorAll("#game-hud [data-hud-scene]")){
-    const current=button.dataset.hudScene===scene&&tavernHome;
+    // Tous les mercenaires est dans le dortoir (Idan, 2026-12-22) : le bouton du Dortoir reste marqué.
+    const current=(button.dataset.hudScene===scene||(scene==="mercenaries"&&button.dataset.hudScene==="dormitory"))&&tavernHome;
     button.classList.toggle("is-current",current);
     if(current) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
@@ -37,8 +41,11 @@ function closeCampSceneFromOutside(event){
   const scene=document.body.dataset.campScene;
   if(document.body.dataset.screen!=="camp"||!CAMP_SCENES_CLOSED_FROM_OUTSIDE.includes(scene)) return;
   if(document.querySelector("dialog[open]")||!(event.target instanceof Element)) return;
-  if(event.target.closest(`[data-camp-scene-panel="${scene}"] .panel, [data-open-camp-scene], #camp-home, #game-hud, #game-pause, dialog, #item-card-float`)) return;
-  openCampScene("home");
+  // Un bouton redessiné par son propre clic (un filtre retiré) n'est plus dans la page : ce n'est pas un clic dehors.
+  if(!event.target.isConnected) return;
+  if(event.target.closest(`[data-camp-scene-panel="${campScenePanelOf(scene)}"] .panel, .dorm-sheet, [data-open-camp-scene], #camp-home, #game-hud, #game-pause, dialog, #item-card-float`)) return;
+  // Tous les mercenaires est dans le dortoir (Idan, 2026-12-22) : un clic hors du cadre referme la liste.
+  openCampScene(scene==="mercenaries"?"dormitory":"home");
 }
 
 function openCampScene(scene="home"){
@@ -46,10 +53,12 @@ function openCampScene(scene="home"){
   const home=document.getElementById("camp-home");
   const panels=[...document.querySelectorAll("#game-panel [data-camp-scene-panel]")];
   if(!home) return;
+  // Du dortoir à sa liste et retour : le même panneau, sans le faire réapparaître.
+  const samePanel=target!=="home"&&campScenePanelOf(document.body.dataset.campScene)===campScenePanelOf(target);
 
   home.classList.toggle("hidden",target!=="home");
   for(const panel of panels){
-    panel.classList.toggle("hidden",panel.dataset.campScenePanel!==target);
+    panel.classList.toggle("hidden",panel.dataset.campScenePanel!==campScenePanelOf(target));
   }
   document.body.dataset.campScene=target;
   updateCampHomeIcon();
@@ -57,8 +66,8 @@ function openCampScene(scene="home"){
   if(typeof refreshMusic==="function") refreshMusic();
   if(target==="tavern"&&typeof showTavernView==="function") showTavernView("home");
 
-  const visible=target==="home"?home:panels.find(panel=>panel.dataset.campScenePanel===target);
-  if(visible){
+  const visible=target==="home"?home:panels.find(panel=>panel.dataset.campScenePanel===campScenePanelOf(target));
+  if(visible&&!samePanel){
     visible.classList.remove("camp-view-enter");
     requestAnimationFrame(()=>{
       visible.classList.add("camp-view-enter");
@@ -70,7 +79,9 @@ function openCampScene(scene="home"){
 function handleCampNavigation(event){
   const open=event.target.closest("[data-open-camp-scene]");
   if(open){
-    openCampScene(open.dataset.openCampScene);
+    // La ligne Mes mercenaires du dortoir ouvre la liste ; un second clic la referme.
+    const scene=open.dataset.openCampScene;
+    openCampScene(scene==="mercenaries"&&document.body.dataset.campScene==="mercenaries"&&open.closest(".dorm-sheet")?"dormitory":scene);
     return;
   }
   if(event.target.closest("[data-camp-back]")) openCampScene("home");

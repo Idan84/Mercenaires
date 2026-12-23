@@ -197,16 +197,15 @@ assert.match(js,/\?renderMercMini\(m,\{state:state\(e\)\}\)/);
 }
 assert.equal((js.match(/<\/span>\$\{campTraineesLine\(c,(room|code),level\)\}<\/div>/g)||[]).length,2);
 ui.renderCampBuildings();
-assert.match(company(),/<h3>Constructions<\/h3>/);
-// Construction en deux onglets (Idan, 2026-12-01 : « Bâtiment ou salle à construire […] bâtiment à améliorer : idem, on
-// sépare simplement en 2 onglets ») ; le Dortoir s'améliore sur sa page : sa carte, dans « À améliorer », y mène.
-assert.match(company(),/data-construction-tab="build" aria-selected="true">À construire <span>\d+<\/span>[\s\S]*data-construction-tab="upgrade" aria-selected="false">À améliorer <span>1<\/span>/);
+// Construction en deux onglets (Idan, 2026-12-01) : les bâtiments seulement (2026-12-23), À construire et Mes bâtiments
+// (« C'est bien de voir ce qu'on peut monter ») ; le Dortoir s'améliore sur sa page : sa carte, dans Mes bâtiments, y mène.
+assert.match(company(),/^<div class="build-tabs" role="tablist"><button type="button" role="tab" class="build-tab" data-construction-tab="build" aria-selected="true">À construire <span>\d+<\/span><\/button><button type="button" role="tab" class="build-tab" data-construction-tab="owned" aria-selected="false">Mes bâtiments <span>1<\/span>/);
 assert.doesNotMatch(company(),/Dortoir/,"le Dortoir n'est pas à construire");
 game.referenceData={dormitoryQuality:reference.dormitoryQuality};
-ui.chooseConstructionTab("upgrade");
+ui.chooseConstructionTab("owned");
 assert.match(company(),/<article class="build-card build-card--dormitory">\s*<div class="build-card-art" style="background-image:url\('assets\/dormitory\/dortoir-10\.jpg'\)"/,"l'image du niveau 10 (« l'effet Big Mac »)");
 assert.match(company(),/<h4>Dortoir <small>niveau 0<\/small><\/h4>\s*<p class="build-card-text">Paille humide · 0 \/ 25 places occupées<\/p>/);
-assert.match(company(),/<button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Aller au dortoir<\/button>/);
+assert.match(company(),/<button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Y aller<\/button>/);
 assert.doesNotMatch(company(),/data-dorm-expand|data-dorm-quality/,"les chantiers se lancent au dortoir");
 assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/dortoir-0.jpg")',"niveau 0 : son image");
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");
@@ -287,7 +286,10 @@ for(const row of reference.dormitoryQuality.rows){
 
 // Branchements : la page, le rendu, le journal du matin, la Renommée.
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<section id="lieutenants-panel"[^>]*><\/section>\s*(?:<!--[\s\S]*?-->\s*)?<section class="company-posts"[\s\S]*?<\/section>\s*<section id="camp-buildings"/);
+// La fenêtre Construction (Idan, 2026-12-23) : ni postes ni lieutenants ; les lieutenants passent au Dortoir.
+assert.match(index,/data-camp-scene-panel="company" aria-label="Construction">[\s\S]*?<p class="eyebrow" id="company-title">Compagnie sans nom<\/p>\s*<h2>Construction<\/h2>[\s\S]*?<\/div>\s*<\/div>\s*<section id="camp-buildings"/);
+assert.doesNotMatch(index,/company-posts|company-steward-panel|id="medic-panel"|id="director-panel"/,"les postes se nomment sur la page de leur bâtiment");
+assert.match(index,/<section id="dormitory-view" class="dormitory-panel"><\/section>\s*<!--[^>]*-->\s*<section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"><\/section>/);
 assert.doesNotMatch(index,/captain-summary/,"le capitaine et les postes passent dans Mes mercenaires (Idan, 2026-12-01)");
 assert.match(index,/<script src="camp-buildings-ui.js"><\/script>/);
 assert.match(index,/<section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">[\s\S]*?<section id="dormitory-view" class="dormitory-panel"><\/section>/);

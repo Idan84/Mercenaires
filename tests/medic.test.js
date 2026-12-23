@@ -109,12 +109,13 @@ state.company.medicId=doc.id;
 const restored=restoreCampaign(serializeCampaign(state)).state;
 assert.equal(restored.company.medicId,doc.id);
 
-// Interface : sa fiche à côté de l'intendant, dans Ma Compagnie (Idan, 2026-12-01 : plus à l'Intendance).
+// Interface : il se nomme sur la page du Dispensaire (Idan, 2026-12-01 : plus à l'Intendance ; 2026-12-23 : plus dans la
+// fenêtre Construction).
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(html,/<div id="company-steward-panel" class="steward-panel"><\/div><div id="medic-panel" class="steward-panel medic-panel"><\/div>/);
+assert.doesNotMatch(html,/id="medic-panel"/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/function buildingPost\(code\)\{\s*if\(code==="dispensary"\) return "medic";/);
 const intendance=html.split('data-camp-scene-panel="quartermaster"')[1].split('id="qm-window"')[0];
 assert.match(intendance,/id="steward-panel"/,"le parchemin de l'Intendance affiche l'intendant");
-assert.doesNotMatch(intendance,/id="medic-panel"/,"le médecin reste dans Ma Compagnie");
 assert.match(html,/<script src="\/core\/medic\.js"><\/script>/);
 assert.match(html,/<script src="medic-ui\.js"><\/script>/);
 const copy=reference.medicDialogue;

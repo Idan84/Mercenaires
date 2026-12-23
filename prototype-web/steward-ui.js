@@ -1,6 +1,6 @@
 "use strict";
 
-// Intendant, interface (Idan, 2026-10-24) : à l'Intendance et dans Ma Compagnie, sans intendant, on nomme un mercenaire
+// Intendant, interface (Idan, 2026-10-24) : à l'Intendance, sans intendant, on nomme un mercenaire
 // (il accepte toujours, Idan, 2026-12-01) ; avec un intendant, on lui parle : évaluer un candidat de la Taverne, ou lui
 // retirer le poste. Sa réponse à la nomination passe par la boîte de dialogue des échanges (portrait, réplique, issue,
 // Partir). Règles : game-core/steward.js ; textes : data/reference/steward-dialogue.json.
@@ -42,7 +42,7 @@ function postAffinityText(n){ return (n>0?"+":n<0?"−":"")+fmt(Math.abs(Number(
 // portrait, son nom, « Lui parler » ; sa compétence et son ancienneté au survol (« Retaguer la compagnie » est retiré, Idan,
 // 2026-11-22 : les tags sont calculés à chaque fois, doc 20 §12). Sans intendant : « Nommer un intendant » ouvre la liste
 // des mercenaires.
-// Aussi dans Ma Compagnie (Idan, 2026-12-01 ; renderCompanyPosts) : le panneau à remplir peut être donné.
+// Le panneau à remplir peut être donné (Idan, 2026-12-01).
 function renderStewardPanel(panel=$("steward-panel")){
   if(!panel||!game.campaign) return;
   const copy=stewardCopy().panel||{},steward=currentSteward();

@@ -120,9 +120,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"game-core","history.js"),"utf8"),/"
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/code==="pleasure_palace"&&typeof palaceHtml==="function"\?palaceHtml\(c\):""/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logCampWork\(report\.palace,"palace"\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/\{kind:"available",label:"Au Palais demain"\}/);
-const directorUi=fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8");
-assert.match(directorUi,/pleasureMaster:"pleasure-master-panel"/);
-assert.match(directorUi,/\["doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer"\]/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8"),/<div id="pleasure-master-panel" class="steward-panel director-panel"><\/div>/);
+// Le Maître des plaisirs se nomme sur la page du Palais (Idan, 2026-12-23 : plus dans la fenêtre Construction).
+assert.match(fs.readFileSync(path.join(ROOT,"game-core","camp-posts.js"),"utf8"),/key:"pleasureMaster"[^}]*building:"pleasure_palace"/);
 
 console.log("Palais des plaisirs : le Maître des plaisirs, l'Arrière-salle, l'or selon Charisme et réputation, jusqu'au retrait, refus et relance — OK");

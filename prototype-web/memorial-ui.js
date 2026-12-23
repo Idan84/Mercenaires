@@ -14,14 +14,14 @@ function memorialCountText(n){
   return n>1?memorialFill(copy.count_many,{n:fmt(n)}):n===1?copy.count_one||"":copy.count_zero||"";
 }
 
-// Seules les cultures validées ont une Veilleuse dédiée. La chapelle reste derrière en cas d'erreur réseau.
+// Une Veilleuse par culture du capitaine. La chapelle reste derrière en cas d'erreur réseau.
 const MEMORIAL_CULTURES=new Set([
   "elfes-des-grandes-cites","elfes-noirs","elfes-sylvains",
   "gnomes-des-cavernes","gnomes-des-forets","gnomes-des-villes",
   "caravanes-de-ferrailleurs","gobelins-des-cavernes","gobelins-des-villes",
   "explorateurs","halflings-des-cites-humaines","halflings-des-villages-isoles",
   "clans-des-grandes-steppes","tribus-des-forets-anciennes","tribus-nordiques",
-  "empire-de-la-nuit-blanche","royaumes-du-soleil-levant","terres-des-deux-fleuves",
+  "cites-libres","empire-de-la-nuit-blanche","royaumes-du-soleil-levant","terres-des-deux-fleuves",
   "tribus-de-la-jungle","nains-des-montagnes","nains-du-chaos",
   "nains-esclaves","ogres-des-cites-humaines","ogres-des-montagnes",
   "ogres-des-steppes","orcs-des-steppes","orcs-des-villes",

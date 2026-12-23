@@ -70,6 +70,18 @@ assert.equal(memorial.causeKind({kind:"spell_feu",by:{name:"Acolyte"}}),"spell_f
 assert.equal(memorial.causeKind({kind:"spell_feu"}),"spell_seul");
 assert.equal(memorial.causeKind({kind:"raised"}),"unknown");
 assert.equal(memorial.causeKind("duel"),"unknown","un duel sans capitaine nommé");
+// L'élision devant le tueur (2026-12-23, en ligne : « que une Goule », « de un Guerrier orc »).
+for(const [kind,list] of Object.entries(copy.causes)) list.forEach((_,variant)=>{
+  for(const by of [{name:"Goule"},{name:"Guerrier orc"},{name:"Ingrid",proper:true}]){
+    const said=memorial.describe({...ghoul,cause:{kind,by,variant}}).cause;
+    assert.ok(!/(^|[^\p{L}’'])(de|que) [aeiouyéèêàâîôûAEIOUYÉÈÊÀÂÎÔÛ]/iu.test(said),kind+" : "+said);
+  }
+});
+for(const [before,after] of [["de {un_tueur}","d’une Goule"],["que {un_tueur}","qu’une Goule"]]){
+  const [kind,list]=Object.entries(copy.causes).find(([,l])=>l.some(t=>t.includes(before)));
+  const said=memorial.describe({...ghoul,cause:{kind,by:{name:"Goule"},variant:list.findIndex(t=>t.includes(before))}}).cause;
+  assert.ok(said.includes(after),said);
+}
 const friendly=memorial.describe({...ghoul,cause:{kind:"friendly",by:{name:"Brunhild",proper:true,friendly:true},variant:0}});
 assert.ok(friendly.cause.includes("Brunhild")&&!friendly.cause.includes("un Brunhild"),friendly.cause);
 // Les épitaphes : jamais deux fois tant qu'il en reste.

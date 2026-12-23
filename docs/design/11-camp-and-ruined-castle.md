@@ -707,7 +707,9 @@ onglet par grande catégorie, ses catégories en accordéon.
 **L'écran, V4 de Chatty (PR 987, validée par Idan le 2026-12-23).** Le fond est l'une des 15 salles illustrées, choisie
 par le niveau de renommée de la compagnie ; il ne dépend pas du stock. À gauche, un parchemin comme celui du dortoir :
 l'intendant (Cruxor a son portrait), « Lui parler », « Nommer un intendant », puis Réserves, Salaires et corvées et
-Réunion du Comex (à venir, inactive). Ses lignes ouvrent des fenêtres :
+Réunion du Comex (à venir, inactive). Pas de bouton retour (Idan, 2026-12-23 : « on peut le retirer vu qu'on a la barre
+de menu ») ; une fenêtre ouverte prend toute la place, parchemin compris (« en grand ça le va »). Ses lignes ouvrent
+des fenêtres :
 
 - **Réserves** : une catégorie illustrée par onglet, des pages de trois rangées de sept objets, la fiche détaillée de
   l'objet choisi, « Donner à… » (la proposition d'équipement) et « À vendre ».

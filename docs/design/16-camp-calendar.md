@@ -38,6 +38,10 @@ permet d'agrandir un peu la carte ») ; Échap ouvre le menu de pause.
   y en a plusieurs), **Nouvelles** (le pigeon : rouvre les nouvelles du jour), **Journal** (s'ouvre au-dessus des
   actions), **Discussions**, puis le **bouton du lieu** (son menu reprend les zones du lieu ; à la Taverne : Parler au
   tavernier, Trouver une mission, Recruter, La Cave, La Cantine ; en attendant son dessin, un rond « ••• »).
+- **Le bouton du lieu sans sous-menu** (Idan, 2026-12-23 : « On n'a pas vraiment de sous menu ici, donc on laisse le
+  menu contextuel identique à celui du château. On le pose sur dortoir mais on peut changer vers les onglets du
+  château ») : à l'Intendance et au dortoir (Mes mercenaires compris), il porte le nom du lieu et son menu est celui du
+  château, les bâtiments construits, chacun vers sa page.
 - **Discussions** : ceux qui attendent une réponse (déserteur, mutins, usurier, demande d'augmentation). Le matin, leurs
   scènes s'ouvrent toutes seules l'une après l'autre ; on peut les **fermer sans répondre** (« Plus tard » ou Échap) et y
   revenir par le picto. Le bouton Jour suivant rouvre la première qui attend.

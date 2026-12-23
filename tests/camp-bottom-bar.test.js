@@ -48,6 +48,14 @@ assert.deepEqual(actions.filter(a=>a.disabled).map(a=>a.label),["Combats du jour
 assert.match(actionsNav,/<ul id="hud-action-menu" class="hud-menu-list" role="menu" hidden><\/ul>/,"le menu des combats, s'il y en a plusieurs");
 assert.match(actionsNav,/<button id="hud-talk-btn"[^\n]*\n\s*<div id="hud-context" class="hud-context">\s*<button id="hud-context-btn" class="hud-context-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hud-context-menu"/,"le bouton du lieu à droite des pictos (Idan, 2026-11-14)");
 assert.match(css,/\.hud-context \.hud-menu-list\{left:auto;right:0\}/,"son menu calé à droite");
+// Les lieux sans sous-menu (Intendance, Dortoir, Mes mercenaires) gardent celui du château, sous le nom du lieu (Idan,
+// 2026-12-23 : « on laisse le menu contextuel identique à celui du château ») ; plus de « Retour au camp » à l'Intendance.
+const screenJs=js;
+assert.match(screenJs,/const HUD_CONTEXT_CHATEAU=\["quartermaster","dormitory","mercenaries"\];/);
+assert.match(screenJs,/function hudContextItems\(scene\)\{\s*scene=hudContextMenuOf\(scene\);/);
+assert.match(screenJs,/data-hud-scene="\$\{typeof campScenePanelOf==="function"\?campScenePanelOf\(scene\):scene\}"/);
+assert.match(screenJs,/else if\(hudContextMenuOf\(document\.body\.dataset\.campScene\)==="home"&&typeof openBuildingPage==="function"\) openBuildingPage\(key\);/);
+assert.doesNotMatch(html,/qm-back/);
 assert.match(actionsNav,/<span class="hud-context-grave"><span id="hud-context-name" class="hud-context-name">Ce lieu<\/span><span class="hud-context-fleche" aria-hidden="true"><\/span><\/span><\/button>/,"le nom du lieu et sa flèche gravés, plus de « ••• »");
 assert.match(css,/\.hud-context-btn\{[^}]*background:url\("assets\/hud\/bouton-lieu\.webp"\) center\/100% 100% no-repeat/,"le bouton capitaine en argent (Idan, 2026-11-26)");
 assert.match(css,/\.hud-context \.hud-menu-list::after\{[^}]*border-image:url\("assets\/hud\/bouton-lieu-cadre\.webp"\) 92 52 102 \/ 30px 17px 34px round/,"le sous-menu : un panneau argent, pans coupés jamais déformés, bords répétés (Idan, 2026-11-26)");
@@ -247,6 +255,14 @@ assert.deepEqual([els["hud-context-name"].textContent,[...els["hud-context-menu"
   ["Château",[["magic_school","École de magie"],["pleasure_palace","Palais des plaisirs"]]],"les bâtiments construits");
 right.chooseHudContext("pleasure_palace");
 assert.deepEqual(done.pop(),["bâtiment","pleasure_palace"],"sa page");
+// À l'Intendance (et au dortoir), le même menu que le château, sous le nom du lieu (Idan, 2026-12-23).
+body.dataset.campScene="quartermaster";
+right.updateHudContext();
+assert.deepEqual([els["hud-context"].classes.has("is-active"),[...els["hud-context-menu"].innerHTML.matchAll(/data-hud-context="(\w+)"/g)].map(m=>m[1])],
+  [true,["magic_school","pleasure_palace"]],"les bâtiments du château");
+right.chooseHudContext("magic_school");
+assert.deepEqual(done.pop(),["bâtiment","magic_school"],"vers sa page, depuis l'Intendance");
+body.dataset.campScene="home";
 built=[];
 right.updateHudContext();
 body.dataset.campScene="tavern";

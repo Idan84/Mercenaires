@@ -644,6 +644,8 @@ convalescence, le médecin (le nommer ou lui retirer le poste), « Voir les bles
 blessés : 20 par page (4 × 5), du plus près de guérir au plus loin, flèches et molette ; un clic ouvre la fiche et sa
 discussion (le capitaine : la fiche seule). « Nommer un médecin » montre de même les candidats, par Médecine
 décroissante. La croix et Échap reviennent à l'accueil ; le bouton du lieu de la barre du bas mène aux bâtiments.
+Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») : « Aucun blessé. Soit vous êtes
+remarquablement compétent, soit personne n'est rentré. »
 
 ### Mémorial
 

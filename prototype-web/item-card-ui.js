@@ -190,7 +190,7 @@ function hideItemCard(){
 }
 
 function initializeItemCards(){
-  const tileOf=event=>event.target?.closest?.(".gear-tile.is-filled");
+  const tileOf=event=>event.target?.closest?.("#qm-stock")?null:event.target?.closest?.(".gear-tile.is-filled");
   document.addEventListener("mouseover",event=>{ const tile=tileOf(event); if(tile) showItemCard(tile); });
   document.addEventListener("mouseout",event=>{
     const tile=tileOf(event);

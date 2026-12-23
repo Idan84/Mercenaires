@@ -1,12 +1,26 @@
 {
   "schema_version": 1,
   "name": "social-policy-copy",
-  "description": "Politique sociale, à l'Intendance (Idan, 2026-11-04) : le menu et le nom des curseurs (les blessés ; une corvée, quand son bâtiment est construit). Textes de JC, à retoucher librement.",
+  "description": "Registre de l’Intendance, salaire des blessés et des corvées disponibles.",
   "panel": {
-    "title": "Politique sociale",
-    "wounded": "Blessés",
+    "title": "Salaires et corvées",
+    "wounded": "Sécurité Sociale",
     "lumber": "Bûcherons",
     "mine": "Mineurs",
     "palace": "Palais des plaisirs"
-  }
+  },
+  "notes": {
+    "wounded": "Montant du salaire des mercenaires lorsqu’ils sont blessés.",
+    "palace": "La compagnie encaisse. Les mercenaires donnent de leur personne.",
+    "lumber": "Salaire des mercenaires les jours où ils coupent du bois.",
+    "mine": "Salaire des mercenaires les jours où ils travaillent à la mine."
+  },
+  "amounts": {
+    "0": "Aucun salaire",
+    "50": "La moitié du salaire",
+    "100": "Le salaire entier",
+    "150": "Une fois et demie le salaire",
+    "200": "Le double du salaire"
+  },
+  "hint": "Plus le salaire est élevé, moins les liens avec le capitaine se détériorent."
 }

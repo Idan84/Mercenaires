@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Yellowtail&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="intendance.css" />
   <link rel="stylesheet" href="pictos.css" />
 </head>
 <body data-screen="home">
@@ -325,15 +326,43 @@
       </section>
 
       <section class="camp-scene hidden" data-camp-scene-panel="quartermaster" aria-label="Intendance">
-        <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
-        <section class="panel quartermaster-panel">
-          <div class="quartermaster-head">
-            <h2>Intendance</h2>
-            <div class="role-panels"><div id="social-policy-panel" class="steward-panel"></div><div id="debts-panel" class="steward-panel"></div><div id="steward-panel" class="steward-panel"></div></div>
+        <div class="dormitory-panel qm-menu">
+          <div class="dorm-sheet">
+            <h2 class="dorm-eyebrow">Intendance</h2><i class="dorm-rule"></i>
+            <div id="steward-panel"></div>
+            <i class="dorm-rule"></i>
+            <div class="dorm-rows">
+              <button type="button" class="dorm-row" data-qm-open="stock">
+                <span class="dorm-row-icon qm-arms"><img src="assets/intendance/weapon.webp" alt=""><img src="assets/intendance/shield.webp" alt=""></span>
+                <span class="dorm-row-text"><b>Réserves</b><small id="qm-count"></small></span><span class="dorm-chevron">›</span>
+              </button>
+              <button type="button" class="dorm-row" data-qm-open="pay">
+                <span class="dorm-row-icon"><img class="dorm-icon" src="assets/intendance/manual.webp" alt=""></span>
+                <span class="dorm-row-text"><b>Salaires et corvées</b><small>Ouvrir le registre</small></span><span class="dorm-chevron">›</span>
+              </button>
+              <button type="button" class="dorm-row" disabled>
+                <span class="dorm-row-icon"><i class="qm-comex"></i></span>
+                <span class="dorm-row-text"><b>Réunion du Comex</b><small>À venir</small></span>
+              </button>
+            </div>
+            <i class="dorm-rule"></i><button type="button" class="qm-button qm-back" data-camp-back>‹  Retour au camp</button>
           </div>
-          <nav id="quartermaster-tabs" class="stock-tabs" role="tablist" aria-label="Stock"></nav>
-          <div id="quartermaster-stock" class="stock-groups"></div>
-        </section>
+        </div>
+        <div id="qm-window" class="hidden" role="dialog" aria-labelledby="qm-title">
+          <section class="qm-box">
+            <button type="button" class="conv-close" aria-label="Fermer" data-qm-close>✕</button>
+            <h2 id="qm-title"></h2>
+            <div id="qm-stock">
+              <nav id="quartermaster-tabs" class="stock-tabs" role="tablist" aria-label="Stock"></nav>
+              <div class="qm-columns">
+                <section class="qm-left"><h3 id="qm-category"></h3><div id="quartermaster-stock"></div><div id="qm-pager"></div></section>
+                <section id="qm-detail"></section>
+              </div>
+            </div>
+            <div id="social-policy-panel"></div>
+            <div id="qm-picks"></div>
+          </section>
+        </div>
       </section>
 
       <section class="camp-debug hidden" aria-hidden="true">
@@ -605,13 +634,19 @@
       <button type="button" class="primary" data-duel-verdict="spare">Épargner</button>
     </div>
   </dialog>
-  <dialog id="steward-talk-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="steward-talk-name">
-    <header class="talk-head">
-      <div id="steward-talk-portrait" class="talk-face"></div>
-      <div><p class="eyebrow">Intendance</p><h2 id="steward-talk-name"></h2></div>
-    </header>
-    <p id="steward-talk-line" class="talk-line"></p>
-    <ol id="steward-talk-options" class="talk-options"></ol>
+  <dialog id="steward-talk-dialog" class="talk-dialog talk-dialog--fiche" aria-labelledby="steward-talk-name">
+    <div class="conv recruit-talk-box">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <button type="button" class="conv-close" data-steward-choice="leave" aria-label="Fermer">✕</button>
+      <div class="conv-page"><div class="talk-log" aria-live="polite">
+        <div class="talk-say talk-say--merc">
+          <span class="talk-mini" id="steward-talk-portrait"></span>
+          <div class="talk-say-body"><b id="steward-talk-name"></b><span id="steward-talk-line"></span></div>
+        </div>
+      </div></div>
+      <div id="steward-pages"></div>
+      <div id="steward-talk-choices"><ol id="steward-talk-options" class="talk-options"></ol></div>
+    </div>
   </dialog>
   <dialog id="lieutenant-talk-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="lieutenant-talk-name">
     <header class="talk-head">

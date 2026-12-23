@@ -162,6 +162,11 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
     par page, avec les numéros de page : le portrait, l'état, le titre de la fiche (sans intendant, pas de points
     forts : la ligne garde l'équipement) et les armes du premier jeu ; les deux jeux au survol. Le retour de la fiche
     rouvre la même page, à jour.
+  - L'emblème de la carte suit le premier tag du titre et ses ancêtres, par identifiant (PR 991, 2026-12-23) : une
+    arme, une école ou le blason du commandement ; la pierre tombale pour les huit titres de consolation ; un objet par
+    trait de « Ce qu'il est », dont ses descendants héritent ; la longue-vue, le piège à mâchoires et la pince pour les
+    éclaireurs, le terrain et les démineurs. Un titre sans motif n'a pas d'image (Idan : « mieux vaut ne rien mettre
+    que mettre un élément qui va pas »). Images : `prototype-web/assets/fiche/emblemes/`.
   - En haut de la liste, les raccourcis d'état (Tous, Disponibles, Fatigués, Blessés, En mission) puis Classer par ; à
     droite, la recherche par nom et les filtres, en groupes (Effectif, Combat, Origines, Contrat). Les filtres actifs
     se retirent d'un clic ; « Tout effacer ».

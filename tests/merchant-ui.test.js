@@ -21,7 +21,7 @@ const STOCK_KINDS = ["weapon","armor","potion"];
 const STOCK_TABS = [["weapon","Armes","melee"],["armor","Armures","armor"],["potion","Potions","flask"]];
 const ui = new Function("game","$","esc","fmt","gearTile","gearIcon","renderAvatar","itemPublicName","tavernLog","saveGame","renderGame",
   "campaignRules","affinityRules","MercenairesMerchants","STOCK_KINDS","STOCK_TABS",
-  js + "\nreturn {renderMerchant,merchantView,logMerchantMorning,openMerchantTalk};")(
+  js + "\nreturn {renderMerchant,renderMerchantSell,merchantView,logMerchantMorning,openMerchantTalk};")(
   game, node, esc, String, (slot, it) => `<tile ${it.id}>`, icon => `<icon ${icon}>`, m => `<avatar ${m.name}>`, it => it.name, () => {}, () => {}, () => {},
   () => ({companyRenown:() => ({total:400})}), () => null, {}, STOCK_KINDS, STOCK_TABS);
 
@@ -97,4 +97,12 @@ assert.match(node("merchant-talk-options").innerHTML, /data-merchant-special dis
 assert.match(html, /<dialog id="merchant-talk-dialog" class="talk-dialog merchant-talk"/);
 assert.match(html, /<div id="merchant-head" class="merchant-head"><\/div>/);
 assert.match(html, /<div id="merchant-tabs" class="merchant-tabs" role="tablist"/);
+
+// Une seule des deux lances est réservée au marchand.
+stock[0].forSale=true;
+ui.merchantView.tab="sell";ui.merchantView.kind="sale";
+const sale=ui.renderMerchantSell({buyback:()=>({price:10})});
+assert.match(sale,/data-merchant-kind="sale"/);
+assert.match(sale,/data-merchant-sell="s1"/);
+assert.doesNotMatch(sale,/data-merchant-sell="s2"/);
 console.log("Écran du marchand : portrait, onglets Acheter / Vendre, cases et prix, ses armes d'abord, rien que pour toi — OK");

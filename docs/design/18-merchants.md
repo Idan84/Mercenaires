@@ -65,6 +65,9 @@ la compagnie doit suffire ; l'objet rejoint l'**Intendance**, sans propriétaire
 
 ## 8 — Vous vendez (depuis l'Intendance)
 
+Les objets que le capitaine a mis « À vendre » dans les Réserves de l'Intendance (V4 de Chatty, 2026-12-23 ; doc 11
+§16) ont leur onglet, le premier de « Vendre ». Les autres objets du stock restent vendables comme avant.
+
 Prix = valeur × **0,8** × (1 + **0,2** × Affinité / 100) × (1 + bonus de l'intendant), puis :
 
 - **Hors de sa liste** : × **0,4**.

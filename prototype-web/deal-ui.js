@@ -33,7 +33,7 @@ function dealItemIn(m,slot){
 function dealOffers(m,slot){
   const seen=new Set();
   return (game.campaign.company.stock||[])
-    .filter(item=>dealRules().slotAccepts(m,slot,item).ok)
+    .filter(item=>!item.forSale&&dealRules().slotAccepts(m,slot,item).ok)
     .sort((a,b)=>b.tier-a.tier||a.name.localeCompare(b.name,"fr"))
     .filter(item=>{ const key=item.name+"|"+item.tier; if(seen.has(key)) return false; seen.add(key); return true; });
 }

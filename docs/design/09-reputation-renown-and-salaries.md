@@ -286,6 +286,8 @@ Le capitaine n'a pas d'onglet Contrat (« L'onglet n'existe pas pour le capitain
   défaut**, de 0 à 200 % ; perte d’affinité du jour × **(2 − taux ÷ 100)** (−2 à 0 %, −1 à 100 %, −0,5 à 150 %, 0 à
   200 %), jamais de gain ; × 2 s’il a été intimidé pour y aller, × 0,5 s’il a été convaincu.
 - Une baisse d’affinité déclenche le test de désertion du lendemain (doc 11 §11).
+- L'écran (V4 de Chatty, 2026-12-23) : le registre « Salaires et corvées » de l'Intendance ; les blessés s'y appellent
+  « Sécurité Sociale ». Les taux, bornes et pas ne changent pas.
 
 Plus tard : l’attractivité de la compagnie à la Taverne.
 

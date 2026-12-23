@@ -12,7 +12,10 @@
       "salary": "Salaires",
       "bonus": "Primes",
       "upkeep": "Entretien de sa monture"
-    }
+    },
+    "question": "Quelles sont nos dettes ?",
+    "summary": "Il nous reste à verser {montant} PO, capitaine.",
+    "clear": "Tout le monde a été payé, capitaine."
   },
   "log": {
     "salary": "Caisse vide : {montant} PO de salaires restent dues ({noms}).",

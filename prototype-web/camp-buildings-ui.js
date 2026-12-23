@@ -275,7 +275,7 @@ const BUILDING_STOCK={magic_school:{kind:"manual",title:"Manuels",empty:"Aucun m
 function buildingStockHtml(c,code){
   const spec=BUILDING_STOCK[code];
   if(!spec||typeof stockGroups!=="function"||typeof renderStockTile!=="function") return "";
-  const groups=stockGroups((c.company.stock||[]).filter(item=>item.itemType===spec.kind));
+  const groups=stockGroups((c.company.stock||[]).filter(item=>!item.forSale&&item.itemType===spec.kind));
   const body=groups.length?`<div class="stock-groups">${groups.map(group=>`<section class="stock-group"><h3>${esc(group.category)}</h3>
       <ul class="stock-grid">${group.rows.map(renderStockTile).join("")}</ul></section>`).join("")}</div>`
     :`<p class="muted">${esc(spec.empty)}</p>`;

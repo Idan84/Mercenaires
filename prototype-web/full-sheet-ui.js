@@ -249,7 +249,7 @@ function ficheConseilsCompetences(c,k){
   const prenom=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.firstName(intendant):intendant.name;
   const minuscule=t=>String(t||"").charAt(0).toLocaleLowerCase("fr")+String(t||"").slice(1);
   const visite=state.market?.visit&&state.market.visit.day===state.day?state.market.visit:null;
-  const stock=company.stock||[],marche=(visite?.stock||[]).map(a=>a.item).filter(Boolean);
+  const stock=(company.stock||[]).filter(i=>!i.forSale),marche=(visite?.stock||[]).map(a=>a.item).filter(Boolean);
   const construit=code=>(Number(company.camp?.buildings?.[code]?.level)||0)>0;
   // L'armure.
   const academie=(ref.campBuildings?.rows||[]).find(r=>r.code==="survival_academy");
@@ -742,7 +742,7 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
     const visite=state.market?.visit&&state.market.visit.day===state.day?state.market.visit:null;
     const salles=typeof campaignRules==="function"&&campaignRules().trainingRooms?campaignRules().trainingRooms(state)
       .filter(r=>r.trains===faible.nom&&!(r.only&&!r.only.has(c.id))).map(r=>r.label||r.name):[];
-    const liste={intendance:noms(company.stock||[]),marchand:noms((visite?.stock||[]).map(a=>a.item)),
+    const liste={intendance:noms((company.stock||[]).filter(i=>!i.forSale)),marchand:noms((visite?.stock||[]).map(a=>a.item)),
       entrainement:[...new Set(salles)].slice(0,2).join(", ")};
     if(Object.values(liste).some(Boolean)) point={nom:minuscule(faible.nom),cle:faible.cle,...liste};
   }
@@ -835,7 +835,7 @@ function ficheConseilCamp(c){
     else if(course) ajoute(x.cle,m=>[v("Force")(m)],copy[course]);
   }
   // Les apprentissages : les valeurs de leur test du matin (spell-study.js, armor-study.js, taming.js).
-  const stock=company.stock||[];
+  const stock=(company.stock||[]).filter(i=>!i.forSale);
   for(const x of ficheApprendre(c)){
     if(x.cle==="apprendre-sort") for(const s of ficheSorts(c)){
       const [sorte,id]=s.cle.split(":"),item=stock.find(i=>String(i.id)===id),spell=item&&typeof manualRules==="function"?manualRules().spellOf(item):null;
@@ -1245,7 +1245,7 @@ function ficheEquipement(c){
   const types=copie.types||[],connus=new Set(types.map(([k])=>k)),rang=new Map(types.map(([k],i)=>[k,i]));
   const portes=new Set(Object.values(c.equipment.slots||{}).filter(x=>x!=null).map(String));
   const siens=(c.items||[]).filter(i=>!portes.has(String(i.id))&&connus.has(i.itemType));
-  const stock=(company.stock||[]).filter(i=>connus.has(i.itemType));
+  const stock=(company.stock||[]).filter(i=>!i.forSale&&connus.has(i.itemType));
   const liste=etat.source==="siens"?siens:stock;
   const presents=new Set(liste.map(i=>i.itemType));
   if(etat.type&&!presents.has(etat.type)) etat.type="";
@@ -1991,7 +1991,9 @@ function ficheBulle(m,{lignes=[],choix=[],choisir=null,offre=null,choixHtml=null
   $("sheet-talk-origin").textContent=[m.people,m.culture].filter(Boolean).join(" · ");
   // Qui parle : le capitaine (« Vous »), lui, ou un autre (face : Cruxor, l'ancien intendant, l'intendant qui appuie… ses
   // initiales).
-  const autre=ligne=>({miniHtml:`<span class="talk-mini" aria-hidden="true"><i>${esc(String(ligne.name||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</i></span>`});
+  const autre=ligne=>ligne.face==="cruxor"&&game.referenceData.oldSteward?.portrait
+    ?{miniHtml:`<span class="talk-mini"><img src="${esc(game.referenceData.oldSteward.portrait)}" alt=""></span>`}
+    :({miniHtml:`<span class="talk-mini" aria-hidden="true"><i>${esc(String(ligne.name||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</i></span>`});
   $("sheet-talk-log").innerHTML=typeof renderTalkLines==="function"
     ?renderTalkLines(lignes,ligne=>ligne.face?autre(ligne):ligne.who==="you"&&typeof talkCaptain==="function"?talkCaptain():m,prenom):"";
   // La ponctuation double reste collée au mot qui la précède, comme au recrutement.
@@ -2326,7 +2328,7 @@ function ficheMontures(c){
   const state=game.campaign,rules=typeof stableRules==="function"?stableRules():null;
   if(!state||!rules?.isMount||typeof dealRules!=="function") return [];
   if(!dealRules().canDeal(state,c,dealRules().INVENTORY).ok) return [];
-  return (state.company.stock||[]).filter(rules.isMount).map(item=>{
+  return (state.company.stock||[]).filter(i=>!i.forSale&&rules.isMount(i)).map(item=>{
     const odds=typeof mountOfferOdds==="function"?mountOfferOdds(state,c,item):null;
     return {cle:"monture:"+item.id,libelle:[typeof mountName==="function"?mountName(item):item.name,odds?.label].filter(Boolean).join(" — ")};
   });
@@ -2380,7 +2382,7 @@ function ficheSorts(c){
   const state=game.campaign,copy=ficheDiscussionCopie(),rules=campaignRules().spellStudy;
   if(!rules||typeof manualRules!=="function") return [];
   const vus=new Set(),out=[];
-  for(const item of state.company.stock||[]){
+  for(const item of (state.company.stock||[]).filter(i=>!i.forSale)){
     const spell=manualRules().spellOf(item);
     if(!spell||vus.has(spell.code)) continue;
     const connu=(c.spells||[]).some(x=>x.code===spell.code);

@@ -110,15 +110,21 @@ assert.ok(opposites.get(cycle.at(-1)).includes(cycle[0]));
   assert.match(css,/\.sheet-stats \.sheet-stat-pop\{right:0;[^}]*font-size:16px/);
   assert.match(css,/\.sheet-stat-pop-head b\{color:#ffd77a;font:700 32px Georgia,serif\}/);
 }
-// Dialogues (Idan, 2026-10-25) : portrait de 400 px sur la gauche (recrutement, échanges, intendant).
+// Dialogues (Idan, 2026-10-25) : portrait de 400 px sur la gauche (recrutement, échanges).
 {
   const css=fs.readFileSync(path.join(__dirname,"..","prototype-web","styles.css"),"utf8");
   assert.match(css,/\.talk-dialog--recruit\[open\]\{display:grid;grid-template-columns:400px minmax\(0,1fr\);grid-template-rows:auto minmax\(0,1fr\) auto;align-items:start;height:440px\}/);
   // Hauteur fixe (Idan, 2026-11-10) : le portrait ne zoome plus quand la conversation s'allonge.
   assert.match(css,/\.talk-dialog--recruit \.avatar-frame--talk\{width:400px;height:440px;min-height:0/);
   const html=fs.readFileSync(path.join(__dirname,"..","prototype-web","index.html"),"utf8");
+  // L'intendant reprend la conversation de la fiche du mercenaire.
+  const steward=html.match(/<dialog id="steward-talk-dialog"[^>]*>[\s\S]*?<\/dialog>/)?.[0]||"";
+  assert.match(steward,/class="talk-dialog talk-dialog--fiche"/);
+  assert.match(steward,/class="conv recruit-talk-box"/);
+  assert.match(steward,/class="talk-mini" id="steward-talk-portrait"/);
+  assert.match(steward,/id="steward-talk-options" class="talk-options"/);
   // Le recrutement ajoute sa fiche (talk-dialog--fiche, Idan, 2026-11-22).
-  for(const id of ["recruit","steward","deal"]) assert.match(html,new RegExp(`<dialog id="${id}-talk-dialog" class="talk-dialog talk-dialog--recruit[" ]`));
+  for(const id of ["recruit","deal"]) assert.match(html,new RegExp(`<dialog id="${id}-talk-dialog" class="talk-dialog talk-dialog--recruit[" ]`));
 }
 // L'affichage des armes (Idan, 2026-11-23 : « on touche à rien, mais on affiche uniquement l'arme avec la valeur
 // arme+cat ») : une arme montre arme + catégorie ; une catégorie d'armes, sa meilleure arme (sans valeur à elle dans sa

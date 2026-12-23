@@ -2341,6 +2341,10 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .dorm-bar::before{content:"";position:absolute;inset:3px;clip-path:var(--pointe);background:#eadcbc}
 .dorm-bar i{position:relative;display:block;height:100%;max-width:100%;clip-path:var(--pointe);background:linear-gradient(#9a3a2c,#6e1712 60%,#792d23)}
 .dorm-quarters{display:flex;align-items:center;gap:12px;margin:2px 0 0}
+/* Le petit lien vers la fenêtre des lieutenants (Idan, 2026-12-23), au bout de la ligne des quartiers. */
+.dorm-link{all:unset;margin-left:auto;cursor:pointer;font:italic 600 16px/1.2 var(--police-texte);color:var(--bordeaux);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(122,31,28,.45)}
+.dorm-link:hover{color:#4f0f0c}
+.dorm-link:focus-visible{outline:2px solid var(--bordeaux);outline-offset:3px}
 .dorm-work{display:flex;align-items:center;gap:8px;margin:0;font-style:italic;color:var(--bordeaux)}
 .dorm-hourglass{flex:none;width:18px;height:18px}
 /* Les lignes : une plaque de parchemin plus clair, l'icône, le titre et sa précision, l'or et les jours. */
@@ -2787,21 +2791,14 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .bodyguard-return-row small{color:#c2b29e;font:13px system-ui,sans-serif}
 .bodyguard-return-actions{display:flex;justify-content:flex-end}
 /* Lieutenants (Idan, 2026-10-25) : encart de Ma Compagnie, cadre doré dans Mes mercenaires. */
-.lieutenants-panel{display:grid;gap:10px;max-width:750px;margin:0 auto 16px}
-.lieutenants-panel h3{margin:0;font:normal 13px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d3ac76}
 /* Le poste sur la page de son bâtiment (Idan, 2026-12-01) : CSS de base en attendant le graphisme. */
 .building-post-panel{margin:0}
 .building-post-panel:empty{display:none}
-/* Les lieutenants au Dortoir (Idan, 2026-12-23), à droite du parchemin : CSS de base en attendant le graphisme. */
-.dormitory-scene .lieutenants-panel{flex:0 1 460px;align-self:center;margin:0 calc(-1 * max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px + max(16px,calc(2.5 * var(--vw)))) 0 auto;padding:16px 18px;border:1px solid #9a7a4f;border-radius:12px;background:rgba(24,17,12,.86);box-shadow:0 18px 40px rgba(0,0,0,.55)}
-.dormitory-scene .lieutenants-panel:empty,body[data-camp-scene="mercenaries"] #lieutenants-panel{display:none}
 .building-post-panel{margin-bottom:14px}
 /* Les manuels à l'École, les montures à la Grange (Idan, 2026-12-01) : CSS de base. */
 .building-stock{margin:0 0 14px}
 .building-stock h4{margin:0 0 6px;color:#d3ac76;font:700 13px Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
 .building-stock .stock-groups{margin-top:6px}
-.lieutenant-card{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid #e0a95a;border-radius:12px;background:linear-gradient(180deg,#4a3424,#2e231c);box-shadow:inset 0 0 0 1px rgba(242,210,122,.251),0 0 18px rgba(217,178,107,.133)}
-.lieutenant-blocker{margin:0;color:#c2b29e;font:italic 14px/1.4 Georgia,serif}
 .roster-lieutenant{border-color:#e3bd76;background:linear-gradient(130deg,#64492e,#201916);box-shadow:inset 0 0 0 1px rgba(255,215,122,.35),0 0 22px rgba(224,184,95,.22),0 10px 25px #0005}
 .roster-rank{display:inline-block;margin:2px 0 4px;padding:1px 8px;border:1px solid #e3bd76;border-radius:999px;color:#ffd77a;font:700 11px/1.6 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 

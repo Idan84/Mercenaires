@@ -224,8 +224,6 @@
       <section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">
         <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
         <section id="dormitory-view" class="dormitory-panel"></section>
-        <!-- Les lieutenants au Dortoir (Idan, 2026-12-23), où l'on construit leurs quartiers. -->
-        <section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"></section>
         <!-- Registre du dortoir en plein écran. Le HUD revient en quittant le registre. -->
         <section id="roster-panel" class="panel roster-panel" aria-label="Tous les mercenaires">
           <div class="rg-canvas">
@@ -630,6 +628,8 @@
       <div id="steward-talk-choices"><ol id="steward-talk-options" class="talk-options"></ol></div>
     </div>
   </dialog>
+  <!-- Les lieutenants (Idan, 2026-12-23) : le lien du parchemin du Dortoir ouvre cette fenêtre (lieutenant-ui.js). -->
+  <dialog id="lieutenants-dialog" class="lieutenants-dialog" aria-labelledby="lieutenants-title"></dialog>
   <dialog id="lieutenant-talk-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="lieutenant-talk-name">
     <header class="talk-head">
       <div id="lieutenant-talk-portrait" class="talk-face"></div>

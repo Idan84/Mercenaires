@@ -1,9 +1,11 @@
 {
   "schema_version": 1,
   "name": "lieutenant-dialogue",
-  "description": "Lieutenant (Idan, 2026-10-25) : l'encart de Ma Compagnie la promotion (il accepte le poste mais renégocie son salaire ; on négocie comme à la Taverne ; il peut refuser pour de bon), les demandes (courage, respect) et son rapport du lendemain matin. {prenom} ; {masculin|féminin} selon celui qui parle ou dont on parle ; {salaire}, {prime}, {aura}, {n}, {cible}, {gain}, {jours}. Textes de JC, à retoucher librement.",
+  "description": "Lieutenant (Idan, 2026-10-25) : la fenêtre des lieutenants, au Dortoir (Idan, 2026-12-23) ; la promotion (il accepte le poste mais renégocie son salaire ; on négocie comme à la Taverne ; il peut refuser pour de bon), les demandes (courage, respect) et son rapport du lendemain matin. {prenom} ; {masculin|féminin} selon celui qui parle ou dont on parle ; {salaire}, {prime}, {aura}, {n}, {cible}, {gain}, {jours}. Textes de JC, à retoucher librement.",
   "panel": {
     "title": "Lieutenants",
+    "link": "Mes lieutenants",
+    "appoint": "Nommer un lieutenant",
     "aura": "Aura +{aura} Courage",
     "free": "Poste de lieutenant libre",
     "offer": "Proposer le poste à…",

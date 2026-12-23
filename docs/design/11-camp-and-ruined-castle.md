@@ -224,8 +224,11 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
 
 ### Le lieutenant (Idan, 2026-10-25)
 
-- **Où** : au Dortoir (Idan, 2026-12-23), où l'on construit leurs quartiers : les lieutenants, leur aura, « Lui
-  parler », puis le poste libre (ou ce qui manque pour en avoir un).
+- **Où** : au Dortoir (Idan, 2026-12-23), où l'on construit leurs quartiers. Dès le premier quartier, un petit lien du
+  parchemin, « Mes lieutenants », ouvre une fenêtre au centre, au design de Mes mercenaires : les lieutenants seuls (un
+  clic ouvre la fiche, où l'on fait sa demande du jour), et un carré « + » par quartier libre pour en nommer un. Un
+  carré s'ouvre si les mercenaires suffisent (10 par lieutenant), sinon la fenêtre dit pourquoi ; le choix montre six
+  cartes par page, une carte propose le poste.
 - **Combien** : **10 mercenaires par lieutenant** (20 pour le deuxième…) et **un quartier** chacun. Le capitaine et
   l'intendant ne comptent pas dans les 10 ; les lieutenants, oui. Si l'effectif baisse, il garde son grade, mais on n'en
   nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir

@@ -1,8 +1,7 @@
 "use strict";
 
 // Directeur de l'École de magie, interface (Idan, 2026-11-01 : « même mécanisme pour la nomination que l'intendant ») :
-// dans Ma Compagnie, à côté de l'intendant et du médecin, et sur la page de l'École (Idan, 2026-12-01 : plus à
-// l'Intendance). Sans directeur et avec une École construite : « Nommer un directeur de l'École » ouvre la liste des
+// sur la page de l'École (Idan, 2026-12-01 : plus à l'Intendance ; 2026-12-23 : plus dans la fenêtre Construction). Sans directeur et avec une École construite : « Nommer un directeur de l'École » ouvre la liste des
 // mercenaires (meilleure école de chacun) ; avec un directeur : son portrait, son nom, et « Lui retirer le poste »
 // (Idan, 2026-12-01). Nommé, il accepte toujours ; sa réponse passe par la boîte de dialogue des échanges.
 // Les maîtres (Idan, 2026-11-03 : « Oui pour les maîtres ») : le Doctore, le Vétéran, le Maître des lames, à côté du
@@ -58,11 +57,9 @@ function campPostLabel(post,m){
   if(post==="director") return "Directeur";
   return directorFill(campPostCopy(post).label||"",m);
 }
-const CAMP_POST_PANELS={director:"director-panel",doctore:"doctore-panel",veteran:"veteran-panel",bladeMaster:"blade-master-panel",
-  alchemist:"alchemist-panel",pleasureMaster:"pleasure-master-panel",trainer:"trainer-panel"};
 
-// Dans Ma Compagnie et sur la page de son bâtiment (Idan, 2026-12-01) : le panneau à remplir peut être donné.
-function renderSchoolDirectorPanel(post="director",panel=$(CAMP_POST_PANELS[post])){
+// Sur la page de son bâtiment (Idan, 2026-12-01) : le panneau à remplir est donné (camp-buildings-ui.js, buildingPost).
+function renderSchoolDirectorPanel(post="director",panel=null){
   if(!panel||!game.campaign) return;
   const all=campPostCopy(post),copy=all.panel||{},director=currentSchoolDirector(post),c=game.campaign,rules=campaignRules();
   const postAttr=post==="director"?"":` data-post="${esc(post)}"`;
@@ -98,18 +95,6 @@ function renderSchoolDirectorPanel(post="director",panel=$(CAMP_POST_PANELS[post
         ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>${esc(post==="director"?school:fmt(postSkillValue(post,m)))}</small></button>`;
     }).join("");
   panel.innerHTML=picks?`<details class="steward-offer"><summary class="talk-offer-btn" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
-}
-// Les panneaux des trois maîtres.
-function renderCampMasterPanels(){
-  for(const post of ["doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer"]) renderSchoolDirectorPanel(post);
-}
-// Ma Compagnie : tous les postes (Idan, 2026-12-01 : les nominations n'ont « rien à faire » à l'Intendance ; « On va les
-// mettre dans ma compagnie et dans chaque bâtiment »). L'intendant reste aussi à l'Intendance, son lieu.
-function renderCompanyPosts(){
-  if(typeof renderStewardPanel==="function") renderStewardPanel($("company-steward-panel"));
-  if(typeof renderMedicPanel==="function") renderMedicPanel();
-  renderSchoolDirectorPanel();
-  renderCampMasterPanels();
 }
 
 // Sa réponse à la nomination, dans la boîte de dialogue des échanges : il accepte toujours (Idan, 2026-12-01).

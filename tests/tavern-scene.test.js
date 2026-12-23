@@ -84,13 +84,16 @@ assert.equal(api.tavernPick(700,700,alpha),null,"le sol de la taverne");
 assert.equal(api.tavernPick(1150,300,()=>null),undefined);
 
 // Une salle à construire n'apparaît qu'une fois construite (Idan, 2026-11-26 : « l'image du menu n'apparaît pas si on n'a
-// pas construit la cantine (le mur reste vide) ») : son calque est caché, il ne capte rien et ne cache rien.
+// pas construit la cantine (le mur reste vide) » ; 2026-12-23, la Cave : « virer la trappe si elle n'est pas
+// construite ») : son calque est caché, il ne capte rien et ne cache rien.
 const sansCantine={levels:{}},avecCantine={levels:{canteen:1}};
 assert.deepEqual(api.TAVERN_ZONES.map(z=>[z.key,api.tavernZoneOpen(z.key,sansCantine)]),
-  [["missions",true],["recruits",true],["canteen",false],["cellar",true],["talk",true]],"seule la Cantine attend sa construction");
+  [["missions",true],["recruits",true],["canteen",false],["cellar",false],["talk",true]],"la Cantine et la Cave attendent leur construction");
 assert.equal(api.tavernZoneOpen("canteen",avecCantine),true);
-assert.deepEqual([...api.tavernClosedZones(sansCantine)],["canteen"]);
-assert.deepEqual([...api.tavernClosedZones(avecCantine)],[]);
+assert.equal(api.tavernZoneOpen("cellar",{levels:{cellar:1}}),true);
+assert.deepEqual([...api.tavernClosedZones(sansCantine)],["canteen","cellar"]);
+assert.deepEqual([...api.tavernClosedZones(avecCantine)],["cellar"]);
+assert.deepEqual([...api.tavernClosedZones({levels:{canteen:1,cellar:1}})],[]);
 const menuSeul=L=>L.key==="menu"?255:0,mb=data.TAVERN_LAYER_BOXES.menu,[mx,my]=[mb[0]+mb[2]/2,mb[1]+mb[3]/2];
 assert.equal(api.tavernPick(mx,my,menuSeul),"canteen");
 assert.equal(api.tavernPick(mx,my,menuSeul,api.tavernClosedZones(sansCantine)),null,"le mur reste vide");

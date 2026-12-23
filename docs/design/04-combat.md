@@ -397,6 +397,10 @@ contact, non.
   succès : capturé**, avec son animal, il quitte le combat ; **victoire** : libéré **indemne** ; **défaite** : **mort**,
   son animal aussi. Parti seul et capturé : pas de combat, mission perdue. **Pas vu**, il cherche à son tour chaque
   ennemi, à 8 cases, à découvert : ceux qu'il voit **commencent le combat repérés** (il peut en manquer).
+- **La fenêtre « Escouade sur place »** (V4 de Chatty, validée par Idan ; Idan84/Mercenaires#1007) : un bandeau (une
+  chasse, le panorama de sa bête ; un contrat, l'un des deux de son décor, tiré d'après son identifiant : château pour
+  la Cour de sang, cimetière pour le Culte des morts, camp sinon), l'escouade (portrait, titre, Discrétion) et ses
+  ordres. Pour l'éclaireur, le premier clic le choisit, le bouton l'envoie ; Retour et Échap ramènent à l'escouade.
 - **La séquence** (Idan, 2026-12-04 : « On envoi l'éclaireur. On ne voit pas encore la carte, on a un message qui dit
   que vous mangez au coin du feu... Et on fait patienter 10 secondes le joueur. Marcel revient ( ou pas) et raconte.
   "Ils sont 4 orcs sauvages...". La on décide d'y aller ou non. Si on y va, la carte s'affiche avec un gros message au

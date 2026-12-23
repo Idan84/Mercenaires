@@ -601,7 +601,7 @@
         day:1,
         nextId:Math.max(0,...ids)+1,
         company:{
-          name:companyName||"Compagnie de "+captain.name,
+          name:companyName||"Compagnie "+(/^[AEIOUYÉÈÊÂÎÔÛ]/i.test(captain.name)?"d’":"de ")+captain.name,
           gold:STARTING_GOLD,
           wood:STARTING_WOOD,
           stone:STARTING_STONE,

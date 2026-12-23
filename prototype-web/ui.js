@@ -156,7 +156,7 @@ function renderAudit() {
 function renderGame() {
   $("setup-panel").classList.add("hidden");
   $("game-panel").classList.remove("hidden");
-  $("company-title").textContent = game.campaign?.company.name || `Compagnie de ${game.captain.name}`;
+  $("company-title").textContent = game.campaign?.company.name || `Compagnie ${/^[AEIOUYÉÈÊÂÎÔÛ]/i.test(game.captain.name)?"d’":"de "}${game.captain.name}`;
   // Le capitaine et les postes (intendant, médecin, directeur de l'École, maîtres) quittent Ma Compagnie pour Mes
   // mercenaires (Idan, 2026-12-01 ; renderMercenaryRoster).
   renderGameHud();
@@ -167,9 +167,8 @@ function renderGame() {
   renderCampBuildings();
   if(typeof renderMemorial==="function") renderMemorial();
   if(typeof renderCanteen==="function") renderCanteen();
+  // Les lieutenants, au Dortoir (Idan, 2026-12-23) ; les postes, sur la page de leur bâtiment.
   renderLieutenants();
-  // Les postes, dans Ma Compagnie (Idan, 2026-12-01 ; school-director-ui.js).
-  if (typeof renderCompanyPosts === "function") renderCompanyPosts();
   if (typeof renderMerchant === "function") renderMerchant();
   if(!game.deliveringNews) checkMorningTalks();
 }

@@ -609,8 +609,8 @@ entretien) et a une **capacité illimitée**. Textes : `data/reference/memorial.
   décès**, les jours dans la compagnie, la **cause** et l'**épitaphe** ; puis **son historique** (les pages de la
   fiche), arrêté au jour de sa mort, et son journal complet. Le bouton en haut à gauche et Échap remontent d'un cran,
   jusqu'au Château. La place de Nécromancie s'affiche sous les portraits.
-- **Le fond** : la Veilleuse de la culture du capitaine (31 cultures validées par Idan,
-  `prototype-web/assets/memorial/`) ; les Cités libres, en attente, et une image qui ne charge pas : la chapelle.
+- **Le fond** : la Veilleuse de la culture du capitaine, une par culture (les 32, validées par Idan,
+  `prototype-web/assets/memorial/`) ; une culture inconnue ou une image qui ne charge pas : la chapelle.
 - **La cause** (« un peu drôle, c'est mieux ! ») : un coup (corps à corps, tir, charge, contre la contre-charge, attaque
   d'opportunité, en fuite, dans le dos), sa propre arme (échec critique), un sort (feu, froid, foudre ou autre), son
   propre sort, le poison, une malédiction, le relevé en zombie, un camarade (« tir ami ») ; avec le tueur et l'arme ou

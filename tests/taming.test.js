@@ -176,8 +176,8 @@ assert.match(read("game-core/history.js"), /"trainerDays"/);
 // 7. L'interface : le module chargé, les boutons aux Écuries, le journal du matin, le statut, le panneau du Dresseur.
 const html = read("prototype-web/index.html");
 assert.ok(html.indexOf("/core/taming.js") > 0 && html.indexOf("/core/taming.js") < html.indexOf("/core/campaign.js"));
-assert.match(html, /<div id="trainer-panel" class="steward-panel director-panel"><\/div>/);
-assert.match(read("prototype-web/school-director-ui.js"), /trainer:"trainer-panel"/);
+// Le Dresseur se nomme sur la page de la Grange (Idan, 2026-12-23 : plus dans la fenêtre Construction).
+assert.match(read("game-core/camp-posts.js"), /key:"trainer"[^}]*building:"trainer_barn"/);
 assert.match(read("prototype-web/tavern-ui.js"), /logTaming\(report\.taming\)/);
 assert.match(read("prototype-web/ui.js"), /\{kind:"steward",label:"Apprivoise sa monture"\}/);
 const fmt = value => String(Math.round(Number(value) || 0));

@@ -49,7 +49,7 @@ assert.doesNotMatch(none, /data-steward-offer="1"/, "jamais le capitaine");
 assert.match(none, /data-steward-offer="2">/);
 assert.match(none, /data-steward-offer="3" disabled title="Il rejoint la compagnie demain matin\.">/);
 assert.doesNotMatch(none, /data-character-id/, "nommer n'ouvre pas la fiche");
-// Dans Ma Compagnie aussi (Idan, 2026-12-01) : le panneau à remplir peut être donné.
+// Le panneau à remplir peut être donné (Idan, 2026-12-01).
 const company = $("company-steward-panel");
 ui.renderStewardPanel(company);
 assert.match(none,/Poste vacant/);

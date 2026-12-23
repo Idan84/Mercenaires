@@ -16,6 +16,20 @@ Le château en ruines est la future base de la compagnie. Au départ : la **Tave
 **dortoir de 25 places** ; **10 000 pièces d'or** (or de départ et revenus seront recalés ensemble plus tard) ;
 l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
 
+### La fenêtre Construction (Idan, 2026-12-23)
+
+- **Les bâtiments seulement**, en deux onglets. **À construire** : une carte par bâtiment (l'image de son dernier
+  niveau, sa description, son prix et sa durée, « Construire »). La Cantine et la Cave, salles de la Taverne, s'y
+  construisent aussi, une fois.
+- **Mes bâtiments** (Idan : « C'est bien de voir ce qu'on peut monter ») : le Dortoir et chaque bâtiment construit, son
+  niveau, son chantier ou le prix et la durée du niveau suivant, et un bouton pour y aller.
+- **Ce qui est propre à un bâtiment se fait sur sa page** (Idan : « tout ce qui est propre aux salles devrait pas aller
+  dans les salles ? Comme pour le dortoir ? ») : son amélioration, ses salles (construction et niveaux), son poste. La
+  Cantine s'améliore sur son écran.
+- **Les nominations quittent la fenêtre** : chaque poste se nomme sur la page de son bâtiment, l'intendant à
+  l'Intendance (§16) ; **les lieutenants**, au Dortoir (§4).
+- La fenêtre s'appelle **Construction**, comme son bouton ; le jour et la renommée restent en petit, en tête.
+
 ### Le bulletin du matin et le journal de bord (Idan, 2026-12-23)
 
 Le pigeon rouvre les nouvelles du jour. Le bulletin place en tête les affaires qui bloquent réellement le lendemain.
@@ -67,8 +81,8 @@ d'où les candidats qui traînent longtemps à la taverne faute de succès.
   phrase sans chiffres ; le bouton « Changer le menu » n'apparaît que si un autre plat est disponible (un autre plat
   goûté, ou celui que propose le tavernier). Au clic, il devient « Certain de manger ça ? » et des flèches apparaissent de
   part et d'autre du plat : on fait tourner les plats disponibles (celui du tavernier aussi, avec sa phrase), puis on
-  valide (le plat du tavernier est alors goûté). Le niveau et l'amélioration de la salle sont dans la
-  fenêtre Construction.
+  valide (le plat du tavernier est alors goûté). Le niveau et l'amélioration de la salle sont sur son écran (Idan,
+  2026-12-23).
 - **Chaque matin**, le **plat du jour** donne **40 × niveau XP** dans sa caractéristique à **chaque mercenaire au camp**
   (blessés, fatigués et prisonniers du Cachot compris ; pas ceux partis en contrat, chasse ou garde du corps). Pas de
   multiplicateur.
@@ -86,6 +100,8 @@ d'où les candidats qui traînent longtemps à la taverne faute de succès.
 « On peut décider de les arrêter ? Non. De parier sur le vainqueur ! »
 
 - **Une salle de la Taverne** : **un niveau, 500 PO, 4 jours**.
+- **Elle se construit dans la fenêtre Construction** (Idan, 2026-12-23). Tant qu'elle n'est pas construite, **la
+  trappe n'est pas dans la taverne** : ni image, ni zone cliquable, ni ligne dans le bouton du lieu.
 - **À la première visite du jour**, le tavernier annonce la bagarre du soir (une par jour) : un mercenaire **au hasard**
   parmi ceux **au camp** (ni parti, ni sur le départ, ni au Cachot), **pas blessés** (fatigués, si), **pas le
   capitaine** ; contre l'un de ceux dont **l'alignement est le plus éloigné** du sien (grille 3 × 3). Moins de deux :
@@ -208,6 +224,8 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
 
 ### Le lieutenant (Idan, 2026-10-25)
 
+- **Où** : au Dortoir (Idan, 2026-12-23), où l'on construit leurs quartiers : les lieutenants, leur aura, « Lui
+  parler », puis le poste libre (ou ce qui manque pour en avoir un).
 - **Combien** : **10 mercenaires par lieutenant** (20 pour le deuxième…) et **un quartier** chacun. Le capitaine et
   l'intendant ne comptent pas dans les 10 ; les lieutenants, oui. Si l'effectif baisse, il garde son grade, mais on n'en
   nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir
@@ -784,7 +802,8 @@ maîtres) : le test d'acceptation « n'a plus trop de sens » depuis qu'ils part
 - **Nommé, il accepte toujours** (« oui mais on gagne de l'affinité ») : **+10 d'affinité** avec le capitaine.
 - **« Lui retirer le poste »** : toujours possible (« on supprime mais on perd de l'affinité ») : **−10 d'affinité**.
 - Les deux valeurs sont de JC, comme pour un lieutenant promu ou qui refuse (`camp_post.affinity.*`).
-- Les nominations se font dans Ma Compagnie et sur la page du bâtiment de chaque poste (Idan, 2026-12-01).
+- Les nominations se font sur la page du bâtiment de chaque poste (Idan, 2026-12-01), plus dans la fenêtre
+  Construction (Idan, 2026-12-23).
 
 **Partir en mission** (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent partir en mission. C'est
 trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est qu'ils ne peuvent pas avoir

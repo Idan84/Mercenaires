@@ -1,6 +1,6 @@
 "use strict";
 
-// Lieutenants, interface (Idan, 2026-10-25) : un encart dans Ma Compagnie (les lieutenants, leur aura, les postes
+// Lieutenants, interface (Idan, 2026-10-25) : un encart au Dortoir (Idan, 2026-12-23 ; les lieutenants, leur aura, les postes
 // libres) ; on propose le poste à un mercenaire, qui accepte mais renégocie son salaire, dans une boîte de dialogue
 // comme à la Taverne. Le lieutenant reste dans Mes mercenaires, avec un cadre doré (characterRow, ui.js). Au camp, on
 // lui parle : une demande par jour (courage ou respect) ; le lendemain matin, il donne le résultat dans une pop-up.
@@ -22,7 +22,7 @@ function lieutenantFill(text,m,vars={}){
 function isCompanyLieutenant(c){ return Boolean(game.campaign&&c&&(game.campaign.company.lieutenantIds||[]).includes(c.id)); }
 function lieutenantAura(m){ return combatEngine().lieutenantAuraBonus({character:m,activeSet:1}); }
 
-// Ma Compagnie : les lieutenants, puis le poste libre (ou ce qui manque pour en avoir un).
+// Au Dortoir : les lieutenants, puis le poste libre (ou ce qui manque pour en avoir un).
 function renderLieutenants(){
   const box=$("lieutenants-panel"),c=game.campaign;
   if(!box) return;

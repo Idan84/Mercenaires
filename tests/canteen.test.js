@@ -153,7 +153,11 @@ assert.equal(props["--canteen-bg"],'url("assets/cantine/cantine-2.webp")',"le fo
 const fromage=canteen.dish("fromage_lait_de_poule");
 assert.match(screen,/<p class="canteen-menu-kicker">Au menu<\/p>\s*<h2 class="canteen-dish-name">Fromage au lait de poule<\/h2>\s*<div class="canteen-dish-row"><figure class="canteen-dish-img"><img src="assets\/cantine\/plats\/fromage_lait_de_poule\.webp" alt="Fromage au lait de poule"><\/figure>/);
 assert.ok(screen.includes(`<p class="canteen-dish-phrase">${esc(fromage.phrase)}</p>`),"sa phrase");
-assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(screen),"plus de blabla : ni chiffres, ni niveau, ni amélioration, ni liste");
+const [menuPart,levelPart]=screen.split('<section class="canteen-level"');
+assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart),"plus de blabla dans le menu : ni chiffres, ni niveau, ni amélioration, ni liste");
+// Son niveau et son amélioration, au bas du parchemin (Idan, 2026-12-23 : « Ensuite, son niveau et son amélioration
+// passent sur son écran ») : le niveau suivant, son prix et sa durée.
+assert.match(levelPart,/^ aria-label="Niveau de la Cantine"><span class="canteen-level-name">Niveau 2<\/span><button type="button" class="canteen-upgrade" data-camp-build="canteen">Améliorer : niveau 3<\/button>\s*<span class="canteen-level-cost">4 500 PO · 12 jours<\/span><\/section>\s*<\/article>$/);
 assert.ok(!screen.includes("data-canteen-change"),"un seul plat, rien d'autre au menu : pas de bouton");
 // Le Labo de niveau 2 : le tavernier propose un plat ; le bouton capitaine « Changer le menu » apparaît.
 fresh.company.camp.buildings.alchemy_lab={level:2,construction:null};
@@ -215,8 +219,9 @@ ui.logCanteen({dish:offered,xp:80,eaters:[{id:1,changes:[{before:40,after:41}]},
 assert.equal(log.at(-1).message,`La Cantine sert ${offered.nom} : +80 XP de ${offered.caracteristique} pour 2 mercenaires (1 gagne un point).`);
 const buildings=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 // Elle se construit dans la fenêtre Construction (Idan, 2026-11-26 : « On ajoute la possibilité de construire dans la
-// fenêtre construction ») ; les autres salles de la Taverne (la Cave) restent à la Taverne.
-assert.match(buildings,/const CAMP_BUILT_HERE=new Set\(\["canteen"\]\);/,"la Cantine dans la fenêtre Construction");
-assert.match(buildings,/if\(!row\|\|row\.requiert\|\|\(row\.lieu&&!CAMP_BUILT_HERE\.has\(code\)\)\) return "";/,"la Cave, non");
+// fenêtre construction »), la Cave aussi (2026-12-23) ; elles s'ouvrent ensuite à la Taverne (« Y aller »).
+assert.match(buildings,/const CAMP_BUILT_HERE=new Set\(\["canteen","cellar"\]\);/,"la Cantine et la Cave dans la fenêtre Construction");
+assert.match(buildings,/\.filter\(\(\{code,row\}\)=>row&&!row\.requiert&&\(!row\.lieu\|\|CAMP_BUILT_HERE\.has\(code\)\)\);/,"les bâtiments, pas les salles");
+assert.match(buildings,/const go=row\.lieu\?`data-open-tavern-place="\$\{esc\(code\)\}"`:`data-open-building="\$\{esc\(code\)\}"`;/,"Y aller : sa salle de la Taverne");
 
 console.log("La Cantine : salle de la Taverne, 10 plats, 40 × niveau XP par jour, nouveaux plats avec le Labo, écran — OK");

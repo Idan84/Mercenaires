@@ -111,6 +111,8 @@ jobs:
       - run: node tests/canteen.test.js
       - run: node tests/desertion.test.js
       - run: node tests/memorial.test.js
+      - run: node tests/memorial-ui.test.js
+      - run: node --check prototype-web/memorial-ui.js
       - run: node tests/duel.test.js
       - run: node tests/duel-requests.test.js
       - run: node tests/fatigue-departure.test.js

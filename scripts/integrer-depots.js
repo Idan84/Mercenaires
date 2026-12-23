@@ -20,6 +20,7 @@
 // par le même chemin : chacun est un dépôt « remplacer » de l'objet que son nom désigne.
 // Usage : node scripts/integrer-depots.js <rapport.png> [--essai]   (--essai : vérifie et fait le rapport, n'intègre rien)
 //         node scripts/integrer-depots.js --ecarter <id> [raison]   (un dépôt qu'on ne veut pas : il ne revient plus)
+//         … --accepter <id> [<id>…]   (Idan les accepte malgré une alerte : un objet vert n'a pas de liseré)
 // Nécessite Playwright (mesures, rapport), ImageMagick (build-equipment.js) et l'accès au site.
 const fs=require("fs");
 const crypto=require("crypto");
@@ -235,7 +236,9 @@ async function main(){
     ecrireRegistre(reg);
     return console.log("Écarté : "+id);
   }
-  const rapport=args.find(a=>!a.startsWith("--")),essai=args.includes("--essai");
+  // Les dépôts qu'Idan accepte malgré une alerte (2026-12-23 : « Intégrer les 3 », le vert de l'objet pris pour un liseré).
+  const accepte=new Set(args.includes("--accepter")?args.slice(args.indexOf("--accepter")+1).filter(a=>!a.startsWith("--")):[]);
+  const rapport=args.find(a=>!a.startsWith("--")&&!accepte.has(a)),essai=args.includes("--essai");
   if(!rapport) throw new Error("Usage : node scripts/integrer-depots.js <rapport.png> [--essai]");
   const index=JSON.parse(execFileSync("curl",["-sf","--max-time","60",SITE+"/media/depots/index.json?t="+Date.now()],{encoding:"utf8"}));
   let png={files:[]};
@@ -263,6 +266,10 @@ async function main(){
     const row=catalogue.rows.find(r=>r.cle===d.famille);
     const m=await mesurer(page,local),jeu=fiche.avant?await mesurer(page,fiche.avant):null;
     fiche.verif=verifier(d,dest,m,jeu,row?.repere||null);
+    if(fiche.verif.bloque&&accepte.has(d.id)&&m){
+      fiche.verif={bloque:false,notes:[...fiche.verif.notes,{texte:"Accepté par Idan malgré l'alerte."}]};
+      fiche.accepte=true;
+    }
   }
   // L'intégration : les masters, puis les versions du jeu.
   const bons=fiches.filter(f=>!f.verif.bloque);
@@ -278,7 +285,7 @@ async function main(){
     for(const f of bons){
       f.apres=resultat(f);
       reg.rows.push({id:f.d.id,statut:"integre",famille:f.d.famille,cible:f.d.cible,type:f.d.type,master:f.dest.master,
-        le:new Date().toISOString().slice(0,10)});
+        ...(f.accepte?{accepte:true}:{}),le:new Date().toISOString().slice(0,10)});
     }
     majCatalogue([...new Set(bons.map(f=>f.d.famille))]);
     for(const d of remplaces) reg.rows.push({id:d.id,statut:"remplace",cible:d.cible,raison:"un dépôt plus récent remplace la même image",

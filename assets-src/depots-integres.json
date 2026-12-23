@@ -759,7 +759,37 @@
       "type": "remplacer",
       "master": "assets-src/Equipements/Culottes/Culotte_d'Intimidation_T1_20261024190237.png",
       "le": "2026-12-23"
+    },
+    {
+      "id": "png-3a5166c08675",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-chance-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_chance_T4_20261024132611.png",
+      "accepte": true,
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-597d66649fa6",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-d-endurance-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_d'endurance_T4_20261024131626.png",
+      "accepte": true,
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-1f4f8f268efd",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/chapeau-du-dresseur-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Chapeau_du_dresseur_T4.png",
+      "accepte": true,
+      "le": "2026-12-23"
     }
   ],
-  "row_count": 84
+  "row_count": 87
 }

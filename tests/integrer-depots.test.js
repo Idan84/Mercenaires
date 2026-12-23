@@ -184,3 +184,13 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
 }
 
 console.log("Dépôts de la Design Lab et PNG d'équipement : en attente, rangement, vérifications, taverne et objets — OK");
+
+// Idan accepte un dépôt malgré une alerte (2026-12-23 : un objet vert n'a pas de liseré) : --accepter <id>…, noté au registre.
+{
+  const src=require("node:fs").readFileSync(require("node:path").join(__dirname,"..","scripts","integrer-depots.js"),"utf8");
+  assert.match(src,/--accepter <id>/);
+  assert.match(src,/accepte\.has\(d\.id\)&&m/);
+  assert.match(src,/\.\.\.\(f\.accepte\?\{accepte:true\}:\{\}\)/);
+  const reg=JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname,"..","assets-src","depots-integres.json"),"utf8"));
+  assert.equal(reg.rows.filter(r=>r.accepte).length,3,"les trois PNG verts du 2026-12-23");
+}

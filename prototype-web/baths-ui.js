@@ -56,7 +56,7 @@ const bathsUi=(()=>{
   function render(c,rules,view,count,register,entering){
     const level=rules.buildingLevel(c,"baths"),sauna=rules.buildingLevel(c,"baths_sauna");
     const inside=view==="sauna",browse=view==="rest";
-    const door=sauna?`<img class="bath-door" src="${dir}door-${sauna}.png" alt="">`:"";
+    const door=sauna?`<img class="bath-door" src="${dir}door-${sauna}.webp" alt="">`:"";
     const control=inside||browse?"":sauna?
       `<button type="button" data-disp="sauna" class="bath-hit" aria-label="Entrer dans le sauna, niveau ${fmt(sauna)}">
         <span>Sauna · Niveau ${fmt(sauna)}</span></button>`:build(c,rules);

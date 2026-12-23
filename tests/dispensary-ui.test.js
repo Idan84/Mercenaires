@@ -145,7 +145,7 @@ for(let i=1;i<=5;i++){
       assert.match(box.innerHTML,/data-camp-build="baths_sauna"/);
       continue;
     }
-    assert.ok(box.innerHTML.includes("door-"+j+".png"));
+    assert.ok(box.innerHTML.includes("door-"+j+".webp"));
     click({disp:"sauna"});
     assert.match(box.innerHTML,/is-entering/);
     assert.match(box.innerHTML,/sauna.webp/);
@@ -157,7 +157,7 @@ for(let i=1;i<=5;i++){
     assert.ok(ui.back());
     assert.match(box.innerHTML,/bath-hit/);
   }
-  for(const file of ["baths-"+i+".webp","door-"+i+".png","sauna.webp"])
+  for(const file of ["baths-"+i+".webp","door-"+i+".webp","sauna.webp"])
     assert.ok(fs.existsSync(path.join(web,"assets/baths",file)));
 }
 levels[sauna]=0;

@@ -1,0 +1,83 @@
+/* Galerie du Mémorial. Le jeu met à l’échelle la toile de référence de 1920 × 1080. */
+body[data-screen="camp"][data-camp-scene="memorial"]{overflow:hidden}
+body[data-screen="camp"][data-camp-scene="memorial"] #game-hud{display:none!important}
+body[data-camp-scene="memorial"] .memorial-scene{animation:none;transform:none}
+body[data-camp-scene="memorial"] #memorial-view{
+  position:fixed;top:0;left:0;width:calc(100 * var(--vw));height:calc(100 * var(--dvh));z-index:20;
+  display:grid;place-items:center;overflow:hidden;
+  background:#090c12;
+  color:#fae3b5;text-align:center;font:24px "EB Garamond",Georgia,serif
+}
+.mm-canvas{
+  position:relative;width:1920px;height:1080px;
+  background:radial-gradient(ellipse at 63.8% 38%,#66472826,transparent 45%),
+    var(--veilleuse,none) center/cover no-repeat,url("assets/memorial/chapelle.webp") center/cover no-repeat #090c12
+}
+:where(.mm-canvas) :where(button,p,h2,h3,blockquote){padding:0;margin:0}
+.mm-canvas button{background:none;color:inherit;font:inherit;border:0;padding:0;border-radius:0;box-shadow:none}
+.mm-canvas button:focus-visible{outline:2px solid #f6cf84;outline-offset:4px}
+.mm-canvas button:disabled{opacity:.42}
+.mm-canvas .memorial-portrait{display:block;min-width:0;align-self:start}
+.mm-canvas .memorial-portrait:hover{filter:none}
+.mm-canvas button.mm-turn{display:grid;place-items:center;min-height:44px}
+.mm-page{min-height:44px}
+.mm-vacant p{width:506px;margin:auto}
+.mm-painting .avatar-frame{width:100%;height:100%;border:0;border-radius:0;filter:saturate(.88)}
+.mm-right{transform-origin:top center;overflow-wrap:anywhere}
+.mm-right :where(p,blockquote,h3){margin:0}
+.mm-sheet{position:absolute;top:0;transform-origin:top left}
+.mm-pic .avatar-frame{transition:filter .25s ease}
+.mm-center{position:absolute;top:0;left:650px;width:1120px;height:100%;text-shadow:1px 3px 4px #000}
+button.mm-back,button.mm-link{display:flex;align-items:center;justify-content:center;color:#fae5be;font:600 24px "EB Garamond",Georgia,serif;text-shadow:0 2px 3px #000;background:url(assets/creation/bouton-brun.webp) center/100% 100% no-repeat;width:205px;height:63px;filter:drop-shadow(0 3px 5px #000b)}
+button.mm-back{position:absolute;top:36px;left:42px}
+.mm-back img{width:17px;margin-right:13px}
+.mm-head{margin-top:57px}
+.mm-cap{font:650 23px Cinzel,Georgia,serif;letter-spacing:5px;color:#d4ad6f;display:flex;align-items:center;justify-content:center}
+.mm-cap:before,.mm-cap:after{content:'';display:block;width:143px;height:1px;background:linear-gradient(90deg,transparent,#b5905d);margin:0 23px}
+.mm-cap:after{transform:rotate(180deg)}
+.mm-head h2{font:500 66px/1.1 "EB Garamond",Georgia,serif;color:#ffebc4;letter-spacing:-1px;margin:9px 0 14px}
+.mm-num{font:italic 25px "EB Garamond",Georgia,serif;color:#e3cda9;display:flex;align-items:center;justify-content:center}
+.mm-num:before,.mm-num:after{content:"";width:6px;height:6px;transform:rotate(45deg);background:#b88b4a;margin:0 17px}
+.mm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:265px 265px;grid-row-gap:48px;margin-top:50px}
+.mm-pic{display:block;height:188px;width:165px;border-radius:90px 90px 2px 2px;box-shadow:0 0 0 2px #402710,0 0 0 3px #936636,0 0 0 5px #14110e,0 0 0 6px #765938,0 10px 20px 6px #000a;background:linear-gradient(142deg,#926340,#f7d294 17%,#654728 38%,#795632 71%,#e0ad72 94%,#5a3f26);padding:4px;position:relative;margin:auto}
+.mm-pic .avatar-frame{border-radius:90px 90px 0 0;width:100%;height:100%;border:2px solid #181009;filter:grayscale(.85) sepia(.35) brightness(.84);background:center/cover;box-shadow:inset 0 0 34px 3px #130e08d9}
+.mm-pic:before,.mm-pic:after{content:'';position:absolute;left:50%;top:-12px;width:12px;height:12px;background:linear-gradient(135deg,#fff3bf,#b7803b 52%,#593713);transform:translateX(-50%) rotate(45deg);border:1px solid #4f3215;box-shadow:0 0 0 2px #151211,0 0 0 3px #906339}
+.mm-pic:after{width:182px;height:6px;top:auto;bottom:-6px;background:linear-gradient(#dcc18b,#54341e 45%,#876644 82%,#332012);transform:translateX(-50%);box-shadow:0 2px 5px #000}
+.memorial-portrait:is(:hover,:focus-visible) .avatar-frame{filter:none}
+.memorial-portrait:is(:hover,:focus-visible) .mm-pic{box-shadow:0 0 0 1px #fff3cc,0 0 0 4px #5a351d,0 0 0 6px #ffc86a,0 0 30px 6px #db92436b,0 10px 20px 6px #000a}
+.memorial-portrait:is(:hover,:focus-visible) .mm-pic:after{background:linear-gradient(#ffebbc,#eeb354 45%,#81541e 82%,#dcad71)}
+.memorial-portrait:is(:hover,:focus-visible) .mm-name{color:#ffd27f}
+.mm-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:17px 3px 0;line-height:30px;font-weight:600;font-size:24px;color:#f4dfbb;text-shadow:0 1px 5px #000,0 1px 3px #000}
+.mm-date{font:italic 20px/1.22 "EB Garamond",Georgia,serif;color:#c5b79e}
+.mm-page{margin:22px auto 0;display:flex;align-items:center;justify-content:center;font:550 26px "EB Garamond",Georgia,serif;color:#f1d8ae}
+.mm-arrow{width:26px;filter:drop-shadow(0 2px 2px black);margin:0 24px}
+.mm-page .mm-rule{height:1px;background:linear-gradient(90deg,transparent,#8e663b);width:355px}
+.mm-rule:last-child{transform:rotate(180deg)}
+.mm-course{display:flex;justify-content:center;align-items:center;font:22px "EB Garamond",Georgia,serif;color:#d3c4a8;margin-top:16px}
+.mm-course img{width:56px;margin-right:13px}
+.mm-course strong{font:600 20px Cinzel,Georgia,serif;color:#e1c59a;margin-right:18px}
+.mm-course b{color:#f0dbb3;margin:0 5px}
+.mm-course em{height:5px;width:5px;transform:rotate(45deg);background:#be9b61;margin:0 20px}
+.mm-vacant .mm-head{margin-top:346px}
+.mm-vacant .mm-cross{margin:24px auto 29px;width:192px}
+.mm-vacant p{font:italic 34px/1.5 "EB Garamond",Georgia,serif;color:#d9c8b0}
+.mm-book{width:1310px;height:786px;position:absolute;left:521px;top:146px;background:#ebd3a8 url(assets/fiche/historique/memoires.webp) center/100% 100% no-repeat;box-shadow:0 20px 36px #000;color:#301909}
+.mm-bookhead{position:absolute;left:520px;top:71px;width:1310px}
+.mm-bookhead .mm-cap{font-size:25px}
+.mm-painting{position:absolute;top:53px;left:91px;width:388px;height:680px;box-shadow:inset 0 0 32px 4px #000,0 0 0 3px #3a2413,0 0 0 6px #d2a554,0 0 0 8px #51321b,0 0 0 11px #a27032,0 5px 15px 10px #47220d85}
+.mm-right{position:absolute;left:590px;right:36px;top:56px}
+.mm-right h2{margin:0;color:#561810;font:650 56px/1.1 "EB Garamond",Georgia,serif}
+.mm-people{font:italic 27px "EB Garamond",Georgia,serif;color:#674224;margin:5px 0 12px}
+.mm-cross{display:block;width:158px;margin:auto}
+.mm-died{font:600 32px "EB Garamond",Georgia,serif;margin:15px 0 2px}
+.mm-days{font:italic 26px "EB Garamond",Georgia,serif;color:#674224}
+.mm-label{font:700 21px Cinzel,Georgia,serif;letter-spacing:2px;color:#751e14;margin:25px auto 10px;display:flex;align-items:center;justify-content:center}
+.mm-label:before,.mm-label:after{height:1px;width:95px;content:'';background:linear-gradient(to right,transparent,#986536);margin:0 16px}
+.mm-label:after{transform:rotate(180deg)}
+.mm-cause{font:500 28px/1.2 "EB Garamond",Georgia,serif}
+.mm-weapon{font:italic 25px "EB Garamond",Georgia,serif;color:#694529;margin-top:8px}
+.mm-right blockquote{padding:0;font:italic 600 36px/1.18 "EB Garamond",Georgia,serif;color:#5d1712}
+button.mm-link{margin:24px auto 0;width:255px;height:68px;font-size:26px;filter:drop-shadow(0 3px 2px #4e291790)}
+.mm-bfoot{position:absolute;left:521px;top:966px;width:1310px;display:flex;justify-content:center;align-items:center;font:italic 24px "EB Garamond",Georgia,serif;color:#dac6a8;text-shadow:0 2px 3px #000}
+.mm-bfoot .mm-arrow{width:22px}
+

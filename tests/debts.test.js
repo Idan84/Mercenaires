@@ -154,21 +154,21 @@ assert.equal(rules.debtRules.entryOf(game,m3.id).upkeep,2*upkeep);
 // 4. L'écran : le menu « Dettes » de l'Intendance, le journal, la notification.
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.ok(html.indexOf("/core/debts.js")>0&&html.indexOf("/core/debts.js")<html.indexOf("/core/campaign.js"),"le module avant la campagne");
-assert.match(html,/<div id="debts-panel" class="steward-panel"><\/div>/);
+assert.doesNotMatch(html,/id="debts-panel"/);
 assert.match(html,/<script src="debts-ui\.js"><\/script>/);
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","debts-ui.js"),"utf8");
 const nodes={};
 const $=id=>nodes[id]||(nodes[id]={innerHTML:"",querySelector:()=>null});
 const logged=[];
 const api=new Function("game","$","esc","fmt","campaignRules","tavernLog","saveGame","renderGame",
-  ui+"\nreturn {debtsPanelHtml,renderDebtsPanel,logDebts,debtNews,repayDebt};")(
+  ui+"\nreturn {debtDialogue,logDebts,debtNews,repayDebt};")(
   {campaign:game,referenceData:reference},$,v=>String(v??""),v=>String(v),()=>rules,(t,k)=>logged.push([t,k]),()=>{},()=>{});
 game.company.gold=2*upkeep;
 rules.debtRules.owe(game,m2,5,"salary");
-const panel=api.debtsPanelHtml(game);
-assert.match(panel,new RegExp("Dettes · "+(4*upkeep+5)+" PO"));
-assert.match(panel,new RegExp(`data-debt-repay="${m3.id}">Rembourser`),"assez d'or pour lui");
-assert.match(panel,new RegExp(`data-debt-repay="${m2.id}" disabled title="Pas assez d’or"`),"pas assez pour lui");
+const panel=api.debtDialogue(game);
+assert.ok(panel.line.includes((4*upkeep+5)+" PO"));
+assert.equal(panel.options.find(o=>o.arg===m3.id).disabled,false,"assez d’or");
+assert.equal(panel.options.find(o=>o.arg===m2.id).disabled,true,"pas assez d’or");
 api.repayDebt(m3.id);
 assert.equal(game.company.gold,0);
 assert.ok(logged.some(([t])=>t.startsWith(m3.name+" est rembours")));
@@ -177,7 +177,7 @@ assert.ok(logged.some(([t])=>/avancées par/.test(t)));
 assert.ok(logged.some(([t])=>/personne pour payer son entretien, relâché/.test(t)));
 assert.deepEqual(api.debtNews(day).map(e=>e.text),["Caisse vide",...day.stable.released.map(i=>(i.petName||"Destrier")+" relâché")]);
 rules.debtRules.forget(game,m2.id);
-assert.equal(api.debtsPanelHtml(game),"","pas de dettes : pas de menu");
+assert.deepEqual(api.debtDialogue(game).options,[],"quand tout est payé");
 
 // 4. Les rentrées avant les dépenses (Idan, 2026-12-01 : « fais les rentrées avant les dépenses, c'est plus simple ») :
 // l'acompte d'une garde du corps qui part ce matin arrive avant la paie ; la caisse vide la veille ne crée pas de dette.

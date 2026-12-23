@@ -60,6 +60,7 @@ function openCampScene(scene="home"){
   for(const panel of panels){
     panel.classList.toggle("hidden",panel.dataset.campScenePanel!==campScenePanelOf(target));
   }
+  if(document.body.dataset.campScene==="quartermaster"&&target!=="quartermaster"&&typeof closeQuartermaster==="function") closeQuartermaster();
   document.body.dataset.campScene=target;
   updateCampHomeIcon();
   updateHudContext();
@@ -342,7 +343,14 @@ function toggleHudJournal(open=$("hud-journal").hidden){
 // cliquables du lieu où l'on est. Pour l'instant, la taverne seule (ses cinq zones, dans l'ordre d'Idan, tavern-scene-ui.js) ;
 // ailleurs, pas de bouton, mais sa place reste, pour que les actions ne bougent pas. Au Château (Idan, 2026-12-01 : « on va
 // rajouter un menu contextuel sur la home ») : les bâtiments construits, chacun vers sa page (camp-buildings-ui.js).
+// Les lieux sans sous-menu à eux gardent celui du château (Idan, 2026-12-23 : « On n'a pas vraiment de sous menu ici, donc
+// on laisse le menu contextuel identique à celui du château. On le pose sur dortoir mais on peut changer vers les onglets
+// du château ») : le bouton porte le nom du lieu (Intendance, Dortoir, aussi pour Mes mercenaires qui y est) ; son menu,
+// les bâtiments du château, mène à leur page.
+const HUD_CONTEXT_CHATEAU=["quartermaster","dormitory","mercenaries"];
+const hudContextMenuOf=scene=>HUD_CONTEXT_CHATEAU.includes(scene)?"home":scene;
 function hudContextItems(scene){
+  scene=hudContextMenuOf(scene);
   if(scene==="home") return typeof builtCampBuildings==="function"?builtCampBuildings():[];
   if(scene!=="tavern"||typeof TAVERN_ZONES==="undefined"||typeof TAVERN_MENU==="undefined") return [];
   // Une salle pas encore construite (la Cantine) n'y est pas, comme sur le décor (tavern-scene-ui.js, tavernZoneOpen).
@@ -367,7 +375,7 @@ function setHudContextMenu(open,anime=false){
 }
 // Le nom du lieu sur son bouton (Idan, 2026-11-26 : « indiquer, par exemple Taverne ») : celui de son picto à gauche.
 function hudContextName(scene){
-  return document.querySelector?.(`.hud-places [data-hud-scene="${scene}"] .hud-nav-label`)?.textContent||"Ce lieu";
+  return document.querySelector?.(`.hud-places [data-hud-scene="${typeof campScenePanelOf==="function"?campScenePanelOf(scene):scene}"] .hud-nav-label`)?.textContent||"Ce lieu";
 }
 function updateHudContext(){
   const box=$("hud-context"),menu=$("hud-context-menu");
@@ -386,7 +394,7 @@ function updateHudContext(){
 function chooseHudContext(key){
   setHudContextMenu(false);
   if(document.body.dataset.campScene==="tavern"&&typeof openTavernPlace==="function") openTavernPlace(key);
-  else if(document.body.dataset.campScene==="home"&&typeof openBuildingPage==="function") openBuildingPage(key);
+  else if(hudContextMenuOf(document.body.dataset.campScene)==="home"&&typeof openBuildingPage==="function") openBuildingPage(key);
 }
 // Le menu d'une action de droite (Combat : les combats du jour, s'il y en a plusieurs), au-dessus de son picto.
 function setHudActionMenu(button,items=[]){

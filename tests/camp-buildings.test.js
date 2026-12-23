@@ -177,6 +177,8 @@ const company=()=>elements["camp-buildings"].innerHTML,dormitory=()=>elements["d
   assert.doesNotMatch(stockUi.buildingStockHtml(camp,"magic_school"),/"h1"|"w1"/);
   assert.match(stockUi.buildingStockHtml(camp,"trainer_barn"),/<h4>Montures sans cavalier<\/h4>[\s\S]*data-stock-deal="h1"/);
   assert.match(stockUi.buildingStockHtml({company:{stock:[]}},"trainer_barn"),/Aucune monture à l’Intendance\./);
+  camp.company.stock[0].forSale=true;
+  assert.doesNotMatch(stockUi.buildingStockHtml(camp,"magic_school"),/data-stock-deal="m1"/);
   assert.equal(stockUi.buildingStockHtml(camp,"ludus"),"");
   assert.match(js,/\$\{buildingStockHtml\(c,buildingPageCode\)\}/,"sur la page du bâtiment");
 }

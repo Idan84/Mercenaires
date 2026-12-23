@@ -35,11 +35,11 @@ let saved = 0, rendered = 0;
 const js = fs.readFileSync(path.join(ROOT, "prototype-web/steward-ui.js"), "utf8");
 const logs = [];
 const ui = new Function("game","$","esc","fmt","renderAvatar","variantPhrase","MercenairesSteward","MercenairesRecruitDialogue","saveGame","renderGame",
-  "recruitDialogue","adviceStats","tavernCandidate","sheetStatValue","tavernLog",
+  "recruitDialogue","adviceStats","tavernCandidate","sheetStatValue","tavernLog","debtCopy",
   js + "\nreturn {renderStewardPanel,offerStewardship,openStewardTalk,stewardTalk,stewardRules:()=>stewardRulesCache,setRules:r=>{stewardRulesCache=r;}};")(
   game, $, esc, fmt, m => `<avatar ${m.id}>`, variantPhrase, {createStewardRules}, recruit, () => saved++, () => rendered++,
   () => ({keeper:{groups:[{groupe:"physique", label:"Physique"}]}}), () => ["Force"],
-  id => game.campaign.tavern.candidates.find(c => c.mercenary.id === id), (m, stat) => m.stats[stat], (text, kind) => logs.push([text, kind]));
+  id => game.campaign.tavern.candidates.find(c => c.mercenary.id === id), (m, stat) => m.stats[stat], (text, kind) => logs.push([text, kind]), () => read("debts-copy.json"));
 
 // Sans intendant : le nommer, sauf le capitaine ; une recrue du jour attend le lendemain matin.
 ui.renderStewardPanel();
@@ -52,7 +52,8 @@ assert.doesNotMatch(none, /data-character-id/, "nommer n'ouvre pas la fiche");
 // Dans Ma Compagnie aussi (Idan, 2026-12-01) : le panneau à remplir peut être donné.
 const company = $("company-steward-panel");
 ui.renderStewardPanel(company);
-assert.equal(company.innerHTML, none);
+assert.match(none,/Poste vacant/);
+assert.equal(company.innerHTML, none.replace('<p class="qm-vacant">Poste vacant</p>',""));
 
 // Nommée : elle accepte toujours, même au pire dé ; +10 d'affinité, dit dans la réponse.
 game.campaign.day = 5;
@@ -79,10 +80,11 @@ assert.match(elements["steward-panel"].innerHTML, /En poste depuis 3 jours/);
 // Lui parler : évaluer un candidat (chiffre, figé), revenir.
 ui.openStewardTalk();
 assert.equal(elements["steward-talk-dialog"].open, true);
-assert.match(elements["steward-talk-options"].innerHTML, /data-steward-choice="evaluate">Que pensez-vous des candidats de la Taverne \?/);
+assert.match(elements["steward-talk-options"].innerHTML,/data-steward-choice="debts"/);
+assert.match(elements["steward-talk-options"].innerHTML, /data-steward-choice="evaluate"[^]*?Que pensez-vous des candidats de la Taverne \?/);
 ui.stewardTalk("evaluate");
 assert.match(elements["steward-talk-line"].textContent, /Lequel \?/);
-assert.match(elements["steward-talk-options"].innerHTML, /data-steward-choice="who" data-arg="9">Borin/);
+assert.match(elements["steward-talk-options"].innerHTML, /data-steward-choice="who" data-arg="9"[^]*?>Borin/);
 ui.stewardTalk("who", "9");
 ui.stewardTalk("group", "physique");
 ui.stewardTalk("stat", "Force");
@@ -93,7 +95,7 @@ assert.match(elements["steward-talk-line"].textContent, /Comme je vous l’ai di
 
 // Lui retirer le poste (Idan, 2026-12-01) : toujours ; −10 d'affinité ; une ligne au journal.
 ui.openStewardTalk();
-assert.match(elements["steward-talk-options"].innerHTML, /data-steward-choice="recall">Lui retirer le poste/);
+assert.match(elements["steward-talk-options"].innerHTML, /data-steward-choice="recall"[^]*?>Lui retirer le poste/);
 ui.stewardTalk("recall");
 assert.equal(game.campaign.company.intendantId, null);
 assert.equal(roster[2].affinityAcquired, 0);

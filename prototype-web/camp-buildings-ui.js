@@ -241,6 +241,7 @@ function openBuildingPage(code){
   const row=campaignRules().campBuildingRow(code);
   if(!row) return;
   buildingPageCode=code;
+  if(code==="dispensary"&&typeof dispensaryUi!=="undefined") dispensaryUi.reset();
   renderBuildingPage();
   openCampScene("building");
   if(typeof gameAction==="function") gameAction("Destination : "+row.nom+".");
@@ -285,6 +286,9 @@ function renderBuildingPage(){
   const box=$("building-view"),c=game.campaign;
   if(!box) return;
   const row=c&&buildingPageCode?campaignRules().campBuildingRow(buildingPageCode):null;
+  const dispensary=row&&buildingPageCode==="dispensary"&&typeof dispensaryUi!=="undefined";
+  box.classList?.toggle("dispensary",Boolean(dispensary));
+  if(dispensary){ dispensaryUi.render(box,c); return; }
   if(!row){ box.innerHTML=""; return; }
   // Le capitaine choisit sa salle d'entraînement (toutes les salles) depuis la page d'un bâtiment d'entraînement.
   const rules=campaignRules(),trains=rules.trainingRooms?rules.trainingRooms(c).some(room=>room.building===buildingPageCode):false;
@@ -418,6 +422,7 @@ function logCampWork(built){
 }
 
 function initializeCampBuildingsUi(){
+  if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
   document.addEventListener("click",event=>{
     if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();

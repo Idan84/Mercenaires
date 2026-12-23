@@ -1,0 +1,106 @@
+"use strict";
+// node tests/dispensary-ui.test.js
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const web=path.join(__dirname,"../prototype-web");
+const handlers={},opened=[],talks=[];
+let background,level=1,work=null;
+const box={
+  classList:{toggle(){}},
+  addEventListener(type,fn){handlers[type]=fn;},
+  querySelector(selector){
+    if(selector.includes("nav")&&!this.innerHTML.includes("<nav")) return null;
+    const match=selector.match(/data-disp="(next|prev)"/);
+    if(match&&!new RegExp('data-disp="'+match[1]+'"[^>]* >').test(this.innerHTML)) return null;
+    return {focus(){}};
+  }
+};
+const company={gold:4000,roster:[],captainId:0};
+const game={campaign:{company,day:1}};
+const rules={
+  campBuildingRow:()=>({nom:"Dispensaire"}),buildingLevel:()=>level,buildingWork:()=>work,
+  nextBuildingLevel:()=>level===5?null:{level:level+1,gold:2000,days:8},
+  campBuildingEffects:()=>({woundFactor:.65}),expeditionOf:()=>null
+};
+const context=vm.createContext({
+  game,campaignRules:()=>rules,$:()=>box,esc:String,fmt:String,openCampScene(){},
+  pageWheel:fn=>event=>fn(Math.sign(event.deltaY)),
+  document:{body:{style:{setProperty(key,value){background=value;}}},addEventListener(){}},
+  medicCopy:()=>({}),currentMedic:()=>null,medicCandidates:()=>company.roster,medicSkill:()=>47,
+  mercenaryTagLists:()=>new Map(),renderAvatar:()=>"",characterTitle:()=>({name:"Oracle"}),
+  showCharacter:m=>opened.push(m.id),ficheDiscuter:m=>talks.push(m.id)
+});
+for(const f of ["camp-buildings-ui.js","dispensary-ui.js"])
+  vm.runInContext(fs.readFileSync(path.join(web,f),"utf8"),context);
+const ui=vm.runInContext("dispensaryUi",context);
+context.initializeCampBuildingsUi();
+const click=dataset=>handlers.click({target:{closest:()=>({dataset})}});
+const ids=()=>Array.from(box.innerHTML.matchAll(/data-disp-patient="(\d+)"/g),m=>Number(m[1]));
+const load=n=>{
+  company.roster=Array.from({length:n},(_,i)=>({id:i,name:"M"+i,recovery:{kind:"wounded",daysLeft:n-i}}));
+  company.roster.push({id:900,recovery:{kind:"fatigued",daysLeft:1}},{id:901});
+  context.openBuildingPage("dispensary");
+};
+for(level=1;level<=5;level++){
+  load(0);
+  assert.equal(background,'url("assets/dispensary/level-'+level+'.webp")');
+  assert.ok(fs.existsSync(path.join(web,"assets/dispensary/level-"+level+".webp")));
+  assert.match(box.innerHTML,/Aucun blessé/);
+  assert.match(box.innerHTML,/Convalescence −35 %/);
+  assert.equal(box.innerHTML.includes("Niveau maximal"),level===5);
+}
+level=1;
+work={level:2,endDay:4};
+load(1);
+assert.match(box.innerHTML,/prêt dans 3 jours/);
+work=null;
+for(const n of [1,19,20,21,40,41,100]){
+  load(n);
+  click({disp:"patients"});
+  assert.equal(box.innerHTML.includes("<nav"),n>20);
+  const seen=ids();
+  for(let i=1;i<Math.ceil(n/20);i++){
+    if(i===1) click({disp:"next"}); else handlers.wheel({deltaY:100});
+    seen.push(...ids());
+  }
+  assert.deepEqual(seen,Array.from({length:n},(_,i)=>n-1-i));
+  assert.equal(company.roster[0].id,0);
+  assert.ok(ui.back());
+}
+load(41);
+click({disp:"patients"});
+click({disp:"next"});
+click({dispPatient:"18"});
+assert.deepEqual(opened,[18]);
+assert.deepEqual(talks,[18]);
+context.renderBuildingPage();
+assert.match(box.innerHTML,/2 \/ 3/);
+handlers.wheel({deltaY:-100});
+assert.match(box.innerHTML,/1 \/ 3/);
+click({disp:"next"});
+click({disp:"next"});
+assert.deepEqual(ids(),[0]);
+click({dispPatient:"0"});
+assert.deepEqual(talks,[18]);
+delete company.roster[0].recovery;
+context.renderBuildingPage();
+assert.match(box.innerHTML,/2 \/ 2/);
+assert.equal(ids().length,20);
+company.roster.forEach(m=>delete m.recovery);
+context.renderBuildingPage();
+assert.match(box.innerHTML,/Aucun blessé/);
+click({disp:"appoint"});
+assert.match(box.innerHTML,/1 \/ 3/);
+click({disp:"close"});
+assert.match(box.innerHTML,/Voir les blessés|Aucun blessé/);
+context.currentMedic=()=>({id:42,name:"Mechtild"});
+context.medicEffectDetail=()=>"Soins";
+context.renderReputationStars=()=>"★★★";
+context.medicFill=()=>"Médecin";
+company.gold=0;
+load(21);
+assert.match(box.innerHTML,/Mechtild/);
+assert.match(box.innerHTML,/data-medic-recall/);
+assert.match(box.innerHTML,/data-camp-build="dispensary" disabled/);
+assert.match(box.innerHTML,/pas assez d’or/);
+console.log("Dispensaire : cinq fonds, convalescence, pagination, discussions et nominations OK");

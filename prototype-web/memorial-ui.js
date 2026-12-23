@@ -16,9 +16,17 @@ function memorialCountText(n){
 
 // Seules les cultures validées ont une Veilleuse dédiée. La chapelle reste derrière en cas d'erreur réseau.
 const MEMORIAL_CULTURES=new Set([
-  "royaumes-du-soleil-levant","terres-des-deux-fleuves","tribus-de-la-jungle",
-  "elfes-noirs","elfes-sylvains","elfes-des-grandes-cites","orcs-noirs",
-  "ogres-des-cites-humaines","nains-des-montagnes"
+  "elfes-des-grandes-cites","elfes-noirs","elfes-sylvains",
+  "gnomes-des-cavernes","gnomes-des-forets","gnomes-des-villes",
+  "caravanes-de-ferrailleurs","gobelins-des-cavernes","gobelins-des-villes",
+  "explorateurs","halflings-des-cites-humaines","halflings-des-villages-isoles",
+  "clans-des-grandes-steppes","tribus-des-forets-anciennes","tribus-nordiques",
+  "empire-de-la-nuit-blanche","royaumes-du-soleil-levant","terres-des-deux-fleuves",
+  "tribus-de-la-jungle","nains-des-montagnes","nains-du-chaos",
+  "nains-esclaves","ogres-des-cites-humaines","ogres-des-montagnes",
+  "ogres-des-steppes","orcs-des-steppes","orcs-des-villes",
+  "orcs-noirs","reptiliens-des-cites-temples","reptiliens-des-marecages",
+  "reptiliens-des-villes"
 ]);
 function memorialBackdrop(culture){
   const key=pictoSlug(culture);

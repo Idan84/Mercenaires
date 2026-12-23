@@ -32,20 +32,49 @@ function rosterSchoolIcon(name){
 // Identifiants de tag-workshop.json. Les descendants (dont les tireurs d'élite)
 // héritent du même dessin, même si les deux jeux d'armes ont changé.
 const ROSTER_EMBLEMS=new Map([
-  ["674uapot","arbalete"],     // Arbalétrier
-  ["degats-a-distance","tir"], // Archer
-  ["hi6gkpzw","poudre"],      // Arquebusier
-  ["4f29dawl","poudre"],      // Canonnier
-  ["usfefo5q","poudre"],      // Tromblonnier
-  ["8xuypvlj","poudre"],      // Maître de la poudre noire
-  ["ojkh06zu","bouclier"]     // Roc
+  ["674uapot","competences/arbalete"],     // Arbalétrier
+  ["degats-a-distance","competences/tir"], // Archer
+  ["hi6gkpzw","competences/poudre"],       // Arquebusier
+  ["4f29dawl","competences/poudre"],       // Canonnier
+  ["usfefo5q","competences/poudre"],       // Tromblonnier
+  ["8xuypvlj","competences/poudre"],       // Maître de la poudre noire
+  ["ojkh06zu","competences/bouclier"],     // Roc
+
+  ["vol","emblemes/vol"],
+  ["regeneration","emblemes/regeneration"],
+  ["amphibie","emblemes/amphibie"],
+  ["3eo3yjmy","emblemes/brute"],         // Grosse Brute
+  ["1b1t7f8y","emblemes/esquive"],       // Insaisissable
+  ["6zp3q2r1","emblemes/cerveau"],       // Cerveau sur pattes
+  ["r5i3na08","emblemes/doigts-agiles"],
+  ["8a91th6k","emblemes/sixieme-sens"],
+  ["a6g49n26","emblemes/chance"],        // Veinard
+  ["mzc3vqjp","emblemes/bolide"],
+  ["ko8qpwk8","emblemes/courage"],       // Sans peur
+  ["02p1prii","emblemes/volonte"],       // Volonté de Fer
+  ["i2f9v5k9","emblemes/effroi"],        // Effrayant
+  ["481drl5g","emblemes/seduction"],     // Séducteur
+  ["q78i7tqj","emblemes/feu"],           // Ignifugé
+  ["swux6jo4","emblemes/foudre"],        // Paratonnerre
+  ["ellzzuqw","emblemes/froid"],         // Frigorifugé
+  ["9rvmbh6e","emblemes/poison"],        // Mithridatisé
+
+  ["eclaireur","emblemes/eclaireur"],
+  ["ypsqnotc","emblemes/piege"],         // Contrôleur du terrain
+  ["yt48k9y9","emblemes/piege"],         // Poseur de pièges
+  ["ivtpihp7","emblemes/demineur"]
 ]);
 // Le premier tag retenu par le composeur donne le motif. On ne déduit rien
 // du libellé, de son genre, ni de l'arme recommandée dans Compétences.
 function rosterEmblem(p){
-  const skill=key=>`<img src="assets/fiche/competences/${key}.webp" alt="">`;
+  const image=path=>`<img src="assets/fiche/${path}.webp" alt="">`;
+  const skill=key=>image("competences/"+key);
+  if(p.lineage[0]?.startsWith("consolation-")) return image("emblemes/tombe");
   const specific=p.lineage.find(id=>ROSTER_EMBLEMS.has(id));
-  if(specific) return skill(ROSTER_EMBLEMS.get(specific));
+  const motif=ROSTER_EMBLEMS.get(specific);
+  // Les titres mixtes (Broyeur, Mastodonte…) gardent leur illustration de combat
+  // même quand une autre branche leur transmet un trait comme Grosse Brute.
+  if(motif?.startsWith("competences/")) return image(motif);
   const school=p.lineage.find(id=>/^ecole-[a-z]+$/.test(id));
   if(school) return rosterSchoolIcon(school.slice(6));
   if(p.role==="Soigneur") return rosterSchoolIcon("Vie");
@@ -65,9 +94,7 @@ function rosterEmblem(p){
     const weapon=game.referenceData.weapons?.rows?.find(w=>w.nom===held[0]?.name);
     return skill(held.length>1?"deux-armes":weapon?.prise==="2 mains"?"deux-mains":"une-main");
   }
-  // Sans motif à lui (un point fort d'un autre type : Porte-torches, Éclaireur…), pas d'emblème : le fond de la case
-  // Aptitudes n'est pas une icône (Idan, 2026-12-23 : « ça fait un gros truc parchemin » ; « mieux vaut ne rien mettre
-  // que mettre un élément qui va pas »).
+  if(motif) return image(motif);
   return p.lineage.includes("commandement")?'<i class="crest" aria-hidden="true"></i>':"";
 }
 function rosterHeld(held,publicName=false){

@@ -31,7 +31,10 @@ loaded();
 delete global.document;
 delete global.pageWheel;
 
-const recruits=Array.from({length:7},(_,i)=>({mercenary:{id:i+2,name:"Recrue "+i}}));
+// Une recrue ne dévoile pas son titre ni ses points forts avant l’embauche (Idan, 2026-12-23 : « dans la notif, ça
+// spoil le titre de la future recrue »).
+const recruits=Array.from({length:7},(_,i)=>({mercenary:{id:i+2,name:"Recrue "+i,people:"Naine",
+  title:{name:"Titre caché"},tags:[{nom:"Point fort caché"}]}}));
 game.campaign.tavern.candidates=recruits.slice();
 const report={salaries:{paid:0,owed:500},stable:{owed:18},tavern:{arrivals:recruits},recovered:[]};
 game.dayNews=dayNewsOf(17,report);
@@ -57,6 +60,7 @@ book.open();
 click("pick:2");
 click("detail:1");
 assert.match(story(),/Recrue 3/);
+assert.doesNotMatch(dialog.innerHTML+story()+JSON.stringify(game.dayNews),/caché/,"ni titre ni point fort d’une recrue");
 game.campaign.tavern.candidates=[];
 click("detail:-1");
 assert.match(story(),/A quitté la taverne/);

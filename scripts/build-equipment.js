@@ -66,8 +66,9 @@ const families=[
 ];
 // La sortie d'un master (« Casque_de_constitution_T1.png » dans Casques/) : « casques/casque-de-constitution-1 », ou null.
 function masterOut(family,file){
-  // Tier en fin de nom, avec ou sans « T » (« Bottes_vitesse_2 », « Ceinture_de_mana_T2 »).
-  const match=path.parse(file).name.match(/^(.*?)[ _-]+T?(\d)(?:[ _-]+\d{6,})?$/i);
+  // Tier en fin de nom, avec ou sans « T » (« Bottes_vitesse_2 », « Ceinture_de_mana_T2 »), puis éventuellement une date
+  // ou le code que le dépôt sur Hostinger ajoute (« Amulette_de_chance_T1_2ca29a1f.png », 2026-12-23).
+  const match=path.parse(file).name.match(/^(.*?)[ _-]+T?(\d)(?:[ _-]+(?:\d{6,}|[0-9a-f]{8}))?$/i);
   const name=match&&findReference(match[1],family.names);
   return name?`${family.out}/${slug(name)}-${match[2]}`:null;
 }

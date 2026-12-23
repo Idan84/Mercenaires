@@ -39,6 +39,7 @@ function startCampaign(captain,squad){
   game.campaign=campaignRules().createCampaign({captain,squad});
   game.tavernLog=[];
   game.dayNews=null;
+  game.journal=[];
   game.recruitTalk=null;
 }
 
@@ -198,8 +199,15 @@ function advanceCampDay(){
   // Domaine évolutif (Idan, 2026-11-06) : chaque matin, après les entraînements et les apprentissages de la nuit.
   if(typeof refreshMercenaryDomains==="function") refreshMercenaryDomains(game.campaign.company.roster);
   // Les nouvelles du jour, gardées avec la partie : le pigeon de la barre du bas les rouvre (Idan, 2026-11-14).
+  if(typeof CampJournal!=="undefined") CampJournal.archive();
   game.dayNews=typeof dayNewsOf==="function"?dayNewsOf(game.campaign.day,report):null;
   saveGame();
+  // Le bulletin vient en premier. La fermeture simple reprend la file habituelle.
+  if(typeof CampJournal!=="undefined"&&game.dayNews){
+    CampJournal.deliver(game.dayNews);
+    if(typeof renderContractBoard==="function"&&!$("tavern-missions-view").classList.contains("hidden")) renderContractBoard();
+    return;
+  }
   renderGame();
   if(typeof renderContractBoard==="function"&&!$("tavern-missions-view").classList.contains("hidden")) renderContractBoard();
   // Une escouade vient d'arriver : la fenêtre « Commencer le combat » (doc 17).
@@ -607,6 +615,7 @@ function finishRecruitment(){
     const said=d.line("accepted",m,{compagnie:companyPhrase()});
     t.lines.push({who:"merc",text:said});
     t.mode="ended";
+    if(typeof CampJournal!=="undefined") CampJournal.record({icon:"tavern",text:m.name+" rejoint la compagnie",faces:[m]});
     tavernLog(m.name+" signe et rejoint la compagnie.","turn");
     saveGame();
     renderGame();

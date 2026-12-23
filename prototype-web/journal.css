@@ -1,0 +1,190 @@
+/* Bulletin et livre · scène de référence 1920 × 1080, zoom du jeu. */
+#company-journal{
+  --ink:#361d12;--wine:#791c19;--honey:#f9d998;--warm:#704725;--jade:#225038;
+  --book:url("assets/fiche/historique/memoires.webp");
+  --paper:url("assets/fiche/contrat/parchemin-recettes.webp");
+  --foot:url("assets/fiche/contrat/pied-bilan.webp");
+  --leather:url("assets/kit/cuirs/panneau-cuir-rouge.webp");
+  --red:url("assets/creation/bouton-rouge.webp");
+  --brown:url("assets/creation/bouton-brun.webp");
+  font:500 26px/1.14 "EB Garamond",Georgia,serif;color:var(--ink);font-variant-numeric:lining-nums;
+  background:transparent;padding:0;border:none;max-width:none;max-height:none;overflow:visible;
+}
+#company-journal::backdrop{background:radial-gradient(ellipse,#0c080456,#090605bb)}
+#company-journal button,#company-journal input{font:inherit;color:inherit}
+#company-journal button{border:0;cursor:pointer;background:transparent;padding:0;position:relative;transition:filter .15s,background-color .15s}
+#company-journal button:hover{filter:brightness(1.19)}
+#company-journal button:focus-visible,#company-journal input:focus-visible{outline:3px solid #ca8625;outline-offset:3px}
+#company-journal button:disabled{opacity:.34;cursor:default}
+#company-journal b,#company-journal strong{font-weight:700}
+#company-journal h1,#company-journal h2,#company-journal h3,#company-journal p{margin:0}
+#company-journal .art{filter:drop-shadow(0 5px 4px #38180745)}
+#company-journal .small{font:700 19px/1.15 "Cinzel",serif;text-transform:uppercase;letter-spacing:2px;color:var(--warm)}
+#company-journal .btn{display:inline-flex;align-items:center;justify-content:center;height:67px;min-width:212px;padding:0 31px;background:var(--brown) center/100% 145% no-repeat;filter:drop-shadow(0 3px 2px #32160466);color:#ffe0a6;text-shadow:0 2px 2px #140b06;font:700 26px "EB Garamond";white-space:nowrap}
+#company-journal .btn.red{background-image:var(--red)}
+#company-journal .btn:hover{filter:brightness(1.35) drop-shadow(0 2px 3px #37160466);color:#fff2c9}
+#company-journal .btn:active{transform:translateY(2px)}
+#company-journal .btn img,#company-journal .link img{margin-right:12px}
+#company-journal .link{display:inline-flex;align-items:center;font-weight:650;font-size:27px}
+#company-journal .link:hover{text-decoration:underline;text-underline-offset:5px}
+#company-journal .sheet{width:1110px;filter:drop-shadow(0 18px 35px #0e0504cc) drop-shadow(0 2px 5px #090300)}
+#company-journal .banner{position:relative;display:flex;align-items:center;justify-content:center;height:177px;padding:2px 0 0 86px;background:linear-gradient(90deg,#1d0204a8,transparent,#1d020477),var(--leather) 50% 40%/cover;color:#ffebbe;text-shadow:0 3px 4px #180301;border:3px solid #d5a555;outline:2px solid #4f2c0f;box-shadow:inset 0 0 0 5px #2c0d09,inset 0 0 0 7px #b3763b,inset 0 0 36px #160300}
+#company-journal .banner .bird{position:absolute;bottom:-19px;left:-51px;transform:rotate(-5deg);filter:drop-shadow(0 7px 5px #16080499);z-index:2}
+#company-journal .banner .stamp{position:absolute;top:50px;text-align:center;border-left:1px solid #e8ba6e77}
+#company-journal .stamp b{display:block;font-size:34px}
+#company-journal .stamp em{color:var(--honey);font-size:25px}
+#company-journal .banner h1{font-weight:650;line-height:1.04}
+#company-journal .headline{text-align:center}
+#company-journal .banner .small{color:#eec986;letter-spacing:3.5px;display:flex;align-items:center;justify-content:center;margin:2px 0 11px}
+#company-journal .banner .small:before,#company-journal .banner .small:after,#company-journal .title:before,#company-journal .title:after{content:'';display:inline-block;width:87px;height:2px;background:linear-gradient(90deg,transparent,#d3a153)}
+#company-journal .banner .small:after,#company-journal .title:after{transform:rotate(180deg)}
+#company-journal .brass{position:absolute;top:12px;right:14px;width:11px;height:11px;transform:rotate(45deg);background:linear-gradient(92deg,#aa6b2b,#ffe690,#915826);box-shadow:1px 2px 2px #1a0804}
+#company-journal .brass.low{top:auto;bottom:12px}
+#company-journal .page{background:var(--paper) center/100% 100% no-repeat;padding:32px 49px 35px;box-shadow:inset 0 3px 16px #62370580;margin:0 1px}
+#company-journal .bullet{display:flex;align-items:center;min-height:157px;position:relative;padding:11px 6px}
+#company-journal .bullet+.bullet:before{content:'';position:absolute;left:2px;right:2px;top:0;height:2px;background:linear-gradient(90deg,transparent,#a78057 12%,#966b3d 88%,transparent);box-shadow:0 1px #fff3d075}
+#company-journal .bullet .buttonarea{text-align:right;margin-left:auto}
+#company-journal .bullet .btn{padding:0 15px}
+#company-journal .bullet .small{font-size:17px;letter-spacing:2px;margin-bottom:6px;display:flex;align-items:center}
+#company-journal .bullet .small:before{content:'';width:9px;height:9px;transform:rotate(45deg);background:currentColor;box-shadow:inset 0 0 0 1px #7f5a2a}
+#company-journal .bullet h2{line-height:1.1;margin-bottom:5px}
+#company-journal .bullet p{color:#503522}
+#company-journal .redink,#company-journal .small.redink{color:var(--wine)}
+#company-journal .green,#company-journal .small.green{color:var(--jade)}
+#company-journal .footer{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:108px;box-shadow:inset 0 0 0 2px #d5a555,inset 0 0 0 6px #160e0a,inset 0 0 0 7px #b3763b,inset 0 0 22px #080501;background:var(--foot) 5% center / 340% 145%;color:#ffe1a3}
+#company-journal .cash{display:flex;align-items:center}
+#company-journal .cash b{font-size:32px;color:#ffe9bb}
+#company-journal .cash .small{display:block;font-size:16px;color:#d9bd87;margin-bottom:4px}
+#company-journal .footer .link{border-left:1px solid #bc965c96;padding-left:48px}
+#company-journal .footer .btn{min-width:256px}
+#company-journal .volume{width:1630px;height:978px;position:relative;background:var(--book) center/100% 100%;filter:drop-shadow(0 15px 25px #070403e0)}
+#company-journal .index,#company-journal .story{position:absolute;top:64px;bottom:70px}
+#company-journal .index{left:76px;width:559px}
+#company-journal .story{left:781px;right:83px;text-align:center}
+#company-journal .index h1{text-align:center;font-size:55px;line-height:1.03;color:#481e11}
+#company-journal .find{border:1.5px solid #a87c45;box-shadow:inset 1px 2px 6px #64411e44,0 1px #fff2c7;background:#954b0a0c;height:54px;margin:24px 0 11px;display:flex;align-items:center;padding:0 16px;border-radius:4px}
+#company-journal .find span{width:20px;height:20px;border:3px solid #674223;border-radius:50%;position:relative}
+#company-journal .find span:after{content:'';position:absolute;width:12px;height:3px;transform:rotate(45deg);background:#674223;top:16px;left:12px}
+#company-journal .find input{background:none;border:0;width:90%;font:italic 26px "EB Garamond"}
+#company-journal .find input::placeholder{color:#744b33}
+#company-journal .tabs{display:flex;border-bottom:1px solid #a8824e;margin-bottom:17px}
+#company-journal .tabs button{font:650 24px "EB Garamond";flex:1;white-space:nowrap;padding:9px 0;color:#7a5735}
+#company-journal .tabs button.on{box-shadow:inset 0 -4px var(--wine);color:var(--wine)}
+#company-journal .tabs button:hover{background:#94571619}
+#company-journal .dated{display:flex;align-items:center;font-size:17px;letter-spacing:1.4px}
+#company-journal .dated:after{content:'';background:#ab825e;height:1px;flex:auto}
+#company-journal .entry{display:flex;align-items:center;text-align:left;width:100%;padding:0 15px;border-bottom:1px solid #ae82434d}
+#company-journal .entry .excerpt{flex:1;min-width:0}
+#company-journal .entry strong,#company-journal .entry em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#company-journal .entry strong{font-size:26px;line-height:1.15}
+#company-journal .entry em{font-size:22px;color:#6b492d;margin-top:3px}
+#company-journal .entry em.redink{color:var(--wine);font-weight:650}
+#company-journal .entry em.green{color:var(--jade)}
+#company-journal .entry:not(.on):hover,#company-journal .tile:hover{background:#8c380f15}
+#company-journal .entry.on{background:linear-gradient(90deg,#4b0d0a6b,#4e0a0b33),var(--leather) center/cover;color:#ffebc1;box-shadow:inset 0 0 0 2px #a37332,inset 0 0 0 4px #491709,inset 0 0 0 5px #bf8d50,0 3px 4px #65360f48}
+#company-journal .entry.on em{color:#f4ce90}
+#company-journal .pager{display:flex;position:absolute;left:0;right:0;align-items:center;justify-content:center;font:700 22px "Cinzel"}
+#company-journal .pager button{padding:7px}
+#company-journal .booktab{position:absolute;right:-53px;top:92px;width:86px;height:83px;background:var(--leather) center/cover;box-shadow:inset 0 0 0 2px #e0b461,inset 0 0 0 6px #371309,inset 0 0 0 7px #bb843d,3px 4px 7px #130a03ad;color:#ffe4a3;font:45px "EB Garamond";border-radius:0 5px 5px 0}
+#company-journal .storybar,#company-journal .title{display:flex;align-items:center;justify-content:space-between}
+#company-journal .storybar .link{font-size:23px}
+#company-journal .storybar .link img{margin-right:9px}
+#company-journal .mark{font:650 23px "EB Garamond";color:#693411;display:flex;align-items:center}
+#company-journal .mark svg{height:26px;width:20px}
+#company-journal .title{justify-content:center;color:var(--wine);font-size:18px}
+#company-journal .title:after,#company-journal .title:before{background:linear-gradient(90deg,transparent,#8e582a)}
+#company-journal .story h2{margin:12px 0 3px;font-size:51px;line-height:1.05;letter-spacing:-.7px;color:#481d11}
+#company-journal .lead{font:italic 28px/1.17 "EB Garamond";max-width:680px;margin:12px auto 0;color:#5a3620}
+#company-journal .account{margin:26px auto 0;text-align:left;width:92%}
+#company-journal .line{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-bottom:1px solid #97714c80;font-size:27px}
+#company-journal .line b{font-size:30px}
+#company-journal .line.sum{border-top:2px solid #946733;border-bottom:3px double #815127;font-weight:700;color:var(--wine);padding:14px 12px}
+#company-journal .line.sum b{font-size:35px}
+#company-journal .note{font-size:24px;color:#64411f;margin:18px auto 0;max-width:660px}
+#company-journal .action{margin:23px auto 0}
+#company-journal .action .btn{font-size:28px;min-width:310px;height:75px}
+#company-journal .tile{display:flex;text-align:left;align-items:center;width:92%;margin:auto;border-bottom:1px solid #a2764677;padding:11px 13px}
+#company-journal .tile strong{font-size:28px;flex:auto}
+#company-journal .tile small{font:italic 23px "EB Garamond";color:#654021;margin-top:2px}
+#company-journal .tile b{font-size:23px;font-weight:600}
+#company-journal .empty{font:italic 28px "EB Garamond";text-align:center;padding:75px 15px}
+#company-journal .terms{max-width:660px;padding:22px 18px;border-top:1px solid #986d36;border-bottom:1px solid #986d36;font-size:27px}
+#company-journal .terms b{display:block;font-size:31px;margin-bottom:5px}
+#company-journal .bullet>:first-child{margin-right:24px}
+#company-journal .bullet .small:before{margin-right:12px}
+#company-journal .bullet .btn{width:218px}
+#company-journal .page{padding-left:59px;padding-right:69px}
+#company-journal .bullet h2{font-size:37px}
+#company-journal .bullet p{font-size:25.5px}
+#company-journal .cash>img{margin-right:16px}
+#company-journal .headline{padding-right:35px}
+#company-journal .banner h1{font-size:56px}
+#company-journal .banner .stamp{right:53px;padding-left:28px}
+#company-journal .banner .small:before,#company-journal .title:before{margin-right:14px}
+#company-journal .banner .small:after,#company-journal .title:after{margin-left:14px}
+#company-journal .find span{margin-right:20px}
+#company-journal .dated:after{margin-left:12px}
+#company-journal .entry>:first-child,#company-journal .tile>:first-child{margin-right:17px}
+#company-journal .tile b{margin-right:12px}
+#company-journal .mark svg,#company-journal .entry svg{height:24px;width:19px;margin-right:10px;flex:none}
+#company-journal .storybar{padding:0 40px 0 0}
+#company-journal .pager span{margin:0 18px}
+#company-journal .entry:not(.on) em{font-weight:550}
+#company-journal .entry:not(.on){text-shadow:0 1px 5px #ffe8b4}
+#company-journal .hero{margin:15px 0 13px}
+#company-journal .terms{margin:27px auto 0}
+#company-journal .volume:after{content:'';position:absolute;left:45px;top:653px;width:407px;height:176px;background:radial-gradient(ellipse at 42% 50%,#fae3b2cc 0%,#fae3b287 31%,transparent 66%);z-index:0;pointer-events:none}
+#company-journal .index{z-index:2}
+#company-journal .pager{top:765px}
+#company-journal .trace{margin:30px auto 0;width:88%;text-align:left}
+#company-journal .trace button{display:flex;align-items:center;text-align:left;width:100%;height:64px;padding:0 14px;font-size:26px;border-bottom:1px solid #9c643f66;font-weight:600}
+#company-journal .trace button:first-child{border-top:1px solid #9c643f66}
+#company-journal .trace button:hover{background:#95361915}
+#company-journal .trace .here{font-weight:700;color:var(--wine);background:#98351514}
+#company-journal .trace button:before{content:'';width:11px;height:11px;transform:rotate(45deg);background:#985418;box-shadow:0 0 0 2px #f1d8a0,0 0 0 3px #ab773c;margin-right:21px}
+#company-journal .trace em{font-weight:500;min-width:190px;font-size:24px}
+#company-journal .trace img{margin-left:auto}
+#company-journal img.art{object-fit:contain;vertical-align:middle;flex:none}
+#company-journal .portrait{display:inline-block;width:var(--portrait);height:var(--portrait);vertical-align:middle;flex:none}
+#company-journal .portrait .avatar-frame{display:block;width:100%;height:100%;margin:0;border:2px solid #aa7640;box-shadow:0 1px 3px #542912a8;border-radius:4px;overflow:hidden}
+#company-journal .portrait img{width:100%;height:100%;object-fit:cover}
+#company-journal .portrait small{display:none}
+#company-journal .entry svg,#company-journal .marked svg{fill:currentColor}
+#company-journal .mark:not(.marked) svg{fill:none}
+#company-journal .entry svg{margin-left:8px}
+#company-journal .banner{padding-left:70px}
+#company-journal .headline h1{width:710px;max-height:68px;white-space:nowrap;line-height:1.16}
+#company-journal .stamp b{max-width:155px;white-space:nowrap}
+#company-journal .summary{flex:1;min-width:0;margin-right:16px;overflow-wrap:anywhere}
+#company-journal .summary h2{max-height:82px}
+#company-journal .summary p{max-height:59px}
+#company-journal .charges{font-size:23px;text-align:center;padding:12px 0 0;border-top:1px solid #986d36}
+#company-journal .people{margin:18px 0 0}
+#company-journal .tile strong{min-width:0;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#company-journal .tile small{max-height:48px;white-space:normal;overflow-wrap:anywhere}
+#company-journal .tile b{white-space:nowrap;color:var(--jade)}
+#company-journal .tile:disabled{opacity:.85}
+#company-journal .tile:disabled b{color:var(--warm)}
+#company-journal .lead{max-height:102px;overflow-wrap:anywhere}
+#company-journal .story h2{max-height:110px;overflow-wrap:anywhere}
+#company-journal .story .pager,#company-journal .page .pager{position:static;margin:4px auto;line-height:1}
+#company-journal .arrow img{display:block}
+#company-journal .trace button span{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#company-journal .trace .arrow{width:auto;height:auto;border:none;padding:7px}
+#company-journal .trace .arrow:before{display:none}
+#company-journal .dated{margin:10px 0 5px}
+#company-journal .entry{height:78px}
+#company-journal button:focus:not(:focus-visible){outline:none}
+#company-journal{position:fixed;top:50%;left:50%;bottom:auto;right:auto;margin:0;transform:translate(-50%,-50%);width:max-content;height:max-content}
+#company-journal h1,#company-journal h2{letter-spacing:normal}
+#company-journal .sheet{margin:28px 0}
+#company-journal .volume{background-color:#e7c791}
+#company-journal .avatar-frame .avatar-fallback{display:grid;place-items:center}
+#company-journal .list>.pager{top:775px}
+#company-journal .face{flex:none}
+#company-journal .story .terms + .people .tile{padding-block:6px}
+#company-journal .story .terms + .people .portrait{width:53px;height:53px}
+#company-journal .tile strong{padding-right:10px}
+#company-journal .summary p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#company-journal .tile small{display:-webkit-box;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#company-journal .detail-body .lead{white-space:normal}

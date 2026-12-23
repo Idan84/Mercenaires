@@ -25,6 +25,13 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
   assert.deepEqual(remplaces.map(d=>d.id),["b"]);
 }
 
+// Un nom accentué écrit en Latin-1 chez Hostinger (2026-12-23).
+{
+  const {urlLatin1}=require("../scripts/integrer-depots.js");
+  assert.equal(urlLatin1("media/Equipements_PNG/Amulettes/Amulette_de_volonté_T1_a055fdc2.png"),
+    "media/Equipements_PNG/Amulettes/Amulette_de_volont%E9_T1_a055fdc2.png");
+  assert.equal(urlLatin1("Culottes/Slip_d'Affinité_T1.png"),"Culottes/Slip_d'Affinit%E9_T1.png");
+}
 // 2. Où ranger le master.
 {
   const objet=destination({id:"20261221-214219-520f3c",famille:"objets",type:"remplacer",fichier:"media/depots/x/casque.png",
@@ -33,6 +40,10 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
   assert.equal(objet.only,"Casques/Casque_de_constitution_T1.png");
   const fam=Equipment.families.find(f=>f.dir==="Casques");
   assert.equal(Equipment.masterOut(fam,"Casque_de_constitution_T1.png"),"casques/casque-de-constitution-1");
+  // Le code que le dépôt sur Hostinger ajoute au nom (2026-12-23).
+  const amulettes=Equipment.families.find(f=>f.dir==="Amulettes");
+  assert.equal(Equipment.masterOut(amulettes,"Amulette_de_chance_T1_2ca29a1f.png"),"amulettes/amulette-de-chance-1");
+  assert.equal(Equipment.masterOut(fam,"Casque_de_constitution_T1_20261024132611.jpg"),"casques/casque-de-constitution-1");
   // La taverne : un calque remplacé, une variante d'un calque, une variante remplacée.
   const t=(cible,type,fichier="media/depots/x/f.png")=>destination({id:"20261221-213324-a9697c",famille:"taverne",type,cible,fichier});
   assert.equal(t("assets/taverne/table1.webp","remplacer").master,path.join("assets-src","Taverne","Table_1.png"));
@@ -173,3 +184,13 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
 }
 
 console.log("Dépôts de la Design Lab et PNG d'équipement : en attente, rangement, vérifications, taverne et objets — OK");
+
+// Idan accepte un dépôt malgré une alerte (2026-12-23 : un objet vert n'a pas de liseré) : --accepter <id>…, noté au registre.
+{
+  const src=require("node:fs").readFileSync(require("node:path").join(__dirname,"..","scripts","integrer-depots.js"),"utf8");
+  assert.match(src,/--accepter <id>/);
+  assert.match(src,/accepte\.has\(d\.id\)&&m/);
+  assert.match(src,/\.\.\.\(f\.accepte\?\{accepte:true\}:\{\}\)/);
+  const reg=JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname,"..","assets-src","depots-integres.json"),"utf8"));
+  assert.equal(reg.rows.filter(r=>r.accepte).length,3,"les trois PNG verts du 2026-12-23");
+}

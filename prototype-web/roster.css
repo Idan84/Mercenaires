@@ -183,7 +183,7 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 #roster-panel .rep-stars{font-size:19px}
 #roster-panel .bio .rep-stars{font-size:27px}
 #roster-panel .role img,#roster-panel .crest{flex:none}
-#roster-panel .crest{width:46px;height:46px;background:url("assets/fiche/bref/blasons.png") left center/500% 100%}
+#roster-panel .crest{width:46px;height:46px;background:url("assets/fiche/bref/blasons.webp") left center/500% 100%}
 #roster-panel .title-copy{display:block;line-height:1.04;overflow-wrap:anywhere;max-height:2.1em;overflow:hidden}
 #roster-panel .content .role{margin-left:-3px}
 #roster-panel .bio h3 span{float:right;font:600 22px "EB Garamond",Georgia,serif}

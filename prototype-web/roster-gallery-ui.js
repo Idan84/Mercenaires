@@ -65,7 +65,10 @@ function rosterEmblem(p){
     const weapon=game.referenceData.weapons?.rows?.find(w=>w.nom===held[0]?.name);
     return skill(held.length>1?"deux-armes":weapon?.prise==="2 mains"?"deux-mains":"une-main");
   }
-  return p.lineage.includes("commandement")?'<i class="crest" aria-hidden="true"></i>':skill("aptitudes");
+  // Sans motif à lui (un point fort d'un autre type : Porte-torches, Éclaireur…), pas d'emblème : le fond de la case
+  // Aptitudes n'est pas une icône (Idan, 2026-12-23 : « ça fait un gros truc parchemin » ; « mieux vaut ne rien mettre
+  // que mettre un élément qui va pas »).
+  return p.lineage.includes("commandement")?'<i class="crest" aria-hidden="true"></i>':"";
 }
 function rosterHeld(held,publicName=false){
   return held.map(i=>(publicName&&itemPublicName(i))||i.name||i.category).join(" et ")||ROSTER_MAINS_NUES;

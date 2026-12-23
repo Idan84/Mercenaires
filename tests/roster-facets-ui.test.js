@@ -127,4 +127,12 @@ assert.deepEqual(context.rosterPage(large,100).items,large.slice(144));
 assert.equal(context.rosterPage([],7).page,0);
 assert.deepEqual(context.rosterPage(large,1,3).items,[3,4,5]);
 assert.deepEqual([...evaluate("ROSTER_GROUPS.flatMap(g=>g.slice(1))")].sort(),UI.ROSTER_FACETS.map(f=>f.cle).sort());
+// La galerie (roster-gallery-ui.js, Chatty) : pas d'emblème de secours tiré du fond de la case Aptitudes (Idan,
+// 2026-12-23) ; le blason du commandement en webp.
+const galerie = fs.readFileSync(path.join(root, "prototype-web/roster-gallery-ui.js"), "utf8");
+assert.doesNotMatch(galerie, /skill\("aptitudes"\)/);
+const rosterCss = fs.readFileSync(path.join(root, "prototype-web/roster.css"), "utf8");
+assert.match(rosterCss, /\.crest\{[^}]*url\("assets\/fiche\/bref\/blasons\.webp"\)/);
+assert.ok(fs.existsSync(path.join(root, "prototype-web/assets/fiche/bref/blasons.webp")));
+
 console.log("roster-facets-ui.test.js : OK");

@@ -61,7 +61,7 @@ function renderStewardPanel(panel=$("steward-panel")){
     const old=oldStewardCopy();
     const detail=String(old.panel?.detail||"").replace("{intendance}",fmt(Number(steward.skills?.camp?.Intendance)||0));
     panel.innerHTML=`<div class="steward-card" title="${esc(detail)}">
-      <span class="steward-face">${oldStewardPortrait(steward,"compact")}</span>
+      <button type="button" class="steward-face" data-steward-talk aria-label="${esc(copy.talk)}">${oldStewardPortrait(steward,"compact")}</button>
       <div class="steward-info"><small>${esc(stewardFill(copy.steward_title,steward))}</small><strong>${esc(steward.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>
     </div>${appoint(picks())}`;
@@ -81,7 +81,7 @@ function renderStewardPanel(panel=$("steward-panel")){
     </div>`;
     return;
   }
-  panel.innerHTML=appoint(picks());
+  panel.innerHTML=(panel===$("steward-panel")?'<p class="qm-vacant">Poste vacant</p>':"")+appoint(picks());
 }
 
 // Sa réponse à la nomination, dans la boîte de dialogue des échanges : il accepte toujours (Idan, 2026-12-01).
@@ -108,6 +108,7 @@ function offerStewardship(id){
   if(!result.ok) return;
   saveGame();
   renderGame();
+  if(typeof closeQuartermaster==="function")closeQuartermaster();
   openStewardAnswer(m,result);
 }
 
@@ -120,16 +121,26 @@ function stewardTalkOptions(t){
   if(t.view==="what") return [...(recruitDialogue().keeper.groups||[]).map(g=>({key:"group",arg:g.groupe,label:g.label})),back];
   if(t.view==="stats") return [...adviceStats(t.group).map(name=>({key:"stat",arg:name,label:name})),back];
   // Cruxor n'a pas de terrain à retrouver : « Vous comptez rester encore longtemps ? ».
-  return (old?["evaluate","stay","leave"]:["evaluate","recall","leave"]).map(key=>({key,label:o[key]}));
+  if(t.view==="debts") return [...debtDialogue(game.campaign).options,back];
+  const options=(old?["evaluate","stay","leave"]:["evaluate","recall","leave"]).map(key=>({key,label:o[key]}));
+  return [{key:"debts",label:debtCopy().panel.question},...options];
 }
 function renderStewardTalk(){
   const t=game.stewardTalk,steward=currentSteward();
   if(!t||!steward) return;
   $("steward-talk-portrait").innerHTML=stewardPortrait(steward,"talk");
   $("steward-talk-name").textContent=steward.name;
+  if(t.view==="debts") t.line=debtDialogue(game.campaign).line;
   $("steward-talk-line").textContent=`« ${stewardFill(t.line,steward)} »`;
-  $("steward-talk-options").innerHTML=stewardTalkOptions(t).map(o=>
-    `<li><button type="button" data-steward-choice="${o.key}"${o.arg!=null?` data-arg="${esc(String(o.arg))}"`:""}>${esc(o.label)}</button></li>`).join("");
+  const options=stewardTalkOptions(t);
+  const pages=Math.ceil(options.length/6);
+  t.page=Math.min(t.page||0,pages-1);
+  const start=t.page*6;
+  $("steward-talk-options").innerHTML=options.slice(start,start+6).map((o,i)=>
+    `<li><button type="button" data-steward-choice="${o.key}"${o.arg!=null?` data-arg="${esc(String(o.arg))}"`:""}${o.disabled?" disabled":""} title="${esc(o.detail||o.label)}">
+     <span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${esc(o.label)}</span></button></li>`).join("");
+  $("steward-pages").innerHTML=pages>1?`<button data-steward-choice="prev" aria-label="Précédent">‹</button> ${t.page+1} / ${pages} <button data-steward-choice="next" aria-label="Suivant">›</button>`:"";
+  t.pages=pages;
 }
 function openStewardTalk(){
   const steward=currentSteward();
@@ -147,6 +158,13 @@ function stewardTalk(choice,arg){
   const t=game.stewardTalk,talk=stewardCopy().talk||{},steward=currentSteward();
   if(!t||!steward) return;
   if(choice==="leave"){ $("steward-talk-dialog").close(); return; }
+  if(choice==="prev"||choice==="next"){
+    t.page=(t.page+t.pages+(choice==="next"?1:-1))%t.pages;
+    renderStewardTalk(); return;
+  }
+  if(choice!=="repay")t.page=0;
+  if(choice==="debts")t.view="debts";
+  if(choice==="repay"&&t.view==="debts") repayDebt(arg);
   if(choice==="stay"){ t.line=variantPhrase(oldStewardCopy().talk?.stay||[],`${game.campaign.day}|${t.stayed=(t.stayed||0)+1}`); renderStewardTalk(); return; }
   // Lui retirer le poste (Idan, 2026-12-01) : toujours ; son affinité baisse ; une ligne au journal.
   if(choice==="recall"){
@@ -162,7 +180,7 @@ function stewardTalk(choice,arg){
   if(choice==="who"){ t.candidateId=Number(arg); t.view="what"; t.line=talk.ask_what; }
   if(choice==="group"){ t.group=arg; t.view="stats"; t.line=talk.ask_what; }
   if(choice==="stat") t.line=stewardEstimate(arg)||t.line;
-  if(choice==="back"){ t.view={stats:"what",what:"who",who:"main"}[t.view]||"main"; t.line=t.view==="main"?t.line:t.view==="who"?talk.ask_who:talk.ask_what; }
+  if(choice==="back"){ t.view={stats:"what",what:"who",who:"main"}[t.view]||"main"; t.line=t.view==="main"?t.greeting:t.view==="who"?talk.ask_who:talk.ask_what; }
   renderStewardTalk();
 }
 function stewardEstimate(statName){
@@ -179,6 +197,19 @@ function stewardEstimate(statName){
 }
 
 function initializeSteward(){
+  const dialog=$("steward-talk-dialog");
+  dialog.addEventListener("keydown",event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||event.repeat)return;
+    if(/^[1-6]$/.test(event.key))$("steward-talk-options").querySelectorAll("button")[Number(event.key)-1]?.click();
+    if(event.key==="ArrowLeft"||event.key==="ArrowRight")stewardTalk(event.key==="ArrowLeft"?"prev":"next");
+  });
+  let lastWheel=0;
+  dialog.addEventListener("wheel",e=>{
+    if(game.stewardTalk?.pages>1&&e.deltaY&&Date.now()-lastWheel>200){
+      lastWheel=Date.now();
+      stewardTalk(e.deltaY>0?"next":"prev");
+    }
+  });
   document.addEventListener("click",event=>{
     const offer=event.target.closest?.("[data-steward-offer]");
     if(offer){ offerStewardship(offer.dataset.stewardOffer); return; }

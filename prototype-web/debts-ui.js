@@ -1,6 +1,6 @@
 "use strict";
 
-// Les dettes (Idan, 2026-11-10), interface : à l'Intendance, un menu « Dettes » avec, pour chaque mercenaire à qui l'on
+// Les dettes (Idan, 2026-11-10), interface : à l'Intendance, la question « Quelles sont nos dettes ? » avec, pour chaque mercenaire à qui l'on
 // doit (présent ou parti ; les morts n'y sont plus), sa dette et « Rembourser » : toute sa dette, s'il y a assez d'or
 // (« individuel mais total ») ; le journal et la notification du jour. Règles : game-core/debts.js ; textes :
 // data/reference/debts-copy.json.
@@ -11,31 +11,18 @@ const debtFemale=m=>String(m?.sex||m?.profile?.sex||"").trim().toLowerCase().sta
 function debtNames(list){ return list.map(d=>d.name+" "+fmt(d.amount)).join(", "); }
 function debtTotal(c){ return debtRules()?.total(c)||0; }
 
-function debtsPanelHtml(c){
-  const rules=c?debtRules():null;
-  const list=rules?rules.list(c):[];
-  if(!list.length) return "";
-  const copy=debtCopy().panel||{},kinds=copy.kinds||{},gold=Math.max(0,Number(c.company.gold)||0);
-  const total=list.reduce((sum,e)=>sum+e.amount,0);
-  const rows=list.map(e=>{
-    const detail=[...Object.entries(kinds).filter(([key])=>e[key]>0).map(([key,label])=>label+" : "+fmt(e[key])+" PO"),
-      debtFill(copy.since,{jour:fmt(e.since)})].join(" · ");
-    const short=gold<e.amount;
-    return `<div class="debt-row" title="${esc(detail)}">
-      <span class="debt-name">${esc(e.name)}${e.present?"":` <small>(${esc(copy.left||"")})</small>`}</span>
-      <b class="debt-amount">${fmt(e.amount)} PO</b>
-      <button type="button" class="secondary debt-repay" data-debt-repay="${esc(e.id)}"${short?` disabled title="${esc(copy.short||"")}"`:""}>${esc(copy.repay||"")}</button>
-    </div>`;
-  }).join("");
-  return `<details class="steward-offer debts-menu"><summary class="talk-offer-btn">${esc(copy.title||"")} · ${fmt(total)} PO</summary>
-    <div class="steward-picks debt-rows">${rows}</div></details>`;
-}
-function renderDebtsPanel(){
-  const panel=$("debts-panel");
-  if(!panel||!game.campaign) return;
-  const open=Boolean(panel.querySelector("details")?.open);
-  panel.innerHTML=debtsPanelHtml(game.campaign);
-  if(open&&panel.querySelector("details")) panel.querySelector("details").open=true;
+
+function debtDialogue(c){
+  const rules=debtRules(),copy=debtCopy().panel||{},kinds=copy.kinds||{};
+  const list=rules.list(c);
+  const line=list.length?debtFill(copy.summary,{montant:fmt(rules.total(c))}):copy.clear;
+  const options=list.map(e=>{
+    const disabled=!rules.canRepay(c,e.id).ok;
+    const detail=[disabled?copy.short:"",...Object.entries(kinds).filter(([key])=>e[key]>0)
+      .map(([key,label])=>label+" · "+fmt(e[key])+" PO"),debtFill(copy.since,{jour:fmt(e.since)})].filter(Boolean).join(" · ");
+    return {key:"repay",arg:e.id,disabled,detail,label:copy.repay+" "+fmt(e.amount)+" PO\nà "+e.name+(e.present?"":" ("+copy.left+")")};
+  });
+  return {line,options};
 }
 
 // Le journal du matin : les salaires et l'entretien impayés, les montures relâchées.
@@ -73,13 +60,3 @@ function repayDebt(id){
   saveGame();
   renderGame();
 }
-
-function initializeDebts(){
-  document.addEventListener("click",event=>{
-    const button=event.target.closest?.("[data-debt-repay]");
-    if(!button||button.disabled) return;
-    repayDebt(button.dataset.debtRepay);
-  });
-}
-
-if(typeof document!=="undefined") initializeDebts();

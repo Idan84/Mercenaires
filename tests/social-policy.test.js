@@ -101,22 +101,24 @@ assert.deepEqual(rules.advanceTime(state,1)[0].salaries.wounded.map(w=>w.id),[a.
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const ui=new Function("game","campaignRules","fmt","esc",
-  fs.readFileSync(path.join(ROOT,"prototype-web","social-policy-ui.js"),"utf8")+"\nreturn {socialPolicyHtml};")(
+  fs.readFileSync(path.join(ROOT,"prototype-web","social-policy-ui.js"),"utf8")+"\nreturn {socialPolicyHtml,show:key=>{activeSocialRate=key;return socialPolicyHtml(game.campaign)}};")(
   {campaign:state,referenceData:reference},()=>rules,fmt,esc);
 delete company.socialPolicy;
 let html=ui.socialPolicyHtml(state);
-const sliders=h=>[...h.matchAll(/<span>([^<]*)<\/span>\s*<input type="range" min="0" max="(\d+)" step="5" value="(\d+)" data-social-rate="(\w+)">\s*<output data-social-output="\w+">(\d+) %<\/output>/g)]
-  .map(m=>[m[4],m[1],Number(m[2]),Number(m[3]),Number(m[5])]);
-assert.match(html,/<summary class="talk-offer-btn">Politique sociale<\/summary>/);
-assert.deepEqual(sliders(html),[["wounded","Blessés",100,50,50],["lumber","Bûcherons",200,100,100]]);
+const rates=h=>[...h.matchAll(/data-qm-rate="(\w+)"[^>]*><span>([^<]+)<\/span><b data-social-output="\w+">(\d+) %/g)]
+  .map(m=>[m[1],m[2],Number(m[3])]);
+assert.deepEqual(rates(html),[["wounded","Sécurité Sociale",50],["lumber","Bûcherons",100]]);
+assert.match(html,/min="0" max="100" step="5" value="50" data-social-rate="wounded"/);
+assert.match(html,/moins les liens avec le capitaine se détériorent/);
 company.camp.buildings={lumber_camp:{level:3,construction:null},miners_guild:{level:6,construction:null},pleasure_palace:{level:1,construction:null}};
 social.setRate(state,"palace",130);
-html=ui.socialPolicyHtml(state);
-assert.deepEqual(sliders(html).map(s=>[s[0],s[1],s[3]]),[["wounded","Blessés",50],["lumber","Bûcherons",100],["mine","Mineurs",100],["palace","Palais des plaisirs",130]]);
+html=ui.show("palace");
+assert.deepEqual(rates(html),[["wounded","Sécurité Sociale",50],["palace","Palais des plaisirs",130],["lumber","Bûcherons",100],["mine","Mineurs",100]]);
+assert.match(html,/min="0" max="200" step="5" value="130" data-social-rate="palace"/);
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<div class="role-panels"><div id="social-policy-panel" class="steward-panel"><\/div>/);
+assert.match(index,/id="social-policy-panel"/);
 assert.ok(index.indexOf('<script src="/core/social-policy.js">')>0&&index.indexOf('<script src="/core/social-policy.js">')<index.indexOf('<script src="/core/campaign.js">'));
 assert.match(index,/<script src="social-policy-ui\.js"><\/script>/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","quartermaster-ui.js"),"utf8"),/if\(typeof renderSocialPolicyPanel==="function"\) renderSocialPolicyPanel\(\);/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","quartermaster-ui.js"),"utf8"),/if\(stockView.window==="pay"\) renderSocialPolicyPanel\(\);/);
 
 console.log("Politique sociale : blessés à 50 % (0 à 100 %, −2 à +2 par jour), un curseur par corvée (0 à 200 %, la perte × (2 − taux)) — OK");

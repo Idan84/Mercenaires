@@ -38,7 +38,7 @@ function renderMerchantHead(visit){
   return `${renderMerchantPortrait(m)}
     <div class="merchant-name"><h2>${esc(m.name)}</h2><small>${esc(m.culture||m.people||"")}</small></div>
     ${visit.special?`<button type="button" class="talk-offer-btn merchant-talk-btn" data-merchant-talk title="${esc(m.name)} a quelque chose pour vous">Parler</button>`:""}
-    ${steward?`<span class="merchant-steward" title="${esc(steward.name)} négocie pour vous">${renderAvatar(steward,{variant:"compact",kind:"portrait"})}</span>`:""}
+    ${steward?`<span class="merchant-steward" title="${esc(steward.name)} négocie pour vous">${steward.npc?oldStewardPortrait(steward,"compact"):renderAvatar(steward,{variant:"compact",kind:"portrait"})}</span>`:""}
     <span class="merchant-gold" title="Caisse de la compagnie"><b${gold<0?' class="is-negative"':""}>${fmt(gold)}</b> PO</span>`;
 }
 
@@ -76,14 +76,15 @@ function renderMerchantBuy(visit){
 
 // Vendre : le stock de l'Intendance, par catégorie (onglets en icônes, comme à l'Intendance) ; ses armes d'abord, puis
 // le prix. On vend un exemplaire à la fois : le prix affiché est celui du prochain.
-const merchantKindOf=item=>typeof STOCK_KINDS!=="undefined"&&STOCK_KINDS.includes(item.itemType)?item.itemType:"weapon";
+const merchantKindOf=item=>item.forSale?"sale":typeof STOCK_KINDS!=="undefined"&&STOCK_KINDS.includes(item.itemType)?item.itemType:"weapon";
 function renderMerchantKinds(items){
   if(typeof STOCK_TABS==="undefined") return "";
+  const categories=items.some(i=>i.forSale)?[["sale","À vendre","coin"],...STOCK_TABS]:STOCK_TABS;
   const count=kind=>items.filter(item=>merchantKindOf(item)===kind).length;
-  if(!count(merchantView.kind)) merchantView.kind=STOCK_TABS.find(([kind])=>count(kind))?.[0]||merchantView.kind;
-  return `<div class="stock-tabs merchant-kinds" role="tablist">${STOCK_TABS.map(([kind,label,icon])=>{
+  if(!count(merchantView.kind)) merchantView.kind=categories.find(([kind])=>count(kind))?.[0]||merchantView.kind;
+  return `<div class="stock-tabs merchant-kinds" role="tablist">${categories.map(([kind,label,icon])=>{
     const active=kind===merchantView.kind,n=count(kind);
-    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" data-merchant-kind="${kind}" title="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}>${gearIcon(icon)}<small>${n}</small></button>`;
+    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" data-merchant-kind="${kind}" title="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}>${kind==="sale"?"À vendre":gearIcon(icon)}<small>${n}</small></button>`;
   }).join("")}</div>`;
 }
 function renderMerchantSell(visit){
@@ -153,7 +154,11 @@ function merchantTrade(kind,id){
 function initializeMerchantUi(){
   document.addEventListener("click",event=>{
     const tab=event.target.closest?.("[data-merchant-tab]");
-    if(tab){ merchantView.tab=tab.dataset.merchantTab; renderMerchant(); return; }
+    if(tab){
+      merchantView.tab=tab.dataset.merchantTab;
+      if(merchantView.tab==="sell"&&game.campaign.company.stock?.some(i=>i.forSale)) merchantView.kind="sale";
+      renderMerchant(); return;
+    }
     if(event.target.closest?.("[data-merchant-talk]")){ openMerchantTalk(); return; }
     if(event.target.closest?.("[data-merchant-talk-close]")){ $("merchant-talk-dialog").close(); return; }
     const special=event.target.closest?.("[data-merchant-special]");

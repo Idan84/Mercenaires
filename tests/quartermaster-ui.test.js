@@ -10,13 +10,14 @@ const js = fs.readFileSync(path.join(root, "prototype-web/quartermaster-ui.js"),
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
 const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const elements = {"quartermaster-stock":{innerHTML:""},"quartermaster-tabs":{innerHTML:""}};
+let saves=0;
 const game = {campaign:{company:{stock:[]}}};
 // Nom public selon le tier (item-titles.json), nom de base en petit (item-card-ui.js) ; jamais le tier (Idan, 2026-10-30).
 const publicName = item => ({"Tromblon|1":"Tromblon qui crache","Tromblon|3":"Tromblon damasquiné"})[item.name+"|"+item.tier] || item.name;
 const baseName = item => publicName(item) !== item.name ? item.name : "";
-const ui = new Function("game","$","esc","gearTile","gearIcon","itemPublicName","itemBaseName",
-  js + "\nreturn {stockGroups,renderQuartermaster,stockView};"
-)(game, id => elements[id], esc, (slot,item) => `<tile ${item.qualityCode}>`, kind => `<icon ${kind}>`, publicName, baseName);
+const ui = new Function("saveGame","game","$","esc","gearTile","gearIcon","itemPublicName","itemBaseName",
+  js + "\nreturn {stockGroups,renderQuartermaster,stockView,stockPages,stockKind,markStockForSale};"
+)(()=>saves++,game, id => elements[id], esc, (slot,item) => `<tile ${item.qualityCode}>`, kind => `<icon ${kind}>`, publicName, baseName);
 
 const weapon = (name, category, tier) => ({
   name, category, tier, itemType:"weapon", owner:null,
@@ -34,7 +35,7 @@ assert.deepEqual(groups[0].rows.map(r => [r.item.name, r.item.tier, r.count]),
 
 ui.renderQuartermaster();
 const list = elements["quartermaster-stock"].innerHTML;
-assert.match(list, /<section class="stock-group" data-stock-group="weapon:Armes à feu">\s*<h3>Armes à feu<\/h3>/, "catégorie en petit intitulé");
+assert.match(list, /<section class="stock-group"[^>]* data-stock-group="weapon:Armes à feu">\s*<h3>Armes à feu<\/h3>/, "catégorie en petit intitulé");
 assert.match(list, /aria-label="Tromblon qui crache × 2">\s*<tile worn><span class="stock-count">2<\/span>/, "une case, le nombre en pastille, le nom au survol");
 assert.match(list, /aria-label="Tromblon damasquiné">\s*<tile luxury>\s*<\/li>/, "seul : pas de pastille");
 assert.doesNotMatch(list, /stock-name|stock-tier|× \d+<\/span>/, "pas de nom ni de type en toutes lettres");
@@ -49,10 +50,10 @@ assert.deepEqual(ui.stockGroups(game.campaign.company.stock).map(g => [g.categor
 ui.renderQuartermaster();
 // Onglets en icônes (Idan, 2026-10-31) : le nombre dessous, le nom au survol ; un onglet vide est grisé.
 const tabs = () => elements["quartermaster-tabs"].innerHTML;
-assert.match(tabs(), /class="stock-tab active" aria-selected="true" data-stock-tab="weapon" title="Armes" aria-label="Armes : 1"><icon melee><small>1<\/small>/);
-assert.match(tabs(), /data-stock-tab="armor" title="Armures" aria-label="Armures : 5"><icon armor><small>5<\/small>/);
-assert.match(tabs(), /data-stock-tab="boots" title="Bottes" aria-label="Bottes : 0" disabled><icon boots>/);
-assert.match(tabs(), /data-stock-tab="potion" title="Potions"[^>]*><icon flask>/);
+assert.match(tabs(), /class="stock-tab active" aria-selected="true" data-stock-tab="weapon" title="Armes" aria-label="Armes : 1"><img src="assets\/intendance\/weapon.webp" alt=""><b>Armes<\/b><small>1<\/small>/);
+assert.match(tabs(), /data-stock-tab="armor" title="Armures" aria-label="Armures : 5"><img src="assets\/intendance\/armor.webp" alt=""><b>Armures<\/b><small>5<\/small>/);
+assert.match(tabs(), /data-stock-tab="boots" title="Bottes" aria-label="Bottes : 0" disabled><img src="assets\/intendance\/boots.webp"/);
+assert.match(tabs(), /data-stock-tab="potion" title="Potions"[^>]*><img src="assets\/intendance\/potion.webp"/);
 assert.doesNotMatch(elements["quartermaster-stock"].innerHTML, /Armures lourdes/, "l'onglet Armes ne montre que les armes");
 ui.stockView.tab = "armor";
 ui.renderQuartermaster();
@@ -67,7 +68,7 @@ for (const [type, category] of [["boots","Bottes"],["belt","Ceinture"],["amulet"
   game.campaign.company.stock.push({...weapon("Objet " + type, category, 1), itemType:type});
   ui.stockView.tab = type;
   ui.renderQuartermaster();
-  assert.match(tabs(), new RegExp(`data-stock-tab="${type}"[^>]*aria-label="[^"]+ : 1"><icon`));
+  assert.match(tabs(), new RegExp(`data-stock-tab="${type}"[^>]*aria-label="[^"]+ : 1"><img`));
   assert.match(elements["quartermaster-stock"].innerHTML, new RegExp(`<h3>${category}<\\/h3>`));
 }
 assert.deepEqual(ui.stockGroups(game.campaign.company.stock).map(g => g.category).slice(4),
@@ -78,6 +79,21 @@ game.campaign.company.stock = [];
 ui.renderQuartermaster();
 assert.match(elements["quartermaster-stock"].innerHTML, /Stock vide/);
 
+// La marque survit à la sauvegarde et ne prend qu'un seul exemplaire.
+const stash=game.campaign.company.stock=[{...weapon("Écu","Boucliers",2),id:7},{...weapon("Écu","Boucliers",2),id:8}];
+ui.markStockForSale("7");
+assert.deepEqual(JSON.parse(JSON.stringify(stash)).map(ui.stockKind),["sale","weapon"]);
+assert.equal(ui.stockGroups(stash.filter(i=>i.forSale))[0].rows[0].count,1);
+ui.stockView.tab="sale";ui.renderQuartermaster();
+assert.match(tabs(),/data-stock-tab="sale" title="À vendre" aria-label="À vendre : 1"/);
+ui.markStockForSale("7");
+assert.equal(stash[0].forSale,undefined);
+assert.equal(saves,2);
+assert.equal(ui.stockGroups(stash)[0].count,2);
+const many=Array.from({length:54},(_,i)=>weapon("Arme "+i,"Armes",2));
+const pages=ui.stockPages(ui.stockGroups(many));
+assert.deepEqual(pages.map(page=>page.flat(1).flatMap(g=>g.rows).length),[21,21,12]);
+for(let i=1;i<=15;i++) assert.ok(fs.existsSync(path.join(root,"prototype-web/assets/intendance/salle-"+i+".webp")));
 assert.match(html, /id="quartermaster-tabs" class="stock-tabs" role="tablist"/);
 assert.match(html, /id="quartermaster-stock"/);
 assert.doesNotMatch(html, /quartermaster-count|Les échanges d’équipement et les retours de mission viendront ici/, "pas de texte en double");

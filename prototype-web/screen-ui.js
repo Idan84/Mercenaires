@@ -60,6 +60,7 @@ function openCampScene(scene="home"){
   for(const panel of panels){
     panel.classList.toggle("hidden",panel.dataset.campScenePanel!==campScenePanelOf(target));
   }
+  if(document.body.dataset.campScene==="quartermaster"&&target!=="quartermaster"&&typeof closeQuartermaster==="function") closeQuartermaster();
   document.body.dataset.campScene=target;
   updateCampHomeIcon();
   updateHudContext();

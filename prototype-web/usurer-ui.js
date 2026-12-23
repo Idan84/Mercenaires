@@ -45,9 +45,9 @@ function usurerNews(report){
   const c=game.campaign,rules=usurerRules(),news=usurerCopy().day_news||{};
   const scene=c&&rules?rules.pending(c):null;
   if(!scene) return [];
-  if(scene.kind==="visit") return [{tone:"alert",icon:"merchant",text:news.visit,detail:news.visit_detail}];
-  if(scene.kind==="due") return [{tone:"alert",icon:"gold",text:news.due,detail:usurerFill(news.due_detail,{total:fmt(scene.owed)})}];
-  return [{tone:"alert",icon:"swords",text:news[scene.kind]}];
+  if(scene.kind==="visit") return [{tone:"alert",talk:"usurer",phase:scene.kind,icon:"merchant",text:news.visit,detail:news.visit_detail}];
+  if(scene.kind==="due") return [{tone:"alert",talk:"usurer",phase:scene.kind,icon:"gold",text:news.due,detail:usurerFill(news.due_detail,{total:fmt(scene.owed)})}];
+  return [{tone:"alert",talk:"usurer",phase:scene.kind,icon:"swords",text:news[scene.kind]}];
 }
 function logUsurer(report){
   const log=usurerCopy().log||{};
@@ -151,6 +151,7 @@ function usurerChoice(key){
     if(!result.ok) return;
     const vars={montant:fmt(result.loan.amount),jour:fmt(result.loan.dueDay),total:fmt(result.total)};
     usurerSay(usurerNote(usurerFill(copy.visit?.accepted,vars)));
+    if(typeof CampJournal!=="undefined") CampJournal.answer("usurer",usurerFill(log.borrowed,vars));
     tavernLog(usurerFill(log.borrowed,vars),"gear");
   }else if(key==="decline"){
     if(!rules.decline(c).ok) return;
@@ -170,6 +171,9 @@ function usurerChoice(key){
     if(typeof startUsurerFight==="function") startUsurerFight(kind);
     return;
   }else return;
+  if(typeof CampJournal!=="undefined") CampJournal.answer("usurer",{
+    decline:"Offre déclinée",pay:"Emprunt remboursé",refuse:"Échéance impayée"
+  }[key]);
   $("usurer-form").innerHTML="";
   usurerOptions([{key:"continue",label:copy.warning?.continue||"Continuer"}]);
   saveGame();

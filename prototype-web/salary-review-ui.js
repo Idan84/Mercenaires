@@ -12,7 +12,7 @@ const salaryFill=(text,m,vars={})=>MercenairesRecruitDialogue.fill(String(text||
 // La notification du jour (day-news-ui.js) : une ligne par demande.
 function salaryReviewNews(report){
   const news=salaryCopy().day_news||{};
-  return (report?.requests||[]).map(r=>({tone:"alert",icon:"gold",text:salaryFill(news.request,r.mercenary),
+  return (report?.requests||[]).map(r=>({tone:"alert",icon:"gold",talk:"salary:"+r.mercenary.id,text:salaryFill(news.request,r.mercenary),
     detail:salaryFill(news.detail,r.mercenary,{salaire:fmt(r.demand)}),faces:[r.mercenary]}));
 }
 
@@ -94,6 +94,7 @@ function renderSalaryTalk(){
 function salaryEnded(t,m,result){
   const scene=salaryCopy().scene||{},log=salaryCopy().log||{},raised=result.salary>result.from;
   t.lines.push({who:"note",text:salaryFill(raised?scene.outcome?.raise:scene.outcome?.kept,m,{salaire:fmt(result.salary)})});
+  if(typeof CampJournal!=="undefined") CampJournal.answer("salary:"+m.id,salaryFill(raised?log.raise:log.kept,m,{salaire:fmt(result.salary)}));
   tavernLog(salaryFill(raised?log.raise:log.kept,m,{salaire:fmt(result.salary)}),raised?"gear":"bad");
   t.mode="ended";
   t.mercenary=m;

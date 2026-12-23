@@ -171,6 +171,9 @@ function renderGame() {
   // Les postes, dans Ma Compagnie (Idan, 2026-12-01 ; school-director-ui.js).
   if (typeof renderCompanyPosts === "function") renderCompanyPosts();
   if (typeof renderMerchant === "function") renderMerchant();
+  if(!game.deliveringNews) checkMorningTalks();
+}
+function checkMorningTalks(){
   // Un déserteur repéré par la Tour de guet : la scène, avant tout le reste (desertion-ui.js).
   if (typeof checkDesertions === "function") checkDesertions();
   // Puis des mutins qui réclament leur solde (mutiny-ui.js).
@@ -635,7 +638,7 @@ const GEAR_ICONS={
   belt:'<rect x="3" y="9" width="18" height="6" rx="1.5"/><rect x="9.5" y="8" width="5" height="8" rx="1"/>',
   boots:'<path d="M8 3h5v10l6 3v4H6v-4l2-2z"/><path d="M6 17h13"/>',
   gloves:'<path d="M8 21v-5.5L5.2 11.8a1.3 1.3 0 0 1 2-1.6L9 12.4V5a1.3 1.3 0 0 1 2.6 0v5.5V3.8a1.3 1.3 0 0 1 2.6 0v6.7V5a1.3 1.3 0 0 1 2.6 0v6.5V7.4a1.3 1.3 0 0 1 2.6 0V15c0 2.6-1.4 4.6-3 6z"/><path d="M8 18h8.8"/>',
-  pants:'<path d="M6 3h12l1.5 18h-5L12 10l-2.5 11h-5z"/><path d="M6.2 6.5h11.6"/>',
+  pants:'<path d="M2 5q10 2 20 0l-1 6c-4 0-6 3-7 8h-4c-1-5-3-8-7-8z"/><path d="M2.5 8q9.5 2 19 0"/>',
   melee:'<path d="M19.5 4.5 9 15M19.5 4.5h-4M19.5 4.5v4"/><path d="m6.5 12.5 5 5M9 15l-4.5 4.5M3.5 18.5l2 2"/>',
   ranged:'<path d="M7 3c7 4 7 14 0 18"/><path d="M7 3v18M4 12h12M13 9l3 3-3 3"/>',
   shield:'<path d="M12 3 5 6v5c0 4.6 3 8.2 7 10 4-1.8 7-5.4 7-10V6z"/>',

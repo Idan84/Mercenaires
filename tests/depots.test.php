@@ -33,8 +33,10 @@ check(depot_verifier_demande($familles, 'pictos', 'assets/taverne/fond.webp', 'r
 check(depot_verifier_demande($familles, 'pictos', '../../index.php', 'remplacer') !== null, 'chemin hors du catalogue');
 check(depot_verifier_demande($familles, 'inconnue', 'assets/pictos/peuple-orc.webp', 'remplacer') !== null, 'famille inconnue');
 check(depot_verifier_demande($familles, 'pictos', 'assets/pictos/peuple-orc.webp', 'effacer') !== null, 'type inconnu');
-// Une image attendue et absente (Idan, 2026-11-18 : les pictos bois et pierre) : son chemin suit un motif de la famille.
-check(depot_verifier_demande($familles, 'pictos-camp', 'assets/hud/picto-bois.webp', 'nouvelle') === null, 'nouvelle image attendue');
+// Une image attendue et absente (Idan, 2026-11-18 : les pictos bois et pierre, arrivés depuis, 2026-12-23) : son chemin
+// suit un motif de la famille.
+check(depot_verifier_demande($familles, 'pictos-camp', 'assets/hud/picto-nouveau.webp', 'nouvelle') === null, 'nouvelle image attendue');
+check(depot_verifier_demande($familles, 'pictos-camp', 'assets/hud/picto-bois.webp', 'nouvelle') !== null, 'nouvelle : le bois existe');
 check(depot_verifier_demande($familles, 'pictos-camp', 'assets/hud/picto-or.webp', 'nouvelle') !== null, 'nouvelle : existe déjà');
 check(depot_verifier_demande($familles, 'pictos-camp', 'assets/pictos/peuple-x.webp', 'nouvelle') !== null, 'nouvelle : hors des motifs');
 check(depot_verifier_demande($familles, 'pictos-camp', 'assets/hud/../../x.webp', 'nouvelle') !== null, 'nouvelle : chemin remontant');

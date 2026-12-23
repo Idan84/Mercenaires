@@ -23,9 +23,12 @@ assert.doesNotMatch(top+js+css,/hud-blason|--bl-|BLASON_BODIES/,"plus de blason 
 assert.ok(!html.includes('<script src="blason-bodies.js"></script>'));
 assert.match(top,/<div class="hud-bar-art" aria-hidden="true"><span class="hud-bar-piece hud-bar-center"><\/span><span class="hud-bar-piece hud-bar-right"><\/span><\/div>/,
   "pas d'embout à gauche : le milieu sort de l'écran (« laisse la ligne centre aller tout au bout »)");
-// Les pictos d'Idan (or, salaires, mercenaires).
+// Les pictos (or, bois, pierre, salaires, mercenaires) ; ceux du bois et de la pierre remplacent les mots provisoires
+// (Chatty, Idan84/Mercenaires#1002, 2026-12-23).
 const pictos=[...top.matchAll(/<img class="hud-picto" src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(pictos,["assets/hud/picto-or.webp","assets/hud/picto-salaires.webp","assets/hud/picto-mercenaires.webp"]);
+assert.deepEqual(pictos,["assets/hud/picto-or.webp","assets/hud/picto-bois.webp","assets/hud/picto-pierre.webp",
+  "assets/hud/picto-salaires.webp","assets/hud/picto-mercenaires.webp"]);
+assert.doesNotMatch(top+css,/hud-resource-label/,"plus de mot à la place du picto");
 for(const p of pictos) assert.ok(fs.existsSync(path.join(WEB,p)),p);
 assert.match(top,/<button id="hud-pause-btn" type="button" aria-label="Ouvrir le menu de pause \(Échap\)" title="Menu \(Échap\)"><span class="hud-icon" data-hud-icon="menu"><\/span><\/button>/);
 assert.match(js,/  menu:'<path d="M4\.5 7h15M4\.5 12h15M4\.5 17h15"\/>',/);

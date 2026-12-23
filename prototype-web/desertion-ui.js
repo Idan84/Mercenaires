@@ -26,7 +26,7 @@ function desertionNews(report){
   const news=desertionCopy().day_news||{},company=game.campaign?.company;
   const steward=game.campaign&&typeof stewardRules==="function"?Boolean(stewardRules().personOf(game.campaign)):company?.roster.some(m=>m.id===company.intendantId);
   return [...(report?.fled||[]).map(f=>({tone:"alert",icon:"alert",text:desertionFill(news.fled,f.mercenary),detail:steward?news.fled_steward:news.fled_alone,faces:[f.mercenary]})),
-    ...(report?.spotted||[]).map(s=>({tone:"alert",icon:"alert",text:desertionFill(news.spotted,s.mercenary),detail:news.spotted_detail,faces:[s.mercenary]}))];
+    ...(report?.spotted||[]).map(s=>({tone:"alert",icon:"alert",talk:"desertion:"+s.mercenary.id,text:desertionFill(news.spotted,s.mercenary),detail:news.spotted_detail,faces:[s.mercenary]}))];
 }
 
 // Les choix de la scène ; une fois réglée : « Continuer ». Le défier (le vrai duel, Défi du capitaine, étape 3 ; Idan,
@@ -125,6 +125,7 @@ function desertionChoice(key,memberId){
     t.entry=null;
     tavernLog(desertionFill(log[key],m),"bad");
   }else return;
+  if(!t.entry&&typeof CampJournal!=="undefined") CampJournal.answer("desertion:"+m.id,desertionFill(key==="let_go"?log.let_go:log.stayed,m));
   renderDesertionScene();
   saveGame();
 }

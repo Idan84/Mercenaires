@@ -350,8 +350,8 @@ function toggleHudJournal(open=$("hud-journal").hidden){
 // du château ») : le bouton porte le nom du lieu (Intendance, Dortoir, aussi pour Mes mercenaires qui y est) ; son menu,
 // les bâtiments du château, mène à leur page.
 const HUD_CONTEXT_CHATEAU=["quartermaster","dormitory","mercenaries"];
-const inDispensary=scene=>scene==="building"&&typeof buildingPageCode!=="undefined"&&buildingPageCode==="dispensary";
-const hudContextMenuOf=scene=>(HUD_CONTEXT_CHATEAU.includes(scene)||inDispensary(scene))?"home":scene;
+const inCareBuilding=scene=>scene==="building"&&typeof buildingPageCode!=="undefined"&&["dispensary","baths"].includes(buildingPageCode);
+const hudContextMenuOf=scene=>(HUD_CONTEXT_CHATEAU.includes(scene)||inCareBuilding(scene))?"home":scene;
 function hudContextItems(scene){
   scene=hudContextMenuOf(scene);
   if(scene==="home") return typeof builtCampBuildings==="function"?builtCampBuildings():[];
@@ -378,7 +378,10 @@ function setHudContextMenu(open,anime=false){
 }
 // Le nom du lieu sur son bouton (Idan, 2026-11-26 : « indiquer, par exemple Taverne ») : celui de son picto à gauche.
 function hudContextName(scene){
-  if(inDispensary(scene)) return "Dispensaire";
+  if(inCareBuilding(scene)){
+    if(buildingPageCode==="dispensary") return "Dispensaire";
+    return document.querySelector("#building-view .bath-room")?"Sauna":"Bains chauds";
+  }
   return document.querySelector?.(`.hud-places [data-hud-scene="${typeof campScenePanelOf==="function"?campScenePanelOf(scene):scene}"] .hud-nav-label`)?.textContent||"Ce lieu";
 }
 function updateHudContext(){
@@ -582,7 +585,7 @@ function initializeScreenUi(){
     if(event.key!=="Escape"||event.repeat) return;
     if(!$("game-pause").classList.contains("hidden")){event.preventDefault();setPauseOpen(false);return;}
     if(document.querySelector("dialog[open]")) return;
-    if(currentScreen()==="camp"&&inDispensary(document.body.dataset.campScene)&&typeof dispensaryUi!=="undefined"&&dispensaryUi.back()){
+    if(currentScreen()==="camp"&&inCareBuilding(document.body.dataset.campScene)&&typeof dispensaryUi!=="undefined"&&dispensaryUi.back()){
       event.preventDefault();
       return;
     }

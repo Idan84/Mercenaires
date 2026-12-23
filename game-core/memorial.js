@@ -36,6 +36,13 @@
       return key===name?value:value.charAt(0).toUpperCase()+value.slice(1);
     });
   }
+  // L'élision après le remplissage : « de un Guerrier orc » → « d’un Guerrier orc », « que une Goule » → « qu’une
+  // Goule » (le tueur arrive avec son article, ou par son nom : « d’Ingrid »).
+  const ELIDED={de:"d’",De:"D’",que:"qu’",Que:"Qu’"};
+  function elide(text){
+    return String(text||"").replace(/(^|[^\p{L}’'])(de|De|que|Que) (?=[aeiouyàâäéèêëîïôöûùüœæAEIOUYÀÂÄÉÈÊËÎÏÔÖÛÙÜŒÆ])/gu,
+      (all,before,word)=>before+ELIDED[word]);
+  }
 
   function createMemorialRules({reference,random=Math.random}={}){
     const copy=reference?.memorial||{};
@@ -114,8 +121,8 @@
       const vars={prenom,tueur:cause.by?.name||"",un_tueur:killerWithArticle(cause.by)};
       const details=copy.details||{};
       const detail=cause.spell?fill(details.spell,{sort:cause.spell}):cause.weapon?fill(details.weapon,{arme:cause.weapon}):"";
-      const epitaph=Number.isInteger(entry?.epitaph)&&epitaphs[entry.epitaph]!==undefined?fill(epitaphs[entry.epitaph],vars,female):"";
-      return {kind,cause:fill(template,vars,female),detail,epitaph};
+      const epitaph=Number.isInteger(entry?.epitaph)&&epitaphs[entry.epitaph]!==undefined?elide(fill(epitaphs[entry.epitaph],vars,female)):"";
+      return {kind,cause:elide(fill(template,vars,female)),detail,epitaph};
     }
 
     return {entries,deaths,entryOf,record,describe,causeKind,profileOf};

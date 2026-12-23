@@ -42,36 +42,31 @@ assert.match(options, /<optgroup label="Écoles de magie"><option value="magie:E
 assert.match(options, /<optgroup label="Métiers du camp"><option value="metiers:Intendance">Intendance<\/option>/);
 // Classé par une compétence : sous le nom, sa valeur et son rang ; « non classé » à 1.
 const classement = {groupe: "armes", nom: "Arc", rangs: {7: {score: 93.4, rang: 1, sur: 21}, 8: {score: 1, rang: null, sur: 21}}};
-assert.match(UI.rosterRankLine({id: 7}, classement), /<b>Arc<\/b> 93 · 1<sup>er<\/sup> sur 21/);
-assert.match(UI.rosterRankLine({id: 8}, classement), /<b>Arc<\/b> 1 · non classé/);
+assert.match(UI.rosterRankLine({id: 7}, classement), /Arc<\/span><b>93<\/b><small>1<sup>er<\/sup> sur 21/);
+assert.match(UI.rosterRankLine({id: 8}, classement), /Arc<\/span><b>1<\/b><small>Non classé/);
 assert.equal(UI.rosterRankLine({id: 7}, null), "");
 
-// 4. La liste est dans le dortoir, à droite de son parchemin, sans bouton retour ; un clic dehors ou un second clic sur la
-// ligne la referme ; le bouton du Dortoir reste marqué.
+// 4. Le registre plein écran et son retour font partie de la scène du dortoir.
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
-const css0 = () => fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");
 const debut = html.indexOf('data-camp-scene-panel="dormitory"');
 const dortoir = html.slice(debut, html.indexOf("<!-- La Taverne", debut));
 assert.match(dortoir, /<section id="dormitory-view" class="dormitory-panel"><\/section>[\s\S]*<section id="roster-panel" class="panel roster-panel"/);
-assert.doesNotMatch(html, /data-camp-scene-panel="mercenaries"|← Dortoir/);
-assert.match(html, /<aside id="roster-facets"/);
-// Pas de barre de défilement : les flèches du kit au-dessus et au-dessous des filtres et de la liste (Idan, 2026-12-22).
-for (const id of ["roster-facets", "initial-squad"]) for (const sens of ["-1", "1"])
-  assert.match(html, new RegExp(`class="roster-fleche roster-fleche--(haut|bas)" data-roster-defile="${id}" data-sens="${sens}"`));
-assert.match(css0(), /\.roster-fleche\{[^}]*url\("assets\/kit\/fleches\/haut\.webp"\)[^}]*visibility:hidden\}/);
-assert.match(css0(), /\.roster-fleche\.is-on\{visibility:visible\}/);
-assert.match(html, /<input type="search" id="roster-search"/);
-// À droite, les outils : « Classer par », la recherche, puis les filtres (Idan, 2026-12-23).
-const outils = html.slice(html.indexOf('<div class="roster-tools">'), html.indexOf('<aside id="roster-facets"'));
-assert.ok(outils.indexOf('<label for="roster-sort">Classer par</label>') < outils.indexOf('id="roster-search"'));
-assert.ok(html.indexOf('<div class="roster-main">') < html.indexOf('<div class="roster-tools">'));
-assert.doesNotMatch(html, /class="roster-toolbar"/);
+assert.doesNotMatch(html, /data-camp-scene-panel="mercenaries"/);
+assert.match(dortoir, /class="back" data-open-camp-scene="dormitory"/);
+assert.match(dortoir, /id="roster-company-link" data-open-camp-scene="company"/);
+for(const id of ["roster-pages","roster-facets","initial-squad","roster-search","roster-order","roster-menu"])
+  assert.ok(dortoir.includes(`id="${id}"`), id);
+assert.match(html, /href="roster.css"/);
+assert.match(html, /src="roster-gallery-ui.js"/);
+assert.ok(html.indexOf('src="roster-facets-ui.js"') < html.indexOf('src="roster-gallery-ui.js"'));
+assert.ok(html.indexOf('src="roster-gallery-ui.js"') < html.indexOf('src="ui.js"'));
+const galleryCSS = fs.readFileSync(path.join(root, "prototype-web/roster.css"), "utf8");
+assert.match(galleryCSS,/data-camp-scene="mercenaries"\] #game-hud,[\s\S]*?#dormitory-view\{display:none/);
+assert.match(galleryCSS,/\.cards\{display:grid;grid-template-columns:repeat\(3,1fr\)/);
 assert.ok(html.indexOf('src="/core/roster-facets.js"') < html.indexOf('src="roster-facets-ui.js"'));
 assert.ok(html.indexOf('src="roster-facets-ui.js"') < html.indexOf('src="ui.js"'));
 const css = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");
 assert.match(css, /body\[data-screen="camp"\]\[data-camp-scene="mercenaries"\]::before\{background-image:var\(--dormitory-bg/);
-assert.match(css, /body\[data-camp-scene="mercenaries"\] \.dormitory-scene \.roster-panel\{display:flex;flex-direction:column;flex:1/);
-assert.match(css, /\.roster-panel \.roster-facets,\.roster-panel #initial-squad\{flex:1;min-height:0;overflow-y:auto/);
 assert.match(css, /:is\(\[data-camp-scene="dormitory"\],\[data-camp-scene="mercenaries"\]\) \[data-camp-scene-panel="dormitory"\]\{display:flex;align-items:center/);
 const screen = fs.readFileSync(path.join(root, "prototype-web/screen-ui.js"), "utf8");
 assert.match(screen, /const campScenePanelOf=scene=>scene==="mercenaries"\?"dormitory":scene;/);
@@ -84,4 +79,52 @@ assert.match(ui, /renderRosterWithFacets\(members\)\) return;/);
 assert.match(ui, /bindRosterFacets\(\)/);
 assert.match(ui, /if\(event\.target\.value\)\{\s*rosterSortKey=event\.target\.value;/);
 
+
+// 5. La même fonction de titre que la fiche, sur le lot déjà évalué, sans lire le style de combat.
+const vm = require("node:vm");
+const engine = require("../game-core/tag-engine.js");
+const doc = require("../data/reference/tag-workshop.json");
+const tree = engine.createTagTree(doc);
+const rules = {tree, tagTitle: ids => engine.composeTitle(doc, ids.map(id=>tree.tagPar(id)))};
+const character = {id: 42, name: "Hargra", items: [{id:1,name:"Bâton long"},{id:2,name:"Arc"}],
+  equipment:{slots:{weapon_set_1_main:1,weapon_set_1_off:1,weapon_set_2_main:2}}};
+const context = vm.createContext({
+  game:{campaign:{company:{captainId:42}},referenceData:{tagTypes:require("../data/reference/tag-types.json")}},
+  esc:global.esc, fmt:global.fmt, pictoSlug:s=>s, rosterStatus:()=>({label:"Disponible"}),
+  companyTagContext:()=>({rules}),companyTagRules:()=>rules,skillChildren:()=>[],starRules:()=>({personal:()=>null}),
+  mercenaryTagLists:list=>new Map(list.map(m=>[m,m.tags])),mercenaryTagList:c=>c.tags,
+  itemPublicName:i=>i.name,character,renderReputationStars:()=>"",renderAvatar:()=>"",isCompanyLieutenant:()=>false
+});
+const evaluate = code => vm.runInContext(code,context);
+evaluate(ui.slice(ui.indexOf("function characterTitle("),ui.indexOf("function renderEvaluation(")));
+for(const name of ["roster-facets-ui","roster-gallery-ui"])
+  evaluate(fs.readFileSync(path.join(root,"prototype-web",name+".js"),"utf8"));
+for(const ids of [[],["ecole-feu"],["ecole-feu","ecole-vie"]]){
+  character.tags=ids.map(id=>({id,name:tree.nomTag(id)}));
+  const p=evaluate("rosterFacetProfiles([character]).profiles[0]");
+  assert.deepEqual(p.title,evaluate("characterTitle(character)"));
+  assert.equal(p.sets[0].length,1,"arme à deux mains affichée une seule fois");
+  assert.deepEqual([...p.valeurs.en_main],["Bâton long","Arc"],"les deux jeux restent filtrables");
+  const card=context.rosterCard(p,null);
+  assert.match(card,/data-character-id="42"/);
+  assert.match(card,/Bâton long<\/small>/);
+  assert.match(card,/Jeu 2 · Arc/);
+  assert.doesNotMatch(card,/class="coins"|class="bond"/);
+  if(ids.length) assert.ok(card.includes(p.title.name));
+  else assert.doesNotMatch(card,/class="title-copy"/,"aucun titre inventé");
+  if(ids.length===1) assert.match(card,/ecole-feu\.webp/);
+}
+const large=Array.from({length:151},(_,i)=>i);
+// Le titre prime sur l'équipement du moment. Même dessin pour le descendant d'élite.
+for(const [id,picto] of [["674uapot","arbalete"],["rt333lv6","arbalete"],["hi6gkpzw","poudre"],["5ipfcvyl","ecole-feu"]]){
+  character.tags=[{id,name:tree.nomTag(id)}];
+  const p=evaluate("rosterFacetProfiles([character]).profiles[0]");
+  assert.ok(context.rosterEmblem(p).includes("/"+picto+".webp"),id);
+  assert.match(context.rosterCard(p,null),/Bâton long<\/small>/);
+}
+assert.deepEqual(context.rosterPage(large,1).items,large.slice(9,18));
+assert.deepEqual(context.rosterPage(large,100).items,large.slice(144));
+assert.equal(context.rosterPage([],7).page,0);
+assert.deepEqual(context.rosterPage(large,1,3).items,[3,4,5]);
+assert.deepEqual([...evaluate("ROSTER_GROUPS.flatMap(g=>g.slice(1))")].sort(),UI.ROSTER_FACETS.map(f=>f.cle).sort());
 console.log("roster-facets-ui.test.js : OK");

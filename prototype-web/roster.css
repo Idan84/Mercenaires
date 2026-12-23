@@ -1,0 +1,200 @@
+/* Galerie du dortoir, dans le gabarit 1920 × 1080 mis à l'échelle par l'interface du jeu. */
+body[data-screen="camp"][data-camp-scene="mercenaries"]{overflow:hidden}
+body[data-screen="camp"][data-camp-scene="mercenaries"] #game-hud,
+body[data-camp-scene="mercenaries"] #dormitory-view{display:none!important}
+body[data-camp-scene="mercenaries"] .dormitory-scene{animation:none;transform:none}
+body[data-camp-scene="mercenaries"] #roster-panel{
+  position:fixed;top:0;left:0;width:calc(100 * var(--vw));height:calc(100 * var(--dvh));z-index:20;
+  display:grid;place-items:center;overflow:hidden;padding:0;border:0;border-radius:0;margin:0;
+  background:radial-gradient(ellipse at 60% 48%,transparent 44%,#0a0805ae),linear-gradient(90deg,#0d090696,#100e0b42 43%,#110f0b5c),var(--dormitory-bg,url("assets/dormitory/dortoir-0.jpg")) center/cover;
+  color:#faeac9;font:500 24px/1.1 "EB Garamond",Georgia,serif
+}
+#roster-panel .rg-canvas{position:relative;width:1920px;height:1080px}
+#roster-panel button,#roster-panel input{color:inherit;font:inherit;border:0;padding:0;background:none}
+#roster-panel button{cursor:pointer}
+#roster-panel button:disabled{opacity:.42;cursor:default}
+#roster-panel button:hover:not(:disabled){filter:brightness(1.17)}
+#roster-panel :focus-visible{outline:2px solid #e6a544;outline-offset:1px}
+#roster-panel h1,#roster-panel h2,#roster-panel h3,#roster-panel p{margin:0}
+#roster-panel img{object-fit:contain;vertical-align:middle}
+#roster-panel b,#roster-panel strong{font-weight:700}
+#roster-panel em{font-style:italic}
+
+#roster-panel header{height:129px;position:relative;text-align:center;padding:17px 58px;box-shadow:0 6px 22px #090502ca;background:linear-gradient(90deg,#120705b5,#65111585,#260c089c),url("assets/fiche/competences/cuir.webp") 20% 27%/100% 365%,#761522;background-blend-mode:normal,multiply,normal}
+#roster-panel header:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:8px;background:url("assets/kit/bordures/barre.webp") center/100% 100%}
+#roster-panel h1{font:700 49px/1.25 Cinzel,Georgia,serif;letter-spacing:1.6px;color:#ffe9b5;text-shadow:0 3px 4px #160606;display:flex;justify-content:center;align-items:center;gap:26px}
+#roster-panel h1:before,#roster-panel h1:after,#roster-panel .fleur:before,#roster-panel .fleur:after{content:"";display:inline-block;width:178px;height:30px;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat;filter:drop-shadow(0 1px 2px #1a0804)}
+#roster-panel .subhead{font-size:23px;letter-spacing:.3px;color:#efcf9d}
+#roster-panel .subhead i{padding:0 16px;color:#bd9054}
+#roster-panel .back,#roster-panel .beds{position:absolute;top:31px;height:62px;display:flex;align-items:center;justify-content:center;gap:14px}
+#roster-panel .back{left:51px;min-width:215px;padding:0 34px;background:url("assets/creation/bouton-brun.webp") center/100% 100% no-repeat;font-size:26px;color:#ffdd97;font-weight:700}
+#roster-panel .beds{right:60px;font-size:25px;color:#ffe7b2;font-weight:600}
+#roster-panel .beds img{width:67px;margin-right:14px}
+
+#roster-panel .rg-deck{position:absolute;top:153px;bottom:40px;left:48px;width:1442px;display:flex;flex-direction:column}
+#roster-panel .tools{height:69px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;background:#1a110df2;box-shadow:0 3px 12px #08050199,inset 0 0 0 1px #886437,inset 0 0 0 4px #2c2319;padding:5px 10px}
+#roster-panel .stabs,#roster-panel .sorting,#roster-panel .row,#roster-panel .foot,#roster-panel .metrics,#roster-panel .fleur,#roster-panel .summary{display:flex;align-items:center}
+#roster-panel .stabs{gap:4px;min-width:0}
+#roster-panel .stabs button,#roster-panel .sorting button{padding:0 20px;height:53px;color:#ebd5b3;font-size:24px;font-weight:600;white-space:nowrap}
+#roster-panel .stabs button.sel{background:url("assets/creation/bouton-rouge.webp") center/100% 100% no-repeat;color:#fff0c1;padding:0 29px}
+#roster-panel .stabs b{color:#d9aa67;margin-left:10px;font-size:23px}
+#roster-panel .stabs button:not(.sel):hover{background:#78422446}
+#roster-panel .sorting{gap:13px;font-size:22px;color:#d4b68c;flex-shrink:0}
+#roster-panel .sorting .key{background:#362419;border:1px solid #9a6d3c;min-width:195px;display:flex;align-items:center;justify-content:space-between;gap:15px;height:46px;color:#ffe7b6;margin:0 10px 0 16px;font-size:23px;max-width:295px}
+#roster-panel .key img{width:19px}
+#roster-panel .sorting .dir{width:40px;padding:0;font:30px Georgia;color:#f0c678;font-size:0;background:url("assets/kit/fleches/bas.webp") center/26px auto no-repeat}
+
+#roster-panel .cards{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:237px;column-gap:18px;row-gap:19px}
+#roster-panel .person{position:relative;text-align:left;background:#1b2926;box-shadow:0 6px 15px #000b,0 0 0 2px #190e06;overflow:hidden;border:2px solid #ae7f42;border-radius:7px;isolation:isolate;min-width:0}
+#roster-panel .person:before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(110deg,#3b3431 12%,#253731 47%,#12231f 91%),url("assets/fiche/competences/cuir.webp") 30% center/auto 100%;background-blend-mode:multiply;z-index:-3}
+#roster-panel .person:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;box-shadow:inset 0 0 0 2px #21170d,inset 0 0 0 3px #ffd78d57,inset 0 0 17px #09060294;pointer-events:none}
+#roster-panel .person:hover{border-color:#f8cc6b;box-shadow:0 0 0 2px #ffe4a0,0 4px 16px #000c;filter:brightness(1.07)!important}
+#roster-panel .person.capt:before{background:linear-gradient(110deg,#281816,#6e1d20 58%,#340809),url("assets/fiche/competences/cuir.webp") center/auto 100%;background-blend-mode:multiply}
+#roster-panel .capt{border-color:#f5c35f}
+#roster-panel .face{display:block;position:relative;overflow:hidden;background:#181a18;flex-shrink:0}
+#roster-panel .person>.face{position:absolute;top:0;bottom:0;left:0;width:221px;z-index:-1;-webkit-mask-image:linear-gradient(to right,#000 61%,transparent 99%);mask-image:linear-gradient(to right,#000 61%,transparent 99%)}
+#roster-panel .person>.face:after{content:"";position:absolute;top:0;bottom:0;left:0;right:0;background:linear-gradient(transparent 62%,#100c0666 76%,#101110f5)}
+#roster-panel .ribbon{position:absolute;bottom:13px;left:5px;width:184px;text-align:center;height:39px;line-height:37px;font-size:22px;color:#ffefc3;font-weight:700;text-shadow:1px 1px 3px #100c06;background:linear-gradient(90deg,#05120744,#205037 40%,#1e5236dd 58%,transparent);border-image:linear-gradient(90deg,transparent,#dfb45e,transparent) 1;border-width:1px 0;border-style:solid;padding:0 3px}
+#roster-panel .ribbon.gold{background:linear-gradient(90deg,#4722005c,#86471b 40%,#753c13e8,transparent)}
+#roster-panel .ribbon.red{background:linear-gradient(90deg,#540c0654,#8b211d 40%,#661816ef,transparent)}
+#roster-panel .ribbon.blue{background:linear-gradient(90deg,#09152747,#304966 40%,#263d55cf,transparent)}
+#roster-panel .ribbon.mission{background:linear-gradient(90deg,#17130666,#795d1f 40%,#67511ae6,transparent)}
+#roster-panel .content{position:absolute;left:189px;right:17px;display:flex;flex-direction:column;justify-content:space-between;top:23px;bottom:19px}
+#roster-panel .name{font-size:30px;line-height:1.04;color:#ffe7b2;letter-spacing:-.4px;display:block;font-weight:700;text-shadow:0 2px 3px #020805;white-space:nowrap}
+#roster-panel .culture{font:italic 500 21px/1.2 "EB Garamond",Georgia,serif;color:#d6c6a9;display:block;margin-top:3px}
+#roster-panel .role{display:flex;align-items:center;gap:11px;font-size:23px;color:#fff0d4;font-weight:600}
+#roster-panel .role img{width:46px;height:46px;filter:drop-shadow(1px 2px 2px #130b04)}
+#roster-panel .role small{font-weight:500;display:block;color:#cfba95;line-height:1.1;font-size:20px;margin-top:5px}
+#roster-panel .metrics{border-top:1px solid #dbb57347;padding-top:12px;justify-content:space-between;font-weight:600;font-size:22px}
+#roster-panel .coins img{margin-right:5px;width:26px}
+#roster-panel .bond{display:inline-flex;align-items:center;font-size:21px;color:#f4dfbf;gap:0}
+#roster-panel .bond img{width:22px;margin-right:4px}
+#roster-panel .bond small{font-size:17px;color:#c7b594}
+
+#roster-panel .foot{justify-content:center;position:relative;gap:17px;text-shadow:1px 2px 3px black;padding-top:12px;flex:0 0 66px;background:linear-gradient(90deg,transparent,#0b0602a8,transparent);margin-top:auto}
+#roster-panel .foot .count{position:absolute;left:0;font-size:22px;color:#ffedc8;max-width:440px}
+#roster-panel .foot button{height:46px;width:47px;font-size:25px;font-weight:600;color:#f8e6bf;margin:0 7px}
+#roster-panel .foot .sel{background:none;color:#f5ce84;border-bottom:2px solid #d5ab60;width:38px}
+#roster-panel .foot img{height:30px}
+#roster-panel .foot .hint{position:absolute;right:0;font-size:21px;color:#f3dec1;font-style:normal}
+#roster-panel .pin{position:absolute;top:0;left:16px;background:#7a1d1d;color:#ffe4a2;box-shadow:0 1px 4px #070403;padding:1px 7px 7px;font-size:25px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);font-family:"DejaVu Sans"}
+
+#roster-panel aside{position:absolute;right:47px;width:356px;top:153px;height:886px;background:url("assets/fiche/magie/folio.webp") center/100% 100%;color:#351e14;box-shadow:0 7px 26px #090502d9,inset 0 0 25px #6335098a;border-radius:7px;padding:29px 35px}
+#roster-panel aside h2,#roster-panel .fleur{font:700 32px Cinzel,Georgia,serif;color:#722520;text-align:center;justify-content:center;gap:12px}
+#roster-panel .fleur:before,#roster-panel .fleur:after{width:62px;height:23px;filter:none}
+#roster-panel .search{display:flex;align-items:center;border:1px solid #9b723d;background:#fdf1d277;box-shadow:inset 0 1px 6px #55240b46;height:47px;margin:12px 0 12px;padding:0 10px;gap:10px;color:#4d2a15}
+#roster-panel .search input{width:240px;font-size:22px;outline:0;padding-left:9px;padding:0 4px;flex:1;min-width:0}
+#roster-panel .search input::placeholder{color:#755339}
+#roster-panel .search svg{height:23px;width:23px}
+#roster-panel .group{margin:17px 0 3px;color:#7a261b;font:700 17px/1.25 Cinzel,Georgia,serif;letter-spacing:1px;display:flex;align-items:center;gap:9px;margin-top:13px;font-size:18px}
+#roster-panel .group:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#855623a8,#85562320)}
+#roster-panel .facet{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;font-weight:600;line-height:1;text-align:left;border-bottom:1px solid #82552b30;height:35px;font-size:22px}
+#roster-panel .facet:hover,#roster-panel .choice:hover{color:#921f15;background:#985c3120;filter:none!important}
+#roster-panel .facet span{margin-left:auto;background:#752423;color:#ffdc91;font-weight:bold;font-size:18px;padding:3px 7px;border-radius:4px}
+#roster-panel .facet i{font:25px Georgia;color:#845921;margin-right:4px}
+#roster-panel .back img{height:27px;margin-right:12px}
+#roster-panel .stabs .chip,#roster-panel .chip{background:#622224;color:#ffe2ab;border:1px solid #aa7f4e;padding:5px 16px;height:43px;max-width:254px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#roster-panel .stabs strong{margin:0 12px;white-space:nowrap}
+#roster-panel .stabs .reset{font-size:21px;text-decoration:underline}
+#roster-panel .tofilters{color:#723319;margin:8px 0 16px;font-weight:600}
+#roster-panel .f-title{font:700 28px Cinzel,Georgia,serif;color:#76241c;border-bottom:1px solid #9c6838;margin:6px 0;line-height:1.25}
+#roster-panel .note{font:italic 500 21px "EB Garamond",Georgia,serif;margin-bottom:16px}
+#roster-panel .choice{display:flex;align-items:center;width:100%;padding:0 6px;gap:12px;border-bottom:1px solid #9751254d;font-size:23px;text-align:left;height:50px}
+#roster-panel .choice img{width:37px;height:40px;margin-right:11px}
+#roster-panel .choice span{white-space:nowrap;min-width:0}
+#roster-panel .choice i{width:20px;height:20px;flex-shrink:0;border:1px solid #754422;text-align:center;line-height:18px;font-size:18px;font-style:normal;margin-right:10px}
+#roster-panel .choice b{margin-left:auto;color:#7a4125}
+#roster-panel .choice.on{background:#6e231d;color:#fff4d6;box-shadow:inset 0 0 15px #271006ab;border:1px ridge #ac7735}
+#roster-panel .choice.on b,#roster-panel .choice.on i{color:#ffdc91;border-color:currentColor}
+#roster-panel .summary{justify-content:center;gap:28px;font-size:25px}
+#roster-panel .summary button{font:40px Georgia;margin:0 25px;font-family:"EB Garamond",Georgia,serif;font-size:32px}
+#roster-panel .apply{position:absolute;left:0;width:100%;text-align:center;bottom:27px}
+#roster-panel .action,#roster-panel .foot .action{background:url("assets/creation/bouton-brun.webp") center/100% 100% no-repeat;width:288px;height:57px;color:#ffe0a2;font-size:24px;font-weight:600;text-align:center}
+#roster-panel .rank{display:flex;align-items:center;gap:10px;font-weight:600;line-height:1;border-top:1px solid #e8c68a52;padding-top:6px;font-size:23px;color:#f1d49f;white-space:nowrap}
+#roster-panel .rank b{font-size:32px;color:#fff3cb;margin-left:12px;flex-shrink:0}
+#roster-panel .rank small{margin-left:auto;color:#e3cda9;font-size:20px;font-style:italic;white-space:nowrap;padding-left:6px}
+
+#roster-panel .duo{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#roster-panel .bio{height:749px;min-width:0;border:4px ridge #bf9559;background:#efe2c7 url("assets/fiche/magie/folio.webp") center/100% 100%;position:relative;box-shadow:0 5px 18px #090706;color:#321b11;border-radius:8px;overflow:hidden}
+#roster-panel .bioface{background:linear-gradient(90deg,#0d1414,#16312d,#0e2421),url("assets/fiche/competences/cuir.webp") center/auto 100%;background-blend-mode:multiply;position:relative;height:260px;display:flex;align-items:center;color:#fff0cd;border-bottom:5px ridge #b58b51}
+#roster-panel .bioface .face{width:266px;height:100%;-webkit-mask-image:linear-gradient(90deg,black 68%,transparent);mask-image:linear-gradient(90deg,black 68%,transparent)}
+#roster-panel .bioface .ribbon{width:224px;bottom:12px}
+#roster-panel .biotext{margin-left:-10px;flex:1;padding-right:42px;z-index:1;min-width:0}
+#roster-panel .biotext h2{color:#ffe0a6;font-size:40px}
+#roster-panel .biotext i{color:#dac3a1;font-size:24px}
+#roster-panel .biotext .role{margin:12px 0;font-size:24px}
+#roster-panel .sheet{margin:14px 43px}
+#roster-panel .study,#roster-panel .row{height:48px;display:flex;align-items:center;justify-content:space-between;font-size:26px;border-bottom:1px solid #71431050}
+#roster-panel .sheet .rank{color:#732219;font-size:31px;flex:1;gap:17px;border:none;padding:0}
+#roster-panel .study{height:68px;gap:12px}
+#roster-panel .study img{width:56px;height:64px;margin-right:12px}
+#roster-panel .sheet .rank b{color:#721613;font-size:43px}
+#roster-panel .sheet .rank small{color:#5d3b20;font-size:24px}
+#roster-panel .row b{color:#5f2419;max-width:66%;margin-left:12px}
+#roster-panel .row img{height:45px;width:45px;margin-right:13px}
+#roster-panel .sheet h3{margin:13px 0 3px;color:#742516;font:700 23px Cinzel,Georgia,serif}
+#roster-panel .bio .action{position:absolute;bottom:22px;left:50%;transform:translateX(-50%)}
+
+#roster-panel dialog{background:#f6e8cd url("assets/fiche/magie/folio.webp") center/100% 100%;width:1080px;padding:50px 74px 63px;color:#341e11;border:4px ridge #b28c54;box-shadow:0 12px 25px #0e0804;zoom:1;max-width:none;max-height:none;overflow:hidden;font:500 24px/1.1 "EB Garamond",Georgia,serif}
+#roster-panel dialog .fleur{font-size:40px}
+#roster-panel .x{position:absolute;right:26px;top:16px;font-size:44px;color:#77251b}
+#roster-panel .cols{display:grid;gap:26px;grid-template-columns:1fr 1fr;margin-top:24px}
+#roster-panel .cols button{display:block;width:100%;text-align:left;border-bottom:1px solid #854e253d;padding:5px 8px;font-size:23px;height:44px;line-height:1.04}
+#roster-panel .cols button.on,#roster-panel .cols button:hover{background:#6b221a;color:#ffdea4}
+#roster-panel .taglist{display:flex;flex-wrap:wrap;gap:8px;margin-top:35px}
+#roster-panel .noresult{margin:120px auto;text-align:center;font-size:32px;color:#ffecc6;text-shadow:1px 2px 6px #000}
+#roster-panel .noresult button{display:block;margin:20px auto}
+#roster-panel .back,#roster-panel .beds,#roster-panel .role,#roster-panel .stabs,#roster-panel .sorting,#roster-panel .rank,#roster-panel .study,#roster-panel .choice,#roster-panel .search,#roster-panel .summary,#roster-panel .fleur,#roster-panel h1,#roster-panel .foot{gap:0}
+#roster-panel .fleur:before,#roster-panel h1:before{margin-right:14px}
+#roster-panel .fleur:after,#roster-panel h1:after{margin-left:14px}
+#roster-panel .sorting .key img{margin-left:15px}
+#roster-panel .role>span{margin-left:11px;min-width:0;flex:1;margin-right:0}
+#roster-panel .person:before,#roster-panel .person.capt:before,#roster-panel .bioface{background-size:cover,auto 260%;background-position:center,50% 20%}
+#roster-panel .coins{white-space:nowrap}
+#roster-panel .chip{margin-right:6px}
+#roster-panel .cols button img{width:31px;height:31px;margin-right:11px}
+#roster-panel .solo{width:720px;margin:auto}
+#roster-panel .stabs .chip{flex-shrink:1;display:inline-block;max-width:211px}
+#roster-panel .biotext .metrics{font-size:25px}
+#roster-panel .biotext .coins img{width:32px}
+#roster-panel .biotext .bond{font-size:24px}
+#roster-panel .sheet .row{font-size:25px}
+#roster-panel .sheet .row b{font-size:23px}
+#roster-panel .hint .action{height:51px;width:300px;font-size:23px;margin-right:0}
+#roster-panel .pick{position:absolute;top:10px;right:9px;width:29px;height:29px;font:700 22px/25px "DejaVu Sans";text-align:center;border:2px solid #d5af6a;background:#20150f;color:#fbeac2;z-index:5}
+#roster-panel .person.marked{border-color:#f7d15a;box-shadow:0 0 0 3px #ffd783}
+#roster-panel .marked .pick{background:#88221b}
+#roster-panel .cancel{min-width:132px;font:600 24px "EB Garamond",Georgia,serif!important}
+#roster-panel .rank>span{min-width:0;white-space:normal;line-height:1;overflow-wrap:anywhere}
+#roster-panel .cards .rank{height:45px}
+#roster-panel .stabs .sel{white-space:nowrap}
+#roster-panel .foot .action{display:block}
+#roster-panel .stabs button{padding-left:18px;padding-right:18px}
+#roster-panel .hint .action:hover{color:white}
+#roster-panel .cards .rank>span{display:block;max-width:118px;overflow-wrap:normal;line-height:1}
+#roster-panel .cards .rank small{font-size:19px}
+#roster-panel .cards .rank b{font-size:31px}
+#roster-panel .person .content .role{font-size:23px}
+#roster-panel .metrics .bond,#roster-panel .coins{font-size:21px}
+
+#roster-panel .face .avatar-frame{margin:0;width:100%;height:100%;border:0;border-radius:0}
+#roster-panel .avatar-frame img{display:block;width:100%;height:100%;object-fit:cover}
+#roster-panel .avatar-frame img[hidden]{display:none}
+#roster-panel .rep-stars{font-size:19px}
+#roster-panel .bio .rep-stars{font-size:27px}
+#roster-panel .role img,#roster-panel .crest{flex:none}
+#roster-panel .crest{width:46px;height:46px;background:url("assets/fiche/bref/blasons.png") left center/500% 100%}
+#roster-panel .title-copy{display:block;line-height:1.04;overflow-wrap:anywhere;max-height:2.1em;overflow:hidden}
+#roster-panel .content .role{margin-left:-3px}
+#roster-panel .bio h3 span{float:right;font:600 22px "EB Garamond",Georgia,serif}
+#roster-panel .bio h3 img{height:22px;margin:0 6px}
+#roster-panel .role small,#roster-panel .culture,#roster-panel .name,#roster-panel .ribbon,
+#roster-panel .row b,#roster-panel .biotext h2,#roster-panel .key span,#roster-panel .f-title,
+#roster-panel .choice span,#roster-company-link,#roster-panel .count{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roster-company-link{max-width:820px}
+#roster-panel #initial-squad{height:749px;display:grid;align-content:start}
+#roster-panel .stabs button:disabled{opacity:.6}
+#roster-panel .sorting .dir.asc{transform:rotate(180deg)}
+#roster-panel dialog::backdrop{background:#090604ad}
+#roster-panel .cols>div:first-child{border-right:1px solid #85562366;padding-right:24px}
+#roster-panel .taglist .chip{max-width:100%}

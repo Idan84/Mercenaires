@@ -218,10 +218,10 @@ function renderMercenaryRoster() {
   const occupied=game.campaign?campaignRules().dormitoryUsed(game.campaign):squad.length;
   const capacity=company?.camp?.dormitoryCapacity;
   const count=$("initial-count");
-  count.innerHTML=`<span class="roster-count-number">${squad.length} mercenaire${squad.length!==1?"s":""}</span><span class="roster-count-capacity">Dortoir : ${dormitoryPlacesText(occupied)} / ${Number.isFinite(capacity)?capacity:"—"}</span>`;
+  count.innerHTML=`<span class="subhead">${squad.length} mercenaire${squad.length!==1?"s":""}${captain?"<i>◆</i>1 capitaine":""}</span><span class="beds"><img src="assets/hud/pictos-bas/dortoir.webp" alt="">Dortoir : ${dormitoryPlacesText(occupied)} / ${Number.isFinite(capacity)?capacity:"—"}</span>`;
   count.title="Places occupées au dortoir : un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi ; le capitaine n’en prend pas.";
   const link=$("roster-company-link");
-  if(link) link.textContent=typeof companyPhrase==="function"?companyPhrase():(company?.name||"la compagnie");
+  if(link) link.textContent=company?.name||"Ma compagnie";
   $("roster-sort").value=rosterSortKey;
   const direction=$("roster-sort-direction");
   direction.textContent=rosterSortDescending?"↓":"↑";
@@ -959,8 +959,8 @@ function evaluationContext(c){
 // titre composé de ses tags (tagTitle) ; sans tags (pas d'intendant) : pas de titre (Idan, 2026-11-29 : « Le titre doit être
 // le même partout. Donc le titre court se met partout », puis « pas de titre ; y'a pas beaucoup de cas où il n'y a pas
 // d'intendant »). {name, lines}, ou null.
-function characterTitle(c){
-  const tags=typeof mercenaryTagList==="function"?mercenaryTagList(c):[];
+// Le registre a déjà évalué les points forts de chaque membre en une passe.
+function characterTitle(c,tags=typeof mercenaryTagList==="function"?mercenaryTagList(c):[]){
   if(tags.length===1) return {name:tags[0].name,lines:tags[0].note?[tags[0].note]:[],tag:tags[0]};
   // Plusieurs tags : le titre composé (Idan, 2026-11-24 : « Construis la nouvelle structure multi tags pour les titres »),
   // les notes de ses tags en infobulle.
@@ -2000,11 +2000,13 @@ async function init() {
     $("roster-sort").addEventListener("change",event=>{
       if(event.target.value){
         rosterSortKey=event.target.value;
+        if(typeof rosterResetPage==="function") rosterResetPage();
         renderMercenaryRoster();
       }
     });
     $("roster-sort-direction").addEventListener("click",()=>{
       rosterSortDescending=!rosterSortDescending;
+      if(typeof rosterResetPage==="function") rosterResetPage();
       renderMercenaryRoster();
     });
     if(typeof bindRosterFacets==="function") bindRosterFacets();

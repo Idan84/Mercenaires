@@ -61,6 +61,7 @@ function openCampScene(scene="home"){
     panel.classList.toggle("hidden",panel.dataset.campScenePanel!==campScenePanelOf(target));
   }
   document.body.dataset.campScene=target;
+  if(target==="mercenaries"&&typeof renderMercenaryRoster==="function") renderMercenaryRoster();
   updateCampHomeIcon();
   updateHudContext();
   if(typeof refreshMusic==="function") refreshMusic();
@@ -566,6 +567,11 @@ function initializeScreenUi(){
     if(event.key!=="Escape"||event.repeat) return;
     if(!$("game-pause").classList.contains("hidden")){event.preventDefault();setPauseOpen(false);return;}
     if(document.querySelector("dialog[open]")) return;
+    if(currentScreen()==="camp"&&document.body.dataset.campScene==="mercenaries"){
+      event.preventDefault();
+      if(typeof rosterBack!=="function"||!rosterBack()) openCampScene("dormitory");
+      return;
+    }
     if(game.campaign&&["camp","mission"].includes(currentScreen())){event.preventDefault();setPauseOpen(true);}
   });
   $("game-panel").addEventListener("click",event=>{

@@ -315,6 +315,10 @@ l'itinérant du jour quand il en passe un. Il aura son avatar ; ses initiales en
   prononce pas dans 20 %** et **a raison dans 20 %**. Six répliques par cas (hausse, baisse, ni oui ni non), validées
   par Idan.
 - **Les corvées** des bûcherons et des mineurs comptent au cours du jour dans le livre de comptes (doc 11).
+- **L'écran** : la colonne des marchands, à gauche (Serge, puis l'itinérant du jour, qui a la main quand il passe) ;
+  chez Serge, les onglets **Acheter**, **Vendre** et **Bois et pierre** : pour chacun, le cours à l'unité et sa
+  variation du jour, la réserve de la compagnie, le nombre de lots de 100, « Acheter » et « Vendre » au prix d'un lot,
+  et son avis du jour. Le bouton Marchand de la barre du bas n'est plus jamais grisé.
 
 ## 14 — Étapes suivantes
 

@@ -19,11 +19,13 @@ game.merchantRules = {visitOf:() => visit};
 // Les onglets de catégorie de l'Intendance (quartermaster-ui.js), réutilisés pour la vente.
 const STOCK_KINDS = ["weapon","armor","potion"];
 const STOCK_TABS = [["weapon","Armes","melee"],["armor","Armures","armor"],["potion","Potions","flask"]];
+// Le marchand du village (Idan, 2026-12-23) : campaignRules().villageMarket, branché plus bas.
+const campaignStub = {companyRenown:() => ({total:400}), villageMarket:null};
 const ui = new Function("game","$","esc","fmt","gearTile","gearIcon","renderAvatar","itemPublicName","tavernLog","saveGame","renderGame",
   "campaignRules","affinityRules","MercenairesMerchants","STOCK_KINDS","STOCK_TABS",
   js + "\nreturn {renderMerchant,renderMerchantSell,merchantView,logMerchantMorning,openMerchantTalk};")(
   game, node, esc, String, (slot, it) => `<tile ${it.id}>`, icon => `<icon ${icon}>`, m => `<avatar ${m.name}>`, it => it.name, () => {}, () => {}, () => {},
-  () => ({companyRenown:() => ({total:400})}), () => null, {}, STOCK_KINDS, STOCK_TABS);
+  () => campaignStub, () => null, {}, STOCK_KINDS, STOCK_TABS);
 
 // Pas de marchand : le Marchand de la barre du bas est grisé (Idan, 2026-11-14).
 ui.renderMerchant();
@@ -95,7 +97,7 @@ ui.openMerchantTalk();
 assert.match(node("merchant-talk-options").innerHTML, /data-merchant-special disabled title="Pas assez d’or">[\s\S]*data-merchant-talk-close autofocus>/);
 
 assert.match(html, /<dialog id="merchant-talk-dialog" class="talk-dialog merchant-talk"/);
-assert.match(html, /<div id="merchant-head" class="merchant-head"><\/div>/);
+assert.match(html, /<nav id="merchant-list" class="merchant-list" aria-label="Marchands"><\/nav>\s*<div class="merchant-main">\s*<div id="merchant-head" class="merchant-head"><\/div>/);
 assert.match(html, /<div id="merchant-tabs" class="merchant-tabs" role="tablist"/);
 
 // Une seule des deux lances est réservée au marchand.
@@ -105,4 +107,43 @@ const sale=ui.renderMerchantSell({buyback:()=>({price:10})});
 assert.match(sale,/data-merchant-kind="sale"/);
 assert.match(sale,/data-merchant-sell="s1"/);
 assert.doesNotMatch(sale,/data-merchant-sell="s2"/);
-console.log("Écran du marchand : portrait, onglets Acheter / Vendre, cases et prix, ses armes d'abord, rien que pour toi — OK");
+// Le marchand du village (Idan, 2026-12-23 ; doc 18 §13) : Serge, toujours là, dans la colonne avec l'itinérant ; ses
+// onglets Acheter, Vendre et Bois et pierre (le cours à l'unité, sa variation, la réserve, les lots, son avis).
+game.campaign.company.gold = 800;
+Object.assign(game.campaign.company, {wood:250, stone:50});
+const serge = {merchant:{id:"village", name:"Serge Quivantou", portrait:"assets/marchands/serge-quivantou.webp"},
+  offers:[{id:0, item:item("v0","Dague",1), price:54}], buyback:() => ({price:6}),
+  resources:{wood:{price:1.2, change:0.053, lot:100, buy:120, sell:114, opinion:{says:"up", text:"Ça sent la hausse, Capitaine. Je le sens dans mon genou."}},
+    stone:{price:2, change:0, lot:100, buy:200, sell:190, opinion:{says:"none", text:"J'dirais ni oui, ni non. Plutôt le contraire."}}}};
+campaignStub.villageMarket = {visitOf:() => serge};
+visit = null;
+ui.merchantView.tab = "buy"; ui.merchantView.who = null;
+ui.renderMerchant();
+assert.equal(node("hud-merchant-btn").disabled, false, "Serge est toujours là");
+assert.equal(node("hud-merchant-btn").title, "Marchand : Serge Quivantou");
+assert.match(node("merchant-list").innerHTML, /data-merchant-who="village" aria-pressed="true">[\s\S]*<img src="assets\/marchands\/serge-quivantou\.webp" alt="">[\s\S]*<b>Serge Quivantou<\/b><small>Marchand du village<\/small>/);
+assert.doesNotMatch(node("merchant-list").innerHTML, /itinerant/, "sans itinérant, Serge seul");
+assert.match(node("merchant-head").innerHTML, /<h2>Serge Quivantou<\/h2><small>Marchand du village<\/small>/);
+assert.match(node("merchant-tabs").innerHTML, /data-merchant-tab="goods">Bois et pierre<\/button>/);
+ui.merchantView.tab = "goods";
+ui.renderMerchant();
+content = node("merchant-content").innerHTML;
+assert.match(content, /<img src="assets\/hud\/picto-bois\.webp" alt=""><h3>Bois<\/h3>\s*<span class="village-course"><b>1,20<\/b> PO l’unité<\/span><span class="village-change village-change--up">\+5,3 %<\/span>/);
+assert.match(content, /En réserve <b>250<\/b>/);
+assert.match(content, /data-village-buy="wood">Acheter · 120 PO<\/button>/);
+assert.match(content, /data-village-sell="wood">Vendre · 114 PO<\/button>/);
+assert.match(content, /data-village-sell="stone" disabled title="Il faut 100 unités">/, "50 pierres : pas un lot");
+assert.match(content, /<blockquote class="village-opinion">« Ça sent la hausse, Capitaine\. Je le sens dans mon genou\. »<\/blockquote>/);
+assert.doesNotMatch(content.split('aria-label="Pierre"')[1], /village-change/, "sans variation le premier jour");
+// Un itinérant passe : il rejoint la colonne ; il a la main ; Bois et pierre reste chez Serge.
+visit = {merchant:{id:"thorval-poudredefeu", name:"Thorval Poudredefeu", culture:"Nains du chaos", portrait:null}, offers:[], buyback:() => ({price:1})};
+ui.merchantView.who = null;
+ui.renderMerchant();
+assert.equal(node("hud-merchant-btn").title, "Marchands : Serge Quivantou, Thorval Poudredefeu");
+assert.match(node("merchant-list").innerHTML, /data-merchant-who="itinerant" aria-pressed="true">[\s\S]*<b>Thorval Poudredefeu<\/b><small>Nains du chaos<\/small>/);
+assert.doesNotMatch(node("merchant-tabs").innerHTML, /goods/);
+assert.equal(ui.merchantView.tab, "buy");
+ui.merchantView.who = "village";
+ui.renderMerchant();
+assert.match(node("merchant-head").innerHTML, /Serge Quivantou/);
+console.log("Écran du marchand : portrait, onglets Acheter / Vendre, cases et prix, ses armes d'abord, rien que pour toi, Serge et son bois — OK");

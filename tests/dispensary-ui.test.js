@@ -30,7 +30,7 @@ const context=vm.createContext({
   mercenaryTagLists:()=>new Map(),renderAvatar:()=>"",characterTitle:()=>({name:"Oracle"}),
   showCharacter:m=>opened.push(m.id),ficheDiscuter:m=>talks.push(m.id)
 });
-for(const f of ["camp-buildings-ui.js","dispensary-ui.js"])
+for(const f of ["camp-buildings-ui.js","dispensary-ui.js","baths-ui.js"])
   vm.runInContext(fs.readFileSync(path.join(web,f),"utf8"),context);
 const ui=vm.runInContext("dispensaryUi",context);
 context.initializeCampBuildingsUi();
@@ -104,3 +104,98 @@ assert.match(box.innerHTML,/data-medic-recall/);
 assert.match(box.innerHTML,/data-camp-build="dispensary" disabled/);
 assert.match(box.innerHTML,/pas assez d’or/);
 console.log("Dispensaire : cinq fonds, convalescence, pagination, discussions et nominations OK");
+
+// Les bains partagent le registre mais n'affichent que les fatigués.
+const defs=require("../data/reference/camp-buildings.json").rows;
+const sauna="baths_sauna";
+const levels={baths:3,[sauna]:0};
+const row=code=>defs.find(x=>x.code===code);
+const day={entries:[]};
+let construction=null;
+context.updateHudContext=()=>{};
+context.recoveryLabel=m=>"Fatigué · "+m.recovery.daysLeft+" j";
+company.gold=50000;
+Object.assign(rules,{
+  campBuildingRow:row,buildingLevel:(_,code)=>levels[code],
+  buildingWork:(_,code)=>code===sauna?construction:null,
+  nextBuildingLevel:(_,code)=>{
+    const def=row(code),next=levels[code]+1;
+    return next>def.niveaux?null:{level:next,gold:def.prix_base*next**2,days:def.jours_base*next,
+      locked:!!def.requiert&&next>levels[def.requiert]};
+  },
+  campBuildingEffects:()=>({fatigueRelief:levels.baths,manaBonus:5*levels.baths}),
+  buildingPlaces:()=>1+Math.floor(levels[sauna]/2),schoolDayOf:()=>day,
+  trainingRooms:()=>[{building:"baths",code:sauna,label:"Le Sauna"}],captainTraining:()=>sauna
+});
+const fill=n=>{
+  company.roster=Array.from({length:n},(_,i)=>({id:i+1,name:"Merc "+i,recovery:{kind:"fatigued",daysLeft:n-i}}));
+  company.roster.push({id:900,recovery:{kind:"wounded",daysLeft:1}},{id:901});
+  context.openBuildingPage("baths");
+};
+for(let i=1;i<=5;i++){
+  levels.baths=i;
+  for(let j=0;j<=5;j++){
+    levels[sauna]=j;
+    fill(0);
+    assert.ok(box.innerHTML.includes("baths-"+i+".webp"));
+    assert.equal(box.innerHTML.includes('data-disp="sauna"'),j>0);
+    assert.match(box.innerHTML,/Aucun mercenaire fatigué/);
+    if(!j){
+      assert.doesNotMatch(box.innerHTML,/door-|bath-hit/);
+      assert.match(box.innerHTML,/data-camp-build="baths_sauna"/);
+      continue;
+    }
+    assert.ok(box.innerHTML.includes("door-"+j+".png"));
+    click({disp:"sauna"});
+    assert.match(box.innerHTML,/is-entering/);
+    assert.match(box.innerHTML,/sauna.webp/);
+    assert.match(box.innerHTML,/Réserve de mana/);
+    assert.match(box.innerHTML,/data-captain-training/);
+    assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
+    context.renderBuildingPage();
+    assert.doesNotMatch(box.innerHTML,/is-entering/);
+    assert.ok(ui.back());
+    assert.match(box.innerHTML,/bath-hit/);
+  }
+  for(const file of ["baths-"+i+".webp","door-"+i+".png","sauna.webp"])
+    assert.ok(fs.existsSync(path.join(web,"assets/baths",file)));
+}
+levels[sauna]=0;
+construction={level:1,endDay:3};
+fill(0);
+assert.match(box.innerHTML,/Sauna en construction/);
+assert.doesNotMatch(box.innerHTML,/door-|bath-hit/);
+construction=null;
+levels[sauna]=3;
+for(const n of [1,19,20,21,40,41,100]){
+  fill(n);
+  click({disp:"rest"});
+  assert.match(box.innerHTML,/Les fatigués/);
+  assert.equal(box.innerHTML.includes("<nav"),n>20);
+  const seen=ids();
+  for(let i=1;i<Math.ceil(n/20);i++){
+    if(i===1) click({disp:"next"}); else handlers.wheel({deltaY:100});
+    seen.push(...ids());
+  }
+  assert.deepEqual(seen,Array.from({length:n},(_,i)=>n-i));
+  assert.ok(ui.back());
+}
+fill(21);
+click({disp:"rest"});
+click({disp:"next"});
+click({dispPatient:"1"});
+assert.equal(talks.at(-1),1);
+context.renderBuildingPage();
+assert.deepEqual(ids(),[1]);
+delete company.roster[0].recovery;
+context.renderBuildingPage();
+assert.equal(ids().length,20);
+assert.doesNotMatch(box.innerHTML,/<nav/);
+click({disp:"close"});
+day.entries=[{code:sauna,id:2,xp:4},{code:sauna,id:1,xp:7}];
+click({disp:"sauna"});
+assert.match(box.innerHTML,/En pause/);
+assert.match(box.innerHTML,/\+7 XP/);
+context.openBuildingPage("dispensary");
+assert.doesNotMatch(box.innerHTML,/bath-world/);
+console.log("Bains : 25 raccords, chantier, sauna, entraînement et pagination de 0 à 100 fatigués OK");

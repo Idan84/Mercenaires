@@ -1,5 +1,5 @@
 /* Le panneau du bâtiment reste dans le camp, entre les deux barres de la culture. */
-body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensary)::before {
+body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensary:not(.baths))::before {
   background-image:var(--dispensary-bg);
   opacity:1;
 }

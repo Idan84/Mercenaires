@@ -3,11 +3,11 @@
 // État de lecture uniquement. Le registre est recalculé à chaque rendu de la campagne.
 const dispensaryUi=(()=>{
   const pageSize=20;
-  let view="home",page=0;
-  function reset(){view="home";page=0;}
+  let view="home",page=0,entering=false;
+  function reset(){view="home";page=0;entering=false;}
 
-  function patients(c){
-    return c.company.roster.filter(m=>m.recovery?.kind==="wounded")
+  function patients(c,kind="wounded"){
+    return c.company.roster.filter(m=>m.recovery?.kind===kind)
       .sort((a,b)=>a.recovery.daysLeft-b.recovery.daysLeft);
   }
   function pageOf(list,index){
@@ -32,13 +32,16 @@ const dispensaryUi=(()=>{
       </div></div>`;
   }
 
-  function upgrade(c,rules){
-    const work=rules.buildingWork(c,"dispensary"),next=rules.nextBuildingLevel(c,"dispensary");
+  function upgrade(c,rules,code="dispensary",title="Améliorer le dispensaire"){
+    const work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
     if(work||!next) return dormitoryRow({attr:"",icon:"ameliorer",disabled:true,
-      title:work?"Amélioration en cours":"Niveau maximal",sub:work?`Niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}`:""});
+      title:work?"Amélioration en cours":"Niveau maximal",
+      sub:work?`Niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}`:""});
     const short=c.company.gold<next.gold;
-    return dormitoryRow({attr:'data-camp-build="dispensary"',icon:"ameliorer",title:"Améliorer le dispensaire",
-      sub:"Niveau "+fmt(next.level)+(short?" · pas assez d’or":""),gold:next.gold,days:next.days,short,disabled:short});
+    const sub=next.locked?`Bains de niveau ${fmt(next.level)} requis`:
+      `Niveau ${fmt(next.level)}${short?" · pas assez d’or":""}`;
+    return dormitoryRow({attr:`data-camp-build="${code}"`,icon:"ameliorer",title,sub,
+      gold:next.gold,days:next.days,short,disabled:short||next.locked});
   }
 
   function home(c,rules,level,n){
@@ -72,9 +75,9 @@ const dispensaryUi=(()=>{
     const {entries,count,current}=pageOf(list,page);
     page=current;
     const tags=mercenaryTagLists(entries);
-    const title=appoint?"Nommer un médecin":"Les blessés";
+    const title=appoint?"Nommer un médecin":view==="rest"?"Les fatigués":"Les blessés";
     const caption=appoint?"Par compétence de Médecine décroissante":
-      fmt(list.length)+" mercenaire"+(list.length>1?"s":"")+" en convalescence";
+      fmt(list.length)+" mercenaire"+(list.length>1?"s":"")+(view==="rest"?" au repos":" en convalescence");
     const pages=count>1?`<nav aria-label="Pages du registre">
       <button type="button" data-disp="prev" aria-label="Page précédente" ${page===0?"disabled":""}>‹</button>
       <span aria-live="polite">${page+1} / ${count}</span>
@@ -87,7 +90,15 @@ const dispensaryUi=(()=>{
     </div>`;
   }
 
-  function render(box,c){
+  function render(box,c,baths=false){
+    if(baths){
+      const rules=campaignRules(),list=patients(c,"fatigued");
+      if((view==="sauna"&&!rules.buildingLevel(c,"baths_sauna"))||(view==="rest"&&!list.length)) reset();
+      const grid=view==="rest"?register(c,list,false):"";
+      box.innerHTML=bathsUi.render(c,rules,view,list.length,grid,entering);
+      entering=false;
+      return;
+    }
     const rules=campaignRules(),level=rules.buildingLevel(c,"dispensary");
     document.body.style.setProperty("--dispensary-bg",`url("assets/dispensary/level-${Math.max(1,level)}.webp")`);
     if(view==="appoint"&&currentMedic()) reset();
@@ -101,6 +112,7 @@ const dispensaryUi=(()=>{
     const previous=view;
     reset();
     renderBuildingPage();
+    if(previous==="sauna") updateHudContext();
     $("building-view").querySelector(`[data-disp="${previous}"]`)?.focus({preventScroll:true});
     return true;
   }
@@ -118,16 +130,18 @@ const dispensaryUi=(()=>{
     const {disp,dispPatient}=button.dataset;
     if(dispPatient!=null){
       const c=game.campaign,m=c.company.roster.find(m=>String(m.id)===dispPatient);
-      if(m?.recovery?.kind!=="wounded") return;
+      if(m?.recovery?.kind!==(view==="rest"?"fatigued":"wounded")) return;
       showCharacter(m);
       if(m.id!==c.company.captainId&&!campaignRules().expeditionOf(c,m.id)) ficheDiscuter(m);
       return;
     }
     if(disp==="close") return back();
     if(disp==="prev"||disp==="next") return turn(disp==="next"?1:-1);
+    entering=disp==="sauna";
     view=disp;
     page=0;
     renderBuildingPage();
+    if(view==="sauna") updateHudContext();
     $("building-view").querySelector('[data-disp="close"]')?.focus({preventScroll:true});
   }
 
@@ -139,5 +153,5 @@ const dispensaryUi=(()=>{
       if(box.querySelector(".disp-register nav")) wheel(event);
     },{passive:false});
   }
-  return {reset,render,back,bind,patients,pageOf};
+  return {reset,render,back,bind,patients,pageOf,upgrade};
 })();

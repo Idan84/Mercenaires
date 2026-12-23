@@ -382,35 +382,99 @@ function showNextBodyguardReturn(){
   if(!dialog.open) dialog.showModal();
 }
 
-function openExpeditionDialog(id){
-  const e=(game.campaign?.expeditions||[]).find(x=>x.id===id&&x.status==="arrived");
+// Les deux panoramas par décor restent les mêmes à la réouverture du contrat.
+const arrivalHunts = ["wolves","unicorn","cerberus","wild_dogs","butterflies","boars","pegasus","mammoths","triceratops"];
+function arrivalBanner(offer){
+  if(offer.hunt || offer.code?.startsWith("hunt_")){
+    const beast=offer.code?.slice(5);
+    if(arrivalHunts.includes(beast)) return "assets/arrival/"+beast+".webp";
+    const def=game.referenceData?.oneShotMissions?.missions?.find(m=>m.code===offer.code);
+    if(def) return missionIllustration(def,offer)||"assets/arrival/wolves.webp";
+    return "assets/arrival/wolves.webp";
+  }
+  const views=offer.faction==="Cour de sang"?["b2","b3"]:
+    offer.faction==="Culte des morts"?["b4","b5"]:["vista","b1"];
+  return "assets/arrival/"+stablePick(views,offer.id)+".webp";
+}
+
+function openExpeditionDialog(id,pick=false){
+  const e=game.campaign?.expeditions?.find(x=>x.id===id&&x.status==="arrived");
   const dialog=$("expedition-dialog");
   if(!e||!dialog) return;
-  const name=mid=>game.campaign.company.roster.find(m=>m.id===mid)?.name||"?";
-  $("expedition-dialog-title").textContent=e.offer.campName+" de "+e.offer.fields.lieu;
-  $("expedition-dialog-text").textContent="Après "+e.offer.distance+" jour"+(e.offer.distance>1?"s":"")+" de marche, l’escouade est sur place : "+e.memberIds.map(name).join(", ")+". Elle attend vos ordres ; le jour suivant attendra son combat.";
-  $("expedition-dialog-fight").dataset.expeditionFight=e.id;
-  $("expedition-dialog-scout").dataset.expeditionScout=e.id;
-  $("expedition-dialog-scout").hidden=false;
-  $("expedition-scout").hidden=true;
-  $("expedition-scout-list").innerHTML="";
-  if(!dialog.open) dialog.showModal();
-}
-// L'éclaireur (Idan, 2026-11-09 : « On peut, avant le combat envoyer un éclaireur choisi parmi les mercenaires de la mission »
-// ; « On envoie après les jours de marche, pas depuis la taverne ») : un mercenaire de l'escouade (son animal le suit ; un
-// animal ne part pas seul), avec sa Discrétion.
-function openExpeditionScoutChoice(id){
-  const e=(game.campaign?.expeditions||[]).find(x=>x.id===id&&x.status==="arrived");
-  if(!e) return;
-  const discretion=m=>Math.round(combatEngine().statWithGear({character:m,activeSet:1},"Discrétion"));
-  // Les plus discrets d'abord.
   const members=e.memberIds.map(mid=>game.campaign.company.roster.find(m=>m.id===mid)).filter(Boolean)
-    .sort((a,b)=>discretion(b)-discretion(a));
-  const animal=m=>typeof missionMountOf==="function"?missionMountOf(m)?.item?.petName||"":"";
-  $("expedition-scout-list").innerHTML=members.map(m=>`<button type="button" class="secondary" data-expedition-scout-go="${esc(e.id)}" data-scout-id="${esc(m.id)}">
-    ${esc(m.name)} · Discrétion ${fmt(discretion(m))}${animal(m)?" · avec "+esc(animal(m)):""}</button>`).join("");
-  $("expedition-scout").hidden=false;
-  $("expedition-dialog-scout").hidden=true;
+    .map(m=>({m,skill:Math.round(combatEngine().statWithGear({character:m,activeSet:1},"Discrétion"))}));
+  const n=members.length;
+  if(!n) return;
+  if(pick) members.sort((a,b)=>b.skill-a.skill);
+  const cols=n<=3?n:n===4?2:n<=6||n===9?3:4,lines=Math.ceil(n/cols);
+  const offer=e.offer,days=offer.distance,lieu=offer.fields?.lieu||"";
+  const where=lieu?(/^[aeiouyàâäéèêëîïôöùûü]/i.test(lieu)?"d’":"de ")+lieu:"";
+  const tag=pick?"button":"div";
+  const cards=members.map(({m,skill},i)=>{
+    const pet=typeof missionMountOf==="function"?missionMountOf(m)?.item?.petName:"";
+    const role=characterTitle(m)?.name||"";
+    const src=mercenaryAvatarUrl(m);
+    return `<${tag} class="person ${i%cols===0?"first":""} ${i>=(lines-1)*cols?"end":""}"
+        title="${esc([m.name,role,pet&&"avec "+pet].filter(Boolean).join(" · "))}"
+        ${pick?'type="button" aria-pressed="false"':""}>
+      <span class="face"><span>${esc(avatarInitials(m))}</span>${src?`<img alt="" src="${esc(src)}" onerror="this.hidden=true">`:""}</span>
+      <span class="copy"><span class="name">${esc(m.name)}</span><span class="role">${esc(role)}</span>
+        <span class="stat"><span>Discrétion</span><b>${fmt(skill)}</b></span></span>
+    </${tag}>`;
+  }).join("");
+  dialog.innerHTML=`<article class="${pick?"pick":""} ${n<=12?"compact":""} ${n<=3?"single":""}" data-lines="${lines}" style="--cols:${cols}">
+    <header><div class="kicker">Escouade sur place</div>
+      <h1 id="expedition-dialog-title">${esc(offer.campName)} <span>${esc(where)}</span></h1>
+      <div class="sub">${days} jour${days>1?"s":""} de marche<i aria-hidden="true">◆</i>${n} mercenaire${n>1?"s":""}</div>
+    </header>
+    <section><h2>${pick?"Qui part en éclaireur ?":"L’escouade attend vos ordres"}</h2>
+      ${pick&&n>1?'<span class="sort">Par Discrétion décroissante</span>':""}
+      <div class="party">${cards}</div>
+      <div class="message"><div>${pick?
+        "L’éclaireur repère le terrain et les ennemis en vue. Son animal le suit. <strong>S’il est capturé, seule une victoire le libérera.</strong>":
+        "Vous pouvez rentrer au camp. <strong>Donnez vos ordres avant de passer au jour suivant.</strong>"}</div></div>
+    </section>
+    <footer>${pick?`<button class="back">Retour</button><button class="btn primary" data-expedition-scout-go="${esc(id)}"><em></em><span></span></button>`:
+      `<button class="back" data-expedition-later>Plus tard</button><div class="actions">
+        <button id="expedition-dialog-scout" class="btn" data-expedition-scout="${esc(id)}"><em></em>Envoyer un éclaireur</button>
+        <button id="expedition-dialog-fight" class="btn primary" data-expedition-fight="${esc(id)}"><em></em>Commencer le combat</button></div>`}
+    </footer></article>`;
+  const header=dialog.querySelector("header"),banner=arrivalBanner(offer);
+  header.style.setProperty("--view",`url("${banner}")`);
+  header.className=banner.endsWith("/vista.webp")?"mist":offer.hunt?"hunt":"";
+  dialog.oncancel=null;
+  if(!dialog.open) dialog.showModal();
+  if(pick){
+    const buttons=dialog.querySelectorAll(".person"),go=dialog.querySelector("[data-expedition-scout-go]");
+    function select(i){
+      buttons.forEach((button,j)=>{
+        button.classList.toggle("selected",i===j);
+        button.setAttribute("aria-pressed",String(i===j));
+      });
+      go.dataset.scoutId=members[i].m.id;
+      go.querySelector("span").textContent="Envoyer "+members[i].m.name;
+    }
+    buttons.forEach((button,i)=>button.onclick=()=>select(i));
+    select(0);
+    buttons[0].focus({preventScroll:true});
+    dialog.querySelector(".back").onclick=()=>openExpeditionDialog(id);
+    dialog.oncancel=event=>{event.preventDefault();openExpeditionDialog(id);};
+  }else dialog.querySelector(".back").focus({preventScroll:true});
+
+  function fit(){
+    if(!dialog.open) return;
+    for(const el of dialog.querySelectorAll(".name,.role,h1")){
+      el.style.fontSize="";
+      if(el.scrollWidth>el.clientWidth)
+        el.style.fontSize=Math.max(19,Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth))+"px";
+    }
+  }
+  fit();
+  document.fonts.ready.then(fit);
+}
+
+function openExpeditionScoutChoice(id){
+  openExpeditionDialog(id,true);
 }
 
 // Le cadre du panneau dans l'image (panneau-missions.webp, 2000 × 1116) : un clic en dehors (le mur) ramène à la taverne.

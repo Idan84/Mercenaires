@@ -130,9 +130,51 @@ assert.deepEqual([...evaluate("ROSTER_GROUPS.flatMap(g=>g.slice(1))")].sort(),UI
 // La galerie (roster-gallery-ui.js, Chatty) : pas d'emblème de secours tiré du fond de la case Aptitudes (Idan,
 // 2026-12-23) ; le blason du commandement en webp.
 const galerie = fs.readFileSync(path.join(root, "prototype-web/roster-gallery-ui.js"), "utf8");
-assert.doesNotMatch(galerie, /skill\("aptitudes"\)/);
+assert.doesNotMatch(galerie, /skill\s*\(\s*["'`]aptitudes["'`]\s*\)/);
 const rosterCss = fs.readFileSync(path.join(root, "prototype-web/roster.css"), "utf8");
 assert.match(rosterCss, /\.crest\{[^}]*url\("assets\/fiche\/bref\/blasons\.webp"\)/);
 assert.ok(fs.existsSync(path.join(root, "prototype-web/assets/fiche/bref/blasons.webp")));
+
+// 6. Les fichiers existent et les motifs suivent le premier tag de la fiche, y compris
+// quand plusieurs branches de l'atelier aboutissent au même titre.
+const motifs=evaluate("ROSTER_EMBLEMS");
+function checkImage(motif){
+  const file=path.join(root,"prototype-web/assets/fiche",motif+".webp");
+  assert.ok(fs.existsSync(file),file);
+  if(!motif.startsWith("emblemes/")) return;
+  const bytes=fs.readFileSync(file);
+  assert.equal(bytes.toString("ascii",8,16),"WEBPVP8L",file);
+  const header=bytes.readUInt32LE(21); // VP8L : largeur et hauteur moins un sur 14 bits, puis présence d'alpha.
+  assert.deepEqual([1+(header&0x3fff),1+((header>>>14)&0x3fff),(header>>>28)&1],[320,320,1],file);
+}
+for(const [id,motif] of motifs){
+  assert.ok(tree.tagPar(id),"Tag inconnu : "+id);
+  checkImage(motif);
+}
+for(const key of ["une-main","deux-mains","deux-armes","grimoire"]) checkImage("competences/"+key);
+function emblemFor(id){
+  character.tags=[{id,name:"Libellé modifié"}];
+  return context.rosterEmblem(evaluate("rosterFacetProfiles([character]).profiles[0]"));
+}
+const expected=name=>`<img src="assets/fiche/emblemes/${name}.webp" alt="">`;
+checkImage("emblemes/tombe");
+for(const {code} of require("../data/reference/tag-consolation.json").rows)
+  assert.equal(emblemFor("consolation-"+code),expected("tombe"),code);
+for(const [name,ids] of Object.entries({
+  vol:["vol"],regeneration:["regeneration"],amphibie:["amphibie"],
+  brute:["3eo3yjmy","03tml0iu"],esquive:["1b1t7f8y","r8fjoadk"],cerveau:["6zp3q2r1","rgftfjcu"],
+  "doigts-agiles":["r5i3na08","00vdecdw"],"sixieme-sens":["8a91th6k","3u2qr4la"],
+  chance:["a6g49n26","25ww25fb"],bolide:["mzc3vqjp","mugvslw0"],courage:["ko8qpwk8","rz4rh0b8"],
+  volonte:["02p1prii","mlw1nq8u"],effroi:["i2f9v5k9","0d9asz97"],seduction:["481drl5g","8dgq82ry"],
+  feu:["q78i7tqj"],foudre:["swux6jo4"],froid:["ellzzuqw"],poison:["9rvmbh6e"],
+  eclaireur:["eclaireur","yanyx0p4","x5vamdd5"],piege:["ypsqnotc","sxp05nhd","6mdxudep","pv521ntp"],
+  demineur:["ql2dvl0b","8ssf9csv"]
+})){
+  for(const id of ids) assert.equal(emblemFor(id),expected(name),id);
+}
+assert.match(emblemFor("commandement"),/class="crest"/);
+assert.equal(emblemFor("inconnu"),"");
+context.martialWeaponFamily=()=>"Lames longues";
+for(const id of ["broyeur","mastodonte"]) assert.match(emblemFor(id),/competences\/une-main\.webp/);
 
 console.log("roster-facets-ui.test.js : OK");

@@ -704,6 +704,22 @@ Stockage d'un **nombre limité** de matériels (capacité à définir) ; gestion
 **échanges** à proposer pour récupérer un objet donné : le matériel attribué ne se récupère pas sans interaction. Un
 onglet par grande catégorie, ses catégories en accordéon.
 
+**L'écran, V4 de Chatty (PR 987, validée par Idan le 2026-12-23).** Le fond est l'une des 15 salles illustrées, choisie
+par le niveau de renommée de la compagnie ; il ne dépend pas du stock. À gauche, un parchemin comme celui du dortoir :
+l'intendant (Cruxor a son portrait), « Lui parler », « Nommer un intendant », puis Réserves, Salaires et corvées et
+Réunion du Comex (à venir, inactive). Ses lignes ouvrent des fenêtres :
+
+- **Réserves** : une catégorie illustrée par onglet, des pages de trois rangées de sept objets, la fiche détaillée de
+  l'objet choisi, « Donner à… » (la proposition d'équipement) et « À vendre ».
+- **À vendre** : une étiquette réversible posée sur un exemplaire du stock et gardée par la sauvegarde. Tant qu'il la
+  porte, il n'est plus proposé (équipement, échanges, manuels à l'École, montures à la Grange) et il passe en tête de
+  « Vendre » chez le marchand ([doc 18](/design/#doc=18-merchants.md) §8). Seule la vente le retire du stock.
+- **Salaires et corvées** : le registre de la Politique sociale, mêmes taux, bornes et pas
+  ([doc 09](/design/#doc=09-reputation-renown-and-salaries.md) §7).
+- **La discussion** avec l'intendant prend la boîte des conversations de la fiche. « Quelles sont nos dettes ? » donne
+  le reste à verser et un remboursement par créancier ; les évaluations, la retraite de Cruxor et le retrait du poste
+  restent.
+
 ### Stock d'armes de départ (Idan, 2026-10-23)
 
 À sa création, la compagnie reçoit un stock de rechange, sans propriétaire, à l'Intendance :

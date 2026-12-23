@@ -3,6 +3,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const web=path.join(__dirname,"../prototype-web");
+const events={};
 const handlers={},opened=[],talks=[];
 let background,level=1,work=null;
 const box={
@@ -25,7 +26,7 @@ const rules={
 const context=vm.createContext({
   game,campaignRules:()=>rules,$:()=>box,esc:String,fmt:String,openCampScene(){},
   pageWheel:fn=>event=>fn(Math.sign(event.deltaY)),
-  document:{body:{style:{setProperty(key,value){background=value;}}},addEventListener(){}},
+  document:{body:{style:{setProperty(key,value){background=value;}}},addEventListener(type,fn){events[type]=fn;}},
   medicCopy:()=>({}),currentMedic:()=>null,medicCandidates:()=>company.roster,medicSkill:()=>47,
   mercenaryTagLists:()=>new Map(),renderAvatar:()=>"",characterTitle:()=>({name:"Oracle"}),
   showCharacter:m=>opened.push(m.id),ficheDiscuter:m=>talks.push(m.id)
@@ -148,7 +149,7 @@ for(let i=1;i<=5;i++){
     assert.ok(box.innerHTML.includes("door-"+j+".png"));
     click({disp:"sauna"});
     assert.match(box.innerHTML,/is-entering/);
-    assert.match(box.innerHTML,/sauna.webp/);
+    assert.match(box.innerHTML,new RegExp("sauna-"+j+"[.]webp"));
     assert.match(box.innerHTML,/Réserve de mana/);
     assert.match(box.innerHTML,/data-captain-training/);
     assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
@@ -157,7 +158,7 @@ for(let i=1;i<=5;i++){
     assert.ok(ui.back());
     assert.match(box.innerHTML,/bath-hit/);
   }
-  for(const file of ["baths-"+i+".webp","door-"+i+".png","sauna.webp"])
+  for(const file of ["baths-"+i+".webp","door-"+i+".png","sauna-"+i+".webp"])
     assert.ok(fs.existsSync(path.join(web,"assets/baths",file)));
 }
 levels[sauna]=0;
@@ -192,10 +193,20 @@ context.renderBuildingPage();
 assert.equal(ids().length,20);
 assert.doesNotMatch(box.innerHTML,/<nav/);
 click({disp:"close"});
+rules.captainTraining=()=>null;
 day.entries=[{code:sauna,id:2,xp:4},{code:sauna,id:1,xp:7}];
 click({disp:"sauna"});
 assert.match(box.innerHTML,/En pause/);
 assert.match(box.innerHTML,/\+7 XP/);
+assert.match(box.innerHTML,/data-train-sauna/);
+let choice;
+context.chooseCaptainTraining=code=>{choice=code;};
+events.click({target:{closest:s=>s==="[data-train-sauna]"}});
+assert.equal(choice,sauna);
+rules.captainTraining=()=>choice;
+context.renderBuildingPage();
+assert.doesNotMatch(box.innerHTML,/data-train-sauna/);
+assert.match(box.innerHTML,/data-captain-training/);
 context.openBuildingPage("dispensary");
 assert.doesNotMatch(box.innerHTML,/bath-world/);
 console.log("Bains : 25 raccords, chantier, sauna, entraînement et pagination de 0 à 100 fatigués OK");

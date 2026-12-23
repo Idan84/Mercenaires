@@ -1,23 +1,24 @@
 "use strict";
 
-// Tous les mercenaires : les filtres à facettes (Idan, 2026-12-22 : « un truc à la Facet ! J'imagine quand il y aura 100 ou
-// 150 mercenaires... Je pense qu'on aura besoin de savoir à qui donner l'arc... donc beaucoup de choix » ; liste des
-// facettes validée le même jour : « Ok pour la liste »). Module pur, sans interface : il reçoit des profils déjà
-// calculés (prototype-web/roster-facets-ui.js) et la sélection du joueur ; il rend la liste filtrée et triée, le nombre
-// de mercenaires de chaque valeur, et le rang de chacun dans une compétence.
+// Tous les mercenaires : les filtres à facettes et le classement (Idan, 2026-12-22 : « un truc à la Facet ! J'imagine quand
+// il y aura 100 ou 150 mercenaires... Je pense qu'on aura besoin de savoir à qui donner l'arc... donc beaucoup de choix » ;
+// liste validée le même jour ; « les filtres sont pas clairs » : les filtres ne gardent que des faits, oui ou non, et le
+// classement par compétence est à part). Module pur, sans interface : il reçoit des profils déjà calculés
+// (prototype-web/roster-facets-ui.js) et la sélection du joueur ; il rend la liste filtrée et classée, le nombre de
+// mercenaires de chaque valeur et le rang de chacun dans une compétence.
 //
-// - Profil : {id, nom, capitaine, valeurs:{<facette>:[valeurs]}, scores:{<facette>:{<valeur>:nombre}}, tri:{<clé>:nombre}}.
+// - Profil : {id, nom, capitaine, valeurs:{<facette>:[valeurs]}, scores:{<groupe>:{<compétence>:nombre}}, tri:{<clé>:nombre}}.
 // - Sélection : {<facette>:[valeurs]}. Dans une facette, une valeur ou une autre ; d'une facette à l'autre, toutes.
-// - Facette classée (armes, écoles, métiers du camp) : un mercenaire n'y a une valeur que si son score dépasse 1, comme le
-//   rang de la fiche (les membres à 1 ne sont pas classés). En choisir une trie la liste du meilleur au moins bon (son
-//   meilleur score parmi les valeurs choisies), le capitaine compris.
-// - Sinon, le tri du joueur (réputation, salaire, affinité), le capitaine en premier (Idan, 2026-12-01) ; à égalité, le nom.
 // - Le nombre d'une valeur : les mercenaires qu'on aurait en la cochant aussi, les autres facettes restant telles quelles.
+// - Classement : une clé de tri (« reputation », « salary », « affinity »), le capitaine en premier (Idan, 2026-12-01) ;
+//   ou une compétence (« armes:Arc », « magie:Feu », « metiers:Forge »), le capitaine classé comme les autres. Sans
+//   valeur : en dernier. À égalité, le nom.
 (function(root,factory){
   const api=factory();
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesRosterFacets=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Comme le rang de la fiche : les membres à 1 ou moins ne sont pas classés.
   const SEUIL_CLASSE=1;
 
   // Le texte sans accents ni majuscules, pour la recherche par nom.
@@ -25,16 +26,8 @@
     return String(text||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").trim();
   }
 
-  // Les valeurs d'un profil dans une facette : celles qu'il porte, ou, pour une facette classée, ses scores au-dessus de 1.
-  function valuesOf(profile,facet){
-    if(facet.classee){
-      const scores=profile.scores?.[facet.cle]||{};
-      return Object.keys(scores).filter(v=>Number(scores[v])>SEUIL_CLASSE);
-    }
-    return profile.valeurs?.[facet.cle]||[];
-  }
-
   function chosen(selection,key){ return (selection?.[key]||[]).filter(v=>v!=null&&v!==""); }
+  function valuesOf(profile,facet){ return profile.valeurs?.[facet.cle]||[]; }
 
   function matches(profile,facets,selection,{recherche="",sauf=null}={}){
     const q=plain(recherche);
@@ -67,42 +60,33 @@
     return out;
   }
 
-  // Les valeurs cochées dans les facettes classées : [{facette, valeur}].
-  function rankedChoices(facets,selection){
-    return facets.filter(f=>f.classee).flatMap(f=>chosen(selection,f.cle).map(valeur=>({facette:f.cle,valeur})));
+  // Une clé de classement par compétence (« armes:Arc ») : {groupe, nom} ; sinon null.
+  function competence(cle){
+    const i=String(cle||"").indexOf(":");
+    return i>0?{groupe:cle.slice(0,i),nom:cle.slice(i+1)}:null;
   }
-
-  function bestScore(profile,choices){
-    let best=-Infinity;
-    for(const c of choices){
-      const v=Number(profile.scores?.[c.facette]?.[c.valeur]);
-      if(Number.isFinite(v)&&v>best) best=v;
-    }
-    return best;
+  function valueOf(profile,cle){
+    const c=competence(cle);
+    const v=c?profile.scores?.[c.groupe]?.[c.nom]:profile.tri?.[cle];
+    return v==null||!Number.isFinite(Number(v))?null:Number(v);
   }
-
   function byName(a,b){ return String(a.nom||"").localeCompare(String(b.nom||""),"fr"); }
 
-  function sort(profiles,facets,selection,{cle="reputation",descendant=true}={}){
-    const choices=rankedChoices(facets,selection);
-    if(choices.length){
-      return [...profiles].sort((a,b)=>(bestScore(b,choices)-bestScore(a,choices))||byName(a,b));
-    }
-    const value=p=>{ const v=p.tri?.[cle];return v==null||!Number.isFinite(Number(v))?null:Number(v); };
+  function sort(profiles,{cle="reputation",descendant=true}={}){
+    const parCompetence=Boolean(competence(cle));
     return [...profiles].sort((a,b)=>{
-      if(a.capitaine!==b.capitaine) return a.capitaine?-1:1;
-      const av=value(a),bv=value(b);
+      if(!parCompetence&&a.capitaine!==b.capitaine) return a.capitaine?-1:1;
+      const av=valueOf(a,cle),bv=valueOf(b,cle);
       if(av===null) return bv===null?byName(a,b):1;
       if(bv===null) return -1;
       return (descendant?bv-av:av-bv)||byName(a,b);
     });
   }
 
-  // Le rang de chacun dans une valeur classée, sur toute la compagnie : les ex aequo partagent leur rang ; à 1 ou moins,
-  // pas classé. {id: {score, rang, sur}}.
-  function ranks(profiles,facette,valeur){
-    const scored=profiles.map(p=>({id:p.id,score:Number(p.scores?.[facette]?.[valeur])}))
-      .filter(x=>Number.isFinite(x.score));
+  // Le rang de chacun dans une compétence, sur toute la compagnie : les ex aequo partagent leur rang ; à 1 ou moins, pas
+  // classé. {id: {score, rang, sur}}.
+  function ranks(profiles,groupe,nom){
+    const scored=profiles.map(p=>({id:p.id,score:Number(p.scores?.[groupe]?.[nom])})).filter(x=>Number.isFinite(x.score));
     const classes=scored.filter(x=>x.score>SEUIL_CLASSE);
     const out={};
     for(const x of scored){
@@ -112,11 +96,13 @@
     return out;
   }
 
-  // Tout d'un coup : la liste à afficher, les nombres, les valeurs classées choisies.
-  function view(profiles,facets,selection,{recherche="",cle,descendant}={}){
-    const shown=sort(filter(profiles,facets,selection,{recherche}),facets,selection,{cle,descendant});
-    return {liste:shown,nombres:counts(profiles,facets,selection,{recherche}),classees:rankedChoices(facets,selection)};
+  // Tout d'un coup : la liste à afficher, les nombres, la compétence du classement (et les rangs).
+  function view(profiles,facets,selection,{recherche="",cle="reputation",descendant=true}={}){
+    const liste=sort(filter(profiles,facets,selection,{recherche}),{cle,descendant});
+    const c=competence(cle);
+    return {liste,nombres:counts(profiles,facets,selection,{recherche}),
+      classement:c?{...c,rangs:ranks(profiles,c.groupe,c.nom)}:null};
   }
 
-  return {SEUIL_CLASSE,plain,valuesOf,filter,counts,sort,ranks,rankedChoices,view};
+  return {SEUIL_CLASSE,plain,filter,counts,competence,sort,ranks,view};
 });

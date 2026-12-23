@@ -2428,7 +2428,7 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 /* Tous les mercenaires, dans le dortoir (Idan, 2026-12-22) : le fond du dortoir ; les facettes à gauche, la liste à droite
    (roster-facets-ui.js). Mise en page provisoire : Chatty la reprendra. */
 body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image:var(--dormitory-bg,url("assets/dormitory/dortoir-0.jpg"));opacity:1}
-.roster-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:stretch}
+.roster-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:stretch}
 .roster-facets{display:grid;gap:8px}
 .roster-facet{border:1px solid #8a6a40;border-radius:9px;background:#2e231c;color:#eadcbc}
 .roster-facet summary{display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:14px;font-weight:700;cursor:pointer}
@@ -2444,8 +2444,14 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .roster-shown{margin-right:6px;font-weight:700}
 .roster-chip,.roster-clear{border:1px solid #8a6a40;border-radius:14px;background:#3b2a1b;color:#eadcbc;padding:3px 10px;font-size:12px;cursor:pointer}
 .roster-clear{background:transparent;text-decoration:underline}
-.roster-toolbar .roster-search{flex:0 1 280px;width:auto;margin-right:auto;padding:8px 10px;background:#2e231c;border:1px solid #8a6a40;border-radius:8px;color:#eadcbc;font-size:13px}
-.roster-toolbar select:disabled,.roster-sort-direction:disabled{opacity:.45;cursor:default}
+/* À droite, les outils : « Classer par », la recherche, puis les filtres (Idan, 2026-12-23). */
+.roster-tools{display:flex;flex-direction:column;gap:10px;min-height:0}
+.roster-classer{display:grid;gap:5px}
+.roster-classer label{display:block;margin:0;color:#d8bc8d;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.roster-classer-row{display:flex;gap:7px}
+.roster-classer select{flex:1;min-width:0;width:auto;padding:8px 28px 8px 10px;background:#2e231c;border:1px solid #8a6a40;border-radius:8px;color:#eadcbc;font-size:13px}
+.roster-classer select:focus-visible{border-color:#f0c77f;outline:2px solid #ebc17d55}
+.roster-search{width:100%;padding:8px 10px;background:#2e231c;border:1px solid #8a6a40;border-radius:8px;color:#eadcbc;font-size:13px}
 .roster-rank-line{display:block;color:#f6d797;font-size:13px}
 .roster-empty{color:#eadcbc;font-style:italic}
 .roster-panel #initial-squad{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
@@ -2458,7 +2464,10 @@ body[data-camp-scene="mercenaries"] .dormitory-scene .roster-panel{display:flex;
   height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z));overflow:hidden}
 .roster-panel>.section-title-row,.roster-panel>.roster-toolbar{flex:none}
 .roster-panel .roster-layout{flex:1;min-height:0}
-.roster-panel .roster-main,.roster-panel .roster-facets-zone{display:flex;flex-direction:column;height:100%;min-height:0}
+.roster-panel .roster-main,.roster-panel .roster-tools{height:100%}
+.roster-panel .roster-main,.roster-panel .roster-facets-zone{display:flex;flex-direction:column;min-height:0}
+.roster-panel .roster-tools>*{flex:none}
+.roster-panel .roster-tools>.roster-facets-zone{flex:1}
 .roster-panel .roster-active{flex:none}
 .roster-panel .roster-facets,.roster-panel #initial-squad{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .roster-panel #initial-squad{align-content:start}

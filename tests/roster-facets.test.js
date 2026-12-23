@@ -1,38 +1,48 @@
 "use strict";
 
-// Tous les mercenaires : les filtres à facettes (game-core/roster-facets.js ; Idan, 2026-12-22).
+// Tous les mercenaires : les filtres à facettes et le classement (game-core/roster-facets.js ; Idan, 2026-12-22).
 const assert = require("node:assert/strict");
 const F = require("../game-core/roster-facets.js");
 
-const facets = [{cle: "etat"}, {cle: "peuple"}, {cle: "armes", classee: true}];
-const p = (id, nom, etat, peuple, armes, extra = {}) =>
-  ({id, nom, capitaine: false, valeurs: {etat: [etat], peuple: [peuple]}, scores: {armes}, tri: {reputation: id * 10}, ...extra});
+const facets = [{cle: "etat"}, {cle: "peuple"}, {cle: "en_main"}];
+const p = (id, nom, etat, peuple, enMain, armes, extra = {}) =>
+  ({id, nom, capitaine: false, valeurs: {etat: [etat], peuple: [peuple], en_main: enMain}, scores: {armes}, tri: {reputation: id * 10}, ...extra});
 const profiles = [
-  p(1, "Aldric", "Disponible", "Humain", {Arc: 40, Dague: 1}, {capitaine: true}),
-  p(2, "Borin", "En mission", "Nain", {Arc: 1, Dague: 30}),
-  p(3, "Élise", "Disponible", "Elfe", {Arc: 93, Dague: 12}),
-  p(4, "Grishka", "Blessé", "Orc", {Arc: 40, Dague: 1}),
+  p(1, "Aldric", "Disponible", "Humain", ["Hache double"], {Arc: 40, Dague: 1}, {capitaine: true}),
+  p(2, "Borin", "En mission", "Nain", ["Arc"], {Arc: 1, Dague: 30}),
+  p(3, "Élise", "Disponible", "Elfe", ["Arc", "Dague"], {Arc: 93, Dague: 12}),
+  p(4, "Grishka", "Blessé", "Orc", [], {Arc: 40, Dague: 1}),
 ];
 const ids = list => list.map(x => x.id);
 
 // 1. Sans sélection : tout le monde, le capitaine d'abord, puis la réputation décroissante.
 let v = F.view(profiles, facets, {}, {cle: "reputation", descendant: true});
 assert.deepEqual(ids(v.liste), [1, 4, 3, 2]);
-assert.deepEqual(v.classees, []);
+assert.equal(v.classement, null);
 
-// 2. Dans une facette, une valeur ou l'autre ; d'une facette à l'autre, toutes.
-v = F.view(profiles, facets, {etat: ["Disponible", "Blessé"]}, {cle: "reputation"});
+// 2. Les filtres sont des faits : « En main : Arc », ceux qui ont un arc. Dans une facette, une valeur ou l'autre ;
+// d'une facette à l'autre, toutes.
+v = F.view(profiles, facets, {en_main: ["Arc"]}, {});
+assert.deepEqual(ids(v.liste), [3, 2]);
+v = F.view(profiles, facets, {etat: ["Disponible", "Blessé"]}, {});
 assert.deepEqual(ids(v.liste), [1, 4, 3]);
-v = F.view(profiles, facets, {etat: ["Disponible", "Blessé"], peuple: ["Orc"]}, {cle: "reputation"});
+v = F.view(profiles, facets, {etat: ["Disponible", "Blessé"], peuple: ["Orc"]}, {});
 assert.deepEqual(ids(v.liste), [4]);
 
-// 3. Une facette classée : seuls ceux au-dessus de 1, du meilleur au moins bon, le capitaine compris ; à égalité, le nom.
-v = F.view(profiles, facets, {armes: ["Arc"]}, {cle: "reputation"});
-assert.deepEqual(ids(v.liste), [3, 1, 4]);
-assert.deepEqual(v.classees, [{facette: "armes", valeur: "Arc"}]);
-// Deux armes : son meilleur score des deux.
-v = F.view(profiles, facets, {armes: ["Arc", "Dague"]}, {});
+// 3. Classer par une compétence ne filtre rien : tout le monde, du meilleur au moins bon, le capitaine compris ; à égalité,
+// le nom ; les rangs viennent avec.
+v = F.view(profiles, facets, {}, {cle: "armes:Arc", descendant: true});
 assert.deepEqual(ids(v.liste), [3, 1, 4, 2]);
+assert.deepEqual(v.classement.rangs[3], {score: 93, rang: 1, sur: 3});
+assert.deepEqual(v.classement.rangs[1], {score: 40, rang: 2, sur: 3});
+assert.deepEqual(v.classement.rangs[4], {score: 40, rang: 2, sur: 3});
+assert.deepEqual(v.classement.rangs[2], {score: 1, rang: null, sur: 3});
+assert.equal(v.classement.groupe, "armes");
+assert.equal(v.classement.nom, "Arc");
+// Croissant.
+assert.deepEqual(ids(F.view(profiles, facets, {}, {cle: "armes:Arc", descendant: false}).liste), [2, 1, 4, 3]);
+// Avec un filtre.
+assert.deepEqual(ids(F.view(profiles, facets, {etat: ["Disponible"]}, {cle: "armes:Arc"}).liste), [3, 1]);
 
 // 4. Les nombres : ceux qu'on aurait en cochant la valeur aussi, les autres facettes telles quelles.
 v = F.view(profiles, facets, {etat: ["Disponible"]}, {});
@@ -40,8 +50,8 @@ assert.equal(v.nombres.etat.get("Disponible"), 2);
 assert.equal(v.nombres.etat.get("En mission"), 1);
 assert.equal(v.nombres.peuple.get("Nain"), 0);
 assert.equal(v.nombres.peuple.get("Elfe"), 1);
-assert.equal(v.nombres.armes.get("Arc"), 2);
-assert.equal(v.nombres.armes.get("Dague"), 1);
+assert.equal(v.nombres.en_main.get("Arc"), 1);
+assert.equal(v.nombres.en_main.get("Hache double"), 1);
 // Une valeur cochée reste listée, même sans personne.
 v = F.view(profiles, facets, {peuple: ["Gnome"]}, {});
 assert.equal(v.nombres.peuple.get("Gnome"), 0);
@@ -52,15 +62,10 @@ v = F.view(profiles, facets, {}, {recherche: "elise"});
 assert.deepEqual(ids(v.liste), [3]);
 assert.equal(v.nombres.etat.get("Disponible"), 1);
 
-// 6. Le rang : les ex aequo le partagent ; à 1, pas classé.
-const r = F.ranks(profiles, "armes", "Arc");
-assert.deepEqual(r[3], {score: 93, rang: 1, sur: 3});
-assert.deepEqual(r[1], {score: 40, rang: 2, sur: 3});
-assert.deepEqual(r[4], {score: 40, rang: 2, sur: 3});
-assert.deepEqual(r[2], {score: 1, rang: null, sur: 3});
-
-// 7. Le tri croissant et les valeurs absentes en dernier.
+// 6. Les valeurs absentes en dernier.
 const sansTri = [...profiles.slice(1), {...profiles[0], capitaine: false, tri: {}}];
-assert.deepEqual(ids(F.sort(sansTri, facets, {}, {cle: "reputation", descendant: false})), [2, 3, 4, 1]);
+assert.deepEqual(ids(F.sort(sansTri, {cle: "reputation", descendant: false})), [2, 3, 4, 1]);
+assert.equal(F.competence("reputation"), null);
+assert.deepEqual(F.competence("metiers:Armes à feu & Explosifs"), {groupe: "metiers", nom: "Armes à feu & Explosifs"});
 
 console.log("roster-facets.test.js : OK");

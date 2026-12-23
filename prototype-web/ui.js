@@ -1996,8 +1996,9 @@ async function init() {
       renderGenerated();
     });
 
+    // Classer par : réputation, salaire, affinité, ou une compétence (« armes:Arc » ; roster-facets-ui.js).
     $("roster-sort").addEventListener("change",event=>{
-      if(["reputation","salary","affinity"].includes(event.target.value)){
+      if(event.target.value){
         rosterSortKey=event.target.value;
         renderMercenaryRoster();
       }

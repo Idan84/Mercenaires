@@ -113,6 +113,8 @@ jobs:
       - run: node tests/memorial.test.js
       - run: node tests/memorial-ui.test.js
       - run: node --check prototype-web/memorial-ui.js
+      - run: node tests/dispensary-ui.test.js
+      - run: node --check prototype-web/dispensary-ui.js
       - run: node tests/journal-ui.test.js
       - run: node --check prototype-web/journal-model.js
       - run: node --check prototype-web/journal-ui.js

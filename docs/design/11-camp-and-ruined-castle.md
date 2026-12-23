@@ -638,6 +638,13 @@ la durée des blessures.
 - **Renommée** : + sa Médecine tant qu'il est en poste (+46 pour un médecin moyen) ;
 - **XP** : chaque blessé guéri pendant qu'il est en poste lui donne **40 XP de Médecine par jour** de blessure.
 
+**La page du Dispensaire** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1010) : un fond par
+niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau et la réduction de
+convalescence, le médecin (le nommer ou lui retirer le poste), « Voir les blessés » et l'amélioration. Le registre des
+blessés : 20 par page (4 × 5), du plus près de guérir au plus loin, flèches et molette ; un clic ouvre la fiche et sa
+discussion (le capitaine : la fiche seule). « Nommer un médecin » montre de même les candidats, par Médecine
+décroissante. La croix et Échap reviennent à l'accueil ; le bouton du lieu de la barre du bas mène aux bâtiments.
+
 ### Mémorial
 
 **Le Mémorial** (Idan, 2026-11-09 : « un bâtiment souvenir ») est **là dès le début** (ni construction, ni niveau, ni

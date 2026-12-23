@@ -604,8 +604,13 @@ entretien) et a une **capacité illimitée**. Textes : `data/reference/memorial.
 
 - **Qui y entre** : tous les mercenaires morts dans la compagnie (jet de mort de fin de mission, éclaireur prisonnier
   jamais revenu (doc 04), déserteur tué en combat singulier (§11)) ; **pas les animaux**.
-- **La galerie** : les portraits ; au clic, l'**avatar complet**, la **date du décès**, les jours dans la compagnie, la
-  **cause**, l'**épitaphe** et **son historique**, arrêté au jour de sa mort.
+- **La galerie** (Chatty, PR 994, 2026-12-23) : plein écran, les barres du camp s'effacent ; dix portraits par page,
+  du plus récent au plus ancien, en gris, en couleur au survol. Au clic, l'hommage : l'**avatar complet**, la **date du
+  décès**, les jours dans la compagnie, la **cause** et l'**épitaphe** ; puis **son historique** (les pages de la
+  fiche), arrêté au jour de sa mort, et son journal complet. Le bouton en haut à gauche et Échap remontent d'un cran,
+  jusqu'au Château. La place de Nécromancie s'affiche sous les portraits.
+- **Le fond** : la Veilleuse de la culture du capitaine (neuf validées par Idan, `prototype-web/assets/memorial/`) ;
+  sinon, la chapelle.
 - **La cause** (« un peu drôle, c'est mieux ! ») : un coup (corps à corps, tir, charge, contre la contre-charge, attaque
   d'opportunité, en fuite, dans le dos), sa propre arme (échec critique), un sort (feu, froid, foudre ou autre), son
   propre sort, le poison, une malédiction, le relevé en zombie, un camarade (« tir ami ») ; avec le tueur et l'arme ou

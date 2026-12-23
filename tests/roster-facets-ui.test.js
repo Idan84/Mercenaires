@@ -115,6 +115,13 @@ for(const ids of [[],["ecole-feu"],["ecole-feu","ecole-vie"]]){
   if(ids.length===1) assert.match(card,/ecole-feu\.webp/);
 }
 const large=Array.from({length:151},(_,i)=>i);
+// Le titre prime sur l'équipement du moment. Même dessin pour le descendant d'élite.
+for(const [id,picto] of [["674uapot","arbalete"],["rt333lv6","arbalete"],["hi6gkpzw","poudre"],["5ipfcvyl","ecole-feu"]]){
+  character.tags=[{id,name:tree.nomTag(id)}];
+  const p=evaluate("rosterFacetProfiles([character]).profiles[0]");
+  assert.ok(context.rosterEmblem(p).includes("/"+picto+".webp"),id);
+  assert.match(context.rosterCard(p,null),/Bâton long<\/small>/);
+}
 assert.deepEqual(context.rosterPage(large,1).items,large.slice(9,18));
 assert.deepEqual(context.rosterPage(large,100).items,large.slice(144));
 assert.equal(context.rosterPage([],7).page,0);

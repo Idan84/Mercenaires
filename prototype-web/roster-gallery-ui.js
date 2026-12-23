@@ -29,15 +29,27 @@ function rosterSchoolIcon(name){
   return `<img src="assets/pictos/ecole-${pictoSlug(name)}.webp" alt="">`;
 }
 
+// Identifiants de tag-workshop.json. Les descendants (dont les tireurs d'élite)
+// héritent du même dessin, même si les deux jeux d'armes ont changé.
+const ROSTER_EMBLEMS=new Map([
+  ["674uapot","arbalete"],     // Arbalétrier
+  ["degats-a-distance","tir"], // Archer
+  ["hi6gkpzw","poudre"],      // Arquebusier
+  ["4f29dawl","poudre"],      // Canonnier
+  ["usfefo5q","poudre"],      // Tromblonnier
+  ["8xuypvlj","poudre"],      // Maître de la poudre noire
+  ["ojkh06zu","bouclier"]     // Roc
+]);
 // Le premier tag retenu par le composeur donne le motif. On ne déduit rien
 // du libellé, de son genre, ni de l'arme recommandée dans Compétences.
 function rosterEmblem(p){
   const skill=key=>`<img src="assets/fiche/competences/${key}.webp" alt="">`;
-  // c3w01hat est la famille « Écoles de magie » dans tag-workshop.json.
+  const specific=p.lineage.find(id=>ROSTER_EMBLEMS.has(id));
+  if(specific) return skill(ROSTER_EMBLEMS.get(specific));
   const school=p.lineage.find(id=>/^ecole-[a-z]+$/.test(id));
   if(school) return rosterSchoolIcon(school.slice(6));
   if(p.role==="Soigneur") return rosterSchoolIcon("Vie");
-  if(p.role==="Magie"||p.lineage.includes("c3w01hat")||p.lineage.includes("entrave")){
+  if(p.role==="Magie"||p.lineage.includes("magie")){
     const best=[...p.valeurs.ecoles].sort((a,b)=>p.scores.magie[b]-p.scores.magie[a])[0];
     return best?rosterSchoolIcon(best):skill("grimoire");
   }

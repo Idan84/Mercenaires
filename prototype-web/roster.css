@@ -139,7 +139,7 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 #roster-panel dialog .fleur{font-size:40px}
 #roster-panel .x{position:absolute;right:26px;top:16px;font-size:44px;color:#77251b}
 #roster-panel .cols{display:grid;gap:26px;grid-template-columns:1fr 1fr;margin-top:24px}
-#roster-panel .cols button{display:block;width:100%;text-align:left;border-bottom:1px solid #854e253d;padding:5px 8px;font-size:23px;height:44px}
+#roster-panel .cols button{display:block;width:100%;text-align:left;border-bottom:1px solid #854e253d;padding:5px 8px;font-size:23px;height:44px;line-height:1.04}
 #roster-panel .cols button.on,#roster-panel .cols button:hover{background:#6b221a;color:#ffdea4}
 #roster-panel .taglist{display:flex;flex-wrap:wrap;gap:8px;margin-top:35px}
 #roster-panel .noresult{margin:120px auto;text-align:center;font-size:32px;color:#ffecc6;text-shadow:1px 2px 6px #000}
@@ -170,7 +170,6 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 #roster-panel .stabs .sel{white-space:nowrap}
 #roster-panel .foot .action{display:block}
 #roster-panel .stabs button{padding-left:18px;padding-right:18px}
-#roster-panel .person>.cols button{line-height:1.04}
 #roster-panel .hint .action:hover{color:white}
 #roster-panel .cards .rank>span{display:block;max-width:118px;overflow-wrap:normal;line-height:1}
 #roster-panel .cards .rank small{font-size:19px}

@@ -293,6 +293,29 @@ Un seul marchand par monture : l'exception à la règle des deux marchands.
 - **Vendre** : depuis l'Intendance, comme tout objet ; une monture donnée à un mercenaire n'y est plus : on ne peut pas
   la vendre.
 
-## 13 — Étapes suivantes
+## 13 — Le marchand du village (Idan, 2026-12-23)
+
+**Serge Quivantou** est **toujours là**. La page Marchand a une colonne pour choisir son marchand : lui, et
+l'itinérant du jour quand il en passe un. Il aura son avatar ; ses initiales en attendant. Règles :
+`game-core/village-market.js` ; répliques : `data/reference/village-merchant.json` ; constantes : `village.*`.
+
+- **Son étal** : chaque matin, **10 objets différents**, de toutes les familles d'équipement (ni manuel, ni monture, ni
+  fiole), au tier de la renommée : **T1 sous 5 étoiles, T2 de 5 à 9, T3 à partir de 10** (niveau d'étoiles, 1 à 15).
+- **Ses prix** : il vend à la **valeur × 1,5** (comme les itinérants) et rachète à la **valeur × 0,3** (« un prix
+  dérisoire »), sans affinité, donc sans intendant, ni rareté, ni quantité.
+- **Le bois et la pierre** : par **lots de 100**, sans limite, **au cours du jour** ; il rachète **5 %** sous le cours
+  (« frais de transaction »). Le bois à 1,20 PO : il vend le lot 120 PO, le rachète 114 PO.
+- **Le cours**, chacun le sien : au jour 1, **le bois 1 PO, la pierre 2 PO**. Puis une **tendance** de **7 à 21
+  jours**, à la hausse ou à la baisse (une chance sur deux), et chaque jour une **baisse de 3 à 10 %** ou une **hausse
+  de 3 à 12 %** ; au bout, une autre tendance. Jamais sous **0,1 PO** ni au-dessus de **5 000 PO** l'unité : à une
+  borne, **21 jours** dans l'autre sens. Simulé sur 40 000 parties (sans les bornes), le prix médian est multiplié
+  par 1,09 en 30 jours, 1,23 en 100 jours, 2,35 en un an et 5,7 en deux ans ; une partie sur dix finit très bas, une
+  sur dix très haut.
+- **Son avis** du jour, pour chacun : ce que fera le cours demain. Il **dit l'inverse dans 60 %** des cas, **ne se
+  prononce pas dans 20 %** et **a raison dans 20 %**. Six répliques par cas (hausse, baisse, ni oui ni non), validées
+  par Idan.
+- **Les corvées** des bûcherons et des mineurs comptent au cours du jour dans le livre de comptes (doc 11).
+
+## 14 — Étapes suivantes
 
 - **Négociation**, sur le modèle de celle de la Taverne (doc 14 §9).

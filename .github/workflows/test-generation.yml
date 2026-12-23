@@ -144,6 +144,8 @@ jobs:
       - run: node tests/bodyguard.test.js
       - run: node tests/merchants.test.js
       - run: node tests/merchant-ui.test.js
+      - run: node tests/village-market.test.js
+      - run: node --check game-core/village-market.js
       - run: node tests/spell-manuals.test.js
       - run: node tests/regeneration.test.js
       - run: node tests/domains.test.js

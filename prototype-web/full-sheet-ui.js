@@ -437,7 +437,7 @@ function ficheContrat(c){
 // chiffres, ou sa ligne d'arrivée tant qu'il n'a fait aucune mission ; ses faits marquants, game-core/history-highlights.js,
 // par pages de cinq : les plus lourds d'abord, chaque page du plus récent au plus ancien ; le journal complet).
 // La page de faits ouverte : FICHE.choix.faits (oubliée en changeant de mercenaire).
-function ficheBio(c){
+function ficheBio(c,{day=null,choix=FICHE.choix,volet=FICHE.volet}={}){
   const ref=game.referenceData||{},copy=ref.characterSheetCopy?.history||{},reg=copy.register||{};
   const female=isFemale(c);
   const fill=(text,vars={})=>typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fill(String(text||""),vars,female):String(text||"");
@@ -450,19 +450,20 @@ function ficheBio(c){
   const asc=c.ascendance?(ref.characterSheetCopy?.ancestries||[]).find(r=>r.nom===c.ascendance)||null:null;
   const niveau=Number(c.ascendanceLevel)||1;
   const ascendance=!c.ascendance?"":asc&&niveau>=3?"Enfant "+asc.parent:asc&&niveau===2?"Famille "+asc.famille:String(c.ascendance);
-  const b=typeof characterBiography==="function"?characterBiography(c):null;
+  // Une archive sans biographie doit rester telle quelle. Aucune attribution après le décès.
+  const b=(day==null||c.biography?.id)&&typeof characterBiography==="function"?characterBiography(c):null;
   // Le calendrier du jeu : « 12 Soldehaut », « 1er Brumecendre ».
   const date=day=>{
     try{ const d=campaignCalendarDate(day,ref); return `${d.dayOfMonth===1?"1er":d.dayOfMonth} ${d.month}`; }catch{ return ""; }
   };
-  const valeurs=new Map((typeof historyCounters==="function"?historyCounters(c):[]).map(x=>[x.key,x.value]));
+  const valeurs=new Map((typeof historyCounters==="function"?historyCounters(c,{day}):[]).map(x=>[x.key,x.value]));
   const missions=Number(c.history?.missions)||0;
   const captain=game.campaign?.company?game.campaign.company.captainId===c.id:false;
   const since=Number(c.history?.since??c.contract?.signedDay??1);
   const pages=(typeof historyHighlightPages==="function"?historyHighlightPages(c):[]);
-  const n=pages.length,page=Math.max(0,Math.min(n-1,Number(FICHE.choix.faits)||0));
+  const n=pages.length,page=Math.max(0,Math.min(n-1,Number(choix.faits)||0));
   const marquant=pages[0]?.[0]||null;
-  const journal=ficheJournal(c,date);
+  const journal=ficheJournal(c,date,choix);
   // La date se compose sur sa propre ligne sous le libellé de la recrue.
   const arrivee=captain?reg.founded:reg.joined;
   return {
@@ -485,7 +486,7 @@ function ficheBio(c){
       aucun_fait:!n,vide:copy.empty||"",
       pages:n>1,page:page+1,total:n,prec:page>0,suiv:page<n-1,
       livre:!n?(ref.characterSheetCopy?.origins||[]).find(o=>o.nom==="Érudit")?.gravure||"":"",
-      journal:journal.n,ouvert:FICHE.volet==="journal"
+      journal:journal.n,ouvert:volet==="journal"
     },
     journal_complet:journal
   };
@@ -496,11 +497,11 @@ function ficheBio(c){
 // L'espace avant « : ; ! ? » ne coupe pas la ligne (« Sa mission la plus sanglante : 5 adversaires abattus » passait le
 // deux-points à la ligne, 2026-12-22).
 const ficheInsecable=t=>String(t||"").replace(/ ([?!:;»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
-function ficheJournal(c,date){
+function ficheJournal(c,date,choix=FICHE.choix){
   const toutes=(c.history?.log||[]).map((e,i)=>({e,i})).sort((a,b)=>b.e.day-a.e.day||b.i-a.i)
     .map(({e})=>({day:e.day,texte:ficheInsecable(typeof historyEntryText==="function"?historyEntryText(c,e):"")})).filter(x=>x.texte);
   const n=toutes.length,pages=Math.max(1,Math.ceil(n/FICHE_JOURNAL_PAGE));
-  const page=Math.max(0,Math.min(pages-1,Number(FICHE.choix.journal)||0));
+  const page=Math.max(0,Math.min(pages-1,Number(choix.journal)||0));
   const entrees=toutes.slice(page*FICHE_JOURNAL_PAGE,(page+1)*FICHE_JOURNAL_PAGE).map((x,i,l)=>{const meme=i>0&&l[i-1].day===x.day;
     return {jour:meme?"":`Jour ${Number(x.day).toLocaleString("fr-FR")}`,date:meme?"":date(x.day),texte:x.texte};});
   return {entrees,n,pluriel:n>1,page:page+1,pages,plusieurs:pages>1,prec:page>0,suiv:page<pages-1,vide:!n};
@@ -1555,7 +1556,8 @@ function ficheAjusteLibelles(zone){
   }
 }
 
-function fichePeindre(host,b,vue){
+// Le Mémorial utilise aussi les pages du livre, sans les contrôles de la fiche en cours.
+function fichePeindreBloc(host,b,vue){
   const data=ficheData(),r=data.rendus[b.id];
   if(!r||!String(r.html||"").trim()) return;
   const v={...vue,t:FICHE_VIEW.ficheTextes(r.textes,vue,(modele,donnees)=>Mustache.render(modele,donnees,{},{escape:s=>String(s)}))};
@@ -1564,6 +1566,12 @@ function fichePeindre(host,b,vue){
   const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
   const root=host.attachShadow({mode:"open"});
   root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
+  return root;
+}
+
+function fichePeindre(host,b,vue){
+  const root=fichePeindreBloc(host,b,vue);
+  if(!root) return;
   // Les bascules (set 1 / set 2, 7j / 30j / 3m / 12m) gardent leur choix quand la fiche se redessine ; une case (le tiroir de
   // l'onglet Magie) le garde aussi d'un mercenaire à l'autre (FICHE.cases).
   const choix=FICHE.choix[b.id]||(FICHE.choix[b.id]={});

@@ -1,0 +1,101 @@
+/* Le panneau du bâtiment reste dans le camp, entre les deux barres de la culture. */
+body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensary)::before {
+  background-image:var(--dispensary-bg);
+  opacity:1;
+}
+.building-scene:has(>.dispensary) .camp-scene-nav {display:none}
+#building-view.dispensary {
+  position:relative; left:50%; transform:translateX(-50%);
+  width:calc(100 * var(--vw) - 96px); max-width:none;
+  height:calc(100 * var(--dvh) - var(--hud-top-z) - var(--hud-bottom-z) - 66px);
+  display:flex; align-items:center;
+  padding:0; border:0; background:none; box-shadow:none; margin:0;
+}
+.dispensary .dorm-sheet {
+  height:min(730px,100%); box-sizing:border-box; gap:0;
+  font:500 24px/1.1 "EB Garamond",Georgia,serif;
+  font-variant-numeric:lining-nums;
+}
+#building-view.dispensary h2 {
+  margin:0; color:var(--bordeaux); font:700 44px/1.15 "Cinzel",Georgia,serif;
+}
+.dispensary header {text-align:center;align-self:center}
+.disp-home {
+  width:580px; padding:40px 50px 52px;
+  grid-template-rows:1.15fr 1.65fr 1fr 1fr;
+}
+.disp-home .dorm-rule {margin:14px auto;width:48%}
+.disp-doctor {
+  display:flex; align-items:center; gap:26px; padding:0 12px;
+}
+.disp-doctor>div {display:grid;min-width:0;gap:6px;justify-items:start}
+.disp-doctor strong {font-size:30px}
+.disp-doctor button,.disp-register button {
+  background:none; border:none; padding:0; color:inherit; font:inherit;
+}
+.disp-doctor [data-medic-recall] {font-size:22px;text-decoration:underline;text-underline-offset:4px}
+.disp-doctor [data-medic-recall]:hover {color:var(--bordeaux)}
+.dispensary .avatar-frame {
+  width:76px; height:76px; margin:0; border:2px solid #ac803e;
+  border-radius:3px; box-shadow:0 0 0 2px #4e2913,0 4px 7px #32170655;
+}
+.disp-doctor .avatar-frame {width:126px;height:126px}
+.disp-home .dorm-row,.disp-home .disp-empty {
+  background:none; border:0; border-top:1px solid #83592799; border-radius:0;
+  margin:0; box-shadow:none; color:var(--encre);
+}
+.disp-home .dorm-row:last-child {border-bottom:1px solid #83592799}
+.disp-home .dorm-row-icon {border:0}
+.disp-home .dorm-row-text b {font-size:28px;white-space:normal}
+.disp-home [data-disp] b {color:var(--bordeaux);font-size:32px}
+.disp-home .dorm-row-text small {font-size:22px;font-style:italic}
+.disp-home .disp-empty {display:grid;align-content:center;text-align:center;font-style:italic}
+.disp-home [data-camp-build] {
+  grid-template-columns:84px auto auto 1fr;grid-template-rows:1fr 1fr;
+  align-items:end;row-gap:7px;
+}
+.disp-home [data-camp-build] .dorm-row-text {display:contents}
+.disp-home [data-camp-build] .dorm-row-icon {grid-row:1/3;align-self:center}
+.disp-home [data-camp-build] b {grid-column:2/-1}
+.disp-home [data-camp-build] :is(small,.dorm-cost,.dorm-days) {align-self:start;font-size:21px}
+
+.disp-register {
+  width:min(1660px,100%); margin:auto; padding:24px 66px 10px;
+  grid-template-rows:100px minmax(0,1fr) 48px;
+}
+.disp-register header h2 {margin-bottom:4px}
+.disp-register [data-disp="close"] {
+  position:absolute; top:44px; right:74px; width:50px; height:50px;
+  color:var(--bordeaux); font-size:48px; line-height:1;
+}
+.disp-grid {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(5,minmax(0,1fr));
+}
+.disp-grid .disp-entry {
+  display:grid; grid-template-columns:78px minmax(0,1fr); align-items:center;
+  gap:15px; position:relative; padding:0 14px; text-align:left;
+  border-top:1px solid #885e3699; border-left:1px solid #885e3699;
+}
+.disp-entry:nth-child(4n+1) {border-left:0}
+.disp-entry:nth-child(n+17) {border-bottom:1px solid #885e3699}
+.disp-entry>span {display:grid;gap:2px;min-width:0}
+.disp-entry strong,.disp-entry em,.disp-doctor strong {
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;
+}
+.disp-entry strong {font-size:25px}
+.disp-entry em {color:#684329;font-size:22px}
+.disp-entry b {color:var(--bordeaux);font-size:22px}
+.disp-entry .disp-talk {position:absolute;right:14px;bottom:10px;width:32px;height:32px;object-fit:contain;opacity:0}
+.disp-entry:disabled {opacity:.55;cursor:default}
+.disp-grid .disp-entry:is(:hover,:focus-visible):enabled {
+  background:linear-gradient(#580909de,#480b0bdd),url("assets/fiche/kits/elfes-noirs/texture.webp") center/cover;
+  color:#fff0cd;box-shadow:inset 0 0 0 3px #661b12,inset 0 0 0 4px #dca855;
+}
+.disp-entry:is(:hover,:focus-visible) :is(b,em) {color:#ffdc9a}
+.disp-entry:is(:hover,:focus-visible) .disp-talk {opacity:1}
+.disp-register nav {display:flex;align-items:center;justify-content:center;gap:15px}
+.disp-register nav button {font-size:46px;line-height:1;width:58px;color:var(--bordeaux)}
+.disp-register nav button:disabled {opacity:.25;cursor:default}
+.disp-register :is(nav button:enabled,[data-disp="close"]):hover {transform:scale(1.15)}
+.dispensary button:focus-visible {outline:2px solid #9a5522;outline-offset:1px}

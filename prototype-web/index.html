@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="roster.css" />
   <link rel="stylesheet" href="memorial.css" />
   <link rel="stylesheet" href="journal.css" />
+  <link rel="stylesheet" href="arrival.css" />
 </head>
 <body data-screen="home">
   <aside id="game-hud" class="game-hud hidden" aria-label="Interface de jeu">
@@ -463,22 +464,7 @@
     </section>
   </main>
 
-  <dialog id="expedition-dialog" class="expedition-dialog">
-    <div class="dialog-head">
-      <div><p class="eyebrow">Escouade sur place</p><h2 id="expedition-dialog-title">Expédition</h2></div>
-    </div>
-    <p id="expedition-dialog-text"></p>
-    <!-- L'éclaireur (Idan, 2026-11-09) : choisi parmi l'escouade, il part repérer le camp avant le combat. -->
-    <div id="expedition-scout" class="expedition-scout" hidden>
-      <p>Qui part en éclaireur ? Il repère le terrain et les ennemis qu’il voit, mais il peut être capturé : prisonnier, vous le récupérez si vous gagnez ; sinon, il est perdu. Son animal le suit.</p>
-      <div id="expedition-scout-list" class="expedition-scout-list"></div>
-    </div>
-    <div class="actions-row">
-      <button type="button" id="expedition-dialog-fight" class="primary" data-expedition-fight="">Commencer le combat</button>
-      <button type="button" id="expedition-dialog-scout" class="secondary" data-expedition-scout="">Envoyer un éclaireur</button>
-      <button type="button" class="secondary" data-expedition-later>Plus tard</button>
-    </div>
-  </dialog>
+  <dialog id="expedition-dialog" aria-labelledby="expedition-dialog-title"></dialog>
 
   <!-- L'éclaireur (Idan, 2026-12-04 ; scout-ui.js) : on ne voit pas encore la carte. L'attente au coin du feu, dix
        secondes ; son retour et son récit (ou son absence) ; puis « Y aller » ou « Rebrousser chemin ». Fond sombre en

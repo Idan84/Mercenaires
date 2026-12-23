@@ -60,9 +60,10 @@ const pickTavernier=(random=Math.random)=>pickTavernVariant("tavernier",random);
 const tavernLayerSrc=L=>L.src||TAVERN_ASSETS+L.key+".webp";
 const TAVERN_MENU=["talk","missions","recruits","cellar","canteen"];
 // Une salle à construire n'apparaît qu'une fois construite (Idan, 2026-11-26 : « l'image du menu n'apparaît pas si on n'a
-// pas construit la cantine (le mur reste vide) ») : son calque, sa zone, son nom et sa ligne du bouton du lieu. La zone et
-// le bâtiment qui l'ouvre (camp-buildings.json) ; elle se construit dans la fenêtre Construction (camp-buildings-ui.js).
-const TAVERN_ZONE_BUILDINGS={canteen:"canteen"};
+// pas construit la cantine (le mur reste vide) » ; 2026-12-23, la Cave : « virer la trappe si elle n'est pas
+// construite ») : son calque, sa zone, son nom et sa ligne du bouton du lieu. La zone et le bâtiment qui l'ouvre
+// (camp-buildings.json) ; elle se construit dans la fenêtre Construction (camp-buildings-ui.js).
+const TAVERN_ZONE_BUILDINGS={canteen:"canteen",cellar:"cellar"};
 function tavernZoneOpen(key,campaign=typeof game!=="undefined"?game.campaign:null){
   const code=TAVERN_ZONE_BUILDINGS[key];
   if(!code) return true;

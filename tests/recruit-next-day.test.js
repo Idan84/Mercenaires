@@ -88,7 +88,7 @@ globalThis.MercenairesSchoolDirector=require("../game-core/school-director.js");
 const panel=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue",
   fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8")+"\nreturn {renderSchoolDirectorPanel};")(
   {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill:text=>String(text||""),firstName:m=>m.name});
-panel.renderSchoolDirectorPanel();
+panel.renderSchoolDirectorPanel("director",$("director-panel"));
 assert.match(elements["director-panel"].innerHTML,new RegExp(`data-director-offer="${recruit.id}" disabled title="Il rejoint la compagnie demain matin\\.">`));
 assert.doesNotMatch(elements["director-panel"].innerHTML,new RegExp(`data-director-offer="${other.id}" disabled`));
 

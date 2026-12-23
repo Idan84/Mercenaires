@@ -26,13 +26,9 @@ function renderCellar(){
   const box=$("tavern-cellar"),c=game.campaign,rules=cellarRulesOf();
   if(!box) return;
   if(!c||!rules){ box.innerHTML=""; return; }
-  const camp=campaignRules(),row=camp.campBuildingRow(rules.ROOM),level=camp.buildingLevel(c,rules.ROOM),copy=cellarCopy();
-  if(!level){
-    const action=typeof campBuildingAction==="function"?campBuildingAction(c,rules.ROOM,level):"";
-    box.innerHTML=`<p class="tavern-canteen-intro">${esc(row?.description||"")}</p>
-      <p class="building-info"><span>À construire</span></p><div class="building-actions">${action}</div>`;
-    return;
-  }
+  const camp=campaignRules(),level=camp.buildingLevel(c,rules.ROOM),copy=cellarCopy();
+  // Elle se construit dans la fenêtre Construction (Idan, 2026-12-23) : d'ici là, sa trappe n'est pas dans la taverne.
+  if(!level){ box.innerHTML=""; return; }
   // La première visite du jour tire les deux combattants (gardés jusqu'au lendemain).
   const drawn=!rules.tonight(c);
   const t=rules.draw(c);

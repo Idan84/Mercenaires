@@ -59,11 +59,8 @@ function tavernLog(message,kind="info"){
 function renderCompanyMeta(){
   const c=game.campaign;
   if(!c) return;
-  $("company-gold").textContent=fmt(c.company.gold);
-  $("company-gold").classList.toggle("negative",c.company.gold<0||(typeof debtTotal==="function"&&debtTotal(c)>0));
+  // L'or, les places et les salaires sont dans la barre du haut (Idan, 2026-12-23).
   $("company-day").textContent=c.day;
-  $("company-dorm").textContent=dormitoryPlacesText(campaignRules().dormitoryUsed(c))+" / "+c.company.camp.dormitoryCapacity;
-  $("company-payroll").textContent=fmt(campaignRules().payroll(c));
   // Renommée (09 §2) en étoiles ; la valeur et son détail au survol.
   $("company-renown").innerHTML=renderRenownStars(campaignRules().companyRenown(c));
 }

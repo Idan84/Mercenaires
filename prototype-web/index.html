@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="roster.css" />
   <link rel="stylesheet" href="memorial.css" />
   <link rel="stylesheet" href="journal.css" />
+  <link rel="stylesheet" href="arrival.css" />
 </head>
 <body data-screen="home">
   <aside id="game-hud" class="game-hud hidden" aria-label="Interface de jeu">
@@ -195,30 +196,27 @@
            boutons du menu principal »). -->
       <section id="camp-home" class="camp-hub" aria-label="Accueil du camp"></section>
 
-      <section class="camp-scene hidden" data-camp-scene-panel="company" aria-label="Ma Compagnie">
+      <!-- Construction (Idan, 2026-12-23 : la fenêtre s'appelle comme son bouton) : les bâtiments à construire et les miens ;
+           le nom de la compagnie, le jour et la renommée en petit, en tête. Les postes se nomment sur la page de leur
+           bâtiment, les lieutenants au Dortoir. -->
+      <section class="camp-scene hidden" data-camp-scene-panel="company" aria-label="Construction">
         <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
         <section class="panel">
           <div class="section-title-row">
             <div>
-              <p class="eyebrow">Ma Compagnie</p>
-              <h2 id="company-title">Compagnie sans nom</h2>
+              <p class="eyebrow" id="company-title">Compagnie sans nom</p>
+              <h2>Construction</h2>
             </div>
             <div class="company-actions">
               <div class="company-meta">
-                <span>Or <strong id="company-gold">1 000</strong> <button id="test-gold-btn" class="test-tool" title="Outil de test : ajoute 1 000 PO">+1 000 (test)</button></span>
                 <span>Jour <strong id="company-day">1</strong></span>
-                <span>Dortoir <strong id="company-dorm">—</strong></span>
-                <span title="Salaires versés chaque jour aux membres sous contrat">Salaires <strong id="company-payroll">—</strong> PO/j</span>
                 <span id="company-renown-meta">Renommée <strong id="company-renown">—</strong></span>
                 <span id="save-status" class="save-status"></span>
+                <button id="test-gold-btn" class="test-tool" title="Outil de test : ajoute 1 000 PO">+1 000 PO (test)</button>
               </div>
               <button id="mission-test-btn" class="primary">Mission Test</button>
             </div>
           </div>
-          <section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"></section>
-          <!-- Les postes (Idan, 2026-12-01 : les nominations n'ont « rien à faire » à l'Intendance ; « On va les mettre dans ma
-               compagnie et dans chaque bâtiment ») : chacun aussi sur la page de son bâtiment (camp-buildings-ui.js). -->
-          <section class="company-posts" aria-label="Postes"><h3>Postes</h3><div class="role-panels company-post-panels"><div id="company-steward-panel" class="steward-panel"></div><div id="medic-panel" class="steward-panel medic-panel"></div><div id="director-panel" class="steward-panel director-panel"></div><div id="doctore-panel" class="steward-panel director-panel"></div><div id="veteran-panel" class="steward-panel director-panel"></div><div id="blade-master-panel" class="steward-panel director-panel"></div><div id="alchemist-panel" class="steward-panel director-panel"></div><div id="pleasure-master-panel" class="steward-panel director-panel"></div><div id="trainer-panel" class="steward-panel director-panel"></div></div></section>
           <section id="camp-buildings" class="camp-buildings" aria-label="Constructions du camp"></section>
         </section>
       </section>
@@ -226,6 +224,8 @@
       <section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">
         <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
         <section id="dormitory-view" class="dormitory-panel"></section>
+        <!-- Les lieutenants au Dortoir (Idan, 2026-12-23), où l'on construit leurs quartiers. -->
+        <section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"></section>
         <!-- Registre du dortoir en plein écran. Le HUD revient en quittant le registre. -->
         <section id="roster-panel" class="panel roster-panel" aria-label="Tous les mercenaires">
           <div class="rg-canvas">
@@ -463,22 +463,7 @@
     </section>
   </main>
 
-  <dialog id="expedition-dialog" class="expedition-dialog">
-    <div class="dialog-head">
-      <div><p class="eyebrow">Escouade sur place</p><h2 id="expedition-dialog-title">Expédition</h2></div>
-    </div>
-    <p id="expedition-dialog-text"></p>
-    <!-- L'éclaireur (Idan, 2026-11-09) : choisi parmi l'escouade, il part repérer le camp avant le combat. -->
-    <div id="expedition-scout" class="expedition-scout" hidden>
-      <p>Qui part en éclaireur ? Il repère le terrain et les ennemis qu’il voit, mais il peut être capturé : prisonnier, vous le récupérez si vous gagnez ; sinon, il est perdu. Son animal le suit.</p>
-      <div id="expedition-scout-list" class="expedition-scout-list"></div>
-    </div>
-    <div class="actions-row">
-      <button type="button" id="expedition-dialog-fight" class="primary" data-expedition-fight="">Commencer le combat</button>
-      <button type="button" id="expedition-dialog-scout" class="secondary" data-expedition-scout="">Envoyer un éclaireur</button>
-      <button type="button" class="secondary" data-expedition-later>Plus tard</button>
-    </div>
-  </dialog>
+  <dialog id="expedition-dialog" aria-labelledby="expedition-dialog-title"></dialog>
 
   <!-- L'éclaireur (Idan, 2026-12-04 ; scout-ui.js) : on ne voit pas encore la carte. L'attente au coin du feu, dix
        secondes ; son retour et son récit (ou son absence) ; puis « Y aller » ou « Rebrousser chemin ». Fond sombre en

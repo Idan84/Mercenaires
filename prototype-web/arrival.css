@@ -1,0 +1,115 @@
+/* Avant le combat — V4, à l’échelle commune de screen-ui.js. */
+#expedition-dialog {
+  width:1920px; height:1080px; max-width:none; max-height:none;
+  padding:0; margin:auto; border:0; overflow:hidden; background:#1a1109;
+  font:26px/1.1 "EB Garamond",Georgia,serif; color:#331b12; font-variant-numeric:lining-nums;
+  --paper:url("assets/arrival/paper.webp");
+  --leather:url("assets/arrival/leather.webp");
+  --brown:url("assets/arrival/brown.webp");
+  --red:url("assets/arrival/red.webp");
+  --swords:url("assets/arrival/swords.webp");
+  --scope:url("assets/arrival/scope.webp");
+  --orn:url("assets/arrival/orn.webp");
+}
+#expedition-dialog::backdrop { background:#080908 }
+#expedition-dialog * { box-sizing:border-box }
+#expedition-dialog button { min-height:0; min-width:0; box-shadow:none; border-radius:0; text-transform:none; letter-spacing:normal }
+
+#expedition-dialog button { color:inherit;cursor:pointer;background:transparent;border:0;font:inherit;padding:0;position:relative }
+#expedition-dialog button:focus-visible { outline:3px solid #efb652;outline-offset:3px }
+#expedition-dialog button:hover { filter:brightness(1.19) }
+#expedition-dialog .kicker { font:700 21px Cinzel;letter-spacing:3.4px;color:#edc078;display:flex;align-items:center }
+#expedition-dialog .kicker:before { content:"";margin:0 17px 0 3px;width:10px;height:10px;background:#ffe19b;transform:rotate(45deg);border:2px solid #956637;box-shadow:0 0 0 2px #e3b06b }
+#expedition-dialog .sub { font-size:26px;color:#f8ecd8;letter-spacing:.1px }
+#expedition-dialog .sub i { font-size:16px;display:inline-block;margin:0 13px;color:#d9a453;font-style:normal }
+#expedition-dialog h2:before, #expedition-dialog h2:after { content:"";width:127px;height:25px;margin:0 18px;background:var(--orn) center/contain no-repeat;filter:brightness(.7) }
+#expedition-dialog .btn { display:inline-flex;align-items:center;justify-content:center;height:75px;min-width:236px;padding:0 34px;background:var(--brown) center/100% 145% no-repeat;filter:drop-shadow(0 3px 3px #0009);text-shadow:1px 2px 2px #1b0606;font:700 28px "EB Garamond";white-space:nowrap }
+#expedition-dialog .btn:hover { filter:brightness(1.3) drop-shadow(0 0 6px #ffc06066) }
+#expedition-dialog .btn:active { transform:translateY(2px) }
+#expedition-dialog .btn.primary { background-image:var(--red);color:#fff3d4 }
+#expedition-dialog .btn em { width:48px;height:48px;margin-right:12px;background:var(--scope) center/contain no-repeat;filter:drop-shadow(1px 2px 2px #000) }
+#expedition-dialog .btn.primary em { background-image:var(--swords) }
+#expedition-dialog .back { font-size:27px;min-width:175px;color:#e7cda5;text-decoration:underline;text-underline-offset:6px;text-decoration-color:#886039 }
+#expedition-dialog .actions { display:flex;align-items:center }
+#expedition-dialog .actions button+button { margin-left:22px }
+#expedition-dialog .pick .selected, #expedition-dialog .pick .person.selected:hover { color:#ffebc5;background:linear-gradient(#370d0cc9,#380d0ba9),var(--leather) center/cover;box-shadow:0 0 0 2px #70401e,inset 0 0 0 2px #d0994f,inset 0 0 0 5px #4c1a0e,inset 0 0 0 6px #a9773f,0 3px 7px #4f200b77 }
+#expedition-dialog .pick .primary em { background-image:var(--scope) }
+#expedition-dialog article { width:1920px;height:1080px;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:250px 1fr 112px;background:#1a1109 }
+#expedition-dialog article:after { content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px #321e0c,inset 0 0 0 4px #aa7c43,inset 0 0 0 6px #482610;pointer-events:none }
+#expedition-dialog header { background:linear-gradient(90deg,#090a10b0,#080a1133 42%,transparent 65%),var(--view) center/100% 100% no-repeat;color:#fff0d2;display:flex;flex-direction:column;justify-content:center;padding:0 105px;text-shadow:1px 3px 4px #050307 }
+#expedition-dialog header.mist { background-size:cover,100% 478px;background-position:center,center 34% }
+#expedition-dialog h1 { font:700 72px/1.1 "EB Garamond";letter-spacing:-.8px;margin:12px 0 }
+#expedition-dialog h1 span { font-weight:500;font-style:italic;color:#f8deb4;font-size:.82em }
+#expedition-dialog section { position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:18px 78px 12px;border-image:var(--paper) 430 390 160 fill / 137px 120px 75px stretch }
+#expedition-dialog section:before, #expedition-dialog section:after { content:'';position:absolute;left:0;right:0;height:9px;background:linear-gradient(#281305,#9e7139,#f7d486,#a77030,#361c0a);box-shadow:0 2px 6px #1e0a0380 }
+#expedition-dialog section:before { top:-4px }
+#expedition-dialog section:after { bottom:-4px }
+#expedition-dialog h2 { display:flex;justify-content:center;align-items:center;font:700 36px/1.15 "EB Garamond";color:#622018;margin:0;text-align:center }
+#expedition-dialog .sort { position:absolute;right:122px;top:23px;font:italic 24px "EB Garamond";color:#6b3924 }
+#expedition-dialog .party { width:100%;margin:auto;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-column-gap:14px;grid-row-gap:4px;align-content:center }
+#expedition-dialog .person { padding:9px 14px 9px 20px;display:flex;align-items:center;position:relative;min-width:0;height:110px;text-align:left;line-height:1 }
+#expedition-dialog .person:not(.end):after { content:'';position:absolute;left:2%;right:2%;bottom:-3px;height:1px;background:linear-gradient(90deg,transparent,#a07242aa 16%,#a07242aa 84%,transparent) }
+#expedition-dialog .person:not(.first):before { content:'';position:absolute;left:-8px;top:2%;width:1px;height:96%;background:linear-gradient(transparent,#a07242ac,transparent) }
+#expedition-dialog .face { display:block;flex:none;width:84px;height:84px;background:center/cover;box-shadow:0 0 0 2px #43200d,0 0 0 4px #b1813f,0 0 0 5px #4c2b13,0 5px 10px 2px #2b110757;border-radius:4px;margin-right:21px }
+#expedition-dialog .copy { display:block;min-width:0;flex:1 }
+#expedition-dialog .name, #expedition-dialog .role { display:block;white-space:nowrap;line-height:1.04 }
+#expedition-dialog .name { font-weight:700;font-size:28px;letter-spacing:-.3px }
+#expedition-dialog .role { font-size:24px;color:#793520;font-style:italic;margin:3px 0 }
+#expedition-dialog .pick .person:hover { background:#bc832535;filter:none }
+#expedition-dialog .pick .selected .role { color:#fac984 }
+#expedition-dialog .pick .selected .face { box-shadow:0 0 0 2px #36150a,0 0 0 4px #f4c778,0 0 0 5px #683e1d }
+#expedition-dialog .pick .person:focus-visible { outline:2px solid #8a3c13 }
+#expedition-dialog .message { margin:0 auto;width:93%;text-align:center;font-size:25px;border-top:1px solid #875a3380;height:62px;display:flex;justify-content:center;align-items:center }
+#expedition-dialog .message strong { color:#771c19 }
+#expedition-dialog footer { padding:14px 78px;display:flex;align-items:center;justify-content:space-between;color:#ffe9bb;background:linear-gradient(#140e0de3,#130b09d6),var(--leather) center/cover }
+#expedition-dialog .btn { height:80px;font-size:30px }
+#expedition-dialog .back { font-size:28px;text-align:left }
+#expedition-dialog [data-lines="4"] .person { height:131px }
+#expedition-dialog [data-lines="4"] .face { height:96px;width:96px }
+#expedition-dialog article.compact { grid-template-rows:350px 1fr 120px }
+#expedition-dialog .compact .party { max-width:1640px;grid-row-gap:13px }
+#expedition-dialog .compact .person { height:146px;padding-left:28px }
+#expedition-dialog .compact .face { height:110px;width:110px;margin-right:23px }
+#expedition-dialog .compact .name { font-size:31px }
+#expedition-dialog .compact .role { font-size:26px;margin:5px 0 }
+#expedition-dialog .compact section { padding-top:32px;padding-bottom:22px }
+#expedition-dialog .compact header.mist { background-size:cover,100% 535px;background-position:center,center 47% }
+#expedition-dialog .compact .sort { top:43px }
+#expedition-dialog .single .party { grid-template-columns:repeat(var(--cols),1fr);max-width:calc(var(--cols) * 504px) }
+#expedition-dialog .single .person { height:215px;flex-direction:column;text-align:center;padding:8px 0 0 }
+#expedition-dialog .single .face { height:119px;width:119px;margin:0 0 17px }
+#expedition-dialog .single .person { height:259px }
+#expedition-dialog .single .copy { width:96%;flex:none }
+#expedition-dialog .single .name { font-size:34px }
+#expedition-dialog .single .role { font-size:28px }
+#expedition-dialog .compact[data-lines="3"] .person { height:139px;padding-left:19px }
+#expedition-dialog .compact[data-lines="3"] .face { width:93px;height:93px;margin-right:20px }
+#expedition-dialog .compact[data-lines="3"] section { padding-top:16px;padding-bottom:10px }
+#expedition-dialog .compact[data-lines="3"] .party { grid-row-gap:5px }
+#expedition-dialog .compact[data-lines="3"] .sort { top:25px }
+#expedition-dialog .compact[data-lines="3"] .message { height:53px }
+#expedition-dialog .single .person { height:317px }
+#expedition-dialog .single .face { height:155px;width:155px;margin-bottom:24px }
+#expedition-dialog .single .name { font-size:38px }
+#expedition-dialog .single .role { font-size:30px }
+#expedition-dialog .compact[data-lines="2"] .person { height:169px }
+#expedition-dialog .compact[data-lines="2"] .party { grid-row-gap:19px }
+#expedition-dialog .compact[data-lines="2"] .party { max-width:1750px }
+#expedition-dialog .compact[data-lines="2"] .person { padding-left:20px }
+#expedition-dialog .compact[data-lines="2"] .name { font-size:30px }
+#expedition-dialog .compact[data-lines="2"] .face { width:102px;height:102px }
+#expedition-dialog .name { line-height:1.1 }
+#expedition-dialog .role { margin:2px 0 }
+#expedition-dialog .stat { display:grid;grid-template-columns:1fr auto;align-items:center;width:7.3em;max-width:100%;margin-top:5px;height:1.16em;border-top:1px solid #95612870;color:#2c1b10;font:500 24px/1.04 "EB Garamond",Georgia,serif;text-align:left;font-variant-numeric:normal }
+#expedition-dialog .stat b { font-weight:700;text-align:right }
+#expedition-dialog .compact .stat { font-size:26px;margin-top:8px }
+#expedition-dialog .single .stat { margin:11px auto 0;font-size:28px }
+#expedition-dialog .pick .selected .stat { color:#ffefcf;border-color:#f6d79775 }
+
+#expedition-dialog .face { overflow:hidden; display:grid; grid-template:100% / 100%; place-items:center; background-color:#291c15; color:#ffe3ae }
+#expedition-dialog .face img:not([hidden]) { width:100%; height:100%; object-fit:cover; grid-area:1/1; min-height:0 }
+#expedition-dialog .face span { grid-area:1/1 }
+#expedition-dialog .name, #expedition-dialog .role { overflow:hidden; text-overflow:ellipsis }
+#expedition-dialog h1 { white-space:nowrap; width:100% }
+#expedition-dialog .btn { max-width:1100px; overflow:hidden }
+#expedition-dialog header.hunt { background-size:cover,cover; background-position:center,80% center }

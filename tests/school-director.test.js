@@ -103,9 +103,9 @@ assert.equal(director.directorOf(restoreCampaign(JSON.stringify(old)).state),nul
 // S'il meurt en mission, le poste se libère (comme l'intendant et le médecin ; camp-posts.js).
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8"),/if\(state\.company\.medicId===mercenary\.id\) state\.company\.medicId=null;\s*if\(Posts\) Posts\.release\(state,mercenary\);/);
 
-// Interface : sa fiche à côté de l'intendant et du médecin, dans Ma Compagnie (Idan, 2026-12-01).
+// Interface : il se nomme sur la page de l'École (Idan, 2026-12-01 ; plus dans la fenêtre Construction : 2026-12-23).
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(html,/<div id="medic-panel" class="steward-panel medic-panel"><\/div><div id="director-panel" class="steward-panel director-panel"><\/div>/);
+assert.doesNotMatch(html,/id="director-panel"/);
 assert.match(html,/<script src="\/core\/school-director\.js"><\/script>/);
 assert.match(html,/<script src="school-director-ui\.js"><\/script>/);
 const copy=reference.schoolDirectorDialogue;
@@ -127,20 +127,20 @@ const ui=new Function("game","$","fmt","esc","campaignRules","renderAvatar","ste
   js+"\nreturn {renderSchoolDirectorPanel,directorBestSchool};")(
   game,$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill:(text,vars)=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"").replace(/\{([^|}]*)\|[^}]*\}/g,"$1"),firstName:m=>m.name});
 mage.skills.magic={Feu:42,Eau:12};
-ui.renderSchoolDirectorPanel();
+ui.renderSchoolDirectorPanel("director",$("director-panel"));
 assert.match(elements["director-panel"].innerHTML,/Le directeur de l’École|La directrice de l’École/);
 assert.match(elements["director-panel"].innerHTML,/title="Meilleure école : Feu 42 · /);
 assert.match(elements["director-panel"].innerHTML,/data-director-recall>Lui retirer le poste<\/button>/);
 state.company.directorId=null;
 state.day+=1;
-ui.renderSchoolDirectorPanel();
+ui.renderSchoolDirectorPanel("director",$("director-panel"));
 assert.match(elements["director-panel"].innerHTML,/<summary class="talk-offer-btn"[^>]*>Nommer un directeur de l’École<\/summary>/);
 const order=[...elements["director-panel"].innerHTML.matchAll(/<small>[^<]* (\d+)<\/small>/g)].map(m=>Number(m[1]));
 assert.deepEqual(order,[...order].sort((a,b)=>b-a),"les meilleurs en école d'abord");
 assert.match(elements["director-panel"].innerHTML,new RegExp(`data-director-offer="${mage.id}" title="Feu 42">`));
 assert.doesNotMatch(elements["director-panel"].innerHTML,new RegExp(`data-director-offer="${captain.id}"`),"pas le capitaine");
 state.company.camp.buildings={};
-ui.renderSchoolDirectorPanel();
+ui.renderSchoolDirectorPanel("director",$("director-panel"));
 assert.match(elements["director-panel"].innerHTML,/<p class="medic-locked" title="Construisez d’abord l’École de magie pour nommer un directeur\.">/);
 assert.deepEqual(ui.directorBestSchool({skills:{magic:{}}}),null);
 

@@ -129,15 +129,14 @@ function campRoomsList(c,code){
       </div>`;
   }).join("")}</div>`;
 }
-const CAMP_BUILT_HERE=new Set(["canteen"]);
-// Ma Compagnie : un encart par bâtiment (à construire, puis ses niveaux ; un chantier par bâtiment), les salles de
-// l'École de magie dans le sien.
+// Les salles de la Taverne qui se construisent dans la fenêtre Construction, une fois : la Cantine (Idan, 2026-11-26 : « On
+// ajoute la possibilité de construire dans la fenêtre construction ») et la Cave (Idan, 2026-12-23) ; leur calque
+// n'apparaît dans la taverne qu'une fois construites (tavern-scene-ui.js). La Cantine s'améliore ensuite sur son écran.
+const CAMP_BUILT_HERE=new Set(["canteen","cellar"]);
+// La page d'un bâtiment : son encart (ses niveaux, un chantier par bâtiment), ses salles, ses élèves et ses ouvriers.
 function campBuildingCard(c,code){
   const rules=campaignRules(),row=rules.campBuildingRow(code);
-  // Une salle de la Taverne (lieu taverne) se gère à la Taverne, pas ici ; sauf la Cantine, qui se construit ici (Idan,
-  // 2026-11-26 : « On ajoute la possibilité de construire dans la fenêtre construction ») : son menu n'apparaît au mur
-  // de la taverne qu'une fois construite (tavern-scene-ui.js).
-  if(!row||row.requiert||(row.lieu&&!CAMP_BUILT_HERE.has(code))) return "";
+  if(!row||row.requiert||row.lieu) return "";
   const level=rules.buildingLevel(c,code);
   return `<article class="building-card building-card--care building-card--${esc(code)}">
       <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,code,level)}</span>${campTraineesLine(c,code,level)}</div>
@@ -154,18 +153,20 @@ function campBuildingCard(c,code){
     </article>`;
 }
 
-// Construction (Idan, 2026-12-01 : « deux parties : bâtiment ou salle à construire (on fait des espèces de cartes avec une
-// image du bâtiment dernier niveau, deux lignes d'explications pour le joueur en mode immersif) et un bouton pour
-// déclencher l'action ; bâtiment à améliorer : idem, on sépare simplement en 2 onglets » ; « toute la gestion du bâtiment
-// doit passer par la page du bâtiment » ; « pour l'instant, CSS basique ») : les bâtiments, et les salles d'un bâtiment
-// construit ; une carte chacun (son image du dernier niveau, assets/batiments/<code>.webp, quand elle existera ; sa
-// description). Le Dortoir s'améliore sur sa page : sa carte y mène.
+// Construction (Idan, 2026-12-01 : « on fait des espèces de cartes avec une image du bâtiment dernier niveau, deux lignes
+// d'explications pour le joueur en mode immersif) et un bouton pour déclencher l'action » ; « toute la gestion du bâtiment
+// doit passer par la page du bâtiment » ; « pour l'instant, CSS basique ») : les bâtiments seulement (Idan, 2026-12-23 :
+// « Il faut dans tous les cas différencier la construction de batiments et de salles » ; les salles se construisent sur
+// la page de leur bâtiment), en deux onglets : À construire, une carte chacun (son image du dernier niveau,
+// assets/batiments/<code>.webp, quand elle existera ; sa description ; « Construire ») ; Mes bâtiments (« C'est bien de
+// voir ce qu'on peut monter »), le Dortoir et chaque bâtiment construit, son niveau, son chantier ou son niveau suivant,
+// et « Y aller » : il s'améliore sur sa page.
 const BUILDING_ART_DIR="assets/batiments/";
 let constructionTab="build";
 function constructionEntries(c){
   const rules=campaignRules(),codes=rules.campBuildingCodes?rules.campBuildingCodes():[];
   return codes.map(code=>({code,row:rules.campBuildingRow(code),level:rules.buildingLevel(c,code)}))
-    .filter(({code,row})=>row&&(!row.lieu||CAMP_BUILT_HERE.has(code))&&(!row.requiert||rules.buildingLevel(c,row.requiert)>0));
+    .filter(({code,row})=>row&&!row.requiert&&(!row.lieu||CAMP_BUILT_HERE.has(code)));
 }
 // L'image du dernier niveau (Idan, 2026-12-01 : « tu mets toujours l'image lvl 10 dans construction/amélioration… J'aime
 // cette idée que ce que tu achètes ne ressemble pas du tout à ce que tu obtiens ! C'est l'effet Big Mac ! ») : la Cantine,
@@ -175,11 +176,9 @@ function buildingArt(code,row){
   return `${BUILDING_ART_DIR}${code}.webp`;
 }
 function constructionCard(c,{code,row,level}){
-  const parent=row.requiert?campaignRules().campBuildingRow(row.requiert):null;
   return `<article class="build-card build-card--${esc(code)}">
       <div class="build-card-art" style="background-image:url('${esc(buildingArt(code,row))}')" aria-hidden="true"></div>
       <div class="build-card-body">
-        ${parent?`<p class="build-card-parent">${esc(parent.nom)}</p>`:""}
         <h4>${esc(row.nom)}${level?` <small>niveau ${fmt(level)}</small>`:""}</h4>
         <p class="build-card-text">${esc(row.description||"")}</p>
         ${campBuildingAction(c,code,level)}
@@ -196,7 +195,24 @@ function dormitoryConstructionCard(c){
         <h4>Dortoir <small>niveau ${fmt(quality.niveau)}</small></h4>
         <p class="build-card-text">${esc(quality.nom)} · ${dormitoryPlacesLine(c)}</p>
         ${work?`<span class="building-work">${campWorkText(work,c.day)}</span>`:""}
-        <div class="building-action"><button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Aller au dortoir</button></div>
+        <div class="building-action"><button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Y aller</button></div>
+      </div>
+    </article>`;
+}
+// Un bâtiment construit : son chantier, sinon le prix et la durée de son niveau suivant ; « Y aller » ouvre sa page (la
+// Cantine et la Cave : leur salle de la Taverne).
+function ownedBuildingCard(c,{code,row,level}){
+  const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
+  const state=work?`Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}.`
+    :next?`Niveau suivant : ${fmt(next.gold)} PO · ${campDays(next.days)}${c.company.gold<next.gold?" · pas assez d’or":""}`
+    :"Niveau maximal.";
+  const go=row.lieu?`data-open-tavern-place="${esc(code)}"`:`data-open-building="${esc(code)}"`;
+  return `<article class="build-card build-card--owned build-card--${esc(code)}">
+      <div class="build-card-art" style="background-image:url('${esc(buildingArt(code,row))}')" aria-hidden="true"></div>
+      <div class="build-card-body">
+        <h4>${esc(row.nom)} <small>niveau ${fmt(level)}</small></h4>
+        <p class="build-card-text">${esc(state)}</p>
+        <div class="building-action"><button type="button" class="primary" ${go}>Y aller</button></div>
       </div>
     </article>`;
 }
@@ -205,18 +221,16 @@ function renderCampBuildings(){
   if(!box) return;
   if(!c){ box.innerHTML=""; return; }
   const rules=campaignRules(),entries=constructionEntries(c);
-  const toBuild=entries.filter(e=>!e.level);
-  const toUpgrade=entries.filter(e=>e.level&&(rules.buildingWork(c,e.code)||rules.nextBuildingLevel(c,e.code)));
+  const toBuild=entries.filter(e=>!e.level),owned=entries.filter(e=>e.level);
   const tab=(key,label,n)=>`<button type="button" role="tab" class="build-tab" data-construction-tab="${key}" aria-selected="${constructionTab===key}">${label} <span>${fmt(n)}</span></button>`;
-  const cards=constructionTab==="upgrade"?[dormitoryConstructionCard(c),...toUpgrade.map(e=>constructionCard(c,e))]:toBuild.map(e=>constructionCard(c,e));
-  box.innerHTML=`<h3>Constructions</h3>
-    <div class="build-tabs" role="tablist">${tab("build","À construire",toBuild.length)}${tab("upgrade","À améliorer",toUpgrade.length+1)}</div>
+  const cards=constructionTab==="owned"?[dormitoryConstructionCard(c),...owned.map(e=>ownedBuildingCard(c,e))]:toBuild.map(e=>constructionCard(c,e));
+  box.innerHTML=`<div class="build-tabs" role="tablist">${tab("build","À construire",toBuild.length)}${tab("owned","Mes bâtiments",owned.length+1)}</div>
     <div class="build-grid" role="tabpanel">${cards.join("")||`<p class="muted">Rien à construire pour l’instant.</p>`}</div>`;
   renderDormitory();
   renderBuildingPage();
 }
 function chooseConstructionTab(key){
-  constructionTab=key==="upgrade"?"upgrade":"build";
+  constructionTab=key==="owned"?"owned":"build";
   renderCampBuildings();
 }
 
@@ -424,6 +438,8 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-dorm-quarter]")) buildLieutenantQuarter();
     else if(event.target.closest("[data-camp-build]")) buildCampBuilding(event.target.closest("[data-camp-build]").dataset.campBuild);
     else if(event.target.closest("[data-construction-tab]")) chooseConstructionTab(event.target.closest("[data-construction-tab]").dataset.constructionTab);
+    else if(event.target.closest("[data-open-building]")) openBuildingPage(event.target.closest("[data-open-building]").dataset.openBuilding);
+    else if(event.target.closest("[data-open-tavern-place]")&&typeof openTavernPlace==="function") openTavernPlace(event.target.closest("[data-open-tavern-place]").dataset.openTavernPlace);
   });
   document.addEventListener("change",event=>{
     const select=event.target.closest?.("[data-captain-training]");

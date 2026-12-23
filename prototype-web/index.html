@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="pictos.css" />
   <link rel="stylesheet" href="roster.css" />
   <link rel="stylesheet" href="memorial.css" />
+  <link rel="stylesheet" href="journal.css" />
 </head>
 <body data-screen="home">
   <aside id="game-hud" class="game-hud hidden" aria-label="Interface de jeu">
@@ -661,6 +662,7 @@
   <!-- Détail d'une mission de la Taverne (Idan, 2026-10-31) : illustration, titre, difficulté, faits, lettre, action. -->
   <dialog id="mission-detail" class="mission-detail" aria-labelledby="mission-detail-title"><div id="mission-detail-body"></div></dialog>
   <!-- Notification du jour (Idan, 2026-10-31) : l'essentiel de la journée, de l'urgent au reste (day-news-ui.js). -->
+  <dialog id="company-journal" aria-label="Journal de bord de la compagnie"></dialog>
   <dialog id="day-news-dialog" class="day-news" aria-labelledby="day-news-title">
     <header class="day-news-head"><h2 id="day-news-title"></h2><small id="day-news-sub"></small></header>
     <ul id="day-news-list" class="day-news-list"></ul>
@@ -810,6 +812,8 @@
   <script src="tavern-layers.js"></script>
   <script src="tavern-scene-ui.js"></script>
   <script src="day-news-ui.js"></script>
+  <script src="journal-model.js"></script>
+  <script src="journal-ui.js"></script>
   <script src="contract-ui.js"></script>
   <script src="hover-card-ui.js"></script>
   <script src="vendor/mustache.min.js"></script>

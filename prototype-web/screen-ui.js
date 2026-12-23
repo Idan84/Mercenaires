@@ -445,7 +445,11 @@ function toggleHudChoice(action,button,items){
 // Les actions de droite : Combat, Nouvelles (le pigeon : les nouvelles du jour, rouvertes, même après un rechargement :
 // day-news-ui.js), Journal, Discussions.
 function runHudAction(action,button){
-  if(action==="journal"){toggleHudJournal();return;}
+  if(action==="journal"){
+    if(typeof CampJournal!=="undefined") CampJournal.open();
+    else toggleHudJournal();
+    return;
+  }
   if(action==="news"){
     if(typeof showTodayNews==="function") showTodayNews();
     return;

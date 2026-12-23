@@ -16,6 +16,21 @@ Le château en ruines est la future base de la compagnie. Au départ : la **Tave
 **dortoir de 25 places** ; **10 000 pièces d'or** (or de départ et revenus seront recalés ensemble plus tard) ;
 l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
 
+### Le bulletin du matin et le journal de bord (Idan, 2026-12-23)
+
+Le pigeon rouvre les nouvelles du jour. Le bulletin place en tête les affaires qui bloquent réellement le lendemain.
+Une journée sans nouvelle laisse le camp visible. Fermer le bulletin ne fait pas avancer le temps. La caisse indique le
+solde actuel, les dépenses et les impayés du matin sont datés.
+
+Le livre de la barre ouvre le journal de la compagnie. On peut rechercher un nom ou un lieu, marquer une entrée à
+suivre et retrouver les obligations du jour. Le journal garde le fait et, quand elle est connue, son issue. Une
+ancienne visite, un combat passé ou une décision prise ne redéclenchent aucune action. Une entrée peut mener à la
+discussion, aux comptes de l’intendant, au marchand présent, à une recrue encore à la taverne ou à la fiche d’un membre.
+Le parcours lie les faits par l’identifiant du mercenaire, même après un changement de nom.
+
+Les archives accompagnent la sauvegarde. Sur une ancienne partie, on conserve le dernier bulletin disponible.
+On ne reconstitue pas de journées fictives. Les entrées marquées sont prioritaires en cas de manque de place.
+
 ## 2 — Taverne
 
 Le **cœur du début de partie**, tenue par un **vieux nain caustique** : personnage récurrent et aide volontaire, pas un

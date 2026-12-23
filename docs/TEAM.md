@@ -93,6 +93,7 @@ Une ligne par chantier ouvert ; on la retire quand il est fusionné.
 
 | Chantier | Responsable | Branche / PR | État |
 |---|---|---|---|
+| Bulletin du matin et journal de bord | Chatty | chatty/journal-de-bord | Intégration UI, relecture JC |
 
 ## En attente de décision
 

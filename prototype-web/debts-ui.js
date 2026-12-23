@@ -43,7 +43,7 @@ function bonusDebtLine(owed,list=[]){
 function debtNews(report){
   const copy=debtCopy().day_news||{},c=game.campaign,out=[];
   const owed=(report?.salaries?.owed||0)+(report?.stable?.owed||0);
-  if(owed>0) out.push({tone:"alert",icon:"gold",text:copy.text,detail:debtFill(copy.detail,{montant:fmt(owed),total:fmt(debtTotal(c))})});
+  if(owed>0) out.push({tone:"alert",icon:"gold",debt:{added:owed,total:debtTotal(c)},text:copy.text,detail:debtFill(copy.detail,{montant:fmt(owed),total:fmt(debtTotal(c))})});
   for(const m of report?.stable?.released||[]) out.push({tone:"alert",icon:"alert",
     text:debtFill(copy.released,{nom:typeof mountName==="function"?mountName(m):m.name,e:typeof mountWords==="function"?mountWords(m).e:""}),
     detail:copy.released_detail});
@@ -57,6 +57,7 @@ function repayDebt(id){
   const result=rules.repay(c,id);
   if(!result.ok) return;
   tavernLog(debtFill(debtCopy().log?.repaid,{nom:result.name,montant:fmt(result.amount),e:debtFemale(entry?.mercenary||entry)?"e":""}),"gear");
+  if(typeof CampJournal!=="undefined") CampJournal.record({icon:"gold",text:"Dette réglée",detail:result.name+" · "+fmt(result.amount)+" PO",faces:[entry?.mercenary].filter(Boolean)});
   saveGame();
   renderGame();
 }

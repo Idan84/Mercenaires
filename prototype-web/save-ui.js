@@ -19,7 +19,22 @@ function savedGame(){
 function saveGame(){
   if(!game.campaign||game.campaign.gameOver) return;
   try{
-    localStorage.setItem(SAVE_KEY,MercenairesCampaign.serializeCampaign(game.campaign,{tavernLog:game.tavernLog||[],dayNews:game.dayNews||null}));
+    const extra={tavernLog:game.tavernLog||[],dayNews:game.dayNews||null,journal:game.journal||[]};
+    const write=()=>localStorage.setItem(SAVE_KEY,MercenairesCampaign.serializeCampaign(game.campaign,extra));
+    try{ write(); }
+    catch(error){
+      // La partie prime sur les archives si le navigateur n’a plus de place.
+      if(error.name!=="QuotaExceededError"||!extra.journal.length) throw error;
+      // Préserver autant de journées récentes que possible.
+      for(;;){
+        const keep=Math.floor(extra.journal.filter(e=>!e.pinned).length/2);
+        let count=0;
+        extra.journal=extra.journal.filter(e=>e.pinned||count++<keep);
+        try{write();break;}
+        catch(retry){if(!keep||retry.name!=="QuotaExceededError") throw retry;}
+      }
+      game.journal=extra.journal;
+    }
     game.saveError=null;
   }catch(error){
     game.saveError="Sauvegarde impossible : "+(error.message||error);
@@ -46,6 +61,7 @@ function showGameOver(){
   game.mission=null;
   game.tavernLog=[];
   game.dayNews=null;
+  game.journal=[];
   game.recruitTalk=null;
   $("game-panel").classList.add("hidden");
   $("game-over-text").textContent=`${name} ${beaten?`a été ${female?"vaincue":"vaincu"} ${beaten}`:"est mort"}${day?" au jour "+day:""}. La compagnie est dissoute et la sauvegarde a été effacée.`;
@@ -67,6 +83,7 @@ function continueSavedGame(){
   game.mission=null;
   game.tavernLog=save.extra.tavernLog||[];
   game.dayNews=save.extra.dayNews||null;
+  game.journal=Array.isArray(save.extra.journal)?save.extra.journal:[];
   game.recruitTalk=null;
   // Bios ajoutées à une ancienne partie : on les sauvegarde tout de suite pour qu'elles ne changent plus.
   if(migrated) saveGame();

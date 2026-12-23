@@ -30,7 +30,7 @@ function mutinyNews(report){
   const today=report?.today,news=mutinyCopy().day_news||{};
   if(today?.status!=="scene") return [];
   const members=mutinyMembers(report);
-  return [{tone:"alert",icon:"swords",text:news.text,detail:mutinyCount(news.detail,members),faces:members}];
+  return [{tone:"alert",icon:"swords",talk:"mutiny",text:news.text,detail:mutinyCount(news.detail,members),faces:members}];
 }
 
 // Le porte-parole : celui à qui l'on doit le plus.
@@ -111,7 +111,9 @@ function mutinyChoice(key,memberId){
     rules.settled(c,m.id);
     $("mutiny-log").insertAdjacentHTML("beforeend",note(mutinyFill(scene.repaid,m)));
     tavernLog(mutinyFill(log.repaid,m,{montant:fmt(result.amount)}),"gear");
-    if(!rules.pending(c)){ $("mutiny-log").insertAdjacentHTML("beforeend",note(scene.outcome?.calm)); tavernLog(log.calm,"info"); }
+    if(!rules.pending(c)){
+      if(typeof CampJournal!=="undefined") CampJournal.answer("mutiny",log.calm);
+      $("mutiny-log").insertAdjacentHTML("beforeend",note(scene.outcome?.calm)); tavernLog(log.calm,"info"); }
     renderMutinyChoices();
     saveGame();
     return;
@@ -125,6 +127,7 @@ function mutinyChoice(key,memberId){
   $("mutiny-log").insertAdjacentHTML("beforeend",`<p class="talk-say talk-say--you"><b>Vous</b><span>« ${esc(variantPhrase(scene.captain?.[key]||[],seed))} »</span></p>`
     +(voice?`<p class="talk-say talk-say--merc"><b>${esc(MercenairesRecruitDialogue.firstName(voice))}</b><span>« ${esc(mutinyFill(reply,voice))} »</span></p>`:"")
     +note(scene.outcome?.[result.success?"calm":"fight"]));
+  if(typeof CampJournal!=="undefined") CampJournal.answer("mutiny",result.success?log.calm:log.fight);
   tavernLog(result.success?log.calm:log.fight,result.success?"info":"bad");
   $("mutiny-choices").innerHTML=mutinyChoicesHtml([result.success?"continue":"fight"]);
   saveGame();

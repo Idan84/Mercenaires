@@ -29,11 +29,10 @@ run(src("picto-ui.js"));
 run(src("memorial-ui.js"));
 ctx.document={body:{dataset:{campScene:"memorial"}}};
 
-// Seules les Cités libres attendent encore la validation artistique.
-const approved=new Set(referenceData.cultureMedia.rows.map(r=>r.cle).filter(key=>key!=="cites-libres"));
-assert.equal(approved.size,31);
+const cultures=new Set(referenceData.cultureMedia.rows.map(r=>r.cle));
+assert.equal(cultures.size,32);
 const files=fs.readdirSync(path.join(web,"assets/memorial"));
-assert.deepEqual(files.sort(),["chapelle",...approved].map(key=>key+".webp").sort());
+assert.deepEqual(files.sort(),["chapelle",...cultures].map(key=>key+".webp").sort());
 for(const file of files){
   const buf=fs.readFileSync(path.join(web,"assets/memorial",file));
   assert.equal(buf.toString("ascii",8,12),"WEBP");
@@ -43,7 +42,7 @@ for(const file of files){
 }
 assert.match(src("memorial.css"),/var\(--veilleuse,none\).*chapelle\.webp/);
 for(const {nom,cle} of referenceData.cultureMedia.rows){
-  assert.equal(ctx.memorialBackdrop(nom),approved.has(cle)?`url("assets/memorial/${cle}.webp")`:"none",nom);
+  assert.equal(ctx.memorialBackdrop(nom),`url("assets/memorial/${cle}.webp")`,nom);
 }
 assert.equal(ctx.memorialBackdrop(undefined),"none");
 assert.equal(ctx.memorialBackdrop("Inconnue"),"none");
@@ -73,6 +72,9 @@ captain.culture="Caravanes de ferrailleurs";
 ctx.enterMemorial();
 assert.match(box.style["--veilleuse"],/caravanes-de-ferrailleurs/);
 captain.culture="Cités libres";
+ctx.enterMemorial();
+assert.equal(box.style["--veilleuse"],'url("assets/memorial/cites-libres.webp")');
+captain.culture="Inconnue";
 ctx.enterMemorial();
 assert.equal(box.style["--veilleuse"],"none");
 assert.match(box.innerHTML,/data-memorial-open="11"/);

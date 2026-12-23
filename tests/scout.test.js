@@ -138,11 +138,14 @@ assert.match(start,/const scouting=scout\?resolveMissionScouting\(scout\):null;\
   "l'éclaireur parti : la carte attend la fin de son récit");
 assert.ok(start.indexOf("showMissionPanel();")>start.indexOf("resolveMissionScouting(scout)"),"la carte s'affiche après le récit");
 const ui=read("contract-ui.js"),html=read("index.html");
-assert.match(html,/id="expedition-dialog-scout"[^>]*data-expedition-scout=""[^>]*>Envoyer un éclaireur</);
-assert.match(html,/id="expedition-scout-list"/);
+// La fenêtre V4 (Idan84/Mercenaires#1007) : écrite par openExpeditionDialog, l'escouade puis le choix de l'éclaireur.
+assert.match(html,/<dialog id="expedition-dialog" aria-labelledby="expedition-dialog-title"><\/dialog>/);
+assert.match(ui,/id="expedition-dialog-scout"[^>]*data-expedition-scout="\$\{esc\(id\)\}"><em><\/em>Envoyer un éclaireur</);
+assert.match(ui,/function openExpeditionScoutChoice\(id\)\{\n  openExpeditionDialog\(id,true\);/);
 assert.match(ui,/startExpeditionCombat\(go\.dataset\.expeditionScoutGo,\{scoutId:Number\(go\.dataset\.scoutId\)\}\)/);
 assert.match(ui,/e\.memberIds\.map\(mid=>game\.campaign\.company\.roster\.find/,"un mercenaire de l'escouade (un animal ne part pas seul)");
-assert.match(ui,/\.sort\(\(a,b\)=>discretion\(b\)-discretion\(a\)\)/,"les plus discrets d'abord");
+assert.match(ui,/if\(pick\) members\.sort\(\(a,b\)=>b\.skill-a\.skill\)/,"les plus discrets d'abord");
+assert.match(ui,/go\.dataset\.scoutId=members\[i\]\.m\.id/,"le premier clic choisit, le bouton envoie");
 
 // 4. Revenu : le rapport (la carte, les ennemis vus), puis le déploiement libre sur la bande de 4 cases, ou la retraite.
 assert.equal(reference.formulaConstants.rows.find(r=>r.code==="combat.deploy.band").valeur,4);

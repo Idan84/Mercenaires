@@ -382,7 +382,9 @@ function showNextBodyguardReturn(){
   if(!dialog.open) dialog.showModal();
 }
 
-// Les deux panoramas par décor restent les mêmes à la réouverture du contrat.
+// Avant le combat, V4 (Chatty, validée par Idan, Idan84/Mercenaires#1007) : un bandeau, l'escouade et ses ordres. Le
+// bandeau : une chasse, le panorama de sa bête ; un contrat, l'un des deux panoramas de son décor (château pour la Cour de
+// sang, cimetière pour le Culte des morts, camp sinon), tiré d'après son identifiant : le même à la réouverture.
 const arrivalHunts = ["wolves","unicorn","cerberus","wild_dogs","butterflies","boars","pegasus","mammoths","triceratops"];
 function arrivalBanner(offer){
   if(offer.hunt || offer.code?.startsWith("hunt_")){
@@ -397,6 +399,11 @@ function arrivalBanner(offer){
   return "assets/arrival/"+stablePick(views,offer.id)+".webp";
 }
 
+// L'escouade sur place (pick = false), puis le choix de l'éclaireur (pick = true). L'éclaireur (Idan, 2026-11-09 : « On
+// peut, avant le combat envoyer un éclaireur choisi parmi les mercenaires de la mission » ; « On envoie après les jours de
+// marche, pas depuis la taverne ») : un mercenaire de l'escouade (son animal le suit ; un animal ne part pas seul), avec sa
+// Discrétion, les plus discrets d'abord. Le premier clic le choisit, le bouton l'envoie ; Retour et Échap ramènent à
+// l'escouade.
 function openExpeditionDialog(id,pick=false){
   const e=game.campaign?.expeditions?.find(x=>x.id===id&&x.status==="arrived");
   const dialog=$("expedition-dialog");

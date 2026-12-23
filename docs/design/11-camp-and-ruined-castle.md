@@ -22,6 +22,11 @@ Le pigeon rouvre les nouvelles du jour. Le bulletin place en tête les affaires 
 Une journée sans nouvelle laisse le camp visible. Fermer le bulletin ne fait pas avancer le temps. La caisse indique le
 solde actuel, les dépenses et les impayés du matin sont datés.
 
+Le bulletin s'ouvre avant les scènes du matin (déserteur, mutins, usurier, demande de salaire) et avant la fenêtre du
+combat : elles viennent à sa fermeture. Choisir une destination dans le bulletin (les recrues, une fiche, les comptes)
+les remet toutes à plus tard, comme dans Discussions ; elles restent dans « À traiter » (Idan, 2026-12-23 : « Garder
+les deux »).
+
 Le livre de la barre ouvre le journal de la compagnie. On peut rechercher un nom ou un lieu, marquer une entrée à
 suivre et retrouver les obligations du jour. Le journal garde le fait et, quand elle est connue, son issue. Une
 ancienne visite, un combat passé ou une décision prise ne redéclenchent aucune action. Une entrée peut mener à la

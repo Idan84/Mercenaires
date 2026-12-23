@@ -62,6 +62,7 @@ function openCampScene(scene="home"){
   }
   if(document.body.dataset.campScene==="quartermaster"&&target!=="quartermaster"&&typeof closeQuartermaster==="function") closeQuartermaster();
   document.body.dataset.campScene=target;
+  if(target==="memorial"&&typeof enterMemorial==="function") enterMemorial();
   if(target==="mercenaries"&&typeof renderMercenaryRoster==="function") renderMercenaryRoster();
   updateCampHomeIcon();
   updateHudContext();
@@ -575,6 +576,11 @@ function initializeScreenUi(){
     if(event.key!=="Escape"||event.repeat) return;
     if(!$("game-pause").classList.contains("hidden")){event.preventDefault();setPauseOpen(false);return;}
     if(document.querySelector("dialog[open]")) return;
+    if(currentScreen()==="camp"&&document.body.dataset.campScene==="memorial"){
+      event.preventDefault();
+      memorialBack();
+      return;
+    }
     if(currentScreen()==="camp"&&document.body.dataset.campScene==="mercenaries"){
       event.preventDefault();
       if(typeof rosterBack!=="function"||!rosterBack()) openCampScene("dormitory");

@@ -63,6 +63,9 @@ jobs:
       - run: node tests/contract-ui.test.js
       - run: node tests/equipment-silhouettes-ui.test.js
       - run: node tests/stars.test.js
+      - run: node tests/roster-facets.test.js
+      - run: node tests/roster-facets-ui.test.js
+      - run: node --check prototype-web/roster-facets-ui.js
       - run: node tests/names.test.js
       - run: node tests/character-sheet.test.js
       - run: node tests/design-lab-tags.test.js

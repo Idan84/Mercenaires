@@ -322,7 +322,8 @@ function renderDormitory(){
   const gold=c.company.gold,expand=rules.nextDormitoryExpansion(c),upgrade=rules.nextDormitoryQuality(c);
   const quarter=rules.nextLieutenantQuarter(c),locked=Boolean(quarter&&quality.niveau<quarter.quality);
   const used=Number(rules.dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0,free=Math.max(0,capacity-used);
-  const fill=capacity>0?Math.min(100,Math.round(used/capacity*1000)/10):0,members=c.company.roster.length;
+  // Les mercenaires sans le capitaine, comme la liste à côté (« 16 mercenaires »).
+  const fill=capacity>0?Math.min(100,Math.round(used/capacity*1000)/10):0,members=c.company.roster.filter(m=>m.id!==c.company.captainId).length;
   const rows=[
     dormitoryRow({attr:"data-dorm-expand",icon:"agrandir",title:"Agrandir",sub:`+${fmt(expand.places)} places`,gold:expand.gold,days:expand.days,
       disabled:Boolean(work)||gold<expand.gold,short:gold<expand.gold}),

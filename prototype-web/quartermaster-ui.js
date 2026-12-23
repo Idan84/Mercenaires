@@ -36,8 +36,10 @@ const STOCK_TABS=[["weapon","Armes","melee"],["armor","Armures","armor"],["helme
 const stockView={tab:"weapon",page:0,picked:null,window:null,total:1};
 const stockKind=i=>i.forSale?"sale":STOCK_KINDS.includes(i.itemType)?i.itemType:"weapon";
 const stockKinds=[...STOCK_TABS,["sale","À vendre"]];
-function renderStockTile({item,count}){
-  return `<li class="stock-tile" data-stock-id="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(itemPublicName(item))}${count>1?" × "+count:""}">
+// À l’école et à la grange, le clic propose directement l’objet. Dans les réserves, il fixe la fiche.
+function renderStockTile(row){ return stockTileMarkup(row,"data-stock-deal"); }
+function stockTileMarkup({item,count},attribute){
+  return `<li class="stock-tile" ${attribute}="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(itemPublicName(item))}${count>1?" × "+count:""}">
     ${gearTile({id:"stock",label:item.name},item).replace('tabindex="0"','tabindex="-1"')}${count>1?`<span class="stock-count">${count}</span>`:""}
   </li>`;
 }
@@ -109,7 +111,7 @@ function renderStock(items){
   stockView.page=Math.min(stockView.page,pages.length-1);
   const page=pages[stockView.page];
   list.innerHTML=page.map(line=>`<div class="qm-line">${line.map(g=>`<section class="stock-group" style="--span:${g.rows.length}" data-stock-group="${esc(g.key)}">
-    <h3>${esc(g.category)}</h3><ul class="stock-grid" style="--span:${g.rows.length}">${g.rows.map(renderStockTile).join("")}</ul>
+    <h3>${esc(g.category)}</h3><ul class="stock-grid" style="--span:${g.rows.length}">${g.rows.map(row=>stockTileMarkup(row,"data-stock-id")).join("")}</ul>
     </section>`).join("")}</div>`).join("")||'<p class="stock-empty">Stock vide</p>';
   for(const name of list.querySelectorAll?.(".stock-group h3")||[]) name.title=name.textContent;
   const header=$("qm-category");
@@ -128,6 +130,7 @@ function markStockForSale(id){
   saveGame();
   renderQuartermaster();
   if(typeof renderMerchant==="function") renderMerchant();
+  if(typeof renderBuildingPage==="function"&&["manual","mount"].includes(item.itemType)) renderBuildingPage();
 }
 function renderQuartermaster(){
   if(!$("quartermaster-stock")||!game.campaign) return;

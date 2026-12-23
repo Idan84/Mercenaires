@@ -16,7 +16,7 @@ const game = {campaign:{company:{stock:[]}}};
 const publicName = item => ({"Tromblon|1":"Tromblon qui crache","Tromblon|3":"Tromblon damasquiné"})[item.name+"|"+item.tier] || item.name;
 const baseName = item => publicName(item) !== item.name ? item.name : "";
 const ui = new Function("saveGame","game","$","esc","gearTile","gearIcon","itemPublicName","itemBaseName",
-  js + "\nreturn {stockGroups,renderQuartermaster,stockView,stockPages,stockKind,markStockForSale};"
+  js + "\nreturn {renderStockTile,stockGroups,renderQuartermaster,stockView,stockPages,stockKind,markStockForSale};"
 )(()=>saves++,game, id => elements[id], esc, (slot,item) => `<tile ${item.qualityCode}>`, kind => `<icon ${kind}>`, publicName, baseName);
 
 const weapon = (name, category, tier) => ({
@@ -81,6 +81,7 @@ assert.match(elements["quartermaster-stock"].innerHTML, /Stock vide/);
 
 // La marque survit à la sauvegarde et ne prend qu'un seul exemplaire.
 const stash=game.campaign.company.stock=[{...weapon("Écu","Boucliers",2),id:7},{...weapon("Écu","Boucliers",2),id:8}];
+assert.match(ui.renderStockTile({item:stash[0],count:1}),/data-stock-deal="7"/);
 ui.markStockForSale("7");
 assert.deepEqual(JSON.parse(JSON.stringify(stash)).map(ui.stockKind),["sale","weapon"]);
 assert.equal(ui.stockGroups(stash.filter(i=>i.forSale))[0].rows[0].count,1);

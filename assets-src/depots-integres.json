@@ -138,7 +138,628 @@
       "type": "remplacer",
       "master": "assets-src/Taverne/Alternate tavernier/smiling-conf.png",
       "le": "2026-12-21"
+    },
+    {
+      "id": "png-cdd26e9bff57",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-volonte-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_volonté_T2_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-818b7b0c0c94",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-volonte-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_volonté_T3_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-1946809403c9",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-volonte-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_volonté_T4_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-e8dfe5d42ba1",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-puissance-magique-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_puissance_magique_T4_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-b076a86f1fce",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-volonte-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_volonté_T1_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-bd8108ef0e2f",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-puissance-magique-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_puissance_magique_T2_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-c70a8bc91943",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-puissance-magique-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_puissance_magique_T3_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-8feb0869dfb1",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-chance-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_chance_T3_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-0f8ef90a13b7",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-puissance-magique-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_puissance_magique_T1_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-859d37339e9e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-chance-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_chance_T1_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-bc12dc6ea5f8",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/amulettes/amulette-de-chance-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Amulettes/Amulette_de_chance_T2_20261024132611.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-beb2d450f289",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-de-mana-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_de_mana_T3_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-ab73a9b3bdf7",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-de-mana-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_de_mana_T4_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-80b3be2f2720",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-de-mana-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_de_mana_T1_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-60a7826875a9",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-de-mana-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_de_mana_T2_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-72b26433ac85",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-de-courage-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_de_courage_T3_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-848fc9fff7aa",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-de-courage-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_de_courage_T4_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-e022ca298375",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-de-courage-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_de_courage_T1_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-53e58c55f45a",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-de-courage-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_de_courage_T2_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-f0b20e42f7a7",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-d-endurance-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_d'endurance_T1_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-d55410ab5d9d",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-d-endurance-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_d'endurance_T2_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-2fa2e03b7f7d",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/ceintures/ceinture-d-endurance-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Ceintures/Ceinture_d'endurance_T3_20261024131626.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-7c35fc086700",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-de-resistance-physique-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_de_résistance_physique_T4_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-c71460775c02",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-de-resistance-physique-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_de_résistance_physique_T2_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-317991416c48",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-de-resistance-physique-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_de_résistance_physique_T3_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-dbbac05ff7d6",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-de-discretion-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_de_discrétion_T3_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-5b831adb0019",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-de-discretion-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_de_discrétion_T4_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-f631b64221f9",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-de-resistance-physique-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_de_résistance_physique_T1_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-3af731c032e8",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-d-esquive-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_d'esquive_T4_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-4212ab9bb701",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-de-discretion-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_de_discrétion_T1_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-7064ccf37d72",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-de-discretion-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_de_discrétion_T2_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-0270c2d0b083",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-d-esquive-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_d'esquive_T1_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-f160dc1861b9",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-d-esquive-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_d'esquive_T3_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-968e9e8e8101",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/capes/cape-d-esquive-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Capes/Cape_d'esquive_T2_20261024144814.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-07f700bebee4",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/chapeau-du-dresseur-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Chapeau_du_dresseur_T2.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-4a9276444553",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/chapeau-du-dresseur-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Chapeau_du_dresseur_T3.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-b87b7b11deca",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/chapeau-d-intelligence-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Chapeau_d_intelligence_T3.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-1420b58bd115",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/chapeau-d-intelligence-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Chapeau_d_intelligence_T4.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-fccb2b4f35c2",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/chapeau-du-dresseur-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Chapeau_du_dresseur_T1.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-1816b7b70cd6",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/casque-de-constitution-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Casque_de_constitution_T4.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-f1838ca9e53c",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/chapeau-d-intelligence-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Chapeau_d_intelligence_T1.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-78e273a0ce3c",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/chapeau-d-intelligence-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Chapeau_d_intelligence_T2.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-bf733d6b3586",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/casque-de-constitution-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Casque_de_constitution_T2.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-a7a6fe6ac6d0",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/casque-de-constitution-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Casque_de_constitution_T3.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-ff4aba0e4d8d",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/casques/casque-de-constitution-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Casques/Casque_de_constitution_T1.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-6f004d3523e9",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-pieges-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_pièges_T4_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-5c07d70f8b80",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-pieges-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_pièges_T2_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-1694cf5b1352",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-pieges-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_pièges_T3_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-0a036e7e6811",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-force-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_force_T3_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-55dc057ce826",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-force-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_force_T4_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-7f449d4ae503",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-pieges-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_pièges_T1_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-1d7c2c2c6f24",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-force-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_force_T1_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-18d9fe97aa81",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-force-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_force_T2_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-ee8ab86bb9ea",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-dexterite-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_dextérité_T2_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-eaab95995e49",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-dexterite-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_dextérité_T3_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-d9bd05a9b4f4",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-dexterite-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_dextérité_T4_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-3d83d6f925f8",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/string-du-charisme-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/String_du_Charisme_T4_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-c1c65d7b0b9e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/gants/gants-de-dexterite-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Gants/Gants_de_dextérité_T1_20261024175252.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-43143807c6e9",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/slip-d-affinite-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/Slip_d'Affinité_T4_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-6765202f5c3b",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/string-du-charisme-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/String_du_Charisme_T2_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-a29694b4a4df",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/string-du-charisme-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/String_du_Charisme_T3_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-0652542745d1",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/slip-d-affinite-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/Slip_d'Affinité_T3_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-85cf0a56cae0",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/string-du-charisme-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/String_du_Charisme_T1_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-38aa5518e723",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/culotte-d-intimidation-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/Culotte_d'Intimidation_T4_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-7dd7092f6ed3",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/slip-d-affinite-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/Slip_d'Affinité_T1_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-68afe82a22e5",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/slip-d-affinite-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/Slip_d'Affinité_T2_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-7c67ce1978eb",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/culotte-d-intimidation-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/Culotte_d'Intimidation_T2_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-5900247ca455",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/culotte-d-intimidation-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/Culotte_d'Intimidation_T3_20261024190237.png",
+      "le": "2026-12-23"
+    },
+    {
+      "id": "png-8c3d7be593f1",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/culottes/culotte-d-intimidation-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Culottes/Culotte_d'Intimidation_T1_20261024190237.png",
+      "le": "2026-12-23"
     }
   ],
-  "row_count": 15
+  "row_count": 84
 }

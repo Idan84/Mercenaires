@@ -29,8 +29,9 @@ run(src("picto-ui.js"));
 run(src("memorial-ui.js"));
 ctx.document={body:{dataset:{campScene:"memorial"}}};
 
-const approved=new Set(["royaumes-du-soleil-levant","terres-des-deux-fleuves","tribus-de-la-jungle",
-  "elfes-noirs","elfes-sylvains","elfes-des-grandes-cites","orcs-noirs","ogres-des-cites-humaines","nains-des-montagnes"]);
+// Seules les Cités libres attendent encore la validation artistique.
+const approved=new Set(referenceData.cultureMedia.rows.map(r=>r.cle).filter(key=>key!=="cites-libres"));
+assert.equal(approved.size,31);
 const files=fs.readdirSync(path.join(web,"assets/memorial"));
 assert.deepEqual(files.sort(),["chapelle",...approved].map(key=>key+".webp").sort());
 for(const file of files){
@@ -68,7 +69,10 @@ ctx.memorialStep(1);
 assert.equal(game.memorialOpen,0);
 ctx.memorialBack();
 assert.match(box.innerHTML,/data-memorial-open="0"/);
-captain.culture="Nains du chaos";
+captain.culture="Caravanes de ferrailleurs";
+ctx.enterMemorial();
+assert.match(box.style["--veilleuse"],/caravanes-de-ferrailleurs/);
+captain.culture="Cités libres";
 ctx.enterMemorial();
 assert.equal(box.style["--veilleuse"],"none");
 assert.match(box.innerHTML,/data-memorial-open="11"/);

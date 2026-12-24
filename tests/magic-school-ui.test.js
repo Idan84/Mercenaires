@@ -27,7 +27,7 @@ for(const file of ["camp-buildings-ui","spell-study-ui","magic-school-ui"])
 run('magicSchoolUi.bind($("building-view"))');
 const click=school=>events.click({stopPropagation(){},target:{closest:s=>s==="[data-school]"?{dataset:{school}}:null}});
 const tag=n=>String(n).padStart(2,"0");
-const art={summoning:"Invocation",lightning:"Foudre",fire:"Feu",illusion:"Illusion",water:"Eau",necromancy:"Necromancie",life:"Vie"};
+const art={transmutation:"Transmutation",summoning:"Invocation",lightning:"Foudre",fire:"Feu",illusion:"Illusion",water:"Eau",necromancy:"Necromancie",life:"Vie"};
 const files=new Set();
 for(let h=1;h<=10;h++){
   levels[school]=h;
@@ -41,7 +41,7 @@ for(let h=1;h<=10;h++){
     images.forEach(file=>files.add(file));
   }
 }
-assert.equal(files.size,395);
+assert.equal(files.size,450);
 for(const file of files) assert.ok(fs.existsSync(path.join(web,"assets/magic-school",file)),file);
 levels[school]=5;
 for(const row of rows.filter(r=>r.code.startsWith("magic_room_"))){
@@ -78,4 +78,4 @@ assert.match(box.innerHTML,/building-post-panel/);
 game.campaign=null;
 run("renderBuildingPage()");
 assert.equal(classes["magic-school"],false);
-console.log("École de magie — 10 accès, 395 images, niveaux mixtes, chantiers et navigation OK");
+console.log("École de magie — 10 accès, 450 images, niveaux mixtes, chantiers et navigation OK");

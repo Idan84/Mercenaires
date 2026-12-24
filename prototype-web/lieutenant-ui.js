@@ -138,7 +138,7 @@ function renderLieutenantTalk(){
   const n=m.lieutenantTalk;
   if(t.mode==="negotiate"&&n){
     $("lieutenant-talk-choices").innerHTML=`<form id="lieutenant-offer" class="talk-offer">
-      <label>${esc(copy.salary_label||"")}<span><input id="lieutenant-offer-salary" type="number" min="${n.current}" value="${n.salary}"> PO</span></label>
+      ${campQuantity(copy.salary_label||"Salaire",{id:"lieutenant-offer-salary",min:n.current,value:n.salary})}
       <button type="submit" class="talk-offer-btn">${esc(copy.submit||"")}</button>
       <button type="button" class="talk-offer-back" data-lieutenant-talk="back">${esc(copy.back||"")}</button>
     </form>`;

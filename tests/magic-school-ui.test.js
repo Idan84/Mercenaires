@@ -1,0 +1,315 @@
+"use strict";
+// node tests/magic-school-ui.test.js
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const web=path.join(__dirname,"../prototype-web");
+const rows=require("../data/reference/camp-buildings.json").rows;
+const school="magic_school",fire="magic_room_fire",levels={},work={},events={},classes={};
+const box={
+  classList:{toggle(key,on){classes[key]=on;}},
+  addEventListener(type,fn){events[type]=fn;},querySelector(){return null;}
+};
+const rules={
+  expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),buildingLevel:(c,key)=>levels[key]||0,
+  buildingWork:(c,key)=>work[key],campBuildingEffects:()=>({}),buildingPlaces:()=>0,
+  trainingRooms:()=>[{building:school,code:school,label:"Salle généraliste"},{building:school,code:fire,label:"Salle du Feu"}],captainTraining:()=>school,
+  nextBuildingLevel(c,key){
+    const level=(levels[key]||0)+1;
+    return level>10?null:{level,gold:100,days:2,locked:key!==school&&level>levels[school],requires:{name:"École"}};
+  }
+};
+const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}}};
+const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,MercenairesCampPosts:{postOf:()=>null},
+  $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
+const run=source=>vm.runInContext(source,ctx);
+for(const file of ["camp-buildings-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
+  run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
+ctx.currentSchoolDirector=()=>null;
+run('magicSchoolUi.bind($("building-view"))');
+const click=school=>events.click({stopPropagation(){},target:{closest:s=>s==="[data-school]"?{dataset:{school}}:null}});
+const tag=n=>String(n).padStart(2,"0");
+const art={transmutation:"Transmutation",summoning:"Invocation",telekinesis:"Telekinesie",lightning:"Foudre",fire:"Feu",illusion:"Illusion",water:"Eau",staff:"Baton",necromancy:"Necromancie",life:"Vie"};
+const files=new Set();
+for(let h=1;h<=10;h++){
+  levels[school]=h;
+  for(let n=0;n<=h;n++){
+    for(const key in art) levels["magic_room_"+key]=n;
+    run('openBuildingPage("magic_school")');
+    assert.equal(classes["magic-school"],true);
+    assert.equal(box.innerHTML.match(/class="magic-hit"/g).length,10);
+    const images=Array.from(box.innerHTML.matchAll(/src="assets\/magic-school\/([^"]+)"/g),m=>m[1]);
+    assert.deepEqual(images,["Ecole-"+tag(h)+".webp",...n?Object.values(art).map(name=>name+"-"+tag(n)+"-E"+tag(h)+".webp"):[]]);
+    images.forEach(file=>files.add(file));
+  }
+}
+assert.equal(files.size,560);
+for(const file of files) assert.ok(fs.existsSync(path.join(web,"assets/magic-school",file)),file);
+levels[school]=5;
+for(const row of rows.filter(r=>r.code.startsWith("magic_room_"))){
+  levels[row.code]=0;
+  click(row.code);
+  assert.ok(box.innerHTML.includes('data-camp-build="'+row.code+'"'));
+  assert.match(box.innerHTML,/Construire/);
+}
+levels[fire]=5;
+levels.magic_room_life=3;
+click(fire);
+assert.match(box.innerHTML,/data-camp-build="magic_room_fire" disabled/);
+assert.match(box.innerHTML,/data-school-train/);
+work[school]={level:6,endDay:4};
+click("");
+assert.match(box.innerHTML,/prêt dans 3\sjours/);
+assert.match(box.innerHTML,/Feu-05-E05.*Vie-03-E05/s);
+levels[school]=6;
+delete work[school];
+work[fire]={level:6,endDay:3};
+click(fire);
+assert.match(box.innerHTML,/prêt dans 2\sjours/);
+assert.equal(run("magicSchoolUi.back()"),true);
+assert.match(box.innerHTML,/Feu-05-E06.*Vie-03-E06/s);
+assert.equal(run("magicSchoolUi.back()"),false);
+click(school);
+assert.match(box.innerHTML,/Puissance magique/);
+click("books");
+assert.match(box.innerHTML,/Aucun manuel/);
+click("");
+assert.match(box.innerHTML,/Nommer un directeur/);
+assert.match(box.innerHTML,/Bibliothèque/);
+assert.doesNotMatch(box.innerHTML,/data-captain-training|Apprentissages/);
+game.campaign.company.gold=0;
+click("build");
+assert.match(box.innerHTML,/dorm-cost is-short/);
+assert.doesNotMatch(box.innerHTML,/Ressources insuffisantes/);
+game.campaign.company.gold=500;
+assert.match(box.innerHTML,/data-camp-build="magic_room_water"/);
+assert.doesNotMatch(box.innerHTML,/data-camp-build="magic_room_fire"/);
+click("magic_room_water");
+assert.match(box.innerHTML,/data-camp-build="magic_room_water"/);
+ctx.currentSchoolDirector=()=>({id:"mage",name:"Orion"});
+ctx.renderAvatar=()=>"<img>";
+click("");
+assert.match(box.innerHTML,/Orion/);
+assert.match(box.innerHTML,/data-character-id="mage"/);
+assert.match(box.innerHTML,/data-director-recall/);
+assert.doesNotMatch(box.innerHTML,/Nommer un directeur/);
+ctx.currentSchoolDirector=()=>null;
+game.campaign.company.roster=[{id:1,name:"Flamme"},{id:2,name:"Onde"}];
+rules.spellStudy={studiesOf:()=>[fire,"magic_room_water"].map((room,i)=>({kind:"perfect",id:i,room,studentId:i+1})),isPlanned:()=>true};
+click(fire);
+assert.match(box.innerHTML,/Apprentissages/);
+click("studies");
+assert.match(box.innerHTML,/Flamme/);
+assert.doesNotMatch(box.innerHTML,/Onde/);
+assert.ok(run("magicSchoolUi.back()"));
+assert.match(box.innerHTML,/data-room="magic_room_fire"/);
+delete rules.spellStudy;
+click("");
+click("director");
+assert.match(box.innerHTML,/disp-register/);
+assert.match(box.innerHTML,/data-director-offer/);
+assert.doesNotMatch(box.innerHTML,/steward-pick/);
+game.campaign=null;
+run("renderBuildingPage()");
+assert.equal(classes["magic-school"],false);
+console.log("École de magie — 10 accès, 560 images, niveaux mixtes, chantiers et navigation OK");
+
+// Le zoom se termine avant la fiche et ne reste jamais affiché.
+game.campaign={day:1,company:{gold:500,roster:[],stock:[]}};
+levels[school]=10;
+delete work[fire];
+let reduced=false,animation,focus,chosen;
+const camera={animate(frames,options){return animation={frames,options,cancel(){this.cancelled=true;}};}};
+box.classList.add=k=>classes[k]=true;
+box.classList.remove=k=>classes[k]=false;
+box.querySelector=selector=>selector===".magic-camera"?(box.innerHTML.includes("magic-camera")?camera:null):{focus(){focus=selector;}};
+ctx.window={matchMedia:()=>({matches:reduced})};
+ctx.chooseCaptainTraining=code=>{chosen=code;};
+rules.trainingRooms=()=>Object.keys(art).map(key=>({code:"magic_room_"+key,building:school,label:key}));
+run('openBuildingPage("magic_school")');
+assert.match(box.innerHTML,/École de magie/);
+for(const key of Object.keys(art)){
+  const code="magic_room_"+key;
+  const [x,y,w,h]=box.innerHTML.split('data-school="'+code+'" style="')[1].split('"')[0].match(/[\d.]+/g).map(Number);
+  levels[code]=0;
+  animation=null;
+  click(code);
+  assert.equal(animation,null);
+  assert.match(box.innerHTML,/magic-camera/);
+  assert.match(box.innerHTML,/Construire/);
+  click("");
+  levels[code]=10;
+  click(code);
+  assert.ok(classes["magic-entering"]);
+  const {frames,options}=animation;
+  assert.ok(options.duration>0);
+  const end=frames.at(-1);
+  assert.equal(end.opacity,0);
+  const [tx,ty,scale]=end.transform.match(/-?[\d.]+/g).map(Number);
+  assert.ok(scale>1);
+  for(const [delta,start,width] of [[tx,x,w],[ty,y,h]]){
+    assert.ok(Math.abs(delta)<=50*(scale-1)+1e-6);
+    assert.ok(Math.abs(delta+(start+width/2-50)*scale)<.01,key);
+  }
+  animation.onfinish();
+  assert.ok(!classes["magic-entering"]);
+  assert.ok(box.innerHTML.includes('data-room="'+code+'"'));
+  assert.doesNotMatch(box.innerHTML,/magic-camera|magic-hit/);
+  assert.equal(focus,".magic-sheet h2");
+  events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-train]"?{dataset:{schoolTrain:code}}:null}});
+  assert.equal(chosen,code);
+  click("");
+  assert.equal(focus,'[data-school="'+code+'"]');
+}
+click(fire);
+const first=animation;
+click("magic_room_water");
+assert.equal(animation,first);
+assert.equal(run("magicSchoolUi.back()"),true);
+assert.ok(first.cancelled);
+first.onfinish();
+assert.match(box.innerHTML,/École de magie/);
+reduced=true;animation=null;
+click(fire);
+assert.equal(animation,null);
+assert.match(box.innerHTML,/data-room="magic_room_fire"/);
+console.log("Dix passages centrés, portes condamnées, interruption, retour et mouvement réduit OK");
+
+// Le directeur et les élèves passent par le même registre que les soins.
+const company=game.campaign.company;
+company.roster=Array.from({length:25},(_,i)=>({id:i,name:"Mage "+i,skills:{magic:{Feu:i+1}}}));
+company.captainId=0;
+company.medicId=1;
+company.intendantId=2;
+company.lieutenantIds=[3];
+company.roster[24].contract={joinDay:2};
+const action=(selector,dataset)=>events.click({stopPropagation(){},target:{closest:s=>s===selector?{dataset}:null}});
+const turn=step=>action("[data-school-step]",{schoolStep:String(step)});
+click("director");
+assert.equal(box.innerHTML.match(/data-director-offer=/g).length,20);
+assert.match(box.innerHTML,/data-director-offer="24" disabled/);
+assert.ok(box.innerHTML.indexOf("Feu 25")<box.innerHTML.indexOf("Feu 24"));
+turn(1);
+assert.equal(box.innerHTML.match(/data-director-offer=/g).length,1);
+assert.match(box.innerHTML,/data-director-offer="4"/);
+ctx.manualRules=()=>({spellOf:()=>({nom:"Boule de feu",ecole:"Feu",code:"fireball",icone:"spells/feu/fireball.webp"})});
+company.stock=[{itemType:"manual",id:12,spellCode:"fireball"},{itemType:"manual",id:13,spellCode:"fireball"},{itemType:"manual",id:14,forSale:true}];
+company.roster[24].spells=[{code:"fireball"}];
+rules.spellStudy={studiesOf:()=>[],canStudy:(c,m)=>({ok:m.id!==21,reason:"En mission"}),canPerfect:()=>({ok:true,room:{code:fire}}),perfectXp:()=>5};
+click("books");
+assert.match(box.innerHTML,/2 exemplaires/);
+action("[data-school-book]",{schoolBook:"12"});
+assert.match(box.innerHTML,/data-study-item="12" data-study-perfect="24"/);
+assert.match(box.innerHTML,/data-study-offer="21" disabled/);
+assert.ok(run("magicSchoolUi.back()"));
+assert.match(box.innerHTML,/2 exemplaires/);
+company.stock=[];
+rules.spellStudy.studiesOf=()=>[{id:"abc",manual:{id:12},room:fire,studentId:4}];
+rules.spellStudy.isPlanned=()=>true;
+click("books");
+assert.match(box.innerHTML,/data-study-stop="abc"/);
+levels.magic_room_staff=0;
+click("build");
+assert.match(box.innerHTML,/pictos\/batons.webp/);
+assert.match(box.innerHTML,/aria-label="Fermer">×/);
+assert.ok(fs.existsSync(path.join(web,"assets/pictos/batons.webp")));
+click(school);
+assert.match(box.innerHTML,/<select data-captain-training>/);
+assert.match(box.innerHTML,/option value="magic_room_fire"/);
+assert.doesNotMatch(box.innerHTML,/data-school-picker/);
+console.log("Registre partagé, pagination, manuels, perfectionnement et annulation OK");
+
+// Les postes du camp réutilisent les portraits et la navigation des soins.
+ctx.MercenairesSchoolDirector={POSTS:[{key:"trainer",building:"trainer_barn",skill:"Dressage"}]};
+company.roster.forEach(m=>m.skills.animal={Dressage:100-m.id});
+const candidates=run('postPickerPage("trainer","Nommer un Dresseur",0)');
+assert.match(candidates,/data-post="trainer" data-director-offer="4"/);
+assert.match(candidates,/Dressage 96/);
+assert.match(candidates,/class="camp-pages"/);
+assert.match(candidates,/data-picker-step="-1"[^>]*disabled/);
+const last=run('postPickerPage("trainer","Nommer un Dresseur",1)');
+assert.match(last,/data-director-offer="24" disabled/);
+assert.match(last,/data-picker-step="1"[^>]*disabled/);
+assert.doesNotMatch(last,/data-director-offer="4"/);
+rules.trainingRooms=()=>Array.from({length:12},(_,i)=>({building:school,code:"room"+i,label:"Salle "+i}));
+rules.captainTraining=()=>"room2";
+const options=run("captainTrainingChoice(game.campaign)");
+assert.equal((options.match(/<option /g)||[]).length,13);
+assert.match(options,/value="room2" selected/);
+assert.match(options,/value="">À la taverne/);
+assert.match(options,/value="room11"/);
+console.log("Maîtres du camp, limites du registre et affectations du capitaine OK");
+
+// La salle dépend de son propre niveau, même si l’école est déjà plus avancée.
+box.querySelector=()=>null;
+for(const [room,name,spellName] of [
+  ["magic_room_life","Vie","Soin rapide"],
+  ["magic_room_illusion","Illusion","Sommeil"],
+  ["magic_room_water","Eau","Tsunami"],
+  ["magic_room_fire","Feu","Trait de feu"],
+  ["magic_room_lightning","Foudre","Éclair"],
+  ["magic_room_summoning","Invocation","Corbeau"],
+  ["magic_room_necromancy","Necromancie","Squelette"],
+  ["magic_room_transmutation","Transmutation","Pétrification"],
+  ["magic_room_telekinesis","Telekinesie","Lévitation"],
+  ["magic_room_staff","Baton",null]
+]){
+  const icon=room==="magic_room_staff"?"batons":"ecole-"+name.toLowerCase();
+  game.campaign.company.gold=500;
+  rules.trainingRooms=()=>[{code:room,building:school,label:rules.campBuildingRow(room).nom}];
+  rules.captainTraining=()=>null;
+  rules.buildingPlaces=(_,code)=>code===room?1+Math.floor(levels[room]/2):0;
+  rules.spellStudy.studiesOf=()=>[];
+  rules.schoolDayOf=()=>({entries:[]});
+  run('openBuildingPage("magic_school")');
+  for(let h=1;h<=10;h++){
+    levels[school]=h;
+    for(let n=1;n<=h;n++){
+      levels[room]=n;
+      click(room);
+      const file="assets/magic-school/interiors/"+name+"-"+tag(n)+".webp";
+      assert.ok(fs.existsSync(path.join(web,file)),file);
+      assert.ok(box.innerHTML.includes('src="'+file+'"'));
+      assert.equal(box.innerHTML.match(/magic-school\/interiors\//g).length,1);
+      assert.ok(box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
+      assert.match(box.innerHTML,/Aucun élève dans cette salle/);
+      assert.ok(box.innerHTML.includes('data-school-train="'+room+'"'));
+      assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
+      if(n===10) assert.match(box.innerHTML,/Niveau maximal/);
+      else {
+        assert.match(box.innerHTML,/picto-or.webp/);
+        assert.equal(box.innerHTML.includes('data-camp-build="'+room+'" disabled'),n===h);
+      }
+      click("");
+      assert.doesNotMatch(box.innerHTML,/magic-interior/);
+    }
+  }
+  levels[room]=levels[school]=7;
+  game.campaign.company.gold=0;
+  click(room);
+  assert.match(box.innerHTML,/dorm-cost is-short/);
+  assert.match(box.innerHTML,/École de niveau 8 requise/);
+  work[room]={level:8,endDay:4};
+  click(room);
+  assert.match(box.innerHTML,/prêt dans 3\sjours/);
+  assert.doesNotMatch(box.innerHTML,/data-build-slaves/);
+  delete work[room];
+  levels[room]=levels[school]=10;
+  rules.captainTraining=()=>room;
+  rules.schoolDayOf=()=>({entries:(spellName?[1,2,3,4,5]:[1,2,3,4,5,6]).map(id=>({id,code:room,xp:120}))});
+  rules.spellStudy.studiesOf=()=>spellName?[{kind:"perfect",id:9,room,studentId:6,spellName}]:[];
+  click(room);
+  assert.match(box.innerHTML,/6\/6 places/);
+  assert.match(box.innerHTML,/Entraînement du capitaine/);
+  if(room==="magic_room_staff"){
+    assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
+    assert.ok(box.innerHTML.includes(rules.campBuildingRow(room).description));
+    console.log("Bâton : 55 couples école et salle, six places, capitaine et entraînement sans sorts OK");
+    continue;
+  }
+  assert.match(box.innerHTML,/data-school="studies"/);
+  click("studies");
+  assert.ok(box.innerHTML.includes("interiors/"+name+"-10.webp"));
+  assert.ok(run("magicSchoolUi.back()"));
+  assert.ok(box.innerHTML.includes("interiors/"+name+"-10.webp"));
+  console.log(name+" : 55 couples école et salle, six places, capitaine et apprentissages OK");
+}

@@ -124,7 +124,7 @@ const game={campaign:state,referenceData:reference};
 globalThis.MercenairesSchoolDirector=require("../game-core/school-director.js");
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue",
-  js+"\nreturn {renderSchoolDirectorPanel,directorBestSchool};")(
+  js+"\nreturn {renderSchoolDirectorPanel,directorBestSchool,schoolPostCandidates,postSkillValue};")(
   game,$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill:(text,vars)=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"").replace(/\{([^|}]*)\|[^}]*\}/g,"$1"),firstName:m=>m.name});
 mage.skills.magic={Feu:42,Eau:12};
 ui.renderSchoolDirectorPanel("director",$("director-panel"));
@@ -134,11 +134,13 @@ assert.match(elements["director-panel"].innerHTML,/data-director-recall>Lui reti
 state.company.directorId=null;
 state.day+=1;
 ui.renderSchoolDirectorPanel("director",$("director-panel"));
-assert.match(elements["director-panel"].innerHTML,/<summary class="talk-offer-btn"[^>]*>Nommer un directeur de l’École<\/summary>/);
-const order=[...elements["director-panel"].innerHTML.matchAll(/<small>[^<]* (\d+)<\/small>/g)].map(m=>Number(m[1]));
+// Nommer (Chatty, 2026-12-24) : un bouton capitaine ouvre le registre du dispensaire (camp-buildings-ui.js, openPostPicker).
+assert.match(elements["director-panel"].innerHTML,/<button type="button" class="cap-btn" data-post-picker="director" title="[^"]*">Nommer un directeur de l’École<\/button>/);
+const picks=ui.schoolPostCandidates(state,"director");
+const order=picks.map(m=>ui.postSkillValue("director",m));
 assert.deepEqual(order,[...order].sort((a,b)=>b-a),"les meilleurs en école d'abord");
-assert.match(elements["director-panel"].innerHTML,new RegExp(`data-director-offer="${mage.id}" title="Feu 42">`));
-assert.doesNotMatch(elements["director-panel"].innerHTML,new RegExp(`data-director-offer="${captain.id}"`),"pas le capitaine");
+assert.ok(picks.some(m=>m.id===mage.id)&&ui.postSkillValue("director",mage)===42);
+assert.ok(!picks.some(m=>m.id===captain.id),"pas le capitaine");
 state.company.camp.buildings={};
 ui.renderSchoolDirectorPanel("director",$("director-panel"));
 assert.match(elements["director-panel"].innerHTML,/<p class="medic-locked" title="Construisez d’abord l’École de magie pour nommer un directeur\.">/);

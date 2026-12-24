@@ -62,8 +62,7 @@ function stockPages(groups){
   return pages;
 }
 function qmPager(page,total){
-  if(total<2) return "";
-  return `<button data-qm-step="-1" aria-label="Page précédente">‹</button> ${page+1} / ${total} <button data-qm-step="1" aria-label="Page suivante">›</button>`;
+  return campPages(page,total,'data-qm-step="-1"','data-qm-step="1"');
 }
 
 function stockDetail(id){
@@ -145,20 +144,14 @@ function renderQuartermaster(){
   renderStewardPanel();
   if(stockView.window==="pay") renderSocialPolicyPanel();
   if(stockView.window==="stock") renderStock(items);
-  if(stockView.window==="appoint") renderQmPicks();
-}
-function renderQmPicks(){
-  const candidates=[...$("steward-panel").querySelectorAll("[data-steward-offer]")];
-  const page=stockView.page,first=page*9;
-  stockView.total=Math.max(1,Math.ceil(candidates.length/9));
-  $("qm-picks").innerHTML='<div class="qm-candidates">'+(candidates.slice(first,first+9).map(b=>b.outerHTML).join("")||"<p>Aucun mercenaire disponible.</p>")+"</div>"+qmPager(page,stockView.total);
 }
 function openQuartermaster(key){
+  if(key==="appoint") return openPostPicker("steward");
   stockView.window=key;
   stockView.page=0;
   const panel=$("qm-window");
   panel.dataset.view=key;
-  $("qm-title").textContent=({stock:"Réserves",pay:"Salaires et corvées",appoint:"Nommer un intendant"})[key];
+  $("qm-title").textContent=({stock:"Réserves",pay:"Salaires et corvées"})[key];
   panel.classList.remove("hidden");
   panel.previousElementSibling.classList.add("hidden");
   renderQuartermaster();
@@ -173,18 +166,18 @@ function closeQuartermaster(){
   if(typeof closeDealMenu==="function") closeDealMenu();
 }
 function qmTurn(step){
-  if(!["stock","appoint"].includes(stockView.window)||stockView.total<2)return;
-  stockView.page=(stockView.page+step+stockView.total)%stockView.total;
-  if(stockView.window==="stock") renderStock(game.campaign.company.stock);
-  else renderQmPicks();
+  if(stockView.window!=="stock"||stockView.total<2)return;
+  const page=stockView.page+step;
+  if(page<0||page>=stockView.total)return;
+  stockView.page=page;
+  renderStock(game.campaign.company.stock);
 }
 function initializeQuartermaster(){
   document.addEventListener("click",event=>{
-    const el=event.target.closest("[data-qm-open],[data-qm-close],[data-qm-step],[data-stock-tab],[data-stock-id],[data-qm-sale],#steward-panel summary,#qm-window");
+    const el=event.target.closest("[data-qm-open],[data-qm-close],[data-qm-step],[data-stock-tab],[data-stock-id],[data-qm-sale],#qm-window");
     if(!el)return;
     const d=el.dataset;
-    if(el.matches("#steward-panel summary")){event.preventDefault();openQuartermaster("appoint");}
-    else if(d.qmOpen)openQuartermaster(d.qmOpen);
+    if(d.qmOpen)openQuartermaster(d.qmOpen);
     else if(d.qmClose!=null||el===event.target&&el.id==="qm-window")closeQuartermaster();
     else if(d.qmStep)qmTurn(Number(d.qmStep));
     else if(d.stockTab){stockView.tab=d.stockTab;stockView.page=0;renderStock(game.campaign.company.stock);}
@@ -200,11 +193,10 @@ function initializeQuartermaster(){
     const el=tile(e);
     if(el&&!el.contains(e.relatedTarget)&&stockView.window==="stock")stockDetail(stockView.picked);
   });
-  let wheelAt=0;
+  const turn=pageWheel(qmTurn);
   document.addEventListener("wheel",e=>{
-    if(!stockView.window||!e.target.closest?.("#qm-window")||!e.deltaY||Date.now()-wheelAt<180)return;
-    wheelAt=Date.now();qmTurn(Math.sign(e.deltaY));
-  });
+    if(stockView.window==="stock"&&stockView.total>1&&e.target.closest?.("#qm-window"))turn(e);
+  },{passive:false});
   document.addEventListener("keydown",e=>{
     if(!stockView.window||e.defaultPrevented||document.querySelector("dialog[open],#deal-menu.is-open"))return;
     if(e.key==="Escape"){e.preventDefault();closeQuartermaster();}

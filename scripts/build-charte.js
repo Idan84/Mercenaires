@@ -138,7 +138,8 @@ const TYPE_GROUPS = [
     // Tailles de la fiche : une part de la hauteur du cartouche (565 px × 14,35 % = 81,08 px) ; ici en pixels.
     checkedStyle("font:700 calc(var(--hc-cart-h) * .54 * var(--hc-name-fit,1))/1.05 var(--police-texte);letter-spacing:.01em", ".hc-banner h3", ST, "nom-fiche", "texte", "43.8px", 1.05, 700, {letterSpacing: ".01em"}, "Hargrim Pierremarteau", "Le nom, dans le cartouche (0,54 × la hauteur du cartouche ; plus petit au-delà de 20 caractères)"),
     checkedStyle("font:italic 500 calc(var(--hc-cart-h) * .29)/1.15 var(--police-texte)", ".hc-title", ST, "titre-fiche", "texte", "23.5px", 1.15, 500, {fontStyle: "italic"}, "Canonnier en herbe", "En italique, le titre sous le nom (0,29 × la hauteur du cartouche ; au masculin pour tous)"),
-    checkedStyle("font:700 22px/1.04 var(--police-texte)", ".hc-origin", ST, "phrase-origine", "texte", "22px", 1.04, 700, {}, "Nain des montagnes au sang de dragon", "La phrase d'origine, ivoire, au bas du portrait"),
+    checkedStyle("font:700 22px/1.04 var(--police-texte)", ".hc-origin", ST, "phrase-origine", "texte", "22px", 1.04, 700, {}, "Nain des montagnes", "Le peuple et la culture au pied du portrait"),
+    checkedStyle("font:italic 500 21px/1.03 var(--police-texte)", ".hc-origin em", ST, "ascendance-fiche", "texte", "21px", 1.03, 500, {fontStyle: "italic"}, "au sang de dragon", "L’ascendance sous le peuple, si elle existe"),
   ]},
 ];
 

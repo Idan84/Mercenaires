@@ -45,7 +45,7 @@ function mutinyOwedHtml(c,members){
     const amount=debts.owedTo(c,m.id),short=gold<amount;
     return `<li><span class="mutiny-face" title="${esc(m.name)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</span>
       <span>${esc(mutinyFill(copy.owed,m,{montant:fmt(amount)}))}</span>
-      <button type="button" class="secondary debt-repay" data-mutiny="repay" data-mutiny-member="${esc(m.id)}"${short?` disabled title="${esc(copy.short||"")}"`:""}>${esc(mutinyFill(copy.options?.repay,m,{montant:fmt(amount)}))}</button></li>`;
+      <button type="button" class="cap-btn debt-repay" data-mutiny="repay" data-mutiny-member="${esc(m.id)}"${short?` disabled title="${esc(copy.short||"")}"`:""}>${esc(mutinyFill(copy.options?.repay,m,{montant:fmt(amount)}))}</button></li>`;
   }).join("")}</ul>`;
 }
 function mutinyChoicesHtml(keys){

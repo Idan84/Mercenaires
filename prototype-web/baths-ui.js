@@ -9,8 +9,8 @@ const bathsUi=(()=>{
     if(work) return `<div class="bath-build">Sauna en construction<small>Prêt dans ${campDays(work.endDay-c.day)}</small></div>`;
     if(!next) return "";
     const cost=campCost(next),lack=campLack(c,cost);
-    return `<button type="button" class="bath-build" data-camp-build="baths_sauna"${lack.text||next.locked?" disabled":""}>
-      Construire le sauna<small>${campCostText(cost)}${lack.text?" · "+lack.text:""}</small>
+    return `<button type="button" class="bath-build" data-camp-build="baths_sauna"${lack.any||next.locked?" disabled":""}>
+      Construire le sauna<small>${campCostHtml(cost,lack)}</small>
     </button>`;
   }
 
@@ -52,8 +52,8 @@ const bathsUi=(()=>{
         ${trainees.join("")||"<em>Aucun entraînement aujourd’hui.</em>"}
       </section>
       ${rules.captainTraining(c)===code?
-        `<div class="bath-assigned">Capitaine au sauna dès demain matin${captainTrainingChoice(c)}</div>`:
-        '<button type="button" class="bath-train" data-train-sauna>Entraîner le capitaine ici <small>Dès demain matin</small></button>'}
+        captainTrainingChoice(c):
+        '<button type="button" class="cap-btn bath-train" data-train-sauna>Entraîner le capitaine ici <small>Dès demain matin</small></button>'}
       ${dispensaryUi.upgrade(c,rules,code,"Améliorer le sauna")}
     </div>`;
   }

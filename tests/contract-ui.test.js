@@ -641,7 +641,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
   // La fenêtre du candidat (Idan, 2026-11-22) : sa fiche à côté de la discussion, un fond noir flou derrière.
   {
     const tavernJs = fs.readFileSync(path.join(root, "prototype-web/tavern-ui.js"), "utf8");
-    assert.match(html, /<dialog id="recruit-talk-dialog" class="talk-dialog talk-dialog--recruit talk-dialog--fiche" aria-labelledby="recruit-talk-name">\s*<div id="recruit-talk-card" class="recruit-fiche"><\/div>\s*<div class="recruit-talk-box conv">/);
+    assert.match(html, /<dialog id="recruit-talk-dialog" class="talk-dialog talk-dialog--fiche" aria-labelledby="recruit-talk-name">\s*<div id="recruit-talk-card" class="recruit-fiche"><\/div>\s*<div class="recruit-talk-box conv">/);
     // La boîte de dialogue (Idan, 2026-11-24, d'après la maquette de Chatty) : une croix pour fermer, la conversation sur le
     // parchemin (elle seule défile), les réponses en dessous.
     assert.match(html, /<button type="button" class="conv-close" data-talk="leave" aria-label="Fermer"[^>]*>✕<\/button>\s*<button type="button" class="conv-fold" aria-expanded="true" aria-label="Replier la fiche"[^>]*><\/button>\s*<div class="conv-page"><div id="recruit-talk-log" class="talk-log" aria-live="polite"><\/div><\/div>\s*<div id="recruit-talk-choices"><\/div>/);

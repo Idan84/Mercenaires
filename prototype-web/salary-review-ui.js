@@ -67,7 +67,7 @@ function salaryBubble(){
 function salaryChoicesHtml(m,entry,mode){
   const scene=salaryCopy().scene||{};
   if(mode==="negotiate"&&entry) return `<form id="salary-offer" class="talk-offer">
-      <label>${esc(scene.salary_label||"")}<span><input id="salary-offer-salary" type="number" min="${entry.current}" value="${entry.salary}"> PO</span></label>
+      ${campQuantity(scene.salary_label||"Salaire",{id:"salary-offer-salary",min:entry.current,value:entry.salary})}
       <button type="submit" class="talk-offer-btn">${esc(scene.submit||"")}</button>
       <button type="button" class="talk-offer-back" data-salary-talk="back">${esc(scene.back||"")}</button>
     </form>`;

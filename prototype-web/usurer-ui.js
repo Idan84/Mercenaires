@@ -71,8 +71,16 @@ function usurerVisitForm(){
   const owedToMen=campaignRules().debtRules?.total(c)||0;
   const start=Math.min(lim.maxAmount,Math.max(100,Math.ceil((owedToMen||lim.maxAmount/2)/100)*100));
   $("usurer-form").innerHTML=`<div class="usurer-form">
-    <label><span>${esc(copy.amount||"")}</span><input type="number" id="usurer-amount" min="1" max="${lim.maxAmount}" step="100" value="${start}"></label>
-    <label><span>${esc(copy.days||"")}</span><input type="range" id="usurer-days" min="1" max="${lim.maxDays}" step="1" value="${lim.maxDays}"><output id="usurer-days-out">${lim.maxDays}</output></label>
+    ${campQuantity(copy.amount||"Montant",{id:"usurer-amount",min:1,max:lim.maxAmount,step:100,value:start})}
+    <div class="usurer-term">
+      <label for="usurer-days">${esc(copy.days||"Durée")}</label>
+      <div class="qm-slider">
+        <button type="button" data-quantity-step="-1" aria-label="Un jour de moins">−</button>
+        <input type="range" id="usurer-days" min="1" max="${lim.maxDays}" step="1" value="${lim.maxDays}" style="--paid:100%">
+        <button type="button" data-quantity-step="1" aria-label="Un jour de plus">+</button>
+      </div>
+      <output for="usurer-days" id="usurer-days-out">${lim.maxDays}</output>
+    </div>
     <p id="usurer-total" class="usurer-total"></p></div>`;
   updateUsurerTotal();
 }
@@ -86,6 +94,9 @@ function updateUsurerTotal(){
   const c=game.campaign,rules=usurerRules();
   if(!$("usurer-total")||!rules) return;
   const {amount,days}=usurerTerms();
+  const slider=$("usurer-days");
+  const span=Number(slider.max)-Number(slider.min);
+  slider.style.setProperty("--paid",(span>0?(days-Number(slider.min))*100/span:100)+"%");
   $("usurer-days-out").textContent=fmt(days);
   $("usurer-total").textContent=usurerFill(usurerCopy().visit?.total,{jour:fmt(c.day+days),total:fmt(rules.owedOn({amount,signedDay:c.day},c.day+days))});
 }

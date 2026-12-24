@@ -74,8 +74,11 @@ assert.notEqual(lieutenants.canPromote(state,recruit).reason,WAIT);
 // Interface : « Disponible demain » dans l'effectif, grisé dans les listes de nomination.
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
 assert.match(ui,/if\(game\.campaign&&Number\(c\.contract\?\.joinDay\)>game\.campaign\.day\) return \{kind:"available",label:"Disponible demain"\};/);
-for(const file of ["steward-ui.js","medic-ui.js","school-director-ui.js"])
-  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web",file),"utf8"),/arriving=Number\(m\.contract\?\.joinDay\)>[\w.]+day;[\s\S]{0,200}\$\{arriving\?` disabled title="Il rejoint la compagnie demain matin\."`/,file);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","medic-ui.js"),"utf8"),/arriving=Number\(m\.contract\?\.joinDay\)>[\w.]+day;[\s\S]{0,200}\$\{arriving\?` disabled title="Il rejoint la compagnie demain matin\."`/,"medic-ui.js");
+// L'intendant, le directeur et les maîtres se nomment dans le registre du dispensaire (Chatty, 2026-12-24 :
+// camp-buildings-ui.js, postPickerPage) : la recrue du jour y est grisée, « Arrivée demain ».
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/const locked=Number\(m\.contract\?\.joinDay\)>c\.day;[\s\S]{0,300}locked\?"Arrivée demain":"Nommer","",detail,locked/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","dispensary-ui.js"),"utf8"),/function registerEntry\(m,action,label,role,detail,locked=false[\s\S]{0,120}\$\{locked\?" disabled":""\}/);
 
 // Le panneau du directeur : la recrue du jour est grisée.
 state.day=signDay;
@@ -85,11 +88,17 @@ const $=id=>elements[id]||(elements[id]={innerHTML:""});
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 globalThis.MercenairesSchoolDirector=require("../game-core/school-director.js");
-const panel=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue",
-  fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8")+"\nreturn {renderSchoolDirectorPanel};")(
-  {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill:text=>String(text||""),firstName:m=>m.name});
+// Le registre, page par page (dispensaryUi) : chaque ligne dit si elle est grisée.
+const dispensaryUi={pageOf:list=>({entries:list,count:1,current:0}),
+  registerEntry:(m,action,label,role,detail,locked)=>`<${action}="${m.id}"${locked?" disabled":""}>${label}`,registerHtml:(title,sub,rows)=>rows};
+const panel=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue","dispensaryUi",
+  fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8")+"\n"+
+  fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+"\nreturn {renderSchoolDirectorPanel,postPickerPage};")(
+  {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill:text=>String(text||""),firstName:m=>m.name},dispensaryUi);
 panel.renderSchoolDirectorPanel("director",$("director-panel"));
-assert.match(elements["director-panel"].innerHTML,new RegExp(`data-director-offer="${recruit.id}" disabled title="Il rejoint la compagnie demain matin\\.">`));
-assert.doesNotMatch(elements["director-panel"].innerHTML,new RegExp(`data-director-offer="${other.id}" disabled`));
+assert.match(elements["director-panel"].innerHTML,/data-post-picker="director"/);
+const rows=panel.postPickerPage("director","Nommer un directeur de l’École",0);
+assert.match(rows,new RegExp(`<data-director-offer="${recruit.id}" disabled>Arrivée demain`));
+assert.doesNotMatch(rows,new RegExp(`<data-director-offer="${other.id}" disabled`));
 
 console.log("Recrue : dans la compagnie dès la signature, salaire et poste le lendemain matin, mission de demain possible — OK");

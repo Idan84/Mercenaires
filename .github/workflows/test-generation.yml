@@ -100,6 +100,7 @@ jobs:
       - run: node tests/camp-buildings.test.js
       - run: node tests/camp-care.test.js
       - run: node tests/magic-school.test.js
+      - run: node tests/magic-school-ui.test.js
       - run: node tests/training-buildings.test.js
       - run: node tests/medic.test.js
       - run: node tests/school-director.test.js
@@ -134,6 +135,7 @@ jobs:
       - run: node tests/mutiny-fight.test.js
       - run: node tests/usurer.test.js
       - run: node tests/discussions.test.js
+      - run: node tests/camp-dialog-ui.test.js
       - run: bash tests/deploy-changes.test.sh
       - run: node tests/agenda.test.js
       - run: node tests/tavern-slots.test.js
@@ -149,6 +151,7 @@ jobs:
       - run: node tests/bodyguard.test.js
       - run: node tests/merchants.test.js
       - run: node tests/merchant-ui.test.js
+      - run: node tests/quantity-ui.test.js
       - run: node tests/village-market.test.js
       - run: node --check game-core/village-market.js
       - run: node tests/spell-manuals.test.js

@@ -505,13 +505,21 @@ n'y a plus de place). Écoles opposées : Transmutation et Nécromancie.
 |---|---|---|---|---|
 | Corbeau (Vitesse 100) | 8 cases | 25 | Bec 1D3, ≈ 6 | Discrétion 95 (Idan : « on le voit, mais personne n'y prête attention »), Perception 85, Esquive 80 |
 | Loup (Vitesse 70) | 6 cases | 60 | Morsure 1D6, ≈ 25 | Perception 70 (flair) |
-| Ours (Vitesse 20) | 3 cases | 250 | Griffes 1D8, ≈ 77 | Force 85, Résistance physique 20 |
-| Crocodile (Vitesse 10) | 2 cases | 200 | Mâchoires 2D8, ≈ 126 | Discrétion 90, Résistance physique 25 |
+| Ours (Vitesse 20) | 3 cases | 250 | Griffes 1D8, ≈ 77 | Force 85 ; résistances tranchant 25, perforant 15, contondant 20 (fourrure et graisse) |
+| Crocodile (Vitesse 10) | 2 cases | 200 | Mâchoires 2D8, ≈ 126 | Discrétion 90 ; résistances tranchant 35, perforant 35, contondant 5 (les écailles) |
 | Sanglier (Vitesse 70) | 6 cases | 45 | Défenses 1D8, ≈ 50 | **charge × 2** (≈ 100) ; « tiennent mal » : peu de PV |
 | Araignée géante (Vitesse 50) | 5 cases | 120 | Morsure venimeuse 1D6, ≈ 32 | **poison** si elle blesse (10 PV par tour, 3 tours) ; **toile** si elle touche ; Discrétion 60, Résistance au poison 60 |
 
 - Les autres valeurs des créatures sont celles du guerrier gobelin novice ; leur arme naturelle suit les règles des
   armes.
+- **Résistances physiques** (Idan, 2026-12-24 : « On les détaille comme les mercenaires » ; « tu peux faire une passe
+  logique... Genre les crocodiles, meilleurs en tranchant et perforant, moins fort en contondant ») : la moyenne des
+  trois reste l'ancienne Résistance physique. Crocodile +10 au tranchant et au perforant, −20 au contondant ; ours et
+  sanglier (fourrure, cuir épais) +5 et +4 au tranchant, −5 et −4 au perforant ; araignée géante (chitine) +10 au
+  tranchant, −10 au contondant ; squelette comme les squelettes ennemis (+50 au tranchant, −50 au contondant) ; spectre
+  100 dans les trois ; corbeau et loup, la même valeur dans les trois. Montures : `mounts.json` (sanglier de combat et
+  mammouth mieux contre les lames, moins contre la lance ; tricératops +2, +2, −4 : il reste la forteresse, le
+  meilleur des montures dans les trois).
 - **Corbeau** : l'éclaireur ; un ennemi camouflé qu'il repère est vu de toute l'armée, pour toute la partie (doc 04).
 - **Bourbier** : on peut y entrer (fin du chemin), pas le traverser ni en sortir ; on y attaque et on y lance des sorts.
   Il bloque la fuite, pas les déplacements forcés.

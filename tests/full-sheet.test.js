@@ -1689,7 +1689,9 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.equal(d.portrait,"assets/montures/destrier/destrier-1-portrait.webp");
   assert.deepEqual(d.attaque,{nom:"Sabots",degats:"10 à 80 PV",penetration:"Contondant"},"le type de son coup, sans pénétration");
   assert.deepEqual(d.caracs.map(c=>c.nom).slice(0,6),["Force","Constitution","Dextérité","Vitesse","Endurance","Esquive"]);
-  assert.deepEqual(d.resistances.map(r=>r.nom),["Physique","Feu","Froid","Foudre","Poison"]);
+  // Les trois résistances physiques détaillées, comme un mercenaire (Idan, 2026-12-24 : « On les détaille comme les
+  // mercenaires »).
+  assert.deepEqual(d.resistances.map(r=>r.nom),["Tranchant","Perforant","Contondant","Feu","Froid","Foudre","Poison"]);
   assert.deepEqual(d.competences.map(c=>c.nom),["Armes naturelles","Sabots","Discrétion","Intimidation"]);
   // La licorne : sa chance d'un jour, son sort ; le loup au repos ; le pégase vole ; le tricératops : trop grand ? non, compagnon.
   require("node:vm").runInContext("FICHE.choix.monture='mo-licorne'",ctx);

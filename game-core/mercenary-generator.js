@@ -1,10 +1,13 @@
 "use strict";
 
 (function(root, factory) {
-  const api = factory();
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  const node = typeof module !== "undefined" && module.exports;
+  // Les emplacements de gemme, tirés à la création d'un objet (gems.js ; Idan, 2026-12-24).
+  const gems = node ? require("./gems.js") : root.MercenairesGems;
+  const api = factory(gems);
+  if (node) module.exports = api;
   root.MercenairesCore = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function() {
+})(typeof globalThis !== "undefined" ? globalThis : this, function(Gems) {
   const CORE_STAT_FAMILY = "Caractéristique";
   const RESISTANCE_FAMILY = "Résistance";
 
@@ -31,6 +34,13 @@
   // d'affinité du salaire demandé ; sans lui, le facteur vaut 1.
   function createGenerator(reference, options = {}) {
     const random = options.random || Math.random;
+    // Gemmes magiques : les emplacements d'un objet à tier, tirés à sa création (« Aléatoire à la création d'un
+    // équipement » ; Idan, 2026-12-24), et de nouveau quand on lui donne un autre tier (coffre, marchand).
+    // Leur hasard est à part (options.gemRandom) : ils ne décalent pas les autres tirages. Dans le jeu, Math.random ; avec
+    // un hasard fixé (tests, scripts), un hasard fixé lui aussi.
+    const gemRandom = options.gemRandom || (options.random ? Gems?.seededRandom?.(1) : null) || Math.random;
+    const gemRules = Gems?.createGemRules ? Gems.createGemRules({reference, random:gemRandom}) : null;
+    const withGemSlots = item => gemRules ? gemRules.withSlots(item) : item;
     const nameGenerator = options.nameGenerator || ((people, id) => `${people || "Mercenaire"} ${id || ""}`.trim());
 
     const rows = {};
@@ -1083,7 +1093,7 @@
     function createItemInstance(character, payload) {
       const tier = rollEquipmentTier(character.reputation);
       const quality = qualityForTier(tier);
-      return {
+      return withGemSlots({
         id: makeItemId(character, payload.slot),
         templateId: payload.templateId,
         name: payload.name,
@@ -1097,7 +1107,7 @@
         combatFamily: payload.combatFamily || null,
         grip: payload.grip || null,
         description: payload.description || null
-      };
+      });
     }
 
     function weaponItem(character, preference, slot) {
@@ -1252,7 +1262,7 @@
       }
       if (!item) return null;
       const quality = qualityForTier(tier);
-      return {...item, tier, qualityCode:quality.code || null, qualityName:quality.nom || null, owner:null};
+      return withGemSlots({...item, tier, qualityCode:quality.code || null, qualityName:quality.nom || null, owner:null});
     }
 
     // Un objet précis, désigné par son type et son nom, à un tier donné et à sa qualité, sans propriétaire (marchands,
@@ -1290,7 +1300,7 @@
       }
       if (!item) return null;
       const quality = qualityForTier(tier);
-      return {...item, tier, qualityCode:quality.code || null, qualityName:quality.nom || null, owner:null};
+      return withGemSlots({...item, tier, qualityCode:quality.code || null, qualityName:quality.nom || null, owner:null});
     }
 
     function createLootItem(character) {

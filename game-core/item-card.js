@@ -11,12 +11,15 @@
 //   + bonus_t<tier> % de
 //   la valeur de base qu'elles servent, ou + bonus_t<tier> points (type_bonus « points ») ;
 //   la qualité ne le change pas.
+// - ses emplacements de gemme (gems.js ; Idan, 2026-12-24 : « faut aussi faire des petites cases vides sur la fiche de
+//   l'equipement ») : leur nombre, les paires liées, le dernier seul.
 // Renvoie des valeurs, pas du texte : l'interface les met en forme.
 (function(root,factory){
-  const api=factory();
-  if(typeof module!=="undefined"&&module.exports) module.exports=api;
+  const node=typeof module!=="undefined"&&module.exports;
+  const api=factory(node?require("./gems.js"):root.MercenairesGems);
+  if(node) module.exports=api;
   root.MercenairesItemCard=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Gems){
   const POWERS=[["Tranchant","puissance_tranchante_base"],["Perforant","puissance_perforante_base"],["Contondant","puissance_contondante_base"]];
   const RESISTANCES=[["Tranchant","resistance_tranchant"],["Perforant","resistance_perforant"],["Contondant","resistance_contondant"],
     ["Brûlant","resistance_brulant"],["Glaçant","resistance_glacant"],["Foudroyant","resistance_foudroyant"],["Corrosif","resistance_corrosif"]];
@@ -149,7 +152,9 @@
     function card(item){
       if(!item) return null;
       const q=quality(item);
-      const head={title:title(item),name:item.name,tier:Number(item.tier)||1,quality:q};
+      const slots=Number(item.gemSlots);
+      const gems=Number.isFinite(slots)&&slots>0&&Gems?Gems.links(slots):null;
+      const head={title:title(item),name:item.name,tier:Number(item.tier)||1,quality:q,gems};
       // Potions et fioles (Idan, 2026-10-29) : leur effet, sans tier ni qualité.
       const potion=item.itemType==="potion"?potions.get(item.name):null;
       if(potion) return {...head,kind:"potion",category:"Potion",effect:potion.effet,percent:Number(potion.pourcentage)||0,

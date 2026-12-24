@@ -65,6 +65,12 @@ cavernes, Reptiliens des marécages, Tribus des forêts anciennes ; ascendance S
 
 **Vol** : à la création pour le sang féerique, le sang divin et le sang de dragon bâtard ; règles en combat : doc 04 (« Capacités de terrain »).
 
+**Immortel** (Idan, 2026-12-24) : réservée aux **personnages spéciaux de campagne**, jamais tirée à la génération
+(`binary-aptitude-grants.json`, `disabled`) ; Cruxor Limortel l'a (doc 11). Il **réussit tous ses jets de mort en
+mission**, même relevé en zombie ; **ses blessures durent deux fois plus longtemps** (constante
+`aptitude.immortel.wound_factor`, 2 ; en mission, à la Cave, au Défi et à la mutinerie). Hors mission, il peut mourir.
+Son tag : Immortel (doc 20). Code : `mission-end.js` (`immortalTraits`).
+
 ### Martial
 
 #### Empoisonnement des armes

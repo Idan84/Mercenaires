@@ -126,6 +126,14 @@ function potionCardBody(card){
   return {rows,traits,flavor:card.description};
 }
 
+// Ses emplacements de gemme, de petites cases vides (Idan, 2026-12-24) : les paires liées, le dernier seul.
+function itemCardGems(gems){
+  if(!gems?.count) return "";
+  const slot='<i class="gem-slot"></i>';
+  const cells=[...gems.pairs.map(()=>`<span class="gem-pair">${slot}${slot}</span>`),gems.single!=null?slot:""].join("");
+  return `<span class="item-card-gems" role="img" aria-label="${gems.count} emplacement${gems.count>1?"s":""} de gemme">${cells}</span>`;
+}
+
 function renderItemCard(item){
   const card=itemCardRules()?.card(item);
   if(!card) return "";
@@ -145,6 +153,7 @@ function renderItemCard(item){
         <strong class="item-card-title">${esc(card.title)}</strong>
         <span class="item-card-sub">${esc(subtitle)}</span>
         ${potion?`<span class="item-card-tier">Usage unique</span>`:""}
+        ${itemCardGems(card.gems)}
       </div>
     </div>
     <dl class="item-card-stats">${body.rows.join("")}</dl>

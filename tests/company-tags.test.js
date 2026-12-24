@@ -121,6 +121,18 @@ const seul=tags.tagsOf(roster[3],{members,steward:cruxor,companyStars:3});
 assert.deepEqual(seul.affiches.map(t=>t.id),tags.tagsOf(roster[3],{members,steward:cruxor,companyStars:3,view}).affiches.map(t=>t.id),
   "le même résultat, la vue de la compagnie donnée ou non");
 
+
+// ---- L'aptitude Immortel et son tag (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel […] pour des
+// personnages spéciaux de campagne ») : le tag sort chez qui a l'aptitude, chez personne d'autre.
+{
+  assert.ok(members.every(x=>tags.valuesOf(x)["capacite.immortel"]===false),"jamais tirée à la génération");
+  assert.ok(members.every(x=>!tags.tagsOf(x,{members,steward:parfait,companyStars:3}).affiches.some(t=>t.id==="immortel")));
+  const lui=generator.createMercenary({id:90,captain});
+  lui.skills.physiology.Immortel=true;
+  const avec=[...members,lui];
+  assert.equal(tags.valuesOf(lui)["capacite.immortel"],true);
+  assert.ok(tags.tagsOf(lui,{members:avec,steward:parfait,companyStars:3}).affiches.some(t=>t.id==="immortel"),"Immortel");
+}
 // ---- Les tags de consolation (Idan, 2026-11-24 : « Ceux qui ont aucun tag en gagnent un au hasard parmi ces 8 ! ») ----
 {
   const noms=reference.tagConsolation.rows.map(r=>r.nom);

@@ -46,7 +46,7 @@ assert.equal(audit.counts.peoples, 10);
 assert.equal(audit.counts.cultures, 32);
 assert.equal(audit.counts.cultureOriginCompatibilities, 224);
 assert.equal(audit.counts.matrixRows, 106);
-assert.equal(audit.counts.skills, 96, "dont Combat à une main (Idan, 2026-11-02) et Magie en armure (2026-11-09)");
+assert.equal(audit.counts.skills, 97, "dont Combat à une main (Idan, 2026-11-02), Magie en armure (2026-11-09) et Immortel (2026-12-24)");
 assert.equal(audit.counts.baseArmors, 8);
 assert.equal(audit.counts.equipmentSlots, 23, "dont gants et culotte (Idan, 2026-10-24)");
 assert.deepEqual(generator.equipmentTierDistribution(0), {1:0.9,2:0.09,3:0.01});
@@ -57,8 +57,8 @@ assert.equal(audit.matrixCoverage.filter(x => x.status === "missing-target").len
 
 assert.equal(audit.pending.length, 0, `Gameplay generation still has pending rules: ${JSON.stringify(audit.pending)}`);
 assert.equal(audit.binaryPending.length, 0);
-assert.equal(audit.binaryDisabled.length, 1);
-assert.equal(audit.binaryDisabled[0].target, "Vol");
+// Vol, et Immortel, réservée aux personnages spéciaux de campagne (Idan, 2026-12-24) : jamais tirées.
+assert.deepEqual(audit.binaryDisabled.map(x => x.target).sort(), ["Immortel", "Vol"]);
 // Armes naturelles et Combat à mains nues ne sont plus tirés pour les mercenaires (Idan, 2026-11-02) : leurs lignes de
 // la Matrice sont en sommeil.
 assert.equal(audit.matrixCoverage.filter(x => x.status === "active").length, 104);

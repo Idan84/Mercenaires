@@ -27,7 +27,7 @@ const stewardPortrait=(m,variant)=>isOldSteward(m)?oldStewardPortrait(m,variant)
 // Ses adieux, quand un mercenaire accepte le poste.
 function oldStewardFarewell(newSteward){
   const old=oldStewardCopy(),line=variantPhrase(old.talk?.farewell||[],`${game.campaign.day}|farewell`);
-  if(typeof tavernLog==="function") tavernLog(`${old.nom||"Cruxor Limortel"} part à la retraite.`,"info");
+  if(typeof tavernLog==="function") tavernLog(`${old.nom||"Cruxor Limortel"} quitte l’Intendance et reste dans la compagnie, comme mercenaire.`,"info");
   return `<p class="talk-say talk-say--merc"><b>${esc(old.nom||"Cruxor Limortel")}</b><span>« ${esc(stewardFill(line,newSteward,{intendant:MercenairesRecruitDialogue.firstName(newSteward)}))} »</span></p>`;
 }
 function stewardFill(text,m,vars={}){
@@ -106,6 +106,8 @@ function offerStewardship(id){
   if(!m) return;
   const result=stewardRules().offer(game.campaign,m.id);
   if(!result.ok) return;
+  // Cruxor quitte le poste et reste comme mercenaire (Idan, 2026-12-24 ; campaign.js, enlistOldSteward).
+  if(result.oldRetired&&typeof campaignRules==="function") result.oldMember=campaignRules().enlistOldSteward?.(game.campaign)||null;
   saveGame();
   renderGame();
   if(typeof closeQuartermaster==="function")closeQuartermaster();

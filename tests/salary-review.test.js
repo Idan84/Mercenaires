@@ -68,11 +68,22 @@ assert.equal(review.theoretical(state,a),generator.salaryDemand(a,affinity.membe
 b.contract.dailySalary=5000;
 nextStar(b);
 assert.equal(review.requestChance(state,b),0,"assez payé");
-dice=[0];
+// Le d100 décide le jour de l'étoile ; puis 1D20 jours avant qu'il vienne (Idan, 2026-12-24 : « on rajoute un D20
+// ensuite qui donne un nombre de jour entre le moment ou il constate qu'il est sous payé et sa venue vers le
+// capitaine ») : ici 0,25 → 6 jours.
+assert.equal(review.constants.delayDice,20);
+dice=[0,0.25];
 let r=morning();
-assert.deepEqual(r.tests.map(t=>[t.id,t.asks]),[[a.id,true],[b.id,false]]);
-assert.deepEqual(r.requests.map(x=>[x.id,x.demand,x.current]),[[a.id,review.theoretical(state,a),salary(a)]]);
-assert.equal(review.pending(state).length,1);
+const noticed=state.day;
+assert.deepEqual(r.tests.map(t=>[t.id,t.asks,t.delay]),[[a.id,true,6],[b.id,false,null]]);
+assert.deepEqual(r.requests,[],"il ne vient pas tout de suite");
+assert.deepEqual([review.pending(state).length,review.waitingOf(state,a.id).dueDay],[0,noticed+6]);
+assert.equal(rules.canAdvanceDay(state).ok,true,"en attendant sa venue, le jeu avance");
+for(let i=1;i<6;i++){ r=morning(); assert.deepEqual([r.tests,r.requests],[[],[]],"jour "+i); }
+r=morning();
+assert.equal(state.day,noticed+6);
+assert.deepEqual(r.requests.map(x=>[x.id,x.demand,x.current,x.delay]),[[a.id,review.theoretical(state,a),salary(a),6]]);
+assert.deepEqual([review.pending(state).length,review.waiting(state).length],[1,0]);
 assert.deepEqual(morning().tests,[],"pas d'étoile de plus, pas de test");
 // Une demande attend : impossible de passer au jour suivant.
 const blocked=rules.canAdvanceDay(state);
@@ -101,7 +112,8 @@ assert.ok(!morning().tests.some(t=>t.id===d.id));
 state.expeditions=[];
 
 // Refuser : il garde son salaire, −10.
-const ask=m=>{ nextStar(m); m.contract.dailySalary=Math.max(1,Math.round(review.theoretical(state,m)/2)); dice=[0]; morning(); return review.pendingOf(state,m.id); };
+// Il décide (d100 : 1) et vient le lendemain (D20 : 1).
+const ask=m=>{ nextStar(m); m.contract.dailySalary=Math.max(1,Math.round(review.theoretical(state,m)/2)); dice=[0,0]; morning(); morning(); return review.pendingOf(state,m.id); };
 let entry=ask(d);
 let keep=salary(d),was=aff(d);
 const refused=review.refuse(state,d.id);
@@ -244,6 +256,35 @@ assert.ok(scene.demand.length>=3&&scene.you.refuse.length>=3&&scene.merc.counter
   camp.expeditions=[];
   camp.day+=1;
   assert.deepEqual(review.morning(camp).tests.map(t=>[t.id,t.level]),[[recruit.id,level+1]],"l'étoile gagnée en mission est testée au retour");
+}
+
+// Le délai (1D20 jours) : absent le jour venu, il vient le premier matin où il est au camp ; plus sous-payé ce jour-là, il
+// ne vient pas ; une étoile gagnée en attendant compte dans sa demande, sans autre test.
+{
+  const cap=generator.createCaptain({id:201});
+  const camp=rules.createCampaign({captain:cap,squad:[202,203].map(id=>generator.createMercenary({id,captain:cap}))});
+  const [,x,y]=camp.company.roster;
+  const day=()=>{ camp.day+=1; return review.morning(camp); };
+  day();
+  for(const m of [x,y]){ nextStar(m); m.contract.dailySalary=Math.max(1,Math.round(review.theoretical(camp,m)/2)); }
+  dice=[0,0.1,0,0.1]; // tous deux réclament ; D20 : 3 jours
+  const t=day();
+  assert.deepEqual(t.tests.map(e=>[e.asks,e.delay]),[[true,3],[true,3]]);
+  const due=review.waitingOf(camp,x.id).dueDay;
+  camp.expeditions=[{id:"m",memberIds:[x.id],status:"outbound"}];
+  y.contract.dailySalary=review.theoretical(camp,y)*2; // augmenté entre-temps
+  day(); day();
+  const z=day();
+  assert.equal(camp.day,due);
+  assert.deepEqual([z.requests,z.dropped.map(e=>e.id)],[[],[y.id]],"en mission : il attend ; assez payé : il ne vient pas");
+  assert.equal(review.waitingOf(camp,y.id),null);
+  nextStar(x);
+  day();
+  camp.expeditions=[];
+  const back=day();
+  assert.deepEqual(back.tests,[],"l'étoile gagnée en attendant ne fait pas d'autre test");
+  assert.deepEqual(back.requests.map(e=>[e.id,e.demand]),[[x.id,review.theoretical(camp,x)]],"il vient à son retour");
+  assert.equal(x.salaryStars,review.starLevel(x.reputation));
 }
 
 console.log("Renégociation salariale : une étoile de plus, le test (écart et Intelligence), la demande, la négociation, la relance, l'affinité — OK");

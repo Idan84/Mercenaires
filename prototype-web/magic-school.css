@@ -1,20 +1,21 @@
-/* Le hall est une seule scène 16:9. Le parchemin a sa propre colonne pour ne
-   jamais masquer la Vie, y compris au niveau 1. */
+/* Le décor et les zones de clic occupent la même surface sous les deux barres. */
 .building-scene:has(>.magic-school){animation:none}
 .building-scene:has(>.magic-school) .camp-scene-nav{display:none}
 #building-view.magic-school {
   position:fixed;inset:0;transform:none;margin:0;
   width:calc(100 * var(--vw));height:calc(100 * var(--dvh));max-width:none;
-  padding:var(--hud-top-z) 32px calc(var(--hb-B-z) * 1.37);
+  padding:var(--hud-top-z) 12px calc(var(--hb-B-z) * 1.37);
   box-sizing:border-box;isolation:isolate;display:grid;align-items:center;
-  grid-template-columns:438px minmax(0,1fr);grid-template-rows:100%;
+  grid-template-columns:274px minmax(0,1fr);grid-template-rows:100%;
   overflow:hidden;border:0;border-radius:0;background:#140f0b;box-shadow:none;
 }
-.magic-stage {grid-area:1/2;display:grid;place-items:center;align-self:stretch;grid-template:100% / 100%;container-type:size}
-.magic-hall {
-  overflow:hidden;width:min(100%,177.77778cqh);aspect-ratio:16/9;position:relative;
-  box-shadow:0 0 0 1px #997747,0 8px 40px #000b;
-}
+.magic-hall,.magic-interior,.magic-camera {position:absolute;inset:0}
+.magic-hall {overflow:hidden;isolation:isolate}
+.magic-camera {pointer-events:none;transform-origin:center}
+.magic-entering .magic-hit {visibility:hidden}
+.magic-entering .magic-sheet {opacity:0;pointer-events:none;transition:opacity .15s}
+.magic-school .magic-sheet {z-index:1}
+.magic-interior + .magic-sheet {width:420px;justify-self:start;margin-left:28px}
 .magic-hall img {position:absolute;pointer-events:none}
 .magic-base {inset:0;width:100%;height:100%}
 .magic-hall .magic-hit {
@@ -59,16 +60,8 @@
 .magic-register .stock-groups {gap:12px}
 .magic-register:has(.building-post-panel .steward-offer:not([open])) nav{display:none}
 
-/* Le cadre reste immobile sous les barres. Seul le décor se rapproche. */
-.magic-camera,.magic-hall .magic-unzoom {position:absolute;inset:0}
-.magic-camera {pointer-events:none;transform-origin:50% 50%}
-.magic-hall .magic-unzoom {
-  display:block;width:100%;height:100%;border:0;background:transparent;
-  box-shadow:none;border-radius:0;cursor:zoom-out;
-}
-.magic-unzoom:focus-visible {outline:2px solid #ffd586;outline-offset:-4px}
-.magic-hall .magic-hit {cursor:zoom-in}
-.magic-hit[data-school="magic_room_life"] span {left:0;transform:none}
+.magic-hit[data-school="magic_room_life"] span {left:auto;right:0;transform:none}
+.magic-hit[data-school="magic_room_summoning"] span {left:auto;right:0;transform:none}
 .magic-school .magic-sheet {
   grid-template-columns:minmax(0,1fr);min-height:min(685px,100%);align-content:center;
   font-variant-numeric:lining-nums;
@@ -97,10 +90,21 @@
 .magic-pupils {display:grid;gap:6px}
 .magic-pupils strong {color:var(--bordeaux)}
 .magic-sheet .building-action .primary {font:700 19px var(--police-texte);padding:8px}
-.magic-backdrop {
-  position:absolute;inset:-28px;background-size:cover;background-position:center;
-  filter:blur(16px) brightness(.36);pointer-events:none;z-index:-1;
+/* Dans le hall, le parchemin s'arrête au bord du battant de la Vie. */
+.magic-hall + .magic-sheet {
+  padding:44px 23px;gap:9px;min-height:0;
 }
-.magic-stage {padding-left:12px}
+.magic-hall + .magic-sheet::before {border-image-width:64px}
+.magic-hall + .magic-sheet .magic-menu button {
+  grid-template-columns:34px minmax(0,1fr) 12px;gap:7px;padding:9px 0;font-size:21px;
+}
+.magic-hall + .magic-sheet .magic-menu img {width:34px;height:36px}
+.magic-hall + .magic-sheet .magic-menu small {font-size:15px}
+.magic-hall + .magic-sheet .magic-state {font-size:18px}
+.magic-hall + .magic-sheet .building-captain select {font-size:16px}
+.magic-hall + .magic-sheet .build-slaves {font-size:15px;gap:5px}
+.magic-hall + .magic-sheet .dorm-eyebrow {font-size:13px}
+#building-view .magic-hall + .magic-sheet h2 {font-size:28px}
+.magic-hall .magic-hit[aria-pressed=true] {cursor:default}
 .magic-sheet .magic-pupils .merc-mini-state {font-size:12px}
 .magic-register:focus-within {z-index:3}

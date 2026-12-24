@@ -64,8 +64,8 @@ delete work[school];
 work[fire]={level:6,endDay:3};
 click(fire);
 assert.match(box.innerHTML,/prêt dans 2 jours/);
-assert.match(box.innerHTML,/Feu-05-E06.*Vie-03-E06/s);
 assert.equal(run("magicSchoolUi.back()"),true);
+assert.match(box.innerHTML,/Feu-05-E06.*Vie-03-E06/s);
 assert.equal(run("magicSchoolUi.back()"),false);
 click(school);
 assert.match(box.innerHTML,/Puissance magique/);
@@ -80,50 +80,63 @@ run("renderBuildingPage()");
 assert.equal(classes["magic-school"],false);
 console.log("École de magie — 10 accès, 560 images, niveaux mixtes, chantiers et navigation OK");
 
-// Les dix cadrages gardent la scène dans le cadre et le battant visible.
-// Simulation de l'animation et d'un retour interrompant le zoom.
+// Le zoom se termine avant la fiche et ne reste jamais affiché.
 game.campaign={day:1,company:{gold:500,roster:[],stock:[]}};
 levels[school]=10;
+delete work[fire];
 let reduced=false,animation,focus,chosen;
-const camera={animate(frames,options){animation={frames,options};}};
-box.querySelector=selector=>selector===".magic-camera"?camera:{focus(){focus=selector;}};
+const camera={animate(frames,options){return animation={frames,options,cancel(){this.cancelled=true;}};}};
+box.classList.add=k=>classes[k]=true;
+box.classList.remove=k=>classes[k]=false;
+box.querySelector=selector=>selector===".magic-camera"?(box.innerHTML.includes("magic-camera")?camera:null):{focus(){focus=selector;}};
 ctx.window={matchMedia:()=>({matches:reduced})};
-ctx.getComputedStyle=()=>({transform:box.innerHTML.match(/magic-camera" style="transform:([^"]+)/)[1]});
 ctx.chooseCaptainTraining=code=>{chosen=code;};
 rules.trainingRooms=()=>Object.keys(art).map(key=>({code:"magic_room_"+key,building:school,label:key}));
 run('openBuildingPage("magic_school")');
 assert.match(box.innerHTML,/Grand hall/);
-const normal=ctx.getComputedStyle().transform;
 for(const key of Object.keys(art)){
   const code="magic_room_"+key;
-  const bounds=box.innerHTML.split('data-school="'+code+'" style="')[1].split('"')[0].match(/[\d.]+/g).map(Number);
-  for(const n of [0,10]){
-    levels[code]=n;
-    click(code);
-    assert.ok(box.innerHTML.includes('class="magic-unzoom"'));
-    assert.equal(focus,".magic-sheet h2");
-    const {frames,options}=animation;
-    assert.equal(frames[0].transform,normal);
-    assert.ok(options.duration>0);
-    const [tx,ty,scale]=frames[1].transform.match(/-?[\d.]+/g).map(Number);
-    assert.ok(scale>1);
-    for(const [delta,start,width] of [[tx,bounds[0],bounds[2]],[ty,bounds[1],bounds[3]]]){
-      assert.ok(Math.abs(delta)<=50*(scale-1)+1e-6);
-      assert.ok(50+delta+(start-50)*scale>=-0.01,key);
-      assert.ok(50+delta+(start+width-50)*scale<=100.01,key);
-    }
-    assert.equal(box.innerHTML.includes("data-school-train="),n>0);
-    if(n){
-      events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-train]"?{dataset:{schoolTrain:code}}:null}});
-      assert.equal(chosen,code);
-    }
-    if(n) click("");else assert.equal(run("magicSchoolUi.back()"),true);
-    assert.equal(animation.frames[1].transform,normal);
-    assert.equal(focus,'[data-school="'+code+'"]');
+  const [x,y,w,h]=box.innerHTML.split('data-school="'+code+'" style="')[1].split('"')[0].match(/[\d.]+/g).map(Number);
+  levels[code]=0;
+  animation=null;
+  click(code);
+  assert.equal(animation,null);
+  assert.match(box.innerHTML,/magic-camera/);
+  assert.match(box.innerHTML,/Construire/);
+  click("");
+  levels[code]=10;
+  click(code);
+  assert.ok(classes["magic-entering"]);
+  const {frames,options}=animation;
+  assert.ok(options.duration>0);
+  const end=frames.at(-1);
+  assert.equal(end.opacity,0);
+  const [tx,ty,scale]=end.transform.match(/-?[\d.]+/g).map(Number);
+  assert.ok(scale>1);
+  for(const [delta,start,width] of [[tx,x,w],[ty,y,h]]){
+    assert.ok(Math.abs(delta)<=50*(scale-1)+1e-6);
+    assert.ok(Math.abs(delta+(start+width/2-50)*scale)<.01,key);
   }
+  animation.onfinish();
+  assert.ok(!classes["magic-entering"]);
+  assert.ok(box.innerHTML.includes('data-room="'+code+'"'));
+  assert.doesNotMatch(box.innerHTML,/magic-camera|magic-hit/);
+  assert.equal(focus,".magic-sheet h2");
+  events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-train]"?{dataset:{schoolTrain:code}}:null}});
+  assert.equal(chosen,code);
+  click("");
+  assert.equal(focus,'[data-school="'+code+'"]');
 }
+click(fire);
+const first=animation;
+click("magic_room_water");
+assert.equal(animation,first);
+assert.equal(run("magicSchoolUi.back()"),true);
+assert.ok(first.cancelled);
+first.onfinish();
+assert.match(box.innerHTML,/Grand hall/);
 reduced=true;animation=null;
 click(fire);
 assert.equal(animation,null);
-assert.notEqual(ctx.getComputedStyle().transform,normal);
-console.log("Dix zooms, retour, clavier, mouvement réduit et entraînement OK");
+assert.match(box.innerHTML,/data-room="magic_room_fire"/);
+console.log("Dix passages centrés, portes condamnées, interruption, retour et mouvement réduit OK");

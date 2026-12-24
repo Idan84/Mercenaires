@@ -27,41 +27,45 @@ const magicSchoolUi=(()=>{
   const rect=([x,y,w,h])=>"left:"+100*x/1664+"%;top:"+100*y/936+"%;width:"+100*w/1664+"%;height:"+100*h/936+"%";
   const codeOf=key=>"magic_room_"+key;
   const labels={director:"Direction",books:"Manuels",studies:"Apprentissages"};
-  // Centre visuel de chaque entrée, avec de la place pour les ornements.
-  // Le cadrage porte sur la scène entière, jamais sur une porte isolée.
-  const frames={
-    life:[356,462,1.22],water:[671,548,3.8],illusion:[651,370,4.2],
-    fire:[600,169,3.9],lightning:[829,183,4.5],transmutation:[1087,192,4.5],
-    summoning:[1352,166,3.9],telekinesis:[993,319,4.2],
-    staff:[1159,519,2.7],necromancy:[1536,450,1.27]
-  };
-  function camera(code){
-    const [x,y,scale]=frames[code.replace(/^magic_room_/,"")]||[832,468,1];
-    // Borner les translations aux bords du hall même sur les deux ailes.
-    const limit=50*(scale-1);
-    const shift=(point,size)=>Math.max(-limit,Math.min(limit,(.5-point/size)*100*scale));
-    return "translate("+shift(x,1664)+"%,"+shift(y,936)+"%) scale("+scale+")";
+  // Le zoom n'existe que pendant le passage. Le battant visé finit au centre
+  // et le fondu masque la fin du mouvement avant de changer de décor.
+  function approach(code){
+    const [x,y,w,h]=doors[code.slice("magic_room_".length)];
+    const scale=Math.min(8,Math.max(3,1200/h,832/(x+w/2),832/(1664-x-w/2)));
+    const tx=(.5-(x+w/2)/1664)*100*scale;
+    const ty=(.5-(y+h/2)/936)*100*scale;
+    return "translate("+tx+"%,"+ty+"%) scale("+scale+")";
   }
-  let selected="",page=0;
-  function reset(){ selected="";page=0; }
+  let selected="",page=0,passage=null;
+  function cancelPassage(){
+    if(!passage) return;
+    const {animation,box}=passage;
+    passage=null;
+    animation.cancel();
+    box.classList.remove("magic-entering");
+  }
+  function reset(){ cancelPassage();selected="";page=0; }
 
   function hall(c,rules,level){
+    if(selected.startsWith("magic_room_")&&rules.buildingLevel(c,selected)){
+      // Les fonds dédiés des salles seront ajoutés à la prochaine étape.
+      return `<div class="magic-interior" data-room="${selected}" data-level="${rules.buildingLevel(c,selected)}"></div>`;
+    }
     const layers=art.map(([key,name,...bounds])=>{
       const n=rules.buildingLevel(c,codeOf(key));
       if(!n||n>level) return "";
       return `<img alt="" draggable="false" style="${rect(bounds)}" src="${dir}${name}-${tag(n)}-E${tag(level)}.webp">`;
     }).join("");
-    const zoom=selected.startsWith("magic_room_");
-    const hits=zoom||labels[selected]?"":Object.entries(doors).map(([key,bounds])=>{
+    const hits=labels[selected]?"":Object.entries(doors).map(([key,bounds])=>{
       const code=codeOf(key),row=rules.campBuildingRow(code),n=rules.buildingLevel(c,code);
       const text=row.nom+" · "+(n?"Niveau "+fmt(n):"À construire");
       return `<button type="button" class="magic-hit" data-school="${code}" style="${rect(bounds)}"
         aria-label="${esc(text)}" aria-pressed="${selected===code}"><span>${esc(text)}</span></button>`;
     }).join("");
-    return `<div class="magic-backdrop" aria-hidden="true" style="background-image:url('${dir}Ecole-${tag(level)}.webp')"></div><div class="magic-stage"><div class="magic-hall">
-      <div class="magic-camera" style="transform:${camera(selected)}"><img class="magic-base" alt="" src="${dir}Ecole-${tag(level)}.webp">${layers}</div>
-      ${hits}${zoom?'<button class="magic-unzoom" type="button" data-school="" aria-label="Retour au hall"></button>':""}
-    </div></div>`;
+    return `<div class="magic-hall">
+      <div class="magic-camera"><img class="magic-base" alt="" src="${dir}Ecole-${tag(level)}.webp">${layers}</div>
+      ${hits}
+    </div>`;
   }
 
   function button(key,title){
@@ -130,6 +134,7 @@ const magicSchoolUi=(()=>{
       ${page+1} / ${total}<button type="button" data-school-step="1" aria-label="Page suivante"${page+1<total?"":" disabled"}>›</button>`;
   }
   function render(box,c){
+    cancelPassage();
     const rules=campaignRules(),level=rules.buildingLevel(c,school),modal=Boolean(labels[selected]);
     box.innerHTML=hall(c,rules,level)+sheet(c,rules,level)+(modal?register(c):"");
     if(selected==="director"){
@@ -139,22 +144,37 @@ const magicSchoolUi=(()=>{
     }
     if(modal) paginate(box.querySelector(".magic-register"));
   }
-  function navigate(key){
-    const box=$("building-view"),old=box.querySelector(".magic-camera");
+  function show(key){
     const previous=selected;
-    const from=old&&getComputedStyle(old).transform;
     selected=key;page=0;renderBuildingPage();
-    const scene=box.querySelector(".magic-camera");
-    if(from&&scene?.animate&&camera(previous)!==camera(key)&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      scene.animate([{transform:from},{transform:getComputedStyle(scene).transform}],
-        {duration:key?680:480,easing:"cubic-bezier(.33,0,.18,1)"});
-    }
     const focus=labels[key]?".magic-register [data-school]":key?".magic-sheet h2":'[data-school="'+previous+'"]';
-    box.querySelector(focus)?.focus({preventScroll:true});
+    $("building-view").querySelector(focus)?.focus({preventScroll:true});
+  }
+  function navigate(key){
+    if(passage) return;
+    const box=$("building-view"),scene=box.querySelector(".magic-camera");
+    if(!key.startsWith("magic_room_")||!campaignRules().buildingLevel(game.campaign,key)||
+       !scene?.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      show(key);return;
+    }
+    box.classList.add("magic-entering");
+    const animation=scene.animate([
+      {transform:"translate(0%,0%) scale(1)",opacity:1,offset:0},
+      {opacity:1,offset:.55},
+      {transform:approach(key),opacity:0,offset:1}
+    ],{duration:620,easing:"cubic-bezier(.44,0,.7,1)",fill:"forwards"});
+    passage={animation,box};
+    animation.onfinish=()=>{
+      if(passage?.animation!==animation) return;
+      passage=null;
+      box.classList.remove("magic-entering");
+      if(box.querySelector(".magic-camera")===scene) show(key);
+    };
   }
   function back(){
+    if(passage){ cancelPassage();return true; }
     if(!selected) return false;
-    navigate("");return true;
+    show("");return true;
   }
   function bind(box){
     if(!box) return;

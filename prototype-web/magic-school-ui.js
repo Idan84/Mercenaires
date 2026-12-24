@@ -26,7 +26,7 @@ const magicSchoolUi=(()=>{
   };
   const rect=([x,y,w,h])=>"left:"+100*x/1664+"%;top:"+100*y/936+"%;width:"+100*w/1664+"%;height:"+100*h/936+"%";
   const codeOf=key=>"magic_room_"+key;
-  const labels={director:"Direction",books:"Manuels",studies:"Apprentissages"};
+  const labels={director:"Nommer un directeur",build:"Construction des salles",books:"Bibliothèque",studies:"Apprentissages"};
   // Le zoom n'existe que pendant le passage. Le battant visé finit au centre
   // et le fondu masque la fin du mouvement avant de changer de décor.
   function approach(code){
@@ -36,7 +36,7 @@ const magicSchoolUi=(()=>{
     const ty=(.5-(y+h/2)/936)*100*scale;
     return "translate("+tx+"%,"+ty+"%) scale("+scale+")";
   }
-  let selected="",page=0,passage=null;
+  let studyRoom="",selected="",page=0,passage=null;
   function cancelPassage(){
     if(!passage) return;
     const {animation,box}=passage;
@@ -44,12 +44,13 @@ const magicSchoolUi=(()=>{
     animation.cancel();
     box.classList.remove("magic-entering");
   }
-  function reset(){ cancelPassage();selected="";page=0; }
+  function reset(){ cancelPassage();studyRoom=selected="";page=0; }
 
   function hall(c,rules,level){
-    if(selected.startsWith("magic_room_")&&rules.buildingLevel(c,selected)){
+    const room=selected==="studies"?studyRoom:selected;
+    if(room.startsWith("magic_room_")&&rules.buildingLevel(c,room)){
       // Les fonds dédiés des salles seront ajoutés à la prochaine étape.
-      return `<div class="magic-interior" data-room="${selected}" data-level="${rules.buildingLevel(c,selected)}"></div>`;
+      return `<div class="magic-interior" data-room="${room}" data-level="${rules.buildingLevel(c,room)}"></div>`;
     }
     const layers=art.map(([key,name,...bounds])=>{
       const n=rules.buildingLevel(c,codeOf(key));
@@ -71,52 +72,70 @@ const magicSchoolUi=(()=>{
   function button(key,title){
     return `<button type="button" class="cap-btn" data-school="${key}">${esc(title)}</button>`;
   }
+  function directorOfSchool(){
+    return typeof currentSchoolDirector==="function"?currentSchoolDirector():null;
+  }
+  function vacancies(c,rules){
+    return Object.keys(doors).map(codeOf).filter(code=>!rules.buildingLevel(c,code));
+  }
   function menu(c,rules){
-    const director=typeof currentSchoolDirector==="function"?currentSchoolDirector():null;
+    const director=directorOfSchool();
     const manuals=(c.company.stock||[]).filter(item=>!item.forSale&&item.itemType==="manual").length;
-    const studies=rules.spellStudy?.studiesOf(c).length||0;
+    const vacant=vacancies(c,rules);
     const link=(key,title,sub,icon)=>`<button type="button" data-school="${key}" aria-pressed="${selected===key}">
       <img alt="" src="assets/${icon}.webp"><span>${title}<small>${esc(sub)}</small></span><i aria-hidden="true">›</i></button>`;
-    const places=rules.buildingPlaces(c,school);
+    const post=director?`<div class="magic-director">
+      <button type="button" data-character-id="${esc(director.id)}" aria-label="Fiche de ${esc(director.name)}">${renderAvatar(director,{variant:"compact",kind:"portrait"})}</button>
+      <div><em>Directeur</em><strong>${esc(director.name)}</strong>
+      <button type="button" data-director-recall>Lui retirer le poste</button></div></div>`:
+      link("director","Nommer un directeur","Poste vacant","dormitory/icones/mercenaires");
     return `<nav class="magic-menu" aria-label="Gestion de l’école">
-      ${link("director","Direction",director?.name||"Poste vacant","dormitory/icones/chevrons")}
-      ${link(school,"Salle généraliste","Puissance magique · "+fmt(schoolStudents(c,school).length)+" / "+fmt(places),"hud/pictos-bas/combat")}
-      ${link("books","Manuels de sorts",manuals?fmt(manuals)+" en stock":"Aucun en stock","hud/pictos-bas/journal")}
-      ${link("studies","Apprentissages",studies?fmt(studies)+" en cours":"Aucun en cours","dormitory/icones/mercenaires")}
+      ${post}
+      ${vacant.length?link("build",vacant.some(code=>!rules.buildingWork(c,code))?"Construire une salle":"Chantiers en cours",
+        "Plans et chantiers","dormitory/icones/quartier"):""}
+      ${link("books","Bibliothèque",manuals?fmt(manuals)+(manuals===1?" manuel de sorts":" manuels de sorts"):"Aucun manuel","hud/pictos-bas/journal")}
+      ${link(school,"Salle généraliste","Puissance magique","hud/pictos-bas/combat")}
     </nav>`;
+  }
+  function projects(c){
+    const rules=campaignRules();
+    return `<div class="magic-projects">${vacancies(c,rules).map(code=>{
+      const work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
+      const detail=work?"Ouverture dans "+campDays(work.endDay-c.day):campCostText(campCost(next));
+      return `<button type="button" data-school="${code}"><strong>${esc(rules.campBuildingRow(code).nom)}</strong><small>${esc(detail)}</small></button>`;
+    }).join("")}</div>`;
   }
   function offer(c,rules,code,n){
     const next=rules.nextBuildingLevel(c,code);
-    return `<div class="magic-offer">${next&&!rules.buildingWork(c,code)?slavesToggle():""}${campBuildingAction(c,code,n)}</div>`;
+    return `<div class="magic-offer">${next&&!rules.buildingWork(c,code)?slavesToggle():""}${campBuildingAction(c,code,n,"cap-btn")}</div>`;
   }
   function sheet(c,rules,level){
-    const code=selected.startsWith("magic_room_")?selected:school;
-    const n=rules.buildingLevel(c,code),row=rules.campBuildingRow(code),home=!selected||Boolean(labels[selected]);
+    const code=selected==="studies"?studyRoom:selected.startsWith("magic_room_")?selected:school;
+    const n=rules.buildingLevel(c,code),row=rules.campBuildingRow(code),home=!selected||Boolean(labels[selected]&&selected!=="studies");
     const main=code===school,title=home?"École de magie":main?"Salle généraliste":row.nom;
     const count=Object.keys(doors).filter(key=>rules.buildingLevel(c,codeOf(key))>0).length;
     const students=!home&&n?campTraineesLine(c,code,n):"";
     const training=!home&&n&&rules.trainingRooms(c).some(room=>room.code===code);
     return `<aside class="dorm-sheet magic-sheet">
       <header>
-        <div class="dorm-eyebrow">${home?"Grand hall":"École de magie · Niv. "+fmt(level)}</div>
         <h2 tabindex="-1">${esc(title)}</h2>
-        <i class="dorm-rule"></i>
-        <div class="magic-state">${home?"Niveau "+fmt(level)+" / "+fmt(row.niveaux)+" · Salles "+fmt(count)+" / "+fmt(Object.keys(doors).length):campBuildingState(c,code,n)}</div>
+        <div class="magic-state">${home?"Niveau "+fmt(level)+" · "+fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles":campBuildingState(c,code,n)}</div>
       </header>
       ${home?menu(c,rules):main?"<strong>Puissance magique</strong>":row.ecole?"":`<p>${esc(row.description||"")}</p>`}
       ${!home&&n?`<div class="magic-pupils"><strong>Aujourd’hui</strong>${students||"<p>Aucun élève dans cette salle.</p>"}</div>`:""}
       ${training&&rules.captainTraining(c)!==code?`<button type="button" class="cap-btn" data-school-train="${code}">Entraîner le capitaine ici</button>`:""}
-      ${n?captainTrainingChoice(c):""}
-      ${offer(c,rules,code,n)}
+      ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
+      ${!home&&n?captainTrainingChoice(c):""}
+      ${home||!main?offer(c,rules,code,n):""}
       ${home?"":button("","Retour au hall")}
     </aside>`;
   }
 
   function register(c){
     const content=selected==="director"?'<div id="building-post-panel" class="steward-panel building-post-panel"></div>':
-      selected==="books"?buildingStockHtml(c,school):studyListHtml(c);
+      selected==="build"?projects(c):selected==="books"?buildingStockHtml(c,school):studyListHtml(c,studyRoom);
     return `<section class="building-card magic-register" aria-label="${labels[selected]}">
-      <header><strong>${labels[selected]}</strong>${button("","Retour au hall")}</header>
+      <header><strong>${labels[selected]}</strong>${selected==="studies"?button(studyRoom,"Retour à la salle"):button("","Retour au hall")}</header>
       ${content||"<p>Aucun apprentissage en cours.</p>"}<nav hidden></nav></section>`;
   }
   function paginate(panel){
@@ -135,17 +154,24 @@ const magicSchoolUi=(()=>{
   }
   function render(box,c){
     cancelPassage();
+    if(selected==="director"&&directorOfSchool()) selected="";
     const rules=campaignRules(),level=rules.buildingLevel(c,school),modal=Boolean(labels[selected]);
     box.innerHTML=hall(c,rules,level)+sheet(c,rules,level)+(modal?register(c):"");
     if(selected==="director"){
       const panel=$("building-post-panel");
       renderBuildingPost(buildingPost(school),panel);
+      const offer=panel?.querySelector("details");
+      if(offer) offer.open=true;
       if(panel&&!panel.innerHTML) panel.textContent="Aucun candidat disponible.";
     }
-    if(modal) paginate(box.querySelector(".magic-register"));
+    if(modal&&selected!=="build") paginate(box.querySelector(".magic-register"));
   }
   function show(key){
     const previous=selected;
+    if(key==="studies"){
+      if(previous!==school&&!previous.startsWith("magic_room_")) return;
+      studyRoom=previous;
+    }
     selected=key;page=0;renderBuildingPage();
     const focus=labels[key]?".magic-register [data-school]":key?".magic-sheet h2":'[data-school="'+previous+'"]';
     $("building-view").querySelector(focus)?.focus({preventScroll:true});
@@ -153,7 +179,7 @@ const magicSchoolUi=(()=>{
   function navigate(key){
     if(passage) return;
     const box=$("building-view"),scene=box.querySelector(".magic-camera");
-    if(!key.startsWith("magic_room_")||!campaignRules().buildingLevel(game.campaign,key)||
+    if(selected==="studies"||!key.startsWith("magic_room_")||!campaignRules().buildingLevel(game.campaign,key)||
        !scene?.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       show(key);return;
     }
@@ -174,7 +200,7 @@ const magicSchoolUi=(()=>{
   function back(){
     if(passage){ cancelPassage();return true; }
     if(!selected) return false;
-    show("");return true;
+    show(selected==="studies"?studyRoom:"");return true;
   }
   function bind(box){
     if(!box) return;

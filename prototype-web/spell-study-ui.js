@@ -140,9 +140,9 @@ function stopSpellStudy(studyId,{confirme=false}={}){
 // Les élèves de l'École (Idan, 2026-12-04 : leur petite fiche, la fiche au survol, un clic vers la fiche complète ; les
 // actions en boutons capitaine dessous ; merc-card-ui.js) : le sort au cartouche, la salle et le jour dessous, son
 // professeur ; « Ajouter un professeur », « Libérer », « Annuler » ou « Le faire sortir ».
-function studyListHtml(c){
+function studyListHtml(c,roomCode=null){
   const rules=c&&typeof campaignRules==="function"?campaignRules().spellStudy:null;
-  const studies=rules?rules.studiesOf(c):[];
+  const studies=rules?rules.studiesOf(c).filter(study=>!roomCode||study.room===roomCode):[];
   if(!studies.length) return "";
   const tile=(m,o)=>typeof renderMercTile==="function"?renderMercTile(m,o):`<div class="study-row"><strong>${esc(m.name)}</strong> ${o.extra||""} ${o.actions||""}</div>`;
   const rows=studies.map(study=>{

@@ -70,13 +70,13 @@ function campBuildingEffectText(code,effects){
 }
 // Le chantier en cours, ou le bouton du prochain niveau avec son prix (grisé s'il manque de l'or ou, pour une salle de
 // l'École de magie, si l'École n'a pas encore ce niveau).
-function campBuildingAction(c,code,level){
+function campBuildingAction(c,code,level,buttonClass="primary"){
   const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
   if(work) return `<span class="building-work">Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}.</span>`;
   if(!next) return `<span class="building-work">Niveau maximal.</span>`;
   const cost=campCost(next),lack=campLack(c,cost);
   const why=next.locked?` · ${esc(next.requires.name)} niveau ${fmt(next.level)} requise`:lack.text?" · "+lack.text:"";
-  return `<div class="building-action"><button type="button" class="primary" data-camp-build="${esc(code)}"${lack.text||next.locked?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
+  return `<div class="building-action"><button type="button" class="${buttonClass}" data-camp-build="${esc(code)}"${lack.text||next.locked?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
       <span class="building-cost">${campCostText(cost)}${why}</span></div>`;
 }
 // Entraînement libre (Idan, 2026-11-02) : les élèves du jour dans une salle (entrées de camp.schoolDay).
@@ -310,7 +310,7 @@ function renderBuildingPost(post,panel){
 // Le stock de l'Intendance dont le bâtiment se sert (Idan, 2026-12-01 : « Apprendre un sort […] on doit avoir l'action
 // dans l'école de magie. Montures idem ») : les manuels à l'École, les montures sans cavalier à la Grange ; un clic ouvre
 // le même menu qu'à l'Intendance (« Apprendre à… », « Proposer à… » et « Relâcher » ; deal-ui.js).
-const BUILDING_STOCK={magic_school:{kind:"manual",title:"Manuels",empty:"Aucun manuel à l’Intendance."},
+const BUILDING_STOCK={magic_school:{kind:"manual",title:"Manuels",empty:"Aucun manuel dans la bibliothèque."},
   trainer_barn:{kind:"mount",title:"Montures sans cavalier",empty:"Aucune monture à l’Intendance."}};
 function buildingStockHtml(c,code){
   const spec=BUILDING_STOCK[code];

@@ -25,9 +25,15 @@ assert.deepEqual(sections.map(s=>s.key),["spells","frames","enemies","summons","
 // Bois et pierre (Idan, 2026-11-18) : pictos de la barre du haut attendus, à demander à Jean-Mi.
 assert.deepEqual(byKey.hud.groups[0].items.map(i=>i.file),["picto-or.webp","picto-bois.webp","picto-pierre.webp","picto-salaires.webp","picto-mercenaires.webp"]);
 assert.ok(byKey.hud.groups[0].items.every(i=>i.present===null&&i.url.startsWith("assets/hud/")));
-// Potions et fioles (Idan, 2026-10-29) : icônes à venir.
-assert.deepEqual(byKey.potions.groups[0].items.map(i=>i.file),["healing_potion.jpg","mana_potion.jpg","poison_vial.jpg"]);
-assert.ok(byKey.potions.groups[0].items.every(i=>i.present===false&&i.planned===false));
+// Potions et fioles : un PNG par code et les deux formats du jeu.
+assert.deepEqual(byKey.potions.groups[0].items.map(i=>i.file),["healing_potion.png","mana_potion.png","poison_vial.png"]);
+for(const item of byKey.potions.groups[0].items){
+  assert.equal(item.present,true,item.file);
+  assert.ok(fs.existsSync(path.join(ROOT,"assets-src","Potions",item.file)));
+  for(const dir of ["equipment","equipment-large"]){
+    assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets",dir,item.key+".webp")),item.key);
+  }
+}
 
 // Sorts : une icône par sort (champ icone de spells.json), un cadre par école (champ cadre).
 const spells=reference.spells.rows;

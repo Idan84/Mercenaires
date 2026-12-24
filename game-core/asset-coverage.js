@@ -74,11 +74,10 @@
         .map(c=>({name:c.nom,file:c.code+".jpg",planned:false}))}))};
   }
 
-  // Potions et fioles (Idan, 2026-10-29 : « je ferai les icônes plus tard ») : la fiole de ceinture en attendant.
   function potionSection(reference){
-    return {key:"potions",title:"Potions et fioles",master:"assets-src/Potions/<code>.jpg",
-      note:"En attendant leurs icônes, les fioles ont le picto de poche de ceinture.",
-      groups:[{name:"Ceinture",items:rows(reference.potions).map(p=>({name:p.nom,file:p.code+".jpg",planned:false}))}]};
+    return {key:"potions",title:"Potions et fioles",master:"assets-src/Potions/<code>.png",
+      note:"Un PNG transparent par code, sans tier.",
+      groups:[{name:"Ceinture",items:rows(reference.potions).map(p=>({name:p.nom,file:p.code+".png",key:"potions/"+p.code}))}]};
   }
 
   function equipmentSection(reference){

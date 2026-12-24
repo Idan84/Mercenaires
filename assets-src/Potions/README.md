@@ -1,7 +1,11 @@
 # Potions et fioles
 
-Icônes des potions et fioles (`data/reference/potions.json`), un fichier par sorte, nommé par son **code** :
-`healing_potion.jpg` (Potion de soins), `mana_potion.jpg` (Potion de mana), `poison_vial.jpg` (Fiole de poison).
-Ce qui manque : Design Lab, onglet **Images**.
+Un PNG transparent par code de `data/reference/potions.json`, sans tier.
 
-En attendant, les fioles ont le picto de poche de ceinture : JC3 branche les icônes à leur arrivée.
+- `healing_potion.png` — Potion de soins
+- `mana_potion.png` — Potion de mana
+- `poison_vial.png` — Fiole de poison
+
+`node scripts/build-equipment.js` produit les WebP de 256 et 512 px dans
+`prototype-web/assets/{equipment,equipment-large}/potions/` et met à jour le catalogue
+`prototype-web/equipment-art.js` utilisé par le jeu et le Design Lab.

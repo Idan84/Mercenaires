@@ -31,7 +31,7 @@ const tags=createCompanyTags({reference,workshop:reference.tagWorkshop,variables
 
 // ---- Ce qui reçoit le biais ----
 for(const k of ["carac.force","carac.reserve_de_mana","mana","res.feu","comp.armes_de_tir","comp.discretion_effective","ecole.feu",
-  "chance.soin","moy.chance.soin","tir.precision","tir.puissance","tir.dex_vit","pm"]) assert.ok(isBiased(k,10),k);
+  "chance.soin","moy.chance.soin","tir.precision","tir.degats","tir.dex_vit","pm"]) assert.ok(isBiased(k,10),k);
 for(const [k,v] of [["port.legere",true],["nb_sorts",2],["sorts.soin",1],["cout.soin",5],["moy.cout.soin",5],["duree.soin",3],
   ["compagnie.etoiles",3],["etoiles",2],["tir.degats_tour",12],["pv_max",50],["nom","A"],["comp.x","texte"]]) assert.ok(!isBiased(k,v),k);
 const vu=tags.seen({"carac.force":50,"carac.reserve_de_mana":40,"moy.cout.soin":10,"lancers.soin":4,"nb_sorts":3,"cout.soin":10,"port.legere":true},1.5);

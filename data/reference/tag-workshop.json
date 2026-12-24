@@ -1,6 +1,6 @@
 {
  "description": "L’atelier des tags (Idan ; doc 20 §11 et §12) : tags, tests et constantes. Copie de secours du dépôt : le jeu et la Design Lab lisent d’abord la dernière version sur Hostinger (media/atelier/actuel.json), puis celle-ci si Hostinger n’en a pas.",
- "date": "2026-11-24",
+ "date": "2026-12-24",
  "tags": [
   {
    "court": "",
@@ -3581,8 +3581,8 @@
   },
   {
    "aReecrire": false,
-   "calcul": "tir.precision > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles et tir.puissance > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles et tir.dex_vit > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles",
-   "formule": "Avec son arme de tir la plus efficace (hors pistolet) : Précision, Puissance au tir et Dextérité + Vitesse (équipement compris) > 60 + étoiles de la compagnie × 10 (Idan, 2026-11-22).",
+   "calcul": "tir.precision > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles et tir.dex_vit > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles",
+   "formule": "Avec son arme de tir la plus efficace (hors pistolet) : Précision et Dextérité + Vitesse (équipement compris) > 60 + étoiles de la compagnie × 10 (Idan, 2026-11-22 ; sans la Puissance au tir depuis le 2026-12-24).",
    "id": "t-tir-1",
    "nom": "Tireur, rang 1 : tire-t-il au niveau de la compagnie ?",
    "non": [
@@ -3717,8 +3717,8 @@
   },
   {
    "aReecrire": false,
-   "calcul": "tir.precision > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles et tir.puissance > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles et tir.dex_vit > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles",
-   "formule": "Précision, Puissance au tir et Dextérité + Vitesse > 100 + étoiles × 10. Les rangs 3 demandent le rang 2 (Idan, 2026-11-22).",
+   "calcul": "tir.precision > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles et tir.dex_vit > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles",
+   "formule": "Précision et Dextérité + Vitesse > 100 + étoiles × 10 (sans la Puissance au tir depuis le 2026-12-24). Les rangs 3 demandent le rang 2 (Idan, 2026-11-22).",
    "id": "t-tir-2",
    "nom": "Tireur, rang 2 : est-il un tireur d'élite ?",
    "non": [
@@ -4537,8 +4537,8 @@
   },
   {
    "aReecrire": false,
-   "calcul": "contact.puissance > base_contact + contact_par_etoile * compagnie.etoiles et contact.precision > base_contact + contact_par_etoile * compagnie.etoiles",
-   "formule": "Une arme de contact en main ; puissance au contact (Force + 1/5 des maîtrises) et précision au contact (Dextérité + 1/5 des maîtrises, de la Perception et de la Vitesse) au-dessus de 60 + 10 × étoiles de la compagnie, comme le Tireur de rang 1.",
+   "calcul": "contact.degats > base_degats_contact + contact_par_etoile * compagnie.etoiles et contact.precision > base_contact + contact_par_etoile * compagnie.etoiles",
+   "formule": "Une arme de contact en main ; dégâts moyens d'un coup au contact au-dessus de 27 + 10 × étoiles (2026-12-24 : ils remplacent la puissance au contact) et précision au contact (Dextérité + 1/5 des maîtrises, de la Perception et de la Vitesse) au-dessus de 60 + 10 × étoiles de la compagnie.",
    "id": "t-cac",
    "nom": "CAC : frappe-t-il assez fort et assez juste pour le niveau de la compagnie ?",
    "non": [
@@ -4551,8 +4551,8 @@
   },
   {
    "aReecrire": false,
-   "calcul": "contact.bonus_charge >= bonus_charge_minimal et pm > pm_charge et contact.force_charge > base_charge + contact_par_etoile * compagnie.etoiles",
-   "formule": "Force de charge à pleine course (puissance + 2 × déplacement × bonus de charge de l'arme ; + moitié de la Force de la monture ; × 1,2 en charge aérienne) au-dessus de 100 + 10 × étoiles, avec une arme de bonus de charge 2 au moins. Et plus de 5 PM (cases de déplacement ; à cheval, ceux de la monture).",
+   "calcul": "contact.bonus_charge >= bonus_charge_minimal et pm > pm_charge et contact.degats_charge > base_degats_charge + contact_par_etoile * compagnie.etoiles",
+   "formule": "Dégâts moyens d'un coup de charge à pleine course (monture et charge aérienne comprises) au-dessus de 70 + 10 × étoiles (2026-12-24 : ils remplacent la force de charge), avec une arme de bonus de charge 2 au moins. Et plus de 5 PM (cases de déplacement).",
    "id": "t-cac-charge",
    "nom": "Spécialiste de la charge : une arme de charge et une charge qui frappe fort ?",
    "non": [
@@ -4568,8 +4568,8 @@
   },
   {
    "aReecrire": false,
-   "calcul": "contact.force_charge > base_charge_legendaire + contact_par_etoile * compagnie.etoiles",
-   "formule": "Force de charge au-dessus de 170 + 10 × étoiles.",
+   "calcul": "contact.degats_charge > base_degats_charge_legendaire + contact_par_etoile * compagnie.etoiles",
+   "formule": "Dégâts moyens d'un coup de charge au-dessus de 210 + 10 × étoiles (2026-12-24).",
    "id": "t-cac-charge-legendaire",
    "nom": "Charge légendaire : une charge dévastatrice ?",
    "non": [
@@ -4619,8 +4619,8 @@
   },
   {
    "aReecrire": false,
-   "calcul": "contact.percee_plates > base_ouvre_boite + contact_par_etoile * compagnie.etoiles ou (contact.fleau et contact.percee_plates > base_ouvre_boite - reduction_fleau + contact_par_etoile * compagnie.etoiles)",
-   "formule": "Percée contre les plates au-dessus de 90 + 10 × étoiles ; ou, avec un fléau d'armes en main, au-dessus de 60 + 10 × étoiles.",
+   "calcul": "contact.degats_plates > base_degats_ouvre_boite + contact_par_etoile * compagnie.etoiles ou (contact.fleau et contact.degats_plates > base_degats_ouvre_boite - reduction_fleau + contact_par_etoile * compagnie.etoiles)",
+   "formule": "Dégâts moyens d'un coup contre les plates au-dessus de 10 + 10 × étoiles ; ou, avec un fléau d'armes en main, 30 de moins (2026-12-24 : ils remplacent la percée).",
    "id": "t-cac-ouvre-boite",
    "nom": "Ouvre-boîte : passe-t-il les armures de plates (ou les boucliers, avec un fléau) ?",
    "non": [
@@ -4636,8 +4636,8 @@
   },
   {
    "aReecrire": false,
-   "calcul": "contact.percee_plates > base_ouvre_boite_pro + contact_par_etoile * compagnie.etoiles ou (contact.fleau et contact.percee_plates > base_ouvre_boite_pro - reduction_fleau + contact_par_etoile * compagnie.etoiles)",
-   "formule": "Percée contre les plates au-dessus de 150 + 10 × étoiles ; ou, avec un fléau d'armes, au-dessus de 120 + 10 × étoiles.",
+   "calcul": "contact.degats_plates > base_degats_ouvre_boite_pro + contact_par_etoile * compagnie.etoiles ou (contact.fleau et contact.degats_plates > base_degats_ouvre_boite_pro - reduction_fleau + contact_par_etoile * compagnie.etoiles)",
+   "formule": "Dégâts moyens d'un coup contre les plates au-dessus de 75 + 10 × étoiles ; ou, avec un fléau d'armes, 30 de moins (2026-12-24).",
    "id": "t-cac-ouvre-boite-pro",
    "nom": "Ouvre-boîte professionnel : les plates ne lui résistent plus ?",
    "non": [
@@ -4653,8 +4653,8 @@
   },
   {
    "aReecrire": false,
-   "calcul": "contact.percee_ecailles > base_ecailleur + contact_par_etoile * compagnie.etoiles",
-   "formule": "Percée contre les écailles au-dessus de 100 + 10 × étoiles.",
+   "calcul": "contact.degats_ecailles > base_degats_ecailleur + contact_par_etoile * compagnie.etoiles",
+   "formule": "Dégâts moyens d'un coup contre les écailles au-dessus de 18 + 10 × étoiles (2026-12-24 : ils remplacent la percée).",
    "id": "t-cac-ecailleur",
    "nom": "Écailleur : passe-t-il les armures d'écailles ?",
    "non": [
@@ -4670,8 +4670,8 @@
   },
   {
    "aReecrire": false,
-   "calcul": "contact.percee_ecailles > base_ecailleur_pro + contact_par_etoile * compagnie.etoiles",
-   "formule": "Percée contre les écailles au-dessus de 160 + 10 × étoiles.",
+   "calcul": "contact.degats_ecailles > base_degats_ecailleur_pro + contact_par_etoile * compagnie.etoiles",
+   "formule": "Dégâts moyens d'un coup contre les écailles au-dessus de 90 + 10 × étoiles (2026-12-24).",
    "id": "t-cac-ecailleur-pro",
    "nom": "Écailleur professionnel : les écailles ne lui résistent plus ?",
    "non": [
@@ -5070,6 +5070,48 @@
    "nom": "base écailleur pro",
    "note": "Écailleur professionnel : percée contre les écailles au-dessus de cette base + 10 × étoiles (Idan, 2026-11-24, catégorie CAC) : « monte »).",
    "valeur": 160
+  },
+  {
+   "id": "c-base-degats-contact",
+   "nom": "base dégâts contact",
+   "valeur": 27,
+   "note": "CAC : dégâts moyens d'un coup au contact (contact.degats) au-dessus de cette base + contact par étoile × étoiles. Remplace la puissance au contact. Seuil proposé pour garder à peu près les mêmes mercenaires que l'ancien (1 500 recrues générées, 1 à 8 étoiles), à équilibrer (JC, 2026-12-24 ; doc 20, « Les dégâts moyens »)."
+  },
+  {
+   "id": "c-base-degats-charge",
+   "nom": "base dégâts charge",
+   "valeur": 70,
+   "note": "Spécialiste de la charge : dégâts moyens d'un coup de charge à pleine course (contact.degats_charge) au-dessus de cette base + contact par étoile × étoiles. Remplace la force de charge. Seuil proposé pour garder à peu près les mêmes mercenaires que l'ancien (1 500 recrues générées, 1 à 8 étoiles), à équilibrer (JC, 2026-12-24 ; doc 20, « Les dégâts moyens »)."
+  },
+  {
+   "id": "c-base-degats-charge-leg",
+   "nom": "base dégâts charge légendaire",
+   "valeur": 210,
+   "note": "Charge légendaire : dégâts moyens d'un coup de charge au-dessus de cette base + contact par étoile × étoiles. Seuil proposé pour garder à peu près les mêmes mercenaires que l'ancien (1 500 recrues générées, 1 à 8 étoiles), à équilibrer (JC, 2026-12-24 ; doc 20, « Les dégâts moyens »)."
+  },
+  {
+   "id": "c-base-degats-ouvre-boite",
+   "nom": "base dégâts ouvre-boîte",
+   "valeur": 10,
+   "note": "Ouvre-boîte : dégâts moyens d'un coup contre l'armure de plates (contact.degats_plates) au-dessus de cette base + contact par étoile × étoiles (avec un fléau : − réduction fléau). Remplace la percée contre les plates. Seuil proposé pour garder à peu près les mêmes mercenaires que l'ancien (1 500 recrues générées, 1 à 8 étoiles), à équilibrer (JC, 2026-12-24 ; doc 20, « Les dégâts moyens »)."
+  },
+  {
+   "id": "c-base-degats-ouvre-boite-pro",
+   "nom": "base dégâts ouvre-boîte pro",
+   "valeur": 75,
+   "note": "Ouvre-boîte professionnel : dégâts moyens d'un coup contre les plates au-dessus de cette base + contact par étoile × étoiles. Seuil proposé pour garder à peu près les mêmes mercenaires que l'ancien (1 500 recrues générées, 1 à 8 étoiles), à équilibrer (JC, 2026-12-24 ; doc 20, « Les dégâts moyens »)."
+  },
+  {
+   "id": "c-base-degats-ecailleur",
+   "nom": "base dégâts écailleur",
+   "valeur": 18,
+   "note": "Écailleur : dégâts moyens d'un coup contre l'armure d'écailles (contact.degats_ecailles) au-dessus de cette base + contact par étoile × étoiles. Remplace la percée contre les écailles. Seuil proposé pour garder à peu près les mêmes mercenaires que l'ancien (1 500 recrues générées, 1 à 8 étoiles), à équilibrer (JC, 2026-12-24 ; doc 20, « Les dégâts moyens »)."
+  },
+  {
+   "id": "c-base-degats-ecailleur-pro",
+   "nom": "base dégâts écailleur pro",
+   "valeur": 90,
+   "note": "Écailleur professionnel : dégâts moyens d'un coup contre les écailles au-dessus de cette base + contact par étoile × étoiles. Seuil proposé pour garder à peu près les mêmes mercenaires que l'ancien (1 500 recrues générées, 1 à 8 étoiles), à équilibrer (JC, 2026-12-24 ; doc 20, « Les dégâts moyens »)."
   }
  ],
  "titres": {

@@ -23,11 +23,11 @@
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   // Ce qui reçoit le biais (doc 20 §12) : les capacités (caractéristiques, réserve de mana comprise, compétences et écoles
-  // de magie, résistances, Précision, Puissance au tir, Dextérité + Vitesse, chances de réussite des sorts, Discrétion,
+  // de magie, résistances, Précision, dégâts moyens au tir, Dextérité + Vitesse, chances de réussite des sorts, Discrétion,
   // PM). Pas les oui / non, les noms, les nombres de sorts, les coûts en mana, les durées ni les étoiles.
   // Les auras et les bonus des sorts aussi (Idan, 2026-11-22 : « Oui »).
   const BIASED_PREFIXES=["carac.","res.","comp.","ecole.","chance.","aura.","bonus."];
-  const BIASED_KEYS=new Set(["mana","tir.precision","tir.puissance","tir.dex_vit","moy.chance.soin","pm"]);
+  const BIASED_KEYS=new Set(["mana","tir.precision","tir.degats","tir.dex_vit","moy.chance.soin","pm"]);
   const isBiased=(key,value)=>typeof value==="number"&&(BIASED_KEYS.has(key)||BIASED_PREFIXES.some(p=>key.startsWith(p)));
   // Ce qui change les variables d'un mercenaire (pour ne les recalculer que quand il change).
   const signature=c=>JSON.stringify([c.stats,c.resistances,c.skills,c.items,c.equipment,c.spells,c.reputation,c.pvMax,c.mana,

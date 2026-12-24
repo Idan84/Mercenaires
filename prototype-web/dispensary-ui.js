@@ -64,11 +64,16 @@ const dispensaryUi=(()=>{
     const role=characterTitle(m,tags.get(m)||[])?.name||"";
     const action=appoint?"data-medic-offer":"data-disp-patient";
     const label=locked?"Arrivée demain":appoint?"Nommer":self?"Voir la fiche de":"Discuter avec";
-    return `<button type="button" class="disp-entry" ${action}="${esc(m.id)}"${locked?" disabled":""}
+    return registerEntry(m,action,label,role,detail,locked,!appoint&&!self);
+  }
+
+  // Même grille pour les soins, les bains et les sélections de l’école.
+  function registerEntry(m,action,label,role,detail,locked=false,talk=false,extra=""){
+    return `<button type="button" class="disp-entry" ${extra} ${action}="${esc(m.id)}"${locked?" disabled":""}
         title="${esc([label+" "+m.name,role,detail].filter(Boolean).join(" · "))}">
       ${renderAvatar(m,{variant:"compact"})}
       <span><strong>${esc(m.name)}</strong><em>${esc(role)}</em><b>${esc(detail)}</b></span>
-      ${!appoint&&!self?'<img class="disp-talk" alt="Discuter" src="assets/hud/pictos-bas/discussions.webp">':""}
+      ${talk?'<img class="disp-talk" alt="Discuter" src="assets/hud/pictos-bas/discussions.webp">':""}
     </button>`;
   }
 
@@ -79,15 +84,20 @@ const dispensaryUi=(()=>{
     const title=appoint?"Nommer un médecin":view==="rest"?"Les fatigués":"Les blessés";
     const caption=appoint?"Par compétence de Médecine décroissante":
       fmt(list.length)+" mercenaire"+(list.length>1?"s":"")+(view==="rest"?" au repos":" en convalescence");
+    return registerHtml(title,caption,entries.map(m=>entry(c,m,appoint,tags)).join(""),page,count);
+  }
+  function registerHtml(title,caption,content,page,count,{
+    close='data-disp="close"',prev='data-disp="prev"',next='data-disp="next"'
+  }={}){
     const pages=count>1?`<nav aria-label="Pages du registre">
-      <button type="button" data-disp="prev" aria-label="Page précédente" ${page===0?"disabled":""}>‹</button>
+      <button type="button" ${prev} aria-label="Page précédente" ${page===0?"disabled":""}>‹</button>
       <span aria-live="polite">${page+1} / ${count}</span>
-      <button type="button" data-disp="next" aria-label="Page suivante" ${page===count-1?"disabled":""}>›</button>
+      <button type="button" ${next} aria-label="Page suivante" ${page===count-1?"disabled":""}>›</button>
     </nav>`:"";
-    return `<div class="dorm-sheet disp-register">
-      <header><h2>${title}</h2>${caption}</header>
-      <button type="button" data-disp="close" aria-label="Fermer">×</button>
-      <div class="disp-grid">${entries.map(m=>entry(c,m,appoint,tags)).join("")}</div>${pages}
+    return `<div class="dorm-sheet disp-register" aria-label="${esc(title)}">
+      <header><h2>${esc(title)}</h2>${esc(caption)}</header>
+      <button type="button" class="register-close" ${close} aria-label="Fermer">×</button>
+      <div class="disp-grid">${content}</div>${pages}
     </div>`;
   }
 
@@ -151,8 +161,8 @@ const dispensaryUi=(()=>{
     box.addEventListener("click",click);
     const wheel=pageWheel(turn);
     box.addEventListener("wheel",event=>{
-      if(box.querySelector(".disp-register nav")) wheel(event);
+      if(box.querySelector(".disp-register nav [data-disp]")) wheel(event);
     },{passive:false});
   }
-  return {reset,render,back,bind,patients,pageOf,upgrade};
+  return {reset,render,back,bind,patients,pageOf,upgrade,registerHtml,registerEntry};
 })();

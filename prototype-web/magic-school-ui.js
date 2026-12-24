@@ -26,7 +26,7 @@ const magicSchoolUi=(()=>{
   };
   const rect=([x,y,w,h])=>"left:"+100*x/1664+"%;top:"+100*y/936+"%;width:"+100*w/1664+"%;height:"+100*h/936+"%";
   const codeOf=key=>"magic_room_"+key;
-  const labels={director:"Nommer un directeur",build:"Construction des salles",books:"Bibliothèque",studies:"Apprentissages"};
+  const labels={magic_school:"Salle généraliste",director:"Nommer un directeur",build:"Construction des salles",books:"Bibliothèque",studies:"Apprentissages"};
   // Le zoom n'existe que pendant le passage. Le battant visé finit au centre
   // et le fondu masque la fin du mouvement avant de changer de décor.
   function approach(code){
@@ -36,7 +36,7 @@ const magicSchoolUi=(()=>{
     const ty=(.5-(y+h/2)/936)*100*scale;
     return "translate("+tx+"%,"+ty+"%) scale("+scale+")";
   }
-  let studyRoom="",selected="",page=0,passage=null;
+  let lesson=null,picker=false,studyRoom="",selected="",page=0,passage=null;
   function cancelPassage(){
     if(!passage) return;
     const {animation,box}=passage;
@@ -44,7 +44,7 @@ const magicSchoolUi=(()=>{
     animation.cancel();
     box.classList.remove("magic-entering");
   }
-  function reset(){ cancelPassage();studyRoom=selected="";page=0; }
+  function reset(){ cancelPassage();lesson=null;picker=false;studyRoom=selected="";page=0; }
 
   function hall(c,rules,level){
     const room=selected==="studies"?studyRoom:selected;
@@ -80,7 +80,7 @@ const magicSchoolUi=(()=>{
   }
   function menu(c,rules){
     const director=directorOfSchool();
-    const manuals=(c.company.stock||[]).filter(item=>!item.forSale&&item.itemType==="manual").length;
+    const manualCount=manuals(c).length;
     const vacant=vacancies(c,rules);
     const link=(key,title,sub,icon)=>`<button type="button" data-school="${key}" aria-pressed="${selected===key}">
       <img alt="" src="assets/${icon}.webp"><span>${title}<small>${esc(sub)}</small></span><i aria-hidden="true">›</i></button>`;
@@ -93,17 +93,34 @@ const magicSchoolUi=(()=>{
       ${post}
       ${vacant.length?link("build",vacant.some(code=>!rules.buildingWork(c,code))?"Construire une salle":"Chantiers en cours",
         "Plans et chantiers","dormitory/icones/quartier"):""}
-      ${link("books","Bibliothèque",manuals?fmt(manuals)+(manuals===1?" manuel de sorts":" manuels de sorts"):"Aucun manuel","hud/pictos-bas/journal")}
+      ${link("books","Bibliothèque",manualCount?fmt(manualCount)+(manualCount===1?" manuel de sorts":" manuels de sorts"):"Aucun manuel","hud/pictos-bas/journal")}
       ${link(school,"Salle généraliste","Puissance magique","hud/pictos-bas/combat")}
     </nav>`;
   }
+  function schoolIcon(row,cls){
+    const icon=row.ecole?"ecole-"+row.ecole.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase():"batons";
+    return `<img class="${cls}" alt="" src="assets/pictos/${icon}.webp">`;
+  }
   function projects(c){
-    const rules=campaignRules();
-    return `<div class="magic-projects">${vacancies(c,rules).map(code=>{
-      const work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
-      const detail=work?"Ouverture dans "+campDays(work.endDay-c.day):campCostText(campCost(next));
-      return `<button type="button" data-school="${code}"><strong>${esc(rules.campBuildingRow(code).nom)}</strong><small>${esc(detail)}</small></button>`;
-    }).join("")}</div>`;
+    const rules=campaignRules(),codes=vacancies(c,rules);
+    const missing=new Set();
+    const lines=codes.map(code=>{
+      const row=rules.campBuildingRow(code),work=rules.buildingWork(c,code);
+      const head=schoolIcon(row,"school-mark")+'<div><strong>'+esc(row.nom)+'</strong>';
+      if(work)return '<article class="plan working">'+head+'<div class="price">'+DORMITORY_HOURGLASS+' Fin des travaux au jour '+work.endDay+'</div></div><em>En chantier</em></article>';
+      const cost=campCost(rules.nextBuildingLevel(c,code)),lack=campLack(c,cost);
+      const chip=(key,name,label)=>{
+        if(lack[key])missing.add(label);
+        return '<span class="dorm-cost'+(lack[key]?' is-short':'')+'" title="'+label+'"><img src="assets/hud/picto-'+name+'.webp" alt="'+label+'">'+fmt(cost[key])+'</span>';
+      };
+      return '<article class="plan">'+head+'<div class="price">'+chip("gold","or","Or")+chip("wood","bois","Bois")+chip("stone","pierre","Pierre")+
+        '<span class="dorm-days">'+DORMITORY_HOURGLASS+cost.days+' j</span></div></div><button type="button" class="cap-btn" data-camp-build="'+code+'" aria-label="Construire · '+esc(row.nom)+'"'+(lack.text||cost.locked?' disabled':'')+'>Construire</button></article>';
+    });
+    const status=missing.size?'Ressources insuffisantes · '+Array.from(missing).join(' et '):'';
+    return '<div class="plans-veil" data-school="" aria-hidden="true"></div><section class="dorm-sheet plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">'+
+      '<button class="plain-close" type="button" data-school="" aria-label="Fermer">×</button><header><h2 id="plans-title">Construction des salles</h2></header>'+
+      '<div class="plans-grid">'+lines.join("")+'</div><footer>'+ (codes.some(code=>!rules.buildingWork(c,code))?slavesToggle()+'<em>Coût en or +50 % · Durée divisée par deux</em>':'Tous les chantiers sont en cours.')+
+      '</footer><div class="shortfall" role="status">'+status+'</div></section>';
   }
   function offer(c,rules,code,n){
     const next=rules.nextBuildingLevel(c,code);
@@ -125,55 +142,174 @@ const magicSchoolUi=(()=>{
       ${!home&&n?`<div class="magic-pupils"><strong>Aujourd’hui</strong>${students||"<p>Aucun élève dans cette salle.</p>"}</div>`:""}
       ${training&&rules.captainTraining(c)!==code?`<button type="button" class="cap-btn" data-school-train="${code}">Entraîner le capitaine ici</button>`:""}
       ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
-      ${!home&&n?captainTrainingChoice(c):""}
+      ${training&&rules.captainTraining(c)===code?button(school,"Entraînement du capitaine"):""}
       ${home||!main?offer(c,rules,code,n):""}
       ${home?"":button("","Retour au hall")}
     </aside>`;
   }
 
-  function register(c){
-    const content=selected==="director"?'<div id="building-post-panel" class="steward-panel building-post-panel"></div>':
-      selected==="build"?projects(c):selected==="books"?buildingStockHtml(c,school):studyListHtml(c,studyRoom);
-    return `<section class="building-card magic-register" aria-label="${labels[selected]}">
-      <header><strong>${labels[selected]}</strong>${selected==="studies"?button(studyRoom,"Retour à la salle"):button("","Retour au hall")}</header>
-      ${content||"<p>Aucun apprentissage en cours.</p>"}<nav hidden></nav></section>`;
+  function parchment(title,caption,content,footer=""){
+    return `<div class="plans-veil" data-school="" aria-hidden="true"></div>
+      <section class="dorm-sheet plans ledger" role="dialog" aria-modal="true" aria-labelledby="plans-title">
+        <button type="button" class="plain-close" data-school="" aria-label="Fermer">×</button>
+        <header><h2 id="plans-title">${esc(title)}</h2><p>${esc(caption)}</p></header>
+        ${content}${footer}
+      </section>`;
+  }
+  function slice(list,size){
+    const count=Math.max(1,Math.ceil(list.length/size));
+    page=Math.min(page,count-1);
+    const nav=count<2?"":`<nav class="school-pages">
+      <button type="button" aria-label="Page précédente" data-school-step="-1" ${page?"":"disabled"}>‹</button>
+      ${page+1} / ${count}
+      <button type="button" aria-label="Page suivante" data-school-step="1" ${page+1<count?"":"disabled"}>›</button></nav>`;
+    return {entries:list.slice(page*size,(page+1)*size),nav};
+  }
+  function people(c,item=null){
+    const spell=item&&manualRules().spellOf(item),skill=spell?.ecole;
+    const score=m=>Number(m.skills?.magic?.[skill])||0;
+    const list=item?[...c.company.roster].sort((a,b)=>score(b)-score(a)):schoolPostCandidates(c);
+    const {entries,count,current}=dispensaryUi.pageOf(list,page);
+    page=current;
+    const title=item?"Apprendre « "+(spell?.nom||item.name)+" »":"Nommer un directeur";
+    const caption=item?"Par niveau décroissant en "+skill:"Par niveau décroissant dans la meilleure école de magie";
+    const content=entries.map(m=>{
+      if(!item){
+        const arriving=Number(m.contract?.joinDay)>c.day;
+        return dispensaryUi.registerEntry(m,"data-director-offer",arriving?"Arrivée demain":"Nommer","",directorSchoolText(m),arriving);
+      }
+      const rules=spellStudyRules(),known=(m.spells||[]).some(s=>s.code===spell?.code);
+      const check=known?rules.canPerfect(c,m,item):rules.canStudy(c,m,item);
+      const action=known?"data-study-perfect":"data-study-offer";
+      const label=known?"Perfectionner":"Apprendre";
+      const note=check.ok?(known?"Perfectionner · +"+fmt(rules.perfectXp(c,m,check.room.code))+" XP":""):check.reason;
+      return dispensaryUi.registerEntry(m,action,label,note,skill+" "+fmt(score(m)),!check.ok,false,
+        `data-study-item="${esc(item.id)}"`);
+    }).join("");
+    return dispensaryUi.registerHtml(title,caption,content||"<p>Aucun candidat disponible.</p>",page,count,{
+      close:item?'data-school="books"':'data-school=""',prev:'data-school-step="-1"',next:'data-school-step="1"'
+    });
+  }
+  function manuals(c){
+    return (c.company.stock||[]).filter(item=>!item.forSale&&item.itemType==="manual");
+  }
+  function library(c,rules){
+    const stock=manuals(c);
+    const item=stock.find(m=>String(m.id)===lesson);
+    if(item) return people(c,item);
+    lesson=null;
+    const groups=new Map();
+    for(const book of stock){
+      const key=book.spellCode||book.id;
+      if(!groups.has(key)) groups.set(key,{book,count:0});
+      groups.get(key).count++;
+    }
+    const planned=rules.spellStudy?.studiesOf(c).filter(s=>s.manual&&rules.spellStudy.isPlanned(s))||[];
+    const {entries,nav}=slice([...planned.map(study=>({book:study.manual,study})),...groups.values()],4);
+    const rows=entries.map(({book,count,study})=>{
+      const spell=manualRules().spellOf(book),name=spell?.nom||book.name,skill=spell?.ecole||"";
+      const key=skill&&Object.keys(doors).find(k=>rules.campBuildingRow(codeOf(k)).ecole===skill);
+      const built=key&&rules.buildingLevel(c,codeOf(key));
+      const pupil=study&&c.company.roster.find(m=>m.id===study.studentId);
+      const icon=spell?.icone?"assets/"+spell.icone:"assets/hud/pictos-bas/journal.webp";
+      const status=study?`<div class="reading">${pupil?renderAvatar(pupil,{variant:"compact"}):""}<span>${esc(pupil?.name||"")}<em>Inscription prévue</em></span></div>
+        <button type="button" class="cap-btn" data-study-stop="${esc(study.id)}">Annuler</button>`:
+        built?`<span>${fmt(count)} exemplaire${count===1?"":"s"}</span><button type="button" class="cap-btn" data-school-book="${esc(book.id)}">Apprendre à…</button>`:
+        '<em>Salle non construite</em>'+button("build","Voir les plans");
+      return `<article class="book"><img class="tome" src="${esc(icon)}" alt=""><div><strong>${esc(name)}</strong>
+        <em>${key?schoolIcon(rules.campBuildingRow(codeOf(key)),"sigil"):""}${esc(skill)}</em></div>${status}</article>`;
+    }).join("");
+    return parchment("Bibliothèque","Manuels de sorts",rows||"<p>Aucun manuel dans la bibliothèque.</p>",nav);
+  }
+  function generalRoom(c,rules){
+    const rooms=rules.trainingRooms(c),captain=rules.captainTraining(c);
+    const label=r=>r.label||r.name||r.trains;
+    const active=rooms.find(r=>r.code===captain);
+    if(picker){
+      const {entries,nav}=slice([...rooms,{code:"",label:"Taverne"}],12);
+      const choices=entries.map(r=>`<button type="button" class="cap-btn" data-school-train="${esc(r.code)}"
+        aria-pressed="${r.code===captain}">${esc(label(r))}</button>`).join("");
+      return parchment("Salle généraliste","Où le capitaine s’entraînera-t-il demain ?",
+        '<div class="train-options">'+choices+'</div>'+nav,button(school,"Retour à la salle"));
+    }
+    const level=rules.buildingLevel(c,school),students=campTraineesLine(c,school,level);
+    return parchment("Salle généraliste","Puissance magique · Niveau "+fmt(level),`<div class="general">
+      <section><img src="assets/dormitory/icones/mercenaires.webp" alt=""><strong>Aujourd’hui</strong>
+        <em>${schoolStudents(c,school).length} / ${rules.buildingPlaces(c,school)} places occupées</em>
+        ${students||"<p>Aucun élève dans cette salle.</p>"}</section>
+      <section><img src="assets/hud/pictos-bas/combat.webp" alt=""><strong>Le capitaine</strong>
+        <em>Demain · ${esc(active?label(active):"Taverne")}</em>
+        <button type="button" class="cap-btn" ${captain===school?"data-school-picker":'data-school-train="magic_school"'}>${captain===school?"Changer d’entraînement":"S’entraîner ici"}</button>
+      </section></div>`);
+  }
+  function register(c,rules){
+    if(selected==="director") return people(c);
+    if(selected==="books") return library(c,rules);
+    if(selected==="build") return projects(c);
+    if(selected===school) return generalRoom(c,rules);
+    return `<section class="building-card magic-register" aria-label="Apprentissages">
+      <header><strong>Apprentissages</strong>${button(studyRoom,"Retour à la salle")}</header>
+      ${studyListHtml(c,studyRoom)||"<p>Aucun apprentissage en cours.</p>"}<nav hidden></nav></section>`;
   }
   function paginate(panel){
     if(!panel) return;
-    const books=selected==="books",director=selected==="director";
-    const cards=Array.from(panel.querySelectorAll(books?".stock-grid > *":director?".steward-picks > button":".merc-tiles > *"));
-    const per=books?10:director?9:4,total=Math.ceil(cards.length/per);
+    const cards=Array.from(panel.querySelectorAll(".merc-tiles > *"));
+    const per=4,total=Math.ceil(cards.length/per);
     page=Math.min(page,Math.max(0,total-1));
     cards.forEach((card,i)=>card.hidden=Math.floor(i/per)!==page);
-    if(books) panel.querySelectorAll(".stock-group").forEach(group=>group.hidden=!group.querySelector(".stock-grid > :not([hidden])"));
+
     const nav=panel.querySelector("nav");
     if(total<2) return;
     nav.hidden=false;
     nav.innerHTML=`<button type="button" data-school-step="-1" aria-label="Page précédente"${page?"":" disabled"}>‹</button>
       ${page+1} / ${total}<button type="button" data-school-step="1" aria-label="Page suivante"${page+1<total?"":" disabled"}>›</button>`;
   }
+  // Peindre les neuf parties sur une seule surface évite les coutures à zoom fractionnaire.
+  let paper;
+  function paintPaper(box){
+    if(typeof Image==="undefined") return;
+    if(!paper){
+      paper=new Image();
+      paper.onload=()=>{ if(box.classList.contains("magic-school")) paintPaper(box); };
+      paper.src="assets/creation/parchemin.webp";
+    }
+    if(!paper.naturalWidth) return;
+    for(const panel of box.querySelectorAll(".dorm-sheet")){
+      const canvas=document.createElement("canvas");
+      const w=panel.offsetWidth*2,h=panel.offsetHeight*2;
+      if(!w||!h) continue;
+      canvas.width=w;canvas.height=h;
+      canvas.className="vellum";
+      canvas.setAttribute("aria-hidden","true");
+      const ctx=canvas.getContext("2d"),b=panel.classList.contains("magic-sheet")?136:160;
+      if(!ctx) continue;
+      const sx=[0,180,paper.width-180,paper.width],sy=[0,180,paper.height-180,paper.height];
+      const dx=[0,b,w-b,w],dy=[0,b,h-b,h];
+      for(let i=0;i<3;i++) for(let j=0;j<3;j++)
+        ctx.drawImage(paper,sx[i],sy[j],sx[i+1]-sx[i],sy[j+1]-sy[j],dx[i],dy[j],dx[i+1]-dx[i],dy[j+1]-dy[j]);
+      panel.prepend(canvas);
+    }
+  }
   function render(box,c){
     cancelPassage();
     if(selected==="director"&&directorOfSchool()) selected="";
-    const rules=campaignRules(),level=rules.buildingLevel(c,school),modal=Boolean(labels[selected]);
-    box.innerHTML=hall(c,rules,level)+sheet(c,rules,level)+(modal?register(c):"");
-    if(selected==="director"){
-      const panel=$("building-post-panel");
-      renderBuildingPost(buildingPost(school),panel);
-      const offer=panel?.querySelector("details");
-      if(offer) offer.open=true;
-      if(panel&&!panel.innerHTML) panel.textContent="Aucun candidat disponible.";
-    }
-    if(modal&&selected!=="build") paginate(box.querySelector(".magic-register"));
+    const rules=campaignRules(),level=rules.buildingLevel(c,school);
+    if(selected==="build"&&!vacancies(c,rules).length) selected="";
+    box.innerHTML=hall(c,rules,level)+sheet(c,rules,level)+(labels[selected]?register(c,rules):"");
+    const aside=box.querySelector(".magic-sheet");
+    if(aside) aside.inert=Boolean(labels[selected]&&selected!=="studies");
+    if(selected==="studies") paginate(box.querySelector(".magic-register"));
+    paintPaper(box);
   }
   function show(key){
     const previous=selected;
+    lesson=null;picker=false;
     if(key==="studies"){
       if(previous!==school&&!previous.startsWith("magic_room_")) return;
       studyRoom=previous;
     }
     selected=key;page=0;renderBuildingPage();
-    const focus=labels[key]?".magic-register [data-school]":key?".magic-sheet h2":'[data-school="'+previous+'"]';
+    const focus=labels[key]&&key!=="studies"?".register-close,.plain-close":labels[key]?".magic-register [data-school]":key?".magic-sheet h2":'[data-school="'+previous+'"]';
     $("building-view").querySelector(focus)?.focus({preventScroll:true});
   }
   function navigate(key){
@@ -199,32 +335,42 @@ const magicSchoolUi=(()=>{
   }
   function back(){
     if(passage){ cancelPassage();return true; }
+    if(lesson!==null||picker){ show(selected);return true; }
     if(!selected) return false;
     show(selected==="studies"?studyRoom:"");return true;
   }
   function bind(box){
     if(!box) return;
     const turn=step=>{
-      const panel=box.querySelector(".magic-register");
-      if(!panel?.querySelector('[data-school-step="'+step+'"]:not(:disabled)')) return;
-      page+=step;paginate(panel);
+      if(!box.querySelector('[data-school-step="'+step+'"]:not(:disabled)')) return;
+      page+=step;
+      renderBuildingPage();
     };
     box.addEventListener("click",event=>{
       const hit=event.target.closest("[data-school]"),step=event.target.closest("[data-school-step]");
-      const train=event.target.closest("[data-school-train]");
+      const train=event.target.closest("[data-school-train]"),book=event.target.closest("[data-school-book]");
       if(train){
         event.stopPropagation();
+        picker=false;page=0;
         chooseCaptainTraining(train.dataset.schoolTrain);
+        return;
+      }
+      if(book||event.target.closest("[data-school-picker]")){
+        event.stopPropagation();
+        if(book) lesson=book.dataset.schoolBook;
+        else picker=true;
+        page=0;
+        renderBuildingPage();
+        box.querySelector(".register-close,.plain-close")?.focus({preventScroll:true});
         return;
       }
       if(hit||step) event.stopPropagation();
       if(step) turn(Number(step.dataset.schoolStep));
-      if(!hit) return;
-      navigate(hit.dataset.school);
+      if(hit) navigate(hit.dataset.school);
     });
+    const wheel=pageWheel(turn);
     box.addEventListener("wheel",event=>{
-      if(!event.deltaY||!event.target.closest(".magic-register nav, .magic-register")||event.target.closest(".steward-picks")&&selected==="studies") return;
-      event.preventDefault();turn(Math.sign(event.deltaY));
+      if(box.querySelector("[data-school-step]")&&!event.target.closest(".steward-picks")) wheel(event);
     },{passive:false});
   }
   return {render,reset,bind,back};

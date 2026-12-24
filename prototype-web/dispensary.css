@@ -15,15 +15,15 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
   padding:var(--hud-top-z) 48px calc(var(--hb-B-z) * 1.37);
   border:0; background:none; box-shadow:none;
 }
-.dispensary .dorm-sheet {
+.dispensary .dorm-sheet,.dorm-sheet.disp-register {
   height:min(730px,100%); box-sizing:border-box; gap:0;
   font:500 24px/1.1 "EB Garamond",Georgia,serif;
   font-variant-numeric:lining-nums;
 }
-#building-view.dispensary h2 {
+#building-view.dispensary h2,#building-view .disp-register h2 {
   margin:0; color:var(--bordeaux); font:700 44px/1.15 "Cinzel",Georgia,serif;
 }
-.dispensary header {text-align:center;align-self:center}
+.dispensary header,.disp-register header {text-align:center;align-self:center}
 .disp-home {
   width:580px; padding:40px 50px 52px;
   grid-template-rows:1.15fr 1.65fr 1fr 1fr;
@@ -39,7 +39,7 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
 }
 .disp-doctor [data-medic-recall] {font-size:22px;text-decoration:underline;text-underline-offset:4px}
 .disp-doctor [data-medic-recall]:hover {color:var(--bordeaux)}
-.dispensary .avatar-frame {
+.dispensary .avatar-frame,.disp-register .avatar-frame {
   width:76px; height:76px; margin:0; border:2px solid #ac803e;
   border-radius:3px; box-shadow:0 0 0 2px #4e2913,0 4px 7px #32170655;
 }
@@ -70,7 +70,7 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
   grid-template-rows:100px minmax(0,1fr) 48px;
 }
 .disp-register header h2 {margin-bottom:4px}
-.disp-register [data-disp="close"] {
+.disp-register .register-close {
   position:absolute; top:44px; right:74px; width:50px; height:50px;
   color:var(--bordeaux); font-size:48px; line-height:1;
 }
@@ -103,5 +103,5 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
 .disp-register nav {display:flex;align-items:center;justify-content:center;gap:15px}
 .disp-register nav button {font-size:46px;line-height:1;width:58px;color:var(--bordeaux)}
 .disp-register nav button:disabled {opacity:.25;cursor:default}
-.disp-register :is(nav button:enabled,[data-disp="close"]):hover {transform:scale(1.15)}
-.dispensary button:focus-visible {outline:2px solid #9a5522;outline-offset:1px}
+.disp-register :is(nav button:enabled,.register-close):hover {transform:scale(1.15)}
+.dispensary button:focus-visible,.disp-register button:focus-visible {outline:2px solid #9a5522;outline-offset:1px}

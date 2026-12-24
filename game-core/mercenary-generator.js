@@ -32,6 +32,8 @@
 
   // options.affinity (facultatif) : createAffinityRules(...) de game-core/affinity.js, pour le facteur
   // d'affinité du salaire demandé ; sans lui, le facteur vaut 1.
+  // options.titleDomain (facultatif) : character → le domaine que dit son titre (mercenary-profile.js, titleDomain après
+  // evaluate), ou null ; sans lui, le domaine reste celui tiré.
   function createGenerator(reference, options = {}) {
     const random = options.random || Math.random;
     // Gemmes magiques : les emplacements d'un objet à tier, tirés à sa création (« Aléatoire à la création d'un
@@ -1761,6 +1763,17 @@
           itemIds: character.items.map(item => item.id)
         }
       };
+
+      // À la naissance, le domaine suit le titre (Idan, 2026-12-24 : « Option 1 ») : un mage né avec une hache double et la
+      // Force qui va avec naît au combat rapproché, plutôt que d'y passer au premier matin. Pas pour un domaine imposé
+      // (l'escouade de départ) ni pour le capitaine (ses choix de création décident).
+      if (options.titleDomain && !createOptions.forcedDomain && !createOptions.captainChoices && character.role !== "Capitaine") {
+        const titled = options.titleDomain(character);
+        if (titled && DOMAIN_CODES.includes(titled) && titled !== character.domain) {
+          trace.domain.byTitle = {from: character.domain, to: titled};
+          character.domain = titled;
+        }
+      }
 
       return character;
     }

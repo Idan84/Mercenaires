@@ -262,6 +262,10 @@ une main** contre tous les jets qui lisent l'Esquive effective (CAC, tir, sorts)
 deux mains » l'empoigne (dégâts × 1,5) jusqu'au prochain tour du combattant. La charge
 se fait à une main. L'IA empoigne à deux mains si Combat à deux mains ≥ Combat à une main.
 
+**Combat à deux mains** (Idan, 2026-12-24 : « A ») : avec une arme réellement tenue à deux mains au CAC (`2 mains`, ou
+`Au choix` empoignée), **+ 0,2 × Combat à deux mains** dans la Précision du Toucher. Il comptait pour blesser ; l'étape
+Blesser partie, il compte pour toucher, comme les maîtrises.
+
 **Combat à deux armes** (Idan, 2026-10-08 et 2026-10-20) :
 - une **arme** dans chaque main du set actif (un bouclier n'en est pas une) ;
 - une arme `2 mains` exige une main secondaire vide : ce qui serait rangé à côté (bouclier, seconde arme), comme une

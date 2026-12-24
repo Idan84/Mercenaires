@@ -6,7 +6,12 @@ async function initializeGenerator() {
   game.nameRules = MercenairesNames.createNameRules({ reference });
   game.generator = MercenairesCore.createGenerator(reference, {
     nameGenerator: (people, id, culture) => game.nameRules.generate({ people, culture }),
-    affinity: MercenairesAffinity.createAffinityRules({ reference })
+    affinity: MercenairesAffinity.createAffinityRules({ reference }),
+    // À la naissance, le domaine suit le titre (Idan, 2026-12-24 : personne ne change de domaine au premier matin).
+    titleDomain: character => {
+      const rules = typeof profileRules === "function" ? profileRules() : null;
+      return rules?.titleDomain ? rules.titleDomain(rules.evaluate(character, typeof evaluationContext === "function" ? evaluationContext(character) : {})) : null;
+    }
   });
   game.audit = game.generator.auditReferenceData();
   return game.generator;

@@ -1,13 +1,14 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
 >
 > Le 2026-12-24 : la Dextérité effective compte le malus de Dextérité de l'armure (= son malus d'Esquive) :
-> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md). Avec une arme réellement tenue à deux
+> mains, Combat à deux mains entre dans la Précision (Idan, « A »).
 
 # Toucher CAC V1
 
 Code: combat.melee.hit_probability
 Domaine: Combat
-Expression: delta = attacker.effective_dexterity + 0.2(attacker.weapon_category_mastery + attacker.weapon_mastery + attacker.perception + attacker.effective_speed) - defender.effective_dodge - 0.2(defender.perception + defender.effective_speed); p_hit = 10 + 80/(1 + exp(-delta/20))
+Expression: delta = attacker.effective_dexterity + 0.2(attacker.weapon_category_mastery + attacker.weapon_mastery + attacker.perception + attacker.effective_speed + attacker.two_handed_mastery_if_two_handed) - defender.effective_dodge - 0.2(defender.perception + defender.effective_speed); p_hit = 10 + 80/(1 + exp(-delta/20))
 Maximum: 90
 Minimum: 10
 Notes: Formule V1. effective_dexterity = Dextérité normale sauf combat à deux armes. effective_speed = Vitesse combat effective après armure et objets tenus. Les caractéristiques sauvegardées ne sont jamais modifiées.
@@ -23,7 +24,7 @@ Cette formule répond uniquement à la question : **l’attaque de corps-à-corp
 ## Delta
 
 $$
-\Delta = DexteriteEffective_{att} + 0.2(MaitriseCategorieArme + MaitriseArme + Perception_{att} + VitesseCombatEffective_{att}) - EsquiveEffective_{def} - 0.2(Perception_{def} + VitesseCombatEffective_{def})
+\Delta = DexteriteEffective_{att} + 0.2(MaitriseCategorieArme + MaitriseArme + Perception_{att} + VitesseCombatEffective_{att} + CombatADeuxMains_{att}) - EsquiveEffective_{def} - 0.2(Perception_{def} + VitesseCombatEffective_{def})
 $$
 
 ## Probabilité de toucher

@@ -35,10 +35,12 @@ assert.ok(S.ecart_hors_domaine >= 1, "le frein reste");
 // 2. La règle : le premier rôle du titre qui dit comment il se bat ; Tank, Éclaireur ou Meneur par les sorts : Mage ;
 // sinon le rôle suivant ; sans titre ou sans rôle qui le dise : null (le domaine ne change pas).
 const random = (() => { let seed = 11; return () => ((seed = (seed * 16807) % 2147483647) / 2147483647); })();
-const generator = createGenerator(reference, {random, nameGenerator: (people, id) => people + " " + id});
 const engine = createCombatEngine(reference, {});
 const magic = createMagicRules({reference, combat: engine});
 const profile = createProfileRules({reference, engine, magic});
+// Comme le jeu (generation.js) : à la naissance, le domaine suit le titre (Idan, 2026-12-24 : « Option 1 »).
+const generator = createGenerator(reference, {random, nameGenerator: (people, id) => people + " " + id,
+  titleDomain: c => profile.titleDomain(profile.evaluate(c))});
 const role = (category, source = "x") => ({category, top: {code: "x", source}});
 const domainOf = (...titles) => profile.titleDomain({titles});
 assert.equal(domainOf(role("dps_cac")), "melee");

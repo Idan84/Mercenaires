@@ -401,7 +401,7 @@ L’onglet Équipement montre, pour chaque set et chaque arme qui frappe, **des 
 (Idan, 2026-10-30 : des scores, pas des chances) :
 
 - **Précision** (sa part du Toucher, face à l’Esquive) : Dextérité effective + 0,2 × (maîtrises de catégorie et d’arme +
-  Perception + Vitesse au combat) ;
+  Perception + Vitesse au combat, + Combat à deux mains avec une arme tenue à deux mains au contact) ;
 - **Critique** (Idan, 2026-12-24 : « On ajoute une ligne Critique % ») : la chance qu’un coup qui touche trouve le
   défaut de l’armure, Chance / 10, + Dextérité sous armure / 10 pour un coup perforant au contact ; la meilleure parmi
   les types de l’arme, et ce type en petit s’il change ; le seul pourcentage de la case ;

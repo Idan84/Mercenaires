@@ -619,7 +619,7 @@
       "bonus_charge_base": null,
       "cadence_tir": null,
       "contre_charge": false,
-      "description": "Maîtrise du combat avec une arme réellement tenue à deux mains. S'ajoute au jet de Blesser ; les armes Au choix n'en bénéficient que lorsque la main secondaire est vide.",
+      "description": "Maîtrise du combat avec une arme réellement tenue à deux mains. S'ajoute à la Précision au corps à corps (0,2 × sa valeur, Idan, 2026-12-24) ; les armes Au choix n'en bénéficient que lorsqu'elles sont empoignées à deux mains, la main secondaire vide.",
       "domaine": "Martial",
       "degats_pv_base": null,
       "exemples": null,

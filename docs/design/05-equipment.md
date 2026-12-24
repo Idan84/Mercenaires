@@ -138,9 +138,24 @@ valeur.
   (coffre, marchand) les tire pour ce tier.
 - **Sur la carte de l’objet** : de petites cases vides, les paires reliées par une barrette (Idan : « faut aussi faire
   des petites cases vides sur la fiche de l'equipement »).
-- Les gemmes elles-mêmes : à venir.
 - Constantes `gems.slots.*` (`formula-constants.json`) ; code : `gems.js`, `mercenary-generator.js`, `item-value.js`,
   `item-card.js`.
+
+### Gemmes magiques : les effets (Idan, 2026-12-24 ; en cours)
+
+- **Trois tailles** : Petite gemme × 0,5, Gemme × 1, Puissante gemme × 2 (par défaut).
+- **L’effet dépend de l’équipement où elle est sertie** : arme de corps à corps, de tir, à feu, bouclier, armure,
+  casque, cape, amulette, gants, ceinturon, culotte, bottes, bague. Le tableau d’Idan (artefact « Gemmes magiques »)
+  donne l’effet × 1 de chaque gemme dans chacun ; certaines sont fourbes.
+- **Le joueur n’en sait presque rien** : « On n’indique rien ou très peu de choses au joueur. C’est une partie qu’il
+  doit découvrir. »
+- **Elles s’ajoutent à la magie propre de l’objet** (un trident et sa magie de l’Eau) : elles ne la changent pas.
+- **« +X % de résistance »** : X % de sa résistance actuelle (Idan : « Sinon, c’est trop puissant »).
+- **La taille ne change que les pourcentages** : une transformation de dégâts (en feu…) reste entière ; une petite
+  gemme de Feu sur une arme donne +5 % et transforme tout.
+- **Plusieurs gemmes identiques sur un objet** : les pourcentages s’additionnent ; une transformation compte une fois.
+- **Gants** : une transformation des dégâts vaut pour les deux armes, dans les deux sets.
+- À venir : comment obtenir, sertir, fusionner et retirer les gemmes ; puis les combos secrets des emplacements liés.
 
 ### Carte d’objet (Idan, 2026-10-24)
 

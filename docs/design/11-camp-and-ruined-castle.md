@@ -228,7 +228,7 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   parchemin, « Mes lieutenants », ouvre une fenêtre au centre, au design de Mes mercenaires : les lieutenants seuls (un
   clic ouvre la fiche, où l'on fait sa demande du jour), et un carré « + » par quartier libre pour en nommer un. Un
   carré s'ouvre si les mercenaires suffisent (10 par lieutenant), sinon la fenêtre dit pourquoi ; le choix montre six
-  cartes par page, une carte propose le poste.
+  cartes par page, une carte propose le poste. Sous le titre, le nombre de quartiers seul (Idan, 2026-12-24).
 - **Combien** : **10 mercenaires par lieutenant** (20 pour le deuxième…) et **un quartier** chacun. Le capitaine et
   l'intendant ne comptent pas dans les 10 ; les lieutenants, oui. Si l'effectif baisse, il garde son grade, mais on n'en
   nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir
@@ -654,6 +654,8 @@ et l'amélioration. Le sauna se construit depuis cette page ; construit, sa port
 `door-1.webp` à `door-5.webp`) s'ouvre d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) :
 places, élèves du jour, « Entraîner le capitaine ici » (dès le lendemain matin ; puis le choix de sa salle) et
 amélioration (au plus le niveau des bains). La croix et Échap ramènent aux bains.
+Le parchemin du Dispensaire, des Bains et du Sauna est centré en hauteur entre la barre du haut et la chaîne de la
+barre du bas (Idan, 2026-12-24).
 
 ### Mémorial
 

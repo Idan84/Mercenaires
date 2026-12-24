@@ -79,3 +79,51 @@ game.campaign=null;
 run("renderBuildingPage()");
 assert.equal(classes["magic-school"],false);
 console.log("École de magie — 10 accès, 560 images, niveaux mixtes, chantiers et navigation OK");
+
+// Les dix cadrages gardent la scène dans le cadre et le battant visible.
+// Simulation de l'animation et d'un retour interrompant le zoom.
+game.campaign={day:1,company:{gold:500,roster:[],stock:[]}};
+levels[school]=10;
+let reduced=false,animation,focus,chosen;
+const camera={animate(frames,options){animation={frames,options};}};
+box.querySelector=selector=>selector===".magic-camera"?camera:{focus(){focus=selector;}};
+ctx.window={matchMedia:()=>({matches:reduced})};
+ctx.getComputedStyle=()=>({transform:box.innerHTML.match(/magic-camera" style="transform:([^"]+)/)[1]});
+ctx.chooseCaptainTraining=code=>{chosen=code;};
+rules.trainingRooms=()=>Object.keys(art).map(key=>({code:"magic_room_"+key,building:school,label:key}));
+run('openBuildingPage("magic_school")');
+assert.match(box.innerHTML,/Grand hall/);
+const normal=ctx.getComputedStyle().transform;
+for(const key of Object.keys(art)){
+  const code="magic_room_"+key;
+  const bounds=box.innerHTML.split('data-school="'+code+'" style="')[1].split('"')[0].match(/[\d.]+/g).map(Number);
+  for(const n of [0,10]){
+    levels[code]=n;
+    click(code);
+    assert.ok(box.innerHTML.includes('class="magic-unzoom"'));
+    assert.equal(focus,".magic-sheet h2");
+    const {frames,options}=animation;
+    assert.equal(frames[0].transform,normal);
+    assert.ok(options.duration>0);
+    const [tx,ty,scale]=frames[1].transform.match(/-?[\d.]+/g).map(Number);
+    assert.ok(scale>1);
+    for(const [delta,start,width] of [[tx,bounds[0],bounds[2]],[ty,bounds[1],bounds[3]]]){
+      assert.ok(Math.abs(delta)<=50*(scale-1)+1e-6);
+      assert.ok(50+delta+(start-50)*scale>=-0.01,key);
+      assert.ok(50+delta+(start+width-50)*scale<=100.01,key);
+    }
+    assert.equal(box.innerHTML.includes("data-school-train="),n>0);
+    if(n){
+      events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-train]"?{dataset:{schoolTrain:code}}:null}});
+      assert.equal(chosen,code);
+    }
+    if(n) click("");else assert.equal(run("magicSchoolUi.back()"),true);
+    assert.equal(animation.frames[1].transform,normal);
+    assert.equal(focus,'[data-school="'+code+'"]');
+  }
+}
+reduced=true;animation=null;
+click(fire);
+assert.equal(animation,null);
+assert.notEqual(ctx.getComputedStyle().transform,normal);
+console.log("Dix zooms, retour, clavier, mouvement réduit et entraînement OK");

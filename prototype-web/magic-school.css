@@ -8,11 +8,11 @@
   padding:var(--hud-top-z) 32px calc(var(--hb-B-z) * 1.37);
   box-sizing:border-box;isolation:isolate;display:grid;align-items:center;
   grid-template-columns:438px minmax(0,1fr);grid-template-rows:100%;
-  border:0;background:#140f0b;box-shadow:none;
+  overflow:hidden;border:0;border-radius:0;background:#140f0b;box-shadow:none;
 }
-.magic-stage {grid-area:1/2;display:grid;place-items:center;align-self:stretch;container-type:size}
+.magic-stage {grid-area:1/2;display:grid;place-items:center;align-self:stretch;grid-template:100% / 100%;container-type:size}
 .magic-hall {
-  width:min(100%,177.77778cqh);aspect-ratio:16/9;position:relative;
+  overflow:hidden;width:min(100%,177.77778cqh);aspect-ratio:16/9;position:relative;
   box-shadow:0 0 0 1px #997747,0 8px 40px #000b;
 }
 .magic-hall img {position:absolute;pointer-events:none}
@@ -25,7 +25,7 @@
 .magic-hall .magic-hit:is(:hover,:focus-visible,[aria-pressed=true]){
   outline:2px solid #ffd586;box-shadow:0 0 18px #ffbf53,inset 0 0 14px #ffbf53;z-index:1;
 }
-.magic-hit span,.magic-hit b {
+.magic-hit span {
   position:absolute;bottom:0;left:50%;transform:translateX(-50%);
   color:#ffe3a6;background:#21160fee;border:1px solid #a9814f;border-radius:4px;
   padding:4px 9px;font:700 19px/1.1 "EB Garamond",Georgia,serif;white-space:nowrap;pointer-events:none;
@@ -35,18 +35,18 @@
 .magic-hit[data-school="magic_room_necromancy"] span {right:0;left:auto;transform:none}
 .magic-school .magic-sheet {
   grid-area:1/1;width:100%;align-content:center;justify-items:stretch;gap:11px;
-  text-align:center;font-size:20px;line-height:1.15;padding:38px 38px;
+  text-align:center;font-size:20px;line-height:1.15;padding:50px 42px;
 }
-#building-view .magic-sheet h2{color:var(--encre);font:700 34px/1.04 var(--police-texte)}
+#building-view .magic-sheet h2{margin:6px 0;color:var(--bordeaux);font:700 32px/1.1 var(--police-texte)}
 .magic-sheet .dorm-rule{margin:12px auto;width:85%}
 .magic-sheet p {margin:0;font-size:18px}
 .magic-sheet .cap-btn{min-height:43px;font-size:19px}
-.magic-menu,.magic-offer,.magic-sheet .building-action {display:grid;gap:12px}
+.magic-offer,.magic-sheet .building-action {display:grid;gap:12px}
 .magic-sheet .building-captain {display:grid;gap:5px;color:var(--encre);font:700 18px var(--police-texte)}
 .magic-sheet select {max-width:100%;width:100%;font-size:16px}
 .magic-sheet :is(.building-work,.building-cost,.merc-mini-name,.build-slaves){color:var(--encre);text-shadow:none;font-size:16px}
 .magic-sheet .merc-minis{justify-content:center;gap:6px}
-.magic-sheet .merc-mini{width:82px}
+
 .magic-sheet .merc-mini-name {font-size:13px}
 .magic-register {grid-area:1/2;z-index:2;justify-self:center;width:min(820px,94%);padding:24px;gap:22px}
 .magic-register header,.magic-register nav {display:flex;align-items:center;justify-content:space-between;gap:18px}
@@ -58,3 +58,49 @@
 .magic-register .merc-tile details .steward-picks {grid-template-columns:1fr;top:auto;bottom:100%;max-height:300px;overflow:auto}
 .magic-register .stock-groups {gap:12px}
 .magic-register:has(.building-post-panel .steward-offer:not([open])) nav{display:none}
+
+/* Le cadre reste immobile sous les barres. Seul le décor se rapproche. */
+.magic-camera,.magic-hall .magic-unzoom {position:absolute;inset:0}
+.magic-camera {pointer-events:none;transform-origin:50% 50%}
+.magic-hall .magic-unzoom {
+  display:block;width:100%;height:100%;border:0;background:transparent;
+  box-shadow:none;border-radius:0;cursor:zoom-out;
+}
+.magic-unzoom:focus-visible {outline:2px solid #ffd586;outline-offset:-4px}
+.magic-hall .magic-hit {cursor:zoom-in}
+.magic-hit[data-school="magic_room_life"] span {left:0;transform:none}
+.magic-school .magic-sheet {
+  grid-template-columns:minmax(0,1fr);min-height:min(685px,100%);align-content:center;
+  font-variant-numeric:lining-nums;
+}
+.magic-sheet h2:focus {outline:none}
+.magic-sheet .magic-state {font:700 21px/1.2 var(--police-texte)}
+.magic-sheet .magic-menu {display:grid;gap:0;margin:6px 0 0}
+.magic-menu button {
+  display:grid;grid-template-columns:48px minmax(0,1fr) 18px;align-items:center;
+  padding:7px 5px;gap:13px;border:0;border-top:1px solid #79502e70;border-radius:0;
+  background:transparent;box-shadow:none;text-shadow:none;text-align:left;
+  color:var(--bordeaux);font:700 24px/1.12 var(--police-texte);cursor:pointer;
+}
+.magic-menu button:is(:hover,:focus-visible,[aria-pressed=true]){
+  background:linear-gradient(90deg,transparent,#95400d25,transparent);
+}
+.magic-menu img {width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 2px #4e291c55)}
+.magic-menu small {display:block;color:var(--encre);font:italic 18px/1.2 var(--police-texte);overflow-wrap:anywhere}
+.magic-menu i {font:700 30px Georgia,serif}
+.magic-sheet .building-captain {min-width:0;grid-template-columns:minmax(0,1fr)}
+.magic-sheet .building-captain select {font:500 18px var(--police-texte)}
+.magic-sheet .magic-offer {border-top:1px solid #79502e70;padding-top:12px}
+.magic-sheet .build-slaves {justify-self:center}
+.magic-sheet .merc-mini-portrait {width:60px}
+.magic-sheet .merc-mini {width:78px}
+.magic-pupils {display:grid;gap:6px}
+.magic-pupils strong {color:var(--bordeaux)}
+.magic-sheet .building-action .primary {font:700 19px var(--police-texte);padding:8px}
+.magic-backdrop {
+  position:absolute;inset:-28px;background-size:cover;background-position:center;
+  filter:blur(16px) brightness(.36);pointer-events:none;z-index:-1;
+}
+.magic-stage {padding-left:12px}
+.magic-sheet .magic-pupils .merc-mini-state {font-size:12px}
+.magic-register:focus-within {z-index:3}

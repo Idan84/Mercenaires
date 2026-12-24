@@ -1,4 +1,7 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
+>
+> Le 2026-12-24 : plus d'étape Blesser ; la charge compte aux dégâts (élan, Force du cheval) :
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Charge CAC V1
 

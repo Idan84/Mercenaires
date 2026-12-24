@@ -69,16 +69,20 @@ Coût d'un seul point : 53 XP à 10, 169 à 30, 381 à 50, 763 à 75, 1 518 à 1
 ### Chance — « La chance tourne »
 
 - **EC confirmé** : `+120 XP` ; **CC** : `−20 XP`. L'XP ne descend jamais sous 0.
-- Compte comme CC chaque critique positif, au Toucher comme à Blesser ; comme EC chaque échec critique confirmé, au
-  Toucher (Au Sol) comme à Blesser (contrecoup). Ce contrecoup compte aussi comme une blessure physique subie pour les
-  Résistances (Idan, 2026-10-20).
+- Compte comme CC chaque critique positif, au Toucher comme au jet du coup ; comme EC chaque échec critique confirmé,
+  au Toucher (Au Sol) comme au jet du coup (contrecoup ; il remplace le jet de Blesser depuis le 2026-12-24). Ce
+  contrecoup compte aussi comme une blessure subie, du type de son coup, pour les Résistances (Idan, 2026-10-20).
 - Avec les formules de CC/EC, la Chance s'équilibre autour de **75** (en dessous elle tend à monter, au-dessus à
   baisser).
 
 ### Résistances — « Ce qui ne te tue pas te rend plus fort »
 
-À chaque **blessure effectivement subie** d'un type de dégâts (Physique, Feu, Froid, Foudre, Poison) : `+32 XP` à la
-résistance de ce type, `−8 XP` à chacune des quatre autres. Jamais sous 0 XP ; pas de plafond.
+À chaque **blessure effectivement subie** d'un type de dégâts (tranchant, perforant, contondant, feu, froid, foudre,
+poison) : `+32 XP` à la résistance de ce type, `−8 XP` aux autres familles. Les trois résistances physiques remplacent
+la Résistance physique (Idan, 2026-12-24) : une blessure tranchante fait progresser la Résistance au tranchant et ne
+retire rien aux deux autres types physiques (comme l'ancienne Résistance physique unique) ; elle retire 8 XP à chacune
+des quatre résistances élémentaires ; une blessure élémentaire retire 8 XP à chacune des six autres. L'acide ne fait
+progresser aucune résistance. Jamais sous 0 XP ; pas de plafond.
 
 - **Dégâts mixtes** : chaque composante est résolue séparément (Physique + Feu : tout le Physique, puis tout le Feu).
 - **Attaques multiples et DOT** : même règle ; chaque blessure effectivement subie compte, quelle que soit sa source.

@@ -7,8 +7,9 @@ Règles de résolution du combat. La V1 garde un pipeline physique commun et cho
 <aside>
 ⚔️
 
-Pipeline physique : **Portée légale → Toucher → Critique positif éventuel → Blesser → Dégâts PV → Courage éventuel**. Le
-CAC et la distance partagent cette structure mais pas toutes les formules.
+Pipeline physique (Idan, 2026-12-24 : « On touche, puis on fait des dégâts ») : **Portée légale → Toucher → Critique
+éventuel → Dégâts PV → Courage éventuel**. Le CAC et la distance partagent cette structure mais pas toutes les
+formules.
 
 </aside>
 
@@ -181,46 +182,58 @@ menace.
 
 ## Frappe dans le dos & encerclement V1
 
-[Frappe dans le dos V1](/design/#doc=formulas/frappe-dans-le-dos-v1.md) annule la **Perception défensive** au Toucher et
-divise par deux la **résistance au type de dégâts** utilisée pour Blesser. La Résistance physique % qui réduit ensuite
-les PV n'est pas modifiée.
+[Frappe dans le dos V1](/design/#doc=formulas/frappe-dans-le-dos-v1.md) annule la **Perception défensive** au Toucher ;
+aux dégâts, seule **la moitié de l'armure** compte dans la résistance au type (Idan, 2026-12-24 : « On peut laisser 50 %
+des valeurs de l'armure au jet de dégâts ? »).
 
 - Elle vaut pour toute attaque d'opportunité, contre une cible en fuite et pour une attaque non détectée.
 - [Encerclement CAC V1](/design/#doc=formulas/encerclement-cac-v1.md) : deux ennemis au contact sur des cases **non
   adjacentes entre elles** suffisent ; la cible encerclée, **tous** ses adversaires au CAC ont la Frappe dans le dos.
 - Pas de blocage au bouclier (Idan, 2026-11-04).
 
-## CAC V1 — Toucher, Blesser & dégâts
+## CAC — Toucher puis dégâts (Idan, 2026-12-24)
 
 1. **Toucher** : [Toucher CAC V1](/design/#doc=formulas/toucher-cac-v1.md).
-2. **Blesser** : [Blesser CAC V1](/design/#doc=formulas/blesser-cac-v1.md).
-3. **Dégâts PV physiques** : [Dégâts PV physiques V1](/design/#doc=formulas/degats-pv-physiques-v1.md).
+2. **Dégâts PV** : la force du coup ([Dégâts PV physiques V1](/design/#doc=formulas/degats-pv-physiques-v1.md)), puis
+   la résistance de la cible au type de dégâts :
+   [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
+
+L'étape Blesser et la pénétration d'armure disparaissent (Idan : « La PA d'une arme... bah, ça devrait pas exister ?
+Elle a un type de dégât, ça oui ») : l'arme garde ses types. La résistance à un type vaut celle du corps (+ Endurance /
+10 pour les trois types physiques), + l'armure portée, + les bonus ; elle retire d'abord la moitié de sa valeur en PV,
+puis son % du reste ; à 100 % ou plus, immunisé ; négative, elle ajoute des dégâts, jamais sous −50 %.
 
 **Le type de dégâts du coup** : l'Intelligence le choisit à chaque coup, parmi les types de l'arme ([Sélection du type
-de dégâts par Intelligence](/design/#doc=formulas/selection-du-type-de-degats-par-intelligence.md)). Une gemme peut
-ajouter un élément à ces choix (Idan, 2026-12-24 : « On passe à "ajoute un choix" ») : feu, froid, foudre ou acide. Un
-coup élémentaire passe outre l'armure pour Blesser, puis la protection contre l'élément réduit ses dégâts (au-delà de
-100 %, il soigne) ; l'Intelligence compare alors ce qui passe vraiment.
+de dégâts par Intelligence](/design/#doc=formulas/selection-du-type-de-degats-par-intelligence.md)), sur les dégâts qui
+passent vraiment. Une gemme peut ajouter un élément à ces choix (Idan, 2026-12-24 : « On passe à "ajoute un choix" ») :
+feu, froid, foudre ou acide, avec la même règle (« On traite la magie comme les 3 dégâts physiques »).
+
+**Malus de Dextérité des armures** (Idan, 2026-12-24 : « on met le malus de dextérité partout ») : le malus d'Esquive de
+chaque armure, partout où la Dextérité compte au combat (Toucher, enchaînements, critiques, blocage du bouclier).
 
 ## Critiques physiques V1
 
 - **Après Toucher réussi** : jet de critique via Chance ; réussi, [Critique toucher — armure ignorée
-  V1](/design/#doc=formulas/critique-toucher-armure-ignoree-v1.md) ignore l'armure pour l'étape Blesser seulement.
+  V1](/design/#doc=formulas/critique-toucher-armure-ignoree-v1.md) : le coup trouve le défaut de l'armure, qui ne compte
+  pas aux dégâts (ses malus comptent toujours). Pour un coup perforant au corps à corps, la Dextérité s'ajoute à la
+  Chance (Idan, 2026-12-24).
 - **Toucher naturel 96–100** : test d'échec critique ; échec du test de Chance → **Au Sol** ([Échec critique CAC
   V1](/design/#doc=formulas/echec-critique-cac-v1.md)).
-- **Après Blesser réussi** : un critique positif peut imposer les dégâts maximum ([Critique de blessure positif CAC
-  V1](/design/#doc=formulas/critique-de-blessure-positif-cac-v1.md)).
-- **Blesser naturel 96–100** : échec du test de Chance → [Échec critique de blessure CAC
+- **Jet du coup** (il remplace celui de Blesser) : un critique positif impose les dégâts maximum ([Critique de blessure
+  positif CAC V1](/design/#doc=formulas/critique-de-blessure-positif-cac-v1.md)).
+- **Jet du coup naturel 96–100** : échec du test de Chance → [Échec critique de blessure CAC
   V1](/design/#doc=formulas/echec-critique-de-blessure-cac-v1.md) : l'attaquant subit les dégâts minimum de son propre
-  coup.
+  coup, après sa propre résistance au type ; la cible n'a rien.
+- Plus de plafond aux critiques (Idan, 2026-12-24 : « Ça me va très bien qu'un mec chanceux et bien équipé fasse plein
+  de critiques »).
 - La V1 distance réutilise ce même principe ; les exceptions d'armes ou de sorts viendront à part si besoin.
 
 Précisions (Idan, 2026-10-20) :
-- un seul jet de critique par étape (Toucher : armure ignorée ; Blesser : dégâts maximum), probabilité Chance / 10 ;
-- en charge, la blessure critique et le contrecoup gardent le multiplicateur de charge : seuls le jet de dégâts et la
-  variation de Résistance physique sont imposés ;
+- un seul jet de critique par étape (Toucher : armure ignorée ; jet du coup : dégâts maximum), probabilité Chance / 10 ;
+- en charge, la blessure critique et le contrecoup gardent le multiplicateur de charge : seul le jet de dégâts est
+  imposé ;
 - au tir, les quatre critiques s'appliquent avec la formule de dégâts à distance (sans la Force) : l'échec critique au
-  Toucher met le tireur Au Sol, celui à Blesser lui inflige le contrecoup ;
+  Toucher met le tireur Au Sol, celui du jet du coup lui inflige le contrecoup ;
 - Au Sol dure jusqu'à la prochaine activation du personnage, comme après une chute en charge.
 
 ## Vitesse, prise et cadence CAC V1
@@ -242,7 +255,7 @@ une main** contre tous les jets qui lisent l'Esquive effective (CAC, tir, sorts)
 08) ; visible dans le détail de l'Esquive. Plus tard, peut-être : une seconde action rapide.
 
 **Attaquer à deux mains** (Idan, 2026-11-02) : une arme `Au choix` tenue seule est à une main ; le bouton « Attaquer à
-deux mains » l'empoigne (dégâts × 1,5, Combat à deux mains au Blesser) jusqu'au prochain tour du combattant. La charge
+deux mains » l'empoigne (dégâts × 1,5) jusqu'au prochain tour du combattant. La charge
 se fait à une main. L'IA empoigne à deux mains si Combat à deux mains ≥ Combat à une main.
 
 **Combat à deux armes** (Idan, 2026-10-08 et 2026-10-20) :
@@ -284,15 +297,15 @@ V1](/design/#doc=formulas/blocage-bouclier-physique-v1.md)).
 - À la création, aucun mercenaire ne reçoit de bouclier : seules les armes principales des sets sont remplies
   (05-equipment).
 - **Fléau d'armes** (Idan, 2026-10-29) : contre lui, la chance de blocage est divisée par deux.
-- Un blocage réussi : l'attaque n'a pas réellement touché (ni critique positif, ni Blesser, ni dégâts) et l'enchaînement
+- Un blocage réussi : l'attaque n'a pas réellement touché (ni critique positif, ni dégâts) et l'enchaînement
   s'arrête. À deux armes, chaque attaque est testée à part ; la paire continue si au moins une touche réellement.
 
 ## Parade du saï (Idan, 2026-10-29)
 
 Un **saï** tenu dans le set actif pare **5 %** des coups **tranchants** de mêlée, **10 %** avec deux saïs (un par main).
 Le jet a lieu après le Toucher, le blocage éventuel et le critique au Toucher, une fois le type de dégâts du coup
-choisi : un coup perforant ou contondant n'est jamais paré. Comme un blocage, un coup paré n'a pas touché : ni Blesser,
-ni dégâts, ni enchaînement, ni arme enchantée. La qualité ne change pas la chance. Données :
+choisi : un coup perforant ou contondant n'est jamais paré. Comme un blocage, un coup paré n'a pas touché : ni dégâts,
+ni ni enchaînement, ni arme enchantée. La qualité ne change pas la chance. Données :
 `data/reference/weapons.json`.
 
 ## Courage post-attaque CAC V1
@@ -327,8 +340,9 @@ Le tir est un combat physique à distance, sur le même moteur.
 
 - **Toucher** : [Toucher distance V1](/design/#doc=formulas/toucher-distance-v1.md). Aucun malus jusqu'au quart de la
   portée max, puis jusqu'à `−40` au Delta à portée max. L'Esquive du terrain s'applique.
-- **Blesser** : [Blesser distance V1](/design/#doc=formulas/blesser-distance-v1.md) ; la **Perception remplace la
-  Force**, sauf la **fronde** (Idan, 2026-12-20) : Perception + Force / 5.
+- **Blesser** : plus d'étape Blesser depuis le 2026-12-24 (la formule
+  [Blesser distance V1](/design/#doc=formulas/blesser-distance-v1.md) est remplacée) ; le tir passe directement aux
+  dégâts.
 - **Dégâts physiques** : [Dégâts PV physiques distance V1](/design/#doc=formulas/degats-pv-physiques-distance-v1.md) ;
   sans Force, l'énergie est dans les dés et puissances de l'arme, sauf la **fronde** : × 2 × Force / 100, comme au corps
   à corps.
@@ -350,7 +364,7 @@ décharge dès que le coup part ; l'IA recharge avec son Action rapide quand son
 changement d'arme, qui consomme aussi l'Action rapide).
 
 **Approximation** (Idan, 2026-10-08) : après tout tir raté, échec critique au Toucher et tir de contre-charge compris ;
-pas après un tir **bloqué** par un bouclier. Le touché suit la suite normale (blocage, critique, Blesser, dégâts) et la
+pas après un tir **bloqué** par un bouclier. Le touché suit la suite normale (blocage, critique, dégâts) et la
 chaîne de tirs s'arrête. Le blessé teste son Courage face au tireur, même allié. Un allié mis hors combat ainsi ne
 compte pas pour l'XP de Charisme. Pas pour le Tromblon, arme de zone.
 
@@ -518,7 +532,7 @@ Fiches des ennemis : `data/reference/enemy-archetypes.json`.
 - **Bourbier** (Invocation) : on y entre, on n'en sort plus tant qu'il dure ; on ne le traverse pas ; on y attaque et on
   y lance des sorts.
 - **Spectre** : immunisé aux dégâts physiques (coup d'arme, tir ou sort contondant qui touche le traverse). **Toucher
-  spectral** : dégâts psychiques au contact, sans Blesser, armure ni résistance : 10 × 1D6 × Volonté de l'attaquant /
+  spectral** : dégâts psychiques au contact, sans armure ni résistance : 10 × 1D6 × Volonté de l'attaquant /
   Volonté de la cible (de × 0,5 à × 2).
 - **Morts-vivants ennemis** (doc 17 §19) : **insensibles au poison** (ni dégâts, ni empoisonnement) ; **squelettes** :
   tranchant **× 0,5**, contondant **× 1,5**, perforant entier (chiffres proposés), au CAC, au tir et par les sorts
@@ -644,7 +658,7 @@ Fiches : `data/reference/mounts.json` (une fiche fixe par monture, ennemie ou n�
 - **Hauteur** : au CAC, le cavalier compte un niveau plus haut : + 10 au Toucher pour lui, − 10 contre lui ; rien contre
   la monture.
 - **Charge** : avec le déplacement de la monture (destrier : 8 à 16 cases), depuis la tête, le corps suivant ; **+ la
-  moitié de la Force de la monture** pour le cavalier (Blesser et dégâts) ; **la monture frappe aussi**, juste après,
+  moitié de la Force de la monture** pour le cavalier (dégâts) ; **la monture frappe aussi**, juste après,
   même cible, avec le bonus de charge (son action principale). Charger le cheval, c'est essuyer la contre-charge de son
   cavalier.
 - **Charge aérienne** (Idan, 2026-11-09) : capacité de fiche, à donner à qui on veut (pas aux chauves-souris) :
@@ -652,7 +666,7 @@ Fiches : `data/reference/mounts.json` (une fiche fixe par monture, ennemie ou n�
   ligne habituelle (droite, 1 à 2 fois le déplacement) passe **au-dessus des personnages, du décor, du bourbier et du
   magma** ; seule **l'arrivée**, corps compris, doit être libre. **Pas d'attaque d'opportunité** pendant la course ; un
   bourbier ne retient qu'à l'arrivée. **Contre-charge** au même moment, **Toucher × 0,5**. Chaque arme qui frappe
-  (cavalier, arme naturelle de la monture) : **Toucher, Blesser et dégâts × 1,2**, en plus du bonus de charge et de la
+  (cavalier, arme naturelle de la monture) : **Toucher et dégâts × 1,2**, en plus du bonus de charge et de la
   Force de la monture ; chance plafonnée à 100 % ; l'aperçu et le journal l'indiquent.
 - **Courage et Volonté partagés** : ceux de la monture + (ceux du cavalier − ceux de la monture) × part ; part =
   (Compagnon animal + famille de la monture) ÷ 100, au plus 1. **Un seul test de Courage pour le couple** (un coup sur
@@ -701,7 +715,7 @@ fait demi-tour et consomme tout mouvement de charge restant pour repartir dans l
 Précisions (Idan, 2026-10-20) :
 - la contre-charge est **automatique** dès que l'arme active de la cible le permet ; une arme à feu doit être chargée et
   se décharge en tirant ; un personnage En Fuite ne contre-charge pas ;
-- c'est une seule attaque normale (Toucher, blocage, critiques, Blesser), sans enchaînement ; si elle ne blesse pas,
+- c'est une seule attaque normale (Toucher, blocage, critiques, dégâts), sans enchaînement ; si elle ne blesse pas,
   personne ne teste son Courage et la charge continue ;
 - le chargeur blessé fait le test normal face à la cible, sans malus de sous-nombre ;
 - le demi-tour suit la ligne de la charge à rebours ; il s'arrête sur une case occupée ou au bord de la carte, et peut
@@ -750,7 +764,7 @@ combat**.
   cône, mur), les destinations qui provoquent des attaques d'opportunité, les encerclés en pointillés. En **Attaquer**,
   un ennemi à portée de mouvement est cliquable : approche par le plus court chemin (à égalité, le moins d'attaques
   d'opportunité), puis frappe si possible ; le survol montre ce chemin. L'aperçu d'un sort donne réussite, coût, Toucher
-  ou précision, fourchette d'effet (après protection élémentaire, Volonté, Blesser et Résistance physique selon le
+  ou précision, fourchette d'effet (après la résistance de la cible au type, armure comprise, ou la Volonté, selon le
   sort), bonus, zone, durée. Un journal détaille mouvements, jets et dégâts.
 - **Rythme** (Idan, 2026-12-04 : « Le but sur le combat, c'est de laisser le temps au petit cerveau humain de traiter
   l'information ! Ne pas vouloir aller vite à tout prix, au contraire ! ») : chaque information a le temps d'être lue

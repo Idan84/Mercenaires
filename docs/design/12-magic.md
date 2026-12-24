@@ -128,12 +128,14 @@ soin moyen ≈ 135, ≈ 29 % des PV d'un allié du même stade.
 
 ### École du Feu (10 sorts)
 
-**Dégâts élémentaires** : effet × (1 − protection / 100). **Protection** = Résistance à l'élément (équipement compris)
-**+ ou − la valeur de l'armure portée**, au moins **−50 %**, **sans plafond** (Idan, 2026-11-21) : à 100 %, il ne prend plus rien ;
-**au-delà, il absorbe l'élément et se soigne** de ce qui dépasse (protection 125 % contre 40 de feu : +10 PV, sans dépasser
-ses PV max). Vaut pour le feu, le froid, la foudre et le poison ; le malus de Gel tombe simplement à 0. Feu (« brûlant ») : plates −20, mailles −10, brigandine −5,
-vêtements +5, cuir +15, cuir renforcé +18, écailles +35. Même règle pour le froid (« glaçant ») et la foudre
-(« foudroyant ») ; la fiche montre ces résistances avec l'armure.
+**Dégâts élémentaires** (Idan, 2026-12-24 : « On traite la magie comme les 3 dégâts physiques ») : la **résistance** à
+l'élément = Résistance à l'élément (équipement compris) **+ ou − la valeur de l'armure portée** + les bonus, au moins
+**−50 %**, sans plafond ; positive, elle retire d'abord la moitié de sa valeur en PV, puis son % du reste ; **à 100 % ou
+plus, immunisé** (l'absorption, qui soignait au-delà, reviendra par une compétence) ; voir [Dégâts et résistances
+V2](/design/#doc=formulas/degats-et-resistances-v2.md). Vaut pour le feu, le froid, la foudre, l'acide et le poison ; le
+malus de Gel baisse du % seulement. Feu (« brûlant ») : plates −20, mailles −10, brigandine −5, vêtements +5, cuir +15,
+cuir renforcé +18, écailles +35. Même règle pour le froid (« glaçant ») et la foudre (« foudroyant ») ; la fiche montre
+ces résistances avec l'armure.
 
 | Sort | Action | Effet | Portée / zone | Mana (base) |
 |---|---|---|---|---|
@@ -150,7 +152,7 @@ vêtements +5, cuir +15, cuir renforcé +18, écailles +35. Même règle pour le
 
 - **Trait de feu** : règles de l'arc. Le sort réussi, jet de toucher des tirs (la Maîtrise au lieu des compétences
   d'arme, l'Esquive de la cible, la perte au-delà du quart de la portée, la couverture) ; raté, il peut toucher
-  quelqu'un dans la ligne de tir. Pas de jet de Blesser : seule la protection contre le feu réduit.
+  quelqu'un dans la ligne de tir. Seule la résistance au feu réduit.
 - **Boule de feu** : ne s'évite pas, mais le sort réussi, précision = 50 + Maîtrise / 2 − 5 × distance (10 à 95 %) ;
   ratée, elle dévie de **1D3 cases** au hasard. Elle touche toute la zone, **alliés et lanceur compris** (Idan :
   « j'aime l'idée que le mage puisse se blesser lui-même »). Cette précision remplace pour elle celle des zones du doc
@@ -236,7 +238,7 @@ Idan : « c'est un buffeur ». Tous ses sorts : **action rapide**, **un allié o
 | 6e sens | **+(20 + M/5) %** de Perception et de Dextérité | 12 |
 | Force de titan | **+(20 + M/5) %** de Force | 10 |
 | Vitesse du guépard | **+(20 + M/5) %** de Vitesse | 10 |
-| Peau de pierre | **+(10 + M/10) points** de Résistance physique | 10 |
+| Peau de pierre | **+(10 + M/10) points** de Résistance physique (aux trois : tranchant, perforant, contondant) | 10 |
 | Crachat de venin | la cible peut **cracher du venin par une action rapide** (voir ci-dessous) | 12 |
 | Cautérisation | soin **1D3** (comme Eau guérissante) | 10 |
 | Robustesse de l'ours | **+(20 + M/5) %** de Constitution, donc de PV max (et autant de PV) | 10 |
@@ -246,8 +248,7 @@ Idan : « c'est un buffeur ». Tous ses sorts : **action rapide**, **un allié o
 
 - **Pourcentages** de la valeur de base, comme l'équipement, partout où la caractéristique compte (Force : dégâts au
   corps à corps ; Vitesse : mouvement, initiative, toucher et esquive des tirs ; Perception et Dextérité : toucher).
-  **Peau de pierre** : des points, comme la cape (médiane : 5) ; un point retire environ 1 % des dégâts physiques, dans
-  la limite de 50.
+  **Peau de pierre** : des points, comme la cape, aux trois résistances physiques (Idan, 2026-12-24).
 - **Durée** : « 1 tour » = la prochaine activation de la cible ; sur soi, l'activation en cours. Des sorts différents se
   cumulent ; le même sort relancé remplace le précédent.
 - **Robustesse de l'ours** : à la fin de l'effet, les PV max redescendent, et les PV avec eux s'ils dépassent (les
@@ -323,10 +324,9 @@ vêtements +5, gambison +15, écailles +25, cuir renforcé +28, cuir +30. Porté
 
 Une école de **contrôle** : elle déplace les gens. Écoles opposées : Illusion et Feu.
 
-**Dégâts contondants, qui passent par l'armure** : l'étape **Blesser** d'un coup d'arme (doc 04), avec **Δ = Puissance
-magique + 0,2 × Maîtrise + puissance du sort − armure (contondant) − Endurance**, P = 10 + 80 / (1 + e^(−Δ/20)), de 10 à
-90 %. S'il blesse : l'effet du sort, réduit par la **Résistance physique** (variation D3, comme une arme), qui
-progresse.
+**Dégâts contondants, qui passent par l'armure** (Idan, 2026-12-24 : plus d'étape Blesser) : l'effet du sort, réduit
+par la **résistance au contondant** de la cible, armure comprise, comme un coup d'arme (doc 04 ;
+[Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md)), qui progresse.
 
 | Sort | Action | Effet | Portée | Mana (base) |
 |---|---|---|---|---|
@@ -336,7 +336,7 @@ progresse.
 | Entrechoc | **rapide** (Idan, 2026-11-17) | **deux ennemis côte à côte**, tous deux en vue (un ennemi cache celui qui est derrière lui) : **2D8** contondant (puissance 55) **à chacun**, chacun avec son armure | 6 + M/25, au plus 12 | 20 |
 | Champ de protection | principale | sur soi ou un allié, pendant **4 tours** : chaque **projectile** a **50 %** de chances d'être **dévié** | 3 + M/25 | 15 |
 | Lancer de pierre | rapide | un tir de **fronde** : jet de toucher comme le Trait de feu, puis **1D6** contondant (puissance 25, la Fronde) | **2 à 14** (la Fronde) | 6 |
-| Lancer d'arme | principale | l'**arme de corps à corps tenue** part et revient : ses **dés** × sa **qualité**, avec la **Puissance magique** au lieu de la Force, puis **Blesser** avec le meilleur type de l'arme (tranchant, perforant ou contondant) | 4 + M/25, au plus 10 | 15 |
+| Lancer d'arme | principale | l'**arme de corps à corps tenue** part et revient : ses **dés** × sa **qualité**, avec la **Puissance magique** au lieu de la Force, puis les dégâts du type de l'arme (tranchant, perforant ou contondant) qui passe le mieux la résistance de la cible | 4 + M/25, au plus 10 | 15 |
 | Onde de choc | principale | **tous ceux à 2 cases ou moins** du lanceur, **alliés compris**, sont **repoussés de 2 + M/50 cases** ; **choc 1D4** contondant (puissance 35) s'ils heurtent quelque chose | soi | 25 |
 | Bond | rapide | le lanceur se propulse sur une **case libre**, par-dessus tout, **sans attaque d'opportunité** ; ce n'est pas un déplacement (il garde son mouvement) | 2 + M/50, au plus 4 | 10 |
 | Écrasement | principale | **2D6** contondant (puissance 45), et la cible **ne peut pas se déplacer** à sa prochaine activation (elle peut encore frapper, tirer ou lancer un sort) | 6 + M/25, au plus 12 | 20 |
@@ -450,7 +450,7 @@ Invocation. Créatures : `data/reference/summon-archetypes.json`.
 - **Spectre** (« à peu près les stats d'un gobelin ») : guerrier gobelin novice, **Vitesse 65** (6 cases), **Volonté
   50**, **100 PV**, sans arme ni armure. **Immunisé aux dégâts physiques** (armes, tirs, sorts contondants) ; la magie
   élémentaire, le psychique et la Restitution le touchent. **Toucher spectral** : jet de toucher au contact, puis **1D6
-  psychique** × sa Volonté / celle de la cible (× 0,5 à × 2), sans Blesser, ni armure ni résistance (≈ 35 à Volonté
+  psychique** × sa Volonté / celle de la cible (× 0,5 à × 2), sans armure ni résistance (≈ 35 à Volonté
   égale). Mort-vivant, sans peur.
 - **Nécrotique** : traverse **l'armure et les résistances**, sans la Volonté ; **sans effet sur les morts-vivants** (on
   ne peut pas les viser ; une flèche égarée ne leur fait rien).
@@ -617,7 +617,8 @@ les armes (doc 08). Une école ne descend pas sous 1.
 - appliquée **en fin de mission** et montrée dans le bilan (« Sort Soin rapide +45 », « Écoles opposées −11 »).
 
 Aussi (doc 08) : **Constitution** +4 XP par PV réellement rendu, au mercenaire soigné ; chaque brûlure qui passe la
-protection : +32 XP en Résistance au feu, −8 aux quatre autres. Blesser ou mettre hors combat avec un sort ou une arme
+résistance : +32 XP en Résistance au feu, −8 aux autres (aux trois résistances physiques et aux trois autres éléments).
+Blesser ou mettre hors combat avec un sort ou une arme
 enflammée compte comme avec un coup d'arme (Charisme, réputation).
 
 ### Sorts connus à la création

@@ -1,4 +1,7 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
+>
+> Le 2026-12-24 : la Dextérité effective compte le malus de Dextérité de l'armure (= son malus d'Esquive) :
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Toucher CAC V1
 

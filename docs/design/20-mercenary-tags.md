@@ -376,8 +376,9 @@ permettra de réutiliser ça pour des personnages spéciaux de campagne. » Le t
 
 Résistances (Ignifugé, Paratonnerre, Frigorifugé, Mithridatisé) : la protection du combat (résistance avec l'équipement +
 armure portée + bonus) > 100 + étoiles (« base resistance exceptionnelle ») : il est immunisé. Pour que ce soit possible,
-le jeu n'a plus de plafond (Idan, 2026-11-21) : ni 75 % pour les éléments, ni 50 % pour la Résistance physique ; au-delà de
-100 %, le feu, le froid, la foudre et le poison le soignent (doc 12).
+le jeu n'a plus de plafond (Idan, 2026-11-21) : ni 75 % pour les éléments, ni 50 % pour la Résistance physique ; à 100 %
+ou plus, il est immunisé, sans s'en soigner (Idan, 2026-12-24 ; l'absorption reviendra par une compétence, doc 12). La
+Résistance physique des tags (res.physique) est la moyenne des trois résistances physiques, équipement compris.
 
 L'onglet « Essayer » tire une compagnie au hasard (taille réglable, lui compris) : les calculs lisent
 `compagnie.max.<variable>`, la meilleure valeur de la compagnie.

@@ -1293,6 +1293,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/transmutation/sixth_sense.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/soutien",
@@ -1327,6 +1328,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/transmutation/titan_strength.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/soutien",
@@ -1361,6 +1363,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/transmutation/cheetah_speed.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/soutien",
@@ -1395,6 +1398,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/transmutation/stone_skin.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/soutien",
@@ -1433,6 +1437,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/transmutation/venom_spit.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/soutien",
@@ -1463,6 +1468,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/transmutation/cauterize.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/soin"
@@ -1491,6 +1497,7 @@
       "bonus_unite": "pourcentage",
       "caracteristiques": "Constitution",
       "description": "Un allié, ou le lanceur, jusqu'à {portee}, gagne {bonus} de Constitution pendant {duree} : ses PV max montent d'autant, et ses PV avec. À la fin, ils redescendent.",
+      "icone": "spells/transmutation/bear_endurance.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/soutien",
@@ -1519,6 +1526,7 @@
       "bonus_pas_maitrise": 5,
       "elements": "feu,froid,foudre",
       "description": "La peau d'un allié, ou du lanceur, jusqu'à {portee}, se couvre d'écailles : {bonus} de protection contre le feu, le froid et la foudre pendant {duree}.",
+      "icone": "spells/transmutation/scale_skin.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/protection",
@@ -1551,6 +1559,7 @@
       "bonus_unite": "pourcentage",
       "caracteristiques": "Intelligence",
       "description": "Un allié, ou le lanceur, jusqu'à {portee}, gagne {bonus} d'Intelligence pendant {duree} : ses sorts réussissent plus souvent.",
+      "icone": "spells/transmutation/owl_wisdom.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/soutien",
@@ -1580,6 +1589,7 @@
       "bonus_unite": "pourcentage",
       "caracteristiques": "Esquive",
       "description": "Un allié, ou le lanceur, jusqu'à {portee}, gagne {bonus} d'Esquive pendant {duree}.",
+      "icone": "spells/transmutation/cat_agility.webp",
       "cadre": "spells/transmutation/cadre.webp",
       "tags": [
         "role/soutien",

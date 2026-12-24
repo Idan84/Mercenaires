@@ -57,8 +57,14 @@
 #qm-detail:empty{visibility:hidden}
 .qm-data{position:relative;transform-origin:top center}
 #qm-detail .item-card{display:block;width:100%;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:500 23px/1.1 var(--qm-body)}
-#qm-detail .item-card-art{float:left;width:129px;height:129px;margin:0 25px 12px 0;border:3px ridge var(--tier)}
-#qm-detail .item-card-art img{object-fit:contain}
+/* Le cadre du tier, comme dans la grille (Idan, 2026-12-24 : « dans l'inventaire, à droite, on n'utilise plus le cadre
+   du tier. C'est dommage ») : image sur fond noir, cadre par-dessus en mode « screen » (styles.css, .gear-tile--art). */
+#qm-detail .item-card-art{position:relative;float:left;width:129px;height:129px;margin:0 25px 12px 0;border:0;border-radius:4px;background:#000;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+#qm-detail .item-card-art img{position:absolute;inset:9%;width:82%;height:82%;object-fit:contain}
+#qm-detail .item-card-art::after{content:"";position:absolute;inset:0;border-radius:4px;background:url("assets/equipment/frames/frame-1.webp") center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none}
+#qm-detail .item-card--t2 .item-card-art::after{background-image:url("assets/equipment/frames/frame-2.webp")}
+#qm-detail .item-card--t3 .item-card-art::after{background-image:url("assets/equipment/frames/frame-3.webp")}
+#qm-detail .item-card--t4 .item-card-art::after{background-image:url("assets/equipment/frames/frame-4.webp")}
 #qm-detail .item-card-head{min-height:94px;margin-bottom:12px}
 #qm-detail .item-card-title{font:700 36px/1 var(--qm-body);color:#fff3d4}
 #qm-detail .item-card-sub,#qm-detail .item-card-tier{font:500 21px/1.15 var(--qm-body);color:#efd69d;text-transform:none}

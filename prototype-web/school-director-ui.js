@@ -58,6 +58,14 @@ function campPostLabel(post,m){
   return directorFill(campPostCopy(post).label||"",m);
 }
 
+function schoolPostCandidates(c,post="director"){
+  const rules=campaignRules();
+  const company=c.company,lieutenants=company.lieutenantIds||[];
+  return company.roster.filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&m.id!==company.medicId
+      &&!lieutenants.includes(m.id)&&!MercenairesCampPosts.postOf(c,m)&&!rules.expeditionOf(c,m.id))
+    .sort((a,b)=>postSkillValue(post,b)-postSkillValue(post,a));
+}
+
 // Sur la page de son bâtiment (Idan, 2026-12-01) : le panneau à remplir est donné (camp-buildings-ui.js, buildingPost).
 function renderSchoolDirectorPanel(post="director",panel=null){
   if(!panel||!game.campaign) return;
@@ -86,15 +94,9 @@ function renderSchoolDirectorPanel(post="director",panel=null){
     panel.innerHTML=post==="director"?`<p class="medic-locked" title="${esc(copy.no_school||"")}">${esc(copy.appoint||"")}</p>`:"";
     return;
   }
-  const company=c.company,lieutenants=company.lieutenantIds||[];
-  const picks=company.roster.filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&m.id!==company.medicId
-      &&!lieutenants.includes(m.id)&&!MercenairesCampPosts.postOf(c,m)&&!rules.expeditionOf(c,m.id))
-    .sort((a,b)=>postSkillValue(post,b)-postSkillValue(post,a)).map(m=>{
-      const school=postSkillText(post,m),arriving=Number(m.contract?.joinDay)>c.day;
-      return `<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick"${postAttr} data-director-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:` title="${esc(school)}"`}>
-        ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>${esc(post==="director"?school:fmt(postSkillValue(post,m)))}</small></button>`;
-    }).join("");
-  panel.innerHTML=picks?`<details class="steward-offer"><summary class="talk-offer-btn" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
+  panel.innerHTML=schoolPostCandidates(c,post).length
+    ?`<button type="button" class="cap-btn" data-post-picker="${esc(post)}" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`
+    :"<p>Aucun candidat disponible.</p>";
 }
 
 // Sa réponse à la nomination, dans la boîte de dialogue des échanges : il accepte toujours (Idan, 2026-12-01).
@@ -135,6 +137,8 @@ function recallSchoolDirector(post="director"){
 
 function initializeSchoolDirector(){
   document.addEventListener("click",event=>{
+    const pick=event.target.closest?.("[data-post-picker]");
+    if(pick){openPostPicker(pick.dataset.postPicker);return;}
     const offer=event.target.closest?.("[data-director-offer]");
     if(offer){ offerSchoolDirectorPost(offer.dataset.directorOffer,offer.dataset.post||"director"); return; }
     const recall=event.target.closest?.("[data-director-recall]");

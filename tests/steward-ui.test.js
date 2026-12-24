@@ -32,11 +32,12 @@ const roster = [merc(1, "Edda Brasfort", "femme"), merc(2, "Osric Holloway", "ho
 const candidate = {mercenary:merc(9, "Borin Cendremarteau", "homme", {stats:{Force:60}})};
 const game = {referenceData:reference, campaign:{day:4, company:{captainId:1, intendantId:null, roster}, tavern:{candidates:[candidate]}}};
 let saved = 0, rendered = 0;
-const js = fs.readFileSync(path.join(ROOT, "prototype-web/steward-ui.js"), "utf8");
+const js = ["camp-buildings-ui","dispensary-ui","steward-ui"].map(name=>
+  fs.readFileSync(path.join(ROOT,"prototype-web",name+".js"),"utf8")).join("\n");
 const logs = [];
 const ui = new Function("game","$","esc","fmt","renderAvatar","variantPhrase","MercenairesSteward","MercenairesRecruitDialogue","saveGame","renderGame",
   "recruitDialogue","adviceStats","tavernCandidate","sheetStatValue","tavernLog","debtCopy",
-  js + "\nreturn {renderStewardPanel,offerStewardship,openStewardTalk,stewardTalk,stewardRules:()=>stewardRulesCache,setRules:r=>{stewardRulesCache=r;}};")(
+  js + "\nreturn {picks:()=>postPickerPage('steward','Nommer un intendant',0),renderStewardPanel,offerStewardship,openStewardTalk,stewardTalk,stewardRules:()=>stewardRulesCache,setRules:r=>{stewardRulesCache=r;}};")(
   game, $, esc, fmt, m => `<avatar ${m.id}>`, variantPhrase, {createStewardRules}, recruit, () => saved++, () => rendered++,
   () => ({keeper:{groups:[{groupe:"physique", label:"Physique"}]}}), () => ["Force"],
   id => game.campaign.tavern.candidates.find(c => c.mercenary.id === id), (m, stat) => m.stats[stat], (text, kind) => logs.push([text, kind]), () => read("debts-copy.json"));
@@ -44,10 +45,12 @@ const ui = new Function("game","$","esc","fmt","renderAvatar","variantPhrase","M
 // Sans intendant : le nommer, sauf le capitaine ; une recrue du jour attend le lendemain matin.
 ui.renderStewardPanel();
 const none = elements["steward-panel"].innerHTML;
-assert.match(none, /<summary class="talk-offer-btn" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un intendant<\/summary>/);
-assert.doesNotMatch(none, /data-steward-offer="1"/, "jamais le capitaine");
-assert.match(none, /data-steward-offer="2">/);
-assert.match(none, /data-steward-offer="3" disabled title="Il rejoint la compagnie demain matin\.">/);
+assert.match(none, /<button type="button" class="cap-btn" data-post-picker="steward" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un intendant<\/button>/);
+const picks=ui.picks();
+assert.match(picks,/disp-register/);
+assert.doesNotMatch(picks, /data-steward-offer="1"/, "jamais le capitaine");
+assert.match(picks, /data-steward-offer="2"[^>]*>[^]*Intendance 62/);
+assert.match(picks, /data-steward-offer="3" disabled/);
 assert.doesNotMatch(none, /data-character-id/, "nommer n'ouvre pas la fiche");
 // Le panneau à remplir peut être donné (Idan, 2026-12-01).
 const company = $("company-steward-panel");

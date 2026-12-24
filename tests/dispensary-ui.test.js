@@ -103,7 +103,9 @@ load(21);
 assert.match(box.innerHTML,/Mechtild/);
 assert.match(box.innerHTML,/data-medic-recall/);
 assert.match(box.innerHTML,/data-camp-build="dispensary" disabled/);
-assert.match(box.innerHTML,/pas assez d’or/);
+assert.match(box.innerHTML,/dorm-cost is-short/);
+assert.doesNotMatch(box.innerHTML,/pas assez d’or/);
+assert.ok(box.innerHTML.includes("upgrade-dispensary.webp"));
 console.log("Dispensaire : cinq fonds, convalescence, pagination, discussions et nominations OK");
 
 // Les bains partagent le registre mais n'affichent que les fatigués.
@@ -137,7 +139,9 @@ for(let i=1;i<=5;i++){
   levels.baths=i;
   for(let j=0;j<=5;j++){
     levels[sauna]=j;
+    company.gold=j>=i?0:50000;
     fill(0);
+    assert.ok(box.innerHTML.includes("upgrade-baths.webp"));
     assert.ok(box.innerHTML.includes("baths-"+i+".webp"));
     assert.equal(box.innerHTML.includes('data-disp="sauna"'),j>0);
     assert.match(box.innerHTML,/Aucun mercenaire fatigué/);
@@ -150,6 +154,11 @@ for(let i=1;i<=5;i++){
     click({disp:"sauna"});
     assert.match(box.innerHTML,/is-entering/);
     assert.match(box.innerHTML,new RegExp("sauna-"+j+"[.]webp"));
+    assert.ok(box.innerHTML.includes("upgrade-baths_sauna.webp"));
+    if(j>=i&&j<5){
+      assert.ok(box.innerHTML.includes("Bains de niveau "+(j+1)+" requis"));
+      assert.match(box.innerHTML,/dorm-cost is-short/);
+    }
     assert.match(box.innerHTML,/Réserve de mana/);
     assert.match(box.innerHTML,/data-captain-training/);
     assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
@@ -161,6 +170,7 @@ for(let i=1;i<=5;i++){
   for(const file of ["baths-"+i+".webp","door-"+i+".webp","sauna-"+i+".webp"])
     assert.ok(fs.existsSync(path.join(web,"assets/baths",file)));
 }
+company.gold=50000;
 levels[sauna]=0;
 construction={level:1,endDay:3};
 fill(0);
@@ -207,6 +217,8 @@ rules.captainTraining=()=>choice;
 context.renderBuildingPage();
 assert.doesNotMatch(box.innerHTML,/data-train-sauna/);
 assert.match(box.innerHTML,/data-captain-training/);
+events.change({target:{closest:s=>s==="[data-captain-training]"?{value:""}:null}});
+assert.equal(choice,"");
 context.openBuildingPage("dispensary");
 assert.doesNotMatch(box.innerHTML,/bath-world/);
 console.log("Bains : 25 raccords, chantier, sauna, entraînement et pagination de 0 à 100 fatigués OK");

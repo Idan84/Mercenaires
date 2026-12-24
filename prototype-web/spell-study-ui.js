@@ -127,7 +127,10 @@ function stopSpellStudy(studyId,{confirme=false}={}){
   if(!study||!m) return;
   // Pas encore entré (au jour J, on organise J+1) : on change d'avis, le manuel revient.
   const planned=spellStudyRules().isPlanned(study);
-  if(!planned&&!confirme&&typeof confirm==="function"&&!confirm(spellStudyStopQuestion(study,m))) return;
+  if(!planned&&!confirme){
+    confirmGameAction(spellStudyStopQuestion(study,m),"Faire sortir",()=>stopSpellStudy(studyId,{confirme:true}));
+    return;
+  }
   const result=spellStudyRules().stop(game.campaign,studyId);
   if(!result.ok){ tavernLog(result.reason,"warn"); return; }
   tavernLog(planned?`${m.name} n’entrera pas à l’École : le manuel de ${study.spellName} revient à l’Intendance.`
@@ -140,9 +143,9 @@ function stopSpellStudy(studyId,{confirme=false}={}){
 // Les élèves de l'École (Idan, 2026-12-04 : leur petite fiche, la fiche au survol, un clic vers la fiche complète ; les
 // actions en boutons capitaine dessous ; merc-card-ui.js) : le sort au cartouche, la salle et le jour dessous, son
 // professeur ; « Ajouter un professeur », « Libérer », « Annuler » ou « Le faire sortir ».
-function studyListHtml(c){
+function studyListHtml(c,roomCode=null){
   const rules=c&&typeof campaignRules==="function"?campaignRules().spellStudy:null;
-  const studies=rules?rules.studiesOf(c):[];
+  const studies=rules?rules.studiesOf(c).filter(study=>!roomCode||study.room===roomCode):[];
   if(!studies.length) return "";
   const tile=(m,o)=>typeof renderMercTile==="function"?renderMercTile(m,o):`<div class="study-row"><strong>${esc(m.name)}</strong> ${o.extra||""} ${o.actions||""}</div>`;
   const rows=studies.map(study=>{

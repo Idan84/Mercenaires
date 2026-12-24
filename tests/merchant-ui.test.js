@@ -6,7 +6,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
-const js = fs.readFileSync(path.join(root, "prototype-web/merchant-ui.js"), "utf8");
+const js = fs.readFileSync(path.join(root, "prototype-web/quantity-ui.js"), "utf8")+"\n"+
+  fs.readFileSync(path.join(root, "prototype-web/merchant-ui.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
 const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const nodes = {};
@@ -53,7 +54,7 @@ let content = node("merchant-content").innerHTML;
 assert.equal((content.match(/class="merchant-card"/g) || []).length, 2);
 assert.match(content, /<tile a0><span class="stock-count">2<\/span>/);
 assert.ok(content.indexOf("<tile a1>") < content.indexOf("<tile a0>"));
-assert.match(content, /7182 PO<\/b>\s*<button type="button" class="merchant-action primary" data-merchant-buy="1" disabled title="Pas assez d’or">Acheter/);
+assert.match(content, /class="merchant-price is-short">7182 PO<\/b>\s*<button type="button" class="merchant-action primary" data-merchant-buy="1" disabled>Acheter/);
 assert.match(content, /739 PO<\/b>\s*<button type="button" class="merchant-action primary" data-merchant-buy="0">Acheter/);
 
 // Vendre : par catégorie (les armes d'abord) ; deux lances en une case « 2 » ; ses armes d'abord, avec un liseré ; ce
@@ -94,9 +95,9 @@ assert.match(node("merchant-talk-options").innerHTML, /<button type="button" dat
 assert.match(node("merchant-talk-options").innerHTML, /data-merchant-talk-close>Pas aujourd’hui</);
 game.campaign.company.gold = 100;
 ui.openMerchantTalk();
-assert.match(node("merchant-talk-options").innerHTML, /data-merchant-special disabled title="Pas assez d’or">[\s\S]*data-merchant-talk-close autofocus>/);
+assert.match(node("merchant-talk-options").innerHTML, /data-merchant-special disabled>Je prends .*class="merchant-price is-short">[\s\S]*data-merchant-talk-close autofocus>/);
 
-assert.match(html, /<dialog id="merchant-talk-dialog" class="talk-dialog merchant-talk"/);
+assert.match(html, /<dialog id="merchant-talk-dialog" class="talk-dialog camp-conversation merchant-talk"/);
 assert.match(html, /<nav id="merchant-list" class="merchant-list" aria-label="Marchands"><\/nav>\s*<div class="merchant-main">\s*<div id="merchant-head" class="merchant-head"><\/div>/);
 assert.match(html, /<div id="merchant-tabs" class="merchant-tabs" role="tablist"/);
 

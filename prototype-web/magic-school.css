@@ -1,0 +1,166 @@
+/* Le décor et les zones de clic occupent la même surface sous les deux barres. */
+.building-scene:has(>.magic-school){animation:none}
+.building-scene:has(>.magic-school) .camp-scene-nav{display:none}
+#building-view.magic-school {
+  position:fixed;inset:0;transform:none;margin:0;
+  width:calc(100 * var(--vw));height:calc(100 * var(--dvh));max-width:none;
+  padding:var(--hud-top-z) 12px calc(var(--hb-B-z) * 1.37);
+  box-sizing:border-box;isolation:isolate;display:grid;align-items:center;
+  grid-template-columns:338px minmax(0,1fr);grid-template-rows:100%;
+  overflow:hidden;border:0;border-radius:0;background:#140f0b;box-shadow:none;
+}
+.magic-hall,.magic-interior,.magic-camera {position:absolute;inset:0}
+.magic-hall {overflow:hidden;isolation:isolate}
+.magic-camera {pointer-events:none;transform-origin:center}
+.magic-entering .magic-hit {visibility:hidden}
+.magic-entering .magic-sheet {opacity:0;pointer-events:none;transition:opacity .15s}
+.magic-school .magic-sheet {z-index:1}
+.magic-interior + .magic-sheet {width:420px;justify-self:start;margin-left:28px}
+.magic-hall img {position:absolute;pointer-events:none}
+.magic-base {inset:0;width:100%;height:100%}
+.magic-hall .magic-hit {
+  position:absolute;border:0;padding:0;min-width:0;min-height:0;
+  border-radius:50% 50% 0 0 / 30% 30% 0 0;
+  cursor:pointer;background:transparent;box-shadow:none;
+}
+.magic-hall .magic-hit:is(:hover,:focus-visible,[aria-pressed=true]){
+  outline:2px solid #ffd586;box-shadow:0 0 18px #ffbf53,inset 0 0 14px #ffbf53;z-index:1;
+}
+.magic-hit span {
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  color:#ffe3a6;background:#21160fee;border:1px solid #a9814f;border-radius:4px;
+  padding:4px 9px;font:700 19px/1.1 "EB Garamond",Georgia,serif;white-space:nowrap;pointer-events:none;
+}
+.magic-hit span {display:none;bottom:-32px}
+.magic-hit:is(:hover,:focus-visible) span {display:block}
+.magic-hit[data-school="magic_room_necromancy"] span {right:0;left:auto;transform:none}
+.magic-school .magic-sheet {
+  grid-area:1/1;width:100%;align-content:center;justify-items:stretch;gap:16px;
+  text-align:center;font-size:20px;line-height:1.15;padding:58px 34px 60px;
+  grid-template-columns:minmax(0,1fr);font-variant-numeric:lining-nums;
+}
+#building-view .magic-sheet h2{margin:6px 0;color:var(--bordeaux);font:700 32px/1.1 var(--police-texte)}
+.magic-sheet p {margin:0;font-size:18px}
+.magic-sheet .cap-btn{min-height:43px;font-size:19px}
+.magic-offer,.magic-sheet .building-action {display:grid;gap:12px}
+.magic-sheet :is(.building-work,.building-cost,.merc-mini-name,.build-slaves){color:var(--encre);text-shadow:none;font-size:16px}
+.magic-sheet .merc-minis{justify-content:center;gap:6px}
+
+.magic-sheet .merc-mini-name {font-size:13px}
+.magic-register {grid-area:1/2;z-index:2;justify-self:center;width:min(820px,94%);padding:24px;gap:22px}
+.magic-register header {display:flex;align-items:center;justify-content:space-between;gap:18px}
+.magic-register header strong {font:700 28px "EB Garamond",Georgia,serif;color:#f0d395}
+.magic-register .merc-tiles {justify-content:center}
+.magic-register .cap-btn {font-size:16px}
+#building-view .magic-register [hidden],.magic-register h4 {display:none}
+.magic-register .merc-tile details .steward-picks {grid-template-columns:1fr;top:auto;bottom:100%;max-height:300px;overflow:auto}
+
+.magic-hit[data-school="magic_room_life"] span {left:auto;right:0;transform:none}
+.magic-hit[data-school="magic_room_summoning"] span {left:auto;right:0;transform:none}
+.magic-sheet::before {border-color:transparent;border-image-width:68px}
+.magic-sheet h2:focus {outline:none}
+.magic-sheet .magic-state {font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
+.magic-sheet .magic-menu {display:grid;gap:7px}
+.magic-menu button {
+  padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+  text-shadow:none;text-align:left;color:var(--bordeaux);cursor:pointer;
+}
+.magic-menu > button {
+  display:grid;grid-template-columns:38px minmax(0,1fr) 12px;align-items:center;
+  padding:8px 0;gap:8px;font:700 22px/1.1 var(--police-texte);
+}
+.magic-menu > button:is(:hover,:focus-visible,[aria-pressed=true]){
+  background:linear-gradient(90deg,transparent,#95400d25,transparent);
+}
+.magic-menu img {width:38px;height:40px;object-fit:contain}
+.magic-menu small {display:block;color:var(--encre);font:italic 17px/1.2 var(--police-texte)}
+.magic-menu i {font:700 26px Georgia,serif}
+.magic-director {display:flex;align-items:center;text-align:left;gap:13px;padding:4px 0 8px}
+.magic-director .avatar-frame,.magic-director img {display:block;width:76px;height:76px;margin:0;object-fit:cover}
+.magic-director strong {display:block;font-size:23px;line-height:1.04;overflow-wrap:anywhere}
+.magic-director em {font-size:18px;color:var(--encre-2)}
+.magic-director [data-director-recall] {font:600 17px var(--police-texte);text-decoration:underline;text-underline-offset:3px}
+.magic-director button:hover {filter:brightness(1.2)}
+.magic-sheet .build-slaves {justify-self:center;gap:6px}
+.magic-sheet .merc-mini-portrait {width:60px}
+.magic-sheet .merc-mini {width:78px}
+.magic-pupils {display:grid;gap:6px}
+.magic-pupils strong {color:var(--bordeaux)}
+.magic-sheet .magic-pupils .merc-mini-state {font-size:12px}
+.magic-register:focus-within {z-index:3}
+
+#building-view.magic-school .dorm-sheet:has(>.vellum)::before{display:none}
+.magic-school .vellum{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:drop-shadow(0 16px 21px #100703a6)}
+#building-view.magic-school .disp-register{grid-area:1/1/2/-1;z-index:3;justify-self:center}
+.magic-school:has(.disp-register) .magic-sheet{visibility:hidden}
+.magic-school .plans-veil{position:absolute;inset:0;z-index:2;background:rgba(12,6,3,.49)}
+.magic-school .plans{grid-area:1/1/2/-1;align-self:center;justify-self:center;z-index:3;width:1170px;padding:48px 57px 32px;gap:14px;font-variant-numeric:lining-nums}
+.magic-school .plans header{text-align:center}
+.magic-school .plans #plans-title{font:700 44px/1.22 "Cinzel",Georgia,serif;color:var(--bordeaux);margin:0}
+.magic-school .plans-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 44px;position:relative}
+.magic-school .plans-grid:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#84502b80 18% 82%,transparent)}
+.magic-school .plan{display:grid;grid-template-columns:70px 1fr 132px;gap:10px;align-items:center;min-height:96px;padding:3px 4px;position:relative}
+.magic-school .plan:nth-child(n+3):before{content:"";position:absolute;inset:-2px 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
+.magic-school .plan strong{display:block;font:700 25px/1.12 var(--police-texte);color:var(--encre);white-space:nowrap}
+.magic-school .school-mark{width:67px;height:68px;object-fit:contain;filter:drop-shadow(1px 3px 2px #51290e69)}
+.magic-school .plan:has(button:enabled:hover) .school-mark{filter:drop-shadow(0 0 7px #ffcf52)}
+.magic-school .plan .price{display:flex;align-items:center;gap:13px;margin-top:8px;font-size:19px}
+.magic-school .plan :is(.dorm-cost,.dorm-days){font-size:20px;gap:4px}
+.magic-school .plan .dorm-cost img{width:27px;height:26px}
+.magic-school .plan .is-short{color:var(--bordeaux);font-weight:700}
+.magic-school .plan .cap-btn{font-size:20px;min-height:41px;padding:1px 12px 4px}
+.magic-school .plan em{color:var(--bordeaux);font-size:21px;text-align:center}
+.magic-school .plans footer{display:flex;gap:20px;justify-content:center;align-items:center;margin-top:6px}
+.magic-school .plans footer em{font-size:18px;color:var(--encre-2)}
+.magic-school .plans .build-slaves{font-size:21px}
+.magic-school .plans.ledger{width:948px;padding:58px 76px 64px;gap:26px}
+.magic-school .ledger header p{font:500 24px/1.1 var(--police-texte);margin:4px 0 0;color:var(--encre)}
+.magic-school .ledger strong{font:700 29px/1.1 var(--police-texte)}
+.magic-school .ledger em{font:italic 22px/1.2 var(--police-texte);color:var(--encre-2)}
+.magic-school .ledger .cap-btn{min-height:44px;font:700 21px var(--police-texte)}
+.magic-school .ledger .end{justify-self:center;min-width:215px}
+.magic-school .general{display:grid;grid-template-columns:repeat(2,1fr)}
+.magic-school .general section{display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;padding:6px 0}
+.magic-school .general section+section::before{content:"";position:absolute;inset:0 auto 0 0;width:1px;background:linear-gradient(transparent,#945f3999,transparent)}
+.magic-school .sigil,.magic-school .tome,.magic-school .general section>img{object-fit:contain;filter:drop-shadow(1px 3px 2px #4e291c60)}
+.magic-school .general .building-captain{color:var(--encre);font:600 21px var(--police-texte);flex-direction:column;max-width:360px}
+.magic-school .book{display:grid;grid-template-columns:88px 1fr 192px 175px;align-items:center;gap:16px;min-height:114px;position:relative;font-size:21px}
+.magic-school .book+.book:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
+.magic-school .tome{width:85px;height:85px}
+.magic-school .book em,.magic-school .reading{display:flex;align-items:center;gap:9px}
+.magic-school .book .sigil{width:29px;height:29px;margin-top:3px}
+.magic-school .reading img{width:52px;height:52px}
+.magic-school .reading em{font-size:17px}
+.magic-school .general section>img{width:94px;height:94px;margin-bottom:12px}
+.magic-school .general p{font-size:21px}
+.magic-school .ledger button:focus-visible{outline:2px solid #925c22;outline-offset:3px}
+.magic-school .plans .plain-close{position:absolute;top:31px;right:53px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--bordeaux);font:500 48px/1 "EB Garamond",Georgia,serif}
+.magic-school .plans .plain-close:hover{transform:scale(1.15)}
+.magic-school .plans:not(.ledger) header{padding-bottom:10px;border-bottom:1px solid #885e3699}
+.magic-school .ledger .book strong{display:block;max-width:290px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.magic-school .general .merc-minis{justify-content:center;flex-wrap:wrap}
+.magic-school .general .merc-mini-name,.general .merc-mini-state{color:var(--encre);text-shadow:none}
+.magic-register .camp-pages{--bordeaux:#ffe1ac}
+
+/* Intérieurs illustrés. Le bassin reste visible à droite du parchemin. */
+.magic-interior>img {display:block;width:100%;height:100%;object-fit:cover;object-position:60% center}
+.magic-school .magic-room-sheet {
+  width:420px;gap:14px;padding:44px 34px 50px;
+}
+.magic-room-sheet .room-sigil {display:block;margin:auto;width:54px;height:54px;object-fit:contain}
+.magic-room-sheet header,.magic-room-sheet .magic-offer {
+  padding-bottom:16px;background:linear-gradient(90deg,transparent,#88532888,transparent) center bottom/100% 1px no-repeat;
+}
+.magic-room-sheet .magic-pupils {gap:12px}
+.magic-room-sheet .magic-pupils strong {font-size:23px}
+.magic-room-sheet .merc-mini {width:112px}
+.magic-room-sheet .merc-mini-portrait {width:72px}
+.magic-room-sheet .merc-mini-name {font-size:15px;line-height:1.1}
+.magic-room-sheet .merc-mini-state {max-width:100%;padding-inline:3px;white-space:normal;overflow-wrap:anywhere}
+.magic-room-sheet .building-cost {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px}
+.magic-room-sheet .building-cost small {flex-basis:100%;font-size:17px;color:var(--bordeaux)}
+.magic-room-sheet .dorm-costs {gap:14px}
+.magic-room-sheet .building-action .cap-btn:disabled {opacity:1}
+.magic-room-sheet:has(.merc-mini:nth-child(4)) {padding-block:34px 42px;gap:11px}
+.magic-room-sheet:has(.merc-mini:nth-child(4)) .room-sigil {width:44px;height:44px}
+.magic-room-sheet:has(.merc-mini:nth-child(4)) .merc-mini-portrait {width:62px}

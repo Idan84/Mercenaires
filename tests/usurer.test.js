@@ -171,7 +171,7 @@ assert.deepEqual([lost.gameOver?.reason,saved.at(-1)],["usurer","delete"]);
 // 7. L'écran.
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.ok(html.indexOf("/core/usurer.js")>0&&html.indexOf("/core/usurer.js")<html.indexOf("/core/campaign.js"));
-assert.match(html,/<dialog id="usurer-dialog" class="talk-dialog"/);
+assert.match(html,/<dialog id="usurer-dialog" class="talk-dialog camp-conversation"/);
 assert.match(html,/<script src="usurer-ui\.js"><\/script>/);
 const tavernUi=fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8");
 assert.match(tavernUi,/usurerTavernOptions\(\)/);

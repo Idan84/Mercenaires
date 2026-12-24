@@ -125,7 +125,7 @@ function placeGameTip(tip,anchor){
   // Tout proportionnel : la position se calcule en pixels d'écran, l'élément est mis à l'échelle (zoom) : on divise.
   const z=tip.currentCSSZoom||1;
   tip.style.left=left/z+"px";
-  tip.style.top=top/z+"px";
+  tip.style.top=Math.max(margin,Math.min(top,innerHeight-margin-card.height))/z+"px";
 }
 // La même bulle pour un bouton du jeu (Idan, 2026-12-20 : l'infobulle grise du navigateur sur un sort, en combat) :
 // data-bulle-titre (le nom, en titre) et data-bulle (ses lignes, séparées par des retours à la ligne), au lieu de title.

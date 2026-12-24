@@ -191,6 +191,7 @@ const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").re
 const MercenairesRecruitDialogue={fill:(text,vars,female)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,w)=>female?w:m).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??""),firstName:m=>m.name};
 const uiGame={campaign:state,referenceData:reference};
 const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","MercenairesRecruitDialogue",
+  fs.readFileSync(path.join(ROOT,"prototype-web","quantity-ui.js"),"utf8")+"\n"+
   fs.readFileSync(path.join(ROOT,"prototype-web","salary-review-ui.js"),"utf8")+"\nreturn {salaryReviewNews,salaryChoicesHtml,salaryBubble};")(
   uiGame,()=>rules,()=>"",fmt,esc,MercenairesRecruitDialogue);
 const zia={id:9,name:"Zia",sex:"F"};
@@ -201,7 +202,7 @@ const open={current:40,salary:64,demand:64};
 assert.deepEqual(labels(ui.salaryChoicesHtml(zia,open,"choices")),[["accept","Accepter : 64 PO par jour"],["negotiate","Négocier"],["refuse","Refuser"]]);
 assert.deepEqual(labels(ui.salaryChoicesHtml(zia,open,"broken")),[["intimidate","Intimider"],["convince","Convaincre"],["give_up","Laisser tomber"]]);
 assert.deepEqual(labels(ui.salaryChoicesHtml(zia,null,"ended")),[["continue","Continuer"]]);
-assert.match(ui.salaryChoicesHtml(zia,open,"negotiate"),/<form id="salary-offer" class="talk-offer">[\s\S]*<input id="salary-offer-salary" type="number" min="40" value="64">/);
+assert.match(ui.salaryChoicesHtml(zia,open,"negotiate"),/<form id="salary-offer" class="talk-offer">[\s\S]*<input id="salary-offer-salary" type="number" inputmode="numeric" min="40" step="1" value="64">/);
 // Dans la bulle de la fiche complète (Idan, 2026-12-06 : « C'est important que ça s'affiche avec la fiche complète, ça
 // permet au joueur de voir qui est qui ») : ses répliques, les mêmes choix ; en négociant, l'offre au cadre doré.
 {
@@ -225,7 +226,7 @@ assert.match(salaryUi,/salaryTalkShown\(\)\|\|anyTalkScene\(\)/,"pas deux scène
 assert.doesNotMatch(salaryUi,/addEventListener\("cancel"/,"Échap : discussions-ui.js");
 assert.match(salaryUi,/desertionRules\?\.pending\(game\.campaign\)\.some\(e=>!later\("desertion:"\+e\.id\)\)\) return;/,"les déserteurs d'abord, sauf remis à plus tard");
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<dialog id="salary-dialog" class="talk-dialog talk-dialog--recruit"/);
+assert.match(index,/<dialog id="salary-dialog" class="talk-dialog camp-conversation"/);
 assert.ok(index.indexOf('<script src="/core/salary-review.js">')>index.indexOf('<script src="/core/persuasion.js">')
   &&index.indexOf('<script src="/core/salary-review.js">')<index.indexOf('<script src="/core/campaign.js">'));
 assert.ok(index.indexOf('<script src="salary-review-ui.js">')>index.indexOf('<script src="desertion-ui.js">'));

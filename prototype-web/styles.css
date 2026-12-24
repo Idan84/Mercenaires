@@ -314,11 +314,17 @@ input, select { width: 100%; border: 1px solid #d0c8bc; background: white; borde
 .gear-tile--luxury{border-color:#f0c050;box-shadow:0 0 12px rgba(240,192,80,.5),0 4px 12px rgba(0,0,0,.35)}
 /* Carte d'objet au survol (Idan, 2026-10-24) : une carte de jeu, couleur du cadre selon le tier. */
 /* Bulle des pictos (Idan, 2026-10-25) : nom et phrase d'explication du peuple, de la culture ou de l'ascendance. */
-#picto-tip{position:fixed;z-index:96;display:none;width:max-content;max-width:300px;padding:10px 13px;border:1px solid #a9814f;border-radius:10px;background:#15100c;box-shadow:0 12px 30px #000b;color:#eadcbc;font:14px/1.4 system-ui,sans-serif;text-align:left;pointer-events:none}
+/* Infobulles du jeu. L’ancrage et le déclencheur restent propres à chaque vue. */
+#picto-tip,.sheet-stat-tip,.hc-tag-bulle{
+  display:none;max-width:340px;padding:9px 12px;border:1px solid #b38c48;border-radius:5px;background:#2c1f14;
+  box-shadow:0 5px 12px rgba(0,0,0,.5);font:500 17px/1.18 var(--police-texte,"EB Garamond",Georgia,serif);
+  color:#efe1c2;text-align:left;white-space:normal;overflow-wrap:anywhere;-webkit-text-stroke:0}
+#picto-tip strong,.sheet-stat-tip strong,.hc-tag-bulle b{display:block;margin-bottom:3px;font:700 21px/1.15 var(--police-texte,"EB Garamond",Georgia,serif);color:#f0d395}
+#picto-tip small,.hc-tag-bulle small{display:block;margin-top:6px;border-top:1px solid #b38c4866;padding-top:5px;font:italic 500 17px/1.15 var(--police-texte,"EB Garamond",Georgia,serif);color:#f6d797}
+#picto-tip{position:fixed;z-index:96;width:max-content;pointer-events:none}
 #picto-tip.is-visible{display:grid;gap:2px}
-#picto-tip small{color:#bb9a6e;font:700 11px Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
-#picto-tip strong{color:#ffe1ac;font:700 16px Georgia,serif}
-#picto-tip span{color:#d8c6a4}
+#picto-tip small{order:1}
+#picto-tip small:empty{display:none}
 .picto[data-picto-name]{cursor:help}
 #item-card-float{position:fixed;z-index:1100;display:none;width:max-content;pointer-events:none}
 /* L'image de l'objet en grand, juste à côté de la carte (Idan, 2026-10-25). */
@@ -1503,34 +1509,10 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .talk-options button:hover,.talk-options button:focus-visible{background:#4a3424;color:#ffe1ac;outline:none}
 .talk-options button:disabled{background:transparent;color:#786f65;cursor:not-allowed}
 .talk-options button:disabled::before{color:#7a5c3c}
-.talk-dialog--recruit{width:min(640px,calc(94 * var(--vw)))}
-/* Portrait en grand, 400 px sur la gauche (Idan, 2026-10-25) : recrutement, échanges d'équipement, intendant. Le
-   bandeau du haut se fond dans la grille (display:contents) : le portrait occupe toute la colonne de gauche. */
-.talk-dialog--recruit{width:min(1000px,calc(96 * var(--vw)));overflow:hidden}
-.talk-dialog--recruit[open]{display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:start;height:440px}
-.talk-dialog--recruit .talk-head{display:contents}
-.talk-dialog--recruit .talk-face{grid-column:1;grid-row:1/span 3;align-self:stretch;min-height:400px;border-right:1px solid #7a5c3c;background:#15100c}
-.talk-dialog--recruit .talk-head>div:not(.talk-face){grid-column:2;grid-row:1;padding:20px 22px 12px;border-bottom:1px solid #7a5c3c}
-.talk-dialog--recruit>:not(.talk-head){grid-column:2}
-/* Fenêtre et portrait à hauteur fixe (Idan, 2026-11-10 : le portrait « s'avance vers toi à chaque dialogue ») : étiré sur la
-   hauteur de la fenêtre, qui grandissait à chaque réplique, l'image carrée (object-fit: cover) zoomait. Maintenant rien ne
-   bouge : les répliques défilent au milieu, les choix restent en bas. */
-.talk-dialog--recruit .avatar-frame--talk{width:400px;height:440px;min-height:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
-.talk-dialog--recruit>.talk-log,.talk-dialog--recruit>.talk-line{align-self:stretch;max-height:none;overflow-y:auto}
-.talk-dialog--recruit>:last-child,.talk-dialog--recruit>:nth-last-child(2):has(+.talk-later){max-height:260px;overflow-y:auto}
 /* « Plus tard » (Idan, 2026-11-14 : « on peut fermer sans répondre ») : en haut à droite des scènes qui attendent une
    réponse (discussions-ui.js) ; dernier dans la fenêtre, pour que le premier choix garde le focus à l'ouverture. */
 .talk-later{position:absolute;top:12px;right:14px;z-index:2;padding:5px 12px;border:1px solid #7a5c3c;border-radius:999px;background:rgba(30,22,16,.85);color:#d8bc8d;font:13px Georgia,serif;cursor:pointer;box-shadow:none}
 .talk-later:hover,.talk-later:focus-visible{border-color:#c9a461;color:#ffe1ac;outline:none}
-.talk-dialog--recruit .avatar-frame--talk .avatar-fallback span{font-size:5rem}
-@media(max-width:760px){
-  .talk-dialog--recruit[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}
-  .talk-dialog--recruit>.talk-log{max-height:min(calc(46 * var(--vh)),380px)}
-  .talk-dialog--recruit .talk-face{grid-row:auto;min-height:0;border-right:0;border-bottom:1px solid #7a5c3c}
-  .talk-dialog--recruit .talk-head>div:not(.talk-face){grid-column:1;grid-row:auto}
-  .talk-dialog--recruit>:not(.talk-head){grid-column:1}
-  .talk-dialog--recruit .avatar-frame--talk{width:100%;height:auto;max-height:calc(42 * var(--vh));aspect-ratio:1}
-}
 /* La fiche du candidat (Idan, 2026-11-22 : « reprendre le contenu de la fiche au survol, d'ajouter son portrait, une boite
    de dialogue et de mettre un fond noir et flou pour cacher le reste ») : la fiche au survol (son portrait en pied
    compris), la discussion à côté, à la même hauteur ; derrière, un fond noir flou. Mise en page simple, à reprendre
@@ -1745,10 +1727,10 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    intérieurs sont sur ::before, découpé ; l'ombre portée est sur ::after, une forme aux mêmes angles coupés (dégradés aux
    coins) floutée et décalée vers le bas à droite, pour qu'elle suive les angles ; elle est évidée sous le plateau (comme
    une ombre portée), pour ne pas assombrir le cuir vu à travers. */
-.conv #steward-talk-choices,.conv #recruit-talk-choices,.conv #tavern-talk-choices,.conv #sheet-talk-choices{position:relative;z-index:0;padding:11px 7.5px 4px}
-.conv #steward-talk-choices::before,.conv #steward-talk-choices::after,.conv #recruit-talk-choices::before,.conv #recruit-talk-choices::after,.conv #tavern-talk-choices::before,.conv #tavern-talk-choices::after,.conv #sheet-talk-choices::before,.conv #sheet-talk-choices::after{content:"";position:absolute;inset:0;pointer-events:none}
-.conv #steward-talk-choices::before,.conv #recruit-talk-choices::before,.conv #tavern-talk-choices::before,.conv #sheet-talk-choices::before{z-index:-1;background:rgba(12,6,2,.4);box-shadow:inset 12px 12px 30px -10px rgba(255,228,168,.2),inset -12px -12px 30px -10px rgba(0,0,0,.42);clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
-.conv #steward-talk-choices::after,.conv #recruit-talk-choices::after,.conv #tavern-talk-choices::after,.conv #sheet-talk-choices::after{z-index:-2;background:linear-gradient(135deg,transparent 11px,#000 0) top left,linear-gradient(225deg,transparent 11px,#000 0) top right,linear-gradient(315deg,transparent 11px,#000 0) bottom right,linear-gradient(45deg,transparent 11px,#000 0) bottom left;background-size:51% 51%;background-repeat:no-repeat;opacity:.62;filter:blur(15px);transform:translate(6px,12px);clip-path:polygon(evenodd,-80px -80px,calc(100% + 80px) -80px,calc(100% + 80px) calc(100% + 80px),-80px calc(100% + 80px),-80px -80px,5px -12px,calc(100% - 17px) -12px,calc(100% - 6px) -1px,calc(100% - 6px) calc(100% - 23px),calc(100% - 17px) calc(100% - 12px),5px calc(100% - 12px),-6px calc(100% - 23px),-6px -1px,5px -12px,-80px -80px)}
+.conv #steward-talk-choices,.conv #recruit-talk-choices,.conv #tavern-talk-choices,.conv #sheet-talk-choices,.conv .conv-actions{position:relative;z-index:0;padding:11px 7.5px 4px}
+.conv #steward-talk-choices::before,.conv #steward-talk-choices::after,.conv #recruit-talk-choices::before,.conv #recruit-talk-choices::after,.conv #tavern-talk-choices::before,.conv #tavern-talk-choices::after,.conv #sheet-talk-choices::before,.conv .conv-actions::before,.conv #sheet-talk-choices::after,.conv .conv-actions::after{content:"";position:absolute;inset:0;pointer-events:none}
+.conv #steward-talk-choices::before,.conv #recruit-talk-choices::before,.conv #tavern-talk-choices::before,.conv #sheet-talk-choices::before,.conv .conv-actions::before{z-index:-1;background:rgba(12,6,2,.4);box-shadow:inset 12px 12px 30px -10px rgba(255,228,168,.2),inset -12px -12px 30px -10px rgba(0,0,0,.42);clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
+.conv #steward-talk-choices::after,.conv #recruit-talk-choices::after,.conv #tavern-talk-choices::after,.conv #sheet-talk-choices::after,.conv .conv-actions::after{z-index:-2;background:linear-gradient(135deg,transparent 11px,#000 0) top left,linear-gradient(225deg,transparent 11px,#000 0) top right,linear-gradient(315deg,transparent 11px,#000 0) bottom right,linear-gradient(45deg,transparent 11px,#000 0) bottom left;background-size:51% 51%;background-repeat:no-repeat;opacity:.62;filter:blur(15px);transform:translate(6px,12px);clip-path:polygon(evenodd,-80px -80px,calc(100% + 80px) -80px,calc(100% + 80px) calc(100% + 80px),-80px calc(100% + 80px),-80px -80px,5px -12px,calc(100% - 17px) -12px,calc(100% - 6px) -1px,calc(100% - 6px) calc(100% - 23px),calc(100% - 17px) calc(100% - 12px),5px calc(100% - 12px),-6px calc(100% - 23px),-6px -1px,5px -12px,-80px -80px)}
 .conv .talk-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:64px;grid-auto-flow:row;gap:19px 12px;padding:16px 6px 12px}
 .conv .talk-options li{display:flex;min-width:0}
 .conv .talk-options button{position:relative;isolation:isolate;flex:1;display:flex;align-items:center;justify-content:center;min-width:0;height:100%;padding:2px 30px 4px;border:0;border-radius:0;background:transparent;color:#f0d395;font:700 18px/1.12 "EB Garamond",Georgia,serif;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.85);transition:color .12s,transform .12s}
@@ -1798,11 +1780,14 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .offer-step:focus-visible{outline:none}
 .offer-step:not(:disabled):active{transform:translateY(2px);filter:drop-shadow(1px 1px 2px rgba(30,16,4,.55))}
 .offer-step:disabled{filter:saturate(.5) brightness(.6) drop-shadow(1px 3px 3px rgba(30,16,4,.55));cursor:default}
-.offer-field{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:5px;width:112px;height:48px;padding:0 12px;box-sizing:border-box;filter:drop-shadow(1px 3px 3px rgba(30,16,4,.5));cursor:text}
+.offer-field{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:5px;width:146px;height:48px;padding:0 12px;box-sizing:border-box;filter:drop-shadow(1px 3px 3px rgba(30,16,4,.5));cursor:text}
 .offer-field::before{content:"";position:absolute;inset:0;z-index:-1;background:url("assets/creation/velours-brun.webp") center/cover;box-shadow:inset 3px 4px 10px rgba(0,0,0,.6);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
 .offer-field::after{content:"";position:absolute;inset:0;z-index:1;box-sizing:border-box;border-style:solid;border-width:10px;border-image:url("assets/creation/cadre-or.webp") 45 / 10px stretch;pointer-events:none}
 .offer-field img{flex:none;width:20px;height:auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
-.offer-field input{width:3.2ch;min-width:0;padding:0;border:0;background:transparent;color:#f0d395;font:700 22px/1 "EB Garamond",Georgia,serif;text-align:right;text-shadow:0 1px 2px rgba(0,0,0,.85);-moz-appearance:textfield;appearance:textfield}
+.offer-field input{width:5.6ch;min-width:0;padding:0;border:0;background:transparent;color:#f0d395;font:700 22px/1 "EB Garamond",Georgia,serif;text-align:right;text-shadow:0 1px 2px rgba(0,0,0,.85);-moz-appearance:textfield;appearance:textfield;font-variant-numeric:tabular-nums}
+.camp-quantity{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.camp-quantity>label{color:#eadcbc;font:600 18px/1.1 "EB Garamond",Georgia,serif}
+.talk-offer .camp-quantity{display:grid;gap:6px}
 .offer-field input::-webkit-inner-spin-button,.offer-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .offer-field input:focus{outline:none}
 .offer-field:focus-within{filter:drop-shadow(0 0 5px rgba(240,211,149,.45)) drop-shadow(1px 3px 3px rgba(30,16,4,.5))}
@@ -1833,7 +1818,7 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .talk-offer{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:8px 22px 18px}
 .talk-offer label{display:grid;gap:4px;color:#bb9a6e;font:700 11px Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
 .talk-offer label span{display:flex;align-items:center;gap:6px;color:#eadcbc;font:15px Georgia,serif;letter-spacing:0;text-transform:none}
-.talk-offer input{width:96px;padding:7px 8px;border:1px solid #9a7a4f;border-radius:8px;background:#15100c;color:#ffe1ac;font:700 16px Georgia,serif}
+
 .talk-offer-btn,.talk-offer-back{padding:9px 14px;border:1px solid #c9a461;border-radius:9px;font:700 14px Georgia,serif;cursor:pointer}
 .talk-offer-btn{background:linear-gradient(180deg,#64492e,#3b2a1b);color:#ffe1ac}
 .talk-offer-back{border-color:#7a5c3c;background:transparent;color:#cdb38c}
@@ -2370,7 +2355,9 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .dorm-info{display:inline-grid;place-items:center;width:17px;height:17px;border:1.5px solid var(--encre-2);border-radius:50%;font:italic 700 12px/1 Georgia,serif;color:var(--encre-2);cursor:help}
 .dorm-cost,.dorm-days{display:inline-flex;align-items:center;gap:5px;font:600 17px/1 var(--police-texte);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .dorm-cost img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(60,40,20,.45))}
-.dorm-cost.is-short{color:var(--bordeaux)}
+/* Un prix insuffisant reste lisible sur le cuir comme sur le parchemin. */
+.camp-amount.is-short,.merchant-price.is-short{color:#ff9284;font-weight:700}
+.dorm-cost.is-short,.magic-sheet .camp-amount.is-short,.canteen-level .camp-amount.is-short{color:var(--bordeaux)}
 /* L'or, le bois et la pierre d'un chantier (Idan, 2026-12-24), d'un bloc ; la case des esclaves au-dessus des chantiers. */
 .dorm-costs{display:inline-flex;align-items:center;gap:10px}
 .build-slaves{position:relative;display:flex;align-items:center;gap:10px;justify-self:start;font:600 18px/1.2 var(--police-texte,inherit);color:var(--encre,inherit);cursor:pointer;user-select:none}
@@ -2508,9 +2495,8 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .sheet-stat--points-de-vie .sheet-stat-icon{color:#e35c63}
 .sheet-stat-name{position:relative;flex:1;min-width:0;color:#eadcbc;font-size:14px;cursor:help;outline:none}
 .sheet-stat-value{position:relative;color:#ffe1ac;font:700 18px Georgia,serif;font-variant-numeric:tabular-nums;cursor:pointer;outline:none;border-bottom:1px dotted #b08a5766}
-.sheet-stat-tip,.sheet-stat-pop{display:none;position:absolute;z-index:20;bottom:calc(100% + 8px);padding:10px 12px;border:1px solid #a9814f;border-radius:10px;background:#15100c;box-shadow:0 12px 30px #000b;font:13px/1.4 system-ui,sans-serif;color:#eadcbc;text-align:left;cursor:default}
-.sheet-stat-tip{left:-34px;width:270px}
-.sheet-stat-tip strong{display:block;color:#ffe1ac;font:700 14px Georgia,serif;margin-bottom:3px}
+.sheet-stat-pop{display:none;position:absolute;z-index:20;bottom:calc(100% + 8px);padding:10px 12px;border:1px solid #a9814f;border-radius:10px;background:#15100c;box-shadow:0 12px 30px #000b;font:13px/1.4 system-ui,sans-serif;color:#eadcbc;text-align:left;cursor:default}
+.sheet-stat-tip{position:absolute;z-index:20;bottom:calc(100% + 8px);left:-34px;width:270px}
 .sheet-stat-tip span{display:block;color:#cdb38c;margin-bottom:4px}
 .sheet-stat-tip em{display:block;font-style:normal}
 .sheet-stat-pop{right:-12px;width:290px}
@@ -2798,9 +2784,14 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .mutiny-face .avatar-frame{width:34px;height:34px;margin:0;border:2px solid #2e231c;border-radius:50%}
 /* L'usurier (Idan, 2026-11-11 ; usurer-ui.js) : le montant, le jour, ce qu'il faudra rendre. */
 .usurer-form{display:grid;gap:12px;padding:6px 22px 4px}
-.usurer-form label{display:grid;grid-template-columns:190px minmax(0,1fr) auto;align-items:center;gap:12px;color:#eadcbc;font:15px Georgia,serif}
-.usurer-form input[type=number]{grid-column:2/span 2;padding:6px 10px;border:1px solid #9a7a4f;border-radius:8px;background:#15100c;color:#ffe1ac;font:16px Georgia,serif}
-.usurer-form input[type=range]{width:100%;accent-color:#c9a461;cursor:pointer}
+.usurer-form .camp-quantity,.usurer-term{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,1.35fr) auto;align-items:center;gap:10px}
+.usurer-form .camp-quantity>.offer-stepper{grid-column:2/-1}
+.usurer-term label{color:#eadcbc;font:600 18px/1.1 "EB Garamond",Georgia,serif}
+.usurer-term .qm-slider{gap:8px;min-width:0}
+.usurer-term .qm-slider input{padding:0;min-width:0}
+.usurer-term .qm-slider button{flex:none}
+
+
 .usurer-form output{min-width:28px;color:#ffe1ac;text-align:right;font-variant-numeric:tabular-nums}
 .usurer-total{margin:0;color:#f0d395;font:italic 16px Georgia,serif}
 /* Garde du corps (Idan, 2026-10-25) : l'offre au tableau de la Taverne, la fenêtre du retour. */
@@ -3300,11 +3291,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
    tags ») : comme sur la fiche complète, sombre au filet d'or, son nom puis sa note de l'atelier ; pour un candidat, d'où on
    le tient, en petit ; sous la plaque, calée sur le bord de la fiche dans les colonnes du bord. */
 .hc-tag.has-bulle{cursor:help}
-.hc-tag-bulle{display:none;position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);z-index:6;width:max-content;max-width:340px;
-  padding:9px 12px;border:1px solid #b38c48;border-radius:5px;background:#2c1f14;box-shadow:0 5px 12px rgba(0,0,0,.5);
-  font:500 17px/1.18 var(--police-texte);color:#efe1c2;text-align:center;white-space:normal;-webkit-text-stroke:0}
-.hc-tag-bulle b{display:block;margin-bottom:3px;font:700 21px/1.15 var(--police-texte);color:#f0d395}
-.hc-tag-bulle small{display:block;margin-top:6px;border-top:1px solid #b38c4866;padding-top:5px;font:italic 500 17px/1.15 var(--police-texte);color:#f6d797}
+.hc-tag-bulle{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);z-index:6;width:max-content}
 .hc-tag.bulle-g>.hc-tag-bulle{left:0;transform:none}
 .hc-tag.bulle-d>.hc-tag-bulle{left:auto;right:0;transform:none}
 .hc-tag.has-bulle:hover>.hc-tag-bulle{display:block}
@@ -3516,7 +3503,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .village-stock b{color:#eadcbc}
 .village-trade{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .village-trade label{display:flex;align-items:center;gap:6px;color:#cdb38c}
-.village-trade input{width:64px;padding:4px 6px;border:1px solid #9a7a4f;border-radius:8px;background:#15100c;color:#eadcbc;font:inherit}
+
 .village-opinion{margin:0;padding:8px 12px;border-left:3px solid #b58a45;color:#eadcbc;font:italic 16px/1.4 Georgia,serif}
 .merchant-portrait{display:grid;place-items:center;width:88px;height:88px;flex:none;overflow:hidden;border:2px solid #b58a45;border-radius:14px;background:radial-gradient(circle at 50% 35%,#4a3424,#15100c);box-shadow:0 6px 18px #0009}
 .merchant-portrait img{width:100%;height:100%;object-fit:cover}
@@ -3666,7 +3653,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .cellar-odds{font:normal 20px Georgia,serif;color:#f0d395}
 .cellar-bet{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px}
 .cellar-bet label{display:flex;align-items:center;gap:8px;color:#c2b29e;font-size:14px}
-.cellar-bet input{width:110px}
+
 .cellar-error{min-height:18px;margin:4px 0 0;color:#e98a6f;font-size:13px}
 .cellar-result{margin:0 0 8px;color:#f4e5c7;font-size:15px}
 @media (max-width:640px){.cellar-fighters{grid-template-columns:1fr}.cellar-versus{justify-self:center}}
@@ -3781,3 +3768,27 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 #character-dialog:has([data-bloc="e-tiroir"]) .item-card-art img{filter:drop-shadow(1px 3px 4px #160903)}
 #character-dialog:has([data-bloc="e-tiroir"]) .item-card-row dt{color:#f3dec2}
 
+
+/* Conversations autonomes et confirmations. Même cadre, parchemin et choix
+   que les conversations sur fiche. Le journal peut défiler sous le titre. */
+dialog.camp-conversation{width:min(876px,calc(96 * var(--vw)));max-width:none;max-height:none;overflow:visible;
+  background:none;border:0;box-shadow:none;padding:0}
+dialog.camp-conversation::backdrop{background:#080502a8;backdrop-filter:blur(4px)}
+.camp-conversation>.conv{padding-top:111px;display:flex;flex-direction:column;isolation:isolate;height:min(854px,calc(85 * var(--vh)))}
+.camp-conversation .talk-head{padding:0 100px 4px;justify-content:center;text-align:center;border:0;background:none}
+.camp-conversation .talk-head h2{color:#f0d395;font:700 26px/1.12 "EB Garamond",Georgia,serif}
+.camp-conversation .talk-head .eyebrow,.camp-conversation .talk-face{display:none}
+.camp-conversation .talk-later{top:48px;right:60px;z-index:5}
+/* Les choix et le formulaire gardent leur hauteur ; seul le journal défile, avec son ascenseur du jeu (pas de barre du
+   navigateur, et pas de zone de défilement qui prendrait le focus à l'ouverture). */
+.camp-conversation .conv-actions{flex:none}
+.camp-conversation .conv-actions:has(.talk-options:only-child:empty){display:none}
+.camp-conversation .talk-options:has(>li:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.camp-conversation .talk-options:has(>li:only-child){grid-template-columns:minmax(0,360px);justify-content:center}
+.camp-conversation .talk-options{grid-auto-rows:minmax(64px,auto)}
+.camp-conversation .talk-choice{overflow-wrap:anywhere}
+.camp-conversation .talk-say-body{font-style:normal}
+#game-confirm>.conv{padding-top:80px;height:min(460px,calc(85 * var(--vh)))}
+#game-confirm .talk-log{align-content:center}
+#game-confirm .talk-note{font-size:24px;line-height:1.28;overflow-wrap:anywhere}
+.merc-mini-name{font-family:var(--police-texte,"EB Garamond",Georgia,serif);font-weight:700;overflow-wrap:anywhere}

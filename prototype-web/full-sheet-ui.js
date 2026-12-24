@@ -957,6 +957,13 @@ function ficheBaseCss(){
 --police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;${img};--img-parchemin:url("assets/creation/parchemin.webp");
 font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 .carte *,.carte *::before,.carte *::after{box-sizing:border-box}
+/* Fiche Magie uniquement. Pointes du dortoir, remplissage bleu du mana.
+   Une pointe proportionnelle évite de croiser les bords aux faibles valeurs. */
+.carte .barre--mana,.carte .barre--mana i{
+  --pointe:min(9px,50%);clip-path:polygon(var(--pointe) 0,calc(100% - var(--pointe)) 0,100% 50%,calc(100% - var(--pointe)) 100%,var(--pointe) 100%,0 50%)}
+.carte .barre--mana{position:relative;border:0;border-radius:0;padding:2px;background:linear-gradient(#b58a45,#7a5c3c 55%,#a9814f)}
+.carte .barre--mana::before{content:"";position:absolute;inset:2px;clip-path:inherit;background:#1a1109}
+.carte .barre--mana i{position:relative;max-width:100%}
 .onglet,.bouton:not(.bouton--off){cursor:pointer}
 .rename-input{width:100%;font:700 80px/1.05 var(--police-texte);color:#2c1b10;background:#eadcbc;border:3px solid #a9814f;border-radius:10px;padding:2px 20px;text-align:center}
 .raccourci{white-space:nowrap;overflow:hidden}.raccourci>.court,.raccourci.court>.long{display:none}.raccourci.court>.court{display:inline}
@@ -1557,6 +1564,15 @@ function ficheAjusteLibelles(zone){
 }
 
 // Le Mémorial utilise aussi les pages du livre, sans les contrôles de la fiche en cours.
+// Les blocs de la fiche ont chacun leur Shadow DOM et une toile au double
+// de la résolution du jeu. Garder les ancrages, les grilles et le portail.
+// .autres désigne aussi des courbes SVG, sans rapport avec les infobulles.
+const FICHE_TIP_CSS=`
+.carte :is(.t-bulle,.autres,.e-autres,.ec-bulle,.top3,.o-survol):not(svg *){
+  background:#2c1f14;border:2px solid #b38c48;border-radius:10px;box-shadow:0 10px 24px #0008;
+  color:#efe1c2;font:500 34px/1.18 var(--police-texte);text-align:left;overflow-wrap:anywhere}
+.carte .t-bulle b,.carte .ec-bulle b{font:700 42px/1.15 var(--police-texte);color:#f0d395}
+.carte .e-autres strong,.carte .autres .rang,.carte .t-bulle small{text-align:left}`;
 function fichePeindreBloc(host,b,vue){
   const data=ficheData(),r=data.rendus[b.id];
   if(!r||!String(r.html||"").trim()) return;
@@ -1565,7 +1581,7 @@ function fichePeindreBloc(host,b,vue){
   try{ html=ficheNettoie(Mustache.render(String(r.html),v)); }catch(error){ console.warn("Fiche complète, bloc "+b.id+" :",error); return; }
   const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
   const root=host.attachShadow({mode:"open"});
-  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
+  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}\n${FICHE_TIP_CSS}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
   return root;
 }
 

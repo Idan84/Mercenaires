@@ -165,17 +165,18 @@ const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").re
 const fill=(text,vars,female)=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,f)=>female?f:m);
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue",
-  js+"\nreturn {renderSchoolDirectorPanel,campPostLabel};")(
+  js+"\nreturn {renderSchoolDirectorPanel,campPostLabel,schoolPostCandidates,postSkillValue};")(
   {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill,firstName:m=>m.name});
 // Le panneau de chaque maître, sur la page de son bâtiment (le panneau est donné).
 const PANELS={doctore:"doctore-panel",veteran:"veteran-panel",bladeMaster:"blade-master-panel",alchemist:"alchemist-panel",pleasureMaster:"pleasure-master-panel",trainer:"trainer-panel"};
 const renderMasterPanels=()=>{ for(const [post,id] of Object.entries(PANELS)) ui.renderSchoolDirectorPanel(post,$(id)); };
 renderMasterPanels();
-assert.match(elements["doctore-panel"].innerHTML,/<summary class="talk-offer-btn" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un Doctore<\/summary>/);
-const order=[...elements["doctore-panel"].innerHTML.matchAll(/title="Résistance physique (\d+)">[\s\S]*?<small>\1<\/small>/g)].map(m=>Number(m[1]));
+// Nommer (Chatty, 2026-12-24) : un bouton capitaine ouvre le registre du dispensaire (camp-buildings-ui.js, openPostPicker).
+assert.match(elements["doctore-panel"].innerHTML,/<button type="button" class="cap-btn" data-post-picker="doctore" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un Doctore<\/button>/);
+const doctorePicks=ui.schoolPostCandidates(state,"doctore");
+const order=doctorePicks.map(m=>ui.postSkillValue("doctore",m));
 assert.ok(order.length>=1&&order.join()===[...order].sort((a,b)=>b-a).join(),"les plus résistants d'abord");
-assert.match(elements["doctore-panel"].innerHTML,/class="steward-pick" data-post="doctore" data-director-offer="/);
-for(const id of [captain.id,survivor.id,fencer.id]) assert.doesNotMatch(elements["doctore-panel"].innerHTML,new RegExp(`data-director-offer="${id}"`));
+for(const id of [captain.id,survivor.id,fencer.id]) assert.ok(!doctorePicks.some(m=>m.id===id));
 assert.match(elements["veteran-panel"].innerHTML,/<small>Le Vétéran<\/small><strong>/);
 assert.match(elements["veteran-panel"].innerHTML,/title="Boucliers \d+ · /);
 assert.match(elements["veteran-panel"].innerHTML,/data-post="veteran" data-director-recall>Lui retirer le poste<\/button>/);

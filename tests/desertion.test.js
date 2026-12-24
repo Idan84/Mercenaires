@@ -227,7 +227,7 @@ assert.match(desertionUi,/ficheSceneFin\("desertion",t\.mercenary,t\.lines,!t\.e
 assert.doesNotMatch(desertionUi,/addEventListener\("cancel"/,"Échap : discussions-ui.js");
 assert.match(desertionUi,/pending\(game\.campaign\)\.find\(e=>!later\("desertion:"\+e\.id\)\)/,"pas rouverte toute seule une fois remise à plus tard");
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<dialog id="desertion-dialog" class="talk-dialog talk-dialog--recruit"/);
+assert.match(index,/<dialog id="desertion-dialog" class="talk-dialog camp-conversation"/);
 assert.ok(index.indexOf('<script src="/core/desertion.js">')>index.indexOf('<script src="/core/persuasion.js">')
   &&index.indexOf('<script src="/core/desertion.js">')<index.indexOf('<script src="/core/campaign.js">'));
 assert.match(index,/<script src="desertion-ui\.js"><\/script>/);

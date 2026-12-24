@@ -91,6 +91,10 @@ const expected=[
 // Les trois calques des gouttes d'ascendance (Idan, 2026-11-15) : le halo animé, la goutte rubis, la goutte sombre.
 const {PICTO_GOUTTE}=require("../prototype-web/picto-ui.js");
 expected.push(...Object.values(PICTO_GOUTTE));
+// Le Bâton (Idan, 2026-12-24) : une compétence martiale enseignée à l'École de magie, sans école de sorts ; son picto à
+// part, celui de la salle du Bâton (magic-school-ui.js).
+expected.push("assets/pictos/batons.webp");
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","magic-school-ui.js"),"utf8"),/:"batons";/);
 const dir=path.join(ROOT,"prototype-web","assets","pictos");
 for(const p of expected) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",p)),"picto manquant : "+p);
 const files=fs.readdirSync(dir).map(f=>"assets/pictos/"+f).sort();

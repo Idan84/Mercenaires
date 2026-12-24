@@ -3779,7 +3779,9 @@ dialog.camp-conversation::backdrop{background:#080502a8;backdrop-filter:blur(4px
 .camp-conversation .talk-head h2{color:#f0d395;font:700 26px/1.12 "EB Garamond",Georgia,serif}
 .camp-conversation .talk-head .eyebrow,.camp-conversation .talk-face{display:none}
 .camp-conversation .talk-later{top:48px;right:60px;z-index:5}
-.camp-conversation .conv-actions{max-height:42%;overflow-y:auto;scrollbar-color:#b98b44 #382311}
+/* Les choix et le formulaire gardent leur hauteur ; seul le journal défile, avec son ascenseur du jeu (pas de barre du
+   navigateur, et pas de zone de défilement qui prendrait le focus à l'ouverture). */
+.camp-conversation .conv-actions{flex:none}
 .camp-conversation .conv-actions:has(.talk-options:only-child:empty){display:none}
 .camp-conversation .talk-options:has(>li:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .camp-conversation .talk-options:has(>li:only-child){grid-template-columns:minmax(0,360px);justify-content:center}

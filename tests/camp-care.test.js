@@ -165,10 +165,11 @@ game.campaign.company.gold=100;
 ui.renderCampBuildings();
 assert.match(company(),/Dispensaire<\/strong><span>Niveau 2 · blessures −20 %<\/span>/);
 assert.match(company(),/Bains chauds<\/strong><span>Niveau 3 · fatigue −3 jours, mana \+15 % par jour<\/span>/);
-assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\/button>\s*<span class="building-cost">1 230 PO · 170 bois · 320 pierre · 8 jours · pas assez d’or<\/span>/);
+assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\/button>\s*<span class="building-cost"><span class="camp-amount is-short">1 230<\/span> PO · 170 bois · 320 pierre · 8 jours<\/span>/,
+  "ce qui manque, en rouge (Chatty, 2026-12-24 : plus de « pas assez d’or »)");
 game.campaign.company.gold=10000;game.campaign.company.stone=300;
 ui.renderCampBuildings();
-assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\/button>\s*<span class="building-cost">1 230 PO · 170 bois · 320 pierre · 8 jours · pas assez de pierre<\/span>/);
+assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\/button>\s*<span class="building-cost">1 230 PO · 170 bois · <span class="camp-amount is-short">320<\/span> pierre · 8 jours<\/span>/);
 ui.logCampBuildings([{kind:"building",code:"baths",name:"Bains chauds",level:3}]);
 assert.deepEqual(log.at(-1),{message:"Bains chauds : niveau 3 terminé (fatigue −3 jours, mana +15 % par jour).",kind:"turn"});
 const news=fs.readFileSync(path.join(ROOT,"prototype-web","day-news-ui.js"),"utf8");

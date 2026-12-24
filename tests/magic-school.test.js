@@ -138,7 +138,7 @@ ui.renderCampBuildings();
 // Construction (Idan, 2026-12-23) : les bâtiments seulement ; ses salles se construisent sur la page de l'École.
 assert.doesNotMatch(elements["camp-buildings"].innerHTML,/Salle de la Foudre|build-card--magic_room/,"pas de salle dans Construction");
 ui.chooseConstructionTab("owned");
-assert.match(elements["camp-buildings"].innerHTML,/<article class="build-card build-card--owned build-card--magic_school">[\s\S]*?<h4>École de magie <small>niveau 2<\/small><\/h4>\s*<p class="build-card-text">Niveau suivant : 2 560 PO · 680 bois · 340 pierre · 6 jours · pas assez de bois<\/p>\s*<div class="building-action"><button type="button" class="primary" data-open-building="magic_school">Y aller<\/button>/,"Mes bâtiments : son niveau suivant, et sa page");
+assert.match(elements["camp-buildings"].innerHTML,/<article class="build-card build-card--owned build-card--magic_school">[\s\S]*?<h4>École de magie <small>niveau 2<\/small><\/h4>\s*<p class="build-card-text">Niveau suivant : 2 560 PO · <span class="camp-amount is-short">680<\/span> bois · 340 pierre · 6 jours<\/p>\s*<div class="building-action"><button type="button" class="primary" data-open-building="magic_school">Y aller<\/button>/,"Mes bâtiments : son niveau suivant, et sa page");
 assert.doesNotMatch(elements["camp-buildings"].innerHTML,/data-camp-build=/,"on l'améliore sur sa page");
 ui.chooseConstructionTab("build");
 assert.match(company(),/École de magie<\/strong><span>Niveau 2 · <span class="building-places" title="Personne aujourd’hui">0\/2 places<\/span><\/span>/);

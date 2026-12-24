@@ -84,7 +84,9 @@ for(const kind of ["desertion","mutiny","usurer","salary"]){
 assert.deepEqual(api.TALK_DIALOGS,["desertion-dialog","mutiny-dialog","usurer-dialog","salary-dialog"]);
 assert.match(js,/addEventListener\("cancel",event=>\{\n      event\.preventDefault\(\);\n      laterTalk\(id\.replace\("-dialog",""\)\);/);
 assert.match(css,/\.talk-later\{position:absolute;top:12px;right:14px;/);
-assert.match(css,/\.camp-conversation \.conv-actions\{max-height:42%;overflow-y:auto;/,"les choix défilent toujours");
+// Les choix restent entiers et seul le journal défile (pas de barre du navigateur, Idan : « pas de scroll du navigateur »).
+assert.match(css,/\.camp-conversation \.conv-actions\{flex:none\}/,"les choix ne défilent pas");
+assert.doesNotMatch(css,/\.camp-conversation \.conv-actions\{[^}]*overflow-y:auto/);
 assert.ok(html.indexOf('<script src="discussions-ui.js">')>html.indexOf('<script src="usurer-ui.js">')
   &&html.indexOf('<script src="discussions-ui.js">')<html.indexOf('<script src="screen-ui.js">'));
 // Les scènes du matin ne rouvrent pas celles remises à plus tard.

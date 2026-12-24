@@ -80,7 +80,7 @@ assert.match(campaign,/oldSteward:\{since:1,retiredDay:null\}/);
 // rester encore longtemps ? » ; ses adieux quand un mercenaire accepte.
 const ui=read("prototype-web/steward-ui.js"),html=read("prototype-web/index.html");
 assert.ok(html.indexOf('src="/core/old-steward.js"')>0&&html.indexOf('src="/core/old-steward.js"')<html.indexOf('src="/core/steward.js"'));
-assert.match(ui,/if\(steward&&isOldSteward\(steward\)\)[\s\S]{0,700}\$\{appoint\(picks\(\)\)\}/,"sa carte, et de quoi le remplacer");
+assert.match(ui,/if\(steward&&isOldSteward\(steward\)\)[\s\S]{0,700}\$\{appoint\(\)\}/,"sa carte, et de quoi le remplacer");
 assert.match(ui,/variantPhrase\(old\.greetings[\s\S]{0,120}variantPhrase\(old\.endings/,"sa retraite en fin de phrase");
 assert.match(ui,/old\?\["evaluate","stay","leave"\]/);
 assert.match(ui,/result\.oldRetired\?oldStewardFarewell\(m\):""/);

@@ -1001,7 +1001,7 @@ const styles=read("prototype-web/styles.css");
 assert.match(styles,/#character-dialog\.fc-discute \.fc-scene\{transform:translate\(calc\(-50% - 414px\),-50%\) scale\(\.5\)\}/);
 assert.match(styles,/\.sheet-talk>\.recruit-talk-box\{pointer-events:auto;transform:translateY\(-1100px\)/,"elle descend d'en haut");
 assert.match(styles,/#character-dialog:not\(\.fc-on\) \.sheet-talk/);
-assert.match(styles,/\.conv #recruit-talk-choices,\.conv #tavern-talk-choices,\.conv #sheet-talk-choices\{position:relative/,"les questions comme au recrutement");
+assert.match(styles,/\.conv #recruit-talk-choices,\.conv #tavern-talk-choices,\.conv #sheet-talk-choices,\.conv \.conv-actions\{position:relative/,"les questions comme au recrutement");
 // La colonne du centre (1153 à 2735 sur la toile, à moitié à l'écran) finit sous la bulle (à 930 px), qui la mord de 24 px.
 assert.equal(Math.round((G.zones.contenu.x+G.zones.contenu.w)/2-930-24),414);
 assert.match(ui,/if\(!bouton\.classList\.contains\("bouton--off"\)\) ficheDiscuter\(game\.sheetCharacter\);/);
@@ -1083,8 +1083,9 @@ for(const [cle,appel] of [["dette","repayDebt(c.id)"],["cachot","jailMember(c.id
   assert.ok(ui.includes(`if(cle==="${cle}") return ficheAction(c,()=>${appel});`),cle);
 assert.match(ui,/for\(const e of game\.tavernLog\|\|\[\]\)\{ if\(e===avant\) break; notes\.push\(e\.message\); \}/,"le journal de l'action, dans la bulle");
 // Arrêter un apprentissage : la question dans la bulle (plus de fenêtre du navigateur), puis {Le|La} faire sortir.
-assert.match(read("prototype-web/spell-study-ui.js"),/if\(!planned&&!confirme&&typeof confirm==="function"&&!confirm\(spellStudyStopQuestion\(study,m\)\)\) return;/);
-assert.match(read("prototype-web/armor-study-ui.js"),/if\(!planned&&!confirme&&typeof confirm==="function"&&!confirm\(aptitudeStopQuestion\(study,m,course\)\)\) return;/);
+// Hors de la fiche, la confirmation du jeu (camp-dialog-ui.js, confirmGameAction ; Idan et Chatty, 2026-12-24).
+assert.match(read("prototype-web/spell-study-ui.js"),/if\(!planned&&!confirme\)\{\s*confirmGameAction\(spellStudyStopQuestion\(study,m\),"Faire sortir",\(\)=>stopSpellStudy\(studyId,\{confirme:true\}\)\);\s*return;/);
+assert.match(read("prototype-web/armor-study-ui.js"),/if\(!planned&&!confirme\)\{\s*confirmGameAction\(aptitudeStopQuestion\(study,m,course\),"Faire sortir",\(\)=>stopArmorStudy\(studyId,course,\{confirme:true\}\)\);\s*return;/);
 // Les échanges : toutes les réponses de la fenêtre des échanges tombent dans la bulle de sa fiche (sinon, la fenêtre).
 for(const f of ["armor-study-ui","deal-ui","lumber-ui","medic-ui","school-director-ui","spell-study-ui","steward-ui"])
   assert.match(read(`prototype-web/${f}.js`),/if\(!\(typeof ficheEchange==="function"&&ficheEchange\(m\)\)\) \$\("deal-talk-dialog"\)\.showModal\(\);/,f);

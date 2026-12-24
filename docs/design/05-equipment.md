@@ -108,7 +108,8 @@ tous les objets, proche des matérias de Final Fantasy VII.
 
 ### Valeur d’un objet (Idan, 2026-10-24)
 
-**Valeur cachée en PO = prix de base × tier × qualité**, arrondie ; elle sert aux marchands (prix : doc 18).
+**Valeur cachée en PO = prix de base × tier × qualité × 1,2 par emplacement de gemme**, arrondie ; elle sert aux
+marchands (prix : doc 18).
 
 - **Prix de base** (T1, Correcte ; colonne `prix_base`) :
   - armes : 40 + 10 × dégât maximal, × 1,5 pour les armes à feu, arrondi à 5 (Dague 80, Épée longue 120, Épée à deux
@@ -118,9 +119,28 @@ tous les objets, proche des matérias de Final Fantasy VII.
   - bottes, ceintures, capes, gants, culottes, casques et chapeaux 100 ; amulettes et bagues 150.
 - **Tier** : T1 × 1, T2 × 3, T3 × 8, T4 × 25.
 - **Qualité** : Usée × 0,6, Correcte × 1, De bonne facture × 1,5, De luxe × 2,5.
+- **Emplacements de gemme** : × 1,2 chacun, multipliés (3 emplacements : × 1,728) ; ci-dessous, « Gemmes magiques ».
 
 Épée longue : T1 Usée 72 PO, T2 Correcte 360, T3 De bonne facture 1 440, T4 De luxe 7 500. Sans prix de base, pas de
 valeur.
+
+### Gemmes magiques : les emplacements (Idan, 2026-12-24)
+
+« Gemmes magiques. (Système proche de FF7). Aléatoire à la création d’un équipement. » D’abord les emplacements :
+
+- **Nombre = tier de l’objet ; une fois sur deux, ± 1D3** (pile ou face pour le signe ; « 1 fois sur 2 »), **jamais
+  moins de 0** (« 0 possible »). Un T2 : 2 emplacements la moitié du temps, sinon de 0 à 5.
+- **Tous les objets à tier** : armes et boucliers, armures, casques, accessoires (bagues, amulettes, capes, gants,
+  bottes, ceinturons, culottes). Ni potions, ni manuels, ni montures.
+- **Liés deux à deux** : le 1er avec le 2e, le 3e avec le 4e ; un nombre impair laisse le dernier seul.
+- **Valeur** : × 1,2 par emplacement, multiplié (« Se multiplie »).
+- Tirés à la création de l’objet (recrues, coffres, marchands, stock de départ) ; un objet créé puis mis à un autre tier
+  (coffre, marchand) les tire pour ce tier.
+- **Sur la carte de l’objet** : de petites cases vides, les paires reliées par une barrette (Idan : « faut aussi faire
+  des petites cases vides sur la fiche de l'equipement »).
+- Les gemmes elles-mêmes : à venir.
+- Constantes `gems.slots.*` (`formula-constants.json`) ; code : `gems.js`, `mercenary-generator.js`, `item-value.js`,
+  `item-card.js`.
 
 ### Carte d’objet (Idan, 2026-10-24)
 

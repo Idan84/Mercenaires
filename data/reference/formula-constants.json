@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 536,
+  "row_count": 540,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3656,6 +3656,38 @@
       "description": "Une fois décidé (le d100), il vient voir le capitaine au bout d'1D(ce nombre) jours (Idan, 2026-12-24 : « on rajoute un D20 ensuite qui donne un nombre de jour entre le moment ou il constate qu'il est sous payé et sa venue vers le capitaine. Ca permettra d'étaler... »). Absent ce jour-là (mission, cachot) : le premier matin où il est au camp.",
       "formule": "Renégociation salariale",
       "valeur": 20,
+      "version": "V1"
+    },
+    {
+      "nom": "Gemmes — chance de variation des emplacements",
+      "code": "gems.slots.variation_chance",
+      "description": "Le nombre d'emplacements de gemme d'un objet est son tier ; une fois sur deux (ce pourcentage), on y ajoute ou on en retire 1D3, à pile ou face (Idan, 2026-12-24 : « Nombre d'emplacement = Tier de l’objet + 50% de +ou- 1D3 » ; « 1 fois sur 2 »).",
+      "formule": "Gemmes magiques",
+      "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Gemmes — dé de variation des emplacements",
+      "code": "gems.slots.variation_dice",
+      "description": "Le dé ajouté ou retiré au tier : 1D(ce nombre) (Idan, 2026-12-24).",
+      "formule": "Gemmes magiques",
+      "valeur": 3,
+      "version": "V1"
+    },
+    {
+      "nom": "Gemmes — minimum d'emplacements",
+      "code": "gems.slots.min",
+      "description": "Jamais moins d'emplacements que ce nombre (Idan, 2026-12-24 : « 0 possible »).",
+      "formule": "Gemmes magiques",
+      "valeur": 0,
+      "version": "V1"
+    },
+    {
+      "nom": "Gemmes — valeur par emplacement",
+      "code": "gems.slots.value_factor",
+      "description": "Chaque emplacement multiplie la valeur de l'objet par ce nombre (Idan, 2026-12-24 : « Chaque emplacement augmente la valeur de l’objet de 20% » ; « Se multiplie »).",
+      "formule": "Gemmes magiques",
+      "valeur": 1.2,
       "version": "V1"
     },
     {

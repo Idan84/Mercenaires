@@ -83,7 +83,9 @@ function stockDetail(id){
       <button class="qm-button qm-red" data-qm-sale="${esc(item.id)}">${sell?"Remettre en réserve":"À vendre"}</button>
     </div>`;
   const content=panel.querySelector(".qm-data");
-  content.querySelector(".item-card-names")?.append(content.querySelector(".qm-value"));
+  // La qualité et le prix sous le sous-titre ; les emplacements de gemme en dernier.
+  const names=content.querySelector(".item-card-names");
+  names?.insertBefore(content.querySelector(".qm-value"),names.querySelector(".item-card-gems"));
   if(content.clientHeight&&content.scrollHeight>content.clientHeight){
     const scale=content.clientHeight/content.scrollHeight;
     content.style.transform="scale("+scale+")";

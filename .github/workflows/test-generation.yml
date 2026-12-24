@@ -94,6 +94,8 @@ jobs:
       - run: node tests/equipment-art.test.js
       - run: node tests/item-card.test.js
       - run: node tests/item-value.test.js
+      - run: node --check game-core/gems.js
+      - run: node tests/gems.test.js
       - run: node tests/camp-buildings.test.js
       - run: node tests/camp-care.test.js
       - run: node tests/magic-school.test.js

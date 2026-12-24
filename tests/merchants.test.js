@@ -108,7 +108,8 @@ for(const o of visit.offers){
 }
 assert.equal(new Set(visit.offers.map(o=>o.item.id)).size,10,"dix objets distincts");
 // Les exemples de la proposition (Idan, 2026-10-31) : affinité +44, compagnie neuve, sans intendant.
-const item=(name,tier)=>generator.createItemByName("weapon",name,tier);
+// Sans emplacement de gemme (× 1,2 chacun sur la valeur ; doc 05, « Gemmes magiques »), comme dans ces exemples.
+const item=(name,tier)=>({...generator.createItemByName("weapon",name,tier),gemSlots:0});
 assert.equal(rules.sellPrice(item("Pistolet",2),44),739);
 assert.equal(rules.sellPrice(item("Tromblon",4),44),17955,"T4 De luxe : prix × 2,5 (Idan, 2026-11-01)");
 assert.equal(rules.buybackPrice(item("Pistolet",2),{affinity:44,specialty:true,level:2}),470);

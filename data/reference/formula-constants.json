@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 543,
+  "row_count": 545,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -2360,6 +2360,22 @@
       "description": "L’Endurance ajoute Endurance / ce diviseur (arrondi en dessous) aux résistances au feu, au froid et à la foudre (Idan, 2026-12-24 : « On peut ajouter également Endurance / 20 aux résistances magiques. On est endurant, on résiste aux petits coups de froid, ou à un coup de jus ! »). Ni le poison ni l’acide.",
       "formule": "Dégâts et résistances",
       "valeur": 20,
+      "version": "V1"
+    },
+    {
+      "nom": "Essoufflement — tours tenus",
+      "code": "combat.speed_fatigue.hold_divisor",
+      "description": "La Vitesse tient Endurance / ce diviseur tours (arrondi en dessous), puis s’essouffle (Idan, 2026-12-24 : « La vitesse devrait décroître à chaque tour en fonction de l’endurance du mercenaire »).",
+      "formule": "Essoufflement V1",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Essoufflement — perte par tour",
+      "code": "combat.speed_fatigue.loss_per_turn",
+      "description": "Le % de Vitesse perdu à chaque tour après les tours tenus (Idan, 2026-12-24 : « B mais avec 5% par tour. Le plancher, c’est que le mercenaire puisse avancer d’une case minimum ») : jamais sous 1 de Vitesse ni sous une case de déplacement.",
+      "formule": "Essoufflement V1",
+      "valeur": 5,
       "version": "V1"
     },
     {

@@ -40,6 +40,9 @@
     const random=options.random||Math.random;
     // Altitude (doc 04 ; Idan, 2026-11-06) : options.heightOf(unit) = la hauteur de sa case (0 à 3), donnée par la carte.
     const heightOf=typeof options.heightOf==="function"?options.heightOf:null;
+    // L'essoufflement (Idan, 2026-12-24) : options.combatTurn(unit) = le tour du combat (1 au premier), donné par l'écran ;
+    // sans lui (la fiche, la préparation), personne ne s'essouffle.
+    const combatTurn=typeof options.combatTurn==="function"?options.combatTurn:null;
     // Grille carrée : options.gridMap() = la carte des cases et des arêtes (combat-grid.js, createMap), donnée par l'écran.
     const gridMapOf=typeof options.gridMap==="function"?options.gridMap:()=>null;
     const rows={};
@@ -130,6 +133,7 @@
       backstabArmor:constant("combat.backstab.damage_type_resistance_multiplier",0.5)
     };
     const ELEMENTAL={min:RESIST.min};
+    const WINDED={holdDivisor:constant("combat.speed_fatigue.hold_divisor",10),lossPerTurn:constant("combat.speed_fatigue.loss_per_turn",5)};
     const STEALTH={
       offset:constant("combat.stealth.offset",40),
       gap:constant("combat.stealth.gap_factor",2),
@@ -561,8 +565,21 @@
       return template?Number(template["vitesse_t"+item.tier])||0:0;
     }
 
-    function effectiveSpeed(unit){
+    // Essoufflement (Idan, 2026-12-24 : « La vitesse devrait décroître à chaque tour en fonction de l'endurance du
+    // mercenaire » ; « la Vitesse tient Endurance / 10 tours, puis perd 5 % par tour » ; « Le plancher, c'est que le
+    // mercenaire puisse avancer d'une case minimum ») : le % de Vitesse perdu à ce tour, de 0 à 100. La Vitesse ne
+    // descend jamais sous 1, et le déplacement reste d'au moins une case (movementBase).
+    function speedFatigue(unit){
+      if(!combatTurn) return 0;
+      const turn=Number(combatTurn(unit))||1,hold=Math.floor(statWithGear(unit,"Endurance")/WINDED.holdDivisor);
+      return Math.min(100,Math.max(0,(turn-hold)*WINDED.lossPerTurn));
+    }
+    function freshSpeed(unit){
       return Math.max(1,(statWithGear(unit,"Vitesse")||1)-armorMobility(unit).speed-weaponSpeedPenalty(unit)-headgearSpeedPenalty(unit));
+    }
+    function effectiveSpeed(unit){
+      const fresh=freshSpeed(unit),loss=speedFatigue(unit);
+      return loss?Math.max(1,fresh*(1-loss/100)):fresh;
     }
 
     function effectiveDodge(unit){
@@ -1620,6 +1637,7 @@
       armorTemplate,
       baseValue,
       FATIGUE,
+      WINDED,
       fatigueFactor,
       rested,
       skillValue,
@@ -1638,6 +1656,8 @@
       fightsOneHanded,
       oneHandDodge,
       effectiveSpeed,
+      freshSpeed,
+      speedFatigue,
       effectiveDodge,
       movementBase,
       initiative,

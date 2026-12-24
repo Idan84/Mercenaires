@@ -1346,7 +1346,7 @@ function startMissionFromSelection(){
     rules.applyArchetype(enemyChars[2],troll,{idPrefix:"test-troll",name:"Troll géant"});
     enemyChars[2].taille=Math.random()<0.5?"grande":"enorme";
   }
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const players=chosen.map((c,i)=>makeMissionUnit(c,"player",i));
@@ -1373,6 +1373,14 @@ function startMissionFromSelection(){
 
 // Partir fatigué (Idan, 2026-11-10) : ceux qui commencent le combat encore fatigués, dans le journal.
 function missionFatigueTag(u){ return "Fatigué"+(missionFeminine(u)?"e":"")+" −"+missionFatiguePercent()+" %"; }
+// Le tour du combat, pour l'essoufflement (Idan, 2026-12-24 : la Vitesse tient Endurance / 10 tours, puis perd 5 % par
+// tour).
+function missionCombatTurn(){ return Number(game.mission?.turn)||1; }
+// Son essoufflement : « Essoufflé −10 % de Vitesse », ou rien.
+function missionWindedTag(u){
+  const loss=Math.round(Number(game.mission?.engine?.speedFatigue?.(u))||0);
+  return loss>0?"Essoufflé"+(missionFeminine(u)?"e":"")+" −"+loss+" % de Vitesse":"";
+}
 function logMissionFatigue(units){
   const tired=units.filter(u=>u.fatigued&&!u.summon);
   if(!tired.length) return;
@@ -1419,7 +1427,7 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
   const offer=e.offer;
   setMissionMapSize(missionRules().mapSize(offer));
   const enemyChars=missionRules().buildEnemies(offer,arch=>createCharacter({forcedPeople:arch.peuple,forcedCulture:arch.culture,role:arch.nom}));
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const players=placeMissionArmy(chosen.map((c,i)=>makeMissionUnit(c,"player",i%3)),"player");
@@ -1674,7 +1682,7 @@ function startCaptainDuel(mercenaryId,{request=null,desertion=false}={}){
   if(!check.ok){ if(typeof tavernLog==="function") tavernLog(check.reason,"warn"); return false; }
   const C=rules.duelRules.constants,copy=duelCopy();
   setMissionMapSize({cols:C.cols,rows:C.rows});
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const me=makeMissionUnit(check.captain,"player",0,{noMount:true});
@@ -1815,7 +1823,7 @@ function startMutinyFight(){
   const allies=mutiny.rally(c).filter(a=>a.joins).map(a=>c.company.roster.find(m=>m.id===a.id)).filter(Boolean);
   const C=rules.duelRules.constants,copy=mutinyFightCopy();
   setMissionMapSize({cols:C.cols,rows:C.rows});
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const left=Math.floor((MISSION_MAP.cols-C.distance)/2);
@@ -1935,7 +1943,7 @@ function startUsurerFight(kind){
   setMissionMapSize(missionRules().mapSize({code:"cleanup"}));
   const offer=usurerArmy();
   const enemyChars=missionRules().buildEnemies(offer,arch=>createCharacter({forcedPeople:arch.peuple,forcedCulture:arch.culture,role:arch.nom}));
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const me=makeMissionUnit(captain,"player",0,{noMount:true});
@@ -2041,7 +2049,7 @@ function generateCellarDecor(engine,units){
 function buildCellarMission(a,b,{simulation=false}={}){
   const C=cellarRulesOf()?.constants||{cols:9,rows:9,distance:2};
   setMissionMapSize({cols:C.cols,rows:C.rows});
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const left=makeMissionUnit(a,"player",0,{noMount:true}),right=makeMissionUnit(b,"enemy",0,{noMount:true});
   for(const u of [left,right]) Object.assign(u,{isCaptain:false,isLieutenant:false});
   const row=Math.floor(MISSION_MAP.rows/2),col=Math.floor((MISSION_MAP.cols-C.distance)/2);
@@ -5642,7 +5650,7 @@ function missionTurnCardBody(u){
   const knows=magic&&magic.knownSpells(u).length;
   const mana=knows?magic.currentMana(u):0,manaMax=knows?Math.round(magic.manaMax(u)):0;
   const tags=[u.camouflaged&&"Camouflé",u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé",
-    u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u)].filter(Boolean);
+    u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u),missionWindedTag(u)].filter(Boolean);
   const meter=(kind,label,n,total,value)=>`<div class="mission-turn-gauge">
     <span>${label==="PV"?"Points de vie":label}</span><strong>${n} / ${total}</strong>
     <span class="mission-meter ${kind}" role="img" aria-label="${n} / ${total} ${label}"><b style="width:${Math.min(100,Math.max(0,value))}%"></b></span></div>`;

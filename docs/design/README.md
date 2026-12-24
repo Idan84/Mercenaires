@@ -3,7 +3,7 @@
 Git est la source de vérité du game design : on modifie Git directement, sans synchroniser depuis Notion.
 
 - Données structurées : `../../data/reference/` (voir `CATALOG.md`)
-- Formules détaillées : `formulas/` (44 pages)
+- Formules détaillées : `formulas/` (45 pages)
 - Archive historique, jamais source active : `../../archive/notion-export/`
 
 ## Documents

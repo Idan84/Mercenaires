@@ -747,4 +747,24 @@ assert.equal(combat.spellPhysicalDamage(tough(20,{Endurance:57}),100).damage,Mat
 for(const element of ["feu","froid","foudre"]) assert.equal(combat.typeResistance(tough(30,{Endurance:90}),element).total,4,element);
 for(const element of ["poison","corrosif"]) assert.equal(combat.typeResistance(tough(30,{Endurance:90}),element).total,0,element);
 
+// Essoufflement (Idan, 2026-12-24 : « la Vitesse tient Endurance / 10 tours, puis perd 5 % par tour » ; « Le plancher,
+// c'est que le mercenaire puisse avancer d'une case minimum »).
+{
+  let turn=1;
+  const winded=createCombatEngine(reference,{combatTurn:()=>turn});
+  const runner={character:{stats:{Vitesse:60,Endurance:50,Volonté:40},resistances:{},items:[],equipment:null}};
+  for(turn=1;turn<=5;turn++) assert.equal(winded.speedFatigue(runner),0,"tient 5 tours (Endurance 50) : tour "+turn);
+  turn=6; assert.equal(winded.speedFatigue(runner),5);
+  turn=7; assert.equal(winded.speedFatigue(runner),10);
+  assert.equal(winded.effectiveSpeed(runner),winded.freshSpeed(runner)*0.9);
+  assert.ok(winded.movementBase(runner)<=createCombatEngine(reference).movementBase(runner),"moins de cases essoufflé");
+  turn=60;
+  assert.equal(winded.speedFatigue(runner),100);
+  assert.equal(winded.effectiveSpeed(runner),1,"jamais sous 1 de Vitesse");
+  assert.ok(winded.movementBase(runner)>=1,"toujours au moins une case");
+  const tough2={character:{stats:{Vitesse:60,Endurance:120},resistances:{},items:[],equipment:null}};
+  turn=12; assert.equal(winded.speedFatigue(tough2),0,"Endurance 120 : 12 tours tenus");
+  assert.equal(createCombatEngine(reference).speedFatigue(runner),0,"hors combat (fiche, préparation) : jamais essoufflé");
+}
+
 console.log(JSON.stringify({ok:true},null,2));

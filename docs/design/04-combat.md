@@ -164,6 +164,9 @@ mission** et visible pendant la préparation.
 - Aucun jet aléatoire : `VitesseCombatEffective + 0,25×Intelligence + 0,10×Courage + 0,05×Volonté`.
 - Égalité : Courage le plus élevé ; égalité parfaite restante = assert / erreur de développement pour l'instant.
 - La Fatigue sera intégrée plus tard comme système global.
+- **Essoufflement** (Idan, 2026-12-24 : « La vitesse devrait décroître à chaque tour en fonction de l'endurance du
+  mercenaire ») : la Vitesse tient Endurance / 10 tours, puis perd 5 % par tour ; jamais sous 1, et toujours au moins
+  une case de déplacement. [Essoufflement V1](/design/#doc=formulas/essoufflement-v1.md).
 
 ## Attaque d'opportunité CAC V1
 

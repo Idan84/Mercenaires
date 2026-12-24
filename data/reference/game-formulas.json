@@ -52,7 +52,7 @@
       "key": "etape"
     }
   ],
-  "row_count": 44,
+  "row_count": 45,
   "rows": [
     {
       "nom": "Toucher CAC V1",
@@ -131,6 +131,19 @@
       "type_attaque": "N/A",
       "version": "V1",
       "etape": "Équipement"
+    },
+    {
+      "nom": "Essoufflement V1",
+      "code": "combat.speed_fatigue",
+      "domaine": "Combat",
+      "expression": "hold = floor(endurance/10); loss = clamp((combat_turn - hold)*5, 0, 100); effective_speed = max(1, fresh_effective_speed*(1 - loss/100)); movement >= 1",
+      "maximum": 100,
+      "minimum": 0,
+      "notes": "Idan, 2026-12-24 : « La vitesse devrait décroître à chaque tour en fonction de l'endurance du mercenaire » ; « B mais avec 5% par tour. Le plancher, c'est que le mercenaire puisse avancer d'une case minimum ». Compte partout où compte la Vitesse au combat (déplacement, Toucher, enchaînement, initiative). Hors combat, 0. À cheval, l'Endurance de la monture. Constantes : combat.speed_fatigue.*.",
+      "statut": "Validée",
+      "type_attaque": "N/A",
+      "version": "V1",
+      "etape": "Vitesse"
     },
     {
       "nom": "Esquive effective sous armure",

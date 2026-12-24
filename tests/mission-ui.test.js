@@ -333,6 +333,15 @@ assert.doesNotMatch(css,/body\[data-screen="mission"\] \.app-shell\{[^}]*74px/);
   assert.match(body,/Points de vie[\s\S]*class="mission-meter hp/);
   const injured=page.missionTurnCardBody({...me,hp:20,pvMax:100});
   assert.match(injured,/hp-low"[^>]+><b style="width:20%"/);
+  // L'essoufflement (Idan, 2026-12-24) : la Vitesse tient Endurance / 10 tours, puis perd 5 % par tour ; la fenêtre le dit.
+  assert.doesNotMatch(body,/Essouffl/,"au premier tour, personne n'est essoufflé");
+  const turn=tm.turn,usual=tm.engine;
+  tm.engine=createCombatEngine(reference,{combatTurn:()=>tm.turn});
+  tm.turn=Math.floor(tm.engine.statWithGear(me,"Endurance")/10)+3;
+  assert.equal(tm.engine.speedFatigue(me),15);
+  assert.match(page.missionTurnCardBody(me),/Essoufflée? −15 % de Vitesse/);
+  tm.turn=turn;tm.engine=usual;
+  assert.equal((source.match(/combatTurn:missionCombatTurn/g)||[]).length,6,"chaque combat donne son tour au moteur");
   foeSeen.character.name="Grishnak";
   assert.match(page.renderMissionTurnCard(foeSeen),/Tour de Grishnak/,"sans fiche pop-up : la page simple");
   // Une page factice : chaque fenêtre est un élément posé dans #mission-turn-card.

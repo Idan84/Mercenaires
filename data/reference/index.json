@@ -347,7 +347,7 @@
     {
       "name": "game-formulas",
       "file": "game-formulas.json",
-      "rows": 44,
+      "rows": 45,
       "columns": [
         "nom",
         "code",

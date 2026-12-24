@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 545,
+  "row_count": 546,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -2384,6 +2384,14 @@
       "description": "À cette résistance ou plus, aucun dégât de ce type (Idan, 2026-12-24 : « Un mec qui a 100%, il est immunisé à ce type de dégâts. On pourra rajouter une compétence absorption des dégâts »).",
       "formule": "Dégâts et résistances",
       "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Poison — par dé de la sarbacane",
+      "code": "combat.poison.blowgun_per_die",
+      "description": "Le poison d’une arme qui empoisonne d’elle-même (la sarbacane, les morsures venimeuses) : ce nombre × les dés de l’arme × la qualité, en PV par tour. 10 jusqu’au 2026-12-24, puis × 1,5 avec tout le poison (la fiole 10 → 15, le Crachat de venin 10 → 15) : la résistance retire désormais aussi une part fixe (Idan : « Ça me va. On peut peut-être augmenter un peu les dégâts du poison » ; « Parfait »).",
+      "formule": "Poison",
+      "valeur": 15,
       "version": "V1"
     },
     {

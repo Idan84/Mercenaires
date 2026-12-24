@@ -151,7 +151,9 @@
       turns:constant("combat.poison.turns",3),
       constitutionShare:constant("combat.poison.resist_constitution_share",0.5),
       min:constant("combat.poison.resist_min",5),
-      max:constant("combat.poison.resist_max",95)
+      max:constant("combat.poison.resist_max",95),
+      // La sarbacane et les morsures venimeuses : ce poison par dé de l'arme, × qualité (Idan, 2026-12-24 : 10 × 1,5).
+      perDie:constant("combat.poison.blowgun_per_die",15)
     };
     // Décor (doc 04 ; Idan, 2026-11-06) : une case lente traversée par une charge ajoute fallPerSlowStep × (coût − 1) % de
     // chute. (La couverture est remplacée par l'Esquive du terrain : grille carrée, Idan, 2026-11-17.)
@@ -1240,12 +1242,13 @@
       defender.damageTaken=(Number(defender.damageTaken)||0)+damageData.damage;
       if(defender.hp<=0) defender.alive=false;
 
-      // Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (poison : POISON.turns tours, 10 × dés × qualité).
+      // Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (poison : POISON.turns tours, POISON.perDie × dés ×
+      // qualité ; 15 depuis le 2026-12-24, « On peut peut-être augmenter un peu les dégâts du poison » : × 1,5).
       // Fiole de poison (Idan, 2026-10-29) : l'arme enduite (attacker.weaponPoison, l'objet tenu) empoisonne aussi, au
       // corps à corps comme au tir, de amount PV par tour. Les deux à la fois : le plus fort.
       const coated=attacker.weaponPoison&&attacker.weaponPoison.itemId!=null&&attacker.weaponPoison.itemId===activeWeaponItem(attacker)?.id
         &&poisonableWeapon(weaponTemplate(activeWeaponItem(attacker)));
-      const blowgun=weapon?.empoisonne?Math.ceil(10*parseDice(weapon.degats_pv_base).count*(Number(quality(activeWeaponItem(attacker)).multiplicateur_qualite)||1)-1e-9):0;
+      const blowgun=weapon?.empoisonne?Math.ceil(POISON.perDie*parseDice(weapon.degats_pv_base).count*(Number(quality(activeWeaponItem(attacker)).multiplicateur_qualite)||1)-1e-9):0;
       const vial=coated?Number(attacker.weaponPoison.amount)||0:0;
       const poison=(blowgun||vial)&&(damageData.damage>0||harmless)&&defender.alive&&!poisonImmune(defender)
         ?{turns:POISON.turns,amount:Math.max(blowgun,vial),source:vial>blowgun?"poison_vial":"blowgun"}:null;

@@ -309,11 +309,11 @@ Trois consommables (`potions.json`) dans les **4 emplacements de ceinture**, san
 - **Potion de soins** : **20 %** des PV max (arrondi au supérieur, sans dépasser le maximum) ; rien pour un flétri.
 - **Potion de mana** : **20 %** du mana max.
 - **Fiole de poison** : l’**arme active** est enduite **3 tours** ; chaque coup qui **blesse**, mêlée ou tir, empoisonne
-  (poison du doc 12 : **10 PV par tour**, 3 tours, jet de résistance à chaque activation). **Seulement une arme
-  tranchante ou perforante, jamais une arme à feu** (Idan, 2026-11-12) : ni bâtons, fléau, fronde, marteau, masse,
-  massue, nunchaku, boucliers ; le Pic de guerre s’empoisonne. **Il faut l’aptitude Empoisonnement des armes** (Idan,
-  2026-11-03 ; Labo d’alchimie, doc 11 §7) : sinon la fiole reste à la ceinture et ne compte pas dans le profil. La
-  sarbacane empoisonne d’elle-même.
+  (poison du doc 12 : **15 PV par tour** depuis le 2026-12-24, 3 tours, jet de résistance à chaque activation).
+  **Seulement une arme tranchante ou perforante, jamais une arme à feu** (Idan, 2026-11-12) : ni bâtons, fléau, fronde,
+  marteau, masse, massue, nunchaku, boucliers ; le Pic de guerre s’empoisonne. **Il faut l’aptitude Empoisonnement des
+  armes** (Idan, 2026-11-03 ; Labo d’alchimie, doc 11 §7) : sinon la fiole reste à la ceinture et ne compte pas dans le
+  profil. La sarbacane empoisonne d’elle-même.
 - **Usage** : en combat, **action rapide**, **sur soi seulement** ; consommée. Les autres repartent avec le mercenaire.
 - **Distribution libre** : elles se donnent et se reprennent sans jet, sans affinité, sans limite, sans historique
   (première poche libre).
@@ -346,7 +346,7 @@ varient avec le tier (Idan, 2026-11-05).
 | Épée à deux mains | **+3 / 6 / 9 / 12 %** en magie du **Feu** (T1 à T4 ; la « flamberge ») |
 | Nunchaku | en attaquant avec lui, **+10 % de sa Télékinésie** en Dextérité (Toucher et enchaînements) |
 | Fronde | **la Force compte** (Idan, 2026-12-20 : « Sur une fronde, ça joue, non ? ») : dégâts × 2 × Force / 100, comme au corps à corps (weapons.json, `force_au_tir`) ; la part « Perception + Force / 5 pour blesser » n'a plus d'effet depuis la fin de l'étape Blesser (2026-12-24) |
-| Sarbacane | une fléchette qui **blesse** (qui retire des PV après la résistance de la cible, comme une flèche) **empoisonne** la cible : le poison du doc 12, 3 tours, 10 PV par tour (× la qualité), jet de résistance à chaque activation |
+| Sarbacane | une fléchette qui **blesse** (qui retire des PV après la résistance de la cible, comme une flèche) **empoisonne** la cible : le poison du doc 12, 3 tours, 15 PV par tour (× la qualité ; 10 avant le 2026-12-24), jet de résistance à chaque activation |
 
 ### Échanges d’équipement : Donner, Retirer, Troquer (Idan, 2026-10-24)
 

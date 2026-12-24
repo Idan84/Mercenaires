@@ -63,7 +63,7 @@
       "effet": "poison_arme",
       "pourcentage": null,
       "tours": 3,
-      "degats_poison": 10,
+      "degats_poison": 15,
       "prix_base": 20,
       "description": "De quoi enduire une lame ou des pointes de flèche : pendant 3 tours, l'arme empoisonne ceux qu'elle blesse."
     }

@@ -543,8 +543,9 @@ assert.equal(magic.spitChance(spitter,target5),magic.hitChance(spitter,target5,"
 queue=[0,0.5];
 out=magic.spit(spitter,target5);
 assert.deepEqual([out.hit,out.dice,out.element],[true,3,"poison"]);
-assert.equal(out.amount,Math.ceil(30*spitter.venom.factor-1e-9));
-assert.deepEqual(out.poison,{turns:3,amount:Math.ceil(10*spitter.venom.factor-1e-9)},"empoisonne 3 tours : le minimum du venin");
+// Le venin × 1,5 (Idan, 2026-12-24 : effet_base 10 → 15).
+assert.equal(out.amount,Math.ceil(45*spitter.venom.factor-1e-9));
+assert.deepEqual(out.poison,{turns:3,amount:Math.ceil(15*spitter.venom.factor-1e-9)},"empoisonne 3 tours : le minimum du venin");
 queue=[0.99];
 assert.deepEqual([magic.spit(spitter,target5).hit,magic.spit(spitter,target5).poison],[false,undefined]);
 // Poison (moteur) : jet de résistance D100 ≤ Constitution / 2 + Résistance au poison ; l'armure ne protège pas.

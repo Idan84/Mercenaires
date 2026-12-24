@@ -256,8 +256,8 @@ Idan : « c'est un buffeur ». Tous ses sorts : **action rapide**, **un allié o
   ennemis gardent les PV de leur fiche). **Peau d'écailles** réduit aussi le Gel.
 - **Crachat de venin** : pendant les 1 ou 2 **prochaines** activations de la cible (même sur soi), action rapide
   « Cracher du venin » sur un ennemi à **2 à 10 cases** (la Sarbacane), en ligne de vue. Toucher comme le Trait de feu,
-  avec la **Maîtrise du lanceur** ; **1D4 de poison** × la Puissance du lanceur, réduit par la Résistance au poison (pas
-  par l'armure). S'il blesse : **empoisonné**.
+  avec la **Maîtrise du lanceur** ; **1D4 de poison** (base 15 depuis le 2026-12-24 : tout le poison × 1,5) × la
+  Puissance du lanceur, réduit par la Résistance au poison (pas par l'armure). S'il blesse : **empoisonné**.
 
 | | Débutant | Recrue moyenne | Expert |
 |---|---|---|---|
@@ -274,7 +274,8 @@ Idan : « c'est un buffeur ». Tous ses sorts : **action rapide**, **un allié o
   à 95 %) **annule l'effet**. Raté : le minimum du venin (dé à 1), réduit par sa Résistance au poison, qui progresse
   avec ces dégâts (doc 08). **Purge** (Vie) retire le poison.
 - **Fiole de poison** (Idan, 2026-10-29 ; doc 05) : action rapide, sur soi ; l'arme active est enduite 3 tours ; chaque
-  coup qui blesse, au corps à corps comme au tir, empoisonne : **10 PV par tour**, 3 tours, même jet de résistance. Avec
+  coup qui blesse, au corps à corps comme au tir, empoisonne : **15 PV par tour** (10 avant le 2026-12-24 : tout le
+  poison × 1,5, « On peut peut-être augmenter un peu les dégâts du poison »), 3 tours, même jet de résistance. Avec
   une sarbacane enduite, le plus fort des deux poisons.
 
 ### École de la Foudre (10 sorts)
@@ -508,7 +509,7 @@ n'y a plus de place). Écoles opposées : Transmutation et Nécromancie.
 | Ours (Vitesse 20) | 3 cases | 250 | Griffes 1D8, ≈ 77 | Force 85 ; résistances tranchant 25, perforant 15, contondant 20 (fourrure et graisse) |
 | Crocodile (Vitesse 10) | 2 cases | 200 | Mâchoires 2D8, ≈ 126 | Discrétion 90 ; résistances tranchant 35, perforant 35, contondant 5 (les écailles) |
 | Sanglier (Vitesse 70) | 6 cases | 45 | Défenses 1D8, ≈ 50 | **charge × 2** (≈ 100) ; « tiennent mal » : peu de PV |
-| Araignée géante (Vitesse 50) | 5 cases | 120 | Morsure venimeuse 1D6, ≈ 32 | **poison** si elle blesse (10 PV par tour, 3 tours) ; **toile** si elle touche ; Discrétion 60, Résistance au poison 60 |
+| Araignée géante (Vitesse 50) | 5 cases | 120 | Morsure venimeuse 1D6, ≈ 32 | **poison** si elle blesse (15 PV par tour, 3 tours) ; **toile** si elle touche ; Discrétion 60, Résistance au poison 60 |
 
 - Les autres valeurs des créatures sont celles du guerrier gobelin novice ; leur arme naturelle suit les règles des
   armes.

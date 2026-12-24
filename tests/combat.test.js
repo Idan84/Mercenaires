@@ -531,11 +531,12 @@ assert.equal(combat.effectiveDexterity(daggerUser),combat.armoredDexterity(dagge
   const naked={...a,equipment:{...a.equipment,slots:{...a.equipment.slots,armor:null}}};
   assert.equal(combat.armoredDexterity(unit(naked,0,0)),combat.statWithGear(unit(naked,0,0),"Dextérité"),"sans armure, pas de malus");
 }
-// Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (3 tours, 10 PV par tour) ; ratée, rien.
+// Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (3 tours, 15 PV par tour depuis le 2026-12-24 :
+// tout le poison × 1,5) ; ratée, rien.
 const blower=unit(wield(a,"Sarbacane"),0,0),dartTarget=unit(b,3,0);
 r=scripted([1,1,100,50,100],[100]).resolveAttack(blower,dartTarget,{mode:"ranged",distance:3});
 assert.equal(r.wound,true);
-assert.deepEqual(r.poison,{turns:3,amount:10,source:"blowgun"});
+assert.deepEqual(r.poison,{turns:3,amount:15,source:"blowgun"});
 r=scripted([100,100],[100]).resolveAttack(blower,dartTarget,{mode:"ranged",distance:3});
 assert.equal(r.poison,undefined);
 

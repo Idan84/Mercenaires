@@ -992,7 +992,7 @@ Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-
 - **Remplacé, il reste comme mercenaire** (Idan, 2026-12-24 : « Je l'aime bien ! […] si on le retire de
   l'intendance, on le garde comme mercenaire ! ») : dès qu'un mercenaire est nommé, il fait ses adieux au poste (il ne
   le reprend pas tout seul si le nouvel intendant le perd ou meurt) et rejoint la compagnie le jour même, **même si le
-  dortoir est plein**.
+  dortoir est plein**. Ses trois répliques d'adieu (`talk.farewell`) ont été validées par Idan le 2026-12-24.
   - **Son identité** : Humain des Cités libres, Érudit, Loyal neutre ; son nom, son portrait carré
     (`assets/intendance/cruxor.webp` ; le 9:16 viendra d'Idan), pas de biographie tirée.
   - **« Une fiche de soldat très mauvais »** : une recrue de niveau 1 tirée normalement, puis **toutes ses valeurs

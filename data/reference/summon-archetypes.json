@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "summon-archetypes",
-  "description": "Créatures invoquées en combat (doc 12 ; Idan, 2026-10-28) : un archétype fixe par créature, joué par le joueur. caracteristiques, resistances, pv et competences_martiales comme enemy-archetypes.json ; attaque = l'arme naturelle (dés de dégâts, type, puissance) ; mort_vivant : Restitution et morts-vivants ; immunite_physique : aucun dégât d'arme ni de sort physique.",
+  "description": "Créatures invoquées en combat (doc 12 ; Idan, 2026-10-28) : un archétype fixe par créature, joué par le joueur. caracteristiques, resistances, pv et competences_martiales comme enemy-archetypes.json ; attaque = l'arme naturelle (dés de dégâts, type, puissance) ; mort_vivant : Restitution et morts-vivants. Résistance physique : la valeur des trois résistances physiques (tranchant, perforant, contondant), sauf celles que la fiche précise (le spectre : 100 dans les trois, immunisé aux armes et aux sorts physiques ; Idan, 2026-12-24).",
   "columns": [
     {
       "source": "Nom",
@@ -22,10 +22,6 @@
     {
       "source": "Mort-vivant",
       "key": "mort_vivant"
-    },
-    {
-      "source": "Immunisé aux dégâts physiques",
-      "key": "immunite_physique"
     },
     {
       "source": "Caractéristiques",
@@ -58,7 +54,6 @@
       "code": "specter",
       "ecole": "Nécromancie",
       "mort_vivant": true,
-      "immunite_physique": true,
       "caracteristiques": {
         "Force": 39,
         "Constitution": 45,
@@ -80,7 +75,10 @@
         "Résistance au feu": 1,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
-        "Résistance au poison": 10
+        "Résistance au poison": 10,
+        "Résistance au tranchant": 100,
+        "Résistance au perforant": 100,
+        "Résistance au contondant": 100
       },
       "pv": 100,
       "competences_martiales": {
@@ -102,7 +100,6 @@
       "code": "raven",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 15,
         "Constitution": 45,
@@ -145,7 +142,6 @@
       "code": "wolf",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 35,
         "Constitution": 45,
@@ -188,7 +184,6 @@
       "code": "bear",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 85,
         "Constitution": 85,
@@ -231,7 +226,6 @@
       "code": "crocodile",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 70,
         "Constitution": 45,
@@ -274,7 +268,6 @@
       "code": "skeleton",
       "ecole": "Nécromancie",
       "mort_vivant": true,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 35,
         "Constitution": 40,
@@ -317,7 +310,6 @@
       "code": "boar",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 55,
         "Constitution": 45,
@@ -361,7 +353,6 @@
       "code": "giant_spider",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 45,
         "Constitution": 55,

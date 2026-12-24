@@ -10,7 +10,8 @@
   const num = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
   const atLeast = (v, min = 0) => Math.max(min, num(v));
   const statNames = ["Force","Dextérité","Vitesse","Chance","Perception","Endurance","Esquive","Intelligence","Courage","Volonté","Constitution","Charisme"];
-  const resistNames = ["Résistance physique","Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"];
+  // Les trois résistances physiques (Idan, 2026-12-24 : elles remplacent la Résistance physique), puis les éléments.
+  const resistNames = ["Résistance au tranchant","Résistance au perforant","Résistance au contondant","Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"];
 
   function createSimulator({reference = {}, campaign, tavern, combat, progression, affinity} = {}) {
     if (!campaign?.createCampaignRules || !tavern?.createTavernRules) {
@@ -189,7 +190,8 @@
       for(const name of ["criticalSuccesses","criticalFailures","knockouts","chargeAttempts","hpHealed","fleeHexes","chains","woundsTaken","heavyArmorHexes","courageHeld","recoveries","intimidations","backstabWounds","worstChoices"])
         log[name]=Math.max(0,Math.round(num(v[name])));
       const wounds=Math.max(0,Math.round(num(v.physicalWounds)));
-      if(wounds) log.wounds["Résistance physique"]=wounds;
+      // Les blessures physiques du scénario : des coups tranchants.
+      if(wounds) log.wounds["Résistance au tranchant"]=wounds;
       const opponent=atLeast(v.enemyReputation);
       if(num(v.enemyWounded)>0) log.enemyWounds["scenario-enemy"]=opponent;
       if(num(v.enemyKnockout)>0) log.enemyKnockouts["scenario-enemy"]=opponent;

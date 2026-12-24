@@ -93,7 +93,7 @@
     configs.progression.metrics["stat."+name]="Niveau de "+name;
     configs.progression.metrics["xp."+name]="XP de "+name;
   }
-  for(const name of ["Résistance physique","Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"])
+  for(const name of ["Résistance au tranchant","Résistance au perforant","Résistance au contondant","Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"])
     {configs.progression.metrics["resist."+name]="Niveau "+name;
     configs.progression.metrics["resistXP."+name]="XP "+name;}
 

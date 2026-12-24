@@ -712,10 +712,11 @@ function gearTile(slot,item,{extraClass="",dealSlot=null}={}){
     ${art?`<img class="gear-art" src="${art}" alt="" loading="lazy">`:gearIcon(gearKind(slot,item))}${item?gearTooltip(item):""}
   </span>`;
 }
-// Case Dégâts (Idan, 2026-10-30) : quatre chiffres pour comparer les mercenaires, des scores et non des chances —
-// Précision, Puissance, Dégâts (du plus petit au plus grand coup, avant la Résistance physique de la cible, et leur
-// type) et Pénétration d'armure — en tableau, une colonne par arme qui frappe (set 1, set 2, main secondaire) ;
-// l'infobulle du libellé dit à quoi sert le chiffre et son écart (character-sheet-copy.json, attack_usage).
+// Case Dégâts (Idan, 2026-10-30) : des chiffres pour comparer les mercenaires, des scores et non des chances —
+// Précision et Dégâts (du plus petit au plus grand coup, avant la résistance de la cible, et leur type ; plus de
+// Puissance ni de Pénétration d'armure depuis le 2026-12-24) — en tableau, une colonne par arme qui frappe (set 1, set 2,
+// main secondaire) ; l'infobulle du libellé dit à quoi sert le chiffre et son écart (character-sheet-copy.json,
+// attack_usage).
 function renderDamageCard(c) {
   const sets = typeof equipmentEffectRules === "function" && c?.stats ? equipmentEffectRules().attacks(c) : [];
   const strikes = sets.flatMap(({set, strikes}) => strikes.map(s => ({...s, set})));
@@ -726,10 +727,7 @@ function renderDamageCard(c) {
     <thead><tr><td></td>${strikes.map(s => `<th scope="col"><small>Set ${s.set}${s.hand === "off" ? " · main secondaire" : s.twoHands ? " · à deux mains" : ""}</small><strong>${esc(s.name)}</strong></th>`).join("")}</tr></thead>
     <tbody>
       ${row("Précision", s => `<b>${Math.round(s.precision)}</b>`)}
-      ${row("Puissance", s => `<b>${Math.round(s.power)}</b>`)}
       ${row("Dégâts", s => `<b>${s.min} à ${s.max}</b> PV${s.types.length ? `<small>en ${s.types.map(type).join(" ou ")}</small>` : ""}`)}
-      ${strikes.some(s => s.types.length) ? row("Pénétration d’armure", s => s.types.length === 1 ? `<b>${s.types[0].power}</b>`
-        : s.types.map(t => `<span><b>${t.power}</b> ${type(t)}</span>`).join(""), penetrationSpan()) : ""}
     </tbody>
   </table></section>`;
 }
@@ -738,12 +736,6 @@ function attackTip(name, span = "") {
   if (!row?.usage) return esc(name);
   const bounds = row.recrues ? `Nouvelles recrues : de ${row.recrues[0]} à ${row.recrues[1]}.` : span;
   return `<span class="sheet-stat-name" tabindex="0">${esc(name)}<span class="sheet-stat-tip" role="tooltip"><strong>${esc(name)}</strong><em>${esc(row.usage)}</em>${bounds ? `<span>${esc(bounds)}</span>` : ""}</span></span>`;
-}
-// De la plus faible à la plus forte pénétration des armes (weapons.json).
-function penetrationSpan() {
-  const values = (game.referenceData?.weapons?.rows || []).flatMap(w =>
-    ["puissance_tranchante_base", "puissance_perforante_base", "puissance_contondante_base"].map(k => Number(w[k]) || 0)).filter(v => v > 0);
-  return values.length ? `Selon l’arme : de ${Math.min(...values)} à ${Math.max(...values)}.` : "";
 }
 function renderEquipment(c) {
   const slotRows = game.referenceData?.equipmentSlots?.rows || [];
@@ -1055,7 +1047,10 @@ const STAT_ICONS={
   "Protection contre le tranchant":'<path d="M5 19 18 6M15 5l4 4M5 19l1-4 3 3z"/>',
   "Protection contre le perforant":'<path d="M4 20 19 5M14 4h6v6M4 20l1.5-4.5 3 3z"/>',
   "Protection contre le contondant":'<path d="M13 4l7 7-3 3-7-7zM11.5 9.5 4 17l3 3 7.5-7.5"/>',
-  "Résistance physique":'<path d="M12 3 5 6v5c0 4.6 3 8.2 7 10 4-1.8 7-5.4 7-10V6z"/>',
+  // Les trois résistances physiques (Idan, 2026-12-24) : les mêmes pictos que la protection de l'armure pour ce type.
+  "Résistance au tranchant":'<path d="M5 19 18 6M15 5l4 4M5 19l1-4 3 3z"/>',
+  "Résistance au perforant":'<path d="M4 20 19 5M14 4h6v6M4 20l1.5-4.5 3 3z"/>',
+  "Résistance au contondant":'<path d="M13 4l7 7-3 3-7-7zM11.5 9.5 4 17l3 3 7.5-7.5"/>',
   "Résistance au feu":'<path d="M12 3c1 3 5.5 5.2 5.5 10.2a5.5 5.5 0 0 1-11 0c0-3 2-4.2 2-6.4 1.6 1 2.2 2.2 2.2 3.3 0-3 1.3-5.1 1.3-7.1z"/>',
   "Résistance au froid":'<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.2 4l2.8 2 2.8-2M9.2 20l2.8-2 2.8 2"/>',
   "Résistance à la foudre":'<path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/>',

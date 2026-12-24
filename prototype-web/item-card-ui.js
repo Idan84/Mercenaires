@@ -56,8 +56,8 @@ function weaponCardBody(card){
   const ranged=RANGED_CATEGORIES.has(card.category);
   const rows=[
     cardRow("Dégâts",damageRange(card.damage.dice,card.damage.factor)),
-    card.powers.length?`<p class="item-card-group">Pénétration d’armure</p>`:"",
-    ...card.powers.map(p=>cardRow(p.type,cardNumber(p.value))),
+    // Ses types de dégâts (Idan, 2026-12-24 : plus de pénétration d'armure, l'arme garde ses types).
+    card.powers.length?cardRow("Type",esc(card.powers.map(p=>p.type.toLowerCase()).join(" ou "))):"",
     `<p class="item-card-group">Maniement</p>`,
     cardRow("Portée",range),
     cardRow("Prise",esc(ITEM_GRIPS[card.grip]||card.grip||"—")),
@@ -78,7 +78,7 @@ function weaponCardBody(card){
     card.reload?"Une action rapide pour recharger après chaque tir":"",
     card.area?"Attaque de zone":"",
     card.poison?"Une fléchette qui blesse empoisonne la cible (3 tours)":"",
-    card.forceAtRange?"La Force du tireur compte : pour blesser et pour les dégâts":""
+    card.forceAtRange?"La Force du tireur compte pour les dégâts":""
   ].filter(Boolean);
   return {rows,traits,flavor:card.examples};
 }
@@ -89,10 +89,10 @@ function armorCardBody(card){
     card.dodge>0?cardRow("Esquive",cardNumber(-card.dodge),"malus"):"",
     card.speed>0?cardRow("Vitesse",cardNumber(-card.speed),"malus"):"",
     card.stealth>0?cardRow("Discrétion",cardNumber(-card.stealth),"malus"):"",
+    card.dexterity>0?cardRow("Dextérité",cardNumber(-card.dexterity),"malus"):"",
     card.magic>0?cardRow("Magie",cardNumber(-card.magic),"malus"):""
   ].filter(Boolean);
-  // « Protection » (Idan, 2026-10-30) : ce que l'armure oppose à la Pénétration d'armure, pour ne pas la confondre
-  // avec la Résistance physique du porteur.
+  // « Protection » (Idan, 2026-10-30) : ce que l'armure ajoute aux résistances du porteur (Idan, 2026-12-24), en %.
   const rows=[`<p class="item-card-group">Protection</p>`,...resist,
     hindrance.length?`<p class="item-card-group">Handicap</p>`:"",...hindrance];
   return {rows,traits:[],flavor:card.description};

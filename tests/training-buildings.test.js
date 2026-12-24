@@ -57,7 +57,8 @@ const BUILDINGS={
 // Le prix du niveau 1 par famille (Idan, 2026-12-24) et le penchant bois ou pierre selon la logique du bâtiment.
 const FAMILY={ludus:600,survival_academy:600,blade_circle:600,watchtower:600,terror_cave:600,alchemy_lab:1000,lumber_camp:300,miners_guild:300};
 const LEAN={watchtower:"pierre",miners_guild:"pierre",lumber_camp:"bois"};
-const known=new Set([...reference.characteristics.rows.map(r=>r.nom),...reference.skills.rows.map(r=>r.nom)]);
+// « Résistance physique » : le groupe des trois résistances physiques (Idan, 2026-12-24), que la salle travaille ensemble.
+const known=new Set([...reference.characteristics.rows.map(r=>r.nom),...reference.skills.rows.map(r=>r.nom),"Résistance physique"]);
 for(const [code,[name,trains,wings]] of Object.entries(BUILDINGS)){
   const b=row(code);
   assert.deepEqual([b.nom,b.entraine,b.niveaux,b.prix_base,b.jours_base,b.requiert,b.places_base,b.places_pas],[name,trains,10,FAMILY[code],2,null,1,2],code);

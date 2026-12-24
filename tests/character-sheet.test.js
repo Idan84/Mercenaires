@@ -24,12 +24,15 @@ assert.ok(copy.stats.every(r=>["physique","mental","resistance","magie"].include
 // l'armure ; rien d'inconnu.
 const layoutNames=copy.stats_layout.colonnes.flat().flatMap(g=>g.stats);
 assert.equal(copy.stats_layout.colonnes.length,3);
-// Sauf la Résistance physique, dans Défense et dans Résistances (Idan, 2026-12-24 : « je pense qu'il faut remettre
-// résistance physique », « meme si c'est ailleurs »).
+// La Résistance physique devient trois résistances, tranchant, perforant et contondant (Idan, 2026-12-24), dans
+// Résistances seulement.
 const twice=layoutNames.filter((n,i)=>layoutNames.indexOf(n)!==i);
-assert.deepEqual(twice,["Résistance physique"],"une seule fois chacune");
-assert.deepEqual(copy.stats_layout.colonnes.flat().find(g=>g.code==="resistance").stats,
-  ["Résistance physique","Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"]);
+assert.deepEqual(twice,[],"une seule fois chacune");
+assert.ok(!layoutNames.includes("Résistance physique"));
+assert.deepEqual(copy.stats_layout.colonnes.flat().find(g=>g.code==="resistance").stats.slice(0,3),
+  ["Résistance au tranchant","Résistance au perforant","Résistance au contondant"]);
+assert.deepEqual(copy.stats_layout.colonnes.flat().find(g=>g.code==="resistance").stats.slice(3),
+  ["Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"]);
 for(const n of layoutNames) assert.ok(copy.stats.some(r=>r.nom===n&&r.usage)||copy.protections.some(r=>r.nom===n&&r.usage),"inconnue ou sans usage : "+n);
 for(const r of copy.stats) if(r.usage&&r.groupe!=="magie") assert.ok(layoutNames.includes(r.nom),"absente de l'onglet : "+r.nom);
 assert.equal(copy.protections.filter(r=>layoutNames.includes(r.nom)).length,3,"les trois protections de l'armure");

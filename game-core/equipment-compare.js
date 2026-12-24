@@ -16,9 +16,10 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les groupes, dans l'ordre de la comparaison.
   const GROUPES=["degats","maniement","protection","resistances","handicap","caracs"];
-  const DEGATS=["precision","puissance","degats","penetration"];
+  // Plus de Puissance ni de Pénétration d'armure (Idan, 2026-12-24) : la Précision (Toucher), puis les Dégâts.
+  const DEGATS=["precision","degats"];
   // Les noms des lignes de dégâts et de la portée (le bilan les reprend).
-  const NOMS={precision:"Précision",puissance:"Puissance",degats:"Dégâts",penetration:"Pénétration d’armure",portee:"Portée"};
+  const NOMS={precision:"Précision",degats:"Dégâts",portee:"Portée"};
   const PROTECTIONS=[["tranchant","Tranchant"],["perforant","Perforant"],["contondant","Contondant"]];
   const RESISTANCES={"Résistance au feu":"Feu","Résistance au froid":"Froid","Résistance à la foudre":"Foudre","Résistance au poison":"Poison"};
   const HANDICAP=["Vitesse","Esquive","Discrétion","Initiative","Magie"];
@@ -72,12 +73,11 @@
       const coup=(effects.attacks(c)||[]).find(s=>s.set===1)?.strikes?.find(t=>t.hand!=="off");
       if(coup){
         pose("degats","precision",NOMS.precision,arrondi(coup.precision));
-        pose("degats","puissance",NOMS.puissance,arrondi(coup.power));
         pose("degats","degats",NOMS.degats,[arrondi(coup.min),arrondi(coup.max)],{forme:"plage",types:coup.types.map(t=>String(t.type).toLowerCase())});
-        pose("degats","penetration",NOMS.penetration,coup.types.length?Math.max(...coup.types.map(t=>arrondi(t.power))):0);
       }
-      // Protection : celle de l'armure portée, qualité comprise, contre les trois types physiques.
-      for(const [type,nom] of PROTECTIONS) pose("protection","protection:"+type,nom,arrondi(engine.effectiveArmorResistance(unite(c),type)));
+      // Protection : la résistance aux trois types physiques qui compte aux dégâts (Idan, 2026-12-24) : celle du corps
+      // (cape comprise), + Endurance / 10, + l'armure portée, qualité comprise.
+      for(const [type,nom] of PROTECTIONS) pose("protection","protection:"+type,nom,arrondi(engine.typeResistance(unite(c),type).total));
       // L'acide (Corrosif) : seule l'armure en protège, en %, comme le feu, le froid et la foudre (gemme d'Acide,
       // combat-engine.js) ; il passe donc dans les résistances, « Acide » (Idan, 2026-12-24 : « Vers Résistances »).
       const corrosif=carte(engine.armorItem(unite(c)))?.resistances?.find(r=>r.type==="Corrosif");
@@ -138,12 +138,8 @@
     function bilan(c){
       const sets=(effects.attacks(c)||[]).map(s=>({set:s.set,coup:s.strikes.find(t=>t.hand!=="off")})).filter(s=>s.coup).map(({set,coup})=>{
         const arme=porteDans(c,`weapon_set_${set}_main`);
-        return {set,nom:coup.name,precision:arrondi(coup.precision),puissance:arrondi(coup.power),degats:[arrondi(coup.min),arrondi(coup.max)],
-          types:coup.types.map(t=>String(t.type).toLowerCase()),penetration:coup.types.length?Math.max(...coup.types.map(t=>arrondi(t.power))):null,
-          // La pénétration par type, dans l'ordre de la Protection (Idan, 2026-12-24 : « Par type ») : on compare type par type.
-          penetrations:PROTECTIONS.map(([type,nom])=>({nom,valeur:arrondi(coup.types.find(t=>String(t.type).toLowerCase()===type)?.power)}))
-            .filter(p=>p.valeur>0),
-          portee:maniement(arme).get("portee")?.valeur||[1,1]};
+        return {set,nom:coup.name,precision:arrondi(coup.precision),degats:[arrondi(coup.min),arrondi(coup.max)],
+          types:coup.types.map(t=>String(t.type).toLowerCase()),portee:maniement(arme).get("portee")?.valeur||[1,1]};
       });
       const m=mesure(c),groupe=g=>[...m.values()].filter(l=>l.groupe===g);
       return {sets,protection:groupe("protection"),resistances:groupe("resistances").filter(l=>l.nom!=="Poison"),

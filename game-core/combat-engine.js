@@ -7,11 +7,19 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid){
+  // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
+  // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
-    {name:"tranchant",weapon:"puissance_tranchante_base",armor:"resistance_tranchant"},
-    {name:"perforant",weapon:"puissance_perforante_base",armor:"resistance_perforant"},
-    {name:"contondant",weapon:"puissance_contondante_base",armor:"resistance_contondant"}
+    {name:"tranchant",weapon:"puissance_tranchante_base",armor:"resistance_tranchant",resistance:"Résistance au tranchant"},
+    {name:"perforant",weapon:"puissance_perforante_base",armor:"resistance_perforant",resistance:"Résistance au perforant"},
+    {name:"contondant",weapon:"puissance_contondante_base",armor:"resistance_contondant",resistance:"Résistance au contondant"}
   ];
+  // « Résistance physique » reste le nom du groupe des trois : ce qui la donne (cape, Peau de pierre, salle d'entraînement)
+  // les monte toutes les trois, et c'est la valeur des trois pour une créature qui n'en précise pas une seule.
+  const PHYSICAL_GROUP="Résistance physique";
+  const PHYSICAL_RESISTANCES=PHYSICAL_TYPES.map(t=>t.resistance);
+  // Une source qui sert target sert-elle stat ?
+  const servesStat=(target,stat)=>target===stat||(target===PHYSICAL_GROUP&&PHYSICAL_RESISTANCES.includes(stat));
   // Dégâts élémentaires (doc 12, Idan 2026-10-25) : la résistance du personnage et la valeur de l'armure portée.
   const ELEMENTS={
     feu:{resistance:"Résistance au feu",armor:"resistance_brulant"},
@@ -335,6 +343,7 @@
       const c=unit.character,f=fatigueFactor(unit);
       if(c.stats&&stat in c.stats) return (Number(c.stats[stat])||0)*f;
       if(c.resistances&&stat in c.resistances) return (Number(c.resistances[stat])||0)*f;
+      if(c.resistances&&PHYSICAL_RESISTANCES.includes(stat)&&PHYSICAL_GROUP in c.resistances) return (Number(c.resistances[PHYSICAL_GROUP])||0)*f;
       for(const group of ["martial","social","magic","animal"]) if(c.skills?.[group]&&stat in c.skills[group]) return (Number(c.skills[group][stat])||0)*f;
       return 0;
     }
@@ -343,8 +352,8 @@
       return STAT_GEAR.map(({slot,byName})=>{
         const item=itemBySlot(unit,slot),template=item?byName.get(item.name):null;
         if(!template) return null;
-        if(template.caracteristique!==stat){
-          if(template.malus_caracteristique===stat){
+        if(!servesStat(template.caracteristique,stat)){
+          if(servesStat(template.malus_caracteristique,stat)){
             const malus=Number(template["malus_t"+item.tier])||0;
             return malus?{item,slot,percent:-malus,bonus:-base*malus/100}:null;
           }
@@ -367,7 +376,7 @@
     function heldWeaponBonuses(unit,stat,base){
       return [activeWeaponItem(unit),activeOffhandItem(unit)].map(item=>{
         const weapon=weaponTemplate(item),value=weaponTierValue(weapon,"bonus",item);
-        return weapon?.bonus_caracteristique===stat&&value?{item,slot:"weapon",percent:value,bonus:base*value/100}:null;
+        return servesStat(weapon?.bonus_caracteristique,stat)&&value?{item,slot:"weapon",percent:value,bonus:base*value/100}:null;
       });
     }
     // Avec l'équipement, et les sorts en cours, posés et retirés par l'écran de combat : le malus du Gel
@@ -379,7 +388,7 @@
     function spellStatBonus(unit,stat){
       let total=0;
       for(const fx of Object.values(unit?.statBuffs||{})){
-        if(!(fx.stats||[]).includes(stat)) continue;
+        if(!(fx.stats||[]).some(x=>servesStat(x,stat))) continue;
         const value=Number(fx.value)||0;
         total+=fx.unit==="pourcentage"?baseValue(unit,stat)*value/100:value;
       }
@@ -387,7 +396,7 @@
     }
     function spellStatMalus(unit,stat){
       const fx=unit?.statMalus;
-      return fx&&(fx.stats||[]).includes(stat)?Number(fx.malus)||0:0;
+      return fx&&(fx.stats||[]).some(x=>servesStat(x,stat))?Number(fx.malus)||0:0;
     }
     // Arme naturelle d'une créature invoquée (summon-archetypes.json, attaque) : son gabarit voyage avec l'objet.
     function weaponTemplate(item){ return item?item.template||weaponByName.get(item.name)||null:null; }
@@ -650,8 +659,8 @@
     // armorFactor : la part de l'armure qui compte (critique au Toucher, le défaut de l'armure : 0 ; dans le dos : 0,5) ;
     // un malus d'armure compte toujours en entier.
     function bodyResistance(unit,type){
-      if(PHYSICAL_TYPES.some(t=>t.name===type))
-        return statWithGear(unit,"Résistance physique")+Math.floor(statWithGear(unit,"Endurance")/RESIST.enduranceDivisor);
+      const physical=PHYSICAL_TYPES.find(t=>t.name===type);
+      if(physical) return statWithGear(unit,physical.resistance)+Math.floor(statWithGear(unit,"Endurance")/RESIST.enduranceDivisor);
       const meta=ELEMENTS[type];
       return meta?.resistance?statWithGear(unit,meta.resistance):0;
     }
@@ -697,25 +706,14 @@
     // Dégâts physiques d'un sort (Télékinésie ; Idan, 2026-10-28 : « ça passe par l'armure », contondant ; 2026-12-24 :
     // plus d'étape Blesser) : la résistance de la cible au type, armure comprise, comme pour un coup d'arme. Ne touche pas
     // aux PV : l'écran de combat les applique.
-    // Squelettes (Idan, 2026-11-06 : « très résistants aux dégâts tranchants, très faibles aux contondants ») :
-    // character.damageTypeFactors[type] multiplie les dégâts d'un coup ou d'un sort physique de ce type (1 par défaut).
-    function damageTypeFactor(unit,type){
-      const f=Number(unit?.character?.damageTypeFactors?.[type]);
-      return Number.isFinite(f)&&f>=0?f:1;
-    }
-    function withTypeFactor(unit,type,data){
-      const factor=damageTypeFactor(unit,type);
-      return factor===1?data:{...data,damage:Math.max(0,Math.ceil(data.damage*factor-1e-9)),typeFactor:factor};
-    }
     function spellPhysicalHit(caster,target,amount,{type="contondant"}={}){
-      if(target.character?.immunePhysical) return {type,immune:true,wound:false,damage:0};
-      const hit=withTypeFactor(target,type,spellPhysicalDamage(target,amount,{type}));
+      const hit=spellPhysicalDamage(target,amount,{type});
       return {type,...hit,wound:hit.damage>0};
     }
     // Les dégâts d'un sort physique (aussi pour l'aperçu des sorts) : la résistance de la cible au type, armure comprise.
     function spellPhysicalDamage(target,amount,{type="contondant",armorFactor=1}={}){
       const r=typeResistance(target,type,{armorFactor}),passed=resistedAmount(amount,r.applied);
-      return {resistance:r.applied,armor:r.armor,fixed:passed.fixed,damage:iced(target,passed.damage)};
+      return {resistance:r.applied,armor:r.armor,fixed:passed.fixed,damage:iced(target,passed.damage),...(passed.immune?{immune:true}:{})};
     }
 
     // Lancer d'arme (Télékinésie ; Idan, 2026-10-31, chiffres de JC3) : l'arme de corps à corps tenue, lancée par l'esprit
@@ -727,7 +725,7 @@
       const rolled=rollWeaponDamage(weapon,critical?"max":null);
       const amount=Math.ceil(10*rolled.total*(Number(quality(item).multiplicateur_qualite)||1)
         *(2*statWithGear(caster,"Puissance magique")/100)*(0.5+mastery/100)-1e-9);
-      const passes=type=>spellPhysicalDamage(target,amount,{type}).damage*damageTypeFactor(target,type);
+      const passes=type=>spellPhysicalDamage(target,amount,{type}).damage;
       const best=[...damageMatchups(target,weapon)].sort((a,b)=>passes(b.type)-passes(a.type))[0]||{type:"contondant"};
       return {weapon:item.name,weaponRoll:rolled.total,amount,...spellPhysicalHit(caster,target,amount,{type:best.type})};
     }
@@ -820,12 +818,11 @@
       const armorFactor=armorFactorFor(context);
       return addedDamageTypes(item).map(element=>({type:element,element,armorFactor}));
     }
-    // Ce qui passe vraiment d'un coup de ce type : les dégâts d'un coup moyen après la résistance de la cible, × le facteur
-    // de la cible pour ce type.
+    // Ce qui passe vraiment d'un coup de ce type : les dégâts d'un coup moyen après la résistance de la cible.
     function choiceScore(attacker,defender,mode,candidate,context={}){
       const amount=weaponBlow(attacker,mode,Number(context.chargePower)||0,{roll:"avg"}).amount;
       const r=typeResistance(defender,candidate.type,{armorFactor:candidate.armorFactor??1});
-      return resistedAmount(amount,r.applied).damage*damageTypeFactor(defender,candidate.type);
+      return resistedAmount(amount,r.applied).damage;
     }
     // Sélection du type de dégâts par Intelligence : D100 < Intelligence, le meilleur ; D100 / 2 > Intelligence, le pire ;
     // sinon, le plus proche de la moyenne.
@@ -946,6 +943,7 @@
       const blow=weaponBlow(attacker,mode,chargePower,fixed),type=fixed.type||"contondant";
       const r=typeResistance(defender,type,{armorFactor:fixed.armorFactor??1}),passed=resistedAmount(blow.amount,r.applied);
       return {
+        ...(passed.immune?{immune:true}:{}),
         damage:iced(defender,passed.damage),
         weaponRoll:blow.weaponRoll,
         weaponDice:blow.weaponDice,
@@ -955,15 +953,13 @@
         qualityMultiplier:blow.qualityMultiplier
       };
     }
-    // Un coup d'arme élémentaire (un choix ajouté) : la même règle avec la résistance à l'élément ; puis le facteur de la
-    // cible pour ce type.
+    // Un coup d'arme élémentaire (un choix ajouté) : la même règle avec la résistance à l'élément.
     function elementalWeaponDamage(attacker,defender,mode,chargePower,matchup,fixed={}){
       const blow=weaponBlow(attacker,mode,chargePower,fixed);
       const hit=elementalDamage(defender,matchup.element,blow.amount,{armorFactor:matchup.armorFactor??1});
-      const factor=damageTypeFactor(defender,matchup.type);
-      return {damage:factor===1?hit.damage:Math.max(0,Math.ceil(hit.damage*factor-1e-9)),heal:0,element:matchup.element,
-        protection:hit.applied,resistance:hit.applied,armor:hit.armor,fixed:hit.fixed,weaponRoll:blow.weaponRoll,
-        weaponDice:blow.weaponDice,qualityMultiplier:blow.qualityMultiplier,...(factor!==1?{typeFactor:factor}:{})};
+      return {damage:hit.damage,heal:0,element:matchup.element,protection:hit.applied,resistance:hit.applied,armor:hit.armor,
+        fixed:hit.fixed,weaponRoll:blow.weaponRoll,weaponDice:blow.weaponDice,qualityMultiplier:blow.qualityMultiplier,
+        ...(hit.immune?{immune:true}:{})};
     }
 
     // Blocage bouclier physique V1 : bouclier tenu en main secondaire du set actif ; null sans bouclier.
@@ -1154,8 +1150,6 @@
     function resolveHit(attacker,defender,mode,{chargePower=0,backstab=false,aerial=false}={}){
       const weapon=weaponTemplate(activeWeaponItem(attacker));
       const psychic=weapon?.degats_type==="psychique";
-      // Spectre (Idan, 2026-10-28) : immunisé aux dégâts physiques, le coup le traverse.
-      if(defender.character?.immunePhysical&&!psychic) return {immune:true,wound:false,damage:0};
 
       // Blocage bouclier physique V1 : après le Toucher, avant le critique ; au CAC comme au tir. Un coup bloqué ne compte
       // pas comme un toucher réel : ni critique, ni dégâts.
@@ -1209,7 +1203,7 @@
       const roll=criticalWound?{roll:"max"}:{};
       const dealt=matchup.element
         ?elementalWeaponDamage(attacker,defender,mode,chargePower,matchup,roll)
-        :withTypeFactor(defender,matchup.type,physicalDamage(attacker,defender,mode,chargePower,{...roll,type:matchup.type,armorFactor:matchup.armorFactor}));
+        :physicalDamage(attacker,defender,mode,chargePower,{...roll,type:matchup.type,armorFactor:matchup.armorFactor});
       // Charge aérienne : les dégâts × AERIAL.bonus.
       // Une piqûre sans dégâts (le papillon vénéneux ; Idan, 2026-11-09 : « Son attaque ne fait pas de dégâts, mais
       // empoisonne comme une sarbacane ») : le coup qui blesse n'enlève aucun PV, mais il empoisonne.
@@ -1606,7 +1600,6 @@
       resolveFear,
       poisonResistChance,
       poisonImmune,
-      damageTypeFactor,
       canPoisonWeapon,
       poisonableWeapon,
       effectiveStealth,
@@ -1659,6 +1652,9 @@
       bodyResistance,
       armoredDexterity,
       RESIST,
+      PHYSICAL_GROUP,
+      PHYSICAL_RESISTANCES,
+      PHYSICAL_TYPES,
       physicalDamage,
       criticalChance,
       isDualWielding,

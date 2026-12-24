@@ -617,7 +617,7 @@ assert.equal(engine.statWithGear(u,"Force"),strength);
 assert.ok(logged(/Force de titan : l’effet prend fin pour/));
 // Vitesse du guépard et Peau de pierre sur un allié : sa prochaine activation, puis plus rien.
 reset();
-const speedBefore=engine.statWithGear(ally,"Vitesse"),stoneBefore=engine.statWithGear(ally,"Résistance physique");
+const speedBefore=engine.statWithGear(ally,"Vitesse"),stoneBefore=engine.statWithGear(ally,"Résistance au tranchant");
 api.setMissionMode("spell:cheetah_speed");
 queue.push(0);
 api.handleMissionHexClick(ally.q,ally.r);
@@ -626,12 +626,12 @@ api.setMissionMode("spell:stone_skin");
 queue.push(0);
 api.handleMissionHexClick(ally.q,ally.r);
 assert.ok(engine.statWithGear(ally,"Vitesse")>speedBefore);
-assert.equal(engine.statWithGear(ally,"Résistance physique"),stoneBefore+16,"+10 + M/10 points");
+assert.equal(engine.statWithGear(ally,"Résistance au tranchant"),stoneBefore+16,"+10 + M/10 points, sur les trois résistances physiques");
 assert.ok(logged(/lance Peau de pierre sur .* : \+16 de Résistance physique, pour sa prochaine activation\./));
 api.resetMissionActivation(ally);
 assert.ok(engine.statWithGear(ally,"Vitesse")>speedBefore,"sa prochaine activation en profite");
 api.resetMissionActivation(ally);
-assert.deepEqual([engine.statWithGear(ally,"Vitesse"),engine.statWithGear(ally,"Résistance physique")],[speedBefore,stoneBefore]);
+assert.deepEqual([engine.statWithGear(ally,"Vitesse"),engine.statWithGear(ally,"Résistance au tranchant")],[speedBefore,stoneBefore]);
 // Cautérisation : un petit soin.
 reset();
 ally.hp=Math.round(ally.pvMax/2);
@@ -870,7 +870,7 @@ assert.ok(wet.hp<wet.pvMax);
 assert.ok(logged(/lance Projection sur .* : \d+ PV contondants( \(résistance contondant −?\d+ %\))?/));
 assert.ok(logged(/est repoussée? de 1 case et heurte /));
 assert.ok(logged(/^Choc : .* PV contondants/));
-assert.ok(wet.progress.wounds["Résistance physique"]>=1,"le contondant fait progresser la Résistance physique");
+assert.ok(wet.progress.wounds["Résistance au contondant"]>=1,"le contondant fait progresser la Résistance au contondant");
 // Attraction : de loin, tiré jusqu'au contact du lanceur, sans obstacle : pas de choc.
 reset();
 wet.q=-50;wet.r=-50;

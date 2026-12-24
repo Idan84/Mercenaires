@@ -397,6 +397,11 @@
         const el=ELEMENT[s], x=el&&engine.elementalProtection?Number(engine.elementalProtection(unit,el).total):Number(engine.statWithGear(unit,s));
         put("res."+key(s.replace(/^Résistance (au |à la |aux |à l’|physique)?/,"")||"physique"),s,"Résistances (équipement et armure compris)","nombre",r1(Number.isFinite(x)?x:Number(c.resistances[s])||0));
       }
+      // Résistance physique (Idan, 2026-12-24 : trois résistances, tranchant, perforant et contondant) : les tags qui la
+      // lisent (res.physique) prennent la moyenne des trois, équipement compris.
+      const physical=(engine.PHYSICAL_RESISTANCES||[]).filter(s=>s in (c.resistances||{})).map(s=>Number(engine.statWithGear(unit,s))||0);
+      if(physical.length) put("res.physique","Résistance physique (moyenne des trois)","Résistances (équipement et armure compris)","nombre",
+        r1(physical.reduce((a,b)=>a+b,0)/physical.length));
       // Compétences
       const mart=c.skills?.martial||{};
       const CATS=["Lames longues","Lames courtes","Armes d’hast","Armes articulées","Haches","Bâtons","Boucliers","Armes à feu","Armes contondantes","Armes de tir","Armes flexibles","Combat à deux armes","Combat à une main","Combat à deux mains","Discrétion","Pièges","Magie en armure"];

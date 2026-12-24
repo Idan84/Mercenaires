@@ -107,7 +107,7 @@
     "poison_contact": "Poison d'une fiole portée à la ceinture, sur son arme de contact : dégâts × tours × chance de blesser × chance que l'étalon ne résiste pas.",
     "poison_tir": "Le même avec sa sarbacane ou une fiole sur son arme de tir.",
     "contre_charge": "Le coup de contre-charge de son arme (arme d'hast, arme à feu chargée) contre l'étalon en gambison.",
-    "encaisser": "PV / dégâts d'un coup qui le touche (épée et flèche de l'étalon ; armure, Résistance physique, bouclier compris).",
+    "encaisser": "PV / dégâts d'un coup qui le touche (épée et flèche de l'étalon ; résistances, armure et bouclier compris).",
     "esquive": "Chance que l'épée et la flèche de l'étalon le manquent (Esquive, Perception, parade compris).",
     "potions_soin": "PV que rendent les potions de soins à sa ceinture.",
     "perception": "Perception, équipement compris.",

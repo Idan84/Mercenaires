@@ -156,16 +156,22 @@ near(held("Trident").Foudre.value, 30, "le trident ne touche que l'Eau");
 near(held("Épée à deux mains").Feu.value, 41.2, "Épée à deux mains T1 + 3 % en Feu");
 near(held("Épée à deux mains", 2).Feu.value, 42.4, "Épée à deux mains T2 + 6 % en Feu");
 
-// Capes (Idan, 2026-10-24) : Esquive et Discrétion en pourcentage ; Résistance physique en points (+5 à +20).
-const caped = (name, tier) => {
-  const c = {...knight, resistances:{"Résistance physique":5}, skills:{martial:{"Discrétion":30}},
+// Capes (Idan, 2026-10-24) : Esquive et Discrétion en pourcentage ; Résistance physique en points (+5 à +20), aux trois
+// résistances physiques (Idan, 2026-12-24 : tranchant, perforant, contondant).
+const PHYS = {"Résistance au tranchant":5, "Résistance au perforant":5, "Résistance au contondant":5};
+const caped = (name, tier, resistances = PHYS) => {
+  const c = {...knight, resistances, skills:{martial:{"Discrétion":30}},
     items:[...knight.items, {id:"k", itemType:"cape", name, tier, qualityName:"Correcte"}], equipment:{slots:{...knight.equipment.slots, cape:"k"}}};
   return {c, e:effects(c), unit:{character:c, activeSet:1}};
 };
 const rampart = caped("Cape de résistance physique", 3);
-near(rampart.e["Résistance physique"].value, 20, "Résistance physique 5 + 15 points");
-assert.deepEqual(rampart.e["Résistance physique"].lines, [{label:"Cape de résistance physique (Correcte)", delta:15, reason:"gear", points:15}]);
-near(engine.statWithGear(rampart.unit, "Résistance physique"), 20, "le combat lit la même Résistance physique");
+// La fiche montre la résistance qui compte aux dégâts : corps 5, + 15 de cape, + les plates usées (36 × 0,8).
+near(rampart.e["Résistance au tranchant"].value, 5 + 15 + 28.8, "tranchant : 5 + 15 points + l'armure");
+assert.deepEqual(rampart.e["Résistance au tranchant"].lines.map(l => [l.reason, Math.round(l.delta * 10) / 10]), [["gear",15],["armorType",28.8]]);
+near(engine.statWithGear(rampart.unit, "Résistance au contondant"), 20, "le combat lit la même cape, sur les trois");
+near(engine.typeResistance(rampart.unit, "contondant").total, 20 + 15 * 0.8, "contondant : 20 + les plates usées (15 × 0,8)");
+// Une créature qui n'en précise qu'une (« Résistance physique ») : la même valeur pour les trois.
+near(engine.statWithGear(caped("Cape de résistance physique", 3, {"Résistance physique":5}).unit, "Résistance au perforant"), 20);
 const dancer = caped("Cape d’esquive", 2);
 near(dancer.e.Esquive.value, 31 * 1.10 - 19.2, "Esquive 31 + 10 % − armure");
 assert.deepEqual(dancer.e.Esquive.lines.map(l => l.reason), ["gear","armor"]);
@@ -173,7 +179,7 @@ const shadow = caped("Cape de discrétion", 4);
 // … moins le malus de Discrétion des plates (Idan, 2026-11-12 : 16 × 1,2 pour sa qualité, comme l'Esquive).
 near(shadow.e["Discrétion"].value, 36 - 19.2, "Discrétion 30 + 20 % − armure");
 assert.deepEqual(shadow.e["Discrétion"].lines.map(l => l.reason), ["gear","armor"]);
-assert.equal(shadow.e["Résistance physique"].lines.length, 0, "une cape de discrétion ne touche pas la Résistance physique");
+assert.deepEqual(shadow.e["Résistance au tranchant"].lines.map(l => l.reason), ["armorType"], "une cape de discrétion ne touche pas les résistances");
 
 // Gants (Idan, 2026-10-24) : Force (dégâts et blessure au CAC), Dextérité (toucher, blocage), Pièges.
 const gloved = (name, tier, more = {}) => {
@@ -236,7 +242,7 @@ assert.equal(master.e.Eau.lines.length, 0, "T4 : plus de malus");
 // Sans équipement : rien ne change.
 const bare = effects({stats, skills:{}, items:[], equipment:{slots:{}}});
 for (const name of ["Vitesse","Esquive","Perception","Endurance","Courage","Réserve de mana","Puissance magique","Volonté","Chance",
-  "Résistance physique","Discrétion","Force","Pièges","Charisme","Intimidation","Initiative","Dextérité"]) near(bare[name].value, bare[name].base);
+  "Résistance au tranchant","Discrétion","Force","Pièges","Charisme","Intimidation","Initiative","Dextérité"]) near(bare[name].value, bare[name].base);
 // Dégâts par set (Idan, 2026-10-24) : jet minimum et maximum du combat contre une cible sans résistance.
 const {attacks} = createEquipmentEffects({engine});
 const fighter = {stats:{Force:60},
@@ -270,21 +276,19 @@ const {renderDamageCard} = new Function("esc","equipmentEffectRules","game", ui.
 fighter.equipment.slots = {weapon_set_1_main:"l", weapon_set_2_main:"s", weapon_set_2_off:"d"};
 const card = renderDamageCard(fighter);
 assert.match(card, /<h4>Dégâts<\/h4>/);
-// Idan (2026-10-30) : quatre chiffres pour comparer, des scores et non des chances — Précision, Puissance, Dégâts
-// (fourchette et type), Pénétration d'armure — rien de la recette (dés, multiplicateurs), rien pour un set vide.
+// Idan (2026-10-30) : des chiffres pour comparer, des scores et non des chances — Précision, Dégâts (fourchette et type),
+// sans Puissance ni Pénétration d'armure depuis le 2026-12-24 — rien de la recette (dés, multiplicateurs), rien pour un
+// set vide.
 assert.match(card, /<th scope="col"><small>Set 1<\/small><strong>Lance<\/strong><\/th><th scope="col"><small>Set 1 · à deux mains<\/small><strong>Lance<\/strong><\/th><th scope="col"><small>Set 2<\/small><strong>Épée longue<\/strong><\/th><th scope="col"><small>Set 2 · main secondaire<\/small><strong>Dague<\/strong><\/th>/,
   "une colonne par arme qui frappe ; la lance tenue seule, aussi à deux mains");
 const lanceUnit = {character:fighter, activeSet:1};
 const cells = name => card.match(new RegExp(`<tr><th scope="row"><span class="sheet-stat-name" tabindex="0">${name}[^]*?</tr>`))[0].match(/<td>[^]*?<\/td>/g);
 assert.equal(cells("Précision")[0], `<td><b>${Math.round(engine.attackPrecision(lanceUnit))}</b></td>`);
-assert.equal(cells("Puissance")[0], `<td><b>${Math.round(engine.attackPower(lanceUnit, "melee"))}</b></td>`);
 assert.deepEqual(cells("Dégâts"), ["<td><b>15 à 116</b> PV<small>en perforant</small></td>","<td><b>22 à 173</b> PV<small>en perforant</small></td>",
   "<td><b>12 à 96</b> PV<small>en tranchant ou perforant</small></td>", "<td><b>10 à 39</b> PV<small>en tranchant ou perforant</small></td>"],
   "du plus petit au plus grand coup, et son type");
-assert.deepEqual(cells("Pénétration d’armure").slice(0, 3), ["<td><b>55</b></td>","<td><b>55</b></td>",
-  "<td><span><b>50</b> tranchant</span><span><b>40</b> perforant</span></td>"], "une pénétration par type");
+assert.doesNotMatch(card, /Puissance|Pénétration/);
 assert.match(card, /<strong>Précision<\/strong><em>Les chances de toucher[^<]*<\/em><span>Nouvelles recrues : de 50 à 145\.<\/span>/);
-assert.match(card, /<span>Selon l’arme : de 10 à 95\.<\/span>/);
 assert.doesNotMatch(card, /1D8|×1,2|Mêlée|Tir<|≈|Avant l’armure|PV par coup|%/);
 fighter.equipment.slots = {weapon_set_1_main:"l"};
 assert.doesNotMatch(renderDamageCard(fighter), /Set 2|Aucune arme/, "set 2 vide : rien");

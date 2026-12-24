@@ -65,8 +65,11 @@ const gear={helmets:"helmet",boots:"boots",belts:"belt",amulets:"amulet",capes:"
 for(const [table,type] of Object.entries(gear)) for(const t of reference[table].rows){
   const m=nu(),item=objet(type,t.nom),r=comp.comparer(m,[item]);
   // Une ligne dès que la valeur arrondie change (Feu à 1 : + 15 % ne se voit pas).
-  const valeur=c=>Math.round(engine.statWithGear({character:c,activeSet:1},t.caracteristique));
-  const l=ligne(r,t.caracteristique)||ligne(r,"resistance:"+t.caracteristique);
+  // La cape de résistance physique : les trois résistances physiques, dans la Protection (Idan, 2026-12-24).
+  const physique=t.caracteristique==="Résistance physique";
+  const valeur=c=>Math.round(physique?engine.typeResistance({character:c,activeSet:1},"tranchant").total
+    :engine.statWithGear({character:c,activeSet:1},t.caracteristique));
+  const l=physique?ligne(r,"protection:tranchant"):ligne(r,t.caracteristique)||ligne(r,"resistance:"+t.caracteristique);
   if(valeur(comp.essayer(m,r.slot,item))!==valeur(m)) assert.ok(l&&l.valeurs[0]>l.porte,t.nom+" : "+t.caracteristique);
   if(type==="helmet"&&Number(t.alteration_magique_base)) assert.ok(ligne(r,"Magie"),t.nom+" : Magie");
   if(type==="helmet"&&Number(t.vitesse_t2)) assert.ok(ligne(r,"Vitesse"),t.nom+" : Vitesse");
@@ -116,15 +119,15 @@ assert.equal(hall.porte.id,"massue");
 assert.ok(ligne(hall,"portee")&&ligne(hall,"counterCharge")&&ligne(hall,"degats"));
 assert.equal(ligne(hall,"counterCharge").porte,null);
 
-// Le bilan : les dégâts de chaque set (la pénétration par type, comme la Protection) et leur portée, puis protection
-// (les trois types physiques), résistances (Acide compris), handicap (Magie).
+// Le bilan : les dégâts de chaque set et leur portée, sans Puissance ni Pénétration d'armure (Idan, 2026-12-24), puis
+// protection (la résistance aux trois types physiques, armure comprise), résistances (Acide compris), handicap (Magie).
 const b=comp.bilan(m);
 assert.equal(b.sets[0].set,1);
 assert.ok(Array.isArray(b.sets[0].degats)&&b.sets[0].portee.length===2);
 assert.deepEqual(b.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant"]);
 assert.deepEqual(b.resistances.map(l=>l.nom),["Feu","Froid","Foudre","Acide"]);
-assert.ok(b.sets[0].penetrations.length&&b.sets[0].penetrations.every(p=>["Tranchant","Perforant","Contondant"].includes(p.nom)&&p.valeur>0));
-assert.equal(b.sets[0].penetration,Math.max(...b.sets[0].penetrations.map(p=>p.valeur)));
+assert.deepEqual([b.sets[0].penetration,b.sets[0].penetrations,b.sets[0].puissance],[undefined,undefined,undefined]);
+assert.deepEqual(b.protection.map(l=>l.valeur),["tranchant","perforant","contondant"].map(t=>Math.round(engine.typeResistance({character:m,activeSet:1},t).total)));
 assert.deepEqual(b.handicap.map(l=>l.nom),["Vitesse","Esquive","Discrétion","Initiative","Magie"]);
 
 console.log("Comparer l'équipement : armures, accessoires, armes, épingles, bilan — OK");

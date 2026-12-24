@@ -202,9 +202,21 @@
       "description_referentiel": false
     },
     {
-      "nom": "Résistance physique",
+      "nom": "Résistance au tranchant",
       "groupe": "resistance",
-      "usage": "Réduit les PV perdus quand un coup ou un projectile blesse.",
+      "usage": "Réduit les dégâts des coups tranchants : la moitié de sa valeur en PV, puis son %. L’Endurance et l’armure portée l’augmentent.",
+      "description_referentiel": false
+    },
+    {
+      "nom": "Résistance au perforant",
+      "groupe": "resistance",
+      "usage": "Réduit les dégâts des coups perforants : la moitié de sa valeur en PV, puis son %. L’Endurance et l’armure portée l’augmentent.",
+      "description_referentiel": false
+    },
+    {
+      "nom": "Résistance au contondant",
+      "groupe": "resistance",
+      "usage": "Réduit les dégâts des coups contondants : la moitié de sa valeur en PV, puis son %. L’Endurance et l’armure portée l’augmentent.",
       "description_referentiel": false
     },
     {
@@ -599,18 +611,8 @@
         145
       ]
     },
-    "Puissance": {
-      "usage": "Les chances de blesser quand le coup touche, face à l’Endurance de la cible.",
-      "recrues": [
-        25,
-        160
-      ]
-    },
     "Dégâts": {
-      "usage": "Les PV que perd la cible quand le coup blesse. Sa Résistance physique en retire une partie."
-    },
-    "Pénétration d’armure": {
-      "usage": "S’ajoute à la Puissance, moins la Protection de l’armure de la cible."
+      "usage": "Les PV que perd la cible quand le coup touche. Sa résistance au type du coup, armure comprise, en retire une partie."
     }
   },
   "protections": [
@@ -649,7 +651,6 @@
             "Constitution",
             "Endurance",
             "Esquive",
-            "Résistance physique",
             "Régénération"
           ]
         }
@@ -697,7 +698,9 @@
           "code": "resistance",
           "titre": "Résistances",
           "stats": [
-            "Résistance physique",
+            "Résistance au tranchant",
+            "Résistance au perforant",
+            "Résistance au contondant",
             "Résistance au feu",
             "Résistance au froid",
             "Résistance à la foudre",

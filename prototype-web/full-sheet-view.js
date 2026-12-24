@@ -552,24 +552,17 @@ function ficheComparaison(r,mots={}){
 // (game-core/equipment-compare.js, NOMS).
 function ficheBilan(b,mots={},noms={}){
   const sets=b?.sets||[],portee={forme:"portee"},plage={forme:"plage"};
-  const rang=(cle,texte,petit=()=>"",survol=()=>"",type=()=>"")=>({degats:cle==="degats",nom:noms[cle]||cle,
-    valeurs:sets.map(s=>({texte:texte(s),petit:petit(s),survol:survol(s),type:type(s)}))});
-  // La pénétration d'armure : la principale (la plus forte), son type en italique devant (Idan, 2026-12-24 : « écrit juste
-  // Pénétration d'armure (le type de dégat en plus léger en italique) juste apres »), un astérisque s'il y en a d'autres ;
-  // au survol, toutes, nommées comme la Protection de l'armure (« au survol on voit la liste des autres dégats »).
-  const pens=s=>s.penetrations||[],pen=p=>p.nom+" "+ficheEquipNombre(p.valeur);
-  const principale=s=>[...pens(s)].sort((a,b)=>b.valeur-a.valeur)[0];
+  const rang=(cle,texte,petit=()=>"")=>({degats:cle==="degats",nom:noms[cle]||cle,
+    valeurs:sets.map(s=>({texte:texte(s),petit:petit(s),survol:"",type:""}))});
   const ligne=l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:l.base==null||l.cle==="Magie"?null:ficheEquipEcart(l.base,l.valeur)});
   const titres=mots.groupes||{},resistances=(b?.resistances||[]).map(ligne),handicap=(b?.handicap||[]).map(ligne);
   return {titres,embleme:ficheEmbleme({style:"bouclier"}).src,
     sets:sets.map(s=>({titre:ficheEquipRemplir(mots.set,{n:s.set}),arme:s.nom,
       degats:ficheEquipValeur(plage,s.degats,mots),nature:s.types.join(" ou ")})),
-    lignes_sets:[rang("precision",s=>ficheEquipNombre(s.precision)),rang("puissance",s=>ficheEquipNombre(s.puissance)),
+    // Plus de Puissance ni de Pénétration d'armure (Idan, 2026-12-24 : on touche, puis on fait des dégâts ; l'arme garde
+    // ses types de dégâts, en petit sous les dégâts).
+    lignes_sets:[rang("precision",s=>ficheEquipNombre(s.precision)),
       rang("degats",s=>ficheEquipValeur(plage,s.degats,mots),s=>s.types.join(" ou ")),
-      rang("penetration",s=>{
-        if(!pens(s).length) return s.penetration==null?mots.rien||"–":ficheEquipNombre(s.penetration);
-        return ficheEquipNombre(principale(s).valeur)+(pens(s).length>1?"*":"");
-      },()=>"",s=>pens(s).length>1?pens(s).map(pen).join("\n"):"",s=>pens(s).length?principale(s).nom.toLowerCase():""),
       rang("portee",s=>ficheEquipValeur(portee,s.portee,mots))],
     protection:(b?.protection||[]).map(l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:null})),
     resistances,handicap,colonnes:[{titre:titres.resistances,lignes:resistances},{titre:titres.handicap,lignes:handicap}]};

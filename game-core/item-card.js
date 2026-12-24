@@ -6,7 +6,7 @@
 // - qualité (item-qualities.json) : dégâts, bonus de charge et de blocage × multiplicateur qualité ; lourdeur
 //   d'arme, gêne d'armure et altération magique × multiplicateur malus ; résistance d'armure × multiplicateur
 //   qualité si elle est positive, ÷ sinon ;
-// - puissances tranchante, perforante et contondante : la qualité ne les change pas ;
+// - types de dégâts (tranchant, perforant, contondant : les colonnes puissance_*_base positives) ;
 // - bottes (boots.json), ceintures (belts.json), amulettes (amulets.json), capes (capes.json) et gants (gloves.json) :
 //   + bonus_t<tier> % de
 //   la valeur de base qu'elles servent, ou + bonus_t<tier> points (type_bonus « points ») ;
@@ -123,6 +123,9 @@
         speed:number(armor.malus_vitesse_base)*q.bad,
         // Discrétion (Idan, 2026-11-12 : les grosses armures, les mêmes points que l'Esquive) ; combat-engine.js, armorMobility.
         stealth:number(armor.malus_discretion_base)*q.bad,
+        // Dextérité (Idan, 2026-12-24 : « je mettrai un malus de dextérité aux grosses armures ») ; combat-engine.js,
+        // armorMobility.
+        dexterity:number(armor.malus_dexterite_base)*q.bad,
         magic:number(armor.alteration_magique_base)*q.bad,
         description:armor.description||null
       };

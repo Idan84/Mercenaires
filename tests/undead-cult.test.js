@@ -41,9 +41,14 @@ for (const r of cult) {
   const undead = /Squelette|Zombie|Spectre/.test(r.ligne);
   assert.equal(Boolean(r.mort_vivant), undead, r.code + " : mort-vivant");
   assert.equal(Boolean(r.insensible_poison), undead, r.code + " : insensible au poison");
-  if (/Squelette/.test(r.ligne)) assert.deepEqual(r.degats_subis, {tranchant: 0.5, contondant: 1.5}, r.code);
-  else assert.equal(r.degats_subis, undefined, r.code);
-  assert.equal(Boolean(r.immunite_physique), r.ligne === "Spectre", r.code);
+  // Squelettes et spectres (Idan, 2026-12-24 : « convertit ») : des résistances par type au lieu des multiplicateurs et de
+  // l'immunité ; la Résistance physique de la fiche reste celle des autres types.
+  const res = r.resistances, base = res["Résistance physique"];
+  assert.equal(r.degats_subis, undefined, r.code);
+  assert.equal(r.immunite_physique, undefined, r.code);
+  if (/Squelette/.test(r.ligne)) assert.deepEqual([res["Résistance au tranchant"], res["Résistance au perforant"], res["Résistance au contondant"]], [base + 50, undefined, base - 50], r.code);
+  else if (r.ligne === "Spectre") assert.deepEqual([res["Résistance au tranchant"], res["Résistance au perforant"], res["Résistance au contondant"]], [100, 100, 100], r.code);
+  else assert.equal(res["Résistance au tranchant"], undefined, r.code);
   if (r.ligne === "Zombie" || r.ligne === "Spectre") assert.ok(r.attaque?.nom && r.armes.length === 0, r.code + " : arme naturelle");
   if (r.ligne === "Spectre") assert.equal(r.attaque.degats_type, "psychique");
   if (undead) assert.deepEqual(r.sorts, [], r.code + " : pas de sorts tirés à la génération");
@@ -112,9 +117,14 @@ const captain = generator.createCaptain({id: 1});
 let uid = 1000;
 const make = code => { const arch = rules.archetype(code); return rules.applyArchetype(generator.createMercenary({id: ++uid, captain, forcedPeople: arch.peuple, forcedCulture: arch.culture}), arch, {idPrefix: "t" + uid}); };
 const skeleton = make("cult_skeleton_warrior"), zombie = make("cult_zombie"), specter = make("cult_specter"), acolyte = make("cult_acolyte"), necro = make("cult_necromancer_1");
-assert.deepEqual([skeleton.undead, skeleton.immunePoison, skeleton.immunePhysical], [true, true, undefined]);
-assert.deepEqual(skeleton.damageTypeFactors, {tranchant: 0.5, contondant: 1.5});
-assert.equal(specter.immunePhysical, true);
+assert.deepEqual([skeleton.undead, skeleton.immunePoison], [true, true]);
+// Les trois résistances physiques de la fiche, celles du personnage de base effacées.
+{
+  const base = rules.archetype("cult_skeleton_warrior").resistances["Résistance physique"];
+  assert.deepEqual([skeleton.resistances["Résistance au tranchant"], skeleton.resistances["Résistance au perforant"], skeleton.resistances["Résistance au contondant"], skeleton.resistances["Résistance physique"]],
+    [base + 50, base, base - 50, undefined]);
+  assert.deepEqual(["Résistance au tranchant", "Résistance au perforant", "Résistance au contondant"].map(n => specter.resistances[n]), [100, 100, 100]);
+}
 assert.equal(acolyte.undead, undefined);
 assert.deepEqual(skeleton.spells, []);
 const claws = zombie.items.find(i => i.natural);
@@ -124,7 +134,8 @@ assert.deepEqual(necro.aiSpells, rules.archetype("cult_necromancer_1").sorts.map
 assert.ok(necro.skills.magic["Nécromancie"] > 50);
 assert.equal(necro.mana, undefined, "mana plein au départ");
 
-// 4. Le moteur : poison sans effet ; squelettes, dégâts tranchants × 0,5 et contondants × 1,5.
+// 4. Le moteur : poison sans effet ; squelettes, très résistants au tranchant et très faibles au contondant ; spectre
+// insensible aux trois types physiques.
 const engine = createCombatEngine(reference, {});
 const unit = character => ({character, activeSet: 1, hp: character.pvMax, pvMax: character.pvMax, alive: true, q: 0, r: 0});
 const sk = unit(skeleton), ac = unit(acolyte);
@@ -133,27 +144,20 @@ assert.equal(engine.elementalDamage(sk, "poison", 30).damage, 0);
 assert.ok(engine.elementalDamage(ac, "poison", 30).damage > 0);
 sk.poisoned = {turns: 3, amount: 20};
 assert.equal(engine.resolvePoison(sk).resisted, true);
-assert.deepEqual([engine.damageTypeFactor(sk, "tranchant"), engine.damageTypeFactor(sk, "contondant"), engine.damageTypeFactor(sk, "perforant"), engine.damageTypeFactor(ac, "tranchant")], [0.5, 1.5, 1, 1]);
-// Le même coup, les mêmes dés : sur un squelette, la hache fait moitié moins, le marteau moitié plus.
-function hit(weaponName, target) {
-  let s = 4242;
-  const fixedRandom = () => { s = (s * 16807) % 2147483647; return 0.05 + 0.4 * (s / 2147483647); };
-  const e = createCombatEngine(reference, {random: fixedRandom});
-  const attacker = make("thief_swordsman");
-  const item = {id: "w-" + weaponName, name: weaponName, itemType: "weapon", slot: "weapon_set_1_main", owner: attacker.id, qualityCode: "standard"};
-  attacker.items = [item];
-  attacker.equipment = {...attacker.equipment, slots: {weapon_set_1_main: item.id}};
-  attacker.stats.Intelligence = 0;
-  const a = unit(attacker), d = unit(JSON.parse(JSON.stringify(target)));
-  for (let i = 0; i < 40; i++) { d.hp = d.pvMax; const out = e.resolveAttack(a, d, {mode: "melee", distance: 1}); if (out.wound) return out; }
-  return null;
+{
+  const r = type => engine.typeResistance(sk, type).applied;
+  assert.ok(r("tranchant") > r("perforant") + 40 && r("contondant") < r("perforant") - 40, "tranchant +50, contondant −50");
+  const sp = unit(specter);
+  assert.deepEqual(["tranchant", "perforant", "contondant"].map(t => engine.physicalDamage(unit(acolyte), sp, "melee", 0, {roll: "max", type: t}).damage), [0, 0, 0], "le spectre : insensible");
 }
-const plain = JSON.parse(JSON.stringify(skeleton)); delete plain.damageTypeFactors;
-for (const [weapon, type, factor] of [["Hache de guerre", "tranchant", 0.5], ["Marteau de guerre", "contondant", 1.5]]) {
-  const onSkeleton = hit(weapon, skeleton), onPlain = hit(weapon, plain);
-  assert.equal(onSkeleton.matchup.type, type);
-  assert.equal(onSkeleton.typeFactor, factor);
-  assert.equal(onSkeleton.damage, Math.ceil(onPlain.damage * factor - 1e-9), weapon);
+// Le même coup, les mêmes dés : sur un squelette, la hache passe bien moins que sur un humain, le marteau bien plus.
+{
+  const human = JSON.parse(JSON.stringify(skeleton));
+  for (const n of ["Résistance au tranchant", "Résistance au perforant", "Résistance au contondant"]) human.resistances[n] = human.resistances["Résistance au perforant"];
+  const attacker = make("thief_swordsman");
+  const blow = (type, target) => engine.physicalDamage(unit(attacker), unit(target), "melee", 0, {roll: "max", type}).damage;
+  assert.ok(blow("tranchant", skeleton) < blow("tranchant", human), "la hache mord moins");
+  assert.ok(blow("contondant", skeleton) > blow("contondant", human), "le marteau brise mieux");
 }
 
 // 5. Le nécromancien en combat : il lève son Armée d'os, relève un mort, lance Flèche de mort ; nos mercenaires en
@@ -239,8 +243,14 @@ const home = {q: caster.q, r: caster.r};
 api.enemyMissionAct(caster);
 assert.deepEqual({q: caster.q, r: caster.r}, home, "il reste derrière ses squelettes");
 const near = m.players[1];
-const free = [[-1, 0], [0, -1], [1, 0], [0, 1]].map(([dq, dr]) => ({q: caster.q + dq, r: caster.r + dr}))
+let free = [[-1, 0], [0, -1], [1, 0], [0, 1]].map(([dq, dr]) => ({q: caster.q + dq, r: caster.r + dr}))
   .find(c => !m.enemies.some(u => u.alive && u.q === c.q && u.r === c.r));
+// Ses squelettes l'entourent de tous côtés (le nombre et la place sont tirés au hasard) : l'un d'eux s'écarte.
+if (!free) {
+  free = {q: caster.q - 1, r: caster.r};
+  const blocker = m.enemies.find(u => u.alive && u.q === free.q && u.r === free.r);
+  blocker.q -= 20;
+}
 near.q = free.q; near.r = free.r;
 const before = m.log.length;
 api.enemyMissionAct(caster);
@@ -278,4 +288,4 @@ for (const o of offers.slice(0, 24)) {
 }
 assert.ok(played >= 20);
 assert.ok(stuck <= 2, "combats bloqués : " + stuck + " sur " + played);
-console.log("Culte des morts : 24 fiches, morts-vivants (sans peur, poison, armes, tranchant × 0,5, contondant × 1,5), nécromancien et ses sorts, camp, lettres, cimetière — OK (" + played + " contrats joués, " + stuck + " bloqués)");
+console.log("Culte des morts : 24 fiches, morts-vivants (sans peur, poison, résistances par type : spectre insensible, squelette tranchant +50, contondant −50), nécromancien et ses sorts, camp, lettres, cimetière — OK (" + played + " contrats joués, " + stuck + " bloqués)");

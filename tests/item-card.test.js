@@ -140,7 +140,9 @@ assert.match(lanceCard, /<strong class="item-card-title">Lance de guerrier<\/str
 assert.match(lanceCard, /Lance · Armes d’hast/);
 assert.doesNotMatch(lanceCard, /\bT[1-6]\b/, "jamais le tier sur la carte (Idan, 2026-10-30)");
 assert.match(lanceCard, /<dt>Dégâts<\/dt><dd>12 à 96 PV<\/dd>/, "en PV, qualité comprise, sans dés (Idan, 2026-10-30)");
-assert.match(lanceCard, /<p class="item-card-group">Pénétration d’armure<\/p><div class="item-card-row"><dt>Perforant<\/dt>/);
+// Plus de pénétration d'armure (Idan, 2026-12-24) : le type de ses dégâts.
+assert.match(lanceCard, /<dt>Type<\/dt><dd>perforant<\/dd>/);
+assert.doesNotMatch(lanceCard, /Pénétration/);
 assert.match(lanceCard, /<dt>Portée<\/dt><dd>1 à 2 cases<\/dd>/);
 assert.match(lanceCard, /<dt>Poids<\/dt><dd>−10 Vitesse<\/dd>/, "arrondie pour le joueur");
 assert.match(lanceCard, /<dt>Charge<\/dt><dd>\+2,4 % de dégâts par case d’élan<\/dd>/);
@@ -155,6 +157,8 @@ assert.match(platesCard, /<p class="item-card-group">Protection<\/p>/, "pas « R
 assert.match(platesCard, /<p class="item-card-group">Handicap<\/p>/);
 assert.match(platesCard, /item-card-row--malus"><dt>Vitesse<\/dt><dd>−14<\/dd><\/div><div class="item-card-row item-card-row--malus"><dt>Discrétion<\/dt><dd>−19<\/dd>/,
   "la Discrétion perdue, entre la Vitesse et la Magie");
+// Le malus de Dextérité des armures (Idan, 2026-12-24), les mêmes points que l'Esquive : 16 × 1,2.
+assert.match(platesCard, /item-card-row--malus"><dt>Dextérité<\/dt><dd>−19<\/dd>/);
 assert.doesNotMatch(platesCard, /Usée/);
 assert.equal(renderItemCard(item("ring","Anneau",2,"standard")), "");
 // L'image de l'objet dans le cadre de la carte (Idan, 2026-10-30).

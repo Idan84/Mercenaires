@@ -8,7 +8,8 @@
 // - Perception : + bottes de perception ;
 // - Endurance, Courage, Réserve de mana : + ceinture (Idan, 2026-10-24) ;
 // - Puissance magique, Volonté, Chance : + amulette (Idan, 2026-10-24) ;
-// - Esquive, Résistance physique, Discrétion : + cape (Idan, 2026-10-24 ; des points pour la Résistance physique) ;
+// - Esquive, Discrétion : + cape (Idan, 2026-10-24) ; résistances au tranchant, au perforant et au contondant : + cape de
+//   résistance physique (des points), + Endurance / 10, + l'armure portée pour le type (Idan, 2026-12-24) ;
 //   Discrétion : − handicap de l'armure (Idan, 2026-11-12) ;
 // - Force, Pièges : + gants (Idan, 2026-10-24) ;
 // - Charisme, Intimidation : + culotte (Idan, 2026-10-24) ;
@@ -76,7 +77,7 @@
         [...gearLines(unit,"Esquive"),...(armor&&dodge?[{label:itemLabel(armor),delta:-dodge,reason:"armor"}]:[]),
           ...(oneHand?[{label:"Combat à une main",delta:oneHand,reason:"style"}]:[])]);
       for(const stat of ["Perception","Endurance","Courage","Réserve de mana","Puissance magique","Volonté","Chance",
-        "Résistance physique","Discrétion","Force","Pièges","Charisme","Intimidation","Constitution","Intelligence","Compagnon animal",
+        "Discrétion","Force","Pièges","Charisme","Intimidation","Constitution","Intelligence","Compagnon animal",
         ...(engine.MAGIC_SCHOOLS||[])]){
         add(stat,engine.baseValue(unit,stat),engine.statWithGear(unit,stat),gearLines(unit,stat));
       }
@@ -105,6 +106,15 @@
         add(stat,engine.baseValue(unit,stat),protection.resistance+protection.armor,[...gearLines(unit,stat),
           ...(armor&&protection.armor?[{label:itemLabel(armor),delta:protection.armor,reason:"armorElement"}]:[])]);
       }
+      // Résistances physiques (Idan, 2026-12-24) : celle du corps (cape comprise), + Endurance / 10, + l'armure portée pour le
+      // type, comme les dégâts la comptent.
+      for(const type of engine.PHYSICAL_TYPES||[]){
+        const r=engine.typeResistance(unit,type.name),armor=engine.armorItem(unit);
+        const endurance=r.resistance-engine.statWithGear(unit,type.resistance);
+        add(type.resistance,engine.baseValue(unit,type.resistance),r.resistance+r.armor,[...gearLines(unit,type.resistance),
+          ...(endurance?[{label:"Endurance",delta:endurance,reason:"endurance"}]:[]),
+          ...(armor&&r.armor?[{label:itemLabel(armor),delta:r.armor,reason:"armorType"}]:[])]);
+      }
       const dexterity=Number(character.stats["Dextérité"])||0,dual=engine.effectiveDexterity(unit);
       // Le malus de Dextérité de l'armure (Idan, 2026-12-24 : « on met le malus de dextérité partout »).
       const gloved=engine.statWithGear(unit,"Dextérité"),armored=engine.armoredDexterity(unit),dexArmor=engine.armorItem(unit);
@@ -116,7 +126,7 @@
       return result;
     }
 
-    // Cible sans Résistance physique ni armure : les dégâts restent ceux d'avant la résistance.
+    // Cible sans résistance ni armure : les dégâts restent ceux d'avant la résistance.
     const TARGET={character:{resistances:{},items:[],equipment:null}};
     const capitalize=text=>text.charAt(0).toUpperCase()+text.slice(1);
     // La colonne de la puissance d'un type (weapons.json), encore montrée par la fiche jusqu'au retrait de la pénétration.

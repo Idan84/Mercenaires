@@ -2622,7 +2622,7 @@ function missionRenownNote(report){
 
 // Récapitulatif de progression (08-progression-and-experience.md §2) : XP naturelle gagnée par chaque
 // survivant et caractéristiques qui ont changé.
-const PROGRESSION_LABELS={"Résistance physique":"Rés. physique","Résistance au feu":"Rés. feu","Résistance au froid":"Rés. froid","Résistance à la foudre":"Rés. foudre","Résistance au poison":"Rés. poison"};
+const PROGRESSION_LABELS={"Résistance au tranchant":"Rés. tranchant","Résistance au perforant":"Rés. perforant","Résistance au contondant":"Rés. contondant","Résistance au feu":"Rés. feu","Résistance au froid":"Rés. froid","Résistance à la foudre":"Rés. foudre","Résistance au poison":"Rés. poison"};
 function progressionLabel(name){ return PROGRESSION_LABELS[name]||name; }
 // XP d'un sort (par code) : « Sort Soin rapide ».
 function spellProgressionLabel(code){
@@ -2701,9 +2701,7 @@ function logMissionAttackLines(a,d,result,kind){
   const prefix=a.character.name+verb+d.character.name+" avec "+result.weapon
     +(result.opportunity?" (attaque d’opportunité, dans le dos)":result.encircled?" (cible encerclée, dans le dos)":result.backstab?" (dans le dos)":"")
     +(result.terrainDodge?" (Esquive du terrain "+(result.terrainDodge>0?"+":"")+result.terrainDodge+")":"")
-    +(result.aerialCharge?" (charge aérienne : × 1,2)":result.againstAerialCharge?" (contre une charge aérienne : toucher ÷ 2)":"")
-    // Squelettes : dégâts tranchants × 0,5, contondants × 1,5 (character.damageTypeFactors).
-    +(result.typeFactor?" ("+result.matchup?.type+" × "+String(result.typeFactor).replace(".",",")+")":"");
+    +(result.aerialCharge?" (charge aérienne : × 1,2)":result.againstAerialCharge?" (contre une charge aérienne : toucher ÷ 2)":"");
 
   if(result.chargeFall){
     missionLog(a.character.name+" chute pendant sa charge et perd son attaque !"+(result.pFall>game.mission.engine.CHARGE_FALL.base?" (terrain difficile : "+Math.round(result.pFall)+" %, jet "+result.fallRoll+")":""),"bad");
@@ -2718,8 +2716,9 @@ function logMissionAttackLines(a,d,result,kind){
     logMissionFumble(a,result.fumbleRoll,result.fumble,"perd l’équilibre et tombe au sol");
     return;
   }
+  // Une résistance de 100 % ou plus au type du coup (le spectre : tranchant, perforant et contondant).
   if(result.immune){
-    missionLog(prefix+" : le coup traverse "+d.character.name+" sans lui faire de mal (immunisé aux dégâts physiques).","miss");
+    missionLog(prefix+" : le coup traverse "+d.character.name+" sans lui faire de mal (insensible"+missionTypeNote(result.matchup?.type)+").","miss");
     return;
   }
   if(result.parried){
@@ -4030,7 +4029,7 @@ function missionCreatureCharacter(arch,n){
       // Sangliers : charge plus forte ; araignées géantes : morsure empoisonnée (comme la sarbacane) et toile.
       empoisonne:Boolean(a.empoisonne),immobilise:Number(a.immobilise)||0}};
   return {id,name:n>1?arch.nom+" "+n:arch.nom,role:arch.nom,archetype:arch.code,undead:Boolean(arch.mort_vivant),
-    immunePhysical:Boolean(arch.immunite_physique),stats:{...arch.caracteristiques},resistances:{...arch.resistances},pvMax:arch.pv,
+    stats:{...arch.caracteristiques},resistances:{...arch.resistances},pvMax:arch.pv,
     skills:{martial:{...arch.competences_martiales},social:{},magic:{}},spells:[],mana:0,items:[weapon],
     equipment:{slots:{weapon_set_1_main:weapon.id}}};
 }
@@ -4518,6 +4517,11 @@ function missionHitDelta(hit){ return hit.heal?"+"+(hit.healed||0)+" (absorbé)"
 // « le feu », « la foudre »… et « du feu », « de la foudre »… pour le journal.
 function missionElementThe(element){ return element==="foudre"?"la foudre":"le "+element; }
 function missionElementSome(element){ return element==="foudre"?"de la foudre":"du "+element; }
+// « aux coups tranchants », « au feu » : le type d'un coup, pour le journal.
+function missionTypeNote(type){
+  return {tranchant:" aux coups tranchants",perforant:" aux coups perforants",contondant:" aux coups contondants",feu:" au feu",
+    froid:" au froid",foudre:" à la foudre",corrosif:" à l’acide",poison:" au poison"}[type]||"";
+}
 // La résistance de la cible au type du coup (combat-engine.js, typeResistance : corps, armure, bonus), si elle compte.
 function missionResistanceNote(result){
   const type={tranchant:"tranchant",perforant:"perforant",contondant:"contondant",feu:"feu",froid:"froid",foudre:"foudre",corrosif:"acide"}[result.matchup?.type];
@@ -6175,7 +6179,6 @@ function missionAttackPreviewRows(u,target,hands,{e,charge,distance,hidden,from=
     const row={weapon:item?.name||weapon?.nom||"Arme",mode:h.mode,backstab,terrainDodge,pHit:e.hitProbability(u,target,h.mode,distance,{backstab,terrainDodge,factor}),
       ...(factor!==1?{aerial:true}:{})};
     if(h.mode==="ranged"&&target.projectileShield) row.pDeflect=Number(target.projectileShield.chance)||0;
-    if(target.character?.immunePhysical&&weapon?.degats_type!=="psychique"){ row.immune=true; return row; }
     // Pas de blocage dans le dos, ni s'il a déjà bloqué ce tour (Idan, 2026-11-04).
     const block=e.shieldReady(target,{backstab})?e.blockChance(target):null,cut=Number(weapon?.malus_blocage_pourcentage)||0;
     if(block!==null) row.pBlock=cut?block*(1-cut/100):block;
@@ -6188,6 +6191,8 @@ function missionAttackPreviewRows(u,target,hands,{e,charge,distance,hidden,from=
     const types=matchups.length?matchups:[{type:"contondant",armorFactor:1}];
     row.pCrit=Math.max(...types.map(x=>e.criticalChance(u,{type:x.type,mode:h.mode})));
     if(h.mode==="melee"&&matchups.some(x=>x.type==="tranchant")) row.pParry=e.parryChance(target,"tranchant");
+    // Insensible à tous les types de l'arme (le spectre) : rien ne passe.
+    if(types.every(x=>e.typeResistance(target,x.type,{armorFactor:x.armorFactor}).applied>=e.RESIST.immunity)){ row.immune=true; return row; }
     const dealt=roll=>types.map(x=>e.physicalDamage(u,target,h.mode,chargePower,{roll,type:x.type,armorFactor:x.armorFactor}).damage);
     row.damage=[Math.min(...dealt("min")),Math.max(...dealt("max"))].map(d=>Math.round(d*factor));
     return row;
@@ -6220,7 +6225,7 @@ function renderMissionHoverCard(q,r){
         +(row.pDeflect?`<dt>Déviation</dt>${missionOdds(row.pDeflect)}`:"")
         +(row.terrainDodge?`<dt>Esquive du terrain</dt><dd>${row.terrainDodge>0?"+":""}${row.terrainDodge}</dd>`:"")
         +`<dt>Toucher</dt>${missionOdds(row.pHit)}`
-        +(row.immune?`<dt>Immunisé</dt><dd class="odds-bad">dégâts physiques</dd>`:"")
+        +(row.immune?`<dt>Immunisé</dt><dd class="odds-bad">ses coups</dd>`:"")
         +(row.pBlock!==undefined?`<dt>Bouclier</dt><dd>${Math.round(row.pBlock)} % de blocage</dd>`:"")
         +(row.pParry?`<dt>Saï</dt><dd>${Math.round(row.pParry)} % de parade</dd>`:"")
         +(row.damage?`<dt>Dégâts</dt><dd class="hc-dmg">${row.damage[0]}–${row.damage[1]} PV</dd>`:"")
@@ -6270,11 +6275,10 @@ function missionSpellPreviewRows(u,code,q,r){
     if(!heal&&!mana&&foe){
       const physical=["contondant","tranchant","perforant"].includes(s.degats_type);
       if(physical){
-        // La résistance de la cible au type, armure comprise ; un immunisé ne subit rien.
-        if(foe.character?.immunePhysical){ extra=`<dt>Immunisé</dt><dd class="odds-bad">dégâts physiques</dd>`;min=0;max=0; }
-        else{
-          min=e.spellPhysicalDamage(foe,min,{type:s.degats_type}).damage;max=e.spellPhysicalDamage(foe,max,{type:s.degats_type}).damage;
-        }
+        // La résistance de la cible au type, armure comprise ; à 100 % ou plus, elle ne subit rien.
+        const lo=e.spellPhysicalDamage(foe,min,{type:s.degats_type}),hi=e.spellPhysicalDamage(foe,max,{type:s.degats_type});
+        if(hi.immune) extra=`<dt>Immunisé</dt><dd class="odds-bad">${s.degats_type}</dd>`;
+        min=lo.damage;max=hi.damage;
       }else if(s.degats_type==="psychique"){
         const k=magic.willFactor(u,foe);
         min=Math.ceil(min*k-1e-9);max=Math.ceil(max*k-1e-9);

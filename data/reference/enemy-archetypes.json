@@ -100,14 +100,6 @@
       "key": "insensible_poison"
     },
     {
-      "source": "Insensible aux armes",
-      "key": "immunite_physique"
-    },
-    {
-      "source": "Dégâts subis par type",
-      "key": "degats_subis"
-    },
-    {
       "source": "Arme naturelle",
       "key": "attaque"
     },
@@ -7733,7 +7725,9 @@
         "Résistance au feu": 2,
         "Résistance au froid": 1,
         "Résistance à la foudre": 2,
-        "Résistance au poison": 2
+        "Résistance au poison": 2,
+        "Résistance au tranchant": 52,
+        "Résistance au contondant": -48
       },
       "pv": 210,
       "competences_martiales": {
@@ -7767,11 +7761,7 @@
       "humanoide": true,
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "degats_subis": {
-        "tranchant": 0.5,
-        "contondant": 1.5
-      }
+      "sorts": []
     },
     {
       "nom": "Squelette guerrier",
@@ -7803,7 +7793,9 @@
         "Résistance au feu": 4,
         "Résistance au froid": 4,
         "Résistance à la foudre": 4,
-        "Résistance au poison": 5
+        "Résistance au poison": 5,
+        "Résistance au tranchant": 55,
+        "Résistance au contondant": -45
       },
       "pv": 243,
       "competences_martiales": {
@@ -7837,11 +7829,7 @@
       "humanoide": true,
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "degats_subis": {
-        "tranchant": 0.5,
-        "contondant": 1.5
-      }
+      "sorts": []
     },
     {
       "nom": "Squelette guerrier vétéran",
@@ -7873,7 +7861,9 @@
         "Résistance au feu": 6,
         "Résistance au froid": 11,
         "Résistance à la foudre": 6,
-        "Résistance au poison": 11
+        "Résistance au poison": 11,
+        "Résistance au tranchant": 58,
+        "Résistance au contondant": -42
       },
       "pv": 274,
       "competences_martiales": {
@@ -7908,11 +7898,7 @@
       "humanoide": true,
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "degats_subis": {
-        "tranchant": 0.5,
-        "contondant": 1.5
-      }
+      "sorts": []
     },
     {
       "nom": "Squelette guerrier d’élite",
@@ -7944,7 +7930,9 @@
         "Résistance au feu": 12,
         "Résistance au froid": 19,
         "Résistance à la foudre": 10,
-        "Résistance au poison": 19
+        "Résistance au poison": 19,
+        "Résistance au tranchant": 62,
+        "Résistance au contondant": -38
       },
       "pv": 295,
       "competences_martiales": {
@@ -7979,11 +7967,7 @@
       "humanoide": true,
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "degats_subis": {
-        "tranchant": 0.5,
-        "contondant": 1.5
-      }
+      "sorts": []
     },
     {
       "nom": "Squelette archer novice",
@@ -8015,7 +7999,9 @@
         "Résistance au feu": 2,
         "Résistance au froid": 1,
         "Résistance à la foudre": 2,
-        "Résistance au poison": 2
+        "Résistance au poison": 2,
+        "Résistance au tranchant": 52,
+        "Résistance au contondant": -48
       },
       "pv": 173,
       "competences_martiales": {
@@ -8044,11 +8030,7 @@
       "humanoide": true,
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "degats_subis": {
-        "tranchant": 0.5,
-        "contondant": 1.5
-      }
+      "sorts": []
     },
     {
       "nom": "Squelette archer",
@@ -8080,7 +8062,9 @@
         "Résistance au feu": 4,
         "Résistance au froid": 4,
         "Résistance à la foudre": 4,
-        "Résistance au poison": 5
+        "Résistance au poison": 5,
+        "Résistance au tranchant": 55,
+        "Résistance au contondant": -45
       },
       "pv": 213,
       "competences_martiales": {
@@ -8111,11 +8095,7 @@
       "humanoide": true,
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "degats_subis": {
-        "tranchant": 0.5,
-        "contondant": 1.5
-      }
+      "sorts": []
     },
     {
       "nom": "Squelette archer vétéran",
@@ -8147,7 +8127,9 @@
         "Résistance au feu": 6,
         "Résistance au froid": 11,
         "Résistance à la foudre": 6,
-        "Résistance au poison": 11
+        "Résistance au poison": 11,
+        "Résistance au tranchant": 58,
+        "Résistance au contondant": -42
       },
       "pv": 245,
       "competences_martiales": {
@@ -8178,11 +8160,7 @@
       "humanoide": true,
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "degats_subis": {
-        "tranchant": 0.5,
-        "contondant": 1.5
-      }
+      "sorts": []
     },
     {
       "nom": "Squelette archer d’élite",
@@ -8214,7 +8192,9 @@
         "Résistance au feu": 12,
         "Résistance au froid": 19,
         "Résistance à la foudre": 10,
-        "Résistance au poison": 19
+        "Résistance au poison": 19,
+        "Résistance au tranchant": 62,
+        "Résistance au contondant": -38
       },
       "pv": 276,
       "competences_martiales": {
@@ -8245,11 +8225,7 @@
       "humanoide": true,
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "degats_subis": {
-        "tranchant": 0.5,
-        "contondant": 1.5
-      }
+      "sorts": []
     },
     {
       "nom": "Zombie novice",
@@ -8541,7 +8517,10 @@
         "Résistance au feu": 2,
         "Résistance au froid": 1,
         "Résistance à la foudre": 2,
-        "Résistance au poison": 2
+        "Résistance au poison": 2,
+        "Résistance au tranchant": 100,
+        "Résistance au perforant": 100,
+        "Résistance au contondant": 100
       },
       "pv": 149,
       "competences_martiales": {
@@ -8573,8 +8552,7 @@
       },
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "immunite_physique": true
+      "sorts": []
     },
     {
       "nom": "Spectre",
@@ -8606,7 +8584,10 @@
         "Résistance au feu": 4,
         "Résistance au froid": 4,
         "Résistance à la foudre": 4,
-        "Résistance au poison": 5
+        "Résistance au poison": 5,
+        "Résistance au tranchant": 100,
+        "Résistance au perforant": 100,
+        "Résistance au contondant": 100
       },
       "pv": 185,
       "competences_martiales": {
@@ -8638,8 +8619,7 @@
       },
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "immunite_physique": true
+      "sorts": []
     },
     {
       "nom": "Spectre vétéran",
@@ -8671,7 +8651,10 @@
         "Résistance au feu": 6,
         "Résistance au froid": 11,
         "Résistance à la foudre": 6,
-        "Résistance au poison": 11
+        "Résistance au poison": 11,
+        "Résistance au tranchant": 100,
+        "Résistance au perforant": 100,
+        "Résistance au contondant": 100
       },
       "pv": 223,
       "competences_martiales": {
@@ -8703,8 +8686,7 @@
       },
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "immunite_physique": true
+      "sorts": []
     },
     {
       "nom": "Spectre d’élite",
@@ -8736,7 +8718,10 @@
         "Résistance au feu": 12,
         "Résistance au froid": 19,
         "Résistance à la foudre": 10,
-        "Résistance au poison": 19
+        "Résistance au poison": 19,
+        "Résistance au tranchant": 100,
+        "Résistance au perforant": 100,
+        "Résistance au contondant": 100
       },
       "pv": 254,
       "competences_martiales": {
@@ -8768,8 +8753,7 @@
       },
       "mort_vivant": true,
       "insensible_poison": true,
-      "sorts": [],
-      "immunite_physique": true
+      "sorts": []
     },
     {
       "nom": "Acolyte novice",

@@ -1516,23 +1516,9 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.equal((tenue.match(/data-eq-case=/g)||[]).length,23);
   assert.match(tenue,/data-eq-echange/);
   assert.match(peindre("e-bilan",{equipement:vue}),/Massue/);
-  assert.deepEqual(vue.bilan.lignes_sets.map(l=>l.nom),["Précision","Puissance","Dégâts","Pénétration d’armure","Portée"]);
-  // La pénétration : la principale, nommée comme la Protection ; un astérisque s'il y en a d'autres, toutes au survol
-  // (Idan, 2026-12-24 : « Mets le principal avec un astérisque et au survol on voit la liste des autres dégats »).
-  const p0=vue.bilan.lignes_sets.find(l=>l.nom==="Pénétration d’armure").valeurs[0];
-  assert.ok(/^\d+\*?$/.test(p0.texte)&&["tranchant","perforant","contondant"].includes(p0.type),JSON.stringify(p0));
-  {
-    const b=plain(V.ficheBilan({sets:[{set:1,nom:"Épée à deux mains",types:["tranchant","perforant"],degats:[34,272],penetration:70,
-      penetrations:[{nom:"Tranchant",valeur:70},{nom:"Perforant",valeur:50}],portee:[1,1]},{set:2,nom:"Arbalète",types:["perforant"],
-      degats:[8,80],penetration:65,penetrations:[{nom:"Perforant",valeur:65}],portee:[2,20]}]},{},{penetration:"Pénétration d’armure"}));
-    const l=b.lignes_sets.find(x=>x.nom==="Pénétration d’armure");
-    assert.deepEqual(l.valeurs.map(v=>[v.type,v.texte,v.survol]),[["tranchant","70*","Tranchant 70\nPerforant 50"],["perforant","65",""]]);
-  }
-  // Une bulle de la fiche, pas celle du navigateur : elle passe devant le cadre (FICHE_BULLES, « .e-autres »).
-  for(const id of ["e-bilan","e-tiroir"]){
-    assert.ok(data.rendus[id].html.includes('{{#valeurs}}<b data-ajuste{{#survol}} class="pen" tabindex="0"{{/survol}}>{{#type}}<i class="pen-type">{{type}}</i> {{/type}}{{texte}}{{#survol}}<span class="e-autres">{{survol}}</span>{{/survol}}</b>{{/valeurs}}'),id);
-    assert.match(data.rendus[id].css,/\.pen:hover \.e-autres,\.pen:focus \.e-autres\{display:block\}/,id);
-  }
+  // Plus de Puissance ni de Pénétration d'armure (Idan, 2026-12-24 : on touche, puis on fait des dégâts) ; la Protection :
+  // la résistance aux trois types physiques qui compte aux dégâts, armure comprise.
+  assert.deepEqual(vue.bilan.lignes_sets.map(l=>l.nom),["Précision","Dégâts","Portée"]);
   assert.deepEqual(vue.bilan.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant"]);
   assert.ok(vue.bilan.resistances.some(l=>l.nom==="Acide"));
   assert.deepEqual(vue.bilan.handicap.map(l=>l.nom),["Vitesse","Esquive","Discrétion","Initiative","Magie"]);
@@ -1692,7 +1678,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.deepEqual([d.espece,d.famille,d.statut,d.alignement,d.entretien,d.logement,d.apprivoiser,d.trop_grand,d.renommable],
     ["Destrier","Équidés","Équipée","Neutre","10 PO par jour","Écuries","","",true]);
   assert.equal(d.portrait,"assets/montures/destrier/destrier-1-portrait.webp");
-  assert.deepEqual(d.attaque,{nom:"Sabots",degats:"10 à 80 PV",penetration:"Contondant 50"});
+  assert.deepEqual(d.attaque,{nom:"Sabots",degats:"10 à 80 PV",penetration:"Contondant"},"le type de son coup, sans pénétration");
   assert.deepEqual(d.caracs.map(c=>c.nom).slice(0,6),["Force","Constitution","Dextérité","Vitesse","Endurance","Esquive"]);
   assert.deepEqual(d.resistances.map(r=>r.nom),["Physique","Feu","Froid","Foudre","Poison"]);
   assert.deepEqual(d.competences.map(c=>c.nom),["Armes naturelles","Sabots","Discrétion","Intimidation"]);
@@ -1724,7 +1710,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.match(liste,/data-avatar src="assets(&#x2F;|\/)montures(&#x2F;|\/)destrier(&#x2F;|\/)destrier-1-carre\.webp"/);
   assert.match(liste,/data-mo-choisir="mo-licorne">\s*<span class="av"><svg data-k="mount"><\/svg><\/span>/);
   assert.match(detail,/data-mo-renommer="mo-destrier" aria-label="Renommer"/);
-  assert.match(detail,/aria-label="Pénétration" data-mesure>Contondant 50/);
+  assert.match(detail,/aria-label="[^"]+" data-mesure>Contondant</,"le type de son coup");
   assert.match(detail,/data-vue="stats"/);
   assert.equal(v.filtrable&&v.pages,true);
   assert.deepEqual(v.filtres.map(x=>[x.nom,x.n]),[["Bêtes à cornes",1],["Canidés",1],["Équidés",3]]);

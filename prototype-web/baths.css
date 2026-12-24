@@ -70,7 +70,7 @@
 .bath-close {position:absolute;top:44px;right:55px;width:50px;height:50px;font:48px/1 var(--police-texte)}
 .bath-students {min-height:0;overflow:auto;text-align:center;align-self:stretch}
 .bath-students>b {display:block;margin:10px auto;font-size:23px}
-.bath-room .camp-assignment{color:var(--bordeaux)}
+.bath-room .building-captain{color:var(--bordeaux);font:600 20px var(--police-texte);flex-direction:column;max-width:100%}
 .bath-room .bath-train{display:grid;justify-self:center;gap:1px;margin:12px;min-height:60px;font:700 23px/1.1 var(--police-texte)}
 .bath-train small{font:italic 18px/1.1 var(--police-texte)}
 .bath-student {

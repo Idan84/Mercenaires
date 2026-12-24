@@ -136,23 +136,17 @@ function campPages(page,count,prev,next){
   </nav>`;
 }
 
-function captainRoomLabel(room){
-  return room.label||room.name||room.trains;
-}
-function captainTrainingChoice(c){
-  const rules=campaignRules(),current=rules.captainTraining(c);
-  const room=rules.trainingRooms(c).find(r=>r.code===current);
-  return `<div class="camp-assignment"><span>Capitaine demain · ${esc(room?captainRoomLabel(room):"Taverne")}</span>
-    <button type="button" class="cap-btn" data-captain-picker>Changer d’entraînement</button></div>`;
-}
-function trainingOptions(c,index,action,prev,next){
-  const rules=campaignRules(),current=rules.captainTraining(c)||"";
-  const rooms=[...rules.trainingRooms(c),{code:"",label:"Taverne"}];
-  const count=Math.ceil(rooms.length/12),page=Math.max(0,Math.min(index,count-1));
-  const buttons=rooms.slice(page*12,page*12+12).map(room=>
-    `<button type="button" class="cap-btn" ${action}="${esc(room.code)}" aria-pressed="${room.code===current}">${esc(captainRoomLabel(room))}</button>`
-  ).join("");
-  return `<div class="train-options">${buttons}</div>${campPages(page,count,prev,next)}`;
+function captainTrainingChoice(c,label="Le capitaine"){
+  const rules=campaignRules(),rooms=rules.trainingRooms?rules.trainingRooms(c):[];
+  if(!rooms.length) return "";
+  const current=rules.captainTraining(c)||"";
+  const option=(value,label)=>`<option value="${esc(value)}"${value===current?" selected":""}>${esc(label)}</option>`;
+  // Le Mémorial n'est pas un bâtiment à construire : son nom vient de sa salle.
+  const groupName=building=>rules.campBuildingRow(building)?.nom||rooms.find(room=>room.building===building)?.name||building;
+  const groups=[...new Set(rooms.map(room=>room.building))].map(building=>`<optgroup label="${esc(groupName(building))}">${
+    rooms.filter(room=>room.building===building).map(room=>option(room.code,room.code===building&&building!=="magic_school"?room.trains:room.label)).join("")}</optgroup>`).join("");
+  return `<label class="building-captain" title="Chaque matin, avant les autres et sans test ; à partir de demain.">${esc(label)}
+      <select data-captain-training>${option("","À la taverne")}${groups}</select></label>`;
 }
 
 // Dialogue des bâtiments hors école. Les offres restent traitées par les gestionnaires du métier.
@@ -178,19 +172,10 @@ function openCampPicker(title,contents){
     const d=button.dataset;
     if(d.pickerStep){turn(Number(d.pickerStep));return;}
     dialog.close();
-    if(d.pickerRoom!=null) chooseCaptainTraining(d.pickerRoom);
   });
   document.body.append(dialog);
   dialog.showModal();
   paint();
-}
-function openTrainingPicker(){
-  const title="Entraînement du capitaine";
-  openCampPicker(title,page=>`<section class="dorm-sheet camp-training">
-    <header><h2>${title}</h2>Où le capitaine s’entraînera-t-il demain ?</header>
-    <button class="register-close" type="button" data-picker-close aria-label="Fermer">×</button>
-    ${trainingOptions(game.campaign,page,"data-picker-room",'data-picker-step="-1"','data-picker-step="1"')}
-  </section>`);
 }
 function postPickerPage(post,title,page){
   const c=game.campaign,steward=post==="steward";
@@ -556,8 +541,7 @@ function initializeCampBuildingsUi(){
   if(typeof magicSchoolUi!=="undefined") magicSchoolUi.bind($("building-view"));
   if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
   document.addEventListener("click",event=>{
-    if(event.target.closest("[data-captain-picker]")) openTrainingPicker();
-    else if(event.target.closest("[data-train-sauna]")) chooseCaptainTraining("baths_sauna");
+    if(event.target.closest("[data-train-sauna]")) chooseCaptainTraining("baths_sauna");
     else if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();
     else if(event.target.closest("[data-dorm-quarter]")) buildLieutenantQuarter();
@@ -567,6 +551,8 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-open-tavern-place]")&&typeof openTavernPlace==="function") openTavernPlace(event.target.closest("[data-open-tavern-place]").dataset.openTavernPlace);
   });
   document.addEventListener("change",event=>{
+    const select=event.target.closest?.("[data-captain-training]");
+    if(select) chooseCaptainTraining(select.value);
     const slaves=event.target.closest?.("[data-build-slaves]");
     if(slaves) chooseBuildSlaves(slaves.checked);
   });

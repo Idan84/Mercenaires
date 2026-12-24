@@ -36,7 +36,7 @@ const magicSchoolUi=(()=>{
     const ty=(.5-(y+h/2)/936)*100*scale;
     return "translate("+tx+"%,"+ty+"%) scale("+scale+")";
   }
-  let lesson=null,picker=false,studyRoom="",selected="",page=0,passage=null;
+  let lesson=null,studyRoom="",selected="",page=0,passage=null;
   function cancelPassage(){
     if(!passage) return;
     const {animation,box}=passage;
@@ -44,7 +44,7 @@ const magicSchoolUi=(()=>{
     animation.cancel();
     box.classList.remove("magic-entering");
   }
-  function reset(){ cancelPassage();lesson=null;picker=false;studyRoom=selected="";page=0; }
+  function reset(){ cancelPassage();lesson=null;studyRoom=selected="";page=0; }
 
   function hall(c,rules,level){
     const room=selected==="studies"?studyRoom:selected;
@@ -219,20 +219,13 @@ const magicSchoolUi=(()=>{
     return parchment("Bibliothèque","Manuels de sorts",rows||"<p>Aucun manuel dans la bibliothèque.</p>",nav);
   }
   function generalRoom(c,rules){
-    const rooms=rules.trainingRooms(c),captain=rules.captainTraining(c);
-    const active=rooms.find(r=>r.code===captain);
-    if(picker){
-      const choices=trainingOptions(c,page,"data-school-train",'data-school-step="-1"','data-school-step="1"');
-      return parchment("Salle généraliste","Où le capitaine s’entraînera-t-il demain ?",choices,button(school,"Retour à la salle"));
-    }
     const level=rules.buildingLevel(c,school),students=campTraineesLine(c,school,level);
     return parchment("Salle généraliste","Puissance magique · Niveau "+fmt(level),`<div class="general">
       <section><img src="assets/dormitory/icones/mercenaires.webp" alt=""><strong>Aujourd’hui</strong>
         <em>${schoolStudents(c,school).length} / ${rules.buildingPlaces(c,school)} places occupées</em>
         ${students||"<p>Aucun élève dans cette salle.</p>"}</section>
       <section><img src="assets/hud/pictos-bas/combat.webp" alt=""><strong>Le capitaine</strong>
-        <em>Demain · ${esc(active?captainRoomLabel(active):"Taverne")}</em>
-        <button type="button" class="cap-btn" ${captain===school?"data-school-picker":'data-school-train="magic_school"'}>${captain===school?"Changer d’entraînement":"S’entraîner ici"}</button>
+        ${captainTrainingChoice(c,"Demain")}
       </section></div>`);
   }
   function register(c,rules){
@@ -292,7 +285,7 @@ const magicSchoolUi=(()=>{
   }
   function show(key){
     const previous=selected;
-    lesson=null;picker=false;
+    lesson=null;
     if(key==="studies"){
       if(previous!==school&&!previous.startsWith("magic_room_")) return;
       studyRoom=previous;
@@ -324,7 +317,7 @@ const magicSchoolUi=(()=>{
   }
   function back(){
     if(passage){ cancelPassage();return true; }
-    if(lesson!==null||picker){ show(selected);return true; }
+    if(lesson!==null){ show(selected);return true; }
     if(!selected) return false;
     show(selected==="studies"?studyRoom:"");return true;
   }
@@ -340,14 +333,13 @@ const magicSchoolUi=(()=>{
       const train=event.target.closest("[data-school-train]"),book=event.target.closest("[data-school-book]");
       if(train){
         event.stopPropagation();
-        picker=false;page=0;
+        page=0;
         chooseCaptainTraining(train.dataset.schoolTrain);
         return;
       }
-      if(book||event.target.closest("[data-school-picker]")){
+      if(book){
         event.stopPropagation();
-        if(book) lesson=book.dataset.schoolBook;
-        else picker=true;
+        lesson=book.dataset.schoolBook;
         page=0;
         renderBuildingPage();
         box.querySelector(".register-close,.plain-close")?.focus({preventScroll:true});

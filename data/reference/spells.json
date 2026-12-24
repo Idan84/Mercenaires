@@ -509,6 +509,7 @@
       "bonus_unite": "points",
       "caracteristiques": "Chance",
       "description": "La chance sourit à un allié, ou au lanceur, jusqu'à {portee} : {bonus} de Chance pendant {duree}, donc plus de coups critiques et moins d'échecs critiques.",
+      "icone": "spells/vie/blessing.webp",
       "cadre": "spells/vie/cadre.webp",
       "tags": [
         "role/soutien",
@@ -535,6 +536,7 @@
       "mana_diviseur_maitrise": 300,
       "transfert_facteur": 1.5,
       "description": "Le lanceur donne de ses propres PV à un autre allié jusqu'à {portee} : il en perd {effet}, l'allié en reçoit une fois et demie plus. Il ne donne que ce qu'il faut et garde toujours 1 PV.",
+      "icone": "spells/vie/life_link.webp",
       "cadre": "spells/vie/cadre.webp",
       "tags": [
         "role/soin"
@@ -556,6 +558,7 @@
       "mana_diviseur_maitrise": 300,
       "retire": "fuite,paralysie,gel,frenesie,sommeil,desespoir,brouillage",
       "description": "Délivre un allié, ou le lanceur, jusqu'à {portee} : de la peur (il cesse de fuir), de la paralysie, du gel, de la prison de glace, du sommeil, de la frénésie, du désespoir et du brouillage mental.",
+      "icone": "spells/vie/deliverance.webp",
       "cadre": "spells/vie/cadre.webp",
       "tags": [
         "role/soutien",
@@ -584,6 +587,7 @@
       "mana_base": 30,
       "mana_diviseur_maitrise": 300,
       "description": "Une lumière éclatante dans un rayon de {zone} autour d'une case jusqu'à {portee} : chaque mort-vivant qui s'y trouve, les nôtres compris, subit {effet} points de dégâts, que ni l'armure ni les résistances n'arrêtent. Sans effet sur les vivants.",
+      "icone": "spells/vie/holy_light.webp",
       "cadre": "spells/vie/cadre.webp",
       "tags": [
         "role/degats",

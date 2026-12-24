@@ -250,8 +250,10 @@ for(const [room,name,spellName] of [
   ["magic_room_summoning","Invocation","Corbeau"],
   ["magic_room_necromancy","Necromancie","Squelette"],
   ["magic_room_transmutation","Transmutation","Pétrification"],
-  ["magic_room_telekinesis","Telekinesie","Lévitation"]
+  ["magic_room_telekinesis","Telekinesie","Lévitation"],
+  ["magic_room_staff","Baton",null]
 ]){
+  const icon=room==="magic_room_staff"?"batons":"ecole-"+name.toLowerCase();
   game.campaign.company.gold=500;
   rules.trainingRooms=()=>[{code:room,building:school,label:rules.campBuildingRow(room).nom}];
   rules.captainTraining=()=>null;
@@ -268,7 +270,7 @@ for(const [room,name,spellName] of [
       assert.ok(fs.existsSync(path.join(web,file)),file);
       assert.ok(box.innerHTML.includes('src="'+file+'"'));
       assert.equal(box.innerHTML.match(/magic-school\/interiors\//g).length,1);
-      assert.ok(box.innerHTML.includes('src="assets/pictos/ecole-'+name.toLowerCase()+'.webp"'));
+      assert.ok(box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
       assert.match(box.innerHTML,/Aucun élève dans cette salle/);
       assert.ok(box.innerHTML.includes('data-school-train="'+room+'"'));
       assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
@@ -293,11 +295,17 @@ for(const [room,name,spellName] of [
   delete work[room];
   levels[room]=levels[school]=10;
   rules.captainTraining=()=>room;
-  rules.schoolDayOf=()=>({entries:[1,2,3,4,5].map(id=>({id,code:room,xp:120}))});
-  rules.spellStudy.studiesOf=()=>[{kind:"perfect",id:9,room,studentId:6,spellName}];
+  rules.schoolDayOf=()=>({entries:(spellName?[1,2,3,4,5]:[1,2,3,4,5,6]).map(id=>({id,code:room,xp:120}))});
+  rules.spellStudy.studiesOf=()=>spellName?[{kind:"perfect",id:9,room,studentId:6,spellName}]:[];
   click(room);
   assert.match(box.innerHTML,/6\/6 places/);
   assert.match(box.innerHTML,/Entraînement du capitaine/);
+  if(room==="magic_room_staff"){
+    assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
+    assert.ok(box.innerHTML.includes(rules.campBuildingRow(room).description));
+    console.log("Bâton : 55 couples école et salle, six places, capitaine et entraînement sans sorts OK");
+    continue;
+  }
   assert.match(box.innerHTML,/data-school="studies"/);
   click("studies");
   assert.ok(box.innerHTML.includes("interiors/"+name+"-10.webp"));

@@ -708,9 +708,11 @@ function gearTile(slot,item,{extraClass="",dealSlot=null}={}){
   // Fiole sans image : sa couleur dit ce qu'elle contient (soins, mana, poison).
   const potion=!art&&item?.itemType==="potion"?` gear-tile--potion gear-tile--${esc(String(item.templateId||"").replace(/^potion:/,""))}`:"";
   const framed=art?` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
+  // Manuel (Idan, 2026-12-24 : « un rappel avec le logo de l'école ») : l'icône du sort, le logo de son école en coin.
+  const school=art&&item?.itemType==="manual"&&typeof pictoPath==="function"?pictoPath("school",item.school||item.category):null;
   const title=item?"":` title="${esc(slot.label)} : vide"`;
-  return `<span class="gear-tile ${item?"is-filled":"is-empty"}${quality}${potion}${framed}${extraClass?" "+extraClass:""}" tabindex="${item?0:-1}"${title} data-slot="${esc(dealSlot||slot.id)}"${item?` data-item="${esc(item.id)}"`:""}>
-    ${art?`<img class="gear-art" src="${art}" alt="" loading="lazy">`:gearIcon(gearKind(slot,item))}${item?gearTooltip(item):""}
+  return `<span class="gear-tile ${item?"is-filled":"is-empty"}${quality}${potion}${framed}${school?" gear-tile--manual":""}${extraClass?" "+extraClass:""}" tabindex="${item?0:-1}"${title} data-slot="${esc(dealSlot||slot.id)}"${item?` data-item="${esc(item.id)}"`:""}>
+    ${art?`<img class="gear-art" src="${art}" alt="" loading="lazy">`:gearIcon(gearKind(slot,item))}${school?`<img class="gear-school" src="${esc(school)}" alt="" loading="lazy">`:""}${item?gearTooltip(item):""}
   </span>`;
 }
 // Case Dégâts (Idan, 2026-10-30) : des chiffres pour comparer les mercenaires, des scores et non des chances —

@@ -134,7 +134,28 @@ function itemCardGems(gems){
   return `<span class="item-card-gems" role="img" aria-label="${gems.count} emplacement${gems.count>1?"s":""} de gemme">${cells}</span>`;
 }
 
+// Manuel de sort (Idan, 2026-12-24 : « plus joli comme pour les cases équipements, y compris au survol ») : la grande
+// icône du sort dans son cadre, son école avec son logo, puis ce qu'il fait.
+function manualCardHtml(item){
+  const spell=(game?.referenceData?.spells?.rows||[]).find(s=>s.code===item.spellCode);
+  const school=spell?.ecole||item.school||item.category||"";
+  const art=spell?.icone?"assets/"+spell.icone.replace(/\.webp$/,"-large.webp"):null;
+  const logo=school&&typeof pictoPath==="function"?pictoPath("school",school):null;
+  const text=typeof manualDescription==="function"?manualDescription(item):item.description||"";
+  return `<div class="item-card-wrap"><div class="item-card item-card--t1 item-card--manual">
+    ${art?`<figure class="item-card-art"><img src="${esc(art)}" alt=""></figure>`:""}
+    <div class="item-card-head">
+      <div class="item-card-names">
+        <strong class="item-card-title">${esc(itemPublicName(item))}</strong>
+        <span class="item-card-sub item-card-school">${logo?`<img src="${esc(logo)}" alt="">`:""}${esc(school)}</span>
+      </div>
+    </div>
+    ${text?`<p class="item-card-flavor">${esc(text)}</p>`:""}
+  </div></div>`;
+}
+
 function renderItemCard(item){
+  if(item?.itemType==="manual") return manualCardHtml(item);
   const card=itemCardRules()?.card(item);
   if(!card) return "";
   // L'image de l'objet dans le cadre de la carte (Idan, 2026-10-30 : « pas juste posée en extérieur »).

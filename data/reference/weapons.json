@@ -132,7 +132,7 @@
       "key": "attaque_part"
     },
     {
-      "source": "Tir : la Force du tireur compte (Idan, 2026-12-20 : fronde) — pour blesser, Perception + Force × combat.ranged.force_share ; pour les dégâts, × 2 × Force / 100, comme au corps à corps",
+      "source": "Tir : la Force du tireur compte (Idan, 2026-12-20 : fronde) — les dégâts × 2 × Force / 100, comme au corps à corps (2026-12-24 : plus d'étape Blesser)",
       "key": "force_au_tir"
     }
   ],

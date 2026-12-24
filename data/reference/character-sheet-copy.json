@@ -186,7 +186,7 @@
     {
       "nom": "Perception",
       "groupe": "mental",
-      "usage": "Aide à toucher, au corps à corps, au tir et avec les sorts lancés comme une flèche, et à repérer les ennemis cachés. Au tir, c’est elle qui fait blesser. Inutile pour qui est frappé dans le dos.",
+      "usage": "Aide à toucher, au corps à corps, au tir et avec les sorts lancés comme une flèche, et à repérer les ennemis cachés. Inutile pour qui est frappé dans le dos.",
       "description_referentiel": false
     },
     {
@@ -583,15 +583,15 @@
     }
   },
   "skills_usage": {
-    "Lames longues": "Toucher et blesser avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
-    "Lames courtes": "Toucher et blesser avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
-    "Armes d’hast": "Toucher et blesser avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
-    "Armes articulées": "Toucher et blesser avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
-    "Haches": "Toucher et blesser avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
-    "Bâtons": "Toucher et blesser avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
-    "Armes contondantes": "Toucher et blesser avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
-    "Armes de tir": "Toucher et blesser au tir avec ces armes. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
-    "Armes à feu": "Toucher et blesser au tir avec ces armes. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
+    "Lames longues": "Toucher avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
+    "Lames courtes": "Toucher avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
+    "Armes d’hast": "Toucher avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
+    "Armes articulées": "Toucher avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
+    "Haches": "Toucher avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
+    "Bâtons": "Toucher avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
+    "Armes contondantes": "Toucher avec ces armes, et les manier plus vite. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
+    "Armes de tir": "Toucher au tir avec ces armes. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
+    "Armes à feu": "Toucher au tir avec ces armes. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
     "Boucliers": "Bloquer les coups avec un bouclier. Se combine avec la maîtrise du bouclier tenu.",
     "Combat à deux armes": "Se battre avec une arme dans chaque main sans perdre en précision.",
     "Combat à deux mains": "Avec une arme tenue à deux mains, blesse plus souvent.",

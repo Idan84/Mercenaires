@@ -1800,8 +1800,8 @@
     // intendant, il rejoint la compagnie, même si le dortoir est plein. Humain des Cités libres, Érudit, Loyal neutre ;
     // une recrue de niveau 1 tirée normalement, puis toutes ses valeurs divisées par 2 (« La moitié d'une recrue ») ; il
     // garde ses 30 d'Intendance ; son portrait, sans biographie tirée ; son titre et son équipement. Salaire fixe, jamais
-    // renégocié. Ses jets de mort en
-    // mission sont toujours réussis, ses blessures durent deux fois plus (mission-end.js). Données : old-steward.json,
+    // renégocié. L'aptitude Immortel : ses jets de mort en mission sont toujours réussis, ses blessures durent deux fois
+    // plus (mission-end.js). Données : old-steward.json,
     // mercenaire. Une seule fois : null s'il est déjà là ou s'il n'y a pas de quoi le créer.
     function enlistOldSteward(state){
       const D=reference?.oldSteward,M=D?.mercenaire,old=state?.company?.oldSteward;
@@ -1811,7 +1811,8 @@
         forcedOrigin:M.origine,forcedAlignment:M.alignement,forcedAscendance:null});
       const share=Number(M.part_des_valeurs)||0.5,cut=v=>Math.max(0,Math.round((Number(v)||0)*share));
       for(const k of Object.keys(m.stats||{})) m.stats[k]=Math.max(1,cut(m.stats[k]));
-      for(const group of Object.values(m.skills||{})) for(const k of Object.keys(group||{})) group[k]=cut(group[k]);
+      for(const group of Object.values(m.skills||{})) for(const k of Object.keys(group||{}))
+        if(typeof group[k]!=="boolean") group[k]=cut(group[k]); // les aptitudes oui/non restent oui/non
       for(const k of Object.keys(m.resistances||{})) m.resistances[k]=cut(m.resistances[k]);
       if(m.skills?.camp) m.skills.camp.Intendance=Number(D.intendance)||30;
       m.pvMax=Math.ceil(3*((m.stats.Constitution||0)+0.2*(m.stats.Endurance||0)+0.1*(m.stats["Volonté"]||0)));
@@ -1821,7 +1822,9 @@
       const [first,...rest]=String(D.nom||"Cruxor Limortel").split(" ");
       Object.assign(m,{name:D.nom||"Cruxor Limortel",firstName:first,familyName:rest.join(" ")||null,sex:D.sexe||"M",unique:D.code||"cruxor",
         avatar:{id:D.code||"cruxor",portrait:M.portrait||null,full:M.plein_pied||M.portrait||null},biography:null,
-        deathProof:Boolean(M.jets_de_mort_reussis),woundFactor:Number(M.facteur_blessure)||1,salary:Number(M.salaire)||0});
+        salary:Number(M.salaire)||0});
+      // Ses aptitudes : Immortel (ses jets de mort en mission réussis, ses blessures deux fois plus longues ; mission-end.js).
+      for(const name of M.aptitudes||[]) if(m.skills?.physiology) m.skills.physiology[name]=true;
       delete m.naming;
       // Son titre (Idan, 2026-12-24 : « L'immortel, quoi d'autre ? (ça fera une répétition, ça m'amuse ! :) ») et son
       // équipement, à la place de celui de la recrue (« Il a une armure lourde, un pavois et une épée courte, le tout en

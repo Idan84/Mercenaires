@@ -1754,7 +1754,7 @@ function resolveMissionDuel(killed=false){
   for(const u of [me,foe]) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
   const part=(u,extra={})=>({id:u.character.id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
     stats:{...u.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(u),"Endurance"),"Volonté":m.engine.statWithGear(m.engine.rested(u),"Volonté")},
-    offMap:false,progress:u.progress||null,woundFactor:Number(u.character.woundFactor)||1,...extra});
+    offMap:false,progress:u.progress||null,woundFactor:m.endRules.immortalTraits(u.character,{mission:false}).woundFactor,...extra});
   const cause={kind:"challenged",by:{name:me.character.name,proper:true}};
   m.aftermath=m.endRules.resolveMissionEnd([part(me,{isCaptain:true}),part(foe,won?killed?{killed:true,cause}:{spared:true}:{})],{});
   for(const r of m.aftermath.results) missionLog(r.name+" — "+missionAftermathText(r),r.dead?"death":r.wounded?"bad":"info");
@@ -1885,7 +1885,7 @@ function resolveMissionMutiny(){
   for(const u of units) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
   const part=(u,extra={})=>({id:u.character.id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
     stats:{...u.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(u),"Endurance"),"Volonté":m.engine.statWithGear(m.engine.rested(u),"Volonté")},
-    offMap:false,progress:u.progress||null,cause:u.downCause||null,woundFactor:Number(u.character.woundFactor)||1,...extra});
+    offMap:false,progress:u.progress||null,cause:u.downCause||null,woundFactor:m.endRules.immortalTraits(u.character,{mission:false}).woundFactor,...extra});
   const cause={kind:"mutiny",by:{name:captain.character.name,proper:true}};
   const parts=[
     ...m.players.filter(u=>!u.summon&&!u.character?.mount).map(u=>part(u,u.character.id===d.captainId?{isCaptain:true}:{offMap:Boolean(u.offMap)})),
@@ -2121,7 +2121,7 @@ function cellarAftermath(m,winner,loser){
   const lost=m.endRules.resolveMissionEnd([{id:loser.character.id,name:loser.character.name,hp:loser.hp,pvMax:loser.pvMax,
     damageTaken:loser.damageTaken,stats:{...loser.character.stats,Endurance:m.engine.statWithGear(rested(loser),"Endurance"),
       "Volonté":m.engine.statWithGear(rested(loser),"Volonté")},offMap:Boolean(loser.offMap),progress:loser.progress||null,spared:true,
-    woundFactor:Number(loser.character.woundFactor)||1}],{});
+    woundFactor:m.endRules.immortalTraits(loser.character,{mission:false}).woundFactor}],{});
   const won={id:winner.character.id,name:winner.character.name,hp:winner.hp,pvMax:winner.pvMax,damageTaken:winner.damageTaken,
     dead:false,wounded:false,fatigueDays:0,outcome:"standing",progress:winner.progress||null};
   return {...lost,results:[won,...lost.results]};
@@ -2367,8 +2367,9 @@ function resolveMissionAftermath(){
       "Volonté":m.engine.statWithGear(m.engine.rested(u),"Volonté")},
     isCaptain:captainId!=null&&u.character.id===captainId,offMap:u.offMap,progress:u.progress||null,raised:Boolean(u.raised),
     cause:u.downCause||null,
-    // Cruxor Limortel (Idan, 2026-12-24) : ses jets de mort en mission sont réussis, ses blessures durent deux fois plus.
-    deathProof:Boolean(u.character.deathProof),woundFactor:Number(u.character.woundFactor)||1
+    // L'aptitude Immortel (Idan, 2026-12-24 ; mission-end.js) : ses jets de mort en mission sont réussis, ses blessures
+    // durent deux fois plus.
+    ...m.endRules.immortalTraits(u.character)
   }));
   const victory=m.winner==="player";
   // Défaite d'un contrat : l'ennemi tient le terrain, le jet de mort de nos mercenaires à terre est doublé (doc 17 §8).

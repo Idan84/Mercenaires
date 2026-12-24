@@ -39,7 +39,8 @@
       fatigueDamageCoefficient:k("mission.fatigue.damage_ratio_coefficient",2),
       fatigueEnduranceDivisor:k("mission.fatigue.endurance_divisor",100),
       fatigueMinDays:k("mission.fatigue.min_days",1),
-      fatigueMaxDays:k("mission.fatigue.max_days",7)
+      fatigueMaxDays:k("mission.fatigue.max_days",7),
+      immortalWoundFactor:k("aptitude.immortel.wound_factor",2)
     };
 
     function d100(){ return Math.floor(random()*100)+1; }
@@ -79,9 +80,17 @@
       return clamp(days,C.fatigueMinDays,C.fatigueMaxDays);
     }
 
-    // Cruxor Limortel (Idan, 2026-12-24 : « il réussit tous ces jets de morts en mission ! Mais il est blessé deux fois plus
-    // longtemps que les autres ! ») : p.woundFactor multiplie la durée de ses blessures (après les bornes de 7 à 60 jours) ;
-    // p.deathProof, son jet de mort est toujours réussi, relevé en zombie compris (Idan : « Il survit quand même »).
+    // L'aptitude Immortel (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel. […] Ca permettra de réutiliser
+    // ça pour des personnages spéciaux de campagne » ; Cruxor Limortel : « il réussit tous ces jets de morts en mission !
+    // Mais il est blessé deux fois plus longtemps que les autres ! ») : p.woundFactor multiplie la durée de ses blessures
+    // (après les bornes de 7 à 60 jours) ; p.deathProof, son jet de mort est toujours réussi, relevé en zombie compris
+    // (Idan : « Il survit quand même »). immortalTraits(personnage) les donne ; hors mission (Cave, Défi, mutinerie),
+    // seulement la durée des blessures.
+    const isImmortal=character=>character?.skills?.physiology?.Immortel===true;
+    function immortalTraits(character,{mission=true}={}){
+      const on=isImmortal(character);
+      return {deathProof:on&&mission,woundFactor:on?C.immortalWoundFactor:1};
+    }
     function woundDaysOf(p,options){
       const factor=Number(p.woundFactor)>0?Number(p.woundFactor):1;
       return Math.ceil(woundDays(p,options)*factor);
@@ -142,6 +151,8 @@
     return {
       constants:C,
       deathChance,
+      isImmortal,
+      immortalTraits,
       woundChance,
       woundSeverity,
       woundDays,

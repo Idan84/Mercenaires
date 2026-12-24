@@ -1003,10 +1003,13 @@ Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-
     divisées par 2** (caractéristiques, compétences, résistances ; « La moitié d'une recrue ») ; il garde **30
     d'Intendance**. PV, mana et réputation suivent ces valeurs.
   - **10 PO de salaire**, fixe : jamais renégocié ; pas de prime de mission.
+  - **L'aptitude Immortel** et son tag (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel. On ajoute
+    cette compétence chez Cruxor et le tag qui va avec ») ; doc 03, « Physiologie », et doc 20.
   - **Il réussit tous ses jets de mort en mission**, même relevé en zombie (« Il survit quand même ») : il rentre
     blessé. **Ses blessures durent deux fois plus longtemps** que celles des autres (après les bornes de 7 à 60 jours ;
     en mission, à la Cave, au Défi et à la mutinerie). Hors mission (Défi, mutinerie), il peut mourir comme les autres.
-  - Données : `old-steward.json`, `mercenaire` ; code : `campaign.js` (`enlistOldSteward`), `mission-end.js`.
+  - Données : `old-steward.json`, `mercenaire` (`aptitudes`) ; code : `campaign.js` (`enlistOldSteward`),
+    `mission-end.js` (`immortalTraits`).
 
 ## 17 — Laboratoire d’alchimie
 

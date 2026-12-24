@@ -368,6 +368,12 @@ Dans « Ce qu'il est », un tag par caractéristique exceptionnelle, et un tag a
 | Effrayant | Intimidation (compétence) | Terrorisant |
 | Séducteur | Charisme | Irrésistible |
 
+### Immortel, pour les personnages spéciaux de campagne (Idan, 2026-12-24)
+
+« On crée un tag lié à une compétence Immortel. On ajoute cette compétence chez Cruxor et le tag qui va avec. Ca
+permettra de réutiliser ça pour des personnages spéciaux de campagne. » Le tag **Immortel** (« Ce qu'il est » ; titre
+« L'immortel ») sort chez qui a l'aptitude du même nom (doc 03, « Physiologie »), jamais tirée à la génération.
+
 Résistances (Ignifugé, Paratonnerre, Frigorifugé, Mithridatisé) : la protection du combat (résistance avec l'équipement +
 armure portée + bonus) > 100 + étoiles (« base resistance exceptionnelle ») : il est immunisé. Pour que ce soit possible,
 le jeu n'a plus de plafond (Idan, 2026-11-21) : ni 75 % pour les éléments, ni 50 % pour la Résistance physique ; au-delà de
@@ -444,6 +450,7 @@ la réponse est non. Un calcul vide est à écrire.
 | Vole-t-il ? | Il sait voler ou est équipé d'une monture volante. | `capacite.vol ou monture.vol` | Vol |
 | A-t-il de la Régénération ? | Il a de la Régénération (valeur au-dessus de 0). | `capacite.regeneration > 0` | Régénération |
 | Respire-t-il sous l'eau ? | Respiration aquatique : il traverse l'eau profonde, normalement infranchissable, et s'y couvre. | `capacite.respiration_aquatique` | Amphibie |
+| Est-il immortel ? | Il a l'aptitude Immortel (personnages spéciaux de campagne ; Idan, 2026-12-24). | `capacite.immortel` | Immortel |
 | Grosse Brute : Force exceptionnelle ? | Force > 100 + étoiles de la compagnie (équipement compris). | `carac.force > base_carac_exceptionnelle + compagnie.etoiles` | Grosse Brute |
 | → Force de la nature : Force hors norme et la meilleure de la compagnie ? | Force > (100 + étoiles de la compagnie) × 1,5, et la meilleure Force de la compagnie (ex æquo compris). | `carac.force > (base_carac_exceptionnelle + compagnie.etoiles) * facteur_carac_superieure et carac.force >= compagnie.max.carac.force` | Force de la nature |
 | Insaisissable : Esquive exceptionnelle ? | Esquive > 100 + étoiles de la compagnie (équipement compris). | `carac.esquive > base_carac_exceptionnelle + compagnie.etoiles` | Insaisissable |

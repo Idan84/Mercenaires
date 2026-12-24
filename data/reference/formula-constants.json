@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 534,
+  "row_count": 535,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -776,6 +776,14 @@
       "description": "Prime de mission demandée = multiple × salaire × facteur de Courage × facteur de prétentions (doc 09 §6). 3 au départ, divisé par deux par Idan le 2026-10-25 (« les temps sont durs »).",
       "formule": "Prime de mission demandée",
       "valeur": 1.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Immortel — durée des blessures",
+      "code": "aptitude.immortel.wound_factor",
+      "description": "Avec l'aptitude Immortel, ses jets de mort en mission sont toujours réussis, et ses blessures durent ce facteur × plus longtemps (Idan, 2026-12-24 : « il est blessé deux fois plus longtemps que les autres ! »).",
+      "formule": "Fin de mission",
+      "valeur": 2,
       "version": "V1"
     },
     {

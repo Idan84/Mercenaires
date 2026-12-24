@@ -20,7 +20,18 @@ const R=file=>require(path.join(ROOT,"game-core",file));
 // Les données.
 const D=reference.oldSteward,M=D.mercenaire;
 assert.deepEqual([M.peuple,M.culture,M.origine,M.alignement],["Humain","Cités libres","Érudit","Loyal neutre"]);
-assert.deepEqual([M.part_des_valeurs,M.salaire,M.prime,M.jets_de_mort_reussis,M.facteur_blessure],[0.5,10,0,true,2]);
+assert.deepEqual([M.part_des_valeurs,M.salaire,M.prime,M.aptitudes],[0.5,10,0,["Immortel"]]);
+// L'aptitude Immortel (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel. On ajoute cette compétence chez
+// Cruxor et le tag qui va avec. Ca permettra de réutiliser ça pour des personnages spéciaux de campagne ») : jamais tirée.
+const skill=reference.skills.rows.find(r=>r.nom==="Immortel");
+assert.deepEqual([skill.domaine,skill.niveau,skill.type_de_valeur,skill.mode],["Physiologie","Aptitude","Binaire","Passive"]);
+assert.equal(reference.binaryAptitudeGrants.rows.find(r=>r.aptitude==="Immortel").mode,"disabled");
+assert.equal(reference.formulaConstants.rows.find(r=>r.code==="aptitude.immortel.wound_factor").valeur,2);
+const workshop=reference.tagWorkshop;
+assert.deepEqual(workshop.tests.find(t=>t.id==="t-immortel")?.non,["immortel"]);
+const tag=workshop.tags.find(t=>t.id==="immortel");
+assert.deepEqual([tag.nom,tag.titre,tag.parents],["Immortel","L’immortel",["ce-qu-il-est"]]);
+assert.match(read("game-core/tag-engine.js"),/put\("capacite\.immortel","Immortel","Capacités","oui\/non",c\.skills\?\.physiology\?\.Immortel===true\);/);
 // En guerrier (Idan, 2026-12-24 : « L'avatar de Cruxor en guerrier ! ») : le carré et le 9:16 ; l'intendant garde le sien.
 assert.deepEqual([M.portrait,M.plein_pied],["/assets/intendance/cruxor-guerrier.webp","/assets/intendance/cruxor-guerrier-pied.webp"]);
 for(const file of [M.portrait,M.plein_pied]) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",file)),file);
@@ -76,6 +87,7 @@ assert.ok(cruxor.items.every(i=>i.id.startsWith("item-"+cruxor.id+"-")));
 for(const [k,v] of Object.entries(drawn.stats)) assert.equal(cruxor.stats[k],Math.max(1,Math.round(v/2)),k);
 for(const [group,skills] of Object.entries(drawn.skills)) for(const [k,v] of Object.entries(skills)){
   if(group==="camp"&&k==="Intendance") continue;
+  if(typeof v==="boolean"){ assert.strictEqual(cruxor.skills[group][k],k==="Immortel"?true:v,group+" "+k); continue; }
   assert.equal(cruxor.skills[group][k],Math.round(v/2),group+" "+k);
 }
 for(const [k,v] of Object.entries(drawn.resistances)) assert.equal(cruxor.resistances[k],Math.round(v/2),k);
@@ -91,13 +103,18 @@ assert.match(read("game-core/salary-review.js"),/\|\|m\.contract\?\.fixedSalary\
 // Il reste lui-même : sauvegarde, avatars et biographies complétés au chargement.
 const restored=R("campaign.js").restoreCampaign(R("campaign.js").serializeCampaign(state)).state;
 const again=restored.company.roster.find(m=>m.id===cruxor.id);
-assert.deepEqual([again.unique,again.deathProof,again.woundFactor,again.avatar.id],["cruxor",true,2,"cruxor"]);
+assert.deepEqual([again.unique,again.skills.physiology.Immortel,again.avatar.id],["cruxor",true,"cruxor"]);
 rules.ensureAvatars?.(restored);
 rules.ensureBiographies?.(restored);
 assert.deepEqual([again.avatar.portrait,again.biography],["/assets/intendance/cruxor-guerrier.webp",null]);
 
 // En mission : ses jets de mort sont réussis, même relevé en zombie ; ses blessures durent deux fois plus.
+assert.equal(cruxor.skills.physiology.Immortel,true,"Cruxor a l'aptitude");
+assert.ok(state.company.roster.filter(m=>m!==cruxor).every(m=>m.skills.physiology.Immortel===false),"les autres non");
 const end=R("mission-end.js").createMissionEndRules({reference,random:()=>0});
+assert.deepEqual(end.immortalTraits(cruxor),{deathProof:true,woundFactor:2});
+assert.deepEqual(end.immortalTraits(cruxor,{mission:false}),{deathProof:false,woundFactor:2},"hors mission : seulement les blessures");
+assert.deepEqual(end.immortalTraits(intendant),{deathProof:false,woundFactor:1});
 const fall={id:9,name:"Cruxor Limortel",hp:-60,pvMax:60,damageTaken:120,stats:{Endurance:10,"Volonté":10}};
 assert.equal(end.resolveMissionEnd([fall]).results[0].dead,true,"un autre meurt");
 const saved=end.resolveMissionEnd([{...fall,deathProof:true,woundFactor:2}]).results[0];
@@ -110,7 +127,8 @@ assert.equal(end.resolveMissionEnd([{...fall,raised:true}]).results[0].dead,true
 
 // Branché : la fin de mission lit ses particularités ; l'Intendance le fait rester.
 const mission=read("prototype-web/mission.js");
-assert.match(mission,/deathProof:Boolean\(u\.character\.deathProof\),woundFactor:Number\(u\.character\.woundFactor\)\|\|1/);
+assert.match(mission,/\.\.\.m\.endRules\.immortalTraits\(u\.character\)\n  \}\)\);/);
+assert.equal((mission.match(/immortalTraits\([a-z.]*character,\{mission:false\}\)\.woundFactor/g)||[]).length,3,"Défi, mutinerie et Cave");
 const ui=read("prototype-web/steward-ui.js");
 assert.match(ui,/if\(result\.oldRetired&&typeof campaignRules==="function"\) result\.oldMember=campaignRules\(\)\.enlistOldSteward\?\.\(game\.campaign\)\|\|null;/);
 assert.match(ui,/quitte l’Intendance et reste dans la compagnie, comme mercenaire\./);

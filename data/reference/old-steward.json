@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "old-steward",
-  "description": "Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12) : un vieux qui était intendant avant le nouveau capitaine et qui veut juste partir à la retraite. Il est là par défaut au début de la partie, avec 30 d'Intendance (10 jusqu'au 2026-11-22), et fait tout ce que fait un intendant. Ce n'est pas un mercenaire : ni salaire, ni place au dortoir, ni fiche. Les mercenaires l'apprécient exactement comme ils apprécient le capitaine (Idan : « B »). Il ne demande à partir que quand on lui parle, à demi-mot, en fin de phrase (« il veut partir, mais il n'ose pas de lui-même ») : talk.greetings + talk.endings. Dès qu'un mercenaire devient intendant, il quitte le poste et reste comme mercenaire (Idan, 2026-12-24 : « si on le retire de l'intendance, on le garde comme mercenaire ! ») : talk.farewell ({intendant} : le prénom du nouveau), puis mercenaire (son identité, son titre « L’immortel », son équipement, la moitié des valeurs d'une recrue, 10 PO, ses jets de mort réussis en mission, ses blessures deux fois plus longues). portrait : l'image d'Idan (chemin sur le site). Code : game-core/old-steward.js ; écran : prototype-web/steward-ui.js.",
+  "description": "Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12) : un vieux qui était intendant avant le nouveau capitaine et qui veut juste partir à la retraite. Il est là par défaut au début de la partie, avec 30 d'Intendance (10 jusqu'au 2026-11-22), et fait tout ce que fait un intendant. Ce n'est pas un mercenaire : ni salaire, ni place au dortoir, ni fiche. Les mercenaires l'apprécient exactement comme ils apprécient le capitaine (Idan : « B »). Il ne demande à partir que quand on lui parle, à demi-mot, en fin de phrase (« il veut partir, mais il n'ose pas de lui-même ») : talk.greetings + talk.endings. Dès qu'un mercenaire devient intendant, il quitte le poste et reste comme mercenaire (Idan, 2026-12-24 : « si on le retire de l'intendance, on le garde comme mercenaire ! ») : talk.farewell ({intendant} : le prénom du nouveau), puis mercenaire (son identité, son titre « L’immortel », son équipement, la moitié des valeurs d'une recrue, 10 PO, l'aptitude Immortel : ses jets de mort réussis en mission, ses blessures deux fois plus longues). portrait : l'image d'Idan (chemin sur le site). Code : game-core/old-steward.js ; écran : prototype-web/steward-ui.js.",
   "code": "cruxor",
   "nom": "Cruxor Limortel",
   "sexe": "M",
@@ -69,8 +69,9 @@
     "part_des_valeurs": 0.5,
     "salaire": 10,
     "prime": 0,
-    "jets_de_mort_reussis": true,
-    "facteur_blessure": 2,
+    "aptitudes": [
+      "Immortel"
+    ],
     "portrait": "/assets/intendance/cruxor-guerrier.webp",
     "plein_pied": "/assets/intendance/cruxor-guerrier-pied.webp",
     "equipement": [

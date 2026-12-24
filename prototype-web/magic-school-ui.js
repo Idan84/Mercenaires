@@ -1,11 +1,12 @@
 "use strict";
 
-// Le hall et les quatre séries de portes partagent le repère du comparateur.
-// Les 220 calques ont déjà reçu leur correction de perspective. Ne pas les déformer.
+// Le hall et les cinq séries de portes partagent le repère du comparateur.
+// Les 275 calques ont déjà reçu leur correction de perspective. Ne pas les déformer.
 const magicSchoolUi=(()=>{
   const school="magic_school",dir="assets/magic-school/",tag=n=>String(n).padStart(2,"0");
   // Ordre de peinture du fond vers les branches de la Vie.
   const art=[
+    ["lightning","Foudre",715,45,230,230],
     ["fire","Feu",475,15,250,250],
     ["water","Eau",507,442,330,340],
     ["necromancy","Necromancie",1104,0,560,936],
@@ -33,7 +34,7 @@ const magicSchoolUi=(()=>{
     const hits=Object.entries(doors).map(([key,bounds])=>{
       const code=codeOf(key),row=rules.campBuildingRow(code),n=rules.buildingLevel(c,code);
       const text=row.nom+" · "+(n?"Niveau "+fmt(n):"À construire");
-      // Indicateur provisoire pour les six décors encore à dessiner.
+      // Indicateur provisoire pour les cinq décors encore à dessiner.
       const pending=n&&!art.some(entry=>entry[0]===key);
       return `<button type="button" class="magic-hit" data-school="${code}" style="${rect(bounds)}"
         aria-label="${esc(text)}" aria-pressed="${selected===code}"><span>${esc(text)}</span>${pending?`<b>${fmt(n)}</b>`:""}</button>`;

@@ -495,7 +495,7 @@ la réponse est non. Un calcul vide est à écrire.
 | → Connaît-il un sort de soutien ? | Tout sort qui cible un allié et qui augmente leur caractéristiques | à écrire | Soutien |
 | → Connait il un sort d'entrave ? | Tout sort qui cible un ennemi et qui reduit les carac | à écrire | Entrave |
 | As-t-il une arme de tir ou arme à feu ? | On ne prends pas un compte le pistolet qui est particulier | `((arme1.categorie = "Armes de tir" ou arme1.categorie = "Armes à feu") et arme1 != "Pistolet") ou ((arme2.categorie = "Armes de tir" ou arme2.categorie = "Armes à feu") et arme2 != "Pistolet")` | Tireur |
-| → Tireur, rang 1 : tire-t-il au niveau de la compagnie ? | Avec son arme de tir la plus efficace (hors pistolet) : Précision, Puissance au tir et Dextérité + Vitesse (équipement compris) > 60 + étoiles de la compagnie × 10 (Idan, 2026-11-22). | `tir.precision > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles et tir.puissance > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles et tir.dex_vit > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles` | Tireur |
+| → Tireur, rang 1 : tire-t-il au niveau de la compagnie ? | Avec son arme de tir la plus efficace (hors pistolet) : Précision et Dextérité + Vitesse (équipement compris) > 60 + étoiles de la compagnie × 10 (Idan, 2026-11-22 ; sans condition de puissance, 2026-12-24). | `tir.precision > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles et tir.dex_vit > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles` | Tireur |
 | → → Son arme de tir la plus efficace est-elle : Arc ? | L'arme de tir avec laquelle il fait le plus de dégâts est : Arc (Archer). | `tir.arme = "Arc"` | Archer |
 | → → Son arme de tir la plus efficace est-elle : Arbalète ? | L'arme de tir avec laquelle il fait le plus de dégâts est : Arbalète (Arbalétrier). | `tir.arme = "Arbalète"` | Arbalétrier |
 | → → Son arme de tir la plus efficace est-elle : Fronde ? | L'arme de tir avec laquelle il fait le plus de dégâts est : Fronde (Frondeur). | `tir.arme = "Fronde"` | Frondeur |
@@ -503,7 +503,7 @@ la réponse est non. Un calcul vide est à écrire.
 | → → Son arme de tir la plus efficace est-elle : Arquebuse ? | L'arme de tir avec laquelle il fait le plus de dégâts est : Arquebuse (Arquebusier). | `tir.arme = "Arquebuse"` | Arquebusier |
 | → → Son arme de tir la plus efficace est-elle : Canon à main ? | L'arme de tir avec laquelle il fait le plus de dégâts est : Canon à main (Canonnier). | `tir.arme = "Canon à main"` | Canonnier |
 | → → Son arme de tir la plus efficace est-elle : Tromblon ? | L'arme de tir avec laquelle il fait le plus de dégâts est : Tromblon (Tromblonnier). | `tir.arme = "Tromblon"` | Tromblonnier |
-| → → Tireur, rang 2 : est-il un tireur d'élite ? | Précision, Puissance au tir et Dextérité + Vitesse > 100 + étoiles × 10. Les rangs 3 demandent le rang 2 (Idan, 2026-11-22). | `tir.precision > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles et tir.puissance > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles et tir.dex_vit > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles` | Archer d'élite, Arbalétrier d'élite, Frondeur d'élite, Sarbacanier d'élite, Arquebusier d'élite, Canonnier d'élite, Tromblonnier d'élite, Sniper, Maître de la salve, Tireur d'escarmouche, Maître de la poudre noire |
+| → → Tireur, rang 2 : est-il un tireur d'élite ? | Précision et Dextérité + Vitesse > 100 + étoiles × 10. Les rangs 3 demandent le rang 2 (Idan, 2026-11-22 ; sans condition de puissance, 2026-12-24). | `tir.precision > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles et tir.dex_vit > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles` | Archer d'élite, Arbalétrier d'élite, Frondeur d'élite, Sarbacanier d'élite, Arquebusier d'élite, Canonnier d'élite, Tromblonnier d'élite, Sniper, Maître de la salve, Tireur d'escarmouche, Maître de la poudre noire |
 | → → → Sniper : précis et discret ? | Précision > 130 + étoiles × 10, et Discrétion (armure comprise) > 40 + étoiles × 10 (Idan, 2026-11-22). | `tir.precision > base_sniper_precision + tir_par_etoile * compagnie.etoiles et comp.discretion_effective > base_sniper_discretion + tir_par_etoile * compagnie.etoiles` | Sniper |
 | → → → Maître de la salve : enchaîne-t-il les tirs ? | Son arme enchaîne les tirs (arc, arbalète, fronde, sarbacane ; plus tard les arquebuses automatiques), et Dextérité + Vitesse > 150 + étoiles × 10 (Idan, 2026-11-22). | `tir.repetable et tir.dex_vit > base_salve + tir_par_etoile * compagnie.etoiles` | Maître de la salve |
 | → → → Tireur d'escarmouche : se déplace-t-il vite ? | PM > 6 (Idan, 2026-11-22). | `pm > pm_escarmouche` | Tireur d'escarmouche |
@@ -545,7 +545,7 @@ soins, `lancers.soin` = réserve ÷ coût moyen, `moy.cout.<tag de sort>` = coû
 (Idan, 2026-11-23, tags des écoles de magie, calqués sur les soins) `sorts.ecole.<école>`, `moy.chance.ecole.<école>`,
 `moy.cout.ecole.<école>`, `lancers.ecole.<école>`, et sur tous ses sorts `nb_ecoles_sorts`, `moy.chance.sorts`,
 `moy.cout.sorts`, `lancers.sorts` ; fonctions `arrondi_sup` et `arrondi_inf` ; le tir
-`tir.arme`, `tir.precision`, `tir.puissance`, `tir.dex_vit`, `tir.repetable`, `tir.degats_tour`, `pm`, `compagnie.etoiles`
+`tir.arme`, `tir.precision`, `tir.degats`, `tir.dex_vit`, `tir.repetable`, `tir.degats_tour`, `pm`, `compagnie.etoiles`
 de 1 à 15).
 
 ### Les dégâts moyens (2026-12-24)
@@ -562,10 +562,10 @@ meilleur set :
   rien d'autre, avec le meilleur type de l'arme.
 
 Les anciennes (`tir.puissance`, `contact.puissance`, `contact.force_charge`, `contact.percee_plates`,
-`contact.percee_ecailles`) restent jusqu'au passage de l'atelier, puis partent. Seuils proposés pour garder à peu près
-les mêmes mercenaires (1 500 recrues générées, 1 à 8 étoiles ; le pas de 10 par étoile et la réduction du fléau de
-l'atelier restent), à équilibrer ensuite ; la migration : `scripts/atelier-tags/degats-moyens.php`, lancée par JCH
-après la mise en ligne du code (sinon le jeu refuse ces variables, encore inconnues en ligne) :
+`contact.percee_ecailles`) ont disparu : JCH a passé l'atelier en ligne à sa version 2 le 2026-12-24 avec
+`scripts/atelier-tags/degats-moyens.php`, et la copie du dépôt (`data/reference/tag-workshop.json`) la suit. Seuils
+choisis pour garder à peu près les mêmes mercenaires (1 500 recrues générées, 1 à 8 étoiles ; le pas de 10 par étoile et
+la réduction du fléau de l'atelier restent), à équilibrer ensuite :
 
 | Tag | Ancien seuil | Nouveau seuil |
 |---|---|---|

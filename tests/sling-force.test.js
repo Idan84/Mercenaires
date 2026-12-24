@@ -56,9 +56,9 @@ assert.equal(cards.card({id:"a",name:"Arc",itemType:"weapon",tier:1,qualityCode:
 // Plus d'étape Blesser (Idan, 2026-12-24) : la Force compte pour les dégâts.
 assert.match(read("prototype-web/item-card-ui.js"),/card\.forceAtRange\?"La Force du tireur compte pour les dégâts":""/);
 
-// 4. Les tags lisent la Puissance au tir du moteur (Puissance au tir, tir.puissance) et l'arme la plus efficace par ses
+// 4. Les tags lisent les dégâts moyens d'un tir (tir.degats, le coup moyen du combat) et l'arme la plus efficace par ses
 //    dégâts : la règle y entre d'elle-même.
-assert.match(read("game-core/tag-engine.js"),/put\("tir\.puissance",[^\n]*engine\.attackPower\(tirUnit,"ranged"\)/);
+assert.match(read("game-core/tag-engine.js"),/put\("tir\.degats",[^\n]*coupMoyen\(tirUnit,"ranged",NU\)/);
 
 // 5. Les formules et les docs le disent.
 const formulas=JSON.parse(read("data/reference/game-formulas.json")).rows;

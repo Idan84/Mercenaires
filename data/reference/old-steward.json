@@ -71,8 +71,8 @@
     "prime": 0,
     "jets_de_mort_reussis": true,
     "facteur_blessure": 2,
-    "portrait": "/assets/intendance/cruxor.webp",
-    "plein_pied": null,
+    "portrait": "/assets/intendance/cruxor-guerrier.webp",
+    "plein_pied": "/assets/intendance/cruxor-guerrier-pied.webp",
     "equipement": [
       {
         "type": "armor",

@@ -993,8 +993,9 @@ Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-
   l'intendance, on le garde comme mercenaire ! ») : dès qu'un mercenaire est nommé, il fait ses adieux au poste (il ne
   le reprend pas tout seul si le nouvel intendant le perd ou meurt) et rejoint la compagnie le jour même, **même si le
   dortoir est plein**. Ses trois répliques d'adieu (`talk.farewell`) ont été validées par Idan le 2026-12-24.
-  - **Son identité** : Humain des Cités libres, Érudit, Loyal neutre ; son nom, son portrait carré
-    (`assets/intendance/cruxor.webp` ; le 9:16 viendra d'Idan), pas de biographie tirée.
+  - **Son identité** : Humain des Cités libres, Érudit, Loyal neutre ; son nom ; son avatar en guerrier (Idan :
+    « L'avatar de Cruxor en guerrier ! » ; `assets/intendance/cruxor-guerrier.webp`, carré, et
+    `cruxor-guerrier-pied.webp`, 9:16) ; pas de biographie tirée. L'intendant garde son portrait (`cruxor.webp`).
   - **Son titre, partout : « L'immortel »** (Idan : « quoi d'autre ? (ça fera une répétition, ça m'amuse ! :) »).
   - **Son équipement**, à la place de celui de la recrue : une **Armure de plates**, une **Épée courte** et un
     **Pavois**, **T3** (Idan : « Il a une armure lourde, un pavois et une épée courte, le tout en T3 ! »).

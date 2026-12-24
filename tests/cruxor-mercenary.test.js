@@ -21,8 +21,11 @@ const R=file=>require(path.join(ROOT,"game-core",file));
 const D=reference.oldSteward,M=D.mercenaire;
 assert.deepEqual([M.peuple,M.culture,M.origine,M.alignement],["Humain","Cités libres","Érudit","Loyal neutre"]);
 assert.deepEqual([M.part_des_valeurs,M.salaire,M.prime,M.jets_de_mort_reussis,M.facteur_blessure],[0.5,10,0,true,2]);
-assert.equal(M.portrait,"/assets/intendance/cruxor.webp");
-assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",M.portrait)),"son portrait carré");
+// En guerrier (Idan, 2026-12-24 : « L'avatar de Cruxor en guerrier ! ») : le carré et le 9:16 ; l'intendant garde le sien.
+assert.deepEqual([M.portrait,M.plein_pied],["/assets/intendance/cruxor-guerrier.webp","/assets/intendance/cruxor-guerrier-pied.webp"]);
+for(const file of [M.portrait,M.plein_pied]) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",file)),file);
+for(const file of ["cruxor-guerrier.jpg","cruxor-guerrier-pied.jpg"]) assert.ok(fs.existsSync(path.join(ROOT,"assets-src","intendance",file)),"master "+file);
+assert.equal(D.portrait,"assets/intendance/cruxor.webp");
 assert.equal(D.talk.farewell.length,3);
 assert.ok(D.talk.farewell.every(line=>!/Taverne/.test(line)),"ses adieux ne l'envoient plus à la Taverne");
 
@@ -53,7 +56,7 @@ assert.equal(rules.enlistOldSteward(state),null,"une seule fois");
 // Son identité.
 assert.deepEqual([cruxor.name,cruxor.firstName,cruxor.familyName,cruxor.sex,cruxor.unique],["Cruxor Limortel","Cruxor","Limortel","M","cruxor"]);
 assert.deepEqual([cruxor.people,cruxor.culture,cruxor.origin,cruxor.alignment,cruxor.ascendance],["Humain","Cités libres","Érudit","Loyal neutre",null]);
-assert.deepEqual(cruxor.avatar,{id:"cruxor",portrait:"/assets/intendance/cruxor.webp",full:"/assets/intendance/cruxor.webp"},"son carré, en attendant le 9:16");
+assert.deepEqual(cruxor.avatar,{id:"cruxor",portrait:"/assets/intendance/cruxor-guerrier.webp",full:"/assets/intendance/cruxor-guerrier-pied.webp"});
 assert.equal(cruxor.biography,null);
 assert.equal(cruxor.naming,undefined,"son nom ne se réaccorde pas");
 // Son titre (Idan, 2026-12-24 : « L'immortel, quoi d'autre ? (ça fera une répétition, ça m'amuse ! :) ») et son équipement
@@ -91,7 +94,7 @@ const again=restored.company.roster.find(m=>m.id===cruxor.id);
 assert.deepEqual([again.unique,again.deathProof,again.woundFactor,again.avatar.id],["cruxor",true,2,"cruxor"]);
 rules.ensureAvatars?.(restored);
 rules.ensureBiographies?.(restored);
-assert.deepEqual([again.avatar.portrait,again.biography],["/assets/intendance/cruxor.webp",null]);
+assert.deepEqual([again.avatar.portrait,again.biography],["/assets/intendance/cruxor-guerrier.webp",null]);
 
 // En mission : ses jets de mort sont réussis, même relevé en zombie ; ses blessures durent deux fois plus.
 const end=R("mission-end.js").createMissionEndRules({reference,random:()=>0});

@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 535,
+  "row_count": 536,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3648,6 +3648,14 @@
       "description": "Dans la négociation, la concession (14 §9) se compte sur l'augmentation qu'on lui refuse (Idan, 2026-11-04 : « Oui ») : concession = ce nombre × (1 − augmentation offerte ÷ augmentation demandée). Sans augmentation : 5 % qu'il accepte ; la moitié : environ 50 % ; les trois quarts : environ 75 %.",
       "formule": "Renégociation salariale",
       "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Renégociation — délai avant sa venue",
+      "code": "salary_review.delay_dice",
+      "description": "Une fois décidé (le d100), il vient voir le capitaine au bout d'1D(ce nombre) jours (Idan, 2026-12-24 : « on rajoute un D20 ensuite qui donne un nombre de jour entre le moment ou il constate qu'il est sous payé et sa venue vers le capitaine. Ca permettra d'étaler... »). Absent ce jour-là (mission, cachot) : le premier matin où il est au camp.",
+      "formule": "Renégociation salariale",
+      "valeur": 20,
       "version": "V1"
     },
     {

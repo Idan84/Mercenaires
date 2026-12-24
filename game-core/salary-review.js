@@ -9,7 +9,10 @@
 //   Intelligence, affinité avec le capitaine) ; assez payé : rien ;
 // - sinon, chance de venir réclamer = 100 / (1 + e^(−Δ/10)), Δ = 100 × écart + (Intelligence − 50) / 2 − 15, de 5 à 95 %
 //   (écart = théorique ÷ salaire − 1) ; s'il ne vient pas, rien avant sa prochaine étoile ;
-// - il réclame son salaire théorique ; la prime de mission ne bouge pas ;
+// - s'il vient, c'est au bout d'1D20 jours (Idan, 2026-12-24 : « on rajoute un D20 ensuite qui donne un nombre de jour
+//   entre le moment ou il constate qu'il est sous payé et sa venue vers le capitaine. Ca permettra d'étaler... ») ; absent
+//   ce jour-là (mission, cachot) : le premier matin où il est au camp ; plus sous-payé ce jour-là : il ne vient pas ;
+// - il réclame son salaire théorique du jour où il vient ; la prime de mission ne bouge pas ;
 // - la négociation (une scène au début de la journée, qui bloque le jeu) : Accepter, Proposer, Refuser ; jamais moins que son
 //   salaire actuel ; comme à la Taverne (14 §9, salaire seul) : il accepte, fait une contre-proposition ou rompt (il garde
 //   son salaire) ; mais la concession se compte sur l'augmentation qu'on lui refuse (Idan, 2026-11-04 : « Oui ») :
@@ -19,7 +22,8 @@
 //   d'accepter cette offre + Intimidation ou Charisme ÷ 2, au plus 95 %) ; ratée : −10 × 2 (intimidé) ou × 0,5 (convaincu).
 //
 // Constantes : salary_review.* (formula-constants.json). État : m.salaryStars (le niveau d'étoiles déjà vu) ;
-// state.company.salaryReviews (les demandes en attente de la scène). Module pur.
+// state.company.salaryReviews (les demandes : asked false tant qu'il n'est pas venu, dueDay le jour de sa venue ; puis
+// en attente de la scène). Module pur.
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
   const history=node?require("./history.js"):root.MercenairesHistory;
@@ -47,7 +51,8 @@
       scale:k("salary_review.chance.scale",10),min:k("salary_review.chance.min",5),max:k("salary_review.chance.max",95),
       granted:k("salary_review.affinity.granted",5),refused:k("salary_review.affinity.refused",-10),
       quitConcession:k("tavern.negotiation.quit_concession_coefficient",1.5),quitMax:k("tavern.negotiation.quit_max",95),
-      retryMax:k("salary_review.retry.max",95),concessionWeight:k("salary_review.concession_weight",50)
+      retryMax:k("salary_review.retry.max",95),concessionWeight:k("salary_review.concession_weight",50),
+      delayDice:k("salary_review.delay_dice",20)
     };
     const persuasion=Persuasion?Persuasion.createPersuasionRules({reference}):null;
     const STARS=[...(reference?.reputationStars?.rows||[])].sort((a,b)=>a.niveau-b.niveau);
@@ -79,9 +84,12 @@
       return clamp(100/(1+Math.exp(-delta/C.scale)),C.min,C.max);
     }
 
-    // Les demandes en attente de la scène.
-    const pending=state=>(state.company.salaryReviews||[]).filter(e=>memberOf(state,e.id));
+    // Les demandes en attente de la scène (il est venu) ; celles qui attendent sa venue (le D20).
+    const entries=state=>(state.company.salaryReviews||[]).filter(e=>memberOf(state,e.id));
+    const pending=state=>entries(state).filter(e=>e.asked!==false);
     const pendingOf=(state,id)=>pending(state).find(e=>e.id===id)||null;
+    const waiting=state=>entries(state).filter(e=>e.asked===false);
+    const waitingOf=(state,id)=>waiting(state).find(e=>e.id===id)||null;
     function canAdvance(state){
       const first=pending(state)[0];
       return first?{ok:false,reason:"Un mercenaire veut vous parler de son salaire : répondez-lui d’abord.",id:first.id}:{ok:true};
@@ -90,8 +98,21 @@
 
     // Chaque matin : ceux qui ont gagné une étoile depuis la dernière fois.
     function morning(state){
-      const report={tests:[],requests:[]};
+      const report={tests:[],requests:[],dropped:[]};
       if(!camp.salaryDemand) return report;
+      const away=m=>m.dungeon||camp.awayOf(state,m.id)||(state.company.deserting||[]).some(e=>e.id===m.id);
+      state.company.salaryReviews=entries(state);
+      // Ceux qui viennent aujourd'hui : le jour de sa venue est arrivé et il est au camp. Il réclame ce qu'il vaut ce
+      // jour-là ; l'étoile gagnée en attendant y compte (elle ne fera pas d'autre test).
+      for(const entry of waiting(state)){
+        const m=memberOf(state,entry.id);
+        if(state.day<entry.dueDay||away(m)) continue;
+        m.salaryStars=starLevel(m.reputation);
+        const demand=theoretical(state,m),current=salaryOf(m);
+        if(!(demand>current)){ close(state,entry); report.dropped.push({id:m.id,demand,current}); continue; }
+        Object.assign(entry,{asked:true,day:state.day,demand,current,salary:demand});
+        report.requests.push({id:m.id,mercenary:m,demand,current,chance:entry.chance,roll:entry.roll,delay:entry.delay});
+      }
       for(const m of rosterOf(state)){
         // Un salaire fixe (Cruxor Limortel, Idan, 2026-12-24 : « Il coute 10 Po de salaire ») ne se renégocie pas.
         if(m.id===state.company.captainId||!(salaryOf(m)>0)||m.contract?.fixedSalary) continue;
@@ -99,17 +120,17 @@
         // d'un départ) : l'étoile gagnée en route sera testée à son retour au camp (09-reputation §6).
         if(!Number.isFinite(m.salaryStars)) m.salaryStars=starLevel(m.reputation);
         // Au cachot, en mission, ou repéré en train de déserter : plus tard.
-        if(m.dungeon||camp.awayOf(state,m.id)||pendingOf(state,m.id)||(state.company.deserting||[]).some(e=>e.id===m.id)) continue;
+        if(away(m)||pendingOf(state,m.id)||waitingOf(state,m.id)) continue;
         const level=starLevel(m.reputation),before=m.salaryStars;
         m.salaryStars=level;
         if(!Number.isFinite(before)||level<=before) continue;
         const chance=requestChance(state,m),dice=chance>0?roll():null,asks=dice!=null&&dice<=chance;
-        report.tests.push({id:m.id,level,chance,roll:dice,asks});
+        const delay=asks?Math.floor(random()*C.delayDice)+1:null;
+        report.tests.push({id:m.id,level,chance,roll:dice,asks,delay});
         if(!asks) continue;
-        const demand=theoretical(state,m),current=salaryOf(m);
-        const entry={id:m.id,day:state.day,demand,current,salary:demand,refused:null,rounds:0,broken:null};
+        const entry={id:m.id,asked:false,noticed:state.day,dueDay:state.day+delay,delay,chance,roll:dice,day:null,demand:null,
+          current:null,salary:null,refused:null,rounds:0,broken:null};
         (state.company.salaryReviews||(state.company.salaryReviews=[])).push(entry);
-        report.requests.push({id:m.id,mercenary:m,demand,current,chance,roll:dice});
       }
       return report;
     }
@@ -190,7 +211,7 @@
       return settle(state,m,entry,entry.current,C.refused,{outcome:"refused"});
     }
 
-    return {constants:C,starLevel,theoretical,gap,requestChance,pending,pendingOf,canAdvance,morning,accept,refuse,offer,retryChance,retry,giveUp};
+    return {constants:C,starLevel,theoretical,gap,requestChance,pending,pendingOf,waiting,waitingOf,canAdvance,morning,accept,refuse,offer,retryChance,retry,giveUp};
   }
 
   return {createSalaryReviewRules};

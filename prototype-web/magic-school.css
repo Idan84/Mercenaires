@@ -48,9 +48,9 @@
 
 .magic-sheet .merc-mini-name {font-size:13px}
 .magic-register {grid-area:1/2;z-index:2;justify-self:center;width:min(820px,94%);padding:24px;gap:22px}
-.magic-register header,.magic-register nav {display:flex;align-items:center;justify-content:space-between;gap:18px}
+.magic-register header {display:flex;align-items:center;justify-content:space-between;gap:18px}
 .magic-register header strong {font:700 28px "EB Garamond",Georgia,serif;color:#f0d395}
-.magic-register nav,.magic-register .merc-tiles {justify-content:center}
+.magic-register .merc-tiles {justify-content:center}
 .magic-register .cap-btn {font-size:16px}
 #building-view .magic-register [hidden],.magic-register h4 {display:none}
 .magic-register .merc-tile details .steward-picks {grid-template-columns:1fr;top:auto;bottom:100%;max-height:300px;overflow:auto}
@@ -93,9 +93,6 @@
 .magic-school .vellum{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:drop-shadow(0 16px 21px #100703a6)}
 #building-view.magic-school .disp-register{grid-area:1/1/2/-1;z-index:3;justify-self:center}
 .magic-school:has(.disp-register) .magic-sheet{visibility:hidden}
-.magic-school .school-pages{display:flex;align-items:center;justify-content:center;gap:15px}
-.magic-school .school-pages button{border:0;background:none;color:var(--bordeaux);font:46px/1 var(--police-texte);width:58px}
-.magic-school .school-pages button:disabled{opacity:.25;cursor:default}
 .magic-school .plans-veil{position:absolute;inset:0;z-index:2;background:rgba(12,6,3,.49)}
 .magic-school .plans{grid-area:1/1/2/-1;align-self:center;justify-self:center;z-index:3;width:1170px;padding:48px 57px 32px;gap:14px;font-variant-numeric:lining-nums}
 .magic-school .plans header{text-align:center}
@@ -121,7 +118,7 @@
 .magic-school .ledger header p{font:500 24px/1.1 var(--police-texte);margin:4px 0 0;color:var(--encre)}
 .magic-school .ledger strong{font:700 29px/1.1 var(--police-texte)}
 .magic-school .ledger em{font:italic 22px/1.2 var(--police-texte);color:var(--encre-2)}
-.magic-school .ledger .cap-btn{min-height:44px;font:700 21px var(--police-texte)}
+.magic-school .ledger :not(.train-options)>.cap-btn,.magic-school .ledger>.cap-btn{min-height:44px;font:700 21px var(--police-texte)}
 .magic-school .ledger .end{justify-self:center;min-width:215px}
 .magic-school .general{display:grid;grid-template-columns:repeat(2,1fr)}
 .magic-school .general section{display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;padding:6px 0}
@@ -131,15 +128,12 @@
 .magic-school .book{display:grid;grid-template-columns:88px 1fr 192px 175px;align-items:center;gap:16px;min-height:114px;position:relative;font-size:21px}
 .magic-school .book+.book:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
 .magic-school .tome{width:85px;height:85px}
-.magic-school .book em,.reading{display:flex;align-items:center;gap:9px}
+.magic-school .book em,.magic-school .reading{display:flex;align-items:center;gap:9px}
 .magic-school .book .sigil{width:29px;height:29px;margin-top:3px}
 .magic-school .reading img{width:52px;height:52px}
 .magic-school .reading em{font-size:17px}
 .magic-school .general section>img{width:94px;height:94px;margin-bottom:12px}
 .magic-school .general p{font-size:21px}
-.magic-school .train-options{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.magic-school .train-options .cap-btn{font-size:19px;padding:3px 10px}
-.magic-school .train-options [aria-pressed=true]::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
 .magic-school .ledger button:focus-visible{outline:2px solid #925c22;outline-offset:3px}
 .magic-school .plans .plain-close{position:absolute;top:31px;right:53px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--bordeaux);font:500 48px/1 "EB Garamond",Georgia,serif}
 .magic-school .plans .plain-close:hover{transform:scale(1.15)}
@@ -147,4 +141,4 @@
 .magic-school .ledger .book strong{display:block;max-width:290px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .magic-school .general .merc-minis{justify-content:center;flex-wrap:wrap}
 .magic-school .general .merc-mini-name,.general .merc-mini-state{color:var(--encre);text-shadow:none}
-.magic-school .ledger .train-options .cap-btn{min-height:54px}
+.magic-register .camp-pages{--bordeaux:#ffe1ac}

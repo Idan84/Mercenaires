@@ -70,7 +70,7 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
   grid-template-rows:100px minmax(0,1fr) 48px;
 }
 .disp-register header h2 {margin-bottom:4px}
-.disp-register .register-close {
+.disp-register .register-close,.camp-training .register-close {
   position:absolute; top:44px; right:74px; width:50px; height:50px;
   color:var(--bordeaux); font-size:48px; line-height:1;
 }
@@ -100,8 +100,24 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
 }
 .disp-entry:is(:hover,:focus-visible) :is(b,em) {color:#ffdc9a}
 .disp-entry:is(:hover,:focus-visible) .disp-talk {opacity:1}
-.disp-register nav {display:flex;align-items:center;justify-content:center;gap:15px}
-.disp-register nav button {font-size:46px;line-height:1;width:58px;color:var(--bordeaux)}
-.disp-register nav button:disabled {opacity:.25;cursor:default}
-.disp-register :is(nav button:enabled,.register-close):hover {transform:scale(1.15)}
+/* Les registres, les stocks et les entraînements partagent les mêmes flèches. */
+.camp-pages{display:flex;align-items:center;justify-content:center;gap:15px;font:500 24px/1.1 "EB Garamond",Georgia,serif;font-variant-numeric:lining-nums}
+.camp-pages button{padding:0;border:0;background:none;font:inherit;font-size:46px;line-height:1;width:58px;color:var(--bordeaux,#7a1f1c)}
+.camp-pages button:disabled{opacity:.25;cursor:default}
+.camp-pages button:enabled:hover,.register-close:hover{transform:scale(1.15)}
+.camp-pages button:focus-visible,.camp-picker button:focus-visible{outline:2px solid #9a5522;outline-offset:1px}
 .dispensary button:focus-visible,.disp-register button:focus-visible {outline:2px solid #9a5522;outline-offset:1px}
+
+/* Les dialogues sont déjà mis à l’échelle par la feuille générale. */
+dialog.camp-picker{padding:0;border:0;background:none;width:max-content;max-width:none;max-height:none;overflow:visible}
+.camp-picker::backdrop{background:#10090585}
+.camp-picker .disp-register{width:1660px;height:730px}
+.camp-picker .camp-training{width:948px;padding:58px 76px 64px;gap:26px}
+.camp-training header{text-align:center;font:500 24px/1.1 var(--police-texte)}
+.camp-training header h2{color:var(--bordeaux);font:700 36px/1.15 var(--police-titre);margin:0 0 8px}
+.camp-training .register-close{border:0;background:none;padding:0;top:31px;right:43px;font-family:var(--police-texte)}
+.camp-assignment{display:grid;justify-items:center;gap:12px;padding:12px 0;font:600 21px/1.1 "EB Garamond",Georgia,serif}
+.camp-assignment .cap-btn,.building-post-panel [data-post-picker]{min-height:44px;font:700 21px "EB Garamond",Georgia,serif}
+.train-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.dorm-sheet .train-options .cap-btn{min-height:54px;padding:3px 10px;font:700 19px/1.1 var(--police-texte)}
+.train-options [aria-pressed=true]::before{border-image-source:url("assets/creation/bouton-rouge.webp")}

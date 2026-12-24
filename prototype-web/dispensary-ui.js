@@ -89,11 +89,7 @@ const dispensaryUi=(()=>{
   function registerHtml(title,caption,content,page,count,{
     close='data-disp="close"',prev='data-disp="prev"',next='data-disp="next"'
   }={}){
-    const pages=count>1?`<nav aria-label="Pages du registre">
-      <button type="button" ${prev} aria-label="Page précédente" ${page===0?"disabled":""}>‹</button>
-      <span aria-live="polite">${page+1} / ${count}</span>
-      <button type="button" ${next} aria-label="Page suivante" ${page===count-1?"disabled":""}>›</button>
-    </nav>`:"";
+    const pages=campPages(page,count,prev,next);
     return `<div class="dorm-sheet disp-register" aria-label="${esc(title)}">
       <header><h2>${esc(title)}</h2>${esc(caption)}</header>
       <button type="button" class="register-close" ${close} aria-label="Fermer">×</button>

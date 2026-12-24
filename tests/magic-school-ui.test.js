@@ -213,3 +213,24 @@ assert.doesNotMatch(box.innerHTML,/<select/);
 action("[data-school-picker]",{});
 assert.match(box.innerHTML,/data-school-train="magic_room_fire"/);
 console.log("Registre partagé, pagination, manuels, perfectionnement et annulation OK");
+
+// Les postes du camp réutilisent les portraits et la navigation des soins.
+ctx.MercenairesSchoolDirector={POSTS:[{key:"trainer",building:"trainer_barn",skill:"Dressage"}]};
+company.roster.forEach(m=>m.skills.animal={Dressage:100-m.id});
+const candidates=run('postPickerPage("trainer","Nommer un Dresseur",0)');
+assert.match(candidates,/data-post="trainer" data-director-offer="4"/);
+assert.match(candidates,/Dressage 96/);
+assert.match(candidates,/class="camp-pages"/);
+assert.match(candidates,/data-picker-step="-1"[^>]*disabled/);
+const last=run('postPickerPage("trainer","Nommer un Dresseur",1)');
+assert.match(last,/data-director-offer="24" disabled/);
+assert.match(last,/data-picker-step="1"[^>]*disabled/);
+assert.doesNotMatch(last,/data-director-offer="4"/);
+rules.trainingRooms=()=>Array.from({length:12},(_,i)=>({code:"room"+i,label:"Salle "+i}));
+rules.captainTraining=()=>"room2";
+const options=page=>run('trainingOptions(game.campaign,'+page+',"data-picker-room","data-prev","data-next")');
+assert.equal((options(0).match(/data-picker-room=/g)||[]).length,12);
+assert.match(options(0),/data-picker-room="room2" aria-pressed="true"/);
+assert.match(options(1),/data-picker-room="" aria-pressed="false">Taverne/);
+assert.doesNotMatch(options(1),/room2/);
+console.log("Maîtres du camp, limites du registre et affectations du capitaine OK");

@@ -159,10 +159,7 @@ const magicSchoolUi=(()=>{
   function slice(list,size){
     const count=Math.max(1,Math.ceil(list.length/size));
     page=Math.min(page,count-1);
-    const nav=count<2?"":`<nav class="school-pages">
-      <button type="button" aria-label="Page précédente" data-school-step="-1" ${page?"":"disabled"}>‹</button>
-      ${page+1} / ${count}
-      <button type="button" aria-label="Page suivante" data-school-step="1" ${page+1<count?"":"disabled"}>›</button></nav>`;
+    const nav=campPages(page,count,'data-school-step="-1"','data-school-step="1"');
     return {entries:list.slice(page*size,(page+1)*size),nav};
   }
   function people(c,item=null){
@@ -223,14 +220,10 @@ const magicSchoolUi=(()=>{
   }
   function generalRoom(c,rules){
     const rooms=rules.trainingRooms(c),captain=rules.captainTraining(c);
-    const label=r=>r.label||r.name||r.trains;
     const active=rooms.find(r=>r.code===captain);
     if(picker){
-      const {entries,nav}=slice([...rooms,{code:"",label:"Taverne"}],12);
-      const choices=entries.map(r=>`<button type="button" class="cap-btn" data-school-train="${esc(r.code)}"
-        aria-pressed="${r.code===captain}">${esc(label(r))}</button>`).join("");
-      return parchment("Salle généraliste","Où le capitaine s’entraînera-t-il demain ?",
-        '<div class="train-options">'+choices+'</div>'+nav,button(school,"Retour à la salle"));
+      const choices=trainingOptions(c,page,"data-school-train",'data-school-step="-1"','data-school-step="1"');
+      return parchment("Salle généraliste","Où le capitaine s’entraînera-t-il demain ?",choices,button(school,"Retour à la salle"));
     }
     const level=rules.buildingLevel(c,school),students=campTraineesLine(c,school,level);
     return parchment("Salle généraliste","Puissance magique · Niveau "+fmt(level),`<div class="general">
@@ -238,7 +231,7 @@ const magicSchoolUi=(()=>{
         <em>${schoolStudents(c,school).length} / ${rules.buildingPlaces(c,school)} places occupées</em>
         ${students||"<p>Aucun élève dans cette salle.</p>"}</section>
       <section><img src="assets/hud/pictos-bas/combat.webp" alt=""><strong>Le capitaine</strong>
-        <em>Demain · ${esc(active?label(active):"Taverne")}</em>
+        <em>Demain · ${esc(active?captainRoomLabel(active):"Taverne")}</em>
         <button type="button" class="cap-btn" ${captain===school?"data-school-picker":'data-school-train="magic_school"'}>${captain===school?"Changer d’entraînement":"S’entraîner ici"}</button>
       </section></div>`);
   }
@@ -249,7 +242,7 @@ const magicSchoolUi=(()=>{
     if(selected===school) return generalRoom(c,rules);
     return `<section class="building-card magic-register" aria-label="Apprentissages">
       <header><strong>Apprentissages</strong>${button(studyRoom,"Retour à la salle")}</header>
-      ${studyListHtml(c,studyRoom)||"<p>Aucun apprentissage en cours.</p>"}<nav hidden></nav></section>`;
+      ${studyListHtml(c,studyRoom)||"<p>Aucun apprentissage en cours.</p>"}<div class="study-pages"></div></section>`;
   }
   function paginate(panel){
     if(!panel) return;
@@ -258,11 +251,7 @@ const magicSchoolUi=(()=>{
     page=Math.min(page,Math.max(0,total-1));
     cards.forEach((card,i)=>card.hidden=Math.floor(i/per)!==page);
 
-    const nav=panel.querySelector("nav");
-    if(total<2) return;
-    nav.hidden=false;
-    nav.innerHTML=`<button type="button" data-school-step="-1" aria-label="Page précédente"${page?"":" disabled"}>‹</button>
-      ${page+1} / ${total}<button type="button" data-school-step="1" aria-label="Page suivante"${page+1<total?"":" disabled"}>›</button>`;
+    panel.querySelector(".study-pages").innerHTML=campPages(page,total,'data-school-step="-1"','data-school-step="1"');
   }
   // Peindre les neuf parties sur une seule surface évite les coutures à zoom fractionnaire.
   let paper;

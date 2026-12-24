@@ -126,21 +126,91 @@ function campBuildingLevelState(c,code,level){
   const students=schoolStudents(c,code);
   return `Niveau ${fmt(level)} · <span class="building-places" title="${esc(schoolStudentsTitle(c,students))}">${fmt(students.length)}/${fmt(places)} place${places>1?"s":""}</span>${effect?" · "+effect:""}`;
 }
-// Le capitaine (Idan, 2026-11-02 : « on choisit pour le cap et on est prioritaire ») : sa salle, chaque matin, avant les
-// autres et sans test ; parmi les salles et ailes de tous les bâtiments d'entraînement (2026-11-03), une ligne sous les
-// bâtiments, les salles rangées par bâtiment.
-function captainTrainingChoice(c){
-  const rules=campaignRules(),rooms=rules.trainingRooms?rules.trainingRooms(c):[];
-  if(!rooms.length) return "";
-  const current=rules.captainTraining(c)||"";
-  const option=(value,label)=>`<option value="${esc(value)}"${value===current?" selected":""}>${esc(label)}</option>`;
-  // Le Mémorial n'est pas un bâtiment à construire : son nom vient de sa salle.
-  const groupName=building=>rules.campBuildingRow(building)?.nom||rooms.find(room=>room.building===building)?.name||building;
-  const groups=[...new Set(rooms.map(room=>room.building))].map(building=>`<optgroup label="${esc(groupName(building))}">${
-    rooms.filter(room=>room.building===building).map(room=>option(room.code,room.code===building&&building!=="magic_school"?room.trains:room.label)).join("")}</optgroup>`).join("");
-  return `<label class="building-captain" title="Chaque matin, avant les autres et sans test ; à partir de demain.">Le capitaine
-      <select data-captain-training>${option("","À la taverne")}${groups}</select></label>`;
+// Même pagination pour les registres de personnes, les salles et les stocks.
+function campPages(page,count,prev,next){
+  if(count<2) return "";
+  return `<nav class="camp-pages" aria-label="Pages du registre">
+    <button type="button" ${prev} aria-label="Page précédente" ${page===0?"disabled":""}>‹</button>
+    <span aria-live="polite">${page+1} / ${count}</span>
+    <button type="button" ${next} aria-label="Page suivante" ${page===count-1?"disabled":""}>›</button>
+  </nav>`;
 }
+
+function captainRoomLabel(room){
+  return room.label||room.name||room.trains;
+}
+function captainTrainingChoice(c){
+  const rules=campaignRules(),current=rules.captainTraining(c);
+  const room=rules.trainingRooms(c).find(r=>r.code===current);
+  return `<div class="camp-assignment"><span>Capitaine demain · ${esc(room?captainRoomLabel(room):"Taverne")}</span>
+    <button type="button" class="cap-btn" data-captain-picker>Changer d’entraînement</button></div>`;
+}
+function trainingOptions(c,index,action,prev,next){
+  const rules=campaignRules(),current=rules.captainTraining(c)||"";
+  const rooms=[...rules.trainingRooms(c),{code:"",label:"Taverne"}];
+  const count=Math.ceil(rooms.length/12),page=Math.max(0,Math.min(index,count-1));
+  const buttons=rooms.slice(page*12,page*12+12).map(room=>
+    `<button type="button" class="cap-btn" ${action}="${esc(room.code)}" aria-pressed="${room.code===current}">${esc(captainRoomLabel(room))}</button>`
+  ).join("");
+  return `<div class="train-options">${buttons}</div>${campPages(page,count,prev,next)}`;
+}
+
+// Dialogue des bâtiments hors école. Les offres restent traitées par les gestionnaires du métier.
+function openCampPicker(title,contents){
+  const dialog=document.createElement("dialog");
+  dialog.className="camp-picker";
+  dialog.setAttribute("aria-label",title);
+  let page=0;
+  function paint(){
+    dialog.innerHTML=contents(page);
+    dialog.querySelector("[data-picker-close]").focus({preventScroll:true});
+  }
+  function turn(step){
+    if(!dialog.querySelector('[data-picker-step="'+step+'"]:enabled')) return;
+    page+=step;
+    paint();
+  }
+  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+  dialog.addEventListener("wheel",pageWheel(turn),{passive:false});
+  dialog.addEventListener("click",event=>{
+    const button=event.target.closest("button");
+    if(!button||button.disabled) return;
+    const d=button.dataset;
+    if(d.pickerStep){turn(Number(d.pickerStep));return;}
+    dialog.close();
+    if(d.pickerRoom!=null) chooseCaptainTraining(d.pickerRoom);
+  });
+  document.body.append(dialog);
+  dialog.showModal();
+  paint();
+}
+function openTrainingPicker(){
+  const title="Entraînement du capitaine";
+  openCampPicker(title,page=>`<section class="dorm-sheet camp-training">
+    <header><h2>${title}</h2>Où le capitaine s’entraînera-t-il demain ?</header>
+    <button class="register-close" type="button" data-picker-close aria-label="Fermer">×</button>
+    ${trainingOptions(game.campaign,page,"data-picker-room",'data-picker-step="-1"','data-picker-step="1"')}
+  </section>`);
+}
+function postPickerPage(post,title,page){
+  const c=game.campaign,steward=post==="steward";
+  const list=steward?stewardCandidates(c):schoolPostCandidates(c,post);
+  const skill=steward?"Intendance":masterSkill(post,list[0]).name;
+  const {entries,count,current}=dispensaryUi.pageOf(list,page);
+  const rows=entries.map(m=>{
+    const locked=Number(m.contract?.joinDay)>c.day;
+    const detail=steward?"Intendance "+fmt(stewardSkill(m)):postSkillText(post,m);
+    return dispensaryUi.registerEntry(m,steward?"data-steward-offer":"data-director-offer",
+      locked?"Arrivée demain":"Nommer","",detail,locked,false,steward?"":`data-post="${esc(post)}"`);
+  }).join("");
+  return dispensaryUi.registerHtml(title,"Par niveau décroissant en "+skill,rows||"<p>Aucun candidat disponible.</p>",current,count,
+    {close:"data-picker-close",prev:'data-picker-step="-1"',next:'data-picker-step="1"'});
+}
+function openPostPicker(post){
+  const title=post==="steward"?"Nommer un intendant":campPostCopy(post).panel.appoint;
+  openCampPicker(title,page=>postPickerPage(post,title,page));
+}
+
 // École de magie (Idan, 2026-11-01) : une ligne par salle, une fois l'École construite.
 function campRoomsList(c,code){
   const rules=campaignRules(),rooms=rules.campRoomCodes?rules.campRoomCodes(code):[];
@@ -486,7 +556,8 @@ function initializeCampBuildingsUi(){
   if(typeof magicSchoolUi!=="undefined") magicSchoolUi.bind($("building-view"));
   if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
   document.addEventListener("click",event=>{
-    if(event.target.closest("[data-train-sauna]")) chooseCaptainTraining("baths_sauna");
+    if(event.target.closest("[data-captain-picker]")) openTrainingPicker();
+    else if(event.target.closest("[data-train-sauna]")) chooseCaptainTraining("baths_sauna");
     else if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();
     else if(event.target.closest("[data-dorm-quarter]")) buildLieutenantQuarter();
@@ -496,8 +567,6 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-open-tavern-place]")&&typeof openTavernPlace==="function") openTavernPlace(event.target.closest("[data-open-tavern-place]").dataset.openTavernPlace);
   });
   document.addEventListener("change",event=>{
-    const select=event.target.closest?.("[data-captain-training]");
-    if(select) chooseCaptainTraining(select.value);
     const slaves=event.target.closest?.("[data-build-slaves]");
     if(slaves) chooseBuildSlaves(slaves.checked);
   });

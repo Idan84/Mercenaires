@@ -151,7 +151,7 @@ for(let i=1;i<=5;i++){
     assert.match(box.innerHTML,/is-entering/);
     assert.match(box.innerHTML,new RegExp("sauna-"+j+"[.]webp"));
     assert.match(box.innerHTML,/Réserve de mana/);
-    assert.match(box.innerHTML,/data-captain-training/);
+    assert.match(box.innerHTML,/data-captain-picker/);
     assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
     context.renderBuildingPage();
     assert.doesNotMatch(box.innerHTML,/is-entering/);
@@ -206,7 +206,7 @@ assert.equal(choice,sauna);
 rules.captainTraining=()=>choice;
 context.renderBuildingPage();
 assert.doesNotMatch(box.innerHTML,/data-train-sauna/);
-assert.match(box.innerHTML,/data-captain-training/);
+assert.match(box.innerHTML,/data-captain-picker/);
 context.openBuildingPage("dispensary");
 assert.doesNotMatch(box.innerHTML,/bath-world/);
 console.log("Bains : 25 raccords, chantier, sauna, entraînement et pagination de 0 à 100 fatigués OK");

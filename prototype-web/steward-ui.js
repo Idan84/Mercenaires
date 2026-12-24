@@ -43,20 +43,20 @@ function postAffinityText(n){ return (n>0?"+":n<0?"−":"")+fmt(Math.abs(Number(
 // 2026-11-22 : les tags sont calculés à chaque fois, doc 20 §12). Sans intendant : « Nommer un intendant » ouvre la liste
 // des mercenaires.
 // Le panneau à remplir peut être donné (Idan, 2026-12-01).
+function stewardSkill(m){return Number(m.skills?.camp?.Intendance)||0;}
+function stewardCandidates(c){
+  const company=c.company;
+  return company.roster.filter(m=>m.id!==company.captainId&&!(company.lieutenantIds||[]).includes(m.id)
+    &&m.id!==company.medicId&&!MercenairesCampPosts.postOf(c,m)).sort((a,b)=>stewardSkill(b)-stewardSkill(a));
+}
 function renderStewardPanel(panel=$("steward-panel")){
   if(!panel||!game.campaign) return;
   const copy=stewardCopy().panel||{},steward=currentSteward();
-  const company=game.campaign.company;
   // Les mercenaires à qui proposer le poste : sans intendant, ou pour remplacer Cruxor.
   // En tête de l'Intendance, la petite carte d'avant ; dans Ma Compagnie, sa petite fiche (Idan, 2026-12-04).
   const compact=panel===$("steward-panel")||typeof renderPostHolder!=="function";
-  const picks=()=>company.roster.filter(m=>m.id!==company.captainId&&!(company.lieutenantIds||[]).includes(m.id)&&m.id!==company.medicId&&!MercenairesCampPosts.postOf(game.campaign,m)).map(m=>{
-    // Recruté aujourd'hui : un poste attend le lendemain matin (Idan, 2026-11-02).
-    const arriving=Number(m.contract?.joinDay)>game.campaign.day;
-    return `<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick" data-steward-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:""}>
-      ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b></button>`;
-  }).join("");
-  const appoint=list=>list?`<details class="steward-offer"><summary class="talk-offer-btn" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</summary><div class="steward-picks">${list}</div></details>`:"";
+  const appoint=()=>stewardCandidates(game.campaign).length?
+    `<button type="button" class="cap-btn" data-post-picker="steward" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`:"";
   if(steward&&isOldSteward(steward)){
     const old=oldStewardCopy();
     const detail=String(old.panel?.detail||"").replace("{intendance}",fmt(Number(steward.skills?.camp?.Intendance)||0));
@@ -64,7 +64,7 @@ function renderStewardPanel(panel=$("steward-panel")){
       <button type="button" class="steward-face" data-steward-talk aria-label="${esc(copy.talk)}">${oldStewardPortrait(steward,"compact")}</button>
       <div class="steward-info"><small>${esc(stewardFill(copy.steward_title,steward))}</small><strong>${esc(steward.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>
-    </div>${appoint(picks())}`;
+    </div>${appoint()}`;
     return;
   }
   if(steward){
@@ -81,7 +81,7 @@ function renderStewardPanel(panel=$("steward-panel")){
     </div>`;
     return;
   }
-  panel.innerHTML=(panel===$("steward-panel")?'<p class="qm-vacant">Poste vacant</p>':"")+appoint(picks());
+  panel.innerHTML=(panel===$("steward-panel")?'<p class="qm-vacant">Poste vacant</p>':"")+appoint();
 }
 
 // Sa réponse à la nomination, dans la boîte de dialogue des échanges : il accepte toujours (Idan, 2026-12-01).
@@ -139,7 +139,7 @@ function renderStewardTalk(){
   $("steward-talk-options").innerHTML=options.slice(start,start+6).map((o,i)=>
     `<li><button type="button" data-steward-choice="${o.key}"${o.arg!=null?` data-arg="${esc(String(o.arg))}"`:""}${o.disabled?" disabled":""} title="${esc(o.detail||o.label)}">
      <span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${esc(o.label)}</span></button></li>`).join("");
-  $("steward-pages").innerHTML=pages>1?`<button data-steward-choice="prev" aria-label="Précédent">‹</button> ${t.page+1} / ${pages} <button data-steward-choice="next" aria-label="Suivant">›</button>`:"";
+  $("steward-pages").innerHTML=campPages(t.page,pages,'data-steward-choice="prev"','data-steward-choice="next"');
   t.pages=pages;
 }
 function openStewardTalk(){
@@ -159,7 +159,7 @@ function stewardTalk(choice,arg){
   if(!t||!steward) return;
   if(choice==="leave"){ $("steward-talk-dialog").close(); return; }
   if(choice==="prev"||choice==="next"){
-    t.page=(t.page+t.pages+(choice==="next"?1:-1))%t.pages;
+    t.page=Math.max(0,Math.min(t.pages-1,t.page+(choice==="next"?1:-1)));
     renderStewardTalk(); return;
   }
   if(choice!=="repay")t.page=0;
@@ -203,13 +203,8 @@ function initializeSteward(){
     if(/^[1-6]$/.test(event.key))$("steward-talk-options").querySelectorAll("button")[Number(event.key)-1]?.click();
     if(event.key==="ArrowLeft"||event.key==="ArrowRight")stewardTalk(event.key==="ArrowLeft"?"prev":"next");
   });
-  let lastWheel=0;
-  dialog.addEventListener("wheel",e=>{
-    if(game.stewardTalk?.pages>1&&e.deltaY&&Date.now()-lastWheel>200){
-      lastWheel=Date.now();
-      stewardTalk(e.deltaY>0?"next":"prev");
-    }
-  });
+  const turn=pageWheel(step=>stewardTalk(step>0?"next":"prev"));
+  dialog.addEventListener("wheel",e=>{if(game.stewardTalk?.pages>1)turn(e);},{passive:false});
   document.addEventListener("click",event=>{
     const offer=event.target.closest?.("[data-steward-offer]");
     if(offer){ offerStewardship(offer.dataset.stewardOffer); return; }

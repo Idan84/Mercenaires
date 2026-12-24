@@ -2246,6 +2246,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/illusion/fear.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/entrave",
@@ -2278,6 +2279,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/illusion/illusory_support.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/soutien",
@@ -2317,6 +2319,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/illusion/mass_courage.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/soutien",
@@ -2356,6 +2359,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/illusion/hidden_advance.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/soutien",
@@ -2389,6 +2393,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/illusion/psychic_shock.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/degats",
@@ -2420,6 +2425,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/illusion/frenzy.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/soutien",
@@ -2449,6 +2455,7 @@
       "description": "Le doute envahit un ennemi jusqu'à {portee} : {bonus} de Courage pendant {duree}. Il tient moins bien sous les coups et face à la peur.",
       "critique": false,
       "mana_diviseur_maitrise": 300,
+      "icone": "spells/illusion/despair.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/entrave",
@@ -2477,6 +2484,7 @@
       "description": "L'esprit d'un ennemi jusqu'à {portee} se brouille pendant {duree} : ses sorts ont {bonus}, plus si la Volonté du lanceur dépasse la sienne, moins sinon.",
       "critique": false,
       "mana_diviseur_maitrise": 300,
+      "icone": "spells/illusion/mind_fog.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/entrave",
@@ -2498,6 +2506,7 @@
       "description": "Un double illusoire du mage apparaît sur une case libre jusqu'à {portee} : les ennemis le prennent pour lui et l'attaquent. Il n'agit pas et disparaît au premier coup ou sort qui le touche, ou si le mage tombe.",
       "critique": false,
       "mana_diviseur_maitrise": 300,
+      "icone": "spells/illusion/decoy.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/protection"
@@ -2524,6 +2533,7 @@
       "description": "Un ennemi, jusqu'à {portee}, s'endort pendant {duree}, sauf s'il résiste grâce à sa Volonté : il ne fait plus rien, mais se réveille dès qu'il est blessé.",
       "critique": false,
       "mana_diviseur_maitrise": 300,
+      "icone": "spells/illusion/sleep.webp",
       "cadre": "spells/illusion/cadre.webp",
       "tags": [
         "role/entrave",

@@ -73,9 +73,10 @@
     function openPosts(state){
       return Math.min(Number(quarters(state))||0,Math.floor(countedMembers(state)/C.perLieutenant));
     }
-    // Pourquoi on ne peut pas nommer de lieutenant de plus, ou null.
-    function blocker(state){
-      const have=lieutenantsOf(state).length;
+    // Pourquoi on ne peut pas nommer de lieutenant de plus, ou null ; extra : en comptant autant de lieutenants de plus (les
+    // places libres de la fenêtre des lieutenants, Idan, 2026-12-23).
+    function blocker(state,extra=0){
+      const have=lieutenantsOf(state).length+(Number(extra)||0);
       if(have>=(Number(quarters(state))||0)) return {kind:"quarters",reason:"Il faut un quartier du lieutenant libre : construisez-en un au dortoir."};
       const needed=(have+1)*C.perLieutenant;
       if(countedMembers(state)<needed) return {kind:"members",needed,

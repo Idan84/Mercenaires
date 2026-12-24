@@ -82,6 +82,7 @@ const REFERENCE_FILES = {
   lieutenantDialogue: "lieutenant-dialogue.json",
   bodyguardMissions: "bodyguard-missions.json",
   merchants: "merchants.json",
+  villageMerchant: "village-merchant.json",
   mercenaryProfile: "mercenary-profile.json",
   mercenaryTitles: "mercenary-titles.json",
   oldSteward: "old-steward.json",

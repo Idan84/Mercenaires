@@ -15,9 +15,14 @@ function merchantRules(){
 }
 
 const merchantIsWoman=m=>String(m?.sex||"").toLowerCase().startsWith("f");
-const merchantView={tab:"buy",kind:"weapon"};
+// who : le marchand choisi dans la colonne (village, ou itinerant quand il en passe un).
+const merchantView={tab:"buy",kind:"weapon",who:null};
 const merchantRenown=()=>typeof campaignRules==="function"&&game.campaign?Number(campaignRules().companyRenown(game.campaign)?.total)||0:0;
 const merchantVisit=()=>game.campaign?merchantRules().visitOf(game.campaign,{renown:merchantRenown()}):null;
+// Le marchand du village (Idan, 2026-12-23 ; doc 18 §13 ; game-core/village-market.js) : Serge Quivantou, toujours là.
+const villageMarketRules=()=>typeof campaignRules==="function"?campaignRules().villageMarket||null:null;
+const villageVisit=()=>game.campaign&&villageMarketRules()?villageMarketRules().visitOf(game.campaign,{renown:merchantRenown()}):null;
+const VILLAGE_GOODS=[["wood","Bois","bois"],["stone","Pierre","pierre"]];
 
 // Le journal du matin : le marchand arrivé (rien quand il n'en vient pas : Idan, 2026-10-31).
 function logMerchantMorning(morning){
@@ -33,10 +38,10 @@ function renderMerchantPortrait(m){
   return `<span class="merchant-portrait">${m.portrait?`<img src="${esc(m.portrait)}" alt="">`:`<span class="merchant-initials">${esc(initials)}</span>`}</span>`;
 }
 
-function renderMerchantHead(visit){
+function renderMerchantHead(visit,subtitle=null){
   const m=visit.merchant,gold=Math.round(game.campaign.company.gold),steward=visit.steward;
   return `${renderMerchantPortrait(m)}
-    <div class="merchant-name"><h2>${esc(m.name)}</h2><small>${esc(m.culture||m.people||"")}</small></div>
+    <div class="merchant-name"><h2>${esc(m.name)}</h2><small>${esc(subtitle??(m.culture||m.people||""))}</small></div>
     ${visit.special?`<button type="button" class="talk-offer-btn merchant-talk-btn" data-merchant-talk title="${esc(m.name)} a quelque chose pour vous">Parler</button>`:""}
     ${steward?`<span class="merchant-steward" title="${esc(steward.name)} négocie pour vous">${steward.npc?oldStewardPortrait(steward,"compact"):renderAvatar(steward,{variant:"compact",kind:"portrait"})}</span>`:""}
     <span class="merchant-gold" title="Caisse de la compagnie"><b${gold<0?' class="is-negative"':""}>${fmt(gold)}</b> PO</span>`;
@@ -98,27 +103,63 @@ function renderMerchantSell(visit){
     attr:`data-merchant-sell="${esc(r.item.id)}"`,wanted:r.specialty,disabled:r.price===null,tip:r.price===null?"Il n’en veut pas":""})).join("")}</ul>`;
 }
 
+// Bois et pierre chez Serge : le cours du jour à l'unité et sa variation, la réserve de la compagnie, le nombre de lots
+// de 100, « Acheter » et « Vendre » au prix du lot ; dessous, son avis sur demain (sa réplique du jour).
+const villageUnit=price=>(Number(price)||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const villagePercent=change=>(Math.abs(Number(change)||0)*100).toLocaleString("fr-FR",{maximumFractionDigits:1});
+function renderVillageGoods(visit){
+  const c=game.campaign,gold=c.company.gold;
+  return `<div class="village-goods">${VILLAGE_GOODS.map(([res,label,picto])=>{
+    const q=visit.resources[res],have=Number(c.company[res])||0;
+    const change=q.change?`<span class="village-change village-change--${q.change>0?"up":"down"}">${q.change>0?"+":"−"}${villagePercent(q.change)} %</span>`:"";
+    return `<section class="village-good" aria-label="${esc(label)}">
+        <header><img src="assets/hud/picto-${picto}.webp" alt=""><h3>${esc(label)}</h3>
+          <span class="village-course"><b>${villageUnit(q.price)}</b> PO l’unité</span>${change}</header>
+        <p class="village-stock">En réserve <b>${fmt(have)}</b></p>
+        <div class="village-trade">
+          <label>Lots de ${fmt(q.lot)} <input type="number" min="1" step="1" value="1" data-village-lots="${res}"></label>
+          <button type="button" class="primary" data-village-buy="${res}"${gold<q.buy?` disabled title="Pas assez d’or"`:""}>Acheter · ${fmt(q.buy)} PO</button>
+          <button type="button" class="primary" data-village-sell="${res}"${have<q.lot?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>Vendre · ${fmt(q.sell)} PO</button>
+        </div>
+        ${q.opinion.text?`<blockquote class="village-opinion">« ${esc(q.opinion.text)} »</blockquote>`:""}
+      </section>`;
+  }).join("")}</div>`;
+}
+// La colonne des marchands : Serge, toujours là, et l'itinérant du jour quand il en passe un.
+function renderMerchantList(itinerant,village,who){
+  const pick=(key,m,sub)=>`<button type="button" class="merchant-pick${key===who?" active":""}" data-merchant-who="${key}" aria-pressed="${key===who}">
+      ${renderMerchantPortrait(m)}<span><b>${esc(m.name)}</b><small>${esc(sub)}</small></span></button>`;
+  return (village?pick("village",village.merchant,"Marchand du village"):"")
+    +(itinerant?pick("itinerant",itinerant.merchant,itinerant.merchant.culture||itinerant.merchant.people||"De passage"):"");
+}
 function renderMerchant(){
   const c=game.campaign;
-  // Le Marchand de la barre du bas (Idan, 2026-11-14) : grisé quand il n'y a pas de marchand ; son nom au survol.
+  // Le Marchand de la barre du bas (Idan, 2026-11-14) : grisé sans marchand ; Serge est toujours là (Idan, 2026-12-23).
   const hudButton=$("hud-merchant-btn");
   if(!c||!hudButton) return;
-  const visit=merchantVisit();
-  hudButton.disabled=!visit;
-  hudButton.title=visit?"Marchand : "+visit.merchant.name:"Pas de marchand aujourd’hui";
+  const itinerant=merchantVisit(),village=villageVisit();
+  hudButton.disabled=!itinerant&&!village;
+  const here=[village,itinerant].filter(Boolean).map(v=>v.merchant.name);
+  hudButton.title=here.length?(here.length>1?"Marchands : ":"Marchand : ")+here.join(", "):"Pas de marchand aujourd’hui";
+  const who=merchantView.who==="itinerant"&&itinerant?"itinerant":merchantView.who==="village"&&village?"village":itinerant?"itinerant":village?"village":null;
+  const visit=who==="village"?village:itinerant;
+  const list=$("merchant-list");
+  if(list) list.innerHTML=renderMerchantList(itinerant,village,who);
   const head=$("merchant-head"),tabs=$("merchant-tabs"),content=$("merchant-content");
   if(!visit){
     head.innerHTML=`<div class="merchant-name"><h2>Pas de marchand aujourd’hui</h2></div>`;
     tabs.innerHTML=content.innerHTML="";
     return;
   }
-  head.innerHTML=renderMerchantHead(visit);
-  const counts={buy:visit.offers.length,sell:(c.company.stock||[]).length};
-  tabs.innerHTML=[["buy","Acheter"],["sell","Vendre"]].map(([tab,label])=>{
+  head.innerHTML=renderMerchantHead(visit,who==="village"?"Marchand du village":null);
+  const sections=[["buy","Acheter",visit.offers.length],["sell","Vendre",(c.company.stock||[]).length],
+    ...(who==="village"?[["goods","Bois et pierre",null]]:[])];
+  if(!sections.some(([tab])=>tab===merchantView.tab)) merchantView.tab="buy";
+  tabs.innerHTML=sections.map(([tab,label,n])=>{
     const active=tab===merchantView.tab;
-    return `<button type="button" role="tab" class="merchant-tab${active?" active":""}" aria-selected="${active}" data-merchant-tab="${tab}">${label}<small>${counts[tab]}</small></button>`;
+    return `<button type="button" role="tab" class="merchant-tab${active?" active":""}" aria-selected="${active}" data-merchant-tab="${tab}">${label}${n==null?"":`<small>${n}</small>`}</button>`;
   }).join("");
-  content.innerHTML=merchantView.tab==="sell"?renderMerchantSell(visit):renderMerchantBuy(visit);
+  content.innerHTML=merchantView.tab==="goods"?renderVillageGoods(visit):merchantView.tab==="sell"?renderMerchantSell(visit):renderMerchantBuy(visit);
 }
 
 // « Rien que pour toi, capitaine » : sa réplique (merchants.json, repliques.rien_que_pour_toi), l'objet et son prix.
@@ -142,7 +183,9 @@ function openMerchantTalk(){
 }
 
 function merchantTrade(kind,id){
-  const rules=merchantRules(),options={renown:merchantRenown()};
+  const village=merchantView.who==="village"||!merchantVisit();
+  const rules=village?villageMarketRules():merchantRules(),options={renown:merchantRenown()};
+  if(!rules) return;
   const result=kind==="buy"?rules.buy(game.campaign,id,options):kind==="special"?rules.buySpecial(game.campaign,options):rules.sell(game.campaign,id,options);
   if(!result.ok){ tavernLog(result.reason,"warn"); renderMerchant(); return; }
   const name=itemPublicName(result.item);
@@ -155,8 +198,29 @@ function merchantTrade(kind,id){
   renderGame();
 }
 
+// Bois et pierre (Idan, 2026-12-23) : des lots de 100, au cours du jour.
+function villageGoodsTrade(kind,res){
+  const rules=villageMarketRules();
+  if(!rules) return;
+  const lots=Math.max(1,Math.floor(Number(document.querySelector?.(`[data-village-lots="${res}"]`)?.value)||1));
+  const result=kind==="buy"?rules.buyLots(game.campaign,res,lots):rules.sellLots(game.campaign,res,lots);
+  if(!result.ok){ tavernLog(result.reason,"warn"); renderMerchant(); return; }
+  const label=VILLAGE_GOODS.find(([key])=>key===res)?.[1]||res,name=rules.merchant.name;
+  if(typeof CampJournal!=="undefined") CampJournal.record({
+    icon:"merchant",text:(kind==="sell"?"Vente · ":"Achat · ")+fmt(result.units)+" "+label.toLocaleLowerCase("fr"),
+    detail:name+" · "+(kind==="sell"?"+":"−")+fmt(result.price)+" PO"
+  });
+  tavernLog(`${kind==="sell"?"Vendu à":"Acheté à"} ${name} : ${fmt(result.units)} ${label.toLocaleLowerCase("fr")} pour ${fmt(result.price)} PO.`,"gear");
+  saveGame();
+  renderGame();
+}
+
 function initializeMerchantUi(){
   document.addEventListener("click",event=>{
+    const who=event.target.closest?.("[data-merchant-who]");
+    if(who){ merchantView.who=who.dataset.merchantWho; renderMerchant(); return; }
+    const goods=event.target.closest?.("[data-village-buy],[data-village-sell]");
+    if(goods&&!goods.disabled){ villageGoodsTrade(goods.dataset.villageBuy?"buy":"sell",goods.dataset.villageBuy||goods.dataset.villageSell); return; }
     const tab=event.target.closest?.("[data-merchant-tab]");
     if(tab){
       merchantView.tab=tab.dataset.merchantTab;

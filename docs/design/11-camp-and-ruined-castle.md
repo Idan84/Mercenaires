@@ -224,8 +224,11 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
 
 ### Le lieutenant (Idan, 2026-10-25)
 
-- **Où** : au Dortoir (Idan, 2026-12-23), où l'on construit leurs quartiers : les lieutenants, leur aura, « Lui
-  parler », puis le poste libre (ou ce qui manque pour en avoir un).
+- **Où** : au Dortoir (Idan, 2026-12-23), où l'on construit leurs quartiers. Dès le premier quartier, un petit lien du
+  parchemin, « Mes lieutenants », ouvre une fenêtre au centre, au design de Mes mercenaires : les lieutenants seuls (un
+  clic ouvre la fiche, où l'on fait sa demande du jour), et un carré « + » par quartier libre pour en nommer un. Un
+  carré s'ouvre si les mercenaires suffisent (10 par lieutenant), sinon la fenêtre dit pourquoi ; le choix montre six
+  cartes par page, une carte propose le poste.
 - **Combien** : **10 mercenaires par lieutenant** (20 pour le deuxième…) et **un quartier** chacun. Le capitaine et
   l'intendant ne comptent pas dans les 10 ; les lieutenants, oui. Si l'effectif baisse, il garde son grade, mais on n'en
   nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir
@@ -634,6 +637,23 @@ la durée des blessures.
   à 50 : 10 jours → 8 ;
 - **Renommée** : + sa Médecine tant qu'il est en poste (+46 pour un médecin moyen) ;
 - **XP** : chaque blessé guéri pendant qu'il est en poste lui donne **40 XP de Médecine par jour** de blessure.
+
+**La page du Dispensaire** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1010) : un fond par
+niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau et la réduction de
+convalescence, le médecin (le nommer ou lui retirer le poste), « Voir les blessés » et l'amélioration. Le registre des
+blessés : 20 par page (4 × 5), du plus près de guérir au plus loin, flèches et molette ; un clic ouvre la fiche et sa
+discussion (le capitaine : la fiche seule). « Nommer un médecin » montre de même les candidats, par Médecine
+décroissante. La croix et Échap reviennent à l'accueil ; le bouton du lieu de la barre du bas mène aux bâtiments.
+Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») : « Aucun blessé. Soit vous êtes
+remarquablement compétent, soit personne n'est rentré. »
+
+**La page des Bains chauds** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1011) : un fond par
+niveau (`assets/baths/baths-1.webp` à `baths-5.webp`) ; le parchemin : le niveau, la fatigue réduite, le mana récupéré,
+« Voir les fatigués » (20 par page, du plus près d'être reposé au plus loin ; un clic ouvre la fiche et sa discussion)
+et l'amélioration. Le sauna se construit depuis cette page ; construit, sa porte (une par niveau du sauna,
+`door-1.webp` à `door-5.webp`) s'ouvre d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) :
+places, élèves du jour, « Entraîner le capitaine ici » (dès le lendemain matin ; puis le choix de sa salle) et
+amélioration (au plus le niveau des bains). La croix et Échap ramènent aux bains.
 
 ### Mémorial
 

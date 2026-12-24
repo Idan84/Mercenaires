@@ -22,38 +22,72 @@ function lieutenantFill(text,m,vars={}){
 function isCompanyLieutenant(c){ return Boolean(game.campaign&&c&&(game.campaign.company.lieutenantIds||[]).includes(c.id)); }
 function lieutenantAura(m){ return combatEngine().lieutenantAuraBonus({character:m,activeSet:1}); }
 
-// Au Dortoir : les lieutenants, puis le poste libre (ou ce qui manque pour en avoir un).
-function renderLieutenants(){
-  const box=$("lieutenants-panel"),c=game.campaign;
-  if(!box) return;
-  if(!c){ box.innerHTML=""; return; }
-  const rules=lieutenantRules(),copy=lieutenantCopy().panel||{};
-  const cards=rules.lieutenantsOf(c).map(m=>{
-    const talk=rules.canRequest(c,m),away=!talk.ok&&!talk.busy;
-    // Sa petite fiche, « Lieutenant » au cartouche, « Lui parler » en bouton capitaine (Idan, 2026-12-04 ; merc-card-ui.js).
-    if(typeof renderPostHolder==="function") return renderPostHolder(m,{title:"Lieutenant",
-      extra:esc(`${lieutenantFill(copy.aura,m,{aura:fmt(lieutenantAura(m))})} · ${fmt(Number(m.contract?.dailySalary)||0)} PO/j`),
-      action:`<button type="button" class="talk-offer-btn" data-lieutenant-speak="${esc(m.id)}"${away?` disabled title="${esc(talk.reason)}"`:""}>${esc(copy.talk||"")}</button>`});
-    return `<article class="lieutenant-card">
-      <button type="button" class="steward-face" data-character-id="${esc(m.id)}" aria-label="Voir la fiche de ${esc(m.name)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</button>
-      <div class="steward-info"><small>Lieutenant</small><strong>${esc(m.name)}</strong>
-        <span>${esc(lieutenantFill(copy.aura,m,{aura:fmt(lieutenantAura(m))}))} · ${fmt(Number(m.contract?.dailySalary)||0)} PO/j</span></div>
-      <button type="button" class="talk-offer-btn" data-lieutenant-speak="${esc(m.id)}"${away?` disabled title="${esc(talk.reason)}"`:""}>${esc(copy.talk||"")}</button>
-    </article>`;
-  }).join("");
-  const block=rules.blocker(c);
-  let open="";
-  if(block) open=`<p class="lieutenant-blocker">${esc(block.reason)}</p>`;
-  else{
-    const picks=rules.candidates(c).map(m=>`<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick" data-lieutenant-offer="${esc(m.id)}">
-      ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<span><b>${esc(m.name)}</b>${m.lieutenantTalk?`<small>${esc(copy.asked||"")}</small>`:""}</span></button>`).join("");
-    open=`<div class="steward-card steward-card--none"><div class="steward-info"><small>${esc(copy.free||"")}</small></div></div>`
-      +(picks?`<details class="steward-offer"><summary>${esc(copy.offer||"")}</summary><div class="steward-picks">${picks}</div></details>`
-        :`<p class="lieutenant-blocker">${esc(copy.nobody||"")}</p>`);
+// La fenêtre des lieutenants (Idan, 2026-12-23 : « Si il y a au moins un quartier de lieutenant, on met un petit lien qui
+// ouvre une fenêtre dans le centre avec uniquement les lieutenants et s'il y a des places de vide, un carré+ pour en nommer
+// un. On prend le même design que la partie all mercenaries ») : le lien est dans le parchemin du Dortoir
+// (camp-buildings-ui.js) ; les cartes sont celles de Mes mercenaires (roster-gallery-ui.js, roster.css), un clic ouvre la
+// fiche. Un carré + par quartier libre ; il ouvre le choix, six cartes par page, et une carte propose le poste. Échap
+// ramène du choix aux lieutenants, puis referme la fenêtre ; un clic hors de la fenêtre la referme.
+const LIEUTENANT_PICK_PAGE=6;
+const lieutenantsWindow={view:"list",page:0};
+function lieutenantsDialog(){ return $("lieutenants-dialog"); }
+function lieutenantCardHtml(p,attr,note=""){
+  return `<button type="button" class="person" ${attr}>${rosterPortrait(p)}
+    <span class="content">
+      <span><span class="name">${esc(p.nom)}</span><span class="culture">${note?esc(note):rosterCulture(p)}</span></span>
+      ${rosterRoleHtml(p)}${rosterMetrics(p)}
+    </span></button>`;
+}
+function lieutenantsWindowHtml(c){
+  const rules=lieutenantRules(),copy=lieutenantCopy().panel||{},quarters=Number(campaignRules().lieutenantQuarters(c))||0;
+  const lieutenants=rules.lieutenantsOf(c),block=rules.blocker(c),candidates=block?[]:rules.candidates(c);
+  const posts=MercenairesRecruitDialogue.fill(copy.posts||"",{quartiers:fmt(quarters),n:fmt(rules.countedMembers(c))},false);
+  const head=title=>`<header><h1 id="lieutenants-title">${esc(title)}</h1><p class="subhead">${esc(posts)}</p></header>`;
+  if(lieutenantsWindow.view==="pick"&&candidates.length){
+    const pages=Math.max(1,Math.ceil(candidates.length/LIEUTENANT_PICK_PAGE));
+    const page=Math.min(pages-1,Math.max(0,lieutenantsWindow.page));
+    lieutenantsWindow.page=page;
+    const profiles=rosterFacetProfiles(candidates.slice(page*LIEUTENANT_PICK_PAGE,(page+1)*LIEUTENANT_PICK_PAGE)).profiles;
+    const cards=profiles.map(p=>lieutenantCardHtml(p,`data-lieutenant-offer="${esc(p.id)}"`,p.character.lieutenantTalk?copy.asked:"")).join("");
+    const arrow=(dir,disabled)=>`<button type="button" class="lt-arrow" data-lieutenants-page="${dir}"${disabled?" disabled":""} aria-label="${dir<0?"Page précédente":"Page suivante"}">${rosterArrow(dir>0)}</button>`;
+    return `${head(copy.appoint||"")}<section class="lt-body"><h2>${esc(copy.offer||"")}</h2><div class="cards">${cards}</div>
+      ${pages>1?`<div class="lt-pager">${arrow(-1,page===0)}<span>${fmt(page+1)} / ${fmt(pages)}</span>${arrow(1,page>=pages-1)}</div>`:""}</section>`;
   }
-  // Le décompte (quartiers, mercenaires comptés) au survol du titre (Idan, 2026-10-31).
-  const posts=MercenairesRecruitDialogue.fill(copy.posts||"",{quartiers:fmt(campaignRules().lieutenantQuarters(c)),n:fmt(rules.countedMembers(c))},false);
-  box.innerHTML=`<h3 title="${esc(posts)}">${esc(copy.title||"Lieutenants")}</h3>${cards&&typeof renderPostHolder==="function"?`<div class="merc-tiles">${cards}</div>`:cards}${open}`;
+  lieutenantsWindow.view="list";
+  const profiles=lieutenants.length?rosterFacetProfiles(lieutenants).profiles:[];
+  const cards=profiles.map(p=>lieutenantCardHtml(p,`data-character-id="${esc(p.id)}"`)).join("");
+  // Une place par quartier libre ; elle s'ouvre si les mercenaires suffisent pour un lieutenant de plus (10 chacun).
+  const free=Math.max(0,quarters-lieutenants.length);
+  const reasons=Array.from({length:free},(_,i)=>rules.blocker(c,i)?.reason||(candidates.length?"":copy.nobody||""));
+  const slots=reasons.map(why=>`<button type="button" class="person slot" data-lieutenant-pick${why?` disabled title="${esc(why)}"`:""}><span class="plus" aria-hidden="true">+</span><span class="slot-label">${esc(copy.appoint||"")}</span></button>`).join("");
+  const note=reasons.find(Boolean)||"";
+  return `${head(copy.title||"Lieutenants")}<section class="lt-body"><div class="cards">${cards}${slots}</div>
+    ${note?`<p class="lt-note">${esc(note)}</p>`:""}</section>`;
+}
+function renderLieutenantsWindow(){
+  const dialog=lieutenantsDialog(),c=game.campaign;
+  if(!dialog) return;
+  if(!c){ if(dialog.open) dialog.close(); return; }
+  dialog.innerHTML=lieutenantsWindowHtml(c);
+  if(typeof rosterFit==="function") rosterFit(dialog);
+}
+function openLieutenantsWindow(view="list"){
+  const dialog=lieutenantsDialog();
+  if(!dialog||!game.campaign) return;
+  lieutenantsWindow.view=view;
+  lieutenantsWindow.page=0;
+  dialog.oncancel=event=>{
+    if(lieutenantsWindow.view!=="pick") return;
+    event.preventDefault();
+    lieutenantsWindow.view="list";
+    renderLieutenantsWindow();
+  };
+  renderLieutenantsWindow();
+  if(!dialog.open) dialog.showModal();
+}
+// Au rendu du camp : la fenêtre ouverte suit (une promotion, un départ).
+function renderLieutenants(){
+  if(lieutenantsDialog()?.open) renderLieutenantsWindow();
 }
 
 // La promotion : il accepte le poste, puis on parle salaire.
@@ -246,8 +280,14 @@ function showNextLieutenantReport(){
 
 function initializeLieutenantUi(){
   document.addEventListener("click",event=>{
+    if(event.target.closest?.("[data-lieutenants-open]")){ openLieutenantsWindow(); return; }
+    if(event.target.closest?.("[data-lieutenant-pick]")){ lieutenantsWindow.view="pick"; lieutenantsWindow.page=0; renderLieutenantsWindow(); return; }
+    const turn=event.target.closest?.("[data-lieutenants-page]");
+    if(turn){ lieutenantsWindow.page+=Number(turn.dataset.lieutenantsPage)||0; renderLieutenantsWindow(); return; }
+    // Un clic hors de la fenêtre (sur le fond) la referme.
+    if(event.target===lieutenantsDialog()){ lieutenantsDialog().close(); return; }
     const offer=event.target.closest?.("[data-lieutenant-offer]");
-    if(offer){ openLieutenantTalk(offer.dataset.lieutenantOffer); return; }
+    if(offer){ if(lieutenantsDialog()?.open) lieutenantsDialog().close(); openLieutenantTalk(offer.dataset.lieutenantOffer); return; }
     const speak=event.target.closest?.("[data-lieutenant-speak]");
     if(speak){ openLieutenantSpeak(speak.dataset.lieutenantSpeak); return; }
     const said=event.target.closest?.("[data-lieutenant-speak-choice]");

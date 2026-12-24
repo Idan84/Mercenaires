@@ -289,7 +289,11 @@ assert.deepEqual(cells("Dégâts"), ["<td><b>15 à 116</b> PV<small>en perforant
   "du plus petit au plus grand coup, et son type");
 assert.doesNotMatch(card, /Puissance|Pénétration/);
 assert.match(card, /<strong>Précision<\/strong><em>Les chances de toucher[^<]*<\/em><span>Nouvelles recrues : de 50 à 145\.<\/span>/);
-assert.doesNotMatch(card, /1D8|×1,2|Mêlée|Tir<|≈|Avant l’armure|PV par coup|%/);
+assert.doesNotMatch(card, /1D8|×1,2|Mêlée|Tir<|≈|Avant l’armure|PV par coup/);
+// Le critique (Idan, 2026-12-24 : « On ajoute une ligne Critique % ») : la meilleure chance parmi les types de l'arme ; le
+// seul pourcentage de la case.
+assert.equal(cells("Critique")[0], `<td><b>${String(Math.round(engine.criticalChance(lanceUnit,{type:"perforant",mode:"melee"})*10)/10).replace(".",",")} %</b></td>`);
+assert.equal((card.match(/%/g) || []).length, cells("Critique").length);
 fighter.equipment.slots = {weapon_set_1_main:"l"};
 assert.doesNotMatch(renderDamageCard(fighter), /Set 2|Aucune arme/, "set 2 vide : rien");
 fighter.equipment.slots = {};

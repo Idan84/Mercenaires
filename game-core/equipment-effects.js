@@ -151,9 +151,15 @@
         // La Force : au corps à corps, et au tir avec une fronde (weapons.json, force_au_tir ; Idan, 2026-12-20).
         mode==="melee"||engine.forceAtRange?.(weapon)?{label:"Force",factor:2*engine.statWithGear(unit,"Force")/100}:null
       ].filter(Boolean);
+      // Le critique au Toucher (Idan, 2026-12-24 : « On ajoute une ligne Critique % ») : la meilleure chance parmi les types
+      // de l'arme, comme l'aperçu de mission ; un coup perforant au contact y ajoute la Dextérité sous armure.
+      const matchups=engine.damageMatchups(TARGET,weapon);
+      const criticals=(matchups.length?matchups:[{type:"contondant"}]).map(m=>({type:capitalize(m.type),
+        chance:engine.criticalChance(unit,{type:m.type,mode})}));
+      const critical=Math.max(...criticals.map(x=>x.chance));
       return {hand,name:item.name,mode,twoHands,dice:low.weaponDice,min:low.damage,max:high.damage,factors,
-        precision:engine.attackPrecision(unit),power:engine.attackPower(unit,mode),
-        types:engine.damageMatchups(TARGET,weapon).map(m=>({type:capitalize(m.type),power:Number(weapon[POWER_COLUMN[m.type]])||0}))};
+        precision:engine.attackPrecision(unit),power:engine.attackPower(unit,mode),critical,criticals,
+        types:matchups.map(m=>({type:capitalize(m.type),power:Number(weapon[POWER_COLUMN[m.type]])||0}))};
     }
 
     // [{set, strikes}] pour les sets 1 et 2 : l'arme principale, la main secondaire au combat à deux armes, et l'arme

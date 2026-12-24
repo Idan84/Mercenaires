@@ -727,6 +727,7 @@ function renderDamageCard(c) {
     <thead><tr><td></td>${strikes.map(s => `<th scope="col"><small>Set ${s.set}${s.hand === "off" ? " · main secondaire" : s.twoHands ? " · à deux mains" : ""}</small><strong>${esc(s.name)}</strong></th>`).join("")}</tr></thead>
     <tbody>
       ${row("Précision", s => `<b>${Math.round(s.precision)}</b>`)}
+      ${row("Critique", s => `<b>${String(Math.round(s.critical * 10) / 10).replace(".", ",")} %</b>${new Set((s.criticals || []).map(x => x.chance)).size > 1 ? `<small>en ${esc(s.criticals.reduce((a, x) => x.chance > a.chance ? x : a).type.toLowerCase())}</small>` : ""}`)}
       ${row("Dégâts", s => `<b>${s.min} à ${s.max}</b> PV${s.types.length ? `<small>en ${s.types.map(type).join(" ou ")}</small>` : ""}`)}
     </tbody>
   </table></section>`;
@@ -1044,10 +1045,7 @@ const STAT_ICONS={
   "Charisme":'<path d="M4 17h16l-1.5-9.5-4.5 4.5-2-6.5-2 6.5-4.5-4.5zM4 20h16"/>',
   "Perception":'<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/>',
   "Chance":'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01" stroke-width="2.6"/>',
-  "Protection contre le tranchant":'<path d="M5 19 18 6M15 5l4 4M5 19l1-4 3 3z"/>',
-  "Protection contre le perforant":'<path d="M4 20 19 5M14 4h6v6M4 20l1.5-4.5 3 3z"/>',
-  "Protection contre le contondant":'<path d="M13 4l7 7-3 3-7-7zM11.5 9.5 4 17l3 3 7.5-7.5"/>',
-  // Les trois résistances physiques (Idan, 2026-12-24) : les mêmes pictos que la protection de l'armure pour ce type.
+  // Les trois résistances physiques (Idan, 2026-12-24) : les pictos de l'ancienne protection de l'armure pour ce type.
   "Résistance au tranchant":'<path d="M5 19 18 6M15 5l4 4M5 19l1-4 3 3z"/>',
   "Résistance au perforant":'<path d="M4 20 19 5M14 4h6v6M4 20l1.5-4.5 3 3z"/>',
   "Résistance au contondant":'<path d="M13 4l7 7-3 3-7-7zM11.5 9.5 4 17l3 3 7.5-7.5"/>',
@@ -1154,32 +1152,20 @@ function placeStatPopover(value){
   pop.classList.toggle("is-above",!below);
 }
 // Onglet Caractéristiques rangé par fonction (Idan, 2026-10-31) : Attaque et Défense ; Vitesse, Magie, Moral et
-// commandement ; Protection de l'armure et Résistances (character-sheet-copy.json, stats_layout). Chaque valeur compte
-// l'équipement porté, en vert si elle monte, en rouge si elle baisse.
-const ARMOR_PROTECTIONS={"Protection contre le tranchant":"tranchant","Protection contre le perforant":"perforant","Protection contre le contondant":"contondant"};
-function armorProtection(m,stat){
-  return Math.round(combatEngine().effectiveArmorResistance({character:m,activeSet:1},ARMOR_PROTECTIONS[stat]));
-}
+// commandement ; Résistances, la protection de l'armure comprise (Idan, 2026-12-24 : « On fusionne » ;
+// character-sheet-copy.json, stats_layout). Chaque valeur compte l'équipement porté, en vert si elle monte, en rouge si
+// elle baisse.
 function renderStatsTab(c){
   const copy=game.referenceData?.characterSheetCopy||{};
-  const rows=[...(copy.stats||[]),...(copy.protections||[])];
+  const rows=copy.stats||[];
   const layout=copy.stats_layout?.colonnes||[];
   const status=rosterStatus(c);
   const effects=c.stats?equipmentEffectRules().effects(c):{};
-  const label=(name,code)=>code==="resistance"?name.replace(/^Résistance (au |à la |aux )?/,"").replace(/^./,ch=>ch.toUpperCase())
-    :code==="protection"?name.replace(/^Protection contre le /,"").replace(/^./,ch=>ch.toUpperCase()):name;
+  const label=(name,code)=>code==="resistance"?name.replace(/^Résistance (au |à la |aux )?/,"").replace(/^./,ch=>ch.toUpperCase()):name;
   const line=(name,code)=>{
     const row=rows.find(r=>r.nom===name);
     // Une caractéristique sans effet en jeu (pas de texte d'usage) ne s'affiche pas.
     if(!row?.usage) return "";
-    if(ARMOR_PROTECTIONS[name]){
-      const value=armorProtection(c,name);
-      return `<div class="sheet-stat sheet-stat--${esc(pictoSlug(name))}">
-      ${statIcon(name)}
-      <span class="sheet-stat-name" tabindex="0">${esc(label(name,code))}${statTip(row)}</span>
-      <span class="sheet-stat-value${value<0?" is-malus":""}" tabindex="0">${fmt(value)}${comparePopover(c,value,m=>armorProtection(m,name))}</span>
-    </div>`;
-    }
     const effect=effects[name],value=effect?Math.round(effect.value):sheetStatValue(c,name);
     if(!Number.isFinite(value)) return "";
     // Régénération (Idan, 2026-11-01 : « il faut ») : seulement pour qui en a (sang de troll), pas une ligne à 0 pour tous.

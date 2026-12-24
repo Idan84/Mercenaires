@@ -547,9 +547,18 @@ function ficheComparaison(r,mots={}){
     valeurs:l.valeurs.map((v,i)=>({texte:ficheEquipValeur(l,v,mots),petit:(l.types_essais?.[i]||[]).join(" ou "),ecart:ficheEquipEcart(l.porte,v)}))
   }))}))};
 }
-// Le bilan de ce qu'il porte : un set par colonne (son arme ; précision, puissance, dégâts, pénétration, portée), puis
-// protection, résistances et handicap, avec ce que l'équipement y ajoute ou retire. noms : les noms des lignes de dégâts
-// (game-core/equipment-compare.js, NOMS).
+// Le bilan de ce qu'il porte : un set par colonne (son arme ; précision, critique, dégâts, portée), puis résistances (la
+// protection de l'armure comprise ; Idan, 2026-12-24 : « On fusionne ») et handicap, avec ce que l'équipement y ajoute
+// ou retire. noms : les noms des lignes de dégâts (game-core/equipment-compare.js, NOMS).
+const ficheEquipPourcent=n=>String(n).replace(".",",")+" %";
+// Le critique d'un set : la meilleure chance ; si elle change selon le type (le perforant au contact compte la
+// Dextérité), le type devant, en italique, et toutes au survol.
+function ficheCritique(s){
+  const liste=s.critiques||[],varie=new Set(liste.map(x=>x.chance)).size>1;
+  const meilleur=varie?liste.reduce((a,x)=>x.chance>a.chance?x:a,liste[0]):null;
+  return {texte:ficheEquipPourcent(s.critique),petit:"",type:meilleur?meilleur.type:"",
+    survol:varie?liste.map(x=>x.type.replace(/^./,c=>c.toUpperCase())+" : "+ficheEquipPourcent(x.chance)).join("\n"):""};
+}
 function ficheBilan(b,mots={},noms={}){
   const sets=b?.sets||[],portee={forme:"portee"},plage={forme:"plage"};
   const rang=(cle,texte,petit=()=>"")=>({degats:cle==="degats",nom:noms[cle]||cle,
@@ -562,9 +571,9 @@ function ficheBilan(b,mots={},noms={}){
     // Plus de Puissance ni de Pénétration d'armure (Idan, 2026-12-24 : on touche, puis on fait des dégâts ; l'arme garde
     // ses types de dégâts, en petit sous les dégâts).
     lignes_sets:[rang("precision",s=>ficheEquipNombre(s.precision)),
+      {degats:false,nom:noms.critique||"critique",valeurs:sets.map(ficheCritique)},
       rang("degats",s=>ficheEquipValeur(plage,s.degats,mots),s=>s.types.join(" ou ")),
       rang("portee",s=>ficheEquipValeur(portee,s.portee,mots))],
-    protection:(b?.protection||[]).map(l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:null})),
     resistances,handicap,colonnes:[{titre:titres.resistances,lignes:resistances},{titre:titres.handicap,lignes:handicap}]};
 }
 

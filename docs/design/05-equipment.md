@@ -186,10 +186,13 @@ courts et des chiffres.
   arme à deux mains se voit aussi, estompée, dans la main secondaire. Un clic sur une case : retirer, troquer, donner,
   réaménager (les échanges d’avant). La place des cases est dans le CSS du rendu e-silhouette de la bible ; le nom
   sous chaque case, dans character-sheet-copy.json (courts).
-- **Le bilan, en gros** (« Grille + bilan ») : les dégâts de chaque set (son arme, précision, dégâts et leur type,
-  portée ; plus de puissance ni de pénétration depuis le 2026-12-24), puis Protection (sa résistance au tranchant, au
-  perforant et au contondant, armure comprise), Résistances (feu, froid, foudre, acide) et Handicap (Vitesse, Esquive,
-  Discrétion, Initiative, Magie) ; le petit chiffre en couleur : ce que son équipement ajoute ou retire.
+- **Le bilan, en gros** (« Grille + bilan ») : les dégâts de chaque set (son arme, précision, critique, dégâts et
+  leur type, portée ; plus de puissance ni de pénétration depuis le 2026-12-24), puis Résistances (tranchant, perforant
+  et contondant, armure comprise, puis feu, froid, foudre, acide ; Idan, 2026-12-24 : la Protection de l’armure y est
+  fusionnée, « On fusionne ») et Handicap (Vitesse, Esquive, Discrétion, Initiative, Magie) ; le petit chiffre en
+  couleur : ce que son équipement ajoute ou retire. Le critique (« On ajoute une ligne Critique % ») : la meilleure
+  chance parmi les types de l’arme ; si elle change selon le type (le perforant au contact compte la Dextérité), ce
+  type devant, en italique, et chaque type au survol.
 - **Le tiroir** (« des tiroirs qui s’étalent et permettent de mettre les infos en gros » ; « Toute la page ») : les
   boutons Inventaire et Comparer sous le bilan ; ouvert, il couvre la tenue et le bilan ; le bouton Équipement le
   referme.
@@ -204,14 +207,14 @@ courts et des chiffres.
 
 Les lignes de la comparaison, par groupe : Dégâts (« il manque une partie comparaison des dégâts »), Maniement (portée,
 prise, charge, blocage, parade, aura, bouclier adverse, contre-charge, tirs enchaînés, recharge, attaque de zone,
-poison, force au tir), Protection, Résistances, Handicap, Caractéristiques (« On est certain que toutes les caracs sont
-bien listées dans la comparaison ? » : chaque objet des données est vérifié, tests/equipment-compare.test.js). Magie :
-la gêne aux sorts de l’armure, du bouclier et du casque, moins sa Magie en armure. Corrosif : la valeur de l’armure,
-gardée même sans dégâts corrosifs au combat (« on ajoutera des ennemis, des sorts et d’autres trucs qui font des dégâts
-corrosifs »). Une arme s’essaie en main principale du set 1, un bouclier en main secondaire, une bague ou une fiole à
-la première place libre. Code : game-core/equipment-compare.js (les calculs, sur une copie), full-sheet-ui.js
-(ficheEquipement), rendus de la bible e-silhouette, e-bilan, e-tiroir ; les mots : character-sheet-copy.json
-(equipement).
+poison, force au tir), Résistances (la protection de l’armure comprise), Handicap, Caractéristiques (« On est certain
+que toutes les caracs sont bien listées dans la comparaison ? » : chaque objet des données est vérifié,
+tests/equipment-compare.test.js). Magie : la gêne aux sorts de l’armure, du bouclier et du casque, moins sa Magie en
+armure. Corrosif : la valeur de l’armure, gardée même sans dégâts corrosifs au combat (« on ajoutera des ennemis, des
+sorts et d’autres trucs qui font des dégâts corrosifs »). Une arme s’essaie en main principale du set 1, un bouclier en
+main secondaire, une bague ou une fiole à la première place libre. Code : game-core/equipment-compare.js (les calculs,
+sur une copie), full-sheet-ui.js (ficheEquipement), rendus de la bible e-silhouette, e-bilan, e-tiroir ; les mots :
+character-sheet-copy.json (equipement).
 
 ### Caractéristiques équipées (Idan, 2026-10-24)
 
@@ -221,8 +224,8 @@ handicap de l’armure ; Initiative ; Dextérité : malus de l’armure, combat 
 l’armure portée et l’Endurance : / 10 pour les trois types physiques, / 20 pour le feu, le froid et la foudre (Idan,
 2026-12-24 : « l’armure donne simplement des bonus de résistances physiques et élémentaires »). La Taverne compare sans
 équipement. Trois colonnes (Idan, 2026-10-31) : **Attaque**, **Défense** ; **Vitesse**, **Magie**, **Moral et
-commandement** ; **Protection de l’armure** (tranchant, perforant, contondant) et **Résistances** (tranchant, perforant,
-contondant, feu, froid, foudre, poison).
+commandement** ; **Résistances** (tranchant, perforant, contondant, feu, froid, foudre, poison), armure portée
+comprise : le groupe Protection de l’armure y est fusionné (Idan, 2026-12-24 : « On fusionne »).
 
 ### Bottes (Idan, 2026-10-24)
 
@@ -399,6 +402,9 @@ L’onglet Équipement montre, pour chaque set et chaque arme qui frappe, **des 
 
 - **Précision** (sa part du Toucher, face à l’Esquive) : Dextérité effective + 0,2 × (maîtrises de catégorie et d’arme +
   Perception + Vitesse au combat) ;
+- **Critique** (Idan, 2026-12-24 : « On ajoute une ligne Critique % ») : la chance qu’un coup qui touche trouve le
+  défaut de l’armure, Chance / 10, + Dextérité sous armure / 10 pour un coup perforant au contact ; la meilleure parmi
+  les types de l’arme, et ce type en petit s’il change ; le seul pourcentage de la case ;
 - **Dégâts** : du plus petit au plus grand coup, en PV, avec le type ; avant la résistance de la cible, sans la
   charge.
 

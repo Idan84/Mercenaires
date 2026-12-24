@@ -4,7 +4,7 @@
 // des dégâts » ; « On est certain que toutes les caracs sont bien listées dans la comparaison ? » ; « Garde corrosif »).
 // Ce qu'un objet change chez un mercenaire : l'objet est essayé à sa place sur une copie (rien ne bouge), et chaque valeur
 // est lue là où le combat la calcule : les dégâts du set 1 et les effets de l'équipement (equipment-effects.js), la
-// protection de l'armure (combat-engine.js), la gêne aux sorts qui reste après la Magie en armure (magic.js) ; le maniement
+// résistance de l'armure (combat-engine.js), la gêne aux sorts qui reste après la Magie en armure (magic.js) ; le maniement
 // d'une arme et le Corrosif d'une armure, sur la carte de l'objet (item-card.js).
 // Une ligne : {groupe, cle, nom, valeur, forme} ; forme : « nombre » (plus haut, mieux), « plage » ([min, max] : les
 // dégâts), « portee » ([min, max] en cases), « prise » (la prise de l'arme), « pourcent » (un pourcentage, et son signe),
@@ -15,13 +15,18 @@
   root.MercenairesEquipmentCompare=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les groupes, dans l'ordre de la comparaison.
-  const GROUPES=["degats","maniement","protection","resistances","handicap","caracs"];
-  // Plus de Puissance ni de Pénétration d'armure (Idan, 2026-12-24) : la Précision (Toucher), puis les Dégâts.
-  const DEGATS=["precision","degats"];
+  // La protection de l'armure rejoint les résistances (Idan, 2026-12-24 : « On fusionne »).
+  const GROUPES=["degats","maniement","resistances","handicap","caracs"];
+  // Plus de Puissance ni de Pénétration d'armure (Idan, 2026-12-24) : la Précision (Toucher), le Critique (Idan,
+  // 2026-12-24 : « On ajoute une ligne Critique % »), puis les Dégâts.
+  const DEGATS=["precision","critique","degats"];
   // Les noms des lignes de dégâts et de la portée (le bilan les reprend).
-  const NOMS={precision:"Précision",degats:"Dégâts",portee:"Portée"};
-  const PROTECTIONS=[["tranchant","Tranchant"],["perforant","Perforant"],["contondant","Contondant"]];
-  const RESISTANCES={"Résistance au feu":"Feu","Résistance au froid":"Froid","Résistance à la foudre":"Foudre","Résistance au poison":"Poison"};
+  const NOMS={precision:"Précision",critique:"Critique",degats:"Dégâts",portee:"Portée"};
+  // Les résistances, dans l'ordre de la fiche : les trois types physiques (armure portée et Endurance comprises), puis
+  // les éléments ; l'acide après eux.
+  const RESISTANCES={"Résistance au tranchant":"Tranchant","Résistance au perforant":"Perforant","Résistance au contondant":"Contondant",
+    "Résistance au feu":"Feu","Résistance au froid":"Froid","Résistance à la foudre":"Foudre","Résistance au poison":"Poison"};
+  const ORDRE_RESISTANCES=[...Object.keys(RESISTANCES).map(nom=>"resistance:"+nom),"resistance:acide"];
   const HANDICAP=["Vitesse","Esquive","Discrétion","Initiative","Magie"];
   // Les traits d'une arme (item-card.js) : oui ou non.
   const TRAITS=[["counterCharge","Contre-charge"],["chainShots","Tirs enchaînés"],["reload","Recharge"],["area","Attaque de zone"],
@@ -73,11 +78,9 @@
       const coup=(effects.attacks(c)||[]).find(s=>s.set===1)?.strikes?.find(t=>t.hand!=="off");
       if(coup){
         pose("degats","precision",NOMS.precision,arrondi(coup.precision));
+        pose("degats","critique",NOMS.critique,Math.round(coup.critical*10)/10,{forme:"pourcent"});
         pose("degats","degats",NOMS.degats,[arrondi(coup.min),arrondi(coup.max)],{forme:"plage",types:coup.types.map(t=>String(t.type).toLowerCase())});
       }
-      // Protection : la résistance aux trois types physiques qui compte aux dégâts (Idan, 2026-12-24) : celle du corps
-      // (cape comprise), + Endurance / 10, + l'armure portée, qualité comprise.
-      for(const [type,nom] of PROTECTIONS) pose("protection","protection:"+type,nom,arrondi(engine.typeResistance(unite(c),type).total));
       // L'acide (Corrosif) : seule l'armure en protège, en %, comme le feu, le froid et la foudre (gemme d'Acide,
       // combat-engine.js) ; il passe donc dans les résistances, « Acide » (Idan, 2026-12-24 : « Vers Résistances »).
       const corrosif=carte(engine.armorItem(unite(c)))?.resistances?.find(r=>r.type==="Corrosif");
@@ -124,7 +127,8 @@
       for(const e of essais) for(const [cle,l] of e) if(!lignes.has(cle)) lignes.set(cle,l);
       const bouge=cle=>essais.some(e=>!pareil(e.get(cle)?.valeur,base.get(cle)?.valeur));
       const ordre=(groupe,cles)=>groupe==="degats"?DEGATS.filter(k=>cles.includes(k))
-        :groupe==="handicap"?HANDICAP.filter(k=>cles.includes(k)):cles;
+        :groupe==="handicap"?HANDICAP.filter(k=>cles.includes(k))
+        :groupe==="resistances"?ORDRE_RESISTANCES.filter(k=>cles.includes(k)):cles;
       const groupes=GROUPES.map(groupe=>{
         const cles=ordre(groupe,[...lignes.values()].filter(l=>l.groupe===groupe&&bouge(l.cle)).map(l=>l.cle));
         return {groupe,lignes:cles.map(cle=>({...lignes.get(cle),porte:base.get(cle)?.valeur??null,valeurs:essais.map(e=>e.get(cle)?.valeur??null),
@@ -133,16 +137,18 @@
       return {slot,porte,objets:liste,groupes};
     }
 
-    // Le bilan de ce qu'il porte : les dégâts de chaque set (et la portée de son arme), puis protection, résistances et
-    // handicap, avec ce que l'équipement y ajoute ou retire (valeur − base).
+    // Le bilan de ce qu'il porte : les dégâts de chaque set (et la portée de son arme), puis résistances (la protection de
+    // l'armure comprise) et handicap, avec ce que l'équipement y ajoute ou retire (valeur − base).
     function bilan(c){
       const sets=(effects.attacks(c)||[]).map(s=>({set:s.set,coup:s.strikes.find(t=>t.hand!=="off")})).filter(s=>s.coup).map(({set,coup})=>{
         const arme=porteDans(c,`weapon_set_${set}_main`);
-        return {set,nom:coup.name,precision:arrondi(coup.precision),degats:[arrondi(coup.min),arrondi(coup.max)],
+        return {set,nom:coup.name,precision:arrondi(coup.precision),critique:Math.round(coup.critical*10)/10,
+          critiques:(coup.criticals||[]).map(x=>({type:String(x.type).toLowerCase(),chance:Math.round(x.chance*10)/10})),
+          degats:[arrondi(coup.min),arrondi(coup.max)],
           types:coup.types.map(t=>String(t.type).toLowerCase()),portee:maniement(arme).get("portee")?.valeur||[1,1]};
       });
-      const m=mesure(c),groupe=g=>[...m.values()].filter(l=>l.groupe===g);
-      return {sets,protection:groupe("protection"),resistances:groupe("resistances").filter(l=>l.nom!=="Poison"),
+      const m=mesure(c),resistances=ORDRE_RESISTANCES.map(k=>m.get(k)).filter(l=>l&&l.nom!=="Poison");
+      return {sets,resistances,
         handicap:HANDICAP.map(k=>m.get(k)).filter(Boolean)};
     }
 

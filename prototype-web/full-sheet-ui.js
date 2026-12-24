@@ -177,7 +177,6 @@ function ficheMesures(){
   const valeur=(m,type,nom)=>{
     if(type==="arme") return shownSkillValue(m,"martial",nom);
     if(nom==="Mouvement") return moteur?.movementBase?moteur.movementBase({character:m,activeSet:1}):NaN;
-    if(ARMOR_PROTECTIONS[nom]) return armorProtection(m,nom);
     const e=eff(m)[nom];
     if(e) return Math.round(e.value);
     const v=sheetStatValue(m,nom);

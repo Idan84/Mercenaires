@@ -20,8 +20,8 @@ const characteristics=read("characteristics.json").rows;
 const shown=copy.stats.map(r=>r.nom);
 assert.equal(new Set(shown).size,shown.length);
 assert.ok(copy.stats.every(r=>["physique","mental","resistance","magie"].includes(r.groupe)&&typeof r.usage==="string"));
-// Rangées par fonction (Idan, 2026-10-31) : chaque caractéristique utile une seule fois, plus les trois protections de
-// l'armure ; rien d'inconnu.
+// Rangées par fonction (Idan, 2026-10-31) : chaque caractéristique utile une seule fois ; rien d'inconnu. La protection
+// de l'armure rejoint les résistances (Idan, 2026-12-24 : « On fusionne »).
 const layoutNames=copy.stats_layout.colonnes.flat().flatMap(g=>g.stats);
 assert.equal(copy.stats_layout.colonnes.length,3);
 // La Résistance physique devient trois résistances, tranchant, perforant et contondant (Idan, 2026-12-24), dans
@@ -33,9 +33,10 @@ assert.deepEqual(copy.stats_layout.colonnes.flat().find(g=>g.code==="resistance"
   ["Résistance au tranchant","Résistance au perforant","Résistance au contondant"]);
 assert.deepEqual(copy.stats_layout.colonnes.flat().find(g=>g.code==="resistance").stats.slice(3),
   ["Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"]);
-for(const n of layoutNames) assert.ok(copy.stats.some(r=>r.nom===n&&r.usage)||copy.protections.some(r=>r.nom===n&&r.usage),"inconnue ou sans usage : "+n);
+for(const n of layoutNames) assert.ok(copy.stats.some(r=>r.nom===n&&r.usage),"inconnue ou sans usage : "+n);
 for(const r of copy.stats) if(r.usage&&r.groupe!=="magie") assert.ok(layoutNames.includes(r.nom),"absente de l'onglet : "+r.nom);
-assert.equal(copy.protections.filter(r=>layoutNames.includes(r.nom)).length,3,"les trois protections de l'armure");
+assert.equal(copy.protections,undefined);
+assert.ok(!copy.stats_layout.colonnes.flat().some(g=>g.code==="protection"),"plus de groupe Protection de l'armure");
 // Infobulles pour le joueur (Idan, 2026-10-24) : rien sur la création, les formules ni ce qui n'est pas encore en jeu.
 for(const r of copy.stats) assert.doesNotMatch(r.usage,/création|pas encore|calculé|effective/i,r.nom);
 const generated=characteristics.filter(r=>r.famille==="Caractéristique").map(r=>r.nom);

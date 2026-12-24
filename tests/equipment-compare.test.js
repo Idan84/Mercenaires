@@ -41,13 +41,13 @@ const objet=(itemType,name,extra={})=>({id:"o"+(++n),itemType,name,tier:2,qualit
 const lignes=r=>r.groupes.flatMap(g=>g.lignes.map(l=>({...l,groupe:g.groupe})));
 const ligne=(r,cle)=>lignes(r).find(l=>l.cle===cle)||null;
 
-// Une armure : protections, résistances (l'Acide, sa valeur Corrosif, compris ; Idan, 2026-12-24 : « Vers Résistances »),
-// handicaps (Esquive, Vitesse, Discrétion, Magie).
+// Une armure : résistances (la protection de l'armure comprise, Idan, 2026-12-24 : « On fusionne » ; l'Acide, sa valeur
+// Corrosif, compris ; « Vers Résistances »), handicaps (Esquive, Vitesse, Discrétion, Magie).
 for(const a of reference.baseArmors.rows){
   const m=nu(),r=comp.comparer(m,[objet("armor",a.nom,{templateId:"armor:"+a.code})]);
   assert.equal(r.slot,"armor");
-  for(const [cle,col] of [["protection:tranchant","resistance_tranchant"],["protection:perforant","resistance_perforant"],
-    ["protection:contondant","resistance_contondant"],["resistance:acide","resistance_corrosif"]])
+  for(const [cle,col] of [["resistance:Résistance au tranchant","resistance_tranchant"],["resistance:Résistance au perforant","resistance_perforant"],
+    ["resistance:Résistance au contondant","resistance_contondant"],["resistance:acide","resistance_corrosif"]])
     if(Number(a[col])) assert.ok(ligne(r,cle),a.nom+" : "+cle);
   for(const [cle,col] of [["resistance:Résistance au feu","resistance_brulant"],["resistance:Résistance au froid","resistance_glacant"],
     ["resistance:Résistance à la foudre","resistance_foudroyant"]])
@@ -65,11 +65,11 @@ const gear={helmets:"helmet",boots:"boots",belts:"belt",amulets:"amulet",capes:"
 for(const [table,type] of Object.entries(gear)) for(const t of reference[table].rows){
   const m=nu(),item=objet(type,t.nom),r=comp.comparer(m,[item]);
   // Une ligne dès que la valeur arrondie change (Feu à 1 : + 15 % ne se voit pas).
-  // La cape de résistance physique : les trois résistances physiques, dans la Protection (Idan, 2026-12-24).
+  // La cape de résistance physique : les trois résistances physiques, dans les Résistances (Idan, 2026-12-24).
   const physique=t.caracteristique==="Résistance physique";
   const valeur=c=>Math.round(physique?engine.typeResistance({character:c,activeSet:1},"tranchant").total
     :engine.statWithGear({character:c,activeSet:1},t.caracteristique));
-  const l=physique?ligne(r,"protection:tranchant"):ligne(r,t.caracteristique)||ligne(r,"resistance:"+t.caracteristique);
+  const l=physique?ligne(r,"resistance:Résistance au tranchant"):ligne(r,t.caracteristique)||ligne(r,"resistance:"+t.caracteristique);
   if(valeur(comp.essayer(m,r.slot,item))!==valeur(m)) assert.ok(l&&l.valeurs[0]>l.porte,t.nom+" : "+t.caracteristique);
   if(type==="helmet"&&Number(t.alteration_magique_base)) assert.ok(ligne(r,"Magie"),t.nom+" : Magie");
   if(type==="helmet"&&Number(t.vitesse_t2)) assert.ok(ligne(r,"Vitesse"),t.nom+" : Vitesse");
@@ -97,7 +97,10 @@ const plates=objet("armor","Armure de plates",{templateId:"armor:plate_armor"}),
 const r=comp.comparer(m,[plates,habits]);
 assert.equal(JSON.stringify(m),avant,"rien ne bouge : l'essai se fait sur une copie");
 assert.equal(r.porte.id,"cuir");
-assert.deepEqual(r.groupes.map(g=>g.groupe).filter(g=>g!=="degats"&&g!=="caracs"),["protection","resistances","handicap"]);
+assert.deepEqual(r.groupes.map(g=>g.groupe).filter(g=>g!=="degats"&&g!=="caracs"),["resistances","handicap"]);
+// Les résistances dans l'ordre de la fiche : les trois types physiques d'abord, l'acide en dernier.
+assert.deepEqual(r.groupes.find(g=>g.groupe==="resistances").lignes.map(l=>l.nom).slice(0,3),["Tranchant","Perforant","Contondant"]);
+assert.equal(r.groupes.find(g=>g.groupe==="resistances").lignes.at(-1).nom,"Acide");
 for(const l of lignes(r)) assert.ok(l.valeurs.some(v=>JSON.stringify(v)!==JSON.stringify(l.porte)),l.nom+" : une ligne qui ne change pas");
 assert.deepEqual([ligne(r,"resistance:acide").nom,ligne(r,"resistance:acide").groupe],["Acide","resistances"]);
 assert.equal(ligne(r,"protection:corrosif"),null);
@@ -119,15 +122,20 @@ assert.equal(hall.porte.id,"massue");
 assert.ok(ligne(hall,"portee")&&ligne(hall,"counterCharge")&&ligne(hall,"degats"));
 assert.equal(ligne(hall,"counterCharge").porte,null);
 
-// Le bilan : les dégâts de chaque set et leur portée, sans Puissance ni Pénétration d'armure (Idan, 2026-12-24), puis
-// protection (la résistance aux trois types physiques, armure comprise), résistances (Acide compris), handicap (Magie).
+// Le bilan : les dégâts de chaque set, leur critique et leur portée, sans Puissance ni Pénétration d'armure (Idan,
+// 2026-12-24), puis résistances (les trois types physiques, armure comprise, puis les éléments et l'Acide), handicap.
 const b=comp.bilan(m);
 assert.equal(b.sets[0].set,1);
 assert.ok(Array.isArray(b.sets[0].degats)&&b.sets[0].portee.length===2);
-assert.deepEqual(b.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant"]);
-assert.deepEqual(b.resistances.map(l=>l.nom),["Feu","Froid","Foudre","Acide"]);
+assert.equal(b.protection,undefined);
+assert.deepEqual(b.resistances.map(l=>l.nom),["Tranchant","Perforant","Contondant","Feu","Froid","Foudre","Acide"]);
 assert.deepEqual([b.sets[0].penetration,b.sets[0].penetrations,b.sets[0].puissance],[undefined,undefined,undefined]);
-assert.deepEqual(b.protection.map(l=>l.valeur),["tranchant","perforant","contondant"].map(t=>Math.round(engine.typeResistance({character:m,activeSet:1},t).total)));
+assert.deepEqual(b.resistances.slice(0,3).map(l=>l.valeur),["tranchant","perforant","contondant"].map(t=>Math.round(engine.typeResistance({character:m,activeSet:1},t).total)));
+// Le critique : la meilleure chance parmi les types de l'arme (la massue : contondant seulement).
+const massue={character:m,activeSet:1};
+assert.equal(b.sets[0].critique,Math.round(engine.criticalChance(massue,{type:"contondant",mode:"melee"})*10)/10);
+assert.deepEqual(b.sets[0].critiques.map(x=>x.type),["contondant"]);
+assert.equal(ligne(comp.comparer(m,[objet("weapon","Dague")]),"critique")?.forme,"pourcent");
 assert.deepEqual(b.handicap.map(l=>l.nom),["Vitesse","Esquive","Discrétion","Initiative","Magie"]);
 
 console.log("Comparer l'équipement : armures, accessoires, armes, épingles, bilan — OK");

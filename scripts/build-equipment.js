@@ -114,6 +114,17 @@ function main(){
     console.log(`Frames/${file} → ${out}.webp`);
   }
 
+  // Les fioles n'ont pas de tier. Leur code sert de nom au PNG et aux deux WebP.
+  for(const {code} of rows("potions.json")){
+    const file=code+".png",source=path.join(ROOT,"assets-src","Potions",file);
+    if(!fs.existsSync(source)) continue;
+    const out="potions/"+code;
+    available.push(out);
+    if(!wanted("Potions/"+file)) continue;
+    for(const dir of [OUT,OUT_LARGE]) fs.mkdirSync(path.join(dir,"potions"),{recursive:true});
+    convertirObjet(source,path.join(OUT,out+".webp"),path.join(OUT_LARGE,out+".webp"));
+  }
+
   available.sort();
   fs.writeFileSync(path.join(ROOT,"prototype-web","equipment-art.js"),
     `"use strict";\n\n// Généré par scripts/build-equipment.js : images d'équipement présentes dans assets/equipment/.\n`+

@@ -317,5 +317,8 @@ const EQUIPMENT_ART=new Set([
   "gants/gants-de-pieges-1",
   "gants/gants-de-pieges-2",
   "gants/gants-de-pieges-3",
-  "gants/gants-de-pieges-4"
+  "gants/gants-de-pieges-4",
+  "potions/healing_potion",
+  "potions/mana_potion",
+  "potions/poison_vial"
 ]);

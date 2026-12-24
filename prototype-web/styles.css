@@ -3788,6 +3788,9 @@ dialog.camp-conversation::backdrop{background:#080502a8;backdrop-filter:blur(4px
 .camp-conversation .talk-options{grid-auto-rows:minmax(64px,auto)}
 .camp-conversation .talk-choice{overflow-wrap:anywhere}
 .camp-conversation .talk-say-body{font-style:normal}
+.conv .talk-say.talk-say--sans-portrait{grid-template-columns:minmax(0,1fr)}
+/* Les mutins : leurs dettes au style de la conversation, « Rembourser » en bouton capitaine. */
+.camp-conversation .mutiny-owed li{color:#f0d395;font:600 17px/1.15 "EB Garamond",Georgia,serif}
 #game-confirm>.conv{padding-top:80px;height:min(460px,calc(85 * var(--vh)))}
 #game-confirm .talk-log{align-content:center}
 #game-confirm .talk-note{font-size:24px;line-height:1.28;overflow-wrap:anywhere}

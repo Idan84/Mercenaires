@@ -697,6 +697,7 @@
           "code": "resistance",
           "titre": "Résistances",
           "stats": [
+            "Résistance physique",
             "Résistance au feu",
             "Résistance au froid",
             "Résistance à la foudre",

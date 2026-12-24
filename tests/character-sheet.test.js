@@ -24,7 +24,12 @@ assert.ok(copy.stats.every(r=>["physique","mental","resistance","magie"].include
 // l'armure ; rien d'inconnu.
 const layoutNames=copy.stats_layout.colonnes.flat().flatMap(g=>g.stats);
 assert.equal(copy.stats_layout.colonnes.length,3);
-assert.equal(new Set(layoutNames).size,layoutNames.length,"une seule fois chacune");
+// Sauf la Résistance physique, dans Défense et dans Résistances (Idan, 2026-12-24 : « je pense qu'il faut remettre
+// résistance physique », « meme si c'est ailleurs »).
+const twice=layoutNames.filter((n,i)=>layoutNames.indexOf(n)!==i);
+assert.deepEqual(twice,["Résistance physique"],"une seule fois chacune");
+assert.deepEqual(copy.stats_layout.colonnes.flat().find(g=>g.code==="resistance").stats,
+  ["Résistance physique","Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"]);
 for(const n of layoutNames) assert.ok(copy.stats.some(r=>r.nom===n&&r.usage)||copy.protections.some(r=>r.nom===n&&r.usage),"inconnue ou sans usage : "+n);
 for(const r of copy.stats) if(r.usage&&r.groupe!=="magie") assert.ok(layoutNames.includes(r.nom),"absente de l'onglet : "+r.nom);
 assert.equal(copy.protections.filter(r=>layoutNames.includes(r.nom)).length,3,"les trois protections de l'armure");

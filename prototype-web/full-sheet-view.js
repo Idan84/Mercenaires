@@ -308,9 +308,10 @@ function ficheListeLignes(liste,statsLayout,skillsLayout,enfants=()=>[]){
   }
   return lignes;
 }
-// Le nom d'un axe de la roue des Compétences : court (« Feu », « Tranchant », « Deux armes »).
+// Le nom d'un axe de la roue des Compétences : court (« Feu », « Tranchant », « Deux armes », « Physique »).
 function ficheAxeNom(nom){
-  const court=String(nom||"").replace(/^Résistance (au |à la |aux )(?=\S)/,"").replace(/^Protection contre le /,"").replace(/^Combat à /,"");
+  const court=String(nom||"").replace(/^Résistance (au |à la |aux )(?=\S)/,"").replace(/^Résistance physique$/,"physique")
+    .replace(/^Protection contre le /,"").replace(/^Combat à /,"");
   return court.charAt(0).toLocaleUpperCase("fr")+court.slice(1);
 }
 // La roue des écoles (onglet Magie, à gauche) : ecoles [{nom,cle,src,valeur,connue,moyenne,opposees,choisie}] dans l'ordre

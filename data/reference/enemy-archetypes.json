@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "enemy-archetypes",
-  "description": "Archétypes d’ennemis fixes (Idan, 2026-10-24 ; doc 17 §10 et §14). Gobelins, Orcs, Hommes-bêtes, Voleurs (Humains) et Ogres (2026-11-01) : cinq lignes sur quatre niveaux et quatre niveaux de chef chacun. Culte des morts (doc 17 §19) et Cour de sang (§20). Le Cavalier des voleurs (§22) monte un destrier (mounts.json) ; le Chevaucheur gobelin, un loup (Idan, 2026-11-09). Le Molosse chez les voleurs et le Cerbère chez les ogres (dès le niveau 6) : la fiche de nos animaux pour le niveau normal, et les écarts de la ligne du loup de la Cour de sang pour les autres ; points mesurés au simulateur, étalonnés sur les lignes voisines (Cavalier, loup, troll). Créatures (§21) : des fiches partagées entre peuples, qu’un camp appelle par sa ligne (le troll chez les gobelins, les orcs et les hommes-bêtes ; le troll mort-vivant au Culte des morts). Valeurs figées à partir des centiles des personnages générés du même peuple (novice P20, normal P50, vétéran P75, élite P90 ; chefs P75 à P99), avec la spécialisation de chaque ligne (trois caractéristiques un cran au-dessus, deux un cran au-dessous). PV = 3 × (Constitution + 0,2 × Endurance + 0,1 × Volonté). Points de combat (Idan, 2026-11-01) : un mercenaire généré moyen vaut 10 points (simulateur, 150 combats par effectif ; chefs : 10 × le nombre de mercenaires qui le battent une fois sur deux ; les plus forts mesurés jusqu’à 27 mercenaires, 200 combats par effectif ; fiches T4 remesurées avec la qualité De luxe, Idan 2026-11-01). Niveau de mission minimum et butin par créature (Idan, 2026-11-01) : niveau 1 pour l’instant ; l’équipement peut se casser au combat : 100 % − 10 % par tier de chance de récupérer chaque objet porté (T1 90 %, T2 80 %, T3 70 %, T4 60 %). Ils composent les camps de « Faire le ménage » (one-shot-missions.json, budgets). Humanoïde (Idan, 2026-11-08 : « La règle, c'est plutôt humanoïde ou non ») : tous, morts-vivants et trolls compris, sauf les loups et les chauves-souris de la Cour de sang ; un humanoïde mort laisse parfois des accessoires (doc 17 §16).",
+  "description": "Archétypes d’ennemis fixes (Idan, 2026-10-24 ; doc 17 §10 et §14). Gobelins, Orcs, Hommes-bêtes, Voleurs (Humains) et Ogres (2026-11-01) : cinq lignes sur quatre niveaux et quatre niveaux de chef chacun. Culte des morts (doc 17 §19) et Cour de sang (§20). Le Cavalier des voleurs (§22) monte un destrier (mounts.json) ; le Chevaucheur gobelin, un loup (Idan, 2026-11-09). Le Molosse chez les voleurs et le Cerbère chez les ogres (dès le niveau 6) : la fiche de nos animaux pour le niveau normal, et les écarts de la ligne du loup de la Cour de sang pour les autres ; points mesurés au simulateur, étalonnés sur les lignes voisines (Cavalier, loup, troll). Créatures (§21) : des fiches partagées entre peuples, qu’un camp appelle par sa ligne (le troll chez les gobelins, les orcs et les hommes-bêtes ; le troll mort-vivant au Culte des morts). Valeurs figées à partir des centiles des personnages générés du même peuple (novice P20, normal P50, vétéran P75, élite P90 ; chefs P75 à P99), avec la spécialisation de chaque ligne (trois caractéristiques un cran au-dessus, deux un cran au-dessous). PV = 3 × (Constitution + 0,2 × Endurance + 0,1 × Volonté). Points de combat (Idan, 2026-11-01) : un mercenaire généré moyen vaut 10 points (simulateur, 150 combats par effectif ; chefs : 10 × le nombre de mercenaires qui le battent une fois sur deux ; les plus forts mesurés jusqu’à 27 mercenaires, 200 combats par effectif ; fiches T4 remesurées avec la qualité De luxe, Idan 2026-11-01). Niveau de mission minimum et butin par créature (Idan, 2026-11-01) : niveau 1 pour l’instant ; l’équipement peut se casser au combat : 100 % − 10 % par tier de chance de récupérer chaque objet porté (T1 90 %, T2 80 %, T3 70 %, T4 60 %). Ils composent les camps de « Faire le ménage » (one-shot-missions.json, budgets). Humanoïde (Idan, 2026-11-08 : « La règle, c'est plutôt humanoïde ou non ») : tous, morts-vivants et trolls compris, sauf les loups et les chauves-souris de la Cour de sang ; un humanoïde mort laisse parfois des accessoires (doc 17 §16). Résistances physiques (Idan, 2026-12-24) : « Résistance physique » donne la valeur des trois types, sauf ceux que la fiche précise (passe logique : squelettes +50 au tranchant, −50 au contondant ; spectres 100 dans les trois ; zombies −5, +10, −5 ; trolls, vivants ou morts-vivants, +5 au tranchant, −5 au perforant).",
   "columns": [
     {
       "source": "Nom",
@@ -8257,7 +8257,10 @@
         "Résistance au feu": 2,
         "Résistance au froid": 1,
         "Résistance à la foudre": 2,
-        "Résistance au poison": 2
+        "Résistance au poison": 2,
+        "Résistance au tranchant": -3,
+        "Résistance au perforant": 12,
+        "Résistance au contondant": -3
       },
       "pv": 210,
       "competences_martiales": {
@@ -8322,7 +8325,10 @@
         "Résistance au feu": 4,
         "Résistance au froid": 4,
         "Résistance à la foudre": 4,
-        "Résistance au poison": 5
+        "Résistance au poison": 5,
+        "Résistance au tranchant": 0,
+        "Résistance au perforant": 15,
+        "Résistance au contondant": 0
       },
       "pv": 243,
       "competences_martiales": {
@@ -8387,7 +8393,10 @@
         "Résistance au feu": 6,
         "Résistance au froid": 11,
         "Résistance à la foudre": 6,
-        "Résistance au poison": 11
+        "Résistance au poison": 11,
+        "Résistance au tranchant": 3,
+        "Résistance au perforant": 18,
+        "Résistance au contondant": 3
       },
       "pv": 274,
       "competences_martiales": {
@@ -8452,7 +8461,10 @@
         "Résistance au feu": 12,
         "Résistance au froid": 19,
         "Résistance à la foudre": 10,
-        "Résistance au poison": 19
+        "Résistance au poison": 19,
+        "Résistance au tranchant": 7,
+        "Résistance au perforant": 22,
+        "Résistance au contondant": 7
       },
       "pv": 295,
       "competences_martiales": {
@@ -11266,7 +11278,10 @@
         "Résistance au feu": 3,
         "Résistance au froid": 3,
         "Résistance à la foudre": 2,
-        "Résistance au poison": 3
+        "Résistance au poison": 3,
+        "Résistance au tranchant": 14,
+        "Résistance au perforant": 4,
+        "Résistance au contondant": 9
       },
       "pv": 300,
       "competences_martiales": {
@@ -11328,7 +11343,10 @@
         "Résistance au feu": 6,
         "Résistance au froid": 6,
         "Résistance à la foudre": 4,
-        "Résistance au poison": 6
+        "Résistance au poison": 6,
+        "Résistance au tranchant": 17,
+        "Résistance au perforant": 7,
+        "Résistance au contondant": 12
       },
       "pv": 600,
       "competences_martiales": {
@@ -11390,7 +11408,10 @@
         "Résistance au feu": 18,
         "Résistance au froid": 16,
         "Résistance à la foudre": 6,
-        "Résistance au poison": 15
+        "Résistance au poison": 15,
+        "Résistance au tranchant": 20,
+        "Résistance au perforant": 10,
+        "Résistance au contondant": 15
       },
       "pv": 900,
       "competences_martiales": {
@@ -11452,7 +11473,10 @@
         "Résistance au feu": 26,
         "Résistance au froid": 21,
         "Résistance à la foudre": 9,
-        "Résistance au poison": 20
+        "Résistance au poison": 20,
+        "Résistance au tranchant": 24,
+        "Résistance au perforant": 14,
+        "Résistance au contondant": 19
       },
       "pv": 1200,
       "competences_martiales": {
@@ -11514,7 +11538,10 @@
         "Résistance au feu": 3,
         "Résistance au froid": 3,
         "Résistance à la foudre": 2,
-        "Résistance au poison": 3
+        "Résistance au poison": 3,
+        "Résistance au tranchant": 14,
+        "Résistance au perforant": 4,
+        "Résistance au contondant": 9
       },
       "pv": 300,
       "competences_martiales": {
@@ -11577,7 +11604,10 @@
         "Résistance au feu": 6,
         "Résistance au froid": 6,
         "Résistance à la foudre": 4,
-        "Résistance au poison": 6
+        "Résistance au poison": 6,
+        "Résistance au tranchant": 17,
+        "Résistance au perforant": 7,
+        "Résistance au contondant": 12
       },
       "pv": 600,
       "competences_martiales": {
@@ -11640,7 +11670,10 @@
         "Résistance au feu": 18,
         "Résistance au froid": 16,
         "Résistance à la foudre": 6,
-        "Résistance au poison": 15
+        "Résistance au poison": 15,
+        "Résistance au tranchant": 20,
+        "Résistance au perforant": 10,
+        "Résistance au contondant": 15
       },
       "pv": 900,
       "competences_martiales": {
@@ -11703,7 +11736,10 @@
         "Résistance au feu": 26,
         "Résistance au froid": 21,
         "Résistance à la foudre": 9,
-        "Résistance au poison": 20
+        "Résistance au poison": 20,
+        "Résistance au tranchant": 24,
+        "Résistance au perforant": 14,
+        "Résistance au contondant": 19
       },
       "pv": 1200,
       "competences_martiales": {

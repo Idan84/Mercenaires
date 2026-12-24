@@ -48,6 +48,8 @@ for (const r of cult) {
   assert.equal(r.immunite_physique, undefined, r.code);
   if (/Squelette/.test(r.ligne)) assert.deepEqual([res["Résistance au tranchant"], res["Résistance au perforant"], res["Résistance au contondant"]], [base + 50, undefined, base - 50], r.code);
   else if (r.ligne === "Spectre") assert.deepEqual([res["Résistance au tranchant"], res["Résistance au perforant"], res["Résistance au contondant"]], [100, 100, 100], r.code);
+  // Les zombies (Idan, 2026-12-24 : « une passe logique ») : la flèche et la lance les arrêtent mal, on les découpe.
+  else if (r.ligne === "Zombie") assert.deepEqual([res["Résistance au tranchant"], res["Résistance au perforant"], res["Résistance au contondant"]], [base - 5, base + 10, base - 5], r.code);
   else assert.equal(res["Résistance au tranchant"], undefined, r.code);
   if (r.ligne === "Zombie" || r.ligne === "Spectre") assert.ok(r.attaque?.nom && r.armes.length === 0, r.code + " : arme naturelle");
   if (r.ligne === "Spectre") assert.equal(r.attaque.degats_type, "psychique");

@@ -651,7 +651,8 @@ remarquablement compétent, soit personne n'est rentré. »
 niveau (`assets/baths/baths-1.webp` à `baths-5.webp`) ; le parchemin : le niveau, la fatigue réduite, le mana récupéré,
 « Voir les fatigués » (20 par page, du plus près d'être reposé au plus loin ; un clic ouvre la fiche et sa discussion)
 et l'amélioration. Le sauna se construit depuis cette page ; construit, sa porte (une par niveau du sauna,
-`door-1.webp` à `door-5.webp`) s'ouvre d'un zoom sur son intérieur : places, élèves, choix du capitaine et
+`door-1.webp` à `door-5.webp`) s'ouvre d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) :
+places, élèves du jour, « Entraîner le capitaine ici » (dès le lendemain matin ; puis le choix de sa salle) et
 amélioration (au plus le niveau des bains). La croix et Échap ramènent aux bains.
 
 ### Mémorial

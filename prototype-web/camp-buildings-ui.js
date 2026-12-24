@@ -446,7 +446,8 @@ function logCampWork(built){
 function initializeCampBuildingsUi(){
   if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
   document.addEventListener("click",event=>{
-    if(event.target.closest("[data-dorm-expand]")) expandDormitory();
+    if(event.target.closest("[data-train-sauna]")) chooseCaptainTraining("baths_sauna");
+    else if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();
     else if(event.target.closest("[data-dorm-quarter]")) buildLieutenantQuarter();
     else if(event.target.closest("[data-camp-build]")) buildCampBuilding(event.target.closest("[data-camp-build]").dataset.campBuild);

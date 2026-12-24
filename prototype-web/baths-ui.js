@@ -47,8 +47,13 @@ const bathsUi=(()=>{
         Entraînement par la ${esc(rules.campBuildingRow("baths").apprend_avec)}
       </header>
       <button class="bath-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>
-      <div class="bath-students">${trainees.join("")||"<em>Aucun entraînement aujourd’hui.</em>"}</div>
-      ${captainTrainingChoice(c)||"<span></span>"}
+      <section class="bath-students">
+        <b>Aujourd’hui au sauna</b>
+        ${trainees.join("")||"<em>Aucun entraînement aujourd’hui.</em>"}
+      </section>
+      ${rules.captainTraining(c)===code?
+        `<div class="bath-assigned">Capitaine au sauna dès demain matin${captainTrainingChoice(c)}</div>`:
+        '<button type="button" class="bath-train" data-train-sauna>Entraîner le capitaine ici <small>Dès demain matin</small></button>'}
       ${dispensaryUi.upgrade(c,rules,code,"Améliorer le sauna")}
     </div>`;
   }
@@ -65,7 +70,7 @@ const bathsUi=(()=>{
       <div class="bath-world" style="background-image:url('${dir}baths-${level}.webp')">
         ${control}${door}
       </div>
-      ${sauna?`<img class="bath-interior" src="${dir}sauna.webp" alt="">`:""}
+      ${sauna?`<img class="bath-interior" src="${dir}sauna-${sauna}.webp" alt="">`:""}
     </div>${panel}`;
   }
   return {render};

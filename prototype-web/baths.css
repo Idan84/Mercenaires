@@ -43,7 +43,8 @@
 .is-inside .bath-world {visibility:hidden}
 .bath-scene.is-entering .bath-world {animation:bath-zoom .98s cubic-bezier(.58,.01,.68,1) both}
 .bath-scene.is-entering .bath-interior {animation:bath-arrive .42s .56s both}
-.bath-scene.is-entering+.bath-room {animation:bath-arrive .25s .9s both}
+.bath-scene.is-entering+.bath-room {
+  animation:bath-arrive .25s .9s both}
 @keyframes bath-zoom {
   0% {transform:none;visibility:visible}
   99% {visibility:visible}
@@ -59,7 +60,8 @@
 .baths header :is(span,strong) {display:block}
 .baths header strong {margin:14px auto;font-size:30px}
 .bath-home header span {font-size:26px;margin-top:8px}
-.bath-room {
+#building-view.baths .bath-room {
+  height:min(804px,100%);
   grid-template-rows:auto minmax(0,1fr) auto 115px;
   padding:42px 45px 54px;
 }
@@ -68,7 +70,16 @@
 .bath-room .building-captain select {flex:1}
 .bath-close,.bath-student {background:none;border:0;color:inherit;padding:0}
 .bath-close {position:absolute;top:44px;right:55px;width:50px;height:50px;font:48px/1 var(--police-texte)}
-.bath-students {display:grid;align-content:center;text-align:center}
+.bath-students {min-height:0;overflow:auto;text-align:center;align-self:stretch}
+.bath-students>b {display:block;margin:10px auto;font-size:23px}
+.bath-assigned,.bath-train {text-align:center;color:var(--bordeaux);font:600 22px/1.1 var(--police-texte)}
+.bath-train {
+  margin:8px 12px;padding:8px;border:2px solid #ba8c4e;border-radius:6px;
+  color:#ffe7b5;background:var(--bordeaux);font-size:26px;
+}
+.bath-train small {display:block;font:italic 20px/1.1 var(--police-texte)}
+.bath-train:is(:hover,:focus-visible) {filter:brightness(1.25)}
+.bath-assigned select {min-width:0}
 .bath-student {
   width:100%; display:flex;align-items:center;text-align:left;gap:20px;
   padding:7px 18px;border-top:1px solid #83592799;font:24px/1.1 var(--police-texte);

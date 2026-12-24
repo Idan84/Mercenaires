@@ -30,6 +30,50 @@ l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
   l'Intendance (§16) ; **les lieutenants**, au Dortoir (§4).
 - La fenêtre s'appelle **Construction**, comme son bouton ; le jour et la renommée restent en petit, en tête.
 
+### Le prix des chantiers (Idan, 2026-12-24)
+
+Idan : « Je voulais revoir tous les prix justement ! C'est trop linéaire et trop identique partout... » ; « on differe
+par la logique... mais au debut plutot du bois, quand on monte, plus de pierres ».
+
+- **Un prix de départ par famille** (`prix_base` de `camp-buildings.json`, l'or du niveau 1) : **le nécessaire**
+  (Cantine, Cave, Dispensaire, Bains chauds, Cabane du bûcheron, Guilde des mineurs) **300 PO** ; **l'entraînement**
+  (Ludus, Cercle des Fines Lames, Académie de la survie, Tour de guet, Caverne de la terreur, Grange du dresseur)
+  **600 PO** ; **le vice** (Palais des plaisirs, Cachot) **800 PO** ; **le savoir** (École de magie, Labo d'alchimie)
+  **1 000 PO**. **Une salle**, Sauna compris : **la moitié** de son bâtiment.
+- **Chaque niveau coûte 60 % de plus que le précédent** : niveau n = `prix_base` × 1,6^(n−1), arrondi à 10.
+- **Du bois et de la pierre en plus de l'or**, pour **40 % du prix en or**, comptés en unités. **80 % de bois au
+  premier niveau, 20 % au dernier** ; entre les deux, la part du bois baisse d'autant à chaque niveau. **Le penchant**
+  du bâtiment la décale de 15 points (colonne `penchant`, une salle suit son bâtiment) : plus de pierre pour la Guilde
+  des mineurs, le Cachot et la Tour de guet ; plus de bois pour la Cabane du bûcheron, la Grange du dresseur et le
+  Palais des plaisirs ; les autres sont équilibrés. Arrondis à 10.
+- **Le dortoir** garde son or et ses jours (§4) et prend aussi du bois et de la pierre : l'agrandissement penche vers
+  le bois (sa part baisse jusqu'au dixième, puis reste), la qualité est équilibrée, le quartier du lieutenant penche
+  vers la pierre.
+- **La durée** : **2 × n jours** pour un bâtiment ou une salle (Idan : « La durée initiale de 4 jours peut passer à
+  2 »).
+- L'or, le bois et la pierre sont **payés au lancement** ; s'il en manque, le chantier ne se lance pas et le prix
+  manquant s'affiche en rouge.
+- **Faire venir des esclaves** (Idan : « augmente le prix en or de 50% mais réduit le temps de construction par
+  2 ») : **l'or × 1,5** (arrondi à 10), **la durée ÷ 2** (arrondie au-dessus, au moins un jour) ; le bois et la pierre
+  ne changent pas. Une case « Faire venir des esclaves », à côté des onglets de Construction et au-dessus des chantiers
+  du Dortoir, du Dispensaire, des Bains, du Sauna et de la Cantine, vaut pour les prix montrés et les chantiers lancés.
+  Sa case : celle du kit doré (`kit/icones/case-vide.webp`, `case-cochee.webp`) ; cochée, le texte passe en bordeaux.
+- Constantes : `camp.build.*` (croissance, part et penchant, arrondi, esclaves), `camp.dormitory.expansion_lean`,
+  `camp.dormitory.expansion_material_steps`, `camp.dormitory.quality_lean`, `camp.lieutenant_quarter.lean`.
+
+| Exemple : le Ludus | Or | Bois | Pierre | Jours |
+|---:|---:|---:|---:|---:|
+| Niveau 1 | 600 | 190 | 50 | 2 |
+| Niveau 3 | 1 540 | 410 | 210 | 6 |
+| Niveau 5 | 3 930 | 840 | 730 | 10 |
+| Niveau 7 | 10 070 | 1 610 | 2 420 | 14 |
+| Niveau 10 | 41 230 | 3 300 | 13 190 | 20 |
+
+**Le mode dieu** (Idan : « pour des raisons de designs, dans le godmode, pouvoir constuire instantannément et sans or
+chaque batiment ») : le panneau du mode dieu (`?godmode` dans l'adresse) choisit un bâtiment ou une salle et son
+niveau ; « Construire » l'y met tout de suite, sans or, bois ni pierre, chantier annulé. Une salle au-dessus de son
+bâtiment le monte avec elle ; un bâtiment qui descend ramène ses salles à son niveau. Un outil de test, pas une règle.
+
 ### Le bulletin du matin et le journal de bord (Idan, 2026-12-23)
 
 Le pigeon rouvre les nouvelles du jour. Le bulletin place en tête les affaires qui bloquent réellement le lendemain.
@@ -71,8 +115,8 @@ d'où les candidats qui traînent longtemps à la taverne faute de succès.
 
 ### La Cantine (Idan, 2026-11-08)
 
-- **Une salle de la Taverne**, où cuisine le tavernier. **10 niveaux, 500 × n² PO** (500, 2 000, 4 500… 50 000) et
-  **4 × n jours**.
+- **Une salle de la Taverne**, où cuisine le tavernier. **10 niveaux** au prix du nécessaire (§1 : 300 × 1,6^(n−1) PO,
+  du bois et de la pierre, 2 × n jours ; 500 × n² PO et 4 × n jours avant le 2026-12-24).
 - **Elle se construit dans la fenêtre Construction** (Idan, 2026-11-26). Tant qu'elle n'est pas construite, **le menu
   n'est pas au mur** de la taverne : ni image, ni zone cliquable, ni ligne dans le bouton du lieu.
 - **Son écran** a un fond plein écran par niveau (Idan, 2026-11-26 ; `assets/cantine/cantine-<niveau>.webp`) : la cuisine
@@ -99,7 +143,8 @@ d'où les candidats qui traînent longtemps à la taverne faute de succès.
 
 « On peut décider de les arrêter ? Non. De parier sur le vainqueur ! »
 
-- **Une salle de la Taverne** : **un niveau, 500 PO, 4 jours**.
+- **Une salle de la Taverne** : **un niveau** ; 300 PO, 100 bois, 20 pierre, 2 jours (le nécessaire, §1 ; 500 PO et
+  4 jours avant le 2026-12-24).
 - **Elle se construit dans la fenêtre Construction** (Idan, 2026-12-23). Tant qu'elle n'est pas construite, **la
   trappe n'est pas dans la taverne** : ni image, ni zone cliquable, ni ligne dans le bouton du lieu.
 - **À la première visite du jour**, le tavernier annonce la bagarre du soir (une par jour) : un mercenaire **au hasard**
@@ -138,8 +183,8 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
 - **Places** : **ogre 2** ; **halfling, gnome, gobelin ½** ; les autres **1** ; le capitaine **0** (l'intendant, le
   médecin et les maîtres dorment au dortoir : Idan, 2026-12-01).
 - **Plein** (moins de places libres que n'en demande le candidat) : **impossible de recruter**.
-- **Un chantier à la fois** au dortoir (agrandissement, qualité ou quartier) ; l'or est payé au lancement ; c'est prêt
-  le matin du dernier jour.
+- **Un chantier à la fois** au dortoir (agrandissement, qualité ou quartier) ; l'or, le bois et la pierre sont payés au
+  lancement (§1) ; c'est prêt le matin du dernier jour.
 - **Agrandissement** (Idan, 2026-10-25) : **+5 places**, **sans limite**. Le k-ième (k = 1 : de 25 à 30) coûte **100 ×
   1,2^(k−1) PO**, arrondi à 10, et dure **2 + ⌊(k−1)/3⌋ jours**.
 
@@ -153,7 +198,8 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   | 150 | 7 950 PO, 10 jours | 47 180 PO, 142 jours |
   | 200 | 49 220 PO, 13 jours | 294 820 PO, 257 jours |
 
-- **Qualité** : **dix niveaux** au-dessus du niveau 0 ; le niveau n coûte **500 × n² PO** et **3 × n jours**. Chaque
+- **Qualité** : **dix niveaux** au-dessus du niveau 0 ; le niveau n coûte **500 × n² PO** (et son bois et sa pierre,
+  §1) et **3 × n jours**. Chaque
   niveau donne **+50 de Renommée** pour de bon (doc 09 §2), **+5 d'affinité** avec le capitaine à chaque membre ce
   jour-là (expédition comprise, capitaine exclu) et retire **10 % des jours de fatigue** au retour d'une mission ou
   d'une garde du corps (doc 10 §5), arrondi au jour supérieur : **au niveau 10, plus de fatigue**. Puis les Bains chauds
@@ -266,8 +312,8 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
 - **un bâtiment** à construire puis **10 niveaux**, et **une salle par école** (Feu, Eau, Foudre, Vie, Nécromancie,
   Illusion, Invocation, Transmutation, Télékinésie), **10 niveaux** chacune, **au plus au niveau de l'École** (un niveau
   en chantier ne compte pas) ;
-- **barème des bâtiments du camp** (en attendant les prix d'Idan) : niveau n = **500 × n² PO** et **4 × n jours**
-  (niveau 10 : 50 000 PO et 40 jours ; 192 500 PO pour les dix) ; **un chantier par bâtiment et par salle**, en
+- **barème des bâtiments du camp** : le prix des chantiers (§1, Idan, 2026-12-24 ; avant : 500 × n² PO et 4 × n
+  jours pour tous) ; **un chantier par bâtiment et par salle**, en
   parallèle entre eux et avec le dortoir ; or payé au lancement, niveau atteint le matin du dernier jour ;
 - **places** : **1 + ⌊niveau ÷ 2⌋**, pour l'École elle-même (la salle généraliste : Puissance magique ; la Réserve de
   mana se travaille au Sauna) comme pour chaque salle ; **66 places** quand tout est au niveau 10, Salle du Bâton
@@ -423,7 +469,8 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 - **Chaque matin**, la Cabane rapporte du bois, la Guilde des mineurs de la pierre, même sans ouvrier : **20 × 0,5 ×
   étoiles de renommée de la compagnie × niveau du bâtiment** ; plus, par ouvrier, **15 × (Force ÷ 50)²** (« un gobelin
   avec 10 en force, ça rapporte rien ») : Force 10 → 1, 35 → 7, 55 → 18, 77 → 36, 110 → 73.
-- **Usages** à venir (coût des bâtiments, bourse permanente or ↔ ressources) : pour l'instant, on accumule.
+- **Usages** : les chantiers (§1, Idan, 2026-12-24) ; le marchand du village les achète et les vend au cours du jour
+  (doc 18 §13).
 
 **Relance après un refus** (Idan, 2026-11-04), pour tout test de refus :
 
@@ -610,8 +657,8 @@ un avatar peut préciser `legende` (`haut` ou `bas`). Aucune espèce ni règle a
 Ils améliorent la qualité / vitesse de guérison, la récupération de fatigue et les capacités soignantes utilisées dans
 la durée des blessures.
 
-**Dispensaire et Bains chauds** (Idan, 2026-11-01) : à construire, puis **5 niveaux** ; niveau n = **500 × n² PO** et
-**4 × n jours** ; un chantier par bâtiment, en parallèle du dortoir.
+**Dispensaire et Bains chauds** (Idan, 2026-11-01) : à construire, puis **5 niveaux**, au prix du nécessaire (§1 :
+300 × 1,6^(n−1) PO, du bois et de la pierre, 2 × n jours) ; un chantier par bâtiment, en parallèle du dortoir.
 
 | Niveau | Prix | Jours | Total |
 |---:|---:|---:|---:|

@@ -2,7 +2,8 @@
 
 // Bâtiments de soins (Idan, 2026-11-01) : Dispensaire (blessures −10 % par niveau, après le minimum de 7 jours) et Bains
 // chauds (fatigue −1 jour par niveau, au moins 1 ; mana +5 % de la Réserve par jour et par niveau). À construire, puis
-// 5 niveaux : niveau n = 1 000 × n² PO et 4 × n jours ; un chantier par bâtiment, en parallèle de celui du dortoir.
+// 5 niveaux : niveau n = 300 × 1,6^(n−1) PO (Idan, 2026-12-24 : le nécessaire), plus du bois et de la pierre (40 % de l'or,
+// du bois au début, de la pierre en montant), et 2 × n jours ; un chantier par bâtiment, en parallèle de celui du dortoir.
 // Encarts dans Ma Compagnie (prototype-web/camp-buildings-ui.js).
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -31,17 +32,18 @@ const state=rules.createCampaign({captain,squad:[2,3].map(id=>generator.createMe
 // Données.
 // (L'École de magie et ses salles suivent : tests/magic-school.test.js.)
 const rows=reference.campBuildings.rows.slice(0,2);
-assert.deepEqual(rows.map(r=>[r.code,r.nom,r.niveaux,r.prix_base,r.jours_base,r.requiert]),[["dispensary","Dispensaire",5,500,4,null],["baths","Bains chauds",5,500,4,null]]);
+assert.deepEqual(rows.map(r=>[r.code,r.nom,r.niveaux,r.prix_base,r.jours_base,r.requiert]),[["dispensary","Dispensaire",5,300,2,null],["baths","Bains chauds",5,300,2,null]]);
 assert.deepEqual(rows.map(r=>[r.soins_par_niveau,r.fatigue_jours_par_niveau,r.mana_par_niveau]),[[0.1,0,0],[0,1,5]]);
 assert.equal(reference.campBuildings.row_count,reference.campBuildings.rows.length);
 assert.deepEqual(rules.campBuildingCodes().slice(0,2),["dispensary","baths"]);
 
-// Barème : niveau n = 1 000 × n² PO et 4 × n jours.
+// Barème : niveau n = 300 × 1,6^(n−1) PO, arrondi à 10, et 2 × n jours ; le bois, de 80 % à 20 % du bois et de la pierre.
 const at=(code,level)=>{ state.company.camp.buildings={...state.company.camp.buildings,[code]:{level,construction:null}}; };
 assert.equal(rules.buildingLevel(state,"dispensary"),0,"à construire");
 const costs=[];
 for(let n=1;n<=5;n++){ at("dispensary",n-1); costs.push(rules.nextBuildingLevel(state,"dispensary")); }
-assert.deepEqual(costs.map(c=>[c.level,c.gold,c.days]),[[1,500,4],[2,2000,8],[3,4500,12],[4,8000,16],[5,12500,20]]);
+assert.deepEqual(costs.map(c=>[c.level,c.gold,c.days]),[[1,300,2],[2,480,4],[3,770,6],[4,1230,8],[5,1970,10]]);
+assert.deepEqual(costs.map(c=>[c.wood,c.stone]),[[100,20],[120,70],[150,150],[170,320],[160,630]]);
 at("dispensary",5);
 assert.equal(rules.nextBuildingLevel(state,"dispensary"),null);
 assert.deepEqual(rules.startBuilding(state,"dispensary"),{ok:false,reason:"Dispensaire : niveau maximal."});
@@ -52,21 +54,27 @@ state.company.gold=30000;
 const day=state.day;
 const started=rules.startBuilding(state,"dispensary");
 assert.equal(started.ok,true);
-assert.equal(state.company.gold,29500);
-assert.deepEqual(started.construction,{kind:"building",code:"dispensary",name:"Dispensaire",level:1,gold:500,days:4,startDay:day,endDay:day+4});
+assert.equal(state.company.gold,29700);
+assert.deepEqual([state.company.wood,state.company.stone],[400,480],"le bois et la pierre aussi");
+assert.deepEqual(started.construction,{kind:"building",code:"dispensary",name:"Dispensaire",level:1,gold:300,wood:100,stone:20,days:2,startDay:day,endDay:day+2});
 assert.deepEqual(rules.startBuilding(state,"dispensary"),{ok:false,reason:"Un chantier est déjà en cours : Dispensaire."});
 assert.equal(rules.startBuilding(state,"baths").ok,true,"les bains en même temps");
 assert.equal(rules.startDormitoryExpansion(state).ok,true,"et le dortoir aussi");
-state.company.gold=400;
+state.company.gold=250;
 state.company.camp.buildings.baths.construction=null;
-assert.deepEqual(rules.startBuilding(state,"baths"),{ok:false,reason:"Pas assez d’or : il faut 500 PO.",cost:{code:"baths",name:"Bains chauds",level:1,gold:500,days:4}});
-assert.equal(state.company.gold,400);
+assert.deepEqual(rules.startBuilding(state,"baths"),{ok:false,reason:"Pas assez d’or : il faut 300 PO.",cost:{code:"baths",name:"Bains chauds",level:1,gold:300,wood:100,stone:20,days:2}});
+assert.equal(state.company.gold,250);
+// Des esclaves (Idan, 2026-12-24) : 450 PO, un jour.
+state.company.gold=1000;
+assert.equal(rules.startBuilding(state,"baths",{slaves:true}).construction.endDay,day+1);
+assert.deepEqual([state.company.gold,state.company.camp.buildings.baths.construction.gold],[550,450]);
+state.company.camp.buildings.baths.construction=null;
 // Sauvegarde, puis le niveau arrive le matin du dernier jour.
 const restored=restoreCampaign(serializeCampaign(state)).state;
-assert.equal(restored.company.camp.buildings.dispensary.construction.endDay,day+4);
-const reports=rules.advanceTime(state,4);
-assert.deepEqual(reports.slice(0,3).map(r=>r.buildings),[[],[],[]]);
-assert.deepEqual(reports[3].buildings,[{kind:"building",code:"dispensary",name:"Dispensaire",level:1}]);
+assert.equal(restored.company.camp.buildings.dispensary.construction.endDay,day+2);
+const reports=rules.advanceTime(state,2);
+assert.deepEqual(reports.slice(0,1).map(r=>r.buildings),[[]]);
+assert.deepEqual(reports[1].buildings,[{kind:"building",code:"dispensary",name:"Dispensaire",level:1}]);
 assert.equal(rules.buildingLevel(state,"dispensary"),1);
 assert.equal(rules.buildingWork(state,"dispensary"),null);
 
@@ -146,18 +154,21 @@ const artUi=new Function("game","$","fmt","esc","campaignRules","dormitoryPlaces
 assert.equal(artUi.buildingArt("canteen",rules.campBuildingRow("canteen")),"assets/cantine/cantine-10.webp");
 assert.equal(artUi.buildingArt("dispensary",rules.campBuildingRow("dispensary")),"assets/batiments/dispensary.webp");
 assert.match(company(),/<strong title="On y recoud[^"]*">Dispensaire<\/strong><span>À construire<\/span>/);
-assert.match(company(),/data-camp-build="dispensary">Construire<\/button>\s*<span class="building-cost">500 PO · 4 jours<\/span>/);
+assert.match(company(),/data-camp-build="dispensary">Construire<\/button>\s*<span class="building-cost">300 PO · 100 bois · 20 pierre · 2 jours<\/span>/);
 assert.match(company(),/<strong title="Vapeur[^"]*">Bains chauds<\/strong><span>À construire<\/span>/);
 ui.buildCampBuilding("dispensary");
-assert.deepEqual(log.at(-1),{message:"Construction lancée : Dispensaire (niveau 1), 500 PO, prêt dans 4 jours.",kind:"gear"});
+assert.deepEqual(log.at(-1),{message:"Construction lancée : Dispensaire (niveau 1), 300 PO, 100 bois, 20 pierre, prêt dans 2 jours.",kind:"gear"});
 ui.renderCampBuildings();
-assert.match(company(),/Dispensaire<\/strong><span>À construire<\/span><\/div>\s*<span class="building-work">Chantier en cours : niveau 1, prêt dans 4 jours\.<\/span>/);
+assert.match(company(),/Dispensaire<\/strong><span>À construire<\/span><\/div>\s*<span class="building-work">Chantier en cours : niveau 1, prêt dans 2 jours\.<\/span>/);
 game.campaign.company.camp.buildings={dispensary:{level:2,construction:null},baths:{level:3,construction:null}};
 game.campaign.company.gold=100;
 ui.renderCampBuildings();
 assert.match(company(),/Dispensaire<\/strong><span>Niveau 2 · blessures −20 %<\/span>/);
 assert.match(company(),/Bains chauds<\/strong><span>Niveau 3 · fatigue −3 jours, mana \+15 % par jour<\/span>/);
-assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\/button>\s*<span class="building-cost">8 000 PO · 16 jours · pas assez d’or<\/span>/);
+assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\/button>\s*<span class="building-cost">1 230 PO · 170 bois · 320 pierre · 8 jours · pas assez d’or<\/span>/);
+game.campaign.company.gold=10000;game.campaign.company.stone=300;
+ui.renderCampBuildings();
+assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\/button>\s*<span class="building-cost">1 230 PO · 170 bois · 320 pierre · 8 jours · pas assez de pierre<\/span>/);
 ui.logCampBuildings([{kind:"building",code:"baths",name:"Bains chauds",level:3}]);
 assert.deepEqual(log.at(-1),{message:"Bains chauds : niveau 3 terminé (fatigue −3 jours, mana +15 % par jour).",kind:"turn"});
 const news=fs.readFileSync(path.join(ROOT,"prototype-web","day-news-ui.js"),"utf8");

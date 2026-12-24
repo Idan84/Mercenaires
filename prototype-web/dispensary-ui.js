@@ -37,11 +37,12 @@ const dispensaryUi=(()=>{
     if(work||!next) return dormitoryRow({attr:"",icon:"ameliorer",disabled:true,
       title:work?"Amélioration en cours":"Niveau maximal",
       sub:work?`Niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}`:""});
-    const short=c.company.gold<next.gold;
+    // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée (camp-buildings-ui.js).
+    const cost=campCost(next),lack=campLack(c,cost);
     const sub=next.locked?`Bains de niveau ${fmt(next.level)} requis`:
-      `Niveau ${fmt(next.level)}${short?" · pas assez d’or":""}`;
-    return dormitoryRow({attr:`data-camp-build="${code}"`,icon:"ameliorer",title,sub,
-      gold:next.gold,days:next.days,short,disabled:short||next.locked});
+      `Niveau ${fmt(next.level)}${lack.text?" · "+lack.text:""}`;
+    return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon:"ameliorer",title,sub,
+      gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:Boolean(lack.text)||next.locked})}</div>`;
   }
 
   function home(c,rules,level,n){

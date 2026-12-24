@@ -562,20 +562,26 @@ meilleur set :
   rien d'autre, avec le meilleur type de l'arme.
 
 Les anciennes (`tir.puissance`, `contact.puissance`, `contact.force_charge`, `contact.percee_plates`,
-`contact.percee_ecailles`) restent jusqu'au passage de l'atelier, puis partent. Seuils proposés, à la même part de
-recrues que les anciens (1 500 recrues générées, 0 à 5 étoiles), à équilibrer ensuite :
+`contact.percee_ecailles`) restent jusqu'au passage de l'atelier, puis partent. Seuils proposés pour garder à peu près
+les mêmes mercenaires (1 500 recrues générées, 1 à 8 étoiles ; le pas de 10 par étoile et la réduction du fléau de
+l'atelier restent), à équilibrer ensuite ; la migration : `scripts/atelier-tags/degats-moyens.php`, lancée par JCH
+après la mise en ligne du code (sinon le jeu refuse ces variables, encore inconnues en ligne) :
 
 | Tag | Ancien seuil | Nouveau seuil |
 |---|---|---|
-| Tireur, rang 1 | `tir.puissance` > 60 + 10 × étoiles | `tir.degats` > 20 + 8 × étoiles |
-| Tireur, rang 2 | `tir.puissance` > 100 + 10 × étoiles | `tir.degats` > 55 + 8 × étoiles |
-| CAC | `contact.puissance` > 60 + 10 × étoiles | `contact.degats` > 25 + 14 × étoiles |
-| Spécialiste de la charge | `contact.force_charge` > 100 + 10 × étoiles | `contact.degats_charge` > 65 + 24 × étoiles |
-| Charge légendaire | `contact.force_charge` > 170 + 10 × étoiles | `contact.degats_charge` > 210 + 24 × étoiles |
-| Ouvre-boîte | `contact.percee_plates` > 90 (fléau : 60) + 10 × étoiles | `contact.degats_plates` > 15 (fléau : 3) + 10 × étoiles |
-| Ouvre-boîte pro | `contact.percee_plates` > 150 (fléau : 120) + 10 × étoiles | `contact.degats_plates` > 60 (fléau : 48) + 10 × étoiles |
-| Écailleur | `contact.percee_ecailles` > 100 + 10 × étoiles | `contact.degats_ecailles` > 20 + 10 × étoiles |
-| Écailleur pro | `contact.percee_ecailles` > 160 + 10 × étoiles | `contact.degats_ecailles` > 80 + 10 × étoiles |
+| CAC | `contact.puissance` > 60 + 10 × étoiles | `contact.degats` > 27 + 10 × étoiles |
+| Spécialiste de la charge | `contact.force_charge` > 100 + 10 × étoiles | `contact.degats_charge` > 70 + 10 × étoiles |
+| Charge légendaire | `contact.force_charge` > 170 + 10 × étoiles | `contact.degats_charge` > 210 + 10 × étoiles |
+| Ouvre-boîte | `contact.percee_plates` > 90 (fléau : 60) + 10 × étoiles | `contact.degats_plates` > 10 (fléau : −20) + 10 × étoiles |
+| Ouvre-boîte pro | `contact.percee_plates` > 150 (fléau : 120) + 10 × étoiles | `contact.degats_plates` > 75 (fléau : 45) + 10 × étoiles |
+| Écailleur | `contact.percee_ecailles` > 100 + 10 × étoiles | `contact.degats_ecailles` > 18 + 10 × étoiles |
+| Écailleur pro | `contact.percee_ecailles` > 160 + 10 × étoiles | `contact.degats_ecailles` > 90 + 10 × étoiles |
+
+Le **Tireur** attend Idan : les dégâts d'un tir dépendent de l'arme (l'arbalète frappe plus fort que l'arc, la fronde et
+la sarbacane très peu), alors que la Puissance au tir mesurait le tireur. Sur 1 500 recrues à 1 étoile : avec
+`tir.degats`, les frondeurs passent de 126 à 14 et les sarbacaniers de 39 à 1 ; avec `tir.degats_tour`, 11 et 25, les
+arbalétriers de 95 à 159 ; sans condition de puissance (Précision et Dextérité + Vitesse seulement), le même mélange
+d'armes, mais 729 tireurs au lieu de 507.
 
 ### La simulation des soigneurs (2026-11-21)
 

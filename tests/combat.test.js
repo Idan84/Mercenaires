@@ -141,21 +141,25 @@ const pOpp=combat.hitProbability(striker,victim,"melee",1,{opportunity:true});
 near(deltaOf(pBack)-deltaOf(pNormal),0.2*perception,"Frappe dans le dos (Toucher)");
 near(deltaOf(pOpp)-deltaOf(pNormal),0.5*dodge+0.2*perception,"Attaque d'opportunité (Toucher)");
 
-// Blesser : la Frappe dans le dos divise par deux la résistance d'armure au type de dégâts.
+// Dégâts (Idan, 2026-12-24 : plus d'étape Blesser) : la Frappe dans le dos ne compte que la moitié de l'armure dans la
+// résistance au type de dégâts.
 const weapon=combat.weaponTemplate(combat.activeWeaponItem(striker));
 const normalMatchups=combat.damageMatchups(victim,weapon);
 const backMatchups=combat.damageMatchups(victim,weapon,{backstab:true});
 assert.ok(normalMatchups.length>0);
 normalMatchups.forEach((m,i)=>{
-  near(backMatchups[i].armorResistance,0.5*m.armorResistance,"résistance "+m.type);
-  near(backMatchups[i].matchup,m.power-0.5*m.armorResistance,"matchup "+m.type);
+  const full=combat.typeResistance(victim,m.type),half=combat.typeResistance(victim,m.type,{armorFactor:0.5});
+  near(m.resistance,full.applied,"résistance "+m.type);
+  near(backMatchups[i].resistance,half.applied,"dans le dos "+m.type);
+  assert.equal(backMatchups[i].armorFactor,0.5);
+  if(full.armor>0) near(half.armor,full.armor/2,"moitié de l'armure "+m.type);
 });
 
-// Charge : ForceEffectiveCharge = Force + PuissanceCharge au jet de Blesser.
-const flatMatchup={matchup:0};
-const pWound=combat.woundProbability(striker,victim,"melee",flatMatchup);
-const pChargeWound=combat.woundProbability(striker,victim,"melee",flatMatchup,{chargePower:12});
-near(deltaOf(pChargeWound)-deltaOf(pWound),12,"Force de charge (Blesser)");
+// Charge : l'élan multiplie la force du coup (1 + PuissanceCharge / 100).
+const unarmored={character:{resistances:{},stats:{},items:[],equipment:null}};
+const plainBlow=combat.physicalDamage(striker,unarmored,"melee",0,{roll:"max"}).damage;
+const chargedBlow=combat.physicalDamage(striker,unarmored,"melee",12,{roll:"max"}).damage;
+assert.ok(chargedBlow>plainBlow,"la charge ajoute de la force au coup");
 
 // Une attaque d'opportunité est toujours une Frappe dans le dos, et seulement un coup de mêlée.
 victim.hp=b.pvMax;victim.alive=true;
@@ -329,38 +333,47 @@ assert.deepEqual(charge.path[charge.path.length-1],charge.destination);
   assert.equal(combat.axialDistance({q:0,r:0},{q:0,r:0}),0);
 }
 
-// Critiques physiques V1 (04-combat) : probabilité de critique = Chance / 10, bornée à 1–25 %.
+// Critiques physiques V1 (04-combat) : probabilité de critique = Chance / 10, au moins 1 %, sans plafond (Idan,
+// 2026-12-24) ; pour un coup perforant au corps à corps, la Dextérité s'ajoute à la Chance.
 const lucky=(character,luck)=>({...character,stats:{...character.stats,Chance:luck}});
 assert.equal(combat.criticalChance(unit(lucky(a,0),0,0)),1);
 assert.equal(combat.criticalChance(unit(lucky(a,75),0,0)),7.5);
-assert.equal(combat.criticalChance(unit(lucky(a,400),0,0)),25);
+assert.equal(combat.criticalChance(unit(lucky(a,400),0,0)),40,"plus de plafond");
+{
+  const agile=unit({...lucky(a,50),stats:{...lucky(a,50).stats,"Dextérité":60}},0,0);
+  const dex=combat.armoredDexterity(agile);
+  assert.equal(combat.criticalChance(agile,{type:"perforant",mode:"melee"}),(50+dex)/10,"perforant au contact : + Dextérité");
+  assert.equal(combat.criticalChance(agile,{type:"tranchant",mode:"melee"}),5);
+  assert.equal(combat.criticalChance(agile,{type:"perforant",mode:"ranged"}),5,"au tir : la Chance seule");
+}
 
 // Jets imposés : chaque valeur est le résultat du dé lancé (D100, dé d'arme ou D3), dans l'ordre des jets.
 function scripted(rolls,sides){
   let i=0;
   return createCombatEngine(reference,{random:()=>{ const n=rolls[Math.min(i,rolls.length-1)],s=sides[Math.min(i,sides.length-1)]; i++; return (n-0.5)/s; }});
 }
-function expectedDamage(attacker,target,roll,variation){
+// Les dégâts attendus (Idan, 2026-12-24) : la force du coup, puis la résistance de la cible au type (armure à armorFactor) :
+// la moitié de sa valeur en PV, puis son %.
+function expectedDamage(attacker,target,roll,type,armorFactor=1){
   const item=combat.activeWeaponItem(attacker),weapon=combat.weaponTemplate(item);
   const q=Number(combat.quality(item).multiplicateur_qualite)||1;
   // Prise d'arme (Idan, 2026-11-02) : une arme Au choix tenue seule n'est à deux mains (×1,5) que si on l'empoigne.
   const grip=combat.usesTwoHands(attacker,weapon)&&weapon.prise==="Au choix"?1.5:1;
-  const rp=Math.max(0,Number(target.character.resistances?.["Résistance physique"])||0); // sans plafond (Idan, 2026-11-21)
-  return Math.ceil(10*roll*q*grip*2*(Number(attacker.character.stats.Force)||0)/100*(1-(rp/100)*variation));
+  const amount=10*roll*q*grip*2*(Number(attacker.character.stats.Force)||0)/100;
+  const r=combat.typeResistance(target,type,{armorFactor}).applied;
+  return Math.max(0,Math.ceil(Math.max(0,amount-Math.max(0,r)/2)*(1-r/100)-1e-9));
 }
 const diceOf=u=>{ const m=String(combat.weaponTemplate(combat.activeWeaponItem(u)).degats_pv_base).match(/^(\d+)D(\d+)$/i); return {count:Number(m[1]),sides:Number(m[2])}; };
 
-// Critique au Toucher puis critique de blessure (tous les D100 à 1) : armure ignorée, dégâts maximum, variation 0,9.
+// Critique au Toucher puis critique du coup (tous les D100 à 1) : l'armure ne compte pas, dégâts maximum.
 const critAttacker=unit(a,0,0),critTarget=unit(b,1,0);setFamily(critAttacker,"melee");
 const crit=combat.resolveAttack(critAttacker,critTarget,{mode:"melee",distance:1});
 assert.equal(crit.criticalHit,true);
 assert.equal(crit.criticalWound,true);
-assert.equal(crit.matchup.armorResistance,0,"Critique toucher — armure ignorée V1");
-assert.equal(crit.matchup.matchup,crit.matchup.power);
+assert.equal(crit.matchup.armorFactor,0,"Critique toucher — le défaut de l'armure");
 const critDice=diceOf(critAttacker);
 assert.equal(crit.weaponRoll,critDice.count*critDice.sides,"jet de dégâts maximum");
-assert.equal(crit.resistanceRoll,1,"variation de Résistance physique la plus favorable à l'attaquant (0,9)");
-assert.equal(crit.damage,expectedDamage(critAttacker,critTarget,critDice.count*critDice.sides,0.9));
+assert.equal(crit.damage,expectedDamage(critAttacker,critTarget,critDice.count*critDice.sides,crit.matchup.type,0));
 
 // Échec critique CAC V1 : naturel 96–100 au Toucher, puis D100 > Chance → Au Sol.
 const fumbler=unit(lucky(a,40),0,0),fumbleTarget=unit(b,1,0);setFamily(fumbler,"melee");
@@ -372,14 +385,14 @@ assert.deepEqual([r.fumbleRoll,r.fumble,fumbler.prone],[40,false,false],"D100 �
 r=scripted([95],[100]).resolveAttack(fumbler,fumbleTarget,{mode:"melee",distance:1});
 assert.deepEqual([r.hit,r.fumbleRoll,r.fumble],[false,undefined,false],"sous 96 : simple raté");
 
-// Échec critique de blessure CAC V1 : Toucher 1, pas de critique (100), choix du type, Blesser 99, Chance ratée.
+// Échec critique du coup : Toucher 1, choix du type, pas de critique (100), jet du coup 99, Chance ratée.
 const clumsy=unit(lucky(a,40),0,0),spared=unit(b,1,0);setFamily(clumsy,"melee");
 assert.ok(combat.damageMatchups(spared,combat.weaponTemplate(combat.activeWeaponItem(clumsy))).length>0);
 const clumsyHp=clumsy.hp;
-r=scripted([1,100,50,99,41],[100,100,100,100,100]).resolveAttack(clumsy,spared,{mode:"melee",distance:1});
+r=scripted([1,50,100,99,41],[100,100,100,100,100]).resolveAttack(clumsy,spared,{mode:"melee",distance:1});
 const clumsyDice=diceOf(clumsy);
 assert.deepEqual([r.hit,r.criticalHit,r.wound,r.woundFumble],[true,false,false,true]);
-assert.equal(r.selfDamage,expectedDamage(clumsy,clumsy,clumsyDice.count,1.1),"dégâts minimum de son propre coup, sa Résistance à 1,1");
+assert.equal(r.selfDamage,expectedDamage(clumsy,clumsy,clumsyDice.count,r.matchup.type),"dégâts minimum de son propre coup, sa propre résistance");
 assert.equal(clumsy.hp,clumsyHp-r.selfDamage);
 assert.equal(clumsy.damageTaken,r.selfDamage);
 assert.equal(spared.hp,spared.character.pvMax,"le défenseur ne subit rien");
@@ -411,7 +424,8 @@ function withShield(character,shieldName,qualityCode="standard",stats={}){
 const swordA=withMainWeapon(a,"Épée longue");
 const guardChar=withShield(swordA,"Écu");
 const shieldMastery=c=>((Number(c.skills.martial.Boucliers)||0)+(Number(c.skills.martial["Écu"])||0))/2;
-const blockOf=(c,bonus)=>Math.min(80,Math.max(5,((Number(c.stats["Dextérité"])||0)+shieldMastery(c))/2+bonus));
+// La Dextérité du porteur, malus de son armure compris (Idan, 2026-12-24 : « on met le malus de dextérité partout »).
+const blockOf=(c,bonus)=>Math.min(80,Math.max(5,(combat.armoredDexterity(unit(c,1,0))+shieldMastery(c))/2+bonus));
 assert.equal(combat.blockChance(unit(guardChar,1,0)),blockOf(guardChar,10),"(Dextérité + maîtrise effective) / 2 + bonus de l'Écu");
 assert.equal(combat.blockChance(unit(withShield(swordA,"Écu","luxury"),1,0)),blockOf(guardChar,10*1.2),"le bonus suit la qualité");
 assert.equal(combat.blockChance(unit(withShield(swordA,"Pavois","standard",{"Dextérité":300}),1,0)),80,"plafond 80 %");
@@ -445,7 +459,8 @@ assert.equal(shieldBearer.shieldBlocked,undefined,"un coup dans le dos n'use pas
   assert.match(mission,/const block=e\.shieldReady\(target,\{backstab\}\)\?e\.blockChance\(target\):null/);
 }
 // Blocage raté (D100 = 100) : l'attaque continue normalement, avec le jet de blocage dans le résultat.
-r=scripted([1,100,100,50,1,100],[100]).resolveAttack(guardAttacker,shieldBearer,{mode:"melee",distance:1});
+// Ordre des jets (Idan, 2026-12-24) : Toucher, blocage, choix du type, critique, jet du coup, dés de l'arme.
+r=scripted([1,100,50,100,50,100],[100]).resolveAttack(guardAttacker,shieldBearer,{mode:"melee",distance:1});
 assert.deepEqual([r.blocked,r.blockRoll,r.criticalHit,r.wound],[false,100,false,true]);
 // Contre un projectile physique aussi.
 const guardShooter=unit(a,0,0);
@@ -463,17 +478,17 @@ assert.equal(combat.parryChance(unit(wield(a,"Sai"),1,0),"tranchant"),5);
 assert.equal(combat.parryChance(unit(withDual(a,"Sai","Sai"),1,0),"tranchant"),10);
 assert.equal(combat.parryChance(unit(wield(a,"Sai"),1,0),"perforant"),0,"seulement les coups tranchants");
 assert.equal(combat.parryChance(unit(wield(a,"Dague"),1,0),"tranchant"),0);
-// Hachette (tranchante) : touche (1), pas de critique (100), choix du type (1), parade (1) : ni Blesser ni dégâts.
+// Hachette (tranchante) : touche (1), choix du type (1), pas de critique (100), parade (1) : pas de dégâts.
 const parrier=unit(wield(b,"Sai"),1,0),slasher=unit(wield(a,"Hachette"),0,0),parrierHp=parrier.hp;
-r=scripted([1,100,1,1],[100]).resolveAttack(slasher,parrier,{mode:"melee",distance:1});
+r=scripted([1,1,100,1],[100]).resolveAttack(slasher,parrier,{mode:"melee",distance:1});
 assert.deepEqual([r.hit,r.parried,r.parryWeapon,r.pParry,r.wound,r.damage,parrier.hp],[true,true,"Sai",5,false,0,parrierHp]);
 assert.equal(combat.rollChain(slasher,parrier,r,2,"melee"),null,"un coup paré n’ouvre pas d’enchaînement");
 // Parade ratée (6) : le coup continue, avec le jet de parade dans le résultat.
-r=scripted([1,100,1,6,1,100],[100]).resolveAttack(slasher,parrier,{mode:"melee",distance:1});
+r=scripted([1,1,100,6,50,100],[100]).resolveAttack(slasher,parrier,{mode:"melee",distance:1});
 assert.deepEqual([r.parried,r.pParry,r.parryRoll,r.wound],[undefined,5,6,true]);
 // Un estoc (perforant) n'est pas paré : pas de jet de parade.
 const stabber=unit(wield(a,"Estoc"),0,0);
-r=scripted([1,100,1,1,100],[100]).resolveAttack(stabber,unit(wield(b,"Sai"),1,0),{mode:"melee",distance:1});
+r=scripted([1,1,100,50],[100]).resolveAttack(stabber,unit(wield(b,"Sai"),1,0),{mode:"melee",distance:1});
 assert.deepEqual([r.pParry,r.parried],[undefined,undefined]);
 
 // Fléau d'armes (Idan, 2026-10-29) : la chance de blocage du bouclier adverse est divisée par deux.
@@ -503,11 +518,22 @@ assert.equal(combat.allyAura({...whipFriend,team:"enemy"},[whipper,whipFriend]).
 const kinetic=c=>({...c,skills:{...c.skills,magic:{...(c.skills.magic||{}),"Télékinésie":60}}});
 const nunchakuUser=unit(wield(kinetic(a),"Nunchaku"),0,0),daggerUser=unit(wield(kinetic(a),"Dague"),0,0);
 assert.equal(combat.attackStatBonus(nunchakuUser,"Dextérité"),6);
-assert.equal(combat.effectiveDexterity(nunchakuUser),combat.statWithGear(nunchakuUser,"Dextérité")+6);
-assert.equal(combat.effectiveDexterity(daggerUser),combat.statWithGear(daggerUser,"Dextérité"));
+assert.equal(combat.effectiveDexterity(nunchakuUser),combat.armoredDexterity(nunchakuUser)+6);
+assert.equal(combat.effectiveDexterity(daggerUser),combat.armoredDexterity(daggerUser));
+// Malus de Dextérité des armures (Idan, 2026-12-24) : la Dextérité moins malus_dexterite_base × le multiplicateur de malus.
+{
+  const armorOf=c=>combat.armorTemplate(combat.armorItem(unit(c,0,0)));
+  const worn=armorOf(a);
+  if(worn){
+    const malus=(Number(worn.malus_dexterite_base)||0)*(Number(combat.quality(combat.armorItem(unit(a,0,0))).multiplicateur_malus)||1);
+    near(combat.armoredDexterity(unit(a,0,0)),Math.max(0,combat.statWithGear(unit(a,0,0),"Dextérité")-malus),"Dextérité sous armure");
+  }
+  const naked={...a,equipment:{...a.equipment,slots:{...a.equipment.slots,armor:null}}};
+  assert.equal(combat.armoredDexterity(unit(naked,0,0)),combat.statWithGear(unit(naked,0,0),"Dextérité"),"sans armure, pas de malus");
+}
 // Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (3 tours, 10 PV par tour) ; ratée, rien.
 const blower=unit(wield(a,"Sarbacane"),0,0),dartTarget=unit(b,3,0);
-r=scripted([1,100,1,1,100,1,2],[100]).resolveAttack(blower,dartTarget,{mode:"ranged",distance:3});
+r=scripted([1,1,100,50,100],[100]).resolveAttack(blower,dartTarget,{mode:"ranged",distance:3});
 assert.equal(r.wound,true);
 assert.deepEqual(r.poison,{turns:3,amount:10,source:"blowgun"});
 r=scripted([100,100],[100]).resolveAttack(blower,dartTarget,{mode:"ranged",distance:3});
@@ -533,7 +559,7 @@ near2(gripped,combat.effectiveSpeed(bare),"empoignée à deux mains : même malu
 // Enchaînement d'attaques CAC V1 : P_N = min(100, (Dextérité + Vitesse combat effective) / N) ;
 // Enchaînement de tirs distance V1 : divisé par 1,5 × N.
 const chainer=unit(a,0,0),chainTarget=unit(b,1,0);setFamily(chainer,"melee");
-const chainBase=(Number(a.stats["Dextérité"])||0)+combat.effectiveSpeed(chainer);
+const chainBase=combat.armoredDexterity(chainer)+combat.effectiveSpeed(chainer); // malus de Dextérité de l'armure compris
 near(combat.chainChance(chainer,2,"melee"),Math.min(100,chainBase/2),"attaque n°2");
 near(combat.chainChance(chainer,3,"melee"),Math.min(100,chainBase/3),"attaque n°3");
 near(combat.chainChance(chainer,2,"ranged"),Math.min(100,chainBase/3),"tir n°2");
@@ -642,7 +668,7 @@ function withDual(character,mainName,offName,mastery=0){
     equipment:{...character.equipment,slots:{...character.equipment.slots,weapon_set_1_main:main.id,weapon_set_1_off:off.id}}
   };
 }
-const dex=Number(a.stats["Dextérité"])||0;
+const dex=combat.armoredDexterity(unit(a,0,0)); // malus de Dextérité de l'armure compris
 assert.equal(combat.isDualWielding(unit(withDual(a,"Épée courte","Dague"),0,0)),true);
 assert.equal(combat.isDualWielding(unit(withShield(swordA,"Écu"),0,0)),false,"un bouclier n'est pas une seconde arme");
 assert.equal(combat.isDualWielding(unit(a,0,0)),false);
@@ -701,9 +727,22 @@ assert.equal(combat.isDualWielding(unit(withDual(a,"Écu","Dague"),0,0)),false,"
 assert.ok(combat.blockChance(unit(withShield(withMainWeapon(a,"Épée longue"),"Écu"),1,0))>0);
 assert.equal(combat.isDualWielding(unit(withDual(a,"Épée longue","Dague"),0,0)),true);
 
-// Résistance physique sans plafond (Idan, 2026-11-21 : le maximum de 50 % est retiré) ; jamais sous 0 dégât.
-const tough=r=>({character:{resistances:{"Résistance physique":r},stats:{},items:[],equipment:null}});
-assert.equal(combat.spellPhysicalDamage(tough(80),100,2).damage,20,"80 % comptent en entier");
-assert.equal(combat.spellPhysicalDamage(tough(120),100,1).damage,0,"au-delà de 111 %, plus rien ne passe");
+// Résistances (Idan, 2026-12-24) : la moitié de la valeur en PV, puis son % du reste ; à 100 % ou plus, immunisé ;
+// négative, pas de part fixe, et jamais sous −50 % ; l'Endurance ajoute Endurance / 10 aux trois types physiques.
+const tough=(r,stats={})=>({character:{resistances:{"Résistance physique":r},stats,items:[],equipment:null}});
+assert.equal(combat.spellPhysicalDamage(tough(40),100).damage,48,"(100 − 20) × 60 %");
+assert.equal(combat.spellPhysicalDamage(tough(40),30).damage,6,"(30 − 20) × 60 %");
+assert.equal(combat.spellPhysicalDamage(tough(40),15).damage,0,"un coup faible est absorbé");
+assert.equal(combat.spellPhysicalDamage(tough(100),500).damage,0,"100 % : immunisé");
+assert.equal(combat.spellPhysicalDamage(tough(20,{Endurance:57}),100).damage,Math.ceil((100-12.5)*0.75-1e-9),"+ Endurance / 10 (5)");
+{
+  const burnt=v=>({character:{resistances:{"Résistance au feu":v},stats:{},items:[],equipment:null}});
+  assert.equal(combat.elementalDamage(burnt(-20),"feu",100).damage,120,"négative : pas de part fixe, + 20 %");
+  assert.equal(combat.typeResistance(burnt(-80),"feu").applied,-50,"jamais sous −50");
+  assert.equal(combat.elementalDamage(burnt(-80),"feu",100).damage,150);
+  assert.deepEqual([combat.elementalDamage(burnt(150),"feu",100).damage,combat.elementalDamage(burnt(150),"feu",100).heal],[0,0],
+    "au-delà de 100 % : immunisé, sans soin (l'absorption sera une compétence)");
+}
+assert.equal(combat.typeResistance(tough(30,{Endurance:90}),"feu").total,0,"l'Endurance ne compte pas contre les éléments");
 
 console.log(JSON.stringify({ok:true},null,2));

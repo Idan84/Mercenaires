@@ -47,18 +47,18 @@
     const refs=()=>etalons||(etalons={leger:etalonUnit("leger"),lourd:etalonUnit("lourd"),archer:etalonUnit("archer")});
 
     // ---- Coups ----
-    // Un coup : chance de toucher, chance de blesser, et dégâts attendus = toucher × blesser (meilleur type contre
-    // l'armure) × dégâts moyens (avant le D3 de la Résistance physique, pris au milieu). context : backstab, chargePower.
+    // Un coup : chance de toucher et dégâts attendus = toucher × dégâts moyens du type qui passe le mieux la résistance de
+    // la cible, armure comprise (Idan, 2026-12-24 : plus d'étape Blesser). context : backstab, chargePower.
     function strike(attacker,defender,mode,distance,context={}){
       const weapon=engine.weaponTemplate(engine.activeWeaponItem(attacker));
-      const matchups=engine.damageMatchups(defender,weapon,{backstab:context.backstab}).sort((a,b)=>b.matchup-a.matchup);
+      const best=engine.damageMatchups(defender,weapon,{backstab:context.backstab}).sort((a,b)=>a.resistance-b.resistance)[0];
       const pHit=engine.hitProbability(attacker,defender,mode,distance,{backstab:context.backstab})/100;
-      const pWound=engine.woundProbability(attacker,defender,mode,matchups[0]||{matchup:0},{chargePower:context.chargePower})/100;
       const charge=context.chargePower||0;
-      const low=engine.physicalDamage(attacker,defender,mode,charge,{roll:"min",resistanceRoll:2}).damage;
-      const high=engine.physicalDamage(attacker,defender,mode,charge,{roll:"max",resistanceRoll:2}).damage;
-      const hit=pWound*(low+high)/2;
-      return {pHit,pWound,hit,damage:pHit*hit};
+      const fixed=best?{type:best.type,armorFactor:best.armorFactor}:{};
+      const low=engine.physicalDamage(attacker,defender,mode,charge,{roll:"min",...fixed}).damage;
+      const high=engine.physicalDamage(attacker,defender,mode,charge,{roll:"max",...fixed}).damage;
+      const hit=(low+high)/2;
+      return {pHit,hit,damage:pHit*hit};
     }
     // Nombre moyen d'attaques (ou de paires) par tour avec les enchaînements : l'attaque n s'ouvre si la précédente a
     // touché, avec la chance d'enchaînement du moteur (au contact toujours ; au tir, armes « Répétable » seulement).
@@ -127,7 +127,7 @@
       const amount=Math.max(blowgun,vial?Number(vial.degats_poison)||0:0);
       if(!amount) return null;
       const hit=strike(held.unit,defender,ranged?"ranged":"melee",ranged?midRange(held.unit):1);
-      return amount*turns*hit.pHit*hit.pWound*(1-resisted);
+      return amount*turns*hit.pHit*(1-resisted);
     }
 
     // ---- Sources (data/reference/mercenary-profile.json, sources) ----

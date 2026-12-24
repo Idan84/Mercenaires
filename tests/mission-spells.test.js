@@ -301,12 +301,12 @@ assert.ok(logged(/Arme enflammée : .* PV de feu/));
 const hpAfter=target.hp;
 api.missionWeaponEnchantStrike(u,target,{ok:true,hit:true,blocked:true});
 assert.equal(target.hp,hpAfter,"un coup bloqué ne brûle pas");
-// Absorption (Idan, 2026-11-21) : au-delà de 100 % de protection contre le feu, le coup le soigne, sans dépasser ses PV max.
+// Immunité (Idan, 2026-12-24 : « Un mec qui a 100%, il est immunisé à ce type de dégâts ») : au-delà de 100 % de
+// résistance au feu, le coup ne fait rien, sans le soigner (l'absorption reviendra par une compétence).
 target.elementalBonus={feu:{bonus:400,turns:2}};target.hp=target.pvMax-20;
 queue.push(0.5);
 api.missionWeaponEnchantStrike(u,target,{ok:true,hit:true,blocked:false});
-assert.ok(target.hp>target.pvMax-20&&target.hp<=target.pvMax,"le feu le soigne");
-assert.ok(logged(/Arme enflammée : .* subit 0 PV de feu, absorbés : \+\d+ PV \(protection \d+ %\)/));
+assert.equal(target.hp,target.pvMax-20,"le feu ne lui fait rien");
 target.elementalBonus=null;target.hp=target.pvMax;
 api.resetMissionActivation(u);api.resetMissionActivation(u);api.resetMissionActivation(u);
 assert.equal(u.weaponEnchant,null,"les flammes s'éteignent");
@@ -667,7 +667,7 @@ assert.ok(logged(/est empoisonnée? pour 3 tours/));
 venomHp=wet.hp;
 queue.push(0.99);
 api.resetMissionActivation(wet);
-assert.equal(wet.hp,venomHp-Math.ceil(wet.poisoned.amount*(1-engine.elementalProtection(wet,"poison").applied/100)-1e-9));
+assert.equal(wet.hp,venomHp-engine.elementalDamage(wet,"poison",wet.poisoned.amount).damage,"la résistance au poison : la moitié en PV, puis le %");
 assert.equal(wet.poisoned.turns,2);
 assert.ok(logged(/souffre du poison \(résistance .* jet 100\) : −\d+ PV/));
 assert.ok(wet.progress.wounds["Résistance au poison"]>=1,"la Résistance au poison progresse");
@@ -859,14 +859,15 @@ for(const x of [u,ally,wet,distant]){ x.alive=true;x.hp=x.pvMax; }
 for(const p of m.players) p.character.skills.magic["Télékinésie"]=60;
 for(const x of [u,ally,wet,distant]){ x.alive=true;x.hp=x.pvMax;x.statBuffs=null;x.statMalus=null; }
 u.q=2;u.r=4;ally.q=2;ally.r=5;wet.q=4;wet.r=4;distant.q=6;distant.r=4;
-// Projection : dégâts contondants (Blesser), puis repoussé dans l'axe ; l'ennemi derrière l'arrête : choc.
+// Projection : dégâts contondants (sa résistance au contondant, armure comprise), puis repoussé dans l'axe ; l'ennemi
+// derrière l'arrête : choc.
 reset();
 api.setMissionMode("spell:projection");
-queue.push(0,0.99,0.5,0.5,0,0,0,0);
+queue.push(0,0.99,0.5,0.5);
 api.handleMissionHexClick(wet.q,wet.r);
 assert.deepEqual([wet.q,wet.r],[5,4],"une case, puis il heurte l'ennemi de derrière");
 assert.ok(wet.hp<wet.pvMax);
-assert.ok(logged(/lance Projection sur .* : \d+ PV contondants \(Blesser \d+ %, jet 1\)/));
+assert.ok(logged(/lance Projection sur .* : \d+ PV contondants( \(résistance contondant −?\d+ %\))?/));
 assert.ok(logged(/est repoussée? de 1 case et heurte /));
 assert.ok(logged(/^Choc : .* PV contondants/));
 assert.ok(wet.progress.wounds["Résistance physique"]>=1,"le contondant fait progresser la Résistance physique");
@@ -874,7 +875,7 @@ assert.ok(wet.progress.wounds["Résistance physique"]>=1,"le contondant fait pro
 reset();
 wet.q=-50;wet.r=-50;
 api.setMissionMode("spell:attraction");
-queue.push(0,0.99,0.5,0.5,0,0);
+queue.push(0,0.99,0.5,0.5);
 api.handleMissionHexClick(distant.q,distant.r);
 assert.deepEqual([distant.q,distant.r],[3,4],"au contact du lanceur");
 assert.ok(logged(/est attirée? de 3 cases\./));
@@ -899,7 +900,7 @@ api.setMissionMode("spell:clash");
 api.handleMissionHexClick(distant.q,distant.r);
 cells=api.targetableMissionCells();
 assert.deepEqual([...cells],[api.missionKey(wet.q,wet.r)],"seul l'ennemi voisin");
-queue.push(0,0.99,0.5,0.5,0,0,0,0);
+queue.push(0,0.99,0.5,0.5);
 api.handleMissionHexClick(wet.q,wet.r);
 assert.ok(distant.hp<distant.pvMax&&wet.hp<wet.pvMax);
 assert.ok(logged(/lance Entrechoc sur .* et .* — .* PV contondants .* ; .* PV contondants/));
@@ -910,7 +911,7 @@ wet.hp=wet.pvMax;
 api.setMissionMode("spell:stone_throw");
 cells=api.targetableMissionCells();
 assert.ok(cells.has(api.missionKey(wet.q,wet.r)),"à 3 cases : à portée de fronde");
-queue.push(0,0.99,0.5,0,0,0);
+queue.push(0,0.99,0.5,0);
 api.handleMissionHexClick(wet.q,wet.r);
 assert.ok(wet.hp<wet.pvMax);
 assert.ok(logged(/lance Lancer de pierre sur .* touché .* PV contondants/));
@@ -953,7 +954,7 @@ u.character.items=[...(u.character.items||[]),{id:"tk-sword",name:"Épée longue
 u.character.equipment.slots[mainSlot]="tk-sword";
 api.setMissionMode("spell:weapon_throw");
 assert.ok(api.targetableMissionCells().has(api.missionKey(wet.q,wet.r)));
-queue.push(0,0.99,0.5,0,0.5);
+queue.push(0,0.99,0.5);
 let tkHp=wet.hp;
 api.handleMissionHexClick(wet.q,wet.r);
 assert.ok(wet.hp<tkHp,"elle blesse");
@@ -983,7 +984,7 @@ u.q=2;u.r=4;
 reset();
 wet.q=4;wet.r=4;wet.hp=wet.pvMax;
 api.setMissionMode("spell:crush");
-queue.push(0,0.99,0.5,0.5,0,0.5);
+queue.push(0,0.99,0.5,0.5);
 api.handleMissionHexClick(wet.q,wet.r);
 assert.deepEqual(wet.pinned,{turns:1});
 assert.ok(logged(/est écrasée? : pas de déplacement à sa prochaine activation/));

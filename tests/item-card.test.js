@@ -86,7 +86,7 @@ const plates = cards.card(item("armor","Armure de plates",1,"worn",{templateId:"
 assert.equal(plates.kind, "armor");
 assert.equal(plates.title, "Plates cabossées");
 assert.equal(plates.category, "Lourde");
-near(plates.resistances.find(r => r.type === "Tranchant").value, 72);
+near(plates.resistances.find(r => r.type === "Tranchant").value, 28.8, "36 × 0,8 (Idan, 2026-12-24 : 40 % des anciennes valeurs)");
 near(plates.resistances.find(r => r.type === "Foudroyant").value, -56.25);
 near(plates.dodge, 19.2);
 near(plates.speed, 14.4);
@@ -150,7 +150,7 @@ assert.doesNotMatch(lanceCard, /Grand Luxe|item-card-quality/, "la qualité est 
 const platesCard = renderItemCard(item("armor","Armure de plates",1,"worn",{templateId:"armor:plate_armor"}));
 assert.match(platesCard, /Armure de plates · Armure lourde/);
 assert.match(platesCard, /item-card-row--malus"><dt>Foudroyant<\/dt><dd>−56<\/dd>/);
-assert.match(platesCard, /item-card-row--bonus"><dt>Tranchant<\/dt><dd>\+72<\/dd>/);
+assert.match(platesCard, /item-card-row--bonus"><dt>Tranchant<\/dt><dd>\+29<\/dd>/);
 assert.match(platesCard, /<p class="item-card-group">Protection<\/p>/, "pas « Résistances » : la Résistance physique est autre chose (Idan, 2026-10-30)");
 assert.match(platesCard, /<p class="item-card-group">Handicap<\/p>/);
 assert.match(platesCard, /item-card-row--malus"><dt>Vitesse<\/dt><dd>−14<\/dd><\/div><div class="item-card-row item-card-row--malus"><dt>Discrétion<\/dt><dd>−19<\/dd>/,

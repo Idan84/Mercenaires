@@ -46,9 +46,9 @@
         ["distance","Distance (hexagones)",1,"toucher"],["chargePower","Puissance de charge",0,"charge"]
       ],
       metrics:{
-        hit:"Probabilité de toucher (%)",wound:"Probabilité de blesser (%)",crit:"Critique positif (%)",
+        hit:"Probabilité de toucher (%)",passed:"Part des dégâts qui passe (%)",crit:"Critique positif (%)",
         speed:"Vitesse effective",dodge:"Esquive effective",initiative:"Initiative",
-        movement:"Mouvement (hex)",chain:"Enchaînement, attaque 2 (%)",armorMatchup:"Différentiel de puissance"
+        movement:"Mouvement (hex)",chain:"Enchaînement, attaque 2 (%)",resistance:"Résistance de la cible (%)"
       }
     },
     progression:{
@@ -235,7 +235,7 @@
       const changed=compared.rows.filter(x=>x.changed);
       const metricNodes={
         economy:{renown:"renommee",renownCaptain:"renommee",renownOthers:"renommee",renownLegacy:"heritage",renownMissions:"missions",renownCamp:"camp",renownMedic:"artisanat",bonus:"prime",resistance:"negociation",departure:"taverne",pAccept:"negociation",pQuit:"negociation",offerSalary:"negociation",offerBonus:"negociation"},
-        combat:{hit:"toucher",wound:"blesser",crit:"critique",speed:"vitesse",dodge:"esquive",initiative:"vitesse",movement:"vitesse",chain:"toucher",armorMatchup:"blesser"},
+        combat:{hit:"toucher",passed:"blesser",crit:"critique",speed:"vitesse",dodge:"esquive",initiative:"vitesse",movement:"vitesse",chain:"toucher",resistance:"blesser"},
         progression:{reputationGain:"repcarriere",reputationTotal:"rep",intimidationXP:"xp",intimidationLevel:"skills"},
         affinity:{affinityInitial:"affinite",affinityAcquired:"affacquise",affinityTotal:"affinite",people:"affinite",culture:"affinite",alignment:"affinite",distance:"affinite"}
       };

@@ -18,7 +18,7 @@
 // - Initiative : calculée avec la Vitesse au combat, le Courage avec la ceinture, la Volonté avec l'amulette et
 //   l'Intelligence avec le chapeau ;
 // - Points de vie : PV max calculés avec la Constitution, l'Endurance et la Volonté équipées (Idan, 2026-10-25) ;
-// - Dextérité : + gants de dextérité, réduite par le combat à deux armes ;
+// - Dextérité : + gants de dextérité, − le malus de l'armure, réduite par le combat à deux armes ;
 // - Résistances au feu, au froid et à la foudre : + ou − la valeur de l'armure pour l'élément (Idan, 2026-10-25).
 // Chaque effet donne la valeur de base, la valeur équipée et les lignes du détail (objet ou raison, écart).
 // Dégâts de chaque set d'armes (Idan, 2026-10-24) : ceux du combat avant la résistance de la cible.
@@ -106,17 +106,21 @@
           ...(armor&&protection.armor?[{label:itemLabel(armor),delta:protection.armor,reason:"armorElement"}]:[])]);
       }
       const dexterity=Number(character.stats["Dextérité"])||0,dual=engine.effectiveDexterity(unit);
-      const gloved=engine.statWithGear(unit,"Dextérité");
+      // Le malus de Dextérité de l'armure (Idan, 2026-12-24 : « on met le malus de dextérité partout »).
+      const gloved=engine.statWithGear(unit,"Dextérité"),armored=engine.armoredDexterity(unit),dexArmor=engine.armorItem(unit);
       const weaponDex=engine.attackStatBonus?.(unit,"Dextérité")||0,held=engine.activeWeaponItem(unit);
       add("Dextérité",dexterity,dual,[...gearLines(unit,"Dextérité"),
+        ...(dexArmor&&armored<gloved?[{label:itemLabel(dexArmor),delta:armored-gloved,reason:"armor"}]:[]),
         ...(weaponDex?[{label:itemLabel(held),delta:weaponDex,reason:"weaponAttack"}]:[]),
-        ...(engine.isDualWielding(unit)?[{label:"Combat à deux armes",delta:dual-gloved-weaponDex,reason:"dual"}]:[])]);
+        ...(engine.isDualWielding(unit)?[{label:"Combat à deux armes",delta:dual-armored-weaponDex,reason:"dual"}]:[])]);
       return result;
     }
 
     // Cible sans Résistance physique ni armure : les dégâts restent ceux d'avant la résistance.
     const TARGET={character:{resistances:{},items:[],equipment:null}};
     const capitalize=text=>text.charAt(0).toUpperCase()+text.slice(1);
+    // La colonne de la puissance d'un type (weapons.json), encore montrée par la fiche jusqu'au retrait de la pénétration.
+    const POWER_COLUMN={tranchant:"puissance_tranchante_base",perforant:"puissance_perforante_base",contondant:"puissance_contondante_base"};
 
     // Un coup : jet minimum et maximum de l'arme (qualité, prise à deux mains, Force en mêlée), Précision et Puissance
     // de l'attaquant, types et pénétrations d'armure.
@@ -126,7 +130,7 @@
       const item=engine.activeWeaponItem(unit),weapon=engine.weaponTemplate(item);
       if(!weapon) return null;
       const mode=engine.isRangedWeapon(weapon)?"ranged":"melee";
-      const damage=roll=>engine.physicalDamage(unit,TARGET,mode,0,{roll,resistanceRoll:2});
+      const damage=roll=>engine.physicalDamage(unit,TARGET,mode,0,{roll});
       const low=damage("min"),high=damage("max");
       const twoHands=mode==="melee"&&weapon.prise==="Au choix"&&engine.usesTwoHands(unit,weapon);
       const factors=[
@@ -137,7 +141,7 @@
       ].filter(Boolean);
       return {hand,name:item.name,mode,twoHands,dice:low.weaponDice,min:low.damage,max:high.damage,factors,
         precision:engine.attackPrecision(unit),power:engine.attackPower(unit,mode),
-        types:engine.damageMatchups(TARGET,weapon).map(m=>({type:capitalize(m.type),power:m.power}))};
+        types:engine.damageMatchups(TARGET,weapon).map(m=>({type:capitalize(m.type),power:Number(weapon[POWER_COLUMN[m.type]])||0}))};
     }
 
     // [{set, strikes}] pour les sets 1 et 2 : l'arme principale, la main secondaire au combat à deux armes, et l'arme

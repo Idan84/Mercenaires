@@ -61,10 +61,10 @@ const fight={
 };
 const cf=s.run("combat",fight);
 assert.ok(Number.isFinite(cf.metrics.hit));
-assert.ok(Number.isFinite(cf.metrics.wound));
+assert.ok(Number.isFinite(cf.metrics.passed));
 assert.ok(s.run("combat",{...fight,dexterity:80}).metrics.hit>=cf.metrics.hit);
-assert.ok(s.run("combat",{...fight,force:80}).metrics.wound>=cf.metrics.wound);
-assert.ok(s.run("combat",{...fight,defEndurance:80}).metrics.wound<=cf.metrics.wound);
+assert.ok(s.run("combat",{...fight,force:80}).metrics.passed>=cf.metrics.passed);
+assert.ok(s.run("combat",{...fight,defEndurance:80}).metrics.passed<=cf.metrics.passed);
 assert.ok(s.run("combat",{...fight,luck:80}).metrics.crit>=cf.metrics.crit);
 const absent=s.run("combat",{...fight,distance:999});
 assert.equal(absent.metrics.hit,null,"Hors portée : ne jamais annoncer de probabilité de toucher");

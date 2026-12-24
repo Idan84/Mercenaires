@@ -98,8 +98,7 @@ const base = engine.hitProbability(human ? unit(human) : null, foe, "melee", 1, 
 assert.ok(Math.abs(engine.hitProbability(unit(human), foe, "melee", 1, {factor: 1.2}) - Math.min(100, base * 1.2)) < 1e-9, "Toucher × 1,2");
 assert.ok(Math.abs(engine.hitProbability(unit(human), foe, "melee", 1, {factor: 0.5}) - base * 0.5) < 1e-9, "contre-charge : Toucher ÷ 2");
 assert.ok(engine.hitProbability(unit(human), foe, "melee", 1, {factor: 5}) <= 100, "au plus 100 %");
-const wound = engine.woundProbability(unit(human), foe, "melee", null, {});
-assert.ok(Math.abs(engine.woundProbability(unit(human), foe, "melee", null, {factor: 1.2}) - Math.min(100, wound * 1.2)) < 1e-9, "Blesser × 1,2");
+// Plus d'étape Blesser (Idan, 2026-12-24) : la charge aérienne multiplie le Toucher et les dégâts.
 
 // 4. L'écran de combat : la course au-dessus de la mêlée.
 const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
@@ -169,7 +168,7 @@ const hpBlocker = b.blocker.hp;
 api.performMissionCharge(b.r, b.target, charge);
 const text = b.m.log.map(l => l.message).join("\n");
 assert.match(text, /charge par les airs/);
-assert.doesNotMatch(text, /quitte la zone de menace/, "pas d'attaque d'opportunité des survolés");
+assert.doesNotMatch(text, new RegExp(b.r.character.name + " quitte la zone de menace"), "pas d'attaque d'opportunité des survolés");
 assert.equal(b.blocker.hp, hpBlocker, "le survolé n'est pas touché");
 assert.equal(combat.axialDistance(b.r, b.target), 1, "au contact de sa cible");
 assert.match(text, /charge aérienne : × 1,2/);

@@ -195,9 +195,10 @@ assert.match(html,/<dt>Soins \/ tour<\/dt>/);
 assert.match(html,new RegExp("<dt>Durée</dt><dd>"+magic.duration(u,"regeneration")+" tours?</dd>"));
 assert.match(rows("blessing",friend),new RegExp("<dt>"+magic.targetStats("blessing").join(", ")+"</dt><dd>\\+"+Math.round(magic.bonus(u,"blessing"))+"</dd>"));
 assert.match(rows("fire_ring",u),/<dt>Zone<\/dt><dd>rayon \d+ \(anneau\)<\/dd>/);
-// Sur la case survolée : les dégâts d'un sort physique passent par l'étape Blesser.
+// Sur la case survolée : les dégâts d'un sort physique, après la résistance de la cible (plus d'étape Blesser).
 u.character.skills.magic.Télékinésie=60;
-assert.match(rows("projection",enemy),/<dt>Blesser<\/dt>/);
+assert.doesNotMatch(rows("projection",enemy),/<dt>Blesser<\/dt>/);
+assert.match(rows("projection",enemy),/<dt>Dégâts<\/dt>/);
 assert.match(api.renderMissionHoverCard(enemy.q,enemy.r),/hc-spell/);
 
 // 5. Le rythme du tour ennemi : sans page, tout le tour d'un coup ; avec la page, un ennemi, puis une pause (plus courte avec

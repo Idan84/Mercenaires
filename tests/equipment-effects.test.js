@@ -45,8 +45,9 @@ assert.deepEqual(e["Résistance au feu"].lines.map(l => [l.label, l.reason]), [[
 // Initiative : la Vitesse au combat remplace la Vitesse.
 near(e.Initiative.value - e.Initiative.base, e.Vitesse.value - 42);
 near(e.Initiative.base, 42 + 0.25 * 67 + 0.10 * 37 + 0.05 * 60);
-assert.equal(e.Dextérité.lines.length, 0, "une seule arme : Dextérité intacte");
-near(e.Dextérité.value, 62);
+// Malus de Dextérité des armures (Idan, 2026-12-24) : plates 16, usées × 1,2.
+assert.deepEqual(e.Dextérité.lines.map(l => l.reason), ["armor"], "une seule arme : seulement l'armure");
+near(e.Dextérité.value, 62 - 19.2);
 
 // Deux armes en main : Dextérité / (2 − 50/100).
 const duelist = {...knight,
@@ -185,9 +186,9 @@ near(strong.e.Force.value, 72, "Force 60 + 20 %");
 assert.deepEqual(strong.e.Force.lines, [{label:"Gants de force (Correcte)", delta:12, reason:"gear", percent:20}]);
 near(engine.statWithGear(strong.unit, "Force"), 72, "le combat lit la même Force");
 const deft = gloved("Gants de dextérité", 2);
-near(deft.e["Dextérité"].value, 62 * 1.10, "Dextérité 62 + 10 %");
+near(deft.e["Dextérité"].value, 62 * 1.10 - 19.2, "Dextérité 62 + 10 % − les plates usées");
 assert.equal(deft.e["Dextérité"].lines[0].reason, "gear");
-near(engine.effectiveDexterity(deft.unit), engine.effectiveDexterity(deft.bare) * 1.10, "toucher : la Dextérité avec les gants");
+near(engine.effectiveDexterity(deft.unit) - engine.effectiveDexterity(deft.bare), 62 * 0.10, "toucher : la Dextérité avec les gants");
 const trapper = gloved("Gants de pièges", 3);
 near(trapper.e["Pièges"].value, 34.5, "Pièges 30 + 15 %");
 assert.equal(strong.e["Pièges"].lines.length, 0, "des gants de force ne touchent pas les Pièges");

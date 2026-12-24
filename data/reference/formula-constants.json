@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 540,
+  "row_count": 542,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -141,7 +141,7 @@
     {
       "nom": "Critique positif — minimum",
       "code": "combat.melee.crit.min",
-      "description": "Probabilité minimale commune des critiques positifs CAC, en pourcentage.",
+      "description": "Probabilité minimale commune des critiques positifs CAC, en pourcentage. Sans maximum (Idan, 2026-12-24 : « Ça me va très bien qu’un mec chanceux et bien équipé fasse plein de critiques »).",
       "formule": "Critique positif CAC V1,Critique de blessure positif CAC V1",
       "valeur": 1,
       "version": "V1"
@@ -152,14 +152,6 @@
       "description": "Diviseur commun appliqué à Chance pour les critiques positifs CAC : Chance / 10.",
       "formule": "Critique positif CAC V1,Critique de blessure positif CAC V1",
       "valeur": 10,
-      "version": "V1"
-    },
-    {
-      "nom": "Critique positif — maximum",
-      "code": "combat.melee.crit.max",
-      "description": "Probabilité maximale commune des critiques positifs CAC, en pourcentage.",
-      "formule": "Critique positif CAC V1,Critique de blessure positif CAC V1",
-      "valeur": 25,
       "version": "V1"
     },
     {
@@ -469,7 +461,7 @@
     {
       "nom": "Frappe dans le dos — multiplicateur résistance type",
       "code": "combat.backstab.damage_type_resistance_multiplier",
-      "description": "Multiplie la résistance au type de dégâts utilisée pour Blesser lorsqu'une attaque bénéficie de Frappe dans le dos.",
+      "description": "Part de l’armure (ses bonus de résistance) qui compte aux dégâts lorsqu’une attaque bénéficie de Frappe dans le dos (Idan, 2026-12-24 : « On peut laisser 50% des valeurs de l’armure au jet de dégâts ? »).",
       "formule": "Frappe dans le dos V1",
       "valeur": 0.5,
       "version": "V1"
@@ -2339,11 +2331,35 @@
       "version": "V1"
     },
     {
-      "nom": "Dégâts élémentaires — protection minimale",
+      "nom": "Résistances — valeur minimale",
       "code": "combat.elemental.protection_min",
-      "description": "Dégâts de feu, de froid ou de foudre × (1 − protection / 100) ; protection = Résistance du personnage (équipement compris) + valeur de l’armure portée pour l’élément (brûlant, glaçant, foudroyant) + bonus de sort ; jamais sous ce minimum (Idan, 2026-10-25) ; sans plafond (Idan, 2026-11-21 : le maximum de +75 est retiré ; à 100, aucun dégât ; au-delà, l’élément soigne de ce qui dépasse).",
+      "description": "Une résistance à un type de dégâts (corps + armure + bonus) ne descend jamais sous ce minimum ; négative, elle ajoute des dégâts en % (Idan, 2026-10-25 ; 2026-12-24 : tous les types, physiques et élémentaires).",
       "formule": "Dégâts élémentaires",
       "valeur": -50,
+      "version": "V1"
+    },
+    {
+      "nom": "Résistances — part fixe",
+      "code": "combat.resistance.fixed_share",
+      "description": "Une résistance positive retire d’abord cette part de sa valeur en PV, puis son % du reste (Idan, 2026-12-24 : « Les valeurs des résistances peuvent donner une formule Fixe + % ? »).",
+      "formule": "Dégâts et résistances",
+      "valeur": 0.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Résistances — diviseur d’Endurance",
+      "code": "combat.resistance.endurance_divisor",
+      "description": "L’Endurance ajoute Endurance / ce diviseur (arrondi en dessous) aux trois résistances physiques : tranchant, perforant, contondant (Idan, 2026-12-24 : « L’endurance ajoute aux trois »).",
+      "formule": "Dégâts et résistances",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Résistances — immunité",
+      "code": "combat.resistance.immunity",
+      "description": "À cette résistance ou plus, aucun dégât de ce type (Idan, 2026-12-24 : « Un mec qui a 100%, il est immunisé à ce type de dégâts. On pourra rajouter une compétence absorption des dégâts »).",
+      "formule": "Dégâts et résistances",
+      "valeur": 100,
       "version": "V1"
     },
     {

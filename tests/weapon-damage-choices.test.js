@@ -3,8 +3,8 @@
 // Les types de dégâts ajoutés à une arme (Idan, 2026-12-24 : « On passe à "ajoute un choix" » ; « tu peux déjà coder le
 // choix des armes avec les autres types de dégats ») : une gemme de Feu, de Glace, de Foudre ou d'Acide ajoute son élément
 // aux choix de l'arme ; l'Intelligence choisit à chaque coup (Sélection du type de dégâts par Intelligence), sur ce qui
-// passe vraiment. Un coup élémentaire : l'armure ne s'y oppose pas pour Blesser ; aux dégâts, la protection contre
-// l'élément (résistance + armure + bonus) remplace la Résistance physique, absorption comprise.
+// passe vraiment. Un coup élémentaire suit la même règle qu'un type physique (Idan, 2026-12-24 : « On traite la magie
+// comme les 3 dégâts physiques ») : la résistance à l'élément (corps + armure + bonus) ; à 100 % ou plus, immunisé.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -34,18 +34,17 @@ assert.deepEqual(engine.addedDamageTypes({}),[]);
 
 const sword=unit({added:["feu"],intelligence:100});
 const weapon=engine.weaponTemplate(engine.activeWeaponItem(sword));
-const power=Math.max(...["puissance_tranchante_base","puissance_perforante_base","puissance_contondante_base"].map(k=>Number(weapon[k])||0));
-assert.deepEqual(engine.elementalMatchups(weapon,engine.activeWeaponItem(sword)).map(m=>[m.type,m.power,m.matchup,m.armorFactor]),
-  [["feu",power,power,1]],"l'armure ne s'oppose pas pour Blesser : la plus forte puissance de l'arme");
+assert.deepEqual(engine.elementalMatchups(weapon,engine.activeWeaponItem(sword)).map(m=>[m.type,m.element,m.armorFactor]),
+  [["feu","feu",1]],"l'armure compte en entier");
 assert.equal(engine.elementalMatchups(weapon,engine.activeWeaponItem(sword),{ignoreArmor:true})[0].armorFactor,0,"critique : armure ignorée");
 assert.equal(engine.elementalMatchups(weapon,engine.activeWeaponItem(sword),{backstab:true})[0].armorFactor,0.5,"dans le dos : la moitié");
 
-// Le chevalier en plaques (Tranchant 90, mais Brûlant −20) : le plus malin frappe au feu.
+// Le chevalier en plaques (Tranchant 36, mais Brûlant −20) : le plus malin frappe au feu.
 const knight=unit({armor:"Armure de plates",rp:20});
 rolls=[0];
 let pick=engine.selectDamageMatchup(sword,knight,weapon,{mode:"melee"});
 assert.deepEqual([pick.type,pick.choice],["feu","meilleur"]);
-// La salamandre (Résistance au feu 150) : le plus malin garde l'épée ; le plus bête la frappe au feu, et la soigne.
+// La salamandre (Résistance au feu 150) : le plus malin garde l'épée ; le plus bête la frappe au feu, pour rien.
 const salamander=unit({resistances:{"Résistance au feu":150},rp:10});
 rolls=[0];
 pick=engine.selectDamageMatchup(sword,salamander,weapon,{mode:"melee"});
@@ -54,9 +53,9 @@ const dumb=unit({added:["feu"],intelligence:1});
 rolls=[0.99];
 pick=engine.selectDamageMatchup(dumb,salamander,weapon,{mode:"melee"});
 assert.deepEqual([pick.type,pick.choice],["feu","pire"]);
-assert.ok(pick.score<0,"ce qui passe : négatif, il soigne");
+assert.equal(pick.score,0,"immunisée : rien ne passe");
 
-// Les dégâts d'un coup de feu : la force du coup × (1 − protection contre le feu ÷ 100) ; au-delà de 100 %, il soigne.
+// Les dégâts d'un coup de feu : la force du coup, puis la résistance au feu ; à 100 % ou plus, rien (sans soin).
 const fire={type:"feu",element:"feu",armorFactor:1};
 const onKnight=engine.elementalWeaponDamage(sword,knight,"melee",0,fire,{roll:"max"});
 const protection=engine.elementalProtection(knight,"feu");
@@ -64,28 +63,29 @@ assert.equal(protection.armor,-20,"les plates font brûler davantage");
 assert.equal(onKnight.protection,protection.applied);
 assert.ok(onKnight.damage>0&&onKnight.heal===0&&onKnight.element==="feu");
 const onSalamander=engine.elementalWeaponDamage(dumb,salamander,"melee",0,fire,{roll:"max"});
-assert.ok(onSalamander.damage===0&&onSalamander.heal>0,"la salamandre absorbe le feu");
-// Critique : l'armure ne compte plus (ici, son malus contre le feu disparaît aussi).
-assert.equal(engine.elementalProtection(knight,"feu",{armorFactor:0}).armor,-0);
+assert.ok(onSalamander.damage===0&&onSalamander.heal===0,"la salamandre est immunisée au feu, sans s'en soigner");
+// Critique : l'armure ne compte plus, sauf son malus (Idan, 2026-12-24 : un malus d'armure compte toujours).
+assert.equal(engine.elementalProtection(knight,"feu",{armorFactor:0}).armor,-20);
+assert.equal(engine.typeResistance(knight,"tranchant",{armorFactor:0}).armor,0);
 // L'acide : seule l'armure protège (sa valeur Corrosif, qualité comprise).
 assert.deepEqual([engine.elementalProtection(knight,"corrosif").resistance,engine.elementalProtection(knight,"corrosif").armor],[0,-15]);
 
-// Sans type ajouté : la règle d'avant, sur les seuls types physiques.
+// Sans type ajouté : la même règle, sur les seuls types physiques (l'épée longue : tranchant ou perforant).
 const plain=unit({intelligence:100});
 rolls=[0];
 pick=engine.selectDamageMatchup(plain,knight,weapon,{mode:"melee"});
-assert.ok(["tranchant","perforant","contondant"].includes(pick.type)&&!pick.element&&pick.score===undefined);
+assert.deepEqual([pick.type,pick.element||null,pick.choice],["perforant",null,"meilleur"],"les plates protègent moins en perforant");
 
-// Un vrai coup : resolveAttack donne l'élément, la protection et ce qu'il absorbe ; il n'enlève rien à la salamandre.
+// Un vrai coup : resolveAttack donne l'élément et la résistance ; il n'enlève rien à la salamandre.
 {
   const a=unit({added:["feu"],intelligence:1}),d=unit({resistances:{"Résistance au feu":150}});
   Object.assign(a,{team:"a"});Object.assign(d,{team:"b",q:1});
-  // Toucher (0,01 : oui), critique (non), Intelligence (0,99 : le pire), Blesser (0,01 : oui), blessure critique (non).
-  rolls=[0.01,0.99,0.99,0.01,0.99];
+  // Toucher (0,01 : oui), Intelligence (0,99 : le pire), critique (0,99 : non), jet du coup (0,5 : ni critique ni échec).
+  rolls=[0.01,0.99,0.99,0.5];
   const result=engine.resolveAttack(a,d,{mode:"melee"});
-  assert.deepEqual([result.hit,result.wound,result.matchup.type,result.matchup.choice,result.element,result.damage],
-    [true,true,"feu","pire","feu",0]);
-  assert.ok(result.heal>0&&d.hp===500,"l'écran de combat applique le soin (healMissionUnit)");
+  assert.deepEqual([result.hit,result.wound,result.matchup.type,result.matchup.choice,result.element,result.damage,result.heal],
+    [true,false,"feu","pire","feu",0,0]);
+  assert.equal(d.hp,500);
 }
 
 // L'écran de combat : le soin appliqué, la ligne du journal ; la progression ne compte pas l'acide.

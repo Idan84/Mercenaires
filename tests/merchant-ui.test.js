@@ -96,7 +96,7 @@ game.campaign.company.gold = 100;
 ui.openMerchantTalk();
 assert.match(node("merchant-talk-options").innerHTML, /data-merchant-special disabled title="Pas assez d’or">[\s\S]*data-merchant-talk-close autofocus>/);
 
-assert.match(html, /<dialog id="merchant-talk-dialog" class="talk-dialog merchant-talk"/);
+assert.match(html, /<dialog id="merchant-talk-dialog" class="talk-dialog camp-conversation merchant-talk"/);
 assert.match(html, /<nav id="merchant-list" class="merchant-list" aria-label="Marchands"><\/nav>\s*<div class="merchant-main">\s*<div id="merchant-head" class="merchant-head"><\/div>/);
 assert.match(html, /<div id="merchant-tabs" class="merchant-tabs" role="tablist"/);
 

@@ -225,7 +225,7 @@ assert.match(salaryUi,/salaryTalkShown\(\)\|\|anyTalkScene\(\)/,"pas deux scène
 assert.doesNotMatch(salaryUi,/addEventListener\("cancel"/,"Échap : discussions-ui.js");
 assert.match(salaryUi,/desertionRules\?\.pending\(game\.campaign\)\.some\(e=>!later\("desertion:"\+e\.id\)\)\) return;/,"les déserteurs d'abord, sauf remis à plus tard");
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<dialog id="salary-dialog" class="talk-dialog talk-dialog--recruit"/);
+assert.match(index,/<dialog id="salary-dialog" class="talk-dialog camp-conversation"/);
 assert.ok(index.indexOf('<script src="/core/salary-review.js">')>index.indexOf('<script src="/core/persuasion.js">')
   &&index.indexOf('<script src="/core/salary-review.js">')<index.indexOf('<script src="/core/campaign.js">'));
 assert.ok(index.indexOf('<script src="salary-review-ui.js">')>index.indexOf('<script src="desertion-ui.js">'));

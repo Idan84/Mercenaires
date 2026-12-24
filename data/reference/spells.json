@@ -1957,6 +1957,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/telekinesie/attraction.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/controle-du-terrain",
@@ -1997,6 +1998,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/telekinesie/projection.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/controle-du-terrain",
@@ -2027,6 +2029,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/telekinesie/telekinetic_move.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/controle-du-terrain"
@@ -2059,6 +2062,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/telekinesie/clash.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/degats",
@@ -2088,6 +2092,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/telekinesie/force_field.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/protection",
@@ -2121,6 +2126,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/telekinesie/stone_throw.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/degats",
@@ -2144,6 +2150,7 @@
       "mana_base": 15,
       "mana_diviseur_maitrise": 300,
       "description": "Le mage lance par l'esprit l'arme de corps à corps qu'il tient sur un ennemi jusqu'à {portee}, puis la ramène : les dégâts de l'arme, avec sa Puissance magique au lieu de sa Force ; l'armure compte. Il faut une arme de corps à corps en main.",
+      "icone": "spells/telekinesie/weapon_throw.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/degats",
@@ -2174,6 +2181,7 @@
       "choc_nb_des": 1,
       "choc_de": 4,
       "description": "Repousse de {recul} tous ceux qui sont à {zone} ou moins du lanceur, alliés compris. Ceux qui heurtent quelque chose en chemin subissent un choc (l'armure compte).",
+      "icone": "spells/telekinesie/shockwave.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/controle-du-terrain"
@@ -2195,6 +2203,7 @@
       "mana_base": 10,
       "mana_diviseur_maitrise": 300,
       "description": "Le lanceur bondit sur une case libre jusqu'à {portee}, par-dessus tout, sans attaque d'opportunité. Il garde son déplacement du tour.",
+      "icone": "spells/telekinesie/leap.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/controle-du-terrain"
@@ -2223,6 +2232,7 @@
       "puissance": 45,
       "immobilise": 1,
       "description": "Une pression écrase un ennemi jusqu'à {portee} : {effet} points de dégâts contondants (l'armure compte), et il ne peut pas se déplacer à sa prochaine activation. Il peut encore frapper, tirer ou lancer un sort.",
+      "icone": "spells/telekinesie/crush.webp",
       "cadre": "spells/telekinesie/cadre.webp",
       "tags": [
         "role/degats",

@@ -84,6 +84,23 @@
    "titre_fem": false
   },
   {
+   "court": "{immortel|immortelle}",
+   "court_fem": false,
+   "garder": null,
+   "groupe": false,
+   "id": "immortel",
+   "inactif": false,
+   "nom": "Immortel",
+   "note": "Il réussit tous ses jets de mort en mission. Ses blessures, elles, guérissent deux fois moins vite.",
+   "parents": [
+    "ce-qu-il-est"
+   ],
+   "rang": null,
+   "seul": false,
+   "titre": "L’immortel",
+   "titre_fem": false
+  },
+  {
    "court": "{régénérant|régénérante}",
    "court_fem": false,
    "garder": null,
@@ -2767,6 +2784,20 @@
    "nom": "Vole-t-il ?",
    "non": [
     "vol"
+   ],
+   "oui": [],
+   "paliers": [],
+   "si": null,
+   "type": "binaire"
+  },
+  {
+   "aReecrire": false,
+   "calcul": "capacite.immortel",
+   "formule": "Il a l'aptitude Immortel (personnage spécial de campagne).",
+   "id": "t-immortel",
+   "nom": "Est-il immortel ?",
+   "non": [
+    "immortel"
    ],
    "oui": [],
    "paliers": [],

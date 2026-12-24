@@ -39,7 +39,8 @@
       fatigueDamageCoefficient:k("mission.fatigue.damage_ratio_coefficient",2),
       fatigueEnduranceDivisor:k("mission.fatigue.endurance_divisor",100),
       fatigueMinDays:k("mission.fatigue.min_days",1),
-      fatigueMaxDays:k("mission.fatigue.max_days",7)
+      fatigueMaxDays:k("mission.fatigue.max_days",7),
+      immortalWoundFactor:k("aptitude.immortel.wound_factor",2)
     };
 
     function d100(){ return Math.floor(random()*100)+1; }
@@ -79,6 +80,22 @@
       return clamp(days,C.fatigueMinDays,C.fatigueMaxDays);
     }
 
+    // L'aptitude Immortel (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel. […] Ca permettra de réutiliser
+    // ça pour des personnages spéciaux de campagne » ; Cruxor Limortel : « il réussit tous ces jets de morts en mission !
+    // Mais il est blessé deux fois plus longtemps que les autres ! ») : p.woundFactor multiplie la durée de ses blessures
+    // (après les bornes de 7 à 60 jours) ; p.deathProof, son jet de mort est toujours réussi, relevé en zombie compris
+    // (Idan : « Il survit quand même »). immortalTraits(personnage) les donne ; hors mission (Cave, Défi, mutinerie),
+    // seulement la durée des blessures.
+    const isImmortal=character=>character?.skills?.physiology?.Immortel===true;
+    function immortalTraits(character,{mission=true}={}){
+      const on=isImmortal(character);
+      return {deathProof:on&&mission,woundFactor:on?C.immortalWoundFactor:1};
+    }
+    function woundDaysOf(p,options){
+      const factor=Number(p.woundFactor)>0?Number(p.woundFactor):1;
+      return Math.ceil(woundDays(p,options)*factor);
+    }
+
     // §7 — Chaîne : mort → blessure automatique → jet de blessure → fatigue.
     function resolveParticipant(p,options={}){
       const result={
@@ -88,23 +105,23 @@
         hp:p.hp,pvMax:p.pvMax,damageTaken:Number(p.damageTaken)||0,
         death:null,wound:null,dead:false,wounded:false,severity:null,woundDays:null,fatigueDays:null
       };
-      // Relevé en zombie par un nécromancien (Idan, 2026-10-28) : son jet de mort est forcément raté.
-      if(p.raised){ result.death={p:100,roll:null,raised:true}; result.dead=true; result.outcome="dead"; return result; }
+      // Relevé en zombie par un nécromancien (Idan, 2026-10-28) : son jet de mort est forcément raté (pas pour Cruxor).
+      if(p.raised&&!p.deathProof){ result.death={p:100,roll:null,raised:true}; result.dead=true; result.outcome="dead"; return result; }
       // Le Défi du capitaine (Idan, 2026-11-09) : mis à mort, il meurt ; épargné (« S'il n'est pas mis à mort, jet de
       // blessure »), pas de jet de mort : le jet de blessure, comme s'il était à 0 PV s'il est tombé.
       if(p.killed){ result.death={p:100,roll:null,killed:true}; result.dead=true; result.outcome="dead"; return result; }
       if(p.spared){
         const pWound=woundChance({...p,hp:Math.max(0,Number(p.hp)||0)});
         if(pWound!==null){ const roll=d100(); result.wound={automatic:false,p:pWound,roll,spared:true}; result.wounded=roll<=pWound; }
-        if(result.wounded){ result.severity=woundSeverity(p); result.woundDays=woundDays(p,options); result.outcome="wounded"; }
+        if(result.wounded){ result.severity=woundSeverity(p); result.woundDays=woundDaysOf(p,options); result.outcome="wounded"; }
         else{ result.fatigueDays=fatigueDays(p); result.outcome="fatigued"; }
         return result;
       }
-      const pDeath=deathChance(p,Number(options.deathMultiplier)||1);
+      const pDeath=p.raised&&p.deathProof?100:deathChance(p,Number(options.deathMultiplier)||1);
       if(pDeath!==null){
         const roll=d100();
-        result.death={p:pDeath,roll};
-        if(roll<=pDeath){ result.dead=true; result.outcome="dead"; return result; }
+        result.death={p:pDeath,roll,...(p.raised?{raised:true}:{}),...(p.deathProof?{deathProof:true}:{})};
+        if(roll<=pDeath&&!p.deathProof){ result.dead=true; result.outcome="dead"; return result; }
         result.wound={automatic:true};
         result.wounded=true;
       }else{
@@ -117,7 +134,7 @@
       }
       if(result.wounded){
         result.severity=woundSeverity(p);
-        result.woundDays=woundDays(p,options);
+        result.woundDays=woundDaysOf(p,options);
         result.outcome="wounded";
       }else{
         result.fatigueDays=fatigueDays(p);
@@ -134,6 +151,8 @@
     return {
       constants:C,
       deathChance,
+      isImmortal,
+      immortalTraits,
       woundChance,
       woundSeverity,
       woundDays,

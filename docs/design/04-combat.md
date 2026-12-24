@@ -401,6 +401,8 @@ contact, non.
   chasse, le panorama de sa bête ; un contrat, l'un des deux de son décor, tiré d'après son identifiant : château pour
   la Cour de sang, cimetière pour le Culte des morts, camp sinon), l'escouade (portrait, titre, Discrétion) et ses
   ordres. Pour l'éclaireur, le premier clic le choisit, le bouton l'envoie ; Retour et Échap ramènent à l'escouade.
+  Une petite marge autour (Idan, 2026-12-24 : « c'est 100% en hauteur.. ca manque d'une petite marge ») : la fenêtre
+  à 94 % de l'échelle commune, centrée.
 - **La séquence** (Idan, 2026-12-04 : « On envoi l'éclaireur. On ne voit pas encore la carte, on a un message qui dit
   que vous mangez au coin du feu... Et on fait patienter 10 secondes le joueur. Marcel revient ( ou pas) et raconte.
   "Ils sont 4 orcs sauvages...". La on décide d'y aller ou non. Si on y va, la carte s'affiche avec un gros message au

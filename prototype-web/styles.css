@@ -337,6 +337,12 @@ input, select { width: 100%; border: 1px solid #d0c8bc; background: white; borde
 .item-card--t4 .item-card-title{color:#ffd77a}
 .item-card-sub{color:#cdb38c;font-size:12px}
 .item-card-tier{color:var(--tier);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+/* Emplacements de gemme (Idan, 2026-12-24 : « des petites cases vides sur la fiche de l'equipement ») : des cases vides,
+   les paires liées par une barrette, le dernier seul. */
+.item-card-gems{display:flex;flex-wrap:wrap;align-items:center;gap:.6em;margin-top:.45em}
+.gem-pair{display:flex;align-items:center;gap:.35em}
+.gem-slot{position:relative;display:block;width:.85em;height:.85em;border:2px solid #b8924e;border-radius:3px;background:#120c08;box-shadow:inset 0 1px 3px #000,0 1px 2px rgba(0,0,0,.6)}
+.gem-pair .gem-slot+.gem-slot::before{content:"";position:absolute;right:100%;top:50%;width:calc(.35em + 4px);height:3px;margin-right:2px;transform:translate(2px,-50%);background:#b8924e}
 .item-card-stats{display:grid;gap:3px;margin:0;padding-top:8px;border-top:1px solid rgba(201,164,92,.25)}
 .item-card-row{display:flex;justify-content:space-between;gap:12px}
 .item-card-row dt{color:#bba68a}

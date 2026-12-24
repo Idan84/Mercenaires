@@ -11,6 +11,9 @@
   --scope:url("assets/arrival/scope.webp");
   --orn:url("assets/arrival/orn.webp");
 }
+/* Une petite marge autour (Idan, 2026-12-24 : « c'est 100% en hauteur.. ca manque d'une petite marge ») : l'écran
+   entier à 94 % de l'échelle commune, centré ; rien ne bouge dedans. */
+#expedition-dialog { zoom:calc(var(--ui-scale,1) * .94) }
 #expedition-dialog::backdrop { background:#080908 }
 #expedition-dialog * { box-sizing:border-box }
 #expedition-dialog button { min-height:0; min-width:0; box-shadow:none; border-radius:0; text-transform:none; letter-spacing:normal }

@@ -19,9 +19,10 @@ const rules=createMissionEndRules({reference,random:()=>0.5});
 const merc=(hp,extra={})=>({id:1,name:"Test",hp,pvMax:100,damageTaken:0,stats:{Endurance:50,"Volonté":40},...extra});
 
 // Toutes les constantes viennent des données de référence (aucune valeur de repli utilisée).
-const codes=reference.formulaConstants.rows.map(r=>r.code).filter(c=>c.startsWith("mission."));
-assert.equal(codes.length,22);
-assert.equal(Object.keys(rules.constants).length,22);
+// Avec le facteur des blessures de l'aptitude Immortel (Idan, 2026-12-24).
+const codes=reference.formulaConstants.rows.map(r=>r.code).filter(c=>c.startsWith("mission.")||c.startsWith("aptitude.immortel."));
+assert.equal(codes.length,23);
+assert.equal(Object.keys(rules.constants).length,23);
 
 // §3 — Jet de mort (formule validée) : à -20 % des PV max, la base vaut 100 %, moins Volonté / 20 ; au plus 90 % (Idan,
 // 2026-11-07, après le bêta-test : « on reduise les chances par 2 en montant le seuil de 10% à 20% » ; « à -20% de PV, on

@@ -989,8 +989,27 @@ Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-
 - **Affinité** : chaque mercenaire (et chaque marchand) l'apprécie exactement comme le capitaine.
 - **Il demande à partir, mais n'ose pas de lui-même** : seulement quand on lui parle, en fin de phrase (« Vous savez, je
   pensais à ma retraite et… »).
-- **Remplacé, il part pour de bon** : dès qu'un mercenaire est nommé, il fait ses adieux ; il ne revient pas si le
-  nouvel intendant perd son poste ou meurt. Plus tard, on pourra lui parler à la Taverne.
+- **Remplacé, il reste comme mercenaire** (Idan, 2026-12-24 : « Je l'aime bien ! […] si on le retire de
+  l'intendance, on le garde comme mercenaire ! ») : dès qu'un mercenaire est nommé, il fait ses adieux au poste (il ne
+  le reprend pas tout seul si le nouvel intendant le perd ou meurt) et rejoint la compagnie le jour même, **même si le
+  dortoir est plein**. Ses trois répliques d'adieu (`talk.farewell`) ont été validées par Idan le 2026-12-24.
+  - **Son identité** : Humain des Cités libres, Érudit, Loyal neutre ; son nom ; son avatar en guerrier (Idan :
+    « L'avatar de Cruxor en guerrier ! » ; `assets/intendance/cruxor-guerrier.webp`, carré, et
+    `cruxor-guerrier-pied.webp`, 9:16) ; pas de biographie tirée. L'intendant garde son portrait (`cruxor.webp`).
+  - **Son titre, partout : « L'immortel »** (Idan : « quoi d'autre ? (ça fera une répétition, ça m'amuse ! :) »).
+  - **Son équipement**, à la place de celui de la recrue : une **Armure de plates**, une **Épée courte** et un
+    **Pavois**, **T3** (Idan : « Il a une armure lourde, un pavois et une épée courte, le tout en T3 ! »).
+  - **« Une fiche de soldat très mauvais »** : une recrue de niveau 1 tirée normalement, puis **toutes ses valeurs
+    divisées par 2** (caractéristiques, compétences, résistances ; « La moitié d'une recrue ») ; il garde **30
+    d'Intendance**. PV, mana et réputation suivent ces valeurs.
+  - **10 PO de salaire**, fixe : jamais renégocié ; pas de prime de mission.
+  - **L'aptitude Immortel** et son tag (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel. On ajoute
+    cette compétence chez Cruxor et le tag qui va avec ») ; doc 03, « Physiologie », et doc 20.
+  - **Il réussit tous ses jets de mort en mission**, même relevé en zombie (« Il survit quand même ») : il rentre
+    blessé. **Ses blessures durent deux fois plus longtemps** que celles des autres (après les bornes de 7 à 60 jours ;
+    en mission, à la Cave, au Défi et à la mutinerie). Hors mission (Défi, mutinerie), il peut mourir comme les autres.
+  - Données : `old-steward.json`, `mercenaire` (`aptitudes`) ; code : `campaign.js` (`enlistOldSteward`),
+    `mission-end.js` (`immortalTraits`).
 
 ## 17 — Laboratoire d’alchimie
 

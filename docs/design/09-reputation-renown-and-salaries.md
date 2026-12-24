@@ -226,7 +226,12 @@ fonction de son intelligence, il vient demander un meilleur salaire au capitaine
   chance = **100 / (1 + e^(−Δ/10))**, **Δ = 100 × écart + (Intelligence − 50) / 2 − 15**, de 5 à 95 % (écart = théorique
   ÷ salaire − 1). Une étoile ≈ 16 % d’écart pour une recrue moyenne : 29 % à 30 d’Intelligence, 56 % à 53, 82 % à 79.
   S’il ne vient pas, rien avant la prochaine étoile.
-- **Demande** : son salaire théorique ; la prime ne bouge pas.
+- **Délai** (Idan, 2026-12-24 : « on rajoute un D20 ensuite qui donne un nombre de jour entre le moment ou il constate
+  qu'il est sous payé et sa venue vers le capitaine. Ca permettra d'étaler... là, il demande tous en revenant de
+  mission ») : s’il réclame, il vient au bout de **1D20 jours** (`salary_review.delay_dice`). Absent ce jour-là
+  (mission, cachot, désertion) : le premier matin où il est au camp. Plus sous-payé ce jour-là : il ne vient pas. Une
+  étoile gagnée en attendant compte dans sa demande, sans autre test.
+- **Demande** : son salaire théorique du jour où il vient ; la prime ne bouge pas.
 - **Scène**, en début de journée (après celle d’un déserteur) : une Discussion (doc 16), que le jour suivant attend ; une
   ligne dans la notification du jour. **Accepter**, **Négocier** ou **Refuser**. On négocie comme à la Taverne (doc 14
   §9, salaire seul), jamais sous son salaire actuel ni sous l’offre refusée ; il accepte, contre-propose ou **rompt** (il

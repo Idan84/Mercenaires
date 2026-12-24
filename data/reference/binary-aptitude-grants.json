@@ -44,6 +44,12 @@
       "reason": "Désactivé en V1 : la mécanique de vol sera définie plus tard."
     },
     {
+      "aptitude": "Immortel",
+      "domaine": "Physiologie",
+      "mode": "disabled",
+      "reason": "Personnages spéciaux de campagne seulement (Cruxor Limortel ; Idan, 2026-12-24) : jamais tirée à la génération."
+    },
+    {
       "aptitude": "Empoisonnement des armes",
       "domaine": "Martial",
       "mode": "probability",

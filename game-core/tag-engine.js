@@ -416,6 +416,8 @@
       put("capacite.vol","Vol (par lui-même)","Capacités","oui/non",Boolean(engine.skillFlies&&engine.skillFlies(unit)));
       put("capacite.regeneration","Régénération","Capacités","nombre",Number(c.skills?.physiology?.["Régénération"])||0);
       put("capacite.vision_nocturne","Vision nocturne","Capacités","oui/non",c.skills?.physiology?.["Vision nocturne"]===true);
+      // Immortel (Idan, 2026-12-24) : les personnages spéciaux de campagne (Cruxor).
+      put("capacite.immortel","Immortel","Capacités","oui/non",c.skills?.physiology?.Immortel===true);
       put("capacite.respiration_aquatique","Respiration aquatique","Capacités","oui/non",terr.includes("respiration_aquatique"));
       put("capacite.deplacement_aquatique","Déplacement aquatique","Capacités","oui/non",terr.includes("deplacement_aquatique"));
       put("capacite.deplacement_sylvain","Déplacement sylvain","Capacités","oui/non",terr.includes("deplacement_sylvain"));

@@ -8,8 +8,8 @@
 // - Ce n'est pas un mercenaire : ni salaire, ni place au dortoir, ni fiche, ni mission. Il n'est pas dans la compagnie
 //   (company.oldSteward : depuis quand, et le jour de son départ).
 // - L'affinité d'un mercenaire envers lui : exactement celle qu'il a pour le capitaine (Idan : « B »).
-// - Dès qu'un mercenaire devient intendant, il part pour de bon (« Il part pour de bon… il ira s'asseoir dans la
-//   taverne », plus tard).
+// - Dès qu'un mercenaire devient intendant, il quitte le poste pour de bon et reste comme mercenaire (Idan, 2026-12-24 :
+//   « si on le retire de l'intendance, on le garde comme mercenaire ! » ; campaign.js, enlistOldSteward).
 // Données : data/reference/old-steward.json. Interface : prototype-web/steward-ui.js.
 (function(root,factory){
   const api=factory();
@@ -50,7 +50,8 @@
       if(isOld(steward)) return num(affinity.memberAffinity?.(captainOf(state),m)?.total);
       return num(affinity.affinity?.(steward,m)?.total);
     }
-    // Un mercenaire devient intendant : il part pour de bon. true s'il vient de partir.
+    // Un mercenaire devient intendant : il quitte le poste pour de bon (il reste comme mercenaire). true s'il vient de le
+    // quitter.
     function retire(state){
       const old=state?.company?.oldSteward;
       if(!old||old.retiredDay!=null) return false;

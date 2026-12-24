@@ -483,15 +483,15 @@
     {
       "cle": "sorts",
       "famille": "Icônes de sorts et cadres d'école",
-      "nombre": 95,
+      "nombre": 189,
       "ou": "Grimoire, fiche, combat ; les manuels de sort chez le marchand.",
       "pourquoi": "Reconnaître un sort ; le cadre dit son école.",
       "fichiers": "assets/spells/<école>/<code>.webp et cadre.webp (spells.json : icone, cadre)",
-      "affichage": "36 à 52 px ; sans icône, le cadre s'affiche seul (44 sorts sur 90 n'ont pas encore d'icône).",
+      "affichage": "36 à 52 px ; les 90 sorts ont leur icône (sans icône, le cadre s'afficherait seul).",
       "repere": null,
       "depot": "JPEG carré 1024 px (icône) ; cadre JPEG à centre vide (JC3 le rend transparent).",
       "format_jeu": "WebP 256 × 256 ; cadre transparent au centre.",
-      "alternates": "Non. Les 40 versions -large (1024 px) ne sont pas encore affichées.",
+      "alternates": "Non. Les 90 versions -large (1024 px) ne sont pas encore affichées.",
       "source": "assets-src/Sorts/<École>/ → scripts/build-spells.sh.",
       "exemples": [
         "assets/spells/feu/fiery_breath.webp",

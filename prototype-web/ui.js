@@ -690,7 +690,8 @@ function equipmentArt(item){
     return spell?.icone?`assets/${spell.icone}`:null;
   }
   const dir=EQUIPMENT_ART_DIRS[item?.itemType];
-  const key=dir?`${dir}/${pictoSlug(item.name)}-${item.tier}`:null;
+  const key=item?.itemType==="potion"?String(item.templateId||"").replace(/^potion:/,"potions/"):
+    dir?`${dir}/${pictoSlug(item.name)}-${item.tier}`:null;
   return key&&typeof EQUIPMENT_ART!=="undefined"&&EQUIPMENT_ART.has(key)?`assets/equipment/${key}.webp`:null;
 }
 // Grande image de la carte d'objet (Idan, 2026-10-25) : la même en 512 px.
@@ -705,7 +706,7 @@ function gearTile(slot,item,{extraClass="",dealSlot=null}={}){
   const art=equipmentArt(item);
   const quality=item?.qualityCode?` gear-tile--${esc(item.qualityCode)}`:"";
   // Fiole sans image : sa couleur dit ce qu'elle contient (soins, mana, poison).
-  const potion=item?.itemType==="potion"?` gear-tile--potion gear-tile--${esc(String(item.templateId||"").replace(/^potion:/,""))}`:"";
+  const potion=!art&&item?.itemType==="potion"?` gear-tile--potion gear-tile--${esc(String(item.templateId||"").replace(/^potion:/,""))}`:"";
   const framed=art?` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
   const title=item?"":` title="${esc(slot.label)} : vide"`;
   return `<span class="gear-tile ${item?"is-filled":"is-empty"}${quality}${potion}${framed}${extraClass?" "+extraClass:""}" tabindex="${item?0:-1}"${title} data-slot="${esc(dealSlot||slot.id)}"${item?` data-item="${esc(item.id)}"`:""}>

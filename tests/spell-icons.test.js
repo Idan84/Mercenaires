@@ -11,13 +11,8 @@ const ROOT=path.resolve(__dirname,"..");
 const spells=JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference","spells.json"),"utf8")).rows;
 const exists=file=>fs.existsSync(path.join(ROOT,file));
 
-// Les écoles qui ont reçu leurs images (la Vie pour l'instant) : chaque sort illustré a son parchemin, son cadre et leurs
-// masters ; les autres écoles n'en ont pas encore (Feu : images à venir) et s'affichent sans icône. Les sorts ajoutés
-// après coup (Vie, 2026-10-31) attendent leurs images : sans icône, et comptés manquants dans la page Images du Design Lab.
-const illustrated=new Set(spells.filter(s=>s.icone).map(s=>s.ecole));
-assert.ok(illustrated.has("Vie"));
-assert.deepEqual(spells.filter(x=>illustrated.has(x.ecole)&&!x.icone).map(x=>x.code),["blessing","life_link","deliverance","holy_light"],
-  "images à venir");
+// Les neuf écoles ont reçu leurs images (Chatty, 2026-12-24) : chaque sort a son parchemin, son cadre et leurs masters.
+assert.deepEqual(spells.filter(x=>!x.icone).map(x=>x.code),[],"chaque sort a son icône");
 for(const s of spells.filter(x=>x.icone)){
   assert.ok(s.icone&&s.cadre,s.nom+" : icône et cadre");
   assert.ok(exists("prototype-web/assets/"+s.icone),s.nom+" : "+s.icone);
@@ -44,7 +39,7 @@ assert.equal(spellIconHtml(spells[0]),'<span class="spell-icon" aria-hidden="tru
   +'<img src="assets/spells/vie/cadre.webp" alt="" loading="lazy"></span>');
 assert.equal(spellIconHtml(null),"");
 // Un sort sans parchemin : le cadre de son école seul (Chatty, 2026-11-05).
-const bare=spells.find(x=>!x.icone);
+const bare={...spells[0],icone:null};
 assert.equal(spellIconHtml(bare),`<span class="spell-icon" aria-hidden="true"><img src="assets/${bare.cadre}" alt="" loading="lazy"></span>`,"un sort sans parchemin : le cadre seul");
 assert.equal(spellIconHtml({...bare,cadre:null}),"","ni parchemin ni cadre : pas d'icône");
 

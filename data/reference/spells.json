@@ -3074,6 +3074,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/invocation/summon_raven.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/invocation",
@@ -3104,6 +3105,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/invocation/quagmire.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/controle-du-terrain"
@@ -3127,6 +3129,7 @@
       "invocation_nb_des": null,
       "invocation_de": null,
       "invocation_pas_maitrise": null,
+      "icone": "spells/invocation/transposition.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/controle-du-terrain"
@@ -3151,6 +3154,7 @@
       "invocation_nb_des": 1,
       "invocation_de": 6,
       "invocation_pas_maitrise": 50,
+      "icone": "spells/invocation/summon_wolves.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/invocation",
@@ -3176,6 +3180,7 @@
       "invocation_nb_des": 1,
       "invocation_de": 3,
       "invocation_pas_maitrise": null,
+      "icone": "spells/invocation/summon_bears.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/invocation",
@@ -3202,6 +3207,7 @@
       "invocation_nb_des": 1,
       "invocation_de": 3,
       "invocation_pas_maitrise": null,
+      "icone": "spells/invocation/summon_crocodiles.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/invocation",
@@ -3233,6 +3239,7 @@
       "bonus_unite": "pourcentage",
       "caracteristiques": "Perception, Dextérité",
       "description": "Une nuée d'insectes s'abat dans un rayon de {zone} autour d'une case jusqu'à {portee}, pendant {duree} : les ennemis qui s'y trouvent ont {bonus} de Perception et de Dextérité, donc visent moins bien.",
+      "icone": "spells/invocation/insect_swarm.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/entrave",
@@ -3257,6 +3264,7 @@
       "invocation_nb_des": 1,
       "invocation_de": 4,
       "description": "Invoque {nombre} sangliers près du lanceur : rapides et redoutables en charge, mais fragiles. Le groupe compte pour une seule invocation : le garder coûte {entretien} par tour et un test de Charisme ({maintien} de chances) ; raté, tous disparaissent.",
+      "icone": "spells/invocation/summon_boars.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/invocation",
@@ -3282,6 +3290,7 @@
       "invocation_nb_des": 1,
       "invocation_de": 2,
       "description": "Invoque {nombre} araignées géantes près du lanceur : leur morsure empoisonne, et leur toile empêche la cible de se déplacer à sa prochaine activation. Le groupe compte pour une seule invocation : le garder coûte {entretien} par tour et un test de Charisme ({maintien} de chances) ; raté, tous disparaissent.",
+      "icone": "spells/invocation/summon_spiders.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/invocation",
@@ -3307,6 +3316,7 @@
       "mana_base": 15,
       "mana_diviseur_maitrise": 300,
       "description": "Renvoie une invocation ennemie, jusqu'à {portee}, d'où elle vient : elle disparaît avec tout son groupe. Pas de jet pour résister.",
+      "icone": "spells/invocation/banish.webp",
       "cadre": "spells/invocation/cadre.webp",
       "tags": [
         "role/degats",

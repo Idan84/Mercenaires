@@ -78,13 +78,13 @@ assert.equal(api.talkPutOff("usurer"),false);
 // L'interface : « Plus tard » dans chaque scène, en dernier (le premier choix garde le focus) ; Échap fait de même.
 for(const kind of ["desertion","mutiny","usurer","salary"]){
   const start=html.indexOf(`<dialog id="${kind}-dialog"`),end=html.indexOf("</dialog>",start);
-  assert.match(html.slice(start,end),/<button type="button" class="talk-later" data-talk-later="\w+"[^>]*>Plus tard<\/button>\n  $/,kind);
+  assert.match(html.slice(start,end),/<button type="button" class="talk-later" data-talk-later="\w+"[^>]*>Plus tard<\/button>\s*<\/div>\s*$/,kind);
   assert.ok(html.slice(start,end).includes(`data-talk-later="${kind}"`),kind);
 }
 assert.deepEqual(api.TALK_DIALOGS,["desertion-dialog","mutiny-dialog","usurer-dialog","salary-dialog"]);
 assert.match(js,/addEventListener\("cancel",event=>\{\n      event\.preventDefault\(\);\n      laterTalk\(id\.replace\("-dialog",""\)\);/);
 assert.match(css,/\.talk-later\{position:absolute;top:12px;right:14px;/);
-assert.match(css,/\.talk-dialog--recruit>:nth-last-child\(2\):has\(\+\.talk-later\)\{max-height:260px;overflow-y:auto\}/,"les choix défilent toujours");
+assert.match(css,/\.camp-conversation \.conv-actions\{max-height:42%;overflow-y:auto;/,"les choix défilent toujours");
 assert.ok(html.indexOf('<script src="discussions-ui.js">')>html.indexOf('<script src="usurer-ui.js">')
   &&html.indexOf('<script src="discussions-ui.js">')<html.indexOf('<script src="screen-ui.js">'));
 // Les scènes du matin ne rouvrent pas celles remises à plus tard.

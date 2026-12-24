@@ -127,7 +127,10 @@ function stopSpellStudy(studyId,{confirme=false}={}){
   if(!study||!m) return;
   // Pas encore entré (au jour J, on organise J+1) : on change d'avis, le manuel revient.
   const planned=spellStudyRules().isPlanned(study);
-  if(!planned&&!confirme&&typeof confirm==="function"&&!confirm(spellStudyStopQuestion(study,m))) return;
+  if(!planned&&!confirme){
+    confirmGameAction(spellStudyStopQuestion(study,m),"Faire sortir",()=>stopSpellStudy(studyId,{confirme:true}));
+    return;
+  }
   const result=spellStudyRules().stop(game.campaign,studyId);
   if(!result.ok){ tavernLog(result.reason,"warn"); return; }
   tavernLog(planned?`${m.name} n’entrera pas à l’École : le manuel de ${study.spellName} revient à l’Intendance.`

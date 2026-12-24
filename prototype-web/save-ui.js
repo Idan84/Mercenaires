@@ -93,10 +93,11 @@ function continueSavedGame(){
 }
 
 // Une nouvelle partie remplace la sauvegarde : on demande confirmation.
-function confirmOverwriteSave(){
+function confirmOverwriteSave(create){
   const save=savedGame();
-  if(!save?.ok) return true;
-  return confirm(`Une partie est sauvegardée (${save.state.company.name}, jour ${save.state.day}). La remplacer par une nouvelle partie ?`);
+  if(!save?.ok) return create();
+  confirmGameAction(`Une partie est sauvegardée (${save.state.company.name}, jour ${save.state.day}). La remplacer par une nouvelle partie ?`,"Remplacer",create);
+  return false;
 }
 
 // « Continuer » (menu principal) : actif s'il existe une sauvegarde, grisé sinon.

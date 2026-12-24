@@ -208,7 +208,7 @@ assert.match(lieutenantUi,/const reasons=Array\.from\(\{length:free\},\(_,i\)=>r
 assert.match(lieutenantUi,/rosterFacetProfiles\(lieutenants\)\.profiles/,"les cartes de Mes mercenaires");
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","roster.css"),"utf8"),/^:is\(#roster-panel,#lieutenants-dialog\) \.cards\{/m,"le même design");
 assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference","lieutenant-dialogue.json"),"utf8")).panel.appoint,"Nommer un lieutenant");
-assert.match(index,/<dialog id="lieutenant-talk-dialog" class="talk-dialog talk-dialog--recruit"/);
+assert.match(index,/<dialog id="lieutenant-talk-dialog" class="talk-dialog camp-conversation"/);
 assert.match(index,/<script src="\/core\/lieutenants\.js"><\/script>/);
 assert.match(index,/<script src="lieutenant-ui\.js"><\/script>/);
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
@@ -228,7 +228,7 @@ for(const key of ["courage_success","respect_success","failure"]) assert.ok(copy
 assert.ok(copy.report.respect_success.every(t=>/vous respecte un peu plus/.test(t)),"le respect : seulement « il vous respecte un peu plus »");
 assert.ok(copy.report.courage_success.every(t=>/Courage \+\{gain\}/.test(t)),"le courage : la valeur");
 assert.ok(read("character-sheet-copy.json").history.events.lieutenant_request.courage);
-assert.match(index,/<dialog id="lieutenant-report-dialog" class="talk-dialog talk-dialog--recruit"/);
+assert.match(index,/<dialog id="lieutenant-report-dialog" class="talk-dialog camp-conversation"/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/queueLieutenantReports\(report\.lieutenants\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/lieutenants:\{resolveRequests:state=>/);
 const lui=fs.readFileSync(path.join(ROOT,"prototype-web","lieutenant-ui.js"),"utf8");

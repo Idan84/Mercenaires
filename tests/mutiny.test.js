@@ -147,7 +147,7 @@ assert.ok(desertion.tests.some(t=>t.id===e.id),"l'autre, si");
 // 4. L'écran.
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.ok(html.indexOf("/core/mutiny.js")>0&&html.indexOf("/core/mutiny.js")<html.indexOf("/core/campaign.js"),"le module avant la campagne");
-assert.match(html,/<dialog id="mutiny-dialog" class="talk-dialog talk-dialog--recruit"/);
+assert.match(html,/<dialog id="mutiny-dialog" class="talk-dialog camp-conversation"/);
 assert.match(html,/<script src="mutiny-ui\.js"><\/script>/);
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","mutiny-ui.js"),"utf8");
 const logged=[];

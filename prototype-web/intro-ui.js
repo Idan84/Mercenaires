@@ -108,6 +108,10 @@ function captainCreationPortraits({people,culture,ascendance=null,sex="M",weapon
 // Signé : le formulaire de création existant reçoit l'identité, le jeu crée le capitaine (avec les autres réponses) et
 // lance la partie. Faux si la partie n'a pas commencé (une sauvegarde que le joueur garde).
 function finishCaptainCreation(result){
+  // Conserver les choix de l’assistant jusqu’à la réponse du joueur.
+  return confirmOverwriteSave(()=>applyCaptainCreation(result));
+}
+function applyCaptainCreation(result){
   captainCreation.result=result;
   $("captain-name").value=[result.prenom,result.nom].filter(Boolean).join(" ");
   $("captain-people").value=result.people;
@@ -117,8 +121,7 @@ function finishCaptainCreation(result){
   $("captain-origin").value=result.origin;
   $("captain-ascendance").value=result.ascendance||"";
   $("captain-alignment").value=result.alignment;
-  $("create-game-btn").click();
-  captainCreation.result=null;
+  try{ createGameFromSetup(); }finally{ captainCreation.result=null; }
   if(!game.campaign) return false;
   closeCreation();
   $("intro-panel").classList.add("hidden");

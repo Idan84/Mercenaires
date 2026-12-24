@@ -4,6 +4,11 @@
 // Les 550 calques ont déjà reçu leur correction de perspective. Ne pas les déformer.
 const magicSchoolUi=(()=>{
   const school="magic_school",dir="assets/magic-school/",tag=n=>String(n).padStart(2,"0");
+  const interiors=new Map([["magic_room_life","Vie"]]);
+  function interiorUrl(code,n){
+    const name=interiors.get(code);
+    return name&&n?`${dir}interiors/${name}-${tag(n)}.webp`:"";
+  }
   // Ordre de peinture du fond vers les branches de la Vie.
   const art=[
     ["transmutation","Transmutation",975,85,230,230],
@@ -49,8 +54,8 @@ const magicSchoolUi=(()=>{
   function hall(c,rules,level){
     const room=selected==="studies"?studyRoom:selected;
     if(room.startsWith("magic_room_")&&rules.buildingLevel(c,room)){
-      // Les fonds dédiés des salles seront ajoutés à la prochaine étape.
-      return `<div class="magic-interior" data-room="${room}" data-level="${rules.buildingLevel(c,room)}"></div>`;
+      const n=rules.buildingLevel(c,room),src=interiorUrl(room,n);
+      return `<div class="magic-interior" data-room="${room}" data-level="${n}">${src?`<img alt="" draggable="false" src="${src}">`:""}</div>`;
     }
     const layers=art.map(([key,name,...bounds])=>{
       const n=rules.buildingLevel(c,codeOf(key));
@@ -121,7 +126,7 @@ const magicSchoolUi=(()=>{
   }
   function offer(c,rules,code,n){
     const next=rules.nextBuildingLevel(c,code);
-    return `<div class="magic-offer">${next&&!rules.buildingWork(c,code)?slavesToggle():""}${campBuildingAction(c,code,n,"cap-btn")}</div>`;
+    return `<div class="magic-offer">${next&&!rules.buildingWork(c,code)?slavesToggle():""}${campBuildingAction(c,code,n,"cap-btn",interiors.has(code))}</div>`;
   }
   function sheet(c,rules,level){
     const code=selected==="studies"?studyRoom:selected.startsWith("magic_room_")?selected:school;
@@ -130,8 +135,10 @@ const magicSchoolUi=(()=>{
     const count=Object.keys(doors).filter(key=>rules.buildingLevel(c,codeOf(key))>0).length;
     const students=!home&&n?campTraineesLine(c,code,n):"";
     const training=!home&&n&&rules.trainingRooms(c).some(room=>room.code===code);
-    return `<aside class="dorm-sheet magic-sheet">
+    const interior=n&&interiors.has(code);
+    return `<aside class="dorm-sheet magic-sheet${interior?" magic-room-sheet":""}">
       <header>
+        ${interior?schoolIcon(row,"room-sigil"):""}
         <h2 tabindex="-1">${esc(title)}</h2>
         <div class="magic-state">${home?"Niveau "+fmt(level)+" · "+fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles":campBuildingState(c,code,n)}</div>
       </header>
@@ -298,6 +305,9 @@ const magicSchoolUi=(()=>{
        !scene?.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       show(key);return;
     }
+    // Lancer le chargement du seul fond choisi pendant le zoom sur la porte.
+    const src=interiorUrl(key,campaignRules().buildingLevel(game.campaign,key));
+    if(src&&typeof Image!=="undefined") new Image().src=src;
     box.classList.add("magic-entering");
     const animation=scene.animate([
       {transform:"translate(0%,0%) scale(1)",opacity:1,offset:0},

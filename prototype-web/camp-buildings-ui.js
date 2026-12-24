@@ -71,14 +71,19 @@ function campBuildingEffectText(code,effects){
 }
 // Le chantier en cours, ou le bouton du prochain niveau avec son prix (grisé s'il manque de l'or ou, pour une salle de
 // l'École de magie, si l'École n'a pas encore ce niveau).
-function campBuildingAction(c,code,level,buttonClass="primary"){
+function campBuildingAction(c,code,level,buttonClass="primary",icons=false){
   const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
   if(work) return `<span class="building-work">Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}.</span>`;
   if(!next) return `<span class="building-work">Niveau maximal.</span>`;
   const cost=campCost(next),lack=campLack(c,cost);
-  const why=next.locked?` · ${esc(next.requires.name)} niveau ${fmt(next.level)} requise`:"";
+  const price=icons?campCostIcons(cost,lack):campCostHtml(cost,lack);
+  let why="";
+  if(next.locked){
+    const parent=esc(next.requires.name);
+    why=icons?`<small>${parent} de niveau ${fmt(next.level)} requise</small>`:` · ${parent} niveau ${fmt(next.level)} requise`;
+  }
   return `<div class="building-action"><button type="button" class="${buttonClass}" data-camp-build="${esc(code)}"${lack.any||next.locked?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
-      <span class="building-cost">${campCostHtml(cost,lack)}${why}</span></div>`;
+      <span class="building-cost">${price}${why}</span></div>`;
 }
 // Entraînement libre (Idan, 2026-11-02) : les élèves du jour dans une salle (entrées de camp.schoolDay).
 // Apprentissage des sorts (Idan, 2026-11-02) : un élève qui apprend un sort prend aussi une place de sa salle ; de même à
@@ -411,10 +416,13 @@ const DORMITORY_HOURGLASS='<svg class="dorm-hourglass" viewBox="0 0 24 24" fill=
 function dormitoryIcon(name){ return `<img class="dorm-icon dorm-icon--${name}" src="${DORMITORY_ICON_DIR}${name}.webp" alt="" aria-hidden="true">`; }
 // Le prix : l'or, puis le bois et la pierre (Idan, 2026-12-24), chacun en rouge s'il manque ; short : l'or manque, ou
 // {gold, wood, stone} (campLack).
-function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
+function campCostIcons({gold,wood,stone,days},short){
   const lack=short&&typeof short==="object"?short:{gold:Boolean(short)};
   const chip=(kind,picto,n,label)=>`<span class="dorm-cost${kind?" dorm-cost--"+kind:""}${lack[kind||"gold"]?" is-short":""}"><img src="assets/hud/${picto}.webp" alt="">${fmt(n)}<span class="sr-only"> ${label}</span></span>`;
-  const cost=gold==null?"":`<span class="dorm-costs">${chip("","picto-or",gold,"PO")}${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days">${DORMITORY_HOURGLASS}${fmt(days)}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span></span>`;
+  return gold==null?"":`<span class="dorm-costs">${chip("","picto-or",gold,"PO")}${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days">${DORMITORY_HOURGLASS}${fmt(days)}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span></span>`;
+}
+function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
+  const cost=campCostIcons({gold,wood,stone,days},short);
   return `<button type="button" class="dorm-row" ${attr}${disabled?" disabled":""}${tip?` title="${esc(tip)}"`:""}>
         <span class="dorm-row-icon">${dormitoryIcon(icon)}</span>
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" title="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>

@@ -238,3 +238,58 @@ assert.match(options,/value="room2" selected/);
 assert.match(options,/value="">À la taverne/);
 assert.match(options,/value="room11"/);
 console.log("Maîtres du camp, limites du registre et affectations du capitaine OK");
+
+// La salle dépend de son propre niveau, même si l’école est déjà plus avancée.
+const life="magic_room_life";
+box.querySelector=()=>null;
+rules.trainingRooms=()=>[{code:life,building:school,label:"Salle de la Vie"}];
+rules.captainTraining=()=>null;
+rules.buildingPlaces=(_,code)=>code===life?1+Math.floor(levels[life]/2):0;
+rules.spellStudy.studiesOf=()=>[];
+rules.schoolDayOf=()=>({entries:[]});
+run('openBuildingPage("magic_school")');
+for(let h=1;h<=10;h++){
+  levels[school]=h;
+  for(let n=1;n<=h;n++){
+    levels[life]=n;
+    click(life);
+    const file="assets/magic-school/interiors/Vie-"+tag(n)+".webp";
+    assert.ok(fs.existsSync(path.join(web,file)),file);
+    assert.ok(box.innerHTML.includes('src="'+file+'"'));
+    assert.equal(box.innerHTML.match(/magic-school\/interiors\//g).length,1);
+    assert.match(box.innerHTML,/ecole-vie.webp/);
+    assert.match(box.innerHTML,/Aucun élève dans cette salle/);
+    assert.match(box.innerHTML,/data-school-train="magic_room_life"/);
+    assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
+    if(n===10) assert.match(box.innerHTML,/Niveau maximal/);
+    else {
+      assert.match(box.innerHTML,/picto-or.webp/);
+      assert.equal(box.innerHTML.includes('data-camp-build="magic_room_life" disabled'),n===h);
+    }
+    click("");
+    assert.doesNotMatch(box.innerHTML,/magic-interior/);
+  }
+}
+levels[life]=levels[school]=7;
+game.campaign.company.gold=0;
+click(life);
+assert.match(box.innerHTML,/dorm-cost is-short/);
+assert.match(box.innerHTML,/École de niveau 8 requise/);
+work[life]={level:8,endDay:4};
+click(life);
+assert.match(box.innerHTML,/prêt dans 3 jours/);
+assert.doesNotMatch(box.innerHTML,/data-build-slaves/);
+delete work[life];
+levels[life]=levels[school]=10;
+rules.captainTraining=()=>life;
+rules.schoolDayOf=()=>({entries:[1,2,3,4,5].map(id=>({id,code:life,xp:120}))});
+rules.spellStudy.studiesOf=()=>[{kind:"perfect",id:9,room:life,studentId:6,spellName:"Soin rapide"}];
+click(life);
+assert.match(box.innerHTML,/6\/6 places/);
+assert.match(box.innerHTML,/Entraînement du capitaine/);
+assert.match(box.innerHTML,/data-school="studies"/);
+click("studies");
+assert.match(box.innerHTML,/interiors\/Vie-10.webp/);
+assert.ok(run("magicSchoolUi.back()"));
+assert.match(box.innerHTML,/interiors\/Vie-10.webp/);
+console.log("Vie : 55 couples école et salle, six places, capitaine et apprentissages OK");

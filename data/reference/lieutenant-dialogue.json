@@ -12,7 +12,7 @@
     "nobody": "Personne ne peut recevoir le poste pour l’instant.",
     "asked": "Négociation en cours",
     "refused": "A refusé",
-    "posts": "Quartiers du lieutenant : {quartiers} · Mercenaires (sans le capitaine ni l’intendant) : {n}",
+    "posts": "Quartiers du lieutenant : {quartiers}",
     "talk": "Parler"
   },
   "promote": {

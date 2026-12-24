@@ -56,6 +56,18 @@ assert.deepEqual([cruxor.people,cruxor.culture,cruxor.origin,cruxor.alignment,cr
 assert.deepEqual(cruxor.avatar,{id:"cruxor",portrait:"/assets/intendance/cruxor.webp",full:"/assets/intendance/cruxor.webp"},"son carré, en attendant le 9:16");
 assert.equal(cruxor.biography,null);
 assert.equal(cruxor.naming,undefined,"son nom ne se réaccorde pas");
+// Son titre (Idan, 2026-12-24 : « L'immortel, quoi d'autre ? (ça fera une répétition, ça m'amuse ! :) ») et son équipement
+// (« une armure lourde, un pavois et une épée courte, le tout en T3 ! » ; l'Armure de plates).
+assert.equal(M.titre,"L’immortel");
+assert.equal(cruxor.fixedTitle,"L’immortel");
+assert.match(read("prototype-web/ui.js"),/  if\(c\?\.fixedTitle\) return \{name:c\.fixedTitle,lines:\[\]\};\n  if\(tags\.length===1\)/,"le même titre partout");
+const worn=Object.entries(cruxor.equipment.slots).filter(([,id])=>id!=null).map(([slot,id])=>{
+  const item=cruxor.items.find(i=>i.id===id); return [slot,item.name,item.tier,item.owner];
+});
+assert.deepEqual(worn,[["armor","Armure de plates",3,cruxor.id],["weapon_set_1_main","Épée courte",3,cruxor.id],["weapon_set_1_off","Pavois",3,cruxor.id]]);
+assert.equal(cruxor.items.length,3,"rien d'autre");
+assert.equal(cruxor.equipment.armorClass,"Lourde");
+assert.ok(cruxor.items.every(i=>i.id.startsWith("item-"+cruxor.id+"-")));
 
 // La moitié d'une recrue ; ses 30 d'Intendance.
 for(const [k,v] of Object.entries(drawn.stats)) assert.equal(cruxor.stats[k],Math.max(1,Math.round(v/2)),k);

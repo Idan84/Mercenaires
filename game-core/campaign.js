@@ -1799,7 +1799,8 @@
     // mercenaire ! On lui fait une fiche de soldat tres mauvais. Il coute 10 Po de salaire ») : quand un mercenaire devient
     // intendant, il rejoint la compagnie, même si le dortoir est plein. Humain des Cités libres, Érudit, Loyal neutre ;
     // une recrue de niveau 1 tirée normalement, puis toutes ses valeurs divisées par 2 (« La moitié d'une recrue ») ; il
-    // garde ses 30 d'Intendance ; son portrait, sans biographie tirée. Salaire fixe, jamais renégocié. Ses jets de mort en
+    // garde ses 30 d'Intendance ; son portrait, sans biographie tirée ; son titre et son équipement. Salaire fixe, jamais
+    // renégocié. Ses jets de mort en
     // mission sont toujours réussis, ses blessures durent deux fois plus (mission-end.js). Données : old-steward.json,
     // mercenaire. Une seule fois : null s'il est déjà là ou s'il n'y a pas de quoi le créer.
     function enlistOldSteward(state){
@@ -1822,6 +1823,19 @@
         avatar:{id:D.code||"cruxor",portrait:M.portrait||null,full:M.plein_pied||M.portrait||null},biography:null,
         deathProof:Boolean(M.jets_de_mort_reussis),woundFactor:Number(M.facteur_blessure)||1,salary:Number(M.salaire)||0});
       delete m.naming;
+      // Son titre (Idan, 2026-12-24 : « L'immortel, quoi d'autre ? (ça fera une répétition, ça m'amuse ! :) ») et son
+      // équipement, à la place de celui de la recrue (« Il a une armure lourde, un pavois et une épée courte, le tout en
+      // T3 ! » ; l'Armure de plates).
+      if(M.titre) m.fixedTitle=M.titre;
+      const gear=(M.equipement||[]).map(g=>({slot:g.emplacement,item:generator.createItemByName?.(g.type,g.nom,Number(g.tier)||1)}))
+        .filter(g=>g.item&&g.slot);
+      if(gear.length){
+        const slots=Object.fromEntries(Object.keys(m.equipment?.slots||{}).map(k=>[k,null]));
+        m.items=gear.map(({slot,item})=>({...item,id:item.id.replace("-shop-","-"+m.id+"-"),owner:m.id,slot}));
+        for(const item of m.items) slots[item.slot]=item.id;
+        const armor=m.items.find(item=>item.itemType==="armor");
+        m.equipment={...m.equipment,slots,...(armor?{armorClass:armor.category}:{})};
+      }
       m.contract={dailySalary:Number(M.salaire)||0,missionBonus:Number(M.prime)||0,signedDay:state.day,joinDay:state.day,fixedSalary:true};
       rosterOf(state).push(m);
       History.record(m,state.day,"joined",{initial:false,oldSteward:true});

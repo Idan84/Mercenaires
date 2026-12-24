@@ -995,6 +995,9 @@ Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-
   dortoir est plein**. Ses trois répliques d'adieu (`talk.farewell`) ont été validées par Idan le 2026-12-24.
   - **Son identité** : Humain des Cités libres, Érudit, Loyal neutre ; son nom, son portrait carré
     (`assets/intendance/cruxor.webp` ; le 9:16 viendra d'Idan), pas de biographie tirée.
+  - **Son titre, partout : « L'immortel »** (Idan : « quoi d'autre ? (ça fera une répétition, ça m'amuse ! :) »).
+  - **Son équipement**, à la place de celui de la recrue : une **Armure de plates**, une **Épée courte** et un
+    **Pavois**, **T3** (Idan : « Il a une armure lourde, un pavois et une épée courte, le tout en T3 ! »).
   - **« Une fiche de soldat très mauvais »** : une recrue de niveau 1 tirée normalement, puis **toutes ses valeurs
     divisées par 2** (caractéristiques, compétences, résistances ; « La moitié d'une recrue ») ; il garde **30
     d'Intendance**. PV, mana et réputation suivent ces valeurs.

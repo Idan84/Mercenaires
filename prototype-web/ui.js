@@ -963,6 +963,8 @@ function evaluationContext(c){
 // d'intendant »). {name, lines}, ou null.
 // Le registre a déjà évalué les points forts de chaque membre en une passe.
 function characterTitle(c,tags=typeof mercenaryTagList==="function"?mercenaryTagList(c):[]){
+  // Un titre fixe, partout (Cruxor : « L'immortel, quoi d'autre ? », Idan, 2026-12-24).
+  if(c?.fixedTitle) return {name:c.fixedTitle,lines:[]};
   if(tags.length===1) return {name:tags[0].name,lines:tags[0].note?[tags[0].note]:[],tag:tags[0]};
   // Plusieurs tags : le titre composé (Idan, 2026-11-24 : « Construis la nouvelle structure multi tags pour les titres »),
   // les notes de ses tags en infobulle.

@@ -122,11 +122,11 @@ const log=[];
 const game={campaign:null};
 // Le prix d'un chantier et la case des esclaves : ceux de camp-buildings-ui.js.
 const costUi=new Function("fmt","campaignRules",fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+
-  "\nreturn {campCost,campCostText,campLack,slavesToggle};")(fmt,()=>rules);
-const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction","campCost","campCostText","campLack","slavesToggle",
+  "\nreturn {campCost,campCostHtml,campLack,slavesToggle};")(fmt,()=>rules);
+const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction","campCost","campCostHtml","campLack","slavesToggle",
   fs.readFileSync(path.join(ROOT,"prototype-web","canteen-ui.js"),"utf8")+"\nreturn {renderCanteen,chooseCanteenDish,tasteCanteenDish,logCanteen,canteenEffect,canteenBackground,openCanteenChoice,turnCanteenDish,confirmCanteenDish};")(
   game,$,fmt,esc,()=>rules,(message,kind)=>log.push({message,kind}),()=>{},()=>{},(c,code,level)=>`<button data-camp-build="${code}">${level?"Améliorer":"Construire"}</button>`,
-  costUi.campCost,costUi.campCostText,costUi.campLack,costUi.slavesToggle);
+  costUi.campCost,costUi.campCostHtml,costUi.campLack,costUi.slavesToggle);
 assert.deepEqual(["Force","Endurance","Courage","Intelligence","Dextérité"].map(ui.canteenEffect),
   ["augmente la Force","augmente l’Endurance","augmente le Courage","augmente l’Intelligence","augmente la Dextérité"]);
 // Le fond de l'écran (Idan, 2026-11-26 : « 10 backgrounds à mettre en plein écran (sous la barre de jeu). L'image à mettre

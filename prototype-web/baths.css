@@ -36,7 +36,7 @@
 .bath-hit:is(:hover,:focus-visible) span {opacity:1}
 .bath-build {left:81.6%;top:44%;text-align:center}
 .bath-build small {display:block;font-size:23px}
-.bath-build:disabled {filter:grayscale(.7);cursor:default}
+.bath-build:disabled {color:#c6b79f;border-color:#967951;cursor:default}
 .bath-build:enabled:hover {filter:brightness(1.2)}
 .bath-interior {object-fit:cover;opacity:0;pointer-events:none}
 .is-inside .bath-interior {opacity:1}
@@ -66,20 +66,13 @@
   padding:42px 45px 54px;
 }
 .bath-room header strong {margin:8px auto;color:var(--bordeaux)}
-.bath-room .building-captain {color:inherit;font-size:20px;padding:8px}
-.bath-room .building-captain select {flex:1}
 .bath-close,.bath-student {background:none;border:0;color:inherit;padding:0}
 .bath-close {position:absolute;top:44px;right:55px;width:50px;height:50px;font:48px/1 var(--police-texte)}
 .bath-students {min-height:0;overflow:auto;text-align:center;align-self:stretch}
 .bath-students>b {display:block;margin:10px auto;font-size:23px}
-.bath-assigned,.bath-train {text-align:center;color:var(--bordeaux);font:600 22px/1.1 var(--police-texte)}
-.bath-train {
-  margin:8px 12px;padding:8px;border:2px solid #ba8c4e;border-radius:6px;
-  color:#ffe7b5;background:var(--bordeaux);font-size:26px;
-}
-.bath-train small {display:block;font:italic 20px/1.1 var(--police-texte)}
-.bath-train:is(:hover,:focus-visible) {filter:brightness(1.25)}
-.bath-assigned select {min-width:0}
+.bath-room .building-captain{color:var(--bordeaux);font:600 20px var(--police-texte);flex-direction:column;max-width:100%}
+.bath-room .bath-train{display:grid;justify-self:center;gap:1px;margin:12px;min-height:60px;font:700 23px/1.1 var(--police-texte)}
+.bath-train small{font:italic 18px/1.1 var(--police-texte)}
 .bath-student {
   width:100%; display:flex;align-items:center;text-align:left;gap:20px;
   padding:7px 18px;border-top:1px solid #83592799;font:24px/1.1 var(--police-texte);

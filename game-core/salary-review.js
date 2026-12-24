@@ -93,7 +93,8 @@
       const report={tests:[],requests:[]};
       if(!camp.salaryDemand) return report;
       for(const m of rosterOf(state)){
-        if(m.id===state.company.captainId||!(salaryOf(m)>0)) continue;
+        // Un salaire fixe (Cruxor Limortel, Idan, 2026-12-24 : « Il coute 10 Po de salaire ») ne se renégocie pas.
+        if(m.id===state.company.captainId||!(salaryOf(m)>0)||m.contract?.fixedSalary) continue;
         // Son niveau de départ, dès le premier matin, même s'il est déjà parti en mission (une recrue signée la veille
         // d'un départ) : l'étoile gagnée en route sera testée à son retour au camp (09-reputation §6).
         if(!Number.isFinite(m.salaryStars)) m.salaryStars=starLevel(m.reputation);

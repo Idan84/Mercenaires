@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "old-steward",
-  "description": "Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12) : un vieux qui était intendant avant le nouveau capitaine et qui veut juste partir à la retraite. Il est là par défaut au début de la partie, avec 30 d'Intendance (10 jusqu'au 2026-11-22), et fait tout ce que fait un intendant. Ce n'est pas un mercenaire : ni salaire, ni place au dortoir, ni fiche. Les mercenaires l'apprécient exactement comme ils apprécient le capitaine (Idan : « B »). Il ne demande à partir que quand on lui parle, à demi-mot, en fin de phrase (« il veut partir, mais il n'ose pas de lui-même ») : talk.greetings + talk.endings. Dès qu'un mercenaire devient intendant, il part pour de bon (talk.farewell ; {intendant} : le prénom du nouveau). Plus tard : on pourra lui parler à la Taverne. portrait : l'image d'Idan (chemin sur le site). Code : game-core/old-steward.js ; écran : prototype-web/steward-ui.js.",
+  "description": "Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12) : un vieux qui était intendant avant le nouveau capitaine et qui veut juste partir à la retraite. Il est là par défaut au début de la partie, avec 30 d'Intendance (10 jusqu'au 2026-11-22), et fait tout ce que fait un intendant. Ce n'est pas un mercenaire : ni salaire, ni place au dortoir, ni fiche. Les mercenaires l'apprécient exactement comme ils apprécient le capitaine (Idan : « B »). Il ne demande à partir que quand on lui parle, à demi-mot, en fin de phrase (« il veut partir, mais il n'ose pas de lui-même ») : talk.greetings + talk.endings. Dès qu'un mercenaire devient intendant, il quitte le poste et reste comme mercenaire (Idan, 2026-12-24 : « si on le retire de l'intendance, on le garde comme mercenaire ! ») : talk.farewell ({intendant} : le prénom du nouveau), puis mercenaire (son identité, la moitié des valeurs d'une recrue, 10 PO, ses jets de mort réussis en mission, ses blessures deux fois plus longues). portrait : l'image d'Idan (chemin sur le site). Code : game-core/old-steward.js ; écran : prototype-web/steward-ui.js.",
   "code": "cruxor",
   "nom": "Cruxor Limortel",
   "sexe": "M",
@@ -55,9 +55,22 @@
       "Partir ? Qui a parlé de partir ? Pas moi. Pas à voix haute, en tout cas."
     ],
     "farewell": [
-      "Enfin ! … Pardon. Je veux dire : quel dommage. Les registres sont à jour, la clé est sous le tonneau. Vous me trouverez à la Taverne, je compte y user une chaise.",
-      "{intendant} ? Excellent choix. Excellent ! Je file avant que vous… je veux dire, je vous laisse travailler. La clé est sous le tonneau.",
-      "Ah. Bon. Eh bien. Les registres sont là, les lances aussi, enfin presque toutes. Si vous avez besoin de moi, je serai à la Taverne. Mais vous n’aurez pas besoin de moi."
+      "Enfin ! … Pardon. Je veux dire : quel dommage. La clé est sous le tonneau. Je ne pars pas, remarquez : à mon âge, la retraite, ça tue. Je vais prendre une lance. Une petite.",
+      "{intendant} ? Excellent choix. Excellent ! Je file au dortoir. Il paraît qu’on y dort jusqu’à l’aube. Jusqu’à l’aube, capitaine.",
+      "Ah. Bon. Les registres sont là, les lances aussi, sauf une : je la garde. Vous m’avez déjà vu me battre ? Non ? Tant mieux."
     ]
+  },
+  "mercenaire": {
+    "peuple": "Humain",
+    "culture": "Cités libres",
+    "origine": "Érudit",
+    "alignement": "Loyal neutre",
+    "part_des_valeurs": 0.5,
+    "salaire": 10,
+    "prime": 0,
+    "jets_de_mort_reussis": true,
+    "facteur_blessure": 2,
+    "portrait": "/assets/intendance/cruxor.webp",
+    "plein_pied": null
   }
 }

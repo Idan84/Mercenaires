@@ -45,6 +45,7 @@ jobs:
       - run: node tests/tavern-home-ui.test.js
       - run: node tests/tavern-scene.test.js
       - run: node tests/old-steward.test.js
+      - run: node tests/cruxor-mercenary.test.js
       - run: node tests/tag-engine.test.js
       - run: node tests/company-tags.test.js
       - run: node tests/poison-stealth-rules.test.js

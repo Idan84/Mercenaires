@@ -247,7 +247,8 @@
     // même après la mort de son mercenaire (proposition Chatty, doc 15). Seuls les membres de la
     // compagnie en ont une : la bio est découverte au recrutement, pas à la Taverne (Idan, 2026-10-04).
     function assignBiography(state,mercenary){
-      if(!biographies||mercenary.biography?.id) return mercenary.biography||null;
+      // Un personnage unique (Cruxor) garde ce qu'il a : pas de biographie tirée.
+      if(!biographies||mercenary.biography?.id||mercenary.unique) return mercenary.biography||null;
       state.biographiesUsed=state.biographiesUsed||[];
       const used=new Set(state.biographiesUsed);
       const bio=biographies.assign(mercenary,used);
@@ -266,6 +267,8 @@
 
     // Le nom généré suit le sexe donné par l'avatar (Idan, 2026-10-21 ; game-core/names.js).
     function assignAvatar(state,mercenary){
+      // Un personnage unique (Cruxor) garde son portrait, qui n'est pas au catalogue.
+      if(mercenary.unique) return mercenary.avatar||null;
       const avatar=avatars?avatars.assign(mercenary,avatarsInUse(state)):(mercenary.avatar||null);
       names?.fitSex(mercenary);
       return avatar;
@@ -1792,6 +1795,42 @@
       return {ok:true,mercenary};
     }
 
+    // Cruxor Limortel reste comme mercenaire (Idan, 2026-12-24 : « si on le retire de l'intendance, on le garde comme
+    // mercenaire ! On lui fait une fiche de soldat tres mauvais. Il coute 10 Po de salaire ») : quand un mercenaire devient
+    // intendant, il rejoint la compagnie, même si le dortoir est plein. Humain des Cités libres, Érudit, Loyal neutre ;
+    // une recrue de niveau 1 tirée normalement, puis toutes ses valeurs divisées par 2 (« La moitié d'une recrue ») ; il
+    // garde ses 30 d'Intendance ; son portrait, sans biographie tirée. Salaire fixe, jamais renégocié. Ses jets de mort en
+    // mission sont toujours réussis, ses blessures durent deux fois plus (mission-end.js). Données : old-steward.json,
+    // mercenaire. Une seule fois : null s'il est déjà là ou s'il n'y a pas de quoi le créer.
+    function enlistOldSteward(state){
+      const D=reference?.oldSteward,M=D?.mercenaire,old=state?.company?.oldSteward;
+      if(!M||!generator?.createMercenary||!old||old.memberId!=null) return null;
+      const id=state.nextId++;
+      const m=generator.createMercenary({id,captain:captainOf(state),forcedPeople:M.peuple,forcedCulture:M.culture,
+        forcedOrigin:M.origine,forcedAlignment:M.alignement,forcedAscendance:null});
+      const share=Number(M.part_des_valeurs)||0.5,cut=v=>Math.max(0,Math.round((Number(v)||0)*share));
+      for(const k of Object.keys(m.stats||{})) m.stats[k]=Math.max(1,cut(m.stats[k]));
+      for(const group of Object.values(m.skills||{})) for(const k of Object.keys(group||{})) group[k]=cut(group[k]);
+      for(const k of Object.keys(m.resistances||{})) m.resistances[k]=cut(m.resistances[k]);
+      if(m.skills?.camp) m.skills.camp.Intendance=Number(D.intendance)||30;
+      m.pvMax=Math.ceil(3*((m.stats.Constitution||0)+0.2*(m.stats.Endurance||0)+0.1*(m.stats["Volonté"]||0)));
+      m.pv=m.pvMax;
+      m.mana=Number(m.stats["Réserve de mana"])||0;
+      generator.recalculateReputation?.(m);
+      const [first,...rest]=String(D.nom||"Cruxor Limortel").split(" ");
+      Object.assign(m,{name:D.nom||"Cruxor Limortel",firstName:first,familyName:rest.join(" ")||null,sex:D.sexe||"M",unique:D.code||"cruxor",
+        avatar:{id:D.code||"cruxor",portrait:M.portrait||null,full:M.plein_pied||M.portrait||null},biography:null,
+        deathProof:Boolean(M.jets_de_mort_reussis),woundFactor:Number(M.facteur_blessure)||1,salary:Number(M.salaire)||0});
+      delete m.naming;
+      m.contract={dailySalary:Number(M.salaire)||0,missionBonus:Number(M.prime)||0,signedDay:state.day,joinDay:state.day,fixedSalary:true};
+      rosterOf(state).push(m);
+      History.record(m,state.day,"joined",{initial:false,oldSteward:true});
+      if(progressRules) progressRules.start(m,state.day);
+      if(ledgerRules) ledgerRules.start(m,state.day);
+      old.memberId=m.id;
+      return m;
+    }
+
     // Négociation rompue : le candidat quitte immédiatement la Taverne ; sa place sera remplie le lendemain matin.
     function offerToCandidate(state,mercenaryId,offer){
       const candidate=tavern.findCandidate(state.tavern,mercenaryId);
@@ -1972,7 +2011,7 @@
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
       villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
-      woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,
+      woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,
       dormitoryExpansionCost,
       nextDormitoryExpansion,

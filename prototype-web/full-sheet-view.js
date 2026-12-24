@@ -552,7 +552,12 @@ function ficheComparaison(r,mots={}){
 // (game-core/equipment-compare.js, NOMS).
 function ficheBilan(b,mots={},noms={}){
   const sets=b?.sets||[],portee={forme:"portee"},plage={forme:"plage"};
-  const rang=(cle,texte,petit=()=>"")=>({degats:cle==="degats",nom:noms[cle]||cle,valeurs:sets.map(s=>({texte:texte(s),petit:petit(s)}))});
+  const rang=(cle,texte,petit=()=>"",survol=()=>"")=>({degats:cle==="degats",nom:noms[cle]||cle,
+    valeurs:sets.map(s=>({texte:texte(s),petit:petit(s),survol:survol(s)}))});
+  // La pénétration : la principale (la plus forte), avec un astérisque s'il y en a d'autres ; au survol, toutes, nommées
+  // comme la Protection de l'armure (Idan, 2026-12-24 : « Mets le principal avec un astérisque et au survol on voit la
+  // liste des autres dégats »).
+  const pens=s=>s.penetrations||[],pen=p=>p.nom+" "+ficheEquipNombre(p.valeur);
   const ligne=l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:l.base==null||l.cle==="Magie"?null:ficheEquipEcart(l.base,l.valeur)});
   const titres=mots.groupes||{},resistances=(b?.resistances||[]).map(ligne),handicap=(b?.handicap||[]).map(ligne);
   return {titres,embleme:ficheEmbleme({style:"bouclier"}).src,
@@ -560,7 +565,10 @@ function ficheBilan(b,mots={},noms={}){
       degats:ficheEquipValeur(plage,s.degats,mots),nature:s.types.join(" ou ")})),
     lignes_sets:[rang("precision",s=>ficheEquipNombre(s.precision)),rang("puissance",s=>ficheEquipNombre(s.puissance)),
       rang("degats",s=>ficheEquipValeur(plage,s.degats,mots),s=>s.types.join(" ou ")),
-      rang("penetration",s=>s.penetration==null?mots.rien||"–":ficheEquipNombre(s.penetration)),
+      rang("penetration",s=>{
+        if(!pens(s).length) return s.penetration==null?mots.rien||"–":ficheEquipNombre(s.penetration);
+        return pen([...pens(s)].sort((a,b)=>b.valeur-a.valeur)[0])+(pens(s).length>1?"*":"");
+      },()=>"",s=>pens(s).length>1?pens(s).map(pen).join("\n"):""),
       rang("portee",s=>ficheEquipValeur(portee,s.portee,mots))],
     protection:(b?.protection||[]).map(l=>({nom:l.nom,texte:ficheEquipNombre(l.valeur),ecart:null})),
     resistances,handicap,colonnes:[{titre:titres.resistances,lignes:resistances},{titre:titres.handicap,lignes:handicap}]};

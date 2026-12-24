@@ -41,12 +41,13 @@ const objet=(itemType,name,extra={})=>({id:"o"+(++n),itemType,name,tier:2,qualit
 const lignes=r=>r.groupes.flatMap(g=>g.lignes.map(l=>({...l,groupe:g.groupe})));
 const ligne=(r,cle)=>lignes(r).find(l=>l.cle===cle)||null;
 
-// Une armure : protections (Corrosif compris), résistances, handicaps (Esquive, Vitesse, Discrétion, Magie).
+// Une armure : protections, résistances (l'Acide, sa valeur Corrosif, compris ; Idan, 2026-12-24 : « Vers Résistances »),
+// handicaps (Esquive, Vitesse, Discrétion, Magie).
 for(const a of reference.baseArmors.rows){
   const m=nu(),r=comp.comparer(m,[objet("armor",a.nom,{templateId:"armor:"+a.code})]);
   assert.equal(r.slot,"armor");
   for(const [cle,col] of [["protection:tranchant","resistance_tranchant"],["protection:perforant","resistance_perforant"],
-    ["protection:contondant","resistance_contondant"],["protection:corrosif","resistance_corrosif"]])
+    ["protection:contondant","resistance_contondant"],["resistance:acide","resistance_corrosif"]])
     if(Number(a[col])) assert.ok(ligne(r,cle),a.nom+" : "+cle);
   for(const [cle,col] of [["resistance:Résistance au feu","resistance_brulant"],["resistance:Résistance au froid","resistance_glacant"],
     ["resistance:Résistance à la foudre","resistance_foudroyant"]])
@@ -95,7 +96,8 @@ assert.equal(JSON.stringify(m),avant,"rien ne bouge : l'essai se fait sur une co
 assert.equal(r.porte.id,"cuir");
 assert.deepEqual(r.groupes.map(g=>g.groupe).filter(g=>g!=="degats"&&g!=="caracs"),["protection","resistances","handicap"]);
 for(const l of lignes(r)) assert.ok(l.valeurs.some(v=>JSON.stringify(v)!==JSON.stringify(l.porte)),l.nom+" : une ligne qui ne change pas");
-assert.equal(ligne(r,"protection:corrosif").nom,"Corrosif");
+assert.deepEqual([ligne(r,"resistance:acide").nom,ligne(r,"resistance:acide").groupe],["Acide","resistances"]);
+assert.equal(ligne(r,"protection:corrosif"),null);
 assert.equal(ligne(r,"Magie").nom,"Magie");
 // Une arme à deux mains libère la main secondaire ; la sienne, déplacée, ne se duplique pas.
 const bouclier=reference.weapons.rows.find(w=>/Boucliers/.test(String(cards.card(objet("weapon",w.nom)).category)));
@@ -114,12 +116,15 @@ assert.equal(hall.porte.id,"massue");
 assert.ok(ligne(hall,"portee")&&ligne(hall,"counterCharge")&&ligne(hall,"degats"));
 assert.equal(ligne(hall,"counterCharge").porte,null);
 
-// Le bilan : les dégâts de chaque set et leur portée, puis protection (Corrosif compris), résistances, handicap (Magie).
+// Le bilan : les dégâts de chaque set (la pénétration par type, comme la Protection) et leur portée, puis protection
+// (les trois types physiques), résistances (Acide compris), handicap (Magie).
 const b=comp.bilan(m);
 assert.equal(b.sets[0].set,1);
 assert.ok(Array.isArray(b.sets[0].degats)&&b.sets[0].portee.length===2);
-assert.deepEqual(b.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant","Corrosif"]);
-assert.deepEqual(b.resistances.map(l=>l.nom),["Feu","Froid","Foudre"]);
+assert.deepEqual(b.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant"]);
+assert.deepEqual(b.resistances.map(l=>l.nom),["Feu","Froid","Foudre","Acide"]);
+assert.ok(b.sets[0].penetrations.length&&b.sets[0].penetrations.every(p=>["Tranchant","Perforant","Contondant"].includes(p.nom)&&p.valeur>0));
+assert.equal(b.sets[0].penetration,Math.max(...b.sets[0].penetrations.map(p=>p.valeur)));
 assert.deepEqual(b.handicap.map(l=>l.nom),["Vitesse","Esquive","Discrétion","Initiative","Magie"]);
 
 console.log("Comparer l'équipement : armures, accessoires, armes, épingles, bilan — OK");

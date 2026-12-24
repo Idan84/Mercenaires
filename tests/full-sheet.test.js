@@ -1517,7 +1517,23 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.match(tenue,/data-eq-echange/);
   assert.match(peindre("e-bilan",{equipement:vue}),/Massue/);
   assert.deepEqual(vue.bilan.lignes_sets.map(l=>l.nom),["Précision","Puissance","Dégâts","Pénétration","Portée"]);
-  assert.deepEqual(vue.bilan.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant","Corrosif"]);
+  // La pénétration : la principale, nommée comme la Protection ; un astérisque s'il y en a d'autres, toutes au survol
+  // (Idan, 2026-12-24 : « Mets le principal avec un astérisque et au survol on voit la liste des autres dégats »).
+  assert.match(vue.bilan.lignes_sets.find(l=>l.nom==="Pénétration").valeurs[0].texte,/^(Tranchant|Perforant|Contondant) \d+\*?$/);
+  {
+    const b=plain(V.ficheBilan({sets:[{set:1,nom:"Épée à deux mains",types:["tranchant","perforant"],degats:[34,272],penetration:70,
+      penetrations:[{nom:"Tranchant",valeur:70},{nom:"Perforant",valeur:50}],portee:[1,1]},{set:2,nom:"Arbalète",types:["perforant"],
+      degats:[8,80],penetration:65,penetrations:[{nom:"Perforant",valeur:65}],portee:[2,20]}]},{},{penetration:"Pénétration"}));
+    const l=b.lignes_sets.find(x=>x.nom==="Pénétration");
+    assert.deepEqual(l.valeurs.map(v=>[v.texte,v.survol]),[["Tranchant 70*","Tranchant 70\nPerforant 50"],["Perforant 65",""]]);
+  }
+  // Une bulle de la fiche, pas celle du navigateur : elle passe devant le cadre (FICHE_BULLES, « .e-autres »).
+  for(const id of ["e-bilan","e-tiroir"]){
+    assert.ok(data.rendus[id].html.includes('{{#valeurs}}<b data-ajuste{{#survol}} class="pen" tabindex="0"{{/survol}}>{{texte}}{{#survol}}<span class="e-autres">{{survol}}</span>{{/survol}}</b>{{/valeurs}}'),id);
+    assert.match(data.rendus[id].css,/\.pen:hover \.e-autres,\.pen:focus \.e-autres\{display:block\}/,id);
+  }
+  assert.deepEqual(vue.bilan.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant"]);
+  assert.ok(vue.bilan.resistances.some(l=>l.nom==="Acide"));
   assert.deepEqual(vue.bilan.handicap.map(l=>l.nom),["Vitesse","Esquive","Discrétion","Initiative","Magie"]);
   // L'Intendance : ni monture ni manuel ; les filtres présents ; tri par tier.
   const T=()=>plain(ctx.ficheEquipement(m).tiroir);
@@ -1537,7 +1553,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   require("node:vm").runInContext("FICHE.equip.type='armor'",ctx);
   assert.equal(T().compte,4);
   assert.ok(T().caracs.some(c=>c.nom==="Tranchant"));
-  require("node:vm").runInContext("FICHE.equip.carac='Corrosif'",ctx);
+  require("node:vm").runInContext("FICHE.equip.carac='Acide'",ctx);
   assert.ok(T().objets.length>0&&T().objets.length<=4);
   require("node:vm").runInContext("FICHE.equip.carac=''",ctx);
   // Choisir : l'objet face à ce qu'il porte ; épingler trois armures ; une arme recommence la comparaison.

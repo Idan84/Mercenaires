@@ -76,17 +76,19 @@
         pose("degats","degats",NOMS.degats,[arrondi(coup.min),arrondi(coup.max)],{forme:"plage",types:coup.types.map(t=>String(t.type).toLowerCase())});
         pose("degats","penetration",NOMS.penetration,coup.types.length?Math.max(...coup.types.map(t=>arrondi(t.power))):0);
       }
-      // Protection : celle de l'armure portée, qualité comprise ; Corrosif : sa valeur sur la carte (pas encore de dégâts
-      // corrosifs au combat ; Idan, 2026-12-21 : « on ajoutera des ennemis, des sorts et d'autres trucs »).
+      // Protection : celle de l'armure portée, qualité comprise, contre les trois types physiques.
       for(const [type,nom] of PROTECTIONS) pose("protection","protection:"+type,nom,arrondi(engine.effectiveArmorResistance(unite(c),type)));
+      // L'acide (Corrosif) : seule l'armure en protège, en %, comme le feu, le froid et la foudre (gemme d'Acide,
+      // combat-engine.js) ; il passe donc dans les résistances, « Acide » (Idan, 2026-12-24 : « Vers Résistances »).
       const corrosif=carte(engine.armorItem(unite(c)))?.resistances?.find(r=>r.type==="Corrosif");
-      pose("protection","protection:corrosif","Corrosif",corrosif?arrondi(corrosif.value):0);
       // Les effets de l'équipement (base : sans lui) : résistances, handicaps, caractéristiques, écoles de magie.
       for(const [nom,e] of Object.entries(effects.effects(c)||{})){
         const extra={base:arrondi(e?.base)};
         if(RESISTANCES[nom]) pose("resistances","resistance:"+nom,RESISTANCES[nom],arrondi(e?.value),extra);
         else pose(HANDICAP.includes(nom)?"handicap":"caracs",nom,nom,arrondi(e?.value),extra);
       }
+      // L'acide, après le feu, le froid et la foudre.
+      pose("resistances","resistance:acide","Acide",corrosif?arrondi(corrosif.value):0,{base:0});
       // Magie : la gêne aux sorts de l'armure, du bouclier et du casque, moins sa Magie en armure (magic.js).
       if(magic) pose("handicap","Magie","Magie",-arrondi(magic.armorPenalty(unite(c))),{base:0});
       // Affinité (le Slip d'Affinité, en points ; hors combat).
@@ -138,6 +140,9 @@
         const arme=porteDans(c,`weapon_set_${set}_main`);
         return {set,nom:coup.name,precision:arrondi(coup.precision),puissance:arrondi(coup.power),degats:[arrondi(coup.min),arrondi(coup.max)],
           types:coup.types.map(t=>String(t.type).toLowerCase()),penetration:coup.types.length?Math.max(...coup.types.map(t=>arrondi(t.power))):null,
+          // La pénétration par type, dans l'ordre de la Protection (Idan, 2026-12-24 : « Par type ») : on compare type par type.
+          penetrations:PROTECTIONS.map(([type,nom])=>({nom,valeur:arrondi(coup.types.find(t=>String(t.type).toLowerCase()===type)?.power)}))
+            .filter(p=>p.valeur>0),
           portee:maniement(arme).get("portee")?.valeur||[1,1]};
       });
       const m=mesure(c),groupe=g=>[...m.values()].filter(l=>l.groupe===g);

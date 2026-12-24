@@ -7,6 +7,8 @@
 // (game-core/godmode.js), sauvegarde la partie et redessine le jeu : les barres du camp suivent la culture du capitaine.
 // Les flèches passent à la culture précédente ou suivante (les 32, peuple après peuple) et l'appliquent aussitôt.
 // L'aperçu montre la fiche au survol du personnage avec la culture choisie (elle n'est pas encore branchée dans le jeu).
+// Bâtiments (Idan, 2026-12-24) : choisir un bâtiment ou une salle et son niveau ; « Construire » l'y met tout de suite, sans
+// or, bois ni pierre (game-core/godmode.js, buildNow), sauvegarde et redessine.
 const Godmode=(()=>{
   const state={who:null};
   let panel=null;
@@ -53,6 +55,11 @@ const Godmode=(()=>{
         <button type="button" id="godmode-next" title="Culture suivante, appliquée aussitôt">▶</button>
       </div>
       <p id="godmode-status" class="godmode-status" role="status"></p>
+      <p class="godmode-label">Bâtiments : tout de suite et sans rien payer</p>
+      <label>Bâtiment<select id="godmode-building"></select></label>
+      <label>Niveau<select id="godmode-building-level"></select></label>
+      <div class="godmode-actions"><button type="button" id="godmode-build" class="godmode-apply">Construire</button></div>
+      <p id="godmode-build-status" class="godmode-status" role="status"></p>
       <p class="godmode-label">Fiche au survol, avec la culture choisie</p>
       <div id="godmode-preview" class="godmode-preview"></div>`;
     document.body.append(toggle,panel);
@@ -63,6 +70,8 @@ const Godmode=(()=>{
     node("godmode-apply").addEventListener("click",()=>apply(node("godmode-people").value,node("godmode-culture").value));
     node("godmode-prev").addEventListener("click",()=>step(-1));
     node("godmode-next").addEventListener("click",()=>step(1));
+    node("godmode-building").addEventListener("change",()=>fillLevels());
+    node("godmode-build").addEventListener("click",()=>buildBuilding(node("godmode-building").value,node("godmode-building-level").value));
   }
 
   function open(){
@@ -80,7 +89,39 @@ const Godmode=(()=>{
     node("godmode-who").innerHTML=characters().map(m=>`<option value="${html(m.id)}"${m===c?" selected":""}>${html(m.name)}${m===game.captain?" (capitaine)":""} — ${html(m.culture||m.people)}</option>`).join("");
     node("godmode-people").innerHTML=peopleNames().map(p=>`<option${p===c.people?" selected":""}>${html(p)}</option>`).join("");
     fillCultures(c.culture);
+    fillBuildings();
     preview();
+  }
+
+  // Les bâtiments, chacun suivi de ses salles ; le niveau proposé : le suivant.
+  function fillBuildings(){
+    const rules=campaignRules(),select=node("godmode-building"),current=select.value;
+    const codes=rules.campBuildingCodes(),mains=codes.filter(code=>!rules.campBuildingRow(code).requiert);
+    const option=(code,label)=>`<option value="${html(code)}"${code===current?" selected":""}>${html(label)}</option>`;
+    select.innerHTML=mains.map(code=>[option(code,rules.campBuildingRow(code).nom),
+      ...rules.campRoomCodes(code).map(room=>option(room,"— "+rules.campBuildingRow(room).nom))].join("")).join("");
+    fillLevels();
+  }
+  function fillLevels(){
+    const rules=campaignRules(),code=node("godmode-building").value,row=rules.campBuildingRow(code);
+    if(!row) return;
+    const level=rules.buildingLevel(game.campaign,code),max=Number(row.niveaux)||1,next=Math.min(max,level+1);
+    node("godmode-building-level").innerHTML=Array.from({length:max+1},(_,n)=>
+      `<option value="${n}"${n===next?" selected":""}>${n}${n===level?" (actuel)":""}</option>`).join("");
+  }
+  function buildBuilding(code,level){
+    const status=node("godmode-build-status"),rules=campaignRules();
+    try{
+      const changed=MercenairesGodmode.buildNow(game.campaign,code,level,rules);
+      if(typeof saveGame==="function") saveGame();
+      if(typeof renderGame==="function") renderGame();
+      status.className="godmode-status";
+      status.textContent=changed.map(c=>`${rules.campBuildingRow(c.code).nom} : niveau ${c.level}`).join(" · ")+". Partie sauvegardée.";
+    }catch(error){
+      status.className="godmode-status is-error";
+      status.textContent=error.message||String(error);
+    }
+    fillLevels();
   }
   function fillCultures(current){
     const list=culturesForPeople(node("godmode-people").value);

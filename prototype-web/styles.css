@@ -2365,6 +2365,19 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .dorm-cost,.dorm-days{display:inline-flex;align-items:center;gap:5px;font:600 17px/1 var(--police-texte);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .dorm-cost img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(60,40,20,.45))}
 .dorm-cost.is-short{color:var(--bordeaux)}
+/* L'or, le bois et la pierre d'un chantier (Idan, 2026-12-24), d'un bloc ; la case des esclaves au-dessus des chantiers. */
+.dorm-costs{display:inline-flex;align-items:center;gap:10px}
+.build-slaves{display:flex;align-items:center;gap:8px;justify-self:start;font:italic 500 17px/1.2 var(--police-texte,inherit);color:var(--encre-2,inherit);cursor:pointer}
+.build-slaves input{width:18px;height:18px;margin:0;accent-color:#7a1f1c;cursor:pointer}
+.build-tabs .build-slaves{margin-left:auto;color:#d3ac76}
+.canteen-level .build-slaves{flex-basis:100%;justify-content:center}
+/* Au dortoir, le titre seul sur la première ligne ; sa précision, l'or, le bois, la pierre et les jours sur la deuxième. */
+#dormitory-view .dorm-row:has(.dorm-costs){grid-template-rows:auto auto;row-gap:4px}
+#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-icon{grid-row:1/3}
+#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-text{display:contents}
+#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-text b{grid-column:2/-1;grid-row:1;align-self:end}
+#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-text small{grid-column:2;grid-row:2;align-self:start}
+#dormitory-view .dorm-row:has(.dorm-costs) :is(.dorm-costs,.dorm-days){grid-row:2;align-self:start}
 .dorm-days{padding-left:10px;border-left:1px solid rgba(93,68,41,.4)}
 .dorm-chevron{grid-column:3/5;justify-self:end;font:700 30px/1 var(--police-texte);color:var(--encre)}
 .dorm-sheet .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

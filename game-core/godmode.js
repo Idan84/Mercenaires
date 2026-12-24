@@ -37,5 +37,25 @@
     return {before,people,culture,avatarChanged};
   }
 
-  return {changeOrigin,avatarFits};
+  // Construire tout de suite et sans rien payer (Idan, 2026-12-24 : « pour des raisons de designs, dans le godmode, pouvoir
+  // constuire instantannément et sans or chaque batiment ») : le bâtiment passe au niveau choisi (0 le retire), son chantier
+  // est annulé. Pour rester cohérent : une salle au-dessus de son bâtiment le monte avec elle ; un bâtiment qui descend
+  // ramène ses salles à son niveau. rules : les règles de la partie (campBuildingRow, campRoomCodes).
+  function buildNow(state,code,level,rules){
+    const row=rules.campBuildingRow(code);
+    if(!row) throw new Error(`Bâtiment inconnu : ${code}`);
+    const max=Number(row.niveaux)||1,wanted=Math.max(0,Math.min(max,Math.round(Number(level)||0)));
+    const buildings=state.company.camp.buildings||(state.company.camp.buildings={});
+    const set=(key,value)=>{ buildings[key]={...(buildings[key]||{}),level:value,construction:null}; };
+    set(code,wanted);
+    const changed=[{code,level:wanted}];
+    const parent=row.requiert;
+    if(parent&&(Number(buildings[parent]?.level)||0)<wanted){ set(parent,wanted); changed.push({code:parent,level:wanted}); }
+    for(const room of rules.campRoomCodes(code)){
+      if((Number(buildings[room]?.level)||0)>wanted){ set(room,wanted); changed.push({code:room,level:wanted}); }
+    }
+    return changed;
+  }
+
+  return {changeOrigin,avatarFits,buildNow};
 });

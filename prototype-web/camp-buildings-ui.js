@@ -9,6 +9,28 @@ const DORMITORY_ART_DIR="assets/dormitory/";
 
 function campDays(n){ return fmt(n)+" jour"+(n>1?"s":""); }
 
+// Le prix d'un chantier (Idan, 2026-12-24) : l'or, le bois, la pierre et la durée (règles : game-core/campaign.js). La case
+// « Faire venir des esclaves » (or × 1,5, durée ÷ 2) vaut pour les chantiers montrés et lancés ensuite, sur toutes les pages.
+let buildWithSlaves=false;
+function campCost(cost){ return cost&&buildWithSlaves?campaignRules().withSlaves(cost):cost; }
+function campCostText(cost){
+  return [fmt(cost.gold)+" PO",cost.wood?fmt(cost.wood)+" bois":"",cost.stone?fmt(cost.stone)+" pierre":"",campDays(cost.days)].filter(Boolean).join(" · ");
+}
+// Ce qui manque, pour griser le bouton et le dire : {gold, wood, stone, text}.
+function campLack(c,cost){
+  const co=c.company,lack={gold:co.gold<cost.gold,wood:(Number(co.wood)||0)<(Number(cost.wood)||0),stone:(Number(co.stone)||0)<(Number(cost.stone)||0)};
+  lack.text=lack.gold?"pas assez d’or":lack.wood?"pas assez de bois":lack.stone?"pas assez de pierre":"";
+  return lack;
+}
+function slavesToggle(){
+  return `<label class="build-slaves" title="Or du chantier +50 %, durée divisée par 2"><input type="checkbox" data-build-slaves${buildWithSlaves?" checked":""}> Faire venir des esclaves</label>`;
+}
+function chooseBuildSlaves(on){
+  buildWithSlaves=Boolean(on);
+  renderCampBuildings();
+  if(typeof renderCanteen==="function") renderCanteen();
+}
+
 function campWorkText(work,day){
   const left=campDays(work.endDay-day);
   if(work.kind==="lieutenant_quarter") return `Chantier en cours : quartier du lieutenant n° ${fmt(work.number)}, prêt dans ${left}.`;
@@ -50,10 +72,10 @@ function campBuildingAction(c,code,level){
   const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
   if(work) return `<span class="building-work">Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}.</span>`;
   if(!next) return `<span class="building-work">Niveau maximal.</span>`;
-  const short=c.company.gold<next.gold;
-  const why=next.locked?` · ${esc(next.requires.name)} niveau ${fmt(next.level)} requise`:short?" · pas assez d’or":"";
-  return `<div class="building-action"><button type="button" class="primary" data-camp-build="${esc(code)}"${short||next.locked?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
-      <span class="building-cost">${fmt(next.gold)} PO · ${campDays(next.days)}${why}</span></div>`;
+  const cost=campCost(next),lack=campLack(c,cost);
+  const why=next.locked?` · ${esc(next.requires.name)} niveau ${fmt(next.level)} requise`:lack.text?" · "+lack.text:"";
+  return `<div class="building-action"><button type="button" class="primary" data-camp-build="${esc(code)}"${lack.text||next.locked?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
+      <span class="building-cost">${campCostText(cost)}${why}</span></div>`;
 }
 // Entraînement libre (Idan, 2026-11-02) : les élèves du jour dans une salle (entrées de camp.schoolDay).
 // Apprentissage des sorts (Idan, 2026-11-02) : un élève qui apprend un sort prend aussi une place de sa salle ; de même à
@@ -204,7 +226,7 @@ function dormitoryConstructionCard(c){
 function ownedBuildingCard(c,{code,row,level}){
   const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
   const state=work?`Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}.`
-    :next?`Niveau suivant : ${fmt(next.gold)} PO · ${campDays(next.days)}${c.company.gold<next.gold?" · pas assez d’or":""}`
+    :next?`Niveau suivant : ${campCostText(campCost(next))}${campLack(c,campCost(next)).text?" · "+campLack(c,campCost(next)).text:""}`
     :"Niveau maximal.";
   const go=row.lieu?`data-open-tavern-place="${esc(code)}"`:`data-open-building="${esc(code)}"`;
   return `<article class="build-card build-card--owned build-card--${esc(code)}">
@@ -224,7 +246,7 @@ function renderCampBuildings(){
   const toBuild=entries.filter(e=>!e.level),owned=entries.filter(e=>e.level);
   const tab=(key,label,n)=>`<button type="button" role="tab" class="build-tab" data-construction-tab="${key}" aria-selected="${constructionTab===key}">${label} <span>${fmt(n)}</span></button>`;
   const cards=constructionTab==="owned"?[dormitoryConstructionCard(c),...owned.map(e=>ownedBuildingCard(c,e))]:toBuild.map(e=>constructionCard(c,e));
-  box.innerHTML=`<div class="build-tabs" role="tablist">${tab("build","À construire",toBuild.length)}${tab("owned","Mes bâtiments",owned.length+1)}</div>
+  box.innerHTML=`<div class="build-tabs" role="tablist">${tab("build","À construire",toBuild.length)}${tab("owned","Mes bâtiments",owned.length+1)}${slavesToggle()}</div>
     <div class="build-grid" role="tabpanel">${cards.join("")||`<p class="muted">Rien à construire pour l’instant.</p>`}</div>`;
   renderDormitory();
   renderBuildingPage();
@@ -324,8 +346,12 @@ function renderBuildingPage(){
 const DORMITORY_ICON_DIR="assets/dormitory/icones/";
 const DORMITORY_HOURGLASS='<svg class="dorm-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 2.8h13M5.5 21.2h13" stroke-width="2.2"/><path d="M7.4 2.8c0 4.6 3.6 6.1 3.6 9.2s-3.6 4.6-3.6 9.2M16.6 2.8c0 4.6-3.6 6.1-3.6 9.2s3.6 4.6 3.6 9.2"/><path d="M8.6 20.4c.6-2.4 2-3.4 3.4-4.4 1.4 1 2.8 2 3.4 4.4z" fill="currentColor" stroke="none"/></svg>';
 function dormitoryIcon(name){ return `<img class="dorm-icon dorm-icon--${name}" src="${DORMITORY_ICON_DIR}${name}.webp" alt="" aria-hidden="true">`; }
-function dormitoryRow({attr,icon,title,info="",sub,gold=null,days=null,disabled=false,short=false,tip="",chevron=false}){
-  const cost=gold==null?"":`<span class="dorm-cost${short?" is-short":""}"><img src="assets/hud/picto-or.webp" alt="">${fmt(gold)}<span class="sr-only"> PO</span></span><span class="dorm-days">${DORMITORY_HOURGLASS}${fmt(days)}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span></span>`;
+// Le prix : l'or, puis le bois et la pierre (Idan, 2026-12-24), chacun en rouge s'il manque ; short : l'or manque, ou
+// {gold, wood, stone} (campLack).
+function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
+  const lack=short&&typeof short==="object"?short:{gold:Boolean(short)};
+  const chip=(kind,picto,n,label)=>`<span class="dorm-cost${kind?" dorm-cost--"+kind:""}${lack[kind||"gold"]?" is-short":""}"><img src="assets/hud/${picto}.webp" alt="">${fmt(n)}<span class="sr-only"> ${label}</span></span>`;
+  const cost=gold==null?"":`<span class="dorm-costs">${chip("","picto-or",gold,"PO")}${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days">${DORMITORY_HOURGLASS}${fmt(days)}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span></span>`;
   return `<button type="button" class="dorm-row" ${attr}${disabled?" disabled":""}${tip?` title="${esc(tip)}"`:""}>
         <span class="dorm-row-icon">${dormitoryIcon(icon)}</span>
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" title="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
@@ -345,23 +371,25 @@ function renderDormitory(){
   if(quality.image&&typeof document!=="undefined"){
     document.body.style.setProperty("--dormitory-bg",`url("${new URL(DORMITORY_ART_DIR+quality.image,document.baseURI).href}")`);
   }
-  const gold=c.company.gold,expand=rules.nextDormitoryExpansion(c),upgrade=rules.nextDormitoryQuality(c);
-  const quarter=rules.nextLieutenantQuarter(c),locked=Boolean(quarter&&quality.niveau<quarter.quality);
+  const expand=campCost(rules.nextDormitoryExpansion(c)),upgrade=campCost(rules.nextDormitoryQuality(c));
+  const quarter=campCost(rules.nextLieutenantQuarter(c)),locked=Boolean(quarter&&quality.niveau<quarter.quality);
+  const lackOf=cost=>cost?campLack(c,cost):{text:""};
+  const lackExpand=lackOf(expand),lackUpgrade=lackOf(upgrade),lackQuarter=lackOf(quarter);
   const used=Number(rules.dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0,free=Math.max(0,capacity-used);
   // Les mercenaires sans le capitaine, comme la liste à côté (« 16 mercenaires »).
   const fill=capacity>0?Math.min(100,Math.round(used/capacity*1000)/10):0,members=c.company.roster.filter(m=>m.id!==c.company.captainId).length;
   const rows=[
-    dormitoryRow({attr:"data-dorm-expand",icon:"agrandir",title:"Agrandir",sub:`+${fmt(expand.places)} places`,gold:expand.gold,days:expand.days,
-      disabled:Boolean(work)||gold<expand.gold,short:gold<expand.gold}),
+    dormitoryRow({attr:"data-dorm-expand",icon:"agrandir",title:"Agrandir",sub:`+${fmt(expand.places)} places`,gold:expand.gold,wood:expand.wood,stone:expand.stone,days:expand.days,
+      disabled:Boolean(work)||Boolean(lackExpand.text),short:lackExpand}),
     upgrade
-      ?dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:upgrade.name,gold:upgrade.gold,days:upgrade.days,
+      ?dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:upgrade.name,gold:upgrade.gold,wood:upgrade.wood,stone:upgrade.stone,days:upgrade.days,
         info:`Renommée +${fmt(upgrade.renown)}, affinité +${fmt(upgrade.affinity)}${upgrade.fatigue?`, fatigue −${fmt(upgrade.fatigue)} %`:""}`,
-        disabled:Boolean(work)||gold<upgrade.gold,short:gold<upgrade.gold})
+        disabled:Boolean(work)||Boolean(lackUpgrade.text),short:lackUpgrade})
       :dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:"Qualité maximale",disabled:true}),
     quarter
       ?dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:locked?`Dortoir de niveau ${fmt(quarter.quality)} requis`:"Construire",
-        gold:quarter.gold,days:quarter.days,tip:`Quartier du lieutenant n° ${fmt(quarter.number)}`,
-        disabled:Boolean(work)||locked||gold<quarter.gold,short:!locked&&gold<quarter.gold})
+        gold:quarter.gold,wood:quarter.wood,stone:quarter.stone,days:quarter.days,tip:`Quartier du lieutenant n° ${fmt(quarter.number)}`,
+        disabled:Boolean(work)||locked||Boolean(lackQuarter.text),short:locked?false:lackQuarter})
       :dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:"Tous construits",disabled:true}),
     dormitoryRow({attr:'data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"',icon:"mercenaires",title:"Mes mercenaires",
       sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true})
@@ -376,31 +404,36 @@ function renderDormitory(){
     <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}${lieutenantsLink(c)}</p>
     ${work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:""}
     <i class="dorm-rule" aria-hidden="true"></i>
+    ${slavesToggle()}
     <div class="dorm-rows">${rows.join("")}</div>
   </div>`;
 }
 
+// Le prix payé dans le journal : l'or, le bois et la pierre, et les esclaves s'il y en a.
+function campPaid(w){
+  return [fmt(w.gold)+" PO",w.wood?fmt(w.wood)+" bois":"",w.stone?fmt(w.stone)+" pierre":""].filter(Boolean).join(", ")+(w.slaves?", avec des esclaves":"");
+}
 function startCampWork(result){
   if(!result.ok){ tavernLog(result.reason,"bad"); renderCampBuildings(); return; }
   const w=result.construction;
   if(w.kind==="building"){
-    tavernLog(`Construction lancée : ${w.name} (niveau ${fmt(w.level)}), ${fmt(w.gold)} PO, prêt dans ${campDays(w.days)}.`,"gear");
+    tavernLog(`Construction lancée : ${w.name} (niveau ${fmt(w.level)}), ${campPaid(w)}, prêt dans ${campDays(w.days)}.`,"gear");
     saveGame();
     renderGame();
     return;
   }
   tavernLog(w.kind==="lieutenant_quarter"
-    ?`Construction lancée : quartier du lieutenant n° ${fmt(w.number)}, ${fmt(w.gold)} PO, prêt dans ${campDays(w.days)}.`
+    ?`Construction lancée : quartier du lieutenant n° ${fmt(w.number)}, ${campPaid(w)}, prêt dans ${campDays(w.days)}.`
     :w.kind==="dormitory_quality"
-    ?`Amélioration du dortoir lancée : ${w.name} (niveau ${fmt(w.level)}), ${fmt(w.gold)} PO, prêt dans ${campDays(w.days)}.`
-    :`Agrandissement du dortoir lancé : ${fmt(w.gold)} PO, +${fmt(w.places)} places dans ${campDays(w.days)}.`,"gear");
+    ?`Amélioration du dortoir lancée : ${w.name} (niveau ${fmt(w.level)}), ${campPaid(w)}, prêt dans ${campDays(w.days)}.`
+    :`Agrandissement du dortoir lancé : ${campPaid(w)}, +${fmt(w.places)} places dans ${campDays(w.days)}.`,"gear");
   saveGame();
   renderGame();
 }
-function expandDormitory(){ startCampWork(campaignRules().startDormitoryExpansion(game.campaign)); }
-function improveDormitory(){ startCampWork(campaignRules().startDormitoryQuality(game.campaign)); }
-function buildLieutenantQuarter(){ startCampWork(campaignRules().startLieutenantQuarter(game.campaign)); }
-function buildCampBuilding(code){ startCampWork(campaignRules().startBuilding(game.campaign,code)); }
+function expandDormitory(){ startCampWork(campaignRules().startDormitoryExpansion(game.campaign,{slaves:buildWithSlaves})); }
+function improveDormitory(){ startCampWork(campaignRules().startDormitoryQuality(game.campaign,{slaves:buildWithSlaves})); }
+function buildLieutenantQuarter(){ startCampWork(campaignRules().startLieutenantQuarter(game.campaign,{slaves:buildWithSlaves})); }
+function buildCampBuilding(code){ startCampWork(campaignRules().startBuilding(game.campaign,code,{slaves:buildWithSlaves})); }
 function chooseCaptainTraining(code){
   const result=campaignRules().setCaptainTraining(game.campaign,code||null);
   if(!result.ok){ tavernLog(result.reason,"bad"); renderCampBuildings(); return; }
@@ -458,5 +491,7 @@ function initializeCampBuildingsUi(){
   document.addEventListener("change",event=>{
     const select=event.target.closest?.("[data-captain-training]");
     if(select) chooseCaptainTraining(select.value);
+    const slaves=event.target.closest?.("[data-build-slaves]");
+    if(slaves) chooseBuildSlaves(slaves.checked);
   });
 }

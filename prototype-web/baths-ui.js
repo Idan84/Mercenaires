@@ -8,9 +8,9 @@ const bathsUi=(()=>{
     const work=rules.buildingWork(c,"baths_sauna"),next=rules.nextBuildingLevel(c,"baths_sauna");
     if(work) return `<div class="bath-build">Sauna en construction<small>Prêt dans ${campDays(work.endDay-c.day)}</small></div>`;
     if(!next) return "";
-    const short=c.company.gold<next.gold;
-    return `<button type="button" class="bath-build" data-camp-build="baths_sauna"${short||next.locked?" disabled":""}>
-      Construire le sauna<small>${fmt(next.gold)} PO · ${campDays(next.days)}${short?" · pas assez d’or":""}</small>
+    const cost=campCost(next),lack=campLack(c,cost);
+    return `<button type="button" class="bath-build" data-camp-build="baths_sauna"${lack.text||next.locked?" disabled":""}>
+      Construire le sauna<small>${campCostText(cost)}${lack.text?" · "+lack.text:""}</small>
     </button>`;
   }
 

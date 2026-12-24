@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 522,
+  "row_count": 534,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -552,6 +552,102 @@
       "description": "Un quartier par niveau pair de qualité du dortoir : le k-ième demande le niveau N × (k−1), soit 0, 2, 4, 6, 8 et 10 (Idan, 2026-10-25).",
       "formule": "Quartiers du lieutenant",
       "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Chantiers — croissance de l’or",
+      "code": "camp.build.gold_growth",
+      "description": "Chaque niveau d’un bâtiment ou d’une salle coûte ce facteur × l’or du précédent (Idan, 2026-12-24 : « Chaque niveau coûte 60 % de plus que le précédent »).",
+      "formule": "Prix des chantiers",
+      "valeur": 1.6,
+      "version": "V1"
+    },
+    {
+      "nom": "Chantiers — part du bois et de la pierre",
+      "code": "camp.build.material_share",
+      "description": "Bois et pierre d’un chantier, en unités, pour cette part de son prix en or (Idan, 2026-12-24 : 40 %).",
+      "formule": "Prix des chantiers",
+      "valeur": 0.4,
+      "version": "V1"
+    },
+    {
+      "nom": "Chantiers — part du bois au premier niveau",
+      "code": "camp.build.wood_share_first",
+      "description": "Part du bois dans le bois et la pierre du premier niveau (Idan, 2026-12-24 : « au debut plutot du bois »).",
+      "formule": "Prix des chantiers",
+      "valeur": 0.8,
+      "version": "V1"
+    },
+    {
+      "nom": "Chantiers — part du bois au dernier niveau",
+      "code": "camp.build.wood_share_last",
+      "description": "Part du bois au dernier niveau ; entre les deux, elle baisse d’autant à chaque niveau (« quand on monte, plus de pierres »).",
+      "formule": "Prix des chantiers",
+      "valeur": 0.2,
+      "version": "V1"
+    },
+    {
+      "nom": "Chantiers — penchant",
+      "code": "camp.build.lean",
+      "description": "Points de part du bois ajoutés (penchant bois) ou retirés (penchant pierre) selon la logique du bâtiment (Idan, 2026-12-24 : « on differe par la logique »).",
+      "formule": "Prix des chantiers",
+      "valeur": 0.15,
+      "version": "V1"
+    },
+    {
+      "nom": "Chantiers — arrondi",
+      "code": "camp.build.round",
+      "description": "L’or, le bois et la pierre des chantiers sont arrondis à ce nombre.",
+      "formule": "Prix des chantiers",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Chantiers — esclaves : or",
+      "code": "camp.build.slaves_gold_factor",
+      "description": "Faire venir des esclaves multiplie l’or du chantier par ce facteur (Idan, 2026-12-24 : « augmente le prix en or de 50% »).",
+      "formule": "Prix des chantiers",
+      "valeur": 1.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Chantiers — esclaves : durée",
+      "code": "camp.build.slaves_time_divisor",
+      "description": "Faire venir des esclaves divise la durée du chantier par ce nombre, arrondie au-dessus, au moins un jour (Idan, 2026-12-24 : « réduit le temps de construction par 2 »).",
+      "formule": "Prix des chantiers",
+      "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Dortoir — penchant de l’agrandissement",
+      "code": "camp.dormitory.expansion_lean",
+      "description": "Bois et pierre de l’agrandissement : +1 plus de bois (Idan, 2026-12-24).",
+      "formule": "Agrandissement du dortoir",
+      "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Dortoir — agrandissements pour passer à la pierre",
+      "code": "camp.dormitory.expansion_material_steps",
+      "description": "La part du bois de l’agrandissement baisse jusqu’à ce numéro, puis reste celle du dernier niveau.",
+      "formule": "Agrandissement du dortoir",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Dortoir — penchant de la qualité",
+      "code": "camp.dormitory.quality_lean",
+      "description": "Bois et pierre de la qualité du dortoir : 0, équilibré (Idan, 2026-12-24).",
+      "formule": "Qualité du dortoir",
+      "valeur": 0,
+      "version": "V1"
+    },
+    {
+      "nom": "Quartier du lieutenant — penchant",
+      "code": "camp.lieutenant_quarter.lean",
+      "description": "Bois et pierre du quartier du lieutenant : −1 plus de pierre (Idan, 2026-12-24).",
+      "formule": "Quartiers du lieutenant",
+      "valeur": -1,
       "version": "V1"
     },
     {

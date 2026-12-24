@@ -2,7 +2,8 @@
 
 // Bâtiments d'entraînement, première étape (Idan, 2026-11-03 : « Je te laisse coder Ludus / Survie / Fines Lames ») :
 // sur le modèle de l'École de magie, chacun à construire puis 10 niveaux, ses ailes au plus au niveau du bâtiment (même
-// barème : niveau n = 1 000 × n² PO et 4 × n jours). Noms et info-bulles validés par Idan ; colonne entraine : ce qu'ils
+// barème : niveau n = prix_base × 1,6^(n−1) PO et 2 × n jours ; prix_base par famille, Idan, 2026-12-24 : 600
+// l'entraînement, 300 le nécessaire, 1 000 le savoir, une aile la moitié). Noms et info-bulles validés par Idan ; colonne entraine : ce qu'ils
 // travailleront (l'entraînement viendra ensuite, pas encore de places). Le Cercle des Fines Lames : la garde du corps paie
 // mieux, + 5 % par niveau (« On garde juste l'augmentation de la prime, pas la fréquence »). Doc 11 §7.
 const assert=require("node:assert/strict");
@@ -53,15 +54,19 @@ const BUILDINGS={
   // s'entraîner aux armes d'hast. On fait très simple pour l'instant » ; apprise avec le Courage).
   terror_cave:["Caverne de la terreur","Courage",[["Le Hérisson","Armes d’hast"]]]
 };
+// Le prix du niveau 1 par famille (Idan, 2026-12-24) et le penchant bois ou pierre selon la logique du bâtiment.
+const FAMILY={ludus:600,survival_academy:600,blade_circle:600,watchtower:600,terror_cave:600,alchemy_lab:1000,lumber_camp:300,miners_guild:300};
+const LEAN={watchtower:"pierre",miners_guild:"pierre",lumber_camp:"bois"};
 const known=new Set([...reference.characteristics.rows.map(r=>r.nom),...reference.skills.rows.map(r=>r.nom)]);
 for(const [code,[name,trains,wings]] of Object.entries(BUILDINGS)){
   const b=row(code);
-  assert.deepEqual([b.nom,b.entraine,b.niveaux,b.prix_base,b.jours_base,b.requiert,b.places_base,b.places_pas],[name,trains,10,500,4,null,1,2],code);
+  assert.deepEqual([b.nom,b.entraine,b.niveaux,b.prix_base,b.jours_base,b.requiert,b.places_base,b.places_pas],[name,trains,10,FAMILY[code],2,null,1,2],code);
   const rooms=rules.campRoomCodes(code).map(row);
   assert.deepEqual(rooms.map(r=>[r.nom,r.entraine]),wings,code+" : ses ailes");
   for(const r of [b,...rooms]){
     assert.ok(known.has(r.entraine),r.code+" : "+r.entraine+" existe");
-    assert.deepEqual([r.niveaux,r.prix_base,r.jours_base,r.places_base,r.places_pas],[10,500,4,1,2],r.code+" : barème, places comme l'École");
+    assert.deepEqual([r.niveaux,r.prix_base,r.jours_base,r.places_base,r.places_pas,r.penchant],
+      [10,r===b?FAMILY[code]:FAMILY[code]/2,2,1,2,LEAN[code]||""],r.code+" : barème, penchant, places comme l'École");
     assert.ok(r.description.length>20,r.code+" : une info-bulle");
   }
 }
@@ -73,11 +78,11 @@ assert.equal(reference.campBuildings.row_count,rows.length);
 
 // Une aile monte au plus jusqu'au niveau de son bâtiment.
 assert.deepEqual(rules.nextBuildingLevel(state,"ludus_force"),
-  {code:"ludus_force",name:"La Meule",level:1,gold:500,days:4,requires:{code:"ludus",name:"Ludus",level:1},locked:true});
+  {code:"ludus_force",name:"La Meule",level:1,gold:300,wood:100,stone:20,days:2,requires:{code:"ludus",name:"Ludus",level:1},locked:true});
 state.company.gold=100000;
 assert.equal(rules.startBuilding(state,"ludus_force").reason,"La Meule : il faut d’abord Ludus au niveau 1.");
 assert.equal(rules.startBuilding(state,"ludus").ok,true);
-rules.advanceTime(state,4);
+rules.advanceTime(state,2);
 assert.equal(rules.buildingLevel(state,"ludus"),1);
 assert.equal(rules.startBuilding(state,"ludus_force").ok,true);
 assert.equal(rules.buildingPlaces(state,"ludus"),1,"1 place, +1 tous les 2 niveaux");

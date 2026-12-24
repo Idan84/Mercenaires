@@ -2,7 +2,8 @@
 
 // École de magie (Idan, 2026-11-01) : à construire, puis 10 niveaux ; une salle par école de magie, 10 niveaux, au plus
 // au niveau atteint par l'École (le niveau en chantier ne compte pas). Même barème que les autres bâtiments du camp
-// (niveau n = 1 000 × n² PO et 4 × n jours), un chantier par bâtiment et par salle. Pas encore d'effet.
+// (Idan, 2026-12-24 : niveau n = prix_base × 1,6^(n−1) PO, 1 000 pour l'École, le savoir, la moitié pour une salle ; du
+// bois et de la pierre en plus ; 2 × n jours), un chantier par bâtiment et par salle. Pas encore d'effet.
 // Encart dans Ma Compagnie, les salles dedans (prototype-web/camp-buildings-ui.js). Doc 11 §7.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -26,7 +27,7 @@ const state=rules.createCampaign({captain,squad:[2,3].map(id=>generator.createMe
 // Données : l'École, puis une salle par école de magie (les neuf de skills.json).
 const rows=reference.campBuildings.rows;
 const school=rows.find(r=>r.code==="magic_school");
-assert.deepEqual([school.nom,school.niveaux,school.prix_base,school.jours_base,school.requiert],["École de magie",10,500,4,null]);
+assert.deepEqual([school.nom,school.niveaux,school.prix_base,school.jours_base,school.requiert],["École de magie",10,1000,2,null]);
 const rooms=rows.filter(r=>r.requiert==="magic_school"&&r.ecole);
 // Et la Salle du Bâton (Idan, 2026-11-04 : « On va mettre l'entraînement aux bâtons dans l'école de magie »).
 const staff=rows.find(r=>r.code==="magic_room_staff");
@@ -36,27 +37,29 @@ assert.equal(schools.length,9);
 assert.deepEqual(rooms.map(r=>r.ecole).sort(),[...schools].sort(),"une salle par école de magie");
 assert.deepEqual(rooms.map(r=>r.nom),["Salle du Feu","Salle de l’Eau","Salle de la Foudre","Salle de la Vie","Salle de la Nécromancie",
   "Salle de l’Illusion","Salle de l’Invocation","Salle de la Transmutation","Salle de la Télékinésie"]);
-for(const r of rooms) assert.deepEqual([r.niveaux,r.prix_base,r.jours_base,r.soins_par_niveau,r.fatigue_jours_par_niveau,r.mana_par_niveau],[10,500,4,0,0,0],r.nom);
+for(const r of rooms) assert.deepEqual([r.niveaux,r.prix_base,r.jours_base,r.soins_par_niveau,r.fatigue_jours_par_niveau,r.mana_par_niveau],[10,500,2,0,0,0],r.nom);
 for(const r of rows) assert.deepEqual(Object.keys(r),reference.campBuildings.columns.map(c=>c.key),r.code+" : toutes les colonnes");
 assert.equal(reference.campBuildings.row_count,rows.length);
 assert.deepEqual(rules.campRoomCodes("magic_school"),[...rooms.map(r=>r.code),"magic_room_staff"]);
 assert.deepEqual(rules.campRoomCodes("dispensary"),[]);
 
-// Barème de l'École : 1 000 × n² PO et 4 × n jours, jusqu'au niveau 10.
+// Barème de l'École : 1 000 × 1,6^(n−1) PO (arrondi à 10), le bois et la pierre (40 % de l'or, de 80 % à 20 % de bois), et
+// 2 × n jours, jusqu'au niveau 10.
 const at=(code,level)=>{ state.company.camp.buildings={...state.company.camp.buildings,[code]:{level,construction:null}}; };
 const costs=[];
 for(let n=1;n<=10;n++){ at("magic_school",n-1); costs.push(rules.nextBuildingLevel(state,"magic_school")); }
-assert.deepEqual(costs.map(c=>[c.level,c.gold,c.days]),[[1,500,4],[2,2000,8],[3,4500,12],[4,8000,16],[5,12500,20],
-  [6,18000,24],[7,24500,28],[8,32000,32],[9,40500,36],[10,50000,40]]);
+assert.deepEqual(costs.map(c=>[c.level,c.gold,c.wood,c.stone,c.days]),[[1,1000,320,80,2],[2,1600,470,170,4],[3,2560,680,340,6],
+  [4,4100,980,660,8],[5,6550,1400,1220,10],[6,10490,1960,2240,12],[7,16780,2680,4030,14],[8,26840,3580,7160,16],
+  [9,42950,4580,12600,18],[10,68720,5500,21990,20]]);
 assert.equal(costs[0].requires,undefined,"l'École ne dépend de rien");
 at("magic_school",10);
 assert.equal(rules.nextBuildingLevel(state,"magic_school"),null);
 
 // Une salle monte au plus jusqu'au niveau de l'École.
 state.company.camp.buildings={};
-state.company.gold=1e6;
+state.company.gold=1e6;state.company.wood=1e6;state.company.stone=1e6;
 assert.deepEqual(rules.nextBuildingLevel(state,"magic_room_fire"),
-  {code:"magic_room_fire",name:"Salle du Feu",level:1,gold:500,days:4,requires:{code:"magic_school",name:"École de magie",level:1},locked:true});
+  {code:"magic_room_fire",name:"Salle du Feu",level:1,gold:500,wood:160,stone:40,days:2,requires:{code:"magic_school",name:"École de magie",level:1},locked:true});
 assert.deepEqual(rules.startBuilding(state,"magic_room_fire"),{ok:false,reason:"Salle du Feu : il faut d’abord École de magie au niveau 1.",
   cost:rules.nextBuildingLevel(state,"magic_room_fire")});
 assert.equal(state.company.gold,1e6,"rien n'est payé");
@@ -64,29 +67,29 @@ assert.equal(state.company.gold,1e6,"rien n'est payé");
 const day=state.day;
 assert.equal(rules.startBuilding(state,"magic_school").ok,true);
 assert.equal(rules.nextBuildingLevel(state,"magic_room_fire").locked,true);
-rules.advanceTime(state,4);
+rules.advanceTime(state,2);
 assert.equal(rules.buildingLevel(state,"magic_school"),1);
 assert.equal(rules.nextBuildingLevel(state,"magic_room_fire").locked,false);
 // Salles en parallèle de l'École et entre elles ; le chantier ne garde ni requires ni locked.
 const gold=state.company.gold;
 const fire=rules.startBuilding(state,"magic_room_fire");
-assert.deepEqual(fire,{ok:true,construction:{kind:"building",code:"magic_room_fire",name:"Salle du Feu",level:1,gold:500,days:4,startDay:day+4,endDay:day+8}});
+assert.deepEqual(fire,{ok:true,construction:{kind:"building",code:"magic_room_fire",name:"Salle du Feu",level:1,gold:500,wood:160,stone:40,days:2,startDay:day+2,endDay:day+4}});
 assert.equal(rules.startBuilding(state,"magic_room_water").ok,true);
 assert.equal(rules.startBuilding(state,"magic_school").ok,true,"l'École monte en même temps");
-assert.equal(state.company.gold,gold-500-500-2000);
+assert.equal(state.company.gold,gold-500-500-1600);
 assert.deepEqual(rules.startBuilding(state,"magic_room_fire"),{ok:false,reason:"Un chantier est déjà en cours : Salle du Feu."});
 const restored=restoreCampaign(serializeCampaign(state)).state;
-assert.equal(restored.company.camp.buildings.magic_room_fire.construction.endDay,day+8);
-const reports=rules.advanceTime(state,4);
-assert.deepEqual(reports[3].buildings.map(b=>[b.code,b.level]),[["magic_room_fire",1],["magic_room_water",1]]);
+assert.equal(restored.company.camp.buildings.magic_room_fire.construction.endDay,day+4);
+const reports=rules.advanceTime(state,2);
+assert.deepEqual(reports[1].buildings.map(b=>[b.code,b.level]),[["magic_room_fire",1],["magic_room_water",1]]);
 // Salle au niveau de l'École : bloquée jusqu'à ce que l'École monte.
 assert.equal(rules.buildingLevel(state,"magic_school"),1);
 assert.equal(rules.nextBuildingLevel(state,"magic_room_fire").locked,true);
 assert.equal(rules.startBuilding(state,"magic_room_fire").reason,"Salle du Feu : il faut d’abord École de magie au niveau 2.");
-rules.advanceTime(state,4);
+rules.advanceTime(state,2);
 assert.equal(rules.buildingLevel(state,"magic_school"),2);
 assert.deepEqual(rules.nextBuildingLevel(state,"magic_room_fire"),
-  {code:"magic_room_fire",name:"Salle du Feu",level:2,gold:2000,days:8,requires:{code:"magic_school",name:"École de magie",level:2},locked:false});
+  {code:"magic_room_fire",name:"Salle du Feu",level:2,gold:800,wood:230,stone:90,days:4,requires:{code:"magic_school",name:"École de magie",level:2},locked:false});
 at("magic_school",10); at("magic_room_fire",10);
 assert.equal(rules.nextBuildingLevel(state,"magic_room_fire"),null,"niveau 10 au plus");
 // Places (Idan, 2026-11-01) : 1 place, +1 tous les 2 niveaux, pour l'École (salle généraliste) comme pour chaque salle ;
@@ -124,7 +127,7 @@ const company=pages;
 game.campaign.company.gold=10000;
 ui.renderCampBuildings();
 assert.match(company(),/<strong title="Grimoires[^"]*">École de magie<\/strong><span>À construire<\/span>/);
-assert.match(company(),/data-camp-build="magic_school">Construire<\/button>\s*<span class="building-cost">500 PO · 4 jours<\/span>/);
+assert.match(company(),/data-camp-build="magic_school">Construire<\/button>\s*<span class="building-cost">1 000 PO · 320 bois · 80 pierre · 2 jours<\/span>/);
 assert.doesNotMatch(company(),/Salle du Feu/,"pas de salle avant l'École");
 assert.equal((elements["camp-buildings"].innerHTML.match(/<article class="build-card /g)||[]).length,16,"Construction, à construire (le Dortoir s'améliore sur sa page) : dispensaire, bains, École, Ludus, Académie de la survie, Cercle, Tour de guet, Labo d’alchimie, Cabane du bûcheron, Guilde des mineurs, Caverne de la terreur, Palais des plaisirs, Cachot, Grange du dresseur, la Cantine (Idan, 2026-11-26) et la Cave (2026-12-23) : les salles ne sont pas des encarts à part");
 ui.buildCampBuilding("magic_room_fire");
@@ -135,16 +138,16 @@ ui.renderCampBuildings();
 // Construction (Idan, 2026-12-23) : les bâtiments seulement ; ses salles se construisent sur la page de l'École.
 assert.doesNotMatch(elements["camp-buildings"].innerHTML,/Salle de la Foudre|build-card--magic_room/,"pas de salle dans Construction");
 ui.chooseConstructionTab("owned");
-assert.match(elements["camp-buildings"].innerHTML,/<article class="build-card build-card--owned build-card--magic_school">[\s\S]*?<h4>École de magie <small>niveau 2<\/small><\/h4>\s*<p class="build-card-text">Niveau suivant : 4 500 PO · 12 jours<\/p>\s*<div class="building-action"><button type="button" class="primary" data-open-building="magic_school">Y aller<\/button>/,"Mes bâtiments : son niveau suivant, et sa page");
+assert.match(elements["camp-buildings"].innerHTML,/<article class="build-card build-card--owned build-card--magic_school">[\s\S]*?<h4>École de magie <small>niveau 2<\/small><\/h4>\s*<p class="build-card-text">Niveau suivant : 2 560 PO · 680 bois · 340 pierre · 6 jours · pas assez de bois<\/p>\s*<div class="building-action"><button type="button" class="primary" data-open-building="magic_school">Y aller<\/button>/,"Mes bâtiments : son niveau suivant, et sa page");
 assert.doesNotMatch(elements["camp-buildings"].innerHTML,/data-camp-build=/,"on l'améliore sur sa page");
 ui.chooseConstructionTab("build");
 assert.match(company(),/École de magie<\/strong><span>Niveau 2 · <span class="building-places" title="Personne aujourd’hui">0\/2 places<\/span><\/span>/);
 assert.equal((company().match(/class="building-room /g)||[]).length,10,"les neuf salles des écoles et la Salle du Bâton");
-assert.match(company(),/<strong title="Elle monte au plus jusqu’au niveau de l’École de magie\.">Salle du Feu<\/strong><span>Niveau 2 · <span class="building-places" title="Personne aujourd’hui">0\/2 places<\/span><\/span><\/div>\s*<div class="building-action"><button type="button" class="primary" data-camp-build="magic_room_fire" disabled>Améliorer : niveau 3<\/button>\s*<span class="building-cost">4 500 PO · 12 jours · École de magie niveau 3 requise<\/span>/);
+assert.match(company(),/<strong title="Elle monte au plus jusqu’au niveau de l’École de magie\.">Salle du Feu<\/strong><span>Niveau 2 · <span class="building-places" title="Personne aujourd’hui">0\/2 places<\/span><\/span><\/div>\s*<div class="building-action"><button type="button" class="primary" data-camp-build="magic_room_fire" disabled>Améliorer : niveau 3<\/button>\s*<span class="building-cost">1 280 PO · 340 bois · 170 pierre · 6 jours · École de magie niveau 3 requise<\/span>/);
 assert.match(company(),/Salle de l’Eau<\/strong><span>Niveau 1 · <span class="building-places" title="Personne aujourd’hui">0\/1 place<\/span><\/span><\/div>\s*<span class="building-work">Chantier en cours : niveau 2, prêt dans 3 jours\.<\/span>/);
-assert.match(company(),/Salle de la Foudre<\/strong><span>À construire<\/span><\/div>\s*<div class="building-action"><button type="button" class="primary" data-camp-build="magic_room_lightning">Construire<\/button>\s*<span class="building-cost">500 PO · 4 jours<\/span>/);
+assert.match(company(),/Salle de la Foudre<\/strong><span>À construire<\/span><\/div>\s*<div class="building-action"><button type="button" class="primary" data-camp-build="magic_room_lightning">Construire<\/button>\s*<span class="building-cost">500 PO · 160 bois · 40 pierre · 2 jours<\/span>/);
 ui.buildCampBuilding("magic_room_lightning");
-assert.deepEqual(log.at(-1),{message:"Construction lancée : Salle de la Foudre (niveau 1), 500 PO, prêt dans 4 jours.",kind:"gear"});
+assert.deepEqual(log.at(-1),{message:"Construction lancée : Salle de la Foudre (niveau 1), 500 PO, 160 bois, 40 pierre, prêt dans 2 jours.",kind:"gear"});
 ui.logCampBuildings([{kind:"building",code:"magic_room_lightning",name:"Salle de la Foudre",level:1},{kind:"building",code:"magic_school",name:"École de magie",level:3}]);
 assert.deepEqual(log.slice(-2).map(l=>l.message),["Salle de la Foudre : niveau 1 terminé.","École de magie : niveau 3 terminé."]);
 console.log("École de magie : 10 niveaux, 9 salles au plus au niveau de l'École, chantiers, Ma Compagnie — OK");

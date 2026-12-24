@@ -29,7 +29,8 @@ const reference = Object.fromEntries(Object.entries(files).map(([key, file]) => 
 assert.equal(reference.campBuildings.row_count, reference.campBuildings.rows.length);
 const barn = reference.campBuildings.rows.find(r => r.code === "trainer_barn");
 const stablesRow = reference.campBuildings.rows.find(r => r.code === "trainer_stables");
-assert.deepEqual([barn.nom, barn.niveaux, barn.prix_base, barn.jours_base, barn.requiert], ["Grange du dresseur", 10, 500, 4, null]);
+assert.deepEqual([barn.nom, barn.niveaux, barn.prix_base, barn.jours_base, barn.requiert], ["Grange du dresseur", 10, 600, 2, null]);
+assert.equal(barn.penchant, "bois", "plus de bois que de pierre (Idan, 2026-12-24)");
 assert.deepEqual([stablesRow.nom, stablesRow.niveaux, stablesRow.requiert, stablesRow.places_par_niveau], ["Les Écuries", 10, "trainer_barn", 2]);
 assert.ok(reference.campBuildings.rows.every(r => Number.isFinite(r.places_par_niveau)), "la colonne partout");
 assert.equal(reference.mounts.rows.find(r => r.code === "destrier").entretien, 10, "10 PO par jour pour un destrier");

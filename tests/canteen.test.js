@@ -1,7 +1,7 @@
 "use strict";
 
-// La Cantine (Idan, 2026-11-08) : une salle de la Taverne où le tavernier cuisine ; 10 niveaux au prix des autres bâtiments
-// (500 × n² PO) ; chaque jour, 40 × niveau XP dans la caractéristique du plat du jour, pour tous les mercenaires au camp
+// La Cantine (Idan, 2026-11-08) : une salle de la Taverne où le tavernier cuisine ; 10 niveaux, 300 × 1,6^(n−1) PO plus
+// du bois et de la pierre (Idan, 2026-12-24 : le nécessaire) ; chaque jour, 40 × niveau XP dans la caractéristique du plat du jour, pour tous les mercenaires au camp
 // (blessés et fatigués compris), pas pour ceux qui sont partis ; dix plats, un par peuple ; le plat du peuple du capitaine
 // à l'ouverture, puis un nouveau plat par niveau du Labo d'alchimie à partir du niveau 2, gratuit, effet inconnu avant de
 // le goûter. Règles : game-core/canteen.js ; écran : prototype-web/canteen-ui.js.
@@ -43,9 +43,9 @@ for(const d of dishes) assert.ok(stats.has(d.caracteristique),d.caracteristique)
 const k=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
 assert.deepEqual([k("canteen.xp_per_level"),k("canteen.unlock_from_lab_level")],[40,2]);
 
-// La salle : une ligne de camp-buildings.json à la Taverne (lieu taverne), 10 niveaux, 500 × n² PO.
+// La salle : une ligne de camp-buildings.json à la Taverne (lieu taverne), 10 niveaux, 300 × 1,6^(n−1) PO.
 const row=rules.campBuildingRow("canteen");
-assert.deepEqual([row.nom,row.niveaux,row.prix_base,row.lieu,row.requiert],["La Cantine",10,500,"taverne",null]);
+assert.deepEqual([row.nom,row.niveaux,row.prix_base,row.lieu,row.requiert],["La Cantine",10,300,"taverne",null]);
 // La Cave (Idan, 2026-11-10) : l'autre salle de la Taverne.
 assert.ok(reference.campBuildings.rows.filter(r=>!["canteen","cellar"].includes(r.code)).every(r=>r.lieu===null),"les autres sont au camp");
 assert.equal(rules.campBuildingRow("cellar")?.lieu,"taverne");
@@ -54,15 +54,15 @@ const captain=generator.createCaptain({id:1});
 captain.people="Nain";
 const state=rules.createCampaign({captain,squad:[2,3,4].map(id=>generator.createMercenary({id,captain}))});
 state.company.gold=1e6;
-assert.deepEqual(rules.nextBuildingLevel(state,"canteen"),{code:"canteen",name:"La Cantine",level:1,gold:500,days:4});
+assert.deepEqual(rules.nextBuildingLevel(state,"canteen"),{code:"canteen",name:"La Cantine",level:1,gold:300,wood:100,stone:20,days:2});
 assert.equal(canteen.canteenOf(state),null,"pas de Cantine avant sa construction");
 assert.equal(canteen.offer(state),null);
 assert.equal(canteen.morning(state),null);
 assert.equal(rules.startBuilding(state,"canteen").ok,true);
-rules.advanceTime(state,4);
+rules.advanceTime(state,2);
 assert.equal(rules.buildingLevel(state,"canteen"),1);
 assert.deepEqual(state.company.canteen,{dishes:["fromage_lait_de_poule"],current:"fromage_lait_de_poule",offer:null},"le plat du peuple du capitaine, offert");
-for(let n=2;n<=10;n++){ state.company.camp.buildings.canteen={level:n-1,construction:null}; assert.equal(rules.nextBuildingLevel(state,"canteen").gold,500*n*n); }
+for(let n=2;n<=10;n++){ state.company.camp.buildings.canteen={level:n-1,construction:null}; assert.equal(rules.nextBuildingLevel(state,"canteen").gold,Math.round(300*1.6**(n-1)/10)*10); }
 state.company.camp.buildings.canteen={level:1,construction:null};
 
 // Le matin : 40 × niveau XP d'Endurance à tous ceux qui sont au camp, blessés et fatigués compris ; pas aux partis.
@@ -120,9 +120,13 @@ const fmt=v=>String(Math.round(Number(v)||0)).replace(/\B(?=(\d{3})+(?!\d))/g," 
 const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const log=[];
 const game={campaign:null};
-const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction",
+// Le prix d'un chantier et la case des esclaves : ceux de camp-buildings-ui.js.
+const costUi=new Function("fmt","campaignRules",fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+
+  "\nreturn {campCost,campCostText,campLack,slavesToggle};")(fmt,()=>rules);
+const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction","campCost","campCostText","campLack","slavesToggle",
   fs.readFileSync(path.join(ROOT,"prototype-web","canteen-ui.js"),"utf8")+"\nreturn {renderCanteen,chooseCanteenDish,tasteCanteenDish,logCanteen,canteenEffect,canteenBackground,openCanteenChoice,turnCanteenDish,confirmCanteenDish};")(
-  game,$,fmt,esc,()=>rules,(message,kind)=>log.push({message,kind}),()=>{},()=>{},(c,code,level)=>`<button data-camp-build="${code}">${level?"Améliorer":"Construire"}</button>`);
+  game,$,fmt,esc,()=>rules,(message,kind)=>log.push({message,kind}),()=>{},()=>{},(c,code,level)=>`<button data-camp-build="${code}">${level?"Améliorer":"Construire"}</button>`,
+  costUi.campCost,costUi.campCostText,costUi.campLack,costUi.slavesToggle);
 assert.deepEqual(["Force","Endurance","Courage","Intelligence","Dextérité"].map(ui.canteenEffect),
   ["augmente la Force","augmente l’Endurance","augmente le Courage","augmente l’Intelligence","augmente la Dextérité"]);
 // Le fond de l'écran (Idan, 2026-11-26 : « 10 backgrounds à mettre en plein écran (sous la barre de jeu). L'image à mettre
@@ -157,7 +161,7 @@ const [menuPart,levelPart]=screen.split('<section class="canteen-level"');
 assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart),"plus de blabla dans le menu : ni chiffres, ni niveau, ni amélioration, ni liste");
 // Son niveau et son amélioration, au bas du parchemin (Idan, 2026-12-23 : « Ensuite, son niveau et son amélioration
 // passent sur son écran ») : le niveau suivant, son prix et sa durée.
-assert.match(levelPart,/^ aria-label="Niveau de la Cantine"><span class="canteen-level-name">Niveau 2<\/span><button type="button" class="canteen-upgrade" data-camp-build="canteen">Améliorer : niveau 3<\/button>\s*<span class="canteen-level-cost">4 500 PO · 12 jours<\/span><\/section>\s*<\/article>$/);
+assert.match(levelPart,/^ aria-label="Niveau de la Cantine"><span class="canteen-level-name">Niveau 2<\/span><button type="button" class="canteen-upgrade" data-camp-build="canteen">Améliorer : niveau 3<\/button>\s*<span class="canteen-level-cost">770 PO · 210 bois · 100 pierre · 6 jours<\/span><label class="build-slaves"[^>]*><input type="checkbox" data-build-slaves> Faire venir des esclaves<\/label><\/section>\s*<\/article>$/);
 assert.ok(!screen.includes("data-canteen-change"),"un seul plat, rien d'autre au menu : pas de bouton");
 // Le Labo de niveau 2 : le tavernier propose un plat ; le bouton capitaine « Changer le menu » apparaît.
 fresh.company.camp.buildings.alchemy_lab={level:2,construction:null};

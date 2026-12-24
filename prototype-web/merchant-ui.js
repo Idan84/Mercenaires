@@ -48,10 +48,13 @@ function renderMerchantHead(visit,subtitle=null){
 }
 
 // Une case : l'objet (carte au survol), le nombre en pastille, le prix et le bouton.
-function renderMerchantCard({item,count=1,price,action,attr,wanted=false,disabled=false,tip=""}){
+function merchantAmount(price,short){
+  return short?'<span class="merchant-price is-short">'+fmt(price)+'</span>':fmt(price);
+}
+function renderMerchantCard({item,count=1,price,action,attr,wanted=false,short=false,disabled=false,tip=""}){
   return `<li class="merchant-card${wanted?" merchant-card--wanted":""}"${wanted?` title="Ses armes : il en donne un bon prix"`:""}>
     <span class="merchant-tile">${gearTile({id:"merchant",label:item.name},item)}${count>1?`<span class="stock-count">${count}</span>`:""}</span>
-    <b class="merchant-price">${price===null?"—":fmt(price)+" PO"}</b>
+    <b class="merchant-price${short?" is-short":""}">${price===null?"—":fmt(price)+" PO"}</b>
     <button type="button" class="merchant-action primary" ${attr}${disabled?" disabled":""}${tip?` title="${esc(tip)}"`:""}>${action}</button>
   </li>`;
 }
@@ -75,7 +78,7 @@ function renderMerchantBuy(visit){
   return `<ul class="merchant-grid">${rows.map(({item,entry,count})=>{
     const short=entry.price!==null&&gold<entry.price;
     return renderMerchantCard({item,count,price:entry.price,action:"Acheter",attr:`data-merchant-buy="${esc(entry.id)}"`,
-      disabled:entry.price===null||short,tip:short?"Pas assez d’or":""});
+      short,disabled:entry.price===null||short});
   }).join("")}</ul>`;
 }
 
@@ -118,7 +121,7 @@ function renderVillageGoods(visit){
         <p class="village-stock">En réserve <b>${fmt(have)}</b></p>
         <div class="village-trade">
           <label>Lots de ${fmt(q.lot)} <input type="number" min="1" step="1" value="1" data-village-lots="${res}"></label>
-          <button type="button" class="primary" data-village-buy="${res}"${gold<q.buy?` disabled title="Pas assez d’or"`:""}>Acheter · ${fmt(q.buy)} PO</button>
+          <button type="button" class="primary" data-village-buy="${res}"${gold<q.buy?" disabled":""}>Acheter · ${merchantAmount(q.buy,gold<q.buy)} PO</button>
           <button type="button" class="primary" data-village-sell="${res}"${have<q.lot?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>Vendre · ${fmt(q.sell)} PO</button>
         </div>
         ${q.opinion.text?`<blockquote class="village-opinion">« ${esc(q.opinion.text)} »</blockquote>`:""}
@@ -176,7 +179,7 @@ function openMerchantTalk(){
   $("merchant-talk-item").innerHTML=`<span class="merchant-tile">${gearTile({id:"merchant",label:special.item.name},special.item)}</span>
     <span class="merchant-talk-what"><b>${esc(itemPublicName(special.item))}</b><small>${esc(typeof itemBaseName==="function"?itemBaseName(special.item):special.item.name)}</small></span>`;
   // Le premier choix prend le focus (sinon la case de l'objet le prendrait et sa carte couvrirait la réplique).
-  $("merchant-talk-options").innerHTML=`<li><button type="button" data-merchant-special${short?` disabled title="Pas assez d’or"`:" autofocus"}>Je prends (${fmt(special.price)} PO)</button></li>
+  $("merchant-talk-options").innerHTML=`<li><button type="button" data-merchant-special${short?" disabled":" autofocus"}>Je prends (${merchantAmount(special.price,short)} PO)</button></li>
     <li><button type="button" data-merchant-talk-close${short?" autofocus":""}>Pas aujourd’hui</button></li>`;
   const dialog=$("merchant-talk-dialog");
   if(!dialog.open) dialog.showModal();

@@ -69,10 +69,10 @@ function renderCanteen(){
 function canteenLevelHtml(c,level){
   const rules=campaignRules(),code=canteenRulesOf().HALL,work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
   // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée (camp-buildings-ui.js).
-  const days=n=>fmt(n)+" jour"+(n>1?"s":""),cost=next?campCost(next):null,lack=cost?campLack(c,cost):{text:""};
+  const days=n=>fmt(n)+" jour"+(n>1?"s":""),cost=next?campCost(next):null,lack=cost?campLack(c,cost):{any:false};
   const body=work?`<span class="canteen-level-work">Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${days(work.endDay-c.day)}.</span>`
-    :next?`<button type="button" class="canteen-upgrade" data-camp-build="${esc(code)}"${lack.text?` disabled title="${esc(lack.text.charAt(0).toUpperCase()+lack.text.slice(1))}"`:""}>Améliorer : niveau ${fmt(next.level)}</button>
-      <span class="canteen-level-cost">${campCostText(cost)}</span>${slavesToggle()}`
+    :next?`<button type="button" class="canteen-upgrade" data-camp-build="${esc(code)}"${lack.any?" disabled":""}>Améliorer : niveau ${fmt(next.level)}</button>
+      <span class="canteen-level-cost">${campCostHtml(cost,lack)}</span>${slavesToggle()}`
     :`<span class="canteen-level-work">Niveau maximal.</span>`;
   return `<section class="canteen-level" aria-label="Niveau de la Cantine"><span class="canteen-level-name">Niveau ${fmt(level)}</span>${body}</section>`;
 }

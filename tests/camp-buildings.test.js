@@ -310,6 +310,10 @@ game.campaign.company.gold=10000;game.campaign.company.wood=5000;game.campaign.c
 ui.renderCampBuildings();
 assert.match(dormitory(),/Quartiers du lieutenant : 1<button type="button" class="dorm-link" data-lieutenants-open>Mes lieutenants<\/button><\/p>/,"le petit lien (Idan, 2026-12-23)");
 assert.match(dormitory(),row('data-dorm-quarter disabled title="Quartier du lieutenant n° 2"','<small>Dortoir de niveau 2 requis</small>[\\s\\S]*?<span class="dorm-cost">[^]*?4 000<'));
+game.campaign.company.wood=0;
+ui.renderDormitory();
+assert.match(dormitory(),/Dortoir de niveau 2 requis[^]*?dorm-cost--wood is-short/);
+game.campaign.company.wood=5000;
 game.campaign.company.camp.dormitoryQuality=2;
 ui.renderDormitory();
 assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 2"','<small>Construire</small>[\\s\\S]*?'+costs("4 000",10,850,750)));

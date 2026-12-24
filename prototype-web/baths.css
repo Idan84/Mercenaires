@@ -36,7 +36,7 @@
 .bath-hit:is(:hover,:focus-visible) span {opacity:1}
 .bath-build {left:81.6%;top:44%;text-align:center}
 .bath-build small {display:block;font-size:23px}
-.bath-build:disabled {filter:grayscale(.7);cursor:default}
+.bath-build:disabled {color:#c6b79f;border-color:#967951;cursor:default}
 .bath-build:enabled:hover {filter:brightness(1.2)}
 .bath-interior {object-fit:cover;opacity:0;pointer-events:none}
 .is-inside .bath-interior {opacity:1}

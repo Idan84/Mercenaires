@@ -103,24 +103,21 @@ const magicSchoolUi=(()=>{
   }
   function projects(c){
     const rules=campaignRules(),codes=vacancies(c,rules);
-    const missing=new Set();
     const lines=codes.map(code=>{
       const row=rules.campBuildingRow(code),work=rules.buildingWork(c,code);
       const head=schoolIcon(row,"school-mark")+'<div><strong>'+esc(row.nom)+'</strong>';
       if(work)return '<article class="plan working">'+head+'<div class="price">'+DORMITORY_HOURGLASS+' Fin des travaux au jour '+work.endDay+'</div></div><em>En chantier</em></article>';
       const cost=campCost(rules.nextBuildingLevel(c,code)),lack=campLack(c,cost);
       const chip=(key,name,label)=>{
-        if(lack[key])missing.add(label);
         return '<span class="dorm-cost'+(lack[key]?' is-short':'')+'" title="'+label+'"><img src="assets/hud/picto-'+name+'.webp" alt="'+label+'">'+fmt(cost[key])+'</span>';
       };
       return '<article class="plan">'+head+'<div class="price">'+chip("gold","or","Or")+chip("wood","bois","Bois")+chip("stone","pierre","Pierre")+
-        '<span class="dorm-days">'+DORMITORY_HOURGLASS+cost.days+' j</span></div></div><button type="button" class="cap-btn" data-camp-build="'+code+'" aria-label="Construire · '+esc(row.nom)+'"'+(lack.text||cost.locked?' disabled':'')+'>Construire</button></article>';
+        '<span class="dorm-days">'+DORMITORY_HOURGLASS+cost.days+' j</span></div></div><button type="button" class="cap-btn" data-camp-build="'+code+'" aria-label="Construire · '+esc(row.nom)+'"'+(lack.any||cost.locked?' disabled':'')+'>Construire</button></article>';
     });
-    const status=missing.size?'Ressources insuffisantes · '+Array.from(missing).join(' et '):'';
     return '<div class="plans-veil" data-school="" aria-hidden="true"></div><section class="dorm-sheet plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">'+
       '<button class="plain-close" type="button" data-school="" aria-label="Fermer">×</button><header><h2 id="plans-title">Construction des salles</h2></header>'+
       '<div class="plans-grid">'+lines.join("")+'</div><footer>'+ (codes.some(code=>!rules.buildingWork(c,code))?slavesToggle()+'<em>Coût en or +50 % · Durée divisée par deux</em>':'Tous les chantiers sont en cours.')+
-      '</footer><div class="shortfall" role="status">'+status+'</div></section>';
+      '</footer></section>';
   }
   function offer(c,rules,code,n){
     const next=rules.nextBuildingLevel(c,code);

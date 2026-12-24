@@ -2364,7 +2364,9 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .dorm-info{display:inline-grid;place-items:center;width:17px;height:17px;border:1.5px solid var(--encre-2);border-radius:50%;font:italic 700 12px/1 Georgia,serif;color:var(--encre-2);cursor:help}
 .dorm-cost,.dorm-days{display:inline-flex;align-items:center;gap:5px;font:600 17px/1 var(--police-texte);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .dorm-cost img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(60,40,20,.45))}
-.dorm-cost.is-short{color:var(--bordeaux)}
+/* Un prix insuffisant reste lisible sur le cuir comme sur le parchemin. */
+.camp-amount.is-short,.merchant-price.is-short{color:#ff9284;font-weight:700}
+.dorm-cost.is-short,.magic-sheet .camp-amount.is-short,.canteen-level .camp-amount.is-short{color:var(--bordeaux)}
 /* L'or, le bois et la pierre d'un chantier (Idan, 2026-12-24), d'un bloc ; la case des esclaves au-dessus des chantiers. */
 .dorm-costs{display:inline-flex;align-items:center;gap:10px}
 .build-slaves{position:relative;display:flex;align-items:center;gap:10px;justify-self:start;font:600 18px/1.2 var(--police-texte,inherit);color:var(--encre,inherit);cursor:pointer;user-select:none}

@@ -9,8 +9,8 @@ const bathsUi=(()=>{
     if(work) return `<div class="bath-build">Sauna en construction<small>Prêt dans ${campDays(work.endDay-c.day)}</small></div>`;
     if(!next) return "";
     const cost=campCost(next),lack=campLack(c,cost);
-    return `<button type="button" class="bath-build" data-camp-build="baths_sauna"${lack.text||next.locked?" disabled":""}>
-      Construire le sauna<small>${campCostText(cost)}${lack.text?" · "+lack.text:""}</small>
+    return `<button type="button" class="bath-build" data-camp-build="baths_sauna"${lack.any||next.locked?" disabled":""}>
+      Construire le sauna<small>${campCostHtml(cost,lack)}</small>
     </button>`;
   }
 

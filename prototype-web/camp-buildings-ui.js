@@ -13,13 +13,14 @@ function campDays(n){ return fmt(n)+" jour"+(n>1?"s":""); }
 // « Faire venir des esclaves » (or × 1,5, durée ÷ 2) vaut pour les chantiers montrés et lancés ensuite, sur toutes les pages.
 let buildWithSlaves=false;
 function campCost(cost){ return cost&&buildWithSlaves?campaignRules().withSlaves(cost):cost; }
-function campCostText(cost){
-  return [fmt(cost.gold)+" PO",cost.wood?fmt(cost.wood)+" bois":"",cost.stone?fmt(cost.stone)+" pierre":"",campDays(cost.days)].filter(Boolean).join(" · ");
+function campCostHtml(cost,lack){
+  const amount=key=>lack[key]?'<span class="camp-amount is-short">'+fmt(cost[key])+'</span>':fmt(cost[key]);
+  return [amount("gold")+" PO",cost.wood?amount("wood")+" bois":"",cost.stone?amount("stone")+" pierre":"",campDays(cost.days)].filter(Boolean).join(" · ");
 }
-// Ce qui manque, pour griser le bouton et le dire : {gold, wood, stone, text}.
+// Les coûts manquants restent signalés même si le niveau requis bloque déjà l’action.
 function campLack(c,cost){
   const co=c.company,lack={gold:co.gold<cost.gold,wood:(Number(co.wood)||0)<(Number(cost.wood)||0),stone:(Number(co.stone)||0)<(Number(cost.stone)||0)};
-  lack.text=lack.gold?"pas assez d’or":lack.wood?"pas assez de bois":lack.stone?"pas assez de pierre":"";
+  lack.any=lack.gold||lack.wood||lack.stone;
   return lack;
 }
 // La case : celle du kit doré d'Idan (kit/icones/case-vide et case-cochee), la vraie case cachée dessous (Idan, 2026-12-24 :
@@ -75,9 +76,9 @@ function campBuildingAction(c,code,level,buttonClass="primary"){
   if(work) return `<span class="building-work">Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}.</span>`;
   if(!next) return `<span class="building-work">Niveau maximal.</span>`;
   const cost=campCost(next),lack=campLack(c,cost);
-  const why=next.locked?` · ${esc(next.requires.name)} niveau ${fmt(next.level)} requise`:lack.text?" · "+lack.text:"";
-  return `<div class="building-action"><button type="button" class="${buttonClass}" data-camp-build="${esc(code)}"${lack.text||next.locked?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
-      <span class="building-cost">${campCostText(cost)}${why}</span></div>`;
+  const why=next.locked?` · ${esc(next.requires.name)} niveau ${fmt(next.level)} requise`:"";
+  return `<div class="building-action"><button type="button" class="${buttonClass}" data-camp-build="${esc(code)}"${lack.any||next.locked?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
+      <span class="building-cost">${campCostHtml(cost,lack)}${why}</span></div>`;
 }
 // Entraînement libre (Idan, 2026-11-02) : les élèves du jour dans une salle (entrées de camp.schoolDay).
 // Apprentissage des sorts (Idan, 2026-11-02) : un élève qui apprend un sort prend aussi une place de sa salle ; de même à
@@ -282,15 +283,16 @@ function dormitoryConstructionCard(c){
 // Cantine et la Cave : leur salle de la Taverne).
 function ownedBuildingCard(c,{code,row,level}){
   const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
+  const cost=next&&campCost(next);
   const state=work?`Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}.`
-    :next?`Niveau suivant : ${campCostText(campCost(next))}${campLack(c,campCost(next)).text?" · "+campLack(c,campCost(next)).text:""}`
+    :next?`Niveau suivant : ${campCostHtml(cost,campLack(c,cost))}`
     :"Niveau maximal.";
   const go=row.lieu?`data-open-tavern-place="${esc(code)}"`:`data-open-building="${esc(code)}"`;
   return `<article class="build-card build-card--owned build-card--${esc(code)}">
       <div class="build-card-art" style="background-image:url('${esc(buildingArt(code,row))}')" aria-hidden="true"></div>
       <div class="build-card-body">
         <h4>${esc(row.nom)} <small>niveau ${fmt(level)}</small></h4>
-        <p class="build-card-text">${esc(state)}</p>
+        <p class="build-card-text">${state}</p>
         <div class="building-action"><button type="button" class="primary" ${go}>Y aller</button></div>
       </div>
     </article>`;
@@ -434,23 +436,23 @@ function renderDormitory(){
   }
   const expand=campCost(rules.nextDormitoryExpansion(c)),upgrade=campCost(rules.nextDormitoryQuality(c));
   const quarter=campCost(rules.nextLieutenantQuarter(c)),locked=Boolean(quarter&&quality.niveau<quarter.quality);
-  const lackOf=cost=>cost?campLack(c,cost):{text:""};
+  const lackOf=cost=>cost?campLack(c,cost):{any:false};
   const lackExpand=lackOf(expand),lackUpgrade=lackOf(upgrade),lackQuarter=lackOf(quarter);
   const used=Number(rules.dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0,free=Math.max(0,capacity-used);
   // Les mercenaires sans le capitaine, comme la liste à côté (« 16 mercenaires »).
   const fill=capacity>0?Math.min(100,Math.round(used/capacity*1000)/10):0,members=c.company.roster.filter(m=>m.id!==c.company.captainId).length;
   const rows=[
     dormitoryRow({attr:"data-dorm-expand",icon:"agrandir",title:"Agrandir",sub:`+${fmt(expand.places)} places`,gold:expand.gold,wood:expand.wood,stone:expand.stone,days:expand.days,
-      disabled:Boolean(work)||Boolean(lackExpand.text),short:lackExpand}),
+      disabled:Boolean(work)||lackExpand.any,short:lackExpand}),
     upgrade
       ?dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:upgrade.name,gold:upgrade.gold,wood:upgrade.wood,stone:upgrade.stone,days:upgrade.days,
         info:`Renommée +${fmt(upgrade.renown)}, affinité +${fmt(upgrade.affinity)}${upgrade.fatigue?`, fatigue −${fmt(upgrade.fatigue)} %`:""}`,
-        disabled:Boolean(work)||Boolean(lackUpgrade.text),short:lackUpgrade})
+        disabled:Boolean(work)||lackUpgrade.any,short:lackUpgrade})
       :dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:"Qualité maximale",disabled:true}),
     quarter
       ?dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:locked?`Dortoir de niveau ${fmt(quarter.quality)} requis`:"Construire",
         gold:quarter.gold,wood:quarter.wood,stone:quarter.stone,days:quarter.days,tip:`Quartier du lieutenant n° ${fmt(quarter.number)}`,
-        disabled:Boolean(work)||locked||Boolean(lackQuarter.text),short:locked?false:lackQuarter})
+        disabled:Boolean(work)||locked||lackQuarter.any,short:lackQuarter})
       :dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:"Tous construits",disabled:true}),
     dormitoryRow({attr:'data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"',icon:"mercenaires",title:"Mes mercenaires",
       sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true})

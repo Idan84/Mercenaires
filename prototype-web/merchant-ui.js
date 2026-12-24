@@ -120,7 +120,7 @@ function renderVillageGoods(visit){
           <span class="village-course"><b>${villageUnit(q.price)}</b> PO l’unité</span>${change}</header>
         <p class="village-stock">En réserve <b>${fmt(have)}</b></p>
         <div class="village-trade">
-          <label>Lots de ${fmt(q.lot)} <input type="number" min="1" step="1" value="1" data-village-lots="${res}"></label>
+          ${campQuantity("Lots de "+fmt(q.lot),{id:"village-lots-"+res,min:1,value:1,resource:res})}
           <button type="button" class="primary" data-village-buy="${res}"${gold<q.buy?" disabled":""}>Acheter · ${merchantAmount(q.buy,gold<q.buy)} PO</button>
           <button type="button" class="primary" data-village-sell="${res}"${have<q.lot?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>Vendre · ${fmt(q.sell)} PO</button>
         </div>

@@ -70,7 +70,7 @@ function renderCellar(){
     ?`<p class="cellar-result">${esc(duelFill(copy.bet_placed,{mise:fmt(bet.stake),nom:on?.name||"",cote:cellarOddsText(bet.odds)}))}</p>
       <div class="cellar-bet"><button type="button" class="primary" data-cellar-watch>${esc(copy.watch_go||"Que la bagarre commence !")}</button></div>`
     :`<div class="cellar-bet">
-        <label>${esc(copy.stake||"")} <input type="number" min="0" max="${gold}" step="1" value="0" data-cellar-stake></label>
+        ${campQuantity(copy.stake||"Mise",{id:"cellar-stake",max:gold,value:0})}
         <button type="button" class="primary" data-cellar-bet="${esc(String(a.id))}">${esc(duelFill(copy.bet_on,{nom:a.name}))}</button>
         <button type="button" class="primary" data-cellar-bet="${esc(String(b.id))}">${esc(duelFill(copy.bet_on,{nom:b.name}))}</button>
         <button type="button" class="secondary" data-cellar-watch>${esc(copy.watch||"")}</button>

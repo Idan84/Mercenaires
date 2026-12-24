@@ -957,6 +957,13 @@ function ficheBaseCss(){
 --police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;${img};--img-parchemin:url("assets/creation/parchemin.webp");
 font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 .carte *,.carte *::before,.carte *::after{box-sizing:border-box}
+/* Fiche Magie uniquement. Pointes du dortoir, remplissage bleu du mana.
+   Une pointe proportionnelle évite de croiser les bords aux faibles valeurs. */
+.carte .barre--mana,.carte .barre--mana i{
+  --pointe:min(9px,50%);clip-path:polygon(var(--pointe) 0,calc(100% - var(--pointe)) 0,100% 50%,calc(100% - var(--pointe)) 100%,var(--pointe) 100%,0 50%)}
+.carte .barre--mana{position:relative;border:0;border-radius:0;padding:2px;background:linear-gradient(#b58a45,#7a5c3c 55%,#a9814f)}
+.carte .barre--mana::before{content:"";position:absolute;inset:2px;clip-path:inherit;background:#1a1109}
+.carte .barre--mana i{position:relative;max-width:100%}
 .onglet,.bouton:not(.bouton--off){cursor:pointer}
 .rename-input{width:100%;font:700 80px/1.05 var(--police-texte);color:#2c1b10;background:#eadcbc;border:3px solid #a9814f;border-radius:10px;padding:2px 20px;text-align:center}
 .raccourci{white-space:nowrap;overflow:hidden}.raccourci>.court,.raccourci.court>.long{display:none}.raccourci.court>.court{display:inline}

@@ -101,7 +101,7 @@
 .qm-rate label{font:700 22px var(--qm-title)}
 .qm-rate output{display:block;font-size:80px;margin:13px auto 0}
 .qm-slider{display:flex;align-items:center;gap:20px}
-.qm-slider button{width:53px;height:54px;padding:0;background:url("assets/creation/rond-brun.webp") center/contain no-repeat;border:0;font:700 32px var(--qm-body);color:#ffdc95}
+.qm-slider button{width:53px;height:54px;padding:0;background:url("assets/creation/rond-brun.webp") center/contain no-repeat;border:0;font:700 32px var(--qm-body,"EB Garamond",Georgia,serif);color:#ffdc95}
 .qm-slider input{appearance:none;-webkit-appearance:none;flex:1;height:18px;border-radius:12px;box-shadow:inset 1px 3px 4px #391a0b99,0 1px 3px #53280c77;border:2px solid #875325;background:linear-gradient(90deg,#d9a753 var(--paid),#eed7a7 var(--paid));cursor:pointer}
 .qm-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:44px;background:url("assets/kit/boutons/rond-rouge.webp") center/contain no-repeat}
 .qm-slider input::-moz-range-thumb{width:42px;height:44px;border:0;background:url("assets/kit/boutons/rond-rouge.webp") center/contain no-repeat}

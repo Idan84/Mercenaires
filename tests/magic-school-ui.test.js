@@ -248,7 +248,8 @@ for(const [room,name,spellName] of [
   ["magic_room_fire","Feu","Trait de feu"],
   ["magic_room_lightning","Foudre","Éclair"],
   ["magic_room_summoning","Invocation","Corbeau"],
-  ["magic_room_necromancy","Necromancie","Squelette"]
+  ["magic_room_necromancy","Necromancie","Squelette"],
+  ["magic_room_transmutation","Transmutation","Pétrification"]
 ]){
   game.campaign.company.gold=500;
   rules.trainingRooms=()=>[{code:room,building:school,label:rules.campBuildingRow(room).nom}];

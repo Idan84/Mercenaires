@@ -6,7 +6,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
-const js = fs.readFileSync(path.join(root, "prototype-web/merchant-ui.js"), "utf8");
+const js = fs.readFileSync(path.join(root, "prototype-web/quantity-ui.js"), "utf8")+"\n"+
+  fs.readFileSync(path.join(root, "prototype-web/merchant-ui.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
 const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const nodes = {};

@@ -114,7 +114,7 @@ const magicSchoolUi=(()=>{
       if(work)return '<article class="plan working">'+head+'<div class="price">'+DORMITORY_HOURGLASS+' Fin des travaux au jour '+work.endDay+'</div></div><em>En chantier</em></article>';
       const cost=campCost(rules.nextBuildingLevel(c,code)),lack=campLack(c,cost);
       const chip=(key,name,label)=>{
-        return '<span class="dorm-cost'+(lack[key]?' is-short':'')+'" title="'+label+'"><img src="assets/hud/picto-'+name+'.webp" alt="'+label+'">'+fmt(cost[key])+'</span>';
+        return '<span class="dorm-cost'+(lack[key]?' is-short':'')+'"><img src="assets/hud/picto-'+name+'.webp" alt="'+label+'">'+fmt(cost[key])+'</span>';
       };
       return '<article class="plan">'+head+'<div class="price">'+chip("gold","or","Or")+chip("wood","bois","Bois")+chip("stone","pierre","Pierre")+
         '<span class="dorm-days">'+DORMITORY_HOURGLASS+cost.days+' j</span></div></div><button type="button" class="cap-btn" data-camp-build="'+code+'" aria-label="Construire · '+esc(row.nom)+'"'+(lack.any||cost.locked?' disabled':'')+'>Construire</button></article>';
@@ -126,7 +126,9 @@ const magicSchoolUi=(()=>{
   }
   function offer(c,rules,code,n){
     const next=rules.nextBuildingLevel(c,code);
-    return `<div class="magic-offer">${next&&!rules.buildingWork(c,code)?slavesToggle():""}${campBuildingAction(c,code,n,"cap-btn",interiors.has(code))}</div>`;
+    // Le coût ne se coupe ni entre « 16 » et « jours », ni devant un « · » (parchemin étroit en 1366 × 768).
+    const action=campBuildingAction(c,code,n,"cap-btn",interiors.has(code)).replace(/(\d) (jours?\b)/g,"$1\u00a0$2").replace(/ · /g,"\u00a0· ");
+    return `<div class="magic-offer">${next&&!rules.buildingWork(c,code)?slavesToggle():""}${action}</div>`;
   }
   function sheet(c,rules,level){
     const code=selected==="studies"?studyRoom:selected.startsWith("magic_room_")?selected:school;

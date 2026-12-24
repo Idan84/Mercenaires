@@ -251,7 +251,7 @@ const chip=(kind,picto,n,label)=>`<span class="dorm-cost dorm-cost--${kind}"><im
 const costs=(gold,days,wood=0,stone=0)=>`<img src="assets/hud/picto-or.webp" alt="">${gold}<span class="sr-only"> PO</span></span>${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days"><svg[^]*?</svg>${days}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span>`;
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b><small>\\+5 places</small>[\\s\\S]*?'+costs(100,2,40)));
 // La case des esclaves, au-dessus des chantiers.
-assert.match(dormitory(),/<i class="dorm-rule" aria-hidden="true"><\/i>\s*<label class="build-slaves" title="Or du chantier \+50 %, durée divisée par 2"><input type="checkbox" data-build-slaves><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label>\s*<div class="dorm-rows">/);
+assert.match(dormitory(),/<i class="dorm-rule" aria-hidden="true"><\/i>\s*<label class="build-slaves" data-bulle="Or du chantier \+50 %, durée divisée par 2"><input type="checkbox" data-build-slaves><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label>\s*<div class="dorm-rows">/);
 // La case du kit doré d'Idan (Idan, 2026-12-24 : « un peu plus joli »), vide ou cochée ; la vraie case cachée dessous.
 {
   const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");

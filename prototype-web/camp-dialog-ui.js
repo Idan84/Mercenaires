@@ -47,7 +47,9 @@ function renderCampConversation(dialog){
     }
     const you=line.classList.contains("talk-say--you");
     const person=you?talkCaptain():{name:body.querySelector("b").textContent||name};
-    line.innerHTML=talkMini(person);
+    // Sans portrait (l'usurier) : pas de carré à initiale, la réplique prend la place (Idan : « mieux vaut ne rien mettre »).
+    line.classList.toggle("talk-say--sans-portrait",!you&&!portrait);
+    line.innerHTML=you||portrait?talkMini(person):"";
     if(!you&&portrait){
       const img=document.createElement("img");
       img.alt="";

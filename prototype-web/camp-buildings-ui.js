@@ -25,8 +25,9 @@ function campLack(c,cost){
 }
 // La case : celle du kit doré d'Idan (kit/icones/case-vide et case-cochee), la vraie case cachée dessous (Idan, 2026-12-24 :
 // « Tu peux faire un peu plus joli pour le bouton faire venir des esclaves ? »).
+// Son explication dans la bulle du jeu, pas l'infobulle du navigateur (Idan, 2026-12-20).
 function slavesToggle(){
-  return `<label class="build-slaves" title="Or du chantier +50 %, durée divisée par 2"><input type="checkbox" data-build-slaves${buildWithSlaves?" checked":""}><i class="build-slaves-box" aria-hidden="true"></i><span>Faire venir des esclaves</span></label>`;
+  return `<label class="build-slaves" data-bulle="Or du chantier +50 %, durée divisée par 2"><input type="checkbox" data-build-slaves${buildWithSlaves?" checked":""}><i class="build-slaves-box" aria-hidden="true"></i><span>Faire venir des esclaves</span></label>`;
 }
 function chooseBuildSlaves(on){
   buildWithSlaves=Boolean(on);

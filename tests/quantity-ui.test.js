@@ -40,6 +40,9 @@ days.value="1";ctx.stepCampQuantity(days,-1);assert.equal(days.style["--paid"],"
 days.max="1";ctx.stepCampQuantity(days,1);assert.equal(days.style["--paid"],"100%");
 const count=input(1,"",1,99999);
 ctx.stepCampQuantity(count,1);assert.equal(count.value,"100000");
-assert.match(ctx.ficheBaseCss(),/\.carte \.barre--mana.*clip-path|\.carte \.barre--mana i\{[^}]*clip-path/);
+// La jauge de mana en pointes vit dans la bible (rendu m-stats), exportée dans fiche-complete.json, pas dans le jeu.
+assert.doesNotMatch(ctx.ficheBaseCss(),/barre--mana/);
+const fiche=JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname,"..","data","reference","fiche-complete.json"),"utf8"));
+assert.match(fiche.rendus["m-stats"].css,/\.barre--mana,\.barre--mana i\{--pointe:min\(9px,50%\);clip-path:polygon/);
 assert.match(read("styles.css"),/\.offer-field input\{width:5\.6ch/);
 console.log("Quantités, salaire, lots, bornes du prêt, curseur et mana de la fiche OK");

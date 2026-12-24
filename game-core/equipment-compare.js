@@ -18,7 +18,7 @@
   const GROUPES=["degats","maniement","protection","resistances","handicap","caracs"];
   const DEGATS=["precision","puissance","degats","penetration"];
   // Les noms des lignes de dégâts et de la portée (le bilan les reprend).
-  const NOMS={precision:"Précision",puissance:"Puissance",degats:"Dégâts",penetration:"Pénétration",portee:"Portée"};
+  const NOMS={precision:"Précision",puissance:"Puissance",degats:"Dégâts",penetration:"Pénétration d’armure",portee:"Portée"};
   const PROTECTIONS=[["tranchant","Tranchant"],["perforant","Perforant"],["contondant","Contondant"]];
   const RESISTANCES={"Résistance au feu":"Feu","Résistance au froid":"Froid","Résistance à la foudre":"Foudre","Résistance au poison":"Poison"};
   const HANDICAP=["Vitesse","Esquive","Discrétion","Initiative","Magie"];

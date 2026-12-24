@@ -88,7 +88,9 @@ Les étoiles de chaque rôle servent à choisir ses rôles et le mot de niveau ;
   - **Le frein reste** : hors de son domaine, un rôle demande une étoile de plus pour entrer dans le titre. Un mage gnome
     en épée à deux mains, compétences au maximum, ne passe au combat rapproché qu'avec +40 en Force, Dextérité et
     Vitesse (5★ au CAC) ; il faut ensuite une étoile de plus à sa magie pour revenir.
-  - À la génération, le titre suit le domaine tiré : personne ne change au premier matin.
+  - À la naissance, le domaine suit le titre quand ils divergent (Idan, 2026-12-24 : « Option 1 ») : un mage né avec
+    une hache double et la Force qui va avec naît au combat rapproché. Personne ne change au premier matin. Pas pour
+    le capitaine ni pour un domaine imposé (l'escouade de départ).
   - Le journal de la compagnie le dit (« Malik passe au combat rapproché. », « … au combat à distance. », « … à la
     magie. »), le journal du combat aussi en fin de mission.
 - **Cadre de combat** (Idan, 2026-11-06) : en combat seulement, l'anneau de nos personnages prend la couleur de leur

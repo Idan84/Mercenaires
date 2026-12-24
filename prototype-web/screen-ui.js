@@ -350,7 +350,7 @@ function toggleHudJournal(open=$("hud-journal").hidden){
 // du château ») : le bouton porte le nom du lieu (Intendance, Dortoir, aussi pour Mes mercenaires qui y est) ; son menu,
 // les bâtiments du château, mène à leur page.
 const HUD_CONTEXT_CHATEAU=["quartermaster","dormitory","mercenaries"];
-const inCareBuilding=scene=>scene==="building"&&typeof buildingPageCode!=="undefined"&&["dispensary","baths"].includes(buildingPageCode);
+const inCareBuilding=scene=>scene==="building"&&typeof buildingPageCode!=="undefined"&&["dispensary","baths","magic_school"].includes(buildingPageCode);
 const hudContextMenuOf=scene=>(HUD_CONTEXT_CHATEAU.includes(scene)||inCareBuilding(scene))?"home":scene;
 function hudContextItems(scene){
   scene=hudContextMenuOf(scene);
@@ -379,6 +379,7 @@ function setHudContextMenu(open,anime=false){
 // Le nom du lieu sur son bouton (Idan, 2026-11-26 : « indiquer, par exemple Taverne ») : celui de son picto à gauche.
 function hudContextName(scene){
   if(inCareBuilding(scene)){
+    if(buildingPageCode==="magic_school") return "École de magie";
     if(buildingPageCode==="dispensary") return "Dispensaire";
     return document.querySelector("#building-view .bath-room")?"Sauna":"Bains chauds";
   }
@@ -585,7 +586,11 @@ function initializeScreenUi(){
     if(event.key!=="Escape"||event.repeat) return;
     if(!$("game-pause").classList.contains("hidden")){event.preventDefault();setPauseOpen(false);return;}
     if(document.querySelector("dialog[open]")) return;
-    if(currentScreen()==="camp"&&inCareBuilding(document.body.dataset.campScene)&&typeof dispensaryUi!=="undefined"&&dispensaryUi.back()){
+    if(currentScreen()==="camp"&&document.body.dataset.campScene==="building"&&typeof buildingPageCode!=="undefined"&&buildingPageCode==="magic_school"&&typeof magicSchoolUi!=="undefined"&&magicSchoolUi.back()){
+      event.preventDefault();
+      return;
+    }
+    if(currentScreen()==="camp"&&inCareBuilding(document.body.dataset.campScene)&&buildingPageCode!=="magic_school"&&typeof dispensaryUi!=="undefined"&&dispensaryUi.back()){
       event.preventDefault();
       return;
     }

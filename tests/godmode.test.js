@@ -4,7 +4,7 @@
 // culture. Seuls le peuple, la culture et, au besoin, le portrait changent.
 const assert=require("node:assert/strict");
 const avatars=require("../game-core/avatars.js");
-const {changeOrigin,avatarFits}=require("../game-core/godmode.js");
+const {changeOrigin,avatarFits,buildNow}=require("../game-core/godmode.js");
 
 const CULTURES={"Nain":["Nains des montagnes","Nains des cités humaines"],"Elfe":["Elfes noirs","Elfes des bois"]};
 const culturesForPeople=people=>CULTURES[people]||[];
@@ -54,5 +54,27 @@ assert.throws(()=>changeOrigin(c,{people:"Nain",culture:"Elfes noirs"},{cultures
 assert.throws(()=>changeOrigin(c,{people:"Dragon",culture:"Dragons"},{culturesForPeople}),/Peuple inconnu/);
 assert.equal(c.people,"Nain");
 assert.equal(c.culture,"Nains des montagnes");
+
+// Construire tout de suite et sans rien payer (Idan, 2026-12-24 : « pour des raisons de designs, dans le godmode, pouvoir
+// constuire instantannément et sans or chaque batiment »).
+{
+  const fs=require("node:fs"),path=require("node:path");
+  const rows=JSON.parse(fs.readFileSync(path.join(__dirname,"..","data","reference","camp-buildings.json"),"utf8")).rows;
+  const byCode=new Map(rows.map(r=>[r.code,r]));
+  const rules={campBuildingRow:code=>byCode.get(code)||null,campRoomCodes:parent=>rows.filter(r=>r.requiert===parent).map(r=>r.code)};
+  const state={company:{gold:7,wood:3,stone:2,camp:{buildings:{baths:{level:1,construction:{kind:"building",level:2,endDay:9}}}}}};
+  assert.deepEqual(buildNow(state,"baths",5,rules),[{code:"baths",level:5}]);
+  assert.deepEqual(state.company.camp.buildings.baths,{level:5,construction:null},"tout de suite, le chantier annulé");
+  assert.deepEqual([state.company.gold,state.company.wood,state.company.stone],[7,3,2],"sans rien payer");
+  // Une salle au-dessus de son bâtiment le monte avec elle ; un bâtiment qui descend ramène ses salles.
+  assert.deepEqual(buildNow(state,"magic_room_fire",4,rules),[{code:"magic_room_fire",level:4},{code:"magic_school",level:4}]);
+  assert.deepEqual(buildNow(state,"magic_school",2,rules),[{code:"magic_school",level:2},{code:"magic_room_fire",level:2}]);
+  assert.equal(buildNow(state,"cellar",9,rules)[0].level,1,"au plus son dernier niveau");
+  assert.equal(buildNow(state,"ludus",0,rules)[0].level,0,"0 le retire");
+  assert.throws(()=>buildNow(state,"tour_eiffel",1,rules),/Bâtiment inconnu/);
+  const ui=fs.readFileSync(path.join(__dirname,"..","prototype-web","godmode-ui.js"),"utf8");
+  assert.match(ui,/<label>Bâtiment<select id="godmode-building"><\/select><\/label>\s*<label>Niveau<select id="godmode-building-level"><\/select><\/label>/);
+  assert.match(ui,/MercenairesGodmode\.buildNow\(game\.campaign,code,level,rules\)/);
+}
 
 console.log("Mode dieu — OK");

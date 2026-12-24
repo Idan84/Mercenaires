@@ -87,6 +87,10 @@ fenêtres du jeu. Ses pièces se reprennent pour tout écran qui en a besoin :
 - « Aligné » se juge à l'œil, selon la pièce : un ornement posé sur une barre a son milieu sur le milieu de la barre ; un
   rond de coin dépasse un peu et cache l'angle ; dans un coin, les angles cassés et la volute se suivent en diagonale, avec
   de l'espace. Pas de règle géométrique appliquée aveuglément (une tangente, par exemple) : régler, montrer, ajuster.
+- Un parchemin posé sur la scène d'une page se centre en hauteur entre la barre du haut et la chaîne de la barre du
+  bas, celle qu'on voit à gauche du bouton, pas le haut de l'image de la barre, qui monte plus haut pour l'anneau
+  (Idan, 2026-12-24). En CSS : `padding: var(--hud-top-z) 48px calc(var(--hb-B-z) * 1.37)` sur la vue en plein écran,
+  en flex avec `align-items: center` (Dispensaire, Bains et Sauna : `dispensary.css`, `baths.css`).
 - Quand le contenu est à l'étroit, agrandir le contenant plutôt que rentrer le contenu (« ressortir la tête »).
 - Ombres et éclats : toujours dans le sens de la lumière (en haut à gauche) ; floues mais visibles.
 - Ne toucher qu'à ce qui est demandé ; quand une pièce propre manque, demander le fichier à Idan plutôt que de la

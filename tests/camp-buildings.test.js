@@ -3,7 +3,9 @@
 // Dortoir (Idan, 2026-10-25). Agrandir : +5 places par agrandissement, sans limite ; 100 PO et 2 jours au début, puis
 // chaque agrandissement coûte plus d'or (× 1,2) et de jours (+1 tous les trois). Qualité : dix niveaux (500 × n² PO,
 // 3 × n jours, +50 de Renommée, +5 d'affinité pour chaque membre de la compagnie). Quartiers du lieutenant : un par
-// niveau pair de qualité, 1 000 × k² PO et 5 × k jours. Un chantier à la fois au dortoir.
+// niveau pair de qualité, 1 000 × k² PO et 5 × k jours. Un chantier à la fois au dortoir. En plus de l'or, du bois et de
+// la pierre (Idan, 2026-12-24) : 40 % de l'or, du bois au début, de la pierre en montant, selon le penchant du chantier ;
+// des esclaves pour aller deux fois plus vite, l'or × 1,5.
 // Panneau « Constructions » de Ma Compagnie (prototype-web/camp-buildings-ui.js).
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -36,7 +38,9 @@ const state=rules.createCampaign({captain,squad:[2,3].map(id=>generator.createMe
 
 // Le barème : 100 PO et 2 jours, puis × 1,2 (arrondi à 10) et un jour de plus tous les trois agrandissements.
 const cost=k=>rules.dormitoryExpansionCost(k);
-assert.deepEqual(cost(1),{number:1,places:5,gold:100,days:2});
+assert.deepEqual(cost(1),{number:1,places:5,gold:100,wood:40,stone:0,days:2});
+// Bois et pierre : penchant bois (95 % de bois au premier, 35 % à partir du dixième).
+assert.deepEqual([1,2,10,11,12].map(k=>[cost(k).wood,cost(k).stone]),[[40,0],[40,10],[70,140],[90,160],[100,190]]);
 assert.deepEqual([1,2,3,4,5,6,7].map(k=>cost(k).gold),[100,120,140,170,210,250,300]);
 assert.deepEqual([1,2,3,4,6,7,10,12].map(k=>cost(k).days),[2,2,2,3,3,4,5,5]);
 const total=n=>Array.from({length:n},(_,i)=>cost(i+1)).reduce((sum,c)=>({gold:sum.gold+c.gold,days:sum.days+c.days}),{gold:0,days:0});
@@ -50,7 +54,8 @@ const gold=state.company.gold;
 let started=rules.startDormitoryExpansion(state);
 assert.equal(started.ok,true);
 assert.equal(state.company.gold,gold-100);
-assert.deepEqual(state.company.camp.construction,{kind:"dormitory",number:1,places:5,gold:100,days:2,startDay:1,endDay:3});
+assert.deepEqual([state.company.wood,state.company.stone],[460,500],"le bois part avec l'or");
+assert.deepEqual(state.company.camp.construction,{kind:"dormitory",number:1,places:5,gold:100,wood:40,stone:0,days:2,startDay:1,endDay:3});
 assert.deepEqual(rules.startDormitoryExpansion(state),{ok:false,reason:"Un chantier est déjà en cours au dortoir."},"un chantier à la fois");
 let [day2,day3]=rules.advanceTime(state,2);
 assert.equal(day2.built,null);
@@ -65,6 +70,24 @@ state.company.gold=119;
 assert.deepEqual(rules.startDormitoryExpansion(state),{ok:false,reason:"Pas assez d’or : il faut 120 PO.",cost:cost(2)});
 assert.equal(state.company.gold,119);
 assert.equal(state.company.camp.construction,null,"pas de chantier lancé");
+// Pas assez de bois ou de pierre : rien non plus.
+state.company.gold=5000;state.company.wood=30;
+assert.deepEqual(rules.startDormitoryExpansion(state),{ok:false,reason:"Pas assez de bois : il en faut 40.",cost:cost(2)});
+state.company.wood=500;state.company.stone=5;
+assert.deepEqual(rules.startDormitoryExpansion(state),{ok:false,reason:"Pas assez de pierre : il en faut 10.",cost:cost(2)});
+assert.deepEqual([state.company.gold,state.company.wood,state.company.stone,state.company.camp.construction],[5000,500,5,null]);
+state.company.stone=500;
+// Faire venir des esclaves (Idan, 2026-12-24) : l'or × 1,5, la durée ÷ 2 (au-dessus, au moins un jour) ; bois et pierre
+// pareils.
+assert.deepEqual(rules.withSlaves(cost(2)),{...cost(2),gold:180,days:1,slaves:true});
+assert.deepEqual(rules.withSlaves(rules.lieutenantQuarterCost(1)),{...rules.lieutenantQuarterCost(1),gold:1500,days:3,slaves:true});
+{
+  const fast=rules.createCampaign({captain,squad:[]});
+  assert.equal(rules.startDormitoryExpansion(fast,{slaves:true}).ok,true);
+  assert.deepEqual(fast.company.camp.construction,{kind:"dormitory",number:1,places:5,gold:150,wood:40,stone:0,days:1,slaves:true,startDay:1,endDay:2});
+  assert.equal(fast.company.gold,rules.STARTING_GOLD-150);
+  assert.deepEqual(rules.advanceTime(fast,1)[0].built,{kind:"dormitory",places:5,capacity:30},"prêt en un jour");
+}
 
 // Le chantier est sauvegardé avec la partie.
 state.company.gold=5000;
@@ -85,7 +108,7 @@ assert.deepEqual(levels.map(l=>l.fatigue),[0,10,20,30,40,50,60,70,80,90,100]);
 assert.equal(levels.reduce((sum,l)=>sum+l.prix,0),192500);
 const q=rules.createCampaign({captain,squad:[4,5,6].map(id=>generator.createMercenary({id,captain}))});
 assert.deepEqual(rules.dormitoryQuality(q),levels[0],"niveau 0 au départ");
-assert.deepEqual(rules.nextDormitoryQuality(q),{level:1,name:"Paillasses",gold:500,days:3,renown:50,affinity:5,fatigue:10});
+assert.deepEqual(rules.nextDormitoryQuality(q),{level:1,name:"Paillasses",gold:500,wood:160,stone:40,days:3,renown:50,affinity:5,fatigue:10});
 const renownBefore=rules.companyRenown(q).total;
 const [away,home]=q.company.roster.filter(m=>m.id!==captain.id);
 away.affinityAcquired=-10;
@@ -108,9 +131,12 @@ q.expeditions=[];
 // Pas assez d'or ; puis le dernier niveau ; puis plus rien.
 q.company.gold=1999;
 assert.deepEqual(rules.startDormitoryQuality(q),{ok:false,reason:"Pas assez d’or : il faut 2000 PO.",
-  cost:{level:2,name:"Châlits de bois",gold:2000,days:6,renown:50,affinity:5,fatigue:20}});
+  cost:{level:2,name:"Châlits de bois",gold:2000,wood:590,stone:210,days:6,renown:50,affinity:5,fatigue:20}});
+// Bois et pierre de la qualité : équilibré, de 80 % de bois aux Paillasses à 20 % aux Quartiers de seigneur.
+assert.deepEqual([1,5,10].map(l=>{ q.company.camp.dormitoryQuality=l-1; const n=rules.nextDormitoryQuality(q); return [n.wood,n.stone]; }),
+  [[160,40],[2670,2330],[4000,16000]]);
 q.company.camp.dormitoryQuality=9;
-q.company.gold=60000;
+q.company.gold=60000;q.company.wood=20000;q.company.stone=20000;
 rules.startDormitoryQuality(q);
 rules.advanceTime(q,30);
 assert.equal(rules.dormitoryQuality(q).nom,"Quartiers de seigneur");
@@ -120,9 +146,11 @@ assert.deepEqual(rules.startDormitoryQuality(q),{ok:false,reason:"Le dortoir est
 
 // Quartiers du lieutenant (Idan, 2026-10-25) : le k-ième coûte 1 000 × k² PO, dure 5 × k jours et demande un dortoir de
 // niveau 2 × (k−1) ; six en tout, le dernier au niveau 10. Même chantier que le dortoir.
+// Bois et pierre : penchant pierre.
 assert.deepEqual([1,2,3,4,5,6].map(k=>rules.lieutenantQuarterCost(k)),[
-  {number:1,gold:1000,days:5,quality:0},{number:2,gold:4000,days:10,quality:2},{number:3,gold:9000,days:15,quality:4},
-  {number:4,gold:16000,days:20,quality:6},{number:5,gold:25000,days:25,quality:8},{number:6,gold:36000,days:30,quality:10}]);
+  {number:1,gold:1000,wood:260,stone:140,days:5,quality:0},{number:2,gold:4000,wood:850,stone:750,days:10,quality:2},
+  {number:3,gold:9000,wood:1480,stone:2120,days:15,quality:4},{number:4,gold:16000,wood:1860,stone:4540,days:20,quality:6},
+  {number:5,gold:25000,wood:1700,stone:8300,days:25,quality:8},{number:6,gold:36000,wood:720,stone:13680,days:30,quality:10}]);
 const lq=rules.createCampaign({captain,squad:[]});
 assert.equal(rules.lieutenantQuarters(lq),0,"aucun au départ");
 assert.deepEqual(rules.nextLieutenantQuarter(lq),rules.lieutenantQuarterCost(1));
@@ -131,7 +159,7 @@ assert.deepEqual(rules.startLieutenantQuarter(lq),{ok:false,reason:"Pas assez d�
 lq.company.gold=10000;
 assert.equal(rules.startLieutenantQuarter(lq).ok,true,"le premier dès le niveau 0");
 assert.equal(lq.company.gold,9000);
-assert.deepEqual(lq.company.camp.construction,{kind:"lieutenant_quarter",number:1,gold:1000,days:5,quality:0,startDay:1,endDay:6});
+assert.deepEqual(lq.company.camp.construction,{kind:"lieutenant_quarter",number:1,gold:1000,wood:260,stone:140,days:5,quality:0,startDay:1,endDay:6});
 assert.deepEqual(rules.startDormitoryQuality(lq),{ok:false,reason:"Un chantier est déjà en cours au dortoir."},"même chantier");
 const quarterDays=rules.advanceTime(lq,5);
 assert.equal(quarterDays[3].built,null);
@@ -140,6 +168,7 @@ assert.equal(rules.lieutenantQuarters(lq),1);
 assert.deepEqual(rules.startLieutenantQuarter(lq),{ok:false,reason:"Il faut un dortoir de niveau 2.",cost:rules.lieutenantQuarterCost(2)},
   "le deuxième attend le niveau 2");
 lq.company.camp.dormitoryQuality=2;
+lq.company.wood=5000;lq.company.stone=5000;
 assert.equal(rules.startLieutenantQuarter(lq).ok,true);
 assert.equal(restoreCampaign(serializeCampaign(lq)).state.company.camp.construction.kind,"lieutenant_quarter","sauvegardé");
 rules.advanceTime(lq,10);
@@ -147,7 +176,10 @@ assert.equal(rules.lieutenantQuarters(lq),2);
 lq.company.camp.lieutenantQuarters=6;
 assert.equal(rules.nextLieutenantQuarter(lq),null);
 assert.deepEqual(rules.startLieutenantQuarter(lq),{ok:false,reason:"Tous les quartiers du lieutenant sont construits."});
-for(const [code,value] of [["camp.lieutenant_quarter.gold_base",1000],["camp.lieutenant_quarter.days_base",5],["camp.lieutenant_quarter.quality_step",2]]){
+for(const [code,value] of [["camp.lieutenant_quarter.gold_base",1000],["camp.lieutenant_quarter.days_base",5],["camp.lieutenant_quarter.quality_step",2],
+  ["camp.lieutenant_quarter.lean",-1],["camp.dormitory.expansion_lean",1],["camp.dormitory.expansion_material_steps",10],["camp.dormitory.quality_lean",0],
+  ["camp.build.gold_growth",1.6],["camp.build.material_share",0.4],["camp.build.wood_share_first",0.8],["camp.build.wood_share_last",0.2],
+  ["camp.build.lean",0.15],["camp.build.round",10],["camp.build.slaves_gold_factor",1.5],["camp.build.slaves_time_divisor",2]]){
   assert.equal(reference.formulaConstants.rows.find(r=>r.code===code)?.valeur,value,code);
 }
 
@@ -164,7 +196,7 @@ const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:(key,va
 const game={campaign:rules.createCampaign({captain,squad:[]})};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,renderDormitory,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab};")(
+  js+"\nreturn {renderCampBuildings,renderDormitory,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab,chooseBuildSlaves};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub);
 const company=()=>elements["camp-buildings"].innerHTML,dormitory=()=>elements["dormitory-view"].innerHTML;
 {
@@ -214,18 +246,37 @@ assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
 assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");
 const row=(attr,body)=>new RegExp('<button type="button" class="dorm-row" '+attr+'>[\\s\\S]*?'+body);
-const costs=(gold,days)=>`<img src="assets/hud/picto-or.webp" alt="">${gold}<span class="sr-only"> PO</span></span><span class="dorm-days"><svg[^]*?</svg>${days}<span aria-hidden="true"> j</span><span class="sr-only"> jours</span>`;
-assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b><small>\\+5 places</small>[\\s\\S]*?'+costs(100,2)));
-assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" title="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Paillasses</small>[\\s\\S]*?'+costs(500,3)));
-assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 1"','<b>Quartier du lieutenant</b><small>Construire</small>[\\s\\S]*?'+costs("1 000",5)));
+// L'or, puis le bois et la pierre (Idan, 2026-12-24), puis les jours.
+const chip=(kind,picto,n,label)=>`<span class="dorm-cost dorm-cost--${kind}"><img src="assets/hud/${picto}.webp" alt="">${n}<span class="sr-only"> ${label}</span></span>`;
+const costs=(gold,days,wood=0,stone=0)=>`<img src="assets/hud/picto-or.webp" alt="">${gold}<span class="sr-only"> PO</span></span>${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days"><svg[^]*?</svg>${days}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span>`;
+assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b><small>\\+5 places</small>[\\s\\S]*?'+costs(100,2,40)));
+// La case des esclaves, au-dessus des chantiers.
+assert.match(dormitory(),/<i class="dorm-rule" aria-hidden="true"><\/i>\s*<label class="build-slaves" title="Or du chantier \+50 %, durée divisée par 2"><input type="checkbox" data-build-slaves><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label>\s*<div class="dorm-rows">/);
+// La case du kit doré d'Idan (Idan, 2026-12-24 : « un peu plus joli »), vide ou cochée ; la vraie case cachée dessous.
+{
+  const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
+  assert.match(css,/\.build-slaves input\{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none\}/);
+  assert.match(css,/\.build-slaves-box\{[^}]*background:url\("assets\/kit\/icones\/case-vide\.webp"\)/);
+  assert.match(css,/\.build-slaves input:checked\+\.build-slaves-box\{background:url\("assets\/kit\/icones\/case-cochee\.webp"\)/);
+  for(const icon of ["case-vide","case-cochee"]) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","kit","icones",icon+".webp")),icon);
+}
+assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" title="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Paillasses</small>[\\s\\S]*?'+costs(500,3,160,40)));
+assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 1"','<b>Quartier du lieutenant</b><small>Construire</small>[\\s\\S]*?'+costs("1 000",5,260,140)));
 // Sans le capitaine, comme le titre de la liste à côté (Idan, 2026-12-22) : ici, le capitaine seul.
 assert.match(dormitory(),row('data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"','<b>Mes mercenaires</b><small>0 mercenaire</small>'));
 for(const icon of ["agrandir","ameliorer","quartier","mercenaires","lit","chevrons"]){
   assert.match(dormitory(),new RegExp(`src="assets/dormitory/icones/${icon}\\.webp"`),icon);
   assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","dormitory","icones",icon+".webp")),icon);
 }
+// La case cochée : les prix avec des esclaves ; décochée, ceux d'avant.
+ui.chooseBuildSlaves(true);
+assert.match(dormitory(),/<input type="checkbox" data-build-slaves checked><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span>/);
+assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b>[\\s\\S]*?'+costs(150,1,40)));
+assert.match(company(),/<label class="build-slaves"[^>]*><input type="checkbox" data-build-slaves checked><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label><\/div>/,"aussi dans Construction, à côté des onglets");
+ui.chooseBuildSlaves(false);
+assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b>[\\s\\S]*?'+costs(100,2,40)));
 ui.expandDormitory();
-assert.deepEqual(log.at(-1),{message:"Agrandissement du dortoir lancé : 100 PO, +5 places dans 2 jours.",kind:"gear"});
+assert.deepEqual(log.at(-1),{message:"Agrandissement du dortoir lancé : 100 PO, 40 bois, +5 places dans 2 jours.",kind:"gear"});
 assert.deepEqual([saved,rendered],[1,1]);
 ui.renderCampBuildings();
 assert.match(dormitory(),/<p class="dorm-work"><svg[^]*?<\/svg>Chantier en cours : \+5 places, prêtes dans 2 jours\.<\/p>/);
@@ -244,7 +295,7 @@ assert.match(dormitory(),row("data-dorm-expand",'<span class="dorm-cost"><img sr
 assert.match(dormitory(),row("data-dorm-quality disabled",'<span class="dorm-cost is-short"><img src="assets/hud/picto-or.webp" alt="">500<'),"pas assez d’or : grisé, le prix en rouge");
 game.campaign.company.gold=5000;
 ui.improveDormitory();
-assert.deepEqual(log.at(-1),{message:"Amélioration du dortoir lancée : Paillasses (niveau 1), 500 PO, prêt dans 3 jours.",kind:"gear"});
+assert.deepEqual(log.at(-1),{message:"Amélioration du dortoir lancée : Paillasses (niveau 1), 500 PO, 160 bois, 40 pierre, prêt dans 3 jours.",kind:"gear"});
 ui.renderCampBuildings();
 assert.match(dormitory(),/Chantier en cours : Paillasses \(niveau 1\), prêt dans 3 jours\./);
 ui.logCampWork({kind:"dormitory_quality",level:1,name:"Paillasses",renown:50,affinity:5,members:12});
@@ -255,15 +306,15 @@ ui.logCampWork({kind:"dormitory",places:5,capacity:45});
 assert.deepEqual(log.at(-1),{message:"Le dortoir est agrandi : +5 places, 45 en tout.",kind:"turn"});
 // Quartier du lieutenant : bloqué tant que le dortoir n'a pas le niveau demandé, puis un chantier comme les autres.
 Object.assign(game.campaign.company.camp,{construction:null,dormitoryQuality:1,lieutenantQuarters:1});
-game.campaign.company.gold=10000;
+game.campaign.company.gold=10000;game.campaign.company.wood=5000;game.campaign.company.stone=5000;
 ui.renderCampBuildings();
 assert.match(dormitory(),/Quartiers du lieutenant : 1<button type="button" class="dorm-link" data-lieutenants-open>Mes lieutenants<\/button><\/p>/,"le petit lien (Idan, 2026-12-23)");
 assert.match(dormitory(),row('data-dorm-quarter disabled title="Quartier du lieutenant n° 2"','<small>Dortoir de niveau 2 requis</small>[\\s\\S]*?<span class="dorm-cost">[^]*?4 000<'));
 game.campaign.company.camp.dormitoryQuality=2;
 ui.renderDormitory();
-assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 2"','<small>Construire</small>[\\s\\S]*?'+costs("4 000",10)));
+assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 2"','<small>Construire</small>[\\s\\S]*?'+costs("4 000",10,850,750)));
 ui.buildLieutenantQuarter();
-assert.deepEqual(log.at(-1),{message:"Construction lancée : quartier du lieutenant n° 2, 4 000 PO, prêt dans 10 jours.",kind:"gear"});
+assert.deepEqual(log.at(-1),{message:"Construction lancée : quartier du lieutenant n° 2, 4 000 PO, 850 bois, 750 pierre, prêt dans 10 jours.",kind:"gear"});
 ui.renderCampBuildings();
 assert.match(dormitory(),/<p class="dorm-work"><svg[^]*?<\/svg>Chantier en cours : quartier du lieutenant n° 2, prêt dans 10 jours\.<\/p>/);
 game.campaign.company.camp.lieutenantQuarters=6;

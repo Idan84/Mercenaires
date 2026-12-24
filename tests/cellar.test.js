@@ -27,9 +27,10 @@ assert.equal(files.cellarDialogue,"cellar-dialogue.json","le jeu charge les text
 const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
 const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
 
-// 1. Les données : la salle (500 PO, un niveau, 4 jours, à la Taverne), les constantes, les tonneaux, les textes.
+// 1. Les données : la salle (un niveau, à la Taverne ; 300 PO et 2 jours depuis les prix par famille d'Idan, 2026-12-24 : le
+// nécessaire), les constantes, les tonneaux, les textes.
 const room=reference.campBuildings.rows.find(r=>r.code==="cellar");
-assert.deepEqual([room.nom,room.niveaux,room.prix_base,room.jours_base,room.lieu],["La Cave",1,500,4,"taverne"]);
+assert.deepEqual([room.nom,room.niveaux,room.prix_base,room.jours_base,room.lieu],["La Cave",1,300,2,"taverne"]);
 assert.deepEqual(["map.cols","map.rows","start.distance","odds.simulations","odds.margin","odds.min","xp.intimidation"].map(k=>constant("cellar."+k)),
   [9,9,2,100,0.1,1.01,50]);
 assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
@@ -61,7 +62,7 @@ const progression=Progression.createProgressionRules({reference});
 const pure=createCellarRules({reference,affinity,progression,random,camp:{buildingLevel:()=>1,expeditionOf:()=>null}});
 assert.deepEqual([pure.oddsFor(0.75),pure.oddsFor(0.25),pure.oddsFor(0.5),pure.oddsFor(0.99)],[1.2,3.6,1.8,1.01]);
 
-// 3. Le camp : rien avant la construction ; 500 PO, 4 jours.
+// 3. Le camp : rien avant la construction ; 300 PO, 100 bois, 20 pierre, 2 jours.
 const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,affinity,progression,random});
 const cellar=rules.cellarRules;
 assert.ok(cellar&&rules.applyCellarFight);
@@ -69,9 +70,9 @@ const captain=generator.createCaptain({id:1});
 const state=rules.createCampaign({captain,squad:[2,3,4,5,6,7].map(id=>generator.createMercenary({id,captain}))});
 state.company.gold=10000;
 assert.equal(cellar.draw(state),null,"pas de cave avant sa construction");
-assert.deepEqual(rules.nextBuildingLevel(state,"cellar"),{code:"cellar",name:"La Cave",level:1,gold:500,days:4});
+assert.deepEqual(rules.nextBuildingLevel(state,"cellar"),{code:"cellar",name:"La Cave",level:1,gold:300,wood:100,stone:20,days:2});
 assert.equal(rules.startBuilding(state,"cellar").ok,true);
-assert.equal(state.company.gold,9500);
+assert.equal(state.company.gold,9700);
 rules.advanceTime(state,4);
 assert.equal(rules.buildingLevel(state,"cellar"),1);
 assert.equal(rules.nextBuildingLevel(state,"cellar"),null,"un seul niveau");

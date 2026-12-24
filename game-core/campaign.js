@@ -687,6 +687,53 @@
       return state.company.camp.dormitoryCapacity-dormitoryUsed(state);
     }
 
+    // Le prix des chantiers (Idan, 2026-12-24 : « on differe par la logique... mais au debut plutot du bois, quand on
+    // monte, plus de pierres ») : en plus de l'or, du bois et de la pierre, pour 40 % du prix en or, comptés en unités.
+    // Au premier niveau, 80 % de bois ; au dernier, 20 % ; entre les deux, la part du bois baisse d'autant à chaque niveau.
+    // Le penchant du chantier la décale de 15 points : +1 plus de bois, −1 plus de pierre (camp-buildings.json, penchant ;
+    // constantes du dortoir). Arrondi à 10. Payés au lancement, avec l'or.
+    const BUILD={
+      growth:referenceConstant(reference,"camp.build.gold_growth",1.6),
+      share:referenceConstant(reference,"camp.build.material_share",0.4),
+      first:referenceConstant(reference,"camp.build.wood_share_first",0.8),
+      last:referenceConstant(reference,"camp.build.wood_share_last",0.2),
+      lean:referenceConstant(reference,"camp.build.lean",0.15),
+      round:referenceConstant(reference,"camp.build.round",10),
+      slavesGold:referenceConstant(reference,"camp.build.slaves_gold_factor",1.5),
+      slavesTime:referenceConstant(reference,"camp.build.slaves_time_divisor",2)
+    };
+    const PENCHANTS={bois:1,pierre:-1};
+    const roundBuild=value=>Math.round(value/BUILD.round)*BUILD.round;
+    // Le bois et la pierre du niveau n sur last niveaux, pour gold PO, selon le penchant (+1, 0 ou −1).
+    function buildMaterials(gold,n,last,lean=0){
+      const step=last>1?(Math.min(n,last)-1)/(last-1):0;
+      const wood=Math.min(1,Math.max(0,BUILD.first-step*(BUILD.first-BUILD.last)+BUILD.lean*(Number(lean)||0)));
+      const units=BUILD.share*gold;
+      return {wood:roundBuild(units*wood),stone:roundBuild(units*(1-wood))};
+    }
+    // Faire venir des esclaves (Idan, 2026-12-24 : « augmente le prix en or de 50% mais réduit le temps de construction par
+    // 2 ») : l'or × 1,5 (arrondi à 10), les jours ÷ 2 (arrondis au-dessus, au moins un) ; le bois et la pierre ne changent pas.
+    function withSlaves(cost){
+      if(!cost) return cost;
+      return {...cost,gold:roundBuild(cost.gold*BUILD.slavesGold),days:Math.max(1,Math.ceil(cost.days/BUILD.slavesTime)),slaves:true};
+    }
+    // Ce qui manque pour payer un chantier : la raison, ou null.
+    function buildShortfall(state,cost){
+      const company=state.company;
+      if((Number(company.gold)||0)<cost.gold) return "Pas assez d’or : il faut "+cost.gold+" PO.";
+      if((Number(company.wood)||0)<(Number(cost.wood)||0)) return "Pas assez de bois : il en faut "+cost.wood+".";
+      if((Number(company.stone)||0)<(Number(cost.stone)||0)) return "Pas assez de pierre : il en faut "+cost.stone+".";
+      return null;
+    }
+    function payBuild(state,cost){
+      const company=state.company;
+      company.gold-=cost.gold;
+      company.wood=(Number(company.wood)||0)-(Number(cost.wood)||0);
+      company.stone=(Number(company.stone)||0)-(Number(cost.stone)||0);
+    }
+    // Le chantier lancé, avec ou sans esclaves.
+    function buildCostFor(cost,slaves){ return slaves?withSlaves(cost):cost; }
+
     // Agrandir le dortoir (Idan, 2026-10-25) : +5 places à chaque agrandissement, sans limite ; chacun coûte plus d'or
     // et de jours que le précédent. Le k-ième (k = 1 pour passer de 25 à 30 places) coûte 100 × 1,2^(k−1) PO, arrondi à
     // 10, et dure 2 + ⌊(k−1)/3⌋ jours (camp.dormitory.expansion_*). Un chantier à la fois ; l'or est payé au lancement,
@@ -696,23 +743,26 @@
       gold:referenceConstant(reference,"camp.dormitory.expansion_gold_base",100),
       growth:referenceConstant(reference,"camp.dormitory.expansion_gold_growth",1.2),
       days:referenceConstant(reference,"camp.dormitory.expansion_days_base",2),
-      every:referenceConstant(reference,"camp.dormitory.expansion_days_every",3)
+      every:referenceConstant(reference,"camp.dormitory.expansion_days_every",3),
+      // Bois et pierre (Idan, 2026-12-24) : plutôt du bois ; la part de la pierre monte jusqu'au dixième agrandissement.
+      lean:referenceConstant(reference,"camp.dormitory.expansion_lean",1),
+      steps:referenceConstant(reference,"camp.dormitory.expansion_material_steps",10)
     };
     function dormitoryExpansionCost(number){
-      return {number,places:DORM_EXPANSION.places,
-        gold:Math.round(DORM_EXPANSION.gold*Math.pow(DORM_EXPANSION.growth,number-1)/10)*10,
+      const gold=Math.round(DORM_EXPANSION.gold*Math.pow(DORM_EXPANSION.growth,number-1)/10)*10;
+      return {number,places:DORM_EXPANSION.places,gold,...buildMaterials(gold,number,DORM_EXPANSION.steps,DORM_EXPANSION.lean),
         days:DORM_EXPANSION.days+Math.floor((number-1)/DORM_EXPANSION.every)};
     }
     // Le prochain agrandissement, ou celui qui est en chantier.
     function nextDormitoryExpansion(state){
       return dormitoryExpansionCost((Number(state.company.camp.dormitoryExpansions)||0)+1);
     }
-    function startDormitoryExpansion(state){
+    function startDormitoryExpansion(state,{slaves=false}={}){
       const camp=state.company.camp;
       if(camp.construction) return {ok:false,reason:"Un chantier est déjà en cours au dortoir."};
-      const next=nextDormitoryExpansion(state);
-      if(state.company.gold<next.gold) return {ok:false,reason:"Pas assez d’or : il faut "+next.gold+" PO.",cost:next};
-      state.company.gold-=next.gold;
+      const next=buildCostFor(nextDormitoryExpansion(state),slaves),short=buildShortfall(state,next);
+      if(short) return {ok:false,reason:short,cost:next};
+      payBuild(state,next);
       camp.construction={kind:"dormitory",...next,startDay:state.day,endDay:state.day+next.days};
       return {ok:true,construction:camp.construction};
     }
@@ -722,6 +772,7 @@
     // la compagnie gagne la Renommée du niveau, pour de bon, et chaque membre de la compagnie (en expédition compris ;
     // pas le capitaine) gagne l'affinité du niveau avec le capitaine. Les recrues arrivées après n'ont rien.
     const QUALITY_LEVELS=(reference?.dormitoryQuality?.rows||[]).slice().sort((a,b)=>a.niveau-b.niveau);
+    const QUALITY_LEAN=referenceConstant(reference,"camp.dormitory.quality_lean",0);
     function dormitoryQualityLevel(state){ return Number(state.company.camp?.dormitoryQuality)||0; }
     function dormitoryQuality(state){
       const level=dormitoryQualityLevel(state);
@@ -738,16 +789,20 @@
     // Le prochain niveau, ou null au niveau maximal.
     function nextDormitoryQuality(state){
       const row=QUALITY_LEVELS.find(q=>q.niveau===dormitoryQualityLevel(state)+1);
-      return row?{level:row.niveau,name:row.nom,gold:Number(row.prix)||0,days:Number(row.jours)||0,
-        renown:Number(row.renommee)||0,affinity:Number(row.affinite)||0,fatigue:Number(row.fatigue)||0}:null;
+      if(!row) return null;
+      // Bois et pierre (Idan, 2026-12-24) : de la paillasse, surtout du bois, aux quartiers de seigneur, surtout de la pierre.
+      const gold=Number(row.prix)||0,last=QUALITY_LEVELS.length?QUALITY_LEVELS[QUALITY_LEVELS.length-1].niveau:10;
+      return {level:row.niveau,name:row.nom,gold,...buildMaterials(gold,row.niveau,last,QUALITY_LEAN),days:Number(row.jours)||0,
+        renown:Number(row.renommee)||0,affinity:Number(row.affinite)||0,fatigue:Number(row.fatigue)||0};
     }
-    function startDormitoryQuality(state){
+    function startDormitoryQuality(state,{slaves=false}={}){
       const camp=state.company.camp;
       if(camp.construction) return {ok:false,reason:"Un chantier est déjà en cours au dortoir."};
-      const next=nextDormitoryQuality(state);
+      const next=buildCostFor(nextDormitoryQuality(state),slaves);
       if(!next) return {ok:false,reason:"Le dortoir est déjà au niveau de qualité maximal."};
-      if(state.company.gold<next.gold) return {ok:false,reason:"Pas assez d’or : il faut "+next.gold+" PO.",cost:next};
-      state.company.gold-=next.gold;
+      const short=buildShortfall(state,next);
+      if(short) return {ok:false,reason:short,cost:next};
+      payBuild(state,next);
       camp.construction={kind:"dormitory_quality",...next,startDay:state.day,endDay:state.day+next.days};
       return {ok:true,construction:camp.construction};
     }
@@ -759,12 +814,15 @@
     const LIEUTENANT_QUARTER={
       gold:referenceConstant(reference,"camp.lieutenant_quarter.gold_base",1000),
       days:referenceConstant(reference,"camp.lieutenant_quarter.days_base",5),
-      step:referenceConstant(reference,"camp.lieutenant_quarter.quality_step",2)
+      step:referenceConstant(reference,"camp.lieutenant_quarter.quality_step",2),
+      // Bois et pierre (Idan, 2026-12-24) : plutôt de la pierre.
+      lean:referenceConstant(reference,"camp.lieutenant_quarter.lean",-1)
     };
     const MAX_DORMITORY_QUALITY=QUALITY_LEVELS.length?QUALITY_LEVELS[QUALITY_LEVELS.length-1].niveau:10;
     function lieutenantQuarters(state){ return Number(state.company.camp?.lieutenantQuarters)||0; }
     function lieutenantQuarterCost(number){
-      return {number,gold:LIEUTENANT_QUARTER.gold*number*number,days:LIEUTENANT_QUARTER.days*number,
+      const gold=LIEUTENANT_QUARTER.gold*number*number,last=Math.floor(MAX_DORMITORY_QUALITY/LIEUTENANT_QUARTER.step)+1;
+      return {number,gold,...buildMaterials(gold,number,last,LIEUTENANT_QUARTER.lean),days:LIEUTENANT_QUARTER.days*number,
         quality:LIEUTENANT_QUARTER.step*(number-1)};
     }
     // Le prochain quartier, avec le niveau de dortoir qu'il demande ; null quand tous sont construits.
@@ -772,14 +830,15 @@
       const next=lieutenantQuarterCost(lieutenantQuarters(state)+1);
       return next.quality<=MAX_DORMITORY_QUALITY?next:null;
     }
-    function startLieutenantQuarter(state){
+    function startLieutenantQuarter(state,{slaves=false}={}){
       const camp=state.company.camp;
       if(camp.construction) return {ok:false,reason:"Un chantier est déjà en cours au dortoir."};
-      const next=nextLieutenantQuarter(state);
+      const next=buildCostFor(nextLieutenantQuarter(state),slaves);
       if(!next) return {ok:false,reason:"Tous les quartiers du lieutenant sont construits."};
       if(dormitoryQualityLevel(state)<next.quality) return {ok:false,reason:"Il faut un dortoir de niveau "+next.quality+".",cost:next};
-      if(state.company.gold<next.gold) return {ok:false,reason:"Pas assez d’or : il faut "+next.gold+" PO.",cost:next};
-      state.company.gold-=next.gold;
+      const short=buildShortfall(state,next);
+      if(short) return {ok:false,reason:short,cost:next};
+      payBuild(state,next);
       camp.construction={kind:"lieutenant_quarter",...next,startDay:state.day,endDay:state.day+next.days};
       return {ok:true,construction:camp.construction};
     }
@@ -806,7 +865,9 @@
 
     // Bâtiments du camp (Idan, 2026-11-01 ; camp-buildings.json, doc 11 §7 et §9) : le Dispensaire raccourcit les
     // blessures, les Bains chauds la fatigue et rechargent plus de mana ; l'École de magie (10 niveaux) et ses salles, une
-    // par école de magie, n'ont pas encore d'effet. Le niveau n coûte prix_base × n² PO et jours_base × n jours. Un
+    // par école de magie, n'ont pas encore d'effet. Le niveau n coûte prix_base × 1,6^(n−1) PO, arrondi à 10, plus son
+    // bois et sa pierre (Idan, 2026-12-24 : prix_base par famille, une salle la moitié de son bâtiment), et jours_base × n
+    // jours. Un
     // chantier par bâtiment (chaque salle a le sien), en parallèle de celui du dortoir ; l'or est payé au lancement, le
     // niveau est atteint le matin du dernier jour. Une salle (colonne requiert) monte au plus jusqu'au niveau atteint par
     // son bâtiment : le niveau en chantier ne compte pas.
@@ -832,7 +893,9 @@
       if(!row) return null;
       const level=buildingLevel(state,code)+1;
       if(level>(Number(row.niveaux)||0)) return null;
-      const next={code,name:row.nom,level,gold:(Number(row.prix_base)||0)*level*level,days:(Number(row.jours_base)||0)*level};
+      const gold=roundBuild((Number(row.prix_base)||0)*Math.pow(BUILD.growth,level-1));
+      const next={code,name:row.nom,level,gold,...buildMaterials(gold,level,Number(row.niveaux)||1,PENCHANTS[row.penchant]||0),
+        days:(Number(row.jours_base)||0)*level};
       const parent=row.requiert?CAMP_BUILDINGS.get(row.requiert):null;
       if(parent){
         next.requires={code:parent.code,name:parent.nom,level};
@@ -840,7 +903,7 @@
       }
       return next;
     }
-    function startBuilding(state,code){
+    function startBuilding(state,code,{slaves=false}={}){
       const row=CAMP_BUILDINGS.get(code);
       if(!row) return {ok:false,reason:"Bâtiment inconnu."};
       const camp=state.company.camp;
@@ -850,10 +913,11 @@
       const next=nextBuildingLevel(state,code);
       if(!next) return {ok:false,reason:row.nom+" : niveau maximal."};
       if(next.locked) return {ok:false,reason:row.nom+" : il faut d’abord "+next.requires.name+" au niveau "+next.level+".",cost:next};
-      if(state.company.gold<next.gold) return {ok:false,reason:"Pas assez d’or : il faut "+next.gold+" PO.",cost:next};
-      state.company.gold-=next.gold;
-      const {requires,locked,...work}=next;
-      building.construction={kind:"building",...work,startDay:state.day,endDay:state.day+next.days};
+      const cost=buildCostFor(next,slaves),short=buildShortfall(state,cost);
+      if(short) return {ok:false,reason:short,cost};
+      payBuild(state,cost);
+      const {requires,locked,...work}=cost;
+      building.construction={kind:"building",...work,startDay:state.day,endDay:state.day+cost.days};
       return {ok:true,construction:building.construction};
     }
     // Entraînement libre à l'École de magie (Idan, 2026-11-02 ; règles : school-training.js) : chaque matin, le capitaine à
@@ -1907,6 +1971,7 @@
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
       villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,
       dormitoryPlaces,
       dormitoryExpansionCost,

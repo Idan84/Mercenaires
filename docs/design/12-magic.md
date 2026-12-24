@@ -129,13 +129,14 @@ soin moyen ≈ 135, ≈ 29 % des PV d'un allié du même stade.
 ### École du Feu (10 sorts)
 
 **Dégâts élémentaires** (Idan, 2026-12-24 : « On traite la magie comme les 3 dégâts physiques ») : la **résistance** à
-l'élément = Résistance à l'élément (équipement compris) **+ ou − la valeur de l'armure portée** + les bonus, au moins
-**−50 %**, sans plafond ; positive, elle retire d'abord la moitié de sa valeur en PV, puis son % du reste ; **à 100 % ou
-plus, immunisé** (l'absorption, qui soignait au-delà, reviendra par une compétence) ; voir [Dégâts et résistances
-V2](/design/#doc=formulas/degats-et-resistances-v2.md). Vaut pour le feu, le froid, la foudre, l'acide et le poison ; le
-malus de Gel baisse du % seulement. Feu (« brûlant ») : plates −20, mailles −10, brigandine −5, vêtements +5, cuir +15,
-cuir renforcé +18, écailles +35. Même règle pour le froid (« glaçant ») et la foudre (« foudroyant ») ; la fiche montre
-ces résistances avec l'armure.
+l'élément = Résistance à l'élément (équipement compris) **+ ou − la valeur de l'armure portée** + les bonus (+ Endurance
+/ 20 pour le feu, le froid et la foudre ; Idan, 2026-12-24 : « On est endurant, on résiste aux petits coups de froid, ou
+à un coup de jus ! »), au moins **−50 %**, sans plafond ; positive, elle retire d'abord la moitié de sa valeur en PV,
+puis son % du reste ; **à 100 % ou plus, immunisé** (l'absorption, qui soignait au-delà, reviendra par une compétence) ;
+voir [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md). Vaut pour le feu, le froid, la
+foudre, l'acide et le poison ; le malus de Gel baisse du % seulement. Feu (« brûlant ») : plates −20, mailles −10,
+brigandine −5, vêtements +5, cuir +15, cuir renforcé +18, écailles +35. Même règle pour le froid (« glaçant ») et la
+foudre (« foudroyant ») ; la fiche montre ces résistances avec l'armure.
 
 | Sort | Action | Effet | Portée / zone | Mana (base) |
 |---|---|---|---|---|

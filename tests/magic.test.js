@@ -434,7 +434,7 @@ assert.deepEqual(combat.hexLineSides({q:0,r:0},{q:3,r:0}),[combat.hexLine({q:0,r
 assert.match(magic.canCast(caster,enemy,"ice_arrow",{lineOfSight:false}).reason,/ligne de vue/);
 // Gel : le malus baisse avec la protection contre le froid de la cible (Résistance au froid 20 : 26 × 0,8 → 21).
 const frozen=mage({pm:50,vie:1,int:50});
-Object.assign(frozen.stats,{Vitesse:50,Dextérité:40});
+Object.assign(frozen.stats,{Vitesse:50,Dextérité:40,Endurance:0});
 frozen.resistances={"Résistance au froid":20};
 const chilled=unit(frozen,{q:1,r:0,team:"enemy"});
 assert.match(magic.canCast(caster,adjacent,"freeze").reason,/ennemi/);
@@ -471,10 +471,11 @@ assert.equal(combat.elementalDamage(armoredUnit(null,4,{elementalBonus:{feu:{bon
 // figée 1 tour (2 pour un maître), elle ne subit que la moitié des dégâts. Pas de coup critique.
 assert.deepEqual([magic.duration(beginner,"ice_prison"),magic.duration(expert,"ice_prison"),magic.range(beginner,"ice_prison")],[1,2,7]);
 const iceTarget=unit(mage({pm:50,vie:1,int:50}),{q:3,r:0,team:"enemy"});
-assert.equal(magic.paralysisResistance(caster,iceTarget,"ice_prison"),50-31.5*0.5);
+// + 2 au froid : Endurance 50 / 20 (Idan, 2026-12-24).
+assert.equal(magic.paralysisResistance(caster,iceTarget,"ice_prison"),50+2-31.5*0.5);
 queue=[0,0.99];
 out=magic.cast(caster,iceTarget,"ice_prison");
-assert.deepEqual(out.frozen,{resist:50-31.5*0.5,roll:100,resisted:false,turns:1,factor:0.5});
+assert.deepEqual(out.frozen,{resist:50+2-31.5*0.5,roll:100,resisted:false,turns:1,factor:0.5});
 queue=[0,0];
 assert.equal(magic.cast(caster,iceTarget,"ice_prison").frozen.resisted,true);
 // Figé : les dégâts d'un sort élémentaire sont divisés par deux (moteur de combat).
@@ -648,7 +649,7 @@ assert.deepEqual([out.success,out.element,out.zone.shape,out.zone.length,out.zon
 // perd sa prochaine activation. Le métal conduit : en plates, on résiste beaucoup moins.
 const tense=unit(mage({pm:50,vie:1,int:50}),{q:3,r:0,team:"enemy"});
 const resist=magic.paralysisResistance(caster,tense,"paralysis");
-assert.equal(resist,50-31.5*0.5);
+assert.equal(resist,50+2-31.5*0.5,"+ 2 à la foudre : Endurance 50 / 20");
 const platedFoe=armoredUnit("Armure de plates",0,{q:3,r:0,team:"enemy"});
 platedFoe.character.stats.Constitution=50;
 assert.equal(magic.paralysisResistance(caster,platedFoe,"paralysis"),5,"le métal conduit la foudre (plates −45) : au moins 5 %");

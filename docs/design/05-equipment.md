@@ -215,13 +215,14 @@ la première place libre. Code : game-core/equipment-compare.js (les calculs, su
 
 ### Caractéristiques équipées (Idan, 2026-10-24)
 
-L’onglet Caractéristiques montre les valeurs **au combat**, équipement compris (set 1 en main) : rouge si elles baissent,
-vert si elles montent, détail au survol (Vitesse : handicap de l’armure et poids des objets tenus ; Esquive : handicap de
-l’armure ; Initiative ; Dextérité : malus de l’armure, combat à deux armes). Les résistances comptent l’armure
-portée et, pour les trois types physiques, l’Endurance / 10 (Idan, 2026-12-24 : « l’armure donne simplement des bonus
-de résistances physiques et élémentaires »). La Taverne compare sans équipement. Trois colonnes (Idan, 2026-10-31) :
-**Attaque**, **Défense** ; **Vitesse**, **Magie**, **Moral et commandement** ; **Protection de l’armure** (tranchant,
-perforant, contondant) et **Résistances** (tranchant, perforant, contondant, feu, froid, foudre, poison).
+L’onglet Caractéristiques montre les valeurs **au combat**, équipement compris (set 1 en main) : rouge si elles
+baissent, vert si elles montent, détail au survol (Vitesse : handicap de l’armure et poids des objets tenus ; Esquive :
+handicap de l’armure ; Initiative ; Dextérité : malus de l’armure, combat à deux armes). Les résistances comptent
+l’armure portée et l’Endurance : / 10 pour les trois types physiques, / 20 pour le feu, le froid et la foudre (Idan,
+2026-12-24 : « l’armure donne simplement des bonus de résistances physiques et élémentaires »). La Taverne compare sans
+équipement. Trois colonnes (Idan, 2026-10-31) : **Attaque**, **Défense** ; **Vitesse**, **Magie**, **Moral et
+commandement** ; **Protection de l’armure** (tranchant, perforant, contondant) et **Résistances** (tranchant, perforant,
+contondant, feu, froid, foudre, poison).
 
 ### Bottes (Idan, 2026-10-24)
 
@@ -237,7 +238,8 @@ Perception : Toucher, Perception défensive.
 ### Ceintures (Idan, 2026-10-24)
 
 Emplacement **Ceinturon** (pas les poches ; `belts.json`) : **de mana** (Réserve de mana), **d’endurance**, **de
-courage**. Endurance : déplacement, résistances physiques (+ Endurance / 10), et en fin de mission blessure et
+courage**. Endurance : déplacement, résistances (+ Endurance / 10 aux physiques, / 20 au feu, au froid et à la
+foudre), et en fin de mission blessure et
 convalescence ; Courage :
 Initiative, tests de Courage ; Réserve de mana : magie.
 

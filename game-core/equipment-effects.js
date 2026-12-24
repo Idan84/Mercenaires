@@ -98,12 +98,14 @@
       add("Points de vie",engine.maxHp(bare),engine.maxHp(unit),[["Constitution",3],["Endurance",0.6],["Volonté",0.3]]
         .filter(([stat])=>hpGap(stat)).map(([stat,factor])=>({label:stat+" avec l’équipement",delta:factor*hpGap(stat),reason:"hp"})));
       // Résistances élémentaires (Idan, 2026-10-25) : + ou − la valeur de l'armure portée pour l'élément (plates −20 au feu,
-      // écailles +35…), comme les dégâts de feu les comptent ; la protection appliquée vaut au moins −50, sans plafond.
+      // écailles +35…), comme les dégâts de feu les comptent ; la protection appliquée vaut au moins −50, sans plafond ; +
+      // Endurance / 20 (Idan, 2026-12-24).
       for(const [stat,element] of [["Résistance au feu","feu"],["Résistance au froid","froid"],["Résistance à la foudre","foudre"]]){
         const protection=engine.elementalProtection?.(unit,element);
         if(!protection) continue;
-        const armor=engine.armorItem(unit);
+        const armor=engine.armorItem(unit),endurance=protection.resistance-engine.statWithGear(unit,stat);
         add(stat,engine.baseValue(unit,stat),protection.resistance+protection.armor,[...gearLines(unit,stat),
+          ...(endurance?[{label:"Endurance",delta:endurance,reason:"endurance"}]:[]),
           ...(armor&&protection.armor?[{label:itemLabel(armor),delta:protection.armor,reason:"armorElement"}]:[])]);
       }
       // Résistances physiques (Idan, 2026-12-24) : celle du corps (cape comprise), + Endurance / 10, + l'armure portée pour le

@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 542,
+  "row_count": 543,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -1053,9 +1053,9 @@
     {
       "nom": "Progression — Résistances — autres résistances",
       "code": "progression.resistance.other_resistances_xp",
-      "description": "XP de chacune des quatre autres résistances, par blessure effectivement subie (08 §2). Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »).",
+      "description": "XP de chacune des quatre autres résistances, par blessure effectivement subie (08 §2). Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »). Ramené à −1 (Idan, 2026-12-24 : « Baisse à -1 pour le reste. Le vétéran devient plus résistant »).",
       "formule": "Progression naturelle V1",
-      "valeur": -8,
+      "valeur": -1,
       "version": "V1"
     },
     {
@@ -2352,6 +2352,14 @@
       "description": "L’Endurance ajoute Endurance / ce diviseur (arrondi en dessous) aux trois résistances physiques : tranchant, perforant, contondant (Idan, 2026-12-24 : « L’endurance ajoute aux trois »).",
       "formule": "Dégâts et résistances",
       "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Résistances magiques — diviseur d’Endurance",
+      "code": "combat.resistance.magic_endurance_divisor",
+      "description": "L’Endurance ajoute Endurance / ce diviseur (arrondi en dessous) aux résistances au feu, au froid et à la foudre (Idan, 2026-12-24 : « On peut ajouter également Endurance / 20 aux résistances magiques. On est endurant, on résiste aux petits coups de froid, ou à un coup de jus ! »). Ni le poison ni l’acide.",
+      "formule": "Dégâts et résistances",
+      "valeur": 20,
       "version": "V1"
     },
     {

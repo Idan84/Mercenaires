@@ -2,8 +2,8 @@
 
 Code: combat.damage.type_resistance
 Domaine: Combat
-Expression: r = body[type] + floor(endurance / 10) (types physiques) + armor[type] × armor_factor (malus en entier)
-+ bonus;
+Expression: r = body[type] + floor(endurance / 10) (types physiques) ou floor(endurance / 20) (feu, froid, foudre)
++ armor[type] × armor_factor (malus en entier) + bonus;
 applied = max(r, -50); if applied >= 100: 0; fixed = applied > 0 ? 0.5 × applied : 0;
 hp_loss = ceil(max(0, blow - fixed) × (1 - applied / 100))
 Statut: Validée
@@ -43,15 +43,17 @@ Elle remplace [Blesser CAC V1](/design/#doc=formulas/blesser-cac-v1.md),
 Une seule valeur par type : tranchant, perforant, contondant, feu, froid, foudre, acide, poison.
 
 $$
-R = Corps_{type} + Endurance/10 + Armure_{type} \times part + Bonus
+R = Corps_{type} + Endurance/n + Armure_{type} \times part + Bonus
 $$
 
 - **Corps** : les trois résistances physiques du personnage (Résistance au tranchant, au perforant, au contondant), qui
   remplacent la Résistance physique, ou ses résistances élémentaires. « Résistance physique » reste le nom du groupe :
   ce qui la donne (la cape, Peau de pierre, la salle d'entraînement) monte les trois, et c'est la valeur des trois pour
   une créature qui n'en précise pas une seule.
-- **Endurance** : + Endurance / 10 (arrondi en dessous) aux trois résistances physiques seulement (« L'endurance ajoute
-  aux trois »).
+- **Endurance** : + Endurance / 10 (arrondi en dessous) aux trois résistances physiques (« L'endurance ajoute aux
+  trois ») ; + Endurance / 20 au feu, au froid et à la foudre (« On peut ajouter également Endurance / 20 aux
+  résistances magiques. On est endurant, on résiste aux petits coups de froid, ou à un coup de jus ! ») ; rien au poison
+  ni à l'acide.
 - **Armure** : sa valeur pour le type, qualité comprise (Usée × 0,8 si positive, ÷ 0,8 si négative). Les valeurs
   physiques des armures sont 40 % des anciennes (plates : 36 tranchant, 28 perforant, 15 contondant).
 - **Part de l'armure** : 1 ; 0 après un critique au Toucher ; 0,5 dans le dos (« On peut laisser 50 % des valeurs de

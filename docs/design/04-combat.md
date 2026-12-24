@@ -200,8 +200,9 @@ des valeurs de l'armure au jet de dégâts ? »).
 
 L'étape Blesser et la pénétration d'armure disparaissent (Idan : « La PA d'une arme... bah, ça devrait pas exister ?
 Elle a un type de dégât, ça oui ») : l'arme garde ses types. La résistance à un type vaut celle du corps (+ Endurance /
-10 pour les trois types physiques), + l'armure portée, + les bonus ; elle retire d'abord la moitié de sa valeur en PV,
-puis son % du reste ; à 100 % ou plus, immunisé ; négative, elle ajoute des dégâts, jamais sous −50 %.
+10 pour les trois types physiques, + Endurance / 20 pour le feu, le froid et la foudre), + l'armure portée, + les
+bonus ; elle retire d'abord la moitié de sa valeur en PV, puis son % du reste ; à 100 % ou plus, immunisé ; négative,
+elle ajoute des dégâts, jamais sous −50 %.
 
 **Le type de dégâts du coup** : l'Intelligence le choisit à chaque coup, parmi les types de l'arme ([Sélection du type
 de dégâts par Intelligence](/design/#doc=formulas/selection-du-type-de-degats-par-intelligence.md)), sur les dégâts qui

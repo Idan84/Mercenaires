@@ -743,6 +743,8 @@ assert.equal(combat.spellPhysicalDamage(tough(20,{Endurance:57}),100).damage,Mat
   assert.deepEqual([combat.elementalDamage(burnt(150),"feu",100).damage,combat.elementalDamage(burnt(150),"feu",100).heal],[0,0],
     "au-delà de 100 % : immunisé, sans soin (l'absorption sera une compétence)");
 }
-assert.equal(combat.typeResistance(tough(30,{Endurance:90}),"feu").total,0,"l'Endurance ne compte pas contre les éléments");
+// Endurance / 20 aux résistances magiques, feu, froid et foudre (Idan, 2026-12-24) ; ni le poison ni l'acide.
+for(const element of ["feu","froid","foudre"]) assert.equal(combat.typeResistance(tough(30,{Endurance:90}),element).total,4,element);
+for(const element of ["poison","corrosif"]) assert.equal(combat.typeResistance(tough(30,{Endurance:90}),element).total,0,element);
 
 console.log(JSON.stringify({ok:true},null,2));

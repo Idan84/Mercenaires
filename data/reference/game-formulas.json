@@ -175,7 +175,7 @@
       "nom": "Dégâts et résistances V2",
       "code": "combat.damage.type_resistance",
       "domaine": "Combat",
-      "expression": "r = body[type] + (type in physical ? floor(endurance/10) : 0) + armor[type]*armor_factor (malus en entier) + bonus[type]; armor_factor = hit_critical_success ? 0 : backstab ? 0.5 : 1; applied = max(r, -50); if applied >= 100: hp_loss = 0 (immunisé); fixed = applied > 0 ? 0.5*applied : 0; hp_loss = ceil(max(0, blow - fixed) * (1 - applied/100))",
+      "expression": "r = body[type] + (type in physical ? floor(endurance/10) : type in [feu, froid, foudre] ? floor(endurance/20) : 0) + armor[type]*armor_factor (malus en entier) + bonus[type]; armor_factor = hit_critical_success ? 0 : backstab ? 0.5 : 1; applied = max(r, -50); if applied >= 100: hp_loss = 0 (immunisé); fixed = applied > 0 ? 0.5*applied : 0; hp_loss = ceil(max(0, blow - fixed) * (1 - applied/100))",
       "maximum": null,
       "minimum": 0,
       "notes": "Idan, 2026-12-24 : Toucher puis Dégâts, sans étape Blesser ni pénétration d'armure ; une résistance par type (tranchant, perforant, contondant, feu, froid, foudre, acide, poison), l'Endurance s'ajoutant aux trois types physiques. blow = la force du coup de Dégâts PV physiques V1 (dés × qualité × prise × élan × Force). Remplace combat.melee.wound_probability et combat.ranged.wound_probability. Constantes : combat.resistance.* de formula-constants.json. Valeurs à équilibrer : « je fais toujours primer la logique avant l'équilibrage des valeurs ».",

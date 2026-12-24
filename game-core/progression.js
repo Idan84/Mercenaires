@@ -253,7 +253,7 @@
       chanceCriticalFailure:k("progression.chance.critical_failure_xp",120),
       chanceCriticalSuccess:k("progression.chance.critical_success_xp",-20),
       resistanceWound:k("progression.resistance.wound_xp",32),
-      resistanceOthers:k("progression.resistance.other_resistances_xp",-8),
+      resistanceOthers:k("progression.resistance.other_resistances_xp",-1),
       constitutionHpHealed:k("progression.constitution.hp_healed_xp",4),
       courageChargeAttempt:k("progression.courage.charge_attempt_xp",200),
       speedFleeHex:k("progression.speed.flee_hex_xp",8),

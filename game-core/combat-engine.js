@@ -33,6 +33,8 @@
   // Les types qu'une arme peut se voir ajouter (Idan, 2026-12-24 : « On passe à "ajoute un choix" ») : une gemme de Feu,
   // de Glace, de Foudre ou d'Acide ajoute son élément aux choix de l'arme (item.addedDamageTypes).
   const ADDED_DAMAGE_TYPES=["feu","froid","foudre","corrosif"];
+  // Les résistances magiques, où l'Endurance compte aussi (Idan, 2026-12-24) : ni le poison ni l'acide.
+  const MAGIC_ELEMENTS=["feu","froid","foudre"];
 
   function createCombatEngine(reference,options={}){
     const random=options.random||Math.random;
@@ -116,10 +118,13 @@
     // Approximation projectile V1 ; couloir de tir décidé par Idan le 2026-10-08.
     // Résistances (Idan, 2026-12-24) : une valeur par type de dégâts retire d'abord fixedShare × sa valeur en PV, puis son %
     // du reste ; à immunity ou plus, plus rien ; une valeur négative n'a pas de part fixe et ajoute des dégâts, jusqu'à min.
-    // L'Endurance ajoute Endurance / enduranceDivisor aux trois résistances physiques.
+    // L'Endurance ajoute Endurance / enduranceDivisor aux trois résistances physiques, et Endurance / magicEnduranceDivisor
+    // aux résistances magiques, feu, froid et foudre (Idan, 2026-12-24 : « On est endurant, on résiste aux petits coups de
+    // froid, ou à un coup de jus ! »).
     const RESIST={
       fixedShare:constant("combat.resistance.fixed_share",0.5),
       enduranceDivisor:constant("combat.resistance.endurance_divisor",10),
+      magicEnduranceDivisor:constant("combat.resistance.magic_endurance_divisor",20),
       immunity:constant("combat.resistance.immunity",100),
       min:constant("combat.elemental.protection_min",-50),
       backstabArmor:constant("combat.backstab.damage_type_resistance_multiplier",0.5)
@@ -662,7 +667,9 @@
       const physical=PHYSICAL_TYPES.find(t=>t.name===type);
       if(physical) return statWithGear(unit,physical.resistance)+Math.floor(statWithGear(unit,"Endurance")/RESIST.enduranceDivisor);
       const meta=ELEMENTS[type];
-      return meta?.resistance?statWithGear(unit,meta.resistance):0;
+      if(!meta?.resistance) return 0;
+      const endurance=MAGIC_ELEMENTS.includes(type)?Math.floor(statWithGear(unit,"Endurance")/RESIST.magicEnduranceDivisor):0;
+      return statWithGear(unit,meta.resistance)+endurance;
     }
     function armorTypeResistance(unit,type){
       return PHYSICAL_TYPES.some(t=>t.name===type)?effectiveArmorResistance(unit,type):armorElementalResistance(unit,type);

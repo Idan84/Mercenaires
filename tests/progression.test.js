@@ -29,7 +29,7 @@ const rules=P.createProgressionRules({reference:{...reference,formulaConstants:{
 // gagné partout »), puis doublées à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau ») ; la courbe,
 // les seuils et les parts de régression inchangés.
 assert.deepEqual(real.constants,{
-  curve:10,zoneWidth:50,zoneDivisors:[4,2,1,0.75],startPosition:0.5,chanceCriticalFailure:120,chanceCriticalSuccess:-20,resistanceWound:32,resistanceOthers:-8,
+  curve:10,zoneWidth:50,zoneDivisors:[4,2,1,0.75],startPosition:0.5,chanceCriticalFailure:120,chanceCriticalSuccess:-20,resistanceWound:32,resistanceOthers:-1,
   constitutionHpHealed:4,courageChargeAttempt:200,speedFleeHex:8,charismaKnockout:200,perceptionBackstabWound:40,
   forceLoadThreshold:0.25,forceLoadXp:80,
   dexterityChain:200,dodgeWoundTaken:40,enduranceHeavyArmorHex:8,willCourageHeld:80,willRecovery:80,intelligenceWorstChoice:120,
@@ -103,7 +103,7 @@ assert.deepEqual(rules.gains(a.progress),{stats:{Courage:100,Charisme:50},resist
 assert.deepEqual(rules.gains(d.progress),{
   stats:{Chance:25,Constitution:12,Vitesse:6,Perception:10,Esquive:2*10},
   // Une blessure physique ne retire rien aux deux autres types physiques.
-  resistances:{"Résistance au tranchant":8,"Résistance au contondant":8,"Résistance au feu":-4,"Résistance au froid":-4,"Résistance à la foudre":-4,"Résistance au poison":-4},
+  resistances:{"Résistance au tranchant":8,"Résistance au contondant":8,"Résistance au feu":-0.5,"Résistance au froid":-0.5,"Résistance à la foudre":-0.5,"Résistance au poison":-0.5},
   skills:{}
 });
 assert.deepEqual(rules.gains(null),{stats:{},resistances:{},skills:{}});
@@ -199,7 +199,7 @@ const mixed={};
 P.recordWound(mixed,"tranchant");P.recordWound(mixed,"feu");
 assert.deepEqual(mixed.progress.wounds,{"Résistance au tranchant":1,"Résistance au feu":1});
 assert.deepEqual(rules.gains(mixed.progress).resistances,{
-  "Résistance au tranchant":8-2,"Résistance au perforant":-2,"Résistance au contondant":-2,"Résistance au feu":8-2,"Résistance au froid":-4,"Résistance à la foudre":-4,"Résistance au poison":-4
+  "Résistance au tranchant":8-0.25,"Résistance au perforant":-0.25,"Résistance au contondant":-0.25,"Résistance au feu":8-0.25,"Résistance au froid":-0.5,"Résistance à la foudre":-0.5,"Résistance au poison":-0.5
 });
 
 // Force (Idan, 2026-10-07) : charge = malus de vitesse de base de l'armure et des armes équipées (deux sets) ;
@@ -448,7 +448,7 @@ assert.deepEqual(friend.progress.wounds,{"Résistance au feu":2});
 assert.equal(pyro.progress.knockouts,1);
 assert.deepEqual(pyro.progress.enemyKnockouts,{gob:30});
 assert.deepEqual(pyro.progress.enemyWounds,{gob:30});
-assert.deepEqual(rules.gains(goblin.progress).resistances,{"Résistance au feu":8,"Résistance au tranchant":-2,"Résistance au perforant":-2,"Résistance au contondant":-2,"Résistance au froid":-2,"Résistance à la foudre":-2,"Résistance au poison":-2});
+assert.deepEqual(rules.gains(goblin.progress).resistances,{"Résistance au feu":8,"Résistance au tranchant":-0.25,"Résistance au perforant":-0.25,"Résistance au contondant":-0.25,"Résistance au froid":-0.25,"Résistance à la foudre":-0.25,"Résistance au poison":-0.25});
 
 // XP de combat (Idan, 2026-11-08 : « On ajoute : Vitesse +1 par case parcourue en combat… Constitution +2 XP par PV de
 // dégâts encaissés et survécus… Endurance +10 par tour passé au contact d'un ennemi… Perception +20 par tir qui touche

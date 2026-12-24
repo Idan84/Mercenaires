@@ -78,10 +78,11 @@ Coût d'un seul point : 53 XP à 10, 169 à 30, 381 à 50, 763 à 75, 1 518 à 1
 ### Résistances — « Ce qui ne te tue pas te rend plus fort »
 
 À chaque **blessure effectivement subie** d'un type de dégâts (tranchant, perforant, contondant, feu, froid, foudre,
-poison) : `+32 XP` à la résistance de ce type, `−8 XP` aux autres familles. Les trois résistances physiques remplacent
-la Résistance physique (Idan, 2026-12-24) : une blessure tranchante fait progresser la Résistance au tranchant et ne
-retire rien aux deux autres types physiques (comme l'ancienne Résistance physique unique) ; elle retire 8 XP à chacune
-des quatre résistances élémentaires ; une blessure élémentaire retire 8 XP à chacune des six autres. L'acide ne fait
+poison) : `+32 XP` à la résistance de ce type, `−1 XP` aux autres familles (Idan, 2026-12-24 : « Baisse à -1 pour le
+reste. Le vétéran devient plus résistant » ; c'était −8). Les trois résistances physiques remplacent la Résistance
+physique (Idan, 2026-12-24) : une blessure tranchante fait progresser la Résistance au tranchant et ne retire rien aux
+deux autres types physiques (comme l'ancienne Résistance physique unique) ; elle retire 1 XP à chacune des quatre
+résistances élémentaires ; une blessure élémentaire retire 1 XP à chacune des six autres. L'acide ne fait
 progresser aucune résistance. Jamais sous 0 XP ; pas de plafond.
 
 - **Dégâts mixtes** : chaque composante est résolue séparément (Physique + Feu : tout le Physique, puis tout le Feu).

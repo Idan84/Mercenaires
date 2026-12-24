@@ -8,7 +8,8 @@
 // - Perception : + bottes de perception ;
 // - Endurance, Courage, Réserve de mana : + ceinture (Idan, 2026-10-24) ;
 // - Puissance magique, Volonté, Chance : + amulette (Idan, 2026-10-24) ;
-// - Esquive, Résistance physique, Discrétion : + cape (Idan, 2026-10-24 ; des points pour la Résistance physique) ;
+// - Esquive, Discrétion : + cape (Idan, 2026-10-24) ; résistances au tranchant, au perforant et au contondant : + cape de
+//   résistance physique (des points), + Endurance / 10, + l'armure portée pour le type (Idan, 2026-12-24) ;
 //   Discrétion : − handicap de l'armure (Idan, 2026-11-12) ;
 // - Force, Pièges : + gants (Idan, 2026-10-24) ;
 // - Charisme, Intimidation : + culotte (Idan, 2026-10-24) ;
@@ -18,7 +19,7 @@
 // - Initiative : calculée avec la Vitesse au combat, le Courage avec la ceinture, la Volonté avec l'amulette et
 //   l'Intelligence avec le chapeau ;
 // - Points de vie : PV max calculés avec la Constitution, l'Endurance et la Volonté équipées (Idan, 2026-10-25) ;
-// - Dextérité : + gants de dextérité, réduite par le combat à deux armes ;
+// - Dextérité : + gants de dextérité, − le malus de l'armure, réduite par le combat à deux armes ;
 // - Résistances au feu, au froid et à la foudre : + ou − la valeur de l'armure pour l'élément (Idan, 2026-10-25).
 // Chaque effet donne la valeur de base, la valeur équipée et les lignes du détail (objet ou raison, écart).
 // Dégâts de chaque set d'armes (Idan, 2026-10-24) : ceux du combat avant la résistance de la cible.
@@ -76,7 +77,7 @@
         [...gearLines(unit,"Esquive"),...(armor&&dodge?[{label:itemLabel(armor),delta:-dodge,reason:"armor"}]:[]),
           ...(oneHand?[{label:"Combat à une main",delta:oneHand,reason:"style"}]:[])]);
       for(const stat of ["Perception","Endurance","Courage","Réserve de mana","Puissance magique","Volonté","Chance",
-        "Résistance physique","Discrétion","Force","Pièges","Charisme","Intimidation","Constitution","Intelligence","Compagnon animal",
+        "Discrétion","Force","Pièges","Charisme","Intimidation","Constitution","Intelligence","Compagnon animal",
         ...(engine.MAGIC_SCHOOLS||[])]){
         add(stat,engine.baseValue(unit,stat),engine.statWithGear(unit,stat),gearLines(unit,stat));
       }
@@ -97,26 +98,41 @@
       add("Points de vie",engine.maxHp(bare),engine.maxHp(unit),[["Constitution",3],["Endurance",0.6],["Volonté",0.3]]
         .filter(([stat])=>hpGap(stat)).map(([stat,factor])=>({label:stat+" avec l’équipement",delta:factor*hpGap(stat),reason:"hp"})));
       // Résistances élémentaires (Idan, 2026-10-25) : + ou − la valeur de l'armure portée pour l'élément (plates −20 au feu,
-      // écailles +35…), comme les dégâts de feu les comptent ; la protection appliquée vaut au moins −50, sans plafond.
+      // écailles +35…), comme les dégâts de feu les comptent ; la protection appliquée vaut au moins −50, sans plafond ; +
+      // Endurance / 20 (Idan, 2026-12-24).
       for(const [stat,element] of [["Résistance au feu","feu"],["Résistance au froid","froid"],["Résistance à la foudre","foudre"]]){
         const protection=engine.elementalProtection?.(unit,element);
         if(!protection) continue;
-        const armor=engine.armorItem(unit);
+        const armor=engine.armorItem(unit),endurance=protection.resistance-engine.statWithGear(unit,stat);
         add(stat,engine.baseValue(unit,stat),protection.resistance+protection.armor,[...gearLines(unit,stat),
+          ...(endurance?[{label:"Endurance",delta:endurance,reason:"endurance"}]:[]),
           ...(armor&&protection.armor?[{label:itemLabel(armor),delta:protection.armor,reason:"armorElement"}]:[])]);
       }
+      // Résistances physiques (Idan, 2026-12-24) : celle du corps (cape comprise), + Endurance / 10, + l'armure portée pour le
+      // type, comme les dégâts la comptent.
+      for(const type of engine.PHYSICAL_TYPES||[]){
+        const r=engine.typeResistance(unit,type.name),armor=engine.armorItem(unit);
+        const endurance=r.resistance-engine.statWithGear(unit,type.resistance);
+        add(type.resistance,engine.baseValue(unit,type.resistance),r.resistance+r.armor,[...gearLines(unit,type.resistance),
+          ...(endurance?[{label:"Endurance",delta:endurance,reason:"endurance"}]:[]),
+          ...(armor&&r.armor?[{label:itemLabel(armor),delta:r.armor,reason:"armorType"}]:[])]);
+      }
       const dexterity=Number(character.stats["Dextérité"])||0,dual=engine.effectiveDexterity(unit);
-      const gloved=engine.statWithGear(unit,"Dextérité");
+      // Le malus de Dextérité de l'armure (Idan, 2026-12-24 : « on met le malus de dextérité partout »).
+      const gloved=engine.statWithGear(unit,"Dextérité"),armored=engine.armoredDexterity(unit),dexArmor=engine.armorItem(unit);
       const weaponDex=engine.attackStatBonus?.(unit,"Dextérité")||0,held=engine.activeWeaponItem(unit);
       add("Dextérité",dexterity,dual,[...gearLines(unit,"Dextérité"),
+        ...(dexArmor&&armored<gloved?[{label:itemLabel(dexArmor),delta:armored-gloved,reason:"armor"}]:[]),
         ...(weaponDex?[{label:itemLabel(held),delta:weaponDex,reason:"weaponAttack"}]:[]),
-        ...(engine.isDualWielding(unit)?[{label:"Combat à deux armes",delta:dual-gloved-weaponDex,reason:"dual"}]:[])]);
+        ...(engine.isDualWielding(unit)?[{label:"Combat à deux armes",delta:dual-armored-weaponDex,reason:"dual"}]:[])]);
       return result;
     }
 
-    // Cible sans Résistance physique ni armure : les dégâts restent ceux d'avant la résistance.
+    // Cible sans résistance ni armure : les dégâts restent ceux d'avant la résistance.
     const TARGET={character:{resistances:{},items:[],equipment:null}};
     const capitalize=text=>text.charAt(0).toUpperCase()+text.slice(1);
+    // La colonne de la puissance d'un type (weapons.json), encore montrée par la fiche jusqu'au retrait de la pénétration.
+    const POWER_COLUMN={tranchant:"puissance_tranchante_base",perforant:"puissance_perforante_base",contondant:"puissance_contondante_base"};
 
     // Un coup : jet minimum et maximum de l'arme (qualité, prise à deux mains, Force en mêlée), Précision et Puissance
     // de l'attaquant, types et pénétrations d'armure.
@@ -126,7 +142,7 @@
       const item=engine.activeWeaponItem(unit),weapon=engine.weaponTemplate(item);
       if(!weapon) return null;
       const mode=engine.isRangedWeapon(weapon)?"ranged":"melee";
-      const damage=roll=>engine.physicalDamage(unit,TARGET,mode,0,{roll,resistanceRoll:2});
+      const damage=roll=>engine.physicalDamage(unit,TARGET,mode,0,{roll});
       const low=damage("min"),high=damage("max");
       const twoHands=mode==="melee"&&weapon.prise==="Au choix"&&engine.usesTwoHands(unit,weapon);
       const factors=[
@@ -135,9 +151,15 @@
         // La Force : au corps à corps, et au tir avec une fronde (weapons.json, force_au_tir ; Idan, 2026-12-20).
         mode==="melee"||engine.forceAtRange?.(weapon)?{label:"Force",factor:2*engine.statWithGear(unit,"Force")/100}:null
       ].filter(Boolean);
+      // Le critique au Toucher (Idan, 2026-12-24 : « On ajoute une ligne Critique % ») : la meilleure chance parmi les types
+      // de l'arme, comme l'aperçu de mission ; un coup perforant au contact y ajoute la Dextérité sous armure.
+      const matchups=engine.damageMatchups(TARGET,weapon);
+      const criticals=(matchups.length?matchups:[{type:"contondant"}]).map(m=>({type:capitalize(m.type),
+        chance:engine.criticalChance(unit,{type:m.type,mode})}));
+      const critical=Math.max(...criticals.map(x=>x.chance));
       return {hand,name:item.name,mode,twoHands,dice:low.weaponDice,min:low.damage,max:high.damage,factors,
-        precision:engine.attackPrecision(unit),power:engine.attackPower(unit,mode),
-        types:engine.damageMatchups(TARGET,weapon).map(m=>({type:capitalize(m.type),power:m.power}))};
+        precision:engine.attackPrecision(unit),power:engine.attackPower(unit,mode),critical,criticals,
+        types:matchups.map(m=>({type:capitalize(m.type),power:Number(weapon[POWER_COLUMN[m.type]])||0}))};
     }
 
     // [{set, strikes}] pour les sets 1 et 2 : l'arme principale, la main secondaire au combat à deux armes, et l'arme

@@ -25,6 +25,8 @@
     const armors=new Map(rows(reference?.baseArmors).map(a=>[a.nom,a]));
     const skills=new Map(rows(reference?.skills).map(s=>[s.nom,s]));
     const qualityCode=new Map(rows(reference?.itemQualities).map(q=>[q.nom,q.code]));
+    // Les trois résistances physiques (combat-engine.js, PHYSICAL_TYPES).
+    const PHYSICAL_RESISTANCES=["Résistance au tranchant","Résistance au perforant","Résistance au contondant"];
     const mountByCode=new Map(rows(reference?.mounts).map(x=>[x.code,x]));
     // Réputation d'une fiche d'ennemi (Idan, 2026-11-08) : 3 × ses points de combat (reputation.enemy.points_factor).
     const enemyReputationFactor=Number(rows(reference?.formulaConstants).find(r=>r.code==="reputation.enemy.points_factor")?.valeur??3);
@@ -260,7 +262,14 @@
       c.reputationCareerDelta=0;
       delete c.reputationBreakdown;
       c.stats={...c.stats,...arch.caracteristiques};
+      // Résistance physique (Idan, 2026-12-24) : celle de la fiche vaut pour les trois résistances physiques, sauf celles
+      // que la fiche précise (le squelette, le spectre) ; celles du personnage de base ne comptent plus.
+      const group=arch.resistances?.["Résistance physique"];
       c.resistances={...c.resistances,...arch.resistances};
+      if(group!=null){
+        for(const name of PHYSICAL_RESISTANCES) if(arch.resistances[name]==null) c.resistances[name]=group;
+        delete c.resistances["Résistance physique"];
+      }
       c.pvMax=c.pv=arch.pv;
       const martial={};
       for(const [key,value] of Object.entries(c.skills?.martial||{})) martial[key]=typeof value==="boolean"?false:0;
@@ -297,12 +306,11 @@
       }
       c.items=items;
       c.equipment={...(c.equipment||{}),slots,profile:{...(c.equipment?.profile||{}),type:items[0]?.combatFamily||"melee"}};
-      // Morts-vivants (Idan, 2026-11-06) : sans peur (mort_vivant), insensibles au poison, insensibles aux armes (le spectre),
-      // dégâts subis selon le type (squelettes : « très résistants aux dégâts tranchants, très faibles aux contondants »).
+      // Morts-vivants (Idan, 2026-11-06) : sans peur (mort_vivant), insensibles au poison. Le spectre insensible aux armes
+      // et les squelettes (« très résistants aux dégâts tranchants, très faibles aux contondants ») passent par leurs
+      // résistances par type (Idan, 2026-12-24 : 100 partout ; +50 tranchant, −50 contondant).
       if(arch.mort_vivant) c.undead=true;
       if(arch.insensible_poison) c.immunePoison=true;
-      if(arch.immunite_physique) c.immunePhysical=true;
-      if(arch.degats_subis) c.damageTypeFactors={...arch.degats_subis};
       // Sorts de la fiche (le nécromancien ; Idan, 2026-11-06) : ses écoles, ses sorts et leur maîtrise, dans l'ordre où l'IA
       // les essaie (aiSpells) ; la fiche remplace ceux tirés à la génération ; mana plein au départ. Une fiche sans sorts
       // n'en lance aucun (Idan, 2026-11-07 : le troll lançait les sorts de son personnage de base).

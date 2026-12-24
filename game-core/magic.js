@@ -585,9 +585,11 @@
           result.zone={center:{q:target.q,r:target.r},radius:zoneRadius(caster,code)};
           result.storm={code:s.code,element:s.element,factor:effectFactor(caster,code),critical:result.critical,turns:Math.max(1,duration(caster,code))};
         }else if(s.effet==="malus_caracteristiques"){
-          // Gel : le malus baisse avec la protection de la cible contre l'élément (résistance, armure, Armure de feu).
-          const raw=bonus(caster,code),hit=combat.elementalDamage(target,s.element,raw);
-          result.effect={code:s.code,element:s.element,stats:targetStats(code),raw,malus:hit.damage,protection:hit.applied,
+          // Gel : le malus baisse du % de résistance de la cible à l'élément (résistance, armure, Armure de feu) ; un
+          // malus de caractéristique n'est pas un dégât, sans part fixe ; à 100 % ou plus, aucun malus.
+          const raw=bonus(caster,code),applied=combat.elementalProtection(target,s.element).applied;
+          const malus=applied>=100?0:Math.max(0,Math.ceil(raw*(1-applied/100)-1e-9));
+          result.effect={code:s.code,element:s.element,stats:targetStats(code),raw,malus,protection:applied,
             turns:duration(caster,code),cumulable:s.cumulable!==false};
         }else if(count){
           result.dice=result.critical?count*sides:rollDice(code);

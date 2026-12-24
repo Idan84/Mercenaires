@@ -31,7 +31,8 @@ Le Charisme compte deux fois : dans le pool et comme multiplicateur de visibilit
 garde les exploits. Barème (Idan, 2026-10-20) :
 
 - **CC confirmé** `+1` ; **EC confirmé** `−1` : les événements de l’XP de Chance (doc 08), critique au Toucher ou au
-  Blesser ; échec critique au Toucher (chute Au Sol) ou au Blesser (contrecoup) ; aussi les sorts (Idan, 2026-10-25) ;
+  jet du coup ; échec critique au Toucher (chute Au Sol) ou au jet du coup (contrecoup) ; aussi les sorts (Idan,
+  2026-10-25) ;
 - **participation à la blessure d’un ennemi** : `+1 %` de sa réputation — le premier coup qui lui inflige des dégâts,
   **une fois par mercenaire et par ennemi** (un allié touché par accident ne compte pas ; un projectile perdu, oui) ;
 - **coup de grâce** (il le met hors combat) : `+10 %` de plus, soit normalement **11 %** au total ;

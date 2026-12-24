@@ -37,9 +37,9 @@ assert.equal(engine.forceAtRange(engine.weaponTemplate({name:"Arc"})),false);
 assert.equal(Math.round(engine.attackPower(shooter("Fronde",{Force:80}),"ranged")*10)/10,60+16+0.2*(40+30));
 assert.equal(Math.round(engine.attackPower(shooter("Arc",{Force:80}),"ranged")*10)/10,60+0.2*(40+30),"l'arc : la Perception seule");
 assert.ok(engine.attackPower(shooter("Fronde",{Force:90}),"ranged")>engine.attackPower(shooter("Fronde",{Force:40}),"ranged"));
-// Dégâts : × 2 × Force / 100 (jet maximum, sans Résistance physique : 10 × 4 × facteur).
-const target={character:{stats:{"Résistance physique":0},resistances:{}},activeSet:1};
-const max=(weapon,Force)=>engine.physicalDamage(shooter(weapon,{Force}),target,"ranged",0,{roll:"max",resistanceRoll:2}).damage;
+// Dégâts : × 2 × Force / 100 (jet maximum, sans résistance : 10 × 4 × facteur).
+const target={character:{stats:{},resistances:{}},activeSet:1};
+const max=(weapon,Force)=>engine.physicalDamage(shooter(weapon,{Force}),target,"ranged",0,{roll:"max"}).damage;
 assert.equal(max("Fronde",50),40,"à 50 de Force, rien ne change");
 assert.equal(max("Fronde",80),64);
 assert.equal(max("Fronde",30),24,"un frondeur chétif fait moins");
@@ -53,7 +53,8 @@ assert.ok(!factors("Arc").some(f=>f.startsWith("Force")));
 const cards=createItemCards({reference});
 assert.equal(cards.card({id:"f",name:"Fronde",itemType:"weapon",tier:1,qualityCode:"standard"}).forceAtRange,true);
 assert.equal(cards.card({id:"a",name:"Arc",itemType:"weapon",tier:1,qualityCode:"standard"}).forceAtRange,false);
-assert.match(read("prototype-web/item-card-ui.js"),/card\.forceAtRange\?"La Force du tireur compte : pour blesser et pour les dégâts":""/);
+// Plus d'étape Blesser (Idan, 2026-12-24) : la Force compte pour les dégâts.
+assert.match(read("prototype-web/item-card-ui.js"),/card\.forceAtRange\?"La Force du tireur compte pour les dégâts":""/);
 
 // 4. Les tags lisent la Puissance au tir du moteur (Puissance au tir, tir.puissance) et l'arme la plus efficace par ses
 //    dégâts : la règle y entre d'elle-même.

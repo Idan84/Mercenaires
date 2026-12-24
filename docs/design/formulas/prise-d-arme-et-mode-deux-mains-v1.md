@@ -1,4 +1,7 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
+>
+> Le 2026-12-24 : plus d'étape Blesser ; Combat à deux mains ne compte plus pour blesser (le ×1,5 des dégâts
+> reste) : [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Prise d'arme et mode deux mains V1
 

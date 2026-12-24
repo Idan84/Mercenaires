@@ -479,8 +479,11 @@ et 4), Flèche de mort. Ils ont le corps du Chef de brigands, sans bouclier ni a
 « Invocations et morts-vivants »). Encore sous les chefs des autres peuples (environ 40, 80, 130, 250) : le budget du
 camp compense.
 
-- **Morts-vivants** (squelettes, zombies, spectres) : sans peur, insensibles au poison. **Squelettes** : dégâts
-  tranchants × 0,5, contondants × 1,5. **Spectres** : insensibles aux dégâts physiques (armes et sorts physiques) ;
+- **Morts-vivants** (squelettes, zombies, spectres) : sans peur, insensibles au poison. **Squelettes** : +50 en
+  Résistance au tranchant, −50 au contondant (Idan, 2026-12-24 : les résistances par type remplacent les dégâts × 0,5 et
+  × 1,5). **Zombies** (Idan, 2026-12-24 : « une passe logique ») : la flèche et la lance les arrêtent mal, on les
+  découpe : −5 au tranchant, +10 au perforant, −5 au contondant. **Spectres** : 100 dans les trois, insensibles aux
+  dégâts physiques (armes et sorts physiques) ;
   l'eau, le feu et la foudre les blessent (sorts, et Arme enflammée même quand la lame les traverse), comme les sorts
   psychiques et nécrotiques. À partir du niveau de mission 6.
 - **Points** : méthode du §14 (un combat bloqué compte comme une victoire ennemie), puis **× 1,2** : les fiches témoins
@@ -523,6 +526,10 @@ psychique.
   hauteur 2, avec ses rampes, entouré de **murs** (on ne voit dedans, et eux dehors, que par les ouvertures).
 
 ## 21 — Troll (Idan, 2026-11-06)
+
+**Résistances physiques** (Idan, 2026-12-24 : « une passe logique ») : le troll, vivant ou mort-vivant, a le cuir
+épais, mieux contre les lames, moins contre les pointes : +5 au tranchant, −5 au perforant. Les loups, les chauves-souris, les cerbères, les molosses, les goules et
+les vampires gardent la même valeur dans les trois.
 
 « Il est lent, bête mais fort et très intimidant. Il se régénère et tape avec une grosse massue. »
 

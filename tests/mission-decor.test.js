@@ -412,8 +412,9 @@ m=newMission();
   const [archer,friend]=m.players,[aim,other]=m.enemies;
   at(archer,1,4);at(aim,8,4);at(friend,0,0);at(other,12,0);
   for(const u of [...m.players,...m.enemies]) u.camouflaged=false;
-  // Tous du même gabarit : le peuple tiré au hasard (un Halfling plus petit ne cache rien) n'entre pas en jeu.
-  for(const u of [archer,friend,aim,other]) u.character.gabarit=1;
+  // Tous du même gabarit : le peuple tiré au hasard (un Halfling plus petit ne cache rien) n'entre pas en jeu ; aucun ne
+  // vole par son ascendance (Sang féerique, divin ou de dragon, niveau 3), tirée au hasard elle aussi.
+  for(const u of [archer,friend,aim,other]){ u.character.gabarit=1; u.character.ascendance=null; }
   assert.equal(api.missionLineOfSight(archer,aim),true,"la ligne est libre");
   at(other,5,4);
   assert.equal(api.missionLineOfSight(archer,aim),false,"un ennemi cache ceux qui sont derrière lui");

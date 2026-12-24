@@ -1,4 +1,7 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
+>
+> Remplacée le 2026-12-24 (Idan : plus d'étape Blesser ni de pénétration d'armure) par
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Blesser distance V1
 
@@ -8,7 +11,7 @@ Expression: delta_wound = attacker.perception + (weapon.force_au_tir ? combat.ra
 Maximum: 90
 Minimum: 10
 Notes: À distance, la Force de l'attaquant n'intervient pas, sauf avec une arme de tir marquée force_au_tir (weapons.json : la fronde ; Idan, 2026-12-20 : « Perception + Force/5 pour blesser ») : + combat.ranged.force_share (0,2) × Force. Perception représente le placement du projectile ; la puissance intrinsèque reste portée par l'arme et le matchup dégâts/armure.
-Statut: Validée
+Statut: Remplacée (2026-12-24)
 Type attaque: Distance
 Version: V1
 Étape: Blesser

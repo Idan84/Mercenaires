@@ -115,9 +115,15 @@
     // Ce que travaille une salle : son école, ou room.trains (Puissance magique pour la salle généraliste de l'École).
     const trainsOf=room=>room?.school||room?.trains||MAGIC_POWER;
     // La valeur du mercenaire pour ce que travaille la salle (caractéristique, résistance, compétence martiale ou école).
+    // « Résistance physique » (Idan, 2026-12-24) : le groupe des trois résistances physiques, leur moyenne.
+    const PHYSICAL_GROUP="Résistance physique";
+    const PHYSICAL_RESISTANCES=["Résistance au tranchant","Résistance au perforant","Résistance au contondant"];
+    const physicalOf=m=>PHYSICAL_RESISTANCES.filter(n=>n in (m?.resistances||{}));
     function valueOf(m,room){
       if(room?.school) return schoolOf(m,room.school);
       const name=trainsOf(room);
+      const physical=name===PHYSICAL_GROUP?physicalOf(m):[];
+      if(physical.length) return physical.reduce((sum,n)=>sum+(Number(m.resistances[n])||0),0)/physical.length;
       for(const group of [m?.stats,m?.resistances,m?.skills?.martial,m?.skills?.magic,m?.skills?.animal]){
         if(group&&name in group) return Number(group[name])||0;
       }
@@ -160,6 +166,8 @@
         const name=trainsOf(room);
         if(name===MAGIC_POWER||(m?.stats&&name in m.stats)) return {stats:{[name]:xp}};
         if(m?.resistances&&name in m.resistances) return {resistances:{[name]:xp}};
+        // La salle de la Résistance physique : les trois résistances physiques à la fois.
+        if(name===PHYSICAL_GROUP&&physicalOf(m).length) return {resistances:Object.fromEntries(physicalOf(m).map(n=>[n,xp]))};
         // Une famille d'animaux (Équidés, Canidés) : elle et Compagnon animal.
         if(room.animal) return {skills:{animal:{[name]:xp,[ANIMAL_COMPANION]:xp}}};
         const raw={[name]:xp};

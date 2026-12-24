@@ -322,15 +322,15 @@ queue=[0.99,0.99];
 out=magic.cast(caster,enemy,"fire_bolt",{units:[caster,enemy]});
 assert.deepEqual([out.fumble,out.element,out.selfDamage],[true,"feu",magic.effectAmount(caster,"fire_bolt",1)]);
 
-// Protection contre le feu (moteur) : Résistance au feu + armure (plates −20, écailles +35) + bonus, au moins −50,
-// sans plafond (Idan, 2026-11-21) : à 100, plus aucun dégât ; au-delà, il absorbe et se soigne de ce qui dépasse.
+// Résistance au feu (moteur ; Idan, 2026-12-24 : « On traite la magie comme les 3 dégâts physiques ») : Résistance au feu
+// + armure (plates −20, écailles +35) + bonus, au moins −50 ; positive, elle retire d'abord la moitié de sa valeur en PV,
+// puis son % ; à 100 ou plus, immunisé, sans soin (l'absorption reviendra par une compétence).
 const armoredUnit=(armor,res,extra={})=>({character:{resistances:{"Résistance au feu":res,"Résistance au froid":res},stats:{},items:armor?[{id:"a",name:armor}]:[],equipment:{slots:armor?{armor:"a"}:{}}},activeSet:1,...extra});
-assert.deepEqual(combat.elementalDamage(armoredUnit("Armure de plates",4),"feu",100),{resistance:4,armor:-20,bonus:0,total:-16,applied:-16,amount:100,damage:116,heal:0});
-assert.equal(combat.elementalDamage(armoredUnit("Armure d'écailles",4),"feu",100).damage,61);
-assert.deepEqual([combat.elementalDamage(armoredUnit("Armure d'écailles",48),"feu",100).applied,combat.elementalDamage(armoredUnit("Armure d'écailles",48),"feu",100).damage],[83,17],"plus de plafond à 75 %");
-assert.deepEqual(["applied","damage","heal"].map(k=>combat.elementalDamage(armoredUnit("Armure d'écailles",90),"feu",100)[k]),[125,0,25],"au-delà de 100 : il absorbe et se soigne (Idan, 2026-11-21)");
-assert.equal(combat.elementalDamage(armoredUnit("Armure d'écailles",48),"feu",100).heal,0,"sous 100 : pas de soin");
-assert.equal(combat.elementalDamage(armoredUnit(null,4,{elementalBonus:{froid:{bonus:36,turns:2}}}),"froid",100).damage,60,"Armure de feu contre le froid");
+assert.deepEqual(combat.elementalDamage(armoredUnit("Armure de plates",4),"feu",100),{resistance:4,armor:-20,bonus:0,total:-16,applied:-16,amount:100,fixed:0,damage:116,heal:0});
+assert.equal(combat.elementalDamage(armoredUnit("Armure d'écailles",4),"feu",100).damage,50,"(100 − 19,5) × 61 %");
+assert.deepEqual([combat.elementalDamage(armoredUnit("Armure d'écailles",48),"feu",100).applied,combat.elementalDamage(armoredUnit("Armure d'écailles",48),"feu",100).damage],[83,10],"(100 − 41,5) × 17 %");
+assert.deepEqual(["applied","damage","heal","immune"].map(k=>combat.elementalDamage(armoredUnit("Armure d'écailles",90),"feu",100)[k]),[125,0,0,true],"au-delà de 100 : immunisé, sans soin");
+assert.equal(combat.elementalDamage(armoredUnit(null,4,{elementalBonus:{froid:{bonus:36,turns:2}}}),"froid",100).damage,48,"Armure de feu contre le froid : (100 − 20) × 60 %");
 
 // Embrasement (chiffres de JC3) : 1D6 de feu au début de chacune des activations de la cible, 2 tours (3 à 100 de maîtrise).
 assert.deepEqual([magic.duration(beginner,"ignite"),magic.duration(expert,"ignite"),magic.range(beginner,"ignite")],[2,3,7]);
@@ -434,7 +434,7 @@ assert.deepEqual(combat.hexLineSides({q:0,r:0},{q:3,r:0}),[combat.hexLine({q:0,r
 assert.match(magic.canCast(caster,enemy,"ice_arrow",{lineOfSight:false}).reason,/ligne de vue/);
 // Gel : le malus baisse avec la protection contre le froid de la cible (Résistance au froid 20 : 26 × 0,8 → 21).
 const frozen=mage({pm:50,vie:1,int:50});
-Object.assign(frozen.stats,{Vitesse:50,Dextérité:40});
+Object.assign(frozen.stats,{Vitesse:50,Dextérité:40,Endurance:0});
 frozen.resistances={"Résistance au froid":20};
 const chilled=unit(frozen,{q:1,r:0,team:"enemy"});
 assert.match(magic.canCast(caster,adjacent,"freeze").reason,/ennemi/);
@@ -465,16 +465,17 @@ assert.equal(magic.weaponStrike(out.effect).element,"froid");
 queue=[0];
 out=magic.cast(caster,ally,"frost_armor");
 assert.deepEqual(out.effect,{code:"frost_armor",element:"feu",elements:["feu"],bonus:36,turns:2,cumulable:false});
-assert.equal(combat.elementalDamage(armoredUnit(null,4,{elementalBonus:{feu:{bonus:36,turns:2}}}),"feu",100).damage,60,"Armure de froid contre le feu");
+assert.equal(combat.elementalDamage(armoredUnit(null,4,{elementalBonus:{feu:{bonus:36,turns:2}}}),"feu",100).damage,48,"Armure de froid contre le feu : (100 − 20) × 60 %");
 
 // Prison de glace (chiffres de JC3) : résistance = Constitution + protection contre le froid − Maîtrise / 2 (5 à 95 %) ;
 // figée 1 tour (2 pour un maître), elle ne subit que la moitié des dégâts. Pas de coup critique.
 assert.deepEqual([magic.duration(beginner,"ice_prison"),magic.duration(expert,"ice_prison"),magic.range(beginner,"ice_prison")],[1,2,7]);
 const iceTarget=unit(mage({pm:50,vie:1,int:50}),{q:3,r:0,team:"enemy"});
-assert.equal(magic.paralysisResistance(caster,iceTarget,"ice_prison"),50-31.5*0.5);
+// + 2 au froid : Endurance 50 / 20 (Idan, 2026-12-24).
+assert.equal(magic.paralysisResistance(caster,iceTarget,"ice_prison"),50+2-31.5*0.5);
 queue=[0,0.99];
 out=magic.cast(caster,iceTarget,"ice_prison");
-assert.deepEqual(out.frozen,{resist:50-31.5*0.5,roll:100,resisted:false,turns:1,factor:0.5});
+assert.deepEqual(out.frozen,{resist:50+2-31.5*0.5,roll:100,resisted:false,turns:1,factor:0.5});
 queue=[0,0];
 assert.equal(magic.cast(caster,iceTarget,"ice_prison").frozen.resisted,true);
 // Figé : les dégâts d'un sort élémentaire sont divisés par deux (moteur de combat).
@@ -542,8 +543,9 @@ assert.equal(magic.spitChance(spitter,target5),magic.hitChance(spitter,target5,"
 queue=[0,0.5];
 out=magic.spit(spitter,target5);
 assert.deepEqual([out.hit,out.dice,out.element],[true,3,"poison"]);
-assert.equal(out.amount,Math.ceil(30*spitter.venom.factor-1e-9));
-assert.deepEqual(out.poison,{turns:3,amount:Math.ceil(10*spitter.venom.factor-1e-9)},"empoisonne 3 tours : le minimum du venin");
+// Le venin × 1,5 (Idan, 2026-12-24 : effet_base 10 → 15).
+assert.equal(out.amount,Math.ceil(45*spitter.venom.factor-1e-9));
+assert.deepEqual(out.poison,{turns:3,amount:Math.ceil(15*spitter.venom.factor-1e-9)},"empoisonne 3 tours : le minimum du venin");
 queue=[0.99];
 assert.deepEqual([magic.spit(spitter,target5).hit,magic.spit(spitter,target5).poison],[false,undefined]);
 // Poison (moteur) : jet de résistance D100 ≤ Constitution / 2 + Résistance au poison ; l'armure ne protège pas.
@@ -558,7 +560,7 @@ const tough=mage({pm:50,vie:1,int:50});
 tough.resistances={"Résistance au poison":20};
 queue=[0.5];
 tick=combat.resolvePoison(unit(tough,{poisoned:{turns:3,amount:20}}));
-assert.deepEqual([tick.p,tick.resisted,tick.damage],[45,false,16],"la Résistance au poison aide au jet et réduit les dégâts");
+assert.deepEqual([tick.p,tick.resisted,tick.damage],[45,false,8],"la Résistance au poison aide au jet et réduit les dégâts : (20 − 10) × 80 %");
 assert.equal(combat.elementalDamage(armoredUnit("Armure de plates",4),"poison",100).armor,0,"l'armure ne compte pas contre le poison");
 assert.equal(combat.resolvePoison(unit(tough)),null,"pas empoisonné : rien");
 assert.equal(magic.isPoisoned(sick),true);
@@ -648,7 +650,7 @@ assert.deepEqual([out.success,out.element,out.zone.shape,out.zone.length,out.zon
 // perd sa prochaine activation. Le métal conduit : en plates, on résiste beaucoup moins.
 const tense=unit(mage({pm:50,vie:1,int:50}),{q:3,r:0,team:"enemy"});
 const resist=magic.paralysisResistance(caster,tense,"paralysis");
-assert.equal(resist,50-31.5*0.5);
+assert.equal(resist,50+2-31.5*0.5,"+ 2 à la foudre : Endurance 50 / 20");
 const platedFoe=armoredUnit("Armure de plates",0,{q:3,r:0,team:"enemy"});
 platedFoe.character.stats.Constitution=50;
 assert.equal(magic.paralysisResistance(caster,platedFoe,"paralysis"),5,"le métal conduit la foudre (plates −45) : au moins 5 %");
@@ -736,23 +738,18 @@ out=magic.cast(caster,shielded,"lightning_bolt",{units:[caster,shielded]});
 assert.deepEqual([out.deflected,out.hit],[undefined,true],"jet 61 > 50 : le projectile passe");
 queue=[0.3];
 assert.equal(magic.spit({...spitter,quickAvailable:true},shielded).deflected,true,"le venin aussi");
-// Moteur : l'étape Blesser d'un sort contondant (Puissance magique + 0,2 × Maîtrise + puissance − armure − Endurance).
+// Moteur : un sort contondant (Idan, 2026-12-24 : plus d'étape Blesser) : la résistance de la cible au type, armure
+// comprise (Endurance / 10 + plates 15), la moitié en PV puis le %.
 const blunt=unit(mage({pm:50,vie:1,int:50}));
 const plated=armoredUnit("Armure de plates",4,{});
 plated.character.stats={Endurance:50};
 const stripped=armoredUnit(null,4,{});
 stripped.character.stats={Endurance:50};
-queue=[0,0];
-let wound=combat.spellPhysicalHit(blunt,stripped,100,{type:"contondant",power:35,mastery:50});
-assert.deepEqual([wound.armorResistance,wound.matchup,wound.wound,wound.resistanceRoll],[0,35,true,1]);
-assert.equal(Math.round(wound.pWound),Math.round(10+80/(1+Math.exp(-(50+10+35-50)/20))));
-assert.equal(wound.damage,100,"Résistance physique 0");
-queue=[0.99];
-wound=combat.spellPhysicalHit(blunt,plated,100,{type:"contondant",power:35,mastery:50});
-assert.deepEqual([wound.armorResistance,wound.matchup,wound.wound,wound.damage],[38,-3,false,0],"l'armure encaisse");
-queue=[0.99];
-assert.ok(combat.spellPhysicalHit(blunt,plated,100,{type:"contondant",power:35,mastery:50}).pWound
-  <combat.spellPhysicalHit(blunt,stripped,100,{type:"contondant",power:35,mastery:50}).pWound,"l'armure fait baisser la chance de blesser");
+let wound=combat.spellPhysicalHit(blunt,stripped,100,{type:"contondant"});
+assert.deepEqual([wound.armor,wound.resistance,wound.wound,wound.damage],[0,5,true,93],"(100 − 2,5) × 95 %");
+wound=combat.spellPhysicalHit(blunt,plated,100,{type:"contondant"});
+assert.deepEqual([wound.armor,wound.resistance,wound.wound,wound.damage],[15,20,true,72],"(100 − 10) × 80 %");
+assert.equal(combat.spellPhysicalHit(blunt,plated,10,{type:"contondant"}).wound,false,"un coup faible : l'armure encaisse tout");
 // Moteur : un tir d'arme sur un personnage protégé est dévié avant le Toucher.
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","combat-engine.js"),"utf8"),/if\(mode==="ranged"&&defender\.projectileShield\)/);
 

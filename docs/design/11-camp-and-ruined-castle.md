@@ -382,7 +382,7 @@ bâtiment et par jour**.
 
 | Aile | Travaille | Info-bulle |
 |---|---|---|
-| **La Cour** (salle principale) | Résistance physique | « Le Doctore frappe. On encaisse. Jusqu'à ce que ça ne fasse plus mal. » |
+| **La Cour** (salle principale) | Résistance physique (les trois : tranchant, perforant, contondant ; 2026-12-24) | « Le Doctore frappe. On encaisse. Jusqu'à ce que ça ne fasse plus mal. » |
 | **La Meule** | Force | « On pousse la meule à la place de l'âne. L'âne, lui, se repose. » |
 | **La Longue Piste** | Endurance | « Dix tours du camp en armure. Le onzième, c'est pour avoir demandé combien il en restait. » |
 | **La Course au Cochon** | Vitesse | « Le cochon est graissé. Le vainqueur le garde. Personne n'a encore gagné. » |
@@ -637,10 +637,10 @@ type sans avatar : un cadre provisoire sur la fiche. La mise en ligne crée le d
 - **À gauche, ses montures** : l'avatar carré, son nom, son espèce, son statut (Équipée, Apprivoisée, À apprivoiser,
   À la Grange, Au repos). Un clic la montre à droite ; beaucoup de montures : les flèches du kit.
 - **À droite, la monture choisie** : l'avatar 9:16 ; son nom (le crayon pour la renommer) ; espèce et famille ; son
-  statut et son repos ; alignement, entretien, logement ; sa chance d'être apprivoisée en un jour ; « Trop grand pour
-  la monter » ; son attaque (dégâts, pénétration) ; ses particularités (Vol, Charge aérienne, Vision nocturne,
-  Régénération, Compagnon, Empoisonne, plusieurs attaques) ; ses compétences et ses sorts ; ses caractéristiques (dans
-  l'ordre de la fiche d'un mercenaire) et ses résistances.
+  statut et son repos ; alignement, entretien, logement ; sa chance d'être apprivoisée en un jour ; « Trop grand pour la
+  monter » ; son attaque (dégâts, type ; plus de pénétration depuis le 2026-12-24) ; ses particularités (Vol, Charge
+  aérienne, Vision nocturne, Régénération, Compagnon, Empoisonne, plusieurs attaques) ; ses compétences et ses sorts ;
+  ses caractéristiques (dans l'ordre de la fiche d'un mercenaire) et ses résistances.
 
 **La passe de design de Chatty** (PR 978, 2026-12-22 ; maquette validée par Idan). Le bandeau suit le cuir de sa
 culture et met en avant la famille de la monture choisie ; au survol, la compagnie reste. Sans monture : l'écurie

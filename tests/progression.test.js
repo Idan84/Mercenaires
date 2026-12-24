@@ -29,7 +29,7 @@ const rules=P.createProgressionRules({reference:{...reference,formulaConstants:{
 // gagné partout »), puis doublées à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau ») ; la courbe,
 // les seuils et les parts de régression inchangés.
 assert.deepEqual(real.constants,{
-  curve:10,zoneWidth:50,zoneDivisors:[4,2,1,0.75],startPosition:0.5,chanceCriticalFailure:120,chanceCriticalSuccess:-20,resistanceWound:32,resistanceOthers:-8,
+  curve:10,zoneWidth:50,zoneDivisors:[4,2,1,0.75],startPosition:0.5,chanceCriticalFailure:120,chanceCriticalSuccess:-20,resistanceWound:32,resistanceOthers:-1,
   constitutionHpHealed:4,courageChargeAttempt:200,speedFleeHex:8,charismaKnockout:200,perceptionBackstabWound:40,
   forceLoadThreshold:0.25,forceLoadXp:80,
   dexterityChain:200,dodgeWoundTaken:40,enduranceHeavyArmorHex:8,willCourageHeld:80,willRecovery:80,intelligenceWorstChoice:120,
@@ -80,7 +80,7 @@ assert.equal(a.progress.chargeAttempts,2,"charge tentée, même ratée ou finie 
 P.recordAttack(a,d,{},{ok:true,hit:true,wound:true,matchup:{type:"tranchant"},backstab:true,targetDown:false});
 P.recordAttack(a,d,{},{ok:true,hit:true,wound:true,matchup:{type:"contondant"},backstab:false,targetDown:true});
 P.recordAttack(a,d,{},{ok:false,reason:"hors portée"});
-assert.deepEqual(d.progress.wounds,{"Résistance physique":2});
+assert.deepEqual(d.progress.wounds,{"Résistance au tranchant":1,"Résistance au contondant":1},"une blessure par type (Idan, 2026-12-24 : trois résistances physiques)");
 assert.equal(d.progress.backstabWounds,1);
 assert.equal(a.progress.knockouts,1,"hors combat compté pour l'attaquant");
 assert.equal(d.progress.knockouts,0);
@@ -95,14 +95,15 @@ P.recordAttack(lucky,foe2,{},{ok:true,hit:false,fumbleRoll:99,fumble:true,wound:
 P.recordAttack(lucky,foe2,{},{ok:true,hit:false,fumbleRoll:12,fumble:false,wound:false});
 P.recordAttack(lucky,foe2,{},{ok:true,hit:true,wound:false,woundFumbleRoll:98,woundFumble:true,selfDamage:3});
 assert.deepEqual([lucky.progress.criticalSuccesses,lucky.progress.criticalFailures],[2,2]);
-assert.deepEqual(lucky.progress.wounds,{"Résistance physique":1},"le contrecoup compte comme blessure subie");
+assert.deepEqual(lucky.progress.wounds,{"Résistance au contondant":1},"le contrecoup compte comme blessure subie (sans type : contondant)");
 assert.equal(rules.gains(lucky.progress).stats.Chance,2*30-2*5);
 
 // Journal → XP.
 assert.deepEqual(rules.gains(a.progress),{stats:{Courage:100,Charisme:50},resistances:{},skills:{}});
 assert.deepEqual(rules.gains(d.progress),{
   stats:{Chance:25,Constitution:12,Vitesse:6,Perception:10,Esquive:2*10},
-  resistances:{"Résistance physique":16,"Résistance au feu":-4,"Résistance au froid":-4,"Résistance à la foudre":-4,"Résistance au poison":-4},
+  // Une blessure physique ne retire rien aux deux autres types physiques.
+  resistances:{"Résistance au tranchant":8,"Résistance au contondant":8,"Résistance au feu":-0.5,"Résistance au froid":-0.5,"Résistance à la foudre":-0.5,"Résistance au poison":-0.5},
   skills:{}
 });
 assert.deepEqual(rules.gains(null),{stats:{},resistances:{},skills:{}});
@@ -196,9 +197,9 @@ near(learner.xp.skills.martial["Lames longues"],9366+100+10,"l'XP gardée sert d
 // Contrat par composante (doc 08, dégâts mixtes) : une blessure à deux composantes appellera recordWound deux fois.
 const mixed={};
 P.recordWound(mixed,"tranchant");P.recordWound(mixed,"feu");
-assert.deepEqual(mixed.progress.wounds,{"Résistance physique":1,"Résistance au feu":1});
+assert.deepEqual(mixed.progress.wounds,{"Résistance au tranchant":1,"Résistance au feu":1});
 assert.deepEqual(rules.gains(mixed.progress).resistances,{
-  "Résistance physique":8-2,"Résistance au feu":8-2,"Résistance au froid":-4,"Résistance à la foudre":-4,"Résistance au poison":-4
+  "Résistance au tranchant":8-0.25,"Résistance au perforant":-0.25,"Résistance au contondant":-0.25,"Résistance au feu":8-0.25,"Résistance au froid":-0.5,"Résistance à la foudre":-0.5,"Résistance au poison":-0.5
 });
 
 // Force (Idan, 2026-10-07) : charge = malus de vitesse de base de l'armure et des armes équipées (deux sets) ;
@@ -229,15 +230,15 @@ const a2={};P.recordActivation(a2);P.recordActivation(a2);
 assert.deepEqual([a2.progress.activations,a2.progress.loadRatios],[2,[]],"sans charge relevée : activations seules");
 
 // Application : la valeur monte quand l'XP franchit le niveau suivant, baisse quand elle repasse dessous.
-const merc={stats:{Charisme:50,Courage:20},resistances:{"Résistance au feu":5,"Résistance physique":1}};
+const merc={stats:{Charisme:50,Courage:20},resistances:{"Résistance au feu":5,"Résistance au tranchant":1}};
 let changes=rules.apply(merc,{stats:{Charisme:500},resistances:{"Résistance au feu":-4}});
 assert.deepEqual(changes.map(c=>[c.name,c.before,c.after,c.xpAfter]),[["Charisme",50,50,26005],["Résistance au feu",5,5,301]],"pas de baisse dès la première perte");
 changes=rules.apply(merc,{stats:{Charisme:50}});
 assert.deepEqual([merc.stats.Charisme,merc.xp.stats.Charisme],[51,26055],"l'XP est gardée d'une mission à l'autre");
 rules.apply(merc,{resistances:{"Résistance au feu":-60}});
 assert.equal(merc.resistances["Résistance au feu"],4,"une résistance peut baisser");
-rules.apply(merc,{resistances:{"Résistance physique":-1000}});
-assert.deepEqual([merc.resistances["Résistance physique"],merc.xp.resistances["Résistance physique"]],[1,10],"jamais sous le minimum de la valeur");
+rules.apply(merc,{resistances:{"Résistance au tranchant":-1000}});
+assert.deepEqual([merc.resistances["Résistance au tranchant"],merc.xp.resistances["Résistance au tranchant"]],[1,10],"jamais sous le minimum de la valeur");
 merc.stats.Courage=30;
 rules.apply(merc,{stats:{Courage:50}});
 assert.equal(merc.xp.stats.Courage,rules.startingXp(30)+50,"valeur changée ailleurs : son XP repart de sa position de départ");
@@ -254,7 +255,7 @@ for(const set of [1,2]){ uh.activeSet=set; if(engine.isMeleeWeapon(engine.weapon
 const result=engine.resolveAttack(uh,uf,{mode:"melee",distance:1});
 assert.equal(calls.length,1);
 assert.equal(calls[0][3],result,"le crochet reçoit le résultat de l'attaque");
-if(result.wound) assert.equal(uf.progress.wounds["Résistance physique"],1);
+if(result.wound) assert.equal(uf.progress.wounds[P.RESISTANCE_BY_DAMAGE[result.matchup.type]],1);
 
 // Charge tentée, via le crochet du vrai moteur : chute pendant la charge (D100 = 1) puis charge ratée (D100 = 100).
 for(const [roll,label] of [[0,"chute"],[0.999,"raté"]]){
@@ -447,7 +448,7 @@ assert.deepEqual(friend.progress.wounds,{"Résistance au feu":2});
 assert.equal(pyro.progress.knockouts,1);
 assert.deepEqual(pyro.progress.enemyKnockouts,{gob:30});
 assert.deepEqual(pyro.progress.enemyWounds,{gob:30});
-assert.deepEqual(rules.gains(goblin.progress).resistances,{"Résistance au feu":8,"Résistance physique":-2,"Résistance au froid":-2,"Résistance à la foudre":-2,"Résistance au poison":-2});
+assert.deepEqual(rules.gains(goblin.progress).resistances,{"Résistance au feu":8,"Résistance au tranchant":-0.25,"Résistance au perforant":-0.25,"Résistance au contondant":-0.25,"Résistance au froid":-0.25,"Résistance à la foudre":-0.25,"Résistance au poison":-0.25});
 
 // XP de combat (Idan, 2026-11-08 : « On ajoute : Vitesse +1 par case parcourue en combat… Constitution +2 XP par PV de
 // dégâts encaissés et survécus… Endurance +10 par tour passé au contact d'un ennemi… Perception +20 par tir qui touche

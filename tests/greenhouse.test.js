@@ -95,7 +95,7 @@ for (let i = 0; i < 60; i++) {
   target.hp = engine.maxHp(target);
   const before = target.hp;
   const r = engine.resolveAttack(unit(venom), target, {mode: "melee", distance: 1});
-  if (r.wound) { assert.equal(r.damage, 0, "sans dégâts"); if (r.poison) { poisoned++; assert.deepEqual([r.poison.turns, r.poison.amount, r.poison.source], [3, 10, "blowgun"]); } }
+  if (r.wound) { assert.equal(r.damage, 0, "sans dégâts"); if (r.poison) { poisoned++; assert.deepEqual([r.poison.turns, r.poison.amount, r.poison.source], [3, 15, "blowgun"], "15 par dé (× 1,5 le 2026-12-24)"); } }
   hpLost += before - target.hp;
 }
 assert.ok(poisoned > 0, "il empoisonne");

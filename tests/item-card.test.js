@@ -86,7 +86,7 @@ const plates = cards.card(item("armor","Armure de plates",1,"worn",{templateId:"
 assert.equal(plates.kind, "armor");
 assert.equal(plates.title, "Plates cabossées");
 assert.equal(plates.category, "Lourde");
-near(plates.resistances.find(r => r.type === "Tranchant").value, 72);
+near(plates.resistances.find(r => r.type === "Tranchant").value, 28.8, "36 × 0,8 (Idan, 2026-12-24 : 40 % des anciennes valeurs)");
 near(plates.resistances.find(r => r.type === "Foudroyant").value, -56.25);
 near(plates.dodge, 19.2);
 near(plates.speed, 14.4);
@@ -140,7 +140,9 @@ assert.match(lanceCard, /<strong class="item-card-title">Lance de guerrier<\/str
 assert.match(lanceCard, /Lance · Armes d’hast/);
 assert.doesNotMatch(lanceCard, /\bT[1-6]\b/, "jamais le tier sur la carte (Idan, 2026-10-30)");
 assert.match(lanceCard, /<dt>Dégâts<\/dt><dd>12 à 96 PV<\/dd>/, "en PV, qualité comprise, sans dés (Idan, 2026-10-30)");
-assert.match(lanceCard, /<p class="item-card-group">Pénétration d’armure<\/p><div class="item-card-row"><dt>Perforant<\/dt>/);
+// Plus de pénétration d'armure (Idan, 2026-12-24) : le type de ses dégâts.
+assert.match(lanceCard, /<dt>Type<\/dt><dd>perforant<\/dd>/);
+assert.doesNotMatch(lanceCard, /Pénétration/);
 assert.match(lanceCard, /<dt>Portée<\/dt><dd>1 à 2 cases<\/dd>/);
 assert.match(lanceCard, /<dt>Poids<\/dt><dd>−10 Vitesse<\/dd>/, "arrondie pour le joueur");
 assert.match(lanceCard, /<dt>Charge<\/dt><dd>\+2,4 % de dégâts par case d’élan<\/dd>/);
@@ -150,11 +152,13 @@ assert.doesNotMatch(lanceCard, /Grand Luxe|item-card-quality/, "la qualité est 
 const platesCard = renderItemCard(item("armor","Armure de plates",1,"worn",{templateId:"armor:plate_armor"}));
 assert.match(platesCard, /Armure de plates · Armure lourde/);
 assert.match(platesCard, /item-card-row--malus"><dt>Foudroyant<\/dt><dd>−56<\/dd>/);
-assert.match(platesCard, /item-card-row--bonus"><dt>Tranchant<\/dt><dd>\+72<\/dd>/);
+assert.match(platesCard, /item-card-row--bonus"><dt>Tranchant<\/dt><dd>\+29<\/dd>/);
 assert.match(platesCard, /<p class="item-card-group">Protection<\/p>/, "pas « Résistances » : la Résistance physique est autre chose (Idan, 2026-10-30)");
 assert.match(platesCard, /<p class="item-card-group">Handicap<\/p>/);
 assert.match(platesCard, /item-card-row--malus"><dt>Vitesse<\/dt><dd>−14<\/dd><\/div><div class="item-card-row item-card-row--malus"><dt>Discrétion<\/dt><dd>−19<\/dd>/,
   "la Discrétion perdue, entre la Vitesse et la Magie");
+// Le malus de Dextérité des armures (Idan, 2026-12-24), les mêmes points que l'Esquive : 16 × 1,2.
+assert.match(platesCard, /item-card-row--malus"><dt>Dextérité<\/dt><dd>−19<\/dd>/);
 assert.doesNotMatch(platesCard, /Usée/);
 assert.equal(renderItemCard(item("ring","Anneau",2,"standard")), "");
 // L'image de l'objet dans le cadre de la carte (Idan, 2026-10-30).

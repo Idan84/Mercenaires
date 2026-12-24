@@ -34,7 +34,7 @@ assert.deepEqual(potions.map(p=>[p.nom,p.code,p.effet,p.pourcentage,p.tours]),[
   ["Potion de soins","healing_potion","soin",20,null],
   ["Potion de mana","mana_potion","mana",20,null],
   ["Fiole de poison","poison_vial","poison_arme",null,3]]);
-assert.equal(potions[2].degats_poison,10);
+assert.equal(potions[2].degats_poison,15,"× 1,5 (Idan, 2026-12-24)");
 
 // Génération : 1D6 de chaque au stock de départ ; 5 % de chance pour une recrue, dans le premier emplacement de ceinture.
 assert.equal(reference.startingEquipmentGeneration.potion_chance,0.05);
@@ -102,7 +102,7 @@ assert.deepEqual(potions.map(p=>values.value({itemType:"potion",name:p.nom,tier:
 // Carte d'objet : l'effet, sans tier ni qualité.
 const cards=createItemCards({reference});
 const card=cards.card({itemType:"potion",name:"Fiole de poison",tier:1});
-assert.deepEqual([card.kind,card.effect,card.turns,card.poison],["potion","poison_arme",3,10]);
+assert.deepEqual([card.kind,card.effect,card.turns,card.poison],["potion","poison_arme",3,15]);
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","item-card-ui.js"),"utf8");
 const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const {renderItemCard}=new Function("game","esc","MercenairesItemCard","equipmentArt","document",ui+"\nreturn {renderItemCard};")(
@@ -194,7 +194,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   // L'arme active est enduite le tour où on l'applique et les deux suivants.
   const weapon=engine.activeWeaponItem(u);
   assert.equal(api.useMissionPotion(u,"belt_item_4"),true);
-  assert.deepEqual(u.weaponPoison,{turns:2,amount:10,itemId:weapon.id,weapon:weapon.name});
+  assert.deepEqual(u.weaponPoison,{turns:2,amount:15,itemId:weapon.id,weapon:weapon.name});
   assert.ok(logged(/enduit son arme \([^)]+\) de poison : 3 tours/));
   // Chaque coup qui blesse empoisonne : tous les jets à 2 (touche, blesse).
   const foe=enemies[0];
@@ -204,9 +204,9 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   const strike=engine.resolveAttack(u,foe,{mode,distance:mode==="ranged"?2:1});
   force=null;
   assert.equal(strike.wound,true);
-  assert.deepEqual(strike.poison,{turns:3,amount:10,source:"poison_vial"});
+  assert.deepEqual(strike.poison,{turns:3,amount:15,source:"poison_vial"});
   api.onMissionAttack(u,foe,{},strike);
-  assert.deepEqual([foe.poisoned.code,foe.poisoned.amount,foe.poisoned.turns],["poison_vial",10,3]);
+  assert.deepEqual([foe.poisoned.code,foe.poisoned.amount,foe.poisoned.turns],["poison_vial",15,3]);
   // L'autre set (ou une autre arme) n'est pas enduit.
   const coat=u.weaponPoison;
   u.weaponPoison={...coat,itemId:"autre"};

@@ -1346,7 +1346,7 @@ function startMissionFromSelection(){
     rules.applyArchetype(enemyChars[2],troll,{idPrefix:"test-troll",name:"Troll géant"});
     enemyChars[2].taille=Math.random()<0.5?"grande":"enorme";
   }
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const players=chosen.map((c,i)=>makeMissionUnit(c,"player",i));
@@ -1373,6 +1373,14 @@ function startMissionFromSelection(){
 
 // Partir fatigué (Idan, 2026-11-10) : ceux qui commencent le combat encore fatigués, dans le journal.
 function missionFatigueTag(u){ return "Fatigué"+(missionFeminine(u)?"e":"")+" −"+missionFatiguePercent()+" %"; }
+// Le tour du combat, pour l'essoufflement (Idan, 2026-12-24 : la Vitesse tient Endurance / 10 tours, puis perd 5 % par
+// tour).
+function missionCombatTurn(){ return Number(game.mission?.turn)||1; }
+// Son essoufflement : « Essoufflé −10 % de Vitesse », ou rien.
+function missionWindedTag(u){
+  const loss=Math.round(Number(game.mission?.engine?.speedFatigue?.(u))||0);
+  return loss>0?"Essoufflé"+(missionFeminine(u)?"e":"")+" −"+loss+" % de Vitesse":"";
+}
 function logMissionFatigue(units){
   const tired=units.filter(u=>u.fatigued&&!u.summon);
   if(!tired.length) return;
@@ -1419,7 +1427,7 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
   const offer=e.offer;
   setMissionMapSize(missionRules().mapSize(offer));
   const enemyChars=missionRules().buildEnemies(offer,arch=>createCharacter({forcedPeople:arch.peuple,forcedCulture:arch.culture,role:arch.nom}));
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const players=placeMissionArmy(chosen.map((c,i)=>makeMissionUnit(c,"player",i%3)),"player");
@@ -1674,7 +1682,7 @@ function startCaptainDuel(mercenaryId,{request=null,desertion=false}={}){
   if(!check.ok){ if(typeof tavernLog==="function") tavernLog(check.reason,"warn"); return false; }
   const C=rules.duelRules.constants,copy=duelCopy();
   setMissionMapSize({cols:C.cols,rows:C.rows});
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const me=makeMissionUnit(check.captain,"player",0,{noMount:true});
@@ -1815,7 +1823,7 @@ function startMutinyFight(){
   const allies=mutiny.rally(c).filter(a=>a.joins).map(a=>c.company.roster.find(m=>m.id===a.id)).filter(Boolean);
   const C=rules.duelRules.constants,copy=mutinyFightCopy();
   setMissionMapSize({cols:C.cols,rows:C.rows});
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const left=Math.floor((MISSION_MAP.cols-C.distance)/2);
@@ -1935,7 +1943,7 @@ function startUsurerFight(kind){
   setMissionMapSize(missionRules().mapSize({code:"cleanup"}));
   const offer=usurerArmy();
   const enemyChars=missionRules().buildEnemies(offer,arch=>createCharacter({forcedPeople:arch.peuple,forcedCulture:arch.culture,role:arch.nom}));
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
   const me=makeMissionUnit(captain,"player",0,{noMount:true});
@@ -2041,7 +2049,7 @@ function generateCellarDecor(engine,units){
 function buildCellarMission(a,b,{simulation=false}={}){
   const C=cellarRulesOf()?.constants||{cols:9,rows:9,distance:2};
   setMissionMapSize({cols:C.cols,rows:C.rows});
-  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap});
+  const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const left=makeMissionUnit(a,"player",0,{noMount:true}),right=makeMissionUnit(b,"enemy",0,{noMount:true});
   for(const u of [left,right]) Object.assign(u,{isCaptain:false,isLieutenant:false});
   const row=Math.floor(MISSION_MAP.rows/2),col=Math.floor((MISSION_MAP.cols-C.distance)/2);
@@ -2622,7 +2630,7 @@ function missionRenownNote(report){
 
 // Récapitulatif de progression (08-progression-and-experience.md §2) : XP naturelle gagnée par chaque
 // survivant et caractéristiques qui ont changé.
-const PROGRESSION_LABELS={"Résistance physique":"Rés. physique","Résistance au feu":"Rés. feu","Résistance au froid":"Rés. froid","Résistance à la foudre":"Rés. foudre","Résistance au poison":"Rés. poison"};
+const PROGRESSION_LABELS={"Résistance au tranchant":"Rés. tranchant","Résistance au perforant":"Rés. perforant","Résistance au contondant":"Rés. contondant","Résistance au feu":"Rés. feu","Résistance au froid":"Rés. froid","Résistance à la foudre":"Rés. foudre","Résistance au poison":"Rés. poison"};
 function progressionLabel(name){ return PROGRESSION_LABELS[name]||name; }
 // XP d'un sort (par code) : « Sort Soin rapide ».
 function spellProgressionLabel(code){
@@ -2701,9 +2709,7 @@ function logMissionAttackLines(a,d,result,kind){
   const prefix=a.character.name+verb+d.character.name+" avec "+result.weapon
     +(result.opportunity?" (attaque d’opportunité, dans le dos)":result.encircled?" (cible encerclée, dans le dos)":result.backstab?" (dans le dos)":"")
     +(result.terrainDodge?" (Esquive du terrain "+(result.terrainDodge>0?"+":"")+result.terrainDodge+")":"")
-    +(result.aerialCharge?" (charge aérienne : × 1,2)":result.againstAerialCharge?" (contre une charge aérienne : toucher ÷ 2)":"")
-    // Squelettes : dégâts tranchants × 0,5, contondants × 1,5 (character.damageTypeFactors).
-    +(result.typeFactor?" ("+result.matchup?.type+" × "+String(result.typeFactor).replace(".",",")+")":"");
+    +(result.aerialCharge?" (charge aérienne : × 1,2)":result.againstAerialCharge?" (contre une charge aérienne : toucher ÷ 2)":"");
 
   if(result.chargeFall){
     missionLog(a.character.name+" chute pendant sa charge et perd son attaque !"+(result.pFall>game.mission.engine.CHARGE_FALL.base?" (terrain difficile : "+Math.round(result.pFall)+" %, jet "+result.fallRoll+")":""),"bad");
@@ -2718,8 +2724,9 @@ function logMissionAttackLines(a,d,result,kind){
     logMissionFumble(a,result.fumbleRoll,result.fumble,"perd l’équilibre et tombe au sol");
     return;
   }
+  // Une résistance de 100 % ou plus au type du coup (le spectre : tranchant, perforant et contondant).
   if(result.immune){
-    missionLog(prefix+" : le coup traverse "+d.character.name+" sans lui faire de mal (immunisé aux dégâts physiques).","miss");
+    missionLog(prefix+" : le coup traverse "+d.character.name+" sans lui faire de mal (insensible"+missionTypeNote(result.matchup?.type)+").","miss");
     return;
   }
   if(result.parried){
@@ -2731,16 +2738,30 @@ function logMissionAttackLines(a,d,result,kind){
     missionLog(prefix+" : touche, mais "+d.character.name+" bloque avec son "+result.shield+" (blocage "+Math.round(result.pBlock)+" %, jet "+result.blockRoll+").","miss");
     return;
   }
-  const critical=result.criticalHit?" Coup critique : l’armure est ignorée ("+result.criticalHitRoll+" ≤ "+missionPercent(result.pCritical)+").":"";
-  if(!result.wound){
-    missionLog(prefix+" : touche mais ne blesse pas ("+Math.round(result.pWound||0)+" %, jet "+(result.woundRoll||"—")+")."+critical,"hit");
-    logMissionFumble(a,result.woundFumbleRoll,result.woundFumble,"se blesse avec son propre coup : "+result.selfDamage+" PV, reste à "+Math.max(0,result.attackerHp)+" PV");
+  const critical=result.criticalHit?" Coup critique : le coup trouve le défaut de l’armure ("+result.criticalHitRoll+" ≤ "+missionPercent(result.pCritical)+").":"";
+  // Échec critique du coup (combat-engine.js, resolveHit) : l'attaquant se blesse, la cible n'a rien.
+  if(result.woundFumble){
+    missionLog(prefix+" : touche, mais le coup lui échappe."+critical,"hit");
+    logMissionFumble(a,result.woundFumbleRoll,true,"se blesse avec son propre coup : "+result.selfDamage+" PV, reste à "+Math.max(0,result.attackerHp)+" PV");
     if(result.attackerDown) missionLog(a.character.name+" est hors combat.","death");
     return;
   }
-  const criticalWound=result.criticalWound?" Blessure critique : dégâts maximum ("+result.criticalWoundRoll+" ≤ "+missionPercent(result.pCritical)+").":"";
+  logMissionFumble(a,result.woundFumbleRoll,false,"");
+  // Le coup touche mais la résistance de la cible, armure comprise, encaisse tout.
+  if(!result.wound){
+    missionLog(prefix+" : touche, mais "+d.character.name+" encaisse tout"+missionResistanceNote(result)+"."+critical,"hit");
+    return;
+  }
+  const criticalWound=result.criticalWound?" Coup critique : dégâts maximum ("+result.criticalWoundRoll+" ≤ "+missionPercent(result.pCriticalWound)+").":"";
   const psychic=result.psychic?" psychiques (Volonté × "+(Math.round(result.will*100)/100).toLocaleString("fr-FR")+")":"";
-  missionLog(prefix+" : "+result.damage+" PV"+psychic+". "+d.character.name+" reste à "+Math.max(0,result.targetHp)+" PV"+(result.targetHp<0?" ("+result.targetHp+" sous zéro)":"")+"."+critical+criticalWound,"damage");
+  // Un coup de feu, de froid, de foudre ou d'acide (un choix ajouté à l'arme) : sa protection, ou ce qu'il absorbe.
+  const element=result.element?" "+({feu:"de feu",froid:"de froid",foudre:"de foudre",corrosif:"d’acide"}[result.element]||"de "+result.element):"";
+  if(result.element&&result.heal){
+    missionLog(prefix+" : 0 PV"+element+", absorbés : +"+(result.healed||0)+" PV"+missionProtectionNote({applied:result.protection})+". "
+      +d.character.name+" est à "+Math.max(0,d.hp)+" PV."+critical+criticalWound,"magic");
+    return;
+  }
+  missionLog(prefix+" : "+result.damage+" PV"+psychic+element+(result.psychic?"":missionResistanceNote(result))+". "+d.character.name+" reste à "+Math.max(0,result.targetHp)+" PV"+(result.targetHp<0?" ("+result.targetHp+" sous zéro)":"")+"."+critical+criticalWound,"damage");
   if(result.targetDown&&!d.decoy) missionLog(d.character.name+" est hors combat.","death");
   if(result.poisonApplied) missionLog(d.character.name+" est empoisonné"+(missionFeminine(d)?"e":"")+" pour "+result.poison.turns+" tours ("+result.poison.amount+" PV par tour).","bad");
   if(result.webbed&&d.alive) missionLog(d.character.name+" est pris"+(missionFeminine(d)?"e":"")+" dans la toile : pas de déplacement à sa prochaine activation.","bad");
@@ -2752,6 +2773,9 @@ function logMissionAttackLines(a,d,result,kind){
 // lanceur récupère percent % des PV que son coup d'arme au corps à corps a retirés (pas sous zéro).
 function onMissionAttack(attacker,defender,options,result){
   MercenairesProgression.recordAttack(attacker,defender,options,result);
+  // Un coup d'arme élémentaire absorbé (un choix ajouté par une gemme ; combat-engine.js, elementalWeaponDamage) : au-delà
+  // de 100 % de protection, la cible se soigne de ce qui dépasse.
+  if(result?.heal&&defender){ result.healed=healMissionUnit(defender,result.heal); result.targetHp=defender.hp; }
   // Le Mémorial : ce qui a fait tomber l'un des nôtres (le coup, ou son propre échec critique).
   if(result?.targetDown) noteMissionDown(defender,attacker,missionAttackCause(attacker,defender,options,result));
   if(result?.attackerDown) noteMissionDown(attacker,null,{kind:"fumble",weapon:result.weapon||null});
@@ -2814,7 +2838,7 @@ function poisonMissionTarget(attacker,defender,result){
 
 function missionPercent(p){ return (Math.round((Number(p)||0)*10)/10).toLocaleString("fr-FR")+" %"; }
 
-// Échec critique (Toucher ou Blesser) : un naturel 96–100 impose un test de Chance (D100 > Chance = échec).
+// Échec critique (Toucher ou jet du coup) : un naturel 96–100 impose un test de Chance (D100 > Chance = échec).
 function logMissionFumble(unit,roll,confirmed,effect){
   if(!roll) return;
   const luck="Chance "+Math.round(game.mission.engine.statWithGear(unit,"Chance"))+", jet "+roll;
@@ -3736,7 +3760,7 @@ function resolveMissionSpellNow(caster,target,code,extra={}){
     if(t?.wound) damageMissionUnitBySpell(target,t.damage,caster,t.type);
     effect=Boolean(t?.wound&&t.damage>0);
     missionLog(name+" lance "+spell.nom+on+detail+" : "+(t?(t.weapon+" part et revient — "+(t.wound?t.damage+" PV "+t.type+"s":"l’armure encaisse")
-      +" (Blesser "+Math.round(t.pWound)+" %, jet "+t.woundRoll+")"):"rien à lancer")+"."+critical,"damage");
+      +missionResistanceNote({matchup:{type:t.type},resistance:t.resistance})):"rien à lancer")+"."+critical,"damage");
     checkMissionEnd();
   }else if(spell.effet==="onde_de_choc"){
     // Onde de choc : chacun repoussé à son tour, choc s'il heurte quelque chose.
@@ -4013,7 +4037,7 @@ function missionCreatureCharacter(arch,n){
       // Sangliers : charge plus forte ; araignées géantes : morsure empoisonnée (comme la sarbacane) et toile.
       empoisonne:Boolean(a.empoisonne),immobilise:Number(a.immobilise)||0}};
   return {id,name:n>1?arch.nom+" "+n:arch.nom,role:arch.nom,archetype:arch.code,undead:Boolean(arch.mort_vivant),
-    immunePhysical:Boolean(arch.immunite_physique),stats:{...arch.caracteristiques},resistances:{...arch.resistances},pvMax:arch.pv,
+    stats:{...arch.caracteristiques},resistances:{...arch.resistances},pvMax:arch.pv,
     skills:{martial:{...arch.competences_martiales},social:{},magic:{}},spells:[],mana:0,items:[weapon],
     equipment:{slots:{weapon_set_1_main:weapon.id}}};
 }
@@ -4376,8 +4400,8 @@ function tickMissionPoison(unit){
   checkMissionEnd();
 }
 function missionFeminine(unit){ return String(unit?.character?.sex||"").trim().toLowerCase().startsWith("f"); }
-// Dégâts d'un sort sur une unité : physiques (Télékinésie : l'étape Blesser, l'armure compte) ou élémentaires.
-// label et note pour le journal : « 34 PV contondants (Blesser 72 %, jet 40) », « 30 PV de feu (protection 9 %) ».
+// Dégâts d'un sort sur une unité : physiques (Télékinésie : la résistance au type, armure comprise) ou élémentaires.
+// label et note pour le journal : « 34 PV contondants (résistance contondant 21 %) », « 30 PV de feu (protection 9 %) ».
 function missionSpellHit(unit,out,amount,caster){
   // Nécromancie (Idan, 2026-10-28) : ni armure ni résistance ; un mort-vivant atteint par erreur n'y est pas sensible.
   if(out.necrotic){
@@ -4394,7 +4418,7 @@ function missionSpellHit(unit,out,amount,caster){
     const hit=game.mission.engine.spellPhysicalHit(caster,unit,amount,out.physical);
     if(hit.immune) return {...hit,label:"aucun effet",note:" (immunisé aux dégâts physiques)"};
     if(hit.wound) damageMissionUnitBySpell(unit,hit.damage,caster,out.physical.type);
-    return {...hit,label:hit.wound?hit.damage+" PV contondants":"l’armure encaisse",note:" (Blesser "+Math.round(hit.pWound)+" %, jet "+hit.woundRoll+")"};
+    return {...hit,label:hit.wound?hit.damage+" PV contondants":"l’armure encaisse",note:missionResistanceNote({matchup:{type:hit.type},resistance:hit.resistance})};
   }
   const hit=missionElementalHit(unit,out.element,amount,caster);
   return {...hit,label:hit.heal?"0 PV de "+out.element+", absorbés : +"+(hit.healed||0)+" PV":hit.damage+" PV de "+out.element,note:missionProtectionNote(hit)};
@@ -4501,6 +4525,17 @@ function missionHitDelta(hit){ return hit.heal?"+"+(hit.healed||0)+" (absorbé)"
 // « le feu », « la foudre »… et « du feu », « de la foudre »… pour le journal.
 function missionElementThe(element){ return element==="foudre"?"la foudre":"le "+element; }
 function missionElementSome(element){ return element==="foudre"?"de la foudre":"du "+element; }
+// « aux coups tranchants », « au feu » : le type d'un coup, pour le journal.
+function missionTypeNote(type){
+  return {tranchant:" aux coups tranchants",perforant:" aux coups perforants",contondant:" aux coups contondants",feu:" au feu",
+    froid:" au froid",foudre:" à la foudre",corrosif:" à l’acide",poison:" au poison"}[type]||"";
+}
+// La résistance de la cible au type du coup (combat-engine.js, typeResistance : corps, armure, bonus), si elle compte.
+function missionResistanceNote(result){
+  const type={tranchant:"tranchant",perforant:"perforant",contondant:"contondant",feu:"feu",froid:"froid",foudre:"foudre",corrosif:"acide"}[result.matchup?.type];
+  const p=Math.round(Number(result.resistance)||0);
+  return type&&p?" (résistance "+type+" "+(p>0?p:"−"+Math.abs(p))+" %)":"";
+}
 function missionProtectionNote(hit){
   if(hit.immune) return " (insensible au poison)";
   const p=Math.round(hit.applied);
@@ -5615,7 +5650,7 @@ function missionTurnCardBody(u){
   const knows=magic&&magic.knownSpells(u).length;
   const mana=knows?magic.currentMana(u):0,manaMax=knows?Math.round(magic.manaMax(u)):0;
   const tags=[u.camouflaged&&"Camouflé",u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé",
-    u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u)].filter(Boolean);
+    u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u),missionWindedTag(u)].filter(Boolean);
   const meter=(kind,label,n,total,value)=>`<div class="mission-turn-gauge">
     <span>${label==="PV"?"Points de vie":label}</span><strong>${n} / ${total}</strong>
     <span class="mission-meter ${kind}" role="img" aria-label="${n} / ${total} ${label}"><b style="width:${Math.min(100,Math.max(0,value))}%"></b></span></div>`;
@@ -6147,24 +6182,27 @@ function missionAttackPreviewRows(u,target,hands,{e,charge,distance,hidden,from=
     const item=e.activeWeaponItem(u),weapon=e.weaponTemplate(item);
     const backstab=hidden||Boolean(target.fleeing)||(h.mode==="melee"&&missionEncircled(target));
     const terrainDodge=h.mode==="ranged"?missionTerrainDodge(from,target):charge&&h.mode==="melee"?charge.dodge||0:0;
-    // Charge aérienne (doc 04) : Toucher, Blesser et dégâts × 1,2.
+    // Charge aérienne (doc 04) : Toucher et dégâts × 1,2.
     const factor=charge?.aerial&&h.mode==="melee"?Number(e.AERIAL?.bonus)||1:1;
     const row={weapon:item?.name||weapon?.nom||"Arme",mode:h.mode,backstab,terrainDodge,pHit:e.hitProbability(u,target,h.mode,distance,{backstab,terrainDodge,factor}),
       ...(factor!==1?{aerial:true}:{})};
     if(h.mode==="ranged"&&target.projectileShield) row.pDeflect=Number(target.projectileShield.chance)||0;
-    if(target.character?.immunePhysical&&weapon?.degats_type!=="psychique"){ row.immune=true; return row; }
     // Pas de blocage dans le dos, ni s'il a déjà bloqué ce tour (Idan, 2026-11-04).
     const block=e.shieldReady(target,{backstab})?e.blockChance(target):null,cut=Number(weapon?.malus_blocage_pourcentage)||0;
     if(block!==null) row.pBlock=cut?block*(1-cut/100):block;
     row.pCrit=e.criticalChance(u);
     if(weapon?.degats_type==="psychique"){ row.psychic=true; return row; }
     const chargePower=charge&&h.mode==="melee"?charge.travel*(Number(weapon?.bonus_charge_base)||1)*(Number(e.quality(item).multiplicateur_qualite)||1):0;
+    // Les dégâts après la résistance de la cible (armure comprise), du plus faible au plus fort des types de l'arme ; le
+    // critique du perforant au corps à corps compte la Dextérité.
     const matchups=e.damageMatchups(target,weapon,{backstab});
-    const wounds=(matchups.length?matchups:[null]).map(x=>e.woundProbability(u,target,h.mode,x,{chargePower,factor}));
-    row.pWound=[Math.min(...wounds),Math.max(...wounds)];
+    const types=matchups.length?matchups:[{type:"contondant",armorFactor:1}];
+    row.pCrit=Math.max(...types.map(x=>e.criticalChance(u,{type:x.type,mode:h.mode})));
     if(h.mode==="melee"&&matchups.some(x=>x.type==="tranchant")) row.pParry=e.parryChance(target,"tranchant");
-    row.damage=[e.physicalDamage(u,target,h.mode,chargePower,{roll:"min",resistanceRoll:3}).damage,
-      e.physicalDamage(u,target,h.mode,chargePower,{roll:"max",resistanceRoll:1}).damage].map(d=>Math.round(d*factor));
+    // Insensible à tous les types de l'arme (le spectre) : rien ne passe.
+    if(types.every(x=>e.typeResistance(target,x.type,{armorFactor:x.armorFactor}).applied>=e.RESIST.immunity)){ row.immune=true; return row; }
+    const dealt=roll=>types.map(x=>e.physicalDamage(u,target,h.mode,chargePower,{roll,type:x.type,armorFactor:x.armorFactor}).damage);
+    row.damage=[Math.min(...dealt("min")),Math.max(...dealt("max"))].map(d=>Math.round(d*factor));
     return row;
   }));
 }
@@ -6195,10 +6233,9 @@ function renderMissionHoverCard(q,r){
         +(row.pDeflect?`<dt>Déviation</dt>${missionOdds(row.pDeflect)}`:"")
         +(row.terrainDodge?`<dt>Esquive du terrain</dt><dd>${row.terrainDodge>0?"+":""}${row.terrainDodge}</dd>`:"")
         +`<dt>Toucher</dt>${missionOdds(row.pHit)}`
-        +(row.immune?`<dt>Immunisé</dt><dd class="odds-bad">dégâts physiques</dd>`:"")
+        +(row.immune?`<dt>Immunisé</dt><dd class="odds-bad">ses coups</dd>`:"")
         +(row.pBlock!==undefined?`<dt>Bouclier</dt><dd>${Math.round(row.pBlock)} % de blocage</dd>`:"")
         +(row.pParry?`<dt>Saï</dt><dd>${Math.round(row.pParry)} % de parade</dd>`:"")
-        +(row.pWound?`<dt>Blesser</dt>${row.pWound[0]===row.pWound[1]?missionOdds(row.pWound[0]):`<dd>${Math.round(row.pWound[0])}–${Math.round(row.pWound[1])} %</dd>`}`:"")
         +(row.damage?`<dt>Dégâts</dt><dd class="hc-dmg">${row.damage[0]}–${row.damage[1]} PV</dd>`:"")
         +(row.psychic?`<dt>Dégâts</dt><dd>psychiques</dd>`:"")
         +(row.pCrit!==undefined?`<dt>Critique</dt><dd>${missionPercent(row.pCrit)}</dd>`:"")
@@ -6246,13 +6283,10 @@ function missionSpellPreviewRows(u,code,q,r){
     if(!heal&&!mana&&foe){
       const physical=["contondant","tranchant","perforant"].includes(s.degats_type);
       if(physical){
-        // L'étape Blesser, puis la Résistance physique ; un immunisé ne subit rien.
-        if(foe.character?.immunePhysical){ extra=`<dt>Immunisé</dt><dd class="odds-bad">dégâts physiques</dd>`;min=0;max=0; }
-        else{
-          const w=e.spellWoundChance(u,foe,{type:s.degats_type,power:Number(s.puissance)||0,mastery:magic.mastery(u,code)});
-          extra=`<dt>Blesser</dt>${missionOdds(w.pWound)}`;
-          min=e.spellPhysicalDamage(foe,min,3).damage;max=e.spellPhysicalDamage(foe,max,1).damage;
-        }
+        // La résistance de la cible au type, armure comprise ; à 100 % ou plus, elle ne subit rien.
+        const lo=e.spellPhysicalDamage(foe,min,{type:s.degats_type}),hi=e.spellPhysicalDamage(foe,max,{type:s.degats_type});
+        if(hi.immune) extra=`<dt>Immunisé</dt><dd class="odds-bad">${s.degats_type}</dd>`;
+        min=lo.damage;max=hi.damage;
       }else if(s.degats_type==="psychique"){
         const k=magic.willFactor(u,foe);
         min=Math.ceil(min*k-1e-9);max=Math.ceil(max*k-1e-9);

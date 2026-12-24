@@ -376,8 +376,9 @@ permettra de réutiliser ça pour des personnages spéciaux de campagne. » Le t
 
 Résistances (Ignifugé, Paratonnerre, Frigorifugé, Mithridatisé) : la protection du combat (résistance avec l'équipement +
 armure portée + bonus) > 100 + étoiles (« base resistance exceptionnelle ») : il est immunisé. Pour que ce soit possible,
-le jeu n'a plus de plafond (Idan, 2026-11-21) : ni 75 % pour les éléments, ni 50 % pour la Résistance physique ; au-delà de
-100 %, le feu, le froid, la foudre et le poison le soignent (doc 12).
+le jeu n'a plus de plafond (Idan, 2026-11-21) : ni 75 % pour les éléments, ni 50 % pour la Résistance physique ; à 100 %
+ou plus, il est immunisé, sans s'en soigner (Idan, 2026-12-24 ; l'absorption reviendra par une compétence, doc 12). La
+Résistance physique des tags (res.physique) est la moyenne des trois résistances physiques, équipement compris.
 
 L'onglet « Essayer » tire une compagnie au hasard (taille réglable, lui compris) : les calculs lisent
 `compagnie.max.<variable>`, la meilleure valeur de la compagnie.
@@ -404,7 +405,8 @@ avec son **arme de tir la plus efficace** (le set qui fait le plus de dégâts c
 (« particulier ») :
 
 - **Précision** (toucher) = Dextérité + 0,2 × (Armes de tir ou Armes à feu + compétence de l'arme + Perception + Vitesse) ;
-- **Puissance au tir** (blesser) = Perception + 0,2 × (Armes de tir ou Armes à feu + compétence de l'arme) ;
+- **Puissance au tir** (blesser) = Perception + 0,2 × (Armes de tir ou Armes à feu + compétence de l'arme) ; elle ne
+  sert plus au combat depuis le 2026-12-24 (plus d'étape Blesser) : remplacée par les **dégâts moyens** (ci-dessous) ;
 - **Dextérité + Vitesse** (enchaîner les tirs), avec le malus de l'armure ;
 - **PM** = (Vitesse + ¼ Endurance + 1/10 Volonté) ÷ 15, arrondi au-dessus.
 
@@ -545,6 +547,40 @@ soins, `lancers.soin` = réserve ÷ coût moyen, `moy.cout.<tag de sort>` = coû
 `moy.cout.sorts`, `lancers.sorts` ; fonctions `arrondi_sup` et `arrondi_inf` ; le tir
 `tir.arme`, `tir.precision`, `tir.puissance`, `tir.dex_vit`, `tir.repetable`, `tir.degats_tour`, `pm`, `compagnie.etoiles`
 de 1 à 15).
+
+### Les dégâts moyens (2026-12-24)
+
+La Puissance (Force ou Perception + 1/5 des maîtrises) ne sert plus au combat : plus d'étape Blesser ni de pénétration
+d'armure (Idan : « Je la remplace par les dégâts moyens ? » : « Euh oui... » ; « OK » pour ajouter les nouvelles
+variables à côté des anciennes, le temps que l'atelier passe aux nouvelles). Un coup moyen, dés au milieu, avec le
+meilleur set :
+
+- `tir.degats` : dégâts moyens d'un tir, avant la résistance de la cible ;
+- `contact.degats` : d'un coup au contact ;
+- `contact.degats_charge` : d'un coup de charge à pleine course (monture et charge aérienne comprises) ;
+- `contact.degats_plates`, `contact.degats_ecailles` : d'un coup contre l'armure de plates ou d'écailles, portée sans
+  rien d'autre, avec le meilleur type de l'arme.
+
+Les anciennes (`tir.puissance`, `contact.puissance`, `contact.force_charge`, `contact.percee_plates`,
+`contact.percee_ecailles`) restent jusqu'au passage de l'atelier, puis partent. Seuils proposés pour garder à peu près
+les mêmes mercenaires (1 500 recrues générées, 1 à 8 étoiles ; le pas de 10 par étoile et la réduction du fléau de
+l'atelier restent), à équilibrer ensuite ; la migration : `scripts/atelier-tags/degats-moyens.php`, lancée par JCH
+après la mise en ligne du code (sinon le jeu refuse ces variables, encore inconnues en ligne) :
+
+| Tag | Ancien seuil | Nouveau seuil |
+|---|---|---|
+| CAC | `contact.puissance` > 60 + 10 × étoiles | `contact.degats` > 27 + 10 × étoiles |
+| Spécialiste de la charge | `contact.force_charge` > 100 + 10 × étoiles | `contact.degats_charge` > 70 + 10 × étoiles |
+| Charge légendaire | `contact.force_charge` > 170 + 10 × étoiles | `contact.degats_charge` > 210 + 10 × étoiles |
+| Ouvre-boîte | `contact.percee_plates` > 90 (fléau : 60) + 10 × étoiles | `contact.degats_plates` > 10 (fléau : −20) + 10 × étoiles |
+| Ouvre-boîte pro | `contact.percee_plates` > 150 (fléau : 120) + 10 × étoiles | `contact.degats_plates` > 75 (fléau : 45) + 10 × étoiles |
+| Écailleur | `contact.percee_ecailles` > 100 + 10 × étoiles | `contact.degats_ecailles` > 18 + 10 × étoiles |
+| Écailleur pro | `contact.percee_ecailles` > 160 + 10 × étoiles | `contact.degats_ecailles` > 90 + 10 × étoiles |
+
+Le **Tireur** (Idan, 2026-12-24 : « Sans condition de puissance ») : Précision et Dextérité + Vitesse seulement. Les
+dégâts d'un tir dépendent de l'arme (l'arbalète frappe plus fort que l'arc, la fronde et la sarbacane très peu), alors
+que la Puissance au tir mesurait le tireur ; sans elle, le même mélange d'armes, mais plus de tireurs (1 500 recrues à 1
+étoile : 729 au lieu de 507), à resserrer s'il le faut avec « base tir rang 1 » et « base tir rang 2 ».
 
 ### La simulation des soigneurs (2026-11-21)
 

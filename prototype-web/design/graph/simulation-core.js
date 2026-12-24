@@ -10,7 +10,8 @@
   const num = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
   const atLeast = (v, min = 0) => Math.max(min, num(v));
   const statNames = ["Force","Dextérité","Vitesse","Chance","Perception","Endurance","Esquive","Intelligence","Courage","Volonté","Constitution","Charisme"];
-  const resistNames = ["Résistance physique","Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"];
+  // Les trois résistances physiques (Idan, 2026-12-24 : elles remplacent la Résistance physique), puis les éléments.
+  const resistNames = ["Résistance au tranchant","Résistance au perforant","Résistance au contondant","Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"];
 
   function createSimulator({reference = {}, campaign, tavern, combat, progression, affinity} = {}) {
     if (!campaign?.createCampaignRules || !tavern?.createTavernRules) {
@@ -143,23 +144,27 @@
       },v.defArmor);
       const mode=battle.isRangedWeapon(weapon)?"ranged":"melee";
       const distance=Math.max(1,Math.round(num(v.distance,1)));
+      // Le type qui passe le mieux la résistance de la cible (armure comprise) ; la part d'un coup moyen qui passe.
       const candidates=battle.damageMatchups(defender,weapon);
-      const matchup=candidates.length?[...candidates].sort((a,b)=>b.matchup-a.matchup)[0]:{matchup:0,type:"aucun"};
+      const best=candidates.length?[...candidates].sort((a,b)=>a.resistance-b.resistance)[0]:null;
+      const charge=mode==="melee"?atLeast(v.chargePower):0;
+      const bare={character:{resistances:{},stats:{},items:[],equipment:null}};
+      const raw=battle.physicalDamage(attacker,bare,mode,charge,{roll:"avg"}).damage;
+      const through=best?battle.physicalDamage(attacker,defender,mode,charge,{roll:"avg",type:best.type}).damage:0;
       const range=battle.weaponRange(attacker);
       const inRange=battle.canAttackAtDistance(attacker,distance,mode);
       const hit=inRange?battle.hitProbability(attacker,defender,mode,distance):null;
-      const wound=battle.woundProbability(attacker,defender,mode,matchup,{chargePower:mode==="melee"?atLeast(v.chargePower):0});
       return {
         metrics:{
           hit,
-          wound,
+          passed:raw>0?100*through/raw:0,
           crit:battle.criticalChance(attacker),
           speed:battle.effectiveSpeed(attacker),
           dodge:battle.effectiveDodge(attacker),
           initiative:battle.initiative(attacker),
           movement:battle.movementBase(attacker),
           chain:mode==="melee"||battle.isRepeatable(weapon)?battle.chainChance(attacker,2,mode):null,
-          armorMatchup:matchup.matchup
+          resistance:best?best.resistance:0
         },
         notes:[
           "Toucher = probabilité conditionnelle si la cible est à portée.",
@@ -185,7 +190,8 @@
       for(const name of ["criticalSuccesses","criticalFailures","knockouts","chargeAttempts","hpHealed","fleeHexes","chains","woundsTaken","heavyArmorHexes","courageHeld","recoveries","intimidations","backstabWounds","worstChoices"])
         log[name]=Math.max(0,Math.round(num(v[name])));
       const wounds=Math.max(0,Math.round(num(v.physicalWounds)));
-      if(wounds) log.wounds["Résistance physique"]=wounds;
+      // Les blessures physiques du scénario : des coups tranchants.
+      if(wounds) log.wounds["Résistance au tranchant"]=wounds;
       const opponent=atLeast(v.enemyReputation);
       if(num(v.enemyWounded)>0) log.enemyWounds["scenario-enemy"]=opponent;
       if(num(v.enemyKnockout)>0) log.enemyKnockouts["scenario-enemy"]=opponent;

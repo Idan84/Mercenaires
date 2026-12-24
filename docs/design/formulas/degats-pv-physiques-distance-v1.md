@@ -1,4 +1,8 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
+>
+> Le 2026-12-24 : la force du coup ne change pas ; la Résistance physique et sa variation D3 sont remplacées par la
+> résistance de la cible au type, armure comprise :
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Dégâts PV physiques distance V1
 

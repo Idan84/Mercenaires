@@ -56,7 +56,7 @@
       "key": "evolutif"
     }
   ],
-  "row_count": 33,
+  "row_count": 35,
   "rows": [
     {
       "nom": "PV actuels",
@@ -129,9 +129,37 @@
       "evolutif": true
     },
     {
-      "nom": "Résistance physique",
+      "nom": "Résistance au tranchant",
       "cache": false,
-      "description": "Résistance naturelle ou acquise aux dégâts et contraintes physiques.",
+      "description": "Résistance naturelle ou acquise aux coups tranchants (Idan, 2026-12-24 : elle remplace, avec les deux autres types, la Résistance physique ; même valeur de départ pour les trois).",
+      "est_utilise_dans_les_formules": true,
+      "famille": "Résistance",
+      "genere_a_la_creation": true,
+      "maximum": null,
+      "minimum": 1,
+      "ordre": 15,
+      "type_de_valeur": "Numérique",
+      "unite": null,
+      "evolutif": true
+    },
+    {
+      "nom": "Résistance au perforant",
+      "cache": false,
+      "description": "Résistance naturelle ou acquise aux coups perforants (Idan, 2026-12-24 : elle remplace, avec les deux autres types, la Résistance physique ; même valeur de départ pour les trois).",
+      "est_utilise_dans_les_formules": true,
+      "famille": "Résistance",
+      "genere_a_la_creation": true,
+      "maximum": null,
+      "minimum": 1,
+      "ordre": 15,
+      "type_de_valeur": "Numérique",
+      "unite": null,
+      "evolutif": true
+    },
+    {
+      "nom": "Résistance au contondant",
+      "cache": false,
+      "description": "Résistance naturelle ou acquise aux coups contondants (Idan, 2026-12-24 : elle remplace, avec les deux autres types, la Résistance physique ; même valeur de départ pour les trois).",
       "est_utilise_dans_les_formules": true,
       "famille": "Résistance",
       "genere_a_la_creation": true,

@@ -1,7 +1,8 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
 >
-> Le 2026-12-24 : plus d'étape Blesser ; Combat à deux mains ne compte plus pour blesser (le ×1,5 des dégâts
-> reste) : [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
+> Le 2026-12-24 : plus d'étape Blesser ; Combat à deux mains compte pour toucher (+ 0,2 × sa valeur dans la
+> Précision, Idan, « A ») ; le ×1,5 des dégâts reste :
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Prise d'arme et mode deux mains V1
 
@@ -26,11 +27,11 @@ Quand une arme `Au choix` est effectivement utilisée à deux mains :
 
 - `Dégâts de base × 1,5` ;
 - son malus de vitesse **n'est plus divisé par deux** (Idan, 2026-11-02 : « ça rééquilibrera un peu ») ;
-- la maîtrise **Combat à deux mains** entre dans le jet de Blesser.
+- la maîtrise **Combat à deux mains** entre dans la Précision du Toucher (+ 0,2 × sa valeur).
 
 ## Armes exclusivement à deux mains
 
-Elles utilisent également **Combat à deux mains** pour Blesser, mais leurs dés de dégâts sont déjà équilibrés comme des valeurs deux mains : **on ne leur applique pas à nouveau ×1,5**.
+Elles utilisent également **Combat à deux mains** pour toucher, mais leurs dés de dégâts sont déjà équilibrés comme des valeurs deux mains : **on ne leur applique pas à nouveau ×1,5**.
 
 <aside>
 🛡️

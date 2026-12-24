@@ -878,13 +878,16 @@
     // Frappe dans le dos V1 : Perception défensive annulée.
     // Précision et Puissance (Idan, 2026-10-30 : la case des dégâts de la fiche les montre en scores) : la part de
     // l'attaquant dans le delta du Toucher et sa force (l'ancienne étape Blesser), sans la cible, la distance ni la charge.
-    // Précision = Dextérité effective + 0,2 × (maîtrises de catégorie et d'arme + Perception + Vitesse au combat) ;
+    // Précision = Dextérité effective + 0,2 × (maîtrises de catégorie et d'arme + Perception + Vitesse au combat
+    // + Combat à deux mains si l'arme est réellement maniée à deux mains au corps à corps : Idan, 2026-12-24, « A ») ;
     // Puissance = Force (Perception au tir, + 0,2 × Force avec une fronde) + 0,2 × (maîtrises de catégorie et d'arme
     // + Combat à deux mains si l'arme est réellement maniée à deux mains au corps à corps).
     function attackPrecision(attacker){
-      const m=mastery(attacker,weaponTemplate(activeWeaponItem(attacker)));
+      const weapon=weaponTemplate(activeWeaponItem(attacker)),m=mastery(attacker,weapon);
+      // Combat à deux mains ne comptait que pour blesser ; l'étape Blesser partie, il compte pour toucher (Idan, 2026-12-24).
+      const twoHands=weapon&&!isRangedWeapon(weapon)&&usesTwoHands(attacker,weapon)?skillValue(attacker,"martial","Combat à deux mains"):0;
       return effectiveDexterity(attacker)
-        +0.2*(m.categoryScore+m.weaponScore+statWithGear(attacker,"Perception")+effectiveSpeed(attacker));
+        +0.2*(m.categoryScore+m.weaponScore+statWithGear(attacker,"Perception")+effectiveSpeed(attacker)+twoHands);
     }
     function attackPower(attacker,mode){
       const weapon=weaponTemplate(activeWeaponItem(attacker));

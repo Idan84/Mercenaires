@@ -119,7 +119,7 @@
     {
       "nom": "Force",
       "groupe": "physique",
-      "usage": "Au corps à corps, elle décide en grande partie si un coup blesse, et elle multiplie les dégâts. En charge, l’élan s’y ajoute. Elle ne compte pas au tir.",
+      "usage": "Au corps à corps, elle multiplie les dégâts. En charge, l’élan s’y ajoute. Au tir, elle ne compte qu’avec une fronde.",
       "description_referentiel": false
     },
     {
@@ -594,7 +594,7 @@
     "Armes à feu": "Toucher au tir avec ces armes. Chaque arme montre sa valeur au combat (arme + catégorie) ; ici, celle de la meilleure.",
     "Boucliers": "Bloquer les coups avec un bouclier. Se combine avec la maîtrise du bouclier tenu.",
     "Combat à deux armes": "Se battre avec une arme dans chaque main sans perdre en précision.",
-    "Combat à deux mains": "Avec une arme tenue à deux mains, blesse plus souvent.",
+    "Combat à deux mains": "Avec une arme tenue à deux mains, touche plus souvent.",
     "Discrétion": "Rester caché au début du combat, puis frapper sans être vu.",
     "Magie en armure": "Lancer ses sorts malgré l’armure, le bouclier et le casque : retire la moitié de sa valeur au malus magique de l’équipement porté. Progresse à chaque sort raté tant que l’équipement gêne encore.",
     "Intendance": "Pour l’intendant : estimer la valeur des recrues de la Taverne, et appuyer les échanges d’équipement.",

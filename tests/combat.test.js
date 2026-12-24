@@ -768,4 +768,21 @@ for(const element of ["poison","corrosif"]) assert.equal(combat.typeResistance(t
   assert.equal(createCombatEngine(reference).speedFatigue(runner),0,"hors combat (fiche, préparation) : jamais essoufflé");
 }
 
+// Combat à deux mains (Idan, 2026-12-24, « A ») : il comptait pour blesser ; l'étape Blesser partie, il compte dans la
+// Précision (+ 0,2 × sa valeur) avec une arme réellement tenue à deux mains au contact, pas au tir ni à une main.
+{
+  const avec=(arme,deuxMains,grip=false)=>{
+    const c=JSON.parse(JSON.stringify(a));
+    c.items=[{id:"w",name:arme,itemType:"weapon",tier:1,qualityCode:"standard"}];
+    c.equipment={...(c.equipment||{}),slots:{weapon_set_1_main:"w"}};
+    c.skills.martial={...c.skills.martial,"Combat à deux mains":deuxMains};
+    return combat.attackPrecision({...unit(c,0,0),twoHandGrip:grip});
+  };
+  near(avec("Bardiche",50)-avec("Bardiche",0),10,"arme à deux mains : + 0,2 × Combat à deux mains");
+  near(avec("Épée longue",50,true)-avec("Épée longue",0,true),10,"arme Au choix empoignée à deux mains");
+  near(avec("Épée longue",50)-avec("Épée longue",0),0,"arme Au choix tenue à une main : rien");
+  near(avec("Dague",50)-avec("Dague",0),0,"arme à une main : rien");
+  near(avec("Arc",50)-avec("Arc",0),0,"au tir : rien");
+}
+
 console.log(JSON.stringify({ok:true},null,2));

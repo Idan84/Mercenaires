@@ -4,7 +4,7 @@
 // Les 550 calques ont déjà reçu leur correction de perspective. Ne pas les déformer.
 const magicSchoolUi=(()=>{
   const school="magic_school",dir="assets/magic-school/",tag=n=>String(n).padStart(2,"0");
-  const interiors=new Map([["magic_room_life","Vie"],["magic_room_illusion","Illusion"],["magic_room_water","Eau"]]);
+  const interiors=new Map([["magic_room_life","Vie"],["magic_room_illusion","Illusion"],["magic_room_water","Eau"],["magic_room_fire","Feu"]]);
   function interiorUrl(code,n){
     const name=interiors.get(code);
     return name&&n?`${dir}interiors/${name}-${tag(n)}.webp`:"";

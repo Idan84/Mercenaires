@@ -1,0 +1,91 @@
+/* Le décor et le calque de porte sont mis à l'échelle ensemble. Le HUD reste en dehors. */
+.building-scene:has(>.baths) {animation:none}
+#building-view.baths {
+  position:fixed; inset:0; transform:none; margin:0;
+  width:calc(100 * var(--vw)); height:calc(100 * var(--dvh));
+  padding:calc(var(--hud-top-z) + 18px) 48px calc(var(--hud-bottom-z) + 26px);
+  overflow:hidden; isolation:isolate; background:#140e0b;
+}
+.bath-scene,.bath-interior {
+  position:absolute; inset:0; width:100%; height:100%; overflow:hidden;
+}
+.bath-scene {display:grid;grid-template:100% / 100%;place-items:center}
+.bath-world {
+  position:relative; width:min(100%,calc(177.77778 * var(--dvh)));
+  aspect-ratio:16/9; background:center/100% 100% no-repeat;
+  transform-origin:81.615% 42.04%;
+}
+.bath-door {
+  position:absolute; left:67.708333%; top:9.259259%; width:28.645833%; height:62.962963%;
+  pointer-events:none; transition:filter .18s;
+}
+.bath-hit {
+  position:absolute; left:72%; top:13%; width:19%; height:54%;
+  padding:0; border:0; border-radius:50% 50% 0 0 / 35% 35% 0 0;
+  background:transparent;
+}
+.bath-hit:is(:hover,:focus-visible)+.bath-door {filter:brightness(1.17) drop-shadow(0 0 10px #ffcc6970)}
+.bath-hit span,.bath-build {
+  position:absolute; left:50%; top:103%; transform:translateX(-50%);
+  color:#ffe7b7; font:700 29px/1.2 "EB Garamond",Georgia,serif;
+  white-space:nowrap; padding:12px 30px; border:2px solid #b58648;
+  background:linear-gradient(#2c140ccc,#20100bd9),url("assets/fiche/kits/elfes-noirs/texture.webp");
+  box-shadow:0 4px 12px #100803b0,inset 0 0 0 3px #371b0f,inset 0 0 0 4px #a06836;
+}
+.bath-hit span {opacity:0;pointer-events:none;transition:opacity .15s}
+.bath-hit:is(:hover,:focus-visible) span {opacity:1}
+.bath-build {left:81.6%;top:44%;text-align:center}
+.bath-build small {display:block;font-size:23px}
+.bath-build:disabled {filter:grayscale(.7);cursor:default}
+.bath-build:enabled:hover {filter:brightness(1.2)}
+.bath-interior {object-fit:cover;opacity:0;pointer-events:none}
+.is-inside .bath-interior {opacity:1}
+.is-inside .bath-world {visibility:hidden}
+.bath-scene.is-entering .bath-world {animation:bath-zoom .98s cubic-bezier(.58,.01,.68,1) both}
+.bath-scene.is-entering .bath-interior {animation:bath-arrive .42s .56s both}
+.bath-scene.is-entering+.bath-room {
+  animation:bath-arrive .25s .9s both}
+@keyframes bath-zoom {
+  0% {transform:none;visibility:visible}
+  99% {visibility:visible}
+  100% {transform:translate(-31.615%,7.96%) scale(4.6);visibility:hidden}
+}
+@keyframes bath-arrive {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .bath-scene.is-entering :is(.bath-world,.bath-interior),.bath-scene.is-entering+.bath-room {animation:none}
+}
+#building-view.baths .bath-home {
+  height:min(647px,100%); grid-template-rows:2fr 1fr 1fr;
+}
+.baths header :is(span,strong) {display:block}
+.baths header strong {margin:14px auto;font-size:30px}
+.bath-home header span {font-size:26px;margin-top:8px}
+#building-view.baths .bath-room {
+  height:min(804px,100%);
+  grid-template-rows:auto minmax(0,1fr) auto 115px;
+  padding:42px 45px 54px;
+}
+.bath-room header strong {margin:8px auto;color:var(--bordeaux)}
+.bath-room .building-captain {color:inherit;font-size:20px;padding:8px}
+.bath-room .building-captain select {flex:1}
+.bath-close,.bath-student {background:none;border:0;color:inherit;padding:0}
+.bath-close {position:absolute;top:44px;right:55px;width:50px;height:50px;font:48px/1 var(--police-texte)}
+.bath-students {min-height:0;overflow:auto;text-align:center;align-self:stretch}
+.bath-students>b {display:block;margin:10px auto;font-size:23px}
+.bath-assigned,.bath-train {text-align:center;color:var(--bordeaux);font:600 22px/1.1 var(--police-texte)}
+.bath-train {
+  margin:8px 12px;padding:8px;border:2px solid #ba8c4e;border-radius:6px;
+  color:#ffe7b5;background:var(--bordeaux);font-size:26px;
+}
+.bath-train small {display:block;font:italic 20px/1.1 var(--police-texte)}
+.bath-train:is(:hover,:focus-visible) {filter:brightness(1.25)}
+.bath-assigned select {min-width:0}
+.bath-student {
+  width:100%; display:flex;align-items:center;text-align:left;gap:20px;
+  padding:7px 18px;border-top:1px solid #83592799;font:24px/1.1 var(--police-texte);
+}
+.bath-student:hover {background:#9e531923}
+.bath-student span {min-width:0}
+.bath-student strong,.bath-student em {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bath-student em {font-size:21px;color:var(--bordeaux)}
+.baths .bath-student .avatar-frame {width:62px;height:62px;flex:0 0 62px}

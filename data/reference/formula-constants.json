@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 502,
+  "row_count": 522,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -4048,6 +4048,166 @@
       "description": "Onglet Compétences : un sort compte s'il le réussit à plus de ce pourcentage, sans objet, et que sa Réserve le lance au moins une fois (le garde-fou des tags).",
       "formule": "Fiche, onglet Compétences",
       "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Village — objets sur l'étal",
+      "code": "village.stock.size",
+      "description": "Objets différents sur l'étal du marchand du village, chaque matin (Idan, 2026-12-23 : « Il vend tous les jours 10 objets différents »).",
+      "formule": "Marchand du village",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Village — T2 à partir de",
+      "code": "village.stock.t2_from",
+      "description": "Niveau d'étoiles de la renommée (1 à 15) à partir duquel l'étal du village est en T2 ; T1 en dessous (Idan, 2026-12-23 : « T1 si réputation compagnie < 5, T2 si 5 à 9 »).",
+      "formule": "Marchand du village",
+      "valeur": 5,
+      "version": "V1"
+    },
+    {
+      "nom": "Village — T3 à partir de",
+      "code": "village.stock.t3_from",
+      "description": "Niveau d'étoiles de la renommée à partir duquel l'étal du village est en T3 (Idan, 2026-12-23 : « T3 si 10+ »).",
+      "formule": "Marchand du village",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Village — prix de vente",
+      "code": "village.price.sell",
+      "description": "Il vend à la valeur cachée × cette valeur, comme les itinérants, sans affinité ni intendant (Idan, 2026-12-23).",
+      "formule": "Marchand du village",
+      "valeur": 1.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Village — prix de rachat",
+      "code": "village.price.buyback",
+      "description": "Il rachète à la valeur × cette valeur, sans bonus de rareté ni de quantité (Idan, 2026-12-23 : « à un prix dérisoire, moins cher que les itinérants »).",
+      "formule": "Marchand du village",
+      "valeur": 0.3,
+      "version": "V1"
+    },
+    {
+      "nom": "Village — lot de bois ou de pierre",
+      "code": "village.resources.lot",
+      "description": "Unités par lot de bois ou de pierre (Idan, 2026-12-23 : « en lot de 100, sans limite »).",
+      "formule": "Marchand du village",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Village — frais sur le bois et la pierre",
+      "code": "village.resources.fee",
+      "description": "Il vend au cours du jour et rachète à ce pourcentage sous le cours (Idan, 2026-12-23 : « 5 % d'écart de frais de transaction »).",
+      "formule": "Marchand du village",
+      "valeur": 0.05,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours du bois au jour 1",
+      "code": "village.course.wood_start",
+      "description": "Prix d'une unité de bois au jour 1 (Idan, 2026-12-23).",
+      "formule": "Marchand du village",
+      "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours de la pierre au jour 1",
+      "code": "village.course.stone_start",
+      "description": "Prix d'une unité de pierre au jour 1 (Idan, 2026-12-23).",
+      "formule": "Marchand du village",
+      "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours — tendance, durée minimale",
+      "code": "village.course.trend_min_days",
+      "description": "Durée minimale d'une tendance du cours, en jours (Idan, 2026-12-23 : « une durée en jours comprise entre 7 et 21 »).",
+      "formule": "Marchand du village",
+      "valeur": 7,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours — tendance, durée maximale",
+      "code": "village.course.trend_max_days",
+      "description": "Durée maximale d'une tendance du cours, en jours (Idan, 2026-12-23).",
+      "formule": "Marchand du village",
+      "valeur": 21,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours — baisse minimale",
+      "code": "village.course.down_min",
+      "description": "Baisse minimale du cours par jour d'une tendance à la baisse (Idan, 2026-12-23 : « 3 à 10 % »).",
+      "formule": "Marchand du village",
+      "valeur": 0.03,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours — baisse maximale",
+      "code": "village.course.down_max",
+      "description": "Baisse maximale du cours par jour (Idan, 2026-12-23).",
+      "formule": "Marchand du village",
+      "valeur": 0.1,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours — hausse minimale",
+      "code": "village.course.up_min",
+      "description": "Hausse minimale du cours par jour d'une tendance à la hausse (Idan, 2026-12-23 : « 3 à 12 % »).",
+      "formule": "Marchand du village",
+      "valeur": 0.03,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours — hausse maximale",
+      "code": "village.course.up_max",
+      "description": "Hausse maximale du cours par jour (Idan, 2026-12-23).",
+      "formule": "Marchand du village",
+      "valeur": 0.12,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours — plancher",
+      "code": "village.course.floor",
+      "description": "Le cours d'une unité ne descend jamais sous ce prix ; atteint, il remonte pendant village.course.forced_days jours (Idan, 2026-12-23 : « Plancher à 0,1 »).",
+      "formule": "Marchand du village",
+      "valeur": 0.1,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours — plafond",
+      "code": "village.course.ceiling",
+      "description": "Le cours d'une unité ne monte jamais au-dessus de ce prix ; atteint, il baisse pendant village.course.forced_days jours (Idan, 2026-12-23 : « et 5000 à l'unité »).",
+      "formule": "Marchand du village",
+      "valeur": 5000,
+      "version": "V1"
+    },
+    {
+      "nom": "Cours — tendance forcée",
+      "code": "village.course.forced_days",
+      "description": "Jours de tendance forcée dans l'autre sens quand le cours touche le plancher ou le plafond (Idan, 2026-12-23 : « on force à la baisse ou à la hausse pendant 21 jours »).",
+      "formule": "Marchand du village",
+      "valeur": 21,
+      "version": "V1"
+    },
+    {
+      "nom": "Avis du marchand — faux",
+      "code": "village.opinion.wrong",
+      "description": "Part des jours où son avis sur demain est l'inverse de ce que fera le cours (Idan, 2026-12-23 : « il dit l'inverse dans 60 % des cas »).",
+      "formule": "Marchand du village",
+      "valeur": 0.6,
+      "version": "V1"
+    },
+    {
+      "nom": "Avis du marchand — ni oui ni non",
+      "code": "village.opinion.none",
+      "description": "Part des jours où il ne se prononce pas (Idan, 2026-12-23 : « Il ne se prononce pas dans 20 % ») ; il a raison le reste du temps (20 %).",
+      "formule": "Marchand du village",
+      "valeur": 0.2,
       "version": "V1"
     }
   ]

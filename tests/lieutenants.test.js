@@ -49,6 +49,10 @@ assert.equal(rules.countedMembers(state),12);
 assert.equal(rules.blocker(state).kind,"quarters","pas de quartier : pas de lieutenant");
 state.company.camp.lieutenantQuarters=2;
 assert.equal(rules.blocker(state),null);
+// Les places libres de la fenêtre des lieutenants (Idan, 2026-12-23) : en comptant un lieutenant de plus, il faut 20
+// mercenaires ; la deuxième place reste fermée.
+assert.equal(rules.blocker(state,1).kind,"members");
+assert.equal(rules.blocker(state,1).needed,20);
 assert.equal(rules.openPosts(state),1,"12 mercenaires : un seul poste");
 state.company.intendantId=squad[0].id;
 state.company.roster.splice(state.company.roster.indexOf(squad[1]),1);
@@ -195,9 +199,15 @@ const [forced]=respectRules.resolveRequests(state);
 assert.deepEqual([forced.success,forced.forced],[false,true],"échec forcé, même sur un jet de 1");
 assert.equal(target.stats.Courage,90);
 
-// Interface : l'encart, le dialogue, le cadre, le combat, l'historique.
+// Interface : la fenêtre des lieutenants (Idan, 2026-12-23), le dialogue, le cadre, le combat, l'historique.
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"><\/section>/);
+assert.match(index,/<dialog id="lieutenants-dialog" class="lieutenants-dialog" aria-labelledby="lieutenants-title"><\/dialog>/);
+assert.doesNotMatch(index,/id="lieutenants-panel"/,"plus d'encart à droite du parchemin");
+const lieutenantUi=fs.readFileSync(path.join(ROOT,"prototype-web","lieutenant-ui.js"),"utf8");
+assert.match(lieutenantUi,/const reasons=Array\.from\(\{length:free\},\(_,i\)=>rules\.blocker\(c,i\)\?\.reason/,"un carré + par quartier libre");
+assert.match(lieutenantUi,/rosterFacetProfiles\(lieutenants\)\.profiles/,"les cartes de Mes mercenaires");
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","roster.css"),"utf8"),/^:is\(#roster-panel,#lieutenants-dialog\) \.cards\{/m,"le même design");
+assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference","lieutenant-dialogue.json"),"utf8")).panel.appoint,"Nommer un lieutenant");
 assert.match(index,/<dialog id="lieutenant-talk-dialog" class="talk-dialog talk-dialog--recruit"/);
 assert.match(index,/<script src="\/core\/lieutenants\.js"><\/script>/);
 assert.match(index,/<script src="lieutenant-ui\.js"><\/script>/);
@@ -222,7 +232,9 @@ assert.match(index,/<dialog id="lieutenant-report-dialog" class="talk-dialog tal
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/queueLieutenantReports\(report\.lieutenants\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/lieutenants:\{resolveRequests:state=>/);
 const lui=fs.readFileSync(path.join(ROOT,"prototype-web","lieutenant-ui.js"),"utf8");
-assert.match(lui,/data-lieutenant-speak="\$\{esc\(m\.id\)\}"/);
+// Lui parler : sa carte, dans la fenêtre des lieutenants, ouvre sa fiche (Discuter, la demande du jour ; Idan, 2026-12-23).
+assert.match(lui,/lieutenantCardHtml\(p,`data-character-id="\$\{esc\(p\.id\)\}"`\)/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","full-sheet-ui.js"),"utf8"),/function ficheLieutenantRegles\(c\)\{/);
 assert.match(lui,/statOf:\(m,name\)=>combatEngine\(\)\.statWithGear/);
 
 console.log("Lieutenants : combien, qui, promotion et négociation, refus définitif, intendant, aura sans cumul, demandes et rapport du matin, interface — OK");

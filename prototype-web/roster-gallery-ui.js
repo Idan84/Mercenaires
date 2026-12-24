@@ -252,8 +252,8 @@ function rosterMenu(mode,group=0,index=0){
   dialog.querySelector(".x").focus();
 }
 
-function rosterFit(){
-  const panel=$("roster-panel");
+// Aussi pour la fenêtre des lieutenants, aux mêmes cartes (lieutenant-ui.js).
+function rosterFit(panel=$("roster-panel")){
   if(!panel?.offsetWidth) return;
   const labels=panel.querySelectorAll("#roster-company-link,.name,.title-copy,.culture,.role small,.ribbon,.choice span,.rank>span,.row b,.biotext h2,.key span,.f-title,.count");
   for(const node of labels) node.style.fontSize="";

@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Yellowtail&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="dispensary.css" />
+  <link rel="stylesheet" href="baths.css" />
   <link rel="stylesheet" href="intendance.css" />
   <link rel="stylesheet" href="pictos.css" />
   <link rel="stylesheet" href="roster.css" />
@@ -224,8 +226,6 @@
       <section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">
         <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
         <section id="dormitory-view" class="dormitory-panel"></section>
-        <!-- Les lieutenants au Dortoir (Idan, 2026-12-23), où l'on construit leurs quartiers. -->
-        <section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"></section>
         <!-- Registre du dortoir en plein écran. Le HUD revient en quittant le registre. -->
         <section id="roster-panel" class="panel roster-panel" aria-label="Tous les mercenaires">
           <div class="rg-canvas">
@@ -313,13 +313,19 @@
         </section>
       </section>
 
-      <!-- Marchand du jour (doc 18 ; Idan, 2026-10-30 et 2026-10-31) : portrait et nom, onglets Acheter et Vendre. -->
+      <!-- Marchand du jour (doc 18 ; Idan, 2026-10-30 et 2026-10-31) : portrait et nom, onglets Acheter et Vendre. La colonne
+           des marchands (Idan, 2026-12-23) : Serge Quivantou, le marchand du village, toujours là, et l'itinérant du jour. -->
       <section class="camp-scene hidden" data-camp-scene-panel="merchant" aria-label="Marchand">
         <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
         <section class="panel merchant-panel">
-          <div id="merchant-head" class="merchant-head"></div>
-          <div id="merchant-tabs" class="merchant-tabs" role="tablist" aria-label="Acheter ou vendre"></div>
-          <div id="merchant-content"></div>
+          <div class="merchant-layout">
+            <nav id="merchant-list" class="merchant-list" aria-label="Marchands"></nav>
+            <div class="merchant-main">
+              <div id="merchant-head" class="merchant-head"></div>
+              <div id="merchant-tabs" class="merchant-tabs" role="tablist" aria-label="Acheter ou vendre"></div>
+              <div id="merchant-content"></div>
+            </div>
+          </div>
         </section>
       </section>
 
@@ -630,6 +636,8 @@
       <div id="steward-talk-choices"><ol id="steward-talk-options" class="talk-options"></ol></div>
     </div>
   </dialog>
+  <!-- Les lieutenants (Idan, 2026-12-23) : le lien du parchemin du Dortoir ouvre cette fenêtre (lieutenant-ui.js). -->
+  <dialog id="lieutenants-dialog" class="lieutenants-dialog" aria-labelledby="lieutenants-title"></dialog>
   <dialog id="lieutenant-talk-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="lieutenant-talk-name">
     <header class="talk-head">
       <div id="lieutenant-talk-portrait" class="talk-face"></div>
@@ -759,6 +767,7 @@
   <script src="/core/progress-history.js"></script>
   <script src="/core/ledger.js"></script>
   <script src="/core/item-value.js"></script>
+  <script src="/core/village-market.js"></script>
   <script src="/core/regeneration.js"></script>
   <script src="/core/campaign.js"></script>
   <script src="/core/biography.js"></script>
@@ -811,6 +820,8 @@
   <script src="deal-ui.js"></script>
   <script src="steward-ui.js"></script>
   <script src="medic-ui.js"></script>
+  <script src="dispensary-ui.js"></script>
+  <script src="baths-ui.js"></script>
   <script src="school-director-ui.js"></script>
   <script src="spell-study-ui.js"></script>
   <script src="armor-study-ui.js"></script>

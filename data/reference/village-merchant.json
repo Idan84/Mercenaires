@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "name": "village-merchant",
+  "description": "Le marchand du village (Idan, 2026-12-23 ; doc 18 §13) : Serge Quivantou, toujours là. Son avis du jour sur le cours du bois et de la pierre de demain (game-core/village-market.js) : hausse (il conseille d'acheter), baisse (il conseille de vendre), neutre (il ne se prononce pas). Répliques validées par Idan le 2026-12-23 ; son portrait : Idan, 2026-12-23 (master : assets-src/marchands/serge-quivantou.jpg).",
+  "nom": "Serge Quivantou",
+  "sexe": "homme",
+  "portrait": "assets/marchands/serge-quivantou.webp",
+  "repliques": {
+    "hausse": [
+      "Vous devriez acheter, Capitaine. Ça va monter sec demain !",
+      "Toute la vallée en réclame. Demain, ça grimpe !",
+      "J'ai rêvé de ma grand-mère cette nuit. Ça veut dire hausse, c'est sûr.",
+      "Le vent tourne à l'est : ça va prendre de la valeur. Faites-moi confiance.",
+      "Si j'étais vous, j'achèterais tout ce que je peux. Demain, vous me remercierez.",
+      "Ça sent la hausse, Capitaine. Je le sens dans mon genou."
+    ],
+    "baisse": [
+      "Vendez tout : avec les orcs partis et le vent du nord, le cours va baisser.",
+      "Vendez, Capitaine ! Demain, ça ne vaudra plus un clou.",
+      "Il paraît qu'une caravane arrive du sud. Ça va s'effondrer, croyez-moi.",
+      "Moi, à votre place, je m'en débarrasserais aujourd'hui.",
+      "Mon chat a éternué trois fois ce matin. Ça annonce la baisse.",
+      "Les prix sont trop hauts, ça ne peut que redescendre. Vendez !"
+    ],
+    "neutre": [
+      "J'dirais ni oui, ni non. Plutôt le contraire.",
+      "Demain ? Ça montera, ou ça baissera. Ou pas.",
+      "Je n'en sais trop rien, Capitaine. Et pourtant je m'y connais !",
+      "Ça dépendra du temps. Et du temps qu'il fera.",
+      "Moi, je ne dis rien. Comme ça, je ne me trompe jamais.",
+      "Ni haut, ni bas. Entre les deux, sans doute."
+    ]
+  }
+}

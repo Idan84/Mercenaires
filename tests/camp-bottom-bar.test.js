@@ -225,8 +225,10 @@ assert.deepEqual(calls,[["scene","tavern"],["journal","Destination : tavern."]],
 calls.length=0;
 Object.assign(body.dataset,{campScene:"quartermaster",tavernView:"home"});
 assert.match(tavernJs,/document\.body\.dataset\.tavernView=view;\n  \/\/ [^\n]*\n  if\(typeof updateCampHomeIcon==="function"\) updateCampHomeIcon\(\);/,"le picto suit la vue de la Taverne");
-// Le Marchand de la barre suit le marchand du jour (merchant-ui.js).
-assert.match(merchantJs,/hudButton\.disabled=!visit;\n  hudButton\.title=visit\?"Marchand : "\+visit\.merchant\.name:"Pas de marchand aujourd’hui";/);
+// Le Marchand de la barre suit les marchands du jour (merchant-ui.js) : Serge, toujours là (Idan, 2026-12-23), et
+// l'itinérant quand il passe ; leurs noms au survol.
+assert.match(merchantJs,/hudButton\.disabled=!itinerant&&!village;/);
+assert.match(merchantJs,/hudButton\.title=here\.length\?\(here\.length>1\?"Marchands : ":"Marchand : "\)\+here\.join\(", "\):"Pas de marchand aujourd’hui";/);
 
 // --- Le bouton du lieu et les actions (screen-ui.js) ---------------------------------------------------------------------
 const els={};

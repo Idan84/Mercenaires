@@ -50,10 +50,12 @@
   // Le livre de comptes de chacun (Idan, 2026-12-10 : l'onglet Contrat) et la valeur du butin (facultatifs hors du jeu).
   const ledger=typeof module!=="undefined"&&module.exports?require("./ledger.js"):root.MercenairesLedger;
   const itemValue=typeof module!=="undefined"&&module.exports?require("./item-value.js"):root.MercenairesItemValue;
-  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue);
+  // Le marchand du village (Idan, 2026-12-23) : son étal, le cours du bois et de la pierre (facultatif hors du jeu).
+  const villageMarket=typeof module!=="undefined"&&module.exports?require("./village-market.js"):root.MercenairesVillageMarket;
+  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket){
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -102,15 +104,20 @@
   // lieutenants : règles des lieutenants (lieutenants.js) ; leurs demandes de la veille sont jouées chaque matin.
   // bodyguard : règles des missions de garde du corps (bodyguard.js).
   // merchants (facultatif) : createMerchantRules(...) de game-core/merchants.js (le marchand du jour, doc 18).
-  function createCampaignRules({generator,tavern,reference,biographies=null,avatars=null,progression=null,affinity=null,names=null,missions=null,lieutenants=null,bodyguard=null,magic=null,merchants=null,statOf=null,random=Math.random}){
+  function createCampaignRules({generator,tavern,reference,biographies=null,avatars=null,progression=null,affinity=null,names=null,missions=null,lieutenants=null,bodyguard=null,magic=null,merchants=null,statOf=null,random=Math.random,marketRandom=Math.random}){
     const STARTING_GOLD=referenceConstant(reference,"company.gold.initial",10000);
     // Les progrès de chacun (progress-history.js) : relevés au recrutement puis à chaque passage du jour.
     const progressRules=ProgressHistory?ProgressHistory.createProgressHistoryRules({reference,progression}):null;
     // Le livre de comptes de chacun (ledger.js ; Idan, 2026-12-10 : l'onglet Contrat) : ce qu'il coûte, touche, rapporte.
     const ledgerRules=Ledger?Ledger.createLedgerRules():null;
     const itemValues=ItemValue?ItemValue.createItemValues({reference}):null;
-    // Le prix du jour d'une unité de bois ou de pierre (provisoire : une constante ; il variera).
-    const resourcePrice=(state,resource)=>referenceConstant(reference,`economy.resources.${resource}_price`,1);
+    // Le marchand du village (Idan, 2026-12-23 ; village-market.js) : il faut le générateur pour son étal. Son hasard est à
+    // part (marketRandom) : ses tirages de chaque matin ne décalent pas ceux du reste de la campagne.
+    const villageRules=VillageMarket&&generator?.createItemByName?VillageMarket.createVillageMarket({reference,generator,random:marketRandom}):null;
+    // Le prix du jour d'une unité de bois ou de pierre : le cours du village (Idan, 2026-12-23 : les corvées comptent au
+    // cours du jour) ; sans lui, une constante.
+    const resourcePrice=(state,resource)=>villageRules?villageRules.price(state,resource)
+      :referenceConstant(reference,`economy.resources.${resource}_price`,1);
     // La cause de ce qu'une source fait bouger (Idan, 2026-12-09 : « Entraînement 56 % » ; affinées le 2026-12-10 ;
     // progress-history.js, track) : l'entraînement et sa salle, les apprentissages (sort, port d'armure, empoisonnement),
     // l'apprivoisement, soigner les blessés, la bonne alimentation ; en mission, chaque action (missionCause). Les baisses
@@ -1332,6 +1339,8 @@
       expeditions.departed=departScheduled(state);
       // Le marchand de la veille repart ; un autre passe peut-être (doc 18 ; Idan, 2026-10-30).
       const merchant=merchants?merchants.morning(state,{renown:companyRenown(state).total}):null;
+      // Le marchand du village (Idan, 2026-12-23) : les cours du jour (son étal se tire à la première visite).
+      const village=villageRules?villageRules.morning(state):null;
       // Apprentissage des sorts (Idan, 2026-11-02) : un test par élève ; ceux qui savent sortent de l'École.
       const study=spellStudy?tracked(state,"apprentissage_sort",()=>spellStudy.advance(state)):null;
       // Ports d'armure à l'Académie, empoisonnement au Labo (Idan, 2026-11-03) : de même.
@@ -1363,7 +1372,7 @@
         const gains=progressRules.highlights(m,state.day,1,5);
         if(gains.length) progress.push({id:m.id,mercenary:m,gains});
       }
-      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
+      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,village,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
     }
 
     // Recharge du mana (doc 12 ; Idan, 2026-10-25) : chaque jour, pour les membres présents au camp, pas pour ceux qui sont
@@ -1897,7 +1906,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,
       dormitoryPlaces,
       dormitoryExpansionCost,

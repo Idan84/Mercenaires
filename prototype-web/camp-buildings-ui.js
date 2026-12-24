@@ -255,6 +255,7 @@ function openBuildingPage(code){
   const row=campaignRules().campBuildingRow(code);
   if(!row) return;
   buildingPageCode=code;
+  if((code==="dispensary"||code==="baths")&&typeof dispensaryUi!=="undefined") dispensaryUi.reset();
   renderBuildingPage();
   openCampScene("building");
   if(typeof gameAction==="function") gameAction("Destination : "+row.nom+".");
@@ -299,6 +300,11 @@ function renderBuildingPage(){
   const box=$("building-view"),c=game.campaign;
   if(!box) return;
   const row=c&&buildingPageCode?campaignRules().campBuildingRow(buildingPageCode):null;
+  const dispensary=row&&buildingPageCode==="dispensary"&&typeof dispensaryUi!=="undefined";
+  const baths=row&&buildingPageCode==="baths"&&typeof bathsUi!=="undefined"&&typeof dispensaryUi!=="undefined";
+  box.classList?.toggle("dispensary",Boolean(dispensary||baths));
+  box.classList?.toggle("baths",Boolean(baths));
+  if(dispensary||baths){ dispensaryUi.render(box,c,baths); return; }
   if(!row){ box.innerHTML=""; return; }
   // Le capitaine choisit sa salle d'entraînement (toutes les salles) depuis la page d'un bâtiment d'entraînement.
   const rules=campaignRules(),trains=rules.trainingRooms?rules.trainingRooms(c).some(room=>room.building===buildingPageCode):false;
@@ -325,6 +331,12 @@ function dormitoryRow({attr,icon,title,info="",sub,gold=null,days=null,disabled=
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" title="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;
+}
+// Le petit lien vers la fenêtre des lieutenants (Idan, 2026-12-23 ; lieutenant-ui.js), dès le premier quartier.
+function lieutenantsLink(c){
+  if(!(Number(campaignRules().lieutenantQuarters(c))>0)) return "";
+  const label=game.referenceData?.lieutenantDialogue?.panel?.link||"Mes lieutenants";
+  return `<button type="button" class="dorm-link" data-lieutenants-open>${esc(label)}</button>`;
 }
 function renderDormitory(){
   const box=$("dormitory-view"),c=game.campaign;
@@ -361,7 +373,7 @@ function renderDormitory(){
     <p class="dorm-level">Niveau ${fmt(quality.niveau)}${Number(quality.fatigue)>0?` · fatigue −${fmt(quality.fatigue)} %`:""}</p>
     <div class="dorm-places">${dormitoryIcon("lit")}<strong>${dormitoryPlacesText(used)} / ${fmt(capacity)} places</strong><span>${dormitoryPlacesText(free)} place${free>1?"s":""} libre${free>1?"s":""}</span></div>
     <div class="dorm-bar" role="meter" aria-label="Places occupées" aria-valuemin="0" aria-valuemax="${capacity}" aria-valuenow="${used}"><i style="width:${fill}%"></i></div>
-    <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}</p>
+    <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}${lieutenantsLink(c)}</p>
     ${work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:""}
     <i class="dorm-rule" aria-hidden="true"></i>
     <div class="dorm-rows">${rows.join("")}</div>
@@ -432,8 +444,10 @@ function logCampWork(built){
 }
 
 function initializeCampBuildingsUi(){
+  if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
   document.addEventListener("click",event=>{
-    if(event.target.closest("[data-dorm-expand]")) expandDormitory();
+    if(event.target.closest("[data-train-sauna]")) chooseCaptainTraining("baths_sauna");
+    else if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();
     else if(event.target.closest("[data-dorm-quarter]")) buildLieutenantQuarter();
     else if(event.target.closest("[data-camp-build]")) buildCampBuilding(event.target.closest("[data-camp-build]").dataset.campBuild);

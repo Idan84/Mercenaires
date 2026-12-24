@@ -212,7 +212,7 @@ assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la ba
 assert.match(dormitory(),/<p class="dorm-eyebrow">Dortoir<\/p>[\s\S]*?<h2>Paille humide<\/h2>\s*<p class="dorm-level">Niveau 0<\/p>/);
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
-assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/);
+assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");
 const row=(attr,body)=>new RegExp('<button type="button" class="dorm-row" '+attr+'>[\\s\\S]*?'+body);
 const costs=(gold,days)=>`<img src="assets/hud/picto-or.webp" alt="">${gold}<span class="sr-only"> PO</span></span><span class="dorm-days"><svg[^]*?</svg>${days}<span aria-hidden="true"> j</span><span class="sr-only"> jours</span>`;
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b><small>\\+5 places</small>[\\s\\S]*?'+costs(100,2)));
@@ -257,7 +257,7 @@ assert.deepEqual(log.at(-1),{message:"Le dortoir est agrandi : +5 places, 45 en 
 Object.assign(game.campaign.company.camp,{construction:null,dormitoryQuality:1,lieutenantQuarters:1});
 game.campaign.company.gold=10000;
 ui.renderCampBuildings();
-assert.match(dormitory(),/Quartiers du lieutenant : 1/);
+assert.match(dormitory(),/Quartiers du lieutenant : 1<button type="button" class="dorm-link" data-lieutenants-open>Mes lieutenants<\/button><\/p>/,"le petit lien (Idan, 2026-12-23)");
 assert.match(dormitory(),row('data-dorm-quarter disabled title="Quartier du lieutenant n° 2"','<small>Dortoir de niveau 2 requis</small>[\\s\\S]*?<span class="dorm-cost">[^]*?4 000<'));
 game.campaign.company.camp.dormitoryQuality=2;
 ui.renderDormitory();
@@ -286,10 +286,10 @@ for(const row of reference.dormitoryQuality.rows){
 
 // Branchements : la page, le rendu, le journal du matin, la Renommée.
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-// La fenêtre Construction (Idan, 2026-12-23) : ni postes ni lieutenants ; les lieutenants passent au Dortoir.
+// La fenêtre Construction (Idan, 2026-12-23) : ni postes ni lieutenants ; les lieutenants, dans leur fenêtre (Dortoir).
 assert.match(index,/data-camp-scene-panel="company" aria-label="Construction">[\s\S]*?<p class="eyebrow" id="company-title">Compagnie sans nom<\/p>\s*<h2>Construction<\/h2>[\s\S]*?<\/div>\s*<\/div>\s*<section id="camp-buildings"/);
 assert.doesNotMatch(index,/company-posts|company-steward-panel|id="medic-panel"|id="director-panel"/,"les postes se nomment sur la page de leur bâtiment");
-assert.match(index,/<section id="dormitory-view" class="dormitory-panel"><\/section>\s*<!--[^>]*-->\s*<section id="lieutenants-panel" class="lieutenants-panel" aria-label="Lieutenants"><\/section>/);
+assert.match(index,/<section id="dormitory-view" class="dormitory-panel"><\/section>\s*<!--/);
 assert.doesNotMatch(index,/captain-summary/,"le capitaine et les postes passent dans Mes mercenaires (Idan, 2026-12-01)");
 assert.match(index,/<script src="camp-buildings-ui.js"><\/script>/);
 assert.match(index,/<section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">[\s\S]*?<section id="dormitory-view" class="dormitory-panel"><\/section>/);

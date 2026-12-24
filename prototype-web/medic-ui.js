@@ -20,14 +20,24 @@ function medicFill(text,m,vars={}){
   return MercenairesRecruitDialogue.fill(text,{prenom:MercenairesRecruitDialogue.firstName(m),...vars},female);
 }
 
+function medicEffectDetail(c,medic,rules,copy){
+  const days=medicRules().daysAsMedic(c),reduction=Math.round((1-rules.medicCareFactor(c))*100);
+  return [medicFill(copy.effect,medic,{medecine:fmt(medicSkill(medic)),reduction:reduction+" %",renommee:fmt(rules.medicRenown(c))}),
+    medicFill(days?copy.since:copy.since_today,medic,{jours:stewardDays(days)})].join(" · ");
+}
+
+function medicCandidates(c,rules){
+  const company=c.company,lieutenants=company.lieutenantIds||[];
+  return company.roster.filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&!MercenairesCampPosts.postOf(c,m)&&!lieutenants.includes(m.id)&&!rules.expeditionOf(c,m.id))
+    .sort((a,b)=>medicSkill(b)-medicSkill(a));
+}
+
 // Sur la page du Dispensaire (Idan, 2026-12-01) : le panneau à remplir est donné.
 function renderMedicPanel(panel=$("medic-panel")){
   if(!panel||!game.campaign) return;
   const copy=medicCopy().panel||{},medic=currentMedic(),c=game.campaign,rules=campaignRules();
   if(medic){
-    const days=medicRules().daysAsMedic(c),reduction=Math.round((1-rules.medicCareFactor(c))*100);
-    const detail=[medicFill(copy.effect,medic,{medecine:fmt(medicSkill(medic)),reduction:reduction+" %",renommee:fmt(rules.medicRenown(c))}),
-      medicFill(days?copy.since:copy.since_today,medic,{jours:stewardDays(days)})].join(" · ");
+    const detail=medicEffectDetail(c,medic,rules,copy);
     // Sa petite fiche, son titre au cartouche, « Lui retirer le poste » en bouton capitaine (Idan, 2026-12-04).
     if(typeof renderPostHolder==="function"){
       panel.innerHTML=renderPostHolder(medic,{title:medicFill(copy.medic_title,medic),detail,action:`<button type="button" class="talk-offer-btn" data-medic-recall>${esc(copy.recall||"")}</button>`});
@@ -44,9 +54,7 @@ function renderMedicPanel(panel=$("medic-panel")){
     panel.innerHTML=`<p class="medic-locked" title="${esc(copy.no_dispensary||"")}">${esc(copy.appoint||"")}</p>`;
     return;
   }
-  const company=c.company,lieutenants=company.lieutenantIds||[];
-  const picks=company.roster.filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&!MercenairesCampPosts.postOf(c,m)&&!lieutenants.includes(m.id)&&!rules.expeditionOf(c,m.id))
-    .sort((a,b)=>medicSkill(b)-medicSkill(a)).map(m=>{
+  const picks=medicCandidates(c,rules).map(m=>{
       const arriving=Number(m.contract?.joinDay)>c.day;
       return `<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick" data-medic-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:` title="Médecine ${fmt(medicSkill(m))}"`}>
         ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>Médecine ${fmt(medicSkill(m))}</small></button>`;

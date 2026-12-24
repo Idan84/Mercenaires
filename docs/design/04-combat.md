@@ -196,6 +196,12 @@ les PV n'est pas modifiée.
 2. **Blesser** : [Blesser CAC V1](/design/#doc=formulas/blesser-cac-v1.md).
 3. **Dégâts PV physiques** : [Dégâts PV physiques V1](/design/#doc=formulas/degats-pv-physiques-v1.md).
 
+**Le type de dégâts du coup** : l'Intelligence le choisit à chaque coup, parmi les types de l'arme ([Sélection du type
+de dégâts par Intelligence](/design/#doc=formulas/selection-du-type-de-degats-par-intelligence.md)). Une gemme peut
+ajouter un élément à ces choix (Idan, 2026-12-24 : « On passe à "ajoute un choix" ») : feu, froid, foudre ou acide. Un
+coup élémentaire passe outre l'armure pour Blesser, puis la protection contre l'élément réduit ses dégâts (au-delà de
+100 %, il soigne) ; l'Intelligence compare alors ce qui passe vraiment.
+
 ## Critiques physiques V1
 
 - **Après Toucher réussi** : jet de critique via Chance ; réussi, [Critique toucher — armure ignorée

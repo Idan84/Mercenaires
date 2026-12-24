@@ -18,8 +18,13 @@
     froid:{resistance:"Résistance au froid",armor:"resistance_glacant"},
     foudre:{resistance:"Résistance à la foudre",armor:"resistance_foudroyant"},
     // Poison (Crachat de venin ; Idan, 2026-10-27) : seule la Résistance au poison protège, l'armure ne compte pas.
-    poison:{resistance:"Résistance au poison",armor:null}
+    poison:{resistance:"Résistance au poison",armor:null},
+    // Acide (Corrosif ; la gemme d'Acide, Idan, 2026-12-24) : seule l'armure protège (sa valeur « corrosif »).
+    corrosif:{resistance:null,armor:"resistance_corrosif"}
   };
+  // Les types qu'une arme peut se voir ajouter (Idan, 2026-12-24 : « On passe à "ajoute un choix" ») : une gemme de Feu,
+  // de Glace, de Foudre ou d'Acide ajoute son élément aux choix de l'arme (item.addedDamageTypes).
+  const ADDED_DAMAGE_TYPES=["feu","froid","foudre","corrosif"];
 
   function createCombatEngine(reference,options={}){
     const random=options.random||Math.random;
@@ -626,15 +631,16 @@
       const mult=Number(quality(item).multiplicateur_qualite)||1;
       return base>=0?base*mult:base/mult;
     }
-    function elementalProtection(unit,element){
+    // armorFactor : la part de l'armure qui compte (un coup d'arme élémentaire critique l'ignore : 0 ; dans le dos : 0,5).
+    function elementalProtection(unit,element,{armorFactor=1}={}){
       const meta=ELEMENTS[element];
       if(!meta) return {resistance:0,armor:0,bonus:0,total:0,applied:0};
-      const resistance=statWithGear(unit,meta.resistance),armor=armorElementalResistance(unit,element);
+      const resistance=meta.resistance?statWithGear(unit,meta.resistance):0,armor=armorElementalResistance(unit,element)*armorFactor;
       const bonus=Number(unit?.elementalBonus?.[element]?.bonus)||0,total=resistance+armor+bonus;
       return {resistance,armor,bonus,total,applied:Math.max(total,ELEMENTAL.min)};
     }
-    function elementalDamage(unit,element,amount){
-      const protection=elementalProtection(unit,element);
+    function elementalDamage(unit,element,amount,options={}){
+      const protection=elementalProtection(unit,element,options);
       if(element==="poison"&&poisonImmune(unit)) return {...protection,amount,damage:0,heal:0,immune:true};
       const raw=amount*(1-protection.applied/100);
       // Absorption (Idan, 2026-11-21 : « En feu, foudre, glace et poison, on peut absorber et se soigner ») : au-delà de
@@ -783,8 +789,48 @@
       }).filter(Boolean);
     }
 
+    // Les choix ajoutés à l'arme tenue (item.addedDamageTypes) : un coup de feu, de froid, de foudre ou d'acide. À l'étape
+    // Blesser, l'armure ne s'y oppose pas (sa valeur contre l'élément compte aux dégâts) : la puissance du coup est la plus
+    // forte puissance physique de l'arme. Aux dégâts, la protection contre l'élément remplace la Résistance physique,
+    // absorption comprise, comme pour un sort (elementalDamage).
+    function addedDamageTypes(item){
+      const list=Array.isArray(item?.addedDamageTypes)?item.addedDamageTypes:[];
+      return [...new Set(list.map(String).filter(type=>ADDED_DAMAGE_TYPES.includes(type)))];
+    }
+    function elementalMatchups(weapon,item,context={}){
+      const added=addedDamageTypes(item);
+      if(!added.length) return [];
+      const power=Math.max(0,...PHYSICAL_TYPES.map(type=>Number(weapon?.[type.weapon])||0));
+      const armorFactor=context.ignoreArmor?0:context.backstab?0.5:1;
+      return added.map(element=>({type:element,element,power,armorResistance:0,matchup:power,armorFactor}));
+    }
+    // Ce qui passe vraiment d'un coup de ce type : sa chance de blesser × la part de ses dégâts qui reste (Résistance
+    // physique pour un type physique ; protection contre l'élément, négative quand il soigne) × le facteur de la cible.
+    function choiceScore(attacker,defender,mode,candidate,context={}){
+      const pWound=woundProbability(attacker,defender,mode,candidate,{chargePower:context.chargePower})/100;
+      const pass=candidate.element
+        ?1-elementalProtection(defender,candidate.element,{armorFactor:candidate.armorFactor}).applied/100
+        :1-Math.max(0,statWithGear(defender,"Résistance physique"))/100;
+      return pWound*pass*damageTypeFactor(defender,candidate.type);
+    }
+    // Sélection du type de dégâts par Intelligence, avec les choix ajoutés : la même règle, sur ce qui passe vraiment.
+    function selectAmongChoices(attacker,defender,candidates,context={}){
+      const mode=context.mode||"melee";
+      const scored=candidates.map(c=>({...c,score:choiceScore(attacker,defender,mode,c,context)}));
+      const sorted=[...scored].sort((a,b)=>a.score-b.score||a.matchup-b.matchup);
+      const intelligence=statWithGear(attacker,"Intelligence");
+      const roll=d100();
+      if(roll<intelligence) return {...sorted[sorted.length-1],intelligenceRoll:roll,choice:"meilleur"};
+      if((roll/2)>intelligence) return {...sorted[0],intelligenceRoll:roll,choice:"pire"};
+      const avg=scored.reduce((sum,x)=>sum+x.score,0)/scored.length;
+      const chosen=[...scored].sort((a,b)=>Math.abs(a.score-avg)-Math.abs(b.score-avg))[0];
+      return {...chosen,intelligenceRoll:roll,choice:"moyen"};
+    }
+
     function selectDamageMatchup(attacker,defender,weapon,context={}){
       const candidates=damageMatchups(defender,weapon,context);
+      const added=elementalMatchups(weapon,activeWeaponItem(attacker),context);
+      if(added.length) return selectAmongChoices(attacker,defender,[...candidates,...added],context);
 
       if(!candidates.length) return {type:"contondant",power:0,armorResistance:0,matchup:0};
 
@@ -885,7 +931,9 @@
     // fixed.roll : jet de dégâts imposé ("max" / "min") ; fixed.resistanceRoll : D3 de la variation de
     // Résistance physique imposé (1 → 0,9, le plus favorable à l'attaquant ; 3 → 1,1, le plus favorable
     // à la réduction). Pour le contrecoup d'un échec critique de blessure, defender est l'attaquant lui-même.
-    function physicalDamage(attacker,defender,mode,chargePower=0,fixed={}){
+    // La force d'un coup d'arme avant toute protection : dés × qualité (× 1,5 à deux mains pour une arme « Au choix »,
+    // × l'élan d'une charge) × 10 × le facteur de Force.
+    function weaponBlow(attacker,mode,chargePower=0,fixed={}){
       const item=activeWeaponItem(attacker),weapon=weaponTemplate(item);
       const rolled=rollWeaponDamage(weapon,fixed.roll);
       const q=quality(item);
@@ -894,21 +942,35 @@
       if(mode==="melee"&&weapon?.prise==="Au choix"&&usesTwoHands(attacker,weapon)) effective*=1.5;
       if(chargePower>0) effective*=1+chargePower/100;
 
-      const physicalResistance=Math.max(0,statWithGear(defender,"Résistance physique"));
-      const resistanceRoll=fixed.resistanceRoll||die(3);
-      const resistanceFactor=1-(physicalResistance/100)*((resistanceRoll+8)/10);
       const strengthFactor=mode==="melee"
         ? 2*(statWithGear(attacker,"Force")+mountChargeForce(attacker,chargePower))/100
         : forceAtRange(weapon)?2*statWithGear(attacker,"Force")/100:1;
+      return {amount:10*effective*strengthFactor,weaponRoll:rolled.total,weaponDice:rolled.dice,qualityMultiplier:Number(q.multiplicateur_qualite)||1};
+    }
+    function physicalDamage(attacker,defender,mode,chargePower=0,fixed={}){
+      const blow=weaponBlow(attacker,mode,chargePower,fixed);
+      const physicalResistance=Math.max(0,statWithGear(defender,"Résistance physique"));
+      const resistanceRoll=fixed.resistanceRoll||die(3);
+      const resistanceFactor=1-(physicalResistance/100)*((resistanceRoll+8)/10);
 
       return {
-        damage:iced(defender,Math.max(0,Math.ceil(10*effective*strengthFactor*resistanceFactor))),
-        weaponRoll:rolled.total,
-        weaponDice:rolled.dice,
+        damage:iced(defender,Math.max(0,Math.ceil(blow.amount*resistanceFactor))),
+        weaponRoll:blow.weaponRoll,
+        weaponDice:blow.weaponDice,
         resistanceRoll,
         physicalResistance,
-        qualityMultiplier:Number(q.multiplicateur_qualite)||1
+        qualityMultiplier:blow.qualityMultiplier
       };
+    }
+    // Un coup d'arme élémentaire (un choix ajouté) : la protection contre l'élément au lieu de la Résistance physique ; au-delà
+    // de 100 %, il soigne (heal : l'écran de combat l'applique) ; puis le facteur de la cible pour ce type.
+    function elementalWeaponDamage(attacker,defender,mode,chargePower,matchup,fixed={}){
+      const blow=weaponBlow(attacker,mode,chargePower,fixed);
+      const hit=elementalDamage(defender,matchup.element,blow.amount,{armorFactor:matchup.armorFactor});
+      const factor=damageTypeFactor(defender,matchup.type);
+      return {damage:factor===1?hit.damage:Math.max(0,Math.ceil(hit.damage*factor-1e-9)),heal:hit.heal||0,element:matchup.element,
+        protection:hit.applied,weaponRoll:blow.weaponRoll,weaponDice:blow.weaponDice,qualityMultiplier:blow.qualityMultiplier,
+        ...(factor!==1?{typeFactor:factor}:{})};
     }
 
     // Blocage bouclier physique V1 : bouclier tenu en main secondaire du set actif ; null sans bouclier.
@@ -1114,7 +1176,7 @@
       const criticalHitRoll=d100(),criticalHit=criticalHitRoll<=pCritical;
       const crit={...block,pCritical,criticalHitRoll,criticalHit};
       if(psychic) return {...crit,...psychicStrike(attacker,defender,weapon,criticalHit)};
-      const matchup=selectDamageMatchup(attacker,defender,weapon,{backstab,ignoreArmor:criticalHit});
+      const matchup=selectDamageMatchup(attacker,defender,weapon,{backstab,ignoreArmor:criticalHit,mode,chargePower});
       // Parade du saï (Idan, 2026-10-29) : au corps à corps, un coup tranchant est paré à pParry % ; un coup paré ne compte
       // pas comme un toucher réel : ni Blesser, ni dégâts.
       const pParry=mode==="melee"?parryChance(defender,matchup.type):0;
@@ -1143,7 +1205,9 @@
       // Critique de blessure positif CAC V1 : dégâts de l'arme au maximum et variation de Résistance à 0,9.
       const criticalWoundRoll=d100(),criticalWound=criticalWoundRoll<=pCritical;
       Object.assign(crit,{criticalWoundRoll,criticalWound});
-      const dealt=withTypeFactor(defender,matchup.type,physicalDamage(attacker,defender,mode,chargePower,criticalWound?{roll:"max",resistanceRoll:1}:{}));
+      const dealt=matchup.element
+        ?elementalWeaponDamage(attacker,defender,mode,chargePower,matchup,criticalWound?{roll:"max"}:{})
+        :withTypeFactor(defender,matchup.type,physicalDamage(attacker,defender,mode,chargePower,criticalWound?{roll:"max",resistanceRoll:1}:{}));
       // Charge aérienne : les dégâts × AERIAL.bonus.
       // Une piqûre sans dégâts (le papillon vénéneux ; Idan, 2026-11-09 : « Son attaque ne fait pas de dégâts, mais
       // empoisonne comme une sarbacane ») : le coup qui blesse n'enlève aucun PV, mais il empoisonne.
@@ -1583,6 +1647,10 @@
       forceAtRange,
       hitProbability,
       damageMatchups,
+      addedDamageTypes,
+      ADDED_DAMAGE_TYPES,
+      elementalMatchups,
+      elementalWeaponDamage,
       effectiveArmorResistance,
       selectDamageMatchup,
       woundProbability,

@@ -2740,7 +2740,14 @@ function logMissionAttackLines(a,d,result,kind){
   }
   const criticalWound=result.criticalWound?" Blessure critique : dégâts maximum ("+result.criticalWoundRoll+" ≤ "+missionPercent(result.pCritical)+").":"";
   const psychic=result.psychic?" psychiques (Volonté × "+(Math.round(result.will*100)/100).toLocaleString("fr-FR")+")":"";
-  missionLog(prefix+" : "+result.damage+" PV"+psychic+". "+d.character.name+" reste à "+Math.max(0,result.targetHp)+" PV"+(result.targetHp<0?" ("+result.targetHp+" sous zéro)":"")+"."+critical+criticalWound,"damage");
+  // Un coup de feu, de froid, de foudre ou d'acide (un choix ajouté à l'arme) : sa protection, ou ce qu'il absorbe.
+  const element=result.element?" "+({feu:"de feu",froid:"de froid",foudre:"de foudre",corrosif:"d’acide"}[result.element]||"de "+result.element):"";
+  if(result.element&&result.heal){
+    missionLog(prefix+" : 0 PV"+element+", absorbés : +"+(result.healed||0)+" PV"+missionProtectionNote({applied:result.protection})+". "
+      +d.character.name+" est à "+Math.max(0,d.hp)+" PV."+critical+criticalWound,"magic");
+    return;
+  }
+  missionLog(prefix+" : "+result.damage+" PV"+psychic+element+(result.element?missionProtectionNote({applied:result.protection}):"")+". "+d.character.name+" reste à "+Math.max(0,result.targetHp)+" PV"+(result.targetHp<0?" ("+result.targetHp+" sous zéro)":"")+"."+critical+criticalWound,"damage");
   if(result.targetDown&&!d.decoy) missionLog(d.character.name+" est hors combat.","death");
   if(result.poisonApplied) missionLog(d.character.name+" est empoisonné"+(missionFeminine(d)?"e":"")+" pour "+result.poison.turns+" tours ("+result.poison.amount+" PV par tour).","bad");
   if(result.webbed&&d.alive) missionLog(d.character.name+" est pris"+(missionFeminine(d)?"e":"")+" dans la toile : pas de déplacement à sa prochaine activation.","bad");
@@ -2752,6 +2759,9 @@ function logMissionAttackLines(a,d,result,kind){
 // lanceur récupère percent % des PV que son coup d'arme au corps à corps a retirés (pas sous zéro).
 function onMissionAttack(attacker,defender,options,result){
   MercenairesProgression.recordAttack(attacker,defender,options,result);
+  // Un coup d'arme élémentaire absorbé (un choix ajouté par une gemme ; combat-engine.js, elementalWeaponDamage) : au-delà
+  // de 100 % de protection, la cible se soigne de ce qui dépasse.
+  if(result?.heal&&defender){ result.healed=healMissionUnit(defender,result.heal); result.targetHp=defender.hp; }
   // Le Mémorial : ce qui a fait tomber l'un des nôtres (le coup, ou son propre échec critique).
   if(result?.targetDown) noteMissionDown(defender,attacker,missionAttackCause(attacker,defender,options,result));
   if(result?.attackerDown) noteMissionDown(attacker,null,{kind:"fumble",weapon:result.weapon||null});

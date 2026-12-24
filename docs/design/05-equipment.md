@@ -151,10 +151,13 @@ valeur.
   doit découvrir. »
 - **Elles s’ajoutent à la magie propre de l’objet** (un trident et sa magie de l’Eau) : elles ne la changent pas.
 - **« +X % de résistance »** : X % de sa résistance actuelle (Idan : « Sinon, c’est trop puissant »).
-- **La taille ne change que les pourcentages** : une transformation de dégâts (en feu…) reste entière ; une petite
-  gemme de Feu sur une arme donne +5 % et transforme tout.
-- **Plusieurs gemmes identiques sur un objet** : les pourcentages s’additionnent ; une transformation compte une fois.
-- **Gants** : une transformation des dégâts vaut pour les deux armes, dans les deux sets.
+- **Une gemme élémentaire ajoute un choix, elle ne transforme pas** (Idan, 2026-12-24 : « On passe à "ajoute un
+  choix" ») : l’arme garde ses types et gagne le feu (le froid, la foudre, l’acide) ; l’Intelligence choisit à chaque
+  coup (doc 04 ; formule « Sélection du type de dégâts par Intelligence »).
+- **La taille ne change que les pourcentages** : le choix ajouté reste entier ; une petite gemme de Feu sur une arme
+  donne +5 % et ajoute le feu.
+- **Plusieurs gemmes identiques sur un objet** : les pourcentages s’additionnent ; un choix ajouté compte une fois.
+- **Gants** : un choix ajouté vaut pour les deux armes, dans les deux sets.
 - À venir : comment obtenir, sertir, fusionner et retirer les gemmes ; puis les combos secrets des emplacements liés.
 
 ### Carte d’objet (Idan, 2026-10-24)

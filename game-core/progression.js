@@ -26,7 +26,9 @@
   // la Résistance physique.
   const RESISTANCE_BY_DAMAGE={
     tranchant:"Résistance physique",perforant:"Résistance physique",contondant:"Résistance physique",physique:"Résistance physique",
-    feu:"Résistance au feu",froid:"Résistance au froid",foudre:"Résistance à la foudre",poison:"Résistance au poison"
+    feu:"Résistance au feu",froid:"Résistance au froid",foudre:"Résistance à la foudre",poison:"Résistance au poison",
+    // L'acide (un choix ajouté par une gemme) : seule l'armure en protège, il ne fait progresser aucune résistance.
+    corrosif:null
   };
 
   function referenceConstant(reference,code,fallback){
@@ -147,7 +149,8 @@
   // la durée et coups multiples appelleront recordWound une fois par composante et par blessure.
   function recordWound(unit,damageType){
     const log=logOf(unit);
-    const resistance=RESISTANCE_BY_DAMAGE[damageType]||"Résistance physique";
+    const resistance=damageType in RESISTANCE_BY_DAMAGE?RESISTANCE_BY_DAMAGE[damageType]:"Résistance physique";
+    if(!resistance) return;
     log.wounds[resistance]=(log.wounds[resistance]||0)+1;
   }
   // Courage : la charge compte dès qu'elle est tentée, même ratée, finie en chute ou brisée avant le coup

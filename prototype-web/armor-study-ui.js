@@ -103,7 +103,10 @@ function stopArmorStudy(studyId,course="armor",{confirme=false}={}){
   const m=study?studyMember(study.studentId):null;
   if(!study||!m) return;
   const planned=rules.isPlanned(study);
-  if(!planned&&!confirme&&typeof confirm==="function"&&!confirm(aptitudeStopQuestion(study,m,course))) return;
+  if(!planned&&!confirme){
+    confirmGameAction(aptitudeStopQuestion(study,m,course),"Faire sortir",()=>stopArmorStudy(studyId,course,{confirme:true}));
+    return;
+  }
   const result=rules.stop(game.campaign,studyId);
   if(!result.ok){ tavernLog(result.reason,"warn"); return; }
   tavernLog(planned?`${m.name} n’entrera pas ${ui.into}.`:`${m.name} sort ${ui.out} sans avoir appris à ${ui.learn(study.type)}.`,planned?"info":"bad");

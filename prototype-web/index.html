@@ -550,7 +550,7 @@
   </dialog>
   <!-- La fiche du candidat (Idan, 2026-11-22) : la fiche au survol (des « ? » pour ce qu'on ne sait pas encore), la
        discussion à côté, un fond noir flou derrière. -->
-  <dialog id="recruit-talk-dialog" class="talk-dialog talk-dialog--recruit talk-dialog--fiche" aria-labelledby="recruit-talk-name">
+  <dialog id="recruit-talk-dialog" class="talk-dialog talk-dialog--fiche" aria-labelledby="recruit-talk-name">
     <div id="recruit-talk-card" class="recruit-fiche"></div>
     <div class="recruit-talk-box conv">
       <header class="talk-head">
@@ -638,13 +638,32 @@
   </dialog>
   <!-- Les lieutenants (Idan, 2026-12-23) : le lien du parchemin du Dortoir ouvre cette fenêtre (lieutenant-ui.js). -->
   <dialog id="lieutenants-dialog" class="lieutenants-dialog" aria-labelledby="lieutenants-title"></dialog>
-  <dialog id="lieutenant-talk-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="lieutenant-talk-name">
-    <header class="talk-head">
-      <div id="lieutenant-talk-portrait" class="talk-face"></div>
-      <div><p class="eyebrow">Lieutenant</p><h2 id="lieutenant-talk-name"></h2></div>
-    </header>
-    <div id="lieutenant-talk-log" class="talk-log" aria-live="polite"></div>
-    <div id="lieutenant-talk-choices"></div>
+  <dialog id="game-confirm" class="talk-dialog camp-conversation" aria-labelledby="game-confirm-text">
+    <div class="conv">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <div class="conv-page"><div class="talk-log"><p class="talk-note" id="game-confirm-text"></p></div></div>
+      <div class="conv-actions">
+        <ol class="talk-options">
+          <li><button type="button" value="accept"><span class="talk-num" aria-hidden="true">1</span><span class="talk-choice"></span></button></li>
+          <li><button type="button" value="cancel" autofocus><span class="talk-num" aria-hidden="true">2</span><span class="talk-choice">Annuler</span></button></li>
+        </ol>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="lieutenant-talk-dialog" class="talk-dialog camp-conversation" aria-labelledby="lieutenant-talk-name">
+    <div class="conv">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <header class="talk-head">
+        <div id="lieutenant-talk-portrait" class="talk-face"></div>
+        <div><p class="eyebrow">Lieutenant</p><h2 id="lieutenant-talk-name"></h2></div>
+      </header>
+      <div class="conv-page">
+        <div id="lieutenant-talk-log" class="talk-log" aria-live="polite"></div>
+      </div>
+      <div class="conv-actions">
+        <div id="lieutenant-talk-choices"></div>
+      </div>
+    </div>
   </dialog>
   <dialog id="bodyguard-return-dialog" class="bodyguard-return" aria-labelledby="bodyguard-return-title">
     <h2 id="bodyguard-return-title">Retour de garde du corps</h2>
@@ -661,69 +680,118 @@
     <ul id="day-news-list" class="day-news-list"></ul>
     <footer class="day-news-foot"><span id="day-news-money" class="day-news-money"></span><button type="button" class="primary" id="day-news-ok">Continuer</button></footer>
   </dialog>
-  <dialog id="lieutenant-report-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="lieutenant-report-name">
-    <header class="talk-head">
-      <div id="lieutenant-report-portrait" class="talk-face"></div>
-      <div><p class="eyebrow">Rapport du lieutenant</p><h2 id="lieutenant-report-name"></h2></div>
-    </header>
-    <p id="lieutenant-report-line" class="talk-line"></p>
-    <ol class="talk-options"><li><button type="button" id="lieutenant-report-ok">D’accord</button></li></ol>
+  <dialog id="lieutenant-report-dialog" class="talk-dialog camp-conversation" aria-labelledby="lieutenant-report-name">
+    <div class="conv">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <header class="talk-head">
+        <div id="lieutenant-report-portrait" class="talk-face"></div>
+        <div><p class="eyebrow">Rapport du lieutenant</p><h2 id="lieutenant-report-name"></h2></div>
+      </header>
+      <div class="conv-page">
+        <div class="talk-log"><div class="talk-say talk-say--merc"><span id="lieutenant-report-line"></span></div></div>
+      </div>
+      <div class="conv-actions">
+        <ol class="talk-options"><li><button type="button" id="lieutenant-report-ok">D’accord</button></li></ol>
+      </div>
+    </div>
   </dialog>
   <!-- « Rien que pour toi, capitaine » (Idan, 2026-10-31) : le marchand propose un objet hors de sa liste. -->
-  <dialog id="merchant-talk-dialog" class="talk-dialog merchant-talk" aria-labelledby="merchant-talk-name">
-    <header class="talk-head">
-      <div id="merchant-talk-portrait" class="talk-face"></div>
-      <div><p class="eyebrow">Marchand</p><h2 id="merchant-talk-name"></h2></div>
-    </header>
-    <p id="merchant-talk-line" class="talk-line"></p>
-    <div id="merchant-talk-item" class="merchant-talk-item"></div>
-    <ol id="merchant-talk-options" class="talk-options"></ol>
+  <dialog id="merchant-talk-dialog" class="talk-dialog camp-conversation merchant-talk" aria-labelledby="merchant-talk-name">
+    <div class="conv">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <header class="talk-head">
+        <div id="merchant-talk-portrait" class="talk-face"></div>
+        <div><p class="eyebrow">Marchand</p><h2 id="merchant-talk-name"></h2></div>
+      </header>
+      <div class="conv-page">
+        <div class="talk-log"><div class="talk-say talk-say--merc"><span id="merchant-talk-line"></span></div></div>
+      </div>
+      <div class="conv-actions">
+        <div id="merchant-talk-item" class="merchant-talk-item"></div>
+        <ol id="merchant-talk-options" class="talk-options"></ol>
+      </div>
+    </div>
   </dialog>
-  <dialog id="deal-talk-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="deal-talk-name">
-    <header class="talk-head">
-      <div id="deal-talk-portrait" class="talk-face"></div>
-      <div><p id="deal-talk-origin" class="eyebrow"></p><h2 id="deal-talk-name"></h2></div>
-    </header>
-    <div id="deal-talk-log" class="talk-log" aria-live="polite"></div>
-    <div id="deal-talk-choices"></div>
+  <dialog id="deal-talk-dialog" class="talk-dialog camp-conversation" aria-labelledby="deal-talk-name">
+    <div class="conv">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <header class="talk-head">
+        <div id="deal-talk-portrait" class="talk-face"></div>
+        <div><p id="deal-talk-origin" class="eyebrow"></p><h2 id="deal-talk-name"></h2></div>
+      </header>
+      <div class="conv-page">
+        <div id="deal-talk-log" class="talk-log" aria-live="polite"></div>
+      </div>
+      <div class="conv-actions">
+        <div id="deal-talk-choices"></div>
+      </div>
+    </div>
   </dialog>
-  <dialog id="desertion-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="desertion-name">
-    <header class="talk-head">
-      <div id="desertion-portrait" class="talk-face"></div>
-      <div><p id="desertion-origin" class="eyebrow"></p><h2 id="desertion-name"></h2></div>
-    </header>
-    <div id="desertion-log" class="talk-log" aria-live="polite"></div>
-    <div id="desertion-choices"></div>
-    <button type="button" class="talk-later" data-talk-later="desertion" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+  <dialog id="desertion-dialog" class="talk-dialog camp-conversation" aria-labelledby="desertion-name">
+    <div class="conv">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <header class="talk-head">
+        <div id="desertion-portrait" class="talk-face"></div>
+        <div><p id="desertion-origin" class="eyebrow"></p><h2 id="desertion-name"></h2></div>
+      </header>
+      <div class="conv-page">
+        <div id="desertion-log" class="talk-log" aria-live="polite"></div>
+      </div>
+      <div class="conv-actions">
+        <div id="desertion-choices"></div>
+      </div>
+      <button type="button" class="talk-later" data-talk-later="desertion" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+    </div>
   </dialog>
   <!-- La mutinerie (Idan, 2026-11-10) : ceux à qui l'on doit de l'argent viennent réclamer leur solde (mutiny-ui.js). -->
-  <dialog id="mutiny-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="mutiny-name">
-    <header class="talk-head">
-      <div id="mutiny-portrait" class="talk-face"></div>
-      <div><p id="mutiny-origin" class="eyebrow"></p><h2 id="mutiny-name"></h2></div>
-    </header>
-    <div id="mutiny-log" class="talk-log" aria-live="polite"></div>
-    <div id="mutiny-choices"></div>
-    <button type="button" class="talk-later" data-talk-later="mutiny" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+  <dialog id="mutiny-dialog" class="talk-dialog camp-conversation" aria-labelledby="mutiny-name">
+    <div class="conv">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <header class="talk-head">
+        <div id="mutiny-portrait" class="talk-face"></div>
+        <div><p id="mutiny-origin" class="eyebrow"></p><h2 id="mutiny-name"></h2></div>
+      </header>
+      <div class="conv-page">
+        <div id="mutiny-log" class="talk-log" aria-live="polite"></div>
+      </div>
+      <div class="conv-actions">
+        <div id="mutiny-choices"></div>
+      </div>
+      <button type="button" class="talk-later" data-talk-later="mutiny" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+    </div>
   </dialog>
   <!-- L'usurier (Idan, 2026-11-11) : sa visite, l'échéance, ses voleurs (usurer-ui.js). -->
-  <dialog id="usurer-dialog" class="talk-dialog" aria-labelledby="usurer-name">
-    <header class="talk-head">
-      <div><p id="usurer-origin" class="eyebrow"></p><h2 id="usurer-name"></h2></div>
-    </header>
-    <div id="usurer-log" class="talk-log" aria-live="polite"></div>
-    <div id="usurer-form"></div>
-    <ol id="usurer-options" class="talk-options"></ol>
-    <button type="button" class="talk-later" data-talk-later="usurer" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+  <dialog id="usurer-dialog" class="talk-dialog camp-conversation" aria-labelledby="usurer-name">
+    <div class="conv">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <header class="talk-head">
+        <div><p id="usurer-origin" class="eyebrow"></p><h2 id="usurer-name"></h2></div>
+      </header>
+      <div class="conv-page">
+        <div id="usurer-log" class="talk-log" aria-live="polite"></div>
+      </div>
+      <div class="conv-actions">
+        <div id="usurer-form"></div>
+        <ol id="usurer-options" class="talk-options"></ol>
+      </div>
+      <button type="button" class="talk-later" data-talk-later="usurer" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+    </div>
   </dialog>
-  <dialog id="salary-dialog" class="talk-dialog talk-dialog--recruit" aria-labelledby="salary-name">
-    <header class="talk-head">
-      <div id="salary-portrait" class="talk-face"></div>
-      <div><p id="salary-origin" class="eyebrow"></p><h2 id="salary-name"></h2></div>
-    </header>
-    <div id="salary-log" class="talk-log" aria-live="polite"></div>
-    <div id="salary-choices"></div>
-    <button type="button" class="talk-later" data-talk-later="salary" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+  <dialog id="salary-dialog" class="talk-dialog camp-conversation" aria-labelledby="salary-name">
+    <div class="conv">
+      <span class="conv-emblem" aria-hidden="true"></span>
+      <header class="talk-head">
+        <div id="salary-portrait" class="talk-face"></div>
+        <div><p id="salary-origin" class="eyebrow"></p><h2 id="salary-name"></h2></div>
+      </header>
+      <div class="conv-page">
+        <div id="salary-log" class="talk-log" aria-live="polite"></div>
+      </div>
+      <div class="conv-actions">
+        <div id="salary-choices"></div>
+      </div>
+      <button type="button" class="talk-later" data-talk-later="salary" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+    </div>
   </dialog>
 
 
@@ -797,6 +865,7 @@
   <script src="reference-data.js"></script>
   <script src="core-data.js"></script>
   <script src="generation.js"></script>
+  <script src="camp-dialog-ui.js"></script>
   <script src="mission.js"></script>
   <script src="avatar-ui.js"></script>
   <script src="picto-ui.js"></script>

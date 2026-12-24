@@ -1557,6 +1557,15 @@ function ficheAjusteLibelles(zone){
 }
 
 // Le Mémorial utilise aussi les pages du livre, sans les contrôles de la fiche en cours.
+// Les blocs de la fiche ont chacun leur Shadow DOM et une toile au double
+// de la résolution du jeu. Garder les ancrages, les grilles et le portail.
+// .autres désigne aussi des courbes SVG, sans rapport avec les infobulles.
+const FICHE_TIP_CSS=`
+.carte :is(.t-bulle,.autres,.e-autres,.ec-bulle,.top3,.o-survol):not(svg *){
+  background:#2c1f14;border:2px solid #b38c48;border-radius:10px;box-shadow:0 10px 24px #0008;
+  color:#efe1c2;font:500 34px/1.18 var(--police-texte);text-align:left;overflow-wrap:anywhere}
+.carte .t-bulle b,.carte .ec-bulle b{font:700 42px/1.15 var(--police-texte);color:#f0d395}
+.carte .e-autres strong,.carte .autres .rang,.carte .t-bulle small{text-align:left}`;
 function fichePeindreBloc(host,b,vue){
   const data=ficheData(),r=data.rendus[b.id];
   if(!r||!String(r.html||"").trim()) return;
@@ -1565,7 +1574,7 @@ function fichePeindreBloc(host,b,vue){
   try{ html=ficheNettoie(Mustache.render(String(r.html),v)); }catch(error){ console.warn("Fiche complète, bloc "+b.id+" :",error); return; }
   const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
   const root=host.attachShadow({mode:"open"});
-  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
+  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}\n${FICHE_TIP_CSS}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
   return root;
 }
 

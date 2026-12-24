@@ -1617,8 +1617,9 @@ function challengeFromSheet(mercenaryId){
   const m=game.campaign?.company.roster.find(x=>String(x.id)===String(mercenaryId));
   if(!m) return;
   const text=duelFill(duelCopy().confirm,{nom:m.name},duelFemale(m));
-  if(typeof confirm==="function"&&!confirm(text)) return;
-  if(startCaptainDuel(m.id)) $("character-dialog")?.close?.();
+  confirmGameAction(text,duelCopy().button||"Défier",()=>{
+    if(startCaptainDuel(m.id)) $("character-dialog")?.close?.();
+  });
 }
 // Le Défi du capitaine, étape 2 (Idan, 2026-11-09 : « Après chaque refus (apprentissage, échange, poste, corvée), "Défier"
 // s'ajoute à côté d'Intimider et Convaincre. Si on gagne, il cède. Si on perd, le refus tient ») : kind, data, la relance
@@ -1631,7 +1632,8 @@ function challengeFromRequest(kind,data={}){
   if(!duelConfirme){
     if(challengeAsk(kind,demande,m)) return false;
     const text=duelFill(duelCopy().request_confirm,{nom:m.name},duelFemale(m));
-    if(typeof confirm==="function"&&!confirm(text)) return false;
+    confirmGameAction(text,duelCopy().button||"Défier",()=>challengeFromRequest(kind,{...demande,duelConfirme:"1"}));
+    return false;
   }
   if(!campaignRules().canChallenge(game.campaign,m.id).ok) return false;
   challengeAskSaved=null;
@@ -6414,7 +6416,10 @@ function initializeMissionUi(){
   $("mission-leave-btn").addEventListener("click",leaveMission);
   // Le Défi du capitaine : « Défier » (fiche), « Se rendre » (combat), le verdict (fenêtre).
   $("mission-surrender-btn")?.addEventListener("click",()=>{
-    if(typeof confirm!=="function"||confirm(duelCopy().surrender_confirm||"Se rendre ?")) surrenderMissionDuel();
+    const duel=game.mission;
+    confirmGameAction(duelCopy().surrender_confirm||"Se rendre ?","Se rendre",()=>{
+      if(game.mission===duel) surrenderMissionDuel();
+    });
   });
   document.addEventListener("click",event=>{
     const challenge=event.target.closest?.("[data-duel-challenge]");

@@ -162,7 +162,7 @@ qui découle du style.
   et les garde-fous des tags restent tels quels (« On touche pas pour l'instant, on verra en test »).
 - **L'armure** (« Garder cette mesure ») : pour chaque armure qu'il sait porter, les sorts qu'il réussit avant de
   tomber, soit la réussite moyenne de ses sorts (avec la gêne qui reste après Magie en armure) divisée par les dégâts
-  qu'il prend par attaque (toucher × blesser × dégâts, formules du combat), face aux vrais ennemis du jeu de niveau
+  qu'il prend par attaque (toucher × dégâts, formules du combat), face aux vrais ennemis du jeu de niveau
   normal, vétéran et élite (enemy-archetypes.json) : de mêlée s'il a un sort de contact (portée 1 sur un ennemi ou une
   case, ou une arme enchantée), de tir sinon. La meilleure armure gagne.
 - **Mesure** (2026-12-20 ; 200 mages du générateur, 132 ennemis) : sans armure, il prend moins de dégâts au-dessus de

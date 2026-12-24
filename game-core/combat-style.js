@@ -97,7 +97,7 @@
       return refs;
     }
     const midRange=unit=>Math.max(1,Math.round((Number(engine.weaponRange(unit).max)||2)/2));
-    // Les dégâts qu'il prend par attaque (toucher × blesser × dégâts), au contact ou au tir.
+    // Les dégâts qu'il prend par attaque (toucher × dégâts), au contact ou au tir.
     function taken(unit,ranged){
       const list=opponents().filter(o=>o.ranged===ranged);
       return mean(list.map(o=>profile.strike(o.unit,unit,ranged?"ranged":"melee",ranged?midRange(o.unit):1).damage));

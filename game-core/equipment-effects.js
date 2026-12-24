@@ -131,11 +131,11 @@
     // Cible sans résistance ni armure : les dégâts restent ceux d'avant la résistance.
     const TARGET={character:{resistances:{},items:[],equipment:null}};
     const capitalize=text=>text.charAt(0).toUpperCase()+text.slice(1);
-    // La colonne de la puissance d'un type (weapons.json), encore montrée par la fiche jusqu'au retrait de la pénétration.
+    // Les types de l'arme (weapons.json : une puissance de type au-dessus de 0 donne le type).
     const POWER_COLUMN={tranchant:"puissance_tranchante_base",perforant:"puissance_perforante_base",contondant:"puissance_contondante_base"};
 
-    // Un coup : jet minimum et maximum de l'arme (qualité, prise à deux mains, Force en mêlée), Précision et Puissance
-    // de l'attaquant, types et pénétrations d'armure.
+    // Un coup : jet minimum et maximum de l'arme (qualité, prise à deux mains, Force en mêlée), Précision, critique et types
+    // de l'arme (la Puissance reste calculée, plus montrée ni utilisée au combat depuis le 2026-12-24).
     // twoHands : l'arme « Au choix » tenue seule, empoignée à deux mains (« Attaquer à deux mains », Idan, 2026-11-02).
     function strike(character,set,hand,{twoHands:grip=false}={}){
       const unit={character,activeSet:set,attackHand:hand,twoHandGrip:grip};

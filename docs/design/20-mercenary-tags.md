@@ -405,7 +405,8 @@ avec son **arme de tir la plus efficace** (le set qui fait le plus de dégâts c
 (« particulier ») :
 
 - **Précision** (toucher) = Dextérité + 0,2 × (Armes de tir ou Armes à feu + compétence de l'arme + Perception + Vitesse) ;
-- **Puissance au tir** (blesser) = Perception + 0,2 × (Armes de tir ou Armes à feu + compétence de l'arme) ;
+- **Puissance au tir** (blesser) = Perception + 0,2 × (Armes de tir ou Armes à feu + compétence de l'arme) ; elle ne
+  sert plus au combat depuis le 2026-12-24 (plus d'étape Blesser) : remplacée par les **dégâts moyens** (ci-dessous) ;
 - **Dextérité + Vitesse** (enchaîner les tirs), avec le malus de l'armure ;
 - **PM** = (Vitesse + ¼ Endurance + 1/10 Volonté) ÷ 15, arrondi au-dessus.
 
@@ -546,6 +547,35 @@ soins, `lancers.soin` = réserve ÷ coût moyen, `moy.cout.<tag de sort>` = coû
 `moy.cout.sorts`, `lancers.sorts` ; fonctions `arrondi_sup` et `arrondi_inf` ; le tir
 `tir.arme`, `tir.precision`, `tir.puissance`, `tir.dex_vit`, `tir.repetable`, `tir.degats_tour`, `pm`, `compagnie.etoiles`
 de 1 à 15).
+
+### Les dégâts moyens (2026-12-24)
+
+La Puissance (Force ou Perception + 1/5 des maîtrises) ne sert plus au combat : plus d'étape Blesser ni de pénétration
+d'armure (Idan : « Je la remplace par les dégâts moyens ? » : « Euh oui... » ; « OK » pour ajouter les nouvelles
+variables à côté des anciennes, le temps que l'atelier passe aux nouvelles). Un coup moyen, dés au milieu, avec le
+meilleur set :
+
+- `tir.degats` : dégâts moyens d'un tir, avant la résistance de la cible ;
+- `contact.degats` : d'un coup au contact ;
+- `contact.degats_charge` : d'un coup de charge à pleine course (monture et charge aérienne comprises) ;
+- `contact.degats_plates`, `contact.degats_ecailles` : d'un coup contre l'armure de plates ou d'écailles, portée sans
+  rien d'autre, avec le meilleur type de l'arme.
+
+Les anciennes (`tir.puissance`, `contact.puissance`, `contact.force_charge`, `contact.percee_plates`,
+`contact.percee_ecailles`) restent jusqu'au passage de l'atelier, puis partent. Seuils proposés, à la même part de
+recrues que les anciens (1 500 recrues générées, 0 à 5 étoiles), à équilibrer ensuite :
+
+| Tag | Ancien seuil | Nouveau seuil |
+|---|---|---|
+| Tireur, rang 1 | `tir.puissance` > 60 + 10 × étoiles | `tir.degats` > 20 + 8 × étoiles |
+| Tireur, rang 2 | `tir.puissance` > 100 + 10 × étoiles | `tir.degats` > 55 + 8 × étoiles |
+| CAC | `contact.puissance` > 60 + 10 × étoiles | `contact.degats` > 25 + 14 × étoiles |
+| Spécialiste de la charge | `contact.force_charge` > 100 + 10 × étoiles | `contact.degats_charge` > 65 + 24 × étoiles |
+| Charge légendaire | `contact.force_charge` > 170 + 10 × étoiles | `contact.degats_charge` > 210 + 24 × étoiles |
+| Ouvre-boîte | `contact.percee_plates` > 90 (fléau : 60) + 10 × étoiles | `contact.degats_plates` > 15 (fléau : 3) + 10 × étoiles |
+| Ouvre-boîte pro | `contact.percee_plates` > 150 (fléau : 120) + 10 × étoiles | `contact.degats_plates` > 60 (fléau : 48) + 10 × étoiles |
+| Écailleur | `contact.percee_ecailles` > 100 + 10 × étoiles | `contact.degats_ecailles` > 20 + 10 × étoiles |
+| Écailleur pro | `contact.percee_ecailles` > 160 + 10 × étoiles | `contact.degats_ecailles` > 80 + 10 × étoiles |
 
 ### La simulation des soigneurs (2026-11-21)
 

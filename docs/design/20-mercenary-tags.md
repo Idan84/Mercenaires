@@ -577,11 +577,10 @@ après la mise en ligne du code (sinon le jeu refuse ces variables, encore incon
 | Écailleur | `contact.percee_ecailles` > 100 + 10 × étoiles | `contact.degats_ecailles` > 18 + 10 × étoiles |
 | Écailleur pro | `contact.percee_ecailles` > 160 + 10 × étoiles | `contact.degats_ecailles` > 90 + 10 × étoiles |
 
-Le **Tireur** attend Idan : les dégâts d'un tir dépendent de l'arme (l'arbalète frappe plus fort que l'arc, la fronde et
-la sarbacane très peu), alors que la Puissance au tir mesurait le tireur. Sur 1 500 recrues à 1 étoile : avec
-`tir.degats`, les frondeurs passent de 126 à 14 et les sarbacaniers de 39 à 1 ; avec `tir.degats_tour`, 11 et 25, les
-arbalétriers de 95 à 159 ; sans condition de puissance (Précision et Dextérité + Vitesse seulement), le même mélange
-d'armes, mais 729 tireurs au lieu de 507.
+Le **Tireur** (Idan, 2026-12-24 : « Sans condition de puissance ») : Précision et Dextérité + Vitesse seulement. Les
+dégâts d'un tir dépendent de l'arme (l'arbalète frappe plus fort que l'arc, la fronde et la sarbacane très peu), alors
+que la Puissance au tir mesurait le tireur ; sans elle, le même mélange d'armes, mais plus de tireurs (1 500 recrues à 1
+étoile : 729 au lieu de 507), à resserrer s'il le faut avec « base tir rang 1 » et « base tir rang 2 ».
 
 ### La simulation des soigneurs (2026-11-21)
 

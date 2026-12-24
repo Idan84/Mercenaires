@@ -10,8 +10,9 @@
 //   Sans --enregistrer : un essai, rien n'est écrit ; il dit ce qui changerait.
 //   Avec --enregistrer : une nouvelle version de l'atelier, partie de la dernière (historique et index compris, comme
 //   l'enregistrement du Design Lab : design/api/atelier.php).
-// Il ajoute 7 constantes et change les 7 tests du corps à corps (le Tireur attend le choix d'Idan) ; il s'arrête
-// sans rien écrire si un calcul n'est plus celui attendu (Idan l'a modifié entre-temps).
+// Il ajoute 7 constantes, change les 7 tests du corps à corps et retire la puissance des deux tests du Tireur (Idan,
+// 2026-12-24 : « Sans condition de puissance ») ; il s'arrête sans rien écrire si un calcul n'est plus celui attendu
+// (Idan l'a modifié entre-temps).
 
 declare(strict_types=1);
 
@@ -47,6 +48,12 @@ $constantes = [
 // Les tests : [ancien morceau du calcul, nouveau morceau] (chaque ancien morceau doit y être une seule fois), puis la
 // nouvelle formule (le texte lisible).
 $tests = [
+    // Le Tireur (Idan, 2026-12-24 : « Sans condition de puissance ») : la Précision et la Dextérité + Vitesse suffisent ;
+    // ce sont l'arme et son sous-tag (Archer, Frondeur…) qui disent les dégâts.
+    't-tir-1' => [[[' et tir.puissance > base_tir_rang_1 + tir_par_etoile * compagnie.etoiles', '']],
+        'Avec son arme de tir la plus efficace (hors pistolet) : Précision et Dextérité + Vitesse (équipement compris) > 60 + étoiles de la compagnie × 10 (Idan, 2026-11-22 ; sans la Puissance au tir depuis le 2026-12-24).'],
+    't-tir-2' => [[[' et tir.puissance > base_tir_rang_2 + tir_par_etoile * compagnie.etoiles', '']],
+        'Précision et Dextérité + Vitesse > 100 + étoiles × 10 (sans la Puissance au tir depuis le 2026-12-24). Les rangs 3 demandent le rang 2 (Idan, 2026-11-22).'],
     't-cac' => [[['contact.puissance > base_contact + contact_par_etoile * compagnie.etoiles',
         'contact.degats > base_degats_contact + contact_par_etoile * compagnie.etoiles']],
         'Une arme de contact en main ; dégâts moyens d\'un coup au contact au-dessus de 27 + 10 × étoiles (2026-12-24 : ils remplacent la puissance au contact) et précision au contact (Dextérité + 1/5 des maîtrises, de la Perception et de la Vitesse) au-dessus de 60 + 10 × étoiles de la compagnie.'],
@@ -126,7 +133,7 @@ if (!$enregistrer) {
     exit(0);
 }
 $resultat = atelier_enregistrer($dossier, $doc, (int) $actuel['version'],
-    'Corps à corps : dégâts moyens à la place de la puissance, des percées et de la force de charge (JC, 2026-12-24 ; doc 20).', 'JCH');
+    'Dégâts moyens au corps à corps à la place de la puissance, des percées et de la force de charge ; Tireur sans puissance (JC, 2026-12-24 ; doc 20).', 'JCH');
 if (!$resultat['ok']) {
     fwrite(STDERR, "Rien n'est écrit : l'atelier a été enregistré ailleurs entre-temps (version " . ($resultat['actuel']['version'] ?? '?') . "). Relancer l'essai.\n");
     exit(4);

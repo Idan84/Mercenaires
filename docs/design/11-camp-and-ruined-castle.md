@@ -57,6 +57,7 @@ par la logique... mais au debut plutot du bois, quand on monte, plus de pierres 
   2 ») : **l'or × 1,5** (arrondi à 10), **la durée ÷ 2** (arrondie au-dessus, au moins un jour) ; le bois et la pierre
   ne changent pas. Une case « Faire venir des esclaves », à côté des onglets de Construction et au-dessus des chantiers
   du Dortoir, du Dispensaire, des Bains, du Sauna et de la Cantine, vaut pour les prix montrés et les chantiers lancés.
+  Sa case : celle du kit doré (`kit/icones/case-vide.webp`, `case-cochee.webp`) ; cochée, le texte passe en bordeaux.
 - Constantes : `camp.build.*` (croissance, part et penchant, arrondi, esclaves), `camp.dormitory.expansion_lean`,
   `camp.dormitory.expansion_material_steps`, `camp.dormitory.quality_lean`, `camp.lieutenant_quarter.lean`.
 

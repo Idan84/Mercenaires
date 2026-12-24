@@ -22,8 +22,10 @@ function campLack(c,cost){
   lack.text=lack.gold?"pas assez d’or":lack.wood?"pas assez de bois":lack.stone?"pas assez de pierre":"";
   return lack;
 }
+// La case : celle du kit doré d'Idan (kit/icones/case-vide et case-cochee), la vraie case cachée dessous (Idan, 2026-12-24 :
+// « Tu peux faire un peu plus joli pour le bouton faire venir des esclaves ? »).
 function slavesToggle(){
-  return `<label class="build-slaves" title="Or du chantier +50 %, durée divisée par 2"><input type="checkbox" data-build-slaves${buildWithSlaves?" checked":""}> Faire venir des esclaves</label>`;
+  return `<label class="build-slaves" title="Or du chantier +50 %, durée divisée par 2"><input type="checkbox" data-build-slaves${buildWithSlaves?" checked":""}><i class="build-slaves-box" aria-hidden="true"></i><span>Faire venir des esclaves</span></label>`;
 }
 function chooseBuildSlaves(on){
   buildWithSlaves=Boolean(on);

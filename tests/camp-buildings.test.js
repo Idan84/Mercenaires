@@ -251,7 +251,15 @@ const chip=(kind,picto,n,label)=>`<span class="dorm-cost dorm-cost--${kind}"><im
 const costs=(gold,days,wood=0,stone=0)=>`<img src="assets/hud/picto-or.webp" alt="">${gold}<span class="sr-only"> PO</span></span>${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days"><svg[^]*?</svg>${days}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span>`;
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b><small>\\+5 places</small>[\\s\\S]*?'+costs(100,2,40)));
 // La case des esclaves, au-dessus des chantiers.
-assert.match(dormitory(),/<i class="dorm-rule" aria-hidden="true"><\/i>\s*<label class="build-slaves" title="Or du chantier \+50 %, durée divisée par 2"><input type="checkbox" data-build-slaves> Faire venir des esclaves<\/label>\s*<div class="dorm-rows">/);
+assert.match(dormitory(),/<i class="dorm-rule" aria-hidden="true"><\/i>\s*<label class="build-slaves" title="Or du chantier \+50 %, durée divisée par 2"><input type="checkbox" data-build-slaves><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label>\s*<div class="dorm-rows">/);
+// La case du kit doré d'Idan (Idan, 2026-12-24 : « un peu plus joli »), vide ou cochée ; la vraie case cachée dessous.
+{
+  const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
+  assert.match(css,/\.build-slaves input\{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none\}/);
+  assert.match(css,/\.build-slaves-box\{[^}]*background:url\("assets\/kit\/icones\/case-vide\.webp"\)/);
+  assert.match(css,/\.build-slaves input:checked\+\.build-slaves-box\{background:url\("assets\/kit\/icones\/case-cochee\.webp"\)/);
+  for(const icon of ["case-vide","case-cochee"]) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","kit","icones",icon+".webp")),icon);
+}
 assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" title="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Paillasses</small>[\\s\\S]*?'+costs(500,3,160,40)));
 assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 1"','<b>Quartier du lieutenant</b><small>Construire</small>[\\s\\S]*?'+costs("1 000",5,260,140)));
 // Sans le capitaine, comme le titre de la liste à côté (Idan, 2026-12-22) : ici, le capitaine seul.
@@ -262,9 +270,9 @@ for(const icon of ["agrandir","ameliorer","quartier","mercenaires","lit","chevro
 }
 // La case cochée : les prix avec des esclaves ; décochée, ceux d'avant.
 ui.chooseBuildSlaves(true);
-assert.match(dormitory(),/<input type="checkbox" data-build-slaves checked> Faire venir des esclaves/);
+assert.match(dormitory(),/<input type="checkbox" data-build-slaves checked><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span>/);
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b>[\\s\\S]*?'+costs(150,1,40)));
-assert.match(company(),/<label class="build-slaves"[^>]*><input type="checkbox" data-build-slaves checked> Faire venir des esclaves<\/label><\/div>/,"aussi dans Construction, à côté des onglets");
+assert.match(company(),/<label class="build-slaves"[^>]*><input type="checkbox" data-build-slaves checked><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label><\/div>/,"aussi dans Construction, à côté des onglets");
 ui.chooseBuildSlaves(false);
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b>[\\s\\S]*?'+costs(100,2,40)));
 ui.expandDormitory();

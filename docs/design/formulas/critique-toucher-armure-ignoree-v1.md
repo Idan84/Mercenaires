@@ -1,4 +1,8 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
+>
+> Le 2026-12-24 : plus d'étape Blesser ; l'armure est ignorée aux dégâts (ses malus comptent toujours) ; pour un
+> coup perforant au corps à corps, la Dextérité s'ajoute à la Chance :
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Critique toucher — armure ignorée V1
 

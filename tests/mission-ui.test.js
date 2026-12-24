@@ -195,9 +195,10 @@ assert.match(html,/<dt>Soins \/ tour<\/dt>/);
 assert.match(html,new RegExp("<dt>Durée</dt><dd>"+magic.duration(u,"regeneration")+" tours?</dd>"));
 assert.match(rows("blessing",friend),new RegExp("<dt>"+magic.targetStats("blessing").join(", ")+"</dt><dd>\\+"+Math.round(magic.bonus(u,"blessing"))+"</dd>"));
 assert.match(rows("fire_ring",u),/<dt>Zone<\/dt><dd>rayon \d+ \(anneau\)<\/dd>/);
-// Sur la case survolée : les dégâts d'un sort physique passent par l'étape Blesser.
+// Sur la case survolée : les dégâts d'un sort physique, après la résistance de la cible (plus d'étape Blesser).
 u.character.skills.magic.Télékinésie=60;
-assert.match(rows("projection",enemy),/<dt>Blesser<\/dt>/);
+assert.doesNotMatch(rows("projection",enemy),/<dt>Blesser<\/dt>/);
+assert.match(rows("projection",enemy),/<dt>Dégâts<\/dt>/);
 assert.match(api.renderMissionHoverCard(enemy.q,enemy.r),/hc-spell/);
 
 // 5. Le rythme du tour ennemi : sans page, tout le tour d'un coup ; avec la page, un ennemi, puis une pause (plus courte avec
@@ -332,6 +333,15 @@ assert.doesNotMatch(css,/body\[data-screen="mission"\] \.app-shell\{[^}]*74px/);
   assert.match(body,/Points de vie[\s\S]*class="mission-meter hp/);
   const injured=page.missionTurnCardBody({...me,hp:20,pvMax:100});
   assert.match(injured,/hp-low"[^>]+><b style="width:20%"/);
+  // L'essoufflement (Idan, 2026-12-24) : la Vitesse tient Endurance / 10 tours, puis perd 5 % par tour ; la fenêtre le dit.
+  assert.doesNotMatch(body,/Essouffl/,"au premier tour, personne n'est essoufflé");
+  const turn=tm.turn,usual=tm.engine;
+  tm.engine=createCombatEngine(reference,{combatTurn:()=>tm.turn});
+  tm.turn=Math.floor(tm.engine.statWithGear(me,"Endurance")/10)+3;
+  assert.equal(tm.engine.speedFatigue(me),15);
+  assert.match(page.missionTurnCardBody(me),/Essoufflée? −15 % de Vitesse/);
+  tm.turn=turn;tm.engine=usual;
+  assert.equal((source.match(/combatTurn:missionCombatTurn/g)||[]).length,6,"chaque combat donne son tour au moteur");
   foeSeen.character.name="Grishnak";
   assert.match(page.renderMissionTurnCard(foeSeen),/Tour de Grishnak/,"sans fiche pop-up : la page simple");
   // Une page factice : chaque fenêtre est un élément posé dans #mission-turn-card.

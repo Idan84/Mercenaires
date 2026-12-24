@@ -185,7 +185,7 @@
     {
       "name": "characteristics",
       "file": "characteristics.json",
-      "rows": 33,
+      "rows": 35,
       "columns": [
         "nom",
         "cache",
@@ -347,7 +347,7 @@
     {
       "name": "game-formulas",
       "file": "game-formulas.json",
-      "rows": 43,
+      "rows": 45,
       "columns": [
         "nom",
         "code",

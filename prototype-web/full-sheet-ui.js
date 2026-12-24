@@ -177,7 +177,6 @@ function ficheMesures(){
   const valeur=(m,type,nom)=>{
     if(type==="arme") return shownSkillValue(m,"martial",nom);
     if(nom==="Mouvement") return moteur?.movementBase?moteur.movementBase({character:m,activeSet:1}):NaN;
-    if(ARMOR_PROTECTIONS[nom]) return armorProtection(m,nom);
     const e=eff(m)[nom];
     if(e) return Math.round(e.value);
     const v=sheetStatValue(m,nom);
@@ -1008,9 +1007,10 @@ function ficheMonture(c){
   // Ses caractéristiques dans l'ordre de la fiche d'un mercenaire (ui.js, STAT_ICONS), quel que soit l'ordre des données.
   const ordre=typeof STAT_ICONS==="object"?Object.keys(STAT_ICONS):[],rang=k=>ordre.includes(k)?ordre.indexOf(k):ordre.length;
   const at=row.attaque,P=copie.particularites||{};
-  // La pénétration de son attaque, nommée comme sur la carte d'une arme (item-card.js) : Tranchant, Perforant, Contondant.
+  // Le type de dégâts de son attaque (Idan, 2026-12-24 : plus de pénétration d'armure, l'arme garde ses types), nommé
+  // comme sur la carte d'une arme (item-card.js) : Tranchant, Perforant, Contondant.
   const TYPES={tranchante:"Tranchant",perforante:"Perforant",contondante:"Contondant"};
-  const penetration=at?Object.entries(at).filter(([k,v])=>TYPES[k.slice(10)]&&n(v)>0).map(([k,v])=>`${TYPES[k.slice(10)]} ${n(v)}`).join(" · "):"";
+  const penetration=at?Object.entries(at).filter(([k,v])=>TYPES[k.slice(10)]&&n(v)>0).map(([k])=>TYPES[k.slice(10)]).join(" ou "):"";
   const phy=feuille.skills?.physiology||row.physiologie||{};
   const particularites=[phy.Vol===true&&P.vol,row.charge_aerienne==="toujours"&&P.charge,row.charge_aerienne==="montée"&&P.charge_montee,
     phy["Vision nocturne"]===true&&P.vision,n(phy["Régénération"])>0&&ficheRemplir(P.regeneration,{n:n(phy["Régénération"])}),

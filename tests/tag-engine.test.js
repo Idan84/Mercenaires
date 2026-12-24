@@ -284,7 +284,13 @@ for(const k of ["arme1.maitrise","arme2.maitrise","arme1.bouclier.maitrise","arm
     assert.ok(v["contact.force_charge"]>v["contact.puissance"],"la charge ajoute à la puissance");
     assert.ok(v["contact.percee_ecailles"]>=v["contact.percee_plates"],"les écailles se passent mieux que les plates");
     assert.ok([1,2].includes(v["contact.bonus_charge"]));
+    // Les dégâts moyens (Idan, 2026-12-24 : ils remplacent la Puissance) : un coup moyen, avant la résistance ou contre
+    // une armure de référence ; la charge ajoute, les plates retiennent plus que les écailles.
+    assert.ok(v["contact.degats"]>0&&v["contact.degats_charge"]>=v["contact.degats"],"la charge ajoute aux dégâts");
+    assert.ok(v["contact.degats_plates"]<=v["contact.degats"],"l'armure en retire");
+    assert.ok(v["contact.degats_ecailles"]>=v["contact.degats_plates"],"les écailles retiennent moins que les plates");
   }
+  for(const k of ["tir.degats","contact.degats","contact.degats_charge","contact.degats_plates","contact.degats_ecailles"]) assert.ok(VARS.has(k),k);
   assert.ok(vus>10,"des recrues armées pour le contact");
 }
 // Les moyennes des soins pour chaque tag de sort (Idan, 2026-11-23 : sorts de soutien et entraves).

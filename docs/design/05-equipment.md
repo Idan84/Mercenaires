@@ -84,6 +84,13 @@ Seulement avec une arme principale de **corps à corps à une main** (« 1 main 
 Une armure au hasard dans la catégorie la plus lourde qu’il sait porter : **Lourde → Intermédiaire → Légère →
 Vêtement** (catégorie propre, sans aptitude). **Sans le port, pas d’armure** (doc 03, « Sans le port, pas d’armure »).
 
+Ce que fait l’armure (Idan, 2026-12-24) : elle ajoute ses valeurs aux résistances du porteur, type par type, en %
+(base-armors.json ; qualité comprise). Ses valeurs physiques sont 40 % des anciennes (plates : 36 tranchant,
+28 perforant, 15 contondant) ; ses valeurs élémentaires ne changent pas. Un critique au Toucher l’ignore, un coup dans
+le dos n’en compte que la moitié ; ses malus comptent toujours. Elle donne aussi un **malus de Dextérité**, les mêmes
+points que son malus d’Esquive (« on met le malus de dextérité partout »). Voir
+[Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
+
 ### Tier / qualité
 
 Chaque objet tire son tier **indépendamment**, selon la réputation personnelle du mercenaire (interpolation linéaire) :
@@ -138,9 +145,27 @@ valeur.
   (coffre, marchand) les tire pour ce tier.
 - **Sur la carte de l’objet** : de petites cases vides, les paires reliées par une barrette (Idan : « faut aussi faire
   des petites cases vides sur la fiche de l'equipement »).
-- Les gemmes elles-mêmes : à venir.
 - Constantes `gems.slots.*` (`formula-constants.json`) ; code : `gems.js`, `mercenary-generator.js`, `item-value.js`,
   `item-card.js`.
+
+### Gemmes magiques : les effets (Idan, 2026-12-24 ; en cours)
+
+- **Trois tailles** : Petite gemme × 0,5, Gemme × 1, Puissante gemme × 2 (par défaut).
+- **L’effet dépend de l’équipement où elle est sertie** : arme de corps à corps, de tir, à feu, bouclier, armure,
+  casque, cape, amulette, gants, ceinturon, culotte, bottes, bague. Le tableau d’Idan (artefact « Gemmes magiques »)
+  donne l’effet × 1 de chaque gemme dans chacun ; certaines sont fourbes.
+- **Le joueur n’en sait presque rien** : « On n’indique rien ou très peu de choses au joueur. C’est une partie qu’il
+  doit découvrir. »
+- **Elles s’ajoutent à la magie propre de l’objet** (un trident et sa magie de l’Eau) : elles ne la changent pas.
+- **« +X % de résistance »** : X % de sa résistance actuelle (Idan : « Sinon, c’est trop puissant »).
+- **Une gemme élémentaire ajoute un choix, elle ne transforme pas** (Idan, 2026-12-24 : « On passe à "ajoute un
+  choix" ») : l’arme garde ses types et gagne le feu (le froid, la foudre, l’acide) ; l’Intelligence choisit à chaque
+  coup (doc 04 ; formule « Sélection du type de dégâts par Intelligence »).
+- **La taille ne change que les pourcentages** : le choix ajouté reste entier ; une petite gemme de Feu sur une arme
+  donne +5 % et ajoute le feu.
+- **Plusieurs gemmes identiques sur un objet** : les pourcentages s’additionnent ; un choix ajouté compte une fois.
+- **Gants** : un choix ajouté vaut pour les deux armes, dans les deux sets.
+- À venir : comment obtenir, sertir, fusionner et retirer les gemmes ; puis les combos secrets des emplacements liés.
 
 ### Carte d’objet (Idan, 2026-10-24)
 
@@ -161,9 +186,13 @@ courts et des chiffres.
   arme à deux mains se voit aussi, estompée, dans la main secondaire. Un clic sur une case : retirer, troquer, donner,
   réaménager (les échanges d’avant). La place des cases est dans le CSS du rendu e-silhouette de la bible ; le nom
   sous chaque case, dans character-sheet-copy.json (courts).
-- **Le bilan, en gros** (« Grille + bilan ») : les dégâts de chaque set (son arme, précision, puissance, dégâts et leur
-  type, pénétration, portée), puis Protection (Corrosif compris), Résistances et Handicap (Vitesse, Esquive, Discrétion,
-  Initiative, Magie) ; le petit chiffre en couleur : ce que son équipement ajoute ou retire.
+- **Le bilan, en gros** (« Grille + bilan ») : les dégâts de chaque set (son arme, précision, critique, dégâts et
+  leur type, portée ; plus de puissance ni de pénétration depuis le 2026-12-24), puis Résistances (tranchant, perforant
+  et contondant, armure comprise, puis feu, froid, foudre, acide ; Idan, 2026-12-24 : la Protection de l’armure y est
+  fusionnée, « On fusionne ») et Handicap (Vitesse, Esquive, Discrétion, Initiative, Magie) ; le petit chiffre en
+  couleur : ce que son équipement ajoute ou retire. Le critique (« On ajoute une ligne Critique % ») : la meilleure
+  chance parmi les types de l’arme ; si elle change selon le type (le perforant au contact compte la Dextérité), ce
+  type devant, en italique, et chaque type au survol.
 - **Le tiroir** (« des tiroirs qui s’étalent et permettent de mettre les infos en gros » ; « Toute la page ») : les
   boutons Inventaire et Comparer sous le bilan ; ouvert, il couvre la tenue et le bilan ; le bouton Équipement le
   referme.
@@ -178,24 +207,25 @@ courts et des chiffres.
 
 Les lignes de la comparaison, par groupe : Dégâts (« il manque une partie comparaison des dégâts »), Maniement (portée,
 prise, charge, blocage, parade, aura, bouclier adverse, contre-charge, tirs enchaînés, recharge, attaque de zone,
-poison, force au tir), Protection, Résistances, Handicap, Caractéristiques (« On est certain que toutes les caracs sont
-bien listées dans la comparaison ? » : chaque objet des données est vérifié, tests/equipment-compare.test.js). Magie :
-la gêne aux sorts de l’armure, du bouclier et du casque, moins sa Magie en armure. Corrosif : la valeur de l’armure,
-gardée même sans dégâts corrosifs au combat (« on ajoutera des ennemis, des sorts et d’autres trucs qui font des dégâts
-corrosifs »). Une arme s’essaie en main principale du set 1, un bouclier en main secondaire, une bague ou une fiole à
-la première place libre. Code : game-core/equipment-compare.js (les calculs, sur une copie), full-sheet-ui.js
-(ficheEquipement), rendus de la bible e-silhouette, e-bilan, e-tiroir ; les mots : character-sheet-copy.json
-(equipement).
+poison, force au tir), Résistances (la protection de l’armure comprise), Handicap, Caractéristiques (« On est certain
+que toutes les caracs sont bien listées dans la comparaison ? » : chaque objet des données est vérifié,
+tests/equipment-compare.test.js). Magie : la gêne aux sorts de l’armure, du bouclier et du casque, moins sa Magie en
+armure. Corrosif : la valeur de l’armure, gardée même sans dégâts corrosifs au combat (« on ajoutera des ennemis, des
+sorts et d’autres trucs qui font des dégâts corrosifs »). Une arme s’essaie en main principale du set 1, un bouclier en
+main secondaire, une bague ou une fiole à la première place libre. Code : game-core/equipment-compare.js (les calculs,
+sur une copie), full-sheet-ui.js (ficheEquipement), rendus de la bible e-silhouette, e-bilan, e-tiroir ; les mots :
+character-sheet-copy.json (equipement).
 
 ### Caractéristiques équipées (Idan, 2026-10-24)
 
-L’onglet Caractéristiques montre les valeurs **au combat**, équipement compris (set 1 en main) : rouge si elles baissent,
-vert si elles montent, détail au survol (Vitesse : handicap de l’armure et poids des objets tenus ; Esquive : handicap de
-l’armure ; Initiative ; Dextérité : combat à deux armes). Les résistances du personnage ne changent pas : celles de
-l’armure s’opposent à la puissance des armes, à Blesser. La Taverne compare sans équipement. Trois colonnes (Idan,
-2026-10-31) :
-**Attaque**, **Défense** ; **Vitesse**, **Magie**, **Moral et commandement** ; **Protection de l’armure** (tranchant,
-perforant, contondant) et **Résistances** (feu, froid, foudre, poison).
+L’onglet Caractéristiques montre les valeurs **au combat**, équipement compris (set 1 en main) : rouge si elles
+baissent, vert si elles montent, détail au survol (Vitesse : handicap de l’armure et poids des objets tenus ; Esquive :
+handicap de l’armure ; Initiative ; Dextérité : malus de l’armure, combat à deux armes). Les résistances comptent
+l’armure portée et l’Endurance : / 10 pour les trois types physiques, / 20 pour le feu, le froid et la foudre (Idan,
+2026-12-24 : « l’armure donne simplement des bonus de résistances physiques et élémentaires »). La Taverne compare sans
+équipement. Trois colonnes (Idan, 2026-10-31) : **Attaque**, **Défense** ; **Vitesse**, **Magie**, **Moral et
+commandement** ; **Résistances** (tranchant, perforant, contondant, feu, froid, foudre, poison), armure portée
+comprise : le groupe Protection de l’armure y est fusionné (Idan, 2026-12-24 : « On fusionne »).
 
 ### Bottes (Idan, 2026-10-24)
 
@@ -206,12 +236,14 @@ selon la réputation) ; **1D6** au stock de départ (doc 11 §16).
 
 Bottes (`boots.json`) : **de vitesse**, **d’esquive**, **de perception**. Vitesse au combat = Vitesse × (1 + bonus) −
 handicaps (Initiative et déplacement en profitent) ; Esquive au combat = Esquive × (1 + bonus) − handicap de l’armure ;
-Perception : Toucher, Perception défensive, Blesser à distance.
+Perception : Toucher, Perception défensive.
 
 ### Ceintures (Idan, 2026-10-24)
 
 Emplacement **Ceinturon** (pas les poches ; `belts.json`) : **de mana** (Réserve de mana), **d’endurance**, **de
-courage**. Endurance : déplacement, défense à Blesser, et en fin de mission blessure et convalescence ; Courage :
+courage**. Endurance : déplacement, résistances (+ Endurance / 10 aux physiques, / 20 au feu, au froid et à la
+foudre), et en fin de mission blessure et
+convalescence ; Courage :
 Initiative, tests de Courage ; Réserve de mana : magie.
 
 ### Amulettes (Idan, 2026-10-24)
@@ -223,14 +255,13 @@ critique.
 ### Capes (Idan, 2026-10-24)
 
 (`capes.json`) **D’esquive** (Toucher) et **de discrétion** (camouflage, doc 04 « Discrétion et camouflage ») en
-pourcentage ; **de résistance physique** : **+5 / 10 / 15 / 20 points** (médiane 5, trop petite pour un pourcentage ;
-chaque point retire environ 1 % des dégâts physiques reçus, dans la limite de 50 ; elle compte aussi pour le contrecoup
-d’un échec critique de blessure).
+pourcentage ; **de résistance physique** : **+5 / 10 / 15 / 20 points** aux trois résistances physiques, tranchant,
+perforant et contondant (Idan, 2026-12-24) ; elle compte aussi pour le contrecoup d’un échec critique.
 
 ### Gants (Idan, 2026-10-24)
 
 (`gloves.json`) **De pièges** (Pièges, sans règle de jeu pour l’instant), **de dextérité** (Toucher, blocage au
-bouclier ; le combat à deux armes la divise ensuite), **de force** (dégâts et Blesser au corps à corps). L’XP de Force
+bouclier ; le combat à deux armes la divise ensuite), **de force** (dégâts au corps à corps). L’XP de Force
 (charge portée) se calcule sans les gants.
 
 ### Culottes (Idan, 2026-10-24)
@@ -278,11 +309,11 @@ Trois consommables (`potions.json`) dans les **4 emplacements de ceinture**, san
 - **Potion de soins** : **20 %** des PV max (arrondi au supérieur, sans dépasser le maximum) ; rien pour un flétri.
 - **Potion de mana** : **20 %** du mana max.
 - **Fiole de poison** : l’**arme active** est enduite **3 tours** ; chaque coup qui **blesse**, mêlée ou tir, empoisonne
-  (poison du doc 12 : **10 PV par tour**, 3 tours, jet de résistance à chaque activation). **Seulement une arme
-  tranchante ou perforante, jamais une arme à feu** (Idan, 2026-11-12) : ni bâtons, fléau, fronde, marteau, masse,
-  massue, nunchaku, boucliers ; le Pic de guerre s’empoisonne. **Il faut l’aptitude Empoisonnement des armes** (Idan,
-  2026-11-03 ; Labo d’alchimie, doc 11 §7) : sinon la fiole reste à la ceinture et ne compte pas dans le profil. La
-  sarbacane empoisonne d’elle-même.
+  (poison du doc 12 : **15 PV par tour** depuis le 2026-12-24, 3 tours, jet de résistance à chaque activation).
+  **Seulement une arme tranchante ou perforante, jamais une arme à feu** (Idan, 2026-11-12) : ni bâtons, fléau, fronde,
+  marteau, masse, massue, nunchaku, boucliers ; le Pic de guerre s’empoisonne. **Il faut l’aptitude Empoisonnement des
+  armes** (Idan, 2026-11-03 ; Labo d’alchimie, doc 11 §7) : sinon la fiole reste à la ceinture et ne compte pas dans le
+  profil. La sarbacane empoisonne d’elle-même.
 - **Usage** : en combat, **action rapide**, **sur soi seulement** ; consommée. Les autres repartent avec le mercenaire.
 - **Distribution libre** : elles se donnent et se reprennent sans jet, sans affinité, sans limite, sans historique
   (première poche libre).
@@ -314,8 +345,8 @@ varient avec le tier (Idan, 2026-11-05).
 | Marteau de guerre | **+3 / 6 / 9 / 12 %** en magie de la **Foudre** (T1 à T4) |
 | Épée à deux mains | **+3 / 6 / 9 / 12 %** en magie du **Feu** (T1 à T4 ; la « flamberge ») |
 | Nunchaku | en attaquant avec lui, **+10 % de sa Télékinésie** en Dextérité (Toucher et enchaînements) |
-| Fronde | **la Force compte** (Idan, 2026-12-20 : « Sur une fronde, ça joue, non ? ») : Perception + Force / 5 pour **blesser**, et dégâts × 2 × Force / 100, comme au corps à corps (weapons.json, `force_au_tir`) |
-| Sarbacane | une fléchette qui **blesse** (elle passe par l'armure, comme une flèche) **empoisonne** la cible : le poison du doc 12, 3 tours, 10 PV par tour (× la qualité), jet de résistance à chaque activation |
+| Fronde | **la Force compte** (Idan, 2026-12-20 : « Sur une fronde, ça joue, non ? ») : dégâts × 2 × Force / 100, comme au corps à corps (weapons.json, `force_au_tir`) ; la part « Perception + Force / 5 pour blesser » n'a plus d'effet depuis la fin de l'étape Blesser (2026-12-24) |
+| Sarbacane | une fléchette qui **blesse** (qui retire des PV après la résistance de la cible, comme une flèche) **empoisonne** la cible : le poison du doc 12, 3 tours, 15 PV par tour (× la qualité ; 10 avant le 2026-12-24), jet de résistance à chaque activation |
 
 ### Échanges d’équipement : Donner, Retirer, Troquer (Idan, 2026-10-24)
 
@@ -366,19 +397,20 @@ refus et son humeur (`equipment-dialogue.json`).
 
 ### Dégâts des sets d’armes (Idan, 2026-10-24)
 
-L’onglet Équipement montre, pour chaque set et chaque arme qui frappe, **quatre scores pour comparer les mercenaires**
+L’onglet Équipement montre, pour chaque set et chaque arme qui frappe, **des scores pour comparer les mercenaires**
 (Idan, 2026-10-30 : des scores, pas des chances) :
 
 - **Précision** (sa part du Toucher, face à l’Esquive) : Dextérité effective + 0,2 × (maîtrises de catégorie et d’arme +
   Perception + Vitesse au combat) ;
-- **Puissance** (sa part de Blesser, face à l’Endurance) : Force (Perception au tir) + 0,2 × (maîtrises de catégorie et
-  d’arme + Combat à deux mains si l’arme est maniée à deux mains au corps à corps) ;
-- **Dégâts** : du plus petit au plus grand coup, en PV, avec le type ; avant la Résistance physique de la cible, sans la
-  charge ;
-- **Pénétration d’armure** : la puissance de l’arme par type, qui s’ajoute à la Puissance moins la **Protection** de
-  l’armure de la cible.
+- **Critique** (Idan, 2026-12-24 : « On ajoute une ligne Critique % ») : la chance qu’un coup qui touche trouve le
+  défaut de l’armure, Chance / 10, + Dextérité sous armure / 10 pour un coup perforant au contact ; la meilleure parmi
+  les types de l’arme, et ce type en petit s’il change ; le seul pourcentage de la case ;
+- **Dégâts** : du plus petit au plus grand coup, en PV, avec le type ; avant la résistance de la cible, sans la
+  charge.
 
-Infobulles : usage et écart (extrêmes de 3 000 recrues ; pour la Pénétration, des armes). Sur les armures, les valeurs
-par type s’appellent **Protection** (Idan, 2026-10-30), à ne pas confondre avec la Résistance physique du porteur.
+Plus de **Puissance** ni de **Pénétration d’armure** (Idan, 2026-12-24 : plus d’étape Blesser, l’arme garde ses types ;
+[Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md)).
+Infobulles : usage et écart (extrêmes de 3 000 recrues). Sur les armures, les valeurs par type s’appellent
+**Protection** (Idan, 2026-10-30) : ce que l’armure ajoute aux résistances du porteur.
 
 La fiche affiche tous les slots autour d’une silhouette ; au survol, la fiche de l’objet. Pas de glisser-déposer.

@@ -397,6 +397,11 @@
         const el=ELEMENT[s], x=el&&engine.elementalProtection?Number(engine.elementalProtection(unit,el).total):Number(engine.statWithGear(unit,s));
         put("res."+key(s.replace(/^Résistance (au |à la |aux |à l’|physique)?/,"")||"physique"),s,"Résistances (équipement et armure compris)","nombre",r1(Number.isFinite(x)?x:Number(c.resistances[s])||0));
       }
+      // Résistance physique (Idan, 2026-12-24 : trois résistances, tranchant, perforant et contondant) : les tags qui la
+      // lisent (res.physique) prennent la moyenne des trois, équipement compris.
+      const physical=(engine.PHYSICAL_RESISTANCES||[]).filter(s=>s in (c.resistances||{})).map(s=>Number(engine.statWithGear(unit,s))||0);
+      if(physical.length) put("res.physique","Résistance physique (moyenne des trois)","Résistances (équipement et armure compris)","nombre",
+        r1(physical.reduce((a,b)=>a+b,0)/physical.length));
       // Compétences
       const mart=c.skills?.martial||{};
       const CATS=["Lames longues","Lames courtes","Armes d’hast","Armes articulées","Haches","Bâtons","Boucliers","Armes à feu","Armes contondantes","Armes de tir","Armes flexibles","Combat à deux armes","Combat à une main","Combat à deux mains","Discrétion","Pièges","Magie en armure"];
@@ -445,11 +450,23 @@
       const tirSets=profile&&etalonLeger?[1,2].filter(set=>profile.setWeapon(c,set,true)?.weapon?.nom!=="Pistolet")
         .map(set=>({set,dps:profile.setDamage(c,set,true,etalonLeger)})).filter(x=>x.dps!=null).sort((a,b)=>b.dps-a.dps):[];
       const tirUnit=tirSets.length?{character:c,activeSet:tirSets[0].set}:null;
+      // Les dégâts moyens (Idan, 2026-12-24 : la Puissance ne sert plus au combat ; « Je la remplace par les dégâts
+      // moyens ? » : « Euh oui... ») : un coup moyen (dés au milieu), avant la résistance de la cible (NU), ou contre une
+      // armure de référence portée sans rien d'autre (plates, écailles), avec le meilleur type de l'arme. Les anciennes
+      // variables (puissance, percées, force de charge) restent le temps que l'atelier passe aux nouvelles.
+      const NU={character:{stats:{},resistances:{},items:[],equipment:null}};
+      const enArmure=nom=>({character:{stats:{},resistances:{},items:[{id:"a",name:nom,itemType:"armor",tier:1,qualityCode:"standard"}],
+        equipment:{slots:{armor:"a"}}}});
+      const coupMoyen=(u,mode,cible,charge=0)=>{
+        const w=engine.weaponTemplate(engine.activeWeaponItem(u)),types=(engine.damageMatchups(cible,w)||[]).map(x=>x.type);
+        return Math.max(0,...(types.length?types:["contondant"]).map(type=>Number(engine.physicalDamage(u,cible,mode,charge,{roll:"avg",type}).damage)||0));
+      };
       const tirArme=tirUnit&&engine.weaponTemplate(engine.activeWeaponItem(tirUnit));
       put("tir.arme","Son arme de tir la plus efficace (hors pistolet)","Tir (son meilleur set de tir)","texte",tirArme?.nom||"");
       put("tir.repetable","Son arme de tir enchaîne les tirs (arc, arbalète, fronde, sarbacane)","Tir (son meilleur set de tir)","oui/non",Boolean(tirArme&&engine.isRepeatable(tirArme)));
       put("tir.precision","Précision au tir (toucher)","Tir (son meilleur set de tir)","nombre",tirUnit?r1(engine.attackPrecision(tirUnit)):0);
-      put("tir.puissance","Puissance au tir (blesser)","Tir (son meilleur set de tir)","nombre",tirUnit?r1(engine.attackPower(tirUnit,"ranged")):0);
+      put("tir.puissance","Puissance au tir (ancienne : Perception + 1/5 des maîtrises ; remplacée par tir.degats)","Tir (son meilleur set de tir)","nombre",tirUnit?r1(engine.attackPower(tirUnit,"ranged")):0);
+      put("tir.degats","Dégâts moyens d'un tir (avant la résistance de la cible)","Tir (son meilleur set de tir)","nombre",tirUnit?r1(coupMoyen(tirUnit,"ranged",NU)):0);
       put("tir.dex_vit","Dextérité + Vitesse effectives (enchaîner les tirs)","Tir (son meilleur set de tir)","nombre",
         r1(Number(engine.effectiveDexterity(tirUnit||unit))+Number(engine.effectiveSpeed(tirUnit||unit))));
       put("tir.degats_tour","Dégâts par tour au tir contre l'étalon en gambison (comme les titres)","Tir (son meilleur set de tir)","nombre",tirSets.length?r1(tirSets[0].dps):0);
@@ -460,7 +477,9 @@
       // force de charge = puissance + bonus de charge à pleine course (2 × déplacement × bonus de charge de l'arme × qualité)
       // + la moitié de la Force de sa monture, × 1,2 en charge aérienne. Chaque valeur garde le meilleur des deux sets ; le
       // bonus de charge est celui de l'arme de sa meilleure charge.
-      const contact={puissance:0,precision:0,force_charge:0,bonus_charge:0,percee_plates:0,percee_ecailles:0,deux_armes:false,fleau:false};
+      const contact={puissance:0,precision:0,force_charge:0,bonus_charge:0,percee_plates:0,percee_ecailles:0,deux_armes:false,fleau:false,
+        degats:0,degats_charge:0,degats_plates:0,degats_ecailles:0};
+      const PLATES=enArmure("Armure de plates"),ECAILLES=enArmure("Armure d'écailles");
       for(const set of [1,2]){
         const u={character:c,activeSet:set}, it=engine.activeWeaponItem(u), w=engine.weaponTemplate(it);
         if(!w||it.combatFamily==="ranged") continue;
@@ -472,6 +491,10 @@
         const course=2*(Number(engine.movementBase(u))||0)*(Number(w.bonus_charge_base)||1)*(Number(engine.quality(it)?.multiplicateur_qualite)||1);
         const charge=(ap+course+(Number(engine.mountChargeForce(u,course))||0))*(engine.aerialCharger?.(u)?AERIEN:1);
         contact.puissance=Math.max(contact.puissance,ap);
+        contact.degats=Math.max(contact.degats,coupMoyen(u,"melee",NU));
+        contact.degats_charge=Math.max(contact.degats_charge,coupMoyen(u,"melee",NU,course)*(engine.aerialCharger?.(u)?AERIEN:1));
+        contact.degats_plates=Math.max(contact.degats_plates,coupMoyen(u,"melee",PLATES));
+        contact.degats_ecailles=Math.max(contact.degats_ecailles,coupMoyen(u,"melee",ECAILLES));
         contact.precision=Math.max(contact.precision,Number(engine.attackPrecision(u))||0);
         if(charge>contact.force_charge){ contact.force_charge=charge; contact.bonus_charge=Number(w.bonus_charge_base)||1; }
         contact.percee_plates=Math.max(contact.percee_plates,percee("Armure de plates"));
@@ -480,7 +503,11 @@
         if([w.nom,off?.nom].includes("Fléau d’armes")) contact.fleau=true;
       }
       const CAC="Corps à corps (son meilleur set de contact)";
-      put("contact.puissance","Puissance au contact (Blesser : Force + 1/5 des maîtrises)",CAC,"nombre",r1(contact.puissance));
+      put("contact.puissance","Puissance au contact (ancienne : Force + 1/5 des maîtrises ; remplacée par contact.degats)",CAC,"nombre",r1(contact.puissance));
+      put("contact.degats","Dégâts moyens d'un coup au contact (avant la résistance de la cible)",CAC,"nombre",r1(contact.degats));
+      put("contact.degats_charge","Dégâts moyens d'un coup de charge à pleine course (monture et charge aérienne comprises)",CAC,"nombre",r1(contact.degats_charge));
+      put("contact.degats_plates","Dégâts moyens d'un coup contre l'armure de plates (le meilleur type de l'arme)",CAC,"nombre",r1(contact.degats_plates));
+      put("contact.degats_ecailles","Dégâts moyens d'un coup contre l'armure d'écailles (le meilleur type de l'arme)",CAC,"nombre",r1(contact.degats_ecailles));
       put("contact.precision","Précision au contact (Toucher : Dextérité + 1/5 des maîtrises, Perception, Vitesse)",CAC,"nombre",r1(contact.precision));
       put("contact.force_charge","Force de charge à pleine course (puissance + charge, monture, charge aérienne)",CAC,"nombre",r1(contact.force_charge));
       put("contact.bonus_charge","Bonus de charge de l'arme de sa meilleure charge (1 ou 2)",CAC,"nombre",contact.bonus_charge);

@@ -1,4 +1,8 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
+>
+> Le 2026-12-24 : sur le jet du coup (naturel 96 à 100, puis test de Chance) ; l'attaquant encaisse le minimum de son
+> coup après sa propre résistance au type, la cible rien :
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Échec critique de blessure CAC V1
 

@@ -118,6 +118,8 @@
       .filter(r => r.genere_a_la_creation === true && r.famille === CORE_STAT_FAMILY && r.type_de_valeur === "Numérique")
       .sort((a,b) => (a.ordre ?? 999) - (b.ordre ?? 999));
 
+    const PHYSICAL_GROUP = "Résistance physique";
+    const PHYSICAL_RESISTANCES = ["Résistance au tranchant", "Résistance au perforant", "Résistance au contondant"];
     const resistances = characteristicRows
       .filter(r => r.genere_a_la_creation === true && r.famille === RESISTANCE_FAMILY && r.type_de_valeur === "Numérique")
       .sort((a,b) => (a.ordre ?? 999) - (b.ordre ?? 999));
@@ -350,8 +352,12 @@
         trace.characteristics[row.nom] = {base: value, baseFormula: "20 + 3D20", contributions: [], final: value};
       }
       const resistanceValues = {};
+      // Les trois résistances physiques (Idan, 2026-12-24 : elles remplacent la Résistance physique) partent d'un seul jet.
+      let physicalRoll = null;
       for (const row of resistances) {
-        const value = roll(6);
+        const physical = PHYSICAL_RESISTANCES.includes(row.nom);
+        const value = physical && physicalRoll !== null ? physicalRoll : roll(6);
+        if (physical) physicalRoll = value;
         resistanceValues[row.nom] = value;
         trace.resistances[row.nom] = {base: value, baseFormula: "1D6", contributions: [], final: value};
       }
@@ -363,14 +369,18 @@
         if (!["Caractéristique", "Résistance"].includes(row.type)) continue;
         const bucket = row.type === "Caractéristique" ? character.stats : character.resistances;
         const traceBucket = row.type === "Caractéristique" ? trace.characteristics : trace.resistances;
-        if (!(row.cible in bucket)) continue;
+        // « Résistance physique » : le groupe des trois résistances physiques, un seul tirage pour les trois.
+        const targets = row.cible === PHYSICAL_GROUP ? PHYSICAL_RESISTANCES : [row.cible];
+        if (!targets.every(name => name in bucket)) continue;
         const contributions = matrixContributions(row.cible, identity).map(rollContribution);
         if (!contributions.length) continue;
-        bucket[row.cible] += sum(contributions.map(x => x.delta));
-        const minimum = Number(charByName.get(row.cible)?.minimum);
-        if (Number.isFinite(minimum)) bucket[row.cible] = Math.max(minimum, bucket[row.cible]);
-        traceBucket[row.cible].contributions.push(...contributions);
-        traceBucket[row.cible].final = bucket[row.cible];
+        for (const name of targets) {
+          bucket[name] += sum(contributions.map(x => x.delta));
+          const minimum = Number(charByName.get(name)?.minimum);
+          if (Number.isFinite(minimum)) bucket[name] = Math.max(minimum, bucket[name]);
+          traceBucket[name].contributions.push(...contributions);
+          traceBucket[name].final = bucket[name];
+        }
       }
       for (const [name, t] of Object.entries(trace.characteristics)) t.final = character.stats[name];
       for (const [name, t] of Object.entries(trace.resistances)) t.final = character.resistances[name];
@@ -1477,9 +1487,12 @@
       };
     }
     function calcReputation(character) {
+      // Les trois résistances physiques comptent pour une seule (leur moyenne), comme l'ancienne Résistance physique.
+      const physical = PHYSICAL_RESISTANCES.map(name => character.resistances[name]).filter(Number.isFinite);
       const pool = [
         ...fundamentalStats.map(r => character.stats[r.nom]),
-        ...resistances.map(r => character.resistances[r.nom])
+        ...resistances.filter(r => !PHYSICAL_RESISTANCES.includes(r.nom)).map(r => character.resistances[r.nom]),
+        ...(physical.length ? [sum(physical) / physical.length] : [])
       ].filter(Number.isFinite);
 
       const martialTop = numericSkillValues(character.skills.martial).sort((a,b)=>b-a).slice(0,3);
@@ -1897,7 +1910,8 @@
       const skillCoverage = skillRows.map(skill => ({name: skill.nom, ...classifySkill(skill)}));
       const matrixCoverage = matrixRows.map(row => {
         if (["Caractéristique","Résistance"].includes(row.type)) {
-          return {target: row.cible, type: row.type, status: charByName.has(row.cible) ? "active" : "missing-target"};
+          const known = charByName.has(row.cible) || (row.cible === PHYSICAL_GROUP && PHYSICAL_RESISTANCES.every(n => charByName.has(n)));
+          return {target: row.cible, type: row.type, status: known ? "active" : "missing-target"};
         }
         if (row.type === "Compétence") {
           const skill = skillByName.get(row.cible);

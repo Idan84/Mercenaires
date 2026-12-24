@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "mounts",
-  "description": "Montures (Idan, 2026-11-07 ; doc 04, « Combat à cheval » ; doc 11 §8). Une fiche fixe par monture : le destrier, la licorne (plus rapide, plus endurante, une corne, un peu moins courageuse, intelligente, une grande volonté et de fortes résistances élémentaires) et le pégase (Idan, 2026-11-09 : « Il vole, va vite comme une licorne mais frappe comme un cheval » ; « un peu plus fort physiquement que le Destrier et un peu plus résistant » : Force 100, Constitution 80, résistances + 2 ; Intelligence 80, Volonté 70 ; la charge aérienne). Au Chenil (Idan, 2026-11-09) : le cerbère (« il mange 3 loups au Petit déjeuner » : trois morsures, loyal mauvais, un peu moins rapide qu'un destrier, 35 PO ; tout le monde le monte sauf l'ogre) et le molosse de guerre (« assez faible », 5 PO, personne ne le monte, une demi-place). À la Serre (Idan, 2026-11-09) : les papillons, qui volent ; le télépathe (« le drone de repérage » : Discrétion 300, il n'attaque pas, personne ne le monte), le vénéneux (Discrétion 150, sa piqûre ne fait pas de dégâts mais empoisonne comme une sarbacane) et le géant (« la taille d'un loup » : une monture de déplacement pour les petits, Discrétion 100, il ne frappe pas ; charge aérienne avec un cavalier). attaque null : il n'attaque pas. Valeur = 300 × entretien (economy.mount_value_per_upkeep). gabarit : sa taille sur l'échelle des places du dortoir (peoples.json, places_dortoir : 0,5, 1, 2…) ; on ne monte qu'une bête plus grande que soi (un humain, 1, monte un destrier, 2 ; un ogre, 2, ne peut pas). taille : ses cases au combat (longue = 2). PV = 3 × (Constitution + 0,2 × Endurance + 0,1 × Volonté), comme nos mercenaires. Monté, le cheval prête son déplacement ; le Courage et la Volonté du couple se partagent selon la compétence du cavalier (Compagnon animal + espece). Sans cavalier, il se bat avec son arme naturelle et fuit comme tout combattant. Résistances, Chance et maîtrise de l'arme naturelle : celles d'un humain moyen (P50). Une fiche complète, comme un mercenaire (Idan, 2026-11-07 : « la monture doit avoir une fiche complète comme les mercenaires. Les ennemis également » ; valeurs validées : « Parfait ») : Charisme, Puissance magique, Réserve de mana, Discrétion 10 (la Discrétion d'un couple est la plus basse des deux), Intimidation, physiologie ; artisanat, camp et compétences animales à 0. Ses sorts, comme un mercenaire (Idan, 2026-11-07 : « Reprend le sort qui existe déjà. On lui donne juste des points de mana et des niveaux de compétences de magie ») : la licorne, Création de double (Illusion 50, Réserve de mana 40).",
+  "description": "Montures (Idan, 2026-11-07 ; doc 04, « Combat à cheval » ; doc 11 §8). Une fiche fixe par monture : le destrier, la licorne (plus rapide, plus endurante, une corne, un peu moins courageuse, intelligente, une grande volonté et de fortes résistances élémentaires) et le pégase (Idan, 2026-11-09 : « Il vole, va vite comme une licorne mais frappe comme un cheval » ; « un peu plus fort physiquement que le Destrier et un peu plus résistant » : Force 100, Constitution 80, résistances + 2 ; Intelligence 80, Volonté 70 ; la charge aérienne). Au Chenil (Idan, 2026-11-09) : le cerbère (« il mange 3 loups au Petit déjeuner » : trois morsures, loyal mauvais, un peu moins rapide qu'un destrier, 35 PO ; tout le monde le monte sauf l'ogre) et le molosse de guerre (« assez faible », 5 PO, personne ne le monte, une demi-place). À la Serre (Idan, 2026-11-09) : les papillons, qui volent ; le télépathe (« le drone de repérage » : Discrétion 300, il n'attaque pas, personne ne le monte), le vénéneux (Discrétion 150, sa piqûre ne fait pas de dégâts mais empoisonne comme une sarbacane) et le géant (« la taille d'un loup » : une monture de déplacement pour les petits, Discrétion 100, il ne frappe pas ; charge aérienne avec un cavalier). attaque null : il n'attaque pas. Valeur = 300 × entretien (economy.mount_value_per_upkeep). gabarit : sa taille sur l'échelle des places du dortoir (peoples.json, places_dortoir : 0,5, 1, 2…) ; on ne monte qu'une bête plus grande que soi (un humain, 1, monte un destrier, 2 ; un ogre, 2, ne peut pas). taille : ses cases au combat (longue = 2). PV = 3 × (Constitution + 0,2 × Endurance + 0,1 × Volonté), comme nos mercenaires. Monté, le cheval prête son déplacement ; le Courage et la Volonté du couple se partagent selon la compétence du cavalier (Compagnon animal + espece). Sans cavalier, il se bat avec son arme naturelle et fuit comme tout combattant. Résistances, Chance et maîtrise de l'arme naturelle : celles d'un humain moyen (P50). Une fiche complète, comme un mercenaire (Idan, 2026-11-07 : « la monture doit avoir une fiche complète comme les mercenaires. Les ennemis également » ; valeurs validées : « Parfait ») : Charisme, Puissance magique, Réserve de mana, Discrétion 10 (la Discrétion d'un couple est la plus basse des deux), Intimidation, physiologie ; artisanat, camp et compétences animales à 0. Ses sorts, comme un mercenaire (Idan, 2026-11-07 : « Reprend le sort qui existe déjà. On lui donne juste des points de mana et des niveaux de compétences de magie ») : la licorne, Création de double (Illusion 50, Réserve de mana 40). Les trois résistances physiques détaillées (Idan, 2026-12-24 : « On les détaille comme les mercenaires ») : la moyenne reste l'ancienne Résistance physique ; le sanglier de combat et le mammouth (cuir épais, fourrure) mieux contre les lames, moins contre l'épieu et la lance ; le tricératops (cuir écailleux) +2 au tranchant et au perforant, −4 au contondant, pour rester la forteresse (la meilleure résistance des montures dans les trois) ; les autres, la même valeur dans les trois.",
   "columns": [
     {
       "source": "Nom",
@@ -121,7 +121,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 5,
+        "Résistance au tranchant": 5,
+        "Résistance au perforant": 5,
+        "Résistance au contondant": 5,
         "Résistance au feu": 4,
         "Résistance au froid": 4,
         "Résistance à la foudre": 4,
@@ -178,7 +180,9 @@
         "Puissance magique": 50
       },
       "resistances": {
-        "Résistance physique": 5,
+        "Résistance au tranchant": 5,
+        "Résistance au perforant": 5,
+        "Résistance au contondant": 5,
         "Résistance au feu": 50,
         "Résistance au froid": 50,
         "Résistance à la foudre": 50,
@@ -242,7 +246,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 7,
+        "Résistance au tranchant": 7,
+        "Résistance au perforant": 7,
+        "Résistance au contondant": 7,
         "Résistance au feu": 6,
         "Résistance au froid": 6,
         "Résistance à la foudre": 6,
@@ -300,7 +306,9 @@
         "Réserve de mana": 52
       },
       "resistances": {
-        "Résistance physique": 5,
+        "Résistance au tranchant": 5,
+        "Résistance au perforant": 5,
+        "Résistance au contondant": 5,
         "Résistance au feu": 4,
         "Résistance au froid": 4,
         "Résistance à la foudre": 4,
@@ -361,7 +369,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 2,
+        "Résistance au tranchant": 2,
+        "Résistance au perforant": 2,
+        "Résistance au contondant": 2,
         "Résistance au feu": 2,
         "Résistance au froid": 1,
         "Résistance à la foudre": 2,
@@ -419,7 +429,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 8,
+        "Résistance au tranchant": 8,
+        "Résistance au perforant": 8,
+        "Résistance au contondant": 8,
         "Résistance au feu": 6,
         "Résistance au froid": 6,
         "Résistance à la foudre": 6,
@@ -487,7 +499,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 0,
+        "Résistance au tranchant": 0,
+        "Résistance au perforant": 0,
+        "Résistance au contondant": 0,
         "Résistance au feu": 2,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -539,7 +553,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 0,
+        "Résistance au tranchant": 0,
+        "Résistance au perforant": 0,
+        "Résistance au contondant": 0,
         "Résistance au feu": 2,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -600,7 +616,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 2,
+        "Résistance au tranchant": 2,
+        "Résistance au perforant": 2,
+        "Résistance au contondant": 2,
         "Résistance au feu": 2,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -644,7 +662,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 6,
+        "Résistance au tranchant": 10,
+        "Résistance au perforant": 2,
+        "Résistance au contondant": 6,
         "Résistance au feu": 3,
         "Résistance au froid": 4,
         "Résistance à la foudre": 3,
@@ -703,7 +723,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 8,
+        "Résistance au tranchant": 13,
+        "Résistance au perforant": 3,
+        "Résistance au contondant": 8,
         "Résistance au feu": 1,
         "Résistance au froid": 9,
         "Résistance à la foudre": 3,
@@ -762,7 +784,9 @@
         "Réserve de mana": 0
       },
       "resistances": {
-        "Résistance physique": 14,
+        "Résistance au tranchant": 16,
+        "Résistance au perforant": 16,
+        "Résistance au contondant": 10,
         "Résistance au feu": 5,
         "Résistance au froid": 2,
         "Résistance à la foudre": 4,

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "summon-archetypes",
-  "description": "Créatures invoquées en combat (doc 12 ; Idan, 2026-10-28) : un archétype fixe par créature, joué par le joueur. caracteristiques, resistances, pv et competences_martiales comme enemy-archetypes.json ; attaque = l'arme naturelle (dés de dégâts, type, puissance) ; mort_vivant : Restitution et morts-vivants ; immunite_physique : aucun dégât d'arme ni de sort physique.",
+  "description": "Créatures invoquées en combat (doc 12 ; Idan, 2026-10-28) : un archétype fixe par créature, joué par le joueur. caracteristiques, resistances, pv et competences_martiales comme enemy-archetypes.json ; attaque = l'arme naturelle (dés de dégâts, type, puissance) ; mort_vivant : Restitution et morts-vivants. Les trois résistances physiques détaillées (Idan, 2026-12-24 : « On les détaille comme les mercenaires » ; « tu peux faire une passe logique... Genre les crocodiles, meilleurs en tranchant et perforant, moins fort en contondant ») : la moyenne reste l'ancienne Résistance physique ; le crocodile +10 au tranchant et au perforant, −20 au contondant ; l'ours et le sanglier (fourrure, cuir épais) mieux contre les lames, moins contre les pointes ; l'araignée géante (chitine) +10 au tranchant, −10 au contondant ; le squelette comme les squelettes ennemis (+50 au tranchant, −50 au contondant) ; le spectre 100 dans les trois, immunisé aux armes et aux sorts physiques.",
   "columns": [
     {
       "source": "Nom",
@@ -22,10 +22,6 @@
     {
       "source": "Mort-vivant",
       "key": "mort_vivant"
-    },
-    {
-      "source": "Immunisé aux dégâts physiques",
-      "key": "immunite_physique"
     },
     {
       "source": "Caractéristiques",
@@ -58,7 +54,6 @@
       "code": "specter",
       "ecole": "Nécromancie",
       "mort_vivant": true,
-      "immunite_physique": true,
       "caracteristiques": {
         "Force": 39,
         "Constitution": 45,
@@ -76,7 +71,9 @@
         "Réserve de mana": 43
       },
       "resistances": {
-        "Résistance physique": 1,
+        "Résistance au tranchant": 100,
+        "Résistance au perforant": 100,
+        "Résistance au contondant": 100,
         "Résistance au feu": 1,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -102,7 +99,6 @@
       "code": "raven",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 15,
         "Constitution": 45,
@@ -120,7 +116,9 @@
         "Réserve de mana": 43
       },
       "resistances": {
-        "Résistance physique": 1,
+        "Résistance au tranchant": 1,
+        "Résistance au perforant": 1,
+        "Résistance au contondant": 1,
         "Résistance au feu": 1,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -145,7 +143,6 @@
       "code": "wolf",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 35,
         "Constitution": 45,
@@ -163,7 +160,9 @@
         "Réserve de mana": 43
       },
       "resistances": {
-        "Résistance physique": 1,
+        "Résistance au tranchant": 1,
+        "Résistance au perforant": 1,
+        "Résistance au contondant": 1,
         "Résistance au feu": 1,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -188,7 +187,6 @@
       "code": "bear",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 85,
         "Constitution": 85,
@@ -206,7 +204,9 @@
         "Réserve de mana": 43
       },
       "resistances": {
-        "Résistance physique": 20,
+        "Résistance au tranchant": 25,
+        "Résistance au perforant": 15,
+        "Résistance au contondant": 20,
         "Résistance au feu": 1,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -223,7 +223,7 @@
         "degats_pv_base": "1D8",
         "puissance_tranchante": 45
       },
-      "description": "Lent, résistant et fort (Idan, 2026-10-28) : 3 cases, 250 PV, Griffes ≈ 77, Résistance physique 20."
+      "description": "Lent, résistant et fort (Idan, 2026-10-28) : 3 cases, 250 PV, Griffes ≈ 77, résistances physiques 25 au tranchant, 15 au perforant, 20 au contondant (fourrure et graisse ; 2026-12-24)."
     },
     {
       "nom": "Crocodile",
@@ -231,7 +231,6 @@
       "code": "crocodile",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 70,
         "Constitution": 45,
@@ -249,7 +248,9 @@
         "Réserve de mana": 43
       },
       "resistances": {
-        "Résistance physique": 25,
+        "Résistance au tranchant": 35,
+        "Résistance au perforant": 35,
+        "Résistance au contondant": 5,
         "Résistance au feu": 1,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -266,7 +267,7 @@
         "degats_pv_base": "2D8",
         "puissance_perforante": 60
       },
-      "description": "Très lent, très discret, très gros dégâts (Idan, 2026-10-28) : 2 cases, 200 PV, Mâchoires ≈ 126, Discrétion 90, Résistance physique 25."
+      "description": "Très lent, très discret, très gros dégâts (Idan, 2026-10-28) : 2 cases, 200 PV, Mâchoires ≈ 126, Discrétion 90, résistances physiques 35 au tranchant et au perforant, 5 au contondant (Idan, 2026-12-24 : « meilleurs en tranchant et perforant, moins fort en contondant »)."
     },
     {
       "nom": "Squelette",
@@ -274,7 +275,6 @@
       "code": "skeleton",
       "ecole": "Nécromancie",
       "mort_vivant": true,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 35,
         "Constitution": 40,
@@ -292,7 +292,9 @@
         "Réserve de mana": 20
       },
       "resistances": {
-        "Résistance physique": 1,
+        "Résistance au tranchant": 51,
+        "Résistance au perforant": 1,
+        "Résistance au contondant": -49,
         "Résistance au feu": 1,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -317,7 +319,6 @@
       "code": "boar",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 55,
         "Constitution": 45,
@@ -335,7 +336,9 @@
         "Réserve de mana": 20
       },
       "resistances": {
-        "Résistance physique": 1,
+        "Résistance au tranchant": 5,
+        "Résistance au perforant": -3,
+        "Résistance au contondant": 1,
         "Résistance au feu": 1,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,
@@ -361,7 +364,6 @@
       "code": "giant_spider",
       "ecole": "Invocation",
       "mort_vivant": false,
-      "immunite_physique": false,
       "caracteristiques": {
         "Force": 45,
         "Constitution": 55,
@@ -379,7 +381,9 @@
         "Réserve de mana": 20
       },
       "resistances": {
-        "Résistance physique": 1,
+        "Résistance au tranchant": 11,
+        "Résistance au perforant": 1,
+        "Résistance au contondant": -9,
         "Résistance au feu": 1,
         "Résistance au froid": 2,
         "Résistance à la foudre": 2,

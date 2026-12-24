@@ -30,8 +30,9 @@ assert.deepEqual([trike.nom, trike.espece, trike.gabarit, trike.taille, trike.lo
   trike.alignement, trike.rang_echange, trike.titre, trike.capturable, trike.caracteristiques.Courage],
   ["Tricératops", "Bêtes à cornes", 4, "grande", "trainer_wallow", 2, 70, "Neutre", 4, "à dos de tricératops", true, 40]);
 assert.ok(trike.gabarit > mammoth.gabarit, "plus gros que le mammouth");
-const phys = s => s.resistances["Résistance physique"];
-assert.ok(reference.mounts.rows.every(s => s === trike || phys(s) < phys(trike)), "une forteresse : la meilleure résistance physique");
+// Les trois résistances physiques (Idan, 2026-12-24) : la meilleure des montures dans chacune.
+for (const type of ["Résistance au tranchant", "Résistance au perforant", "Résistance au contondant"])
+  assert.ok(reference.mounts.rows.every(s => s === trike || s.resistances[type] < trike.resistances[type]), "une forteresse : " + type);
 assert.ok(trike.caracteristiques.Courage > mammoth.caracteristiques.Courage, "moins peureux que le mammouth");
 assert.ok(trike.competences_martiales["Armes naturelles"] > mammoth.competences_martiales["Armes naturelles"]);
 assert.deepEqual([trike.attaque.nom, trike.attaque.degats_pv_base, trike.attaque.bonus_charge], ["Cornes", "1D12", 2]);

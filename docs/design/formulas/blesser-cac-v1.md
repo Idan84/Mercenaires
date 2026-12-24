@@ -1,4 +1,7 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
+>
+> Remplacée le 2026-12-24 (Idan : plus d'étape Blesser ni de pénétration d'armure) par
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Blesser CAC V1
 
@@ -8,7 +11,7 @@ Expression: two_handed_bonus = active_two_handed ? attacker.two_handed_mastery :
 Maximum: 90
 Minimum: 10
 Notes: Même courbe bornée que le toucher. Si l'arme active est réellement maniée à deux mains (Prise=2 mains ou Au choix avec main secondaire vide), Combat à deux mains est ajouté aux maîtrises avant le coefficient 0,2. L'armure intervient dans selected_damage_matchup sauf critique positif au toucher.
-Statut: Validée
+Statut: Remplacée (2026-12-24)
 Type attaque: CAC
 Version: V1
 Étape: Blesser

@@ -1,4 +1,8 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
+>
+> Le 2026-12-24 : plus d'étape Blesser ; ce critique se joue sur le jet du coup, sans plafond, et les dégâts maximum
+> passent la résistance de la cible au type :
+> [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
 # Critique de blessure positif CAC V1
 

@@ -1229,7 +1229,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   const copie=JSON.parse(read("data/reference/character-sheet-copy.json")),skills=JSON.parse(read("data/reference/skills.json"));
   const enfants=p=>skills.rows.filter(r=>r.parent===p).map(r=>r.nom);
   const lignes=V.ficheListeLignes(copie.competences.liste,copie.stats_layout,copie.skills_layout,enfants);
-  assert.deepEqual(lignes.map(l=>l.cle),["attaque","defense","vitesse","moral","magie","resistance","protection","styles","lames-longues",
+  assert.deepEqual(lignes.map(l=>l.cle),["attaque","defense","vitesse","moral","magie","resistance","styles","lames-longues",
     "lames-courtes","armes-d-hast","armes-articulees","haches","armes-contondantes","boucliers","armes-de-tir","armes-a-feu","discretion"]);
   const L=cle=>lignes.find(l=>l.cle===cle);
   assert.deepEqual(L("vitesse").noms,["Vitesse","Initiative","Mouvement"]);
@@ -1516,8 +1516,18 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.equal((tenue.match(/data-eq-case=/g)||[]).length,23);
   assert.match(tenue,/data-eq-echange/);
   assert.match(peindre("e-bilan",{equipement:vue}),/Massue/);
-  assert.deepEqual(vue.bilan.lignes_sets.map(l=>l.nom),["Précision","Puissance","Dégâts","Pénétration","Portée"]);
-  assert.deepEqual(vue.bilan.protection.map(l=>l.nom),["Tranchant","Perforant","Contondant","Corrosif"]);
+  // Plus de Puissance ni de Pénétration d'armure (Idan, 2026-12-24 : on touche, puis on fait des dégâts) ; une ligne
+  // Critique ; la protection de l'armure rejoint les résistances (« On fusionne »).
+  assert.deepEqual(vue.bilan.lignes_sets.map(l=>l.nom),["Précision","Critique","Dégâts","Portée"]);
+  assert.equal(vue.bilan.protection,undefined);
+  assert.deepEqual(vue.bilan.resistances.slice(0,3).map(l=>l.nom),["Tranchant","Perforant","Contondant"]);
+  assert.doesNotMatch(peindre("e-bilan",{equipement:vue}),/class="protection"/);
+  // Le critique qui change selon le type : le meilleur type devant, en italique, et chaque type au survol.
+  const crit=V.ficheBilan({sets:[{set:1,nom:"Épée",precision:80,critique:9.5,critiques:[{type:"tranchant",chance:5.4},{type:"perforant",chance:9.5}],
+    degats:[2,8],types:["tranchant","perforant"],portee:[1,1]}]},mots,{precision:"Précision",critique:"Critique",degats:"Dégâts",portee:"Portée"});
+  assert.deepEqual(crit.lignes_sets[1].valeurs[0],{texte:"9,5 %",petit:"",type:"perforant",survol:"Tranchant : 5,4 %\nPerforant : 9,5 %"});
+  assert.match(peindre("e-bilan",{equipement:{bilan:crit}}),/class="pen" tabindex="0"><i class="pen-type">perforant<\/i> 9,5 %<span class="e-autres">/);
+  assert.ok(vue.bilan.resistances.some(l=>l.nom==="Acide"));
   assert.deepEqual(vue.bilan.handicap.map(l=>l.nom),["Vitesse","Esquive","Discrétion","Initiative","Magie"]);
   // L'Intendance : ni monture ni manuel ; les filtres présents ; tri par tier.
   const T=()=>plain(ctx.ficheEquipement(m).tiroir);
@@ -1537,7 +1547,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   require("node:vm").runInContext("FICHE.equip.type='armor'",ctx);
   assert.equal(T().compte,4);
   assert.ok(T().caracs.some(c=>c.nom==="Tranchant"));
-  require("node:vm").runInContext("FICHE.equip.carac='Corrosif'",ctx);
+  require("node:vm").runInContext("FICHE.equip.carac='Acide'",ctx);
   assert.ok(T().objets.length>0&&T().objets.length<=4);
   require("node:vm").runInContext("FICHE.equip.carac=''",ctx);
   // Choisir : l'objet face à ce qu'il porte ; épingler trois armures ; une arme recommence la comparaison.
@@ -1545,14 +1555,16 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   require("node:vm").runInContext(`FICHE.equip.choisi=${JSON.stringify(ids[0])}`,ctx);
   const imp=T().impact;
   assert.equal(imp.porte.id,"cuir");
-  assert.ok(imp.groupes.some(x=>x.nom==="Protection")&&imp.groupes.some(x=>x.nom==="Handicap"));
+  // La protection de l'armure est dans les Résistances (Idan, 2026-12-24 : « On fusionne »).
+  assert.ok(imp.groupes.some(x=>x.nom==="Résistances")&&imp.groupes.some(x=>x.nom==="Handicap"));
   for(const id of ids.slice(0,4)) ctx.ficheEquipEpingler(m,id);
   let t=T();
   assert.equal(t.epingles,3,"trois au plus");
   assert.deepEqual(t.comp.pages.flatMap(p=>p.groupes.flatMap(g=>g.lignes)),t.comp.groupes.flatMap(g=>g.lignes));
   const comparatif=peindre("e-tiroir",{equipement:{tiroir:t}});
   assert.match(comparatif,/Armure de plates|Gambison/);
-  assert.match(comparatif,/Protection/);
+  assert.match(comparatif,/Résistances/);
+  assert.doesNotMatch(comparatif,/>Protection</,"la protection de l'armure est dans les Résistances");
   assert.doesNotMatch(comparatif,/undefined|NaN|Tri : tier/);
   assert.deepEqual([t.comp.tete.length,t.comp.vides.length,t.comp.porte.id],[3,0,"cuir"]);
   assert.ok(t.comp.groupes.flatMap(x=>x.lignes).every(l=>l.valeurs.length===3));
@@ -1675,9 +1687,11 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.deepEqual([d.espece,d.famille,d.statut,d.alignement,d.entretien,d.logement,d.apprivoiser,d.trop_grand,d.renommable],
     ["Destrier","Équidés","Équipée","Neutre","10 PO par jour","Écuries","","",true]);
   assert.equal(d.portrait,"assets/montures/destrier/destrier-1-portrait.webp");
-  assert.deepEqual(d.attaque,{nom:"Sabots",degats:"10 à 80 PV",penetration:"Contondant 50"});
+  assert.deepEqual(d.attaque,{nom:"Sabots",degats:"10 à 80 PV",penetration:"Contondant"},"le type de son coup, sans pénétration");
   assert.deepEqual(d.caracs.map(c=>c.nom).slice(0,6),["Force","Constitution","Dextérité","Vitesse","Endurance","Esquive"]);
-  assert.deepEqual(d.resistances.map(r=>r.nom),["Physique","Feu","Froid","Foudre","Poison"]);
+  // Les trois résistances physiques détaillées, comme un mercenaire (Idan, 2026-12-24 : « On les détaille comme les
+  // mercenaires »).
+  assert.deepEqual(d.resistances.map(r=>r.nom),["Tranchant","Perforant","Contondant","Feu","Froid","Foudre","Poison"]);
   assert.deepEqual(d.competences.map(c=>c.nom),["Armes naturelles","Sabots","Discrétion","Intimidation"]);
   // La licorne : sa chance d'un jour, son sort ; le loup au repos ; le pégase vole ; le tricératops : trop grand ? non, compagnon.
   require("node:vm").runInContext("FICHE.choix.monture='mo-licorne'",ctx);
@@ -1707,7 +1721,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.match(liste,/data-avatar src="assets(&#x2F;|\/)montures(&#x2F;|\/)destrier(&#x2F;|\/)destrier-1-carre\.webp"/);
   assert.match(liste,/data-mo-choisir="mo-licorne">\s*<span class="av"><svg data-k="mount"><\/svg><\/span>/);
   assert.match(detail,/data-mo-renommer="mo-destrier" aria-label="Renommer"/);
-  assert.match(detail,/aria-label="Pénétration" data-mesure>Contondant 50/);
+  assert.match(detail,/aria-label="[^"]+" data-mesure>Contondant</,"le type de son coup");
   assert.match(detail,/data-vue="stats"/);
   assert.equal(v.filtrable&&v.pages,true);
   assert.deepEqual(v.filtres.map(x=>[x.nom,x.n]),[["Bêtes à cornes",1],["Canidés",1],["Équidés",3]]);

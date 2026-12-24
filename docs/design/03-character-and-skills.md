@@ -271,7 +271,8 @@ valeurs précises et comparées. Par exemple Lames longues, on clique et la roue
 apparaît ») : à gauche, la liste ; un clic sur une ligne ouvre sa roue à droite, comme dans l'onglet Camp.
 
 - **Les groupes de caractéristiques en tête** (« les groupes de caractéristiques doivent être en haut de la liste ») :
-  Attaque (Force, Dextérité, Perception, Chance) ; Défense (PV, Constitution, Endurance, Esquive, Résistance physique) ;
+  Attaque (Force, Dextérité, Perception, Chance) ; Défense (PV, Constitution, Endurance, Esquive ; la Résistance
+  physique est devenue trois résistances, dans Résistances, le 2026-12-24) ;
   Vitesse (Vitesse, Initiative, **Mouvement**, les cases parcourues par tour, pour une roue à trois axes) ; Moral
   (Courage, Volonté, Charisme, Intimidation) ; Magie (Puissance magique, Réserve de mana, Intelligence, comme dans
   l'onglet Magie) ; Résistances (Feu, Froid, Foudre, Poison : pas la Régénération, que seul le sang de troll donne) ;

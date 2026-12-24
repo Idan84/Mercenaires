@@ -7,24 +7,42 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid){
+  // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
+  // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
-    {name:"tranchant",weapon:"puissance_tranchante_base",armor:"resistance_tranchant"},
-    {name:"perforant",weapon:"puissance_perforante_base",armor:"resistance_perforant"},
-    {name:"contondant",weapon:"puissance_contondante_base",armor:"resistance_contondant"}
+    {name:"tranchant",weapon:"puissance_tranchante_base",armor:"resistance_tranchant",resistance:"Résistance au tranchant"},
+    {name:"perforant",weapon:"puissance_perforante_base",armor:"resistance_perforant",resistance:"Résistance au perforant"},
+    {name:"contondant",weapon:"puissance_contondante_base",armor:"resistance_contondant",resistance:"Résistance au contondant"}
   ];
+  // « Résistance physique » reste le nom du groupe des trois : ce qui la donne (cape, Peau de pierre, salle d'entraînement)
+  // les monte toutes les trois, et c'est la valeur des trois pour une créature qui n'en précise pas une seule.
+  const PHYSICAL_GROUP="Résistance physique";
+  const PHYSICAL_RESISTANCES=PHYSICAL_TYPES.map(t=>t.resistance);
+  // Une source qui sert target sert-elle stat ?
+  const servesStat=(target,stat)=>target===stat||(target===PHYSICAL_GROUP&&PHYSICAL_RESISTANCES.includes(stat));
   // Dégâts élémentaires (doc 12, Idan 2026-10-25) : la résistance du personnage et la valeur de l'armure portée.
   const ELEMENTS={
     feu:{resistance:"Résistance au feu",armor:"resistance_brulant"},
     froid:{resistance:"Résistance au froid",armor:"resistance_glacant"},
     foudre:{resistance:"Résistance à la foudre",armor:"resistance_foudroyant"},
     // Poison (Crachat de venin ; Idan, 2026-10-27) : seule la Résistance au poison protège, l'armure ne compte pas.
-    poison:{resistance:"Résistance au poison",armor:null}
+    poison:{resistance:"Résistance au poison",armor:null},
+    // Acide (Corrosif ; la gemme d'Acide, Idan, 2026-12-24) : seule l'armure protège (sa valeur « corrosif »).
+    corrosif:{resistance:null,armor:"resistance_corrosif"}
   };
+  // Les types qu'une arme peut se voir ajouter (Idan, 2026-12-24 : « On passe à "ajoute un choix" ») : une gemme de Feu,
+  // de Glace, de Foudre ou d'Acide ajoute son élément aux choix de l'arme (item.addedDamageTypes).
+  const ADDED_DAMAGE_TYPES=["feu","froid","foudre","corrosif"];
+  // Les résistances magiques, où l'Endurance compte aussi (Idan, 2026-12-24) : ni le poison ni l'acide.
+  const MAGIC_ELEMENTS=["feu","froid","foudre"];
 
   function createCombatEngine(reference,options={}){
     const random=options.random||Math.random;
     // Altitude (doc 04 ; Idan, 2026-11-06) : options.heightOf(unit) = la hauteur de sa case (0 à 3), donnée par la carte.
     const heightOf=typeof options.heightOf==="function"?options.heightOf:null;
+    // L'essoufflement (Idan, 2026-12-24) : options.combatTurn(unit) = le tour du combat (1 au premier), donné par l'écran ;
+    // sans lui (la fiche, la préparation), personne ne s'essouffle.
+    const combatTurn=typeof options.combatTurn==="function"?options.combatTurn:null;
     // Grille carrée : options.gridMap() = la carte des cases et des arêtes (combat-grid.js, createMap), donnée par l'écran.
     const gridMapOf=typeof options.gridMap==="function"?options.gridMap:()=>null;
     const rows={};
@@ -81,9 +99,10 @@
     // La même unité, reposée : les PV max, et la fin de mission (jets de mort, de blessure, durée de fatigue).
     function rested(unit){ return unit?.fatigued?{...unit,fatigued:false}:unit; }
     function skillValue(unit,group,name){ return (Number(unit?.character?.skills?.[group]?.[name])||0)*fatigueFactor(unit); }
+    // Critiques (Idan, 2026-12-24 : « Ça me va très bien qu'un mec chanceux et bien équipé fasse plein de critiques ») :
+    // plus de plafond, seulement un minimum.
     const CRIT={
       min:constant("combat.melee.crit.min",1),
-      max:constant("combat.melee.crit.max",25),
       luckDivisor:constant("combat.melee.crit.luck_divisor",10),
       fumbleThreshold:constant("combat.melee.fumble.threshold",96)
     };
@@ -100,7 +119,21 @@
       rangedDivisor:constant("combat.ranged.chain.divisor",1.5)
     };
     // Approximation projectile V1 ; couloir de tir décidé par Idan le 2026-10-08.
-    const ELEMENTAL={min:constant("combat.elemental.protection_min",-50)};
+    // Résistances (Idan, 2026-12-24) : une valeur par type de dégâts retire d'abord fixedShare × sa valeur en PV, puis son %
+    // du reste ; à immunity ou plus, plus rien ; une valeur négative n'a pas de part fixe et ajoute des dégâts, jusqu'à min.
+    // L'Endurance ajoute Endurance / enduranceDivisor aux trois résistances physiques, et Endurance / magicEnduranceDivisor
+    // aux résistances magiques, feu, froid et foudre (Idan, 2026-12-24 : « On est endurant, on résiste aux petits coups de
+    // froid, ou à un coup de jus ! »).
+    const RESIST={
+      fixedShare:constant("combat.resistance.fixed_share",0.5),
+      enduranceDivisor:constant("combat.resistance.endurance_divisor",10),
+      magicEnduranceDivisor:constant("combat.resistance.magic_endurance_divisor",20),
+      immunity:constant("combat.resistance.immunity",100),
+      min:constant("combat.elemental.protection_min",-50),
+      backstabArmor:constant("combat.backstab.damage_type_resistance_multiplier",0.5)
+    };
+    const ELEMENTAL={min:RESIST.min};
+    const WINDED={holdDivisor:constant("combat.speed_fatigue.hold_divisor",10),lossPerTurn:constant("combat.speed_fatigue.loss_per_turn",5)};
     const STEALTH={
       offset:constant("combat.stealth.offset",40),
       gap:constant("combat.stealth.gap_factor",2),
@@ -118,7 +151,9 @@
       turns:constant("combat.poison.turns",3),
       constitutionShare:constant("combat.poison.resist_constitution_share",0.5),
       min:constant("combat.poison.resist_min",5),
-      max:constant("combat.poison.resist_max",95)
+      max:constant("combat.poison.resist_max",95),
+      // La sarbacane et les morsures venimeuses : ce poison par dé de l'arme, × qualité (Idan, 2026-12-24 : 10 × 1,5).
+      perDie:constant("combat.poison.blowgun_per_die",15)
     };
     // Décor (doc 04 ; Idan, 2026-11-06) : une case lente traversée par une charge ajoute fallPerSlowStep × (coût − 1) % de
     // chute. (La couverture est remplacée par l'Esquive du terrain : grille carrée, Idan, 2026-11-17.)
@@ -158,7 +193,7 @@
     };
     // Charge aérienne (doc 04 ; Idan, 2026-11-09 : « ils peuvent charger en passant au dessus des ennemis. 50% de contre
     // charge en moins et tous les jets ( toucher/ blessé/ dégâts)X1.2 » ; « 50% de toucher en moins ») : bonus, le facteur
-    // du chargeur (Toucher, Blesser, dégâts) ; counter, celui du Toucher d'une contre-charge contre elle.
+    // du chargeur (Toucher, dégâts) ; counter, celui du Toucher d'une contre-charge contre elle.
     const AERIAL={
       bonus:constant("combat.charge_aerienne.bonus",1.2),
       counter:constant("combat.charge_aerienne.contre_charge",0.5)
@@ -319,6 +354,7 @@
       const c=unit.character,f=fatigueFactor(unit);
       if(c.stats&&stat in c.stats) return (Number(c.stats[stat])||0)*f;
       if(c.resistances&&stat in c.resistances) return (Number(c.resistances[stat])||0)*f;
+      if(c.resistances&&PHYSICAL_RESISTANCES.includes(stat)&&PHYSICAL_GROUP in c.resistances) return (Number(c.resistances[PHYSICAL_GROUP])||0)*f;
       for(const group of ["martial","social","magic","animal"]) if(c.skills?.[group]&&stat in c.skills[group]) return (Number(c.skills[group][stat])||0)*f;
       return 0;
     }
@@ -327,8 +363,8 @@
       return STAT_GEAR.map(({slot,byName})=>{
         const item=itemBySlot(unit,slot),template=item?byName.get(item.name):null;
         if(!template) return null;
-        if(template.caracteristique!==stat){
-          if(template.malus_caracteristique===stat){
+        if(!servesStat(template.caracteristique,stat)){
+          if(servesStat(template.malus_caracteristique,stat)){
             const malus=Number(template["malus_t"+item.tier])||0;
             return malus?{item,slot,percent:-malus,bonus:-base*malus/100}:null;
           }
@@ -351,7 +387,7 @@
     function heldWeaponBonuses(unit,stat,base){
       return [activeWeaponItem(unit),activeOffhandItem(unit)].map(item=>{
         const weapon=weaponTemplate(item),value=weaponTierValue(weapon,"bonus",item);
-        return weapon?.bonus_caracteristique===stat&&value?{item,slot:"weapon",percent:value,bonus:base*value/100}:null;
+        return servesStat(weapon?.bonus_caracteristique,stat)&&value?{item,slot:"weapon",percent:value,bonus:base*value/100}:null;
       });
     }
     // Avec l'équipement, et les sorts en cours, posés et retirés par l'écran de combat : le malus du Gel
@@ -363,7 +399,7 @@
     function spellStatBonus(unit,stat){
       let total=0;
       for(const fx of Object.values(unit?.statBuffs||{})){
-        if(!(fx.stats||[]).includes(stat)) continue;
+        if(!(fx.stats||[]).some(x=>servesStat(x,stat))) continue;
         const value=Number(fx.value)||0;
         total+=fx.unit==="pourcentage"?baseValue(unit,stat)*value/100:value;
       }
@@ -371,7 +407,7 @@
     }
     function spellStatMalus(unit,stat){
       const fx=unit?.statMalus;
-      return fx&&(fx.stats||[]).includes(stat)?Number(fx.malus)||0:0;
+      return fx&&(fx.stats||[]).some(x=>servesStat(x,stat))?Number(fx.malus)||0:0;
     }
     // Arme naturelle d'une créature invoquée (summon-archetypes.json, attaque) : son gabarit voyage avec l'objet.
     function weaponTemplate(item){ return item?item.template||weaponByName.get(item.name)||null:null; }
@@ -421,8 +457,12 @@
       const weapon=weaponTemplate(activeWeaponItem(unit));
       return weapon?.attaque_caracteristique===stat?(Number(weapon.attaque_part)||0)*statWithGear(unit,weapon.attaque_source):0;
     }
+    // Malus de Dextérité des armures (Idan, 2026-12-24 : « je mettrai un malus de dextérité aux grosses armures » ; « on met
+    // le malus de dextérité partout ») : base-armors.json, malus_dexterite_base, suivant la qualité comme l'Esquive. Il
+    // compte au Toucher, aux enchaînements, aux critiques et au blocage du bouclier.
+    function armoredDexterity(unit){ return Math.max(0,statWithGear(unit,"Dextérité")-armorMobility(unit).dexterity); }
     function effectiveDexterity(unit){
-      const dexterity=statWithGear(unit,"Dextérité")+attackStatBonus(unit,"Dextérité");
+      const dexterity=armoredDexterity(unit)+attackStatBonus(unit,"Dextérité");
       if(!isDualWielding(unit)) return dexterity;
       const skill=clamp(skillValue(unit,"martial","Combat à deux armes"),0,100);
       return dexterity/(DUAL.dexterityBase-skill/100);
@@ -491,13 +531,14 @@
     // grosses armures » ; les mêmes points que l'Esquive, validés) : base-armors.json, malus_discretion_base.
     function armorMobility(unit){
       const item=armorItem(unit),armor=armorTemplate(item);
-      if(!armor) return {speed:0,dodge:0,stealth:0};
+      if(!armor) return {speed:0,dodge:0,stealth:0,dexterity:0};
       const q=quality(item);
       const malus=Number(q.multiplicateur_malus)||1;
       return {
         speed:(Number(armor.malus_vitesse_base)||0)*malus,
         dodge:(Number(armor.malus_esquive_base)||0)*malus,
-        stealth:(Number(armor.malus_discretion_base)||0)*malus
+        stealth:(Number(armor.malus_discretion_base)||0)*malus,
+        dexterity:(Number(armor.malus_dexterite_base)||0)*malus
       };
     }
     // La Discrétion portée : les objets (cape) moins l'armure.
@@ -526,8 +567,21 @@
       return template?Number(template["vitesse_t"+item.tier])||0:0;
     }
 
-    function effectiveSpeed(unit){
+    // Essoufflement (Idan, 2026-12-24 : « La vitesse devrait décroître à chaque tour en fonction de l'endurance du
+    // mercenaire » ; « la Vitesse tient Endurance / 10 tours, puis perd 5 % par tour » ; « Le plancher, c'est que le
+    // mercenaire puisse avancer d'une case minimum ») : le % de Vitesse perdu à ce tour, de 0 à 100. La Vitesse ne
+    // descend jamais sous 1, et le déplacement reste d'au moins une case (movementBase).
+    function speedFatigue(unit){
+      if(!combatTurn) return 0;
+      const turn=Number(combatTurn(unit))||1,hold=Math.floor(statWithGear(unit,"Endurance")/WINDED.holdDivisor);
+      return Math.min(100,Math.max(0,(turn-hold)*WINDED.lossPerTurn));
+    }
+    function freshSpeed(unit){
       return Math.max(1,(statWithGear(unit,"Vitesse")||1)-armorMobility(unit).speed-weaponSpeedPenalty(unit)-headgearSpeedPenalty(unit));
+    }
+    function effectiveSpeed(unit){
+      const fresh=freshSpeed(unit),loss=speedFatigue(unit);
+      return loss?Math.max(1,fresh*(1-loss/100)):fresh;
     }
 
     function effectiveDodge(unit){
@@ -614,11 +668,8 @@
       return base>=0?base*mult:base/mult;
     }
 
-    // Protection contre un élément (feu, froid, foudre ; doc 12, Idan 2026-10-25) : Résistance du personnage (équipement
-    // compris) + valeur de l'armure portée pour cet élément (« brûlant », « glaçant », « foudroyant » ; les plates font
-    // brûler davantage) + bonus de sort en cours (unit.elementalBonus, par exemple Armure de feu contre le froid).
-    // Les dégâts élémentaires sont multipliés par (1 − protection / 100), protection d'au moins −50, sans plafond
-    // (Idan, 2026-11-21) : à 100, plus rien ; au-delà, l'élément soigne de ce qui dépasse (elementalDamage, heal).
+    // La valeur de l'armure portée contre un élément (« brûlant », « glaçant », « foudroyant », « corrosif » ; les plates
+    // font brûler davantage), selon sa qualité.
     function armorElementalResistance(unit,element){
       const item=armorItem(unit),armor=armorTemplate(item),meta=ELEMENTS[element];
       if(!armor||!meta?.armor) return 0;
@@ -626,21 +677,46 @@
       const mult=Number(quality(item).multiplicateur_qualite)||1;
       return base>=0?base*mult:base/mult;
     }
-    function elementalProtection(unit,element){
-      const meta=ELEMENTS[element];
-      if(!meta) return {resistance:0,armor:0,bonus:0,total:0,applied:0};
-      const resistance=statWithGear(unit,meta.resistance),armor=armorElementalResistance(unit,element);
-      const bonus=Number(unit?.elementalBonus?.[element]?.bonus)||0,total=resistance+armor+bonus;
-      return {resistance,armor,bonus,total,applied:Math.max(total,ELEMENTAL.min)};
+    // Résistance à un type de dégâts (Idan, 2026-12-24 : « l'armure donne simplement des bonus de résistances physiques et
+    // élémentaires » ; « On traite la magie comme les 3 dégâts physiques ») : celle du corps (+ Endurance / 10 pour les
+    // trois types physiques) + l'armure portée + les bonus en cours (unit.elementalBonus, par exemple Armure de feu).
+    // armorFactor : la part de l'armure qui compte (critique au Toucher, le défaut de l'armure : 0 ; dans le dos : 0,5) ;
+    // un malus d'armure compte toujours en entier.
+    function bodyResistance(unit,type){
+      const physical=PHYSICAL_TYPES.find(t=>t.name===type);
+      if(physical) return statWithGear(unit,physical.resistance)+Math.floor(statWithGear(unit,"Endurance")/RESIST.enduranceDivisor);
+      const meta=ELEMENTS[type];
+      if(!meta?.resistance) return 0;
+      const endurance=MAGIC_ELEMENTS.includes(type)?Math.floor(statWithGear(unit,"Endurance")/RESIST.magicEnduranceDivisor):0;
+      return statWithGear(unit,meta.resistance)+endurance;
     }
-    function elementalDamage(unit,element,amount){
-      const protection=elementalProtection(unit,element);
+    function armorTypeResistance(unit,type){
+      return PHYSICAL_TYPES.some(t=>t.name===type)?effectiveArmorResistance(unit,type):armorElementalResistance(unit,type);
+    }
+    function typeResistance(unit,type,{armorFactor=1}={}){
+      const resistance=bodyResistance(unit,type),worn=armorTypeResistance(unit,type);
+      const armor=worn>0?worn*armorFactor:worn;
+      const bonus=Number(unit?.elementalBonus?.[type]?.bonus)||0,total=resistance+armor+bonus;
+      return {resistance,armor,bonus,total,applied:Math.max(total,RESIST.min)};
+    }
+    // Les dégâts qui passent une résistance : la part fixe (fixedShare × la valeur, si elle est positive), puis le %.
+    function resistedAmount(amount,applied){
+      if(applied>=RESIST.immunity) return {fixed:0,damage:0,immune:true};
+      const fixed=applied>0?applied*RESIST.fixedShare:0;
+      return {fixed,damage:Math.max(0,Math.ceil(Math.max(0,amount-fixed)*(1-applied/100)-1e-9))};
+    }
+    // L'ancien nom, gardé pour les sorts et les tags : la résistance à un élément.
+    function elementalProtection(unit,element,options={}){
+      if(!ELEMENTS[element]) return {resistance:0,armor:0,bonus:0,total:0,applied:0};
+      return typeResistance(unit,element,options);
+    }
+    // Des dégâts d'un type (élément ou type physique) sur une unité : sa résistance, puis la Prison de glace. À 100 % ou
+    // plus, immunisé (Idan, 2026-12-24 : l'absorption reviendra par une compétence) ; heal reste à 0.
+    function elementalDamage(unit,element,amount,options={}){
+      const protection=typeResistance(unit,element,options);
       if(element==="poison"&&poisonImmune(unit)) return {...protection,amount,damage:0,heal:0,immune:true};
-      const raw=amount*(1-protection.applied/100);
-      // Absorption (Idan, 2026-11-21 : « En feu, foudre, glace et poison, on peut absorber et se soigner ») : au-delà de
-      // 100 % de protection, l'élément soigne de ce qui dépasse (heal) au lieu de blesser.
-      if(raw<0) return {...protection,amount,damage:0,heal:Math.ceil(-raw-1e-9)};
-      return {...protection,amount,damage:iced(unit,Math.max(0,Math.ceil(raw-1e-9))),heal:0};
+      const passed=resistedAmount(amount,protection.applied);
+      return {...protection,amount,fixed:passed.fixed,damage:iced(unit,passed.damage),heal:0,...(passed.immune?{immune:true}:{})};
     }
     // Prison de glace (Eau ; Idan, 2026-10-31) : figé dans la glace, on ne subit que unit.frozen.factor des dégâts (0,5) :
     // coups d'armes, toucher spectral, dégâts physiques et élémentaires des sorts. Les dégâts « sans aucune résistance »
@@ -653,54 +729,31 @@
       if(damage>0&&unit?.asleep){ unit.asleep=null; unit.wokeUp=true; }
     }
 
-    // Dégâts physiques d'un sort (Télékinésie ; Idan, 2026-10-28 : « ça passe par l'armure », contondant) : l'étape
-    // Blesser d'une arme, la Puissance magique du lanceur tenant le rôle de la Force et 0,2 × la Maîtrise du sort celui des
-    // compétences d'arme ; la puissance du sort face à la résistance de l'armure au type ; puis la Résistance physique de la
-    // cible, avec sa variation D3, comme pour une arme. Ne touche pas aux PV : l'écran de combat les applique.
-    // La chance qu'un sort physique blesse, sans jet (aussi pour l'aperçu des sorts).
-    function spellWoundChance(caster,target,{type="contondant",power=0,mastery=0}={}){
-      const armorResistance=effectiveArmorResistance(target,type),matchup=power-armorResistance;
-      const delta=statWithGear(caster,"Puissance magique")+0.2*mastery+matchup-statWithGear(target,"Endurance");
-      return {armorResistance,matchup,pWound:clamp(logistic(delta),10,90)};
+    // Dégâts physiques d'un sort (Télékinésie ; Idan, 2026-10-28 : « ça passe par l'armure », contondant ; 2026-12-24 :
+    // plus d'étape Blesser) : la résistance de la cible au type, armure comprise, comme pour un coup d'arme. Ne touche pas
+    // aux PV : l'écran de combat les applique.
+    function spellPhysicalHit(caster,target,amount,{type="contondant"}={}){
+      const hit=spellPhysicalDamage(target,amount,{type});
+      return {type,...hit,wound:hit.damage>0};
     }
-    // Squelettes (Idan, 2026-11-06 : « très résistants aux dégâts tranchants, très faibles aux contondants ») :
-    // character.damageTypeFactors[type] multiplie les dégâts d'un coup ou d'un sort physique de ce type (1 par défaut).
-    function damageTypeFactor(unit,type){
-      const f=Number(unit?.character?.damageTypeFactors?.[type]);
-      return Number.isFinite(f)&&f>=0?f:1;
-    }
-    function withTypeFactor(unit,type,data){
-      const factor=damageTypeFactor(unit,type);
-      return factor===1?data:{...data,damage:Math.max(0,Math.ceil(data.damage*factor-1e-9)),typeFactor:factor};
-    }
-    function spellPhysicalHit(caster,target,amount,{type="contondant",power=0,mastery=0}={}){
-      if(target.character?.immunePhysical) return {type,power,immune:true,wound:false,damage:0};
-      const {armorResistance,matchup,pWound}=spellWoundChance(caster,target,{type,power,mastery}),woundRoll=d100();
-      const head={type,power,armorResistance,matchup,pWound,woundRoll};
-      if(woundRoll>pWound) return {...head,wound:false,damage:0};
-      const resistanceRoll=die(3);
-      return {...head,wound:true,...withTypeFactor(target,type,spellPhysicalDamage(target,amount,resistanceRoll))};
-    }
-    // Les dégâts d'un sort physique qui blesse : la Résistance physique (sans plafond depuis le 2026-11-21, Idan) × (jet d3 + 8)
-    // ÷ 10, jamais sous 0 dégât ; jet 3 : le moins
-    // de dégâts, jet 1 : le plus (l'aperçu des sorts).
-    function spellPhysicalDamage(target,amount,resistanceRoll){
-      const physicalResistance=Math.max(0,statWithGear(target,"Résistance physique"));
-      const damage=iced(target,Math.max(0,Math.ceil(amount*(1-(physicalResistance/100)*((resistanceRoll+8)/10))-1e-9)));
-      return {physicalResistance,resistanceRoll,damage};
+    // Les dégâts d'un sort physique (aussi pour l'aperçu des sorts) : la résistance de la cible au type, armure comprise.
+    function spellPhysicalDamage(target,amount,{type="contondant",armorFactor=1}={}){
+      const r=typeResistance(target,type,{armorFactor}),passed=resistedAmount(amount,r.applied);
+      return {resistance:r.applied,armor:r.armor,fixed:passed.fixed,damage:iced(target,passed.damage),...(passed.immune?{immune:true}:{})};
     }
 
     // Lancer d'arme (Télékinésie ; Idan, 2026-10-31, chiffres de JC3) : l'arme de corps à corps tenue, lancée par l'esprit
-    // puis ramenée : ses dés × sa qualité × (2 × Puissance magique / 100) × (0,5 + Maîtrise / 100), puis l'étape Blesser d'un
-    // sort physique (spellPhysicalHit) avec le meilleur type de dégâts de l'arme contre l'armure de la cible. null sans arme.
+    // puis ramenée : ses dés × sa qualité × (2 × Puissance magique / 100) × (0,5 + Maîtrise / 100), puis les dégâts d'un
+    // sort physique (spellPhysicalHit) avec le type de l'arme qui passe le mieux la résistance de la cible. null sans arme.
     function weaponThrow(caster,target,{mastery=0,critical=false}={}){
       const item=activeWeaponItem(caster),weapon=weaponTemplate(item);
       if(!weapon||!isMeleeWeapon(weapon)) return null;
       const rolled=rollWeaponDamage(weapon,critical?"max":null);
       const amount=Math.ceil(10*rolled.total*(Number(quality(item).multiplicateur_qualite)||1)
         *(2*statWithGear(caster,"Puissance magique")/100)*(0.5+mastery/100)-1e-9);
-      const best=[...damageMatchups(target,weapon)].sort((a,b)=>b.matchup-a.matchup)[0]||{type:"contondant",power:0};
-      return {weapon:item.name,weaponRoll:rolled.total,amount,...spellPhysicalHit(caster,target,amount,{type:best.type,power:best.power,mastery})};
+      const passes=type=>spellPhysicalDamage(target,amount,{type}).damage;
+      const best=[...damageMatchups(target,weapon)].sort((a,b)=>passes(b.type)-passes(a.type))[0]||{type:"contondant"};
+      return {weapon:item.name,weaponRoll:rolled.total,amount,...spellPhysicalHit(caster,target,amount,{type:best.type})};
     }
 
     // Discrétion et camouflage (doc 04 ; Idan, 2026-10-28) : un personnage que l'ennemi n'a jamais vu est camouflé
@@ -771,32 +824,50 @@
       return {p,roll,resisted:false,...elementalDamage(unit,"poison",Number(fx.amount)||0)};
     }
 
-    // Frappe dans le dos V1 : la résistance au type de dégâts est divisée par deux pour l'étape Blesser.
-    // Critique toucher — armure ignorée V1 : après un critique au Toucher, l'armure ne compte pas pour Blesser.
+    // Les types de dégâts d'une arme (Idan, 2026-12-24 : « La PA d'une arme... bah, ça devrait pas exister ? Elle a un type de
+    // dégât, ça oui ») : ceux dont la colonne puissance_*_base de l'arme est positive. armorFactor : la part de l'armure qui
+    // compte aux dégâts (critique au Toucher, le défaut de l'armure : 0 ; Frappe dans le dos : RESIST.backstabArmor).
+    function armorFactorFor(context={}){ return context.ignoreArmor?0:context.backstab?RESIST.backstabArmor:1; }
     function damageMatchups(defender,weapon,context={}){
-      const factor=context.ignoreArmor?0:context.backstab?0.5:1;
-      return PHYSICAL_TYPES.map(type=>{
-        const power=Number(weapon?.[type.weapon])||0;
-        if(power<=0) return null;
-        const armorResistance=effectiveArmorResistance(defender,type.name)*factor;
-        return {type:type.name,power,armorResistance,matchup:power-armorResistance};
-      }).filter(Boolean);
+      const armorFactor=armorFactorFor(context);
+      return PHYSICAL_TYPES.filter(type=>(Number(weapon?.[type.weapon])||0)>0).map(type=>({type:type.name,
+        resistance:typeResistance(defender,type.name,{armorFactor}).applied,armorFactor}));
     }
 
-    function selectDamageMatchup(attacker,defender,weapon,context={}){
-      const candidates=damageMatchups(defender,weapon,context);
-
-      if(!candidates.length) return {type:"contondant",power:0,armorResistance:0,matchup:0};
-
-      const sorted=[...candidates].sort((a,b)=>a.matchup-b.matchup);
+    // Les choix ajoutés à l'arme tenue (item.addedDamageTypes) : un coup de feu, de froid, de foudre ou d'acide, qui suit la
+    // même règle qu'un type physique (sa résistance, armure comprise).
+    function addedDamageTypes(item){
+      const list=Array.isArray(item?.addedDamageTypes)?item.addedDamageTypes:[];
+      return [...new Set(list.map(String).filter(type=>ADDED_DAMAGE_TYPES.includes(type)))];
+    }
+    function elementalMatchups(weapon,item,context={}){
+      const armorFactor=armorFactorFor(context);
+      return addedDamageTypes(item).map(element=>({type:element,element,armorFactor}));
+    }
+    // Ce qui passe vraiment d'un coup de ce type : les dégâts d'un coup moyen après la résistance de la cible.
+    function choiceScore(attacker,defender,mode,candidate,context={}){
+      const amount=weaponBlow(attacker,mode,Number(context.chargePower)||0,{roll:"avg"}).amount;
+      const r=typeResistance(defender,candidate.type,{armorFactor:candidate.armorFactor??1});
+      return resistedAmount(amount,r.applied).damage;
+    }
+    // Sélection du type de dégâts par Intelligence : D100 < Intelligence, le meilleur ; D100 / 2 > Intelligence, le pire ;
+    // sinon, le plus proche de la moyenne.
+    function selectAmongChoices(attacker,defender,candidates,context={}){
+      const mode=context.mode||"melee";
+      const scored=candidates.map(c=>({...c,score:choiceScore(attacker,defender,mode,c,context)}));
+      const sorted=[...scored].sort((a,b)=>a.score-b.score);
       const intelligence=statWithGear(attacker,"Intelligence");
       const roll=d100();
       if(roll<intelligence) return {...sorted[sorted.length-1],intelligenceRoll:roll,choice:"meilleur"};
       if((roll/2)>intelligence) return {...sorted[0],intelligenceRoll:roll,choice:"pire"};
-
-      const avg=candidates.reduce((s,x)=>s+x.matchup,0)/candidates.length;
-      const chosen=[...candidates].sort((a,b)=>Math.abs(a.matchup-avg)-Math.abs(b.matchup-avg))[0];
+      const avg=scored.reduce((sum,x)=>sum+x.score,0)/scored.length;
+      const chosen=[...scored].sort((a,b)=>Math.abs(a.score-avg)-Math.abs(b.score-avg))[0];
       return {...chosen,intelligenceRoll:roll,choice:"moyen"};
+    }
+    function selectDamageMatchup(attacker,defender,weapon,context={}){
+      const candidates=[...damageMatchups(defender,weapon,context),...elementalMatchups(weapon,activeWeaponItem(attacker),context)];
+      if(!candidates.length) return {type:"contondant",armorFactor:armorFactorFor(context)};
+      return selectAmongChoices(attacker,defender,candidates,context);
     }
 
     function logistic(delta){
@@ -806,7 +877,7 @@
     // Attaque d'opportunité V1 : Esquive ×0,5 et Perception défensive annulée.
     // Frappe dans le dos V1 : Perception défensive annulée.
     // Précision et Puissance (Idan, 2026-10-30 : la case des dégâts de la fiche les montre en scores) : la part de
-    // l'attaquant dans le delta du Toucher et dans celui de Blesser, sans la cible, la distance ni la charge.
+    // l'attaquant dans le delta du Toucher et sa force (l'ancienne étape Blesser), sans la cible, la distance ni la charge.
     // Précision = Dextérité effective + 0,2 × (maîtrises de catégorie et d'arme + Perception + Vitesse au combat) ;
     // Puissance = Force (Perception au tir, + 0,2 × Force avec une fronde) + 0,2 × (maîtrises de catégorie et d'arme
     // + Combat à deux mains si l'arme est réellement maniée à deux mains au corps à corps).
@@ -857,16 +928,6 @@
       const m=Number(chargePower)>0?mountOf(attacker):null;
       return m?MOUNT.chargeForce*statWithGear(m,"Force"):0;
     }
-    // Charge CAC V1 : ForceEffectiveCharge = Force + PuissanceCharge pour Blesser.
-    function woundProbability(attacker,defender,mode,matchup,context={}){
-      const delta=attackPower(attacker,mode)
-        +(mode==="ranged"?0:(Number(context.chargePower)||0)+mountChargeForce(attacker,context.chargePower))
-        +(Number(matchup?.matchup)||0)
-        -statWithGear(defender,"Endurance");
-      // context.factor : la charge aérienne (× 1,2), au plus 100 %.
-      return Math.min(100,clamp(logistic(delta),10,90)*(Number(context.factor)||1));
-    }
-
     function parseDice(expr){
       const m=String(expr||"").trim().match(/^(\d+)D(\d+)$/i);
       return m?{count:Number(m[1]),sides:Number(m[2])}:{count:1,sides:4};
@@ -878,14 +939,16 @@
       let total=0;
       if(roll==="max") total=dice.count*dice.sides;
       else if(roll==="min") total=dice.count;
+      else if(roll==="avg") total=dice.count*(dice.sides+1)/2;
       else for(let i=0;i<dice.count;i++) total+=die(dice.sides);
       return {total,dice:dice.count+"D"+dice.sides};
     }
 
-    // fixed.roll : jet de dégâts imposé ("max" / "min") ; fixed.resistanceRoll : D3 de la variation de
-    // Résistance physique imposé (1 → 0,9, le plus favorable à l'attaquant ; 3 → 1,1, le plus favorable
-    // à la réduction). Pour le contrecoup d'un échec critique de blessure, defender est l'attaquant lui-même.
-    function physicalDamage(attacker,defender,mode,chargePower=0,fixed={}){
+    // fixed.roll : jet de dégâts imposé ("max" / "min" / "avg"). Pour le contrecoup d'un échec critique, defender est
+    // l'attaquant lui-même.
+    // La force d'un coup d'arme avant toute protection : dés × qualité (× 1,5 à deux mains pour une arme « Au choix »,
+    // × l'élan d'une charge) × 10 × le facteur de Force.
+    function weaponBlow(attacker,mode,chargePower=0,fixed={}){
       const item=activeWeaponItem(attacker),weapon=weaponTemplate(item);
       const rolled=rollWeaponDamage(weapon,fixed.roll);
       const q=quality(item);
@@ -894,21 +957,35 @@
       if(mode==="melee"&&weapon?.prise==="Au choix"&&usesTwoHands(attacker,weapon)) effective*=1.5;
       if(chargePower>0) effective*=1+chargePower/100;
 
-      const physicalResistance=Math.max(0,statWithGear(defender,"Résistance physique"));
-      const resistanceRoll=fixed.resistanceRoll||die(3);
-      const resistanceFactor=1-(physicalResistance/100)*((resistanceRoll+8)/10);
       const strengthFactor=mode==="melee"
         ? 2*(statWithGear(attacker,"Force")+mountChargeForce(attacker,chargePower))/100
         : forceAtRange(weapon)?2*statWithGear(attacker,"Force")/100:1;
-
+      return {amount:10*effective*strengthFactor,weaponRoll:rolled.total,weaponDice:rolled.dice,qualityMultiplier:Number(q.multiplicateur_qualite)||1};
+    }
+    // Les dégâts d'un coup physique (Idan, 2026-12-24 : « On touche, puis on blesse, puis on fait des dégâts » ; l'étape
+    // Blesser disparaît) : la force du coup, puis la résistance de la cible au type (fixed.type, contondant par défaut),
+    // armure comptée à fixed.armorFactor (1 par défaut).
+    function physicalDamage(attacker,defender,mode,chargePower=0,fixed={}){
+      const blow=weaponBlow(attacker,mode,chargePower,fixed),type=fixed.type||"contondant";
+      const r=typeResistance(defender,type,{armorFactor:fixed.armorFactor??1}),passed=resistedAmount(blow.amount,r.applied);
       return {
-        damage:iced(defender,Math.max(0,Math.ceil(10*effective*strengthFactor*resistanceFactor))),
-        weaponRoll:rolled.total,
-        weaponDice:rolled.dice,
-        resistanceRoll,
-        physicalResistance,
-        qualityMultiplier:Number(q.multiplicateur_qualite)||1
+        ...(passed.immune?{immune:true}:{}),
+        damage:iced(defender,passed.damage),
+        weaponRoll:blow.weaponRoll,
+        weaponDice:blow.weaponDice,
+        resistance:r.applied,
+        armor:r.armor,
+        fixed:passed.fixed,
+        qualityMultiplier:blow.qualityMultiplier
       };
+    }
+    // Un coup d'arme élémentaire (un choix ajouté) : la même règle avec la résistance à l'élément.
+    function elementalWeaponDamage(attacker,defender,mode,chargePower,matchup,fixed={}){
+      const blow=weaponBlow(attacker,mode,chargePower,fixed);
+      const hit=elementalDamage(defender,matchup.element,blow.amount,{armorFactor:matchup.armorFactor??1});
+      return {damage:hit.damage,heal:0,element:matchup.element,protection:hit.applied,resistance:hit.applied,armor:hit.armor,
+        fixed:hit.fixed,weaponRoll:blow.weaponRoll,weaponDice:blow.weaponDice,qualityMultiplier:blow.qualityMultiplier,
+        ...(hit.immune?{immune:true}:{})};
     }
 
     // Blocage bouclier physique V1 : bouclier tenu en main secondaire du set actif ; null sans bouclier.
@@ -919,7 +996,7 @@
       if(!isShield(shield)) return null;
       const m=mastery(unit,shield);
       const bonus=(Number(skillByName.get(shield.nom)?.bonus_blocage_base)||0)*(Number(quality(item).multiplicateur_qualite)||1);
-      const dexterity=statWithGear(unit,"Dextérité");
+      const dexterity=armoredDexterity(unit);
       return clamp((dexterity+(m.categoryScore+m.weaponScore)/2)/2+bonus,BLOCK.min,BLOCK.max);
     }
 
@@ -928,12 +1005,17 @@
     // Au début de chaque tour : chacun retrouve son blocage.
     function resetShieldBlocks(units){ for(const unit of units||[]) if(unit) delete unit.shieldBlocked; }
 
-    // Critique positif CAC V1 : 1 % à 25 % selon la Chance, après un Toucher puis après un Blesser réussis.
+    // Critique positif CAC V1 : Chance / 10 %, au moins 1 %, après un Toucher réussi (le défaut de l'armure, puis les dégâts
+    // maximum).
     // 04-combat « Critiques physiques V1 » : la V1 distance réutilise ce même principe.
-    function criticalChance(unit){
-      return clamp(statWithGear(unit,"Chance")/CRIT.luckDivisor,CRIT.min,CRIT.max);
+    // Le défaut de l'armure (Idan, 2026-12-24 : la Dextérité en perforant « On l'ajoute soit à chance de faire un critique »)
+    // : pour un coup perforant au corps à corps (context.type, context.mode), la Dextérité (malus d'armure compris)
+    // s'ajoute à la Chance.
+    function criticalChance(unit,context={}){
+      const dexterity=context.mode==="melee"&&context.type==="perforant"?armoredDexterity(unit):0;
+      return Math.max(CRIT.min,(statWithGear(unit,"Chance")+dexterity)/CRIT.luckDivisor);
     }
-    // Échec critique (Toucher ou Blesser) : naturel ≥ 96, puis D100 > Chance pour qu'il soit confirmé.
+    // Échec critique (Toucher ou jet du coup) : naturel ≥ 96, puis D100 > Chance pour qu'il soit confirmé.
     function fumbleTest(unit,naturalRoll){
       if(naturalRoll<CRIT.fumbleThreshold) return {fumble:false};
       const fumbleRoll=d100();
@@ -1059,7 +1141,7 @@
       const terrainDodge=mode==="ranged"||chargePower>0?Number(options.terrainDodge)||0:0;
       const heightDiff=options.heightDiff??heightDiffOf(attacker,defender);
       // Charge aérienne (doc 04 ; Idan, 2026-11-09) : options.aerialCharge, une arme qui frappe dans la charge (Toucher,
-      // Blesser et dégâts × AERIAL.bonus) ; options.againstAerialCharge, une contre-charge contre elle (Toucher × AERIAL.counter).
+      // dégâts × AERIAL.bonus) ; options.againstAerialCharge, une contre-charge contre elle (Toucher × AERIAL.counter).
       const aerial=mode==="melee"&&Boolean(options.aerialCharge);
       const hitFactor=(aerial?AERIAL.bonus:1)*(options.againstAerialCharge?AERIAL.counter:1);
       const tags={chargePower,opportunity,encircled,fleeingTarget,backstab,hidden,...(sentinel?{sentinel}:{}),...(terrainDodge?{terrainDodge}:{}),...(heightDiff?{heightDiff}:{}),
@@ -1088,15 +1170,15 @@
       return {...head,hit:true,...resolveHit(attacker,defender,mode,{chargePower,backstab,aerial}),...tags};
     }
 
-    // Suite d'un Toucher réussi : blocage, critique au Toucher, Blesser, critique de blessure, dégâts.
+    // Suite d'un Toucher réussi (Idan, 2026-12-24 : « On touche, puis on fait des dégâts ») : blocage, choix du type de
+    // dégâts, critique au Toucher (le défaut de l'armure : elle ne compte pas), parade, jet du coup (dégâts maximum ou
+    // échec critique), dégâts après la résistance de la cible au type.
     function resolveHit(attacker,defender,mode,{chargePower=0,backstab=false,aerial=false}={}){
       const weapon=weaponTemplate(activeWeaponItem(attacker));
       const psychic=weapon?.degats_type==="psychique";
-      // Spectre (Idan, 2026-10-28) : immunisé aux dégâts physiques, le coup le traverse.
-      if(defender.character?.immunePhysical&&!psychic) return {immune:true,wound:false,damage:0};
 
       // Blocage bouclier physique V1 : après le Toucher, avant le critique ; au CAC comme au tir. Un coup bloqué ne compte
-      // pas comme un toucher réel : ni critique, ni Blesser, ni dégâts.
+      // pas comme un toucher réel : ni critique, ni dégâts.
       // Fléau d'armes (Idan, 2026-10-29) : la chance de blocage du bouclier adverse baisse de malus_blocage_pourcentage %.
       // Idan, 2026-11-04 (« 3 + limiter à un blocage par tour. C'est surtout ça le problème ») : pas de blocage contre une
       // Frappe dans le dos (opportunité, encerclé, en fuite, attaque non détectée) ; un seul blocage réussi par tour
@@ -1110,40 +1192,44 @@
         if(block.blocked){ defender.shieldBlocked=true; return {...block,wound:false,damage:0}; }
       }
 
-      const pCritical=criticalChance(attacker);
+      if(psychic){
+        const pCritical=criticalChance(attacker),criticalHitRoll=d100(),criticalHit=criticalHitRoll<=pCritical;
+        return {...block,pCritical,criticalHitRoll,criticalHit,...psychicStrike(attacker,defender,weapon,criticalHit)};
+      }
+      const chosen=selectDamageMatchup(attacker,defender,weapon,{backstab,mode,chargePower});
+      const pCritical=criticalChance(attacker,{type:chosen.type,mode});
       const criticalHitRoll=d100(),criticalHit=criticalHitRoll<=pCritical;
+      const matchup=criticalHit?{...chosen,armorFactor:0}:chosen;
       const crit={...block,pCritical,criticalHitRoll,criticalHit};
-      if(psychic) return {...crit,...psychicStrike(attacker,defender,weapon,criticalHit)};
-      const matchup=selectDamageMatchup(attacker,defender,weapon,{backstab,ignoreArmor:criticalHit});
       // Parade du saï (Idan, 2026-10-29) : au corps à corps, un coup tranchant est paré à pParry % ; un coup paré ne compte
-      // pas comme un toucher réel : ni Blesser, ni dégâts.
+      // pas comme un toucher réel : ni dégâts.
       const pParry=mode==="melee"?parryChance(defender,matchup.type):0;
       if(pParry>0){
         const parryRoll=d100();
         if(parryRoll<=pParry) return {...crit,matchup,pParry,parryRoll,parried:true,parryWeapon:parryWeapon(defender,matchup.type),wound:false,damage:0};
         Object.assign(crit,{pParry,parryRoll});
       }
-      const pWound=woundProbability(attacker,defender,mode,matchup,{chargePower,factor:aerial?AERIAL.bonus:1});
-      const woundRoll=d100(),wound=woundRoll<=pWound;
-      if(!wound){
-        // Échec critique de blessure CAC V1 : naturel 96–100 puis test de Chance raté → l'attaquant
-        // encaisse les dégâts minimum de son propre coup, réduits au mieux par sa Résistance physique.
-        const woundFumble=fumbleTest(attacker,woundRoll);
-        const recoil={woundFumbleRoll:woundFumble.fumbleRoll,woundFumble:woundFumble.fumble};
+      // Le jet du coup : D100 ≤ Chance / 10, les dégâts de l'arme au maximum (Critique de blessure positif CAC V1) ;
+      // naturel 96–100 puis test de Chance raté (Échec critique de blessure CAC V1), le contrecoup : l'attaquant encaisse
+      // les dégâts minimum de son propre coup, réduits par sa propre résistance au type, et la cible rien.
+      const pCriticalWound=criticalChance(attacker),criticalWoundRoll=d100(),criticalWound=criticalWoundRoll<=pCriticalWound;
+      Object.assign(crit,{pCriticalWound,criticalWoundRoll,criticalWound});
+      if(!criticalWound){
+        const woundFumble=fumbleTest(attacker,criticalWoundRoll);
         if(woundFumble.fumble){
-          const self=physicalDamage(attacker,attacker,mode,chargePower,{roll:"min",resistanceRoll:3});
+          const self=physicalDamage(attacker,attacker,mode,chargePower,{roll:"min",type:matchup.type});
           attacker.hp-=self.damage;
           attacker.damageTaken=(Number(attacker.damageTaken)||0)+self.damage;
           if(attacker.hp<=0) attacker.alive=false;
-          Object.assign(recoil,{selfDamage:self.damage,attackerHp:attacker.hp,attackerDown:!attacker.alive});
+          return {...crit,matchup,wound:false,woundFumbleRoll:woundFumble.fumbleRoll,woundFumble:true,selfDamage:self.damage,
+            attackerHp:attacker.hp,attackerDown:!attacker.alive,damage:0};
         }
-        return {...crit,matchup,pWound,woundRoll,wound:false,...recoil,damage:0};
+        if(woundFumble.fumbleRoll!=null) Object.assign(crit,{woundFumbleRoll:woundFumble.fumbleRoll,woundFumble:false});
       }
-
-      // Critique de blessure positif CAC V1 : dégâts de l'arme au maximum et variation de Résistance à 0,9.
-      const criticalWoundRoll=d100(),criticalWound=criticalWoundRoll<=pCritical;
-      Object.assign(crit,{criticalWoundRoll,criticalWound});
-      const dealt=withTypeFactor(defender,matchup.type,physicalDamage(attacker,defender,mode,chargePower,criticalWound?{roll:"max",resistanceRoll:1}:{}));
+      const roll=criticalWound?{roll:"max"}:{};
+      const dealt=matchup.element
+        ?elementalWeaponDamage(attacker,defender,mode,chargePower,matchup,roll)
+        :physicalDamage(attacker,defender,mode,chargePower,{...roll,type:matchup.type,armorFactor:matchup.armorFactor});
       // Charge aérienne : les dégâts × AERIAL.bonus.
       // Une piqûre sans dégâts (le papillon vénéneux ; Idan, 2026-11-09 : « Son attaque ne fait pas de dégâts, mais
       // empoisonne comme une sarbacane ») : le coup qui blesse n'enlève aucun PV, mais il empoisonne.
@@ -1156,16 +1242,17 @@
       defender.damageTaken=(Number(defender.damageTaken)||0)+damageData.damage;
       if(defender.hp<=0) defender.alive=false;
 
-      // Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (poison : POISON.turns tours, 10 × dés × qualité).
+      // Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (poison : POISON.turns tours, POISON.perDie × dés ×
+      // qualité ; 15 depuis le 2026-12-24, « On peut peut-être augmenter un peu les dégâts du poison » : × 1,5).
       // Fiole de poison (Idan, 2026-10-29) : l'arme enduite (attacker.weaponPoison, l'objet tenu) empoisonne aussi, au
       // corps à corps comme au tir, de amount PV par tour. Les deux à la fois : le plus fort.
       const coated=attacker.weaponPoison&&attacker.weaponPoison.itemId!=null&&attacker.weaponPoison.itemId===activeWeaponItem(attacker)?.id
         &&poisonableWeapon(weaponTemplate(activeWeaponItem(attacker)));
-      const blowgun=weapon?.empoisonne?Math.ceil(10*parseDice(weapon.degats_pv_base).count*(Number(quality(activeWeaponItem(attacker)).multiplicateur_qualite)||1)-1e-9):0;
+      const blowgun=weapon?.empoisonne?Math.ceil(POISON.perDie*parseDice(weapon.degats_pv_base).count*(Number(quality(activeWeaponItem(attacker)).multiplicateur_qualite)||1)-1e-9):0;
       const vial=coated?Number(attacker.weaponPoison.amount)||0:0;
       const poison=(blowgun||vial)&&(damageData.damage>0||harmless)&&defender.alive&&!poisonImmune(defender)
         ?{turns:POISON.turns,amount:Math.max(blowgun,vial),source:vial>blowgun?"poison_vial":"blowgun"}:null;
-      return {...crit,matchup,pWound,woundRoll,wound:true,...damageData,targetHp:defender.hp,targetDown:!defender.alive,...(poison?{poison}:{})};
+      return {...crit,matchup,wound:damageData.damage>0||harmless,...damageData,targetHp:defender.hp,targetDown:!defender.alive,...(poison?{poison}:{})};
     }
 
     // Parade (weapons.json, parade_type et parade_chance ; Idan, 2026-10-29) : chaque arme tenue dans le set actif qui pare ce
@@ -1212,7 +1299,7 @@
         .sort((a,b)=>axialDistance(a,target)-axialDistance(b,target)||ally(a)-ally(b)||axialDistance(shooter,a)-axialDistance(shooter,b));
     }
     // P_accident,i = P_toucher(candidat) × 0,35 × 0,5^(i−1) ; le premier touché devient la cible réelle
-    // (blocage, critique, Blesser, dégâts). Ne s'applique pas aux armes de zone.
+    // (blocage, critique, dégâts). Ne s'applique pas aux armes de zone.
     function resolveStray(shooter,target,units,weapon){
       if(skillByName.get(weapon.nom)?.attaque_de_zone) return null;
       const tries=[];
@@ -1531,7 +1618,6 @@
       SCOUT_COVER:STEALTH.scoutCover,HIDE_BONUS:STEALTH.hide,resolveScouting,
       detectionChance,
       rollDetection,
-      spellWoundChance,
       spellPhysicalHit,
       spellPhysicalDamage,
       weaponThrow,
@@ -1541,7 +1627,6 @@
       resolveFear,
       poisonResistChance,
       poisonImmune,
-      damageTypeFactor,
       canPoisonWeapon,
       poisonableWeapon,
       effectiveStealth,
@@ -1555,6 +1640,7 @@
       armorTemplate,
       baseValue,
       FATIGUE,
+      WINDED,
       fatigueFactor,
       rested,
       skillValue,
@@ -1573,6 +1659,8 @@
       fightsOneHanded,
       oneHandDodge,
       effectiveSpeed,
+      freshSpeed,
+      speedFatigue,
       effectiveDodge,
       movementBase,
       initiative,
@@ -1583,9 +1671,20 @@
       forceAtRange,
       hitProbability,
       damageMatchups,
+      addedDamageTypes,
+      ADDED_DAMAGE_TYPES,
+      elementalMatchups,
+      elementalWeaponDamage,
       effectiveArmorResistance,
       selectDamageMatchup,
-      woundProbability,
+      typeResistance,
+      resistedAmount,
+      bodyResistance,
+      armoredDexterity,
+      RESIST,
+      PHYSICAL_GROUP,
+      PHYSICAL_RESISTANCES,
+      PHYSICAL_TYPES,
       physicalDamage,
       criticalChance,
       isDualWielding,

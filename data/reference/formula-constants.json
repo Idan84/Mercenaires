@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 540,
+  "row_count": 546,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -141,7 +141,7 @@
     {
       "nom": "Critique positif — minimum",
       "code": "combat.melee.crit.min",
-      "description": "Probabilité minimale commune des critiques positifs CAC, en pourcentage.",
+      "description": "Probabilité minimale commune des critiques positifs CAC, en pourcentage. Sans maximum (Idan, 2026-12-24 : « Ça me va très bien qu’un mec chanceux et bien équipé fasse plein de critiques »).",
       "formule": "Critique positif CAC V1,Critique de blessure positif CAC V1",
       "valeur": 1,
       "version": "V1"
@@ -152,14 +152,6 @@
       "description": "Diviseur commun appliqué à Chance pour les critiques positifs CAC : Chance / 10.",
       "formule": "Critique positif CAC V1,Critique de blessure positif CAC V1",
       "valeur": 10,
-      "version": "V1"
-    },
-    {
-      "nom": "Critique positif — maximum",
-      "code": "combat.melee.crit.max",
-      "description": "Probabilité maximale commune des critiques positifs CAC, en pourcentage.",
-      "formule": "Critique positif CAC V1,Critique de blessure positif CAC V1",
-      "valeur": 25,
       "version": "V1"
     },
     {
@@ -469,7 +461,7 @@
     {
       "nom": "Frappe dans le dos — multiplicateur résistance type",
       "code": "combat.backstab.damage_type_resistance_multiplier",
-      "description": "Multiplie la résistance au type de dégâts utilisée pour Blesser lorsqu'une attaque bénéficie de Frappe dans le dos.",
+      "description": "Part de l’armure (ses bonus de résistance) qui compte aux dégâts lorsqu’une attaque bénéficie de Frappe dans le dos (Idan, 2026-12-24 : « On peut laisser 50% des valeurs de l’armure au jet de dégâts ? »).",
       "formule": "Frappe dans le dos V1",
       "valeur": 0.5,
       "version": "V1"
@@ -1061,9 +1053,9 @@
     {
       "nom": "Progression — Résistances — autres résistances",
       "code": "progression.resistance.other_resistances_xp",
-      "description": "XP de chacune des quatre autres résistances, par blessure effectivement subie (08 §2). Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »).",
+      "description": "XP de chacune des quatre autres résistances, par blessure effectivement subie (08 §2). Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »). Ramené à −1 (Idan, 2026-12-24 : « Baisse à -1 pour le reste. Le vétéran devient plus résistant »).",
       "formule": "Progression naturelle V1",
-      "valeur": -8,
+      "valeur": -1,
       "version": "V1"
     },
     {
@@ -2339,11 +2331,67 @@
       "version": "V1"
     },
     {
-      "nom": "Dégâts élémentaires — protection minimale",
+      "nom": "Résistances — valeur minimale",
       "code": "combat.elemental.protection_min",
-      "description": "Dégâts de feu, de froid ou de foudre × (1 − protection / 100) ; protection = Résistance du personnage (équipement compris) + valeur de l’armure portée pour l’élément (brûlant, glaçant, foudroyant) + bonus de sort ; jamais sous ce minimum (Idan, 2026-10-25) ; sans plafond (Idan, 2026-11-21 : le maximum de +75 est retiré ; à 100, aucun dégât ; au-delà, l’élément soigne de ce qui dépasse).",
+      "description": "Une résistance à un type de dégâts (corps + armure + bonus) ne descend jamais sous ce minimum ; négative, elle ajoute des dégâts en % (Idan, 2026-10-25 ; 2026-12-24 : tous les types, physiques et élémentaires).",
       "formule": "Dégâts élémentaires",
       "valeur": -50,
+      "version": "V1"
+    },
+    {
+      "nom": "Résistances — part fixe",
+      "code": "combat.resistance.fixed_share",
+      "description": "Une résistance positive retire d’abord cette part de sa valeur en PV, puis son % du reste (Idan, 2026-12-24 : « Les valeurs des résistances peuvent donner une formule Fixe + % ? »).",
+      "formule": "Dégâts et résistances",
+      "valeur": 0.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Résistances — diviseur d’Endurance",
+      "code": "combat.resistance.endurance_divisor",
+      "description": "L’Endurance ajoute Endurance / ce diviseur (arrondi en dessous) aux trois résistances physiques : tranchant, perforant, contondant (Idan, 2026-12-24 : « L’endurance ajoute aux trois »).",
+      "formule": "Dégâts et résistances",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Résistances magiques — diviseur d’Endurance",
+      "code": "combat.resistance.magic_endurance_divisor",
+      "description": "L’Endurance ajoute Endurance / ce diviseur (arrondi en dessous) aux résistances au feu, au froid et à la foudre (Idan, 2026-12-24 : « On peut ajouter également Endurance / 20 aux résistances magiques. On est endurant, on résiste aux petits coups de froid, ou à un coup de jus ! »). Ni le poison ni l’acide.",
+      "formule": "Dégâts et résistances",
+      "valeur": 20,
+      "version": "V1"
+    },
+    {
+      "nom": "Essoufflement — tours tenus",
+      "code": "combat.speed_fatigue.hold_divisor",
+      "description": "La Vitesse tient Endurance / ce diviseur tours (arrondi en dessous), puis s’essouffle (Idan, 2026-12-24 : « La vitesse devrait décroître à chaque tour en fonction de l’endurance du mercenaire »).",
+      "formule": "Essoufflement V1",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Essoufflement — perte par tour",
+      "code": "combat.speed_fatigue.loss_per_turn",
+      "description": "Le % de Vitesse perdu à chaque tour après les tours tenus (Idan, 2026-12-24 : « B mais avec 5% par tour. Le plancher, c’est que le mercenaire puisse avancer d’une case minimum ») : jamais sous 1 de Vitesse ni sous une case de déplacement.",
+      "formule": "Essoufflement V1",
+      "valeur": 5,
+      "version": "V1"
+    },
+    {
+      "nom": "Résistances — immunité",
+      "code": "combat.resistance.immunity",
+      "description": "À cette résistance ou plus, aucun dégât de ce type (Idan, 2026-12-24 : « Un mec qui a 100%, il est immunisé à ce type de dégâts. On pourra rajouter une compétence absorption des dégâts »).",
+      "formule": "Dégâts et résistances",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Poison — par dé de la sarbacane",
+      "code": "combat.poison.blowgun_per_die",
+      "description": "Le poison d’une arme qui empoisonne d’elle-même (la sarbacane, les morsures venimeuses) : ce nombre × les dés de l’arme × la qualité, en PV par tour. 10 jusqu’au 2026-12-24, puis × 1,5 avec tout le poison (la fiole 10 → 15, le Crachat de venin 10 → 15) : la résistance retire désormais aussi une part fixe (Idan : « Ça me va. On peut peut-être augmenter un peu les dégâts du poison » ; « Parfait »).",
+      "formule": "Poison",
+      "valeur": 15,
       "version": "V1"
     },
     {

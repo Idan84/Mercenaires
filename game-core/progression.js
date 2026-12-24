@@ -21,12 +21,17 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProgression=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
-  const RESISTANCES=["Résistance physique","Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"];
-  // Type de dégâts (moteur de combat) → résistance correspondante. Les sous-types physiques comptent pour
-  // la Résistance physique.
+  // Les trois résistances physiques (Idan, 2026-12-24 : elles remplacent la Résistance physique), puis les éléments.
+  const PHYSICAL=["Résistance au tranchant","Résistance au perforant","Résistance au contondant"];
+  const RESISTANCES=[...PHYSICAL,"Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"];
+  // Type de dégâts (moteur de combat) → résistance correspondante ; un coup physique sans type (une chute, un choc) :
+  // le contondant.
   const RESISTANCE_BY_DAMAGE={
-    tranchant:"Résistance physique",perforant:"Résistance physique",contondant:"Résistance physique",physique:"Résistance physique",
-    feu:"Résistance au feu",froid:"Résistance au froid",foudre:"Résistance à la foudre",poison:"Résistance au poison"
+    tranchant:"Résistance au tranchant",perforant:"Résistance au perforant",contondant:"Résistance au contondant",
+    physique:"Résistance au contondant",
+    feu:"Résistance au feu",froid:"Résistance au froid",foudre:"Résistance à la foudre",poison:"Résistance au poison",
+    // L'acide (un choix ajouté par une gemme) : seule l'armure en protège, il ne fait progresser aucune résistance.
+    corrosif:null
   };
 
   function referenceConstant(reference,code,fallback){
@@ -139,15 +144,16 @@
     if(result.fumble) recordCritical(attacker,"failure");
     if(result.woundFumble){
       recordCritical(attacker,"failure");
-      // Le contrecoup est une blessure physique subie par l'attaquant (« quelle que soit sa source »).
-      recordWound(attacker,"physique");
+      // Le contrecoup est une blessure subie par l'attaquant (« quelle que soit sa source »), du type de son coup.
+      recordWound(attacker,result.matchup?.type||"physique");
     }
   }
   // Chaque composante de dégâts qui blesse effectivement (doc 08, Résistances) : dégâts mixtes, dégâts sur
   // la durée et coups multiples appelleront recordWound une fois par composante et par blessure.
   function recordWound(unit,damageType){
     const log=logOf(unit);
-    const resistance=RESISTANCE_BY_DAMAGE[damageType]||"Résistance physique";
+    const resistance=damageType in RESISTANCE_BY_DAMAGE?RESISTANCE_BY_DAMAGE[damageType]:RESISTANCE_BY_DAMAGE.physique;
+    if(!resistance) return;
     log.wounds[resistance]=(log.wounds[resistance]||0)+1;
   }
   // Courage : la charge compte dès qu'elle est tentée, même ratée, finie en chute ou brisée avant le coup
@@ -247,7 +253,7 @@
       chanceCriticalFailure:k("progression.chance.critical_failure_xp",120),
       chanceCriticalSuccess:k("progression.chance.critical_success_xp",-20),
       resistanceWound:k("progression.resistance.wound_xp",32),
-      resistanceOthers:k("progression.resistance.other_resistances_xp",-8),
+      resistanceOthers:k("progression.resistance.other_resistances_xp",-1),
       constitutionHpHealed:k("progression.constitution.hp_healed_xp",4),
       courageChargeAttempt:k("progression.courage.charge_attempt_xp",200),
       speedFleeHex:k("progression.speed.flee_hex_xp",8),
@@ -526,9 +532,13 @@
       // Puissance magique : chaque sort réussi qui a un vrai effet ; Réserve de mana : chaque point de mana dépensé.
       add(stats,"Puissance magique",Object.values(l.spellCasts||{}).reduce((sum,cast)=>sum+(Number(cast.effects)||0),0)*C.magicPowerSpellEffect,MAGIE);
       add(stats,"Réserve de mana",Math.round((Number(l.manaSpent)||0)*C.manaReserveManaSpent),MAGIE);
-      // Chaque blessure : +XP à la résistance du type, −XP à chacune des quatre autres.
+      // Chaque blessure : +XP à la résistance du type, −XP à chacune des quatre autres familles (une blessure physique ne
+      // retire rien aux deux autres types physiques, comme l'ancienne Résistance physique unique).
       for(const [hit,count] of Object.entries(l.wounds||{})){
-        for(const resistance of RESISTANCES) add(resistances,resistance,count*(resistance===hit?C.resistanceWound:C.resistanceOthers));
+        for(const resistance of RESISTANCES){
+          const sibling=resistance!==hit&&PHYSICAL.includes(resistance)&&PHYSICAL.includes(hit);
+          if(!sibling) add(resistances,resistance,count*(resistance===hit?C.resistanceWound:C.resistanceOthers));
+        }
       }
       for(const target of [stats,resistances]) for(const name of Object.keys(target)) if(!target[name]) delete target[name];
       const skills={};

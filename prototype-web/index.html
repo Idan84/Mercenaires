@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="baths.css" />
   <link rel="stylesheet" href="magic-school.css" />
   <link rel="stylesheet" href="intendance.css" />
+  <link rel="stylesheet" href="merchant-home.css" />
   <link rel="stylesheet" href="pictos.css" />
   <link rel="stylesheet" href="roster.css" />
   <link rel="stylesheet" href="memorial.css" />
@@ -314,13 +315,13 @@
         </section>
       </section>
 
-      <!-- Marchand du jour (doc 18 ; Idan, 2026-10-30 et 2026-10-31) : portrait et nom, onglets Acheter et Vendre. La colonne
-           des marchands (Idan, 2026-12-23) : Serge Quivantou, le marchand du village, toujours là, et l'itinérant du jour. -->
+      <!-- Accueil marchand V4 et transactions existantes (doc 18). -->
       <section class="camp-scene hidden" data-camp-scene-panel="merchant" aria-label="Marchand">
-        <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
-        <section class="panel merchant-panel">
-          <div class="merchant-layout">
-            <nav id="merchant-list" class="merchant-list" aria-label="Marchands"></nav>
+        <svg id="merchant-art" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <nav id="merchant-home" class="dorm-sheet" aria-label="Échoppe"></nav>
+        <section id="merchant-trade" class="panel merchant-panel hidden">
+          <div>
+            <button type="button" class="secondary" data-shop-back>‹ Retour à l’échoppe</button>
             <div class="merchant-main">
               <div id="merchant-head" class="merchant-head"></div>
               <div id="merchant-tabs" class="merchant-tabs" role="tablist" aria-label="Acheter ou vendre"></div>
@@ -917,6 +918,7 @@
   <script src="lieutenant-ui.js"></script>
   <script src="scout-ui.js"></script>
   <script src="merchant-ui.js"></script>
+  <script src="merchant-home.js"></script>
   <script src="save-ui.js"></script>
   <script src="hud-bars.js"></script>
   <script src="culture-media.js"></script>

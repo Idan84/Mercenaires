@@ -45,11 +45,16 @@ colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est
 
 ### Le pion en bois (un seul PNG)
 
+> **Ennemis : socle par défaut** (Chatty, validé par Idan, 2026-12-25) : l'écu en acier martelé V4, dans
+> `assets-src/Pions/ennemis/defaut/` (voir son README), s'applique à tout ennemi sans socle spécifique ; une variante
+> de créature ou de famille pourra le remplacer en priorité. Le pied rond fait partie du visuel. Les cinq rangs
+> d'ornement et les zéro à quatre récepteurs d'état sont indépendants. Cette maquette reste à brancher au plateau.
+
 > **Nos mercenaires : pions V2** (Chatty, visuels validés par Idan, 2026-12-25), dans `assets-src/Pions/mercenaires/`
 > (voir son README) : un cadre de métal, un ornement par niveau (II à V), de zéro à quatre médaillons et trois
 > finitions (bronze, argent, or), assemblés par le code avec l'avatar. Leur taille et leur pose sur la case sont plus
-> bas (« Le pion de nos mercenaires sur le plateau ») ; le pion des ennemis reste à faire. Ce qui suit reste la base
-> de la maquette.
+> bas (« Le pion de nos mercenaires sur le plateau ») ; pour l'écu des ennemis, elles restent à décider. Ce qui
+> suit reste la base de la maquette.
 
 - **Dessiné sous l'angle B** : on voit la face, et une fine bande du dessus du bois (à 19°, le dessus paraît environ
   3 fois moins épais qu'il ne l'est vraiment).
@@ -64,8 +69,8 @@ colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est
 
 ### Le pion de nos mercenaires sur le plateau (Idan, 2026-12-25)
 
-Pour **le pion de nos mercenaires uniquement** (les pions V2) ; celui des ennemis reste à faire (Idan : « c'est le
-pion uniquement de nos mercenaires »).
+Pour **le pion de nos mercenaires uniquement** (les pions V2) ; la taille et la pose de l'écu des ennemis restent à
+décider (Idan : « c'est le pion uniquement de nos mercenaires »).
 
 - **Taille** : 120 px de large au départ (zoom 1,9 sur un écran de 1920 × 1080), ornements compris (Idan : « 120,
   c'est très bien »). Deux pions sur des cases voisines en diagonale (80,6 px entre leurs centres) se chevauchent un

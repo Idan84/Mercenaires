@@ -62,6 +62,7 @@ function openCampScene(scene="home"){
   }
   if(document.body.dataset.campScene==="quartermaster"&&target!=="quartermaster"&&typeof closeQuartermaster==="function") closeQuartermaster();
   document.body.dataset.campScene=target;
+  if(target==="merchant"&&!samePanel&&typeof merchantHome!=="undefined") merchantHome.enter();
   if(target==="memorial"&&typeof enterMemorial==="function") enterMemorial();
   if(target==="mercenaries"&&typeof renderMercenaryRoster==="function") renderMercenaryRoster();
   updateCampHomeIcon();
@@ -586,6 +587,10 @@ function initializeScreenUi(){
     if(event.key!=="Escape"||event.repeat) return;
     if(!$("game-pause").classList.contains("hidden")){event.preventDefault();setPauseOpen(false);return;}
     if(document.querySelector("dialog[open]")) return;
+    if(currentScreen()==="camp"&&document.body.dataset.campScene==="merchant"&&typeof merchantHome!=="undefined"&&merchantHome.back()){
+      event.preventDefault();
+      return;
+    }
     if(currentScreen()==="camp"&&document.body.dataset.campScene==="building"&&typeof buildingPageCode!=="undefined"&&buildingPageCode==="magic_school"&&typeof magicSchoolUi!=="undefined"&&magicSchoolUi.back()){
       event.preventDefault();
       return;

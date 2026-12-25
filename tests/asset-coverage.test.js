@@ -47,9 +47,14 @@ assert.equal(schoolFrames.length,new Set(spells.map(s=>s.ecole)).size);
 assert.ok(schoolFrames.every(i=>i.present),"un cadre par école de magie");
 assert.ok(byKey.frames.groups[1].items.every(i=>i.present),"cadres de tier T1 à T4 présents");
 
-// Ennemis et invocations : pas encore d'image dans le jeu, tout est « à produire ».
+// Un même portrait de troupe peut couvrir plusieurs lignes et rangs.
 assert.equal(byKey.enemies.groups.flatMap(g=>g.items).length,reference.enemyArchetypes.rows.length);
-assert.ok(byKey.enemies.groups.flatMap(g=>g.items).every(i=>i.present===false&&i.planned===false));
+const enemies=byKey.enemies.groups.flatMap(g=>g.items);
+assert.equal(enemies.filter(i=>i.present).length,reference.enemyArchetypes.rows.filter(e=>e.portrait).length);
+for(const item of enemies.filter(i=>i.present)){
+  assert.ok(fs.existsSync(path.join(ROOT,"assets-src","Ennemis",item.file)),item.file);
+  assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",item.url)),item.url);
+}
 assert.deepEqual(byKey.summons.groups.flatMap(g=>g.items).map(i=>i.file).sort(),reference.summonArchetypes.rows.map(r=>r.code+".jpg").sort());
 
 // Équipement : chaque objet de référence, T1 à T4, d'après equipment-art.js.

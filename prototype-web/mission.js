@@ -5566,7 +5566,6 @@ function missionRosterMagic(u){
 
 function missionHpClass(pct){ return pct<=30?" hp-low":pct<=60?" hp-mid":""; }
 
-// Le tier de l’archétype fixe le cadre, y compris pour les chefs. Les ennemis du test libre sont Normal.
 // Cadre de nos personnages en combat (Idan, 2026-11-06 : « un cadre de couleur pour nos personnages ? Archer / CAC /
 // Magie » ; « combat seulement », « on ne touche pas aux ennemis ») : la couleur de leur domaine du moment (bleu, vert,
 // violet ; styles.css) sur le pion, la barre d'ordre de jeu et la liste. Ni les ennemis, ni les invocations.
@@ -5575,11 +5574,39 @@ function missionDomainAttr(unit){
   const domain=unit.character?.domain||unit.character?.equipment?.profile?.type;
   return ["melee","ranged","magic"].includes(domain)?` data-domain="${domain}"`:"";
 }
+// Cartouche B. Les pictos et les chiffres partagent le même repère à toutes les tailles.
+// Les chiffres sont tracés pour que III et IV restent distincts sans dépendre de la police.
+const MISSION_WEAPONS={
+  Lancier:'<g transform="translate(32 83) rotate(32)"><path d="M-2 0V17H2V0M0-19L7-3 3 2H-3L-7-3Z"/><path fill="#b68a50" stroke="none" d="M0-17L6-3 0 1Z"/><path d="M-4 2H4V5H-4Z"/></g>',
+  Frondeur:'<path d="M17 86Q12 67 34 66Q49 66 48 78L43 78Q43 69 33 70Q19 70 21 84Z"/><circle cx="23" cy="84" r="7"/><path d="M15 81Q20 91 31 84L29 91Q19 95 14 86ZM21 91L41 75 44 78 26 94Z"/>',
+  Archer:'<path d="M18 69Q43 67 45 95L40 89Q38 74 23 74Z"/><path d="M18 69L45 95" stroke="#ffedbc" stroke-width="2.5"/><path d="M16 91L38 71 34 68 49 65 45 80 42 76 21 96Z"/>',
+  Guerrier:'<path d="M17 91L41 65 48 64 48 71 21 95ZM16 79L32 94 28 98 12 83Z"/><circle cx="38" cy="86" r="12"/><circle cx="38" cy="86" r="8" fill="#704125"/><circle cx="38" cy="86" r="3.5"/>',
+  Assassin:'<path d="M16 65L26 70 44 93 40 97 20 74ZM33 94L43 84 46 87 36 97Z"/><path d="M48 65L38 70 20 93 24 97 44 74ZM31 94L21 84 18 87 28 97Z"/>'
+};
+function missionWeaponBadge(arch){
+  const icon=MISSION_WEAPONS[arch.ligne],rank=Number(arch.tier);
+  if(!icon||![1,2,3,4].includes(rank)) return "";
+  const numeral=["I","II","III","IV"][rank-1];
+  const bar='<path d="M-4.5 75H4.5V77L2.5 78V92L4.5 93V95H-4.5V93L-2.5 92V78L-4.5 77Z"/>';
+  const bars=rank===4
+    ? '<g transform="translate(50 0)">'+bar+'</g><path d="M56 75H67V77L64 78 69 90 74 78 71 77V75H80V77L78 78 71 95H66L59 78 56 77Z"/>'
+    : Array.from({length:rank},(_,i)=>'<g transform="translate('+(62+11*(i-(rank-1)/2))+' 0)">'+bar+'</g>').join("");
+  return `<svg class="mission-weapon-badge" viewBox="0 0 100 100" role="img" aria-label="${esc(arch.ligne)} ${numeral}">
+    <path d="M19 72H81L88 85 81 98H19L12 85Z" fill="#190f0c" stroke="#100805" stroke-width="3"/>
+    <path d="M20 72H80L87 85 80 98H20L13 85Z" fill="#281611" stroke="#c7985d" stroke-width="1.7"/>
+    <g transform="translate(-1 2) scale(.96)" fill="#ffedbc" stroke="#1b1009" stroke-width="1.5" stroke-linejoin="round">${icon}</g>
+    <g fill="#ffedbc">${bars}</g></svg>`;
+}
 function renderMissionPortrait(unit,variant){
-  const portrait=renderAvatar(unit.character,{variant,kind:"portrait"});
-  if(unit.team!=="enemy"||unit.summon) return portrait;
-  const tier=unit.character.archetype?missionRules().archetype(unit.character.archetype)?.tier:null;
-  const rank=["novice","normal","veteran","elite"][Number(tier)-1]||"normal";
+  const character=unit.character,options={variant,kind:"portrait"};
+  if(unit.team!=="enemy"||unit.summon) return renderAvatar(character,options);
+  const arch=character.archetype?missionRules().archetype(character.archetype):null;
+  if(arch?.portrait){
+    const face=renderAvatar({...character,avatar:{portrait:"/assets/"+arch.portrait}},options);
+    return `<span class="mission-enemy-face">${face}${missionWeaponBadge(arch)}</span>`;
+  }
+  const portrait=renderAvatar(character,options);
+  const rank=["novice","normal","veteran","elite"][Number(arch?.tier)-1]||"normal";
   return `<span class="enemy-rank-portrait" data-enemy-rank="${rank}">${portrait}<img class="enemy-rank-ring" src="/assets/enemy-ranks/${rank}.webp" alt="" aria-hidden="true" decoding="async"></span>`;
 }
 

@@ -12,6 +12,10 @@
       "key": "code"
     },
     {
+      "source": "Portrait",
+      "key": "portrait"
+    },
+    {
       "source": "Faction",
       "key": "faction"
     },
@@ -145,6 +149,7 @@
     {
       "nom": "Lancier gobelin novice",
       "code": "goblin_spearman_novice",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -203,6 +208,7 @@
     {
       "nom": "Lancier gobelin",
       "code": "goblin_spearman",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -263,6 +269,7 @@
     {
       "nom": "Lancier gobelin vétéran",
       "code": "goblin_spearman_veteran",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -323,6 +330,7 @@
     {
       "nom": "Lancier gobelin d’élite",
       "code": "goblin_spearman_elite",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -384,6 +392,7 @@
     {
       "nom": "Frondeur gobelin novice",
       "code": "goblin_slinger_novice",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -442,6 +451,7 @@
     {
       "nom": "Frondeur gobelin",
       "code": "goblin_slinger",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -500,6 +510,7 @@
     {
       "nom": "Frondeur gobelin vétéran",
       "code": "goblin_slinger_veteran",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -560,6 +571,7 @@
     {
       "nom": "Frondeur gobelin d’élite",
       "code": "goblin_slinger_elite",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -620,6 +632,7 @@
     {
       "nom": "Archer gobelin novice",
       "code": "goblin_archer_novice",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -678,6 +691,7 @@
     {
       "nom": "Archer gobelin",
       "code": "goblin_archer",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -738,6 +752,7 @@
     {
       "nom": "Archer gobelin vétéran",
       "code": "goblin_archer_veteran",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -798,6 +813,7 @@
     {
       "nom": "Archer gobelin d’élite",
       "code": "goblin_archer_elite",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -858,6 +874,7 @@
     {
       "nom": "Guerrier gobelin novice",
       "code": "goblin_warrior_novice",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -921,6 +938,7 @@
     {
       "nom": "Guerrier gobelin",
       "code": "goblin_warrior",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -984,6 +1002,7 @@
     {
       "nom": "Guerrier gobelin vétéran",
       "code": "goblin_warrior_veteran",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -1048,6 +1067,7 @@
     {
       "nom": "Guerrier gobelin d’élite",
       "code": "goblin_warrior_elite",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -1112,6 +1132,7 @@
     {
       "nom": "Assassin gobelin novice",
       "code": "goblin_assassin_novice",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -1171,6 +1192,7 @@
     {
       "nom": "Assassin gobelin",
       "code": "goblin_assassin",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -1230,6 +1252,7 @@
     {
       "nom": "Assassin gobelin vétéran",
       "code": "goblin_assassin_veteran",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",
@@ -1289,6 +1312,7 @@
     {
       "nom": "Assassin gobelin d’élite",
       "code": "goblin_assassin_elite",
+      "portrait": "ennemis/goblin.webp",
       "faction": "Gobelins",
       "peuple": "Gobelin",
       "culture": "Gobelins des cavernes",

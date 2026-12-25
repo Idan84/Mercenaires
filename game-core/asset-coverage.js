@@ -60,9 +60,10 @@
     const enemies=rows(reference.enemyArchetypes);
     const lines=[...new Set(enemies.map(e=>(e.peuple||"Autres")+" — "+(e.ligne||"autres")))];
     return {key:"enemies",title:"Ennemis types",master:"assets-src/Ennemis/<code>.jpg",
-      note:"Le jeu n'affiche pas encore d'image d'ennemi : leurs pions montrent leurs initiales.",
+      note:"Un portrait peut servir à plusieurs troupes. Le jeu y ajoute le pictogramme de la ligne et le rang.",
       groups:lines.map(line=>({name:line,items:enemies.filter(e=>(e.peuple||"Autres")+" — "+(e.ligne||"autres")===line)
-        .map(e=>({name:e.nom,file:e.code+".jpg",planned:false}))}))};
+        .map(e=>({name:e.nom,file:e.portrait?e.portrait.split("/").pop().replace(/\.webp$/,".jpg"):e.code+".jpg",
+          planned:Boolean(e.portrait),present:Boolean(e.portrait),url:e.portrait?"assets/"+e.portrait:null}))}))};
   }
 
   function summonSection(reference){

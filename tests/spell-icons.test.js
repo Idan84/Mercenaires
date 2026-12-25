@@ -68,8 +68,8 @@ assert.doesNotMatch(ui,/gear-school/,"ni logo d'école sur la case");
 const formulaOf=f=>new Function("magicRules",ui.match(/function spellEffectFormula\(row\) \{[\s\S]*?\n\}/)[0]
   +"\nreturn spellEffectFormula;")(()=>({effectFormula:()=>f}));
 const nb=t=>t.replace(/ /g,"\u00a0");
-assert.equal(formulaOf({dice:"2D6",perPower:0.1})({code:"crush"}),nb("(2D6 × Puissance magique ÷ 10)"));
-assert.equal(formulaOf({dice:"1D6",perPower:0.03})({code:"blood_pact"}),nb("(1D6 × 3 % de la Puissance magique)"));
+assert.equal(formulaOf({dice:"2D6",perPower:0.1})({code:"crush"}),nb("10 % (2D6 Puissance magique)"));
+assert.equal(formulaOf({dice:"1D6",perPower:0.03})({code:"blood_pact"}),nb("3 % (1D6 Puissance magique)"));
 assert.equal(formulaOf(null)({code:"purge"}),null);
 assert.match(ui,/spellText\(\{stats:\{\}, skills:\{\}, spells:\[\]\}, row, formula \? \{effet:formula\} : null\)/);
 

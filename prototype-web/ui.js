@@ -1725,11 +1725,9 @@ function spellText(c, row, override = null) {
 function spellEffectFormula(row) {
   const f = typeof magicRules === "function" && row?.code ? magicRules()?.effectFormula?.(row.code) : null;
   if (!f) return null;
-  const inverse = 1 / f.perPower, whole = Math.round(inverse);
-  const power = Math.abs(inverse - whole) < 1e-9 ? `Puissance magique ÷ ${whole}`
-    : `${String(Math.round(f.perPower * 1000) / 10).replace(".", ",")} % de la Puissance magique`;
-  // Insécables : la formule reste sur une ligne.
-  return `(${f.dice} × ${power})`.replace(/ /g, "\u00a0");
+  // « 10 % (2D6 Puissance magique) » (Idan, 2026-12-25 : « ça me semble plus joli ») ; insécable, sur une ligne.
+  const percent = String(Math.round(f.perPower * 1000) / 10).replace(".", ",");
+  return `${percent} % (${f.dice} Puissance magique)`.replace(/ /g, "\u00a0");
 }
 function spellTextBase(row) {
   const formula = spellEffectFormula(row);

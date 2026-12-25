@@ -45,7 +45,26 @@ assert.match(js,/\$\("game-hud"\)\.addEventListener\("keydown",event=>\{\n    co
 assert.match(css,/--hb-B:calc\(81\.6px \* var\(--ui-scale,1\)\);/);
 assert.doesNotMatch(css,/--hb-B:clamp\(/,"plus de plafond");
 const screenUi=fs.readFileSync(path.join(__dirname,"..","prototype-web","screen-ui.js"),"utf8");
-assert.match(screenUi,/function updateUiScale\(\)\{\s*document\.documentElement\.style\.setProperty\("--ui-scale",String\(Math\.min\(innerWidth\/1920,innerHeight\/1080\)\)\);\s*\}\s*updateUiScale\(\);/,"--ui-scale : le plus petit des rapports largeur / 1920 et hauteur / 1080");
+// La toile 16:9 (Idan, 2026-11-27 : « On rétrécit et on met des bords noirs pour les autres écrans. On centre toujours
+// notre fenêtre. ») : --ui-scale est le plus petit des rapports largeur / 1920 et hauteur / 1080, la toile est centrée.
+{
+  const src=screenUi.slice(screenUi.indexOf("function gameFrame(){"),screenUi.indexOf("updateUiScale();"));
+  const toile=(innerWidth,innerHeight)=>{
+    const props={};
+    const document={documentElement:{style:{setProperty:(k,v)=>{ props[k]=v; }}}};
+    new Function("innerWidth","innerHeight","document",src+"updateUiScale();")(innerWidth,innerHeight,document);
+    return props;
+  };
+  assert.deepEqual(toile(1920,1080),{"--ui-scale":"1","--frame-x":"0px","--frame-y":"0px","--frame-w":"1920px","--frame-h":"1080px"});
+  assert.deepEqual(toile(2560,1080),{"--ui-scale":"1","--frame-x":"320px","--frame-y":"0px","--frame-w":"1920px","--frame-h":"1080px"},
+    "plus large que le 16:9 : bandes noires à gauche et à droite");
+  assert.deepEqual(toile(1280,1024),{"--ui-scale":String(1280/1920),"--frame-x":"0px","--frame-y":"152px","--frame-w":"1280px","--frame-h":"720px"},
+    "plus haut que le 16:9 : bandes noires en haut et en bas");
+}
+assert.match(css,/body \{ position: fixed; left: var\(--frame-x,0px\); top: var\(--frame-y,0px\); width: var\(--frame-w,100vw\); height: var\(--frame-h,100vh\);/,
+  "le <body> est la toile");
+assert.match(css,/dialog:modal\{inset:calc\(var\(--frame-y,0px\) \/ var\(--ui-scale,1\)\) calc\(var\(--frame-x,0px\) \/ var\(--ui-scale,1\)\)\}/,
+  "une fenêtre modale se cale sur la toile");
 assert.match(screenUi,/addEventListener\("resize",\(\)=>\{ updateUiScale\(\);/,"à jour au redimensionnement");
 assert.match(css,/--ht-B:calc\(var\(--hb-B\) \* var\(--ht-barre\)\);/,"la taille de la barre du haut");
 assert.match(css,/--hb-top:calc\(var\(--ht-B\) \* var\(--ht-top\)\);/,"la bande sombre à --ht-top bandes du haut de l'écran");

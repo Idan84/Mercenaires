@@ -14,6 +14,6 @@ Depuis ce dossier, lancer `python3 -m http.server 8075 --bind 127.0.0.1` puis ou
 2. Poser chaque disque à 192 × 206 en y=87, x=424+203×(i−(N−1)/2), i de 0 à N−1 pour N disques.
 3. Appliquer la finition sur le métal uniquement. Chaque PNG bronze, argent ou or est une palette. Utiliser la valeur de gris comme coordonnée x et la ligne 128 comme coordonnée y. Conserver l'alpha.
 4. Avatar plein pied 9:16 sur le panneau plein, centré en (520,932). Largeur 738, hauteur 1312 × cos(19°) ≈ 1240,5. Les quatre coins sont masqués sur 49 px en diagonale pour conserver les rivets. Ne pas appliquer une seconde projection. Ajouter pictos et jauge en dernier.
-5. Pour des voisins décalés de 80,6 px, le test utilise une largeur totale de 76 px. Trier par profondeur pour les unités alignées directement derrière.
+5. En jeu, utiliser 120 px pour la toile entière, ornements compris, au zoom 1,9 sur 1920 × 1080 (doc 21). Les centres voisins en diagonale sont espacés de 80,6 px. Trier les pions par profondeur. La planche historique montre un essai à 76 px.
 
 Les médaillons sont indépendants du niveau. Le jeu fournira les pictos, la jauge de vie, le filet de camp et l’ombre au sol. Le point d’appui est le milieu du bord inférieur du socle. Le rendu de référence utilise les palettes sans compression destructive afin de préserver les correspondances de gris.

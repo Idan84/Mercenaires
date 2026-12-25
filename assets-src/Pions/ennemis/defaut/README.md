@@ -17,4 +17,4 @@ Depuis ce dossier, lancer `python3 -m http.server 8075 --bind 127.0.0.1` et ouvr
 - Rang I sans ornement. Pour II à V, superposer uniquement le PNG du rang à (0, 0). Le cinquième rang visuel n’ajoute aucune catégorie de jeu.
 - `acier-noir-hex.png` en 110 × 126, de zéro à quatre fois selon les états. Pour i de 0 à N−1, décalage d = 116 × (i − (N−1)/2). Centre en (325 + d, 80 + 0,39 × |d|).
 
-Les pictos de la planche sont illustratifs. Le moteur fournira les états, la jauge de vie et l’ombre au sol. À 76 px de large, les ornements restent dans la largeur du pion, pour un pas horizontal de 80,6 px.
+Les pictos de la planche sont illustratifs. Le moteur fournira les états, la jauge de vie et l’ombre au sol. En jeu, utiliser 120 px pour la toile entière de l’écu au zoom 1,9 sur 1920 × 1080 (doc 21). Le pas diagonal de 80,6 px implique un tri par profondeur. Les 76 px de la planche correspondent à un ancien essai.

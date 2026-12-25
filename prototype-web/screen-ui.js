@@ -3,10 +3,28 @@
 // L'échelle de l'interface (Idan, 2026-11-19 : « A, on part sur tout proportionnel ») : un écran est réglé pour
 // 1920 × 1080, puis suit la taille de l'écran d'un bloc, comme l'échelle d'interface d'Unreal : --ui-scale, le plus petit
 // des rapports largeur / 1920 et hauteur / 1080 (0,67 en 1280 × 720, 1,33 en 2560 × 1440).
+// La toile du jeu (Idan, 2026-11-27 : « Le jeu en prototype fait 3840 × 2160. On rétrécit et on met des bords noirs pour
+// les autres écrans. On centre toujours notre fenêtre. ») : une toile 16:9 centrée, à l'échelle --ui-scale, et des bandes
+// noires autour. Le <body> est cette toile (styles.css) : les écrans en plein écran s'y calent d'eux-mêmes.
+function gameFrame(){
+  const scale=Math.min(innerWidth/1920,innerHeight/1080),w=1920*scale,h=1080*scale;
+  return {x:(innerWidth-w)/2,y:(innerHeight-h)/2,w,h,scale};
+}
 function updateUiScale(){
-  document.documentElement.style.setProperty("--ui-scale",String(Math.min(innerWidth/1920,innerHeight/1080)));
+  const f=gameFrame(),style=document.documentElement.style;
+  style.setProperty("--ui-scale",String(f.scale));
+  style.setProperty("--frame-x",f.x+"px");
+  style.setProperty("--frame-y",f.y+"px");
+  style.setProperty("--frame-w",f.w+"px");
+  style.setProperty("--frame-h",f.h+"px");
 }
 updateUiScale();
+// Une bulle flottante (fiche au survol, carte d'objet, picto, menu d'échange) se place en pixels d'écran, dans la toile ;
+// posée dans la page, ses coordonnées partent du coin de la toile (ox, oy) ; dans une fenêtre ouverte, de l'écran.
+function floatFrame(el){
+  const f=gameFrame(),inPage=el?.parentElement===document.body;
+  return {...f,ox:inPage?f.x:0,oy:inPage?f.y:0};
+}
 
 // Écran courant sur <body data-screen> : accueil, création, camp, mission ou fin de partie.
 // Il se déduit des panneaux visibles, sans toucher aux modules qui les affichent ; styles.css
@@ -62,6 +80,7 @@ function openCampScene(scene="home"){
   }
   if(document.body.dataset.campScene==="quartermaster"&&target!=="quartermaster"&&typeof closeQuartermaster==="function") closeQuartermaster();
   document.body.dataset.campScene=target;
+  if(target==="merchant"&&!samePanel&&typeof merchantHome!=="undefined") merchantHome.enter();
   if(target==="memorial"&&typeof enterMemorial==="function") enterMemorial();
   if(target==="mercenaries"&&typeof renderMercenaryRoster==="function") renderMercenaryRoster();
   updateCampHomeIcon();
@@ -202,12 +221,6 @@ function applyHudBar(culture){
   paintHudBar(topBar,culture,kit?null:data);
   paintHudBar(bottomBar,culture,bottom);
   const root=document.documentElement?.style;
-  // Les barres de l'atelier remplissent toute la largeur de l'écran, à leurs proportions : leur image suit la largeur.
-  // La bande B suit donc la largeur aussi (81,6 px pour 1920 de large, 4,25 vw), sinon, dans une fenêtre plus large que
-  // le 16:9, le bouton et les pictos, réglés sur la hauteur, rapetissent et descendent par rapport à l'image (Idan,
-  // 2026-12-25 : « dans l'atelier des cultures, c'est parfait... en jeu, j'ai ce trou »).
-  if(media) root?.setProperty("--hb-B","4.25vw");
-  else root?.removeProperty("--hb-B");
   setHudVars(root,HUD_TOP_VARS,layout?layout.haut:data?.haut);
   setHudVars(root,HUD_BOTTOM_VARS,layout?layout.bas:bottom?.bas);
   bottomBar?.classList.toggle("has-ornament",Boolean(bottom));
@@ -592,6 +605,10 @@ function initializeScreenUi(){
     if(event.key!=="Escape"||event.repeat) return;
     if(!$("game-pause").classList.contains("hidden")){event.preventDefault();setPauseOpen(false);return;}
     if(document.querySelector("dialog[open]")) return;
+    if(currentScreen()==="camp"&&document.body.dataset.campScene==="merchant"&&typeof merchantHome!=="undefined"&&merchantHome.back()){
+      event.preventDefault();
+      return;
+    }
     if(currentScreen()==="camp"&&document.body.dataset.campScene==="building"&&typeof buildingPageCode!=="undefined"&&buildingPageCode==="magic_school"&&typeof magicSchoolUi!=="undefined"&&magicSchoolUi.back()){
       event.preventDefault();
       return;

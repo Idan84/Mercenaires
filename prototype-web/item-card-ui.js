@@ -205,14 +205,16 @@ function showItemCard(tile){
   // Dans un menu (Donner, Troquer…), la carte se met à côté du menu, pas sur ses options.
   const menu=tile.closest(".deal-menu");
   const box=(menu||tile).getBoundingClientRect(),row=tile.getBoundingClientRect(),card=float.getBoundingClientRect(),gap=12,margin=8;
+  // Dans la toile 16:9 (screen-ui.js, floatFrame), puis depuis le coin de l'hôte.
+  const F=typeof floatFrame==="function"?floatFrame(float):{x:0,y:0,w:innerWidth,h:innerHeight,ox:0,oy:0};
   let left=box.right+gap;
-  if(left+card.width>innerWidth-margin) left=box.left-gap-card.width;
-  left=Math.max(margin,Math.min(left,innerWidth-margin-card.width));
-  const top=Math.max(margin,Math.min(row.top+row.height/2-card.height/2,innerHeight-margin-card.height));
+  if(left+card.width>F.x+F.w-margin) left=box.left-gap-card.width;
+  left=Math.max(F.x+margin,Math.min(left,F.x+F.w-margin-card.width));
+  const top=Math.max(F.y+margin,Math.min(row.top+row.height/2-card.height/2,F.y+F.h-margin-card.height));
   // Tout proportionnel : la position se calcule en pixels d'écran, l'élément est mis à l'échelle (zoom) : on divise.
   const z=float.currentCSSZoom||1;
-  float.style.left=left/z+"px";
-  float.style.top=top/z+"px";
+  float.style.left=(left-F.ox)/z+"px";
+  float.style.top=(top-F.oy)/z+"px";
 }
 
 function hideItemCard(){

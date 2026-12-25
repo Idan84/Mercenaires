@@ -45,6 +45,11 @@ colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est
 
 ### Le pion en bois (un seul PNG)
 
+> **Mercenaires : pions V2** (Chatty, visuels validés par Idan, 2026-12-25), dans `assets-src/Pions/mercenaires/`
+> (voir son README) : un cadre de métal, un ornement par niveau (II à V), de zéro à quatre médaillons et trois
+> finitions (bronze, argent, or), assemblés par le code avec l'avatar. Dans le test de Chatty, le pion fait 76 px de
+> large au départ, ornements compris, pour 80,6 px entre deux cases voisines. Ce qui suit reste la base de la maquette.
+
 - **Dessiné sous l'angle B** : on voit la face, et une fine bande du dessus du bois (à 19°, le dessus paraît environ
   3 fois moins épais qu'il ne l'est vraiment).
 - **Une fenêtre transparente au format 9:16** dans la face : le code y place l'avatar, en entier.
@@ -86,7 +91,7 @@ La liste complète, les sens des arêtes, les dimensions et les gabarits : doc 2
 
 - **Masters** : PNG transparents (fond détouré), dans `assets-src/` ; le jeu les convertit en WebP.
 - **Noms de fichiers** sans accents ni espaces (Hostinger).
-- Le dossier de dépôt des premiers pions et décors reste à fixer avec Idan.
+- Les pions des mercenaires sont dans `assets-src/Pions/mercenaires/` ; le dossier des décors reste à fixer (doc 22).
 
 ## 6 — Limites
 

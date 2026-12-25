@@ -610,6 +610,9 @@ function attachMissionMount(unit){
   const rides=e.canRide({character:unit.character},{character:horse});
   if(!rides&&!rules.mountSheet(code)?.compagnon) return null;
   if(own.item) horse.mount.itemId=own.item.id;
+  // Son avatar d'écurie (stables.js, avatarOf : le carré et le 9:16), pour son pion de la vue ISO.
+  const art=own.item?missionStableRules()?.avatarOf?.(own.item):null;
+  if(art) horse.avatar={id:art.id,full:art.portrait,portrait:art.carre};
   const pvMax=e.maxHp({character:horse,activeSet:1});
   const mount={id:unit.id+"-mount",character:horse,team:unit.team,isCaptain:false,isLieutenant:false,hp:pvMax,pvMax,alive:true,
     activeSet:1,prone:false,acted:true,movementRemaining:0,attackAvailable:false,quickAvailable:false,fleeing:false,fleeTurn:0,
@@ -5600,16 +5603,49 @@ function renderMissionPortrait(unit,variant){
 // réputation (Idan, 2026-12-25 : « Bronze / Argent / Or pour la réputation. Les ornements 1 à 5 pour le nombre
 // d'étoiles de réputation (1, pas d'ornement) ») ; les ennemis l'écu V4, avec l'ornement de leur rang (I à IV). L'avatar plein pied, la vie dans la fente du pied, le nom au survol, l'ombre au
 // sol. Le pion pose le bord avant de son pied sous le centre de sa case (mission-iso.js).
+// La finition d'un pion V2 : le métal de la réputation de son mercenaire, et ses étoiles (l'ornement, dès 2).
+function missionIsoFinish(unit){
+  const rep=typeof starRules==="function"?starRules().personal(unit.character.reputation):null;
+  return {fin:{bronze:"bronze",silver:"argent",gold:"or"}[rep?.metalKey]||"bronze",etoiles:Math.max(1,Math.min(5,Number(rep?.stars)||1))};
+}
+// Un mercenaire monté (Chatty, assets-src/Pions/montures/*/README.md ; compositions validées par Idan) : le socle commun
+// couché sur le plateau, la monture dans le cadre simple, le cavalier avec l'ornement de sa réputation, la même finition
+// pour les trois ; chaque jauge suit ses PV (le cavalier en vert, la monture en ambre). Le groupe disparaît dès que la
+// monture n'est plus active (à pied, à terre, monture tombée) : chacun reprend son pion.
+function renderMissionIsoMounted(unit,horse,classes,pct){
+  const e=game.mission.engine,taille=e.sizeOf(unit);
+  const centres=missionFootprint(unit).map(c=>missionHexPixel(c.q,c.r));
+  const g=MISSION_ISO.mounted(taille,centres);
+  if(!g) return null;
+  const {fin,etoiles}=missionIsoFinish(unit),px=v=>Math.round(v*100)/100+"px",P=g.plaque;
+  const img=(src,cls)=>`<img class="${cls}" src="/assets/pions/${src}" alt="" aria-hidden="true" decoding="async">`;
+  const hpOf=u=>Math.max(0,Math.min(100,Math.round(u.hp/u.pvMax*100)));
+  const pion=(who,layer,art,bar,extra)=>{
+    const w=layer.width,h=w*MISSION_ISO.PION.ratio,pose=MISSION_ISO.POSE.v2,hp=who===unit?pct:hpOf(who);
+    return `<div class="iso-pion iso-v2${extra}" style="width:${px(w)};height:${px(h)};left:${px(layer.x-P.x-pose.ax*w)};top:${px(layer.y-P.y-pose.ay*h)};transform-origin:${pose.ax*100}% ${pose.ay*100}%">
+        ${art}<span class="iso-face">${renderAvatar(who.character,{variant:"detail",kind:"full"})}</span>
+        <span class="iso-hp${missionHpClass(hp)}" style="left:${bar.left}%;width:${bar.width}%"><i style="width:${hp}%"></i></span>
+        ${who===unit?`<strong>${esc(unit.character.name.split(" ")[0])}</strong>`:""}
+      </div>`;
+  };
+  const ws=P.width,cx=P.left+P.width/2,cy=P.top+P.height/2,off=MISSION_ISO.unproject(cx+ws*0.05,cy+ws*0.04),d=ws*1.04;
+  return `<div class="${classes.join(" ")} iso-token iso-monte"${missionDomainAttr(unit)} data-unit-id="${esc(String(unit.id))}" data-hex-q="${unit.q}" data-hex-r="${unit.r}" style="left:${px(P.x)};top:${px(P.y)}">
+      <i class="iso-ombre" aria-hidden="true" style="width:${px(d)};height:${px(d)};left:${px(off.x-d/2)};top:${px(off.y-d/2)}"></i>
+      <span class="iso-socle" aria-hidden="true" style="transform:${MISSION_ISO.FLAT}"><img src="/assets/pions/${g.socle}-${fin}.webp" alt="" decoding="async" style="left:${px(P.left)};top:${px(P.top)};width:${px(P.width)};height:${px(P.height)}"></span>
+      ${pion(horse,g.monture,img(`cadre-${fin}.webp`,"iso-art"),g.jauges.monture," iso-monture")}
+      ${pion(unit,g.cavalier,(etoiles>1?img(`niveau-${etoiles}-${fin}.webp`,"iso-art"):"")+img(`cadre-${fin}.webp`,"iso-art"),g.jauges.cavalier,"")}
+    </div>`;
+}
 function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
   const enemy=unit.team==="enemy"&&!unit.summon,kind=enemy?"ecu":"v2";
+  const horse=!enemy&&!unit.summon&&unit.alive&&game.mission?.engine?.mountOf?.(unit);
+  if(horse&&MISSION_ISO.MONTE[game.mission.engine.sizeOf(unit)]){ const html=renderMissionIsoMounted(unit,horse,classes,pct); if(html) return html; }
   const a=MISSION_ISO.anchor(center.x,center.y,kind),sz=MISSION_ISO.size(taille),sh=MISSION_ISO.shadows(kind,taille);
   const pose=MISSION_ISO.POSE[kind],px=v=>Math.round(v*100)/100+"px";
   const tier=enemy&&unit.character.archetype?Math.max(1,Math.min(5,Number(missionRules().archetype(unit.character.archetype)?.tier)||1)):1;
   const img=(src,cls)=>`<img class="${cls}" src="/assets/pions/${src}" alt="" aria-hidden="true" decoding="async">`;
   // La réputation : le métal donne la finition, les étoiles l'ornement (posé derrière le cadre, comme dans rendu.js).
-  const rep=!enemy&&!unit.summon&&typeof starRules==="function"?starRules().personal(unit.character.reputation):null;
-  const fin={bronze:"bronze",silver:"argent",gold:"or"}[rep?.metalKey]||"bronze";
-  const etoiles=Math.max(1,Math.min(5,Number(rep?.stars)||1));
+  const {fin,etoiles}=!enemy&&!unit.summon?missionIsoFinish(unit):{fin:"bronze",etoiles:1};
   const v2=(etoiles>1?img(`niveau-${etoiles}-${fin}.webp`,"iso-art"):"")+img(`cadre-${fin}.webp`,"iso-art");
   const face=`<span class="iso-face">${renderAvatar(unit.character,{variant:"detail",kind:"full"})}</span>`;
   return `<div class="${classes.join(" ")} iso-token"${missionDomainAttr(unit)} data-unit-id="${esc(String(unit.id))}" data-hex-q="${unit.q}" data-hex-r="${unit.r}" style="left:${px(a.x)};top:${px(a.y)}">

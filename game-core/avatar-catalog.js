@@ -217,7 +217,8 @@
   // api/ennemis.php). Un avatar = deux images de la même ligne et du même tier, le 9:16 et le carré (reconnu à sa forme) :
   // « Gobelin_Lancier_T1.jpg » et « Gobelin_Lancier_T1_square.jpg » ; un numéro après le tier en fait une variante
   // (« Gobelin_Lancier_T1_2.jpg »). La ligne se lit avec son peuple ou sa faction (enemy-archetypes.json), dans un ordre
-  // ou l'autre, ou seule quand une seule faction l'a (« Troll_T4 ») ; accents, majuscules, tirets et pluriel indifférents.
+  // ou l'autre, ou seule quand une seule faction l'a (« Troll_T4 ») ; accents, majuscules, tirets et pluriel indifférents ;
+  // elle peut aussi se nommer par ses armes (« Gobelin_dagues_T1 » : l'Assassin).
   // Un nom qui vaut pour plusieurs factions (« Humain_Chef » : Voleurs, Culte des morts, Cour de sang) est ignoré et
   // signalé : la faction les départage (« Voleurs_Chef_T3 », « Culte_Chef_T3 », « Cour_Chef_T3 »).
   // Les chefs (Idan, 2026-12-25 : « Nom dans le fichier ») : le nom du chef après le tier, « Gobelin_Chef_T3_Garm.jpg »
@@ -238,8 +239,22 @@
     };
     const parCle=new Map();
     const ajoute=(k,line)=>{ if(k) parCle.set(k,(parCle.get(k)||new Set()).add(line)); };
-    for(const [line,a] of lignes){
-      const l=cle(a.ligne);
+    // La ligne se lit aussi par ses armes (Idan, 2026-12-25 : « Gobelin_dagues_T1 », « Orc_epee_bouclier_T1 ») : le premier
+    // mot de chaque arme, « bouclier » pour un bouclier, l'attaque naturelle à défaut, sans doublon.
+    const armes=new Map((rowsOf(reference.weapons)).map(w=>[w.nom,w]));
+    const parArmes=a=>{
+      const mots=(a.armes||[]).map(n=>/Boucliers/.test(armes.get(n)?.domaine||"")?"bouclier":String(n).split(/\s+/)[0]);
+      if(!mots.length&&a.attaque?.nom) mots.push(String(a.attaque.nom).split(/\s+/)[0]);
+      return cle([...new Set(mots)].join(" "));
+    };
+    const parLigne=new Map();
+    for(const a of rowsOf(reference.enemyArchetypes)) if(a.faction&&a.ligne){
+      const line=a.faction+"|"+a.ligne,set=parLigne.get(line)||new Set([cle(a.ligne)]);
+      const arme=parArmes(a);
+      if(arme) set.add(arme);
+      parLigne.set(line,set);
+    }
+    for(const [line,a] of lignes) for(const l of parLigne.get(line)){
       for(const g of [a.peuple,a.faction,String(a.faction).split(/\s+/)[0]].filter(Boolean).map(cle)){ ajoute(g+l,line); ajoute(l+g,line); }
       ajoute(l,line);
     }
@@ -247,7 +262,7 @@
     const sorted=[...(files||[])].filter(f=>f&&f.path).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
     for(const file of sorted){
       const parts=file.path.split("/"),name=parts[parts.length-1].replace(/\.[a-z0-9]+$/i,"");
-      const match=name.match(/^(.+?)[_ .-]+T([1-5])(?=$|[_ .-])(?:[_ .-]+(\d+)(?=$|[_ .-]))?/i);
+      const match=name.match(/^(.+?)[_ .-]+T([1-5])(?=$|[_ .-])(?:[_ .-]+(\d{1,3})(?=$|[_ .-]))?/i);
       if(!match){ warnings.push(`${file.path} : nom sans « Peuple_Ligne_T1 », ignoré`); continue; }
       // Le nom seul, ou précédé du sous-dossier (« Orcs/Archer_T2.jpg ») ; celui qui ne vaut que pour une ligne d'abord.
       const sets=[match[1],parts.length>1?parts[parts.length-2]+" "+match[1]:null].filter(Boolean).map(t=>parCle.get(cle(t)));
@@ -255,8 +270,10 @@
       if(!found){ warnings.push(`${file.path} : ligne d'ennemi inconnue (« ${match[1]} »), ignoré`); continue; }
       if(found.size>1){ warnings.push(`${file.path} : « ${match[1]} » vaut pour ${[...found].map(l=>l.split("|")[0]).join(", ")} ; mettre la faction, ignoré`); continue; }
       const line=[...found][0],[faction,ligne]=line.split("|"),tier=Number(match[2]),variante=Number(match[3])||1;
-      // Après le tier (et la variante) : le nom du chef, sans « square » ni « carre ».
-      const reste=name.slice(match.index+match[0].length).split(/[_ .]+/).filter(w=>w&&!/^(square|carre|carré)$/i.test(w)).join(" ");
+      // Après le tier (et la variante) : le nom du chef, sans « square » ni « carre », ni le suffixe ajouté au dépôt
+      // (« Gobelin_archer_T1_9fac6cec.jpg » : des chiffres et des lettres de a à f).
+      const hachage=w=>/^[0-9a-f]{6,12}$/i.test(w)&&/\d/.test(w);
+      const reste=name.slice(match.index+match[0].length).split(/[_ .]+/).filter(w=>w&&!/^(square|carre|carré)$/i.test(w)&&!hachage(w)).join(" ");
       let nom=null;
       if(reste&&ligne!=="Chef") warnings.push(`${file.path} : « ${reste} » ignoré, seuls les chefs ont un nom`);
       else if(reste){

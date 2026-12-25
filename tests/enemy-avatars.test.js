@@ -13,7 +13,7 @@ const ROOT=path.resolve(__dirname,"..");
 const read=f=>JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"));
 const enemyArchetypes=read("enemy-archetypes.json");
 const oneShotMissions=read("one-shot-missions.json");
-const reference={enemyArchetypes,oneShotMissions};
+const reference={enemyArchetypes,oneShotMissions,weapons:read("weapons.json")};
 const HAUT={w:900,h:1600},CARRE={w:1024,h:1024};
 const lignes=[...new Set(enemyArchetypes.rows.map(a=>a.faction+"|"+a.ligne))];
 
@@ -128,6 +128,27 @@ const lignes=[...new Set(enemyArchetypes.rows.map(a=>a.faction+"|"+a.ligne))];
   // La lettre donne son nom au chef : buildEnemies le passe à makeBase.
   const missions=fs.readFileSync(path.join(ROOT,"game-core","missions.js"),"utf8");
   assert.match(missions,/makeBase\(arch,\{chief,name:chief\?offer\.fields\?\.boss\|\|null:null\}\)/);
+}
+
+// 3c. Les premiers dépôts d'Idan (2026-12-25) : un suffixe ajouté au dépôt, différent pour le 9:16 et le carré
+// (« Gobelin_archer_T1_9fac6cec.jpg », « Gobelin_archer_T1_square_d9d38786.jpg ») ; des lignes nommées par leurs armes
+// (« Gobelin_dagues_T1 » : l'Assassin, « Orc_epee_bouclier_T1 » : le Guerrier) ; « HommeBete » en un mot.
+{
+  const fichiers=[
+    {path:"Gobelin_archer_T1_9fac6cec.jpg",...HAUT},{path:"Gobelin_archer_T1_square_d9d38786.jpg",...CARRE},
+    {path:"Gobelin_dagues_T2_2846c214.jpg",...HAUT},{path:"Gobelin_dagues_T2_square_93e40930.jpg",...CARRE},
+    {path:"Orc_epee_bouclier_T3_c7af6f2d.jpg",...HAUT},{path:"Orc_epee_bouclier_T3_square_34156748.jpg",...CARRE},
+    {path:"HommeBete_arbaletrier_T4_4e664273.jpg",...HAUT},{path:"HommeBete_arbaletrier_T4_square_a6dc0b43.jpg",...CARRE},
+    {path:"Orc_lancier_T2_74ea5341.jpg",...HAUT},{path:"Orc_lancier_T2_square_1010eb38.jpg",...CARRE},
+    {path:"Gobelin_Chef_T3_Garm_5e973ab9.jpg",...HAUT},{path:"Gobelin_Chef_T3_Garm_square_67ff8a62.jpg",...CARRE}
+  ];
+  const {rows,warnings}=buildEnemyAvatarCatalog(fichiers,reference);
+  assert.deepEqual(warnings,[]);
+  const ids=rows.flatMap(r=>r.avatars.map(a=>a.id));
+  assert.deepEqual(ids,["gobelins-archer-t1-01","gobelins-assassin-t2-01","gobelins-chef-t3-01-garm-le-balafre",
+    "orcs-lancier-t2-01","orcs-guerrier-t3-01","hommes-betes-arbaletrier-t4-01"]);
+  assert.equal(rows.find(r=>r.faction==="Gobelins"&&r.ligne==="Archer").avatars[0].portrait,
+    "/media/Avatars_Ennemis/Gobelin_archer_T1_square_d9d38786.jpg","le 9:16 et le carré réunis malgré leurs suffixes");
 }
 
 // 4. Le chargement du jeu, l'index PHP et la création des ennemis en mission.

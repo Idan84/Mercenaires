@@ -1336,14 +1336,14 @@ function startMissionFromSelection(){
   // Combat à cheval (Idan, 2026-11-07) : le deuxième ennemi de test est un Cavalier des voleurs, sur son destrier.
   const riderArch=typeof missionRules==="function"?missionRules().archetype("thief_rider"):null;
   if(riderArch){
-    enemyChars[1]=createCharacter({forcedPeople:riderArch.peuple,forcedCulture:riderArch.culture,role:riderArch.nom});
+    enemyChars[1]=missionEnemyBase(riderArch);
     missionRules().applyArchetype(enemyChars[1],riderArch,{idPrefix:"test-rider",name:riderArch.nom});
   }
   // Grandes créatures (Idan, 2026-11-06) : le troisième ennemi de test est un troll géant, grand (3 cases) ou énorme
   // (7 cases), au hasard.
   const rules=typeof missionRules==="function"?missionRules():null,troll=rules?.archetype("troll");
   if(troll){
-    rules.applyArchetype(enemyChars[2],troll,{idPrefix:"test-troll",name:"Troll géant"});
+    rules.applyArchetype(missionEnemyAvatar(enemyChars[2],troll),troll,{idPrefix:"test-troll",name:"Troll géant"});
     enemyChars[2].taille=Math.random()<0.5?"grande":"enorme";
   }
   const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
@@ -1426,7 +1426,7 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
   if(!chosen.length) return;
   const offer=e.offer;
   setMissionMapSize(missionRules().mapSize(offer));
-  const enemyChars=missionRules().buildEnemies(offer,arch=>createCharacter({forcedPeople:arch.peuple,forcedCulture:arch.culture,role:arch.nom}));
+  const used=new Set(),enemyChars=missionRules().buildEnemies(offer,arch=>missionEnemyBase(arch,used));
   const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
@@ -1944,7 +1944,7 @@ function startUsurerFight(kind){
   if(!captain) return false;
   setMissionMapSize(missionRules().mapSize({code:"cleanup"}));
   const offer=usurerArmy();
-  const enemyChars=missionRules().buildEnemies(offer,arch=>createCharacter({forcedPeople:arch.peuple,forcedCulture:arch.culture,role:arch.nom}));
+  const used=new Set(),enemyChars=missionRules().buildEnemies(offer,arch=>missionEnemyBase(arch,used));
   const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
@@ -4022,6 +4022,17 @@ function dissipateMissionDecoy(unit,why="touché"){
   missionLog(unit.character.name+" se dissipe ("+why+").","magic");
 }
 // Zombie : share % des caractéristiques, des compétences et des PV max du mort ; il garde son arme et son armure.
+// Avatar d'un ennemi (media/Avatars_Ennemis sur Hostinger, docs/DEPLOYMENT.md) : un de sa ligne et de son tier, un autre
+// que ceux déjà tirés pour ce combat (used) tant qu'il en reste ; sans avatar à son tier, son pion garde ses initiales.
+function missionEnemyAvatar(character,arch,used=new Set()){
+  const avatar=globalThis.MercenairesAvatarCatalog?.enemyAvatarFor(game.referenceData?.enemyAvatars,arch,{inUse:used});
+  if(avatar){ used.add(avatar.id); character.avatar=avatar; }
+  return character;
+}
+// La base d'un ennemi (missions.js, buildEnemies) : un personnage de son peuple et de sa culture, avec son avatar.
+function missionEnemyBase(arch,used){
+  return missionEnemyAvatar(createCharacter({forcedPeople:arch.peuple,forcedCulture:arch.culture,role:arch.nom}),arch,used);
+}
 function missionZombieCharacter(dead,share){
   const src=dead.character,f=share/100;
   const scale=values=>Object.fromEntries(Object.entries(values||{}).map(([k,v])=>[k,typeof v==="number"?Math.round(v*f):v]));

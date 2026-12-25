@@ -178,6 +178,28 @@ un truc dispo ». La mise en ligne crée le dossier, avec un `LISEZ-MOI.txt` (`s
 
 Pour vérifier un dépôt : https://bloodandwages.idanwizen.com/api/montures.php
 
+### Avatars des ennemis : `media/Avatars_Ennemis/`
+
+Décision d'Idan du 2026-12-25 : « J'ai fait des 9:16 et des carrés… On peut les intégrer comme les PNG equipement ? Je
+mets tout sur Hostinger et tu fais ta tambouille ? » ; « On peut faire Gobelin_Lancier_T1 ». Idan crée le dossier.
+
+- Majuscules indifférentes, comme pour les avatars.
+- Un avatar = deux images de la même ligne et du même tier : `Gobelin_Lancier_T1.jpg` (le 9:16) et
+  `Gobelin_Lancier_T1_square.jpg` (le carré, reconnu à sa forme). JPG, PNG ou WEBP. Un numéro après le tier en fait
+  une variante : `Gobelin_Lancier_T1_2.jpg` et `Gobelin_Lancier_T1_2_square.jpg`.
+- La ligne se lit avec son peuple ou sa faction (`enemy-archetypes.json`), ou seule quand une seule faction l'a
+  (`Troll_T4.jpg`) ; accents, majuscules, tirets et pluriel indifférents (`Homme-bete_Traqueur_T2.jpg`).
+- Le chef humain existe dans trois factions : il se nomme par la sienne (`Voleurs_Chef_T3.jpg`, `Culte_Chef_T3.jpg`,
+  `Cour_Chef_T3.jpg`) ; `Humain_Chef_T3.jpg` est ignoré. Les chefs 2 à 4 sont tous au tier 4.
+- `api/ennemis.php` liste le dossier, et `game-core/avatar-catalog.js` (`buildEnemyAvatarCatalog`) range chaque image.
+  Une image sans ligne connue, sans tier, ou sans sa sœur, est ignorée et signalée dans la console du navigateur.
+- À sa création, un ennemi reçoit un avatar de sa ligne et de son tier, un autre que ceux de ses compagnons tant qu'il
+  en reste (`enemyAvatarFor`, `prototype-web/mission.js` : `missionEnemyBase`). Sans avatar à son tier, son pion garde
+  ses initiales. Le carré sert au pion de la vue tactique, le 9:16 à l'écu de la vue ISO.
+- Le Design Lab (onglet Images, Ennemis types) liste les noms attendus et ceux déjà reconnus.
+
+Pour vérifier un dépôt : https://bloodandwages.idanwizen.com/api/ennemis.php
+
 ### Musique de la Taverne : `assets/audio/tavern.mp3`
 
 Déposée par Idan le 2026-10-21 directement dans `public_html/bloodandwages/assets/audio/`, à côté des musiques suivies par Git. La mise en ligne automatique n'efface que ce qu'elle avait elle-même envoyé (son manifeste) : ce fichier, qui n'existe que sur Hostinger, ne risque donc rien. Le jeu la joue en boucle à la Taverne (`prototype-web/music-ui.js`, qui gère aussi la musique du menu et le thème du camp) ; sans fichier, la Taverne reste silencieuse.

@@ -107,10 +107,34 @@ async function loadReferenceData(base = "/data/") {
   }));
   const data = Object.fromEntries(entries);
   const montures = loadMountAvatarCatalog(data);
+  const ennemis = loadEnemyAvatarCatalog(data);
   [data.avatars, data.equipmentSilhouettes, data.tagWorkshop] = await Promise.all([loadAvatarCatalog(data, base),
     loadSilhouetteCatalog(data), loadTagWorkshop(data.tagWorkshop)]);
   data.mountAvatars = await montures;
+  data.enemyAvatars = await ennemis;
   return data;
+}
+
+// Avatars des ennemis (Idan, 2026-12-25 : « On peut les intégrer comme les PNG equipement ? Je mets tout sur Hostinger
+// et tu fais ta tambouille ? ») : déposés dans media/Avatars_Ennemis, indexés par api/ennemis.php, rangés par ligne et
+// par tier (buildEnemyAvatarCatalog). Sans index (serveur local sans PHP) : aucun, les pions ennemis gardent leurs
+// initiales.
+async function loadEnemyAvatarCatalog(reference) {
+  const catalog = globalThis.MercenairesAvatarCatalog, none = { rows: [], warnings: [] };
+  try {
+    let index = null;
+    for (let i = 0; i <= AVATAR_INDEX_RETRIES && (!index || index.complete === false); i++) {
+      const response = await fetch("/api/ennemis.php", { cache: "no-cache" });
+      if (!response.ok || !/json/i.test(response.headers.get("content-type") || "")) return none;
+      index = await response.json();
+    }
+    const built = catalog.buildEnemyAvatarCatalog(index.files || [], reference,
+      { baseUrl: catalog.fileUrl("/", index.base || "media/Avatars_Ennemis") });
+    if (built.warnings.length) console.warn("Avatars des ennemis Hostinger :", built.warnings);
+    return built;
+  } catch {
+    return none;
+  }
 }
 
 // Avatars des montures (Idan, 2026-12-22 : « comme les avatars de mercenaires, un dossier sur le FTP dans lequel le jeu

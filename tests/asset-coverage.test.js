@@ -53,12 +53,14 @@ assert.ok(byKey.frames.groups[1].items.every(i=>i.present),"cadres de tier T1 à
 {
   const triples=new Set(reference.enemyArchetypes.rows.map(a=>a.faction+"|"+a.ligne+"|"+a.tier));
   const items=byKey.enemies.groups.flatMap(g=>g.items);
-  assert.equal(items.length,triples.size);
+  // Les chefs : une ligne par nom de leur faction (Idan, 2026-12-25 : « Nom dans le fichier »).
+  const chefs=[...triples].filter(t=>t.split("|")[1]==="Chef");
+  assert.equal(items.length,triples.size-chefs.length+chefs.length*6,"six noms de chef par faction");
   assert.deepEqual(byKey.enemies.groups.map(g=>g.name),[...new Set(reference.enemyArchetypes.rows.map(a=>a.faction))]);
   assert.ok(items.every(i=>i.present===false&&i.planned===undefined),"rien sur Hostinger : tout manque");
   const files=items.map(i=>i.file);
-  for(const f of ["Gobelin_Lancier_T1","Homme-bete_Traqueur_T2","Ogre_Ecraseur_T3","Voleurs_Chef_T3","Culte_Chef_T4",
-    "Cour_Chef_T4","Humain_Squelette_guerrier_T1"]) assert.ok(files.includes(f),f);
+  for(const f of ["Gobelin_Lancier_T1","Homme-bete_Traqueur_T2","Ogre_Ecraseur_T3","Voleurs_Chef_T3_Margot_la_Rouge",
+    "Culte_Chef_T4_Ozric_le_Fossoyeur","Cour_Chef_T4_Casimir_Noirsang","Humain_Squelette_guerrier_T1"]) assert.ok(files.includes(f),f);
   assert.ok(!files.some(f=>/^Humain_Chef/.test(f)),"le chef humain se nomme par sa faction");
   const withHost=Coverage.listExpected({...reference,enemyAvatars:{rows:[{faction:"Gobelins",ligne:"Lancier",
     avatars:[{id:"gobelins-lancier-t1-01",tier:1}]}]}},{equipmentArt});
@@ -70,9 +72,13 @@ assert.ok(byKey.frames.groups[1].items.every(i=>i.present),"cadres de tier T1 à
   assert.equal(note("Gobelins","Lancier T1"),"Lance · Vêtements · Usée");
   assert.equal(note("Voleurs","Cavalier T1"),"Lance + Rondache · Gambison · Usée · sur destrier");
   assert.equal(note("Cour de sang","Loup T2"),"Morsure","une bête : son attaque, sans qualité");
-  assert.match(note("Culte des morts","Chef T3"),/^Nécromancien : Bâton long · Vêtements · De bonne facture · magie : Nécromancie — noms : Morvaine/);
-  assert.match(note("Gobelins","Chef T3"),/— noms : Garm le Balafré, /);
-  assert.match(note("Gobelins","Chef T4"),/^Grand Caïd gobelin : .* ; Chef de clan gobelin : .* ; Roi des Cavernes : /);
+  assert.equal(note("Culte des morts","Chef T3 — Morvaine la Pâle"),"Nécromancien : Bâton long · Vêtements · De bonne facture · magie : Nécromancie");
+  assert.match(note("Gobelins","Chef T4 — Garm le Balafré"),/^Grand Caïd gobelin : .* ; Chef de clan gobelin : .* ; Roi des Cavernes : /);
+  const fichier=(faction,name)=>byKey.enemies.groups.find(g=>g.name===faction).items.find(i=>i.name===name).file;
+  assert.equal(fichier("Gobelins","Chef T3 — Garm le Balafré"),"Gobelin_Chef_T3_Garm_le_Balafre");
+  assert.equal(fichier("Culte des morts","Chef T4 — Sœur Cendre"),"Culte_Chef_T4_Soeur_Cendre","œ et accents ôtés");
+  assert.equal(fichier("Cour de sang","Chef T3 — Valérien d'Ombreval"),"Cour_Chef_T3_Valerien_d_Ombreval","sans apostrophe");
+  assert.match(byKey.enemies.note,/Les chefs : un avatar par nom, le nom après le tier \(Gobelin_Chef_T3_Garm_le_Balafre/);
   assert.ok(items.every(i=>i.note),"une note sous chaque avatar attendu");
 }
 assert.deepEqual(byKey.summons.groups.flatMap(g=>g.items).map(i=>i.file).sort(),reference.summonArchetypes.rows.map(r=>r.code+".jpg").sort());

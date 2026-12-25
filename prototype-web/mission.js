@@ -1426,7 +1426,7 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
   if(!chosen.length) return;
   const offer=e.offer;
   setMissionMapSize(missionRules().mapSize(offer));
-  const used=new Set(),enemyChars=missionRules().buildEnemies(offer,arch=>missionEnemyBase(arch,used));
+  const used=new Set(),enemyChars=missionRules().buildEnemies(offer,(arch,who)=>missionEnemyBase(arch,used,who));
   const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
@@ -1944,7 +1944,7 @@ function startUsurerFight(kind){
   if(!captain) return false;
   setMissionMapSize(missionRules().mapSize({code:"cleanup"}));
   const offer=usurerArmy();
-  const used=new Set(),enemyChars=missionRules().buildEnemies(offer,arch=>missionEnemyBase(arch,used));
+  const used=new Set(),enemyChars=missionRules().buildEnemies(offer,(arch,who)=>missionEnemyBase(arch,used,who));
   const engine=MercenairesCombat.createCombatEngine(game.referenceData,{onAttack:onMissionAttack,gridMap:missionGridMap,combatTurn:missionCombatTurn});
   const endRules=MercenairesMissionEnd.createMissionEndRules({reference:game.referenceData});
   const progression=MercenairesProgression.createProgressionRules({reference:game.referenceData});
@@ -4023,15 +4023,16 @@ function dissipateMissionDecoy(unit,why="touché"){
 }
 // Zombie : share % des caractéristiques, des compétences et des PV max du mort ; il garde son arme et son armure.
 // Avatar d'un ennemi (media/Avatars_Ennemis sur Hostinger, docs/DEPLOYMENT.md) : un de sa ligne et de son tier, un autre
-// que ceux déjà tirés pour ce combat (used) tant qu'il en reste ; sans avatar à son tier, son pion garde ses initiales.
-function missionEnemyAvatar(character,arch,used=new Set()){
-  const avatar=globalThis.MercenairesAvatarCatalog?.enemyAvatarFor(game.referenceData?.enemyAvatars,arch,{inUse:used});
+// que ceux déjà tirés pour ce combat (used) tant qu'il en reste ; le chef, celui à son nom (name) ; sans avatar, son pion
+// garde ses initiales.
+function missionEnemyAvatar(character,arch,used=new Set(),name=null){
+  const avatar=globalThis.MercenairesAvatarCatalog?.enemyAvatarFor(game.referenceData?.enemyAvatars,arch,{inUse:used,name});
   if(avatar){ used.add(avatar.id); character.avatar=avatar; }
   return character;
 }
 // La base d'un ennemi (missions.js, buildEnemies) : un personnage de son peuple et de sa culture, avec son avatar.
-function missionEnemyBase(arch,used){
-  return missionEnemyAvatar(createCharacter({forcedPeople:arch.peuple,forcedCulture:arch.culture,role:arch.nom}),arch,used);
+function missionEnemyBase(arch,used,who={}){
+  return missionEnemyAvatar(createCharacter({forcedPeople:arch.peuple,forcedCulture:arch.culture,role:arch.nom}),arch,used,who?.name||null);
 }
 function missionZombieCharacter(dead,share){
   const src=dead.character,f=share/100;

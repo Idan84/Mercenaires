@@ -1,0 +1,69 @@
+{
+  "taille": "enorme",
+  "grid": [
+    3,
+    3
+  ],
+  "cellWidth": 156,
+  "enemy": {
+    "kind": "ecu",
+    "scale": 3
+  },
+  "mounted": {
+    "plate": {
+      "images": {
+        "bronze": "../2x2/socle-bronze.png",
+        "argent": "../2x2/socle-argent.png",
+        "or": "../2x2/socle-or.png"
+      },
+      "sourceSize": [
+        1320,
+        660
+      ],
+      "sourceAnchor": [
+        660,
+        318
+      ],
+      "topLeft": [
+        -220,
+        -106
+      ],
+      "size": [
+        440,
+        220
+      ]
+    },
+    "frame": {
+      "sourceSize": [
+        1040,
+        1760
+      ],
+      "foot": [
+        520,
+        1758
+      ],
+      "hpCenter": [
+        520,
+        1706
+      ],
+      "hpSize": [
+        573,
+        68
+      ]
+    },
+    "mount": {
+      "offset": [
+        -34,
+        19
+      ],
+      "width": 316
+    },
+    "rider": {
+      "offset": [
+        123,
+        40
+      ],
+      "width": 123
+    }
+  }
+}

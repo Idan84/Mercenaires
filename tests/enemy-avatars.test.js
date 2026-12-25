@@ -6,13 +6,14 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
-const {buildEnemyAvatarCatalog,enemyAvatarFor}=require("../game-core/avatar-catalog.js");
+const {buildEnemyAvatarCatalog,enemyAvatarFor,enemyChiefNames}=require("../game-core/avatar-catalog.js");
 const Coverage=require("../game-core/asset-coverage.js");
 
 const ROOT=path.resolve(__dirname,"..");
 const read=f=>JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"));
 const enemyArchetypes=read("enemy-archetypes.json");
-const reference={enemyArchetypes};
+const oneShotMissions=read("one-shot-missions.json");
+const reference={enemyArchetypes,oneShotMissions};
 const HAUT={w:900,h:1600},CARRE={w:1024,h:1024};
 const lignes=[...new Set(enemyArchetypes.rows.map(a=>a.faction+"|"+a.ligne))];
 
@@ -77,14 +78,56 @@ const lignes=[...new Set(enemyArchetypes.rows.map(a=>a.faction+"|"+a.ligne))];
     "les chefs 2 à 4, tous au tier 4, le partagent");
 }
 
-// 3. Les noms que propose le Design Lab (onglet Images, Ennemis types) sont bien reconnus, un par faction, ligne et tier.
+// 3. Les noms que propose le Design Lab (onglet Images, Ennemis types) sont bien reconnus : un par faction, ligne et tier,
+// et pour les chefs un par nom, que le chef de ce nom reçoit.
 {
   const items=Coverage.listExpected(reference).find(s=>s.key==="enemies").groups.flatMap(g=>g.items);
   const essai=buildEnemyAvatarCatalog(items.flatMap(i=>[{path:i.file+".jpg",...HAUT},{path:i.file+"_square.jpg",...CARRE}]),reference);
   assert.deepEqual(essai.warnings,[]);
-  const triples=new Set(enemyArchetypes.rows.map(a=>a.faction+"|"+a.ligne+"|"+a.tier));
-  assert.equal(essai.rows.reduce((n,r)=>n+r.avatars.length,0),triples.size);
+  assert.equal(essai.rows.reduce((n,r)=>n+r.avatars.length,0),items.length);
   for(const a of enemyArchetypes.rows) assert.ok(enemyAvatarFor(essai,a),a.code);
+  const noms=enemyChiefNames(reference);
+  for(const a of enemyArchetypes.rows.filter(x=>x.ligne==="Chef")) for(const nom of noms.get(a.faction)){
+    assert.equal(enemyAvatarFor(essai,a,{name:nom})?.id,essai.rows.find(r=>r.faction===a.faction&&r.ligne==="Chef").avatars
+      .find(x=>x.tier===a.tier&&x.nom===nom).id,a.code+" "+nom);
+  }
+}
+
+// 3b. Le nom du chef dans le fichier (Idan, 2026-12-25 : « Nom dans le fichier ») : le nom entier ou son premier mot,
+// accents, œ et apostrophes indifférents ; le chef de ce nom prend cet avatar ; un chef sans le sien, un avatar sans nom
+// (jamais celui d'un autre chef) ; sans nom (l'armée de l'usurier), n'importe lequel.
+{
+  const fichiers=[
+    {path:"Gobelin_Chef_T3_Garm.jpg",...HAUT},{path:"Gobelin_Chef_T3_Garm_square.jpg",...CARRE},
+    {path:"Gobelin_Chef_T3_Skrag_Bouche-d_Egout.jpg",...HAUT},{path:"Gobelin_Chef_T3_Skrag_Bouche-d_Egout_square.jpg",...CARRE},
+    {path:"Culte_Chef_T3_Soeur_Cendre.jpg",...HAUT},{path:"Culte_Chef_T3_Soeur_Cendre_square.jpg",...CARRE},
+    {path:"Cour_Chef_T4_Valerien_d_Ombreval.jpg",...HAUT},{path:"Cour_Chef_T4_Valerien_d_Ombreval_square.jpg",...CARRE},
+    {path:"Orc_Chef_T3_Le_Balafre.jpg",...HAUT},{path:"Orc_Chef_T3_Le_Balafre_square.jpg",...CARRE},
+    {path:"Gobelin_Lancier_T1_Bob.jpg",...HAUT},{path:"Gobelin_Lancier_T1_Bob_square.jpg",...CARRE}
+  ];
+  const {rows,warnings}=buildEnemyAvatarCatalog(fichiers,reference);
+  const de=(faction,ligne)=>rows.find(r=>r.faction===faction&&r.ligne===ligne).avatars;
+  assert.deepEqual(de("Gobelins","Chef").map(a=>[a.id,a.nom]),[["gobelins-chef-t3-01-garm-le-balafre","Garm le Balafré"],
+    ["gobelins-chef-t3-01-skrag-bouche-d-egout","Skrag Bouche-d'Égout"]],"le premier mot ou le nom entier, accents rétablis");
+  assert.deepEqual(de("Culte des morts","Chef").map(a=>a.nom),["Sœur Cendre"],"œ");
+  assert.deepEqual(de("Cour de sang","Chef").map(a=>[a.tier,a.nom]),[[4,"Valérien d'Ombreval"]],"apostrophe");
+  assert.deepEqual(de("Orcs","Chef").map(a=>a.nom),["Le Balafre"],"un nom absent de la liste est gardé");
+  assert.ok(warnings.some(w=>/Orc_Chef_T3_Le_Balafre\.jpg : « Le Balafre » n'est pas dans les noms des chefs \(Orcs\), à ajouter/.test(w)));
+  assert.deepEqual(de("Gobelins","Lancier").map(a=>[a.id,a.nom]),[["gobelins-lancier-t1-01",undefined]],"seuls les chefs ont un nom");
+  assert.ok(warnings.some(w=>/Gobelin_Lancier_T1_Bob\.jpg : « Bob » ignoré, seuls les chefs ont un nom/.test(w)));
+  const caid=enemyArchetypes.rows.find(a=>a.code==="goblin_chief_1");
+  const avec=extra=>buildEnemyAvatarCatalog([...fichiers,...extra],reference);
+  assert.equal(enemyAvatarFor({rows},caid,{name:"Garm le Balafré"}).id,"gobelins-chef-t3-01-garm-le-balafre");
+  assert.equal(enemyAvatarFor({rows},caid,{name:"Skrag Bouche-d'Égout",random:()=>0}).id,"gobelins-chef-t3-01-skrag-bouche-d-egout");
+  assert.equal(enemyAvatarFor({rows},caid,{name:"Nubbz le Gras"}),null,"jamais l'avatar d'un autre chef");
+  const sansNom=avec([{path:"Gobelin_Chef_T3.jpg",...HAUT},{path:"Gobelin_Chef_T3_square.jpg",...CARRE}]);
+  assert.equal(enemyAvatarFor(sansNom,caid,{name:"Nubbz le Gras"}).id,"gobelins-chef-t3-01","un avatar sans nom");
+  assert.ok(enemyAvatarFor({rows},caid,{random:()=>0.99}),"sans nom de chef : n'importe lequel");
+  const grand=enemyArchetypes.rows.find(a=>a.code==="goblin_chief_2");
+  assert.equal(enemyAvatarFor({rows},grand,{name:"Garm le Balafré"}),null,"un avatar par tier");
+  // La lettre donne son nom au chef : buildEnemies le passe à makeBase.
+  const missions=fs.readFileSync(path.join(ROOT,"game-core","missions.js"),"utf8");
+  assert.match(missions,/makeBase\(arch,\{chief,name:chief\?offer\.fields\?\.boss\|\|null:null\}\)/);
 }
 
 // 4. Le chargement du jeu, l'index PHP et la création des ennemis en mission.
@@ -97,10 +140,10 @@ const lignes=[...new Set(enemyArchetypes.rows.map(a=>a.faction+"|"+a.ligne))];
   assert.match(php,/avatar_find_dir\(\$site, \['media', 'avatars_ennemis'\]\)/);
   assert.match(php,/\.cache\/ennemis-index\.json/);
   const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
-  assert.equal((mission.match(/buildEnemies\(offer,arch=>missionEnemyBase\(arch,used\)\)/g)||[]).length,2,
+  assert.equal((mission.match(/buildEnemies\(offer,\(arch,who\)=>missionEnemyBase\(arch,used,who\)\)/g)||[]).length,2,
     "missions et armée de l'usurier");
   assert.doesNotMatch(mission,/buildEnemies\(offer,arch=>createCharacter/);
-  assert.match(mission,/enemyAvatarFor\(game\.referenceData\?\.enemyAvatars,arch,\{inUse:used\}\)/);
+  assert.match(mission,/enemyAvatarFor\(game\.referenceData\?\.enemyAvatars,arch,\{inUse:used,name\}\)/);
   assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8"),/avatar-catalog\.js/);
 }
 console.log("Avatars des ennemis : noms, lignes et tiers, attribution en mission — OK");

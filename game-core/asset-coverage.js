@@ -60,8 +60,8 @@
   // par faction, ligne et tier (game-core/avatar-catalog.js, buildEnemyAvatarCatalog) ; présents d'après le catalogue
   // chargé (reference.enemyAvatars). Le nom proposé : le peuple, la ligne et le tier, sans accent ; la faction quand le
   // peuple ne suffit pas (« Humain_Chef » : trois factions). Sous chaque avatar, l'équipement de la fiche (Idan,
-  // 2026-12-25 : « j'ai besoin qu'on remette leur equipement que je fasse un truc cohérent ») ; sous les chefs, leur titre
-  // à chaque niveau et les noms qu'ils peuvent porter (one-shot-missions.json, noms.chefs du camp de leur faction).
+  // 2026-12-25 : « j'ai besoin qu'on remette leur equipement que je fasse un truc cohérent ») ; les chefs, leur titre à
+  // chaque niveau, et une ligne par nom qu'ils peuvent porter (one-shot-missions.json, noms.chefs du camp de leur faction).
   function enemyGear(a){
     const arme=(a.armes||[]).join(" + ")||a.attaque?.nom||"";
     const objets=(a.armes||[]).length||a.armure;
@@ -78,7 +78,8 @@
   }
   function enemySection(reference){
     const enemies=rows(reference.enemyArchetypes),names=chiefNames(reference);
-    const plain=value=>String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"_");
+    const plain=value=>String(value).replace(/œ/g,"oe").replace(/Œ/g,"Oe").replace(/æ/g,"ae").normalize("NFD")
+      .replace(/[\u0300-\u036f]/g,"").replace(/['’]/g,"_").replace(/\s+/g,"_");
     const lignes=new Map();
     for(const e of enemies){
       const key=e.faction+"|"+e.ligne,l=lignes.get(key)||{faction:e.faction,peuple:e.peuple,ligne:e.ligne,tiers:new Set()};
@@ -91,17 +92,21 @@
     const factions=[...new Set([...lignes.values()].map(l=>l.faction))];
     return {key:"enemies",title:"Ennemis types",master:"Hostinger media/Avatars_Ennemis/<Peuple>_<Ligne>_T<tier>.jpg et _square.jpg",
       note:"un 9:16 et un carré par ligne et par tier ; plusieurs versions : _2, _3… après le tier (Gobelin_Lancier_T1_2). "
+        +"Les chefs : un avatar par nom, le nom après le tier (Gobelin_Chef_T3_Garm_le_Balafre, ou Gobelin_Chef_T3_Garm) ; "
+        +"le chef qui porte ce nom dans la lettre prend cet avatar, un chef sans le sien en prend un sans nom. "
         +"Un ennemi sans avatar à son tier garde ses initiales. Vérifier un dépôt : /api/ennemis.php",
       groups:factions.map(faction=>({name:faction,items:[...lignes.values()].filter(l=>l.faction===faction).flatMap(l=>
         [...l.tiers].sort().map(tier=>{
           const prefix=peuples.get(l.peuple+"|"+l.ligne)>1?String(l.faction).split(/\s+/)[0]:l.peuple;
           const fiches=enemies.filter(e=>e.faction===l.faction&&e.ligne===l.ligne&&Number(e.tier)===tier);
           const chef=l.ligne==="Chef",gear=[...new Set(fiches.map(e=>chef?e.nom+" : "+enemyGear(e):enemyGear(e)))].join(" ; ");
+          const file=plain(prefix)+"_"+plain(l.ligne)+"_T"+tier,deLigne=(avatars.get(l.faction+"|"+l.ligne)||[]).filter(a=>a.tier===tier);
+          // Un chef par nom (Idan, 2026-12-25 : « Nom dans le fichier ») : le chef qui porte ce nom prend cet avatar.
           const noms=chef?names.get(l.faction)||[]:[];
-          return {name:l.ligne+" T"+tier,file:plain(prefix)+"_"+plain(l.ligne)+"_T"+tier,
-            note:gear+(noms.length?" — noms : "+noms.join(", "):""),
-            present:(avatars.get(l.faction+"|"+l.ligne)||[]).some(a=>a.tier===tier)};
-        }))}))};
+          if(noms.length) return noms.map(nom=>({name:l.ligne+" T"+tier+" — "+nom,file:file+"_"+plain(nom),note:gear,
+            present:deLigne.some(a=>a.nom===nom)}));
+          return [{name:l.ligne+" T"+tier,file,note:gear,present:deLigne.length>0}];
+        }).flat())}))};
   }
 
   function summonSection(reference){

@@ -220,12 +220,22 @@
   // ou l'autre, ou seule quand une seule faction l'a (« Troll_T4 ») ; accents, majuscules, tirets et pluriel indifférents.
   // Un nom qui vaut pour plusieurs factions (« Humain_Chef » : Voleurs, Culte des morts, Cour de sang) est ignoré et
   // signalé : la faction les départage (« Voleurs_Chef_T3 », « Culte_Chef_T3 », « Cour_Chef_T3 »).
-  // Renvoie une ligne par faction et ligne d'ennemi, {faction, ligne, avatars:[{id, tier, full, portrait, source}]}
-  // (full : le 9:16, portrait : le carré, comme l'avatar d'un mercenaire), et les remarques.
+  // Les chefs (Idan, 2026-12-25 : « Nom dans le fichier ») : le nom du chef après le tier, « Gobelin_Chef_T3_Garm.jpg »
+  // ou « Gobelin_Chef_T3_Garm_le_Balafre.jpg » ; il se lit dans la liste des noms de chefs de sa faction
+  // (one-shot-missions.json, noms.chefs de ses camps), le nom entier ou son premier mot, accents indifférents. Un nom
+  // absent de la liste est gardé tel quel et signalé (à ajouter à la liste).
+  // Renvoie une ligne par faction et ligne d'ennemi, {faction, ligne, avatars:[{id, tier, full, portrait, source, nom}]}
+  // (full : le 9:16, portrait : le carré, comme l'avatar d'un mercenaire ; nom : celui du chef), et les remarques.
   function buildEnemyAvatarCatalog(files,reference,{baseUrl="/media/Avatars_Ennemis/"}={}){
-    const cle=value=>norm(value).split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>3?w.replace(/[sx]$/,""):w).join("");
-    const lignes=new Map();
+    const cle=value=>norm(String(value??"").replace(/œ/gi,"oe").replace(/æ/gi,"ae")).split(/[^a-z0-9]+/).filter(Boolean)
+      .map(w=>w.length>3?w.replace(/[sx]$/,""):w).join("");
+    const lignes=new Map(),noms=enemyChiefNames(reference);
     for(const a of rowsOf(reference.enemyArchetypes)) if(a.faction&&a.ligne) lignes.set(a.faction+"|"+a.ligne,a);
+    // Le nom d'un chef : celui de la liste de sa faction dont le nom entier, ou à défaut le premier mot, correspond.
+    const nomDuChef=(faction,texte)=>{
+      const liste=noms.get(faction)||[],k=cle(texte);
+      return liste.find(n=>cle(n)===k)||(()=>{ const p=liste.filter(n=>cle(n.split(/\s+/)[0])===k); return p.length===1?p[0]:null; })();
+    };
     const parCle=new Map();
     const ajoute=(k,line)=>{ if(k) parCle.set(k,(parCle.get(k)||new Set()).add(line)); };
     for(const [line,a] of lignes){
@@ -245,10 +255,18 @@
       if(!found){ warnings.push(`${file.path} : ligne d'ennemi inconnue (« ${match[1]} »), ignoré`); continue; }
       if(found.size>1){ warnings.push(`${file.path} : « ${match[1]} » vaut pour ${[...found].map(l=>l.split("|")[0]).join(", ")} ; mettre la faction, ignoré`); continue; }
       const line=[...found][0],[faction,ligne]=line.split("|"),tier=Number(match[2]),variante=Number(match[3])||1;
-      const id=`${slug(faction)}-${slug(ligne)}-t${tier}-${String(variante).padStart(2,"0")}`;
+      // Après le tier (et la variante) : le nom du chef, sans « square » ni « carre ».
+      const reste=name.slice(match.index+match[0].length).split(/[_ .]+/).filter(w=>w&&!/^(square|carre|carré)$/i.test(w)).join(" ");
+      let nom=null;
+      if(reste&&ligne!=="Chef") warnings.push(`${file.path} : « ${reste} » ignoré, seuls les chefs ont un nom`);
+      else if(reste){
+        nom=nomDuChef(faction,reste);
+        if(!nom){ nom=reste; warnings.push(`${file.path} : « ${reste} » n'est pas dans les noms des chefs (${faction}), à ajouter`); }
+      }
+      const id=`${slug(faction)}-${slug(ligne)}-t${tier}-${String(variante).padStart(2,"0")}${nom?"-"+slug(nom):""}`;
       const w=Number(file.w)||0,h=Number(file.h)||0;
       const kind=w>0&&h>0?(Math.abs(w-h)<=w*0.05?"portrait":"full"):(/square|carre/i.test(name)?"portrait":"full");
-      const g=groups.get(id)||{id,line,tier,files:{}};
+      const g=groups.get(id)||{id,line,tier,nom,files:{}};
       if(g.files[kind]) warnings.push(`${id} : deux images « ${kind==="full"?"9:16":"carré"} » (${g.files[kind].path}, ${file.path})`);
       g.files[kind]=file;
       groups.set(id,g);
@@ -257,16 +275,29 @@
     for(const g of [...groups.values()].sort((a,b)=>a.id.localeCompare(b.id))){
       if(!g.files.full||!g.files.portrait){ warnings.push(`${g.id} : il manque ${g.files.full?"le carré":"le 9:16"}, ignoré`); continue; }
       avatars.get(g.line).push({id:g.id,tier:g.tier,full:fileUrl(baseUrl,g.files.full.path),portrait:fileUrl(baseUrl,g.files.portrait.path),
-        source:g.files.full.path});
+        source:g.files.full.path,...(g.nom?{nom:g.nom}:{})});
     }
     return {rows:[...lignes.keys()].map(line=>({faction:line.split("|")[0],ligne:line.split("|")[1],avatars:avatars.get(line)})),warnings};
   }
 
+  // Les noms que peut porter le chef de chaque faction (one-shot-missions.json : noms.chefs des camps de la faction).
+  function enemyChiefNames(reference){
+    const data=reference?.oneShotMissions||{},noms=data.noms||{},byFaction=new Map();
+    for(const m of data.missions||[]) for(const c of m.camps||[]){
+      const list=noms[c.noms?.chefs]||[];
+      if(c.faction&&list.length) byFaction.set(c.faction,[...new Set([...(byFaction.get(c.faction)||[]),...list])]);
+    }
+    return byFaction;
+  }
+
   // L'avatar d'un ennemi (sa fiche d'enemy-archetypes.json) : un de sa faction, de sa ligne et de son tier, un autre que
-  // ceux de inUse tant qu'il en reste. Sans avatar à son tier : null (le pion garde ses initiales).
-  function enemyAvatarFor(catalog,arch,{random=Math.random,inUse=new Set()}={}){
+  // ceux de inUse tant qu'il en reste. Un chef qui a un nom (name, celui de la lettre) prend l'avatar à son nom ; sans
+  // avatar à son nom, un avatar sans nom (jamais celui d'un autre chef). Sans avatar : null (le pion garde ses initiales).
+  function enemyAvatarFor(catalog,arch,{random=Math.random,inUse=new Set(),name=null}={}){
     const row=rowsOf(catalog).find(r=>r.faction===arch?.faction&&r.ligne===arch?.ligne);
-    const list=(row?.avatars||[]).filter(a=>a.tier===Number(arch.tier));
+    const atTier=(row?.avatars||[]).filter(a=>a.tier===Number(arch.tier));
+    const named=name?atTier.filter(a=>a.nom===name):[];
+    const list=!name?atTier:named.length?named:atTier.filter(a=>!a.nom);
     if(!list.length) return null;
     const free=list.filter(a=>!inUse.has(a.id)),pool=free.length?free:list;
     const a=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
@@ -281,5 +312,5 @@
   }
 
   return {PROFILES,SEXES,ASCENDANCE_ONLY,norm,slug,vocabulary,classifier,groupAvatarFiles,buildAvatarCatalog,buildSilhouetteCatalog,
-    buildMountAvatarCatalog,buildEnemyAvatarCatalog,enemyAvatarFor,mergeCatalogs,fileUrl};
+    buildMountAvatarCatalog,buildEnemyAvatarCatalog,enemyAvatarFor,enemyChiefNames,mergeCatalogs,fileUrl};
 });

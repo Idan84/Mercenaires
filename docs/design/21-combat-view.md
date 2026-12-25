@@ -45,10 +45,11 @@ colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est
 
 ### Le pion en bois (un seul PNG)
 
-> **Mercenaires : pions V2** (Chatty, visuels validés par Idan, 2026-12-25), dans `assets-src/Pions/mercenaires/`
+> **Nos mercenaires : pions V2** (Chatty, visuels validés par Idan, 2026-12-25), dans `assets-src/Pions/mercenaires/`
 > (voir son README) : un cadre de métal, un ornement par niveau (II à V), de zéro à quatre médaillons et trois
-> finitions (bronze, argent, or), assemblés par le code avec l'avatar. Dans le test de Chatty, le pion fait 76 px de
-> large au départ, ornements compris, pour 80,6 px entre deux cases voisines. Ce qui suit reste la base de la maquette.
+> finitions (bronze, argent, or), assemblés par le code avec l'avatar. Leur taille et leur pose sur la case sont plus
+> bas (« Le pion de nos mercenaires sur le plateau ») ; le pion des ennemis reste à faire. Ce qui suit reste la base
+> de la maquette.
 
 - **Dessiné sous l'angle B** : on voit la face, et une fine bande du dessus du bois (à 19°, le dessus paraît environ
   3 fois moins épais qu'il ne l'est vraiment).
@@ -60,6 +61,22 @@ colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est
 - **Sans couleur de camp** : le filet bleu (mercenaires), doré (capitaine) ou rouge (ennemis) est ajouté par le code ;
   un seul PNG sert à tous.
 - **Sans ombre au sol** : le code la pose sous le pion.
+
+### Le pion de nos mercenaires sur le plateau (Idan, 2026-12-25)
+
+Pour **le pion de nos mercenaires uniquement** (les pions V2) ; celui des ennemis reste à faire (Idan : « c'est le
+pion uniquement de nos mercenaires »).
+
+- **Taille** : 120 px de large au départ (zoom 1,9 sur un écran de 1920 × 1080), ornements compris (Idan : « 120,
+  c'est très bien »). Deux pions sur des cases voisines en diagonale (80,6 px entre leurs centres) se chevauchent un
+  peu ; le code les range par profondeur.
+- **Pose sur la case**, à la place du point d'appui ci-dessus (Idan : « le socle est trop en arrière de la case, on a
+  l'impression qu'il flotte » ; « Il faut le décaler un peu vers la gauche ») :
+  - le bord avant du socle descend sous le centre de la case de **0,38 hauteur de losange** (environ 20 px au départ) ;
+  - le pion glisse vers la gauche de **0,05 largeur de losange** (environ 8 px au départ).
+- **Ombre** : posée par le code, sous tous les pions : un trait sombre juste sous le bord avant du socle (le contact)
+  et une ombre portée vers le bas à droite, la lumière venant d'en haut à gauche. Pas d'ombre décalée sous le dessin :
+  elle fait flotter le pion.
 
 ### Décors en volume (arbres, rochers, murs, maisons, caisses…)
 

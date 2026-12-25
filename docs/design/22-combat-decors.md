@@ -6,10 +6,10 @@
 
 ## 1 — L'échelle et les gabarits
 
-- **L'échelle des masters** est celle du pion à disque d'Idan (897 × 1754 px) :
+- **L'échelle des masters** :
   - une case est un losange de **1200 × 391 px** ;
   - « une case de haut » (un objet aussi haut que le côté de la case) fait **802 px** à l'écran ;
-  - le pion fait un peu plus de 2 cases de haut.
+  - le pion de nos mercenaires (120 px au départ, doc 21) y fait environ 890 × 1510 px, presque 2 cases de haut.
 - Le jeu en tire des WebP plus légers : au zoom maximal (× 4) sur un écran Retina, une case fait environ 680 px.
 - **Trois gabarits** à poser sous le dessin, dans `docs/design/gabarits/` (SVG) :
   - `decor-case.svg` : un décor posé sur une case ;
@@ -18,8 +18,9 @@
 - **La toile** : 1200 × 2400 px, le losange de la case en bas, le **point d'appui** au centre du losange
   (600 ; 2204,5). Un décor plus haut agrandit la toile vers le haut ; un décor plus large, des deux côtés à la fois.
   Le point d'appui reste au milieu, à 195,5 px du bas.
-- **Repère** : un décor qui monte à plus de **391 px** (une demi-case) au-dessus du centre de sa case commence à
-  cacher le pion de la case de derrière ; le jeu le rendra transparent (doc 21).
+- **Repère** : le socle d'un pion descend dans sa case (doc 21). Un décor qui monte à plus d'environ **240 px**
+  au-dessus du centre de sa case commence donc à cacher le socle du pion de la case de derrière ; le jeu le rendra
+  transparent (doc 21).
 
 ## 2 — Les côtés d'une case à l'écran
 
@@ -66,16 +67,16 @@ le haut (doc 21). Plusieurs variantes évitent qu'une forêt de six cases répè
 | Décor | Case (règle) | Paysages | Variantes | Hauteur proposée |
 | --- | --- | --- | --- | --- |
 | Forêt (un arbre ou un bouquet) | Forêt | 9 | 4 | 2 à 3 cases |
-| Buissons | Végétation souple | 15 | 3 | moins d'une demi-case |
-| Blé haut | Végétation souple | 4 | 2 | une demi-case |
+| Buissons | Végétation souple | 15 | 3 | sous le repère (240 px) |
+| Blé haut | Végétation souple | 4 | 2 | le repère (240 px) |
 | Gros rocher | Mur | 12 | 3 | 1 case |
 | Mur | Mur | 3, dont l'enceinte du Château en ruine | 2 | 1 à 1,5 case |
 | Mur de maison | Mur (plan Maison) | Repaire | 2 | comme le mur |
 | Porte de maison | Plancher, dans le mur | Repaire | 1 par sens | comme le mur |
-| Champ de tournesols | Végétation souple | aucun pour l'instant | 2 | une demi-case |
+| Champ de tournesols | Végétation souple | aucun pour l'instant | 2 | le repère (240 px) |
 
-- **Les hauteurs suivent la vue** : ce qui bloque la vue dans les règles (forêt, rocher, mur) monte au-dessus de la
-  demi-case ; ce qui laisse voir (buissons, blé) reste dessous, sans cacher les pions.
+- **Les hauteurs suivent la vue** : ce qui bloque la vue dans les règles (forêt, rocher, mur) monte au-dessus du
+  repère ; ce qui laisse voir (buissons, blé) reste dessous, sans cacher les pions.
 - **Un mur a de l'épaisseur** (doc 04) : c'est un bloc qui remplit tout le losange. Ses faces se raccordent, pour que
   deux murs voisins fassent une ligne continue, coins compris (l'enceinte du Château en ruine, les murs de la maison).
 - **La maison** : un plan de 3 à 4 cases de côté, des cases de mur autour de cases de plancher, et une porte (une case

@@ -128,13 +128,6 @@ function renderVillageGoods(visit){
       </section>`;
   }).join("")}</div>`;
 }
-// La colonne des marchands : Serge, toujours là, et l'itinérant du jour quand il en passe un.
-function renderMerchantList(itinerant,village,who){
-  const pick=(key,m,sub)=>`<button type="button" class="merchant-pick${key===who?" active":""}" data-merchant-who="${key}" aria-pressed="${key===who}">
-      ${renderMerchantPortrait(m)}<span><b>${esc(m.name)}</b><small>${esc(sub)}</small></span></button>`;
-  return (village?pick("village",village.merchant,"Marchand du village"):"")
-    +(itinerant?pick("itinerant",itinerant.merchant,itinerant.merchant.culture||itinerant.merchant.people||"De passage"):"");
-}
 function renderMerchant(){
   const c=game.campaign;
   // Le Marchand de la barre du bas (Idan, 2026-11-14) : grisé sans marchand ; Serge est toujours là (Idan, 2026-12-23).
@@ -146,8 +139,7 @@ function renderMerchant(){
   hudButton.title=here.length?(here.length>1?"Marchands : ":"Marchand : ")+here.join(", "):"Pas de marchand aujourd’hui";
   const who=merchantView.who==="itinerant"&&itinerant?"itinerant":merchantView.who==="village"&&village?"village":itinerant?"itinerant":village?"village":null;
   const visit=who==="village"?village:itinerant;
-  const list=$("merchant-list");
-  if(list) list.innerHTML=renderMerchantList(itinerant,village,who);
+  if(typeof merchantHome!=="undefined") merchantHome.render(visit,who,village,itinerant);
   const head=$("merchant-head"),tabs=$("merchant-tabs"),content=$("merchant-content");
   if(!visit){
     head.innerHTML=`<div class="merchant-name"><h2>Pas de marchand aujourd’hui</h2></div>`;

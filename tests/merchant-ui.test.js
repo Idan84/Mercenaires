@@ -98,7 +98,11 @@ ui.openMerchantTalk();
 assert.match(node("merchant-talk-options").innerHTML, /data-merchant-special disabled>Je prends .*class="merchant-price is-short">[\s\S]*data-merchant-talk-close autofocus>/);
 
 assert.match(html, /<dialog id="merchant-talk-dialog" class="talk-dialog camp-conversation merchant-talk"/);
-assert.match(html, /<nav id="merchant-list" class="merchant-list" aria-label="Marchands"><\/nav>\s*<div class="merchant-main">\s*<div id="merchant-head" class="merchant-head"><\/div>/);
+// L'accueil V4 de Chatty (merchant-home.js, tests/merchant-home.test.js) : l'échoppe dessinée, le menu de l'échoppe, et
+// les transactions dans leur panneau, ouvert depuis le menu.
+assert.match(html, /<svg id="merchant-art" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><\/svg>\s*<nav id="merchant-home" class="dorm-sheet" aria-label="Échoppe"><\/nav>\s*<section id="merchant-trade" class="panel merchant-panel hidden">/);
+assert.match(html, /data-shop-back>‹ Retour à l’échoppe<\/button>\s*<div class="merchant-main">\s*<div id="merchant-head" class="merchant-head"><\/div>/);
+assert.doesNotMatch(html, /id="merchant-list"/, "la colonne des marchands passe dans le menu de l'échoppe");
 assert.match(html, /<div id="merchant-tabs" class="merchant-tabs" role="tablist"/);
 
 // Une seule des deux lances est réservée au marchand.
@@ -122,8 +126,6 @@ ui.merchantView.tab = "buy"; ui.merchantView.who = null;
 ui.renderMerchant();
 assert.equal(node("hud-merchant-btn").disabled, false, "Serge est toujours là");
 assert.equal(node("hud-merchant-btn").title, "Marchand : Serge Quivantou");
-assert.match(node("merchant-list").innerHTML, /data-merchant-who="village" aria-pressed="true">[\s\S]*<img src="assets\/marchands\/serge-quivantou\.webp" alt="">[\s\S]*<b>Serge Quivantou<\/b><small>Marchand du village<\/small>/);
-assert.doesNotMatch(node("merchant-list").innerHTML, /itinerant/, "sans itinérant, Serge seul");
 assert.match(node("merchant-head").innerHTML, /<h2>Serge Quivantou<\/h2><small>Marchand du village<\/small>/);
 assert.match(node("merchant-tabs").innerHTML, /data-merchant-tab="goods">Bois et pierre<\/button>/);
 ui.merchantView.tab = "goods";
@@ -141,7 +143,6 @@ visit = {merchant:{id:"thorval-poudredefeu", name:"Thorval Poudredefeu", culture
 ui.merchantView.who = null;
 ui.renderMerchant();
 assert.equal(node("hud-merchant-btn").title, "Marchands : Serge Quivantou, Thorval Poudredefeu");
-assert.match(node("merchant-list").innerHTML, /data-merchant-who="itinerant" aria-pressed="true">[\s\S]*<b>Thorval Poudredefeu<\/b><small>Nains du chaos<\/small>/);
 assert.doesNotMatch(node("merchant-tabs").innerHTML, /goods/);
 assert.equal(ui.merchantView.tab, "buy");
 ui.merchantView.who = "village";

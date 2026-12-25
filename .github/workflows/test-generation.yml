@@ -151,6 +151,8 @@ jobs:
       - run: node tests/bodyguard.test.js
       - run: node tests/merchants.test.js
       - run: node tests/merchant-ui.test.js
+      - run: node tests/merchant-home.test.js
+      - run: node --check prototype-web/merchant-home.js
       - run: node tests/quantity-ui.test.js
       - run: node tests/village-market.test.js
       - run: node --check game-core/village-market.js

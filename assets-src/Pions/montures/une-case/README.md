@@ -10,11 +10,13 @@ Dans scripts/build-pions.js, prévoir la conversion WebP sans recadrage des marg
 
 ## Pose de référence
 
-Prendre C, centre projeté de la case avant les décalages du pion à pied. Pour une largeur de losange L, poser s = L / 270. Les décalages ci-dessous partent de C, vers la droite et vers le bas. Ils remplacent ceux de la pose à pied.
+Prendre C, centre projeté de la case avant les décalages du pion à pied. Prendre P, largeur affichée du pion normal, ornements compris (doc 21 et MISSION_ISO.size("normale")). Au zoom 1,9 sur 1920 × 1080, P = **120 px**. À un autre zoom z, P = 120 × z / 1,9. Dans le repère avant zoom, P = 120 / 1,9 et la caméra applique ensuite le zoom une seule fois.
+
+Poser **s = P / 187** pour le couple. La toile du cavalier mesure donc P. Les 270 px de largeur de case de la maquette ne servent plus à calculer s. La plaque ronde a des marges transparentes. Pour une largeur métallique de P, poser **b = P / 196** pour la plaque seule (784 px visibles sur 960 dans le master). Les décalages ci-dessous partent de C, vers la droite et vers le bas. Ils remplacent ceux de la pose à pied.
 
 | Calque | Position à l’écran | Dimensions |
 | --- | --- | --- |
-| Socle | coin haut gauche en C + (−120, −43) × s | (240, 120) × s |
+| Socle | coin haut gauche en C + (−120, −43) × b | (240, 120) × b |
 | Cavalier | milieu du pied en C + (29, 15) × s | largeur 187 × s |
 | Monture | milieu du pied en C + (−58, 29) × s | largeur 104 × s |
 

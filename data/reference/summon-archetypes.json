@@ -16,6 +16,10 @@
       "key": "code"
     },
     {
+      "source": "Portrait",
+      "key": "portrait"
+    },
+    {
       "source": "École",
       "key": "ecole"
     },
@@ -52,6 +56,7 @@
     {
       "nom": "Spectre",
       "code": "specter",
+      "portrait": "invocations/specter.webp",
       "ecole": "Nécromancie",
       "mort_vivant": true,
       "caracteristiques": {
@@ -97,6 +102,7 @@
       "nom": "Corbeau",
       "pluriel": "Corbeaux",
       "code": "raven",
+      "portrait": "invocations/raven.webp",
       "ecole": "Invocation",
       "mort_vivant": false,
       "caracteristiques": {
@@ -141,6 +147,7 @@
       "nom": "Loup",
       "pluriel": "Loups",
       "code": "wolf",
+      "portrait": "invocations/wolf.webp",
       "ecole": "Invocation",
       "mort_vivant": false,
       "caracteristiques": {
@@ -185,6 +192,7 @@
       "nom": "Ours",
       "pluriel": "Ours",
       "code": "bear",
+      "portrait": "invocations/bear.webp",
       "ecole": "Invocation",
       "mort_vivant": false,
       "caracteristiques": {
@@ -229,6 +237,7 @@
       "nom": "Crocodile",
       "pluriel": "Crocodiles",
       "code": "crocodile",
+      "portrait": "invocations/crocodile.webp",
       "ecole": "Invocation",
       "mort_vivant": false,
       "caracteristiques": {
@@ -273,6 +282,7 @@
       "nom": "Squelette",
       "pluriel": "Squelettes",
       "code": "skeleton",
+      "portrait": "invocations/skeleton.webp",
       "ecole": "Nécromancie",
       "mort_vivant": true,
       "caracteristiques": {
@@ -317,6 +327,7 @@
       "nom": "Sanglier",
       "pluriel": "Sangliers",
       "code": "boar",
+      "portrait": "invocations/boar.webp",
       "ecole": "Invocation",
       "mort_vivant": false,
       "caracteristiques": {
@@ -362,6 +373,7 @@
       "nom": "Araignée géante",
       "pluriel": "Araignées géantes",
       "code": "giant_spider",
+      "portrait": "invocations/giant_spider.webp",
       "ecole": "Invocation",
       "mort_vivant": false,
       "caracteristiques": {

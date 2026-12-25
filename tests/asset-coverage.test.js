@@ -52,6 +52,13 @@ assert.equal(byKey.enemies.groups.flatMap(g=>g.items).length,reference.enemyArch
 assert.ok(byKey.enemies.groups.flatMap(g=>g.items).every(i=>i.present===false&&i.planned===false));
 assert.deepEqual(byKey.summons.groups.flatMap(g=>g.items).map(i=>i.file).sort(),reference.summonArchetypes.rows.map(r=>r.code+".jpg").sort());
 
+for(const item of byKey.summons.groups.flatMap(g=>g.items)){
+  assert.equal(item.present,true,item.file);
+  assert.equal(item.url,"assets/invocations/"+item.file.replace(/\.jpg$/,".webp"));
+  assert.ok(fs.existsSync(path.join(ROOT,"assets-src","Invocations",item.file)),item.file);
+  assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",item.url)),item.url);
+}
+
 // Équipement : chaque objet de référence, T1 à T4, d'après equipment-art.js.
 const gear=byKey.equipment.groups.flatMap(g=>g.items);
 assert.equal(gear.length,4*Coverage.EQUIPMENT.reduce((n,[table])=>n+reference[table].rows.length,0));

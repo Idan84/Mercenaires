@@ -120,13 +120,35 @@ La liste complète, les sens des arêtes, les dimensions et les gabarits : doc 2
 - **À lire** (rang I à IV, barre de vie, états, nom) : plats, **face à la caméra**, jamais déformés, sur le pion ou
   au-dessus de lui. Les quatre rangs existants (`assets/enemy-ranks/`) servent tels quels.
 
-## 5 — Formats
+## 5 — Dans le jeu : deux vues (Idan, 2026-12-25)
+
+Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ? ».
+
+- **La vue tactique** (de dessus) reste telle quelle. **La vue ISO** s'y ajoute : bouton « ISO » sous le zoom de la
+  carte, ou la touche V ; le choix reste dans le navigateur.
+- **La caméra ISO est plus près** des combattants (Idan : « Je veux qu'on soit bien plus près des combattants. On est
+  toujours trop loin. C'est un jeu d'escarmouche, pas un wargame lointain. ») : au début de chaque tour, environ
+  **5 cases** dans la largeur de la zone de combat. La molette et les boutons zooment jusqu'à × 5 ; « carte entière »
+  recule.
+- **La taille des pions ne change pas par rapport à la case** : 0,745 largeur de losange (les 120 px du zoom 1,9). La
+  caméra plus proche les agrandit à l'écran : environ 190 px de large sur un écran de 1920 × 1080.
+- **Ce qui marche** : le plateau incliné, les pions V2 de nos mercenaires (cadre argent, niveau I, sans médaillon) et
+  l'écu des ennemis (rang de leur archétype), l'avatar plein pied, la vie dans la fente du pied, les ombres, le survol,
+  le clic, les déplacements, les chiffres de dégâts, le glisser du déploiement.
+- **Reste à faire** : le sens de la finition, du niveau et des médaillons de nos mercenaires ; les pictos d'état dans
+  les récepteurs ; les sols et les décors en images, avec le fondu des bords ; les montures ; la transparence d'un décor
+  ou d'un pion qui en cache un autre ; les murs et les arêtes en volume. Les grandes créatures ont un pion agrandi
+  (× 2 pour la taille grande, × 3 pour l'énorme), à revoir sur les premiers essais.
+- **Technique** : la projection est dans `prototype-web/mission-iso.js` ; les images des pions sortent des masters de
+  Chatty par `scripts/build-pions.js` (`prototype-web/assets/pions/`).
+
+## 6 — Formats
 
 - **Masters** : PNG transparents (fond détouré), dans `assets-src/` ; le jeu les convertit en WebP.
 - **Noms de fichiers** sans accents ni espaces (Hostinger).
 - Les pions des mercenaires sont dans `assets-src/Pions/mercenaires/` ; le dossier des décors reste à fixer (doc 22).
 
-## 6 — Limites
+## 7 — Limites
 
 - **La caméra est figée** : ces images ne valent que pour l'angle B. Changer d'angle oblige à les redessiner.
 - **À 19°, ce qui est devant cache ce qui est derrière** : un pion ou un décor haut pourra devenir transparent quand il

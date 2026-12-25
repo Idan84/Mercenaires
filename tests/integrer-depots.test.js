@@ -192,5 +192,10 @@ console.log("Dépôts de la Design Lab et PNG d'équipement : en attente, rangem
   assert.match(src,/accepte\.has\(d\.id\)&&m/);
   assert.match(src,/\.\.\.\(f\.accepte\?\{accepte:true\}:\{\}\)/);
   const reg=JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname,"..","assets-src","depots-integres.json"),"utf8"));
-  assert.equal(reg.rows.filter(r=>r.accepte).length,3,"les trois PNG verts du 2026-12-23");
+  // Les trois PNG verts du 2026-12-23, puis sept bagues vertes du 2026-12-25 (leur lueur, pas un liseré).
+  const acceptes=reg.rows.filter(r=>r.accepte);
+  assert.equal(acceptes.filter(r=>!/\/bagues\//.test(r.cible)).length,3,"les trois PNG verts du 2026-12-23");
+  assert.deepEqual(acceptes.filter(r=>/\/bagues\//.test(r.cible)).map(r=>r.cible.match(/bagues\/(.*)\.webp/)[1]).sort(),
+    ["bague-de-la-chance-2","bague-de-la-chance-3","bague-de-la-chance-4","bague-de-la-transmutation-3","bague-de-la-transmutation-4",
+      "bague-du-soigneur-3","bague-du-soigneur-4"],"les sept bagues vertes du 2026-12-25");
 }

@@ -789,7 +789,410 @@
       "master": "assets-src/Equipements/Casques/Chapeau_du_dresseur_T4.png",
       "accepte": true,
       "le": "2026-12-23"
+    },
+    {
+      "id": "png-08d81c8d682e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-soigneur-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_soigneur_T4.png",
+      "accepte": true,
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-3d41b1248342",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-soigneur-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_soigneur_T2.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-3ae531a163b0",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-soigneur-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_soigneur_T3.png",
+      "accepte": true,
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-eefaa6d8a28a",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-necromancien-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_nécromancien_T3.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-12587b13b020",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-necromancien-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_nécromancien_T4.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-f477099b1fef",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-soigneur-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_soigneur_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-8857c123ae76",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-courage-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_courage_T4.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-992bd02bf3b2",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-necromancien-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_nécromancien_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-8bcc166f3a10",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-necromancien-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_nécromancien_T2.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-12b06600845c",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-courage-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_courage_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-88ea82509ff2",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-courage-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_courage_T2.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-f6fa0d45a0b7",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-du-courage-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_du_courage_T3.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-8f91d8ee1739",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-telekinesie-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_télékinésie_T3.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-8a3950e3f212",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-telekinesie-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_télékinésie_T4.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-099843c0ee0b",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-transmutation-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_transmutation_T4.png",
+      "accepte": true,
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-aed777f98914",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-telekinesie-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_télékinésie_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-8f28f10f47b3",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-telekinesie-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_télékinésie_T2.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-c9e0881c8224",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-transmutation-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_transmutation_T2.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-d51238113d9b",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-transmutation-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_transmutation_T3.png",
+      "accepte": true,
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-456b76d02925",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-foudre-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_Foudre_T3.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-45149d2e3901",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-foudre-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_Foudre_T4.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-52e188d34c0d",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-transmutation-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_transmutation_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-38a20ff428fd",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-foudre-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_Foudre_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-ec0e79e6b586",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-foudre-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_Foudre_T2.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-320384535093",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-chance-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_chance_T3.png",
+      "accepte": true,
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-ea7a87bee5c0",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-chance-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_chance_T4.png",
+      "accepte": true,
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-2fce45718fd5",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-invocation-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'invocation_T3.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-24deffd28c16",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-invocation-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'invocation_T4.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-763c9cb95e27",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-chance-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_chance_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-c0d6667e8513",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-la-chance-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_la_chance_T2.png",
+      "accepte": true,
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-294fb5132b32",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-invocation-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'invocation_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-1de5559ac5d0",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-invocation-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'invocation_T2.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-7de35d6bef45",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-illusionniste-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'illusionniste_T3.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-b76355c36bf6",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-illusionniste-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'illusionniste_T4.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-4bbeccccc70c",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-eau-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'Eau_T3.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-981b46e888be",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-eau-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'Eau_T4.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-f81fa1263470",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-illusionniste-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'illusionniste_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-850be5669645",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-illusionniste-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'illusionniste_T2.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-c4588256f09b",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-eau-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'Eau_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-9cfe7684f545",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-l-eau-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_l'Eau_T2.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-4fffd1596c57",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-feu-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_Feu_T3.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-df5a94f4caaf",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-feu-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_Feu_T4.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-bf350c4546e5",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-feu-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_Feu_T1.png",
+      "le": "2026-12-25"
+    },
+    {
+      "id": "png-2a04a32a8b37",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bagues/bague-de-feu-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bagues/Bague_de_Feu_T2.png",
+      "le": "2026-12-25"
     }
   ],
-  "row_count": 87
+  "row_count": 131
 }

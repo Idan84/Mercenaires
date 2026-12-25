@@ -23,7 +23,7 @@ function lisezMoi() {
     `PNG d'équipement — ${DOSSIER}/`,
     "",
     "Un PNG transparent remplace l'image d'un objet dans le jeu. Dépose-les ici, puis dis à JC « regarde les PNG » :",
-    "il les vérifie (carré, 512 px au moins, fond transparent, pas de liseré vert, même cadrage), remplace le JPEG,",
+    "il les vérifie (carré, 512 px au moins, fond transparent, même cadrage), remplace le JPEG,",
     "t'envoie le rapport avant / après, et les met en ligne quand tu dis « Mettre en ligne ».",
     "",
     "Le nom : l'objet et son tier, comme les images actuelles. Accents, majuscules, petits mots (de, d', du…) et ordre",

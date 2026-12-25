@@ -62,7 +62,7 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
 // 3. Les vérifications.
 {
   const objet={famille:"objets",type:"remplacer"},dest={famille:"objets"};
-  const bon={w:1600,h:1600,transparent:true,fondUni:true,cadre:[0.2,0.1,0.6,0.8],vert:0,poussieres:3};
+  const bon={w:1600,h:1600,transparent:true,fondUni:true,cadre:[0.2,0.1,0.6,0.8],poussieres:3};
   const jeu={w:512,h:512,cadre:[0.2,0.1,0.61,0.8]};
   let v=verifier(objet,dest,bon,jeu,null);
   assert.equal(v.bloque,false);
@@ -70,13 +70,16 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
   assert.ok(!v.notes.some(n=>/poussière/.test(n.texte)),"sur un objet, les étincelles sont gardées : rien à signaler");
   assert.equal(verifier(objet,dest,{...bon,h:1200},jeu,null).bloque,true,"pas carrée");
   assert.equal(verifier(objet,dest,{...bon,w:400,h:400},jeu,null).bloque,true,"trop petite");
-  assert.equal(verifier(objet,dest,{...bon,vert:SEUILS.vert+0.01},jeu,null).bloque,true,"liseré vert");
+  // Plus de recherche de liseré vert (Idan, 2026-12-25 : « je passe pas par un fond vert ») : un objet vert passe.
+  assert.equal(verifier(objet,dest,{...bon,vert:0.5},jeu,null).bloque,false,"un objet vert passe");
+  assert.ok(!v.notes.some(n=>/liseré/i.test(n.texte)),"aucune note de liseré");
+  assert.equal(SEUILS.vert,undefined);
   assert.equal(verifier(objet,dest,{...bon,cadre:[0.05,0.05,0.9,0.9]},jeu,null).bloque,true,"cadrage différent");
   assert.equal(verifier(objet,dest,{...bon,transparent:false,fondUni:false},jeu,null).bloque,true,"ni transparente ni fond uni");
   assert.equal(verifier(objet,dest,null,jeu,null).bloque,true,"illisible");
   // La taverne se compare à la scène (images.json, repere), pas au calque recadré du jeu.
   const tav={famille:"taverne",type:"variante"},tdest={famille:"taverne",calque:"table1",cle:"depot-a"};
-  const scene={w:1600,h:900,transparent:true,fondUni:true,cadre:[0.03,0.27,0.5,0.6],vert:0,poussieres:2};
+  const scene={w:1600,h:900,transparent:true,fondUni:true,cadre:[0.03,0.27,0.5,0.6],poussieres:2};
   v=verifier(tav,tdest,scene,{w:495,h:333,cadre:[0,0,1,1]},[1376,768]);
   assert.equal(v.bloque,false);
   assert.ok(v.notes.some(n=>/largeur et aux pieds de la table/.test(n.texte)));
@@ -185,7 +188,7 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
 
 console.log("Dépôts de la Design Lab et PNG d'équipement : en attente, rangement, vérifications, taverne et objets — OK");
 
-// Idan accepte un dépôt malgré une alerte (2026-12-23 : un objet vert n'a pas de liseré) : --accepter <id>…, noté au registre.
+// Idan accepte un dépôt malgré une alerte (2026-12-23) : --accepter <id>…, noté au registre.
 {
   const src=require("node:fs").readFileSync(require("node:path").join(__dirname,"..","scripts","integrer-depots.js"),"utf8");
   assert.match(src,/--accepter <id>/);

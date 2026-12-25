@@ -92,6 +92,7 @@
     const factions=[...new Set([...lignes.values()].map(l=>l.faction))];
     return {key:"enemies",title:"Ennemis types",master:"Hostinger media/Avatars_Ennemis/<Peuple>_<Ligne>_T<tier>.jpg et _square.jpg",
       note:"un 9:16 et un carré par ligne et par tier ; plusieurs versions : _2, _3… après le tier (Gobelin_Lancier_T1_2). "
+        +"La ligne peut aussi se nommer par ses armes (Gobelin_dagues_T1 : l'Assassin ; Orc_epee_bouclier_T1 : le Guerrier). "
         +"Les chefs : un avatar par nom, le nom après le tier (Gobelin_Chef_T3_Garm_le_Balafre, ou Gobelin_Chef_T3_Garm) ; "
         +"le chef qui porte ce nom dans la lettre prend cet avatar, un chef sans le sien en prend un sans nom. "
         +"Un ennemi sans avatar à son tier garde ses initiales. Vérifier un dépôt : /api/ennemis.php",

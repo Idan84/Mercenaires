@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blood &amp; Wages · Pions</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#171519;color:#fce5bc;font:16px system-ui}main{max-width:860px;margin:6vh auto;padding:24px}small{letter-spacing:.21em;color:#cca76f}h1{font:42px Georgia;margin:14px 0 32px}.layout{display:flex;align-items:center;gap:7%;flex-wrap:wrap}canvas{width:min(310px,80vw);height:auto;max-height:62vh;object-fit:contain}section{flex:1;min-width:260px}p{margin-top:24px;color:#c6b7a4}button,a{font:inherit;border:1px solid #6b5438;background:#2c2420;display:inline-block;padding:10px 14px;color:#ffeacc;border-radius:4px;cursor:pointer;margin:0 6px 6px 0;text-decoration:none}button[aria-pressed=true],a{background:#e2bf8b;color:#1b1510}a{margin-top:28px}</style>
+<main><small>BLOOD &amp; WAGES</small><h1>Pions des mercenaires</h1><div class="layout"><canvas width="1040" height="1760"></canvas><section><p>Finition</p><div></div><p>Niveau</p><div></div><p>Médaillons</p><div></div><p>Avatar 9:16</p><input type="file" id="custom" accept="image/*" style="max-width:245px"><p><button id="empty">Masquer</button> <button id="reset">Rétablir</button></p><a download="pion.png">Exporter le pion en PNG</a></section></div></main><script src="rendu.js"></script>
+<script>
+const sources={"argent":"argent.png","bronze":"bronze.png","cadre":"cadre.png","disque":"disque.png","niveau-2":"niveau-2.png","niveau-3":"niveau-3.png","niveau-4":"niveau-4.png","niveau-5":"niveau-5.png","or":"or.png","avatar":"demo.jpg"},images={},maps={},buf=document.querySelector('canvas'),link=document.querySelector('a')
+
+async function init(){
+await Promise.all(Object.entries(sources).map(async([n,s])=>{let im=images[n]=new Image();im.src=s;await im.decode();if(["argent","or","bronze"].includes(n)){let ct=document.createElement('canvas').getContext('2d');ct.drawImage(im,0,0);maps[n]=ct.getImageData(0,128,256,1).data}}))
+const base=images.avatar
+document.getElementById('empty').onclick=()=>{images.avatar=null;draw()}
+document.getElementById('reset').onclick=()=>{images.avatar=base;document.getElementById('custom').value='';draw()}
+document.getElementById('custom').onchange=async e=>{if(!e.target.files[0])return;let a=new Image();a.src=URL.createObjectURL(e.target.files[0]);await a.decode();URL.revokeObjectURL(a.src);images.avatar=a;draw()}
+let state=[1,4,4],metals=['bronze','argent','or']
+function draw(){document.querySelectorAll('section div').forEach((group,i)=>[...group.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===state[i])));paint(buf,metals[state[0]],state[1]+1,state[2])}
+document.querySelectorAll('section div').forEach((group,i)=>[['Bronze','Argent','Or'],['I','II','III','IV','V'],[0,1,2,3,4]][i].forEach((label,j)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>{state[i]=j;draw()};group.append(b)}))
+link.onclick=()=>{link.download='pion-'+metals[state[0]]+'-'+(state[1]+1)+'-'+state[2]+'.png';link.href=buf.toDataURL('image/png')}
+draw()}
+init().catch(()=>alert("Lancez le serveur local indiqué dans le README pour charger les PNG."))</script></html>

@@ -6,7 +6,7 @@
   width:calc(100 * var(--vw));height:calc(100 * var(--dvh));max-width:none;
   padding:var(--hud-top-z) 12px calc(var(--hb-B-z) * 1.37);
   box-sizing:border-box;isolation:isolate;display:grid;align-items:center;
-  grid-template-columns:338px minmax(0,1fr);grid-template-rows:100%;
+  grid-template-columns:420px minmax(0,1fr);grid-template-rows:100%;
   overflow:hidden;border:0;border-radius:0;background:#140f0b;box-shadow:none;
 }
 .magic-hall,.magic-interior,.magic-camera {position:absolute;inset:0}
@@ -60,21 +60,13 @@
 .magic-sheet::before {border-color:transparent;border-image-width:68px}
 .magic-sheet h2:focus {outline:none}
 .magic-sheet .magic-state {font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
-.magic-sheet .magic-menu {display:grid;gap:7px}
-.magic-menu button {
-  padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
-  text-shadow:none;text-align:left;color:var(--bordeaux);cursor:pointer;
-}
-.magic-menu > button {
-  display:grid;grid-template-columns:38px minmax(0,1fr) 12px;align-items:center;
-  padding:8px 0;gap:8px;font:700 22px/1.1 var(--police-texte);
-}
-.magic-menu > button:is(:hover,:focus-visible,[aria-pressed=true]){
-  background:linear-gradient(90deg,transparent,#95400d25,transparent);
-}
-.magic-menu img {width:38px;height:40px;object-fit:contain}
-.magic-menu small {display:block;color:var(--encre);font:italic 17px/1.2 var(--police-texte)}
-.magic-menu i {font:700 26px Georgia,serif}
+/* Le menu de l'École dans les cartes claires (Idan, 2026-12-25 : « Cartes claires »), à la taille d'un parchemin étroit. */
+.magic-sheet .magic-menu {display:grid;gap:10px}
+.magic-menu .dorm-row {height:76px;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding-right:14px;text-align:left}
+.magic-menu .dorm-row-icon .dorm-icon {max-width:52px;max-height:52px}
+.magic-menu .dorm-row-text b {font-size:23px;white-space:normal}
+.magic-menu .dorm-row-text small {font-size:18px}
+.magic-menu .dorm-chevron {font-size:32px;color:var(--bordeaux)}
 .magic-director {display:flex;align-items:center;text-align:left;gap:13px;padding:4px 0 8px}
 .magic-director .avatar-frame,.magic-director img {display:block;width:76px;height:76px;margin:0;object-fit:cover}
 .magic-director strong {display:block;font-size:23px;line-height:1.04;overflow-wrap:anywhere}

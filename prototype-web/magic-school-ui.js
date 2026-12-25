@@ -87,8 +87,9 @@ const magicSchoolUi=(()=>{
     const director=directorOfSchool();
     const manualCount=manuals(c).length;
     const vacant=vacancies(c,rules);
-    const link=(key,title,sub,icon)=>`<button type="button" data-school="${key}" aria-pressed="${selected===key}">
-      <img alt="" src="assets/${icon}.webp"><span>${title}<small>${esc(sub)}</small></span><i aria-hidden="true">›</i></button>`;
+    // Les cartes claires des menus de parchemin (Idan, 2026-12-25 : « Cartes claires »).
+    const link=(key,title,sub,icon)=>`<button type="button" class="dorm-row" data-school="${key}" aria-pressed="${selected===key}">
+      <span class="dorm-row-icon"><img class="dorm-icon" alt="" src="assets/${icon}.webp"></span><span class="dorm-row-text"><b>${title}</b><small>${esc(sub)}</small></span><span class="dorm-chevron" aria-hidden="true">›</span></button>`;
     const post=director?`<div class="magic-director">
       <button type="button" data-character-id="${esc(director.id)}" aria-label="Fiche de ${esc(director.name)}">${renderAvatar(director,{variant:"compact",kind:"portrait"})}</button>
       <div><em>Directeur</em><strong>${esc(director.name)}</strong>
@@ -148,8 +149,9 @@ const magicSchoolUi=(()=>{
       ${!home&&n?`<div class="magic-pupils"><strong>Aujourd’hui</strong>${students||"<p>Aucun élève dans cette salle.</p>"}</div>`:""}
       ${training?captainTrainingButton(c,code):""}
       ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
-      ${interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:"",
-        locked:next=>`${next.requires.name} de niveau ${fmt(next.level)} requise`}):home||!main?offer(c,rules,code,n):""}
+      ${home?campUpgradeRow(c,school,{title:"Améliorer l’école",icon:"",locked:next=>`Niveau ${fmt(next.level)}`}):
+        interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:"",
+        locked:next=>`${next.requires.name} de niveau ${fmt(next.level)} requise`}):!main?offer(c,rules,code,n):""}
       ${home?"":`<button type="button" class="sheet-close" data-school="" aria-label="Retour au hall">×</button>`}
     </aside>`;
   }

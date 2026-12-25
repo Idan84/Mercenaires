@@ -1198,10 +1198,11 @@ function showMissionChoiceHover(anchor){
   const card=box.querySelector(".hover-card");
   if(typeof fitHoverCard==="function") fitHoverCard(card);
   // Tout proportionnel : la position se calcule en pixels d'écran, l'élément est mis à l'échelle (zoom) : on divise.
-  const r=anchor.getBoundingClientRect(),z=box.currentCSSZoom||1;
-  const at=hoverCardPlacement({anchor:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},view:{w:window.innerWidth,h:window.innerHeight},card:{w:card.offsetWidth*z,h:card.offsetHeight*z}});
-  box.style.left=at.x/z+"px";
-  box.style.top=at.y/z+"px";
+  // Dans la toile 16:9 (screen-ui.js, floatFrame) : la place se calcule dans la toile, puis depuis le coin de l'hôte.
+  const r=anchor.getBoundingClientRect(),z=box.currentCSSZoom||1,F=typeof floatFrame==="function"?floatFrame(box):{x:0,y:0,w:innerWidth,h:innerHeight,ox:0,oy:0};
+  const at=hoverCardPlacement({anchor:{left:r.left-F.x,top:r.top-F.y,right:r.right-F.x,bottom:r.bottom-F.y},view:{w:F.w,h:F.h},card:{w:card.offsetWidth*z,h:card.offsetHeight*z}});
+  box.style.left=(at.x+F.x-F.ox)/z+"px";
+  box.style.top=(at.y+F.y-F.oy)/z+"px";
   box.style.setProperty("--hc-scale",String(at.scale));
 }
 function hideMissionChoiceHover(){

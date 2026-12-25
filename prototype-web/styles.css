@@ -1,7 +1,7 @@
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #201916;
-  background: #f4f1ec;
+  background: #000;
   font-synthesis: none;
 }
 
@@ -13,20 +13,29 @@
    (.app-shell), les fenêtres et le menu pause sont mis à cette échelle (zoom). Les barres du camp ont la leur (--hb-B).
    Dedans, une taille en part d'écran se divise par l'échelle : --vw, --vh, --dvh valent 1 % de l'écran « de référence »
    (100 * var(--vw) fait toute la largeur une fois l'échelle appliquée) ; la hauteur des barres aussi (--hud-*-z, --hb-B-z : leur valeur en 1080, pour ce qui est mis à l'échelle). */
-:root{--vw:calc(1vw / var(--ui-scale,1));--vh:calc(1vh / var(--ui-scale,1));--dvh:calc(1dvh / var(--ui-scale,1));
+/* La toile 16:9 (Idan, 2026-11-27 : « On rétrécit et on met des bords noirs pour les autres écrans. On centre toujours
+   notre fenêtre. ») : le <body> est la toile, centrée, à l'échelle --ui-scale (screen-ui.js, gameFrame : --frame-x,
+   --frame-y, --frame-w, --frame-h), des bandes noires autour ; sa transformation en fait le repère des éléments fixes,
+   qui se calent ainsi sur la toile et non sur la fenêtre. 1 % de la toile, ramené à l'échelle, vaut toujours 19,2 px de
+   large et 10,8 px de haut. */
+html{height:100%;overflow:hidden}
+:root{--vw:19.2px;--vh:10.8px;--dvh:10.8px;
   --hud-top-z:calc(var(--hud-top-h) / var(--ui-scale,1));--hb-B-z:calc(var(--hb-B) / var(--ui-scale,1));--hud-bottom-z:calc(var(--hud-bottom-h) / var(--ui-scale,1))}
 .app-shell,dialog,.game-pause-panel{zoom:var(--ui-scale,1)}
+/* Une fenêtre modale sort de la page (couche du dessus) : on lui redonne la toile pour cadre, ses marges la centrent
+   dedans ou la posent dans son coin. Ses retraits sont à son échelle, d'où la division. */
+dialog:modal{inset:calc(var(--frame-y,0px) / var(--ui-scale,1)) calc(var(--frame-x,0px) / var(--ui-scale,1))}
 /* Les bulles et cartes flottantes vont dans la fenêtre ouverte (déjà à l'échelle), sinon dans la page : là, elles prennent
    l'échelle elles-mêmes (leur position, en pixels d'écran, est divisée par leur zoom : item-card-ui.js, picto-ui.js,
    deal-ui.js). */
 body>#picto-tip,body>#item-card-float,body>.deal-menu{zoom:var(--ui-scale,1)}
-body { margin: 0; min-height: 100vh; }
+body { position: fixed; left: var(--frame-x,0px); top: var(--frame-y,0px); width: var(--frame-w,100vw); height: var(--frame-h,100vh);
+  margin: 0; overflow: hidden; transform: translate(0,0); }
 
 /* Fond du camp (Issue #40) : le château est le quartier général. Menu principal et home du camp,
    pas la Mission tactique. Image d'Idan telle quelle, sans voile : les panneaux restent translucides. */
 body {
-  min-height: 100dvh;
-  background: #201916 url("assets/camp-home-background.jpg") center center / cover no-repeat fixed;
+  background: #201916 url("assets/camp-home-background.jpg") center center / cover no-repeat;
 }
 body:has(#mission-panel:not(.hidden)) { background: #15100c; }
 .topbar {
@@ -415,7 +424,7 @@ input, select { width: 100%; border: 1px solid #d0c8bc; background: white; borde
 /* ===== Écran de combat (Idan, 2026-10-29) : le plateau occupe l'écran ; équipes et console en tiroirs repliables,
    ordre d'activation en haut, barre d'actions de jeu en bas. Même bois sombre et liserés dorés que la barre de la
    compagnie ; aucune nouvelle image (icônes SVG au trait en masque CSS). ===== */
-body[data-screen="mission"]{background:#15100c radial-gradient(ellipse at 50% -10%,#3b2a1b 0,#15100c 70%) fixed}
+body[data-screen="mission"]{background:#15100c radial-gradient(ellipse at 50% -10%,#3b2a1b 0,#15100c 70%)}
 body[data-screen="mission"] .topbar{display:none}
 /* En combat, pas de barre du bas (Idan, 2026-11-06 : « Elle n'a pas raison d'être là. Ça permet d'agrandir un peu la
    carte ») : la carte prend sa place ; Échap ouvre toujours le menu de pause. */
@@ -2355,7 +2364,7 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .dormitory-panel{flex:none;width:clamp(420px,calc(34 * var(--vw)),600px);max-width:100%;margin-left:calc(-1 * max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px + max(16px,calc(2.5 * var(--vw))))}
 .dorm-sheet{--encre:#2c1b10;--encre-2:#64492e;--bordeaux:#7a1f1c;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
   --fil-centre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 2' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpolygon points='0,1 50,0 100,1 50,2' fill='url(%23g)'/%3E%3C/svg%3E");
-  position:relative;isolation:isolate;display:grid;gap:clamp(5px,.9vh,9px);box-sizing:border-box;padding:clamp(26px,calc(4 * var(--vh)),40px) clamp(28px,calc(2.4 * var(--vw)),40px);color:var(--encre);font:500 17px/1.3 var(--police-texte)}
+  position:relative;isolation:isolate;display:grid;gap:clamp(5px,calc(.9 * var(--vh)),9px);box-sizing:border-box;padding:clamp(26px,calc(4 * var(--vh)),40px) clamp(28px,calc(2.4 * var(--vw)),40px);color:var(--encre);font:500 17px/1.3 var(--police-texte)}
 .dorm-sheet::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;filter:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
 .dorm-eyebrow{margin:0;text-align:center;font:700 15px/1 var(--police-titre);letter-spacing:.2em;text-transform:uppercase;color:var(--encre-2)}
 /* Le filet de la charte, un losange au milieu. */

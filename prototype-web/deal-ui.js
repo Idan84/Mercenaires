@@ -188,14 +188,16 @@ function openDealMenu(anchor,html){
   menu.innerHTML=html;
   menu.classList.add("is-open");
   const box=anchor.getBoundingClientRect(),card=menu.getBoundingClientRect(),gap=8,margin=8;
+  // Dans la toile 16:9 (screen-ui.js, floatFrame), puis depuis le coin de l'hôte.
+  const F=typeof floatFrame==="function"?floatFrame(menu):{x:0,y:0,w:innerWidth,h:innerHeight,ox:0,oy:0};
   let left=box.right+gap;
-  if(left+card.width>innerWidth-margin) left=box.left-gap-card.width;
-  left=Math.max(margin,Math.min(left,innerWidth-margin-card.width));
-  const top=Math.max(margin,Math.min(box.top,innerHeight-margin-card.height));
+  if(left+card.width>F.x+F.w-margin) left=box.left-gap-card.width;
+  left=Math.max(F.x+margin,Math.min(left,F.x+F.w-margin-card.width));
+  const top=Math.max(F.y+margin,Math.min(box.top,F.y+F.h-margin-card.height));
   // Tout proportionnel : la position se calcule en pixels d'écran, l'élément est mis à l'échelle (zoom) : on divise.
   const z=menu.currentCSSZoom||1;
-  menu.style.left=left/z+"px";
-  menu.style.top=top/z+"px";
+  menu.style.left=(left-F.ox)/z+"px";
+  menu.style.top=(top-F.oy)/z+"px";
   menu.querySelector("button")?.focus();
 }
 function closeDealMenu(){ document.getElementById("deal-menu")?.classList.remove("is-open"); }

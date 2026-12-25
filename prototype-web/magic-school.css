@@ -150,7 +150,6 @@
 .magic-room-sheet .merc-mini-state {max-width:100%;padding-inline:3px;white-space:normal;overflow-wrap:anywhere}
 .magic-room-sheet .building-cost {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px}
 .magic-room-sheet .building-cost small {flex-basis:100%;font-size:17px;color:var(--bordeaux)}
-.magic-room-sheet .dorm-costs {gap:14px}
 .magic-room-sheet .building-action .cap-btn:disabled {opacity:1}
 .magic-room-sheet:has(.merc-mini:nth-child(4)) {padding-block:34px 42px;gap:11px}
 .magic-room-sheet:has(.merc-mini:nth-child(4)) .room-sigil {width:44px;height:44px}

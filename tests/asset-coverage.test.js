@@ -13,7 +13,7 @@ const reference={
   weapons:read("weapons.json"),baseArmors:read("base-armors.json"),helmets:read("helmets.json"),boots:read("boots.json"),
   belts:read("belts.json"),amulets:read("amulets.json"),capes:read("capes.json"),gloves:read("gloves.json"),
   pants:read("pants.json"),rings:read("rings.json"),peoples:read("peoples.json"),cultures:read("cultures.json"),
-  ancestries:read("ancestries.json"),potions:read("potions.json")
+  ancestries:read("ancestries.json"),potions:read("potions.json"),oneShotMissions:read("one-shot-missions.json")
 };
 // Liste des images d'équipement présentes, telle que le jeu la charge.
 const artSource=fs.readFileSync(path.join(ROOT,"prototype-web","equipment-art.js"),"utf8");
@@ -64,6 +64,16 @@ assert.ok(byKey.frames.groups[1].items.every(i=>i.present),"cadres de tier T1 à
     avatars:[{id:"gobelins-lancier-t1-01",tier:1}]}]}},{equipmentArt});
   const gob=withHost.find(s=>s.key==="enemies").groups[0].items;
   assert.deepEqual(gob.filter(i=>i.present).map(i=>i.file),["Gobelin_Lancier_T1"]);
+  // L'équipement de la fiche sous chaque avatar (Idan, 2026-12-25 : « j'ai besoin qu'on remette leur equipement que je
+  // fasse un truc cohérent ») ; sous les chefs, le titre de chaque niveau et les noms tirés pour leur faction.
+  const note=(faction,name)=>byKey.enemies.groups.find(g=>g.name===faction).items.find(i=>i.name===name).note;
+  assert.equal(note("Gobelins","Lancier T1"),"Lance · Vêtements · Usée");
+  assert.equal(note("Voleurs","Cavalier T1"),"Lance + Rondache · Gambison · Usée · sur destrier");
+  assert.equal(note("Cour de sang","Loup T2"),"Morsure","une bête : son attaque, sans qualité");
+  assert.match(note("Culte des morts","Chef T3"),/^Nécromancien : Bâton long · Vêtements · De bonne facture · magie : Nécromancie — noms : Morvaine/);
+  assert.match(note("Gobelins","Chef T3"),/— noms : Garm le Balafré, /);
+  assert.match(note("Gobelins","Chef T4"),/^Grand Caïd gobelin : .* ; Chef de clan gobelin : .* ; Roi des Cavernes : /);
+  assert.ok(items.every(i=>i.note),"une note sous chaque avatar attendu");
 }
 assert.deepEqual(byKey.summons.groups.flatMap(g=>g.items).map(i=>i.file).sort(),reference.summonArchetypes.rows.map(r=>r.code+".jpg").sort());
 

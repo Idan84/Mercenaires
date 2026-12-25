@@ -120,12 +120,14 @@ function showPictoTip(picto){
 // Une bulle du jeu, au-dessus de ce qu'on survole (sinon dessous), dans l'écran.
 function placeGameTip(tip,anchor){
   const box=anchor.getBoundingClientRect(),card=tip.getBoundingClientRect(),margin=8;
-  const left=Math.max(margin,Math.min(box.left+box.width/2-card.width/2,innerWidth-margin-card.width));
-  const top=box.top-card.height-10>=margin?box.top-card.height-10:box.bottom+10;
+  // Dans la toile 16:9 (screen-ui.js, floatFrame), puis depuis le coin de l'hôte.
+  const F=typeof floatFrame==="function"?floatFrame(tip):{x:0,y:0,w:innerWidth,h:innerHeight,ox:0,oy:0};
+  const left=Math.max(F.x+margin,Math.min(box.left+box.width/2-card.width/2,F.x+F.w-margin-card.width));
+  const top=box.top-card.height-10>=F.y+margin?box.top-card.height-10:box.bottom+10;
   // Tout proportionnel : la position se calcule en pixels d'écran, l'élément est mis à l'échelle (zoom) : on divise.
   const z=tip.currentCSSZoom||1;
-  tip.style.left=left/z+"px";
-  tip.style.top=Math.max(margin,Math.min(top,innerHeight-margin-card.height))/z+"px";
+  tip.style.left=(left-F.ox)/z+"px";
+  tip.style.top=(Math.max(F.y+margin,Math.min(top,F.y+F.h-margin-card.height))-F.oy)/z+"px";
 }
 // La même bulle pour un bouton du jeu (Idan, 2026-12-20 : l'infobulle grise du navigateur sur un sort, en combat) :
 // data-bulle-titre (le nom, en titre) et data-bulle (ses lignes, séparées par des retours à la ligne), au lieu de title.

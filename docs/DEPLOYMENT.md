@@ -188,7 +188,9 @@ mets tout sur Hostinger et tu fais ta tambouille ? » ; « On peut faire Gobelin
   `Gobelin_Lancier_T1_square.jpg` (le carré, reconnu à sa forme). JPG, PNG ou WEBP. Un numéro après le tier en fait
   une variante : `Gobelin_Lancier_T1_2.jpg` et `Gobelin_Lancier_T1_2_square.jpg`.
 - La ligne se lit avec son peuple ou sa faction (`enemy-archetypes.json`), ou seule quand une seule faction l'a
-  (`Troll_T4.jpg`) ; accents, majuscules, tirets et pluriel indifférents (`Homme-bete_Traqueur_T2.jpg`).
+  (`Troll_T4.jpg`) ; accents, majuscules, tirets et pluriel indifférents (`Homme-bete_Traqueur_T2.jpg`). Elle peut
+  aussi se nommer par ses armes, comme les premiers dépôts d'Idan : `Gobelin_dagues_T1.jpg` (l'Assassin),
+  `Orc_epee_bouclier_T1.jpg` (le Guerrier). Le suffixe ajouté au dépôt (`_9fac6cec`) est ignoré.
 - Le chef humain existe dans trois factions : il se nomme par la sienne (`Voleurs_Chef_T3.jpg`, `Culte_Chef_T3.jpg`,
   `Cour_Chef_T3.jpg`) ; `Humain_Chef_T3.jpg` est ignoré. Les chefs 2 à 4 sont tous au tier 4.
 - Un chef a un avatar par nom (Idan, 2026-12-25 : « Nom dans le fichier ») : le nom après le tier,

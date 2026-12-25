@@ -57,6 +57,42 @@ const MISSION_ISO=(()=>{
   const CAMERA={cells:5,zoomMax:5};
   function cameraScale(stageWidth){ return stageWidth>0?stageWidth/(CAMERA.cells*DW):1; }
 
-  return {C,K,CELL,DW,DH,project,unproject,box,viewPoint,transform,PION,POSE,DECALAGE,size,anchor,shadows,CAMERA,cameraScale};
+  // Le cavalier et sa monture sur leur socle commun (masters et cotes de Chatty, assets-src/Pions/montures/*/README.md ;
+  // compositions validées par Idan) : une case (loup, sanglier, papillons), deux cases (destrier, licorne, pégase,
+  // cerbère), 2 × 2 cases (mammouth, tricératops). Les cotes sont des décalages à l'écran, en unités du master, à partir
+  // du centre projeté de la case (une case), du milieu des deux cases (deux cases) ou du centre des quatre cases (2 × 2) ;
+  // une largeur de losange vaut s unités. La monture prend le cadre simple ; le cavalier, l'ornement de sa réputation.
+  const MONTE={
+    normale:{s:270,socle:"socle-1",plaque:[-120,-43,240,120],monture:{pied:[-58,29],largeur:104},cavalier:{pied:[29,15],largeur:187},
+      // La jauge du cavalier, décalée pour ne pas passer sous le cadre de la monture (en % de son pion).
+      jauges:{cavalier:{left:32.9,width:43.75},monture:{left:22.5,width:55}}},
+    longue:{s:292,socle:"socle-2",plaque:[-220,-94,440,220],monture:{pied:[0,21],largeur:161,sur:"tete"},
+      cavalier:{pied:[0,21],largeur:202,sur:"croupe"},jauges:{cavalier:{left:22.45,width:55.1},monture:{left:22.45,width:55.1}}},
+    grande:{s:230,socle:"socle-4",plaque:[-220,-106,440,220],monture:{pied:[-58,17],largeur:259},cavalier:{pied:[100,31],largeur:161},
+      jauges:{cavalier:{left:22.45,width:55.1},monture:{left:22.45,width:55.1}}}
+  };
+  // centres : les centres à plat des cases du couple, la tête (case du cavalier) d'abord. Renvoie le point d'appui de la
+  // plaque (à plat), sa boîte à l'écran autour de ce point, le pied (à plat) et la largeur de chaque pion, et pour deux
+  // cases le sens de la plaque : descendante quand la croupe est en haut à gauche ou en bas à droite de la tête.
+  function mounted(taille,centres){
+    const pose=MONTE[taille];
+    if(!pose||!centres?.length) return null;
+    const s=DW/pose.s,mean=pts=>({x:pts.reduce((t,p)=>t+p.x,0)/pts.length,y:pts.reduce((t,p)=>t+p.y,0)/pts.length});
+    const at=(p,[dx,dy])=>{ const o=unproject(dx*s,dy*s); return {x:p.x+o.x,y:p.y+o.y}; };
+    const tete=centres[0],croupe=centres[1]||centres[0],milieu=mean(taille==="longue"?[tete,croupe]:centres);
+    let sens=null;
+    if(taille==="longue"){ const t=project(tete.x,tete.y),c=project(croupe.x,croupe.y); sens=(c.x-t.x)*(c.y-t.y)>0?"descendant":"montant"; }
+    const base=layer=>layer.sur==="tete"?tete:layer.sur==="croupe"?croupe:milieu;
+    const [l,t,w,h]=pose.plaque;
+    return {sens,socle:pose.socle+(sens?"-"+sens:""),plaque:{x:milieu.x,y:milieu.y,left:l*s,top:t*s,width:w*s,height:h*s},
+      monture:{...at(base(pose.monture),pose.monture.pied),width:pose.monture.largeur*s},
+      cavalier:{...at(base(pose.cavalier),pose.cavalier.pied),width:pose.cavalier.largeur*s},jauges:pose.jauges};
+  }
+  // La matrice CSS qui pose une image déjà projetée (un socle) à plat sur le plateau : l'inverse de la projection, pour
+  // qu'elle ressorte telle quelle à l'écran, couchée sous les pions.
+  const FLAT=`matrix(${1/(2*C)},${1/(2*C)},${-1/(2*K*C)},${1/(2*K*C)},0,0)`;
+
+  return {C,K,CELL,DW,DH,project,unproject,box,viewPoint,transform,PION,POSE,DECALAGE,size,anchor,shadows,CAMERA,cameraScale,
+    MONTE,mounted,FLAT};
 })();
 if(typeof module!=="undefined") module.exports={MISSION_ISO};

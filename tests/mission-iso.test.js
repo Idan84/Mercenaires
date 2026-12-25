@@ -34,3 +34,35 @@ assert.ok(o.x>0&&o.y>0);assert.ok(sh.contact.w>0&&sh.contact.h>0&&sh.cast.d>sh.c
 // La caméra plus près : environ 5 cases dans la largeur de l'écran.
 near(I.cameraScale(I.CAMERA.cells*I.DW),1);assert.strictEqual(I.CAMERA.cells,5);assert.strictEqual(I.cameraScale(0),1);
 console.log("mission-iso ok");
+
+// Le cavalier et sa monture sur leur socle (cotes de Chatty, assets-src/Pions/montures/*/README.md) : décalages à
+// l'écran en unités du master, une largeur de losange valant 270 (une case), 292 (deux cases) ou 230 (2 × 2) unités.
+{
+  const I=require("../prototype-web/mission-iso.js").MISSION_ISO,c=(q,r)=>({x:q*I.CELL+I.CELL/2,y:r*I.CELL+I.CELL/2});
+  const ecart=(p,o,s)=>{ const a=I.project(p.x,p.y),b=I.project(o.x,o.y); return [Math.round((a.x-b.x)/s*100)/100,Math.round((a.y-b.y)/s*100)/100]; };
+  const un=I.mounted("normale",[c(3,3)]),s1=I.DW/270;
+  assert.equal(un.socle,"socle-1");
+  assert.deepEqual(ecart(un.cavalier,c(3,3),s1),[29,15]);
+  assert.deepEqual(ecart(un.monture,c(3,3),s1),[-58,29]);
+  assert.deepEqual([un.plaque.left/s1,un.plaque.top/s1,un.plaque.width/s1,un.plaque.height/s1].map(v=>Math.round(v)),[-120,-43,240,120]);
+  assert.ok(Math.abs(un.cavalier.width-187*s1)<1e-9&&Math.abs(un.monture.width-104*s1)<1e-9);
+  // Deux cases : la monture sur la tête (case du cavalier), le cavalier sur la croupe ; la plaque au milieu, son sens.
+  const s2=I.DW/292,deux=I.mounted("longue",[c(3,3),c(2,3)]);
+  assert.equal(deux.socle,"socle-2-montant","croupe en bas à gauche : montante");
+  assert.equal(I.mounted("longue",[c(3,3),c(3,4)]).socle,"socle-2-descendant","croupe en bas à droite : descendante");
+  assert.equal(I.mounted("longue",[c(3,3),c(3,2)]).socle,"socle-2-descendant","croupe en haut à gauche : descendante");
+  assert.deepEqual(ecart(deux.monture,c(3,3),s2),[0,21]);
+  assert.deepEqual(ecart(deux.cavalier,c(2,3),s2),[0,21]);
+  assert.deepEqual(ecart(deux.plaque,{x:(c(3,3).x+c(2,3).x)/2,y:c(3,3).y},s2),[0,0]);
+  // 2 × 2 : tout part du centre des quatre cases ; pas de pion agrandi en plus.
+  const s4=I.DW/230,quatre=I.mounted("grande",[c(3,3),c(3,2),c(2,3),c(2,2)]),M={x:c(2,2).x+I.CELL/2,y:c(2,2).y+I.CELL/2};
+  assert.equal(quatre.socle,"socle-4");
+  assert.deepEqual(ecart(quatre.monture,M,s4),[-58,17]);
+  assert.deepEqual(ecart(quatre.cavalier,M,s4),[100,31]);
+  assert.ok(Math.abs(quatre.monture.width-259*s4)<1e-9);
+  assert.equal(I.mounted("enorme",[c(3,3)]),null,"pas de socle pour l'énorme");
+  // La matrice à plat : reprojetée, l'image du socle ressort telle quelle à l'écran.
+  const m=I.FLAT.match(/matrix\(([^)]+)\)/)[1].split(",").map(Number),v=[13,-7],f={x:m[0]*v[0]+m[2]*v[1],y:m[1]*v[0]+m[3]*v[1]},back=I.project(f.x,f.y);
+  assert.ok(Math.abs(back.x-13)<1e-9&&Math.abs(back.y+7)<1e-9);
+}
+console.log("Vue ISO : cavalier et monture sur leur socle (une case, deux cases, 2 × 2) — OK");

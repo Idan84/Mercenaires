@@ -5,7 +5,9 @@
 //   finitions (bronze, argent, or : la palette de chaque finition remplace le gris du métal, comme dans rendu.js), et le
 //   disque des médaillons ;
 // - les ennemis (assets-src/Pions/ennemis/defaut/) : l'écu V4 et ses ornements des rangs II à V, et le récepteur
-//   hexagonal.
+//   hexagonal ;
+// - les socles du cavalier et de sa monture (assets-src/Pions/montures/) : une case, deux cases (montant, descendant) et
+//   2 × 2 cases, dans les trois finitions déjà peintes par Chatty, marges transparentes gardées.
 // Chaque calque garde la toile de son pion (1040 × 1760 pour le V2, 650 × 1100 pour l'écu) et sort en WebP à moitié de
 // taille dans prototype-web/assets/pions/. L'avatar, la vie, les pictos et l'ombre sont posés par le jeu.
 // Usage : node scripts/build-pions.js
@@ -16,6 +18,7 @@ const {chromium}=require("playwright");
 const ROOT=path.resolve(__dirname,"..");
 const MERC=path.join(ROOT,"assets-src/Pions/mercenaires");
 const ECU=path.join(ROOT,"assets-src/Pions/ennemis/defaut");
+const MONTURES=path.join(ROOT,"assets-src/Pions/montures");
 const OUT=path.join(ROOT,"prototype-web/assets/pions");
 const uri=f=>"data:image/png;base64,"+fs.readFileSync(f).toString("base64");
 
@@ -27,6 +30,11 @@ const uri=f=>"data:image/png;base64,"+fs.readFileSync(f).toString("base64");
     ecu:uri(path.join(ECU,"ecu-acier.png")),hex:uri(path.join(ECU,"acier-noir-hex.png"))
   };
   for(let n=2;n<=5;n++){ src["niveau-"+n]=uri(path.join(MERC,`niveau-${n}.png`)); src["rang-"+n]=uri(path.join(ECU,`rang-${n}.png`)); }
+  for(const f of ["bronze","argent","or"]){
+    src["socle-1-"+f]=uri(path.join(MONTURES,"une-case",`socle-${f}.png`));
+    src["socle-4-"+f]=uri(path.join(MONTURES,"2x2",`socle-${f}.png`));
+    for(const sens of ["montant","descendant"]) src[`socle-2-${sens}-${f}`]=uri(path.join(MONTURES,"doubles",`socle-${sens}-${f}.png`));
+  }
   const browser=await chromium.launch();
   const page=await browser.newPage();
   const files=await page.evaluate(async src=>{
@@ -51,6 +59,11 @@ const uri=f=>"data:image/png;base64,"+fs.readFileSync(f).toString("base64");
     out["ecu.webp"]=layer(650,1100,x=>x.drawImage(img.ecu,49,76),null);
     for(let n=2;n<=5;n++) out[`ecu-rang-${n}.webp`]=layer(650,1100,x=>x.drawImage(img["rang-"+n],0,0),null);
     out["hex.webp"]=layer(220,252,x=>x.drawImage(img.hex,0,0,220,252),null);
+    for(const f of ["bronze","argent","or"]){
+      out[`socle-1-${f}.webp`]=layer(960,480,x=>x.drawImage(img["socle-1-"+f],0,0),null);
+      out[`socle-4-${f}.webp`]=layer(1320,660,x=>x.drawImage(img["socle-4-"+f],0,0),null);
+      for(const sens of ["montant","descendant"]) out[`socle-2-${sens}-${f}.webp`]=layer(1320,660,x=>x.drawImage(img[`socle-2-${sens}-${f}`],0,0),null);
+    }
     return out;
   },src);
   await browser.close();

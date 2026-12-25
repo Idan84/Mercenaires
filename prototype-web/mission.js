@@ -5584,9 +5584,9 @@ function renderMissionPortrait(unit,variant){
   return `<span class="enemy-rank-portrait" data-enemy-rank="${rank}">${portrait}<img class="enemy-rank-ring" src="/assets/enemy-ranks/${rank}.webp" alt="" aria-hidden="true" decoding="async"></span>`;
 }
 
-// Vue ISO (doc 21) : le pion debout, face à la caméra. Nos mercenaires portent le pion V2 de Chatty (cadre argent,
-// niveau I, sans médaillon tant que finition, niveau et médaillons n'ont pas de sens dans le jeu) ; les ennemis l'écu V4,
-// avec l'ornement de leur rang (I à IV). L'avatar plein pied, la vie dans la fente du pied, le nom au survol, l'ombre au
+// Vue ISO (doc 21) : le pion debout, face à la caméra. Nos mercenaires portent le pion V2 de Chatty, d'après leur
+// réputation (Idan, 2026-12-25 : « Bronze / Argent / Or pour la réputation. Les ornements 1 à 5 pour le nombre
+// d'étoiles de réputation (1, pas d'ornement) ») ; les ennemis l'écu V4, avec l'ornement de leur rang (I à IV). L'avatar plein pied, la vie dans la fente du pied, le nom au survol, l'ombre au
 // sol. Le pion pose le bord avant de son pied sous le centre de sa case (mission-iso.js).
 function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
   const enemy=unit.team==="enemy"&&!unit.summon,kind=enemy?"ecu":"v2";
@@ -5594,12 +5594,17 @@ function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
   const pose=MISSION_ISO.POSE[kind],px=v=>Math.round(v*100)/100+"px";
   const tier=enemy&&unit.character.archetype?Math.max(1,Math.min(5,Number(missionRules().archetype(unit.character.archetype)?.tier)||1)):1;
   const img=(src,cls)=>`<img class="${cls}" src="/assets/pions/${src}" alt="" aria-hidden="true" decoding="async">`;
+  // La réputation : le métal donne la finition, les étoiles l'ornement (posé derrière le cadre, comme dans rendu.js).
+  const rep=!enemy&&!unit.summon&&typeof starRules==="function"?starRules().personal(unit.character.reputation):null;
+  const fin={bronze:"bronze",silver:"argent",gold:"or"}[rep?.metalKey]||"bronze";
+  const etoiles=Math.max(1,Math.min(5,Number(rep?.stars)||1));
+  const v2=(etoiles>1?img(`niveau-${etoiles}-${fin}.webp`,"iso-art"):"")+img(`cadre-${fin}.webp`,"iso-art");
   const face=`<span class="iso-face">${renderAvatar(unit.character,{variant:"detail",kind:"full"})}</span>`;
   return `<div class="${classes.join(" ")} iso-token"${missionDomainAttr(unit)} data-unit-id="${esc(String(unit.id))}" data-hex-q="${unit.q}" data-hex-r="${unit.r}" style="left:${px(a.x)};top:${px(a.y)}">
       <i class="iso-ombre" aria-hidden="true" style="width:${px(sh.cast.d)};height:${px(sh.cast.d)};left:${px(sh.cast.x-sh.cast.d/2)};top:${px(sh.cast.y-sh.cast.d/2)}"></i>
       <i class="iso-contact" aria-hidden="true" style="width:${px(sh.contact.w)};height:${px(sh.contact.h)};left:${px(-sh.contact.w/2)};top:${px(-sh.contact.h/2)}"></i>
       <div class="iso-pion iso-${kind}" style="width:${px(sz.width)};height:${px(sz.height)};left:${px(-pose.ax*sz.width)};top:${px(-pose.ay*sz.height)};transform-origin:${pose.ax*100}% ${pose.ay*100}%">
-        ${enemy?img("ecu.webp","iso-art")+face+(tier>1?img(`ecu-rang-${tier}.webp`,"iso-art"):""):img("cadre-argent.webp","iso-art")+face}
+        ${enemy?img("ecu.webp","iso-art")+face+(tier>1?img(`ecu-rang-${tier}.webp`,"iso-art"):""):v2+face}
         ${unit.alive?`<span class="iso-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
         <strong>${esc(unit.character.name.split(" ")[0])}</strong>
       </div>

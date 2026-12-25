@@ -132,13 +132,16 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
   recule.
 - **La taille des pions ne change pas par rapport à la case** : 0,745 largeur de losange (les 120 px du zoom 1,9). La
   caméra plus proche les agrandit à l'écran : environ 190 px de large sur un écran de 1920 × 1080.
-- **Ce qui marche** : le plateau incliné, les pions V2 de nos mercenaires (cadre argent, niveau I, sans médaillon) et
-  l'écu des ennemis (rang de leur archétype), l'avatar plein pied, la vie dans la fente du pied, les ombres, le survol,
-  le clic, les déplacements, les chiffres de dégâts, le glisser du déploiement.
-- **Reste à faire** : le sens de la finition, du niveau et des médaillons de nos mercenaires ; les pictos d'état dans
-  les récepteurs ; les sols et les décors en images, avec le fondu des bords ; les montures ; la transparence d'un décor
-  ou d'un pion qui en cache un autre ; les murs et les arêtes en volume. Les grandes créatures ont un pion agrandi
-  (× 2 pour la taille grande, × 3 pour l'énorme), à revoir sur les premiers essais.
+- **Ce qui marche** : le plateau incliné, les pions V2 de nos mercenaires et l'écu des ennemis (rang de leur archétype),
+  l'avatar plein pied, la vie dans la fente du pied, les ombres, le survol, le clic, les déplacements, les chiffres de
+  dégâts, le glisser du déploiement.
+- **Le pion V2 suit la réputation** (Idan : « Bronze / Argent / Or pour la réputation. Les ornements 1 à 5 pour le
+  nombre d'étoiles de réputation (1, pas d'ornement) ») : le métal de la réputation donne la finition, ses étoiles
+  l'ornement (à une étoile, pas d'ornement).
+- **Reste à faire** : les pictos d'état dans les médaillons et les récepteurs ; les sols et les décors en images, avec
+  le fondu des bords ; les montures ; la transparence d'un décor ou d'un pion qui en cache un autre ; les murs et les
+  arêtes en volume. Les grandes créatures ont un pion agrandi (× 2 pour la taille grande, × 3 pour l'énorme), à revoir
+  sur les premiers essais.
 - **Technique** : la projection est dans `prototype-web/mission-iso.js` ; les images des pions sortent des masters de
   Chatty par `scripts/build-pions.js` (`prototype-web/assets/pions/`).
 

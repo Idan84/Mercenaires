@@ -160,7 +160,7 @@ for(let i=1;i<=5;i++){
       assert.match(box.innerHTML,/dorm-cost is-short/);
     }
     assert.match(box.innerHTML,/Réserve de mana/);
-    assert.match(box.innerHTML,/data-captain-training/);
+    assert.match(box.innerHTML,/data-captain-train=/);
     assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
     context.renderBuildingPage();
     assert.doesNotMatch(box.innerHTML,/is-entering/);
@@ -208,16 +208,17 @@ day.entries=[{code:sauna,id:2,xp:4},{code:sauna,id:1,xp:7}];
 click({disp:"sauna"});
 assert.match(box.innerHTML,/En pause/);
 assert.match(box.innerHTML,/\+7 XP/);
-assert.match(box.innerHTML,/data-train-sauna/);
+// Le même bouton que partout (Idan, 2026-12-25 : « Bouton seul ») ; choisi, le bouton rouge, qui libère la place.
+assert.ok(box.innerHTML.includes('data-captain-train="'+sauna+'">Entraîner le capitaine ici</button>'));
+assert.doesNotMatch(box.innerHTML,/Dès demain matin/);
 let choice;
 context.chooseCaptainTraining=code=>{choice=code;};
-events.click({target:{closest:s=>s==="[data-train-sauna]"}});
+events.click({target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:sauna}}:null}});
 assert.equal(choice,sauna);
 rules.captainTraining=()=>choice;
 context.renderBuildingPage();
-assert.doesNotMatch(box.innerHTML,/data-train-sauna/);
-assert.match(box.innerHTML,/data-captain-training/);
-events.change({target:{closest:s=>s==="[data-captain-training]"?{value:""}:null}});
+assert.ok(box.innerHTML.includes('is-chosen" data-captain-train="" aria-pressed="true">Entraînement du capitaine</button>'));
+events.click({target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:""}}:null}});
 assert.equal(choice,"");
 context.openBuildingPage("dispensary");
 assert.doesNotMatch(box.innerHTML,/bath-world/);

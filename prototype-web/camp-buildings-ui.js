@@ -143,17 +143,16 @@ function campPages(page,count,prev,next){
   </nav>`;
 }
 
-function captainTrainingChoice(c,label="Le capitaine"){
-  const rules=campaignRules(),rooms=rules.trainingRooms?rules.trainingRooms(c):[];
-  if(!rooms.length) return "";
-  const current=rules.captainTraining(c)||"";
-  const option=(value,label)=>`<option value="${esc(value)}"${value===current?" selected":""}>${esc(label)}</option>`;
-  // Le Mémorial n'est pas un bâtiment à construire : son nom vient de sa salle.
-  const groupName=building=>rules.campBuildingRow(building)?.nom||rooms.find(room=>room.building===building)?.name||building;
-  const groups=[...new Set(rooms.map(room=>room.building))].map(building=>`<optgroup label="${esc(groupName(building))}">${
-    rooms.filter(room=>room.building===building).map(room=>option(room.code,room.code===building&&building!=="magic_school"?room.trains:room.label)).join("")}</optgroup>`).join("");
-  return `<label class="building-captain" title="Chaque matin, avant les autres et sans test ; à partir de demain.">${esc(label)}
-      <select data-captain-training>${option("","À la taverne")}${groups}</select></label>`;
+// L'entraînement du capitaine, le même bouton partout (Idan, 2026-12-25) : « Entraîner le capitaine ici » ; dans la salle
+// choisie, le bouton rouge « Entraînement du capitaine », dont un clic libère sa place (« Oui, il libère la place ») : le
+// capitaine repasse ses journées à la taverne dès demain. Rien hors des salles d'entraînement construites.
+function captainTrainingButton(c,code){
+  const rules=campaignRules();
+  if(!rules.trainingRooms?.(c).some(room=>room.code===code)) return "";
+  const cls="cap-btn captain-train";
+  return rules.captainTraining(c)===code
+    ?`<button type="button" class="${cls} is-chosen" data-captain-train="" aria-pressed="true">Entraînement du capitaine</button>`
+    :`<button type="button" class="${cls}" data-captain-train="${esc(code)}">Entraîner le capitaine ici</button>`;
 }
 
 // Dialogue des bâtiments hors école. Les offres restent traitées par les gestionnaires du métier.
@@ -211,7 +210,7 @@ function campRoomsList(c,code){
     const row=rules.campBuildingRow(room),level=rules.buildingLevel(c,room);
     return `<div class="building-room building-room--${esc(room)}">
         <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,room,level)}</span>${campTraineesLine(c,room,level)}</div>
-        ${campBuildingAction(c,room,level)}
+        ${campBuildingAction(c,room,level)}${captainTrainingButton(c,room)}
       </div>`;
   }).join("")}</div>`;
 }
@@ -226,7 +225,7 @@ function campBuildingCard(c,code){
   const level=rules.buildingLevel(c,code);
   return `<article class="building-card building-card--care building-card--${esc(code)}">
       <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,code,level)}</span>${campTraineesLine(c,code,level)}</div>
-      ${campBuildingAction(c,code,level)}
+      ${campBuildingAction(c,code,level)}${captainTrainingButton(c,code)}
       ${campRoomsList(c,code)}
       ${code==="magic_school"&&typeof studyListHtml==="function"?studyListHtml(c):""}
       ${code==="survival_academy"&&typeof armorStudyHtml==="function"?armorStudyHtml(c):""}
@@ -397,13 +396,11 @@ function renderBuildingPage(){
   if(school){ magicSchoolUi.render(box,c); return; }
   if(dispensary||baths){ dispensaryUi.render(box,c,baths); return; }
   if(!row){ box.innerHTML=""; return; }
-  // Le capitaine choisit sa salle d'entraînement (toutes les salles) depuis la page d'un bâtiment d'entraînement.
-  const rules=campaignRules(),trains=rules.trainingRooms?rules.trainingRooms(c).some(room=>room.building===buildingPageCode):false;
   const post=buildingPost(buildingPageCode);
   box.innerHTML=`<p class="eyebrow">Bâtiment</p><h2>${esc(row.nom)}</h2>${row.description?`<p class="muted">${esc(row.description)}</p>`:""}
     ${post?`<div id="building-post-panel" class="steward-panel building-post-panel"></div>`:""}
     ${buildingStockHtml(c,buildingPageCode)}
-    ${campBuildingCard(c,buildingPageCode)}${trains?captainTrainingChoice(c):""}`;
+    ${campBuildingCard(c,buildingPageCode)}`;
   renderBuildingPost(post,$("building-post-panel"));
 }
 
@@ -552,7 +549,8 @@ function initializeCampBuildingsUi(){
   if(typeof magicSchoolUi!=="undefined") magicSchoolUi.bind($("building-view"));
   if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
   document.addEventListener("click",event=>{
-    if(event.target.closest("[data-train-sauna]")) chooseCaptainTraining("baths_sauna");
+    const train=event.target.closest("[data-captain-train]");
+    if(train) chooseCaptainTraining(train.dataset.captainTrain);
     else if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();
     else if(event.target.closest("[data-dorm-quarter]")) buildLieutenantQuarter();
@@ -562,8 +560,6 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-open-tavern-place]")&&typeof openTavernPlace==="function") openTavernPlace(event.target.closest("[data-open-tavern-place]").dataset.openTavernPlace);
   });
   document.addEventListener("change",event=>{
-    const select=event.target.closest?.("[data-captain-training]");
-    if(select) chooseCaptainTraining(select.value);
     const slaves=event.target.closest?.("[data-build-slaves]");
     if(slaves) chooseBuildSlaves(slaves.checked);
   });

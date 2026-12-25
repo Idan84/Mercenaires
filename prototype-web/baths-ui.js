@@ -51,9 +51,7 @@ const bathsUi=(()=>{
         <b>Aujourd’hui au sauna</b>
         ${trainees.join("")||"<em>Aucun entraînement aujourd’hui.</em>"}
       </section>
-      ${rules.captainTraining(c)===code?
-        captainTrainingChoice(c):
-        '<button type="button" class="cap-btn bath-train" data-train-sauna>Entraîner le capitaine ici <small>Dès demain matin</small></button>'}
+      ${captainTrainingButton(c,code)}
       ${dispensaryUi.upgrade(c,rules,code,"Améliorer le sauna")}
     </div>`;
   }

@@ -123,7 +123,6 @@
 .magic-school .general section{display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;padding:6px 0}
 .magic-school .general section+section::before{content:"";position:absolute;inset:0 auto 0 0;width:1px;background:linear-gradient(transparent,#945f3999,transparent)}
 .magic-school .sigil,.magic-school .tome,.magic-school .general section>img{object-fit:contain;filter:drop-shadow(1px 3px 2px #4e291c60)}
-.magic-school .general .building-captain{color:var(--encre);font:600 21px var(--police-texte);flex-direction:column;max-width:360px}
 .magic-school .book{display:grid;grid-template-columns:88px 1fr 192px 175px;align-items:center;gap:16px;min-height:114px;position:relative;font-size:21px}
 .magic-school .book+.book:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
 .magic-school .tome{width:85px;height:85px}

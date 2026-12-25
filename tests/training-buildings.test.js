@@ -123,13 +123,13 @@ const fmt=value=>String(Math.round(Number(value)||0)).replace(/\B(?=(\d{3})+(?!\
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const game={campaign:state};
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+"\nreturn {renderCampBuildings,campBuildingCard,captainTrainingChoice};")(
+  fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+"\nreturn {renderCampBuildings,campBuildingCard,captainTrainingButton};")(
   game,$,fmt,esc,()=>rules,places=>String(places),()=>{},()=>{},()=>{},{baseURI:"https://jeu.test/",body:{style:{setProperty:()=>{}}}});
 delete state.company.camp.buildings.survival_academy;
 ui.renderCampBuildings();
 // La gestion d'un bâtiment passe par sa page (Idan, 2026-12-01) : ses encarts (l'encart de chaque bâtiment, ses salles
 // dedans, et le choix du capitaine) sont ceux des pages de bâtiment.
-const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("")+ui.captainTrainingChoice(game.campaign);
+const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("");
 const html=pages();
 assert.match(html,/<strong title="Le Doctore y endurcit les corps[^"]*">Ludus<\/strong><span>Résistance physique · Niveau 1 · <span class="building-places" title="[^"]*">\d\/1 place<\/span><\/span>/);
 assert.match(html,/<strong title="« On pousse la meule à la place de l'âne\. L'âne, lui, se repose\. »">La Meule<\/strong><span>Force · À construire<\/span>/,"l'info-bulle au survol du nom");
@@ -137,9 +137,11 @@ assert.match(html,/Académie de la survie<\/strong><span>Boucliers · À constru
 assert.doesNotMatch(html,/Le Four/,"pas d'aile avant l'Académie");
 assert.match(html,/Cercle des Fines Lames<\/strong><span>Dextérité · Niveau 10 · <span class="building-places" title="[^"]*">\d\/6 places<\/span> · garde du corps \+50 %<\/span>/);
 assert.match(html,/<strong title="« La tasse dans une main, l'épée dans l'autre\. Ne rien renverser\. »">Le Salon de thé<\/strong><span>Combat à une main · À construire<\/span>/);
-// Le capitaine choisit parmi les salles de tous les bâtiments, rangées par bâtiment : la salle principale par ce qu'elle
-// travaille, les ailes par leur nom.
-assert.match(html,/<optgroup label="Ludus"><option value="ludus">Résistance physique<\/option><\/optgroup><optgroup label="Cercle des Fines Lames"><option value="blade_circle">Dextérité<\/option><\/optgroup><\/select>/);
+// Le capitaine : « Entraîner le capitaine ici » dans chaque salle construite de chaque bâtiment, rien dans une aile à
+// construire (Idan, 2026-12-25).
+assert.match(html,/data-captain-train="ludus">Entraîner le capitaine ici<\/button>/);
+assert.match(html,/data-captain-train="blade_circle">Entraîner le capitaine ici<\/button>/);
+assert.doesNotMatch(html,/data-captain-train="ludus_force"/,"pas de bouton dans une aile à construire");
 
 // Entraînement libre (Idan, 2026-11-03) : chaque matin, les disponibles s'entraînent dans tous les bâtiments ; au Ludus,
 // la Résistance physique monte, le gain vient de l'Endurance.

@@ -199,6 +199,7 @@ jobs:
       - run: node tests/equipment-effects.test.js
       - run: node tests/equipment-compare.test.js
       - run: node tests/mount-avatars.test.js
+      - run: node tests/enemy-avatars.test.js
       - run: node tests/equipment-deals.test.js
       - run: node tests/deal-ui.test.js
       - run: node tests/history.test.js
@@ -227,6 +228,7 @@ jobs:
       - run: php -l prototype-web/api/avatars.php
       - run: php -l prototype-web/api/silhouettes.php
       - run: php -l prototype-web/api/montures.php
+      - run: php -l prototype-web/api/ennemis.php
       - run: php -l prototype-web/api/equipements-png.php
       - run: php -l prototype-web/api/pictos.php
       - run: php -l prototype-web/api/equipment.php

@@ -212,6 +212,67 @@
     return {rows:types.map(t=>({code:t.code,avatars:avatars.get(t.code)})),warnings};
   }
 
+  // Avatars des ennemis (Idan, 2026-12-25 : « J'ai fait des 9:16 et des carrés… On peut les intégrer comme les PNG
+  // equipement ? » ; « On peut faire Gobelin_Lancier_T1 ») : déposés sur Hostinger dans media/Avatars_Ennemis (index :
+  // api/ennemis.php). Un avatar = deux images de la même ligne et du même tier, le 9:16 et le carré (reconnu à sa forme) :
+  // « Gobelin_Lancier_T1.jpg » et « Gobelin_Lancier_T1_square.jpg » ; un numéro après le tier en fait une variante
+  // (« Gobelin_Lancier_T1_2.jpg »). La ligne se lit avec son peuple ou sa faction (enemy-archetypes.json), dans un ordre
+  // ou l'autre, ou seule quand une seule faction l'a (« Troll_T4 ») ; accents, majuscules, tirets et pluriel indifférents.
+  // Un nom qui vaut pour plusieurs factions (« Humain_Chef » : Voleurs, Culte des morts, Cour de sang) est ignoré et
+  // signalé : la faction les départage (« Voleurs_Chef_T3 », « Culte_Chef_T3 », « Cour_Chef_T3 »).
+  // Renvoie une ligne par faction et ligne d'ennemi, {faction, ligne, avatars:[{id, tier, full, portrait, source}]}
+  // (full : le 9:16, portrait : le carré, comme l'avatar d'un mercenaire), et les remarques.
+  function buildEnemyAvatarCatalog(files,reference,{baseUrl="/media/Avatars_Ennemis/"}={}){
+    const cle=value=>norm(value).split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>3?w.replace(/[sx]$/,""):w).join("");
+    const lignes=new Map();
+    for(const a of rowsOf(reference.enemyArchetypes)) if(a.faction&&a.ligne) lignes.set(a.faction+"|"+a.ligne,a);
+    const parCle=new Map();
+    const ajoute=(k,line)=>{ if(k) parCle.set(k,(parCle.get(k)||new Set()).add(line)); };
+    for(const [line,a] of lignes){
+      const l=cle(a.ligne);
+      for(const g of [a.peuple,a.faction,String(a.faction).split(/\s+/)[0]].filter(Boolean).map(cle)){ ajoute(g+l,line); ajoute(l+g,line); }
+      ajoute(l,line);
+    }
+    const groups=new Map(),warnings=[];
+    const sorted=[...(files||[])].filter(f=>f&&f.path).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+    for(const file of sorted){
+      const parts=file.path.split("/"),name=parts[parts.length-1].replace(/\.[a-z0-9]+$/i,"");
+      const match=name.match(/^(.+?)[_ .-]+T([1-5])(?=$|[_ .-])(?:[_ .-]+(\d+)(?=$|[_ .-]))?/i);
+      if(!match){ warnings.push(`${file.path} : nom sans « Peuple_Ligne_T1 », ignoré`); continue; }
+      // Le nom seul, ou précédé du sous-dossier (« Orcs/Archer_T2.jpg ») ; celui qui ne vaut que pour une ligne d'abord.
+      const sets=[match[1],parts.length>1?parts[parts.length-2]+" "+match[1]:null].filter(Boolean).map(t=>parCle.get(cle(t)));
+      const found=sets.find(x=>x?.size===1)||sets.find(Boolean);
+      if(!found){ warnings.push(`${file.path} : ligne d'ennemi inconnue (« ${match[1]} »), ignoré`); continue; }
+      if(found.size>1){ warnings.push(`${file.path} : « ${match[1]} » vaut pour ${[...found].map(l=>l.split("|")[0]).join(", ")} ; mettre la faction, ignoré`); continue; }
+      const line=[...found][0],[faction,ligne]=line.split("|"),tier=Number(match[2]),variante=Number(match[3])||1;
+      const id=`${slug(faction)}-${slug(ligne)}-t${tier}-${String(variante).padStart(2,"0")}`;
+      const w=Number(file.w)||0,h=Number(file.h)||0;
+      const kind=w>0&&h>0?(Math.abs(w-h)<=w*0.05?"portrait":"full"):(/square|carre/i.test(name)?"portrait":"full");
+      const g=groups.get(id)||{id,line,tier,files:{}};
+      if(g.files[kind]) warnings.push(`${id} : deux images « ${kind==="full"?"9:16":"carré"} » (${g.files[kind].path}, ${file.path})`);
+      g.files[kind]=file;
+      groups.set(id,g);
+    }
+    const avatars=new Map([...lignes.keys()].map(line=>[line,[]]));
+    for(const g of [...groups.values()].sort((a,b)=>a.id.localeCompare(b.id))){
+      if(!g.files.full||!g.files.portrait){ warnings.push(`${g.id} : il manque ${g.files.full?"le carré":"le 9:16"}, ignoré`); continue; }
+      avatars.get(g.line).push({id:g.id,tier:g.tier,full:fileUrl(baseUrl,g.files.full.path),portrait:fileUrl(baseUrl,g.files.portrait.path),
+        source:g.files.full.path});
+    }
+    return {rows:[...lignes.keys()].map(line=>({faction:line.split("|")[0],ligne:line.split("|")[1],avatars:avatars.get(line)})),warnings};
+  }
+
+  // L'avatar d'un ennemi (sa fiche d'enemy-archetypes.json) : un de sa faction, de sa ligne et de son tier, un autre que
+  // ceux de inUse tant qu'il en reste. Sans avatar à son tier : null (le pion garde ses initiales).
+  function enemyAvatarFor(catalog,arch,{random=Math.random,inUse=new Set()}={}){
+    const row=rowsOf(catalog).find(r=>r.faction===arch?.faction&&r.ligne===arch?.ligne);
+    const list=(row?.avatars||[]).filter(a=>a.tier===Number(arch.tier));
+    if(!list.length) return null;
+    const free=list.filter(a=>!inUse.has(a.id)),pool=free.length?free:list;
+    const a=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
+    return {id:a.id,full:a.full,portrait:a.portrait};
+  }
+
   // Deux catalogues réunis ; à identifiant égal, le second (Hostinger) remplace le premier (Git).
   function mergeCatalogs(base,override){
     const byId=new Map((base||[]).map(a=>[a.id,a]));
@@ -220,5 +281,5 @@
   }
 
   return {PROFILES,SEXES,ASCENDANCE_ONLY,norm,slug,vocabulary,classifier,groupAvatarFiles,buildAvatarCatalog,buildSilhouetteCatalog,
-    buildMountAvatarCatalog,mergeCatalogs,fileUrl};
+    buildMountAvatarCatalog,buildEnemyAvatarCatalog,enemyAvatarFor,mergeCatalogs,fileUrl};
 });

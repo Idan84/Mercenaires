@@ -56,13 +56,32 @@
     return [icons,frames];
   }
 
+  // Avatars des ennemis (Idan, 2026-12-25) : sur Hostinger, media/Avatars_Ennemis (api/ennemis.php), un 9:16 et un carré
+  // par faction, ligne et tier (game-core/avatar-catalog.js, buildEnemyAvatarCatalog) ; présents d'après le catalogue
+  // chargé (reference.enemyAvatars). Le nom proposé : le peuple, la ligne et le tier, sans accent ; la faction quand le
+  // peuple ne suffit pas (« Humain_Chef » : trois factions).
   function enemySection(reference){
     const enemies=rows(reference.enemyArchetypes);
-    const lines=[...new Set(enemies.map(e=>(e.peuple||"Autres")+" — "+(e.ligne||"autres")))];
-    return {key:"enemies",title:"Ennemis types",master:"assets-src/Ennemis/<code>.jpg",
-      note:"Le jeu n'affiche pas encore d'image d'ennemi : leurs pions montrent leurs initiales.",
-      groups:lines.map(line=>({name:line,items:enemies.filter(e=>(e.peuple||"Autres")+" — "+(e.ligne||"autres")===line)
-        .map(e=>({name:e.nom,file:e.code+".jpg",planned:false}))}))};
+    const plain=value=>String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"_");
+    const lignes=new Map();
+    for(const e of enemies){
+      const key=e.faction+"|"+e.ligne,l=lignes.get(key)||{faction:e.faction,peuple:e.peuple,ligne:e.ligne,tiers:new Set()};
+      l.tiers.add(Number(e.tier));
+      lignes.set(key,l);
+    }
+    const peuples=new Map();
+    for(const l of lignes.values()) peuples.set(l.peuple+"|"+l.ligne,(peuples.get(l.peuple+"|"+l.ligne)||0)+1);
+    const avatars=new Map(rows(reference.enemyAvatars).map(r=>[r.faction+"|"+r.ligne,r.avatars||[]]));
+    const factions=[...new Set([...lignes.values()].map(l=>l.faction))];
+    return {key:"enemies",title:"Ennemis types",master:"Hostinger media/Avatars_Ennemis/<Peuple>_<Ligne>_T<tier>.jpg et _square.jpg",
+      note:"un 9:16 et un carré par ligne et par tier ; un ennemi sans avatar à son tier garde ses initiales. "
+        +"Vérifier un dépôt : /api/ennemis.php",
+      groups:factions.map(faction=>({name:faction,items:[...lignes.values()].filter(l=>l.faction===faction).flatMap(l=>
+        [...l.tiers].sort().map(tier=>{
+          const prefix=peuples.get(l.peuple+"|"+l.ligne)>1?String(l.faction).split(/\s+/)[0]:l.peuple;
+          return {name:l.ligne+" T"+tier,file:plain(prefix)+"_"+plain(l.ligne)+"_T"+tier,
+            present:(avatars.get(l.faction+"|"+l.ligne)||[]).some(a=>a.tier===tier)};
+        }))}))};
   }
 
   function summonSection(reference){

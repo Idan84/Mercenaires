@@ -138,6 +138,9 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
 - **Le pion V2 suit la réputation** (Idan : « Bronze / Argent / Or pour la réputation. Les ornements 1 à 5 pour le
   nombre d'étoiles de réputation (1, pas d'ornement) ») : le métal de la réputation donne la finition, ses étoiles
   l'ornement (à une étoile, pas d'ornement).
+- **Les avatars des ennemis** viennent de Hostinger (Idan : « On peut faire Gobelin_Lancier_T1 ») : un 9:16 et un
+  carré par ligne et par tier, dans `media/Avatars_Ennemis/` (règles de noms : `docs/DEPLOYMENT.md`). Le 9:16 va dans
+  l'écu, le carré dans le pion de la vue tactique. Un ennemi sans avatar à son tier garde ses initiales.
 - **Reste à faire** : les pictos d'état dans les médaillons et les récepteurs ; les sols et les décors en images, avec
   le fondu des bords ; les montures ; la transparence d'un décor ou d'un pion qui en cache un autre ; les murs et les
   arêtes en volume. Les grandes créatures ont un pion agrandi (× 2 pour la taille grande, × 3 pour l'énorme), à revoir

@@ -136,11 +136,11 @@ const game={campaign:rules.createCampaign({captain,squad:[]})};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:()=>{}}}};
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings,campBuildingCard,captainTrainingChoice};")(
+  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings,campBuildingCard,captainTrainingButton};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>{},()=>{},documentStub);
 // La gestion d'un bâtiment passe par sa page (Idan, 2026-12-01) : ses encarts (l'encart de chaque bâtiment, ses salles
 // dedans, et le choix du capitaine) sont ceux des pages de bâtiment.
-const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("")+ui.captainTrainingChoice(game.campaign);
+const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("");
 const company=pages,construction=()=>elements["camp-buildings"].innerHTML;
 game.campaign.company.gold=10000;
 ui.renderCampBuildings();

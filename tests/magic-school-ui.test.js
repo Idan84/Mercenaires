@@ -55,7 +55,7 @@ levels[fire]=5;
 levels.magic_room_life=3;
 click(fire);
 assert.match(box.innerHTML,/data-camp-build="magic_room_fire" disabled/);
-assert.match(box.innerHTML,/data-school-train/);
+assert.match(box.innerHTML,/data-captain-train=/);
 work[school]={level:6,endDay:4};
 click("");
 assert.match(box.innerHTML,/prêt dans 3\sjours/);
@@ -75,7 +75,7 @@ assert.match(box.innerHTML,/Aucun manuel/);
 click("");
 assert.match(box.innerHTML,/Nommer un directeur/);
 assert.match(box.innerHTML,/Bibliothèque/);
-assert.doesNotMatch(box.innerHTML,/data-captain-training|Apprentissages/);
+assert.doesNotMatch(box.innerHTML,/data-captain-train|Apprentissages/);
 game.campaign.company.gold=0;
 click("build");
 assert.match(box.innerHTML,/dorm-cost is-short/);
@@ -155,7 +155,7 @@ for(const key of Object.keys(art)){
   assert.ok(box.innerHTML.includes('data-room="'+code+'"'));
   assert.doesNotMatch(box.innerHTML,/magic-camera|magic-hit/);
   assert.equal(focus,".magic-sheet h2");
-  events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-train]"?{dataset:{schoolTrain:code}}:null}});
+  events.click({stopPropagation(){},target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:code}}:null}});
   assert.equal(chosen,code);
   click("");
   assert.equal(focus,'[data-school="'+code+'"]');
@@ -212,9 +212,12 @@ click("build");
 assert.match(box.innerHTML,/pictos\/batons.webp/);
 assert.match(box.innerHTML,/aria-label="Fermer">×/);
 assert.ok(fs.existsSync(path.join(web,"assets/pictos/batons.webp")));
+const roomsBefore=rules.trainingRooms;
+rules.trainingRooms=c=>[...roomsBefore(c),{code:school,building:school,label:"Salle généraliste"}];
 click(school);
-assert.match(box.innerHTML,/<select data-captain-training>/);
-assert.match(box.innerHTML,/option value="magic_room_fire"/);
+assert.match(box.innerHTML,/class="cap-btn captain-train[^"]*" data-captain-train=/);
+assert.doesNotMatch(box.innerHTML,/<select/,"plus de liste déroulante pour le capitaine");
+rules.trainingRooms=roomsBefore;
 assert.doesNotMatch(box.innerHTML,/data-school-picker/);
 console.log("Registre partagé, pagination, manuels, perfectionnement et annulation OK");
 
@@ -232,11 +235,11 @@ assert.match(last,/data-picker-step="1"[^>]*disabled/);
 assert.doesNotMatch(last,/data-director-offer="4"/);
 rules.trainingRooms=()=>Array.from({length:12},(_,i)=>({building:school,code:"room"+i,label:"Salle "+i}));
 rules.captainTraining=()=>"room2";
-const options=run("captainTrainingChoice(game.campaign)");
-assert.equal((options.match(/<option /g)||[]).length,13);
-assert.match(options,/value="room2" selected/);
-assert.match(options,/value="">À la taverne/);
-assert.match(options,/value="room11"/);
+// Le même bouton partout (Idan, 2026-12-25) : « ici » dans une autre salle, rouge dans la sienne (un clic la libère),
+// rien hors des salles d'entraînement.
+assert.match(run('captainTrainingButton(game.campaign,"room5")'),/data-captain-train="room5">Entraîner le capitaine ici</);
+assert.match(run('captainTrainingButton(game.campaign,"room2")'),/is-chosen" data-captain-train="" aria-pressed="true">Entraînement du capitaine</);
+assert.equal(run('captainTrainingButton(game.campaign,"cantine")'),"");
 console.log("Maîtres du camp, limites du registre et affectations du capitaine OK");
 
 // La salle dépend de son propre niveau, même si l’école est déjà plus avancée.
@@ -272,7 +275,7 @@ for(const [room,name,spellName] of [
       assert.equal(box.innerHTML.match(/magic-school\/interiors\//g).length,1);
       assert.ok(box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
       assert.match(box.innerHTML,/Aucun élève dans cette salle/);
-      assert.ok(box.innerHTML.includes('data-school-train="'+room+'"'));
+      assert.ok(box.innerHTML.includes('data-captain-train="'+room+'"'));
       assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
       if(n===10) assert.match(box.innerHTML,/Niveau maximal/);
       else {

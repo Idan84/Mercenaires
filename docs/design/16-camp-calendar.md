@@ -76,6 +76,8 @@ Source : `data/reference/camp-calendar.json`.
   sur l'affinité.
 - **Recrue** : dans la compagnie tout de suite (on l'équipe, on l'inscrit pour une mission de demain) ; premier salaire
   et premier poste possible le lendemain matin.
-- **Entraînement du capitaine** : la salle choisie vaut pour le lendemain matin.
+- **Entraînement du capitaine** : la salle choisie vaut pour le lendemain matin. Le même bouton dans chaque salle
+  (Idan, 2026-12-25) : « Entraîner le capitaine ici », puis, dans la salle choisie, « Entraînement du capitaine » en
+  rouge ; un clic dessus libère sa place, il repasse ses journées à la taverne dès le lendemain.
 - **Les oisifs** s'entraînent pendant la journée ; on peut les envoyer en mission pour le lendemain.
 - **Équipement** : immédiat, même pendant un entraînement.

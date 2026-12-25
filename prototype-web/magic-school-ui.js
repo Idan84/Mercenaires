@@ -146,9 +146,8 @@ const magicSchoolUi=(()=>{
       </header>
       ${home?menu(c,rules):main?"<strong>Puissance magique</strong>":row.ecole?"":`<p>${esc(row.description||"")}</p>`}
       ${!home&&n?`<div class="magic-pupils"><strong>Aujourd’hui</strong>${students||"<p>Aucun élève dans cette salle.</p>"}</div>`:""}
-      ${training&&rules.captainTraining(c)!==code?`<button type="button" class="cap-btn" data-school-train="${code}">Entraîner le capitaine ici</button>`:""}
+      ${training?captainTrainingButton(c,code):""}
       ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
-      ${training&&rules.captainTraining(c)===code?button(school,"Entraînement du capitaine"):""}
       ${home||!main?offer(c,rules,code,n):""}
       ${home?"":button("","Retour au hall")}
     </aside>`;
@@ -231,7 +230,7 @@ const magicSchoolUi=(()=>{
         <em>${schoolStudents(c,school).length} / ${rules.buildingPlaces(c,school)} places occupées</em>
         ${students||"<p>Aucun élève dans cette salle.</p>"}</section>
       <section><img src="assets/hud/pictos-bas/combat.webp" alt=""><strong>Le capitaine</strong>
-        ${captainTrainingChoice(c,"Demain")}
+        ${captainTrainingButton(c,school)}
       </section></div>`);
   }
   function register(c,rules){
@@ -339,11 +338,11 @@ const magicSchoolUi=(()=>{
     };
     box.addEventListener("click",event=>{
       const hit=event.target.closest("[data-school]"),step=event.target.closest("[data-school-step]");
-      const train=event.target.closest("[data-school-train]"),book=event.target.closest("[data-school-book]");
+      const train=event.target.closest("[data-captain-train]"),book=event.target.closest("[data-school-book]");
       if(train){
         event.stopPropagation();
         page=0;
-        chooseCaptainTraining(train.dataset.schoolTrain);
+        chooseCaptainTraining(train.dataset.captainTrain);
         return;
       }
       if(book){

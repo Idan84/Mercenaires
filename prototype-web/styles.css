@@ -2313,6 +2313,10 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .cap-btn::before{content:"";position:absolute;inset:-6px 0 -8px;z-index:-1;box-sizing:border-box;border-style:solid;border-width:12px 24px;border-image:url("assets/creation/bouton-brun.webp") 64 128 fill / 12px 24px stretch;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));pointer-events:none;transition:filter .12s}
 .cap-btn:hover:not(:disabled)::before,.cap-btn:focus-visible::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
 .cap-btn:hover:not(:disabled),.cap-btn:focus-visible{color:#ffe3a6;outline:none}
+.cap-btn.is-chosen::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
+.cap-btn.is-chosen{color:#ffe3a6}
+/* Entraîner le capitaine : une taille partout, celle des salles de l'École (Idan, 2026-12-25 : « Bouton seul »). */
+.cap-btn.captain-train{min-height:43px;font-size:19px}
 .cap-btn:active:not(:disabled){transform:translateY(1px)}
 .cap-btn:disabled{cursor:not-allowed;color:rgba(240,211,149,.5)}
 .cap-btn:disabled::before{filter:grayscale(.7) brightness(.6)}
@@ -2336,8 +2340,6 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .building-room .building-action{display:grid;gap:4px;justify-items:end;text-align:right}
 .building-room .building-action button{width:auto;padding:6px 12px;font-size:14px}
 .building-places{cursor:help;border-bottom:1px dotted rgba(192,172,145,.533)}
-.building-captain{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid #9c795266;color:#c2b29e;font-size:14px;cursor:help}
-.building-captain{white-space:nowrap}
 /* Apprentissage des sorts (Idan, 2026-11-02) : les élèves de l'École, leur professeur, « Le faire sortir ». */
 .study-list{grid-column:1/-1;display:grid;gap:0;border-top:1px solid #9c795266;padding-top:8px}
 .study-list h4{margin:0 0 4px;font:normal 15px Georgia,serif;color:#d3ac76;letter-spacing:.04em;text-transform:uppercase}
@@ -2352,7 +2354,6 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .study-teacher-offer{position:relative}
 .study-teacher-offer .steward-picks{position:absolute;right:0;z-index:5;min-width:240px}
 @media(max-width:640px){.study-row{grid-template-columns:minmax(0,1fr)}.study-actions{justify-content:flex-start}}
-.building-captain select{width:auto;min-width:0;max-width:100%;font:inherit;color:#eadcbc;background:#201916;border:1px solid #9a7a4f;border-radius:8px;padding:4px 8px}
 /* Écran Dortoir, d'après la maquette d'Idan (2026-11-14) : le décor en plein écran ; à gauche, sous la barre du haut, le
    parchemin d'Idan (celui de la création du capitaine, coins jamais déformés) : l'état du dortoir, puis quatre lignes.
    Pas de bouton retour : la barre du bas mène partout. */

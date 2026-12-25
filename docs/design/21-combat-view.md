@@ -1,0 +1,94 @@
+# Vue du combat : isométrique, fiche technique des images
+
+> État : **maquette validée par Idan (2026-12-25 : « Cette dernière vue me semble parfaite »)**, pas encore dans le jeu.
+> La maquette interactive est une page privée d'Idan (Claude, « Plateau isométrique ») ; ses chiffres sont repris ici.
+> Rien ne change dans les règles ni dans la logique du combat : la grille reste carrée (doc 04), seule la caméra bouge.
+
+## 1 — La décision
+
+- Idan, 2026-12-25 : « je voudrais passer à autre chose que le top view ». Après plusieurs essais (plateau incliné,
+  léger biais, isométrique classique), il retient l'**angle B** : une vue isométrique plus basse que l'habituelle.
+- **Plus de socle** sous les pions (« virons le rond ou l'hexagone en dessous ») : une ombre douce au sol suffit.
+- **Les pions suivent la diagonale de leur case** et sont centrés dedans (Idan : « que le pion en bois et l'image suive
+  la diagonale de la case et soit bien centrée dedans »).
+- **Le pion en bois** sera un vrai PNG (Idan : « Pour la partie pion en bois, on fera un vrai PNG ») ; l'avatar y est
+  collé par le code.
+- On peut **zoomer** (molette, pincement) et **se déplacer** (glisser) ; on ne tourne pas autour du plateau.
+
+## 2 — La caméra
+
+| Réglage | Valeur |
+| --- | --- |
+| Rotation du plateau | 45° (les cases deviennent des losanges) |
+| Hauteur de la caméra | 19° au-dessus du sol (plateau incliné de 71°) |
+| Projection | Orthographique : pas de point de fuite, une case du fond est aussi grande qu'une case de devant |
+| Lumière | Venant d'en haut à gauche de l'écran, pour toutes les images |
+| Sur Unreal | Caméra orthographique, tangage −19°, lacet 45° |
+
+## 3 — La case à l'écran
+
+Une case carrée de 60 unités devient un losange **environ 3 fois plus large que haut** (et non 2 fois, comme dans la vue
+isométrique habituelle, vue à 30°) :
+
+- largeur du losange = 60 × √2 ≈ 84,9 unités ;
+- hauteur du losange = largeur × cos 71° ≈ 0,326 × largeur ≈ 27,6 unités ;
+- au cadrage de départ (zoom 1,9 sur un écran de 1920 × 1080) : **environ 161 × 52 px** par case.
+
+Tout ce qui se dessine directement en perspective respecte ce rapport de 3 pour 1.
+
+## 4 — Les familles d'images
+
+### Avatars des combattants
+
+**Rien ne change** : les avatars restent des images plates en 9:16 (768 × 1376, ceux de `media/avatars/`). Le code les
+colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est invisible.
+
+### Le pion en bois (un seul PNG)
+
+- **Dessiné sous l'angle B** : on voit la face, et une fine bande du dessus du bois (à 19°, le dessus paraît environ
+  3 fois moins épais qu'il ne l'est vraiment).
+- **Une fenêtre transparente au format 9:16** dans la face : le code y place l'avatar, en entier.
+- **Proportions de la maquette** : face de 44 de large pour 78 de haut (presque du 9:16), bois de 10 d'épaisseur, marge
+  de bois de 5 autour de l'image ; au départ, la face fait environ 84 × 148 px à l'écran.
+- **Point d'appui** : le milieu du bas de la face se pose au centre de la case ; le bas de la face suit la diagonale
+  horizontale du losange.
+- **Sans couleur de camp** : le filet bleu (mercenaires), doré (capitaine) ou rouge (ennemis) est ajouté par le code ;
+  un seul PNG sert à tous.
+- **Sans ombre au sol** : le code la pose sous le pion.
+
+### Décors en volume (arbres, rochers, murs, maisons, caisses…)
+
+- **PNG détourés, dessinés sous l'angle B**, posés debout par le code, comme les pions.
+- **Point d'appui** : le centre de la case qu'ils occupent ; pour un décor de plusieurs cases, le centre de sa case la
+  plus en avant (la plus basse à l'écran), qui décide de ce qui passe devant ou derrière.
+- **Largeur** : celle des losanges qu'ils couvrent ; ils débordent librement vers le haut.
+- **Murs et palissades entre deux cases** : les lignes de la grille sont en diagonale à l'écran, donc deux versions,
+  une pour chaque sens de ligne (« / » et « \ »).
+- **Ombre** : dessinée dans l'image en semi-transparence, vers le bas à droite (lumière d'en haut à gauche), ou laissée
+  au code ; à décider sur les premiers essais.
+
+### Le sol
+
+- **Textures vues de dessus**, carrées, **raccordables** sur leurs quatre bords, sans relief ni lumière marquée : herbe,
+  boue, eau peu profonde, eau profonde, plancher, blé, éboulis… Le code les met en perspective.
+- 1024 × 1024 px suffisent pour une texture qui couvre plusieurs cases.
+
+### Les pictos
+
+- **Au sol** (case ciblée, zone d'un sort, marque de terrain) : dessinés **vus de dessus**, carrés, sur fond
+  transparent ; le code les déforme pour suivre la perspective, comme les dessins actuels des décors.
+- **À lire** (rang I à IV, barre de vie, états, nom) : plats, **face à la caméra**, jamais déformés, sur le pion ou
+  au-dessus de lui. Les quatre rangs existants (`assets/enemy-ranks/`) servent tels quels.
+
+## 5 — Formats
+
+- **Masters** : PNG transparents (fond détouré), dans `assets-src/` ; le jeu les convertit en WebP.
+- **Noms de fichiers** sans accents ni espaces (Hostinger).
+- Le dossier de dépôt des premiers pions et décors reste à fixer avec Idan.
+
+## 6 — Limites
+
+- **La caméra est figée** : ces images ne valent que pour l'angle B. Changer d'angle oblige à les redessiner.
+- **À 19°, ce qui est devant cache ce qui est derrière** : un pion ou un décor haut pourra devenir transparent quand il
+  en cache un autre (à régler dans le jeu).
+- La logique du combat ne lit aucune de ces images : elles ne servent qu'à l'affichage.

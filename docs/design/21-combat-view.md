@@ -141,12 +141,21 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
 - **Les avatars des ennemis** viennent de Hostinger (Idan : « On peut faire Gobelin_Lancier_T1 ») : un 9:16 et un
   carré par ligne et par tier, dans `media/Avatars_Ennemis/` (règles de noms : `docs/DEPLOYMENT.md`). Le 9:16 va dans
   l'écu, le carré dans le pion de la vue tactique. Un ennemi sans avatar à son tier garde ses initiales.
+- **Nos mercenaires montés** (compositions de Chatty validées par Idan, `assets-src/Pions/montures/*/README.md`) : le
+  socle commun couché sur le plateau, la monture dans le cadre simple, le cavalier avec l'ornement de sa réputation, la
+  même finition pour les trois. Une case (loup, sanglier, papillons), deux cases (destrier, licorne, pégase, cerbère :
+  la monture sur la tête, le cavalier sur la croupe, la plaque montante ou descendante) ou 2 × 2 (mammouth,
+  tricératops). Chaque jauge suit ses PV, le cavalier en vert, la monture en ambre ; la monture porte son avatar
+  d'écurie. À pied, à terre ou sa monture tombée, chacun reprend son pion. Les cavaliers ennemis gardent leur écu.
+- **Défaut connu** : un pion très haut (troll géant, mammouth) qui dépasse le haut de l'écran peut perdre le bas de son
+  image (tri des plans 3D du navigateur). À corriger avec les décors, en posant pions et décors dans un calque trié par
+  profondeur.
 - **Reste à faire** : les pictos d'état dans les médaillons et les récepteurs ; les sols et les décors en images, avec
-  le fondu des bords ; les montures ; la transparence d'un décor ou d'un pion qui en cache un autre ; les murs et les
-  arêtes en volume. Les grandes créatures ont un pion agrandi (× 2 pour la taille grande, × 3 pour l'énorme), à revoir
+  le fondu des bords ; la transparence d'un décor ou d'un pion qui en cache un autre ; les murs et les arêtes en
+  volume. Les grandes créatures ont un pion agrandi (× 2 pour la taille grande, × 3 pour l'énorme), à revoir
   sur les premiers essais.
-- **Technique** : la projection est dans `prototype-web/mission-iso.js` ; les images des pions sortent des masters de
-  Chatty par `scripts/build-pions.js` (`prototype-web/assets/pions/`).
+- **Technique** : la projection et la pose des cavaliers sont dans `prototype-web/mission-iso.js` ; les images des
+  pions et des socles sortent des masters de Chatty par `scripts/build-pions.js` (`prototype-web/assets/pions/`).
 
 ## 6 — Formats
 

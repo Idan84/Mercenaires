@@ -149,8 +149,8 @@ const magicSchoolUi=(()=>{
       ${!home&&n?`<div class="magic-pupils"><strong>Aujourd’hui</strong>${students||"<p>Aucun élève dans cette salle.</p>"}</div>`:""}
       ${training?captainTrainingButton(c,code):""}
       ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
-      ${home?campUpgradeRow(c,school,{title:"Améliorer l’école",icon:"",locked:next=>`Niveau ${fmt(next.level)}`}):
-        interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:"",
+      ${home?campUpgradeRow(c,school,{title:"Améliorer l’école",icon:null,locked:next=>`Niveau ${fmt(next.level)}`}):
+        interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:null,
         locked:next=>`${next.requires.name} de niveau ${fmt(next.level)} requise`}):!main?offer(c,rules,code,n):""}
       ${home?"":`<button type="button" class="sheet-close" data-school="" aria-label="Retour au hall">×</button>`}
     </aside>`;

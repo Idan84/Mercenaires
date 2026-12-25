@@ -68,9 +68,9 @@ function renderCanteen(){
 // son écran ») : le bouton du niveau suivant, son prix et sa durée, ou le chantier en cours (camp-buildings-ui.js).
 function canteenLevelHtml(c,level){
   const code=canteenRulesOf().HALL;
-  // La ligne d'amélioration commune des parchemins (Idan, 2026-12-25 : « Carte de menu à part », mais le niveau,
-  // l'amélioration et les esclaves suivent la règle commune) ; sans image : la Cantine n'a pas la sienne.
-  const row=campUpgradeRow(c,code,{title:"Améliorer la cantine",icon:"",locked:next=>`Niveau ${fmt(next.level)}`});
+  // La carte claire du Dortoir, à l'identique (Idan, 2026-12-25 : « Il doit être strictement identique à celui du
+  // dortoir ») ; la place de l'image reste vide en attendant celle de Chatty (upgrade-canteen.webp).
+  const row=campUpgradeRow(c,code,{title:"Améliorer la cantine",icon:null,locked:next=>`Niveau ${fmt(next.level)}`});
   return `<section class="canteen-level" aria-label="Niveau de la Cantine"><span class="canteen-level-name">Niveau ${fmt(level)}</span>${row}</section>`;
 }
 

@@ -4,10 +4,6 @@
 .qm-menu .dorm-sheet{gap:12px;padding:44px}
 .qm-menu .dorm-eyebrow{font:700 27px/1 var(--qm-title);color:var(--qm-wine);letter-spacing:.14em}
 .qm-menu .dorm-rows{gap:14px}
-.qm-menu .dorm-row{height:94px;padding-right:20px;gap:14px}
-.qm-menu .dorm-row-text b{font-size:27px}
-.qm-menu .dorm-row-text small{font-size:21px}
-.qm-menu .dorm-chevron{font-size:40px;color:var(--qm-wine)}
 .qm-arms{position:relative}
 .qm-arms img{position:absolute;width:72px;top:0;left:1px;transform:scaleX(-1);filter:drop-shadow(1px 3px 2px #35190866)}
 .qm-arms img+img{width:47px;top:12px;left:11px;transform:none}

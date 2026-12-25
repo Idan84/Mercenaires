@@ -161,9 +161,10 @@ const [menuPart,levelPart]=screen.split('<section class="canteen-level"');
 assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart),"plus de blabla dans le menu : ni chiffres, ni niveau, ni amélioration, ni liste");
 // Son niveau et son amélioration, au bas du parchemin (Idan, 2026-12-23 : « Ensuite, son niveau et son amélioration
 // passent sur son écran ») : le niveau suivant, son prix et sa durée.
-// La ligne d'amélioration commune des parchemins (Idan, 2026-12-25) : sans image, le titre, le niveau suivant, le prix.
+// La carte claire du Dortoir, à l'identique (Idan, 2026-12-25 : « strictement identique à celui du dortoir ») : la place
+// de l'image vide en attendant celle de Chatty, le titre, le niveau suivant, le prix.
 assert.match(levelPart,/^ aria-label="Niveau de la Cantine"><span class="canteen-level-name">Niveau 2<\/span><div class="build-offer">/);
-assert.match(levelPart,/class="dorm-row dorm-row--sans-image" data-camp-build="canteen"/);
+assert.match(levelPart,/class="dorm-row dorm-row--action" data-camp-build="canteen">\s*<span class="dorm-row-icon"><\/span>/);
 assert.match(levelPart,/<b>Améliorer la cantine<\/b><small>Niveau 3<\/small>/);
 assert.match(levelPart,/770<span class="sr-only"> PO<\/span>/);
 assert.ok(!screen.includes("data-canteen-change"),"un seul plat, rien d'autre au menu : pas de bouton");

@@ -49,52 +49,15 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
   margin:0; box-shadow:none; color:var(--encre);
 }
 /* La règle commune des parchemins (Idan, 2026-12-25 : « une unité graphique entre toutes les pages ») : le titre, la
-   ligne d'état, le texte, la case des esclaves et la ligne d'amélioration de la Salle de la Vie ; les lignes de menu dans
-   la carte claire de l'Intendance (« Cartes claires »). */
+   ligne d'état, le texte et la case des esclaves de la Salle de la Vie. */
 #building-view .disp-home {font-size:20px;line-height:1.15}
 #building-view.dispensary .disp-home h2 {margin:6px 0;color:var(--bordeaux);font:700 32px/1.1 var(--police-texte)}
 .disp-home header {font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
-.disp-home .dorm-row:has(.dorm-chevron) {height:94px;padding-right:20px;gap:14px}
-.disp-home .dorm-row-text b {font-size:27px;white-space:normal}
-.disp-home .dorm-row-text small {font-size:21px}
-.disp-home .dorm-chevron {font-size:40px;color:var(--bordeaux)}
-/* La ligne d'amélioration, la même dans tous les parchemins (Sauna, Bains, Dispensaire, salles de l'École, Cantine). */
-.build-offer .dorm-row-text b {font-size:23px;white-space:normal}
-.build-offer .dorm-row-text small {font-size:18px;font-style:italic}
-.build-offer [data-camp-build] :is(small,.dorm-costs,.dorm-cost,.dorm-days) {font-size:18px}
-/* Les cartes claires partout (Idan, 2026-12-25 : « On met les cartes claires partout ») : dans un parchemin de bâtiment
-   (580 px), le titre et la ligne dessous à la taille de l'Intendance ; dans une salle ou à l'École (420 px), 23 et 18 px. */
-:is(.dormitory-panel,.disp-home:not(.bath-room),#merchant-home) .build-offer .dorm-row-text b {font-size:27px}
-:is(.dormitory-panel,.disp-home:not(.bath-room),#merchant-home) .build-offer .dorm-row-text small {font-size:21px}
-#dormitory-view .dorm-row-text b {font-size:27px;white-space:normal}
-#dormitory-view .dorm-row-text small {font-size:21px}
-#dormitory-view .dorm-row:not(:has(.dorm-chevron)) small {font-style:italic}
-#dormitory-view .dorm-row :is(.dorm-cost,.dorm-days) {font-size:18px}
-#dormitory-view .dorm-row:has(.dorm-chevron) {height:94px;padding-right:20px;gap:14px}
-#dormitory-view .dorm-chevron {font-size:40px;color:var(--bordeaux)}
 #dormitory-view .dorm-sheet>h2,#dormitory-view .dorm-level {text-align:center}
 .disp-home .disp-empty {display:grid;align-content:center;text-align:center;font-size:18px}
-/* La ligne d'amélioration (Idan, 2026-12-25 : la version du Sauna partout) : le titre, la condition,
-   puis le prix, chacun sur sa ligne (la condition ne se coupe plus en trois à côté du prix). */
-:is(.build-offer [data-camp-build],#dormitory-view .dorm-row:not(:has(.dorm-chevron))) {
-  grid-template-columns:84px auto auto 1fr;grid-template-rows:auto auto auto;
-  align-items:end;row-gap:7px;
-}
-:is(.build-offer [data-camp-build],#dormitory-view .dorm-row:not(:has(.dorm-chevron))) .dorm-row-text {display:contents}
-:is(.build-offer [data-camp-build],#dormitory-view .dorm-row:not(:has(.dorm-chevron))) .dorm-row-icon {grid-row:1/4;align-self:center}
-:is(.build-offer [data-camp-build],#dormitory-view .dorm-row:not(:has(.dorm-chevron))) b {grid-column:2/-1}
-:is(.build-offer [data-camp-build],#dormitory-view .dorm-row:not(:has(.dorm-chevron))) small {grid-column:2/-1;grid-row:2}
-:is(.build-offer [data-camp-build],#dormitory-view .dorm-row:not(:has(.dorm-chevron))) .dorm-costs {grid-row:3;grid-column:2}
-:is(.build-offer [data-camp-build],#dormitory-view .dorm-row:not(:has(.dorm-chevron))) .dorm-days {grid-row:3;grid-column:3}
-.build-offer [data-camp-build].dorm-row--sans-image {grid-template-columns:1fr auto auto 1fr;justify-items:center;padding-inline:12px}
-.build-offer .dorm-row--sans-image :is(b,small) {grid-column:1/-1}
-.build-offer .dorm-row--sans-image .dorm-costs {grid-column:2}
-.build-offer .dorm-row--sans-image .dorm-days {grid-column:3}
-.disp-home [data-camp-build] :is(small,.dorm-costs,.dorm-cost,.dorm-days) {align-self:start}
-.build-offer {display:grid;align-content:center;gap:6px}
-/* Dans un parchemin étroit (420 px), le prix tient dans la carte : des écarts plus serrés. */
-:is(.magic-sheet,.bath-room,.canteen-level) .build-offer .dorm-row {column-gap:2px;padding-inline:8px}
-:is(.magic-sheet,.bath-room,.canteen-level) .build-offer .dorm-costs {gap:5px}
+/* La carte claire est la même partout (styles.css, .dorm-row) ; entre la case des esclaves et la carte, l'écart du Dortoir
+   (Idan, 2026-12-25 : « Quelques pixels de plus »). */
+.build-offer {display:grid;align-content:center;gap:11px}
 .disp-home .build-slaves {font-size:16px;justify-self:center}
 
 .disp-register {

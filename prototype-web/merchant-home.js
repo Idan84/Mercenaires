@@ -75,10 +75,10 @@ const merchantHome = (() => {
         other.name,local?(other.culture||other.people||"De passage"):"Marchand du village")}</section>` : "";
     sheet.innerHTML = `<header>${balance}<h2>${esc(seller.name)}</h2>
       <em>${esc(local?"Marchand du village":seller.culture||seller.people||"De passage")}</em></header>
-      ${row('data-shop-open="buy"',icon("intendance/weapon")+icon("intendance/shield"),"Acheter",count(visit.offers.length,"article","en vitrine"))}
+      <div class="dorm-rows">${row('data-shop-open="buy"',icon("intendance/weapon")+icon("intendance/shield"),"Acheter",count(visit.offers.length,"article","en vitrine"))}
       ${row('data-shop-open="sell"',icon("hud/picto-or"),"Vendre",count(game.campaign.company.stock?.length||0,"objet","en réserve"))}
       ${local?row('data-shop-open="goods"',icon("hud/picto-bois")+icon("hud/picto-pierre"),"Bois et pierre","Cours du jour"):""}
-      ${visit.special?row('data-merchant-talk',icon("creation/discussions-or"),"Parler","Rien que pour vous, capitaine"):""}
+      ${visit.special?row('data-merchant-talk',icon("creation/discussions-or"),"Parler","Rien que pour vous, capitaine"):""}</div>
       ${switcher}`;
   }
   document.addEventListener("click", event => {

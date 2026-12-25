@@ -60,13 +60,8 @@
 .magic-sheet::before {border-color:transparent;border-image-width:68px}
 .magic-sheet h2:focus {outline:none}
 .magic-sheet .magic-state {font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
-/* Le menu de l'École dans les cartes claires (Idan, 2026-12-25 : « Cartes claires »), à la taille d'un parchemin étroit. */
+/* Le menu de l'École dans les cartes claires (Idan, 2026-12-25 : « Cartes claires » ; la carte : styles.css, .dorm-row). */
 .magic-sheet .magic-menu {display:grid;gap:10px}
-.magic-menu .dorm-row {height:76px;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding-right:14px;text-align:left}
-.magic-menu .dorm-row-icon .dorm-icon {max-width:52px;max-height:52px}
-.magic-menu .dorm-row-text b {font-size:23px;white-space:normal}
-.magic-menu .dorm-row-text small {font-size:18px}
-.magic-menu .dorm-chevron {font-size:32px;color:var(--bordeaux)}
 .magic-director {display:flex;align-items:center;text-align:left;gap:13px;padding:4px 0 8px}
 .magic-director .avatar-frame,.magic-director img {display:block;width:76px;height:76px;margin:0;object-fit:cover}
 .magic-director strong {display:block;font-size:23px;line-height:1.04;overflow-wrap:anywhere}

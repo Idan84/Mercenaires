@@ -434,9 +434,10 @@ function campCostIcons({gold,wood,stone,days},short){
 }
 function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
   const cost=campCostIcons({gold,wood,stone,days},short);
-  // Sans image (une salle de l'École n'a pas encore la sienne) : rien plutôt qu'une image qui ne va pas.
-  return `<button type="button" class="dorm-row${icon?"":" dorm-row--sans-image"}" ${attr}${disabled?" disabled":""}${tip?` title="${esc(tip)}"`:""}>
-        ${icon?`<span class="dorm-row-icon">${dormitoryIcon(icon)}</span>`:""}
+  // La carte claire, la même partout : la carte de menu (un chevron) ou la carte d'action (un prix). Sans image (icon null),
+  // la place de l'image et son filet restent, vides en attendant l'image : rien plutôt qu'une image qui ne va pas.
+  return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}" ${attr}${disabled?" disabled":""}${tip?` title="${esc(tip)}"`:""}>
+        <span class="dorm-row-icon">${icon?dormitoryIcon(icon):""}</span>
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" title="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;

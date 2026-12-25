@@ -1442,9 +1442,13 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
   background:none;border:0;border-radius:0;box-shadow:none;pointer-events:none}
 #tavern-canteen-view .tavern-canteen{pointer-events:auto}
 .canteen-menu{--encre:#2c1b10;--encre-2:#64492e;--or-clair:#f0d395;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
-  box-sizing:border-box;width:500px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px;
-  border-style:solid;border-width:62px;border-image:url("assets/creation/parchemin.webp") 180 fill / 62px stretch;
-  filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));color:var(--encre)}
+  box-sizing:border-box;width:580px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 40px 58px;
+  position:relative;isolation:isolate;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));color:var(--encre)}
+/* Le cadre et la largeur des parchemins de bâtiment (Idan, 2026-12-25 : la carte de la Cantine « strictement identique
+   à celle du dortoir ») : 580 px, le parchemin dessiné dessous, 40 px de marge (58 en bas, loin des ornements : « Il faut
+   laisser un peu plus de marge en bas ») ; 500 px pour le contenu. */
+.canteen-menu::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;
+  border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch}
 /* « Au menu » (Idan, 2026-11-26 : « une police un peu manuscrite façon brasserie parisienne ») : Yellowtail (Google Fonts).
    La Parisienne, plus grosse, ton sur ton et penchée a été essayée, puis écartée (Idan : « Reste sur la police d'avant
    comme tu avais fait, c'était mieux ! »). */
@@ -2392,7 +2396,9 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .dorm-hourglass{flex:none;width:18px;height:18px}
 /* Les lignes : une plaque de parchemin plus clair, l'icône, le titre et sa précision, l'or et les jours. */
 .dorm-rows{display:grid;gap:clamp(6px,calc(1 * var(--vh)),10px);margin-top:2px}
-.dorm-row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:84px minmax(0,1fr) auto auto;align-items:center;gap:0 10px;min-height:clamp(56px,calc(7.6 * var(--vh)),84px);padding:4px 12px 4px 6px;
+/* La carte claire, la même partout (Idan, 2026-12-25 : « une sorte de composant qui est le même partout »), aux mesures
+   du Dortoir : la carte de menu (un chevron, 94 px) et la carte d'action (dorm-row--action : le titre, la condition, le prix). */
+.dorm-row{all:unset;box-sizing:border-box;cursor:pointer;text-align:start;display:grid;grid-template-columns:84px minmax(0,1fr) auto auto;align-items:center;gap:14px;width:100%;height:94px;padding:4px 20px 4px 6px;
   border:1px solid rgba(100,73,46,.6);border-radius:10px;background:linear-gradient(rgba(255,255,255,.6),rgba(232,214,180,.35));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(120,86,42,.18),0 2px 5px rgba(60,40,20,.28);color:var(--encre);transition:transform .12s,box-shadow .12s,filter .12s}
 .dorm-row:hover:not(:disabled){transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(120,86,42,.18),0 4px 10px rgba(60,40,20,.35),0 0 0 2px rgba(201,164,97,.7)}
@@ -2402,10 +2408,18 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .dorm-row-icon{display:grid;place-items:center;height:clamp(48px,calc(6.6 * var(--vh)),72px);padding-right:10px;border-right:1px solid rgba(93,68,41,.4)}
 .dorm-row-icon .dorm-icon{max-width:76px;max-height:clamp(44px,calc(6.2 * var(--vh)),70px);filter:drop-shadow(0 2px 2px rgba(60,40,20,.35))}
 .dorm-row-text{display:grid;gap:2px;min-width:0}
-.dorm-row-text b{display:flex;align-items:center;gap:8px;font:700 clamp(18px,calc(2.2 * var(--vh)),21px)/1.1 var(--police-texte);white-space:nowrap}
-.dorm-row-text small{font-size:16px;color:var(--encre-2)}
+.dorm-row-text b{display:flex;align-items:center;gap:8px;font:700 27px/1.1 var(--police-texte)}
+.dorm-row-text small{font-size:21px;color:var(--encre-2)}
+.dorm-row--action{grid-template-columns:84px auto auto 1fr;grid-template-rows:auto auto auto;align-items:end;gap:7px 10px;height:auto;
+  min-height:clamp(56px,calc(7.6 * var(--vh)),84px);padding-right:12px}
+.dorm-row--action .dorm-row-text{display:contents}
+.dorm-row--action .dorm-row-icon{grid-row:1/4;align-self:center}
+.dorm-row--action b{grid-column:2/-1;align-self:end}
+.dorm-row--action small{grid-column:2/-1;grid-row:2;align-self:start;font-style:italic}
+.dorm-row--action .dorm-costs{grid-row:3;grid-column:2;align-self:start}
+.dorm-row--action .dorm-days{grid-row:3;grid-column:3;align-self:start}
 .dorm-info{display:inline-grid;place-items:center;width:17px;height:17px;border:1.5px solid var(--encre-2);border-radius:50%;font:italic 700 12px/1 Georgia,serif;color:var(--encre-2);cursor:help}
-.dorm-cost,.dorm-days{display:inline-flex;align-items:center;gap:5px;font:600 17px/1 var(--police-texte);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.dorm-cost,.dorm-days{display:inline-flex;align-items:center;gap:5px;font:600 18px/1 var(--police-texte);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .dorm-cost img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(60,40,20,.45))}
 /* Un prix insuffisant reste lisible sur le cuir comme sur le parchemin. */
 .camp-amount.is-short,.merchant-price.is-short{color:#ff9284;font-weight:700}
@@ -2422,15 +2436,8 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .build-tabs .build-slaves{margin-left:auto;color:#e7c88d}
 .build-tabs .build-slaves:hover span,.build-tabs .build-slaves input:checked~span{color:#ffdc91}
 .canteen-level .build-slaves{justify-self:center;font-size:16px}
-/* Au dortoir, le titre seul sur la première ligne ; sa précision, l'or, le bois, la pierre et les jours sur la deuxième. */
-#dormitory-view .dorm-row:has(.dorm-costs){grid-template-rows:auto auto;row-gap:4px}
-#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-icon{grid-row:1/3}
-#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-text{display:contents}
-#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-text b{grid-column:2/-1;grid-row:1;align-self:end}
-#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-text small{grid-column:2;grid-row:2;align-self:start}
-#dormitory-view .dorm-row:has(.dorm-costs) :is(.dorm-costs,.dorm-days){grid-row:2;align-self:start}
 .dorm-days{padding-left:10px;border-left:1px solid rgba(93,68,41,.4)}
-.dorm-chevron{grid-column:3/5;justify-self:end;font:700 30px/1 var(--police-texte);color:var(--encre)}
+.dorm-chevron{grid-column:3/5;justify-self:end;font:700 40px/1 var(--police-texte);color:var(--bordeaux,#7a1f1c)}
 .dorm-sheet .sr-only,.build-offer .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.dorm-row{transition:none}}
 /* Le Défi du capitaine (Idan, 2026-11-09) : « Défier » sous le portrait de la fiche ; la fenêtre du verdict. */

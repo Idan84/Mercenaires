@@ -245,7 +245,7 @@ assert.match(dormitory(),/<p class="dorm-eyebrow">Dortoir<\/p>[\s\S]*?<h2>Paille
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
 assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");
-const row=(attr,body)=>new RegExp('<button type="button" class="dorm-row" '+attr+'>[\\s\\S]*?'+body);
+const row=(attr,body)=>new RegExp('<button type="button" class="dorm-row(?: dorm-row--action)?" '+attr+'>[\\s\\S]*?'+body);
 // L'or, puis le bois et la pierre (Idan, 2026-12-24), puis les jours.
 const chip=(kind,picto,n,label)=>`<span class="dorm-cost dorm-cost--${kind}"><img src="assets/hud/${picto}.webp" alt="">${n}<span class="sr-only"> ${label}</span></span>`;
 const costs=(gold,days,wood=0,stone=0)=>`<img src="assets/hud/picto-or.webp" alt="">${gold}<span class="sr-only"> PO</span></span>${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days"><svg[^]*?</svg>${days}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span>`;

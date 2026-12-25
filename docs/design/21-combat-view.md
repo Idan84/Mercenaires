@@ -45,6 +45,8 @@ colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est
 
 ### Le pion en bois (un seul PNG)
 
+> **Ennemis — socle par défaut**. L'[écu en acier V4](../../assets-src/Pions/ennemis/defaut/README.md) validé par Idan s’applique à tout ennemi sans socle spécifique. Une variante de créature ou de famille pourra le remplacer en priorité. Le pied rond fait partie du visuel. Les cinq rangs d’ornement et les zéro à quatre récepteurs d’état sont indépendants. Cette maquette reste à brancher au plateau.
+
 > **Mercenaires : pions V2** (Chatty, visuels validés par Idan, 2026-12-25), dans `assets-src/Pions/mercenaires/`
 > (voir son README) : un cadre de métal, un ornement par niveau (II à V), de zéro à quatre médaillons et trois
 > finitions (bronze, argent, or), assemblés par le code avec l'avatar. Dans le test de Chatty, le pion fait 76 px de

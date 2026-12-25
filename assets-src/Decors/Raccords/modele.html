@@ -1,0 +1,42 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blood & Wages · Raccords de terrain</title>
+<style>*{box-sizing:border-box}body{background:#191719;color:#ebd5b6;font:16px system-ui;margin:0 auto;padding:24px;max-width:1380px}small{color:#d5a469;letter-spacing:.24em;font-weight:650}h1{font:400 36px Georgia;margin:9px 0}p{color:#cdbfae;margin:8px 0 15px}button{background:#302c2a;border:1px solid #625344;border-radius:5px;color:#ffe8c9;font:inherit;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:8px}button:hover,button[aria-pressed=true]{border-color:#f5c379;background:#53402c}i{width:26px;height:26px;background-size:cover;border-radius:3px}nav,section{display:flex;gap:8px;align-items:center;flex-wrap:wrap}canvas{width:100%;display:block;cursor:crosshair;touch-action:manipulation}section{border-top:1px solid #554738;padding-top:15px}output{margin-left:auto;color:#e8c794}input{accent-color:#c99560}label{padding:10px}</style>
+<small>BLOOD &amp; WAGES &nbsp; / &nbsp; COMBAT</small><h1>Raccords de terrain</h1>
+<p>Choisis un sol et clique sur une case pour la remplacer. Les bords et les angles suivent les cases voisines.</p>
+<nav></nav><canvas width="1700" height="590"></canvas>
+<section><button id="undo">Annuler</button><button id="reset">Réinitialiser</button><label><input id="grid" type="checkbox" checked> Grille</label><label><input id="iso" type="checkbox" checked> Caméra à 19°</label><button id="exporter">Exporter en PNG</button><output>Chargement…</output></section>
+<script>
+/*CORE*/
+const images=/*IMAGES*/
+const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d'),src=document.createElement('canvas'),out=$('output')
+const initial=['0000000000','0000333000','0033333100','0033331110','0034411100','0004400000','0200002220','0222055520','0022255520','0000022200'].map(s=>[...s].map(Number))
+let board=structuredClone(initial),stack=[],selected=3,maps,hover
+function choose(k){selected=k;document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',k===i));out.value=noms[k]}
+function render(){
+if(!maps)return
+let t=terrain(board,96,maps)
+src.width=t.width;src.height=t.height;src.getContext('2d').putImageData(new ImageData(t.data,t.width,t.height),0,0);draw()
+}
+function draw(){
+if(!maps)return
+let iso=$('#iso').checked
+cv.width=iso?1700:1100;cv.height=iso?590:1100
+cv.style.maxWidth=iso?'100%':'min(100%,70vh)';cv.style.margin='0 auto'
+ctx.fillStyle='#191719';ctx.fillRect(0,0,cv.width,cv.height)
+if(iso)ctx.setTransform(82,26.7,-82,26.7,850,28);else ctx.setTransform(105,0,0,105,25,25)
+ctx.drawImage(src,0,0,10,10)
+if($('#grid').checked){ctx.beginPath();for(let i=0;i<=10;i++){ctx.moveTo(i,0);ctx.lineTo(i,10);ctx.moveTo(0,i);ctx.lineTo(10,i)}ctx.lineWidth=iso?.024:.012;ctx.strokeStyle='#ffe2a055';ctx.stroke()}
+if(hover){ctx.strokeStyle='#ffdc8c';ctx.lineWidth=.045;ctx.strokeRect(...hover,1,1)}
+}
+function at(e){
+let r=cv.getBoundingClientRect(),p=new DOMPoint((e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height).matrixTransform(ctx.getTransform().inverse())
+if(p.x>=0&&p.x<10&&p.y>=0&&p.y<10)return [Math.floor(p.x),Math.floor(p.y)]
+}
+cv.onpointermove=e=>{if(!maps)return;let h=at(e);if(String(h)!==String(hover)){hover=h;draw()}}
+cv.onpointerleave=()=>{hover=null;draw()}
+cv.onclick=e=>{if(!maps)return;let h=at(e);if(!h)return;let [x,y]=h;if(board[y][x]===selected)return;stack.push(structuredClone(board));board[y][x]=selected;render()}
+$('#grid').onchange=$('#iso').onchange=()=>{hover=null;draw()}
+$('#undo').onclick=()=>{if(stack.length){board=stack.pop();render()}}
+$('#reset').onclick=()=>{stack.push(board);board=structuredClone(initial);render()}
+$('#exporter').onclick=()=>{if(!maps)return;hover=null;draw();let a=document.createElement('a');a.download='Plateau.png';a.href=cv.toDataURL();a.click()}
+Promise.all(images.map(async url=>{let img=new Image();img.src=url;await img.decode();let c=document.createElement('canvas');c.width=img.width;c.height=img.height;let g=c.getContext('2d');g.drawImage(img,0,0);return g.getImageData(0,0,c.width,c.height)})).then(arr=>{maps=arr;noms.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<i></i>'+s;b.firstChild.style.backgroundImage='url('+images[i]+')';b.onclick=()=>choose(i);$('nav').append(b)});choose(3);render()}).catch(e=>{out.value=String(e)})
+</script></html>

@@ -886,6 +886,8 @@ document.fonts?.load?.(FICHE_VIEW.TAG_POLICE).then(()=>{
 // 512 px × grain, sous un voile de sa teinte (réglages de la bible, sinon ceux du kit) ; sans kit, la texture de sa barre du
 // camp (hoverCultureFrame).
 function ficheCuir(culture,h){
+  const cuir=typeof ficheCuirNeutre==="function"&&ficheCuirNeutre(culture);
+  if(cuir) return `background:${cuir.texture} center/510px auto,${cuir.color};background-blend-mode:soft-light`;
   const kit=(game.referenceData?.cultureKits?.rows||[]).find(r=>r.culture===culture)||null;
   if(kit){
     const r=ficheData()?.cuirs?.[kit.cle]||{voile:kit.geometrie.voile,sombre:kit.fiche?.cuir?.sombre??30,grain:kit.fiche?.cuir?.grain??100,fond:"#1d1220"};
@@ -1566,6 +1568,26 @@ const FICHE_TIP_CSS=`
   color:#efe1c2;font:500 34px/1.18 var(--police-texte);text-align:left;overflow-wrap:anywhere}
 .carte .t-bulle b,.carte .ec-bulle b{font:700 42px/1.15 var(--police-texte);color:#f0d395}
 .carte .e-autres strong,.carte .autres .rang,.carte .t-bulle small{text-align:left}`;
+// Surcharges locales aux blocs de la bible. Une réimportation des gabarits
+// conserve la mise en couleur. Le registre garde sa page de papier opaque.
+const FICHE_CUIR_REGISTRE='.carte{background-image:url("assets/fiche/cuirs/registre.webp")}';
+const FICHE_CUIR_CSS={
+  "v-onglets":`
+    .onglets,.onglets .onglet--actif span::before{
+      background:url("assets/fiche/cuirs/cuir.webp") center/125% 330%,var(--culture);
+      background-blend-mode:soft-light}
+    .onglets{background-color:color-mix(in srgb,var(--culture) 71%,black)}`,
+  "b-equipement":`
+    .eq{background:url("assets/fiche/cuirs/grain.webp") center/cover,var(--culture);
+      background-blend-mode:soft-light;text-shadow:0 2px 5px #130a04}
+    .eq h3,.eq button,.eq span,.eq p,.eq strong{text-shadow:0 2px 4px #180900}`,
+  "b-progres":`
+    .carte{--cuir:url("assets/fiche/cuirs/cuir.webp") center/125% 330%,var(--culture)}
+    .carte .entete label{background-blend-mode:soft-light!important}`,
+  "ev-liste":FICHE_CUIR_REGISTRE,
+  "ev-graphe":FICHE_CUIR_REGISTRE
+};
+
 function fichePeindreBloc(host,b,vue){
   const data=ficheData(),r=data.rendus[b.id];
   if(!r||!String(r.html||"").trim()) return;
@@ -1574,7 +1596,8 @@ function fichePeindreBloc(host,b,vue){
   try{ html=ficheNettoie(Mustache.render(String(r.html),v)); }catch(error){ console.warn("Fiche complète, bloc "+b.id+" :",error); return; }
   const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
   const root=host.attachShadow({mode:"open"});
-  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}\n${FICHE_TIP_CSS}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
+  const cuir=FICHE_CUIR_CSS[b.id]&&typeof ficheCuirNeutre==="function"&&ficheCuirNeutre(vue.culture);
+  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}\n${cuir?FICHE_CUIR_CSS[b.id]:""}\n${FICHE_TIP_CSS}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
   return root;
 }
 

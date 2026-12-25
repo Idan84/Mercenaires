@@ -137,6 +137,25 @@ const HOVER_TITLE_ORNAMENTS={
   "terres-des-deux-fleuves":"croissant-haut","royaumes-du-soleil-levant":"dragon",
   "reptiliens-des-villes":"oeil","reptiliens-des-marecages":"crapaud","reptiliens-des-cites-temples":"triangle"
 };
+// Les neuf bandeaux validés ont un relief neutre (gris moyen 128 pour le mode
+// lumière douce). La couleur reste celle de culture-colors, commune aux trois fiches.
+const FICHE_CUIRS_NEUTRES=new Set([
+  "cites-libres",
+  "elfes-des-grandes-cites",
+  "elfes-noirs",
+  "elfes-sylvains",
+  "empire-de-la-nuit-blanche",
+  "nains-des-montagnes",
+  "nains-du-chaos",
+  "nains-esclaves",
+  "royaumes-du-soleil-levant"
+]);
+function ficheCuirNeutre(culture){
+  const row=game.referenceData?.cultureColors?.rows?.find(r=>r.nom===culture);
+  if(!FICHE_CUIRS_NEUTRES.has(row?.cle)||!/^#[0-9a-f]{6}$/i.test(row.couleur)) return null;
+  return {color:row.couleur,texture:'url("assets/fiche/cuirs/'+row.cle+'.webp")'};
+}
+
 function hoverCultureFrame(culture){
   const all=typeof HUD_BARS!=="undefined"?HUD_BARS:{};
   const key=Object.keys(all).find(k=>all[k].culture===culture)||"cites-libres";
@@ -159,7 +178,9 @@ function hoverCultureFrame(culture){
   // cadre entier de la fiche au survol et du pop-up, à la place du cadre du kit (hoverAtelierFrame).
   const media=kind=>typeof cultureMediaUrl==="function"?cultureMediaUrl(culture,kind):null;
   const cadre={survol:media("ficheSurvol"),popup:media("fichePopup")};
-  return {key,ornament,color,kit,cadre,
+  const cuir=typeof game!=="undefined"&&ficheCuirNeutre(culture);
+  if(cuir) texture.push("--hc-relief:"+cuir.texture);
+  return {key,ornament,color,kit,cadre,cuir,
     vars:[...texture,`--hc-orn:url("${titre}")`,...(color?[`--hc-culture:${color}`]:[])].join(";")};
 }
 
@@ -449,7 +470,7 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
   // dans leur forme normale (Idan, 2026-11-29 : « pour qu'on comprenne bien »).
   const tags=hidden("tags")?`<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:4/span 2">${hoverTagInner("?")}</li>`:hoverTagPlates(d.tags).map(tag=>{ const bulle=tag.more?"":hoverTagBubble(tag,tagSource);
     return `<li class="hc-tag hc-tag--${esc(tag.type||"autre")}${tag.more?" is-more":""}${bulle?` has-bulle${tag.col<=2?" bulle-g":tag.col>=6?" bulle-d":""}`:""}" style="grid-column:${tag.col}/span 2">${hoverTagInner(tag.name)}${bulle}${tag.more?`<ul class="hc-tag-autres">${tag.cache.map(t=>`<li class="hc-tag hc-tag--${esc(t.type||"autre")}">${hoverTagInner(t.name)}</li>`).join("")}</ul>`:""}</li>`; }).join("");
-  return `<article class="hover-card${frame.cadre.survol?" hover-card--atelier":""}" data-culture="${esc(frame.key)}"${frame.kit?` data-kit="${esc(frame.kit.cle)}"${frame.kit.fiche.nom==="or"?' data-kit-nom="or"':""}`:""} style='${frame.vars};--hc-name-fit:${nameFit.toFixed(3)}' aria-label="${esc(d.name)}">
+  return `<article class="hover-card${frame.cadre.survol?" hover-card--atelier":""}" data-culture="${esc(frame.key)}"${frame.cuir?" data-cuir-neutre":""}${frame.kit?` data-kit="${esc(frame.kit.cle)}"${frame.kit.fiche.nom==="or"?' data-kit-nom="or"':""}`:""} style='${frame.vars};--hc-name-fit:${nameFit.toFixed(3)}' aria-label="${esc(d.name)}">
     <div class="hc-portrait">${renderAvatar(c,{variant:"detail",kind:"full"})}<section class="hc-origins" aria-label="Origines"><div class="hc-emblems">${emblems}</div><p class="hc-origin">${esc(origin)}${d.ascendance?` <em>${esc(d.origin.slice(origin.length).trim())}</em>`:""}</p></section></div>
     <header class="hc-banner"><h3>${esc(d.name)}</h3>${d.title||hidden("title")?`<p class="hc-title"><i class="hc-orn hc-orn--l" aria-hidden="true"></i><span>${esc(hidden("title")?"?":d.title)}</span><i class="hc-orn hc-orn--r" aria-hidden="true"></i></p>`:""}</header>
     <div class="hc-page hc-profile${!foot?" hc-no-foot":""}${!hidden("tags")&&d.tags.length>4?" hc-dense":""}">
@@ -481,7 +502,7 @@ const POPUP_CARD={...HOVER_CARD,w:HOVER_CARD.w+POPUP_DX,h:+(HOVER_CARD.w*.34+POP
 function renderPopupCard(c,{eventLabel="",body="",pageClass="",cardClass="",overPortrait=""}={}){
   const d=mercenaryHoverData(c),frame=hoverCultureFrame(d.culture);
   const nameFit=Math.max(.6,Math.min(1,20/d.name.length));
-  return `<article class="hover-card hover-card--popup${frame.cadre.popup?" hover-card--atelier":""}${cardClass?" "+cardClass:""}" data-culture="${esc(frame.key)}"${frame.kit?` data-kit="${esc(frame.kit.cle)}"${frame.kit.fiche.nom==="or"?' data-kit-nom="or"':""}`:""} style='${frame.vars};--hc-name-fit:${nameFit.toFixed(3)};--hc-popup-w:${POPUP_CARD.w}px;--hc-popup-h:${POPUP_CARD.h}px;--hc-popup-dx:${POPUP_DX}px' aria-label="${esc(d.name)}">
+  return `<article class="hover-card hover-card--popup${frame.cadre.popup?" hover-card--atelier":""}${cardClass?" "+cardClass:""}" data-culture="${esc(frame.key)}"${frame.cuir?" data-cuir-neutre":""}${frame.kit?` data-kit="${esc(frame.kit.cle)}"${frame.kit.fiche.nom==="or"?' data-kit-nom="or"':""}`:""} style='${frame.vars};--hc-name-fit:${nameFit.toFixed(3)};--hc-popup-w:${POPUP_CARD.w}px;--hc-popup-h:${POPUP_CARD.h}px;--hc-popup-dx:${POPUP_DX}px' aria-label="${esc(d.name)}">
     <div class="hc-portrait">${renderAvatar(c,{variant:"detail",kind:"portrait"})}${overPortrait}${eventLabel?`<strong class="hc-event">${esc(eventLabel)}</strong>`:""}</div>
     <header class="hc-banner"><h3>${esc(d.name)}</h3>${d.title?`<p class="hc-title"><i class="hc-orn hc-orn--l" aria-hidden="true"></i><span>${esc(d.title)}</span><i class="hc-orn hc-orn--r" aria-hidden="true"></i></p>`:""}</header>
     <div class="hc-page${pageClass?" "+pageClass:""}">${body}</div>

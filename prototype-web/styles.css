@@ -3351,6 +3351,15 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
   color:#fff1d3;box-sizing:border-box;border:3px double #cda45e;border-radius:10px;
   background:linear-gradient(#1208048c,#10090877,#140706ad),url("assets/fiche/competences/cuir.webp") 50% 20%/130% 330%,var(--hc-tone);
   background-blend-mode:normal,multiply,normal;box-shadow:0 0 0 1px #512608,0 3px 6px #441c0966,inset 0 0 14px #120604}
+/* Les cuirs neutres laissent la teinte de référence traverser le grain. */
+.hover-card[data-cuir-neutre] .hc-banner{
+  background:var(--hc-relief) center/510px auto,var(--hc-culture);
+  background-blend-mode:soft-light}
+.hover-card[data-cuir-neutre] .hc-banner h3,.hover-card[data-cuir-neutre] .hc-title span{
+  -webkit-text-fill-color:#fff0d0;filter:drop-shadow(0 1px 2px #160d0a)}
+.hover-card[data-cuir-neutre] .hc-leather{
+  background:url("assets/fiche/cuirs/cuir.webp") 50% 20%/130% 330%,var(--hc-tone);
+  background-blend-mode:soft-light;text-shadow:0 1px 3px black}
 .hc-leather::before{content:"";position:absolute;inset:4px;pointer-events:none;border:1px solid #d5ab674d;border-radius:5px}
 .hc-kit{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;height:115px;padding:8px}
 .hc-kit-item{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:3px;height:88px;padding:0 5px}

@@ -47,9 +47,24 @@ assert.equal(schoolFrames.length,new Set(spells.map(s=>s.ecole)).size);
 assert.ok(schoolFrames.every(i=>i.present),"un cadre par école de magie");
 assert.ok(byKey.frames.groups[1].items.every(i=>i.present),"cadres de tier T1 à T4 présents");
 
-// Ennemis et invocations : pas encore d'image dans le jeu, tout est « à produire ».
-assert.equal(byKey.enemies.groups.flatMap(g=>g.items).length,reference.enemyArchetypes.rows.length);
-assert.ok(byKey.enemies.groups.flatMap(g=>g.items).every(i=>i.present===false&&i.planned===false));
+// Avatars des ennemis (Idan, 2026-12-25 : « On peut faire Gobelin_Lancier_T1 ») : un par faction, ligne et tier, rangés
+// par faction ; le nom sans accent ; la faction quand le peuple ne suffit pas (le chef humain) ; présents d'après le
+// catalogue de Hostinger (reference.enemyAvatars).
+{
+  const triples=new Set(reference.enemyArchetypes.rows.map(a=>a.faction+"|"+a.ligne+"|"+a.tier));
+  const items=byKey.enemies.groups.flatMap(g=>g.items);
+  assert.equal(items.length,triples.size);
+  assert.deepEqual(byKey.enemies.groups.map(g=>g.name),[...new Set(reference.enemyArchetypes.rows.map(a=>a.faction))]);
+  assert.ok(items.every(i=>i.present===false&&i.planned===undefined),"rien sur Hostinger : tout manque");
+  const files=items.map(i=>i.file);
+  for(const f of ["Gobelin_Lancier_T1","Homme-bete_Traqueur_T2","Ogre_Ecraseur_T3","Voleurs_Chef_T3","Culte_Chef_T4",
+    "Cour_Chef_T4","Humain_Squelette_guerrier_T1"]) assert.ok(files.includes(f),f);
+  assert.ok(!files.some(f=>/^Humain_Chef/.test(f)),"le chef humain se nomme par sa faction");
+  const withHost=Coverage.listExpected({...reference,enemyAvatars:{rows:[{faction:"Gobelins",ligne:"Lancier",
+    avatars:[{id:"gobelins-lancier-t1-01",tier:1}]}]}},{equipmentArt});
+  const gob=withHost.find(s=>s.key==="enemies").groups[0].items;
+  assert.deepEqual(gob.filter(i=>i.present).map(i=>i.file),["Gobelin_Lancier_T1"]);
+}
 assert.deepEqual(byKey.summons.groups.flatMap(g=>g.items).map(i=>i.file).sort(),reference.summonArchetypes.rows.map(r=>r.code+".jpg").sort());
 
 for(const item of byKey.summons.groups.flatMap(g=>g.items)){

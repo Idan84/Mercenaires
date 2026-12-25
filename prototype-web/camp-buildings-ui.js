@@ -70,6 +70,20 @@ function campBuildingEffectText(code,effects){
   if(Number(campaignRules().campBuildingRow(code)?.places_par_niveau)>0&&animalPlaces&&!campaignRules().campBuildingRow(code)?.entraine) return `${fmt(animalPlaces)} place${animalPlaces>1?"s":""}`;
   return "";
 }
+// La ligne d'amélioration des parchemins (Idan, 2026-12-25 : la version du Sauna partout) : son image, son titre, la
+// condition en dessous, le prix ; grisée s'il manque de quoi payer ou si le bâtiment parent n'a pas encore ce niveau.
+// locked(next) : la condition, dans les mots du bâtiment (« Bains de niveau 2 requis »).
+function campUpgradeRow(c,code,{title,icon,locked}){
+  const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
+  if(work||!next) return dormitoryRow({attr:"",icon,disabled:true,
+    title:work?"Amélioration en cours":"Niveau maximal",
+    sub:work?`Niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}`:""});
+  // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée.
+  const cost=campCost(next),lack=campLack(c,cost);
+  const sub=next.locked?locked(next):`Niveau ${fmt(next.level)}`;
+  return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub,
+    gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:lack.any||next.locked})}</div>`;
+}
 // Le chantier en cours, ou le bouton du prochain niveau avec son prix (grisé s'il manque de l'or ou, pour une salle de
 // l'École de magie, si l'École n'a pas encore ce niveau).
 function campBuildingAction(c,code,level,buttonClass="primary",icons=false){
@@ -129,9 +143,8 @@ function campBuildingLevelState(c,code,level){
   const rules=campaignRules(),effect=campBuildingEffectText(code,rules.campBuildingEffects(c));
   const places=rules.buildingPlaces?rules.buildingPlaces(c,code):0;
   if(!places) return `Niveau ${fmt(level)}${effect?" · "+effect:""}`;
-  // Places prises aujourd'hui / places ; qui s'entraîne, au survol.
-  const students=schoolStudents(c,code);
-  return `Niveau ${fmt(level)} · <span class="building-places" title="${esc(schoolStudentsTitle(c,students))}">${fmt(students.length)}/${fmt(places)} place${places>1?"s":""}</span>${effect?" · "+effect:""}`;
+  // Les places de la salle, sans l'occupation (Idan, 2026-12-25 : « 1 place ») : qui s'y entraîne est affiché dessous.
+  return `Niveau ${fmt(level)} · ${fmt(places)} place${places>1?"s":""}${effect?" · "+effect:""}`;
 }
 // Même pagination pour les registres de personnes, les salles et les stocks.
 function campPages(page,count,prev,next){
@@ -421,8 +434,9 @@ function campCostIcons({gold,wood,stone,days},short){
 }
 function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
   const cost=campCostIcons({gold,wood,stone,days},short);
-  return `<button type="button" class="dorm-row" ${attr}${disabled?" disabled":""}${tip?` title="${esc(tip)}"`:""}>
-        <span class="dorm-row-icon">${dormitoryIcon(icon)}</span>
+  // Sans image (une salle de l'École n'a pas encore la sienne) : rien plutôt qu'une image qui ne va pas.
+  return `<button type="button" class="dorm-row${icon?"":" dorm-row--sans-image"}" ${attr}${disabled?" disabled":""}${tip?` title="${esc(tip)}"`:""}>
+        ${icon?`<span class="dorm-row-icon">${dormitoryIcon(icon)}</span>`:""}
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" title="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;

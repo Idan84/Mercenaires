@@ -159,7 +159,9 @@ for(let i=1;i<=5;i++){
       assert.ok(box.innerHTML.includes("Bains de niveau "+(j+1)+" requis"));
       assert.match(box.innerHTML,/dorm-cost is-short/);
     }
-    assert.match(box.innerHTML,/Réserve de mana/);
+    // Ni ce que la salle entraîne, ni « Aujourd’hui au sauna » (Idan, 2026-12-25 : la version de la Salle de la Vie).
+    assert.doesNotMatch(box.innerHTML,/Réserve de mana|Entraînement par la|Aujourd’hui au sauna/);
+    assert.match(box.innerHTML,/<b>Aujourd’hui<\/b>/);
     assert.match(box.innerHTML,/data-captain-train=/);
     assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
     context.renderBuildingPage();

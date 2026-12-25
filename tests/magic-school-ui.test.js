@@ -301,7 +301,7 @@ for(const [room,name,spellName] of [
   rules.schoolDayOf=()=>({entries:(spellName?[1,2,3,4,5]:[1,2,3,4,5,6]).map(id=>({id,code:room,xp:120}))});
   rules.spellStudy.studiesOf=()=>spellName?[{kind:"perfect",id:9,room,studentId:6,spellName}]:[];
   click(room);
-  assert.match(box.innerHTML,/6\/6 places/);
+  assert.match(box.innerHTML,/Niveau 10 · 6 places/);
   assert.match(box.innerHTML,/Entraînement du capitaine/);
   if(room==="magic_room_staff"){
     assert.doesNotMatch(box.innerHTML,/data-school="studies"/);

@@ -2315,8 +2315,9 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .cap-btn:hover:not(:disabled),.cap-btn:focus-visible{color:#ffe3a6;outline:none}
 .cap-btn.is-chosen::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
 .cap-btn.is-chosen{color:#ffe3a6}
-/* Entraîner le capitaine : une taille partout, celle des salles de l'École (Idan, 2026-12-25 : « Bouton seul »). */
-.cap-btn.captain-train{min-height:43px;font-size:19px}
+/* Entraîner le capitaine : une taille partout, celle des salles de l'École (Idan, 2026-12-25 : « Bouton seul » ; « Le bouton
+   est plus étiré sur le sauna, ça va pas ») : la même largeur, centré, quelle que soit celle du parchemin. */
+.cap-btn.captain-train{width:min(100%,352px);min-height:43px;justify-self:center;font-size:19px}
 .cap-btn:active:not(:disabled){transform:translateY(1px)}
 .cap-btn:disabled{cursor:not-allowed;color:rgba(240,211,149,.5)}
 .cap-btn:disabled::before{filter:grayscale(.7) brightness(.6)}
@@ -2339,7 +2340,6 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .building-room .building-info strong{font-size:17px;cursor:help}
 .building-room .building-action{display:grid;gap:4px;justify-items:end;text-align:right}
 .building-room .building-action button{width:auto;padding:6px 12px;font-size:14px}
-.building-places{cursor:help;border-bottom:1px dotted rgba(192,172,145,.533)}
 /* Apprentissage des sorts (Idan, 2026-11-02) : les élèves de l'École, leur professeur, « Le faire sortir ». */
 .study-list{grid-column:1/-1;display:grid;gap:0;border-top:1px solid #9c795266;padding-top:8px}
 .study-list h4{margin:0 0 4px;font:normal 15px Georgia,serif;color:#d3ac76;letter-spacing:.04em;text-transform:uppercase}

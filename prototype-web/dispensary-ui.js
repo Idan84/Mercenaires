@@ -33,17 +33,7 @@ const dispensaryUi=(()=>{
   }
 
   function upgrade(c,rules,code="dispensary",title="Améliorer le dispensaire"){
-    const icon="upgrade-"+code;
-    const work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
-    if(work||!next) return dormitoryRow({attr:"",icon,disabled:true,
-      title:work?"Amélioration en cours":"Niveau maximal",
-      sub:work?`Niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}`:""});
-    // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée (camp-buildings-ui.js).
-    const cost=campCost(next),lack=campLack(c,cost);
-    const sub=next.locked?`Bains de niveau ${fmt(next.level)} requis`:
-      `Niveau ${fmt(next.level)}`;
-    return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub,
-      gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:lack.any||next.locked})}</div>`;
+    return campUpgradeRow(c,code,{title,icon:"upgrade-"+code,locked:next=>`Bains de niveau ${fmt(next.level)} requis`});
   }
 
   function home(c,rules,level,n){

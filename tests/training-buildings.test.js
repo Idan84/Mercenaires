@@ -131,11 +131,11 @@ ui.renderCampBuildings();
 // dedans, et le choix du capitaine) sont ceux des pages de bâtiment.
 const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("");
 const html=pages();
-assert.match(html,/<strong title="Le Doctore y endurcit les corps[^"]*">Ludus<\/strong><span>Résistance physique · Niveau 1 · <span class="building-places" title="[^"]*">\d\/1 place<\/span><\/span>/);
+assert.match(html,/<strong title="Le Doctore y endurcit les corps[^"]*">Ludus<\/strong><span>Résistance physique · Niveau 1 · 1 place<\/span>/);
 assert.match(html,/<strong title="« On pousse la meule à la place de l'âne\. L'âne, lui, se repose\. »">La Meule<\/strong><span>Force · À construire<\/span>/,"l'info-bulle au survol du nom");
 assert.match(html,/Académie de la survie<\/strong><span>Boucliers · À construire<\/span>/);
 assert.doesNotMatch(html,/Le Four/,"pas d'aile avant l'Académie");
-assert.match(html,/Cercle des Fines Lames<\/strong><span>Dextérité · Niveau 10 · <span class="building-places" title="[^"]*">\d\/6 places<\/span> · garde du corps \+50 %<\/span>/);
+assert.match(html,/Cercle des Fines Lames<\/strong><span>Dextérité · Niveau 10 · 6 places · garde du corps \+50 %<\/span>/);
 assert.match(html,/<strong title="« La tasse dans une main, l'épée dans l'autre\. Ne rien renverser\. »">Le Salon de thé<\/strong><span>Combat à une main · À construire<\/span>/);
 // Le capitaine : « Entraîner le capitaine ici » dans chaque salle construite de chaque bâtiment, rien dans une aile à
 // construire (Idan, 2026-12-25).

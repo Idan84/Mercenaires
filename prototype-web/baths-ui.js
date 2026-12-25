@@ -43,13 +43,11 @@ const bathsUi=(()=>{
     return `<div class="dorm-sheet disp-home bath-room">
       <header><h2>Sauna</h2><i class="dorm-rule"></i>
         Niveau ${fmt(level)} · ${fmt(places)} place${places>1?"s":""}
-        <strong>${esc(rules.campBuildingRow(code).entraine)}</strong>
-        Entraînement par la ${esc(rules.campBuildingRow("baths").apprend_avec)}
       </header>
       <button class="bath-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>
       <section class="bath-students">
-        <b>Aujourd’hui au sauna</b>
-        ${trainees.join("")||"<em>Aucun entraînement aujourd’hui.</em>"}
+        <b>Aujourd’hui</b>
+        ${trainees.join("")||"<p>Aucun élève dans cette salle.</p>"}
       </section>
       ${captainTrainingButton(c,code)}
       ${dispensaryUi.upgrade(c,rules,code,"Améliorer le sauna")}

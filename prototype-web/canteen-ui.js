@@ -67,14 +67,11 @@ function renderCanteen(){
 // Son niveau et son amélioration, au bas du parchemin du menu (Idan, 2026-12-23 : « Ensuite, son niveau et son amélioration passent sur
 // son écran ») : le bouton du niveau suivant, son prix et sa durée, ou le chantier en cours (camp-buildings-ui.js).
 function canteenLevelHtml(c,level){
-  const rules=campaignRules(),code=canteenRulesOf().HALL,work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
-  // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée (camp-buildings-ui.js).
-  const days=n=>fmt(n)+" jour"+(n>1?"s":""),cost=next?campCost(next):null,lack=cost?campLack(c,cost):{any:false};
-  const body=work?`<span class="canteen-level-work">Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${days(work.endDay-c.day)}.</span>`
-    :next?`<button type="button" class="canteen-upgrade" data-camp-build="${esc(code)}"${lack.any?" disabled":""}>Améliorer : niveau ${fmt(next.level)}</button>
-      <span class="canteen-level-cost">${campCostHtml(cost,lack)}</span>${slavesToggle()}`
-    :`<span class="canteen-level-work">Niveau maximal.</span>`;
-  return `<section class="canteen-level" aria-label="Niveau de la Cantine"><span class="canteen-level-name">Niveau ${fmt(level)}</span>${body}</section>`;
+  const code=canteenRulesOf().HALL;
+  // La ligne d'amélioration commune des parchemins (Idan, 2026-12-25 : « Carte de menu à part », mais le niveau,
+  // l'amélioration et les esclaves suivent la règle commune) ; sans image : la Cantine n'a pas la sienne.
+  const row=campUpgradeRow(c,code,{title:"Améliorer la cantine",icon:"",locked:next=>`Niveau ${fmt(next.level)}`});
+  return `<section class="canteen-level" aria-label="Niveau de la Cantine"><span class="canteen-level-name">Niveau ${fmt(level)}</span>${row}</section>`;
 }
 
 // Le clic sur « Changer le menu » : le choix commence sur le plat du jour (open = false : il se referme).

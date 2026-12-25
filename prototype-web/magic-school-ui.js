@@ -150,7 +150,7 @@ const magicSchoolUi=(()=>{
       ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
       ${interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:"",
         locked:next=>`${next.requires.name} de niveau ${fmt(next.level)} requise`}):home||!main?offer(c,rules,code,n):""}
-      ${home?"":button("","Retour au hall")}
+      ${home?"":`<button type="button" class="sheet-close" data-school="" aria-label="Retour au hall">×</button>`}
     </aside>`;
   }
 

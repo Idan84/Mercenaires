@@ -58,24 +58,15 @@
   height:min(647px,100%); grid-template-rows:2fr 1fr 1fr;
 }
 .baths header :is(span,strong) {display:block}
-.baths header strong {margin:14px auto;font-size:30px}
-.bath-home header span {font-size:26px;margin-top:8px}
+.baths header strong {margin:8px auto 0;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
+.bath-home header span {margin-top:4px;font:500 18px/1.2 var(--police-texte);color:var(--encre)}
 #building-view.baths .bath-room {
   height:min(804px,100%);
   grid-template-rows:auto minmax(0,1fr) auto 115px;
   padding:42px 45px 54px;
 }
-/* Le titre et « Aujourd’hui » des salles (Idan, 2026-12-25 : la version de la Salle de la Vie). */
-#building-view.baths .bath-room h2 {margin:6px 0;font:700 32px/1.1 var(--police-texte)}
-/* Les mêmes polices que la Salle de la Vie (Idan, 2026-12-25 : « Sauna devrait avoir la même taille de police que Salle
-   de la Vie ») : le niveau et les places, « Aujourd’hui », le texte, la case des esclaves, la ligne d’amélioration. */
-#building-view.baths .bath-room {font-size:20px;line-height:1.15}
-.bath-room header {font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
+/* « Aujourd’hui » des salles (Idan, 2026-12-25 : la version de la Salle de la Vie). */
 .bath-students>p {font-size:18px}
-.bath-room .build-slaves {font-size:16px}
-.bath-room .build-offer .dorm-row-text b {font-size:23px}
-.bath-room .build-offer .dorm-row-text small {font-size:18px}
-.bath-room .build-offer [data-camp-build] :is(small,.dorm-costs,.dorm-cost,.dorm-days) {font-size:18px}
 .bath-close,.bath-student {background:none;border:0;color:inherit;padding:0}
 .bath-close {position:absolute;top:44px;right:55px;width:50px;height:50px;font:48px/1 var(--police-texte)}
 .bath-students {min-height:0;overflow:auto;text-align:center;align-self:stretch}

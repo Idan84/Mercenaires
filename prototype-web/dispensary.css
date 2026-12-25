@@ -44,35 +44,46 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
   border-radius:3px; box-shadow:0 0 0 2px #4e2913,0 4px 7px #32170655;
 }
 .disp-doctor .avatar-frame {width:126px;height:126px}
-.disp-home .dorm-row,.disp-home .disp-empty,.magic-room-sheet .build-offer .dorm-row {
+.build-offer .dorm-row,.disp-home .disp-empty {
   background:none; border:0; border-top:1px solid #83592799; border-radius:0;
   margin:0; box-shadow:none; color:var(--encre);
 }
-.disp-home .dorm-row:last-child {border-bottom:1px solid #83592799}
-.disp-home .dorm-row-icon,.magic-room-sheet .build-offer .dorm-row-icon {border:0}
-.disp-home .dorm-row-text b {font-size:28px;white-space:normal}
-.disp-home [data-disp] b {color:var(--bordeaux);font-size:32px}
-.disp-home .dorm-row-text small {font-size:22px;font-style:italic}
-.disp-home .disp-empty {display:grid;align-content:center;text-align:center;font-style:italic}
-/* La ligne d'amélioration, la même au Sauna et dans les salles de l'École (Idan, 2026-12-25) : le titre, la condition,
+.build-offer .dorm-row:last-child {border-bottom:1px solid #83592799}
+.build-offer .dorm-row-icon {border:0}
+/* La règle commune des parchemins (Idan, 2026-12-25 : « une unité graphique entre toutes les pages ») : le titre, la
+   ligne d'état, le texte, la case des esclaves et la ligne d'amélioration de la Salle de la Vie ; les lignes de menu dans
+   la carte claire de l'Intendance (« Cartes claires »). */
+#building-view .disp-home {font-size:20px;line-height:1.15}
+#building-view.dispensary .disp-home h2 {margin:6px 0;color:var(--bordeaux);font:700 32px/1.1 var(--police-texte)}
+.disp-home header {font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
+.disp-home .dorm-row:has(.dorm-chevron) {height:94px;padding-right:20px;gap:14px}
+.disp-home .dorm-row-text b {font-size:27px;white-space:normal}
+.disp-home .dorm-row-text small {font-size:21px}
+.disp-home .dorm-chevron {font-size:40px;color:var(--bordeaux)}
+/* La ligne d'amélioration, la même dans tous les parchemins (Sauna, Bains, Dispensaire, salles de l'École, Cantine). */
+.build-offer .dorm-row-text b {font-size:23px;white-space:normal}
+.build-offer .dorm-row-text small {font-size:18px;font-style:italic}
+.build-offer [data-camp-build] :is(small,.dorm-costs,.dorm-cost,.dorm-days) {font-size:18px}
+.disp-home .disp-empty {display:grid;align-content:center;text-align:center;font-size:18px}
+/* La ligne d'amélioration (Idan, 2026-12-25 : la version du Sauna partout) : le titre, la condition,
    puis le prix, chacun sur sa ligne (la condition ne se coupe plus en trois à côté du prix). */
-:is(.disp-home,.magic-room-sheet) [data-camp-build] {
+.build-offer [data-camp-build] {
   grid-template-columns:84px auto auto 1fr;grid-template-rows:auto auto auto;
   align-items:end;row-gap:7px;
 }
-:is(.disp-home,.magic-room-sheet) [data-camp-build] .dorm-row-text {display:contents}
-:is(.disp-home,.magic-room-sheet) [data-camp-build] .dorm-row-icon {grid-row:1/4;align-self:center}
-:is(.disp-home,.magic-room-sheet) [data-camp-build] b {grid-column:2/-1}
-:is(.disp-home,.magic-room-sheet) [data-camp-build] small {grid-column:2/-1;grid-row:2}
-:is(.disp-home,.magic-room-sheet) [data-camp-build] .dorm-costs {grid-row:3;grid-column:2}
-:is(.disp-home,.magic-room-sheet) [data-camp-build] .dorm-days {grid-row:3;grid-column:3}
-:is(.disp-home,.magic-room-sheet) [data-camp-build].dorm-row--sans-image {grid-template-columns:1fr auto auto 1fr;justify-items:center;padding-inline:12px}
-:is(.disp-home,.magic-room-sheet) .dorm-row--sans-image :is(b,small) {grid-column:1/-1}
-:is(.disp-home,.magic-room-sheet) .dorm-row--sans-image .dorm-costs {grid-column:2}
-:is(.disp-home,.magic-room-sheet) .dorm-row--sans-image .dorm-days {grid-column:3}
-.disp-home [data-camp-build] :is(small,.dorm-costs,.dorm-cost,.dorm-days) {align-self:start;font-size:21px}
-.disp-home .build-offer {display:grid;align-content:center;gap:6px}
-.disp-home .build-slaves {font-size:20px;justify-self:center}
+.build-offer [data-camp-build] .dorm-row-text {display:contents}
+.build-offer [data-camp-build] .dorm-row-icon {grid-row:1/4;align-self:center}
+.build-offer [data-camp-build] b {grid-column:2/-1}
+.build-offer [data-camp-build] small {grid-column:2/-1;grid-row:2}
+.build-offer [data-camp-build] .dorm-costs {grid-row:3;grid-column:2}
+.build-offer [data-camp-build] .dorm-days {grid-row:3;grid-column:3}
+.build-offer [data-camp-build].dorm-row--sans-image {grid-template-columns:1fr auto auto 1fr;justify-items:center;padding-inline:12px}
+.build-offer .dorm-row--sans-image :is(b,small) {grid-column:1/-1}
+.build-offer .dorm-row--sans-image .dorm-costs {grid-column:2}
+.build-offer .dorm-row--sans-image .dorm-days {grid-column:3}
+.disp-home [data-camp-build] :is(small,.dorm-costs,.dorm-cost,.dorm-days) {align-self:start}
+.build-offer {display:grid;align-content:center;gap:6px}
+.disp-home .build-slaves {font-size:16px;justify-self:center}
 
 .disp-register {
   width:min(1660px,100%); margin:auto; padding:24px 66px 10px;

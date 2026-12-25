@@ -7,7 +7,7 @@
 // 1. prend ceux qui ne sont pas encore traités (registre : assets-src/depots-integres.json) ; d'un même dépôt
 //    « remplacer » sur une même image, seul le plus récent compte ;
 // 2. les vérifie tout seul, à la place d'un coup d'œil : image lisible, taille et proportions (celles de l'image du jeu,
-//    ou de la scène de sa famille : images.json, repere), fond (transparent ou uni), liseré vert au bord, poussières
+//    ou de la scène de sa famille : images.json, repere), fond (transparent ou uni), poussières
 //    (pixels presque transparents loin du sujet : ignorés), et pour un remplacement, le cadrage face à l'image du jeu ;
 // 3. intègre ceux qui passent, dans les familles prises en charge :
 //    - objets : le master dans assets-src/Equipements/<Type>/ (même nom, en PNG), puis scripts/build-equipment.js
@@ -20,7 +20,7 @@
 // par le même chemin : chacun est un dépôt « remplacer » de l'objet que son nom désigne.
 // Usage : node scripts/integrer-depots.js <rapport.png> [--essai]   (--essai : vérifie et fait le rapport, n'intègre rien)
 //         node scripts/integrer-depots.js --ecarter <id> [raison]   (un dépôt qu'on ne veut pas : il ne revient plus)
-//         … --accepter <id> [<id>…]   (Idan les accepte malgré une alerte : un objet vert n'a pas de liseré)
+//         … --accepter <id> [<id>…]   (Idan les accepte malgré une alerte)
 // Nécessite Playwright (mesures, rapport), ImageMagick (build-equipment.js) et l'accès au site.
 const fs=require("fs");
 const crypto=require("crypto");
@@ -36,7 +36,8 @@ const PNG_API=SITE+"/api/equipements-png.php";
 const REGISTRE=path.join(ROOT,"assets-src","depots-integres.json");
 const WEB=path.join(ROOT,"prototype-web");
 // Les seuils des vérifications.
-const SEUILS={proportions:0.03,vert:0.02,cadrageCentre:0.06,cadrageTaille:0.12};
+// Plus de recherche de liseré vert (Idan, 2026-12-25 : « il sert à rien, je passe pas par un fond vert »).
+const SEUILS={proportions:0.03,cadrageCentre:0.06,cadrageTaille:0.12};
 
 function lireRegistre(){
   if(!fs.existsSync(REGISTRE)) return {schema_version:1,description:"",rows:[]};
@@ -132,7 +133,7 @@ function destination(d){
 }
 
 // Les mesures d'une image (dans le navigateur) : taille, pourtour transparent, couleur du fond s'il est uni, cadre du
-// sujet (en part de l'image), part du bord qui tire sur le vert, poussières (morceaux presque transparents).
+// sujet (en part de l'image), poussières (morceaux presque transparents).
 async function mesurer(page,file){
   const type=/\.png$/i.test(file)?"png":/\.webp$/i.test(file)?"webp":"jpeg";
   const src=`data:image/${type};base64,`+fs.readFileSync(file).toString("base64");
@@ -155,14 +156,6 @@ async function mesurer(page,file){
     const sujet=p=>A(p)>40&&(!fond||Math.abs(d[p*4]-fond[0])+Math.abs(d[p*4+1]-fond[1])+Math.abs(d[p*4+2]-fond[2])>60);
     let x0=w,y0=h,x1=-1,y1=-1;
     for(let p=0;p<n;p++) if(sujet(p)){ const x=p%w,y=(p-x)/w; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
-    // Le bord du sujet (un pixel du sujet voisin d'un pixel qui ne l'est pas) : part qui tire sur le vert.
-    let nb=0,nv=0;
-    if(transparent) for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
-      const p=y*w+x;
-      if(!(A(p)>10)) continue;
-      if(A(p-1)>10&&A(p+1)>10&&A(p-w)>10&&A(p+w)>10) continue;
-      nb++; if(d[p*4+1]-Math.max(d[p*4],d[p*4+2])>20) nv++;
-    }
     // Les poussières : des morceaux (8 voisins, alpha > 0) dont le plus opaque reste sous 40.
     let poussieres=0;
     if(transparent){
@@ -177,7 +170,7 @@ async function mesurer(page,file){
       }
     }
     return {w:W,h:H,transparent,fond,fondUni:!fond||ecart<0.05,
-      cadre:x1<0?null:[x0/w,y0/h,(x1-x0+1)/w,(y1-y0+1)/h],vert:nb?nv/nb:0,poussieres};
+      cadre:x1<0?null:[x0/w,y0/h,(x1-x0+1)/w,(y1-y0+1)/h],poussieres};
   },src);
 }
 
@@ -193,10 +186,6 @@ function verifier(d,dest,m,jeu,repere){
   if(d.famille==="objets"&&m.w<512) notes.push({alerte:true,texte:"Moins de 512 px : la carte d'objet serait floue."});
   if(!m.transparent&&!m.fondUni) notes.push({alerte:true,texte:"Ni transparente ni sur un fond uni : rien à détourer proprement."});
   else notes.push({texte:m.transparent?"Détourée (fond transparent).":"Sur un fond uni."});
-  if(m.transparent){
-    if(m.vert>SEUILS.vert) notes.push({alerte:true,texte:`Liseré vert : ${pc(m.vert)} % du bord tire sur le vert.`});
-    else notes.push({texte:`Pas de liseré vert (${Math.round(m.vert*1000)/10} % du bord).`});
-  }
   // Les poussières : dans la taverne, rien de plus pâle que 40 ne compte pour le cadre du calque (build-tavern.js) ; sur
   // un objet, ce sont ses étincelles et ses lueurs, gardées.
   if(m.poussieres&&d.famille==="taverne") notes.push({texte:`${m.poussieres} poussière${m.poussieres>1?"s":""} presque invisible${m.poussieres>1?"s":""} : sans effet.`});

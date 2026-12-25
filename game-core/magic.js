@@ -139,6 +139,13 @@
       const {count,sides}=dice(code);
       return {min:effectAmount(unit,code,count),max:effectAmount(unit,code,count*sides)};
     }
+    // Sa formule sans lanceur, à maîtrise 0 (un manuel ; Idan, 2026-12-24 : « on peut indiquer une formule simple ? ») :
+    // les dés × perPower × Puissance magique, perPower = effet_base × effet_puissance_facteur × effet_maitrise_base / 100.
+    function effectFormula(code){
+      const s=spell(code),{count,sides}=dice(code);
+      if(!s||!count||!sides) return null;
+      return {dice:`${count}D${sides}`,perPower:num(s.effet_base,10)*num(s.effet_puissance_facteur,2)*num(s.effet_maitrise_base,0.5)/100};
+    }
     // Garde-fou technique : au moins 1 mana (la formule n'atteint 0 qu'à 300 de maîtrise).
     function manaCost(unit,code){
       const s=spell(code);
@@ -784,6 +791,7 @@
       effectFactor,
       effectAmount,
       effectRange,
+      effectFormula,
       manaCost,
       manaMax,
       currentMana,

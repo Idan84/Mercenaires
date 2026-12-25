@@ -61,6 +61,9 @@
 #qm-detail .item-card--t2 .item-card-art::after{background-image:url("assets/equipment/frames/frame-2.webp")}
 #qm-detail .item-card--t3 .item-card-art::after{background-image:url("assets/equipment/frames/frame-3.webp")}
 #qm-detail .item-card--t4 .item-card-art::after{background-image:url("assets/equipment/frames/frame-4.webp")}
+/* Manuel : la grande icône du sort seule, sans cadre (Idan, 2026-12-24 : « on vire le cadre »). */
+#qm-detail .item-card--manual .item-card-art::after{content:none}
+#qm-detail .item-card--manual .item-card-art img{inset:0;width:100%;height:100%;border-radius:4px;object-fit:cover}
 #qm-detail .item-card-head{min-height:94px;margin-bottom:12px}
 #qm-detail .item-card-title{font:700 36px/1 var(--qm-body);color:#fff3d4}
 #qm-detail .item-card-sub,#qm-detail .item-card-tier{font:500 21px/1.15 var(--qm-body);color:#efd69d;text-transform:none}

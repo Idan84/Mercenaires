@@ -207,7 +207,7 @@ Netlify a hébergé le prototype jusqu'au 2026-10-05 et a été abandonné faute
 `--ecarter <id> [raison]` : un dépôt qu'on ne veut pas). Le script prend les dépôts pas encore traités (registre :
 `assets-src/depots-integres.json` ; d'un « remplacer » sur une même image, le plus récent) et les vérifie seul :
 image lisible, proportions (celles de l'image du jeu, ou de la scène de sa famille : `images.json`, `repere`), fond
-transparent ou uni, liseré vert au bord, cadrage d'un objet remplacé. Ceux qui passent s'intègrent : objets
+transparent ou uni, cadrage d'un objet remplacé. Ceux qui passent s'intègrent : objets
 (`assets-src/Equipements/`, transparence gardée, `build-equipment.js --only`), taverne
 (`assets-src/Taverne/`, `build-tavern.js`). Les autres familles, et un dépôt qui ne passe pas, restent « à voir » dans
 le rapport (avant, dépôt, après, vérifications). Il reste à relire le rapport et à mettre en ligne. Les fichiers sont

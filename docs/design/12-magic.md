@@ -670,6 +670,11 @@ culture** (tableau), un de l'école où il est **le meilleur**, un de sa **deuxi
 
 - **Un manuel par sort** (objet « Manuel : <sort> »), rangé à l'Intendance (onglet **Manuels**, par école) ; ni tier ni
   qualité.
+- **Sa case** montre l'icône du sort seule, sans cadre ; **sa carte** (survol, Réserves) montre la grande icône,
+  l'école avec son logo, puis ce que fait le sort (Idan, 2026-12-24).
+- **Sans lanceur**, son effet s'écrit en formule, à maîtrise 0 : « 10 % (2D6 Puissance magique) points de dégâts »,
+  soit effet_base × effet_puissance_facteur × effet_maitrise_base / 100 par point de Puissance magique (Idan,
+  2026-12-24 : « une formule simple ? »).
 - **3 000 PO** pour tous (Idan, 2026-11-01) ; le marchand en demande × 1,5 selon l'affinité, comme pour un objet :
   4 500 PO à affinité nulle. **En vente** chez les marchands des cultures de l'école (doc 18), chaque article tiré dans
   l'école.

@@ -43,4 +43,34 @@ const bare={...spells[0],icone:null};
 assert.equal(spellIconHtml(bare),`<span class="spell-icon" aria-hidden="true"><img src="assets/${bare.cadre}" alt="" loading="lazy"></span>`,"un sort sans parchemin : le cadre seul");
 assert.equal(spellIconHtml({...bare,cadre:null}),"","ni parchemin ni cadre : pas d'icône");
 
+// Manuel (Idan, 2026-12-24 : « reprendre l'icône… y compris au survol », puis « on vire le cadre, on vire le picto de
+// l'école sur la miniature ») : la case montre l'icône du sort seule ; sa carte, la grande icône et l'école avec son logo.
+const cardUi=fs.readFileSync(path.join(ROOT,"prototype-web","item-card-ui.js"),"utf8");
+const pictoUi=fs.readFileSync(path.join(ROOT,"prototype-web","picto-ui.js"),"utf8");
+const pick=(src,name)=>src.match(new RegExp("(?:const [A-Z_]+=\\{[^\\n]*\\};\\n)?function "+name+"\\([^)]*\\)\\{[\\s\\S]*?\\n\\}"))[0];
+const pictoCode=pictoUi.match(/const PICTO_KINDS=[^\n]*\n/)[0]+pick(pictoUi,"pictoSlug")+"\n"+pick(pictoUi,"pictoPath");
+const manualCardHtml=new Function("game","esc","itemPublicName","manualDescription",
+  pictoCode+"\n"+pick(cardUi,"manualCardHtml")+"\nreturn manualCardHtml;")({referenceData:{spells:{rows:spells}}},v=>String(v??""),i=>i.name,()=>"Ce qu'il fait.");
+const raven=spells.find(x=>x.code==="summon_raven");
+const ravenCard=manualCardHtml({itemType:"manual",name:"Manuel : "+raven.nom,spellCode:raven.code,school:raven.ecole});
+assert.match(ravenCard,/<img src="assets\/spells\/invocation\/summon_raven-large\.webp" alt="">/,"la grande icône du sort");
+assert.match(ravenCard,/item-card-school"><img src="assets\/pictos\/ecole-invocation\.webp" alt="">Invocation</,"l'école et son logo");
+assert.match(ravenCard,/Ce qu'il fait\./);
+assert.match(cardUi,/if\(item\?\.itemType==="manual"\) return manualCardHtml\(item\);/,"la carte du survol et des Réserves");
+for(const s of spells){
+  assert.ok(exists("prototype-web/assets/"+s.icone.replace(/\.webp$/,"-large.webp")),s.nom+" : grande icône");
+  assert.ok(exists("prototype-web/assets/pictos/ecole-"+s.ecole.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()+".webp"),s.ecole+" : logo");
+}
+assert.match(ui,/item\?\.itemType==="manual"\?" gear-tile--art gear-tile--manual":/,"la case d'un manuel : sans cadre de tier");
+assert.doesNotMatch(ui,/gear-school/,"ni logo d'école sur la case");
+
+// Le texte d'un manuel : son effet en formule plutôt que « 0 à 0 » (Idan, 2026-12-24).
+const formulaOf=f=>new Function("magicRules",ui.match(/function spellEffectFormula\(row\) \{[\s\S]*?\n\}/)[0]
+  +"\nreturn spellEffectFormula;")(()=>({effectFormula:()=>f}));
+const nb=t=>t.replace(/ /g,"\u00a0");
+assert.equal(formulaOf({dice:"2D6",perPower:0.1})({code:"crush"}),nb("10 % (2D6 Puissance magique)"));
+assert.equal(formulaOf({dice:"1D6",perPower:0.03})({code:"blood_pact"}),nb("3 % (1D6 Puissance magique)"));
+assert.equal(formulaOf(null)({code:"purge"}),null);
+assert.match(ui,/spellText\(\{stats:\{\}, skills:\{\}, spells:\[\]\}, row, formula \? \{effet:formula\} : null\)/);
+
 console.log("Icônes des sorts : parchemins, cadres et affichage — OK");

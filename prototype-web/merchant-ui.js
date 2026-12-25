@@ -102,24 +102,52 @@ function renderMerchantStock(content,visit){
 // de 100, « Acheter » et « Vendre » au prix du lot ; dessous, son avis sur demain (sa réplique du jour).
 const villageUnit=price=>(Number(price)||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const villagePercent=change=>(Math.abs(Number(change)||0)*100).toLocaleString("fr-FR",{maximumFractionDigits:1});
+function villageTotals(q,lots,company){
+  const buy=q.buy*lots,sell=q.sell*lots,units=q.lot*lots;
+  const valid=Number.isSafeInteger(lots)&&lots>=1&&[buy,sell,units].every(Number.isSafeInteger);
+  return {
+    buy:{label:valid?"Acheter · "+fmt(buy)+" PO":"Acheter",disabled:!valid||company.gold<buy},
+    sell:{label:valid?"Vendre · "+fmt(sell)+" PO":"Vendre",disabled:!valid||(Number(company[q.resource])||0)<units},
+    units,valid
+  };
+}
+function villageLotCount(input){
+  return Number(input?.value??1);
+}
+function refreshVillageLots(input){
+  const section=input.closest(".village-good"),res=input.dataset.villageLots;
+  const q={resource:res,buy:Number(section.dataset.buy),sell:Number(section.dataset.sell),lot:Number(section.dataset.lot)};
+  const lots=villageLotCount(input),amounts=villageTotals(q,lots,game.campaign.company);
+  for(const action of ["buy","sell"]){
+    const button=section.querySelector("[data-village-"+action+"]");
+    button.textContent=amounts[action].label;
+    button.disabled=amounts[action].disabled;
+    button.title=!amounts.valid?"Saisir un nombre entier de lots":!button.disabled?"":action==="buy"?"Or insuffisant":"Il faut "+fmt(amounts.units)+" unités";
+  }
+  section.querySelector(".offer-field span").textContent=lots===1?"lot":"lots";
+  section.querySelector('[data-quantity-step="-1"]').disabled=lots<=1;
+}
 function renderVillageGoods(visit){
-  const c=game.campaign,gold=c.company.gold;
-  return `<div class="village-goods">${VILLAGE_GOODS.map(([res,label,picto])=>{
-    const q=visit.resources[res],have=Number(c.company[res])||0;
-    const change=q.change?`<span class="village-change village-change--${q.change>0?"up":"down"}">${q.change>0?"+":"−"}${villagePercent(q.change)} %</span>`:"";
-    return `<section class="village-good" aria-label="${esc(label)}">
-        <header><img src="assets/hud/picto-${picto}.webp" alt=""><h3>${esc(label)}</h3>
-          <span class="village-course"><b>${villageUnit(q.price)}</b> PO l’unité</span>${change}</header>
-        <p class="village-stock">En réserve <b>${fmt(have)}</b></p>
-        <div class="village-trade">
-          ${campQuantity("Lots de "+fmt(q.lot),{id:"village-lots-"+res,min:1,value:1,resource:res})}
-          <button type="button" class="primary" data-village-buy="${res}"${gold<q.buy?" disabled":""}>Acheter · ${merchantAmount(q.buy,gold<q.buy)} PO</button>
-          <button type="button" class="primary" data-village-sell="${res}"${have<q.lot?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>Vendre · ${fmt(q.sell)} PO</button>
-        </div>
-        ${q.opinion.text?`<blockquote class="village-opinion">« ${esc(q.opinion.text)} »</blockquote>`:""}
-      </section>`;
+  const company=game.campaign.company;
+  return `<div class="qm-columns village-goods">${VILLAGE_GOODS.map(([res,label,picto])=>{
+    const q=visit.resources[res],have=Number(company[res])||0;
+    const amounts=villageTotals({...q,resource:res},1,company);
+    const delta=q.change>0?"+":q.change<0?"−":"";
+    return `<section class="village-good" data-buy="${q.buy}" data-sell="${q.sell}" data-lot="${q.lot}" aria-label="${esc(label)}">
+      <header><img src="assets/hud/picto-${picto}.webp" alt=""><div><h3>${esc(label)}</h3>
+        <p class="village-stock">${fmt(have)} en réserve</p></div></header>
+      <p class="village-course">Cours du jour <b>${villageUnit(q.price)} PO l’unité</b>
+        <strong class="village-change${q.change?" village-change--"+(q.change>0?"up":"down"):""}">${delta}${villagePercent(q.change)} %</strong></p>
+      ${campQuantity("Lots de "+fmt(q.lot),{id:"village-lots-"+res,min:1,value:1,resource:res})}
+      <div class="village-trade" aria-live="polite">
+        <button type="button" class="qm-button" data-village-buy="${res}"${amounts.buy.disabled?' disabled title="Or insuffisant"':""}>${amounts.buy.label}</button>
+        <button type="button" class="qm-button" data-village-sell="${res}"${amounts.sell.disabled?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>${amounts.sell.label}</button>
+      </div>
+      ${q.opinion.text?`<blockquote class="village-opinion">« ${esc(q.opinion.text)} »</blockquote>`:""}
+    </section>`;
   }).join("")}</div>`;
 }
+
 function renderMerchant(){
   const c=game.campaign;
   // Le Marchand de la barre du bas (Idan, 2026-11-14) : grisé sans marchand ; Serge est toujours là (Idan, 2026-12-23).
@@ -134,7 +162,11 @@ function renderMerchant(){
   if(typeof merchantHome!=="undefined") merchantHome.render(visit,who,village,itinerant);
   const content=$("merchant-content");
   if(!visit||typeof merchantHome==="undefined"||!merchantHome.trading){content.innerHTML="";return;}
-  if(merchantView.tab==="goods"&&who==="village"){content.innerHTML=renderVillageGoods(visit);return;}
+  if(merchantView.tab==="goods"&&who==="village"){
+    content.innerHTML=renderVillageGoods(visit);
+    content.querySelectorAll("[data-village-lots]").forEach(refreshVillageLots);
+    return;
+  }
   renderMerchantStock(content,visit);
 }
 
@@ -177,7 +209,8 @@ function merchantTrade(kind,id){
 function villageGoodsTrade(kind,res){
   const rules=villageMarketRules();
   if(!rules) return;
-  const lots=Math.max(1,Math.floor(Number(document.querySelector?.(`[data-village-lots="${res}"]`)?.value)||1));
+  const lots=villageLotCount(document.querySelector?.(`[data-village-lots="${res}"]`));
+  if(!Number.isSafeInteger(lots)||lots<1)return;
   const result=kind==="buy"?rules.buyLots(game.campaign,res,lots):rules.sellLots(game.campaign,res,lots);
   if(!result.ok){ tavernLog(result.reason,"warn"); renderMerchant(); return; }
   const label=VILLAGE_GOODS.find(([key])=>key===res)?.[1]||res,name=rules.merchant.name;
@@ -191,9 +224,12 @@ function villageGoodsTrade(kind,res){
 }
 
 function initializeMerchantUi(){
+  document.addEventListener("input",event=>{
+    if(event.target.matches?.("[data-village-lots]"))refreshVillageLots(event.target);
+  });
   let turn;
   document.addEventListener("wheel",e=>{
-    if(merchantPage.total>1&&e.target.closest?.("#merchant-content .qm-columns"))(turn??=pageWheel(turnMerchantPage))(e);
+    if(merchantView.tab!=="goods"&&merchantPage.total>1&&e.target.closest?.("#merchant-content .qm-columns"))(turn??=pageWheel(turnMerchantPage))(e);
   },{passive:false});
   document.addEventListener("keydown",e=>{
     const tile=e.target.closest?.("[data-merchant-pick]");

@@ -31,12 +31,11 @@
 #merchant-home .merchant-initials{font-size:19px}
 #merchant-home{flex:none}
 #merchant-trade{position:relative;flex:1;min-width:0;margin:0 12px 0 16px}
-#merchant-trade .qm-columns{grid-template-columns:610px 1fr}
+#merchant-trade .qm-columns:not(.village-goods){grid-template-columns:610px 1fr}
 #merchant-trade .qm-line{align-content:space-evenly;display:grid;row-gap:25px;padding-bottom:30px;justify-items:center;text-align:center}
 #merchant-trade .qm-line .merchant-price{display:block;position:absolute;top:100%;width:100%;color:#482809;margin-top:12px;font:700 23px var(--qm-body)}
 #merchant-trade .qm-line .merchant-price.is-short{color:#8f221a}
 #merchant-trade .qm-actions{align-items:center}
 #merchant-trade .qm-actions button{width:auto;min-width:300px}
 #merchant-trade .qm-actions button:disabled{opacity:.55}
-#merchant-trade:has([data-village-buy]){background:#21160f;padding:30px}
 #merchant-trade .qm-category{padding-left:88px}

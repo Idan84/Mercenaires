@@ -1,0 +1,152 @@
+{
+  "gros_rocher-1": {
+    "path": "Cases/gros_rocher-1.png",
+    "anchor": "centre",
+    "x": 600,
+    "y": 2204.5
+  },
+  "gros_rocher-2": {
+    "path": "Cases/gros_rocher-2.png",
+    "anchor": "centre",
+    "x": 600,
+    "y": 2204.5
+  },
+  "gros_rocher-3": {
+    "path": "Cases/gros_rocher-3.png",
+    "anchor": "centre",
+    "x": 600,
+    "y": 2204.5
+  },
+  "mur-1": {
+    "path": "Cases/mur-1.png",
+    "anchor": "centre",
+    "x": 600,
+    "y": 2204.5
+  },
+  "maison-mur-1": {
+    "path": "Cases/maison-mur-1.png",
+    "anchor": "centre",
+    "x": 600,
+    "y": 2204.5
+  },
+  "mur-2": {
+    "path": "Cases/mur-2.png",
+    "anchor": "centre",
+    "x": 600,
+    "y": 2204.5
+  },
+  "maison-mur-2": {
+    "path": "Cases/maison-mur-2.png",
+    "anchor": "centre",
+    "x": 600,
+    "y": 2204.5
+  },
+  "porte-montant": {
+    "path": "Cases/porte-montant.png",
+    "anchor": "centre",
+    "x": 600,
+    "y": 2204.5
+  },
+  "muret-montant": {
+    "path": "Aretes/muret-montant.png",
+    "anchor": "montant",
+    "x": 900,
+    "y": 2300
+  },
+  "palissade-montant-dehors": {
+    "path": "Aretes/palissade-montant-dehors.png",
+    "anchor": "montant",
+    "x": 900,
+    "y": 2300
+  },
+  "palissade-montant-dedans": {
+    "path": "Aretes/palissade-montant-dedans.png",
+    "anchor": "montant",
+    "x": 900,
+    "y": 2300
+  },
+  "caisses-montant-1": {
+    "path": "Aretes/caisses-montant-1.png",
+    "anchor": "montant",
+    "x": 900,
+    "y": 2300
+  },
+  "tombe-montant-1": {
+    "path": "Aretes/tombe-montant-1.png",
+    "anchor": "montant",
+    "x": 900,
+    "y": 2300
+  },
+  "caisses-montant-2": {
+    "path": "Aretes/caisses-montant-2.png",
+    "anchor": "montant",
+    "x": 900,
+    "y": 2300
+  },
+  "tombe-montant-2": {
+    "path": "Aretes/tombe-montant-2.png",
+    "anchor": "montant",
+    "x": 900,
+    "y": 2300
+  },
+  "porte-descendant": {
+    "path": "Cases/porte-descendant.png",
+    "anchor": "centre",
+    "x": 600,
+    "y": 2204.5
+  },
+  "muret-descendant": {
+    "path": "Aretes/muret-descendant.png",
+    "anchor": "descendant",
+    "x": 900,
+    "y": 2300
+  },
+  "palissade-descendant-dehors": {
+    "path": "Aretes/palissade-descendant-dehors.png",
+    "anchor": "descendant",
+    "x": 900,
+    "y": 2300
+  },
+  "palissade-descendant-dedans": {
+    "path": "Aretes/palissade-descendant-dedans.png",
+    "anchor": "descendant",
+    "x": 900,
+    "y": 2300
+  },
+  "caisses-descendant-1": {
+    "path": "Aretes/caisses-descendant-1.png",
+    "anchor": "descendant",
+    "x": 900,
+    "y": 2300
+  },
+  "tombe-descendant-1": {
+    "path": "Aretes/tombe-descendant-1.png",
+    "anchor": "descendant",
+    "x": 900,
+    "y": 2300
+  },
+  "caisses-descendant-2": {
+    "path": "Aretes/caisses-descendant-2.png",
+    "anchor": "descendant",
+    "x": 900,
+    "y": 2300
+  },
+  "tombe-descendant-2": {
+    "path": "Aretes/tombe-descendant-2.png",
+    "anchor": "descendant",
+    "x": 900,
+    "y": 2300
+  },
+  "muret-pilier": {
+    "path": "Aretes/muret-pilier.png",
+    "anchor": "sommet",
+    "x": 900,
+    "y": 2300
+  },
+  "palissade-poteau": {
+    "path": "Aretes/palissade-poteau.png",
+    "anchor": "sommet",
+    "x": 900,
+    "y": 2300
+  }
+}

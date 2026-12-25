@@ -16,7 +16,8 @@ Dépôt des fichiers **bruts** (masters) d'Idan et de Jean-Mimi. Ce dossier n'es
 | `intendance/` | Cruxor Limortel en guerrier (Idan, 2026-12-24) : `cruxor-guerrier.jpg` (carré) et `cruxor-guerrier-pied.jpg` (9:16) ; les versions du jeu, en WebP aux mêmes dimensions, dans `prototype-web/assets/intendance/` |
 | `marchands/` | Portraits des marchands (Idan) : `serge-quivantou.jpg`, le marchand du village (2026-12-23) ; la version du jeu, en WebP 640 × 640, dans `prototype-web/assets/marchands/` |
 | `Potions/` | Icônes des potions et fioles, nommées par leur code (voir son README) |
-| `Ennemis/`, `Invocations/` | Portraits des ennemis types et des créatures invoquées, nommés par leur code (voir le README de chaque dossier). Pas encore affichés dans le jeu : branchés à l'arrivée des images |
+| `Ennemis/` | Portraits des ennemis types, nommés par leur code. Affichage à brancher à leur arrivée. |
+| `Invocations/` | Portraits des créatures invoquées, nommés par leur code. Voir le README du dossier. |
 | `audio/` | Musiques, ambiances, bruitages |
 | `divers/` | Tout le reste, ou en cas de doute |
 

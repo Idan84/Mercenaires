@@ -69,9 +69,9 @@
     const creatures=rows(reference.summonArchetypes);
     const schools=[...new Set(creatures.map(c=>c.ecole||"Autres"))];
     return {key:"summons",title:"Invocations",master:"assets-src/Invocations/<code>.jpg",
-      note:"Les créatures invoquées n'ont pas encore d'image. Le zombie garde le portrait du mort relevé.",
+      note:"Le zombie garde le portrait du mort relevé.",
       groups:schools.map(school=>({name:school,items:creatures.filter(c=>(c.ecole||"Autres")===school)
-        .map(c=>({name:c.nom,file:c.code+".jpg",planned:false}))}))};
+        .map(c=>({name:c.nom,file:c.code+".jpg",present:Boolean(c.portrait),url:c.portrait?"assets/"+c.portrait:null}))}))};
   }
 
   function potionSection(reference){

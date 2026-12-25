@@ -4039,6 +4039,7 @@ function missionCreatureCharacter(arch,n){
       // Sangliers : charge plus forte ; araignées géantes : morsure empoisonnée (comme la sarbacane) et toile.
       empoisonne:Boolean(a.empoisonne),immobilise:Number(a.immobilise)||0}};
   return {id,name:n>1?arch.nom+" "+n:arch.nom,role:arch.nom,archetype:arch.code,undead:Boolean(arch.mort_vivant),
+    avatar:arch.portrait?{portrait:"/assets/"+arch.portrait}:null,
     stats:{...arch.caracteristiques},resistances:{...arch.resistances},pvMax:arch.pv,
     skills:{martial:{...arch.competences_martiales},social:{},magic:{}},spells:[],mana:0,items:[weapon],
     equipment:{slots:{weapon_set_1_main:weapon.id}}};

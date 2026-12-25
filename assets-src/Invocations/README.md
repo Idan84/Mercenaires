@@ -1,7 +1,17 @@
-# Invocations
+# Portraits des créatures invoquées
 
-Portraits des créatures invoquées (`data/reference/summon-archetypes.json`), un fichier par créature, nommé par son **code** :
-`specter.jpg`, `raven.jpg`, `wolf.jpg`, `bear.jpg`, `crocodile.jpg`. Le zombie (Résurrection des morts) garde le portrait du mort relevé.
-La liste, avec ce qui manque : Design Lab, onglet **Images**.
+Le champ `portrait` de `data/reference/summon-archetypes.json` donne le chemin sous `prototype-web/assets/`.
+Le combat et le Design Lab utilisent le même WebP. Le zombie garde le portrait du mort relevé.
 
-Le jeu n'affiche pas encore d'image de créature : JC3 branche l'affichage à l'arrivée des premières images.
+- Nécromancie — `specter.jpg`, `skeleton.jpg`
+- Invocation — `raven.jpg`, `wolf.jpg`, `bear.jpg`, `crocodile.jpg`, `boar.jpg`, `giant_spider.jpg`
+
+Pour régénérer les portraits carrés depuis la racine du dépôt avec ImageMagick, exécuter
+
+```bash
+mkdir -p prototype-web/assets/invocations
+for src in assets-src/Invocations/*.jpg; do
+  code=$(basename "$src" .jpg)
+  convert "$src" -resize 640x640 -strip -quality 92 "prototype-web/assets/invocations/$code.webp"
+done
+```

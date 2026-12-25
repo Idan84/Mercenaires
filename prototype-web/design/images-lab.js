@@ -119,6 +119,7 @@ const ImagesLab=(()=>{
     const later=data.summary.filter(s=>s.unplanned).map(s=>`${html(s.title)} ${s.unplanned}`).join(" · ");
     const line=i=>`<li class="img-missing"><strong>${html(i.name)}</strong>${i.file?`<code>${html(i.file)}</code>`:""}`
       +(i.group&&i.group!==i.section?`<span>${html(i.group)}</span>`:"")
+      +(i.note?`<span>${html(i.note)}</span>`:"")
       +(i.row?`<span class="img-missing-actions"><button type="button" class="img-new" data-nouvelle="${html(i.url)}" data-famille="${html(i.row.cle)}">Déposer</button>`
         +`<button type="button" class="img-new" data-prendre="${html(i.url)}" data-famille="${html(i.row.cle)}">Prendre une image du jeu</button></span>`:"")
       +`</li>`;

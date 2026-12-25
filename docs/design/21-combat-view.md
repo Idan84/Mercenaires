@@ -48,13 +48,13 @@ colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est
 > **Ennemis : socle par défaut** (Chatty, validé par Idan, 2026-12-25) : l'écu en acier martelé V4, dans
 > `assets-src/Pions/ennemis/defaut/` (voir son README), s'applique à tout ennemi sans socle spécifique ; une variante
 > de créature ou de famille pourra le remplacer en priorité. Le pied rond fait partie du visuel. Les cinq rangs
-> d'ornement et les zéro à quatre récepteurs d'état sont indépendants. Cette maquette reste à brancher au plateau.
+> d'ornement et les zéro à quatre récepteurs d'état sont indépendants. Sa taille et sa pose : « L'écu des ennemis sur le
+> plateau », plus bas. Cette maquette reste à brancher au plateau.
 
 > **Nos mercenaires : pions V2** (Chatty, visuels validés par Idan, 2026-12-25), dans `assets-src/Pions/mercenaires/`
 > (voir son README) : un cadre de métal, un ornement par niveau (II à V), de zéro à quatre médaillons et trois
 > finitions (bronze, argent, or), assemblés par le code avec l'avatar. Leur taille et leur pose sur la case sont plus
-> bas (« Le pion de nos mercenaires sur le plateau ») ; pour l'écu des ennemis, elles restent à décider. Ce qui
-> suit reste la base de la maquette.
+> bas (« Le pion de nos mercenaires sur le plateau »). Ce qui suit reste la base de la maquette.
 
 - **Dessiné sous l'angle B** : on voit la face, et une fine bande du dessus du bois (à 19°, le dessus paraît environ
   3 fois moins épais qu'il ne l'est vraiment).
@@ -69,8 +69,8 @@ colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est
 
 ### Le pion de nos mercenaires sur le plateau (Idan, 2026-12-25)
 
-Pour **le pion de nos mercenaires uniquement** (les pions V2) ; la taille et la pose de l'écu des ennemis restent à
-décider (Idan : « c'est le pion uniquement de nos mercenaires »).
+Pour **le pion de nos mercenaires uniquement** (les pions V2) ; l'écu des ennemis a sa propre section, juste après
+(Idan : « c'est le pion uniquement de nos mercenaires »).
 
 - **Taille** : 120 px de large au départ (zoom 1,9 sur un écran de 1920 × 1080), ornements compris (Idan : « 120,
   c'est très bien »). Deux pions sur des cases voisines en diagonale (80,6 px entre leurs centres) se chevauchent un
@@ -82,6 +82,17 @@ décider (Idan : « c'est le pion uniquement de nos mercenaires »).
 - **Ombre** : posée par le code, sous tous les pions : un trait sombre juste sous le bord avant du socle (le contact)
   et une ombre portée vers le bas à droite, la lumière venant d'en haut à gauche. Pas d'ombre décalée sous le dessin :
   elle fait flotter le pion.
+
+### L'écu des ennemis sur le plateau (Idan, 2026-12-25)
+
+- **Taille** : 120 px de large au départ, toute la toile de l'écu (650 px) comprise, comme nos mercenaires (Idan :
+  « Ecu à 120px »).
+- **Pose sur la case** : le bord avant du pied rond descend sous le centre de la case de **0,22 hauteur de losange**
+  (environ 12 px au départ) : le pied est alors centré sur la case (Idan : « On garde 0,22 »). Le décalage vers la
+  gauche (0,05 largeur de losange) et l'ombre sont ceux de nos mercenaires.
+- **Rang** : l'ornement de l'écu montre le rang ; la plaque en chiffres romains disparaît. Le rang V servira pour de
+  futurs ennemis (Idan : « On fera certainement des ennemis rang 5 par la suite »).
+- **Vie** : la jauge se place dans la fente du pied.
 
 ### Décors en volume (arbres, rochers, murs, maisons, caisses…)
 

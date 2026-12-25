@@ -12,8 +12,8 @@
 .qm-arms img{position:absolute;width:72px;top:0;left:1px;transform:scaleX(-1);filter:drop-shadow(1px 3px 2px #35190866)}
 .qm-arms img+img{width:47px;top:12px;left:11px;transform:none}
 .qm-comex{width:62px;height:62px;background:url("assets/creation/discussions-or.webp") center/70% no-repeat,url("assets/creation/rond-brun.webp") center/contain no-repeat}
-.qm-button,.qm-menu .talk-offer-btn[data-steward-talk]{display:grid;place-items:center;min-width:225px;height:68px;padding:0 30px;border:0;border-radius:0;background:url("assets/creation/bouton-brun.webp") center/100% 100% no-repeat;color:#ffdf9a;font:700 24px/1 var(--qm-body);filter:drop-shadow(0 3px 3px #340d0060);text-shadow:1px 2px 2px #170e08;cursor:pointer}
-.qm-button:hover,.qm-menu .talk-offer-btn[data-steward-talk]:hover,.qm-red{background-image:url("assets/creation/bouton-rouge.webp");color:white}
+.qm-button,.qm-menu .talk-offer-btn[data-steward-talk]{display:grid;place-items:center;min-width:225px;height:68px;padding:0 30px;border:0;border-radius:0;background:none;border-image:url("assets/creation/bouton-brun.webp") 0 60 fill/0 16px;color:#ffdf9a;font:700 24px/1 var(--qm-body);filter:drop-shadow(0 3px 3px #340d0060);text-shadow:1px 2px 2px #170e08;cursor:pointer}
+.qm-button:hover,.qm-menu .talk-offer-btn[data-steward-talk]:hover,.qm-red{border-image-source:url("assets/creation/bouton-rouge.webp");color:white}
 .qm-button:hover{filter:brightness(1.16)}
 .qm-menu #steward-panel{position:relative;min-height:188px}
 .qm-menu .steward-card{display:grid;grid-template-columns:140px 1fr;gap:3px 26px;align-items:end;border:0;background:none;padding:6px 12px}
@@ -38,7 +38,9 @@
 #quartermaster-tabs .stock-tab small{color:inherit;font:700 19px/1 var(--qm-body)}
 #quartermaster-tabs .stock-tab.active{background:#661a19;box-shadow:inset 0 0 15px #1f0a08;border:3px ridge #dcab65;border-radius:8px}
 #quartermaster-tabs .stock-tab:not(:disabled):hover{filter:brightness(1.28)}
-.qm-columns{display:grid;grid-template-columns:1fr 1fr;height:565px;background:url("assets/fiche/magie/folio.webp") center/100% 100%;padding:20px 24px;gap:20px}
+/* Le folio et les boutons en neuf morceaux (Idan, 2026-12-25 : « Ça fait déformé et étiré ») : les coins ornés et les
+   bouts taillés gardent leur forme, seul le milieu s'allonge. */
+.qm-columns{display:grid;grid-template-columns:1fr 1fr;height:565px;border-image:url("assets/fiche/magie/folio.webp") 150 fill/120px;padding:20px 24px;gap:20px}
 .qm-left{padding:0 20px;display:grid;grid-template-rows:55px 1fr 48px;min-width:0}
 #qm-category{font:700 32px var(--qm-body);color:var(--qm-wine);margin:0;padding:7px 0 0 58px;border-bottom:1px solid #92541f8a}
 .qm-line{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:13px;margin:8px 0}
@@ -85,7 +87,7 @@
 #qm-window[data-view="pay"] #qm-title::before{display:none}
 #qm-window[data-view="pay"] #qm-title::after{position:absolute;top:51px;filter:brightness(.7)}
 #social-policy-panel{position:relative;display:grid;grid-template-columns:555px 1fr;height:100%;text-align:center;color:#301a10}
-#social-policy-panel>div{background:url("assets/fiche/magie/folio.webp") center/100% 100%}
+#social-policy-panel>div{border-image:url("assets/fiche/magie/folio.webp") 150 fill/120px}
 #social-policy-panel::before,#social-policy-panel::after{content:"";position:absolute;left:555px;top:0;transform:translateX(-50%);pointer-events:none}
 #social-policy-panel::before{width:128px;height:100%;background:linear-gradient(90deg,transparent,#3b1b0899 47%,#381505ce 50%,#38150566 52%,transparent)}
 #social-policy-panel::after{width:53px;height:88%;top:6%;background:linear-gradient(transparent 42%,#422312 43%,#f4cb82 46%,#754220 50%,#eac88a 53%,#44200a 55%,transparent 56%) center/100% 14.2857%;filter:drop-shadow(1px 3px 2px #14090799)}

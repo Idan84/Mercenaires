@@ -40,12 +40,14 @@ console.log("mission-iso ok");
 {
   const I=require("../prototype-web/mission-iso.js").MISSION_ISO,c=(q,r)=>({x:q*I.CELL+I.CELL/2,y:r*I.CELL+I.CELL/2});
   const ecart=(p,o,s)=>{ const a=I.project(p.x,p.y),b=I.project(o.x,o.y); return [Math.round((a.x-b.x)/s*100)/100,Math.round((a.y-b.y)/s*100)/100]; };
-  const un=I.mounted("normale",[c(3,3)]),s1=I.DW/270;
+  // Une case, V2 : l'unité part du pion (s = P / 187, la plaque b = P / 196) ; le cavalier fait un pion, 120 px au départ.
+  const un=I.mounted("normale",[c(3,3)]),s1=I.PION.width/187,b1=I.PION.width/196;
   assert.equal(un.socle,"socle-1");
   assert.deepEqual(ecart(un.cavalier,c(3,3),s1),[29,15]);
   assert.deepEqual(ecart(un.monture,c(3,3),s1),[-58,29]);
-  assert.deepEqual([un.plaque.left/s1,un.plaque.top/s1,un.plaque.width/s1,un.plaque.height/s1].map(v=>Math.round(v)),[-120,-43,240,120]);
-  assert.ok(Math.abs(un.cavalier.width-187*s1)<1e-9&&Math.abs(un.monture.width-104*s1)<1e-9);
+  assert.deepEqual([un.plaque.left/b1,un.plaque.top/b1,un.plaque.width/b1,un.plaque.height/b1].map(v=>Math.round(v)),[-120,-43,240,120]);
+  assert.ok(Math.abs(un.cavalier.width-I.PION.width)<1e-9&&Math.abs(un.monture.width-104*s1)<1e-9);
+  assert.equal(Math.round(un.cavalier.width*1.9),120,"le cavalier fait 120 px au zoom de départ");
   // Deux cases : la monture sur la tête (case du cavalier), le cavalier sur la croupe ; la plaque au milieu, son sens.
   const s2=I.DW/292,deux=I.mounted("longue",[c(3,3),c(2,3)]);
   assert.equal(deux.socle,"socle-2-montant","croupe en bas à gauche : montante");

@@ -202,6 +202,12 @@ function applyHudBar(culture){
   paintHudBar(topBar,culture,kit?null:data);
   paintHudBar(bottomBar,culture,bottom);
   const root=document.documentElement?.style;
+  // Les barres de l'atelier remplissent toute la largeur de l'écran, à leurs proportions : leur image suit la largeur.
+  // La bande B suit donc la largeur aussi (81,6 px pour 1920 de large, 4,25 vw), sinon, dans une fenêtre plus large que
+  // le 16:9, le bouton et les pictos, réglés sur la hauteur, rapetissent et descendent par rapport à l'image (Idan,
+  // 2026-12-25 : « dans l'atelier des cultures, c'est parfait... en jeu, j'ai ce trou »).
+  if(media) root?.setProperty("--hb-B","4.25vw");
+  else root?.removeProperty("--hb-B");
   setHudVars(root,HUD_TOP_VARS,layout?layout.haut:data?.haut);
   setHudVars(root,HUD_BOTTOM_VARS,layout?layout.bas:bottom?.bas);
   bottomBar?.classList.toggle("has-ornament",Boolean(bottom));

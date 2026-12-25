@@ -336,6 +336,12 @@ near(Le.bas.bouton * B, 144, "bouton des Nains esclaves");
   ui.applyHudBar("elfes-noirs");
   assert.ok(!topBar.classes.has("has-kit") && !topBar.classes.has("is-dore") && !bottomBar.classes.has("is-dore"));
   assert.ok(!("--hud-inactifs" in bottomBar.props));
+  // Leur image suit la largeur de l'écran : la bande B aussi (Idan, 2026-12-25 : « dans l'atelier des cultures, c'est
+  // parfait... en jeu, j'ai ce trou »), pour que le bouton et les pictos restent sur l'image hors du 16:9.
+  assert.equal(rootProps["--hb-B"], "4.25vw");
+  deposees = [];
+  ui.applyHudBar("clans-des-grandes-steppes");
+  assert.ok(!("--hb-B" in rootProps), "sans barres de l'atelier, la bande B reprend sa mesure d'écran");
 }
 const html2 = read("prototype-web/index.html");
 assert.equal((html2.match(/<div class="hud-kit" aria-hidden="true"><\/div>/g) || []).length, 2, "une couche du kit dans chaque barre");

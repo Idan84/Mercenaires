@@ -124,7 +124,8 @@ Plus tard : la muraille (4 et un pilier), les tonneaux (4), les tournesols (2) e
   espaces : `foret-1.png`, `muret-montant.png`, `palissade-descendant-dedans.png`, `porte-montant.png`,
   `sol-herbe-rase.png`.
 - **Masters** : PNG transparents ; le jeu les convertit en WebP (doc 21).
-- **Dépôt** : à fixer avec Idan (doc 21). Proposition : `assets-src/Decors/`, avec `Sols/`, `Cases/` et `Aretes/`.
+- **Dépôt** : à fixer avec Idan. Proposition : `assets-src/Decors/`, à côté de `assets-src/Pions/`, avec `Sols/`,
+  `Cases/` et `Aretes/`.
 
 ## 8 — À décider (Idan)
 

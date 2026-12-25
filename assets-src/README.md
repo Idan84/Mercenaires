@@ -17,6 +17,7 @@ Dépôt des fichiers **bruts** (masters) d'Idan et de Jean-Mimi. Ce dossier n'es
 | `marchands/` | Portraits des marchands (Idan) : `serge-quivantou.jpg`, le marchand du village (2026-12-23) ; la version du jeu, en WebP 640 × 640, dans `prototype-web/assets/marchands/` |
 | `Potions/` | Icônes des potions et fioles, nommées par leur code (voir son README) |
 | `Ennemis/` | Portraits des ennemis types, nommés par leur code. Affichage à brancher à leur arrivée. |
+| `Pions/mercenaires/` | Pions des mercenaires V2 pour la future vue isométrique (Chatty, Idan, 2026-12-25) : cadre, ornements des niveaux II à V, disque des médaillons, palettes bronze, argent et or, et un configurateur local (voir son README). Pas encore branchés au jeu (doc 21) |
 | `Invocations/` | Portraits des créatures invoquées, nommés par leur code. Voir le README du dossier. |
 | `audio/` | Musiques, ambiances, bruitages |
 | `divers/` | Tout le reste, ou en cas de doute |

@@ -63,7 +63,9 @@ const MISSION_ISO=(()=>{
   // du centre projeté de la case (une case), du milieu des deux cases (deux cases) ou du centre des quatre cases (2 × 2) ;
   // une largeur de losange vaut s unités. La monture prend le cadre simple ; le cavalier, l'ornement de sa réputation.
   const MONTE={
-    normale:{s:270,socle:"socle-1",plaque:[-120,-43,240,120],monture:{pied:[-58,29],largeur:104},cavalier:{pied:[29,15],largeur:187},
+    // Une case, V2 (Idan, 2026-12-25 : « les 1 case oui, pas les deux cases ») : l'unité part du pion, pas de la case ;
+    // la toile du cavalier fait un pion (187 unités), le métal de la plaque aussi (196 unités, ses marges en plus).
+    normale:{pion:187,plaquePion:196,socle:"socle-1",plaque:[-120,-43,240,120],monture:{pied:[-58,29],largeur:104},cavalier:{pied:[29,15],largeur:187},
       // La jauge du cavalier, décalée pour ne pas passer sous le cadre de la monture (en % de son pion).
       jauges:{cavalier:{left:32.9,width:43.75},monture:{left:22.5,width:55}}},
     longue:{s:292,socle:"socle-2",plaque:[-220,-94,440,220],monture:{pied:[0,21],largeur:161,sur:"tete"},
@@ -77,14 +79,14 @@ const MISSION_ISO=(()=>{
   function mounted(taille,centres){
     const pose=MONTE[taille];
     if(!pose||!centres?.length) return null;
-    const s=DW/pose.s,mean=pts=>({x:pts.reduce((t,p)=>t+p.x,0)/pts.length,y:pts.reduce((t,p)=>t+p.y,0)/pts.length});
+    const s=pose.pion?PION.width/pose.pion:DW/pose.s,b=pose.plaquePion?PION.width/pose.plaquePion:s,mean=pts=>({x:pts.reduce((t,p)=>t+p.x,0)/pts.length,y:pts.reduce((t,p)=>t+p.y,0)/pts.length});
     const at=(p,[dx,dy])=>{ const o=unproject(dx*s,dy*s); return {x:p.x+o.x,y:p.y+o.y}; };
     const tete=centres[0],croupe=centres[1]||centres[0],milieu=mean(taille==="longue"?[tete,croupe]:centres);
     let sens=null;
     if(taille==="longue"){ const t=project(tete.x,tete.y),c=project(croupe.x,croupe.y); sens=(c.x-t.x)*(c.y-t.y)>0?"descendant":"montant"; }
     const base=layer=>layer.sur==="tete"?tete:layer.sur==="croupe"?croupe:milieu;
     const [l,t,w,h]=pose.plaque;
-    return {sens,socle:pose.socle+(sens?"-"+sens:""),plaque:{x:milieu.x,y:milieu.y,left:l*s,top:t*s,width:w*s,height:h*s},
+    return {sens,socle:pose.socle+(sens?"-"+sens:""),plaque:{x:milieu.x,y:milieu.y,left:l*b,top:t*b,width:w*b,height:h*b},
       monture:{...at(base(pose.monture),pose.monture.pied),width:pose.monture.largeur*s},
       cavalier:{...at(base(pose.cavalier),pose.cavalier.pied),width:pose.cavalier.largeur*s},jauges:pose.jauges};
   }

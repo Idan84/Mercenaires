@@ -147,6 +147,8 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
   la monture sur la tête, le cavalier sur la croupe, la plaque montante ou descendante) ou 2 × 2 (mammouth,
   tricératops). Chaque jauge suit ses PV, le cavalier en vert, la monture en ambre ; la monture porte son avatar
   d'écurie. À pied, à terre ou sa monture tombée, chacun reprend son pion. Les cavaliers ennemis gardent leur écu.
+  Sur une case, le cavalier fait la taille d'un pion à pied, 120 px au départ (V2 de Chatty ; Idan, 2026-12-25 :
+  « les 1 case oui, pas les deux cases ») ; les poses deux cases et 2 × 2 gardent leurs cotes.
 - **Défaut connu** : un pion très haut (troll géant, mammouth) qui dépasse le haut de l'écran peut perdre le bas de son
   image (tri des plans 3D du navigateur). À corriger avec les décors, en posant pions et décors dans un calque trié par
   profondeur.

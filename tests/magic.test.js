@@ -49,6 +49,9 @@ assert.deepEqual([spell.ecole,spell.action,spell.cible,spell.ligne_de_vue],["Vie
 const beginner=unit(mage({pm:53,vie:31,level:1,int:35}));
 assert.equal(magic.mastery(beginner,"quick_heal"),31.5);
 assert.deepEqual(magic.effectRange(beginner,"quick_heal"),{min:9,max:35});
+// Sans lanceur (un manuel) : la formule à maîtrise 0, dés × perPower × Puissance magique (Idan, 2026-12-24).
+assert.deepEqual(magic.effectFormula("quick_heal"),{dice:"1D4",perPower:0.1});
+assert.equal(magic.effectFormula("purge"),null,"un sort sans dés n'a pas de formule");
 assert.equal(magic.range(beginner,"quick_heal"),3);
 assert.equal(magic.manaCost(beginner,"quick_heal"),11);
 assert.equal(Math.round(magic.castChance(beginner,"quick_heal").p*10)/10,57.1);

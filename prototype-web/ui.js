@@ -707,7 +707,9 @@ function gearTile(slot,item,{extraClass="",dealSlot=null}={}){
   const quality=item?.qualityCode?` gear-tile--${esc(item.qualityCode)}`:"";
   // Fiole sans image : sa couleur dit ce qu'elle contient (soins, mana, poison).
   const potion=!art&&item?.itemType==="potion"?` gear-tile--potion gear-tile--${esc(String(item.templateId||"").replace(/^potion:/,""))}`:"";
-  const framed=art?` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
+  // Un manuel (Idan, 2026-12-24 : « on vire le cadre, on vire le picto de l'école sur la miniature ») : l'icône du sort
+  // seule ; ni tier ni qualité, donc pas de cadre de tier.
+  const framed=art?item?.itemType==="manual"?" gear-tile--art gear-tile--manual":` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
   const title=item?"":` title="${esc(slot.label)} : vide"`;
   return `<span class="gear-tile ${item?"is-filled":"is-empty"}${quality}${potion}${framed}${extraClass?" "+extraClass:""}" tabindex="${item?0:-1}"${title} data-slot="${esc(dealSlot||slot.id)}"${item?` data-item="${esc(item.id)}"`:""}>
     ${art?`<img class="gear-art" src="${art}" alt="" loading="lazy">`:gearIcon(gearKind(slot,item))}${item?gearTooltip(item):""}
@@ -1706,8 +1708,8 @@ function spellValues(c, row) {
   return values;
 }
 // Sa description pour ce mercenaire : [{t} | {v, cle}] (le texte, et chaque valeur citée), et les clés citées.
-function spellText(c, row) {
-  const values = spellValues(c, row), used = new Set(), parts = [];
+function spellText(c, row, override = null) {
+  const values = {...spellValues(c, row), ...override}, used = new Set(), parts = [];
   String(row?.description || "").split(/(\{[a-z_]+\})/).forEach(bout => {
     const cle = bout.match(/^\{([a-z_]+)\}$/)?.[1];
     if (cle && values[cle] != null) { parts.push({v:values[cle], cle}); used.add(cle); }
@@ -1717,9 +1719,19 @@ function spellText(c, row) {
   return {parts, used};
 }
 // Un sort que personne ne lance encore (un manuel chez un marchand ou à l'Intendance) : sa description avec ses valeurs de
-// départ, à maîtrise 0 (Idan, 2026-12-21 : « {portee}, {duree} » s'affichaient tels quels sur la carte du manuel).
+// départ, à maîtrise 0 (Idan, 2026-12-21 : « {portee}, {duree} » s'affichaient tels quels sur la carte du manuel). Son
+// effet dépend de la Puissance magique du lanceur : sa formule plutôt que « 0 à 0 » (Idan, 2026-12-24 : « une formule
+// simple ? On marque 3D6 × la puissance magique ou quelque chose comme ça »).
+function spellEffectFormula(row) {
+  const f = typeof magicRules === "function" && row?.code ? magicRules()?.effectFormula?.(row.code) : null;
+  if (!f) return null;
+  // « 10 % (2D6 Puissance magique) » (Idan, 2026-12-25 : « ça me semble plus joli ») ; insécable, sur une ligne.
+  const percent = String(Math.round(f.perPower * 1000) / 10).replace(".", ",");
+  return `${percent} % (${f.dice} Puissance magique)`.replace(/ /g, "\u00a0");
+}
 function spellTextBase(row) {
-  return spellText({stats:{}, skills:{}, spells:[]}, row).parts.map(p => p.v ?? p.t).join("");
+  const formula = spellEffectFormula(row);
+  return spellText({stats:{}, skills:{}, spells:[]}, row, formula ? {effet:formula} : null).parts.map(p => p.v ?? p.t).join("");
 }
 function spellTip(c, row) {
   if (!row?.code) return "";

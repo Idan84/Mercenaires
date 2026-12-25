@@ -191,6 +191,11 @@ mets tout sur Hostinger et tu fais ta tambouille ? » ; « On peut faire Gobelin
   (`Troll_T4.jpg`) ; accents, majuscules, tirets et pluriel indifférents (`Homme-bete_Traqueur_T2.jpg`).
 - Le chef humain existe dans trois factions : il se nomme par la sienne (`Voleurs_Chef_T3.jpg`, `Culte_Chef_T3.jpg`,
   `Cour_Chef_T3.jpg`) ; `Humain_Chef_T3.jpg` est ignoré. Les chefs 2 à 4 sont tous au tier 4.
+- Un chef a un avatar par nom (Idan, 2026-12-25 : « Nom dans le fichier ») : le nom après le tier,
+  `Gobelin_Chef_T3_Garm_le_Balafre.jpg` (ou `Gobelin_Chef_T3_Garm.jpg`). Le nom se lit dans la liste des noms de chefs
+  de sa faction (`one-shot-missions.json`), accents rétablis ; un nom absent de la liste est gardé tel quel et signalé.
+  Le chef qui porte ce nom dans la lettre prend cet avatar, à son tier ; sans le sien, un avatar de chef sans nom,
+  jamais celui d'un autre chef. Le Design Lab liste un fichier par nom.
 - `api/ennemis.php` liste le dossier, et `game-core/avatar-catalog.js` (`buildEnemyAvatarCatalog`) range chaque image.
   Une image sans ligne connue, sans tier, ou sans sa sœur, est ignorée et signalée dans la console du navigateur.
 - À sa création, un ennemi reçoit un avatar de sa ligne et de son tier, un autre que ceux de ses compagnons tant qu'il

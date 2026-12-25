@@ -419,7 +419,8 @@
         const n=(seen.get(code)||0)+1;
         seen.set(code,n);
         const name=chief?`${offer.fields.boss||arch.nom} (${arch.nom})`:total.get(code)>1?`${arch.nom} ${n}`:arch.nom;
-        const c=applyArchetype(makeBase(arch),arch,{idPrefix:`${offer.id}-e${index}`,name});
+        // makeBase reçoit aussi le nom du chef (celui de la lettre), pour lui donner l'avatar à son nom (avatar-catalog.js).
+        const c=applyArchetype(makeBase(arch,{chief,name:chief?offer.fields?.boss||null:null}),arch,{idPrefix:`${offer.id}-e${index}`,name});
         // Le chef du camp (le récit de l'éclaireur : « leur chef » ; scout-report.js).
         if(c&&chief) c.chief=true;
         return c;

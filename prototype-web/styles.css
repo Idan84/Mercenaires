@@ -593,6 +593,35 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-pop.down small{color:#ff8a6e}
 .mission-pop.spot small{color:#ffd77a}
 .mission-pop.poison small{color:#b6f06a}
+/* Vue ISO du combat (doc 21, mission-iso.js) : le plateau incliné en 3D, les pions debout face à la caméra, leur ombre au
+   sol. Le pion V2 de nos mercenaires et l'écu des ennemis : cadre, avatar plein pied découpé, vie dans la fente du pied. */
+.iso-defs{position:absolute;width:0;height:0;overflow:hidden}
+.mission-map.iso{transform-style:preserve-3d}
+.mission-map.iso .mission-token{width:0;height:0;border-radius:0;background:none;box-shadow:none;transform-style:preserve-3d;z-index:auto}
+.mission-map.iso .mission-token::before,.mission-map.iso .mission-token::after{content:none}
+.iso-ombre,.iso-contact{position:absolute;border-radius:50%;pointer-events:none}
+.iso-ombre{background:radial-gradient(closest-side,rgba(12,9,5,.62),rgba(12,9,5,.4) 50%,rgba(12,9,5,0))}
+.iso-contact{background:radial-gradient(closest-side,rgba(8,6,3,.75),rgba(8,6,3,0));transform:rotate(45deg)}
+.iso-pion{position:absolute;transform:rotateZ(45deg) rotateX(-71deg);cursor:pointer}
+.iso-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.iso-face{position:absolute;overflow:hidden;background:#151315;pointer-events:none}
+.iso-v2 .iso-face{left:14.519%;top:17.713%;width:70.962%;height:70.483%;
+  clip-path:polygon(6.64% 0,93.36% 0,100% 3.95%,100% 96.05%,93.36% 100%,6.64% 100%,0 96.05%,0 3.95%)}
+.iso-ecu .iso-face{left:15.795%;top:13.193%;width:68.534%;height:68.073%;clip-path:url(#iso-ecu-clip)}
+.iso-face .avatar-frame{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none;background:none}
+.iso-face .avatar-frame img{display:block;width:100%;height:100%;object-fit:fill}
+.iso-face .avatar-fallback{font-size:7px}
+.iso-hp{position:absolute;border-radius:9px;background:#0d0806;overflow:hidden;pointer-events:none}
+.iso-v2 .iso-hp{left:19.23%;width:61.54%;top:95.9%;height:1.5%}
+.iso-ecu .iso-hp{left:36%;width:27.5%;top:94.1%;height:2.4%}
+.iso-hp i{display:block;height:100%;background:linear-gradient(#8fd06a,#4f9a35)}
+.iso-hp.hp-mid i{background:linear-gradient(#e0b04a,#b07a20)}
+.iso-hp.hp-low i{background:linear-gradient(#e0644a,#a8302a)}
+.mission-map.iso .mission-token:hover .iso-pion{filter:brightness(1.12)}
+.mission-map.iso .mission-token.active .iso-pion{filter:drop-shadow(0 0 1.5px #f0c050) drop-shadow(0 0 3px #f0c05099)}
+.mission-map.iso .mission-token.target .iso-pion{filter:drop-shadow(0 0 1.5px #ff5148) drop-shadow(0 0 3px #ff514899)}
+.mission-map.iso .mission-token.spell-aim .iso-pion{filter:drop-shadow(0 0 1.5px #b88cff) drop-shadow(0 0 3px #b88cff99)}
+.mission-pop-iso{position:absolute;width:0;height:0;z-index:40;pointer-events:none;transform:rotateZ(45deg) rotateX(-71deg);transform-origin:0 0}
 /* Potions et fioles : bouton de la barre de sorts, couleur d'alchimie. */
 .mission-spells .mission-potion{padding-left:10px;border-color:#9a7a4f;background:linear-gradient(180deg,#3b2a1b,#201916);color:#f4e5c7}
 .mission-spells .mission-potion:hover:not(:disabled){border-color:#e3bd76}
@@ -619,6 +648,8 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-zoom{position:absolute;top:10px;right:10px;z-index:20;display:flex;flex-direction:column;gap:4px}
 .mission-zoom button{width:32px;height:32px;padding:0;border:1px solid #8a6a40;border-radius:8px;background:rgba(27,19,14,.941);color:#eadcbc;font:700 1.05rem/1 Georgia,serif;box-shadow:0 2px 6px #0009}
 .mission-zoom button:hover{border-color:#e3bd76;color:#fff7e4}
+#mission-view-btn{font-size:.6rem;letter-spacing:.02em}
+#mission-view-btn[aria-pressed=true]{border-color:#e2bf8b;background:#e2bf8b;color:#1b1510}
 .mission-map-hint{position:absolute;left:12px;bottom:8px;z-index:20;margin:0;color:#c0ac9188;font-size:.64rem;pointer-events:none}
 /* Bilan de fin de mission : un parchemin posé sur le plateau. */
 .mission-result{position:absolute;z-index:30;top:14px;right:14px;left:14px;max-width:1000px;max-height:calc(100% - 28px);margin:0 auto;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid #b58a45;border-radius:12px;background:#f4e5c7;color:#2e231c;box-shadow:0 24px 70px #000d}

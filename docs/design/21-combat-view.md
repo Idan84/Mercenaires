@@ -58,6 +58,8 @@ colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est
 
 ### Décors en volume (arbres, rochers, murs, maisons, caisses…)
 
+La liste complète, les sens des arêtes, les dimensions et les gabarits : doc 22.
+
 - **PNG détourés, dessinés sous l'angle B**, posés debout par le code, comme les pions.
 - **Point d'appui** : le centre de la case qu'ils occupent ; pour un décor de plusieurs cases, le centre de sa case la
   plus en avant (la plus basse à l'écran), qui décide de ce qui passe devant ou derrière.

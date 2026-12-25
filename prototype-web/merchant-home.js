@@ -67,7 +67,7 @@ const merchantHome = (() => {
     const balance = icon("hud/pictos-bas/marchand");
     const row = (attr, image, title, detail) =>
       `<button type="button" class="dorm-row" ${attr}><span class="dorm-row-icon">${image}</span>
-       <span class="dorm-row-text"><b>${esc(title)}</b><small>${esc(detail)}</small></span><span class="dorm-chevron">›</span></button>`;
+       <span class="dorm-row-text"><b>${esc(title)}</b>${detail?`<small>${esc(detail)}</small>`:""}</span><span class="dorm-chevron">›</span></button>`;
     const count = (n, noun, suffix) => n+" "+noun+(n>1?"s":"")+" "+suffix;
     const other = local ? itinerant?.merchant : village?.merchant;
     const switcher = other ? `<section class="merchant-others"><h3>${local?"De passage aujourd’hui":"Autres marchands"}</h3>
@@ -75,7 +75,7 @@ const merchantHome = (() => {
         other.name,local?(other.culture||other.people||"De passage"):"Marchand du village")}</section>` : "";
     sheet.innerHTML = `<header>${balance}<h2>${esc(seller.name)}</h2>
       <em>${esc(local?"Marchand du village":seller.culture||seller.people||"De passage")}</em></header>
-      ${row('data-shop-open="buy"',icon("intendance/weapon")+icon("intendance/shield"),"Acheter",count(visit.offers.length,"article","en vitrine"))}
+      ${row('data-shop-open="buy"',icon("intendance/weapon")+icon("intendance/shield"),"Acheter","")}
       ${row('data-shop-open="sell"',icon("hud/picto-or"),"Vendre",count(game.campaign.company.stock?.length||0,"objet","en réserve"))}
       ${local?row('data-shop-open="goods"',icon("hud/picto-bois")+icon("hud/picto-pierre"),"Bois et pierre","Cours du jour"):""}
       ${visit.special?row('data-merchant-talk',icon("creation/discussions-or"),"Parler","Rien que pour vous, capitaine"):""}

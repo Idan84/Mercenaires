@@ -43,8 +43,8 @@ const bare={...spells[0],icone:null};
 assert.equal(spellIconHtml(bare),`<span class="spell-icon" aria-hidden="true"><img src="assets/${bare.cadre}" alt="" loading="lazy"></span>`,"un sort sans parchemin : le cadre seul");
 assert.equal(spellIconHtml({...bare,cadre:null}),"","ni parchemin ni cadre : pas d'icône");
 
-// Manuel (Idan, 2026-12-24 : « reprendre l'icône, un rappel avec le logo de l'école… y compris au survol ») : la case
-// garde l'icône du sort et porte le logo de son école en coin ; sa carte montre la grande icône et l'école avec son logo.
+// Manuel (Idan, 2026-12-24 : « reprendre l'icône… y compris au survol », puis « on vire le cadre, on vire le picto de
+// l'école sur la miniature ») : la case montre l'icône du sort seule ; sa carte, la grande icône et l'école avec son logo.
 const cardUi=fs.readFileSync(path.join(ROOT,"prototype-web","item-card-ui.js"),"utf8");
 const pictoUi=fs.readFileSync(path.join(ROOT,"prototype-web","picto-ui.js"),"utf8");
 const pick=(src,name)=>src.match(new RegExp("(?:const [A-Z_]+=\\{[^\\n]*\\};\\n)?function "+name+"\\([^)]*\\)\\{[\\s\\S]*?\\n\\}"))[0];
@@ -61,7 +61,16 @@ for(const s of spells){
   assert.ok(exists("prototype-web/assets/"+s.icone.replace(/\.webp$/,"-large.webp")),s.nom+" : grande icône");
   assert.ok(exists("prototype-web/assets/pictos/ecole-"+s.ecole.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()+".webp"),s.ecole+" : logo");
 }
-assert.match(ui,/pictoPath\("school",item\.school\|\|item\.category\)/,"la case d'un manuel : le logo de son école");
-assert.match(ui,/<img class="gear-school" src=/);
+assert.match(ui,/item\?\.itemType==="manual"\?" gear-tile--art gear-tile--manual":/,"la case d'un manuel : sans cadre de tier");
+assert.doesNotMatch(ui,/gear-school/,"ni logo d'école sur la case");
+
+// Le texte d'un manuel : son effet en formule plutôt que « 0 à 0 » (Idan, 2026-12-24).
+const formulaOf=f=>new Function("magicRules",ui.match(/function spellEffectFormula\(row\) \{[\s\S]*?\n\}/)[0]
+  +"\nreturn spellEffectFormula;")(()=>({effectFormula:()=>f}));
+const nb=t=>t.replace(/ /g,"\u00a0");
+assert.equal(formulaOf({dice:"2D6",perPower:0.1})({code:"crush"}),nb("(2D6 × Puissance magique ÷ 10)"));
+assert.equal(formulaOf({dice:"1D6",perPower:0.03})({code:"blood_pact"}),nb("(1D6 × 3 % de la Puissance magique)"));
+assert.equal(formulaOf(null)({code:"purge"}),null);
+assert.match(ui,/spellText\(\{stats:\{\}, skills:\{\}, spells:\[\]\}, row, formula \? \{effet:formula\} : null\)/);
 
 console.log("Icônes des sorts : parchemins, cadres et affichage — OK");

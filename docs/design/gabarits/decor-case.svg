@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2400" viewBox="0 0 1200 2400">
+<text x="600" y="70" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="700" fill="#222" text-anchor="middle">Décor sur une case</text><text x="600" y="120" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="400" fill="#555" text-anchor="middle">toile 1200 × 2400 px ; losange 1200 × 391 px en bas ; point d'appui au centre</text>
+<g stroke="#e0a800" stroke-width="8" fill="#e0a800"><line x1="40" y1="300" x2="180" y2="440"/>
+  <polygon points="200,460 150,440 180,410"/></g><text x="40" y="280" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="400" fill="#b38600" text-anchor="start">lumière</text>
+<polygon points="600,2009 1200,2204.5 600,2400 0,2204.5" fill="#2bb3d9" fill-opacity="0.1" stroke="#1a8fb3" stroke-width="5" opacity="1"/>
+<g fill="none" stroke="#555" stroke-width="4" stroke-dasharray="14 10">
+  <polygon points="600,1207 1200,1402.5 600,1598 0,1402.5"/>
+  <line x1="0" y1="2204.5" x2="0" y2="1402.5"/><line x1="600" y1="2400" x2="600" y2="1598"/>
+  <line x1="1200" y1="2204.5" x2="1200" y2="1402.5"/></g>
+  <line x1="600" y1="2009" x2="600" y2="1207" stroke="#555" stroke-width="3" stroke-dasharray="4 10"/>
+<g fill="none" stroke="#d9822b" stroke-width="5" stroke-dasharray="18 12" opacity=".9">
+  <rect x="153.6" y="982.7" width="772.8" height="1370.4"/>
+  <circle cx="540.0" cy="1004.1" r="82.4"/></g>
+  <text x="173.60576923076923" y="1042.6684615384615" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="400" fill="#d9822b" text-anchor="start">pion de nos mercenaires</text>
+<g stroke="#c2185b" stroke-width="5"><line x1="560" y1="2204.5" x2="640" y2="2204.5"/><line x1="600" y1="2164.5" x2="600" y2="2244.5"/></g>
+<text x="340" y="2136.75" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#1a8fb3" text-anchor="start">N</text><text x="840" y="2136.75" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#1a8fb3" text-anchor="start">E</text><text x="840" y="2292.25" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#1a8fb3" text-anchor="start">S</text><text x="340" y="2292.25" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#1a8fb3" text-anchor="start">O</text>
+<line x1="600" y1="2204.5" x2="600" y2="600.5" stroke="#222" stroke-width="3"/>
+<line x1="620" y1="1962.08" x2="670" y2="1962.08" stroke="#222" stroke-width="4"/><text x="685" y="1974.08" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="400" fill="#222" text-anchor="start">≈ 240 px : socle du pion de derrière</text><line x1="620" y1="1402.5" x2="670" y2="1402.5" stroke="#222" stroke-width="4"/><text x="685" y="1414.5" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="400" fill="#222" text-anchor="start">1 case de haut (802 px)</text><line x1="620" y1="600.5" x2="670" y2="600.5" stroke="#222" stroke-width="4"/><text x="685" y="612.5" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="400" fill="#222" text-anchor="start">2 cases de haut</text>
+<text x="650" y="2216.5" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="400" fill="#c2185b" text-anchor="start">point d'appui (600 ; 2204,5)</text>
+</svg>

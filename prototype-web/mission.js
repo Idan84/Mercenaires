@@ -5584,6 +5584,33 @@ function renderMissionPortrait(unit,variant){
   return `<span class="enemy-rank-portrait" data-enemy-rank="${rank}">${portrait}<img class="enemy-rank-ring" src="/assets/enemy-ranks/${rank}.webp" alt="" aria-hidden="true" decoding="async"></span>`;
 }
 
+// Vue ISO (doc 21) : le pion debout, face à la caméra. Nos mercenaires portent le pion V2 de Chatty, d'après leur
+// réputation (Idan, 2026-12-25 : « Bronze / Argent / Or pour la réputation. Les ornements 1 à 5 pour le nombre
+// d'étoiles de réputation (1, pas d'ornement) ») ; les ennemis l'écu V4, avec l'ornement de leur rang (I à IV). L'avatar plein pied, la vie dans la fente du pied, le nom au survol, l'ombre au
+// sol. Le pion pose le bord avant de son pied sous le centre de sa case (mission-iso.js).
+function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
+  const enemy=unit.team==="enemy"&&!unit.summon,kind=enemy?"ecu":"v2";
+  const a=MISSION_ISO.anchor(center.x,center.y,kind),sz=MISSION_ISO.size(taille),sh=MISSION_ISO.shadows(kind,taille);
+  const pose=MISSION_ISO.POSE[kind],px=v=>Math.round(v*100)/100+"px";
+  const tier=enemy&&unit.character.archetype?Math.max(1,Math.min(5,Number(missionRules().archetype(unit.character.archetype)?.tier)||1)):1;
+  const img=(src,cls)=>`<img class="${cls}" src="/assets/pions/${src}" alt="" aria-hidden="true" decoding="async">`;
+  // La réputation : le métal donne la finition, les étoiles l'ornement (posé derrière le cadre, comme dans rendu.js).
+  const rep=!enemy&&!unit.summon&&typeof starRules==="function"?starRules().personal(unit.character.reputation):null;
+  const fin={bronze:"bronze",silver:"argent",gold:"or"}[rep?.metalKey]||"bronze";
+  const etoiles=Math.max(1,Math.min(5,Number(rep?.stars)||1));
+  const v2=(etoiles>1?img(`niveau-${etoiles}-${fin}.webp`,"iso-art"):"")+img(`cadre-${fin}.webp`,"iso-art");
+  const face=`<span class="iso-face">${renderAvatar(unit.character,{variant:"detail",kind:"full"})}</span>`;
+  return `<div class="${classes.join(" ")} iso-token"${missionDomainAttr(unit)} data-unit-id="${esc(String(unit.id))}" data-hex-q="${unit.q}" data-hex-r="${unit.r}" style="left:${px(a.x)};top:${px(a.y)}">
+      <i class="iso-ombre" aria-hidden="true" style="width:${px(sh.cast.d)};height:${px(sh.cast.d)};left:${px(sh.cast.x-sh.cast.d/2)};top:${px(sh.cast.y-sh.cast.d/2)}"></i>
+      <i class="iso-contact" aria-hidden="true" style="width:${px(sh.contact.w)};height:${px(sh.contact.h)};left:${px(-sh.contact.w/2)};top:${px(-sh.contact.h/2)}"></i>
+      <div class="iso-pion iso-${kind}" style="width:${px(sz.width)};height:${px(sz.height)};left:${px(-pose.ax*sz.width)};top:${px(-pose.ay*sz.height)};transform-origin:${pose.ax*100}% ${pose.ay*100}%">
+        ${enemy?img("ecu.webp","iso-art")+face+(tier>1?img(`ecu-rang-${tier}.webp`,"iso-art"):""):v2+face}
+        ${unit.alive?`<span class="iso-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
+        <strong>${esc(unit.character.name.split(" ")[0])}</strong>
+      </div>
+    </div>`;
+}
+
 function renderMissionRoster(units){
   return units.filter(u=>!u.vanished&&missionShownToPlayer(u)).map(u=>{
     const pct=Math.max(0,Math.min(100,Math.round(u.hp/u.pvMax*100)));
@@ -5729,7 +5756,26 @@ const MISSION_ZOOM={min:0.3,max:2.4,fitMax:1.3,step:1.2};
 // Les flèches du clavier : le sens où glisse la carte, et sa vitesse (pixels de la carte par seconde).
 const MISSION_KEY_PAN={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
 const MISSION_KEY_SPEED=900;
-const missionView={mission:null,scale:1,x:0,y:0,fitted:true,activeId:null,drag:null,dragged:false};
+const missionView={mission:null,scale:1,x:0,y:0,fitted:true,activeId:null,drag:null,dragged:false,iso:false};
+// Deux vues du combat (Idan, 2026-12-25 : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ? ») :
+// la vue tactique, de dessus, et la vue ISO (doc 21 ; projection dans mission-iso.js). Le choix reste dans le navigateur.
+const MISSION_VIEW_KEY="bw-mission-vue";
+try{ missionView.iso=typeof localStorage!=="undefined"&&localStorage.getItem(MISSION_VIEW_KEY)==="iso"; }catch(e){}
+function missionIsoOn(){ return Boolean(missionView.iso&&typeof MISSION_ISO!=="undefined"); }
+// La taille de ce que voit la caméra : la carte à plat, ou la boîte de la carte projetée en vue ISO.
+function missionViewSize(){
+  const size=missionMapSize();
+  if(!missionIsoOn()) return size;
+  const b=MISSION_ISO.box(size.width,size.height);
+  return {width:b.width,height:b.height};
+}
+// Un point de la carte à plat (missionHexPixel) là où la caméra le voit.
+function missionViewPoint(p){
+  if(!missionIsoOn()) return p;
+  const size=missionMapSize();
+  return MISSION_ISO.viewPoint(p.x,p.y,size.width,size.height);
+}
+function missionZoomMax(){ return missionIsoOn()?MISSION_ISO.CAMERA.zoomMax:MISSION_ZOOM.max; }
 
 function missionMapSize(){
   return {width:Math.ceil(88+2*MISSION_MAP.size*MISSION_MAP.cols),
@@ -5740,27 +5786,49 @@ function missionStageSize(){
   return {w:Number(stage?.clientWidth)||0,h:Number(stage?.clientHeight)||0};
 }
 function missionFitScale(){
-  const {width,height}=missionMapSize(),{w,h}=missionStageSize();
+  const {width,height}=missionViewSize(),{w,h}=missionStageSize();
   return Math.min(MISSION_ZOOM.fitMax,w>0?(w-16)/width:1,h>0?(h-16)/height:1);
 }
 function fitMissionView(){
-  const {width,height}=missionMapSize(),{w,h}=missionStageSize(),scale=missionFitScale();
+  const {width,height}=missionViewSize(),{w,h}=missionStageSize(),scale=missionFitScale();
   Object.assign(missionView,{scale,x:w>0?(w-width*scale)/2:0,y:h>0?(h-height*scale)/2:0,fitted:true,anim:null});
 }
 // La carte ne sort jamais entièrement de l'écran : il en reste toujours une bande visible.
 function clampMissionView(){
-  const {width,height}=missionMapSize(),{w,h}=missionStageSize(),s=missionView.scale,keep=140;
+  const {width,height}=missionViewSize(),{w,h}=missionStageSize(),s=missionView.scale,keep=140;
   if(!(w>0&&h>0)) return;
   missionView.x=Math.min(w-keep,Math.max(keep-width*s,missionView.x));
   missionView.y=Math.min(h-keep,Math.max(keep-height*s,missionView.y));
 }
 function applyMissionView(){
-  $("mission-map").style.transform=`translate(${Math.round(missionView.x)}px,${Math.round(missionView.y)}px) scale(${missionView.scale})`;
+  const map=$("mission-map"),iso=missionIsoOn(),size=missionMapSize();
+  map.classList.toggle("iso",iso);
+  map.style.transform=`translate(${Math.round(missionView.x)}px,${Math.round(missionView.y)}px) scale(${missionView.scale})`
+    +(iso?" "+MISSION_ISO.transform(size.width,size.height):"");
+}
+// Passer de la vue tactique à la vue ISO et retour : la caméra revient sur celui qui joue, à son zoom de tour.
+function toggleMissionView(){
+  missionView.iso=!missionView.iso;
+  try{ localStorage.setItem(MISSION_VIEW_KEY,missionView.iso?"iso":"tactique"); }catch(e){}
+  updateMissionViewButton();
+  if(!game.mission) return;
+  hideMissionHover();
+  missionView.fitted=true;
+  missionView.anim=null;
+  renderMission();
+  const unit=missionActiveUnit()||game.mission.pacedUnit;
+  if(unit&&!unit.offMap) startMissionCamera(unit);
+}
+function updateMissionViewButton(){
+  const btn=typeof document!=="undefined"?document.getElementById("mission-view-btn"):null;
+  if(!btn) return;
+  btn.setAttribute("aria-pressed",String(missionIsoOn()));
+  btn.setAttribute("aria-label",missionIsoOn()?"Revenir à la vue tactique (V)":"Passer en vue ISO (V)");
 }
 function zoomMissionView(factor,cx=null,cy=null){
   missionView.anim=null;
   const {w,h}=missionStageSize(),s0=missionView.scale;
-  const s=Math.min(MISSION_ZOOM.max,Math.max(MISSION_ZOOM.min,s0*factor));
+  const s=Math.min(missionZoomMax(),Math.max(MISSION_ZOOM.min,s0*factor));
   if(cx===null){ cx=w/2; cy=h/2; }
   missionView.x=cx-(cx-missionView.x)*s/s0;
   missionView.y=cy-(cy-missionView.y)*s/s0;
@@ -5772,7 +5840,7 @@ function zoomMissionView(factor,cx=null,cy=null){
 function centerMissionView(unit,onlyIfHidden=false){
   const {w,h}=missionStageSize();
   if(!unit||unit.offMap||!(w>0&&h>0)) return;
-  const p=missionHexPixel(unit.q,unit.r),s=missionView.scale,x=missionView.x+p.x*s,y=missionView.y+p.y*s,pad=90;
+  const p=missionViewPoint(missionHexPixel(unit.q,unit.r)),s=missionView.scale,x=missionView.x+p.x*s,y=missionView.y+p.y*s,pad=90;
   if(onlyIfHidden&&x>pad&&x<w-pad&&y>pad&&y<h-pad) return;
   missionView.x=w/2-p.x*s;
   missionView.y=h/2-p.y*s;
@@ -5791,12 +5859,14 @@ function centerMissionView(unit,onlyIfHidden=false){
 // demande moins de mouvement (la vue va directement à sa place). Le joueur qui zoome ou fait glisser la carte l'interrompt.
 const MISSION_CAMERA={zoom:2,duration:700,fastDuration:320};
 // Le zoom de la caméra : deux fois la carte entière (fitted : le joueur n'a pas choisi), ou celui du joueur (own).
+// En vue ISO, la caméra se met plus près des combattants (environ 5 cases dans la largeur), sauf zoom choisi.
 function missionCameraScale(fitted,own){
+  if(missionIsoOn()) return fitted?Math.min(missionZoomMax(),Math.max(missionFitScale(),MISSION_ISO.cameraScale(missionStageSize().w))):own;
   return fitted?Math.min(MISSION_ZOOM.max,missionFitScale()*MISSION_CAMERA.zoom):own;
 }
 // La vue à cette échelle, le point p au centre ; bounded : sans vide au-delà des bords de la carte.
 function missionViewOn(p,scale,bounded){
-  const {width,height}=missionMapSize(),{w,h}=missionStageSize();
+  const {width,height}=missionViewSize(),{w,h}=missionStageSize();
   const axis=(stage,size,want)=>!bounded?want:size<=stage?(stage-size)/2:Math.min(0,Math.max(stage-size,want));
   return {scale,x:axis(w,width*scale,w/2-p.x*scale),y:axis(h,height*scale,h/2-p.y*scale)};
 }
@@ -5806,7 +5876,7 @@ function missionReducedMotion(){
 function startMissionCamera(unit,from=unit){
   const {w,h}=missionStageSize();
   if(!unit||unit.offMap||!from||!(w>0&&h>0)) return;
-  const p=missionHexPixel(from.q,from.r),fitted=missionView.fitted,own=missionView.scale;
+  const p=missionViewPoint(missionHexPixel(from.q,from.r)),fitted=missionView.fitted,own=missionView.scale;
   // La vue d'arrivée, recalculée à chaque image : au premier tour, l'écran de combat prend encore sa taille.
   const target=()=>({...missionViewOn(p,missionCameraScale(fitted,own),true),fitted:false});
   if(missionReducedMotion()){ Object.assign(missionView,target(),{anim:null}); applyMissionView(); return; }
@@ -5933,6 +6003,7 @@ function renderMission(){
     if(unit.summon) classes.push("summoned");
     if(unit.character.undead) classes.push("undead");
     if(targets.has(missionKey(unit.q,unit.r))&&m.mode!=="move") classes.push(missionSpellMode()?"spell-aim":"target");
+    if(missionIsoOn()) return renderMissionIsoToken(unit,classes,p,pct,large?m.engine.sizeOf(unit):"normale");
     return `<div class="${classes.join(" ")}"${missionDomainAttr(unit)} data-unit-id="${esc(String(unit.id))}" data-hex-q="${unit.q}" data-hex-r="${unit.r}" style="left:${p.x-half}px;top:${p.y-half}px">
       <span class="token-ring">${renderMissionPortrait(unit,"battle")}</span>
       ${unit.alive?`<span class="token-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
@@ -6132,19 +6203,34 @@ function playMissionFx(){
         {opacity:.5,filter:"grayscale(1)",...(tr.moves.length?{}:{transform:"scale(.8)"})}],{duration:at+450});
     }
   }
+  const iso=missionIsoOn();
   for(const p of pops){
     const xy=missionHexPixel(p.q,p.r),pop=document.createElement("div");
     pop.className="mission-pop"+(p.delta<0?" dmg":p.delta>0?" heal":"")+(p.cls?" "+p.cls:"");
     pop.innerHTML=(p.delta?`<b>${p.delta>0?"+":"−"}${Math.abs(p.delta)}</b>`:"")+(p.text?`<small>${esc(p.text)}</small>`:"");
-    pop.style.left=xy.x+"px";
-    pop.style.top=(xy.y-30)+"px";
-    map.appendChild(pop);
+    // En vue ISO, un support debout au pied du pion ; le chiffre part du haut du pion.
+    let holder=null;
+    if(iso){
+      const a=MISSION_ISO.anchor(xy.x,xy.y,"v2");
+      holder=document.createElement("div");
+      holder.className="mission-pop-iso";
+      holder.style.left=a.x+"px";
+      holder.style.top=a.y+"px";
+      pop.style.left="0px";
+      pop.style.top=-(MISSION_ISO.size().height+6)+"px";
+      holder.appendChild(pop);
+      map.appendChild(holder);
+    }else{
+      pop.style.left=xy.x+"px";
+      pop.style.top=(xy.y-30)+"px";
+      map.appendChild(pop);
+    }
     pop.animate([
       {opacity:0,transform:"translate(-50%,8px) scale(.6)"},
       {opacity:1,transform:"translate(-50%,-4px) scale(1.15)",offset:.14},
       {opacity:1,transform:"translate(-50%,-18px) scale(1)",offset:.7},
       {opacity:0,transform:"translate(-50%,-30px) scale(1)"}
-    ],{duration:1300,delay:p.at*k,fill:"both",easing:"ease-out"}).finished.then(()=>pop.remove(),()=>{});
+    ],{duration:1300,delay:p.at*k,fill:"both",easing:"ease-out"}).finished.then(()=>(holder||pop).remove(),()=>{});
   }
 }
 
@@ -6348,10 +6434,11 @@ function showMissionHover(q,r){
   card.classList.toggle("hidden",!html);
   if(!html) return;
   card.innerHTML=html;
-  const p=missionHexPixel(q,r),s=missionView.scale,{w,h}=missionStageSize();
-  const cw=card.offsetWidth,ch=card.offsetHeight,cx=missionView.x+p.x*s,cy=missionView.y+p.y*s;
-  let x=cx+30*s+12;
-  if(x+cw>w-8) x=cx-30*s-12-cw;
+  const p=missionViewPoint(missionHexPixel(q,r)),s=missionView.scale,{w,h}=missionStageSize();
+  const iso=missionIsoOn(),half=iso?MISSION_ISO.size().width/2:30,lift=iso?MISSION_ISO.size().height/2:0;
+  const cw=card.offsetWidth,ch=card.offsetHeight,cx=missionView.x+p.x*s,cy=missionView.y+(p.y-lift)*s;
+  let x=cx+half*s+12;
+  if(x+cw>w-8) x=cx-half*s-12-cw;
   card.style.left=Math.max(8,x)+"px";
   card.style.top=Math.min(Math.max(8,cy-ch/2),Math.max(8,h-ch-8))+"px";
 }
@@ -6492,7 +6579,8 @@ function moveMissionTokenDrag(event){
   if(!drag.moved){ drag.moved=true; hideMissionHover(); drag.token.classList.add("is-dragged"); game.mission.deploySelected=drag.unit; }
   // Tout proportionnel : l'écart en pixels d'écran, ramené aux pixels de la carte (zoom de l'écran et de la vue).
   const z=$("mission-map").parentElement.currentCSSZoom||1,s=missionView.scale||1;
-  drag.token.style.translate=`${dx/z/s}px ${dy/z/s}px`;
+  const g=missionIsoOn()?MISSION_ISO.unproject(dx/z/s,dy/z/s):{x:dx/z/s,y:dy/z/s};
+  drag.token.style.translate=`${g.x}px ${g.y}px`;
   const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest?.(".hex-cell[data-hex-q]");
   for(const el of document.querySelectorAll(".hex-cell.deploy-drop")) el.classList.remove("deploy-drop");
   if(cell&&missionDeployCells(drag.unit).has(missionKey(Number(cell.dataset.hexQ),Number(cell.dataset.hexR)))) cell.classList.add("deploy-drop");
@@ -6607,6 +6695,7 @@ function initializeMissionMapView(){
       if(starting) window.requestAnimationFrame(glide);
     }else if(event.key==="+"||event.key==="="){ event.preventDefault(); zoomMissionView(MISSION_ZOOM.step); }
     else if(event.key==="-"){ event.preventDefault(); zoomMissionView(1/MISSION_ZOOM.step); }
+    else if(event.key==="v"||event.key==="V"){ event.preventDefault(); toggleMissionView(); }
   });
   window.addEventListener("keyup",event=>held.delete(event.key));
   window.addEventListener("blur",()=>held.clear());
@@ -6614,6 +6703,8 @@ function initializeMissionMapView(){
   $("mission-zoom-in-btn").addEventListener("click",()=>zoomMissionView(MISSION_ZOOM.step));
   $("mission-zoom-out-btn").addEventListener("click",()=>zoomMissionView(1/MISSION_ZOOM.step));
   $("mission-zoom-fit-btn").addEventListener("click",()=>{ fitMissionView(); applyMissionView(); });
+  $("mission-view-btn")?.addEventListener("click",toggleMissionView);
+  updateMissionViewButton();
   for(const toggle of document.querySelectorAll("[data-mission-drawer]")){
     toggle.addEventListener("click",()=>{
       const name=toggle.dataset.missionDrawer;

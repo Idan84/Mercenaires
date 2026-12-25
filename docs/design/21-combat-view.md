@@ -1,0 +1,159 @@
+# Vue du combat : isométrique, fiche technique des images
+
+> État : **maquette validée par Idan (2026-12-25 : « Cette dernière vue me semble parfaite »)**, pas encore dans le jeu.
+> La maquette interactive est une page privée d'Idan (Claude, « Plateau isométrique ») ; ses chiffres sont repris ici.
+> Rien ne change dans les règles ni dans la logique du combat : la grille reste carrée (doc 04), seule la caméra bouge.
+
+## 1 — La décision
+
+- Idan, 2026-12-25 : « je voudrais passer à autre chose que le top view ». Après plusieurs essais (plateau incliné,
+  léger biais, isométrique classique), il retient l'**angle B** : une vue isométrique plus basse que l'habituelle.
+- **Plus de socle** sous les pions (« virons le rond ou l'hexagone en dessous ») : une ombre douce au sol suffit.
+- **Les pions suivent la diagonale de leur case** et sont centrés dedans (Idan : « que le pion en bois et l'image suive
+  la diagonale de la case et soit bien centrée dedans »).
+- **Le pion en bois** sera un vrai PNG (Idan : « Pour la partie pion en bois, on fera un vrai PNG ») ; l'avatar y est
+  collé par le code.
+- On peut **zoomer** (molette, pincement) et **se déplacer** (glisser) ; on ne tourne pas autour du plateau.
+
+## 2 — La caméra
+
+| Réglage | Valeur |
+| --- | --- |
+| Rotation du plateau | 45° (les cases deviennent des losanges) |
+| Hauteur de la caméra | 19° au-dessus du sol (plateau incliné de 71°) |
+| Projection | Orthographique : pas de point de fuite, une case du fond est aussi grande qu'une case de devant |
+| Lumière | Venant d'en haut à gauche de l'écran, pour toutes les images |
+| Sur Unreal | Caméra orthographique, tangage −19°, lacet 45° |
+
+## 3 — La case à l'écran
+
+Une case carrée de 60 unités devient un losange **environ 3 fois plus large que haut** (et non 2 fois, comme dans la vue
+isométrique habituelle, vue à 30°) :
+
+- largeur du losange = 60 × √2 ≈ 84,9 unités ;
+- hauteur du losange = largeur × cos 71° ≈ 0,326 × largeur ≈ 27,6 unités ;
+- au cadrage de départ (zoom 1,9 sur un écran de 1920 × 1080) : **environ 161 × 52 px** par case.
+
+Tout ce qui se dessine directement en perspective respecte ce rapport de 3 pour 1.
+
+## 4 — Les familles d'images
+
+### Avatars des combattants
+
+**Rien ne change** : les avatars restent des images plates en 9:16 (768 × 1376, ceux de `media/avatars/`). Le code les
+colle sur la face du pion, qui regarde la caméra ; à 19°, la déformation est invisible.
+
+### Le pion en bois (un seul PNG)
+
+> **Ennemis : socle par défaut** (Chatty, validé par Idan, 2026-12-25) : l'écu en acier martelé V4, dans
+> `assets-src/Pions/ennemis/defaut/` (voir son README), s'applique à tout ennemi sans socle spécifique ; une variante
+> de créature ou de famille pourra le remplacer en priorité. Le pied rond fait partie du visuel. Les cinq rangs
+> d'ornement et les zéro à quatre récepteurs d'état sont indépendants. Sa taille et sa pose : « L'écu des ennemis sur le
+> plateau », plus bas. Cette maquette reste à brancher au plateau.
+
+> **Nos mercenaires : pions V2** (Chatty, visuels validés par Idan, 2026-12-25), dans `assets-src/Pions/mercenaires/`
+> (voir son README) : un cadre de métal, un ornement par niveau (II à V), de zéro à quatre médaillons et trois
+> finitions (bronze, argent, or), assemblés par le code avec l'avatar. Leur taille et leur pose sur la case sont plus
+> bas (« Le pion de nos mercenaires sur le plateau »). Ce qui suit reste la base de la maquette.
+
+- **Dessiné sous l'angle B** : on voit la face, et une fine bande du dessus du bois (à 19°, le dessus paraît environ
+  3 fois moins épais qu'il ne l'est vraiment).
+- **Une fenêtre transparente au format 9:16** dans la face : le code y place l'avatar, en entier.
+- **Proportions de la maquette** : face de 44 de large pour 78 de haut (presque du 9:16), bois de 10 d'épaisseur, marge
+  de bois de 5 autour de l'image ; au départ, la face fait environ 84 × 148 px à l'écran.
+- **Point d'appui** : le milieu du bas de la face se pose au centre de la case ; le bas de la face suit la diagonale
+  horizontale du losange.
+- **Sans couleur de camp** : le filet bleu (mercenaires), doré (capitaine) ou rouge (ennemis) est ajouté par le code ;
+  un seul PNG sert à tous.
+- **Sans ombre au sol** : le code la pose sous le pion.
+
+### Le pion de nos mercenaires sur le plateau (Idan, 2026-12-25)
+
+Pour **le pion de nos mercenaires uniquement** (les pions V2) ; l'écu des ennemis a sa propre section, juste après
+(Idan : « c'est le pion uniquement de nos mercenaires »).
+
+- **Taille** : 120 px de large au départ (zoom 1,9 sur un écran de 1920 × 1080), ornements compris (Idan : « 120,
+  c'est très bien »). Deux pions sur des cases voisines en diagonale (80,6 px entre leurs centres) se chevauchent un
+  peu ; le code les range par profondeur.
+- **Pose sur la case**, à la place du point d'appui ci-dessus (Idan : « le socle est trop en arrière de la case, on a
+  l'impression qu'il flotte » ; « Il faut le décaler un peu vers la gauche ») :
+  - le bord avant du socle descend sous le centre de la case de **0,38 hauteur de losange** (environ 20 px au départ) ;
+  - le pion glisse vers la gauche de **0,05 largeur de losange** (environ 8 px au départ).
+- **Ombre** : posée par le code, sous tous les pions : un trait sombre juste sous le bord avant du socle (le contact)
+  et une ombre portée vers le bas à droite, la lumière venant d'en haut à gauche. Pas d'ombre décalée sous le dessin :
+  elle fait flotter le pion.
+
+### L'écu des ennemis sur le plateau (Idan, 2026-12-25)
+
+- **Taille** : 120 px de large au départ, toute la toile de l'écu (650 px) comprise, comme nos mercenaires (Idan :
+  « Ecu à 120px »).
+- **Pose sur la case** : le bord avant du pied rond descend sous le centre de la case de **0,22 hauteur de losange**
+  (environ 12 px au départ) : le pied est alors centré sur la case (Idan : « On garde 0,22 »). Le décalage vers la
+  gauche (0,05 largeur de losange) et l'ombre sont ceux de nos mercenaires.
+- **Rang** : l'ornement de l'écu montre le rang ; la plaque en chiffres romains disparaît. Le rang V servira pour de
+  futurs ennemis (Idan : « On fera certainement des ennemis rang 5 par la suite »).
+- **Vie** : la jauge se place dans la fente du pied.
+
+### Décors en volume (arbres, rochers, murs, maisons, caisses…)
+
+La liste complète, les sens des arêtes, les dimensions et les gabarits : doc 22.
+
+- **PNG détourés, dessinés sous l'angle B**, posés debout par le code, comme les pions.
+- **Point d'appui** : le centre de la case qu'ils occupent ; pour un décor de plusieurs cases, le centre de sa case la
+  plus en avant (la plus basse à l'écran), qui décide de ce qui passe devant ou derrière.
+- **Largeur** : celle des losanges qu'ils couvrent ; ils débordent librement vers le haut.
+- **Murs et palissades entre deux cases** : les lignes de la grille sont en diagonale à l'écran, donc deux versions,
+  une pour chaque sens de ligne (« / » et « \ »).
+- **Ombre** : dessinée dans l'image en semi-transparence, vers le bas à droite (lumière d'en haut à gauche), ou laissée
+  au code ; à décider sur les premiers essais.
+
+### Le sol
+
+- **Textures vues de dessus**, carrées, **raccordables** sur leurs quatre bords, sans relief ni lumière marquée : herbe,
+  boue, eau peu profonde, eau profonde, plancher, blé, éboulis… Le code les met en perspective.
+- 1024 × 1024 px suffisent pour une texture qui couvre plusieurs cases.
+
+### Les pictos
+
+- **Au sol** (case ciblée, zone d'un sort, marque de terrain) : dessinés **vus de dessus**, carrés, sur fond
+  transparent ; le code les déforme pour suivre la perspective, comme les dessins actuels des décors.
+- **À lire** (rang I à IV, barre de vie, états, nom) : plats, **face à la caméra**, jamais déformés, sur le pion ou
+  au-dessus de lui. Les quatre rangs existants (`assets/enemy-ranks/`) servent tels quels.
+
+## 5 — Dans le jeu : deux vues (Idan, 2026-12-25)
+
+Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ? ».
+
+- **La vue tactique** (de dessus) reste telle quelle. **La vue ISO** s'y ajoute : bouton « ISO » sous le zoom de la
+  carte, ou la touche V ; le choix reste dans le navigateur.
+- **La caméra ISO est plus près** des combattants (Idan : « Je veux qu'on soit bien plus près des combattants. On est
+  toujours trop loin. C'est un jeu d'escarmouche, pas un wargame lointain. ») : au début de chaque tour, environ
+  **5 cases** dans la largeur de la zone de combat. La molette et les boutons zooment jusqu'à × 5 ; « carte entière »
+  recule.
+- **La taille des pions ne change pas par rapport à la case** : 0,745 largeur de losange (les 120 px du zoom 1,9). La
+  caméra plus proche les agrandit à l'écran : environ 190 px de large sur un écran de 1920 × 1080.
+- **Ce qui marche** : le plateau incliné, les pions V2 de nos mercenaires et l'écu des ennemis (rang de leur archétype),
+  l'avatar plein pied, la vie dans la fente du pied, les ombres, le survol, le clic, les déplacements, les chiffres de
+  dégâts, le glisser du déploiement.
+- **Le pion V2 suit la réputation** (Idan : « Bronze / Argent / Or pour la réputation. Les ornements 1 à 5 pour le
+  nombre d'étoiles de réputation (1, pas d'ornement) ») : le métal de la réputation donne la finition, ses étoiles
+  l'ornement (à une étoile, pas d'ornement).
+- **Reste à faire** : les pictos d'état dans les médaillons et les récepteurs ; les sols et les décors en images, avec
+  le fondu des bords ; les montures ; la transparence d'un décor ou d'un pion qui en cache un autre ; les murs et les
+  arêtes en volume. Les grandes créatures ont un pion agrandi (× 2 pour la taille grande, × 3 pour l'énorme), à revoir
+  sur les premiers essais.
+- **Technique** : la projection est dans `prototype-web/mission-iso.js` ; les images des pions sortent des masters de
+  Chatty par `scripts/build-pions.js` (`prototype-web/assets/pions/`).
+
+## 6 — Formats
+
+- **Masters** : PNG transparents (fond détouré), dans `assets-src/` ; le jeu les convertit en WebP.
+- **Noms de fichiers** sans accents ni espaces (Hostinger).
+- Les pions des mercenaires sont dans `assets-src/Pions/mercenaires/` ; le dossier des décors reste à fixer (doc 22).
+
+## 7 — Limites
+
+- **La caméra est figée** : ces images ne valent que pour l'angle B. Changer d'angle oblige à les redessiner.
+- **À 19°, ce qui est devant cache ce qui est derrière** : un pion ou un décor haut pourra devenir transparent quand il
+  en cache un autre (à régler dans le jeu).
+- La logique du combat ne lit aucune de ces images : elles ne servent qu'à l'affichage.

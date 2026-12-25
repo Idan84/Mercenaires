@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blood &amp; Wages · Écu ennemi</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#171519;color:#fce5bc;font:16px system-ui}main{max-width:860px;margin:6vh auto;padding:24px}small{letter-spacing:.21em;color:#cca76f}h1{font:42px Georgia;margin:14px 0 32px}.layout{display:flex;align-items:center;gap:7%;flex-wrap:wrap}canvas{width:min(310px,80vw);height:auto;max-height:62vh;object-fit:contain}section{flex:1;min-width:260px}p{margin-top:24px;color:#c6b7a4}button,a{font:inherit;border:1px solid #6b5438;background:#2c2420;display:inline-block;padding:10px 14px;color:#ffeacc;border-radius:4px;cursor:pointer;margin:0 6px 6px 0;text-decoration:none}button[aria-pressed=true],a{background:#e2bf8b;color:#1b1510}a{margin-top:28px}</style>
+<main><small>BLOOD &amp; WAGES</small><h1>Écu ennemi par défaut</h1><div class="layout"><canvas width="650" height="1100"></canvas><section><p>Rang</p><div></div><p>Récepteurs hexagonaux</p><div></div><p>Avatar 9:16</p><input type="file" id="custom" accept="image/*" style="max-width:245px"><p><button id="empty">Masquer</button> <button id="reset">Rétablir</button></p><a download="pion.png">Exporter le pion en PNG</a></section></div></main><script src="rendu.js"></script>
+<script>
+const sources = {cadre: 'ecu-acier.png', avatar: 'demo.png', hex: 'acier-noir-hex.png'};
+for (let i = 2; i <= 5; i++) sources['rang-' + i] = 'rang-' + i + '.png';
+const images = {}, canvas = document.querySelector('canvas'), link = document.querySelector('a');
+const groupes = document.querySelectorAll('section div');
+const choix = [4, 4];
+function afficher() {
+  groupes.forEach((g, i) => [...g.children].forEach((b, j) => b.setAttribute('aria-pressed', choix[i] === j)));
+  dessinerEcu(canvas, images, choix[0] + 1, choix[1]);
+}
+async function init() {
+  await Promise.all(Object.entries(sources).map(async ([cle, chemin]) => {
+    const image = new Image();
+    image.src = chemin;
+    await image.decode();
+    images[cle] = image;
+  }));
+  const base = images.avatar;
+  const fichier = document.getElementById('custom');
+  document.getElementById('empty').onclick = () => { images.avatar = null; fichier.value = ''; afficher(); };
+  document.getElementById('reset').onclick = () => { images.avatar = base; fichier.value = ''; afficher(); };
+  fichier.onchange = async () => {
+    if (!fichier.files[0]) return;
+    const a = new Image();
+    a.src = URL.createObjectURL(fichier.files[0]);
+    try {
+      await a.decode();
+      images.avatar = a;
+      afficher();
+    } catch { alert("Impossible de lire cet avatar."); }
+    finally { URL.revokeObjectURL(a.src); }
+  };
+  groupes.forEach((g, i) => {
+    const valeurs = i === 0 ? ['I','II','III','IV','V'] : [0,1,2,3,4];
+    valeurs.forEach((v, j) => {
+      const bouton = document.createElement('button');
+      bouton.textContent = v;
+      bouton.onclick = () => { choix[i] = j; afficher(); };
+      g.append(bouton);
+    });
+  });
+  link.onclick = () => {
+    link.download = 'ecu-' + (choix[0]+1) + '-' + choix[1] + '.png';
+    link.href = canvas.toDataURL('image/png');
+  };
+  afficher();
+}
+init().catch(() => alert("Vérifiez les fichiers et le serveur local indiqué dans le README."));
+</script></html>

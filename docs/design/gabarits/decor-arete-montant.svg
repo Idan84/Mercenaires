@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2400" viewBox="0 0 1200 2400">
+<text x="600" y="70" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="700" fill="#222" text-anchor="middle">Arête « / » (montante)</text><text x="600" y="120" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="400" fill="#555" text-anchor="middle">le côté sud de la case : toutes les arêtes nord et sud</text>
+<g stroke="#e0a800" stroke-width="8" fill="#e0a800"><line x1="40" y1="300" x2="180" y2="440"/>
+  <polygon points="200,460 150,440 180,410"/></g><text x="40" y="280" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="400" fill="#b38600" text-anchor="start">lumière</text>
+<polygon points="600,2009 1200,2204.5 600,2400 0,2204.5" fill="#2bb3d9" fill-opacity="0.05500000000000001" stroke="#1a8fb3" stroke-width="5" opacity="0.55"/>
+<g fill="none" stroke="#d9822b" stroke-width="5" stroke-dasharray="18 12" opacity=".45">
+  <rect x="153.6" y="982.7" width="772.8" height="1370.4"/>
+  <circle cx="540.0" cy="1004.1" r="82.4"/></g>
+  <text x="173.60576923076923" y="1042.6684615384615" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="400" fill="#d9822b" text-anchor="start">pion de nos mercenaires</text>
+<g stroke="#c2185b" stroke-width="5"><line x1="560" y1="2204.5" x2="640" y2="2204.5"/><line x1="600" y1="2164.5" x2="600" y2="2244.5"/></g>
+<text x="340" y="2136.75" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#1a8fb3" text-anchor="start">N</text><text x="840" y="2136.75" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#1a8fb3" text-anchor="start">E</text><text x="840" y="2292.25" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#1a8fb3" text-anchor="start">S</text><text x="340" y="2292.25" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#1a8fb3" text-anchor="start">O</text>
+<polygon points="600,2400 1200,2204.5 1200,1404.5 600,1600" fill="#c2185b" fill-opacity="0.06" stroke="#c2185b"
+    stroke-width="4" stroke-dasharray="14 10"/>
+<polygon points="600,2400 1200,2204.5 1200,1804.5 600,2000" fill="#c2185b" fill-opacity="0.16" stroke="#c2185b"
+    stroke-width="4" stroke-dasharray="0"/>
+<line x1="600" y1="2400" x2="1200" y2="2204.5" stroke="#c2185b" stroke-width="12"/>
+<circle cx="600" cy="2400" r="26" fill="#fff" stroke="#c2185b" stroke-width="8"/>
+<circle cx="1200" cy="2204.5" r="26" fill="#fff" stroke="#c2185b" stroke-width="8"/>
+<text x="900" y="1872.25" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="400" fill="#c2185b" text-anchor="middle">muret ≈ 400 px</text>
+<text x="900" y="1472.25" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="400" fill="#c2185b" text-anchor="middle">palissade ≈ 800 px</text>
+<text x="600" y="190" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="400" fill="#c2185b" text-anchor="middle">face vue : tournée vers le bas à droite, à l'ombre</text>
+<text x="600" y="235" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="400" fill="#c2185b" text-anchor="middle">○ poteau ou pilier : posé par le code aux bouts et aux coins</text>
+</svg>

@@ -14,9 +14,13 @@
 //   phrase, « À l'entraînement », son amélioration.
 // - Le second bouton de la barre du bas (screen-ui.js, hudPlaceOf) mène au bâtiment et à ses salles construites ; Échap
 //   ferme la fenêtre, puis ramène d'une salle au bâtiment. Plus de « Retour au camp ».
-// Pilote : le Ludus ; les autres bâtiments gardent l'ancienne page tant que le gabarit n'est pas validé.
+// - Ce que fait le niveau, sous le sous-titre, comme aux Bains (campBuildingEffectText) : les déserteurs repérés par la
+//   Tour de guet, la paie des gardes du corps au Cercle.
+// Le Ludus, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
+// bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une fonction en plus
+// (apprentissages, corvées, Palais, Cachot, Grange) gardent l'ancienne page pour l'instant.
 const trainingBuildingUi=(()=>{
-  const PILOTES=new Set(["ludus"]);
+  const PILOTES=new Set(["ludus","blade_circle","watchtower","terror_cave"]);
   let room="",plans=false;
   const rules=()=>campaignRules();
   const handles=code=>PILOTES.has(code);
@@ -50,10 +54,15 @@ const trainingBuildingUi=(()=>{
     dungeon:"le Cachot",trainer_barn:"la Grange"};
   // La condition d'une salle plus haute que son bâtiment, sans accord à faire (« Ludus : niveau 4 requis »).
   const requires=next=>`${next.requires?.name||""} : niveau ${fmt(next.level)} requis`;
+  // « repère 40 % des déserteurs (Discrétion moyenne) » → « Repère 40 % des déserteurs (Discrétion moyenne) ».
+  function effect(c,code){
+    const text=campBuildingEffectText(code,rules().campBuildingEffects(c)||{});
+    return text?text.charAt(0).toLocaleUpperCase("fr")+text.slice(1):"";
+  }
   function hall(c,code){
     const r=rules(),row=r.campBuildingRow(code),level=r.buildingLevel(c,code),presence=presenceTraining(c,code);
     return `<aside class="dorm-sheet parchemin batiment-sheet">
-      <header><p class="titre-carte" tabindex="-1">${esc(row.nom)}</p>${levelSubtitle(campLevelTitle(code,level),level)}</header>
+      <header><p class="titre-carte" tabindex="-1">${esc(row.nom)}</p>${levelSubtitle(campLevelTitle(code,level),level,effect(c,code))}</header>
       ${masterCard(code)}
       <nav class="batiment-menu" aria-label="${esc(row.nom)}">${buildCard(c,code)}${presence.button}</nav>
       ${campUpgradeRow(c,code,{title:"Améliorer "+(DANS_LA_PHRASE[code]||"le bâtiment"),icon:null,locked:()=>""})}

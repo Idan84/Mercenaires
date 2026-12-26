@@ -1,18 +1,19 @@
 "use strict";
 // node tests/training-building-ui.test.js
 // Le gabarit des bâtiments d'entraînement (Idan, 2026-12-26 : « Gabarit sur le Ludus ») : le parchemin du bâtiment, sa
-// fenêtre Construction des salles, ses salles par le menu du lieu en bas à droite, Échap ; le Ludus d'abord, les autres
-// gardent leur page.
+// fenêtre Construction des salles, ses salles par le menu du lieu en bas à droite, Échap ; le Ludus, puis le Cercle des
+// Fines Lames, la Tour de guet et la Caverne de la terreur ; ceux qui ont une fonction en plus gardent leur page.
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const web=path.join(__dirname,"../prototype-web");
 const rows=require("../data/reference/camp-buildings.json").rows;
 const levels={ludus:3,ludus_force:2},work={},classes={},events={};
+let effects={};
 const box={innerHTML:"",classList:{toggle(key,on){classes[key]=on;},contains:key=>Boolean(classes[key])},
   addEventListener(type,fn){events[type]=fn;},querySelector(){return null;}};
 const rules={
   expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),campBuildingCodes:()=>rows.map(r=>r.code),
-  buildingLevel:(c,key)=>levels[key]||0,buildingWork:(c,key)=>work[key],campBuildingEffects:()=>({}),
+  buildingLevel:(c,key)=>levels[key]||0,buildingWork:(c,key)=>work[key],campBuildingEffects:()=>effects,
   buildingPlaces:(c,key)=>levels[key]?1+Math.floor(levels[key]/2):0,
   trainingRooms:()=>Object.keys(levels).filter(k=>levels[k]).map(code=>({code,building:"ludus",label:code})),captainTraining:()=>null,
   // Une salle à la fois (campaign.js) : la salle du Ludus en chantier, et busy pour les autres.
@@ -28,9 +29,9 @@ const rules={
   }
 };
 const game={campaign:{day:1,company:{gold:500,wood:500,stone:500,roster:[],stock:[]}},
-  referenceData:{characterSheetCopy:{discussion:{postes:{doctore:"Doctore"}}}}};
+  referenceData:{characterSheetCopy:{discussion:{postes:{doctore:"Doctore",bladeMaster:"Maître des lames"}}}}};
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,
-  MercenairesCampPosts:{postOf:()=>null},MercenairesSchoolDirector:{POSTS:[{key:"doctore",building:"ludus"}]},
+  MercenairesCampPosts:{postOf:()=>null},MercenairesSchoolDirector:{POSTS:[{key:"doctore",building:"ludus"},{key:"bladeMaster",building:"blade_circle"}]},
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
 for(const file of ["camp-buildings-ui","dispensary-ui","training-building-ui"]) run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
@@ -136,10 +137,46 @@ run('trainingBuildingUi.go("ludus_force")');
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">La Meule<\/p>/);
 run('trainingBuildingUi.go("hall")');
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
-assert.deepEqual(JSON.parse(run('JSON.stringify(trainingBuildingUi.places(game.campaign,"blade_circle"))')),[],"les autres bâtiments : pas encore");
-assert.equal(run('trainingBuildingUi.handles("blade_circle")'),false);
 // Changer de bâtiment repart de son parchemin.
 room("ludus_force");
 run('openBuildingPage("ludus")');
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
-console.log("Gabarit des bâtiments d'entraînement : Ludus, Construction des salles, salles, menu du lieu, Échap OK");
+
+// Les autres bâtiments qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
+// bâtiments ») ; ceux qui ont une fonction en plus gardent leur page pour l'instant.
+for(const code of ["ludus","blade_circle","watchtower","terror_cave"]) assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
+for(const code of ["survival_academy","alchemy_lab","lumber_camp","miners_guild","pleasure_palace","dungeon","trainer_barn"])
+  assert.equal(run(`trainingBuildingUi.handles("${code}")`),false,code);
+// Le Cercle : la carte du Maître des lames, la paie des gardes du corps sous le niveau, comme aux Bains.
+levels.blade_circle=2;effects={bodyguardPay:.1};
+run('openBuildingPage("blade_circle")');
+html=box.innerHTML;
+assert.equal(classes["training-building"],true);
+assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><span class="stn-detail">Garde du corps \+10 %<\/span><\/div>/);
+assert.match(html,/<span class="cd-titre">Maître des lames<\/span>/);
+assert.match(html,/data-presence-open="blade_circle"/);
+assert.match(html,/<b>Améliorer le Cercle<\/b>/);
+click("[data-training-plans]");
+assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
+  ["La Salle des Miroirs","Le Boudoir","Le Bal masqué","Le Salon de thé"]);
+click("[data-training-plans-close]");
+// La Tour de guet : pas de maître ; les déserteurs repérés sous le niveau ; une seule salle, Le Créneau.
+levels.watchtower=1;effects={watchtowerSpot:40};
+run('openBuildingPage("watchtower")');
+html=box.innerHTML;
+assert.match(html,/<span class="stn-detail">Repère 40 % des déserteurs \(Discrétion moyenne\)<\/span>/);
+assert.doesNotMatch(html,/cd-titre|data-post-picker/,"pas d'instructeur");
+assert.match(html,/<b>Améliorer la Tour de guet<\/b>/);
+click("[data-training-plans]");
+assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),["Le Créneau"]);
+click("[data-training-plans-close]");
+levels.watchtower_ranged=1;
+assert.deepEqual(JSON.parse(run('JSON.stringify(trainingBuildingUi.places(game.campaign,"watchtower"))')),
+  [{key:"hall",label:"Tour de guet"},{key:"watchtower_ranged",label:"Le Créneau"}]);
+// La Caverne de la terreur : pas de chef, rien sous le niveau.
+levels.terror_cave=1;effects={};
+run('openBuildingPage("terror_cave")');
+html=box.innerHTML;
+assert.doesNotMatch(html,/stn-detail|cd-titre/);
+assert.match(html,/<b>Améliorer la Caverne<\/b>/);
+console.log("Gabarit des bâtiments d'entraînement : Ludus, Cercle, Tour de guet, Caverne, Construction des salles, salles, menu du lieu, Échap OK");

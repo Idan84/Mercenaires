@@ -403,8 +403,11 @@ Big Mac »), ce qu'elle entraîne, son prix ou la fin de son chantier, les escla
 autres salles attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son titre, son niveau, sa phrase,
 « À l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre,
 puis ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente,
-hachurée (les vignettes du Ludus, l'image des lignes d'amélioration). Le Ludus d'abord ; les autres bâtiments
-suivront une fois le gabarit validé.
+hachurée (les vignettes du Ludus, l'image des lignes d'amélioration). Ce que fait le niveau s'écrit sous le
+sous-titre, comme aux Bains : les déserteurs repérés par la Tour de guet, la paie des gardes du corps au Cercle. Le
+Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
+bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une fonction en
+plus (apprentissages, corvées, Palais, Cachot, Grange) gardent leur ancienne page pour l'instant.
 
 **Ludus** — maître : **le Doctore**.
 

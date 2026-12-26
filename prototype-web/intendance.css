@@ -1,7 +1,7 @@
 /* Intendance. Repère de jeu et parchemin du dortoir, indépendants du rang de renommée. */
 .qm-menu,.qm-box,#steward-talk-dialog{--qm-title:"Cinzel",Georgia,serif;--qm-body:"EB Garamond",Georgia,serif;--qm-wine:#741f19}
 .qm-menu{width:var(--parchemin-w);position:fixed;left:var(--parchemin-x);top:50%;transform:translateY(-50%);margin:0}
-.qm-menu .dorm-sheet{gap:12px;padding:40px 44px 44px}
+.qm-menu .dorm-sheet{gap:12px;padding:40px 40px 44px}
 .qm-menu .dorm-rows{gap:14px}
 .qm-arms{position:relative}
 .qm-arms img{position:absolute;width:72px;top:0;left:1px;transform:scaleX(-1);filter:drop-shadow(1px 3px 2px #35190866)}

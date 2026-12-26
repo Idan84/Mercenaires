@@ -241,7 +241,7 @@ assert.match(company(),/<button type="button" class="primary" data-open-camp-sce
 assert.doesNotMatch(company(),/data-dorm-expand|data-dorm-quality/,"les chantiers se lancent au dortoir");
 assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/dortoir-0.jpg")',"niveau 0 : son image");
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");
-assert.match(dormitory(),/<p class="titre-carte">Dortoir<\/p>[\s\S]*?<h2>Paille humide<\/h2>\s*<p class="dorm-level">Niveau 0<\/p>/);
+assert.match(dormitory(),/<p class="titre-carte">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><\/div>/);
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
 assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");
@@ -332,7 +332,7 @@ for(const level of [1,2,7,10]){
   ui.renderDormitory();
   assert.equal(styles["--dormitory-bg"],`url("https://jeu.test/assets/dormitory/dortoir-${level}.jpg")`);
 }
-assert.match(dormitory(),/<h2>Quartiers de seigneur<\/h2>[\s\S]*<b>Améliorer<\/b><small>Qualité maximale<\/small>/);
+assert.match(dormitory(),/<span class="stn-nom">Quartiers de seigneur<\/span>[\s\S]*<b>Améliorer<\/b><small>Qualité maximale<\/small>/);
 for(const row of reference.dormitoryQuality.rows){
   assert.equal(row.image,`dortoir-${row.niveau}.jpg`);
   assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","dormitory",row.image)),row.image);

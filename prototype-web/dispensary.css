@@ -25,7 +25,7 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
 }
 .dispensary header,.disp-register header {text-align:center;align-self:center}
 .disp-home {
-  width:var(--parchemin-w); padding:40px 50px 52px;
+  width:var(--parchemin-w); padding:40px 40px 52px;
   grid-template-rows:1.15fr 1.65fr 1fr 1fr;
 }
 .disp-home .dorm-rule {margin:14px auto;width:48%}
@@ -53,7 +53,6 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
 #building-view .disp-home {font-size:20px;line-height:1.15}
 #building-view.dispensary .disp-home h2 {margin:6px 0;color:var(--bordeaux);font:700 32px/1.1 var(--police-texte)}
 .disp-home header {align-self:start;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
-#dormitory-view .dorm-sheet>h2,#dormitory-view .dorm-level {text-align:center}
 .disp-home .disp-empty {display:grid;align-content:center;text-align:center;font-size:18px}
 /* La carte claire est la même partout (styles.css, .dorm-row) ; entre la case des esclaves et la carte, l'écart du Dortoir
    (Idan, 2026-12-25 : « Quelques pixels de plus »). */

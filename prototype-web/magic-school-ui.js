@@ -143,7 +143,8 @@ const magicSchoolUi=(()=>{
       <header>
         <p class="titre-carte" tabindex="-1">${esc(title)}</p>
         ${interior?schoolIcon(row,"room-sigil"):""}
-        <div class="magic-state">${home?"Niveau "+fmt(level)+" · "+fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles":campBuildingState(c,code,n)}</div>
+        ${home?levelSubtitle(campLevelTitle(school,level),level,fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles")
+          :n?levelSubtitle(campLevelTitle(code,n),n,campBuildingDetail(c,code,n)):`<div class="magic-state">${campBuildingState(c,code,n)}</div>`}
       </header>
       ${home?menu(c,rules):main?"<strong>Puissance magique</strong>":row.ecole?"":`<p>${esc(row.description||"")}</p>`}
       ${!home&&n?`<div class="magic-pupils"><strong>Aujourd’hui</strong>${students||"<p>Aucun élève dans cette salle.</p>"}</div>`:""}

@@ -139,6 +139,22 @@ function campBuildingState(c,code,level){
   if(!level) return lead+"À construire";
   return lead+campBuildingLevelState(c,code,level);
 }
+// Ce que dit le niveau, sans « Niveau N » (le sous-titre de niveau l'affiche) : ce qu'entraîne la salle, ses places, son effet.
+function campBuildingDetail(c,code,level){
+  const rules=campaignRules(),trains=rules.campBuildingRow(code)?.entraine,effect=campBuildingEffectText(code,rules.campBuildingEffects(c));
+  const places=rules.buildingPlaces?rules.buildingPlaces(c,code):0;
+  return [trains,places?`${fmt(places)} place${places>1?"s":""}`:"",effect].filter(Boolean).join(" · ");
+}
+// Le titre de chaque niveau d'un bâtiment (Idan, 2026-12-26 : « Pour chaque bâtiment qui a un niveau, il nous faut un titre
+// dans le même esprit et par niveau », comme « Paille humide » au Dortoir ; Chatty les rédige). En attendant, un repli.
+const CAMP_LEVEL_TITLE_FALLBACK="Titre de niveau non-rédigé";
+function campLevelTitle(code,level){ return CAMP_LEVEL_TITLE_FALLBACK; }
+// Le sous-titre de niveau, le même sur tous les parchemins (Idan, 2026-12-26 : « On fait une sorte de composant sous titre
+// niveau ») : le titre du niveau à gauche, « Niveau N » sur la même ligne, alignés par le bas ; dessous, ce que dit le niveau.
+function levelSubtitle(name,level,detail=[]){
+  const lines=(Array.isArray(detail)?detail:[detail]).filter(Boolean).map(line=>`<span class="stn-detail">${esc(line)}</span>`).join("");
+  return `<div class="sous-titre-niveau"><span class="stn-nom">${esc(name)}</span><span class="stn-niveau">Niveau ${fmt(level)}</span>${lines}</div>`;
+}
 function campBuildingLevelState(c,code,level){
   const rules=campaignRules(),effect=campBuildingEffectText(code,rules.campBuildingEffects(c));
   const places=rules.buildingPlaces?rules.buildingPlaces(c,code):0;
@@ -480,8 +496,7 @@ function renderDormitory(){
   ];
   box.innerHTML=`<div class="dorm-sheet">
     <p class="titre-carte">Dortoir</p>
-    <h2>${esc(quality.nom)}</h2>
-    <p class="dorm-level">Niveau ${fmt(quality.niveau)}${Number(quality.fatigue)>0?` · fatigue −${fmt(quality.fatigue)} %`:""}</p>
+    ${levelSubtitle(quality.nom,quality.niveau,Number(quality.fatigue)>0?`Fatigue −${fmt(quality.fatigue)} %`:"")}
     <div class="dorm-places">${dormitoryIcon("lit")}<strong>${dormitoryPlacesText(used)} / ${fmt(capacity)} places</strong><span>${dormitoryPlacesText(free)} place${free>1?"s":""} libre${free>1?"s":""}</span></div>
     <div class="dorm-bar" role="meter" aria-label="Places occupées" aria-valuemin="0" aria-valuemax="${capacity}" aria-valuenow="${used}"><i style="width:${fill}%"></i></div>
     <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}${lieutenantsLink(c)}</p>

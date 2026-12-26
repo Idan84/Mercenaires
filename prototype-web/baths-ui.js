@@ -21,9 +21,7 @@ const bathsUi=(()=>{
       '<p class="disp-empty">Aucun mercenaire fatigué.</p>';
     return `<div class="dorm-sheet disp-home bath-home">
       <header><p class="titre-carte">Bains chauds</p>
-        <strong>Niveau ${fmt(level)}</strong>
-        <span>Fatigue réduite de ${campDays(effects.fatigueRelief)}</span>
-        <span>Mana récupéré par jour +${fmt(effects.manaBonus)} %</span>
+        ${levelSubtitle(campLevelTitle("baths",level),level,[`Fatigue réduite de ${campDays(effects.fatigueRelief)}`,`Mana récupéré par jour +${fmt(effects.manaBonus)} %`])}
       </header>
       ${list}${dispensaryUi.upgrade(c,rules,"baths","Améliorer les bains")}
     </div>`;
@@ -42,7 +40,7 @@ const bathsUi=(()=>{
     }).filter(Boolean);
     return `<div class="dorm-sheet disp-home bath-room">
       <header><p class="titre-carte">Sauna</p>
-        Niveau ${fmt(level)} · ${fmt(places)} place${places>1?"s":""}
+        ${levelSubtitle(campLevelTitle("baths_sauna",level),level,`${fmt(places)} place${places>1?"s":""}`)}
       </header>
       <button class="sheet-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>
       <section class="bath-students">

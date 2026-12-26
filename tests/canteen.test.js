@@ -122,11 +122,11 @@ const log=[];
 const game={campaign:null};
 // Le prix d'un chantier et la case des esclaves : ceux de camp-buildings-ui.js.
 const costUi=new Function("fmt","campaignRules","esc",fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+
-  "\nreturn {campCost,campCostHtml,campLack,slavesToggle,campUpgradeRow};")(fmt,()=>rules,esc);
-const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction","campCost","campCostHtml","campLack","slavesToggle","campUpgradeRow",
+  "\nreturn {campCost,campCostHtml,campLack,slavesToggle,campUpgradeRow,campLevelTitle,levelSubtitle};")(fmt,()=>rules,esc);
+const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction","campCost","campCostHtml","campLack","slavesToggle","campUpgradeRow","campLevelTitle","levelSubtitle",
   fs.readFileSync(path.join(ROOT,"prototype-web","canteen-ui.js"),"utf8")+"\nreturn {renderCanteen,chooseCanteenDish,tasteCanteenDish,logCanteen,canteenEffect,canteenBackground,openCanteenChoice,turnCanteenDish,confirmCanteenDish};")(
   game,$,fmt,esc,()=>rules,(message,kind)=>log.push({message,kind}),()=>{},()=>{},(c,code,level)=>`<button data-camp-build="${code}">${level?"Améliorer":"Construire"}</button>`,
-  costUi.campCost,costUi.campCostHtml,costUi.campLack,costUi.slavesToggle,costUi.campUpgradeRow);
+  costUi.campCost,costUi.campCostHtml,costUi.campLack,costUi.slavesToggle,costUi.campUpgradeRow,costUi.campLevelTitle,costUi.levelSubtitle);
 assert.deepEqual(["Force","Endurance","Courage","Intelligence","Dextérité"].map(ui.canteenEffect),
   ["augmente la Force","augmente l’Endurance","augmente le Courage","augmente l’Intelligence","augmente la Dextérité"]);
 // Le fond de l'écran (Idan, 2026-11-26 : « 10 backgrounds à mettre en plein écran (sous la barre de jeu). L'image à mettre
@@ -158,12 +158,15 @@ const fromage=canteen.dish("fromage_lait_de_poule");
 assert.match(screen,/<p class="canteen-menu-kicker">Au menu<\/p>\s*<h2 class="canteen-dish-name">Fromage au lait de poule<\/h2>\s*<div class="canteen-dish-row"><figure class="canteen-dish-img"><img src="assets\/cantine\/plats\/fromage_lait_de_poule\.webp" alt="Fromage au lait de poule"><\/figure>/);
 assert.ok(screen.includes(`<p class="canteen-dish-phrase">${esc(fromage.phrase)}</p>`),"sa phrase");
 const [menuPart,levelPart]=screen.split('<section class="canteen-level"');
-assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart),"plus de blabla dans le menu : ni chiffres, ni niveau, ni amélioration, ni liste");
+// Le titre de la carte et le sous-titre de niveau en haut (Idan, 2026-12-26), pas d'autre blabla.
+assert.match(menuPart,/<p class="titre-carte">Cantine<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Titre de niveau non-rédigé<\/span><span class="stn-niveau">Niveau \d+<\/span><\/div>/);
+assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart.replace(/<div class="sous-titre-niveau">[\s\S]*?<\/div>/,"")),"plus de blabla dans le menu : ni chiffres, ni niveau, ni amélioration, ni liste");
 // Son niveau et son amélioration, au bas du parchemin (Idan, 2026-12-23 : « Ensuite, son niveau et son amélioration
 // passent sur son écran ») : le niveau suivant, son prix et sa durée.
 // La carte claire du Dortoir, à l'identique (Idan, 2026-12-25 : « strictement identique à celui du dortoir ») : la place
 // de l'image vide en attendant celle de Chatty, le titre, le niveau suivant, le prix.
-assert.match(levelPart,/^ aria-label="Niveau de la Cantine"><span class="canteen-level-name">Niveau 2<\/span><div class="build-offer">/);
+assert.match(levelPart,/^ aria-label="Amélioration de la Cantine"><div class="build-offer">/);
+assert.match(menuPart,/<span class="stn-niveau">Niveau 2<\/span>/,"le niveau dans le sous-titre, en haut");
 assert.match(levelPart,/class="dorm-row dorm-row--action" data-camp-build="canteen">\s*<span class="dorm-row-icon"><\/span>/);
 assert.match(levelPart,/<b>Améliorer la cantine<\/b><small>Niveau 3<\/small>/);
 assert.match(levelPart,/770<span class="sr-only"> PO<\/span>/);

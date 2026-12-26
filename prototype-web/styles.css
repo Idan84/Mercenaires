@@ -1472,7 +1472,6 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 /* Son niveau et son amélioration (Idan, 2026-12-23), au bas du parchemin, sous un filet : CSS de base en attendant le
    graphisme. */
 .canteen-level{display:grid;justify-items:stretch;gap:6px;width:100%;margin-top:16px;padding-top:12px;border-top:1px solid rgba(100,73,46,.45);font:500 17px/1.3 var(--police-texte);color:var(--encre-2)}
-.canteen-level-name{text-align:center;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
 /* Changer le menu (Idan, 2026-11-26 : « des flèches apparaissent à gauche et à droite de l'icône du plat. On fait tourner et
    on peut valider ») : les flèches du panneau des missions (kit, cadre or et velours rouge ; la gauche est la droite
    retournée), en petit, de part et d'autre du cadre ; le bouton devient « Certain de manger ça ? ». */
@@ -2319,7 +2318,7 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .cap-btn.is-chosen::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
 .cap-btn.is-chosen{color:#ffe3a6}
 /* Revenir à l'écran d'avant : la croix en haut à droite (Idan, 2026-12-25 : « Croix × »). La case des esclaves, centrée. */
-.dorm-sheet .sheet-close{position:absolute;top:44px;right:55px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--encre);font:48px/1 var(--police-texte);cursor:pointer}
+.dorm-sheet .sheet-close{position:absolute;top:30px;right:55px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--encre);font:48px/1 var(--police-texte);cursor:pointer}
 .dorm-sheet .build-slaves{font-size:16px;justify-self:center}
 /* Entraîner le capitaine : une taille partout, celle des salles de l'École (Idan, 2026-12-25 : « Bouton seul » ; « Le bouton
    est plus étiré sur le sauna, ça va pas ») : la même largeur, centré, quelle que soit celle du parchemin. */
@@ -2387,13 +2386,23 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
   linear-gradient(-45deg,transparent 42%,var(--encre-2,#64492e) 42% 58%,transparent 58%) center/7px 7px no-repeat}
 /* La Cantine n'espace pas ses lignes : sous le filet, l'écart du Dortoir (Idan, 2026-12-26 : « Tu as un problème sous le
    trait de cantine »). */
-.canteen-menu>.titre-carte{margin-bottom:13px}
+.canteen-menu>.titre-carte{margin-bottom:9px}
+.canteen-menu>.sous-titre-niveau{margin-bottom:13px}
+/* Sous le titre de la carte, le sous-titre de niveau à l'écart du Dortoir (9 px), aussi dans un en-tête. */
+header>.titre-carte+.sous-titre-niveau{margin-top:9px}
+/* Le sous-titre de niveau, le même sur tous les parchemins (Idan, 2026-12-26 : « On fait une sorte de composant sous titre
+   niveau ») : le titre du niveau à gauche, dans la police de « Paille humide » ; « Niveau N » sur la même ligne, dans sa
+   police, alignés par le bas ; dessous, à gauche, ce que dit le niveau. */
+.sous-titre-niveau{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;align-self:stretch;gap:2px 16px;margin:0;text-align:start}
+.sous-titre-niveau .stn-nom{font:700 32px/1.1 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--bordeaux,#7a1f1c);text-wrap:balance}
+.sous-titre-niveau :is(.stn-niveau,.stn-detail){margin:0;font:600 19px/1.2 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre-2,#64492e)}
+.sous-titre-niveau .stn-niveau{white-space:nowrap}
+.sous-titre-niveau .stn-detail{grid-column:1/-1}
 /* Le filet de la charte, un losange au milieu. */
 .dorm-rule{display:block;height:9px;margin:0 8%;background:linear-gradient(45deg,transparent 42%,var(--encre-2) 42% 58%,transparent 58%) center/7px 7px no-repeat,linear-gradient(-45deg,transparent 42%,var(--encre-2) 42% 58%,transparent 58%) center/7px 7px no-repeat;opacity:.85}
 .dorm-rule::before{content:"";display:block;height:2px;margin-top:3.5px;background:var(--encre-2);-webkit-mask:var(--fil-centre) center/100% 100%;mask:var(--fil-centre) center/100% 100%}
 /* Le titre des parchemins, celui de la Salle de la Vie (Idan, 2026-12-25 : une unité graphique entre toutes les pages). */
 .dorm-sheet h2{margin:4px 0 0;font:700 32px/1.1 var(--police-texte);color:var(--bordeaux);text-wrap:balance}
-.dorm-level{margin:-4px 0 4px;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
 .dorm-places{display:flex;align-items:center;gap:10px}
 .dorm-places strong{font:700 21px/1 var(--police-texte);font-variant-numeric:lining-nums tabular-nums}
 .dorm-places span{margin-left:auto;font-size:16px;color:var(--encre-2)}

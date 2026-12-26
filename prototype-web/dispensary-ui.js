@@ -43,7 +43,7 @@ const dispensaryUi=(()=>{
       '<p class="disp-empty">Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n’est rentré.</p>';
     return `<div class="dorm-sheet disp-home">
       <header><p class="titre-carte">Dispensaire</p>
-        Niveau ${fmt(level)} · Convalescence −${fmt(reduction)} %</header>
+        ${levelSubtitle(campLevelTitle("dispensary",level),level,`Convalescence −${fmt(reduction)} %`)}</header>
       ${doctor(c,rules)}${list}${upgrade(c,rules)}
     </div>`;
   }

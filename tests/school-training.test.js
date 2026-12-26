@@ -226,7 +226,9 @@ ui.renderCampBuildings();
 const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("");
 const html=pages();
 const fireStudents=rules.schoolDayOf(state).entries.filter(e=>e.code==="magic_room_fire");
-assert.match(html,new RegExp(`Salle du Feu<\\/strong><span>Niveau 2 · <span class="building-places" title="Aujourd’hui : [^"]+">${fireStudents.length}\\/2 places<\\/span>`));
+// Les places de la salle, sans l'occupation (Idan, 2026-12-25 : « 1 place ») ; les élèves du jour sont affichés dessous.
+assert.ok(fireStudents.length>0);
+assert.match(html,/Salle du Feu<\/strong><span>Niveau 2 · 2 places<\/span>/);
 // Le capitaine : le même bouton dans chaque salle (Idan, 2026-12-25 : « Bouton seul », « Bouton rouge ») ; dans la salle
 // choisie, le bouton rouge, dont le clic le renvoie à la taverne (data-captain-train vide).
 assert.match(html,/<button type="button" class="cap-btn captain-train" data-captain-train="magic_school">Entraîner le capitaine ici<\/button>/);

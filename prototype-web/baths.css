@@ -3,7 +3,7 @@
 #building-view.baths {
   position:fixed; inset:0; transform:none; margin:0;
   width:calc(100 * var(--vw)); height:calc(100 * var(--dvh));
-  padding:var(--hud-top-z) 48px calc(var(--hb-B-z) * 1.37);
+  padding:var(--hud-top-z) 48px calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
   overflow:hidden; isolation:isolate; background:#140e0b;
 }
 .bath-scene,.bath-interior {
@@ -54,28 +54,11 @@
 @media(prefers-reduced-motion:reduce){
   .bath-scene.is-entering :is(.bath-world,.bath-interior),.bath-scene.is-entering+.bath-room {animation:none}
 }
-#building-view.baths .bath-home {
-  height:min(647px,100%); grid-template-rows:2fr 1fr 1fr;
-}
 .baths header :is(span,strong) {display:block}
-.baths header strong {margin:14px auto;font-size:30px}
-.bath-home header span {font-size:26px;margin-top:8px}
+.baths header strong {margin:8px auto 0;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
+.bath-home header span {margin-top:4px;font:500 18px/1.2 var(--police-texte);color:var(--encre)}
+/* Une salle : la largeur des parchemins, la hauteur à la mesure de son contenu (Idan, 2026-12-25). */
 #building-view.baths .bath-room {
-  height:min(804px,100%);
-  grid-template-rows:auto minmax(0,1fr) auto 115px;
-  padding:42px 45px 54px;
+  height:auto;max-height:min(804px,100%);
+  grid-template-rows:auto minmax(0,1fr) auto auto;gap:14px;
 }
-.bath-room header strong {margin:8px auto;color:var(--bordeaux)}
-.bath-close,.bath-student {background:none;border:0;color:inherit;padding:0}
-.bath-close {position:absolute;top:44px;right:55px;width:50px;height:50px;font:48px/1 var(--police-texte)}
-.bath-students {min-height:0;overflow:auto;text-align:center;align-self:stretch}
-.bath-students>b {display:block;margin:10px auto;font-size:23px}
-.bath-student {
-  width:100%; display:flex;align-items:center;text-align:left;gap:20px;
-  padding:7px 18px;border-top:1px solid #83592799;font:24px/1.1 var(--police-texte);
-}
-.bath-student:hover {background:#9e531923}
-.bath-student span {min-width:0}
-.bath-student strong,.bath-student em {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bath-student em {font-size:21px;color:var(--bordeaux)}
-.baths .bath-student .avatar-frame {width:62px;height:62px;flex:0 0 62px}

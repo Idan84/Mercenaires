@@ -295,8 +295,8 @@ Un seul marchand par monture : l'exception à la règle des deux marchands.
 
 ## 13 — Le marchand du village (Idan, 2026-12-23)
 
-**Serge Quivantou** est **toujours là**. La page Marchand a une colonne pour choisir son marchand : lui, et
-l'itinérant du jour quand il en passe un. Il aura son avatar ; ses initiales en attendant. Règles :
+**Serge Quivantou** est **toujours là**. Le parchemin Marchand propose aussi l'itinérant du jour quand il en passe
+un. Chaque marchand aura son avatar ; ses initiales en attendant (Serge a le sien). Règles :
 `game-core/village-market.js` ; répliques : `data/reference/village-merchant.json` ; constantes : `village.*`.
 
 - **Son étal** : chaque matin, **10 objets différents**, de toutes les familles d'équipement (ni manuel, ni monture, ni
@@ -315,10 +315,13 @@ l'itinérant du jour quand il en passe un. Il aura son avatar ; ses initiales en
   prononce pas dans 20 %** et **a raison dans 20 %**. Six répliques par cas (hausse, baisse, ni oui ni non), validées
   par Idan.
 - **Les corvées** des bûcherons et des mineurs comptent au cours du jour dans le livre de comptes (doc 11).
-- **L'écran** : la colonne des marchands, à gauche (Serge, puis l'itinérant du jour, qui a la main quand il passe) ;
-  chez Serge, les onglets **Acheter**, **Vendre** et **Bois et pierre** : pour chacun, le cours à l'unité et sa
-  variation du jour, la réserve de la compagnie, le nombre de lots de 100, « Acheter » et « Vendre » au prix d'un lot,
-  et son avis du jour. Le bouton Marchand de la barre du bas n'est plus jamais grisé.
+- **L'écran** (Idan, 2026-12-26) : à gauche, le parchemin du marchand (l'itinérant a la main quand il passe). En tête,
+  sa carte, comme celle de l'intendant : son portrait, « Marchand du village » ou « Marchand » et sa culture, la
+  discussion grisée. Puis **Acheter**, **Vendre** et, chez Serge, **Bois et pierre** ; dessous, l'autre marchand du
+  jour (Serge avec la balance, l'itinérant avec le picto de sa culture). À droite, les échanges dans le folio de
+  l'Intendance ; pour le bois et la pierre : le cours à l'unité et sa variation du jour, la réserve de la compagnie,
+  le nombre de lots de 100, « Acheter » et « Vendre » au prix des lots, et son avis du jour. Le bouton Marchand de la
+  barre du bas n'est plus jamais grisé.
 
 ## 14 — Étapes suivantes
 

@@ -7,13 +7,15 @@
   <!-- Les polices de la charte (création du capitaine) : Cinzel pour les titres courts, EB Garamond pour le texte. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Yellowtail&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="dispensary.css" />
   <link rel="stylesheet" href="baths.css" />
   <link rel="stylesheet" href="magic-school.css" />
   <link rel="stylesheet" href="intendance.css" />
   <link rel="stylesheet" href="merchant-home.css" />
+  <link rel="stylesheet" href="presence.css" />
+  <link rel="stylesheet" href="training-building.css" />
   <link rel="stylesheet" href="pictos.css" />
   <link rel="stylesheet" href="roster.css" />
   <link rel="stylesheet" href="memorial.css" />
@@ -55,9 +57,9 @@
          ses images : Château, Taverne, Dortoir, Marchand (grisé sans marchand), Intendance, Construction (Ma Compagnie) ;
          celui du lieu où l'on est est grisé. À droite (Idan, 2026-11-14) : Combat (les combats du jour : grisé s'il n'y en a pas), Nouvelles (le pigeon : les
          nouvelles du jour), Journal (il remplace le journal au-dessus de la barre), Discussions (ceux qui attendent une
-         réponse : discussions-ui.js), puis le bouton du lieu (« à droite des pictos » ; son menu : dans la taverne, ses
-         cinq zones ; ailleurs, rien pour l'instant). Le bouton du lieu (Idan, 2026-11-26) : le bouton capitaine en argent, fond
-         de métal, le nom du lieu (« Taverne ») et une flèche vers le haut gravés dessus. -->
+         réponse : discussions-ui.js), puis deux boutons (Idan, 2026-12-26) : « Château », partout, son menu les bâtiments ;
+         puis le lieu à salles (Taverne, École de magie, Bains chauds), son menu ses salles. Les deux (Idan, 2026-11-26) : le
+         bouton capitaine en argent, fond de métal, le nom (« Taverne ») et une flèche vers le haut gravés dessus. -->
     <div class="game-bottom-bar">
       <div class="hud-media" aria-hidden="true"></div>
       <div class="hud-bar-art" aria-hidden="true"><span class="hud-bar-piece hud-bar-center"></span></div>
@@ -80,6 +82,10 @@
         <div id="hud-context" class="hud-context">
           <button id="hud-context-btn" class="hud-context-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hud-context-menu"><span class="hud-context-grave"><span id="hud-context-name" class="hud-context-name">Ce lieu</span><span class="hud-context-fleche" aria-hidden="true"></span></span></button>
           <ul id="hud-context-menu" class="hud-menu-list" role="menu" aria-label="Ce lieu" hidden></ul>
+        </div>
+        <div id="hud-place" class="hud-context">
+          <button id="hud-place-btn" class="hud-context-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hud-place-menu"><span class="hud-context-grave"><span id="hud-place-name" class="hud-context-name">Ce lieu</span><span class="hud-context-fleche" aria-hidden="true"></span></span></button>
+          <ul id="hud-place-menu" class="hud-menu-list" role="menu" aria-label="Ce lieu" hidden></ul>
         </div>
         <ul id="hud-action-menu" class="hud-menu-list" role="menu" hidden></ul>
       </nav>
@@ -228,6 +234,7 @@
       <section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">
         <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
         <section id="dormitory-view" class="dormitory-panel"></section>
+        <section id="dormitory-build" class="dorm-build-panel" aria-label="Construction du dortoir" hidden></section>
         <!-- Registre du dortoir en plein écran. Le HUD revient en quittant le registre. -->
         <section id="roster-panel" class="panel roster-panel" aria-label="Tous les mercenaires">
           <div class="rg-canvas">
@@ -318,25 +325,17 @@
       <!-- Accueil marchand V4 et transactions existantes (doc 18). -->
       <section class="camp-scene hidden" data-camp-scene-panel="merchant" aria-label="Marchand">
         <svg id="merchant-art" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-        <nav id="merchant-home" class="dorm-sheet" aria-label="Échoppe"></nav>
-        <section id="merchant-trade" class="panel merchant-panel hidden">
-          <div>
-            <button type="button" class="secondary" data-shop-back>‹ Retour à l’échoppe</button>
-            <div class="merchant-main">
-              <div id="merchant-head" class="merchant-head"></div>
-              <div id="merchant-tabs" class="merchant-tabs" role="tablist" aria-label="Acheter ou vendre"></div>
-              <div id="merchant-content"></div>
-            </div>
-          </div>
+        <nav id="merchant-home" class="dorm-sheet parchemin" aria-label="Échoppe"></nav>
+        <section id="merchant-trade" class="hidden">
+          <div id="merchant-content"></div>
         </section>
       </section>
 
       <section class="camp-scene hidden" data-camp-scene-panel="quartermaster" aria-label="Intendance">
         <div class="dormitory-panel qm-menu">
-          <div class="dorm-sheet">
-            <h2 class="dorm-eyebrow">Intendance</h2><i class="dorm-rule"></i>
+          <div class="dorm-sheet parchemin">
+            <p class="titre-carte">Intendance</p>
             <div id="steward-panel"></div>
-            <i class="dorm-rule"></i>
             <div class="dorm-rows">
               <button type="button" class="dorm-row" data-qm-open="stock">
                 <span class="dorm-row-icon qm-arms"><img src="assets/intendance/weapon.webp" alt=""><img src="assets/intendance/shield.webp" alt=""></span>
@@ -360,8 +359,8 @@
             <div id="qm-stock">
               <nav id="quartermaster-tabs" class="stock-tabs" role="tablist" aria-label="Stock"></nav>
               <div class="qm-columns">
-                <section class="qm-left"><h3 id="qm-category"></h3><div id="quartermaster-stock"></div><div id="qm-pager"></div></section>
-                <section id="qm-detail"></section>
+                <section class="qm-left"><h3 id="qm-category" class="qm-category"></h3><div id="quartermaster-stock"></div><div id="qm-pager"></div></section>
+                <section id="qm-detail" class="qm-detail"></section>
               </div>
             </div>
             <div id="social-policy-panel"></div>
@@ -899,6 +898,7 @@
   <script src="dispensary-ui.js"></script>
   <script src="baths-ui.js"></script>
   <script src="magic-school-ui.js"></script>
+  <script src="training-building-ui.js"></script>
   <script src="school-director-ui.js"></script>
   <script src="spell-study-ui.js"></script>
   <script src="armor-study-ui.js"></script>

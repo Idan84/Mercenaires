@@ -55,9 +55,25 @@ levels[fire]=5;
 levels.magic_room_life=3;
 click(fire);
 assert.match(box.innerHTML,/data-camp-build="magic_room_fire" disabled/);
-assert.match(box.innerHTML,/data-captain-train=/);
+assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
+run(`campPresence.open="${fire}";renderBuildingPage()`);
+assert.match(box.innerHTML,/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-captain-train="magic_room_fire">S’entraîner personnellement<\/button><\/div>/);
+run("presenceReset();renderBuildingPage()");
+// Le hall replié (Idan, 2026-12-26 : « un bouton rétractable ») : à l'arrivée, le bandeau « École de magie » et tout le
+// hall ; au clic, le parchemin se déplie, et le reste pendant la visite ; sa languette ou Échap le replient.
+click("");
+assert.match(box.innerHTML,/<aside class="dorm-sheet parchemin magic-sheet is-folded">\s*<button type="button" class="magic-band" data-school-unfold aria-expanded="false"[^>]*>\s*<span class="titre-carte">École de magie<\/span><\/button>/,
+  "replié : le parchemin caché, le bandeau à sa hauteur");
+assert.doesNotMatch(box.innerHTML,/magic-fold/);
+assert.equal(box.innerHTML.match(/class="magic-hit"/g).length,10);
+const unfold=()=>events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-unfold]"?{}:null}});
+unfold();
+assert.match(box.innerHTML,/class="dorm-sheet parchemin magic-sheet is-unfolding">\s*<button type="button" class="magic-fold" data-school-fold aria-label="Replier le parchemin">‹<\/button>/);
+click(fire);
+assert.doesNotMatch(box.innerHTML,/magic-fold|magic-band/,"une salle n'a ni bandeau ni languette");
 work[school]={level:6,endDay:4};
 click("");
+assert.match(box.innerHTML,/class="dorm-sheet parchemin magic-sheet">/,"toujours ouvert au retour, sans rejouer l'animation");
 assert.match(box.innerHTML,/prêt dans 3\sjours/);
 assert.match(box.innerHTML,/Feu-05-E05.*Vie-03-E05/s);
 levels[school]=6;
@@ -67,13 +83,33 @@ click(fire);
 assert.match(box.innerHTML,/prêt dans 2\sjours/);
 assert.equal(run("magicSchoolUi.back()"),true);
 assert.match(box.innerHTML,/Feu-05-E06.*Vie-03-E06/s);
+assert.equal(run("magicSchoolUi.back()"),true,"Échap replie d'abord le parchemin du hall");
+assert.match(box.innerHTML,/magic-band/);
 assert.equal(run("magicSchoolUi.back()"),false);
-click(school);
-assert.match(box.innerHTML,/Puissance magique/);
+unfold();
+assert.doesNotMatch(box.innerHTML,/magic-band/);
+events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-fold]"?{}:null}});
+assert.match(box.innerHTML,/magic-band/,"la languette aussi");
+unfold();
+// La Salle généraliste : un bouton du parchemin de l'École (Idan, 2026-12-26 : « c'est juste un bouton sur l'index de
+// l'école de magie »), qui ouvre les mercenaires présents.
+assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">École de magie<\/p>/);
+assert.match(box.innerHTML,/data-presence-open="magic_school"[^>]*>[\s\S]*?<b>À l’entraînement<\/b><small>Personne aujourd’hui<\/small>/,"« À l'entraînement », comme les autres salles");
+const captainBefore=rules.captainTraining;
+rules.captainTraining=()=>null;
+run('campPresence.open="magic_school";renderBuildingPage()');
+assert.match(box.innerHTML,/<h2 class="presence-titre">À l’entraînement<\/h2>/);
+assert.match(box.innerHTML,/L’entraînement permet de progresser en puissance magique\./);
+assert.match(box.innerHTML,/data-captain-train="magic_school">S’entraîner personnellement/);
+assert.doesNotMatch(box.innerHTML,/class="general"|plans-veil/,"plus de fenêtre au centre du hall");
+rules.captainTraining=captainBefore;
+run("presenceReset();renderBuildingPage()");
 click("books");
 assert.match(box.innerHTML,/Aucun manuel/);
 click("");
-assert.match(box.innerHTML,/Nommer un directeur/);
+// La carte du directeur (Idan, 2026-12-26) : poste vacant, le carré + et « Proposer le poste » ouvrent le choix.
+assert.match(box.innerHTML,/class="cd-avatar cd-plus" data-school="director"/);
+assert.match(box.innerHTML,/<span class="cd-titre">Directeur de l’École<\/span><span class="cd-nom">Proposer le poste<\/span>/);
 assert.match(box.innerHTML,/Bibliothèque/);
 assert.doesNotMatch(box.innerHTML,/data-captain-train|Apprentissages/);
 game.campaign.company.gold=0;
@@ -90,18 +126,58 @@ ctx.renderAvatar=()=>"<img>";
 click("");
 assert.match(box.innerHTML,/Orion/);
 assert.match(box.innerHTML,/data-character-id="mage"/);
-assert.match(box.innerHTML,/data-director-recall/);
-assert.doesNotMatch(box.innerHTML,/Nommer un directeur/);
+assert.match(box.innerHTML,/class="cd-parler" data-character-talk="mage"/);
+assert.doesNotMatch(box.innerHTML,/Proposer le poste/);
 ctx.currentSchoolDirector=()=>null;
-game.campaign.company.roster=[{id:1,name:"Flamme"},{id:2,name:"Onde"}];
-rules.spellStudy={studiesOf:()=>[fire,"magic_room_water"].map((room,i)=>({kind:"perfect",id:i,room,studentId:i+1})),isPlanned:()=>true};
+// « Assigner un professeur » (Idan, 2026-12-26 : « Le bouton apprentissage n'est pas clair ») : le parchemin de droite des
+// mercenaires présents ; l'élève de la salle qui apprend un sort (pas celui qui le perfectionne), puis qui le connaît, du
+// meilleur en Transmission du savoir au moins bon ; grisé quand personne ne le connaît.
+const knowsFire=[{code:"fire_bolt"}];
+const team=[{id:1,name:"Flamme",spells:[]},{id:2,name:"Onde",spells:[]},
+  {id:3,name:"Braise",spells:knowsFire,skills:{camp:{"Transmission du savoir":48}}},{id:4,name:"Tison",spells:knowsFire,skills:{camp:{"Transmission du savoir":20}}}];
+game.campaign.company.roster=team.slice();
+const studies=[{id:"s1",room:fire,studentId:1,spellCode:"fire_bolt",spellName:"Trait de feu",teacherId:null},
+  {kind:"perfect",id:"s2",room:fire,studentId:2,spellCode:"fire_bolt",spellName:"Trait de feu"}];
+rules.spellStudy={studiesOf:()=>studies,isPlanned:()=>false,canTeach:(c,s,t)=>t.id===4?{ok:false,reason:"Il est en mission."}:{ok:true}};
+const teach=()=>{ run('campPresence.open="teach:magic_room_fire";renderBuildingPage()'); return box.innerHTML.split('class="dorm-sheet presence-sheet"')[1]||""; };
 click(fire);
-assert.match(box.innerHTML,/Apprentissages/);
-click("studies");
-assert.match(box.innerHTML,/Flamme/);
-assert.doesNotMatch(box.innerHTML,/Onde/);
-assert.ok(run("magicSchoolUi.back()"));
-assert.match(box.innerHTML,/data-room="magic_room_fire"/);
+assert.match(box.innerHTML,/data-presence-open="teach:magic_room_fire" aria-pressed="false">[\s\S]*?<b>Assigner un professeur<\/b><small>1 élève sans professeur<\/small>/);
+assert.ok(box.innerHTML.indexOf('data-school="books"')<box.innerHTML.indexOf('data-presence-open="teach:'),"« Apprendre un sort » d'abord");
+assert.doesNotMatch(box.innerHTML,/sheet-close/,"plus de croix en haut de la salle : le bouton du lieu en bas à droite");
+let sheet=teach();
+assert.match(sheet,/<h2 class="presence-titre">Assigner un professeur<\/h2>/);
+assert.match(sheet,/<p class="presence-texte">Flamme apprend Trait de feu\. Le professeur doit connaître le sort ; il enseigne dès le lendemain, jusqu’à la fin\.<\/p>/);
+assert.ok(sheet.indexOf("Braise")<sheet.indexOf("Tison"),"la meilleure Transmission d'abord");
+assert.match(sheet,/data-study-teacher="s1" data-teacher-id="3" data-bulle="Proposer Braise · Transmission 48"/);
+assert.match(sheet,/data-study-teacher="s1" data-teacher-id="4" disabled[^>]*>[\s\S]*?<em>Il est en mission\.<\/em>/);
+assert.doesNotMatch(sheet,/Onde/,"pas de professeur pour perfectionner (doc 12)");
+assert.match(sheet,/class="sheet-close" data-presence-close/);
+assert.ok(box.innerHTML.includes("interiors/Feu-"),"la salle reste derrière");
+// Son professeur : sa carte, à libérer ; le bouton le nomme.
+Object.assign(studies[0],{teacherId:3,teacherStarted:false});
+sheet=teach();
+assert.match(sheet,/data-study-release="s1" data-teacher-id="3"[^>]*>[\s\S]*?<em>Professeur dès demain<\/em>/);
+assert.match(box.innerHTML,/<small>Professeur : Braise<\/small>/);
+// Deux élèves sans professeur : d'abord l'élève, puis ses professeurs ; la croix ramène aux élèves.
+Object.assign(studies[0],{teacherId:null});
+studies.push({id:"s3",room:fire,studentId:2,spellCode:"fire_bolt",spellName:"Trait de feu",teacherId:null});
+sheet=teach();
+assert.match(box.innerHTML,/<small>2 élèves sans professeur<\/small>/);
+assert.match(sheet,/data-teach-study="s1"[\s\S]*data-teach-study="s3"/);
+events.click({stopPropagation(){},target:{closest:s=>s==="[data-teach-study]"?{dataset:{teachStudy:"s3"}}:null}});
+sheet=box.innerHTML.split('class="dorm-sheet presence-sheet"')[1]||"";
+assert.match(sheet,/Onde apprend Trait de feu\./);
+assert.match(sheet,/class="sheet-close" data-teach-study=""/);
+events.click({stopPropagation(){},target:{closest:s=>s==="[data-teach-study]"?{dataset:{teachStudy:""}}:null}});
+assert.match(box.innerHTML,/data-teach-study="s3"/);
+// Changer de salle referme le parchemin.
+click(fire);
+assert.doesNotMatch(box.innerHTML,/presence-sheet/);
+// Personne ne connaît le sort : grisé.
+studies.pop();
+game.campaign.company.roster=team.slice(0,2);
+click(fire);
+assert.match(box.innerHTML,/data-presence-open="teach:magic_room_fire" aria-pressed="false" disabled>[\s\S]*?<small>Personne ne connaît ce sort<\/small>/);
 delete rules.spellStudy;
 click("");
 click("director");
@@ -154,7 +230,7 @@ for(const key of Object.keys(art)){
   assert.ok(!classes["magic-entering"]);
   assert.ok(box.innerHTML.includes('data-room="'+code+'"'));
   assert.doesNotMatch(box.innerHTML,/magic-camera|magic-hit/);
-  assert.equal(focus,".magic-sheet h2");
+  assert.equal(focus,".magic-sheet .titre-carte");
   events.click({stopPropagation(){},target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:code}}:null}});
   assert.equal(chosen,code);
   click("");
@@ -209,13 +285,19 @@ click("books");
 assert.match(box.innerHTML,/data-study-stop="abc"/);
 levels.magic_room_staff=0;
 click("build");
-assert.match(box.innerHTML,/pictos\/batons.webp/);
+// Construction des salles : chaque salle en vignette à son dernier niveau (Idan, 2026-12-26 : « l'effet Big Mac »).
+assert.match(box.innerHTML,/<article class="plan"><img class="plan-vignette" src="assets\/magic-school\/interiors\/Baton-10\.webp" alt="" loading="lazy"><div><strong>Salle du Bâton<\/strong>/);
+assert.doesNotMatch(box.innerHTML,/school-mark|pictos\/ecole-/,"plus les pictos des écoles");
 assert.match(box.innerHTML,/aria-label="Fermer">×/);
-assert.ok(fs.existsSync(path.join(web,"assets/pictos/batons.webp")));
+assert.ok(fs.existsSync(path.join(web,"assets/magic-school/interiors/Baton-10.webp")));
 const roomsBefore=rules.trainingRooms;
 rules.trainingRooms=c=>[...roomsBefore(c),{code:school,building:school,label:"Salle généraliste"}];
-click(school);
+const chosenBefore=rules.captainTraining;
+rules.captainTraining=()=>null;
+run('campPresence.open="magic_school";renderBuildingPage()');
 assert.match(box.innerHTML,/class="cap-btn captain-train[^"]*" data-captain-train=/);
+rules.captainTraining=chosenBefore;
+run("presenceReset();renderBuildingPage()");
 assert.doesNotMatch(box.innerHTML,/<select/,"plus de liste déroulante pour le capitaine");
 rules.trainingRooms=roomsBefore;
 assert.doesNotMatch(box.innerHTML,/data-school-picker/);
@@ -273,10 +355,26 @@ for(const [room,name,spellName] of [
       assert.ok(fs.existsSync(path.join(web,file)),file);
       assert.ok(box.innerHTML.includes('src="'+file+'"'));
       assert.equal(box.innerHTML.match(/magic-school\/interiors\//g).length,1);
-      assert.ok(box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
-      assert.match(box.innerHTML,/Aucun élève dans cette salle/);
-      assert.ok(box.innerHTML.includes('data-captain-train="'+room+'"'));
-      assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
+      // Pas de picto de l'école dans la salle pour l'instant (Idan, 2026-12-26 : « On vire le picto de l'école »).
+      assert.ok(!box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
+      // Les mercenaires présents (Idan, 2026-12-26) : le bouton dans la salle, le parchemin à droite au clic.
+      assert.match(box.innerHTML,new RegExp('data-presence-open="'+room+'"[\\s\\S]*<b>À l’entraînement</b><small>Personne aujourd’hui</small>'));
+      if(n===1){
+        run(`campPresence.open="${room}";renderBuildingPage()`);
+        const opened=box.innerHTML.split('class="dorm-sheet presence-sheet"')[1]||"";
+        assert.match(opened,/Aucun élève dans cette salle/);
+        assert.match(opened,/<strong>0 \/ 1 places<\/strong>/);
+        const skill=room==="magic_room_staff"?"bâtons":"magie "+rules.campBuildingRow(room).nom.replace(/^Salle\s+/,"").toLocaleLowerCase("fr");
+        assert.ok(opened.includes(`L’entraînement permet de progresser en ${skill}.`),room);
+        assert.ok(opened.includes('data-captain-train="'+room+'">S’entraîner personnellement'),room);
+        run("presenceReset();renderBuildingPage()");
+      }
+      // Les raccourcis (Idan, 2026-12-26) : grisés sans élève ni manuel ; rien pour la Salle du Bâton.
+      if(room==="magic_room_staff") assert.doesNotMatch(box.innerHTML,/data-school="books"|data-presence-open="teach:/);
+      else {
+        assert.match(box.innerHTML,/data-presence-open="teach:[a-z_]+" aria-pressed="false" disabled>[\s\S]*?<b>Assigner un professeur<\/b><small>Aucun élève<\/small>/);
+        assert.match(box.innerHTML,/data-school="books" disabled>[\s\S]*?<b>Apprendre un sort<\/b><small>Aucun manuel<\/small>/);
+      }
       if(n===10) assert.match(box.innerHTML,/Niveau maximal/);
       else {
         assert.match(box.innerHTML,/picto-or.webp/);
@@ -301,18 +399,45 @@ for(const [room,name,spellName] of [
   rules.schoolDayOf=()=>({entries:(spellName?[1,2,3,4,5]:[1,2,3,4,5,6]).map(id=>({id,code:room,xp:120}))});
   rules.spellStudy.studiesOf=()=>spellName?[{kind:"perfect",id:9,room,studentId:6,spellName}]:[];
   click(room);
-  assert.match(box.innerHTML,/6\/6 places/);
-  assert.match(box.innerHTML,/Entraînement du capitaine/);
+  assert.match(box.innerHTML,/<span class="stn-nom">Titre de niveau non-rédigé<\/span><span class="stn-niveau">Niveau 10<\/span><\/div>/,
+    "ni les places (la jauge du module), ni ce qu'entraîne la salle (sa phrase) sous le titre de niveau");
+  assert.doesNotMatch(box.innerHTML,/room-sigil|pictos\/ecole-/,"pas de picto de l'école dans la salle, pour l'instant");
+  assert.doesNotMatch(box.innerHTML,/captain-train/,"le capitaine dans le module, pas sous la salle");
   if(room==="magic_room_staff"){
-    assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
+    assert.doesNotMatch(box.innerHTML,/data-presence-open="teach:/);
     assert.ok(box.innerHTML.includes(rules.campBuildingRow(room).description));
     console.log("Bâton : 55 couples école et salle, six places, capitaine et entraînement sans sorts OK");
     continue;
   }
-  assert.match(box.innerHTML,/data-school="studies"/);
-  click("studies");
-  assert.ok(box.innerHTML.includes("interiors/"+name+"-10.webp"));
-  assert.ok(run("magicSchoolUi.back()"));
+  // Celui qui perfectionne n'a pas de professeur (doc 12) : grisé.
+  assert.match(box.innerHTML,/data-presence-open="teach:[a-z_]+" aria-pressed="false" disabled>[\s\S]*?<small>Aucun élève<\/small>/);
   assert.ok(box.innerHTML.includes("interiors/"+name+"-10.webp"));
   console.log(name+" : 55 couples école et salle, six places, capitaine et apprentissages OK");
+}
+
+// « Apprendre un sort » depuis une salle (Idan, 2026-12-26 : « On fait les raccourcis ») : la Bibliothèque réduite aux
+// manuels de l'école de la salle ; la croix et le retour ramènent à la salle, son décor reste derrière.
+{
+  const spells={fireball:{nom:"Boule de feu",ecole:"Feu",code:"fireball"},wave:{nom:"Tsunami",ecole:"Eau",code:"wave"}};
+  ctx.manualRules=()=>({spellOf:item=>spells[item.spellCode]});
+  company.stock=[{itemType:"manual",id:31,spellCode:"fireball"},{itemType:"manual",id:32,spellCode:"wave"},{itemType:"manual",id:33,spellCode:"wave"}];
+  rules.spellStudy.studiesOf=()=>[];
+  levels[school]=levels[fire]=3;levels.magic_room_water=3;
+  run("magicSchoolUi.reset()");
+  click(fire);
+  assert.match(box.innerHTML,/data-school="books">[\s\S]*?<b>Apprendre un sort<\/b><small>1 manuel<\/small>/);
+  click("books");
+  assert.match(box.innerHTML,/<p>Manuels de sorts : Feu<\/p>/);
+  assert.ok(box.innerHTML.includes("Boule de feu")&&!box.innerHTML.includes("Tsunami"),"les seuls manuels du Feu");
+  assert.ok(box.innerHTML.includes("interiors/Feu-03.webp"),"la salle reste derrière");
+  assert.match(box.innerHTML,/class="plain-close" data-school="magic_room_fire"/);
+  assert.ok(run("magicSchoolUi.back()"));
+  assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Salle du Feu<\/p>/);
+  click("magic_room_water");
+  assert.match(box.innerHTML,/<small>2 manuels<\/small>/);
+  run("magicSchoolUi.reset()");
+  click("books");
+  assert.match(box.innerHTML,/<p>Manuels de sorts<\/p>/);
+  assert.ok(box.innerHTML.includes("Boule de feu")&&box.innerHTML.includes("Tsunami"),"depuis le hall : toute la bibliothèque");
+  console.log("Raccourci « Apprendre un sort » : manuels de l'école, retour à la salle OK");
 }

@@ -32,7 +32,9 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
     (2026-11-16) : blessé par des gobelins, il peut garder le trait « Phobie des gobelins », −30 en Courage face aux
     gobelins. La fiche leur réserve déjà une place : l'onglet Compétences, avec les aptitudes (2026-12-21 : « Notes les
     pour plus tard »).
-15. **Marchands** : leurs portraits et la négociation du capitaine ([doc 18](/design/#doc=18-merchants.md)).
+15. **Marchands** : leurs portraits et la négociation du capitaine ([doc 18](/design/#doc=18-merchants.md)). L'écran
+    est validé en l'état le 2026-12-26 ; il faudra peaufiner la partie marchand (Idan : « C'est pas parfait, ça
+    demandera une reprise »).
 16. **Rompre le contrat d'un mercenaire** (Idan, 2026-11-16) : plusieurs moyens, aux conséquences diverses, dont le
     licenciement définitif, la nuit, pendant son sommeil (« C'est ce qu'on appelle être un vrai cost killer ! »). Ni les
     moyens ni leurs conséquences ne sont définis. Aujourd'hui, on ne peut pas renvoyer un mercenaire.
@@ -109,6 +111,12 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
 - **Équilibrage** en général (Idan, 2026-10-03 ; section 3).
 - **Passe sur le texte de l'interface** : retirer tout ce qui est évident, pour l'immersion (Idan, 2026-10-30 : « on va
   virer du texte un peu partout »).
+- **Seconde passe graphique sur la construction** (Idan, 2026-12-26) : la fenêtre « Construction des salles » (École de
+  magie, bâtiments d'entraînement) en même temps que la page Construction du camp
+  ([doc 11](/design/#doc=11-camp-and-ruined-castle.md)).
+- **Une salle en chantier et son bâtiment** (Idan, 2026-12-26 : « On verra si on change plus tard. Laisse comme ça ») :
+  aujourd'hui, le bâtiment monte en parallèle de sa salle en chantier
+  ([doc 11](/design/#doc=11-camp-and-ruined-castle.md)).
 
 ## 2 bis — Optimisation V2 : la qualité des textes
 

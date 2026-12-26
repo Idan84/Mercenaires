@@ -1,10 +1,6 @@
 "use strict";
 
-// Marchand du jour (doc 18 ; Idan, 2026-10-30 et 2026-10-31) : son portrait et son nom ; deux onglets, « Acheter » (son
-// étal de 10 articles) et « Vendre » (le stock de l'Intendance, ses armes d'abord). Une case par objet, la carte d'objet
-// au survol, le prix dessous. L'affinité et les chiffres de l'intendant ne sont pas affichés : seul son visage dit qu'il
-// négocie. « Rien que pour toi, capitaine » : à +100 d'affinité, le bouton « Parler » s'allume ; sa réplique, l'objet,
-// « Je prends » ou « Pas aujourd'hui ». Règles : game-core/merchants.js.
+// Accueil et transactions. Règles dans game-core/merchants.js et village-market.js.
 function merchantRules(){
   return game.merchantRules||(game.merchantRules=MercenairesMerchants.createMerchantRules({reference:game.referenceData,
     generator:game.generator,affinity:affinityRules(),
@@ -38,96 +34,120 @@ function renderMerchantPortrait(m){
   return `<span class="merchant-portrait">${m.portrait?`<img src="${esc(m.portrait)}" alt="">`:`<span class="merchant-initials">${esc(initials)}</span>`}</span>`;
 }
 
-function renderMerchantHead(visit,subtitle=null){
-  const m=visit.merchant,gold=Math.round(game.campaign.company.gold),steward=visit.steward;
-  return `${renderMerchantPortrait(m)}
-    <div class="merchant-name"><h2>${esc(m.name)}</h2><small>${esc(subtitle??(m.culture||m.people||""))}</small></div>
-    ${visit.special?`<button type="button" class="talk-offer-btn merchant-talk-btn" data-merchant-talk title="${esc(m.name)} a quelque chose pour vous">Parler</button>`:""}
-    ${steward?`<span class="merchant-steward" title="${esc(steward.name)} négocie pour vous">${steward.npc?oldStewardPortrait(steward,"compact"):renderAvatar(steward,{variant:"compact",kind:"portrait"})}</span>`:""}
-    <span class="merchant-gold" title="Caisse de la compagnie"><b${gold<0?' class="is-negative"':""}>${fmt(gold)}</b> PO</span>`;
+function merchantSteward(steward){
+  if(!steward)return "";
+  return `<span class="merchant-steward" title="${esc(steward.name)} négocie pour vous">${steward.npc?oldStewardPortrait(steward,"compact"):renderAvatar(steward,{variant:"compact",kind:"portrait"})}</span>`;
 }
 
-// Une case : l'objet (carte au survol), le nombre en pastille, le prix et le bouton.
 function merchantAmount(price,short){
   return short?'<span class="merchant-price is-short">'+fmt(price)+'</span>':fmt(price);
 }
-function renderMerchantCard({item,count=1,price,action,attr,wanted=false,short=false,disabled=false,tip=""}){
-  return `<li class="merchant-card${wanted?" merchant-card--wanted":""}"${wanted?` title="Ses armes : il en donne un bon prix"`:""}>
-    <span class="merchant-tile">${gearTile({id:"merchant",label:item.name},item)}${count>1?`<span class="stock-count">${count}</span>`:""}</span>
-    <b class="merchant-price${short?" is-short":""}">${price===null?"—":fmt(price)+" PO"}</b>
-    <button type="button" class="merchant-action primary" ${attr}${disabled?" disabled":""}${tip?` title="${esc(tip)}"`:""}>${action}</button>
-  </li>`;
+const merchantPage={page:0,total:1,rows:[],picked:0};
+function resetMerchantPage(){merchantPage.page=merchantPage.picked=0;}
+function turnMerchantPage(step){
+  const next=merchantPage.page+step;
+  if(next<0||next>=merchantPage.total)return;
+  merchantPage.page=next;
+  merchantPage.picked=0;
+  renderMerchant();
 }
-
-// Deux objets identiques (même objet, même tier) forment une case « × 2 », comme à l'Intendance.
-function merchantGroups(entries,itemOf){
+function merchantRows(visit,buy,items){
   const groups=new Map();
-  for(const entry of entries){
-    const item=itemOf(entry),key=item.itemType+"|"+item.name+"|"+item.tier;
-    if(!groups.has(key)) groups.set(key,{item,entry,count:0});
-    groups.get(key).count+=1;
+  for(const entry of buy?visit.offers:items){
+    const item=buy?entry.item:entry;
+    if(!buy&&stockKind(item)!==merchantView.kind)continue;
+    const offer=buy?entry:visit.buyback(item);
+    const key=JSON.stringify([stockGroupKey(item),offer.price,item.qualityCode,item.gemSlots]);
+    if(!groups.has(key))groups.set(key,{item,id:entry.id,count:0,price:offer.price,specialty:!!offer.specialty});
+    groups.get(key).count++;
   }
-  return [...groups.values()];
+  return [...groups.values()].sort((a,b)=>Number(b.specialty)-Number(a.specialty)||(b.price||0)-(a.price||0));
 }
-
-// Acheter : l'étal, du plus cher au moins cher ; « Acheter » prend un exemplaire.
-function renderMerchantBuy(visit){
-  const gold=game.campaign.company.gold;
-  const rows=merchantGroups(visit.offers,o=>o.item).sort((a,b)=>(b.entry.price||0)-(a.entry.price||0));
-  if(!rows.length) return `<p class="stock-empty">Étal vide</p>`;
-  return `<ul class="merchant-grid">${rows.map(({item,entry,count})=>{
-    const short=entry.price!==null&&gold<entry.price;
-    return renderMerchantCard({item,count,price:entry.price,action:"Acheter",attr:`data-merchant-buy="${esc(entry.id)}"`,
-      short,disabled:entry.price===null||short});
-  }).join("")}</ul>`;
+function pickMerchantItem(index){
+  const row=merchantPage.rows[index];
+  if(!row)return;
+  merchantPage.picked=index;
+  const content=$("merchant-content"),tiles=content.querySelectorAll("[data-merchant-pick]");
+  tiles.forEach((tile,i)=>tile.setAttribute("aria-pressed",String(i===index)));
+  const buy=merchantView.tab==="buy",short=buy&&row.price>game.campaign.company.gold;
+  const label=row.price==null?"Refusé":(buy?"Acheter":"Vendre")+" · "+fmt(row.price)+" PO";
+  const info=[row.item.qualityName,short?"Or insuffisant":row.specialty?"Spécialité du marchand":""];
+  const action=`<button type="button" class="qm-button qm-red" data-merchant-${buy?"buy":"sell"}="${esc(row.id)}"${short||row.price==null?" disabled":""}>${esc(label)}</button>`;
+  fillStockDetail(content.querySelector(".qm-detail"),tiles[index].querySelector("template")?.innerHTML||renderItemCard(row.item),info,action);
 }
-
-// Vendre : le stock de l'Intendance, par catégorie (onglets en icônes, comme à l'Intendance) ; ses armes d'abord, puis
-// le prix. On vend un exemplaire à la fois : le prix affiché est celui du prochain.
-const merchantKindOf=item=>item.forSale?"sale":typeof STOCK_KINDS!=="undefined"&&STOCK_KINDS.includes(item.itemType)?item.itemType:"weapon";
-function renderMerchantKinds(items){
-  if(typeof STOCK_TABS==="undefined") return "";
-  const categories=items.some(i=>i.forSale)?[["sale","À vendre","coin"],...STOCK_TABS]:STOCK_TABS;
-  const count=kind=>items.filter(item=>merchantKindOf(item)===kind).length;
-  if(!count(merchantView.kind)) merchantView.kind=categories.find(([kind])=>count(kind))?.[0]||merchantView.kind;
-  return `<div class="stock-tabs merchant-kinds" role="tablist">${categories.map(([kind,label,icon])=>{
-    const active=kind===merchantView.kind,n=count(kind);
-    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" data-merchant-kind="${kind}" title="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}>${kind==="sale"?"À vendre":gearIcon(icon)}<small>${n}</small></button>`;
-  }).join("")}</div>`;
-}
-function renderMerchantSell(visit){
-  const items=game.campaign.company.stock||[];
-  if(!items.length) return `<p class="stock-empty">Rien à vendre</p>`;
-  const kinds=renderMerchantKinds(items);
-  const shown=typeof STOCK_TABS==="undefined"?items:items.filter(item=>merchantKindOf(item)===merchantView.kind);
-  const rows=merchantGroups(shown,item=>item).map(g=>({...g,...visit.buyback(g.item)}))
-    .sort((a,b)=>(b.specialty-a.specialty)||((b.price||0)-(a.price||0)));
-  return `${kinds}<ul class="merchant-grid">${rows.map(r=>renderMerchantCard({item:r.item,count:r.count,price:r.price,action:"Vendre",
-    attr:`data-merchant-sell="${esc(r.item.id)}"`,wanted:r.specialty,disabled:r.price===null,tip:r.price===null?"Il n’en veut pas":""})).join("")}</ul>`;
+function renderMerchantStock(content,visit){
+  const buy=merchantView.tab==="buy",items=game.campaign.company.stock||[];
+  const before=merchantView.kind;
+  const tabs=buy?"":`<nav class="stock-tabs" role="tablist" aria-label="Réserves">${stockTabs(items,merchantView,"kind","data-merchant-kind")}</nav>`;
+  if(merchantView.kind!==before)resetMerchantPage();
+  const rows=merchantRows(visit,buy,items),columns=5;
+  const pages=stockPages([{rows}],columns,2);
+  merchantPage.total=pages.length;
+  merchantPage.page=Math.min(merchantPage.page,pages.length-1);
+  merchantPage.rows=pages[merchantPage.page].flatMap(line=>line.flatMap(g=>g.rows));
+  const grid=merchantPage.rows.map((r,i)=>{
+    const short=buy&&r.price>game.campaign.company.gold;
+    const price=`<span class="merchant-price${short?" is-short":""}">${r.price==null?"—":fmt(r.price)+" PO"}</span>`;
+    return stockTileMarkup(r,"data-merchant-pick",i,price);
+  }).join("");
+  const pager=campPages(merchantPage.page,pages.length,'data-merchant-step="-1"','data-merchant-step="1"');
+  content.innerHTML=`${tabs}<div class="qm-columns">
+    <section class="qm-left"><h3 class="qm-category">${buy?"Étal du jour":"Réserves de la compagnie"}</h3>
+    ${grid?`<ul class="qm-line stock-grid" style="--stock-cols:${columns}">${grid}</ul>`:`<p class="stock-empty">${buy?"Étal vide":"Rien à vendre"}</p>`}
+    <div>${pager}</div></section><section class="qm-detail"></section></div>`;
+  if(grid)pickMerchantItem(Math.min(merchantPage.picked,merchantPage.rows.length-1));
 }
 
 // Bois et pierre chez Serge : le cours du jour à l'unité et sa variation, la réserve de la compagnie, le nombre de lots
 // de 100, « Acheter » et « Vendre » au prix du lot ; dessous, son avis sur demain (sa réplique du jour).
 const villageUnit=price=>(Number(price)||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const villagePercent=change=>(Math.abs(Number(change)||0)*100).toLocaleString("fr-FR",{maximumFractionDigits:1});
+function villageTotals(q,lots,company){
+  const buy=q.buy*lots,sell=q.sell*lots,units=q.lot*lots;
+  const valid=Number.isSafeInteger(lots)&&lots>=1&&[buy,sell,units].every(Number.isSafeInteger);
+  return {
+    buy:{label:valid?"Acheter · "+fmt(buy)+" PO":"Acheter",disabled:!valid||company.gold<buy},
+    sell:{label:valid?"Vendre · "+fmt(sell)+" PO":"Vendre",disabled:!valid||(Number(company[q.resource])||0)<units},
+    units,valid
+  };
+}
+function villageLotCount(input){
+  return Number(input?.value??1);
+}
+function refreshVillageLots(input){
+  const section=input.closest(".village-good"),res=input.dataset.villageLots;
+  const q={resource:res,buy:Number(section.dataset.buy),sell:Number(section.dataset.sell),lot:Number(section.dataset.lot)};
+  const lots=villageLotCount(input),amounts=villageTotals(q,lots,game.campaign.company);
+  for(const action of ["buy","sell"]){
+    const button=section.querySelector("[data-village-"+action+"]");
+    button.textContent=amounts[action].label;
+    button.disabled=amounts[action].disabled;
+    button.title=!amounts.valid?"Saisir un nombre entier de lots":!button.disabled?"":action==="buy"?"Or insuffisant":"Il faut "+fmt(amounts.units)+" unités";
+  }
+  section.querySelector(".offer-field span").textContent=lots===1?"lot":"lots";
+  section.querySelector('[data-quantity-step="-1"]').disabled=lots<=1;
+}
 function renderVillageGoods(visit){
-  const c=game.campaign,gold=c.company.gold;
-  return `<div class="village-goods">${VILLAGE_GOODS.map(([res,label,picto])=>{
-    const q=visit.resources[res],have=Number(c.company[res])||0;
-    const change=q.change?`<span class="village-change village-change--${q.change>0?"up":"down"}">${q.change>0?"+":"−"}${villagePercent(q.change)} %</span>`:"";
-    return `<section class="village-good" aria-label="${esc(label)}">
-        <header><img src="assets/hud/picto-${picto}.webp" alt=""><h3>${esc(label)}</h3>
-          <span class="village-course"><b>${villageUnit(q.price)}</b> PO l’unité</span>${change}</header>
-        <p class="village-stock">En réserve <b>${fmt(have)}</b></p>
-        <div class="village-trade">
-          ${campQuantity("Lots de "+fmt(q.lot),{id:"village-lots-"+res,min:1,value:1,resource:res})}
-          <button type="button" class="primary" data-village-buy="${res}"${gold<q.buy?" disabled":""}>Acheter · ${merchantAmount(q.buy,gold<q.buy)} PO</button>
-          <button type="button" class="primary" data-village-sell="${res}"${have<q.lot?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>Vendre · ${fmt(q.sell)} PO</button>
-        </div>
-        ${q.opinion.text?`<blockquote class="village-opinion">« ${esc(q.opinion.text)} »</blockquote>`:""}
-      </section>`;
+  const company=game.campaign.company;
+  return `<div class="qm-columns village-goods">${VILLAGE_GOODS.map(([res,label,picto])=>{
+    const q=visit.resources[res],have=Number(company[res])||0;
+    const amounts=villageTotals({...q,resource:res},1,company);
+    const delta=q.change>0?"+":q.change<0?"−":"";
+    return `<section class="village-good" data-buy="${q.buy}" data-sell="${q.sell}" data-lot="${q.lot}" aria-label="${esc(label)}">
+      <header><img src="assets/hud/picto-${picto}.webp" alt=""><div><h3>${esc(label)}</h3>
+        <p class="village-stock">${fmt(have)} en réserve</p></div></header>
+      <p class="village-course">Cours du jour <b>${villageUnit(q.price)} PO l’unité</b>
+        <strong class="village-change${q.change?" village-change--"+(q.change>0?"up":"down"):""}">${delta}${villagePercent(q.change)} %</strong></p>
+      ${campQuantity("Lots de "+fmt(q.lot),{id:"village-lots-"+res,min:1,value:1,resource:res})}
+      <div class="village-trade" aria-live="polite">
+        <button type="button" class="qm-button" data-village-buy="${res}"${amounts.buy.disabled?' disabled title="Or insuffisant"':""}>${amounts.buy.label}</button>
+        <button type="button" class="qm-button" data-village-sell="${res}"${amounts.sell.disabled?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>${amounts.sell.label}</button>
+      </div>
+      ${q.opinion.text?`<blockquote class="village-opinion">« ${esc(q.opinion.text)} »</blockquote>`:""}
+    </section>`;
   }).join("")}</div>`;
 }
+
 function renderMerchant(){
   const c=game.campaign;
   // Le Marchand de la barre du bas (Idan, 2026-11-14) : grisé sans marchand ; Serge est toujours là (Idan, 2026-12-23).
@@ -140,24 +160,16 @@ function renderMerchant(){
   const who=merchantView.who==="itinerant"&&itinerant?"itinerant":merchantView.who==="village"&&village?"village":itinerant?"itinerant":village?"village":null;
   const visit=who==="village"?village:itinerant;
   if(typeof merchantHome!=="undefined") merchantHome.render(visit,who,village,itinerant);
-  const head=$("merchant-head"),tabs=$("merchant-tabs"),content=$("merchant-content");
-  if(!visit){
-    head.innerHTML=`<div class="merchant-name"><h2>Pas de marchand aujourd’hui</h2></div>`;
-    tabs.innerHTML=content.innerHTML="";
+  const content=$("merchant-content");
+  if(!visit||typeof merchantHome==="undefined"||!merchantHome.trading){content.innerHTML="";return;}
+  if(merchantView.tab==="goods"&&who==="village"){
+    content.innerHTML=renderVillageGoods(visit);
+    content.querySelectorAll("[data-village-lots]").forEach(refreshVillageLots);
     return;
   }
-  head.innerHTML=renderMerchantHead(visit,who==="village"?"Marchand du village":null);
-  const sections=[["buy","Acheter",visit.offers.length],["sell","Vendre",(c.company.stock||[]).length],
-    ...(who==="village"?[["goods","Bois et pierre",null]]:[])];
-  if(!sections.some(([tab])=>tab===merchantView.tab)) merchantView.tab="buy";
-  tabs.innerHTML=sections.map(([tab,label,n])=>{
-    const active=tab===merchantView.tab;
-    return `<button type="button" role="tab" class="merchant-tab${active?" active":""}" aria-selected="${active}" data-merchant-tab="${tab}">${label}${n==null?"":`<small>${n}</small>`}</button>`;
-  }).join("");
-  content.innerHTML=merchantView.tab==="goods"?renderVillageGoods(visit):merchantView.tab==="sell"?renderMerchantSell(visit):renderMerchantBuy(visit);
+  renderMerchantStock(content,visit);
 }
 
-// « Rien que pour toi, capitaine » : sa réplique (merchants.json, repliques.rien_que_pour_toi), l'objet et son prix.
 function openMerchantTalk(){
   const visit=merchantVisit(),special=visit?.special;
   if(!special) return;
@@ -197,7 +209,8 @@ function merchantTrade(kind,id){
 function villageGoodsTrade(kind,res){
   const rules=villageMarketRules();
   if(!rules) return;
-  const lots=Math.max(1,Math.floor(Number(document.querySelector?.(`[data-village-lots="${res}"]`)?.value)||1));
+  const lots=villageLotCount(document.querySelector?.(`[data-village-lots="${res}"]`));
+  if(!Number.isSafeInteger(lots)||lots<1)return;
   const result=kind==="buy"?rules.buyLots(game.campaign,res,lots):rules.sellLots(game.campaign,res,lots);
   if(!result.ok){ tavernLog(result.reason,"warn"); renderMerchant(); return; }
   const label=VILLAGE_GOODS.find(([key])=>key===res)?.[1]||res,name=rules.merchant.name;
@@ -211,23 +224,33 @@ function villageGoodsTrade(kind,res){
 }
 
 function initializeMerchantUi(){
+  document.addEventListener("input",event=>{
+    if(event.target.matches?.("[data-village-lots]"))refreshVillageLots(event.target);
+  });
+  let turn;
+  document.addEventListener("wheel",e=>{
+    if(merchantView.tab!=="goods"&&merchantPage.total>1&&e.target.closest?.("#merchant-content .qm-columns"))(turn??=pageWheel(turnMerchantPage))(e);
+  },{passive:false});
+  document.addEventListener("keydown",e=>{
+    const tile=e.target.closest?.("[data-merchant-pick]");
+    if(tile&&["Enter"," "].includes(e.key)){e.preventDefault();tile.click();}
+  });
+
   document.addEventListener("click",event=>{
     const who=event.target.closest?.("[data-merchant-who]");
     if(who){ merchantView.who=who.dataset.merchantWho; renderMerchant(); return; }
     const goods=event.target.closest?.("[data-village-buy],[data-village-sell]");
     if(goods&&!goods.disabled){ villageGoodsTrade(goods.dataset.villageBuy?"buy":"sell",goods.dataset.villageBuy||goods.dataset.villageSell); return; }
-    const tab=event.target.closest?.("[data-merchant-tab]");
-    if(tab){
-      merchantView.tab=tab.dataset.merchantTab;
-      if(merchantView.tab==="sell"&&game.campaign.company.stock?.some(i=>i.forSale)) merchantView.kind="sale";
-      renderMerchant(); return;
-    }
+    const step=event.target.closest?.("[data-merchant-step]");
+    if(step){turnMerchantPage(Number(step.dataset.merchantStep));return;}
+    const pick=event.target.closest?.("[data-merchant-pick]");
+    if(pick){pickMerchantItem(Number(pick.dataset.merchantPick));return;}
     if(event.target.closest?.("[data-merchant-talk]")){ openMerchantTalk(); return; }
     if(event.target.closest?.("[data-merchant-talk-close]")){ $("merchant-talk-dialog").close(); return; }
     const special=event.target.closest?.("[data-merchant-special]");
     if(special&&!special.disabled){ $("merchant-talk-dialog").close(); merchantTrade("special"); return; }
     const kind=event.target.closest?.("[data-merchant-kind]");
-    if(kind){ merchantView.kind=kind.dataset.merchantKind; renderMerchant(); return; }
+    if(kind){ resetMerchantPage(); merchantView.kind=kind.dataset.merchantKind; renderMerchant(); return; }
     const buy=event.target.closest?.("[data-merchant-buy]");
     if(buy&&!buy.disabled){ merchantTrade("buy",buy.dataset.merchantBuy); return; }
     const sell=event.target.closest?.("[data-merchant-sell]");

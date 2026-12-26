@@ -108,8 +108,8 @@ async function loadReferenceData(base = "/data/") {
   const data = Object.fromEntries(entries);
   const montures = loadMountAvatarCatalog(data);
   const ennemis = loadEnemyAvatarCatalog(data);
-  [data.avatars, data.equipmentSilhouettes, data.tagWorkshop] = await Promise.all([loadAvatarCatalog(data, base),
-    loadSilhouetteCatalog(data), loadTagWorkshop(data.tagWorkshop)]);
+  [data.avatars, data.equipmentSilhouettes, data.tagWorkshop, data.cultureColors] = await Promise.all([loadAvatarCatalog(data, base),
+    loadSilhouetteCatalog(data), loadTagWorkshop(data.tagWorkshop), loadCultureColors(data.cultureColors)]);
   data.mountAvatars = await montures;
   data.enemyAvatars = await ennemis;
   return data;
@@ -173,6 +173,28 @@ async function loadTagWorkshop(workshop) {
     return doc && Array.isArray(doc.tags) && Array.isArray(doc.tests) ? { ...doc, version: live.version, date: live.date } : workshop;
   } catch {
     return workshop;
+  }
+}
+
+// Les couleurs des cultures réglées dans la Design Lab (Idan, 2026-12-26 : Charte → Couleurs des cultures,
+// design/api/couleurs.php → media/couleurs-cultures/actuel.json) : elles priment sur celles du dépôt
+// (data/reference/culture-colors.json), culture par culture. Sans elles (serveur local, tests, réseau), celles du dépôt.
+function mergeCultureColors(table, live) {
+  const couleurs = live && typeof live.couleurs === "object" && !Array.isArray(live.couleurs) ? live.couleurs : null;
+  if (!table || !Array.isArray(table.rows) || !couleurs) return table;
+  const rows = table.rows.map(row => {
+    const hex = couleurs[row.cle];
+    return typeof hex === "string" && /^#[0-9a-f]{6}$/i.test(hex) ? { ...row, couleur: hex.toLowerCase(), couleur_depot: row.couleur } : row;
+  });
+  return { ...table, rows, reglage: { version: live.version, date: live.date } };
+}
+async function loadCultureColors(table) {
+  try {
+    const response = await fetch("/media/couleurs-cultures/actuel.json?t=" + Date.now(), { cache: "no-store" });
+    if (!response.ok || !/json/i.test(response.headers.get("content-type") || "")) return table;
+    return mergeCultureColors(table, await response.json());
+  } catch {
+    return table;
   }
 }
 

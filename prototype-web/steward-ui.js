@@ -57,9 +57,17 @@ function renderStewardPanel(panel=$("steward-panel")){
   const compact=panel===$("steward-panel")||typeof renderPostHolder!=="function";
   const appoint=()=>stewardCandidates(game.campaign).length?
     `<button type="button" class="cap-btn" data-post-picker="steward" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`:"";
+  // À l'Intendance, la carte du directeur (merc-card-ui.js), comme au Dispensaire et à l'École ; l'icône ouvre sa discussion.
+  const card=typeof renderDirectorCard==="function"&&panel===$("steward-panel");
   if(steward&&isOldSteward(steward)){
     const old=oldStewardCopy();
     const detail=String(old.panel?.detail||"").replace("{intendance}",fmt(Number(steward.skills?.camp?.Intendance)||0));
+    if(card){
+      // Sans « Nommer un intendant » (Idan, 2026-12-26) : on le remplace en proposant le poste depuis une fiche.
+      panel.innerHTML=renderDirectorCard({holder:steward,title:postNoun("steward","Intendant"),avatar:oldStewardPortrait(steward,"compact"),
+        talk:"data-steward-talk",detail});
+      return;
+    }
     panel.innerHTML=`<div class="steward-card" title="${esc(detail)}">
       <button type="button" class="steward-face" data-steward-talk aria-label="${esc(copy.talk)}">${oldStewardPortrait(steward,"compact")}</button>
       <div class="steward-info"><small>${esc(stewardFill(copy.steward_title,steward))}</small><strong>${esc(steward.name)}</strong></div>
@@ -74,11 +82,20 @@ function renderStewardPanel(panel=$("steward-panel")){
       panel.innerHTML=renderPostHolder(steward,{title:stewardFill(copy.steward_title,steward),detail,action:`<button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>`});
       return;
     }
+    if(card){
+      panel.innerHTML=renderDirectorCard({holder:steward,title:postNoun("steward","Intendant"),talk:"data-steward-talk",detail});
+      return;
+    }
     panel.innerHTML=`<div class="steward-card" title="${esc(detail)}">
       <button type="button" class="steward-face" data-character-id="${esc(steward.id)}" data-merc-hover="${esc(steward.id)}" aria-label="Voir la fiche de ${esc(steward.name)}">${renderAvatar(steward,{variant:"compact",kind:"portrait"})}</button>
       <div class="steward-info"><small>${esc(stewardFill(copy.steward_title,steward))}</small><strong>${esc(steward.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>
     </div>`;
+    return;
+  }
+  if(card){
+    panel.innerHTML=renderDirectorCard({title:postNoun("steward","Intendant"),offer:'data-post-picker="steward"',
+      disabled:!stewardCandidates(game.campaign).length});
     return;
   }
   panel.innerHTML=(panel===$("steward-panel")?'<p class="qm-vacant">Poste vacant</p>':"")+appoint();

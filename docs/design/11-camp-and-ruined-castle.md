@@ -127,6 +127,8 @@ d'où les candidats qui traînent longtemps à la taverne faute de succès.
   part et d'autre du plat : on fait tourner les plats disponibles (celui du tavernier aussi, avec sa phrase), puis on
   valide (le plat du tavernier est alors goûté). Le niveau et l'amélioration de la salle sont sur son écran (Idan,
   2026-12-23).
+- **Les boissons** (Idan, 2026-12-26) : une carte grisée au-dessus d'Améliorer, à venir (« On pourra saouler à mort
+  nos mercenaires, mais ça sera pour plus tard ») ; sa règle reste à définir.
 - **Chaque matin**, le **plat du jour** donne **40 × niveau XP** dans sa caractéristique à **chaque mercenaire au camp**
   (blessés, fatigués et prisonniers du Cachot compris ; pas ceux partis en contrat, chasse ou garde du corps). Pas de
   multiplicateur.
@@ -235,6 +237,9 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
 
 - **Écran** (maquette d'Idan, 2026-11-14) : fond selon la qualité (une image par niveau) ; Agrandir, Améliorer, Quartier
   du lieutenant, Mes mercenaires.
+- **Construction** (Idan, 2026-12-26) : sous Mes mercenaires, la carte Construction ouvre à droite un second parchemin
+  avec la case des esclaves, Agrandir, Améliorer (« Réduit la fatigue »), Quartier du lieutenant et Construire une
+  chambre VIP, grisé : la chambre VIP est à venir, sa fonction reste à définir.
 - **Tous les mercenaires, dans le dortoir** (Idan, 2026-12-22 : « C'est une partie qui devrait être dans le dortoir » ;
   « un truc à la Facet ! … savoir à qui donner l'arc… donc beaucoup de choix » ; liste validée le même jour). La
   ligne Mes mercenaires et le compteur de la barre du haut l'ouvrent. La page ne défile jamais (« pas la scroll du
@@ -313,8 +318,10 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
   Illusion, Invocation, Transmutation, Télékinésie), **10 niveaux** chacune, **au plus au niveau de l'École** (un niveau
   en chantier ne compte pas) ;
 - **barème des bâtiments du camp** : le prix des chantiers (§1, Idan, 2026-12-24 ; avant : 500 × n² PO et 4 × n
-  jours pour tous) ; **un chantier par bâtiment et par salle**, en
-  parallèle entre eux et avec le dortoir ; or payé au lancement, niveau atteint le matin du dernier jour ;
+  jours pour tous) ; **une seule salle en chantier à la fois par bâtiment** (Idan, 2026-12-26 : « Que ce soit pour la
+  magie ou le ludus, on ne peut construire qu'une salle à la fois, comme le dortoir »), construction ou amélioration,
+  les autres attendent ; le bâtiment lui-même monte en parallèle de sa salle, et les bâtiments en parallèle entre eux
+  et avec le dortoir ; or payé au lancement, niveau atteint le matin du dernier jour ;
 - **places** : **1 + ⌊niveau ÷ 2⌋**, pour l'École elle-même (la salle généraliste : Puissance magique ; la Réserve de
   mana se travaille au Sauna) comme pour chaque salle ; **66 places** quand tout est au niveau 10, Salle du Bâton
   comprise ;
@@ -365,6 +372,13 @@ camp ») :
 **Apprendre un sort** : avec le manuel, dans la salle de l'école du sort, avant l'entraînement libre, jusqu'à ce que
 l'élève sache ; s'il part en mission, son apprentissage est en pause (§16) ; professeur facultatif ; règles au doc 12.
 
+**Le hall de l'École, replié** (Idan, 2026-12-26 : « un bouton retractable : à l'ouverture, on a à un bandeau à gauche
+avec marqué sur le côté Ecole de Magie. Au clic, il s'ouvre et met le bandeau actuel ») : à l'arrivée dans l'École, le
+parchemin du hall est replié en un bandeau de sa hauteur, « École de magie » écrit de bas en haut, qui part du bord
+gauche de la fenêtre de jeu, sans marge (« 0 pixel de marge »), coupé par elle ; on voit tout le hall et ses dix portes. Au clic, le parchemin se déplie depuis le bandeau en un quart de seconde ; ouvert, il le
+reste pendant la visite (une salle, puis le retour au hall) ; sa languette « ‹ », au bord droit, ou Échap le replient.
+Les salles gardent leur parchemin ouvert.
+
 ### Bâtiments d'entraînement (Idan, 2026-11-02 et 2026-11-03)
 
 Sur le modèle de l'École : un bâtiment, un maître, une **salle principale** (ce qu'on y travaille sans aile) et des
@@ -377,6 +391,20 @@ fois le bâtiment construit ; ils dorment au dortoir et partent en mission (Idan
 tient qu'un poste (intendant, médecin, directeur, maître, lieutenant). **Niveau du maître** : sa valeur dans ce que travaille la salle (sa
 Force à la Meule…). Le directeur et ces quatre maîtres gagnent **20 XP de Transmission du savoir par élève de leur
 bâtiment et par jour**.
+
+**Le gabarit des bâtiments d'entraînement** (Idan, 2026-12-26 : « Gabarit sur le Ludus »), sur un fond noir uni en
+attendant leurs décors : à gauche, le parchemin du bâtiment, avec son titre, le sous-titre de niveau, la carte de son
+maître (vacant : « Proposer le poste »), « Construire une salle » (« Chantier en cours » et le nom de la salle pendant
+un chantier), « À l'entraînement » pour la salle principale (les mercenaires présents, §9) et l'amélioration. Ses
+salles n'y sont pas, comme à l'École et aux Bains : le second bouton de la barre du bas mène au bâtiment et à ses
+salles construites. « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École, à droite du
+parchemin : chaque salle à bâtir en vignette 16:9 à son dernier niveau, même pour le premier (Idan : « c'est l'effet
+Big Mac »), ce qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied ; pendant un chantier, les
+autres salles attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son titre, son niveau, sa phrase,
+« À l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre,
+puis ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente,
+hachurée (les vignettes du Ludus, l'image des lignes d'amélioration). Le Ludus d'abord ; les autres bâtiments
+suivront une fois le gabarit validé.
 
 **Ludus** — maître : **le Doctore**.
 
@@ -686,23 +714,39 @@ la durée des blessures.
 - **XP** : chaque blessé guéri pendant qu'il est en poste lui donne **40 XP de Médecine par jour** de blessure.
 
 **La page du Dispensaire** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1010) : un fond par
-niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau et la réduction de
-convalescence, le médecin (le nommer ou lui retirer le poste), « Voir les blessés » et l'amélioration. Le registre des
-blessés : 20 par page (4 × 5), du plus près de guérir au plus loin, flèches et molette ; un clic ouvre la fiche et sa
-discussion (le capitaine : la fiche seule). « Nommer un médecin » montre de même les candidats, par Médecine
-décroissante. La croix et Échap reviennent à l'accueil ; le bouton du lieu de la barre du bas mène aux bâtiments.
-Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») : « Aucun blessé. Soit vous êtes
-remarquablement compétent, soit personne n'est rentré. »
+niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau, le médecin (le nommer
+ou lui retirer le poste), « Voir les blessés » et l'amélioration. Les blessés : le module des mercenaires présents
+(ci-dessous), du plus près de guérir au plus loin. « Nommer un médecin » montre les candidats dans le registre (20 par
+page, 4 × 5), par Médecine décroissante ; la croix et Échap reviennent à l'accueil ; le bouton Château de la barre du
+bas mène aux bâtiments. Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») :
+« Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n'est rentré. »
 
 **La page des Bains chauds** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1011) : un fond par
 niveau (`assets/baths/baths-1.webp` à `baths-5.webp`) ; le parchemin : le niveau, la fatigue réduite, le mana récupéré,
-« Voir les fatigués » (20 par page, du plus près d'être reposé au plus loin ; un clic ouvre la fiche et sa discussion)
-et l'amélioration. Le sauna se construit depuis cette page ; construit, sa porte (une par niveau du sauna,
-`door-1.webp` à `door-5.webp`) s'ouvre d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) :
-places, élèves du jour, « Entraîner le capitaine ici » (dès le lendemain matin ; puis le choix de sa salle) et
-amélioration (au plus le niveau des bains). La croix et Échap ramènent aux bains.
+« Voir les fatigués » (les mercenaires présents, du plus près d'être reposé au plus loin) et l'amélioration. Le sauna
+se construit depuis cette page ; construit, sa porte (une par niveau du sauna, `door-1.webp` à `door-5.webp`) s'ouvre
+d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) : places, « À l'entraînement » (le
+capitaine s'y inscrit, ci-dessous) et amélioration (au plus le niveau des bains). Le second bouton de la barre du bas
+(Bains chauds, Sauna) et Échap ramènent aux bains ; plus de croix en haut du sauna (Idan, 2026-12-26).
+
+**Les mercenaires présents** (Idan, 2026-12-26), le même module au Dispensaire, aux Bains, au Sauna et dans les salles
+de l'École. La Salle généraliste n'est qu'un bouton du parchemin de l'École (« À l'entraînement »), qui ouvre le
+module. Ailleurs, dans le parchemin du lieu, le bouton du dispensaire, dont l'intitulé varie (« Voir les blessés »,
+« Voir les fatigués », « À l'entraînement »). Il ouvre à droite un parchemin de la taille de celui du marchand : le
+titre en rouge (« Les mercenaires blessés », « Les mercenaires fatigués », « À l'entraînement »), la jauge du Dortoir
+pour les lieux à places limitées, deux lignes sur le lieu, puis les cartes du registre du Dispensaire, sans filets
+(portrait, nom, titre, et selon le lieu les jours restants, l'XP du jour, ce qu'il apprend ou « En pause »), dix par
+page (5 × 2), flèches et molette ; un clic ouvre sa fiche. Dans les salles d'entraînement, en bas du parchemin,
+centré, le bouton « S'entraîner personnellement » ; choisi, il disparaît et la carte du capitaine se met en première
+case (« Dès demain » avant son premier jour), avec une petite croix en haut à droite pour le retirer de l'entraînement.
+La croix du parchemin et Échap le referment, changer de lieu aussi. Les deux lignes sont validées (Idan, 2026-12-26) :
+celle du Dispensaire est d'Idan, les autres reprennent la compétence travaillée par la salle. Dans le parchemin d'une
+salle (Sauna, salles de l'École), sous le titre de niveau, ni les places (la jauge du module les montre) ni ce
+qu'entraîne la salle ; pas de picto de l'école pour l'instant ; un peu d'air au-dessus de « Faire venir des esclaves » ;
+pas de croix en haut : le second bouton de la barre du bas (le lieu et ses salles) et Échap (Idan, 2026-12-26).
 Le parchemin du Dispensaire, des Bains et du Sauna est centré en hauteur entre la barre du haut et la chaîne de la
-barre du bas (Idan, 2026-12-24).
+barre du bas (Idan, 2026-12-24), à la hauteur de son contenu, avec un peu d'air au-dessus de « Faire venir des
+esclaves », comme les salles (Idan, 2026-12-26 : « Version ajustée »).
 
 ### Mémorial
 

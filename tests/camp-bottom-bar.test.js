@@ -48,14 +48,17 @@ assert.deepEqual(actions.filter(a=>a.disabled).map(a=>a.label),["Combats du jour
 assert.match(actionsNav,/<ul id="hud-action-menu" class="hud-menu-list" role="menu" hidden><\/ul>/,"le menu des combats, s'il y en a plusieurs");
 assert.match(actionsNav,/<button id="hud-talk-btn"[^\n]*\n\s*<div id="hud-context" class="hud-context">\s*<button id="hud-context-btn" class="hud-context-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hud-context-menu"/,"le bouton du lieu à droite des pictos (Idan, 2026-11-14)");
 assert.match(css,/\.hud-context \.hud-menu-list\{left:auto;right:0\}/,"son menu calé à droite");
-// Les lieux sans sous-menu (Intendance, Dortoir, Mes mercenaires) gardent celui du château, sous le nom du lieu (Idan,
-// 2026-12-23 : « on laisse le menu contextuel identique à celui du château ») ; plus de « Retour au camp » à l'Intendance.
+// Deux boutons (Idan, 2026-12-26 : « le premier devient tout le temps, le bouton menu à partir du chateau (les
+// batiments) le second apparait quand on est dans un batiment avec les différentes salles ») : « Château » puis le lieu à
+// salles, le même bouton d'argent ; plus de « Retour au camp » à l'Intendance.
 const screenJs=js;
-assert.match(screenJs,/const HUD_CONTEXT_CHATEAU=\["quartermaster","dormitory","mercenaries"\];/);
-assert.match(screenJs,/function hudContextItems\(scene\)\{\s*scene=hudContextMenuOf\(scene\);/);
-assert.match(screenJs,/data-hud-scene="\$\{typeof campScenePanelOf==="function"\?campScenePanelOf\(scene\):scene\}"/);
-assert.match(screenJs,/else if\(hudContextMenuOf\(document\.body\.dataset\.campScene\)==="home"&&typeof openBuildingPage==="function"\) openBuildingPage\(key\);/);
+assert.match(actionsNav,/<\/div>\s*<div id="hud-place" class="hud-context">\s*<button id="hud-place-btn" class="hud-context-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hud-place-menu"><span class="hud-context-grave"><span id="hud-place-name" class="hud-context-name">Ce lieu<\/span>/,"le second bouton, à droite du premier");
+assert.match(actionsNav,/<ul id="hud-place-menu" class="hud-menu-list" role="menu" aria-label="Ce lieu" hidden><\/ul>/);
+assert.match(screenJs,/function chooseHudContext\(key\)\{\s*setHudContextMenu\(false\);\s*if\(typeof openBuildingPage==="function"\) openBuildingPage\(key\);/);
 assert.doesNotMatch(html,/qm-back/);
+// Les pictos resserrés des deux côtés, leurs bords contre l'anneau inchangés (gabarit de l'Atelier des cultures).
+assert.match(css,/--bb-ecart-k:\.4;/);
+assert.equal(css.match(/gap:calc\(var\(--hb-B\) \* var\(--bb-ecart\) \* var\(--bb-ecart-k\)\)/g).length,2,"le même écart à gauche et à droite");
 assert.match(actionsNav,/<span class="hud-context-grave"><span id="hud-context-name" class="hud-context-name">Ce lieu<\/span><span class="hud-context-fleche" aria-hidden="true"><\/span><\/span><\/button>/,"le nom du lieu et sa flèche gravés, plus de « ••• »");
 assert.match(css,/\.hud-context-btn\{[^}]*background:url\("assets\/hud\/bouton-lieu\.webp"\) center\/100% 100% no-repeat/,"le bouton capitaine en argent (Idan, 2026-11-26)");
 assert.match(css,/\.hud-context \.hud-menu-list::after\{[^}]*border-image:url\("assets\/hud\/bouton-lieu-cadre\.webp"\) 92 52 102 \/ 30px 17px 34px round/,"le sous-menu : un panneau argent, pans coupés jamais déformés, bords répétés (Idan, 2026-11-26)");
@@ -71,7 +74,7 @@ assert.match(css,/\.hud-nav\{[^}]*width:calc\(var\(--hb-B\) \* var\(--bb-p\)\);h
 assert.match(css,/\.hud-context-btn\{[^}]*height:calc\(var\(--hb-B\) \* var\(--bb-p\) \* 1\.3 \* var\(--bb-lieu-k\)\)/,"le bouton du lieu");
 assert.match(css,/--bb-lieu-k:\.875;/,"le bouton du lieu, encore 12,5 % plus petit");
 assert.match(css,/#hud-tavern-btn \.hud-nav-img,#hud-merchant-btn \.hud-nav-img,#hud-talk-btn \.hud-nav-img\{transform:scale\(calc\(\.75 \/ \.8\)\)\}/,"la chope, le marchand et la bulle à 75 %");
-assert.match(js,/--hc-taille",String\(\+Math\.min\(1,10\/\[\.\.\.name\]\.length\)/,"au-delà de 10 lettres");
+assert.match(js,/--hc-taille",String\(\+Math\.min\(1,10\/Math\.max\(1,\[\.\.\.name\]\.length\)\)/,"au-delà de 10 lettres");
 assert.match(css,/\.hud-context \.hud-menu-list button\{[^}]*white-space:normal;text-wrap:balance;/,"une salle au nom long passe sur deux lignes");
 assert.match(css,/\.hud-context \.hud-menu-list\.is-closing\{pointer-events:none;animation:hud-panneau-ferme /,"le panneau se replie à la fermeture");
 assert.match(actionsNav,/<ul id="hud-context-menu" class="hud-menu-list" role="menu" aria-label="Ce lieu" hidden><\/ul>/);
@@ -242,12 +245,13 @@ let talks=[];
 const closedZones=new Set();
 let built=[];
 const right=new Function("$","document","esc","TAVERN_ZONES","TAVERN_MENU","openTavernPlace","showTodayNews","openExpeditionDialog","pendingTalks","openTalk","game","tavernZoneOpen","builtCampBuildings","openBuildingPage",
-  js.slice(js.indexOf("function toggleHudJournal("),js.indexOf("function setPauseOpen("))+"return {updateHudContext,setHudContextMenu,chooseHudContext,runHudAction,updateHudCombat,updateHudTalks};")(
+  js.slice(js.indexOf("function toggleHudJournal("),js.indexOf("function setPauseOpen("))+"return {updateHudContext,setHudContextMenu,chooseHudContext,chooseHudPlace,runHudAction,updateHudCombat,updateHudTalks};")(
   el,{body,querySelector:sel=>sel===`.hud-places [data-hud-scene="tavern"] .hud-nav-label`?{textContent:"Taverne"}:sel===`.hud-places [data-hud-scene="home"] .hud-nav-label`?{textContent:"Château"}:null}, x=>String(x),TAVERN.zones,TAVERN.menu,key=>done.push(["lieu",key]),()=>done.push(["nouvelles"]),id=>done.push(["combat",id]),()=>talks,key=>done.push(["parler",key]),fakeGame,key=>!closedZones.has(key),
   ()=>built,code=>done.push(["bâtiment",code]));
 Object.assign(body.dataset,{screen:"camp",campScene:"home"});
 right.updateHudContext();
-assert.ok(!els["hud-context"].classes.has("is-active")&&els["hud-context-menu"].innerHTML==="","au château, sans bâtiment construit : pas de bouton du lieu");
+assert.ok(!els["hud-context"].classes.has("is-active")&&els["hud-context-menu"].innerHTML==="","au château, sans bâtiment construit : pas de menu du château");
+assert.ok(!els["hud-place"].classes.has("is-active"),"au château, pas de lieu à salles");
 // Le menu du Château (Idan, 2026-12-01 : « on va rajouter un menu contextuel sur la home ») : les bâtiments construits,
 // chacun vers sa page.
 built=[{key:"magic_school",label:"École de magie"},{key:"pleasure_palace",label:"Palais des plaisirs"}];
@@ -257,11 +261,12 @@ assert.deepEqual([els["hud-context-name"].textContent,[...els["hud-context-menu"
   ["Château",[["magic_school","École de magie"],["pleasure_palace","Palais des plaisirs"]]],"les bâtiments construits");
 right.chooseHudContext("pleasure_palace");
 assert.deepEqual(done.pop(),["bâtiment","pleasure_palace"],"sa page");
-// À l'Intendance (et au dortoir), le même menu que le château, sous le nom du lieu (Idan, 2026-12-23).
+// Partout au camp, « Château » et les bâtiments (Idan, 2026-12-26 : « le premier devient tout le temps »).
 body.dataset.campScene="quartermaster";
 right.updateHudContext();
-assert.deepEqual([els["hud-context"].classes.has("is-active"),[...els["hud-context-menu"].innerHTML.matchAll(/data-hud-context="(\w+)"/g)].map(m=>m[1])],
-  [true,["magic_school","pleasure_palace"]],"les bâtiments du château");
+assert.deepEqual([els["hud-context"].classes.has("is-active"),els["hud-context-name"].textContent,[...els["hud-context-menu"].innerHTML.matchAll(/data-hud-context="(\w+)"/g)].map(m=>m[1])],
+  [true,"Château",["magic_school","pleasure_palace"]],"les bâtiments du château");
+assert.ok(!els["hud-place"].classes.has("is-active"),"l'Intendance n'a pas de salles");
 right.chooseHudContext("magic_school");
 assert.deepEqual(done.pop(),["bâtiment","magic_school"],"vers sa page, depuis l'Intendance");
 body.dataset.campScene="home";
@@ -269,20 +274,39 @@ built=[];
 right.updateHudContext();
 body.dataset.campScene="tavern";
 right.updateHudContext();
-assert.ok(els["hud-context"].classes.has("is-active"));
-assert.deepEqual([els["hud-context-name"].textContent,els["hud-context-menu"].attrs["aria-label"]],["Taverne","Taverne"],"le nom du lieu sur son bouton (Idan, 2026-11-26)");
-assert.deepEqual([...els["hud-context-menu"].innerHTML.matchAll(/data-hud-context="(\w+)">([^<]+)</g)].map(m=>[m[1],m[2]]),
+assert.ok(els["hud-place"].classes.has("is-active"));
+assert.deepEqual([els["hud-place-name"].textContent,els["hud-place-menu"].attrs["aria-label"]],["Taverne","Taverne"],"le nom du lieu sur son bouton (Idan, 2026-11-26)");
+assert.deepEqual([...els["hud-place-menu"].innerHTML.matchAll(/data-hud-place="(\w+)">([^<]+)</g)].map(m=>[m[1],m[2]]),
   [["talk","Parler au tavernier"],["missions","Trouver une mission"],["recruits","Recruter"],["cellar","La Cave"],["canteen","La Cantine"]],"« Tavernier - missions - recrutement - cave - menu »");
 // La Cantine pas encore construite (Idan, 2026-11-26 : « le mur reste vide ») : pas de ligne non plus.
 closedZones.add("canteen");
 right.updateHudContext();
-assert.deepEqual([...els["hud-context-menu"].innerHTML.matchAll(/data-hud-context="(\w+)"/g)].map(m=>m[1]),["talk","missions","recruits","cellar"],"pas de Cantine avant sa construction");
+assert.deepEqual([...els["hud-place-menu"].innerHTML.matchAll(/data-hud-place="(\w+)"/g)].map(m=>m[1]),["talk","missions","recruits","cellar"],"pas de Cantine avant sa construction");
 closedZones.clear();
 right.updateHudContext();
+right.setHudContextMenu(true,false,"lieu");
+assert.deepEqual([els["hud-place-menu"].hidden,els["hud-place-btn"].attrs["aria-expanded"]],[false,"true"]);
+right.chooseHudPlace("cellar");
+assert.deepEqual([done.shift(),els["hud-place-menu"].hidden],[["lieu","cellar"],true],"la salle choisie, le menu se referme");
+// Un seul menu ouvert à la fois.
+built=[{key:"magic_school",label:"École de magie"}];
+right.updateHudContext();
+right.setHudContextMenu(true,false,"lieu");
 right.setHudContextMenu(true);
-assert.deepEqual([els["hud-context-menu"].hidden,els["hud-context-btn"].attrs["aria-expanded"]],[false,"true"]);
-right.chooseHudContext("cellar");
-assert.deepEqual([done.shift(),els["hud-context-menu"].hidden],[["lieu","cellar"],true],"la salle choisie, le menu se referme");
+assert.deepEqual([els["hud-context-menu"].hidden,els["hud-place-menu"].hidden],[false,true]);
+built=[];
+// L'École de magie : le hall et ses salles construites, en bas à droite à la place de la croix des salles.
+const school=new Function("$","document","esc","game","builtCampBuildings","openBuildingPage","buildingPageCode","magicSchoolUi",
+  js.slice(js.indexOf("function toggleHudJournal("),js.indexOf("function setPauseOpen("))+"return {updateHudContext,chooseHudPlace};")(
+  el,{body,querySelector:()=>null},x=>String(x),fakeGame,()=>[],()=>{},"magic_school",
+  {places:()=>[{key:"hall",label:"Le hall"},{key:"magic_room_fire",label:"Salle du Feu"}],go:key=>done.push(["salle",key])});
+body.dataset.campScene="building";
+school.updateHudContext();
+assert.deepEqual([els["hud-place"].classes.has("is-active"),els["hud-place-name"].textContent,[...els["hud-place-menu"].innerHTML.matchAll(/data-hud-place="(\w+)">([^<]+)</g)].map(m=>[m[1],m[2]])],
+  [true,"École de magie",[["hall","Le hall"],["magic_room_fire","Salle du Feu"]]]);
+school.chooseHudPlace("magic_room_fire");
+assert.deepEqual(done.shift(),["salle","magic_room_fire"]);
+body.dataset.campScene="tavern";
 // Combat (Idan, 2026-11-14 : « juste commencer le combat, sinon grisé ») : grisé sans escouade arrivée ; une seule : sa
 // fenêtre « Commencer le combat » ; plusieurs : un menu.
 const combatBtn=el("hud-combat-btn");

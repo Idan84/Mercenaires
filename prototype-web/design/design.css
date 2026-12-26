@@ -132,6 +132,28 @@ details.cov-family{margin-top:10px}details.cov-family summary{cursor:pointer;fon
 .charte-frame figcaption{font-weight:750;font-size:.85rem;color:#4d463e}
 .charte-frame iframe{width:100%;max-width:980px;border:1px solid #e1d9cc;border-radius:10px;background:#120d0a}
 .charte-rules{max-width:78ch}
+/* Le réglage des couleurs des cultures (charte-lab.js, Idan, 2026-12-26) : une ligne par culture, la barre d'outils au-dessus. */
+.couleurs-reglage{display:grid;gap:10px;max-width:980px}
+.couleurs-outils{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#faf6ef;border:1px solid #e1d9cc;border-radius:10px;padding:8px 10px}
+.couleurs-etat{flex:1 1 260px;font-size:.85rem;color:#4d463e}
+.couleurs-etat.is-erreur{color:#9b1c1c;font-weight:700}
+.couleurs-note{flex:1 1 200px;min-width:0;padding:6px 8px;border:1px solid #d8cfc2;border-radius:6px;font:inherit;font-size:.85rem}
+.couleurs-outils button,.couleurs-depot{padding:6px 12px;border:1px solid #c9bda9;border-radius:6px;background:#fff;font:inherit;font-size:.85rem;cursor:pointer}
+.couleurs-outils button:disabled{opacity:.45;cursor:default}
+.couleurs-outils .couleurs-enregistrer:enabled{background:#7a1f1c;border-color:#7a1f1c;color:#fff}
+.couleurs-liste{display:grid;gap:4px}
+.couleurs-ligne{display:grid;grid-template-columns:150px minmax(0,1fr) 54px 44px 86px 132px;gap:10px;align-items:center;background:#fff;border:1px solid #e1d9cc;border-radius:8px;padding:5px 10px}
+.couleurs-ligne.is-change{border-color:#b08a3c;box-shadow:inset 3px 0 0 #b08a3c}
+.couleurs-ligne strong{font-size:.9rem;overflow-wrap:anywhere}
+.couleurs-barre{height:30px;border-radius:4px;background:#2a211b center/auto 100% repeat-x;border:1px solid rgba(0,0,0,.2)}
+/* Le cuir de la fiche au survol à cette couleur : le même mélange que .hc-leather (styles.css). */
+.couleurs-cuir{height:30px;border-radius:5px;border:2px double #cda45e;box-sizing:border-box;
+  background:linear-gradient(#1208048c,#10090877,#140706ad),url("/assets/fiche/competences/cuir.webp") 50% 20%/130% 330%,var(--c);
+  background-blend-mode:normal,multiply,normal}
+.couleurs-ligne input[type=color]{width:44px;height:30px;padding:0;border:1px solid #d8cfc2;border-radius:5px;background:none;cursor:pointer}
+.couleurs-ligne input[type=text]{width:100%;box-sizing:border-box;padding:5px 6px;border:1px solid #d8cfc2;border-radius:5px;font:600 .82rem ui-monospace,Consolas,monospace}
+.couleurs-depot{font-size:.75rem;padding:4px 8px;color:#5c5249;white-space:nowrap}
+.couleurs-depot[hidden]{display:block;visibility:hidden}
 /* Onglet Images : le catalogue (images-lab.js, data/reference/images.json) */
 .cat-rules{margin:0 0 12px;padding-left:20px;color:#4d463e;font-size:.88rem;display:grid;gap:4px}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}

@@ -2016,6 +2016,15 @@ async function init() {
       const c = allCharacters().find(x => x.id === Number(btn.dataset.characterId));
       if (c) showCharacter(c);
     });
+    // L'icône de discussion de la carte du directeur (camp-buildings-ui.js) : sa fiche complète, la bulle Discuter ouverte.
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-character-talk]");
+      if (!btn) return;
+      const c = allCharacters().find(x => String(x.id) === btn.dataset.characterTalk);
+      if (!c) return;
+      showCharacter(c);
+      if (typeof ficheDiscuter === "function") ficheDiscuter(c);
+    });
 
     $("close-dialog").addEventListener("click", () => $("character-dialog").close());
     for (const id of ["sheet-prev","sheet-next"]) $(id).addEventListener("click", event => stepSheet(Number(event.currentTarget.dataset.sheetStep)));

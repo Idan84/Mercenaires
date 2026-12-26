@@ -78,7 +78,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","medic-ui.js"),"utf8
 // L'intendant, le directeur et les maîtres se nomment dans le registre du dispensaire (Chatty, 2026-12-24 :
 // camp-buildings-ui.js, postPickerPage) : la recrue du jour y est grisée, « Arrivée demain ».
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/const locked=Number\(m\.contract\?\.joinDay\)>c\.day;[\s\S]{0,300}locked\?"Arrivée demain":"Nommer","",detail,locked/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","dispensary-ui.js"),"utf8"),/function registerEntry\(m,action,label,role,detail,locked=false[\s\S]{0,120}\$\{locked\?" disabled":""\}/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/function registerEntry\(m,action,label,role,detail,locked=false[\s\S]{0,400}\$\{locked\?" disabled":""\}/);
 
 // Le panneau du directeur : la recrue du jour est grisée.
 state.day=signDay;

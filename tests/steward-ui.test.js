@@ -45,7 +45,9 @@ const ui = new Function("game","$","esc","fmt","renderAvatar","variantPhrase","M
 // Sans intendant : le nommer, sauf le capitaine ; une recrue du jour attend le lendemain matin.
 ui.renderStewardPanel();
 const none = elements["steward-panel"].innerHTML;
-assert.match(none, /<button type="button" class="cap-btn" data-post-picker="steward" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un intendant<\/button>/);
+// À l'Intendance, la carte du directeur (Idan, 2026-12-26) : le carré + et « Proposer le poste » ouvrent le choix.
+assert.match(none, /<button type="button" class="cd-avatar cd-plus" data-post-picker="steward" aria-label="Proposer le poste">/);
+assert.match(none, /<span class="cd-titre">Intendant<\/span><span class="cd-nom">Proposer le poste<\/span>/);
 const picks=ui.picks();
 assert.match(picks,/disp-register/);
 assert.doesNotMatch(picks, /data-steward-offer="1"/, "jamais le capitaine");
@@ -55,8 +57,7 @@ assert.doesNotMatch(none, /data-character-id/, "nommer n'ouvre pas la fiche");
 // Le panneau à remplir peut être donné (Idan, 2026-12-01).
 const company = $("company-steward-panel");
 ui.renderStewardPanel(company);
-assert.match(none,/Poste vacant/);
-assert.equal(company.innerHTML, none.replace('<p class="qm-vacant">Poste vacant</p>',""));
+assert.match(company.innerHTML, /<button type="button" class="cap-btn" data-post-picker="steward" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un intendant<\/button>/);
 
 // Nommée : elle accepte toujours, même au pire dé ; +10 d'affinité, dit dans la réponse.
 game.campaign.day = 5;
@@ -72,9 +73,9 @@ assert.equal(elements["deal-talk-dialog"].open, true);
 assert.deepEqual([saved, rendered], [1, 1]);
 ui.renderStewardPanel();
 const panel = elements["steward-panel"].innerHTML;
-assert.match(panel, /<small>L’intendante<\/small>/);
-assert.match(panel, /<strong>Isolde Marlowe<\/strong>/);
-assert.match(panel, /title="Intendance 62 · Nommée aujourd’hui"/, "compétence et ancienneté au survol");
+assert.match(panel, /<span class="cd-titre">Intendant<\/span><span class="cd-nom">Isolde Marlowe<\/span>/);
+assert.match(panel, /data-bulle="Intendance 62 · Nommée aujourd’hui"/, "compétence et ancienneté au survol");
+assert.match(panel, /class="cd-parler" data-steward-talk/, "l'icône ouvre sa discussion");
 assert.match(panel, /data-character-id="3"/, "son portrait ouvre sa fiche");
 game.campaign.day = 8;
 ui.renderStewardPanel();

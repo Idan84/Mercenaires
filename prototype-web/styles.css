@@ -20,6 +20,12 @@
    large et 10,8 px de haut. */
 html{height:100%;overflow:hidden}
 :root{--vw:19.2px;--vh:10.8px;--dvh:10.8px;
+  /* Les parchemins du camp : la marge gauche de l'Intendance et la largeur du Dortoir, partout (Idan, 2026-12-25). */
+  --parchemin-x:calc(3 * var(--vw));--parchemin-w:580px;
+  /* Le parchemin commun (.parchemin) : marges intérieures et écart entre les cartes (Idan, 2026-12-26). */
+  --parchemin-pad:40px;--parchemin-pad-bas:40px;--parchemin-ecart:10px;
+  /* Le filet de la charte, effilé aux deux bouts (le titre de la carte, .dorm-rule). */
+  --fil-centre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 2' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpolygon points='0,1 50,0 100,1 50,2' fill='url(%23g)'/%3E%3C/svg%3E");
   --hud-top-z:calc(var(--hud-top-h) / var(--ui-scale,1));--hb-B-z:calc(var(--hb-B) / var(--ui-scale,1));--hud-bottom-z:calc(var(--hud-bottom-h) / var(--ui-scale,1))}
 .app-shell,dialog,.game-pause-panel{zoom:var(--ui-scale,1)}
 /* Une fenêtre modale sort de la page (couche du dessus) : on lui redonne la toile pour cadre, ses marges la centrent
@@ -1434,24 +1440,26 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 #tavern-canteen-view>*{position:relative;z-index:1}
 /* L'écran (Idan, 2026-11-26 : « Retire tout le blabla actuel. On met un petit parchemin ») : pas de cadre de panneau ; le
    parchemin du menu à gauche, entre les barres (le tavernier est à droite sur les fonds). Le parchemin de la charte
-   (creation/parchemin.webp, comme Recruter), une légère ombre portée ; « Au menu », le nom du plat, son image dans le cadre
+   (creation/parchemin.webp, comme Recruter), une légère ombre portée ; le nom du plat (« Au menu » retiré le 2026-12-26), son image dans le cadre
    carré or du kit (kit/cadres/cadre-carre.webp : l'ouverture fait 86 % du cadre, coins coupés à 10,5 %), sa phrase, et le
    bouton capitaine (.mission-btn) « Changer le menu ». Le parchemin est calé en haut, le nom et la phrase ont chacun deux
    lignes réservées : en faisant tourner les plats, rien ne bouge. */
-#tavern-canteen-view{position:fixed;inset:0;display:flex;align-items:flex-start;margin:0;padding:calc(var(--hud-top-z) + 70px) 0 var(--hud-bottom-z) calc(9 * var(--vw));
+#tavern-canteen-view{position:fixed;inset:0;display:flex;align-items:flex-start;margin:0;padding:calc(var(--hud-top-z) + 30px) 0 calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
   background:none;border:0;border-radius:0;box-shadow:none;pointer-events:none}
-#tavern-canteen-view .tavern-canteen{pointer-events:auto}
+/* Centré entre les barres quand il tient ; plus haut, il reste sous la barre du haut et descend sous les illustrations du
+   bas (Idan, 2026-12-26 : « On peut garder le parchemin passant en dessous des illustrations, mais pas en haut »). */
+#tavern-canteen-view .tavern-canteen{pointer-events:auto;margin-block:auto}
 .canteen-menu{--encre:#2c1b10;--encre-2:#64492e;--or-clair:#f0d395;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
-  box-sizing:border-box;width:500px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px;
-  border-style:solid;border-width:62px;border-image:url("assets/creation/parchemin.webp") 180 fill / 62px stretch;
-  filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));color:var(--encre)}
-/* « Au menu » (Idan, 2026-11-26 : « une police un peu manuscrite façon brasserie parisienne ») : Yellowtail (Google Fonts).
-   La Parisienne, plus grosse, ton sur ton et penchée a été essayée, puis écartée (Idan : « Reste sur la police d'avant
-   comme tu avais fait, c'était mieux ! »). */
-.canteen-menu-kicker{margin:0;font:400 46px/1.05 "Yellowtail",cursive;color:#5a2a18}
-#tavern-canteen-view .canteen-dish-name{display:flex;align-items:center;justify-content:center;min-height:2.3em;margin:8px 0 14px;font:700 27px/1.15 var(--police-titre);color:var(--encre);text-shadow:none;text-wrap:balance}
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  position:relative;isolation:isolate;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));color:var(--encre)}
+/* Le cadre et la largeur des parchemins de bâtiment (Idan, 2026-12-25 : la carte de la Cantine « strictement identique
+   à celle du dortoir ») : 580 px, le parchemin dessiné dessous, 40 px de marge (58 en bas, loin des ornements : « Il faut
+   laisser un peu plus de marge en bas ») ; 500 px pour le contenu. */
+.canteen-menu::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;
+  border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch}
+#tavern-canteen-view .canteen-dish-name{display:flex;align-items:center;justify-content:center;min-height:2.2em;margin:0 0 4px;font:700 24px/1.1 var(--police-titre);color:var(--encre);text-shadow:none;text-wrap:balance}
 .canteen-dish-row{display:flex;align-items:center;justify-content:center;gap:8px}
-.canteen-dish-img{position:relative;flex:none;width:260px;aspect-ratio:596/600;margin:0}
+.canteen-dish-img{position:relative;flex:none;width:220px;aspect-ratio:596/600;margin:0}
 .canteen-dish-img img{position:absolute;left:6.6%;top:6.6%;width:86.8%;height:86.8%;object-fit:cover;
   clip-path:polygon(10.5% 0,89.5% 0,100% 10.5%,100% 89.5%,89.5% 100%,10.5% 100%,0 89.5%,0 10.5%)}
 .canteen-dish-img::after{content:"";position:absolute;inset:0;background:url("assets/kit/cadres/cadre-carre.webp") center/100% 100% no-repeat;
@@ -1459,17 +1467,11 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 /* Deux lignes réservées pour le nom comme pour la phrase (Idan, 2026-11-26 : « si un plat tient sur deux lignes, on a
    anticipé et il y a la place pour deux lignes pour tous les plats. Idem pour la description ») : rien ne saute en
    faisant tourner les plats. */
-.canteen-dish-phrase{display:flex;align-items:center;justify-content:center;min-height:2.7em;margin:16px 0 0;font:italic 20px/1.35 var(--police-texte);color:var(--encre);text-wrap:balance}
-.canteen-menu .canteen-change{margin-top:22px;min-width:250px;height:70px;font-size:16px}
+.canteen-dish-phrase{display:flex;align-items:center;justify-content:center;min-height:2.7em;margin:6px 0 0;font:italic 20px/1.35 var(--police-texte);color:var(--encre);text-wrap:balance}
+.canteen-menu .canteen-change{margin-top:8px;min-width:250px;height:54px;font-size:16px}
 /* Son niveau et son amélioration (Idan, 2026-12-23), au bas du parchemin, sous un filet : CSS de base en attendant le
    graphisme. */
-.canteen-level{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 12px;width:100%;margin-top:16px;padding-top:12px;border-top:1px solid rgba(100,73,46,.45);font:500 17px/1.3 var(--police-texte);color:var(--encre-2)}
-.canteen-level-name{font:700 13px/1.3 var(--police-titre);letter-spacing:.14em;text-transform:uppercase;color:var(--encre)}
-.canteen-upgrade{all:unset;cursor:pointer;font:700 18px/1.3 var(--police-texte);color:#7a1f1c;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(122,31,28,.45)}
-.canteen-upgrade:hover:not(:disabled){color:#4f0f0c}
-.canteen-upgrade:focus-visible{outline:2px solid #7a1f1c;outline-offset:3px}
-.canteen-upgrade:disabled{cursor:not-allowed;opacity:.55}
-.canteen-level-cost,.canteen-level-work{font-style:italic}
+.canteen-level{display:grid;justify-items:stretch;gap:var(--parchemin-ecart);width:100%;margin-top:8px;padding-top:10px;border-top:1px solid rgba(100,73,46,.45);font:500 17px/1.3 var(--police-texte);color:var(--encre-2)}
 /* Changer le menu (Idan, 2026-11-26 : « des flèches apparaissent à gauche et à droite de l'icône du plat. On fait tourner et
    on peut valider ») : les flèches du panneau des missions (kit, cadre or et velours rouge ; la gauche est la droite
    retournée), en petit, de part et d'autre du cadre ; le bouton devient « Certain de manger ça ? ». */
@@ -2066,10 +2068,14 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
    du camp laissent libre. Sans anneau pour cette culture, un cadre provisoire et le bouton seul (valeurs de départ).
    Les pictos et le bouton du lieu (son texte compris) à 80 % de --bb-picto, pour toutes les cultures (Idan, 2026-11-28 :
    « reduire aussi la taille de toutes les icones du bas de 20% ») : --bb-p ; le bouton du lieu, le plus lourd à droite,
-   encore 12,5 % plus petit (--bb-lieu-k ; « Ok » d'Idan à la proposition de le baisser de 10 à 15 %). */
+   encore 12,5 % plus petit (--bb-lieu-k ; « Ok » d'Idan à la proposition de le baisser de 10 à 15 %).
+   Deux boutons à droite (Idan, 2026-12-26 : « On peut largement resserrer l'espace entre les boutons. L'idée, c'est de
+   rester symétrique ») : l'écart entre les pictos, des deux côtés, à 40 % de celui de la culture (--bb-ecart-k) ; leurs
+   bords contre l'anneau ne bougent pas. Au gabarit de l'Atelier des cultures (3840 × 2160), la zone des pictos de droite
+   va de 520 à droite du milieu à 250 du bord : quatre pictos et deux boutons y tiennent. */
 :root{
   --bb-art-bas:-.2;--bb-art-haut:1.44;--bb-centre:1.2;--bb-bouton:1.54;--bb-anneau:4.1;--bb-picto:.85;--bb-ecart:.3;--bb-pictos-droite:1.2;--bb-pictos-gauche:1.2;--bb-pictos-y:.55;--bb-h:2.1;
-  --bb-p-k:.8;--bb-p:calc(var(--bb-picto) * var(--bb-p-k));--bb-lieu-k:.875;
+  --bb-p-k:.8;--bb-p:calc(var(--bb-picto) * var(--bb-p-k));--bb-lieu-k:.875;--bb-ecart-k:.4;
   --hud-bottom-h:calc(var(--hb-B) * var(--bb-h));
 }
 .game-bottom-bar{position:fixed;left:0;right:0;bottom:0;height:var(--hud-bottom-h);pointer-events:none}
@@ -2083,8 +2089,8 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
 .hud-play:active{transform:translateX(-50%) scale(.95)}
 .hud-ornament{position:absolute;left:calc(50% - var(--hb-B) * var(--bb-anneau) / 2);bottom:calc(var(--hb-B) * (var(--bb-centre) - var(--bb-anneau) / 4));z-index:2;display:block;width:calc(var(--hb-B) * var(--bb-anneau));height:calc(var(--hb-B) * var(--bb-anneau) / 2);max-width:none;filter:drop-shadow(0 6px 10px #000c);pointer-events:none}
 .hud-ornament[hidden]{display:none}
-.hud-places{position:absolute;right:calc(50% + var(--hb-B) * var(--bb-pictos-droite));bottom:calc(var(--hb-B) * (var(--bb-pictos-y) - var(--bb-p) / 2));z-index:3;display:flex;align-items:center;gap:calc(var(--hb-B) * var(--bb-ecart));height:calc(var(--hb-B) * var(--bb-p));pointer-events:auto}
-.hud-actions{position:absolute;left:calc(50% + var(--hb-B) * var(--bb-pictos-gauche));bottom:calc(var(--hb-B) * (var(--bb-pictos-y) - var(--bb-p) / 2));z-index:3;display:flex;align-items:center;gap:calc(var(--hb-B) * var(--bb-ecart));height:calc(var(--hb-B) * var(--bb-p));pointer-events:auto}
+.hud-places{position:absolute;right:calc(50% + var(--hb-B) * var(--bb-pictos-droite));bottom:calc(var(--hb-B) * (var(--bb-pictos-y) - var(--bb-p) / 2));z-index:3;display:flex;align-items:center;gap:calc(var(--hb-B) * var(--bb-ecart) * var(--bb-ecart-k));height:calc(var(--hb-B) * var(--bb-p));pointer-events:auto}
+.hud-actions{position:absolute;left:calc(50% + var(--hb-B) * var(--bb-pictos-gauche));bottom:calc(var(--hb-B) * (var(--bb-pictos-y) - var(--bb-p) / 2));z-index:3;display:flex;align-items:center;gap:calc(var(--hb-B) * var(--bb-ecart) * var(--bb-ecart-k));height:calc(var(--hb-B) * var(--bb-p));pointer-events:auto}
 /* Les barres au kit graphique de la culture (hud-kit-ui.js ; les Elfes noirs, planche d'Idan du 2026-11-16) : les pièces
    du kit dans la couche .hud-kit de chaque barre, sous les textes, le bouton et les pictos, à la place de la barre du
    pack ; le bouton Jour suivant du kit, à sa taille (le dessin remplit le bouton), décalé de --bb-bouton-dx. */
@@ -2315,8 +2321,12 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .cap-btn:hover:not(:disabled),.cap-btn:focus-visible{color:#ffe3a6;outline:none}
 .cap-btn.is-chosen::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
 .cap-btn.is-chosen{color:#ffe3a6}
-/* Entraîner le capitaine : une taille partout, celle des salles de l'École (Idan, 2026-12-25 : « Bouton seul »). */
-.cap-btn.captain-train{min-height:43px;font-size:19px}
+/* Revenir à l'écran d'avant : la croix en haut à droite (Idan, 2026-12-25 : « Croix × »). La case des esclaves, centrée. */
+.dorm-sheet .sheet-close{position:absolute;top:30px;right:55px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--encre);font:48px/1 var(--police-texte);cursor:pointer}
+.dorm-sheet .build-slaves{font-size:16px;justify-self:center}
+/* Entraîner le capitaine : une taille partout, celle des salles de l'École (Idan, 2026-12-25 : « Bouton seul » ; « Le bouton
+   est plus étiré sur le sauna, ça va pas ») : la même largeur, centré, quelle que soit celle du parchemin. */
+.cap-btn.captain-train{width:min(100%,352px);min-height:43px;justify-self:center;font-size:19px}
 .cap-btn:active:not(:disabled){transform:translateY(1px)}
 .cap-btn:disabled{cursor:not-allowed;color:rgba(240,211,149,.5)}
 .cap-btn:disabled::before{filter:grayscale(.7) brightness(.6)}
@@ -2339,7 +2349,6 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .building-room .building-info strong{font-size:17px;cursor:help}
 .building-room .building-action{display:grid;gap:4px;justify-items:end;text-align:right}
 .building-room .building-action button{width:auto;padding:6px 12px;font-size:14px}
-.building-places{cursor:help;border-bottom:1px dotted rgba(192,172,145,.533)}
 /* Apprentissage des sorts (Idan, 2026-11-02) : les élèves de l'École, leur professeur, « Le faire sortir ». */
 .study-list{grid-column:1/-1;display:grid;gap:0;border-top:1px solid #9c795266;padding-top:8px}
 .study-list h4{margin:0 0 4px;font:normal 15px Georgia,serif;color:#d3ac76;letter-spacing:.04em;text-transform:uppercase}
@@ -2362,17 +2371,94 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 /* Le parchemin centré en hauteur (Idan, 2026-12-22 : « qu'il faut centrer verticalement ») ; Mes mercenaires le remplace en plein écran. */
 body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="mercenaries"]) [data-camp-scene-panel="dormitory"]{display:flex;align-items:center;gap:24px;min-height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z))}
 /* Le parchemin à gauche de l'écran, comme sur la maquette, hors de la colonne centrale du camp (1 200 px). */
-.dormitory-panel{flex:none;width:clamp(420px,calc(34 * var(--vw)),600px);max-width:100%;margin-left:calc(-1 * max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px + max(16px,calc(2.5 * var(--vw))))}
+/* Deux largeurs de parchemin (Idan, 2026-12-25 : « Deux largeurs ») : 580 px pour un bâtiment, 420 px pour une salle
+   et pour l'École (son décor a la porte de la Salle de la Vie à gauche). */
+/* Le parchemin Construction du Dortoir, à droite du premier (Idan, 2026-12-26). */
+.dorm-build-panel{flex:none;width:var(--parchemin-w)}
+.dorm-build-panel[hidden]{display:none}
+.dorm-build-sheet{gap:clamp(5px,calc(.9 * var(--vh)),9px)}
+.dorm-build-sheet .build-slaves{justify-self:center;margin:6px 0 2px}
+.dormitory-panel{flex:none;width:var(--parchemin-w);max-width:100%;margin-left:calc(var(--parchemin-x) - max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px)}
 .dorm-sheet{--encre:#2c1b10;--encre-2:#64492e;--bordeaux:#7a1f1c;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
-  --fil-centre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 2' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpolygon points='0,1 50,0 100,1 50,2' fill='url(%23g)'/%3E%3C/svg%3E");
   position:relative;isolation:isolate;display:grid;gap:clamp(5px,calc(.9 * var(--vh)),9px);box-sizing:border-box;padding:clamp(26px,calc(4 * var(--vh)),40px) clamp(28px,calc(2.4 * var(--vw)),40px);color:var(--encre);font:500 17px/1.3 var(--police-texte)}
+/* Le parchemin commun (Idan, 2026-12-26 : « fais une classe CSS pour tout harmoniser d'un coup plus tard ») : la largeur,
+   les marges intérieures (40 px partout) et l'écart entre les cartes (10 px) de tous les parchemins du camp. Les valeurs
+   sont dans :root (--parchemin-*) ; ne pas les redéfinir dans les feuilles des lieux. */
+.parchemin{box-sizing:border-box;width:var(--parchemin-w);padding:var(--parchemin-pad) var(--parchemin-pad) var(--parchemin-pad-bas)}
+.parchemin .dorm-rows{gap:var(--parchemin-ecart)}
+/* Un peu d'air au-dessus de « Faire venir des esclaves » (Idan, 2026-12-26) : les salles (Sauna, salles de l'École), puis
+   l'accueil du Dispensaire et des Bains (la classe disp-home, Sauna compris). */
+.parchemin:is(.disp-home,.magic-room-sheet,.batiment-sheet)>.build-offer{margin-top:12px}
 .dorm-sheet::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;filter:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
-.dorm-eyebrow{margin:0;text-align:center;font:700 15px/1 var(--police-titre);letter-spacing:.2em;text-transform:uppercase;color:var(--encre-2)}
+/* Le titre de la carte, le même sur tous les parchemins (Idan, 2026-12-26 : « On met partout le titre comme sur Dortoir.
+   En petit discret avec la fine ligne en dessous ») : le nom du lieu en capitales, le filet au losange dessous ; à 40 px
+   du haut du parchemin, comme au Dortoir. */
+:is(.dorm-sheet,.canteen-menu,.magic-band) .titre-carte{display:grid;row-gap:9px;align-self:stretch;margin:0;text-align:center;font:700 15px/1 var(--police-titre,"Cinzel",Georgia,serif);
+  letter-spacing:.2em;text-transform:uppercase;color:var(--encre-2,#64492e)}
+.titre-carte:focus{outline:none}
+.titre-carte::before,.titre-carte::after{content:"";grid-row:2;grid-column:1;margin:0 8%;opacity:.85}
+.titre-carte::before{height:2px;align-self:center;background:var(--encre-2,#64492e);-webkit-mask:var(--fil-centre) center/100% 100%;
+  mask:var(--fil-centre) center/100% 100%}
+.titre-carte::after{height:9px;background:linear-gradient(45deg,transparent 42%,var(--encre-2,#64492e) 42% 58%,transparent 58%) center/7px 7px no-repeat,
+  linear-gradient(-45deg,transparent 42%,var(--encre-2,#64492e) 42% 58%,transparent 58%) center/7px 7px no-repeat}
+/* La Cantine n'espace pas ses lignes : sous le filet, l'écart du Dortoir (Idan, 2026-12-26 : « Tu as un problème sous le
+   trait de cantine »). */
+.canteen-menu>.titre-carte{margin-bottom:9px}
+.canteen-menu>.sous-titre-niveau{margin-bottom:16px}
+/* Sous le titre de la carte, le sous-titre de niveau à l'écart du Dortoir (9 px), aussi dans un en-tête. */
+header>.titre-carte+.sous-titre-niveau{margin-top:9px}
+/* Le sous-titre de niveau, le même sur tous les parchemins (Idan, 2026-12-26 : « On fait une sorte de composant sous titre
+   niveau ») : le titre du niveau à gauche, dans la police de « Paille humide » ; « Niveau N » juste après, dans sa police,
+   alignés par le bas ; dessous, à gauche, ce que dit le niveau. */
+.sous-titre-niveau{display:grid;grid-template-columns:minmax(0,max-content) 1fr;align-items:baseline;align-self:stretch;gap:2px 12px;margin:0;text-align:start}
+.sous-titre-niveau .stn-nom{font:700 32px/1.1 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--bordeaux,#7a1f1c);text-wrap:balance}
+.sous-titre-niveau :is(.stn-niveau,.stn-detail){margin:0;font:600 19px/1.2 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre-2,#64492e)}
+.sous-titre-niveau .stn-niveau{white-space:nowrap}
+.sous-titre-niveau .stn-detail{grid-column:1/-1}
+/* La carte du directeur (Idan, 2026-12-26 : « On fait en dessous, un composant directeur ») : l'avatar à gauche, ou un carré
+   + de la même taille quand le poste est vacant ; le titre du poste en police fine, le nom dessous en plus gros (« Proposer
+   le poste » s'il est vacant) ; l'icône de discussion à droite. */
+/* Dessous, la fine ligne du Dispensaire ; au-dessus, 10 px pour respirer (Idan, 2026-12-26). */
+.carte-directeur{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;column-gap:20px;align-self:stretch;
+  margin:10px 0 0;padding-bottom:16px;border-bottom:1px solid #83592799;text-align:start}
+.carte-directeur>button{all:unset;box-sizing:border-box;cursor:pointer}
+.carte-directeur>button:disabled{cursor:default;opacity:.55}
+.carte-directeur>button:focus-visible{outline:2px solid #a9814f;outline-offset:3px}
+.carte-directeur .cd-avatar{display:block;width:120px;height:120px}
+.carte-directeur .cd-avatar>:is(.avatar-frame,.old-steward-portrait,img){display:block;width:120px;height:120px;margin:0;box-sizing:border-box;
+  border:4px ridge #be944e;border-radius:10px;box-shadow:2px 4px 8px #46210c77;object-fit:cover}
+.carte-directeur .cd-plus{display:grid;place-items:center;border:3px dashed rgba(100,73,46,.6);border-radius:10px;background:rgba(255,255,255,.3)}
+.carte-directeur .cd-plus span{font:400 76px/1 var(--police-titre,"Cinzel",Georgia,serif);color:var(--encre-2,#64492e)}
+.carte-directeur .cd-texte{display:grid;gap:8px;min-width:0}
+.carte-directeur .cd-titre{font:400 15px/1 var(--police-titre,"Cinzel",Georgia,serif);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--encre-2,#64492e)}
+.carte-directeur .cd-nom{font:700 32px/1.05 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre,#2c1b10);overflow-wrap:anywhere}
+.carte-directeur--vacant .cd-nom{color:var(--bordeaux,#7a1f1c)}
+.carte-directeur>button:not(:disabled):hover .cd-nom{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.carte-directeur .cd-parler{display:block;width:48px;height:48px;transition:transform .12s}
+/* La petite carte, pour les lieutenants du Dortoir (Idan, 2026-12-26 : « son portrait + son nom en petit »), deux par ligne. */
+.dorm-lieutenants{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:4px 0 2px}
+.carte-directeur--petite{grid-template-columns:64px minmax(0,1fr);column-gap:12px;margin:0;padding:0;border:0}
+.carte-directeur--petite .cd-avatar,.carte-directeur--petite .cd-avatar>:is(.avatar-frame,.old-steward-portrait,img){width:64px;height:64px}
+.carte-directeur--petite .cd-avatar>:is(.avatar-frame,.old-steward-portrait,img){border-width:3px;border-radius:7px}
+.carte-directeur--petite .cd-plus{border-width:2px;border-radius:7px}
+.carte-directeur--petite .cd-plus span{font-size:40px}
+.carte-directeur--petite .cd-texte{gap:5px}
+.carte-directeur--petite .cd-titre{font-size:12px}
+.carte-directeur--petite .cd-nom{font-size:20px;line-height:1.05}
+.carte-directeur .cd-parler img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,20,.4))}
+.carte-directeur .cd-parler:not(:disabled):hover{transform:scale(1.08)}
+/* Discussion pas encore ouverte (les marchands, Idan, 2026-12-26 : « la bulle de conversation grisée ») ; initiales en
+   attendant le portrait (doc 18). */
+.carte-directeur .cd-parler:disabled img{filter:grayscale(1) drop-shadow(0 2px 2px rgba(60,40,20,.4))}
+.carte-directeur .cd-avatar>.cd-initiales{display:grid;place-items:center;width:120px;height:120px;box-sizing:border-box;border:4px ridge #be944e;
+  border-radius:10px;box-shadow:2px 4px 8px #46210c77;background:radial-gradient(circle at 50% 35%,#4a3424,#15100c);color:#f0c77f;
+  font:700 42px/1 var(--police-titre,"Cinzel",Georgia,serif);letter-spacing:.04em}
 /* Le filet de la charte, un losange au milieu. */
 .dorm-rule{display:block;height:9px;margin:0 8%;background:linear-gradient(45deg,transparent 42%,var(--encre-2) 42% 58%,transparent 58%) center/7px 7px no-repeat,linear-gradient(-45deg,transparent 42%,var(--encre-2) 42% 58%,transparent 58%) center/7px 7px no-repeat;opacity:.85}
 .dorm-rule::before{content:"";display:block;height:2px;margin-top:3.5px;background:var(--encre-2);-webkit-mask:var(--fil-centre) center/100% 100%;mask:var(--fil-centre) center/100% 100%}
-.dorm-sheet h2{margin:4px 0 0;font:700 clamp(28px,calc(3.6 * var(--vh)),36px)/1.05 var(--police-texte);color:var(--encre);text-wrap:balance}
-.dorm-level{margin:-4px 0 4px;font:italic 500 19px/1.2 var(--police-texte);color:var(--encre-2)}
+/* Le titre des parchemins, celui de la Salle de la Vie (Idan, 2026-12-25 : une unité graphique entre toutes les pages). */
+.dorm-sheet h2{margin:4px 0 0;font:700 32px/1.1 var(--police-texte);color:var(--bordeaux);text-wrap:balance}
 .dorm-places{display:flex;align-items:center;gap:10px}
 .dorm-places strong{font:700 21px/1 var(--police-texte);font-variant-numeric:lining-nums tabular-nums}
 .dorm-places span{margin-left:auto;font-size:16px;color:var(--encre-2)}
@@ -2382,29 +2468,41 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .dorm-bar{--pointe:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%);position:relative;height:20px;padding:3px;box-sizing:border-box;clip-path:var(--pointe);background:linear-gradient(#b58a45,#7a5c3c 55%,#a9814f)}
 .dorm-bar::before{content:"";position:absolute;inset:3px;clip-path:var(--pointe);background:#eadcbc}
 .dorm-bar i{position:relative;display:block;height:100%;max-width:100%;clip-path:var(--pointe);background:linear-gradient(#9a3a2c,#6e1712 60%,#792d23)}
-.dorm-quarters{display:flex;align-items:center;gap:12px;margin:2px 0 0}
-/* Le petit lien vers la fenêtre des lieutenants (Idan, 2026-12-23), au bout de la ligne des quartiers. */
-.dorm-link{all:unset;margin-left:auto;cursor:pointer;font:italic 600 16px/1.2 var(--police-texte);color:var(--bordeaux);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(122,31,28,.45)}
-.dorm-link:hover{color:#4f0f0c}
-.dorm-link:focus-visible{outline:2px solid var(--bordeaux);outline-offset:3px}
+/* Un peu d'espace au-dessus des chevrons, et sous le filet avant les cartes (Idan, 2026-12-26). */
+.dorm-quarters{display:flex;align-items:center;gap:12px;margin:14px 0 0}
+#dormitory-view .dorm-sheet>.dorm-rule{margin-bottom:12px}
 .dorm-work{display:flex;align-items:center;gap:8px;margin:0;font-style:italic;color:var(--bordeaux)}
 .dorm-hourglass{flex:none;width:18px;height:18px}
 /* Les lignes : une plaque de parchemin plus clair, l'icône, le titre et sa précision, l'or et les jours. */
 .dorm-rows{display:grid;gap:clamp(6px,calc(1 * var(--vh)),10px);margin-top:2px}
-.dorm-row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:84px minmax(0,1fr) auto auto;align-items:center;gap:0 10px;min-height:clamp(56px,calc(7.6 * var(--vh)),84px);padding:4px 12px 4px 6px;
+/* La carte claire, la même partout (Idan, 2026-12-25 : « une sorte de composant qui est le même partout »), aux mesures
+   du Dortoir : la carte de menu (un chevron, 94 px) et la carte d'action (dorm-row--action : le titre, la condition, le prix). */
+.dorm-row{all:unset;box-sizing:border-box;cursor:pointer;text-align:start;display:grid;grid-template-columns:84px minmax(0,1fr) auto auto;align-items:center;gap:14px;width:100%;height:94px;padding:4px 20px 4px 6px;
   border:1px solid rgba(100,73,46,.6);border-radius:10px;background:linear-gradient(rgba(255,255,255,.6),rgba(232,214,180,.35));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(120,86,42,.18),0 2px 5px rgba(60,40,20,.28);color:var(--encre);transition:transform .12s,box-shadow .12s,filter .12s}
 .dorm-row:hover:not(:disabled){transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(120,86,42,.18),0 4px 10px rgba(60,40,20,.35),0 0 0 2px rgba(201,164,97,.7)}
 .dorm-row:focus-visible{outline:2px solid #a9814f;outline-offset:2px}
 .dorm-row:disabled{cursor:default}
-.dorm-row:disabled .dorm-row-icon,.dorm-row:disabled .dorm-row-text,.dorm-row:disabled .dorm-days{opacity:.55;filter:grayscale(.7)}
+.dorm-row:disabled .dorm-chevron,.dorm-row:disabled .dorm-row-icon,.dorm-row:disabled .dorm-row-text,.dorm-row--action:disabled :is(b,small),.dorm-row:disabled .dorm-days{opacity:.55;filter:grayscale(.7)}
 .dorm-row-icon{display:grid;place-items:center;height:clamp(48px,calc(6.6 * var(--vh)),72px);padding-right:10px;border-right:1px solid rgba(93,68,41,.4)}
+/* La case d'attente : une image ou un picto attendu (Idan, 2026-12-26 : « si on attend des images ou des pictos, on met un
+   placeholder. Toujours »), hachurée pour se voir (camp-buildings-ui.js, imageWaiting). */
+.image-attente{display:block;box-sizing:border-box;width:64px;height:56px;border:2px dashed rgba(132,80,43,.55);border-radius:4px;
+  background:repeating-linear-gradient(-45deg,rgba(132,80,43,.17) 0 6px,transparent 6px 12px)}
 .dorm-row-icon .dorm-icon{max-width:76px;max-height:clamp(44px,calc(6.2 * var(--vh)),70px);filter:drop-shadow(0 2px 2px rgba(60,40,20,.35))}
 .dorm-row-text{display:grid;gap:2px;min-width:0}
-.dorm-row-text b{display:flex;align-items:center;gap:8px;font:700 clamp(18px,calc(2.2 * var(--vh)),21px)/1.1 var(--police-texte);white-space:nowrap}
-.dorm-row-text small{font-size:16px;color:var(--encre-2)}
+.dorm-row-text b{display:flex;align-items:center;gap:8px;font:700 27px/1.1 var(--police-texte)}
+.dorm-row-text small{font-size:21px;color:var(--encre-2)}
+.dorm-row--action{grid-template-columns:84px auto auto 1fr;grid-template-rows:auto auto auto;align-items:end;gap:7px 10px;height:auto;
+  min-height:clamp(56px,calc(7.6 * var(--vh)),84px);padding-right:12px}
+.dorm-row--action .dorm-row-text{display:contents}
+.dorm-row--action .dorm-row-icon{grid-row:1/4;align-self:center}
+.dorm-row--action b{grid-column:2/-1;align-self:end}
+.dorm-row--action small{grid-column:2/-1;grid-row:2;align-self:start;font-style:italic}
+.dorm-row--action .dorm-costs{grid-row:3;grid-column:2;align-self:start}
+.dorm-row--action .dorm-days{grid-row:3;grid-column:3;align-self:start}
 .dorm-info{display:inline-grid;place-items:center;width:17px;height:17px;border:1.5px solid var(--encre-2);border-radius:50%;font:italic 700 12px/1 Georgia,serif;color:var(--encre-2);cursor:help}
-.dorm-cost,.dorm-days{display:inline-flex;align-items:center;gap:5px;font:600 17px/1 var(--police-texte);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.dorm-cost,.dorm-days{display:inline-flex;align-items:center;gap:5px;font:600 18px/1 var(--police-texte);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .dorm-cost img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(60,40,20,.45))}
 /* Un prix insuffisant reste lisible sur le cuir comme sur le parchemin. */
 .camp-amount.is-short,.merchant-price.is-short{color:#ff9284;font-weight:700}
@@ -2420,17 +2518,12 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 .build-slaves input:focus-visible+.build-slaves-box{outline:2px solid #a9814f;outline-offset:3px;border-radius:3px}
 .build-tabs .build-slaves{margin-left:auto;color:#e7c88d}
 .build-tabs .build-slaves:hover span,.build-tabs .build-slaves input:checked~span{color:#ffdc91}
-.canteen-level .build-slaves{flex-basis:100%;justify-content:center}
-/* Au dortoir, le titre seul sur la première ligne ; sa précision, l'or, le bois, la pierre et les jours sur la deuxième. */
-#dormitory-view .dorm-row:has(.dorm-costs){grid-template-rows:auto auto;row-gap:4px}
-#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-icon{grid-row:1/3}
-#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-text{display:contents}
-#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-text b{grid-column:2/-1;grid-row:1;align-self:end}
-#dormitory-view .dorm-row:has(.dorm-costs) .dorm-row-text small{grid-column:2;grid-row:2;align-self:start}
-#dormitory-view .dorm-row:has(.dorm-costs) :is(.dorm-costs,.dorm-days){grid-row:2;align-self:start}
+.canteen-level .build-slaves{justify-self:center;font-size:16px}
+/* 10 px de plus au-dessus de la case des esclaves (Idan, 2026-12-26). */
+.canteen-level .build-offer{margin-top:10px}
 .dorm-days{padding-left:10px;border-left:1px solid rgba(93,68,41,.4)}
-.dorm-chevron{grid-column:3/5;justify-self:end;font:700 30px/1 var(--police-texte);color:var(--encre)}
-.dorm-sheet .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dorm-chevron{grid-column:3/5;justify-self:end;font:700 40px/1 var(--police-texte);color:var(--bordeaux,#7a1f1c)}
+.dorm-sheet .sr-only,.build-offer .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.dorm-row{transition:none}}
 /* Le Défi du capitaine (Idan, 2026-11-09) : « Défier » sous le portrait de la fiche ; la fenêtre du verdict. */
 .sheet-duel-btn{display:block;width:100%;margin-top:8px;padding:6px 10px;font-size:14px}
@@ -3525,65 +3618,35 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .mission-contract-result li.is-bad{background:#f6e0da;border-left-color:#b53025}
 .roster-status--away{border-color:#6c86a8;background:linear-gradient(180deg,#1b3a52,#1f2938);color:#d6e4f7}
 .roster-status--scheduled{border-color:#a08a4c;background:linear-gradient(180deg,#64492e,#3b2a1b);color:#ffe1ac}
-/* Marchand du jour (doc 18 ; Idan, 2026-10-31) : portrait et nom en tête, onglets Acheter / Vendre, une case par objet
-   avec son prix dessous ; ses armes, à la vente, ont un liseré doré. */
-.merchant-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-/* La colonne des marchands (Idan, 2026-12-23) : Serge, toujours là, puis l'itinérant du jour ; CSS de base. */
-.merchant-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
-.merchant-list{display:grid;gap:8px}
-.merchant-pick{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid #64492e;border-radius:12px;background:#201916;color:#eadcbc;text-align:left;cursor:pointer}
-.merchant-pick .merchant-portrait{width:52px;height:52px;border-radius:10px}
-.merchant-pick .merchant-initials{font-size:18px}
-.merchant-pick span{display:grid;gap:2px;min-width:0}
-.merchant-pick b{font:700 16px Georgia,serif;color:#ffe1ac}
-.merchant-pick small{color:#d3ac76;font:italic 13px Georgia,serif}
-.merchant-pick:hover,.merchant-pick:focus-visible{border-color:#c9a461;outline:none}
-.merchant-pick.active{border-color:#e3bd76;background:linear-gradient(130deg,#4a3424,#201916);box-shadow:0 0 0 1px rgba(255,215,122,.3)}
-/* Bois et pierre chez Serge : le cours, la variation, la réserve, les lots, son avis. */
-.village-goods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
-.village-good{display:grid;gap:10px;padding:14px 16px;border:1px solid #64492e;border-radius:12px;background:#201916}
-.village-good header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.village-good header img{width:40px;height:40px;object-fit:contain}
-.village-good h3{margin:0;font:700 20px Georgia,serif;color:#ffe1ac}
-.village-course{margin-left:auto;color:#eadcbc}
-.village-course b{color:#ffd77a;font-size:20px}
-.village-change{font:700 14px system-ui,sans-serif}
-.village-change--up{color:#9fd58a}
-.village-change--down{color:#ff8a6e}
-.village-stock{margin:0;color:#cdb38c}
-.village-stock b{color:#eadcbc}
-.village-trade{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.village-trade label{display:flex;align-items:center;gap:6px;color:#cdb38c}
-
-.village-opinion{margin:0;padding:8px 12px;border-left:3px solid #b58a45;color:#eadcbc;font:italic 16px/1.4 Georgia,serif}
+/* Le folio et les boutons sont ceux des réserves. */
+.qm-columns.village-goods{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0 44px;color:#482809;font:500 26px/1.1 var(--qm-body)}
+.village-goods::before{content:"";position:absolute;inset:48px 50%;width:2px;background:linear-gradient(transparent,#734021bb,transparent)}
+.village-good{display:grid;grid-template-rows:126px 78px 100px 94px 1fr;min-width:0;padding:33px 8% 30px}
+.village-good header{display:flex;align-items:center;justify-content:center;gap:26px}
+.village-good header img{width:118px;height:98px;object-fit:contain;filter:drop-shadow(0 5px 5px #47230977)}
+.village-good h3{margin:0;color:var(--qm-wine);font:700 47px/1.1 var(--qm-body)}
+.village-stock{margin:6px 0 0;font:italic 25px/1.1 var(--qm-body);color:#64492e}
+.village-course,.village-opinion{margin:0;display:flex;align-items:center;border-block:1px solid;border-image:linear-gradient(90deg,transparent,#734021bb,transparent) 1}
+.village-course{justify-content:space-between;padding:0 4%;gap:8px;white-space:nowrap}
+.village-course b{font-size:29px}
+.village-change{font-size:28px}
+.village-change--up{color:#315833}
+.village-change--down{color:var(--qm-wine)}
+.village-good .camp-quantity{justify-content:center;gap:56px}
+.village-good .camp-quantity>label{color:inherit;font:700 26px/1.1 var(--qm-body)}
+.village-trade{display:flex;align-items:center;gap:18px}
+.village-trade .qm-button{flex:1;min-width:0;padding:0 14px;white-space:nowrap}
+.village-trade .qm-button:disabled{filter:grayscale(.55) brightness(.74);cursor:default}
+.village-opinion{border-bottom:0;margin-top:27px;text-align:center;justify-content:center;color:#57321c;font:italic 25px/1.1 var(--qm-body)}
 .merchant-portrait{display:grid;place-items:center;width:88px;height:88px;flex:none;overflow:hidden;border:2px solid #b58a45;border-radius:14px;background:radial-gradient(circle at 50% 35%,#4a3424,#15100c);box-shadow:0 6px 18px #0009}
 .merchant-portrait img{width:100%;height:100%;object-fit:cover}
 .merchant-initials{color:#f0c77f;font:700 30px Georgia,serif;letter-spacing:.04em}
-.merchant-name{display:grid;gap:2px;min-width:0;flex:1}
-.merchant-name h2{margin:0}
-.merchant-name small{color:#d3ac76;font:italic 15px Georgia,serif}
 .merchant-steward .avatar-frame{width:46px;height:46px}
-.merchant-gold{padding:6px 12px;border:1px solid #8a6a40;border-radius:999px;background:#2e231c;color:#eadcbc;white-space:nowrap}
-.merchant-gold b{color:#ffd77a}
-.merchant-gold b.is-negative{color:#ff8a6e}
-.merchant-tabs{display:flex;gap:4px;margin-top:16px;border-bottom:1px solid #7a5c3c}
-.merchant-tab{display:flex;align-items:baseline;gap:8px;padding:9px 16px 7px;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:#cdb38c;font:700 16px Georgia,serif;cursor:pointer}
-.merchant-tab small{font:700 12px system-ui,sans-serif;color:#a69578}
-.merchant-tab:hover,.merchant-tab:focus-visible{background:#3b2a1b;color:#ffe1ac;outline:none}
-.merchant-tab.active{color:#ffe1ac;border-bottom-color:#d3ac76}
-.merchant-grid{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0 0;padding:0;list-style:none}
-.merchant-kinds{margin-top:10px;border-bottom:0}
-.merchant-card{display:grid;justify-items:center;gap:6px;width:104px;padding:10px 6px 8px;border:1px solid #64492e;border-radius:12px;background:#201916}
-.merchant-card--wanted{border-color:#c9a461;box-shadow:0 0 0 1px rgba(201,161,95,.35),inset 0 0 18px rgba(200,160,105,.1)}
 .merchant-tile{position:relative}
 .merchant-tile .gear-tile{width:76px;height:76px;border-radius:12px}
 .merchant-tile .gear-icon{width:30px;height:30px}
 .merchant-price{font-weight:700;color:#ffd77a;white-space:nowrap}
-.merchant-action{width:100%;padding:5px 8px}
-/* « Rien que pour toi » : le bouton Parler s'allume ; le dialogue montre la réplique, l'objet et son prix. */
-.merchant-talk-btn{animation:merchant-glow 1.8s ease-in-out infinite}
-@keyframes merchant-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,215,122,0)}50%{box-shadow:0 0 14px 3px rgba(255,215,122,.55)}}
-@media (prefers-reduced-motion:reduce){.merchant-talk-btn{animation:none;box-shadow:0 0 10px 2px rgba(255,215,122,.55)}}
+/* « Rien que pour toi » : le dialogue montre la réplique, l'objet et son prix. Le prix au marchand (merchant-price). */
 .merchant-talk .talk-face .merchant-portrait{width:72px;height:72px}
 .merchant-talk .talk-face .merchant-initials{font-size:24px}
 .merchant-talk-item{display:flex;align-items:center;gap:14px;margin:4px 22px 10px;padding:10px 12px;border:1px solid #c9a461;border-radius:12px;background:#201916}

@@ -4,8 +4,8 @@
 // conditionnelles. On va mettre ça sur toutes les pages du jeu et on en rajoutera »).
 // - Une page (data/reference/parchemins.json) dit pour quels lieux elle sert, ses classes (son gabarit visuel) et ses
 //   briques, dans l'ordre. Le moteur écrit l'en-tête commun, puis chaque brique ; une liste dans la liste est un menu.
-// - L'en-tête : le titre ; le sous-titre de niveau et, dessous, ce que fait le niveau (campBuildingEffectText) ; pour
-//   une salle pas encore bâtie, « À construire » ou « En chantier ».
+// - L'en-tête : le titre (celui de la page, sinon le nom du lieu) ; le sous-titre de niveau et, dessous, ce que fait le
+//   niveau (effets_niveau, avec ses variables) ; pour une salle pas encore bâtie, « À construire » ou « En chantier ».
 // - Chaque brique porte ses conditions : sans objet, elle ne rend rien (pas de maître à la Tour de guet, plus de salle à
 //   bâtir, une salle pas encore construite) ; un menu vide disparaît.
 // - Une brique peut ouvrir à côté du parchemin un panneau (les mercenaires présents, à droite) ou une fenêtre
@@ -25,15 +25,26 @@ const parcheminUi=(()=>{
   // Les salles d'un bâtiment, et celles qui restent à bâtir.
   const rooms=code=>(rules().campBuildingCodes?.()||[]).filter(key=>rules().campBuildingRow(key)?.requiert===code);
   const vacancies=(c,code)=>rooms(code).filter(key=>!rules().buildingLevel(c,key));
-  // Ce que fait le niveau, sous le sous-titre : « repère 40 % des déserteurs » → « Repère 40 % des déserteurs ».
-  function effect(c,code){
-    const text=campBuildingEffectText(code,rules().campBuildingEffects(c)||{});
-    return text?text.charAt(0).toLocaleUpperCase("fr")+text.slice(1):"";
+  // Ce que fait le niveau, sous le sous-titre : les lignes du lieu (camp-buildings.json, effets_niveau) et leurs
+  // variables, tirées des règles (campBuildingEffects) ; une ligne dont la variable vaut 0 ne s'affiche pas.
+  const VARIABLES={
+    fatigue:e=>e.fatigueRelief?campDays(e.fatigueRelief):"",
+    mana:e=>e.manaBonus?fmt(e.manaBonus):"",
+    garde:e=>e.bodyguardPay?fmt(Math.round(e.bodyguardPay*100)):"",
+    deserteurs:e=>e.watchtowerSpot?fmt(Math.round(e.watchtowerSpot)):""
+  };
+  function effects(c,row){
+    const e=rules().campBuildingEffects(c)||{};
+    return (row.effets_niveau||[]).map(line=>{
+      let empty=false;
+      const text=line.replace(/\{(\w+)\}/g,(_,name)=>{ const v=VARIABLES[name]?.(e)||""; if(!v) empty=true; return v; });
+      return empty?"":text;
+    }).filter(Boolean);
   }
-  function header(ctx){
+  function header(ctx,page){
     const {c,code,row,level}=ctx,r=rules();
     const state=r.buildingWork(c,code)?"En chantier":"À construire";
-    return `<header><p class="titre-carte" tabindex="-1">${esc(row.nom)}</p>${level?levelSubtitle(campLevelTitle(code,level),level,effect(c,code))
+    return `<header><p class="titre-carte" tabindex="-1">${esc(page.titre||row.nom)}</p>${level?levelSubtitle(campLevelTitle(code,level),level,effects(c,row))
       :`<div class="batiment-etat">${esc(state)}</div>`}</header>`;
   }
 
@@ -84,7 +95,7 @@ const parcheminUi=(()=>{
     };
     const body=(page.briques||[]).map(b=>Array.isArray(b)?menu(b):one(b)).filter(Boolean).join("\n      ");
     return `<aside class="dorm-sheet parchemin ${esc(page.classe||"")}">
-      ${header(full)}
+      ${header(full,page)}
       ${body}
     </aside>${panneaux.join("")}${fenetres.join("")}`;
   }

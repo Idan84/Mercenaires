@@ -22,7 +22,7 @@ const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}}};
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,MercenairesCampPosts:{postOf:()=>null},
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
-for(const file of ["camp-buildings-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
+for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
   run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
 ctx.currentSchoolDirector=()=>null;
 run('magicSchoolUi.bind($("building-view"))');

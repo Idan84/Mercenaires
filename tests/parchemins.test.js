@@ -16,7 +16,6 @@ const seen=new Map();
 for(const p of data.rows){
   for(const code of p.pour){
     assert.ok(byCode.has(code),p.cle+" : "+code+" existe");
-    assert.ok(!byCode.get(code).requiert,p.cle+" : "+code+" est un bâtiment");
     assert.ok(!seen.has(code),code+" : une seule page");seen.set(code,p.cle);
   }
   for(const code of p.salles_de){
@@ -31,7 +30,7 @@ const rules={campBuildingRow:code=>byCode.get(code),campBuildingCodes:()=>buildi
   buildingLevel:(c,key)=>levels[key]||0,buildingWork:()=>null,campBuildingEffects:()=>({})};
 const game={referenceData:{parchemins:data}};
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,
-  campBuildingEffectText:()=>"",campLevelTitle:()=>"Titre",levelSubtitle:(t,n,d)=>`<div class="stn">${t} ${n}${d?" "+d:""}</div>`,
+  campBuildingEffectText:()=>"",campLevelTitle:()=>"Titre",levelSubtitle:(t,n,d)=>`<div class="stn">${t} ${n}${d&&d.length?" "+d:""}</div>`,
   buildingPost:code=>code==="ludus"?"doctore":null,currentSchoolDirector:()=>null,postNoun:()=>"Doctore",
   renderDirectorCard:({title})=>`<div class="carte">${title}</div>`,campPlansLabel:()=>({title:"Construire une salle",sub:"Plans"}),
   dormitoryRow:({title})=>`<button>${title}</button>`,campPlansWindow:()=>'<section class="fenetre"></section>',
@@ -42,7 +41,10 @@ const P=vm.runInContext("parcheminUi",ctx);
 
 // Chaque brique des pages existe dans le moteur, et le doc 23 la décrit, comme chaque page.
 const doc=fs.readFileSync(path.join(ROOT,"docs/design/23-parchemins.md"),"utf8");
-const known=new Set(P.briques());
+// Les briques : celles du moteur et celles que les écrans y ajoutent (parcheminUi.brique("…") dans prototype-web/).
+const web=path.join(ROOT,"prototype-web");
+const known=new Set([...P.briques(),...fs.readdirSync(web).filter(f=>f.endsWith(".js"))
+  .flatMap(f=>[...fs.readFileSync(path.join(web,f),"utf8").matchAll(/parcheminUi\.brique\("(\w+)"/g)].map(m=>m[1]))]);
 for(const p of data.rows){
   for(const b of p.briques.flat()) assert.ok(known.has(b),p.cle+" : la brique "+b+" existe");
   assert.match(doc,new RegExp("\\| `"+p.cle+"` \\|"),"doc 23 : la page "+p.cle);
@@ -71,4 +73,20 @@ levels.ludus_speed=0;
 html=P.render(P.pageOf("ludus_speed"),{c:{},code:"ludus_speed"});
 assert.doesNotMatch(html,/batiment-menu/);
 assert.match(html,/<p class="batiment-phrase">« Le cochon est graissé/);
+// Ce que fait le niveau (camp-buildings.json, effets_niveau) : ses variables, et une ligne vide si l'une vaut 0.
+const effetsCtx=vm.createContext({game,campaignRules:()=>({...rules,campBuildingEffects:()=>effetsValeurs}),esc:String,fmt:String,
+  campDays:n=>n+" jours",campLevelTitle:()=>"Titre",levelSubtitle:(t,n,d)=>`<div class="stn">${(d||[]).join("|")}</div>`,
+  presenceTraining:()=>({button:"",sheet:""}),campUpgradeRow:()=>""});
+let effetsValeurs={fatigueRelief:2,manaBonus:10};
+vm.runInContext(fs.readFileSync(path.join(ROOT,"prototype-web/parchemin-ui.js"),"utf8"),effetsCtx);
+const E=vm.runInContext("parcheminUi",effetsCtx);
+levels.baths=2;
+assert.match(E.render({classe:"x",briques:[]},{c:{},code:"baths"}),/<div class="stn">Fatigue réduite de 2 jours\|Mana récupéré par jour \+10 %<\/div>/);
+effetsValeurs={fatigueRelief:2,manaBonus:0};
+assert.match(E.render({classe:"x",briques:[]},{c:{},code:"baths"}),/<div class="stn">Fatigue réduite de 2 jours<\/div>/,"une variable à 0 : pas de ligne");
+// Le titre de la page, s'il en a un : « Sauna » plutôt que « Le Sauna ».
+levels.baths_sauna=1;
+assert.match(E.render(E.pageOf("baths_sauna"),{c:{},code:"baths_sauna"}),/<p class="titre-carte" tabindex="-1">Sauna<\/p>/);
+for(const r of buildings) for(const line of r.effets_niveau) for(const [,v] of line.matchAll(/\{(\w+)\}/g))
+  assert.match(doc,new RegExp("\\| `\\{"+v+"\\}` \\|"),"doc 23 : la variable {"+v+"}");
 console.log("Template des parchemins : pages, briques, conditions, menus, panneaux et fenêtres OK");

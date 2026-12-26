@@ -3,30 +3,120 @@
   "name": "parchemins",
   "description": "Le template des parchemins (Idan, 2026-12-26 : « Tu dois avoir in fine un template avec des briques et des valeurs conditionnelles. On va mettre ça sur toutes les pages du jeu et on en rajoutera ») : chaque page dit pour quels lieux elle sert et quelles briques elle aligne, dans l'ordre, sous l'en-tête commun (le titre, le sous-titre de niveau et ce que fait le niveau). Chaque brique porte ses conditions : sans objet, elle ne s'affiche pas (pas de maître à la Tour de guet, plus de salle à bâtir, une salle pas encore construite). Une liste dans la liste est un menu : ses briques sont groupées, et il disparaît si aucune ne s'affiche. Les briques et leurs conditions : docs/design/23-parchemins.md ; le moteur : prototype-web/parchemin-ui.js.",
   "columns": [
-    { "key": "cle", "source": "Clé de la page" },
-    { "key": "nom", "source": "Ce que c'est, en clair" },
-    { "key": "pour", "source": "Les lieux (camp-buildings.json, code) qui ont cette page" },
-    { "key": "salles_de", "source": "Ou : les salles de ces bâtiments" },
-    { "key": "classe", "source": "Les classes CSS du parchemin (son gabarit visuel)" },
-    { "key": "briques", "source": "Les briques sous l'en-tête, dans l'ordre ; une liste dans la liste = un menu" }
+    {
+      "key": "cle",
+      "source": "Clé de la page"
+    },
+    {
+      "key": "nom",
+      "source": "Ce que c'est, en clair"
+    },
+    {
+      "key": "pour",
+      "source": "Les lieux (camp-buildings.json, code) qui ont cette page"
+    },
+    {
+      "key": "salles_de",
+      "source": "Ou : les salles de ces bâtiments"
+    },
+    {
+      "key": "classe",
+      "source": "Les classes CSS du parchemin (son gabarit visuel)"
+    },
+    {
+      "key": "titre",
+      "source": "Le titre du parchemin, s'il n'est pas le nom du lieu (camp-buildings.json, nom) ; null = le nom du lieu"
+    },
+    {
+      "key": "briques",
+      "source": "Les briques sous l'en-tête, dans l'ordre ; une liste dans la liste = un menu"
+    }
   ],
   "rows": [
     {
       "cle": "batiment_entrainement",
       "nom": "Bâtiment d'entraînement",
-      "pour": ["ludus", "blade_circle", "watchtower", "terror_cave"],
+      "pour": [
+        "ludus",
+        "blade_circle",
+        "watchtower",
+        "terror_cave"
+      ],
       "salles_de": [],
       "classe": "batiment-sheet",
-      "briques": ["maitre", ["construire_salle", "entrainement"], "ameliorer"]
+      "titre": null,
+      "briques": [
+        "maitre",
+        [
+          "construire_salle",
+          "entrainement"
+        ],
+        "ameliorer"
+      ]
     },
     {
       "cle": "salle_entrainement",
       "nom": "Salle d'un bâtiment d'entraînement",
       "pour": [],
-      "salles_de": ["ludus", "blade_circle", "watchtower", "terror_cave"],
+      "salles_de": [
+        "ludus",
+        "blade_circle",
+        "watchtower",
+        "terror_cave"
+      ],
       "classe": "batiment-sheet batiment-salle",
-      "briques": ["phrase", ["entrainement"], "ameliorer"]
+      "titre": null,
+      "briques": [
+        "phrase",
+        [
+          "entrainement"
+        ],
+        "ameliorer"
+      ]
+    },
+    {
+      "cle": "dispensaire",
+      "nom": "Dispensaire",
+      "pour": [
+        "dispensary"
+      ],
+      "salles_de": [],
+      "classe": "disp-home",
+      "titre": null,
+      "briques": [
+        "medecin",
+        "blesses",
+        "ameliorer"
+      ]
+    },
+    {
+      "cle": "bains",
+      "nom": "Bains chauds",
+      "pour": [
+        "baths"
+      ],
+      "salles_de": [],
+      "classe": "disp-home bath-home",
+      "titre": null,
+      "briques": [
+        "fatigues",
+        "ameliorer"
+      ]
+    },
+    {
+      "cle": "sauna",
+      "nom": "Le Sauna, salle des Bains chauds",
+      "pour": [
+        "baths_sauna"
+      ],
+      "salles_de": [],
+      "classe": "disp-home bath-room",
+      "titre": "Sauna",
+      "briques": [
+        "entrainement",
+        "ameliorer"
+      ]
     }
   ],
-  "row_count": 2
+  "row_count": 5
 }

@@ -733,12 +733,13 @@ la durée des blessures.
 - **XP** : chaque blessé guéri pendant qu'il est en poste lui donne **40 XP de Médecine par jour** de blessure.
 
 **La page du Dispensaire** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1010) : un fond par
-niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau, le médecin (le nommer
-ou lui retirer le poste), « Voir les blessés » et l'amélioration. Les blessés : le module des mercenaires présents
+niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau, le médecin (le nommer ou
+lui retirer le poste), « Voir les blessés » et l'amélioration. Les blessés : le module des mercenaires présents
 (ci-dessous), du plus près de guérir au plus loin. « Nommer un médecin » montre les candidats dans le registre (20 par
 page, 4 × 5), par Médecine décroissante ; la croix et Échap reviennent à l'accueil ; le bouton Château de la barre du
-bas mène aux bâtiments. Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») :
-« Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n'est rentré. »
+bas mène aux bâtiments. Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») : « Aucun
+blessé. Soit vous êtes remarquablement compétent, soit personne n'est rentré. » Son parchemin, comme ceux des Bains et
+du Sauna, est écrit par le template des parchemins (doc 23).
 
 **La page des Bains chauds** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1011) : un fond par
 niveau (`assets/baths/baths-1.webp` à `baths-5.webp`) ; le parchemin : le niveau, la fatigue réduite, le mana récupéré,

@@ -23,23 +23,24 @@ const dispensaryUi=(()=>{
     return renderDirectorCard({holder:m,title,detail:medicEffectDetail(c,m,rules,copy)});
   }
 
-  // La brique « Améliorer » (camp-buildings-ui.js) : le Dispensaire, les Bains, le Sauna.
-  function upgrade(c,rules,code="dispensary"){ return campUpgradeRow(c,code); }
 
   // Les mercenaires présents (camp-buildings-ui.js) : le bouton, puis le parchemin des blessés à droite.
   function presenceCards(c,kind){
     return patients(c,kind).map(m=>presenceCard(m,{detail:campDays(m.recovery.daysLeft)}));
   }
-  function home(c,rules,level,n){
-    const sheet=presenceSheet("dispensary",{title:"Les mercenaires blessés",
-      text:"Un meilleur médecin et un meilleur dispensaire réduisent le temps de convalescence.",cards:presenceCards(c,"wounded"),
-      empty:"Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n’est rentré."});
-    return `<div class="dorm-sheet parchemin disp-home">
-      <header><p class="titre-carte">Dispensaire</p>
-        ${levelSubtitle(campLevelTitle("dispensary",level),level)}</header>
-      ${doctor(c,rules)}${presenceButton("dispensary","Voir les blessés",n?fmt(n)+" en convalescence":"Aucun blessé")}${upgrade(c,rules)}
-    </div>${sheet}`;
-  }
+  // Le parchemin du Dispensaire : le template (parchemin-ui.js, page « dispensaire » de parchemins.json), avec ses
+  // deux briques à lui : la carte du médecin et « Voir les blessés ».
+  function home(c){ return parcheminUi.render(parcheminUi.pageOf("dispensary"),{c,code:"dispensary"}); }
+  // La carte du médecin (la nomination, sa fiche, sa discussion).
+  parcheminUi.brique("medecin",({c})=>doctor(c,campaignRules()));
+  // « Voir les blessés » : le module des mercenaires présents, le bouton puis le parchemin des blessés à droite.
+  parcheminUi.brique("blesses",({c})=>{
+    const n=patients(c).length;
+    return {html:presenceButton("dispensary","Voir les blessés",n?fmt(n)+" en convalescence":"Aucun blessé"),
+      panneau:presenceSheet("dispensary",{title:"Les mercenaires blessés",
+        text:"Un meilleur médecin et un meilleur dispensaire réduisent le temps de convalescence.",cards:presenceCards(c,"wounded"),
+        empty:"Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n’est rentré."})};
+  });
 
   // Le choix du médecin : la grande grille (les blessés et les fatigués passent par les mercenaires présents).
   function entry(c,m,tags){
@@ -78,7 +79,7 @@ const dispensaryUi=(()=>{
     if(view!=="appoint"||currentMedic()) reset();
     const candidates=view==="appoint"?medicCandidates(c,rules):[];
     if(view==="appoint"&&!candidates.length) reset();
-    box.innerHTML=view==="home"?home(c,rules,level,patients(c).length):register(c,candidates);
+    box.innerHTML=view==="home"?home(c):register(c,candidates);
   }
 
   function back(){
@@ -131,5 +132,5 @@ const dispensaryUi=(()=>{
     renderBuildingPage();
     updateHudContext();
   }
-  return {reset,render,back,bind,patients,pageOf,upgrade,registerHtml,registerEntry,presenceCards,go};
+  return {reset,render,back,bind,patients,pageOf,registerHtml,registerEntry,presenceCards,go};
 })();

@@ -17,7 +17,7 @@ const box={
   }
 };
 const company={gold:4000,roster:[],captainId:0};
-const game={campaign:{company,day:1}};
+const game={campaign:{company,day:1},referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 const rules={
   campBuildingRow:code=>require("../data/reference/camp-buildings.json").rows.find(r=>r.code===code)||{nom:"Dispensaire"},buildingLevel:()=>level,buildingWork:()=>work,
   nextBuildingLevel:()=>level===5?null:{level:level+1,gold:2000,days:8},
@@ -31,7 +31,7 @@ const context=vm.createContext({
   mercenaryTagLists:()=>new Map(),renderAvatar:()=>"",characterTitle:()=>({name:"Oracle"}),
   showCharacter:m=>opened.push(m.id)
 });
-for(const f of ["camp-buildings-ui.js","dispensary-ui.js","baths-ui.js"])
+for(const f of ["camp-buildings-ui.js","parchemin-ui.js","dispensary-ui.js","baths-ui.js"])
   vm.runInContext(fs.readFileSync(path.join(web,f),"utf8"),context);
 const ui=vm.runInContext("dispensaryUi",context);
 context.initializeCampBuildingsUi();

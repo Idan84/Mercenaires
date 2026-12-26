@@ -10,7 +10,7 @@ const box={
   addEventListener(type,fn){events[type]=fn;},querySelector(){return null;}
 };
 const rules={
-  expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),buildingLevel:(c,key)=>levels[key]||0,
+  expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),campBuildingCodes:()=>rows.map(r=>r.code),buildingLevel:(c,key)=>levels[key]||0,
   buildingWork:(c,key)=>work[key],campBuildingEffects:()=>({}),buildingPlaces:()=>0,
   trainingRooms:()=>[{building:school,code:school,label:"Salle généraliste"},{building:school,code:fire,label:"Salle du Feu"}],captainTraining:()=>school,
   nextBuildingLevel(c,key){
@@ -18,11 +18,11 @@ const rules={
     return level>10?null:{level,gold:100,days:2,locked:key!==school&&level>levels[school],requires:{name:"École"}};
   }
 };
-const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}}};
+const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}},referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,MercenairesCampPosts:{postOf:()=>null},
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
-for(const file of ["camp-buildings-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
+for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
   run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
 ctx.currentSchoolDirector=()=>null;
 run('magicSchoolUi.bind($("building-view"))');
@@ -388,7 +388,7 @@ for(const [room,name,spellName] of [
   game.campaign.company.gold=0;
   click(room);
   assert.match(box.innerHTML,/dorm-cost is-short/);
-  assert.match(box.innerHTML,/École de niveau 8 requise/);
+  assert.match(box.innerHTML,/École : niveau 8 requis/,"la condition, la même partout (la brique « Améliorer »)");
   work[room]={level:8,endDay:4};
   click(room);
   assert.match(box.innerHTML,/prêt dans 3\sjours/);

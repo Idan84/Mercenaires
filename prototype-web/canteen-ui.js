@@ -35,20 +35,25 @@ function setCanteenBackground(level,levels){
 let canteenBrowse=null; // pendant le choix : l'index du plat montré dans canteenChoices ; null sinon
 // Les plats qu'on peut mettre au menu : les plats goûtés, puis celui que propose le tavernier.
 function canteenChoices(state,offer){ return [...state.dishes,...(offer&&!state.dishes.includes(offer.code)?[offer.code]:[])]; }
-function canteenMenuHtml(dish,{change=false,browsing=false,level="",rank=null}={}){
-  const arrow=(dir,label)=>browsing?`<button type="button" class="canteen-arrow canteen-arrow--${dir>0?"next":"prev"}" data-canteen-turn="${dir}" aria-label="${label}"></button>`:"";
-  const button=browsing
-    ?`<button type="button" class="mission-btn canteen-change" data-canteen-confirm>Certain de manger ça ?</button>`
-    :change?`<button type="button" class="mission-btn canteen-change" data-canteen-change>Changer le menu</button>`:"";
-  return `<article class="canteen-menu parchemin${browsing?" is-choosing":""}">
-      <p class="titre-carte">Cantine</p>
-      ${rank!=null?levelSubtitle(campLevelTitle(canteenRulesOf().HALL,rank),rank):""}
-      <h2 class="canteen-dish-name">${esc(dish.nom)}</h2>
-      <div class="canteen-dish-row">${arrow(-1,"Plat précédent")}<figure class="canteen-dish-img"><img src="${esc(dish.image||"")}" alt="${esc(dish.nom)}"></figure>${arrow(1,"Plat suivant")}</div>
-      <p class="canteen-dish-phrase">${esc(dish.phrase||"")}</p>
-      ${button}${level}
-    </article>`;
+// Le parchemin du menu : le template (parchemin-ui.js, page « cantine » de parchemins.json). L'écran donne le plat montré
+// (plat), le choix en cours (choix : les flèches et « Certain de manger ça ? ») ou non (changer : « Changer le menu »).
+function canteenMenuHtml(c,dish,{change=false,browsing=false}={}){
+  return parcheminUi.render(parcheminUi.pageOf(canteenRulesOf().HALL),{c,code:canteenRulesOf().HALL,plat:dish,choix:browsing,changer:change,
+    classes:browsing?"is-choosing":""});
 }
+// Les briques de la Cantine (parchemin-ui.js, doc 23) : le nom du plat, son image dans le cadre or et les flèches du
+// choix, sa phrase, le bouton capitaine ; les boissons (Idan, 2026-12-26 : « On pourra saouler à mort nos mercenaires,
+// mais ça sera pour plus tard ») : grisé.
+parcheminUi.brique("plat_nom",({plat})=>`<h2 class="canteen-dish-name">${esc(plat.nom)}</h2>`);
+parcheminUi.brique("plat_image",({plat,choix})=>{
+  const arrow=(dir,label)=>choix?`<button type="button" class="canteen-arrow canteen-arrow--${dir>0?"next":"prev"}" data-canteen-turn="${dir}" aria-label="${label}"></button>`:"";
+  return `<div class="canteen-dish-row">${arrow(-1,"Plat précédent")}<figure class="canteen-dish-img"><img src="${esc(plat.image||"")}" alt="${esc(plat.nom)}"></figure>${arrow(1,"Plat suivant")}</div>`;
+});
+parcheminUi.brique("plat_phrase",({plat})=>`<p class="canteen-dish-phrase">${esc(plat.phrase||"")}</p>`);
+parcheminUi.brique("changer_menu",({choix,changer})=>choix
+  ?`<button type="button" class="mission-btn canteen-change" data-canteen-confirm>Certain de manger ça ?</button>`
+  :changer?`<button type="button" class="mission-btn canteen-change" data-canteen-change>Changer le menu</button>`:"");
+parcheminUi.brique("boissons",()=>dormitoryRow({attr:"data-canteen-drinks",icon:"journal/chope",title:"Les boissons",sub:"À venir",chevron:true,disabled:true}));
 
 function renderCanteen(){
   const box=$("tavern-canteen"),c=game.campaign,canteen=canteenRulesOf();
@@ -61,23 +66,10 @@ function renderCanteen(){
   const offer=canteen.offer(c),choices=canteenChoices(state,offer);
   // « Uniquement si un autre plat est dispo » : un autre plat goûté, ou celui que propose le tavernier.
   if(choices.length<2) canteenBrowse=null;
-  if(canteenBrowse==null){ box.innerHTML=canteenMenuHtml(current,{change:choices.length>1,level:canteenLevelHtml(c,level),rank:level}); return; }
+  if(canteenBrowse==null){ box.innerHTML=canteenMenuHtml(c,current,{change:choices.length>1}); return; }
   const code=choices[(canteenBrowse%choices.length+choices.length)%choices.length];
-  box.innerHTML=canteenMenuHtml(canteen.dish(code),{browsing:true,level:canteenLevelHtml(c,level),rank:level});
+  box.innerHTML=canteenMenuHtml(c,canteen.dish(code),{browsing:true});
 }
-// Son niveau et son amélioration, au bas du parchemin du menu (Idan, 2026-12-23 : « Ensuite, son niveau et son amélioration passent sur
-// son écran ») : le bouton du niveau suivant, son prix et sa durée, ou le chantier en cours (camp-buildings-ui.js).
-function canteenLevelHtml(c,level){
-  const code=canteenRulesOf().HALL;
-  // La carte claire du Dortoir, à l'identique (Idan, 2026-12-25 : « Il doit être strictement identique à celui du
-  // dortoir ») ; la place de l'image reste vide en attendant celle de Chatty (upgrade-canteen.webp).
-  const row=campUpgradeRow(c,code,{title:"Améliorer la cantine",icon:null,locked:next=>`Niveau ${fmt(next.level)}`,
-    note:"Bien manger est une vraie expérience"});
-  // Les boissons (Idan, 2026-12-26 : « On pourra saouler à mort nos mercenaires, mais ça sera pour plus tard ») : grisé.
-  const drinks=dormitoryRow({attr:"data-canteen-drinks",icon:"journal/chope",title:"Les boissons",sub:"À venir",chevron:true,disabled:true});
-  return `<section class="canteen-level" aria-label="Amélioration de la Cantine">${drinks}${row}</section>`;
-}
-
 // Le clic sur « Changer le menu » : le choix commence sur le plat du jour (open = false : il se referme).
 function openCanteenChoice(open=true){
   const c=game.campaign,canteen=canteenRulesOf(),state=open&&c&&canteen?canteen.canteenOf(c):null;

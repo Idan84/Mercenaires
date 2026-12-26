@@ -32,7 +32,7 @@ const roster = [merc(1, "Edda Brasfort", "femme"), merc(2, "Osric Holloway", "ho
 const candidate = {mercenary:merc(9, "Borin Cendremarteau", "homme", {stats:{Force:60}})};
 const game = {referenceData:reference, campaign:{day:4, company:{captainId:1, intendantId:null, roster}, tavern:{candidates:[candidate]}}};
 let saved = 0, rendered = 0;
-const js = ["camp-buildings-ui","dispensary-ui","steward-ui"].map(name=>
+const js = ["camp-buildings-ui","parchemin-ui","dispensary-ui","steward-ui"].map(name=>
   fs.readFileSync(path.join(ROOT,"prototype-web",name+".js"),"utf8")).join("\n");
 const logs = [];
 const ui = new Function("game","$","esc","fmt","renderAvatar","variantPhrase","MercenairesSteward","MercenairesRecruitDialogue","saveGame","renderGame",

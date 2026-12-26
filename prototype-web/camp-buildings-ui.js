@@ -70,19 +70,33 @@ function campBuildingEffectText(code,effects){
   if(Number(campaignRules().campBuildingRow(code)?.places_par_niveau)>0&&animalPlaces&&!campaignRules().campBuildingRow(code)?.entraine) return `${fmt(animalPlaces)} place${animalPlaces>1?"s":""}`;
   return "";
 }
-// La ligne d'amélioration des parchemins (Idan, 2026-12-25 : la version du Sauna partout) : son image, son titre, la
-// condition en dessous, le prix ; grisée s'il manque de quoi payer ou si le bâtiment parent n'a pas encore ce niveau.
-// locked(next) : la condition, dans les mots du bâtiment (« Bains de niveau 2 requis ») ; note : la ligne à la place de
-// « Niveau N » (la Cantine : « Bien manger est une vraie expérience »).
-function campUpgradeRow(c,code,{title,icon,locked,note=""}){
+// Ce que le niveau suivant apporte, la ligne sous « Améliorer » à la place de « Niveau N » (Idan, 2026-12-26 : « un
+// template avec des briques et des valeurs conditionnelles ») : les places qu'il ajoute, s'il en ajoute (campaign.js,
+// buildingPlacesAt), puis la phrase du bâtiment (camp-buildings.json, colonne amelioration) : « +1 place · Progrès plus
+// rapides », « Blessures plus courtes ».
+function campUpgradeGain(c,code){
+  const rules=campaignRules(),row=rules.campBuildingRow(code),n=rules.buildingLevel(c,code);
+  const places=rules.buildingPlacesAt?rules.buildingPlacesAt(code,n+1)-rules.buildingPlacesAt(code,n):0;
+  return [places>0?`+${fmt(places)} place${places>1?"s":""}`:"",row?.amelioration||""].filter(Boolean).join(" · ");
+}
+// La brique « Améliorer » des parchemins (Idan, 2026-12-25 : la version du Sauna partout ; 2026-12-26 : « un template
+// avec des briques et des valeurs conditionnelles »), la même sur tous les écrans, qui ne lui donnent que le code : son
+// image et son titre viennent des données (camp-buildings.json : image_amelioration, sinon la case d'attente ;
+// « Améliorer » ou « Construire » et dans_la_phrase, sinon « la salle ») ; puis la ligne, le prix et les esclaves,
+// grisée s'il manque de quoi payer ou si le bâtiment parent n'a pas encore ce niveau. La ligne, selon le cas : le
+// chantier en cours, le niveau maximal, la condition, la même partout (« Ludus : niveau 4 requis », sans accord à faire),
+// la salle du même bâtiment en chantier, sinon ce que le niveau apporte (campUpgradeGain).
+function campUpgradeRow(c,code){
   const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
+  const row=rules.campBuildingRow(code)||{},icon=row.image_amelioration||null;
+  const title=(rules.buildingLevel(c,code)?"Améliorer ":"Construire ")+(row.dans_la_phrase||"la salle");
   if(work||!next) return dormitoryRow({attr:"",icon,disabled:true,
     title:work?"Amélioration en cours":"Niveau maximal",
     sub:work?`Niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}`:""});
   // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée.
   const cost=campCost(next),lack=campLack(c,cost);
   // Une salle à la fois : celle du même bâtiment déjà en chantier le dit (campaign.js, roomInWork).
-  const sub=next.locked?locked(next):next.busy?`${next.busy.name} en chantier`:note||`Niveau ${fmt(next.level)}`;
+  const sub=next.locked?`${next.requires?.name||""} : niveau ${fmt(next.level)} requis`:next.busy?`${next.busy.name} en chantier`:campUpgradeGain(c,code);
   return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub,
     gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:lack.any||next.locked||Boolean(next.busy)})}</div>`;
 }
@@ -317,9 +331,16 @@ function dormitoryLieutenants(c){
   return `<div class="dorm-lieutenants">${cards.join("")}</div>`;
 }
 // Le titre de chaque niveau d'un bâtiment (Idan, 2026-12-26 : « Pour chaque bâtiment qui a un niveau, il nous faut un titre
-// dans le même esprit et par niveau », comme « Paille humide » au Dortoir ; Chatty les rédige). En attendant, un repli.
+// dans le même esprit et par niveau », comme « Paille humide » au Dortoir ; Chatty les a rédigés). Le texte d'attente
+// pour un niveau sans titre.
 const CAMP_LEVEL_TITLE_FALLBACK="Titre de niveau non-rédigé";
-function campLevelTitle(code,level){ return CAMP_LEVEL_TITLE_FALLBACK; }
+// Le titre d'un niveau (camp-building-level-titles.json, Idan84/Mercenaires#1094) ; sans titre, le texte d'attente.
+let campLevelTitles=null;
+function campLevelTitle(code,level){
+  const rows=typeof game!=="undefined"?game.referenceData?.campBuildingLevelTitles?.rows:null;
+  if(rows&&(!campLevelTitles||campLevelTitles.rows!==rows)) campLevelTitles={rows,map:new Map(rows.map(r=>[r.code+":"+r.niveau,r.titre]))};
+  return campLevelTitles?.map.get(code+":"+level)||CAMP_LEVEL_TITLE_FALLBACK;
+}
 // Le sous-titre de niveau, le même sur tous les parchemins (Idan, 2026-12-26 : « On fait une sorte de composant sous titre
 // niveau ») : le titre du niveau à gauche, « Niveau N » sur la même ligne, alignés par le bas ; dessous, ce que dit le niveau.
 function levelSubtitle(name,level,detail=[]){
@@ -645,63 +666,78 @@ function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;
 }
+// Les briques du Dortoir (le template des parchemins, parchemin-ui.js ; doc 23), rangées dans le registre commun : ce
+// fichier est chargé avant le moteur. Chargé deux fois (dans un test), il garde ses premières briques.
+function parcheminBrique(name,fn){
+  const registry=globalThis.PARCHEMIN_BRIQUES||(globalThis.PARCHEMIN_BRIQUES={});
+  if(!registry[name]) registry[name]=fn;
+}
+const dormitoryLack=(c,cost)=>cost?campLack(c,cost):{any:false};
+// Le sous-titre : la qualité du Dortoir et son niveau, une ligne vide dessous pour laisser respirer (Idan, 2026-12-26).
+parcheminBrique("sous_titre_dortoir",({c})=>{
+  const quality=campaignRules().dormitoryQuality(c);
+  return levelSubtitle(quality.nom,quality.niveau,"\u00a0");
+});
+parcheminBrique("jauge_dortoir",({c})=>{
+  const used=Number(campaignRules().dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0;
+  return placesGauge(used,capacity,{count:dormitoryPlacesText});
+});
+parcheminBrique("quartiers_dortoir",({c})=>`<p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(campaignRules().lieutenantQuarters(c))}</p>`);
+parcheminBrique("lieutenants_dortoir",({c})=>dormitoryLieutenants(c));
+// Les mercenaires sans le capitaine, comme la liste à côté (« 16 mercenaires »).
+parcheminBrique("mes_mercenaires",({c})=>{
+  const members=c.company.roster.filter(m=>m.id!==c.company.captainId).length;
+  return dormitoryRow({attr:'data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"',icon:"mercenaires",title:"Mes mercenaires",
+    sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true});
+});
+parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:"hud/pictos-bas/construction",
+  title:"Construction",sub:c.company.camp.construction?"Chantier en cours":"Aucun chantier",chevron:true}));
+// Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
+// retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place
+// du nom du prochain niveau.
+parcheminBrique("fermer_construction",()=>'<button type="button" class="sheet-close" data-dorm-build-close aria-label="Fermer la construction">×</button>');
+parcheminBrique("chantier_dortoir",({c})=>{
+  const work=c.company.camp.construction;
+  return work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:"";
+});
+parcheminBrique("agrandir_dortoir",({c})=>{
+  const work=c.company.camp.construction,expand=campCost(campaignRules().nextDormitoryExpansion(c)),lack=dormitoryLack(c,expand);
+  return dormitoryRow({attr:"data-dorm-expand",icon:"agrandir",title:"Agrandir",sub:`+${fmt(expand.places)} places`,gold:expand.gold,wood:expand.wood,stone:expand.stone,days:expand.days,
+    disabled:Boolean(work)||lack.any,short:lack});
+});
+parcheminBrique("ameliorer_dortoir",({c})=>{
+  const work=c.company.camp.construction,upgrade=campCost(campaignRules().nextDormitoryQuality(c)),lack=dormitoryLack(c,upgrade);
+  return upgrade
+    ?dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:"Réduit la fatigue",gold:upgrade.gold,wood:upgrade.wood,stone:upgrade.stone,days:upgrade.days,
+      info:`Renommée +${fmt(upgrade.renown)}, affinité +${fmt(upgrade.affinity)}${upgrade.fatigue?`, fatigue −${fmt(upgrade.fatigue)} %`:""}`,
+      disabled:Boolean(work)||lack.any,short:lack})
+    :dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:"Qualité maximale",disabled:true});
+});
+parcheminBrique("quartier_dortoir",({c})=>{
+  const rules=campaignRules(),work=c.company.camp.construction,quarter=campCost(rules.nextLieutenantQuarter(c)),lack=dormitoryLack(c,quarter);
+  const locked=Boolean(quarter&&rules.dormitoryQuality(c).niveau<quarter.quality);
+  return quarter
+    ?dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:locked?`Dortoir de niveau ${fmt(quarter.quality)} requis`:"Construire",
+      gold:quarter.gold,wood:quarter.wood,stone:quarter.stone,days:quarter.days,tip:`Quartier du lieutenant n° ${fmt(quarter.number)}`,
+      disabled:Boolean(work)||locked||lack.any,short:lack})
+    :dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:"Tous construits",disabled:true});
+});
+parcheminBrique("chambre_vip",()=>dormitoryRow({attr:"data-dorm-vip",icon:null,title:"Construire une chambre VIP",sub:"À venir",disabled:true}));
+// Le Dortoir et son parchemin Construction : le template (pages « dortoir » et « construction_dortoir » de
+// parchemins.json). Le lieu et son niveau viennent de dormitory-quality.json, pas de camp-buildings.json.
 function renderDormitory(){
   const box=$("dormitory-view"),c=game.campaign;
   if(!box||!c) return;
-  const rules=campaignRules(),work=c.company.camp.construction,quality=rules.dormitoryQuality(c);
+  const rules=campaignRules(),quality=rules.dormitoryQuality(c);
   if(quality.image&&typeof document!=="undefined"){
     document.body.style.setProperty("--dormitory-bg",`url("${new URL(DORMITORY_ART_DIR+quality.image,document.baseURI).href}")`);
   }
-  const expand=campCost(rules.nextDormitoryExpansion(c)),upgrade=campCost(rules.nextDormitoryQuality(c));
-  const quarter=campCost(rules.nextLieutenantQuarter(c)),locked=Boolean(quarter&&quality.niveau<quarter.quality);
-  const lackOf=cost=>cost?campLack(c,cost):{any:false};
-  const lackExpand=lackOf(expand),lackUpgrade=lackOf(upgrade),lackQuarter=lackOf(quarter);
-  const used=Number(rules.dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0;
-  // Les mercenaires sans le capitaine, comme la liste à côté (« 16 mercenaires »).
-  const members=c.company.roster.filter(m=>m.id!==c.company.captainId).length;
-  // Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
-  // retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place
-  // du nom du prochain niveau.
-  const rows=[
-    dormitoryRow({attr:"data-dorm-expand",icon:"agrandir",title:"Agrandir",sub:`+${fmt(expand.places)} places`,gold:expand.gold,wood:expand.wood,stone:expand.stone,days:expand.days,
-      disabled:Boolean(work)||lackExpand.any,short:lackExpand}),
-    upgrade
-      ?dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:"Réduit la fatigue",gold:upgrade.gold,wood:upgrade.wood,stone:upgrade.stone,days:upgrade.days,
-        info:`Renommée +${fmt(upgrade.renown)}, affinité +${fmt(upgrade.affinity)}${upgrade.fatigue?`, fatigue −${fmt(upgrade.fatigue)} %`:""}`,
-        disabled:Boolean(work)||lackUpgrade.any,short:lackUpgrade})
-      :dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:"Qualité maximale",disabled:true}),
-    quarter
-      ?dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:locked?`Dortoir de niveau ${fmt(quarter.quality)} requis`:"Construire",
-        gold:quarter.gold,wood:quarter.wood,stone:quarter.stone,days:quarter.days,tip:`Quartier du lieutenant n° ${fmt(quarter.number)}`,
-        disabled:Boolean(work)||locked||lackQuarter.any,short:lackQuarter})
-      :dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:"Tous construits",disabled:true}),
-    dormitoryRow({attr:"data-dorm-vip",icon:null,title:"Construire une chambre VIP",sub:"À venir",disabled:true})
-  ];
-  const menu=[
-    dormitoryRow({attr:'data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"',icon:"mercenaires",title:"Mes mercenaires",
-      sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true}),
-    dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:"hud/pictos-bas/construction",title:"Construction",
-      sub:work?"Chantier en cours":"Aucun chantier",chevron:true})
-  ];
-  box.innerHTML=`<div class="dorm-sheet parchemin">
-    <p class="titre-carte">Dortoir</p>
-    ${levelSubtitle(quality.nom,quality.niveau,"\u00a0")}
-    ${placesGauge(used,capacity,{count:dormitoryPlacesText})}
-    <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}</p>
-    ${dormitoryLieutenants(c)}
-    <i class="dorm-rule" aria-hidden="true"></i>
-    <div class="dorm-rows">${menu.join("")}</div>
-  </div>`;
+  const ctx=code=>({c,code,row:{nom:"Dortoir"},level:quality.niveau});
+  box.innerHTML=parcheminUi.render(parcheminUi.pageOf("dormitory"),ctx("dormitory"));
   const build=$("dormitory-build");
   if(!build) return;
   build.hidden=!dormitoryBuildOpen;
-  build.innerHTML=dormitoryBuildOpen?`<div class="dorm-sheet parchemin dorm-build-sheet">
-    <p class="titre-carte">Construction</p>
-    <button type="button" class="sheet-close" data-dorm-build-close aria-label="Fermer la construction">×</button>
-    ${work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:""}
-    ${slavesToggle()}
-    <div class="dorm-rows">${rows.join("")}</div>
-  </div>`:"";
+  build.innerHTML=dormitoryBuildOpen?parcheminUi.render(parcheminUi.pageOf("dormitory_build"),ctx("dormitory_build")):"";
 }
 
 // Le prix payé dans le journal : l'or, le bois et la pierre, et les esclaves s'il y en a.

@@ -119,14 +119,18 @@ const $=id=>elements[id]||(elements[id]={innerHTML:""});
 const fmt=v=>String(Math.round(Number(v)||0)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const log=[];
-const game={campaign:null};
+const game={campaign:null,referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 // Le prix d'un chantier et la case des esclaves : ceux de camp-buildings-ui.js.
 const costUi=new Function("fmt","campaignRules","esc",fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+
   "\nreturn {campCost,campCostHtml,campLack,slavesToggle,campUpgradeRow,campLevelTitle,levelSubtitle,dormitoryRow};")(fmt,()=>rules,esc);
-const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction","campCost","campCostHtml","campLack","slavesToggle","campUpgradeRow","campLevelTitle","levelSubtitle","dormitoryRow",
+// Le template des parchemins (parchemin-ui.js) : la Cantine en est une page.
+const parcheminUi=new Function("game","campaignRules","esc","fmt","levelSubtitle","campLevelTitle","campUpgradeRow","dormitoryRow",
+  fs.readFileSync(path.join(ROOT,"prototype-web","parchemin-ui.js"),"utf8")+"\nreturn parcheminUi;")(
+  game,()=>rules,esc,fmt,costUi.levelSubtitle,costUi.campLevelTitle,costUi.campUpgradeRow,costUi.dormitoryRow);
+const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction","campCost","campCostHtml","campLack","slavesToggle","campUpgradeRow","campLevelTitle","levelSubtitle","dormitoryRow","parcheminUi",
   fs.readFileSync(path.join(ROOT,"prototype-web","canteen-ui.js"),"utf8")+"\nreturn {renderCanteen,chooseCanteenDish,tasteCanteenDish,logCanteen,canteenEffect,canteenBackground,openCanteenChoice,turnCanteenDish,confirmCanteenDish};")(
   game,$,fmt,esc,()=>rules,(message,kind)=>log.push({message,kind}),()=>{},()=>{},(c,code,level)=>`<button data-camp-build="${code}">${level?"Améliorer":"Construire"}</button>`,
-  costUi.campCost,costUi.campCostHtml,costUi.campLack,costUi.slavesToggle,costUi.campUpgradeRow,costUi.campLevelTitle,costUi.levelSubtitle,costUi.dormitoryRow);
+  costUi.campCost,costUi.campCostHtml,costUi.campLack,costUi.slavesToggle,costUi.campUpgradeRow,costUi.campLevelTitle,costUi.levelSubtitle,costUi.dormitoryRow,parcheminUi);
 assert.deepEqual(["Force","Endurance","Courage","Intelligence","Dextérité"].map(ui.canteenEffect),
   ["augmente la Force","augmente l’Endurance","augmente le Courage","augmente l’Intelligence","augmente la Dextérité"]);
 // Le fond de l'écran (Idan, 2026-11-26 : « 10 backgrounds à mettre en plein écran (sous la barre de jeu). L'image à mettre
@@ -159,7 +163,7 @@ assert.match(screen,/<\/div>\s*<h2 class="canteen-dish-name">Fromage au lait de 
 assert.ok(screen.includes(`<p class="canteen-dish-phrase">${esc(fromage.phrase)}</p>`),"sa phrase");
 const [menuPart,levelPart]=screen.split('<section class="canteen-level"');
 // Le titre de la carte et le sous-titre de niveau en haut (Idan, 2026-12-26), pas d'autre blabla.
-assert.match(menuPart,/<p class="titre-carte">Cantine<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Titre de niveau non-rédigé<\/span><span class="stn-niveau">Niveau \d+<\/span><\/div>/);
+assert.match(menuPart,/<p class="titre-carte" tabindex="-1">Cantine<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Titre de niveau non-rédigé<\/span><span class="stn-niveau">Niveau \d+<\/span><\/div>/);
 assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart.replace(/<div class="sous-titre-niveau">[\s\S]*?<\/div>/,"")),"plus de blabla dans le menu : ni chiffres, ni niveau, ni amélioration, ni liste");
 // Son niveau et son amélioration, au bas du parchemin (Idan, 2026-12-23 : « Ensuite, son niveau et son amélioration
 // passent sur son écran ») : le niveau suivant, son prix et sa durée.
@@ -168,8 +172,8 @@ assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart.replace(
 // Les boissons, grisées (Idan, 2026-12-26 : « pour plus tard »), puis Améliorer.
 assert.match(levelPart,/^ aria-label="Amélioration de la Cantine"><button type="button" class="dorm-row" data-canteen-drinks disabled>\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--chope" src="assets\/journal\/chope\.webp"[^>]*><\/span>\s*<span class="dorm-row-text"><b>Les boissons<\/b><small>À venir<\/small><\/span>[\s\S]*?<\/button><div class="build-offer">/);
 assert.match(menuPart,/<span class="stn-niveau">Niveau 2<\/span>/,"le niveau dans le sous-titre, en haut");
-assert.match(levelPart,/class="dorm-row dorm-row--action" data-camp-build="canteen">\s*<span class="dorm-row-icon"><span class="image-attente" aria-hidden="true"><\/span><\/span>/,
-  "la case d'attente, en attendant l'image");
+assert.match(levelPart,/class="dorm-row dorm-row--action" data-camp-build="canteen">\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--upgrade-canteen" src="assets\/dormitory\/icones\/upgrade-canteen\.webp"/,
+  "son image (Idan84/Mercenaires#1103), à la place de la case d'attente");
 assert.match(levelPart,/<b>Améliorer la cantine<\/b><small>Bien manger est une vraie expérience<\/small>/);
 assert.match(levelPart,/770<span class="sr-only"> PO<\/span>/);
 assert.ok(!screen.includes("data-canteen-change"),"un seul plat, rien d'autre au menu : pas de bouton");

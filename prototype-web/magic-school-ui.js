@@ -41,7 +41,7 @@ const magicSchoolUi=(()=>{
     const ty=(.5-(y+h/2)/936)*100*scale;
     return "translate("+tx+"%,"+ty+"%) scale("+scale+")";
   }
-  let lesson=null,studyRoom="",selected="",page=0,passage=null;
+  let lesson=null,studyRoom="",shelf="",selected="",page=0,passage=null;
   function cancelPassage(){
     if(!passage) return;
     const {animation,box}=passage;
@@ -49,10 +49,10 @@ const magicSchoolUi=(()=>{
     animation.cancel();
     box.classList.remove("magic-entering");
   }
-  function reset(){ cancelPassage();lesson=null;studyRoom=selected="";page=0; }
+  function reset(){ cancelPassage();lesson=null;studyRoom=shelf=selected="";page=0; }
 
   function hall(c,rules,level){
-    const room=selected==="studies"?studyRoom:selected;
+    const room=selected==="studies"?studyRoom:selected==="books"&&shelf?shelf:selected;
     if(room.startsWith("magic_room_")&&rules.buildingLevel(c,room)){
       const n=rules.buildingLevel(c,room),src=interiorUrl(room,n);
       return `<div class="magic-interior" data-room="${room}" data-level="${n}">${src?`<img alt="" draggable="false" src="${src}">`:""}</div>`;
@@ -100,6 +100,17 @@ const magicSchoolUi=(()=>{
       ${generalist?generalist.button:""}
     </nav>`;
   }
+  // Les raccourcis d'une salle d'école (Idan, 2026-12-26 : « On fait les raccourcis ») : ses apprentissages, grisés quand
+  // personne n'y apprend ; « Apprendre un sort », la Bibliothèque réduite aux manuels de son école, grisé sans manuel.
+  function shortcuts(c,rules,code,row){
+    if(!row.ecole) return "";
+    const studies=rules.spellStudy?.studiesOf(c).filter(s=>s.room===code).length||0;
+    const books=manuals(c).filter(book=>manualRules().spellOf(book)?.ecole===row.ecole).length;
+    return dormitoryRow({attr:'data-school="studies"',icon:null,title:"Apprentissages",chevron:true,disabled:!studies,
+      sub:studies?fmt(studies)+(studies>1?" élèves":" élève"):"Personne aujourd’hui"})+
+      dormitoryRow({attr:'data-school="books"',icon:"hud/pictos-bas/journal",title:"Apprendre un sort",chevron:true,disabled:!books,
+      sub:books?fmt(books)+(books>1?" manuels":" manuel"):"Aucun manuel"});
+  }
   function schoolIcon(row,cls){
     const icon=row.ecole?"ecole-"+row.ecole.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase():"batons";
     return `<img class="${cls}" alt="" src="assets/pictos/${icon}.webp">`;
@@ -129,8 +140,9 @@ const magicSchoolUi=(()=>{
     return `<div class="magic-offer">${next&&!rules.buildingWork(c,code)?slavesToggle():""}${action}</div>`;
   }
   function sheet(c,rules,level){
-    const code=selected==="studies"?studyRoom:selected.startsWith("magic_room_")?selected:school;
-    const n=rules.buildingLevel(c,code),row=rules.campBuildingRow(code),home=!selected||Boolean(labels[selected]&&selected!=="studies");
+    const inRoom=selected==="studies"||Boolean(selected==="books"&&shelf);
+    const code=selected==="studies"?studyRoom:inRoom?shelf:selected.startsWith("magic_room_")?selected:school;
+    const n=rules.buildingLevel(c,code),row=rules.campBuildingRow(code),home=!selected||Boolean(labels[selected]&&!inRoom);
     const main=code===school,title=home?"École de magie":main?"Salle généraliste":row.nom;
     const count=Object.keys(doors).filter(key=>rules.buildingLevel(c,codeOf(key))>0).length;
     // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite ;
@@ -146,8 +158,7 @@ const magicSchoolUi=(()=>{
           :n?levelSubtitle(campLevelTitle(code,n),n):`<div class="magic-state">${campBuildingState(c,code,n)}</div>`}
       </header>
       ${home?menu(c,rules,presence):main||row.ecole?"":`<p>${esc(row.description||"")}</p>`}
-      ${!home&&presence?presence.button:""}
-      ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
+      ${!home&&presence?`<nav class="magic-menu" aria-label="La salle">${presence.button}${shortcuts(c,rules,code,row)}</nav>`:""}
       ${home?campUpgradeRow(c,school,{title:"Améliorer l’école",icon:null,locked:next=>`Niveau ${fmt(next.level)}`}):
         interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:null,
         locked:next=>`${next.requires.name} de niveau ${fmt(next.level)} requise`}):!main?offer(c,rules,code,n):""}
@@ -155,10 +166,10 @@ const magicSchoolUi=(()=>{
     </aside>${presence?presence.sheet:""}`;
   }
 
-  function parchment(title,caption,content,footer=""){
-    return `<div class="plans-veil" data-school="" aria-hidden="true"></div>
+  function parchment(title,caption,content,footer="",close=""){
+    return `<div class="plans-veil" data-school="${close}" aria-hidden="true"></div>
       <section class="dorm-sheet plans ledger" role="dialog" aria-modal="true" aria-labelledby="plans-title">
-        <button type="button" class="plain-close" data-school="" aria-label="Fermer">×</button>
+        <button type="button" class="plain-close" data-school="${close}" aria-label="Fermer">×</button>
         <header><h2 id="plans-title">${esc(title)}</h2><p>${esc(caption)}</p></header>
         ${content}${footer}
       </section>`;
@@ -198,7 +209,9 @@ const magicSchoolUi=(()=>{
     return (c.company.stock||[]).filter(item=>!item.forSale&&item.itemType==="manual");
   }
   function library(c,rules){
-    const stock=manuals(c);
+    // Depuis une salle : les seuls manuels de son école.
+    const ecole=shelf?rules.campBuildingRow(shelf)?.ecole:"";
+    const stock=manuals(c).filter(book=>!ecole||manualRules().spellOf(book)?.ecole===ecole);
     const item=stock.find(m=>String(m.id)===lesson);
     if(item) return people(c,item);
     lesson=null;
@@ -208,7 +221,7 @@ const magicSchoolUi=(()=>{
       if(!groups.has(key)) groups.set(key,{book,count:0});
       groups.get(key).count++;
     }
-    const planned=rules.spellStudy?.studiesOf(c).filter(s=>s.manual&&rules.spellStudy.isPlanned(s))||[];
+    const planned=rules.spellStudy?.studiesOf(c).filter(s=>s.manual&&rules.spellStudy.isPlanned(s)&&(!shelf||s.room===shelf))||[];
     const {entries,nav}=slice([...planned.map(study=>({book:study.manual,study})),...groups.values()],4);
     const rows=entries.map(({book,count,study})=>{
       const spell=manualRules().spellOf(book),name=spell?.nom||book.name,skill=spell?.ecole||"";
@@ -223,7 +236,7 @@ const magicSchoolUi=(()=>{
       return `<article class="book"><img class="tome" src="${esc(icon)}" alt=""><div><strong>${esc(name)}</strong>
         <em>${key?schoolIcon(rules.campBuildingRow(codeOf(key)),"sigil"):""}${esc(skill)}</em></div>${status}</article>`;
     }).join("");
-    return parchment("Bibliothèque","Manuels de sorts",rows||"<p>Aucun manuel dans la bibliothèque.</p>",nav);
+    return parchment("Bibliothèque",ecole?"Manuels de sorts : "+ecole:"Manuels de sorts",rows||"<p>Aucun manuel dans la bibliothèque.</p>",nav,shelf);
   }
   function register(c,rules){
     if(selected==="director") return people(c);
@@ -286,6 +299,8 @@ const magicSchoolUi=(()=>{
       if(previous!==school&&!previous.startsWith("magic_room_")) return;
       studyRoom=previous;
     }
+    if(key!=="books") shelf="";
+    else if(previous!=="books") shelf=previous.startsWith("magic_room_")?previous:"";
     selected=key;page=0;presenceReset();renderBuildingPage();
     const focus=labels[key]&&key!=="studies"?".register-close,.plain-close":labels[key]?".magic-register [data-school]":key?".magic-sheet .titre-carte":'[data-school="'+previous+'"]';
     $("building-view").querySelector(focus)?.focus({preventScroll:true});
@@ -318,7 +333,7 @@ const magicSchoolUi=(()=>{
     if(passage){ cancelPassage();return true; }
     if(lesson!==null){ show(selected);return true; }
     if(!selected) return false;
-    show(selected==="studies"?studyRoom:"");return true;
+    show(selected==="studies"?studyRoom:selected==="books"?shelf:"");return true;
   }
   function bind(box){
     if(!box) return;

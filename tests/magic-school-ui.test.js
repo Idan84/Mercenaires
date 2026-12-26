@@ -307,7 +307,12 @@ for(const [room,name,spellName] of [
         assert.ok(opened.includes('data-captain-train="'+room+'">S’entraîner personnellement'),room);
         run("presenceReset();renderBuildingPage()");
       }
-      assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
+      // Les raccourcis (Idan, 2026-12-26) : grisés sans élève ni manuel ; rien pour la Salle du Bâton.
+      if(room==="magic_room_staff") assert.doesNotMatch(box.innerHTML,/data-school="(studies|books)"/);
+      else {
+        assert.match(box.innerHTML,/data-school="studies" disabled>[\s\S]*?<b>Apprentissages<\/b><small>Personne aujourd’hui<\/small>/);
+        assert.match(box.innerHTML,/data-school="books" disabled>[\s\S]*?<b>Apprendre un sort<\/b><small>Aucun manuel<\/small>/);
+      }
       if(n===10) assert.match(box.innerHTML,/Niveau maximal/);
       else {
         assert.match(box.innerHTML,/picto-or.webp/);
@@ -342,10 +347,37 @@ for(const [room,name,spellName] of [
     console.log("Bâton : 55 couples école et salle, six places, capitaine et entraînement sans sorts OK");
     continue;
   }
-  assert.match(box.innerHTML,/data-school="studies"/);
+  assert.match(box.innerHTML,/data-school="studies">[\s\S]*?<small>1 élève<\/small>/);
   click("studies");
   assert.ok(box.innerHTML.includes("interiors/"+name+"-10.webp"));
   assert.ok(run("magicSchoolUi.back()"));
   assert.ok(box.innerHTML.includes("interiors/"+name+"-10.webp"));
   console.log(name+" : 55 couples école et salle, six places, capitaine et apprentissages OK");
+}
+
+// « Apprendre un sort » depuis une salle (Idan, 2026-12-26 : « On fait les raccourcis ») : la Bibliothèque réduite aux
+// manuels de l'école de la salle ; la croix et le retour ramènent à la salle, son décor reste derrière.
+{
+  const spells={fireball:{nom:"Boule de feu",ecole:"Feu",code:"fireball"},wave:{nom:"Tsunami",ecole:"Eau",code:"wave"}};
+  ctx.manualRules=()=>({spellOf:item=>spells[item.spellCode]});
+  company.stock=[{itemType:"manual",id:31,spellCode:"fireball"},{itemType:"manual",id:32,spellCode:"wave"},{itemType:"manual",id:33,spellCode:"wave"}];
+  rules.spellStudy.studiesOf=()=>[];
+  levels[school]=levels[fire]=3;levels.magic_room_water=3;
+  run("magicSchoolUi.reset()");
+  click(fire);
+  assert.match(box.innerHTML,/data-school="books">[\s\S]*?<b>Apprendre un sort<\/b><small>1 manuel<\/small>/);
+  click("books");
+  assert.match(box.innerHTML,/<p>Manuels de sorts : Feu<\/p>/);
+  assert.ok(box.innerHTML.includes("Boule de feu")&&!box.innerHTML.includes("Tsunami"),"les seuls manuels du Feu");
+  assert.ok(box.innerHTML.includes("interiors/Feu-03.webp"),"la salle reste derrière");
+  assert.match(box.innerHTML,/class="plain-close" data-school="magic_room_fire"/);
+  assert.ok(run("magicSchoolUi.back()"));
+  assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Salle du Feu<\/p>/);
+  click("magic_room_water");
+  assert.match(box.innerHTML,/<small>2 manuels<\/small>/);
+  run("magicSchoolUi.reset()");
+  click("books");
+  assert.match(box.innerHTML,/<p>Manuels de sorts<\/p>/);
+  assert.ok(box.innerHTML.includes("Boule de feu")&&box.innerHTML.includes("Tsunami"),"depuis le hall : toute la bibliothèque");
+  console.log("Raccourci « Apprendre un sort » : manuels de l'école, retour à la salle OK");
 }

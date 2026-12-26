@@ -717,6 +717,9 @@ l'entraînement libre et l'apprentissage des sorts.
   sort, **−3** si on le libère. Le capitaine ne change pas.
 - **Interface** : dans l'encart de l'École, « Apprentissages » (élève, sort, salle, jour, chance du lendemain au
   survol ; « Ajouter un professeur », « Libérer », « Le faire sortir ») ; le journal du matin annonce le sort appris.
+  Dans le parchemin d'une salle (Idan, 2026-12-26 : « On fait les raccourcis ») : « Apprentissages », ceux de la salle,
+  grisé quand personne n'y apprend ; « Apprendre un sort », la Bibliothèque réduite aux manuels de l'école de la salle,
+  grisé sans manuel ; fermer ramène à la salle.
 
 **Perfectionner un sort à l'École** (Idan, 2026-11-02 : « consommer des manuels contre de l'xp de sort ») :
 

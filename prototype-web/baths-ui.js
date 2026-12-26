@@ -19,7 +19,7 @@ const bathsUi=(()=>{
     const list=count?dormitoryRow({attr:'data-disp="rest"',icon:"mercenaires",title:"Voir les fatigués",
       sub:fmt(count)+" mercenaire"+(count>1?"s":"")+" au repos",chevron:true}):
       '<p class="disp-empty">Aucun mercenaire fatigué.</p>';
-    return `<div class="dorm-sheet disp-home bath-home">
+    return `<div class="dorm-sheet parchemin disp-home bath-home">
       <header><p class="titre-carte">Bains chauds</p>
         ${levelSubtitle(campLevelTitle("baths",level),level,[`Fatigue réduite de ${campDays(effects.fatigueRelief)}`,`Mana récupéré par jour +${fmt(effects.manaBonus)} %`])}
       </header>
@@ -38,7 +38,7 @@ const bathsUi=(()=>{
         ${renderAvatar(m,{variant:"compact"})}<span><strong>${esc(m.name)}</strong><em>${esc(state)}</em></span>
       </button>`;
     }).filter(Boolean);
-    return `<div class="dorm-sheet disp-home bath-room">
+    return `<div class="dorm-sheet parchemin disp-home bath-room">
       <header><p class="titre-carte">Sauna</p>
         ${levelSubtitle(campLevelTitle("baths_sauna",level),level,`${fmt(places)} place${places>1?"s":""}`)}
       </header>

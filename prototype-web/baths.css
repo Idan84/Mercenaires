@@ -62,9 +62,8 @@
 .bath-home header span {margin-top:4px;font:500 18px/1.2 var(--police-texte);color:var(--encre)}
 /* Une salle : la largeur des parchemins, la hauteur à la mesure de son contenu (Idan, 2026-12-25). */
 #building-view.baths .bath-room {
-  width:var(--parchemin-w);height:auto;max-height:min(804px,100%);
+  height:auto;max-height:min(804px,100%);
   grid-template-rows:auto minmax(0,1fr) auto auto;gap:14px;
-  padding:40px 40px 50px;
 }
 /* « Aujourd’hui » des salles (Idan, 2026-12-25 : la version de la Salle de la Vie). */
 .bath-students>p {font-size:18px}

@@ -549,7 +549,7 @@ function renderDormitory(){
     dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:"hud/pictos-bas/construction",title:"Construction",
       sub:work?"Chantier en cours":"Aucun chantier",chevron:true})
   ];
-  box.innerHTML=`<div class="dorm-sheet">
+  box.innerHTML=`<div class="dorm-sheet parchemin">
     <p class="titre-carte">Dortoir</p>
     ${levelSubtitle(quality.nom,quality.niveau,"\u00a0")}
     <div class="dorm-places">${dormitoryIcon("lit")}<strong>${dormitoryPlacesText(used)} / ${fmt(capacity)} places</strong><span>${dormitoryPlacesText(free)} place${free>1?"s":""} libre${free>1?"s":""}</span></div>
@@ -562,7 +562,7 @@ function renderDormitory(){
   const build=$("dormitory-build");
   if(!build) return;
   build.hidden=!dormitoryBuildOpen;
-  build.innerHTML=dormitoryBuildOpen?`<div class="dorm-sheet dorm-build-sheet">
+  build.innerHTML=dormitoryBuildOpen?`<div class="dorm-sheet parchemin dorm-build-sheet">
     <p class="titre-carte">Construction</p>
     <button type="button" class="sheet-close" data-dorm-build-close aria-label="Fermer la construction">×</button>
     ${work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:""}

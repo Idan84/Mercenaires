@@ -40,7 +40,7 @@ function canteenMenuHtml(dish,{change=false,browsing=false,level="",rank=null}={
   const button=browsing
     ?`<button type="button" class="mission-btn canteen-change" data-canteen-confirm>Certain de manger ça ?</button>`
     :change?`<button type="button" class="mission-btn canteen-change" data-canteen-change>Changer le menu</button>`:"";
-  return `<article class="canteen-menu${browsing?" is-choosing":""}">
+  return `<article class="canteen-menu parchemin${browsing?" is-choosing":""}">
       <p class="titre-carte">Cantine</p>
       ${rank!=null?levelSubtitle(campLevelTitle(canteenRulesOf().HALL,rank),rank):""}
       <h2 class="canteen-dish-name">${esc(dish.nom)}</h2>

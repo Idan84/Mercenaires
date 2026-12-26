@@ -31,7 +31,7 @@ const dispensaryUi=(()=>{
     const list=n?dormitoryRow({attr:'data-disp="patients"',icon:"mercenaires",title:"Voir les blessés",
       sub:fmt(n)+" en convalescence",chevron:true}):
       '<p class="disp-empty">Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n’est rentré.</p>';
-    return `<div class="dorm-sheet disp-home">
+    return `<div class="dorm-sheet parchemin disp-home">
       <header><p class="titre-carte">Dispensaire</p>
         ${levelSubtitle(campLevelTitle("dispensary",level),level)}</header>
       ${doctor(c,rules)}${list}${upgrade(c,rules)}

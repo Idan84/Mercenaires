@@ -249,7 +249,23 @@ assert.match(sheet(),/data-destination="Mes mercenaires">[\s\S]*?data-dorm-build
 assert.doesNotMatch(sheet(),/data-dorm-expand|data-dorm-quality|data-dorm-quarter|data-build-slaves/,"les chantiers sont dans le parchemin Construction");
 ui.setDormitoryBuild(true);
 assert.equal($("dormitory-build").hidden,false);
-assert.match(build(),/^<div class="dorm-sheet dorm-build-sheet">\s*<p class="titre-carte">Construction<\/p>\s*<button type="button" class="sheet-close" data-dorm-build-close/);
+// Le parchemin commun (Idan, 2026-12-26 : « fais une classe CSS pour tout harmoniser d'un coup plus tard ») : largeur,
+// marges intérieures et écart entre les cartes dans :root, appliqués par .parchemin, jamais redéfinis par les lieux.
+{
+  const web=f=>fs.readFileSync(path.join(ROOT,"prototype-web",f),"utf8");
+  const styles=web("styles.css");
+  assert.match(styles,/--parchemin-pad:40px;--parchemin-pad-bas:40px;--parchemin-ecart:10px;/);
+  assert.match(styles,/\.parchemin\{box-sizing:border-box;width:var\(--parchemin-w\);padding:var\(--parchemin-pad\) var\(--parchemin-pad\) var\(--parchemin-pad-bas\)\}/);
+  assert.match(styles,/\.parchemin \.dorm-rows\{gap:var\(--parchemin-ecart\)\}/);
+  for(const [f,markup] of [["camp-buildings-ui.js",'<div class="dorm-sheet parchemin">'],["index.html",'<nav id="merchant-home" class="dorm-sheet parchemin"'],
+    ["dispensary-ui.js",'"dorm-sheet parchemin disp-home"'],["baths-ui.js",'"dorm-sheet parchemin disp-home bath-room"'],
+    ["magic-school-ui.js",'"dorm-sheet parchemin magic-sheet'],["canteen-ui.js",'"canteen-menu parchemin']])
+    assert.ok(web(f).includes(markup),f+" : la classe commune");
+  assert.ok(web("index.html").includes('<div class="dormitory-panel qm-menu">\n          <div class="dorm-sheet parchemin">'),"l'Intendance");
+  for(const f of ["intendance.css","merchant-home.css","dispensary.css","baths.css","magic-school.css"])
+    assert.doesNotMatch(web(f),/padding:40px 40px \d+px/,f+" : pas de marge intérieure locale");
+}
+assert.match(build(),/^<div class="dorm-sheet parchemin dorm-build-sheet">\s*<p class="titre-carte">Construction<\/p>\s*<button type="button" class="sheet-close" data-dorm-build-close/);
 assert.match(build(),/data-dorm-vip disabled>[\s\S]*?<b>Construire une chambre VIP<\/b><small>À venir<\/small>/);
 assert.match(sheet(),/data-dorm-build aria-pressed="true"/);
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");

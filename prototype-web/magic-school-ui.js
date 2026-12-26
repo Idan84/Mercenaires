@@ -136,7 +136,7 @@ const magicSchoolUi=(()=>{
     const students=!home&&n?campTraineesLine(c,code,n):"";
     const training=!home&&n&&rules.trainingRooms(c).some(room=>room.code===code);
     const interior=n&&interiors.has(code);
-    return `<aside class="dorm-sheet magic-sheet${interior?" magic-room-sheet":""}">
+    return `<aside class="dorm-sheet parchemin magic-sheet${interior?" magic-room-sheet":""}">
       <header>
         <p class="titre-carte" tabindex="-1">${esc(title)}</p>
         ${interior?schoolIcon(row,"room-sigil"):""}

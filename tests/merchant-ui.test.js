@@ -130,7 +130,7 @@ assert.match(node("merchant-talk-options").innerHTML, /data-merchant-special dis
 assert.match(html, /<dialog id="merchant-talk-dialog" class="talk-dialog camp-conversation merchant-talk"/);
 // L'accueil V4 de Chatty (merchant-home.js, tests/merchant-home.test.js) : le menu reste à gauche, les échanges à droite
 // (V6) ; plus de bouton retour (Échap) ni d'en-tête en double ; l'Intendance chargée avant le marchand.
-assert.match(html, /<svg id="merchant-art" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><\/svg>\s*<nav id="merchant-home" class="dorm-sheet" aria-label="Échoppe"><\/nav>\s*<section id="merchant-trade" class="hidden">\s*<div id="merchant-content"><\/div>\s*<\/section>/);
+assert.match(html, /<svg id="merchant-art" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><\/svg>\s*<nav id="merchant-home" class="dorm-sheet parchemin" aria-label="Échoppe"><\/nav>\s*<section id="merchant-trade" class="hidden">\s*<div id="merchant-content"><\/div>\s*<\/section>/);
 assert.doesNotMatch(html, /data-shop-back|id="merchant-head"|id="merchant-tabs"|id="merchant-list"/);
 assert.ok(html.indexOf('<script src="quartermaster-ui.js">') < html.indexOf('<script src="merchant-ui.js">'));
 

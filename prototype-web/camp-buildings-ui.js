@@ -551,7 +551,6 @@ function renderDormitory(){
     <div class="dorm-bar" role="meter" aria-label="Places occupées" aria-valuemin="0" aria-valuemax="${capacity}" aria-valuenow="${used}"><i style="width:${fill}%"></i></div>
     <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}</p>
     ${dormitoryLieutenants(c)}
-    ${work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:""}
     <i class="dorm-rule" aria-hidden="true"></i>
     <div class="dorm-rows">${menu.join("")}</div>
   </div>`;
@@ -561,6 +560,7 @@ function renderDormitory(){
   build.innerHTML=dormitoryBuildOpen?`<div class="dorm-sheet dorm-build-sheet">
     <p class="titre-carte">Construction</p>
     <button type="button" class="sheet-close" data-dorm-build-close aria-label="Fermer la construction">×</button>
+    ${work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:""}
     ${slavesToggle()}
     <div class="dorm-rows">${rows.join("")}</div>
   </div>`:"";

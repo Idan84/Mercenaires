@@ -293,6 +293,7 @@ assert.deepEqual(log.at(-1),{message:"Agrandissement du dortoir lancé : 100 PO,
 assert.deepEqual([saved,rendered],[1,1]);
 ui.renderCampBuildings();
 assert.match(dormitory(),/<p class="dorm-work"><svg[^]*?<\/svg>Chantier en cours : \+5 places, prêtes dans 2 jours\.<\/p>/);
+assert.ok(!sheet().includes("dorm-work")&&build().includes("dorm-work"),"le chantier en cours, dans le parchemin Construction (Idan, 2026-12-26)");
 assert.match(dormitory(),/data-dorm-expand disabled>[\s\S]*data-dorm-quality disabled>[\s\S]*data-dorm-quarter disabled data-bulle=/,"pas de second chantier");
 assert.match(dormitory(),/data-open-camp-scene="mercenaries" data-destination="Mes mercenaires">/,"ses mercenaires, toujours");
 assert.match(company(),/<span class="building-work">Chantier en cours : \+5 places, prêtes dans 2 jours\.<\/span>/,"le chantier se voit aussi dans Ma Compagnie");

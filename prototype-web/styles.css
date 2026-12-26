@@ -24,6 +24,11 @@ html{height:100%;overflow:hidden}
   --parchemin-x:calc(3 * var(--vw));--parchemin-w:580px;
   /* Le parchemin commun (.parchemin) : marges intérieures et écart entre les cartes (Idan, 2026-12-26). */
   --parchemin-pad:40px;--parchemin-pad-bas:40px;--parchemin-ecart:10px;
+  /* La zone entre les deux barres, où les parchemins se centrent (Idan, 2026-12-26 : « Les parchemins, il faut les
+     centrer par rapport aux deux barres ») : mesurée sur les barres de l'Atelier des cultures, le bord de la barre du
+     haut à 101 px et celui de la barre du bas à 986 px (en 1080) ; les barres provisoires (packs, kits) ont leur milieu
+     au même endroit, à 4 px près. */
+  --zone-haut:101px;--zone-bas:94px;
   /* Le filet de la charte, effilé aux deux bouts (le titre de la carte, .dorm-rule). */
   --fil-centre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 2' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpolygon points='0,1 50,0 100,1 50,2' fill='url(%23g)'/%3E%3C/svg%3E");
   --hud-top-z:calc(var(--hud-top-h) / var(--ui-scale,1));--hb-B-z:calc(var(--hb-B) / var(--ui-scale,1));--hud-bottom-z:calc(var(--hud-bottom-h) / var(--ui-scale,1))}
@@ -1442,9 +1447,9 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    parchemin du menu à gauche, entre les barres (le tavernier est à droite sur les fonds). Le parchemin de la charte
    (creation/parchemin.webp, comme Recruter), une légère ombre portée ; le nom du plat (« Au menu » retiré le 2026-12-26), son image dans le cadre
    carré or du kit (kit/cadres/cadre-carre.webp : l'ouverture fait 86 % du cadre, coins coupés à 10,5 %), sa phrase, et le
-   bouton capitaine (.mission-btn) « Changer le menu ». Le parchemin est calé en haut, le nom et la phrase ont chacun deux
-   lignes réservées : en faisant tourner les plats, rien ne bouge. */
-#tavern-canteen-view{position:fixed;inset:0;display:flex;align-items:flex-start;margin:0;padding:calc(var(--hud-top-z) + 30px) 0 calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
+   bouton capitaine (.mission-btn) « Changer le menu ». Le nom et la phrase ont chacun deux lignes réservées : en faisant
+   tourner les plats, rien ne bouge. */
+#tavern-canteen-view{position:fixed;inset:0;display:flex;align-items:flex-start;margin:0;padding:var(--zone-haut) 0 var(--zone-bas) var(--parchemin-x);
   background:none;border:0;border-radius:0;box-shadow:none;pointer-events:none}
 /* Centré entre les barres quand il tient ; plus haut, il reste sous la barre du haut et descend sous les illustrations du
    bas (Idan, 2026-12-26 : « On peut garder le parchemin passant en dessous des illustrations, mais pas en haut »). */
@@ -2108,6 +2113,17 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
 .game-top-bar.is-media .hud-top-side--right{position:absolute;top:0;bottom:0;left:calc(50% + var(--ht-B) * var(--ht-d-centre,2.5));max-width:calc(50% - var(--ht-B) * var(--ht-d-centre,2.5))}
 .game-bottom-bar.is-media-play .hud-play{overflow:hidden}
 .game-bottom-bar.is-media-play .hud-play-img{left:calc(50% - 100% * 1920 / 176);top:calc(50% - 100% * 1988 / 176);width:calc(100% * 3840 / 176);height:auto;transform:none;filter:none}
+/* Le disque dessiné dans la couche de la barre du bas (Idan, 2026-12-26 : « Sur le bouton Play via le kit de Chatty, je
+   me retrouve avec un espace ») : la barre de la Nuit blanche est percée derrière le disque ; un disque à part, arrondi
+   d'un pixel autrement que la barre selon le navigateur, ouvrait un croissant de décor. Calé comme la barre (même image
+   plein écran, même place), il tombe au pixel près dans son anneau ; le bouton, transparent, garde le clic, et son
+   survol éclaircit le disque, son appui le resserre. */
+.game-bottom-bar.is-media-play .hud-media::after{content:"";position:absolute;inset:0;background:var(--hud-play-media) 0 100%/100% auto no-repeat;
+  transform-origin:50% calc(100% - 100% * (2160 - 1988) / 1080);pointer-events:none}
+.game-bottom-bar.is-media-play .hud-play-img{opacity:0}
+.game-bottom-bar.is-media-play .hud-play:is(:hover,:focus-visible){filter:none}
+.game-bottom-bar.is-media-play:has(.hud-play:is(:hover,:focus-visible)) .hud-media::after{filter:brightness(1.18)}
+.game-bottom-bar.is-media-play:has(.hud-play:active) .hud-media::after{transform:scale(.95)}
 .hud-kit-piece{position:absolute;display:block;max-width:none}
 .has-kit .hud-bar-art{display:none}
 .game-bottom-bar.has-kit .hud-play{margin-left:calc(var(--hb-B) * var(--bb-bouton-dx,0))}
@@ -2382,6 +2398,10 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .dormitory-scene .camp-scene-nav{display:none}
 /* Le parchemin centré en hauteur (Idan, 2026-12-22 : « qu'il faut centrer verticalement ») ; Mes mercenaires le remplace en plein écran. */
 body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="mercenaries"]) [data-camp-scene-panel="dormitory"]{display:flex;align-items:center;gap:24px;min-height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z))}
+/* Dans la zone entre les deux barres, comme les autres parchemins (Idan, 2026-12-26). */
+body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="dormitory"]{position:fixed;inset:0;box-sizing:border-box;
+  min-height:0;padding:var(--zone-haut) 0 var(--zone-bas) var(--parchemin-x)}
+body[data-screen="camp"][data-camp-scene="dormitory"] .dormitory-panel{margin-left:0}
 /* Le parchemin à gauche de l'écran, comme sur la maquette, hors de la colonne centrale du camp (1 200 px). */
 /* Deux largeurs de parchemin (Idan, 2026-12-25 : « Deux largeurs ») : 580 px pour un bâtiment, 420 px pour une salle
    et pour l'École (son décor a la porte de la Salle de la Vie à gauche). */

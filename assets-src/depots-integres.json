@@ -1192,7 +1192,295 @@
       "type": "remplacer",
       "master": "assets-src/Equipements/Bagues/Bague_de_Feu_T2.png",
       "le": "2026-12-25"
+    },
+    {
+      "id": "png-e7b8818f102a",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/vetements-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Vetements_3_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-2126d3334a18",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/vetements-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Vetements_4_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-6beec0702cae",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/vetements-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Vetements_1_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-a0066a7b06cd",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/vetements-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Vetements_2_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-8af8e7a4529a",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/gambison-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Gambison_1_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-5266f92090ea",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/gambison-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Gambison_3_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-1fb872be723d",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/gambison-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Gambison_4_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-4ba1e6b4eb4e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/cuir-renforce-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Cuir_renforce_4_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-1c0a7afe4045",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/gambison-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Gambison_2_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-8e6ae31c87c8",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/cuir-renforce-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Cuir_renforce_1_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-715d5cc63d70",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/cuir-renforce-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Cuir_renforce_2_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-a694bcca101e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/cuir-renforce-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Cuir_renforce_3_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-6a5bdc7020ae",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/cotte-de-mailles-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Cotte_mailles_3_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-b480299be3f0",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/cotte-de-mailles-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Cotte_mailles_4_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-d1ad462b57fb",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/cotte-de-mailles-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Cotte_mailles_1_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-10b5ed7afebf",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/cotte-de-mailles-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Cotte_mailles_2_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-3f04ec3eeb6c",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/brigandine-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Brigandine_3_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-6e67e9a47913",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/brigandine-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Brigandine_4_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-0d2b9742f21e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-de-plates-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_plates_4_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-d2fb55f61d34",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/brigandine-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Brigandine_1_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-d55ec51e4ab6",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/brigandine-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Brigandine_2_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-0a32e10c72e3",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-de-plates-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_plates_1_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-ae497e1b425e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-de-plates-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_plates_2_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-c1752c2e8cef",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-de-plates-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_plates_3_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-4d47d2efdc97",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-d-ecailles-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_ecailles_3_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-04c03f88cb4c",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-d-ecailles-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_ecailles_4_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-aca8fed3bc9e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-d-ecailles-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_ecailles_1_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-d33509aec4bf",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-d-ecailles-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_ecailles_2_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-9a7bf5de2a09",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-de-cuir-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_cuir_3_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-104e8ab14f37",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-de-cuir-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_cuir_4_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-392d9760dc2c",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-de-cuir-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_cuir_1_20261023225327.png",
+      "le": "2026-12-26"
+    },
+    {
+      "id": "png-399decf99cec",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armures/armure-de-cuir-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armures/Armure_cuir_2_20261023225327.png",
+      "le": "2026-12-26"
     }
   ],
-  "row_count": 131
+  "row_count": 163
 }

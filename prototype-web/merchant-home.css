@@ -1,7 +1,7 @@
 /* Le SVG place les deux calques dans le même repère. Le HUD reste celui du capitaine. */
 [data-camp-scene-panel="merchant"]:not(.hidden) {
   position:fixed;inset:0;max-width:none;display:flex;align-items:center;
-  box-sizing:border-box;padding:var(--hud-top-z) 18px calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
+  box-sizing:border-box;padding:var(--zone-haut) 18px var(--zone-bas) var(--parchemin-x);
   animation:none;isolation:isolate;
 }
 #merchant-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}

@@ -716,8 +716,10 @@ pour les lieux à places limitées, deux lignes sur le lieu, puis les cartes du 
 page (5 × 2), flèches et molette ; un clic ouvre sa fiche. Dans les salles d'entraînement, en bas du parchemin,
 centré, le bouton « S'entraîner personnellement » ; choisi, il disparaît et la carte du capitaine se met en première
 case (« Dès demain » avant son premier jour), avec une petite croix en haut à droite pour le retirer de l'entraînement.
-La croix du parchemin et Échap le referment, changer de lieu aussi. Les deux lignes sont provisoires : celle du
-Dispensaire est d'Idan, les autres reprennent la compétence travaillée par la salle.
+La croix du parchemin et Échap le referment, changer de lieu aussi. Les deux lignes sont validées (Idan, 2026-12-26) :
+celle du Dispensaire est d'Idan, les autres reprennent la compétence travaillée par la salle. Dans le parchemin d'une
+salle (Sauna, salles de l'École), sous le titre de niveau, ni les places (la jauge du module les montre) ni ce
+qu'entraîne la salle ; pas de picto de l'école pour l'instant ; un peu d'air au-dessus de « Faire venir des esclaves ».
 Le parchemin du Dispensaire, des Bains et du Sauna est centré en hauteur entre la barre du haut et la chaîne de la
 barre du bas (Idan, 2026-12-24).
 

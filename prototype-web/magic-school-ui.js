@@ -142,9 +142,8 @@ const magicSchoolUi=(()=>{
     return `<aside class="dorm-sheet parchemin magic-sheet${interior?" magic-room-sheet":""}">
       <header>
         <p class="titre-carte" tabindex="-1">${esc(title)}</p>
-        ${interior?schoolIcon(row,"room-sigil"):""}
         ${home?levelSubtitle(campLevelTitle(school,level),level,fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles")
-          :n?levelSubtitle(campLevelTitle(code,n),n,campBuildingDetail(c,code,n)):`<div class="magic-state">${campBuildingState(c,code,n)}</div>`}
+          :n?levelSubtitle(campLevelTitle(code,n),n):`<div class="magic-state">${campBuildingState(c,code,n)}</div>`}
       </header>
       ${home?menu(c,rules,presence):main||row.ecole?"":`<p>${esc(row.description||"")}</p>`}
       ${!home&&presence?presence.button:""}

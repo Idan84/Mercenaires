@@ -293,7 +293,8 @@ for(const [room,name,spellName] of [
       assert.ok(fs.existsSync(path.join(web,file)),file);
       assert.ok(box.innerHTML.includes('src="'+file+'"'));
       assert.equal(box.innerHTML.match(/magic-school\/interiors\//g).length,1);
-      assert.ok(box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
+      // Pas de picto de l'école dans la salle pour l'instant (Idan, 2026-12-26 : « On vire le picto de l'école »).
+      assert.ok(!box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
       // Les mercenaires présents (Idan, 2026-12-26) : le bouton dans la salle, le parchemin à droite au clic.
       assert.match(box.innerHTML,new RegExp('data-presence-open="'+room+'"[\\s\\S]*<b>À l’entraînement</b><small>Personne aujourd’hui</small>'));
       if(n===1){
@@ -331,7 +332,9 @@ for(const [room,name,spellName] of [
   rules.schoolDayOf=()=>({entries:(spellName?[1,2,3,4,5]:[1,2,3,4,5,6]).map(id=>({id,code:room,xp:120}))});
   rules.spellStudy.studiesOf=()=>spellName?[{kind:"perfect",id:9,room,studentId:6,spellName}]:[];
   click(room);
-  assert.match(box.innerHTML,/<span class="stn-nom">Titre de niveau non-rédigé<\/span><span class="stn-niveau">Niveau 10<\/span><span class="stn-detail">[^<]*6 places<\/span>/);
+  assert.match(box.innerHTML,/<span class="stn-nom">Titre de niveau non-rédigé<\/span><span class="stn-niveau">Niveau 10<\/span><\/div>/,
+    "ni les places (la jauge du module), ni ce qu'entraîne la salle (sa phrase) sous le titre de niveau");
+  assert.doesNotMatch(box.innerHTML,/room-sigil|pictos\/ecole-/,"pas de picto de l'école dans la salle, pour l'instant");
   assert.doesNotMatch(box.innerHTML,/captain-train/,"le capitaine dans le module, pas sous la salle");
   if(room==="magic_room_staff"){
     assert.doesNotMatch(box.innerHTML,/data-school="studies"/);

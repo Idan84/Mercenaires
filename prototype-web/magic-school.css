@@ -115,7 +115,6 @@
 /* Intérieurs illustrés. Le bassin reste visible à droite du parchemin. */
 .magic-interior>img {display:block;width:100%;height:100%;object-fit:cover;object-position:60% center}
 .magic-school .magic-room-sheet {gap:14px}
-.magic-room-sheet .room-sigil {display:block;margin:auto;width:54px;height:54px;object-fit:contain}
 .magic-room-sheet header,.magic-room-sheet .magic-offer {
   padding-bottom:16px;background:linear-gradient(90deg,transparent,#88532888,transparent) center bottom/100% 1px no-repeat;
 }
@@ -127,5 +126,4 @@
 .magic-room-sheet .building-cost small {flex-basis:100%;font-size:17px;color:var(--bordeaux)}
 .magic-room-sheet .building-action .cap-btn:disabled {opacity:1}
 .magic-room-sheet:has(.merc-mini:nth-child(4)) {padding-block:34px 42px;gap:11px}
-.magic-room-sheet:has(.merc-mini:nth-child(4)) .room-sigil {width:44px;height:44px}
 .magic-room-sheet:has(.merc-mini:nth-child(4)) .merc-mini-portrait {width:62px}

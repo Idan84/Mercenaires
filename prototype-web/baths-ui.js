@@ -31,10 +31,10 @@ const bathsUi=(()=>{
 
   // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite.
   function room(c,rules,level){
-    const code="baths_sauna",places=rules.buildingPlaces(c,code),presence=presenceTraining(c,code);
+    const code="baths_sauna",presence=presenceTraining(c,code);
     return `<div class="dorm-sheet parchemin disp-home bath-room">
       <header><p class="titre-carte">Sauna</p>
-        ${levelSubtitle(campLevelTitle("baths_sauna",level),level,`${fmt(places)} place${places>1?"s":""}`)}
+        ${levelSubtitle(campLevelTitle("baths_sauna",level),level)}
       </header>
       <button class="sheet-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>
       ${presence.button}

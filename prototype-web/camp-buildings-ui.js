@@ -140,12 +140,6 @@ function campBuildingState(c,code,level){
   if(!level) return lead+"À construire";
   return lead+campBuildingLevelState(c,code,level);
 }
-// Ce que dit le niveau, sans « Niveau N » (le sous-titre de niveau l'affiche) : ce qu'entraîne la salle, ses places, son effet.
-function campBuildingDetail(c,code,level){
-  const rules=campaignRules(),trains=rules.campBuildingRow(code)?.entraine,effect=campBuildingEffectText(code,rules.campBuildingEffects(c));
-  const places=rules.buildingPlaces?rules.buildingPlaces(c,code):0;
-  return [trains,places?`${fmt(places)} place${places>1?"s":""}`:"",effect].filter(Boolean).join(" · ");
-}
 // Le titre d'un poste (Intendant, Médecin, Directeur de l'École…), celui du menu Discuter de la fiche.
 function postNoun(key,fallback){ return game.referenceData?.characterSheetCopy?.discussion?.postes?.[key]||fallback; }
 // La carte du directeur, la même pour chaque poste (Idan, 2026-12-26 : « On fait en dessous, un composant directeur ») :

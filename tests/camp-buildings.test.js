@@ -273,8 +273,8 @@ assert.match(dormitory(),/data-dorm-build-close aria-label="Fermer la constructi
   assert.match(css,/\.build-slaves input:checked\+\.build-slaves-box\{background:url\("assets\/kit\/icones\/case-cochee\.webp"\)/);
   for(const icon of ["case-vide","case-cochee"]) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","kit","icones",icon+".webp")),icon);
 }
-assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" title="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Réduit la fatigue</small>[\\s\\S]*?'+costs(500,3,160,40)));
-assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 1"','<b>Quartier du lieutenant</b><small>Construire</small>[\\s\\S]*?'+costs("1 000",5,260,140)));
+assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" data-bulle="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Réduit la fatigue</small>[\\s\\S]*?'+costs(500,3,160,40)));
+assert.match(dormitory(),row('data-dorm-quarter data-bulle="Quartier du lieutenant n° 1"','<b>Quartier du lieutenant</b><small>Construire</small>[\\s\\S]*?'+costs("1 000",5,260,140)));
 // Sans le capitaine, comme le titre de la liste à côté (Idan, 2026-12-22) : ici, le capitaine seul.
 assert.match(dormitory(),row('data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"','<b>Mes mercenaires</b><small>0 mercenaire</small>'));
 for(const icon of ["agrandir","ameliorer","quartier","mercenaires","lit","chevrons"]){
@@ -293,7 +293,7 @@ assert.deepEqual(log.at(-1),{message:"Agrandissement du dortoir lancé : 100 PO,
 assert.deepEqual([saved,rendered],[1,1]);
 ui.renderCampBuildings();
 assert.match(dormitory(),/<p class="dorm-work"><svg[^]*?<\/svg>Chantier en cours : \+5 places, prêtes dans 2 jours\.<\/p>/);
-assert.match(dormitory(),/data-dorm-expand disabled>[\s\S]*data-dorm-quality disabled>[\s\S]*data-dorm-quarter disabled title=/,"pas de second chantier");
+assert.match(dormitory(),/data-dorm-expand disabled>[\s\S]*data-dorm-quality disabled>[\s\S]*data-dorm-quarter disabled data-bulle=/,"pas de second chantier");
 assert.match(dormitory(),/data-open-camp-scene="mercenaries" data-destination="Mes mercenaires">/,"ses mercenaires, toujours");
 assert.match(company(),/<span class="building-work">Chantier en cours : \+5 places, prêtes dans 2 jours\.<\/span>/,"le chantier se voit aussi dans Ma Compagnie");
 rules.advanceTime(game.campaign,1);
@@ -322,14 +322,14 @@ Object.assign(game.campaign.company.camp,{construction:null,dormitoryQuality:1,l
 game.campaign.company.gold=10000;game.campaign.company.wood=5000;game.campaign.company.stone=5000;
 ui.renderCampBuildings();
 assert.match(dormitory(),/Quartiers du lieutenant : 1<\/p>/,"plus de lien Mes lieutenants : les cases les montrent (Idan, 2026-12-26)");
-assert.match(dormitory(),row('data-dorm-quarter disabled title="Quartier du lieutenant n° 2"','<small>Dortoir de niveau 2 requis</small>[\\s\\S]*?<span class="dorm-cost">[^]*?4 000<'));
+assert.match(dormitory(),row('data-dorm-quarter disabled data-bulle="Quartier du lieutenant n° 2"','<small>Dortoir de niveau 2 requis</small>[\\s\\S]*?<span class="dorm-cost">[^]*?4 000<'));
 game.campaign.company.wood=0;
 ui.renderDormitory();
 assert.match(dormitory(),/Dortoir de niveau 2 requis[^]*?dorm-cost--wood is-short/);
 game.campaign.company.wood=5000;
 game.campaign.company.camp.dormitoryQuality=2;
 ui.renderDormitory();
-assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 2"','<small>Construire</small>[\\s\\S]*?'+costs("4 000",10,850,750)));
+assert.match(dormitory(),row('data-dorm-quarter data-bulle="Quartier du lieutenant n° 2"','<small>Construire</small>[\\s\\S]*?'+costs("4 000",10,850,750)));
 ui.buildLieutenantQuarter();
 assert.deepEqual(log.at(-1),{message:"Construction lancée : quartier du lieutenant n° 2, 4 000 PO, 850 bois, 750 pierre, prêt dans 10 jours.",kind:"gear"});
 ui.renderCampBuildings();

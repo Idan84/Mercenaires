@@ -82,6 +82,8 @@ function openCampScene(scene="home"){
   document.body.dataset.campScene=target;
   if(target==="merchant"&&!samePanel&&typeof merchantHome!=="undefined") merchantHome.enter();
   if(target==="memorial"&&typeof enterMemorial==="function") enterMemorial();
+  // Au Dortoir, le parchemin Construction refermé à chaque arrivée (Idan, 2026-12-26) ; pas en revenant de sa liste.
+  if(target==="dormitory"&&!samePanel&&typeof setDormitoryBuild==="function") setDormitoryBuild(false);
   if(target==="mercenaries"&&typeof renderMercenaryRoster==="function") renderMercenaryRoster();
   updateCampHomeIcon();
   updateHudContext();

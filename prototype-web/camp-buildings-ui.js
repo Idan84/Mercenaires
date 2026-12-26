@@ -500,9 +500,9 @@ function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days
   const cost=campCostIcons({gold,wood,stone,days},short);
   // La carte claire, la même partout : la carte de menu (un chevron) ou la carte d'action (un prix). Sans image (icon null),
   // la place de l'image et son filet restent, vides en attendant l'image : rien plutôt qu'une image qui ne va pas.
-  return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}" ${attr}${disabled?" disabled":""}${tip?` title="${esc(tip)}"`:""}>
+  return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}" ${attr}${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}"`:""}>
         <span class="dorm-row-icon">${icon?dormitoryIcon(icon):""}</span>
-        <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" title="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
+        <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" data-bulle="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;
 }

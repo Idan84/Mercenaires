@@ -511,6 +511,7 @@ function openBuildingPage(code){
   presenceReset();
   if(typeof magicSchoolUi!=="undefined") magicSchoolUi.reset();
   if((code==="dispensary"||code==="baths")&&typeof dispensaryUi!=="undefined") dispensaryUi.reset();
+  if(typeof trainingBuildingUi!=="undefined") trainingBuildingUi.reset();
   renderBuildingPage();
   openCampScene("building");
   if(typeof gameAction==="function") gameAction("Destination : "+row.nom+".");
@@ -563,6 +564,10 @@ function renderBuildingPage(){
   box.classList?.toggle("magic-school",Boolean(school));
   if(school){ magicSchoolUi.render(box,c); return; }
   if(dispensary||baths){ dispensaryUi.render(box,c,baths); return; }
+  // Les bâtiments d'entraînement au gabarit des parchemins (training-building-ui.js), une fois construits.
+  const training=row&&typeof trainingBuildingUi!=="undefined"&&trainingBuildingUi.handles(buildingPageCode)&&campaignRules().buildingLevel(c,buildingPageCode)>0;
+  box.classList?.toggle("training-building",Boolean(training));
+  if(training){ trainingBuildingUi.render(box,c,buildingPageCode); return; }
   if(!row){ box.innerHTML=""; return; }
   const post=buildingPost(buildingPageCode);
   box.innerHTML=`<p class="eyebrow">Bâtiment</p><h2>${esc(row.nom)}</h2>${row.description?`<p class="muted">${esc(row.description)}</p>`:""}
@@ -733,6 +738,7 @@ function logCampWork(built){
 function initializeCampBuildingsUi(){
   if(typeof magicSchoolUi!=="undefined") magicSchoolUi.bind($("building-view"));
   if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
+  if(typeof trainingBuildingUi!=="undefined") trainingBuildingUi.bind($("building-view"));
   document.addEventListener("click",event=>{
     const train=event.target.closest("[data-captain-train]"),presence=event.target.closest("[data-presence-open],[data-presence-close],[data-presence-step]");
     if(presence){

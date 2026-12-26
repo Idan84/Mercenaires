@@ -389,6 +389,10 @@ function hudPlaceOf(scene){
     const items=magicSchoolUi.places(game.campaign);
     return items.length>1?{name:"École de magie",items,choose:key=>magicSchoolUi.go(key)}:null;
   }
+  if(typeof trainingBuildingUi!=="undefined"&&trainingBuildingUi.handles(buildingPageCode)){
+    const items=trainingBuildingUi.places(game.campaign,buildingPageCode);
+    return items.length>1?{name:campaignRules().campBuildingRow(buildingPageCode).nom,items,choose:key=>trainingBuildingUi.go(key)}:null;
+  }
   if(buildingPageCode==="baths"&&typeof dispensaryUi!=="undefined"&&campaignRules().buildingLevel(game.campaign,"baths_sauna")>0)
     return {name:"Bains chauds",items:[{key:"home",label:"Bains chauds"},{key:"sauna",label:"Sauna"}],choose:key=>dispensaryUi.go(key)};
   return null;
@@ -635,6 +639,10 @@ function initializeScreenUi(){
       return;
     }
     if(currentScreen()==="camp"&&document.body.dataset.campScene==="building"&&typeof buildingPageCode!=="undefined"&&buildingPageCode==="magic_school"&&typeof magicSchoolUi!=="undefined"&&magicSchoolUi.back()){
+      event.preventDefault();
+      return;
+    }
+    if(currentScreen()==="camp"&&document.body.dataset.campScene==="building"&&typeof trainingBuildingUi!=="undefined"&&trainingBuildingUi.back()){
       event.preventDefault();
       return;
     }

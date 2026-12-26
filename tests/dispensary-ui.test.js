@@ -47,7 +47,7 @@ for(level=1;level<=5;level++){
   assert.equal(background,'url("assets/dispensary/level-'+level+'.webp")');
   assert.ok(fs.existsSync(path.join(web,"assets/dispensary/level-"+level+".webp")));
   assert.match(box.innerHTML,/Aucun blessé/);
-  assert.match(box.innerHTML,/Convalescence −35 %/);
+  assert.doesNotMatch(box.innerHTML,/Convalescence/,"plus de convalescence sous le niveau (Idan, 2026-12-26)");
   assert.equal(box.innerHTML.includes("Niveau maximal"),level===5);
 }
 level=1;

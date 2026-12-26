@@ -10,7 +10,7 @@
 .qm-button,.qm-menu .talk-offer-btn[data-steward-talk]{display:grid;place-items:center;min-width:225px;height:68px;padding:0 30px;border:0;border-radius:0;background:none;border-image:url("assets/creation/bouton-brun.webp") 0 60 fill/0 16px;color:#ffdf9a;font:700 24px/1 var(--qm-body);filter:drop-shadow(0 3px 3px #340d0060);text-shadow:1px 2px 2px #170e08;cursor:pointer}
 .qm-button:hover,.qm-menu .talk-offer-btn[data-steward-talk]:hover,.qm-red{border-image-source:url("assets/creation/bouton-rouge.webp");color:white}
 .qm-button:hover{filter:brightness(1.16)}
-.qm-menu #steward-panel{position:relative;min-height:188px}
+.qm-menu #steward-panel{position:relative}
 .qm-menu .steward-card{display:grid;grid-template-columns:140px 1fr;gap:3px 26px;align-items:end;border:0;background:none;padding:6px 12px}
 .qm-menu .steward-face{grid-row:span 2;align-self:center;cursor:pointer}
 .qm-menu .old-steward-portrait,.qm-menu .avatar-frame{width:140px;height:140px;margin:0;border:4px ridge #be944e;box-shadow:2px 4px 8px #46210c77;border-radius:10px}

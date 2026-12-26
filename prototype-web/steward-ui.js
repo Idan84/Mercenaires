@@ -63,8 +63,9 @@ function renderStewardPanel(panel=$("steward-panel")){
     const old=oldStewardCopy();
     const detail=String(old.panel?.detail||"").replace("{intendance}",fmt(Number(steward.skills?.camp?.Intendance)||0));
     if(card){
-      panel.innerHTML=`${renderDirectorCard({holder:steward,title:postNoun("steward","Intendant"),avatar:oldStewardPortrait(steward,"compact"),
-        talk:"data-steward-talk",detail})}${appoint()}`;
+      // Sans « Nommer un intendant » (Idan, 2026-12-26) : on le remplace en proposant le poste depuis une fiche.
+      panel.innerHTML=renderDirectorCard({holder:steward,title:postNoun("steward","Intendant"),avatar:oldStewardPortrait(steward,"compact"),
+        talk:"data-steward-talk",detail});
       return;
     }
     panel.innerHTML=`<div class="steward-card" title="${esc(detail)}">

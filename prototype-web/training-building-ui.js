@@ -20,63 +20,22 @@
 // Le Ludus, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
 // bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une fonction en plus
 // (apprentissages, corvées, Palais, Cachot, Grange) gardent l'ancienne page pour l'instant.
+// Les parchemins sont écrits par le template (parchemin-ui.js) d'après leurs pages (data/reference/parchemins.json) :
+// « batiment_entrainement » et « salle_entrainement » ; ce module garde la navigation (salle ouverte, fenêtre, menu du
+// lieu, Échap).
 const trainingBuildingUi=(()=>{
-  const PILOTES=new Set(["ludus","blade_circle","watchtower","terror_cave"]);
   let room="",plans=false;
   const rules=()=>campaignRules();
-  const handles=code=>PILOTES.has(code);
+  // Les bâtiments au gabarit : ceux que la page « batiment_entrainement » liste (data/reference/parchemins.json).
+  const handles=code=>parcheminUi.pageOf(code)?.cle==="batiment_entrainement";
   function reset(){ room="";plans=false; }
-  function rooms(code){
-    return (rules().campBuildingCodes?.()||[]).filter(key=>rules().campBuildingRow(key)?.requiert===code);
-  }
-  // Le maître du bâtiment (camp-posts.js) : sa carte, celle du directeur de l'École ; vacant, « Proposer le poste »
-  // ouvre le registre des candidats (camp-buildings-ui.js, openPostPicker).
-  function masterCard(code){
-    const post=typeof buildingPost==="function"?buildingPost(code):null;
-    if(!post||post==="medic") return "";
-    const holder=typeof currentSchoolDirector==="function"?currentSchoolDirector(post):null;
-    return renderDirectorCard({holder,title:postNoun(post,"Maître"),offer:`data-post-picker="${esc(post)}"`});
-  }
-  const vacancies=(c,code)=>rooms(code).filter(key=>!rules().buildingLevel(c,key));
-  // La carte de l'École, à la même place : sous le maître, avant « À l'entraînement » ; une salle en chantier la remplace
-  // (camp-buildings-ui.js, campPlansLabel).
-  function buildCard(c,code){
-    if(!vacancies(c,code).length) return "";
-    const {title,sub}=campPlansLabel(c,code);
-    return dormitoryRow({attr:`data-training-plans aria-pressed="${plans}"`,icon:"dormitory/icones/quartier",title,sub,chevron:true});
-  }
-  function roomState(c,code){
-    const r=rules(),n=r.buildingLevel(c,code);
-    return n?`Niveau ${fmt(n)}`:r.buildingWork(c,code)?"En chantier":"À construire";
-  }
-  // « repère 40 % des déserteurs (Discrétion moyenne) » → « Repère 40 % des déserteurs (Discrétion moyenne) ».
-  function effect(c,code){
-    const text=campBuildingEffectText(code,rules().campBuildingEffects(c)||{});
-    return text?text.charAt(0).toLocaleUpperCase("fr")+text.slice(1):"";
-  }
-  function hall(c,code){
-    const r=rules(),row=r.campBuildingRow(code),level=r.buildingLevel(c,code),presence=presenceTraining(c,code);
-    return `<aside class="dorm-sheet parchemin batiment-sheet">
-      <header><p class="titre-carte" tabindex="-1">${esc(row.nom)}</p>${levelSubtitle(campLevelTitle(code,level),level,effect(c,code))}</header>
-      ${masterCard(code)}
-      <nav class="batiment-menu" aria-label="${esc(row.nom)}">${buildCard(c,code)}${presence.button}</nav>
-      ${campUpgradeRow(c,code)}
-    </aside>${presence.sheet}${plans&&vacancies(c,code).length?campPlansWindow(c,vacancies(c,code),{close:"data-training-plans-close",parent:code,sub:row=>row.entraine}):""}`;
-  }
-  function roomSheet(c,code){
-    const r=rules(),row=r.campBuildingRow(code),n=r.buildingLevel(c,code),presence=n?presenceTraining(c,code):null;
-    return `<aside class="dorm-sheet parchemin batiment-sheet batiment-salle">
-      <header><p class="titre-carte" tabindex="-1">${esc(row.nom)}</p>
-        ${n?levelSubtitle(campLevelTitle(code,n),n):`<div class="batiment-etat">${esc(roomState(c,code))}</div>`}</header>
-      ${row.description?`<p class="batiment-phrase">${esc(row.description)}</p>`:""}
-      ${presence?`<nav class="batiment-menu" aria-label="${esc(row.nom)}">${presence.button}</nav>`:""}
-      ${campUpgradeRow(c,code)}
-    </aside>${presence?presence.sheet:""}`;
-  }
+  const rooms=code=>parcheminUi.rooms(code);
+  // Le bâtiment et ses salles : le template des parchemins (parchemin-ui.js), d'après leur page.
   function render(box,c,code){
     if(room&&rules().campBuildingRow(room)?.requiert!==code) room="";
     if(room) plans=false;
-    box.innerHTML=room?roomSheet(c,room):hall(c,code);
+    const key=room||code;
+    box.innerHTML=parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans});
   }
   function show(key){
     room=key||"";plans=false;

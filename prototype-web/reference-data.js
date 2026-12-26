@@ -38,6 +38,7 @@ const REFERENCE_FILES = {
   oneShotMissions: "one-shot-missions.json",
   dormitoryQuality: "dormitory-quality.json",
   campBuildings: "camp-buildings.json",
+  parchemins: "parchemins.json",
   canteenDishes: "canteen-dishes.json",
   tavernKeeperScenes: "tavern-keeper-scenes.json",
   itemQualities: "item-qualities.json",

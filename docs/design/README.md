@@ -31,6 +31,7 @@ Git est la source de vérité du game design : on modifie Git directement, sans 
 - [20-mercenary-tags.md](./20-mercenary-tags.md) — tags des mercenaires et l'intendant qui tague
 - [21-combat-view.md](./21-combat-view.md) — vue du combat isométrique : fiche technique des images
 - [22-combat-decors.md](./22-combat-decors.md) — décors du combat : la liste des images à faire, gabarits
+- [23-parchemins.md](./23-parchemins.md) — le template des parchemins : pages, briques et leurs conditions
 - [90-mechanics-backlog.md](./90-mechanics-backlog.md) — mécaniques encore ouvertes
 - [91-combat-ideas.md](./91-combat-ideas.md) — boîte à idées du combat
 - [92-balance-questions.md](./92-balance-questions.md) — questions d'équilibrage

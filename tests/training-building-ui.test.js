@@ -31,12 +31,13 @@ const rules={
   }
 };
 const game={campaign:{day:1,company:{gold:500,wood:500,stone:500,roster:[],stock:[]}},
-  referenceData:{characterSheetCopy:{discussion:{postes:{doctore:"Doctore",bladeMaster:"Maître des lames"}}}}};
+  referenceData:{characterSheetCopy:{discussion:{postes:{doctore:"Doctore",bladeMaster:"Maître des lames"}}},
+    parchemins:require("../data/reference/parchemins.json")}};
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,
   MercenairesCampPosts:{postOf:()=>null},MercenairesSchoolDirector:{POSTS:[{key:"doctore",building:"ludus"},{key:"bladeMaster",building:"blade_circle"}]},
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
-for(const file of ["camp-buildings-ui","dispensary-ui","training-building-ui"]) run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
+for(const file of ["camp-buildings-ui","dispensary-ui","parchemin-ui","training-building-ui"]) run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
 ctx.currentSchoolDirector=()=>null;
 run('trainingBuildingUi.bind($("building-view"))');
 const click=selector=>events.click({stopPropagation(){},target:{closest:s=>s===selector?{dataset:{}}:null}});

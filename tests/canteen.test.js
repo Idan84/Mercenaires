@@ -122,11 +122,11 @@ const log=[];
 const game={campaign:null};
 // Le prix d'un chantier et la case des esclaves : ceux de camp-buildings-ui.js.
 const costUi=new Function("fmt","campaignRules","esc",fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+
-  "\nreturn {campCost,campCostHtml,campLack,slavesToggle,campUpgradeRow,campLevelTitle,levelSubtitle};")(fmt,()=>rules,esc);
-const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction","campCost","campCostHtml","campLack","slavesToggle","campUpgradeRow","campLevelTitle","levelSubtitle",
+  "\nreturn {campCost,campCostHtml,campLack,slavesToggle,campUpgradeRow,campLevelTitle,levelSubtitle,dormitoryRow};")(fmt,()=>rules,esc);
+const ui=new Function("game","$","fmt","esc","campaignRules","tavernLog","saveGame","renderGame","campBuildingAction","campCost","campCostHtml","campLack","slavesToggle","campUpgradeRow","campLevelTitle","levelSubtitle","dormitoryRow",
   fs.readFileSync(path.join(ROOT,"prototype-web","canteen-ui.js"),"utf8")+"\nreturn {renderCanteen,chooseCanteenDish,tasteCanteenDish,logCanteen,canteenEffect,canteenBackground,openCanteenChoice,turnCanteenDish,confirmCanteenDish};")(
   game,$,fmt,esc,()=>rules,(message,kind)=>log.push({message,kind}),()=>{},()=>{},(c,code,level)=>`<button data-camp-build="${code}">${level?"Améliorer":"Construire"}</button>`,
-  costUi.campCost,costUi.campCostHtml,costUi.campLack,costUi.slavesToggle,costUi.campUpgradeRow,costUi.campLevelTitle,costUi.levelSubtitle);
+  costUi.campCost,costUi.campCostHtml,costUi.campLack,costUi.slavesToggle,costUi.campUpgradeRow,costUi.campLevelTitle,costUi.levelSubtitle,costUi.dormitoryRow);
 assert.deepEqual(["Force","Endurance","Courage","Intelligence","Dextérité"].map(ui.canteenEffect),
   ["augmente la Force","augmente l’Endurance","augmente le Courage","augmente l’Intelligence","augmente la Dextérité"]);
 // Le fond de l'écran (Idan, 2026-11-26 : « 10 backgrounds à mettre en plein écran (sous la barre de jeu). L'image à mettre
@@ -138,7 +138,7 @@ const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
 // « Au menu » en manuscrit de brasserie ; deux lignes réservées pour le nom et la phrase (rien ne saute en tournant).
 assert.match(css,/\.canteen-menu-kicker\{[^}]*"Yellowtail",cursive/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8"),/fonts\.googleapis\.com\/css2\?[^"]*family=Yellowtail/);
-assert.match(css,/#tavern-canteen-view \.canteen-dish-name\{[^}]*min-height:2\.3em/);
+assert.match(css,/#tavern-canteen-view \.canteen-dish-name\{[^}]*min-height:2\.2em/);
 assert.match(css,/\.canteen-dish-phrase\{[^}]*min-height:2\.7em/);
 assert.match(css,/#tavern-canteen-view::before\{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:#201916 var\(--canteen-bg,url\("assets\/cantine\/cantine-1\.webp"\)\) center\/cover no-repeat\}/,"plein écran, sous les barres");
 const props={};
@@ -165,10 +165,11 @@ assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart.replace(
 // passent sur son écran ») : le niveau suivant, son prix et sa durée.
 // La carte claire du Dortoir, à l'identique (Idan, 2026-12-25 : « strictement identique à celui du dortoir ») : la place
 // de l'image vide en attendant celle de Chatty, le titre, le niveau suivant, le prix.
-assert.match(levelPart,/^ aria-label="Amélioration de la Cantine"><div class="build-offer">/);
+// Les boissons, grisées (Idan, 2026-12-26 : « pour plus tard »), puis Améliorer.
+assert.match(levelPart,/^ aria-label="Amélioration de la Cantine"><button type="button" class="dorm-row" data-canteen-drinks disabled>\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--chope" src="assets\/journal\/chope\.webp"[^>]*><\/span>\s*<span class="dorm-row-text"><b>Les boissons<\/b><small>À venir<\/small><\/span>[\s\S]*?<\/button><div class="build-offer">/);
 assert.match(menuPart,/<span class="stn-niveau">Niveau 2<\/span>/,"le niveau dans le sous-titre, en haut");
 assert.match(levelPart,/class="dorm-row dorm-row--action" data-camp-build="canteen">\s*<span class="dorm-row-icon"><\/span>/);
-assert.match(levelPart,/<b>Améliorer la cantine<\/b><small>Niveau 3<\/small>/);
+assert.match(levelPart,/<b>Améliorer la cantine<\/b><small>Bien manger est une vraie expérience<\/small>/);
 assert.match(levelPart,/770<span class="sr-only"> PO<\/span>/);
 assert.ok(!screen.includes("data-canteen-change"),"un seul plat, rien d'autre au menu : pas de bouton");
 // Le Labo de niveau 2 : le tavernier propose un plat ; le bouton capitaine « Changer le menu » apparaît.

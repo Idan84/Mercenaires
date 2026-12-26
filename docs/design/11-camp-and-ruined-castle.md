@@ -127,6 +127,8 @@ d'où les candidats qui traînent longtemps à la taverne faute de succès.
   part et d'autre du plat : on fait tourner les plats disponibles (celui du tavernier aussi, avec sa phrase), puis on
   valide (le plat du tavernier est alors goûté). Le niveau et l'amélioration de la salle sont sur son écran (Idan,
   2026-12-23).
+- **Les boissons** (Idan, 2026-12-26) : une carte grisée au-dessus d'Améliorer, à venir (« On pourra saouler à mort
+  nos mercenaires, mais ça sera pour plus tard ») ; sa règle reste à définir.
 - **Chaque matin**, le **plat du jour** donne **40 × niveau XP** dans sa caractéristique à **chaque mercenaire au camp**
   (blessés, fatigués et prisonniers du Cachot compris ; pas ceux partis en contrat, chasse ou garde du corps). Pas de
   multiplicateur.

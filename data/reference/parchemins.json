@@ -20,12 +20,24 @@
       "source": "Ou : les salles de ces bâtiments"
     },
     {
+      "key": "lieu",
+      "source": "D'où vient le lieu : null = camp-buildings.json (son code dans pour) ; sinon les données que l'écran lit (le Dortoir : dormitory-quality.json)"
+    },
+    {
+      "key": "balise",
+      "source": "La balise du parchemin : aside (les bâtiments), article (la Cantine), div (le Dortoir)"
+    },
+    {
       "key": "classe",
-      "source": "Les classes CSS du parchemin (son gabarit visuel)"
+      "source": "Toutes les classes CSS du parchemin (son gabarit visuel) : « dorm-sheet parchemin » et les siennes"
     },
     {
       "key": "titre",
       "source": "Le titre du parchemin, s'il n'est pas le nom du lieu (camp-buildings.json, nom) ; null = le nom du lieu"
+    },
+    {
+      "key": "entete",
+      "source": "La balise de l'en-tête (header) ; null = le titre et le sous-titre sans balise autour (la Cantine, le Dortoir)"
     },
     {
       "key": "avant",
@@ -33,7 +45,7 @@
     },
     {
       "key": "sous_titre",
-      "source": "La brique du sous-titre de l'en-tête ; null = sous_titre_niveau (le sous-titre de niveau et ses lignes ; pas encore bâti, son état)"
+      "source": "La brique du sous-titre de l'en-tête ; null = sous_titre_niveau (le sous-titre de niveau et ses lignes ; pas encore bâti, son état) ; \"\" = aucun sous-titre"
     },
     {
       "key": "briques",
@@ -51,8 +63,11 @@
         "terror_cave"
       ],
       "salles_de": [],
-      "classe": "batiment-sheet",
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet",
       "titre": null,
+      "entete": "header",
       "avant": [],
       "sous_titre": null,
       "briques": [
@@ -74,8 +89,11 @@
         "watchtower",
         "terror_cave"
       ],
-      "classe": "batiment-sheet batiment-salle",
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet batiment-salle",
       "titre": null,
+      "entete": "header",
       "avant": [],
       "sous_titre": null,
       "briques": [
@@ -93,8 +111,11 @@
         "dispensary"
       ],
       "salles_de": [],
-      "classe": "disp-home",
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin disp-home",
       "titre": null,
+      "entete": "header",
       "avant": [],
       "sous_titre": null,
       "briques": [
@@ -110,8 +131,11 @@
         "baths"
       ],
       "salles_de": [],
-      "classe": "disp-home bath-home",
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin disp-home bath-home",
       "titre": null,
+      "entete": "header",
       "avant": [],
       "sous_titre": null,
       "briques": [
@@ -126,8 +150,11 @@
         "baths_sauna"
       ],
       "salles_de": [],
-      "classe": "disp-home bath-room",
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin disp-home bath-room",
       "titre": "Sauna",
+      "entete": "header",
       "avant": [],
       "sous_titre": null,
       "briques": [
@@ -142,8 +169,11 @@
         "magic_school"
       ],
       "salles_de": [],
-      "classe": "magic-sheet",
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin magic-sheet",
       "titre": null,
+      "entete": "header",
       "avant": [
         "repli"
       ],
@@ -169,8 +199,11 @@
       "salles_de": [
         "magic_school"
       ],
-      "classe": "magic-sheet",
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin magic-sheet",
       "titre": null,
+      "entete": "header",
       "avant": [],
       "sous_titre": "sous_titre_salle_ecole",
       "briques": [
@@ -186,7 +219,98 @@
         },
         "offre_salle_ecole"
       ]
+    },
+    {
+      "cle": "cantine",
+      "nom": "La Cantine, salle de la Taverne",
+      "pour": [
+        "canteen"
+      ],
+      "salles_de": [],
+      "lieu": null,
+      "balise": "article",
+      "classe": "canteen-menu parchemin",
+      "titre": "Cantine",
+      "entete": null,
+      "avant": [],
+      "sous_titre": null,
+      "briques": [
+        "plat_nom",
+        "plat_image",
+        "plat_phrase",
+        "changer_menu",
+        {
+          "menu": [
+            "boissons",
+            "ameliorer"
+          ],
+          "balise": "section",
+          "classe": "canteen-level",
+          "nom": "Amélioration de la Cantine"
+        }
+      ]
+    },
+    {
+      "cle": "dortoir",
+      "nom": "Le Dortoir",
+      "pour": [
+        "dormitory"
+      ],
+      "salles_de": [],
+      "lieu": "dormitory-quality.json",
+      "balise": "div",
+      "classe": "dorm-sheet parchemin",
+      "titre": "Dortoir",
+      "entete": null,
+      "avant": [],
+      "sous_titre": "sous_titre_dortoir",
+      "briques": [
+        "jauge_dortoir",
+        "quartiers_dortoir",
+        "lieutenants_dortoir",
+        "filet",
+        {
+          "menu": [
+            "mes_mercenaires",
+            "construction_dortoir"
+          ],
+          "balise": "div",
+          "classe": "dorm-rows",
+          "nom": ""
+        }
+      ]
+    },
+    {
+      "cle": "construction_dortoir",
+      "nom": "Le parchemin Construction du Dortoir",
+      "pour": [
+        "dormitory_build"
+      ],
+      "salles_de": [],
+      "lieu": "dormitory-quality.json",
+      "balise": "div",
+      "classe": "dorm-sheet parchemin dorm-build-sheet",
+      "titre": "Construction",
+      "entete": null,
+      "avant": [],
+      "sous_titre": "",
+      "briques": [
+        "fermer_construction",
+        "chantier_dortoir",
+        "esclaves",
+        {
+          "menu": [
+            "agrandir_dortoir",
+            "ameliorer_dortoir",
+            "quartier_dortoir",
+            "chambre_vip"
+          ],
+          "balise": "div",
+          "classe": "dorm-rows",
+          "nom": ""
+        }
+      ]
     }
   ],
-  "row_count": 7
+  "row_count": 10
 }

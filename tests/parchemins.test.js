@@ -15,7 +15,8 @@ for(const p of data.rows) assert.deepEqual(Object.keys(p),data.columns.map(c=>c.
 const seen=new Map();
 for(const p of data.rows){
   for(const code of p.pour){
-    assert.ok(byCode.has(code),p.cle+" : "+code+" existe");
+    // Un lieu de camp-buildings.json, ou un lieu que l'écran donne (lieu : ses données, le Dortoir).
+    assert.ok(byCode.has(code)||p.lieu,p.cle+" : "+code+" existe");
     assert.ok(!seen.has(code),code+" : une seule page");seen.set(code,p.cle);
   }
   for(const code of p.salles_de){
@@ -44,7 +45,7 @@ const doc=fs.readFileSync(path.join(ROOT,"docs/design/23-parchemins.md"),"utf8")
 // Les briques : celles du moteur et celles que les écrans y ajoutent (parcheminUi.brique("…") dans prototype-web/).
 const web=path.join(ROOT,"prototype-web");
 const known=new Set([...P.briques(),...fs.readdirSync(web).filter(f=>f.endsWith(".js"))
-  .flatMap(f=>[...fs.readFileSync(path.join(web,f),"utf8").matchAll(/parcheminUi\.brique\("(\w+)"/g)].map(m=>m[1]))]);
+  .flatMap(f=>[...fs.readFileSync(path.join(web,f),"utf8").matchAll(/(?:parcheminUi\.brique|parcheminBrique)\("(\w+)"/g)].map(m=>m[1]))]);
 // Une brique, ou un menu : une liste, ou {menu, classe, nom}.
 const names=list=>list.flatMap(b=>typeof b==="string"?[b]:Array.isArray(b)?b:b.menu);
 for(const p of data.rows){
@@ -94,7 +95,7 @@ for(const r of buildings) for(const line of r.effets_niveau) for(const [,v] of l
 // Un menu nommé ({menu, classe, nom}), les briques d'avant l'en-tête, les classes d'état de l'écran, le sous-titre de la page.
 vm.runInContext('parcheminUi.brique("essai_avant",()=>"<i>avant</i>");parcheminUi.brique("essai_sous",()=>"<b>sous</b>");',ctx);
 levels.ludus=2;
-html=P.render({classe:"x",avant:["essai_avant"],sous_titre:"essai_sous",briques:[{menu:["essai_avant"],classe:"magic-menu",nom:"Gestion"}]},
+html=P.render({classe:"dorm-sheet parchemin x",avant:["essai_avant"],sous_titre:"essai_sous",briques:[{menu:["essai_avant"],classe:"magic-menu",nom:"Gestion"}]},
   {c:{},code:"ludus",classes:"is-folded"});
 assert.match(html,/^<aside class="dorm-sheet parchemin x is-folded">\s*<i>avant<\/i>\s*<header><p class="titre-carte" tabindex="-1">Ludus<\/p><b>sous<\/b><\/header>\s*<nav class="magic-menu" aria-label="Gestion"><i>avant<\/i><\/nav>/);
 console.log("Template des parchemins : pages, briques, conditions, menus, panneaux et fenêtres OK");

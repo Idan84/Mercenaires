@@ -13,7 +13,9 @@
 // Les briques et leurs conditions : docs/design/23-parchemins.md. Un écran donne le contexte (ctx) : la campagne (c), le
 // lieu (code), et ses états à lui (plans : la fenêtre Construction des salles ouverte ; à l'École, le hall replié).
 const parcheminUi=(()=>{
-  const BRIQUES={};
+  // Le registre des briques, commun à tous les fichiers et indépendant de l'ordre de chargement : un écran chargé avant
+  // le moteur (camp-buildings-ui.js, le Dortoir) y range les siennes par parcheminBrique.
+  const BRIQUES=globalThis.PARCHEMIN_BRIQUES||(globalThis.PARCHEMIN_BRIQUES={});
   const rules=()=>campaignRules();
   const pages=()=>game.referenceData?.parchemins?.rows||[];
   // La page d'un lieu : la sienne (pour), sinon celle des salles de son bâtiment (salles_de).
@@ -37,7 +39,7 @@ const parcheminUi=(()=>{
     salles:(e,{code})=>fmt(rooms(code).length)
   };
   function effects(ctx){
-    const e=rules().campBuildingEffects(ctx.c)||{};
+    const e=rules().campBuildingEffects?.(ctx.c)||{};
     return (ctx.row.effets_niveau||[]).map(line=>{
       let empty=false;
       const text=line.replace(/\{(\w+)\}/g,(_,name)=>{ const v=VARIABLES[name]?.(e,ctx)||""; if(!v) empty=true; return v; });
@@ -79,13 +81,20 @@ const parcheminUi=(()=>{
   });
   // La brique « Améliorer » (camp-buildings-ui.js, campUpgradeRow) : tout vient des données et des règles.
   brique("ameliorer",({c,code})=>campUpgradeRow(c,code));
+  // Le filet de la charte, effilé aux deux bouts, entre deux groupes.
+  brique("filet",()=>'<i class="dorm-rule" aria-hidden="true"></i>');
+  // « Faire venir des esclaves » : la case des chantiers (or +50 %, durée divisée par 2).
+  brique("esclaves",()=>slavesToggle());
 
   // Le parchemin d'une page pour un lieu : les briques d'avant l'en-tête (le bandeau replié de l'École), l'en-tête (le
   // titre, puis le sous-titre de la page, sous_titre_niveau par défaut), les briques, puis les panneaux et les fenêtres.
-  // Un menu : une liste, ou {menu, classe, nom} pour sa classe et son nom (aria-label). ctx.classes : les classes d'état
-  // que l'écran ajoute (replié, en train de se déplier).
+  // La page donne sa balise (aside par défaut ; article à la Cantine, div au Dortoir), toutes ses classes, et l'en-tête
+  // dans une balise header ou non (entete : null). Un groupe : une liste (un menu nav), ou {menu, balise, classe, nom}.
+  // L'écran donne ctx.classes (ses classes d'état : replié, en train de choisir), et le lieu (ctx.row) et son niveau
+  // (ctx.level) quand ils ne viennent pas de camp-buildings.json (le Dortoir).
   function render(page,ctx){
-    const r=rules(),row=r.campBuildingRow(ctx.code),full={...ctx,row,page,level:r.buildingLevel(ctx.c,ctx.code)};
+    const r=rules(),row=ctx.row||r.campBuildingRow(ctx.code);
+    const full={...ctx,row,page,level:ctx.level??r.buildingLevel(ctx.c,ctx.code)};
     const panneaux=[],fenetres=[];
     const one=name=>{
       const out=BRIQUES[name]?.(full);
@@ -95,19 +104,23 @@ const parcheminUi=(()=>{
       if(out.fenetre) fenetres.push(out.fenetre);
       return out.html||"";
     };
-    const menu=entry=>{
+    const group=entry=>{
       const items=(Array.isArray(entry)?entry:entry.menu||[]).map(one).join("");
-      return items?`<nav class="${esc(entry.classe||"batiment-menu")}" aria-label="${esc(entry.nom||row.nom)}">${items}</nav>`:"";
+      if(!items) return "";
+      const tag=entry.balise||"nav",name=entry.nom===undefined?row.nom:entry.nom;
+      return `<${tag} class="${esc(entry.classe||"batiment-menu")}"${name?` aria-label="${esc(name)}"`:""}>${items}</${tag}>`;
     };
-    const part=b=>typeof b==="string"?one(b):menu(b);
+    const part=b=>typeof b==="string"?one(b):group(b);
     const avant=(page.avant||[]).map(part).filter(Boolean).join("");
-    const head=`<header><p class="titre-carte" tabindex="-1">${esc(page.titre||row.nom)}</p>${one(page.sous_titre||"sous_titre_niveau")}</header>`;
+    // Le sous-titre : celui de la page ; null, sous_titre_niveau ; "" (le panneau Construction du Dortoir), aucun.
+    const titre=`<p class="titre-carte" tabindex="-1">${esc(page.titre||row.nom)}</p>${page.sous_titre===""?"":one(page.sous_titre||"sous_titre_niveau")}`;
+    const head=page.entete===null?titre:`<${page.entete||"header"}>${titre}</${page.entete||"header"}>`;
     const body=(page.briques||[]).map(part).filter(Boolean).join("\n      ");
-    const classes=[page.classe,ctx.classes].filter(Boolean).join(" ");
-    return `<aside class="dorm-sheet parchemin ${esc(classes)}">${avant?"\n      "+avant:""}
+    const classes=[page.classe,ctx.classes].filter(Boolean).join(" "),tag=page.balise||"aside";
+    return `<${tag} class="${esc(classes)}">${avant?"\n      "+avant:""}
       ${head}
       ${body}
-    </aside>${panneaux.join("")}${fenetres.join("")}`;
+    </${tag}>${panneaux.join("")}${fenetres.join("")}`;
   }
   return {pageOf,render,brique,rooms,vacancies,briques:()=>Object.keys(BRIQUES)};
 })();

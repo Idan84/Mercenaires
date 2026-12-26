@@ -16,16 +16,23 @@ sur toutes les pages du jeu et on en rajoutera. »
 - **Les valeurs** viennent des données (`camp-buildings.json` : nom, phrase, lignes sous le sous-titre, ce qu'apporte
   le niveau, titre et image de l'amélioration) et des règles (`game-core/`) : niveau, places, prix, chantiers. Aucune
   brique n'écrit en dur le nom d'un lieu.
+- **La forme** : la page donne sa balise (`aside` pour les bâtiments, `article` à la Cantine, `div` au Dortoir), toutes
+  ses classes (`dorm-sheet parchemin` et les siennes), et l'en-tête dans une balise `header` ou non (`entete`). Un
+  groupe peut aussi donner sa balise (`{menu, balise, classe, nom}` : la `section` des boissons à la Cantine).
 - **L'écran** donne au moteur le lieu montré et ses états à lui (la fenêtre Construction des salles ouverte ; à
-  l'École, le hall replié), et ses classes d'état (replié, en train de se déplier, salle avec son décor).
-- **Ajouter une brique** : une fonction (`parcheminUi.brique`), dans le moteur si elle sert partout, dans l'écran
-  du lieu sinon (le médecin au Dispensaire, la bibliothèque à l'École) ; une ligne dans le tableau ci-dessous.
+  l'École, le hall replié ; à la Cantine, le plat montré et le choix en cours), et ses classes d'état (replié, en train
+  de se déplier, salle avec son décor, en train de choisir). Le lieu vient de `camp-buildings.json`, ou de l'écran
+  quand il a ses propres données (`lieu` : le Dortoir et `dormitory-quality.json`).
+- **Ajouter une brique** : une fonction (`parcheminUi.brique`, ou `parcheminBrique` dans un fichier chargé avant le
+  moteur, comme le Dortoir), dans le moteur si elle sert partout, dans l'écran du lieu sinon (le médecin au
+  Dispensaire, la bibliothèque à l'École) ; une ligne dans le tableau ci-dessous.
   **Ajouter une page** : une ligne dans `parchemins.json`.
 
 ## L'en-tête
 
 Le titre : celui de la page s'il en a un (`titre` : « Sauna » plutôt que « Le Sauna »), sinon le nom du lieu. Puis le
-sous-titre que la page choisit (`sous_titre`), `sous_titre_niveau` par défaut : le sous-titre de niveau (le titre du
+sous-titre que la page choisit (`sous_titre` ; vide : aucun, le parchemin Construction du Dortoir),
+`sous_titre_niveau` par défaut : le sous-titre de niveau (le titre du
 niveau, « Niveau N ») et, dessous, les lignes du lieu (`camp-buildings.json`, `effets_niveau`) avec leurs variables,
 tirées des règles ; une ligne dont une variable n'a pas de valeur (une fatigue de 0) ne s'affiche pas. Pour un lieu
 pas encore bâti, « À construire » ou « En chantier » à la place du sous-titre.
@@ -60,6 +67,25 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 | `apprendre_sort` | « Apprendre un sort » et les manuels de l'école de la salle, grisé sans manuel | Salle pas bâtie, ou sans école | Les manuels de cette école |
 | `assigner_professeur` | « Assigner un professeur » et ses élèves sans professeur ; ouvre son panneau | Salle pas bâtie, ou sans école | Les apprentissages de la salle, ceux qui savent le sort |
 | `offre_salle_ecole` | La brique « Améliorer » d'une salle qui a son décor ; sinon le bouton du prochain niveau | Jamais | Comme `ameliorer` |
+| `plat_nom` | Le nom du plat montré, sur deux lignes réservées | Jamais | `canteen-dishes.json` |
+| `plat_image` | L'image du plat dans le cadre or ; pendant le choix, les flèches de part et d'autre | Jamais | `canteen-dishes.json` |
+| `plat_phrase` | La phrase du plat | Jamais | `canteen-dishes.json` |
+| `changer_menu` | « Changer le menu » ; pendant le choix, « Certain de manger ça ? » | Aucun autre plat disponible | Les plats goûtés, celui du tavernier |
+| `boissons` | « Les boissons », grisé : à venir | Jamais | — |
+| `sous_titre_dortoir` | La qualité du Dortoir et son niveau, une ligne vide dessous | Jamais | `dormitory-quality.json` |
+| `jauge_dortoir` | La jauge des places occupées | Jamais | Les places, l'effectif |
+| `quartiers_dortoir` | « Quartiers du lieutenant : N » | Jamais | Les quartiers bâtis |
+| `lieutenants_dortoir` | Les lieutenants et les cases pour en nommer | Aucun quartier | Les lieutenants |
+| `mes_mercenaires` | « Mes mercenaires » et leur nombre (sans le capitaine) ; ouvre la galerie | Jamais | L'effectif |
+| `construction_dortoir` | « Construction », chantier en cours ou non ; ouvre le parchemin Construction | Jamais | Le chantier du Dortoir |
+| `fermer_construction` | La croix du parchemin Construction | Jamais | — |
+| `chantier_dortoir` | Le chantier en cours et sa fin | Aucun chantier | Le chantier du Dortoir |
+| `agrandir_dortoir` | « Agrandir », les places en plus et le prix | Jamais (grisé pendant un chantier) | Les règles du Dortoir |
+| `ameliorer_dortoir` | « Améliorer », « Réduit la fatigue », le prix ; « Qualité maximale » | Jamais | `dormitory-quality.json` |
+| `quartier_dortoir` | « Quartier du lieutenant », sa condition, le prix ; « Tous construits » | Jamais | Les règles du Dortoir |
+| `chambre_vip` | « Construire une chambre VIP », grisé : à venir | Jamais | — |
+| `filet` | Le filet de la charte, effilé aux deux bouts | Jamais | — |
+| `esclaves` | « Faire venir des esclaves » (or +50 %, durée divisée par 2) | Jamais | La case des chantiers |
 | `ameliorer` | La brique « Améliorer » : image, titre, ligne, prix, esclaves (doc 11) | Jamais : sa ligne dit le chantier en cours ou le niveau maximal | `camp-buildings.json` (`dans_la_phrase`, `image_amelioration`, `amelioration`), les règles |
 
 ## Les pages
@@ -73,9 +99,12 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 | `sauna` | Le Sauna (titre « Sauna ») | `entrainement`, `ameliorer` |
 | `ecole` | École de magie, le hall | avant `repli` ; menu « Gestion de l'école » (`directeur`, `construire_salle_ecole`, `bibliotheque`, `entrainement`), `ameliorer` |
 | `salle_ecole` | Les salles de l'École (sous-titre `sous_titre_salle_ecole`) | `description_salle`, menu « La salle » (`entrainement`, `apprendre_sort`, `assigner_professeur`), `offre_salle_ecole` |
+| `cantine` | La Cantine (article, titre « Cantine », sans header) | `plat_nom`, `plat_image`, `plat_phrase`, `changer_menu`, section « Amélioration de la Cantine » (`boissons`, `ameliorer`) |
+| `dortoir` | Le Dortoir (div, sans header ; sous-titre `sous_titre_dortoir`) | `jauge_dortoir`, `quartiers_dortoir`, `lieutenants_dortoir`, `filet`, groupe (`mes_mercenaires`, `construction_dortoir`) |
+| `construction_dortoir` | Le parchemin Construction du Dortoir (sans sous-titre) | `fermer_construction`, `chantier_dortoir`, `esclaves`, groupe (`agrandir_dortoir`, `ameliorer_dortoir`, `quartier_dortoir`, `chambre_vip`) |
 
 ## À venir
 
-Les autres parchemins passeront sur le template un par un, sans changer leur rendu, puis les bâtiments qui gardent
-leur ancienne page, avec une brique nouvelle chacun : la Cantine (le menu, les boissons), le Dortoir ; l'Académie et
-le Labo (les apprentissages), la Cabane, la Guilde et le Palais (les corvées), le Cachot, la Grange.
+Les bâtiments qui gardent leur ancienne page passeront sur le template avec une brique nouvelle chacun : l'Académie et
+le Labo (les apprentissages), la Cabane, la Guilde et le Palais (les corvées), le Cachot, la Grange ; puis les autres
+pages du jeu (l'Intendance, le Marchand, les mercenaires présents).

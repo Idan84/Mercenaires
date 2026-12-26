@@ -9,7 +9,7 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.training
   position:fixed;inset:0;transform:none;margin:0;width:calc(100 * var(--vw));height:calc(100 * var(--dvh));max-width:none;
   box-sizing:border-box;isolation:isolate;display:grid;align-items:center;
   grid-template-columns:var(--parchemin-w) minmax(0,1fr);grid-template-rows:100%;
-  padding:var(--hud-top-z) 12px calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
+  padding:var(--zone-haut) 12px var(--zone-bas) var(--parchemin-x);
   border:0;background:none;box-shadow:none;
 }
 /* Le parchemin : à la hauteur de son contenu, comme le Dispensaire et les salles. */

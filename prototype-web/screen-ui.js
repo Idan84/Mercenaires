@@ -220,6 +220,9 @@ function applyHudBar(culture){
   paintHudMedia(topBar,media?.haut);
   paintHudMedia(bottomBar,media?.bas);
   bottomBar?.classList.toggle("is-media-play",Boolean(media?.play));
+  // Le disque du Play aussi dans la couche de la barre du bas, exactement dans le trou de son anneau (styles.css).
+  if(media?.play) bottomBar?.style.setProperty("--hud-play-media",`url("${media.play}")`);
+  else bottomBar?.style.removeProperty("--hud-play-media");
   paintHudBar(topBar,culture,kit?null:data);
   paintHudBar(bottomBar,culture,bottom);
   const root=document.documentElement?.style;

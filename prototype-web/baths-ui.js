@@ -44,7 +44,7 @@ const bathsUi=(()=>{
       <header><h2>Sauna</h2><i class="dorm-rule"></i>
         Niveau ${fmt(level)} · ${fmt(places)} place${places>1?"s":""}
       </header>
-      <button class="bath-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>
+      <button class="sheet-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>
       <section class="bath-students">
         <b>Aujourd’hui</b>
         ${trainees.join("")||"<p>Aucun élève dans cette salle.</p>"}

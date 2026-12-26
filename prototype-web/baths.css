@@ -3,7 +3,7 @@
 #building-view.baths {
   position:fixed; inset:0; transform:none; margin:0;
   width:calc(100 * var(--vw)); height:calc(100 * var(--dvh));
-  padding:var(--hud-top-z) 48px calc(var(--hb-B-z) * 1.37);
+  padding:var(--hud-top-z) 48px calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
   overflow:hidden; isolation:isolate; background:#140e0b;
 }
 .bath-scene,.bath-interior {
@@ -60,16 +60,15 @@
 .baths header :is(span,strong) {display:block}
 .baths header strong {margin:8px auto 0;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
 .bath-home header span {margin-top:4px;font:500 18px/1.2 var(--police-texte);color:var(--encre)}
-/* Une salle : la largeur et la hauteur de la Salle de la Vie, à la mesure de son contenu (Idan, 2026-12-25). */
+/* Une salle : la largeur des parchemins, la hauteur à la mesure de son contenu (Idan, 2026-12-25). */
 #building-view.baths .bath-room {
-  width:420px;height:auto;max-height:min(804px,100%);
+  width:var(--parchemin-w);height:auto;max-height:min(804px,100%);
   grid-template-rows:auto minmax(0,1fr) auto auto;gap:14px;
   padding:44px 34px 50px;
 }
 /* « Aujourd’hui » des salles (Idan, 2026-12-25 : la version de la Salle de la Vie). */
 .bath-students>p {font-size:18px}
-.bath-close,.bath-student {background:none;border:0;color:inherit;padding:0}
-.bath-close {position:absolute;top:44px;right:55px;width:50px;height:50px;font:48px/1 var(--police-texte)}
+.bath-student {background:none;border:0;color:inherit;padding:0}
 .bath-students {min-height:0;overflow:auto;text-align:center;align-self:stretch}
 .bath-students>b {display:block;margin:10px auto;font-size:23px;color:var(--bordeaux)}
 .bath-students>p {margin:0}

@@ -4,9 +4,9 @@
 #building-view.magic-school {
   position:fixed;inset:0;transform:none;margin:0;
   width:calc(100 * var(--vw));height:calc(100 * var(--dvh));max-width:none;
-  padding:var(--hud-top-z) 12px calc(var(--hb-B-z) * 1.37);
+  padding:var(--hud-top-z) 12px calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
   box-sizing:border-box;isolation:isolate;display:grid;align-items:center;
-  grid-template-columns:420px minmax(0,1fr);grid-template-rows:100%;
+  grid-template-columns:var(--parchemin-w) minmax(0,1fr);grid-template-rows:100%;
   overflow:hidden;border:0;border-radius:0;background:#140f0b;box-shadow:none;
 }
 .magic-hall,.magic-interior,.magic-camera {position:absolute;inset:0}
@@ -15,7 +15,7 @@
 .magic-entering .magic-hit {visibility:hidden}
 .magic-entering .magic-sheet {opacity:0;pointer-events:none;transition:opacity .15s}
 .magic-school .magic-sheet {z-index:1}
-.magic-interior + .magic-sheet {width:420px;justify-self:start;margin-left:28px}
+.magic-interior + .magic-sheet {width:var(--parchemin-w);justify-self:start}
 .magic-hall img {position:absolute;pointer-events:none}
 .magic-base {inset:0;width:100%;height:100%}
 .magic-hall .magic-hit {
@@ -131,7 +131,7 @@
 /* Intérieurs illustrés. Le bassin reste visible à droite du parchemin. */
 .magic-interior>img {display:block;width:100%;height:100%;object-fit:cover;object-position:60% center}
 .magic-school .magic-room-sheet {
-  width:420px;gap:14px;padding:44px 34px 50px;
+  width:var(--parchemin-w);gap:14px;padding:44px 34px 50px;
 }
 .magic-room-sheet .room-sigil {display:block;margin:auto;width:54px;height:54px;object-fit:contain}
 .magic-room-sheet header,.magic-room-sheet .magic-offer {

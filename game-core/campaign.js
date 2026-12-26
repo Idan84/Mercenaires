@@ -890,7 +890,14 @@
       return level>0&&step>0?(Number(row.places_base)||0)+Math.floor(level/step):0;
     }
     function animalWing(row){ return Number(row?.places_par_niveau)>0&&Boolean(row?.entraine); }
-    // Le prochain niveau ; pour une salle, requires dit le niveau du bâtiment qu'il faut d'abord atteindre (locked).
+    // Une salle à la fois (Idan, 2026-12-26 : « Que ce soit pour la magie ou le ludus, on ne peut construire qu'une salle
+    // à la fois, comme le dortoir ») : la salle de ce bâtiment qui est en chantier (construction ou amélioration), ou null.
+    function roomInWork(state,parent,except=null){
+      const code=campRoomCodes(parent).find(key=>key!==except&&buildingWork(state,key));
+      return code?{code,name:CAMP_BUILDINGS.get(code).nom,construction:buildingWork(state,code)}:null;
+    }
+    // Le prochain niveau ; pour une salle, requires dit le niveau du bâtiment qu'il faut d'abord atteindre (locked), et
+    // busy la salle du même bâtiment déjà en chantier.
     function nextBuildingLevel(state,code){
       const row=CAMP_BUILDINGS.get(code);
       if(!row) return null;
@@ -903,6 +910,8 @@
       if(parent){
         next.requires={code:parent.code,name:parent.nom,level};
         next.locked=buildingLevel(state,parent.code)<level;
+        const busy=roomInWork(state,parent.code,code);
+        if(busy) next.busy={code:busy.code,name:busy.name};
       }
       return next;
     }
@@ -916,10 +925,11 @@
       const next=nextBuildingLevel(state,code);
       if(!next) return {ok:false,reason:row.nom+" : niveau maximal."};
       if(next.locked) return {ok:false,reason:row.nom+" : il faut d’abord "+next.requires.name+" au niveau "+next.level+".",cost:next};
+      if(next.busy) return {ok:false,reason:"Une salle est déjà en chantier : "+next.busy.name+"."};
       const cost=buildCostFor(next,slaves),short=buildShortfall(state,cost);
       if(short) return {ok:false,reason:short,cost};
       payBuild(state,cost);
-      const {requires,locked,...work}=cost;
+      const {requires,locked,busy,...work}=cost;
       building.construction={kind:"building",...work,startDay:state.day,endDay:state.day+cost.days};
       return {ok:true,construction:building.construction};
     }
@@ -2026,7 +2036,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,

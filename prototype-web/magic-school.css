@@ -67,16 +67,19 @@
 /* Les fenêtres de l'École (Construction des salles, Bibliothèque) : centrées à droite du parchemin, sans passer devant
    son menu (Idan, 2026-12-26 : « On peut décaler un peu à droite pour que ça ne passe pas devant le menu »).
    Construction des salles sert aussi aux bâtiments d'entraînement (camp-buildings-ui.js, campPlansWindow). */
-:is(.magic-school,.training-building) .plans{grid-area:1/2;align-self:center;justify-self:center;z-index:3;width:1170px;padding:48px 57px 32px;gap:14px;font-variant-numeric:lining-nums}
+:is(.magic-school,.training-building) .plans{grid-area:1/2;align-self:center;justify-self:center;z-index:3;width:1240px;padding:48px 57px 32px;gap:14px;font-variant-numeric:lining-nums}
 :is(.magic-school,.training-building) .plans header{text-align:center}
 :is(.magic-school,.training-building) .plans #plans-title{font:700 44px/1.22 "Cinzel",Georgia,serif;color:var(--bordeaux);margin:0}
 :is(.magic-school,.training-building) .plans-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 44px;position:relative}
 :is(.magic-school,.training-building) .plans-grid:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#84502b80 18% 82%,transparent)}
-:is(.magic-school,.training-building) .plan{display:grid;grid-template-columns:70px 1fr 132px;gap:10px;align-items:center;min-height:96px;padding:3px 4px;position:relative}
+:is(.magic-school,.training-building) .plan{display:grid;grid-template-columns:128px 1fr 132px;gap:14px;align-items:center;min-height:96px;padding:3px 4px;position:relative}
 :is(.magic-school,.training-building) .plan:nth-child(n+3):before{content:"";position:absolute;inset:-2px 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
 :is(.magic-school,.training-building) .plan strong{display:block;font:700 25px/1.12 var(--police-texte);color:var(--encre);white-space:nowrap}
-:is(.magic-school,.training-building) .school-mark{width:67px;height:68px;object-fit:contain;filter:drop-shadow(1px 3px 2px #51290e69)}
-:is(.magic-school,.training-building) .plan:has(button:enabled:hover) .school-mark{filter:drop-shadow(0 0 7px #ffcf52)}
+/* La vignette 16:9 : la salle à son dernier niveau (« l'effet Big Mac »), ou la case d'attente. */
+:is(.magic-school,.training-building) .plan-vignette{display:block;box-sizing:border-box;width:128px;height:72px;object-fit:cover;border-radius:3px}
+:is(.magic-school,.training-building) img.plan-vignette{border:1px solid #6b40208c;box-shadow:0 2px 4px #51290e69}
+:is(.magic-school,.training-building) .plan:has(button:enabled:hover) img.plan-vignette{box-shadow:0 0 8px #ffcf52}
+:is(.magic-school,.training-building) .plan small{display:block;margin-top:2px;font:italic 19px/1.1 var(--police-texte);color:var(--encre-2)}
 :is(.magic-school,.training-building) .plan .price{display:flex;align-items:center;gap:13px;margin-top:8px;font-size:19px}
 :is(.magic-school,.training-building) .plan :is(.dorm-cost,.dorm-days){font-size:20px;gap:4px}
 :is(.magic-school,.training-building) .plan .dorm-cost img{width:27px;height:26px}

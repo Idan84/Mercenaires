@@ -20,6 +20,3 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.training
 .batiment-sheet .batiment-phrase{margin:0;font:italic 19px/1.25 var(--police-texte);color:var(--encre-2);text-align:center}
 .batiment-sheet .build-slaves{font-size:16px;justify-self:center}
 .batiment-menu{display:grid;gap:var(--parchemin-ecart)}
-/* Les salles du Ludus n'ont pas d'image : leur nom, ce qu'elles entraînent, puis le prix. */
-.training-building .plan{grid-template-columns:1fr 132px;padding-left:18px}
-.training-building .plan small{display:block;margin-top:2px;font:italic 19px/1.1 var(--police-texte);color:var(--encre-2)}

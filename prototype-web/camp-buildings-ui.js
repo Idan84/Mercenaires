@@ -81,31 +81,41 @@ function campUpgradeRow(c,code,{title,icon,locked,note=""}){
     sub:work?`Niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}`:""});
   // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée.
   const cost=campCost(next),lack=campLack(c,cost);
-  const sub=next.locked?locked(next):note||`Niveau ${fmt(next.level)}`;
+  // Une salle à la fois : celle du même bâtiment déjà en chantier le dit (campaign.js, roomInWork).
+  const sub=next.locked?locked(next):next.busy?`${next.busy.name} en chantier`:note||`Niveau ${fmt(next.level)}`;
   return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub,
-    gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:lack.any||next.locked})}</div>`;
+    gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:lack.any||next.locked||Boolean(next.busy)})}</div>`;
+}
+// La carte qui ouvre la fenêtre Construction des salles (l'École de magie, les bâtiments d'entraînement) : son titre et
+// sa ligne ; une salle en chantier les remplace, puisqu'on n'en bâtit qu'une à la fois.
+function campPlansLabel(c,parent){
+  const work=campaignRules().roomInWork?.(c,parent);
+  return work?{title:"Chantier en cours",sub:work.name}:{title:"Construire une salle",sub:"Plans et chantiers"};
 }
 // La fenêtre « Construction des salles » d'un bâtiment à salles (l'École de magie, les bâtiments d'entraînement), à droite
-// de son parchemin : chaque salle à construire, son prix ou la fin de son chantier ; les esclaves en pied. close :
-// l'attribut qui la ferme ; mark(row) : l'image de la salle (le sceau de son école), rien sinon ; sub(row) : la ligne
-// sous son nom (ce qu'elle entraîne).
-function campPlansWindow(c,codes,{close,mark=()=>"",sub=()=>""}){
-  const rules=campaignRules();
+// de son parchemin : chaque salle à construire, sa vignette, son prix ou la fin de son chantier ; les esclaves en pied.
+// La vignette : la salle à son dernier niveau, même pour bâtir le premier (Idan, 2026-12-26 : « c'est l'effet Big Mac ») ;
+// sans image encore, la case d'attente. Une salle à la fois : pendant un chantier, les autres attendent. close :
+// l'attribut qui la ferme ; vignette(row) : l'adresse de l'image ; sub(row) : la ligne sous son nom (ce qu'elle entraîne).
+function campPlansWindow(c,codes,{close,parent,vignette=()=>"",sub=()=>""}){
+  const rules=campaignRules(),busy=parent?rules.roomInWork?.(c,parent):null;
   const lines=codes.map(code=>{
-    const row=rules.campBuildingRow(code),work=rules.buildingWork(c,code),line=sub(row);
-    const head=mark(row)+'<div><strong>'+esc(row.nom)+'</strong>'+(line?'<small>'+esc(line)+'</small>':'');
+    const row=rules.campBuildingRow(code),work=rules.buildingWork(c,code),line=sub(row),src=vignette(row);
+    const art=src?`<img class="plan-vignette" src="${esc(src)}" alt="" loading="lazy">`:imageWaiting("plan-vignette");
+    const head=art+'<div><strong>'+esc(row.nom)+'</strong>'+(line?'<small>'+esc(line)+'</small>':'');
     if(work)return '<article class="plan working">'+head+'<div class="price">'+DORMITORY_HOURGLASS+' Fin des travaux au jour '+work.endDay+'</div></div><em>En chantier</em></article>';
-    const cost=campCost(rules.nextBuildingLevel(c,code)),lack=campLack(c,cost);
+    const next=rules.nextBuildingLevel(c,code),cost=campCost(next),lack=campLack(c,cost);
     const chip=(key,name,label)=>{
       return '<span class="dorm-cost'+(lack[key]?' is-short':'')+'"><img src="assets/hud/picto-'+name+'.webp" alt="'+label+'">'+fmt(cost[key])+'</span>';
     };
     return '<article class="plan">'+head+'<div class="price">'+chip("gold","or","Or")+chip("wood","bois","Bois")+chip("stone","pierre","Pierre")+
-      '<span class="dorm-days">'+DORMITORY_HOURGLASS+cost.days+' j</span></div></div><button type="button" class="cap-btn" data-camp-build="'+code+'" aria-label="Construire · '+esc(row.nom)+'"'+(lack.any||cost.locked?' disabled':'')+'>Construire</button></article>';
+      '<span class="dorm-days">'+DORMITORY_HOURGLASS+cost.days+' j</span></div></div><button type="button" class="cap-btn" data-camp-build="'+code+'" aria-label="Construire · '+esc(row.nom)+'"'+(lack.any||cost.locked||next.busy?' disabled':'')+'>Construire</button></article>';
   });
+  const foot=busy?'<em>'+esc(busy.name)+' en chantier · fin des travaux au jour '+busy.construction.endDay+'</em>'
+    :slavesToggle()+'<em>Coût en or +50 % · Durée divisée par deux</em>';
   return '<div class="plans-veil" '+close+' aria-hidden="true"></div><section class="dorm-sheet plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">'+
     '<button class="plain-close" type="button" '+close+' aria-label="Fermer">×</button><header><h2 id="plans-title">Construction des salles</h2></header>'+
-    '<div class="plans-grid">'+lines.join("")+'</div><footer>'+ (codes.some(code=>!rules.buildingWork(c,code))?slavesToggle()+'<em>Coût en or +50 % · Durée divisée par deux</em>':'Tous les chantiers sont en cours.')+
-    '</footer></section>';
+    '<div class="plans-grid">'+lines.join("")+'</div><footer>'+foot+'</footer></section>';
 }
 // Le chantier en cours, ou le bouton du prochain niveau avec son prix (grisé s'il manque de l'or ou, pour une salle de
 // l'École de magie, si l'École n'a pas encore ce niveau).
@@ -120,7 +130,8 @@ function campBuildingAction(c,code,level,buttonClass="primary",icons=false){
     const parent=esc(next.requires.name);
     why=icons?`<small>${parent} de niveau ${fmt(next.level)} requise</small>`:` · ${parent} niveau ${fmt(next.level)} requise`;
   }
-  return `<div class="building-action"><button type="button" class="${buttonClass}" data-camp-build="${esc(code)}"${lack.any||next.locked?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
+  else if(next.busy) why=icons?`<small>${esc(next.busy.name)} en chantier</small>`:` · ${esc(next.busy.name)} en chantier`;
+  return `<div class="building-action"><button type="button" class="${buttonClass}" data-camp-build="${esc(code)}"${lack.any||next.locked||next.busy?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
       <span class="building-cost">${price}${why}</span></div>`;
 }
 // Entraînement libre (Idan, 2026-11-02) : les élèves du jour dans une salle (entrées de camp.schoolDay).
@@ -606,6 +617,9 @@ function renderBuildingPage(){
 // grisent. Les icônes : découpées dans la maquette d'Idan en attendant les siennes (assets/dormitory/icones/).
 const DORMITORY_ICON_DIR="assets/dormitory/icones/";
 const DORMITORY_HOURGLASS='<svg class="dorm-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 2.8h13M5.5 21.2h13" stroke-width="2.2"/><path d="M7.4 2.8c0 4.6 3.6 6.1 3.6 9.2s-3.6 4.6-3.6 9.2M16.6 2.8c0 4.6-3.6 6.1-3.6 9.2s3.6 4.6 3.6 9.2"/><path d="M8.6 20.4c.6-2.4 2-3.4 3.4-4.4 1.4 1 2.8 2 3.4 4.4z" fill="currentColor" stroke="none"/></svg>';
+// L'image ou le picto attendu (Idan, 2026-12-26 : « si on attend des images ou des pictos, on met un placeholder.
+// Toujours. Ça nous rappelle qu'on doit le faire ») : une case hachurée à la place de l'image (styles.css).
+function imageWaiting(cls=""){ return `<span class="image-attente${cls?" "+cls:""}" aria-hidden="true"></span>`; }
 // Une icône du dortoir, ou une autre image du jeu par son chemin sous assets/ (« hud/pictos-bas/construction »).
 function dormitoryIcon(name){
   const src=name.includes("/")?`assets/${name}.webp`:`${DORMITORY_ICON_DIR}${name}.webp`;
@@ -624,9 +638,9 @@ function campCostIcons({gold,wood,stone,days},short){
 function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
   const cost=campCostIcons({gold,wood,stone,days},short);
   // La carte claire, la même partout : la carte de menu (un chevron) ou la carte d'action (un prix). Sans image (icon null),
-  // la place de l'image et son filet restent, vides en attendant l'image : rien plutôt qu'une image qui ne va pas.
+  // la case d'attente à sa place, en attendant l'image (imageWaiting).
   return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}" ${attr}${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}"`:""}>
-        <span class="dorm-row-icon">${icon?dormitoryIcon(icon):""}</span>
+        <span class="dorm-row-icon">${icon?dormitoryIcon(icon):imageWaiting()}</span>
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" data-bulle="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;

@@ -111,8 +111,7 @@ const magicSchoolUi=(()=>{
     const post=renderDirectorCard({holder:director,title:postNoun("director","Directeur de l’École"),offer:'data-school="director"'});
     return `<nav class="magic-menu" aria-label="Gestion de l’école">
       ${post}
-      ${vacant.length?link("build",vacant.some(code=>!rules.buildingWork(c,code))?"Construire une salle":"Chantiers en cours",
-        "Plans et chantiers","dormitory/icones/quartier"):""}
+      ${vacant.length?link("build",campPlansLabel(c,school).title,campPlansLabel(c,school).sub,"dormitory/icones/quartier"):""}
       ${link("books","Bibliothèque",manualCount?fmt(manualCount)+(manualCount===1?" manuel de sorts":" manuels de sorts"):"Aucun manuel","hud/pictos-bas/journal")}
       ${generalist?generalist.button:""}
     </nav>`;
@@ -184,9 +183,10 @@ const magicSchoolUi=(()=>{
     const icon=row.ecole?"ecole-"+row.ecole.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase():"batons";
     return `<img class="${cls}" alt="" src="assets/pictos/${icon}.webp">`;
   }
-  // La fenêtre « Construction des salles » (camp-buildings-ui.js), chaque salle avec le sceau de son école.
+  // La fenêtre « Construction des salles » (camp-buildings-ui.js), chaque salle en vignette à son dernier niveau.
   function projects(c){
-    return campPlansWindow(c,vacancies(c,campaignRules()),{close:'data-school=""',mark:row=>schoolIcon(row,"school-mark")});
+    return campPlansWindow(c,vacancies(c,campaignRules()),{close:'data-school=""',parent:school,
+      vignette:row=>interiorUrl(row.code,Number(row.niveaux)||10)});
   }
   function offer(c,rules,code,n){
     const next=rules.nextBuildingLevel(c,code);

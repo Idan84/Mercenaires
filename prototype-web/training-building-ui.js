@@ -8,7 +8,8 @@
 //   qu'il en reste à bâtir, son amélioration. Pas ses salles : on y va par le menu du lieu, comme à l'École et aux Bains
 //   (« On marque pas les salles sur ce parchemin »).
 // - « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École (camp-buildings-ui.js,
-//   campPlansWindow), à droite du parchemin (« On doit avoir un menu de construction sur le ludus »).
+//   campPlansWindow), à droite du parchemin (« On doit avoir un menu de construction sur le ludus ») ; ses salles n'ont
+//   pas encore d'image : la case d'attente. Une salle à la fois (campaign.js, roomInWork).
 // - Une salle s'ouvre dans le même parchemin, comme une salle de l'École : son titre, son sous-titre de niveau, sa
 //   phrase, « À l'entraînement », son amélioration.
 // - Le second bouton de la barre du bas (screen-ui.js, hudPlaceOf) mène au bâtiment et à ses salles construites ; Échap
@@ -32,12 +33,12 @@ const trainingBuildingUi=(()=>{
     return renderDirectorCard({holder,title:postNoun(post,"Maître"),offer:`data-post-picker="${esc(post)}"`});
   }
   const vacancies=(c,code)=>rooms(code).filter(key=>!rules().buildingLevel(c,key));
-  // La carte de l'École, à la même place : sous le maître, avant « À l'entraînement ».
+  // La carte de l'École, à la même place : sous le maître, avant « À l'entraînement » ; une salle en chantier la remplace
+  // (camp-buildings-ui.js, campPlansLabel).
   function buildCard(c,code){
-    const list=vacancies(c,code);
-    if(!list.length) return "";
-    const title=list.some(key=>!rules().buildingWork(c,key))?"Construire une salle":"Chantiers en cours";
-    return dormitoryRow({attr:`data-training-plans aria-pressed="${plans}"`,icon:"dormitory/icones/quartier",title,sub:"Plans et chantiers",chevron:true});
+    if(!vacancies(c,code).length) return "";
+    const {title,sub}=campPlansLabel(c,code);
+    return dormitoryRow({attr:`data-training-plans aria-pressed="${plans}"`,icon:"dormitory/icones/quartier",title,sub,chevron:true});
   }
   function roomState(c,code){
     const r=rules(),n=r.buildingLevel(c,code);
@@ -56,7 +57,7 @@ const trainingBuildingUi=(()=>{
       ${masterCard(code)}
       <nav class="batiment-menu" aria-label="${esc(row.nom)}">${buildCard(c,code)}${presence.button}</nav>
       ${campUpgradeRow(c,code,{title:"Améliorer "+(DANS_LA_PHRASE[code]||"le bâtiment"),icon:null,locked:()=>""})}
-    </aside>${presence.sheet}${plans&&vacancies(c,code).length?campPlansWindow(c,vacancies(c,code),{close:"data-training-plans-close",sub:row=>row.entraine}):""}`;
+    </aside>${presence.sheet}${plans&&vacancies(c,code).length?campPlansWindow(c,vacancies(c,code),{close:"data-training-plans-close",parent:code,sub:row=>row.entraine}):""}`;
   }
   function roomSheet(c,code){
     const r=rules(),row=r.campBuildingRow(code),n=r.buildingLevel(c,code),presence=n?presenceTraining(c,code):null;

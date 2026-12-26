@@ -168,7 +168,8 @@ assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart.replace(
 // Les boissons, grisées (Idan, 2026-12-26 : « pour plus tard »), puis Améliorer.
 assert.match(levelPart,/^ aria-label="Amélioration de la Cantine"><button type="button" class="dorm-row" data-canteen-drinks disabled>\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--chope" src="assets\/journal\/chope\.webp"[^>]*><\/span>\s*<span class="dorm-row-text"><b>Les boissons<\/b><small>À venir<\/small><\/span>[\s\S]*?<\/button><div class="build-offer">/);
 assert.match(menuPart,/<span class="stn-niveau">Niveau 2<\/span>/,"le niveau dans le sous-titre, en haut");
-assert.match(levelPart,/class="dorm-row dorm-row--action" data-camp-build="canteen">\s*<span class="dorm-row-icon"><\/span>/);
+assert.match(levelPart,/class="dorm-row dorm-row--action" data-camp-build="canteen">\s*<span class="dorm-row-icon"><span class="image-attente" aria-hidden="true"><\/span><\/span>/,
+  "la case d'attente, en attendant l'image");
 assert.match(levelPart,/<b>Améliorer la cantine<\/b><small>Bien manger est une vraie expérience<\/small>/);
 assert.match(levelPart,/770<span class="sr-only"> PO<\/span>/);
 assert.ok(!screen.includes("data-canteen-change"),"un seul plat, rien d'autre au menu : pas de bouton");

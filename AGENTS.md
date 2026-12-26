@@ -41,6 +41,10 @@ Avant toute modification de logique métier :
   réutiliser… il faut que t'y penses quand on fait un autre écran et qu'on en a besoin ») : quand un parchemin doit
   défiler, comme la conversation de la boîte de dialogue, on reprend la barre de défilement du parchemin (charte,
   composants réutilisables ; `scripts/build-parchment-scrollbar.py`).
+- Interface joueur (Idan, 2026-12-26 : « si on attend des images ou des pictos, on met un placeholder. Toujours. Ça
+  nous rappelle qu'on doit le faire ») : une image ou un picto attendu a toujours sa case d'attente, hachurée
+  (`imageWaiting()` dans `prototype-web/camp-buildings-ui.js`, `.image-attente` dans `styles.css`), jamais une case
+  vide.
 - Design et interface (Idan, 2026-11-15 : « quand on code ou on design, tu aies le réflexe d'aller regarder et proposer des
   choses sur les bibliothèques CC BY 3.0 ! … il faut que tu passes du temps à chercher ») : avant de dessiner ou de coder
   un picto, un ornement, une icône ou un élément d'interface, chercher d'abord dans les bibliothèques libres —

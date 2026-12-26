@@ -318,8 +318,10 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
   Illusion, Invocation, Transmutation, Télékinésie), **10 niveaux** chacune, **au plus au niveau de l'École** (un niveau
   en chantier ne compte pas) ;
 - **barème des bâtiments du camp** : le prix des chantiers (§1, Idan, 2026-12-24 ; avant : 500 × n² PO et 4 × n
-  jours pour tous) ; **un chantier par bâtiment et par salle**, en
-  parallèle entre eux et avec le dortoir ; or payé au lancement, niveau atteint le matin du dernier jour ;
+  jours pour tous) ; **une seule salle en chantier à la fois par bâtiment** (Idan, 2026-12-26 : « Que ce soit pour la
+  magie ou le ludus, on ne peut construire qu'une salle à la fois, comme le dortoir »), construction ou amélioration,
+  les autres attendent ; le bâtiment lui-même monte en parallèle de sa salle, et les bâtiments en parallèle entre eux
+  et avec le dortoir ; or payé au lancement, niveau atteint le matin du dernier jour ;
 - **places** : **1 + ⌊niveau ÷ 2⌋**, pour l'École elle-même (la salle généraliste : Puissance magique ; la Réserve de
   mana se travaille au Sauna) comme pour chaque salle ; **66 places** quand tout est au niveau 10, Salle du Bâton
   comprise ;
@@ -392,14 +394,17 @@ bâtiment et par jour**.
 
 **Le gabarit des bâtiments d'entraînement** (Idan, 2026-12-26 : « Gabarit sur le Ludus »), sur un fond noir uni en
 attendant leurs décors : à gauche, le parchemin du bâtiment, avec son titre, le sous-titre de niveau, la carte de son
-maître (vacant : « Proposer le poste »), « Construire une salle » (« Chantiers en cours » quand tout ce qui reste est en
-chantier), « À l'entraînement » pour la salle principale (les mercenaires présents, §9) et l'amélioration. Ses salles
-n'y sont pas, comme à l'École et aux Bains : le second bouton de la barre du bas mène au bâtiment et à ses salles
-construites. « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École, à droite du parchemin :
-chaque salle à bâtir, ce qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied. Une salle s'ouvre
-dans le même parchemin : son titre, son niveau, sa phrase, « À l'entraînement » et son amélioration (« Ludus : niveau 4
-requis » au-delà du bâtiment). Échap ferme la fenêtre, puis ramène d'une salle au bâtiment ; plus de « Retour au camp ».
-Le Ludus d'abord ; les autres bâtiments suivront une fois le gabarit validé.
+maître (vacant : « Proposer le poste »), « Construire une salle » (« Chantier en cours » et le nom de la salle pendant
+un chantier), « À l'entraînement » pour la salle principale (les mercenaires présents, §9) et l'amélioration. Ses
+salles n'y sont pas, comme à l'École et aux Bains : le second bouton de la barre du bas mène au bâtiment et à ses
+salles construites. « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École, à droite du
+parchemin : chaque salle à bâtir en vignette 16:9 à son dernier niveau, même pour le premier (Idan : « c'est l'effet
+Big Mac »), ce qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied ; pendant un chantier, les
+autres salles attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son titre, son niveau, sa phrase,
+« À l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre,
+puis ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente,
+hachurée (les vignettes du Ludus, l'image des lignes d'amélioration). Le Ludus d'abord ; les autres bâtiments
+suivront une fois le gabarit validé.
 
 **Ludus** — maître : **le Doctore**.
 

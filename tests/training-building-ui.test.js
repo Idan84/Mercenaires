@@ -15,9 +15,16 @@ const rules={
   buildingLevel:(c,key)=>levels[key]||0,buildingWork:(c,key)=>work[key],campBuildingEffects:()=>({}),
   buildingPlaces:(c,key)=>levels[key]?1+Math.floor(levels[key]/2):0,
   trainingRooms:()=>Object.keys(levels).filter(k=>levels[k]).map(code=>({code,building:"ludus",label:code})),captainTraining:()=>null,
+  // Une salle à la fois (campaign.js) : la salle du Ludus en chantier, et busy pour les autres.
+  roomInWork(c,parent,except=null){
+    const code=rows.filter(r=>r.requiert===parent).map(r=>r.code).find(key=>key!==except&&work[key]);
+    return code?{code,name:rows.find(r=>r.code===code).nom,construction:work[code]}:null;
+  },
   nextBuildingLevel(c,key){
     const level=(levels[key]||0)+1;
-    return level>10?null:{level,gold:100,days:2,locked:key!=="ludus"&&level>levels.ludus,requires:{name:"Ludus"}};
+    if(level>10) return null;
+    const busy=key!=="ludus"?rules.roomInWork(c,"ludus",key):null;
+    return {level,gold:100,days:2,locked:key!=="ludus"&&level>levels.ludus,requires:{name:"Ludus"},...(busy?{busy:{code:busy.code,name:busy.name}}:{})};
   }
 };
 const game={campaign:{day:1,company:{gold:500,wood:500,stone:500,roster:[],stock:[]}},
@@ -50,9 +57,8 @@ const css=fs.readFileSync(path.join(web,"training-building.css"),"utf8");
 assert.match(css,/\.building-scene:has\(>\.training-building\) \.camp-scene-nav\{display:none\}/);
 assert.match(css,/:has\(#building-view\.training-building\)::before\{background:#000;opacity:1\}/,"le fond noir uni");
 
-// La fenêtre Construction des salles, celle de l'École : les quatre salles à bâtir, ce qu'elles entraînent, leur prix ;
-// un chantier en cours ; la croix, le voile et Échap la ferment.
-work.ludus_speed={level:1,endDay:4};
+// La fenêtre Construction des salles, celle de l'École : les salles à bâtir, en vignette (sans image encore : la case
+// d'attente), ce qu'elles entraînent, leur prix ; la croix, le voile et Échap la ferment.
 click("[data-training-plans]");
 html=box.innerHTML;
 assert.match(html,/data-training-plans aria-pressed="true"/);
@@ -60,9 +66,9 @@ assert.match(html,/<div class="plans-veil" data-training-plans-close aria-hidden
 assert.match(html,/<h2 id="plans-title">Construction des salles<\/h2>/);
 assert.deepEqual([...html.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
   ["La Longue Piste","La Course au Cochon","La Quintaine","Le Réfectoire du Doctore"],"les salles à bâtir, pas La Meule");
-assert.match(html,/<article class="plan"><div><strong>La Quintaine<\/strong><small>Esquive<\/small><div class="price">/,"sans image");
+assert.match(html,/<article class="plan"><span class="image-attente plan-vignette" aria-hidden="true"><\/span><div><strong>La Quintaine<\/strong><small>Esquive<\/small><div class="price">/,
+  "la case d'attente en attendant l'image");
 assert.match(html,/data-camp-build="ludus_dodge" aria-label="Construire · La Quintaine">Construire<\/button>/);
-assert.match(html,/<article class="plan working"><div><strong>La Course au Cochon<\/strong><small>Vitesse<\/small>[\s\S]*?Fin des travaux au jour 4[\s\S]*?<em>En chantier<\/em>/);
 assert.match(html,/class="build-slaves[\s\S]*?Coût en or \+50 % · Durée divisée par deux/,"les esclaves en pied");
 click("[data-training-plans-close]");
 assert.doesNotMatch(box.innerHTML,/plans-grid/,"la croix ou le voile");
@@ -70,11 +76,26 @@ click("[data-training-plans]");
 assert.equal(run("trainingBuildingUi.back()"),true,"Échap");
 assert.doesNotMatch(box.innerHTML,/plans-grid/);
 assert.equal(run("trainingBuildingUi.back()"),false);
-// Tout est bâti ou en chantier : « Chantiers en cours » ; tout est bâti : plus de carte.
-for(const key of ["ludus_endurance","ludus_dodge","ludus_constitution"]) work[key]={level:1,endDay:5};
+// Une salle à la fois (Idan, 2026-12-26) : La Course au Cochon en chantier, les autres attendent ; la carte le dit.
+work.ludus_speed={level:1,endDay:4};
 run("renderBuildingPage()");
-assert.match(box.innerHTML,/<b>Chantiers en cours<\/b><small>Plans et chantiers<\/small>/);
-for(const key of ["ludus_endurance","ludus_speed","ludus_dodge","ludus_constitution"]){ delete work[key];levels[key]=1; }
+assert.match(box.innerHTML,/<b>Chantier en cours<\/b><small>La Course au Cochon<\/small>/);
+click("[data-training-plans]");
+html=box.innerHTML;
+assert.match(html,/<article class="plan working"><span class="image-attente plan-vignette" aria-hidden="true"><\/span><div><strong>La Course au Cochon<\/strong><small>Vitesse<\/small>[\s\S]*?Fin des travaux au jour 4[\s\S]*?<em>En chantier<\/em>/);
+assert.match(html,/data-camp-build="ludus_dodge" aria-label="Construire · La Quintaine" disabled>Construire<\/button>/,"elle attend");
+assert.match(html,/<footer><em>La Course au Cochon en chantier · fin des travaux au jour 4<\/em><\/footer>/);
+assert.doesNotMatch(html.slice(html.indexOf('<section class="dorm-sheet plans"')),/build-slaves/,"rien à lancer : pas d'esclaves");
+click("[data-training-plans-close]");
+// Une salle bâtie qui monte bloque aussi les autres.
+delete work.ludus_speed;work.ludus_force={level:3,endDay:6};
+click("[data-training-plans]");
+assert.match(box.innerHTML,/data-camp-build="ludus_dodge" aria-label="Construire · La Quintaine" disabled>/);
+assert.match(box.innerHTML,/<footer><em>La Meule en chantier · fin des travaux au jour 6<\/em><\/footer>/);
+click("[data-training-plans-close]");
+delete work.ludus_force;
+// Tout est bâti : plus de carte.
+for(const key of ["ludus_endurance","ludus_speed","ludus_dodge","ludus_constitution"]) levels[key]=1;
 run("renderBuildingPage()");
 assert.doesNotMatch(box.innerHTML,/data-training-plans/);
 for(const key of ["ludus_endurance","ludus_speed","ludus_dodge","ludus_constitution"]) delete levels[key];
@@ -87,6 +108,12 @@ assert.match(html,/<span class="stn-niveau">Niveau 2<\/span>/);
 assert.match(html,/<p class="batiment-phrase">« On pousse la meule à la place de l'âne\. L'âne, lui, se repose\. »<\/p>/);
 assert.match(html,/data-presence-open="ludus_force"/);
 assert.match(html,/<b>Améliorer la salle<\/b><small>Niveau 3<\/small>/);
+work.ludus_speed={level:1,endDay:4};
+room("ludus_force");
+assert.match(box.innerHTML,/data-camp-build="ludus_force" disabled[^>]*>[\s\S]*?<b>Améliorer la salle<\/b><small>La Course au Cochon en chantier<\/small>/,
+  "une salle à la fois");
+delete work.ludus_speed;
+room("ludus_force");
 // Échap ramène au bâtiment, puis ne fait plus rien ici.
 assert.equal(run("trainingBuildingUi.back()"),true);
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);

@@ -285,9 +285,11 @@ click("books");
 assert.match(box.innerHTML,/data-study-stop="abc"/);
 levels.magic_room_staff=0;
 click("build");
-assert.match(box.innerHTML,/pictos\/batons.webp/);
+// Construction des salles : chaque salle en vignette à son dernier niveau (Idan, 2026-12-26 : « l'effet Big Mac »).
+assert.match(box.innerHTML,/<article class="plan"><img class="plan-vignette" src="assets\/magic-school\/interiors\/Baton-10\.webp" alt="" loading="lazy"><div><strong>Salle du Bâton<\/strong>/);
+assert.doesNotMatch(box.innerHTML,/school-mark|pictos\/ecole-/,"plus les pictos des écoles");
 assert.match(box.innerHTML,/aria-label="Fermer">×/);
-assert.ok(fs.existsSync(path.join(web,"assets/pictos/batons.webp")));
+assert.ok(fs.existsSync(path.join(web,"assets/magic-school/interiors/Baton-10.webp")));
 const roomsBefore=rules.trainingRooms;
 rules.trainingRooms=c=>[...roomsBefore(c),{code:school,building:school,label:"Salle généraliste"}];
 const chosenBefore=rules.captainTraining;

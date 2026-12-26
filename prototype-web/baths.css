@@ -65,18 +65,3 @@
   height:auto;max-height:min(804px,100%);
   grid-template-rows:auto minmax(0,1fr) auto auto;gap:14px;
 }
-/* « Aujourd’hui » des salles (Idan, 2026-12-25 : la version de la Salle de la Vie). */
-.bath-students>p {font-size:18px}
-.bath-student {background:none;border:0;color:inherit;padding:0}
-.bath-students {min-height:0;overflow:auto;text-align:center;align-self:stretch}
-.bath-students>b {display:block;margin:10px auto;font-size:23px;color:var(--bordeaux)}
-.bath-students>p {margin:0}
-.bath-student {
-  width:100%; display:flex;align-items:center;text-align:left;gap:20px;
-  padding:7px 18px;border-top:1px solid #83592799;font:24px/1.1 var(--police-texte);
-}
-.bath-student:hover {background:#9e531923}
-.bath-student span {min-width:0}
-.bath-student strong,.bath-student em {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bath-student em {font-size:21px;color:var(--bordeaux)}
-.baths .bath-student .avatar-frame {width:62px;height:62px;flex:0 0 62px}

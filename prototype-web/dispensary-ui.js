@@ -27,25 +27,26 @@ const dispensaryUi=(()=>{
     return campUpgradeRow(c,code,{title,icon:"upgrade-"+code,locked:next=>`Bains de niveau ${fmt(next.level)} requis`});
   }
 
+  // Les mercenaires présents (camp-buildings-ui.js) : le bouton, puis le parchemin des blessés à droite.
+  function presenceCards(c,kind){
+    return patients(c,kind).map(m=>presenceCard(m,{detail:campDays(m.recovery.daysLeft)}));
+  }
   function home(c,rules,level,n){
-    const list=n?dormitoryRow({attr:'data-disp="patients"',icon:"mercenaires",title:"Voir les blessés",
-      sub:fmt(n)+" en convalescence",chevron:true}):
-      '<p class="disp-empty">Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n’est rentré.</p>';
+    const sheet=presenceSheet("dispensary",{title:"Les mercenaires blessés",
+      text:"Un meilleur médecin et un meilleur dispensaire réduisent le temps de convalescence.",cards:presenceCards(c,"wounded"),
+      empty:"Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n’est rentré."});
     return `<div class="dorm-sheet parchemin disp-home">
       <header><p class="titre-carte">Dispensaire</p>
         ${levelSubtitle(campLevelTitle("dispensary",level),level)}</header>
-      ${doctor(c,rules)}${list}${upgrade(c,rules)}
-    </div>`;
+      ${doctor(c,rules)}${presenceButton("dispensary","Voir les blessés",n?fmt(n)+" en convalescence":"Aucun blessé")}${upgrade(c,rules)}
+    </div>${sheet}`;
   }
 
-  function entry(c,m,appoint,tags){
-    const self=m.id===c.company.captainId;
-    const locked=appoint&&Number(m.contract?.joinDay)>c.day;
-    const detail=appoint?"Médecine "+fmt(medicSkill(m)):campDays(m.recovery.daysLeft);
+  // Le choix du médecin : la grande grille (les blessés et les fatigués passent par les mercenaires présents).
+  function entry(c,m,tags){
+    const locked=Number(m.contract?.joinDay)>c.day;
     const role=characterTitle(m,tags.get(m)||[])?.name||"";
-    const action=appoint?"data-medic-offer":"data-disp-patient";
-    const label=locked?"Arrivée demain":appoint?"Nommer":self?"Voir la fiche de":"Discuter avec";
-    return registerEntry(m,action,label,role,detail,locked,!appoint&&!self);
+    return registerEntry(m,"data-medic-offer",locked?"Arrivée demain":"Nommer",role,"Médecine "+fmt(medicSkill(m)),locked);
   }
 
   // Même grille pour les soins, les bains et les sélections de l’école.
@@ -58,14 +59,11 @@ const dispensaryUi=(()=>{
     </button>`;
   }
 
-  function register(c,list,appoint){
+  function register(c,list){
     const {entries,count,current}=pageOf(list,page);
     page=current;
     const tags=mercenaryTagLists(entries);
-    const title=appoint?"Nommer un médecin":view==="rest"?"Les fatigués":"Les blessés";
-    const caption=appoint?"Par compétence de Médecine décroissante":
-      fmt(list.length)+" mercenaire"+(list.length>1?"s":"")+(view==="rest"?" au repos":" en convalescence");
-    return registerHtml(title,caption,entries.map(m=>entry(c,m,appoint,tags)).join(""),page,count);
+    return registerHtml("Nommer un médecin","Par compétence de Médecine décroissante",entries.map(m=>entry(c,m,tags)).join(""),page,count);
   }
   function registerHtml(title,caption,content,page,count,{
     close='data-disp="close"',prev='data-disp="prev"',next='data-disp="next"'
@@ -80,25 +78,25 @@ const dispensaryUi=(()=>{
 
   function render(box,c,baths=false){
     if(baths){
-      const rules=campaignRules(),list=patients(c,"fatigued");
-      if((view==="sauna"&&!rules.buildingLevel(c,"baths_sauna"))||(view==="rest"&&!list.length)) reset();
-      const grid=view==="rest"?register(c,list,false):"";
-      box.innerHTML=bathsUi.render(c,rules,view,list.length,grid,entering);
+      const rules=campaignRules();
+      if(view!=="sauna"||!rules.buildingLevel(c,"baths_sauna")) reset();
+      box.innerHTML=bathsUi.render(c,rules,view,patients(c,"fatigued").length,entering);
       entering=false;
       return;
     }
     const rules=campaignRules(),level=rules.buildingLevel(c,"dispensary");
     document.body.style.setProperty("--dispensary-bg",`url("assets/dispensary/level-${Math.max(1,level)}.webp")`);
-    if(view==="appoint"&&currentMedic()) reset();
-    const appoint=view==="appoint",list=appoint?medicCandidates(c,rules):patients(c);
-    if(!list.length&&view!=="home"){reset();return render(box,c);}
-    box.innerHTML=view==="home"?home(c,rules,level,list.length):register(c,list,appoint);
+    if(view!=="appoint"||currentMedic()) reset();
+    const candidates=view==="appoint"?medicCandidates(c,rules):[];
+    if(view==="appoint"&&!candidates.length) reset();
+    box.innerHTML=view==="home"?home(c,rules,level,patients(c).length):register(c,candidates);
   }
 
   function back(){
     if(view==="home") return false;
     const previous=view;
     reset();
+    presenceReset();
     renderBuildingPage();
     if(previous==="sauna") updateHudContext();
     $("building-view").querySelector(`[data-disp="${previous}"]`)?.focus({preventScroll:true});
@@ -113,19 +111,13 @@ const dispensaryUi=(()=>{
     (box.querySelector(`[data-disp="${key}"]:not(:disabled)`)||box.querySelector("nav button:not(:disabled)"))?.focus({preventScroll:true});
   }
   function click(event){
-    const button=event.target.closest("[data-disp],[data-disp-patient]");
+    const button=event.target.closest("[data-disp]");
     if(!button) return;
-    const {disp,dispPatient}=button.dataset;
-    if(dispPatient!=null){
-      const c=game.campaign,m=c.company.roster.find(m=>String(m.id)===dispPatient);
-      if(m?.recovery?.kind!==(view==="rest"?"fatigued":"wounded")) return;
-      showCharacter(m);
-      if(m.id!==c.company.captainId&&!campaignRules().expeditionOf(c,m.id)) ficheDiscuter(m);
-      return;
-    }
+    const {disp}=button.dataset;
     if(disp==="close") return back();
     if(disp==="prev"||disp==="next") return turn(disp==="next"?1:-1);
     entering=disp==="sauna";
+    presenceReset();
     view=disp;
     page=0;
     renderBuildingPage();
@@ -141,5 +133,5 @@ const dispensaryUi=(()=>{
       if(box.querySelector(".disp-register nav [data-disp]")) wheel(event);
     },{passive:false});
   }
-  return {reset,render,back,bind,patients,pageOf,upgrade,registerHtml,registerEntry};
+  return {reset,render,back,bind,patients,pageOf,upgrade,registerHtml,registerEntry,presenceCards};
 })();

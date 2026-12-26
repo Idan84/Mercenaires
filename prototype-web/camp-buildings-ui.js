@@ -174,6 +174,73 @@ function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",dis
       ${small?"":`<button type="button" class="cd-parler" ${talk||`data-character-talk="${esc(holder.id)}"`} aria-label="Discuter avec ${esc(holder.name)}"><img src="assets/creation/discussions-or.webp" alt=""></button>`}
     </div>`;
 }
+// La jauge des places (celle du Dortoir) : « 2 / 3 places », les places libres, la barre.
+function placesGauge(used,total,{icon="lit",count=fmt}={}){
+  const free=Math.max(0,total-used),fill=total>0?Math.min(100,Math.round(used/total*1000)/10):0;
+  return `<div class="dorm-places">${dormitoryIcon(icon)}<strong>${count(used)} / ${fmt(total)} places</strong><span>${count(free)} place${free>1?"s":""} libre${free>1?"s":""}</span></div>
+    <div class="dorm-bar" role="meter" aria-label="Places occupées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${used}"><i style="width:${fill}%"></i></div>`;
+}
+// Les mercenaires présents (Idan, 2026-12-26 : « un truc proche de B avec un bouton dont l'intitulé exact varie. Voir les
+// blessés - Voir les mercenaires à l'entraînement […] On reprend le bouton du dispensaire […] On ouvre un parchemin comme
+// le dispensaire, mais moins large (la taille du parchemin d'ouverture des marchands). On garde le titre en rouge […]
+// Pour les endroits avec places limitées, on va reprendre la jauge du dortoir. On réserve deux phrases explicatives sur
+// le lieu […] les cartes mercenaires : portrait / nom / titre / info contextuelle […] Une petite croix en haut à droite
+// pour fermer le parchemin »). Un seul ouvert à la fois ; il se ferme en changeant de lieu, par la croix ou Échap.
+const campPresence={open:null,page:0};
+const PRESENCE_PAGE=9;
+function presenceReset(){ campPresence.open=null;campPresence.page=0; }
+function presenceButton(key,title,sub){
+  return dormitoryRow({attr:`data-presence-open="${esc(key)}" aria-pressed="${campPresence.open===key}"`,icon:"mercenaires",title,sub,chevron:true});
+}
+function presenceCard(m,{detail="",busy=false,tip=""}={}){
+  const tags=typeof mercenaryTagLists==="function"?mercenaryTagLists([m]).get(m)||[]:[];
+  const role=typeof characterTitle==="function"?characterTitle(m,tags)?.name||"":"";
+  return `<button type="button" class="dorm-row presence-card${busy?" is-busy":""}" data-character-id="${esc(m.id)}"${tip?` data-bulle="${esc(tip)}"`:""}>
+      <span class="dorm-row-icon">${renderAvatar(m,{variant:"compact"})}</span>
+      <span class="dorm-row-text"><b>${esc(m.name)}</b><small>${esc(role)}</small><em>${esc(detail)}</em></span>
+    </button>`;
+}
+// Le parchemin ouvert, à droite du parchemin du lieu : le titre, la jauge s'il y a des places, deux lignes sur le lieu,
+// les cartes (neuf par page).
+function presenceSheet(key,{title,places=null,text="",cards=[],empty=""}){
+  if(campPresence.open!==key) return "";
+  const pages=Math.max(1,Math.ceil(cards.length/PRESENCE_PAGE));
+  campPresence.page=Math.max(0,Math.min(campPresence.page,pages-1));
+  const shown=cards.slice(campPresence.page*PRESENCE_PAGE,(campPresence.page+1)*PRESENCE_PAGE);
+  return `<section class="dorm-sheet presence-sheet" aria-label="${esc(title)}">
+      <button type="button" class="sheet-close" data-presence-close aria-label="Fermer">×</button>
+      <h2 class="presence-titre">${esc(title)}</h2>
+      ${places?`<div class="presence-jauge">${placesGauge(places.used,places.total,{icon:"mercenaires"})}</div>`:""}
+      <p class="presence-texte">${esc(text)}</p>
+      ${shown.length?`<div class="presence-cartes">${shown.join("")}</div>`:`<p class="presence-vide">${esc(empty)}</p>`}
+      ${campPages(campPresence.page,pages,'data-presence-step="-1"','data-presence-step="1"')}
+    </section>`;
+}
+// Ce qu'on fait dans une salle d'entraînement, pour les deux lignes du parchemin (provisoire, à faire valider) : la
+// compétence travaillée (camp-buildings.json : « entraine », ou la magie de son école).
+function presenceTrainingText(row){
+  const skill=row?.entraine||(row?.ecole?"Magie "+String(row.nom||"").replace(/^Salle\s+/,""):"");
+  return skill?`L’entraînement permet de progresser en ${skill.charAt(0).toLocaleLowerCase("fr")+skill.slice(1).toLocaleLowerCase("fr")}.`:"";
+}
+// Les élèves d'une salle : l'XP du jour, ce qu'il apprend, ou « En pause » (en mission, au repos).
+function presenceTrainees(c,code){
+  const member=id=>c.company.roster.find(m=>m.id===id);
+  return schoolStudents(c,code).map(e=>({e,m:member(e.id)})).filter(x=>x.m).map(({e,m})=>{
+    const pause=typeof campPause==="function"?campPause(c,m):null;
+    if(pause) return presenceCard(m,{detail:"En pause",busy:true,tip:pause.now});
+    return presenceCard(m,{detail:e.spell?`Apprend ${e.spell}`:e.learn?`Apprend ${e.learn}`:`+${fmt(e.xp)} XP par jour`});
+  });
+}
+// Le module complet d'une salle d'entraînement : le bouton (dans le parchemin du lieu) et le parchemin ouvert.
+function presenceTraining(c,code){
+  const rules=campaignRules(),row=rules.campBuildingRow(code),n=schoolStudents(c,code).length;
+  const total=Number(rules.buildingPlaces?.(c,code))||0;
+  return {
+    button:presenceButton(code,"Voir les mercenaires à l’entraînement",n?`${fmt(n)} à l’entraînement`:"Personne aujourd’hui"),
+    sheet:presenceSheet(code,{title:"À l’entraînement",places:total?{used:n,total}:null,text:presenceTrainingText(row),
+      cards:presenceTrainees(c,code),empty:"Aucun élève dans cette salle."})
+  };
+}
 // Les lieutenants au Dortoir (Idan, 2026-12-26 : « On ajoute sous les quartiers des lieutenants 3 lignes de cases qu'on
 // remplit avec les lieutenants. La carte est grisée quand on ne peut pas en nommer ») : six cases, une par quartier
 // possible ; un lieutenant (sa fiche au clic), un quartier libre (proposer le poste), un quartier à construire (grisé).
@@ -416,6 +483,7 @@ function openBuildingPage(code){
   const row=campaignRules().campBuildingRow(code);
   if(!row) return;
   buildingPageCode=code;
+  presenceReset();
   if(typeof magicSchoolUi!=="undefined") magicSchoolUi.reset();
   if((code==="dispensary"||code==="baths")&&typeof dispensaryUi!=="undefined") dispensaryUi.reset();
   renderBuildingPage();
@@ -522,9 +590,9 @@ function renderDormitory(){
   const quarter=campCost(rules.nextLieutenantQuarter(c)),locked=Boolean(quarter&&quality.niveau<quarter.quality);
   const lackOf=cost=>cost?campLack(c,cost):{any:false};
   const lackExpand=lackOf(expand),lackUpgrade=lackOf(upgrade),lackQuarter=lackOf(quarter);
-  const used=Number(rules.dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0,free=Math.max(0,capacity-used);
+  const used=Number(rules.dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0;
   // Les mercenaires sans le capitaine, comme la liste à côté (« 16 mercenaires »).
-  const fill=capacity>0?Math.min(100,Math.round(used/capacity*1000)/10):0,members=c.company.roster.filter(m=>m.id!==c.company.captainId).length;
+  const members=c.company.roster.filter(m=>m.id!==c.company.captainId).length;
   // Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
   // retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place
   // du nom du prochain niveau.
@@ -552,8 +620,7 @@ function renderDormitory(){
   box.innerHTML=`<div class="dorm-sheet parchemin">
     <p class="titre-carte">Dortoir</p>
     ${levelSubtitle(quality.nom,quality.niveau,"\u00a0")}
-    <div class="dorm-places">${dormitoryIcon("lit")}<strong>${dormitoryPlacesText(used)} / ${fmt(capacity)} places</strong><span>${dormitoryPlacesText(free)} place${free>1?"s":""} libre${free>1?"s":""}</span></div>
-    <div class="dorm-bar" role="meter" aria-label="Places occupées" aria-valuemin="0" aria-valuemax="${capacity}" aria-valuenow="${used}"><i style="width:${fill}%"></i></div>
+    ${placesGauge(used,capacity,{count:dormitoryPlacesText})}
     <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}</p>
     ${dormitoryLieutenants(c)}
     <i class="dorm-rule" aria-hidden="true"></i>
@@ -642,8 +709,13 @@ function initializeCampBuildingsUi(){
   if(typeof magicSchoolUi!=="undefined") magicSchoolUi.bind($("building-view"));
   if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
   document.addEventListener("click",event=>{
-    const train=event.target.closest("[data-captain-train]");
-    if(train) chooseCaptainTraining(train.dataset.captainTrain);
+    const train=event.target.closest("[data-captain-train]"),presence=event.target.closest("[data-presence-open],[data-presence-close],[data-presence-step]");
+    if(presence){
+      if(presence.dataset.presenceStep) campPresence.page+=Number(presence.dataset.presenceStep);
+      else{ const key=presence.dataset.presenceOpen;campPresence.open=key&&campPresence.open!==key?key:null;campPresence.page=0; }
+      renderBuildingPage();
+    }
+    else if(train) chooseCaptainTraining(train.dataset.captainTrain);
     else if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();
     else if(event.target.closest("[data-dorm-quarter]")) buildLieutenantQuarter();

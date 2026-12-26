@@ -35,16 +35,11 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
   width:76px; height:76px; margin:0; border:2px solid #ac803e;
   border-radius:3px; box-shadow:0 0 0 2px #4e2913,0 4px 7px #32170655;
 }
-.disp-home .disp-empty {
-  background:none; border:0; border-radius:0;
-  margin:0; box-shadow:none; color:var(--encre);
-}
 /* La règle commune des parchemins (Idan, 2026-12-25 : « une unité graphique entre toutes les pages ») : le titre, la
    ligne d'état, le texte et la case des esclaves de la Salle de la Vie. */
 #building-view .disp-home {font-size:20px;line-height:1.15}
 #building-view.dispensary .disp-home h2 {margin:6px 0;color:var(--bordeaux);font:700 32px/1.1 var(--police-texte)}
 .disp-home header {align-self:start;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
-.disp-home .disp-empty {display:grid;align-content:center;text-align:center;font-size:18px}
 /* La carte claire est la même partout (styles.css, .dorm-row) ; entre la case des esclaves et la carte, l'écart du Dortoir
    (Idan, 2026-12-25 : « Quelques pixels de plus »). */
 .build-offer {display:grid;align-content:center;gap:11px}

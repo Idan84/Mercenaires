@@ -607,6 +607,13 @@ function initializeScreenUi(){
     if(event.key!=="Escape"||event.repeat) return;
     if(!$("game-pause").classList.contains("hidden")){event.preventDefault();setPauseOpen(false);return;}
     if(document.querySelector("dialog[open]")) return;
+    // Le parchemin des mercenaires présents se ferme d'abord (camp-buildings-ui.js).
+    if(currentScreen()==="camp"&&typeof campPresence!=="undefined"&&campPresence.open){
+      event.preventDefault();
+      presenceReset();
+      renderBuildingPage();
+      return;
+    }
     if(currentScreen()==="camp"&&document.body.dataset.campScene==="merchant"&&typeof merchantHome!=="undefined"&&merchantHome.back()){
       event.preventDefault();
       return;

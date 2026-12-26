@@ -276,7 +276,17 @@ for(const [room,name,spellName] of [
       assert.ok(box.innerHTML.includes('src="'+file+'"'));
       assert.equal(box.innerHTML.match(/magic-school\/interiors\//g).length,1);
       assert.ok(box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
-      assert.match(box.innerHTML,/Aucun élève dans cette salle/);
+      // Les mercenaires présents (Idan, 2026-12-26) : le bouton dans la salle, le parchemin à droite au clic.
+      assert.match(box.innerHTML,new RegExp('data-presence-open="'+room+'"[\\s\\S]*<b>Voir les mercenaires à l’entraînement</b><small>Personne aujourd’hui</small>'));
+      if(n===1){
+        run(`campPresence.open="${room}";renderBuildingPage()`);
+        const opened=box.innerHTML.split('class="dorm-sheet presence-sheet"')[1]||"";
+        assert.match(opened,/Aucun élève dans cette salle/);
+        assert.match(opened,/<strong>0 \/ 1 places<\/strong>/);
+        const skill=room==="magic_room_staff"?"bâtons":"magie "+rules.campBuildingRow(room).nom.replace(/^Salle\s+/,"").toLocaleLowerCase("fr");
+        assert.ok(opened.includes(`L’entraînement permet de progresser en ${skill}.`),room);
+        run("presenceReset();renderBuildingPage()");
+      }
       assert.ok(box.innerHTML.includes('data-captain-train="'+room+'"'));
       assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
       if(n===10) assert.match(box.innerHTML,/Niveau maximal/);

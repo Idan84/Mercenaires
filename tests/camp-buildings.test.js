@@ -262,6 +262,11 @@ assert.equal($("dormitory-build").hidden,false);
     ["magic-school-ui.js",'"dorm-sheet parchemin magic-sheet'],["canteen-ui.js",'"canteen-menu parchemin']])
     assert.ok(web(f).includes(markup),f+" : la classe commune");
   assert.ok(web("index.html").includes('<div class="dormitory-panel qm-menu">\n          <div class="dorm-sheet parchemin">'),"l'Intendance");
+  // Les mercenaires présents : sa feuille, Échap qui le referme d'abord, la jauge du Dortoir partagée.
+  assert.ok(web("index.html").includes('<link rel="stylesheet" href="presence.css" />'));
+  assert.match(web("screen-ui.js"),/typeof campPresence!=="undefined"&&campPresence\.open\)\{\s*event\.preventDefault\(\);\s*presenceReset\(\);\s*renderBuildingPage\(\);/);
+  assert.match(web("presence.css"),/\.dorm-sheet\.presence-sheet\{--presence-h:565px;position:fixed;/);
+  assert.match(web("camp-buildings-ui.js"),/\$\{placesGauge\(used,capacity,\{count:dormitoryPlacesText\}\)\}/);
   for(const f of ["intendance.css","merchant-home.css","dispensary.css","baths.css","magic-school.css"])
     assert.doesNotMatch(web(f),/padding:40px 40px \d+px/,f+" : pas de marge intérieure locale");
 }

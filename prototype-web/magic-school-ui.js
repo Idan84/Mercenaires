@@ -133,7 +133,8 @@ const magicSchoolUi=(()=>{
     const n=rules.buildingLevel(c,code),row=rules.campBuildingRow(code),home=!selected||Boolean(labels[selected]&&selected!=="studies");
     const main=code===school,title=home?"École de magie":main?"Salle généraliste":row.nom;
     const count=Object.keys(doors).filter(key=>rules.buildingLevel(c,codeOf(key))>0).length;
-    const students=!home&&n?campTraineesLine(c,code,n):"";
+    // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite.
+    const presence=!home&&n?presenceTraining(c,code):null;
     const training=!home&&n&&rules.trainingRooms(c).some(room=>room.code===code);
     const interior=n&&interiors.has(code);
     return `<aside class="dorm-sheet parchemin magic-sheet${interior?" magic-room-sheet":""}">
@@ -144,14 +145,14 @@ const magicSchoolUi=(()=>{
           :n?levelSubtitle(campLevelTitle(code,n),n,campBuildingDetail(c,code,n)):`<div class="magic-state">${campBuildingState(c,code,n)}</div>`}
       </header>
       ${home?menu(c,rules):main?"<strong>Puissance magique</strong>":row.ecole?"":`<p>${esc(row.description||"")}</p>`}
-      ${!home&&n?`<div class="magic-pupils"><strong>Aujourd’hui</strong>${students||"<p>Aucun élève dans cette salle.</p>"}</div>`:""}
+      ${presence?presence.button:""}
       ${training?captainTrainingButton(c,code):""}
       ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
       ${home?campUpgradeRow(c,school,{title:"Améliorer l’école",icon:null,locked:next=>`Niveau ${fmt(next.level)}`}):
         interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:null,
         locked:next=>`${next.requires.name} de niveau ${fmt(next.level)} requise`}):!main?offer(c,rules,code,n):""}
       ${home?"":`<button type="button" class="sheet-close" data-school="" aria-label="Retour au hall">×</button>`}
-    </aside>`;
+    </aside>${presence?presence.sheet:""}`;
   }
 
   function parchment(title,caption,content,footer=""){
@@ -296,7 +297,7 @@ const magicSchoolUi=(()=>{
       if(previous!==school&&!previous.startsWith("magic_room_")) return;
       studyRoom=previous;
     }
-    selected=key;page=0;renderBuildingPage();
+    selected=key;page=0;presenceReset();renderBuildingPage();
     const focus=labels[key]&&key!=="studies"?".register-close,.plain-close":labels[key]?".magic-register [data-school]":key?".magic-sheet .titre-carte":'[data-school="'+previous+'"]';
     $("building-view").querySelector(focus)?.focus({preventScroll:true});
   }

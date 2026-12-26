@@ -1,0 +1,28 @@
+/* Les mercenaires présents (Idan, 2026-12-26 ; camp-buildings-ui.js, presenceSheet) : le parchemin ouvert à droite du
+   parchemin du lieu, de la taille de celui du marchand (565 px de haut, jusqu'à 30 px du bord droit), centré entre les
+   deux barres comme les parchemins. Le titre en rouge, la jauge du Dortoir, deux lignes réservées au texte du lieu, les
+   cartes claires (portrait, nom, titre, info), trois par ligne, neuf par page. */
+.dorm-sheet.presence-sheet{--presence-h:565px;position:fixed;z-index:3;box-sizing:border-box;
+  left:calc(var(--parchemin-x) + var(--parchemin-w) + 16px);right:30px;height:var(--presence-h);
+  top:calc(var(--hud-top-z) + (100 * var(--dvh) - var(--hud-top-z) - var(--hb-B-z) * 1.37 - var(--presence-h)) / 2);
+  display:grid;grid-template-rows:auto auto auto 1fr auto;align-content:start;gap:12px;font:500 21px/1.3 var(--police-texte);
+  padding:var(--parchemin-pad) calc(var(--parchemin-pad) + 30px) var(--parchemin-pad-bas)}
+.presence-sheet .presence-titre,#building-view .presence-sheet .presence-titre{margin:0 0 4px;text-align:center;color:var(--bordeaux);
+  font:700 40px/1.1 var(--police-titre)}
+.presence-jauge{display:grid;gap:6px;width:500px;justify-self:center}
+.presence-texte{margin:0;min-height:2.6em;text-align:center;font:italic 500 21px/1.3 var(--police-texte);color:var(--encre-2)}
+.presence-vide{margin:0;align-self:center;text-align:center;font:500 22px/1.3 var(--police-texte);color:var(--encre)}
+.presence-cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--parchemin-ecart);align-content:start}
+.presence-sheet .camp-pages{justify-self:center}
+/* La carte d'un mercenaire : la carte claire commune (styles.css, .dorm-row), plus basse, trois lignes. */
+.presence-card.dorm-row{height:88px;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:4px 14px 4px 6px}
+.presence-card .dorm-row-icon{height:72px;padding-right:8px}
+.presence-card .dorm-row-icon .avatar-frame{width:66px;height:66px}
+.presence-card .dorm-row-text{gap:1px}
+.presence-card :is(b,small,em){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.presence-card b{font-size:22px}
+.presence-card small{font-size:17px;font-style:italic}
+.presence-card em{font:700 18px/1.2 var(--police-texte);font-style:normal;color:var(--bordeaux)}
+.presence-card.is-busy em{color:var(--encre-2)}
+/* L'icône de la jauge, à la taille du lit du Dortoir. */
+.presence-jauge .dorm-icon{width:42px;height:auto;max-height:36px;object-fit:contain}

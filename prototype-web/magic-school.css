@@ -65,9 +65,6 @@
 .magic-sheet .build-slaves {justify-self:center;gap:6px}
 .magic-sheet .merc-mini-portrait {width:60px}
 .magic-sheet .merc-mini {width:78px}
-.magic-pupils {display:grid;gap:6px}
-.magic-pupils strong {color:var(--bordeaux)}
-.magic-sheet .magic-pupils .merc-mini-state {font-size:12px}
 .magic-register:focus-within {z-index:3}
 
 #building-view.magic-school .dorm-sheet:has(>.vellum)::before{display:none}
@@ -129,8 +126,6 @@
 .magic-room-sheet header,.magic-room-sheet .magic-offer {
   padding-bottom:16px;background:linear-gradient(90deg,transparent,#88532888,transparent) center bottom/100% 1px no-repeat;
 }
-.magic-room-sheet .magic-pupils {gap:12px}
-.magic-room-sheet .magic-pupils strong {font-size:23px}
 .magic-room-sheet .merc-mini {width:112px}
 .magic-room-sheet .merc-mini-portrait {width:72px}
 .magic-room-sheet .merc-mini-name {font-size:15px;line-height:1.1}

@@ -16,50 +16,41 @@ const bathsUi=(()=>{
 
   function home(c,rules,level,count){
     const effects=rules.campBuildingEffects(c);
-    const list=count?dormitoryRow({attr:'data-disp="rest"',icon:"mercenaires",title:"Voir les fatigués",
-      sub:fmt(count)+" mercenaire"+(count>1?"s":"")+" au repos",chevron:true}):
-      '<p class="disp-empty">Aucun mercenaire fatigué.</p>';
+    // Les mercenaires présents (camp-buildings-ui.js) : le bouton, puis le parchemin des fatigués à droite.
+    const list=presenceButton("baths","Voir les fatigués",count?fmt(count)+" au repos":"Aucun fatigué");
+    const sheet=presenceSheet("baths",{title:"Les mercenaires fatigués",
+      text:"De meilleurs bains réduisent la fatigue et font récupérer plus de mana chaque jour.",
+      cards:dispensaryUi.presenceCards(c,"fatigued"),empty:"Aucun mercenaire fatigué."});
     return `<div class="dorm-sheet parchemin disp-home bath-home">
       <header><p class="titre-carte">Bains chauds</p>
         ${levelSubtitle(campLevelTitle("baths",level),level,[`Fatigue réduite de ${campDays(effects.fatigueRelief)}`,`Mana récupéré par jour +${fmt(effects.manaBonus)} %`])}
       </header>
       ${list}${dispensaryUi.upgrade(c,rules,"baths","Améliorer les bains")}
-    </div>`;
+    </div>${sheet}`;
   }
 
+  // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite.
   function room(c,rules,level){
-    const code="baths_sauna",places=rules.buildingPlaces(c,code);
-    const trainees=schoolStudents(c,code).map(e=>{
-      const m=c.company.roster.find(member=>member.id===e.id);
-      if(!m) return "";
-      const pause=campPause(c,m);
-      const state=pause?"En pause · "+(m.recovery?recoveryLabel(m):"En mission"):"+"+fmt(e.xp)+" XP";
-      return `<button class="bath-student" type="button" data-character-id="${esc(m.id)}">
-        ${renderAvatar(m,{variant:"compact"})}<span><strong>${esc(m.name)}</strong><em>${esc(state)}</em></span>
-      </button>`;
-    }).filter(Boolean);
+    const code="baths_sauna",places=rules.buildingPlaces(c,code),presence=presenceTraining(c,code);
     return `<div class="dorm-sheet parchemin disp-home bath-room">
       <header><p class="titre-carte">Sauna</p>
         ${levelSubtitle(campLevelTitle("baths_sauna",level),level,`${fmt(places)} place${places>1?"s":""}`)}
       </header>
       <button class="sheet-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>
-      <section class="bath-students">
-        <b>Aujourd’hui</b>
-        ${trainees.join("")||"<p>Aucun élève dans cette salle.</p>"}
-      </section>
+      ${presence.button}
       ${captainTrainingButton(c,code)}
       ${dispensaryUi.upgrade(c,rules,code,"Améliorer le sauna")}
-    </div>`;
+    </div>${presence.sheet}`;
   }
 
-  function render(c,rules,view,count,register,entering){
+  function render(c,rules,view,count,entering){
     const level=rules.buildingLevel(c,"baths"),sauna=rules.buildingLevel(c,"baths_sauna");
-    const inside=view==="sauna",browse=view==="rest";
+    const inside=view==="sauna";
     const door=sauna?`<img class="bath-door" src="${dir}door-${sauna}.webp" alt="">`:"";
-    const control=inside||browse?"":sauna?
+    const control=inside?"":sauna?
       `<button type="button" data-disp="sauna" class="bath-hit" aria-label="Entrer dans le sauna, niveau ${fmt(sauna)}">
         <span>Sauna · Niveau ${fmt(sauna)}</span></button>`:build(c,rules);
-    const panel=inside?room(c,rules,sauna):browse?register:home(c,rules,level,count);
+    const panel=inside?room(c,rules,sauna):home(c,rules,level,count);
     return `<div class="bath-scene${inside?" is-inside":""}${entering?" is-entering":""}">
       <div class="bath-world" style="background-image:url('${dir}baths-${level}.webp')">
         ${control}${door}

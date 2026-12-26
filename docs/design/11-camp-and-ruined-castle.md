@@ -691,21 +691,29 @@ la durée des blessures.
 - **XP** : chaque blessé guéri pendant qu'il est en poste lui donne **40 XP de Médecine par jour** de blessure.
 
 **La page du Dispensaire** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1010) : un fond par
-niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau et la réduction de
-convalescence, le médecin (le nommer ou lui retirer le poste), « Voir les blessés » et l'amélioration. Le registre des
-blessés : 20 par page (4 × 5), du plus près de guérir au plus loin, flèches et molette ; un clic ouvre la fiche et sa
-discussion (le capitaine : la fiche seule). « Nommer un médecin » montre de même les candidats, par Médecine
-décroissante. La croix et Échap reviennent à l'accueil ; le bouton du lieu de la barre du bas mène aux bâtiments.
-Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») : « Aucun blessé. Soit vous êtes
-remarquablement compétent, soit personne n'est rentré. »
+niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau, le médecin (le nommer
+ou lui retirer le poste), « Voir les blessés » et l'amélioration. Les blessés : le module des mercenaires présents
+(ci-dessous), du plus près de guérir au plus loin. « Nommer un médecin » montre les candidats dans le registre (20 par
+page, 4 × 5), par Médecine décroissante ; la croix et Échap reviennent à l'accueil ; le bouton du lieu de la barre du
+bas mène aux bâtiments. Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») :
+« Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n'est rentré. »
 
 **La page des Bains chauds** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1011) : un fond par
 niveau (`assets/baths/baths-1.webp` à `baths-5.webp`) ; le parchemin : le niveau, la fatigue réduite, le mana récupéré,
-« Voir les fatigués » (20 par page, du plus près d'être reposé au plus loin ; un clic ouvre la fiche et sa discussion)
-et l'amélioration. Le sauna se construit depuis cette page ; construit, sa porte (une par niveau du sauna,
-`door-1.webp` à `door-5.webp`) s'ouvre d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) :
-places, élèves du jour, « Entraîner le capitaine ici » (dès le lendemain matin ; puis le choix de sa salle) et
-amélioration (au plus le niveau des bains). La croix et Échap ramènent aux bains.
+« Voir les fatigués » (les mercenaires présents, du plus près d'être reposé au plus loin) et l'amélioration. Le sauna
+se construit depuis cette page ; construit, sa porte (une par niveau du sauna, `door-1.webp` à `door-5.webp`) s'ouvre
+d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) : places, « Voir les mercenaires à
+l'entraînement », « Entraîner le capitaine ici » (dès le lendemain matin ; puis le choix de sa salle) et amélioration
+(au plus le niveau des bains). La croix et Échap ramènent aux bains.
+
+**Les mercenaires présents** (Idan, 2026-12-26), le même module au Dispensaire, aux Bains, au Sauna et dans les salles
+de l'École. Dans le parchemin du lieu, le bouton du dispensaire, dont l'intitulé varie (« Voir les blessés », « Voir
+les fatigués », « Voir les mercenaires à l'entraînement »). Il ouvre à droite un parchemin de la taille de celui du
+marchand : le titre en rouge (« Les mercenaires blessés », « Les mercenaires fatigués », « À l'entraînement »), la
+jauge du Dortoir pour les lieux à places limitées, deux lignes sur le lieu, puis les cartes : portrait, nom, titre et
+une information selon le lieu (jours restants, XP du jour, ce qu'il apprend, « En pause »), neuf par page ; un clic
+ouvre sa fiche. La croix en haut à droite et Échap le referment, changer de lieu aussi. Les deux lignes sont
+provisoires : celle du Dispensaire est d'Idan, les autres reprennent la compétence travaillée par la salle.
 Le parchemin du Dispensaire, des Bains et du Sauna est centré en hauteur entre la barre du haut et la chaîne de la
 barre du bas (Idan, 2026-12-24).
 

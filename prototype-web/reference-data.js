@@ -178,13 +178,25 @@ async function loadTagWorkshop(workshop) {
 
 // Les couleurs des cultures réglées dans la Design Lab (Idan, 2026-12-26 : Charte → Couleurs des cultures,
 // design/api/couleurs.php → media/couleurs-cultures/actuel.json) : elles priment sur celles du dépôt
-// (data/reference/culture-colors.json), culture par culture. Sans elles (serveur local, tests, réseau), celles du dépôt.
+// (data/reference/culture-colors.json), culture par culture. Avec elles, le style du HUD de la culture (row.hud :
+// sombre, doré, ou personnalisé avec ses trois couleurs ; screen-ui.js, applyHudBar). Sans elles (serveur local,
+// tests, réseau), celles du dépôt.
+const CULTURE_HEX = /^#[0-9a-f]{6}$/i;
+function cultureHudSetting(value) {
+  if (!value || !["sombre", "dore", "perso"].includes(value.style)) return null;
+  if (value.style !== "perso") return { style: value.style };
+  const colors = ["texte", "fond", "chiffres"].map(key => value[key]);
+  return colors.every(hex => typeof hex === "string" && CULTURE_HEX.test(hex))
+    ? { style: "perso", texte: colors[0].toLowerCase(), fond: colors[1].toLowerCase(), chiffres: colors[2].toLowerCase() } : null;
+}
 function mergeCultureColors(table, live) {
-  const couleurs = live && typeof live.couleurs === "object" && !Array.isArray(live.couleurs) ? live.couleurs : null;
-  if (!table || !Array.isArray(table.rows) || !couleurs) return table;
+  const object = value => value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  const couleurs = object(live?.couleurs), huds = object(live?.hud);
+  if (!table || !Array.isArray(table.rows) || (!couleurs && !huds)) return table;
   const rows = table.rows.map(row => {
-    const hex = couleurs[row.cle];
-    return typeof hex === "string" && /^#[0-9a-f]{6}$/i.test(hex) ? { ...row, couleur: hex.toLowerCase(), couleur_depot: row.couleur } : row;
+    const hex = couleurs?.[row.cle], hud = cultureHudSetting(huds?.[row.cle]);
+    const next = typeof hex === "string" && CULTURE_HEX.test(hex) ? { ...row, couleur: hex.toLowerCase(), couleur_depot: row.couleur } : row;
+    return hud ? { ...next, hud } : next;
   });
   return { ...table, rows, reglage: { version: live.version, date: live.date } };
 }

@@ -133,7 +133,7 @@ details.cov-family{margin-top:10px}details.cov-family summary{cursor:pointer;fon
 .charte-frame iframe{width:100%;max-width:980px;border:1px solid #e1d9cc;border-radius:10px;background:#120d0a}
 .charte-rules{max-width:78ch}
 /* Le réglage des couleurs des cultures (charte-lab.js, Idan, 2026-12-26) : une ligne par culture, la barre d'outils au-dessus. */
-.couleurs-reglage{display:grid;gap:10px;max-width:980px}
+.couleurs-reglage{display:grid;gap:10px;max-width:1120px}
 .couleurs-outils{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#faf6ef;border:1px solid #e1d9cc;border-radius:10px;padding:8px 10px}
 .couleurs-etat{flex:1 1 260px;font-size:.85rem;color:#4d463e}
 .couleurs-etat.is-erreur{color:#9b1c1c;font-weight:700}
@@ -142,7 +142,8 @@ details.cov-family{margin-top:10px}details.cov-family summary{cursor:pointer;fon
 .couleurs-outils button:disabled{opacity:.45;cursor:default}
 .couleurs-outils .couleurs-enregistrer:enabled{background:#7a1f1c;border-color:#7a1f1c;color:#fff}
 .couleurs-liste{display:grid;gap:4px}
-.couleurs-ligne{display:grid;grid-template-columns:150px minmax(0,1fr) 54px 44px 86px 132px;gap:10px;align-items:center;background:#fff;border:1px solid #e1d9cc;border-radius:8px;padding:5px 10px}
+.couleurs-ligne{display:grid;grid-template-columns:150px minmax(0,1fr) 54px 44px 86px 132px 150px 30px;gap:10px;align-items:center;background:#fff;border:1px solid #e1d9cc;border-radius:8px;padding:5px 10px}
+.couleurs-ligne{scroll-margin-top:64px}
 .couleurs-ligne.is-change{border-color:#b08a3c;box-shadow:inset 3px 0 0 #b08a3c}
 .couleurs-ligne strong{font-size:.9rem;overflow-wrap:anywhere}
 .couleurs-barre{height:30px;border-radius:4px;background:#2a211b center/auto 100% repeat-x;border:1px solid rgba(0,0,0,.2)}
@@ -154,6 +155,30 @@ details.cov-family{margin-top:10px}details.cov-family summary{cursor:pointer;fon
 .couleurs-ligne input[type=text]{width:100%;box-sizing:border-box;padding:5px 6px;border:1px solid #d8cfc2;border-radius:5px;font:600 .82rem ui-monospace,Consolas,monospace}
 .couleurs-depot{font-size:.75rem;padding:4px 8px;color:#5c5249;white-space:nowrap}
 .couleurs-depot[hidden]{display:block;visibility:hidden}
+/* Le style du HUD de la culture et son aperçu (Idan, 2026-12-26) : la moitié gauche de la vraie barre du haut, à mi-taille,
+   avec le nom, deux compteurs, la dette et la date dans les styles du jeu (styles.css : .is-dore, .is-perso). */
+.couleurs-hud-style{width:100%;padding:5px 4px;border:1px solid #d8cfc2;border-radius:5px;font:inherit;font-size:.8rem;background:#fff}
+.couleurs-hud-ouvrir{width:30px;height:30px;padding:0;border:1px solid #c9bda9;border-radius:6px;background:#fff;cursor:pointer;font-size:.8rem}
+.couleurs-hud{grid-column:1/-1;display:grid;gap:8px;padding:8px 0 4px}
+.couleurs-hud-champs{display:flex;flex-wrap:wrap;gap:14px}
+.couleurs-hud-champs label{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#4d463e}
+.couleurs-hud-champs input[type=color]{width:40px;height:28px;padding:0;border:1px solid #d8cfc2;border-radius:5px;background:none;cursor:pointer}
+.couleurs-hud-champs code{font-size:.78rem;color:#6d655b}
+.hud-apercu{position:relative;display:flex;align-items:center;gap:10px;width:960px;max-width:100%;height:92px;box-sizing:border-box;padding:0 26px 0 125px;border-radius:6px;overflow:hidden;font-family:Georgia,serif}
+.hud-apercu .ha-nom{font-size:1.02rem;color:#ffe1ac;text-shadow:0 2px 5px #000;font-style:italic;margin-right:8px}
+.hud-apercu .ha-date{margin-left:36px;font-size:1rem;color:#ffe1ac;text-shadow:0 2px 5px #000}
+.hud-apercu .ha-stat{padding:3px 12px;border:1px solid rgba(169,129,79,.35);border-radius:999px;background:rgba(20,15,12,.64);box-shadow:inset 0 1px 3px #000a}
+.hud-apercu .ha-stat b{font:600 .9rem Georgia,serif;color:#f4e5c7;font-variant-numeric:tabular-nums}
+.hud-apercu .ha-dette b{color:#ff8a6e}
+.hud-apercu .ha-sans{position:absolute;left:8px;bottom:3px;font:italic .68rem system-ui,sans-serif;color:#d8cfc2b0}
+.hud-apercu--dore :is(.ha-nom,.ha-date){color:#94681a;text-shadow:0 1px 0 rgba(255,248,228,.7)}
+.hud-apercu--dore .ha-stat{background:linear-gradient(180deg,#f6e9c4,#e6cf94);border-color:#c29b52;box-shadow:inset 0 1px 1px #fffa,0 1px 2px #0003}
+.hud-apercu--dore .ha-stat b{color:#2c1d0c}
+.hud-apercu--dore .ha-dette b{color:#a8321c}
+.hud-apercu--perso :is(.ha-nom,.ha-date){color:var(--ha-texte);text-shadow:var(--ha-texte-ombre)}
+.hud-apercu--perso .ha-stat{background:linear-gradient(180deg,var(--ha-fond),color-mix(in srgb,var(--ha-fond) 62%,black));border-color:color-mix(in srgb,var(--ha-fond) 70%,black);box-shadow:inset 0 1px 1px #fff4,0 1px 2px #0004}
+.hud-apercu--perso .ha-stat b{color:var(--ha-chiffres);text-shadow:var(--ha-chiffres-ombre)}
+.hud-apercu--perso .ha-dette b{color:#ff9c84}
 /* Onglet Images : le catalogue (images-lab.js, data/reference/images.json) */
 .cat-rules{margin:0 0 12px;padding-left:20px;color:#4d463e;font-size:.88rem;display:grid;gap:4px}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}

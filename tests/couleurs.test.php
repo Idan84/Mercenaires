@@ -56,14 +56,34 @@ check(trim((string) file_get_contents($dossier . '/actuel.json')) !== '' && str_
 $index = json_decode((string) file_get_contents($dossier . '/index.json'), true);
 check(array_column($index['historique'], 'version') === [2, 1], 'l\'historique, le plus récent d\'abord');
 check(count(glob($dossier . '/*/couleurs.json')) === 2, 'chaque version gardée');
+check(str_contains((string) file_get_contents($dossier . '/actuel.json'), '"hud":{}'), 'pas de HUD : un objet vide');
+
+// Le style du HUD (Idan, 2026-12-26) : sombre, doré ou personnalisé avec ses trois couleurs.
+$nuit = ['style' => 'perso', 'texte' => '#16334C', 'fond' => '#446880', 'chiffres' => '#FFFFFF'];
+check(couleurs_verifier_hud([], $cles) === null, 'aucun réglage du HUD');
+check(couleurs_verifier_hud(['empire-de-la-nuit-blanche' => $nuit, 'elfes-noirs' => ['style' => 'dore']], $cles) === null, 'perso et doré');
+check(couleurs_verifier_hud(['elfes-noirs' => ['style' => 'clair']], $cles) !== null, 'un style inconnu');
+check(couleurs_verifier_hud(['elfes-noirs' => ['style' => 'perso', 'texte' => '#000000']], $cles) !== null, 'perso sans ses trois couleurs');
+check(couleurs_verifier_hud(['elfes-noirs' => ['style' => 'dore', 'css' => 'x']], $cles) !== null, 'un champ inconnu');
+check(couleurs_verifier_hud(['inconnue' => ['style' => 'dore']], $cles) !== null, 'une culture inconnue');
+check(couleurs_verifier_hud([['style' => 'dore']], $cles) !== null, 'une liste');
+check(couleurs_normaliser_hud(['empire-de-la-nuit-blanche' => $nuit, 'elfes-noirs' => ['style' => 'sombre', 'texte' => '#123456']], $cles)
+    === ['empire-de-la-nuit-blanche' => ['style' => 'perso', 'texte' => '#16334c', 'fond' => '#446880', 'chiffres' => '#ffffff'], 'elfes-noirs' => ['style' => 'sombre']],
+    'rangés, en minuscules, les couleurs seulement pour perso');
+$trois = couleurs_enregistrer($dossier, ['elfes-noirs' => '#5b2463'], 2, 'HUD', 'idan', couleurs_normaliser_hud(['empire-de-la-nuit-blanche' => $nuit], $cles));
+check($trois['ok'] && $trois['fiche']['huds'] === 1 && !isset($trois['fiche']['hud']), 'la troisième version, avec le HUD');
+$actuel = json_decode((string) file_get_contents($dossier . '/actuel.json'), true);
+check($actuel['hud']['empire-de-la-nuit-blanche']['fond'] === '#446880', 'le HUD dans actuel.json');
+check(str_contains((string) file_get_contents($dossier . '/' . $trois['fiche']['id'] . '/couleurs.json'), '"hud":{"empire'), 'le HUD gardé dans la version');
 
 // Le point d'entrée a les gardes de l'atelier.
 $api = (string) file_get_contents($root . '/prototype-web/design/api/couleurs.php');
-check(str_contains($api, 'depot_garder($site)') && str_contains($api, 'couleurs_verifier('), 'les gardes du point d\'entrée');
+check(str_contains($api, 'depot_garder($site)') && str_contains($api, 'couleurs_verifier(') && str_contains($api, 'couleurs_verifier_hud('),
+    'les gardes du point d\'entrée');
 
 foreach (array_reverse(glob($site . '/{,*/,*/*/,*/*/*/}{.,}*', GLOB_BRACE) ?: []) as $f) {
     if (basename($f) !== '.' && basename($f) !== '..') {
         is_dir($f) ? @rmdir($f) : @unlink($f);
     }
 }
-echo "Couleurs des cultures : cultures et format, versions sans écrasement, actuel.json, historique OK\n";
+echo "Couleurs des cultures et HUD : cultures et format, versions sans écrasement, actuel.json, historique OK\n";

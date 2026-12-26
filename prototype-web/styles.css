@@ -2126,6 +2126,18 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
 .game-top-bar.is-dore .hud-music-btn{color:#94681a;border-color:#c29b52;background:linear-gradient(180deg,#f6e9c4,#e6cf94)}
 .game-top-bar.is-dore .hud-music-btn:not(:disabled):hover,.game-top-bar.is-dore .hud-music-btn:focus-visible{color:#6e4c10;border-color:#94681a}
 .game-bottom-bar.is-dore .hud-nav-img{filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.02) drop-shadow(0 1px 1.5px #0006)}
+/* Le HUD personnalisé (Design Lab, Charte → Couleurs des cultures ; Idan, 2026-12-26 ; screen-ui.js, hudPerso) : le nom
+   et la date à leur encre, les compteurs et les boutons à leur fond (un dégradé vers son ombre), leurs chiffres ; la
+   dette garde son rouge, le survol éclaircit le fond. */
+.game-top-bar.is-perso #hud-company,.game-top-bar.is-perso #hud-date,.game-top-bar.is-perso #hud-day{color:var(--hud-texte);text-shadow:var(--hud-texte-ombre)}
+.game-top-bar.is-perso .hud-stat{background:linear-gradient(180deg,var(--hud-fond),color-mix(in srgb,var(--hud-fond) 62%,black));border-color:color-mix(in srgb,var(--hud-fond) 70%,black);box-shadow:inset 0 1px 1px #fff4,0 1px 2px #0004}
+.game-top-bar.is-perso .hud-stat--link:hover,.game-top-bar.is-perso .hud-stat--link:focus-visible,.game-top-bar.is-perso .hud-stat--link.is-current{background:linear-gradient(180deg,color-mix(in srgb,var(--hud-fond) 82%,white),var(--hud-fond))}
+.game-top-bar.is-perso .hud-stat dt{color:var(--hud-chiffres)}
+.game-top-bar.is-perso .hud-stat dd{color:var(--hud-chiffres);text-shadow:var(--hud-chiffres-ombre)}
+.game-top-bar.is-perso .hud-stat--debt dd{color:#ff9c84}
+.game-top-bar.is-perso .hud-calendar{border-left-color:color-mix(in srgb,var(--hud-texte) 45%,transparent)}
+.game-top-bar.is-perso :is(#hud-pause-btn,.hud-music-btn){color:var(--hud-chiffres);border-color:color-mix(in srgb,var(--hud-fond) 70%,black);background:linear-gradient(180deg,var(--hud-fond),color-mix(in srgb,var(--hud-fond) 62%,black))}
+.game-top-bar.is-perso :is(#hud-pause-btn,.hud-music-btn:not(:disabled)):is(:hover,:focus-visible){background:linear-gradient(180deg,color-mix(in srgb,var(--hud-fond) 82%,white),var(--hud-fond))}
 /* Le bouton du lieu, à droite des pictos (Idan, 2026-11-14) : caché là où il n'y a rien ; un rond sombre provisoire, en
    attendant son dessin (« on va le designer ce bouton pour qu'il soit joli »). Son menu s'ouvre vers le haut, calé à droite. */
 /* Le bouton du lieu (Idan, 2026-11-26 : « une forme de bouton capitaine version argent. Fond métal. On grave le nom

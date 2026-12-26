@@ -6,13 +6,16 @@
 // intendance pour le voir », rangées par famille) ; deux objets identiques de même tier forment une case « × 2 ».
 const STOCK_KINDS=["weapon","armor","helmet","boots","belt","amulet","cape","gloves","pants","ring","potion","manual","mount"];
 const STOCK_ARMOR_GROUPS=[["Vêtement","Vêtements"],["Légère","Armures légères"],["Intermédiaire","Armures intermédiaires"],["Lourde","Armures lourdes"]];
+function stockGroupKey(item){
+  return item.itemType==="mount"?item.id:[item.itemType,item.name,item.tier,item.spellCode].join("|");
+}
 function stockGroups(items){
   const groups=new Map();
   for(const item of items){
     const kind=STOCK_KINDS.includes(item.itemType)?item.itemType:"weapon",armor=kind==="armor";
     const key=kind+":"+(item.category||"Autres");
     if(!groups.has(key)) groups.set(key,{kind,armor,category:item.category||"Autres",rows:new Map()});
-    const rows=groups.get(key).rows,row=kind==="mount"?item.id:item.name+"|"+item.tier+"|"+(item.spellCode||"");
+    const rows=groups.get(key).rows,row=stockGroupKey(item);
     if(!rows.has(row)) rows.set(row,{item,count:0});
     rows.get(row).count+=1;
   }
@@ -38,31 +41,54 @@ const stockKind=i=>i.forSale?"sale":STOCK_KINDS.includes(i.itemType)?i.itemType:
 const stockKinds=[...STOCK_TABS,["sale","À vendre"]];
 // À l’école et à la grange, le clic propose directement l’objet. Dans les réserves, il fixe la fiche.
 function renderStockTile(row){ return stockTileMarkup(row,"data-stock-deal"); }
-function stockTileMarkup({item,count},attribute){
-  return `<li class="stock-tile" ${attribute}="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(itemPublicName(item))}${count>1?" × "+count:""}">
+function stockTileMarkup({item,count},attribute,id=item.id,caption=''){
+  return `<li class="stock-tile" ${attribute}="${esc(id)}" role="button" tabindex="0" aria-label="${esc(itemPublicName(item))}${count>1?" × "+count:""}">
     ${gearTile({id:"stock",label:item.name},item).replace('tabindex="0"','tabindex="-1"')}${count>1?`<span class="stock-count">${count}</span>`:""}
-  </li>`;
+  ${caption}</li>`;
 }
 
 // Trois rangées par page, sept objets par rangée. Le titre reste avec les objets de son groupe.
-function stockPages(groups){
+function stockPages(groups,columns=7,lines=3){
   const pages=[[]];
   let used=0;
   for(const g of groups){
-    for(let i=0;i<g.rows.length;i+=7){
-      const rows=g.rows.slice(i,i+7);
-      if(used+rows.length>7) used=0;
+    for(let i=0;i<g.rows.length;i+=columns){
+      const rows=g.rows.slice(i,i+columns);
+      if(used+rows.length>columns) used=0;
       let page=pages[pages.length-1];
-      if(!used&&page.length===3){ page=[]; pages.push(page); }
+      if(!used&&page.length===lines){ page=[]; pages.push(page); }
       if(!used) page.push([]);
       page[page.length-1].push({...g,rows});
-      used=(used+rows.length)%7;
+      used=(used+rows.length)%columns;
     }
   }
   return pages;
 }
 function qmPager(page,total){
   return campPages(page,total,'data-qm-step="-1"','data-qm-step="1"');
+}
+
+
+function stockTabs(items,view,key="tab",attr="data-stock-tab"){
+  const count=kind=>items.filter(i=>stockKind(i)===kind).length;
+  if(!count(view[key])) view[key]=stockKinds.find(([kind])=>count(kind))?.[0]||"weapon";
+  return stockKinds.map(([kind,label])=>{
+    const active=kind===view[key],n=count(kind);
+    const src=kind==="sale"?"hud/picto-or":"intendance/"+kind;
+    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" ${attr}="${kind}" title="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}><img src="assets/${src}.webp" alt=""><b>${label}</b><small>${n}</small></button>`;
+  }).join("");
+}
+function fillStockDetail(panel,card,info,actions){
+  panel.innerHTML=`<div class="qm-data">${card}<p class="qm-value">${info.filter(Boolean).map(esc).join(" · ")}</p></div>
+    <div class="qm-actions">${actions}</div>`;
+  const content=panel.querySelector(".qm-data");
+  // La qualité et le prix sous le sous-titre ; les emplacements de gemme en dernier.
+  const names=content.querySelector(".item-card-names");
+  names?.insertBefore(content.querySelector(".qm-value"),names.querySelector(".item-card-gems"));
+  if(content.clientHeight&&content.scrollHeight>content.clientHeight){
+    const scale=content.clientHeight/content.scrollHeight;
+    content.style.transform="scale("+scale+")";
+  }
 }
 
 function stockDetail(id){
@@ -76,19 +102,10 @@ function stockDetail(id){
   const tile=[...$("quartermaster-stock").querySelectorAll("[data-stock-id]")].find(el=>el.dataset.stockId===String(id));
   // La même carte que sur l'équipement, y compris les manuels et les montures.
   const card=tile?.querySelector("template")?.innerHTML||"";
-  panel.innerHTML=`<div class="qm-data">${card}<p class="qm-value">${info.map(esc).join(" · ")}</p></div>
-    <div class="qm-actions">
+  fillStockDetail(panel,card,info,`
       ${sell?"":`<button class="qm-button" data-stock-deal="${esc(item.id)}">${item.itemType==="manual"?"Enseigner…":"Donner à…"}</button>`}
       <button class="qm-button qm-red" data-qm-sale="${esc(item.id)}">${sell?"Remettre en réserve":"À vendre"}</button>
-    </div>`;
-  const content=panel.querySelector(".qm-data");
-  // La qualité et le prix sous le sous-titre ; les emplacements de gemme en dernier.
-  const names=content.querySelector(".item-card-names");
-  names?.insertBefore(content.querySelector(".qm-value"),names.querySelector(".item-card-gems"));
-  if(content.clientHeight&&content.scrollHeight>content.clientHeight){
-    const scale=content.clientHeight/content.scrollHeight;
-    content.style.transform="scale("+scale+")";
-  }
+  `);
 }
 function selectStockTile(id){
   stockView.picked=id;
@@ -100,13 +117,7 @@ function selectStockTile(id){
 
 function renderStock(items){
   const list=$("quartermaster-stock"),tabs=$("quartermaster-tabs");
-  const count=kind=>items.filter(i=>stockKind(i)===kind).length;
-  if(!count(stockView.tab)) stockView.tab=stockKinds.find(([kind])=>count(kind))?.[0]||"weapon";
-  tabs.innerHTML=stockKinds.map(([kind,label])=>{
-    const active=kind===stockView.tab,n=count(kind);
-    const src=kind==="sale"?"hud/picto-or":"intendance/"+kind;
-    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" data-stock-tab="${kind}" title="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}><img src="assets/${src}.webp" alt=""><b>${label}</b><small>${n}</small></button>`;
-  }).join("");
+  tabs.innerHTML=stockTabs(items,stockView);
   const pages=stockPages(stockGroups(items.filter(i=>stockKind(i)===stockView.tab)));
   stockView.total=pages.length;
   stockView.page=Math.min(stockView.page,pages.length-1);
@@ -117,7 +128,7 @@ function renderStock(items){
   for(const name of list.querySelectorAll?.(".stock-group h3")||[]) name.title=name.textContent;
   const header=$("qm-category");
   if(!header) return;
-  header.textContent=stockKinds.find(([k])=>k===stockView.tab)[1]+"  ·  "+count(stockView.tab);
+  header.textContent=stockKinds.find(([k])=>k===stockView.tab)[1]+"  ·  "+items.filter(i=>stockKind(i)===stockView.tab).length;
   $("qm-pager").innerHTML=qmPager(stockView.page,pages.length);
   const rows=page.flatMap(row=>row.flatMap(g=>g.rows));
   const selected=rows.find(r=>String(r.item.id)===String(stockView.picked))||rows[0];

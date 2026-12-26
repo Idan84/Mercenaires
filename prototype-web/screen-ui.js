@@ -82,6 +82,8 @@ function openCampScene(scene="home"){
   document.body.dataset.campScene=target;
   if(target==="merchant"&&!samePanel&&typeof merchantHome!=="undefined") merchantHome.enter();
   if(target==="memorial"&&typeof enterMemorial==="function") enterMemorial();
+  // Au Dortoir, le parchemin Construction refermé à chaque arrivée (Idan, 2026-12-26) ; pas en revenant de sa liste.
+  if(target==="dormitory"&&!samePanel&&typeof setDormitoryBuild==="function") setDormitoryBuild(false);
   if(target==="mercenaries"&&typeof renderMercenaryRoster==="function") renderMercenaryRoster();
   updateCampHomeIcon();
   updateHudContext();
@@ -360,68 +362,84 @@ function toggleHudJournal(open=$("hud-journal").hidden){
   $("hud-journal-btn").setAttribute("aria-expanded",String(open));
   $("hud-journal-btn").classList.toggle("is-open",open);
 }
-// Le bouton du lieu (Idan, 2026-11-14 : « à droite du bouton play, un bouton contextuel ») : son menu reprend les zones
-// cliquables du lieu où l'on est. Pour l'instant, la taverne seule (ses cinq zones, dans l'ordre d'Idan, tavern-scene-ui.js) ;
-// ailleurs, pas de bouton, mais sa place reste, pour que les actions ne bougent pas. Au Château (Idan, 2026-12-01 : « on va
-// rajouter un menu contextuel sur la home ») : les bâtiments construits, chacun vers sa page (camp-buildings-ui.js).
-// Les lieux sans sous-menu à eux gardent celui du château (Idan, 2026-12-23 : « On n'a pas vraiment de sous menu ici, donc
-// on laisse le menu contextuel identique à celui du château. On le pose sur dortoir mais on peut changer vers les onglets
-// du château ») : le bouton porte le nom du lieu (Intendance, Dortoir, aussi pour Mes mercenaires qui y est) ; son menu,
-// les bâtiments du château, mène à leur page.
-const HUD_CONTEXT_CHATEAU=["quartermaster","dormitory","mercenaries"];
-const inCareBuilding=scene=>scene==="building"&&typeof buildingPageCode!=="undefined"&&["dispensary","baths","magic_school"].includes(buildingPageCode);
-const hudContextMenuOf=scene=>(HUD_CONTEXT_CHATEAU.includes(scene)||inCareBuilding(scene))?"home":scene;
-function hudContextItems(scene){
-  scene=hudContextMenuOf(scene);
-  if(scene==="home") return typeof builtCampBuildings==="function"?builtCampBuildings():[];
-  if(scene!=="tavern"||typeof TAVERN_ZONES==="undefined"||typeof TAVERN_MENU==="undefined") return [];
-  // Une salle pas encore construite (la Cantine) n'y est pas, comme sur le décor (tavern-scene-ui.js, tavernZoneOpen).
-  const open=typeof tavernZoneOpen==="function"?tavernZoneOpen:()=>true;
-  return TAVERN_MENU.map(key=>TAVERN_ZONES.find(z=>z.key===key)).filter(z=>z&&open(z.key)).map(z=>({key:z.key,label:z.label}));
+// Les boutons de droite (Idan, 2026-11-14 : « à droite du bouton play, un bouton contextuel » ; 2026-12-26 : « le premier
+// devient tout le temps, le bouton menu à partir du château (les bâtiments) le second apparaît quand on est dans un
+// bâtiment avec les différentes salles ») : « Château », partout au camp, son menu les bâtiments construits, chacun vers
+// sa page (camp-buildings-ui.js) ; puis le lieu à salles, son menu ses salles : la Taverne (ses zones, dans l'ordre
+// d'Idan, tavern-scene-ui.js), l'École de magie (le hall et ses salles construites), les Bains chauds (avec le Sauna).
+// Le second remplace la croix en haut des salles. Sans menu, un bouton est caché, sa place reste : les pictos ne bougent
+// pas.
+const HUD_MENUS={
+  chateau:{box:"hud-context",btn:"hud-context-btn",menu:"hud-context-menu",name:"hud-context-name",data:"hudContext",attr:"data-hud-context"},
+  lieu:{box:"hud-place",btn:"hud-place-btn",menu:"hud-place-menu",name:"hud-place-name",data:"hudPlace",attr:"data-hud-place"}
+};
+function hudContextItems(){ return typeof builtCampBuildings==="function"?builtCampBuildings():[]; }
+// Le lieu à salles où l'on est : son nom (celui de son picto à gauche pour la Taverne), ses salles, ce qu'ouvre chacune.
+function hudPlaceOf(scene){
+  if(scene==="tavern"){
+    if(typeof TAVERN_ZONES==="undefined"||typeof TAVERN_MENU==="undefined") return null;
+    // Une salle pas encore construite (la Cantine) n'y est pas, comme sur le décor (tavern-scene-ui.js, tavernZoneOpen).
+    const open=typeof tavernZoneOpen==="function"?tavernZoneOpen:()=>true;
+    const items=TAVERN_MENU.map(key=>TAVERN_ZONES.find(z=>z.key===key)).filter(z=>z&&open(z.key)).map(z=>({key:z.key,label:z.label}));
+    const name=document.querySelector?.('.hud-places [data-hud-scene="tavern"] .hud-nav-label')?.textContent||"Taverne";
+    return {name,items,choose:key=>typeof openTavernPlace==="function"&&openTavernPlace(key)};
+  }
+  if(scene!=="building"||typeof buildingPageCode==="undefined") return null;
+  if(buildingPageCode==="magic_school"&&typeof magicSchoolUi!=="undefined"){
+    const items=magicSchoolUi.places(game.campaign);
+    return items.length>1?{name:"École de magie",items,choose:key=>magicSchoolUi.go(key)}:null;
+  }
+  if(typeof trainingBuildingUi!=="undefined"&&trainingBuildingUi.handles(buildingPageCode)){
+    const items=trainingBuildingUi.places(game.campaign,buildingPageCode);
+    return items.length>1?{name:campaignRules().campBuildingRow(buildingPageCode).nom,items,choose:key=>trainingBuildingUi.go(key)}:null;
+  }
+  if(buildingPageCode==="baths"&&typeof dispensaryUi!=="undefined"&&campaignRules().buildingLevel(game.campaign,"baths_sauna")>0)
+    return {name:"Bains chauds",items:[{key:"home",label:"Bains chauds"},{key:"sauna",label:"Sauna"}],choose:key=>dispensaryUi.go(key)};
+  return null;
 }
 // Le panneau se replie en se fermant (Idan, 2026-11-26 : « anim ») quand on le referme soi-même (le bouton, un clic
-// ailleurs, Échap) ; il disparaît tout de suite quand on choisit une salle ou qu'on change de lieu.
-function setHudContextMenu(open,anime=false){
-  const menu=$("hud-context-menu"),button=$("hud-context-btn");
+// ailleurs, Échap) ; il disparaît tout de suite quand on choisit une salle ou qu'on change de lieu. Un seul ouvert à la fois.
+function setHudContextMenu(open,anime=false,kind="chateau"){
+  const ids=HUD_MENUS[kind],menu=$(ids.menu),button=$(ids.btn);
   if(!menu||!button) return;
-  clearTimeout(setHudContextMenu.fin);
+  if(open) for(const other of Object.keys(HUD_MENUS)) if(other!==kind) setHudContextMenu(false,false,other);
+  clearTimeout(setHudContextMenu[kind]);
   menu.classList.remove?.("is-closing");
   const calme=typeof window!=="undefined"&&window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if(!open&&anime&&!menu.hidden&&!calme){
     menu.classList.add?.("is-closing");
-    setHudContextMenu.fin=setTimeout(()=>{menu.classList.remove?.("is-closing");menu.hidden=true;},170);
+    setHudContextMenu[kind]=setTimeout(()=>{menu.classList.remove?.("is-closing");menu.hidden=true;},170);
   }
   else menu.hidden=!open;
   button.setAttribute("aria-expanded",String(open));
-  $("hud-context")?.classList.toggle("is-open",open);
+  $(ids.box)?.classList.toggle("is-open",open);
 }
-// Le nom du lieu sur son bouton (Idan, 2026-11-26 : « indiquer, par exemple Taverne ») : celui de son picto à gauche.
-function hudContextName(scene){
-  if(inCareBuilding(scene)){
-    if(buildingPageCode==="magic_school") return "École de magie";
-    if(buildingPageCode==="dispensary") return "Dispensaire";
-    return document.querySelector("#building-view .bath-room")?"Sauna":"Bains chauds";
-  }
-  return document.querySelector?.(`.hud-places [data-hud-scene="${typeof campScenePanelOf==="function"?campScenePanelOf(scene):scene}"] .hud-nav-label`)?.textContent||"Ce lieu";
+function paintHudMenu(kind,name,items){
+  const ids=HUD_MENUS[kind],box=$(ids.box),menu=$(ids.menu);
+  if(!box||!menu) return;
+  box.classList.toggle("is-active",items.length>0);
+  const label=$(ids.name);
+  if(label) label.textContent=name;
+  // Un nom de plus de 10 lettres (Intendance tient, École de magie non) rapetisse pour rester sur la plaque du bouton.
+  $(ids.btn)?.style?.setProperty("--hc-taille",String(+Math.min(1,10/Math.max(1,[...name].length)).toFixed(3)));
+  menu.setAttribute("aria-label",name);
+  menu.innerHTML=items.map(x=>`<li role="none"><button type="button" role="menuitem" ${ids.attr}="${esc(x.key)}">${esc(x.label)}</button></li>`).join("");
+  setHudContextMenu(false,false,kind);
 }
 function updateHudContext(){
-  const box=$("hud-context"),menu=$("hud-context-menu");
-  if(!box||!menu) return;
   const scene=document.body.dataset.screen==="camp"?document.body.dataset.campScene:"";
-  const items=hudContextItems(scene),name=hudContextName(scene);
-  box.classList.toggle("is-active",items.length>0);
-  const label=$("hud-context-name");
-  if(label) label.textContent=name;
-  // Un nom de plus de 10 lettres (Intendance tient, Construction non) rapetisse pour rester sur la plaque du bouton.
-  $("hud-context-btn")?.style?.setProperty("--hc-taille",String(+Math.min(1,10/[...name].length).toFixed(3)));
-  menu.setAttribute("aria-label",name);
-  menu.innerHTML=items.map(x=>`<li role="none"><button type="button" role="menuitem" data-hud-context="${esc(x.key)}">${esc(x.label)}</button></li>`).join("");
-  setHudContextMenu(false);
+  const chateau=document.querySelector?.('.hud-places [data-hud-scene="home"] .hud-nav-label')?.textContent||"Château";
+  paintHudMenu("chateau",chateau,scene?hudContextItems():[]);
+  const place=scene?hudPlaceOf(scene):null;
+  paintHudMenu("lieu",place?.name||"",place?.items||[]);
 }
 function chooseHudContext(key){
   setHudContextMenu(false);
-  if(document.body.dataset.campScene==="tavern"&&typeof openTavernPlace==="function") openTavernPlace(key);
-  else if(hudContextMenuOf(document.body.dataset.campScene)==="home"&&typeof openBuildingPage==="function") openBuildingPage(key);
+  if(typeof openBuildingPage==="function") openBuildingPage(key);
+}
+function chooseHudPlace(key){
+  setHudContextMenu(false,false,"lieu");
+  hudPlaceOf(document.body.dataset.campScene)?.choose(key);
 }
 // Le menu d'une action de droite (Combat : les combats du jour, s'il y en a plusieurs), au-dessus de son picto.
 function setHudActionMenu(button,items=[]){
@@ -562,14 +580,16 @@ function initializeScreenUi(){
     openHudScene(button);
   });
   $("hud-pause-btn").addEventListener("click",()=>setPauseOpen(true));
-  $("hud-context-btn").addEventListener("click",()=>{
-    const menu=$("hud-context-menu");
-    setHudContextMenu(menu.hidden||menu.classList.contains("is-closing"),true);
-  });
-  $("hud-context-menu").addEventListener("click",event=>{
-    const item=event.target.closest("[data-hud-context]");
-    if(item) chooseHudContext(item.dataset.hudContext);
-  });
+  for(const [kind,ids] of Object.entries(HUD_MENUS)){
+    $(ids.btn).addEventListener("click",()=>{
+      const menu=$(ids.menu);
+      setHudContextMenu(menu.hidden||menu.classList.contains("is-closing"),true,kind);
+    });
+    $(ids.menu).addEventListener("click",event=>{
+      const item=event.target.closest(`[${ids.attr}]`);
+      if(item) (kind==="chateau"?chooseHudContext:chooseHudPlace)(item.dataset[ids.data]);
+    });
+  }
   document.querySelector(".hud-actions").addEventListener("click",event=>{
     const button=event.target.closest?.("[data-hud-action]");
     if(button&&!button.disabled) runHudAction(button.dataset.hudAction,button);
@@ -580,16 +600,18 @@ function initializeScreenUi(){
   });
   // Un clic ailleurs ou Échap referme les menus et le journal (Échap n'ouvre pas alors le menu de pause).
   document.addEventListener("click",event=>{
-    if(!$("hud-context-menu").hidden&&!event.target.closest?.("#hud-context")) setHudContextMenu(false,true);
+    for(const [kind,ids] of Object.entries(HUD_MENUS))
+      if(!$(ids.menu).hidden&&!event.target.closest?.("#"+ids.box)) setHudContextMenu(false,true,kind);
     if(!$("hud-action-menu").hidden&&!event.target.closest?.("#hud-action-menu, [data-hud-action]")) setHudActionMenu(null);
     if(!$("hud-journal").hidden&&!event.target.closest?.("#hud-journal, #hud-journal-btn")) toggleHudJournal(false);
   });
   window.addEventListener("keydown",event=>{
     if(event.key!=="Escape") return;
-    if($("hud-context-menu").hidden&&$("hud-action-menu").hidden&&$("hud-journal").hidden) return;
+    if($("hud-context-menu").hidden&&$("hud-place-menu").hidden&&$("hud-action-menu").hidden&&$("hud-journal").hidden) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     setHudContextMenu(false,true);
+    setHudContextMenu(false,true,"lieu");
     setHudActionMenu(null);
     toggleHudJournal(false);
   },true);
@@ -605,6 +627,13 @@ function initializeScreenUi(){
     if(event.key!=="Escape"||event.repeat) return;
     if(!$("game-pause").classList.contains("hidden")){event.preventDefault();setPauseOpen(false);return;}
     if(document.querySelector("dialog[open]")) return;
+    // Le parchemin des mercenaires présents se ferme d'abord (camp-buildings-ui.js).
+    if(currentScreen()==="camp"&&typeof campPresence!=="undefined"&&campPresence.open){
+      event.preventDefault();
+      presenceReset();
+      renderBuildingPage();
+      return;
+    }
     if(currentScreen()==="camp"&&document.body.dataset.campScene==="merchant"&&typeof merchantHome!=="undefined"&&merchantHome.back()){
       event.preventDefault();
       return;
@@ -613,7 +642,11 @@ function initializeScreenUi(){
       event.preventDefault();
       return;
     }
-    if(currentScreen()==="camp"&&inCareBuilding(document.body.dataset.campScene)&&buildingPageCode!=="magic_school"&&typeof dispensaryUi!=="undefined"&&dispensaryUi.back()){
+    if(currentScreen()==="camp"&&document.body.dataset.campScene==="building"&&typeof trainingBuildingUi!=="undefined"&&trainingBuildingUi.back()){
+      event.preventDefault();
+      return;
+    }
+    if(currentScreen()==="camp"&&document.body.dataset.campScene==="building"&&typeof buildingPageCode!=="undefined"&&["dispensary","baths"].includes(buildingPageCode)&&typeof dispensaryUi!=="undefined"&&dispensaryUi.back()){
       event.preventDefault();
       return;
     }

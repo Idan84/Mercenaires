@@ -2,6 +2,7 @@
    (#lieutenants-dialog, Idan, 2026-12-23 : « le même design que la partie all mercenaries ») reprend ses règles. */
 body[data-screen="camp"][data-camp-scene="mercenaries"]{overflow:hidden}
 body[data-screen="camp"][data-camp-scene="mercenaries"] #game-hud,
+body[data-camp-scene="mercenaries"] #dormitory-build,
 body[data-camp-scene="mercenaries"] #dormitory-view{display:none!important}
 body[data-camp-scene="mercenaries"] .dormitory-scene{animation:none;transform:none}
 body[data-camp-scene="mercenaries"] #roster-panel{

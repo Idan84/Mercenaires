@@ -1,32 +1,35 @@
 /* Le SVG place les deux calques dans le même repère. Le HUD reste celui du capitaine. */
 [data-camp-scene-panel="merchant"]:not(.hidden) {
   position:fixed;inset:0;max-width:none;display:flex;align-items:center;
-  box-sizing:border-box;padding:var(--hud-top-z) 18px calc(var(--hb-B-z) * 1.37);
+  box-sizing:border-box;padding:var(--hud-top-z) 18px calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
   animation:none;isolation:isolate;
 }
 #merchant-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-#merchant-home{width:464px;padding:38px;gap:0;display:block}
-#merchant-home header{text-align:center;padding:0 0 20px}
-#merchant-home header img{width:56px;height:56px}
-#merchant-home h2{color:var(--bordeaux);font:700 36px/1.1 var(--police-texte)}
-#merchant-home em{font-size:24px;color:var(--encre-2)}
-#merchant-home .dorm-row{
-  width:100%;height:96px;grid-template-columns:86px 1fr 30px;gap:14px;
-  background:none;border:0;border-top:1px solid #82582c80;border-radius:0;box-shadow:none;
-  color:var(--encre);padding:0 8px;
-}
-#merchant-home .dorm-row:is(:hover,:focus-visible){background:#79241120;color:var(--bordeaux)}
-#merchant-home .dorm-row-text b{font-size:29px;white-space:normal}
-#merchant-home small{font-size:22px;font-style:italic}
-#merchant-home .dorm-chevron{font-size:42px;color:var(--bordeaux)}
+#merchant-home{gap:0;display:block}
+/* Les lignes du menu dans la carte claire (Idan, 2026-12-25 : « Cartes claires » ; la carte : styles.css, .dorm-row). */
+/* Le menu reste ouvert pendant l'achat et la vente (Chatty, V6) : la ligne ouverte garde l'anneau doré du survol. */
+#merchant-home .dorm-row[aria-pressed="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(120,86,42,.18),0 4px 10px rgba(60,40,20,.35),0 0 0 2px rgba(201,164,97,.7)}
+/* Mêmes écarts que l'Intendance : 22 px sous le titre de la carte, 14 px avant les lignes. */
+#merchant-home .carte-directeur{margin:22px 0 14px}
 #merchant-home .dorm-row-icon{position:relative}
 #merchant-home .dorm-row-icon>img{width:68px;max-height:70px;object-fit:contain}
 #merchant-home .dorm-row-icon>img+img{position:absolute;width:44px;bottom:2px;right:9px}
 #merchant-home [data-shop-open="goods"] img:first-child{width:56px;transform:translate(-9px,-6px)}
-.merchant-others{border-top:1px solid #82582c80}
+/* Un peu d'air avant les autres marchands (Idan, 2026-12-26) ; Serge garde la balance, l'itinérant le picto de sa culture. */
+.merchant-others{margin-top:18px;border-top:1px solid #82582c80}
 #merchant-home h3{margin:12px 0 6px;text-align:center;color:var(--bordeaux);font:700 25px var(--police-texte)}
 #merchant-home .merchant-others .dorm-row{height:80px;border:0;grid-template-columns:62px 1fr 24px}
 #merchant-home .merchant-others b{font-size:25px}
 #merchant-home .merchant-portrait,#merchant-home .merchant-others .dorm-row-icon>img{width:50px;height:50px;border-radius:50%}
 #merchant-home .merchant-initials{font-size:19px}
-#merchant-trade{margin:auto;width:min(1200px,94%);max-height:100%}
+#merchant-home .merchant-others .dorm-row-icon>.picto{width:56px;height:56px;margin:0;border-radius:0;object-fit:contain}
+#merchant-home{flex:none}
+#merchant-trade{position:relative;flex:1;min-width:0;margin:0 12px 0 16px}
+#merchant-trade .qm-columns:not(.village-goods){grid-template-columns:610px 1fr}
+#merchant-trade .qm-line{align-content:space-evenly;display:grid;row-gap:25px;padding-bottom:30px;justify-items:center;text-align:center}
+#merchant-trade .qm-line .merchant-price{display:block;position:absolute;top:100%;width:100%;color:#482809;margin-top:12px;font:700 23px var(--qm-body)}
+#merchant-trade .qm-line .merchant-price.is-short{color:#8f221a}
+#merchant-trade .qm-actions{align-items:center}
+#merchant-trade .qm-actions button{width:auto;min-width:300px}
+#merchant-trade .qm-actions button:disabled{opacity:.55}
+#merchant-trade .qm-category{padding-left:88px}

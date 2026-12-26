@@ -281,7 +281,9 @@ function showNextLieutenantReport(){
 
 function initializeLieutenantUi(){
   document.addEventListener("click",event=>{
-    if(event.target.closest?.("[data-lieutenants-open]")){ openLieutenantsWindow(); return; }
+    // Le lien du Dortoir, ou une case libre des lieutenants (« pick » : le choix d'un lieutenant, tout de suite).
+    const open=event.target.closest?.("[data-lieutenants-open]");
+    if(open){ openLieutenantsWindow(open.dataset.lieutenantsOpen||"list"); return; }
     if(event.target.closest?.("[data-lieutenant-pick]")){ lieutenantsWindow.view="pick"; lieutenantsWindow.page=0; renderLieutenantsWindow(); return; }
     const turn=event.target.closest?.("[data-lieutenants-page]");
     if(turn){ lieutenantsWindow.page+=Number(turn.dataset.lieutenantsPage)||0; renderLieutenantsWindow(); return; }

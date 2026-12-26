@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const web=path.join(__dirname,"../prototype-web");
 const events={};
-const handlers={},opened=[],talks=[];
+const handlers={},opened=[];
 let background,level=1,work=null;
 const box={
   classList:{toggle(){}},
@@ -29,14 +29,17 @@ const context=vm.createContext({
   document:{body:{style:{setProperty(key,value){background=value;}}},addEventListener(type,fn){events[type]=fn;}},
   medicCopy:()=>({}),currentMedic:()=>null,medicCandidates:()=>company.roster,medicSkill:()=>47,
   mercenaryTagLists:()=>new Map(),renderAvatar:()=>"",characterTitle:()=>({name:"Oracle"}),
-  showCharacter:m=>opened.push(m.id),ficheDiscuter:m=>talks.push(m.id)
+  showCharacter:m=>opened.push(m.id)
 });
 for(const f of ["camp-buildings-ui.js","dispensary-ui.js","baths-ui.js"])
   vm.runInContext(fs.readFileSync(path.join(web,f),"utf8"),context);
 const ui=vm.runInContext("dispensaryUi",context);
 context.initializeCampBuildingsUi();
 const click=dataset=>handlers.click({target:{closest:()=>({dataset})}});
-const ids=()=>Array.from(box.innerHTML.matchAll(/data-disp-patient="(\d+)"/g),m=>Number(m[1]));
+// Les mercenaires présents (camp-buildings-ui.js) : ouvrir, tourner les pages, fermer, comme le ferait un clic.
+const presence=dataset=>events.click({target:{closest:sel=>sel.includes("data-presence")?{dataset}:null}});
+const sheet=()=>box.innerHTML.split('<section class="dorm-sheet presence-sheet"')[1]||"";
+const ids=()=>Array.from(sheet().matchAll(/data-character-id="(\d+)"/g),m=>Number(m[1]));
 const load=n=>{
   company.roster=Array.from({length:n},(_,i)=>({id:i,name:"M"+i,recovery:{kind:"wounded",daysLeft:n-i}}));
   company.roster.push({id:900,recovery:{kind:"fatigued",daysLeft:1}},{id:901});
@@ -47,7 +50,7 @@ for(level=1;level<=5;level++){
   assert.equal(background,'url("assets/dispensary/level-'+level+'.webp")');
   assert.ok(fs.existsSync(path.join(web,"assets/dispensary/level-"+level+".webp")));
   assert.match(box.innerHTML,/Aucun blessé/);
-  assert.match(box.innerHTML,/Convalescence −35 %/);
+  assert.doesNotMatch(box.innerHTML,/Convalescence/,"plus de convalescence sous le niveau (Idan, 2026-12-26)");
   assert.equal(box.innerHTML.includes("Niveau maximal"),level===5);
 }
 level=1;
@@ -55,45 +58,51 @@ work={level:2,endDay:4};
 load(1);
 assert.match(box.innerHTML,/prêt dans 3 jours/);
 work=null;
-for(const n of [1,19,20,21,40,41,100]){
+// Le bouton du dispensaire, puis le parchemin des blessés à droite (Idan, 2026-12-26) : le titre rouge, deux lignes sur le
+// lieu, les cartes du registre (portrait, nom, titre, jours restants), dix par page, du plus court au plus long ; la
+// croix referme.
+for(const n of [1,9,10,11,20,21,41]){
   load(n);
-  click({disp:"patients"});
-  assert.equal(box.innerHTML.includes("<nav"),n>20);
+  assert.match(box.innerHTML,new RegExp('data-presence-open="dispensary" aria-pressed="false"[\\s\\S]*<b>Voir les blessés</b><small>'+n+' en convalescence</small>'));
+  assert.equal(sheet(),"","fermé à l'arrivée");
+  presence({presenceOpen:"dispensary"});
+  assert.match(sheet(),/<h2 class="presence-titre">Les mercenaires blessés<\/h2>/);
+  assert.match(sheet(),/<p class="presence-texte">Un meilleur médecin et un meilleur dispensaire réduisent le temps de convalescence\.<\/p>/);
+  assert.doesNotMatch(sheet(),/presence-jauge/,"pas de places au dispensaire");
+  assert.equal(sheet().includes("<nav"),n>10);
   const seen=ids();
-  for(let i=1;i<Math.ceil(n/20);i++){
-    if(i===1) click({disp:"next"}); else handlers.wheel({deltaY:100});
-    seen.push(...ids());
-  }
+  for(let i=1;i<Math.ceil(n/10);i++){ presence({presenceStep:"1"}); seen.push(...ids()); }
   assert.deepEqual(seen,Array.from({length:n},(_,i)=>n-1-i));
-  assert.equal(company.roster[0].id,0);
-  assert.ok(ui.back());
+  presence({presenceClose:""});
+  assert.equal(sheet(),"");
 }
 load(41);
-click({disp:"patients"});
-click({disp:"next"});
-click({dispPatient:"18"});
-assert.deepEqual(opened,[18]);
-assert.deepEqual(talks,[18]);
+presence({presenceOpen:"dispensary"});
+presence({presenceStep:"1"});
+assert.match(sheet(),/2 \/ 5/);
+assert.match(sheet(),/class="disp-grid presence-cartes"/);
+assert.match(sheet(),/<button type="button" class="disp-entry"  data-character-id="30">[\s\S]*?<strong>M30<\/strong><em>Oracle<\/em><b>11 jours<\/b>/);
+assert.doesNotMatch(sheet(),/data-bulle="Voir|title=/,"ni infobulle native ni phrase");
 context.renderBuildingPage();
-assert.match(box.innerHTML,/2 \/ 3/);
-handlers.wheel({deltaY:-100});
-assert.match(box.innerHTML,/1 \/ 3/);
-click({disp:"next"});
-click({disp:"next"});
-assert.deepEqual(ids(),[0]);
-click({dispPatient:"0"});
-assert.deepEqual(talks,[18]);
-delete company.roster[0].recovery;
-context.renderBuildingPage();
-assert.match(box.innerHTML,/2 \/ 2/);
-assert.equal(ids().length,20);
+assert.match(sheet(),/2 \/ 5/,"la page reste au rendu suivant");
+events.wheel({deltaY:100,target:{closest:sel=>sel===".presence-sheet"?{}:null},preventDefault(){}});
+assert.match(sheet(),/3 \/ 5/,"la molette tourne les pages");
+context.openBuildingPage("baths");
+context.openBuildingPage("dispensary");
+assert.equal(sheet(),"","changer de lieu referme le parchemin");
+presence({presenceOpen:"dispensary"});
 company.roster.forEach(m=>delete m.recovery);
 context.renderBuildingPage();
-assert.match(box.innerHTML,/Aucun blessé/);
+assert.match(box.innerHTML,/<small>Aucun blessé<\/small>/);
+assert.match(sheet(),/<p class="presence-vide">Aucun blessé\. Soit vous êtes remarquablement compétent, soit personne n’est rentré\.<\/p>/);
+// Poste vacant : le carré + et « Proposer le poste » ouvrent le choix du médecin.
+assert.match(box.innerHTML,/<button type="button" class="cd-avatar cd-plus" data-disp="appoint" aria-label="Proposer le poste">/);
+assert.match(box.innerHTML,/<span class="cd-titre">Médecin<\/span><span class="cd-nom">Proposer le poste<\/span>/);
 click({disp:"appoint"});
 assert.match(box.innerHTML,/1 \/ 3/);
+assert.equal(sheet(),"","nommer un médecin referme le parchemin");
 click({disp:"close"});
-assert.match(box.innerHTML,/Voir les blessés|Aucun blessé/);
+assert.match(box.innerHTML,/Voir les blessés/);
 context.currentMedic=()=>({id:42,name:"Mechtild"});
 context.medicEffectDetail=()=>"Soins";
 context.renderReputationStars=()=>"★★★";
@@ -101,12 +110,15 @@ context.medicFill=()=>"Médecin";
 company.gold=0;
 load(21);
 assert.match(box.innerHTML,/Mechtild/);
-assert.match(box.innerHTML,/data-medic-recall/);
+// La carte du directeur (Idan, 2026-12-26) : son nom et son avatar ouvrent sa fiche, l'icône sa discussion (on l'y renvoie).
+assert.match(box.innerHTML,/<div class="carte-directeur" data-bulle="Soins">[\s\S]*?<span class="cd-titre">Médecin<\/span><span class="cd-nom">Mechtild<\/span>/);
+assert.match(box.innerHTML,/class="cd-avatar" data-character-id="42"/);
+assert.match(box.innerHTML,/class="cd-parler" data-character-talk="42"/);
 assert.match(box.innerHTML,/data-camp-build="dispensary" disabled/);
 assert.match(box.innerHTML,/dorm-cost is-short/);
 assert.doesNotMatch(box.innerHTML,/pas assez d’or/);
 assert.ok(box.innerHTML.includes("upgrade-dispensary.webp"));
-console.log("Dispensaire : cinq fonds, convalescence, pagination, discussions et nominations OK");
+console.log("Dispensaire : cinq fonds, mercenaires présents (blessés), pagination et nominations OK");
 
 // Les bains partagent le registre mais n'affichent que les fatigués.
 const defs=require("../data/reference/camp-buildings.json").rows;
@@ -144,7 +156,7 @@ for(let i=1;i<=5;i++){
     assert.ok(box.innerHTML.includes("upgrade-baths.webp"));
     assert.ok(box.innerHTML.includes("baths-"+i+".webp"));
     assert.equal(box.innerHTML.includes('data-disp="sauna"'),j>0);
-    assert.match(box.innerHTML,/Aucun mercenaire fatigué/);
+    assert.match(box.innerHTML,/<b>Voir les fatigués<\/b><small>Aucun fatigué<\/small>/);
     if(!j){
       assert.doesNotMatch(box.innerHTML,/door-|bath-hit/);
       assert.match(box.innerHTML,/data-camp-build="baths_sauna"/);
@@ -159,8 +171,10 @@ for(let i=1;i<=5;i++){
       assert.ok(box.innerHTML.includes("Bains de niveau "+(j+1)+" requis"));
       assert.match(box.innerHTML,/dorm-cost is-short/);
     }
-    assert.match(box.innerHTML,/Réserve de mana/);
-    assert.match(box.innerHTML,/data-captain-training/);
+    // Ni ce que la salle entraîne, ni « Aujourd’hui au sauna » (Idan, 2026-12-25 : la version de la Salle de la Vie).
+    assert.doesNotMatch(box.innerHTML,/Réserve de mana|Entraînement par la|Aujourd’hui au sauna/);
+    assert.match(box.innerHTML,/data-presence-open="baths_sauna"[\s\S]*<b>À l’entraînement<\/b><small>Personne aujourd’hui<\/small>/);
+    assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
     assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
     context.renderBuildingPage();
     assert.doesNotMatch(box.innerHTML,/is-entering/);
@@ -178,47 +192,50 @@ assert.match(box.innerHTML,/Sauna en construction/);
 assert.doesNotMatch(box.innerHTML,/door-|bath-hit/);
 construction=null;
 levels[sauna]=3;
-for(const n of [1,19,20,21,40,41,100]){
+// Les fatigués : le même module, dix par page.
+for(const n of [1,10,11,20,41]){
   fill(n);
-  click({disp:"rest"});
-  assert.match(box.innerHTML,/Les fatigués/);
-  assert.equal(box.innerHTML.includes("<nav"),n>20);
+  presence({presenceOpen:"baths"});
+  assert.match(sheet(),/<h2 class="presence-titre">Les mercenaires fatigués<\/h2>/);
+  assert.match(sheet(),/De meilleurs bains réduisent la fatigue et font récupérer plus de mana chaque jour\./);
+  assert.equal(sheet().includes("<nav"),n>10);
   const seen=ids();
-  for(let i=1;i<Math.ceil(n/20);i++){
-    if(i===1) click({disp:"next"}); else handlers.wheel({deltaY:100});
-    seen.push(...ids());
-  }
+  for(let i=1;i<Math.ceil(n/10);i++){ presence({presenceStep:"1"}); seen.push(...ids()); }
   assert.deepEqual(seen,Array.from({length:n},(_,i)=>n-i));
-  assert.ok(ui.back());
+  presence({presenceClose:""});
 }
-fill(21);
-click({disp:"rest"});
-click({disp:"next"});
-click({dispPatient:"1"});
-assert.equal(talks.at(-1),1);
-context.renderBuildingPage();
-assert.deepEqual(ids(),[1]);
+fill(2);
 delete company.roster[0].recovery;
-context.renderBuildingPage();
-assert.equal(ids().length,20);
-assert.doesNotMatch(box.innerHTML,/<nav/);
-click({disp:"close"});
 rules.captainTraining=()=>null;
 day.entries=[{code:sauna,id:2,xp:4},{code:sauna,id:1,xp:7}];
 click({disp:"sauna"});
-assert.match(box.innerHTML,/En pause/);
-assert.match(box.innerHTML,/\+7 XP/);
-assert.match(box.innerHTML,/data-train-sauna/);
+assert.match(box.innerHTML,/<b>À l’entraînement<\/b><small>2 mercenaires<\/small>/);
+presence({presenceOpen:"baths_sauna"});
+// La salle d'entraînement : la jauge du Dortoir, ce qu'on y travaille, l'XP du jour ou « En pause » (au repos).
+assert.match(sheet(),/<h2 class="presence-titre">À l’entraînement<\/h2>/);
+assert.match(sheet(),/<div class="presence-jauge"><div class="dorm-places">[\s\S]*<strong>2 \/ 2 places<\/strong><span>0 place libre<\/span>/);
+assert.match(sheet(),/L’entraînement permet de progresser en réserve de mana\./);
+assert.match(sheet(),/data-busy data-bulle="[^"]+" data-character-id="2"[\s\S]*?<b>En pause<\/b>/);
+assert.match(sheet(),/<b>\+7 XP par jour<\/b>/);
+// Le capitaine (Idan, 2026-12-26) : « S'entraîner personnellement » en bas du parchemin ; choisi, sa carte en tête de la
+// grille, avec une petite croix pour le retirer ; il n'apparaît pas une seconde fois parmi les élèves.
+assert.match(sheet(),/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-captain-train="baths_sauna">S’entraîner personnellement<\/button><\/div>/);
 let choice;
 context.chooseCaptainTraining=code=>{choice=code;};
-events.click({target:{closest:s=>s==="[data-train-sauna]"}});
+events.click({target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:sauna}}:null}});
 assert.equal(choice,sauna);
 rules.captainTraining=()=>choice;
+company.roster.push({id:0,name:"Aldric"});
 context.renderBuildingPage();
-assert.doesNotMatch(box.innerHTML,/data-train-sauna/);
-assert.match(box.innerHTML,/data-captain-training/);
-events.change({target:{closest:s=>s==="[data-captain-training]"?{value:""}:null}});
+assert.match(sheet(),/<div class="presence-slot is-captain"><button type="button" class="disp-entry"  data-character-id="0">[\s\S]*?<strong>Aldric<\/strong><em>Oracle<\/em><b>Dès demain<\/b>[\s\S]*?<button type="button" class="presence-retirer" data-captain-train="" aria-label="Retirer le capitaine de l’entraînement">×<\/button><\/div>/);
+assert.doesNotMatch(sheet(),/S’entraîner personnellement/,"le bouton disparaît");
+day.entries.push({code:sauna,id:0,xp:9});
+context.renderBuildingPage();
+assert.match(sheet(),/<strong>Aldric<\/strong><em>Oracle<\/em><b>\+9 XP par jour<\/b>/);
+assert.equal((sheet().match(/data-character-id="0"/g)||[]).length,1,"une seule carte du capitaine");
+events.click({target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:""}}:null}});
 assert.equal(choice,"");
+presence({presenceClose:""});
 context.openBuildingPage("dispensary");
 assert.doesNotMatch(box.innerHTML,/bath-world/);
-console.log("Bains : 25 raccords, chantier, sauna, entraînement et pagination de 0 à 100 fatigués OK");
+console.log("Bains : 25 raccords, chantier, sauna, mercenaires présents (fatigués, élèves) OK");

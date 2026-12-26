@@ -217,18 +217,23 @@ const log=[];
 const game={campaign:state};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,chooseCaptainTraining,logSchoolDay,campBuildingCard,captainTrainingChoice};")(
+  js+"\nreturn {renderCampBuildings,chooseCaptainTraining,logSchoolDay,campBuildingCard,captainTrainingButton};")(
   game,$,fmt,esc,()=>rules,String,(message,kind)=>log.push({message,kind}),()=>{},()=>{},{baseURI:"https://jeu.test/",body:{style:{setProperty:()=>{}}}});
 rules.advanceTime(state,1);
 ui.renderCampBuildings();
 // La gestion d'un bâtiment passe par sa page (Idan, 2026-12-01) : ses encarts (l'encart de chaque bâtiment, ses salles
 // dedans, et le choix du capitaine) sont ceux des pages de bâtiment.
-const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("")+ui.captainTrainingChoice(game.campaign);
+const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("");
 const html=pages();
 const fireStudents=rules.schoolDayOf(state).entries.filter(e=>e.code==="magic_room_fire");
-assert.match(html,new RegExp(`Salle du Feu<\\/strong><span>Niveau 2 · <span class="building-places" title="Aujourd’hui : [^"]+">${fireStudents.length}\\/2 places<\\/span>`));
-// Le capitaine : une ligne sous les bâtiments, ses salles rangées par bâtiment (Idan, 2026-11-03).
-assert.match(html,/<label class="building-captain"[^>]*>Le capitaine\s*<select data-captain-training><option value="">À la taverne<\/option><optgroup label="École de magie"><option value="magic_school">Salle généraliste<\/option><option value="magic_room_fire" selected>Salle du Feu<\/option><\/optgroup><\/select><\/label>/);
+// Les places de la salle, sans l'occupation (Idan, 2026-12-25 : « 1 place ») ; les élèves du jour sont affichés dessous.
+assert.ok(fireStudents.length>0);
+assert.match(html,/Salle du Feu<\/strong><span>Niveau 2 · 2 places<\/span>/);
+// Le capitaine : le même bouton dans chaque salle (Idan, 2026-12-25 : « Bouton seul », « Bouton rouge ») ; dans la salle
+// choisie, le bouton rouge, dont le clic le renvoie à la taverne (data-captain-train vide).
+assert.match(html,/<button type="button" class="cap-btn captain-train" data-captain-train="magic_school">Entraîner le capitaine ici<\/button>/);
+assert.match(html,/<button type="button" class="cap-btn captain-train is-chosen" data-captain-train="" aria-pressed="true">Entraînement du capitaine<\/button>/);
+assert.doesNotMatch(html,/data-captain-train="magic_room_fire"/,"pas de bouton « ici » dans la salle déjà choisie");
 ui.chooseCaptainTraining("magic_school");
 assert.equal(state.company.camp.captainTraining,"magic_school");
 assert.deepEqual(log.at(-1),{message:"Dès demain matin, le capitaine s’entraîne : salle généraliste.",kind:"info"});

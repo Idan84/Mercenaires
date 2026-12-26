@@ -196,9 +196,11 @@ const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:(key,va
 const game={campaign:rules.createCampaign({captain,squad:[]})};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,renderDormitory,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab,chooseBuildSlaves};")(
+  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab,chooseBuildSlaves};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub);
-const company=()=>elements["camp-buildings"].innerHTML,dormitory=()=>elements["dormitory-view"].innerHTML;
+// Le Dortoir et son parchemin Construction, à droite (Idan, 2026-12-26).
+const company=()=>elements["camp-buildings"].innerHTML,sheet=()=>elements["dormitory-view"].innerHTML,build=()=>$("dormitory-build").innerHTML;
+const dormitory=()=>sheet()+build();
 {
   // Les manuels à l'École, les montures à la Grange (Idan, 2026-12-01 : « on doit avoir l'action dans l'école de magie.
   // Montures idem ») : les cases de l'Intendance ; un clic ouvre son menu (« Apprendre à… », « Proposer à… »).
@@ -240,18 +242,50 @@ assert.match(company(),/<h4>Dortoir <small>niveau 0<\/small><\/h4>\s*<p class="b
 assert.match(company(),/<button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Y aller<\/button>/);
 assert.doesNotMatch(company(),/data-dorm-expand|data-dorm-quality/,"les chantiers se lancent au dortoir");
 assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/dortoir-0.jpg")',"niveau 0 : son image");
+// Le Dortoir : Mes mercenaires puis Construction, qui ouvre à droite les chantiers et la chambre VIP, grisée (à venir).
+assert.equal(build(),"","le parchemin Construction est fermé");
+assert.equal($("dormitory-build").hidden,true);
+assert.match(sheet(),/data-destination="Mes mercenaires">[\s\S]*?data-dorm-build aria-pressed="false">\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--construction" src="assets\/hud\/pictos-bas\/construction\.webp"[^>]*><\/span>\s*<span class="dorm-row-text"><b>Construction<\/b><small>Aucun chantier<\/small><\/span>/);
+assert.doesNotMatch(sheet(),/data-dorm-expand|data-dorm-quality|data-dorm-quarter|data-build-slaves/,"les chantiers sont dans le parchemin Construction");
+ui.setDormitoryBuild(true);
+assert.equal($("dormitory-build").hidden,false);
+// Le parchemin commun (Idan, 2026-12-26 : « fais une classe CSS pour tout harmoniser d'un coup plus tard ») : largeur,
+// marges intérieures et écart entre les cartes dans :root, appliqués par .parchemin, jamais redéfinis par les lieux.
+{
+  const web=f=>fs.readFileSync(path.join(ROOT,"prototype-web",f),"utf8");
+  const styles=web("styles.css");
+  assert.match(styles,/--parchemin-pad:40px;--parchemin-pad-bas:40px;--parchemin-ecart:10px;/);
+  assert.match(styles,/\.parchemin\{box-sizing:border-box;width:var\(--parchemin-w\);padding:var\(--parchemin-pad\) var\(--parchemin-pad\) var\(--parchemin-pad-bas\)\}/);
+  assert.match(styles,/\.parchemin \.dorm-rows\{gap:var\(--parchemin-ecart\)\}/);
+  for(const [f,markup] of [["camp-buildings-ui.js",'<div class="dorm-sheet parchemin">'],["index.html",'<nav id="merchant-home" class="dorm-sheet parchemin"'],
+    ["dispensary-ui.js",'"dorm-sheet parchemin disp-home"'],["baths-ui.js",'"dorm-sheet parchemin disp-home bath-room"'],
+    ["magic-school-ui.js",'"dorm-sheet parchemin magic-sheet'],["canteen-ui.js",'"canteen-menu parchemin']])
+    assert.ok(web(f).includes(markup),f+" : la classe commune");
+  assert.ok(web("index.html").includes('<div class="dormitory-panel qm-menu">\n          <div class="dorm-sheet parchemin">'),"l'Intendance");
+  // Les mercenaires présents : sa feuille, Échap qui le referme d'abord, la jauge du Dortoir partagée.
+  assert.ok(web("index.html").includes('<link rel="stylesheet" href="presence.css" />'));
+  assert.match(web("screen-ui.js"),/typeof campPresence!=="undefined"&&campPresence\.open\)\{\s*event\.preventDefault\(\);\s*presenceReset\(\);\s*renderBuildingPage\(\);/);
+  assert.match(web("presence.css"),/\.dorm-sheet\.presence-sheet\{--presence-h:640px;position:fixed;/);
+  assert.match(web("camp-buildings-ui.js"),/\$\{placesGauge\(used,capacity,\{count:dormitoryPlacesText\}\)\}/);
+  for(const f of ["intendance.css","merchant-home.css","dispensary.css","baths.css","magic-school.css"])
+    assert.doesNotMatch(web(f),/padding:40px 40px \d+px/,f+" : pas de marge intérieure locale");
+}
+assert.match(build(),/^<div class="dorm-sheet parchemin dorm-build-sheet">\s*<p class="titre-carte">Construction<\/p>\s*<button type="button" class="sheet-close" data-dorm-build-close/);
+assert.match(build(),/data-dorm-vip disabled>[\s\S]*?<b>Construire une chambre VIP<\/b><small>À venir<\/small>/);
+assert.match(sheet(),/data-dorm-build aria-pressed="true"/);
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");
-assert.match(dormitory(),/<p class="dorm-eyebrow">Dortoir<\/p>[\s\S]*?<h2>Paille humide<\/h2>\s*<p class="dorm-level">Niveau 0<\/p>/);
+// Sous le titre, plus de fatigue : la place de la ligne reste (Idan, 2026-12-26).
+assert.match(dormitory(),/<p class="titre-carte">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><span class="stn-detail">\u00a0<\/span><\/div>/);
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
 assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");
-const row=(attr,body)=>new RegExp('<button type="button" class="dorm-row" '+attr+'>[\\s\\S]*?'+body);
+const row=(attr,body)=>new RegExp('<button type="button" class="dorm-row(?: dorm-row--action)?" '+attr+'>[\\s\\S]*?'+body);
 // L'or, puis le bois et la pierre (Idan, 2026-12-24), puis les jours.
 const chip=(kind,picto,n,label)=>`<span class="dorm-cost dorm-cost--${kind}"><img src="assets/hud/${picto}.webp" alt="">${n}<span class="sr-only"> ${label}</span></span>`;
 const costs=(gold,days,wood=0,stone=0)=>`<img src="assets/hud/picto-or.webp" alt="">${gold}<span class="sr-only"> PO</span></span>${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days"><svg[^]*?</svg>${days}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span>`;
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b><small>\\+5 places</small>[\\s\\S]*?'+costs(100,2,40)));
 // La case des esclaves, au-dessus des chantiers.
-assert.match(dormitory(),/<i class="dorm-rule" aria-hidden="true"><\/i>\s*<label class="build-slaves" data-bulle="Or du chantier \+50 %, durée divisée par 2"><input type="checkbox" data-build-slaves><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label>\s*<div class="dorm-rows">/);
+assert.match(dormitory(),/data-dorm-build-close aria-label="Fermer la construction">×<\/button>\s*<label class="build-slaves" data-bulle="Or du chantier \+50 %, durée divisée par 2"><input type="checkbox" data-build-slaves><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label>\s*<div class="dorm-rows">/);
 // La case du kit doré d'Idan (Idan, 2026-12-24 : « un peu plus joli »), vide ou cochée ; la vraie case cachée dessous.
 {
   const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
@@ -260,8 +294,8 @@ assert.match(dormitory(),/<i class="dorm-rule" aria-hidden="true"><\/i>\s*<label
   assert.match(css,/\.build-slaves input:checked\+\.build-slaves-box\{background:url\("assets\/kit\/icones\/case-cochee\.webp"\)/);
   for(const icon of ["case-vide","case-cochee"]) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","kit","icones",icon+".webp")),icon);
 }
-assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" title="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Paillasses</small>[\\s\\S]*?'+costs(500,3,160,40)));
-assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 1"','<b>Quartier du lieutenant</b><small>Construire</small>[\\s\\S]*?'+costs("1 000",5,260,140)));
+assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" data-bulle="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Réduit la fatigue</small>[\\s\\S]*?'+costs(500,3,160,40)));
+assert.match(dormitory(),row('data-dorm-quarter data-bulle="Quartier du lieutenant n° 1"','<b>Quartier du lieutenant</b><small>Construire</small>[\\s\\S]*?'+costs("1 000",5,260,140)));
 // Sans le capitaine, comme le titre de la liste à côté (Idan, 2026-12-22) : ici, le capitaine seul.
 assert.match(dormitory(),row('data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"','<b>Mes mercenaires</b><small>0 mercenaire</small>'));
 for(const icon of ["agrandir","ameliorer","quartier","mercenaires","lit","chevrons"]){
@@ -280,7 +314,8 @@ assert.deepEqual(log.at(-1),{message:"Agrandissement du dortoir lancé : 100 PO,
 assert.deepEqual([saved,rendered],[1,1]);
 ui.renderCampBuildings();
 assert.match(dormitory(),/<p class="dorm-work"><svg[^]*?<\/svg>Chantier en cours : \+5 places, prêtes dans 2 jours\.<\/p>/);
-assert.match(dormitory(),/data-dorm-expand disabled>[\s\S]*data-dorm-quality disabled>[\s\S]*data-dorm-quarter disabled title=/,"pas de second chantier");
+assert.ok(!sheet().includes("dorm-work")&&build().includes("dorm-work"),"le chantier en cours, dans le parchemin Construction (Idan, 2026-12-26)");
+assert.match(dormitory(),/data-dorm-expand disabled>[\s\S]*data-dorm-quality disabled>[\s\S]*data-dorm-quarter disabled data-bulle=/,"pas de second chantier");
 assert.match(dormitory(),/data-open-camp-scene="mercenaries" data-destination="Mes mercenaires">/,"ses mercenaires, toujours");
 assert.match(company(),/<span class="building-work">Chantier en cours : \+5 places, prêtes dans 2 jours\.<\/span>/,"le chantier se voit aussi dans Ma Compagnie");
 rules.advanceTime(game.campaign,1);
@@ -308,15 +343,15 @@ assert.deepEqual(log.at(-1),{message:"Le dortoir est agrandi : +5 places, 45 en 
 Object.assign(game.campaign.company.camp,{construction:null,dormitoryQuality:1,lieutenantQuarters:1});
 game.campaign.company.gold=10000;game.campaign.company.wood=5000;game.campaign.company.stone=5000;
 ui.renderCampBuildings();
-assert.match(dormitory(),/Quartiers du lieutenant : 1<button type="button" class="dorm-link" data-lieutenants-open>Mes lieutenants<\/button><\/p>/,"le petit lien (Idan, 2026-12-23)");
-assert.match(dormitory(),row('data-dorm-quarter disabled title="Quartier du lieutenant n° 2"','<small>Dortoir de niveau 2 requis</small>[\\s\\S]*?<span class="dorm-cost">[^]*?4 000<'));
+assert.match(dormitory(),/Quartiers du lieutenant : 1<\/p>/,"plus de lien Mes lieutenants : les cases les montrent (Idan, 2026-12-26)");
+assert.match(dormitory(),row('data-dorm-quarter disabled data-bulle="Quartier du lieutenant n° 2"','<small>Dortoir de niveau 2 requis</small>[\\s\\S]*?<span class="dorm-cost">[^]*?4 000<'));
 game.campaign.company.wood=0;
 ui.renderDormitory();
 assert.match(dormitory(),/Dortoir de niveau 2 requis[^]*?dorm-cost--wood is-short/);
 game.campaign.company.wood=5000;
 game.campaign.company.camp.dormitoryQuality=2;
 ui.renderDormitory();
-assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 2"','<small>Construire</small>[\\s\\S]*?'+costs("4 000",10,850,750)));
+assert.match(dormitory(),row('data-dorm-quarter data-bulle="Quartier du lieutenant n° 2"','<small>Construire</small>[\\s\\S]*?'+costs("4 000",10,850,750)));
 ui.buildLieutenantQuarter();
 assert.deepEqual(log.at(-1),{message:"Construction lancée : quartier du lieutenant n° 2, 4 000 PO, 850 bois, 750 pierre, prêt dans 10 jours.",kind:"gear"});
 ui.renderCampBuildings();
@@ -332,7 +367,7 @@ for(const level of [1,2,7,10]){
   ui.renderDormitory();
   assert.equal(styles["--dormitory-bg"],`url("https://jeu.test/assets/dormitory/dortoir-${level}.jpg")`);
 }
-assert.match(dormitory(),/<h2>Quartiers de seigneur<\/h2>[\s\S]*<b>Améliorer<\/b><small>Qualité maximale<\/small>/);
+assert.match(dormitory(),/<span class="stn-nom">Quartiers de seigneur<\/span>[\s\S]*<b>Améliorer<\/b><small>Qualité maximale<\/small>/);
 for(const row of reference.dormitoryQuality.rows){
   assert.equal(row.image,`dortoir-${row.niveau}.jpg`);
   assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","dormitory",row.image)),row.image);
@@ -344,7 +379,7 @@ const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8")
 // La fenêtre Construction (Idan, 2026-12-23) : ni postes ni lieutenants ; les lieutenants, dans leur fenêtre (Dortoir).
 assert.match(index,/data-camp-scene-panel="company" aria-label="Construction">[\s\S]*?<p class="eyebrow" id="company-title">Compagnie sans nom<\/p>\s*<h2>Construction<\/h2>[\s\S]*?<\/div>\s*<\/div>\s*<section id="camp-buildings"/);
 assert.doesNotMatch(index,/company-posts|company-steward-panel|id="medic-panel"|id="director-panel"/,"les postes se nomment sur la page de leur bâtiment");
-assert.match(index,/<section id="dormitory-view" class="dormitory-panel"><\/section>\s*<!--/);
+assert.match(index,/<section id="dormitory-view" class="dormitory-panel"><\/section>\s*<section id="dormitory-build" class="dorm-build-panel" aria-label="Construction du dortoir" hidden><\/section>\s*<!--/);
 assert.doesNotMatch(index,/captain-summary/,"le capitaine et les postes passent dans Mes mercenaires (Idan, 2026-12-01)");
 assert.match(index,/<script src="camp-buildings-ui.js"><\/script>/);
 assert.match(index,/<section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">[\s\S]*?<section id="dormitory-view" class="dormitory-panel"><\/section>/);
@@ -363,4 +398,27 @@ assert.match(main,/" \+ dortoir " \+ fmt\(renown\.parts\.camp\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logCampWork\(report\.built\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8"),/dormitoryQuality: "dormitory-quality\.json"/);
 
-console.log("Dortoir : agrandir, qualité (Renommée, affinité), un chantier à la fois, sauvegarde, Ma Compagnie, écran Dortoir et ses fonds — OK");
+// Les lieutenants au Dortoir (Idan, 2026-12-26) : six cases sous les quartiers ; un lieutenant (sa fiche au clic), un
+// quartier libre (proposer le poste, grisé si on ne peut pas nommer), un quartier à construire (grisé).
+{
+  const officers=[{id:7,name:"Argosh"}];
+  const stub={quarters:3,block:i=>i>=1?{reason:"Il faut 20 mercenaires dans la compagnie pour un lieutenant de plus."}:null};
+  const card=new Function("game","fmt","esc","campaignRules","lieutenantRules","renderAvatar",
+    js+"\nreturn {dormitoryLieutenants,renderDirectorCard};")(
+    {referenceData:{}},fmt,esc,()=>({lieutenantQuarters:()=>stub.quarters}),
+    ()=>({lieutenantsOf:()=>officers,blocker:(c,extra=0)=>stub.block(extra),candidates:()=>[{id:9}]}),m=>`<avatar ${m.id}>`);
+  const html=card.dormitoryLieutenants({});
+  assert.equal((html.match(/class="carte-directeur carte-directeur--petite/g)||[]).length,6);
+  assert.match(html,/^<div class="dorm-lieutenants"><div class="carte-directeur carte-directeur--petite">[\s\S]*?data-character-id="7"[\s\S]*?<span class="cd-titre">Lieutenant<\/span><span class="cd-nom">Argosh<\/span>/);
+  assert.doesNotMatch(html,/cd-parler/,"pas d'icône de discussion");
+  assert.match(html,/<button type="button" class="cd-avatar cd-plus" data-lieutenants-open="pick" aria-label="Proposer le poste">/,"le quartier libre ouvre le choix");
+  assert.match(html,/data-bulle="Il faut 20 mercenaires[^"]*"[\s\S]*?data-lieutenants-open="pick" disabled/,"grisé quand on ne peut pas nommer");
+  assert.equal((html.match(/Quartier à construire/g)||[]).length,3);
+  // Un marchand (Idan, 2026-12-26) : pas de fiche à ouvrir (open:""), la discussion grisée.
+  const shop=card.renderDirectorCard({holder:{id:"village",name:"Serge Quivantou"},title:"Marchand du village",avatar:"<img>",open:"",talk:"disabled"});
+  assert.match(shop,/<span class="cd-avatar"><img><\/span><span class="cd-texte"><span class="cd-titre">Marchand du village<\/span><span class="cd-nom">Serge Quivantou<\/span><\/span>/);
+  assert.doesNotMatch(shop,/data-character-id/);
+  assert.match(shop,/<button type="button" class="cd-parler" disabled aria-label="Discuter avec Serge Quivantou">/);
+}
+
+console.log("Dortoir : agrandir, qualité (Renommée, affinité), un chantier à la fois, sauvegarde, Ma Compagnie, écran Dortoir et ses fonds, lieutenants — OK");

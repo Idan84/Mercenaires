@@ -60,35 +60,36 @@ const merchantHome = (() => {
       art.dataset.scene = key;
     }
     $("merchant-trade").classList.toggle("hidden", !trading);
-    sheet.classList.toggle("hidden", trading);
+    sheet.classList.toggle("hidden", false);
     if (!seller) { sheet.innerHTML = "<p>Aucun marchand disponible</p>"; return; }
-    if (trading) return;
+
     const icon = path => `<img alt="" src="assets/${path}.webp">`;
     const balance = icon("hud/pictos-bas/marchand");
     const row = (attr, image, title, detail) =>
       `<button type="button" class="dorm-row" ${attr}><span class="dorm-row-icon">${image}</span>
-       <span class="dorm-row-text"><b>${esc(title)}</b><small>${esc(detail)}</small></span><span class="dorm-chevron">›</span></button>`;
+       <span class="dorm-row-text"><b>${esc(title)}</b>${detail?`<small>${esc(detail)}</small>`:""}</span><span class="dorm-chevron">›</span></button>`;
     const count = (n, noun, suffix) => n+" "+noun+(n>1?"s":"")+" "+suffix;
     const other = local ? itinerant?.merchant : village?.merchant;
     const switcher = other ? `<section class="merchant-others"><h3>${local?"De passage aujourd’hui":"Autres marchands"}</h3>
       ${row('data-merchant-who="'+(local?"itinerant":"village")+'"',local?renderMerchantPortrait(other):balance,
         other.name,local?(other.culture||other.people||"De passage"):"Marchand du village")}</section>` : "";
-    sheet.innerHTML = `<header><p class="titre-carte">Marchand</p>${balance}<h2>${esc(seller.name)}</h2>
+    sheet.innerHTML = `<header><p class="titre-carte">Marchand</p>${trading&&visit.steward?merchantSteward(visit.steward):balance}<h2>${esc(seller.name)}</h2>
       <em>${esc(local?"Marchand du village":seller.culture||seller.people||"De passage")}</em></header>
-      <div class="dorm-rows">${row('data-shop-open="buy"',icon("intendance/weapon")+icon("intendance/shield"),"Acheter",count(visit.offers.length,"article","en vitrine"))}
+      <div class="dorm-rows">${row('data-shop-open="buy"',icon("intendance/weapon")+icon("intendance/shield"),"Acheter","")}
       ${row('data-shop-open="sell"',icon("hud/picto-or"),"Vendre",count(game.campaign.company.stock?.length||0,"objet","en réserve"))}
       ${local?row('data-shop-open="goods"',icon("hud/picto-bois")+icon("hud/picto-pierre"),"Bois et pierre","Cours du jour"):""}
       ${visit.special?row('data-merchant-talk',icon("creation/discussions-or"),"Parler","Rien que pour vous, capitaine"):""}</div>
       ${switcher}`;
+    for(const b of sheet.querySelectorAll("[data-shop-open]")) b.setAttribute("aria-pressed",String(trading&&b.dataset.shopOpen===merchantView.tab));
   }
   document.addEventListener("click", event => {
-    const button = event.target.closest?.("[data-shop-open],[data-shop-back]");
+    const button = event.target.closest?.("[data-shop-open]");
     if (!button) return;
-    if (button.hasAttribute("data-shop-back")) { back(); return; }
     merchantView.tab = button.dataset.shopOpen;
     if (merchantView.tab === "sell" && game.campaign.company.stock?.some(i=>i.forSale)) merchantView.kind = "sale";
+    resetMerchantPage();
     trading = true;
     renderMerchant();
   });
-  return {enter,render,back};
+  return {enter,render,back,get trading(){return trading;}};
 })();

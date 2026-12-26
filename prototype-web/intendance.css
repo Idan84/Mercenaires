@@ -1,5 +1,5 @@
 /* Intendance. Repère de jeu et parchemin du dortoir, indépendants du rang de renommée. */
-.qm-menu,.qm-box,#steward-talk-dialog{--qm-title:"Cinzel",Georgia,serif;--qm-body:"EB Garamond",Georgia,serif;--qm-wine:#741f19}
+.qm-menu,.qm-box,#merchant-content,#steward-talk-dialog{--qm-title:"Cinzel",Georgia,serif;--qm-body:"EB Garamond",Georgia,serif;--qm-wine:#741f19}
 .qm-menu{width:var(--parchemin-w);position:fixed;left:var(--parchemin-x);top:50%;transform:translateY(-50%);margin:0}
 .qm-menu .dorm-sheet{gap:12px;padding:40px 40px 44px}
 .qm-menu .dorm-rows{gap:14px}
@@ -26,51 +26,51 @@
 .qm-box h2::before,.qm-box h2::after{content:"";width:164px;height:26px;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat}
 #qm-window:not([data-view="pay"]) #social-policy-panel,#qm-window:not([data-view="stock"]) #qm-stock{display:none}
 /* Réserves */
-#quartermaster-tabs{margin:0;display:grid;grid-template-columns:repeat(14,1fr);height:124px;gap:0;overflow:visible;padding:4px 6px;background:linear-gradient(#36261b,#140c09);border:2px ridge #bf9951}
-#quartermaster-tabs .stock-tab{height:112px;padding:4px 1px;justify-content:center;border:2px solid transparent;color:#f8e6bf;font:600 19px/1 var(--qm-body)}
-#quartermaster-tabs .stock-tab img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 2px 2px #080501)}
-#quartermaster-tabs .stock-tab:last-child{border-left-color:#ab8349}
-#quartermaster-tabs .stock-tab small{color:inherit;font:700 19px/1 var(--qm-body)}
-#quartermaster-tabs .stock-tab.active{background:#661a19;box-shadow:inset 0 0 15px #1f0a08;border:3px ridge #dcab65;border-radius:8px}
-#quartermaster-tabs .stock-tab:not(:disabled):hover{filter:brightness(1.28)}
+:is(#quartermaster-tabs,#merchant-content .stock-tabs){margin:0;display:grid;grid-template-columns:repeat(14,1fr);height:124px;gap:0;overflow:visible;padding:4px 6px;background:linear-gradient(#36261b,#140c09);border:2px ridge #bf9951}
+:is(#quartermaster-tabs,#merchant-content .stock-tabs) .stock-tab{height:112px;padding:4px 1px;justify-content:center;border:2px solid transparent;color:#f8e6bf;font:600 19px/1 var(--qm-body)}
+:is(#quartermaster-tabs,#merchant-content .stock-tabs) .stock-tab img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 2px 2px #080501)}
+:is(#quartermaster-tabs,#merchant-content .stock-tabs) .stock-tab:last-child{border-left-color:#ab8349}
+:is(#quartermaster-tabs,#merchant-content .stock-tabs) .stock-tab small{color:inherit;font:700 19px/1 var(--qm-body)}
+:is(#quartermaster-tabs,#merchant-content .stock-tabs) .stock-tab.active{background:#661a19;box-shadow:inset 0 0 15px #1f0a08;border:3px ridge #dcab65;border-radius:8px}
+:is(#quartermaster-tabs,#merchant-content .stock-tabs) .stock-tab:not(:disabled):hover{filter:brightness(1.28)}
 /* Le folio et les boutons en neuf morceaux (Idan, 2026-12-25 : « Ça fait déformé et étiré ») : les coins ornés et les
    bouts taillés gardent leur forme, seul le milieu s'allonge. */
-.qm-columns{display:grid;grid-template-columns:1fr 1fr;height:565px;border-image:url("assets/fiche/magie/folio.webp") 150 fill/120px;padding:20px 24px;gap:20px}
+.qm-columns{display:grid;grid-template-columns:1fr 1fr;height:565px;border-image:url("assets/fiche/magie/folio.webp") 148 fill / 80px round;padding:20px 64px 20px 24px;gap:20px}
 .qm-left{padding:0 20px;display:grid;grid-template-rows:55px 1fr 48px;min-width:0}
-#qm-category{font:700 32px var(--qm-body);color:var(--qm-wine);margin:0;padding:7px 0 0 58px;border-bottom:1px solid #92541f8a}
-.qm-line{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:13px;margin:8px 0}
+.qm-category{font:700 32px var(--qm-body);color:var(--qm-wine);margin:0;padding:7px 0 0 58px;border-bottom:1px solid #92541f8a}
+.qm-line{display:grid;grid-template-columns:repeat(var(--stock-cols,7),minmax(0,1fr));column-gap:13px;margin:8px 0}
 .qm-line .stock-group{min-width:0;grid-column:span var(--span,1)}
 .qm-line h3{text-transform:none;font:700 17px/24px var(--qm-body);color:#543317;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 5px}
 .qm-line .stock-grid{display:grid;grid-template-columns:repeat(var(--span),minmax(0,1fr));gap:13px}
 .qm-line .stock-tile,.qm-line .gear-tile{width:93px;height:93px}
 .qm-line [aria-pressed="true"] .gear-tile,.qm-line .stock-tile:hover .gear-tile{filter:brightness(1.25) drop-shadow(0 0 4px #fbcb68);box-shadow:0 0 0 3px #efc454}
 .qm-line .stock-count{font:700 20px var(--qm-body);min-width:33px;padding:1px 7px}
-#quartermaster-stock .stock-empty{color:#653512;font-size:25px}
-#qm-detail{height:525px;display:grid;grid-template-rows:minmax(0,1fr) 74px;background:#0e2823 url("assets/fiche/competences/cuir.webp") center/cover;background-blend-mode:multiply;color:#fff4db;box-shadow:inset 0 0 30px #030e0b,0 4px 12px #37160499;border:5px ridge #b99355;border-radius:14px;padding:18px 30px 6px;min-width:0}
-#qm-detail:empty{visibility:hidden}
+.qm-left .stock-empty{color:#653512;font-size:25px}
+.qm-detail{height:487px;align-self:center;display:grid;grid-template-rows:minmax(0,1fr) 74px;background:#0e2823 url("assets/fiche/competences/cuir.webp") center/cover;background-blend-mode:multiply;color:#fff4db;box-shadow:inset 0 0 30px #030e0b,0 4px 12px #37160499;border:5px ridge #b99355;border-radius:14px;padding:18px 30px 6px;min-width:0}
+.qm-detail:empty{visibility:hidden}
 .qm-data{position:relative;transform-origin:top center}
-#qm-detail .item-card{display:block;width:100%;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:500 23px/1.1 var(--qm-body)}
+.qm-detail .item-card{display:block;width:100%;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:500 23px/1.1 var(--qm-body)}
 /* Le cadre du tier, comme dans la grille (Idan, 2026-12-24 : « dans l'inventaire, à droite, on n'utilise plus le cadre
    du tier. C'est dommage ») : image sur fond noir, cadre par-dessus en mode « screen » (styles.css, .gear-tile--art). */
-#qm-detail .item-card-art{position:relative;float:left;width:129px;height:129px;margin:0 25px 12px 0;border:0;border-radius:4px;background:#000;box-shadow:0 6px 16px rgba(0,0,0,.55)}
-#qm-detail .item-card-art img{position:absolute;inset:9%;width:82%;height:82%;object-fit:contain}
-#qm-detail .item-card-art::after{content:"";position:absolute;inset:0;border-radius:4px;background:url("assets/equipment/frames/frame-1.webp") center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none}
-#qm-detail .item-card--t2 .item-card-art::after{background-image:url("assets/equipment/frames/frame-2.webp")}
-#qm-detail .item-card--t3 .item-card-art::after{background-image:url("assets/equipment/frames/frame-3.webp")}
-#qm-detail .item-card--t4 .item-card-art::after{background-image:url("assets/equipment/frames/frame-4.webp")}
+.qm-detail .item-card-art{position:relative;float:left;width:129px;height:129px;margin:0 25px 12px 0;border:0;border-radius:4px;background:#000;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.qm-detail .item-card-art img{position:absolute;inset:9%;width:82%;height:82%;object-fit:contain}
+.qm-detail .item-card-art::after{content:"";position:absolute;inset:0;border-radius:4px;background:url("assets/equipment/frames/frame-1.webp") center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none}
+.qm-detail .item-card--t2 .item-card-art::after{background-image:url("assets/equipment/frames/frame-2.webp")}
+.qm-detail .item-card--t3 .item-card-art::after{background-image:url("assets/equipment/frames/frame-3.webp")}
+.qm-detail .item-card--t4 .item-card-art::after{background-image:url("assets/equipment/frames/frame-4.webp")}
 /* Manuel : la grande icône du sort seule, sans cadre (Idan, 2026-12-24 : « on vire le cadre »). */
-#qm-detail .item-card--manual .item-card-art::after{content:none}
-#qm-detail .item-card--manual .item-card-art img{inset:0;width:100%;height:100%;border-radius:4px;object-fit:cover}
-#qm-detail .item-card-head{min-height:94px;margin-bottom:12px}
-#qm-detail .item-card-title{font:700 36px/1 var(--qm-body);color:#fff3d4}
-#qm-detail .item-card-sub,#qm-detail .item-card-tier{font:500 21px/1.15 var(--qm-body);color:#efd69d;text-transform:none}
-#qm-detail .qm-value{font:italic 500 21px var(--qm-body);color:#e1c99b;margin:0}
-#qm-detail .item-card-stats{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:4px 34px;padding-top:12px}
-#qm-detail .item-card-row,#qm-detail .item-card-row dt,#qm-detail .item-card-row dd,#qm-detail .item-card-traits,#qm-detail .item-card-flavor{font:500 21px/1.15 var(--qm-body)}
-#qm-detail .item-card-row dd{font-weight:700}
-#qm-detail .item-card-group{grid-column:1/-1;font:700 20px var(--qm-title)}
-#qm-detail .item-card-flavor{font-style:italic;color:#efdfc0}
-#qm-detail .item-card-traits{display:flex;flex-wrap:wrap;gap:8px 18px}
+.qm-detail .item-card--manual .item-card-art::after{content:none}
+.qm-detail .item-card--manual .item-card-art img{inset:0;width:100%;height:100%;border-radius:4px;object-fit:cover}
+.qm-detail .item-card-head{min-height:94px;margin-bottom:12px}
+.qm-detail .item-card-title{font:700 36px/1 var(--qm-body);color:#fff3d4}
+.qm-detail .item-card-sub,.qm-detail .item-card-tier{font:500 21px/1.15 var(--qm-body);color:#efd69d;text-transform:none}
+.qm-detail .qm-value{font:italic 500 21px var(--qm-body);color:#e1c99b;margin:0}
+.qm-detail .item-card-stats{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:4px 34px;padding-top:12px}
+.qm-detail .item-card-row,.qm-detail .item-card-row dt,.qm-detail .item-card-row dd,.qm-detail .item-card-traits,.qm-detail .item-card-flavor{font:500 21px/1.15 var(--qm-body)}
+.qm-detail .item-card-row dd{font-weight:700}
+.qm-detail .item-card-group{grid-column:1/-1;font:700 20px var(--qm-title)}
+.qm-detail .item-card-flavor{font-style:italic;color:#efdfc0}
+.qm-detail .item-card-traits{display:flex;flex-wrap:wrap;gap:8px 18px}
 .qm-actions{display:flex;justify-content:center;gap:18px;align-items:end}
 .qm-actions button{width:46%;white-space:nowrap}
 #qm-pager,#steward-pages{text-align:center}

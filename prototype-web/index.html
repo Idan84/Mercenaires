@@ -320,15 +320,8 @@
       <section class="camp-scene hidden" data-camp-scene-panel="merchant" aria-label="Marchand">
         <svg id="merchant-art" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
         <nav id="merchant-home" class="dorm-sheet" aria-label="Échoppe"></nav>
-        <section id="merchant-trade" class="panel merchant-panel hidden">
-          <div>
-            <button type="button" class="secondary" data-shop-back>‹ Retour à l’échoppe</button>
-            <div class="merchant-main">
-              <div id="merchant-head" class="merchant-head"></div>
-              <div id="merchant-tabs" class="merchant-tabs" role="tablist" aria-label="Acheter ou vendre"></div>
-              <div id="merchant-content"></div>
-            </div>
-          </div>
+        <section id="merchant-trade" class="hidden">
+          <div id="merchant-content"></div>
         </section>
       </section>
 
@@ -360,8 +353,8 @@
             <div id="qm-stock">
               <nav id="quartermaster-tabs" class="stock-tabs" role="tablist" aria-label="Stock"></nav>
               <div class="qm-columns">
-                <section class="qm-left"><h3 id="qm-category"></h3><div id="quartermaster-stock"></div><div id="qm-pager"></div></section>
-                <section id="qm-detail"></section>
+                <section class="qm-left"><h3 id="qm-category" class="qm-category"></h3><div id="quartermaster-stock"></div><div id="qm-pager"></div></section>
+                <section id="qm-detail" class="qm-detail"></section>
               </div>
             </div>
             <div id="social-policy-panel"></div>

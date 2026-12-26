@@ -11,6 +11,8 @@
 #merchant-home h2{color:var(--bordeaux);font:700 32px/1.1 var(--police-texte)}
 #merchant-home em{font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
 /* Les lignes du menu dans la carte claire (Idan, 2026-12-25 : « Cartes claires » ; la carte : styles.css, .dorm-row). */
+/* Le menu reste ouvert pendant l'achat et la vente (Chatty, V6) : la ligne ouverte garde l'anneau doré du survol. */
+#merchant-home .dorm-row[aria-pressed="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(120,86,42,.18),0 4px 10px rgba(60,40,20,.35),0 0 0 2px rgba(201,164,97,.7)}
 #merchant-home .dorm-row-icon{position:relative}
 #merchant-home .dorm-row-icon>img{width:68px;max-height:70px;object-fit:contain}
 #merchant-home .dorm-row-icon>img+img{position:absolute;width:44px;bottom:2px;right:9px}
@@ -21,4 +23,14 @@
 #merchant-home .merchant-others b{font-size:25px}
 #merchant-home .merchant-portrait,#merchant-home .merchant-others .dorm-row-icon>img{width:50px;height:50px;border-radius:50%}
 #merchant-home .merchant-initials{font-size:19px}
-#merchant-trade{margin:auto;width:min(1200px,94%);max-height:100%}
+#merchant-home{flex:none}
+#merchant-trade{position:relative;flex:1;min-width:0;margin:0 12px 0 16px}
+#merchant-trade .qm-columns{grid-template-columns:610px 1fr}
+#merchant-trade .qm-line{align-content:space-evenly;display:grid;row-gap:25px;padding-bottom:30px;justify-items:center;text-align:center}
+#merchant-trade .qm-line .merchant-price{display:block;position:absolute;top:100%;width:100%;color:#482809;margin-top:12px;font:700 23px var(--qm-body)}
+#merchant-trade .qm-line .merchant-price.is-short{color:#8f221a}
+#merchant-trade .qm-actions{align-items:center}
+#merchant-trade .qm-actions button{width:auto;min-width:300px}
+#merchant-trade .qm-actions button:disabled{opacity:.55}
+#merchant-trade:has([data-village-buy]){background:#21160f;padding:30px}
+#merchant-trade .qm-category{padding-left:88px}

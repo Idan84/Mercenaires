@@ -230,9 +230,14 @@ function applyHudBar(culture){
   paintHudKit(bottomBar,layout?.piecesBas);
   // Un kit au cuir clair (les Grandes cités, Idan, 2026-11-18) : textes et pictos dorés, pictos inactifs à son opacité ;
   // aussi sur les barres claires de l'Atelier de cette culture (Idan, 2026-12-08 : « on avait fait un doré à la place »).
-  const dore=media?hudMediaDore(culture):{dore:Boolean(layout?.dore),inactifs:layout?.inactifs??null};
+  let dore=media?hudMediaDore(culture):{dore:Boolean(layout?.dore),inactifs:layout?.inactifs??null};
+  // Le style réglé dans la Design Lab (Charte → Couleurs des cultures ; reference-data.js, row.hud) prime : doré,
+  // sombre (le HUD clair sur barre foncée), ou personnalisé (barre du haut à ses trois couleurs, hudPerso).
+  const hud=hudReglage(culture);
+  if(hud) dore={dore:hud.style==="dore",inactifs:hud.style==="dore"?dore.inactifs:null};
   topBar?.classList.toggle("is-dore",dore.dore);
   bottomBar?.classList.toggle("is-dore",dore.dore);
+  hudPerso(topBar,hud?.style==="perso"?hud:null);
   if(dore.inactifs!=null) bottomBar?.style.setProperty("--hud-inactifs",String(dore.inactifs));
   else bottomBar?.style.removeProperty("--hud-inactifs");
   const play=hudFind(".hud-play-img");
@@ -241,6 +246,26 @@ function applyHudBar(culture){
   if(!ring) return;
   if(bottom) ring.setAttribute("src",`assets/hud/barres/${culture}/ornement.webp`);
   ring.hidden=!bottom;
+}
+// Le style du HUD de la culture réglé dans la Design Lab (Idan, 2026-12-26), ou null.
+function hudReglage(culture){
+  const rows=typeof game!=="undefined"&&game.referenceData?.cultureColors?.rows||[];
+  return rows.find(row=>row.cle===culture||row.nom===culture)?.hud||null;
+}
+// Le HUD personnalisé : le nom et la date, le fond des compteurs, leurs chiffres ; l'ombre du texte s'éclaircit sur une
+// encre sombre (« bleu ardoise avec une ombre blanche fine », l'aperçu validé de la Nuit blanche).
+function hudPerso(bar,hud){
+  if(!bar) return;
+  bar.classList.toggle("is-perso",Boolean(hud));
+  const vars=["--hud-texte","--hud-fond","--hud-chiffres","--hud-texte-ombre","--hud-chiffres-ombre"];
+  if(!hud){ for(const v of vars) bar.style.removeProperty(v);return; }
+  const sombre=hex=>{ const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return .2126*r+.7152*g+.0722*b<140; };
+  const ombre=hex=>sombre(hex)?"0 1px 0 rgba(255,255,255,.75)":"0 1px 3px rgba(0,0,0,.85)";
+  bar.style.setProperty("--hud-texte",hud.texte);
+  bar.style.setProperty("--hud-fond",hud.fond);
+  bar.style.setProperty("--hud-chiffres",hud.chiffres);
+  bar.style.setProperty("--hud-texte-ombre",ombre(hud.texte));
+  bar.style.setProperty("--hud-chiffres-ombre",ombre(hud.chiffres));
 }
 // Les barres de l'Atelier d'une culture au cuir clair (son kit : barres.contenu « dore ») : textes et pictos dorés, comme
 // sur les barres du kit.

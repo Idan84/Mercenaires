@@ -6,7 +6,10 @@
 // - <id>/couleurs.json : chaque version enregistrée (l'historique, pour ne jamais perdre le fil) ;
 // - index.json : l'historique, le plus récent d'abord.
 // Une couleur #rrggbb par culture, pour les seules cultures de data/culture-colors.json ; une culture absente garde la
-// couleur du dépôt. Une version n'est enregistrée que sur la dernière (numéro attendu) : deux onglets ne s'écrasent pas.
+// couleur du dépôt. Et le style du HUD (Idan, 2026-12-26 : « on peut mettre en place à coté des couleurs de cultures une
+// option HUD ? ») : sombre, doré ou personnalisé (trois couleurs : le nom et la date, le fond des compteurs, leurs
+// chiffres) ; une culture absente garde le style du jeu. Une version n'est enregistrée que sur la dernière (numéro
+// attendu) : deux onglets ne s'écrasent pas.
 
 declare(strict_types=1);
 
@@ -49,6 +52,58 @@ function couleurs_verifier(mixed $couleurs, array $cles): ?string
     return null;
 }
 
+const COULEURS_HUD_STYLES = ['sombre', 'dore', 'perso'];
+const COULEURS_HUD_CHAMPS = ['texte', 'fond', 'chiffres'];
+
+// null si les réglages du HUD sont acceptables (un objet clé de culture → {style, et pour « perso » texte, fond,
+// chiffres en #rrggbb}), sinon la raison.
+function couleurs_verifier_hud(mixed $hud, array $cles): ?string
+{
+    if (!is_array($hud) || ($hud !== [] && atelier_est_liste($hud))) {
+        return 'HUD illisible : un objet « culture → réglage » est attendu.';
+    }
+    foreach ($hud as $cle => $reglage) {
+        if (!in_array($cle, $cles, true)) {
+            return 'Culture inconnue : ' . mb_substr((string) $cle, 0, 60) . '.';
+        }
+        if (!is_array($reglage) || !in_array($reglage['style'] ?? null, COULEURS_HUD_STYLES, true)) {
+            return 'Style du HUD illisible pour ' . $cle . ' : sombre, dore ou perso.';
+        }
+        foreach (array_keys($reglage) as $champ) {
+            if ($champ !== 'style' && !in_array($champ, COULEURS_HUD_CHAMPS, true)) {
+                return 'Champ inconnu dans le HUD de ' . $cle . '.';
+            }
+        }
+        if ($reglage['style'] === 'perso') {
+            foreach (COULEURS_HUD_CHAMPS as $champ) {
+                if (!is_string($reglage[$champ] ?? null) || preg_match('/^#[0-9a-fA-F]{6}$/', $reglage[$champ]) !== 1) {
+                    return 'Couleur du HUD illisible pour ' . $cle . ' (' . $champ . ') : #rrggbb attendu.';
+                }
+            }
+        }
+    }
+    return null;
+}
+
+// Les réglages du HUD rangés : dans l'ordre de la table ; les trois couleurs, en minuscules, pour « perso » seulement.
+function couleurs_normaliser_hud(array $hud, array $cles): array
+{
+    $propres = [];
+    foreach ($cles as $cle) {
+        if (!isset($hud[$cle])) {
+            continue;
+        }
+        $reglage = ['style' => $hud[$cle]['style']];
+        if ($reglage['style'] === 'perso') {
+            foreach (COULEURS_HUD_CHAMPS as $champ) {
+                $reglage[$champ] = strtolower($hud[$cle][$champ]);
+            }
+        }
+        $propres[$cle] = $reglage;
+    }
+    return $propres;
+}
+
 // Les couleurs rangées : les clés dans l'ordre de la table, en minuscules.
 function couleurs_normaliser(array $couleurs, array $cles): array
 {
@@ -86,15 +141,16 @@ function couleurs_actuel(string $dossier): ?array
 
 function couleurs_sans_contenu(array $fiche): array
 {
-    $couleurs = $fiche['couleurs'] ?? null;
-    $fiche['cultures'] = is_array($couleurs) || is_object($couleurs) ? count((array) $couleurs) : 0;
-    unset($fiche['couleurs']);
+    $compte = static fn(mixed $v): int => is_array($v) || is_object($v) ? count((array) $v) : 0;
+    $fiche['cultures'] = $compte($fiche['couleurs'] ?? null);
+    $fiche['huds'] = $compte($fiche['hud'] ?? null);
+    unset($fiche['couleurs'], $fiche['hud']);
     return $fiche;
 }
 
 // Enregistre une nouvelle version, si la demande part de la dernière ($attendue : son numéro, 0 s'il n'y en a pas).
 // Renvoie ['ok' => true, 'fiche' => …] ou ['ok' => false, 'actuel' => la dernière version (sans les couleurs)].
-function couleurs_enregistrer(string $dossier, array $couleurs, int $attendue, string $note, string $auteur): array
+function couleurs_enregistrer(string $dossier, array $couleurs, int $attendue, string $note, string $auteur, array $hud = []): array
 {
     $verrou = fopen($dossier . '/.verrou', 'c');
     if ($verrou === false || !flock($verrou, LOCK_EX)) {
@@ -117,6 +173,7 @@ function couleurs_enregistrer(string $dossier, array $couleurs, int $attendue, s
             'auteur' => $auteur,
             'note' => $note,
             'couleurs' => (object) $couleurs,
+            'hud' => (object) array_map(static fn(array $r): object => (object) $r, $hud),
         ];
         atelier_ecrire($dossier . '/' . $id . '/couleurs.json', $fiche);
         atelier_ecrire($dossier . '/actuel.json', $fiche);

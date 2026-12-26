@@ -372,8 +372,8 @@ l'élève sache ; s'il part en mission, son apprentissage est en pause (§16) ; 
 
 **Le hall de l'École, replié** (Idan, 2026-12-26 : « un bouton retractable : à l'ouverture, on a à un bandeau à gauche
 avec marqué sur le côté Ecole de Magie. Au clic, il s'ouvre et met le bandeau actuel ») : à l'arrivée dans l'École, le
-parchemin du hall est replié en un bandeau de 84 px, de sa hauteur, « École de magie » écrit de bas en haut ; on voit
-tout le hall et ses dix portes. Au clic, le parchemin se déplie depuis le bandeau en un quart de seconde ; ouvert, il le
+parchemin du hall est replié en un bandeau de sa hauteur, « École de magie » écrit de bas en haut, qui part du bord
+gauche de la fenêtre de jeu, sans marge (« 0 pixel de marge »), coupé par elle ; on voit tout le hall et ses dix portes. Au clic, le parchemin se déplie depuis le bandeau en un quart de seconde ; ouvert, il le
 reste pendant la visite (une salle, puis le retour au hall) ; sa languette « ‹ », au bord droit, ou Échap le replient.
 Les salles gardent leur parchemin ouvert.
 
@@ -714,7 +714,7 @@ capitaine s'y inscrit, ci-dessous) et amélioration (au plus le niveau des bains
 (Bains chauds, Sauna) et Échap ramènent aux bains ; plus de croix en haut du sauna (Idan, 2026-12-26).
 
 **Les mercenaires présents** (Idan, 2026-12-26), le même module au Dispensaire, aux Bains, au Sauna et dans les salles
-de l'École. La Salle généraliste n'est qu'un bouton du parchemin de l'École (« Salle généraliste »), qui ouvre le
+de l'École. La Salle généraliste n'est qu'un bouton du parchemin de l'École (« À l'entraînement »), qui ouvre le
 module. Ailleurs, dans le parchemin du lieu, le bouton du dispensaire, dont l'intitulé varie (« Voir les blessés »,
 « Voir les fatigués », « À l'entraînement »). Il ouvre à droite un parchemin de la taille de celui du marchand : le
 titre en rouge (« Les mercenaires blessés », « Les mercenaires fatigués », « À l'entraînement »), la jauge du Dortoir

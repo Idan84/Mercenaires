@@ -219,7 +219,8 @@ const magicSchoolUi=(()=>{
     // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite ;
     // la Salle généraliste est un bouton du parchemin de l'École (Idan, 2026-12-26 : « c'est juste un bouton sur l'index
     // de l'école de magie »).
-    const presence=home?(level>0?presenceTraining(c,school,{button:"Salle généraliste",title:"Salle généraliste"}):null)
+    // Son bouton et son parchemin s'appellent « À l'entraînement », comme dans les autres salles (Idan, 2026-12-26).
+    const presence=home?(level>0?presenceTraining(c,school):null)
       :n?presenceTraining(c,code):null;
     const interior=n&&interiors.has(code);
     return `<aside class="dorm-sheet parchemin magic-sheet${interior?" magic-room-sheet":""}${fold?" is-folded":home&&unfolding?" is-unfolding":""}">

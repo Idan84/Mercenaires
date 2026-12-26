@@ -94,11 +94,11 @@ unfold();
 // La Salle généraliste : un bouton du parchemin de l'École (Idan, 2026-12-26 : « c'est juste un bouton sur l'index de
 // l'école de magie »), qui ouvre les mercenaires présents.
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">École de magie<\/p>/);
-assert.match(box.innerHTML,/data-presence-open="magic_school"[^>]*>[\s\S]*?<b>Salle généraliste<\/b><small>Personne aujourd’hui<\/small>/);
+assert.match(box.innerHTML,/data-presence-open="magic_school"[^>]*>[\s\S]*?<b>À l’entraînement<\/b><small>Personne aujourd’hui<\/small>/,"« À l'entraînement », comme les autres salles");
 const captainBefore=rules.captainTraining;
 rules.captainTraining=()=>null;
 run('campPresence.open="magic_school";renderBuildingPage()');
-assert.match(box.innerHTML,/<h2 class="presence-titre">Salle généraliste<\/h2>/);
+assert.match(box.innerHTML,/<h2 class="presence-titre">À l’entraînement<\/h2>/);
 assert.match(box.innerHTML,/L’entraînement permet de progresser en puissance magique\./);
 assert.match(box.innerHTML,/data-captain-train="magic_school">S’entraîner personnellement/);
 assert.doesNotMatch(box.innerHTML,/class="general"|plans-veil/,"plus de fenêtre au centre du hall");

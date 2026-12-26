@@ -55,7 +55,10 @@ levels[fire]=5;
 levels.magic_room_life=3;
 click(fire);
 assert.match(box.innerHTML,/data-camp-build="magic_room_fire" disabled/);
-assert.match(box.innerHTML,/data-captain-train=/);
+assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
+run(`campPresence.open="${fire}";renderBuildingPage()`);
+assert.match(box.innerHTML,/<div class="presence-slot"><button type="button" class="cap-btn captain-train" data-captain-train="magic_room_fire">S’entraîner personnellement<\/button><\/div>/);
+run("presenceReset();renderBuildingPage()");
 work[school]={level:6,endDay:4};
 click("");
 assert.match(box.innerHTML,/prêt dans 3\sjours/);
@@ -68,13 +71,18 @@ assert.match(box.innerHTML,/prêt dans 2\sjours/);
 assert.equal(run("magicSchoolUi.back()"),true);
 assert.match(box.innerHTML,/Feu-05-E06.*Vie-03-E06/s);
 assert.equal(run("magicSchoolUi.back()"),false);
-// La Salle généraliste : une salle comme les autres (Idan, 2026-12-26), son parchemin et les mercenaires présents.
-click(school);
-assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Salle généraliste<\/p>/);
-assert.match(box.innerHTML,/data-presence-open="magic_school"[\s\S]*<b>À l’entraînement<\/b>/);
-assert.doesNotMatch(box.innerHTML,/class="general"|plans-veil/,"plus de fenêtre au centre du hall");
+// La Salle généraliste : un bouton du parchemin de l'École (Idan, 2026-12-26 : « c'est juste un bouton sur l'index de
+// l'école de magie »), qui ouvre les mercenaires présents.
+assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">École de magie<\/p>/);
+assert.match(box.innerHTML,/data-presence-open="magic_school"[^>]*>[\s\S]*?<b>Salle généraliste<\/b><small>Personne aujourd’hui<\/small>/);
+const captainBefore=rules.captainTraining;
+rules.captainTraining=()=>null;
 run('campPresence.open="magic_school";renderBuildingPage()');
+assert.match(box.innerHTML,/<h2 class="presence-titre">Salle généraliste<\/h2>/);
 assert.match(box.innerHTML,/L’entraînement permet de progresser en puissance magique\./);
+assert.match(box.innerHTML,/data-captain-train="magic_school">S’entraîner personnellement/);
+assert.doesNotMatch(box.innerHTML,/class="general"|plans-veil/,"plus de fenêtre au centre du hall");
+rules.captainTraining=captainBefore;
 run("presenceReset();renderBuildingPage()");
 click("books");
 assert.match(box.innerHTML,/Aucun manuel/);
@@ -222,8 +230,12 @@ assert.match(box.innerHTML,/aria-label="Fermer">×/);
 assert.ok(fs.existsSync(path.join(web,"assets/pictos/batons.webp")));
 const roomsBefore=rules.trainingRooms;
 rules.trainingRooms=c=>[...roomsBefore(c),{code:school,building:school,label:"Salle généraliste"}];
-click(school);
+const chosenBefore=rules.captainTraining;
+rules.captainTraining=()=>null;
+run('campPresence.open="magic_school";renderBuildingPage()');
 assert.match(box.innerHTML,/class="cap-btn captain-train[^"]*" data-captain-train=/);
+rules.captainTraining=chosenBefore;
+run("presenceReset();renderBuildingPage()");
 assert.doesNotMatch(box.innerHTML,/<select/,"plus de liste déroulante pour le capitaine");
 rules.trainingRooms=roomsBefore;
 assert.doesNotMatch(box.innerHTML,/data-school-picker/);
@@ -291,9 +303,9 @@ for(const [room,name,spellName] of [
         assert.match(opened,/<strong>0 \/ 1 places<\/strong>/);
         const skill=room==="magic_room_staff"?"bâtons":"magie "+rules.campBuildingRow(room).nom.replace(/^Salle\s+/,"").toLocaleLowerCase("fr");
         assert.ok(opened.includes(`L’entraînement permet de progresser en ${skill}.`),room);
+        assert.ok(opened.includes('data-captain-train="'+room+'">S’entraîner personnellement'),room);
         run("presenceReset();renderBuildingPage()");
       }
-      assert.ok(box.innerHTML.includes('data-captain-train="'+room+'"'));
       assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
       if(n===10) assert.match(box.innerHTML,/Niveau maximal/);
       else {
@@ -320,7 +332,7 @@ for(const [room,name,spellName] of [
   rules.spellStudy.studiesOf=()=>spellName?[{kind:"perfect",id:9,room,studentId:6,spellName}]:[];
   click(room);
   assert.match(box.innerHTML,/<span class="stn-nom">Titre de niveau non-rédigé<\/span><span class="stn-niveau">Niveau 10<\/span><span class="stn-detail">[^<]*6 places<\/span>/);
-  assert.match(box.innerHTML,/Entraînement du capitaine/);
+  assert.doesNotMatch(box.innerHTML,/captain-train/,"le capitaine dans le module, pas sous la salle");
   if(room==="magic_room_staff"){
     assert.doesNotMatch(box.innerHTML,/data-school="studies"/);
     assert.ok(box.innerHTML.includes(rules.campBuildingRow(room).description));

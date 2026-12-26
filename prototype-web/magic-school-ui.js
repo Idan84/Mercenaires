@@ -31,8 +31,6 @@ const magicSchoolUi=(()=>{
   };
   const rect=([x,y,w,h])=>"left:"+100*x/1664+"%;top:"+100*y/936+"%;width:"+100*w/1664+"%;height:"+100*h/936+"%";
   const codeOf=key=>"magic_room_"+key;
-  // La Salle généraliste est une salle comme les autres (Idan, 2026-12-26 : « Harmonise-la comme les autres pour
-  // l'instant ») : son parchemin à gauche, les mercenaires présents à droite.
   const labels={director:"Nommer un directeur",build:"Construction des salles",books:"Bibliothèque",studies:"Apprentissages"};
   // Le zoom n'existe que pendant le passage. Le battant visé finit au centre
   // et le fondu masque la fin du mouvement avant de changer de décor.
@@ -85,7 +83,7 @@ const magicSchoolUi=(()=>{
   function vacancies(c,rules){
     return Object.keys(doors).map(codeOf).filter(code=>!rules.buildingLevel(c,code));
   }
-  function menu(c,rules){
+  function menu(c,rules,generalist){
     const director=directorOfSchool();
     const manualCount=manuals(c).length;
     const vacant=vacancies(c,rules);
@@ -99,7 +97,7 @@ const magicSchoolUi=(()=>{
       ${vacant.length?link("build",vacant.some(code=>!rules.buildingWork(c,code))?"Construire une salle":"Chantiers en cours",
         "Plans et chantiers","dormitory/icones/quartier"):""}
       ${link("books","Bibliothèque",manualCount?fmt(manualCount)+(manualCount===1?" manuel de sorts":" manuels de sorts"):"Aucun manuel","hud/pictos-bas/journal")}
-      ${link(school,"Salle généraliste","Puissance magique","hud/pictos-bas/combat")}
+      ${generalist?generalist.button:""}
     </nav>`;
   }
   function schoolIcon(row,cls){
@@ -135,9 +133,11 @@ const magicSchoolUi=(()=>{
     const n=rules.buildingLevel(c,code),row=rules.campBuildingRow(code),home=!selected||Boolean(labels[selected]&&selected!=="studies");
     const main=code===school,title=home?"École de magie":main?"Salle généraliste":row.nom;
     const count=Object.keys(doors).filter(key=>rules.buildingLevel(c,codeOf(key))>0).length;
-    // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite.
-    const presence=!home&&n?presenceTraining(c,code):null;
-    const training=!home&&n&&rules.trainingRooms(c).some(room=>room.code===code);
+    // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite ;
+    // la Salle généraliste est un bouton du parchemin de l'École (Idan, 2026-12-26 : « c'est juste un bouton sur l'index
+    // de l'école de magie »).
+    const presence=home?(level>0?presenceTraining(c,school,{button:"Salle généraliste",title:"Salle généraliste"}):null)
+      :n?presenceTraining(c,code):null;
     const interior=n&&interiors.has(code);
     return `<aside class="dorm-sheet parchemin magic-sheet${interior?" magic-room-sheet":""}">
       <header>
@@ -146,9 +146,8 @@ const magicSchoolUi=(()=>{
         ${home?levelSubtitle(campLevelTitle(school,level),level,fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles")
           :n?levelSubtitle(campLevelTitle(code,n),n,campBuildingDetail(c,code,n)):`<div class="magic-state">${campBuildingState(c,code,n)}</div>`}
       </header>
-      ${home?menu(c,rules):main||row.ecole?"":`<p>${esc(row.description||"")}</p>`}
-      ${presence?presence.button:""}
-      ${training?captainTrainingButton(c,code):""}
+      ${home?menu(c,rules,presence):main||row.ecole?"":`<p>${esc(row.description||"")}</p>`}
+      ${!home&&presence?presence.button:""}
       ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
       ${home?campUpgradeRow(c,school,{title:"Améliorer l’école",icon:null,locked:next=>`Niveau ${fmt(next.level)}`}):
         interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:null,

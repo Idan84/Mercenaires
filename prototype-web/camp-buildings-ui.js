@@ -209,11 +209,14 @@ function presenceCard(m,{detail="",busy=false,tip=""}={}){
 }
 // Le parchemin ouvert, à droite du parchemin du lieu : le titre, la jauge s'il y a des places, deux lignes sur le lieu,
 // les cartes du registre du Dispensaire, dix par page (5 × 2).
-function presenceSheet(key,{title,places=null,text="",cards=[],empty=""}){
+// lead : la case du capitaine, en tête de la grille ; sans élève, la phrase vide prend le reste de la ligne.
+function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead=""}){
   if(campPresence.open!==key) return "";
-  const pages=Math.max(1,Math.ceil(cards.length/PRESENCE_PAGE));
+  const all=lead?[lead,...cards]:cards;
+  const pages=Math.max(1,Math.ceil(all.length/PRESENCE_PAGE));
   campPresence.page=Math.max(0,Math.min(campPresence.page,pages-1));
-  const shown=cards.slice(campPresence.page*PRESENCE_PAGE,(campPresence.page+1)*PRESENCE_PAGE);
+  const shown=all.slice(campPresence.page*PRESENCE_PAGE,(campPresence.page+1)*PRESENCE_PAGE);
+  if(lead&&!cards.length) shown.push(`<p class="presence-vide presence-vide--ligne">${esc(empty)}</p>`);
   return `<section class="dorm-sheet presence-sheet" aria-label="${esc(title)}">
       <button type="button" class="sheet-close" data-presence-close aria-label="Fermer">×</button>
       <h2 class="presence-titre">${esc(title)}</h2>
@@ -229,23 +232,39 @@ function presenceTrainingText(row){
   const skill=row?.entraine||(row?.ecole?"Magie "+String(row.nom||"").replace(/^Salle\s+/,""):row?.code==="magic_school"?"Puissance magique":"");
   return skill?`L’entraînement permet de progresser en ${skill.charAt(0).toLocaleLowerCase("fr")+skill.slice(1).toLocaleLowerCase("fr")}.`:"";
 }
-// Les élèves d'une salle : l'XP du jour, ce qu'il apprend, ou « En pause » (en mission, au repos).
+// Les élèves d'une salle : l'XP du jour, ce qu'il apprend, ou « En pause » (en mission, au repos). Le capitaine qui a
+// choisi la salle a sa propre case (presenceCaptain).
 function presenceTrainees(c,code){
-  const member=id=>c.company.roster.find(m=>m.id===id);
-  return schoolStudents(c,code).map(e=>({e,m:member(e.id)})).filter(x=>x.m).map(({e,m})=>{
+  const member=id=>c.company.roster.find(m=>m.id===id),captain=campaignRules().captainTraining?.(c)===code?c.company.captainId:null;
+  return schoolStudents(c,code).filter(e=>e.id!==captain).map(e=>({e,m:member(e.id)})).filter(x=>x.m).map(({e,m})=>{
     const pause=typeof campPause==="function"?campPause(c,m):null;
     if(pause) return presenceCard(m,{detail:"En pause",busy:true,tip:pause.now});
     return presenceCard(m,{detail:e.spell?`Apprend ${e.spell}`:e.learn?`Apprend ${e.learn}`:`+${fmt(e.xp)} XP par jour`});
   });
 }
+// Le capitaine (Idan, 2026-12-26 : « On déplace le bouton d'entraînement du capitaine ici. On change en "S'entraîner
+// personnellement". Quand on le clique, le bouton disparaît et la carte du capitaine s'y met. À la différence des autres,
+// on a une petite croix en haut à droite de sa case pour le retirer de l'entraînement ») : la première case de la grille.
+function presenceCaptain(c,code){
+  const rules=campaignRules();
+  if(!rules.trainingRooms?.(c).some(room=>room.code===code)) return "";
+  if(rules.captainTraining(c)!==code)
+    return `<div class="presence-slot"><button type="button" class="cap-btn captain-train" data-captain-train="${esc(code)}">S’entraîner personnellement</button></div>`;
+  const m=c.company.roster.find(x=>x.id===c.company.captainId);
+  if(!m) return "";
+  const today=schoolStudents(c,code).find(e=>e.id===m.id),pause=typeof campPause==="function"?campPause(c,m):null;
+  const detail=pause?"En pause":today?`+${fmt(today.xp)} XP par jour`:"Dès demain";
+  return `<div class="presence-slot is-captain">${presenceCard(m,{detail,busy:Boolean(pause),tip:pause?.now||""})}
+      <button type="button" class="presence-retirer" data-captain-train="" aria-label="Retirer le capitaine de l’entraînement">×</button></div>`;
+}
 // Le module complet d'une salle d'entraînement : le bouton (dans le parchemin du lieu) et le parchemin ouvert.
-function presenceTraining(c,code){
+function presenceTraining(c,code,{button="À l’entraînement",title="À l’entraînement"}={}){
   const rules=campaignRules(),row=rules.campBuildingRow(code),n=schoolStudents(c,code).length;
   const total=Number(rules.buildingPlaces?.(c,code))||0;
   return {
-    button:presenceButton(code,"À l’entraînement",n?`${fmt(n)} mercenaire${n>1?"s":""}`:"Personne aujourd’hui"),
-    sheet:presenceSheet(code,{title:"À l’entraînement",places:total?{used:n,total}:null,text:presenceTrainingText(row),
-      cards:presenceTrainees(c,code),empty:"Aucun élève dans cette salle."})
+    button:presenceButton(code,button,n?`${fmt(n)} mercenaire${n>1?"s":""}`:"Personne aujourd’hui"),
+    sheet:presenceSheet(code,{title,places:total?{used:n,total}:null,text:presenceTrainingText(row),
+      lead:presenceCaptain(c,code),cards:presenceTrainees(c,code),empty:"Aucun élève dans cette salle."})
   };
 }
 // Les lieutenants au Dortoir (Idan, 2026-12-26 : « On ajoute sous les quartiers des lieutenants 3 lignes de cases qu'on

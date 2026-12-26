@@ -174,7 +174,7 @@ for(let i=1;i<=5;i++){
     // Ni ce que la salle entraîne, ni « Aujourd’hui au sauna » (Idan, 2026-12-25 : la version de la Salle de la Vie).
     assert.doesNotMatch(box.innerHTML,/Réserve de mana|Entraînement par la|Aujourd’hui au sauna/);
     assert.match(box.innerHTML,/data-presence-open="baths_sauna"[\s\S]*<b>À l’entraînement<\/b><small>Personne aujourd’hui<\/small>/);
-    assert.match(box.innerHTML,/data-captain-train=/);
+    assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
     assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
     context.renderBuildingPage();
     assert.doesNotMatch(box.innerHTML,/is-entering/);
@@ -217,19 +217,25 @@ assert.match(sheet(),/<div class="presence-jauge"><div class="dorm-places">[\s\S
 assert.match(sheet(),/L’entraînement permet de progresser en réserve de mana\./);
 assert.match(sheet(),/data-busy data-bulle="[^"]+" data-character-id="2"[\s\S]*?<b>En pause<\/b>/);
 assert.match(sheet(),/<b>\+7 XP par jour<\/b>/);
-presence({presenceClose:""});
-// Le même bouton que partout (Idan, 2026-12-25 : « Bouton seul ») ; choisi, le bouton rouge, qui libère la place.
-assert.ok(box.innerHTML.includes('data-captain-train="'+sauna+'">Entraîner le capitaine ici</button>'));
-assert.doesNotMatch(box.innerHTML,/Dès demain matin/);
+// Le capitaine (Idan, 2026-12-26) : la première case, « S'entraîner personnellement » ; choisi, sa carte à la place,
+// avec une petite croix pour le retirer ; il n'apparaît pas une seconde fois parmi les élèves.
+assert.match(sheet(),/<div class="disp-grid presence-cartes"><div class="presence-slot"><button type="button" class="cap-btn captain-train" data-captain-train="baths_sauna">S’entraîner personnellement<\/button><\/div>/);
 let choice;
 context.chooseCaptainTraining=code=>{choice=code;};
 events.click({target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:sauna}}:null}});
 assert.equal(choice,sauna);
 rules.captainTraining=()=>choice;
+company.roster.push({id:0,name:"Aldric"});
 context.renderBuildingPage();
-assert.ok(box.innerHTML.includes('is-chosen" data-captain-train="" aria-pressed="true">Entraînement du capitaine</button>'));
+assert.match(sheet(),/<div class="presence-slot is-captain"><button type="button" class="disp-entry"  data-character-id="0">[\s\S]*?<strong>Aldric<\/strong><em>Oracle<\/em><b>Dès demain<\/b>[\s\S]*?<button type="button" class="presence-retirer" data-captain-train="" aria-label="Retirer le capitaine de l’entraînement">×<\/button><\/div>/);
+assert.doesNotMatch(sheet(),/S’entraîner personnellement/,"le bouton disparaît");
+day.entries.push({code:sauna,id:0,xp:9});
+context.renderBuildingPage();
+assert.match(sheet(),/<strong>Aldric<\/strong><em>Oracle<\/em><b>\+9 XP par jour<\/b>/);
+assert.equal((sheet().match(/data-character-id="0"/g)||[]).length,1,"une seule carte du capitaine");
 events.click({target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:""}}:null}});
 assert.equal(choice,"");
+presence({presenceClose:""});
 context.openBuildingPage("dispensary");
 assert.doesNotMatch(box.innerHTML,/bath-world/);
 console.log("Bains : 25 raccords, chantier, sauna, mercenaires présents (fatigués, élèves) OK");

@@ -16,12 +16,10 @@
    lignes (Idan, 2026-12-26 : « on peut monter à 10 max dans la plupart des salles […] un 5 cols de 2 ») ; le portrait
    au-dessus du nom, du titre et de l'information, pour tenir dans la colonne. */
 .disp-grid.presence-cartes{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));min-height:0}
+/* Sans filets entre les cartes (Idan, 2026-12-26 : « c'est moche et ça sert à rien ici »). */
 .presence-cartes .disp-entry{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:center;align-content:center;
-  gap:8px;padding:8px 6px;text-align:center;appearance:none;background:none;border:0;border-top:1px solid #885e3699;
-  border-left:1px solid #885e3699;border-radius:0;color:var(--encre);font:500 21px/1.1 var(--police-texte);cursor:pointer}
-.presence-cartes .disp-entry:nth-child(4n+1){border-left:1px solid #885e3699}
-.presence-cartes .disp-entry:nth-child(5n+1){border-left:0}
-.presence-cartes .disp-entry:nth-child(n+6){border-bottom:1px solid #885e3699}
+  gap:8px;padding:8px 6px;text-align:center;appearance:none;background:none;border:0;border-radius:6px;
+  color:var(--encre);font:500 21px/1.1 var(--police-texte);cursor:pointer}
 .presence-cartes .disp-entry .avatar-frame{width:76px;height:76px}
 .presence-cartes .disp-entry>span{justify-items:center;width:100%}
 .presence-cartes .disp-entry strong{font-size:20px}
@@ -31,3 +29,12 @@
 .presence-sheet .camp-pages{justify-self:center}
 /* L'icône de la jauge, à la taille du lit du Dortoir. */
 .presence-jauge .dorm-icon{width:42px;height:auto;max-height:36px;object-fit:contain}
+/* La case du capitaine : « S'entraîner personnellement », puis sa carte et une petite croix pour le retirer. */
+.presence-slot{position:relative;display:grid;place-items:center;min-width:0}
+.presence-slot>.disp-entry{width:100%;height:100%;box-sizing:border-box}
+.presence-slot>.captain-train{max-width:100%;white-space:normal;line-height:1.15}
+.presence-retirer{position:absolute;top:2px;right:8px;width:30px;height:30px;padding:0;border:0;background:none;
+  color:var(--bordeaux);font:400 30px/1 var(--police-texte);cursor:pointer}
+.presence-retirer:hover{transform:scale(1.15)}
+/* Sans élève, à côté de la case du capitaine. */
+.presence-vide--ligne{grid-column:2/-1;align-self:center}

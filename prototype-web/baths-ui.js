@@ -38,7 +38,6 @@ const bathsUi=(()=>{
       </header>
       <button class="sheet-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>
       ${presence.button}
-      ${captainTrainingButton(c,code)}
       ${dispensaryUi.upgrade(c,rules,code,"Améliorer le sauna")}
     </div>${presence.sheet}`;
   }

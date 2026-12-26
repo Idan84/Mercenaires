@@ -702,19 +702,22 @@ bas mène aux bâtiments. Sans blessé, la phrase de Chatty reste (Idan, 2026-12
 niveau (`assets/baths/baths-1.webp` à `baths-5.webp`) ; le parchemin : le niveau, la fatigue réduite, le mana récupéré,
 « Voir les fatigués » (les mercenaires présents, du plus près d'être reposé au plus loin) et l'amélioration. Le sauna
 se construit depuis cette page ; construit, sa porte (une par niveau du sauna, `door-1.webp` à `door-5.webp`) s'ouvre
-d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) : places, « À l'entraînement »,
-« Entraîner le capitaine ici » (dès le lendemain matin ; puis le choix de sa salle) et amélioration (au plus le niveau
-des bains). La croix et Échap ramènent aux bains.
+d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) : places, « À l'entraînement » (le
+capitaine s'y inscrit, ci-dessous) et amélioration (au plus le niveau des bains). La croix et Échap ramènent aux
+bains.
 
 **Les mercenaires présents** (Idan, 2026-12-26), le même module au Dispensaire, aux Bains, au Sauna et dans les salles
-de l'École, la Salle généraliste comprise (une salle comme les autres en attendant la refonte de l'École). Dans le
-parchemin du lieu, le bouton du dispensaire, dont l'intitulé varie (« Voir les blessés », « Voir les fatigués », « À
-l'entraînement »). Il ouvre à droite un parchemin de la taille de celui du marchand : le titre en rouge (« Les
-mercenaires blessés », « Les mercenaires fatigués », « À l'entraînement »), la jauge du Dortoir pour les lieux à places
-limitées, deux lignes sur le lieu, puis les cartes du registre du Dispensaire (portrait, nom, titre, et selon le lieu
-les jours restants, l'XP du jour, ce qu'il apprend ou « En pause »), dix par page (5 × 2), flèches et molette ; un clic
-ouvre sa fiche. La croix en haut à droite et Échap le referment, changer de lieu aussi. Les deux lignes sont
-provisoires : celle du Dispensaire est d'Idan, les autres reprennent la compétence travaillée par la salle.
+de l'École. La Salle généraliste n'est qu'un bouton du parchemin de l'École (« Salle généraliste »), qui ouvre le
+module. Ailleurs, dans le parchemin du lieu, le bouton du dispensaire, dont l'intitulé varie (« Voir les blessés »,
+« Voir les fatigués », « À l'entraînement »). Il ouvre à droite un parchemin de la taille de celui du marchand : le
+titre en rouge (« Les mercenaires blessés », « Les mercenaires fatigués », « À l'entraînement »), la jauge du Dortoir
+pour les lieux à places limitées, deux lignes sur le lieu, puis les cartes du registre du Dispensaire, sans filets
+(portrait, nom, titre, et selon le lieu les jours restants, l'XP du jour, ce qu'il apprend ou « En pause »), dix par
+page (5 × 2), flèches et molette ; un clic ouvre sa fiche. Dans les salles d'entraînement, la première case est celle
+du capitaine : « S'entraîner personnellement » ; choisi, sa carte prend la place du bouton (« Dès demain » avant son
+premier jour), avec une petite croix en haut à droite pour le retirer de l'entraînement. La croix du parchemin et Échap
+le referment, changer de lieu aussi. Les deux lignes sont provisoires : celle du Dispensaire est d'Idan, les autres
+reprennent la compétence travaillée par la salle.
 Le parchemin du Dispensaire, des Bains et du Sauna est centré en hauteur entre la barre du haut et la chaîne de la
 barre du bas (Idan, 2026-12-24).
 

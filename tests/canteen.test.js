@@ -135,9 +135,8 @@ assert.deepEqual([0,1,5,10,12].map(n=>ui.canteenBackground(n)),
   ["assets/cantine/cantine-1.webp","assets/cantine/cantine-1.webp","assets/cantine/cantine-5.webp","assets/cantine/cantine-10.webp","assets/cantine/cantine-10.webp"]);
 for(let n=1;n<=10;n++) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",ui.canteenBackground(n))),"le fond du niveau "+n);
 const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
-// « Au menu » en manuscrit de brasserie ; deux lignes réservées pour le nom et la phrase (rien ne saute en tournant).
-assert.match(css,/\.canteen-menu-kicker\{[^}]*"Yellowtail",cursive/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8"),/fonts\.googleapis\.com\/css2\?[^"]*family=Yellowtail/);
+// Plus de « Au menu » (Idan, 2026-12-26 : « On vire Au menu ») ; deux lignes réservées pour le nom et la phrase.
+assert.doesNotMatch(css,/canteen-menu-kicker/);
 assert.match(css,/#tavern-canteen-view \.canteen-dish-name\{[^}]*min-height:2\.2em/);
 assert.match(css,/\.canteen-dish-phrase\{[^}]*min-height:2\.7em/);
 assert.match(css,/#tavern-canteen-view::before\{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:#201916 var\(--canteen-bg,url\("assets\/cantine\/cantine-1\.webp"\)\) center\/cover no-repeat\}/,"plein écran, sous les barres");
@@ -155,7 +154,8 @@ ui.renderCanteen();
 let screen=elements["tavern-canteen"].innerHTML;
 assert.equal(props["--canteen-bg"],'url("assets/cantine/cantine-2.webp")',"le fond du niveau 2");
 const fromage=canteen.dish("fromage_lait_de_poule");
-assert.match(screen,/<p class="canteen-menu-kicker">Au menu<\/p>\s*<h2 class="canteen-dish-name">Fromage au lait de poule<\/h2>\s*<div class="canteen-dish-row"><figure class="canteen-dish-img"><img src="assets\/cantine\/plats\/fromage_lait_de_poule\.webp" alt="Fromage au lait de poule"><\/figure>/);
+assert.doesNotMatch(screen,/Au menu/);
+assert.match(screen,/<\/div>\s*<h2 class="canteen-dish-name">Fromage au lait de poule<\/h2>\s*<div class="canteen-dish-row"><figure class="canteen-dish-img"><img src="assets\/cantine\/plats\/fromage_lait_de_poule\.webp" alt="Fromage au lait de poule"><\/figure>/);
 assert.ok(screen.includes(`<p class="canteen-dish-phrase">${esc(fromage.phrase)}</p>`),"sa phrase");
 const [menuPart,levelPart]=screen.split('<section class="canteen-level"');
 // Le titre de la carte et le sous-titre de niveau en haut (Idan, 2026-12-26), pas d'autre blabla.

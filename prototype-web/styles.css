@@ -1438,13 +1438,15 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 #tavern-canteen-view>*{position:relative;z-index:1}
 /* L'écran (Idan, 2026-11-26 : « Retire tout le blabla actuel. On met un petit parchemin ») : pas de cadre de panneau ; le
    parchemin du menu à gauche, entre les barres (le tavernier est à droite sur les fonds). Le parchemin de la charte
-   (creation/parchemin.webp, comme Recruter), une légère ombre portée ; « Au menu », le nom du plat, son image dans le cadre
+   (creation/parchemin.webp, comme Recruter), une légère ombre portée ; le nom du plat (« Au menu » retiré le 2026-12-26), son image dans le cadre
    carré or du kit (kit/cadres/cadre-carre.webp : l'ouverture fait 86 % du cadre, coins coupés à 10,5 %), sa phrase, et le
    bouton capitaine (.mission-btn) « Changer le menu ». Le parchemin est calé en haut, le nom et la phrase ont chacun deux
    lignes réservées : en faisant tourner les plats, rien ne bouge. */
-#tavern-canteen-view{position:fixed;inset:0;display:flex;align-items:center;margin:0;padding:var(--hud-top-z) 0 calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
+#tavern-canteen-view{position:fixed;inset:0;display:flex;align-items:flex-start;margin:0;padding:calc(var(--hud-top-z) + 30px) 0 calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
   background:none;border:0;border-radius:0;box-shadow:none;pointer-events:none}
-#tavern-canteen-view .tavern-canteen{pointer-events:auto}
+/* Centré entre les barres quand il tient ; plus haut, il reste sous la barre du haut et descend sous les illustrations du
+   bas (Idan, 2026-12-26 : « On peut garder le parchemin passant en dessous des illustrations, mais pas en haut »). */
+#tavern-canteen-view .tavern-canteen{pointer-events:auto;margin-block:auto}
 .canteen-menu{--encre:#2c1b10;--encre-2:#64492e;--or-clair:#f0d395;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
   box-sizing:border-box;width:var(--parchemin-w);display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 40px 46px;
   position:relative;isolation:isolate;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));color:var(--encre)}
@@ -1453,13 +1455,9 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    laisser un peu plus de marge en bas ») ; 500 px pour le contenu. */
 .canteen-menu::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;
   border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch}
-/* « Au menu » (Idan, 2026-11-26 : « une police un peu manuscrite façon brasserie parisienne ») : Yellowtail (Google Fonts).
-   La Parisienne, plus grosse, ton sur ton et penchée a été essayée, puis écartée (Idan : « Reste sur la police d'avant
-   comme tu avais fait, c'était mieux ! »). */
-.canteen-menu-kicker{margin:0;font:400 32px/1 "Yellowtail",cursive;color:#5a2a18}
 #tavern-canteen-view .canteen-dish-name{display:flex;align-items:center;justify-content:center;min-height:2.2em;margin:0 0 4px;font:700 24px/1.1 var(--police-titre);color:var(--encre);text-shadow:none;text-wrap:balance}
 .canteen-dish-row{display:flex;align-items:center;justify-content:center;gap:8px}
-.canteen-dish-img{position:relative;flex:none;width:260px;aspect-ratio:596/600;margin:0}
+.canteen-dish-img{position:relative;flex:none;width:220px;aspect-ratio:596/600;margin:0}
 .canteen-dish-img img{position:absolute;left:6.6%;top:6.6%;width:86.8%;height:86.8%;object-fit:cover;
   clip-path:polygon(10.5% 0,89.5% 0,100% 10.5%,100% 89.5%,89.5% 100%,10.5% 100%,0 89.5%,0 10.5%)}
 .canteen-dish-img::after{content:"";position:absolute;inset:0;background:url("assets/kit/cadres/cadre-carre.webp") center/100% 100% no-repeat;
@@ -2392,7 +2390,7 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 /* La Cantine n'espace pas ses lignes : sous le filet, l'écart du Dortoir (Idan, 2026-12-26 : « Tu as un problème sous le
    trait de cantine »). */
 .canteen-menu>.titre-carte{margin-bottom:9px}
-.canteen-menu>.sous-titre-niveau{margin-bottom:6px}
+.canteen-menu>.sous-titre-niveau{margin-bottom:16px}
 /* Sous le titre de la carte, le sous-titre de niveau à l'écart du Dortoir (9 px), aussi dans un en-tête. */
 header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 /* Le sous-titre de niveau, le même sur tous les parchemins (Idan, 2026-12-26 : « On fait une sorte de composant sous titre
@@ -2497,6 +2495,8 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .build-tabs .build-slaves{margin-left:auto;color:#e7c88d}
 .build-tabs .build-slaves:hover span,.build-tabs .build-slaves input:checked~span{color:#ffdc91}
 .canteen-level .build-slaves{justify-self:center;font-size:16px}
+/* 10 px de plus au-dessus de la case des esclaves (Idan, 2026-12-26). */
+.canteen-level .build-offer{margin-top:10px}
 .dorm-days{padding-left:10px;border-left:1px solid rgba(93,68,41,.4)}
 .dorm-chevron{grid-column:3/5;justify-self:end;font:700 40px/1 var(--police-texte);color:var(--bordeaux,#7a1f1c)}
 .dorm-sheet .sr-only,.build-offer .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

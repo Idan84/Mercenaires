@@ -43,7 +43,6 @@ function canteenMenuHtml(dish,{change=false,browsing=false,level="",rank=null}={
   return `<article class="canteen-menu${browsing?" is-choosing":""}">
       <p class="titre-carte">Cantine</p>
       ${rank!=null?levelSubtitle(campLevelTitle(canteenRulesOf().HALL,rank),rank):""}
-      <p class="canteen-menu-kicker">Au menu</p>
       <h2 class="canteen-dish-name">${esc(dish.nom)}</h2>
       <div class="canteen-dish-row">${arrow(-1,"Plat précédent")}<figure class="canteen-dish-img"><img src="${esc(dish.image||"")}" alt="${esc(dish.nom)}"></figure>${arrow(1,"Plat suivant")}</div>
       <p class="canteen-dish-phrase">${esc(dish.phrase||"")}</p>

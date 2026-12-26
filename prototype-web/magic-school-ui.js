@@ -31,7 +31,9 @@ const magicSchoolUi=(()=>{
   };
   const rect=([x,y,w,h])=>"left:"+100*x/1664+"%;top:"+100*y/936+"%;width:"+100*w/1664+"%;height:"+100*h/936+"%";
   const codeOf=key=>"magic_room_"+key;
-  const labels={magic_school:"Salle généraliste",director:"Nommer un directeur",build:"Construction des salles",books:"Bibliothèque",studies:"Apprentissages"};
+  // La Salle généraliste est une salle comme les autres (Idan, 2026-12-26 : « Harmonise-la comme les autres pour
+  // l'instant ») : son parchemin à gauche, les mercenaires présents à droite.
+  const labels={director:"Nommer un directeur",build:"Construction des salles",books:"Bibliothèque",studies:"Apprentissages"};
   // Le zoom n'existe que pendant le passage. Le battant visé finit au centre
   // et le fondu masque la fin du mouvement avant de changer de décor.
   function approach(code){
@@ -144,7 +146,7 @@ const magicSchoolUi=(()=>{
         ${home?levelSubtitle(campLevelTitle(school,level),level,fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles")
           :n?levelSubtitle(campLevelTitle(code,n),n,campBuildingDetail(c,code,n)):`<div class="magic-state">${campBuildingState(c,code,n)}</div>`}
       </header>
-      ${home?menu(c,rules):main?"<strong>Puissance magique</strong>":row.ecole?"":`<p>${esc(row.description||"")}</p>`}
+      ${home?menu(c,rules):main||row.ecole?"":`<p>${esc(row.description||"")}</p>`}
       ${presence?presence.button:""}
       ${training?captainTrainingButton(c,code):""}
       ${!home&&n&&rules.spellStudy?.studiesOf(c).some(s=>s.room===code)?button("studies","Apprentissages"):""}
@@ -225,21 +227,10 @@ const magicSchoolUi=(()=>{
     }).join("");
     return parchment("Bibliothèque","Manuels de sorts",rows||"<p>Aucun manuel dans la bibliothèque.</p>",nav);
   }
-  function generalRoom(c,rules){
-    const level=rules.buildingLevel(c,school),students=campTraineesLine(c,school,level);
-    return parchment("Salle généraliste","Puissance magique · Niveau "+fmt(level),`<div class="general">
-      <section><img src="assets/dormitory/icones/mercenaires.webp" alt=""><strong>Aujourd’hui</strong>
-        <em>${schoolStudents(c,school).length} / ${rules.buildingPlaces(c,school)} places occupées</em>
-        ${students||"<p>Aucun élève dans cette salle.</p>"}</section>
-      <section><img src="assets/hud/pictos-bas/combat.webp" alt=""><strong>Le capitaine</strong>
-        ${captainTrainingButton(c,school)}
-      </section></div>`);
-  }
   function register(c,rules){
     if(selected==="director") return people(c);
     if(selected==="books") return library(c,rules);
     if(selected==="build") return projects(c);
-    if(selected===school) return generalRoom(c,rules);
     return `<section class="building-card magic-register" aria-label="Apprentissages">
       <header><strong>Apprentissages</strong>${button(studyRoom,"Retour à la salle")}</header>
       ${studyListHtml(c,studyRoom)||"<p>Aucun apprentissage en cours.</p>"}<div class="study-pages"></div></section>`;

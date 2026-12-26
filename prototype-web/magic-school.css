@@ -97,10 +97,7 @@
 .magic-school .ledger em{font:italic 22px/1.2 var(--police-texte);color:var(--encre-2)}
 .magic-school .ledger .cap-btn{min-height:44px;font:700 21px var(--police-texte)}
 .magic-school .ledger .end{justify-self:center;min-width:215px}
-.magic-school .general{display:grid;grid-template-columns:repeat(2,1fr)}
-.magic-school .general section{display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;padding:6px 0}
-.magic-school .general section+section::before{content:"";position:absolute;inset:0 auto 0 0;width:1px;background:linear-gradient(transparent,#945f3999,transparent)}
-.magic-school .sigil,.magic-school .tome,.magic-school .general section>img{object-fit:contain;filter:drop-shadow(1px 3px 2px #4e291c60)}
+.magic-school .sigil,.magic-school .tome{object-fit:contain;filter:drop-shadow(1px 3px 2px #4e291c60)}
 .magic-school .book{display:grid;grid-template-columns:88px 1fr 192px 175px;align-items:center;gap:16px;min-height:114px;position:relative;font-size:21px}
 .magic-school .book+.book:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
 .magic-school .tome{width:85px;height:85px}
@@ -108,15 +105,11 @@
 .magic-school .book .sigil{width:29px;height:29px;margin-top:3px}
 .magic-school .reading img{width:52px;height:52px}
 .magic-school .reading em{font-size:17px}
-.magic-school .general section>img{width:94px;height:94px;margin-bottom:12px}
-.magic-school .general p{font-size:21px}
 .magic-school .ledger button:focus-visible{outline:2px solid #925c22;outline-offset:3px}
 .magic-school .plans .plain-close{position:absolute;top:31px;right:53px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--bordeaux);font:500 48px/1 "EB Garamond",Georgia,serif}
 .magic-school .plans .plain-close:hover{transform:scale(1.15)}
 .magic-school .plans:not(.ledger) header{padding-bottom:10px;border-bottom:1px solid #885e3699}
 .magic-school .ledger .book strong{display:block;max-width:290px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.magic-school .general .merc-minis{justify-content:center;flex-wrap:wrap}
-.magic-school .general .merc-mini-name,.general .merc-mini-state{color:var(--encre);text-shadow:none}
 .magic-register .camp-pages{--bordeaux:#ffe1ac}
 
 /* Intérieurs illustrés. Le bassin reste visible à droite du parchemin. */

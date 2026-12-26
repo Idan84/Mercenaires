@@ -174,6 +174,16 @@ function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",dis
       ${small?"":`<button type="button" class="cd-parler" ${talk||`data-character-talk="${esc(holder.id)}"`} aria-label="Discuter avec ${esc(holder.name)}"><img src="assets/creation/discussions-or.webp" alt=""></button>`}
     </div>`;
 }
+// La carte d'un mercenaire du registre du Dispensaire, la même pour les nominations, les sélections de l'école et les
+// mercenaires présents : portrait, nom, titre, une information. La bulle du jeu porte l'intitulé, s'il y en a un.
+function registerEntry(m,action,label,role,detail,locked=false,talk=false,extra=""){
+  const bulle=label?` data-bulle="${esc([label+" "+m.name,role,detail].filter(Boolean).join(" · "))}"`:"";
+  return `<button type="button" class="disp-entry" ${extra} ${action}="${esc(m.id)}"${locked?" disabled":""}${bulle}>
+      ${renderAvatar(m,{variant:"compact"})}
+      <span><strong>${esc(m.name)}</strong><em>${esc(role)}</em><b>${esc(detail)}</b></span>
+      ${talk?'<img class="disp-talk" alt="Discuter" src="assets/hud/pictos-bas/discussions.webp">':""}
+    </button>`;
+}
 // La jauge des places (celle du Dortoir) : « 2 / 3 places », les places libres, la barre.
 function placesGauge(used,total,{icon="lit",count=fmt}={}){
   const free=Math.max(0,total-used),fill=total>0?Math.min(100,Math.round(used/total*1000)/10):0;
@@ -187,7 +197,7 @@ function placesGauge(used,total,{icon="lit",count=fmt}={}){
 // le lieu […] les cartes mercenaires : portrait / nom / titre / info contextuelle […] Une petite croix en haut à droite
 // pour fermer le parchemin »). Un seul ouvert à la fois ; il se ferme en changeant de lieu, par la croix ou Échap.
 const campPresence={open:null,page:0};
-const PRESENCE_PAGE=9;
+const PRESENCE_PAGE=10;
 function presenceReset(){ campPresence.open=null;campPresence.page=0; }
 function presenceButton(key,title,sub){
   return dormitoryRow({attr:`data-presence-open="${esc(key)}" aria-pressed="${campPresence.open===key}"`,icon:"mercenaires",title,sub,chevron:true});
@@ -195,13 +205,10 @@ function presenceButton(key,title,sub){
 function presenceCard(m,{detail="",busy=false,tip=""}={}){
   const tags=typeof mercenaryTagLists==="function"?mercenaryTagLists([m]).get(m)||[]:[];
   const role=typeof characterTitle==="function"?characterTitle(m,tags)?.name||"":"";
-  return `<button type="button" class="dorm-row presence-card${busy?" is-busy":""}" data-character-id="${esc(m.id)}"${tip?` data-bulle="${esc(tip)}"`:""}>
-      <span class="dorm-row-icon">${renderAvatar(m,{variant:"compact"})}</span>
-      <span class="dorm-row-text"><b>${esc(m.name)}</b><small>${esc(role)}</small><em>${esc(detail)}</em></span>
-    </button>`;
+  return registerEntry(m,"data-character-id","",role,detail,false,false,(busy?'data-busy ':"")+(tip?`data-bulle="${esc(tip)}"`:""));
 }
 // Le parchemin ouvert, à droite du parchemin du lieu : le titre, la jauge s'il y a des places, deux lignes sur le lieu,
-// les cartes (neuf par page).
+// les cartes du registre du Dispensaire, dix par page (5 × 2).
 function presenceSheet(key,{title,places=null,text="",cards=[],empty=""}){
   if(campPresence.open!==key) return "";
   const pages=Math.max(1,Math.ceil(cards.length/PRESENCE_PAGE));
@@ -212,14 +219,14 @@ function presenceSheet(key,{title,places=null,text="",cards=[],empty=""}){
       <h2 class="presence-titre">${esc(title)}</h2>
       ${places?`<div class="presence-jauge">${placesGauge(places.used,places.total,{icon:"mercenaires"})}</div>`:""}
       <p class="presence-texte">${esc(text)}</p>
-      ${shown.length?`<div class="presence-cartes">${shown.join("")}</div>`:`<p class="presence-vide">${esc(empty)}</p>`}
+      ${shown.length?`<div class="disp-grid presence-cartes">${shown.join("")}</div>`:`<p class="presence-vide">${esc(empty)}</p>`}
       ${campPages(campPresence.page,pages,'data-presence-step="-1"','data-presence-step="1"')}
     </section>`;
 }
 // Ce qu'on fait dans une salle d'entraînement, pour les deux lignes du parchemin (provisoire, à faire valider) : la
 // compétence travaillée (camp-buildings.json : « entraine », ou la magie de son école).
 function presenceTrainingText(row){
-  const skill=row?.entraine||(row?.ecole?"Magie "+String(row.nom||"").replace(/^Salle\s+/,""):"");
+  const skill=row?.entraine||(row?.ecole?"Magie "+String(row.nom||"").replace(/^Salle\s+/,""):row?.code==="magic_school"?"Puissance magique":"");
   return skill?`L’entraînement permet de progresser en ${skill.charAt(0).toLocaleLowerCase("fr")+skill.slice(1).toLocaleLowerCase("fr")}.`:"";
 }
 // Les élèves d'une salle : l'XP du jour, ce qu'il apprend, ou « En pause » (en mission, au repos).
@@ -236,7 +243,7 @@ function presenceTraining(c,code){
   const rules=campaignRules(),row=rules.campBuildingRow(code),n=schoolStudents(c,code).length;
   const total=Number(rules.buildingPlaces?.(c,code))||0;
   return {
-    button:presenceButton(code,"Voir les mercenaires à l’entraînement",n?`${fmt(n)} à l’entraînement`:"Personne aujourd’hui"),
+    button:presenceButton(code,"À l’entraînement",n?`${fmt(n)} mercenaire${n>1?"s":""}`:"Personne aujourd’hui"),
     sheet:presenceSheet(code,{title:"À l’entraînement",places:total?{used:n,total}:null,text:presenceTrainingText(row),
       cards:presenceTrainees(c,code),empty:"Aucun élève dans cette salle."})
   };
@@ -726,6 +733,11 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-open-building]")) openBuildingPage(event.target.closest("[data-open-building]").dataset.openBuilding);
     else if(event.target.closest("[data-open-tavern-place]")&&typeof openTavernPlace==="function") openTavernPlace(event.target.closest("[data-open-tavern-place]").dataset.openTavernPlace);
   });
+  if(typeof pageWheel==="function"){
+    // La page se borne au rendu (presenceSheet).
+    const turn=pageWheel(step=>{ campPresence.page=Math.max(0,campPresence.page+step);renderBuildingPage(); });
+    document.addEventListener("wheel",event=>{ if(campPresence.open&&event.target.closest?.(".presence-sheet")) turn(event); },{passive:false});
+  }
   document.addEventListener("change",event=>{
     const slaves=event.target.closest?.("[data-build-slaves]");
     if(slaves) chooseBuildSlaves(slaves.checked);

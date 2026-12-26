@@ -49,16 +49,6 @@ const dispensaryUi=(()=>{
     return registerEntry(m,"data-medic-offer",locked?"Arrivée demain":"Nommer",role,"Médecine "+fmt(medicSkill(m)),locked);
   }
 
-  // Même grille pour les soins, les bains et les sélections de l’école.
-  function registerEntry(m,action,label,role,detail,locked=false,talk=false,extra=""){
-    return `<button type="button" class="disp-entry" ${extra} ${action}="${esc(m.id)}"${locked?" disabled":""}
-        title="${esc([label+" "+m.name,role,detail].filter(Boolean).join(" · "))}">
-      ${renderAvatar(m,{variant:"compact"})}
-      <span><strong>${esc(m.name)}</strong><em>${esc(role)}</em><b>${esc(detail)}</b></span>
-      ${talk?'<img class="disp-talk" alt="Discuter" src="assets/hud/pictos-bas/discussions.webp">':""}
-    </button>`;
-  }
-
   function register(c,list){
     const {entries,count,current}=pageOf(list,page);
     page=current;

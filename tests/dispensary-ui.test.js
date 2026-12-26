@@ -59,8 +59,9 @@ load(1);
 assert.match(box.innerHTML,/prêt dans 3 jours/);
 work=null;
 // Le bouton du dispensaire, puis le parchemin des blessés à droite (Idan, 2026-12-26) : le titre rouge, deux lignes sur le
-// lieu, les cartes (portrait, nom, titre, jours restants), neuf par page, du plus court au plus long ; la croix referme.
-for(const n of [1,8,9,10,18,19,41]){
+// lieu, les cartes du registre (portrait, nom, titre, jours restants), dix par page, du plus court au plus long ; la
+// croix referme.
+for(const n of [1,9,10,11,20,21,41]){
   load(n);
   assert.match(box.innerHTML,new RegExp('data-presence-open="dispensary" aria-pressed="false"[\\s\\S]*<b>Voir les blessés</b><small>'+n+' en convalescence</small>'));
   assert.equal(sheet(),"","fermé à l'arrivée");
@@ -68,9 +69,9 @@ for(const n of [1,8,9,10,18,19,41]){
   assert.match(sheet(),/<h2 class="presence-titre">Les mercenaires blessés<\/h2>/);
   assert.match(sheet(),/<p class="presence-texte">Un meilleur médecin et un meilleur dispensaire réduisent le temps de convalescence\.<\/p>/);
   assert.doesNotMatch(sheet(),/presence-jauge/,"pas de places au dispensaire");
-  assert.equal(sheet().includes("<nav"),n>9);
+  assert.equal(sheet().includes("<nav"),n>10);
   const seen=ids();
-  for(let i=1;i<Math.ceil(n/9);i++){ presence({presenceStep:"1"}); seen.push(...ids()); }
+  for(let i=1;i<Math.ceil(n/10);i++){ presence({presenceStep:"1"}); seen.push(...ids()); }
   assert.deepEqual(seen,Array.from({length:n},(_,i)=>n-1-i));
   presence({presenceClose:""});
   assert.equal(sheet(),"");
@@ -79,9 +80,13 @@ load(41);
 presence({presenceOpen:"dispensary"});
 presence({presenceStep:"1"});
 assert.match(sheet(),/2 \/ 5/);
-assert.match(sheet(),/data-character-id="31"[\s\S]*<b>M31<\/b><small>Oracle<\/small><em>10 jours<\/em>/);
+assert.match(sheet(),/class="disp-grid presence-cartes"/);
+assert.match(sheet(),/<button type="button" class="disp-entry"  data-character-id="30">[\s\S]*?<strong>M30<\/strong><em>Oracle<\/em><b>11 jours<\/b>/);
+assert.doesNotMatch(sheet(),/data-bulle="Voir|title=/,"ni infobulle native ni phrase");
 context.renderBuildingPage();
 assert.match(sheet(),/2 \/ 5/,"la page reste au rendu suivant");
+events.wheel({deltaY:100,target:{closest:sel=>sel===".presence-sheet"?{}:null},preventDefault(){}});
+assert.match(sheet(),/3 \/ 5/,"la molette tourne les pages");
 context.openBuildingPage("baths");
 context.openBuildingPage("dispensary");
 assert.equal(sheet(),"","changer de lieu referme le parchemin");
@@ -168,7 +173,7 @@ for(let i=1;i<=5;i++){
     }
     // Ni ce que la salle entraîne, ni « Aujourd’hui au sauna » (Idan, 2026-12-25 : la version de la Salle de la Vie).
     assert.doesNotMatch(box.innerHTML,/Réserve de mana|Entraînement par la|Aujourd’hui au sauna/);
-    assert.match(box.innerHTML,/data-presence-open="baths_sauna"[\s\S]*<b>Voir les mercenaires à l’entraînement<\/b><small>Personne aujourd’hui<\/small>/);
+    assert.match(box.innerHTML,/data-presence-open="baths_sauna"[\s\S]*<b>À l’entraînement<\/b><small>Personne aujourd’hui<\/small>/);
     assert.match(box.innerHTML,/data-captain-train=/);
     assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
     context.renderBuildingPage();
@@ -187,15 +192,15 @@ assert.match(box.innerHTML,/Sauna en construction/);
 assert.doesNotMatch(box.innerHTML,/door-|bath-hit/);
 construction=null;
 levels[sauna]=3;
-// Les fatigués : le même module, neuf par page.
-for(const n of [1,9,10,19,41]){
+// Les fatigués : le même module, dix par page.
+for(const n of [1,10,11,20,41]){
   fill(n);
   presence({presenceOpen:"baths"});
   assert.match(sheet(),/<h2 class="presence-titre">Les mercenaires fatigués<\/h2>/);
   assert.match(sheet(),/De meilleurs bains réduisent la fatigue et font récupérer plus de mana chaque jour\./);
-  assert.equal(sheet().includes("<nav"),n>9);
+  assert.equal(sheet().includes("<nav"),n>10);
   const seen=ids();
-  for(let i=1;i<Math.ceil(n/9);i++){ presence({presenceStep:"1"}); seen.push(...ids()); }
+  for(let i=1;i<Math.ceil(n/10);i++){ presence({presenceStep:"1"}); seen.push(...ids()); }
   assert.deepEqual(seen,Array.from({length:n},(_,i)=>n-i));
   presence({presenceClose:""});
 }
@@ -204,14 +209,14 @@ delete company.roster[0].recovery;
 rules.captainTraining=()=>null;
 day.entries=[{code:sauna,id:2,xp:4},{code:sauna,id:1,xp:7}];
 click({disp:"sauna"});
-assert.match(box.innerHTML,/<small>2 à l’entraînement<\/small>/);
+assert.match(box.innerHTML,/<b>À l’entraînement<\/b><small>2 mercenaires<\/small>/);
 presence({presenceOpen:"baths_sauna"});
 // La salle d'entraînement : la jauge du Dortoir, ce qu'on y travaille, l'XP du jour ou « En pause » (au repos).
 assert.match(sheet(),/<h2 class="presence-titre">À l’entraînement<\/h2>/);
 assert.match(sheet(),/<div class="presence-jauge"><div class="dorm-places">[\s\S]*<strong>2 \/ 2 places<\/strong><span>0 place libre<\/span>/);
 assert.match(sheet(),/L’entraînement permet de progresser en réserve de mana\./);
-assert.match(sheet(),/data-character-id="2" data-bulle="[^"]+"[\s\S]*<em>En pause<\/em>/);
-assert.match(sheet(),/<em>\+7 XP par jour<\/em>/);
+assert.match(sheet(),/data-busy data-bulle="[^"]+" data-character-id="2"[\s\S]*?<b>En pause<\/b>/);
+assert.match(sheet(),/<b>\+7 XP par jour<\/b>/);
 presence({presenceClose:""});
 // Le même bouton que partout (Idan, 2026-12-25 : « Bouton seul ») ; choisi, le bouton rouge, qui libère la place.
 assert.ok(box.innerHTML.includes('data-captain-train="'+sauna+'">Entraîner le capitaine ici</button>'));

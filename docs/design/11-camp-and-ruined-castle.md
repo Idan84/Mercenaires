@@ -405,11 +405,21 @@ l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà 
 ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente, hachurée
 (les vignettes du Ludus, l'image des lignes d'amélioration). Ce que fait le niveau s'écrit sous le sous-titre, comme aux
 Bains : les déserteurs repérés par la Tour de guet, la paie des gardes du corps au Cercle. Sous « Améliorer », ce que le
-niveau suivant apporte, pas « Niveau N », comme au Dortoir (« Réduit la fatigue ») : « +1 place » quand il en donne une,
-« Progrès plus rapides », ou l'effet du Cercle (« Garde du corps mieux payée ») et de la Tour (« Repère mieux les
-déserteurs »). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus
-aux autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une
-fonction en plus (apprentissages, corvées, Palais, Cachot, Grange) gardent leur ancienne page pour l'instant.
+niveau suivant apporte (la brique « Améliorer », ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles
+(Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet,
+la Caverne de la terreur. Ceux qui ont une fonction en plus (apprentissages, corvées, Palais, Cachot, Grange) gardent
+leur ancienne page pour l'instant.
+
+**La brique « Améliorer »** (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles. On va
+mettre ça sur toutes les pages du jeu »), la même sur tous les parchemins (Dispensaire, Bains et Sauna, École et ses
+salles, Cantine, bâtiments d'entraînement et leurs salles) : son image, son titre, une ligne, le prix et les esclaves.
+La ligne n'est jamais « Niveau N » mais, selon le cas : l'amélioration en cours, le niveau maximal, la condition (
+« Ludus : niveau 4 requis »), la salle du même bâtiment en chantier, sinon ce que le niveau suivant apporte, comme au
+Dortoir (« Réduit la fatigue ») : les places qu'il ajoute, calculées (« +1 place »), puis la phrase du bâtiment, rangée
+dans les données (`camp-buildings.json`, colonne `amelioration`) : « Progrès plus rapides » pour une salle
+d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains, « Garde du
+corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
+expérience » à la Cantine. Les bâtiments qui gardent leur ancienne page n'ont pas encore la leur.
 
 **Ludus** — maître : **le Doctore**.
 

@@ -70,11 +70,20 @@ function campBuildingEffectText(code,effects){
   if(Number(campaignRules().campBuildingRow(code)?.places_par_niveau)>0&&animalPlaces&&!campaignRules().campBuildingRow(code)?.entraine) return `${fmt(animalPlaces)} place${animalPlaces>1?"s":""}`;
   return "";
 }
-// La ligne d'amélioration des parchemins (Idan, 2026-12-25 : la version du Sauna partout) : son image, son titre, la
-// condition en dessous, le prix ; grisée s'il manque de quoi payer ou si le bâtiment parent n'a pas encore ce niveau.
-// locked(next) : la condition, dans les mots du bâtiment (« Bains de niveau 2 requis ») ; note : la ligne à la place de
-// « Niveau N » (la Cantine : « Bien manger est une vraie expérience »).
-function campUpgradeRow(c,code,{title,icon,locked,note=""}){
+// Ce que le niveau suivant apporte, la ligne sous « Améliorer » à la place de « Niveau N » (Idan, 2026-12-26 : « un
+// template avec des briques et des valeurs conditionnelles ») : les places qu'il ajoute, s'il en ajoute (campaign.js,
+// buildingPlacesAt), puis la phrase du bâtiment (camp-buildings.json, colonne amelioration) : « +1 place · Progrès plus
+// rapides », « Blessures plus courtes ».
+function campUpgradeGain(c,code){
+  const rules=campaignRules(),row=rules.campBuildingRow(code),n=rules.buildingLevel(c,code);
+  const places=rules.buildingPlacesAt?rules.buildingPlacesAt(code,n+1)-rules.buildingPlacesAt(code,n):0;
+  return [places>0?`+${fmt(places)} place${places>1?"s":""}`:"",row?.amelioration||""].filter(Boolean).join(" · ");
+}
+// La brique « Améliorer » des parchemins (Idan, 2026-12-25 : la version du Sauna partout) : son image, son titre, la
+// ligne en dessous, le prix ; grisée s'il manque de quoi payer ou si le bâtiment parent n'a pas encore ce niveau. La
+// ligne, selon le cas : le chantier en cours, le niveau maximal, la condition (locked(next), dans les mots du bâtiment :
+// « Bains de niveau 2 requis »), la salle du même bâtiment en chantier, sinon ce que le niveau apporte (campUpgradeGain).
+function campUpgradeRow(c,code,{title,icon,locked}){
   const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
   if(work||!next) return dormitoryRow({attr:"",icon,disabled:true,
     title:work?"Amélioration en cours":"Niveau maximal",
@@ -82,7 +91,7 @@ function campUpgradeRow(c,code,{title,icon,locked,note=""}){
   // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée.
   const cost=campCost(next),lack=campLack(c,cost);
   // Une salle à la fois : celle du même bâtiment déjà en chantier le dit (campaign.js, roomInWork).
-  const sub=next.locked?locked(next):next.busy?`${next.busy.name} en chantier`:note||`Niveau ${fmt(next.level)}`;
+  const sub=next.locked?locked(next):next.busy?`${next.busy.name} en chantier`:campUpgradeGain(c,code);
   return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub,
     gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:lack.any||next.locked||Boolean(next.busy)})}</div>`;
 }

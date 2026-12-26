@@ -15,6 +15,8 @@ const rules={
   expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),campBuildingCodes:()=>rows.map(r=>r.code),
   buildingLevel:(c,key)=>levels[key]||0,buildingWork:(c,key)=>work[key],campBuildingEffects:()=>effects,
   buildingPlaces:(c,key)=>levels[key]?1+Math.floor(levels[key]/2):0,
+  // Les places à un niveau donné (campaign.js) : la brique « Améliorer » dit celles que le niveau suivant ajoute.
+  buildingPlacesAt:(key,level)=>level>0?1+Math.floor(level/2):0,
   trainingRooms:()=>Object.keys(levels).filter(k=>levels[k]).map(code=>({code,building:"ludus",label:code})),captainTraining:()=>null,
   // Une salle à la fois (campaign.js) : la salle du Ludus en chantier, et busy pour les autres.
   roomInWork(c,parent,except=null){

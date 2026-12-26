@@ -19,7 +19,7 @@ const box={
 const company={gold:4000,roster:[],captainId:0};
 const game={campaign:{company,day:1}};
 const rules={
-  campBuildingRow:()=>({nom:"Dispensaire"}),buildingLevel:()=>level,buildingWork:()=>work,
+  campBuildingRow:code=>require("../data/reference/camp-buildings.json").rows.find(r=>r.code===code)||{nom:"Dispensaire"},buildingLevel:()=>level,buildingWork:()=>work,
   nextBuildingLevel:()=>level===5?null:{level:level+1,gold:2000,days:8},
   campBuildingEffects:()=>({woundFactor:.65}),expeditionOf:()=>null
 };
@@ -118,6 +118,8 @@ assert.match(box.innerHTML,/data-camp-build="dispensary" disabled/);
 assert.match(box.innerHTML,/dorm-cost is-short/);
 assert.doesNotMatch(box.innerHTML,/pas assez d’or/);
 assert.ok(box.innerHTML.includes("upgrade-dispensary.webp"));
+// Sous « Améliorer », ce que le niveau suivant apporte (camp-buildings.json), pas « Niveau N » (Idan, 2026-12-26).
+assert.match(box.innerHTML,/<b>Améliorer le dispensaire<\/b><small>Blessures plus courtes<\/small>/);
 console.log("Dispensaire : cinq fonds, mercenaires présents (blessés), pagination et nominations OK");
 
 // Les bains partagent le registre mais n'affichent que les fatigués.
@@ -154,6 +156,7 @@ for(let i=1;i<=5;i++){
     company.gold=j>=i?0:50000;
     fill(0);
     assert.ok(box.innerHTML.includes("upgrade-baths.webp"));
+    if(i<5) assert.match(box.innerHTML,/<small>Moins de fatigue, plus de mana<\/small>/,"Bains "+i+" : ce que le niveau apporte");
     assert.ok(box.innerHTML.includes("baths-"+i+".webp"));
     assert.equal(box.innerHTML.includes('data-disp="sauna"'),j>0);
     assert.match(box.innerHTML,/<b>Voir les fatigués<\/b><small>Aucun fatigué<\/small>/);

@@ -78,6 +78,10 @@
     {
       "key": "lieu",
       "source": "Où il se trouve : null = au camp ; taverne = une salle de la Taverne (La Cantine, Idan, 2026-11-08)"
+    },
+    {
+      "key": "amelioration",
+      "source": "La ligne sous « Améliorer » : ce que le niveau suivant apporte, à la place de « Niveau N » (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles ») ; les places qu'il ajoute s'écrivent devant, calculées (« +1 place · Progrès plus rapides ») ; null = pas encore rédigée (le bâtiment garde son ancienne page)"
     }
   ],
   "rows": [
@@ -100,7 +104,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Blessures plus courtes"
     },
     {
       "code": "baths",
@@ -121,7 +126,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Volonté",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Moins de fatigue, plus de mana"
     },
     {
       "code": "baths_sauna",
@@ -142,7 +148,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_school",
@@ -163,7 +170,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Intelligence",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_fire",
@@ -184,7 +192,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_water",
@@ -205,7 +214,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_lightning",
@@ -226,7 +236,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_life",
@@ -247,7 +258,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_necromancy",
@@ -268,7 +280,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_illusion",
@@ -289,7 +302,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_summoning",
@@ -310,7 +324,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_transmutation",
@@ -331,7 +346,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_telekinesis",
@@ -352,7 +368,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "magic_room_staff",
@@ -373,7 +390,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "ludus",
@@ -394,7 +412,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Endurance",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "ludus_force",
@@ -415,7 +434,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "ludus_endurance",
@@ -436,7 +456,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "ludus_speed",
@@ -457,7 +478,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "ludus_dodge",
@@ -478,7 +500,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "ludus_constitution",
@@ -499,7 +522,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "survival_academy",
@@ -520,7 +544,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Volonté",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "survival_fire",
@@ -541,7 +566,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "survival_cold",
@@ -562,7 +588,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "survival_lightning",
@@ -583,7 +610,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "survival_poison",
@@ -604,7 +632,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "survival_stealth",
@@ -625,7 +654,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "blade_circle",
@@ -646,7 +676,8 @@
       "garde_paie_par_niveau": 0.05,
       "apprend_avec": "Dextérité",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Garde du corps mieux payée"
     },
     {
       "code": "blade_long",
@@ -667,7 +698,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "blade_short",
@@ -688,7 +720,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "blade_dual",
@@ -709,7 +742,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "blade_single",
@@ -730,7 +764,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "watchtower",
@@ -751,7 +786,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Perception",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Repère mieux les déserteurs"
     },
     {
       "code": "watchtower_ranged",
@@ -772,7 +808,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "alchemy_lab",
@@ -793,7 +830,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Intelligence",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "alchemy_firearms",
@@ -814,7 +852,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "alchemy_traps",
@@ -835,7 +874,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "lumber_camp",
@@ -856,7 +896,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Force",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "lumber_two_handed",
@@ -877,7 +918,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "miners_guild",
@@ -898,7 +940,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Force",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "mine_two_handed",
@@ -919,7 +962,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "terror_cave",
@@ -940,7 +984,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Courage",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "terror_cave_polearms",
@@ -961,7 +1006,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": "Progrès plus rapides"
     },
     {
       "code": "pleasure_palace",
@@ -982,7 +1028,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Charisme",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "pleasure_backroom",
@@ -1003,7 +1050,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "dungeon",
@@ -1024,7 +1072,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "trainer_barn",
@@ -1045,7 +1094,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": "Charisme, Intelligence, Intimidation",
       "places_par_niveau": 0,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "trainer_stables",
@@ -1066,7 +1116,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 2,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "trainer_kennel",
@@ -1087,7 +1138,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 2,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "trainer_greenhouse",
@@ -1108,7 +1160,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 2,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "trainer_wallow",
@@ -1129,7 +1182,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 2,
-      "lieu": null
+      "lieu": null,
+      "amelioration": null
     },
     {
       "code": "canteen",
@@ -1150,7 +1204,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": "taverne"
+      "lieu": "taverne",
+      "amelioration": "Bien manger est une vraie expérience"
     },
     {
       "code": "cellar",
@@ -1171,7 +1226,8 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "places_par_niveau": 0,
-      "lieu": "taverne"
+      "lieu": "taverne",
+      "amelioration": null
     }
   ],
   "row_count": 52

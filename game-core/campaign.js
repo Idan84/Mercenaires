@@ -883,8 +883,11 @@
     function buildingWork(state,code){ return state?.company?.camp?.buildings?.[code]?.construction||null; }
     // Places de l'École de magie et de ses salles (Idan, 2026-11-01) : 1 place, +1 tous les 2 niveaux (places_base +
     // ⌊niveau ÷ places_pas⌋), 6 au niveau 10 ; aucune avant la construction, ni pour un bâtiment sans places.
-    function buildingPlaces(state,code){
-      const row=CAMP_BUILDINGS.get(code),level=buildingLevel(state,code),step=Number(row?.places_pas)||0;
+    function buildingPlaces(state,code){ return buildingPlacesAt(code,buildingLevel(state,code)); }
+    // Les places d'une salle à un niveau donné : 1, +1 tous les 2 niveaux (places_base, places_pas) ; la ligne
+    // d'amélioration dit celles que le niveau suivant ajoute (camp-buildings-ui.js, campUpgradeGain).
+    function buildingPlacesAt(code,level){
+      const row=CAMP_BUILDINGS.get(code),step=Number(row?.places_pas)||0;
       // Les Écuries et le Chenil (Idan, 2026-11-07) : on s'y entraîne avec son animal, qui a sa place.
       if(animalWing(row)) return level*Number(row.places_par_niveau);
       return level>0&&step>0?(Number(row.places_base)||0)+Math.floor(level/step):0;
@@ -2035,7 +2038,7 @@
       completeExpeditionCombat,
       dormitoryFree,
       dormitoryUsed,
-      campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
+      campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
       villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,

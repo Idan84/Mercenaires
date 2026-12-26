@@ -2424,6 +2424,16 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .carte-directeur--vacant .cd-nom{color:var(--bordeaux,#7a1f1c)}
 .carte-directeur>button:not(:disabled):hover .cd-nom{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .carte-directeur .cd-parler{display:block;width:48px;height:48px;transition:transform .12s}
+/* La petite carte, pour les lieutenants du Dortoir (Idan, 2026-12-26 : « son portrait + son nom en petit »), deux par ligne. */
+.dorm-lieutenants{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:4px 0 2px}
+.carte-directeur--petite{grid-template-columns:64px minmax(0,1fr);column-gap:12px;margin:0;padding:0;border:0}
+.carte-directeur--petite .cd-avatar,.carte-directeur--petite .cd-avatar>:is(.avatar-frame,.old-steward-portrait,img){width:64px;height:64px}
+.carte-directeur--petite .cd-avatar>:is(.avatar-frame,.old-steward-portrait,img){border-width:3px;border-radius:7px}
+.carte-directeur--petite .cd-plus{border-width:2px;border-radius:7px}
+.carte-directeur--petite .cd-plus span{font-size:40px}
+.carte-directeur--petite .cd-texte{gap:5px}
+.carte-directeur--petite .cd-titre{font-size:12px}
+.carte-directeur--petite .cd-nom{font-size:20px;line-height:1.05}
 .carte-directeur .cd-parler img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,20,.4))}
 .carte-directeur .cd-parler:hover{transform:scale(1.08)}
 /* Le filet de la charte, un losange au milieu. */

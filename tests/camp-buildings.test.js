@@ -376,4 +376,22 @@ assert.match(main,/" \+ dortoir " \+ fmt\(renown\.parts\.camp\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logCampWork\(report\.built\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8"),/dormitoryQuality: "dormitory-quality\.json"/);
 
-console.log("Dortoir : agrandir, qualité (Renommée, affinité), un chantier à la fois, sauvegarde, Ma Compagnie, écran Dortoir et ses fonds — OK");
+// Les lieutenants au Dortoir (Idan, 2026-12-26) : six cases sous les quartiers ; un lieutenant (sa fiche au clic), un
+// quartier libre (proposer le poste, grisé si on ne peut pas nommer), un quartier à construire (grisé).
+{
+  const officers=[{id:7,name:"Argosh"}];
+  const stub={quarters:3,block:i=>i>=1?{reason:"Il faut 20 mercenaires dans la compagnie pour un lieutenant de plus."}:null};
+  const card=new Function("game","fmt","esc","campaignRules","lieutenantRules","renderAvatar",
+    js+"\nreturn {dormitoryLieutenants};")(
+    {referenceData:{}},fmt,esc,()=>({lieutenantQuarters:()=>stub.quarters}),
+    ()=>({lieutenantsOf:()=>officers,blocker:(c,extra=0)=>stub.block(extra),candidates:()=>[{id:9}]}),m=>`<avatar ${m.id}>`);
+  const html=card.dormitoryLieutenants({});
+  assert.equal((html.match(/class="carte-directeur carte-directeur--petite/g)||[]).length,6);
+  assert.match(html,/^<div class="dorm-lieutenants"><div class="carte-directeur carte-directeur--petite">[\s\S]*?data-character-id="7"[\s\S]*?<span class="cd-titre">Lieutenant<\/span><span class="cd-nom">Argosh<\/span>/);
+  assert.doesNotMatch(html,/cd-parler/,"pas d'icône de discussion");
+  assert.match(html,/<button type="button" class="cd-avatar cd-plus" data-lieutenants-open="pick" aria-label="Proposer le poste">/,"le quartier libre ouvre le choix");
+  assert.match(html,/data-bulle="Il faut 20 mercenaires[^"]*"[\s\S]*?data-lieutenants-open="pick" disabled/,"grisé quand on ne peut pas nommer");
+  assert.equal((html.match(/Quartier à construire/g)||[]).length,3);
+}
+
+console.log("Dortoir : agrandir, qualité (Renommée, affinité), un chantier à la fois, sauvegarde, Ma Compagnie, écran Dortoir et ses fonds, lieutenants — OK");

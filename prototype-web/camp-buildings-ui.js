@@ -151,21 +151,40 @@ function postNoun(key,fallback){ return game.referenceData?.characterSheetCopy?.
 // nommé, son avatar à gauche, le titre du poste en police fine, son nom dessous en plus gros, l'icône de discussion à
 // droite ; un clic sur l'avatar ou le nom ouvre sa fiche complète. Vacant : un carré + à la place de l'avatar, le titre et
 // « Proposer le poste », qui ouvre le choix du titulaire (offer : son déclencheur). talk : ce qu'ouvre l'icône (par défaut,
-// le menu Discuter de sa fiche) ; avatar : un portrait à part (l'ancien intendant) ; detail : sa bulle.
-function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",disabled=false,detail=""}={}){
+// le menu Discuter de sa fiche) ; avatar : un portrait à part (l'ancien intendant) ; detail : sa bulle. small : la petite
+// carte des lieutenants (portrait et nom en petit, sans icône de discussion) ; label : ce qu'on lit à la place du nom.
+function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",disabled=false,detail="",small=false,label=""}={}){
+  const kind=`carte-directeur${small?" carte-directeur--petite":""}`,bulle=detail?` data-bulle="${esc(detail)}"`:"";
   if(!holder){
     const off=disabled?" disabled":"";
-    return `<div class="carte-directeur carte-directeur--vacant">
+    return `<div class="${kind} carte-directeur--vacant"${bulle}>
       <button type="button" class="cd-avatar cd-plus" ${offer}${off} aria-label="Proposer le poste"><span aria-hidden="true">+</span></button>
-      <button type="button" class="cd-texte" ${offer}${off}><span class="cd-titre">${esc(title)}</span><span class="cd-nom">${disabled?"Aucun candidat disponible":"Proposer le poste"}</span></button>
+      <button type="button" class="cd-texte" ${offer}${off}><span class="cd-titre">${esc(title)}</span><span class="cd-nom">${esc(label||(disabled?"Aucun candidat disponible":"Proposer le poste"))}</span></button>
     </div>`;
   }
   const open=`data-character-id="${esc(holder.id)}"`;
-  return `<div class="carte-directeur"${detail?` data-bulle="${esc(detail)}"`:""}>
+  return `<div class="${kind}"${bulle}>
       <button type="button" class="cd-avatar" ${open} aria-label="Fiche de ${esc(holder.name)}">${avatar||renderAvatar(holder,{variant:"compact",kind:"portrait"})}</button>
       <button type="button" class="cd-texte" ${open}><span class="cd-titre">${esc(title)}</span><span class="cd-nom">${esc(holder.name)}</span></button>
-      <button type="button" class="cd-parler" ${talk||`data-character-talk="${esc(holder.id)}"`} aria-label="Discuter avec ${esc(holder.name)}"><img src="assets/creation/discussions-or.webp" alt=""></button>
+      ${small?"":`<button type="button" class="cd-parler" ${talk||`data-character-talk="${esc(holder.id)}"`} aria-label="Discuter avec ${esc(holder.name)}"><img src="assets/creation/discussions-or.webp" alt=""></button>`}
     </div>`;
+}
+// Les lieutenants au Dortoir (Idan, 2026-12-26 : « On ajoute sous les quartiers des lieutenants 3 lignes de cases qu'on
+// remplit avec les lieutenants. La carte est grisée quand on ne peut pas en nommer ») : six cases, une par quartier
+// possible ; un lieutenant (sa fiche au clic), un quartier libre (proposer le poste), un quartier à construire (grisé).
+const DORMITORY_LIEUTENANT_SLOTS=6;
+function dormitoryLieutenants(c){
+  if(typeof lieutenantRules!=="function") return "";
+  const rules=lieutenantRules(),quarters=Number(campaignRules().lieutenantQuarters(c))||0,lieutenants=rules.lieutenantsOf(c);
+  const candidates=rules.blocker(c)?[]:rules.candidates(c),title=postNoun("lieutenant","Lieutenant");
+  const nobody=(typeof lieutenantCopy==="function"&&lieutenantCopy().panel?.nobody)||"Aucun candidat disponible";
+  const cards=Array.from({length:DORMITORY_LIEUTENANT_SLOTS},(_,k)=>{
+    if(k<lieutenants.length) return renderDirectorCard({holder:lieutenants[k],title,small:true});
+    if(k>=quarters) return renderDirectorCard({title,small:true,disabled:true,label:"Quartier à construire"});
+    const why=rules.blocker(c,k-lieutenants.length)?.reason||(candidates.length?"":nobody);
+    return renderDirectorCard({title,small:true,offer:'data-lieutenants-open="pick"',disabled:Boolean(why),label:"Proposer le poste",detail:why});
+  });
+  return `<div class="dorm-lieutenants">${cards.join("")}</div>`;
 }
 // Le titre de chaque niveau d'un bâtiment (Idan, 2026-12-26 : « Pour chaque bâtiment qui a un niveau, il nous faut un titre
 // dans le même esprit et par niveau », comme « Paille humide » au Dortoir ; Chatty les rédige). En attendant, un repli.
@@ -537,6 +556,7 @@ function renderDormitory(){
     <div class="dorm-places">${dormitoryIcon("lit")}<strong>${dormitoryPlacesText(used)} / ${fmt(capacity)} places</strong><span>${dormitoryPlacesText(free)} place${free>1?"s":""} libre${free>1?"s":""}</span></div>
     <div class="dorm-bar" role="meter" aria-label="Places occupées" aria-valuemin="0" aria-valuemax="${capacity}" aria-valuenow="${used}"><i style="width:${fill}%"></i></div>
     <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}${lieutenantsLink(c)}</p>
+    ${dormitoryLieutenants(c)}
     ${work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:""}
     <i class="dorm-rule" aria-hidden="true"></i>
     <div class="dorm-rows">${menu.join("")}</div>

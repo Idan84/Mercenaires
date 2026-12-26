@@ -300,7 +300,8 @@ apparaît ») : à gauche, la liste ; un clic sur une ligne ouvre sa roue à dro
 La culture teinte le cuir du bandeau et la catégorie sélectionnée depuis `culture-colors.json` à chaque rendu.
 Ces couleurs se règlent dans la Design Lab (Idan, 2026-12-26 : Charte → Couleurs des cultures) : une couleur par
 culture, enregistrée sur Hostinger (`media/couleurs-cultures/actuel.json`, avec un historique ; deux onglets ne
-s'écrasent pas), qui prime sur celle du dépôt au chargement du jeu.
+s'écrasent pas), qui prime sur celle du dépôt au chargement du jeu. Le style du HUD de la culture se règle au même
+endroit ([doc 16](/design/#doc=16-camp-calendar.md)).
 La dorure reste indépendante. L’emblème central suit le style de combat. Les mages partagent le grimoire et
 portent le picto de leur école sur les pages, avec la même couleur que dans Magie.
 À droite, les ports d’armure et les aptitudes restent visibles jusqu’à l’ouverture du volet de l’intendant.

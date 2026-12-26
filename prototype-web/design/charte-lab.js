@@ -39,22 +39,57 @@ const CharteLab=(()=>{
   // Le réglage des couleurs : celles du dépôt (data/culture-colors.json), la dernière version enregistrée et les
   // changements pas encore enregistrés.
   const COULEURS_URL="api/couleurs.php",HEX=/^#[0-9a-f]{6}$/i;
-  const reglage={rows:[],depot:{},saved:{},edits:{},version:0,date:null,etat:"",erreur:false,occupe:false};
+  // Le style du HUD (Idan, 2026-12-26 : « on peut mettre en place à coté des couleurs de cultures une option HUD ? ») :
+  // sombre (le HUD clair sur barre foncée), doré (celui des Grandes cités) ou personnalisé, avec trois couleurs.
+  const HUD_STYLES=[["sombre","Sombre"],["dore","Doré"],["perso","Personnalisé"]];
+  const HUD_CHAMPS=[["texte","Nom et date"],["fond","Fond des compteurs"],["chiffres","Chiffres"]];
+  // Les couleurs proposées quand on passe en personnalisé : celles de l'aperçu validé pour la Nuit blanche (PR de Chatty
+  // #1086 : bleu ardoise, compteurs bleus, chiffres blancs), sinon celles du HUD sombre.
+  const HUD_PROPOSE={"empire-de-la-nuit-blanche":{texte:"#16334c",fond:"#446880",chiffres:"#ffffff"}};
+  const HUD_SOMBRE={texte:"#ffe1ac",fond:"#3a2a1e",chiffres:"#f4e5c7"};
+  const reglage={rows:[],depot:{},saved:{},edits:{},hudDepot:{},hudSaved:{},hudEdits:{},barres:{},ouverts:new Set(),
+    version:0,date:null,etat:"",erreur:false,occupe:false};
+  const json=url=>fetch(url,{cache:"no-store"}).then(r=>r.ok&&/json/i.test(r.headers.get("content-type")||"")?r.json():null).catch(()=>null);
+  const objet=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+  function hudPropre(v){
+    if(!v||!HUD_STYLES.some(([k])=>k===v.style)) return null;
+    if(v.style!=="perso") return {style:v.style};
+    return HUD_CHAMPS.every(([k])=>HEX.test(v[k]||""))?{style:"perso",...Object.fromEntries(HUD_CHAMPS.map(([k])=>[k,v[k].toLowerCase()]))}:null;
+  }
   async function loadCouleurs(){
-    const table=await fetch("/data/culture-colors.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+    const [table,kits,media,index,live]=await Promise.all([json("/data/culture-colors.json"),json("/data/culture-kits.json"),
+      json("/data/culture-media.json"),json("/api/cultures.php"),json("/media/couleurs-cultures/actuel.json?t="+Date.now())]);
     reglage.rows=(table?.rows||[]).filter(r=>r.cle&&HEX.test(r.couleur||""));
     reglage.depot=Object.fromEntries(reglage.rows.map(r=>[r.cle,r.couleur.toLowerCase()]));
-    const live=await fetch("/media/couleurs-cultures/actuel.json?t="+Date.now(),{cache:"no-store"})
-      .then(r=>r.ok&&/json/i.test(r.headers.get("content-type")||"")?r.json():null).catch(()=>null);
-    const couleurs=live&&live.couleurs&&typeof live.couleurs==="object"&&!Array.isArray(live.couleurs)?live.couleurs:{};
-    reglage.saved=Object.fromEntries(Object.entries(couleurs).filter(([cle,hex])=>reglage.depot[cle]&&HEX.test(hex)).map(([cle,hex])=>[cle,hex.toLowerCase()]));
+    // Le style du jeu sans réglage : doré pour un kit au cuir clair (barres.contenu « dore »), sombre sinon.
+    const dore=new Set((kits?.rows||[]).filter(k=>k.barres?.contenu==="dore").map(k=>k.cle));
+    reglage.hudDepot=Object.fromEntries(reglage.rows.map(r=>[r.cle,dore.has(r.cle)?"dore":"sombre"]));
+    // La vraie barre du haut de la culture, quand Idan l'a déposée (media/cultures/…/Barre_haut.png, api/cultures.php).
+    const fichier=media?.fichiers?.barreHaut,files=Array.isArray(index?.files)?index.files:[];
+    reglage.barres={};
+    for(const row of media?.rows||[]){
+      const hit=fichier&&files.find(f=>String(f.path).toLowerCase()===`${row.dossier}/${fichier}`.toLowerCase());
+      if(hit) reglage.barres[row.cle]="/"+String(index.base||media.base||"media/cultures").replace(/^\/+|\/+$/g,"")+"/"+hit.path+(hit.v!=null?"?v="+encodeURIComponent(hit.v):"");
+    }
+    reglage.saved=Object.fromEntries(Object.entries(objet(live?.couleurs)).filter(([cle,hex])=>reglage.depot[cle]&&HEX.test(hex)).map(([cle,hex])=>[cle,hex.toLowerCase()]));
+    reglage.hudSaved=Object.fromEntries(Object.entries(objet(live?.hud)).map(([cle,v])=>[cle,hudPropre(v)]).filter(([cle,v])=>reglage.depot[cle]&&v));
     reglage.version=Number.isInteger(live?.version)?live.version:0;
     reglage.date=live?.date||null;
-    reglage.edits={};reglage.etat="";reglage.erreur=false;
+    reglage.edits={};reglage.hudEdits={};reglage.ouverts=new Set();reglage.etat="";reglage.erreur=false;
+    // La Nuit blanche, préremplie avec son aperçu validé tant que rien n'est enregistré : il reste à vérifier et
+    // enregistrer.
+    for(const cle of Object.keys(HUD_PROPOSE)) if(reglage.depot[cle]&&!reglage.hudSaved[cle]){
+      reglage.hudEdits[cle]={style:"perso",...HUD_PROPOSE[cle]};reglage.ouverts.add(cle);
+    }
   }
   const enregistree=cle=>reglage.saved[cle]||reglage.depot[cle];
   const couleur=cle=>reglage.edits[cle]||enregistree(cle);
-  const changees=()=>reglage.rows.filter(r=>couleur(r.cle)!==enregistree(r.cle)).length;
+  const hudEnregistre=cle=>reglage.hudSaved[cle]||{style:reglage.hudDepot[cle]||"sombre"};
+  const hudDe=cle=>reglage.hudEdits[cle]||hudEnregistre(cle);
+  const memeHud=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  // L'ombre du texte, comme dans le jeu (screen-ui.js, hudPerso) : fine et claire sous une encre sombre.
+  const ombreDe=hex=>{ const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return .2126*r+.7152*g+.0722*b<140?"0 1px 0 rgba(255,255,255,.75)":"0 1px 3px rgba(0,0,0,.85)"; };
+  const changees=()=>reglage.rows.filter(r=>couleur(r.cle)!==enregistree(r.cle)||!memeHud(hudDe(r.cle),hudEnregistre(r.cle))).length;
 
   async function compute(){
     loadFonts();
@@ -64,9 +99,12 @@ const CharteLab=(()=>{
   }
 
   // Une ligne par culture : la texture de sa barre du camp, son nom, le cuir de la fiche au survol à sa couleur (le même
-  // mélange que .hc-leather), le nuancier et le code ; « Dépôt » remet la couleur du dépôt.
+  // mélange que .hc-leather), le nuancier et le code ; « Dépôt » remet la couleur du dépôt. Puis le style de son HUD, et
+  // son aperçu sur la vraie barre du haut (avec les trois couleurs en personnalisé).
   function ligne(row){
-    const cle=row.cle,hex=couleur(cle),depot=reglage.depot[cle],change=hex!==enregistree(cle);
+    const cle=row.cle,hex=couleur(cle),depot=reglage.depot[cle],hud=hudDe(cle);
+    const change=hex!==enregistree(cle)||!memeHud(hud,hudEnregistre(cle)),ouvert=reglage.ouverts.has(cle);
+    const options=HUD_STYLES.map(([k,label])=>`<option value="${k}"${hud.style===k?" selected":""}>HUD ${label.toLowerCase()}${reglage.hudDepot[cle]===k?" (jeu)":""}</option>`).join("");
     return `<div class="couleurs-ligne${change?" is-change":""}" data-couleur-ligne="${html(cle)}">
       <span class="couleurs-barre" style="background-image:url('/assets/hud/barres/${html(cle)}/center.webp')"></span>
       <strong>${html(row.nom)}</strong>
@@ -74,6 +112,28 @@ const CharteLab=(()=>{
       <input type="color" value="${html(hex)}" data-couleur-choix="${html(cle)}" aria-label="Couleur · ${html(row.nom)}">
       <input type="text" value="${html(hex)}" maxlength="7" spellcheck="false" data-couleur-hex="${html(cle)}" aria-label="Code · ${html(row.nom)}">
       <button type="button" class="couleurs-depot" data-couleur-depot="${html(cle)}"${hex===depot?" hidden":""}>Dépôt ${html(depot)}</button>
+      <select class="couleurs-hud-style" data-hud-style="${html(cle)}" aria-label="HUD · ${html(row.nom)}">${options}</select>
+      <button type="button" class="couleurs-hud-ouvrir" data-hud-ouvrir="${html(cle)}" aria-expanded="${ouvert}" aria-label="Aperçu du HUD · ${html(row.nom)}">${ouvert?"▾":"▸"}</button>
+      ${ouvert?hudPanneau(cle,row,hud):""}
+    </div>`;
+  }
+  function hudPanneau(cle,row,hud){
+    const champs=hud.style==="perso"?`<div class="couleurs-hud-champs">${HUD_CHAMPS.map(([k,label])=>`<label>${html(label)}
+        <input type="color" value="${html(hud[k])}" data-hud-couleur="${html(cle)}" data-hud-champ="${k}">
+        <code data-hud-code="${html(cle)}:${k}">${html(hud[k])}</code></label>`).join("")}</div>`:"";
+    return `<div class="couleurs-hud" data-hud-panneau="${html(cle)}">${champs}${hudApercu(cle,hud)}</div>`;
+  }
+  // L'aperçu : la moitié gauche de la vraie barre du haut (Barre_haut.png, à mi-taille), ou la texture de sa barre ; le
+  // nom de la compagnie, deux compteurs et la date, dans le style choisi.
+  function hudApercu(cle,hud){
+    const barre=reglage.barres[cle];
+    const fond=barre?`background:#120d0a url('${html(barre)}') 0 0/1920px auto no-repeat`
+      :`background:#120d0a url('/assets/hud/barres/${html(cle)}/center.webp') 0 50%/auto 48px repeat-x`;
+    const vars=hud.style==="perso"?`;--ha-texte:${hud.texte};--ha-fond:${hud.fond};--ha-chiffres:${hud.chiffres};--ha-texte-ombre:${ombreDe(hud.texte)};--ha-chiffres-ombre:${ombreDe(hud.chiffres)}`:"";
+    return `<div class="hud-apercu hud-apercu--${hud.style}" data-hud-apercu="${html(cle)}" style="${fond}${vars}">
+      <span class="ha-nom">Compagnie d’Aldric</span><span class="ha-stat"><b>10 000</b></span><span class="ha-stat"><b>500</b></span>
+      <span class="ha-stat ha-dette"><b>−120</b></span><span class="ha-date">1 Brumecendre · Jour 1</span>
+      ${barre?"":`<small class="ha-sans">Barre_haut.png pas encore déposée : la texture de sa barre</small>`}
     </div>`;
   }
   function etat(){
@@ -125,17 +185,48 @@ const CharteLab=(()=>{
       for(const b of box.querySelectorAll("[data-couleurs-annuler],[data-couleurs-enregistrer]")) b.disabled=!n||reglage.occupe;
     }
   }
+  // Le style du HUD : en personnalisé, les couleurs proposées (ou celles déjà choisies) ; l'aperçu s'ouvre.
+  function hudStyle(cle,style){
+    if(!reglage.depot[cle]||!HUD_STYLES.some(([k])=>k===style)) return;
+    const avant=hudDe(cle);
+    const h=style==="perso"?{style,...(avant.style==="perso"?avant:hudEnregistre(cle).style==="perso"?hudEnregistre(cle):HUD_PROPOSE[cle]||HUD_SOMBRE)}:{style};
+    if(h.style==="perso") for(const [k] of HUD_CHAMPS) h[k]=h[k]||HUD_SOMBRE[k];
+    if(memeHud(h,hudEnregistre(cle))) delete reglage.hudEdits[cle]; else reglage.hudEdits[cle]=h;
+    reglage.ouverts.add(cle);reglage.etat="";reglage.erreur=false;peindre();
+  }
+  // Une des trois couleurs : l'aperçu suit sans redessiner le nuancier qu'on tient.
+  function hudCouleur(cle,champ,hex){
+    const h={...hudDe(cle)};
+    if(h.style!=="perso"||!HUD_CHAMPS.some(([k])=>k===champ)||!HEX.test(hex)) return;
+    h[champ]=hex.toLowerCase();
+    if(memeHud(h,hudEnregistre(cle))) delete reglage.hudEdits[cle]; else reglage.hudEdits[cle]=h;
+    reglage.etat="";reglage.erreur=false;
+    const apercu=document.querySelector(`[data-hud-apercu="${cle}"]`);
+    apercu?.style.setProperty("--ha-"+champ,h[champ]);
+    if(champ!=="fond") apercu?.style.setProperty("--ha-"+champ+"-ombre",ombreDe(h[champ]));
+    const code=document.querySelector(`[data-hud-code="${cle}:${champ}"]`);
+    if(code) code.textContent=h[champ];
+    document.querySelector(`[data-couleur-ligne="${cle}"]`)?.classList.toggle("is-change",couleur(cle)!==enregistree(cle)||!memeHud(h,hudEnregistre(cle)));
+    const box=document.getElementById("couleurs-reglage"),n=changees();
+    if(box){
+      const e=box.querySelector("[data-couleurs-etat]");
+      if(e){ e.textContent=etat();e.classList.remove("is-erreur"); }
+      for(const b of box.querySelectorAll("[data-couleurs-annuler],[data-couleurs-enregistrer]")) b.disabled=!n||reglage.occupe;
+    }
+  }
   async function enregistrer(){
     const note=document.querySelector("[data-couleurs-note]")?.value||"";
     // Seules les couleurs qui diffèrent du dépôt sont gardées : une culture remise au dépôt suit ensuite le dépôt.
     const couleurs=Object.fromEntries(reglage.rows.map(r=>[r.cle,couleur(r.cle)]).filter(([cle,hex])=>hex!==reglage.depot[cle]));
+    // De même pour le HUD : seuls les styles qui diffèrent de celui du jeu.
+    const hud=Object.fromEntries(reglage.rows.map(r=>[r.cle,hudDe(r.cle)]).filter(([cle,h])=>h.style==="perso"||h.style!==reglage.hudDepot[cle]));
     reglage.occupe=true;reglage.etat="Enregistrement…";reglage.erreur=false;peindre();
     try{
       const r=await fetch(COULEURS_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Depot":"1"},credentials:"same-origin",
-        body:JSON.stringify({version:reglage.version,couleurs,note})});
+        body:JSON.stringify({version:reglage.version,couleurs,hud,note})});
       const res=await r.json().catch(()=>({ok:false,erreur:"Réponse illisible ("+r.status+")."}));
       if(res.ok){
-        reglage.saved=couleurs;reglage.edits={};reglage.version=res.fiche.version;reglage.date=res.fiche.date;
+        reglage.saved=couleurs;reglage.edits={};reglage.hudSaved=hud;reglage.hudEdits={};reglage.version=res.fiche.version;reglage.date=res.fiche.date;
         reglage.etat=`Version ${res.fiche.version} enregistrée : le jeu la prend au prochain chargement.`;
       }else{
         reglage.etat=res.conflit?"Les couleurs ont été enregistrées ailleurs entre-temps : recharge la page (tes changements seront perdus).":res.erreur||"Échec de l'enregistrement.";
@@ -151,12 +242,18 @@ const CharteLab=(()=>{
       const t=event.target;
       if(t.matches?.("[data-couleur-choix]")) choisir(t.dataset.couleurChoix,t.value,"choix");
       else if(t.matches?.("[data-couleur-hex]")){ const v=t.value.trim();if(HEX.test(v)) choisir(t.dataset.couleurHex,v,"hex"); }
+      else if(t.matches?.("[data-hud-couleur]")) hudCouleur(t.dataset.hudCouleur,t.dataset.hudChamp,t.value);
+    });
+    document.addEventListener("change",event=>{
+      const t=event.target;
+      if(t.matches?.("[data-hud-style]")) hudStyle(t.dataset.hudStyle,t.value);
     });
     document.addEventListener("click",event=>{
-      const t=event.target.closest?.("[data-couleur-depot],[data-couleurs-annuler],[data-couleurs-enregistrer]");
+      const t=event.target.closest?.("[data-couleur-depot],[data-couleurs-annuler],[data-couleurs-enregistrer],[data-hud-ouvrir]");
       if(!t||t.disabled) return;
       if(t.dataset.couleurDepot){ choisir(t.dataset.couleurDepot,reglage.depot[t.dataset.couleurDepot],"");peindre(); }
-      else if(t.matches("[data-couleurs-annuler]")){ reglage.edits={};reglage.etat="";reglage.erreur=false;peindre(); }
+      else if(t.dataset.hudOuvrir){ const cle=t.dataset.hudOuvrir;reglage.ouverts.has(cle)?reglage.ouverts.delete(cle):reglage.ouverts.add(cle);peindre(); }
+      else if(t.matches("[data-couleurs-annuler]")){ reglage.edits={};reglage.hudEdits={};reglage.etat="";reglage.erreur=false;peindre(); }
       else enregistrer();
     });
   }
@@ -202,7 +299,9 @@ const CharteLab=(()=>{
       +section("couleurs","Couleurs",colors(palette))
       +section("cultures","Couleurs des cultures",couleursHtml()+frame("Cultures","Les 32 cultures : picto, texture et ornement du titre, trois tons, phrase d'origine",2100),
         "Une couleur par culture, réglable ici : elle prime sur celle du dépôt dans le jeu et la Design Lab dès l'enregistrement. "
-        +"Le carré de cuir la montre comme sur la fiche au survol. Plus bas, les trois tons de la charte, tirés de la texture de sa barre.")
+        +"Le carré de cuir la montre comme sur la fiche au survol. À droite, le style du HUD de la culture (sombre, doré ou "
+        +"personnalisé), avec son aperçu sur la vraie barre du haut (▸). Plus bas, les trois tons de la charte, tirés de la "
+        +"texture de sa barre.")
       +section("typo","Styles de texte",typo(t.type))
       +section("ombres","Ombres",shadows(t.shadow.tokens),"Certaines s'emploient en ombre de texte ou en filtre (voir chaque usage) ; ici, toutes sous un carré.")
       +section("composants","Composants",COMPONENTS.map(c=>frame(c.key,c.title,c.height)).join(""));

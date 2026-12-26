@@ -24,6 +24,11 @@ permet d'agrandir un peu la carte ») ; Échap ouvre le menu de pause.
   sangles, emblème au bout, ornement suspendu dessous). Les Elfes des grandes cités,
   au cuir ivoire, ont leurs textes et pictos **dorés** (« pastilles or pâle, chiffres à l'encre »), aussi sur les barres
   claires exportées par l'Atelier des cultures (Idan, 2026-12-08). Réglages : `data/reference/culture-kits.json`.
+- Le style du HUD se règle par culture dans la Design Lab (Idan, 2026-12-26 : Charte → Couleurs des cultures, à côté
+  de sa couleur) : **sombre** (texte clair sur barre foncée), **doré** (celui des Grandes cités) ou **personnalisé**,
+  avec trois couleurs (le nom de la compagnie et la date, le fond des compteurs et des boutons, leurs chiffres) ; un
+  aperçu sur la vraie barre du haut. Le réglage enregistré prime sur celui du kit ; sans réglage, le style du kit. La
+  Nuit blanche, au bandeau presque blanc, part de son aperçu validé (bleu ardoise, compteurs bleus, chiffres blancs).
 - Tout garde les proportions de la maquette, quelle que soit la largeur de l'écran. Le logo Blood & Wages reste sur
   l'écran titre.
 

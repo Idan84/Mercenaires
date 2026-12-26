@@ -254,7 +254,7 @@ assert.match(ui,/const steward = c && typeof stewardRules === "function" \? stew
 // ---- Le jeu lit l'atelier du Design Lab (media/atelier/actuel.json), sinon la copie du dépôt ----
 (async()=>{
   const src=read("prototype-web/reference-data.js");
-  assert.match(src,/data\.tagWorkshop\] = await Promise\.all\(\[[^\]]*loadTagWorkshop\(data\.tagWorkshop\)\]\)/);
+  assert.match(src,/data\.tagWorkshop(, data\.\w+)*\] = await Promise\.all\(\[[^\]]*loadTagWorkshop\(data\.tagWorkshop\)/);
   const load=fetch=>new Function("fetch",src.slice(src.indexOf("async function loadTagWorkshop("),src.indexOf("// Silhouettes d'équipement"))+"\nreturn loadTagWorkshop;")(fetch);
   const copie={tags:[{id:"a"}],tests:[],constantes:[]};
   const reponse=(ok,body,type="application/json")=>async url=>{ reponse.url=url; return {ok,headers:{get:()=>type},json:async()=>body}; };

@@ -102,6 +102,7 @@ jobs:
       - run: node tests/magic-school.test.js
       - run: node tests/magic-school-ui.test.js
       - run: node tests/training-building-ui.test.js
+      - run: node tests/culture-colors-reglage.test.js
       - run: node tests/training-buildings.test.js
       - run: node tests/medic.test.js
       - run: node tests/school-director.test.js
@@ -225,9 +226,12 @@ jobs:
       - run: php tests/avatar-index.test.php
       - run: php tests/depots.test.php
       - run: php tests/atelier.test.php
+      - run: php tests/couleurs.test.php
       - run: php -l prototype-web/design/api/depot.php
       - run: php -l prototype-web/design/api/atelier.php
       - run: php -l prototype-web/api/lib/atelier.php
+      - run: php -l prototype-web/design/api/couleurs.php
+      - run: php -l prototype-web/api/lib/couleurs.php
       - run: php -l prototype-web/api/avatars.php
       - run: php -l prototype-web/api/silhouettes.php
       - run: php -l prototype-web/api/montures.php

@@ -111,6 +111,12 @@ Les gros chantiers à venir, dans l'ordre d'Idan.
 - **Équilibrage** en général (Idan, 2026-10-03 ; section 3).
 - **Passe sur le texte de l'interface** : retirer tout ce qui est évident, pour l'immersion (Idan, 2026-10-30 : « on va
   virer du texte un peu partout »).
+- **Seconde passe graphique sur la construction** (Idan, 2026-12-26) : la fenêtre « Construction des salles » (École de
+  magie, bâtiments d'entraînement) en même temps que la page Construction du camp
+  ([doc 11](/design/#doc=11-camp-and-ruined-castle.md)).
+- **Une salle en chantier et son bâtiment** (Idan, 2026-12-26 : « On verra si on change plus tard. Laisse comme ça ») :
+  aujourd'hui, le bâtiment monte en parallèle de sa salle en chantier
+  ([doc 11](/design/#doc=11-camp-and-ruined-castle.md)).
 
 ## 2 bis — Optimisation V2 : la qualité des textes
 

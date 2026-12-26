@@ -52,7 +52,7 @@ assert.match(html,/data-post-picker="doctore"/,"le registre des candidats");
 assert.match(html,/data-training-plans aria-pressed="false"[^>]*>[\s\S]*?<b>Construire une salle<\/b><small>Plans et chantiers<\/small>[\s\S]*?data-presence-open="ludus"[^>]*>[\s\S]*?<b>À l’entraînement<\/b>/,
   "Construire une salle, puis la salle principale");
 assert.doesNotMatch(html,/data-training-room|La Meule|La Quintaine/,"pas les salles");
-assert.match(html,/<b>Améliorer le Ludus<\/b>/);
+assert.match(html,/<b>Améliorer le Ludus<\/b><small>\+1 place · Progrès plus rapides<\/small>/,"niveau 4 : une place de plus");
 assert.doesNotMatch(html,/Retour|building-card|plans-grid/,"plus l'ancienne page ; la fenêtre fermée");
 const css=fs.readFileSync(path.join(web,"training-building.css"),"utf8");
 assert.match(css,/\.building-scene:has\(>\.training-building\) \.camp-scene-nav\{display:none\}/);
@@ -108,7 +108,8 @@ assert.match(html,/<p class="titre-carte" tabindex="-1">La Meule<\/p>/);
 assert.match(html,/<span class="stn-niveau">Niveau 2<\/span>/);
 assert.match(html,/<p class="batiment-phrase">« On pousse la meule à la place de l'âne\. L'âne, lui, se repose\. »<\/p>/);
 assert.match(html,/data-presence-open="ludus_force"/);
-assert.match(html,/<b>Améliorer la salle<\/b><small>Niveau 3<\/small>/);
+assert.match(html,/<b>Améliorer la salle<\/b><small>Progrès plus rapides<\/small>/,
+  "ce qu'apporte le niveau 3, à la place de « Niveau 3 » (comme au Dortoir) ; pas de place de plus");
 work.ludus_speed={level:1,endDay:4};
 room("ludus_force");
 assert.match(box.innerHTML,/data-camp-build="ludus_force" disabled[^>]*>[\s\S]*?<b>Améliorer la salle<\/b><small>La Course au Cochon en chantier<\/small>/,
@@ -155,7 +156,7 @@ assert.equal(classes["training-building"],true);
 assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><span class="stn-detail">Garde du corps \+10 %<\/span><\/div>/);
 assert.match(html,/<span class="cd-titre">Maître des lames<\/span>/);
 assert.match(html,/data-presence-open="blade_circle"/);
-assert.match(html,/<b>Améliorer le Cercle<\/b>/);
+assert.match(html,/<b>Améliorer le Cercle<\/b><small>Garde du corps mieux payée<\/small>/);
 click("[data-training-plans]");
 assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
   ["La Salle des Miroirs","Le Boudoir","Le Bal masqué","Le Salon de thé"]);
@@ -166,7 +167,7 @@ run('openBuildingPage("watchtower")');
 html=box.innerHTML;
 assert.match(html,/<span class="stn-detail">Repère 40 % des déserteurs \(Discrétion moyenne\)<\/span>/);
 assert.doesNotMatch(html,/cd-titre|data-post-picker/,"pas d'instructeur");
-assert.match(html,/<b>Améliorer la Tour de guet<\/b>/);
+assert.match(html,/<b>Améliorer la Tour de guet<\/b><small>\+1 place · Repère mieux les déserteurs<\/small>/);
 click("[data-training-plans]");
 assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),["Le Créneau"]);
 click("[data-training-plans-close]");

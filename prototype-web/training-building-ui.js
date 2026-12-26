@@ -52,6 +52,15 @@ const trainingBuildingUi=(()=>{
   const DANS_LA_PHRASE={ludus:"le Ludus",survival_academy:"l’Académie",blade_circle:"le Cercle",watchtower:"la Tour de guet",
     alchemy_lab:"le Labo",lumber_camp:"la Cabane",miners_guild:"la Guilde",terror_cave:"la Caverne",pleasure_palace:"le Palais",
     dungeon:"le Cachot",trainer_barn:"la Grange"};
+  // Sous « Améliorer », ce que le niveau suivant apporte, à la place de « Niveau N », comme au Dortoir (« Réduit la
+  // fatigue ») et à la Cantine : une place de plus aux niveaux qui en donnent une (1, +1 tous les 2 niveaux), et des
+  // progrès plus rapides (le gain du jour × (1 + 0,1 × niveau)) ; au Cercle et à la Tour de guet, leur effet.
+  const GAIN={blade_circle:"Garde du corps mieux payée",watchtower:"Repère mieux les déserteurs"};
+  function upgradeNote(c,code){
+    const r=rules(),n=r.buildingLevel(c,code),step=Number(r.campBuildingRow(code)?.places_pas)||0;
+    const place=step>0&&Math.floor((n+1)/step)>Math.floor(n/step);
+    return [place?"+1 place":"",GAIN[code]||"Progrès plus rapides"].filter(Boolean).join(" · ");
+  }
   // La condition d'une salle plus haute que son bâtiment, sans accord à faire (« Ludus : niveau 4 requis »).
   const requires=next=>`${next.requires?.name||""} : niveau ${fmt(next.level)} requis`;
   // « repère 40 % des déserteurs (Discrétion moyenne) » → « Repère 40 % des déserteurs (Discrétion moyenne) ».
@@ -65,7 +74,8 @@ const trainingBuildingUi=(()=>{
       <header><p class="titre-carte" tabindex="-1">${esc(row.nom)}</p>${levelSubtitle(campLevelTitle(code,level),level,effect(c,code))}</header>
       ${masterCard(code)}
       <nav class="batiment-menu" aria-label="${esc(row.nom)}">${buildCard(c,code)}${presence.button}</nav>
-      ${campUpgradeRow(c,code,{title:"Améliorer "+(DANS_LA_PHRASE[code]||"le bâtiment"),icon:null,locked:()=>""})}
+      ${campUpgradeRow(c,code,{title:"Améliorer "+(DANS_LA_PHRASE[code]||"le bâtiment"),icon:null,locked:()=>"",
+        note:upgradeNote(c,code)})}
     </aside>${presence.sheet}${plans&&vacancies(c,code).length?campPlansWindow(c,vacancies(c,code),{close:"data-training-plans-close",parent:code,sub:row=>row.entraine}):""}`;
   }
   function roomSheet(c,code){
@@ -75,7 +85,8 @@ const trainingBuildingUi=(()=>{
         ${n?levelSubtitle(campLevelTitle(code,n),n):`<div class="batiment-etat">${esc(roomState(c,code))}</div>`}</header>
       ${row.description?`<p class="batiment-phrase">${esc(row.description)}</p>`:""}
       ${presence?`<nav class="batiment-menu" aria-label="${esc(row.nom)}">${presence.button}</nav>`:""}
-      ${campUpgradeRow(c,code,{title:n?"Améliorer la salle":"Construire la salle",icon:null,locked:requires})}
+      ${campUpgradeRow(c,code,{title:n?"Améliorer la salle":"Construire la salle",icon:null,locked:requires,
+        note:n?upgradeNote(c,code):""})}
     </aside>${presence?presence.sheet:""}`;
   }
   function render(box,c,code){

@@ -395,19 +395,21 @@ bâtiment et par jour**.
 **Le gabarit des bâtiments d'entraînement** (Idan, 2026-12-26 : « Gabarit sur le Ludus »), sur un fond noir uni en
 attendant leurs décors : à gauche, le parchemin du bâtiment, avec son titre, le sous-titre de niveau, la carte de son
 maître (vacant : « Proposer le poste »), « Construire une salle » (« Chantier en cours » et le nom de la salle pendant
-un chantier), « À l'entraînement » pour la salle principale (les mercenaires présents, §9) et l'amélioration. Ses
-salles n'y sont pas, comme à l'École et aux Bains : le second bouton de la barre du bas mène au bâtiment et à ses
-salles construites. « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École, à droite du
-parchemin : chaque salle à bâtir en vignette 16:9 à son dernier niveau, même pour le premier (Idan : « c'est l'effet
-Big Mac »), ce qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied ; pendant un chantier, les
-autres salles attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son titre, son niveau, sa phrase,
-« À l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre,
-puis ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente,
-hachurée (les vignettes du Ludus, l'image des lignes d'amélioration). Ce que fait le niveau s'écrit sous le
-sous-titre, comme aux Bains : les déserteurs repérés par la Tour de guet, la paie des gardes du corps au Cercle. Le
-Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
-bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une fonction en
-plus (apprentissages, corvées, Palais, Cachot, Grange) gardent leur ancienne page pour l'instant.
+un chantier), « À l'entraînement » pour la salle principale (les mercenaires présents, §9) et l'amélioration. Ses salles
+n'y sont pas, comme à l'École et aux Bains : le second bouton de la barre du bas mène au bâtiment et à ses salles
+construites. « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École, à droite du parchemin :
+chaque salle à bâtir en vignette 16:9 à son dernier niveau, même pour le premier (Idan : « c'est l'effet Big Mac »), ce
+qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied ; pendant un chantier, les autres salles
+attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son titre, son niveau, sa phrase, « À
+l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre, puis
+ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente, hachurée
+(les vignettes du Ludus, l'image des lignes d'amélioration). Ce que fait le niveau s'écrit sous le sous-titre, comme aux
+Bains : les déserteurs repérés par la Tour de guet, la paie des gardes du corps au Cercle. Sous « Améliorer », ce que le
+niveau suivant apporte, pas « Niveau N », comme au Dortoir (« Réduit la fatigue ») : « +1 place » quand il en donne une,
+« Progrès plus rapides », ou l'effet du Cercle (« Garde du corps mieux payée ») et de la Tour (« Repère mieux les
+déserteurs »). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus
+aux autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une
+fonction en plus (apprentissages, corvées, Palais, Cachot, Grange) gardent leur ancienne page pour l'instant.
 
 **Ludus** — maître : **le Doctore**.
 

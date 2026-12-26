@@ -388,7 +388,7 @@ for(const [room,name,spellName] of [
   game.campaign.company.gold=0;
   click(room);
   assert.match(box.innerHTML,/dorm-cost is-short/);
-  assert.match(box.innerHTML,/École de niveau 8 requise/);
+  assert.match(box.innerHTML,/École : niveau 8 requis/,"la condition, la même partout (la brique « Améliorer »)");
   work[room]={level:8,endDay:4};
   click(room);
   assert.match(box.innerHTML,/prêt dans 3\sjours/);

@@ -82,6 +82,14 @@
     {
       "key": "amelioration",
       "source": "La ligne sous « Améliorer » : ce que le niveau suivant apporte, à la place de « Niveau N » (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles ») ; les places qu'il ajoute s'écrivent devant, calculées (« +1 place · Progrès plus rapides ») ; null = pas encore rédigée (le bâtiment garde son ancienne page)"
+    },
+    {
+      "key": "dans_la_phrase",
+      "source": "Le bâtiment dans la phrase, avec son article, pour le titre de la brique « Améliorer » (« Améliorer le Ludus », « Construire la Tour de guet ») ; null = « la salle »"
+    },
+    {
+      "key": "image_amelioration",
+      "source": "L'image de la brique « Améliorer » (prototype-web/assets/dormitory/icones/<nom>.webp) ; null = la case d'attente, en attendant l'image"
     }
   ],
   "rows": [
@@ -105,7 +113,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Blessures plus courtes"
+      "amelioration": "Blessures plus courtes",
+      "dans_la_phrase": "le dispensaire",
+      "image_amelioration": "upgrade-dispensary"
     },
     {
       "code": "baths",
@@ -127,7 +137,9 @@
       "apprend_avec": "Volonté",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Moins de fatigue, plus de mana"
+      "amelioration": "Moins de fatigue, plus de mana",
+      "dans_la_phrase": "les bains",
+      "image_amelioration": "upgrade-baths"
     },
     {
       "code": "baths_sauna",
@@ -149,7 +161,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": "le sauna",
+      "image_amelioration": "upgrade-baths_sauna"
     },
     {
       "code": "magic_school",
@@ -171,7 +185,9 @@
       "apprend_avec": "Intelligence",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": "l’école",
+      "image_amelioration": null
     },
     {
       "code": "magic_room_fire",
@@ -193,7 +209,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "magic_room_water",
@@ -215,7 +233,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "magic_room_lightning",
@@ -237,7 +257,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "magic_room_life",
@@ -259,7 +281,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "magic_room_necromancy",
@@ -281,7 +305,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "magic_room_illusion",
@@ -303,7 +329,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "magic_room_summoning",
@@ -325,7 +353,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "magic_room_transmutation",
@@ -347,7 +377,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "magic_room_telekinesis",
@@ -369,7 +401,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "magic_room_staff",
@@ -391,7 +425,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "ludus",
@@ -413,7 +449,9 @@
       "apprend_avec": "Endurance",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": "le Ludus",
+      "image_amelioration": null
     },
     {
       "code": "ludus_force",
@@ -435,7 +473,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "ludus_endurance",
@@ -457,7 +497,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "ludus_speed",
@@ -479,7 +521,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "ludus_dodge",
@@ -501,7 +545,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "ludus_constitution",
@@ -523,7 +569,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "survival_academy",
@@ -545,7 +593,9 @@
       "apprend_avec": "Volonté",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": "l’Académie",
+      "image_amelioration": null
     },
     {
       "code": "survival_fire",
@@ -567,7 +617,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "survival_cold",
@@ -589,7 +641,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "survival_lightning",
@@ -611,7 +665,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "survival_poison",
@@ -633,7 +689,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "survival_stealth",
@@ -655,7 +713,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "blade_circle",
@@ -677,7 +737,9 @@
       "apprend_avec": "Dextérité",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Garde du corps mieux payée"
+      "amelioration": "Garde du corps mieux payée",
+      "dans_la_phrase": "le Cercle",
+      "image_amelioration": null
     },
     {
       "code": "blade_long",
@@ -699,7 +761,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "blade_short",
@@ -721,7 +785,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "blade_dual",
@@ -743,7 +809,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "blade_single",
@@ -765,7 +833,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "watchtower",
@@ -787,7 +857,9 @@
       "apprend_avec": "Perception",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Repère mieux les déserteurs"
+      "amelioration": "Repère mieux les déserteurs",
+      "dans_la_phrase": "la Tour de guet",
+      "image_amelioration": null
     },
     {
       "code": "watchtower_ranged",
@@ -809,7 +881,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "alchemy_lab",
@@ -831,7 +905,9 @@
       "apprend_avec": "Intelligence",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": "le Labo",
+      "image_amelioration": null
     },
     {
       "code": "alchemy_firearms",
@@ -853,7 +929,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "alchemy_traps",
@@ -875,7 +953,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "lumber_camp",
@@ -897,7 +977,9 @@
       "apprend_avec": "Force",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": "la Cabane",
+      "image_amelioration": null
     },
     {
       "code": "lumber_two_handed",
@@ -919,7 +1001,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "miners_guild",
@@ -941,7 +1025,9 @@
       "apprend_avec": "Force",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": "la Guilde",
+      "image_amelioration": null
     },
     {
       "code": "mine_two_handed",
@@ -963,7 +1049,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "terror_cave",
@@ -985,7 +1073,9 @@
       "apprend_avec": "Courage",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": "la Caverne",
+      "image_amelioration": null
     },
     {
       "code": "terror_cave_polearms",
@@ -1007,7 +1097,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": "Progrès plus rapides"
+      "amelioration": "Progrès plus rapides",
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "pleasure_palace",
@@ -1029,7 +1121,9 @@
       "apprend_avec": "Charisme",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": "le Palais",
+      "image_amelioration": null
     },
     {
       "code": "pleasure_backroom",
@@ -1051,7 +1145,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "dungeon",
@@ -1073,7 +1169,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": "le Cachot",
+      "image_amelioration": null
     },
     {
       "code": "trainer_barn",
@@ -1095,7 +1193,9 @@
       "apprend_avec": "Charisme, Intelligence, Intimidation",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": "la Grange",
+      "image_amelioration": null
     },
     {
       "code": "trainer_stables",
@@ -1117,7 +1217,9 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "trainer_kennel",
@@ -1139,7 +1241,9 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "trainer_greenhouse",
@@ -1161,7 +1265,9 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "trainer_wallow",
@@ -1183,7 +1289,9 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": null,
+      "image_amelioration": null
     },
     {
       "code": "canteen",
@@ -1205,7 +1313,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": "taverne",
-      "amelioration": "Bien manger est une vraie expérience"
+      "amelioration": "Bien manger est une vraie expérience",
+      "dans_la_phrase": "la cantine",
+      "image_amelioration": null
     },
     {
       "code": "cellar",
@@ -1227,7 +1337,9 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": "taverne",
-      "amelioration": null
+      "amelioration": null,
+      "dans_la_phrase": "la cave",
+      "image_amelioration": null
     }
   ],
   "row_count": 52

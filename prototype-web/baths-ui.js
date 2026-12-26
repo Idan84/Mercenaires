@@ -25,7 +25,7 @@ const bathsUi=(()=>{
       <header><p class="titre-carte">Bains chauds</p>
         ${levelSubtitle(campLevelTitle("baths",level),level,[`Fatigue réduite de ${campDays(effects.fatigueRelief)}`,`Mana récupéré par jour +${fmt(effects.manaBonus)} %`])}
       </header>
-      ${list}${dispensaryUi.upgrade(c,rules,"baths","Améliorer les bains")}
+      ${list}${dispensaryUi.upgrade(c,rules,"baths")}
     </div>${sheet}`;
   }
 
@@ -37,7 +37,7 @@ const bathsUi=(()=>{
         ${levelSubtitle(campLevelTitle("baths_sauna",level),level)}
       </header>
       ${presence.button}
-      ${dispensaryUi.upgrade(c,rules,code,"Améliorer le sauna")}
+      ${dispensaryUi.upgrade(c,rules,code)}
     </div>${presence.sheet}`;
   }
 

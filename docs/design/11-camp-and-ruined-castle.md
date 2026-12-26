@@ -412,14 +412,18 @@ leur ancienne page pour l'instant.
 
 **La brique « Améliorer »** (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles. On va
 mettre ça sur toutes les pages du jeu »), la même sur tous les parchemins (Dispensaire, Bains et Sauna, École et ses
-salles, Cantine, bâtiments d'entraînement et leurs salles) : son image, son titre, une ligne, le prix et les esclaves.
-La ligne n'est jamais « Niveau N » mais, selon le cas : l'amélioration en cours, le niveau maximal, la condition (
-« Ludus : niveau 4 requis »), la salle du même bâtiment en chantier, sinon ce que le niveau suivant apporte, comme au
-Dortoir (« Réduit la fatigue ») : les places qu'il ajoute, calculées (« +1 place »), puis la phrase du bâtiment, rangée
-dans les données (`camp-buildings.json`, colonne `amelioration`) : « Progrès plus rapides » pour une salle
-d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains, « Garde du
-corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
-expérience » à la Cantine. Les bâtiments qui gardent leur ancienne page n'ont pas encore la leur.
+salles, Cantine, bâtiments d'entraînement et leurs salles) ; un écran ne lui donne que le bâtiment, tout le reste vient
+des données (`camp-buildings.json`) et des règles. **Son image** : `image_amelioration`, sinon la case d'attente. **Son
+titre** : « Améliorer », ou « Construire » s'il n'est pas bâti, puis `dans_la_phrase` (« le Ludus », « les bains »,
+« l’école »), sinon « la salle ». **Sa ligne**, jamais « Niveau N », selon le cas : l'amélioration en cours, le niveau
+maximal, la condition, la même partout (« Ludus : niveau 4 requis », « Bains chauds : niveau 2 requis » : sans accord à
+faire), la salle du même bâtiment en chantier, sinon ce que le niveau suivant apporte, comme au Dortoir (« Réduit la
+fatigue ») : les places qu'il ajoute, calculées (« +1 place »), puis `amelioration` : « Progrès plus rapides » pour une
+salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains, « Garde
+du corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
+expérience » à la Cantine. Les bâtiments qui gardent leur ancienne page n'ont pas encore leur phrase. **Puis** le prix
+(or, bois, pierre, jours) et les esclaves ; grisée s'il manque de quoi payer, si le bâtiment parent est trop bas ou si
+une autre salle est en chantier.
 
 **Ludus** — maître : **le Doctore**.
 

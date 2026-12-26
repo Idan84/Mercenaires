@@ -218,9 +218,8 @@ const magicSchoolUi=(()=>{
       </header>
       ${home?menu(c,rules,presence):main||row.ecole?"":`<p>${esc(row.description||"")}</p>`}
       ${!home&&presence?`<nav class="magic-menu" aria-label="La salle">${presence.button}${shortcuts(c,rules,code,row)}</nav>`:""}
-      ${home?campUpgradeRow(c,school,{title:"Améliorer l’école",icon:null,locked:next=>`Niveau ${fmt(next.level)}`}):
-        interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:null,
-        locked:next=>`${next.requires.name} de niveau ${fmt(next.level)} requise`}):!main?offer(c,rules,code,n):""}
+      ${home?campUpgradeRow(c,school):
+        interior&&!main?campUpgradeRow(c,code):!main?offer(c,rules,code,n):""}
     </aside>${presence?presence.sheet:""}${!home&&n&&row.ecole?teachSheet(c,code):""}`;
   }
 

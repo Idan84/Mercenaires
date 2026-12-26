@@ -138,7 +138,7 @@ Object.assign(rules,{
   nextBuildingLevel:(_,code)=>{
     const def=row(code),next=levels[code]+1;
     return next>def.niveaux?null:{level:next,gold:def.prix_base*next**2,days:def.jours_base*next,
-      locked:!!def.requiert&&next>levels[def.requiert]};
+      locked:!!def.requiert&&next>levels[def.requiert],...(def.requiert?{requires:{code:def.requiert,name:row(def.requiert).nom,level:next}}:{})};
   },
   campBuildingEffects:()=>({fatigueRelief:levels.baths,manaBonus:5*levels.baths}),
   buildingPlaces:()=>1+Math.floor(levels[sauna]/2),schoolDayOf:()=>day,
@@ -171,14 +171,14 @@ for(let i=1;i<=5;i++){
     assert.match(box.innerHTML,new RegExp("sauna-"+j+"[.]webp"));
     assert.ok(box.innerHTML.includes("upgrade-baths_sauna.webp"));
     if(j>=i&&j<5){
-      assert.ok(box.innerHTML.includes("Bains de niveau "+(j+1)+" requis"));
+      assert.ok(box.innerHTML.includes("Bains chauds : niveau "+(j+1)+" requis"),"la condition, la même partout");
       assert.match(box.innerHTML,/dorm-cost is-short/);
     }
     // Ni ce que la salle entraîne, ni « Aujourd’hui au sauna » (Idan, 2026-12-25 : la version de la Salle de la Vie).
     assert.doesNotMatch(box.innerHTML,/Réserve de mana|Entraînement par la|Aujourd’hui au sauna/);
     assert.match(box.innerHTML,/data-presence-open="baths_sauna"[\s\S]*<b>À l’entraînement<\/b><small>Personne aujourd’hui<\/small>/);
     assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
-    assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
+    assert.equal(box.innerHTML.includes("Bains chauds : niveau"),j>=i&&j<5);
     context.renderBuildingPage();
     assert.doesNotMatch(box.innerHTML,/is-entering/);
     assert.ok(ui.back());

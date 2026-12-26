@@ -71,8 +71,8 @@ function canteenLevelHtml(c,level){
   const code=canteenRulesOf().HALL;
   // La carte claire du Dortoir, à l'identique (Idan, 2026-12-25 : « Il doit être strictement identique à celui du
   // dortoir ») ; la place de l'image reste vide en attendant celle de Chatty (upgrade-canteen.webp).
-  // Sous le titre, sa phrase (camp-buildings.json) : « Bien manger est une vraie expérience ».
-  const row=campUpgradeRow(c,code,{title:"Améliorer la cantine",icon:null,locked:next=>`Niveau ${fmt(next.level)}`});
+  // La brique « Améliorer » : sous le titre, sa phrase (camp-buildings.json) : « Bien manger est une vraie expérience ».
+  const row=campUpgradeRow(c,code);
   // Les boissons (Idan, 2026-12-26 : « On pourra saouler à mort nos mercenaires, mais ça sera pour plus tard ») : grisé.
   const drinks=dormitoryRow({attr:"data-canteen-drinks",icon:"journal/chope",title:"Les boissons",sub:"À venir",chevron:true,disabled:true});
   return `<section class="canteen-level" aria-label="Amélioration de la Cantine">${drinks}${row}</section>`;

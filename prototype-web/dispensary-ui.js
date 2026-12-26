@@ -23,9 +23,8 @@ const dispensaryUi=(()=>{
     return renderDirectorCard({holder:m,title,detail:medicEffectDetail(c,m,rules,copy)});
   }
 
-  function upgrade(c,rules,code="dispensary",title="Améliorer le dispensaire"){
-    return campUpgradeRow(c,code,{title,icon:"upgrade-"+code,locked:next=>`Bains de niveau ${fmt(next.level)} requis`});
-  }
+  // La brique « Améliorer » (camp-buildings-ui.js) : le Dispensaire, les Bains, le Sauna.
+  function upgrade(c,rules,code="dispensary"){ return campUpgradeRow(c,code); }
 
   // Les mercenaires présents (camp-buildings-ui.js) : le bouton, puis le parchemin des blessés à droite.
   function presenceCards(c,kind){

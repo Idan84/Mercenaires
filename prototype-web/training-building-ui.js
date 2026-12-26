@@ -18,16 +18,21 @@
 //   Tour de guet, la paie des gardes du corps au Cercle ; sous « Améliorer », ce que le niveau suivant apporte (la brique
 //   campUpgradeRow, camp-buildings-ui.js).
 // Le Ludus, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
-// bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une fonction en plus
-// (apprentissages, corvées, Palais, Cachot, Grange) gardent l'ancienne page pour l'instant.
+// bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Puis (Idan, 2026-12-26 :
+// « Académie de la survie […] Ici rien de particulier, comme le Ludus ») l'Académie de la survie, le Labo d'alchimie,
+// la Grange du dresseur, le Palais des plaisirs (ceux qui y travaillent : la brique « ouvriers », lumber-ui.js) et le
+// Cachot (sa page : les prisonniers, dungeon-ui.js). Leurs actions (apprendre, apprivoiser, corvées, cachot) passent
+// par le menu Discuter de la fiche (full-sheet-ui.js). La Cabane et la Guilde gardent l'ancienne page pour l'instant.
 // Les parchemins sont écrits par le template (parchemin-ui.js) d'après leurs pages (data/reference/parchemins.json) :
 // « batiment_entrainement » et « salle_entrainement » ; ce module garde la navigation (salle ouverte, fenêtre, menu du
 // lieu, Échap).
 const trainingBuildingUi=(()=>{
   let room="",plans=false;
   const rules=()=>campaignRules();
-  // Les bâtiments au gabarit : ceux que la page « batiment_entrainement » liste (data/reference/parchemins.json).
-  const handles=code=>parcheminUi.pageOf(code)?.cle==="batiment_entrainement";
+  // Les bâtiments au gabarit : ceux que les pages « batiment_entrainement » et « cachot » listent
+  // (data/reference/parchemins.json).
+  const PAGES=new Set(["batiment_entrainement","cachot"]);
+  const handles=code=>PAGES.has(parcheminUi.pageOf(code)?.cle);
   function reset(){ room="";plans=false; }
   const rooms=code=>parcheminUi.rooms(code);
   // Le bâtiment et ses salles : le template des parchemins (parchemin-ui.js), d'après leur page.

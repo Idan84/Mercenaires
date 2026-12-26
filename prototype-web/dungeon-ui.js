@@ -29,6 +29,27 @@ function dungeonHtml(c){
   return offer+(rows?`<div class="study-list"><h4>${esc(copy.title||"")} (${fmt(prisoners.length)} / ${fmt(rules.cells(c))})</h4><div class="merc-tiles">${rows}</div></div>`:"");
 }
 
+// Le parchemin du Cachot (Idan, 2026-12-26 : « Avec pour l'instant uniquement les mercenaires présents. Tu peux ajouter
+// option en grisée : Avoir une discussion approfondie ») : les prisonniers dans le module des mercenaires présents
+// (camp-buildings-ui.js), depuis quand chacun ; puis la discussion, grisée, à venir. On l'y envoie et on le libère par le
+// menu Discuter de sa fiche.
+function dungeonPresence(c,code){
+  const rules=c&&typeof campaignRules==="function"?dungeonRules():null;
+  if(!rules||rules.HALL!==code||!(rules.cells(c)>0)) return null;
+  const copy=dungeonCopy().panel||{},prisoners=rules.prisoners(c),n=prisoners.length,nobody="Personne aujourd’hui";
+  const cards=prisoners.map(m=>{
+    const days=rules.daysIn(c,m);
+    return presenceCard(m,{detail:days?dungeonFill(copy.since,m,{jours:`${fmt(days)} jour${days>1?"s":""}`}):copy.today||""});
+  });
+  return {html:presenceButton(code,copy.title||"",n?`${fmt(n)} mercenaire${n>1?"s":""}`:nobody),
+    panneau:presenceSheet(code,{title:copy.title||"",places:{used:n,total:rules.cells(c)},cards,empty:nobody})};
+}
+if(typeof parcheminUi!=="undefined"){
+  parcheminUi.brique("prisonniers",({c,code,level})=>level?dungeonPresence(c,code):"");
+  parcheminUi.brique("discussion_approfondie",({level})=>level?dormitoryRow({attr:"data-dungeon-talk",icon:null,
+    title:"Avoir une discussion approfondie",sub:"À venir",chevron:true,disabled:true}):"");
+}
+
 function jailMember(memberId,{fromDialog=false}={}){
   const m=game.campaign?.company.roster.find(x=>String(x.id)===String(memberId));
   if(!m) return;

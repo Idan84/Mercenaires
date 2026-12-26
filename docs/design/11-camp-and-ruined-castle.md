@@ -395,16 +395,36 @@ bâtiment et par jour**.
 **Le gabarit des bâtiments d'entraînement** (Idan, 2026-12-26 : « Gabarit sur le Ludus »), sur un fond noir uni en
 attendant leurs décors : à gauche, le parchemin du bâtiment, avec son titre, le sous-titre de niveau, la carte de son
 maître (vacant : « Proposer le poste »), « Construire une salle » (« Chantier en cours » et le nom de la salle pendant
-un chantier), « À l'entraînement » pour la salle principale (les mercenaires présents, §9) et l'amélioration. Ses
-salles n'y sont pas, comme à l'École et aux Bains : le second bouton de la barre du bas mène au bâtiment et à ses
-salles construites. « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École, à droite du
-parchemin : chaque salle à bâtir en vignette 16:9 à son dernier niveau, même pour le premier (Idan : « c'est l'effet
-Big Mac »), ce qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied ; pendant un chantier, les
-autres salles attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son titre, son niveau, sa phrase,
-« À l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre,
-puis ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente,
-hachurée (les vignettes du Ludus, l'image des lignes d'amélioration). Le Ludus d'abord ; les autres bâtiments
-suivront une fois le gabarit validé.
+un chantier), « À l'entraînement » pour la salle principale (les mercenaires présents, §9) et l'amélioration. Ses salles
+n'y sont pas, comme à l'École et aux Bains : le second bouton de la barre du bas mène au bâtiment et à ses salles
+construites. « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École, à droite du parchemin :
+chaque salle à bâtir en vignette 16:9 à son dernier niveau, même pour le premier (Idan : « c'est l'effet Big Mac »), ce
+qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied ; pendant un chantier, les autres salles
+attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son titre, son niveau, sa phrase, « À
+l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre, puis
+ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente, hachurée
+(les vignettes des salles, l'image de l'amélioration d'une salle ; les bâtiments ont la leur, Idan84/Mercenaires#1103).
+Ce que fait le niveau s'écrit sous le sous-titre, comme aux Bains : les déserteurs repérés par la Tour de guet, la paie
+des gardes du corps au Cercle. Sous « Améliorer », ce que le niveau suivant apporte (la brique « Améliorer »,
+ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux
+autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une fonction en
+plus (apprentissages, corvées, Palais, Cachot, Grange) gardent leur ancienne page pour l'instant. Ces parchemins sont
+écrits par le template des parchemins (doc 23).
+
+**La brique « Améliorer »** (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles. On va
+mettre ça sur toutes les pages du jeu »), la même sur tous les parchemins (Dispensaire, Bains et Sauna, École et ses
+salles, Cantine, bâtiments d'entraînement et leurs salles) ; un écran ne lui donne que le bâtiment, tout le reste vient
+des données (`camp-buildings.json`) et des règles. **Son image** : `image_amelioration`, sinon la case d'attente. **Son
+titre** : « Améliorer », ou « Construire » s'il n'est pas bâti, puis `dans_la_phrase` (« le Ludus », « les bains »,
+« l’école »), sinon « la salle ». **Sa ligne**, jamais « Niveau N », selon le cas : l'amélioration en cours, le niveau
+maximal, la condition, la même partout (« Ludus : niveau 4 requis », « Bains chauds : niveau 2 requis » : sans accord à
+faire), la salle du même bâtiment en chantier, sinon ce que le niveau suivant apporte, comme au Dortoir (« Réduit la
+fatigue ») : les places qu'il ajoute, calculées (« +1 place »), puis `amelioration` : « Progrès plus rapides » pour une
+salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains, « Garde
+du corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
+expérience » à la Cantine. Les bâtiments qui gardent leur ancienne page n'ont pas encore leur phrase. **Puis** le prix
+(or, bois, pierre, jours) et les esclaves ; grisée s'il manque de quoi payer, si le bâtiment parent est trop bas ou si
+une autre salle est en chantier.
 
 **Ludus** — maître : **le Doctore**.
 
@@ -714,12 +734,13 @@ la durée des blessures.
 - **XP** : chaque blessé guéri pendant qu'il est en poste lui donne **40 XP de Médecine par jour** de blessure.
 
 **La page du Dispensaire** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1010) : un fond par
-niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau, le médecin (le nommer
-ou lui retirer le poste), « Voir les blessés » et l'amélioration. Les blessés : le module des mercenaires présents
+niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau, le médecin (le nommer ou
+lui retirer le poste), « Voir les blessés » et l'amélioration. Les blessés : le module des mercenaires présents
 (ci-dessous), du plus près de guérir au plus loin. « Nommer un médecin » montre les candidats dans le registre (20 par
 page, 4 × 5), par Médecine décroissante ; la croix et Échap reviennent à l'accueil ; le bouton Château de la barre du
-bas mène aux bâtiments. Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») :
-« Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n'est rentré. »
+bas mène aux bâtiments. Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») : « Aucun
+blessé. Soit vous êtes remarquablement compétent, soit personne n'est rentré. » Son parchemin, comme ceux des Bains et
+du Sauna, est écrit par le template des parchemins (doc 23).
 
 **La page des Bains chauds** (maquettes de Chatty validées par Idan, 2026-12-23 ; Idan84/Mercenaires#1011) : un fond par
 niveau (`assets/baths/baths-1.webp` à `baths-5.webp`) ; le parchemin : le niveau, la fatigue réduite, le mana récupéré,

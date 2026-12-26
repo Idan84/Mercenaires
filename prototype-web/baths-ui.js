@@ -14,32 +14,18 @@ const bathsUi=(()=>{
     </button>`;
   }
 
-  function home(c,rules,level,count){
-    const effects=rules.campBuildingEffects(c);
-    // Les mercenaires présents (camp-buildings-ui.js) : le bouton, puis le parchemin des fatigués à droite.
-    const list=presenceButton("baths","Voir les fatigués",count?fmt(count)+" au repos":"Aucun fatigué");
-    const sheet=presenceSheet("baths",{title:"Les mercenaires fatigués",
-      text:"De meilleurs bains réduisent la fatigue et font récupérer plus de mana chaque jour.",
-      cards:dispensaryUi.presenceCards(c,"fatigued"),empty:"Aucun mercenaire fatigué."});
-    return `<div class="dorm-sheet parchemin disp-home bath-home">
-      <header><p class="titre-carte">Bains chauds</p>
-        ${levelSubtitle(campLevelTitle("baths",level),level,[`Fatigue réduite de ${campDays(effects.fatigueRelief)}`,`Mana récupéré par jour +${fmt(effects.manaBonus)} %`])}
-      </header>
-      ${list}${dispensaryUi.upgrade(c,rules,"baths","Améliorer les bains")}
-    </div>${sheet}`;
-  }
-
-  // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite.
-  function room(c,rules,level){
-    const code="baths_sauna",presence=presenceTraining(c,code);
-    return `<div class="dorm-sheet parchemin disp-home bath-room">
-      <header><p class="titre-carte">Sauna</p>
-        ${levelSubtitle(campLevelTitle("baths_sauna",level),level)}
-      </header>
-      ${presence.button}
-      ${dispensaryUi.upgrade(c,rules,code,"Améliorer le sauna")}
-    </div>${presence.sheet}`;
-  }
+  // Les parchemins des Bains et du Sauna : le template (parchemin-ui.js, pages « bains » et « sauna » de
+  // parchemins.json) ; sous le sous-titre des Bains, ce que fait le niveau (camp-buildings.json, effets_niveau).
+  const home=c=>parcheminUi.render(parcheminUi.pageOf("baths"),{c,code:"baths"});
+  const room=c=>parcheminUi.render(parcheminUi.pageOf("baths_sauna"),{c,code:"baths_sauna"});
+  // « Voir les fatigués » : le module des mercenaires présents, le bouton puis le parchemin des fatigués à droite.
+  parcheminUi.brique("fatigues",({c})=>{
+    const count=dispensaryUi.patients(c,"fatigued").length;
+    return {html:presenceButton("baths","Voir les fatigués",count?fmt(count)+" au repos":"Aucun fatigué"),
+      panneau:presenceSheet("baths",{title:"Les mercenaires fatigués",
+        text:"De meilleurs bains réduisent la fatigue et font récupérer plus de mana chaque jour.",
+        cards:dispensaryUi.presenceCards(c,"fatigued"),empty:"Aucun mercenaire fatigué."})};
+  });
 
   function render(c,rules,view,count,entering){
     const level=rules.buildingLevel(c,"baths"),sauna=rules.buildingLevel(c,"baths_sauna");
@@ -48,7 +34,7 @@ const bathsUi=(()=>{
     const control=inside?"":sauna?
       `<button type="button" data-disp="sauna" class="bath-hit" aria-label="Entrer dans le sauna, niveau ${fmt(sauna)}">
         <span>Sauna · Niveau ${fmt(sauna)}</span></button>`:build(c,rules);
-    const panel=inside?room(c,rules,sauna):home(c,rules,level,count);
+    const panel=inside?room(c):home(c);
     return `<div class="bath-scene${inside?" is-inside":""}${entering?" is-entering":""}">
       <div class="bath-world" style="background-image:url('${dir}baths-${level}.webp')">
         ${control}${door}

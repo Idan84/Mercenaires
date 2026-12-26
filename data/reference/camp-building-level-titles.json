@@ -1,0 +1,813 @@
+{
+  "schema_version": 1,
+  "name": "camp-building-level-titles",
+  "description": "Le titre de chaque niveau des bâtiments du camp (Idan, 2026-12-26).",
+  "columns": [
+    "code",
+    "niveau",
+    "titre"
+  ],
+  "row_count": 160,
+  "rows": [
+    {
+      "code": "ludus",
+      "niveau": 1,
+      "titre": "Terrain vague"
+    },
+    {
+      "code": "ludus",
+      "niveau": 2,
+      "titre": "Cour poussiéreuse"
+    },
+    {
+      "code": "ludus",
+      "niveau": 3,
+      "titre": "Enclos de lutte"
+    },
+    {
+      "code": "ludus",
+      "niveau": 4,
+      "titre": "Fosse aux hommes"
+    },
+    {
+      "code": "ludus",
+      "niveau": 5,
+      "titre": "Arène de bois"
+    },
+    {
+      "code": "ludus",
+      "niveau": 6,
+      "titre": "École de gladiateurs"
+    },
+    {
+      "code": "ludus",
+      "niveau": 7,
+      "titre": "Arène de pierre"
+    },
+    {
+      "code": "ludus",
+      "niveau": 8,
+      "titre": "Amphithéâtre de marbre"
+    },
+    {
+      "code": "ludus",
+      "niveau": 9,
+      "titre": "Colisée impérial"
+    },
+    {
+      "code": "ludus",
+      "niveau": 10,
+      "titre": "Le Berceau des légendes"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 1,
+      "titre": "Caillou à soulever"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 2,
+      "titre": "Rondins de fortune"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 3,
+      "titre": "Sacs de sable"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 4,
+      "titre": "Pierres de taille"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 5,
+      "titre": "Meule de fermier"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 6,
+      "titre": "Meule de granit"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 7,
+      "titre": "Moulin sans âne"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 8,
+      "titre": "Pressoir de géant"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 9,
+      "titre": "Forge des colosses"
+    },
+    {
+      "code": "ludus_force",
+      "niveau": 10,
+      "titre": "Enclume des Titans"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 1,
+      "titre": "Le tour du poulailler"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 2,
+      "titre": "Sentier boueux"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 3,
+      "titre": "Chemin de traverse"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 4,
+      "titre": "Piste de gravier"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 5,
+      "titre": "Circuit des collines"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 6,
+      "titre": "Montée des suppliciés"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 7,
+      "titre": "Parcours du survivant"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 8,
+      "titre": "La Marche des mourants"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 9,
+      "titre": "Marathon des damnés"
+    },
+    {
+      "code": "ludus_endurance",
+      "niveau": 10,
+      "titre": "La Route de l'éternité"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 1,
+      "titre": "Un porc dans la boue"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 2,
+      "titre": "Enclos de fortune"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 3,
+      "titre": "Piste de terre battue"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 4,
+      "titre": "Pourceaux savonnés"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 5,
+      "titre": "Circuit à obstacles"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 6,
+      "titre": "Élevage de course"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 7,
+      "titre": "Verrats de compétition"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 8,
+      "titre": "Hippodrome porcin"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 9,
+      "titre": "Le Derby du Lard"
+    },
+    {
+      "code": "ludus_speed",
+      "niveau": 10,
+      "titre": "Porcs olympiques"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 1,
+      "titre": "Une branche basse"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 2,
+      "titre": "Sac de paille suspendu"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 3,
+      "titre": "Mannequin pivotant"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 4,
+      "titre": "Fléau de bois"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 5,
+      "titre": "Quintaine à ressort"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 6,
+      "titre": "Pendules de fer"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 7,
+      "titre": "Galerie des massues"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 8,
+      "titre": "Ballet des lames"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 9,
+      "titre": "Danse avec la mort"
+    },
+    {
+      "code": "ludus_dodge",
+      "niveau": 10,
+      "titre": "Le Baiser de la Faucheuse"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 1,
+      "titre": "Quignon de pain sec"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 2,
+      "titre": "Bouillie de la veille"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 3,
+      "titre": "Soupe au lard"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 4,
+      "titre": "Ragoût de caserne"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 5,
+      "titre": "Marmite du Doctore"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 6,
+      "titre": "Double ration"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 7,
+      "titre": "Festin de gladiateurs"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 8,
+      "titre": "Banquet de barbares"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 9,
+      "titre": "Gueuleton d'ogres"
+    },
+    {
+      "code": "ludus_constitution",
+      "niveau": 10,
+      "titre": "La Table de Gargantua"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 1,
+      "titre": "Un trou dans le sol"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 2,
+      "titre": "Baraque à épreuves"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 3,
+      "titre": "Cour des accidentés"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 4,
+      "titre": "Camp de survie"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 5,
+      "titre": "École de la douleur"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 6,
+      "titre": "Institut des endurcis"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 7,
+      "titre": "Collège des rescapés"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 8,
+      "titre": "Faculté des supplices"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 9,
+      "titre": "Université de la mort"
+    },
+    {
+      "code": "survival_academy",
+      "niveau": 10,
+      "titre": "Académie des immortels"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 1,
+      "titre": "Feu de brindilles"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 2,
+      "titre": "Tas de braises"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 3,
+      "titre": "Barbecue de campagne"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 4,
+      "titre": "Four à pain"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 5,
+      "titre": "Four de potier"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 6,
+      "titre": "Fourneau de forge"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 7,
+      "titre": "Haut-fourneau"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 8,
+      "titre": "Crématorium militaire"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 9,
+      "titre": "Gueule du volcan"
+    },
+    {
+      "code": "survival_fire",
+      "niveau": 10,
+      "titre": "Les Forges de l'Enfer"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 1,
+      "titre": "Un courant d'air"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 2,
+      "titre": "Cave humide"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 3,
+      "titre": "Tonneau d'eau glacée"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 4,
+      "titre": "Garde-manger d'hiver"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 5,
+      "titre": "Chambre froide"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 6,
+      "titre": "Glacière souterraine"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 7,
+      "titre": "La Morgue préventive"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 8,
+      "titre": "Palais des engelures"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 9,
+      "titre": "L'Hiver éternel"
+    },
+    {
+      "code": "survival_cold",
+      "niveau": 10,
+      "titre": "Le Zéro absolu"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 1,
+      "titre": "Chaussettes en laine"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 2,
+      "titre": "Fourrure et ambre"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 3,
+      "titre": "Anguilles électriques"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 4,
+      "titre": "Banc à étincelles"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 5,
+      "titre": "Chaise électrique"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 6,
+      "titre": "Paratonnerre humain"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 7,
+      "titre": "Cage aux éclairs"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 8,
+      "titre": "Chambre des orages"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 9,
+      "titre": "Colère des cieux"
+    },
+    {
+      "code": "survival_lightning",
+      "niveau": 10,
+      "titre": "Le Marteau de Thor"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 1,
+      "titre": "Fond de bouteille"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 2,
+      "titre": "Bière éventée"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 3,
+      "titre": "Vin de contrebande"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 4,
+      "titre": "Tord-boyaux artisanal"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 5,
+      "titre": "Absinthe du fossoyeur"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 6,
+      "titre": "Le Bar à cyanure"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 7,
+      "titre": "Comptoir des venins"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 8,
+      "titre": "Distillerie mortelle"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 9,
+      "titre": "La Coupe de Socrate"
+    },
+    {
+      "code": "survival_poison",
+      "niveau": 10,
+      "titre": "Le Nectar des assassins"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 1,
+      "titre": "Derrière un buisson"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 2,
+      "titre": "Sous le lit"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 3,
+      "titre": "Rideau de fortune"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 4,
+      "titre": "Chambre 404"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 5,
+      "titre": "Couloir dérobé"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 6,
+      "titre": "Galerie des ombres"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 7,
+      "titre": "Labyrinthe silencieux"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 8,
+      "titre": "Sanctuaire du secret"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 9,
+      "titre": "Repaire des invisibles"
+    },
+    {
+      "code": "survival_stealth",
+      "niveau": 10,
+      "titre": "Personne n'est là"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 1,
+      "titre": "Deux bouts de bois"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 2,
+      "titre": "Duel dans la grange"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 3,
+      "titre": "Cour des bretteurs"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 4,
+      "titre": "Salle d'armes"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 5,
+      "titre": "École d'escrime"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 6,
+      "titre": "Cercle des duellistes"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 7,
+      "titre": "Le Salon des veuves"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 8,
+      "titre": "Académie de la rapière"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 9,
+      "titre": "Confrérie du premier sang"
+    },
+    {
+      "code": "blade_circle",
+      "niveau": 10,
+      "titre": "L'Ordre de la Fine Lame"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 1,
+      "titre": "Une flaque d'eau"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 2,
+      "titre": "Bouclier astiqué"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 3,
+      "titre": "Bronze poli"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 4,
+      "titre": "Miroir fêlé"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 5,
+      "titre": "Glace sur pied"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 6,
+      "titre": "Galerie des reflets"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 7,
+      "titre": "Salon des vanités"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 8,
+      "titre": "Palais des mille glaces"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 9,
+      "titre": "Le Temple de Narcisse"
+    },
+    {
+      "code": "blade_long",
+      "niveau": 10,
+      "titre": "L'Adversaire parfait"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 1,
+      "titre": "Couteau de cuisine"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 2,
+      "titre": "Canif sous la manche"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 3,
+      "titre": "Dague dans la botte"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 4,
+      "titre": "Poignard de chevet"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 5,
+      "titre": "La Lame sous la jupe"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 6,
+      "titre": "Alcôve de velours"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 7,
+      "titre": "Dentelles et poignards"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 8,
+      "titre": "Les Liaisons dangereuses"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 9,
+      "titre": "Le Baiser de Judas"
+    },
+    {
+      "code": "blade_short",
+      "niveau": 10,
+      "titre": "L'Étreinte fatale"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 1,
+      "titre": "Deux mains gauches"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 2,
+      "titre": "Fourchette et couteau"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 3,
+      "titre": "Le Pas de deux"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 4,
+      "titre": "La Valse des poignards"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 5,
+      "titre": "Le Menuet des lames"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 6,
+      "titre": "La Ronde des estropiés"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 7,
+      "titre": "Le Tango des sabres"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 8,
+      "titre": "Le Ballet des assassins"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 9,
+      "titre": "La Danse macabre"
+    },
+    {
+      "code": "blade_dual",
+      "niveau": 10,
+      "titre": "Le Bal des immortels"
+    }
+  ]
+}

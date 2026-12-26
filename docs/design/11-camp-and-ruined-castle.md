@@ -390,14 +390,16 @@ tient qu'un poste (intendant, médecin, directeur, maître, lieutenant). **Nivea
 Force à la Meule…). Le directeur et ces quatre maîtres gagnent **20 XP de Transmission du savoir par élève de leur
 bâtiment et par jour**.
 
-**Le gabarit des bâtiments d'entraînement** (Idan, 2026-12-26 : « Gabarit sur le Ludus »), en attendant leurs décors :
-à gauche, le parchemin du bâtiment, avec son titre, le sous-titre de niveau, la carte de son maître (vacant : « Proposer
-le poste »), « À l'entraînement » pour la salle principale (les mercenaires présents, §9), ses salles en cartes, deux
-par ligne (ce qu'elles entraînent, leur niveau ou « À construire »), et l'amélioration. Une salle s'ouvre dans le même
-parchemin : son titre, son niveau (ou « À construire »), sa phrase, « À l'entraînement », sa construction ou son
-amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Le second bouton de la barre du bas mène au bâtiment et
-à ses salles construites ; Échap ramène d'une salle au bâtiment ; plus de « Retour au camp ». Le Ludus d'abord ; les
-autres bâtiments suivront une fois le gabarit validé.
+**Le gabarit des bâtiments d'entraînement** (Idan, 2026-12-26 : « Gabarit sur le Ludus »), sur un fond noir uni en
+attendant leurs décors : à gauche, le parchemin du bâtiment, avec son titre, le sous-titre de niveau, la carte de son
+maître (vacant : « Proposer le poste »), « Construire une salle » (« Chantiers en cours » quand tout ce qui reste est en
+chantier), « À l'entraînement » pour la salle principale (les mercenaires présents, §9) et l'amélioration. Ses salles
+n'y sont pas, comme à l'École et aux Bains : le second bouton de la barre du bas mène au bâtiment et à ses salles
+construites. « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École, à droite du parchemin :
+chaque salle à bâtir, ce qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied. Une salle s'ouvre
+dans le même parchemin : son titre, son niveau, sa phrase, « À l'entraînement » et son amélioration (« Ludus : niveau 4
+requis » au-delà du bâtiment). Échap ferme la fenêtre, puis ramène d'une salle au bâtiment ; plus de « Retour au camp ».
+Le Ludus d'abord ; les autres bâtiments suivront une fois le gabarit validé.
 
 **Ludus** — maître : **le Doctore**.
 

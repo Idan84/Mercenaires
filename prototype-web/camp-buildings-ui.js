@@ -85,6 +85,28 @@ function campUpgradeRow(c,code,{title,icon,locked,note=""}){
   return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub,
     gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:lack.any||next.locked})}</div>`;
 }
+// La fenêtre « Construction des salles » d'un bâtiment à salles (l'École de magie, les bâtiments d'entraînement), à droite
+// de son parchemin : chaque salle à construire, son prix ou la fin de son chantier ; les esclaves en pied. close :
+// l'attribut qui la ferme ; mark(row) : l'image de la salle (le sceau de son école), rien sinon ; sub(row) : la ligne
+// sous son nom (ce qu'elle entraîne).
+function campPlansWindow(c,codes,{close,mark=()=>"",sub=()=>""}){
+  const rules=campaignRules();
+  const lines=codes.map(code=>{
+    const row=rules.campBuildingRow(code),work=rules.buildingWork(c,code),line=sub(row);
+    const head=mark(row)+'<div><strong>'+esc(row.nom)+'</strong>'+(line?'<small>'+esc(line)+'</small>':'');
+    if(work)return '<article class="plan working">'+head+'<div class="price">'+DORMITORY_HOURGLASS+' Fin des travaux au jour '+work.endDay+'</div></div><em>En chantier</em></article>';
+    const cost=campCost(rules.nextBuildingLevel(c,code)),lack=campLack(c,cost);
+    const chip=(key,name,label)=>{
+      return '<span class="dorm-cost'+(lack[key]?' is-short':'')+'"><img src="assets/hud/picto-'+name+'.webp" alt="'+label+'">'+fmt(cost[key])+'</span>';
+    };
+    return '<article class="plan">'+head+'<div class="price">'+chip("gold","or","Or")+chip("wood","bois","Bois")+chip("stone","pierre","Pierre")+
+      '<span class="dorm-days">'+DORMITORY_HOURGLASS+cost.days+' j</span></div></div><button type="button" class="cap-btn" data-camp-build="'+code+'" aria-label="Construire · '+esc(row.nom)+'"'+(lack.any||cost.locked?' disabled':'')+'>Construire</button></article>';
+  });
+  return '<div class="plans-veil" '+close+' aria-hidden="true"></div><section class="dorm-sheet plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">'+
+    '<button class="plain-close" type="button" '+close+' aria-label="Fermer">×</button><header><h2 id="plans-title">Construction des salles</h2></header>'+
+    '<div class="plans-grid">'+lines.join("")+'</div><footer>'+ (codes.some(code=>!rules.buildingWork(c,code))?slavesToggle()+'<em>Coût en or +50 % · Durée divisée par deux</em>':'Tous les chantiers sont en cours.')+
+    '</footer></section>';
+}
 // Le chantier en cours, ou le bouton du prochain niveau avec son prix (grisé s'il manque de l'or ou, pour une salle de
 // l'École de magie, si l'École n'a pas encore ce niveau).
 function campBuildingAction(c,code,level,buttonClass="primary",icons=false){

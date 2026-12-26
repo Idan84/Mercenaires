@@ -1,22 +1,25 @@
 "use strict";
 
 // Les bâtiments d'entraînement au gabarit des parchemins (Idan, 2026-12-26 : « on attaque les autres salles et
-// bâtiments » ; d'abord le Ludus : « Gabarit sur le Ludus »). Sans décor pour l'instant (« Je n'ai pas encore fait les
-// décors, donc ils viendront après »).
+// bâtiments » ; d'abord le Ludus : « Gabarit sur le Ludus »). Un fond noir uni en attendant les décors (« On met un fond
+// noir uni en attendant les images »).
 // - Le parchemin du bâtiment : le titre, le sous-titre de niveau, la carte du maître (s'il en a un), « À l'entraînement »
-//   pour la salle principale (le module des mercenaires présents, camp-buildings-ui.js), ses salles en cartes (deux par
-//   ligne), son amélioration.
-// - Une salle s'ouvre dans le même parchemin, comme une salle de l'École : son titre, son sous-titre de niveau (ou « À
-//   construire »), sa phrase, « À l'entraînement », sa construction ou son amélioration.
+//   pour la salle principale (le module des mercenaires présents, camp-buildings-ui.js), « Construire une salle » tant
+//   qu'il en reste à bâtir, son amélioration. Pas ses salles : on y va par le menu du lieu, comme à l'École et aux Bains
+//   (« On marque pas les salles sur ce parchemin »).
+// - « Construire une salle » ouvre la fenêtre « Construction des salles » de l'École (camp-buildings-ui.js,
+//   campPlansWindow), à droite du parchemin (« On doit avoir un menu de construction sur le ludus »).
+// - Une salle s'ouvre dans le même parchemin, comme une salle de l'École : son titre, son sous-titre de niveau, sa
+//   phrase, « À l'entraînement », son amélioration.
 // - Le second bouton de la barre du bas (screen-ui.js, hudPlaceOf) mène au bâtiment et à ses salles construites ; Échap
-//   ramène d'une salle au bâtiment. Plus de « Retour au camp ».
+//   ferme la fenêtre, puis ramène d'une salle au bâtiment. Plus de « Retour au camp ».
 // Pilote : le Ludus ; les autres bâtiments gardent l'ancienne page tant que le gabarit n'est pas validé.
 const trainingBuildingUi=(()=>{
   const PILOTES=new Set(["ludus"]);
-  let room="";
+  let room="",plans=false;
   const rules=()=>campaignRules();
   const handles=code=>PILOTES.has(code);
-  function reset(){ room=""; }
+  function reset(){ room="";plans=false; }
   function rooms(code){
     return (rules().campBuildingCodes?.()||[]).filter(key=>rules().campBuildingRow(key)?.requiert===code);
   }
@@ -28,15 +31,17 @@ const trainingBuildingUi=(()=>{
     const holder=typeof currentSchoolDirector==="function"?currentSchoolDirector(post):null;
     return renderDirectorCard({holder,title:postNoun(post,"Maître"),offer:`data-post-picker="${esc(post)}"`});
   }
+  const vacancies=(c,code)=>rooms(code).filter(key=>!rules().buildingLevel(c,key));
+  // La carte de l'École, à la même place : sous le maître, avant « À l'entraînement ».
+  function buildCard(c,code){
+    const list=vacancies(c,code);
+    if(!list.length) return "";
+    const title=list.some(key=>!rules().buildingWork(c,key))?"Construire une salle":"Chantiers en cours";
+    return dormitoryRow({attr:`data-training-plans aria-pressed="${plans}"`,icon:"dormitory/icones/quartier",title,sub:"Plans et chantiers",chevron:true});
+  }
   function roomState(c,code){
     const r=rules(),n=r.buildingLevel(c,code);
     return n?`Niveau ${fmt(n)}`:r.buildingWork(c,code)?"En chantier":"À construire";
-  }
-  function roomCard(c,code){
-    const row=rules().campBuildingRow(code);
-    // Deux par ligne, un nom long se coupe : la bulle le donne en entier.
-    const sub=[row.entraine,roomState(c,code)].filter(Boolean).join(" · ");
-    return dormitoryRow({attr:`data-training-room="${esc(code)}"`,icon:null,title:row.nom,chevron:true,sub,tip:row.nom+" · "+sub});
   }
   // « Améliorer le Ludus » : le bâtiment dans la phrase, avec son article.
   const DANS_LA_PHRASE={ludus:"le Ludus",survival_academy:"l’Académie",blade_circle:"le Cercle",watchtower:"la Tour de guet",
@@ -46,14 +51,12 @@ const trainingBuildingUi=(()=>{
   const requires=next=>`${next.requires?.name||""} : niveau ${fmt(next.level)} requis`;
   function hall(c,code){
     const r=rules(),row=r.campBuildingRow(code),level=r.buildingLevel(c,code),presence=presenceTraining(c,code);
-    const list=rooms(code);
     return `<aside class="dorm-sheet parchemin batiment-sheet">
       <header><p class="titre-carte" tabindex="-1">${esc(row.nom)}</p>${levelSubtitle(campLevelTitle(code,level),level)}</header>
       ${masterCard(code)}
-      <nav class="batiment-menu" aria-label="${esc(row.nom)}">${presence.button}
-        ${list.length?`<div class="batiment-salles">${list.map(key=>roomCard(c,key)).join("")}</div>`:""}</nav>
+      <nav class="batiment-menu" aria-label="${esc(row.nom)}">${buildCard(c,code)}${presence.button}</nav>
       ${campUpgradeRow(c,code,{title:"Améliorer "+(DANS_LA_PHRASE[code]||"le bâtiment"),icon:null,locked:()=>""})}
-    </aside>${presence.sheet}`;
+    </aside>${presence.sheet}${plans&&vacancies(c,code).length?campPlansWindow(c,vacancies(c,code),{close:"data-training-plans-close",sub:row=>row.entraine}):""}`;
   }
   function roomSheet(c,code){
     const r=rules(),row=r.campBuildingRow(code),n=r.buildingLevel(c,code),presence=n?presenceTraining(c,code):null;
@@ -67,14 +70,20 @@ const trainingBuildingUi=(()=>{
   }
   function render(box,c,code){
     if(room&&rules().campBuildingRow(room)?.requiert!==code) room="";
+    if(room) plans=false;
     box.innerHTML=room?roomSheet(c,room):hall(c,code);
   }
   function show(key){
-    const previous=room;
-    room=key||"";
+    room=key||"";plans=false;
     presenceReset();
     renderBuildingPage();
-    $("building-view")?.querySelector(room?".batiment-sheet .titre-carte":`[data-training-room="${previous}"]`)?.focus({preventScroll:true});
+    $("building-view")?.querySelector(".batiment-sheet .titre-carte")?.focus({preventScroll:true});
+  }
+  function openPlans(open){
+    plans=open;
+    if(open) presenceReset();
+    renderBuildingPage();
+    $("building-view")?.querySelector(open?".plans .plain-close":"[data-training-plans]")?.focus({preventScroll:true});
   }
   // Le menu du lieu, en bas à droite (screen-ui.js, hudPlaceOf) : le bâtiment, puis ses salles construites.
   function places(c,code){
@@ -85,16 +94,18 @@ const trainingBuildingUi=(()=>{
   }
   function go(key){ show(key==="hall"?"":key); }
   function back(){
+    if(plans){ openPlans(false);return true; }
     if(!room) return false;
     show("");return true;
   }
   function bind(box){
     if(!box) return;
     box.addEventListener("click",event=>{
-      const card=event.target.closest?.("[data-training-room]");
-      if(!card||!box.classList.contains("training-building")) return;
+      if(!box.classList.contains("training-building")) return;
+      const open=event.target.closest?.("[data-training-plans]"),close=event.target.closest?.("[data-training-plans-close]");
+      if(!open&&!close) return;
       event.stopPropagation();
-      show(card.dataset.trainingRoom);
+      openPlans(Boolean(open)&&!plans);
     });
   }
   return {handles,reset,render,places,go,back,bind};

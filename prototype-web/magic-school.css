@@ -63,28 +63,29 @@
 .magic-school .vellum{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:drop-shadow(0 16px 21px #100703a6)}
 #building-view.magic-school .disp-register{grid-area:1/1/2/-1;z-index:3;justify-self:center}
 .magic-school:has(.disp-register) .magic-sheet{visibility:hidden}
-.magic-school .plans-veil{position:absolute;inset:0;z-index:2;background:rgba(12,6,3,.49)}
+:is(.magic-school,.training-building) .plans-veil{position:absolute;inset:0;z-index:2;background:rgba(12,6,3,.49)}
 /* Les fenêtres de l'École (Construction des salles, Bibliothèque) : centrées à droite du parchemin, sans passer devant
-   son menu (Idan, 2026-12-26 : « On peut décaler un peu à droite pour que ça ne passe pas devant le menu »). */
-.magic-school .plans{grid-area:1/2;align-self:center;justify-self:center;z-index:3;width:1170px;padding:48px 57px 32px;gap:14px;font-variant-numeric:lining-nums}
-.magic-school .plans header{text-align:center}
-.magic-school .plans #plans-title{font:700 44px/1.22 "Cinzel",Georgia,serif;color:var(--bordeaux);margin:0}
-.magic-school .plans-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 44px;position:relative}
-.magic-school .plans-grid:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#84502b80 18% 82%,transparent)}
-.magic-school .plan{display:grid;grid-template-columns:70px 1fr 132px;gap:10px;align-items:center;min-height:96px;padding:3px 4px;position:relative}
-.magic-school .plan:nth-child(n+3):before{content:"";position:absolute;inset:-2px 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
-.magic-school .plan strong{display:block;font:700 25px/1.12 var(--police-texte);color:var(--encre);white-space:nowrap}
-.magic-school .school-mark{width:67px;height:68px;object-fit:contain;filter:drop-shadow(1px 3px 2px #51290e69)}
-.magic-school .plan:has(button:enabled:hover) .school-mark{filter:drop-shadow(0 0 7px #ffcf52)}
-.magic-school .plan .price{display:flex;align-items:center;gap:13px;margin-top:8px;font-size:19px}
-.magic-school .plan :is(.dorm-cost,.dorm-days){font-size:20px;gap:4px}
-.magic-school .plan .dorm-cost img{width:27px;height:26px}
-.magic-school .plan .is-short{color:var(--bordeaux);font-weight:700}
-.magic-school .plan .cap-btn{font-size:20px;min-height:41px;padding:1px 12px 4px}
-.magic-school .plan em{color:var(--bordeaux);font-size:21px;text-align:center}
-.magic-school .plans footer{display:flex;gap:20px;justify-content:center;align-items:center;margin-top:6px}
-.magic-school .plans footer em{font-size:18px;color:var(--encre-2)}
-.magic-school .plans .build-slaves{font-size:21px}
+   son menu (Idan, 2026-12-26 : « On peut décaler un peu à droite pour que ça ne passe pas devant le menu »).
+   Construction des salles sert aussi aux bâtiments d'entraînement (camp-buildings-ui.js, campPlansWindow). */
+:is(.magic-school,.training-building) .plans{grid-area:1/2;align-self:center;justify-self:center;z-index:3;width:1170px;padding:48px 57px 32px;gap:14px;font-variant-numeric:lining-nums}
+:is(.magic-school,.training-building) .plans header{text-align:center}
+:is(.magic-school,.training-building) .plans #plans-title{font:700 44px/1.22 "Cinzel",Georgia,serif;color:var(--bordeaux);margin:0}
+:is(.magic-school,.training-building) .plans-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 44px;position:relative}
+:is(.magic-school,.training-building) .plans-grid:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#84502b80 18% 82%,transparent)}
+:is(.magic-school,.training-building) .plan{display:grid;grid-template-columns:70px 1fr 132px;gap:10px;align-items:center;min-height:96px;padding:3px 4px;position:relative}
+:is(.magic-school,.training-building) .plan:nth-child(n+3):before{content:"";position:absolute;inset:-2px 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
+:is(.magic-school,.training-building) .plan strong{display:block;font:700 25px/1.12 var(--police-texte);color:var(--encre);white-space:nowrap}
+:is(.magic-school,.training-building) .school-mark{width:67px;height:68px;object-fit:contain;filter:drop-shadow(1px 3px 2px #51290e69)}
+:is(.magic-school,.training-building) .plan:has(button:enabled:hover) .school-mark{filter:drop-shadow(0 0 7px #ffcf52)}
+:is(.magic-school,.training-building) .plan .price{display:flex;align-items:center;gap:13px;margin-top:8px;font-size:19px}
+:is(.magic-school,.training-building) .plan :is(.dorm-cost,.dorm-days){font-size:20px;gap:4px}
+:is(.magic-school,.training-building) .plan .dorm-cost img{width:27px;height:26px}
+:is(.magic-school,.training-building) .plan .is-short{color:var(--bordeaux);font-weight:700}
+:is(.magic-school,.training-building) .plan .cap-btn{font-size:20px;min-height:41px;padding:1px 12px 4px}
+:is(.magic-school,.training-building) .plan em{color:var(--bordeaux);font-size:21px;text-align:center}
+:is(.magic-school,.training-building) .plans footer{display:flex;gap:20px;justify-content:center;align-items:center;margin-top:6px}
+:is(.magic-school,.training-building) .plans footer em{font-size:18px;color:var(--encre-2)}
+:is(.magic-school,.training-building) .plans .build-slaves{font-size:21px}
 .magic-school .plans.ledger{width:948px;padding:58px 76px 64px;gap:26px}
 .magic-school .ledger header p{font:500 24px/1.1 var(--police-texte);margin:4px 0 0;color:var(--encre)}
 .magic-school .ledger strong{font:700 29px/1.1 var(--police-texte)}
@@ -100,9 +101,9 @@
 .magic-school .reading img{width:52px;height:52px}
 .magic-school .reading em{font-size:17px}
 .magic-school .ledger button:focus-visible{outline:2px solid #925c22;outline-offset:3px}
-.magic-school .plans .plain-close{position:absolute;top:31px;right:53px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--bordeaux);font:500 48px/1 "EB Garamond",Georgia,serif}
-.magic-school .plans .plain-close:hover{transform:scale(1.15)}
-.magic-school .plans:not(.ledger) header{padding-bottom:10px;border-bottom:1px solid #885e3699}
+:is(.magic-school,.training-building) .plans .plain-close{position:absolute;top:31px;right:53px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--bordeaux);font:500 48px/1 "EB Garamond",Georgia,serif}
+:is(.magic-school,.training-building) .plans .plain-close:hover{transform:scale(1.15)}
+:is(.magic-school,.training-building) .plans:not(.ledger) header{padding-bottom:10px;border-bottom:1px solid #885e3699}
 .magic-school .ledger .book strong{display:block;max-width:290px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Intérieurs illustrés. Le bassin reste visible à droite du parchemin. */

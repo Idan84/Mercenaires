@@ -1,25 +1,25 @@
 /* Les bâtiments d'entraînement au gabarit des parchemins (training-building-ui.js ; Idan, 2026-12-26 : « Gabarit sur le
-   Ludus ») : le parchemin à gauche, centré en hauteur entre les deux barres, comme le Dispensaire ; sans décor pour
-   l'instant, le fond du camp ; plus de « Retour au camp ». */
+   Ludus ») : le parchemin à gauche, centré en hauteur entre les deux barres, comme le Dispensaire ; un fond noir uni en
+   attendant les décors (« On met un fond noir uni en attendant les images ») ; plus de « Retour au camp ».
+   La fenêtre Construction des salles, à droite du parchemin : ses règles sont celles de l'École (magic-school.css). */
 .building-scene:has(>.training-building){animation:none}
 .building-scene:has(>.training-building) .camp-scene-nav{display:none}
+body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.training-building)::before{background:#000;opacity:1}
 #building-view.training-building{
   position:fixed;inset:0;transform:none;margin:0;width:calc(100 * var(--vw));height:calc(100 * var(--dvh));max-width:none;
-  box-sizing:border-box;display:flex;align-items:center;padding:var(--hud-top-z) 48px calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
+  box-sizing:border-box;isolation:isolate;display:grid;align-items:center;
+  grid-template-columns:var(--parchemin-w) minmax(0,1fr);grid-template-rows:100%;
+  padding:var(--hud-top-z) 12px calc(var(--hb-B-z) * 1.37) var(--parchemin-x);
   border:0;background:none;box-shadow:none;
 }
 /* Le parchemin : à la hauteur de son contenu, comme le Dispensaire et les salles. */
-#building-view .batiment-sheet{height:auto;max-height:min(804px,100%);align-content:start;gap:14px;font:500 20px/1.15 var(--police-texte);
-  font-variant-numeric:lining-nums}
+#building-view .batiment-sheet{grid-area:1/1;height:auto;max-height:min(804px,100%);align-content:start;gap:14px;
+  font:500 20px/1.15 var(--police-texte);font-variant-numeric:lining-nums}
 .batiment-sheet header{align-self:start;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
 .batiment-sheet .batiment-etat{font:600 19px/1.2 var(--police-texte);color:var(--encre-2);text-align:center}
 .batiment-sheet .batiment-phrase{margin:0;font:italic 19px/1.25 var(--police-texte);color:var(--encre-2);text-align:center}
 .batiment-sheet .build-slaves{font-size:16px;justify-self:center}
 .batiment-menu{display:grid;gap:var(--parchemin-ecart)}
-/* Les salles, deux par ligne : la carte claire sans sa case d'image, plus basse. */
-.batiment-salles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--parchemin-ecart)}
-.batiment-salles .dorm-row{grid-template-columns:minmax(0,1fr) auto;gap:8px;height:66px;padding:4px 12px 4px 14px}
-.batiment-salles .dorm-row-icon{display:none}
-.batiment-salles .dorm-row-text b{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.batiment-salles .dorm-row-text small{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.batiment-salles .dorm-chevron{grid-column:2;font-size:32px}
+/* Les salles du Ludus n'ont pas d'image : leur nom, ce qu'elles entraînent, puis le prix. */
+.training-building .plan{grid-template-columns:1fr 132px;padding-left:18px}
+.training-building .plan small{display:block;margin-top:2px;font:italic 19px/1.1 var(--police-texte);color:var(--encre-2)}

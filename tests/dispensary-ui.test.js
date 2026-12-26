@@ -217,9 +217,9 @@ assert.match(sheet(),/<div class="presence-jauge"><div class="dorm-places">[\s\S
 assert.match(sheet(),/L’entraînement permet de progresser en réserve de mana\./);
 assert.match(sheet(),/data-busy data-bulle="[^"]+" data-character-id="2"[\s\S]*?<b>En pause<\/b>/);
 assert.match(sheet(),/<b>\+7 XP par jour<\/b>/);
-// Le capitaine (Idan, 2026-12-26) : la première case, « S'entraîner personnellement » ; choisi, sa carte à la place,
-// avec une petite croix pour le retirer ; il n'apparaît pas une seconde fois parmi les élèves.
-assert.match(sheet(),/<div class="disp-grid presence-cartes"><div class="presence-slot"><button type="button" class="cap-btn captain-train" data-captain-train="baths_sauna">S’entraîner personnellement<\/button><\/div>/);
+// Le capitaine (Idan, 2026-12-26) : « S'entraîner personnellement » en bas du parchemin ; choisi, sa carte en tête de la
+// grille, avec une petite croix pour le retirer ; il n'apparaît pas une seconde fois parmi les élèves.
+assert.match(sheet(),/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-captain-train="baths_sauna">S’entraîner personnellement<\/button><\/div>/);
 let choice;
 context.chooseCaptainTraining=code=>{choice=code;};
 events.click({target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:sauna}}:null}});

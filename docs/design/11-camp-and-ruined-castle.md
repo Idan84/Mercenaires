@@ -713,11 +713,11 @@ module. Ailleurs, dans le parchemin du lieu, le bouton du dispensaire, dont l'in
 titre en rouge (« Les mercenaires blessés », « Les mercenaires fatigués », « À l'entraînement »), la jauge du Dortoir
 pour les lieux à places limitées, deux lignes sur le lieu, puis les cartes du registre du Dispensaire, sans filets
 (portrait, nom, titre, et selon le lieu les jours restants, l'XP du jour, ce qu'il apprend ou « En pause »), dix par
-page (5 × 2), flèches et molette ; un clic ouvre sa fiche. Dans les salles d'entraînement, la première case est celle
-du capitaine : « S'entraîner personnellement » ; choisi, sa carte prend la place du bouton (« Dès demain » avant son
-premier jour), avec une petite croix en haut à droite pour le retirer de l'entraînement. La croix du parchemin et Échap
-le referment, changer de lieu aussi. Les deux lignes sont provisoires : celle du Dispensaire est d'Idan, les autres
-reprennent la compétence travaillée par la salle.
+page (5 × 2), flèches et molette ; un clic ouvre sa fiche. Dans les salles d'entraînement, en bas du parchemin,
+centré, le bouton « S'entraîner personnellement » ; choisi, il disparaît et la carte du capitaine se met en première
+case (« Dès demain » avant son premier jour), avec une petite croix en haut à droite pour le retirer de l'entraînement.
+La croix du parchemin et Échap le referment, changer de lieu aussi. Les deux lignes sont provisoires : celle du
+Dispensaire est d'Idan, les autres reprennent la compétence travaillée par la salle.
 Le parchemin du Dispensaire, des Bains et du Sauna est centré en hauteur entre la barre du haut et la chaîne de la
 barre du bas (Idan, 2026-12-24).
 

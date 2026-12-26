@@ -57,7 +57,7 @@ click(fire);
 assert.match(box.innerHTML,/data-camp-build="magic_room_fire" disabled/);
 assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
 run(`campPresence.open="${fire}";renderBuildingPage()`);
-assert.match(box.innerHTML,/<div class="presence-slot"><button type="button" class="cap-btn captain-train" data-captain-train="magic_room_fire">S’entraîner personnellement<\/button><\/div>/);
+assert.match(box.innerHTML,/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-captain-train="magic_room_fire">S’entraîner personnellement<\/button><\/div>/);
 run("presenceReset();renderBuildingPage()");
 work[school]={level:6,endDay:4};
 click("");

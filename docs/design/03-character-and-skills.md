@@ -302,6 +302,13 @@ Ces couleurs se règlent dans la Design Lab (Idan, 2026-12-26 : Charte → Coule
 culture, enregistrée sur Hostinger (`media/couleurs-cultures/actuel.json`, avec un historique ; deux onglets ne
 s'écrasent pas), qui prime sur celle du dépôt au chargement du jeu. Le style du HUD de la culture se règle au même
 endroit ([doc 16](/design/#doc=16-camp-calendar.md)).
+Le cuir de chaque culture aussi (Idan, 2026-12-26 : « Taille du cuir. Voile sur le cuir. et couleur qui va teinter les
+cuirs de la culture ») : sa taille (25 à 400 %) et son voile (une couleur et son opacité), enregistrés au même endroit
+(« cuirs »). La couleur de la culture teint le cuir en lumière douce (`culture-cuirs.js`). Neuf cultures ont un cuir
+neutre gris de Chatty (`assets/fiche/cuirs/`) ; les autres gardent leur texture actuelle (kit, sinon barre du camp),
+teintée par-dessus. Par défaut : 100 %, le voile du kit, sinon aucun. Le réglage s'applique à tous les cuirs de la
+culture : cartouche du nom (fiche au survol, pop-up, fiche complète) et panneaux de cuir. Étape 1 (Design Lab) faite ;
+le jeu les prendra à l'étape 2.
 La dorure reste indépendante. L’emblème central suit le style de combat. Les mages partagent le grimoire et
 portent le picto de leur école sur les pages, avec la même couleur que dans Magie.
 À droite, les ports d’armure et les aptitudes restent visibles jusqu’à l’ouverture du volet de l’intendant.

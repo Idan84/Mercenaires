@@ -7,7 +7,9 @@
 // dépôt (charte/, scripts/build-charte.js) ; sauf les couleurs des cultures, qui se règlent ici (Idan, 2026-12-26 : « On
 // garde uniquement la partie réglage des couleurs dans le design lab ») : une couleur par culture, enregistrée sur
 // Hostinger (design/api/couleurs.php → media/couleurs-cultures/), qui prime sur celle du dépôt dans le jeu
-// (reference-data.js, loadCultureColors).
+// (reference-data.js, loadCultureColors). Et le cuir de chaque culture (Idan, 2026-12-26 : « Taille du cuir. Voile sur le
+// cuir. et couleur qui va teinter les cuirs de la culture ») : sa taille et son voile, la couleur de la culture le teinte
+// (culture-cuirs.js).
 const CharteLab=(()=>{
   const html=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const anchor=key=>"charte-"+key;
@@ -48,7 +50,11 @@ const CharteLab=(()=>{
   const HUD_PROPOSE={"empire-de-la-nuit-blanche":{texte:"#16334c",fond:"#446880",chiffres:"#ffffff"}};
   const HUD_SOMBRE={texte:"#ffe1ac",fond:"#3a2a1e",chiffres:"#f4e5c7"};
   const reglage={rows:[],depot:{},saved:{},edits:{},hudDepot:{},hudSaved:{},hudEdits:{},barres:{},ouverts:new Set(),
-    version:0,date:null,etat:"",erreur:false,occupe:false};
+    cuirDepot:{},cuirSaved:{},cuirEdits:{},sources:{},ornements:{},version:0,date:null,etat:"",erreur:false,occupe:false};
+  const CUIR=typeof CultureCuirs!=="undefined"?CultureCuirs:null;
+  // L'ornement du titre de chaque culture : celui de son kit, sinon celui de la fiche au survol (hover-card-ui.js,
+  // HOVER_TITLE_ORNAMENTS, lu comme scripts/build-charte.js le lit).
+  const texte=url=>fetch(url,{cache:"no-store"}).then(r=>r.ok?r.text():"").catch(()=>"");
   const json=url=>fetch(url,{cache:"no-store"}).then(r=>r.ok&&/json/i.test(r.headers.get("content-type")||"")?r.json():null).catch(()=>null);
   const objet=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
   function hudPropre(v){
@@ -57,8 +63,9 @@ const CharteLab=(()=>{
     return HUD_CHAMPS.every(([k])=>HEX.test(v[k]||""))?{style:"perso",...Object.fromEntries(HUD_CHAMPS.map(([k])=>[k,v[k].toLowerCase()]))}:null;
   }
   async function loadCouleurs(){
-    const [table,kits,media,index,live]=await Promise.all([json("/data/culture-colors.json"),json("/data/culture-kits.json"),
-      json("/data/culture-media.json"),json("/api/cultures.php"),json("/media/couleurs-cultures/actuel.json?t="+Date.now())]);
+    const [table,kits,media,index,live,survol]=await Promise.all([json("/data/culture-colors.json"),json("/data/culture-kits.json"),
+      json("/data/culture-media.json"),json("/api/cultures.php"),json("/media/couleurs-cultures/actuel.json?t="+Date.now()),
+      texte("/hover-card-ui.js")]);
     reglage.rows=(table?.rows||[]).filter(r=>r.cle&&HEX.test(r.couleur||""));
     reglage.depot=Object.fromEntries(reglage.rows.map(r=>[r.cle,r.couleur.toLowerCase()]));
     // Le style du jeu sans réglage : doré pour un kit au cuir clair (barres.contenu « dore »), sombre sinon.
@@ -73,9 +80,20 @@ const CharteLab=(()=>{
     }
     reglage.saved=Object.fromEntries(Object.entries(objet(live?.couleurs)).filter(([cle,hex])=>reglage.depot[cle]&&HEX.test(hex)).map(([cle,hex])=>[cle,hex.toLowerCase()]));
     reglage.hudSaved=Object.fromEntries(Object.entries(objet(live?.hud)).map(([cle,v])=>[cle,hudPropre(v)]).filter(([cle,v])=>reglage.depot[cle]&&v));
+    // Le cuir : sa texture (cuir neutre, kit ou barre du camp), son réglage par défaut et celui enregistré.
+    const ornements=Object.fromEntries([...(survol.match(/const HOVER_TITLE_ORNAMENTS=\{([\s\S]*?)\};/)?.[1]||"").matchAll(/"([a-z-]+)":"([a-z-]+)"/g)].map(m=>[m[1],m[2]]));
+    const barres=typeof HUD_BARS!=="undefined"?HUD_BARS:{};
+    reglage.sources={};reglage.ornements={};reglage.cuirDepot={};
+    for(const r of reglage.rows){
+      const kit=(kits?.rows||[]).find(k=>k.cle===r.cle)||null;
+      reglage.sources[r.cle]=CUIR?CUIR.source(r.cle,{kit,barre:barres[r.cle]||null,base:"/"}):null;
+      reglage.cuirDepot[r.cle]=CUIR?CUIR.defaut(kit):null;
+      reglage.ornements[r.cle]=kit?.geometrie?.ornementTitre?.f?`/${kit.dossier}/${kit.geometrie.ornementTitre.f}`:`/assets/fiche/ornements/${ornements[r.cle]||"lys"}.svg`;
+    }
+    reglage.cuirSaved=CUIR?Object.fromEntries(Object.entries(objet(live?.cuirs)).map(([cle,v])=>[cle,CUIR.propre(v)]).filter(([cle,v])=>reglage.depot[cle]&&v)):{};
     reglage.version=Number.isInteger(live?.version)?live.version:0;
     reglage.date=live?.date||null;
-    reglage.edits={};reglage.hudEdits={};reglage.ouverts=new Set();reglage.etat="";reglage.erreur=false;
+    reglage.edits={};reglage.hudEdits={};reglage.cuirEdits={};reglage.ouverts=new Set();reglage.etat="";reglage.erreur=false;
     // La Nuit blanche, préremplie avec son aperçu validé tant que rien n'est enregistré : il reste à vérifier et
     // enregistrer.
     for(const cle of Object.keys(HUD_PROPOSE)) if(reglage.depot[cle]&&!reglage.hudSaved[cle]){
@@ -87,9 +105,17 @@ const CharteLab=(()=>{
   const hudEnregistre=cle=>reglage.hudSaved[cle]||{style:reglage.hudDepot[cle]||"sombre"};
   const hudDe=cle=>reglage.hudEdits[cle]||hudEnregistre(cle);
   const memeHud=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const cuirEnregistre=cle=>reglage.cuirSaved[cle]||reglage.cuirDepot[cle];
+  const cuirDe=cle=>reglage.cuirEdits[cle]||cuirEnregistre(cle);
+  const memeCuir=(a,b)=>!CUIR||CUIR.meme(a,b);
+  const ligneChangee=cle=>couleur(cle)!==enregistree(cle)||!memeHud(hudDe(cle),hudEnregistre(cle))||!memeCuir(cuirDe(cle),cuirEnregistre(cle));
   // L'ombre du texte, comme dans le jeu (screen-ui.js, hudPerso) : fine et claire sous une encre sombre.
   const ombreDe=hex=>{ const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return .2126*r+.7152*g+.0722*b<140?"0 1px 0 rgba(255,255,255,.75)":"0 1px 3px rgba(0,0,0,.85)"; };
-  const changees=()=>reglage.rows.filter(r=>couleur(r.cle)!==enregistree(r.cle)||!memeHud(hudDe(r.cle),hudEnregistre(r.cle))).length;
+  const changees=()=>reglage.rows.filter(r=>ligneChangee(r.cle)).length;
+  // Les fonds du cuir de la culture : le cartouche du nom (haut de h) et un panneau de cuir, avec sa couleur.
+  const cartoucheCss=(cle,h)=>CUIR&&reglage.sources[cle]?CUIR.cartouche(reglage.sources[cle],cuirDe(cle),couleur(cle),h):"";
+  const panneauCss=cle=>CUIR&&reglage.sources[cle]?CUIR.panneau(reglage.sources[cle],cuirDe(cle),couleur(cle)):"";
+  const SOURCES={neutre:"Cuir neutre (Chatty)",kit:"Texture du kit",barre:"Texture de la barre du camp",aucune:"Sans texture"};
 
   async function compute(){
     loadFonts();
@@ -98,24 +124,46 @@ const CharteLab=(()=>{
     return {tokens,readme};
   }
 
-  // Une ligne par culture : la texture de sa barre du camp, son nom, le cuir de la fiche au survol à sa couleur (le même
-  // mélange que .hc-leather), le nuancier et le code ; « Dépôt » remet la couleur du dépôt. Puis le style de son HUD, et
-  // son aperçu sur la vraie barre du haut (avec les trois couleurs en personnalisé).
+  // Une ligne par culture : son cartouche du nom (le cuir de la culture, son ornement et « Titre »), son nom, un panneau
+  // de cuir, le nuancier et le code ; « Dépôt » remet la couleur du dépôt. Puis le style de son HUD. Le volet (▸) règle
+  // le cuir (taille, voile) et montre le HUD sur la vraie barre du haut (avec les trois couleurs en personnalisé).
   function ligne(row){
     const cle=row.cle,hex=couleur(cle),depot=reglage.depot[cle],hud=hudDe(cle);
-    const change=hex!==enregistree(cle)||!memeHud(hud,hudEnregistre(cle)),ouvert=reglage.ouverts.has(cle);
+    const change=ligneChangee(cle),ouvert=reglage.ouverts.has(cle);
     const options=HUD_STYLES.map(([k,label])=>`<option value="${k}"${hud.style===k?" selected":""}>HUD ${label.toLowerCase()}${reglage.hudDepot[cle]===k?" (jeu)":""}</option>`).join("");
-    return `<div class="couleurs-ligne${change?" is-change":""}" data-couleur-ligne="${html(cle)}">
-      <span class="couleurs-barre" style="background-image:url('/assets/hud/barres/${html(cle)}/center.webp')"></span>
+    return `<div class="couleurs-ligne${change?" is-change":""}" data-couleur-ligne="${html(cle)}" style="--cc-orn:url('${html(reglage.ornements[cle]||"")}')">
+      <span class="couleurs-cartouche" data-cuir-cartouche="${html(cle)}" data-cuir-h="40px" style="${html(cartoucheCss(cle,"40px"))}"><i class="cc-orn"></i><em>Titre</em><i class="cc-orn cc-orn--r"></i></span>
       <strong>${html(row.nom)}</strong>
-      <span class="couleurs-cuir" style="--c:${html(hex)}"></span>
+      <span class="couleurs-cuir" data-cuir-panneau="${html(cle)}" style="${html(panneauCss(cle))}"></span>
       <input type="color" value="${html(hex)}" data-couleur-choix="${html(cle)}" aria-label="Couleur · ${html(row.nom)}">
       <input type="text" value="${html(hex)}" maxlength="7" spellcheck="false" data-couleur-hex="${html(cle)}" aria-label="Code · ${html(row.nom)}">
       <button type="button" class="couleurs-depot" data-couleur-depot="${html(cle)}"${hex===depot?" hidden":""}>Dépôt ${html(depot)}</button>
       <select class="couleurs-hud-style" data-hud-style="${html(cle)}" aria-label="HUD · ${html(row.nom)}">${options}</select>
-      <button type="button" class="couleurs-hud-ouvrir" data-hud-ouvrir="${html(cle)}" aria-expanded="${ouvert}" aria-label="Aperçu du HUD · ${html(row.nom)}">${ouvert?"▾":"▸"}</button>
-      ${ouvert?hudPanneau(cle,row,hud):""}
+      <button type="button" class="couleurs-hud-ouvrir" data-hud-ouvrir="${html(cle)}" aria-expanded="${ouvert}" aria-label="Cuir et HUD · ${html(row.nom)}">${ouvert?"▾":"▸"}</button>
+      ${ouvert?cuirPanneau(cle)+hudPanneau(cle,row,hud):""}
     </div>`;
+  }
+  // Le cuir : la taille et le voile (couleur, opacité) ; « Par défaut » remet le réglage sans enregistrement. L'aperçu : le
+  // cartouche du nom à la taille de la fiche au survol (81 px de haut) et un panneau de cuir, teints de sa couleur.
+  function cuirPanneau(cle){
+    const c=cuirDe(cle),src=reglage.sources[cle];
+    if(!CUIR||!c||!src) return "";
+    const curseur=(champ,label,{min,max},pas)=>`<label>${label}
+        <input type="range" min="${min}" max="${max}" step="${pas}" value="${c[champ]}" data-cuir="${html(cle)}" data-cuir-champ="${champ}">
+        <output data-cuir-sortie="${html(cle)}:${champ}">${c[champ]} %</output></label>`;
+    return `<div class="couleurs-cuir-reglage" data-cuir-reglage="${html(cle)}">
+        <strong>Cuir</strong>
+        ${curseur("taille","Taille",CUIR.TAILLE,5)}
+        <label>Voile <input type="color" value="${html(c.voile)}" data-cuir="${html(cle)}" data-cuir-champ="voile"></label>
+        ${curseur("opacite","Opacité du voile",CUIR.OPACITE,1)}
+        <button type="button" class="couleurs-depot" data-cuir-defaut="${html(cle)}"${memeCuir(c,reglage.cuirDepot[cle])?" hidden":""}>Par défaut</button>
+        <small>${html(SOURCES[src.type]||"")}</small>
+      </div>
+      <div class="couleurs-cuir-apercu">
+        <div class="cca-cartouche" data-cuir-cartouche="${html(cle)}" data-cuir-h="81px" style="${html(cartoucheCss(cle,"81px"))}">
+          <b>Nom du mercenaire</b><p><i class="cc-orn"></i><em>Titre</em><i class="cc-orn cc-orn--r"></i></p></div>
+        <div class="cca-panneau" data-cuir-panneau="${html(cle)}" style="${html(panneauCss(cle))}"><span>Salaire journalier</span><b>12 PO</b></div>
+      </div>`;
   }
   function hudPanneau(cle,row,hud){
     const champs=hud.style==="perso"?`<div class="couleurs-hud-champs">${HUD_CHAMPS.map(([k,label])=>`<label>${html(label)}
@@ -171,19 +219,41 @@ const CharteLab=(()=>{
     reglage.etat="";reglage.erreur=false;
     const row=document.querySelector(`[data-couleur-ligne="${cle}"]`);
     if(row){
-      row.classList.toggle("is-change",hex!==enregistree(cle));
-      row.querySelector(".couleurs-cuir")?.style.setProperty("--c",hex);
       const choix=row.querySelector("[data-couleur-choix]"),code=row.querySelector("[data-couleur-hex]"),depot=row.querySelector("[data-couleur-depot]");
       if(choix&&source!=="choix") choix.value=hex;
       if(code&&source!=="hex") code.value=hex;
       if(depot) depot.hidden=hex===reglage.depot[cle];
     }
+    peindreCuir(cle);outils(cle);
+  }
+  // La ligne marquée si elle change, l'état et les boutons de la barre d'outils.
+  function outils(cle){
+    document.querySelector(`[data-couleur-ligne="${cle}"]`)?.classList.toggle("is-change",ligneChangee(cle));
     const box=document.getElementById("couleurs-reglage"),n=changees();
     if(box){
       const e=box.querySelector("[data-couleurs-etat]");
       if(e){ e.textContent=etat();e.classList.remove("is-erreur"); }
       for(const b of box.querySelectorAll("[data-couleurs-annuler],[data-couleurs-enregistrer]")) b.disabled=!n||reglage.occupe;
     }
+  }
+  // Les aperçus du cuir de la culture (cartouches et panneaux), sans redessiner le curseur qu'on tient.
+  function peindreCuir(cle){
+    for(const el of document.querySelectorAll?.(`[data-cuir-cartouche="${cle}"]`)||[]) el.setAttribute("style",cartoucheCss(cle,el.dataset.cuirH||"40px"));
+    for(const el of document.querySelectorAll?.(`[data-cuir-panneau="${cle}"]`)||[]) el.setAttribute("style",panneauCss(cle));
+  }
+  // Un réglage du cuir : la taille, la couleur ou l'opacité du voile.
+  function cuirChamp(cle,champ,valeur){
+    const avant=cuirDe(cle);
+    if(!CUIR||!avant||!["taille","voile","opacite"].includes(champ)) return;
+    const c=CUIR.propre({...avant,[champ]:champ==="voile"?String(valeur):Number(valeur)});
+    if(!c) return;
+    if(memeCuir(c,cuirEnregistre(cle))) delete reglage.cuirEdits[cle]; else reglage.cuirEdits[cle]=c;
+    reglage.etat="";reglage.erreur=false;
+    const sortie=document.querySelector(`[data-cuir-sortie="${cle}:${champ}"]`);
+    if(sortie) sortie.textContent=c[champ]+" %";
+    const defaut=document.querySelector(`[data-cuir-defaut="${cle}"]`);
+    if(defaut) defaut.hidden=memeCuir(c,reglage.cuirDepot[cle]);
+    peindreCuir(cle);outils(cle);
   }
   // Le style du HUD : en personnalisé, les couleurs proposées (ou celles déjà choisies) ; l'aperçu s'ouvre.
   function hudStyle(cle,style){
@@ -206,13 +276,7 @@ const CharteLab=(()=>{
     if(champ!=="fond") apercu?.style.setProperty("--ha-"+champ+"-ombre",ombreDe(h[champ]));
     const code=document.querySelector(`[data-hud-code="${cle}:${champ}"]`);
     if(code) code.textContent=h[champ];
-    document.querySelector(`[data-couleur-ligne="${cle}"]`)?.classList.toggle("is-change",couleur(cle)!==enregistree(cle)||!memeHud(h,hudEnregistre(cle)));
-    const box=document.getElementById("couleurs-reglage"),n=changees();
-    if(box){
-      const e=box.querySelector("[data-couleurs-etat]");
-      if(e){ e.textContent=etat();e.classList.remove("is-erreur"); }
-      for(const b of box.querySelectorAll("[data-couleurs-annuler],[data-couleurs-enregistrer]")) b.disabled=!n||reglage.occupe;
-    }
+    outils(cle);
   }
   async function enregistrer(){
     const note=document.querySelector("[data-couleurs-note]")?.value||"";
@@ -220,13 +284,16 @@ const CharteLab=(()=>{
     const couleurs=Object.fromEntries(reglage.rows.map(r=>[r.cle,couleur(r.cle)]).filter(([cle,hex])=>hex!==reglage.depot[cle]));
     // De même pour le HUD : seuls les styles qui diffèrent de celui du jeu.
     const hud=Object.fromEntries(reglage.rows.map(r=>[r.cle,hudDe(r.cle)]).filter(([cle,h])=>h.style==="perso"||h.style!==reglage.hudDepot[cle]));
+    // Et pour le cuir : seuls les réglages qui diffèrent du réglage par défaut.
+    const cuirs=Object.fromEntries(reglage.rows.map(r=>[r.cle,cuirDe(r.cle)]).filter(([cle,c])=>c&&!memeCuir(c,reglage.cuirDepot[cle])));
     reglage.occupe=true;reglage.etat="Enregistrement…";reglage.erreur=false;peindre();
     try{
       const r=await fetch(COULEURS_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Depot":"1"},credentials:"same-origin",
-        body:JSON.stringify({version:reglage.version,couleurs,hud,note})});
+        body:JSON.stringify({version:reglage.version,couleurs,hud,cuirs,note})});
       const res=await r.json().catch(()=>({ok:false,erreur:"Réponse illisible ("+r.status+")."}));
       if(res.ok){
-        reglage.saved=couleurs;reglage.edits={};reglage.hudSaved=hud;reglage.hudEdits={};reglage.version=res.fiche.version;reglage.date=res.fiche.date;
+        reglage.saved=couleurs;reglage.edits={};reglage.hudSaved=hud;reglage.hudEdits={};reglage.cuirSaved=cuirs;reglage.cuirEdits={};
+        reglage.version=res.fiche.version;reglage.date=res.fiche.date;
         reglage.etat=`Version ${res.fiche.version} enregistrée : le jeu la prend au prochain chargement.`;
       }else{
         reglage.etat=res.conflit?"Les couleurs ont été enregistrées ailleurs entre-temps : recharge la page (tes changements seront perdus).":res.erreur||"Échec de l'enregistrement.";
@@ -243,17 +310,23 @@ const CharteLab=(()=>{
       if(t.matches?.("[data-couleur-choix]")) choisir(t.dataset.couleurChoix,t.value,"choix");
       else if(t.matches?.("[data-couleur-hex]")){ const v=t.value.trim();if(HEX.test(v)) choisir(t.dataset.couleurHex,v,"hex"); }
       else if(t.matches?.("[data-hud-couleur]")) hudCouleur(t.dataset.hudCouleur,t.dataset.hudChamp,t.value);
+      else if(t.matches?.("[data-cuir-champ]")) cuirChamp(t.dataset.cuir,t.dataset.cuirChamp,t.value);
     });
     document.addEventListener("change",event=>{
       const t=event.target;
       if(t.matches?.("[data-hud-style]")) hudStyle(t.dataset.hudStyle,t.value);
     });
     document.addEventListener("click",event=>{
-      const t=event.target.closest?.("[data-couleur-depot],[data-couleurs-annuler],[data-couleurs-enregistrer],[data-hud-ouvrir]");
+      const t=event.target.closest?.("[data-couleur-depot],[data-cuir-defaut],[data-couleurs-annuler],[data-couleurs-enregistrer],[data-hud-ouvrir]");
       if(!t||t.disabled) return;
       if(t.dataset.couleurDepot){ choisir(t.dataset.couleurDepot,reglage.depot[t.dataset.couleurDepot],"");peindre(); }
+      else if(t.dataset.cuirDefaut){
+        const cle=t.dataset.cuirDefaut;
+        if(memeCuir(reglage.cuirDepot[cle],cuirEnregistre(cle))) delete reglage.cuirEdits[cle]; else reglage.cuirEdits[cle]=reglage.cuirDepot[cle];
+        reglage.etat="";reglage.erreur=false;peindre();
+      }
       else if(t.dataset.hudOuvrir){ const cle=t.dataset.hudOuvrir;reglage.ouverts.has(cle)?reglage.ouverts.delete(cle):reglage.ouverts.add(cle);peindre(); }
-      else if(t.matches("[data-couleurs-annuler]")){ reglage.edits={};reglage.hudEdits={};reglage.etat="";reglage.erreur=false;peindre(); }
+      else if(t.matches("[data-couleurs-annuler]")){ reglage.edits={};reglage.hudEdits={};reglage.cuirEdits={};reglage.etat="";reglage.erreur=false;peindre(); }
       else enregistrer();
     });
   }
@@ -299,9 +372,9 @@ const CharteLab=(()=>{
       +section("couleurs","Couleurs",colors(palette))
       +section("cultures","Couleurs des cultures",couleursHtml()+frame("Cultures","Les 32 cultures : picto, texture et ornement du titre, trois tons, phrase d'origine",2100),
         "Une couleur par culture, réglable ici : elle prime sur celle du dépôt dans le jeu et la Design Lab dès l'enregistrement. "
-        +"Le carré de cuir la montre comme sur la fiche au survol. À droite, le style du HUD de la culture (sombre, doré ou "
-        +"personnalisé), avec son aperçu sur la vraie barre du haut (▸). Plus bas, les trois tons de la charte, tirés de la "
-        +"texture de sa barre.")
+        +"Elle teint le cuir de la culture : son cartouche du nom et ses panneaux de cuir. Le volet (▸) règle la taille du "
+        +"cuir et son voile, et montre le style du HUD de la culture (sombre, doré ou personnalisé) sur la vraie barre du "
+        +"haut. Plus bas, les trois tons de la charte, tirés de la texture de sa barre.")
       +section("typo","Styles de texte",typo(t.type))
       +section("ombres","Ombres",shadows(t.shadow.tokens),"Certaines s'emploient en ombre de texte ou en filtre (voir chaque usage) ; ici, toutes sous un carré.")
       +section("composants","Composants",COMPONENTS.map(c=>frame(c.key,c.title,c.height)).join(""));

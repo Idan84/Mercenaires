@@ -71,7 +71,7 @@
       "source": "Le jeu tire au hasard parmi plusieurs versions de ces images : la Design Lab propose « Ajouter une variante » en plus de « Remplacer » (Idan, 2026-11-16)."
     }
   ],
-  "row_count": 29,
+  "row_count": 30,
   "rows": [
     {
       "cle": "fond-camp",
@@ -666,6 +666,29 @@
       ],
       "motifs": [
         "assets/fiche/kits/**/*.webp"
+      ],
+      "variantes": false
+    },
+    {
+      "cle": "cuirs-culture",
+      "famille": "Cuirs neutres des cultures",
+      "nombre": 11,
+      "ou": "Cuir des cultures (culture-cuirs.js) : le cartouche du nom et les panneaux de cuir des neuf cultures à cuir neutre (Cités libres, Elfes des grandes cités, Elfes noirs, Elfes sylvains, Empire de la nuit blanche, Nains des montagnes, Nains du chaos, Nains esclaves, Royaumes du Soleil Levant) ; le cuir et le grain neutres des panneaux. Aperçus dans la Design Lab (Charte → Couleurs des cultures).",
+      "pourquoi": "Un relief gris moyen que la couleur de la culture teint en lumière douce : la teinte se règle dans la Design Lab, avec la taille du cuir et son voile.",
+      "fichiers": "assets/fiche/cuirs/<culture>.webp, assets/fiche/cuirs/cuir.webp, assets/fiche/cuirs/grain.webp",
+      "affichage": "Cartouche du nom : tuile de 512 px × la taille réglée (fiche au survol, 81 px de haut) ; panneaux : 130 % × 330 % du panneau × la taille réglée.",
+      "repere": null,
+      "depot": "Relief neutre en niveaux de gris, centré sur le gris moyen (128), sans couleur ; tuile sans raccord.",
+      "format_jeu": "WebP opaque : tuiles de 512 à 640 px, cuir 1619 × 164, grain 728 × 604.",
+      "alternates": "Non. Un cuir par culture ; les autres cultures gardent leur texture actuelle (kit ou barre du camp), teintée par-dessus.",
+      "source": "Chatty (branche chatty/cuirs-culture-fiches), d'après les neuf cadres validés.",
+      "exemples": [
+        "assets/fiche/cuirs/elfes-noirs.webp",
+        "assets/fiche/cuirs/empire-de-la-nuit-blanche.webp",
+        "assets/fiche/cuirs/cuir.webp"
+      ],
+      "motifs": [
+        "assets/fiche/cuirs/*.webp"
       ],
       "variantes": false
     },

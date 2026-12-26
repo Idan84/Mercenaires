@@ -42,6 +42,11 @@ const magicSchoolUi=(()=>{
     return "translate("+tx+"%,"+ty+"%) scale("+scale+")";
   }
   let lesson=null,shelf="",pupil="",selected="",page=0,passage=null;
+  // Le hall replié (Idan, 2026-12-26 : « un bouton rétractable : à l'ouverture, on a à un bandeau à gauche avec marqué sur
+  // le côté Ecole de Magie. Au clic, il s'ouvre et met le bandeau actuel ») : replié à l'arrivée dans l'École, on voit tout
+  // le hall et ses dix portes ; ouvert, il le reste pendant la visite (les salles, puis le retour au hall) ; sa languette
+  // « ‹ » ou Échap le replient.
+  let folded=true,unfolding=false;
   function cancelPassage(){
     if(!passage) return;
     const {animation,box}=passage;
@@ -49,7 +54,19 @@ const magicSchoolUi=(()=>{
     animation.cancel();
     box.classList.remove("magic-entering");
   }
-  function reset(){ cancelPassage();lesson=null;shelf=pupil=selected="";page=0; }
+  function reset(){ cancelPassage();lesson=null;shelf=pupil=selected="";page=0;folded=true; }
+  function band(){
+    return `<button type="button" class="magic-band" data-school-unfold aria-expanded="false" aria-label="Ouvrir le parchemin de l’École de magie">
+      <span class="titre-carte">École de magie</span></button>`;
+  }
+  function foldSheet(box){
+    presenceReset();
+    const done=()=>{ folded=true;renderBuildingPage();box?.querySelector?.(".magic-band")?.focus?.({preventScroll:true}); };
+    const aside=box?.querySelector?.(".magic-sheet"),calme=typeof window!=="undefined"&&window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if(!aside?.classList||calme){ done();return; }
+    aside.classList.add("is-folding");
+    setTimeout(done,200);
+  }
 
   function hall(c,rules,level){
     const room=selected==="books"&&shelf?shelf:selected;
@@ -195,6 +212,8 @@ const magicSchoolUi=(()=>{
     const inRoom=Boolean(selected==="books"&&shelf);
     const code=inRoom?shelf:selected.startsWith("magic_room_")?selected:school;
     const n=rules.buildingLevel(c,code),row=rules.campBuildingRow(code),home=!selected||Boolean(labels[selected]&&!inRoom);
+    // Replié : le parchemin est là, caché, et le bandeau prend sa hauteur exacte ; il se déplie depuis lui.
+    const fold=home&&folded&&!labels[selected];
     const main=code===school,title=home?"École de magie":main?"Salle généraliste":row.nom;
     const count=Object.keys(doors).filter(key=>rules.buildingLevel(c,codeOf(key))>0).length;
     // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite ;
@@ -203,7 +222,8 @@ const magicSchoolUi=(()=>{
     const presence=home?(level>0?presenceTraining(c,school,{button:"Salle généraliste",title:"Salle généraliste"}):null)
       :n?presenceTraining(c,code):null;
     const interior=n&&interiors.has(code);
-    return `<aside class="dorm-sheet parchemin magic-sheet${interior?" magic-room-sheet":""}">
+    return `<aside class="dorm-sheet parchemin magic-sheet${interior?" magic-room-sheet":""}${fold?" is-folded":home&&unfolding?" is-unfolding":""}">
+      ${fold?band():home?'<button type="button" class="magic-fold" data-school-fold aria-label="Replier le parchemin">‹</button>':""}
       <header>
         <p class="titre-carte" tabindex="-1">${esc(title)}</p>
         ${home?levelSubtitle(campLevelTitle(school,level),level,fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles")
@@ -368,7 +388,10 @@ const magicSchoolUi=(()=>{
   function back(){
     if(passage){ cancelPassage();return true; }
     if(lesson!==null){ show(selected);return true; }
-    if(!selected) return false;
+    if(!selected){
+      if(folded) return false;
+      foldSheet($("building-view"));return true;
+    }
     show(selected==="books"?shelf:"");return true;
   }
   function bind(box){
@@ -382,6 +405,19 @@ const magicSchoolUi=(()=>{
       const hit=event.target.closest("[data-school]"),step=event.target.closest("[data-school-step]");
       const train=event.target.closest("[data-captain-train]"),book=event.target.closest("[data-school-book]");
       const choice=event.target.closest("[data-teach-study]");
+      if(event.target.closest("[data-school-unfold]")){
+        event.stopPropagation();
+        folded=false;unfolding=true;
+        renderBuildingPage();
+        unfolding=false;
+        box.querySelector(".magic-sheet .titre-carte")?.focus({preventScroll:true});
+        return;
+      }
+      if(event.target.closest("[data-school-fold]")){
+        event.stopPropagation();
+        foldSheet(box);
+        return;
+      }
       if(choice){
         event.stopPropagation();
         pupil=choice.dataset.teachStudy;campPresence.page=0;

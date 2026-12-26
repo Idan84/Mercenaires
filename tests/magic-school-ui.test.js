@@ -59,8 +59,21 @@ assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîn
 run(`campPresence.open="${fire}";renderBuildingPage()`);
 assert.match(box.innerHTML,/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-captain-train="magic_room_fire">S’entraîner personnellement<\/button><\/div>/);
 run("presenceReset();renderBuildingPage()");
+// Le hall replié (Idan, 2026-12-26 : « un bouton rétractable ») : à l'arrivée, le bandeau « École de magie » et tout le
+// hall ; au clic, le parchemin se déplie, et le reste pendant la visite ; sa languette ou Échap le replient.
+click("");
+assert.match(box.innerHTML,/<aside class="dorm-sheet parchemin magic-sheet is-folded">\s*<button type="button" class="magic-band" data-school-unfold aria-expanded="false"[^>]*>\s*<span class="titre-carte">École de magie<\/span><\/button>/,
+  "replié : le parchemin caché, le bandeau à sa hauteur");
+assert.doesNotMatch(box.innerHTML,/magic-fold/);
+assert.equal(box.innerHTML.match(/class="magic-hit"/g).length,10);
+const unfold=()=>events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-unfold]"?{}:null}});
+unfold();
+assert.match(box.innerHTML,/class="dorm-sheet parchemin magic-sheet is-unfolding">\s*<button type="button" class="magic-fold" data-school-fold aria-label="Replier le parchemin">‹<\/button>/);
+click(fire);
+assert.doesNotMatch(box.innerHTML,/magic-fold|magic-band/,"une salle n'a ni bandeau ni languette");
 work[school]={level:6,endDay:4};
 click("");
+assert.match(box.innerHTML,/class="dorm-sheet parchemin magic-sheet">/,"toujours ouvert au retour, sans rejouer l'animation");
 assert.match(box.innerHTML,/prêt dans 3\sjours/);
 assert.match(box.innerHTML,/Feu-05-E05.*Vie-03-E05/s);
 levels[school]=6;
@@ -70,7 +83,14 @@ click(fire);
 assert.match(box.innerHTML,/prêt dans 2\sjours/);
 assert.equal(run("magicSchoolUi.back()"),true);
 assert.match(box.innerHTML,/Feu-05-E06.*Vie-03-E06/s);
+assert.equal(run("magicSchoolUi.back()"),true,"Échap replie d'abord le parchemin du hall");
+assert.match(box.innerHTML,/magic-band/);
 assert.equal(run("magicSchoolUi.back()"),false);
+unfold();
+assert.doesNotMatch(box.innerHTML,/magic-band/);
+events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-fold]"?{}:null}});
+assert.match(box.innerHTML,/magic-band/,"la languette aussi");
+unfold();
 // La Salle généraliste : un bouton du parchemin de l'École (Idan, 2026-12-26 : « c'est juste un bouton sur l'index de
 // l'école de magie »), qui ouvre les mercenaires présents.
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">École de magie<\/p>/);

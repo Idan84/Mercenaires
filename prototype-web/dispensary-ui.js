@@ -17,19 +17,10 @@ const dispensaryUi=(()=>{
   }
 
   function doctor(c,rules){
-    const m=currentMedic(),copy=medicCopy().panel||{};
-    if(!m){
-      const available=medicCandidates(c,rules).length>0;
-      return dormitoryRow({attr:'data-disp="appoint"',icon:"mercenaires",title:copy.appoint||"Nommer un médecin",
-        sub:available?"Poste vacant":"Aucun candidat disponible",disabled:!available,chevron:available,tip:copy.appoint_tip});
-    }
-    const detail=medicEffectDetail(c,m,rules,copy);
-    return `<div class="disp-doctor" title="${esc(detail)}">
-      <button type="button" class="disp-face" data-character-id="${esc(m.id)}" aria-label="Fiche de ${esc(m.name)}">${renderAvatar(m,{variant:"compact"})}</button>
-      <div><strong>${esc(m.name)}</strong><em>${esc(medicFill(copy.medic_title,m))}</em>
-        ${renderReputationStars(m)}
-        <button type="button" data-medic-recall>Retirer le poste</button>
-      </div></div>`;
+    // La carte du directeur (merc-card-ui.js) : on lui parle, on le renvoie sur le terrain depuis sa fiche.
+    const m=currentMedic(),copy=medicCopy().panel||{},title=postNoun("medic","Médecin");
+    if(!m) return renderDirectorCard({title,offer:'data-disp="appoint"',disabled:!medicCandidates(c,rules).length});
+    return renderDirectorCard({holder:m,title,detail:medicEffectDetail(c,m,rules,copy)});
   }
 
   function upgrade(c,rules,code="dispensary",title="Améliorer le dispensaire"){

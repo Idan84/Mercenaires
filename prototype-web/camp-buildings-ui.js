@@ -145,6 +145,28 @@ function campBuildingDetail(c,code,level){
   const places=rules.buildingPlaces?rules.buildingPlaces(c,code):0;
   return [trains,places?`${fmt(places)} place${places>1?"s":""}`:"",effect].filter(Boolean).join(" · ");
 }
+// Le titre d'un poste (Intendant, Médecin, Directeur de l'École…), celui du menu Discuter de la fiche.
+function postNoun(key,fallback){ return game.referenceData?.characterSheetCopy?.discussion?.postes?.[key]||fallback; }
+// La carte du directeur, la même pour chaque poste (Idan, 2026-12-26 : « On fait en dessous, un composant directeur ») :
+// nommé, son avatar à gauche, le titre du poste en police fine, son nom dessous en plus gros, l'icône de discussion à
+// droite ; un clic sur l'avatar ou le nom ouvre sa fiche complète. Vacant : un carré + à la place de l'avatar, le titre et
+// « Proposer le poste », qui ouvre le choix du titulaire (offer : son déclencheur). talk : ce qu'ouvre l'icône (par défaut,
+// le menu Discuter de sa fiche) ; avatar : un portrait à part (l'ancien intendant) ; detail : sa bulle.
+function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",disabled=false,detail=""}={}){
+  if(!holder){
+    const off=disabled?" disabled":"";
+    return `<div class="carte-directeur carte-directeur--vacant">
+      <button type="button" class="cd-avatar cd-plus" ${offer}${off} aria-label="Proposer le poste"><span aria-hidden="true">+</span></button>
+      <button type="button" class="cd-texte" ${offer}${off}><span class="cd-titre">${esc(title)}</span><span class="cd-nom">${disabled?"Aucun candidat disponible":"Proposer le poste"}</span></button>
+    </div>`;
+  }
+  const open=`data-character-id="${esc(holder.id)}"`;
+  return `<div class="carte-directeur"${detail?` data-bulle="${esc(detail)}"`:""}>
+      <button type="button" class="cd-avatar" ${open} aria-label="Fiche de ${esc(holder.name)}">${avatar||renderAvatar(holder,{variant:"compact",kind:"portrait"})}</button>
+      <button type="button" class="cd-texte" ${open}><span class="cd-titre">${esc(title)}</span><span class="cd-nom">${esc(holder.name)}</span></button>
+      <button type="button" class="cd-parler" ${talk||`data-character-talk="${esc(holder.id)}"`} aria-label="Discuter avec ${esc(holder.name)}"><img src="assets/creation/discussions-or.webp" alt=""></button>
+    </div>`;
+}
 // Le titre de chaque niveau d'un bâtiment (Idan, 2026-12-26 : « Pour chaque bâtiment qui a un niveau, il nous faut un titre
 // dans le même esprit et par niveau », comme « Paille humide » au Dortoir ; Chatty les rédige). En attendant, un repli.
 const CAMP_LEVEL_TITLE_FALLBACK="Titre de niveau non-rédigé";

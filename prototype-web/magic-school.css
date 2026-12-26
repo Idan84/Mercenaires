@@ -62,12 +62,6 @@
 .magic-sheet .magic-state {font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
 /* Le menu de l'École dans les cartes claires (Idan, 2026-12-25 : « Cartes claires » ; la carte : styles.css, .dorm-row). */
 .magic-sheet .magic-menu {display:grid;gap:10px}
-.magic-director {display:flex;align-items:center;text-align:left;gap:13px;padding:4px 0 8px}
-.magic-director .avatar-frame,.magic-director img {display:block;width:76px;height:76px;margin:0;object-fit:cover}
-.magic-director strong {display:block;font-size:23px;line-height:1.04;overflow-wrap:anywhere}
-.magic-director em {font-size:18px;color:var(--encre-2)}
-.magic-director [data-director-recall] {font:600 17px var(--police-texte);text-decoration:underline;text-underline-offset:3px}
-.magic-director button:hover {filter:brightness(1.2)}
 .magic-sheet .build-slaves {justify-self:center;gap:6px}
 .magic-sheet .merc-mini-portrait {width:60px}
 .magic-sheet .merc-mini {width:78px}

@@ -29,21 +29,13 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
   grid-template-rows:1.15fr 1.65fr 1fr 1fr;
 }
 .disp-home .dorm-rule {margin:14px auto;width:48%}
-.disp-doctor {
-  display:flex; align-items:center; gap:26px; padding:0 12px;
-}
-.disp-doctor>div {display:grid;min-width:0;gap:6px;justify-items:start}
-.disp-doctor strong {font-size:30px}
-.disp-doctor button,.disp-register button {
+.disp-register button {
   background:none; border:none; padding:0; color:inherit; font:inherit;
 }
-.disp-doctor [data-medic-recall] {font-size:22px;text-decoration:underline;text-underline-offset:4px}
-.disp-doctor [data-medic-recall]:hover {color:var(--bordeaux)}
 .dispensary .avatar-frame,.disp-register .avatar-frame {
   width:76px; height:76px; margin:0; border:2px solid #ac803e;
   border-radius:3px; box-shadow:0 0 0 2px #4e2913,0 4px 7px #32170655;
 }
-.disp-doctor .avatar-frame {width:126px;height:126px}
 .disp-home .disp-empty {
   background:none; border:0; border-top:1px solid #83592799; border-radius:0;
   margin:0; box-shadow:none; color:var(--encre);
@@ -58,6 +50,8 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
    (Idan, 2026-12-25 : « Quelques pixels de plus »). */
 .build-offer {display:grid;align-content:center;gap:11px}
 .disp-home .build-slaves {font-size:16px;justify-self:center}
+/* La carte du directeur juste sous le sous-titre de niveau, à l'écart de l'École (16 px) ; les blessés prennent le reste. */
+.disp-home:has(>.carte-directeur) {grid-template-rows:auto auto 1fr auto;row-gap:16px}
 
 .disp-register {
   width:min(1660px,100%); margin:auto; padding:24px 66px 10px;
@@ -80,7 +74,7 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
 .disp-entry:nth-child(4n+1) {border-left:0}
 .disp-entry:nth-child(n+17) {border-bottom:1px solid #885e3699}
 .disp-entry>span {display:grid;gap:2px;min-width:0}
-.disp-entry strong,.disp-entry em,.disp-doctor strong {
+.disp-entry strong,.disp-entry em {
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;
 }
 .disp-entry strong {font-size:25px}

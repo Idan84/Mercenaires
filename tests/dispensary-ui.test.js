@@ -90,6 +90,9 @@ assert.equal(ids().length,20);
 company.roster.forEach(m=>delete m.recovery);
 context.renderBuildingPage();
 assert.match(box.innerHTML,/Aucun blessé/);
+// Poste vacant : le carré + et « Proposer le poste » ouvrent le choix du médecin.
+assert.match(box.innerHTML,/<button type="button" class="cd-avatar cd-plus" data-disp="appoint" aria-label="Proposer le poste">/);
+assert.match(box.innerHTML,/<span class="cd-titre">Médecin<\/span><span class="cd-nom">Proposer le poste<\/span>/);
 click({disp:"appoint"});
 assert.match(box.innerHTML,/1 \/ 3/);
 click({disp:"close"});
@@ -101,7 +104,10 @@ context.medicFill=()=>"Médecin";
 company.gold=0;
 load(21);
 assert.match(box.innerHTML,/Mechtild/);
-assert.match(box.innerHTML,/data-medic-recall/);
+// La carte du directeur (Idan, 2026-12-26) : son nom et son avatar ouvrent sa fiche, l'icône sa discussion (on l'y renvoie).
+assert.match(box.innerHTML,/<div class="carte-directeur" data-bulle="Soins">[\s\S]*?<span class="cd-titre">Médecin<\/span><span class="cd-nom">Mechtild<\/span>/);
+assert.match(box.innerHTML,/class="cd-avatar" data-character-id="42"/);
+assert.match(box.innerHTML,/class="cd-parler" data-character-talk="42"/);
 assert.match(box.innerHTML,/data-camp-build="dispensary" disabled/);
 assert.match(box.innerHTML,/dorm-cost is-short/);
 assert.doesNotMatch(box.innerHTML,/pas assez d’or/);

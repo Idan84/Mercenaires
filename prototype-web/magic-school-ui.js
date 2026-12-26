@@ -90,11 +90,8 @@ const magicSchoolUi=(()=>{
     // Les cartes claires des menus de parchemin (Idan, 2026-12-25 : « Cartes claires »).
     const link=(key,title,sub,icon)=>`<button type="button" class="dorm-row" data-school="${key}" aria-pressed="${selected===key}">
       <span class="dorm-row-icon"><img class="dorm-icon" alt="" src="assets/${icon}.webp"></span><span class="dorm-row-text"><b>${title}</b><small>${esc(sub)}</small></span><span class="dorm-chevron" aria-hidden="true">›</span></button>`;
-    const post=director?`<div class="magic-director">
-      <button type="button" data-character-id="${esc(director.id)}" aria-label="Fiche de ${esc(director.name)}">${renderAvatar(director,{variant:"compact",kind:"portrait"})}</button>
-      <div><em>Directeur</em><strong>${esc(director.name)}</strong>
-      <button type="button" data-director-recall>Lui retirer le poste</button></div></div>`:
-      link("director","Nommer un directeur","Poste vacant","dormitory/icones/mercenaires");
+    // La carte du directeur (merc-card-ui.js), sous le sous-titre de niveau.
+    const post=renderDirectorCard({holder:director,title:postNoun("director","Directeur de l’École"),offer:'data-school="director"'});
     return `<nav class="magic-menu" aria-label="Gestion de l’école">
       ${post}
       ${vacant.length?link("build",vacant.some(code=>!rules.buildingWork(c,code))?"Construire une salle":"Chantiers en cours",

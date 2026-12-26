@@ -2398,6 +2398,28 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .sous-titre-niveau :is(.stn-niveau,.stn-detail){margin:0;font:600 19px/1.2 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre-2,#64492e)}
 .sous-titre-niveau .stn-niveau{white-space:nowrap}
 .sous-titre-niveau .stn-detail{grid-column:1/-1}
+/* La carte du directeur (Idan, 2026-12-26 : « On fait en dessous, un composant directeur ») : l'avatar à gauche, ou un carré
+   + de la même taille quand le poste est vacant ; le titre du poste en police fine, le nom dessous en plus gros (« Proposer
+   le poste » s'il est vacant) ; l'icône de discussion à droite. */
+.carte-directeur{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;column-gap:20px;align-self:stretch;
+  margin:0;text-align:start}
+.carte-directeur>button{all:unset;box-sizing:border-box;cursor:pointer}
+.carte-directeur>button:disabled{cursor:default;opacity:.55}
+.carte-directeur>button:focus-visible{outline:2px solid #a9814f;outline-offset:3px}
+.carte-directeur .cd-avatar{display:block;width:120px;height:120px}
+.carte-directeur .cd-avatar>:is(.avatar-frame,.old-steward-portrait,img){display:block;width:120px;height:120px;margin:0;box-sizing:border-box;
+  border:4px ridge #be944e;border-radius:10px;box-shadow:2px 4px 8px #46210c77;object-fit:cover}
+.carte-directeur .cd-plus{display:grid;place-items:center;border:3px dashed rgba(100,73,46,.6);border-radius:10px;background:rgba(255,255,255,.3)}
+.carte-directeur .cd-plus span{font:400 76px/1 var(--police-titre,"Cinzel",Georgia,serif);color:var(--encre-2,#64492e)}
+.carte-directeur .cd-texte{display:grid;gap:8px;min-width:0}
+.carte-directeur .cd-titre{font:400 15px/1 var(--police-titre,"Cinzel",Georgia,serif);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--encre-2,#64492e)}
+.carte-directeur .cd-nom{font:700 32px/1.05 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre,#2c1b10);overflow-wrap:anywhere}
+.carte-directeur--vacant .cd-nom{color:var(--bordeaux,#7a1f1c)}
+.carte-directeur>button:not(:disabled):hover .cd-nom{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.carte-directeur .cd-parler{display:block;width:48px;height:48px;transition:transform .12s}
+.carte-directeur .cd-parler img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,20,.4))}
+.carte-directeur .cd-parler:hover{transform:scale(1.08)}
 /* Le filet de la charte, un losange au milieu. */
 .dorm-rule{display:block;height:9px;margin:0 8%;background:linear-gradient(45deg,transparent 42%,var(--encre-2) 42% 58%,transparent 58%) center/7px 7px no-repeat,linear-gradient(-45deg,transparent 42%,var(--encre-2) 42% 58%,transparent 58%) center/7px 7px no-repeat;opacity:.85}
 .dorm-rule::before{content:"";display:block;height:2px;margin-top:3.5px;background:var(--encre-2);-webkit-mask:var(--fil-centre) center/100% 100%;mask:var(--fil-centre) center/100% 100%}

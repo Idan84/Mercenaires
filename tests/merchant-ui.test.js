@@ -31,7 +31,7 @@ const merchantHome = {trading:false, render(){}};
 const campPages = (page, count) => count < 2 ? "" : `<pages ${page + 1}/${count}>`;
 const ui = new Function("game","$","esc","fmt","gearTile","gearIcon","renderAvatar","itemPublicName","itemBaseName","tavernLog","saveGame","renderGame",
   "campaignRules","affinityRules","MercenairesMerchants","merchantHome","campPages","renderItemCard","pageWheel",
-  js + "\nreturn {renderMerchant,merchantView,merchantPage,turnMerchantPage,pickMerchantItem,logMerchantMorning,openMerchantTalk,merchantSteward,renderMerchantPortrait};")(
+  js + "\nreturn {renderMerchant,merchantView,merchantPage,turnMerchantPage,pickMerchantItem,logMerchantMorning,openMerchantTalk,merchantSteward,renderMerchantPortrait,villageTotals};")(
   game, node, esc, String, (slot, it) => `<tile ${it.id}>`, icon => `<icon ${icon}>`, m => `<avatar ${m.name}>`, it => it.name, () => "", () => {}, () => {}, () => {},
   () => campaignStub, () => null, {}, merchantHome, campPages, it => `<card ${it.id}>`, () => () => {});
 const detail = () => node("merchant-content").detail.innerHTML;
@@ -162,13 +162,24 @@ assert.equal(node("hud-merchant-btn").title, "Marchand : Serge Quivantou");
 ui.merchantView.tab = "goods";
 ui.renderMerchant();
 content = node("merchant-content").innerHTML;
-assert.match(content, /<img src="assets\/hud\/picto-bois\.webp" alt=""><h3>Bois<\/h3>\s*<span class="village-course"><b>1,20<\/b> PO l’unité<\/span><span class="village-change village-change--up">\+5,3 %<\/span>/);
-assert.match(content, /En réserve <b>250<\/b>/);
-assert.match(content, /data-village-buy="wood">Acheter · 120 PO<\/button>/);
-assert.match(content, /data-village-sell="wood">Vendre · 114 PO<\/button>/);
+// Le folio des réserves (Chatty, Idan84/Mercenaires#1092, maquette V1 validée par Idan) : les deux ressources côte à côte,
+// les boutons de l'intendance, le prix total sur le bouton.
+assert.match(content, /<div class="qm-columns village-goods">/);
+assert.match(content, /<img src="assets\/hud\/picto-bois\.webp" alt=""><div><h3>Bois<\/h3>\s*<p class="village-stock">250 en réserve<\/p><\/div>/);
+assert.match(content, /<p class="village-course">Cours du jour <b>1,20 PO l’unité<\/b>\s*<strong class="village-change village-change--up">\+5,3 %<\/strong><\/p>/);
+assert.match(content, /class="qm-button" data-village-buy="wood">Acheter · 120 PO<\/button>/);
+assert.match(content, /class="qm-button" data-village-sell="wood">Vendre · 114 PO<\/button>/);
 assert.match(content, /data-village-sell="stone" disabled title="Il faut 100 unités">/, "50 pierres : pas un lot");
 assert.match(content, /<blockquote class="village-opinion">« Ça sent la hausse, Capitaine\. Je le sens dans mon genou\. »<\/blockquote>/);
-assert.doesNotMatch(content.split('aria-label="Pierre"')[1], /village-change/, "sans variation le premier jour");
+assert.match(content.split('aria-label="Pierre"')[1], /<strong class="village-change">0 %<\/strong>/, "sans variation le premier jour : 0 %");
+// Les totaux suivent le nombre de lots : le prix du lot (arrondi par le moteur) × les lots ; rien si la saisie est invalide.
+const wood = {...serge.resources.wood, resource:"wood"};
+let t = ui.villageTotals(wood, 3, {gold:800, wood:250});
+assert.deepEqual([t.buy.label, t.buy.disabled, t.sell.label, t.sell.disabled, t.units], ["Acheter · 360 PO", false, "Vendre · 342 PO", true, 300]);
+t = ui.villageTotals(wood, 7, {gold:800, wood:900});
+assert.deepEqual([t.buy.disabled, t.sell.disabled], [true, false], "or insuffisant pour 7 lots, assez de bois");
+t = ui.villageTotals(wood, 1.5, {gold:800, wood:900});
+assert.deepEqual([t.valid, t.buy.label, t.buy.disabled, t.sell.disabled], [false, "Acheter", true, true]);
 // Un itinérant passe : il rejoint la colonne ; il a la main ; Bois et pierre reste chez Serge.
 visit = {merchant:{id:"thorval-poudredefeu", name:"Thorval Poudredefeu", culture:"Nains du chaos", portrait:null}, offers:[], buyback:() => ({price:1})};
 ui.merchantView.who = null;

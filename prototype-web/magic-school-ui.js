@@ -115,7 +115,8 @@ const magicSchoolUi=(()=>{
       :taught.length===1?"Professeur : "+memberName(c,taught[0].teacherId):taught.length?fmt(taught.length)+" professeurs"
       :list.length>1?"Personne ne connaît ces sorts":"Personne ne connaît ce sort";
     const key="teach:"+code;
-    return dormitoryRow({attr:`data-presence-open="${key}" aria-pressed="${campPresence.open===key}"`,icon:null,title:"Assigner un professeur",chevron:true,
+    // L'icône du professeur (Idan84/Mercenaires#1103), sans flèche.
+    return dormitoryRow({attr:`data-presence-open="${key}" aria-pressed="${campPresence.open===key}"`,icon:"professeur",title:"Assigner un professeur",chevron:true,
       disabled:!open.length&&!taught.length,sub});
   }
   // Le parchemin de droite, celui des mercenaires présents (camp-buildings-ui.js, presenceSheet ; Idan, 2026-12-26 : « je te

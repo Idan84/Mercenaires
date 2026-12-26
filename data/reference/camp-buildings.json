@@ -197,7 +197,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "l’école",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_school",
       "effets_niveau": [
         "{salles_baties} / {salles} salles"
       ]
@@ -224,7 +224,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -249,7 +249,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -274,7 +274,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -299,7 +299,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -324,7 +324,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -349,7 +349,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -374,7 +374,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -399,7 +399,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -424,7 +424,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -449,7 +449,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-magic_room",
       "effets_niveau": []
     },
     {
@@ -474,7 +474,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "le Ludus",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-ludus",
       "effets_niveau": []
     },
     {
@@ -624,7 +624,7 @@
       "lieu": null,
       "amelioration": null,
       "dans_la_phrase": "l’Académie",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-survival_academy",
       "effets_niveau": []
     },
     {
@@ -774,7 +774,7 @@
       "lieu": null,
       "amelioration": "Garde du corps mieux payée",
       "dans_la_phrase": "le Cercle",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-blade_circle",
       "effets_niveau": [
         "Garde du corps +{garde} %"
       ]
@@ -901,7 +901,7 @@
       "lieu": null,
       "amelioration": "Repère mieux les déserteurs",
       "dans_la_phrase": "la Tour de guet",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-watchtower",
       "effets_niveau": [
         "Repère {deserteurs} % des déserteurs (Discrétion moyenne)"
       ]
@@ -953,7 +953,7 @@
       "lieu": null,
       "amelioration": null,
       "dans_la_phrase": "le Labo",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-alchemy_lab",
       "effets_niveau": []
     },
     {
@@ -1028,7 +1028,7 @@
       "lieu": null,
       "amelioration": null,
       "dans_la_phrase": "la Cabane",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-lumber_camp",
       "effets_niveau": []
     },
     {
@@ -1078,7 +1078,7 @@
       "lieu": null,
       "amelioration": null,
       "dans_la_phrase": "la Guilde",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-miners_guild",
       "effets_niveau": []
     },
     {
@@ -1128,7 +1128,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "la Caverne",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-terror_cave",
       "effets_niveau": []
     },
     {
@@ -1178,7 +1178,7 @@
       "lieu": null,
       "amelioration": null,
       "dans_la_phrase": "le Palais",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-pleasure_palace",
       "effets_niveau": []
     },
     {
@@ -1228,7 +1228,7 @@
       "lieu": null,
       "amelioration": null,
       "dans_la_phrase": "le Cachot",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-dungeon",
       "effets_niveau": []
     },
     {
@@ -1253,7 +1253,7 @@
       "lieu": null,
       "amelioration": null,
       "dans_la_phrase": "la Grange",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_barn",
       "effets_niveau": []
     },
     {
@@ -1378,7 +1378,7 @@
       "lieu": "taverne",
       "amelioration": "Bien manger est une vraie expérience",
       "dans_la_phrase": "la cantine",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-canteen",
       "effets_niveau": []
     },
     {

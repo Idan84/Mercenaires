@@ -1,13 +1,21 @@
 {
   "schema_version": 1,
   "name": "camp-building-level-titles",
-  "description": "Le titre de chaque niveau des bâtiments du camp (Idan, 2026-12-26).",
+  "description": "Le titre de chaque niveau des bâtiments du camp et de leurs salles (Idan et Chatty, 2026-12-26 ; Idan84/Mercenaires#1094) : 495 titres, un par niveau des 51 lieux améliorables ; affiché dans le sous-titre de niveau des parchemins ; un niveau sans titre garde le texte d'attente.",
   "columns": [
-    "code",
-    "niveau",
-    "titre"
+    {
+      "key": "code",
+      "source": "Le lieu (camp-buildings.json, code)"
+    },
+    {
+      "key": "niveau",
+      "source": "Le niveau, de 1 au dernier"
+    },
+    {
+      "key": "titre",
+      "source": "Le titre du niveau, à gauche de « Niveau N » dans le sous-titre des parchemins (camp-buildings-ui.js, campLevelTitle)"
+    }
   ],
-  "row_count": 495,
   "rows": [
     {
       "code": "ludus",
@@ -2484,5 +2492,6 @@
       "niveau": 10,
       "titre": "La Table des dieux"
     }
-  ]
+  ],
+  "row_count": 495
 }

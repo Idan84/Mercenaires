@@ -331,9 +331,16 @@ function dormitoryLieutenants(c){
   return `<div class="dorm-lieutenants">${cards.join("")}</div>`;
 }
 // Le titre de chaque niveau d'un bâtiment (Idan, 2026-12-26 : « Pour chaque bâtiment qui a un niveau, il nous faut un titre
-// dans le même esprit et par niveau », comme « Paille humide » au Dortoir ; Chatty les rédige). En attendant, un repli.
+// dans le même esprit et par niveau », comme « Paille humide » au Dortoir ; Chatty les a rédigés). Le texte d'attente
+// pour un niveau sans titre.
 const CAMP_LEVEL_TITLE_FALLBACK="Titre de niveau non-rédigé";
-function campLevelTitle(code,level){ return CAMP_LEVEL_TITLE_FALLBACK; }
+// Le titre d'un niveau (camp-building-level-titles.json, Idan84/Mercenaires#1094) ; sans titre, le texte d'attente.
+let campLevelTitles=null;
+function campLevelTitle(code,level){
+  const rows=typeof game!=="undefined"?game.referenceData?.campBuildingLevelTitles?.rows:null;
+  if(rows&&(!campLevelTitles||campLevelTitles.rows!==rows)) campLevelTitles={rows,map:new Map(rows.map(r=>[r.code+":"+r.niveau,r.titre]))};
+  return campLevelTitles?.map.get(code+":"+level)||CAMP_LEVEL_TITLE_FALLBACK;
+}
 // Le sous-titre de niveau, le même sur tous les parchemins (Idan, 2026-12-26 : « On fait une sorte de composant sous titre
 // niveau ») : le titre du niveau à gauche, « Niveau N » sur la même ligne, alignés par le bas ; dessous, ce que dit le niveau.
 function levelSubtitle(name,level,detail=[]){

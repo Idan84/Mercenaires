@@ -50,7 +50,7 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 
 | Brique | Ce qu'elle affiche | Quand elle ne s'affiche pas | D'où viennent ses valeurs |
 |---|---|---|---|
-| `sous_titre_niveau` | Le sous-titre de niveau et ses lignes ; pas encore bâti, son état | Jamais (sous-titre par défaut) | Le niveau, `effets_niveau` et ses variables |
+| `sous_titre_niveau` | Le sous-titre de niveau et ses lignes ; pas encore bâti, son état | Jamais (sous-titre par défaut) | Le titre du niveau (`camp-building-level-titles.json`), le niveau, `effets_niveau` et ses variables |
 | `maitre` | La carte du maître ; vacant, « Proposer le poste » (le registre des candidats) | Le lieu n'a pas de poste (Tour de guet, Caverne) | Le poste du lieu (camp-posts.js), son titulaire |
 | `phrase` | La phrase du lieu, en italique | Le lieu n'en a pas | `camp-buildings.json`, `description` |
 | `construire_salle` | « Construire une salle » (« Chantier en cours » et la salle pendant un chantier) ; ouvre la fenêtre Construction des salles | Plus aucune salle à bâtir | Les salles du lieu, leur chantier ; la fenêtre : vignettes, prix, esclaves |

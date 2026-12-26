@@ -403,12 +403,13 @@ qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied ; pe
 attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son titre, son niveau, sa phrase, « À
 l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre, puis
 ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente, hachurée
-(les vignettes du Ludus, l'image des lignes d'amélioration). Ce que fait le niveau s'écrit sous le sous-titre, comme aux
-Bains : les déserteurs repérés par la Tour de guet, la paie des gardes du corps au Cercle. Sous « Améliorer », ce que le
-niveau suivant apporte (la brique « Améliorer », ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles
-(Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet,
-la Caverne de la terreur. Ceux qui ont une fonction en plus (apprentissages, corvées, Palais, Cachot, Grange) gardent
-leur ancienne page pour l'instant. Ces parchemins sont écrits par le template des parchemins (doc 23).
+(les vignettes des salles, l'image de l'amélioration d'une salle ; les bâtiments ont la leur, Idan84/Mercenaires#1103).
+Ce que fait le niveau s'écrit sous le sous-titre, comme aux Bains : les déserteurs repérés par la Tour de guet, la paie
+des gardes du corps au Cercle. Sous « Améliorer », ce que le niveau suivant apporte (la brique « Améliorer »,
+ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux
+autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une fonction en
+plus (apprentissages, corvées, Palais, Cachot, Grange) gardent leur ancienne page pour l'instant. Ces parchemins sont
+écrits par le template des parchemins (doc 23).
 
 **La brique « Améliorer »** (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles. On va
 mettre ça sur toutes les pages du jeu »), la même sur tous les parchemins (Dispensaire, Bains et Sauna, École et ses

@@ -98,4 +98,10 @@ levels.ludus=2;
 html=P.render({classe:"dorm-sheet parchemin x",avant:["essai_avant"],sous_titre:"essai_sous",briques:[{menu:["essai_avant"],classe:"magic-menu",nom:"Gestion"}]},
   {c:{},code:"ludus",classes:"is-folded"});
 assert.match(html,/^<aside class="dorm-sheet parchemin x is-folded">\s*<i>avant<\/i>\s*<header><p class="titre-carte" tabindex="-1">Ludus<\/p><b>sous<\/b><\/header>\s*<nav class="magic-menu" aria-label="Gestion"><i>avant<\/i><\/nav>/);
+// Les images de la brique « Améliorer » (camp-buildings.json, image_amelioration ; Idan84/Mercenaires#1103) existent.
+for(const r of buildings) if(r.image_amelioration)
+  assert.ok(fs.existsSync(path.join(ROOT,"prototype-web/assets/dormitory/icones",r.image_amelioration+".webp")),r.code+" : "+r.image_amelioration);
+assert.equal(buildings.filter(r=>r.requiert==="magic_school").every(r=>r.image_amelioration==="upgrade-magic_room"),true,"le cristal commun des salles de l'École");
+// « Assigner un professeur » : son icône, sans flèche.
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web/magic-school-ui.js"),"utf8"),/icon:"professeur",title:"Assigner un professeur"/);
 console.log("Template des parchemins : pages, briques, conditions, menus, panneaux et fenêtres OK");

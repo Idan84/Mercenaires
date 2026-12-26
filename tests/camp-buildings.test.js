@@ -383,7 +383,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   const officers=[{id:7,name:"Argosh"}];
   const stub={quarters:3,block:i=>i>=1?{reason:"Il faut 20 mercenaires dans la compagnie pour un lieutenant de plus."}:null};
   const card=new Function("game","fmt","esc","campaignRules","lieutenantRules","renderAvatar",
-    js+"\nreturn {dormitoryLieutenants};")(
+    js+"\nreturn {dormitoryLieutenants,renderDirectorCard};")(
     {referenceData:{}},fmt,esc,()=>({lieutenantQuarters:()=>stub.quarters}),
     ()=>({lieutenantsOf:()=>officers,blocker:(c,extra=0)=>stub.block(extra),candidates:()=>[{id:9}]}),m=>`<avatar ${m.id}>`);
   const html=card.dormitoryLieutenants({});
@@ -393,6 +393,11 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   assert.match(html,/<button type="button" class="cd-avatar cd-plus" data-lieutenants-open="pick" aria-label="Proposer le poste">/,"le quartier libre ouvre le choix");
   assert.match(html,/data-bulle="Il faut 20 mercenaires[^"]*"[\s\S]*?data-lieutenants-open="pick" disabled/,"grisé quand on ne peut pas nommer");
   assert.equal((html.match(/Quartier à construire/g)||[]).length,3);
+  // Un marchand (Idan, 2026-12-26) : pas de fiche à ouvrir (open:""), la discussion grisée.
+  const shop=card.renderDirectorCard({holder:{id:"village",name:"Serge Quivantou"},title:"Marchand du village",avatar:"<img>",open:"",talk:"disabled"});
+  assert.match(shop,/<span class="cd-avatar"><img><\/span><span class="cd-texte"><span class="cd-titre">Marchand du village<\/span><span class="cd-nom">Serge Quivantou<\/span><\/span>/);
+  assert.doesNotMatch(shop,/data-character-id/);
+  assert.match(shop,/<button type="button" class="cd-parler" disabled aria-label="Discuter avec Serge Quivantou">/);
 }
 
 console.log("Dortoir : agrandir, qualité (Renommée, affinité), un chantier à la fois, sauvegarde, Ma Compagnie, écran Dortoir et ses fonds, lieutenants — OK");

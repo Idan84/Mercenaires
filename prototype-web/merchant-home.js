@@ -47,6 +47,18 @@ const merchantHome = (() => {
       ${shadows}<image href="${root}${file}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
   }
 
+  // La carte du marchand (Idan, 2026-12-26 : « idem que Cruxor avec la bulle de conversation grisée […] Les titres, c'est
+  // Marchand du Village ou Marchand "Culture". On doit avoir l'avatar de Serge. Pour les autres […] on laisse un
+  // placeholder ») : son portrait, ses initiales en attendant (doc 18) ; pas de fiche à ouvrir, la discussion grisée.
+  function merchantCard(m, local) {
+    const initials = String(m.name || "").split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
+    const avatar = m.portrait ? `<img src="${esc(m.portrait)}" alt="">` : `<span class="cd-initiales">${esc(initials)}</span>`;
+    const title = local ? "Marchand du village" : "Marchand " + (m.culture || m.people || "de passage");
+    return renderDirectorCard({holder: {id: m.id, name: m.name}, title, avatar, open: "", talk: "disabled"});
+  }
+  // L'itinérant, dans la liste des autres marchands : le picto de sa culture (Idan, 2026-12-26).
+  const culturePicto = m => (typeof renderPicto === "function" && renderPicto("culture", m.culture, {size: "lg", tip: false})) || renderMerchantPortrait(m);
+
   function render(visit, who, village, itinerant) {
     const sheet = $("merchant-home");
     if (!sheet || document.body.dataset.campScene !== "merchant") return;
@@ -71,10 +83,9 @@ const merchantHome = (() => {
     const count = (n, noun, suffix) => n+" "+noun+(n>1?"s":"")+" "+suffix;
     const other = local ? itinerant?.merchant : village?.merchant;
     const switcher = other ? `<section class="merchant-others"><h3>${local?"De passage aujourd’hui":"Autres marchands"}</h3>
-      ${row('data-merchant-who="'+(local?"itinerant":"village")+'"',local?renderMerchantPortrait(other):balance,
+      ${row('data-merchant-who="'+(local?"itinerant":"village")+'"',local?culturePicto(other):balance,
         other.name,local?(other.culture||other.people||"De passage"):"Marchand du village")}</section>` : "";
-    sheet.innerHTML = `<header><p class="titre-carte">Marchand</p>${trading&&visit.steward?merchantSteward(visit.steward):balance}<h2>${esc(seller.name)}</h2>
-      <em>${esc(local?"Marchand du village":seller.culture||seller.people||"De passage")}</em></header>
+    sheet.innerHTML = `<p class="titre-carte">Marchand</p>${merchantCard(seller,local)}
       <div class="dorm-rows">${row('data-shop-open="buy"',icon("intendance/weapon")+icon("intendance/shield"),"Acheter","")}
       ${row('data-shop-open="sell"',icon("hud/picto-or"),"Vendre",count(game.campaign.company.stock?.length||0,"objet","en réserve"))}
       ${local?row('data-shop-open="goods"',icon("hud/picto-bois")+icon("hud/picto-pierre"),"Bois et pierre","Cours du jour"):""}

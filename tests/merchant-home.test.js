@@ -24,12 +24,13 @@ const renderMerchantPortrait = m => `<portrait ${m.name}>`;
 let lastArgs = null;
 let pageResets = 0;
 const home = new Function("document", "$", "esc", "game", "campaignRules", "merchantView", "renderMerchant", "renderMerchantPortrait", "Math",
-  "merchantSteward", "resetMerchantPage", src + "\nreturn merchantHome;")(document, $, esc, game, campaignRules, merchantView,
-  () => { renders++; if (lastArgs) home.render(...lastArgs); }, renderMerchantPortrait, Object.assign(Object.create(Math), {random: () => 0.5}),
-  s => `<steward ${s.name}>`, () => { pageResets++; });
+  "merchantSteward", "resetMerchantPage", "renderDirectorCard", "renderPicto", src + "\nreturn merchantHome;")(document, $, esc, game, campaignRules,
+  merchantView, () => { renders++; if (lastArgs) home.render(...lastArgs); }, renderMerchantPortrait,
+  Object.assign(Object.create(Math), {random: () => 0.5}), s => `<steward ${s.name}>`, () => { pageResets++; },
+  o => `<carte ${o.title}|${o.holder.name}|open=${o.open}|${o.talk}>${o.avatar}</carte>`, (kind, name) => `<picto ${kind} ${name}>`);
 const draw = (...args) => { lastArgs = args; home.render(...args); };
 
-const serge = {merchant: {name: "Serge Quivantou"}, offers: [{}, {}, {}], special: null};
+const serge = {merchant: {id: "village", name: "Serge Quivantou", portrait: "assets/marchands/serge-quivantou.webp"}, offers: [{}, {}, {}], special: null};
 const thorval = {merchant: {name: "Thorval Poudredefeu", culture: "Nains du chaos"}, offers: [{}], special: {id: 1}};
 
 // Entrée : une pose tirée (la B, au hasard 0,5), un rendu.
@@ -40,7 +41,9 @@ draw(serge, "village", serge, null);
 assert.match($("merchant-art").innerHTML, /href="assets\/marchands\/serge\/Echoppe-01\.webp"/);
 assert.match($("merchant-art").innerHTML, /href="assets\/marchands\/serge\/01-05-B\.webp" x="966\.14" y="371\.72"/);
 const sheet = $("merchant-home").innerHTML;
-assert.match(sheet, /<h2>Serge Quivantou<\/h2>\s*<em>Marchand du village<\/em>/);
+// La carte du marchand (Idan, 2026-12-26) : comme Cruxor, la bulle grisée, sans la balance ; son portrait.
+assert.match(sheet, /<p class="titre-carte">Marchand<\/p><carte Marchand du village\|Serge Quivantou\|open=\|disabled><img src="assets\/marchands\/serge-quivantou\.webp" alt=""><\/carte>/);
+assert.doesNotMatch(sheet.split("<div class=\"dorm-rows\">")[0], /pictos-bas\/marchand/, "plus de balance en tête");
 // Plus de compteur en vitrine (Chatty, Idan84/Mercenaires#1089, V6 validée par Idan).
 assert.match(sheet, /data-shop-open="buy"[\s\S]*<b>Acheter<\/b><\/span>/);
 assert.match(sheet, /<p class="titre-carte">Marchand<\/p>/, "le titre de la carte, comme les autres parchemins");
@@ -62,13 +65,16 @@ level = 3;
 draw(thorval, "itinerant", serge, thorval);
 assert.match($("merchant-art").innerHTML, /href="assets\/marchands\/serge\/wagon\.webp"/);
 const passage = $("merchant-home").innerHTML;
-assert.match(passage, /<h2>Thorval Poudredefeu<\/h2>\s*<em>Nains du chaos<\/em>/);
+// Marchand + sa culture ; ses initiales en attendant son portrait (doc 18).
+assert.match(passage, /<carte Marchand Nains du chaos\|Thorval Poudredefeu\|open=\|disabled><span class="cd-initiales">TP<\/span><\/carte>/);
 assert.doesNotMatch(passage, /data-shop-open="goods"/, "bois et pierre : chez Serge seulement");
 assert.match(passage, /data-merchant-talk[\s\S]*<b>Parler<\/b>/);
 assert.match(passage, /<h3>Autres marchands<\/h3>[\s\S]*data-merchant-who="village"[\s\S]*<b>Serge Quivantou<\/b><small>Marchand du village<\/small>/);
 // Chez Serge, le marchand de passage du jour en bas.
 draw(serge, "village", serge, thorval);
-assert.match($("merchant-home").innerHTML, /<h3>De passage aujourd’hui<\/h3>[\s\S]*data-merchant-who="itinerant"[\s\S]*<portrait Thorval Poudredefeu>/);
+// Chez Serge, le marchand de passage du jour en bas, avec le picto de sa culture (Serge garde la balance chez lui).
+assert.match($("merchant-home").innerHTML, /<h3>De passage aujourd’hui<\/h3>[\s\S]*data-merchant-who="itinerant"[\s\S]*<picto culture Nains du chaos>/);
+assert.match(passage, /data-merchant-who="village"><span class="dorm-row-icon"><img alt="" src="assets\/hud\/pictos-bas\/marchand\.webp">/);
 
 // Ouvrir une transaction : le panneau des échanges à droite, le menu reste ouvert à gauche (V6) ; Échap (back) referme
 // les échanges, puis ne fait rien.

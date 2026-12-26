@@ -154,7 +154,8 @@ function postNoun(key,fallback){ return game.referenceData?.characterSheetCopy?.
 // « Proposer le poste », qui ouvre le choix du titulaire (offer : son déclencheur). talk : ce qu'ouvre l'icône (par défaut,
 // le menu Discuter de sa fiche) ; avatar : un portrait à part (l'ancien intendant) ; detail : sa bulle. small : la petite
 // carte des lieutenants (portrait et nom en petit, sans icône de discussion) ; label : ce qu'on lit à la place du nom.
-function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",disabled=false,detail="",small=false,label=""}={}){
+// open : ce qu'ouvrent l'avatar et le nom (sa fiche par défaut) ; "" pour rien (un marchand n'a pas de fiche).
+function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",disabled=false,detail="",small=false,label="",open=null}={}){
   const kind=`carte-directeur${small?" carte-directeur--petite":""}`,bulle=detail?` data-bulle="${esc(detail)}"`:"";
   if(!holder){
     const off=disabled?" disabled":"";
@@ -163,10 +164,13 @@ function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",dis
       <button type="button" class="cd-texte" ${offer}${off}><span class="cd-titre">${esc(title)}</span><span class="cd-nom">${esc(label||(disabled?"Aucun candidat disponible":"Proposer le poste"))}</span></button>
     </div>`;
   }
-  const open=`data-character-id="${esc(holder.id)}"`;
+  const face=avatar||renderAvatar(holder,{variant:"compact",kind:"portrait"}),text=`<span class="cd-titre">${esc(title)}</span><span class="cd-nom">${esc(holder.name)}</span>`;
+  const opens=open??`data-character-id="${esc(holder.id)}"`;
+  const parts=opens===""?`<span class="cd-avatar">${face}</span><span class="cd-texte">${text}</span>`
+    :`<button type="button" class="cd-avatar" ${opens} aria-label="Fiche de ${esc(holder.name)}">${face}</button>
+      <button type="button" class="cd-texte" ${opens}>${text}</button>`;
   return `<div class="${kind}"${bulle}>
-      <button type="button" class="cd-avatar" ${open} aria-label="Fiche de ${esc(holder.name)}">${avatar||renderAvatar(holder,{variant:"compact",kind:"portrait"})}</button>
-      <button type="button" class="cd-texte" ${open}><span class="cd-titre">${esc(title)}</span><span class="cd-nom">${esc(holder.name)}</span></button>
+      ${parts}
       ${small?"":`<button type="button" class="cd-parler" ${talk||`data-character-talk="${esc(holder.id)}"`} aria-label="Discuter avec ${esc(holder.name)}"><img src="assets/creation/discussions-or.webp" alt=""></button>`}
     </div>`;
 }

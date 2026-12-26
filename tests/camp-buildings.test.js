@@ -258,12 +258,13 @@ assert.equal($("dormitory-build").hidden,false);
   assert.match(styles,/\.parchemin\{box-sizing:border-box;width:var\(--parchemin-w\);padding:var\(--parchemin-pad\) var\(--parchemin-pad\) var\(--parchemin-pad-bas\)\}/);
   assert.match(styles,/\.parchemin \.dorm-rows\{gap:var\(--parchemin-ecart\)\}/);
   for(const [f,markup] of [["camp-buildings-ui.js",'<div class="dorm-sheet parchemin">'],["index.html",'<nav id="merchant-home" class="dorm-sheet parchemin"'],
-    ["parchemin-ui.js",'<aside class="dorm-sheet parchemin ${esc(page.classe||"")}">'],
-    ["magic-school-ui.js",'"dorm-sheet parchemin magic-sheet'],["canteen-ui.js",'"canteen-menu parchemin']])
+    ["parchemin-ui.js",'<aside class="dorm-sheet parchemin ${esc(classes)}">'],
+["canteen-ui.js",'"canteen-menu parchemin']])
     assert.ok(web(f).includes(markup),f+" : la classe commune");
   // Le Dispensaire, les Bains et le Sauna : le template des parchemins écrit la classe commune, leur page la leur.
   const pagesParchemins=require("../data/reference/parchemins.json").rows;
-  for(const [cle,classe] of [["dispensaire","disp-home"],["bains","disp-home bath-home"],["sauna","disp-home bath-room"]])
+  for(const [cle,classe] of [["dispensaire","disp-home"],["bains","disp-home bath-home"],["sauna","disp-home bath-room"],
+    ["ecole","magic-sheet"],["salle_ecole","magic-sheet"]])
     assert.equal(pagesParchemins.find(p=>p.cle===cle).classe,classe,cle+" : sa classe");
   assert.ok(web("index.html").includes('<div class="dormitory-panel qm-menu">\n          <div class="dorm-sheet parchemin">'),"l'Intendance");
   // Les mercenaires présents : sa feuille, Échap qui le referme d'abord, la jauge du Dortoir partagée.

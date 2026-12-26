@@ -93,7 +93,7 @@
     },
     {
       "key": "effets_niveau",
-      "source": "Ce que fait le niveau atteint, les lignes sous le sous-titre de niveau du parchemin, avec leurs variables (docs/design/23-parchemins.md) : {fatigue} jours de fatigue en moins, {mana} % de mana par jour, {garde} % de paie de garde du corps, {deserteurs} % de déserteurs repérés ; une ligne dont la variable vaut 0 ne s'affiche pas ; [] = rien sous le sous-titre"
+      "source": "Les lignes sous le sous-titre de niveau du parchemin (ce que fait le niveau atteint, l'état du lieu), avec leurs variables (docs/design/23-parchemins.md) : {fatigue} jours de fatigue en moins, {mana} % de mana par jour, {garde} % de paie de garde du corps, {deserteurs} % de déserteurs repérés, {salles_baties} et {salles} les salles du lieu ; une ligne dont une variable n'a pas de valeur (une fatigue de 0) ne s'affiche pas ; [] = rien sous le sous-titre"
     }
   ],
   "rows": [
@@ -198,7 +198,9 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "l’école",
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [
+        "{salles_baties} / {salles} salles"
+      ]
     },
     {
       "code": "magic_room_fire",

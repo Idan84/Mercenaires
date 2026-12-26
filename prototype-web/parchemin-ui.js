@@ -11,7 +11,7 @@
 // - Une brique peut ouvrir à côté du parchemin un panneau (les mercenaires présents, à droite) ou une fenêtre
 //   (Construction des salles) : les panneaux suivent le parchemin, les fenêtres passent par-dessus.
 // Les briques et leurs conditions : docs/design/23-parchemins.md. Un écran donne le contexte (ctx) : la campagne (c), le
-// lieu (code), et ses états à lui (plans : la fenêtre Construction des salles ouverte).
+// lieu (code), et ses états à lui (plans : la fenêtre Construction des salles ouverte ; à l'École, le hall replié).
 const parcheminUi=(()=>{
   const BRIQUES={};
   const rules=()=>campaignRules();
@@ -31,22 +31,25 @@ const parcheminUi=(()=>{
     fatigue:e=>e.fatigueRelief?campDays(e.fatigueRelief):"",
     mana:e=>e.manaBonus?fmt(e.manaBonus):"",
     garde:e=>e.bodyguardPay?fmt(Math.round(e.bodyguardPay*100)):"",
-    deserteurs:e=>e.watchtowerSpot?fmt(Math.round(e.watchtowerSpot)):""
+    deserteurs:e=>e.watchtowerSpot?fmt(Math.round(e.watchtowerSpot)):"",
+    // Les salles du lieu, bâties et en tout (« 3 / 10 salles » à l'École) : 0 salle bâtie s'affiche.
+    salles_baties:(e,{c,code})=>fmt(rooms(code).filter(key=>rules().buildingLevel(c,key)>0).length),
+    salles:(e,{code})=>fmt(rooms(code).length)
   };
-  function effects(c,row){
-    const e=rules().campBuildingEffects(c)||{};
-    return (row.effets_niveau||[]).map(line=>{
+  function effects(ctx){
+    const e=rules().campBuildingEffects(ctx.c)||{};
+    return (ctx.row.effets_niveau||[]).map(line=>{
       let empty=false;
-      const text=line.replace(/\{(\w+)\}/g,(_,name)=>{ const v=VARIABLES[name]?.(e)||""; if(!v) empty=true; return v; });
+      const text=line.replace(/\{(\w+)\}/g,(_,name)=>{ const v=VARIABLES[name]?.(e,ctx)||""; if(!v) empty=true; return v; });
       return empty?"":text;
     }).filter(Boolean);
   }
-  function header(ctx,page){
-    const {c,code,row,level}=ctx,r=rules();
-    const state=r.buildingWork(c,code)?"En chantier":"À construire";
-    return `<header><p class="titre-carte" tabindex="-1">${esc(page.titre||row.nom)}</p>${level?levelSubtitle(campLevelTitle(code,level),level,effects(c,row))
-      :`<div class="batiment-etat">${esc(state)}</div>`}</header>`;
-  }
+  // Le sous-titre de l'en-tête, par défaut : le sous-titre de niveau et ses lignes ; pas encore bâti, son état.
+  brique("sous_titre_niveau",ctx=>{
+    const {c,code,level}=ctx;
+    return level?levelSubtitle(campLevelTitle(code,level),level,effects(ctx))
+      :`<div class="batiment-etat">${esc(rules().buildingWork(c,code)?"En chantier":"À construire")}</div>`;
+  });
 
   // Le maître du bâtiment (camp-posts.js) : sa carte, celle du directeur de l'École ; vacant, « Proposer le poste »
   // ouvre le registre des candidats (camp-buildings-ui.js, openPostPicker). Sans poste (la Tour de guet) : rien.
@@ -77,9 +80,12 @@ const parcheminUi=(()=>{
   // La brique « Améliorer » (camp-buildings-ui.js, campUpgradeRow) : tout vient des données et des règles.
   brique("ameliorer",({c,code})=>campUpgradeRow(c,code));
 
-  // Le parchemin d'une page pour un lieu : l'en-tête, les briques, puis les panneaux et les fenêtres.
+  // Le parchemin d'une page pour un lieu : les briques d'avant l'en-tête (le bandeau replié de l'École), l'en-tête (le
+  // titre, puis le sous-titre de la page, sous_titre_niveau par défaut), les briques, puis les panneaux et les fenêtres.
+  // Un menu : une liste, ou {menu, classe, nom} pour sa classe et son nom (aria-label). ctx.classes : les classes d'état
+  // que l'écran ajoute (replié, en train de se déplier).
   function render(page,ctx){
-    const r=rules(),row=r.campBuildingRow(ctx.code),full={...ctx,row,level:r.buildingLevel(ctx.c,ctx.code)};
+    const r=rules(),row=r.campBuildingRow(ctx.code),full={...ctx,row,page,level:r.buildingLevel(ctx.c,ctx.code)};
     const panneaux=[],fenetres=[];
     const one=name=>{
       const out=BRIQUES[name]?.(full);
@@ -89,13 +95,17 @@ const parcheminUi=(()=>{
       if(out.fenetre) fenetres.push(out.fenetre);
       return out.html||"";
     };
-    const menu=names=>{
-      const items=names.map(one).join("");
-      return items?`<nav class="batiment-menu" aria-label="${esc(row.nom)}">${items}</nav>`:"";
+    const menu=entry=>{
+      const items=(Array.isArray(entry)?entry:entry.menu||[]).map(one).join("");
+      return items?`<nav class="${esc(entry.classe||"batiment-menu")}" aria-label="${esc(entry.nom||row.nom)}">${items}</nav>`:"";
     };
-    const body=(page.briques||[]).map(b=>Array.isArray(b)?menu(b):one(b)).filter(Boolean).join("\n      ");
-    return `<aside class="dorm-sheet parchemin ${esc(page.classe||"")}">
-      ${header(full,page)}
+    const part=b=>typeof b==="string"?one(b):menu(b);
+    const avant=(page.avant||[]).map(part).filter(Boolean).join("");
+    const head=`<header><p class="titre-carte" tabindex="-1">${esc(page.titre||row.nom)}</p>${one(page.sous_titre||"sous_titre_niveau")}</header>`;
+    const body=(page.briques||[]).map(part).filter(Boolean).join("\n      ");
+    const classes=[page.classe,ctx.classes].filter(Boolean).join(" ");
+    return `<aside class="dorm-sheet parchemin ${esc(classes)}">${avant?"\n      "+avant:""}
+      ${head}
       ${body}
     </aside>${panneaux.join("")}${fenetres.join("")}`;
   }

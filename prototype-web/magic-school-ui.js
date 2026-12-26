@@ -100,31 +100,6 @@ const magicSchoolUi=(()=>{
   function vacancies(c,rules){
     return Object.keys(doors).map(codeOf).filter(code=>!rules.buildingLevel(c,code));
   }
-  function menu(c,rules,generalist){
-    const director=directorOfSchool();
-    const manualCount=manuals(c).length;
-    const vacant=vacancies(c,rules);
-    // Les cartes claires des menus de parchemin (Idan, 2026-12-25 : « Cartes claires »).
-    const link=(key,title,sub,icon)=>`<button type="button" class="dorm-row" data-school="${key}" aria-pressed="${selected===key}">
-      <span class="dorm-row-icon"><img class="dorm-icon" alt="" src="assets/${icon}.webp"></span><span class="dorm-row-text"><b>${title}</b><small>${esc(sub)}</small></span><span class="dorm-chevron" aria-hidden="true">›</span></button>`;
-    // La carte du directeur (merc-card-ui.js), sous le sous-titre de niveau.
-    const post=renderDirectorCard({holder:director,title:postNoun("director","Directeur de l’École"),offer:'data-school="director"'});
-    return `<nav class="magic-menu" aria-label="Gestion de l’école">
-      ${post}
-      ${vacant.length?link("build",campPlansLabel(c,school).title,campPlansLabel(c,school).sub,"dormitory/icones/quartier"):""}
-      ${link("books","Bibliothèque",manualCount?fmt(manualCount)+(manualCount===1?" manuel de sorts":" manuels de sorts"):"Aucun manuel","hud/pictos-bas/journal")}
-      ${generalist?generalist.button:""}
-    </nav>`;
-  }
-  // Les raccourcis d'une salle d'école (Idan, 2026-12-26 : « On fait les raccourcis » ; « Mets simplement celui d'apprendre
-  // un sort avant ») : « Apprendre un sort », la Bibliothèque réduite aux manuels de son école, grisé sans manuel ;
-  // « Assigner un professeur » (« Le bouton apprentissage n'est pas clair »), grisé quand personne ne peut enseigner.
-  function shortcuts(c,rules,code,row){
-    if(!row.ecole) return "";
-    const books=manuals(c).filter(book=>manualRules().spellOf(book)?.ecole===row.ecole).length;
-    return dormitoryRow({attr:'data-school="books"',icon:"hud/pictos-bas/journal",title:"Apprendre un sort",chevron:true,disabled:!books,
-      sub:books?fmt(books)+(books>1?" manuels":" manuel"):"Aucun manuel"})+teachButton(c,code);
-  }
   // Professeur (doc 12) : seulement pour apprendre un sort, pas pour le perfectionner. Les élèves de la salle, et pour
   // chacun ceux qui connaissent son sort (l'élève excepté).
   function learners(c,code){
@@ -194,34 +169,54 @@ const magicSchoolUi=(()=>{
     const action=campBuildingAction(c,code,n,"cap-btn",interiors.has(code)).replace(/(\d) (jours?\b)/g,"$1\u00a0$2").replace(/ · /g,"\u00a0· ");
     return `<div class="magic-offer">${next&&!rules.buildingWork(c,code)?slavesToggle():""}${action}</div>`;
   }
-  function sheet(c,rules,level){
+  // Le parchemin du hall et des salles : le template (parchemin-ui.js, pages « ecole » et « salle_ecole » de
+  // parchemins.json). L'écran donne la salle montrée, le hall (home) et son repli (fold) ; les classes d'état : la salle
+  // qui a son décor (magic-room-sheet), le hall replié ou en train de se déplier.
+  function sheet(c,rules){
     const inRoom=Boolean(selected==="books"&&shelf);
     const code=inRoom?shelf:selected.startsWith("magic_room_")?selected:school;
-    const n=rules.buildingLevel(c,code),row=rules.campBuildingRow(code),home=!selected||Boolean(labels[selected]&&!inRoom);
+    const n=rules.buildingLevel(c,code),home=!selected||Boolean(labels[selected]&&!inRoom);
     // Replié : le parchemin est là, caché, et le bandeau prend sa hauteur exacte ; il se déplie depuis lui.
     const fold=home&&folded&&!labels[selected];
-    const main=code===school,title=home?"École de magie":main?"Salle généraliste":row.nom;
-    const count=Object.keys(doors).filter(key=>rules.buildingLevel(c,codeOf(key))>0).length;
-    // Les élèves du jour : le module des mercenaires présents (camp-buildings-ui.js), le bouton puis le parchemin à droite ;
-    // la Salle généraliste est un bouton du parchemin de l'École (Idan, 2026-12-26 : « c'est juste un bouton sur l'index
-    // de l'école de magie »).
-    // Son bouton et son parchemin s'appellent « À l'entraînement », comme dans les autres salles (Idan, 2026-12-26).
-    const presence=home?(level>0?presenceTraining(c,school):null)
-      :n?presenceTraining(c,code):null;
-    const interior=n&&interiors.has(code);
-    return `<aside class="dorm-sheet parchemin magic-sheet${interior?" magic-room-sheet":""}${fold?" is-folded":home&&unfolding?" is-unfolding":""}">
-      ${fold?band():home?'<button type="button" class="magic-fold" data-school-fold aria-label="Replier le parchemin">‹</button>':""}
-      <header>
-        <p class="titre-carte" tabindex="-1">${esc(title)}</p>
-        ${home?levelSubtitle(campLevelTitle(school,level),level,fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles")
-          :n?levelSubtitle(campLevelTitle(code,n),n):`<div class="magic-state">${campBuildingState(c,code,n)}</div>`}
-      </header>
-      ${home?menu(c,rules,presence):main||row.ecole?"":`<p>${esc(row.description||"")}</p>`}
-      ${!home&&presence?`<nav class="magic-menu" aria-label="La salle">${presence.button}${shortcuts(c,rules,code,row)}</nav>`:""}
-      ${home?campUpgradeRow(c,school):
-        interior&&!main?campUpgradeRow(c,code):!main?offer(c,rules,code,n):""}
-    </aside>${presence?presence.sheet:""}${!home&&n&&row.ecole?teachSheet(c,code):""}`;
+    const classes=[n&&interiors.has(code)?"magic-room-sheet":"",fold?"is-folded":home&&unfolding?"is-unfolding":""].filter(Boolean).join(" ");
+    return parcheminUi.render(parcheminUi.pageOf(code),{c,code,home,fold,classes});
   }
+  // Les briques de l'École (parchemin-ui.js, doc 23).
+  // Le bandeau replié du hall, ou la flèche qui le replie (Idan, 2026-12-26 : « un bouton retractable »).
+  parcheminUi.brique("repli",({home,fold})=>fold?band():home?'<button type="button" class="magic-fold" data-school-fold aria-label="Replier le parchemin">‹</button>':"");
+  // Le sous-titre d'une salle : son niveau ; pas encore bâtie, ce qu'elle travaille et son état.
+  parcheminUi.brique("sous_titre_salle_ecole",({c,code,level})=>level?levelSubtitle(campLevelTitle(code,level),level)
+    :`<div class="magic-state">${campBuildingState(c,code,level)}</div>`);
+  // La carte du directeur (merc-card-ui.js) ; vacant, « Nommer un directeur » ouvre le registre.
+  parcheminUi.brique("directeur",()=>renderDirectorCard({holder:directorOfSchool(),title:postNoun("director","Directeur de l’École"),offer:'data-school="director"'}));
+  // Les cartes claires des menus de parchemin (Idan, 2026-12-25 : « Cartes claires »).
+  const link=(key,title,sub,icon)=>`<button type="button" class="dorm-row" data-school="${key}" aria-pressed="${selected===key}">
+      <span class="dorm-row-icon"><img class="dorm-icon" alt="" src="assets/${icon}.webp"></span><span class="dorm-row-text"><b>${title}</b><small>${esc(sub)}</small></span><span class="dorm-chevron" aria-hidden="true">›</span></button>`;
+  // « Construire une salle », tant qu'il en reste à bâtir ; la fenêtre Construction des salles s'ouvre en registre.
+  parcheminUi.brique("construire_salle_ecole",({c})=>{
+    if(!vacancies(c,campaignRules()).length) return "";
+    const {title,sub}=campPlansLabel(c,school);
+    return link("build",title,sub,"dormitory/icones/quartier");
+  });
+  // La Bibliothèque : ses manuels de sorts.
+  parcheminUi.brique("bibliotheque",({c})=>{
+    const count=manuals(c).length;
+    return link("books","Bibliothèque",count?fmt(count)+(count===1?" manuel de sorts":" manuels de sorts"):"Aucun manuel","hud/pictos-bas/journal");
+  });
+  // La phrase d'une salle sans école (la Salle du Bâton).
+  parcheminUi.brique("description_salle",({row})=>row.ecole?"":`<p>${esc(row.description||"")}</p>`);
+  // Les raccourcis d'une salle d'école bâtie (Idan, 2026-12-26 : « On fait les raccourcis ») : « Apprendre un sort »,
+  // la Bibliothèque réduite aux manuels de son école, grisé sans manuel ; « Assigner un professeur » (« Le bouton
+  // apprentissage n'est pas clair ») et son parchemin à droite, grisé quand personne ne peut enseigner.
+  parcheminUi.brique("apprendre_sort",({c,row,level})=>{
+    if(!level||!row.ecole) return "";
+    const books=manuals(c).filter(book=>manualRules().spellOf(book)?.ecole===row.ecole).length;
+    return dormitoryRow({attr:'data-school="books"',icon:"hud/pictos-bas/journal",title:"Apprendre un sort",chevron:true,disabled:!books,
+      sub:books?fmt(books)+(books>1?" manuels":" manuel"):"Aucun manuel"});
+  });
+  parcheminUi.brique("assigner_professeur",({c,code,row,level})=>!level||!row.ecole?"":{html:teachButton(c,code),panneau:teachSheet(c,code)});
+  // L'amélioration d'une salle qui a son décor (la brique « Améliorer ») ; sinon le bouton du prochain niveau.
+  parcheminUi.brique("offre_salle_ecole",({c,code,level})=>level&&interiors.has(code)?campUpgradeRow(c,code):offer(c,campaignRules(),code,level));
 
   function parchment(title,caption,content,footer="",close=""){
     return `<div class="plans-veil" data-school="${close}" aria-hidden="true"></div>
@@ -332,7 +327,7 @@ const magicSchoolUi=(()=>{
     if(selected==="director"&&directorOfSchool()) selected="";
     const rules=campaignRules(),level=rules.buildingLevel(c,school);
     if(selected==="build"&&!vacancies(c,rules).length) selected="";
-    box.innerHTML=hall(c,rules,level)+sheet(c,rules,level)+(labels[selected]?register(c,rules):"");
+    box.innerHTML=hall(c,rules,level)+sheet(c,rules)+(labels[selected]?register(c,rules):"");
     const aside=box.querySelector(".magic-sheet");
     if(aside) aside.inert=Boolean(labels[selected]);
     paintPaper(box);

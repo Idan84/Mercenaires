@@ -10,7 +10,7 @@ const box={
   addEventListener(type,fn){events[type]=fn;},querySelector(){return null;}
 };
 const rules={
-  expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),buildingLevel:(c,key)=>levels[key]||0,
+  expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),campBuildingCodes:()=>rows.map(r=>r.code),buildingLevel:(c,key)=>levels[key]||0,
   buildingWork:(c,key)=>work[key],campBuildingEffects:()=>({}),buildingPlaces:()=>0,
   trainingRooms:()=>[{building:school,code:school,label:"Salle généraliste"},{building:school,code:fire,label:"Salle du Feu"}],captainTraining:()=>school,
   nextBuildingLevel(c,key){
@@ -18,7 +18,7 @@ const rules={
     return level>10?null:{level,gold:100,days:2,locked:key!==school&&level>levels[school],requires:{name:"École"}};
   }
 };
-const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}}};
+const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}},referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,MercenairesCampPosts:{postOf:()=>null},
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);

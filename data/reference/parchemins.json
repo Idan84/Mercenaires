@@ -28,6 +28,14 @@
       "source": "Le titre du parchemin, s'il n'est pas le nom du lieu (camp-buildings.json, nom) ; null = le nom du lieu"
     },
     {
+      "key": "avant",
+      "source": "Les briques avant l'en-tête (le bandeau replié de l'École) ; [] = aucune"
+    },
+    {
+      "key": "sous_titre",
+      "source": "La brique du sous-titre de l'en-tête ; null = sous_titre_niveau (le sous-titre de niveau et ses lignes ; pas encore bâti, son état)"
+    },
+    {
       "key": "briques",
       "source": "Les briques sous l'en-tête, dans l'ordre ; une liste dans la liste = un menu"
     }
@@ -45,6 +53,8 @@
       "salles_de": [],
       "classe": "batiment-sheet",
       "titre": null,
+      "avant": [],
+      "sous_titre": null,
       "briques": [
         "maitre",
         [
@@ -66,6 +76,8 @@
       ],
       "classe": "batiment-sheet batiment-salle",
       "titre": null,
+      "avant": [],
+      "sous_titre": null,
       "briques": [
         "phrase",
         [
@@ -83,6 +95,8 @@
       "salles_de": [],
       "classe": "disp-home",
       "titre": null,
+      "avant": [],
+      "sous_titre": null,
       "briques": [
         "medecin",
         "blesses",
@@ -98,6 +112,8 @@
       "salles_de": [],
       "classe": "disp-home bath-home",
       "titre": null,
+      "avant": [],
+      "sous_titre": null,
       "briques": [
         "fatigues",
         "ameliorer"
@@ -112,11 +128,65 @@
       "salles_de": [],
       "classe": "disp-home bath-room",
       "titre": "Sauna",
+      "avant": [],
+      "sous_titre": null,
       "briques": [
         "entrainement",
         "ameliorer"
       ]
+    },
+    {
+      "cle": "ecole",
+      "nom": "École de magie, le hall",
+      "pour": [
+        "magic_school"
+      ],
+      "salles_de": [],
+      "classe": "magic-sheet",
+      "titre": null,
+      "avant": [
+        "repli"
+      ],
+      "sous_titre": null,
+      "briques": [
+        {
+          "menu": [
+            "directeur",
+            "construire_salle_ecole",
+            "bibliotheque",
+            "entrainement"
+          ],
+          "classe": "magic-menu",
+          "nom": "Gestion de l’école"
+        },
+        "ameliorer"
+      ]
+    },
+    {
+      "cle": "salle_ecole",
+      "nom": "Salle de l'École de magie",
+      "pour": [],
+      "salles_de": [
+        "magic_school"
+      ],
+      "classe": "magic-sheet",
+      "titre": null,
+      "avant": [],
+      "sous_titre": "sous_titre_salle_ecole",
+      "briques": [
+        "description_salle",
+        {
+          "menu": [
+            "entrainement",
+            "apprendre_sort",
+            "assigner_professeur"
+          ],
+          "classe": "magic-menu",
+          "nom": "La salle"
+        },
+        "offre_salle_ecole"
+      ]
     }
   ],
-  "row_count": 5
+  "row_count": 7
 }

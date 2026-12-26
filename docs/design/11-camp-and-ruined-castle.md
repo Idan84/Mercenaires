@@ -593,7 +593,10 @@ Données : `data/reference/mounts.json` ; fiches des animaux : doc 04.
   10) ; chaque animal loge dans la sienne : **Écuries** (chevaux, licorne, Pégase), **Chenil** (loup, cerbère, molosse),
   **Serre** (les papillons), **Souille** (les bêtes à cornes, 2026-11-16). On s'entraîne à la Serre avec son papillon
   (Papillons et Compagnon animal), à la Souille avec sa bête (**Bêtes à cornes** et Compagnon animal). Le Nid de griffon
-  viendra avec le griffon.
+  viendra avec le griffon. Cinq ailes de plus (Idan, 2026-12-26), mêmes prix, durées et places, chacune avec sa
+  compétence : la **Volière** (les rapaces, Rapaces), la **Tanière** (les dragons, Dragons), la **Toile** (les
+  araignées, Araignées géantes), la **Fauverie** (les félins, Félins), la **Fosse** (les grands monstres, Grands
+  monstres). Pas encore d'animal pour elles ; leur phrase et leurs titres de niveau restent à écrire.
 
 | Animal | Aile | Entretien | Rang d'échange | Alignement | Entêtement | Places | Vendu par | Capture (doc 17 §23) |
 |---|---|---:|---:|---|---:|---:|---|---|

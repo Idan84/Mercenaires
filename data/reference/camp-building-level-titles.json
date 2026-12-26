@@ -7,7 +7,7 @@
     "niveau",
     "titre"
   ],
-  "row_count": 160,
+  "row_count": 280,
   "rows": [
     {
       "code": "ludus",
@@ -808,6 +808,606 @@
       "code": "blade_dual",
       "niveau": 10,
       "titre": "Le Bal des immortels"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 1,
+      "titre": "Eau chaude"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 2,
+      "titre": "Tisane de grand-mère"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 3,
+      "titre": "Thé de contrebande"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 4,
+      "titre": "Service en faïence"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 5,
+      "titre": "Le Petit Doigt levé"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 6,
+      "titre": "Porcelaine et acier"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 7,
+      "titre": "Un nuage de sang"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 8,
+      "titre": "Le Goûter des marquis"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 9,
+      "titre": "Un mort, deux sucres"
+    },
+    {
+      "code": "blade_single",
+      "niveau": 10,
+      "titre": "La Théière funéraire"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 1,
+      "titre": "Cabane du charlatan"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 2,
+      "titre": "Antre du rebouteux"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 3,
+      "titre": "Atelier de sorcier"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 4,
+      "titre": "Cabinet des curiosités"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 5,
+      "titre": "École des apprentis"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 6,
+      "titre": "Collège des arcanes"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 7,
+      "titre": "Institut des mystères"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 8,
+      "titre": "Université des mages"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 9,
+      "titre": "Citadelle des archimages"
+    },
+    {
+      "code": "magic_school",
+      "niveau": 10,
+      "titre": "Le Siège des Neuf"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 1,
+      "titre": "Deux silex"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 2,
+      "titre": "Bougie vacillante"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 3,
+      "titre": "Cheminée enchantée"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 4,
+      "titre": "Atelier des étincelles"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 5,
+      "titre": "L'École des incendiaires"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 6,
+      "titre": "Le Trône de cendres"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 7,
+      "titre": "Temple des salamandres"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 8,
+      "titre": "Le Nid du Phénix"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 9,
+      "titre": "Le Souffle du dragon"
+    },
+    {
+      "code": "magic_room_fire",
+      "niveau": 10,
+      "titre": "Le Sanctuaire de Prométhée"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 1,
+      "titre": "Un seau percé"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 2,
+      "titre": "Bassine d'eau trouble"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 3,
+      "titre": "Fontaine enchantée"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 4,
+      "titre": "Bassin des ondines"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 5,
+      "titre": "L'École des noyés"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 6,
+      "titre": "Le Chant des sirènes"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 7,
+      "titre": "Le Palais des marées"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 8,
+      "titre": "Le Repaire du Kraken"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 9,
+      "titre": "La Cité d'Atlantis"
+    },
+    {
+      "code": "magic_room_water",
+      "niveau": 10,
+      "titre": "Le Trône de Poséidon"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 1,
+      "titre": "Un tapis en laine"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 2,
+      "titre": "Le Salon des ébouriffés"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 3,
+      "titre": "Bouteille d'étincelles"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 4,
+      "titre": "La Cage de Faraday"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 5,
+      "titre": "L'École des foudroyés"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 6,
+      "titre": "La Forge des éclairs"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 7,
+      "titre": "Le Temple des tempêtes"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 8,
+      "titre": "La Colère du firmament"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 9,
+      "titre": "Les Portes de l'Olympe"
+    },
+    {
+      "code": "magic_room_lightning",
+      "niveau": 10,
+      "titre": "La Main de Zeus"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 1,
+      "titre": "Un pot de terre"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 2,
+      "titre": "Quelques mauvaises herbes"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 3,
+      "titre": "Jardin des simples"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 4,
+      "titre": "Serre enchantée"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 5,
+      "titre": "L'École des miraculés"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 6,
+      "titre": "La Source de jouvence"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 7,
+      "titre": "Le Bosquet des dryades"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 8,
+      "titre": "Les Jardins d'Éden"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 9,
+      "titre": "L'Arbre de Vie"
+    },
+    {
+      "code": "magic_room_life",
+      "niveau": 10,
+      "titre": "Le Souffle de Gaïa"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 1,
+      "titre": "Crâne de seconde main"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 2,
+      "titre": "Cimetière de campagne"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 3,
+      "titre": "L'Amicale des défunts"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 4,
+      "titre": "Les Ressources posthumes"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 5,
+      "titre": "L'École des recalés"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 6,
+      "titre": "Le Service après-vie"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 7,
+      "titre": "Le Bal des défunts"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 8,
+      "titre": "La Cour des Liches"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 9,
+      "titre": "Les Portes du Styx"
+    },
+    {
+      "code": "magic_room_necromancy",
+      "niveau": 10,
+      "titre": "Le Royaume d'Hadès"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 1,
+      "titre": "Un lapin et un chapeau"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 2,
+      "titre": "Cartes truquées"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 3,
+      "titre": "La Poudre aux yeux"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 4,
+      "titre": "Théâtre des ombres"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 5,
+      "titre": "L'École des imposteurs"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 6,
+      "titre": "Le Palais des mirages"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 7,
+      "titre": "La Fabrique des songes"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 8,
+      "titre": "Le Labyrinthe des rêves"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 9,
+      "titre": "Le Voile de la réalité"
+    },
+    {
+      "code": "magic_room_illusion",
+      "niveau": 10,
+      "titre": "Le Masque de Loki"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 1,
+      "titre": "Un sifflet à chien"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 2,
+      "titre": "L'Agence d'intérim"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 3,
+      "titre": "Cercle à la craie"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 4,
+      "titre": "Pentacle de fortune"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 5,
+      "titre": "Plus on est de fous…"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 6,
+      "titre": "Les Amis imaginaires"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 7,
+      "titre": "La Main-d'œuvre gratuite"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 8,
+      "titre": "La Sous-traitance astrale"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 9,
+      "titre": "Le Portail des mondes"
+    },
+    {
+      "code": "magic_room_summoning",
+      "niveau": 10,
+      "titre": "Amis d'ici & d'ailleurs"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 1,
+      "titre": "Un caillou peint en or"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 2,
+      "titre": "La Monnaie de singe"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 3,
+      "titre": "Atelier de faussaire"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 4,
+      "titre": "Le Bureau de change"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 5,
+      "titre": "L'École des contrefaçons"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 6,
+      "titre": "La Fabrique à miracles"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 7,
+      "titre": "Le Creuset des éléments"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 8,
+      "titre": "La Pierre philosophale"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 9,
+      "titre": "Du plomb dans la tête"
+    },
+    {
+      "code": "magic_room_transmutation",
+      "niveau": 10,
+      "titre": "La Main de Midas"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 1,
+      "titre": "Plume & Espoir"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 2,
+      "titre": "La Cuillère tordue"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 3,
+      "titre": "Le Mobilier instable"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 4,
+      "titre": "L'Atelier sans les mains"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 5,
+      "titre": "L'École des feignants"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 6,
+      "titre": "Le Déménageur invisible"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 7,
+      "titre": "La Chambre en lévitation"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 8,
+      "titre": "Le Défi à la gravité"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 9,
+      "titre": "La Révolte de la matière"
+    },
+    {
+      "code": "magic_room_telekinesis",
+      "niveau": 10,
+      "titre": "Le Fardeau d'Atlas"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 1,
+      "titre": "Un manche à balai"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 2,
+      "titre": "Le Retour de bâton"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 3,
+      "titre": "Râtelier de noisetier"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 4,
+      "titre": "Les Premières Bosses"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 5,
+      "titre": "L'École des têtes dures"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 6,
+      "titre": "La Garde des mages"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 7,
+      "titre": "Le Cercle des sceptres"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 8,
+      "titre": "La Halle des archimages"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 9,
+      "titre": "Le Chêne de Merlin"
+    },
+    {
+      "code": "magic_room_staff",
+      "niveau": 10,
+      "titre": "Le Caducée d'Hermès"
     }
   ]
 }

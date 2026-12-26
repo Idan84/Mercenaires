@@ -123,5 +123,14 @@ const dispensaryUi=(()=>{
       if(box.querySelector(".disp-register nav [data-disp]")) wheel(event);
     },{passive:false});
   }
-  return {reset,render,back,bind,patients,pageOf,upgrade,registerHtml,registerEntry,presenceCards};
+  // Le menu du lieu, en bas à droite (screen-ui.js, hudPlaceOf ; Idan, 2026-12-26) : les Bains chauds ou le Sauna ; il
+  // remplace la croix en haut du Sauna.
+  function go(key){
+    presenceReset();
+    if(key==="sauna"){ if(view==="sauna") return; reset(); view="sauna"; entering=true; }
+    else reset();
+    renderBuildingPage();
+    updateHudContext();
+  }
+  return {reset,render,back,bind,patients,pageOf,upgrade,registerHtml,registerEntry,presenceCards,go};
 })();

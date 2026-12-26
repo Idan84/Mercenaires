@@ -2068,10 +2068,14 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
    du camp laissent libre. Sans anneau pour cette culture, un cadre provisoire et le bouton seul (valeurs de départ).
    Les pictos et le bouton du lieu (son texte compris) à 80 % de --bb-picto, pour toutes les cultures (Idan, 2026-11-28 :
    « reduire aussi la taille de toutes les icones du bas de 20% ») : --bb-p ; le bouton du lieu, le plus lourd à droite,
-   encore 12,5 % plus petit (--bb-lieu-k ; « Ok » d'Idan à la proposition de le baisser de 10 à 15 %). */
+   encore 12,5 % plus petit (--bb-lieu-k ; « Ok » d'Idan à la proposition de le baisser de 10 à 15 %).
+   Deux boutons à droite (Idan, 2026-12-26 : « On peut largement resserrer l'espace entre les boutons. L'idée, c'est de
+   rester symétrique ») : l'écart entre les pictos, des deux côtés, à 40 % de celui de la culture (--bb-ecart-k) ; leurs
+   bords contre l'anneau ne bougent pas. Au gabarit de l'Atelier des cultures (3840 × 2160), la zone des pictos de droite
+   va de 520 à droite du milieu à 250 du bord : quatre pictos et deux boutons y tiennent. */
 :root{
   --bb-art-bas:-.2;--bb-art-haut:1.44;--bb-centre:1.2;--bb-bouton:1.54;--bb-anneau:4.1;--bb-picto:.85;--bb-ecart:.3;--bb-pictos-droite:1.2;--bb-pictos-gauche:1.2;--bb-pictos-y:.55;--bb-h:2.1;
-  --bb-p-k:.8;--bb-p:calc(var(--bb-picto) * var(--bb-p-k));--bb-lieu-k:.875;
+  --bb-p-k:.8;--bb-p:calc(var(--bb-picto) * var(--bb-p-k));--bb-lieu-k:.875;--bb-ecart-k:.4;
   --hud-bottom-h:calc(var(--hb-B) * var(--bb-h));
 }
 .game-bottom-bar{position:fixed;left:0;right:0;bottom:0;height:var(--hud-bottom-h);pointer-events:none}
@@ -2085,8 +2089,8 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
 .hud-play:active{transform:translateX(-50%) scale(.95)}
 .hud-ornament{position:absolute;left:calc(50% - var(--hb-B) * var(--bb-anneau) / 2);bottom:calc(var(--hb-B) * (var(--bb-centre) - var(--bb-anneau) / 4));z-index:2;display:block;width:calc(var(--hb-B) * var(--bb-anneau));height:calc(var(--hb-B) * var(--bb-anneau) / 2);max-width:none;filter:drop-shadow(0 6px 10px #000c);pointer-events:none}
 .hud-ornament[hidden]{display:none}
-.hud-places{position:absolute;right:calc(50% + var(--hb-B) * var(--bb-pictos-droite));bottom:calc(var(--hb-B) * (var(--bb-pictos-y) - var(--bb-p) / 2));z-index:3;display:flex;align-items:center;gap:calc(var(--hb-B) * var(--bb-ecart));height:calc(var(--hb-B) * var(--bb-p));pointer-events:auto}
-.hud-actions{position:absolute;left:calc(50% + var(--hb-B) * var(--bb-pictos-gauche));bottom:calc(var(--hb-B) * (var(--bb-pictos-y) - var(--bb-p) / 2));z-index:3;display:flex;align-items:center;gap:calc(var(--hb-B) * var(--bb-ecart));height:calc(var(--hb-B) * var(--bb-p));pointer-events:auto}
+.hud-places{position:absolute;right:calc(50% + var(--hb-B) * var(--bb-pictos-droite));bottom:calc(var(--hb-B) * (var(--bb-pictos-y) - var(--bb-p) / 2));z-index:3;display:flex;align-items:center;gap:calc(var(--hb-B) * var(--bb-ecart) * var(--bb-ecart-k));height:calc(var(--hb-B) * var(--bb-p));pointer-events:auto}
+.hud-actions{position:absolute;left:calc(50% + var(--hb-B) * var(--bb-pictos-gauche));bottom:calc(var(--hb-B) * (var(--bb-pictos-y) - var(--bb-p) / 2));z-index:3;display:flex;align-items:center;gap:calc(var(--hb-B) * var(--bb-ecart) * var(--bb-ecart-k));height:calc(var(--hb-B) * var(--bb-p));pointer-events:auto}
 /* Les barres au kit graphique de la culture (hud-kit-ui.js ; les Elfes noirs, planche d'Idan du 2026-11-16) : les pièces
    du kit dans la couche .hud-kit de chaque barre, sous les textes, le bouton et les pictos, à la place de la barre du
    pack ; le bouton Jour suivant du kit, à sa taille (le dessin remplit le bouton), décalé de --bb-bouton-dx. */

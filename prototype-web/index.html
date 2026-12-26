@@ -56,9 +56,9 @@
          ses images : Château, Taverne, Dortoir, Marchand (grisé sans marchand), Intendance, Construction (Ma Compagnie) ;
          celui du lieu où l'on est est grisé. À droite (Idan, 2026-11-14) : Combat (les combats du jour : grisé s'il n'y en a pas), Nouvelles (le pigeon : les
          nouvelles du jour), Journal (il remplace le journal au-dessus de la barre), Discussions (ceux qui attendent une
-         réponse : discussions-ui.js), puis le bouton du lieu (« à droite des pictos » ; son menu : dans la taverne, ses
-         cinq zones ; ailleurs, rien pour l'instant). Le bouton du lieu (Idan, 2026-11-26) : le bouton capitaine en argent, fond
-         de métal, le nom du lieu (« Taverne ») et une flèche vers le haut gravés dessus. -->
+         réponse : discussions-ui.js), puis deux boutons (Idan, 2026-12-26) : « Château », partout, son menu les bâtiments ;
+         puis le lieu à salles (Taverne, École de magie, Bains chauds), son menu ses salles. Les deux (Idan, 2026-11-26) : le
+         bouton capitaine en argent, fond de métal, le nom (« Taverne ») et une flèche vers le haut gravés dessus. -->
     <div class="game-bottom-bar">
       <div class="hud-media" aria-hidden="true"></div>
       <div class="hud-bar-art" aria-hidden="true"><span class="hud-bar-piece hud-bar-center"></span></div>
@@ -81,6 +81,10 @@
         <div id="hud-context" class="hud-context">
           <button id="hud-context-btn" class="hud-context-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hud-context-menu"><span class="hud-context-grave"><span id="hud-context-name" class="hud-context-name">Ce lieu</span><span class="hud-context-fleche" aria-hidden="true"></span></span></button>
           <ul id="hud-context-menu" class="hud-menu-list" role="menu" aria-label="Ce lieu" hidden></ul>
+        </div>
+        <div id="hud-place" class="hud-context">
+          <button id="hud-place-btn" class="hud-context-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hud-place-menu"><span class="hud-context-grave"><span id="hud-place-name" class="hud-context-name">Ce lieu</span><span class="hud-context-fleche" aria-hidden="true"></span></span></button>
+          <ul id="hud-place-menu" class="hud-menu-list" role="menu" aria-label="Ce lieu" hidden></ul>
         </div>
         <ul id="hud-action-menu" class="hud-menu-list" role="menu" hidden></ul>
       </nav>

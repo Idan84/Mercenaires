@@ -36,7 +36,6 @@ const bathsUi=(()=>{
       <header><p class="titre-carte">Sauna</p>
         ${levelSubtitle(campLevelTitle("baths_sauna",level),level)}
       </header>
-      <button class="sheet-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>
       ${presence.button}
       ${dispensaryUi.upgrade(c,rules,code,"Améliorer le sauna")}
     </div>${presence.sheet}`;

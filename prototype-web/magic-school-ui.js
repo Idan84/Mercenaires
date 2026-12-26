@@ -31,7 +31,7 @@ const magicSchoolUi=(()=>{
   };
   const rect=([x,y,w,h])=>"left:"+100*x/1664+"%;top:"+100*y/936+"%;width:"+100*w/1664+"%;height:"+100*h/936+"%";
   const codeOf=key=>"magic_room_"+key;
-  const labels={director:"Nommer un directeur",build:"Construction des salles",books:"Bibliothèque",studies:"Apprentissages"};
+  const labels={director:"Nommer un directeur",build:"Construction des salles",books:"Bibliothèque"};
   // Le zoom n'existe que pendant le passage. Le battant visé finit au centre
   // et le fondu masque la fin du mouvement avant de changer de décor.
   function approach(code){
@@ -41,7 +41,7 @@ const magicSchoolUi=(()=>{
     const ty=(.5-(y+h/2)/936)*100*scale;
     return "translate("+tx+"%,"+ty+"%) scale("+scale+")";
   }
-  let lesson=null,studyRoom="",shelf="",selected="",page=0,passage=null;
+  let lesson=null,shelf="",pupil="",selected="",page=0,passage=null;
   function cancelPassage(){
     if(!passage) return;
     const {animation,box}=passage;
@@ -49,10 +49,10 @@ const magicSchoolUi=(()=>{
     animation.cancel();
     box.classList.remove("magic-entering");
   }
-  function reset(){ cancelPassage();lesson=null;studyRoom=shelf=selected="";page=0; }
+  function reset(){ cancelPassage();lesson=null;shelf=pupil=selected="";page=0; }
 
   function hall(c,rules,level){
-    const room=selected==="studies"?studyRoom:selected==="books"&&shelf?shelf:selected;
+    const room=selected==="books"&&shelf?shelf:selected;
     if(room.startsWith("magic_room_")&&rules.buildingLevel(c,room)){
       const n=rules.buildingLevel(c,room),src=interiorUrl(room,n);
       return `<div class="magic-interior" data-room="${room}" data-level="${n}">${src?`<img alt="" draggable="false" src="${src}">`:""}</div>`;
@@ -100,16 +100,68 @@ const magicSchoolUi=(()=>{
       ${generalist?generalist.button:""}
     </nav>`;
   }
-  // Les raccourcis d'une salle d'école (Idan, 2026-12-26 : « On fait les raccourcis ») : ses apprentissages, grisés quand
-  // personne n'y apprend ; « Apprendre un sort », la Bibliothèque réduite aux manuels de son école, grisé sans manuel.
+  // Les raccourcis d'une salle d'école (Idan, 2026-12-26 : « On fait les raccourcis » ; « Mets simplement celui d'apprendre
+  // un sort avant ») : « Apprendre un sort », la Bibliothèque réduite aux manuels de son école, grisé sans manuel ;
+  // « Assigner un professeur » (« Le bouton apprentissage n'est pas clair »), grisé quand personne ne peut enseigner.
   function shortcuts(c,rules,code,row){
     if(!row.ecole) return "";
-    const studies=rules.spellStudy?.studiesOf(c).filter(s=>s.room===code).length||0;
     const books=manuals(c).filter(book=>manualRules().spellOf(book)?.ecole===row.ecole).length;
-    return dormitoryRow({attr:'data-school="studies"',icon:null,title:"Apprentissages",chevron:true,disabled:!studies,
-      sub:studies?fmt(studies)+(studies>1?" élèves":" élève"):"Personne aujourd’hui"})+
-      dormitoryRow({attr:'data-school="books"',icon:"hud/pictos-bas/journal",title:"Apprendre un sort",chevron:true,disabled:!books,
-      sub:books?fmt(books)+(books>1?" manuels":" manuel"):"Aucun manuel"});
+    return dormitoryRow({attr:'data-school="books"',icon:"hud/pictos-bas/journal",title:"Apprendre un sort",chevron:true,disabled:!books,
+      sub:books?fmt(books)+(books>1?" manuels":" manuel"):"Aucun manuel"})+teachButton(c,code);
+  }
+  // Professeur (doc 12) : seulement pour apprendre un sort, pas pour le perfectionner. Les élèves de la salle, et pour
+  // chacun ceux qui connaissent son sort (l'élève excepté).
+  function learners(c,code){
+    return (campaignRules().spellStudy?.studiesOf(c)||[]).filter(s=>s.room===code&&s.kind!=="perfect");
+  }
+  function knowers(c,study){
+    return c.company.roster.filter(t=>t.id!==study.studentId&&(t.spells||[]).some(s=>s.code===study.spellCode));
+  }
+  function memberName(c,id){ return c.company.roster.find(m=>m.id===id)?.name||""; }
+  function teachButton(c,code){
+    const list=learners(c,code),open=list.filter(s=>s.teacherId==null&&knowers(c,s).length),taught=list.filter(s=>s.teacherId!=null);
+    const sub=!list.length?"Aucun élève":open.length?fmt(open.length)+(open.length>1?" élèves sans professeur":" élève sans professeur")
+      :taught.length===1?"Professeur : "+memberName(c,taught[0].teacherId):taught.length?fmt(taught.length)+" professeurs"
+      :list.length>1?"Personne ne connaît ces sorts":"Personne ne connaît ce sort";
+    const key="teach:"+code;
+    return dormitoryRow({attr:`data-presence-open="${key}" aria-pressed="${campPresence.open===key}"`,icon:null,title:"Assigner un professeur",chevron:true,
+      disabled:!open.length&&!taught.length,sub});
+  }
+  // Le parchemin de droite, celui des mercenaires présents (camp-buildings-ui.js, presenceSheet ; Idan, 2026-12-26 : « je te
+  // laisse faire un design propre et cohérent avec ce qu'on a déjà ») : ses cartes, sa croix, ses pages. L'élève, s'il y en
+  // a plusieurs, puis ceux qui connaissent son sort, le capitaine d'abord, puis du meilleur en Transmission du savoir au
+  // moins bon ; son professeur, s'il en a un, à libérer. Les deux lignes : la règle du doc 12.
+  function teachSheet(c,code){
+    const key="teach:"+code;
+    if(campPresence.open!==key){ pupil="";return ""; }
+    const list=learners(c,code),study=list.find(s=>s.id===pupil)||(list.length===1?list[0]:null);
+    const member=id=>c.company.roster.find(m=>m.id===id),captain=c.company.captainId;
+    const transmission=m=>Math.round(Number(m.skills?.camp?.["Transmission du savoir"])||0);
+    const rule="Le professeur doit connaître le sort ; il enseigne dès le lendemain, jusqu’à la fin.";
+    const title="Assigner un professeur";
+    if(!study){
+      const cards=list.map(s=>{
+        const m=member(s.studentId);
+        return m?registerEntry(m,"data-pupil-id","",s.spellName,s.teacherId!=null?"Professeur : "+memberName(c,s.teacherId):"Sans professeur",
+          false,false,`data-teach-study="${esc(s.id)}"`):"";
+      }).filter(Boolean);
+      return presenceSheet(key,{title,text:rule,cards,empty:"Aucun élève dans cette salle."});
+    }
+    const student=member(study.studentId),text=(student?student.name+" apprend "+study.spellName+". ":"")+rule;
+    const close=list.length>1?'data-teach-study=""':"data-presence-close";
+    if(study.teacherId!=null){
+      const t=member(study.teacherId);
+      const cards=t?[registerEntry(t,"data-teacher-id","Libérer","Professeur"+(study.teacherStarted===false?" dès demain":""),
+        "Transmission "+fmt(transmission(t)),false,false,`data-study-release="${esc(study.id)}"`)]:[];
+      return presenceSheet(key,{title,text,cards,close});
+    }
+    const st=campaignRules().spellStudy;
+    const cards=knowers(c,study).sort((a,b)=>(b.id===captain)-(a.id===captain)||transmission(b)-transmission(a)).map(t=>{
+      const check=st.canTeach(c,study,t);
+      return registerEntry(t,"data-teacher-id",t.id===captain?"Enseigner":"Proposer",check.ok?"":check.reason,
+        "Transmission "+fmt(transmission(t)),!check.ok,false,`data-study-teacher="${esc(study.id)}"`);
+    });
+    return presenceSheet(key,{title,text,cards,empty:"Personne ne connaît ce sort.",close});
   }
   function schoolIcon(row,cls){
     const icon=row.ecole?"ecole-"+row.ecole.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase():"batons";
@@ -140,8 +192,8 @@ const magicSchoolUi=(()=>{
     return `<div class="magic-offer">${next&&!rules.buildingWork(c,code)?slavesToggle():""}${action}</div>`;
   }
   function sheet(c,rules,level){
-    const inRoom=selected==="studies"||Boolean(selected==="books"&&shelf);
-    const code=selected==="studies"?studyRoom:inRoom?shelf:selected.startsWith("magic_room_")?selected:school;
+    const inRoom=Boolean(selected==="books"&&shelf);
+    const code=inRoom?shelf:selected.startsWith("magic_room_")?selected:school;
     const n=rules.buildingLevel(c,code),row=rules.campBuildingRow(code),home=!selected||Boolean(labels[selected]&&!inRoom);
     const main=code===school,title=home?"École de magie":main?"Salle généraliste":row.nom;
     const count=Object.keys(doors).filter(key=>rules.buildingLevel(c,codeOf(key))>0).length;
@@ -162,8 +214,7 @@ const magicSchoolUi=(()=>{
       ${home?campUpgradeRow(c,school,{title:"Améliorer l’école",icon:null,locked:next=>`Niveau ${fmt(next.level)}`}):
         interior&&!main?campUpgradeRow(c,code,{title:"Améliorer la salle",icon:null,
         locked:next=>`${next.requires.name} de niveau ${fmt(next.level)} requise`}):!main?offer(c,rules,code,n):""}
-      ${home?"":`<button type="button" class="sheet-close" data-school="" aria-label="Retour au hall">×</button>`}
-    </aside>${presence?presence.sheet:""}`;
+    </aside>${presence?presence.sheet:""}${!home&&n&&row.ecole?teachSheet(c,code):""}`;
   }
 
   function parchment(title,caption,content,footer="",close=""){
@@ -242,18 +293,7 @@ const magicSchoolUi=(()=>{
     if(selected==="director") return people(c);
     if(selected==="books") return library(c,rules);
     if(selected==="build") return projects(c);
-    return `<section class="building-card magic-register" aria-label="Apprentissages">
-      <header><strong>Apprentissages</strong>${button(studyRoom,"Retour à la salle")}</header>
-      ${studyListHtml(c,studyRoom)||"<p>Aucun apprentissage en cours.</p>"}<div class="study-pages"></div></section>`;
-  }
-  function paginate(panel){
-    if(!panel) return;
-    const cards=Array.from(panel.querySelectorAll(".merc-tiles > *"));
-    const per=4,total=Math.ceil(cards.length/per);
-    page=Math.min(page,Math.max(0,total-1));
-    cards.forEach((card,i)=>card.hidden=Math.floor(i/per)!==page);
-
-    panel.querySelector(".study-pages").innerHTML=campPages(page,total,'data-school-step="-1"','data-school-step="1"');
+    return "";
   }
   // Peindre les neuf parties sur une seule surface évite les coutures à zoom fractionnaire.
   let paper;
@@ -288,27 +328,23 @@ const magicSchoolUi=(()=>{
     if(selected==="build"&&!vacancies(c,rules).length) selected="";
     box.innerHTML=hall(c,rules,level)+sheet(c,rules,level)+(labels[selected]?register(c,rules):"");
     const aside=box.querySelector(".magic-sheet");
-    if(aside) aside.inert=Boolean(labels[selected]&&selected!=="studies");
-    if(selected==="studies") paginate(box.querySelector(".magic-register"));
+    if(aside) aside.inert=Boolean(labels[selected]);
     paintPaper(box);
   }
   function show(key){
     const previous=selected;
     lesson=null;
-    if(key==="studies"){
-      if(previous!==school&&!previous.startsWith("magic_room_")) return;
-      studyRoom=previous;
-    }
     if(key!=="books") shelf="";
     else if(previous!=="books") shelf=previous.startsWith("magic_room_")?previous:"";
+    pupil="";
     selected=key;page=0;presenceReset();renderBuildingPage();
-    const focus=labels[key]&&key!=="studies"?".register-close,.plain-close":labels[key]?".magic-register [data-school]":key?".magic-sheet .titre-carte":'[data-school="'+previous+'"]';
+    const focus=labels[key]?".register-close,.plain-close":key?".magic-sheet .titre-carte":'[data-school="'+previous+'"]';
     $("building-view").querySelector(focus)?.focus({preventScroll:true});
   }
   function navigate(key){
     if(passage) return;
     const box=$("building-view"),scene=box.querySelector(".magic-camera");
-    if(selected==="studies"||!key.startsWith("magic_room_")||!campaignRules().buildingLevel(game.campaign,key)||
+    if(!key.startsWith("magic_room_")||!campaignRules().buildingLevel(game.campaign,key)||
        !scene?.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       show(key);return;
     }
@@ -333,7 +369,7 @@ const magicSchoolUi=(()=>{
     if(passage){ cancelPassage();return true; }
     if(lesson!==null){ show(selected);return true; }
     if(!selected) return false;
-    show(selected==="studies"?studyRoom:selected==="books"?shelf:"");return true;
+    show(selected==="books"?shelf:"");return true;
   }
   function bind(box){
     if(!box) return;
@@ -345,6 +381,13 @@ const magicSchoolUi=(()=>{
     box.addEventListener("click",event=>{
       const hit=event.target.closest("[data-school]"),step=event.target.closest("[data-school-step]");
       const train=event.target.closest("[data-captain-train]"),book=event.target.closest("[data-school-book]");
+      const choice=event.target.closest("[data-teach-study]");
+      if(choice){
+        event.stopPropagation();
+        pupil=choice.dataset.teachStudy;campPresence.page=0;
+        renderBuildingPage();
+        return;
+      }
       if(train){
         event.stopPropagation();
         page=0;
@@ -368,5 +411,13 @@ const magicSchoolUi=(()=>{
       if(box.querySelector("[data-school-step]")&&!event.target.closest(".steward-picks")) wheel(event);
     },{passive:false});
   }
-  return {render,reset,bind,back};
+  // Le menu du lieu, en bas à droite (screen-ui.js, hudPlaceOf ; Idan, 2026-12-26) : le hall, puis les salles construites,
+  // dans l'ordre des données ; il remplace la croix en haut des salles.
+  function places(c){
+    if(!c) return [];
+    const rules=campaignRules(),codes=(rules.campBuildingCodes?.()||Object.keys(doors).map(codeOf)).filter(code=>interiors.has(code));
+    return [{key:"hall",label:"Le hall"},...codes.filter(code=>rules.buildingLevel(c,code)>0).map(code=>({key:code,label:rules.campBuildingRow(code).nom}))];
+  }
+  function go(key){ presenceReset();navigate(key==="hall"?"":key); }
+  return {render,reset,bind,back,places,go};
 })();

@@ -717,9 +717,13 @@ l'entraînement libre et l'apprentissage des sorts.
   sort, **−3** si on le libère. Le capitaine ne change pas.
 - **Interface** : dans l'encart de l'École, « Apprentissages » (élève, sort, salle, jour, chance du lendemain au
   survol ; « Ajouter un professeur », « Libérer », « Le faire sortir ») ; le journal du matin annonce le sort appris.
-  Dans le parchemin d'une salle (Idan, 2026-12-26 : « On fait les raccourcis ») : « Apprentissages », ceux de la salle,
-  grisé quand personne n'y apprend ; « Apprendre un sort », la Bibliothèque réduite aux manuels de l'école de la salle,
-  grisé sans manuel ; fermer ramène à la salle.
+  Dans le parchemin d'une salle (Idan, 2026-12-26 : « On fait les raccourcis ») : « Apprendre un sort », la
+  Bibliothèque réduite aux manuels de l'école de la salle, grisé sans manuel, fermer ramène à la salle ; puis
+  « Assigner un professeur » (« Le bouton apprentissage n'est pas clair »), grisé quand personne ne connaît le sort de
+  ses élèves (sans élève aussi). Il ouvre à droite le parchemin des mercenaires présents (doc 11) : l'élève, s'il y en a
+  plusieurs, puis ceux qui connaissent son sort, le capitaine d'abord puis par Transmission du savoir décroissante,
+  chacun grisé s'il ne peut pas (en mission, déjà sollicité…) ; un clic le lui propose, sa réponse vient dans sa fiche.
+  Avec un professeur : sa carte, un clic le libère. « Le faire sortir » se demande dans la fiche de l'élève.
 
 **Perfectionner un sort à l'École** (Idan, 2026-11-02 : « consommer des manuels contre de l'xp de sort ») :
 

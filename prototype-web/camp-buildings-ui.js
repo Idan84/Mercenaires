@@ -205,7 +205,8 @@ function presenceCard(m,{detail="",busy=false,tip=""}={}){
 // les cartes du registre du Dispensaire, dix par page (5 × 2).
 // lead : la case du capitaine, en tête de la grille ; sans élève, la phrase vide prend le reste de la ligne.
 // foot : le bouton du capitaine, en bas du parchemin.
-function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot=""}){
+// close : ce que fait sa croix (par défaut, refermer le parchemin ; « Assigner un professeur » revient à ses élèves).
+function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot="",close="data-presence-close"}){
   if(campPresence.open!==key) return "";
   const all=lead?[lead,...cards]:cards;
   const pages=Math.max(1,Math.ceil(all.length/PRESENCE_PAGE));
@@ -213,7 +214,7 @@ function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",
   const shown=all.slice(campPresence.page*PRESENCE_PAGE,(campPresence.page+1)*PRESENCE_PAGE);
   if(lead&&!cards.length) shown.push(`<p class="presence-vide presence-vide--ligne">${esc(empty)}</p>`);
   return `<section class="dorm-sheet presence-sheet" aria-label="${esc(title)}">
-      <button type="button" class="sheet-close" data-presence-close aria-label="Fermer">×</button>
+      <button type="button" class="sheet-close" ${close} aria-label="Fermer">×</button>
       <h2 class="presence-titre">${esc(title)}</h2>
       ${places?`<div class="presence-jauge">${placesGauge(places.used,places.total,{icon:"mercenaires"})}</div>`:""}
       <p class="presence-texte">${esc(text)}</p>

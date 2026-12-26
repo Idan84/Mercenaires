@@ -36,12 +36,16 @@ permet d'agrandir un peu la carte ») ; Échap ouvre le menu de pause.
   d'opacité** (Idan, 2026-11-18). Au survol, un léger grossissement ; au clic, il s'enfonce et rebondit.
 - **À droite** : **Combat** (grisé tant qu'aucune escouade n'est arrivée ; sinon « Commencer le combat », ou un menu s'il
   y en a plusieurs), **Nouvelles** (le pigeon : rouvre les nouvelles du jour), **Journal** (s'ouvre au-dessus des
-  actions), **Discussions**, puis le **bouton du lieu** (son menu reprend les zones du lieu ; à la Taverne : Parler au
-  tavernier, Trouver une mission, Recruter, La Cave, La Cantine ; en attendant son dessin, un rond « ••• »).
-- **Le bouton du lieu sans sous-menu** (Idan, 2026-12-23 : « On n'a pas vraiment de sous menu ici, donc on laisse le
-  menu contextuel identique à celui du château. On le pose sur dortoir mais on peut changer vers les onglets du
-  château ») : à l'Intendance et au dortoir (Mes mercenaires compris), il porte le nom du lieu et son menu est celui du
-  château, les bâtiments construits, chacun vers sa page.
+  actions), **Discussions**, puis **deux boutons** (Idan, 2026-12-26 : « le premier devient tout le temps, le bouton
+  menu à partir du chateau (les batiments) le second apparait quand on est dans un batiment avec les différentes
+  salles ») : **Château**, partout au camp, son menu les bâtiments construits, chacun vers sa page ; puis le **lieu à
+  salles**, son menu ses salles : la Taverne (Parler au tavernier, Trouver une mission, Recruter, La Cave, La Cantine),
+  l'École de magie (le hall, puis ses salles construites), les Bains chauds (Bains chauds, Sauna). Ailleurs, le second
+  est caché, sa place reste. Il remplace la croix en haut des salles.
+- **Symétrie** (Idan, 2026-12-26 : « On peut largement resserrer l'espace entre les boutons. L'idée, c'est de rester
+  symétrique ») : l'écart entre les pictos, des deux côtés, à 40 % de celui de la culture ; leurs bords contre l'anneau
+  ne bougent pas. Au gabarit de l'Atelier des cultures (3840 × 2160), la zone des pictos de droite va de 520 à droite
+  du milieu à 250 du bord : quatre pictos et les deux boutons y tiennent.
 - **Discussions** : ceux qui attendent une réponse (déserteur, mutins, usurier, demande d'augmentation). Le matin, leurs
   scènes s'ouvrent toutes seules l'une après l'autre ; on peut les **fermer sans répondre** (« Plus tard » ou Échap) et y
   revenir par le picto. Le bouton Jour suivant rouvre la première qui attend.

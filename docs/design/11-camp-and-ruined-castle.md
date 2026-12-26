@@ -694,7 +694,7 @@ la durée des blessures.
 niveau (`assets/dispensary/level-1.webp` à `level-5.webp`). Un parchemin d'accueil : le niveau, le médecin (le nommer
 ou lui retirer le poste), « Voir les blessés » et l'amélioration. Les blessés : le module des mercenaires présents
 (ci-dessous), du plus près de guérir au plus loin. « Nommer un médecin » montre les candidats dans le registre (20 par
-page, 4 × 5), par Médecine décroissante ; la croix et Échap reviennent à l'accueil ; le bouton du lieu de la barre du
+page, 4 × 5), par Médecine décroissante ; la croix et Échap reviennent à l'accueil ; le bouton Château de la barre du
 bas mène aux bâtiments. Sans blessé, la phrase de Chatty reste (Idan, 2026-12-23 : « On garde la phrase ! ») :
 « Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n'est rentré. »
 
@@ -703,8 +703,8 @@ niveau (`assets/baths/baths-1.webp` à `baths-5.webp`) ; le parchemin : le nivea
 « Voir les fatigués » (les mercenaires présents, du plus près d'être reposé au plus loin) et l'amélioration. Le sauna
 se construit depuis cette page ; construit, sa porte (une par niveau du sauna, `door-1.webp` à `door-5.webp`) s'ouvre
 d'un zoom sur son intérieur, un par niveau (`sauna-1.webp` à `sauna-5.webp`) : places, « À l'entraînement » (le
-capitaine s'y inscrit, ci-dessous) et amélioration (au plus le niveau des bains). La croix et Échap ramènent aux
-bains.
+capitaine s'y inscrit, ci-dessous) et amélioration (au plus le niveau des bains). Le second bouton de la barre du bas
+(Bains chauds, Sauna) et Échap ramènent aux bains ; plus de croix en haut du sauna (Idan, 2026-12-26).
 
 **Les mercenaires présents** (Idan, 2026-12-26), le même module au Dispensaire, aux Bains, au Sauna et dans les salles
 de l'École. La Salle généraliste n'est qu'un bouton du parchemin de l'École (« Salle généraliste »), qui ouvre le
@@ -719,7 +719,8 @@ case (« Dès demain » avant son premier jour), avec une petite croix en haut �
 La croix du parchemin et Échap le referment, changer de lieu aussi. Les deux lignes sont validées (Idan, 2026-12-26) :
 celle du Dispensaire est d'Idan, les autres reprennent la compétence travaillée par la salle. Dans le parchemin d'une
 salle (Sauna, salles de l'École), sous le titre de niveau, ni les places (la jauge du module les montre) ni ce
-qu'entraîne la salle ; pas de picto de l'école pour l'instant ; un peu d'air au-dessus de « Faire venir des esclaves ».
+qu'entraîne la salle ; pas de picto de l'école pour l'instant ; un peu d'air au-dessus de « Faire venir des esclaves » ;
+pas de croix en haut : le second bouton de la barre du bas (le lieu et ses salles) et Échap (Idan, 2026-12-26).
 Le parchemin du Dispensaire, des Bains et du Sauna est centré en hauteur entre la barre du haut et la chaîne de la
 barre du bas (Idan, 2026-12-24).
 

@@ -68,13 +68,10 @@ const missing={ok:false,status:404,headers:{get:()=>"text/html"},json:async()=>(
   const {CultureCuirs:C}=require("../prototype-web/culture-cuirs.js");
   const {HUD_BARS}=require("../prototype-web/hud-bars.js");
   const kits=require("../data/reference/culture-kits.json").rows,kitDe=cle=>kits.find(k=>k.cle===cle)||null;
-  assert.equal(C.NEUTRES.length,9,"les neuf cuirs neutres de Chatty");
-  for(const cle of C.NEUTRES) assert.ok(fs.existsSync(path.join(web,"assets/fiche/cuirs",cle+".webp")),cle+" : son cuir neutre");
-  for(const f of ["cuir.webp","grain.webp"]) assert.ok(fs.existsSync(path.join(web,"assets/fiche/cuirs",f)),f);
-  assert.deepEqual({...C.source("elfes-noirs",{kit:kitDe("elfes-noirs")})},{type:"neutre",url:"assets/fiche/cuirs/elfes-noirs.webp",panneau:"assets/fiche/cuirs/cuir.webp"},
-    "un cuir neutre prime sur le kit");
-  assert.deepEqual({...C.source("terres-des-deux-fleuves",{kit:kitDe("terres-des-deux-fleuves"),base:"/"})},
-    {type:"kit",url:"/assets/fiche/kits/terres-des-deux-fleuves/texture.webp",panneau:"/assets/fiche/competences/cuir.webp"},"sinon la texture du kit");
+  // La texture actuelle de chaque culture (Idan, 2026-12-26 : « Texture actuelle ») : celle de son kit, sinon de sa barre.
+  assert.ok(!fs.existsSync(path.join(web,"assets/fiche/cuirs")),"pas de cuirs neutres");
+  assert.deepEqual({...C.source("elfes-noirs",{kit:kitDe("elfes-noirs"),base:"/"})},
+    {type:"kit",url:"/assets/fiche/kits/elfes-noirs/texture.webp",panneau:"/assets/fiche/competences/cuir.webp"},"la texture du kit");
   const nordiques=C.source("tribus-nordiques",{barre:HUD_BARS["tribus-nordiques"]});
   assert.equal(nordiques.type,"barre");
   assert.equal(nordiques.url,"assets/hud/barres/tribus-nordiques/center.webp","sinon celle de sa barre du camp");
@@ -87,11 +84,11 @@ const missing={ok:false,status:404,headers:{get:()=>"text/html"},json:async()=>(
   assert.equal(C.cartouche(nordiques,C.defaut(null),"#6b727a","56px"),
     'background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0)),url("assets/hud/barres/tribus-nordiques/center.webp") 50% calc(56px * -1.0377)/max(100%,calc(56px * 8.9087)) calc(56px * 2.9563) no-repeat,#6b727a;background-blend-mode:normal,soft-light,normal',
     "à 100 % : la texture placée comme sur la fiche au survol, teinte en lumière douce");
-  assert.match(C.cartouche(C.source("elfes-noirs"),{taille:200,voile:"#0c0210",opacite:30},"#5b2463","81px"),
-    /^background:linear-gradient\(rgba\(12,2,16,0\.3\),rgba\(12,2,16,0\.3\)\),url\("assets\/fiche\/cuirs\/elfes-noirs\.webp"\) 50% 50%\/calc\(81px \* 12\.6295\) auto repeat,#5b2463;/,
-    "le cuir neutre en tuile de 512 px × taille, sous son voile");
-  assert.equal(C.panneau(C.source("cites-libres"),{taille:100,voile:"#1e0408",opacite:10},"#746e7f"),
-    'background:linear-gradient(rgba(30,4,8,0.1),rgba(30,4,8,0.1)),url("assets/fiche/cuirs/cuir.webp") 50% 20%/130% 330%,#746e7f;background-blend-mode:normal,soft-light,normal');
+  assert.match(C.cartouche(C.source("elfes-noirs",{kit:kitDe("elfes-noirs")}),{taille:200,voile:"#0c0210",opacite:30},"#5b2463","81px"),
+    /^background:linear-gradient\(rgba\(12,2,16,0\.3\),rgba\(12,2,16,0\.3\)\),url\("assets\/fiche\/kits\/elfes-noirs\/texture\.webp"\) 50% 50%\/calc\(81px \* 6\.3148\) auto repeat,#5b2463;/,
+    "la texture du kit en tuile de 256 px × taille, sous son voile");
+  assert.equal(C.panneau(C.source("cites-libres",{kit:kitDe("cites-libres")}),{taille:100,voile:"#1e0408",opacite:10},"#746e7f"),
+    'background:linear-gradient(rgba(30,4,8,0.1),rgba(30,4,8,0.1)),url("assets/fiche/competences/cuir.webp") 50% 20%/130% 330%,#746e7f;background-blend-mode:normal,soft-light,normal');
 
   // La Charte : une ligne par culture, la couleur enregistrée, le nuancier et le code, « Dépôt » quand elle diffère.
   const posts=[];
@@ -124,9 +121,9 @@ const missing={ok:false,status:404,headers:{get:()=>"text/html"},json:async()=>(
   assert.match(html,/data-couleur-ligne="cites-libres"[^>]*>[\s\S]*?data-couleur-depot="cites-libres" hidden>/,"au dépôt : pas de bouton");
   // Le cuir dans la ligne : le cartouche du nom (ornement, « Titre ») et un panneau, teints de la couleur de la culture.
   const ligneDe=cle=>html.slice(html.indexOf(`data-couleur-ligne="${cle}"`),html.indexOf("data-couleur-ligne=",html.indexOf(`data-couleur-ligne="${cle}"`)+20));
-  assert.match(ligneDe("elfes-noirs"),/data-cuir-cartouche="elfes-noirs" data-cuir-h="40px" style="background:linear-gradient\(rgba\(12,2,16,0\.3\),rgba\(12,2,16,0\.3\)\),url\(&quot;\/assets\/fiche\/cuirs\/elfes-noirs\.webp&quot;\)[^"]*,#334455;background-blend-mode:normal,soft-light,normal"><i class="cc-orn"><\/i><em>Titre<\/em>/,
-    "le cuir neutre, le voile du kit, la couleur enregistrée");
-  assert.match(ligneDe("elfes-noirs"),/data-cuir-panneau="elfes-noirs" style="[^"]*\/assets\/fiche\/cuirs\/cuir\.webp[^"]*#334455/);
+  assert.match(ligneDe("elfes-noirs"),/data-cuir-cartouche="elfes-noirs" data-cuir-h="40px" style="background:linear-gradient\(rgba\(12,2,16,0\.3\),rgba\(12,2,16,0\.3\)\),url\(&quot;\/assets\/fiche\/kits\/elfes-noirs\/texture\.webp&quot;\)[^"]*,#334455;background-blend-mode:normal,soft-light,normal"><i class="cc-orn"><\/i><em>Titre<\/em>/,
+    "la texture du kit, son voile, la couleur enregistrée");
+  assert.match(ligneDe("elfes-noirs"),/data-cuir-panneau="elfes-noirs" style="[^"]*\/assets\/fiche\/competences\/cuir\.webp[^"]*#334455/);
   assert.match(ligneDe("tribus-nordiques"),/--cc-orn:url\('\/assets\/fiche\/ornements\/corbeau\.svg'\)[\s\S]*\/assets\/hud\/barres\/tribus-nordiques\/center\.webp/,
     "son ornement et la texture de sa barre");
   assert.match(ligneDe("elfes-sylvains"),/--cc-orn:url\('\/assets\/fiche\/kits\/elfes-sylvains\/titre\.webp'\)/,"l'ornement de son kit");

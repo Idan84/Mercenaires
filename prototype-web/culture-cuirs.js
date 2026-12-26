@@ -6,19 +6,17 @@
 // - taille : l'échelle de la texture, en % (100 : la taille de base) ;
 // - voile : une couleur posée par-dessus, et son opacité en % ;
 // - la teinte : la couleur de la culture (culture-colors.json), sous la texture, mêlée en lumière douce.
-// La texture : les neuf cuirs neutres de Chatty (relief gris moyen, assets/fiche/cuirs/<clé>.webp), où la teinte prend
-// telle quelle ; sinon la texture actuelle de la culture (Idan : « Texture actuelle »), teintée par-dessus : celle de son
-// kit (assets/fiche/kits/<clé>/), ou celle de sa barre du camp (assets/hud/barres/<clé>/center.webp).
+// La texture : la texture actuelle de la culture (Idan : « Texture actuelle »), teintée par-dessus : celle de son kit
+// (assets/fiche/kits/<clé>/), ou celle de sa barre du camp (assets/hud/barres/<clé>/center.webp) ; les panneaux gardent
+// leur cuir (assets/fiche/competences/cuir.webp).
 // Sans réglage : taille 100 %, le voile du kit (sa teinte et son « sombre »), sinon pas de voile.
 // Logique pure, sans DOM : la Design Lab l'emploie (design/charte-lab.js).
 const CultureCuirs=(()=>{
   const HEX=/^#[0-9a-f]{6}$/i;
-  const NEUTRES=["cites-libres","elfes-des-grandes-cites","elfes-noirs","elfes-sylvains","empire-de-la-nuit-blanche",
-    "nains-des-montagnes","nains-du-chaos","nains-esclaves","royaumes-du-soleil-levant"];
   const TAILLE={min:25,max:400},OPACITE={min:0,max:100};
-  // Les tuiles, en hauteurs du cartouche du nom (81,08 px sur la fiche au survol, hover-card-ui.js) : le cuir neutre à
-  // 512 px (sa taille réelle), la texture d'un kit à 256 px (--hc-kit-grain).
-  const CARTOUCHE=81.08,TUILE={neutre:512/CARTOUCHE,kit:256/CARTOUCHE};
+  // La tuile d'un kit, en hauteurs du cartouche du nom (81,08 px sur la fiche au survol, hover-card-ui.js) : 256 px
+  // (--hc-kit-grain).
+  const CARTOUCHE=81.08,TUILE={kit:256/CARTOUCHE};
   // La marge de la texture de la barre du camp autour de sa bande (hover-card-ui.js, HOVER_TEXTURE_INSET).
   const MARGE_BARRE=.08;
   const FOND="#1d2a22";
@@ -28,10 +26,9 @@ const CultureCuirs=(()=>{
   const rgba=(hex,opacite)=>`rgba(${[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(",")},${+(opacite/100).toFixed(3)})`;
   const nombre=v=>typeof v==="number"&&Number.isFinite(v);
 
-  // La texture du cuir d'une culture : {type:"neutre"|"kit"|"barre", url, et pour la barre sa géométrie}.
+  // La texture du cuir d'une culture : {type:"kit"|"barre", url, et pour la barre sa géométrie}.
   // base : le préfixe des chemins ("" dans le jeu, "/" dans la Design Lab).
   function source(cle,{kit=null,barre=null,base=""}={}){
-    if(NEUTRES.includes(cle)) return {type:"neutre",url:`${base}assets/fiche/cuirs/${cle}.webp`,panneau:`${base}assets/fiche/cuirs/cuir.webp`};
     const panneau=`${base}assets/fiche/competences/cuir.webp`;
     if(kit) return {type:"kit",url:`${base}${kit.dossier}/${kit.geometrie.texture}`,panneau};
     if(barre){
@@ -79,6 +76,6 @@ const CultureCuirs=(()=>{
     return couches(`url("${src.panneau}") 50% 20%/${+(130*t).toFixed(1)}% ${+(330*t).toFixed(1)}%`,reglage,teinte);
   }
 
-  return {NEUTRES,TAILLE,OPACITE,source,defaut,propre,meme,cartouche,panneau,rgbHex};
+  return {TAILLE,OPACITE,source,defaut,propre,meme,cartouche,panneau,rgbHex};
 })();
 if(typeof module!=="undefined") module.exports={CultureCuirs};

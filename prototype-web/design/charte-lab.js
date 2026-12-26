@@ -80,7 +80,7 @@ const CharteLab=(()=>{
     }
     reglage.saved=Object.fromEntries(Object.entries(objet(live?.couleurs)).filter(([cle,hex])=>reglage.depot[cle]&&HEX.test(hex)).map(([cle,hex])=>[cle,hex.toLowerCase()]));
     reglage.hudSaved=Object.fromEntries(Object.entries(objet(live?.hud)).map(([cle,v])=>[cle,hudPropre(v)]).filter(([cle,v])=>reglage.depot[cle]&&v));
-    // Le cuir : sa texture (cuir neutre, kit ou barre du camp), son réglage par défaut et celui enregistré.
+    // Le cuir : sa texture (kit ou barre du camp), son réglage par défaut et celui enregistré.
     const ornements=Object.fromEntries([...(survol.match(/const HOVER_TITLE_ORNAMENTS=\{([\s\S]*?)\};/)?.[1]||"").matchAll(/"([a-z-]+)":"([a-z-]+)"/g)].map(m=>[m[1],m[2]]));
     const barres=typeof HUD_BARS!=="undefined"?HUD_BARS:{};
     reglage.sources={};reglage.ornements={};reglage.cuirDepot={};
@@ -115,7 +115,7 @@ const CharteLab=(()=>{
   // Les fonds du cuir de la culture : le cartouche du nom (haut de h) et un panneau de cuir, avec sa couleur.
   const cartoucheCss=(cle,h)=>CUIR&&reglage.sources[cle]?CUIR.cartouche(reglage.sources[cle],cuirDe(cle),couleur(cle),h):"";
   const panneauCss=cle=>CUIR&&reglage.sources[cle]?CUIR.panneau(reglage.sources[cle],cuirDe(cle),couleur(cle)):"";
-  const SOURCES={neutre:"Cuir neutre (Chatty)",kit:"Texture du kit",barre:"Texture de la barre du camp",aucune:"Sans texture"};
+  const SOURCES={kit:"Texture du kit",barre:"Texture de la barre du camp",aucune:"Sans texture"};
 
   async function compute(){
     loadFonts();

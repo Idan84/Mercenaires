@@ -372,7 +372,7 @@ l'élève sache ; s'il part en mission, son apprentissage est en pause (§16) ; 
 
 **Le hall de l'École, replié** (Idan, 2026-12-26 : « un bouton retractable : à l'ouverture, on a à un bandeau à gauche
 avec marqué sur le côté Ecole de Magie. Au clic, il s'ouvre et met le bandeau actuel ») : à l'arrivée dans l'École, le
-parchemin du hall est replié en un bandeau de 84 px, de sa hauteur, « École de magie » écrit de bas en haut, et l'on voit
+parchemin du hall est replié en un bandeau de 84 px, de sa hauteur, « École de magie » écrit de bas en haut ; on voit
 tout le hall et ses dix portes. Au clic, le parchemin se déplie depuis le bandeau en un quart de seconde ; ouvert, il le
 reste pendant la visite (une salle, puis le retour au hall) ; sa languette « ‹ », au bord droit, ou Échap le replient.
 Les salles gardent leur parchemin ouvert.

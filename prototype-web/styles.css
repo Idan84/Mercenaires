@@ -2401,8 +2401,9 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 /* La carte du directeur (Idan, 2026-12-26 : « On fait en dessous, un composant directeur ») : l'avatar à gauche, ou un carré
    + de la même taille quand le poste est vacant ; le titre du poste en police fine, le nom dessous en plus gros (« Proposer
    le poste » s'il est vacant) ; l'icône de discussion à droite. */
+/* Dessous, la fine ligne du Dispensaire ; au-dessus, 10 px pour respirer (Idan, 2026-12-26). */
 .carte-directeur{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;column-gap:20px;align-self:stretch;
-  margin:0;text-align:start}
+  margin:10px 0 0;padding-bottom:16px;border-bottom:1px solid #83592799;text-align:start}
 .carte-directeur>button{all:unset;box-sizing:border-box;cursor:pointer}
 .carte-directeur>button:disabled{cursor:default;opacity:.55}
 .carte-directeur>button:focus-visible{outline:2px solid #a9814f;outline-offset:3px}

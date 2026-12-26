@@ -54,9 +54,6 @@
 @media(prefers-reduced-motion:reduce){
   .bath-scene.is-entering :is(.bath-world,.bath-interior),.bath-scene.is-entering+.bath-room {animation:none}
 }
-#building-view.baths .bath-home {
-  height:min(647px,100%); grid-template-rows:2fr 1fr 1fr;
-}
 .baths header :is(span,strong) {display:block}
 .baths header strong {margin:8px auto 0;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
 .bath-home header span {margin-top:4px;font:500 18px/1.2 var(--police-texte);color:var(--encre)}

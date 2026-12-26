@@ -722,7 +722,8 @@ salle (Sauna, salles de l'École), sous le titre de niveau, ni les places (la ja
 qu'entraîne la salle ; pas de picto de l'école pour l'instant ; un peu d'air au-dessus de « Faire venir des esclaves » ;
 pas de croix en haut : le second bouton de la barre du bas (le lieu et ses salles) et Échap (Idan, 2026-12-26).
 Le parchemin du Dispensaire, des Bains et du Sauna est centré en hauteur entre la barre du haut et la chaîne de la
-barre du bas (Idan, 2026-12-24).
+barre du bas (Idan, 2026-12-24), à la hauteur de son contenu, avec un peu d'air au-dessus de « Faire venir des
+esclaves », comme les salles (Idan, 2026-12-26 : « Version ajustée »).
 
 ### Mémorial
 

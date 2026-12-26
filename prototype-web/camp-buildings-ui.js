@@ -506,12 +506,6 @@ function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;
 }
-// Le petit lien vers la fenêtre des lieutenants (Idan, 2026-12-23 ; lieutenant-ui.js), dès le premier quartier.
-function lieutenantsLink(c){
-  if(!(Number(campaignRules().lieutenantQuarters(c))>0)) return "";
-  const label=game.referenceData?.lieutenantDialogue?.panel?.link||"Mes lieutenants";
-  return `<button type="button" class="dorm-link" data-lieutenants-open>${esc(label)}</button>`;
-}
 function renderDormitory(){
   const box=$("dormitory-view"),c=game.campaign;
   if(!box||!c) return;
@@ -555,7 +549,7 @@ function renderDormitory(){
     ${levelSubtitle(quality.nom,quality.niveau,"\u00a0")}
     <div class="dorm-places">${dormitoryIcon("lit")}<strong>${dormitoryPlacesText(used)} / ${fmt(capacity)} places</strong><span>${dormitoryPlacesText(free)} place${free>1?"s":""} libre${free>1?"s":""}</span></div>
     <div class="dorm-bar" role="meter" aria-label="Places occupées" aria-valuemin="0" aria-valuemax="${capacity}" aria-valuenow="${used}"><i style="width:${fill}%"></i></div>
-    <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}${lieutenantsLink(c)}</p>
+    <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}</p>
     ${dormitoryLieutenants(c)}
     ${work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:""}
     <i class="dorm-rule" aria-hidden="true"></i>

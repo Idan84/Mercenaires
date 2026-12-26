@@ -321,7 +321,7 @@ assert.deepEqual(log.at(-1),{message:"Le dortoir est agrandi : +5 places, 45 en 
 Object.assign(game.campaign.company.camp,{construction:null,dormitoryQuality:1,lieutenantQuarters:1});
 game.campaign.company.gold=10000;game.campaign.company.wood=5000;game.campaign.company.stone=5000;
 ui.renderCampBuildings();
-assert.match(dormitory(),/Quartiers du lieutenant : 1<button type="button" class="dorm-link" data-lieutenants-open>Mes lieutenants<\/button><\/p>/,"le petit lien (Idan, 2026-12-23)");
+assert.match(dormitory(),/Quartiers du lieutenant : 1<\/p>/,"plus de lien Mes lieutenants : les cases les montrent (Idan, 2026-12-26)");
 assert.match(dormitory(),row('data-dorm-quarter disabled title="Quartier du lieutenant n° 2"','<small>Dortoir de niveau 2 requis</small>[\\s\\S]*?<span class="dorm-cost">[^]*?4 000<'));
 game.campaign.company.wood=0;
 ui.renderDormitory();

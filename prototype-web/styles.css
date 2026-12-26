@@ -2391,9 +2391,9 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 /* Sous le titre de la carte, le sous-titre de niveau à l'écart du Dortoir (9 px), aussi dans un en-tête. */
 header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 /* Le sous-titre de niveau, le même sur tous les parchemins (Idan, 2026-12-26 : « On fait une sorte de composant sous titre
-   niveau ») : le titre du niveau à gauche, dans la police de « Paille humide » ; « Niveau N » sur la même ligne, dans sa
-   police, alignés par le bas ; dessous, à gauche, ce que dit le niveau. */
-.sous-titre-niveau{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;align-self:stretch;gap:2px 16px;margin:0;text-align:start}
+   niveau ») : le titre du niveau à gauche, dans la police de « Paille humide » ; « Niveau N » juste après, dans sa police,
+   alignés par le bas ; dessous, à gauche, ce que dit le niveau. */
+.sous-titre-niveau{display:grid;grid-template-columns:minmax(0,max-content) 1fr;align-items:baseline;align-self:stretch;gap:2px 12px;margin:0;text-align:start}
 .sous-titre-niveau .stn-nom{font:700 32px/1.1 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--bordeaux,#7a1f1c);text-wrap:balance}
 .sous-titre-niveau :is(.stn-niveau,.stn-detail){margin:0;font:600 19px/1.2 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre-2,#64492e)}
 .sous-titre-niveau .stn-niveau{white-space:nowrap}

@@ -193,11 +193,17 @@ const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").re
 const log=[],styles={};
 let saved=0,rendered=0;
 const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:(key,value)=>{ styles[key]=value; }}}};
-const game={campaign:rules.createCampaign({captain,squad:[]})};
+const game={campaign:rules.createCampaign({captain,squad:[]}),referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
-const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab,chooseBuildSlaves};")(
-  game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub);
+// Le template des parchemins (parchemin-ui.js) : le Dortoir et son parchemin Construction en sont des pages ; ses
+// briques à lui sont rangées par camp-buildings-ui.js (la case des esclaves vient de ce fichier).
+let uiRef=null;
+const parcheminUi=new Function("game","campaignRules","esc","fmt","slavesToggle",
+  fs.readFileSync(path.join(ROOT,"prototype-web","parchemin-ui.js"),"utf8")+"\nreturn parcheminUi;")(game,()=>rules,esc,fmt,(...a)=>uiRef.slavesToggle(...a));
+const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document","parcheminUi",
+  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab,chooseBuildSlaves,slavesToggle};")(
+  game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub,parcheminUi);
+uiRef=ui;
 // Le Dortoir et son parchemin Construction, à droite (Idan, 2026-12-26).
 const company=()=>elements["camp-buildings"].innerHTML,sheet=()=>elements["dormitory-view"].innerHTML,build=()=>$("dormitory-build").innerHTML;
 const dormitory=()=>sheet()+build();
@@ -235,7 +241,7 @@ ui.renderCampBuildings();
 // (« C'est bien de voir ce qu'on peut monter ») ; le Dortoir s'améliore sur sa page : sa carte, dans Mes bâtiments, y mène.
 assert.match(company(),/^<div class="build-tabs" role="tablist"><button type="button" role="tab" class="build-tab" data-construction-tab="build" aria-selected="true">À construire <span>\d+<\/span><\/button><button type="button" role="tab" class="build-tab" data-construction-tab="owned" aria-selected="false">Mes bâtiments <span>1<\/span>/);
 assert.doesNotMatch(company(),/Dortoir/,"le Dortoir n'est pas à construire");
-game.referenceData={dormitoryQuality:reference.dormitoryQuality};
+game.referenceData={...game.referenceData,dormitoryQuality:reference.dormitoryQuality};
 ui.chooseConstructionTab("owned");
 assert.match(company(),/<article class="build-card build-card--dormitory">\s*<div class="build-card-art" style="background-image:url\('assets\/dormitory\/dortoir-10\.jpg'\)"/,"l'image du niveau 10 (« l'effet Big Mac »)");
 assert.match(company(),/<h4>Dortoir <small>niveau 0<\/small><\/h4>\s*<p class="build-card-text">Paille humide · 0 \/ 25 places occupées<\/p>/);
@@ -257,25 +263,30 @@ assert.equal($("dormitory-build").hidden,false);
   assert.match(styles,/--parchemin-pad:40px;--parchemin-pad-bas:40px;--parchemin-ecart:10px;/);
   assert.match(styles,/\.parchemin\{box-sizing:border-box;width:var\(--parchemin-w\);padding:var\(--parchemin-pad\) var\(--parchemin-pad\) var\(--parchemin-pad-bas\)\}/);
   assert.match(styles,/\.parchemin \.dorm-rows\{gap:var\(--parchemin-ecart\)\}/);
-  for(const [f,markup] of [["camp-buildings-ui.js",'<div class="dorm-sheet parchemin">'],["index.html",'<nav id="merchant-home" class="dorm-sheet parchemin"'],
-    ["dispensary-ui.js",'"dorm-sheet parchemin disp-home"'],["baths-ui.js",'"dorm-sheet parchemin disp-home bath-room"'],
-    ["magic-school-ui.js",'"dorm-sheet parchemin magic-sheet'],["canteen-ui.js",'"canteen-menu parchemin']])
+  for(const [f,markup] of [["index.html",'<nav id="merchant-home" class="dorm-sheet parchemin"'],
+    ["parchemin-ui.js",'return `<${tag} class="${esc(classes)}">']])
     assert.ok(web(f).includes(markup),f+" : la classe commune");
+  // Le Dispensaire, les Bains et le Sauna : le template des parchemins écrit la classe commune, leur page la leur.
+  const pagesParchemins=require("../data/reference/parchemins.json").rows;
+  for(const [cle,classe] of [["dispensaire","disp-home"],["bains","disp-home bath-home"],["sauna","disp-home bath-room"],
+    ["ecole","magic-sheet"],["salle_ecole","magic-sheet"],["dortoir",""],["construction_dortoir","dorm-build-sheet"]])
+    assert.equal(pagesParchemins.find(p=>p.cle===cle).classe,("dorm-sheet parchemin "+classe).trim(),cle+" : sa classe");
+  assert.equal(pagesParchemins.find(p=>p.cle==="cantine").classe,"canteen-menu parchemin","la Cantine : sa classe");
   assert.ok(web("index.html").includes('<div class="dormitory-panel qm-menu">\n          <div class="dorm-sheet parchemin">'),"l'Intendance");
   // Les mercenaires présents : sa feuille, Échap qui le referme d'abord, la jauge du Dortoir partagée.
   assert.ok(web("index.html").includes('<link rel="stylesheet" href="presence.css" />'));
   assert.match(web("screen-ui.js"),/typeof campPresence!=="undefined"&&campPresence\.open\)\{\s*event\.preventDefault\(\);\s*presenceReset\(\);\s*renderBuildingPage\(\);/);
   assert.match(web("presence.css"),/\.dorm-sheet\.presence-sheet\{--presence-h:640px;position:fixed;/);
-  assert.match(web("camp-buildings-ui.js"),/\$\{placesGauge\(used,capacity,\{count:dormitoryPlacesText\}\)\}/);
+  assert.match(web("camp-buildings-ui.js"),/placesGauge\(used,capacity,\{count:dormitoryPlacesText\}\)/);
   for(const f of ["intendance.css","merchant-home.css","dispensary.css","baths.css","magic-school.css"])
     assert.doesNotMatch(web(f),/padding:40px 40px \d+px/,f+" : pas de marge intérieure locale");
 }
-assert.match(build(),/^<div class="dorm-sheet parchemin dorm-build-sheet">\s*<p class="titre-carte">Construction<\/p>\s*<button type="button" class="sheet-close" data-dorm-build-close/);
+assert.match(build(),/^<div class="dorm-sheet parchemin dorm-build-sheet">\s*<p class="titre-carte" tabindex="-1">Construction<\/p>\s*<button type="button" class="sheet-close" data-dorm-build-close/);
 assert.match(build(),/data-dorm-vip disabled>[\s\S]*?<b>Construire une chambre VIP<\/b><small>À venir<\/small>/);
 assert.match(sheet(),/data-dorm-build aria-pressed="true"/);
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");
 // Sous le titre, plus de fatigue : la place de la ligne reste (Idan, 2026-12-26).
-assert.match(dormitory(),/<p class="titre-carte">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><span class="stn-detail">\u00a0<\/span><\/div>/);
+assert.match(dormitory(),/<p class="titre-carte" tabindex="-1">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><span class="stn-detail">\u00a0<\/span><\/div>/);
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
 assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");

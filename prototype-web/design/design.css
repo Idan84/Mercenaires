@@ -142,15 +142,38 @@ details.cov-family{margin-top:10px}details.cov-family summary{cursor:pointer;fon
 .couleurs-outils button:disabled{opacity:.45;cursor:default}
 .couleurs-outils .couleurs-enregistrer:enabled{background:#7a1f1c;border-color:#7a1f1c;color:#fff}
 .couleurs-liste{display:grid;gap:4px}
-.couleurs-ligne{display:grid;grid-template-columns:150px minmax(0,1fr) 54px 44px 86px 132px 150px 30px;gap:10px;align-items:center;background:#fff;border:1px solid #e1d9cc;border-radius:8px;padding:5px 10px}
+.couleurs-ligne{display:grid;grid-template-columns:190px minmax(0,1fr) 54px 44px 86px 132px 150px 30px;gap:10px;align-items:center;background:#fff;border:1px solid #e1d9cc;border-radius:8px;padding:5px 10px}
 .couleurs-ligne{scroll-margin-top:64px}
 .couleurs-ligne.is-change{border-color:#b08a3c;box-shadow:inset 3px 0 0 #b08a3c}
 .couleurs-ligne strong{font-size:.9rem;overflow-wrap:anywhere}
-.couleurs-barre{height:30px;border-radius:4px;background:#2a211b center/auto 100% repeat-x;border:1px solid rgba(0,0,0,.2)}
-/* Le cuir de la fiche au survol à cette couleur : le même mélange que .hc-leather (styles.css). */
-.couleurs-cuir{height:30px;border-radius:5px;border:2px double #cda45e;box-sizing:border-box;
-  background:linear-gradient(#1208048c,#10090877,#140706ad),url("/assets/fiche/competences/cuir.webp") 50% 20%/130% 330%,var(--c);
-  background-blend-mode:normal,multiply,normal}
+/* Le cuir de la culture (Idan, 2026-12-26 : « Taille du cuir. Voile sur le cuir. et couleur qui va teinter les cuirs de
+   la culture ») : son cartouche du nom avec l'ornement et « Titre » (comme le tableau des 32 cultures), et un panneau de
+   cuir ; leur fond vient de culture-cuirs.js (voile, texture en lumière douce, couleur de la culture). */
+.couleurs-cartouche,.cca-cartouche{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:4px;border:1px solid rgba(0,0,0,.2);overflow:hidden;
+  color:#eadcbc;font-family:"EB Garamond",Georgia,serif}
+.couleurs-cartouche{height:40px}
+.couleurs-cartouche em,.cca-cartouche em{font-style:italic;font-weight:500;filter:drop-shadow(0 1px 2px rgba(0,0,0,.85))}
+.couleurs-cartouche em{font-size:17px}
+.cc-orn{flex:none;width:26px;height:6px;background:#eadcbc;filter:drop-shadow(1px 1px 1.5px rgba(0,0,0,.65));
+  -webkit-mask:var(--cc-orn) center/contain no-repeat;mask:var(--cc-orn) center/contain no-repeat}
+.cc-orn--r{transform:scaleX(-1)}
+.couleurs-cuir{height:30px;border-radius:5px;border:2px double #cda45e;box-sizing:border-box}
+.couleurs-cuir-reglage{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 0 0;font-size:.82rem;color:#4d463e}
+.couleurs-cuir-reglage label{display:flex;align-items:center;gap:6px}
+.couleurs-cuir-reglage input[type=range]{width:150px}
+.couleurs-cuir-reglage input[type=color]{width:40px;height:28px;padding:0;border:1px solid #d8cfc2;border-radius:5px;background:none;cursor:pointer}
+.couleurs-cuir-reglage output{min-width:44px;font:600 .8rem ui-monospace,Consolas,monospace}
+.couleurs-cuir-reglage small{color:#857a6e}
+.couleurs-cuir-apercu{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:4px 0}
+.cca-cartouche{flex-direction:column;gap:3px;width:538px;max-width:100%;height:81px;box-sizing:border-box;border-radius:6px}
+.cca-cartouche b{font:700 30px/1.05 "EB Garamond",Georgia,serif;color:#f0dfb6;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.cca-cartouche p{display:flex;align-items:center;gap:6px;margin:0}
+.cca-cartouche em{font-size:23px}
+.cca-cartouche .cc-orn{width:52px;height:12px}
+.cca-panneau{display:grid;justify-items:center;align-content:center;gap:2px;width:260px;height:70px;box-sizing:border-box;border:3px double #cda45e;border-radius:10px;
+  box-shadow:0 0 0 1px #512608,0 3px 6px #441c0966,inset 0 0 14px #120604;color:#fff1d3;font-family:"EB Garamond",Georgia,serif;text-shadow:0 1px 3px #000}
+.cca-panneau span{font-size:.85rem}
+.cca-panneau b{font-size:1.3rem}
 .couleurs-ligne input[type=color]{width:44px;height:30px;padding:0;border:1px solid #d8cfc2;border-radius:5px;background:none;cursor:pointer}
 .couleurs-ligne input[type=text]{width:100%;box-sizing:border-box;padding:5px 6px;border:1px solid #d8cfc2;border-radius:5px;font:600 .82rem ui-monospace,Consolas,monospace}
 .couleurs-depot{font-size:.75rem;padding:4px 8px;color:#5c5249;white-space:nowrap}

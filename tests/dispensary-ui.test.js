@@ -17,9 +17,9 @@ const box={
   }
 };
 const company={gold:4000,roster:[],captainId:0};
-const game={campaign:{company,day:1}};
+const game={campaign:{company,day:1},referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 const rules={
-  campBuildingRow:()=>({nom:"Dispensaire"}),buildingLevel:()=>level,buildingWork:()=>work,
+  campBuildingRow:code=>require("../data/reference/camp-buildings.json").rows.find(r=>r.code===code)||{nom:"Dispensaire"},buildingLevel:()=>level,buildingWork:()=>work,
   nextBuildingLevel:()=>level===5?null:{level:level+1,gold:2000,days:8},
   campBuildingEffects:()=>({woundFactor:.65}),expeditionOf:()=>null
 };
@@ -31,7 +31,7 @@ const context=vm.createContext({
   mercenaryTagLists:()=>new Map(),renderAvatar:()=>"",characterTitle:()=>({name:"Oracle"}),
   showCharacter:m=>opened.push(m.id)
 });
-for(const f of ["camp-buildings-ui.js","dispensary-ui.js","baths-ui.js"])
+for(const f of ["camp-buildings-ui.js","parchemin-ui.js","dispensary-ui.js","baths-ui.js"])
   vm.runInContext(fs.readFileSync(path.join(web,f),"utf8"),context);
 const ui=vm.runInContext("dispensaryUi",context);
 context.initializeCampBuildingsUi();
@@ -118,6 +118,8 @@ assert.match(box.innerHTML,/data-camp-build="dispensary" disabled/);
 assert.match(box.innerHTML,/dorm-cost is-short/);
 assert.doesNotMatch(box.innerHTML,/pas assez d’or/);
 assert.ok(box.innerHTML.includes("upgrade-dispensary.webp"));
+// Sous « Améliorer », ce que le niveau suivant apporte (camp-buildings.json), pas « Niveau N » (Idan, 2026-12-26).
+assert.match(box.innerHTML,/<b>Améliorer le dispensaire<\/b><small>Blessures plus courtes<\/small>/);
 console.log("Dispensaire : cinq fonds, mercenaires présents (blessés), pagination et nominations OK");
 
 // Les bains partagent le registre mais n'affichent que les fatigués.
@@ -136,7 +138,7 @@ Object.assign(rules,{
   nextBuildingLevel:(_,code)=>{
     const def=row(code),next=levels[code]+1;
     return next>def.niveaux?null:{level:next,gold:def.prix_base*next**2,days:def.jours_base*next,
-      locked:!!def.requiert&&next>levels[def.requiert]};
+      locked:!!def.requiert&&next>levels[def.requiert],...(def.requiert?{requires:{code:def.requiert,name:row(def.requiert).nom,level:next}}:{})};
   },
   campBuildingEffects:()=>({fatigueRelief:levels.baths,manaBonus:5*levels.baths}),
   buildingPlaces:()=>1+Math.floor(levels[sauna]/2),schoolDayOf:()=>day,
@@ -154,6 +156,7 @@ for(let i=1;i<=5;i++){
     company.gold=j>=i?0:50000;
     fill(0);
     assert.ok(box.innerHTML.includes("upgrade-baths.webp"));
+    if(i<5) assert.match(box.innerHTML,/<small>Moins de fatigue, plus de mana<\/small>/,"Bains "+i+" : ce que le niveau apporte");
     assert.ok(box.innerHTML.includes("baths-"+i+".webp"));
     assert.equal(box.innerHTML.includes('data-disp="sauna"'),j>0);
     assert.match(box.innerHTML,/<b>Voir les fatigués<\/b><small>Aucun fatigué<\/small>/);
@@ -168,14 +171,14 @@ for(let i=1;i<=5;i++){
     assert.match(box.innerHTML,new RegExp("sauna-"+j+"[.]webp"));
     assert.ok(box.innerHTML.includes("upgrade-baths_sauna.webp"));
     if(j>=i&&j<5){
-      assert.ok(box.innerHTML.includes("Bains de niveau "+(j+1)+" requis"));
+      assert.ok(box.innerHTML.includes("Bains chauds : niveau "+(j+1)+" requis"),"la condition, la même partout");
       assert.match(box.innerHTML,/dorm-cost is-short/);
     }
     // Ni ce que la salle entraîne, ni « Aujourd’hui au sauna » (Idan, 2026-12-25 : la version de la Salle de la Vie).
     assert.doesNotMatch(box.innerHTML,/Réserve de mana|Entraînement par la|Aujourd’hui au sauna/);
     assert.match(box.innerHTML,/data-presence-open="baths_sauna"[\s\S]*<b>À l’entraînement<\/b><small>Personne aujourd’hui<\/small>/);
     assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
-    assert.equal(box.innerHTML.includes("Bains de niveau"),j>=i&&j<5);
+    assert.equal(box.innerHTML.includes("Bains chauds : niveau"),j>=i&&j<5);
     context.renderBuildingPage();
     assert.doesNotMatch(box.innerHTML,/is-entering/);
     assert.ok(ui.back());

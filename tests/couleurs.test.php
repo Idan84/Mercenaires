@@ -76,9 +76,30 @@ $actuel = json_decode((string) file_get_contents($dossier . '/actuel.json'), tru
 check($actuel['hud']['empire-de-la-nuit-blanche']['fond'] === '#446880', 'le HUD dans actuel.json');
 check(str_contains((string) file_get_contents($dossier . '/' . $trois['fiche']['id'] . '/couleurs.json'), '"hud":{"empire'), 'le HUD gardé dans la version');
 
+// Le cuir (Idan, 2026-12-26) : taille de 25 à 400 %, voile #rrggbb, opacité de 0 à 100 %.
+$cuir = ['taille' => 120, 'voile' => '#0C0210', 'opacite' => 30];
+check(couleurs_verifier_cuirs([], $cles) === null, 'aucun réglage du cuir');
+check(couleurs_verifier_cuirs(['elfes-noirs' => $cuir, 'tribus-nordiques' => ['taille' => 25, 'voile' => '#000000', 'opacite' => 0]], $cles) === null,
+    'deux cuirs, bornes comprises');
+check(couleurs_verifier_cuirs(['elfes-noirs' => ['taille' => 401, 'voile' => '#000000', 'opacite' => 0]], $cles) !== null, 'trop grand');
+check(couleurs_verifier_cuirs(['elfes-noirs' => ['taille' => 120.5, 'voile' => '#000000', 'opacite' => 0]], $cles) !== null, 'une taille non entière');
+check(couleurs_verifier_cuirs(['elfes-noirs' => ['taille' => 100, 'voile' => '#000000', 'opacite' => 101]], $cles) !== null, 'trop opaque');
+check(couleurs_verifier_cuirs(['elfes-noirs' => ['taille' => 100, 'voile' => 'noir', 'opacite' => 0]], $cles) !== null, 'un voile illisible');
+check(couleurs_verifier_cuirs(['elfes-noirs' => ['taille' => 100, 'voile' => '#000000']], $cles) !== null, 'sans opacité');
+check(couleurs_verifier_cuirs(['elfes-noirs' => $cuir + ['css' => 'x']], $cles) !== null, 'un champ inconnu');
+check(couleurs_verifier_cuirs(['inconnue' => $cuir], $cles) !== null, 'une culture inconnue');
+check(couleurs_verifier_cuirs([$cuir], $cles) !== null, 'une liste');
+check(couleurs_normaliser_cuirs(['elfes-noirs' => $cuir], $cles) === ['elfes-noirs' => ['taille' => 120, 'voile' => '#0c0210', 'opacite' => 30]],
+    'rangés, voile en minuscules');
+$quatre = couleurs_enregistrer($dossier, [], 3, 'Cuir', 'idan', [], couleurs_normaliser_cuirs(['elfes-noirs' => $cuir], $cles));
+check($quatre['ok'] && $quatre['fiche']['cuirs'] === 1 && !isset($quatre['fiche']['couleurs']), 'la quatrième version, avec le cuir');
+$actuel = json_decode((string) file_get_contents($dossier . '/actuel.json'), true);
+check($actuel['cuirs']['elfes-noirs'] === ['taille' => 120, 'voile' => '#0c0210', 'opacite' => 30], 'le cuir dans actuel.json');
+
 // Le point d'entrée a les gardes de l'atelier.
 $api = (string) file_get_contents($root . '/prototype-web/design/api/couleurs.php');
-check(str_contains($api, 'depot_garder($site)') && str_contains($api, 'couleurs_verifier(') && str_contains($api, 'couleurs_verifier_hud('),
+check(str_contains($api, 'depot_garder($site)') && str_contains($api, 'couleurs_verifier(') && str_contains($api, 'couleurs_verifier_hud(')
+    && str_contains($api, 'couleurs_verifier_cuirs('),
     'les gardes du point d\'entrée');
 
 foreach (array_reverse(glob($site . '/{,*/,*/*/,*/*/*/}{.,}*', GLOB_BRACE) ?: []) as $f) {
@@ -86,4 +107,4 @@ foreach (array_reverse(glob($site . '/{,*/,*/*/,*/*/*/}{.,}*', GLOB_BRACE) ?: []
         is_dir($f) ? @rmdir($f) : @unlink($f);
     }
 }
-echo "Couleurs des cultures et HUD : cultures et format, versions sans écrasement, actuel.json, historique OK\n";
+echo "Couleurs des cultures, HUD et cuir : cultures et format, versions sans écrasement, actuel.json, historique OK\n";

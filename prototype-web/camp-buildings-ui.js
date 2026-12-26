@@ -479,8 +479,7 @@ function renderDormitory(){
       sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true})
   ];
   box.innerHTML=`<div class="dorm-sheet">
-    <p class="dorm-eyebrow">Dortoir</p>
-    <i class="dorm-rule" aria-hidden="true"></i>
+    <p class="titre-carte">Dortoir</p>
     <h2>${esc(quality.nom)}</h2>
     <p class="dorm-level">Niveau ${fmt(quality.niveau)}${Number(quality.fatigue)>0?` · fatigue −${fmt(quality.fatigue)} %`:""}</p>
     <div class="dorm-places">${dormitoryIcon("lit")}<strong>${dormitoryPlacesText(used)} / ${fmt(capacity)} places</strong><span>${dormitoryPlacesText(free)} place${free>1?"s":""} libre${free>1?"s":""}</span></div>

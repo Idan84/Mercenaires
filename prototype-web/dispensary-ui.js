@@ -42,7 +42,7 @@ const dispensaryUi=(()=>{
       sub:fmt(n)+" en convalescence",chevron:true}):
       '<p class="disp-empty">Aucun blessé. Soit vous êtes remarquablement compétent, soit personne n’est rentré.</p>';
     return `<div class="dorm-sheet disp-home">
-      <header><h2>Dispensaire</h2><i class="dorm-rule"></i>
+      <header><p class="titre-carte">Dispensaire</p>
         Niveau ${fmt(level)} · Convalescence −${fmt(reduction)} %</header>
       ${doctor(c,rules)}${list}${upgrade(c,rules)}
     </div>`;

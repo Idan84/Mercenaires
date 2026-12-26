@@ -73,7 +73,7 @@ const merchantHome = (() => {
     const switcher = other ? `<section class="merchant-others"><h3>${local?"De passage aujourd’hui":"Autres marchands"}</h3>
       ${row('data-merchant-who="'+(local?"itinerant":"village")+'"',local?renderMerchantPortrait(other):balance,
         other.name,local?(other.culture||other.people||"De passage"):"Marchand du village")}</section>` : "";
-    sheet.innerHTML = `<header>${balance}<h2>${esc(seller.name)}</h2>
+    sheet.innerHTML = `<header><p class="titre-carte">Marchand</p>${balance}<h2>${esc(seller.name)}</h2>
       <em>${esc(local?"Marchand du village":seller.culture||seller.people||"De passage")}</em></header>
       <div class="dorm-rows">${row('data-shop-open="buy"',icon("intendance/weapon")+icon("intendance/shield"),"Acheter",count(visit.offers.length,"article","en vitrine"))}
       ${row('data-shop-open="sell"',icon("hud/picto-or"),"Vendre",count(game.campaign.company.stock?.length||0,"objet","en réserve"))}

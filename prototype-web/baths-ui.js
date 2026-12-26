@@ -20,7 +20,7 @@ const bathsUi=(()=>{
       sub:fmt(count)+" mercenaire"+(count>1?"s":"")+" au repos",chevron:true}):
       '<p class="disp-empty">Aucun mercenaire fatigué.</p>';
     return `<div class="dorm-sheet disp-home bath-home">
-      <header><h2>Bains chauds</h2><i class="dorm-rule"></i>
+      <header><p class="titre-carte">Bains chauds</p>
         <strong>Niveau ${fmt(level)}</strong>
         <span>Fatigue réduite de ${campDays(effects.fatigueRelief)}</span>
         <span>Mana récupéré par jour +${fmt(effects.manaBonus)} %</span>
@@ -41,7 +41,7 @@ const bathsUi=(()=>{
       </button>`;
     }).filter(Boolean);
     return `<div class="dorm-sheet disp-home bath-room">
-      <header><h2>Sauna</h2><i class="dorm-rule"></i>
+      <header><p class="titre-carte">Sauna</p>
         Niveau ${fmt(level)} · ${fmt(places)} place${places>1?"s":""}
       </header>
       <button class="sheet-close" type="button" data-disp="close" aria-label="Retour aux bains">×</button>

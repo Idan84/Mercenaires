@@ -241,7 +241,7 @@ assert.match(company(),/<button type="button" class="primary" data-open-camp-sce
 assert.doesNotMatch(company(),/data-dorm-expand|data-dorm-quality/,"les chantiers se lancent au dortoir");
 assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/dortoir-0.jpg")',"niveau 0 : son image");
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");
-assert.match(dormitory(),/<p class="dorm-eyebrow">Dortoir<\/p>[\s\S]*?<h2>Paille humide<\/h2>\s*<p class="dorm-level">Niveau 0<\/p>/);
+assert.match(dormitory(),/<p class="titre-carte">Dortoir<\/p>[\s\S]*?<h2>Paille humide<\/h2>\s*<p class="dorm-level">Niveau 0<\/p>/);
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
 assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");

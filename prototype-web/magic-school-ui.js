@@ -141,8 +141,8 @@ const magicSchoolUi=(()=>{
     const interior=n&&interiors.has(code);
     return `<aside class="dorm-sheet magic-sheet${interior?" magic-room-sheet":""}">
       <header>
+        <p class="titre-carte" tabindex="-1">${esc(title)}</p>
         ${interior?schoolIcon(row,"room-sigil"):""}
-        <h2 tabindex="-1">${esc(title)}</h2>
         <div class="magic-state">${home?"Niveau "+fmt(level)+" · "+fmt(count)+" / "+fmt(Object.keys(doors).length)+" salles":campBuildingState(c,code,n)}</div>
       </header>
       ${home?menu(c,rules):main?"<strong>Puissance magique</strong>":row.ecole?"":`<p>${esc(row.description||"")}</p>`}
@@ -299,7 +299,7 @@ const magicSchoolUi=(()=>{
       studyRoom=previous;
     }
     selected=key;page=0;renderBuildingPage();
-    const focus=labels[key]&&key!=="studies"?".register-close,.plain-close":labels[key]?".magic-register [data-school]":key?".magic-sheet h2":'[data-school="'+previous+'"]';
+    const focus=labels[key]&&key!=="studies"?".register-close,.plain-close":labels[key]?".magic-register [data-school]":key?".magic-sheet .titre-carte":'[data-school="'+previous+'"]';
     $("building-view").querySelector(focus)?.focus({preventScroll:true});
   }
   function navigate(key){

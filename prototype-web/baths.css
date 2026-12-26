@@ -64,7 +64,7 @@
 #building-view.baths .bath-room {
   width:var(--parchemin-w);height:auto;max-height:min(804px,100%);
   grid-template-rows:auto minmax(0,1fr) auto auto;gap:14px;
-  padding:44px 34px 50px;
+  padding:40px 34px 50px;
 }
 /* « Aujourd’hui » des salles (Idan, 2026-12-25 : la version de la Salle de la Vie). */
 .bath-students>p {font-size:18px}

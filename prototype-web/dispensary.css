@@ -52,7 +52,7 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
    ligne d'état, le texte et la case des esclaves de la Salle de la Vie. */
 #building-view .disp-home {font-size:20px;line-height:1.15}
 #building-view.dispensary .disp-home h2 {margin:6px 0;color:var(--bordeaux);font:700 32px/1.1 var(--police-texte)}
-.disp-home header {font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
+.disp-home header {align-self:start;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
 #dormitory-view .dorm-sheet>h2,#dormitory-view .dorm-level {text-align:center}
 .disp-home .disp-empty {display:grid;align-content:center;text-align:center;font-size:18px}
 /* La carte claire est la même partout (styles.css, .dorm-row) ; entre la case des esclaves et la carte, l'écart du Dortoir

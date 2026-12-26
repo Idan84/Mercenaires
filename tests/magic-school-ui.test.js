@@ -154,7 +154,7 @@ for(const key of Object.keys(art)){
   assert.ok(!classes["magic-entering"]);
   assert.ok(box.innerHTML.includes('data-room="'+code+'"'));
   assert.doesNotMatch(box.innerHTML,/magic-camera|magic-hit/);
-  assert.equal(focus,".magic-sheet h2");
+  assert.equal(focus,".magic-sheet .titre-carte");
   events.click({stopPropagation(){},target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:code}}:null}});
   assert.equal(chosen,code);
   click("");

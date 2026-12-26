@@ -2369,6 +2369,11 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="merc
 /* Le parchemin à gauche de l'écran, comme sur la maquette, hors de la colonne centrale du camp (1 200 px). */
 /* Deux largeurs de parchemin (Idan, 2026-12-25 : « Deux largeurs ») : 580 px pour un bâtiment, 420 px pour une salle
    et pour l'École (son décor a la porte de la Salle de la Vie à gauche). */
+/* Le parchemin Construction du Dortoir, à droite du premier (Idan, 2026-12-26). */
+.dorm-build-panel{flex:none;width:var(--parchemin-w)}
+.dorm-build-panel[hidden]{display:none}
+.dorm-build-sheet{gap:clamp(5px,calc(.9 * var(--vh)),9px)}
+.dorm-build-sheet .build-slaves{justify-self:center;margin:6px 0 2px}
 .dormitory-panel{flex:none;width:var(--parchemin-w);max-width:100%;margin-left:calc(var(--parchemin-x) - max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px)}
 .dorm-sheet{--encre:#2c1b10;--encre-2:#64492e;--bordeaux:#7a1f1c;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
   position:relative;isolation:isolate;display:grid;gap:clamp(5px,calc(.9 * var(--vh)),9px);box-sizing:border-box;padding:clamp(26px,calc(4 * var(--vh)),40px) clamp(28px,calc(2.4 * var(--vw)),40px);color:var(--encre);font:500 17px/1.3 var(--police-texte)}
@@ -2452,7 +2457,7 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .dorm-row:hover:not(:disabled){transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(120,86,42,.18),0 4px 10px rgba(60,40,20,.35),0 0 0 2px rgba(201,164,97,.7)}
 .dorm-row:focus-visible{outline:2px solid #a9814f;outline-offset:2px}
 .dorm-row:disabled{cursor:default}
-.dorm-row:disabled .dorm-row-icon,.dorm-row:disabled .dorm-row-text,.dorm-row:disabled .dorm-days{opacity:.55;filter:grayscale(.7)}
+.dorm-row:disabled .dorm-row-icon,.dorm-row:disabled .dorm-row-text,.dorm-row--action:disabled :is(b,small),.dorm-row:disabled .dorm-days{opacity:.55;filter:grayscale(.7)}
 .dorm-row-icon{display:grid;place-items:center;height:clamp(48px,calc(6.6 * var(--vh)),72px);padding-right:10px;border-right:1px solid rgba(93,68,41,.4)}
 .dorm-row-icon .dorm-icon{max-width:76px;max-height:clamp(44px,calc(6.2 * var(--vh)),70px);filter:drop-shadow(0 2px 2px rgba(60,40,20,.35))}
 .dorm-row-text{display:grid;gap:2px;min-width:0}

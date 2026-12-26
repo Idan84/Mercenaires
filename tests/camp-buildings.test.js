@@ -196,9 +196,11 @@ const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:(key,va
 const game={campaign:rules.createCampaign({captain,squad:[]})};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,renderDormitory,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab,chooseBuildSlaves};")(
+  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab,chooseBuildSlaves};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub);
-const company=()=>elements["camp-buildings"].innerHTML,dormitory=()=>elements["dormitory-view"].innerHTML;
+// Le Dortoir et son parchemin Construction, à droite (Idan, 2026-12-26).
+const company=()=>elements["camp-buildings"].innerHTML,sheet=()=>elements["dormitory-view"].innerHTML,build=()=>$("dormitory-build").innerHTML;
+const dormitory=()=>sheet()+build();
 {
   // Les manuels à l'École, les montures à la Grange (Idan, 2026-12-01 : « on doit avoir l'action dans l'école de magie.
   // Montures idem ») : les cases de l'Intendance ; un clic ouvre son menu (« Apprendre à… », « Proposer à… »).
@@ -240,8 +242,19 @@ assert.match(company(),/<h4>Dortoir <small>niveau 0<\/small><\/h4>\s*<p class="b
 assert.match(company(),/<button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Y aller<\/button>/);
 assert.doesNotMatch(company(),/data-dorm-expand|data-dorm-quality/,"les chantiers se lancent au dortoir");
 assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/dortoir-0.jpg")',"niveau 0 : son image");
+// Le Dortoir : Mes mercenaires puis Construction, qui ouvre à droite les chantiers et la chambre VIP, grisée (à venir).
+assert.equal(build(),"","le parchemin Construction est fermé");
+assert.equal($("dormitory-build").hidden,true);
+assert.match(sheet(),/data-destination="Mes mercenaires">[\s\S]*?data-dorm-build aria-pressed="false">\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--construction" src="assets\/hud\/pictos-bas\/construction\.webp"[^>]*><\/span>\s*<span class="dorm-row-text"><b>Construction<\/b><small>Aucun chantier<\/small><\/span>/);
+assert.doesNotMatch(sheet(),/data-dorm-expand|data-dorm-quality|data-dorm-quarter|data-build-slaves/,"les chantiers sont dans le parchemin Construction");
+ui.setDormitoryBuild(true);
+assert.equal($("dormitory-build").hidden,false);
+assert.match(build(),/^<div class="dorm-sheet dorm-build-sheet">\s*<p class="titre-carte">Construction<\/p>\s*<button type="button" class="sheet-close" data-dorm-build-close/);
+assert.match(build(),/data-dorm-vip disabled>[\s\S]*?<b>Construire une chambre VIP<\/b><small>À venir<\/small>/);
+assert.match(sheet(),/data-dorm-build aria-pressed="true"/);
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");
-assert.match(dormitory(),/<p class="titre-carte">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><\/div>/);
+// Sous le titre, plus de fatigue : la place de la ligne reste (Idan, 2026-12-26).
+assert.match(dormitory(),/<p class="titre-carte">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><span class="stn-detail">\u00a0<\/span><\/div>/);
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
 assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");
@@ -251,7 +264,7 @@ const chip=(kind,picto,n,label)=>`<span class="dorm-cost dorm-cost--${kind}"><im
 const costs=(gold,days,wood=0,stone=0)=>`<img src="assets/hud/picto-or.webp" alt="">${gold}<span class="sr-only"> PO</span></span>${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days"><svg[^]*?</svg>${days}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span>`;
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b><small>\\+5 places</small>[\\s\\S]*?'+costs(100,2,40)));
 // La case des esclaves, au-dessus des chantiers.
-assert.match(dormitory(),/<i class="dorm-rule" aria-hidden="true"><\/i>\s*<label class="build-slaves" data-bulle="Or du chantier \+50 %, durée divisée par 2"><input type="checkbox" data-build-slaves><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label>\s*<div class="dorm-rows">/);
+assert.match(dormitory(),/data-dorm-build-close aria-label="Fermer la construction">×<\/button>\s*<label class="build-slaves" data-bulle="Or du chantier \+50 %, durée divisée par 2"><input type="checkbox" data-build-slaves><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label>\s*<div class="dorm-rows">/);
 // La case du kit doré d'Idan (Idan, 2026-12-24 : « un peu plus joli »), vide ou cochée ; la vraie case cachée dessous.
 {
   const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
@@ -260,7 +273,7 @@ assert.match(dormitory(),/<i class="dorm-rule" aria-hidden="true"><\/i>\s*<label
   assert.match(css,/\.build-slaves input:checked\+\.build-slaves-box\{background:url\("assets\/kit\/icones\/case-cochee\.webp"\)/);
   for(const icon of ["case-vide","case-cochee"]) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","kit","icones",icon+".webp")),icon);
 }
-assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" title="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Paillasses</small>[\\s\\S]*?'+costs(500,3,160,40)));
+assert.match(dormitory(),row("data-dorm-quality",'<b>Améliorer<i class="dorm-info" title="Renommée \\+50, affinité \\+5, fatigue −10 %">i</i></b><small>Réduit la fatigue</small>[\\s\\S]*?'+costs(500,3,160,40)));
 assert.match(dormitory(),row('data-dorm-quarter title="Quartier du lieutenant n° 1"','<b>Quartier du lieutenant</b><small>Construire</small>[\\s\\S]*?'+costs("1 000",5,260,140)));
 // Sans le capitaine, comme le titre de la liste à côté (Idan, 2026-12-22) : ici, le capitaine seul.
 assert.match(dormitory(),row('data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"','<b>Mes mercenaires</b><small>0 mercenaire</small>'));
@@ -344,7 +357,7 @@ const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8")
 // La fenêtre Construction (Idan, 2026-12-23) : ni postes ni lieutenants ; les lieutenants, dans leur fenêtre (Dortoir).
 assert.match(index,/data-camp-scene-panel="company" aria-label="Construction">[\s\S]*?<p class="eyebrow" id="company-title">Compagnie sans nom<\/p>\s*<h2>Construction<\/h2>[\s\S]*?<\/div>\s*<\/div>\s*<section id="camp-buildings"/);
 assert.doesNotMatch(index,/company-posts|company-steward-panel|id="medic-panel"|id="director-panel"/,"les postes se nomment sur la page de leur bâtiment");
-assert.match(index,/<section id="dormitory-view" class="dormitory-panel"><\/section>\s*<!--/);
+assert.match(index,/<section id="dormitory-view" class="dormitory-panel"><\/section>\s*<section id="dormitory-build" class="dorm-build-panel" aria-label="Construction du dortoir" hidden><\/section>\s*<!--/);
 assert.doesNotMatch(index,/captain-summary/,"le capitaine et les postes passent dans Mes mercenaires (Idan, 2026-12-01)");
 assert.match(index,/<script src="camp-buildings-ui.js"><\/script>/);
 assert.match(index,/<section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">[\s\S]*?<section id="dormitory-view" class="dormitory-panel"><\/section>/);

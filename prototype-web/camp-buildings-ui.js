@@ -462,7 +462,14 @@ function renderBuildingPage(){
 // grisent. Les icônes : découpées dans la maquette d'Idan en attendant les siennes (assets/dormitory/icones/).
 const DORMITORY_ICON_DIR="assets/dormitory/icones/";
 const DORMITORY_HOURGLASS='<svg class="dorm-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 2.8h13M5.5 21.2h13" stroke-width="2.2"/><path d="M7.4 2.8c0 4.6 3.6 6.1 3.6 9.2s-3.6 4.6-3.6 9.2M16.6 2.8c0 4.6-3.6 6.1-3.6 9.2s3.6 4.6 3.6 9.2"/><path d="M8.6 20.4c.6-2.4 2-3.4 3.4-4.4 1.4 1 2.8 2 3.4 4.4z" fill="currentColor" stroke="none"/></svg>';
-function dormitoryIcon(name){ return `<img class="dorm-icon dorm-icon--${name}" src="${DORMITORY_ICON_DIR}${name}.webp" alt="" aria-hidden="true">`; }
+// Une icône du dortoir, ou une autre image du jeu par son chemin sous assets/ (« hud/pictos-bas/construction »).
+function dormitoryIcon(name){
+  const src=name.includes("/")?`assets/${name}.webp`:`${DORMITORY_ICON_DIR}${name}.webp`;
+  return `<img class="dorm-icon dorm-icon--${name.split("/").pop()}" src="${src}" alt="" aria-hidden="true">`;
+}
+// Le parchemin Construction du Dortoir, ouvert à droite (Idan, 2026-12-26).
+let dormitoryBuildOpen=false;
+function setDormitoryBuild(open){ dormitoryBuildOpen=Boolean(open); renderDormitory(); }
 // Le prix : l'or, puis le bois et la pierre (Idan, 2026-12-24), chacun en rouge s'il manque ; short : l'or manque, ou
 // {gold, wood, stone} (campLack).
 function campCostIcons({gold,wood,stone,days},short){
@@ -500,11 +507,14 @@ function renderDormitory(){
   const used=Number(rules.dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0,free=Math.max(0,capacity-used);
   // Les mercenaires sans le capitaine, comme la liste à côté (« 16 mercenaires »).
   const fill=capacity>0?Math.min(100,Math.round(used/capacity*1000)/10):0,members=c.company.roster.filter(m=>m.id!==c.company.captainId).length;
+  // Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
+  // retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place
+  // du nom du prochain niveau.
   const rows=[
     dormitoryRow({attr:"data-dorm-expand",icon:"agrandir",title:"Agrandir",sub:`+${fmt(expand.places)} places`,gold:expand.gold,wood:expand.wood,stone:expand.stone,days:expand.days,
       disabled:Boolean(work)||lackExpand.any,short:lackExpand}),
     upgrade
-      ?dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:upgrade.name,gold:upgrade.gold,wood:upgrade.wood,stone:upgrade.stone,days:upgrade.days,
+      ?dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:"Réduit la fatigue",gold:upgrade.gold,wood:upgrade.wood,stone:upgrade.stone,days:upgrade.days,
         info:`Renommée +${fmt(upgrade.renown)}, affinité +${fmt(upgrade.affinity)}${upgrade.fatigue?`, fatigue −${fmt(upgrade.fatigue)} %`:""}`,
         disabled:Boolean(work)||lackUpgrade.any,short:lackUpgrade})
       :dormitoryRow({attr:"data-dorm-quality",icon:"ameliorer",title:"Améliorer",sub:"Qualité maximale",disabled:true}),
@@ -513,20 +523,33 @@ function renderDormitory(){
         gold:quarter.gold,wood:quarter.wood,stone:quarter.stone,days:quarter.days,tip:`Quartier du lieutenant n° ${fmt(quarter.number)}`,
         disabled:Boolean(work)||locked||lackQuarter.any,short:lackQuarter})
       :dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:"Tous construits",disabled:true}),
+    dormitoryRow({attr:"data-dorm-vip",icon:null,title:"Construire une chambre VIP",sub:"À venir",disabled:true})
+  ];
+  const menu=[
     dormitoryRow({attr:'data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"',icon:"mercenaires",title:"Mes mercenaires",
-      sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true})
+      sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true}),
+    dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:"hud/pictos-bas/construction",title:"Construction",
+      sub:work?"Chantier en cours":"Aucun chantier",chevron:true})
   ];
   box.innerHTML=`<div class="dorm-sheet">
     <p class="titre-carte">Dortoir</p>
-    ${levelSubtitle(quality.nom,quality.niveau,Number(quality.fatigue)>0?`Fatigue −${fmt(quality.fatigue)} %`:"")}
+    ${levelSubtitle(quality.nom,quality.niveau,"\u00a0")}
     <div class="dorm-places">${dormitoryIcon("lit")}<strong>${dormitoryPlacesText(used)} / ${fmt(capacity)} places</strong><span>${dormitoryPlacesText(free)} place${free>1?"s":""} libre${free>1?"s":""}</span></div>
     <div class="dorm-bar" role="meter" aria-label="Places occupées" aria-valuemin="0" aria-valuemax="${capacity}" aria-valuenow="${used}"><i style="width:${fill}%"></i></div>
     <p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(rules.lieutenantQuarters(c))}${lieutenantsLink(c)}</p>
     ${work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:""}
     <i class="dorm-rule" aria-hidden="true"></i>
+    <div class="dorm-rows">${menu.join("")}</div>
+  </div>`;
+  const build=$("dormitory-build");
+  if(!build) return;
+  build.hidden=!dormitoryBuildOpen;
+  build.innerHTML=dormitoryBuildOpen?`<div class="dorm-sheet dorm-build-sheet">
+    <p class="titre-carte">Construction</p>
+    <button type="button" class="sheet-close" data-dorm-build-close aria-label="Fermer la construction">×</button>
     ${slavesToggle()}
     <div class="dorm-rows">${rows.join("")}</div>
-  </div>`;
+  </div>`:"";
 }
 
 // Le prix payé dans le journal : l'or, le bois et la pierre, et les esclaves s'il y en a.
@@ -605,6 +628,8 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();
     else if(event.target.closest("[data-dorm-quarter]")) buildLieutenantQuarter();
+    else if(event.target.closest("[data-dorm-build]")) setDormitoryBuild(!dormitoryBuildOpen);
+    else if(event.target.closest("[data-dorm-build-close]")) setDormitoryBuild(false);
     else if(event.target.closest("[data-camp-build]")) buildCampBuilding(event.target.closest("[data-camp-build]").dataset.campBuild);
     else if(event.target.closest("[data-construction-tab]")) chooseConstructionTab(event.target.closest("[data-construction-tab]").dataset.constructionTab);
     else if(event.target.closest("[data-open-building]")) openBuildingPage(event.target.closest("[data-open-building]").dataset.openBuilding);

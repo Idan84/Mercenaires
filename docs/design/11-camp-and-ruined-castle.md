@@ -235,6 +235,9 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
 
 - **Écran** (maquette d'Idan, 2026-11-14) : fond selon la qualité (une image par niveau) ; Agrandir, Améliorer, Quartier
   du lieutenant, Mes mercenaires.
+- **Construction** (Idan, 2026-12-26) : sous Mes mercenaires, la carte Construction ouvre à droite un second parchemin
+  avec la case des esclaves, Agrandir, Améliorer (« Réduit la fatigue »), Quartier du lieutenant et Construire une
+  chambre VIP, grisé : la chambre VIP est à venir, sa fonction reste à définir.
 - **Tous les mercenaires, dans le dortoir** (Idan, 2026-12-22 : « C'est une partie qui devrait être dans le dortoir » ;
   « un truc à la Facet ! … savoir à qui donner l'arc… donc beaucoup de choix » ; liste validée le même jour). La
   ligne Mes mercenaires et le compteur de la barre du haut l'ouvrent. La page ne défile jamais (« pas la scroll du

@@ -91,19 +91,17 @@ Pas prioritaire (Idan, 2026-12-27 : « questions à peaufiner avant de commercia
 - [ ] Répliques du lieutenant : « Je veux faire de toi {mon lieutenant|ma lieutenante} » passe au masculin, comme le
   grade (Idan : « Masculin ») ; `lieutenant-dialogue.json`.
 
-## PR de Chatty en attente
+## Chatty
 
-Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, les images et ce que dit la PR. Les deux
-visent `test` directement ; elles se fusionnent l'une avec l'autre et avec la branche de JC
-sans conflit.
+Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, les images et ce que dit la PR.
 
-- [ ] Idan84/Mercenaires#1110 — Ludus : les 10 cours interactives (50 calques WebP, une salle par niveau, disparue au
-  niveau 0) et un zoom de 10 % vers la salle avant d'ouvrir son parchemin. Elle inverse aussi les titres 1 et 2 du
-  Réfectoire du Doctore (« Bouillie de la veille » au 1, « Quignon de pain sec » au 2) : validé (Idan, 2026-12-27 :
-  « ça vient de moi »). CI réparée par JC (la cour se charge à part ; la bulle du jeu au lieu de `title=`).
-- [ ] Idan84/Mercenaires#1111 — Ludus : 50 fonds de salles (1920 × 1080, cinq salles × dix niveaux) derrière le
-  parchemin, selon le niveau de la salle ouverte ; à fusionner après #1110. CI réparée par JC (le faux DOM du test
-  de la Grange accepte `style.setProperty`).
+- [x] Idan84/Mercenaires#1110 et Idan84/Mercenaires#1111 — Ludus : les 10 cours interactives (zoom de 10 % vers la
+  salle), les 50 fonds de salles selon leur niveau, les titres 1 et 2 du Réfectoire inversés (Idan : « ça vient de
+  moi »). CI réparée par JC, fusionnées dans `test` (Idan, 2026-12-27). La règle du fond de la cour, identique à celle
+  du hall de l'École, est mise en commun dans `training-building.css`.
+- [ ] Idan84/Mercenaires#1112 — commande à Chatty : les images des cartes « Améliorer » des salles (Ludus d'abord,
+  puis Académie de la survie, Fines Lames, Grange, salles uniques) et de la Cave ; 31 cases vides en attendant.
+  Idan84/Mercenaires#1093 (les 14 images de bâtiments) est livrée et fermée.
 
 ## Autres chantiers en attente
 

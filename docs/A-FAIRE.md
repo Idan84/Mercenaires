@@ -26,7 +26,9 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Cadre du parchemin de l'École (dessiné en canvas) : sur la même règle, une fois l'épaisseur tranchée.
 - [ ] Jetons de la charte redéfinis localement (même nom, autre valeur).
 - [ ] Bulles de la fiche complète : une seule définition au lieu de trois.
-- [ ] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4).
+- [x] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4) : la fiche
+  complète passe par `CultureCuirs.cartouche`, avec les réglages du kit.
+- [ ] Bible : la section `cuirs` (Elfes noirs, Elfes sylvains) n'est plus lue ; à retirer avec le CSS commun.
 - [ ] Recette des cuirs encore recopiée hors de `culture-cuirs.js`.
 - [ ] Bible : le préambule recopié dans chaque rendu passe dans `css_commun` ; `.bouton--off` lit le grisé commun.
 - [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).

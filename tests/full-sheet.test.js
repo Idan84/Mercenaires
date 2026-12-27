@@ -1801,3 +1801,12 @@ assert.doesNotMatch(ui,/\$\{room\.label\} · \$\{room\.trains\}/,"plus de « · 
 }
 
 console.log("Fiche complète d'après la bible — OK");
+
+// Le cartouche du nom, le même sur la fiche complète, la fiche au survol et le pop-up (Idan, réponse D4) : la fiche
+// complète passe par la recette de culture-cuirs.js, avec les réglages du kit (plus de réglage à part dans la bible).
+{
+  const js=fs.readFileSync(path.join(__dirname,"..","prototype-web","full-sheet-ui.js"),"utf8");
+  const fn=js.slice(js.indexOf("function ficheCuir("),js.indexOf("function ficheCuirVars("));
+  assert.match(fn,/CultureCuirs\.cartouche\(CultureCuirs\.source\(f\?\.key,\{kit,barre\}\),h\+"px"\)/);
+  assert.doesNotMatch(fn,/ficheData\(\)\?\.cuirs/,"le réglage du kit, pas celui de la bible");
+}

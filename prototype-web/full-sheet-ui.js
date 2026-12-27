@@ -894,19 +894,14 @@ document.fonts?.load?.(FICHE_VIEW.TAG_POLICE).then(()=>{
   if($("character-dialog")?.open&&game.sheetCharacter) renderFicheComplete(game.sheetCharacter);
 }).catch(()=>{});
 
-// Le cuir de la première ligne (comme le cartouche de la fiche au survol) : la texture du kit de sa culture en tuile de
-// 512 px × grain, sous un voile de sa teinte (réglages de la bible, sinon ceux du kit) ; sans kit, la texture de sa barre du
-// camp (hoverCultureFrame).
+// Le cuir de la première ligne : le cartouche du nom, le même que sur la fiche au survol et le pop-up (Idan, 2026-12-27,
+// réponse D4 : identique) ; la recette de culture-cuirs.js (cartouche) à la hauteur de la barre : la texture du kit de sa
+// culture sous son voile, avec les réglages du kit (Design Lab), sinon la texture de sa barre du camp.
 function ficheCuir(culture,h){
   const kit=(game.referenceData?.cultureKits?.rows||[]).find(r=>r.culture===culture)||null;
-  if(kit){
-    const r=ficheData()?.cuirs?.[kit.cle]||{voile:kit.geometrie.voile,sombre:kit.fiche?.cuir?.sombre??30,grain:kit.fiche?.cuir?.grain??100,fond:"#1d1220"};
-    const a=Math.min(1,(Number(r.sombre)||0)/100),voile=`rgba(${r.voile},${a})`;
-    return `background:linear-gradient(${voile},${voile}),url("${kit.dossier}/${kit.geometrie.texture}") center/${512*(Number(r.grain)||100)/100}px auto repeat,${r.fond||"#1d1220"}`;
-  }
-  const f=typeof hoverCultureFrame==="function"?hoverCultureFrame(culture):null;
-  return f?`${f.vars};--h:${h}px;background:var(--hc-texture) 50% calc(var(--h) * var(--hc-tex-y) * -1)/max(100%,calc(var(--h) * var(--hc-tex-w))) calc(var(--h) * var(--hc-tex-h)) no-repeat,#1d2a22`
-    :"background:#1d2a22";
+  const f=!kit&&typeof hoverCultureFrame==="function"?hoverCultureFrame(culture):null;
+  const barre=f&&typeof HUD_BARS!=="undefined"?HUD_BARS[f.key]:null;
+  return CultureCuirs.cartouche(CultureCuirs.source(f?.key,{kit,barre}),h+"px");
 }
 
 // Les cuirs teints de la culture (Idan, 2026-12-27 : « On passe tout en mode couleur ») : la recette commune

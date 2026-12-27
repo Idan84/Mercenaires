@@ -768,7 +768,7 @@ function ficheLieuEntrainement(room){
 }
 function ficheEtat(c){
   const etat=rosterStatus(c),state=game.campaign;
-  if(etat.kind!=="available"||etat.label!=="Disponible"||!state) return etat;
+  if(!etat.free||!state) return etat;
   const rules=typeof campaignRules==="function"?campaignRules():null;
   const day=rules?.schoolDayOf&&state.company.roster.includes(c)?rules.schoolDayOf(state):null;
   const entry=day?.entries?.find(e=>e.id===c.id);

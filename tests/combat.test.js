@@ -201,7 +201,7 @@ if(setFamily(gunner,"ranged")){
   assert.equal(shot.backstab,false);
 }
 
-// En Fuite : ne menace plus personne, et toute attaque contre lui est une Frappe dans le dos.
+// En fuite : ne menace plus personne, et toute attaque contre lui est une Frappe dans le dos.
 const runner=meleeAt(4,3);runner.fleeing=true;
 assert.equal(combat.threatens(runner,center),false);
 assert.equal(combat.isEncircled(center,[runner,meleeAt(2,3)]),false);
@@ -245,7 +245,7 @@ assert.equal(c.subject,brute);assert.equal(c.rule,"no-wound");
 near(c.pHold,100-(100-combat.courageHold(brute,hero))/2,"attaquant sans blessure");
 assert.equal(combat.resolveCourage(brute,hero,missMelee,{attackerEncircles:true}),null);
 assert.equal(combat.resolveCourage(brute,hero,missShot),null,"le tireur ne teste jamais");
-assert.equal(combat.resolveCourage(brute,{...hero,fleeing:true},woundMelee),null,"déjà En Fuite : pas de nouveau test");
+assert.equal(combat.resolveCourage(brute,{...hero,fleeing:true},woundMelee),null,"déjà En fuite : pas de nouveau test");
 assert.equal(combat.resolveCourage(brute,{...hero,alive:false},woundMelee),null);
 assert.equal(combat.resolveCourage(brute,hero,{ok:true,chargeFall:true}),null);
 
@@ -281,7 +281,7 @@ assert.equal(combat.rollRecovery(hero,brute,1,units).aura,aura);
   assert.equal(geared.captainAuraBonus({character:chief}),37,"0,35 × 72 + 0,25 × 48 = 37,2");
 }
 
-// Reprise de contrôle : +10 par tour commencé En Fuite, borné à 5–95.
+// Reprise de contrôle : +10 par tour commencé En fuite, borné à 5–95.
 near(combat.recoveryChance(hero,brute,1),Math.min(95,Math.max(5,heroScore+10)),"reprise tour 1");
 near(combat.recoveryChance(hero,brute,3),Math.min(95,Math.max(5,heroScore+30)),"reprise tour 3");
 near(combat.recoveryChance(hero,null,1),Math.min(95,Math.max(5,a.stats.Courage+0.25*a.stats["Volonté"]+10)),"sans ennemi actif");
@@ -375,7 +375,7 @@ const critDice=diceOf(critAttacker);
 assert.equal(crit.weaponRoll,critDice.count*critDice.sides,"jet de dégâts maximum");
 assert.equal(crit.damage,expectedDamage(critAttacker,critTarget,critDice.count*critDice.sides,crit.matchup.type,0));
 
-// Échec critique CAC V1 : naturel 96–100 au Toucher, puis D100 > Chance → Au Sol.
+// Échec critique CAC V1 : naturel 96–100 au Toucher, puis D100 > Chance → Au sol.
 const fumbler=unit(lucky(a,40),0,0),fumbleTarget=unit(b,1,0);setFamily(fumbler,"melee");
 let r=scripted([97,41],[100,100]).resolveAttack(fumbler,fumbleTarget,{mode:"melee",distance:1});
 assert.deepEqual([r.hit,r.fumbleRoll,r.fumble,fumbler.prone],[false,41,true,true]);
@@ -398,7 +398,7 @@ assert.equal(clumsy.damageTaken,r.selfDamage);
 assert.equal(spared.hp,spared.character.pvMax,"le défenseur ne subit rien");
 assert.equal(r.attackerHp,clumsy.hp);
 
-// La chute en charge met aussi Au Sol (Charge CAC V1), désormais posée par le moteur.
+// La chute en charge met aussi Au sol (Charge CAC V1), désormais posée par le moteur.
 const faller=unit(a,0,0),chargeVictim=unit(b,4,0);setFamily(faller,"melee");
 const fall=combat.resolveAttack(faller,chargeVictim,{mode:"melee",distance:1,chargeDistance:3});
 assert.deepEqual([fall.chargeFall,faller.prone],[true,true]);
@@ -628,7 +628,7 @@ assert.equal(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge),null,"
 cc=chargeLine(4,withMainWeapon(b,"Épée longue"));
 assert.equal(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge),null,"arme sans contre-charge");
 cc=chargeLine(4,withMainWeapon(b,"Lance"));cc.reactor.fleeing=true;
-assert.equal(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge),null,"un personnage En Fuite ne réagit pas");
+assert.equal(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge),null,"un personnage En fuite ne réagit pas");
 
 // Approximation projectile V1, couloir de tir d'Idan (2026-10-08) : cône de 30° (15° de chaque côté de l'axe
 // tireur → cible), de la moitié de la distance de la cible jusqu'à la portée max de l'arme.

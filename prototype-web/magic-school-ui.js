@@ -244,7 +244,7 @@ const magicSchoolUi=(()=>{
     const content=entries.map(m=>{
       if(!item){
         const arriving=!schoolDirectorRules().canOffer(c,m).ok;
-        return dispensaryUi.registerEntry(m,"data-director-offer",arriving?"Arrivée demain":"Nommer","",directorSchoolText(m),arriving);
+        return dispensaryUi.registerEntry(m,"data-director-offer",arriving?MercenairesRecruitDialogue.availableTomorrow:"Nommer","",directorSchoolText(m),arriving);
       }
       const rules=spellStudyRules(),known=(m.spells||[]).some(s=>s.code===spell?.code);
       const check=known?rules.canPerfect(c,m,item):rules.canStudy(c,m,item);

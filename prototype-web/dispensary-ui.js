@@ -46,7 +46,7 @@ const dispensaryUi=(()=>{
   function entry(c,m,tags){
     const locked=!medicRules().canOffer(c,m).ok;
     const role=characterTitle(m,tags.get(m)||[])?.name||"";
-    return registerEntry(m,"data-medic-offer",locked?"Arrivée demain":"Nommer",role,"Médecine "+fmt(medicSkill(m)),locked);
+    return registerEntry(m,"data-medic-offer",locked?MercenairesRecruitDialogue.availableTomorrow:"Nommer",role,"Médecine "+fmt(medicSkill(m)),locked);
   }
 
   function register(c,list){

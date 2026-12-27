@@ -1387,6 +1387,14 @@ function missionWindedTag(u){
   const loss=Math.round(Number(game.mission?.engine?.speedFatigue?.(u))||0);
   return loss>0?"Essoufflé"+(missionFeminine(u)?"e":"")+" −"+loss+" % de Vitesse":"";
 }
+// Les états d'une unité, les mêmes sur la page de son tour et au survol (audit, Idan, 2026-12-27 : deux listes, la
+// seconde plus longue), accordés comme la fatigue.
+function missionStateTags(u){
+  const e=missionFeminine(u)?"e":"";
+  return [u.camouflaged&&"Camouflé"+e,u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé"+e,
+    u.poisoned&&"Empoisonné"+e,u.weaponPoison&&"Arme empoisonnée",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u),
+    missionWindedTag(u)].filter(Boolean);
+}
 function logMissionFatigue(units){
   const tired=units.filter(u=>u.fatigued&&!u.summon);
   if(!tired.length) return;
@@ -3112,7 +3120,7 @@ function logMissionStray(attacker,result){
   return stray.result.wound&&stray.unit.alive?stray.unit:null;
 }
 
-// Courage post-attaque CAC V1 / post-tir V1 / en sous-nombre V1 : un échec applique En Fuite.
+// Courage post-attaque CAC V1 / post-tir V1 / en sous-nombre V1 : un échec applique En fuite.
 // Journal : le bonus de l'aura du capitaine, quand il compte dans le test.
 // Aura du capitaine ou d'un lieutenant (Idan, 2026-10-25 : la plus forte à portée, sans cumul).
 // whip : la part du fouet (Idan, 2026-10-29), comprise dans aura.
@@ -3167,7 +3175,7 @@ function missionFollowFleePath(unit,path,verb){
   if(moved) missionLog(unit.character.name+" "+verb+" de "+missionCases(moved)+".","move");
 }
 
-// Ennemi actif = vivant et pas En Fuite (décision Idan, Issue #8).
+// Ennemi actif = vivant et pas En fuite (décision Idan, Issue #8).
 function missionThreatSources(unit){
   const opponents=missionOpponents(unit),active=opponents.filter(o=>!o.fleeing);
   return active.length?active:opponents;
@@ -3256,7 +3264,7 @@ function missionExitMap(unit){
   checkMissionEnd();
 }
 
-// Comportement automatique — En Fuite V1, 1 : Course effrénée.
+// Comportement automatique — En fuite V1, 1 : Course effrénée.
 function missionRunAway(unit,budget){
   if(missionTryExit(unit,budget)) return;
   const threats=missionThreatSources(unit);
@@ -3296,7 +3304,7 @@ function missionPanicFire(unit){
   missionLog(unit.character.name+" reste tétanisé sur place.","move");
 }
 
-// Reprise de contrôle — En Fuite V1, au début de l'activation. Retourne true si l'activation est consommée.
+// Reprise de contrôle — En fuite V1, au début de l'activation. Retourne true si l'activation est consommée.
 function resolveMissionFleeingActivation(unit){
   const e=game.mission.engine;
   unit.fleeTurn=(unit.fleeTurn||0)+1;
@@ -5109,7 +5117,7 @@ function performMissionCharge(unit,target,charge,{chosen=false}={}){
   }
 }
 
-// Contre-charge V1 : en cas d'échec, le chargeur passe En Fuite, fait demi-tour et dépense tout le mouvement
+// Contre-charge V1 : en cas d'échec, le chargeur passe En fuite, fait demi-tour et dépense tout le mouvement
 // de charge restant dans la direction opposée ; sans mouvement restant (ou sans case libre), il reste sur place.
 function resolveMissionCounterchargeCourage(reactor,charger,result,charge,remaining){
   const e=game.mission.engine;
@@ -5721,8 +5729,7 @@ function missionTurnCardBody(u){
   const weapon=e.activeWeaponItem(u),offhand=e.isDualWielding?.(u)?e.activeOffhandItem(u):null;
   const knows=magic&&magic.knownSpells(u).length;
   const mana=knows?magic.currentMana(u):0,manaMax=knows?Math.round(magic.manaMax(u)):0;
-  const tags=[u.camouflaged&&"Camouflé",u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé",
-    u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u),missionWindedTag(u)].filter(Boolean);
+  const tags=missionStateTags(u);
   const meter=(kind,label,n,total,value)=>`<div class="mission-turn-gauge">
     <span>${label==="PV"?"Points de vie":label}</span><strong>${n} / ${total}</strong>
     <span class="mission-meter ${kind}" role="img" aria-label="${n} / ${total} ${label}"><b style="width:${Math.min(100,Math.max(0,value))}%"></b></span></div>`;
@@ -6345,8 +6352,8 @@ function renderMissionHoverCard(q,r){
   if(unit){
     const weapon=e.activeWeaponItem(unit);
     const up=unit.alive;
-    const tags=[unit.summon&&"Invocation",unit.character.undead&&"Mort-vivant",up&&unit.camouflaged&&"Camouflé",up&&unit.sentinel&&"En sentinelle",up&&unit.fleeing&&"En fuite",
-      up&&missionEncircled(unit)&&"Encerclé",up&&unit.poisoned&&"Empoisonné",up&&unit.weaponPoison&&"Arme empoisonnée",up&&unit.prone&&"Au sol",up&&unit.fatigued&&missionFatigueTag(unit),!up&&"Hors combat"].filter(Boolean);
+    const tags=[unit.summon&&"Invocation",unit.character.undead&&"Mort-vivant",...(up?missionStateTags(unit):["Hors combat"])]
+      .filter(Boolean);
     const horse=up?e.mountOf?.(unit):null;
     html+=`<strong>${esc(unit.character.name)}</strong><span class="hc-sub">${Math.max(0,unit.hp)} / ${unit.pvMax} PV · ${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}</span>`
       +(horse?`<span class="hc-sub">${esc(horse.character.name)} : ${Math.max(0,horse.hp)} / ${horse.pvMax} PV`

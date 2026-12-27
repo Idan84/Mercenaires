@@ -109,7 +109,7 @@ function rosterRoleHtml(p,detail=false){
     ${detail?"":`<small title="${esc(hands)}">${esc(rosterHeld(p.sets[0]))}</small>`}</span></span>`;
 }
 function rosterMetrics(p){
-  const pay=p.capitaine?"":`<span class="coins" title="Salaire quotidien"><img src="assets/hud/picto-or.webp" alt="">${fmt(p.tri.salary)} PO</span>`;
+  const pay=p.capitaine?"":`<span class="coins" title="${MercenairesRecruitDialogue.dailySalary}"><img src="assets/hud/picto-or.webp" alt="">${fmt(p.tri.salary)} PO</span>`;
   const bond=p.lien?`<span class="bond" title="Affinité avec le capitaine · ${esc(p.lien.phrase||"")}"><img src="assets/ui/coeurs/plein.svg" alt="Affinité">${p.lien.filled}<small>/10</small></span>`:"";
   return `<span class="metrics">${renderReputationStars(p.character)}${p.capitaine?"<em>Capitaine</em>":pay+bond}</span>`;
 }

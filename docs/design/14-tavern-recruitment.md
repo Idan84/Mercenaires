@@ -243,7 +243,7 @@ dégradé sombre. La page porte des intertitres : Points forts, Magie, Monture. 
 prennent leur illustration, dans le même cadre de qualité que l'onglet Équipement, sur le cuir de la culture. Une case
 encore inconnue reste un « ? » sans image. La monture montre son portrait dans un médaillon, ou son espèce s'il n'en a
 pas ; le survol ne tire jamais d'avatar. Sur les pop-ups, le portrait porte « Nouvelle recrue » ou « Départ », et le
-salaire journalier et la prime de mission sont sur le même cuir.
+salaire quotidien et la prime de mission sont sur le même cuir.
 
 ## 7 — La précision des réponses (Idan, 2026-11-19)
 
@@ -281,9 +281,9 @@ Les « 3 questions » par candidat (et leur estimation par l'Intendant) sont ret
 ça, c'est vieux »). L'intendant chiffre encore un candidat quand on lui parle à l'Intendance (doc 11 §16, « Évaluer les
 candidats de la Taverne »).
 
-## 8 — Salaire journalier et prime de mission
+## 8 — Salaire quotidien et prime de mission
 
-Le recrutement négocie **deux montants à la fois** : le salaire journalier (formule du doc 09) et la prime de mission.
+Le recrutement négocie **deux montants à la fois** : le salaire quotidien (formule du doc 09) et la prime de mission.
 
 ### Prime de mission demandée — PLAYTEST V1
 

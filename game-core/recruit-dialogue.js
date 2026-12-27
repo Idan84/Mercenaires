@@ -39,6 +39,11 @@
   const notEnoughGold="Pas assez d’or.";
   // Un set sans arme, le même partout (Idan, 2026-12-27 : « Sans arme ») : fiche, fiche au survol, combat, Mes mercenaires.
   const noWeapon="Sans arme";
+  // La recrue du jour, qui n'est pas encore au camp (Idan, 2026-12-27 : « Disponible demain ») : son cartel au dortoir et
+  // les boutons des listes de nomination.
+  const availableTomorrow="Disponible demain";
+  // Le nom du salaire, le même partout (Idan, 2026-12-27 : « Salaire quotidien ») : fiches, Taverne, galerie, facettes.
+  const dailySalary="Salaire quotidien";
   function fill(template,vars={},female=false){
     return String(template||"").replace(/\{([^{}]*)\}/g,(all,key)=>{
       if(key.includes("|")){
@@ -220,5 +225,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,firstName,de,notEnoughGold,noWeapon};
+  return {createRecruitDialogue,fill,firstName,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary};
 });

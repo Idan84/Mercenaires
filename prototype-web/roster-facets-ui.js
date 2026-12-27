@@ -31,7 +31,7 @@ const ROSTER_ARMURES=["Vêtement","Légère","Intermédiaire","Lourde"];
 const ROSTER_SANS_ASCENDANCE="Sans ascendance",ROSTER_SANS_MONTURE="Sans compagnon",ROSTER_APPRIVOISEE="Compagnon apprivoisé";
 const ROSTER_MAINS_NUES=MercenairesRecruitDialogue.noWeapon,ROSTER_SANS_ARMURE="Sans armure";
 // Classer par : réputation, salaire, affinité, puis chaque compétence (armes par famille, écoles, métiers du camp).
-const ROSTER_CLASSEMENTS=[["reputation","Réputation"],["salary","Salaire quotidien"],["affinity","Affinité"]];
+const ROSTER_CLASSEMENTS=[["reputation","Réputation"],["salary",MercenairesRecruitDialogue.dailySalary],["affinity","Affinité"]];
 let rosterFacetSelection={};
 let rosterFacetSearch="";
 let rosterFacetOpen="";
@@ -46,7 +46,7 @@ function rosterFacetEtat(c){
   if(c.dungeon) return "Au cachot";
   if(s.kind==="wounded") return "Blessé";
   if(s.kind==="fatigued") return "Fatigué";
-  if(s.label==="Disponible"||s.label==="Disponible demain") return "Disponible";
+  if(s.free||s.arrival) return "Disponible";
   const poste=company&&(c.id===company.intendantId||(company.medicId!=null&&c.id===company.medicId)
     ||(typeof MercenairesCampPosts!=="undefined"&&MercenairesCampPosts.postOf(game.campaign,c)));
   return poste?"À un poste":"Occupé au camp";

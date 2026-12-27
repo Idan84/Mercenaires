@@ -116,7 +116,7 @@ function lieutenantBubble(){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
   if(!t||!m) return null;
   const copy=lieutenantCopy().promote||{},n=m.lieutenantTalk;
-  if(t.mode==="negotiate"&&n) return {m,lignes:t.lines,choix:[],offre:{libelle:copy.salary_label,valeur:n.salary,plancher:n.current,
+  if(t.mode==="negotiate"&&n) return {m,lignes:t.lines,choix:[],offre:{libelle:MercenairesRecruitDialogue.dailySalary,valeur:n.salary,plancher:n.current,
     proposer:copy.submit,retour:copy.back,cle:"offer",cleRetour:"back"}};
   const choix=t.mode==="ended"||!n?[{cle:"leave",libelle:copy.leave}]
     :[{cle:"accept",libelle:lieutenantFill(copy.accept_terms,m,{salaire:fmt(n.salary)})},{cle:"negotiate",libelle:copy.negotiate},{cle:"leave",libelle:copy.leave}];
@@ -138,7 +138,7 @@ function renderLieutenantTalk(){
   const n=m.lieutenantTalk;
   if(t.mode==="negotiate"&&n){
     $("lieutenant-talk-choices").innerHTML=`<form id="lieutenant-offer" class="talk-offer">
-      ${campQuantity(copy.salary_label||"Salaire",{id:"lieutenant-offer-salary",min:n.current,value:n.salary})}
+      ${campQuantity(MercenairesRecruitDialogue.dailySalary,{id:"lieutenant-offer-salary",min:n.current,value:n.salary})}
       <button type="submit" class="talk-offer-btn">${esc(copy.submit||"")}</button>
       <button type="button" class="talk-offer-back" data-lieutenant-talk="back">${esc(copy.back||"")}</button>
     </form>`;

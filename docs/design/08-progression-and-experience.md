@@ -70,7 +70,7 @@ Coût d'un seul point : 53 XP à 10, 169 à 30, 381 à 50, 763 à 75, 1 518 à 1
 
 - **EC confirmé** : `+120 XP` ; **CC** : `−20 XP`. L'XP ne descend jamais sous 0.
 - Compte comme CC chaque critique positif, au Toucher comme au jet du coup ; comme EC chaque échec critique confirmé,
-  au Toucher (Au Sol) comme au jet du coup (contrecoup ; il remplace le jet de Blesser depuis le 2026-12-24). Ce
+  au Toucher (Au sol) comme au jet du coup (contrecoup ; il remplace le jet de Blesser depuis le 2026-12-24). Ce
   contrecoup compte aussi comme une blessure subie, du type de son coup, pour les Résistances (Idan, 2026-10-20).
 - Avec les formules de CC/EC, la Chance s'équilibre autour de **75** (en dessous elle tend à monter, au-dessus à
   baisser).

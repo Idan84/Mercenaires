@@ -38,7 +38,7 @@ function rosterStatus(c){
   if(c.recovery?.kind==="wounded") return {kind:"wounded",label:recoveryLabel(c)};
   if(c.recovery) return {kind:"fatigued",label:recoveryLabel(c)};
   // Recruté aujourd'hui : au jour J, on organise J+1 (Idan, 2026-11-02) ; on l'équipe et on planifie sa journée de demain.
-  if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:"Disponible demain"};
+  if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:MercenairesRecruitDialogue.availableTomorrow,arrival:true};
   // L'intendant, à son poste (Idan, 2026-10-24) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
   if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:"Intendant"};
   // Le médecin, à son poste (Idan, 2026-11-01) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
@@ -71,7 +71,7 @@ function rosterStatus(c){
   // mission (Idan, 2026-12-01).
   const post=game.campaign&&typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
   if(post) return {kind:"steward",label:typeof campPostLabel==="function"?campPostLabel(post.key,c):post.noun};
-  return {kind:"available",label:"Disponible"};
+  return {kind:"available",label:"Disponible",free:true};
 }
 
 function characterRow(c,hero=false,extra=""){
@@ -94,7 +94,7 @@ function characterRow(c,hero=false,extra=""){
       ${c.culture?`<span class="roster-culture">${esc([c.culture,c.ascendance].filter(Boolean).join(" · "))}</span>`:""}
       <span class="roster-metrics">
         <span class="roster-metric" title="Réputation">${rosterMetricIcon("reputation")}${renderReputationStars(c)}</span>
-        ${captain?"":`<span class="roster-metric" title="Salaire quotidien">${rosterMetricIcon("salary")}<span>${fmt(salary)} PO</span></span>`}
+        ${captain?"":`<span class="roster-metric" title="${MercenairesRecruitDialogue.dailySalary}">${rosterMetricIcon("salary")}<span>${fmt(salary)} PO</span></span>`}
       </span>
       ${renderRosterAffinity(c)}
       ${extra}
@@ -1005,7 +1005,7 @@ function renderProfileTab(c){
       <div class="sheet-bio">${renderBiography(c)}</div>
       ${captain
         ?captainAuraBox(c)
-        :`<div class="sheet-pay sheet-pay--salary"><small>Salaire journalier</small><strong>${fmt(salary)} PO</strong></div><div class="sheet-pay sheet-pay--bonus"><small>Prime de mission</small><strong>${fmt(bonus)} PO</strong></div>`}
+        :`<div class="sheet-pay sheet-pay--salary"><small>${MercenairesRecruitDialogue.dailySalary}</small><strong>${fmt(salary)} PO</strong></div><div class="sheet-pay sheet-pay--bonus"><small>Prime de mission</small><strong>${fmt(bonus)} PO</strong></div>`}
     </div>
   </section>`;
 }

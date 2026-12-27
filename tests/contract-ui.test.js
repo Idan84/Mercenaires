@@ -6,6 +6,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
+// Les mots communs (« Salaire quotidien », « Disponible demain ») : recruit-dialogue.js, chargé avant dans le jeu.
+require(path.join(root, "game-core/recruit-dialogue.js"));
 const js = fs.readFileSync(path.join(root, "prototype-web/contract-ui.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
 const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -630,7 +632,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     // fiche ») : le salaire à côté de la prime (fiche du candidat seulement), chaque case de l'équipement à part, le titre
     // entendu, l'affinité en un mot ; ses écoles quand il les a dites.
     assert.doesNotMatch(full, /hc-stat--salary/, "pas de salaire sur la fiche au survol de nos mercenaires");
-    assert.match(render(merc, {unknown: new Set(["salary", "bonus"])}), /<div class="hc-stat hc-stat--salary"><span class="hc-label" title="Salaire journalier">Salaire<\/span><span class="hc-unknown">\?<\/span><\/div>/);
+    assert.match(render(merc, {unknown: new Set(["salary", "bonus"])}), /<div class="hc-stat hc-stat--salary"><span class="hc-label" title="Salaire quotidien">Salaire<\/span><span class="hc-unknown">\?<\/span><\/div>/);
     const learnt = render(merc, {unknown: new Set(["tags", "mount", "set2", "armor"]), salary: 12, bonus: 30, title: "Mage Légendaire Omnipotent",
       affinityWord: "Amical"});
     assert.match(learnt, /Salaire<\/span><span class="hc-bonus"><img src="assets\/hud\/picto-or\.webp" alt=""><b>12 PO<\/b><\/span><\/div>\s*<div class="hc-stat hc-stat--bonus">[\s\S]*?<b>30 PO<\/b>/, "le salaire, puis la prime");
@@ -719,7 +721,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     const mage=paint({...merc,spells:nine.map(school=>({school}))});
     assert.equal((mage.match(/class="hc-school"/g)||[]).length,9);
     assert.match(mage,/--n:9/);
-    assert.match(welcome(merc,{salary:24,bonus:74,join:"Bienvenue"}),/Nouvelle recrue[\s\S]+Bienvenue[\s\S]+Salaire journalier[\s\S]+24 PO[\s\S]+74 PO/);
+    assert.match(welcome(merc,{salary:24,bonus:74,join:"Bienvenue"}),/Nouvelle recrue[\s\S]+Bienvenue[\s\S]+Salaire quotidien[\s\S]+24 PO[\s\S]+74 PO/);
     assert.match(left(merc,{gone:"Parti"}),/hc-croix[\s\S]+Départ[\s\S]+Parti/);
   }
   assert.match(css, /\.hc-steed-portrait\{[^}]*width:72px;height:72px;/, "réduire un peu l'avatar monture");

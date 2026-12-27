@@ -550,7 +550,7 @@ function renderRecruitOffer(n){
       <div class="offer-stepper">${step("down","de moins")}<label class="offer-field"><img src="assets/hud/picto-or.webp" alt=""><input id="recruit-offer-${key}" type="number" inputmode="numeric" min="${floor}" step="1" value="${value}" aria-label="${label}"><span>PO</span></label>${step("up","de plus")}</div>
     </div>`;
   return `<form id="recruit-offer" class="offer-contract">
-    ${amount("salary","Salaire journalier",n.salary,n.refused?.salary||0)}
+    ${amount("salary",MercenairesRecruitDialogue.dailySalary,n.salary,n.refused?.salary||0)}
     ${amount("bonus","Prime de mission",n.bonus,n.refused?.bonus||0)}
     <ol class="talk-options offer-actions">
       <li><button type="submit"><span class="talk-choice">Proposer</span></button></li>

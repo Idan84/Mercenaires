@@ -418,7 +418,7 @@ function postPickerPage(post,title,page){
     const locked=!(steward?stewardRules():schoolDirectorRules(post)).canOffer(c,m).ok;
     const detail=steward?"Intendance "+fmt(stewardSkill(m)):postSkillText(post,m);
     return dispensaryUi.registerEntry(m,steward?"data-steward-offer":"data-director-offer",
-      locked?"Arrivée demain":"Nommer","",detail,locked,false,steward?"":`data-post="${esc(post)}"`);
+      locked?MercenairesRecruitDialogue.availableTomorrow:"Nommer","",detail,locked,false,steward?"":`data-post="${esc(post)}"`);
   }).join("");
   return dispensaryUi.registerHtml(title,"Par niveau décroissant en "+skill,rows||"<p>Aucun candidat disponible.</p>",current,count,
     {close:"data-picker-close",prev:'data-picker-step="-1"',next:'data-picker-step="1"'});

@@ -26,7 +26,7 @@ idées](/design/#doc=91-combat-ideas.md).
   flèches magiques et enflammés à faire pour les archers ») ;
 - forme et rayon du **Tromblon** (les sorts de zone ont les leurs, doc 12).
 
-## En Fuite — à playtester
+## En fuite — à playtester
 
 Le bonus de reprise de contrôle `+10 par tour` et la létalité de l'enchaînement **sous-nombre → blessure → Fuite →
 attaques d'opportunité + Frappe dans le dos** (doc 92, E5).

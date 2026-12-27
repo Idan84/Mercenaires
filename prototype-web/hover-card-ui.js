@@ -458,7 +458,7 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
         <div class="hc-stats">
           <div class="hc-stat"><span class="hc-label">Réputation</span>${renderReputationStars(c)}</div>
           ${affinity}
-          ${salary!=null||hidden("salary")?`<div class="hc-stat hc-stat--salary"><span class="hc-label" title="Salaire journalier">Salaire</span>${hidden("salary")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(salary))} PO</b></span>`}</div>`:""}
+          ${salary!=null||hidden("salary")?`<div class="hc-stat hc-stat--salary"><span class="hc-label" title="${MercenairesRecruitDialogue.dailySalary}">Salaire</span>${hidden("salary")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(salary))} PO</b></span>`}</div>`:""}
           <div class="hc-stat hc-stat--bonus"><span class="hc-label" title="Prime de mission">Prime</span>${hidden("bonus")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(d.bonus))} PO</b></span>`}</div>
         </div>
       ${tags?`<section class="hc-points"><h4 class="hc-heading">Points forts</h4><ul class="hc-tags">${tags}</ul></section>`:""}
@@ -502,7 +502,7 @@ function renderWelcomeCard(c,{line="",join="",salary=0,bonus=0}={}){
       ${line?`<p class="hc-welcome-line">« ${esc(line)} »</p>`:""}
       <p class="hc-welcome-join">${esc(join)}</p>
       <i class="hc-fente hc-fente--h" aria-hidden="true"></i>
-      <div class="hc-welcome-pay hc-leather">${pay("Salaire journalier",salary)}${pay("Prime de mission",bonus)}</div>
+      <div class="hc-welcome-pay hc-leather">${pay(MercenairesRecruitDialogue.dailySalary,salary)}${pay("Prime de mission",bonus)}</div>
     `});
 }
 

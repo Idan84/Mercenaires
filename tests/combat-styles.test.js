@@ -47,7 +47,7 @@ for(const [main,off,why] of [["Sabre","Écu","avec un bouclier"],["Sabre","Dague
   assert.deepEqual([engine.fightsOneHanded(u),engine.effectiveDodge(u)],[false,40],why);
 }
 sabre.prone=true;
-assert.equal(engine.effectiveDodge(sabre),0,"Au Sol : l'Esquive reste à 0");
+assert.equal(engine.effectiveDodge(sabre),0,"Au sol : l'Esquive reste à 0");
 sabre.prone=false;
 
 // Arme « Au choix » tenue seule : à une main par défaut ; « Attaquer à deux mains » l'empoigne.

@@ -6,6 +6,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
+// Les mots communs (« Salaire quotidien », « Disponible demain ») : recruit-dialogue.js, chargé avant dans le jeu.
+require(path.join(root, "game-core/recruit-dialogue.js"));
 const js = fs.readFileSync(path.join(root, "prototype-web/ui.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");

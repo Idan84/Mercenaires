@@ -38,8 +38,8 @@ objets ou effets de Courage. Idée d'Idan : une **amulette du courage** vendue p
 
 2026-10-03, 200 combats : 236 sorties dans 142 combats ; 494 reprises de contrôle ; 356 tours de fuite. E2 bis (13×9,
 équipes à deux colonnes du bord) : 347 sorties dans 165 combats : agrandir la carte **ne suffit pas**. Règles :
-[Comportement automatique — En Fuite V1](/design/#doc=formulas/comportement-automatique-en-fuite-v1.md), [Reprise de
-contrôle — En Fuite V1](/design/#doc=formulas/reprise-de-controle-en-fuite-v1.md).
+[Comportement automatique — En fuite V1](/design/#doc=formulas/comportement-automatique-en-fuite-v1.md), [Reprise de
+contrôle — En fuite V1](/design/#doc=formulas/reprise-de-controle-en-fuite-v1.md).
 
 Cause probable : un fuyard a `2 × MouvementBase` (souvent 6 à 10 cases) et, sur 9 lignes, aucune case n'est à plus de 4
 lignes d'un bord : la sortie, prioritaire, est presque toujours atteignable en un tour.

@@ -39,10 +39,19 @@ const trainingBuildingUi=(()=>{
   const handles=code=>PAGES.has(parcheminUi.pageOf(code)?.cle);
   function reset(){ ludus()?.cancel();room="";plans=false;barn()?.reset(); }
   const rooms=code=>parcheminUi.rooms(code);
+  // Les décors des salles du Ludus suivent leur propre niveau, même si la cour est plus avancée.
+  function roomBackground(c,code){
+    if(code!=="ludus"||!room) return "none";
+    const level=rules().buildingLevel(c,room);
+    if(!level) return "none";
+    const name=room.replace(/^ludus_/,"");
+    return `url("assets/ludus/salles/${name}-${String(level).padStart(2,"0")}.webp")`;
+  }
   // Le bâtiment et ses salles : le template des parchemins (parchemin-ui.js), d'après leur page.
   function render(box,c,code){
     ludus()?.cancel();
     if(room&&rules().campBuildingRow(room)?.requiert!==code) room="";
+    box.style.setProperty("--fond-salle",roomBackground(c,code));
     if(room) plans=false;
     const key=room||code;
     const court=code==="ludus"&&!room&&ludus()?ludus().render(c,plans):"";

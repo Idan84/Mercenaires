@@ -9,6 +9,7 @@ const web=path.join(__dirname,"../prototype-web");
 const rows=require("../data/reference/camp-buildings.json").rows;
 const levels={trainer_barn:2,trainer_stables:1,trainer_kennel:1},classes={},events={};
 const box={innerHTML:"",classList:{toggle(key,on){classes[key]=on;},contains:key=>Boolean(classes[key])},
+  style:{setProperty(key,value){this[key]=value;}},
   addEventListener(type,fn){events[type]=fn;},querySelector(){return null;}};
 const rules={
   expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),campBuildingCodes:()=>rows.map(r=>r.code),

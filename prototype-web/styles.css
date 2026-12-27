@@ -2073,8 +2073,9 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
    encore 12,5 % plus petit (--bb-lieu-k ; « Ok » d'Idan à la proposition de le baisser de 10 à 15 %).
    Deux boutons à droite (Idan, 2026-12-26 : « On peut largement resserrer l'espace entre les boutons. L'idée, c'est de
    rester symétrique ») : l'écart entre les pictos, des deux côtés, à 40 % de celui de la culture (--bb-ecart-k) ; leurs
-   bords contre l'anneau ne bougent pas. Au gabarit de l'Atelier des cultures (3840 × 2160), la zone des pictos de droite
-   va de 520 à droite du milieu à 250 du bord : quatre pictos et deux boutons y tiennent. */
+   bords contre l'anneau ne bougent pas. Au gabarit de l'Atelier des cultures (3840 × 2160), les pictos de gauche
+   finissent et ceux de droite partent à 340 du milieu (Idan, 2026-12-27 : « on a encore de la place »), juste après
+   l'ornement le plus large des huit barres. */
 :root{
   --bb-art-bas:-.2;--bb-art-haut:1.44;--bb-centre:1.2;--bb-bouton:1.54;--bb-anneau:4.1;--bb-picto:.85;--bb-ecart:.3;--bb-pictos-droite:1.2;--bb-pictos-gauche:1.2;--bb-pictos-y:.55;--bb-h:2.1;
   --bb-p-k:.8;--bb-p:calc(var(--bb-picto) * var(--bb-p-k));--bb-lieu-k:.875;--bb-ecart-k:.4;

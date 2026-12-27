@@ -88,7 +88,7 @@ assert.match(php, /Cache-Control: no-cache/);
   assert.deepEqual([play.attrs.src, ornament.hidden], [files.play, true]);
   const near = (a, b) => assert.ok(Math.abs(Number(a) - b) < 1e-3, `${a} ≈ ${b}`);
   near(rootProps["--ht-barre"], 96 / 163.2); near(rootProps["--ht-gauche"], 250 / 96); near(rootProps["--bb-bouton"], 176 / 163.2);
-  near(rootProps["--bb-centre"], 172 / 163.2); near(rootProps["--bb-pictos-droite"], 520 / 163.2);
+  near(rootProps["--bb-centre"], 172 / 163.2); near(rootProps["--bb-pictos-droite"], 340 / 163.2);
   // Les pictos, 10 plus bas que dans la bible (milieu à 2080) : « Les baisser de 5 px » en 1920 × 1080.
   near(rootProps["--bb-pictos-y"], 80 / 163.2);
   // Serrés contre l'emblème : le nom et les chiffres finissent à 250 du milieu (H8, alignés à droite), la date et le menu

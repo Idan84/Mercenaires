@@ -1069,7 +1069,9 @@ assert.match(ui,/if\(cle==="postes"\) return ficheDiscuter\(c,\{choix:\[\.\.\.fi
 assert.match(ui,/return !p\.titulaire\(state\)&&p\.regles\(\)\.canOffer\(state,c\)\.ok;/,"un poste libre, qu'il peut prendre");
 assert.match(ui,/for\(const P of MercenairesCampPosts\.POSTS\) list\.push/,"le directeur et les maîtres");
 assert.match(ui,/lieutenant:\{vue:\(\)=>typeof lieutenantBubble==="function"/);
-assert.deepEqual(Object.keys(discussion.postes),["lieutenant","steward","medic","director","doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer"]);
+// Les noms des postes : la table des postes (camp-posts.js), plus de copie dans les textes de la fiche.
+assert.equal(discussion.postes,undefined);
+assert.match(ui,/const nom=key=>MercenairesCampPosts\.postName\(key\),list=\[\];/);
 assert.equal(discussion.proposer_poste,"Proposer un poste");
 assert.equal(discussion.renvoyer,"{Le|La} renvoyer sur le terrain");
 const ltUi=read("prototype-web/lieutenant-ui.js");

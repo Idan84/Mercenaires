@@ -40,9 +40,9 @@ function rosterStatus(c){
   // Recruté aujourd'hui : au jour J, on organise J+1 (Idan, 2026-11-02) ; on l'équipe et on planifie sa journée de demain.
   if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:MercenairesRecruitDialogue.availableTomorrow,arrival:true};
   // L'intendant, à son poste (Idan, 2026-10-24) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
-  if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:"Intendant"};
+  if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:MercenairesCampPosts.postName("steward",c,"court")};
   // Le médecin, à son poste (Idan, 2026-11-01) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
-  if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:"Médecin"};
+  if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:MercenairesCampPosts.postName("medic",c,"court")};
   // À l'École de magie, jusqu'à ce que l'élève connaisse son sort (Idan, 2026-11-02).
   const studying=game.campaign&&typeof campaignRules==="function"&&campaignRules().spellStudy?campaignRules().spellStudy:null;
   const own=studying?.studyOf(game.campaign,c.id);
@@ -70,7 +70,7 @@ function rosterStatus(c){
   // Le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres (Idan, 2026-11-03), à leur poste ; ils partent en
   // mission (Idan, 2026-12-01).
   const post=game.campaign&&typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
-  if(post) return {kind:"steward",label:typeof campPostLabel==="function"?campPostLabel(post.key,c):post.noun};
+  if(post) return {kind:"steward",label:MercenairesCampPosts.postName(post.key,c,"court")};
   return {kind:"available",label:"Disponible",free:true};
 }
 
@@ -875,11 +875,11 @@ function renderSituation(c) {
   const inCompany = company?.roster.includes(c);
   const roles = [];
   if (company && c.id === company.captainId) roles.push("Capitaine");
-  if (company && c.id === company.intendantId) roles.push("Intendant");
-  if (company && company.medicId != null && c.id === company.medicId) roles.push("Médecin");
-  if (company && company.directorId != null && c.id === company.directorId) roles.push("Directeur de l’École");
+  // Le nom des postes : la table des postes (camp-posts.js), accordée (Idan, 2026-12-27).
+  if (company && c.id === company.intendantId) roles.push(MercenairesCampPosts.postName("steward", c));
+  if (company && company.medicId != null && c.id === company.medicId) roles.push(MercenairesCampPosts.postName("medic", c));
   const master = company ? MercenairesCampPosts.postOf(game.campaign, c) : null;
-  if (master && master.key !== "director") roles.push(campPostLabel(master.key, c));
+  if (master) roles.push(MercenairesCampPosts.postName(master.key, c));
   const rows = [
     `<div class="metric"><small>Statut</small><strong>${inCompany ? (roles.join(" · ") || "Membre de la compagnie") : esc(c.role || "Hors compagnie")}</strong></div>`,
     `<div class="metric"><small>État</small><strong>${c.recovery ? esc(recoveryLabel(c)) : "Disponible"}</strong></div>`

@@ -37,14 +37,15 @@ const ficheOngletsBarre=(c=null)=>(ficheData()?.onglets||[]).filter(o=>o.barre!=
 // ---- Les faits du mercenaire, tels que le jeu les connaît (dans la forme des exemples de la bible) ----
 
 // Son grade ou son poste (Idan, 2026-11-28 : Capitaine ou Lieutenant s'ajoutent à l'état, deux pastilles ; un autre poste le
-// remplace) ; un titre ne s'accorde pas (Idan, 2026-11-29 : « ce sont des titres. Donc au masculin / neutre »).
+// remplace). Le nom du poste vient de la table des postes (camp-posts.js) : accordé pour les postes (Idan, 2026-12-27 : « on
+// garde l'accord pour les postes ») ; le titre du mercenaire, lui, reste au masculin ou neutre (Idan, 2026-11-29).
 function ficheRole(c){
   const co=game.campaign?.company;
   if(!co) return null;
   if(c.id===co.captainId) return {label:"Capitaine",rang:true};
-  if((co.lieutenantIds||[]).includes(c.id)) return {label:"Lieutenant",rang:true};
-  if(c.id===co.intendantId) return {label:"Intendant",rang:false};
-  if(co.medicId!=null&&c.id===co.medicId) return {label:"Médecin",rang:false};
+  if((co.lieutenantIds||[]).includes(c.id)) return {label:MercenairesCampPosts.postName("lieutenant",c,"court"),rang:true};
+  if(c.id===co.intendantId) return {label:MercenairesCampPosts.postName("steward",c,"court"),rang:false};
+  if(co.medicId!=null&&c.id===co.medicId) return {label:MercenairesCampPosts.postName("medic",c,"court"),rang:false};
   const post=typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
   return post&&typeof campPostLabel==="function"?{label:campPostLabel(post.key,c),rang:false}:null;
 }
@@ -836,7 +837,7 @@ function ficheConseilCamp(c){
       :P.key==="trainer"?m=>[v("Compagnon animal")(m),v("Intelligence")(m),v("Charisme")(m),v("Intimidation")(m),s(m),t(m)]
       :m=>[s(m),t(m),v("Charisme")(m)];
   }
-  for(const p of fichePostesLibres(c)) if(valeursPoste[p.cle]) ajoute("poste:"+p.cle,valeursPoste[p.cle],copy.poste,{poste:copy.postes?.[p.cle]||p.libelle});
+  for(const p of fichePostesLibres(c)) if(valeursPoste[p.cle]) ajoute("poste:"+p.cle,valeursPoste[p.cle],copy.poste,{poste:MercenairesCampPosts.postName(p.cle,c,"ligne")});
   // Les corvées : la Force ; au Palais, le Charisme et la réputation (son niveau sur 100 ; Idan : « faut le prendre en compte »).
   const niveaux=(game.referenceData?.reputationStars?.rows||[]).map(r=>Number(r.niveau)||0),max=Math.max(1,...niveaux);
   for(const x of ficheCorvees(c)){
@@ -2489,14 +2490,14 @@ function ficheCachot(c){
 // les maîtres de camp-posts.js ; lieutenants.js pour le lieutenant), ses textes (la proposition, sa réponse, l'issue), qui le
 // tient. Un poste est libre quand personne ne le tient (Cruxor, l'ancien intendant, laisse sa place).
 function fichePostes(){
-  const L=ficheDiscussionCopie().postes||{},list=[];
-  if(typeof lieutenantRules==="function") list.push({cle:"lieutenant",libelle:L.lieutenant||"Lieutenant",lieutenant:true});
-  if(typeof stewardRules==="function") list.push({cle:"steward",libelle:L.steward||"Intendant",regles:()=>stewardRules(),
+  const nom=key=>MercenairesCampPosts.postName(key),list=[];
+  if(typeof lieutenantRules==="function") list.push({cle:"lieutenant",libelle:nom("lieutenant"),lieutenant:true});
+  if(typeof stewardRules==="function") list.push({cle:"steward",libelle:nom("steward"),regles:()=>stewardRules(),
     copie:()=>stewardCopy(),titulaire:s=>stewardRules().stewardOf(s),fill:stewardFill,graine:"offer"});
-  if(typeof medicRules==="function") list.push({cle:"medic",libelle:L.medic||"Médecin",regles:()=>medicRules(),
+  if(typeof medicRules==="function") list.push({cle:"medic",libelle:nom("medic"),regles:()=>medicRules(),
     copie:()=>medicCopy(),titulaire:s=>medicRules().medicOf(s),fill:medicFill,graine:"medic-offer"});
   if(typeof schoolDirectorRules==="function"&&typeof MercenairesCampPosts!=="undefined")
-    for(const P of MercenairesCampPosts.POSTS) list.push({cle:P.key,libelle:L[P.key]||P.noun,regles:()=>schoolDirectorRules(P.key),
+    for(const P of MercenairesCampPosts.POSTS) list.push({cle:P.key,libelle:nom(P.key),regles:()=>schoolDirectorRules(P.key),
       copie:()=>campPostCopy(P.key),titulaire:s=>MercenairesCampPosts.holderOf(s,P),fill:directorFill,graine:P.key+"-offer"});
   return list;
 }

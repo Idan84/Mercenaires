@@ -89,7 +89,7 @@
       if(!m) return no("Mercenaire introuvable.");
       // La règle commune des postes (camp-posts.js, blocker), mission comprise (Idan, 2026-12-27 : « On peut toujours
       // nommer. Meme en mission. »).
-      const post=Posts.blocker(state,m,{as:"être lieutenant",except:"lieutenant"});
+      const post=Posts.blocker(state,m,{as:"être "+Posts.postName("lieutenant",m,"ligne"),except:"lieutenant"});
       if(post) return no(post.reason);
       if(isLieutenant(state,m)) return no("Il est déjà lieutenant.");
       if(m.lieutenantRefused) return no("Il a refusé de devenir lieutenant, pour de bon.");

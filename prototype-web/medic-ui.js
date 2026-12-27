@@ -42,12 +42,12 @@ function renderMedicPanel(panel=$("medic-panel")){
     const detail=medicEffectDetail(c,medic,rules,copy);
     // Sa petite fiche, son titre au cartouche, « Lui retirer le poste » en bouton capitaine (Idan, 2026-12-04).
     if(typeof renderPostHolder==="function"){
-      panel.innerHTML=renderPostHolder(medic,{title:medicFill(copy.medic_title,medic),detail,action:`<button type="button" class="talk-offer-btn" data-medic-recall>${esc(copy.recall||"")}</button>`});
+      panel.innerHTML=renderPostHolder(medic,{title:MercenairesCampPosts.postName("medic",medic,"titre"),detail,action:`<button type="button" class="talk-offer-btn" data-medic-recall>${esc(copy.recall||"")}</button>`});
       return;
     }
     panel.innerHTML=`<div class="steward-card medic-card" title="${esc(detail)}">
       <button type="button" class="steward-face" data-character-id="${esc(medic.id)}" aria-label="Voir la fiche de ${esc(medic.name)}">${renderAvatar(medic,{variant:"compact",kind:"portrait"})}</button>
-      <div class="steward-info"><small>${esc(medicFill(copy.medic_title,medic))}</small><strong>${esc(medic.name)}</strong></div>
+      <div class="steward-info"><small>${esc(MercenairesCampPosts.postName("medic",medic,"titre"))}</small><strong>${esc(medic.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-medic-recall>${esc(copy.recall||"")}</button>
     </div>`;
     return;

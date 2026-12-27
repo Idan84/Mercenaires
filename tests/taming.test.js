@@ -164,7 +164,7 @@ assert.equal(taming.tamingsOf(state).length, 0);
 
 // 6. Le Dresseur : un poste à la Grange ; ses répliques, son compteur, ses lignes d'historique.
 const post = Posts.postByKey("trainer");
-assert.deepEqual([post.building, post.noun, post.skill], ["trainer_barn", "Dresseur", "Compagnon animal"]);
+assert.deepEqual([post.building, Posts.postName(post.key), post.skill], ["trainer_barn", "Dresseur", "Compagnon animal"]);
 const master = reference.campMastersDialogue.masters.trainer;
 assert.ok(master.offer.accepted.length >= 3, "nommé, il accepte toujours (Idan, 2026-12-01)");
 const sheet = reference.characterSheetCopy.history;

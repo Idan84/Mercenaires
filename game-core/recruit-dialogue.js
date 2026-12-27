@@ -225,5 +225,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,firstName,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary};
+  return {createRecruitDialogue,fill,firstName,isFemale,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary};
 });

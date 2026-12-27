@@ -53,7 +53,8 @@
     function offer(state,mercenaryId){
       const m=rosterOf(state).find(x=>x.id===mercenaryId);
       const current=directorOf(state);
-      if(current) return no(current===m?`Il dirige déjà ${P.short}.`:`${capitalize(P.short)} a déjà un ${P.noun}.`);
+      if(current) return no(current===m?Words.fill("{Il|Elle} dirige déjà ",{},Words.isFemale(m))+`${P.short}.`
+        :`${capitalize(P.short)} a déjà un ${Posts.postName(P.key,null,"seul")}.`);
       const allowed=canOffer(state,m);
       if(!allowed.ok) return allowed;
       state.company[ID]=m.id;
@@ -66,7 +67,7 @@
     // Lui retirer le poste : toujours, et son affinité baisse.
     function recall(state){
       const m=directorOf(state);
-      if(!m) return no(`${capitalize(P.short)} n’a pas ${of(P.noun)}.`);
+      if(!m) return no(`${capitalize(P.short)} n’a pas ${of(Posts.postName(P.key,null,"seul"))}.`);
       const days=daysAsDirector(state);
       History.historyOf(m)[DAYS]=(Number(m.history?.[DAYS])||0)+days;
       state.company[ID]=null;

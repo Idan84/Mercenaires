@@ -36,7 +36,7 @@
       if(!m) return no("Mercenaire introuvable.");
       if(!(dispensaryLevel(state)>0)) return no("Il faut d’abord construire le Dispensaire.");
       // La règle commune des postes (camp-posts.js, blocker) ; arrival : la recrue du jour, montrée grisée.
-      const block=Posts.blocker(state,m,{as:"être médecin",except:"medic"});
+      const block=Posts.blocker(state,m,{as:"être "+Posts.postName("medic",m,"ligne"),except:"medic"});
       return block?Object.assign(no(block.reason),block.arrival?{arrival:true}:{}):{ok:true};
     }
 

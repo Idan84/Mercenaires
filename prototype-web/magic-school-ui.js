@@ -189,7 +189,7 @@ const magicSchoolUi=(()=>{
   parcheminUi.brique("sous_titre_salle_ecole",({c,code,level})=>level?levelSubtitle(campLevelTitle(code,level),level)
     :`<div class="magic-state">${campBuildingState(c,code,level)}</div>`);
   // La carte du directeur (merc-card-ui.js) ; vacant, « Nommer un directeur » ouvre le registre.
-  parcheminUi.brique("directeur",()=>renderDirectorCard({holder:directorOfSchool(),title:postNoun("director","Directeur de l’École"),offer:'data-school="director"'}));
+  parcheminUi.brique("directeur",()=>renderDirectorCard({holder:directorOfSchool(),title:postNoun("director",directorOfSchool()),offer:'data-school="director"'}));
   // Les cartes claires des menus de parchemin (Idan, 2026-12-25 : « Cartes claires »).
   const link=(key,title,sub,icon)=>`<button type="button" class="dorm-row" data-school="${key}" aria-pressed="${selected===key}">
       <span class="dorm-row-icon"><img class="dorm-icon" alt="" src="assets/${icon}.webp"></span><span class="dorm-row-text"><b>${title}</b><small>${esc(sub)}</small></span><span class="dorm-chevron" aria-hidden="true">›</span></button>`;

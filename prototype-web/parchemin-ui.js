@@ -60,7 +60,7 @@ const parcheminUi=(()=>{
     const post=typeof buildingPost==="function"?buildingPost(code):null;
     if(!post||post==="medic") return "";
     const holder=typeof currentSchoolDirector==="function"?currentSchoolDirector(post):null;
-    return renderDirectorCard({holder,title:postNoun(post,"Maître"),offer:`data-post-picker="${esc(post)}"`});
+    return renderDirectorCard({holder,title:postNoun(post,holder),offer:`data-post-picker="${esc(post)}"`});
   });
   // La phrase du lieu (camp-buildings.json, description), s'il en a une.
   brique("phrase",({row})=>row.description?`<p class="batiment-phrase">${esc(row.description)}</p>`:"");

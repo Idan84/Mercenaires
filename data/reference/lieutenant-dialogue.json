@@ -13,6 +13,7 @@
     "asked": "Négociation en cours",
     "refused": "A refusé",
     "posts": "Quartiers du lieutenant : {quartiers}",
+    "posts_none": "aucun",
     "talk": "Parler"
   },
   "promote": {

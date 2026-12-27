@@ -27,13 +27,22 @@ assert.equal(files.campMastersDialogue,"camp-masters-dialogue.json","le jeu char
 const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
 
 // Les postes : le directeur et les trois maîtres, chacun dans son bâtiment.
-assert.deepEqual(Posts.POSTS.map(p=>[p.key,p.building,p.title]),[["director","magic_school","Le directeur de l’École"],
+assert.deepEqual(Posts.POSTS.map(p=>[p.key,p.building,Posts.postName(p.key,null,"titre")]),[["director","magic_school","Le directeur de l’École"],
   ["doctore","ludus","Le Doctore"],["veteran","survival_academy","Le Vétéran"],["bladeMaster","blade_circle","Le Maître des lames"],
   // L'Alchimiste (Idan, 2026-11-03 : « En fait, on va nommer un alchimiste comme chef de salle ! »).
   ["alchemist","alchemy_lab","L’Alchimiste"],["pleasureMaster","pleasure_palace","Le Maître des plaisirs"],
   // Le Dresseur (Idan, 2026-11-07 : « la grange du dresseur et y nommer un mercenaire maître »).
   ["trainer","trainer_barn","Le Dresseur"]]);
 for(const p of Posts.POSTS) assert.ok(reference.campBuildings.rows.some(r=>r.code===p.building&&!r.requiert),p.building);
+// Le nom des postes, le seul (audit, Idan, 2026-12-27) : accordé pour le directeur, le Doctore, l'intendant et le
+// médecin ; au masculin pour les cinq autres ; le lieutenant, un grade, invariable (Idan, 2026-11-29).
+const elle={sex:"F"};
+assert.deepEqual(["director","doctore","steward","medic","lieutenant","veteran","trainer"].map(k=>Posts.postName(k,elle,"titre")),
+  ["La directrice de l’École","La Doctore","L’intendante","La médecin","Le lieutenant","Le Vétéran","Le Dresseur"]);
+assert.equal(Posts.postName("director",elle,"court"),"Directrice");
+assert.equal(Posts.postName("director",null,"seul"),"directeur");
+assert.equal(Posts.postName("steward",null),"Intendant");
+
 
 let seed=17;
 const random=()=>((seed=(seed*16807)%2147483647)/2147483647);
@@ -138,7 +147,9 @@ for(const key of ["doctore","veteran","bladeMaster","alchemist","pleasureMaster"
   const own=copy.masters[key];
   assert.ok(own.offer.accepted.length>=3,key);
   for(const mood of ["flattered","vexed"]) assert.equal(own.offer[mood],undefined,`${key} : plus de refus`);
-  assert.ok(own.panel.title&&own.panel.appoint&&own.offer.proposal&&own.offer.outcome_accepted.includes("{affinite}")&&own.recall.outcome.includes("{affinite}")&&own.label);
+  // Son nom : la table des postes (camp-posts.js), plus de copie ici (audit, Idan, 2026-12-27).
+  assert.ok(own.panel.appoint&&own.offer.proposal&&own.offer.outcome_accepted.includes("{affinite}")&&own.recall.outcome.includes("{affinite}"));
+  assert.ok(Posts.postName(key)&&own.label===undefined&&own.panel.title===undefined,key);
   assert.ok(sheet.events[key].accord&&sheet.events[key+"_recall"].accord,key);
   assert.ok(sheet.counters.some(k=>k.key===key+"Days"&&k.hideZero),key);
 }
@@ -216,13 +227,13 @@ state.company.veteranId=null;
 renderMasterPanels();
 assert.equal(elements["veteran-panel"].innerHTML,"","pas de panneau avant l'Académie");
 assert.deepEqual([ui.campPostLabel("veteran",{sex:"F"}),ui.campPostLabel("bladeMaster",{sex:"M"}),ui.campPostLabel("director",{sex:"F"})],
-  ["Vétéran","Maître des lames","Directeur"]);
+  ["Vétéran","Maître des lames","Directrice"]); // l'accord pour les postes (Idan, 2026-12-27)
 
 // Fiche et effectif : le poste, le journal et les jours en poste pour chacun.
 const sheetJs=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
 assert.match(sheetJs,/if\(MercenairesCampPosts\.postByKey\(String\(entry\.kind\)\.replace\(\/_recall\$\/,""\)\)\)/);
 assert.match(sheetJs,/MercenairesCampPosts\.POSTS\.map\(post=>\[post\.key\+"Days",/);
-assert.match(sheetJs,/if\(post\) return \{kind:"steward",label:typeof campPostLabel==="function"\?campPostLabel\(post\.key,c\):post\.noun\};/);
+assert.match(sheetJs,/if\(post\) return \{kind:"steward",label:MercenairesCampPosts\.postName\(post\.key,c,"court"\)\};/);
 
 // La règle commune des postes (camp-posts.js, blocker ; Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. ») :
 // la même pour l'intendant, le médecin, le directeur, les maîtres et le lieutenant. Le cachot refuse, la mission non, la

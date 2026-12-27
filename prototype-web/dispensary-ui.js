@@ -18,7 +18,7 @@ const dispensaryUi=(()=>{
 
   function doctor(c,rules){
     // La carte du directeur (merc-card-ui.js) : on lui parle, on le renvoie sur le terrain depuis sa fiche.
-    const m=currentMedic(),copy=medicCopy().panel||{},title=postNoun("medic","Médecin");
+    const m=currentMedic(),copy=medicCopy().panel||{},title=postNoun("medic",m);
     if(!m) return renderDirectorCard({title,offer:'data-disp="appoint"',disabled:!medicCandidates(c).length});
     return renderDirectorCard({holder:m,title,detail:medicEffectDetail(c,m,rules,copy)});
   }

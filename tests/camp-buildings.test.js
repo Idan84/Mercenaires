@@ -195,6 +195,9 @@ let saved=0,rendered=0;
 const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:(key,value)=>{ styles[key]=value; }}}};
 const game={campaign:rules.createCampaign({captain,squad:[]}),referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
+// La ligne des quartiers lit les textes des lieutenants (lieutenant-dialogue.json) et les mots communs.
+require("../game-core/recruit-dialogue.js");
+game.referenceData.lieutenantDialogue=require("../data/reference/lieutenant-dialogue.json");
 // Le template des parchemins (parchemin-ui.js) : le Dortoir et son parchemin Construction en sont des pages ; ses
 // briques à lui sont rangées par camp-buildings-ui.js (la case des esclaves vient de ce fichier).
 let uiRef=null;
@@ -289,7 +292,7 @@ assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la ba
 assert.match(dormitory(),/<p class="titre-carte" tabindex="-1">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><span class="stn-detail">\u00a0<\/span><\/div>/);
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
-assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");
+assert.match(dormitory(),/Quartiers du lieutenant : aucun<\/p>/,"pas de quartier : « aucun » (Idan, 2026-12-27), pas de lien");
 const row=(attr,body)=>new RegExp('<button type="button" class="dorm-row(?: dorm-row--action)?" '+attr+'>[\\s\\S]*?'+body);
 // L'or, puis le bois et la pierre (Idan, 2026-12-24), puis les jours.
 const chip=(kind,picto,n,label)=>`<span class="dorm-cost dorm-cost--${kind}"><img src="assets/hud/${picto}.webp" alt="">${n}<span class="sr-only"> ${label}</span></span>`;

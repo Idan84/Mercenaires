@@ -43,9 +43,11 @@ function campWorkText(work,day){
     :`Chantier en cours : +${fmt(work.places)} places, prêtes dans ${left}.`;
 }
 
+// « Quartiers du lieutenant : 2 », ou « aucun » (Idan, 2026-12-27) : la même ligne au Dortoir et dans la fenêtre des
+// lieutenants (lieutenant-dialogue.json, panel.posts et posts_none).
 function lieutenantQuartersLine(c){
-  const n=campaignRules().lieutenantQuarters(c);
-  return `Quartiers du lieutenant : ${n?fmt(n):"aucun"}`;
+  const copy=game.referenceData?.lieutenantDialogue?.panel||{},n=Number(campaignRules().lieutenantQuarters(c))||0;
+  return MercenairesRecruitDialogue.fill(copy.posts||"",{quartiers:n?fmt(n):copy.posts_none||""},false);
 }
 
 function dormitoryPlacesLine(c){
@@ -187,7 +189,8 @@ function campBuildingState(c,code,level){
   return lead+campBuildingLevelState(c,code,level);
 }
 // Le titre d'un poste (Intendant, Médecin, Directeur de l'École…), celui du menu Discuter de la fiche.
-function postNoun(key,fallback){ return game.referenceData?.characterSheetCopy?.discussion?.postes?.[key]||fallback; }
+// Le nom d'un poste, accordé à son titulaire (la table des postes, camp-posts.js ; sans titulaire : au masculin).
+function postNoun(key,holder=null){ return MercenairesCampPosts.postName(key,holder); }
 // La carte du directeur, la même pour chaque poste (Idan, 2026-12-26 : « On fait en dessous, un composant directeur ») :
 // nommé, son avatar à gauche, le titre du poste en police fine, son nom dessous en plus gros, l'icône de discussion à
 // droite ; un clic sur l'avatar ou le nom ouvre sa fiche complète. Vacant : un carré + à la place de l'avatar, le titre et
@@ -325,7 +328,7 @@ const DORMITORY_LIEUTENANT_SLOTS=6;
 function dormitoryLieutenants(c){
   if(typeof lieutenantRules!=="function") return "";
   const rules=lieutenantRules(),quarters=Number(campaignRules().lieutenantQuarters(c))||0,lieutenants=rules.lieutenantsOf(c);
-  const candidates=rules.blocker(c)?[]:rules.candidates(c),title=postNoun("lieutenant","Lieutenant");
+  const candidates=rules.blocker(c)?[]:rules.candidates(c),title=postNoun("lieutenant");
   const nobody=(typeof lieutenantCopy==="function"&&lieutenantCopy().panel?.nobody)||"Aucun candidat disponible";
   const cards=Array.from({length:DORMITORY_LIEUTENANT_SLOTS},(_,k)=>{
     if(k<lieutenants.length) return renderDirectorCard({holder:lieutenants[k],title,small:true});
@@ -687,7 +690,7 @@ parcheminBrique("jauge_dortoir",({c})=>{
   const used=Number(campaignRules().dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0;
   return placesGauge(used,capacity,{count:dormitoryPlacesText});
 });
-parcheminBrique("quartiers_dortoir",({c})=>`<p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(campaignRules().lieutenantQuarters(c))}</p>`);
+parcheminBrique("quartiers_dortoir",({c})=>`<p class="dorm-quarters">${dormitoryIcon("chevrons")}${esc(lieutenantQuartersLine(c))}</p>`);
 parcheminBrique("lieutenants_dortoir",({c})=>dormitoryLieutenants(c));
 // Les mercenaires sans le capitaine, comme la liste à côté (« 16 mercenaires »).
 parcheminBrique("mes_mercenaires",({c})=>{

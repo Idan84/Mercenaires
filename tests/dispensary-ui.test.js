@@ -29,7 +29,9 @@ const context=vm.createContext({
   document:{body:{style:{setProperty(key,value){background=value;}}},addEventListener(type,fn){events[type]=fn;}},
   medicCopy:()=>({}),currentMedic:()=>null,medicCandidates:()=>company.roster,medicSkill:()=>47,medicRules:()=>({canOffer:()=>({ok:true})}),
   mercenaryTagLists:()=>new Map(),renderAvatar:()=>"",characterTitle:()=>({name:"Oracle"}),
-  showCharacter:m=>opened.push(m.id)
+  showCharacter:m=>opened.push(m.id),
+  // Le nom des postes (la table de camp-posts.js), comme dans le jeu.
+  MercenairesCampPosts:require("../game-core/camp-posts.js")
 });
 for(const f of ["camp-buildings-ui.js","parchemin-ui.js","dispensary-ui.js","baths-ui.js"])
   vm.runInContext(fs.readFileSync(path.join(web,f),"utf8"),context);

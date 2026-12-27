@@ -42,7 +42,7 @@ function lieutenantsWindowHtml(c){
   const rules=lieutenantRules(),copy=lieutenantCopy().panel||{},quarters=Number(campaignRules().lieutenantQuarters(c))||0;
   const lieutenants=rules.lieutenantsOf(c),block=rules.blocker(c),candidates=block?[]:rules.candidates(c);
   // Sous le titre, les quartiers seuls (Idan, 2026-12-24 : le nombre de mercenaires comptés retiré).
-  const posts=MercenairesRecruitDialogue.fill(copy.posts||"",{quartiers:fmt(quarters)},false);
+  const posts=lieutenantQuartersLine(c);
   const head=title=>`<header><h1 id="lieutenants-title">${esc(title)}</h1><p class="subhead">${esc(posts)}</p></header>`;
   if(lieutenantsWindow.view==="pick"&&candidates.length){
     const pages=Math.max(1,Math.ceil(candidates.length/LIEUTENANT_PICK_PAGE));

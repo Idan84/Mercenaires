@@ -55,7 +55,7 @@
     function canOffer(state,m){
       if(!m) return no("Mercenaire introuvable.");
       // La règle commune des postes (camp-posts.js, blocker) ; arrival : la recrue du jour, montrée grisée.
-      const block=Posts.blocker(state,m,{as:"être intendant",except:"steward"});
+      const block=Posts.blocker(state,m,{as:"être "+Posts.postName("steward",m,"ligne"),except:"steward"});
       return block?Object.assign(no(block.reason),block.arrival?{arrival:true}:{}):{ok:true};
     }
 

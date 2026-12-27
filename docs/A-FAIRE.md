@@ -33,7 +33,8 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Bible : la recette des cuirs recopiée dans `css_commun` ; avec le CSS commun.
 - [ ] Bible : le préambule recopié dans chaque rendu passe dans `css_commun` ; `.bouton--off` lit le grisé commun.
 - [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).
-- [ ] Bible : le bouton Discuter garde un `title=` natif.
+- [x] Fiche complète : les `title` des blocs de la bible deviennent la bulle du jeu à l'affichage (sauf s'ils répètent
+  le texte, comme « Discuter » au camp) ; la bulle se trouve dans le shadow DOM des blocs.
 - [x] Marché de Serge et marchands : « Pas assez d’or », le mot commun, en bulle.
 - [x] Images en double : l'arrivée en mission lit les images du kit, des pictos et de la fiche (sept copies retirées).
 

@@ -1810,3 +1810,14 @@ console.log("Fiche complète d'après la bible — OK");
   assert.match(fn,/CultureCuirs\.cartouche\(CultureCuirs\.source\(f\?\.key,\{kit,barre\}\),h\+"px"\)/);
   assert.doesNotMatch(fn,/ficheData\(\)\?\.cuirs/,"le réglage du kit, pas celui de la bible");
 }
+
+// Les title des blocs de la bible deviennent la bulle du jeu (Idan : pas de title natif), sauf s'ils répètent le texte
+// de l'élément ; picto-ui.js trouve la bulle dans le shadow DOM des blocs.
+{
+  const js=fs.readFileSync(path.join(__dirname,"..","prototype-web","full-sheet-ui.js"),"utf8");
+  const fn=js.slice(js.indexOf("function ficheNettoie("),js.indexOf("function ficheNavigation("));
+  assert.match(fn,/querySelectorAll\("\[title\]"\)/);
+  assert.match(fn,/el\.removeAttribute\("title"\)/);
+  assert.match(fn,/texte\.trim\(\)===el\.textContent\.trim\(\)\) continue;/);
+  assert.match(fn,/el\.setAttribute\("data-bulle",texte\)/);
+}

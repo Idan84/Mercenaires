@@ -120,6 +120,6 @@ console.log(JSON.stringify({ok:true,pictos:files.length},null,2));
   const commun=fs.readFileSync(path.join(WEB,"commun.css"),"utf8");
   assert.match(commun,/#picto-tip\{position:fixed;/);
   for(const page of ["index.html","creation-capitaine.html"]) assert.match(fs.readFileSync(path.join(WEB,page),"utf8"),/href="commun\.css"/,page);
-  // Une bulle vide ne s'ouvre pas.
-  assert.match(fs.readFileSync(path.join(WEB,"picto-ui.js"),"utf8"),/closest\?\.\('\[data-bulle\]:not\(\[data-bulle=""\]\)'\)/);
+  // Une bulle vide ne s'ouvre pas ; la bulle se trouve aussi dans les blocs de la fiche complète (shadow DOM).
+  assert.match(fs.readFileSync(path.join(WEB,"picto-ui.js"),"utf8"),/composedPath[^;]*matches\?\.\('\[data-bulle\]:not\(\[data-bulle=""\]\)'\)/);
 }

@@ -1424,6 +1424,15 @@ function ficheNettoie(html){
   const t=document.createElement("template");t.innerHTML=html;
   for(const el of t.content.querySelectorAll("script,iframe,object,embed,link,meta,base,form")) el.remove();
   for(const el of t.content.querySelectorAll("*")) for(const a of [...el.attributes]) if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+  // La bulle du jeu, pas celle du navigateur (Idan : pas de title natif) : le title d'un bloc de la bible devient data-bulle
+  // (picto-ui.js la trouve dans la bulle du bloc) ; une icône seule garde son nom pour les lecteurs d'écran (aria-label).
+  // Une bulle qui répète le texte de l'élément (« Discuter » sur Discuter) ne dit rien : pas de bulle.
+  for(const el of t.content.querySelectorAll("[title]")){
+    const texte=el.getAttribute("title");el.removeAttribute("title");
+    if(!texte||texte.trim()===el.textContent.trim()) continue;
+    if(!el.hasAttribute("data-bulle")) el.setAttribute("data-bulle",texte);
+    if(!el.hasAttribute("aria-label")&&!el.textContent.trim()) el.setAttribute("aria-label",texte);
+  }
   return t.innerHTML;
 }
 

@@ -811,6 +811,7 @@ function initializeCampBuildingsUi(){
   if(typeof magicSchoolUi!=="undefined") magicSchoolUi.bind($("building-view"));
   if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
   if(typeof trainingBuildingUi!=="undefined") trainingBuildingUi.bind($("building-view"));
+  if(typeof barnUi!=="undefined") barnUi.bind($("building-view"));
   document.addEventListener("click",event=>{
     const train=event.target.closest("[data-captain-train]"),presence=event.target.closest("[data-presence-open],[data-presence-close],[data-presence-step]");
     if(presence){

@@ -597,6 +597,12 @@ Données : `data/reference/mounts.json` ; fiches des animaux : doc 04.
   compétence : la **Volière** (les rapaces, Rapaces), la **Tanière** (les dragons, Dragons), la **Toile** (les
   araignées, Araignées géantes), la **Fauverie** (les félins, Félins), la **Fosse** (les grands monstres, Grands
   monstres). Pas encore d'animal pour elles ; leur phrase et leurs titres de niveau restent à écrire.
+- **Ses montures dans la Grange** (Idan, 2026-12-26 : « On fait l'équivalent de la bibliothèque de l'école de Magie
+  avec les avatars des montures, puis on choisit un mercenaire. Pour les salles de la grange, on fait comme les salles
+  des écoles ») : au hall, « Montures » ouvre le registre des montures sans cavalier (celles de l'Intendance), avec leur
+  avatar, leur famille et leur entretien ; « Proposer à… » range les mercenaires par niveau dans la famille de la
+  monture, avec leur chance de l'apprivoiser en un jour, et lui propose la monture comme l'Intendance. Chaque aile bâtie
+  a son raccourci vers les montures de sa famille, grisé quand il n'y en a pas (doc 23 ; `barn-ui.js`).
 
 | Animal | Aile | Entretien | Rang d'échange | Alignement | Entêtement | Places | Vendu par | Capture (doc 17 §23) |
 |---|---|---:|---:|---|---:|---:|---|---|

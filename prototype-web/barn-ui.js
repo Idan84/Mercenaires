@@ -1,0 +1,122 @@
+"use strict";
+
+// La Grange du dresseur (Idan, 2026-12-26 : « Pour la grange : On fait l'équivalent de la bibliothèque de l'école de
+// Magie avec les avatars des montures, puis on choisit un mercenaire. Pour les salles de la grange, on fait comme les
+// salles des écoles »).
+// - Le hall : la ligne « Montures » (les montures sans cavalier, celles de l'Intendance) ouvre leur registre, comme la
+//   Bibliothèque de l'École : l'avatar de chaque monture (la case d'attente sans avatar), son nom, sa famille, son
+//   entretien, et « Proposer à… ».
+// - « Proposer à… » : les mercenaires par niveau décroissant dans la famille de la monture (Compagnon animal), avec leur
+//   chance de l'apprivoiser en un jour (stable-ui.js, mountOfferOdds) ; un choix lui propose la monture, comme à
+//   l'Intendance (deal-ui.js, runDeal : il accepte ou refuse).
+// - Une salle (Les Écuries, le Chenil…) : son raccourci vers les montures de sa famille (camp-buildings.json, entraine),
+//   grisé quand il n'y en a aucune.
+// Les briques « montures » et « montures_salle » (parchemin-ui.js ; pages « grange » et « salle_grange » de
+// data/reference/parchemins.json) ; le registre s'ouvre par-dessus le parchemin, comme la Bibliothèque.
+const barnUi=(()=>{
+  const PAGE=4;
+  // Le registre ouvert : la famille de la salle d'où l'on vient ("" : toutes), la monture à proposer, la page.
+  let open=false,family="",offer=null,page=0;
+  function reset(){ open=false;family="";offer=null;page=0; }
+  const rules=()=>typeof stableRules==="function"?stableRules():null;
+  // Les montures sans cavalier : celles de l'Intendance (comme son onglet Montures), d'une famille ou de toutes.
+  function mounts(c,only=""){
+    const r=rules();
+    if(!r?.isMount) return [];
+    return (c.company.stock||[]).filter(i=>!i.forSale&&r.isMount(i)&&(!only||r.sheetOf(i)?.espece===only));
+  }
+  const familyOf=item=>rules()?.sheetOf(item)?.espece||item?.category||"";
+  const count=n=>n?fmt(n)+(n>1?" montures sans cavalier":" monture sans cavalier"):"Aucune monture sans cavalier";
+  // Son avatar (stables.js, avatarOf), sinon la case d'attente (Idan, 2026-12-26 : « si on attend des images ou des
+  // pictos, on met un placeholder. Toujours »).
+  function avatar(item){
+    const src=rules()?.avatarOf?.(item)?.carre;
+    return src?`<img class="barn-avatar" src="${esc(src)}" alt="">`:imageWaiting("barn-avatar");
+  }
+
+  function ledger(c){
+    const list=mounts(c,family);
+    const item=list.find(i=>String(i.id)===String(offer));
+    if(item) return people(c,item);
+    offer=null;
+    const pages=Math.max(1,Math.ceil(list.length/PAGE));
+    page=Math.min(page,pages-1);
+    const nav=campPages(page,pages,'data-barn-step="-1"','data-barn-step="1"');
+    const r=rules();
+    const rows=list.slice(page*PAGE,(page+1)*PAGE).map(i=>{
+      const sheet=r.sheetOf(i)||{},name=mountName(i);
+      return `<article class="book barn-mount">${avatar(i)}<div><strong>${esc(name)}</strong>
+        <em>${esc([i.petName?i.name:"",sheet.espece].filter(Boolean).join(" · "))}</em></div>
+        <span>${fmt(r.upkeepOf(i))} PO par jour</span>
+        <button type="button" class="cap-btn" data-barn-offer="${esc(i.id)}">Proposer à…</button></article>`;
+    }).join("");
+    return `<div class="plans-veil" data-barn-close aria-hidden="true"></div>
+      <section class="dorm-sheet plans ledger" role="dialog" aria-modal="true" aria-labelledby="plans-title">
+        <button type="button" class="plain-close" data-barn-close aria-label="Fermer">×</button>
+        <header><h2 id="plans-title">Montures sans cavalier</h2>${family?`<p>${esc(family)}</p>`:""}</header>
+        ${rows||"<p>Aucune monture sans cavalier.</p>"}${nav}
+      </section>`;
+  }
+  // Les mercenaires, par niveau décroissant dans sa famille ; ceux qui ne peuvent rien recevoir aujourd'hui, grisés.
+  function people(c,item){
+    const skill=familyOf(item),score=m=>Number(m.skills?.animal?.[skill])||0;
+    const deals=typeof dealRules==="function"?dealRules():null,INV=deals?.INVENTORY;
+    const list=[...c.company.roster].sort((a,b)=>score(b)-score(a));
+    const {entries,count:pages,current}=dispensaryUi.pageOf(list,page);
+    page=current;
+    const content=entries.map(m=>{
+      const allowed=deals?deals.canDeal(c,m,INV):{ok:false,reason:""};
+      const odds=typeof mountOfferOdds==="function"?mountOfferOdds(c,m,item):{label:""};
+      return dispensaryUi.registerEntry(m,"data-barn-give","Proposer",allowed.ok?odds.label:allowed.reason,skill+" "+fmt(score(m)),!allowed.ok);
+    }).join("");
+    return dispensaryUi.registerHtml("Proposer « "+mountName(item)+" »","Par niveau décroissant en "+skill,
+      content||"<p>Aucun mercenaire.</p>",page,pages,{close:"data-barn-back",prev:'data-barn-step="-1"',next:'data-barn-step="1"'});
+  }
+
+  // La ligne du hall : toutes les montures sans cavalier.
+  parcheminUi.brique("montures",({c})=>({
+    html:dormitoryRow({attr:`data-barn-mounts="" aria-pressed="${open&&!family}"`,icon:null,title:"Montures",sub:count(mounts(c).length),chevron:true}),
+    fenetre:open?ledger(c):""
+  }));
+  // Le raccourci d'une salle bâtie : les montures de sa famille, grisé sans monture.
+  parcheminUi.brique("montures_salle",({c,row,level})=>{
+    if(!level||!row.entraine) return "";
+    const n=mounts(c,row.entraine).length;
+    return {html:dormitoryRow({attr:`data-barn-mounts="${esc(row.entraine)}" aria-pressed="${open&&family===row.entraine}"`,icon:null,
+      title:"Montures",sub:count(n),chevron:true,disabled:!n}),fenetre:open?ledger(c):""};
+  });
+
+  function show(key){
+    open=key!==null;family=open?key:"";offer=null;page=0;
+    if(open) presenceReset();
+    renderBuildingPage();
+  }
+  // Échap : de la liste des mercenaires au registre, du registre au parchemin.
+  function back(){
+    if(!open) return false;
+    if(offer){ offer=null;page=0;renderBuildingPage();return true; }
+    show(null);return true;
+  }
+  function give(memberId){
+    const c=game.campaign,item=mounts(c,family).find(i=>String(i.id)===String(offer));
+    if(!item||typeof runDeal!=="function"||typeof dealRules!=="function") return;
+    reset();
+    runDeal({member:memberId,slot:dealRules().INVENTORY,stock:item.id});
+  }
+  function bind(box){
+    if(!box) return;
+    box.addEventListener("click",event=>{
+      if(!box.classList.contains("training-building")) return;
+      const t=event.target.closest?.("[data-barn-mounts],[data-barn-close],[data-barn-back],[data-barn-offer],[data-barn-step],[data-barn-give]");
+      if(!t||t.disabled) return;
+      event.stopPropagation();
+      if(t.dataset.barnMounts!==undefined) show(open&&family===t.dataset.barnMounts&&!offer?null:t.dataset.barnMounts);
+      else if(t.dataset.barnClose!==undefined) show(null);
+      else if(t.dataset.barnBack!==undefined) back();
+      else if(t.dataset.barnOffer){ offer=t.dataset.barnOffer;page=0;renderBuildingPage(); }
+      else if(t.dataset.barnStep){ page=Math.max(0,page+Number(t.dataset.barnStep));renderBuildingPage(); }
+      else if(t.dataset.barnGive) give(t.dataset.barnGive);
+    });
+  }
+  return {reset,back,bind,mounts};
+})();

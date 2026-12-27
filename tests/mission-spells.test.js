@@ -104,6 +104,13 @@ assert.equal((bar.match(/class="mission-school hidden"/g)||[]).length,8);
 m.spellSchool="Feu";
 assert.match(api.renderMissionSpellBar(u),/class="mission-school-tab selected" type="button" data-spell-school="Feu"/);
 m.spellSchool=null;
+// Le venin reçu passe avant les sorts, juste après les onglets (qui gardent leur ligne) : au bout de la liste, il tombait
+// sous le bord de la barre.
+u.venom={code:"venom_spit",min:2,max:10,turns:0};
+const venomBar=api.renderMissionSpellBar(u),venomAt=venomBar.indexOf('data-venom="1"');
+assert.ok(venomAt>venomBar.lastIndexOf("data-spell-school="),"après les onglets");
+assert.ok(venomAt<venomBar.indexOf("data-spell="),"avant les sorts");
+u.venom=null;
 
 // Soin rapide : cases ciblables = le lanceur et les alliés à portée, jamais un ennemi lointain.
 api.setMissionMode("spell:quick_heal");

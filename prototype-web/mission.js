@@ -4861,14 +4861,17 @@ function renderMissionOwnSpellBar(u){
   const mana=magic.currentMana(u);
   const button=s=>missionSpellButton(u,s);
   const head=`<span class="mission-mana">Mana ${Math.floor(mana)}/${Math.round(magic.manaMax(u))}</span>`;
-  if(spells.length<MISSION_GRIMOIRE_MIN) return head+spells.map(button).join("")+venom+potions;
+  // Le venin reçu passe avant les sorts (après les onglets du grimoire, qui gardent leur ligne) : au bout d'une longue
+  // liste, il tombait sous le bord de la barre (Idan, 2026-12-27 : « On lance le sort sur un allié. L'allié devrait
+  // pouvoir tirer, sauf que ça ne marchait pas. »).
+  if(spells.length<MISSION_GRIMOIRE_MIN) return head+venom+spells.map(button).join("")+potions;
   // Beaucoup de sorts : le grimoire se range par école, un onglet par école (les boutons restent tous dans la page).
   const school=s=>s.ecole||"Autres";
   const schools=[...new Set(spells.map(school))];
   const open=schools.includes(m.spellSchool)?m.spellSchool:school(spells.find(s=>m.mode==="spell:"+s.code)||spells[0]);
   return head+`<span class="mission-grimoire-tabs">`+schools.map(name=>`<button class="mission-school-tab${name===open?" selected":""}" type="button" data-spell-school="${esc(name)}">`
-      +`${esc(name)}<small>${spells.filter(s=>school(s)===name).length}</small></button>`).join("")+`</span>`
-    +schools.map(name=>`<span class="mission-school${name===open?"":" hidden"}">${spells.filter(s=>school(s)===name).map(button).join("")}</span>`).join("")+venom+potions;
+      +`${esc(name)}<small>${spells.filter(s=>school(s)===name).length}</small></button>`).join("")+`</span>`+venom
+    +schools.map(name=>`<span class="mission-school${name===open?"":" hidden"}">${spells.filter(s=>school(s)===name).map(button).join("")}</span>`).join("")+potions;
 }
 
 function nearestMissionTarget(unit){

@@ -4,7 +4,7 @@ Tenu par JC (Claude Code), mis à jour à chaque étape (Idan, 2026-12-27 : « F
 tout ce qui doit etre fait pour ne pas oublier »). Ce n'est pas une source de règles : les décisions de jeu vivent dans
 `docs/design/`. Une case cochée part de la liste à l'étape suivante.
 
-Dernière mise à jour : 2026-12-27 (après-midi).
+Dernière mise à jour : 2026-12-27 (fin d'après-midi, réponses d'Idan).
 
 ## Factorisation (audit du 2026-12-27)
 
@@ -40,7 +40,8 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [x] Fiche complète : les `title` des blocs de la bible deviennent la bulle du jeu à l'affichage (sauf s'ils répètent
   le texte, comme « Discuter » au camp) ; la bulle se trouve dans le shadow DOM des blocs.
 - [x] Marché de Serge et marchands : « Pas assez d’or », le mot commun, en bulle.
-- [x] Images en double : l'arrivée en mission lit les images du kit, des pictos et de la fiche (sept copies retirées).
+- [x] Images en double : l'arrivée en mission lit les images du kit, des pictos et de la fiche (cinq copies, octet pour
+  octet ; les variantes, fonds et bêtes, restent).
 
 Étape 4, au fil de l'eau (ce qui ne casse rien aujourd'hui) :
 
@@ -70,25 +71,29 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [ ] Dispensaire (« blessures −X % ») et logements des animaux (« N places ») : une ligne d'effet dans
   `camp-buildings.json` (elle s'afficherait en tête de leur parchemin) ?
 - [ ] Cachot : la pastille « Fatigué · sans lit » et la fatigue qui s'arrête le matin où un lit se libère.
-- [ ] Taverne : la table « Alternate table 1 » a deux dépôts identiques (`depot-a3ee57`, `depot-a9697c`) ; elle sort
-  donc deux fois plus souvent que les autres. On en retire un ?
-- [ ] Parchemin : bord de 80 px au camp, 68 à l'École, 100 à la création du capitaine (que suit la charte) ; ombre
-  légère à la Cantine, plus forte à la création. Une seule épaisseur et une seule ombre ?
+- [ ] Parchemin : le bord déchiré du papier fait 80 px au camp (Dortoir, Cantine, recrues), 68 à l'École, 100 à la
+  création du capitaine (que suit la charte) ; ombre légère à la Cantine, plus forte à la création. Idan ne voit pas
+  de quel parchemin il s'agit : une planche, ou on laisse ?
 - [ ] Elfes noirs, cartouche du nom : la fiche complète avait tes réglages du 28/11 (voile 15 %, grain 260) ; le
-  survol et le pop-up, ceux du kit (30 %, 100). Avec D4, les trois prennent ceux du kit. Tu préfères ceux du 28/11 ?
-  (je les mets alors dans le kit, pour les trois)
+  survol et le pop-up, ceux du kit (30 %, 100). Avec D4, les trois prennent ceux du kit. Idan : « Faut qu'on parle de
+  ce sujet. C'est trop bordelique » : qui se règle où (Design Lab, kit, bible), à remettre à plat avec lui.
 - [ ] Bible, CSS recopié : 97 règles en double, mais par familles (Équipement ×3, Compagnon ×3, Historique, Journal…).
   Dans `css_commun`, elles toucheraient tous les blocs (`em`, `button`, `h3`…). Il faudrait un « CSS de famille »
-  (page de la bible, export, jeu). On le fait, ou on laisse tel quel (identique aujourd'hui) ?
+  (page de la bible, export, jeu). On le fait, ou on laisse tel quel (identique aujourd'hui) ? Idan : « J'ai pas
+  compris à quoi sert la bible » ; d'abord lui dire que la fiche complète du jeu en est tirée (export), et choisir.
 - [ ] Couleurs : le bordeaux vaut #7a1f1c au camp et #521719 dans la fiche et la création ; le rouge des titres a cinq
-  valeurs (#741f19, #791c19, #731f17, #791e20, #712114). Une seule valeur par jeton (celle de la charte) ?
-- [ ] Bulles de la fiche complète : six marges et quatre largeurs selon le bloc. Une seule bulle (marge, largeur) ?
-- [ ] Croix : bordeaux partout (le Dortoir et la Construction avaient une croix encre) ; encre partout, ou bordeaux ?
+  valeurs (#741f19, #791c19, #731f17, #791e20, #712114). Une seule valeur par jeton (celle de la charte) ? Idan :
+  « à priori oui ». Les cinq rouges, oui (invisibles) ; mais le bordeaux du camp est nettement plus vif que celui de la
+  charte : à lui montrer. Trois des rouges sont dans la bible : après le choix sur la bible.
+- [ ] Bulles de la fiche complète : celles de la bible (points du graphe d'Évolution, icônes de la roue de Magie,
+  traits) ont chacune leur style, autre que la bulle du jeu (`commun.css`). Idan veut changer la bulle (« encore ancien
+  design ») : une seule bulle pour tout, à faire avec le nouveau design.
 
 ## Autres chantiers en attente
 
 - Retours de combat d'Idan (2026-12-27) : le socle et l'écu d'un allié caché, réglés ; le Crachat de venin sur un
-  allié marche à la main dans mes essais (l'IA crache désormais le venin reçu) : comment l'as-tu testé ? Restent deux
+  allié aussi (avec « Sorts (test) », le bouton du tir tombait sous le bord de la barre de sorts : il passe en tête des
+  sorts ; l'IA crache désormais le venin reçu). Restent deux
   chantiers du doc 21 : les décors en vue ISO (images de Chatty prêtes, `assets-src/Decors/` ; sept choix au doc 22,
   § 8) et les pictos d'état au-dessus des pions.
 - Détails des travailleurs du Palais ; Cabane, Guilde, Cave ; titres et phrases des cinq salles de la Grange (Chatty) ;

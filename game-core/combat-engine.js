@@ -1397,11 +1397,15 @@
       return horse?Math.max(statWithGear(pair,"Intimidation"),statWithGear(horse,"Intimidation")):statWithGear(unit,"Intimidation");
     }
 
-    // Bonus de l'aura d'un capitaine (Idan, 2026-10-24) : 35 % de son Courage + 25 % de son Charisme, équipement compris,
-    // arrondi.
-    function captainAuraBonus(captain){
-      return Math.round(AURA.courage*statWithGear(captain,"Courage")+AURA.charisma*statWithGear(captain,"Charisme"));
+    // La formule de l'aura (Idan, 2026-10-24) : 35 % de son Courage + 25 % de son Charisme, équipement compris ; un
+    // lieutenant (Idan, 2026-10-25) : × lieutenant.aura.share (la moitié). Sans arrondi : les titres de la fiche
+    // (mercenary-profile.js) sont étalonnés sur cette valeur ; le combat l'arrondit.
+    function auraFormula(unit,{lieutenant=false}={}){
+      const formula=AURA.courage*statWithGear(unit,"Courage")+AURA.charisma*statWithGear(unit,"Charisme");
+      return lieutenant?AURA.lieutenant*formula:formula;
     }
+    // Bonus de l'aura d'un capitaine : la formule, arrondie.
+    function captainAuraBonus(captain){ return Math.round(auraFormula(captain)); }
 
     // Aura du capitaine (Idan, 2026-10-24) : tant qu'il est sur le champ de bataille (vivant, sur la carte), le capitaine
     // (unit.isCaptain) donne captainAuraBonus en Courage à ses alliés situés à AURA.range cases ou moins, pour leurs tests
@@ -1411,11 +1415,9 @@
       return captain&&axialDistance(captain,unit)<=AURA.range?captainAuraBonus(captain):0;
     }
 
-    // Aura d'un lieutenant (Idan, 2026-10-25) : la formule du capitaine sur ses propres caractéristiques, équipement
-    // compris, × lieutenant.aura.share (la moitié), arrondie ; même portée que le capitaine.
-    function lieutenantAuraBonus(lieutenant){
-      return Math.round(AURA.lieutenant*(AURA.courage*statWithGear(lieutenant,"Courage")+AURA.charisma*statWithGear(lieutenant,"Charisme")));
-    }
+    // Aura d'un lieutenant : la formule du capitaine sur ses propres caractéristiques, × la moitié, arrondie ; même portée
+    // que le capitaine.
+    function lieutenantAuraBonus(lieutenant){ return Math.round(auraFormula(lieutenant,{lieutenant:true})); }
 
     // Aura reçue (Idan, 2026-10-25 : les auras ne s'additionnent pas) : la plus forte des auras alliées à portée, celle du
     // capitaine (unit.isCaptain) ou d'un lieutenant (unit.isLieutenant), vivants et sur la carte. Lui-même n'en profite
@@ -1731,6 +1733,8 @@
       captainAura,
       captainAuraBonus,
       lieutenantAuraBonus,
+      auraFormula,
+      AURA,
       allyAura,
       maxHp,
       courageHold,

@@ -33,8 +33,6 @@
       const value=Number(rows(reference?.formulaConstants).find(r=>r.code===code)?.valeur);
       return Number.isFinite(value)?value:fallback;
     };
-    const AURA={courage:constant("captain.aura.courage_ratio",0.35),charisma:constant("captain.aura.charisma_ratio",0.25),
-      lieutenant:constant("lieutenant.aura.share",0.5)};
 
     // ---- L'étalon : adversaire de mesure, jamais montré ----
     const etalon=data.etalon||{};
@@ -191,9 +189,9 @@
       // ou celle d'un fouet tenu dans un set (sa part du Courage de l'étalon). Une recrue sans rien de cela n'en a pas.
       // context.calibrate : l'étalonnage mesure la formule du capitaine chez tous, pour poser les seuils.
       aura:(c,context={})=>{
-        const formula=AURA.courage*stat(c,"Courage")+AURA.charisma*stat(c,"Charisme");
-        if(context.calibrate||context.captain) return formula;
-        if(context.lieutenant) return AURA.lieutenant*formula;
+        const unit={character:c,activeSet:1};
+        if(context.calibrate||context.captain) return engine.auraFormula(unit);
+        if(context.lieutenant) return engine.auraFormula(unit,{lieutenant:true});
         return whipAura(c);
       }
     };

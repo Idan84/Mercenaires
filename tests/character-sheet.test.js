@@ -97,7 +97,8 @@ assert.ok(opposites.get(cycle.at(-1)).includes(cycle[0]));
   const constants={rows:[{code:"captain.aura.courage_ratio",valeur:0.35},{code:"captain.aura.charisma_ratio",valeur:0.25},
     {code:"captain.aura.range_hex",valeur:10}]};
   let asked=null;
-  const engine={captainAuraBonus:unit=>{ asked=unit; return 31; }};
+  // Les ratios et la portée : ceux du moteur (combat-engine.js, AURA).
+  const engine={captainAuraBonus:unit=>{ asked=unit; return 31; },AURA:{courage:0.35,charisma:0.25,range:10,lieutenant:0.5}};
   const chief={id:1,stats:{Courage:50,Charisme:54}};
   const box=new Function("game","fmt","combatEngine",ui.slice(from,to)+"\nreturn captainAuraBox;")(
     {referenceData:{formulaConstants:constants}},v=>String(Math.round(v)),()=>engine)(chief);

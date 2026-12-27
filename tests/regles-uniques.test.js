@@ -21,6 +21,7 @@ const RULES=[
   ["la puissance de charge","combat-engine.js",/\(Number\(\w+\??\.bonus_charge_base\)\|\|1\)\s*\*/],
   ["la valeur par tier","item-rules.js",/_t"\s*\+/],
   ["la qualité sur une résistance","item-rules.js",/>=0\?\w+\*[\w.]+:\w+\/[\w.]+/],
+  ["la formule de l'aura","combat-engine.js",/captain\.aura\.courage_ratio/],
   ["la pause des apprentissages","agenda.js",/function pauseOf/,/awayOf\??\.?\(state,\s*m\??\.id\)\s*\|\|\s*m\??\.recovery/]
 ];
 for(const [rule,home,pattern,copy=pattern] of RULES){

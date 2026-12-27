@@ -40,7 +40,8 @@ const parcheminUi=(()=>{
   };
   function effects(ctx){
     const e=rules().campBuildingEffects?.(ctx.c)||{};
-    return (ctx.row.effets_niveau||[]).map(line=>{
+    // Hors du parchemin (effectLines), pas les salles bâties : un état, pas ce que fait le niveau.
+    return (ctx.row.effets_niveau||[]).filter(line=>!(ctx.effetsSeuls&&/\{salles/.test(line))).map(line=>{
       let empty=false;
       const text=line.replace(/\{(\w+)\}/g,(_,name)=>{ const v=VARIABLES[name]?.(e,ctx)||""; if(!v) empty=true; return v; });
       return empty?"":text;
@@ -124,5 +125,8 @@ const parcheminUi=(()=>{
       ${body}
     </${tag}>${panneaux.join("")}${fenetres.join("")}`;
   }
-  return {pageOf,render,brique,rooms,vacancies,briques:()=>Object.keys(BRIQUES)};
+  // Les lignes d'effet d'un lieu (effets_niveau), hors du parchemin : la ligne d'état des salles et le journal du matin
+  // les lisent (camp-buildings-ui.js, campBuildingEffectText ; audit, Idan, 2026-12-27).
+  const effectLines=(c,code)=>effects({c,code,row:rules().campBuildingRow(code)||{},level:rules().buildingLevel(c,code),effetsSeuls:true});
+  return {pageOf,render,brique,rooms,vacancies,effectLines,briques:()=>Object.keys(BRIQUES)};
 })();

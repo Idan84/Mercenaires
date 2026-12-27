@@ -55,7 +55,9 @@ assert.equal(Math.round(desertion.spotChance(state,a)),21);
 assert.deepEqual([0,1,3,5,10].map(l=>Math.round(desertion.towerChance(l))),[0,5,16,42,95]);
 assert.equal(desertion.towerChance(5,45),desertion.spotChance(state,a));
 const buildingsUi=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
-assert.match(buildingsUi,/if\(code==="watchtower"&&effects\.watchtowerSpot\) return `repère \$\{fmt\(Math\.round\(effects\.watchtowerSpot\)\)\} % des déserteurs \(Discrétion moyenne\)`;/);
+// Sa ligne vient des données, la même que sur son parchemin (camp-buildings.json, effets_niveau ; audit, Idan, 2026-12-27).
+assert.ok(reference.campBuildings.rows.find(r=>r.code==="watchtower").effets_niveau.includes("Repère {deserteurs} % des déserteurs (Discrétion moyenne)"));
+assert.match(buildingsUi,/const lines=typeof parcheminUi!=="undefined"&&c\?parcheminUi\.effectLines\(c,code\):\[\];/);
 company.camp.buildings={};
 
 // Le premier matin note l'affinité de chacun, sans test ; ensuite, seulement ceux dont l'affinité a baissé.

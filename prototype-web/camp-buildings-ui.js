@@ -53,16 +53,15 @@ function dormitoryPlacesLine(c){
   return `${dormitoryPlacesText(rules.dormitoryUsed(c))} / ${fmt(c.company.camp.dormitoryCapacity)} places occupées`;
 }
 
-// Bâtiments de soins (Idan, 2026-11-01) : ce que fait le niveau atteint, en quelques mots (rien encore pour l'École de
-// magie et ses salles).
-function campBuildingEffectText(code,effects){
+// Ce que fait le niveau atteint, en quelques mots. D'abord les lignes du lieu dans les données (camp-buildings.json,
+// effets_niveau), les mêmes que sous le sous-titre de son parchemin (parchemin-ui.js, effectLines) : les Bains, la Tour
+// de guet, le Cercle des Fines Lames… (audit, Idan, 2026-12-27 : « fatigue −2 jours » ici, « Fatigue réduite de 2 jours »
+// sur le parchemin). Sans ligne dans les données : le Dispensaire (Idan, 2026-11-01) et les logements des animaux.
+function campBuildingEffectText(code,effects,c=game.campaign){
+  const lines=typeof parcheminUi!=="undefined"&&c?parcheminUi.effectLines(c,code):[];
+  // Dans une phrase (« Niveau 3 · fatigue réduite… », « terminé (fatigue réduite…) ») : la première lettre en minuscule.
+  if(lines.length) return lines.map(l=>l.charAt(0).toLocaleLowerCase("fr")+l.slice(1)).join(" · ");
   if(code==="dispensary") return `blessures −${fmt(Math.round((1-effects.woundFactor)*100))} %`;
-  if(code==="baths") return `fatigue −${campDays(effects.fatigueRelief)}, mana +${fmt(effects.manaBonus)} % par jour`;
-  // La Tour de guet (Idan, 2026-11-04) : elle repère les déserteurs, d'autant mieux qu'elle est haute et qu'ils sont peu
-  // discrets ; la page le dit pour un mercenaire de Discrétion moyenne (desertion.js, towerChance).
-  if(code==="watchtower"&&effects.watchtowerSpot) return `repère ${fmt(Math.round(effects.watchtowerSpot))} % des déserteurs (Discrétion moyenne)`;
-  // Cercle des Fines Lames (Idan, 2026-11-03) : la garde du corps paie mieux.
-  if(Number(campaignRules().campBuildingRow(code)?.garde_paie_par_niveau)>0&&effects.bodyguardPay) return `garde du corps +${fmt(Math.round(effects.bodyguardPay*100))} %`;
   // Les Écuries et le Chenil (Idan, 2026-11-07) : deux places par niveau pour les animaux ; on s'y entraîne aussi avec
   // son animal : les places prises le disent (campBuildingLevelState).
   const animalPlaces=code==="trainer_kennel"?effects.kennelPlaces:code==="trainer_greenhouse"?effects.greenhousePlaces
@@ -354,7 +353,7 @@ function levelSubtitle(name,level,detail=[]){
   return `<div class="sous-titre-niveau"><span class="stn-nom">${esc(name)}</span><span class="stn-niveau">Niveau ${fmt(level)}</span>${lines}</div>`;
 }
 function campBuildingLevelState(c,code,level){
-  const rules=campaignRules(),effect=campBuildingEffectText(code,rules.campBuildingEffects(c));
+  const rules=campaignRules(),effect=campBuildingEffectText(code,rules.campBuildingEffects(c),c);
   const places=rules.buildingPlaces?rules.buildingPlaces(c,code):0;
   if(!places) return `Niveau ${fmt(level)}${effect?" · "+effect:""}`;
   // Les places de la salle, sans l'occupation (Idan, 2026-12-25 : « 1 place ») : qui s'y entraîne est affiché dessous.

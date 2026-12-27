@@ -89,25 +89,31 @@
 :is(.magic-school,.training-building) .plans footer{display:flex;gap:20px;justify-content:center;align-items:center;margin-top:6px}
 :is(.magic-school,.training-building) .plans footer em{font-size:18px;color:var(--encre-2)}
 :is(.magic-school,.training-building) .plans .build-slaves{font-size:21px}
-.magic-school .plans.ledger{width:948px;padding:58px 76px 64px;gap:26px}
-.magic-school .ledger header p{font:500 24px/1.1 var(--police-texte);margin:4px 0 0;color:var(--encre)}
-.magic-school .ledger strong{font:700 29px/1.1 var(--police-texte)}
-.magic-school .ledger em{font:italic 22px/1.2 var(--police-texte);color:var(--encre-2)}
-.magic-school .ledger .cap-btn{min-height:44px;font:700 21px var(--police-texte)}
-.magic-school .ledger .end{justify-self:center;min-width:215px}
+:is(.magic-school,.training-building) .plans.ledger{width:948px;padding:58px 76px 64px;gap:26px}
+:is(.magic-school,.training-building) .ledger header p{font:500 24px/1.1 var(--police-texte);margin:4px 0 0;color:var(--encre)}
+:is(.magic-school,.training-building) .ledger strong{font:700 29px/1.1 var(--police-texte)}
+:is(.magic-school,.training-building) .ledger em{font:italic 22px/1.2 var(--police-texte);color:var(--encre-2)}
+:is(.magic-school,.training-building) .ledger .cap-btn{min-height:44px;font:700 21px var(--police-texte)}
+:is(.magic-school,.training-building) .ledger .end{justify-self:center;min-width:215px}
 .magic-school .sigil,.magic-school .tome{object-fit:contain;filter:drop-shadow(1px 3px 2px #4e291c60)}
-.magic-school .book{display:grid;grid-template-columns:88px 1fr 192px 175px;align-items:center;gap:16px;min-height:114px;position:relative;font-size:21px}
-.magic-school .book+.book:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
+:is(.magic-school,.training-building) .book{display:grid;grid-template-columns:88px 1fr 192px 175px;align-items:center;gap:16px;min-height:114px;position:relative;font-size:21px}
+:is(.magic-school,.training-building) .book+.book:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#84502b69 14% 86%,transparent)}
 .magic-school .tome{width:85px;height:85px}
-.magic-school .book em,.magic-school .reading{display:flex;align-items:center;gap:9px}
+:is(.magic-school,.training-building) .book em,.magic-school .reading{display:flex;align-items:center;gap:9px}
 .magic-school .book .sigil{width:29px;height:29px;margin-top:3px}
 .magic-school .reading img{width:52px;height:52px}
 .magic-school .reading em{font-size:17px}
-.magic-school .ledger button:focus-visible{outline:2px solid #925c22;outline-offset:3px}
+:is(.magic-school,.training-building) .ledger button:focus-visible{outline:2px solid #925c22;outline-offset:3px}
 :is(.magic-school,.training-building) .plans .plain-close{position:absolute;top:31px;right:53px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--bordeaux);font:500 48px/1 "EB Garamond",Georgia,serif}
 :is(.magic-school,.training-building) .plans .plain-close:hover{transform:scale(1.15)}
 :is(.magic-school,.training-building) .plans:not(.ledger) header{padding-bottom:10px;border-bottom:1px solid #885e3699}
-.magic-school .ledger .book strong{display:block;max-width:290px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(.magic-school,.training-building) .ledger .book strong{display:block;max-width:290px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* La Grange (barn-ui.js) : les montures sans cavalier, comme la Bibliothèque ; leur avatar carré, sinon la case
+   d'attente ; la liste des mercenaires par-dessus le parchemin. */
+.training-building .barn-avatar{width:85px;height:85px;border-radius:6px;object-fit:cover;box-shadow:0 2px 5px #51290e69}
+.training-building .image-attente.barn-avatar{width:85px;height:85px}
+#building-view.training-building .disp-register{grid-area:1/1/2/-1;z-index:3;justify-self:center}
+.training-building:has(.disp-register) .batiment-sheet{visibility:hidden}
 
 /* Intérieurs illustrés. Le bassin reste visible à droite du parchemin. */
 .magic-interior>img {display:block;width:100%;height:100%;object-fit:cover;object-position:60% center}

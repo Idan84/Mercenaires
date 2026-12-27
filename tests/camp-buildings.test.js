@@ -215,8 +215,8 @@ const dormitory=()=>sheet()+build();
   const camp={company:{stock:[{id:"m1",itemType:"manual"},{id:"h1",itemType:"mount"},{id:"w1",itemType:"weapon"}]}};
   assert.match(stockUi.buildingStockHtml(camp,"magic_school"),/data-building-stock="manual"><h4>Manuels<\/h4>[\s\S]*<h3>Vie<\/h3>[\s\S]*data-stock-deal="m1"/);
   assert.doesNotMatch(stockUi.buildingStockHtml(camp,"magic_school"),/"h1"|"w1"/);
-  assert.match(stockUi.buildingStockHtml(camp,"trainer_barn"),/<h4>Montures sans cavalier<\/h4>[\s\S]*data-stock-deal="h1"/);
-  assert.match(stockUi.buildingStockHtml({company:{stock:[]}},"trainer_barn"),/Aucune monture à l’Intendance\./);
+  assert.match(stockUi.buildingStockHtml(camp,"trainer_barn"),/<h4>Compagnons animaux<\/h4>[\s\S]*data-stock-deal="h1"/);
+  assert.match(stockUi.buildingStockHtml({company:{stock:[]}},"trainer_barn"),/Aucun compagnon animal à l’Intendance\./);
   camp.company.stock[0].forSale=true;
   assert.doesNotMatch(stockUi.buildingStockHtml(camp,"magic_school"),/data-stock-deal="m1"/);
   assert.equal(stockUi.buildingStockHtml(camp,"ludus"),"");
@@ -430,6 +430,20 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   assert.match(shop,/<span class="cd-avatar"><img><\/span><span class="cd-texte"><span class="cd-titre">Marchand du village<\/span><span class="cd-nom">Serge Quivantou<\/span><\/span>/);
   assert.doesNotMatch(shop,/data-character-id/);
   assert.match(shop,/<button type="button" class="cd-parler" disabled aria-label="Discuter avec Serge Quivantou">/);
+}
+// L'icône de discussion d'un directeur (Idan, 2026-12-27 : « Fait la même regle que le bouton discuter ») : elle suit le
+// bouton Discuter de sa fiche (full-sheet-ui.js, ficheParlable) ; grisée avec son texte en bulle, sinon elle ouvre la
+// discussion.
+{
+  const absent={id:4,name:"Thurka Sangnoir",firstName:"Thurka"},present={id:5,name:"Goruk"};
+  const card=new Function("game","fmt","esc","campaignRules","renderAvatar","ficheParlable",js+"\nreturn {renderDirectorCard};")(
+    {referenceData:{}},fmt,esc,()=>({}),m=>`<avatar ${m.id}>`,c=>c===absent?{ok:false,raison:"Thurka n'est pas au camp."}:{ok:true,raison:""});
+  const loin=card.renderDirectorCard({holder:absent,title:"Médecin"});
+  assert.match(loin,/<button type="button" class="cd-parler" aria-disabled="true" data-bulle="Thurka n'est pas au camp\." aria-label="Discuter avec Thurka Sangnoir">/);
+  assert.doesNotMatch(loin,/data-character-talk/,"grisée : rien à ouvrir");
+  assert.match(card.renderDirectorCard({holder:present,title:"Médecin"}),/<button type="button" class="cd-parler" data-character-talk="5" aria-label="Discuter avec Goruk">/);
+  assert.doesNotMatch(main,/talkBlockedReason/,"pas de deuxième règle");
+  assert.match(main,/if \(!c \|\| \(typeof ficheParlable === "function" && !ficheParlable\(c\)\.ok\)\) return;/,"le clic non plus");
 }
 
 console.log("Dortoir : agrandir, qualité (Renommée, affinité), un chantier à la fois, sauvegarde, Ma Compagnie, écran Dortoir et ses fonds, lieutenants — OK");

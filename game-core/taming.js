@@ -90,7 +90,7 @@
     function busyReason(state,mercenaryId){
       const own=tamingOf(state,mercenaryId);
       if(!own) return null;
-      return isPlanned(own)?"Il entre à la Grange du dresseur demain matin.":"Il apprivoise sa monture à la Grange du dresseur.";
+      return isPlanned(own)?"Il entre à la Grange du dresseur demain matin.":"Il apprivoise son compagnon à la Grange du dresseur.";
     }
     // Ses montures à apprivoiser.
     const untamed=m=>(m?.items||[]).filter(i=>i.itemType==="mount"&&i.tamedBy!==m.id);
@@ -101,8 +101,8 @@
       if(!m) return no("Mercenaire introuvable.");
       if(!(camp.buildingLevel?.(state,HALL)>0)) return no("Il faut d’abord construire la Grange du dresseur.");
       const item=mountOf(m,mountId);
-      if(!item) return no("Cette monture n’est pas à lui.");
-      if(item.tamedBy===m.id) return no("Il l’a déjà apprivoisée.");
+      if(!item) return no("Ce compagnon n’est pas à lui.");
+      if(item.tamedBy===m.id) return no("Il l’a déjà apprivoisé.");
       // Un compagnon (le loup ; Idan, 2026-11-07 : « Loup de combat ») : celui qui ne peut pas le monter l'emmène à ses côtés.
       if(tooBig(m,item)) return no("Il est trop grand pour la monter.");
       const expedition=camp.expeditionOf?.(state,m.id);

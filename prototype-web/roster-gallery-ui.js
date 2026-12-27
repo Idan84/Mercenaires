@@ -164,7 +164,7 @@ function rosterDetail(p,ranking){
     rosterLine("En main",rosterHeld(p.sets[0]))+
     rosterLine("Arme de prédilection",rosterPredilection(p.character).join(" et "))+
     rosterLine("Armure portée",v.armure_portee.join(", "))+rosterLine("Écoles",v.ecoles.join(", ")||"Aucune")+
-    rosterLine("Rôle",v.role.join(" · "))+rosterLine("Monture",v.monture.filter(m=>m!==ROSTER_APPRIVOISEE).join(", "))+rosterRankLine(p,ranking);
+    rosterLine("Rôle",v.role.join(" · "))+rosterLine("Compagnon",v.monture.filter(m=>m!==ROSTER_APPRIVOISEE).join(", "))+rosterRankLine(p,ranking);
   return `<article class="bio" data-rg-member="${p.id}">
     <div class="bioface">${rosterPortrait(p)}<div class="biotext">
       <h2>${esc(p.nom)}</h2><i>${rosterCulture(p)}</i>${rosterRoleHtml(p,true)}${rosterMetrics(p)}

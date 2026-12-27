@@ -58,6 +58,8 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 | `ouvriers` | Ceux qui travaillent au lieu (« Au Palais ») et leur nombre ; ouvre le panneau des mercenaires présents | Le lieu n'est pas bâti, ou n'a pas de corvée | La corvée du lieu (lumber.js), ses places, ses ouvriers |
 | `prisonniers` | « Au cachot » et le nombre de prisonniers ; ouvre le panneau des mercenaires présents (depuis quand) | Le Cachot n'est pas bâti | Les prisonniers (dungeon.js), les cellules |
 | `discussion_approfondie` | « Avoir une discussion approfondie », grisé : à venir | Le Cachot n'est pas bâti | — |
+| `montures` | « Compagnons animaux » et leur nombre à l'Intendance ; ouvre leur registre (barn-ui.js) | Jamais (« Aucun à l'Intendance ») | Les montures de l'Intendance, leur avatar, leur entretien |
+| `montures_salle` | « Compagnons animaux » de la famille de la salle, grisé sans compagnon ; ouvre le registre réduit à eux | Salle pas bâtie, ou sans famille | `entraine` de la salle, les montures de l'Intendance |
 | `medecin` | La carte du médecin ; vacant, « Nommer » (la grille des candidats) | Jamais | Le médecin, sa Médecine |
 | `blesses` | « Voir les blessés » et leur nombre ; ouvre le panneau des blessés | Jamais (« Aucun blessé ») | Les blessés et leurs jours de convalescence |
 | `fatigues` | « Voir les fatigués » et leur nombre ; ouvre le panneau des fatigués | Jamais (« Aucun fatigué ») | Les fatigués et leurs jours de repos |
@@ -95,8 +97,10 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 
 | Page | Pour | Briques |
 |---|---|---|
-| `batiment_entrainement` | Ludus, Cercle des Fines Lames, Tour de guet, Caverne de la terreur, Académie de la survie, Labo d'alchimie, Grange du dresseur, Palais des plaisirs | `maitre`, menu (`construire_salle`, `entrainement`, `ouvriers`), `ameliorer` |
-| `salle_entrainement` | Les salles de ces huit bâtiments | `phrase`, menu (`entrainement`), `ameliorer` |
+| `batiment_entrainement` | Ludus, Cercle des Fines Lames, Tour de guet, Caverne de la terreur, Académie de la survie, Labo d'alchimie, Palais des plaisirs | `maitre`, menu (`construire_salle`, `entrainement`, `ouvriers`), `ameliorer` |
+| `salle_entrainement` | Les salles de ces sept bâtiments | `phrase`, menu (`entrainement`), `ameliorer` |
+| `grange` | La Grange du dresseur | `maitre`, menu (`construire_salle`, `montures`, `entrainement`), `ameliorer` |
+| `salle_grange` | Les salles de la Grange (Écuries, Chenil, Serre, Souille, Volière…) | `phrase`, menu (`entrainement`, `montures_salle`), `ameliorer` |
 | `cachot` | Le Cachot | menu (`prisonniers`, `discussion_approfondie`), `ameliorer` |
 | `dispensaire` | Dispensaire | `medecin`, `blesses`, `ameliorer` |
 | `bains` | Bains chauds | `fatigues`, `ameliorer` |
@@ -112,5 +116,14 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 L'Académie, le Labo, la Grange, le Palais et le Cachot sont passés sur le template (Idan, 2026-12-26 : « Ici rien de
 particulier, comme le Ludus ») ; leurs actions (apprendre, apprivoiser, corvées, cachot) passent par le menu Discuter
 de la fiche. Restent : la Cabane du bûcheron, la Guilde des mineurs et la Cave ; ceux qui travaillent au Palais (des
-détails à voir, une variante des mercenaires présents) ; les montures de la Grange (les animaux interactifs) ; puis les
-autres pages du jeu (l'Intendance, le Marchand, les mercenaires présents).
+détails à voir, une variante des mercenaires présents) ; les animaux interactifs de la Grange ; puis les autres pages
+du jeu (l'Intendance, le Marchand, les mercenaires présents).
+
+La Grange a ses pages (Idan, 2026-12-26 : « On fait l'équivalent de la bibliothèque de l'école de Magie avec les
+avatars des montures, puis on choisit un mercenaire. Pour les salles de la grange, on fait comme les salles des
+écoles ») : « Compagnons animaux » (Idan, 2026-12-27 : « On remplace Monture par compagnon animal.. Personne ne monte
+certains papillons ») ouvre le registre de ceux de l'Intendance, comme la Bibliothèque (leur avatar, sinon la case
+d'attente ; leur famille, leur entretien) ; « Proposer à… » ouvre la liste des mercenaires par niveau décroissant dans
+la famille de l'animal, avec leur chance de l'apprivoiser en un jour, et le lui propose comme l'Intendance (il accepte
+ou refuse). Chaque salle bâtie a son raccourci vers les compagnons de sa famille. Échap revient de la liste au
+registre, puis au parchemin.

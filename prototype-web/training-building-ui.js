@@ -24,16 +24,18 @@
 // Cachot (sa page : les prisonniers, dungeon-ui.js). Leurs actions (apprendre, apprivoiser, corvées, cachot) passent
 // par le menu Discuter de la fiche (full-sheet-ui.js). La Cabane et la Guilde gardent l'ancienne page pour l'instant.
 // Les parchemins sont écrits par le template (parchemin-ui.js) d'après leurs pages (data/reference/parchemins.json) :
-// « batiment_entrainement » et « salle_entrainement » ; ce module garde la navigation (salle ouverte, fenêtre, menu du
-// lieu, Échap).
+// « batiment_entrainement » et « salle_entrainement », « grange » et « salle_grange » (la Grange du dresseur et ses
+// montures : barn-ui.js) ; ce module garde la navigation (salle ouverte, fenêtre, menu du lieu, Échap).
 const trainingBuildingUi=(()=>{
   let room="",plans=false;
   const rules=()=>campaignRules();
-  // Les bâtiments au gabarit : ceux que les pages « batiment_entrainement » et « cachot » listent
+  // Les bâtiments au gabarit : ceux que les pages « batiment_entrainement », « grange » et « cachot » listent
   // (data/reference/parchemins.json).
-  const PAGES=new Set(["batiment_entrainement","cachot"]);
+  const PAGES=new Set(["batiment_entrainement","grange","cachot"]);
+  // Le registre des montures de la Grange (barn-ui.js), s'il est chargé.
+  const barn=()=>typeof barnUi!=="undefined"?barnUi:null;
   const handles=code=>PAGES.has(parcheminUi.pageOf(code)?.cle);
-  function reset(){ room="";plans=false; }
+  function reset(){ room="";plans=false;barn()?.reset(); }
   const rooms=code=>parcheminUi.rooms(code);
   // Le bâtiment et ses salles : le template des parchemins (parchemin-ui.js), d'après leur page.
   function render(box,c,code){
@@ -44,13 +46,13 @@ const trainingBuildingUi=(()=>{
   }
   function show(key){
     room=key||"";plans=false;
-    presenceReset();
+    presenceReset();barn()?.reset();
     renderBuildingPage();
     $("building-view")?.querySelector(".batiment-sheet .titre-carte")?.focus({preventScroll:true});
   }
   function openPlans(open){
     plans=open;
-    if(open) presenceReset();
+    if(open){ presenceReset();barn()?.reset(); }
     renderBuildingPage();
     $("building-view")?.querySelector(open?".plans .plain-close":"[data-training-plans]")?.focus({preventScroll:true});
   }
@@ -63,6 +65,7 @@ const trainingBuildingUi=(()=>{
   }
   function go(key){ show(key==="hall"?"":key); }
   function back(){
+    if(barn()?.back()) return true;
     if(plans){ openPlans(false);return true; }
     if(!room) return false;
     show("");return true;

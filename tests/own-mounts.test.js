@@ -329,7 +329,7 @@ let after = api.settleOwnMissionMounts(m);
 assert.deepEqual(after.dead.map(i => i.id), [horse.id], "morte : elle est perdue");
 assert.ok(!rider.items.includes(horse), "il ne l'a plus");
 assert.equal(rider.equipment.slots.mount, null, "l'emplacement Monture est libre");
-assert.ok(m.log.some(l => /^Destrier d.* — Mort .* : la monture est perdue\.$/.test(l.message)));
+assert.ok(m.log.some(l => /^Destrier d.* — Mort .* : le compagnon est perdu\.$/.test(l.message)));
 // Sans une égratignure : fatiguée, comme un mercenaire ; au repos, son cavalier part à pied.
 const second = give(rider, "Destrier");
 m = newMission([rider], foes(1));

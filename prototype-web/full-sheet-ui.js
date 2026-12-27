@@ -776,6 +776,17 @@ function ficheEtat(c){
   const lieu=room?ficheLieuEntrainement(room):"";
   return lieu?{kind:"steward",label:lieu}:etat;
 }
+// Peut-on lui parler ? La règle du bouton Discuter de sa fiche, la même (FICHE_VIEW.ficheAuCamp sur ficheEtat), et le
+// texte de son bouton grisé (rendu v-discuter de la bible, textes.absent) : {ok, raison}. Pour l'icône de discussion des
+// cartes de directeur (Idan, 2026-12-27 : « Fait la même regle que le bouton discuter »).
+function ficheParlable(c){
+  if(!c) return {ok:false,raison:""};
+  if(FICHE_VIEW.ficheAuCamp(ficheEtat(c))) return {ok:true,raison:""};
+  const textes=ficheData()?.rendus?.["v-discuter"]?.textes||{};
+  const t=FICHE_VIEW.ficheTextes({absent:textes.absent||""},{prenom:c.firstName||c.name},
+    (modele,donnees)=>Mustache.render(modele,donnees,{},{escape:s=>String(s)}));
+  return {ok:false,raison:t.absent};
+}
 
 // ---- L'onglet Camp ----
 // Les mêmes valeurs que la fiche courte. On exclut aussi le double éventuel du mercenaire
@@ -2333,10 +2344,13 @@ function ficheSallesConseil(c){
     if(room.only&&!room.only.has(c.id)||!room.trains&&!room.school) continue;
     const b=room.building||room.code;
     if(!groupes.has(b)) groupes.set(b,{cle:b,libelle:rules.campBuildingRow?.(b)?.nom||room.name,salles:[]});
-    groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:room.trains&&room.label!==room.trains?`${room.label} · ${room.trains}`:room.label||room.name});
+    groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:ficheSalleLibelle(room)});
   }
   return [...groupes.values()];
 }
+// Le seul nom de la salle (Idan, 2026-12-27 : « petit bug ici » : « Salle de la Vie · Vie », « Salle de la
+// Transmutation · Transmutation » sur trois lignes ; « En fait, mets juste le nom de la salle »).
+const ficheSalleLibelle=room=>room.label||room.name;
 function ficheConseiller(c,code){
   const copy=ficheDiscussionCopie(),state=game.campaign,result=campaignRules().adviseTraining(state,c.id,code);
   if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }

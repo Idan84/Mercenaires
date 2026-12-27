@@ -2469,7 +2469,7 @@ function missionCapturedMounts(m){
     const roll=stable.rollSurvival({hp:u.hp,pvMax:u.pvMax,stats:u.character.stats});
     const detail=roll.roll==null?"":" (mort "+missionPercent(roll.pDeath)+", jet "+roll.roll+")";
     if(!roll.survives){ missionLog(u.character.name+" ne se relève pas"+detail+".","death"); continue; }
-    captured.push({code,name:stable.sheet(code)?.nom||u.character.role||"Monture",origin,detail});
+    captured.push({code,name:stable.sheet(code)?.nom||u.character.role||"Compagnon",origin,detail});
   }
   return captured;
 }
@@ -2488,7 +2488,7 @@ function settleOwnMissionMounts(m,options={}){
     progress:u.progress||null}));
   const aftermath=m.endRules.resolveMissionEnd(participants,options);
   m.mountAftermath=aftermath;
-  for(const r of aftermath.results) missionLog(r.name+" — "+missionAftermathText(r)+(r.dead?" : la monture est perdue.":""),r.dead?"death":r.wounded?"bad":"info");
+  for(const r of aftermath.results) missionLog(r.name+" — "+missionAftermathText(r)+(r.dead?" : le compagnon est perdu.":""),r.dead?"death":r.wounded?"bad":"info");
   // Rentrer vivant avec elle (Idan, 2026-11-07 : « 50 XP oui ») : lui et l'animal avec lequel il est parti, tous deux
   // vivants après la chaîne de fin de mission : Compagnon animal et la famille de l'animal (Équidés, Canidés).
   const back=Number(m.progression?.constants?.mountReturn)||0;

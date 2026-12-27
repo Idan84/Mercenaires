@@ -33,7 +33,7 @@ function stockGroups(items){
 
 const STOCK_TABS=[["weapon","Armes","melee"],["armor","Armures","armor"],["helmet","Casques","head"],["boots","Bottes","boots"],["belt","Ceintures","belt"],
   ["amulet","Amulettes","amulet"],["cape","Capes","cape"],["gloves","Gants","gloves"],["pants","Culottes","pants"],["ring","Bagues","ring"],["potion","Potions","flask"],
-  ["manual","Manuels","book"],["mount","Montures","mount"]];
+  ["manual","Manuels","book"],["mount","Compagnons","mount"]];
 
 // L'étiquette appartient à un exemplaire du stock. Le marchand reste seul responsable de la vente.
 const stockView={tab:"weapon",page:0,picked:null,window:null,total:1};

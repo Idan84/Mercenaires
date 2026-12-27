@@ -63,7 +63,6 @@
         "terror_cave",
         "survival_academy",
         "alchemy_lab",
-        "trainer_barn",
         "pleasure_palace"
       ],
       "salles_de": [],
@@ -95,7 +94,6 @@
         "terror_cave",
         "survival_academy",
         "alchemy_lab",
-        "trainer_barn",
         "pleasure_palace"
       ],
       "lieu": null,
@@ -109,6 +107,53 @@
         "phrase",
         [
           "entrainement"
+        ],
+        "ameliorer"
+      ]
+    },
+    {
+      "cle": "grange",
+      "nom": "La Grange du dresseur",
+      "pour": [
+        "trainer_barn"
+      ],
+      "salles_de": [],
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet",
+      "titre": null,
+      "entete": "header",
+      "avant": [],
+      "sous_titre": null,
+      "briques": [
+        "maitre",
+        [
+          "construire_salle",
+          "montures",
+          "entrainement"
+        ],
+        "ameliorer"
+      ]
+    },
+    {
+      "cle": "salle_grange",
+      "nom": "Salle de la Grange du dresseur",
+      "pour": [],
+      "salles_de": [
+        "trainer_barn"
+      ],
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet batiment-salle",
+      "titre": null,
+      "entete": "header",
+      "avant": [],
+      "sous_titre": null,
+      "briques": [
+        "phrase",
+        [
+          "entrainement",
+          "montures_salle"
         ],
         "ameliorer"
       ]
@@ -343,5 +388,5 @@
       ]
     }
   ],
-  "row_count": 11
+  "row_count": 13
 }

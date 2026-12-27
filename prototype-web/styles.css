@@ -612,6 +612,24 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-map .iso-sol{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
 .mission-map .iso-sol img{position:absolute;max-width:none}
 .mission-map.iso.has-sol .hex-decor[data-sol]{display:none}
+/* Les cases en vue ISO (Idan, 2026-12-27 : « Allège les couleurs ») : un liseré et une teinte légère à la place des
+   aplats de la vue tactique, pour que le sol reste visible ; le chemin, la zone d'un sort et les cibles restent nets. */
+.mission-map.iso .hex-cell.in-range{background:#f2d27a1c;box-shadow:inset 0 0 0 1px #f2d27a8c}
+.mission-map.iso .hex-cell.reachable{background:#8fcdf01c;box-shadow:inset 0 0 0 1.5px #8fcdf0c8}
+.mission-map.iso .hex-cell.reachable:hover{background:#b5e2fb59}
+.mission-map.iso .hex-cell.reachable.second-move{background:#b99cf01a;box-shadow:inset 0 0 0 1.5px #b99cf0b8}
+.mission-map.iso .hex-cell.reachable.second-move:hover{background:#d6c4fb59}
+.mission-map.iso .hex-cell.reachable.provokes{background:#f0c05024;box-shadow:inset 0 0 0 1.5px #f0c050cc}
+.mission-map.iso .hex-cell.reachable.provokes:hover{background:#f0d39566}
+.mission-map.iso .hex-cell.targetable{background:#ec5b4338;box-shadow:inset 0 0 0 2px #ff7a5fd8}
+.mission-map.iso .hex-cell.targetable:hover{background:#ff7a5f73}
+.mission-map.iso .hex-cell.spell-target{background:#85dc8d2e;box-shadow:inset 0 0 0 2px #a6f0acc8}
+.mission-map.iso .hex-cell.spell-target:hover{background:#a6f0ac66}
+.mission-map.iso .hex-cell:is(.path,.in-range.path,.reachable.path){background:#dcf0ff73;box-shadow:inset 0 0 0 2px #e6f5ffe6}
+.mission-map.iso .hex-cell.reachable.second-move.path{background:#e8ddff73;box-shadow:inset 0 0 0 2px #efe6ffe6}
+.mission-map.iso .hex-cell.reachable.provokes.path{background:#ffe2a080;box-shadow:inset 0 0 0 2px #ffe8b4ee}
+.mission-map.iso .hex-cell:is(.aoe,.aoe.in-range,.aoe.spell-target){background:#ffa64d80;box-shadow:inset 0 0 0 2px #ffc080e6}
+.mission-map.iso .hex-cell.path-end::after{color:#fff;text-shadow:0 1px 3px #000c}
 .mission-map.iso .mission-token{width:0;height:0;border-radius:0;background:none;box-shadow:none;transform-style:preserve-3d;z-index:auto}
 /* Vue ISO : l'opacité ou le filtre posés sur le pion entier aplatissent sa 3D (l'écu debout se couche sur le plateau, le
    socle d'un cavalier se dresse ; Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») ; ils vont sur

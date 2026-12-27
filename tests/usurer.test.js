@@ -102,6 +102,9 @@ const engine=createCombatEngine(reference,{});
 const missionRules=Missions.createMissionRules({reference,random:genRandom});
 let uid=1000,notes=[],saved=[];
 const createCharacter=({forcedPeople,forcedCulture})=>generator.createMercenary({id:++uid,captain,forcedPeople,forcedCulture});
+// signed vient de item-card-ui.js : une seule fonction (scripts/doublons.js, 2026-12-27).
+{ const ic=fs.readFileSync(path.join(ROOT,"prototype-web","item-card-ui.js"),"utf8");
+  Object.assign(globalThis,new Function(ic.slice(ic.indexOf("function cardNumber("),ic.indexOf("const ITEM_GRIPS"))+"\nreturn {cardNumber,signed};")()); }
 const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 const api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd",
   "MercenairesMagic","MercenairesMissionTerrain","campaignRules","missionRules","createCharacter","tavernLog","renderGame","saveGame",

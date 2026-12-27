@@ -802,7 +802,9 @@ function logCampBuildings(list){
 }
 
 // Journal du matin : le chantier terminé.
-function logCampWork(built){
+// Les chantiers du dortoir (agrandi, qualité, quartier du lieutenant). Elle s'appelait logCampWork, comme celle de la
+// Cabane et de la Mine (lumber-ui.js), chargée après : celle-ci n'était jamais appelée (scripts/doublons.js, 2026-12-27).
+function logDormitoryWork(built){
   if(!built) return;
   if(built.kind==="lieutenant_quarter"){
     tavernLog(`Le quartier du lieutenant n° ${fmt(built.number)} est prêt au dortoir.`,"turn");

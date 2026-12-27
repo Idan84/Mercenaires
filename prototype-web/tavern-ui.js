@@ -235,7 +235,7 @@ function logDayReport(report){
     ?"L’offre de garde du corps ("+lost.client.toLocaleLowerCase("fr")+") a trouvé preneur ailleurs."
     :"Le contrat de "+lost.fields.lieu+" a été pris par une autre compagnie.",lost.kind==="bodyguard"?"info":"bad");
   if(typeof logExpeditionReport==="function") logExpeditionReport(report.expeditions);
-  if(typeof logCampWork==="function") logCampWork(report.built);
+  if(typeof logDormitoryWork==="function") logDormitoryWork(report.built);
   if(typeof logCampBuildings==="function") logCampBuildings(report.buildings);
   // Entraînement libre à l'École de magie (Idan, 2026-11-02).
   if(typeof logSchoolDay==="function") logSchoolDay(report.school);

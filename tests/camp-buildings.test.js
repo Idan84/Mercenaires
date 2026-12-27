@@ -201,7 +201,7 @@ let uiRef=null;
 const parcheminUi=new Function("game","campaignRules","esc","fmt","slavesToggle",
   fs.readFileSync(path.join(ROOT,"prototype-web","parchemin-ui.js"),"utf8")+"\nreturn parcheminUi;")(game,()=>rules,esc,fmt,(...a)=>uiRef.slavesToggle(...a));
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document","parcheminUi",
-  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab,chooseBuildSlaves,slavesToggle};")(
+  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logDormitoryWork,chooseConstructionTab,chooseBuildSlaves,slavesToggle};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub,parcheminUi);
 uiRef=ui;
 // Le Dortoir et son parchemin Construction, à droite (Idan, 2026-12-26).
@@ -344,11 +344,11 @@ ui.improveDormitory();
 assert.deepEqual(log.at(-1),{message:"Amélioration du dortoir lancée : Paillasses (niveau 1), 500 PO, 160 bois, 40 pierre, prêt dans 3 jours.",kind:"gear"});
 ui.renderCampBuildings();
 assert.match(dormitory(),/Chantier en cours : Paillasses \(niveau 1\), prêt dans 3 jours\./);
-ui.logCampWork({kind:"dormitory_quality",level:1,name:"Paillasses",renown:50,affinity:5,members:12});
+ui.logDormitoryWork({kind:"dormitory_quality",level:1,name:"Paillasses",renown:50,affinity:5,members:12});
 assert.deepEqual(log.at(-1),{message:"Le dortoir passe au niveau 1 : Paillasses. Renommée +50 ; affinité +5 pour 12 mercenaires.",kind:"turn"});
-ui.logCampWork({kind:"lieutenant_quarter",number:1});
+ui.logDormitoryWork({kind:"lieutenant_quarter",number:1});
 assert.deepEqual(log.at(-1),{message:"Le quartier du lieutenant n° 1 est prêt au dortoir.",kind:"turn"});
-ui.logCampWork({kind:"dormitory",places:5,capacity:45});
+ui.logDormitoryWork({kind:"dormitory",places:5,capacity:45});
 assert.deepEqual(log.at(-1),{message:"Le dortoir est agrandi : +5 places, 45 en tout.",kind:"turn"});
 // Quartier du lieutenant : bloqué tant que le dortoir n'a pas le niveau demandé, puis un chantier comme les autres.
 Object.assign(game.campaign.company.camp,{construction:null,dormitoryQuality:1,lieutenantQuarters:1});
@@ -406,7 +406,7 @@ const main=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
 assert.match(main,/renderCampBuildings\(\);/);
 assert.match(main,/initializeCampBuildingsUi\(\);/);
 assert.match(main,/" \+ dortoir " \+ fmt\(renown\.parts\.camp\)/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logCampWork\(report\.built\)/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logDormitoryWork\(report\.built\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8"),/dormitoryQuality: "dormitory-quality\.json"/);
 
 // Les lieutenants au Dortoir (Idan, 2026-12-26) : six cases sous les quartiers ; un lieutenant (sa fiche au clic), un

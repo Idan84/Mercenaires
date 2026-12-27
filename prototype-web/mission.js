@@ -2635,7 +2635,8 @@ function spellProgressionLabel(code){
   const spell=(game.referenceData?.spells?.rows||[]).find(x=>x.code===code);
   return "Sort "+(spell?.nom||code);
 }
-function signed(n){ n=Math.round(n); return (n>0?"+":"−")+Math.abs(n); }
+// Le signe d'un nombre : signed (item-card-ui.js), une seule fonction. Une seconde, ici, était écrasée par celle-là,
+// chargée après (scripts/doublons.js, 2026-12-27).
 
 // Les compétences ont un niveau continu (30,6) : le bilan montre les points entiers qui changent à l'arrondi.
 function visibleProgressionChanges(changes){

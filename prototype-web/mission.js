@@ -4802,6 +4802,15 @@ function missionAiPotion(unit){
   const mana=potions.find(p=>p.potion.effet==="mana");
   if(mana&&spells.length&&magic.currentMana(unit)<Math.min(...spells.map(s=>magic.manaCost(unit,s.code)))) useMissionPotion(unit,mana.slot);
 }
+// Le Crachat de venin reçu (doc 12) : l'IA crache, d'abord (le venin ne dure qu'une ou deux activations), sur l'ennemi le
+// plus faible à sa portée et en vue. En combat automatique, le venin donné à un mercenaire n'est plus perdu.
+function missionAiSpit(unit){
+  const magic=missionMagic();
+  if(!unit.venom||unit.quickAvailable===false||!magic) return;
+  const foes=missionOpponents(unit).filter(f=>!f.offMap&&!missionHiddenFrom(f,unit)
+    &&magic.canSpit(unit,f,{lineOfSight:missionLineOfSight(unit,f)}).ok);
+  if(foes.length) spitMissionVenom(unit,foes.sort((a,b)=>a.hp-b.hp)[0]);
+}
 // … et la fiole de poison au premier contact, juste avant de frapper.
 function missionAiCoat(unit){
   if(unit.weaponPoison||unit.quickAvailable===false) return;
@@ -5163,6 +5172,8 @@ function enemyMissionActivation(unit,{reset=true}={}){
   if(unit.frenzy){ frenzyMissionActivation(unit); return; }
   if(unit.character?.noAttack){ missionAiStandBy(unit); return; }
   missionAiPotion(unit);
+  missionAiSpit(unit);
+  if(!unit.alive||game.mission.over) return;
   missionAiCast(unit);
   if(unit.alive&&!game.mission.over) missionAiSpell(unit);
   if(!unit.alive||game.mission.over||unit.attackAvailable===false) return;

@@ -46,7 +46,7 @@ const engine=createCombatEngine(reference,{onAttack:Progression.recordAttack});
 const source=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 const api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd","MercenairesMagic",
   source+"\nreturn {makeMissionUnit,sortMissionInitiative,selectNextMissionPlayer,teachMissionTestSpells,setMissionMode,targetableMissionCells,"
-  +"handleMissionHexClick,resetMissionActivation,missionAiCast,missionActionAvailability,autoResolveMission,missionKey,renderMissionSpellBar,"
+  +"handleMissionHexClick,resetMissionActivation,missionAiCast,missionAiSpit,missionActionAvailability,autoResolveMission,missionKey,renderMissionSpellBar,"
   +"missionMagic,missionRosterMagic,endMissionActivation,missionWeaponEnchantStrike,pruneMissionTerrain,occupiedMissionKeys,missionReachablePaths,"
   +"renderMissionProgression,missionLineOfSight,missionCanAttack,frenzyMissionActivation,maintainMissionSummons,checkMissionEnd,onMissionAttack,moveMissionUnitAlongPath,"
   +"renderMissionConsole,missionAttackFx,tickMissionStorms,missionParalyzedSkip,missionStormAt,damageMissionUnitBySpell,tickMissionBlizzards,missionAfterStrike};")
@@ -682,6 +682,28 @@ assert.ok(logged(/résiste au poison .* l’effet est annulé/));
 api.resetMissionActivation(u);
 assert.equal(u.venom,null);
 assert.ok(logged(/ne peut plus cracher de venin/));
+// Crachat de venin sur un allié (Idan, 2026-12-27 : « ne marche pas quand on le lance sur un allié ») : à sa prochaine
+// activation, l'allié a le bouton, même sans sort connu ; l'IA (combat automatique) crache d'elle-même, sur l'ennemi le
+// plus faible à portée.
+reset();
+u.q=2;u.r=4;ally.q=3;ally.r=4;wet.q=6;wet.r=4;wet.hp=wet.pvMax;wet.poisoned=false;distant.q=-50;distant.r=-50;
+const allySpells=ally.character.spells;ally.character.spells=[];
+api.setMissionMode("spell:venom_spit");
+assert.ok(api.targetableMissionCells().has(api.missionKey(ally.q,ally.r)),"un allié à portée");
+queue.push(0);
+api.handleMissionHexClick(ally.q,ally.r);
+assert.ok(ally.venom&&ally.venom.min===2&&ally.venom.max===10,"l'allié reçoit le venin");
+assert.ok(logged(new RegExp(ally.character.name+" pourra cracher du venin")));
+api.resetMissionActivation(ally);
+assert.ok(ally.venom,"à sa prochaine activation");
+assert.match(api.renderMissionSpellBar(ally),/data-venom="1"/,"le bouton, sans sort connu");
+assert.doesNotMatch(api.renderMissionSpellBar(ally),/data-venom="1"[^>]*disabled/);
+venomHp=wet.hp;
+queue.push(0,0.5);
+api.missionAiSpit(ally);
+assert.equal(ally.quickAvailable,false,"l'IA crache par son action rapide");
+assert.ok(wet.hp<venomHp&&wet.poisoned,"et touche");
+ally.character.spells=allySpells;ally.venom=null;
 reset();
 ally.poisoned={turns:3,amount:5};
 api.setMissionMode("spell:purge");

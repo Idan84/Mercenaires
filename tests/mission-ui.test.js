@@ -311,7 +311,14 @@ while(timers.length) timers.shift().fn();
   // Au chargement de la carte, en placement, elle se pose sur le premier de nos hommes à jouer ; l'assaut lancé, elle
   // repart sur celui qui joue, même s'il est le même (Idan, 2026-12-27 : « Au chargement de la carte »).
   assert.match(source,/const turnKey=turnUnit\?\(deploying\?"placement:":""\)\+turnUnit\.id:null;/);
-  assert.match(source,/if\(!deploying\) showMissionTurnCard\(turnUnit\);/);
+  assert.match(source,/if\(!deploying\) missionWhenLoaded\(\(\)=>showMissionTurnCard\(turnUnit\)\);/);
+  // Le chargement du combat en ISO (Idan, 2026-12-27 : « avec une barre de chargement ») : la carte cachée tant que le sol
+  // et ses images ne sont pas prêts ; la bannière de phase attend ; tout se prépare pendant le récit de l'éclaireur.
+  assert.match(source,/if\(missionIsoOn\(\)\) startMissionLoading\(m\);/);
+  assert.match(source,/map\.innerHTML=sol\+decorTiles[^\n]*\n  watchMissionLoading\(map\);/);
+  assert.match(source,/if\(missionLoadingOn\(\)\)\{ missionWhenLoaded\(\(\)=>showMissionPhaseBanner\(text\)\); return; \}/);
+  assert.match(source,/prepareMissionIso\(game\.mission\);\n    openScoutSequence/);
+  assert.match(source,/missionLoading\.timer=setTimeout\(finishMissionLoading,MISSION_LOADING_MAX\);/,"jamais bloqué : la carte s'affiche au plus tard");
   assert.match(source,/m\.pacedStart=\{id:unit\.id,q:unit\.q,r:unit\.r,unseen\};/);
   $("mission-map").parentElement={clientWidth:900};
 }

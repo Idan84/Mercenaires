@@ -777,6 +777,16 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-phase-banner.is-on{animation:mission-phase-banner 2.6s ease-out both}
 @keyframes mission-phase-banner{0%{opacity:0;transform:translate(-50%,-50%) scale(.92)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.02)}}
 @media (prefers-reduced-motion:reduce){.mission-phase-banner.is-on{animation:none;opacity:0}}
+/* Le chargement du combat en vue ISO (Idan, 2026-12-27 : « avec une barre de chargement ») : la carte reste cachée tant que
+   son sol et ses images ne sont pas prêts ; la barre se remplit en rouge du jeu (--part, mission.js) et n'apparaît qu'après
+   un instant, pour ne pas clignoter quand tout est déjà là. */
+.mission-map.is-loading{visibility:hidden}
+.mission-loading{position:absolute;z-index:24;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;pointer-events:none;animation:mission-loading-in .2s .25s both}
+.mission-loading p{margin:0;color:#f0d395;font:600 22px/1 "Cinzel",Georgia,serif;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 3px #000}
+.mission-loading span{position:relative;width:420px;max-width:60vw;height:14px;border:2px solid #c9a461;border-radius:8px;background:#160d08;box-shadow:inset 0 2px 4px #000,0 4px 10px #0009;overflow:hidden}
+.mission-loading span::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--part,0%);background:linear-gradient(#9b2a24,var(--bordeaux,#7a1f1c));transition:width .2s}
+@keyframes mission-loading-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mission-loading{animation:none}.mission-loading span::before{transition:none}}
 /* Le placement au glisser-déposer : le pion pris suit la souris, la case visée s'éclaire. */
 .mission-token.is-dragged{z-index:30;pointer-events:none;opacity:.85;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
 .hex-cell.deploy-drop{outline:3px solid #8fd47d;outline-offset:-3px}

@@ -1465,6 +1465,7 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
   const scouting=scout?resolveMissionScouting(scout):null;
   if(scouting&&typeof openScoutSequence==="function"){
     game.mission.phase="scout";
+    prepareMissionIso(game.mission);
     openScoutSequence(scout.character,scouting,{beast:missionScoutBeast(offer)});
     return;
   }
@@ -1564,6 +1565,7 @@ const MISSION_PHASE_BANNER_MS=2600;
 function showMissionPhaseBanner(text){
   const banner=typeof document!=="undefined"?$("mission-phase-banner"):null;
   if(!banner) return;
+  if(missionLoadingOn()){ missionWhenLoaded(()=>showMissionPhaseBanner(text)); return; }
   clearTimeout(showMissionPhaseBanner.timer);
   banner.textContent=text;
   banner.classList.remove("is-on");
@@ -5924,6 +5926,69 @@ function missionSolHtml(m){
   const f=MISSION_SOL.cadre(cols,rows),o=missionHexPixel(0,0),s=2*size;
   return `<div class="iso-sol ready" aria-hidden="true"><img src="${missionSol.url}" alt="" style="left:${o.x-size+f.left*s}px;top:${o.y-size+f.top*s}px;width:${f.cols*s}px;height:${f.rows*s}px"></div>`;
 }
+// Le chargement du combat en vue ISO (Idan, 2026-12-27 : « commencer à calculer avant que ça charge […] avec une barre de
+// chargement » ; le sol peint puis les décors arrivaient l'un après l'autre) : la carte reste cachée sous une barre tant
+// que le sol et toutes ses images (décors, maisons, arêtes, pions) ne sont pas prêts ; la bannière de phase et la fenêtre
+// du premier tour attendent la fin. Au-delà de MISSION_LOADING_MAX, la carte s'affiche quand même.
+const MISSION_LOADING_MAX=15000;
+const missionLoading={mission:null,done:true,urls:new Map(),after:[],timer:null};
+function missionLoadingOn(){ return !missionLoading.done; }
+function missionWhenLoaded(fn){ if(missionLoading.done) fn(); else missionLoading.after.push(fn); }
+function startMissionLoading(m){
+  clearTimeout(missionLoading.timer);
+  Object.assign(missionLoading,{mission:m,done:false,urls:new Map(),after:[]});
+  missionLoading.timer=setTimeout(finishMissionLoading,MISSION_LOADING_MAX);
+  showMissionLoading(0);
+}
+// Chaque image de la carte dessinée, chargée et décodée une fois ; la carte redessinée en ajoute (le sol arrivé).
+function watchMissionLoading(map){
+  if(missionLoading.done||missionLoading.mission!==game.mission) return;
+  for(const img of map?.querySelectorAll?.("img")||[]){
+    const src=img.getAttribute("src");
+    if(!src||missionLoading.urls.has(src)) continue;
+    missionLoading.urls.set(src,false);
+    const done=()=>{ missionLoading.urls.set(src,true); checkMissionLoading(); };
+    if(typeof Image==="undefined"){ done(); continue; }
+    const probe=new Image();
+    probe.onload=()=>(probe.decode?probe.decode():Promise.resolve()).catch(()=>{}).then(done);
+    probe.onerror=done;
+    probe.src=src;
+  }
+  checkMissionLoading();
+}
+function checkMissionLoading(){
+  if(missionLoading.done) return;
+  const solWaiting=Boolean($("mission-map")?.querySelector?.(".iso-sol:not(.ready)"));
+  const states=[...missionLoading.urls.values()],loaded=states.filter(Boolean).length;
+  showMissionLoading((loaded+(solWaiting?0:1))/(states.length+1));
+  if(!solWaiting&&loaded===states.length) finishMissionLoading();
+}
+function finishMissionLoading(){
+  if(missionLoading.done) return;
+  missionLoading.done=true;
+  clearTimeout(missionLoading.timer);
+  showMissionLoading(null);
+  for(const fn of missionLoading.after.splice(0)) fn();
+}
+// En amont (Idan : « commencer à calculer avant que ça charge ») : pendant le récit de l'éclaireur, le sol se peint et les
+// images des décors se chargent ; la carte, ensuite, n'a presque plus rien à attendre.
+function prepareMissionIso(m){
+  if(!m||!missionIsoOn()||typeof document==="undefined"||typeof document.createElement!=="function") return;
+  missionSolHtml(m);
+  if(typeof Image==="undefined") return;
+  const box=document.createElement("div");
+  box.innerHTML=renderMissionIsoDecors(m);
+  for(const img of box.querySelectorAll("img")){ const probe=new Image(); probe.src=img.getAttribute("src"); }
+}
+// part : de 0 à 1 ; null : plus de barre, la carte se montre.
+function showMissionLoading(part){
+  if(typeof document==="undefined") return;
+  $("mission-map")?.classList?.toggle("is-loading",part!=null);
+  const box=$("mission-loading");
+  if(!box) return;
+  box.classList.toggle("hidden",part==null);
+  if(part!=null) box.style?.setProperty?.("--part",Math.round(part*100)+"%");
+}
 // La taille de ce que voit la caméra : la carte à plat, ou la boîte de la carte projetée en vue ISO.
 function missionViewSize(){
   const size=missionMapSize();
@@ -5977,6 +6042,8 @@ function toggleMissionView(){
   hideMissionHover();
   missionView.fitted=true;
   missionView.anim=null;
+  // Passer en ISO charge son sol et ses images avant de montrer la carte ; revenir en tactique n'attend rien.
+  if(missionView.iso) startMissionLoading(game.mission); else finishMissionLoading();
   renderMission();
   const unit=missionActiveUnit()||game.mission.pacedUnit;
   if(unit&&!unit.offMap) startMissionCamera(unit);
@@ -6192,6 +6259,7 @@ function renderMission(){
   if(missionView.mission!==m){
     Object.assign(missionView,{mission:m,activeId:null,hp:{},pos:{},alive:{}});
     m.fx=[];
+    if(missionIsoOn()) startMissionLoading(m);
     fitMissionView();
   }
   else if(missionView.fitted&&!missionView.anim) fitMissionView();
@@ -6206,13 +6274,14 @@ function renderMission(){
     const start=m.pacedStart?.id===turnUnit.id?m.pacedStart:null;
     const from=start?(start.unseen?turnUnit:start):missionView.pos?.[turnUnit.id]||turnUnit;
     startMissionCamera(turnUnit,from);
-    if(!deploying) showMissionTurnCard(turnUnit);
+    if(!deploying) missionWhenLoaded(()=>showMissionTurnCard(turnUnit));
   }
   if(m.over) hideMissionTurnCard();
   applyMissionView();
   const sol=missionIsoOn()?missionSolHtml(m):"";
   map.classList.toggle("has-sol",sol.includes("ready"));
   map.innerHTML=sol+decorTiles+cells+(missionIsoOn()?renderMissionIsoDecors(m):"")+tokens;
+  watchMissionLoading(map);
   missionHover.key=null;
   $("mission-hover-card").classList.add("hidden");
   scheduleMissionFx();

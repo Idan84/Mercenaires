@@ -134,7 +134,7 @@ assert.doesNotMatch(mission,/Dans le camp : |"Sur place : "/);
 // marche (fenêtre « Escouade sur place »), pas à la Taverne.
 // Puis (Idan, 2026-12-04) : on ne voit pas encore la carte ; la séquence du coin du feu (scout-ui.js), la décision ensuite.
 const start=mission.slice(mission.indexOf("function startExpeditionCombat("),mission.indexOf("function resolveMissionScouting("));
-assert.match(start,/const scouting=scout\?resolveMissionScouting\(scout\):null;\n  if\(scouting&&typeof openScoutSequence==="function"\)\{\n    game\.mission\.phase="scout";\n    openScoutSequence\(scout\.character,scouting,\{beast:missionScoutBeast\(offer\)\}\);\n    return;\n  \}\n  showMissionPanel\(\);/,
+assert.match(start,/const scouting=scout\?resolveMissionScouting\(scout\):null;\n  if\(scouting&&typeof openScoutSequence==="function"\)\{\n    game\.mission\.phase="scout";\n    prepareMissionIso\(game\.mission\);\n    openScoutSequence\(scout\.character,scouting,\{beast:missionScoutBeast\(offer\)\}\);\n    return;\n  \}\n  showMissionPanel\(\);/,
   "l'éclaireur parti : la carte attend la fin de son récit");
 assert.ok(start.indexOf("showMissionPanel();")>start.indexOf("resolveMissionScouting(scout)"),"la carte s'affiche après le récit");
 const ui=read("contract-ui.js"),html=read("index.html");

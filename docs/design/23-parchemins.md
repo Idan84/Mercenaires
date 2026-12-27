@@ -58,8 +58,8 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 | `ouvriers` | Ceux qui travaillent au lieu (« Au Palais ») et leur nombre ; ouvre le panneau des mercenaires présents | Le lieu n'est pas bâti, ou n'a pas de corvée | La corvée du lieu (lumber.js), ses places, ses ouvriers |
 | `prisonniers` | « Au cachot » et le nombre de prisonniers ; ouvre le panneau des mercenaires présents (depuis quand) | Le Cachot n'est pas bâti | Les prisonniers (dungeon.js), les cellules |
 | `discussion_approfondie` | « Avoir une discussion approfondie », grisé : à venir | Le Cachot n'est pas bâti | — |
-| `montures` | « Montures » et les montures sans cavalier ; ouvre leur registre (barn-ui.js) | Jamais (« Aucune monture sans cavalier ») | Les montures de l'Intendance, leur avatar, leur entretien |
-| `montures_salle` | « Montures » de la famille de la salle, grisé sans monture ; ouvre le registre réduit à elles | Salle pas bâtie, ou sans famille | `entraine` de la salle, les montures de l'Intendance |
+| `montures` | « Compagnons animaux » et leur nombre à l'Intendance ; ouvre leur registre (barn-ui.js) | Jamais (« Aucun à l'Intendance ») | Les montures de l'Intendance, leur avatar, leur entretien |
+| `montures_salle` | « Compagnons animaux » de la famille de la salle, grisé sans compagnon ; ouvre le registre réduit à eux | Salle pas bâtie, ou sans famille | `entraine` de la salle, les montures de l'Intendance |
 | `medecin` | La carte du médecin ; vacant, « Nommer » (la grille des candidats) | Jamais | Le médecin, sa Médecine |
 | `blesses` | « Voir les blessés » et leur nombre ; ouvre le panneau des blessés | Jamais (« Aucun blessé ») | Les blessés et leurs jours de convalescence |
 | `fatigues` | « Voir les fatigués » et leur nombre ; ouvre le panneau des fatigués | Jamais (« Aucun fatigué ») | Les fatigués et leurs jours de repos |
@@ -121,8 +121,9 @@ du jeu (l'Intendance, le Marchand, les mercenaires présents).
 
 La Grange a ses pages (Idan, 2026-12-26 : « On fait l'équivalent de la bibliothèque de l'école de Magie avec les
 avatars des montures, puis on choisit un mercenaire. Pour les salles de la grange, on fait comme les salles des
-écoles ») : « Montures » ouvre le registre des montures sans cavalier, comme la Bibliothèque (leur avatar, sinon la
-case d'attente ; leur famille, leur entretien) ; « Proposer à… » ouvre la liste des mercenaires par niveau décroissant
-dans la famille de la monture, avec leur chance de l'apprivoiser en un jour, et lui propose la monture comme
-l'Intendance (il accepte ou refuse). Chaque salle bâtie a son raccourci vers les montures de sa famille. Échap revient
-de la liste au registre, puis au parchemin.
+écoles ») : « Compagnons animaux » (Idan, 2026-12-27 : « On remplace Monture par compagnon animal.. Personne ne monte
+certains papillons ») ouvre le registre de ceux de l'Intendance, comme la Bibliothèque (leur avatar, sinon la case
+d'attente ; leur famille, leur entretien) ; « Proposer à… » ouvre la liste des mercenaires par niveau décroissant dans
+la famille de l'animal, avec leur chance de l'apprivoiser en un jour, et le lui propose comme l'Intendance (il accepte
+ou refuse). Chaque salle bâtie a son raccourci vers les compagnons de sa famille. Échap revient de la liste au
+registre, puis au parchemin.

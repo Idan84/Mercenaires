@@ -3,14 +3,15 @@
 // La Grange du dresseur (Idan, 2026-12-26 : « Pour la grange : On fait l'équivalent de la bibliothèque de l'école de
 // Magie avec les avatars des montures, puis on choisit un mercenaire. Pour les salles de la grange, on fait comme les
 // salles des écoles »).
-// - Le hall : la ligne « Montures » (les montures sans cavalier, celles de l'Intendance) ouvre leur registre, comme la
-//   Bibliothèque de l'École : l'avatar de chaque monture (la case d'attente sans avatar), son nom, sa famille, son
-//   entretien, et « Proposer à… ».
+// - Le hall : la ligne « Compagnons animaux » (Idan, 2026-12-27 : « On remplace Monture par compagnon animal..
+//   Personne ne monte certains papillons ») : ceux de l'Intendance, sans maître ; elle ouvre leur registre, comme la
+//   Bibliothèque de l'École : l'avatar de chacun (la case d'attente sans avatar), son nom, sa famille, son entretien, et
+//   « Proposer à… ».
 // - « Proposer à… » : les mercenaires par niveau décroissant dans la famille de la monture (Compagnon animal), avec leur
 //   chance de l'apprivoiser en un jour (stable-ui.js, mountOfferOdds) ; un choix lui propose la monture, comme à
 //   l'Intendance (deal-ui.js, runDeal : il accepte ou refuse).
-// - Une salle (Les Écuries, le Chenil…) : son raccourci vers les montures de sa famille (camp-buildings.json, entraine),
-//   grisé quand il n'y en a aucune.
+// - Une salle (Les Écuries, le Chenil…) : son raccourci vers les compagnons de sa famille (camp-buildings.json,
+//   entraine), grisé quand il n'y en a aucun.
 // Les briques « montures » et « montures_salle » (parchemin-ui.js ; pages « grange » et « salle_grange » de
 // data/reference/parchemins.json) ; le registre s'ouvre par-dessus le parchemin, comme la Bibliothèque.
 const barnUi=(()=>{
@@ -19,14 +20,15 @@ const barnUi=(()=>{
   let open=false,family="",offer=null,page=0;
   function reset(){ open=false;family="";offer=null;page=0; }
   const rules=()=>typeof stableRules==="function"?stableRules():null;
-  // Les montures sans cavalier : celles de l'Intendance (comme son onglet Montures), d'une famille ou de toutes.
+  // Les compagnons animaux sans maître : ceux de l'Intendance (comme son onglet Montures), d'une famille ou de tous.
   function mounts(c,only=""){
     const r=rules();
     if(!r?.isMount) return [];
     return (c.company.stock||[]).filter(i=>!i.forSale&&r.isMount(i)&&(!only||r.sheetOf(i)?.espece===only));
   }
   const familyOf=item=>rules()?.sheetOf(item)?.espece||item?.category||"";
-  const count=n=>n?fmt(n)+(n>1?" montures sans cavalier":" monture sans cavalier"):"Aucune monture sans cavalier";
+  const TITRE="Compagnons animaux";
+  const count=n=>n?fmt(n)+" à l’Intendance":"Aucun à l’Intendance";
   // Son avatar (stables.js, avatarOf), sinon la case d'attente (Idan, 2026-12-26 : « si on attend des images ou des
   // pictos, on met un placeholder. Toujours »).
   function avatar(item){
@@ -53,8 +55,8 @@ const barnUi=(()=>{
     return `<div class="plans-veil" data-barn-close aria-hidden="true"></div>
       <section class="dorm-sheet plans ledger" role="dialog" aria-modal="true" aria-labelledby="plans-title">
         <button type="button" class="plain-close" data-barn-close aria-label="Fermer">×</button>
-        <header><h2 id="plans-title">Montures sans cavalier</h2>${family?`<p>${esc(family)}</p>`:""}</header>
-        ${rows||"<p>Aucune monture sans cavalier.</p>"}${nav}
+        <header><h2 id="plans-title">${TITRE}</h2>${family?`<p>${esc(family)}</p>`:""}</header>
+        ${rows||"<p>Aucun compagnon animal à l’Intendance.</p>"}${nav}
       </section>`;
   }
   // Les mercenaires, par niveau décroissant dans sa famille ; ceux qui ne peuvent rien recevoir aujourd'hui, grisés.
@@ -73,17 +75,17 @@ const barnUi=(()=>{
       content||"<p>Aucun mercenaire.</p>",page,pages,{close:"data-barn-back",prev:'data-barn-step="-1"',next:'data-barn-step="1"'});
   }
 
-  // La ligne du hall : toutes les montures sans cavalier.
+  // La ligne du hall : tous les compagnons animaux de l'Intendance.
   parcheminUi.brique("montures",({c})=>({
-    html:dormitoryRow({attr:`data-barn-mounts="" aria-pressed="${open&&!family}"`,icon:null,title:"Montures",sub:count(mounts(c).length),chevron:true}),
+    html:dormitoryRow({attr:`data-barn-mounts="" aria-pressed="${open&&!family}"`,icon:null,title:TITRE,sub:count(mounts(c).length),chevron:true}),
     fenetre:open?ledger(c):""
   }));
-  // Le raccourci d'une salle bâtie : les montures de sa famille, grisé sans monture.
+  // Le raccourci d'une salle bâtie : les compagnons de sa famille, grisé sans compagnon.
   parcheminUi.brique("montures_salle",({c,row,level})=>{
     if(!level||!row.entraine) return "";
     const n=mounts(c,row.entraine).length;
     return {html:dormitoryRow({attr:`data-barn-mounts="${esc(row.entraine)}" aria-pressed="${open&&family===row.entraine}"`,icon:null,
-      title:"Montures",sub:count(n),chevron:true,disabled:!n}),fenetre:open?ledger(c):""};
+      title:TITRE,sub:count(n),chevron:true,disabled:!n}),fenetre:open?ledger(c):""};
   });
 
   function show(key){

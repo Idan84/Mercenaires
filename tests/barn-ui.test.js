@@ -44,16 +44,17 @@ assert.match(fs.readFileSync(path.join(web,"index.html"),"utf8"),/<script src="t
 // Un clic sur un élément marqué d'attributs data-* (son dataset).
 const click=attrs=>events.click({stopPropagation(){},target:{closest:()=>({disabled:false,dataset:attrs})}});
 
-// Le hall : « Montures » et les montures sans cavalier (l'Intendance, sans celle à vendre), la case d'attente pour picto.
+// Le hall : « Compagnons animaux » (Idan, 2026-12-27 : « On remplace Monture par compagnon animal ») et ceux de
+// l'Intendance (sans celui à vendre), la case d'attente pour picto.
 run('openBuildingPage("trainer_barn")');
 assert.equal(classes["training-building"],true,"la Grange est au gabarit (page « grange »)");
 let html=box.innerHTML;
-assert.match(html,/data-barn-mounts="" aria-pressed="false"[^>]*>\s*<span class="dorm-row-icon"><span class="image-attente"[^>]*><\/span><\/span>\s*<span class="dorm-row-text"><b>Montures<\/b><small>3 montures sans cavalier<\/small>/);
+assert.match(html,/data-barn-mounts="" aria-pressed="false"[^>]*>\s*<span class="dorm-row-icon"><span class="image-attente"[^>]*><\/span><\/span>\s*<span class="dorm-row-text"><b>Compagnons animaux<\/b><small>3 à l’Intendance<\/small>/);
 assert.doesNotMatch(html,/plans ledger/,"le registre fermé");
 // Le registre : l'avatar de chaque monture (la case d'attente sans avatar), son nom, sa famille, son entretien.
 click({barnMounts:""});
 html=box.innerHTML;
-assert.match(html,/<section class="dorm-sheet plans ledger"[^>]*>[\s\S]*?<h2 id="plans-title">Montures sans cavalier<\/h2><\/header>/);
+assert.match(html,/<section class="dorm-sheet plans ledger"[^>]*>[\s\S]*?<h2 id="plans-title">Compagnons animaux<\/h2><\/header>/);
 assert.match(html,/<img class="barn-avatar" src="media\/a1\.webp" alt=""><div><strong>Comète<\/strong>\s*<em>Destrier · Équidés<\/em><\/div>\s*<span>10 PO par jour<\/span>\s*<button type="button" class="cap-btn" data-barn-offer="m1">Proposer à…<\/button>/);
 assert.match(html,/<span class="image-attente barn-avatar" aria-hidden="true"><\/span><div><strong>Clarté<\/strong>/,"sans avatar : la case d'attente");
 assert.match(html,/Saignée/);
@@ -68,7 +69,7 @@ assert.match(html,/data-barn-give="r2"[^>]*>[\s\S]*?<em>à apprivoiser : Thurka 
 assert.match(html,/data-barn-give="r3" disabled[^>]*>[\s\S]*?<em>Il est en mission\.<\/em>/);
 // Échap : de la liste au registre, puis au parchemin.
 assert.equal(run("trainingBuildingUi.back()"),true);
-assert.match(box.innerHTML,/Montures sans cavalier<\/h2>/);
+assert.match(box.innerHTML,/Compagnons animaux<\/h2>/);
 assert.equal(run("trainingBuildingUi.back()"),true);
 assert.doesNotMatch(box.innerHTML,/plans ledger/);
 assert.equal(run("trainingBuildingUi.back()"),false,"plus rien à fermer");
@@ -82,18 +83,18 @@ assert.doesNotMatch(box.innerHTML,/plans ledger|disp-register/,"le registre ferm
 run('trainingBuildingUi.go("trainer_stables")');
 html=box.innerHTML;
 assert.match(html,/<p class="titre-carte" tabindex="-1">Les Écuries<\/p>/);
-assert.match(html,/data-barn-mounts="Équidés" aria-pressed="false"[^>]*>[\s\S]*?<b>Montures<\/b><small>2 montures sans cavalier<\/small>/);
+assert.match(html,/data-barn-mounts="Équidés" aria-pressed="false"[^>]*>[\s\S]*?<b>Compagnons animaux<\/b><small>2 à l’Intendance<\/small>/);
 click({barnMounts:"Équidés"});
 html=box.innerHTML;
-assert.match(html,/Montures sans cavalier<\/h2><p>Équidés<\/p>/,"le registre réduit à sa famille");
+assert.match(html,/Compagnons animaux<\/h2><p>Équidés<\/p>/,"le registre réduit à sa famille");
 assert.match(html,/Comète[\s\S]*Clarté/);
 assert.doesNotMatch(html,/Saignée/);
 run('trainingBuildingUi.go("trainer_kennel")');
 assert.doesNotMatch(box.innerHTML,/plans ledger/,"changer de salle ferme le registre");
 stock.splice(stock.findIndex(i=>i.id==="m3"),1);
 run("renderBuildingPage()");
-assert.match(box.innerHTML,/data-barn-mounts="Canidés" aria-pressed="false" disabled[^>]*>[\s\S]*?<small>Aucune monture sans cavalier<\/small>/,"grisé sans monture");
+assert.match(box.innerHTML,/data-barn-mounts="Canidés" aria-pressed="false" disabled[^>]*>[\s\S]*?<small>Aucun à l’Intendance<\/small>/,"grisé sans compagnon");
 // Les autres bâtiments d'entraînement n'ont pas la ligne.
 run('openBuildingPage("ludus")');
 assert.doesNotMatch(box.innerHTML,/data-barn-mounts/);
-console.log("Grange : la ligne Montures, le registre des montures, Proposer à…, le raccourci des salles, Échap OK");
+console.log("Grange : la ligne Compagnons animaux, leur registre, Proposer à…, le raccourci des salles, Échap OK");

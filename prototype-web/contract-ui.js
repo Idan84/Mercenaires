@@ -88,7 +88,7 @@ function contractCard(offer){
   const order=contractOrder(offer);
   // Une chasse (Idan, 2026-11-07) : la récompense seule, ni coffre ni butin.
   const loot=def.bete?"":" + butin";
-  return {id:"contract:"+offer.id,kind:"contract",type:offer.name,missionType:def.type||"",title:offer.campName+" de "+offer.fields.lieu,name:offer.campName,place:offer.fields.lieu,
+  return {id:"contract:"+offer.id,kind:"contract",type:offer.name,missionType:def.type||"",title:offer.place.nom,name:offer.campName,place:offer.fields.lieu,
     illustration:missionIllustration(def,offer),description:def.description||"",
     difficulty:{level:offer.difficulty||1,label:"Difficulté"},
     reward:fmt(offer.reward)+" PO",gold:offer.reward,rewardNote:loot.trim(),duration:missionDays(offer.distance)+" de marche",
@@ -325,7 +325,7 @@ function cancelScheduledExpedition(id){
 
 // Le lieu d'une offre avec son article (game-core, missions.js : placePhrases) ; une offre sans : l'ancienne formule.
 function offerPlace(offer,form){
-  return offer.place?.[form]||{le:"le ",au:"au ",du:"du "}[form]+offer.campName.toLocaleLowerCase("fr")+" de "+offer.fields.lieu;
+  return offer.place[form];
 }
 
 // Journal du jour et, si une escouade arrive, la fenêtre « Commencer le combat ». « Plus tard » laisse finir la journée
@@ -415,7 +415,7 @@ function openExpeditionDialog(id,pick=false){
   if(pick) members.sort((a,b)=>b.skill-a.skill);
   const cols=n<=3?n:n===4?2:n<=6||n===9?3:4,lines=Math.ceil(n/cols);
   const offer=e.offer,days=offer.distance,lieu=offer.fields?.lieu||"";
-  const where=lieu?(/^[aeiouyàâäéèêëîïôöùûü]/i.test(lieu)?"d’":"de ")+lieu:"";
+  const where=lieu?MercenairesRecruitDialogue.de(lieu):"";
   const tag=pick?"button":"div";
   const cards=members.map(({m,skill},i)=>{
     const pet=typeof missionMountOf==="function"?missionMountOf(m)?.item?.petName:"";

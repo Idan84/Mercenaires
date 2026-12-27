@@ -220,7 +220,7 @@ function dealLines(m,result){
   const copy=dealCopy(),outcomes=copy.outcomes||{};
   const prenom=MercenairesRecruitDialogue.firstName(m);
   // « de Borin », « d’Enzo » : élision devant une voyelle.
-  const vars={prenom,de_prenom:(/^[AEIOUÉÈÊÂÎÔÛ]/i.test(prenom)?"d’":"de ")+prenom,recu:dealItemLabel(result.received),cede:dealItemLabel(result.given)};
+  const vars={prenom,de_prenom:MercenairesRecruitDialogue.de(prenom),recu:dealItemLabel(result.received),cede:dealItemLabel(result.given)};
   const fill=text=>MercenairesRecruitDialogue.fill(text,vars,dealIsFemale(m));
   const outcome=result.accepted?outcomes[result.action]:result.action==="donner"?outcomes.refus_donner:outcomes.refus;
   // L'intendant appuie la proposition (Idan, 2026-10-24).

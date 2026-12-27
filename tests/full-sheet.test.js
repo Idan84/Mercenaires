@@ -139,6 +139,16 @@ assert.equal(vue.au_camp,false);
 assert.equal(V.ficheVue({...m,etat:{label:"Disponible",kind:"available"}}).au_camp,true);
 // « de » élidé devant une voyelle (« Journal d’Aelindra », « Journal de Velkyn ») : de_prenom, pour les rendus.
 assert.equal(V.ficheVue({...m,prenom:"Aelindra"}).de_prenom,"d’Aelindra");
+// Une seule élision, celle du cœur (recruit-dialogue.js, de ; audit, Idan, 2026-12-27 : huit copies, cinq règles) : la
+// fiche, les échanges, la compagnie, les missions la lisent.
+{
+  const RD=require("../game-core/recruit-dialogue.js");
+  assert.deepEqual(["Krogar","Elrion","Halvard","Yaroslav","Œrn"].map(RD.de),["de Krogar","d’Elrion","d’Halvard","d’Yaroslav","d’Œrn"]);
+  assert.equal(V.ficheVue({...m,prenom:"Halvard"}).de_prenom,"d’Halvard","la fiche lit la même règle");
+  for(const f of [...fs.readdirSync(path.join(ROOT,"prototype-web")).filter(f=>f.endsWith(".js")).map(f=>"prototype-web/"+f),
+    ...fs.readdirSync(path.join(ROOT,"game-core")).filter(f=>f.endsWith(".js")&&f!=="recruit-dialogue.js").map(f=>"game-core/"+f)])
+    assert.doesNotMatch(read(f),/\?"d’":"de "/,f+" : pas de copie de l'élision");
+}
 assert.equal(V.ficheVue({...m,prenom:"Velkyn"}).de_prenom,"de Velkyn");
 assert.deepEqual(vue.onglets.filter(o=>o.actif).map(o=>o.court),["Magie"]);
 assert.deepEqual(vue.pictos.map(p=>p.src),["assets/pictos/peuple-elfe.webp","assets/pictos/culture-elfes-noirs.webp","assets/pictos/ascendance-sang-de-fee.webp"]);

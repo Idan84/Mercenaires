@@ -6,6 +6,8 @@
 // monde le monte, les ogres aussi), 3 cases sur la carte, 4 cases de déplacement, peu courageux, pas un combattant ; 50 PO
 // d'entretien, 2 places ; vendu par Hroska Crocs-de-Neige ; chasse 1D2 par étoile dès 6★.
 const assert = require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");

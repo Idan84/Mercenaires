@@ -160,7 +160,8 @@ function enBrefDe(e){
 const ficheNombre=n=>Number(n||0).toLocaleString("fr-FR");
 // « de » devant un prénom, élidé devant une voyelle ou un h (« de Krogar », « d’Elrion ») : les titres « Conseil d’Elrion »,
 // « Journal d’Aelindra » (Idan, 2026-12-20).
-const ficheDe=nom=>(/^[aeiouyàâäéèêëîïôöûùüœh]/i.test(String(nom||""))?"d’":"de ")+String(nom||"");
+const ficheDe=nom=>(typeof module!=="undefined"&&module.exports?require("../game-core/recruit-dialogue.js")
+  :globalThis.MercenairesRecruitDialogue).de(nom||"");
 // Peut-on lui parler ? Hors du camp (en mission, sur le retour), non : le bouton Discuter se grise (Idan, 2026-11-29). La
 // seule règle : le bouton de la fiche et l'icône de discussion des cartes de directeur la lisent (full-sheet-ui.js,
 // ficheParlable ; Idan, 2026-12-27 : « Fait la même regle que le bouton discuter »).

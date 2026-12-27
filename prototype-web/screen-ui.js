@@ -525,7 +525,7 @@ function runHudAction(action,button){
     if(typeof showTodayNews==="function") showTodayNews();
     return;
   }
-  if(action==="combat") toggleHudChoice("combat",button,hudCombats().map(e=>({key:e.id,label:e.offer.campName+" de "+e.offer.fields.lieu})));
+  if(action==="combat") toggleHudChoice("combat",button,hudCombats().map(e=>({key:e.id,label:e.offer.place.nom})));
   if(action==="talk") toggleHudChoice("talk",button,hudTalks().map(t=>({key:t.key,label:t.label})));
 }
 function setPauseOpen(open){

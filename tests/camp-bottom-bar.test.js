@@ -316,7 +316,7 @@ el("hud-action-menu").dataset={};
 el("hud-action-menu").style={};
 right.updateHudCombat();
 assert.deepEqual([combatBtn.disabled,combatBtn.title],[true,"Pas de combat aujourd’hui"]);
-const camp=(id,status,name)=>({id,status,offer:{campName:name,fields:{lieu:"Brumecendre"}}});
+const camp=(id,status,name)=>({id,status,offer:{campName:name,fields:{lieu:"Brumecendre"},place:{nom:name+" de Brumecendre"}}});
 fakeGame.campaign.expeditions=[camp("e1","outbound","Camp orque"),camp("e2","arrived","Camp gobelin")];
 right.updateHudCombat();
 assert.deepEqual([combatBtn.disabled,combatBtn.title],[false,"Commencer le combat"]);

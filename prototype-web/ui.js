@@ -156,7 +156,7 @@ function renderAudit() {
 function renderGame() {
   $("setup-panel").classList.add("hidden");
   $("game-panel").classList.remove("hidden");
-  $("company-title").textContent = game.campaign?.company.name || `Compagnie ${/^[AEIOUYÉÈÊÂÎÔÛ]/i.test(game.captain.name)?"d’":"de "}${game.captain.name}`;
+  $("company-title").textContent = game.campaign?.company.name || "Compagnie "+MercenairesRecruitDialogue.de(game.captain.name);
   // Le capitaine et les postes (intendant, médecin, directeur de l'École, maîtres) quittent Ma Compagnie pour Mes
   // mercenaires (Idan, 2026-12-01 ; renderMercenaryRoster).
   renderGameHud();

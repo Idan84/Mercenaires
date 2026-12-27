@@ -8,6 +8,8 @@
 // est vendu par les gnomes des villes. On peut attaquer des meutes de chiens sauvages. Personne ne le monte. Il prend une
 // demi place au chenil » ; neutre mauvais ; chasse 1D6 + 1D3, jusqu'à 6 étoiles).
 const assert = require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");

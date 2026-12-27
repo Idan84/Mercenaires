@@ -585,7 +585,7 @@ function makeMissionUnit(character,team,index,{noMount=false}={}){
 // Le couple a la taille du cheval (un destrier : 2 cases), regarde vers l'adversaire, et se déplace avec le cheval.
 function missionMountName(sheet,riderName){
   const name=String(riderName||"");
-  return (sheet?.nom||"Monture")+(/^[aeiouyhàâéèêëîïôûü]/i.test(name)?" d’":" de ")+name;
+  return (sheet?.nom||"Monture")+" "+MercenairesRecruitDialogue.de(name);
 }
 // Sa monture : celle de sa fiche (le Cavalier des voleurs), ou, pour nos mercenaires (Idan, 2026-11-07), celle qu'il a
 // apprivoisée et équipée (emplacement Monture ; taming.js).
@@ -925,7 +925,7 @@ function openMissionSelection(contract=null){
   Object.assign(game.missionSelect,{order:preselected.map(c=>c.id),tag:null,search:"",
     // Encore fatigué au combat, ou reposé en route (missionFatigueNote).
     state:c=>missionChoiceState(c,offer)});
-  missionChoiceHeading(offer?offer.campName+" de "+offer.fields.lieu:"Mission Test",offer?.difficulty,
+  missionChoiceHeading(offer?offer.place.nom:"Mission Test",offer?.difficulty,
     offer?"Départ demain matin · "+missionChoiceDays(offer.distance)+" de marche":"","L’escouade");
   renderMissionChoice(available,{error:available.length<game.missionSelect.min?"Personne n’est en état de partir.":""});
 }
@@ -1417,7 +1417,7 @@ function departContractSquad(chosen){
   if(!result.ok){ $("mission-select-error").textContent=result.reason; return; }
   $("mission-select-dialog").close();
   const e=result.expedition,days=e.offer.distance;
-  tavernLog("L’escouade de "+chosen.length+" mercenaire"+(chosen.length>1?"s":"")+" partira demain matin pour "+(e.offer.place?.le||"le "+e.offer.campName.toLocaleLowerCase("fr")+" de "+e.offer.fields.lieu)+", à "+days+" jour"+(days>1?"s":"")+" de marche. D’ici là, vous pouvez encore l’équiper.","turn");
+  tavernLog("L’escouade de "+chosen.length+" mercenaire"+(chosen.length>1?"s":"")+" partira demain matin pour "+e.offer.place.le+", à "+days+" jour"+(days>1?"s":"")+" de marche. D’ici là, vous pouvez encore l’équiper.","turn");
   saveGame();
   renderGame();
   if(typeof renderContractBoard==="function") renderContractBoard();
@@ -1449,7 +1449,7 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
     decor:terrain?.decor||[]
   };
   $("expedition-dialog")?.close?.();
-  missionLog(offer.name+" : "+(offer.place?.le||"le "+offer.campName.toLocaleLowerCase("fr")+" de "+offer.fields.lieu)+". Votre équipe a l’initiative.","turn");
+  missionLog(offer.name+" : "+offer.place.le+". Votre équipe a l’initiative.","turn");
   // Le journal ne dit plus qui est dans le camp, ni combien de bêtes (Idan, 2026-12-05 : « Oui, retire la liste ») : on
   // l'apprend par l'éclaireur ou en les voyant.
   logMissionFatigue(players);
@@ -2452,7 +2452,7 @@ function missionStableRules(){ return game.campaign&&typeof campaignRules==="fun
 function missionCapturedMounts(m){
   const stable=missionStableRules();
   if(!stable) return [];
-  const origin=m.contract?m.contract.campName+" de "+m.contract.fields.lieu:"Mission Test";
+  const origin=m.contract?m.contract.place.nom:"Mission Test";
   const captured=[];
   // Un loup de la Cour de sang (Idan, 2026-11-07 : « ceux de la cour de sang ») : son archétype dit l'animal qu'on prend
   // sur son corps KO (enemy-archetypes.json, capture).
@@ -5714,7 +5714,7 @@ function renderMissionActiveCard(u){
 // Durées en millisecondes (styles.css les reçoit par --tc-in et --tc-out).
 const MISSION_TURN_POP={inMs:200,holdMs:2000,outMs:220};
 const MISSION_TURN_POP_FAST={inMs:120,holdMs:600,outMs:120};
-const missionOfName=name=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(String(name||""))?"d’":"de ")+name;
+const missionOfName=name=>MercenairesRecruitDialogue.de(name);
 // Ce que dit la page : « Tour de … », ses PV, son mana, son arme et son mouvement, ses états.
 function missionTurnCardBody(u){
   const e=game.mission.engine,magic=missionMagic(),pct=Math.max(0,Math.min(100,Math.round(u.hp/u.pvMax*100)));

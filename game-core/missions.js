@@ -201,7 +201,8 @@
         :vowel(low)?{le:"l’",au:"à l’",du:"de l’"}
         :(g.feminin||[]).includes(name)?{le:"la ",au:"à la ",du:"de la "}:{le:"le ",au:"au ",du:"du "};
       const of=lieu?(vowel(lieu)?" d’":" de ")+lieu:"";
-      return {le:article.le+low+of,au:article.au+low+of,du:article.du+low+of};
+      // nom : le titre (« Camp de Fort-Rouge »), que les écrans recollaient à la main sans élision (audit, Idan, 2026-12-27).
+      return {nom:String(name||"")+of,le:article.le+low+of,au:article.au+low+of,du:article.du+low+of};
     }
     function createHuntOffer(def,{day=1,renown=0,level=null}={}){
       const missionLevel=level==null?rollMissionLevel(def,renown):clampLevel(level);

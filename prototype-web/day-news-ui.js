@@ -107,7 +107,7 @@ function dayDigest(report){
   if(!c||!report) return entries;
   const member=id=>c.company.roster.find(m=>m.id===id)||null;
   // Le lieu avec son article (game-core, missions.js : placePhrases) ; une offre sans : l'ancienne formule.
-  const place=(e,form)=>e.offer.place?.[form]||{le:"le ",au:"au ",du:"du "}[form]+e.offer.campName.toLocaleLowerCase("fr")+" de "+e.offer.fields.lieu;
+  const place=(e,form)=>e.offer.place[form];
   const ex=report.expeditions||{};
   // L'urgent.
   for(const e of ex.arrived||[]) entries.push({tone:"alert",icon:"swords",battle:e.id,text:"Escouade arrivée "+place(e,"au"),detail:"Le combat vous attend",faces:e.memberIds.map(member)});

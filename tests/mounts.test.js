@@ -5,6 +5,8 @@
 // le cavalier plus haut au corps à corps, la charge avec la Force du cheval, le jet du tir (cheval ou cavalier), la zone qui
 // touche les deux, le cheval tombé (le cavalier au sol), le cavalier tombé (le cheval seul se bat), « Viser le cheval ».
 const assert = require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");

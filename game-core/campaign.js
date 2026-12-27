@@ -53,10 +53,11 @@
   // Le marchand du village (Idan, 2026-12-23) : son étal, le cours du bois et de la pierre (facultatif hors du jeu).
   const villageMarket=typeof module!=="undefined"&&module.exports?require("./village-market.js"):root.MercenairesVillageMarket;
   const stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
-  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars);
+  const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars,words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words){
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -612,7 +613,8 @@
         day:1,
         nextId:Math.max(0,...ids)+1,
         company:{
-          name:companyName||"Compagnie "+(/^[AEIOUYÉÈÊÂÎÔÛ]/i.test(captain.name)?"d’":"de ")+captain.name,
+          // L'élision de la fiche (recruit-dialogue.js, de).
+          name:companyName||"Compagnie "+(Words?Words.de(captain.name):"de "+captain.name),
           gold:STARTING_GOLD,
           wood:STARTING_WOOD,
           stone:STARTING_STONE,

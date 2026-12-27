@@ -7,6 +7,8 @@
 // la charge sur une ligne droite d'hexagones dans toute direction, la portée et la zone en surbrillance, l'attaque au corps
 // à corps avec approche, le rythme du tour ennemi, l'aperçu des sorts.
 const assert=require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs=require("node:fs");
 const path=require("node:path");
 const {createCombatEngine}=require("../game-core/combat-engine.js");

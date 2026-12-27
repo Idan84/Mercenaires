@@ -8,6 +8,8 @@
 // moins » ; au-dessus du bourbier et du magma, « pas d'attaque d'opportunités » ; « on mets la capacité en général qu'on
 // applique à qui on veut. Pas pour les chauves-souris. Pegase seul l'a également »).
 const assert = require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");

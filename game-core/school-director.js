@@ -13,13 +13,14 @@
   const steward=node?require("./steward.js"):root.MercenairesSteward;
   const history=node?require("./history.js"):root.MercenairesHistory;
   const posts=node?require("./camp-posts.js"):root.MercenairesCampPosts;
-  const api=factory(steward,history,posts);
+  const words=node?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(steward,history,posts,words);
   if(node) module.exports=api;
   root.MercenairesSchoolDirector=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Steward,History,Posts){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Steward,History,Posts,Words){
   const capitalize=text=>text.charAt(0).toUpperCase()+text.slice(1);
-  // « de » ou « d’ » devant le titre (« n’a pas d’Alchimiste »).
-  const of=noun=>(/^[aeiouyéèêëàâîïôû]/i.test(noun)?"d’":"de ")+noun;
+  // « de » ou « d’ » devant le titre (« n’a pas d’Alchimiste ») : l'élision de la fiche (recruit-dialogue.js, de).
+  const of=noun=>Words?Words.de(noun):"de "+noun;
 
   // buildingLevel(state, code) : niveau d'un bâtiment (campaign.js) ; schoolLevel(state) : l'ancien paramètre, le niveau
   // de l'École de magie ; post : "director" (par défaut), "doctore", "veteran", "bladeMaster"… (camp-posts.js).

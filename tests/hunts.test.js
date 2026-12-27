@@ -104,7 +104,7 @@ assert.equal(reference.oneShotMissions.ordres.filter(o => o.mission === "hunt_tr
 assert.equal(rules.placePhrases("Jungle des trois cornes", "Brume").au, "à la jungle des trois cornes de Brume");
 // Le lieu avec son article (Idan, 2026-11-16 : « le vallée des défenses » corrigé) : féminin, pluriel, élision, masculin.
 assert.deepEqual(rules.placePhrases("Vallée des défenses", "Mornecombe"),
-  {le: "la vallée des défenses de Mornecombe", au: "à la vallée des défenses de Mornecombe", du: "de la vallée des défenses de Mornecombe"});
+  {nom: "Vallée des défenses de Mornecombe", le: "la vallée des défenses de Mornecombe", au: "à la vallée des défenses de Mornecombe", du: "de la vallée des défenses de Mornecombe"});
 assert.deepEqual(["Friches aux crocs", "Antre du cerbère", "Aire des pégases", "Col des mammouths", "Camp gobelin"].map(n => rules.placePhrases(n, "Brume").au),
   ["aux friches aux crocs de Brume", "à l’antre du cerbère de Brume", "à l’aire des pégases de Brume", "au col des mammouths de Brume", "au camp gobelin de Brume"]);
 const knownPlaces = new Set(reference.oneShotMissions.missions.flatMap(m => [...(m.bete?.lieux || []), ...(m.camps || []).map(c => c.nom_camp)]));

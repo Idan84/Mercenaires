@@ -13,7 +13,9 @@ const nodes = {};
 const node = id => nodes[id] || (nodes[id] = {innerHTML:"", open:false, showModal(){ this.open = true; }, close(){ this.open = false; }, addEventListener(){},
   insertAdjacentHTML(where, text){ this.innerHTML += text; }});
 const contract = {id:"c1", code:"cleanup", name:"Faire le ménage", campName:"Camp gobelin", faction:"Gobelins", difficulty:1, distance:2,
-  reward:6800, day:1, expiresDay:5, order:"village", fields:{lieu:"Brumecendre", estimation:"une petite dizaine"}};
+  reward:6800, day:1, expiresDay:5, order:"village", fields:{lieu:"Brumecendre", estimation:"une petite dizaine"},
+  // Le lieu, comme le cœur le donne (missions.js, placePhrases).
+  place:{nom:"Camp gobelin de Brumecendre", le:"le camp gobelin de Brumecendre", au:"au camp gobelin de Brumecendre", du:"du camp gobelin de Brumecendre"}};
 const guard = {id:"g1", kind:"bodyguard", client:"Une veuve fortunée", count:2, days:8, level:3, payment:1520, expiresDay:4};
 // Taverne à 5 missions (Idan, 2026-11-01) : des cases, chacune une offre ou vide jusqu'au lendemain.
 const slots = [{offer:contract}, {offer:guard}, {offer:null, emptyUntil:2}];

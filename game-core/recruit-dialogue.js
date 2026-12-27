@@ -27,6 +27,13 @@
   }
 
   // {masculin|féminin} selon le sexe ; {clé} remplacée par vars.clé ; {Clé} avec une majuscule initiale.
+  // « de » devant un nom, élidé devant une voyelle, un y ou un h : « de Krogar », « d’Elrion », « d’Halvard », « d’Eau »
+  // (Idan, 2026-12-20 : la règle de la fiche). La seule : la fiche, les échanges, la compagnie, les écoles, les lieux, les
+  // missions la lisent (audit, Idan, 2026-12-27 : huit copies, cinq règles).
+  function de(name){
+    const n=String(name??"");
+    return (/^[aeiouyàâäéèêëîïôöûùüœh]/i.test(n)?"d’":"de ")+n;
+  }
   function fill(template,vars={},female=false){
     return String(template||"").replace(/\{([^{}]*)\}/g,(all,key)=>{
       if(key.includes("|")){
@@ -84,9 +91,7 @@
     }
 
     // « de Feu », « d'Eau ».
-    function ofSchool(name){
-      return (/^[aeiouyàâéèêëîïôöûüh]/i.test(String(name||""))?"d’":"de ")+name;
-    }
+    const ofSchool=de;
     // Ses écoles, d'une seule réponse (Idan, 2026-11-22 : « on lui demande s'il connait des sorts, il répond en listant les
     // écoles ») : « d’Eau, de Feu et de Vie ».
     function schoolList(names){
@@ -210,5 +215,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,firstName};
+  return {createRecruitDialogue,fill,firstName,de};
 });

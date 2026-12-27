@@ -5,6 +5,8 @@
 // « Fait le triceratops » en 3 cases et gabarit 4) : une bête à cornes de la Souille, la plus solide du jeu, lente, qui
 // protège mieux son cavalier (la monture prend 80 % des tirs sous un humain) ; chasse 1D2 par étoile dès 7★.
 const assert = require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");

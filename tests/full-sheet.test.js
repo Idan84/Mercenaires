@@ -546,7 +546,7 @@ assert.doesNotMatch(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,tiro
 assert.match(ui,/if\(!intendant\|\|!\(Array\.isArray\(c\.spells\)&&c\.spells\.length\)\) return null;/);
 assert.match(ui,/const faible=axes\.filter\(a=>a\.faible!=null&&a\.faible>\.5\)/);
 assert.match(ui,/for\(const key of \["boots","belts","amulets","capes","gloves","pants","rings","helmets"\]\)/);
-assert.match(ui,/campaignRules\(\)\.trainingRooms\(state\)/);
+assert.match(ui,/rules\.trainingRooms\(state\)\.filter\(r=>r\.trains===nom&&rules\.roomAllows\(r,c\)\)/,"la salle construite où il peut aller (ficheSallesPour)");
 assert.match(ui,/engine\.gearQuality\(\{\.\.\.p\.item,tier:t\+1\}\)/);
 // Les entraves pièce par pièce (magic.js) : leur somme est l'entrave.
 assert.match(read("game-core/magic.js"),/function gearPenalty\(unit\)\{\s*return gearPenaltyLines\(unit\)\.reduce\(\(total,line\)=>total\+line\.value,0\);/);

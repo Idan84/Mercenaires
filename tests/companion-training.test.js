@@ -55,6 +55,9 @@ delete horse.recovery;
 horse.tamedBy = null;
 assert.equal(room("trainer_stables").only.size, 0, "pas encore apprivoisé : non plus");
 horse.tamedBy = rider.id;
+// Le conseil du capitaine suit la même règle (audit, Idan, 2026-12-27) : pas vers l'aile d'un autre.
+assert.deepEqual(rules.adviseTraining(state, rider.id, "trainer_kennel"), {ok: false, reason: "Cette aile est réservée à ceux qui y ont leur animal."});
+assert.ok(rules.roomAllows(room("trainer_kennel"), wolfMan) && !rules.roomAllows(room("trainer_kennel"), rider));
 
 // 3. Le gain : la moyenne de ses Charisme, Intelligence et Intimidation (formule de l'entraînement libre).
 const training = rules.schoolTraining;

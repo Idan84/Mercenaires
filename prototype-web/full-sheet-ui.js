@@ -243,6 +243,12 @@ function ficheAptitudes(c){
 // Marchand : celui du jour) ; son point faible, son moins bon rang sous le milieu de la compagnie parmi ce qui compte pour
 // son style (son style, la catégorie de son arme préférée, l'Attaque et la Défense) : les objets qui le servent, qu'on peut
 // avoir, et la salle construite qui l'entraîne.
+// Les salles construites qui entraînent une valeur et où il a le droit d'aller (une aile d'animal : campaign.js,
+// roomAllows) : leurs noms.
+function ficheSallesPour(state,c,nom){
+  const rules=typeof campaignRules==="function"?campaignRules():null;
+  return rules?.trainingRooms?rules.trainingRooms(state).filter(r=>r.trains===nom&&rules.roomAllows(r,c)).map(r=>r.label||r.name):[];
+}
 function ficheConseilsCompetences(c,k){
   const state=game.campaign,company=state?.company,ref=game.referenceData||{};
   const intendant=company?.roster?.find(m=>m.id===company.intendantId);
@@ -276,8 +282,7 @@ function ficheConseilsCompetences(c,k){
   let point=null;
   if(faible){
     const noms=items=>[...new Set(items.filter(i=>ficheObjetServira(i,faible.nom)).map(i=>i.name))].slice(0,2).join(", ");
-    const salles=typeof campaignRules==="function"&&campaignRules().trainingRooms?campaignRules().trainingRooms(state)
-      .filter(r=>r.trains===faible.nom&&!(r.only&&!r.only.has(c.id))).map(r=>r.label||r.name):[];
+    const salles=ficheSallesPour(state,c,faible.nom);
     const liste={intendance:noms(stock),marchand:noms(marche),entrainement:[...new Set(salles)].slice(0,2).join(", ")};
     if(Object.values(liste).some(Boolean)) point={nom:minuscule(faible.nom),...liste};
   }
@@ -742,8 +747,7 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
   if(faible){
     const noms=items=>[...new Set(items.filter(i=>ficheObjetServira(i,faible.nom)).map(i=>i.name))].slice(0,2).join(", ");
     const visite=state.market?.visit&&state.market.visit.day===state.day?state.market.visit:null;
-    const salles=typeof campaignRules==="function"&&campaignRules().trainingRooms?campaignRules().trainingRooms(state)
-      .filter(r=>r.trains===faible.nom&&!(r.only&&!r.only.has(c.id))).map(r=>r.label||r.name):[];
+    const salles=ficheSallesPour(state,c,faible.nom);
     const liste={intendance:noms((company.stock||[]).filter(i=>!i.forSale)),marchand:noms((visite?.stock||[]).map(a=>a.item)),
       entrainement:[...new Set(salles)].slice(0,2).join(", ")};
     if(Object.values(liste).some(Boolean)) point={nom:minuscule(faible.nom),cle:faible.cle,...liste};
@@ -2347,7 +2351,7 @@ function ficheSallesConseil(c){
   const groupes=new Map();
   for(const room of rules.trainingRooms(state)){
     // Une salle réservée à d'autres (les ailes des animaux), ou qui n'entraîne rien : pas de conseil.
-    if(room.only&&!room.only.has(c.id)||!room.trains&&!room.school) continue;
+    if(!rules.roomAllows(room,c)||!room.trains&&!room.school) continue;
     const b=room.building||room.code;
     if(!groupes.has(b)) groupes.set(b,{cle:b,libelle:rules.campBuildingRow?.(b)?.nom||room.name,salles:[]});
     groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:ficheSalleLibelle(room)});

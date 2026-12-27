@@ -49,6 +49,9 @@
   root.MercenairesSchoolTraining=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(progressionModule){
   const HALL="magic_school";
+  // Une salle réservée (les ailes des animaux, room.only : ceux qui y ont leur animal apprivoisé, pas au repos ; Idan,
+  // 2026-11-07) : l'entraînement du matin, le conseil du capitaine et la fiche lisent cette règle.
+  const allows=(room,m)=>!room?.only||room.only.has(m?.id);
   const TRANSMISSION="Transmission du savoir";
   const MAGIC_POWER="Puissance magique";
   const ANIMAL_COMPANION="Compagnon animal";
@@ -211,8 +214,6 @@
       const buildingOf=room=>room.building||HALL;
       const masterOf=room=>teachers[buildingOf(room)]||null;
       const entries=[];
-      // Une salle réservée (les Écuries, le Chenil : ceux qui y ont leur animal).
-      const allows=(room,m)=>!room.only||room.only.has(m.id);
       const train=(m,room,extra)=>{
         free.set(room.code,free.get(room.code)-1);
         const xp=dailyXp(m,room,masterOf(room));
@@ -252,8 +253,8 @@
       return {entries,directorXp:masterXp[HALL]||0,masterXp};
     }
 
-    return {constants:C,HALL,SCHOOLS,bestSchool,chance,trainingChance,valueOf,rankOf,bestRoom,directorLevel,learnValue,dailyXp,xpOf,runDay};
+    return {constants:C,HALL,SCHOOLS,allows,bestSchool,chance,trainingChance,valueOf,rankOf,bestRoom,directorLevel,learnValue,dailyXp,xpOf,runDay};
   }
 
-  return {createSchoolTrainingRules};
+  return {createSchoolTrainingRules,allows};
 });

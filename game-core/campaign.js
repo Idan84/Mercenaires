@@ -993,6 +993,8 @@
       const of=(kind,rules)=>rules?rules.learnersOf(state,code).map(study=>({kind,study})):[];
       return [...of("spell",spellStudy),...of("armor",armorStudy),...of("poison",poisonStudy)];
     }
+    // Une salle réservée (les ailes des animaux) : school-training.js, allows.
+    const roomAllows=(room,m)=>Training?Training.allows(room,m):!room?.only;
     function trainingRooms(state){
       const rooms=[];
       for(const hall of TRAINING_HALLS){
@@ -1300,6 +1302,7 @@
       if(m.id===state.company.captainId) return {ok:false,reason:"Le capitaine choisit sa salle lui-même."};
       const room=trainingRooms(state).find(r=>r.code===code);
       if(!room) return {ok:false,reason:"Cette salle n’est pas construite."};
+      if(!roomAllows(room,m)) return {ok:false,reason:"Cette aile est réservée à ceux qui y ont leur animal."};
       const days=1+Math.floor(random()*ADVICE.die)+captainAffinityOf(state,m);
       if(days<=0){ delete m.trainingAdvice; return {ok:true,ignored:true,days:0,room,chance:adviceChance(state,m)}; }
       m.trainingAdvice={code,day:state.day,until:state.day+days};
@@ -2076,7 +2079,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomLearners,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomLearners,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,

@@ -336,8 +336,6 @@ body.entree .carre{animation:monte .5s calc(var(--r2) + var(--i) * 35ms) cubic-b
 .btn:active{transform:translateY(2px)}
 .btn:active::before{filter:brightness(.84) drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .btn:focus-visible{outline:2px solid var(--or-clair);outline-offset:4px}
-.btn[disabled]{cursor:default;color:rgba(240,211,149,.45)}
-.btn[disabled]::before{filter:saturate(.6) brightness(.82) drop-shadow(0 6px 6px rgba(0,0,0,.55))}
 .btn[disabled]:active{transform:none}
 .panel{min-height:0;overflow:auto;display:grid;gap:16px;align-content:start;padding:2px;scrollbar-color:rgba(201,161,95,.35) transparent}
 

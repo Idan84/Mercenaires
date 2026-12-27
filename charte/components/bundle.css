@@ -58,8 +58,10 @@
 .btn:active,.btn.etat-appui{transform:translateY(2px)}
 .btn:active::before,.btn.etat-appui::before{filter:brightness(.84) drop-shadow(var(--ombre-bouton-appui))}
 .btn:focus-visible,.btn.etat-focus{outline:2px solid var(--or-clair);outline-offset:4px}
-.btn[disabled]{cursor:default;color:rgba(240,211,149,.45)}
-.btn[disabled]::before{filter:saturate(.6) brightness(.82) drop-shadow(var(--ombre-bouton))}
+/* prototype-web/commun.css */
+:root{--grise-texte:rgba(240,211,149,.42);--grise-filtre:grayscale(1) brightness(.7);--grise-curseur:default}
+:is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"]){color:var(--grise-texte);text-shadow:none;cursor:var(--grise-curseur)}
+:is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])::before{filter:var(--grise-filtre) drop-shadow(0 6px 6px rgba(0,0,0,.4))}
 /* prototype-web/styles.css */
 .hover-card{--hc-w:860px;--hc-h:565px;--hc-cart-h:calc(var(--hc-h) * .1435);
   --hc-encre-titre:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,251,240,.1) 55%,rgba(60,35,12,.2)) 0 0/100% 1lh repeat-y,url("{{asset:Interface/parchemin.webp}}") 50% 50%/1000px auto,var(--hc-parchemin);

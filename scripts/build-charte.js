@@ -35,6 +35,7 @@ const read = file => fs.readFileSync(path.join(ROOT, file), "utf8");
 const CSS = {
   "prototype-web/creation-capitaine.css": read("prototype-web/creation-capitaine.css"),
   "prototype-web/styles.css": read("prototype-web/styles.css"),
+  "prototype-web/commun.css": read("prototype-web/commun.css"),
 };
 const HOVER = require(path.join(WEB, "hover-card-ui.js"));
 const ORNAMENTS = Object.fromEntries([...read("prototype-web/hover-card-ui.js")
@@ -63,7 +64,7 @@ function cssLiteral(file, selector, value) {
   return value;
 }
 
-const CC = "prototype-web/creation-capitaine.css", ST = "prototype-web/styles.css";
+const CC = "prototype-web/creation-capitaine.css", ST = "prototype-web/styles.css", CM = "prototype-web/commun.css";
 
 // ---------------------------------------------------------------- jetons
 
@@ -262,7 +263,10 @@ const BUNDLE_RULES = [
     ".retour", ".retour::after", ".retour:hover", ".retour:focus-visible",
     ".parch .fiche-titre", ".fiche-titre::before,.fiche-titre::after", ".fiche-titre::after", ".fiche-texte",
     ".btn", ".btn::before", ".btn .fl", ".btn:hover", ".btn:hover::before", ".btn:active", ".btn:active::before", ".btn:focus-visible",
-    ".btn[disabled]", ".btn[disabled]::before"],
+  ],
+  // Le grisé commun (commun.css ; audit, Idan, 2026-12-27) : ses jetons et ses deux règles.
+  [CM, ":root", ':is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])',
+    ':is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])::before'],
   [ST, ".hover-card", ".hc-portrait", ".hc-banner", ".hc-banner h3", ".hc-title", ".hc-title span", ".hc-title.is-two-lines span",
     ".hc-orn", ".hc-orn--r", ".hc-page", ".hc-origins,.hc-event", ".hc-origins", ".hc-emblems", ".hc-emblem", ".hc-emblem .picto",
     ".hc-origin", ".hc-origin::before,.hc-event::after,.hc-welcome .hc-fente--h", ".hc-origin em",

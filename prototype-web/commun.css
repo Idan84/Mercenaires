@@ -1,0 +1,14 @@
+/* Les règles communes à toutes les pages du jeu (audit de factorisation, Idan, 2026-12-27 : « deux éléments qui devraient
+   avoir les mêmes règles de code et qui sont réécrites »). Chargée avant les autres feuilles. */
+
+/* Le grisé, le même partout : celui du bouton Discuter de la fiche (Idan, 2026-11-29 : « le bouton se grise et ne réagit
+   plus »). Il remplace six recettes (bouton capitaine, mission, réponses de discussion, marché, pas de quantité, icône
+   Discuter des cartes). Les boutons dont l'image est sur ::before ne grisent que l'image ; les autres, tout le bouton. */
+:root{--grise-texte:rgba(240,211,149,.42);--grise-filtre:grayscale(1) brightness(.7);--grise-curseur:default}
+:is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"]){
+  color:var(--grise-texte);text-shadow:none;cursor:var(--grise-curseur)}
+:is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])::before{
+  filter:var(--grise-filtre) drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+:is(.qm-button,.offer-step):is(:disabled,[aria-disabled="true"]){filter:var(--grise-filtre);cursor:var(--grise-curseur)}
+.carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]){cursor:var(--grise-curseur)}
+.carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]) img{filter:var(--grise-filtre) drop-shadow(0 2px 2px rgba(60,40,20,.4))}

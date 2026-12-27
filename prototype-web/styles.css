@@ -1806,9 +1806,9 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .conv .talk-options button:active{transform:translateY(2px)}
 .conv .talk-options button:active::before{filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .conv .talk-options button:active .talk-choice::before{filter:brightness(.84)}
-.conv .talk-options button:disabled{background:transparent;color:rgba(240,211,149,.45);cursor:default}
-.conv .talk-options button:disabled::before{filter:saturate(.6) brightness(.82) drop-shadow(0 6px 6px rgba(0,0,0,.55))}
-.conv .talk-options button:disabled .talk-num{color:rgba(201,164,97,.45);filter:saturate(.6) brightness(.82)}
+/* Grisé : commun.css. */
+.conv .talk-options button:disabled{background:transparent}
+.conv .talk-options button:disabled .talk-num{color:var(--grise-texte);filter:var(--grise-filtre)}
 /* Fiche repliée (Idan, 2026-11-25 : « c'est trop serré… on augmente de 5 px l'espace entre les lignes et également 5 entre
    les colonnes… réduire la police d'1 px ») ; la fiche ouverte garde ses réglages. */
 .is-folded .conv .talk-options{gap:24px 17px}
@@ -1836,7 +1836,6 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .offer-step:not(:disabled):hover::before,.offer-step:focus-visible::before{opacity:1}
 .offer-step:focus-visible{outline:none}
 .offer-step:not(:disabled):active{transform:translateY(2px);filter:drop-shadow(1px 1px 2px rgba(30,16,4,.55))}
-.offer-step:disabled{filter:saturate(.5) brightness(.6) drop-shadow(1px 3px 3px rgba(30,16,4,.55));cursor:default}
 .offer-field{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:5px;width:146px;height:48px;padding:0 12px;box-sizing:border-box;filter:drop-shadow(1px 3px 3px rgba(30,16,4,.5));cursor:text}
 .offer-field::before{content:"";position:absolute;inset:0;z-index:-1;background:url("assets/creation/velours-brun.webp") center/cover;box-shadow:inset 3px 4px 10px rgba(0,0,0,.6);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
 .offer-field::after{content:"";position:absolute;inset:0;z-index:1;box-sizing:border-box;border-style:solid;border-width:10px;border-image:url("assets/creation/cadre-or.webp") 45 / 10px stretch;pointer-events:none}
@@ -2311,7 +2310,7 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .building-actions{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 14px;align-items:center}
 .building-action{display:contents}
 .building-action button{width:100%}
-.building-action button[disabled]{opacity:.5;cursor:not-allowed}
+.building-action button[disabled]:not(.cap-btn){opacity:.5;cursor:not-allowed}
 .building-work{grid-column:1/-1;margin:0;color:#f0d395;font-style:italic}
 .building-card--link{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .building-card--care{grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -2356,8 +2355,6 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
    est plus étiré sur le sauna, ça va pas ») : la même largeur, centré, quelle que soit celle du parchemin. */
 .cap-btn.captain-train{width:min(100%,352px);min-height:43px;justify-self:center;font-size:19px}
 .cap-btn:active:not(:disabled){transform:translateY(1px)}
-.cap-btn:disabled{cursor:not-allowed;color:rgba(240,211,149,.5)}
-.cap-btn:disabled::before{filter:grayscale(.7) brightness(.6)}
 .merc-tiles{display:flex;flex-wrap:wrap;gap:12px}
 .merc-chip{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;cursor:pointer;color:#f0d395}
 .merc-chip-portrait{display:inline-block;width:26px;height:26px;flex:none}
@@ -2454,7 +2451,7 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .carte-directeur{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;column-gap:20px;align-self:stretch;
   margin:10px 0 0;padding-bottom:16px;border-bottom:1px solid #83592799;text-align:start}
 .carte-directeur>button{all:unset;box-sizing:border-box;cursor:pointer}
-.carte-directeur>button:disabled{cursor:default;opacity:.55}
+.carte-directeur>button:disabled:not(.cd-parler){cursor:default;opacity:.55}
 .carte-directeur>button:focus-visible{outline:2px solid #a9814f;outline-offset:3px}
 .carte-directeur .cd-avatar{display:block;width:120px;height:120px}
 .carte-directeur .cd-avatar>:is(.avatar-frame,.old-steward-portrait,img){display:block;width:120px;height:120px;margin:0;box-sizing:border-box;
@@ -2480,12 +2477,9 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .carte-directeur--petite .cd-nom{font-size:20px;line-height:1.05}
 .carte-directeur .cd-parler img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,20,.4))}
 .carte-directeur .cd-parler:not(:disabled,[aria-disabled="true"]):hover{transform:scale(1.08)}
-/* Discussion pas encore ouverte (les marchands, Idan, 2026-12-26 : « la bulle de conversation grisée ») ; initiales en
-   attendant le portrait (doc 18). */
-/* Quand le bouton Discuter de sa fiche est grisé (full-sheet-ui.js, ficheParlable), la même icône grisée, son texte en
-   bulle (aria-disabled : la bulle s'affiche au survol). */
-.carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]) img{filter:grayscale(1) drop-shadow(0 2px 2px rgba(60,40,20,.4))}
-.carte-directeur .cd-parler[aria-disabled="true"]{cursor:not-allowed;opacity:.75}
+/* Discussion pas encore ouverte (les marchands, Idan, 2026-12-26 : « la bulle de conversation grisée ») ou bouton Discuter
+   de sa fiche grisé (ficheParlable, texte en bulle) : le grisé commun (commun.css). Initiales en attendant le portrait
+   (doc 18). */
 .carte-directeur .cd-avatar>.cd-initiales{display:grid;place-items:center;width:120px;height:120px;box-sizing:border-box;border:4px ridge #be944e;
   border-radius:10px;box-shadow:2px 4px 8px #46210c77;background:radial-gradient(circle at 50% 35%,#4a3424,#15100c);color:#f0c77f;
   font:700 42px/1 var(--police-titre,"Cinzel",Georgia,serif);letter-spacing:.04em}
@@ -3649,8 +3643,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .mission-squad-note{flex:none;margin:-4px 0 0;font:italic 500 16px/1.2 var(--police-texte);text-align:center;color:#cdb38c}
 .mission-squad-note:empty{display:none}
 .mission-choice-foot{display:flex;width:min(1720px,100%)}
-.mission-btn:disabled{cursor:default;color:rgba(240,211,149,.55);transform:none}
-.mission-btn:disabled::before{filter:grayscale(.65) brightness(.62) drop-shadow(0 6px 6px rgba(0,0,0,.55))}
+.mission-btn:disabled{transform:none}
 .mission-contract-result{display:grid;gap:4px;margin:0 0 8px;padding:0;list-style:none}
 .mission-contract-result li{padding:6px 9px;border-radius:8px;background:#f4f1ec;border-left:3px solid #b58a45}
 .mission-contract-result li.is-bad{background:#f6e0da;border-left-color:#b53025}
@@ -3674,7 +3667,6 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .village-good .camp-quantity>label{color:inherit;font:700 26px/1.1 var(--qm-body)}
 .village-trade{display:flex;align-items:center;gap:18px}
 .village-trade .qm-button{flex:1;min-width:0;padding:0 14px;white-space:nowrap}
-.village-trade .qm-button:disabled{filter:grayscale(.55) brightness(.74);cursor:default}
 .village-opinion{border-bottom:0;margin-top:27px;text-align:center;justify-content:center;color:#57321c;font:italic 25px/1.1 var(--qm-body)}
 .merchant-portrait{display:grid;place-items:center;width:88px;height:88px;flex:none;overflow:hidden;border:2px solid #b58a45;border-radius:14px;background:radial-gradient(circle at 50% 35%,#4a3424,#15100c);box-shadow:0 6px 18px #0009}
 .merchant-portrait img{width:100%;height:100%;object-fit:cover}

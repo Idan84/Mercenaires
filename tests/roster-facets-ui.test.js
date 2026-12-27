@@ -96,7 +96,9 @@ const context = vm.createContext({
   companyTagContext:()=>({rules}),companyTagRules:()=>rules,skillChildren:()=>[],starRules:()=>({personal:()=>null}),
   mercenaryTagLists:list=>new Map(list.map(m=>[m,m.tags])),mercenaryTagList:c=>c.tags,
   itemPublicName:i=>i.name,character,renderReputationStars:()=>"",renderAvatar:()=>"",isCompanyLieutenant:()=>false,
-  MercenairesRecruitDialogue:globalThis.MercenairesRecruitDialogue
+  MercenairesRecruitDialogue:globalThis.MercenairesRecruitDialogue,
+  // Le salaire affiché (tavern.js, dailySalaryOf), comme dans la page.
+  MercenairesTavern:require("../game-core/tavern.js")
 });
 const evaluate = code => vm.runInContext(code,context);
 evaluate(ui.slice(ui.indexOf("function characterTitle("),ui.indexOf("function renderEvaluation(")));

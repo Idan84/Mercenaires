@@ -118,13 +118,12 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 219 do
   changé en jeu. La courbe des jets (`odds.js`), l'appui de l'intendant (`old-steward.js`), le Toucher d'un sort
   (celui du tir), le tour de négociation (`tavern.js`), le gabarit (`body-size.js`), la pause et la place des élèves
   (`agenda.js`, `roomLearners`), le recul des écoles opposées (`progression.js`). `regles-uniques.test.js` y veille.
-- [ ] Audit des règles, points 18, 20 à 23 et 25 (identiques aujourd'hui) : puissance de charge, qui peut partir, valeur
-  d'une arme, bouclier et arme à deux mains, effets de la qualité sur la carte, styles de combat.
-- [ ] Audit des règles, points 9, 10, 11, 19 et 24 : vérifiés (2026-12-27), rien à trancher. Un objet a toujours un
-  tier de 1 à 4 (9) ; le conseil vers une aile interdite n'est jamais suivi (10) ; l'arrondi de l'aura ne touche que les
-  titres, étalonnés sans arrondi, et les titres regardent les deux sets comme les autres titres d'arme (11) ; l'aile et
-  la mission sont deux règles du doc 11 (19) ; tout membre a un contrat et aucun salaire n'est à 0 (24). À aligner
-  sans rien changer en jeu : une source par formule, et le cœur refuse le conseil vers une aile interdite.
+- [x] Audit des règles, points 9 à 11 et 18 à 25 (Idan, 2026-12-27) : une source chacune, rien n'a changé en jeu. La
+  puissance de charge (`combat-engine.js`, chargePower), qui peut partir (`canJoinExpedition`), les armes, leur
+  catégorie, les styles, le bouclier et les deux mains (`martial.js`), le tier et la qualité d'un objet
+  (`item-rules.js`), l'accès aux ailes (`school-training.js`, allows ; le conseil vers l'aile d'un autre est refusé),
+  l'aura (`auraFormula`), la monture prête (`stables.js`, readyFor), le salaire du contrat et le salaire affiché
+  (`tavern.js`). Points 9, 10, 11, 19 et 24 vérifiés avant : rien à trancher.
 - [ ] Réduire les doublons connus en touchant chaque zone.
 
 ### À trancher par Idan

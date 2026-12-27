@@ -38,6 +38,14 @@
     return {accepted:false,quit:false,pAccept,acceptRoll,pQuit,quitRoll,factor};
   }
 
+  // Le salaire (audit, Idan, 2026-12-27 : il était relu à 9 endroits), deux lectures :
+  // - contractSalary : ce que la compagnie lui paie chaque jour, celui de son contrat (0 sans contrat) ; la campagne et la
+  //   renégociation ;
+  // - dailySalaryOf : son salaire, celui du contrat, sinon celui qu'il demande (un candidat de la Taverne) ; la fiche, la
+  //   galerie et les lieutenants.
+  function contractSalary(m){ return Number(m?.contract?.dailySalary)||0; }
+  function dailySalaryOf(m){ return Number(m?.contract?.dailySalary??m?.salary)||0; }
+
   // options : { random, reference } ; reference = référentiels de data/reference/ (formulaConstants).
   function createTavernRules(options={}){
     const random=options.random||Math.random;
@@ -229,5 +237,5 @@
     };
   }
 
-  return {createTavernRules,negotiationRound,referenceConstant};
+  return {createTavernRules,negotiationRound,contractSalary,dailySalaryOf,referenceConstant};
 });

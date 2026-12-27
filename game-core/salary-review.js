@@ -63,7 +63,7 @@
     const no=reason=>({ok:false,reason});
     const roll=()=>Math.floor(random()*100)+1;
     const shift=(m,delta)=>{ if(delta) m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta; return delta; };
-    const salaryOf=m=>Number(m?.contract?.dailySalary)||0;
+    const salaryOf=m=>Tavern.contractSalary(m);
     const affinityOf=(state,m)=>Number(camp.affinityOf?.(state,m))||0;
 
     // Le niveau d'étoiles (1 à 15) d'une réputation. Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).

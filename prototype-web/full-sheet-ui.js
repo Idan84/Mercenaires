@@ -115,7 +115,7 @@ function ficheFaits(c){
       phrase:variantPhrase([stars.phrase,...(stars.variants||[])],phraseSeed(c,"reputation",stars.level))},
     capitaine:captain,
     affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:apMoyen?{coeurs:apMoyen.filled,vides:10-apMoyen.filled,phrase:""}:null,
-    salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
+    salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(MercenairesTavern.dailySalaryOf(c)),
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
     etat:ficheEtat(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
     ...ficheBio(c),
@@ -406,10 +406,10 @@ function ficheContrat(c){
   const n=x=>Math.round(Number(x)||0).toLocaleString("fr-FR");
   const signe=x=>(x>0?"+":x<0?"−":"")+Math.abs(Math.round(x)).toLocaleString("fr-FR");
   const captain=c.id===co.captainId;
-  const salaire=captain?0:Math.round(Number(c.contract?.dailySalary??c.salary)||0);
+  const salaire=captain?0:Math.round(MercenairesTavern.dailySalaryOf(c));
   const prime=captain?0:Math.round(Number(c.contract?.missionBonus)||0);
   const etoiles=starRules().personal(c.reputation).stars;
-  const salaries=co.roster.filter(m=>m.id!==co.captainId).map(m=>Number(m.contract?.dailySalary??m.salary)||0).filter(v=>v>0);
+  const salaries=co.roster.filter(m=>m.id!==co.captainId).map(m=>MercenairesTavern.dailySalaryOf(m)).filter(v=>v>0);
   const rang=salaire>0?salaries.filter(v=>v>salaire).length+1:null;
   const S=R?.stableRules,entretien=S?S.mountsOf(st).filter(item=>S.ownerOf(st,item)===c).reduce((a,item)=>a+(Number(S.upkeepOf(item))||0),0):0;
   const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return x.short; }catch{ return `Jour ${d}`; } };

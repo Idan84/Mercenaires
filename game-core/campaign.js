@@ -53,13 +53,15 @@
   // Le marchand du village (Idan, 2026-12-23) : son étal, le cours du bois et de la pierre (facultatif hors du jeu).
   const villageMarket=typeof module!=="undefined"&&module.exports?require("./village-market.js"):root.MercenairesVillageMarket;
   const stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
+  // Le salaire du contrat (tavern.js, contractSalary).
+  const tavernModule=typeof module!=="undefined"&&module.exports?require("./tavern.js"):root.MercenairesTavern;
   // Le gabarit (body-size.js).
   const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
   const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars,words,bodySize);
+  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars,words,bodySize,tavernModule);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words,BodySize){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words,BodySize,TavernModule){
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -530,7 +532,7 @@
     // Le matin de son départ en mission, il ne travaille plus (lumber.js, morning) : son salaire normal.
     const choreToday=(state,m)=>expeditionOf(state,m.id)?null
       :[lumberjacks,miners,palaceWorkers].find(chores=>chores?.working(state).some(e=>e.id===m.id))?.course||null;
-    const salaryToday=(state,m)=>(Number(m.contract?.dailySalary)||0)*(social?social.payFactor(state,m,choreToday(state,m)):1);
+    const salaryToday=(state,m)=>TavernModule.contractSalary(m)*(social?social.payFactor(state,m,choreToday(state,m)):1);
     function payroll(state){
       return Math.round(salaried(state).reduce((sum,m)=>sum+salaryToday(state,m),0));
     }
@@ -539,7 +541,7 @@
     // arrondie à la pièce ; null sans mercenaire.
     function averageSalary(state){
       const list=rosterOf(state).filter(m=>m.id!==state.company.captainId);
-      return list.length?Math.round(list.reduce((sum,m)=>sum+(Number(m.contract?.dailySalary)||0),0)/list.length):null;
+      return list.length?Math.round(list.reduce((sum,m)=>sum+TavernModule.contractSalary(m),0)/list.length):null;
     }
 
     // Les dettes (Idan, 2026-11-10 ; règles : debts.js) : la caisse ne descend jamais sous 0 ; quand elle ne suffit pas,
@@ -578,7 +580,7 @@
     // vaut pour tous). Chaque jour de blessure, l'affinité d'un blessé sous contrat bouge selon le taux des blessés :
     // (taux − 50) ÷ 25.
     function paySalaries(state,{upkeep=false}={}){
-      const paid=salaried(state).filter(m=>Number(m.contract?.dailySalary)>0);
+      const paid=salaried(state).filter(m=>TavernModule.contractSalary(m)>0);
       const salaries=salaryLines(state),mounts=upkeep?upkeepLines(state):[];
       const bill=settleBill(state,[...salaries,...mounts]);
       const sum=(list,key)=>list.reduce((s,l)=>s+(Number(l[key])||0),0);

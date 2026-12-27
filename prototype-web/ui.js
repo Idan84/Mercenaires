@@ -81,7 +81,7 @@ function characterRow(c,hero=false,extra=""){
   const status=rosterStatus(c);
   // Le capitaine n'a pas de salaire (pas de contrat ; Idan, 2026-12-20 : « Le capitaine a un salaire indiqué… même si cette
   // page n'est pas encore faite ») : sa carte ne montre pas la ligne du salaire.
-  const salary=Number(c.contract?.dailySalary??c.salary)||0;
+  const salary=MercenairesTavern.dailySalaryOf(c);
   const fullName=[c.firstName,c.familyName].filter(Boolean).join(" ")||c.name||"Mercenaire";
   return `<button type="button" class="roster-card ${captain?"roster-captain":""}${lieutenant?" roster-lieutenant":""}" data-character-id="${esc(c.id)}" aria-label="Voir la fiche de ${esc(fullName)}">
     <span class="roster-card-visual">
@@ -188,7 +188,7 @@ let rosterSortKey="reputation";
 let rosterSortDescending=true;
 
 function rosterSortValue(c,key) {
-  if(key==="salary") return Number(c.contract?.dailySalary??c.salary)||0;
+  if(key==="salary") return MercenairesTavern.dailySalaryOf(c);
   if(key==="affinity") return captainAffinity(c)?.total??null;
   return Number(c.reputation)||0;
 }
@@ -978,7 +978,7 @@ function renderProfileTab(c){
   const stars=starRules().personal(c.reputation);
   const alignments=typeof alignmentNames==="function"?alignmentNames():[];
   const affinity=renderCaptainAffinity(c);
-  const salary=c.contract?.dailySalary??c.salary??0;
+  const salary=MercenairesTavern.dailySalaryOf(c);
   const bonus=c.contract?.missionBonus??tavernRules().missionBonusDemand(c);
   return `<section class="sheet-profile">
     <aside class="sheet-portrait">

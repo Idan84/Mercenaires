@@ -54,7 +54,7 @@
 
     const rosterOf=state=>state?.company?.roster||[];
     const stat=(m,name)=>Number(m?.stats?.[name])||0;
-    const salaryOf=m=>Math.round(Number(m?.contract?.dailySalary??m?.salary)||0);
+    const salaryOf=m=>Math.round(Tavern.dailySalaryOf(m));
     const bonusOf=m=>Math.round(Number(m?.contract?.missionBonus)||0);
     function no(reason){ return {ok:false,reason}; }
 

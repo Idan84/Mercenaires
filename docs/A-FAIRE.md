@@ -4,7 +4,48 @@ Tenu par JC (Claude Code), mis à jour à chaque étape (Idan, 2026-12-27 : « F
 tout ce qui doit etre fait pour ne pas oublier »). Ce n'est pas une source de règles : les décisions de jeu vivent dans
 `docs/design/`. Une case cochée part de la liste à l'étape suivante.
 
-Dernière mise à jour : 2026-12-27 (soir : gabarit des parchemins, réponses d'Idan).
+Dernière mise à jour : 2026-12-27 (nuit : la feuille de route partagée d'Idan).
+
+## Feuille de route partagée
+
+Idan, 2026-12-27 : « Tiens pour la task list à faire, on va se le partager ! ». Le nom entre parenthèses dit qui s'en
+charge ; sans nom, c'est encore à répartir.
+
+### Idan
+
+- [ ] Finir les cultures (11 sur 32).
+- [ ] Revoir la génération des personnages (l'artefact est en place).
+- [ ] Avancer sur les gemmes.
+
+### À plusieurs
+
+- [ ] Refonte de la carte de survol de l'équipement : contenu et design (JC et Idan).
+- [ ] Avancer sur les graphismes des pages (Chatty et Idan).
+
+### Combat
+
+- [ ] Faire l'interface (voir aussi le cadre du combat, dans les chantiers en attente).
+
+### Missions
+
+- [ ] Faire quelques missions en pur génératif.
+- [ ] Commencer à penser les campagnes.
+
+### Bestiaire
+
+- [ ] Étoffer le bestiaire.
+- [ ] Ajouter les autres montures (Idan : « beaucoup... »).
+
+### Avatars
+
+- [ ] Continuer à avancer tranquillement dessus.
+
+### Idées (pas encore des règles)
+
+- [ ] Faire une revue des vieilles idées.
+- [ ] Une salle de torture dans le cachot.
+- [ ] Un village au camp : des taxes (assurance incendie) ; le recrutement de désignés volontaires parmi les
+  villageois ; y placer les bûcherons et les mineurs, et des artisans pour les gemmes et la fabrication d'objets.
 
 ## Factorisation (audit du 2026-12-27)
 

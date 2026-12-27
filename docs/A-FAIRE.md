@@ -29,7 +29,8 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [x] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4) : la fiche
   complète passe par `CultureCuirs.cartouche`, avec les réglages du kit.
 - [ ] Bible : la section `cuirs` (Elfes noirs, Elfes sylvains) n'est plus lue ; à retirer avec le CSS commun.
-- [ ] Recette des cuirs encore recopiée hors de `culture-cuirs.js`.
+- [x] Recette des cuirs : plus de copie dans `styles.css` (`.hc-leather` lit les seules variables du module).
+- [ ] Bible : la recette des cuirs recopiée dans `css_commun` ; avec le CSS commun.
 - [ ] Bible : le préambule recopié dans chaque rendu passe dans `css_commun` ; `.bouton--off` lit le grisé commun.
 - [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).
 - [ ] Bible : le bouton Discuter garde un `title=` natif.

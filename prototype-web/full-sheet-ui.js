@@ -897,6 +897,14 @@ function ficheCuir(culture,h){
     :"background:#1d2a22";
 }
 
+// Les cuirs teints de la culture (Idan, 2026-12-27 : « On passe tout en mode couleur ») : la recette commune
+// (culture-cuirs.js) en variables CSS sur chaque bloc, avec le réglage de la culture fait dans la Design Lab.
+function ficheCuirVars(vue){
+  if(typeof CultureCuirs==="undefined") return "";
+  const reglage=CultureCuirs.deCulture(game.referenceData?.cultureColors?.rows,vue.culture);
+  return CultureCuirs.style(reglage,vue.couleur_culture);
+}
+
 // La silhouette du cadre exporté (Idan : « en cas de coin rond, on affiche rien en dessous ») : le vide relié au bord de
 // l'image (les ombres douces comptent comme du vide) est hors de la fiche, tout le reste dedans. Calculée une fois par image,
 // au quart de sa taille ; un masque CSS cache ce qui dépasse. null tant qu'elle n'est pas prête (ou si l'image ne se lit pas).
@@ -1574,7 +1582,7 @@ function fichePeindreBloc(host,b,vue){
   try{ html=ficheNettoie(Mustache.render(String(r.html),v)); }catch(error){ console.warn("Fiche complète, bloc "+b.id+" :",error); return; }
   const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
   const root=host.attachShadow({mode:"open"});
-  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}\n${FICHE_TIP_CSS}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"}">${html}</div>`;
+  root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}\n${FICHE_TIP_CSS}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"};${esc(ficheCuirVars(vue))}">${html}</div>`;
   return root;
 }
 

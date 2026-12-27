@@ -191,14 +191,16 @@ function cultureHudSetting(value) {
   return colors.every(hex => typeof hex === "string" && CULTURE_HEX.test(hex))
     ? { style: "perso", texte: colors[0].toLowerCase(), fond: colors[1].toLowerCase(), chiffres: colors[2].toLowerCase() } : null;
 }
+// Et le réglage de son cuir (row.cuir : taille, voile ; culture-cuirs.js, la recette de tous les cuirs de la culture).
 function mergeCultureColors(table, live) {
   const object = value => value && typeof value === "object" && !Array.isArray(value) ? value : null;
-  const couleurs = object(live?.couleurs), huds = object(live?.hud);
-  if (!table || !Array.isArray(table.rows) || (!couleurs && !huds)) return table;
+  const couleurs = object(live?.couleurs), huds = object(live?.hud), cuirs = object(live?.cuirs);
+  if (!table || !Array.isArray(table.rows) || (!couleurs && !huds && !cuirs)) return table;
+  const propre = typeof CultureCuirs !== "undefined" ? CultureCuirs.propre : () => null;
   const rows = table.rows.map(row => {
-    const hex = couleurs?.[row.cle], hud = cultureHudSetting(huds?.[row.cle]);
+    const hex = couleurs?.[row.cle], hud = cultureHudSetting(huds?.[row.cle]), cuir = propre(cuirs?.[row.cle]);
     const next = typeof hex === "string" && CULTURE_HEX.test(hex) ? { ...row, couleur: hex.toLowerCase(), couleur_depot: row.couleur } : row;
-    return hud ? { ...next, hud } : next;
+    return { ...next, ...(hud ? { hud } : {}), ...(cuir ? { cuir } : {}) };
   });
   return { ...table, rows, reglage: { version: live.version, date: live.date } };
 }

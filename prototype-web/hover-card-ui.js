@@ -159,8 +159,10 @@ function hoverCultureFrame(culture){
   // cadre entier de la fiche au survol et du pop-up, à la place du cadre du kit (hoverAtelierFrame).
   const media=kind=>typeof cultureMediaUrl==="function"?cultureMediaUrl(culture,kind):null;
   const cadre={survol:media("ficheSurvol"),popup:media("fichePopup")};
+  // Ses cuirs (armes, solde : .hc-leather) : la recette commune (culture-cuirs.js) et le réglage de la Design Lab.
+  const cuir=typeof CultureCuirs!=="undefined"?[CultureCuirs.style(CultureCuirs.deCulture(ref.cultureColors?.rows,culture),color)]:[];
   return {key,ornament,color,kit,cadre,
-    vars:[...texture,`--hc-orn:url("${titre}")`,...(color?[`--hc-culture:${color}`]:[])].join(";")};
+    vars:[...texture,`--hc-orn:url("${titre}")`,...(color?[`--hc-culture:${color}`]:[]),...cuir].join(";")};
 }
 
 // ---- Les kits graphiques par culture (Chatty, Idan) : le cadre de la fiche ----

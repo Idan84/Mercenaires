@@ -2338,6 +2338,13 @@ function setMissionMode(mode,{twoHands=false,caster=null}={}){
   game.mission.spellTarget=null;
   renderMission();
 }
+// Un bouton de mode : un second clic sur le mode choisi l'annule (Idan, 2026-12-27 : « j'ai cliqué sur attaque à distance
+// et je ne peux pas dé-cliquer »). Les sorts ont le même geste (leur lanceur compte aussi).
+function toggleMissionMode(mode,opts={}){
+  const m=game.mission;
+  const same=m?.mode===mode&&Boolean(m.twoHands)===Boolean(opts.twoHands&&mode==="melee");
+  setMissionMode(same?null:mode,opts);
+}
 
 function checkMissionEnd(){
   if(!game.mission||game.mission.over) return false;
@@ -6188,14 +6195,18 @@ function renderMission(){
     fitMissionView();
   }
   else if(missionView.fitted&&!missionView.anim) fitMissionView();
-  // L'ennemi a déjà joué quand la carte se redessine : la caméra part de la case où il a commencé son tour.
-  const turnUnit=m.phase==="deploy"||m.over?null:u||m.pacedUnit;
-  if(turnUnit&&turnUnit.id!==missionView.activeId){
-    missionView.activeId=turnUnit.id;
+  // L'ennemi a déjà joué quand la carte se redessine : la caméra part de la case où il a commencé son tour. Au chargement
+  // de la carte, en placement, elle se pose sur celui de nos hommes qui jouera le premier (Idan, 2026-12-27 : « Au
+  // chargement de la carte ») ; l'assaut lancé, elle repart sur celui qui joue.
+  const deploying=m.phase==="deploy";
+  const turnUnit=m.over?null:deploying?m.playerOrder?.find(p=>p.alive&&!p.offMap):u||m.pacedUnit;
+  const turnKey=turnUnit?(deploying?"placement:":"")+turnUnit.id:null;
+  if(turnUnit&&turnKey!==missionView.activeId){
+    missionView.activeId=turnKey;
     const start=m.pacedStart?.id===turnUnit.id?m.pacedStart:null;
     const from=start?(start.unseen?turnUnit:start):missionView.pos?.[turnUnit.id]||turnUnit;
     startMissionCamera(turnUnit,from);
-    showMissionTurnCard(turnUnit);
+    if(!deploying) showMissionTurnCard(turnUnit);
   }
   if(m.over) hideMissionTurnCard();
   applyMissionView();
@@ -6667,15 +6678,15 @@ function initializeMissionUi(){
   });
   $("start-mission-btn").addEventListener("click",startMissionFromSelection);
 
-  $("mission-move-btn").addEventListener("click",()=>setMissionMode("move"));
-  $("mission-attack-btn").addEventListener("click",()=>setMissionMode("melee"));
-  $("mission-two-hands-btn").addEventListener("click",()=>setMissionMode("melee",{twoHands:true}));
+  $("mission-move-btn").addEventListener("click",()=>toggleMissionMode("move"));
+  $("mission-attack-btn").addEventListener("click",()=>toggleMissionMode("melee"));
+  $("mission-two-hands-btn").addEventListener("click",()=>toggleMissionMode("melee",{twoHands:true}));
   $("mission-aim-mount-btn")?.addEventListener("click",toggleMissionAimMount);
-  $("mission-mount-attack-btn")?.addEventListener("click",()=>setMissionMode(game.mission?.mode==="mountMelee"?null:"mountMelee"));
-  $("mission-dismount-btn")?.addEventListener("click",()=>setMissionMode(game.mission?.mode==="dismount"?null:"dismount"));
+  $("mission-mount-attack-btn")?.addEventListener("click",()=>toggleMissionMode("mountMelee"));
+  $("mission-dismount-btn")?.addEventListener("click",()=>toggleMissionMode("dismount"));
   $("mission-remount-btn")?.addEventListener("click",()=>{ const u=missionActiveUnit(); if(u&&game.mission.phase==="player"&&remountMission(u)){ game.mission.mode=null; renderMission(); } });
-  $("mission-charge-btn").addEventListener("click",()=>setMissionMode("charge"));
-  $("mission-ranged-btn").addEventListener("click",()=>setMissionMode("ranged"));
+  $("mission-charge-btn").addEventListener("click",()=>toggleMissionMode("charge"));
+  $("mission-ranged-btn").addEventListener("click",()=>toggleMissionMode("ranged"));
   $("mission-sentinel-btn").addEventListener("click",standMissionSentinel);
   $("mission-switch-btn").addEventListener("click",switchMissionWeapon);
   $("mission-reload-btn").addEventListener("click",reloadMissionWeapon);
@@ -6693,7 +6704,7 @@ function initializeMissionUi(){
       return;
     }
     const venom=event.target.closest("[data-venom]");
-    if(venom){ if(!venom.disabled) setMissionMode(game.mission?.mode==="venom"?null:"venom"); return; }
+    if(venom){ if(!venom.disabled) toggleMissionMode("venom"); return; }
     const button=event.target.closest("[data-spell]");
     if(!button||button.disabled) return;
     const mode="spell:"+button.dataset.spell,caster=button.dataset.spellCaster||null;

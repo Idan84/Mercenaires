@@ -307,7 +307,11 @@ while(timers.length) timers.shift().fn();
   assert.equal(frames.length,0);
   assert.deepEqual({scale:still.missionView.scale,x:still.missionView.x,y:still.missionView.y},end);
   // Elle part sur le nôtre qui commence son tour, et sur l'ennemi qu'on voit jouer, depuis sa case de départ (s'il était visible).
-  assert.match(source,/const turnUnit=m\.phase==="deploy"\|\|m\.over\?null:u\|\|m\.pacedUnit;/);
+  assert.match(source,/const turnUnit=m\.over\?null:deploying\?m\.playerOrder\?\.find\(p=>p\.alive&&!p\.offMap\):u\|\|m\.pacedUnit;/);
+  // Au chargement de la carte, en placement, elle se pose sur le premier de nos hommes à jouer ; l'assaut lancé, elle
+  // repart sur celui qui joue, même s'il est le même (Idan, 2026-12-27 : « Au chargement de la carte »).
+  assert.match(source,/const turnKey=turnUnit\?\(deploying\?"placement:":""\)\+turnUnit\.id:null;/);
+  assert.match(source,/if\(!deploying\) showMissionTurnCard\(turnUnit\);/);
   assert.match(source,/m\.pacedStart=\{id:unit\.id,q:unit\.q,r:unit\.r,unseen\};/);
   $("mission-map").parentElement={clientWidth:900};
 }

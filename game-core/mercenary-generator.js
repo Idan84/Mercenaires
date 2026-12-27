@@ -4,10 +4,12 @@
   const node = typeof module !== "undefined" && module.exports;
   // Les emplacements de gemme, tirés à la création d'un objet (gems.js ; Idan, 2026-12-24).
   const gems = node ? require("./gems.js") : root.MercenairesGems;
-  const api = factory(gems);
+  // Les styles de combat (martial.js).
+  const martial = node ? require("./martial.js") : root.MercenairesMartial;
+  const api = factory(gems, martial);
   if (node) module.exports = api;
   root.MercenairesCore = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function(Gems) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function(Gems, Martial) {
   const CORE_STAT_FAMILY = "Caractéristique";
   const RESISTANCE_FAMILY = "Résistance";
 
@@ -444,7 +446,7 @@
     // Armes précises, catégories d'armes, styles et écoles à unpracticedMax ou moins → unpracticedValue (Idan, 2026-11-06),
     // 0 compris (« On remonte les 0 à 1 ») : un malus de peuple, de culture ou de domaine ne descend plus sous 1. Sauf les
     // catégories d'armes → unpracticedCategoryValue (0, Idan, 2026-11-23) ; Boucliers est un style et reste à 1.
-    const martialStyles = ["Combat à une main", "Combat à deux mains", "Combat à deux armes", "Boucliers"];
+    const martialStyles = Martial.STYLES;
     const weaponCategoryNames = new Set(weaponRows.map(w => skillByName.get(w.nom)?.parent).filter(c => c && !martialStyles.includes(c)));
     const unpracticedMartial = new Set([
       ...weaponRows.map(w => w.nom),
@@ -749,7 +751,7 @@
       }
 
       const isRangedWeapon = weapon => /Armes de tir|Armes à feu/.test(String(weapon.domaine || ""));
-      const isShield = weapon => /Boucliers/.test(String(weapon.domaine || ""));
+      const isShield = Martial.isShield;
       const oneHandMeleeValues = weaponRows
         .filter(w => !isRangedWeapon(w) && !isShield(w) && ["1 main", "Au choix"].includes(w.prise))
         .map(w => skills.martial[w.nom])
@@ -989,7 +991,7 @@
 
     function computeWeaponPreferences(skills) {
       const ranged = weapon => /Armes de tir|Armes à feu/.test(String(weapon.domaine || ""));
-      const shield = weapon => /Boucliers/.test(String(weapon.domaine || ""));
+      const shield = Martial.isShield;
       const melee = weapon => !ranged(weapon) && !shield(weapon);
 
       return {
@@ -1004,7 +1006,7 @@
     }
 
     function isShieldWeapon(weapon) {
-      return /Boucliers/.test(String(weapon?.domaine || ""));
+      return Martial.isShield(weapon);
     }
 
     function isMeleeWeapon(weapon) {

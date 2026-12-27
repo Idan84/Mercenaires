@@ -142,9 +142,9 @@ assert.ok(opposites.get(cycle.at(-1)).includes(cycle[0]));
   const ui=fs.readFileSync(path.join(__dirname,"..","prototype-web","ui.js"),"utf8");
   const from=ui.indexOf("function skillValue(m,group,name){"),to=ui.indexOf("function skillColumn(c,title,names){");
   const game={referenceData:{skills:read("skills.json"),characterSheetCopy:copy}};
-  const api=new Function("game","fmt","esc","comparePopover","equipmentEffectRules","sheetEquippedValue","equipmentDetail",
+  const api=new Function("game","fmt","esc","comparePopover","equipmentEffectRules","sheetEquippedValue","equipmentDetail","MercenairesMartial",
     ui.slice(from,to)+"\nreturn {shownSkillValue,skillLine,skillOverlay,skillRows};")(
-    game,n=>String(Math.round(n)),x=>String(x??""),()=>"",()=>({effects:()=>({})}),()=>0,()=>"");
+    game,n=>String(Math.round(n)),x=>String(x??""),()=>"",()=>({effects:()=>({})}),()=>0,()=>"",require("../game-core/martial.js"));
   const m={skills:{martial:{"Haches":40,"Hache de guerre":38,"Hachette":10,"Hache double":1,"Boucliers":30,"Écu":20,"Combat à une main":25},animal:{"Compagnon animal":12,"Équidés":9}}};
   assert.equal(api.shownSkillValue(m,"martial","Hache de guerre"),78,"38 + 40");
   assert.equal(api.shownSkillValue(m,"martial","Hachette"),50);

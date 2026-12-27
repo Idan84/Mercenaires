@@ -7,10 +7,12 @@
   const odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
   // Le gabarit (body-size.js).
   const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
-  const api=factory(grid,odds,bodySize);
+  // Les armes et leur catégorie (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(grid,odds,bodySize,martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize){
+})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize,Martial){
   // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
   // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
@@ -318,7 +320,7 @@
       const off=itemBySlot(unit,"weapon_set_"+unit.activeSet+"_off");
       if(!off) return null;
       const main=itemBySlot(unit,"weapon_set_"+unit.activeSet+"_main");
-      if(weaponTemplate(main)?.prise==="2 mains"||weaponTemplate(off)?.prise==="2 mains") return null;
+      if(Martial.isTwoHanded(weaponTemplate(main))||Martial.isTwoHanded(weaponTemplate(off))) return null;
       return off;
     }
     function armorItem(unit){ return itemBySlot(unit,"armor"); }
@@ -425,8 +427,10 @@
       };
     }
 
+    // La catégorie d'une arme (martial.js) ; une arme naturelle ou de créature : celle de son objet.
+    const arms=Martial.createMartial(reference);
     function weaponCategory(character,weapon){
-      return skillByName.get(weapon?.nom)?.parent
+      return arms.familyOf(weapon?.nom)
         || character.items?.find(x=>x.name===weapon?.nom)?.category
         || null;
     }
@@ -441,7 +445,7 @@
     }
 
     function isShield(weapon){
-      return /Boucliers/.test(String(weapon?.domaine||""));
+      return Martial.isShield(weapon);
     }
 
     // Combat à deux armes CAC V1 : une arme (pas un bouclier) dans chaque main du set actif.
@@ -495,7 +499,7 @@
     }
 
     function isMeleeWeapon(weapon){
-      return Boolean(weapon)&&!isRangedWeapon(weapon)&&!/Boucliers/.test(String(weapon.domaine||""));
+      return Boolean(weapon)&&!isRangedWeapon(weapon)&&!isShield(weapon);
     }
 
     // Prise d'arme (Idan, 2026-11-02) : une arme « Au choix » tenue seule l'est à une main par défaut, la main libre ;
@@ -503,7 +507,7 @@
     // prochaine activation du combattant).
     function usesTwoHands(unit,weapon){
       if(!weapon) return false;
-      if(weapon.prise==="2 mains") return true;
+      if(Martial.isTwoHanded(weapon)) return true;
       return weapon.prise==="Au choix"&&!activeOffhandItem(unit)&&unit.twoHandGrip===true;
     }
     // Une arme « Au choix » tenue seule, l'autre main vide : on peut l'empoigner à deux mains.
@@ -520,7 +524,7 @@
     // une arme « Au choix » tant qu'elle n'est pas empoignée à deux mains) : Esquive + 0,2 × Combat à une main.
     function fightsOneHanded(unit){
       const weapon=weaponTemplate(itemBySlot(unit,"weapon_set_"+unit.activeSet+"_main"));
-      if(!weapon||/Boucliers/.test(String(weapon.domaine||""))||offhandSlotItem(unit)) return false;
+      if(!weapon||isShield(weapon)||offhandSlotItem(unit)) return false;
       return weapon.prise==="1 main"||(weapon.prise==="Au choix"&&unit.twoHandGrip!==true);
     }
     function oneHandDodge(unit){
@@ -929,6 +933,12 @@
       return Math.min(100,clamp(logistic(delta),10,90)*(Number(context.factor)||1));
     }
 
+    // Puissance de charge (doc 04) : la course × le bonus de charge de l'arme (bonus_charge_base, 1 par défaut) × le
+    // multiplicateur de sa qualité. Lue par le combat, les titres et les tags (chacun avec sa course).
+    function chargePowerOf(item,distance,weapon=weaponTemplate(item)){
+      return Number(distance)*(Number(weapon?.bonus_charge_base)||1)*(Number(quality(item)?.multiplicateur_qualite)||1);
+    }
+
     // Charge à cheval (Idan, 2026-11-07) : la moitié de la Force du cheval s'ajoute à celle du cavalier.
     function mountChargeForce(attacker,chargePower=0){
       const m=Number(chargePower)>0?mountOf(attacker):null;
@@ -1137,8 +1147,7 @@
           attacker.prone=true;
           return {ok:true,mode,weapon:weapon.nom,charge:true,chargeFall:true,fallRoll,pFall,hit:false,wound:false,damage:0};
         }
-        const bonus=Number(weapon.bonus_charge_base)||1;
-        chargePower=Number(options.chargeDistance)*bonus*(Number(quality(item).multiplicateur_qualite)||1);
+        chargePower=chargePowerOf(item,options.chargeDistance,weapon);
       }
 
       // Tir de sentinelle (Idan, 2026-11-06) : + SENTINEL.precision au Toucher.
@@ -1601,6 +1610,7 @@
       pairOf,
       bodySize,
       canRide,
+      chargePower:chargePowerOf,
       riderShare,
       stealthOf,
       mentalStat,

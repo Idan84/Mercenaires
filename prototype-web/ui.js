@@ -658,7 +658,7 @@ function gearKind(slot,item){
   if(item?.itemType==="potion") return "flask";
   if(item?.itemType==="manual") return "book";
   if(item?.itemType==="mount") return "mount";
-  if(item?.itemType==="weapon") return /Boucliers/.test(String(item.category||""))?"shield":item.combatFamily==="ranged"?"ranged":"melee";
+  if(item?.itemType==="weapon") return MercenairesMartial.isShield(item)?"shield":item.combatFamily==="ranged"?"ranged":"melee";
   if(item?.itemType==="armor") return "armor";
   if(/^ring_/.test(slot.id)) return "ring";
   if(/^belt_item_/.test(slot.id)) return "pouch";
@@ -1209,13 +1209,15 @@ function skillChildren(parent){
 // catégorie (doc 04 : toucher, blesser, vitesse) ; une catégorie d'armes ne montre plus sa propre valeur mais celle de sa
 // meilleure arme. Les styles (Boucliers compris) gardent la leur ; un bouclier montre bouclier + Boucliers. Les règles ne
 // changent pas.
-function martialWeaponFamily(name){
-  const row=(game.referenceData?.skills?.rows||[]).find(r=>r.nom===name);
-  return row?.parent&&String(row.domaine||"").includes("Martial")?row.parent:null;
+// Les armes, leur catégorie et les styles : game-core/martial.js.
+let martialArmsCache=null;
+function martialArms(){
+  if(!martialArmsCache&&game.referenceData) martialArmsCache=MercenairesMartial.createMartial(game.referenceData);
+  return martialArmsCache;
 }
+function martialWeaponFamily(name){ return martialArms()?.familyOf(name)||null; }
 function isWeaponFamily(name){
-  const styles=game.referenceData?.characterSheetCopy?.skills_layout?.styles_de_combat||[];
-  return !styles.includes(name)&&skillChildren(name).some(child=>martialWeaponFamily(child)===name);
+  return !MercenairesMartial.isStyle(name)&&skillChildren(name).some(child=>martialWeaponFamily(child)===name);
 }
 function shownSkillValue(m,group,name){
   if(group!=="martial") return skillValue(m,group,name);

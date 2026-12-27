@@ -26,10 +26,12 @@
 // savoir qui monte : l'enseignement (doc 08) ; le reste : la cause de la source. Ce qu'aucune source n'a noté n'a pas de
 // cause.
 (function(root,factory){
-  const api=factory();
+  // Les armes, leurs catégories et les styles de combat (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProgressHistory=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
   // Les périodes proposées à l'affichage, en jours (formula-constants.json, progress_history.period.*).
   const DEFAULT_PERIODS={week:7,month:30,quarter:91,year:365};
   const WEEK=7;
@@ -114,11 +116,10 @@
     // Jour par jour sur la plus longue période exacte (30 jours) ; par semaine jusqu'à la plus longue (un an).
     const DAILY_DAYS=Math.max(PERIODS.week,PERIODS.month)+1;
     const KEPT_DAYS=Math.max(...Object.values(PERIODS))+WEEK;
-    // Les armes et leur catégorie (skills.json) ; les styles de combat (character-sheet-copy.json) gardent leur valeur.
-    const skillRows=reference?.skills?.rows||[];
-    const styles=new Set(reference?.characterSheetCopy?.skills_layout?.styles_de_combat||[]);
-    const parentOf=new Map(skillRows.filter(r=>r.parent&&String(r.domaine||"").includes("Martial")).map(r=>[r.nom,r.parent]));
-    const martial=parentOf.size?{parentOf,families:new Set([...parentOf.values()].filter(f=>!styles.has(f)))}:null;
+    // Les armes et leur catégorie ; les styles de combat gardent leur valeur (martial.js).
+    const arms=Martial.createMartial(reference);
+    const parentOf=new Map(arms.weapons().map(name=>[name,arms.familyOf(name)]));
+    const martial=parentOf.size?{parentOf,families:new Set([...parentOf.values()].filter(f=>!arms.isStyle(f)))}:null;
     const shownValues=mercenary=>valuesOf(mercenary,martial);
     // L'XP de chaque valeur suivie (Idan, 2026-12-10 : « Oui pour la courbe en XP »), sous les mêmes clés : l'XP gardée
     // (mercenary.xp) si elle répond encore à la valeur, sinon celle d'où la valeur part (progression.js) ; une arme : son

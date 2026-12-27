@@ -113,5 +113,6 @@ const ui2 = fs.readFileSync(path.join(ROOT, "prototype-web/ui.js"), "utf8");
 assert.match(ui2, /const squad=members\.filter\(c=>c!==captain\);/);
 assert.match(ui2, /\$\("initial-squad"\)\.innerHTML=\(captain\?characterRow\(captain,true\):""\)\+sortMercenaryRoster\(squad\)/);
 // L'intendant, le médecin et les maîtres partent en mission (Idan, 2026-12-01).
-assert.match(fs.readFileSync(path.join(ROOT, "prototype-web/mission.js"), "utf8"), /const eligible=allCharacters\(\)\.filter\(c=>!away\(c\)&&!blocked\(c\)\);/);
+assert.match(fs.readFileSync(path.join(ROOT, "prototype-web/mission.js"), "utf8"), /const available=game\.campaign\?allCharacters\(\)\.filter\(c=>campaignRules\(\)\.canJoinExpedition\(game\.campaign,c\)\)/);
+assert.match(fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8"),/function canJoinExpedition\(state,m\)\{ return Boolean\(m\)&&isAvailable\(m,state\)&&!missionBlocker\(state,m\); \}/,"ni poste ni activité : seuls la blessure, l'expédition et le Cachot retiennent");
 console.log("Intendant, interface : panneau, nommer, répondre, évaluer, retirer le poste, missions — OK");

@@ -10,10 +10,12 @@
 // dégâts), « portee » ([min, max] en cases), « prise » (la prise de l'arme), « pourcent » (un pourcentage, et son signe),
 // « oui » (un trait de l'arme). Les mots à l'écran : full-sheet-view.js et character-sheet-copy.json (equipement).
 (function(root,factory){
-  const api=factory();
+  // Les armes : bouclier, deux mains (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesEquipmentCompare=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
   // Les groupes, dans l'ordre de la comparaison.
   // La protection de l'armure rejoint les résistances (Idan, 2026-12-24 : « On fusionne »).
   const GROUPES=["degats","maniement","resistances","handicap","caracs"];
@@ -45,8 +47,8 @@
     const carte=item=>item&&cards?cards.card(item):null;
     const slots=c=>c?.equipment?.slots||{};
     const porteDans=(c,slot)=>{ const id=slots(c)[slot];return id==null?null:(c.items||[]).find(x=>String(x.id)===String(id))||null; };
-    const bouclier=item=>/Boucliers/.test(String(carte(item)?.category||item?.category||""));
-    const deuxMains=item=>(carte(item)?.grip||item?.grip)==="2 mains";
+    const bouclier=item=>Martial.isShield({category:carte(item)?.category||item?.category});
+    const deuxMains=item=>Martial.isTwoHanded({grip:carte(item)?.grip||item?.grip});
 
     // Où l'essayer.
     function emplacement(c,item){

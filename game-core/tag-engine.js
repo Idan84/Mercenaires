@@ -12,10 +12,12 @@
 // - son titre, composé à partir de ses tags affichés (composeTitle ; Idan, 2026-11-24).
 // Pur : ni DOM, ni hasard (les biais viendront d'ailleurs, doc 20 §12).
 (function(root,factory){
-  const api=factory();
+  // Les armes et leur catégorie (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesTagEngine=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
   // ---- Le langage des calculs ----
   const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
   // Une constante se lit par un nom simple (« seuil soin » → seuil_soin).
@@ -324,6 +326,7 @@
   // Les mêmes que celles de l'atelier (scripts/atelier-tags/profils.js). deps : reference (les tables du jeu), engine
   // (combat-engine), gear (equipment-effects), magic, stars, profile (mercenary-profile).
   function createTagVariables({reference,engine,gear,magic,stars,profile}={}){
+    const arms=Martial.createMartial(reference);
     const rows=t=>Array.isArray(t?.rows)?t.rows:[];
     const pdata=reference?.mercenaryProfile||{};
     const spellRows=new Map(rows(reference?.spells).map(r=>[r.code,r]));
@@ -438,12 +441,12 @@
         put("arme"+n+".famille","Set "+n+" : contact ou distance","Équipement porté","texte",fam(m));
         put("arme"+n+".prise","Set "+n+" : prise","Équipement porté","texte",m?.grip||"");
         put("arme"+n+".main_gauche","Set "+n+" : main gauche","Équipement porté","texte",o?.name||"");
-        const bouclier=Boolean(o&&(o.category==="Boucliers"||weaponRows.get(o.name)?.categorie==="Boucliers"));
+        const bouclier=Boolean(o&&Martial.isShield(o));
         put("arme"+n+".bouclier","Set "+n+" : bouclier","Équipement porté","oui/non",bouclier);
         // La maîtrise de l'arme portée, arme + catégorie (comme la fiche, Idan, 2026-11-23 ; tags du Tank, 2026-11-24 :
         // « l'arme portée + carac de la catégorie », « le bouclier porté + carac du bouclier »), équipement compris.
         const maitrise=nom=>{ if(!nom) return 0; const x=Number(engine.statWithGear(unit,nom)); return Number.isFinite(x)&&x?x:Number(mart[nom])||0; };
-        put("arme"+n+".maitrise","Set "+n+" : maîtrise de l'arme (arme + catégorie, équipement compris)","Équipement porté","nombre",m?r1(maitrise(m.name)+maitrise(m.category)):0);
+        put("arme"+n+".maitrise","Set "+n+" : maîtrise de l'arme (arme + catégorie, équipement compris)","Équipement porté","nombre",m?r1(maitrise(m.name)+maitrise(arms.familyOf(m.name)||m.category)):0);
         put("arme"+n+".bouclier.maitrise","Set "+n+" : maîtrise du bouclier (bouclier + Boucliers, équipement compris)","Équipement porté","nombre",bouclier?r1(maitrise(o.name)+maitrise("Boucliers")):0);
       }
       // Le tir (Idan, 2026-11-22 : tags du Tireur) : son set de tir le plus efficace (dégâts par tour contre l'étalon en
@@ -481,14 +484,14 @@
         const u={character:c,activeSet:set}, it=engine.activeWeaponItem(u), w=engine.weaponTemplate(it);
         if(!w||it.combatFamily==="ranged") continue;
         const off=engine.weaponTemplate(engine.itemBySlot(u,"weapon_set_"+set+"_off"));
-        const course=2*(Number(engine.movementBase(u))||0)*(Number(w.bonus_charge_base)||1)*(Number(engine.quality(it)?.multiplicateur_qualite)||1);
+        const course=engine.chargePower(it,2*(Number(engine.movementBase(u))||0),w);
         const charge=coupMoyen(u,"melee",NU,course)*(engine.aerialCharger?.(u)?AERIEN:1);
         contact.degats=Math.max(contact.degats,coupMoyen(u,"melee",NU));
         if(charge>contact.degats_charge){ contact.degats_charge=charge; contact.bonus_charge=Number(w.bonus_charge_base)||1; }
         contact.degats_plates=Math.max(contact.degats_plates,coupMoyen(u,"melee",PLATES));
         contact.degats_ecailles=Math.max(contact.degats_ecailles,coupMoyen(u,"melee",ECAILLES));
         contact.precision=Math.max(contact.precision,Number(engine.attackPrecision(u))||0);
-        if(off&&!/Boucliers/.test(String(off.domaine||""))) contact.deux_armes=true;
+        if(off&&!Martial.isShield(off)) contact.deux_armes=true;
         if([w.nom,off?.nom].includes("Fléau d’armes")) contact.fleau=true;
       }
       const CAC="Corps à corps (son meilleur set de contact)";

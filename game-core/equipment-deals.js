@@ -32,10 +32,12 @@
   const oldSteward=typeof module!=="undefined"&&module.exports?require("./old-steward.js"):root.MercenairesOldSteward;
   const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
   const odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
-  const api=factory(history,armorPorts,persuasion,oldSteward,words,odds);
+  // Les armes : bouclier, deux mains (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(history,armorPorts,persuasion,oldSteward,words,odds,martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesEquipmentDeals=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words,Odds){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words,Odds,Martial){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const WEAPON_SLOT=/^weapon_set_(\d+)_(main|off)$/;
@@ -117,15 +119,15 @@
       const match=String(slot).match(WEAPON_SLOT);
       if(!match||item.itemType!=="weapon") return no("Cet objet ne va pas dans cet emplacement.");
       const weapon=weapons.get(item.name)||{};
-      const shield=/Boucliers/.test(String(weapon.domaine||""));
+      const shield=Martial.isShield(weapon);
       const other=itemIn(mercenary,`weapon_set_${match[1]}_${match[2]==="main"?"off":"main"}`);
       if(match[2]==="main"){
         if(shield) return no("Un bouclier se tient en main secondaire.");
-        if(weapon.prise==="2 mains"&&other) return no("Arme à deux mains : la main secondaire doit être libre.");
+        if(Martial.isTwoHanded(weapon)&&other) return no("Arme à deux mains : la main secondaire doit être libre.");
         return {ok:true};
       }
-      if(weapon.prise==="2 mains") return no("Une arme à deux mains se tient en arme principale.");
-      if(weapons.get(other?.name)?.prise==="2 mains") return no("L’arme principale se tient déjà à deux mains.");
+      if(Martial.isTwoHanded(weapon)) return no("Une arme à deux mains se tient en arme principale.");
+      if(Martial.isTwoHanded(weapons.get(other?.name))) return no("L’arme principale se tient déjà à deux mains.");
       return {ok:true};
     }
 
@@ -235,7 +237,7 @@
       slots[slot]=null;
       let freed=null;
       const match=String(slot).match(WEAPON_SLOT);
-      if(match&&match[2]==="main"&&weapons.get(item.name)?.prise==="2 mains"){
+      if(match&&match[2]==="main"&&Martial.isTwoHanded(weapons.get(item.name))){
         const off=`weapon_set_${match[1]}_off`;
         freed=itemIn(mercenary,off);
         if(freed) slots[off]=null;

@@ -18,6 +18,7 @@ const RULES=[
   ["le départ après un refus","tavern.js",/quit_concession_coefficient/],
   ["le gabarit (places du dortoir)","body-size.js",/p\.places_dortoir/],
   ["le recul des écoles opposées","progression.js",/opposite_regression_ratio/],
+  ["la puissance de charge","combat-engine.js",/\(Number\(\w+\??\.bonus_charge_base\)\|\|1\)\s*\*/],
   ["la pause des apprentissages","agenda.js",/function pauseOf/,/awayOf\??\.?\(state,\s*m\??\.id\)\s*\|\|\s*m\??\.recovery/]
 ];
 for(const [rule,home,pattern,copy=pattern] of RULES){
@@ -25,6 +26,21 @@ for(const [rule,home,pattern,copy=pattern] of RULES){
   for(const [file,source] of Object.entries(sources)){
     if(file!==home) assert.ok(!copy.test(source),`${file} recopie ${rule} (source : ${home})`);
   }
+}
+
+// Les styles de combat : martial.js ; le style de combat (ses clés) et l'ordre d'affichage de la fiche reprennent les
+// quatre mêmes noms ; personne d'autre ne les recopie.
+const Martial=require("../game-core/martial.js");
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+const layout=JSON.parse(fs.readFileSync(path.join(core,"..","data","reference","character-sheet-copy.json"),"utf8")).skills_layout;
+assert.ok(same(layout.styles_de_combat,[...Martial.STYLES]),"la fiche affiche les styles de martial.js");
+const styleKeys=[...sources["combat-style.js"].matchAll(/\["(\w+)","([^"]+)"\]/g)].map(m=>m[2]).filter(n=>Martial.STYLES.includes(n)||/^Combat |^Boucliers$/.test(n));
+assert.ok(same(styleKeys,[...Martial.STYLES]),"combat-style.js : les quatre styles de martial.js");
+for(const [file,source] of Object.entries(sources)){
+  if(file==="martial.js"||file==="combat-style.js") continue;
+  assert.ok(!/\[[^\]]*"Combat à deux armes"[^\]]*"Boucliers"[^\]]*\]/.test(source)&&!/\[[^\]]*"Boucliers"[^\]]*"Combat à deux armes"[^\]]*\]/.test(source),
+    `${file} recopie la liste des styles (source : martial.js)`);
+  assert.ok(!/\/Boucliers\/\.test/.test(source),`${file} recopie la règle du bouclier (source : martial.js, isShield)`);
 }
 
 console.log("regles-uniques : ok");

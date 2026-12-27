@@ -10,10 +10,12 @@
 (function(root,factory){
   // Le gabarit (body-size.js).
   const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
-  const api=factory(bodySize);
+  // Les armes : bouclier, deux mains (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(bodySize,martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProfile=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(BodySize){
+})(typeof globalThis!=="undefined"?globalThis:this,function(BodySize,Martial){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   // Effets qui passent par une créature (creatures) plutôt que par le code du sort (sorts).
   const SUMMON_EFFECTS=new Set(["invocation","resurrection"]);
@@ -150,8 +152,7 @@
         const held=setWeapon(c,set,false);
         if(!held) return null;
         const travel=Math.round(1.5*engine.movementBase(held.unit));
-        const quality=Number(engine.quality(held.item)?.multiplicateur_qualite)||1;
-        const chargePower=travel*(Number(held.weapon.bonus_charge_base)||1)*quality;
+        const chargePower=engine.chargePower(held.item,travel,held.weapon);
         return strike(held.unit,refs().leger,"melee",1,{chargePower}).damage;
       },
       poison_contact:(c,set,context)=>poisonSet(c,set,false,context),
@@ -370,9 +371,9 @@
       mins.forEach((min,i)=>{ if(stars>=min) index=i; });
       return index;
     }
-    const isShieldRow=weapon=>/Boucliers/.test(String(weapon?.domaine||""));
+    const isShieldRow=Martial.isShield;
     const weaponCategoryName=weapon=>String(weapon?.domaine||"").split(",")[0].trim();
-    const holdsTwoHands=held=>held.main?.prise==="2 mains"||(held.main?.prise==="Au choix"&&!held.off);
+    const holdsTwoHands=held=>Martial.isTwoHanded(held.main)||(held.main?.prise==="Au choix"&&!held.off);
     // L'arme (ou le style) qui porte un rôle de dégâts : le set qui donne la meilleure valeur à sa source. Le style, quand
     // aucune arme ne domine : le set tient deux armes différentes (Ambidextre), ou l'autre set frappe au même niveau avec
     // une autre arme (deux armes à deux mains, une même catégorie, deux boucliers, deux armes à une main ; au tir, Tireur).

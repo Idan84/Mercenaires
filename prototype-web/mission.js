@@ -882,7 +882,6 @@ function recoveryLabel(c){
   if(c.recovery.noBed) return "Fatigué · sans lit";
   return (c.recovery.kind==="wounded"?"Blessé":"Fatigué")+" · "+c.recovery.daysLeft+" j";
 }
-const missionWounded=c=>c?.recovery?.kind==="wounded";
 // Fatigué : encore fatigué au combat (−20 %), ou reposé en route (contrat : départ demain, puis les jours de marche).
 function missionFatigueNote(c,contract=null){
   if(c?.recovery?.kind!=="fatigued") return "";
@@ -909,16 +908,12 @@ function openMissionSelection(contract=null){
   // Garde du corps (Idan, 2026-10-25) : exactement le nombre demandé, du niveau de réputation demandé.
   if(contract&&contract.kind==="bodyguard") return openBodyguardSelection(contract);
   const offer=contract&&typeof contract==="object"&&contract.camp?contract:null;
-  // Un mercenaire déjà en expédition ne repart pas (doc 17).
-  const away=c=>game.campaign&&campaignRules().expeditionOf(game.campaign,c.id);
-  // Occupé au camp (apprentissage, dressage, corvée), il part quand même (Idan, 2026-12-01 : « sans les retirer pour lancer
-  // la mission » ; son cartouche le dit, missionCampActivity) ; seul le Cachot le retient.
-  const blocked=c=>game.campaign&&campaignRules().missionBlocker?campaignRules().missionBlocker(game.campaign,c):null;
-  // L'intendant, le médecin et les maîtres partent aussi (Idan, 2026-12-01 : « le maître peut s'absenter pour aller se
-  // battre mais pas s'entraîner » ; « oui le médecin, en première ligne ! »).
-  const eligible=allCharacters().filter(c=>!away(c)&&!blocked(c));
-  // Un blessé ne peut pas partir (10-mission-time §4 à §6) : il n'est pas dans la galerie ; un fatigué, si.
-  const available=eligible.filter(c=>!missionWounded(c));
+  // Qui peut partir (campaign.js, canJoinExpedition) : ni déjà en expédition (doc 17), ni blessé (doc 10 §4 à §6 ; un
+  // fatigué, si), ni au Cachot ; occupé au camp (apprentissage, dressage, corvée), il part quand même (Idan, 2026-12-01 :
+  // « sans les retirer pour lancer la mission » ; son cartouche le dit, missionCampActivity). L'intendant, le médecin et
+  // les maîtres partent aussi (« le maître peut s'absenter pour aller se battre mais pas s'entraîner » ; « oui le médecin,
+  // en première ligne ! »).
+  const available=game.campaign?allCharacters().filter(c=>campaignRules().canJoinExpedition(game.campaign,c)):allCharacters();
   // Mission Test : les reposés d'abord.
   const preselected=offer?[]:[...available.filter(c=>!c.recovery),...available.filter(c=>c.recovery)].slice(0,3);
   game.missionSelect=offer?{contract:offer,min:1,max:20,detailId:"contract:"+offer.id}:{contract:null,min:3,max:3};

@@ -17,10 +17,12 @@
 // sa catégorie) ; ses deux écoles opposées perdent la moitié du gain de l'école, un quart chacune.
 // Toutes les valeurs sont des constantes d'équilibrage (data/reference/formula-constants.json).
 (function(root,factory){
-  const api=factory();
+  // Les armes, leurs catégories et les styles de combat (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProgression=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
   // Les trois résistances physiques (Idan, 2026-12-24 : elles remplacent la Résistance physique), puis les éléments.
   const PHYSICAL=["Résistance au tranchant","Résistance au perforant","Résistance au contondant"];
   const RESISTANCES=[...PHYSICAL,"Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"];
@@ -321,7 +323,7 @@
     const categoryOf=new Map(skillRows.filter(r=>weaponNames.has(r.nom)&&r.parent).map(r=>[r.nom,r.parent]));
     // Les styles de combat progressent l'un au détriment des autres ; « Boucliers » en fait partie et sort donc des
     // catégories d'armes. Combat à une main les rejoint (Idan, 2026-11-02).
-    const STYLES=["Combat à une main","Combat à deux mains","Combat à deux armes","Boucliers"];
+    const STYLES=Martial.STYLES;
     // Écoles de magie : leurs deux écoles opposées (skills.json, ecoles_opposees).
     const oppositeSchools=new Map(skillRows.filter(r=>r.ecoles_opposees)
       .map(r=>[r.nom,String(r.ecoles_opposees).split(",").map(x=>x.trim()).filter(Boolean)]));

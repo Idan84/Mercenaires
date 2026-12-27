@@ -601,7 +601,7 @@
         count:stableRules.mountsOf(state).length+released.length,released,
         debts:kept.filter(l=>l.creditor&&l.missing>0).map(l=>({id:l.creditor.id,name:l.creditor.name,mount:l.mount.petName||l.mount.name,amount:l.missing}))}:null;
       const delta=social?social.woundedAffinity(state):0;
-      const wounded=paid.filter(m=>m.id!==state.company.captainId&&m.recovery?.kind==="wounded").map(m=>{
+      const wounded=paid.filter(m=>m.id!==state.company.captainId&&isWounded(m)).map(m=>{
         if(delta) m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta;
         return {id:m.id,salary:salaryToday(state,m),affinityDelta:delta||0};
       });
@@ -707,7 +707,7 @@
       for(const m of rosterOf(state)){
         if(!m.noBed) continue;
         if(!over){ delete m.noBed; if(m.recovery?.noBed) delete m.recovery; continue; }
-        if(m.recovery?.kind==="wounded") continue;
+        if(isWounded(m)) continue;
         m.recovery={kind:"fatigued",daysLeft:1,sinceDay:m.recovery?.noBed?m.recovery.sinceDay:state.day,noBed:true};
       }
     }
@@ -1101,7 +1101,7 @@
       if(!m) return {ok:false,reason:"Mercenaire introuvable."};
       if(m===captain) return {ok:false,reason:"Le capitaine ne peut pas se défier lui-même."};
       const away=(x,who)=>{
-        if(x.recovery) return who+(x.recovery.kind==="wounded"?" est blessé.":" est fatigué.");
+        if(x.recovery) return who+(isWounded(x)?" est blessé.":" est fatigué.");
         if(expeditionOf(state,x.id)) return who+" est en mission.";
         if(x.dungeon) return who+" est au cachot.";
         return null;
@@ -1377,9 +1377,15 @@
     // les missions ») : ses jours continuent de s'écouler en route (fatigueOnArrival).
     // state (facultatif) : un mercenaire parti en expédition, ou dont la mission est programmée, n'est pas disponible non
     // plus.
+    // Blessé (doc 10 §4 à §6) : il ne part pas en mission ; un fatigué, si.
+    function isWounded(m){ return m?.recovery?.kind==="wounded"; }
     function isAvailable(mercenary,state=null){
-      return mercenary.recovery?.kind!=="wounded"&&!(state&&expeditionOf(state,mercenary.id));
+      return !isWounded(mercenary)&&!(state&&expeditionOf(state,mercenary.id));
     }
+    // Peut-il partir en mission : disponible (ni blessé ni déjà en expédition) et pas retenu au Cachot ; une corvée ou un
+    // apprentissage n'empêchent rien (Idan, 2026-12-01). La galerie de départ, departExpedition et canGuard lisent
+    // isAvailable et missionBlocker (audit, Idan, 2026-12-27).
+    function canJoinExpedition(state,m){ return Boolean(m)&&isAvailable(m,state)&&!missionBlocker(state,m); }
     // Encore fatigué au début du combat (Idan, 2026-11-10 : « il est fatigué pour 4 jours, mais la mission est à 5 jours de
     // marche, il commencera normal. Sinon, il commencera la mission fatigué avec 80% de ses stats pour tout le combat ») :
     // les jours de fatigue qui lui resteront à l'arrivée (0 : reposé). Départ le lendemain matin, puis offer.distance jours de
@@ -1656,7 +1662,7 @@
       const ids=[...new Set(memberIds)].filter(id=>roster.has(id));
       if(!ids.length) return {ok:false,reason:"Aucun mercenaire choisi."};
       if(ids.some(id=>expeditionOf(state,id))) return {ok:false,reason:"Un de ces mercenaires est déjà en mission."};
-      const wounded=rosterOf(state).find(m=>ids.includes(m.id)&&m.recovery?.kind==="wounded");
+      const wounded=rosterOf(state).find(m=>ids.includes(m.id)&&isWounded(m));
       const she=String(wounded?.sex||"").toLowerCase().startsWith("f");
       if(wounded) return {ok:false,reason:wounded.name+(she?" est blessée : elle":" est blessé : il")+" doit d’abord guérir."};
       const blocked=ids.map(id=>missionBlocker(state,{id})).find(Boolean);
@@ -2090,6 +2096,7 @@
       intendantOf,
       medicOf,medicCareFactor,medicRenown,
       isAvailable,
+      canJoinExpedition,
       fatigueOnArrival,
       applyMissionAftermath,
       applyMountAftermath,

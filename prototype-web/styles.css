@@ -1693,7 +1693,9 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    boutons ; « rajoute 15px ») et son haut est à 69,6 px (68 + 1,6, l'axe de la volute) : ~30 px de cuir entre la volute
    et l'angle du parchemin, le long de la diagonale. */
 .conv-page{position:relative;z-index:0;display:flex;flex:1;min-height:0;margin-top:-.4px}
-.conv-page::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:56px;border-image:url("assets/creation/parchemin.webp") 180 fill / 56px / 10px stretch;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
+/* Le parchemin de la discussion est collé à son cadre doré : il garde sa part du bord commun (56 px pour 80), coins coupés. */
+.conv-page{--parchemin-ombre:none}
+.conv-page::before{border-width:calc(var(--parchemin-bord) * .7);border-image-width:calc(var(--parchemin-bord) * .7);border-image-outset:10px;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
 /* « On ajoute un dégradé pour foncer légèrement les côtés du parchemin » (Idan, 2026-11-25) : dans le filet doré collé au
    parchemin (« il a mis un cadre collé au parchemin. Ça le met en valeur ») ; le parchemin est taillé aux coins coupés
    du filet, son bord déchiré passé sous le filet. */
@@ -1885,7 +1887,7 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 /* Un grand parchemin (celui de la création du capitaine et du dortoir, coins jamais déformés) sous les cartes et les flèches,
    à la place du voile noir et flou (Idan, 2026-11-19 : « Plan B : On met un grand parchemin à la place du fond noir / flou »,
    puis « Le grand parchemin passe sous les barres mais 100% en largeur et hauteur ») : tout l'écran, sous les barres. */
-#tavern-recruits-view::before{content:"";position:fixed;inset:0;z-index:0;box-sizing:border-box;border-style:solid;border-width:80px;border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;filter:brightness(.66) sepia(.3) saturate(1.15) contrast(1.05);pointer-events:none}
+#tavern-recruits-view::before{content:"";position:fixed;inset:0;z-index:0;box-sizing:border-box;border-style:solid;border-width:var(--parchemin-bord);border-image:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch;filter:brightness(.66) sepia(.3) saturate(1.15) contrast(1.05);pointer-events:none}
 /* Plus foncé que les feuilles des candidats, avec une texture plus marquée (Idan, 2026-11-19 : « Tu peux la foncer et ajouter
    une texture plus marquée. On doit être plus foncé que les parchemins des mercenaires ») : le parchemin assombri (filtre
    ci-dessus), puis par-dessus, découpés à sa forme, le papier froissé des annonces (papier-froisse.webp) et un bord plus
@@ -1894,7 +1896,7 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    fait un peu fake », puis « ma texture c'est à poser en sus en mode soft light … en sus du parchemin du papier
    froissé »). Les cartes et les flèches passent au-dessus (.recruit-carousel, z-index 1). */
 .recruit-froisse,#tavern-recruits-view::after{position:fixed;inset:0;z-index:0;pointer-events:none;
-  -webkit-mask-box-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;mask-border:url("assets/creation/parchemin.webp") 180 fill / 80px stretch}
+  -webkit-mask-box-image:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch;mask-border:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch}
 .recruit-froisse{mix-blend-mode:multiply;opacity:.7;
   background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 45%,rgba(60,34,12,.45) 100%),url("assets/taverne/papier-froisse.webp") center/512px repeat}
 #tavern-recruits-view::after{content:"";mix-blend-mode:soft-light;background:url("assets/taverne/papier-vieilli.webp") center/cover no-repeat}
@@ -2423,13 +2425,6 @@ body[data-screen="camp"][data-camp-scene="dormitory"] .dormitory-panel{margin-le
 /* Un peu d'air au-dessus de « Faire venir des esclaves » (Idan, 2026-12-26) : les salles (Sauna, salles de l'École), puis
    l'accueil du Dispensaire et des Bains (la classe disp-home, Sauna compris). */
 .parchemin:is(.disp-home,.magic-room-sheet,.batiment-sheet)>.build-offer{margin-top:12px}
-/* Le parchemin d'Idan sous les parchemins du camp (Dortoir et salles, avant-combat, Cantine) : une seule règle, son bord
-   et son ombre en jetons. L'École garde ses coins de 68 px (magic-school.css) ; la Cantine porte son ombre, plus légère,
-   sur le menu entier ; la création du capitaine a la sienne (100 px, creation-capitaine.css, que lit la charte). */
-:root{--parchemin-bord:80px;--parchemin-ombre:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
-:is(.dorm-sheet,.mission-recruits,.canteen-menu)::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;
-  border-style:solid;border-width:var(--parchemin-bord);border-image:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch;
-  filter:var(--parchemin-ombre)}
 /* Le titre de la carte, le même sur tous les parchemins (Idan, 2026-12-26 : « On met partout le titre comme sur Dortoir.
    En petit discret avec la fine ligne en dessous ») : le nom du lieu en capitales, le filet au losange dessous ; à 40 px
    du haut du parchemin, comme au Dortoir. */
@@ -3468,7 +3463,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .hc-tag--unknown>.hc-tag-barre{display:none}
 .hc-tag.is-more{font-weight:600;cursor:help}
 .hc-tag-autres{display:none;position:absolute;right:-15px;top:100%;transform-origin:top right;z-index:5;width:max-content;box-sizing:border-box;max-width:496px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:6px;
-  border:23px solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / 23px / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
+  border:calc(var(--parchemin-bord) * .2875) solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / calc(var(--parchemin-bord) * .2875) / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
 .hc-tag.is-more:hover>.hc-tag-autres{display:flex}
 .hc-tag-autres>.hc-tag{flex:0 0 106px;width:106px;font-weight:700}
 /* La bulle d'un tag (Idan, 2026-12-20 : « ni la mise en page, ni le texte : on avait prévu un texte sauvé dans l'atelier des

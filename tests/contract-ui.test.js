@@ -282,7 +282,9 @@ assert.ok(at('id="mission-select-search"') < at('id="mission-select-tags"') && a
 assert.match(choiceDialog, /<aside class="mission-squad"[\s\S]*id="mission-select-count"[\s\S]*id="mission-squad-slots"[\s\S]*id="mission-squad-fatigue"[\s\S]*id="mission-select-cost"[\s\S]*class="mission-btn">Partir demain</,
   "l'escouade : le compte, les places, les fatigués, les primes, le départ");
 assert.match(choiceDialog, /<footer class="mission-choice-foot">\s*<button type="button" id="cancel-mission-select-btn" class="mission-retour">/, "le retour en bas à gauche");
-assert.match(choiceCss, /:is\([^)]*\.mission-recruits[^)]*\)::before\{[^}]*parchemin\.webp/, "les mercenaires au camp sur le parchemin de la création");
+// Le parchemin commun (commun.css ; Idan, 2026-12-27 : « On change un truc, ça doit changer partout »).
+assert.match(fs.readFileSync(path.join(root, "prototype-web/commun.css"), "utf8"), /:is\([^)]*\.mission-recruits[^)]*\)::before\{[^}]*parchemin\.webp/,
+  "les mercenaires au camp sur le parchemin de la création");
 assert.equal((choiceDialog.match(/class="mission-corner mission-corner--(tl|tr|bl|br)"/g) || []).length, 4, "les coins de bronze du panneau");
 // « Je veux pas des flèches de défilement. Ce sont des flèches de clic » ; « on a 12 mercenaires visibles. On clique, on
 // en voit 12 autres » ; « avec des clics, on ne devrait jamais avoir des portraits coupés » : des pages de cartes entières,

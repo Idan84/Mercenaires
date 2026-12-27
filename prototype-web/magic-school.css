@@ -60,7 +60,7 @@
 .magic-sheet .merc-mini {width:78px}
 
 #building-view.magic-school .dorm-sheet:has(>.vellum)::before{display:none}
-.magic-school .vellum{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:drop-shadow(0 16px 21px #100703a6)}
+.magic-school .vellum{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:var(--parchemin-ombre)}
 #building-view.magic-school .disp-register{grid-area:1/1/2/-1;z-index:3;justify-self:center}
 .magic-school:has(.disp-register) .magic-sheet{visibility:hidden}
 :is(.magic-school,.training-building) .plans-veil{position:absolute;inset:0;z-index:2;background:rgba(12,6,3,.49)}
@@ -139,8 +139,8 @@
 .magic-band{--encre-2:#64492e;--police-titre:"Cinzel",Georgia,serif;--band-hors:40px;visibility:visible;position:absolute;top:0;bottom:0;
   left:calc(-1 * (var(--parchemin-x) + var(--band-hors)));z-index:3;width:calc(84px + var(--parchemin-x) + var(--band-hors));
   margin:0;padding:0;border:0;background:none;cursor:pointer;transition:filter .15s}
-.magic-band::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:36px;
-  border-image:url("assets/creation/parchemin.webp") 180 fill / 36px stretch;filter:drop-shadow(0 16px 21px #100703a6)}
+.magic-band::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:calc(var(--parchemin-bord) * .45);
+  border-image:url("assets/creation/parchemin.webp") 180 fill / calc(var(--parchemin-bord) * .45) stretch;filter:drop-shadow(0 16px 21px #100703a6)}
 .magic-band:is(:hover,:focus-visible){filter:brightness(1.08)}
 .magic-band:focus-visible{outline:2px solid #f0d395;outline-offset:3px}
 .magic-band .titre-carte{position:absolute;left:calc(50% + var(--band-hors) / 2);top:50%;width:440px;transform:translate(-50%,-50%) rotate(-90deg)}

@@ -399,9 +399,17 @@ assert.match(index,/<script src="camp-buildings-ui.js"><\/script>/);
 assert.match(index,/<section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">[\s\S]*?<section id="dormitory-view" class="dormitory-panel"><\/section>/);
 // Le parchemin d'Idan, à gauche ; pas de « Retour au camp » au dortoir.
 const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
-// Une seule règle pour les parchemins du camp, bord et ombre en jetons (audit, étape 3).
-assert.match(css,/:root\{--parchemin-bord:80px;--parchemin-ombre:drop-shadow\(0 20px 28px rgba\(0,0,0,\.65\)\)\}/);
-assert.match(css,/:is\(\.dorm-sheet,\.mission-recruits,\.canteen-menu\)::before\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ var\(--parchemin-bord\) stretch;[^}]*filter:var\(--parchemin-ombre\)\}/);
+// Une seule règle pour tous les parchemins, bord et ombre en jetons (audit, étape 3 ; Idan, 2026-12-27 : « On change un
+// truc, ça doit changer partout ») : dans commun.css, pour le camp, la création et les discussions ; l'École, les
+// recrues, la bande de l'École et la bulle des tags lisent le jeton du bord ; plus aucune épaisseur écrite en dur.
+const commun=fs.readFileSync(path.join(ROOT,"prototype-web","commun.css"),"utf8");
+assert.match(commun,/:root\{--parchemin-bord:80px;--parchemin-ombre:drop-shadow\(0 20px 28px rgba\(0,0,0,\.65\)\)\}/);
+assert.match(commun,/:is\(\.dorm-sheet,\.mission-recruits,\.canteen-menu,\.parch,\.conv-page\)::before\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ var\(--parchemin-bord\) stretch;[^}]*filter:var\(--parchemin-ombre\)\}/);
+for(const f of ["styles.css","creation-capitaine.css","magic-school.css"]){
+  const t=fs.readFileSync(path.join(ROOT,"prototype-web",f),"utf8");
+  assert.doesNotMatch(t,/parchemin\.webp"\) 1[78]0 fill \/ \d+px/,f+" : pas d'épaisseur de parchemin en dur");
+}
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","magic-school-ui.js"),"utf8"),/getPropertyValue\("--parchemin-bord"\)/,"l'École (canvas) lit le jeton");
 assert.match(css,/\.dormitory-scene \.camp-scene-nav\{display:none\}/);
 const screen=fs.readFileSync(path.join(ROOT,"prototype-web","screen-ui.js"),"utf8");
 assert.match(screen,/const CAMP_SCENES=\["company","dormitory",/);

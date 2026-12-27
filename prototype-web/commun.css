@@ -20,6 +20,18 @@
 /* Le bordeaux du jeu, un seul (Idan, 2026-12-27 : « On met partout 7a1F1c ») : titres, croix, liens, la fiche complète
    comprise (ses blocs le lisent par héritage). Un écran ne le redéfinit pas, sauf pour un texte clair sur fond sombre. */
 :root{--bordeaux:#7a1f1c}
+/* Le parchemin d'Idan, un seul (Idan, 2026-12-27 : « l'harmonisation, c'est pas qu'un probleme visuel, c'est aussi un
+   probleme de maintenance. On change un truc, ça doit changer partout ») : son bord et son ombre en jetons, une seule
+   règle pour les feuilles du camp (Dortoir et salles, avant-combat, Cantine), de la création du capitaine et des
+   discussions. Les recrues de la taverne (plein écran, assombri) et l'École (dessinée en canvas, magic-school-ui.js)
+   lisent les mêmes jetons ; les petits parchemins (bande de l'École, bulle des tags) et celui des discussions, collé à
+   son cadre doré, gardent leur part du bord. Une feuille qui porte son ombre sur tout son contenu (Cantine,
+   discussions) met --parchemin-ombre à none. */
+:root{--parchemin-bord:80px;--parchemin-ombre:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
+:is(.dorm-sheet,.mission-recruits,.canteen-menu,.parch,.conv-page)::before{content:"";position:absolute;inset:0;z-index:-1;
+  box-sizing:border-box;border-style:solid;border-width:var(--parchemin-bord);
+  border-image:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch;filter:var(--parchemin-ombre)}
+
 /* La croix d'un parchemin ouvert, la même partout (audit, Idan, 2026-12-27 : trois classes, deux couleurs, un survol présent
    ou absent) : × bordeaux de 48 px, en haut à droite, qui grossit au survol (celle des registres et des plans). Un écran ne
    règle que sa place : --croix-haut, --croix-droite. */

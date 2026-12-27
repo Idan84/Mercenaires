@@ -314,7 +314,8 @@ const magicSchoolUi=(()=>{
       canvas.width=w;canvas.height=h;
       canvas.className="vellum";
       canvas.setAttribute("aria-hidden","true");
-      const ctx=canvas.getContext("2d"),b=panel.classList.contains("magic-sheet")?136:160;
+      // Le bord du parchemin commun (commun.css, --parchemin-bord), deux fois plus grand sur la toile (dessinée en ×2).
+      const ctx=canvas.getContext("2d"),b=2*(parseFloat(getComputedStyle(panel).getPropertyValue("--parchemin-bord"))||80);
       if(!ctx) continue;
       const sx=[0,180,paper.width-180,paper.width],sy=[0,180,paper.height-180,paper.height];
       const dx=[0,b,w-b,w],dy=[0,b,h-b,h];

@@ -24,9 +24,10 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
 - [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et
   `--parchemin-ombre` ; rien n'a bougé à l'écran.
-- [ ] Parchemins : une seule règle pour tous (Idan, 2026-12-27 : « l'harmonisation, c'est pas qu'un probleme visuel,
-  c'est aussi un probleme de maintenance. On change un truc, ça doit changer partout ») : camp, recrues, création,
-  École (dessiné en canvas), discussions ; un seul bord, une seule ombre.
+- [x] Parchemins : une seule règle pour tous (Idan, 2026-12-27 : « l'harmonisation, c'est pas qu'un probleme visuel,
+  c'est aussi un probleme de maintenance. On change un truc, ça doit changer partout ») : `commun.css`, bord 80 px et
+  ombre du camp en jetons ; création (100 → 80) et École (68 → 80, ombre du camp) suivent ; recrues, discussions,
+  bande de l'École et bulle des tags lisent le jeton (leur part du bord).
 - [x] Rouge : #7a1f1c partout, bordeaux et titres (Idan, 2026-12-27 : « On met partout 7a1F1c ») : un seul jeton,
   `--bordeaux` dans `commun.css`, lu par le jeu, la création, la fiche complète et la charte.
 - [x] Fiche complète dans le jeu (Idan, 2026-12-27 : « Bible : 1 ») : ses sources dans `prototype-web/fiche-complete/`

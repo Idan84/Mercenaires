@@ -110,8 +110,7 @@ body.entree .message{animation:monte .8s var(--r1) cubic-bezier(.2,.7,.2,1) both
 /* Le registre : le parchemin d'Idan (coins et filet compris), étiré sans déformer ses coins. */
 .parch{position:relative;justify-self:center;width:580px;max-width:100%;box-sizing:border-box;padding:61px 91px 101px;color:var(--encre);isolation:isolate;text-align:center}
 body.entree .parch{animation:monte .9s var(--r2) cubic-bezier(.2,.7,.2,1) both}
-.parch::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:100px;
-  border-image:url("assets/creation/parchemin.webp") 180 fill / 100px stretch;filter:drop-shadow(0 26px 34px rgba(0,0,0,.65))}
+/* Son cadre et son ombre : la règle commune du parchemin (commun.css). */
 .parch-head{display:flex;align-items:center;justify-content:center;gap:14px;white-space:nowrap;font:700 14px/1 var(--police-titre);letter-spacing:.16em;text-transform:uppercase;color:var(--encre-secondaire)}
 .parch-head::before,.parch-head::after{content:"";flex:1 1 0;max-width:64px;height:2px;background:var(--encre-secondaire);-webkit-mask:var(--fil) center/100% 100%;mask:var(--fil) center/100% 100%}
 .parch-head::after{transform:scaleX(-1)}

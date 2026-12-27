@@ -4,13 +4,14 @@ Tenu par JC (Claude Code), mis à jour à chaque étape (Idan, 2026-12-27 : « F
 tout ce qui doit etre fait pour ne pas oublier »). Ce n'est pas une source de règles : les décisions de jeu vivent dans
 `docs/design/`. Une case cochée part de la liste à l'étape suivante.
 
-Dernière mise à jour : 2026-12-27.
+Dernière mise à jour : 2026-12-27 (après-midi).
 
 ## Factorisation (audit du 2026-12-27)
 
-Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mots), étape 3a dans le jeu (un seul grisé,
-un seul bouton brun et rouge, une seule croix, dans `prototype-web/commun.css` et `.cap-btn`). Le détecteur de doublons
-tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
+Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mots), étape 3 (le design commun : grisé,
+bouton brun et rouge, croix, bulle du jeu, parchemin du camp, cartouche du nom, cuirs ; `prototype-web/commun.css`,
+`.cap-btn`), sauf ce qui attend un choix d'Idan (« À trancher »). L'étape 4 se fait au fil de l'eau, en touchant chaque
+zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 doublons connus).
 
 ### Je peux le faire seul
 
@@ -24,14 +25,15 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et
   `--parchemin-ombre` ; rien n'a bougé à l'écran.
 - [ ] Cadre du parchemin de l'École (dessiné en canvas) : sur la même règle, une fois l'épaisseur tranchée.
-- [ ] Jetons de la charte redéfinis localement (même nom, autre valeur).
-- [ ] Bulles de la fiche complète : une seule définition au lieu de trois.
+- [ ] Jetons de la charte redéfinis localement (même nom, autre valeur) : voir « À trancher ».
+- [ ] Bulles de la fiche complète : une seule définition au lieu de trois ; voir « À trancher ».
 - [x] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4) : la fiche
   complète passe par `CultureCuirs.cartouche`, avec les réglages du kit.
 - [x] La section `cuirs` de l'export (recopiée à la main dans `build-fiche-complete.js`) est retirée : plus rien
   ne la lisait.
 - [x] Recette des cuirs : plus de copie dans `styles.css` (`.hc-leather` lit les seules variables du module).
-- [ ] Bible : la recette des cuirs recopiée dans `css_commun` ; avec le CSS commun.
+- [x] Bible : la recette des cuirs dans `css_commun` reste ; c'est le repli de la page de la bible (le jeu pose les
+  variables de `culture-cuirs.js` sur chaque bloc).
 - [x] Bible : `.bouton--off` (Discuter grisé) lit le grisé commun (`--grise-*`, valeurs en repli pour la page).
 - [ ] Bible : le préambule recopié (97 règles, par familles de blocs) ; voir « À trancher ».
 - [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).
@@ -78,6 +80,9 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Bible, CSS recopié : 97 règles en double, mais par familles (Équipement ×3, Compagnon ×3, Historique, Journal…).
   Dans `css_commun`, elles toucheraient tous les blocs (`em`, `button`, `h3`…). Il faudrait un « CSS de famille »
   (page de la bible, export, jeu). On le fait, ou on laisse tel quel (identique aujourd'hui) ?
+- [ ] Couleurs : le bordeaux vaut #7a1f1c au camp et #521719 dans la fiche et la création ; le rouge des titres a cinq
+  valeurs (#741f19, #791c19, #731f17, #791e20, #712114). Une seule valeur par jeton (celle de la charte) ?
+- [ ] Bulles de la fiche complète : six marges et quatre largeurs selon le bloc. Une seule bulle (marge, largeur) ?
 - [ ] Croix : bordeaux partout (le Dortoir et la Construction avaient une croix encre) ; encre partout, ou bordeaux ?
 
 ## Autres chantiers en attente

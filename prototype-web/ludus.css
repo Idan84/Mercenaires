@@ -2,7 +2,9 @@
 .ludus-cour{position:absolute;inset:0 0 3.703704%;overflow:hidden;z-index:-1}
 .ludus-scene{position:absolute;inset:0}
 .ludus-scene img{position:absolute;pointer-events:none;max-width:none;user-select:none}
-.ludus-blason{object-fit:contain;filter:drop-shadow(2px 3px 3px #160c08aa)}
+/* Le blason de la compagnie teint dans la bannière, pas collé dessus (Idan, 2026-12-27 : « il fait décalcomanie » ;
+   « En soft light », désaturé avant) : les plis du tissu passent à travers, quel que soit le blason. */
+.ludus-blason{object-fit:contain;mix-blend-mode:soft-light;filter:grayscale(1) contrast(2)}
 #building-view .ludus-scene button[data-ludus-room]{
   all:unset;position:absolute;cursor:pointer;touch-action:manipulation;
 }

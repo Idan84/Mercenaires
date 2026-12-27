@@ -35,14 +35,16 @@ const trainingBuildingUi=(()=>{
   // Le registre des montures de la Grange (barn-ui.js), s'il est chargé.
   const barn=()=>typeof barnUi!=="undefined"?barnUi:null;
   const handles=code=>PAGES.has(parcheminUi.pageOf(code)?.cle);
-  function reset(){ room="";plans=false;barn()?.reset(); }
+  function reset(){ ludusUi.cancel();room="";plans=false;barn()?.reset(); }
   const rooms=code=>parcheminUi.rooms(code);
   // Le bâtiment et ses salles : le template des parchemins (parchemin-ui.js), d'après leur page.
   function render(box,c,code){
+    ludusUi.cancel();
     if(room&&rules().campBuildingRow(room)?.requiert!==code) room="";
     if(room) plans=false;
     const key=room||code;
-    box.innerHTML=parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans});
+    const court=code==="ludus"&&!room?ludusUi.render(c,plans):"";
+    box.innerHTML=court+parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans});
   }
   function show(key){
     room=key||"";plans=false;
@@ -65,6 +67,7 @@ const trainingBuildingUi=(()=>{
   }
   function go(key){ show(key==="hall"?"":key); }
   function back(){
+    if(ludusUi.cancel()) return true;
     if(barn()?.back()) return true;
     if(plans){ openPlans(false);return true; }
     if(!room) return false;
@@ -74,6 +77,8 @@ const trainingBuildingUi=(()=>{
     if(!box) return;
     box.addEventListener("click",event=>{
       if(!box.classList.contains("training-building")) return;
+      const target=event.target.closest?.("[data-ludus-room]");
+      if(target){ event.stopPropagation();ludusUi.enter(target,show);return; }
       const open=event.target.closest?.("[data-training-plans]"),close=event.target.closest?.("[data-training-plans-close]");
       if(!open&&!close) return;
       event.stopPropagation();

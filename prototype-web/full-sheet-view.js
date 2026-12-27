@@ -161,6 +161,10 @@ const ficheNombre=n=>Number(n||0).toLocaleString("fr-FR");
 // « de » devant un prénom, élidé devant une voyelle ou un h (« de Krogar », « d’Elrion ») : les titres « Conseil d’Elrion »,
 // « Journal d’Aelindra » (Idan, 2026-12-20).
 const ficheDe=nom=>(/^[aeiouyàâäéèêëîïôöûùüœh]/i.test(String(nom||""))?"d’":"de ")+String(nom||"");
+// Peut-on lui parler ? Hors du camp (en mission, sur le retour), non : le bouton Discuter se grise (Idan, 2026-11-29). La
+// seule règle : le bouton de la fiche et l'icône de discussion des cartes de directeur la lisent (full-sheet-ui.js,
+// ficheParlable ; Idan, 2026-12-27 : « Fait la même regle que le bouton discuter »).
+const ficheAuCamp=etat=>etat?.kind!=="away";
 function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
   const rep=m.reputation||{etoiles:0,metal:"bronze"},aff=m.affinite;
   const metal={bronze:"bronze",silver:"argent",gold:"or"}[rep.metal]||rep.metal;
@@ -174,8 +178,7 @@ function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
     salaire_txt:ficheNombre(m.salaire),prime_txt:ficheNombre(m.prime),etat,role:m.role||null,de_prenom:ficheDe(m.prenom),
     pictos:pictosDe(m,optiques),colonnes_tags,
     tags:plaquesDe(m.tags||[],{mesure:mesure?texte=>mesure(texte)*TAG_LIGNE/largeur:null}),
-    // Hors du camp (en mission, sur le retour), on ne peut pas lui parler : le bouton Discuter se grise (Idan, 2026-11-29).
-    au_camp:etat.kind!=="away",
+    au_camp:ficheAuCamp(etat),
     enbref:enBrefDe(m.enbref),
     onglets:onglets.map(o=>({id:o.id,nom:o.nom,court:o.court,actif:o.id===actif}))};
 }
@@ -578,6 +581,6 @@ function ficheBilan(b,mots={},noms={}){
 }
 
 const FICHE_VIEW={ficheGeometrie,ficheEchelle,ficheBlocsVisibles,magieDe,MAGIE_BAS,MAGIE_PLEIN,lignesTag,plaquesDe,TAG_POLICE,TAG_LIGNE,
-  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ROUE_COMPETENCES,ficheAtelier,ficheRoue,ficheEmbleme,ficheListeLignes,ficheAxeNom,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,ficheEquipValeur,ficheEquipEcart,ficheComparaison,ficheBilan,
+  pictosDe,enBrefDe,cadreTier,PERIODES,ficheDe,ficheAuCamp,ficheVue,ficheTextes,ficheSlug,ficheMediane,ficheComparer,ficheEntrave,ENTRAVE_ECHELLE,ROUE,ROUE_RANGS,ROUE_CAMP,ROUE_COMPETENCES,ficheAtelier,ficheRoue,ficheEmbleme,ficheListeLignes,ficheAxeNom,ROUE_ECOLES,BRANCHE,ficheEcoles,ficheEcoleDe,TYPES_SORT,ficheTypesSort,ficheCourbe,ficheCamembert,ficheEquipValeur,ficheEquipEcart,ficheComparaison,ficheBilan,
   DISCUSSION_MAX,ficheDiscussionAjoute,ficheDiscussionBonjour,ficheDiscussionLignes,ficheMenuDiscussion};
 if(typeof module!=="undefined"&&module.exports) module.exports=FICHE_VIEW;

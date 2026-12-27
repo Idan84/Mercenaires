@@ -776,6 +776,17 @@ function ficheEtat(c){
   const lieu=room?ficheLieuEntrainement(room):"";
   return lieu?{kind:"steward",label:lieu}:etat;
 }
+// Peut-on lui parler ? La règle du bouton Discuter de sa fiche, la même (FICHE_VIEW.ficheAuCamp sur ficheEtat), et le
+// texte de son bouton grisé (rendu v-discuter de la bible, textes.absent) : {ok, raison}. Pour l'icône de discussion des
+// cartes de directeur (Idan, 2026-12-27 : « Fait la même regle que le bouton discuter »).
+function ficheParlable(c){
+  if(!c) return {ok:false,raison:""};
+  if(FICHE_VIEW.ficheAuCamp(ficheEtat(c))) return {ok:true,raison:""};
+  const textes=ficheData()?.rendus?.["v-discuter"]?.textes||{};
+  const t=FICHE_VIEW.ficheTextes({absent:textes.absent||""},{prenom:c.firstName||c.name},
+    (modele,donnees)=>Mustache.render(modele,donnees,{},{escape:s=>String(s)}));
+  return {ok:false,raison:t.absent};
+}
 
 // ---- L'onglet Camp ----
 // Les mêmes valeurs que la fiche courte. On exclut aussi le double éventuel du mercenaire

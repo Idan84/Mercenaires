@@ -431,5 +431,19 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   assert.doesNotMatch(shop,/data-character-id/);
   assert.match(shop,/<button type="button" class="cd-parler" disabled aria-label="Discuter avec Serge Quivantou">/);
 }
+// L'icône de discussion d'un directeur (Idan, 2026-12-27 : « Fait la même regle que le bouton discuter ») : elle suit le
+// bouton Discuter de sa fiche (full-sheet-ui.js, ficheParlable) ; grisée avec son texte en bulle, sinon elle ouvre la
+// discussion.
+{
+  const absent={id:4,name:"Thurka Sangnoir",firstName:"Thurka"},present={id:5,name:"Goruk"};
+  const card=new Function("game","fmt","esc","campaignRules","renderAvatar","ficheParlable",js+"\nreturn {renderDirectorCard};")(
+    {referenceData:{}},fmt,esc,()=>({}),m=>`<avatar ${m.id}>`,c=>c===absent?{ok:false,raison:"Thurka n'est pas au camp."}:{ok:true,raison:""});
+  const loin=card.renderDirectorCard({holder:absent,title:"Médecin"});
+  assert.match(loin,/<button type="button" class="cd-parler" aria-disabled="true" data-bulle="Thurka n'est pas au camp\." aria-label="Discuter avec Thurka Sangnoir">/);
+  assert.doesNotMatch(loin,/data-character-talk/,"grisée : rien à ouvrir");
+  assert.match(card.renderDirectorCard({holder:present,title:"Médecin"}),/<button type="button" class="cd-parler" data-character-talk="5" aria-label="Discuter avec Goruk">/);
+  assert.doesNotMatch(main,/talkBlockedReason/,"pas de deuxième règle");
+  assert.match(main,/if \(!c \|\| \(typeof ficheParlable === "function" && !ficheParlable\(c\)\.ok\)\) return;/,"le clic non plus");
+}
 
 console.log("Dortoir : agrandir, qualité (Renommée, affinité), un chantier à la fois, sauvegarde, Ma Compagnie, écran Dortoir et ses fonds, lieutenants — OK");

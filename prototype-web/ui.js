@@ -2021,7 +2021,8 @@ async function init() {
       const btn = e.target.closest("[data-character-talk]");
       if (!btn) return;
       const c = allCharacters().find(x => String(x.id) === btn.dataset.characterTalk);
-      if (!c) return;
+      // La règle du bouton Discuter de sa fiche (full-sheet-ui.js, ficheParlable).
+      if (!c || (typeof ficheParlable === "function" && !ficheParlable(c).ok)) return;
       showCharacter(c);
       if (typeof ficheDiscuter === "function") ficheDiscuter(c);
     });

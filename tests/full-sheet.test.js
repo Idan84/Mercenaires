@@ -1772,4 +1772,20 @@ assert.match(ui,/const ficheSalleLibelle=room=>room\.label\|\|room\.name;/);
 assert.match(ui,/salles\.push\(\{cle:"salle:"\+room\.code,libelle:ficheSalleLibelle\(room\)\}\)/);
 assert.doesNotMatch(ui,/\$\{room\.label\} · \$\{room\.trains\}/,"plus de « · ce qu'elle entraîne »");
 
+// Peut-on lui parler ? Une seule règle, celle du bouton Discuter (Idan, 2026-12-27 : « Fait la même regle que le bouton
+// discuter ») : ficheAuCamp sur ficheEtat, le texte du bouton grisé de la bible (v-discuter, absent). L'icône de discussion
+// des cartes de directeur la lit (ficheParlable).
+{
+  assert.equal(V.ficheAuCamp({kind:"away"}),false);
+  assert.equal(V.ficheAuCamp({kind:"available"}),true);
+  assert.match(read("prototype-web/full-sheet-view.js"),/au_camp:ficheAuCamp\(etat\)/,"le bouton lit la même règle");
+  const bout=ui.slice(ui.indexOf("function ficheParlable"),ui.indexOf("// ---- L'onglet Camp ----"));
+  const etats=new Map([[1,{kind:"away",label:"En mission"}],[2,{kind:"available",label:"Disponible"}]]);
+  const ficheParlable=new Function("FICHE_VIEW","ficheEtat","ficheData","Mustache",bout+"\nreturn ficheParlable;")(
+    V,c=>etats.get(c.id),()=>data,Mustache);
+  const absent=data.rendus["v-discuter"].textes.absent.replace("{{prenom}}","Ragash");
+  assert.deepEqual(ficheParlable({id:1,name:"Ragash Dent-noire",firstName:"Ragash"}),{ok:false,raison:absent});
+  assert.deepEqual(ficheParlable({id:2,name:"Goruk"}),{ok:true,raison:""});
+}
+
 console.log("Fiche complète d'après la bible — OK");

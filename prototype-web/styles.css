@@ -1450,8 +1450,7 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 /* Le cadre et la largeur des parchemins de bâtiment (Idan, 2026-12-25 : la carte de la Cantine « strictement identique
    à celle du dortoir ») : 580 px, le parchemin dessiné dessous, 40 px de marge (58 en bas, loin des ornements : « Il faut
    laisser un peu plus de marge en bas ») ; 500 px pour le contenu. */
-.canteen-menu::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;
-  border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch}
+.canteen-menu{--parchemin-ombre:none}
 #tavern-canteen-view .canteen-dish-name{display:flex;align-items:center;justify-content:center;min-height:2.2em;margin:0 0 4px;font:700 24px/1.1 var(--police-titre);color:var(--encre);text-shadow:none;text-wrap:balance}
 .canteen-dish-row{display:flex;align-items:center;justify-content:center;gap:8px}
 .canteen-dish-img{position:relative;flex:none;width:220px;aspect-ratio:596/600;margin:0}
@@ -2417,7 +2416,13 @@ body[data-screen="camp"][data-camp-scene="dormitory"] .dormitory-panel{margin-le
 /* Un peu d'air au-dessus de « Faire venir des esclaves » (Idan, 2026-12-26) : les salles (Sauna, salles de l'École), puis
    l'accueil du Dispensaire et des Bains (la classe disp-home, Sauna compris). */
 .parchemin:is(.disp-home,.magic-room-sheet,.batiment-sheet)>.build-offer{margin-top:12px}
-.dorm-sheet::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;filter:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
+/* Le parchemin d'Idan sous les parchemins du camp (Dortoir et salles, avant-combat, Cantine) : une seule règle, son bord
+   et son ombre en jetons. L'École garde ses coins de 68 px (magic-school.css) ; la Cantine porte son ombre, plus légère,
+   sur le menu entier ; la création du capitaine a la sienne (100 px, creation-capitaine.css, que lit la charte). */
+:root{--parchemin-bord:80px;--parchemin-ombre:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
+:is(.dorm-sheet,.mission-recruits,.canteen-menu)::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;
+  border-style:solid;border-width:var(--parchemin-bord);border-image:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch;
+  filter:var(--parchemin-ombre)}
 /* Le titre de la carte, le même sur tous les parchemins (Idan, 2026-12-26 : « On met partout le titre comme sur Dortoir.
    En petit discret avec la fine ligne en dessous ») : le nom du lieu en capitales, le filet au losange dessous ; à 40 px
    du haut du parchemin, comme au Dortoir. */
@@ -3521,7 +3526,6 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .mission-choice-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,540px);gap:26px;width:min(1720px,100%);height:100%;min-height:0}
 /* À gauche : les mercenaires au camp, sur le parchemin de la création. */
 .mission-recruits{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:0;box-sizing:border-box;padding:38px 48px 26px;color:var(--encre)}
-.mission-recruits::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;filter:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
 .mission-recruits-title{display:flex;align-items:center;gap:18px;margin:0;font:700 30px/1 var(--police-titre);letter-spacing:.05em;text-transform:uppercase;color:var(--bordeaux)}
 .mission-recruits-title::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,var(--encre-secondaire),transparent);opacity:.6}
 .mission-choice-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:16px 0 12px}

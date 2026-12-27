@@ -399,7 +399,9 @@ assert.match(index,/<script src="camp-buildings-ui.js"><\/script>/);
 assert.match(index,/<section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">[\s\S]*?<section id="dormitory-view" class="dormitory-panel"><\/section>/);
 // Le parchemin d'Idan, à gauche ; pas de « Retour au camp » au dortoir.
 const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
-assert.match(css,/\.dorm-sheet::before\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ 80px stretch/);
+// Une seule règle pour les parchemins du camp, bord et ombre en jetons (audit, étape 3).
+assert.match(css,/:root\{--parchemin-bord:80px;--parchemin-ombre:drop-shadow\(0 20px 28px rgba\(0,0,0,\.65\)\)\}/);
+assert.match(css,/:is\(\.dorm-sheet,\.mission-recruits,\.canteen-menu\)::before\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ var\(--parchemin-bord\) stretch;[^}]*filter:var\(--parchemin-ombre\)\}/);
 assert.match(css,/\.dormitory-scene \.camp-scene-nav\{display:none\}/);
 const screen=fs.readFileSync(path.join(ROOT,"prototype-web","screen-ui.js"),"utf8");
 assert.match(screen,/const CAMP_SCENES=\["company","dormitory",/);

@@ -21,7 +21,9 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [x] Galerie : l'onglet choisi (« Tous ») est le bouton rouge commun, coins préservés.
 - [ ] Bible : `.bouton-eq` passe sur le même bouton brun.
 - [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
-- [ ] Cadre du parchemin : une seule technique ; l'épaisseur et l'ombre en jetons.
+- [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et
+  `--parchemin-ombre` ; rien n'a bougé à l'écran.
+- [ ] Cadre du parchemin de l'École (dessiné en canvas) : sur la même règle, une fois l'épaisseur tranchée.
 - [ ] Jetons de la charte redéfinis localement (même nom, autre valeur).
 - [ ] Bulles de la fiche complète : une seule définition au lieu de trois.
 - [ ] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4).
@@ -62,6 +64,8 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Cachot : la pastille « Fatigué · sans lit » et la fatigue qui s'arrête le matin où un lit se libère.
 - [ ] Taverne : la table « Alternate table 1 » a deux dépôts identiques (`depot-a3ee57`, `depot-a9697c`) ; elle sort
   donc deux fois plus souvent que les autres. On en retire un ?
+- [ ] Parchemin : bord de 80 px au camp, 68 à l'École, 100 à la création du capitaine (que suit la charte) ; ombre légère
+  à la Cantine, plus forte à la création. Une seule épaisseur et une seule ombre ?
 - [ ] Croix : bordeaux partout (le Dortoir et la Construction avaient une croix encre) ; encre partout, ou bordeaux ?
 
 ## Autres chantiers en attente

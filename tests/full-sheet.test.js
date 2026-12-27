@@ -1767,4 +1767,9 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   state.company.roster=[cap,m,autre];
 }
 
+// Lui conseiller une salle : le seul nom de la salle (Idan, 2026-12-27 : « En fait, mets juste le nom de la salle »).
+assert.match(ui,/const ficheSalleLibelle=room=>room\.label\|\|room\.name;/);
+assert.match(ui,/salles\.push\(\{cle:"salle:"\+room\.code,libelle:ficheSalleLibelle\(room\)\}\)/);
+assert.doesNotMatch(ui,/\$\{room\.label\} · \$\{room\.trains\}/,"plus de « · ce qu'elle entraîne »");
+
 console.log("Fiche complète d'après la bible — OK");

@@ -2333,10 +2333,13 @@ function ficheSallesConseil(c){
     if(room.only&&!room.only.has(c.id)||!room.trains&&!room.school) continue;
     const b=room.building||room.code;
     if(!groupes.has(b)) groupes.set(b,{cle:b,libelle:rules.campBuildingRow?.(b)?.nom||room.name,salles:[]});
-    groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:room.trains&&room.label!==room.trains?`${room.label} · ${room.trains}`:room.label||room.name});
+    groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:ficheSalleLibelle(room)});
   }
   return [...groupes.values()];
 }
+// Le seul nom de la salle (Idan, 2026-12-27 : « petit bug ici » : « Salle de la Vie · Vie », « Salle de la
+// Transmutation · Transmutation » sur trois lignes ; « En fait, mets juste le nom de la salle »).
+const ficheSalleLibelle=room=>room.label||room.name;
 function ficheConseiller(c,code){
   const copy=ficheDiscussionCopie(),state=game.campaign,result=campaignRules().adviseTraining(state,c.id,code);
   if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }

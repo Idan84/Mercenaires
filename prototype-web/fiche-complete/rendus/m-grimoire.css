@@ -1,0 +1,96 @@
+:host{z-index:2;pointer-events:none}
+.grimoires{position:absolute;inset:0;--decale:783px;--accent:#681b18}
+:host([data-ecole=ec-vie]) .grimoires{--accent:#154731}
+:host([data-ecole=ec-eau]) .grimoires,:host([data-ecole=ec-transmutation]) .grimoires{--accent:#13425a}
+:host([data-ecole=ec-illusion]) .grimoires,:host([data-ecole=ec-telekinesie]) .grimoires{--accent:#592051}
+.so-choix,.gr{display:none}
+:host([data-ecole=ec-eau]) .gr--eau,
+:host([data-ecole=ec-feu]) .gr--feu,
+:host([data-ecole=ec-foudre]) .gr--foudre,
+:host([data-ecole=ec-illusion]) .gr--illusion,
+:host([data-ecole=ec-invocation]) .gr--invocation,
+:host([data-ecole=ec-necromancie]) .gr--necromancie,
+:host([data-ecole=ec-telekinesie]) .gr--telekinesie,
+:host([data-ecole=ec-transmutation]) .gr--transmutation,
+:host([data-ecole=ec-vie]) .gr--vie,
+:host([data-ecole=ec-multi]) .gr--multi{display:block}
+.volet,.c-carte{position:absolute;inset:0 0 0 var(--decale);pointer-events:auto;background:url("assets/fiche/magie/folio.webp") center/100% 100%}
+.volet{transition:transform .34s ease}
+.so-choix:not(#so-aucun):checked~.volet{transform:translateX(calc(-1 * var(--decale)))}
+.c-retour{display:none;position:absolute;left:56px;top:38px;cursor:pointer;padding:7px}
+.so-choix:not(#so-aucun):checked~.volet .c-retour{display:block}
+.c-retour img{width:37px}
+.gr{padding:33px 61px 0}
+.gr-titre,.c-nom,.lecture h4{margin:0;text-align:center;color:var(--accent);font:700 52px/1.16 var(--police-texte)}
+.gr-titre{margin:0 44px;white-space:nowrap}
+.gr-titre:after{content:"";display:block;margin:11px auto 0;height:3px;background:linear-gradient(90deg,transparent,#916133,transparent)}
+.gr-place{white-space:nowrap;text-align:center;margin:15px 0 27px;font:600 32px/1.1 var(--police-texte);color:#58361d}
+.gr-place .sep{margin:0 13px}.gr-place sup{font-size:.65em;line-height:0}
+.gr-tete,.sort{display:grid;align-items:center;grid-template-columns:var(--case) minmax(0,1fr) 108px 105px 48px;text-align:center}
+.gr-zone{--case:120px;--ligne:133px}
+.gr-zone.dense{--case:84px;--ligne:79px}
+.gr-tete{font:700 27px/1.4 var(--police-titre);color:#74441f;border-bottom:2px solid #875a31}
+.gr-tete span:first-child{grid-column:span 2;text-align:left;padding-left:9px}
+.sort{position:relative;height:var(--ligne);border-bottom:1px solid #99653388}
+.sort[hidden],.pages[hidden],.pages button[hidden],.c-perso[hidden]{display:none}
+.sort:hover{background:#bd773527}
+.sort[data-actif]{background:linear-gradient(#ffffff16,#0003),var(--accent);box-shadow:inset 0 0 0 3px #bf8d47;color:#ffefcf;clip-path:polygon(2% 0,98% 0,100% 13%,100% 87%,98% 100%,2% 100%,0 87%,0 13%)}
+.s-icone{width:calc(var(--case) - 16px);height:calc(var(--case) - 16px);justify-self:center;overflow:hidden;border:2px solid #ac7234;border-radius:8px;box-shadow:1px 3px 4px #391b0f66;background:#edd1a1}
+.s-icone img,.s-attente{display:block;width:100%;height:100%;object-fit:contain}
+.designation{text-align:left;min-width:0;padding:0 9px}
+.s-nom,.s-type{display:block;white-space:nowrap;font:700 41px/1.15 var(--police-texte)}
+.s-type{font:italic 500 32px/1.15 var(--police-texte);color:#604020}
+.dense .s-nom{font-size:35px}.dense .s-type{font-size:29px}
+.s-type span+span:before,.c-types span+span:before{content:" · "}
+.s-val{font:700 42px/1 var(--police-texte);color:#163d53}
+.s-val+.s-val{color:#701a16}
+.sort[data-actif] .s-val,.sort[data-actif] .s-type{color:#ffdc91}
+.s-ouvrir{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;cursor:pointer}
+.s-ouvrir img{width:29px}
+.s-ouvrir:hover img,.c-retour:hover img,.pages button:hover img{filter:brightness(1.35)}
+.gr--vie .gr-zone:not(.dense):after{content:"";display:block;height:180px;margin-top:8px;background:url("assets/fiche/magie/herbier.webp") center/93% auto no-repeat;mix-blend-mode:multiply;opacity:.8}
+.gr-vide{text-align:center;font-size:39px;font-weight:700;margin:70px 0}
+.gr-vide:before{content:"";display:block;margin:0 auto 60px;width:232px;height:232px;border-radius:50%;border:4px solid #99632e;background:url("assets/fiche/magie/multi-ecoles-orbe.webp") center/contain no-repeat;box-shadow:0 7px 21px #40200680}
+.pages{display:grid;grid-template-columns:55px auto 55px;align-items:center;justify-content:center;gap:12px;color:#614324;font:600 31px/1 var(--police-texte)}
+.pages span{grid-column:2;grid-row:1}
+.pages button{background:none;border:0;padding:6px;cursor:pointer;grid-row:1}
+.pages button:last-child{grid-column:3}
+.pages img{width:31px;display:block;margin:auto}
+.suite{flex:0 0 48px}
+.feuillets{margin-top:7px}
+.c-carte{pointer-events:auto;z-index:1;visibility:hidden;opacity:0;transform:translateX(12px);transition:opacity .2s,visibility .2s,transform .2s;padding:53px 65px 38px;display:flex;flex-direction:column}
+.so-choix:checked+.c-carte{visibility:visible;opacity:1;transform:none;transition-delay:.12s}
+.c-haut{display:flex;align-items:center}
+.c-image{margin-right:23px;flex:none;width:195px;height:195px;background-size:cover;background-position:center;border:3px solid #936335;border-radius:10px;box-shadow:1px 5px 8px #391b0f77}
+.c-attente img{width:100%;height:100%;object-fit:contain}
+.c-tete{flex:1;min-width:0}
+.c-nom{overflow-wrap:anywhere;font-size:49px;line-height:1.04;text-wrap:balance}
+.c-types{text-align:center;font-size:31px;line-height:1.07;color:#613f23;margin:8px 0 15px}
+.c-xp-ligne{display:flex;align-items:baseline;justify-content:space-between;font-size:30px}
+.c-xp-ligne b{font-size:35px}
+.c-barre{border:3px solid #ad7940;background:#2c1509;height:19px;border-radius:9px;overflow:hidden}
+.c-barre i{display:block;height:100%;background:linear-gradient(#ecad53,#8f441a)}
+.c-chiffres{flex:none;display:flex;align-items:stretch;justify-content:space-around;flex-wrap:wrap;margin:18px 0 13px;padding:12px 0;border-block:2px solid #96653588;text-align:center}
+.c-chiffres div{flex:auto;min-width:20%;padding:0 6px}
+.c-chiffres div+div{border-left:1px solid #ad824f}
+.c-chiffres div:nth-last-child(n+4)~div dd,.c-chiffres div:nth-last-child(n+4) dd{font-size:33px}
+.c-chiffres dt{font:700 27px/1.2 var(--police-titre);color:#634422}
+.c-chiffres dd{margin:0;font:700 40px/1.15 var(--police-texte)}
+.c-chiffres div:first-child dd{color:#163d53}
+.lecture{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.colonnes{column-count:1;column-fill:auto;column-gap:0;overflow:hidden;flex:0 1 auto;min-height:0}
+.lecture h4{font-size:47px;margin:0 0 9px}
+.c-desc{font:500 35px/1.13 var(--police-texte);margin:0;text-align:center;text-wrap:pretty}
+.c-val{font-style:normal;font-weight:700;color:var(--accent)}
+.c-bas{flex:none;display:flex;align-items:center;margin-top:10px;border-top:1px solid #956638;padding:14px 0 8px}
+.c-autres-titre{margin:0 12px 0 0;font:italic 500 29px/1 var(--police-texte);color:#563617}
+.c-autres{display:flex;flex:1;min-width:0}
+.c-perso{margin:0 8px 0 0;flex:1;min-width:0;display:flex;align-items:center}
+.c-portrait{margin-right:7px;flex:none;width:64px;height:64px;background-size:cover;border-radius:50%;border:2px solid #9c7139}
+.c-perso figcaption{font:700 29px/1 var(--police-texte);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-perso small{display:block;font:500 27px/1 var(--police-texte)}
+.mages{grid-template-columns:36px auto 36px;gap:4px;font-size:25px}
+.mages button{padding:0}
+.c-bas.dense .c-autres-titre{display:none}
+
+

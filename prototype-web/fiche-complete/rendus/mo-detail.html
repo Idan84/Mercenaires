@@ -1,0 +1,25 @@
+{{#monture}}{{^detail}}<div class="vide">{{t.aucune}}</div>{{/detail}}
+{{#detail}}<section class="md{{#seule}} solo{{/seule}}">
+<div class="portrait{{#legendeBasse}} bas{{/legendeBasse}}">{{{icone}}}{{#portrait}}<img data-avatar src="{{portrait}}" alt="">{{/portrait}}
+<div class="identite"><div class="ligne"><h2 class="mo-nom">{{nom}}</h2>{{#renommable}}<button type="button" class="crayon" data-mo-renommer="{{id}}" aria-label="{{t.renommer}}">✎</button>{{/renommable}}</div>
+<p class="espece" data-mesure>{{espece}} · {{famille}}</p></div></div>
+<div class="registre">
+{{^seule}}<div class="onglets"><button type="button" data-vue="apercu">{{t.apercu}}</button><button type="button" data-vue="stats">{{t.caracteristiques}}</button></div>{{/seule}}
+<section class="apercu feuille"><div class="contenu">
+<div class="general">
+{{#seule}}<h2 class="statut{{#etat}} repos{{/etat}}">{{statut}}</h2>{{/seule}}
+{{#etat}}<p class="alerte">{{^seule}}{{statut}} · {{/seule}}{{etat}}</p>{{/etat}}
+{{#trop_grand}}<p class="alerte">{{trop_grand}}</p>{{/trop_grand}}
+{{#apprivoiser}}<p class="chance">{{t.apprivoiser}} · <b>{{apprivoiser}}</b></p>{{/apprivoiser}}
+<div class="soins"><div>{{t.alignement}}<b data-mesure>{{alignement}}</b></div><div>{{t.entretien}}<b data-mesure>{{entretien}}</b></div><div>{{t.logement}}<b data-mesure>{{logement}}</b></div></div>
+</div>
+{{#attaque}}<div class="combat"><div class="cuir"><div class="arme">{{t.attaque}}<b data-mesure>{{nom}}</b></div>
+{{#degats}}<b aria-label="{{t.degats}}" data-mesure>{{degats}}</b>{{/degats}}{{#penetration}}<b aria-label="{{t.penetration}}" data-mesure>{{penetration}}</b>{{/penetration}}</div></div>{{/attaque}}
+{{#competences.length}}<section class="savoir"><h3>{{t.competences}}</h3>{{#competences}}<div class="val"><span data-mesure>{{nom}}</span><b>{{valeur}}</b></div>{{/competences}}</section>{{/competences.length}}
+{{#sorts.length}}<section class="sorts"><h3>{{#unSort}}{{t.sort}}{{/unSort}}{{^unSort}}{{t.sorts}}{{/unSort}}</h3>{{#sorts}}<div class="rangee">{{#picto}}<img src="{{picto}}" alt="">{{/picto}}<span data-mesure>{{nom}}</span></div>{{/sorts}}</section>{{/sorts.length}}
+{{#particularites.length}}<section class="traits"><h3>{{#unTrait}}{{t.particularite}}{{/unTrait}}{{^unTrait}}{{t.particularites}}{{/unTrait}}</h3>{{#particularites}}<span>{{nom}}</span>{{/particularites}}</section>{{/particularites.length}}
+</div><nav class="pages" hidden><button type="button" data-tour="-1" aria-label="{{t.precedente}}"></button><span aria-live="polite"></span><button type="button" data-tour="1" aria-label="{{t.suivante}}"></button></nav></section>
+<section class="stats feuille">{{#seule}}<h3>{{t.caracteristiques}}</h3>{{/seule}}
+<div class="caracs">{{#caracs}}<div class="val">{{{icone}}}<span data-mesure>{{nom}}</span><b>{{valeur}}</b></div>{{/caracs}}</div>
+<h3>{{t.resistances}}</h3><div class="res">{{#resistances}}<div>{{{icone}}}<span>{{nom}}</span><b>{{valeur}}</b></div>{{/resistances}}</div>
+</section></div></section>{{/detail}}{{/monture}}

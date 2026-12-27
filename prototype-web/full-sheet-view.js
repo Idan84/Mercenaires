@@ -3,8 +3,8 @@
 // La fiche complète d'un mercenaire, partie sans page (Idan, 2026-11-29 : « faire le portage pour toute la fiche avec tous
 // ses onglets ») : ce que la fiche affiche et où, calculé à partir de ce que le jeu sait du mercenaire. Aucun accès à la page
 // ni à l'état du jeu : full-sheet-ui.js rassemble les faits (ficheFaits) et dessine ; ce fichier les met en forme, comme
-// l'artefact « Contenu de la fiche mercenaire » (la bible) les reçoit, pour que ses rendus (data/reference/fiche-complete.json)
-// s'affichent ici à l'identique. Logique pure : tests, portage Unreal.
+// l'artefact « Contenu de la fiche mercenaire » (la bible) les recevait, pour que les rendus (prototype-web/fiche-complete/,
+// rassemblés dans data/reference/fiche-complete.json) s'affichent ici à l'identique. Logique pure : tests, portage Unreal.
 
 // ---- Le gabarit de la bible (toile 3840 × 2160) ----
 // La carte, ses zones et ce qui passe sous le cadre, comme geoFiche dans la bible. g : le gabarit exporté (fiche-complete.json,

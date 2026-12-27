@@ -1,8 +1,9 @@
 "use strict";
 
 // La fiche complète d'un mercenaire (Idan, 2026-11-29 : « faire le portage pour toute la fiche avec tous ses onglets »),
-// dessinée d'après la bible : l'artefact « Contenu de la fiche mercenaire », recopié dans data/reference/fiche-complete.json
-// (scripts/build-fiche-complete.js). Sur le gabarit de la bible (toile 3840 × 2160, la moitié d'un écran 1080p), mis à
+// dessinée d'après ses sources, prototype-web/fiche-complete/ (nées de la bible, l'artefact « Contenu de la fiche
+// mercenaire » ; dans le jeu depuis le 2026-12-27), rassemblées dans data/reference/fiche-complete.json
+// (scripts/build-fiche-complete.js). Sur son gabarit (toile 3840 × 2160, la moitié d'un écran 1080p), mis à
 // l'échelle de l'écran comme les autres fenêtres : le papier à gauche et au centre, le cuir de la culture dans la première
 // ligne, le portrait carré et l'avatar en pied, les blocs de la bible (chacun dans sa bulle, son CSS ne touche rien d'autre),
 // puis le cadre de la culture par-dessus.

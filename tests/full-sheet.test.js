@@ -34,8 +34,11 @@ assert.deepEqual(data.blocs.filter(b=>b.onglet==="profil").map(b=>b.id).sort(),[
 const bioPages=["bio","h-journal"].map(id=>data.blocs.find(b=>b.id===id));
 assert.deepEqual(data.blocs.filter(b=>b.onglet==="historique").map(b=>b.id).sort(),["bio","h-journal"]);
 assert.ok(bioPages[0].x+bioPages[0].w<=bioPages[1].x&&bioPages[0].y===bioPages[1].y&&bioPages[0].h===bioPages[1].h);
-// Un bloc posé sans rendu reste dans la bible (une place réservée) : il n'entre pas dans le jeu.
-assert.match(read("scripts/build-fiche-complete.js"),/blocs:Object\.entries\(blocs\)\.filter\(\(\[id\]\)=>rendus\[id\]\)/);
+// Les sources de la fiche sont dans le jeu (Idan, 2026-12-27 : « Bible : 1 ») : prototype-web/fiche-complete/, rassemblées
+// par scripts/build-fiche-complete.js ; le fichier lu par le jeu est à jour, et chaque bloc posé a son rendu.
+assert.equal(read("data/reference/fiche-complete.json"),require("../scripts/build-fiche-complete.js").assembler(),
+  "fiche-complete.json pas à jour : node scripts/build-fiche-complete.js");
+for(const b of data.blocs) assert.ok(data.rendus[b.id],b.id);
 const images=new Set();
 for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
@@ -579,9 +582,8 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   const auras=["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"];
   assert.ok(!fs.existsSync(path.join(ROOT,"prototype-web/assets/fiche/magie/multi-ecoles.webp")));
   for(const f of ["multi-ecoles-orbe",...auras.flatMap(e=>["aura-"+e,"branche-"+e])]) assert.ok(fs.existsSync(path.join(ROOT,`prototype-web/assets/fiche/magie/${f}.webp`)));
-  assert.match(read("scripts/build-fiche-complete.js"),/\.\.\.\["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"\]\.flatMap\(e=>\[`aura-\$\{e\}`,`branche-\$\{e\}`\]\)\]/);
-  // Une adresse faite par le rendu (une image par école) : son préfixe se traduit.
-  assert.match(read("scripts/build-fiche-complete.js"),/const PREFIXES=\{"pictos\/magie-":"assets\/fiche\/magie\/"\};/);
+  // Une adresse faite par le rendu (une image par école) : les images de la roue, dans le jeu.
+  assert.match(data.rendus["m-roue"].html,/assets\/fiche\/magie\/(?:aura|branche)-\{\{/);
   // La branche posée sur le losange (sa pointe au sommet, son bas au bas), effacée en dégradé autour de la maîtrise.
   {
     const m=feu.branche.match(/[-\d.]+/g).map(Number),ap=(x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
@@ -590,10 +592,6 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
     assert.deepEqual([feu.fondu.plein,feu.fondu.vide],[.8-V.BRANCHE.fondu,.8+V.BRANCHE.fondu].map(v=>Math.round(v*1e4)/1e4));
   }
   assert.deepEqual(roueEc.ecoles.map(e=>e.cle).sort(),auras,"une aura par école");
-  assert.match(read("scripts/build-fiche-complete.js"),/\|assets\\\/\|#\|%23\)\/\.test\(chemin\)\) return m;/);
-  // Le métal brossé du jeu sous la couleur des jauges (un motif SVG : <image href>, orienté sur l'axe de l'école).
-  assert.match(read("scripts/build-fiche-complete.js"),/"kit\/metal-brosse\.webp":"assets\/hud\/metal-brosse\.webp"/);
-  assert.match(read("scripts/build-fiche-complete.js"),/\(url\\\(\\s\*\["'\]\?\|src="\|href="\)/);
   assert.equal(roueEc.ecoles[0].axe,-90,"la première, vers le haut");
   // Sa bulle s'ouvre vers l'intérieur de la roue (Idan, 2026-12-20 : celle de Vie était coupée à gauche) : le côté de chaque
   // icône (cote), et une classe par côté dans le rendu.
@@ -635,7 +633,7 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
     assert.ok(Math.abs(roueEc.coeur.x-(G.cx-R))<.11&&Math.abs(roueEc.coeur.y-(G.cy-R))<.11&&Math.abs(roueEc.coeur.d-2*R)<.11);
   }
   assert.ok(fs.existsSync(path.join(ROOT,"prototype-web/assets/fiche/magie/coeur-metal.webp")));
-  assert.match(read("scripts/build-fiche-complete.js"),/"charisme","multi-ecoles-orbe","coeur-metal",/);
+  assert.match(data.rendus["m-roue"].html+data.rendus["m-roue"].css,/assets\/fiche\/magie\/coeur-metal\.webp/);
   assert.equal(V.ficheEcoles([]),null);
   // Le rendu de la bible (validé par Idan le 2026-12-08) : à gauche sous la bande, sous le tiroir ; une radio par école
   // connue et le disque ; l'école choisie cochée ; les jauges, le métal du cœur, les auras et le disque avec les images du

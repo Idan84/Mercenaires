@@ -1,0 +1,13 @@
+<section class="bande">
+<div class="col"><h3>{{t.origines}}</h3>
+<div class="pictos">{{#pictos}}{{#goutte}}<span class="picto goutte" title="{{nom}}"><img src="assets/pictos/goutte-rubis.webp" alt=""><img src="{{src}}" alt="{{nom}}"></span>{{/goutte}}{{^goutte}}<img class="picto" src="{{src}}" alt="{{nom}}" title="{{nom}}" style="{{optique}}">{{/goutte}}{{/pictos}}</div>
+<strong data-mesure>{{#culture}}{{culture}}{{/culture}}{{^culture}}{{peuple}}{{/culture}}</strong></div>
+<div class="col"><h3>{{t.reputation}}</h3>
+<div class="etoiles" role="img" aria-label="{{reputation.niveau}}">{{#reputation.liste}}<i class="etoile{{#plein}} etoile--{{metal}}{{/plein}}"></i>{{/reputation.liste}}</div>
+<p class="phrase">{{reputation.phrase}}</p></div>
+<div class="col"><h3>{{#capitaine}}{{t.affinite_moyenne}}{{/capitaine}}{{^capitaine}}{{t.affinite}}{{/capitaine}}</h3>
+{{#affinite}}<div class="coeurs{{#capitaine}} coeurs--deux{{/capitaine}}" role="img" aria-label="{{coeurs}} {{t.coeurs}}">{{#liste}}<i class="coeur{{#plein}} coeur--plein{{/plein}}"></i>{{/liste}}</div>
+{{#phrase}}<p class="phrase">{{phrase}}</p>{{/phrase}}{{/affinite}}{{^affinite}}<span class="absent">—</span>{{/affinite}}</div>
+<div class="col salaire"><h3>{{#capitaine}}{{t.salaire_moyen}}{{/capitaine}}{{^capitaine}}{{t.salaire}}{{/capitaine}}</h3>
+{{^capitaine}}<button type="button" data-fiche="contrat" title="{{t.salaire_detail}}">{{/capitaine}}<span class="montant"><img src="assets/hud/picto-or.webp" alt=""><b data-mesure>{{salaire_txt}}</b>{{^capitaine}}<img class="fl" src="assets/kit/fleches/droite.webp" alt="">{{/capitaine}}</span><em>{{t.unite}} {{t.par_jour}}</em>{{^capitaine}}</button>{{/capitaine}}</div>
+</section>

@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "name": "fiche-complete",
- "description": "La fiche complète du mercenaire, recopiée de la bible (l’artefact « Contenu de la fiche mercenaire » d’Idan) par scripts/build-fiche-complete.js : ne pas modifier à la main, refaire l’export. Le gabarit (toile 3840 × 2160), les onglets dans leur ordre, les blocs posés (zone, x, y, w, h en px de la toile ; onglet « * » : visible partout), le rendu de chaque bloc (CSS, HTML Mustache, textes), le CSS commun, les petites images de la page (étoiles, cœurs) et le cuir par culture. Affichée par prototype-web/full-sheet-ui.js.",
+ "description": "La fiche complète du mercenaire, rassemblée par scripts/build-fiche-complete.js depuis ses sources, prototype-web/fiche-complete/ (à modifier là, puis relancer le script ; ne pas modifier ce fichier à la main). Le gabarit (toile 3840 × 2160), les onglets dans leur ordre, les blocs posés (zone, x, y, w, h en px de la toile ; onglet « * » : visible partout), le rendu de chaque bloc (CSS, HTML Mustache, textes), le CSS commun et les petites images de la page (étoiles, cœurs). Affichée par prototype-web/full-sheet-ui.js.",
  "gabarit": {
   "carte": {
    "haut": 370,

@@ -1,0 +1,118 @@
+/* L'onglet Monture, le détail (Chatty, PR 978, 2026-12-22) : le portrait 9:16, Aperçu et Caractéristiques (côte à côte s'il est seul), l'écurie sans image. */
+.carte{--vin:#731f17;--brun:#653e1f;--ivoire:#fff0d4;--or-doux:#ffdc95;--filet:1.6px solid #99612666;line-height:1.08}
+[hidden]{display:none!important}
+button{color:inherit;font:inherit;cursor:pointer;background:none;padding:0;border:0}
+button:focus-visible,summary:focus-visible,.c:focus-visible{outline:3px solid #dfaa57;outline-offset:-4px}
+.cuir{color:var(--ivoire);background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes);border:3px solid #633811;box-shadow:inset 0 0 0 3px #d39a4a,inset 0 0 0 6px #371909,inset 0 0 0 8px #c0995c,inset 0 0 21px 8px #19090488,0 4px 8px #3817036b;border-radius:13px;text-shadow:0 2px 4px #180901}
+.pages{display:grid;grid-template-columns:58px 98px 58px;justify-content:center;align-items:center;text-align:center;height:56px;color:var(--brun);font-weight:700;font-size:33px}
+.pages span{grid-column:2;grid-row:1}
+.pages button{width:58px;height:53px;background:center/contain no-repeat;grid-row:1}
+.pages button:hover{filter:brightness(1.3)}
+.pages [data-tour="-1"]{grid-column:1;background-image:url("assets/kit/fleches/gauche.webp")}
+.pages [data-tour="1"]{grid-column:3;background-image:url("assets/kit/fleches/droite.webp")}
+[data-mesure]{display:block;min-width:0;white-space:nowrap}
+.carte{background:linear-gradient(#fff8ed44,#fffbeb33),url("assets/fiche/magie/folio.webp") center/120% 139%}
+.vide,.portrait{position:relative;display:grid;place-items:center;overflow:hidden;border:6px ridge #d2a35a;box-shadow:0 6px 12px #2c13069c;border-radius:20px}
+.vide{margin:9px 10px;height:720px;align-items:end;padding-bottom:75px;color:var(--ivoire);font:700 57px/1.1 var(--police-titre);text-shadow:0 3px 7px #130903;background:linear-gradient(transparent 62%,#120901ec),url("assets/fiche/monture/ecurie.webp") center/cover}
+.vide:after{content:"";position:absolute;bottom:18px;width:460px;height:55px;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat}
+.md{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:398px 1fr;height:100%;margin-left:402px;gap:8px}
+.portrait{align-self:center;height:706px;background:linear-gradient(#1b10093d,#180c0414),url("assets/fiche/monture/ecurie.webp") center/cover;color:#784618}
+.portrait>svg{display:none}
+.portrait>img{width:100%;height:100%;position:absolute;top:0;bottom:0;left:0;right:0;object-fit:cover}
+.identite{position:absolute;top:0;left:0;right:0;padding:10px 12px 68px;color:var(--ivoire);text-align:center;text-shadow:0 2px 6px #000;background:linear-gradient(#0b0706e8,#08070995 55%,transparent)}
+.bas .identite{bottom:0;top:auto;background:linear-gradient(transparent,#090504e0 57%,#090604);padding:75px 12px 16px}
+.ligne{display:flex;align-items:center;justify-content:center;gap:0}
+.mo-nom{margin:0;font:700 56px/1.04 var(--police-texte);overflow-wrap:anywhere}
+.mo-nom.long{font-size:38px}
+.ligne .crayon{flex:none;font-size:41px;color:var(--or-doux);text-shadow:0 2px 3px #100703}
+.ligne .crayon:hover{color:white}
+.ligne .rename-input{font-size:39px;padding:4px 8px}
+.espece{font:italic 500 33px/1.2 var(--police-texte);margin:3px 0}
+.registre{min-height:0;min-width:0;display:grid;grid-template-rows:85px 1fr;gap:8px;padding:19px 49px 32px 38px;background:url("assets/fiche/magie/folio.webp") center/100% 100%}
+.onglets{display:grid;grid-template-columns:42% 56%;justify-content:space-between}
+.onglets button{font-weight:700;color:var(--ivoire);font-size:37px;text-shadow:0 2px 4px #190904;background:url("assets/creation/bouton-brun.webp") center/100% 90% no-repeat;filter:drop-shadow(0 3px 3px #19090060)}
+.onglets button:hover{filter:brightness(1.25)}
+.onglets button[aria-pressed=true]{color:var(--or-doux);background-image:url("assets/creation/bouton-rouge.webp")}
+.feuille{min-width:0;min-height:0}
+.apercu{display:flex;flex-direction:column}
+.contenu{display:flex;flex-direction:column;justify-content:space-evenly;min-height:0;flex:1}
+.contenu>*{flex:none}
+.apercu nav{flex:none}
+.general{padding-bottom:10px}
+.general p{margin:0;text-align:center;padding:6px 0;font-weight:600;background:linear-gradient(90deg,transparent,#9e450b1c,transparent)}
+.statut.repos,.alerte{color:#8f1e13}.chance{color:#6e370c}
+.soins{display:flex;padding:12px 0;text-align:center;font:700 25px/1.2 var(--police-titre);color:var(--brun)}
+.soins>div{flex:1;min-width:0;padding:0 6px}
+.soins>div+div{border-left:var(--filet)}
+.soins b{margin-top:7px;color:var(--encre);font:700 36px/1.12 var(--police-texte)}
+.combat{padding:4px 0 14px}
+.combat .cuir{--cuir-teinte:linear-gradient(rgba(138,66,43,.94),rgba(138,66,43,.94));display:flex;align-items:center;padding:15px 20px;gap:15px}
+.combat .cuir>*{min-width:0;flex:1;text-align:center;font-size:36px}
+.combat .cuir .arme{text-align:left;font:700 25px/1.1 var(--police-titre);color:var(--or-doux);padding:0 7px;border-right:2px solid #ffe7b86b}
+.arme b{font:700 40px/1.1 var(--police-texte);color:var(--ivoire)}
+.combat b+b{color:var(--or-doux)}
+h3{margin:0;display:flex;align-items:center;font:700 31px/1 var(--police-titre);color:var(--vin);height:57px}
+h3:after,h3:before{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#955d25)}
+h3:after{transform:rotate(180deg)}
+.rangee,.val{display:flex;align-items:center;min-width:0;gap:12px}
+.rangee{height:55px;justify-content:center}
+.val{justify-content:space-between;gap:0;height:100%;border-bottom:var(--filet);font-size:34px;font-weight:500;flex:1}
+.val span{flex:1}
+.val b{color:var(--vin);font-size:39px}
+.rangee .val:only-child{max-width:48%}
+.savoir .rangee{justify-content:flex-start}
+.sorts .rangee{font-size:38px;font-weight:700;height:81px;gap:14px}
+.sorts img{width:68px;height:68px}
+.traits{text-align:center;color:var(--brun);font-weight:700}
+.traits span{display:inline-block;line-height:1.34}
+.traits span+span:before{content:"·";padding:0 15px}
+.dense h3{height:46px;font-size:30px}
+.dense .general{padding-bottom:0}
+.dense .combat{padding:3px 0 8px}
+.dense .combat .cuir{padding:11px 16px}
+.dense .savoir .rangee{height:47px}
+.dense .sorts .rangee{height:60px}
+.dense .sorts img{width:54px;height:54px}
+.dense .traits{font-size:32px}
+.stats{display:flex;flex-direction:column;justify-content:space-evenly}
+.caracs{display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(7,55px);column-gap:24px}
+.caracs svg,.res svg{height:39px;width:39px;flex:none;color:var(--brun)}
+.caracs .val{gap:0;font-size:33px}
+.res{display:flex}
+.res div{flex:1;text-align:center;font-size:30px;font-weight:600;color:var(--brun)}
+.res div+div{border-left:var(--filet)}
+.res span,.res b{display:block}
+.res b{color:var(--vin);font-size:44px}
+.solo{margin:0 0 0 16px;gap:16px}
+.solo .registre{grid-template-columns:53% 47%;grid-template-rows:1fr;padding:0;gap:0;background:none}
+.solo .feuille{padding:25px 44px;background:url("assets/fiche/magie/folio.webp") center/100% 100%}
+.statut{margin:0 0 13px;color:#245431;text-align:center;font:700 39px/1.24 var(--police-titre);background:url("assets/kit/ornements/laurier-gauche.webp") left 20px center/50px auto no-repeat,url("assets/kit/ornements/laurier-droit.webp") right 20px center/50px auto no-repeat}
+.solo .soins{display:block;padding:0;text-align:left;font:500 32px/1.35 var(--police-texte);color:var(--brun)}
+.solo .soins>div{display:flex;align-items:center;justify-content:space-between;gap:18px;border:0;border-bottom:var(--filet)}
+.solo .soins b{font-size:34px;margin:0}
+.solo .combat .cuir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.solo .combat .arme{grid-column:span 2;text-align:center;font-size:0;border:none}
+.solo .combat .cuir>b{font-size:32px}
+.solo .combat b:only-child{grid-column:span 2}
+.solo .savoir .rangee{height:41px}
+.solo .savoir .val{max-width:none}
+.solo .stats{padding:22px 50px 28px 37px}
+.solo .caracs{grid-template-columns:1fr;grid-template-rows:repeat(14,32px)}
+.solo .caracs .val{font-size:31px;border:none}
+.solo .caracs .val:nth-child(odd){background:#8352210a}
+.solo .caracs .val b{font-size:34px}
+.solo .caracs svg{width:32px;height:32px}
+.solo .res svg{display:none}
+.solo .res div{font-size:25px}
+.solo .res b{font-size:39px}
+.solo .stats h3{font-size:29px}
+.rangee .val+.val{margin-left:34px}
+h3:after{margin-left:18px}
+h3:before{margin-right:18px}
+.sorts img{margin-right:12px}
+.sorts .rangee{gap:0}
+.crayon{margin-left:7px}
+.val b{margin-left:10px}
+.caracs svg{margin-right:7px}
+.solo .caracs svg{margin-right:12px}
+

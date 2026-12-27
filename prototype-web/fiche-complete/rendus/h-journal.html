@@ -1,0 +1,11 @@
+<section class="feuillet"><div class="page">
+<h3 class="entete">{{t.entete}}</h3>
+<div class="bande">
+{{#histoire.recrue}}<p class="arrivee">{{histoire.arrivee}}{{#histoire.date}}<strong>{{histoire.date}}</strong>{{/histoire.date}}</p>{{/histoire.recrue}}
+{{^histoire.recrue}}<ul class="chiffres">{{#histoire.chiffres}}<li><strong data-mesure>{{n}}</strong><small>{{label}}</small></li>{{/histoire.chiffres}}</ul>{{/histoire.recrue}}
+</div>
+{{^histoire.aucun_fait}}<div class="faits-tete"><h3 class="entete entete--faits">{{t.faits}}</h3>{{#histoire.pages}}<span class="suites"><button type="button" class="suite suite--prec{{^histoire.prec}} suite--off{{/histoire.prec}}" aria-label="{{t.prec}}"><img src="assets/kit/fleches/gauche.webp" alt=""></button><span class="pages">{{histoire.page}} / {{histoire.total}}</span><button type="button" class="suite suite--suiv{{^histoire.suiv}} suite--off{{/histoire.suiv}}" aria-label="{{t.suiv}}"><img src="assets/kit/fleches/droite.webp" alt=""></button></span>{{/histoire.pages}}</div>
+<ol class="faits">{{#histoire.faits}}<li class="fait{{#marquant}} fait--marquant{{/marquant}}"><span class="puce"></span><span class="quand"><b>{{jour}}</b>{{#date}}<i>{{date}}</i>{{/date}}</span><span class="quoi">{{texte}}</span></li>{{/histoire.faits}}</ol>{{/histoire.aucun_fait}}
+{{#histoire.aucun_fait}}<div class="vierge">{{#histoire.livre}}<img src="{{histoire.livre}}" alt="">{{/histoire.livre}}<p>{{histoire.vide}}</p></div>{{/histoire.aucun_fait}}
+{{#histoire.journal}}<div class="pied"><button type="button" class="journal{{#histoire.ouvert}} journal--ouvert{{/histoire.ouvert}}" aria-expanded="{{histoire.ouvert}}">{{t.journal}}</button></div>{{/histoire.journal}}
+</div></section>

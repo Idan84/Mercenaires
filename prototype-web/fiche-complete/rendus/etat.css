@@ -1,0 +1,16 @@
+/* État et rôle particulier sur une ligne (Idan, 2026-11-28). Capitaine ou Lieutenant : deux pastilles, l'état puis le rôle. Un autre rôle (intendant,
+   médecin, directeur, maîtres) remplace l'état : une pastille, centrée. Sans rôle : l'état seul, centré.
+   Le cartel du jeu (.roster-status sous le portrait) à sa taille à l'écran : 13 px en 1920 = 26 px sur la toile 3840,
+   marge 6 → 12, bord 1 → 2. 26 px, c'est le plus grand qui laisse le plus long état (« Apprend l'empoisonnement »,
+   328 px) dans sa moitié (337 px). Mêmes couleurs que le jeu, posées sur le fond de sa fiche (#201916). */
+.carte{display:flex;align-items:center}
+/* Deux pastilles (Idan, 2026-11-29) : c'est la paire entière qui est centrée, avec 24 px entre les deux. */
+.badges{width:100%;display:flex;justify-content:center;align-items:center;gap:24px}
+.badge{padding:12px;border:2px solid;border-radius:12px;font:700 26px/1.25 var(--police-texte);text-align:center;white-space:nowrap}
+.badge--available{background:linear-gradient(rgba(92,170,96,.2),rgba(92,170,96,.2)),#201916;border-color:rgba(122,196,118,.55);color:#cfeec5}
+.badge--fatigued{background:linear-gradient(rgba(226,138,52,.22),rgba(226,138,52,.22)),#201916;border-color:rgba(236,156,78,.6);color:#f0d395}
+.badge--wounded{background:linear-gradient(rgba(206,64,58,.24),rgba(206,64,58,.24)),#201916;border-color:rgba(226,96,88,.6);color:#ffc4bd}
+.badge--steward,.badge--role{background:linear-gradient(180deg,#64492e,#3b2a1b);border-color:#c9a461;color:#ffe1ac}
+.badge--scheduled{background:linear-gradient(180deg,#64492e,#3b2a1b);border-color:#a08a4c;color:#ffe1ac}
+.badge--away{background:linear-gradient(180deg,#1b3a52,#1f2938);border-color:#6c86a8;color:#d6e4f7}
+

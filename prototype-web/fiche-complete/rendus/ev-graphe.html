@@ -1,0 +1,24 @@
+{{#evolution}}
+{{^graphe}}<div class="vide">{{#aucune}}{{#suivi}}<h3>{{t.vide}}</h3><p>{{t.stable}}</p>{{#extensible}}<p>{{t.autre}}</p>{{/extensible}}{{/suivi}}
+{{^suivi}}<h3>{{t.aucun}}</h3><p>{{t.pas_suivi}}</p>{{/suivi}}{{/aucune}}
+{{^aucune}}<h3>{{selection}}</h3><p>{{t.sans_xp}}</p>{{/aucune}}</div>{{/graphe}}
+{{#graphe}}<section class="gr">
+<header>{{#icone}}<img src="{{icone}}" alt="">{{/icone}}<div class="qui"><p class="genre" data-mesure>{{genre}}</p><h3 class="nom" data-mesure>{{nom}}</h3></div>
+<div class="chiffres"><span>{{de}}</span> → <b>{{a}}</b><strong class="{{#baisse}}baisse{{/baisse}}">{{delta_txt}}</strong></div></header>
+<ul class="legende"><li class="l-lui"><b data-mesure>{{prenom}}</b><span>{{xp_txt}} {{t.xp}}</span></li>
+{{#compagnie}}<li class="l-autres"><b data-mesure>{{t.autres}}</b><span>{{xp_txt}} {{t.xp}}</span></li>{{/compagnie}}</ul>
+<div class="trace" style="width:{{w}}px;height:{{h}}px" tabindex="0" role="group" aria-label="{{t.echelle}}">
+{{#graduations}}<span class="grad" style="top:{{y}}px">{{valeur}}</span>{{/graduations}}
+<svg viewBox="0 0 {{w}} {{h}}" width="{{w}}" height="{{h}}" aria-hidden="true">
+<defs><linearGradient id="ev-aire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9d3626" stop-opacity=".26"/><stop offset="1" stop-color="#9d3626" stop-opacity=".04"/></linearGradient></defs>
+{{#graduations}}<line class="g-ligne{{#zero}} axe{{/zero}}" x1="0" x2="{{w}}" y1="{{y}}" y2="{{y}}"/>{{/graduations}}
+<path class="aire" d="{{aire}}" fill="url(#ev-aire)"/>{{#autres}}<path class="autres" d="{{autres}}"/>{{/autres}}
+<path class="lui" d="{{lui}}"/><circle class="point" cx="{{point.x}}" cy="{{point.y}}" r="10"/>
+{{#finAutres}}<path class="losange" transform="translate({{x}} {{y}})" d="M0 -10 L10 0 L0 10 L-10 0 Z"/>{{/finAutres}}
+</svg>
+{{#dates}}<span class="date{{#premier}} debut{{/premier}}{{#dernier}} fin{{/dernier}}" style="left:{{x}}px">{{texte}}</span>{{/dates}}
+<div class="repere" hidden><i></i><i></i></div>
+<aside class="bulle" hidden aria-live="polite"><h4></h4><div><span data-mesure>{{prenom}}</span><b></b></div><div><span data-mesure>{{t.court}}</span><b></b></div></aside>
+</div>
+{{#cause}}<aside class="cause"><h4>{{t.cause}}</h4><p><b data-mesure>{{nom}}</b><span>{{part}} %</span></p></aside>{{/cause}}
+</section>{{/graphe}}{{/evolution}}

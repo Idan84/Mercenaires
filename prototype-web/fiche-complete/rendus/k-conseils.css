@@ -1,0 +1,22 @@
+:host,.carte{overflow:visible}
+:host{z-index:1;pointer-events:none}
+.kc{position:absolute;inset:0;pointer-events:none}
+.kc[open]{top:-661px;background:url("assets/fiche/competences/conseils.webp") center/100% 100% no-repeat;pointer-events:auto}
+.kc summary{position:absolute;left:28px;right:28px;bottom:44px;height:72px;display:flex;align-items:center;justify-content:center;list-style:none;padding:0 24px;cursor:pointer;pointer-events:auto;text-align:center;font:700 31px/1.1 var(--police-texte);color:#ffedcd;text-shadow:0 2px 3px #160903;background:linear-gradient(#250a0c66,#76251a33,#250a0c66),#831d24 url("assets/fiche/competences/cuir.webp") center/100% 100%;background-blend-mode:normal,multiply;border:3px solid #d5ab63;outline:3px solid #481e0c;border-radius:9px;box-shadow:inset 0 0 12px #0e0502,0 5px 9px #24130899}
+.kc summary::-webkit-details-marker{display:none}
+.kc summary:after{margin-left:13px;content:"";width:13px;height:13px;flex:none;border:solid var(--or-clair);border-width:0 3px 3px 0;transform:rotate(45deg) translateY(-4px)}
+.kc[open] summary:after{transform:rotate(225deg) translateY(-4px)}
+.kc summary:hover,.kc summary:focus-visible{filter:brightness(1.23)}
+.kc summary b{margin-left:10px;flex:none;color:var(--or-clair);border:2px solid;border-radius:50%;width:39px;height:39px;font-size:27px;line-height:35px}
+.kc .retour,.kc[open] summary b,.kc[open] summary .raccourci{display:none}
+.kc[open] .retour{display:block}
+.kc .page{position:absolute;inset:28px 36px 132px;font:500 30px/1.15 var(--police-texte);overflow-wrap:anywhere}
+.kc h3{text-align:center;font-size:37px;color:var(--bordeaux);margin:0}
+.kc-c{margin-top:19px;border-top:2px solid var(--trait);padding-top:15px}
+.kc-c b{font-size:32px;color:var(--bordeaux)}
+.kc-c p{margin:8px 0 0}
+.kc-c span{font-style:italic;color:var(--encre-2)}
+.kc-c span:after{content:" ·"}
+.serre .kc-c{padding-top:8px;margin-top:10px}
+.serre .kc .page,.serre .kc-c b{font-size:27px}
+.serre .kc h3{font-size:32px}

@@ -4,7 +4,7 @@ Tenu par JC (Claude Code), mis à jour à chaque étape (Idan, 2026-12-27 : « F
 tout ce qui doit etre fait pour ne pas oublier »). Ce n'est pas une source de règles : les décisions de jeu vivent dans
 `docs/design/`. Une case cochée part de la liste à l'étape suivante.
 
-Dernière mise à jour : 2026-12-27 (fin d'après-midi, réponses d'Idan).
+Dernière mise à jour : 2026-12-27 (soir : bible, rouge, parchemin, PR de Chatty).
 
 ## Factorisation (audit du 2026-12-27)
 
@@ -24,9 +24,14 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
 - [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et
   `--parchemin-ombre` ; rien n'a bougé à l'écran.
-- [ ] Cadre du parchemin de l'École (dessiné en canvas) : sur la même règle, une fois l'épaisseur tranchée.
-- [ ] Jetons de la charte redéfinis localement (même nom, autre valeur) : voir « À trancher ».
-- [ ] Bulles de la fiche complète : une seule définition au lieu de trois ; voir « À trancher ».
+- [ ] Parchemins : une seule règle pour tous (Idan, 2026-12-27 : « l'harmonisation, c'est pas qu'un probleme visuel,
+  c'est aussi un probleme de maintenance. On change un truc, ça doit changer partout ») : camp, recrues, création,
+  École (dessiné en canvas), discussions ; un seul bord, une seule ombre.
+- [ ] Rouge : #7a1f1c partout, bordeaux et titres (Idan, 2026-12-27 : « On met partout 7a1F1c »).
+- [x] Fiche complète dans le jeu (Idan, 2026-12-27 : « Bible : 1 ») : ses sources dans `prototype-web/fiche-complete/`
+  (un CSS, un HTML, des textes par bloc), rassemblées par `scripts/build-fiche-complete.js` ; la bible n'est plus lue.
+- [ ] Bulles : une seule bulle pour le jeu et la fiche complète, avec le nouveau design d'Idan (« encore ancien
+  design ») ; la fiche en a trois à elle (graphe d'Évolution, roue de Magie, traits).
 - [x] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4) : la fiche
   complète passe par `CultureCuirs.cartouche`, avec les réglages du kit.
 - [x] La section `cuirs` de l'export (recopiée à la main dans `build-fiche-complete.js`) est retirée : plus rien
@@ -35,7 +40,8 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [x] Bible : la recette des cuirs dans `css_commun` reste ; c'est le repli de la page de la bible (le jeu pose les
   variables de `culture-cuirs.js` sur chaque bloc).
 - [x] Bible : `.bouton--off` (Discuter grisé) lit le grisé commun (`--grise-*`, valeurs en repli pour la page).
-- [ ] Bible : le préambule recopié (97 règles, par familles de blocs) ; voir « À trancher ».
+- [ ] Fiche complète : le CSS recopié de bloc en bloc (97 règles, par familles : Équipement ×3, Compagnon ×3…), à
+  mettre en commun maintenant qu'il est dans le jeu.
 - [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).
 - [x] Fiche complète : les `title` des blocs de la bible deviennent la bulle du jeu à l'affichage (sauf s'ils répètent
   le texte, comme « Discuter » au camp) ; la bulle se trouve dans le shadow DOM des blocs.
@@ -71,23 +77,21 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [ ] Dispensaire (« blessures −X % ») et logements des animaux (« N places ») : une ligne d'effet dans
   `camp-buildings.json` (elle s'afficherait en tête de leur parchemin) ?
 - [ ] Cachot : la pastille « Fatigué · sans lit » et la fatigue qui s'arrête le matin où un lit se libère.
-- [ ] Parchemin : le bord déchiré du papier fait 80 px au camp (Dortoir, Cantine, recrues), 68 à l'École, 100 à la
-  création du capitaine (que suit la charte) ; ombre légère à la Cantine, plus forte à la création. Idan ne voit pas
-  de quel parchemin il s'agit : une planche, ou on laisse ?
-- [ ] Elfes noirs, cartouche du nom : la fiche complète avait tes réglages du 28/11 (voile 15 %, grain 260) ; le
-  survol et le pop-up, ceux du kit (30 %, 100). Avec D4, les trois prennent ceux du kit. Idan : « Faut qu'on parle de
-  ce sujet. C'est trop bordelique » : qui se règle où (Design Lab, kit, bible), à remettre à plat avec lui.
-- [ ] Bible, CSS recopié : 97 règles en double, mais par familles (Équipement ×3, Compagnon ×3, Historique, Journal…).
-  Dans `css_commun`, elles toucheraient tous les blocs (`em`, `button`, `h3`…). Il faudrait un « CSS de famille »
-  (page de la bible, export, jeu). On le fait, ou on laisse tel quel (identique aujourd'hui) ? Idan : « J'ai pas
-  compris à quoi sert la bible » ; d'abord lui dire que la fiche complète du jeu en est tirée (export), et choisir.
-- [ ] Couleurs : le bordeaux vaut #7a1f1c au camp et #521719 dans la fiche et la création ; le rouge des titres a cinq
-  valeurs (#741f19, #791c19, #731f17, #791e20, #712114). Une seule valeur par jeton (celle de la charte) ? Idan :
-  « à priori oui ». Les cinq rouges, oui (invisibles) ; mais le bordeaux du camp est nettement plus vif que celui de la
-  charte : à lui montrer. Trois des rouges sont dans la bible : après le choix sur la bible.
-- [ ] Bulles de la fiche complète : celles de la bible (points du graphe d'Évolution, icônes de la roue de Magie,
-  traits) ont chacune leur style, autre que la bulle du jeu (`commun.css`). Idan veut changer la bulle (« encore ancien
-  design ») : une seule bulle pour tout, à faire avec le nouveau design.
+- [ ] Cartouche du nom : Idan voulait y régler le voile sombre (dans la Design Lab) ; « On n'y touche pas pour
+  l'instant ». Ses réglages du 28/11 pour les Elfes noirs (voile 15 %, grain 260) ne sont plus lus (D4).
+
+## PR de Chatty en attente
+
+Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, les images et ce que dit la PR. Les deux
+visent `test` directement et ont la CI rouge.
+
+- [ ] Idan84/Mercenaires#1110 — Ludus : les 10 cours interactives (50 calques WebP, une salle par niveau, disparue au
+  niveau 0) et un zoom de 10 % vers la salle avant d'ouvrir son parchemin. Elle inverse aussi les titres 1 et 2 du
+  Réfectoire du Doctore dans `camp-building-level-titles.json` (« Bouillie de la veille » au 1, « Quignon de pain
+  sec » au 2) : une donnée du jeu, à valider par Idan. CI : `barn-ui.test.js` casse (`ludusUi` absent).
+- [ ] Idan84/Mercenaires#1111 — Ludus : 50 fonds de salles (1920 × 1080, cinq salles × dix niveaux) derrière le
+  parchemin, selon le niveau de la salle ouverte ; à fusionner après #1110. CI : `barn-ui.test.js` casse (le faux DOM
+  du test n'a pas de `style`).
 
 ## Autres chantiers en attente
 

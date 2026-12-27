@@ -1,0 +1,14 @@
+<section class="feuillet"><div class="page">
+<h3 class="entete">{{t.entete}}</h3>
+<div class="origine">
+{{#bio.gravure}}<img class="gravure cede" src="{{bio.gravure}}" alt="">{{/bio.gravure}}
+<div class="identite">
+{{#bio.metier}}<h2 class="metier" data-mesure>{{bio.metier}}</h2>{{/bio.metier}}
+{{#culture}}<p class="culture">{{culture}}</p>{{/culture}}
+{{#bio.ascendance}}<p class="ascendance">{{bio.ascendance}}</p>{{/bio.ascendance}}
+</div></div>
+{{#bio.courte}}<p class="courte">{{bio.courte}}</p>{{/bio.courte}}
+{{#bio.rumeur}}<p class="rumeur">{{bio.rumeur}}</p>{{/bio.rumeur}}
+{{#bio.devise}}<p class="devise">« {{bio.devise}} »</p>{{/bio.devise}}
+{{#alignement}}<div class="align"><div class="roue">{{{roue_alignement}}}</div><div class="boussole"><span class="align-titre">{{t.alignement}}</span><strong class="align-nom" data-mesure>{{alignement}}</strong></div></div>{{/alignement}}
+</div></section>

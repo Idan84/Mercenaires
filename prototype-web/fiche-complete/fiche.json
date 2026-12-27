@@ -1,0 +1,360 @@
+{
+ "gabarit": {
+  "carte": {
+   "haut": 370,
+   "largeur": 3100,
+   "hauteur": 1300,
+   "bordure": 24,
+   "ecart": 12
+  },
+  "barre": 170,
+  "gauche": 747,
+  "carre": {
+   "taille": 747,
+   "marge": 0
+  },
+  "contenu": 60,
+  "pied": 0,
+  "bouton": {
+   "largeur": 360,
+   "hauteur": 96,
+   "marge": 48
+  },
+  "debord": 60
+ },
+ "onglets": [
+  {
+   "id": "profil",
+   "nom": "En bref - Onglet par défaut",
+   "court": "En bref"
+  },
+  {
+   "id": "equipement",
+   "nom": "Équipement",
+   "court": "Équipement"
+  },
+  {
+   "id": "magie",
+   "nom": "Magie",
+   "court": "Magie"
+  },
+  {
+   "id": "caracs",
+   "nom": "Caractéristiques & Compétences",
+   "court": "Compétences"
+  },
+  {
+   "id": "monture",
+   "nom": "Compagnon animal",
+   "court": "Compagnon"
+  },
+  {
+   "id": "evolution",
+   "nom": "Évolution",
+   "court": "Évolution"
+  },
+  {
+   "id": "contrat",
+   "nom": "Contrat et postes",
+   "court": "Contrat"
+  },
+  {
+   "id": "camp",
+   "nom": "Camp",
+   "court": "Camp"
+  },
+  {
+   "id": "historique",
+   "nom": "Historique",
+   "court": "Historique"
+  },
+  {
+   "id": "m6bq9cv5r4sghkfvzg20",
+   "nom": "Menu de discussion",
+   "court": "Discussions",
+   "barre": false
+  }
+ ],
+ "ouvert": "profil",
+ "blocs": [
+  {
+   "id": "a-camp",
+   "zone": "contenu",
+   "x": 8,
+   "y": 124,
+   "w": 1566,
+   "h": 940,
+   "onglet": "camp"
+  },
+  {
+   "id": "b-bande",
+   "zone": "contenu",
+   "x": 0,
+   "y": 112,
+   "w": 1582,
+   "h": 287,
+   "onglet": "profil"
+  },
+  {
+   "id": "b-equipement",
+   "zone": "contenu",
+   "x": 0,
+   "y": 400,
+   "w": 798,
+   "h": 670,
+   "onglet": "profil"
+  },
+  {
+   "id": "b-magie",
+   "zone": "contenu",
+   "x": 798,
+   "y": 400,
+   "w": 784,
+   "h": 325,
+   "onglet": "profil"
+  },
+  {
+   "id": "b-progres",
+   "zone": "contenu",
+   "x": 798,
+   "y": 725,
+   "w": 784,
+   "h": 345,
+   "onglet": "profil"
+  },
+  {
+   "id": "bio",
+   "zone": "contenu",
+   "x": 8,
+   "y": 124,
+   "w": 678,
+   "h": 940,
+   "onglet": "historique"
+  },
+  {
+   "id": "co-registre",
+   "zone": "contenu",
+   "x": 8,
+   "y": 124,
+   "w": 1566,
+   "h": 940,
+   "onglet": "contrat"
+  },
+  {
+   "id": "e-bilan",
+   "zone": "contenu",
+   "x": 840,
+   "y": 140,
+   "w": 734,
+   "h": 924,
+   "onglet": "equipement"
+  },
+  {
+   "id": "e-silhouette",
+   "zone": "contenu",
+   "x": 8,
+   "y": 140,
+   "w": 832,
+   "h": 924,
+   "onglet": "equipement"
+  },
+  {
+   "id": "e-tiroir",
+   "zone": "contenu",
+   "x": 8,
+   "y": 140,
+   "w": 1566,
+   "h": 924,
+   "onglet": "equipement"
+  },
+  {
+   "id": "etat",
+   "zone": "portrait",
+   "x": 24,
+   "y": 639,
+   "w": 699,
+   "h": 72,
+   "onglet": "*"
+  },
+  {
+   "id": "ev-graphe",
+   "zone": "contenu",
+   "x": 617,
+   "y": 124,
+   "w": 957,
+   "h": 940,
+   "onglet": "evolution"
+  },
+  {
+   "id": "ev-liste",
+   "zone": "contenu",
+   "x": 8,
+   "y": 124,
+   "w": 609,
+   "h": 940,
+   "onglet": "evolution"
+  },
+  {
+   "id": "h-journal",
+   "zone": "contenu",
+   "x": 686,
+   "y": 124,
+   "w": 888,
+   "h": 940,
+   "onglet": "historique"
+  },
+  {
+   "id": "k-animal",
+   "zone": "contenu",
+   "x": 8,
+   "y": 124,
+   "w": 1566,
+   "h": 200,
+   "onglet": "monture"
+  },
+  {
+   "id": "k-aptitudes",
+   "zone": "contenu",
+   "x": 1122,
+   "y": 283,
+   "w": 452,
+   "h": 781,
+   "onglet": "caracs"
+  },
+  {
+   "id": "k-conseils",
+   "zone": "contenu",
+   "x": 1122,
+   "y": 944,
+   "w": 452,
+   "h": 120,
+   "onglet": "caracs"
+  },
+  {
+   "id": "k-liste",
+   "zone": "contenu",
+   "x": 8,
+   "y": 283,
+   "w": 1114,
+   "h": 781,
+   "onglet": "caracs"
+  },
+  {
+   "id": "k-predilection",
+   "zone": "contenu",
+   "x": 8,
+   "y": 124,
+   "w": 1566,
+   "h": 159,
+   "onglet": "caracs"
+  },
+  {
+   "id": "m-grimoire",
+   "zone": "contenu",
+   "x": 8,
+   "y": 360,
+   "w": 1566,
+   "h": 704,
+   "onglet": "magie"
+  },
+  {
+   "id": "m-roue",
+   "zone": "contenu",
+   "x": 8,
+   "y": 360,
+   "w": 783,
+   "h": 704,
+   "onglet": "magie"
+  },
+  {
+   "id": "m-stats",
+   "zone": "contenu",
+   "x": 0,
+   "y": 124,
+   "w": 1582,
+   "h": 946,
+   "onglet": "magie"
+  },
+  {
+   "id": "mo-detail",
+   "zone": "contenu",
+   "x": 8,
+   "y": 324,
+   "w": 1566,
+   "h": 740,
+   "onglet": "monture"
+  },
+  {
+   "id": "mo-montures",
+   "zone": "contenu",
+   "x": 8,
+   "y": 324,
+   "w": 400,
+   "h": 740,
+   "onglet": "monture"
+  },
+  {
+   "id": "nav",
+   "zone": "barre",
+   "x": 44,
+   "y": 0,
+   "w": 200,
+   "h": 170,
+   "onglet": "*"
+  },
+  {
+   "id": "nom",
+   "zone": "barre",
+   "x": 268,
+   "y": 0,
+   "w": 1046,
+   "h": 118,
+   "onglet": "*"
+  },
+  {
+   "id": "t-tags",
+   "zone": "pictos",
+   "x": 32,
+   "y": 16,
+   "w": 683,
+   "h": 478,
+   "onglet": "*"
+  },
+  {
+   "id": "titre",
+   "zone": "barre",
+   "x": 268,
+   "y": 100,
+   "w": 1046,
+   "h": 68,
+   "onglet": "*"
+  },
+  {
+   "id": "v-discuter",
+   "zone": "pied",
+   "x": 150,
+   "y": 930,
+   "w": 400,
+   "h": 120,
+   "onglet": "*"
+  },
+  {
+   "id": "v-onglets",
+   "zone": "contenu",
+   "x": 0,
+   "y": 0,
+   "w": 1582,
+   "h": 116,
+   "onglet": "*"
+  },
+  {
+   "id": "volet-journal",
+   "zone": "pied",
+   "x": 0,
+   "y": 0,
+   "w": 699,
+   "h": 1252,
+   "onglet": "*"
+  }
+ ]
+}

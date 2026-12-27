@@ -17,6 +17,7 @@ const RULES=[
   ["le tour de négociation","tavern.js",/95\s*-\s*2(\.0)?\s*\*\s*concession/],
   ["le départ après un refus","tavern.js",/quit_concession_coefficient/],
   ["le gabarit (places du dortoir)","body-size.js",/p\.places_dortoir/],
+  ["le recul des écoles opposées","progression.js",/opposite_regression_ratio/],
   ["la pause des apprentissages","agenda.js",/function pauseOf/,/awayOf\??\.?\(state,\s*m\??\.id\)\s*\|\|\s*m\??\.recovery/]
 ];
 for(const [rule,home,pattern,copy=pattern] of RULES){

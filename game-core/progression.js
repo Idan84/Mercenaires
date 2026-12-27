@@ -459,8 +459,19 @@
       return result;
     }
 
-    // Magie : par lancer, XP au sort et à son école (lancer + réussite + vrai effet) ; chaque gain d'école fait perdre
-    // ratio × gain à ses deux écoles opposées, à parts égales (Idan, 2026-10-25). Les sorts ne régressent pas.
+    // La régression d'un gain d'école (combat ou entraînement à l'École ; Idan, 2026-10-25) : raw = { école: XP } → ces
+    // gains, et ratio × gain perdu par ses deux écoles opposées, à parts égales. Les sorts ne régressent pas.
+    function magicSpread(raw){
+      const result={...raw};
+      for(const [school,xp] of Object.entries(raw)){
+        const opposites=oppositeSchools.get(school)||[];
+        for(const other of opposites) result[other]=(result[other]||0)-C.schoolRegressionRatio*xp/opposites.length;
+      }
+      return result;
+    }
+
+    // Magie : par lancer, XP au sort et à son école (lancer + réussite + vrai effet) ; chaque gain d'école fait reculer
+    // ses deux écoles opposées (magicSpread).
     function magicGains(l){
       const schools={},spells={};
       for(const [code,cast] of Object.entries(l.spellCasts||{})){
@@ -469,11 +480,7 @@
         spells[code]=(spells[code]||0)+xp;
         if(cast.school) schools[cast.school]=(schools[cast.school]||0)+xp;
       }
-      const result={...schools};
-      for(const [school,xp] of Object.entries(schools)){
-        const opposites=oppositeSchools.get(school)||[];
-        for(const other of opposites) result[other]=(result[other]||0)-C.schoolRegressionRatio*xp/opposites.length;
-      }
+      const result=magicSpread(schools);
       for(const name of Object.keys(result)) if(!result[name]) delete result[name];
       return {schools:result,spells};
     }
@@ -661,7 +668,7 @@
 
     return {
       constants:C,reputationConstants:R,xpForLevel,levelForXp,startingXp,continuousLevel,xpForContinuous,loadOf,wearsHeavyArmor,
-      gains,starMultiplier,apply,martialSpread,reputationGains,applyReputation,recordActivation:recordUnitActivation,recordStep
+      gains,starMultiplier,apply,martialSpread,magicSpread,reputationGains,applyReputation,recordActivation:recordUnitActivation,recordStep
     };
   }
 

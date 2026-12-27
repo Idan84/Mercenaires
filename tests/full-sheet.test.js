@@ -173,7 +173,7 @@ assert.doesNotMatch(index,/apercu-ui\.js/);
 const css=read("prototype-web/styles.css");
 assert.doesNotMatch(css,/\.fc-pont--equipment/,"plus d'onglet pont : l'Équipement a ses blocs");
 assert.doesNotMatch(data.rendus["e-silhouette"].html,/class="sil"/);
-assert.match(data.rendus["e-silhouette"].css,/background:var\(--culture\)/);
+assert.match(data.rendus["e-silhouette"].css,/background:var\(--cuir-voile\),var\(--cuir-teinte\),#201409 url\("assets\/kit\/cuirs\/panneau-cuir-rouge\.webp"\)/);
 assert.doesNotMatch(read("prototype-web/design/index.html"),/data-mode="cultures"|cultures-lab\.js/);
 assert.ok(!fs.existsSync(path.join(ROOT,"prototype-web/design/api/reglages.php")),"plus d'enregistrement des réglages");
 
@@ -283,7 +283,7 @@ for(const id of ["bio","h-journal"]){
   assert.match(css,/\.entete\{[^}]*font:700 36px\/1\.2 var\(--police-titre\)/);
 }
 assert.match(data.rendus["h-journal"].css,/background-position:-678px 0/);
-assert.match(data.rendus["h-journal"].css,/var\(--culture\)/);
+assert.ok(data.rendus["h-journal"].css.includes("background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes)"),"le cuir de la culture (culture-cuirs.js)");
 assert.match(data.rendus.bio.css,/\.courte::first-letter/);
 assert.match(data.rendus.bio.css,/\.gravure\{[^}]*object-fit:contain/);
 assert.match(data.rendus.bio.css,/\.align-titre\{[^}]*var\(--police-titre\)/);
@@ -485,7 +485,7 @@ assert.match(ui,/\.raccourci\{white-space:nowrap;overflow:hidden\}\.raccourci>\.
 assert.ok(tiroirHtml.includes('<label for="avis" class="appel raccourci">'));
 assert.match(magieCss,/\.tete,\.ligne\{display:grid;grid-template-columns:\d+px \d+px minmax\(0,1fr\)/);
 assert.match(magieCss,/\.ligne:nth-child\(2n\+3\)\{background:rgba\(93,68,41,\.1\)\}/);
-assert.ok(magieCss.includes("var(--culture)")&&magieCss.includes("assets/fiche/competences/cuir.webp"));
+assert.ok(magieCss.includes("background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes)"),"le bandeau : la recette des cuirs de la culture");
 assert.doesNotMatch(magieCss,/velours/);
 assert.ok(magieCss.includes("assets/fiche/competences/dorure.webp"));
 // Un objet qui retire (le malus d'un casque) : en rouge ; les objets pareils (six bagues) : une case, leur nombre, leur somme.
@@ -879,7 +879,7 @@ assert.match(ui,/if\(actif&&actif\.offsetParent===liste&&actif\.offsetTop\+actif
   assert.ok(gl.x+gl.w<=gg.x,"côte à côte");
   assert.equal(gl.y+gl.h,gg.y+gg.h,"les deux cadres finissent au même niveau");
   assert.equal(gl.x+gl.w,gg.x);
-  assert.ok(data.rendus["ev-liste"].css.includes("var(--culture)"));
+  assert.ok(data.rendus["ev-liste"].css.includes("var(--cuir-voile),var(--cuir-teinte) #717171"));
   const evVue={...vue,prenom:"Goruk",evolution:{periodes:[{cle:"7j",court:"7j",long:"7 derniers jours"},{cle:"30j",court:"30j",long:"30 derniers jours",actif:true}],
     groupes:[{cle:"stats",nom:"Caractéristiques",ouvert:true,hausses:2,baisses:1,lignes:[{cle:"stats:Force",nom:"Force",de:73,a:82,delta_txt:"+9",actif:true},
       {cle:"stats:Courage",nom:"Courage",de:34,a:38,delta_txt:"+4"},{cle:"stats:Charisme",nom:"Charisme",de:30,a:28,delta_txt:"−2",baisse:true}]},
@@ -1270,7 +1270,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.deepEqual([haut.x,haut.y,haut.w,haut.h],[8,124,1566,159]);
   // Les seules sources de teintes sont la culture courante et les neuf couleurs de Magie.
   for(const id of ["k-predilection","k-liste"])
-    assert.ok(data.rendus[id].css.includes('var(--culture) url("assets/fiche/competences/cuir.webp")'));
+    assert.ok(data.rendus[id].css.includes("background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes)"));
   assert.ok(ui.includes("ref.cultureColors?.rows")&&ui.includes("--culture:${vue.couleur_culture"));
   const imageJeu=src=>assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",src)),src);
   for(const style of Object.keys(copie.competences.styles)){
@@ -1629,7 +1629,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
     for(const sens of [-1,1]) assert.ok(data.rendus[id].html.includes('data-tour="'+sens+'"'));
     assert.doesNotMatch(data.rendus[id].css,/overflow(-y)?:\s*(auto|scroll)/);
   }
-  assert.match(data.rendus["k-animal"].css,/var\(--culture\)/);
+  assert.ok(data.rendus["k-animal"].css.includes("background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes)"));
   const copie=JSON.parse(read("data/reference/character-sheet-copy.json"));
   assert.deepEqual(Object.keys(copie.monture.statuts),["equipee","apprivoisee","a_apprivoiser","grange","repos"]);
 

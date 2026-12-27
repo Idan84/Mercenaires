@@ -304,10 +304,18 @@ s'écrasent pas), qui prime sur celle du dépôt au chargement du jeu. Le style 
 endroit ([doc 16](/design/#doc=16-camp-calendar.md)).
 Le cuir de chaque culture aussi (Idan, 2026-12-26 : « Taille du cuir. Voile sur le cuir. et couleur qui va teinter les
 cuirs de la culture ») : sa taille (25 à 400 %) et son voile (une couleur et son opacité), enregistrés au même endroit
-(« cuirs »). La couleur de la culture teint le cuir en lumière douce (`culture-cuirs.js`). Chaque culture garde sa
-texture actuelle (kit, sinon barre du camp), teintée par-dessus. Par défaut : 100 %, le voile du kit, sinon aucun. Le réglage s'applique à tous les cuirs de la
-culture : cartouche du nom (fiche au survol, pop-up, fiche complète) et panneaux de cuir. Étape 1 (Design Lab) faite ;
-le jeu les prendra à l'étape 2.
+(« cuirs »). Tous les cuirs de la culture suivent une seule recette, celle de l'onglet Équipement (Idan, 2026-12-27 :
+« On valide la methode » ; « On passe tout en mode couleur », `culture-cuirs.js`) : le centre du panneau de cuir rouge
+du kit donne la lumière et le grain, la couleur de la culture posée en mode « color » à 94 % donne la teinte, le voile
+se pose par-dessus. Une culture claire donne donc un cuir foncé de sa teinte ; si ça ne marche pas, une variante de
+méthode ou de texture, comme pour le HUD. Par défaut : taille 100 % (le cuir à 160 % de la largeur du bloc), aucun
+voile. Le jeu pose la recette et le réglage en variables CSS sur chaque bloc de la fiche complète et sur la fiche au
+survol ; la bible garde une recette par défaut dans son CSS commun. Elle vaut pour l'En bref (équipement, période),
+les Compétences (bandeau, catégorie choisie, ligne choisie), la Magie, la Monture, l'Historique, l'onglet actif, la
+page de gauche d'Évolution (le registre sur la teinte posée sur un gris moyen) et les armes et la solde de la fiche au
+survol. Le panneau de laiton de l'onglet Équipement la prend sur son seul cuir, sans la taille. Les cartouches du nom
+gardent la texture de leur kit, sans la couleur (Idan, 2026-12-27 : « Les cartouches suivent la texture du kit »). La
+barre des onglets reste brune.
 La dorure reste indépendante. L’emblème central suit le style de combat. Les mages partagent le grimoire et
 portent le picto de leur école sur les pages, avec la même couleur que dans Magie.
 À droite, les ports d’armure et les aptitudes restent visibles jusqu’à l’ouverture du volet de l’intendant.

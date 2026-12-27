@@ -47,6 +47,27 @@ function campWorkHtml(c,course){
     ?`<p class="camp-work-output">${esc(String(copy.output||"").replace("{total}",fmt(resourceDaily(rules,c))))}</p>`:"";
   return output+offer+(rows?`<div class="study-list"><h4>${esc(copy.title||"")} (${fmt(entries.length)} / ${fmt(slots)})</h4><div class="merc-tiles">${rows}</div></div>`:"");
 }
+// Ceux qui travaillent au lieu, dans son parchemin (Idan, 2026-12-26 : le Palais, « proche du module les mercenaires
+// présents (juste une variante) ») : le bouton et le parchemin ouvert à droite, comme « À l'entraînement »
+// (camp-buildings-ui.js, presenceButton et presenceSheet) ; chacun avec ce que dit l'ancienne carte (dès demain,
+// intimidé ou convaincu, ce qu'il rapporte). On l'y envoie et on l'en retire par le menu Discuter de sa fiche.
+function campWorkPresence(c,code){
+  const course=Object.keys(CAMP_WORKS).find(k=>campWorkRules(k)?.HALL===code),rules=course?campWorkRules(course):null;
+  if(!c||!rules||!(rules.slots(c)>0)) return null;
+  const copy=campWorkCopy(course).panel||{},labels=game.referenceData?.persuasionDialogue?.labels||{};
+  const entries=rules.entriesOf(c),n=entries.length,nobody="Personne aujourd’hui";
+  const cards=entries.map(entry=>{
+    const m=c.company.roster.find(x=>x.id===entry.id);
+    if(!m) return "";
+    const notes=[entry.startDay>c.day?copy.starting:"",entry.approach&&typeof studyFill==="function"?studyFill(labels[entry.approach]||"",m):"",
+      rules.workerOutput?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(m))):""].filter(Boolean);
+    return presenceCard(m,{detail:notes.join(" · ")});
+  }).filter(Boolean);
+  return {html:presenceButton(code,copy.title||"",n?`${fmt(n)} mercenaire${n>1?"s":""}`:nobody),
+    panneau:presenceSheet(code,{title:copy.title||"",places:{used:n,total:rules.slots(c)},cards,empty:nobody})};
+}
+if(typeof parcheminUi!=="undefined") parcheminUi.brique("ouvriers",({c,code,level})=>level?campWorkPresence(c,code):"");
+
 function lumberHtml(c){ return campWorkHtml(c,"lumber"); }
 function mineHtml(c){ return campWorkHtml(c,"mine"); }
 function palaceHtml(c){ return campWorkHtml(c,"palace"); }

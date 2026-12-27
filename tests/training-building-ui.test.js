@@ -148,9 +148,10 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 
 // Les autres bâtiments qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
 // bâtiments ») ; ceux qui ont une fonction en plus gardent leur page pour l'instant.
-for(const code of ["ludus","blade_circle","watchtower","terror_cave"]) assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
-for(const code of ["survival_academy","alchemy_lab","lumber_camp","miners_guild","pleasure_palace","dungeon","trainer_barn"])
-  assert.equal(run(`trainingBuildingUi.handles("${code}")`),false,code);
+// Puis l'Académie, le Labo, la Grange, le Palais et le Cachot (Idan, 2026-12-26) ; pas encore la Cabane ni la Guilde.
+for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon"])
+  assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
+for(const code of ["lumber_camp","miners_guild"]) assert.equal(run(`trainingBuildingUi.handles("${code}")`),false,code);
 // Le Cercle : la carte du Maître des lames, la paie des gardes du corps sous le niveau, comme aux Bains.
 levels.blade_circle=2;effects={bodyguardPay:.1};
 run('openBuildingPage("blade_circle")');

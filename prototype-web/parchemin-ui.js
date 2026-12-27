@@ -73,9 +73,11 @@ const parcheminUi=(()=>{
       fenetre:plans?campPlansWindow(c,free,{close,parent:code,sub:room=>room.entraine}):""};
   });
   // « À l'entraînement » : le module des mercenaires présents (camp-buildings-ui.js), le bouton et son panneau à
-  // droite ; une salle pas encore construite n'en a pas.
-  brique("entrainement",({c,code,level})=>{
+  // droite ; une salle pas encore construite n'en a pas, ni un lieu où l'on n'apprend rien (le hall de la Grange, du
+  // Palais), sauf s'il y a quelqu'un.
+  brique("entrainement",({c,code,level,row})=>{
     if(!level) return "";
+    if(!presenceTrainingText(row)&&!schoolStudents(c,code).length) return "";
     const presence=presenceTraining(c,code);
     return {html:presence.button,panneau:presence.sheet};
   });

@@ -407,9 +407,13 @@ ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un
 Ce que fait le niveau s'écrit sous le sous-titre, comme aux Bains : les déserteurs repérés par la Tour de guet, la paie
 des gardes du corps au Cercle. Sous « Améliorer », ce que le niveau suivant apporte (la brique « Améliorer »,
 ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux
-autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Ceux qui ont une fonction en
-plus (apprentissages, corvées, Palais, Cachot, Grange) gardent leur ancienne page pour l'instant. Ces parchemins sont
-écrits par le template des parchemins (doc 23).
+autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Puis (Idan, 2026-12-26 :
+« Ici rien de particulier, comme le Ludus ») l'Académie de la survie, le Labo d'alchimie, la Grange du dresseur et le
+Palais des plaisirs, avec ceux qui y travaillent (« Au Palais », une variante des mercenaires présents) ; et le Cachot :
+les prisonniers (« Au cachot ») et « Avoir une discussion approfondie », grisé, à venir. Leurs actions (apprendre,
+apprivoiser, corvées, cachot) passent par le menu Discuter de la fiche ; les montures restent à l'Intendance. La Cabane,
+la Guilde et la Cave gardent leur ancienne page pour l'instant. Ces parchemins sont écrits par le template des
+parchemins (doc 23).
 
 **La brique « Améliorer »** (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles. On va
 mettre ça sur toutes les pages du jeu »), la même sur tous les parchemins (Dispensaire, Bains et Sauna, École et ses
@@ -589,7 +593,10 @@ Données : `data/reference/mounts.json` ; fiches des animaux : doc 04.
   10) ; chaque animal loge dans la sienne : **Écuries** (chevaux, licorne, Pégase), **Chenil** (loup, cerbère, molosse),
   **Serre** (les papillons), **Souille** (les bêtes à cornes, 2026-11-16). On s'entraîne à la Serre avec son papillon
   (Papillons et Compagnon animal), à la Souille avec sa bête (**Bêtes à cornes** et Compagnon animal). Le Nid de griffon
-  viendra avec le griffon.
+  viendra avec le griffon. Cinq ailes de plus (Idan, 2026-12-26), mêmes prix, durées et places, chacune avec sa
+  compétence : la **Volière** (les rapaces, Rapaces), la **Tanière** (les dragons, Dragons), la **Toile** (les
+  araignées, Araignées géantes), la **Fauverie** (les félins, Félins), la **Fosse** (les grands monstres, Grands
+  monstres). Pas encore d'animal pour elles ; leur phrase et leurs titres de niveau restent à écrire.
 
 | Animal | Aile | Entretien | Rang d'échange | Alignement | Entêtement | Places | Vendu par | Capture (doc 17 §23) |
 |---|---|---:|---:|---|---:|---:|---|---|

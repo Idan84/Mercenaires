@@ -1,5 +1,5 @@
 /* L'onglet Monture, le bandeau (Chatty, PR 978, 2026-12-22) : Compagnon animal et ses neuf familles sur le cuir de sa culture, la famille de la monture choisie mise en avant ; au survol, la compagnie. */
-.carte{--vin:#731f17;--brun:#653e1f;--ivoire:#fff0d4;--or-doux:#ffdc95;--filet:1.6px solid #99612666;line-height:1.08}
+.carte{--vin:var(--bordeaux);--brun:#653e1f;--ivoire:#fff0d4;--or-doux:#ffdc95;--filet:1.6px solid #99612666;line-height:1.08}
 [hidden]{display:none!important}
 button{color:inherit;font:inherit;cursor:pointer;background:none;padding:0;border:0}
 button:focus-visible,summary:focus-visible,.c:focus-visible{outline:3px solid #dfaa57;outline-offset:-4px}

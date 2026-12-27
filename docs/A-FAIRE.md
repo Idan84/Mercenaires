@@ -27,7 +27,8 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [ ] Parchemins : une seule règle pour tous (Idan, 2026-12-27 : « l'harmonisation, c'est pas qu'un probleme visuel,
   c'est aussi un probleme de maintenance. On change un truc, ça doit changer partout ») : camp, recrues, création,
   École (dessiné en canvas), discussions ; un seul bord, une seule ombre.
-- [ ] Rouge : #7a1f1c partout, bordeaux et titres (Idan, 2026-12-27 : « On met partout 7a1F1c »).
+- [x] Rouge : #7a1f1c partout, bordeaux et titres (Idan, 2026-12-27 : « On met partout 7a1F1c ») : un seul jeton,
+  `--bordeaux` dans `commun.css`, lu par le jeu, la création, la fiche complète et la charte.
 - [x] Fiche complète dans le jeu (Idan, 2026-12-27 : « Bible : 1 ») : ses sources dans `prototype-web/fiche-complete/`
   (un CSS, un HTML, des textes par bloc), rassemblées par `scripts/build-fiche-complete.js` ; la bible n'est plus lue.
 - [ ] Bulles : une seule bulle pour le jeu et la fiche complète, avec le nouveau design d'Idan (« encore ancien

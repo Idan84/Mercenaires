@@ -53,8 +53,13 @@ function cssRule(file, selector) {
   return css.slice(start, end + 1);
 }
 // La valeur d'une variable déclarée dans une règle (« --encre:#2c1b10 »).
+// Un fichier peut avoir plusieurs règles du même sélecteur (commun.css : trois « :root ») : on les lit toutes.
 function cssVar(file, selector, name) {
-  const m = cssRule(file, selector).match(new RegExp(`(?:^|[;{\\s])--${name}:([^;}]+)`));
+  const css = CSS[file], rules = [];
+  for (let i = css.startsWith(selector + "{") ? 0 : css.indexOf("\n" + selector + "{"); i >= 0; i = css.indexOf("\n" + selector + "{", i + 1))
+    rules.push(css.slice(i, css.indexOf("}", i) + 1));
+  if (!rules.length) cssRule(file, selector);
+  const m = rules.join("").match(new RegExp(`(?:^|[;{\\s])--${name}:([^;}]+)`));
   if (!m) throw new Error(`Variable --${name} introuvable dans ${selector} (${file})`);
   return m[1].trim();
 }
@@ -79,7 +84,8 @@ const PALETTE = [
   fromRoot("or-clair", "Or clair sur fond sombre : texte du bouton d'Idan, titre de l'en-tête, étape en cours, contours de focus."),
   fromRoot("ivoire", "Texte clair sur la scène sombre : réplique de Cruxor, noms des médaillons au survol."),
   fromRoot("texte-inactif", "Libellés des étapes pas encore atteintes, sur fond sombre."),
-  fromRoot("bordeaux", "Bordeaux de la charte ; utilisé par quelques textes de l'ancienne interface (styles.css)."),
+  // Un seul bordeaux pour tout le jeu (Idan, 2026-12-27 : « On met partout 7a1F1c ») : le jeton de commun.css.
+  color("bordeaux", cssVar(CM, ":root", "bordeaux"), "Le bordeaux du jeu, un seul : titres, croix, liens, la fiche complète comprise."),
   fromRoot("laiton", "Laiton : losange des étapes franchies, sur fond sombre."),
   fromRoot("trait", "Trait fin sur le parchemin (encre secondaire à 40 %), déclaré dans la charte ; encore utilisé par aucun écran."),
 ];

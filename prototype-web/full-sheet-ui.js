@@ -969,7 +969,7 @@ function ficheBaseCss(){
   const img=Object.entries(ficheData()?.images||{}).map(([k,u])=>`--img-${k.replace(/_/g,"-")}:url("${u}")`).join(";");
   return `:host{all:initial;display:block;position:absolute;inset:0;overflow:hidden}
 .carte{position:absolute;left:0;top:0;box-sizing:border-box;overflow:hidden;
---encre:#2c1b10;--encre-2:#64492e;--trait:rgba(93,68,41,.4);--or:#c9a461;--or-clair:#f0d395;--parchemin:#eadcbc;--bordeaux:#521719;
+--encre:#2c1b10;--encre-2:#64492e;--trait:rgba(93,68,41,.4);--or:#c9a461;--or-clair:#f0d395;--parchemin:#eadcbc;
 --police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;${img};--img-parchemin:url("assets/creation/parchemin.webp");
 font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 .carte *,.carte *::before,.carte *::after{box-sizing:border-box}

@@ -717,13 +717,13 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-turn-weapon .hc-weapon-name{text-align:left;padding:0 5px;font-size:22px;height:48px}
 .mission-turn-kit .mission-turn-move{color:#f6d797;text-align:center}
 .mission-turn-move b{display:block;color:#ffefcf;font:700 28px/1 var(--police-texte)}
-.mission-turn-page .mission-turn-tags{font-size:18px;color:#7a1f1c}
+.mission-turn-page .mission-turn-tags{font-size:18px;color:var(--bordeaux)}
 .mission-turn-pop.player .mission-turn-tags.is-ready{color:#204925}
 .mission-turn-plain{display:flex;align-items:stretch;width:640px;min-height:260px;border:3px double #cda45e;border-radius:10px;overflow:hidden;background:#15100c}
 .mission-turn-plain-portrait{flex:none;display:grid;place-items:center;width:224px;border-right:3px double #cda45e;background:linear-gradient(#240d03a6,#140804e6),url("assets/fiche/competences/cuir.webp") center/cover}
 .mission-turn-plain-portrait > *{width:190px;height:190px;border-radius:50%;overflow:hidden}
 .mission-turn-plain .hc-page{position:relative;inset:auto;flex:1;gap:6px;padding:15px}
-.mission-turn-plain .mission-turn-title{margin:0;color:#741f19;text-align:center;font:700 26px/1.08 var(--police-texte,"EB Garamond",Georgia,serif);text-wrap:balance}
+.mission-turn-plain .mission-turn-title{margin:0;color:var(--bordeaux);text-align:center;font:700 26px/1.08 var(--police-texte,"EB Garamond",Georgia,serif);text-wrap:balance}
 .mission-turn-plain .mission-turn-kit{grid-template-columns:minmax(0,1fr) 115px}
 .mission-turn-plain--hidden .mission-turn-title{font-size:36px}
 .mission-turn-plain-portrait b{display:grid;place-items:center;background:url("assets/kit/cadres/anneau.webp") center/cover,radial-gradient(#493322,#100907);color:#f6d797;font:italic 600 100px/1 var(--police-texte,"EB Garamond",Georgia,serif)}
@@ -2413,7 +2413,7 @@ body[data-screen="camp"][data-camp-scene="dormitory"] .dormitory-panel{margin-le
 .dorm-build-sheet{gap:clamp(5px,calc(.9 * var(--vh)),9px)}
 .dorm-build-sheet .build-slaves{justify-self:center;margin:6px 0 2px}
 .dormitory-panel{flex:none;width:var(--parchemin-w);max-width:100%;margin-left:calc(var(--parchemin-x) - max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px)}
-.dorm-sheet{--encre:#2c1b10;--encre-2:#64492e;--bordeaux:#7a1f1c;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
+.dorm-sheet{--encre:#2c1b10;--encre-2:#64492e;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
   position:relative;isolation:isolate;display:grid;gap:clamp(5px,calc(.9 * var(--vh)),9px);box-sizing:border-box;padding:clamp(26px,calc(4 * var(--vh)),40px) clamp(28px,calc(2.4 * var(--vw)),40px);color:var(--encre);font:500 17px/1.3 var(--police-texte)}
 /* Le parchemin commun (Idan, 2026-12-26 : « fais une classe CSS pour tout harmoniser d'un coup plus tard ») : la largeur,
    les marges intérieures (40 px partout) et l'écart entre les cartes (10 px) de tous les parchemins du camp. Les valeurs
@@ -3027,7 +3027,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
    espacées pour le lieu, EB Garamond pour le reste ; un filet qui s'affine jusqu'à disparaître et entre dans sa fleur de
    lys ; l'illustration dans un double filet d'or, comme une toile ; au survol, un halo doré qui épouse le parchemin.
    Chaque annonce est clouée au panneau, un peu de travers ; l'ombre tombe à gauche (la lumière vient de la droite). */
-.mission-board,.mission-detail{--fil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 2' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.55' stop-opacity='.85'/%3E%3Cstop offset='1'/%3E%3C/linearGradient%3E%3Cpolygon points='0,1 100,0 100,2' fill='url(%23g)'/%3E%3C/svg%3E");--fil-v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpolygon points='1,0 2,50 1,100 0,50' fill='url(%23g)'/%3E%3C/svg%3E");--encre:#2c1b10;--encre-secondaire:#64492e;--or:#c9a461;--or-clair:#f0d395;--bordeaux:#7a1f1c;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif}
+.mission-board,.mission-detail{--fil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 2' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.55' stop-opacity='.85'/%3E%3Cstop offset='1'/%3E%3C/linearGradient%3E%3Cpolygon points='0,1 100,0 100,2' fill='url(%23g)'/%3E%3C/svg%3E");--fil-v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpolygon points='1,0 2,50 1,100 0,50' fill='url(%23g)'/%3E%3C/svg%3E");--encre:#2c1b10;--encre-secondaire:#64492e;--or:#c9a461;--or-clair:#f0d395;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif}
 .board-notice{--parch-edge:calc(var(--board-w) * .022);--u:calc(var(--board-w) * .001);--ombre:drop-shadow(calc(var(--u) * -4) calc(var(--u) * 8) calc(var(--u) * 6) rgba(0,0,0,.65));position:relative;display:flex;flex-direction:column;align-items:center;justify-self:center;width:calc(var(--w,1) * 100%);height:calc(var(--h,.88) * 100%);min-height:0;box-sizing:border-box;padding:calc(var(--parch-edge) * .45) calc(var(--parch-edge) * .4) calc(var(--parch-edge) * .35);border:var(--parch-edge) solid transparent;--feuille:url("assets/taverne/feuille-1.webp");background:var(--feuille) 0 0 / 100% 100% no-repeat border-box;color:var(--encre);font-family:var(--police-texte);text-align:center;--papier:brightness(var(--tone,1)) hue-rotate(var(--hue,0deg)) saturate(var(--sat,1));filter:var(--papier) var(--ombre);rotate:var(--tilt,0deg);translate:0 calc(var(--u) * var(--dy,0));transform-origin:50% 0;transition:filter .12s ease}
 /* La matière du papier, découpée à la forme de la feuille (même image, en masque) : le froissé éclairé par la
    droite (papier-froisse.webp, tiré de la texture CC0 « Paper003 » d'ambientCG), plié en trois ; dessous, l'ombre qui
@@ -3364,7 +3364,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .hc-stat+.hc-stat,.hc-kit-item+.hc-kit-item,.hc-foot.is-2>.hc-mount,.mission-turn-move{
   border-inline-start:1px solid #91653170}
 .hc-label,.hc-heading,.mission-turn-gauge>span:first-child,.mission-turn-move{
-  font:700 16px/1.15 var(--police-titre);color:#741f19}
+  font:700 16px/1.15 var(--police-titre);color:var(--bordeaux)}
 .hc-stats .rep-stars{font-size:21px;gap:0}
 .hc-stats .rep-star:not(.rep-star--empty){filter:drop-shadow(0 1px 1px #462a1299)}
 .hc-hearts{display:inline-flex;gap:1px}
@@ -3440,7 +3440,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .hover-card .hc-page.hc-welcome{padding:18px 34px 46px;gap:12px;justify-items:center;text-align:center}
 .hc-welcome-line,.hc-welcome-join{margin:0;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
 .hc-welcome-line{font:italic 500 26px/1.1 var(--police-texte);color:var(--encre-2)}
-.hc-welcome-join{font:700 28px/1.05 var(--police-texte);color:#741f19}
+.hc-welcome-join{font:700 28px/1.05 var(--police-texte);color:var(--bordeaux)}
 .hc-welcome .hc-fente--h{margin:0}
 .hc-welcome-pay{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));height:83px}
 .hc-welcome-pay .hc-label{color:#f6d797}

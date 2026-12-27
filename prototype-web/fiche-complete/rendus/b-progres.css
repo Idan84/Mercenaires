@@ -1,5 +1,5 @@
 /* En bref, les progrès (Chatty, PR 981, 2026-12-22) : les quatre périodes. */
-.carte{--vin:#741f19;--ambre:#a77539;--ivoire:#ffefcf;--or-doux:#f6d797;--brun:#654123;
+.carte{--vin:var(--bordeaux);--ambre:#a77539;--ivoire:#ffefcf;--or-doux:#f6d797;--brun:#654123;
   --filet:linear-gradient(90deg,transparent,#9e733a,#9e733a,transparent)}
 button{border:none;background:none;cursor:pointer;padding:0;color:inherit;font:inherit}
 button:focus-visible,.r:focus-visible+label{outline:3px solid #d5983c;outline-offset:3px}

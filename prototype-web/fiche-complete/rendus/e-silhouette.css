@@ -1,5 +1,5 @@
 /* L'onglet Équipement, la tenue (Chatty, PR 967, 2026-12-22 ; Idan : « Remplacer la silhouette ») : les 23 emplacements sur le cuir de sa culture ; le nom sous la case vient de character-sheet-copy.json (courts). */
-.carte{--creme:#ffefcf;--rouge:#741f19;--regle:#95612870;--talon:#f6d797;font:500 33px/1.04 var(--police-texte)}
+.carte{--creme:#ffefcf;--rouge:var(--bordeaux);--regle:#95612870;--talon:#f6d797;font:500 33px/1.04 var(--police-texte)}
 .carte button,.carte select{margin:0;padding:0;border:0;color:inherit;font:inherit;background:none;cursor:pointer}
 .carte button:hover,.carte select:hover{filter:brightness(1.2)}
 .carte :focus-visible{outline:4px solid #ffc756;outline-offset:-4px}

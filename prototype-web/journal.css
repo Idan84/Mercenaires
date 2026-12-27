@@ -1,6 +1,6 @@
 /* Bulletin et livre · scène de référence 1920 × 1080, zoom du jeu. */
 #company-journal{
-  --ink:#361d12;--wine:#791c19;--honey:#f9d998;--warm:#704725;--jade:#225038;
+  --ink:#361d12;--wine:var(--bordeaux);--honey:#f9d998;--warm:#704725;--jade:#225038;
   --book:url("assets/fiche/historique/memoires.webp");
   --paper:url("assets/fiche/contrat/parchemin-recettes.webp");
   --foot:url("assets/fiche/contrat/pied-bilan.webp");

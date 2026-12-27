@@ -17,6 +17,9 @@
    couleurs) ; la découpe en neuf morceaux est celle de .cap-btn (styles.css). */
 :root{--bouton-texte:#f0d395;--bouton-texte-survol:#ffe3a6}
 
+/* Le bordeaux du jeu, un seul (Idan, 2026-12-27 : « On met partout 7a1F1c ») : titres, croix, liens, la fiche complète
+   comprise (ses blocs le lisent par héritage). Un écran ne le redéfinit pas, sauf pour un texte clair sur fond sombre. */
+:root{--bordeaux:#7a1f1c}
 /* La croix d'un parchemin ouvert, la même partout (audit, Idan, 2026-12-27 : trois classes, deux couleurs, un survol présent
    ou absent) : × bordeaux de 48 px, en haut à droite, qui grossit au survol (celle des registres et des plans). Un écran ne
    règle que sa place : --croix-haut, --croix-droite. */

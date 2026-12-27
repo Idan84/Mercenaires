@@ -4,7 +4,7 @@
 h3,h4,p,ul{margin:0;padding:0}
 [data-mesure]{white-space:nowrap;min-width:0;display:block}
 
-.carte{--vin:#791e20;--mer:#255666;color:#301a10;background-position:right top;background-color:#f6e2bf}
+.carte{--vin:var(--bordeaux);--mer:#255666;color:#301a10;background-position:right top;background-color:#f6e2bf}
 header{height:198px;padding:48px 78px 0 76px;display:flex;align-items:center;position:relative}
 header::after,.cause::before,.vide h3::after{content:"";position:absolute;bottom:0;left:4%;right:4%;height:2px;background:linear-gradient(90deg,transparent,#8e5828,#8e5828,transparent)}
 header::before{content:"";position:absolute;left:50%;bottom:-6px;background:#915929;width:13px;height:13px;transform:rotate(45deg)}

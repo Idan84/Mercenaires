@@ -1,5 +1,5 @@
 /* L'onglet Monture, le détail (Chatty, PR 978, 2026-12-22) : le portrait 9:16, Aperçu et Caractéristiques (côte à côte s'il est seul), l'écurie sans image. */
-.carte{--vin:#731f17;--brun:#653e1f;--ivoire:#fff0d4;--or-doux:#ffdc95;--filet:1.6px solid #99612666;line-height:1.08}
+.carte{--vin:var(--bordeaux);--brun:#653e1f;--ivoire:#fff0d4;--or-doux:#ffdc95;--filet:1.6px solid #99612666;line-height:1.08}
 [hidden]{display:none!important}
 button{color:inherit;font:inherit;cursor:pointer;background:none;padding:0;border:0}
 button:focus-visible,summary:focus-visible,.c:focus-visible{outline:3px solid #dfaa57;outline-offset:-4px}

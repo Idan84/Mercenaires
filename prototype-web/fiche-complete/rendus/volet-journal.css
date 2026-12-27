@@ -12,7 +12,7 @@ button:focus-visible{outline:3px solid #a34a15;outline-offset:3px}
 .page>*{flex:none}
 h3,p,ol{margin:0;padding:0;list-style:none}
 .fermer{position:absolute;top:0;right:-14px;width:59px;height:59px;color:#ffe8b6;font-size:29px;background:url("assets/creation/bouton-brun.webp") center/100% 100% no-repeat}
-.entete{margin:7px 45px 0 14px;text-align:center;white-space:nowrap;font:700 39px/1.2 var(--police-titre);color:#712114}
+.entete{margin:7px 45px 0 14px;text-align:center;white-space:nowrap;font:700 39px/1.2 var(--police-titre);color:var(--bordeaux)}
 .compte,.vide{text-align:center;margin:6px 0 23px;font:italic 500 29px/1.14 var(--police-texte);color:#654123}
 .vide{margin:auto;font-size:35px}
 .entrees{font:500 32px/1.04 var(--police-texte);display:flex;flex-direction:column}

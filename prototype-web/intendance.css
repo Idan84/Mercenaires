@@ -1,5 +1,5 @@
 /* Intendance. Repère de jeu et parchemin du dortoir, indépendants du rang de renommée. */
-.qm-menu,.qm-box,#merchant-content,#steward-talk-dialog{--qm-title:"Cinzel",Georgia,serif;--qm-body:"EB Garamond",Georgia,serif;--qm-wine:#741f19}
+.qm-menu,.qm-box,#merchant-content,#steward-talk-dialog{--qm-title:"Cinzel",Georgia,serif;--qm-body:"EB Garamond",Georgia,serif;--qm-wine:var(--bordeaux)}
 .qm-menu{width:var(--parchemin-w);position:fixed;left:var(--parchemin-x);top:calc((var(--zone-haut) + 100 * var(--dvh) - var(--zone-bas)) / 2);transform:translateY(-50%);margin:0}
 .qm-menu .dorm-sheet{gap:12px}
 .qm-arms{position:relative}
@@ -76,7 +76,7 @@
 
 /* Registre relié, les pages et anneaux restent fixes quand on change de rubrique. */
 #qm-window[data-view="pay"] .qm-box{width:1510px;height:752px;padding:20px}
-#qm-window[data-view="pay"] #qm-title{position:absolute;left:20px;top:76px;width:555px;z-index:1;font-size:33px;line-height:1.3;color:#741f19;text-shadow:none}
+#qm-window[data-view="pay"] #qm-title{position:absolute;left:20px;top:76px;width:555px;z-index:1;font-size:33px;line-height:1.3;color:var(--qm-wine);text-shadow:none}
 #qm-window[data-view="pay"] #qm-title::before{display:none}
 #qm-window[data-view="pay"] #qm-title::after{position:absolute;top:51px;filter:brightness(.7)}
 #social-policy-panel{position:relative;display:grid;grid-template-columns:555px 1fr;height:100%;text-align:center;color:#301a10}
@@ -92,7 +92,7 @@
 .qm-index button[aria-pressed=true]{color:#fff3d4;background:#721f1b url("assets/fiche/competences/cuir.webp") center/cover;background-blend-mode:multiply;box-shadow:0 5px 8px #54221170, inset 0 0 0 3px #be8c45,inset 0 0 0 6px #401304;border:2px solid #553212;border-radius:10px}
 .qm-rate{padding:44px 68px}
 .qm-rate img{width:75px;height:75px}
-.qm-rate h3,.qm-rate output{color:#741f19;font:700 48px/1 var(--qm-body);margin:7px auto}
+.qm-rate h3,.qm-rate output{color:var(--qm-wine);font:700 48px/1 var(--qm-body);margin:7px auto}
 .qm-rate p{font:italic 500 28px/1.26 var(--qm-body);margin:10px auto}
 .qm-rate p:last-child{max-width:570px}
 .qm-rate .dorm-rule{margin:27px auto;width:64%;height:18px;background:url("assets/kit/ornements/ornement-croix.webp") center/100% 100%;filter:brightness(.64)}

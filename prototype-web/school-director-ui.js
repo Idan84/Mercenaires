@@ -58,11 +58,11 @@ function campPostLabel(post,m){
   return directorFill(campPostCopy(post).label||"",m);
 }
 
+// Les candidats : la règle du poste (canOffer, camp-posts.js), la même que Discuter → Proposer un poste (Idan, 2026-12-27 :
+// « On peut toujours nommer. Meme en mission. ») ; la recrue du jour reste, grisée (arrival).
 function schoolPostCandidates(c,post="director"){
-  const rules=campaignRules();
-  const company=c.company,lieutenants=company.lieutenantIds||[];
-  return company.roster.filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&m.id!==company.medicId
-      &&!lieutenants.includes(m.id)&&!MercenairesCampPosts.postOf(c,m)&&!rules.expeditionOf(c,m.id))
+  const rules=schoolDirectorRules(post);
+  return c.company.roster.filter(m=>{ const r=rules.canOffer(c,m); return r.ok||r.arrival; })
     .sort((a,b)=>postSkillValue(post,b)-postSkillValue(post,a));
 }
 

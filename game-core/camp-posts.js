@@ -48,10 +48,28 @@
     for(const post of POSTS){ const m=holderOf(state,post); if(m) masters[post.building]=m; }
     return masters;
   }
+  // Ce qui empêche un mercenaire de tenir un poste du camp, la même règle pour tous les postes et le lieutenant : le
+  // capitaine ; le cachot (Idan, 2026-11-04 : pas de poste) ; la recrue du jour (Idan, 2026-11-02 : un poste attend le
+  // lendemain matin ; arrival) ; un lieutenant (il reste sur le terrain, Idan, 2026-10-25), l'intendant, le médecin ou un
+  // autre poste. Pas la mission (Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. »). as : la fin de la phrase
+  // (« être intendant », « diriger le Ludus ») ; except : le poste visé ("lieutenant", "steward", "medic" ou une clé de
+  // POSTS). {reason, arrival} ou null.
+  function blocker(state,m,{as,except}={}){
+    const company=state.company,id=key=>company[key]!=null&&company[key]===m.id;
+    if(m.id===company.captainId) return {reason:`Le capitaine ne peut pas ${as}.`};
+    if(m.dungeon) return {reason:"Il est au cachot."};
+    if(Number(m.contract?.joinDay)>state.day) return {reason:"Il rejoint la compagnie demain matin.",arrival:true};
+    if(except!=="lieutenant"&&(company.lieutenantIds||[]).includes(m.id)) return {reason:`Un lieutenant ne peut pas ${as}.`};
+    if(except!=="steward"&&id("intendantId")) return {reason:`L’intendant ne peut pas ${as}.`};
+    if(except!=="medic"&&id("medicId")) return {reason:`Le médecin ne peut pas ${as}.`};
+    const post=postOf(state,m);
+    if(post&&post.key!==except) return {reason:`${post.title} ne peut pas ${as}.`};
+    return null;
+  }
   // Il quitte la compagnie : ses postes se libèrent.
   function release(state,m){
     for(const post of POSTS) if(m&&holderId(state,post)===m.id) state.company[idKey(post)]=null;
   }
 
-  return {POSTS,idKey,postByKey,postOfBuilding,holderOf,postOf,mastersOf,release};
+  return {POSTS,idKey,postByKey,postOfBuilding,holderOf,postOf,mastersOf,blocker,release};
 });

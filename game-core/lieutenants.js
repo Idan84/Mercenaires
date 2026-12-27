@@ -86,18 +86,12 @@
 
     function canPromote(state,m){
       if(!m) return no("Mercenaire introuvable.");
-      if(m.id===state.company.captainId) return no("Le capitaine ne peut pas être lieutenant.");
-      // Au cachot (Idan, 2026-11-04) : pas de poste.
-      if(m.dungeon) return no("Il est au cachot.");
-      if(Number(m.contract?.joinDay)>state.day) return no("Il rejoint la compagnie demain matin.");
-      if(m.id===state.company.intendantId) return no("L’intendant ne peut pas être lieutenant.");
-      if(state.company.medicId!=null&&m.id===state.company.medicId) return no("Le médecin ne peut pas être lieutenant.");
-      const post=Posts.postOf(state,m);
-      if(post) return no(`${post.title} ne peut pas être lieutenant.`);
+      // La règle commune des postes (camp-posts.js, blocker), mission comprise (Idan, 2026-12-27 : « On peut toujours
+      // nommer. Meme en mission. »).
+      const post=Posts.blocker(state,m,{as:"être lieutenant",except:"lieutenant"});
+      if(post) return no(post.reason);
       if(isLieutenant(state,m)) return no("Il est déjà lieutenant.");
       if(m.lieutenantRefused) return no("Il a refusé de devenir lieutenant, pour de bon.");
-      // Mission programmée (Idan, 2026-10-30) : encore au camp jusqu'au lendemain matin, on peut lui parler.
-      if((state.expeditions||[]).some(e=>e.memberIds.includes(m.id)&&e.status!=="scheduled")) return no("Il est en mission.");
       const block=blocker(state);
       return block?no(block.reason):{ok:true};
     }

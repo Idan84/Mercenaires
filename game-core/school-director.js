@@ -43,18 +43,9 @@
     function canOffer(state,m){
       if(!m) return no("Mercenaire introuvable.");
       if(!(levelOf(state)>0)) return no(`Il faut d’abord construire ${P.place}.`);
-      if(m.id===state.company.captainId) return no(`Le capitaine ne peut pas diriger ${P.short}.`);
-      // Au cachot (Idan, 2026-11-04) : pas de poste.
-      if(m.dungeon) return no("Il est au cachot.");
-      if(Number(m.contract?.joinDay)>state.day) return no("Il rejoint la compagnie demain matin.");
-      if((state.company.lieutenantIds||[]).includes(m.id)) return no(`Un lieutenant ne peut pas diriger ${P.short}.`);
-      if(m.id===state.company.intendantId) return no(`L’intendant ne peut pas diriger ${P.short}.`);
-      if(state.company.medicId!=null&&m.id===state.company.medicId) return no(`Le médecin ne peut pas diriger ${P.short}.`);
-      const other=Posts.postOf(state,m);
-      if(other&&other!==P) return no(`${other.title} ne peut pas diriger ${P.short}.`);
-      const mission=(state.expeditions||[]).find(e=>e.memberIds.includes(m.id));
-      if(mission) return no(mission.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
-      return {ok:true};
+      // La règle commune des postes (camp-posts.js, blocker) ; arrival : la recrue du jour, montrée grisée.
+      const block=Posts.blocker(state,m,{as:`diriger ${P.short}`,except:P.key});
+      return block?Object.assign(no(block.reason),block.arrival?{arrival:true}:{}):{ok:true};
     }
 
     // Le nommer : il accepte toujours, et son affinité monte.

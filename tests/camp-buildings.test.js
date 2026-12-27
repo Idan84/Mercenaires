@@ -446,4 +446,20 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   assert.match(main,/if \(!c \|\| \(typeof ficheParlable === "function" && !ficheParlable\(c\)\.ok\)\) return;/,"le clic non plus");
 }
 
+// La discussion propre à un poste (talk, l'intendant) suit aussi la règle (Idan, 2026-12-27) ; un marchand (talk
+// "disabled") garde son bouton natif.
+{
+  const loin={id:4,name:"Thurka Sangnoir"};
+  const card=new Function("game","fmt","esc","campaignRules","renderAvatar","ficheParlable",js+"\nreturn {renderDirectorCard};")(
+    {referenceData:{}},fmt,esc,()=>({}),m=>`<avatar ${m.id}>`,c=>c===loin?{ok:false,raison:"Thurka n'est pas au camp."}:{ok:true,raison:""});
+  const steward=card.renderDirectorCard({holder:loin,title:"Intendant",talk:"data-steward-talk"});
+  assert.match(steward,/class="cd-parler" aria-disabled="true" data-bulle="Thurka n'est pas au camp\."/);
+  assert.doesNotMatch(steward,/data-steward-talk/,"l'intendant absent : rien à ouvrir");
+  assert.match(card.renderDirectorCard({holder:{id:5,name:"Goruk"},title:"Intendant",talk:"data-steward-talk"}),/class="cd-parler" data-steward-talk/);
+  assert.match(card.renderDirectorCard({holder:{id:9,name:"Serge"},title:"Marchand",talk:"disabled",open:""}),/class="cd-parler" disabled/);
+  const stewardUi=fs.readFileSync(path.join(ROOT,"prototype-web","steward-ui.js"),"utf8");
+  assert.match(stewardUi,/if\(!steward\|\|\(typeof ficheParlable==="function"&&!ficheParlable\(steward\)\.ok\)\) return false;/,"sa discussion non plus");
+  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","journal-ui.js"),"utf8"),/if\(currentSteward\(\)&&openStewardTalk\(\)\) stewardTalk\("debts"\);/);
+}
+
 console.log("Dortoir : agrandir, qualité (Renommée, affinité), un chantier à la fois, sauvegarde, Ma Compagnie, écran Dortoir et ses fonds, lieutenants — OK");

@@ -243,7 +243,7 @@ const magicSchoolUi=(()=>{
     const caption=item?"Par niveau décroissant en "+skill:"Par niveau décroissant dans la meilleure école de magie";
     const content=entries.map(m=>{
       if(!item){
-        const arriving=Number(m.contract?.joinDay)>c.day;
+        const arriving=!schoolDirectorRules().canOffer(c,m).ok;
         return dispensaryUi.registerEntry(m,"data-director-offer",arriving?"Arrivée demain":"Nommer","",directorSchoolText(m),arriving);
       }
       const rules=spellStudyRules(),known=(m.spells||[]).some(s=>s.code===spell?.code);

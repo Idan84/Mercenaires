@@ -197,7 +197,8 @@ function postNoun(key,fallback){ return game.referenceData?.characterSheetCopy?.
 // carte des lieutenants (portrait et nom en petit, sans icône de discussion) ; label : ce qu'on lit à la place du nom.
 // open : ce qu'ouvrent l'avatar et le nom (sa fiche par défaut) ; "" pour rien (un marchand n'a pas de fiche).
 // L'icône de discussion suit le bouton Discuter de sa fiche (full-sheet-ui.js, ficheParlable) : grisée quand il l'est,
-// avec son texte en bulle.
+// avec son texte en bulle, la discussion propre à un poste comprise (talk, l'intendant ; Idan, 2026-12-27). talk "disabled" :
+// une discussion pas encore ouverte (les marchands).
 function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",disabled=false,detail="",small=false,label="",open=null}={}){
   const kind=`carte-directeur${small?" carte-directeur--petite":""}`,bulle=detail?` data-bulle="${esc(detail)}"`:"";
   if(!holder){
@@ -209,9 +210,9 @@ function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",dis
   }
   const face=avatar||renderAvatar(holder,{variant:"compact",kind:"portrait"}),text=`<span class="cd-titre">${esc(title)}</span><span class="cd-nom">${esc(holder.name)}</span>`;
   const opens=open??`data-character-id="${esc(holder.id)}"`;
-  const parlable=talk||typeof ficheParlable!=="function"?{ok:true}:ficheParlable(holder);
-  const parle=talk||(parlable.ok?`data-character-talk="${esc(holder.id)}"`
-    :`aria-disabled="true"${parlable.raison?` data-bulle="${esc(parlable.raison)}"`:""}`);
+  const parlable=talk==="disabled"||typeof ficheParlable!=="function"?{ok:true}:ficheParlable(holder);
+  const parle=parlable.ok?talk||`data-character-talk="${esc(holder.id)}"`
+    :`aria-disabled="true"${parlable.raison?` data-bulle="${esc(parlable.raison)}"`:""}`;
   const parts=opens===""?`<span class="cd-avatar">${face}</span><span class="cd-texte">${text}</span>`
     :`<button type="button" class="cd-avatar" ${opens} aria-label="Fiche de ${esc(holder.name)}">${face}</button>
       <button type="button" class="cd-texte" ${opens}>${text}</button>`;
@@ -415,7 +416,7 @@ function postPickerPage(post,title,page){
   const skill=steward?"Intendance":masterSkill(post,list[0]).name;
   const {entries,count,current}=dispensaryUi.pageOf(list,page);
   const rows=entries.map(m=>{
-    const locked=Number(m.contract?.joinDay)>c.day;
+    const locked=!(steward?stewardRules():schoolDirectorRules(post)).canOffer(c,m).ok;
     const detail=steward?"Intendance "+fmt(stewardSkill(m)):postSkillText(post,m);
     return dispensaryUi.registerEntry(m,steward?"data-steward-offer":"data-director-offer",
       locked?"Arrivée demain":"Nommer","",detail,locked,false,steward?"":`data-post="${esc(post)}"`);

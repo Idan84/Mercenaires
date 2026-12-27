@@ -269,7 +269,7 @@ const CampJournal=(()=>{
     }else if(key==="debts"){
       close(true);
       openCampScene("quartermaster");
-      if(currentSteward()){openStewardTalk();stewardTalk("debts");}
+      if(currentSteward()&&openStewardTalk()) stewardTalk("debts");
     }else if(["tavern","merchant","company"].includes(key)){
       if(key==="merchant"&&(chosen.day!==game.campaign.day||!merchantVisit())){draw();return;}
       close(true);openCampScene(key);

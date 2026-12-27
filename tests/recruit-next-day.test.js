@@ -74,10 +74,11 @@ assert.notEqual(lieutenants.canPromote(state,recruit).reason,WAIT);
 // Interface : « Disponible demain » dans l'effectif, grisé dans les listes de nomination.
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
 assert.match(ui,/if\(game\.campaign&&Number\(c\.contract\?\.joinDay\)>game\.campaign\.day\) return \{kind:"available",label:"Disponible demain"\};/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","medic-ui.js"),"utf8"),/arriving=Number\(m\.contract\?\.joinDay\)>[\w.]+day;[\s\S]{0,200}\$\{arriving\?` disabled title="Il rejoint la compagnie demain matin\."`/,"medic-ui.js");
+// La recrue du jour : la raison de la règle du poste (canOffer, arrival), plus la date recopiée (Idan, 2026-12-27).
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","medic-ui.js"),"utf8"),/arriving=!medicRules\(\)\.canOffer\(c,m\)\.ok;[\s\S]{0,200}\$\{arriving\?` disabled title="Il rejoint la compagnie demain matin\."`/,"medic-ui.js");
 // L'intendant, le directeur et les maîtres se nomment dans le registre du dispensaire (Chatty, 2026-12-24 :
 // camp-buildings-ui.js, postPickerPage) : la recrue du jour y est grisée, « Arrivée demain ».
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/const locked=Number\(m\.contract\?\.joinDay\)>c\.day;[\s\S]{0,300}locked\?"Arrivée demain":"Nommer","",detail,locked/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/const locked=!\(steward\?stewardRules\(\):schoolDirectorRules\(post\)\)\.canOffer\(c,m\)\.ok;[\s\S]{0,300}locked\?"Arrivée demain":"Nommer","",detail,locked/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/function registerEntry\(m,action,label,role,detail,locked=false[\s\S]{0,400}\$\{locked\?" disabled":""\}/);
 
 // Le panneau du directeur : la recrue du jour est grisée.

@@ -44,10 +44,12 @@ function postAffinityText(n){ return (n>0?"+":n<0?"−":"")+fmt(Math.abs(Number(
 // des mercenaires.
 // Le panneau à remplir peut être donné (Idan, 2026-12-01).
 function stewardSkill(m){return Number(m.skills?.camp?.Intendance)||0;}
+// Les candidats : la règle du poste (canOffer, camp-posts.js), la même que Discuter → Proposer un poste (Idan, 2026-12-27 :
+// « On peut toujours nommer. Meme en mission. ») ; la recrue du jour reste, grisée (arrival).
 function stewardCandidates(c){
-  const company=c.company;
-  return company.roster.filter(m=>m.id!==company.captainId&&!(company.lieutenantIds||[]).includes(m.id)
-    &&m.id!==company.medicId&&!MercenairesCampPosts.postOf(c,m)).sort((a,b)=>stewardSkill(b)-stewardSkill(a));
+  const rules=stewardRules();
+  return c.company.roster.filter(m=>{ const r=rules.canOffer(c,m); return r.ok||r.arrival; })
+    .sort((a,b)=>stewardSkill(b)-stewardSkill(a));
 }
 function renderStewardPanel(panel=$("steward-panel")){
   if(!panel||!game.campaign) return;
@@ -161,9 +163,11 @@ function renderStewardTalk(){
   $("steward-pages").innerHTML=campPages(t.page,pages,'data-steward-choice="prev"','data-steward-choice="next"');
   t.pages=pages;
 }
+// Ouverte si on peut lui parler : la règle du bouton Discuter de sa fiche (full-sheet-ui.js, ficheParlable ; Idan,
+// 2026-12-27). true si elle s'ouvre.
 function openStewardTalk(){
   const steward=currentSteward();
-  if(!steward) return;
+  if(!steward||(typeof ficheParlable==="function"&&!ficheParlable(steward).ok)) return false;
   // Cruxor : son bonjour, et en fin de phrase, sa retraite (« il veut partir, mais il n'ose pas de lui-même »).
   const old=isOldSteward(steward)?oldStewardCopy().talk||{}:null;
   const line=old
@@ -172,6 +176,7 @@ function openStewardTalk(){
   game.stewardTalk={view:"main",candidateId:null,group:null,line,greeting:line};
   renderStewardTalk();
   $("steward-talk-dialog").showModal();
+  return true;
 }
 function stewardTalk(choice,arg){
   const t=game.stewardTalk,talk=stewardCopy().talk||{},steward=currentSteward();

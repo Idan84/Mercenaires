@@ -27,7 +27,7 @@ const context=vm.createContext({
   game,campaignRules:()=>rules,$:()=>box,esc:String,fmt:String,openCampScene(){},
   pageWheel:fn=>event=>fn(Math.sign(event.deltaY)),
   document:{body:{style:{setProperty(key,value){background=value;}}},addEventListener(type,fn){events[type]=fn;}},
-  medicCopy:()=>({}),currentMedic:()=>null,medicCandidates:()=>company.roster,medicSkill:()=>47,
+  medicCopy:()=>({}),currentMedic:()=>null,medicCandidates:()=>company.roster,medicSkill:()=>47,medicRules:()=>({canOffer:()=>({ok:true})}),
   mercenaryTagLists:()=>new Map(),renderAvatar:()=>"",characterTitle:()=>({name:"Oracle"}),
   showCharacter:m=>opened.push(m.id)
 });

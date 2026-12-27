@@ -224,4 +224,33 @@ assert.match(sheetJs,/if\(MercenairesCampPosts\.postByKey\(String\(entry\.kind\)
 assert.match(sheetJs,/MercenairesCampPosts\.POSTS\.map\(post=>\[post\.key\+"Days",/);
 assert.match(sheetJs,/if\(post\) return \{kind:"steward",label:typeof campPostLabel==="function"\?campPostLabel\(post\.key,c\):post\.noun\};/);
 
+// La règle commune des postes (camp-posts.js, blocker ; Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. ») :
+// la même pour l'intendant, le médecin, le directeur, les maîtres et le lieutenant. Le cachot refuse, la mission non, la
+// recrue du jour est grisée (arrival).
+{
+  const m={id:91,contract:{joinDay:1}},state={day:3,company:{captainId:1,roster:[m],lieutenantIds:[]},expeditions:[]};
+  const as={as:"être intendant",except:"steward"};
+  assert.equal(Posts.blocker(state,m,as),null);
+  state.expeditions=[{memberIds:[91],status:"outbound"}];
+  assert.equal(Posts.blocker(state,m,as),null,"en mission : on peut le nommer");
+  m.dungeon={since:2};
+  assert.deepEqual(Posts.blocker(state,m,as),{reason:"Il est au cachot."});
+  delete m.dungeon; m.contract.joinDay=4;
+  assert.deepEqual(Posts.blocker(state,m,as),{reason:"Il rejoint la compagnie demain matin.",arrival:true});
+  m.contract.joinDay=1; state.company.medicId=91;
+  assert.deepEqual(Posts.blocker(state,m,as),{reason:"Le médecin ne peut pas être intendant."});
+  assert.equal(Posts.blocker(state,m,{as:"être médecin",except:"medic"}),null,"son propre poste ne le bloque pas");
+  for(const file of ["steward.js","medic.js","school-director.js","lieutenants.js"]){
+    const code=fs.readFileSync(path.join(ROOT,"game-core",file),"utf8");
+    assert.match(code,/Posts\.blocker\(state,m,\{as:/,file+" : la règle commune");
+    assert.doesNotMatch(code,/Il est au cachot\./,file+" : pas de copie");
+  }
+  // Les listes de l'interface lisent la même règle (plus de filtre recopié).
+  for(const [file,fn] of [["steward-ui.js","stewardCandidates"],["medic-ui.js","medicCandidates"],["school-director-ui.js","schoolPostCandidates"]]){
+    const code=fs.readFileSync(path.join(ROOT,"prototype-web",file),"utf8");
+    const body=code.slice(code.indexOf("function "+fn+"("),code.indexOf("\n}",code.indexOf("function "+fn+"(")));
+    assert.match(body,/const r=rules\.canOffer\(c,m\); return r\.ok\|\|r\.arrival;/,fn);
+  }
+}
+
 console.log("Maîtres : Doctore, Vétéran, Maître des lames — nommés (+10), retirés (−10), en mission, aide à l'entraînement, Ma Compagnie et page du bâtiment — OK");

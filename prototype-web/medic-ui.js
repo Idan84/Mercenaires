@@ -26,9 +26,11 @@ function medicEffectDetail(c,medic,rules,copy){
     medicFill(days?copy.since:copy.since_today,medic,{jours:stewardDays(days)})].join(" · ");
 }
 
-function medicCandidates(c,rules){
-  const company=c.company,lieutenants=company.lieutenantIds||[];
-  return company.roster.filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&!MercenairesCampPosts.postOf(c,m)&&!lieutenants.includes(m.id)&&!rules.expeditionOf(c,m.id))
+// Les candidats : la règle du poste (canOffer, camp-posts.js), la même que Discuter → Proposer un poste (Idan, 2026-12-27 :
+// « On peut toujours nommer. Meme en mission. ») ; la recrue du jour reste, grisée (arrival).
+function medicCandidates(c){
+  const rules=medicRules();
+  return c.company.roster.filter(m=>{ const r=rules.canOffer(c,m); return r.ok||r.arrival; })
     .sort((a,b)=>medicSkill(b)-medicSkill(a));
 }
 
@@ -54,8 +56,8 @@ function renderMedicPanel(panel=$("medic-panel")){
     panel.innerHTML=`<p class="medic-locked" title="${esc(copy.no_dispensary||"")}">${esc(copy.appoint||"")}</p>`;
     return;
   }
-  const picks=medicCandidates(c,rules).map(m=>{
-      const arriving=Number(m.contract?.joinDay)>c.day;
+  const picks=medicCandidates(c).map(m=>{
+      const arriving=!medicRules().canOffer(c,m).ok;
       return `<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick" data-medic-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:` title="Médecine ${fmt(medicSkill(m))}"`}>
         ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>Médecine ${fmt(medicSkill(m))}</small></button>`;
     }).join("");

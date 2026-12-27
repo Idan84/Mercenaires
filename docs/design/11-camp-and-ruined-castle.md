@@ -960,6 +960,10 @@ maîtres) : le test d'acceptation « n'a plus trop de sens » depuis qu'ils part
 - Les deux valeurs sont de JC, comme pour un lieutenant promu ou qui refuse (`camp_post.affinity.*`).
 - Les nominations se font sur la page du bâtiment de chaque poste (Idan, 2026-12-01), plus dans la fenêtre
   Construction (Idan, 2026-12-23).
+- **Qui** : une seule règle pour tous les postes et le lieutenant (`camp-posts.js`, `blocker`) : ni le capitaine, ni
+  un prisonnier du cachot, ni une recrue du jour (grisée jusqu'au lendemain matin), ni le titulaire d'un autre poste.
+  **On peut toujours nommer, même en mission** (Idan, 2026-12-27 : « On peut toujours nommé. Meme en mission. »). Les
+  listes « Nommer un… » des bâtiments et le menu Discuter → Proposer un poste lisent cette même règle.
 
 **Partir en mission** (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent partir en mission. C'est
 trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est qu'ils ne peuvent pas avoir

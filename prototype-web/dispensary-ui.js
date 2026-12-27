@@ -19,7 +19,7 @@ const dispensaryUi=(()=>{
   function doctor(c,rules){
     // La carte du directeur (merc-card-ui.js) : on lui parle, on le renvoie sur le terrain depuis sa fiche.
     const m=currentMedic(),copy=medicCopy().panel||{},title=postNoun("medic","Médecin");
-    if(!m) return renderDirectorCard({title,offer:'data-disp="appoint"',disabled:!medicCandidates(c,rules).length});
+    if(!m) return renderDirectorCard({title,offer:'data-disp="appoint"',disabled:!medicCandidates(c).length});
     return renderDirectorCard({holder:m,title,detail:medicEffectDetail(c,m,rules,copy)});
   }
 
@@ -44,7 +44,7 @@ const dispensaryUi=(()=>{
 
   // Le choix du médecin : la grande grille (les blessés et les fatigués passent par les mercenaires présents).
   function entry(c,m,tags){
-    const locked=Number(m.contract?.joinDay)>c.day;
+    const locked=!medicRules().canOffer(c,m).ok;
     const role=characterTitle(m,tags.get(m)||[])?.name||"";
     return registerEntry(m,"data-medic-offer",locked?"Arrivée demain":"Nommer",role,"Médecine "+fmt(medicSkill(m)),locked);
   }
@@ -77,7 +77,7 @@ const dispensaryUi=(()=>{
     const rules=campaignRules(),level=rules.buildingLevel(c,"dispensary");
     document.body.style.setProperty("--dispensary-bg",`url("assets/dispensary/level-${Math.max(1,level)}.webp")`);
     if(view!=="appoint"||currentMedic()) reset();
-    const candidates=view==="appoint"?medicCandidates(c,rules):[];
+    const candidates=view==="appoint"?medicCandidates(c):[];
     if(view==="appoint"&&!candidates.length) reset();
     box.innerHTML=view==="home"?home(c):register(c,candidates);
   }

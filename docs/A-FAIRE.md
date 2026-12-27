@@ -87,8 +87,10 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 
 ## Autres chantiers en attente
 
-- Retours de combat d'Idan, après la factorisation : le Crachat de venin ne marche pas sur un allié ; la vue ISO n'a
-  aucun décor ; les pictos au-dessus de l'avatar ne sont pas intégrés ; le socle ne marche pas quand un allié est caché.
+- Retours de combat d'Idan (2026-12-27) : le socle et l'écu d'un allié caché, réglés ; le Crachat de venin sur un
+  allié marche à la main dans mes essais (l'IA crache désormais le venin reçu) : comment l'as-tu testé ? Restent deux
+  chantiers du doc 21 : les décors en vue ISO (images de Chatty prêtes, `assets-src/Decors/` ; sept choix au doc 22,
+  § 8) et les pictos d'état au-dessus des pions.
 - Détails des travailleurs du Palais ; Cabane, Guilde, Cave ; titres et phrases des cinq salles de la Grange (Chatty) ;
   picto des montures ; unité graphique de tous les parchemins.
 - Mise en ligne : rien depuis le 2026-12-27 matin (4b9e7fe) ; tout part sur un « Mettre en ligne » d'Idan.

@@ -34,7 +34,9 @@ function signed(value,decimals=0){
   return (value>0?"+":"")+cardNumber(value,decimals);
 }
 
-const ITEM_GRIPS={"1 main":"Une main","2 mains":"Deux mains","Au choix":"Une ou deux mains"};
+// La prise d'une arme : les mots de la fiche (character-sheet-copy.json, equipement.prises ; Idan, 2026-12-27 : « 1 ou 2
+// mains »).
+const itemGrip=grip=>game.referenceData?.characterSheetCopy?.equipement?.prises?.[grip]||grip;
 const ARMOR_CLASSES={"Lourde":"Armure lourde","Intermédiaire":"Armure intermédiaire","Légère":"Armure légère","Vêtement":"Vêtement"};
 
 function cardRow(label,value,tone=""){
@@ -60,7 +62,7 @@ function weaponCardBody(card){
     card.powers.length?cardRow("Type",esc(card.powers.map(p=>p.type.toLowerCase()).join(" ou "))):"",
     `<p class="item-card-group">Maniement</p>`,
     cardRow("Portée",range),
-    cardRow("Prise",esc(ITEM_GRIPS[card.grip]||card.grip||"—")),
+    cardRow("Prise",esc(card.grip?itemGrip(card.grip):"—")),
     card.weight>0?cardRow("Poids",`${cardNumber(-card.weight)} Vitesse`,"malus"):"",
     // La charge est un assaut au corps à corps : rien à dire pour un arc ou une arquebuse.
     card.charge&&!ranged?cardRow("Charge",`+${cardNumber(card.charge,1)} % de dégâts par case d’élan`):"",

@@ -342,7 +342,8 @@ assert.deepEqual(log.map(x=>x[0]),["Une bière : 1 PO.","Tournée générale : 3
 campaign.company.gold=2;
 api.buyTavernDrink("round");
 assert.equal(campaign.company.gold,2);
-assert.equal(log.at(-1)[0],"Pas assez d'or : 3 PO nécessaires.");
+// Le refus faute d'or, le même partout (recruit-dialogue.js, notEnoughGold ; Idan, 2026-12-27 : « Pas assez d’or »).
+assert.equal(log.at(-1)[0],"Pas assez d’or.");
 assert.equal(api.captainFirstName(),"Bob","prénom du capitaine dans « Salut [Prénom] ! »");
 campaign.company.roster[0].firstName="Aldric";
 assert.equal(api.captainFirstName(),"Aldric");

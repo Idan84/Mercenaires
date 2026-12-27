@@ -17,8 +17,9 @@
 // Dans la page, il se charge avant campaign.js, et stars.js après : ses modules se lisent à la création des règles.
 (function(root,factory){
   const deps=typeof module!=="undefined"&&module.exports
-    ?{itemValue:require("./item-value.js"),stars:require("./stars.js")}
-    :{get itemValue(){ return root.MercenairesItemValue; },get stars(){ return root.MercenairesStars; }};
+    ?{itemValue:require("./item-value.js"),stars:require("./stars.js"),words:require("./recruit-dialogue.js")}
+    :{get itemValue(){ return root.MercenairesItemValue; },get stars(){ return root.MercenairesStars; },
+      get words(){ return root.MercenairesRecruitDialogue; }};
   const api=factory(deps);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesVillageMarket=api;
@@ -126,7 +127,7 @@
       const q=quote(state,res),n=Math.max(1,Math.floor(Number(lots)||1));
       if(!q) return {ok:false,reason:"Il ne vend pas ça."};
       const cost=q.buy*n;
-      if(state.company.gold<cost) return {ok:false,reason:"Pas assez d'or.",price:cost};
+      if(state.company.gold<cost) return {ok:false,reason:deps.words.notEnoughGold,price:cost};
       state.company.gold-=cost;
       state.company[stockKey(res)]=(Number(state.company[stockKey(res)])||0)+q.lot*n;
       return {ok:true,resource:res,lots:n,units:q.lot*n,price:cost};
@@ -177,7 +178,7 @@
       if(!offer) return {ok:false,reason:"Cet objet n'est plus en vente."};
       const cost=sellPrice(offer.item);
       if(cost===null) return {ok:false,reason:"Cet objet n'a pas de prix."};
-      if(state.company.gold<cost) return {ok:false,reason:"Pas assez d'or.",price:cost};
+      if(state.company.gold<cost) return {ok:false,reason:deps.words.notEnoughGold,price:cost};
       state.company.gold-=cost;
       if(!Array.isArray(state.company.stock)) state.company.stock=[];
       state.company.stock.push(offer.item);

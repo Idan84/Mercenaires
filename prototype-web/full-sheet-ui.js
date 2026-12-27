@@ -61,7 +61,7 @@ function ficheEnBref(c){
   const sets=[1,2].map(n=>{
     const a=itemIn(`weapon_set_${n}_main`),b=itemIn(`weapon_set_${n}_off`);
     const deux=a&&(b===a||prise(a)==="2 mains");
-    return {n,arme:a?a.name:"Mains nues",principale:carre(a),secondaire:b&&b!==a?carre(b):deux?{...carre(a),deux_mains:true}:null};
+    return {n,arme:a?a.name:MercenairesRecruitDialogue.noWeapon,principale:carre(a),secondaire:b&&b!==a?carre(b):deux?{...carre(a),deux_mains:true}:null};
   });
   const values=typeof MercenairesItemValue!=="undefined"?MercenairesItemValue.createItemValues({reference:ref}):null;
   const autres=Object.keys(slots).filter(k=>!/^weapon_|^armor$|^belt_item|^mount$/.test(k)).map(itemIn).filter(Boolean)

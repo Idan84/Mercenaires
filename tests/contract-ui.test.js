@@ -711,7 +711,8 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.doesNotMatch(paint(merc,{unknown:new Set(["mount"])}),/mount-5|Croc-Noir/);
     const empty=paint({...merc,items:[],spells:[]});
     assert.doesNotMatch(empty,/hc-foot|hc-magic|hc-mount|hc-item-art/);
-    assert.match(empty,/Mains nues[\s\S]*Sans armure/);
+    // Un set vide : « Sans arme », le même partout (recruit-dialogue.js, noWeapon ; Idan, 2026-12-27).
+    assert.match(empty,/Sans arme[\s\S]*Sans armure/);
     const twoHands=paint({...merc,equipment:{slots:{weapon_set_1_main:1,weapon_set_1_off:1}}});
     assert.equal((twoHands.match(/gear-1.webp/g)||[]).length,1);
     const nine=["Transmutation","Nécromancie","Télékinésie","Invocation","Illusion","Foudre","Feu","Eau","Vie"];

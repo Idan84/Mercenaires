@@ -746,7 +746,7 @@
     // Ce qui manque pour payer un chantier : la raison, ou null.
     function buildShortfall(state,cost){
       const company=state.company;
-      if((Number(company.gold)||0)<cost.gold) return "Pas assez d’or : il faut "+cost.gold+" PO.";
+      if((Number(company.gold)||0)<cost.gold) return Words?Words.notEnoughGold:"Pas assez d’or.";
       if((Number(company.wood)||0)<(Number(cost.wood)||0)) return "Pas assez de bois : il en faut "+cost.wood+".";
       if((Number(company.stone)||0)<(Number(cost.stone)||0)) return "Pas assez de pierre : il en faut "+cost.stone+".";
       return null;

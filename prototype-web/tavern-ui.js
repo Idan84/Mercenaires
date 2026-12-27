@@ -683,7 +683,7 @@ function buyTavernDrink(kind){
   const count=c.company.roster.length; // capitaine compris ; effectif sous contrat actuel
   const cost=kind==="round"?count:1;
   if(c.company.gold<cost){
-    const short="Pas assez d'or : "+cost+" PO nécessaires.";
+    const short=MercenairesRecruitDialogue.notEnoughGold;
     tavernLog(short,"warn");
     return short;
   }

@@ -62,7 +62,7 @@ assert.equal(rules.startBuilding(state,"baths").ok,true,"les bains en même temp
 assert.equal(rules.startDormitoryExpansion(state).ok,true,"et le dortoir aussi");
 state.company.gold=250;
 state.company.camp.buildings.baths.construction=null;
-assert.deepEqual(rules.startBuilding(state,"baths"),{ok:false,reason:"Pas assez d’or : il faut 300 PO.",cost:{code:"baths",name:"Bains chauds",level:1,gold:300,wood:100,stone:20,days:2}});
+assert.deepEqual(rules.startBuilding(state,"baths"),{ok:false,reason:"Pas assez d’or.",cost:{code:"baths",name:"Bains chauds",level:1,gold:300,wood:100,stone:20,days:2}});
 assert.equal(state.company.gold,250);
 // Des esclaves (Idan, 2026-12-24) : 450 PO, un jour.
 state.company.gold=1000;

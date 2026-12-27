@@ -34,6 +34,11 @@
     const n=String(name??"");
     return (/^[aeiouyàâäéèêëîïôöûùüœh]/i.test(n)?"d’":"de ")+n;
   }
+  // Le refus faute d'or, le même partout (Idan, 2026-12-27 : « Pas assez d’or ») : marchands, marché du village,
+  // chantiers, Taverne, Cave.
+  const notEnoughGold="Pas assez d’or.";
+  // Un set sans arme, le même partout (Idan, 2026-12-27 : « Sans arme ») : fiche, fiche au survol, combat, Mes mercenaires.
+  const noWeapon="Sans arme";
   function fill(template,vars={},female=false){
     return String(template||"").replace(/\{([^{}]*)\}/g,(all,key)=>{
       if(key.includes("|")){
@@ -215,5 +220,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,firstName,de};
+  return {createRecruitDialogue,fill,firstName,de,notEnoughGold,noWeapon};
 });

@@ -7,6 +7,8 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+// Les mots communs (« Sans arme ») : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const {createCombatEngine} = require("../game-core/combat-engine.js");
 const {createGenerator} = require("../game-core/mercenary-generator.js");
 const Progression = require("../game-core/progression.js");

@@ -5695,7 +5695,7 @@ function renderMissionActiveCard(u){
       <strong>${esc(u.character.name)}</strong>
       <span class="mission-meter hp${missionHpClass(pct)}"><b style="width:${pct}%"></b><em>${Math.max(0,u.hp)} / ${u.pvMax} PV</em></span>
       ${knows?`<span class="mission-meter mana"><b style="width:${manaMax?Math.round(Math.max(0,mana)/manaMax*100):0}%"></b><em>${Math.floor(mana)} / ${manaMax} mana</em></span>`:""}
-      <small>Mouvement ${u.movementRemaining}/${moveMax} · Set ${u.activeSet} · ${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""}</small>
+      <small>Mouvement ${u.movementRemaining}/${moveMax} · Set ${u.activeSet} · ${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}${offhand?" + "+esc(offhand.name):""}</small>
       <span class="mission-pips"><i class="${u.attackAvailable?"on":""}" title="Action principale${u.attackAvailable?" disponible":" utilisée"}">Principale</i><i class="${u.quickAvailable?"on":""}" title="Action rapide${u.quickAvailable?" disponible":" utilisée"}">Rapide</i></span>
     </div>`;
 }
@@ -5732,7 +5732,7 @@ function missionTurnCardBody(u){
     ${meter("hp"+missionHpClass(pct),"PV",Math.max(0,u.hp),u.pvMax,pct)}
     ${knows?meter("mana","Mana",Math.floor(mana),manaMax,manaMax?Math.round(mana/manaMax*100):0):""}
     <div class="mission-turn-kit hc-leather">
-      <div class="mission-turn-weapon">${icons}<span class="hc-weapon-name">${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""}</span></div>
+      <div class="mission-turn-weapon">${icons}<span class="hc-weapon-name">${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}${offhand?" + "+esc(offhand.name):""}</span></div>
       <div class="mission-turn-move" aria-label="Mouvement ${movement}">Mouvement <b>${movement}</b></div>
     </div>
     ${tags.length?`<p class="mission-turn-tags hc-heading${tags.length===1&&u.sentinel?" is-ready":""}">${tags.join(" · ")}</p>`:""}`;
@@ -6348,7 +6348,7 @@ function renderMissionHoverCard(q,r){
     const tags=[unit.summon&&"Invocation",unit.character.undead&&"Mort-vivant",up&&unit.camouflaged&&"Camouflé",up&&unit.sentinel&&"En sentinelle",up&&unit.fleeing&&"En fuite",
       up&&missionEncircled(unit)&&"Encerclé",up&&unit.poisoned&&"Empoisonné",up&&unit.weaponPoison&&"Arme empoisonnée",up&&unit.prone&&"Au sol",up&&unit.fatigued&&missionFatigueTag(unit),!up&&"Hors combat"].filter(Boolean);
     const horse=up?e.mountOf?.(unit):null;
-    html+=`<strong>${esc(unit.character.name)}</strong><span class="hc-sub">${Math.max(0,unit.hp)} / ${unit.pvMax} PV · ${esc(weapon?.name||"Sans arme")}</span>`
+    html+=`<strong>${esc(unit.character.name)}</strong><span class="hc-sub">${Math.max(0,unit.hp)} / ${unit.pvMax} PV · ${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}</span>`
       +(horse?`<span class="hc-sub">${esc(horse.character.name)} : ${Math.max(0,horse.hp)} / ${horse.pvMax} PV`
         +(m.mode==="ranged"&&u&&unit.team!==u.team?` · ${missionPercent(e.mountHitChance(unit))} de prendre le tir`:"")
         +(m.aimMount&&(m.mode==="melee"||m.mode==="charge")&&u&&unit.team!==u.team?" · visé":"")+`</span>`:"")

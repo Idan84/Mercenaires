@@ -20,7 +20,8 @@ const node = id => nodes[id] || (nodes[id] = {innerHTML:"", textContent:"", disa
   querySelector(sel){ return sel === ".qm-detail" ? this.detail : null; }});
 const item = (id, name, tier) => ({id, name, tier, itemType:"weapon"});
 const stock = [item("s1","Lance",1), item("s2","Lance",1), item("s3","Pistolet",3), {...item("s4","Gambison",2), itemType:"armor"}];
-const game = {campaign:{day:3, company:{gold:800, stock, roster:[]}}};
+// Les noms des familles : ceux de la fiche (character-sheet-copy.json ; Idan, 2026-12-27).
+const game = {campaign:{day:3, company:{gold:800, stock, roster:[]}},referenceData:{characterSheetCopy:require("../data/reference/character-sheet-copy.json")}};
 let visit = null;
 game.merchantRules = {visitOf:() => visit};
 // Le marchand du village (Idan, 2026-12-23) : campaignRules().villageMarket, branché plus bas.

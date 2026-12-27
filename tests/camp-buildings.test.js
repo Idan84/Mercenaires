@@ -67,7 +67,7 @@ assert.deepEqual(rules.nextDormitoryExpansion(state),cost(2),"le suivant coûte 
 
 // Pas assez d'or : rien ne se passe.
 state.company.gold=119;
-assert.deepEqual(rules.startDormitoryExpansion(state),{ok:false,reason:"Pas assez d’or : il faut 120 PO.",cost:cost(2)});
+assert.deepEqual(rules.startDormitoryExpansion(state),{ok:false,reason:"Pas assez d’or.",cost:cost(2)});
 assert.equal(state.company.gold,119);
 assert.equal(state.company.camp.construction,null,"pas de chantier lancé");
 // Pas assez de bois ou de pierre : rien non plus.
@@ -130,7 +130,7 @@ assert.equal(Number(q.company.roster.find(m=>m.id===captain.id).affinityAcquired
 q.expeditions=[];
 // Pas assez d'or ; puis le dernier niveau ; puis plus rien.
 q.company.gold=1999;
-assert.deepEqual(rules.startDormitoryQuality(q),{ok:false,reason:"Pas assez d’or : il faut 2000 PO.",
+assert.deepEqual(rules.startDormitoryQuality(q),{ok:false,reason:"Pas assez d’or.",
   cost:{level:2,name:"Châlits de bois",gold:2000,wood:590,stone:210,days:6,renown:50,affinity:5,fatigue:20}});
 // Bois et pierre de la qualité : équilibré, de 80 % de bois aux Paillasses à 20 % aux Quartiers de seigneur.
 assert.deepEqual([1,5,10].map(l=>{ q.company.camp.dormitoryQuality=l-1; const n=rules.nextDormitoryQuality(q); return [n.wood,n.stone]; }),
@@ -155,7 +155,7 @@ const lq=rules.createCampaign({captain,squad:[]});
 assert.equal(rules.lieutenantQuarters(lq),0,"aucun au départ");
 assert.deepEqual(rules.nextLieutenantQuarter(lq),rules.lieutenantQuarterCost(1));
 lq.company.gold=999;
-assert.deepEqual(rules.startLieutenantQuarter(lq),{ok:false,reason:"Pas assez d’or : il faut 1000 PO.",cost:rules.lieutenantQuarterCost(1)});
+assert.deepEqual(rules.startLieutenantQuarter(lq),{ok:false,reason:"Pas assez d’or.",cost:rules.lieutenantQuarterCost(1)});
 lq.company.gold=10000;
 assert.equal(rules.startLieutenantQuarter(lq).ok,true,"le premier dès le niveau 0");
 assert.equal(lq.company.gold,9000);

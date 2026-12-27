@@ -337,7 +337,7 @@ function hoverItemIcon(item){
 
 function hoverLoadout(d,hidden){
   const labels=["Arme I","Arme II","Armure"];
-  const values=[hoverWeapons(d.sets[0])||"Mains nues",hoverWeapons(d.sets[1]),d.armor||"Sans armure"];
+  const values=[hoverWeapons(d.sets[0])||MercenairesRecruitDialogue.noWeapon,hoverWeapons(d.sets[1]),d.armor||"Sans armure"];
   return ["set1","set2","armor"].map((key,i)=>{
     // Vérifier le masque avant de supprimer une case vide ou de demander son image.
     if(hidden("kit")||hidden(key)) return `<span class="hc-kit-item"><span class="hc-mystery">?</span><i>${labels[i]}</i></span>`;

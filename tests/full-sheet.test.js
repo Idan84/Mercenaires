@@ -1518,7 +1518,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   const vue=plain(ctx.ficheEquipement(m)),g=vue.grille;
   assert.equal(g.membre,true);
   const vide=V.ficheBilan({sets:[]},mots);
-  assert.match(peindre("e-bilan",{equipement:{bilan:vide}}),/Aucune arme équipée/);
+  assert.match(peindre("e-bilan",{equipement:{bilan:vide}}),/Sans arme/);
   assert.equal(g.cases.length,23);
   const kase=slot=>g.cases.find(k=>k.slot===slot);
   assert.deepEqual([kase("head").place,kase("head").court,kase("ring_1").court,kase("mount").place],["head","Tête","","mount"]);

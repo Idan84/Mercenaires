@@ -42,7 +42,7 @@ const game={campaign:null,captain,referenceData:reference};
 const engine=createCombatEngine(reference,{onAttack:Progression.recordAttack});
 // signed vient de item-card-ui.js : une seule fonction (scripts/doublons.js, 2026-12-27).
 { const ic=fs.readFileSync(path.join(ROOT,"prototype-web","item-card-ui.js"),"utf8");
-  Object.assign(globalThis,new Function(ic.slice(ic.indexOf("function cardNumber("),ic.indexOf("const ITEM_GRIPS"))+"\nreturn {cardNumber,signed};")()); }
+  Object.assign(globalThis,new Function(ic.slice(ic.indexOf("function cardNumber("),ic.indexOf("function signed(")+ic.slice(ic.indexOf("function signed(")).indexOf("\n}")+2)+"\nreturn {cardNumber,signed};")()); }
 const source=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 const api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd","MercenairesMagic",
   source+"\nreturn {makeMissionUnit,sortMissionInitiative,selectNextMissionPlayer,teachMissionTestSpells,setMissionMode,targetableMissionCells,"

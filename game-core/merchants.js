@@ -25,12 +25,12 @@
 // Constantes : merchants.* (formula-constants.json).
 (function(root,factory){
   const deps=typeof module!=="undefined"&&module.exports
-    ?{itemValue:require("./item-value.js"),stars:require("./stars.js"),oldSteward:require("./old-steward.js")}
-    :{itemValue:root.MercenairesItemValue,stars:root.MercenairesStars,oldSteward:root.MercenairesOldSteward};
+    ?{itemValue:require("./item-value.js"),stars:require("./stars.js"),oldSteward:require("./old-steward.js"),words:require("./recruit-dialogue.js")}
+    :{itemValue:root.MercenairesItemValue,stars:root.MercenairesStars,oldSteward:root.MercenairesOldSteward,words:root.MercenairesRecruitDialogue};
   const api=factory(deps);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesMerchants=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function({itemValue,stars,oldSteward:OldSteward}){
+})(typeof globalThis!=="undefined"?globalThis:this,function({itemValue,stars,oldSteward:OldSteward,words}){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
@@ -253,7 +253,7 @@
       const offer=visit.offers.find(o=>o.id===Number(id));
       if(!offer) return {ok:false,reason:"Cet objet n'est plus en vente."};
       if(offer.price===null) return {ok:false,reason:"Cet objet n'a pas de prix."};
-      if(state.company.gold<offer.price) return {ok:false,reason:"Pas assez d'or.",price:offer.price};
+      if(state.company.gold<offer.price) return {ok:false,reason:words.notEnoughGold,price:offer.price};
       // Une monture (Idan, 2026-11-07) : il faut une place libre aux Écuries.
       const room=typeof canStore==="function"?canStore(state,offer.item):{ok:true};
       if(room&&room.ok===false) return {ok:false,reason:room.reason||"Pas de place pour elle.",price:offer.price};
@@ -276,7 +276,7 @@
       if(!visit) return {ok:false,reason:"Aucun marchand au camp aujourd'hui."};
       if(!visit.special) return {ok:false,reason:"Il n'a rien de côté pour vous."};
       const {item,price}=visit.special;
-      if(state.company.gold<price) return {ok:false,reason:"Pas assez d'or.",price};
+      if(state.company.gold<price) return {ok:false,reason:words.notEnoughGold,price};
       state.company.gold-=price;
       if(!Array.isArray(state.company.stock)) state.company.stock=[];
       if(typeof onAcquire==="function") onAcquire(state,item);

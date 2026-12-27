@@ -29,7 +29,7 @@ const ROSTER_FACETS=[
 const ROSTER_ETATS=["Disponible","En mission","Blessé","Fatigué","À un poste","Occupé au camp","Au cachot"];
 const ROSTER_ARMURES=["Vêtement","Légère","Intermédiaire","Lourde"];
 const ROSTER_SANS_ASCENDANCE="Sans ascendance",ROSTER_SANS_MONTURE="Sans compagnon",ROSTER_APPRIVOISEE="Compagnon apprivoisé";
-const ROSTER_MAINS_NUES="Mains nues",ROSTER_SANS_ARMURE="Sans armure";
+const ROSTER_MAINS_NUES=MercenairesRecruitDialogue.noWeapon,ROSTER_SANS_ARMURE="Sans armure";
 // Classer par : réputation, salaire, affinité, puis chaque compétence (armes par famille, écoles, métiers du camp).
 const ROSTER_CLASSEMENTS=[["reputation","Réputation"],["salary","Salaire quotidien"],["affinity","Affinité"]];
 let rosterFacetSelection={};

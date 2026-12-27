@@ -149,12 +149,14 @@
     // Une maison (doc 04, étape 4 : « un plan : des cases Mur autour de cases Plancher ; la porte est une case Plancher dans le
     // mur ») : un rectangle de width × height cases dont le coin nord-ouest est origin ; le tour en wall (le décor qui dessine
     // le mur), le dedans et la porte en floor. door : l'indice de la porte parmi les cases du tour qui ne sont pas des coins.
+    // Chaque case garde le plan (son coin nord-ouest et sa taille) pour l'affichage : la vue ISO pose le toit et la porte
+    // d'après lui (doc 22 ; Chatty, assets-src/Decors/PLACEMENT.md). Les règles ne lisent que code.
     function housePlan(origin,width,height,{wall="maison",floor="plancher",door=0}={}){
-      const cells=[],edgeCells=[];
+      const cells=[],edgeCells=[],plan={q:origin.q,r:origin.r,w:width,h:height};
       for(let dr=0;dr<height;dr++) for(let dq=0;dq<width;dq++){
         const c={q:origin.q+dq,r:origin.r+dr},border=dq===0||dr===0||dq===width-1||dr===height-1;
         const corner=(dq===0||dq===width-1)&&(dr===0||dr===height-1);
-        cells.push({...c,code:border?wall:floor});
+        cells.push({...c,code:border?wall:floor,plan});
         if(border&&!corner) edgeCells.push(cells.length-1);
       }
       if(edgeCells.length) cells[edgeCells[((Number(door)||0)%edgeCells.length+edgeCells.length)%edgeCells.length]].code=floor;

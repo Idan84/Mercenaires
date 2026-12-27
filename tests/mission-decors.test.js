@@ -6,10 +6,12 @@ const path=require("path");
 const {MISSION_DECORS:D}=require("../prototype-web/mission-decors.js");
 const ROOT=path.join(__dirname,"..");
 
-// Chaque décor dressé existe dans terrain-decors.json et n'est pas un décor d'arête (muret, palissade…).
+// Chaque décor dressé existe dans terrain-decors.json : sur une case pour les SPRITES, sur une arête pour les ARETES.
 const decors=new Map(require("../data/reference/terrain-decors.json").rows.map(r=>[r.code,r]));
 for(const code of Object.keys(D.SPRITES)){ assert.ok(decors.has(code),code); assert.ok(!decors.get(code).arete,code); }
-assert.ok(D.aUnSprite("foret")&&D.aUnSprite("mur")&&!D.aUnSprite("muret")&&!D.aUnSprite("marais"));
+for(const code of Object.keys(D.ARETES)){ assert.ok(decors.has(code),code); assert.ok(decors.get(code).arete,code); }
+assert.ok(D.aUnSprite("foret")&&D.aUnSprite("mur")&&D.aUnSprite("muret")&&D.aUnSprite("palissade"));
+assert.ok(!D.aUnSprite("marais")&&!D.aUnSprite("tonneaux"));
 
 // La variante d'une case ne change pas d'un appel à l'autre ; plusieurs variantes sortent sur une forêt.
 assert.deepStrictEqual(D.variante("foret",4,5),D.variante("foret",4,5));
@@ -28,6 +30,31 @@ assert.ok(b.avant&&b.avant.src.endsWith("-avant.webp"));
 assert.ok(Math.abs(b.avant.width-2000*dw/1200)<1e-9);
 // Le point d'appui de Chatty (195,5 px du bas) est la demi-hauteur du losange : 1200 × cos 71° / 2.
 assert.ok(Math.abs(D.APPUI-1200*Math.cos(71*Math.PI/180)/2)<0.2);
+
+// Les profondeurs : la base juste derrière le centre de sa case, le premier plan sur la pointe avant, une arête au
+// milieu de son côté (une demi-case devant le centre), un poteau sur son sommet.
+const demi=D.profondeur(0,D.DEMI);
+assert.ok(Math.abs(demi-30*Math.sin(71*Math.PI/180)*Math.SQRT1_2)<1e-9);
+assert.ok(b.base.z<-2*demi&&b.avant.z===0);
+
+// Les arêtes ramenées au côté sud (montant) ou ouest (descendant) de leur case de référence ; la face de la palissade
+// vue par la caméra : l'intérieur du camp est la case enregistrée.
+assert.deepStrictEqual(D.normaliser({q:3,r:3,side:3}),{q:3,r:3,sens:"montant",face:"dehors"});
+assert.deepStrictEqual(D.normaliser({q:3,r:3,side:1}),{q:3,r:2,sens:"montant",face:"dedans"});
+assert.deepStrictEqual(D.normaliser({q:3,r:3,side:2}),{q:3,r:3,sens:"descendant",face:"dehors"});
+assert.deepStrictEqual(D.normaliser({q:3,r:3,side:0}),{q:4,r:3,sens:"descendant",face:"dedans"});
+// Deux segments de palissade côte à côte : deux images et trois poteaux (le sommet commun n'en a qu'un).
+const centre=(q,r)=>({x:44+60*q,y:44+60*r});
+const p2=D.aretes([{q:3,r:3,side:3,code:"palissade"},{q:4,r:3,side:3,code:"palissade"}],centre,30,dw);
+assert.strictEqual(p2.filter(a=>a.src.endsWith("palissade-montant-dehors.webp")).length,2);
+assert.strictEqual(p2.filter(a=>a.src.endsWith("palissade-poteau.webp")).length,3);
+assert.ok(p2.every(a=>a.src.startsWith(D.DOSSIER_ARETES)));
+assert.ok(Math.abs(p2[0].z-demi)<1e-9);
+// Le côté nord d'une case, vu de l'intérieur : la face aux traverses ; les tombes et les caisses n'ont pas de poteau.
+assert.ok(D.aretes([{q:3,r:3,side:1,code:"palissade"}],centre,30,dw)[0].src.endsWith("palissade-montant-dedans.webp"));
+assert.strictEqual(D.aretes([{q:3,r:3,side:2,code:"tombe"},{q:3,r:4,side:2,code:"caisses"}],centre,30,dw).length,2);
+// Le point d'appui des arêtes : (900 ; 2300) sur 1800 × 2700.
+assert.ok(Math.abs(p2[0].ox-900*dw/1200)<1e-9&&Math.abs(p2[0].oy-2300*dw/1200)<1e-9);
 
 // Les images sont dans le jeu, en WebP ; le module est chargé avant mission.js.
 for(const f of D.fichiers()) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",f)),f);

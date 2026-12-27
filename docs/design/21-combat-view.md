@@ -125,6 +125,16 @@ La liste complète, les sens des arêtes, les dimensions et les gabarits : doc 2
   que si un pion que le joueur voit occupe la case. Tout ce qui se dresse (pions, décors, chiffres) est avancé vers la
   caméra (`--iso-avance`) : sans perspective, rien ne bouge à l'écran, mais le sol ne coupe plus le bas des images.
   La jauge et le nom d'un pion passent par-dessus les décors. Images à moitié de taille (600 px par case).
+- **Les décors d'arête** (étape 3, `mission-decors.js`) : muret, palissade, tombes et caisses, chaque arête ramenée au
+  côté sud ou ouest de sa case (doc 22 § 2) et posée au milieu de ce côté ; un poteau ou un pilier par sommet des lignes
+  de palissade et de muret. La palissade montre la face que voit la caméra : les traverses vues de l'intérieur du camp,
+  les pieux de l'extérieur (l'intérieur est la case où mission-terrain.js enregistre l'arête). Les tonneaux gardent
+  leur trait coloré en attendant leurs images.
+- **Profondeur** : chaque image dressée prend celle de ce qu'elle représente, le centre de sa case pour un pion ou un
+  décor (son pied en recule d'autant), le milieu de son côté pour une arête, son sommet pour un poteau ; un muret au sud
+  d'une case passe donc devant le pion qui s'y tient, derrière celui de la case d'en face.
+- **À juger en partie** (Idan, 2026-12-27 : « Je veux le tester d'abord en jeu. On verra. On pourra aussi jouer sur la
+  transparence au survol de la souris ») : un grand arbre devant un pion peut le cacher.
 
 ### Les pictos
 

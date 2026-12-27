@@ -5667,10 +5667,12 @@ function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
   // La jauge et le nom dans un calque à part, à la même place, un peu plus près de la caméra : lisibles par-dessus les
   // décors (le feuillage du premier plan, un arbre devant ; Chatty : « Garder les jauges et pictos lisibles »).
   const boite=`width:${px(sz.width)};height:${px(sz.height)};left:${px(-pose.ax*sz.width)};top:${px(-pose.ay*sz.height)};transform-origin:${pose.ax*100}% ${pose.ay*100}%`;
+  // Le pion à la profondeur du centre de sa case, comme les décors : son pied est posé un peu devant (mission-iso.js).
+  const recul=`;--recul:${px(MISSION_ISO.recul(kind))}`;
   return `<div class="${classes.join(" ")} iso-token"${missionDomainAttr(unit)} data-unit-id="${esc(String(unit.id))}" data-hex-q="${unit.q}" data-hex-r="${unit.r}" style="left:${px(a.x)};top:${px(a.y)}">
       <i class="iso-ombre" aria-hidden="true" style="width:${px(sh.cast.d)};height:${px(sh.cast.d)};left:${px(sh.cast.x-sh.cast.d/2)};top:${px(sh.cast.y-sh.cast.d/2)}"></i>
       <i class="iso-contact" aria-hidden="true" style="width:${px(sh.contact.w)};height:${px(sh.contact.h)};left:${px(-sh.contact.w/2)};top:${px(-sh.contact.h/2)}"></i>
-      <div class="iso-pion iso-${kind}" style="${boite}">
+      <div class="iso-pion iso-${kind}" style="${boite}${recul}">
         ${enemy?img("ecu.webp","iso-art")+face+(tier>1?img(`ecu-rang-${tier}.webp`,"iso-art"):""):v2+face}
       </div>
       <div class="iso-pion iso-${kind} iso-dessus" style="${boite}">
@@ -5865,15 +5867,21 @@ function renderMissionIsoDecors(m){
   const occupees=new Set();
   for(const unit of missionUnits()) if(!unit.offMap&&!unit.raised&&missionShownToPlayer(unit))
     for(const c of missionLarge(unit)?missionFootprint(unit):[unit]) occupees.add(missionKey(c.q,c.r));
-  const s=MISSION_MAP.size,px=v=>Math.round(v*100)/100+"px",img=(i,cls)=>`<img class="${cls}" src="${i.src}" alt="" decoding="async" style="width:${px(i.width)};height:${px(i.height)};left:${px(-i.width/2)};top:${px(-i.height)}">`;
+  const s=MISSION_MAP.size,px=v=>Math.round(v*100)/100+"px";
+  // Une image dressée : (ox, oy) son point d'appui, posé sur la place du calque ; z sa profondeur (mission-decors.js).
+  const img=(i,cls)=>`<img class="${cls}" src="${i.src}" alt="" decoding="async" style="width:${px(i.width)};height:${px(i.height)};left:${px(-i.ox)};top:${px(-i.oy)};transform-origin:${px(i.ox)} ${px(i.oy)};--z:${px(i.z)}">`;
   let html="";
+  const aretes=[];
   for(const d of m.decor||[]){
-    if(missionIsEdge(d)) continue;
+    if(missionIsEdge(d)){ aretes.push(d); continue; }
     const i=MISSION_DECORS.images(d.code,d.q,d.r,MISSION_ISO.DW);
     if(!i) continue;
     const p=missionHexPixel(d.q,d.r);
     html+=`<div class="iso-decor" aria-hidden="true" data-decor="${esc(d.code)}" style="left:${px(p.x-s)};top:${px(p.y+s)}">${img(i.base,"iso-decor-base")}${i.avant&&occupees.has(missionKey(d.q,d.r))?img(i.avant,"iso-decor-avant"):""}</div>`;
   }
+  // Les arêtes (étape 3) : muret, palissade (la face vue), tombes, caisses, et les poteaux des lignes.
+  for(const a of MISSION_DECORS.aretes(aretes,missionHexPixel,s,MISSION_ISO.DW))
+    html+=`<div class="iso-decor" aria-hidden="true" style="left:${px(a.x)};top:${px(a.y)}">${img(a,"iso-arete")}</div>`;
   return html;
 }
 // Le calque du sol (vide tant que l'image n'est pas prête) ; l'image arrivée, la carte se redessine avec.
@@ -6078,7 +6086,8 @@ function renderMission(){
       if(!edge) continue;
       const side=((Number(d.side)||0)%4+4)%4,flat=side%2===1,color=missionDecorRow(d.code)?.couleur||edge.couleur;
       const x=side===0?p.x+s:side===2?p.x-s:p.x,y=side===3?p.y+s:side===1?p.y-s:p.y;
-      decorTiles+=`<span class="grid-edge${flat?" flat":""}${edge.vue==="sens"?" one-way":""}" data-edge="${esc(edge.code)}" data-side="${side}" style="left:${x}px;top:${y}px;--edge:${color}"></span>`;
+      const sprite=typeof MISSION_DECORS!=="undefined"&&MISSION_DECORS.aUnSprite(d.code);
+      decorTiles+=`<span class="grid-edge${flat?" flat":""}${edge.vue==="sens"?" one-way":""}" data-edge="${esc(edge.code)}" data-side="${side}"${sprite?" data-sprite":""} style="left:${x}px;top:${y}px;--edge:${color}"></span>`;
       continue;
     }
     const row=missionDecorRow(d.code)||missionGrid()?.cellRow(d.code);

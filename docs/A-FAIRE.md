@@ -112,4 +112,4 @@ Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, le
   § 8) et les pictos d'état au-dessus des pions.
 - Détails des travailleurs du Palais ; Cabane, Guilde, Cave ; titres et phrases des cinq salles de la Grange (Chatty) ;
   picto des montures ; unité graphique de tous les parchemins.
-- Mise en ligne : rien depuis le 2026-12-27 matin (4b9e7fe) ; tout part sur un « Mettre en ligne » d'Idan.
+- Mise en ligne : tout est en ligne depuis le 2026-12-27 soir (396868de) ; la suite part sur un feu vert d'Idan.

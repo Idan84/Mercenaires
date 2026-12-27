@@ -38,7 +38,8 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 :is(#roster-panel,#lieutenants-dialog) .stabs,:is(#roster-panel,#lieutenants-dialog) .sorting,:is(#roster-panel,#lieutenants-dialog) .row,:is(#roster-panel,#lieutenants-dialog) .foot,:is(#roster-panel,#lieutenants-dialog) .metrics,:is(#roster-panel,#lieutenants-dialog) .fleur,:is(#roster-panel,#lieutenants-dialog) .summary{display:flex;align-items:center}
 :is(#roster-panel,#lieutenants-dialog) .stabs{gap:4px;min-width:0}
 :is(#roster-panel,#lieutenants-dialog) .stabs button,:is(#roster-panel,#lieutenants-dialog) .sorting button{padding:0 20px;height:53px;color:#ebd5b3;font-size:24px;font-weight:600;white-space:nowrap}
-:is(#roster-panel,#lieutenants-dialog) .stabs button.sel{background:url("assets/creation/bouton-rouge.webp") center/100% 100% no-repeat;color:#fff0c1;padding:0 29px}
+/* L'onglet choisi : le bouton rouge commun (.cap-btn.rouge, coins préservés), l'image à la hauteur de l'onglet. */
+:is(#roster-panel,#lieutenants-dialog) .stabs button.sel{--cap-coin:calc(53px / 4);--cap-haut:0px;--cap-bas:0px;--cap-texte:.12em;color:var(--bouton-texte-survol);padding:0 29px}
 :is(#roster-panel,#lieutenants-dialog) .stabs b{color:#d9aa67;margin-left:10px;font-size:23px}
 :is(#roster-panel,#lieutenants-dialog) .stabs button:not(.sel):hover{background:#78422446}
 :is(#roster-panel,#lieutenants-dialog) .sorting{gap:13px;font-size:22px;color:#d4b68c;flex-shrink:0}

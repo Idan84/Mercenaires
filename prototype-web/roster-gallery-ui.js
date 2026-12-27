@@ -176,7 +176,7 @@ function rosterActiveFilters(){
   return ROSTER_FACETS.flatMap(f=>(rosterFacetSelection[f.cle]||[]).map(value=>({f,value})));
 }
 function rosterToolbar(view,total,manual){
-  if(manual) return rosterButton("cancel","‹  Retour à la liste","sel")+"<strong>Comparaison</strong>";
+  if(manual) return rosterButton("cancel","‹  Retour à la liste","sel cap-btn rouge")+"<strong>Comparaison</strong>";
   const filters=rosterActiveFilters();
   if(filters.length||rosterFacetSearch){
     const chips=filters.slice(0,2).map(({f,value},i)=>rosterButton("remove",esc(value)+"  ×","chip",i,false,`Retirer · ${f.titre} · ${value}`));
@@ -184,7 +184,7 @@ function rosterToolbar(view,total,manual){
       (filters.length>2?rosterButton("all","+"+(filters.length-2),"chip"):"")+rosterButton("reset","Tout effacer","reset");
   }
   const quick=[["Disponible","Disponibles"],["Fatigué","Fatigués"],["Blessé","Blessés"],["En mission","En mission"]];
-  return rosterButton("reset",`Tous <b>${total}</b>`,"sel")+quick.map(([k,label])=>{
+  return rosterButton("reset",`Tous <b>${total}</b>`,"sel cap-btn rouge")+quick.map(([k,label])=>{
     const n=view.nombres.etat.get(k)||0;
     return rosterButton("state",`${label}<b>${n}</b>`,"",k,!n);
   }).join("");

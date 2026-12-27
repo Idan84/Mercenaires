@@ -18,7 +18,8 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 
 - [x] Bouton brun et rouge dans le jeu : `.cap-btn`, coins préservés, survol rouge, même couleur de texte, texte
   placé comme le « Discuter » de la bible (galerie, Mémorial, Journal, arrivée en mission, Intendance, marchés).
-- [ ] Bible : `.bouton-eq` passe sur le même bouton brun ; l'onglet choisi de la galerie (`.stabs button.sel`).
+- [x] Galerie : l'onglet choisi (« Tous ») est le bouton rouge commun, coins préservés.
+- [ ] Bible : `.bouton-eq` passe sur le même bouton brun.
 - [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
 - [ ] Cadre du parchemin : une seule technique ; l'épaisseur et l'ombre en jetons.
 - [ ] Jetons de la charte redéfinis localement (même nom, autre valeur).

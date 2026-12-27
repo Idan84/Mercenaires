@@ -13,9 +13,10 @@
 .carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]){cursor:var(--grise-curseur)}
 .carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]) img{filter:var(--grise-filtre) drop-shadow(0 2px 2px rgba(60,40,20,.4))}
 
-/* Le texte du bouton capitaine (bouton-brun.webp, rouge au survol), le même partout (audit, Idan, 2026-12-27 : six
-   couleurs) ; la découpe en neuf morceaux est celle de .cap-btn (styles.css). */
-:root{--bouton-texte:#f0d395;--bouton-texte-survol:#ffe3a6}
+/* Le texte du bouton capitaine (bouton-rouge.webp), le même partout (audit, Idan, 2026-12-27 : six couleurs) : l'or
+   clair de la charte au repos, presque blanc au survol (.btn, creation-capitaine.css) ; la découpe en neuf morceaux est
+   celle de .cap-btn (styles.css). */
+:root{--bouton-texte:#f0d395;--bouton-texte-survol:#fff7e4}
 
 /* Le bordeaux du jeu, un seul (Idan, 2026-12-27 : « On met partout 7a1F1c ») : titres, croix, liens, la fiche complète
    comprise (ses blocs le lisent par héritage). Un écran ne le redéfinit pas, sauf pour un texte clair sur fond sombre. */
@@ -31,6 +32,11 @@
 :is(.dorm-sheet,.mission-recruits,.canteen-menu,.parch,.conv-page)::before{content:"";position:absolute;inset:0;z-index:-1;
   box-sizing:border-box;border-style:solid;border-width:var(--parchemin-bord);
   border-image:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch;filter:var(--parchemin-ombre)}
+
+/* Le cuir rouge du kit en fond : son centre, sans les coutures ni les coins de laiton du panneau (160 % de la largeur
+   du bloc, la recette des cuirs des cultures, culture-cuirs.js). Posé en entier, ses bords coupés faisaient des angles
+   bizarres (Idan, 2026-12-27 : « l'angle est bizarre... »). */
+:root{--cuir-rouge:url("assets/kit/cuirs/panneau-cuir-rouge.webp") 50% 50%/160% auto no-repeat}
 
 /* La croix d'un parchemin ouvert, la même partout (audit, Idan, 2026-12-27 : trois classes, deux couleurs, un survol présent
    ou absent) : × bordeaux de 48 px, en haut à droite, qui grossit au survol (celle des registres et des plans). Un écran ne

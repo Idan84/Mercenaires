@@ -75,13 +75,15 @@ function qmPager(page,total){
 }
 
 
+// Les onglets des réserves (Intendance et Vendre du marchand) : l'icône et le nombre, le nom seulement au survol (Idan,
+// 2026-12-27 : « On est serré et en plus je risque d'ajouter des choses. Tu peux retirer les labels »).
 function stockTabs(items,view,key="tab",attr="data-stock-tab"){
   const count=kind=>items.filter(i=>stockKind(i)===kind).length;
   if(!count(view[key])) view[key]=stockKinds().find(([kind])=>count(kind))?.[0]||"weapon";
   return stockKinds().map(([kind,label])=>{
     const active=kind===view[key],n=count(kind);
     const src=kind==="sale"?"hud/picto-or":"intendance/"+kind;
-    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" ${attr}="${kind}" data-bulle="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}><img src="assets/${src}.webp" alt=""><b>${label}</b><small>${n}</small></button>`;
+    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" ${attr}="${kind}" data-bulle="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}><img src="assets/${src}.webp" alt=""><small>${n}</small></button>`;
   }).join("");
 }
 function fillStockDetail(panel,card,info,actions){

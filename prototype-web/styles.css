@@ -2377,20 +2377,21 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .merc-tile .merc-mini{width:100%}
 .merc-tile-extra{color:#c2b29e;font:12px/1.25 Georgia,serif;text-align:center}
 .merc-tile-actions{display:grid;gap:12px;justify-items:center;width:100%;padding-top:4px}
-/* Le bouton capitaine, le seul bouton brun du jeu (audit, Idan, 2026-12-27 : la même image découpée de six façons, souvent
-   étirée ; Idan, 2026-12-25 : « Ça fait déformé et étiré ») : neuf morceaux, les coins gardent leur forme. Un écran règle sa
-   taille : --cap-coin (la hauteur d'un coin ; sa largeur en fait le double), --cap-haut et --cap-bas (l'image déborde de
-   la boîte). Une image qui remplit la boîte : --cap-coin = hauteur / 4, débords à 0. Rouge : survol, .is-chosen et les
-   boutons principaux (.rouge, .red, .primary, .qm-red). Le texte se place comme dans le bouton Discuter de la bible (Idan,
-   2026-12-27 : « regarde aussi comment le texte se positionne dans le bouton… le "discuter" de la bible est le bon ») :
-   --cap-texte remonte le texte dans l'image (l'image descend d'autant ; en négatif, l'inverse), calé sur la mesure de chaque
-   écran. */
-.cap-btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;max-width:100%;min-height:30px;padding:0 20px;border:0;border-radius:0;background:transparent;color:var(--bouton-texte);font:700 13px/1.1 "EB Garamond",Georgia,serif;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.8);cursor:pointer}
-.cap-btn::before{content:"";position:absolute;inset:calc(var(--cap-haut,-6px) + var(--cap-texte,0px)) 0 calc(var(--cap-bas,-8px) - var(--cap-texte,0px));z-index:-1;box-sizing:border-box;border-style:solid;border-width:var(--cap-coin,12px) calc(2 * var(--cap-coin,12px));border-image:url("assets/creation/bouton-brun.webp") 64 128 fill / var(--cap-coin,12px) calc(2 * var(--cap-coin,12px)) stretch;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));pointer-events:none;transition:filter .12s}
-.cap-btn:hover:not(:disabled)::before,.cap-btn:focus-visible::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
+/* Le bouton capitaine, le bouton du jeu (audit, Idan, 2026-12-27 : la même image découpée de six façons, souvent étirée ;
+   Idan, 2026-12-25 : « Ça fait déformé et étiré ») : neuf morceaux, les coins gardent leur forme. Un écran règle sa taille :
+   --cap-coin (la hauteur d'un coin ; sa largeur en fait le double), --cap-haut et --cap-bas (l'image déborde de la boîte).
+   Une image qui remplit la boîte : --cap-coin = hauteur / 4, débords à 0. Toujours rouge (Idan, 2026-12-27 : « Il n'y a
+   pas de bouton brun normalement ! ») ; au survol et à l'appui, ce que fait le bouton de la charte (.btn,
+   creation-capitaine.css ; Idan, 2026-12-27 : « Le bouton n'a pas d'état au survol »). Le texte se place comme dans le
+   bouton Discuter de la bible (Idan, 2026-12-27 : « regarde aussi comment le texte se positionne dans le bouton… le
+   "discuter" de la bible est le bon ») : --cap-texte remonte le texte dans l'image (l'image descend d'autant ; en négatif,
+   l'inverse), calé sur la mesure de chaque écran. */
+.cap-btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;max-width:100%;min-height:30px;padding:0 20px;border:0;border-radius:0;background:transparent;color:var(--bouton-texte);font:700 13px/1.1 "EB Garamond",Georgia,serif;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.8);cursor:pointer;transition:transform .12s,color .12s}
+.cap-btn::before{content:"";position:absolute;inset:calc(var(--cap-haut,-6px) + var(--cap-texte,0px)) 0 calc(var(--cap-bas,-8px) - var(--cap-texte,0px));z-index:-1;box-sizing:border-box;border-style:solid;border-width:var(--cap-coin,12px) calc(2 * var(--cap-coin,12px));border-image:url("assets/creation/bouton-rouge.webp") 64 128 fill / var(--cap-coin,12px) calc(2 * var(--cap-coin,12px)) stretch;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));pointer-events:none;transition:filter .12s}
+.cap-btn:hover:not(:disabled)::before,.cap-btn:focus-visible::before{filter:brightness(1.13) saturate(1.2) hue-rotate(4deg) drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .cap-btn:hover:not(:disabled),.cap-btn:focus-visible{color:var(--bouton-texte-survol);outline:none}
-.cap-btn:is(.is-chosen,.rouge,.red,.primary,.qm-red)::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
-.cap-btn:is(.is-chosen,.rouge,.red,.primary,.qm-red){color:var(--bouton-texte-survol)}
+.cap-btn:active:not(:disabled){transform:translateY(2px)}
+.cap-btn:active:not(:disabled)::before{filter:brightness(.84) drop-shadow(0 2px 2px rgba(0,0,0,.55))}
 /* Revenir à l'écran d'avant : la croix en haut à droite (Idan, 2026-12-25 : « Croix × » ; la croix commune, commun.css). La
    case des esclaves, centrée. */
 .dorm-sheet .sheet-close{--croix-haut:30px;--croix-droite:55px}

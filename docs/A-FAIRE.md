@@ -50,7 +50,7 @@ charge ; sans nom, c'est encore à répartir.
 ## Factorisation (audit du 2026-12-27)
 
 Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mots), étape 3 (le design commun : grisé,
-bouton brun et rouge, croix, bulle du jeu, parchemin du camp, cartouche du nom, cuirs ; `prototype-web/commun.css`,
+bouton rouge, croix, bulle du jeu, parchemin du camp, cartouche du nom, cuirs ; `prototype-web/commun.css`,
 `.cap-btn`), sauf ce qui attend un choix d'Idan (« À trancher »). L'étape 4 se fait au fil de l'eau, en touchant chaque
 zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 219 doublons connus).
 
@@ -61,6 +61,8 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 219 do
 - [x] Bouton brun et rouge dans le jeu : `.cap-btn`, coins préservés, survol rouge, même couleur de texte, texte
   placé comme le « Discuter » de la bible (galerie, Mémorial, Journal, arrivée en mission, Intendance, marchés).
 - [x] Galerie : l'onglet choisi (« Tous ») est le bouton rouge commun, coins préservés.
+- [x] Bouton commun toujours rouge (Idan, 2026-12-27 : « Il n'y a pas de bouton brun normalement ! ») ; au survol et à
+  l'appui, l'effet du bouton de la charte. Le texte du bouton n'hérite plus du parchemin (galerie).
 - [x] Bible : `.bouton-eq` (tiroir Équipement) découpé en neuf morceaux, coins préservés.
 - [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
 - [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et

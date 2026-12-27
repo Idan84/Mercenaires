@@ -151,13 +151,13 @@ function renderVillageGoods(visit){
 
 function renderMerchant(){
   const c=game.campaign;
-  // Le Marchand de la barre du bas (Idan, 2026-11-14) : grisé sans marchand ; Serge est toujours là (Idan, 2026-12-23).
+  // Le Marchand de la barre du bas : jamais grisé, Serge est toujours là (Idan, 2026-12-23 ; 2026-12-27 : « Avec Serge
+  // toujours là : On ne grise jamais le bouton marchand. »).
   const hudButton=$("hud-merchant-btn");
   if(!c||!hudButton) return;
   const itinerant=merchantVisit(),village=villageVisit();
-  hudButton.disabled=!itinerant&&!village;
   const here=[village,itinerant].filter(Boolean).map(v=>v.merchant.name);
-  hudButton.dataset.bulle=here.length?(here.length>1?"Marchands : ":"Marchand : ")+here.join(", "):"Pas de marchand aujourd’hui";
+  hudButton.dataset.bulle=here.length?(here.length>1?"Marchands : ":"Marchand : ")+here.join(", "):"Marchand";
   const who=merchantView.who==="itinerant"&&itinerant?"itinerant":merchantView.who==="village"&&village?"village":itinerant?"itinerant":village?"village":null;
   const visit=who==="village"?village:itinerant;
   if(typeof merchantHome!=="undefined") merchantHome.render(visit,who,village,itinerant);

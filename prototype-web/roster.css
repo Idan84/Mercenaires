@@ -12,10 +12,13 @@ body[data-camp-scene="mercenaries"] #roster-panel{
   color:#faeac9;font:500 24px/1.1 "EB Garamond",Georgia,serif
 }
 :is(#roster-panel,#lieutenants-dialog) .rg-canvas{position:relative;width:1920px;height:1080px}
-:is(#roster-panel,#lieutenants-dialog) button:not(.croix),:is(#roster-panel,#lieutenants-dialog) input{color:inherit;font:inherit;border:0;padding:0;background:none}
+:is(#roster-panel,#lieutenants-dialog) button:not(.croix),:is(#roster-panel,#lieutenants-dialog) input{border:0;padding:0;background:none}
+/* Le bouton commun garde son texte clair et son grisé (commun.css, styles.css) : hériter du parchemin le rendait sombre sur
+   sombre (Idan, 2026-12-27 : « Je les veux rouge commes les autres... »). */
+:is(#roster-panel,#lieutenants-dialog) button:not(.croix,.cap-btn),:is(#roster-panel,#lieutenants-dialog) input{color:inherit;font:inherit}
 :is(#roster-panel,#lieutenants-dialog) button{cursor:pointer}
-:is(#roster-panel,#lieutenants-dialog) button:disabled{opacity:.42;cursor:default}
-:is(#roster-panel,#lieutenants-dialog) button:hover:not(:disabled,.croix){filter:brightness(1.17)}
+:is(#roster-panel,#lieutenants-dialog) button:disabled:not(.cap-btn){opacity:.42;cursor:default}
+:is(#roster-panel,#lieutenants-dialog) button:hover:not(:disabled,.croix,.cap-btn){filter:brightness(1.17)}
 :is(#roster-panel,#lieutenants-dialog) :focus-visible{outline:2px solid #e6a544;outline-offset:1px}
 :is(#roster-panel,#lieutenants-dialog) h1,:is(#roster-panel,#lieutenants-dialog) h2,:is(#roster-panel,#lieutenants-dialog) h3,:is(#roster-panel,#lieutenants-dialog) p{margin:0}
 :is(#roster-panel,#lieutenants-dialog) img{object-fit:contain;vertical-align:middle}
@@ -39,7 +42,7 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 :is(#roster-panel,#lieutenants-dialog) .stabs{gap:4px;min-width:0}
 :is(#roster-panel,#lieutenants-dialog) .stabs button,:is(#roster-panel,#lieutenants-dialog) .sorting button{padding:0 20px;height:53px;color:#ebd5b3;font-size:24px;font-weight:600;white-space:nowrap}
 /* L'onglet choisi : le bouton rouge commun (.cap-btn.rouge, coins préservés), l'image à la hauteur de l'onglet. */
-:is(#roster-panel,#lieutenants-dialog) .stabs button.sel{--cap-coin:calc(53px / 4);--cap-haut:0px;--cap-bas:0px;--cap-texte:.12em;color:var(--bouton-texte-survol);padding:0 29px}
+:is(#roster-panel,#lieutenants-dialog) .stabs button.sel{--cap-coin:calc(53px / 4);--cap-haut:0px;--cap-bas:0px;--cap-texte:.12em;color:var(--bouton-texte);padding:0 29px}
 :is(#roster-panel,#lieutenants-dialog) .stabs b{color:#d9aa67;margin-left:10px;font-size:23px}
 :is(#roster-panel,#lieutenants-dialog) .stabs button:not(.sel):hover{background:#78422446}
 :is(#roster-panel,#lieutenants-dialog) .sorting{gap:13px;font-size:22px;color:#d4b68c;flex-shrink:0}
@@ -76,7 +79,8 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 
 :is(#roster-panel,#lieutenants-dialog) .foot{justify-content:center;position:relative;gap:17px;text-shadow:1px 2px 3px black;padding-top:12px;flex:0 0 66px;background:linear-gradient(90deg,transparent,#0b0602a8,transparent);margin-top:auto}
 :is(#roster-panel,#lieutenants-dialog) .foot .count{position:absolute;left:0;font-size:22px;color:#ffedc8;max-width:440px}
-:is(#roster-panel,#lieutenants-dialog) .foot button{height:46px;width:47px;font-size:25px;font-weight:600;color:#f8e6bf;margin:0 7px}
+:is(#roster-panel,#lieutenants-dialog) .foot button{height:46px;width:47px;font-size:25px;font-weight:600;margin:0 7px}
+:is(#roster-panel,#lieutenants-dialog) .foot button:not(.cap-btn){color:#f8e6bf}
 :is(#roster-panel,#lieutenants-dialog) .foot .sel{background:none;color:#f5ce84;border-bottom:2px solid #d5ab60;width:38px}
 :is(#roster-panel,#lieutenants-dialog) .foot img{height:30px}
 :is(#roster-panel,#lieutenants-dialog) .foot .hint{position:absolute;right:0;font-size:21px;color:#f3dec1;font-style:normal}
@@ -112,7 +116,7 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 :is(#roster-panel,#lieutenants-dialog) .summary{justify-content:center;gap:28px;font-size:25px}
 :is(#roster-panel,#lieutenants-dialog) .summary button{font:40px Georgia;margin:0 25px;font-family:"EB Garamond",Georgia,serif;font-size:32px}
 :is(#roster-panel,#lieutenants-dialog) .apply{position:absolute;left:0;width:100%;text-align:center;bottom:27px}
-:is(#roster-panel,#lieutenants-dialog) .action,:is(#roster-panel,#lieutenants-dialog) .foot .action{--cap-texte:.12em;--cap-coin:calc(57px / 4);--cap-haut:0px;--cap-bas:0px;width:288px;height:57px;color:var(--bouton-texte);font-size:24px;font-weight:600;text-align:center}
+:is(#roster-panel,#lieutenants-dialog) .action,:is(#roster-panel,#lieutenants-dialog) .foot .action{--cap-texte:.12em;--cap-coin:calc(57px / 4);--cap-haut:0px;--cap-bas:0px;width:288px;height:57px;font-size:24px;font-weight:600;text-align:center}
 :is(#roster-panel,#lieutenants-dialog) .rank{display:flex;align-items:center;gap:10px;font-weight:600;line-height:1;border-top:1px solid #e8c68a52;padding-top:6px;font-size:23px;color:#f1d49f;white-space:nowrap}
 :is(#roster-panel,#lieutenants-dialog) .rank b{font-size:32px;color:#fff3cb;margin-left:12px;flex-shrink:0}
 :is(#roster-panel,#lieutenants-dialog) .rank small{margin-left:auto;color:#e3cda9;font-size:20px;font-style:italic;white-space:nowrap;padding-left:6px}

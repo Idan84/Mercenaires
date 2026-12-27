@@ -112,11 +112,19 @@ La liste complète, les sens des arêtes, les dimensions et les gabarits : doc 2
 - **Textures vues de dessus**, carrées, **raccordables** sur leurs quatre bords, sans relief ni lumière marquée : herbe,
   boue, eau peu profonde, eau profonde, plancher, blé, éboulis… Le code les met en perspective.
 - 1024 × 1024 px suffisent pour une texture qui couvre plusieurs cases.
-- **Dans le jeu** (étape 1 des décors, doc 22, 2026-12-27) : en vue ISO, `mission-sol.js` peint une fois par carte les six
-  sols de Chatty et leurs bords (rive, gravier, poutres, parois de falaise), avec son calcul (`Raccords/raccords.js`),
-  à 96 px par case ; l'image se pose à plat sous les cases et la vue la met en perspective. Les cases colorées de
-  l'eau, du marais, des éboulis, du plancher et du gouffre s'effacent devant elle ; les décors debout gardent leur case
-  colorée jusqu'à l'étape 2. La vue tactique ne change pas. Textures : `node scripts/build-decors.js`.
+- **Dans le jeu** (étape 1 des décors, doc 22, 2026-12-27) : en vue ISO, `mission-sol.js` peint une fois par carte les
+  six sols de Chatty et leurs bords (rive, gravier, poutres, parois de falaise), avec son calcul
+  (`Raccords/raccords.js`), à 96 px par case ; l'image se pose à plat sous les cases et la vue la met en perspective.
+  Les cases colorées de l'eau, du marais, des éboulis, du plancher et du gouffre s'effacent devant elle. La vue
+  tactique ne change pas. Images : `node scripts/build-decors.js`.
+- **Les cases en vue ISO** (Idan, 2026-12-27 : « Allège les couleurs ») : déplacement, portée et cibles en liseré et
+  teinte légère ; le chemin, la zone d'un sort et les cibles restent nets.
+- **Les décors debout** (étape 2, `mission-decors.js`) : forêt, buissons, blé, rochers, murs et murs de maison, dressés
+  face à la caméra comme les pions, le milieu du bas de l'image sur la pointe avant de la case, à la profondeur du
+  centre de la case. Variante fixée par la place de la case. Le premier plan de Chatty (feuillage, sous-bois) ne vient
+  que si un pion que le joueur voit occupe la case. Tout ce qui se dresse (pions, décors, chiffres) est avancé vers la
+  caméra (`--iso-avance`) : sans perspective, rien ne bouge à l'écran, mais le sol ne coupe plus le bas des images.
+  La jauge et le nom d'un pion passent par-dessus les décors. Images à moitié de taille (600 px par case).
 
 ### Les pictos
 

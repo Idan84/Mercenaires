@@ -606,12 +606,22 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 /* Vue ISO du combat (doc 21, mission-iso.js) : le plateau incliné en 3D, les pions debout face à la caméra, leur ombre au
    sol. Le pion V2 de nos mercenaires et l'écu des ennemis : cadre, avatar plein pied découpé, vie dans la fente du pied. */
 .iso-defs{position:absolute;width:0;height:0;overflow:hidden}
-.mission-map.iso{transform-style:preserve-3d}
+.mission-map.iso{transform-style:preserve-3d;--iso-avance:300px}
+/* Tout ce qui se dresse face à la caméra (pions, décors, chiffres) avance vers elle de --iso-avance : la vue n'a pas de
+   perspective, rien ne bouge à l'écran, mais le sol ne coupe plus le bas de ce qui descend sous son point d'appui ; les
+   décors gardent entre eux et avec les pions l'ordre de leurs cases. */
 /* Le sol peint (mission-sol.js, doc 22 § 3) : à plat sous les cases, rogné aux bords arrondis de la carte ; les cases
    colorées de l'eau, du marais, des éboulis, du plancher et du gouffre s'effacent devant lui. */
 .mission-map .iso-sol{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
 .mission-map .iso-sol img{position:absolute;max-width:none}
 .mission-map.iso.has-sol .hex-decor[data-sol]{display:none}
+/* Les décors debout (mission-decors.js, doc 22 § 4) : le milieu du bas de l'image sur la pointe avant de la case ; la base
+   reculée jusqu'au centre de la case (40,11 px : une demi-case en profondeur), le premier plan laissé devant le pion. */
+.iso-decor{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
+.iso-decor img{position:absolute;max-width:none;transform-origin:50% 100%;pointer-events:none}
+.iso-decor-base{transform:rotateZ(45deg) rotateX(-71deg) translateZ(calc(var(--iso-avance) - 40.11px))}
+.iso-decor-avant{transform:rotateZ(45deg) rotateX(-71deg) translateZ(var(--iso-avance))}
+.mission-map.iso .hex-decor[data-sprite]{display:none}
 /* Les cases en vue ISO (Idan, 2026-12-27 : « Allège les couleurs ») : un liseré et une teinte légère à la place des
    aplats de la vue tactique, pour que le sol reste visible ; le chemin, la zone d'un sort et les cibles restent nets. */
 .mission-map.iso .hex-cell.in-range{background:#f2d27a1c;box-shadow:inset 0 0 0 1px #f2d27a8c}
@@ -642,8 +652,9 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .iso-ombre,.iso-contact{position:absolute;border-radius:50%;pointer-events:none}
 .iso-ombre{background:radial-gradient(closest-side,rgba(12,9,5,.62),rgba(12,9,5,.4) 50%,rgba(12,9,5,0))}
 .iso-contact{background:radial-gradient(closest-side,rgba(8,6,3,.75),rgba(8,6,3,0));transform:rotate(45deg)}
-.iso-pion{position:absolute;transform:rotateZ(45deg) rotateX(-71deg);cursor:pointer}
+.iso-pion{position:absolute;transform:rotateZ(45deg) rotateX(-71deg) translateZ(var(--iso-avance,0px));cursor:pointer}
 .iso-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.iso-pion.iso-dessus{pointer-events:none;transform:rotateZ(45deg) rotateX(-71deg) translateZ(calc(var(--iso-avance,0px) + 60px))}
 .iso-face{position:absolute;overflow:hidden;background:#151315;pointer-events:none}
 .iso-v2 .iso-face{left:14.519%;top:17.713%;width:70.962%;height:70.483%;
   clip-path:polygon(6.64% 0,93.36% 0,100% 3.95%,100% 96.05%,93.36% 100%,6.64% 100%,0 96.05%,0 3.95%)}
@@ -667,7 +678,7 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-map.iso .mission-token.active .iso-pion{filter:drop-shadow(0 0 1.5px #f0c050) drop-shadow(0 0 3px #f0c05099)}
 .mission-map.iso .mission-token.target .iso-pion{filter:drop-shadow(0 0 1.5px #ff5148) drop-shadow(0 0 3px #ff514899)}
 .mission-map.iso .mission-token.spell-aim .iso-pion{filter:drop-shadow(0 0 1.5px #b88cff) drop-shadow(0 0 3px #b88cff99)}
-.mission-pop-iso{position:absolute;width:0;height:0;z-index:40;pointer-events:none;transform:rotateZ(45deg) rotateX(-71deg);transform-origin:0 0}
+.mission-pop-iso{position:absolute;width:0;height:0;z-index:40;pointer-events:none;transform:rotateZ(45deg) rotateX(-71deg) translateZ(calc(var(--iso-avance,0px) + 200px));transform-origin:0 0}
 /* Potions et fioles : bouton de la barre de sorts, couleur d'alchimie. */
 .mission-spells .mission-potion{padding-left:10px;border-color:#9a7a4f;background:linear-gradient(180deg,#3b2a1b,#201916);color:#f4e5c7}
 .mission-spells .mission-potion:hover:not(:disabled){border-color:#e3bd76}

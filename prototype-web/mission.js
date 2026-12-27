@@ -5664,11 +5664,16 @@ function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
   const {fin,etoiles}=!enemy&&!unit.summon?missionIsoFinish(unit):{fin:"bronze",etoiles:1};
   const v2=(etoiles>1?img(`niveau-${etoiles}-${fin}.webp`,"iso-art"):"")+img(`cadre-${fin}.webp`,"iso-art");
   const face=`<span class="iso-face">${renderAvatar(unit.character,{variant:"detail",kind:"full"})}</span>`;
+  // La jauge et le nom dans un calque à part, à la même place, un peu plus près de la caméra : lisibles par-dessus les
+  // décors (le feuillage du premier plan, un arbre devant ; Chatty : « Garder les jauges et pictos lisibles »).
+  const boite=`width:${px(sz.width)};height:${px(sz.height)};left:${px(-pose.ax*sz.width)};top:${px(-pose.ay*sz.height)};transform-origin:${pose.ax*100}% ${pose.ay*100}%`;
   return `<div class="${classes.join(" ")} iso-token"${missionDomainAttr(unit)} data-unit-id="${esc(String(unit.id))}" data-hex-q="${unit.q}" data-hex-r="${unit.r}" style="left:${px(a.x)};top:${px(a.y)}">
       <i class="iso-ombre" aria-hidden="true" style="width:${px(sh.cast.d)};height:${px(sh.cast.d)};left:${px(sh.cast.x-sh.cast.d/2)};top:${px(sh.cast.y-sh.cast.d/2)}"></i>
       <i class="iso-contact" aria-hidden="true" style="width:${px(sh.contact.w)};height:${px(sh.contact.h)};left:${px(-sh.contact.w/2)};top:${px(-sh.contact.h/2)}"></i>
-      <div class="iso-pion iso-${kind}" style="width:${px(sz.width)};height:${px(sz.height)};left:${px(-pose.ax*sz.width)};top:${px(-pose.ay*sz.height)};transform-origin:${pose.ax*100}% ${pose.ay*100}%">
+      <div class="iso-pion iso-${kind}" style="${boite}">
         ${enemy?img("ecu.webp","iso-art")+face+(tier>1?img(`ecu-rang-${tier}.webp`,"iso-art"):""):v2+face}
+      </div>
+      <div class="iso-pion iso-${kind} iso-dessus" style="${boite}">
         ${unit.alive?`<span class="iso-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
         <strong>${esc(unit.character.name.split(" ")[0])}</strong>
       </div>
@@ -5850,6 +5855,26 @@ async function buildMissionSol(grille){
   const c=document.createElement("canvas");c.width=r.height;c.height=r.width;
   const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(plat,0,0);
   return new Promise(ok=>c.toBlob(b=>ok(b?URL.createObjectURL(b):null),"image/webp",0.92));
+}
+// Les décors debout de la vue ISO (mission-decors.js, doc 22 § 4) : chaque image dressée face à la caméra, le milieu de
+// son bas sur la pointe avant de sa case. Sa profondeur est celle du centre de la case : le pion qui s'y tient passe
+// devant, celui de la case de derrière passe derrière. Le premier plan (feuillage, sous-bois) ne vient que si un pion
+// que le joueur voit occupe la case, juste devant lui (Chatty, FORET.md et VEGETATION.md).
+function renderMissionIsoDecors(m){
+  if(typeof MISSION_DECORS==="undefined") return "";
+  const occupees=new Set();
+  for(const unit of missionUnits()) if(!unit.offMap&&!unit.raised&&missionShownToPlayer(unit))
+    for(const c of missionLarge(unit)?missionFootprint(unit):[unit]) occupees.add(missionKey(c.q,c.r));
+  const s=MISSION_MAP.size,px=v=>Math.round(v*100)/100+"px",img=(i,cls)=>`<img class="${cls}" src="${i.src}" alt="" decoding="async" style="width:${px(i.width)};height:${px(i.height)};left:${px(-i.width/2)};top:${px(-i.height)}">`;
+  let html="";
+  for(const d of m.decor||[]){
+    if(missionIsEdge(d)) continue;
+    const i=MISSION_DECORS.images(d.code,d.q,d.r,MISSION_ISO.DW);
+    if(!i) continue;
+    const p=missionHexPixel(d.q,d.r);
+    html+=`<div class="iso-decor" aria-hidden="true" data-decor="${esc(d.code)}" style="left:${px(p.x-s)};top:${px(p.y+s)}">${img(i.base,"iso-decor-base")}${i.avant&&occupees.has(missionKey(d.q,d.r))?img(i.avant,"iso-decor-avant"):""}</div>`;
+  }
+  return html;
 }
 // Le calque du sol (vide tant que l'image n'est pas prête) ; l'image arrivée, la carte se redessine avec.
 function missionSolHtml(m){
@@ -6059,7 +6084,9 @@ function renderMission(){
     const row=missionDecorRow(d.code)||missionGrid()?.cellRow(d.code);
     // Un sol peint par la vue ISO (eau, marais, éboulis, plancher, gouffre) : data-sol, la case colorée s'y efface.
     const sol=Boolean(row)&&typeof MISSION_SOL!=="undefined"&&MISSION_SOL.solDeCase(row.case||row.code)>0;
-    if(row) decorTiles+=`<span class="hex-decor${missionDecorBlocksMove(d.q,d.r)?" blocking":""}" data-decor="${esc(row.code)}"${sol?" data-sol":""} style="left:${p.x-s}px;top:${p.y-s}px;--decor:${row.couleur}"></span>`;
+    // Un décor dressé par la vue ISO (forêt, buissons, blé, rocher, mur) : data-sprite, la case colorée s'y efface aussi.
+    const sprite=Boolean(row)&&typeof MISSION_DECORS!=="undefined"&&MISSION_DECORS.aUnSprite(row.code);
+    if(row) decorTiles+=`<span class="hex-decor${missionDecorBlocksMove(d.q,d.r)?" blocking":""}" data-decor="${esc(row.code)}"${sol?" data-sol":""}${sprite?" data-sprite":""} style="left:${p.x-s}px;top:${p.y-s}px;--decor:${row.couleur}"></span>`;
   }
   const zones=m.mode==="move"&&u?missionMoveZones(u):null;
   let cells="";
@@ -6149,7 +6176,7 @@ function renderMission(){
   applyMissionView();
   const sol=missionIsoOn()?missionSolHtml(m):"";
   map.classList.toggle("has-sol",sol.includes("ready"));
-  map.innerHTML=sol+decorTiles+cells+tokens;
+  map.innerHTML=sol+decorTiles+cells+(missionIsoOn()?renderMissionIsoDecors(m):"")+tokens;
   missionHover.key=null;
   $("mission-hover-card").classList.add("hidden");
   scheduleMissionFx();

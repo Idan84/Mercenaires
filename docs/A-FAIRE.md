@@ -108,8 +108,11 @@ Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, le
 - Retours de combat d'Idan (2026-12-27) : le socle et l'écu d'un allié caché, réglés ; le Crachat de venin sur un
   allié aussi (avec « Sorts (test) », le bouton du tir tombait sous le bord de la barre de sorts : il passe en tête des
   sorts ; l'IA crache désormais le venin reçu). Restent deux
-  chantiers du doc 21 : les décors en vue ISO (images de Chatty prêtes, `assets-src/Decors/` ; sept choix au doc 22,
-  § 8) et les pictos d'état au-dessus des pions.
+  chantiers du doc 21 : les décors en vue ISO (images de Chatty, `assets-src/Decors/` ; les sept choix du doc 22, § 8,
+  validés à titre provisoire, à juger en partie ; étape 1 les sols, puis décors sur case, arêtes, maison) et les pictos
+  d'état au-dessus des pions.
+- Le cadre du combat, à refaire sur le fond et la forme (Idan, 2026-12-27, doc 21) : le plateau à 100 % de l'écran en
+  hauteur et en largeur, les menus flottants ou semi-transparents par-dessus (« là, on perd trop de place »).
 - Détails des travailleurs du Palais ; Cabane, Guilde, Cave ; titres et phrases des cinq salles de la Grange (Chatty) ;
   picto des montures ; unité graphique de tous les parchemins.
 - Mise en ligne : tout est en ligne depuis le 2026-12-27 soir (396868de) ; la suite part sur un feu vert d'Idan.

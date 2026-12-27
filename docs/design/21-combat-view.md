@@ -162,6 +162,15 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
   transparence va sur les pièces du pion (ombre, écu, socle), jamais sur le pion entier, qui perdrait sa 3D (l'écu se
   coucherait sur le plateau).
 
+### Le cadre du combat, à refaire (Idan, 2026-12-27)
+
+- Idan : « tout le cadre du moteur est à refaire (aussi bien dans le fond et la forme) et je voudrais dans tous les cas
+  que le plateau soit à 100% en hauteur et largeur (avec des menus flottants par dessus ou semi-transparent, mais là,
+  on perd trop de place) ».
+- Le plateau prend tout l'écran ; les panneaux du combat (tour, combattant, sorts, journal…) flottent par-dessus ou
+  sont semi-transparents. Le contenu et la forme de ces panneaux sont à revoir avec Idan : un chantier à part, après
+  les décors.
+
 ## 6 — Formats
 
 - **Masters** : PNG transparents (fond détouré), dans `assets-src/` ; le jeu les convertit en WebP.

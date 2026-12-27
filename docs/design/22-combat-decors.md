@@ -1,7 +1,8 @@
 # Décors du combat : la liste des images à faire
 
-> État : **proposition de JC (2026-12-25), à valider par Idan**. Elle suit la fiche technique de la vue (doc 21,
-> angle B) et les décors du jeu (doc 04, « Étape 4 : les objets du décor »). Rien ne change dans les règles.
+> État : **proposition de JC (2026-12-25), validée à titre provisoire par Idan (2026-12-27, § 8)**. Elle suit la
+> fiche technique de la vue (doc 21, angle B) et les décors du jeu (doc 04, « Étape 4 : les objets du décor »). Rien ne
+> change dans les règles.
 > Données : `terrain-decors.json`, `combat-cells.json`, `combat-edges.json`, `mission-landscapes.json`.
 
 ## 1 — L'échelle et les gabarits
@@ -129,6 +130,21 @@ Plus tard : la muraille (4 et un pilier), les tonneaux (4), les tournesols (2) e
   `Cases/` et `Aretes/`.
 
 ## 8 — À décider (Idan)
+
+**Validé à titre provisoire** (Idan, 2026-12-27 : « Je valide de manière temporaire ! Faut que je vois dans une partie
+pour trancher.. L'idée, c'est que ça soit beau. Si on perd trop de jouabilité, on avisera ») : les réponses de la
+livraison de Chatty (`assets-src/Decors/PLACEMENT.md`, `Raccords/README.md`).
+
+- Hauteurs : celles des images de Chatty.
+- Palissade : deux faces (dedans les traverses, dehors les pieux) ; la muraille plus tard.
+- Maison : un toit ; au survol, ou si un de nos pions est dedans, le toit et les deux murs de devant s'effacent pour un
+  soubassement (vue en coupe) ; un ennemi caché ne la déclenche jamais.
+- Entre deux sols : des bords dessinés (rive, gravier, poutres), posés par le code selon les cases voisines.
+- Gouffre : des parois de falaise selon les cases voisines.
+- Sol par défaut : l'herbe partout pour l'instant (seul sol par défaut livré).
+- Ombres de contact : posées par le jeu.
+
+Les questions d'origine :
 
 1. Les hauteurs proposées ci-dessus.
 2. Palissade et muraille : une seule face (2 images) ou deux faces (4 images) ?

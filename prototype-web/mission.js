@@ -5664,8 +5664,8 @@ function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
   const {fin,etoiles}=!enemy&&!unit.summon?missionIsoFinish(unit):{fin:"bronze",etoiles:1};
   const v2=(etoiles>1?img(`niveau-${etoiles}-${fin}.webp`,"iso-art"):"")+img(`cadre-${fin}.webp`,"iso-art");
   const face=`<span class="iso-face">${renderAvatar(unit.character,{variant:"detail",kind:"full"})}</span>`;
-  // La jauge et le nom dans un calque à part, à la même place, un peu plus près de la caméra : lisibles par-dessus les
-  // décors (le feuillage du premier plan, un arbre devant ; Chatty : « Garder les jauges et pictos lisibles »).
+  // La jauge et le nom font partie du pion : un décor devant les cache avec lui (Idan, 2026-12-27 : « La barre de vie qui
+  // passe à moitié à travers, c'est pas possible… faisons travailler les yeux des joueurs »).
   const boite=`width:${px(sz.width)};height:${px(sz.height)};left:${px(-pose.ax*sz.width)};top:${px(-pose.ay*sz.height)};transform-origin:${pose.ax*100}% ${pose.ay*100}%`;
   // Le pion à la profondeur du centre de sa case, comme les décors : son pied est posé un peu devant (mission-iso.js).
   const recul=`;--recul:${px(MISSION_ISO.recul(kind))}`;
@@ -5674,8 +5674,6 @@ function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
       <i class="iso-contact" aria-hidden="true" style="width:${px(sh.contact.w)};height:${px(sh.contact.h)};left:${px(-sh.contact.w/2)};top:${px(-sh.contact.h/2)}"></i>
       <div class="iso-pion iso-${kind}" style="${boite}${recul}">
         ${enemy?img("ecu.webp","iso-art")+face+(tier>1?img(`ecu-rang-${tier}.webp`,"iso-art"):""):v2+face}
-      </div>
-      <div class="iso-pion iso-${kind} iso-dessus" style="${boite}">
         ${unit.alive?`<span class="iso-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
         <strong>${esc(unit.character.name.split(" ")[0])}</strong>
       </div>
@@ -5872,8 +5870,18 @@ function renderMissionIsoDecors(m){
   const img=(i,cls)=>`<img class="${cls}" src="${i.src}" alt="" decoding="async" style="width:${px(i.width)};height:${px(i.height)};left:${px(-i.ox)};top:${px(-i.oy)};transform-origin:${px(i.ox)} ${px(i.oy)};--z:${px(i.z)}">`;
   let html="";
   const aretes=[];
+  // Les maisons (étape 4) : murs, porte, toit et vue en coupe, d'après le plan gardé sur leurs cases. En coupe quand un
+  // pion que le joueur voit est dedans, seuil compris (un ennemi caché ne la déclenche jamais), ou au survol du plan.
+  const maisons=MISSION_DECORS.maisons(m.decor||[],missionHexPixel,s,MISSION_ISO.DW);
+  missionMaisons.parCase=maisons.parCase;
+  missionMaisons.occupees=new Set([...occupees].map(k=>{ const [q,r]=k.split(",").map(Number); return maisons.parCase.get(q+","+r); }).filter(Boolean));
+  for(const i of maisons.images){
+    const coupe=missionMaisons.occupees.has(i.maison)||missionMaisons.survol===i.maison;
+    html+=`<div class="iso-decor${coupe?" coupe":""}" aria-hidden="true" data-maison="${esc(i.maison)}" data-role="${i.role}" style="left:${px(i.x)};top:${px(i.y)}">${img(i,"iso-maison")}</div>`;
+  }
   for(const d of m.decor||[]){
     if(missionIsEdge(d)){ aretes.push(d); continue; }
+    if(d.plan) continue;
     const i=MISSION_DECORS.images(d.code,d.q,d.r,MISSION_ISO.DW);
     if(!i) continue;
     const p=missionHexPixel(d.q,d.r);
@@ -5883,6 +5891,16 @@ function renderMissionIsoDecors(m){
   for(const a of MISSION_DECORS.aretes(aretes,missionHexPixel,s,MISSION_ISO.DW))
     html+=`<div class="iso-decor" aria-hidden="true" style="left:${px(a.x)};top:${px(a.y)}">${img(a,"iso-arete")}</div>`;
   return html;
+}
+// Les maisons de la carte affichée : la maison de chaque case, celles où se tient un pion visible, celle survolée.
+const missionMaisons={parCase:new Map(),occupees:new Set(),survol:null};
+// La coupe au survol : sans redessiner la carte, la classe passe sur les images de la maison survolée.
+function setMissionMaisonSurvol(id){
+  if(missionMaisons.survol===id) return;
+  const map=$("mission-map");
+  for(const old of [missionMaisons.survol,id]) if(old&&map) for(const el of map.querySelectorAll(`.iso-decor[data-maison="${old}"]`))
+    el.classList.toggle("coupe",old===id||missionMaisons.occupees.has(old));
+  missionMaisons.survol=id;
 }
 // Le calque du sol (vide tant que l'image n'est pas prête) ; l'image arrivée, la carte se redessine avec.
 function missionSolHtml(m){
@@ -6770,9 +6788,11 @@ function initializeMissionMapView(){
     if(click&&Math.hypot(event.clientX-click.x,event.clientY-click.y)<4) return;
     missionHover.click=null;
     const cell=event.target.closest("[data-hex-q]");
+    // La maison survolée passe en coupe (vue ISO) ; hors d'une maison, elle se referme.
+    setMissionMaisonSurvol(cell&&missionIsoOn()?missionMaisons.parCase.get(cell.dataset.hexQ+","+cell.dataset.hexR)||null:null);
     if(cell) showMissionHover(Number(cell.dataset.hexQ),Number(cell.dataset.hexR));
   });
-  stage.addEventListener("mouseleave",hideMissionHover);
+  stage.addEventListener("mouseleave",()=>{ hideMissionHover(); setMissionMaisonSurvol(null); });
   // Glisser pour déplacer la carte ; au-delà de 6 px, le clic qui suit ne compte pas sur une case. Au placement (Idan,
   // 2026-12-04 : « On doit pouvoir faire du drag and drop sur nos mercenaires »), un des nôtres se prend et se pose.
   stage.addEventListener("pointerdown",event=>{

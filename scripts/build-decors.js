@@ -6,7 +6,9 @@
 // - étape 2, les décors debout sur une case (Cases/*.png : forêt, buissons, blé, rochers, murs, et leurs premiers
 //   plans), à moitié de taille comme les pions (600 px par largeur de losange au lieu de 1200) ;
 // - étape 3, les décors d'arête (Aretes/*.png : muret, palissade et ses deux faces, tombes, caisses, poteau et
-//   pilier), à moitié de taille aussi.
+//   pilier), à moitié de taille aussi ;
+// - étape 4, les toits de la maison et le soubassement de la vue en coupe (Toitures/), déjà dessinés à 600 px par case,
+//   à leur taille.
 // Chaque image sort en WebP (qualité 92, comme les pions) dans prototype-web/assets/decors/.
 // Usage : node scripts/build-decors.js (demande cwebp).
 const fs=require("fs");
@@ -21,6 +23,7 @@ const LOTS=[
   {de:path.join(SRC,"Raccords/Matieres"),vers:path.join(OUT,"matieres"),echelle:1},
   {de:path.join(SRC,"Cases"),vers:path.join(OUT,"cases"),echelle:0.5},
   {de:path.join(SRC,"Aretes"),vers:path.join(OUT,"aretes"),echelle:0.5},
+  {de:path.join(SRC,"Toitures"),vers:path.join(OUT,"toitures"),echelle:1},
 ];
 // La largeur d'un PNG, lue dans son en-tête.
 const largeur=f=>fs.readFileSync(f).readUInt32BE(16);

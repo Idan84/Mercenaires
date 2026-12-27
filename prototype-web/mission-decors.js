@@ -94,6 +94,55 @@ const MISSION_DECORS=(()=>{
     for(const p of poteaux.values()) out.push(image(p.nom,p.x,p.y,2));
     return out;
   }
+  // La maison (étape 4 ; Chatty, PLACEMENT.md « Repaire » et « Toitures et coupe ») : un plan de w × h cases (coin
+  // nord-ouest q, r) gardé sur ses cases par housePlan. Les murs de Chatty ; la porte, la case de plancher du tour hors
+  // coin (« porte-montant » dans le mur nord ou sud, « porte-descendant » dans l'est ou l'ouest) ; le toit du plan
+  // (3 × 3 à 4 × 4, déjà projeté à 600 px par case, son point (1344 ; 1392) au centre du plan). En coupe (survol, ou un
+  // pion visible dedans), le toit et les deux façades proches de la caméra (sud et ouest) s'effacent, chaque mur avant
+  // remplacé par le soubassement (point (320 ; 192) sur le centre de sa case) ; la porte reste libre, les murs du fond
+  // restent. Chaque image porte son rôle : mur (toujours), facade et toit (sans la coupe), soubassement (avec).
+  const TOIT={w:2688,h:1408,ax:1344,ay:1392,case:600},SOUBASSEMENT={w:640,h:304,ax:320,ay:192},DOSSIER_TOITS="assets/decors/toitures/";
+  const cleMaison=p=>p.q+","+p.r+","+p.w+","+p.h;
+  function maisons(liste,centre,demi,dw){
+    const plans=new Map();
+    for(const d of liste){
+      const p=d.plan;
+      if(!p||!(p.w>=1&&p.h>=1)||d.side!=null) continue;
+      const id=cleMaison(p);
+      if(!plans.has(id)) plans.set(id,{id,plan:p,cases:[]});
+      plans.get(id).cases.push(d);
+    }
+    const s=dw/MASTER,t=dw/TOIT.case,images=[],parCase=new Map();
+    for(const {id,plan:p,cases} of plans.values()){
+      for(let dq=0;dq<p.w;dq++) for(let dr=0;dr<p.h;dr++) parCase.set((p.q+dq)+","+(p.r+dr),id);
+      for(const d of cases){
+        const dq=d.q-p.q,dr=d.r-p.r,bord=dq===0||dr===0||dq===p.w-1||dr===p.h-1;
+        if(!bord) continue;
+        const avant=dq===0||dr===p.h-1,c=centre(d.q,d.r),coin=(dq===0||dq===p.w-1)&&(dr===0||dr===p.h-1);
+        const pose=(src,w,h,ox,oy,z,role)=>images.push({src,width:w,height:h,ox,oy,x:c.x-demi,y:c.y+demi,z,role,maison:id,q:d.q,r:d.r});
+        const pointe=profondeur(-demi,demi);
+        let nom=null;
+        if(d.code==="plancher"&&!coin) nom=dr===0||dr===p.h-1?"porte-montant":"porte-descendant";
+        else if(d.code!=="plancher"){ const v=variante(d.code,d.q,d.r); nom=v?v[0]:null; }
+        if(!nom) continue;
+        // Le mur ou la porte, posé comme un décor de case (le bas de l'image sur la pointe avant).
+        pose(DOSSIER+nom+".webp",MASTER*s,2*MASTER*s,MASTER*s/2,2*MASTER*s,-pointe-5,avant?"facade":"mur");
+        // Le soubassement d'un mur avant, centré sur sa case : la porte reste libre.
+        if(avant&&d.code!=="plancher") images.push({src:DOSSIER_TOITS+"soubassement.webp",width:SOUBASSEMENT.w*t,height:SOUBASSEMENT.h*t,
+          ox:SOUBASSEMENT.ax*t,oy:SOUBASSEMENT.ay*t,x:c.x,y:c.y,z:-5,role:"soubassement",maison:id,q:d.q,r:d.r});
+      }
+      // Le toit, s'il existe à cette taille : le premier axe de Chatty descend à droite (le sud de la carte, h), le second
+      // à gauche (l'ouest, w). Devant les murs et les pions de la maison, derrière ceux qui sont devant elle.
+      const nom=`toit-${p.h}x${p.w}`;
+      if(p.w>=3&&p.w<=4&&p.h>=3&&p.h<=4){
+        const a=centre(p.q,p.r),b=centre(p.q+p.w-1,p.r+p.h-1),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+        images.push({src:DOSSIER_TOITS+nom+".webp",width:TOIT.w*t,height:TOIT.h*t,ox:TOIT.ax*t,oy:TOIT.ay*t,x:cx,y:cy,
+          z:profondeur(-p.w*demi,p.h*demi)-3,role:"toit",maison:id});
+      }
+    }
+    return {images,parCase};
+  }
+
   // Tous les fichiers, pour le script des images et les tests.
   function fichiers(){
     const noms=new Set(),aretes=new Set();
@@ -105,10 +154,14 @@ const MISSION_DECORS=(()=>{
       }
       if(regle.poteau) aretes.add(regle.poteau);
     }
-    return [...[...noms].sort().map(n=>DOSSIER+n+".webp"),...[...aretes].sort().map(n=>DOSSIER_ARETES+n+".webp")];
+    noms.add("porte-montant");noms.add("porte-descendant");
+    const toits=["soubassement","toit-3x3","toit-3x4","toit-4x3","toit-4x4"];
+    return [...[...noms].sort().map(n=>DOSSIER+n+".webp"),...[...aretes].sort().map(n=>DOSSIER_ARETES+n+".webp"),
+      ...toits.map(n=>DOSSIER_TOITS+n+".webp")];
   }
 
-  return {SPRITES,AVANT,MASTER,APPUI,DOSSIER,DOSSIER_ARETES,DEMI,ARETE,ARETES,profondeur,variante,aUnSprite,images,normaliser,aretes,fichiers};
+  return {SPRITES,AVANT,MASTER,APPUI,DOSSIER,DOSSIER_ARETES,DOSSIER_TOITS,DEMI,ARETE,ARETES,TOIT,profondeur,variante,aUnSprite,
+    images,normaliser,aretes,maisons,fichiers};
 })();
 
 if(typeof module!=="undefined") module.exports={MISSION_DECORS};

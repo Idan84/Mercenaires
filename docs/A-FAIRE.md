@@ -109,9 +109,10 @@ Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, le
   allié aussi (avec « Sorts (test) », le bouton du tir tombait sous le bord de la barre de sorts : il passe en tête des
   sorts ; l'IA crache désormais le venin reçu). Restent deux
   chantiers du doc 21 : les décors en vue ISO (images de Chatty, `assets-src/Decors/` ; les sept choix du doc 22, § 8,
-  validés à titre provisoire, à juger en partie ; étapes 1 à 3 faites, les sols, les décors sur case et les arêtes ;
-  reste la maison avec sa porte, son toit et sa vue en coupe. Un arbre devant un pion peut le cacher : Idan le juge
-  d'abord en partie, piste de la transparence au survol de la souris) et les pictos d'état au-dessus des pions.
+  validés à titre provisoire, à juger en partie ; les quatre étapes faites : les sols, les décors sur case, les arêtes,
+  la maison avec sa porte, son toit et sa vue en coupe. Un arbre devant un pion le cache, jauge comprise : Idan
+  le juge d'abord en partie ; phase B, les décors transparents au survol de ce qui est derrière) et les pictos d'état
+  au-dessus des pions.
 - Le cadre du combat, à refaire sur le fond et la forme (Idan, 2026-12-27, doc 21) : le plateau à 100 % de l'écran en
   hauteur et en largeur, les menus flottants ou semi-transparents par-dessus (« là, on perd trop de place »).
 - Détails des travailleurs du Palais ; Cabane, Guilde, Cave ; titres et phrases des cinq salles de la Grange (Chatty) ;

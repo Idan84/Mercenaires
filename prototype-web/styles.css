@@ -622,6 +622,9 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .iso-decor img{position:absolute;max-width:none;pointer-events:none;
   transform:rotateZ(45deg) rotateX(-71deg) translateZ(calc(var(--iso-avance) + var(--z,0px)))}
 .mission-map.iso :is(.hex-decor,.grid-edge)[data-sprite]{display:none}
+/* La maison (étape 4) : en coupe (un pion visible dedans, ou le survol), le toit et les façades sud et ouest s'effacent,
+   le soubassement prend la place des murs avant ; hors coupe, le soubassement n'est pas là. */
+.iso-decor[data-role="soubassement"]:not(.coupe),.iso-decor.coupe:is([data-role="facade"],[data-role="toit"]){display:none}
 /* Les cases en vue ISO (Idan, 2026-12-27 : « Allège les couleurs ») : un liseré et une teinte légère à la place des
    aplats de la vue tactique, pour que le sol reste visible ; le chemin, la zone d'un sort et les cibles restent nets. */
 .mission-map.iso .hex-cell.in-range{background:#f2d27a1c;box-shadow:inset 0 0 0 1px #f2d27a8c}
@@ -654,7 +657,6 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .iso-contact{background:radial-gradient(closest-side,rgba(8,6,3,.75),rgba(8,6,3,0));transform:rotate(45deg)}
 .iso-pion{position:absolute;transform:rotateZ(45deg) rotateX(-71deg) translateZ(calc(var(--iso-avance,0px) - var(--recul,0px)));cursor:pointer}
 .iso-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.iso-pion.iso-dessus{pointer-events:none;transform:rotateZ(45deg) rotateX(-71deg) translateZ(calc(var(--iso-avance,0px) + 60px))}
 .iso-face{position:absolute;overflow:hidden;background:#151315;pointer-events:none}
 .iso-v2 .iso-face{left:14.519%;top:17.713%;width:70.962%;height:70.483%;
   clip-path:polygon(6.64% 0,93.36% 0,100% 3.95%,100% 96.05%,93.36% 100%,6.64% 100%,0 96.05%,0 3.95%)}

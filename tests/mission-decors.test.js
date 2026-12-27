@@ -56,6 +56,28 @@ assert.strictEqual(D.aretes([{q:3,r:3,side:2,code:"tombe"},{q:3,r:4,side:2,code:
 // Le point d'appui des arêtes : (900 ; 2300) sur 1800 × 2700.
 assert.ok(Math.abs(p2[0].ox-900*dw/1200)<1e-9&&Math.abs(p2[0].oy-2300*dw/1200)<1e-9);
 
+// La maison (étape 4) : le plan gardé sur ses cases par housePlan ; façades sud et ouest, murs du fond, porte, toit.
+const grid=require("../game-core/combat-grid.js").createCombatGrid({reference:{combatCells:require("../data/reference/combat-cells.json"),
+  combatEdges:require("../data/reference/combat-edges.json"),terrainDecors:require("../data/reference/terrain-decors.json")}});
+const plan=grid.housePlan({q:5,r:1},4,3,{wall:"maison",floor:"plancher",door:1});
+assert.deepStrictEqual(plan[0].plan,{q:5,r:1,w:4,h:3});
+const M=D.maisons(plan,centre,30,dw),role=r=>M.images.filter(i=>i.role===r);
+assert.strictEqual(M.parCase.size,12);
+assert.strictEqual(role("toit").length,1);
+assert.ok(role("toit")[0].src.endsWith("toit-3x4.webp"));                  // 3 rangées (sud) × 4 colonnes (ouest)
+// La porte (ici dans le mur nord) : porte-montant, un mur du fond ; les façades : la rangée sud et la colonne ouest.
+const porte=M.images.find(i=>i.src.includes("porte-"));
+assert.ok(porte.src.endsWith("porte-montant.webp")&&porte.role==="mur"&&porte.r===1);
+assert.ok(role("facade").every(i=>i.q===5||i.r===3));
+assert.strictEqual(role("facade").length,6);                                // 4 au sud + 2 à l'ouest (coin compté une fois)
+assert.strictEqual(role("soubassement").length,role("facade").filter(i=>!i.src.includes("porte-")).length);
+// Le toit devant les murs de sa maison : plus près de la caméra que la façade la plus avancée.
+assert.ok(role("toit")[0].z>-60&&role("toit")[0].z<D.profondeur(-4*30,3*30));
+// Une porte dans le mur est ou ouest : porte-descendant ; sans plan, rien.
+const est=D.maisons(grid.housePlan({q:2,r:2},3,3,{door:2}),centre,30,dw).images.find(i=>i.src.includes("porte-"));
+assert.ok(est&&est.src.endsWith("porte-descendant.webp"));
+assert.strictEqual(D.maisons([{q:1,r:1,code:"maison"}],centre,30,dw).images.length,0);
+
 // Les images sont dans le jeu, en WebP ; le module est chargé avant mission.js.
 for(const f of D.fichiers()) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",f)),f);
 const html=fs.readFileSync(path.join(ROOT,"prototype-web/index.html"),"utf8");

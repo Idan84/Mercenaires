@@ -75,7 +75,7 @@ function memorialTurn(step,label,disabled){
 function memorialDate(day){
   try{
     const d=campaignCalendarDate(day,game.referenceData);
-    return (d.dayOfMonth===1?"1er":d.dayOfMonth)+" "+d.month;
+    return d.short;
   }catch{ return historyDate(day); }
 }
 

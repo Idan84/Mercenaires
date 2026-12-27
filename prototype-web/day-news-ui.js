@@ -193,7 +193,7 @@ function showDayNews(news){
   if(!dialog||!game.campaign||!news) return;
   const day=news.day,entries=news.entries||[];
   const date=game.referenceData?.campCalendar?campaignCalendarDate(day,game.referenceData):null;
-  $("day-news-title").textContent=date?`${date.weekday} ${date.dayOfMonth} ${date.month}`:"Jour "+day;
+  $("day-news-title").textContent=date?date.dateLabel:"Jour "+day;
   $("day-news-sub").textContent=date?`Jour ${day} · An ${date.year}`:"";
   // Un jour calme (Idan, 2026-10-31) : la fenêtre s'ouvre quand même, « Rien à signaler aujourd'hui ».
   $("day-news-list").innerHTML=entries.length?entries.map(renderDayEntry).join(""):`<li class="day-news-calm">${esc(dayPhrase("calme",day))}</li>`;

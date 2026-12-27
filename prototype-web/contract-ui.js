@@ -21,7 +21,7 @@ function boardOffer(id){ return game.campaign?campaignRules().boardOffer(game.ca
 function contractDate(day){
   try{
     const d=campaignCalendarDate(day,game.referenceData);
-    return {label:d.dayOfMonth+" "+d.month,year:d.year};
+    return {label:d.short,year:d.year};
   }catch(error){
     return {label:"jour "+day,year:""};
   }

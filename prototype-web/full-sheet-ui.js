@@ -362,7 +362,7 @@ function ficheEvolution(c){
     });
     const principale=P.causesOf(c,day,choisie.key,jours)[0];
     const courbe=FICHE_VIEW.ficheCourbe(lui,moyenne,{w:676,h:principale?.cause?261:313});
-    const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
+    const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return x.short; }catch{ return `Jour ${d}`; } };
     const connus=moyenne.filter(p=>p.value!=null);
     const dates=s.from===s.to?[s.to]:s.to-s.from<4?[s.from,s.to]:[s.from,Math.round((s.from+s.to)/2),s.to];
     const salle=code=>(ref.campBuildings?.rows||[]).find(r=>r.code===code)?.nom||"";
@@ -405,7 +405,7 @@ function ficheContrat(c){
   const salaries=co.roster.filter(m=>m.id!==co.captainId).map(m=>Number(m.contract?.dailySalary??m.salary)||0).filter(v=>v>0);
   const rang=salaire>0?salaries.filter(v=>v>salaire).length+1:null;
   const S=R?.stableRules,entretien=S?S.mountsOf(st).filter(item=>S.ownerOf(st,item)===c).reduce((a,item)=>a+(Number(S.upkeepOf(item))||0),0):0;
-  const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
+  const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return x.short; }catch{ return `Jour ${d}`; } };
   const ilya=d=>{ const k=Math.max(0,day-d); return k===0?"aujourd’hui":k===1?"hier":`il y a ${k.toLocaleString("fr-FR")} jours`; };
   const hausse=(c.history?.log||[]).filter(e=>e.kind==="salary_raise").at(-1)||null;
   const arrivee=Number(c.contract?.signedDay??c.history?.since??1);
@@ -453,7 +453,7 @@ function ficheBio(c,{day=null,choix=FICHE.choix,volet=FICHE.volet}={}){
   const b=(day==null||c.biography?.id)&&typeof characterBiography==="function"?characterBiography(c):null;
   // Le calendrier du jeu : « 12 Soldehaut », « 1er Brumecendre ».
   const date=day=>{
-    try{ const d=campaignCalendarDate(day,ref); return `${d.dayOfMonth===1?"1er":d.dayOfMonth} ${d.month}`; }catch{ return ""; }
+    try{ const d=campaignCalendarDate(day,ref); return d.short; }catch{ return ""; }
   };
   const valeurs=new Map((typeof historyCounters==="function"?historyCounters(c,{day}):[]).map(x=>[x.key,x.value]));
   const missions=Number(c.history?.missions)||0;
@@ -2102,7 +2102,7 @@ function ficheDiscussionFill(c,text,vars={}){
   return typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fill(String(text||""),vars,isFemale(c)):String(text||"");
 }
 function ficheDiscussionDate(jour){
-  try{ const d=campaignCalendarDate(jour,game.referenceData||{}); return `${d.dayOfMonth===1?"1er":d.dayOfMonth} ${d.month}`; }catch{ return ""; }
+  try{ const d=campaignCalendarDate(jour,game.referenceData||{}); return d.short; }catch{ return ""; }
 }
 function ficheAttentes(c){
   return (typeof pendingTalks==="function"?pendingTalks():[]).filter(t=>t.key.endsWith(":"+c.id));

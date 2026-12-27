@@ -340,7 +340,7 @@ assert.doesNotMatch(voletVide,/class="entrees"|class="pied"/);
   const bio=new Function("game","FICHE","FICHE_JOURNAL_PAGE","isFemale","MercenairesRecruitDialogue",
     "campaignCalendarDate","historyHighlightPages","historyEntryText",extrait+"\nreturn ficheBio;")(
     game,FICHE,10,()=>true,require("../game-core/recruit-dialogue.js"),
-    day=>({dayOfMonth:day,month:"Brumecendre"}),c=>c.pages,(_,e)=>e.text);
+    day=>({dayOfMonth:day,month:"Brumecendre",short:(day===1?"1er":day)+" Brumecendre"}),c=>c.pages,(_,e)=>e.text);
   const c={id:2,origin:"Commerçant",pages:[],history:{since:1,missions:0,log:[]}};
   const debut=bio(c);
   assert.equal(debut.bio.metier,"Commerçante");

@@ -83,7 +83,8 @@ assert.equal(nodes["hud-day"].textContent,"Jour 31");
 assert.match(nodes["hud-calendar"].title,/^Druiden 31 Brumecendre, an 842 — Âge des Couronnes Brisées\n« .+ »$/);
 fakeGame.campaign.day=32;
 render();
-assert.equal(nodes["hud-date"].textContent,"1 Corbenaël");
+// Le premier du mois : « 1er » partout (camp-calendar.js, short ; audit, Idan, 2026-12-27).
+assert.equal(nodes["hud-date"].textContent,"1er Corbenaël");
 
 // Le bouton du camp réutilise exactement le moteur AdvanceTime : salaires,
 // soins, mouvements à la Taverne, sauvegarde et réaffichage. Aucune double horloge.

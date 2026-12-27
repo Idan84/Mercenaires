@@ -19,7 +19,7 @@ const CampJournal=(()=>{
   let state;
   function calendar(day){
     const c=game.referenceData?.campCalendar?campaignCalendarDate(day,game.referenceData):null;
-    const short=c?c.dayOfMonth+" "+c.month:"Jour "+day;
+    const short=c?c.short:"Jour "+day;
     return {short,date:c?c.weekday+" "+short:"Jour "+day,year:c?"An "+c.year:""};
   }
   function portrait(face,size){

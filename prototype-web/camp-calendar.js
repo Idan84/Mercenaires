@@ -31,7 +31,10 @@ function campaignCalendarDate(day, reference) {
     year: Number(calendar.year_start) + yearOffset,
     era: calendar.era,
     quote: quotes.length ? quotes[(dayOfMonth - 1) % quotes.length] : "",
-    dateLabel: `${weekdays[(day - 1) % 7]}, ${dayOfMonth} ${month.name}`
+    // La date à l'écran, la seule (audit, Idan, 2026-12-27) : « 1er Brumecendre », « 12 Soldehaut » ; avec le jour,
+    // « Lunbrume 12 Soldehaut ».
+    short: `${dayOfMonth === 1 ? "1er" : dayOfMonth} ${month.name}`,
+    dateLabel: `${weekdays[(day - 1) % 7]} ${dayOfMonth === 1 ? "1er" : dayOfMonth} ${month.name}`
   };
 }
 
@@ -41,7 +44,7 @@ function campaignCalendarDate(day, reference) {
 function renderCampCalendar() {
   if (!game.campaign || !game.referenceData?.campCalendar) return;
   const date = campaignCalendarDate(game.campaign.day, game.referenceData);
-  const label = `${date.dayOfMonth} ${date.month}`;
+  const label = date.short;
   const node = document.getElementById("hud-date");
   if (node.textContent !== label) {
     node.textContent = label;
@@ -50,7 +53,7 @@ function renderCampCalendar() {
     node.classList.add("is-new");
   }
   document.getElementById("hud-day").textContent = `Jour ${date.campaignDay}`;
-  document.getElementById("hud-calendar").title = `${date.weekday} ${date.dayOfMonth} ${date.month}, an ${date.year} — ${date.era}\n« ${date.quote} »`;
+  document.getElementById("hud-calendar").title = `${date.dateLabel}, an ${date.year} — ${date.era}\n« ${date.quote} »`;
 }
 
 if (typeof module !== "undefined" && module.exports) {

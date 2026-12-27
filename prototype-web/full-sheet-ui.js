@@ -1958,6 +1958,9 @@ function ficheClic(event){
   const bloc=chemin.find(n=>n.dataset?.bloc)?.dataset.bloc;
   // La bulle dépliée en grand : un clic sur ce qui dépasse de la fiche la replie.
   if(ficheBulleOuverte()&&FICHE_BULLE.grand&&chemin.some(n=>n.classList?.contains("fc-vue"))) return ficheBulleGrand(false);
+  // Le volet ouvert (journal complet) : un clic hors du volet le ferme, sans croix (Idan, 2026-12-27 : « on le vire, juste
+  // un clic hors du livre » ; « Dans le mémorial aussi »).
+  if(FICHE.volet&&!String(bloc||"").startsWith("volet-")){ FICHE.volet=null; return renderFicheComplete(game.sheetCharacter); }
   // Les raccourcis du résumé passent par les mêmes onglets que la barre, y compris pour le capitaine.
   const cible=chemin.find(n=>n.dataset?.fiche)?.dataset.fiche;
   if(cible){
@@ -1970,10 +1973,9 @@ function ficheClic(event){
     }
     return;
   }
-  // Le journal complet (Idan, 2026-12-06) : le bouton de l'onglet Bio ouvre le volet de droite ; ✕ le ferme ; deux flèches
-  // le feuillettent.
+  // Le journal complet (Idan, 2026-12-06) : le bouton de l'onglet Bio ouvre le volet de droite ; un clic hors du volet le
+  // ferme (plus haut) ; deux flèches le feuillettent.
   if(bloc==="h-journal"&&a("journal")){ FICHE.volet="journal"; FICHE.choix.journal=0; return renderFicheComplete(game.sheetCharacter); }
-  if(bloc==="volet-journal"&&a("fermer")){ FICHE.volet=null; return renderFicheComplete(game.sheetCharacter); }
   const page=bloc==="volet-journal"&&a("suite");
   if(page){
     if(!page.classList.contains("suite--off")){ FICHE.choix.journal=(Number(FICHE.choix.journal)||0)+(page.classList.contains("suite--prec")?-1:1); renderFicheComplete(game.sheetCharacter); }

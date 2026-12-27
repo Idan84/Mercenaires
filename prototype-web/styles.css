@@ -628,6 +628,9 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 /* Les cases en vue ISO (Idan, 2026-12-27 : « Allège les couleurs ») : un liseré et une teinte légère à la place des
    aplats de la vue tactique, pour que le sol reste visible ; le chemin, la zone d'un sort et les cibles restent nets. */
 .mission-map.iso .hex-cell.in-range{background:#f2d27a1c;box-shadow:inset 0 0 0 1px #f2d27a8c}
+/* Le placement : hors de la bande de déploiement, la case s'assombrit (Idan, 2026-12-27 : « on voit pas les limites d'où on
+   peut se placer »), dans les deux vues. */
+.mission-map .hex-cell.deploy-out{background:#0a0603a8}
 .mission-map.iso .hex-cell.reachable{background:#8fcdf01c;box-shadow:inset 0 0 0 1.5px #8fcdf0c8}
 .mission-map.iso .hex-cell.reachable:hover{background:#b5e2fb59}
 .mission-map.iso .hex-cell.reachable.second-move{background:#b99cf01a;box-shadow:inset 0 0 0 1.5px #b99cf0b8}
@@ -1634,17 +1637,17 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .talk-dialog--fiche>.recruit-talk-box{transition:left .35s ease}
 .talk-dialog--fiche.is-folded>.recruit-talk-box{left:calc(var(--talk-marge) + var(--talk-depasse) - 10px)}
 .talk-dialog--fiche.is-folded>.recruit-fiche{cursor:pointer}
-/* La languette qui replie la fiche (Idan, 2026-11-25 : « un bouton capitaine fond brun, une flèche dorée du kit, rouge au
-   survol ») : le bouton d'Idan tourné à la verticale (creation/bouton-brun-vertical.webp, le haut à gauche, côté lumière),
-   36 px de large visibles sur 72 de haut, à la même place qu'avant ; le rouge (bouton-rouge-vertical.webp) fondu par-dessus
-   au survol ; la flèche du kit (kit/fleches/gauche.webp, droite.webp quand la fiche est repliée). La boîte déborde de
+/* La languette qui replie la fiche (Idan, 2026-11-25 : « un bouton capitaine […], une flèche dorée du kit » ; 2026-12-27 :
+   « Rouge partout ») : le bouton rouge tourné à la verticale (creation/bouton-rouge-vertical.webp, le haut à gauche, côté
+   lumière), 36 px de large visibles sur 72 de haut, à la même place qu'avant ; plus lumineux au survol (fondu par-dessus,
+   comme le bouton de la charte) ; la flèche du kit (kit/fleches/gauche.webp, droite.webp quand la fiche est repliée). La boîte déborde de
    l'image visible de ses marges transparentes (échelle 36/168). */
 /* Recalée sur le cadre d'Idan (Idan, 2026-11-26 : « recaler un peu la languette pour déplier / replier ») : comme la croix,
    son milieu sur le milieu de la grosse barre de gauche (8,2 px du bord de la boîte) ; en hauteur, au milieu du cadre de
    métal (le losange du bas, qui dépasse de 11,8 px, n'est pas compté). */
-.conv-fold{position:absolute;top:calc(50% - 5.9px);left:-19.4px;z-index:4;width:55.1px;height:72px;margin-top:-36px;padding:0;box-sizing:border-box;border-style:solid;border-width:15.4px 13.7px;border-radius:0;border-image:url("assets/creation/bouton-brun-vertical.webp") 72 64 fill / 15.4px 13.7px stretch;background:transparent;filter:drop-shadow(2px 4px 4px rgba(30,16,4,.5)) drop-shadow(1px 1px 1px rgba(30,16,4,.35));cursor:pointer;transition:transform .12s}
+.conv-fold{position:absolute;top:calc(50% - 5.9px);left:-19.4px;z-index:4;width:55.1px;height:72px;margin-top:-36px;padding:0;box-sizing:border-box;border-style:solid;border-width:15.4px 13.7px;border-radius:0;border-image:url("assets/creation/bouton-rouge-vertical.webp") 72 64 fill / 15.4px 13.7px stretch;background:transparent;filter:drop-shadow(2px 4px 4px rgba(30,16,4,.5)) drop-shadow(1px 1px 1px rgba(30,16,4,.35));cursor:pointer;transition:transform .12s}
 .conv-fold::before,.conv-fold::after{content:"";position:absolute;inset:-15.4px -13.7px;box-sizing:border-box;pointer-events:none}
-.conv-fold::before{border-style:solid;border-width:15.4px 13.7px;border-image:url("assets/creation/bouton-rouge-vertical.webp") 72 64 fill / 15.4px 13.7px stretch;opacity:0;transition:opacity .12s}
+.conv-fold::before{border-style:solid;border-width:15.4px 13.7px;border-image:url("assets/creation/bouton-rouge-vertical.webp") 72 64 fill / 15.4px 13.7px stretch;filter:brightness(1.13) saturate(1.2) hue-rotate(4deg);opacity:0;transition:opacity .12s}
 .conv-fold::after{background:url("assets/kit/fleches/gauche.webp") calc(50% - 1.2px) 50%/13px auto no-repeat}
 .is-folded .conv-fold::after{background-image:url("assets/kit/fleches/droite.webp")}
 .conv-fold:hover::before,.conv-fold:focus-visible::before{opacity:1}
@@ -1686,9 +1689,8 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    fiche ouverte, la largeur du cadre est celle de l'image ; repliée, le cuir uni se répète. Découpe : scripts/build-dialog-frame-idan.js. */
 .conv::before{top:0;bottom:0;left:0;right:calc(50% - .5px);z-index:-3;border-style:solid;border-width:98.28px 149.39px 279.77px 117.94px;border-image:url("assets/creation/cadre-dialogue-gauche.webp") 150 228 427 180 fill / 98.28px 149.39px 279.77px 117.94px round}
 .conv::after{top:0;bottom:0;left:calc(50% - .5px);right:0;z-index:-3;border-style:solid;border-width:98.28px 117.94px 279.77px 150.04px;border-image:url("assets/creation/cadre-dialogue-droite.webp") 150 180 427 229 fill / 98.28px 117.94px 279.77px 150.04px round}
-/* La croix (Idan, 2026-11-25 : « un rond fond brun et une croix dorée. Au survol, elle devient rouge. On la pose en haut à
-   droite ») : le rond du kit au velours brun (creation/rond-brun.webp), le rouge (kit rond-rouge.webp) fondu par-dessus au
-   survol, la croix dorée du kit (kit/fleches/fermer.webp) ; centrée sur le coin haut droit de la boîte. Le « ✕ » du texte
+/* La croix (Idan, 2026-11-25 : « un rond […] et une croix dorée. On la pose en haut à droite » ; 2026-12-27 : « Rouge
+   partout ») : le rond rouge du kit (kit/boutons/rond-rouge.webp), plus lumineux au survol (fondu par-dessus), la croix dorée du kit (kit/fleches/fermer.webp) ; centrée sur le coin haut droit de la boîte. Le « ✕ » du texte
    reste pour les lecteurs d'écran, caché à l'œil. */
 /* La croix sur le coin haut droit du cadre (Idan, 2026-11-25 : « on la pose sur la barre en diagonale : le rond va d'un
    angle à l'autre », puis « il doit s'aligner avec le milieu de la grosse barre et dépasser en haut et à droite ») : le
@@ -1701,10 +1703,10 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    quelques pixels pour cacher l'angle », puis « oublier la tangente et le refaire dépasser… on grossit de 3 pixels, on
    remonte et on décale un tout petit peu » : anneau de 63 px, centre à 27 px du haut et de la droite de la boîte (il
    dépasse de 4,5 px en haut et à droite). */
-.conv-close{position:absolute;top:-4.8px;right:-4.9px;z-index:4;width:63.8px;height:65.9px;padding:0;border:0;border-radius:50%;background:url("assets/creation/rond-brun.webp") 50% 50%/100% 100% no-repeat;color:transparent;font-size:0;filter:drop-shadow(2px 4px 4px rgba(30,16,4,.5)) drop-shadow(1px 1px 1px rgba(30,16,4,.35));cursor:pointer;transition:transform .12s}
+.conv-close{position:absolute;top:-4.8px;right:-4.9px;z-index:4;width:63.8px;height:65.9px;padding:0;border:0;border-radius:50%;background:url("assets/kit/boutons/rond-rouge.webp") 50% 50%/100% 100% no-repeat;color:transparent;font-size:0;filter:drop-shadow(2px 4px 4px rgba(30,16,4,.5)) drop-shadow(1px 1px 1px rgba(30,16,4,.35));cursor:pointer;transition:transform .12s}
 .conv-close::before,.conv-close::after{content:"";position:absolute;inset:0;pointer-events:none}
-.conv-close::before{background:url("assets/kit/boutons/rond-rouge.webp") 50% 50%/100% 100% no-repeat;opacity:0;transition:opacity .12s}
-.conv-close::after{background:url("assets/kit/fleches/fermer.webp") 50% 50%/48% auto no-repeat}
+/* Le rond rouge plus lumineux, fondu par-dessus au survol : la croix des dialogues et les pas de l'offre. */
+.conv-close::before,.conv-close::after{background:url("assets/kit/fleches/fermer.webp") 50% 50%/48% auto no-repeat}
 .conv-close:hover::before,.conv-close:focus-visible::before{opacity:1}
 .conv-close:focus-visible{outline:none}
 .conv-close:active{transform:translateY(2px)}
@@ -1798,7 +1800,8 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    −2 px, éteint) ; le texte en EB Garamond gras, deux lignes au plus, les mots composés jamais coupés à leur trait d'union
    (« appelle-t-on »). Puis (Idan, 2026-11-25) : « on remet les numéros » (les touches 1 à 9 valident), « marron et rouge
    au survol » (velours brun au repos, bouton-brun.webp, copie du bouton d'Idan dont seul le velours passe au brun ; le
-   rouge, bouton-rouge.webp, se fond par-dessus au survol) ; « répète le velours » : le milieu que le border-image étire
+   rouge, bouton-rouge.webp, se fond par-dessus au survol ; puis, Idan, 2026-12-27 : « Rouge partout » : rouge au repos, plus
+   lumineux au survol, comme le bouton de la charte) ; « répète le velours » : le milieu que le border-image étire
    n'y garde que sa lumière (lissé dans la longueur) et son grain (grain-velours.webp) se pose par-dessus en « overlay »,
    répété, jamais étiré, quelle que soit la largeur du bouton (scripts/build-dialog-buttons.js refait les quatre images) ; le numéro « dans un petit rond avec le cadre doré, fond brun / rouge »
    (rond-rouge du kit, et sa copie au velours brun rond-brun.webp), « exactement au milieu de la ligne en métal du haut,
@@ -1825,14 +1828,14 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .conv .talk-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:64px;grid-auto-flow:row;gap:19px 12px;padding:16px 6px 12px}
 .conv .talk-options li{display:flex;min-width:0}
 .conv .talk-options button{position:relative;isolation:isolate;flex:1;display:flex;align-items:center;justify-content:center;min-width:0;height:100%;padding:2px 30px 4px;border:0;border-radius:0;background:transparent;color:#f0d395;font:700 18px/1.12 "EB Garamond",Georgia,serif;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.85);transition:color .12s,transform .12s}
-.conv .talk-options button::before,.conv .talk-choice::before{content:"";position:absolute;inset:-12px 0 -16px;z-index:-1;min-width:0;box-sizing:border-box;border-style:solid;border-width:20px 40px;border-image:url("assets/creation/bouton-brun.webp") 64 128 fill / 20px 40px stretch;pointer-events:none}
+.conv .talk-options button::before,.conv .talk-choice::before{content:"";position:absolute;inset:-12px 0 -16px;z-index:-1;min-width:0;box-sizing:border-box;border-style:solid;border-width:20px 40px;border-image:url("assets/creation/bouton-rouge.webp") 64 128 fill / 20px 40px stretch;pointer-events:none}
 .conv .talk-options button::before{filter:drop-shadow(0 6px 6px rgba(0,0,0,.55));transition:filter .12s}
-.conv .talk-choice::before{border-image-source:url("assets/creation/bouton-rouge.webp");opacity:0;transition:opacity .12s,filter .12s}
+.conv .talk-choice::before{filter:brightness(1.13) saturate(1.2) hue-rotate(4deg);opacity:0;transition:opacity .12s,filter .12s}
 .conv .talk-options button::after{content:"";position:absolute;inset:8px 40px 4px;z-index:-1;background:url("assets/creation/grain-velours.webp") 0 0/auto 100% round no-repeat;mix-blend-mode:overlay;pointer-events:none}
 .conv .talk-num{position:absolute;top:3.3px;left:16.3px;z-index:1;display:grid;place-items:center;width:28px;height:28.9px;transform:translate(-50%,-50%);isolation:isolate;color:#c9a461;font:700 15px/1 "Cinzel",Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.85);transition:color .12s}
-.conv .talk-num::before,.conv .talk-num::after{content:"";position:absolute;inset:0;z-index:-1;background:url("assets/creation/rond-brun.webp") 50% 50%/100% 100% no-repeat;transition:opacity .12s}
+.conv .talk-num::before,.conv .talk-num::after{content:"";position:absolute;inset:0;z-index:-1;background:url("assets/kit/boutons/rond-rouge.webp") 50% 50%/100% 100% no-repeat;transition:opacity .12s}
 .conv .talk-num::before{filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
-.conv .talk-num::after{background-image:url("assets/kit/boutons/rond-rouge.webp");opacity:0}
+.conv .talk-num::after{filter:brightness(1.13) saturate(1.2) hue-rotate(4deg);opacity:0}
 .conv .talk-options button:hover,.conv .talk-options button:focus-visible{background:transparent;color:#ffe3a6;outline:none}
 .conv .talk-options button:not(:disabled):hover .talk-choice::before,.conv .talk-options button:not(:disabled):focus-visible .talk-choice::before{opacity:1}
 .conv .talk-options button:not(:disabled):hover .talk-num,.conv .talk-options button:not(:disabled):focus-visible .talk-num{color:#f0d395}
@@ -1862,9 +1865,8 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .offer-amount{position:relative;display:grid;justify-items:center;min-width:0}
 .offer-label{position:absolute;bottom:calc(100% + 11px);left:0;right:0;color:#c9a461;font:700 13px/1 "Cinzel",Georgia,serif;letter-spacing:.12em;text-align:center;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.85)}
 .offer-stepper{display:flex;align-items:center;gap:8px}
-.offer-step{position:relative;flex:none;width:34px;height:35px;padding:0;border:0;border-radius:50%;background:url("assets/creation/rond-brun.webp") 50% 50%/100% 100% no-repeat;filter:drop-shadow(1px 3px 3px rgba(30,16,4,.55));cursor:pointer;transition:transform .12s,filter .12s}
+.offer-step{position:relative;flex:none;width:34px;height:35px;padding:0;border:0;border-radius:50%;background:url("assets/kit/boutons/rond-rouge.webp") 50% 50%/100% 100% no-repeat;filter:drop-shadow(1px 3px 3px rgba(30,16,4,.55));cursor:pointer;transition:transform .12s,filter .12s}
 .offer-step::before,.offer-step::after{content:"";position:absolute;inset:0;pointer-events:none}
-.offer-step::before{background:url("assets/kit/boutons/rond-rouge.webp") 50% 50%/100% 100% no-repeat;opacity:0;transition:opacity .12s}
 .offer-step::after{background:url("assets/kit/fleches/gauche.webp") calc(50% - 1px) 50%/11px auto no-repeat}
 .offer-step--up::after{background-image:url("assets/kit/fleches/droite.webp");background-position:calc(50% + 1px) 50%}
 .offer-step:not(:disabled):hover::before,.offer-step:focus-visible::before{opacity:1}

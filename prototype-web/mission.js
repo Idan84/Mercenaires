@@ -6117,6 +6117,9 @@ function renderMission(){
     let title="";
     if(targets.has(key)) classes.push(m.mode==="move"||m.phase==="deploy"?"reachable":missionSpellMode()?"spell-target":"targetable");
     else if(inRange.has(key)) classes.push("in-range");
+    // Le placement : hors de la bande de déploiement, la case s'assombrit, qu'un homme soit choisi ou non (Idan,
+    // 2026-12-27 : « on voit pas les limites d'où on peut se placer »).
+    if(m.phase==="deploy"&&!missionDeployBand({q,r})) classes.push("deploy-out");
     const about=missionCellLabel(q,r);
     if(about) title=` data-bulle="${esc(about.charAt(0).toUpperCase()+about.slice(1))}"`;
     const magma=missionTerrainAt(q,r);

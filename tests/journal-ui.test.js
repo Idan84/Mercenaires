@@ -69,6 +69,20 @@ book.record({icon:"tavern",text:"Contrat signé",faces:[person]});
 book.combat({expeditionId:4,contract:{fields:{lieu:"Pont"}},players:[{character:person}],aftermath:{results:[{id:1,wounded:true}]}},true);
 assert.equal(book.all()[0].e.results[0],"Blessure");
 assert.equal(book.all()[0].e.faces[0].stats,undefined);
+// Une morte au combat : « Morte au combat », et « Morte » à la place de « Absente » (Idan, 2026-12-27).
+globalThis.MercenairesRecruitDialogue=require("../game-core/recruit-dialogue.js");
+globalThis.memorialRules=()=>({entryOf:(c,id)=>id===77?{id}:null});
+book.combat({expeditionId:5,contract:{},players:[{character:person}],
+  aftermath:{results:[{id:1},{id:77,name:"Runa Dahl",sex:"Femme",dead:true}]}},false);
+assert.deepEqual(book.all()[0].e.results,["Retour du combat","Morte au combat"]);
+book.open();
+click("pick:0");
+assert.match(story(),/Runa Dahl<small>Morte au combat<\/small><\/strong><b>Morte<\/b>/);
+delete globalThis.MercenairesRecruitDialogue;delete globalThis.memorialRules;
+// Plus d'onglet × : un clic hors du livre (sur le fond du dialogue) le ferme (Idan, 2026-12-27).
+assert.doesNotMatch(dialog.innerHTML,/booktab|Fermer le journal/);
+dialog.click({target:dialog,stopPropagation(){}});
+assert.equal(dialog.open,false);
 game.campaign.day++;
 book.archive();
 game.dayNews=dayNewsOf(18,{recovered:[{kind:"wounded",mercenary:person}]});

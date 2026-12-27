@@ -7,6 +7,13 @@ const CompanyChronicle=(()=>{
   const faces=e=>e.faces||[];
   const member=id=>game.campaign.company.roster.find(m=>m.id===id);
   const candidate=id=>game.campaign.tavern?.candidates?.find(c=>c.mercenary?.id===id)?.mercenary;
+  // Un mort de la compagnie : il est au Mémorial (memorial.js).
+  const fallen=id=>Boolean(typeof memorialRules==="function"&&memorialRules()?.entryOf(game.campaign,id));
+  // Le mot accordé au sexe de la personne ({masculin|féminin}, recruit-dialogue.js).
+  const agreed=(text,face)=>{
+    const words=typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue:null;
+    return words?words.fill(text,{},words.isFemale(face)):String(text).replace(/\{([^|}]*)\|[^}]*\}/g,"$1");
+  };
   function today(){
     if(game.dayNews?.day!==game.campaign.day) game.dayNews=dayNewsOf(game.campaign.day,null);
     return game.dayNews;
@@ -27,8 +34,9 @@ const CompanyChronicle=(()=>{
     const text=(victory?"Victoire":"Défaite")+(place?" · "+place:"");
     const arrival=game.dayNews?.entries.find(e=>e.battle===m.expeditionId);
     if(arrival) arrival.outcome=text;
+    // Mort ou morte, accordé (Idan, 2026-12-27 : « Runa est absente indéfiniment... Je pense qu'on peut écrire Morte ! »).
     record({icon:"swords",text,expedition:m.expeditionId,faces:people,
-      results:results.map(r=>r.dead?"Mort au combat":r.wounded?"Blessure":"Retour du combat")});
+      results:results.map((r,i)=>r.dead?agreed("{Mort|Morte} au combat",people[i]):r.wounded?"Blessure":"Retour du combat")});
   }
   function rows(news){
     const paid=(news.salaries||0)+(news.upkeep||0);
@@ -112,6 +120,6 @@ const CompanyChronicle=(()=>{
     return !query||normalize([title(e),e.text,e.detail,status(row,ctx),...faces(e).flatMap(f=>[f.name,member(f.id)?.name]),
       ...(e.gains||[]).flat(),...(e.results||[])].join(" ")).includes(normalize(query));
   }
-  return {today,reconnect,archive,record,answer,combat,all,pin,context,required,status,title,matches,member,candidate,faces,normalize};
+  return {today,reconnect,archive,record,answer,combat,all,pin,context,required,status,title,matches,member,candidate,fallen,agreed,faces,normalize};
 })();
 

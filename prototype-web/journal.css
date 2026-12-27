@@ -80,7 +80,6 @@
 #company-journal .entry.on em{color:#f4ce90}
 #company-journal .pager{display:flex;position:absolute;left:0;right:0;align-items:center;justify-content:center;font:700 22px "Cinzel"}
 #company-journal .pager button{padding:7px}
-#company-journal .booktab{position:absolute;right:-53px;top:92px;width:86px;height:83px;background:var(--cuir-rouge);box-shadow:inset 0 0 0 2px #e0b461,inset 0 0 0 6px #371309,inset 0 0 0 7px #bb843d,3px 4px 7px #130a03ad;color:#ffe4a3;font:45px "EB Garamond";border-radius:0 5px 5px 0}
 #company-journal .storybar,#company-journal .title{display:flex;align-items:center;justify-content:space-between}
 #company-journal .storybar .link{font-size:23px}
 #company-journal .storybar .link img{margin-right:9px}

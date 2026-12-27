@@ -52,7 +52,7 @@ charge ; sans nom, c'est encore à répartir.
 Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mots), étape 3 (le design commun : grisé,
 bouton brun et rouge, croix, bulle du jeu, parchemin du camp, cartouche du nom, cuirs ; `prototype-web/commun.css`,
 `.cap-btn`), sauf ce qui attend un choix d'Idan (« À trancher »). L'étape 4 se fait au fil de l'eau, en touchant chaque
-zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 doublons connus).
+zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 217 doublons connus).
 
 ### Je peux le faire seul
 

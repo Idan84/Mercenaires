@@ -3,10 +3,12 @@
 (function(root,factory){
   // La grille carrée (game-core/combat-grid.js) : les cases et les arêtes du décor.
   const grid=typeof module!=="undefined"&&module.exports?require("./combat-grid.js"):root.MercenairesCombatGrid;
-  const api=factory(grid);
+  // La courbe des jets (game-core/odds.js).
+  const odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
+  const api=factory(grid,odds);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid){
+})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds){
   // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
   // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
@@ -871,7 +873,7 @@
     }
 
     function logistic(delta){
-      return 10+80/(1+Math.exp(-delta/20));
+      return Odds.curve(delta);
     }
 
     // Attaque d'opportunité V1 : Esquive ×0,5 et Perception défensive annulée.
@@ -882,8 +884,10 @@
     // + Combat à deux mains si l'arme est réellement maniée à deux mains au corps à corps : Idan, 2026-12-24, « A ») ;
     // Puissance = Force (Perception au tir, + 0,2 × Force avec une fronde) + 0,2 × (maîtrises de catégorie et d'arme
     // + Combat à deux mains si l'arme est réellement maniée à deux mains au corps à corps).
-    function attackPrecision(attacker){
-      const weapon=weaponTemplate(activeWeaponItem(attacker)),m=mastery(attacker,weapon);
+    // over.mastery : {categoryScore, weaponScore} à la place de celles de l'arme, sans Combat à deux mains (un sort qui vole
+    // comme une flèche : sa Maîtrise compte pour les deux ; magic.js, hitChance).
+    function attackPrecision(attacker,over={}){
+      const weapon=over.mastery?null:weaponTemplate(activeWeaponItem(attacker)),m=over.mastery||mastery(attacker,weapon);
       // Combat à deux mains ne comptait que pour blesser ; l'étape Blesser partie, il compte pour toucher (Idan, 2026-12-24).
       const twoHands=weapon&&!isRangedWeapon(weapon)&&usesTwoHands(attacker,weapon)?skillValue(attacker,"martial","Combat à deux mains"):0;
       return effectiveDexterity(attacker)
@@ -901,7 +905,7 @@
     function hitProbability(attacker,defender,mode,distance,context={}){
       const defensivePerception=context.opportunity||context.backstab?0:statWithGear(defender,"Perception");
       const dodgeFactor=context.opportunity?0.5:1;
-      let delta=attackPrecision(attacker)
+      let delta=attackPrecision(attacker,{mastery:context.mastery})
         -dodgeFactor*effectiveDodge(defender)
         -0.2*(defensivePerception+effectiveSpeed(defender));
       if(context.sentinel&&mode==="ranged") delta+=SENTINEL.precision;
@@ -911,11 +915,12 @@
       // À cheval (Idan, 2026-11-07) : au corps à corps, le cavalier compte comme un niveau plus haut (rien contre le cheval).
       if(mode==="melee") delta+=ALTITUDE.hitPerLevel*MOUNT.meleeLevel*((mountOf(attacker)?1:0)-(mountOf(defender)?1:0));
 
+      // context.reach : la portée d'un sort à la place de celle de l'arme.
       if(mode==="ranged"){
-        const range=weaponRange(attacker);
-        const free=Math.ceil(range.max/4);
-        if(distance>free&&range.max>free){
-          delta-=40*(distance-free)/(range.max-free);
+        const max=context.reach??weaponRange(attacker).max;
+        const free=Math.ceil(max/4);
+        if(distance>free&&max>free){
+          delta-=40*(distance-free)/(max-free);
         }
       }
       // Esquive du terrain (grille carrée, doc 04 ; Idan, 2026-11-17 : « On vire tout le système de couverture ») :

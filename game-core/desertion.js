@@ -31,10 +31,11 @@
   const node=typeof module!=="undefined"&&module.exports;
   const history=node?require("./history.js"):root.MercenairesHistory;
   const persuasion=node?require("./persuasion.js"):root.MercenairesPersuasion;
-  const api=factory(history,persuasion);
+  const odds=node?require("./odds.js"):root.MercenairesOdds;
+  const api=factory(history,persuasion,odds);
   if(node) module.exports=api;
   root.MercenairesDesertion=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion,Odds){
   const TOWER="watchtower";
   function referenceConstant(reference,code,fallback){
     const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
@@ -85,7 +86,7 @@
     function persuadeChance(state,m,key){
       const total=camp.affinityOf(state,m)?.total||0;
       const delta=C.persuadeWeight*total+(persuasion?persuasion.bonus(captainOf(state),key):0)+C.persuadeOffset;
-      return 10+80/(1+Math.exp(-delta/20));
+      return Odds.curve(delta);
     }
     const lieutenantsAtCamp=(state,m)=>(state.company.lieutenantIds||[]).map(id=>memberOf(state,id))
       .filter(l=>l&&l!==m&&!l.dungeon&&!camp.awayOf(state,l.id));

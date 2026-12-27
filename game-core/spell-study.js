@@ -39,17 +39,16 @@
   const persuasion=node?require("./persuasion.js"):root.MercenairesPersuasion;
   const oldSteward=node?require("./old-steward.js"):root.MercenairesOldSteward;
   const words=node?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const api=factory(history,manuals,persuasion,oldSteward,words);
+  const odds=node?require("./odds.js"):root.MercenairesOdds;
+  const api=factory(history,manuals,persuasion,oldSteward,words,odds);
   if(node) module.exports=api;
   root.MercenairesSpellStudy=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Manuals,Persuasion,OldSteward,Words){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Manuals,Persuasion,OldSteward,Words,Odds){
   const TRANSMISSION="Transmission du savoir";
   function referenceConstant(reference,code,fallback){
     const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
     return Number.isFinite(value)?value:fallback;
   }
-  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-  const curve=(delta,slope)=>10+80/(1+Math.exp(-delta/slope));
 
   // camp : { roomOfSchool(school) → { code, name } | null, buildingLevel(state, code), buildingPlaces(state, code),
   //          directorOf(state), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (une armure à
@@ -61,7 +60,6 @@
     const C={
       offerAffinity:k("spell_study.offer.affinity_weight",0.5),offerSchool:k("spell_study.offer.school_weight",0.5),
       offerCenter:k("spell_study.offer.school_center",50),slope:k("spell_study.offer.slope",20),
-      stewardSkill:k("equipment_deal.steward_skill_weight",0.2),stewardAffinity:k("equipment_deal.steward_affinity_weight",0.25),
       dailyCenter:k("spell_study.daily.center",100),dailySlope:k("spell_study.daily.slope",20),
       roomBonus:k("spell_study.daily.room_bonus",0.1),dailyMax:k("spell_study.daily.max",95),
       directorDivisor:k("spell_study.daily.director_divisor",10),teacherDivisor:k("spell_study.daily.teacher_divisor",5),
@@ -143,20 +141,14 @@
       return {ok:true,spell:check.spell,room};
     }
     // L'appui de l'intendant, comme pour un échange d'équipement (pas quand on lui parle à lui).
-    function stewardHelp(state,m){
-      // Le mercenaire nommé, sinon Cruxor (old-steward.js), apprécié comme le capitaine.
-      const steward=oldSteward?oldSteward.stewardOf(state):state.company.intendantId==null?null:memberOf(state,state.company.intendantId);
-      if(!steward||steward===m) return 0;
-      const liking=oldSteward?oldSteward.feeling(state,steward,m,affinity):feeling(steward,m);
-      return C.stewardSkill*clamp(Number(steward.skills?.camp?.Intendance)||0,0,100)+C.stewardAffinity*liking;
-    }
+    const stewardHelp=(state,m)=>oldSteward?oldSteward.help(state,m,affinity).bonus:0;
     // La relance : ce qu'elle ajoute à l'écart (l'Intimidation du capitaine, ou son Charisme ÷ 2).
     const persuade=(state,key)=>persuasion&&key?persuasion.bonus(captainOf(state),key):0;
     // La chance qu'il accepte (en %), sans jet ; approach : la relance (Intimider, Convaincre).
     function offerChance(state,m,spell,approach=null){
       if(isCaptain(state,m)) return {chance:100,delta:null};
       const delta=C.offerAffinity*affinityWithCaptain(state,m)+C.offerSchool*(schoolOf(m,spell.ecole)-C.offerCenter)+stewardHelp(state,m)+persuade(state,approach);
-      return {chance:curve(delta,C.slope),delta};
+      return {chance:Odds.curve(delta,C.slope),delta};
     }
     // Lui proposer d'apprendre le sort du manuel itemId (à l'Intendance).
     function offer(state,mercenaryId,itemId){
@@ -356,7 +348,7 @@
       if(isCaptain(state,t)) return {chance:100,delta:null};
       const student=memberOf(state,study.studentId);
       const delta=(affinityWithCaptain(state,t)+feeling(student,t))/2+persuade(state,approach);
-      return {chance:curve(delta,C.slope),delta};
+      return {chance:Odds.curve(delta,C.slope),delta};
     }
     function offerTeacher(state,studyId,teacherId){
       const study=studyById(state,studyId);

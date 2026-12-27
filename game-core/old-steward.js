@@ -20,9 +20,16 @@
   const num=(v,f=0)=>{ const n=Number(v); return Number.isFinite(n)?n:f; };
   const rosterOf=state=>state?.company?.roster||[];
   const captainOf=state=>rosterOf(state).find(m=>m.id===state?.company?.captainId)||null;
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
   function createOldSteward({reference}={}){
     const D=reference?.oldSteward||{};
+    const constant=(code,fallback)=>{
+      const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
+      return Number.isFinite(value)?value:fallback;
+    };
+    const HELP={skill:constant("equipment_deal.steward_skill_weight",0.2),
+      affinity:constant("equipment_deal.steward_affinity_weight",0.25)};
     // Au début d'une partie : il est là.
     const start=day=>({since:num(day,1),retiredDay:null});
     // Il tient l'Intendance tant qu'il n'est pas parti et qu'aucun mercenaire n'est intendant.
@@ -50,6 +57,15 @@
       if(isOld(steward)) return num(affinity.memberAffinity?.(captainOf(state),m)?.total);
       return num(affinity.affinity?.(steward,m)?.total);
     }
+    // L'appui de l'intendant (Idan, 2026-10-24 ; formule de JC validée) : + 0,2 × son Intendance + 0,25 × l'affinité du
+    // mercenaire envers lui. Pas d'aide quand c'est à l'intendant lui-même qu'on parle. Échanges d'équipement, sorts,
+    // aptitudes, bois : une seule règle (audit, Idan, 2026-12-27 : elle était recopiée dans 4 modules). {steward, bonus}.
+    function help(state,m,affinity){
+      const steward=stewardOf(state);
+      if(!steward||steward===m) return {steward:null,bonus:0};
+      const skill=clamp(Number(steward.skills?.camp?.Intendance)||0,0,100);
+      return {steward,bonus:HELP.skill*skill+HELP.affinity*feeling(state,steward,m,affinity)};
+    }
     // Un mercenaire devient intendant : il quitte le poste pour de bon (il reste comme mercenaire). true s'il vient de le
     // quitter.
     function retire(state){
@@ -59,7 +75,7 @@
       return true;
     }
     const retired=state=>state?.company?.oldSteward?.retiredDay!=null;
-    return {ID,copy:D,start,present,person,stewardOf,isOld,feeling,retire,retired};
+    return {ID,copy:D,start,present,person,stewardOf,isOld,feeling,help,retire,retired};
   }
 
   return {ID,createOldSteward};

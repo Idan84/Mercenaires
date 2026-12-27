@@ -22,10 +22,11 @@
   const history=typeof module!=="undefined"&&module.exports?require("./history.js"):root.MercenairesHistory;
   const posts=typeof module!=="undefined"&&module.exports?require("./camp-posts.js"):root.MercenairesCampPosts;
   const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const api=factory(history,posts,words);
+  const odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
+  const api=factory(history,posts,words,odds);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLieutenants=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,Words){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,Words,Odds){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
@@ -191,7 +192,7 @@
     function compared(state,m,type){ return type==="courage"?stat(m,"Courage"):Number(affinityOf(state,m))||0; }
     function requestChance(lieutenant,target){
       const delta=(geared(lieutenant,"Charisme")+geared(lieutenant,"Intelligence"))/2-geared(target,"Volonté");
-      return 10+80/(1+Math.exp(-delta/20));
+      return Odds.curve(delta);
     }
     // Gain en cas de réussite ; 0 quand le lieutenant n'est pas au-dessus du mercenaire (échec forcé).
     function requestGain(state,lieutenant,target,type){

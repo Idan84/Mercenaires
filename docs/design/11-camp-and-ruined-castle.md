@@ -698,7 +698,9 @@ Le mot (Idan, 2026-12-27 : « On remplace Monture par compagnon animal.. Personn
 Compagnon animal ne rentre pas (trop long, on met Compagnon ») : l'animal d'un mercenaire est son **compagnon animal**,
 « Compagnon » quand la place manque (l'onglet de la fiche et de l'Intendance, l'emplacement de l'Équipement, la fiche
 au survol, l'En bref), ses statuts au masculin (Équipé, Apprivoisé, Blessé). « Monture » reste là où l'on monte
-vraiment : les cultures cavalières, la monture volante, les cavaliers ennemis, le combat à cheval.
+vraiment : les cultures cavalières, la monture volante, les cavaliers ennemis, le combat à cheval. La particularité
+de l'animal qu'on ne monte pas et qui se bat à côté (le loup d'un humain) s'appelle **Non montable** (Idan,
+2026-12-27).
 
 - **En haut** : Compagnon animal, puis ses neuf familles (`skills.json`) ; au survol, la compagnie (la moyenne des
   autres, de min à max).
@@ -707,8 +709,8 @@ vraiment : les cultures cavalières, la monture volante, les cavaliers ennemis, 
 - **À droite, la monture choisie** : l'avatar 9:16 ; son nom (le crayon pour la renommer) ; espèce et famille ; son
   statut et son repos ; alignement, entretien, logement ; sa chance d'être apprivoisée en un jour ; « Trop grand pour la
   monter » ; son attaque (dégâts, type ; plus de pénétration depuis le 2026-12-24) ; ses particularités (Vol, Charge
-  aérienne, Vision nocturne, Régénération, Compagnon, Empoisonne, plusieurs attaques) ; ses compétences et ses sorts ;
-  ses caractéristiques (dans l'ordre de la fiche d'un mercenaire) et ses résistances.
+  aérienne, Vision nocturne, Régénération, Non montable, Empoisonne, plusieurs attaques) ; ses compétences et ses
+  sorts ; ses caractéristiques (dans l'ordre de la fiche d'un mercenaire) et ses résistances.
 
 **La passe de design de Chatty** (PR 978, 2026-12-22 ; maquette validée par Idan). Le bandeau suit le cuir de sa
 culture et met en avant la famille de la monture choisie ; au survol, la compagnie reste. Sans monture : l'écurie

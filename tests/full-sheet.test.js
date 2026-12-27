@@ -1703,7 +1703,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   require("node:vm").runInContext("FICHE.choix.monture='mo-loup'",ctx);
   d=vue().detail;
   assert.deepEqual([d.statut,d.etat,d.logement],["Au repos","Blessé, 3 j","Chenil"]);
-  assert.deepEqual(d.particularites.map(x=>x.nom),["Compagnon"]);
+  assert.deepEqual(d.particularites.map(x=>x.nom),["Non montable"],"le loup : non montable (Idan, 2026-12-27)");
   require("node:vm").runInContext("FICHE.choix.monture='mo-pegase'",ctx);
   assert.deepEqual(vue().detail.particularites.map(x=>x.nom),["Vol","Charge aérienne"]);
   // Trop grand pour la monter : un peuple plus grand que la bête (combat-engine.js, canRide).

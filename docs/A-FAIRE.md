@@ -19,7 +19,7 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [x] Bouton brun et rouge dans le jeu : `.cap-btn`, coins préservés, survol rouge, même couleur de texte, texte
   placé comme le « Discuter » de la bible (galerie, Mémorial, Journal, arrivée en mission, Intendance, marchés).
 - [x] Galerie : l'onglet choisi (« Tous ») est le bouton rouge commun, coins préservés.
-- [ ] Bible : `.bouton-eq` passe sur le même bouton brun.
+- [x] Bible : `.bouton-eq` (tiroir Équipement) découpé en neuf morceaux, coins préservés.
 - [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
 - [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et
   `--parchemin-ombre` ; rien n'a bougé à l'écran.
@@ -32,7 +32,8 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
   ne la lisait.
 - [x] Recette des cuirs : plus de copie dans `styles.css` (`.hc-leather` lit les seules variables du module).
 - [ ] Bible : la recette des cuirs recopiée dans `css_commun` ; avec le CSS commun.
-- [ ] Bible : le préambule recopié dans chaque rendu passe dans `css_commun` ; `.bouton--off` lit le grisé commun.
+- [x] Bible : `.bouton--off` (Discuter grisé) lit le grisé commun (`--grise-*`, valeurs en repli pour la page).
+- [ ] Bible : le préambule recopié (97 règles, par familles de blocs) ; voir « À trancher ».
 - [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).
 - [x] Fiche complète : les `title` des blocs de la bible deviennent la bulle du jeu à l'affichage (sauf s'ils répètent
   le texte, comme « Discuter » au camp) ; la bulle se trouve dans le shadow DOM des blocs.
@@ -74,6 +75,9 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Elfes noirs, cartouche du nom : la fiche complète avait tes réglages du 28/11 (voile 15 %, grain 260) ; le
   survol et le pop-up, ceux du kit (30 %, 100). Avec D4, les trois prennent ceux du kit. Tu préfères ceux du 28/11 ?
   (je les mets alors dans le kit, pour les trois)
+- [ ] Bible, CSS recopié : 97 règles en double, mais par familles (Équipement ×3, Compagnon ×3, Historique, Journal…).
+  Dans `css_commun`, elles toucheraient tous les blocs (`em`, `button`, `h3`…). Il faudrait un « CSS de famille »
+  (page de la bible, export, jeu). On le fait, ou on laisse tel quel (identique aujourd'hui) ?
 - [ ] Croix : bordeaux partout (le Dortoir et la Construction avaient une croix encre) ; encre partout, ou bordeaux ?
 
 ## Autres chantiers en attente

@@ -1821,3 +1821,15 @@ console.log("Fiche complète d'après la bible — OK");
   assert.match(fn,/texte\.trim\(\)===el\.textContent\.trim\(\)\) continue;/);
   assert.match(fn,/el\.setAttribute\("data-bulle",texte\)/);
 }
+
+// La bible sur les règles communes du jeu (audit, étape 3) : « Discuter » grisé lit le grisé commun (commun.css, ses
+// valeurs en repli pour la page de la bible) ; le bouton du tiroir Équipement est découpé en neuf morceaux.
+{
+  const fc=require("../data/reference/fiche-complete.json");
+  const vd=fc.rendus["v-discuter"].css,et=fc.rendus["e-tiroir"].css;
+  assert.match(vd,/\.bouton--off\{color:var\(--grise-texte,rgba\(240,211,149,\.42\)\);text-shadow:none;cursor:var\(--grise-curseur,default\)\}/);
+  assert.match(vd,/\.bouton--off::before\{filter:var\(--grise-filtre,grayscale\(1\) brightness\(\.7\)\) drop-shadow/);
+  assert.doesNotMatch(et,/bouton-(brun|rouge)\.webp"\) center\/100% 125%/,"plus d'image étirée");
+  assert.match(et,/\.bouton-eq::after\{[^}]*border-image:url\("assets\/creation\/bouton-brun\.webp"\) 64 128 fill/);
+  assert.match(et,/\.bouton-eq\.rouge::after\{border-image-source:url\("assets\/creation\/bouton-rouge\.webp"\)\}/);
+}

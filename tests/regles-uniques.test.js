@@ -19,6 +19,7 @@ const RULES=[
   ["le gabarit (places du dortoir)","body-size.js",/p\.places_dortoir/],
   ["le recul des écoles opposées","progression.js",/opposite_regression_ratio/],
   ["la puissance de charge","combat-engine.js",/\(Number\(\w+\??\.bonus_charge_base\)\|\|1\)\s*\*/],
+  ["la qualité sur une résistance","item-quality.js",/>=0\?\w+\*[\w.]+:\w+\/[\w.]+/],
   ["la pause des apprentissages","agenda.js",/function pauseOf/,/awayOf\??\.?\(state,\s*m\??\.id\)\s*\|\|\s*m\??\.recovery/]
 ];
 for(const [rule,home,pattern,copy=pattern] of RULES){

@@ -9,10 +9,12 @@
   const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
   // Les armes et leur catégorie (martial.js).
   const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
-  const api=factory(grid,odds,bodySize,martial);
+  // La qualité d'un objet sur une résistance (item-quality.js).
+  const itemQuality=typeof module!=="undefined"&&module.exports?require("./item-quality.js"):root.MercenairesItemQuality;
+  const api=factory(grid,odds,bodySize,martial,itemQuality);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize,Martial){
+})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize,Martial,ItemQuality){
   // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
   // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
@@ -667,9 +669,7 @@
       if(!armor) return 0;
       const meta=PHYSICAL_TYPES.find(x=>x.name===type);
       if(!meta) return 0;
-      const base=Number(armor[meta.armor])||0;
-      const mult=Number(quality(item).multiplicateur_qualite)||1;
-      return base>=0?base*mult:base/mult;
+      return ItemQuality.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
     }
 
     // La valeur de l'armure portée contre un élément (« brûlant », « glaçant », « foudroyant », « corrosif » ; les plates
@@ -677,9 +677,7 @@
     function armorElementalResistance(unit,element){
       const item=armorItem(unit),armor=armorTemplate(item),meta=ELEMENTS[element];
       if(!armor||!meta?.armor) return 0;
-      const base=Number(armor[meta.armor])||0;
-      const mult=Number(quality(item).multiplicateur_qualite)||1;
-      return base>=0?base*mult:base/mult;
+      return ItemQuality.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
     }
     // Résistance à un type de dégâts (Idan, 2026-12-24 : « l'armure donne simplement des bonus de résistances physiques et
     // élémentaires » ; « On traite la magie comme les 3 dégâts physiques ») : celle du corps (+ Endurance / 10 pour les

@@ -16,10 +16,11 @@
 // Renvoie des valeurs, pas du texte : l'interface les met en forme.
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
-  const api=factory(node?require("./gems.js"):root.MercenairesGems);
+  // La qualité d'un objet sur une résistance (item-quality.js), comme le combat la compte.
+  const api=factory(node?require("./gems.js"):root.MercenairesGems,node?require("./item-quality.js"):root.MercenairesItemQuality);
   if(node) module.exports=api;
   root.MercenairesItemCard=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Gems){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Gems,ItemQuality){
   const POWERS=[["Tranchant","puissance_tranchante_base"],["Perforant","puissance_perforante_base"],["Contondant","puissance_contondante_base"]];
   const RESISTANCES=[["Tranchant","resistance_tranchant"],["Perforant","resistance_perforant"],["Contondant","resistance_contondant"],
     ["Brûlant","resistance_brulant"],["Glaçant","resistance_glacant"],["Foudroyant","resistance_foudroyant"],["Corrosif","resistance_corrosif"]];
@@ -116,8 +117,7 @@
         kind:"armor",
         category:armor.type_armure||item.category||null,
         resistances:RESISTANCES.map(([type,key])=>{
-          const base=number(armor[key]);
-          return {type,value:base>=0?base*q.good:base/q.good};
+          return {type,value:ItemQuality.resistance(number(armor[key]),q.good)};
         }),
         dodge:number(armor.malus_esquive_base)*q.bad,
         speed:number(armor.malus_vitesse_base)*q.bad,

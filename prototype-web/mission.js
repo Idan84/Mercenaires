@@ -5825,6 +5825,52 @@ const missionView={mission:null,scale:1,x:0,y:0,fitted:true,activeId:null,drag:n
 const MISSION_VIEW_KEY="bw-mission-vue";
 try{ missionView.iso=typeof localStorage!=="undefined"&&localStorage.getItem(MISSION_VIEW_KEY)==="iso"; }catch(e){}
 function missionIsoOn(){ return Boolean(missionView.iso&&typeof MISSION_ISO!=="undefined"); }
+// Le sol peint de la vue ISO (mission-sol.js, doc 22 § 3) : une image par carte, calculée une fois (les textures de
+// Chatty et leurs bords), posée à plat sous les cases ; en attendant, le fond de la carte. MISSION_SOL_S : pixels de
+// l'image par case.
+const MISSION_SOL_S=96;
+const missionSol={cle:null,url:null,attente:null,textures:null};
+function missionSolTextures(){
+  if(!missionSol.textures) missionSol.textures=Promise.all(MISSION_SOL.FICHIERS.map(src=>new Promise((ok,ko)=>{
+    const img=new Image();
+    img.onload=()=>{ const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
+      const x=c.getContext("2d");x.drawImage(img,0,0);ok(x.getImageData(0,0,c.width,c.height)); };
+    img.onerror=()=>ko(new Error("Sol introuvable : "+src));
+    img.src=src;
+  })));
+  return missionSol.textures;
+}
+async function buildMissionSol(grille){
+  const maps=await missionSolTextures();
+  await new Promise(r=>setTimeout(r,0));
+  const r=MISSION_SOL.terrain(grille,MISSION_SOL_S,maps);
+  const plat=document.createElement("canvas");plat.width=r.width;plat.height=r.height;
+  plat.getContext("2d").putImageData(new ImageData(r.data,r.width,r.height),0,0);
+  // L'image de Chatty suit sa grille (x vers le sud, y vers l'ouest) : un quart de tour la remet sur la carte.
+  const c=document.createElement("canvas");c.width=r.height;c.height=r.width;
+  const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(plat,0,0);
+  return new Promise(ok=>c.toBlob(b=>ok(b?URL.createObjectURL(b):null),"image/webp",0.92));
+}
+// Le calque du sol (vide tant que l'image n'est pas prête) ; l'image arrivée, la carte se redessine avec.
+function missionSolHtml(m){
+  if(typeof MISSION_SOL==="undefined"||typeof document==="undefined"||typeof document.createElement!=="function"||typeof URL==="undefined") return "";
+  const cases=new Map();
+  for(const d of m.decor||[]) if(!missionIsEdge(d)) cases.set(missionKey(d.q,d.r),missionDecorRow(d.code)?.case||d.code);
+  const {cols,rows,size}=MISSION_MAP,grille=MISSION_SOL.grille(cols,rows,(q,r)=>cases.get(missionKey(q,r))||"terrain");
+  const cle=MISSION_SOL.cle(grille,MISSION_SOL_S);
+  if(missionSol.cle!==cle&&missionSol.attente!==cle){
+    missionSol.attente=cle;
+    buildMissionSol(grille).then(url=>{
+      if(missionSol.attente!==cle){ if(url) URL.revokeObjectURL(url); return; }
+      if(missionSol.url) URL.revokeObjectURL(missionSol.url);
+      Object.assign(missionSol,{cle,url,attente:null});
+      if(game.mission&&missionIsoOn()) renderMission();
+    }).catch(e=>{ if(missionSol.attente===cle) missionSol.attente=null; console.warn(e); });
+  }
+  if(missionSol.cle!==cle||!missionSol.url) return `<div class="iso-sol" aria-hidden="true"></div>`;
+  const f=MISSION_SOL.cadre(cols,rows),o=missionHexPixel(0,0),s=2*size;
+  return `<div class="iso-sol ready" aria-hidden="true"><img src="${missionSol.url}" alt="" style="left:${o.x-size+f.left*s}px;top:${o.y-size+f.top*s}px;width:${f.cols*s}px;height:${f.rows*s}px"></div>`;
+}
 // La taille de ce que voit la caméra : la carte à plat, ou la boîte de la carte projetée en vue ISO.
 function missionViewSize(){
   const size=missionMapSize();
@@ -6011,7 +6057,9 @@ function renderMission(){
       continue;
     }
     const row=missionDecorRow(d.code)||missionGrid()?.cellRow(d.code);
-    if(row) decorTiles+=`<span class="hex-decor${missionDecorBlocksMove(d.q,d.r)?" blocking":""}" data-decor="${esc(row.code)}" style="left:${p.x-s}px;top:${p.y-s}px;--decor:${row.couleur}"></span>`;
+    // Un sol peint par la vue ISO (eau, marais, éboulis, plancher, gouffre) : data-sol, la case colorée s'y efface.
+    const sol=Boolean(row)&&typeof MISSION_SOL!=="undefined"&&MISSION_SOL.solDeCase(row.case||row.code)>0;
+    if(row) decorTiles+=`<span class="hex-decor${missionDecorBlocksMove(d.q,d.r)?" blocking":""}" data-decor="${esc(row.code)}"${sol?" data-sol":""} style="left:${p.x-s}px;top:${p.y-s}px;--decor:${row.couleur}"></span>`;
   }
   const zones=m.mode==="move"&&u?missionMoveZones(u):null;
   let cells="";
@@ -6099,7 +6147,9 @@ function renderMission(){
   }
   if(m.over) hideMissionTurnCard();
   applyMissionView();
-  map.innerHTML=decorTiles+cells+tokens;
+  const sol=missionIsoOn()?missionSolHtml(m):"";
+  map.classList.toggle("has-sol",sol.includes("ready"));
+  map.innerHTML=sol+decorTiles+cells+tokens;
   missionHover.key=null;
   $("mission-hover-card").classList.add("hidden");
   scheduleMissionFx();

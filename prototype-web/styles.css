@@ -607,6 +607,11 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
    sol. Le pion V2 de nos mercenaires et l'écu des ennemis : cadre, avatar plein pied découpé, vie dans la fente du pied. */
 .iso-defs{position:absolute;width:0;height:0;overflow:hidden}
 .mission-map.iso{transform-style:preserve-3d}
+/* Le sol peint (mission-sol.js, doc 22 § 3) : à plat sous les cases, rogné aux bords arrondis de la carte ; les cases
+   colorées de l'eau, du marais, des éboulis, du plancher et du gouffre s'effacent devant lui. */
+.mission-map .iso-sol{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.mission-map .iso-sol img{position:absolute;max-width:none}
+.mission-map.iso.has-sol .hex-decor[data-sol]{display:none}
 .mission-map.iso .mission-token{width:0;height:0;border-radius:0;background:none;box-shadow:none;transform-style:preserve-3d;z-index:auto}
 /* Vue ISO : l'opacité ou le filtre posés sur le pion entier aplatissent sa 3D (l'écu debout se couche sur le plateau, le
    socle d'un cavalier se dresse ; Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») ; ils vont sur

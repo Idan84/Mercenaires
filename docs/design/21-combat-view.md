@@ -112,6 +112,11 @@ La liste complète, les sens des arêtes, les dimensions et les gabarits : doc 2
 - **Textures vues de dessus**, carrées, **raccordables** sur leurs quatre bords, sans relief ni lumière marquée : herbe,
   boue, eau peu profonde, eau profonde, plancher, blé, éboulis… Le code les met en perspective.
 - 1024 × 1024 px suffisent pour une texture qui couvre plusieurs cases.
+- **Dans le jeu** (étape 1 des décors, doc 22, 2026-12-27) : en vue ISO, `mission-sol.js` peint une fois par carte les six
+  sols de Chatty et leurs bords (rive, gravier, poutres, parois de falaise), avec son calcul (`Raccords/raccords.js`),
+  à 96 px par case ; l'image se pose à plat sous les cases et la vue la met en perspective. Les cases colorées de
+  l'eau, du marais, des éboulis, du plancher et du gouffre s'effacent devant elle ; les décors debout gardent leur case
+  colorée jusqu'à l'étape 2. La vue tactique ne change pas. Textures : `node scripts/build-decors.js`.
 
 ### Les pictos
 

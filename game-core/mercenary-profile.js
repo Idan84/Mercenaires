@@ -8,10 +8,12 @@
 // Données : data/reference/mercenary-profile.json (catégories, sorts et créatures par sous-catégorie, sélection, seuils) ;
 // les seuils sont mesurés sur les recrues par scripts/build-mercenary-profile.js.
 (function(root,factory){
-  const api=factory();
+  // Le gabarit (body-size.js).
+  const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
+  const api=factory(bodySize);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProfile=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(BodySize){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   // Effets qui passent par une créature (creatures) plutôt que par le code du sort (sorts).
   const SUMMON_EFFECTS=new Set(["invocation","resurrection"]);
@@ -352,12 +354,12 @@
     // Le loup (Idan, 2026-11-07 : « à dos de loup » pour un petit qui le monte ; rien pour celui qui l'emmène à pied) : il
     // faut pouvoir la monter (plus petit qu'elle : le gabarit, les places du dortoir de son peuple).
     const mountRows=new Map(rows(reference?.mounts).map(row=>[row.code,row]));
-    const peopleSize=new Map(rows(reference?.peoples).map(p=>[p.nom,Number(p.places_dortoir)||1]));
+    const sizes=BodySize.createBodySize(reference);
     function mountTitle(character){
       const id=character?.equipment?.slots?.mount;
       const item=id==null?null:(character.items||[]).find(i=>String(i.id)===String(id)&&i.itemType==="mount");
       const row=item?mountRows.get(item.mountCode):null;
-      if(!row||(peopleSize.get(character.people)||1)>=(Number(row.gabarit)||1)) return "";
+      if(!row||!sizes.canRide(character,{gabarit:row.gabarit})) return "";
       return row.titre||"";
     }
     const withMount=(name,character)=>{ const extra=mountTitle(character); return extra?name+" "+extra:name; };

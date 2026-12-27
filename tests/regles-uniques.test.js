@@ -15,7 +15,8 @@ const RULES=[
   ["la courbe des jets 10–90 %","odds.js",/10\s*\+\s*80\s*\/\s*\(\s*1\s*\+\s*Math\.exp/],
   ["l'appui de l'intendant","old-steward.js",/steward_skill_weight/],
   ["le tour de négociation","tavern.js",/95\s*-\s*2(\.0)?\s*\*\s*concession/],
-  ["le départ après un refus","tavern.js",/quit_concession_coefficient/]
+  ["le départ après un refus","tavern.js",/quit_concession_coefficient/],
+  ["le gabarit (places du dortoir)","body-size.js",/p\.places_dortoir/]
 ];
 for(const [rule,home,pattern] of RULES){
   assert.ok(pattern.test(sources[home]),`${rule} : ${home} la porte`);

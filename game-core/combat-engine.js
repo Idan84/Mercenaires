@@ -5,10 +5,12 @@
   const grid=typeof module!=="undefined"&&module.exports?require("./combat-grid.js"):root.MercenairesCombatGrid;
   // La courbe des jets (game-core/odds.js).
   const odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
-  const api=factory(grid,odds);
+  // Le gabarit (body-size.js).
+  const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
+  const api=factory(grid,odds,bodySize);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds){
+})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize){
   // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
   // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
@@ -222,15 +224,11 @@
     // Il vole par lui-même (le sang féerique) ; monté, c'est sa monture qui compte.
     function skillFlies(unit){ return !mountOf(unit)&&terrainSkillsOf(unit).some(s=>s.vol===true); }
     const MOUNT_SHARED=["Courage","Volonté"];
-    // Gabarit (Idan, 2026-11-07 : « on fait la même chose que pour le dortoir ») : les places du dortoir du peuple
-    // (peoples.json : 0,5, 1 ou 2) ; une monture, le sien (mounts.json, gabarit). On ne monte qu'une bête plus grande que soi.
-    const peopleSize=new Map((rows.peoples||[]).map(p=>[p.nom,Number(p.places_dortoir)||1]));
-    function bodySize(unit){
-      const c=unit?.character;
-      if(c?.gabarit!=null) return Number(c.gabarit)||1;
-      return peopleSize.get(c?.people)||1;
-    }
-    function canRide(rider,mount){ return bodySize(rider)<bodySize(mount); }
+    // Gabarit (body-size.js) : les places du dortoir du peuple, ou celui de la monture. On ne monte qu'une bête plus grande
+    // que soi.
+    const sizes=BodySize.createBodySize(reference);
+    const bodySize=unit=>sizes.of(unit?.character);
+    function canRide(rider,mount){ return sizes.canRide(rider?.character,mount?.character); }
     function mountOf(unit){ const m=unit?.mount; return m&&m.alive!==false&&!m.offMap&&unit.alive!==false?m:null; }
     // Le couple : un cheval monté répond par son cavalier (Courage, sous-nombre).
     function pairOf(unit){ const r=unit?.rider; return r&&r.mount===unit&&r.alive!==false&&!r.offMap?r:unit; }

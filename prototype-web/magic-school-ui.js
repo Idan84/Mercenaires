@@ -204,8 +204,6 @@ const magicSchoolUi=(()=>{
     const count=manuals(c).length;
     return link("books","Bibliothèque",count?fmt(count)+(count===1?" manuel de sorts":" manuels de sorts"):"Aucun manuel","hud/pictos-bas/journal");
   });
-  // La phrase d'une salle sans école (la Salle du Bâton).
-  parcheminUi.brique("description_salle",({row})=>row.ecole?"":`<p>${esc(row.description||"")}</p>`);
   // Les raccourcis d'une salle d'école bâtie (Idan, 2026-12-26 : « On fait les raccourcis ») : « Apprendre un sort »,
   // la Bibliothèque réduite aux manuels de son école, grisé sans manuel ; « Assigner un professeur » (« Le bouton
   // apprentissage n'est pas clair ») et son parchemin à droite, grisé quand personne ne peut enseigner.

@@ -4,8 +4,10 @@
 // conditionnelles. On va mettre ça sur toutes les pages du jeu et on en rajoutera »).
 // - Une page (data/reference/parchemins.json) dit pour quels lieux elle sert, ses classes (son gabarit visuel) et ses
 //   briques, dans l'ordre. Le moteur écrit l'en-tête commun, puis chaque brique ; une liste dans la liste est un menu.
-// - L'en-tête : le titre (celui de la page, sinon le nom du lieu) ; le sous-titre de niveau et, dessous, ce que fait le
-//   niveau (effets_niveau, avec ses variables) ; pour une salle pas encore bâtie, « À construire » ou « En chantier ».
+// - L'en-tête : le titre (celui de la page, sinon le nom du lieu) et le sous-titre de niveau ; pour une salle pas encore
+//   bâtie, « À construire » ou « En chantier ». Rien sous le nom (Idan, 2026-12-27 : « Vire la ligne sous le nom. Elle ne
+//   doit jamais etre là ») : ni effet du niveau, ni description du lieu ; ce que le niveau suivant apporte est la phrase
+//   de la brique « Améliorer », toujours remplie.
 // - Chaque brique porte ses conditions : sans objet, elle ne rend rien (pas de maître à la Tour de guet, plus de salle à
 //   bâtir, une salle pas encore construite) ; un menu vide disparaît.
 // - Une brique peut ouvrir à côté du parchemin un panneau (les mercenaires présents, à droite) ou une fenêtre
@@ -27,30 +29,27 @@ const parcheminUi=(()=>{
   // Les salles d'un bâtiment, et celles qui restent à bâtir.
   const rooms=code=>(rules().campBuildingCodes?.()||[]).filter(key=>rules().campBuildingRow(key)?.requiert===code);
   const vacancies=(c,code)=>rooms(code).filter(key=>!rules().buildingLevel(c,key));
-  // Ce que fait le niveau, sous le sous-titre : les lignes du lieu (camp-buildings.json, effets_niveau) et leurs
-  // variables, tirées des règles (campBuildingEffects) ; une ligne dont la variable vaut 0 ne s'affiche pas.
+  // Ce que fait le niveau atteint, hors du parchemin (la ligne d'état des salles, le journal du matin) : les lignes du
+  // lieu (camp-buildings.json, effets_niveau) et leurs variables, tirées des règles (campBuildingEffects) ; une ligne
+  // dont la variable vaut 0 ne s'affiche pas.
   const VARIABLES={
     fatigue:e=>e.fatigueRelief?campDays(e.fatigueRelief):"",
     mana:e=>e.manaBonus?fmt(e.manaBonus):"",
     garde:e=>e.bodyguardPay?fmt(Math.round(e.bodyguardPay*100)):"",
-    deserteurs:e=>e.watchtowerSpot?fmt(Math.round(e.watchtowerSpot)):"",
-    // Les salles du lieu, bâties et en tout (« 3 / 10 salles » à l'École) : 0 salle bâtie s'affiche.
-    salles_baties:(e,{c,code})=>fmt(rooms(code).filter(key=>rules().buildingLevel(c,key)>0).length),
-    salles:(e,{code})=>fmt(rooms(code).length)
+    deserteurs:e=>e.watchtowerSpot?fmt(Math.round(e.watchtowerSpot)):""
   };
   function effects(ctx){
     const e=rules().campBuildingEffects?.(ctx.c)||{};
-    // Hors du parchemin (effectLines), pas les salles bâties : un état, pas ce que fait le niveau.
-    return (ctx.row.effets_niveau||[]).filter(line=>!(ctx.effetsSeuls&&/\{salles/.test(line))).map(line=>{
+    return (ctx.row.effets_niveau||[]).map(line=>{
       let empty=false;
       const text=line.replace(/\{(\w+)\}/g,(_,name)=>{ const v=VARIABLES[name]?.(e,ctx)||""; if(!v) empty=true; return v; });
       return empty?"":text;
     }).filter(Boolean);
   }
-  // Le sous-titre de l'en-tête, par défaut : le sous-titre de niveau et ses lignes ; pas encore bâti, son état.
+  // Le sous-titre de l'en-tête, par défaut : le nom du niveau et son numéro ; pas encore bâti, son état.
   brique("sous_titre_niveau",ctx=>{
     const {c,code,level}=ctx;
-    return level?levelSubtitle(campLevelTitle(code,level),level,effects(ctx))
+    return level?levelSubtitle(campLevelTitle(code,level),level)
       :`<div class="batiment-etat">${esc(rules().buildingWork(c,code)?"En chantier":"À construire")}</div>`;
   });
 
@@ -62,8 +61,6 @@ const parcheminUi=(()=>{
     const holder=typeof currentSchoolDirector==="function"?currentSchoolDirector(post):null;
     return renderDirectorCard({holder,title:postNoun(post,holder),offer:`data-post-picker="${esc(post)}"`});
   });
-  // La phrase du lieu (camp-buildings.json, description), s'il en a une.
-  brique("phrase",({row})=>row.description?`<p class="batiment-phrase">${esc(row.description)}</p>`:"");
   // « Construire une salle », tant qu'il en reste à bâtir (« Chantier en cours » et la salle pendant un chantier :
   // campPlansLabel) ; elle ouvre la fenêtre Construction des salles (campPlansWindow), par-dessus.
   brique("construire_salle",({c,code,plans,open="data-training-plans",close="data-training-plans-close"})=>{
@@ -127,6 +124,6 @@ const parcheminUi=(()=>{
   }
   // Les lignes d'effet d'un lieu (effets_niveau), hors du parchemin : la ligne d'état des salles et le journal du matin
   // les lisent (camp-buildings-ui.js, campBuildingEffectText ; audit, Idan, 2026-12-27).
-  const effectLines=(c,code)=>effects({c,code,row:rules().campBuildingRow(code)||{},level:rules().buildingLevel(c,code),effetsSeuls:true});
+  const effectLines=(c,code)=>effects({c,code,row:rules().campBuildingRow(code)||{},level:rules().buildingLevel(c,code)});
   return {pageOf,render,brique,rooms,vacancies,effectLines,briques:()=>Object.keys(BRIQUES)};
 })();

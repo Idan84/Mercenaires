@@ -17,6 +17,5 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.training
   font:500 20px/1.15 var(--police-texte);font-variant-numeric:lining-nums}
 .batiment-sheet header{align-self:start;font:600 19px/1.2 var(--police-texte);color:var(--encre-2)}
 .batiment-sheet .batiment-etat{font:600 19px/1.2 var(--police-texte);color:var(--encre-2);text-align:center}
-.batiment-sheet .batiment-phrase{margin:0;font:italic 19px/1.25 var(--police-texte);color:var(--encre-2);text-align:center}
 .batiment-sheet .build-slaves{font-size:16px;justify-self:center}
 .batiment-menu{display:grid;gap:var(--parchemin-ecart)}

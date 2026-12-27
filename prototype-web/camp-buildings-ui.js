@@ -351,9 +351,10 @@ function campLevelTitle(code,level){
 }
 // Le sous-titre de niveau, le même sur tous les parchemins (Idan, 2026-12-26 : « On fait une sorte de composant sous titre
 // niveau ») : le titre du niveau à gauche, « Niveau N » sur la même ligne, alignés par le bas ; dessous, ce que dit le niveau.
-function levelSubtitle(name,level,detail=[]){
-  const lines=(Array.isArray(detail)?detail:[detail]).filter(Boolean).map(line=>`<span class="stn-detail">${esc(line)}</span>`).join("");
-  return `<div class="sous-titre-niveau"><span class="stn-nom">${esc(name)}</span><span class="stn-niveau">Niveau ${fmt(level)}</span>${lines}</div>`;
+// Le sous-titre d'un parchemin : le nom du niveau et son numéro, rien dessous (Idan, 2026-12-27 : « Vire la ligne sous le
+// nom. Elle ne doit jamais etre là »).
+function levelSubtitle(name,level){
+  return `<div class="sous-titre-niveau"><span class="stn-nom">${esc(name)}</span><span class="stn-niveau">Niveau ${fmt(level)}</span></div>`;
 }
 function campBuildingLevelState(c,code,level){
   const rules=campaignRules(),effect=campBuildingEffectText(code,rules.campBuildingEffects(c),c);
@@ -681,10 +682,10 @@ function parcheminBrique(name,fn){
   if(!registry[name]) registry[name]=fn;
 }
 const dormitoryLack=(c,cost)=>cost?campLack(c,cost):{any:false};
-// Le sous-titre : la qualité du Dortoir et son niveau, une ligne vide dessous pour laisser respirer (Idan, 2026-12-26).
+// Le sous-titre : la qualité du Dortoir et son niveau, comme sur tous les parchemins.
 parcheminBrique("sous_titre_dortoir",({c})=>{
   const quality=campaignRules().dormitoryQuality(c);
-  return levelSubtitle(quality.nom,quality.niveau,"\u00a0");
+  return levelSubtitle(quality.nom,quality.niveau);
 });
 parcheminBrique("jauge_dortoir",({c})=>{
   const used=Number(campaignRules().dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0;

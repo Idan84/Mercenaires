@@ -13,9 +13,9 @@ sur toutes les pages du jeu et on en rajoutera. »
   **les fenêtres** (par-dessus).
 - **Chaque brique porte ses conditions** : sans objet, elle ne s'affiche pas ; un menu vide disparaît. Une page ne
   dit donc que l'ordre ; ce qui s'affiche dépend du lieu et de la partie.
-- **Les valeurs** viennent des données (`camp-buildings.json` : nom, phrase, lignes sous le sous-titre, ce qu'apporte
-  le niveau, titre et image de l'amélioration) et des règles (`game-core/`) : niveau, places, prix, chantiers. Aucune
-  brique n'écrit en dur le nom d'un lieu.
+- **Les valeurs** viennent des données (`camp-buildings.json` : nom, ce qu'apporte le niveau suivant, titre et image
+  de l'amélioration) et des règles (`game-core/`) : niveau, places, prix, chantiers. Aucune brique n'écrit en dur le
+  nom d'un lieu.
 - **La forme** : la page donne sa balise (`aside` pour les bâtiments, `article` à la Cantine, `div` au Dortoir), toutes
   ses classes (`dorm-sheet parchemin` et les siennes), et l'en-tête dans une balise `header` ou non (`entete`). Un
   groupe peut aussi donner sa balise (`{menu, balise, classe, nom}` : la `section` des boissons à la Cantine).
@@ -33,9 +33,18 @@ sur toutes les pages du jeu et on en rajoutera. »
 Le titre : celui de la page s'il en a un (`titre` : « Sauna » plutôt que « Le Sauna »), sinon le nom du lieu. Puis le
 sous-titre que la page choisit (`sous_titre` ; vide : aucun, le parchemin Construction du Dortoir),
 `sous_titre_niveau` par défaut : le sous-titre de niveau (le titre du
-niveau, « Niveau N ») et, dessous, les lignes du lieu (`camp-buildings.json`, `effets_niveau`) avec leurs variables,
-tirées des règles ; une ligne dont une variable n'a pas de valeur (une fatigue de 0) ne s'affiche pas. Pour un lieu
-pas encore bâti, « À construire » ou « En chantier » à la place du sous-titre.
+niveau, « Niveau N »). Pour un lieu pas encore bâti, « À construire » ou « En chantier » à la place du sous-titre.
+
+**Rien sous le nom** (Idan, 2026-12-27 : « Vire la ligne sous le nom. Elle ne doit jamais etre là » ; « Sous le titre,
+on retire toutes les descriptions ») : ni ce que fait le niveau, ni la description du lieu, ni ligne vide. Ce que le
+niveau suivant apporte est la phrase de la brique « Améliorer », toujours remplie ; la description du lieu reste à la
+Construction (sa carte, la bulle de son nom). Ne pas tout dire est un choix (Idan : « Je suis plutot du genre à ce stade
+à mettre des principes, surtout que des valeurs peuvent encore changer ») : les chiffres iront dans des bulles ou une
+encyclopédie.
+
+Les lignes d'effet du lieu (`camp-buildings.json`, `effets_niveau`) restent hors des parchemins : la ligne d'état des
+salles (Construction) et le journal du matin. Leurs variables, tirées des règles (une ligne dont une variable n'a pas
+de valeur, une fatigue de 0, ne s'affiche pas) :
 
 | Variable | Ce qu'elle vaut | Exemple |
 |---|---|---|
@@ -43,16 +52,13 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 | `{mana}` | Le mana récupéré en plus par jour, en % (Bains chauds) | « Mana récupéré par jour +10 % » |
 | `{garde}` | La paie en plus d'une garde du corps, en % (Cercle des Fines Lames) | « Garde du corps +10 % » |
 | `{deserteurs}` | Les déserteurs repérés, en %, pour une Discrétion moyenne (Tour de guet) | « Repère 16 % des déserteurs » |
-| `{salles_baties}` | Les salles du lieu déjà bâties (0 s'affiche) | « 3 / 10 salles » à l'École |
-| `{salles}` | Les salles du lieu en tout | « 3 / 10 salles » à l'École |
 
 ## Les briques
 
 | Brique | Ce qu'elle affiche | Quand elle ne s'affiche pas | D'où viennent ses valeurs |
 |---|---|---|---|
-| `sous_titre_niveau` | Le sous-titre de niveau et ses lignes ; pas encore bâti, son état | Jamais (sous-titre par défaut) | Le titre du niveau (`camp-building-level-titles.json`), le niveau, `effets_niveau` et ses variables |
+| `sous_titre_niveau` | Le sous-titre de niveau, rien dessous ; pas encore bâti, son état | Jamais (sous-titre par défaut) | Le titre du niveau (`camp-building-level-titles.json`), le niveau |
 | `maitre` | La carte du maître ; vacant, « Proposer le poste » (le registre des candidats) | Le lieu n'a pas de poste (Tour de guet, Caverne) | Le poste du lieu (camp-posts.js), son titulaire |
-| `phrase` | La phrase du lieu, en italique | Le lieu n'en a pas | `camp-buildings.json`, `description` |
 | `construire_salle` | « Construire une salle » (« Chantier en cours » et la salle pendant un chantier) ; ouvre la fenêtre Construction des salles | Plus aucune salle à bâtir | Les salles du lieu, leur chantier ; la fenêtre : vignettes, prix, esclaves |
 | `entrainement` | « À l'entraînement » et le nombre d'élèves ; ouvre le panneau des mercenaires présents | Le lieu n'est pas encore bâti ; il n'apprend rien et personne n'y est (hall de la Grange, du Palais) | Les élèves du jour, les places |
 | `ouvriers` | Ceux qui travaillent au lieu (« Au Palais ») et leur nombre ; ouvre le panneau des mercenaires présents | Le lieu n'est pas bâti, ou n'a pas de corvée | La corvée du lieu (lumber.js), ses places, ses ouvriers |
@@ -68,7 +74,6 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 | `directeur` | La carte du directeur de l'École ; vacant, « Nommer un directeur » (le registre) | Jamais | Le directeur, son école |
 | `construire_salle_ecole` | « Construire une salle » de l'École ; ouvre la Construction des salles en registre | Plus aucune salle à bâtir | Les salles de l'École, leur chantier |
 | `bibliotheque` | « Bibliothèque » et le nombre de manuels de sorts | Jamais (« Aucun manuel ») | Les manuels de l'Intendance |
-| `description_salle` | La phrase d'une salle sans école (la Salle du Bâton) | La salle a une école | `camp-buildings.json`, `description` |
 | `apprendre_sort` | « Apprendre un sort » et les manuels de l'école de la salle, grisé sans manuel | Salle pas bâtie, ou sans école | Les manuels de cette école |
 | `assigner_professeur` | « Assigner un professeur » et ses élèves sans professeur ; ouvre son panneau | Salle pas bâtie, ou sans école | Les apprentissages de la salle, ceux qui savent le sort |
 | `offre_salle_ecole` | La brique « Améliorer » d'une salle qui a son décor ; sinon le bouton du prochain niveau | Jamais | Comme `ameliorer` |
@@ -91,22 +96,22 @@ pas encore bâti, « À construire » ou « En chantier » à la place du sous-t
 | `chambre_vip` | « Construire une chambre VIP », grisé : à venir | Jamais | — |
 | `filet` | Le filet de la charte, effilé aux deux bouts | Jamais | — |
 | `esclaves` | « Faire venir des esclaves » (or +50 %, durée divisée par 2) | Jamais | La case des chantiers |
-| `ameliorer` | La brique « Améliorer » : image, titre, ligne, prix, esclaves (doc 11) | Jamais : sa ligne dit le chantier en cours ou le niveau maximal | `camp-buildings.json` (`dans_la_phrase`, `image_amelioration`, `amelioration`), les règles |
+| `ameliorer` | La brique « Améliorer » : image, titre, ligne (toujours une : la phrase du bâtiment, un principe sans chiffre), prix, esclaves (doc 11) | Jamais : sa ligne dit le chantier en cours ou le niveau maximal | `camp-buildings.json` (`dans_la_phrase`, `image_amelioration`, `amelioration`), les règles |
 
 ## Les pages
 
 | Page | Pour | Briques |
 |---|---|---|
 | `batiment_entrainement` | Ludus, Cercle des Fines Lames, Tour de guet, Caverne de la terreur, Académie de la survie, Labo d'alchimie, Palais des plaisirs | `maitre`, menu (`construire_salle`, `entrainement`, `ouvriers`), `ameliorer` |
-| `salle_entrainement` | Les salles de ces sept bâtiments | `phrase`, menu (`entrainement`), `ameliorer` |
+| `salle_entrainement` | Les salles de ces sept bâtiments | menu (`entrainement`), `ameliorer` |
 | `grange` | La Grange du dresseur | `maitre`, menu (`construire_salle`, `montures`, `entrainement`), `ameliorer` |
-| `salle_grange` | Les salles de la Grange (Écuries, Chenil, Serre, Souille, Volière…) | `phrase`, menu (`entrainement`, `montures_salle`), `ameliorer` |
+| `salle_grange` | Les salles de la Grange (Écuries, Chenil, Serre, Souille, Volière…) | menu (`entrainement`, `montures_salle`), `ameliorer` |
 | `cachot` | Le Cachot | menu (`prisonniers`, `discussion_approfondie`), `ameliorer` |
 | `dispensaire` | Dispensaire | `medecin`, `blesses`, `ameliorer` |
 | `bains` | Bains chauds | `fatigues`, `ameliorer` |
 | `sauna` | Le Sauna (titre « Sauna ») | `entrainement`, `ameliorer` |
 | `ecole` | École de magie, le hall | avant `repli` ; menu « Gestion de l'école » (`directeur`, `construire_salle_ecole`, `bibliotheque`, `entrainement`), `ameliorer` |
-| `salle_ecole` | Les salles de l'École (sous-titre `sous_titre_salle_ecole`) | `description_salle`, menu « La salle » (`entrainement`, `apprendre_sort`, `assigner_professeur`), `offre_salle_ecole` |
+| `salle_ecole` | Les salles de l'École (sous-titre `sous_titre_salle_ecole`) | menu « La salle » (`entrainement`, `apprendre_sort`, `assigner_professeur`), `offre_salle_ecole` |
 | `cantine` | La Cantine (article, titre « Cantine », sans header) | `plat_nom`, `plat_image`, `plat_phrase`, `changer_menu`, section « Amélioration de la Cantine » (`boissons`, `ameliorer`) |
 | `dortoir` | Le Dortoir (div, sans header ; sous-titre `sous_titre_dortoir`) | `jauge_dortoir`, `quartiers_dortoir`, `lieutenants_dortoir`, `filet`, groupe (`mes_mercenaires`, `construction_dortoir`) |
 | `construction_dortoir` | Le parchemin Construction du Dortoir (sans sous-titre) | `fermer_construction`, `chantier_dortoir`, `esclaves`, groupe (`agrandir_dortoir`, `ameliorer_dortoir`, `quartier_dortoir`, `chambre_vip`) |

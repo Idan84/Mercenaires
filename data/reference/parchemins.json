@@ -104,7 +104,6 @@
       "avant": [],
       "sous_titre": null,
       "briques": [
-        "phrase",
         [
           "entrainement"
         ],
@@ -150,7 +149,6 @@
       "avant": [],
       "sous_titre": null,
       "briques": [
-        "phrase",
         [
           "entrainement",
           "montures_salle"
@@ -283,7 +281,6 @@
       "avant": [],
       "sous_titre": "sous_titre_salle_ecole",
       "briques": [
-        "description_salle",
         {
           "menu": [
             "entrainement",

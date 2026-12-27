@@ -288,8 +288,10 @@ assert.match(build(),/^<div class="dorm-sheet parchemin dorm-build-sheet">\s*<p 
 assert.match(build(),/data-dorm-vip disabled>[\s\S]*?<b>Construire une chambre VIP<\/b><small>À venir<\/small>/);
 assert.match(sheet(),/data-dorm-build aria-pressed="true"/);
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");
-// Sous le titre, plus de fatigue : la place de la ligne reste (Idan, 2026-12-26).
-assert.match(dormitory(),/<p class="titre-carte" tabindex="-1">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><span class="stn-detail">\u00a0<\/span><\/div>/);
+// Rien sous le nom, comme sur tous les parchemins (Idan, 2026-12-27 : « Vire la ligne sous le nom. Elle ne doit jamais
+// etre là »).
+assert.match(dormitory(),/<p class="titre-carte" tabindex="-1">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><\/div>/);
+assert.doesNotMatch(dormitory(),/stn-detail/);
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
 assert.match(dormitory(),/Quartiers du lieutenant : aucun<\/p>/,"pas de quartier : « aucun » (Idan, 2026-12-27), pas de lien");

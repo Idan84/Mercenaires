@@ -409,7 +409,8 @@ for(const [room,name,spellName] of [
   assert.doesNotMatch(box.innerHTML,/captain-train/,"le capitaine dans le module, pas sous la salle");
   if(room==="magic_room_staff"){
     assert.doesNotMatch(box.innerHTML,/data-presence-open="teach:/);
-    assert.ok(box.innerHTML.includes(rules.campBuildingRow(room).description));
+    // Pas de description sous le nom (Idan, 2026-12-27) : elle reste à la Construction.
+    assert.ok(!box.innerHTML.includes(rules.campBuildingRow(room).description));
     console.log("Bâton : 55 couples école et salle, six places, capitaine et entraînement sans sorts OK");
     continue;
   }

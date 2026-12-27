@@ -104,12 +104,13 @@ run("renderBuildingPage()");
 assert.doesNotMatch(box.innerHTML,/data-training-plans/);
 for(const key of ["ludus_endurance","ludus_speed","ludus_dodge","ludus_constitution"]) delete levels[key];
 
-// Une salle construite, dans le même parchemin : son titre, son niveau, sa phrase, « À l'entraînement », l'amélioration.
+// Une salle construite, dans le même parchemin : son titre, son niveau, rien dessous (Idan, 2026-12-27 : « Sous le titre,
+// on retire toutes les descriptions »), « À l'entraînement », l'amélioration.
 room("ludus_force");
 html=box.innerHTML;
 assert.match(html,/<p class="titre-carte" tabindex="-1">La Meule<\/p>/);
 assert.match(html,/<span class="stn-niveau">Niveau 2<\/span>/);
-assert.match(html,/<p class="batiment-phrase">« On pousse la meule à la place de l'âne\. L'âne, lui, se repose\. »<\/p>/);
+assert.doesNotMatch(html,/batiment-phrase|On pousse la meule/);
 assert.match(html,/data-presence-open="ludus_force"/);
 assert.match(html,/<b>Améliorer la salle<\/b><small>Progrès plus rapides<\/small>/,
   "ce qu'apporte le niveau 3, à la place de « Niveau 3 » (comme au Dortoir) ; pas de place de plus");
@@ -152,12 +153,13 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon"])
   assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
 for(const code of ["lumber_camp","miners_guild"]) assert.equal(run(`trainingBuildingUi.handles("${code}")`),false,code);
-// Le Cercle : la carte du Maître des lames, la paie des gardes du corps sous le niveau, comme aux Bains.
+// Le Cercle : la carte du Maître des lames ; rien sous le niveau (la paie des gardes du corps est dans la phrase
+// « Améliorer » et le journal).
 levels.blade_circle=2;effects={bodyguardPay:.1};
 run('openBuildingPage("blade_circle")');
 html=box.innerHTML;
 assert.equal(classes["training-building"],true);
-assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><span class="stn-detail">Garde du corps \+10 %<\/span><\/div>/);
+assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><\/div>/);
 assert.match(html,/<span class="cd-titre">Maître des lames<\/span>/);
 assert.match(html,/data-presence-open="blade_circle"/);
 assert.match(html,/<b>Améliorer le Cercle<\/b><small>Garde du corps mieux payée<\/small>/);
@@ -165,11 +167,11 @@ click("[data-training-plans]");
 assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
   ["La Salle des Miroirs","Le Boudoir","Le Bal masqué","Le Salon de thé"]);
 click("[data-training-plans-close]");
-// La Tour de guet : pas de maître ; les déserteurs repérés sous le niveau ; une seule salle, Le Créneau.
+// La Tour de guet : pas de maître ; rien sous le niveau ; une seule salle, Le Créneau.
 levels.watchtower=1;effects={watchtowerSpot:40};
 run('openBuildingPage("watchtower")');
 html=box.innerHTML;
-assert.match(html,/<span class="stn-detail">Repère 40 % des déserteurs \(Discrétion moyenne\)<\/span>/);
+assert.doesNotMatch(html,/stn-detail|Repère 40 %/);
 assert.doesNotMatch(html,/cd-titre|data-post-picker/,"pas d'instructeur");
 assert.match(html,/<b>Améliorer la Tour de guet<\/b><small>\+1 place · Repère mieux les déserteurs<\/small>/);
 click("[data-training-plans]");

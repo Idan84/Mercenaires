@@ -4,7 +4,7 @@ Tenu par JC (Claude Code), mis à jour à chaque étape (Idan, 2026-12-27 : « F
 tout ce qui doit etre fait pour ne pas oublier »). Ce n'est pas une source de règles : les décisions de jeu vivent dans
 `docs/design/`. Une case cochée part de la liste à l'étape suivante.
 
-Dernière mise à jour : 2026-12-27 (soir : bible, rouge, parchemin, PR de Chatty).
+Dernière mise à jour : 2026-12-27 (soir : gabarit des parchemins, réponses d'Idan).
 
 ## Factorisation (audit du 2026-12-27)
 
@@ -24,6 +24,11 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
 - [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et
   `--parchemin-ombre` ; rien n'a bougé à l'écran.
+- [x] Gabarit des parchemins (Idan, 2026-12-27) : rien sous le nom (« Vire la ligne sous le nom. Elle ne doit jamais
+  etre là » : ni effet du niveau, ni description du lieu, ni ligne vide) ; sous « Améliorer », toujours une phrase, un
+  principe sans chiffre (27 écrites ; `parchemins.test.js` y veille).
+- [ ] Air sous l'en-tête des parchemins : 24 px sous la carte du maître, 14 sous un menu, 16 au hall de l'École, environ
+  32 au Dortoir (l'écart de grille de chaque feuille). Un seul jeton, à proposer à Idan avec une planche.
 - [x] Parchemins : une seule règle pour tous (Idan, 2026-12-27 : « l'harmonisation, c'est pas qu'un probleme visuel,
   c'est aussi un probleme de maintenance. On change un truc, ça doit changer partout ») : `commun.css`, bord 80 px et
   ombre du camp en jetons ; création (100 → 80) et École (68 → 80, ombre du camp) suivent ; recrues, discussions,
@@ -74,13 +79,15 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 
 ### À trancher par Idan
 
-- [ ] Répliques du lieutenant : « {mon lieutenant|ma lieutenante} » garde l'accord, ou passe au masculin, comme
-  le grade ?
-- [ ] Dispensaire (« blessures −X % ») et logements des animaux (« N places ») : une ligne d'effet dans
-  `camp-buildings.json` (elle s'afficherait en tête de leur parchemin) ?
-- [ ] Cachot : la pastille « Fatigué · sans lit » et la fatigue qui s'arrête le matin où un lit se libère.
 - [ ] Cartouche du nom : Idan voulait y régler le voile sombre (dans la Design Lab) ; « On n'y touche pas pour
   l'instant ». Ses réglages du 28/11 pour les Elfes noirs (voile 15 %, grain 260) ne sont plus lus (D4).
+
+## À peaufiner avant la sortie
+
+Pas prioritaire (Idan, 2026-12-27 : « questions à peaufiner avant de commercialiser le jeu »).
+
+- [ ] Répliques du lieutenant : « Je veux faire de toi {mon lieutenant|ma lieutenante} » passe au masculin, comme le
+  grade (Idan : « Masculin ») ; `lieutenant-dialogue.json`.
 
 ## PR de Chatty en attente
 

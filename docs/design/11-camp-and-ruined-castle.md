@@ -404,9 +404,9 @@ attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son tit
 l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre, puis
 ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente, hachurée
 (les vignettes des salles, l'image de l'amélioration d'une salle ; les bâtiments ont la leur, Idan84/Mercenaires#1103).
-Ce que fait le niveau s'écrit sous le sous-titre, comme aux Bains : les déserteurs repérés par la Tour de guet, la paie
-des gardes du corps au Cercle. Sous « Améliorer », ce que le niveau suivant apporte (la brique « Améliorer »,
-ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux
+Rien sous le nom du parchemin (Idan, 2026-12-27 : « Vire la ligne sous le nom ») : ce que fait le niveau (les
+déserteurs repérés par la Tour de guet, la paie des gardes du corps au Cercle) reste au journal et à la ligne d'état de
+la Construction. Sous « Améliorer », ce que le niveau suivant apporte (la brique « Améliorer », ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux
 autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Puis (Idan, 2026-12-26 :
 « Ici rien de particulier, comme le Ludus ») l'Académie de la survie, le Labo d'alchimie, la Grange du dresseur et le
 Palais des plaisirs, avec ceux qui y travaillent (« Au Palais », une variante des mercenaires présents) ; et le Cachot :
@@ -426,7 +426,10 @@ faire), la salle du même bâtiment en chantier, sinon ce que le niveau suivant 
 fatigue ») : les places qu'il ajoute, calculées (« +1 place »), puis `amelioration` : « Progrès plus rapides » pour une
 salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains, « Garde
 du corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
-expérience » à la Cantine. Les bâtiments qui gardent leur ancienne page n'ont pas encore leur phrase. **Puis** le prix
+expérience » à la Cantine. **Toujours une phrase** (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours
+y en avoir une et on doit la remplir » ; « Court, compréhensible sans donner de chiffres précis sur les progres ») : un
+principe, jamais un chiffre (« Plus de bois, progrès plus rapides » à la Cabane, « Une cellule de plus » au Cachot,
+« Ses salles peuvent monter d’un niveau » à la Grange). Rien sous le nom du parchemin (doc 23). **Puis** le prix
 (or, bois, pierre, jours) et les esclaves ; grisée s'il manque de quoi payer, si le bâtiment parent est trop bas ou si
 une autre salle est en chantier.
 

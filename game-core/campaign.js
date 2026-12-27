@@ -1593,8 +1593,10 @@
     function expeditionsOf(state){ return state.expeditions||(state.expeditions=[]); }
     function expeditionOf(state,mercenaryId){ return expeditionsOf(state).find(e=>e.memberIds.includes(mercenaryId))||null; }
     function awayOf(state,mercenaryId){ const e=expeditionOf(state,mercenaryId); return e&&e.status!=="scheduled"?e:null; }
+    // La phrase commune (recruit-dialogue.js, missionReason), accordée.
     function busyReason(state,mercenaryId){
-      return expeditionOf(state,mercenaryId)?.status==="scheduled"?"Il part déjà en mission demain.":"Il est en mission.";
+      const m=(state.company?.roster||[]).find(x=>x.id===mercenaryId);
+      return Words.missionReason(m,expeditionOf(state,mercenaryId)||{status:"away"});
     }
     // Le matin du départ : contrat en route (« outbound »), garde du corps absent (« away »). L'acompte de la garde du
     // corps arrive ce matin-là (Idan, 2026-11-02 : « On reçoit l'argent le lendemain matin ! »).

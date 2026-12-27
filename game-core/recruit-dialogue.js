@@ -44,6 +44,12 @@
   const availableTomorrow="Disponible demain";
   // Le nom du salaire, le même partout (Idan, 2026-12-27 : « Salaire quotidien ») : fiches, Taverne, galerie, facettes.
   const dailySalary="Salaire quotidien";
+  // Absent du camp, la même phrase partout (audit, Idan, 2026-12-27 : quatorze copies, « Il » jamais accordé) : parti en
+  // mission, ou sa mission programmée part demain matin. "" sans mission.
+  function missionReason(m,expedition){
+    if(!expedition) return "";
+    return fill(expedition.status==="scheduled"?"{Il|Elle} part en mission demain.":"{Il|Elle} est en mission.",{},isFemale(m));
+  }
   function fill(template,vars={},female=false){
     return String(template||"").replace(/\{([^{}]*)\}/g,(all,key)=>{
       if(key.includes("|")){
@@ -225,5 +231,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,firstName,isFemale,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary};
+  return {createRecruitDialogue,fill,firstName,isFemale,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary,missionReason};
 });

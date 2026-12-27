@@ -21,10 +21,11 @@
 (function(root,factory){
   const history=typeof module!=="undefined"&&module.exports?require("./history.js"):root.MercenairesHistory;
   const posts=typeof module!=="undefined"&&module.exports?require("./camp-posts.js"):root.MercenairesCampPosts;
-  const api=factory(history,posts);
+  const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(history,posts,words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLieutenants=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,Words){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
@@ -165,7 +166,7 @@
 
     // ---- Demandes au lieutenant (étape 3) ----
     const geared=(m,name)=>statOf?Number(statOf(m,name))||0:stat(m,name);
-    const away=(state,m)=>(state.expeditions||[]).some(e=>e.memberIds.includes(m.id)&&e.status!=="scheduled");
+    const away=(state,m)=>(state.expeditions||[]).find(e=>e.memberIds.includes(m.id)&&e.status!=="scheduled")||null;
     // Jours avant de pouvoir refaire cette demande pour ce mercenaire (0 : tout de suite).
     function requestWait(state,target,type){
       const last=target?.lieutenantRequests?.[type];
@@ -174,14 +175,14 @@
     // Sans cible : le lieutenant peut-il recevoir une demande aujourd'hui ? Avec cible : cette demande-là.
     function canRequest(state,lieutenant,type=null,target=null){
       if(!isLieutenant(state,lieutenant)) return no("Il n’est pas lieutenant.");
-      if(away(state,lieutenant)) return no("Il est en mission.");
+      if(away(state,lieutenant)) return no(Words.missionReason(lieutenant,away(state,lieutenant)));
       if(lieutenant.lieutenantRequest) return {...no("Il s’occupe déjà de quelqu’un : réponse demain matin."),busy:true};
       if(type==null) return {ok:true};
       if(!REQUEST_TYPES.includes(type)) return no("Demande inconnue.");
       if(!target) return {ok:true};
       if(target===lieutenant) return no("Pas lui-même.");
       if(target.id===state.company.captainId) return no("Pas le capitaine.");
-      if(away(state,target)) return no("Il est en mission.");
+      if(away(state,target)) return no(Words.missionReason(target,away(state,target)));
       const wait=requestWait(state,target,type);
       if(wait>0) return {...no(`Pas avant ${wait} jour${wait>1?"s":""}.`),wait};
       return {ok:true};

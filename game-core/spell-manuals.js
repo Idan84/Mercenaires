@@ -11,10 +11,11 @@
 //   canLearn dit seulement si le manuel peut lui servir (un manuel, au camp, un sort qu'il ne connaît pas). Pas de
 //   prérequis d'école pour le mercenaire (doc 12) : seulement la salle construite.
 (function(root,factory){
-  const api=factory();
+  const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesSpellManuals=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Words){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const PREFIX="Manuel : ";
 
@@ -27,7 +28,7 @@
     const isManual=item=>item?.itemType==="manual";
     const spellOf=item=>isManual(item)?spellByKey(item.spellCode)||spellByKey(item.name):null;
     const knows=(mercenary,code)=>(mercenary?.spells||[]).some(s=>s.code===code);
-    const away=(state,mercenary)=>(state.expeditions||[]).some(e=>e.memberIds.includes(mercenary.id)&&e.status!=="scheduled");
+    const away=(state,mercenary)=>(state.expeditions||[]).find(e=>e.memberIds.includes(mercenary.id)&&e.status!=="scheduled")||null;
     const no=reason=>({ok:false,reason});
 
     // Peut-il apprendre ce manuel ? {ok} ou {ok:false, reason}.
@@ -35,7 +36,7 @@
       const spell=spellOf(item);
       if(!spell) return no("Ce n’est pas un manuel de sort.");
       if(!mercenary) return no("Mercenaire introuvable.");
-      if(away(state,mercenary)) return no("Il est en mission.");
+      if(away(state,mercenary)) return no(Words.missionReason(mercenary,away(state,mercenary)));
       if(knows(mercenary,spell.code)) return no("Il connaît déjà ce sort.");
       return {ok:true,spell};
     }

@@ -31,10 +31,11 @@
   // Relance après un refus (Idan, 2026-11-04) : Intimider ou Convaincre ; si elle échoue, la perte du refus × 2 ou × 0,5.
   const persuasion=node?require("./persuasion.js"):root.MercenairesPersuasion;
   const oldSteward=node?require("./old-steward.js"):root.MercenairesOldSteward;
-  const api=factory(history,ports,persuasion,oldSteward);
+  const words=node?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(history,ports,persuasion,oldSteward,words);
   if(node) module.exports=api;
   root.MercenairesArmorStudy=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words){
   const TRANSMISSION="Transmission du savoir";
   const POISONER="Empoisonnement des armes";
   function referenceConstant(reference,code,fallback){
@@ -142,7 +143,7 @@
       const type=nextClass(m);
       if(!type) return no(TEXT.known);
       const expedition=camp.expeditionOf(state,m.id);
-      if(expedition) return no(expedition.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
+      if(expedition) return no(Words.missionReason(m,expedition));
       const busy=busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id);
       if(busy) return no(busy);
       if(learnersIn(state,HALL)>=camp.buildingPlaces(state,HALL)) return no(TEXT.full);

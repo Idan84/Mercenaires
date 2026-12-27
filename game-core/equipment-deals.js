@@ -30,10 +30,11 @@
   const armorPorts=typeof module!=="undefined"&&module.exports?require("./armor-ports.js"):root.MercenairesArmorPorts;
   const persuasion=typeof module!=="undefined"&&module.exports?require("./persuasion.js"):root.MercenairesPersuasion;
   const oldSteward=typeof module!=="undefined"&&module.exports?require("./old-steward.js"):root.MercenairesOldSteward;
-  const api=factory(history,armorPorts,persuasion,oldSteward);
+  const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(history,armorPorts,persuasion,oldSteward,words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesEquipmentDeals=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const WEAPON_SLOT=/^weapon_set_(\d+)_(main|off)$/;
@@ -86,6 +87,8 @@
     }
 
     function no(reason){ return {ok:false,reason}; }
+    // Parti en expédition : sa mission, ou null (programmée, il est encore au camp).
+    const awayOf=(state,m)=>(state.expeditions||[]).find(e=>e.memberIds.includes(m.id)&&e.status!=="scheduled")||null;
     // L'objet peut-il aller dans cet emplacement ? Armure, bottes, ou arme selon la main et la prise de l'autre main.
     function slotAccepts(mercenary,slot,item){
       if(!item) return no("Aucun objet.");
@@ -188,7 +191,7 @@
       if(!mercenary) return no("Mercenaire introuvable.");
       // Parti en expédition (doc 17) : pas d'échange avant son retour. Mission programmée (Idan, 2026-10-30) : il est
       // encore au camp jusqu'au lendemain matin, on peut l'équiper.
-      if((state.expeditions||[]).some(e=>e.memberIds.includes(mercenary.id)&&e.status!=="scheduled")) return no("Il est en mission.");
+      if(awayOf(state,mercenary)) return no(Words.missionReason(mercenary,awayOf(state,mercenary)));
       return {ok:true};
     }
 
@@ -212,7 +215,7 @@
     // Réaménagement libre (Idan, 2026-10-30) : ses propres objets, d'un emplacement à l'autre ou vers l'inventaire.
     function canRearrange(state,mercenary){
       if(!mercenary) return no("Mercenaire introuvable.");
-      if((state.expeditions||[]).some(e=>e.memberIds.includes(mercenary.id)&&e.status!=="scheduled")) return no("Il est en mission.");
+      if(awayOf(state,mercenary)) return no(Words.missionReason(mercenary,awayOf(state,mercenary)));
       return {ok:true};
     }
     // Met l'objet itemId (à lui) dans slot, ou dans l'inventaire. L'objet qui occupait slot prend la place libérée s'il y

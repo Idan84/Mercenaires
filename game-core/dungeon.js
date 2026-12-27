@@ -17,10 +17,11 @@
 // L'état : m.dungeon = { since } sur le mercenaire. Module pur.
 (function(root,factory){
   const history=typeof module!=="undefined"&&module.exports?require("./history.js"):root.MercenairesHistory;
-  const api=factory(history);
+  const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(history,words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesDungeon=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Words){
   const HALL="dungeon";
   function referenceConstant(reference,code,fallback){
     const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
@@ -53,7 +54,7 @@
       if(m.id===state.company.captainId) return no("Le capitaine n’ira pas au cachot.");
       if(isJailed(m)) return no("Il est déjà au cachot.");
       const expedition=camp.expeditionOf(state,m.id);
-      if(expedition) return no(expedition.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
+      if(expedition) return no(Words.missionReason(m,expedition));
       if(prisoners(state).length>=cells(state)) return no("Le Cachot est plein.");
       return {ok:true};
     }

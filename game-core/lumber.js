@@ -31,10 +31,11 @@
   const Persuasion=typeof module!=="undefined"&&module.exports?require("./persuasion.js"):root.MercenairesPersuasion;
   const OldSteward=typeof module!=="undefined"&&module.exports?require("./old-steward.js"):root.MercenairesOldSteward;
   const Stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
-  const api=factory(Persuasion,OldSteward,Stars);
+  const Words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(Persuasion,OldSteward,Stars,Words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLumber=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Persuasion,OldSteward,Stars){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Persuasion,OldSteward,Stars,Words){
   const HALL="lumber_camp";
   const COURSES={
     lumber:{hall:"lumber_camp",key:"lumberjacks",offerKey:"lumberOffer",prefix:"camp.lumber",resource:"wood",text:{
@@ -150,7 +151,7 @@
       // Un fatigué peut y aller (Idan, 2026-12-04 : « Le travail, c'est la santé »), pas un blessé.
       if(m.recovery?.kind==="wounded") return no("Il doit d’abord se remettre.");
       const expedition=camp.expeditionOf(state,m.id);
-      if(expedition) return no(expedition.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
+      if(expedition) return no(Words.missionReason(m,expedition));
       const busy=camp.busyElsewhere?.(state,m.id);
       if(busy) return no(busy);
       if(entriesOf(state).length>=slots(state)) return no(T.full);

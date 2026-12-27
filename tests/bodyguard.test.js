@@ -120,7 +120,7 @@ assert.ok(campaign.expeditionOf(state,b.id));
 // Mission programmée (Idan, 2026-10-30) : départ le lendemain matin ; d'ici là, au camp, on lui parle et on l'équipe.
 assert.equal(left.expedition.status,"scheduled");
 assert.equal(campaign.awayOf(state,a.id),null,"encore au camp");
-assert.deepEqual(campaign.canGuard(state,a),{ok:false,reason:"Il part déjà en mission demain."});
+assert.deepEqual(campaign.canGuard(state,a),{ok:false,reason:"Il part en mission demain."}); // la phrase commune (audit, Idan, 2026-12-27)
 const deals=createEquipmentDeals({reference:{weapons:{rows:[]},equipmentSlots:{rows:[]}}});
 assert.equal(deals.canDeal(state,a).ok,true,"on peut encore l'équiper");
 a.contract.missionBonus=40;b.contract.missionBonus=30;

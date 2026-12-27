@@ -23,10 +23,12 @@
   const posts=typeof module!=="undefined"&&module.exports?require("./camp-posts.js"):root.MercenairesCampPosts;
   const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
   const odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
-  const api=factory(history,posts,words,odds);
+  // Le tour de négociation (tavern.js, negotiationRound).
+  const tavern=typeof module!=="undefined"&&module.exports?require("./tavern.js"):root.MercenairesTavern;
+  const api=factory(history,posts,words,odds,tavern);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLieutenants=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,Words,Odds){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,Words,Odds,Tavern){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
@@ -43,8 +45,6 @@
       salaryIntelligence:constant("lieutenant.salary.intelligence_ratio",1),
       promoted:constant("lieutenant.affinity.promoted",10),
       refused:constant("lieutenant.affinity.refused",-10),
-      quitConcession:constant("tavern.negotiation.quit_concession_coefficient",1.5),
-      quitMax:constant("tavern.negotiation.quit_max",95),
       cooldown:constant("lieutenant.request.cooldown_days",30),
       gainRatio:constant("lieutenant.request.gain_ratio",0.2),
       gainMin:constant("lieutenant.request.gain_min",1),
@@ -142,27 +142,23 @@
       const concession=100*(1-salary/n.salary);
       const affinity=Number(affinityOf(state,m))||0;
       const resistance=tavern?.negotiationResistance?tavern.negotiationResistance(m,affinity):50;
-      const pAccept=clamp(95-2*concession-0.4*(resistance-50),5,95);
-      const acceptRoll=Math.floor(random()*100)+1;
-      if(acceptRoll<=pAccept){
+      // Le tour de la Taverne (tavern.js, negotiationRound), avec le tirage des lieutenants.
+      const {accepted,quit,...rolls}=Tavern.negotiationRound(m,concession,resistance,{reference,random});
+      if(accepted){
         promote(state,m,salary);
-        return {outcome:"accepted",salary,pAccept,acceptRoll,concession,affinityDelta:C.promoted,mercenary:m};
+        return {outcome:"accepted",salary,...rolls,concession,affinityDelta:C.promoted,mercenary:m};
       }
       n.refused=salary;
-      const pQuit=clamp(5+C.quitConcession*concession+0.10*(Number(m.salaryPretension)||0)+0.10*stat(m,"Volonté"),5,C.quitMax);
-      const quitRoll=Math.floor(random()*100)+1;
-      if(quitRoll<=pQuit){
+      if(quit){
         m.lieutenantRefused=true;
         m.affinityAcquired=(Number(m.affinityAcquired)||0)+C.refused;
         delete m.lieutenantTalk;
         History.record(m,state.day,"lieutenant",{accepted:false});
-        return {outcome:"refused",pAccept,acceptRoll,pQuit,quitRoll,concession,affinityDelta:C.refused,mercenary:m};
+        return {outcome:"refused",...rolls,concession,affinityDelta:C.refused,mercenary:m};
       }
       // Contre-proposition, comme à la Taverne : jamais sous l'offre du joueur.
-      const tenacity=clamp(resistance/100,0,1);
-      const factor=clamp(0.35+0.45*tenacity+(random()*0.2-0.1),0.25,0.90);
-      n.salary=Math.max(salary,Math.ceil(salary+factor*(n.salary-salary)));
-      return {outcome:"counter",counter:n.salary,pAccept,acceptRoll,pQuit,quitRoll,concession,factor,mercenary:m};
+      n.salary=Math.max(salary,Math.ceil(salary+rolls.factor*(n.salary-salary)));
+      return {outcome:"counter",counter:n.salary,...rolls,concession,mercenary:m};
     }
 
     // ---- Demandes au lieutenant (étape 3) ----

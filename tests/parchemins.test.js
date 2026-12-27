@@ -60,8 +60,11 @@ assert.equal(P.pageOf("ludus").cle,"batiment_entrainement");
 assert.equal(P.pageOf("ludus_force").cle,"salle_entrainement");
 // Puis l'Académie, le Labo, la Grange, le Palais (Idan, 2026-12-26 : « comme le Ludus ») et le Cachot ; pas encore la
 // Cabane, la Guilde ni la Cave.
-for(const code of ["survival_academy","alchemy_lab","trainer_barn","pleasure_palace"]) assert.equal(P.pageOf(code).cle,"batiment_entrainement",code);
-for(const code of ["survival_fire","alchemy_traps","trainer_stables","pleasure_backroom"]) assert.equal(P.pageOf(code).cle,"salle_entrainement",code);
+for(const code of ["survival_academy","alchemy_lab","pleasure_palace"]) assert.equal(P.pageOf(code).cle,"batiment_entrainement",code);
+for(const code of ["survival_fire","alchemy_traps","pleasure_backroom"]) assert.equal(P.pageOf(code).cle,"salle_entrainement",code);
+// La Grange a ses pages (Idan, 2026-12-26 : la bibliothèque des montures ; barn-ui.js) : le hall, puis ses salles.
+assert.equal(P.pageOf("trainer_barn").cle,"grange");
+for(const code of ["trainer_stables","trainer_kennel","trainer_aviary","trainer_pit"]) assert.equal(P.pageOf(code).cle,"salle_grange",code);
 assert.equal(P.pageOf("dungeon").cle,"cachot");
 for(const code of ["lumber_camp","miners_guild","cellar"]) assert.equal(P.pageOf(code),null,code);
 

@@ -137,8 +137,8 @@ Une arme jamais pratiquée montre **1** (arme 1 + catégorie 0 : doc 02, « Comp
 
 « L'objectif ici va être de pouvoir déterminer en un clin d'œil, comment on l'équipe, quels sont ses points forts et ses
 points faibles, le positionner par rapport aux autres, voir là où il doit progresser. » Beaucoup de tiroirs. Les
-compétences animales vont dans l'onglet Monture. Première ligne : son **style de combat**, puis son **arme préférée**,
-qui découle du style.
+compétences animales vont dans l'onglet Compagnon. Première ligne : son **style de combat**, puis son **arme
+préférée**, qui découle du style.
 
 - **Sa nature, pas son équipement** (« ici on ne se base pas sur les mêmes calculs que les tags qui prend en compte
   l'équipement. Ici, c'est sa nature ») : chaque matin, le domaine est recalculé **comme à la naissance** (doc 02,
@@ -335,7 +335,7 @@ k-aptitudes, k-conseils), la palette des écoles dans le CSS commun.
 - **Les actions** (apprendre un port d'armure, l'empoisonnement, la salle du capitaine) : « Non, tout part dans
   Discuter ». Le capitaine n'a pas de bouton Discuter : sa salle se choisit depuis les cartes des bâtiments (« Oui, on
   garde ça »).
-- **Le compagnon animal** (ses 9 familles : équidés, canidés, rapaces, félins, dragons…) : dans l'onglet Monture.
+- **Le compagnon animal** (ses 9 familles : équidés, canidés, rapaces, félins, dragons…) : onglet Compagnon.
 - **Les conseils de l'intendant** (« très bien, un peu comme Magie » ; pas d'intendant, pas de conseils) :
   - **Armure** : « Il serait meilleur en armure lourde s'il l'apprenait. » La mesure de son style (plus haut), sur
     toutes les armures : la meilleure, si c'est une armure qu'il ne sait pas porter, d'un autre type ; l'Académie de la

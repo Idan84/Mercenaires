@@ -2479,10 +2479,13 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .carte-directeur--petite .cd-titre{font-size:12px}
 .carte-directeur--petite .cd-nom{font-size:20px;line-height:1.05}
 .carte-directeur .cd-parler img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,20,.4))}
-.carte-directeur .cd-parler:not(:disabled):hover{transform:scale(1.08)}
+.carte-directeur .cd-parler:not(:disabled,[aria-disabled="true"]):hover{transform:scale(1.08)}
 /* Discussion pas encore ouverte (les marchands, Idan, 2026-12-26 : « la bulle de conversation grisée ») ; initiales en
    attendant le portrait (doc 18). */
-.carte-directeur .cd-parler:disabled img{filter:grayscale(1) drop-shadow(0 2px 2px rgba(60,40,20,.4))}
+/* Quand le bouton Discuter de sa fiche est grisé (full-sheet-ui.js, ficheParlable), la même icône grisée, son texte en
+   bulle (aria-disabled : la bulle s'affiche au survol). */
+.carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]) img{filter:grayscale(1) drop-shadow(0 2px 2px rgba(60,40,20,.4))}
+.carte-directeur .cd-parler[aria-disabled="true"]{cursor:not-allowed;opacity:.75}
 .carte-directeur .cd-avatar>.cd-initiales{display:grid;place-items:center;width:120px;height:120px;box-sizing:border-box;border:4px ridge #be944e;
   border-radius:10px;box-shadow:2px 4px 8px #46210c77;background:radial-gradient(circle at 50% 35%,#4a3424,#15100c);color:#f0c77f;
   font:700 42px/1 var(--police-titre,"Cinzel",Georgia,serif);letter-spacing:.04em}

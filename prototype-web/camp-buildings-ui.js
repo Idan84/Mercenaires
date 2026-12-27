@@ -196,6 +196,8 @@ function postNoun(key,fallback){ return game.referenceData?.characterSheetCopy?.
 // le menu Discuter de sa fiche) ; avatar : un portrait à part (l'ancien intendant) ; detail : sa bulle. small : la petite
 // carte des lieutenants (portrait et nom en petit, sans icône de discussion) ; label : ce qu'on lit à la place du nom.
 // open : ce qu'ouvrent l'avatar et le nom (sa fiche par défaut) ; "" pour rien (un marchand n'a pas de fiche).
+// L'icône de discussion suit le bouton Discuter de sa fiche (full-sheet-ui.js, ficheParlable) : grisée quand il l'est,
+// avec son texte en bulle.
 function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",disabled=false,detail="",small=false,label="",open=null}={}){
   const kind=`carte-directeur${small?" carte-directeur--petite":""}`,bulle=detail?` data-bulle="${esc(detail)}"`:"";
   if(!holder){
@@ -207,12 +209,15 @@ function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",dis
   }
   const face=avatar||renderAvatar(holder,{variant:"compact",kind:"portrait"}),text=`<span class="cd-titre">${esc(title)}</span><span class="cd-nom">${esc(holder.name)}</span>`;
   const opens=open??`data-character-id="${esc(holder.id)}"`;
+  const parlable=talk||typeof ficheParlable!=="function"?{ok:true}:ficheParlable(holder);
+  const parle=talk||(parlable.ok?`data-character-talk="${esc(holder.id)}"`
+    :`aria-disabled="true"${parlable.raison?` data-bulle="${esc(parlable.raison)}"`:""}`);
   const parts=opens===""?`<span class="cd-avatar">${face}</span><span class="cd-texte">${text}</span>`
     :`<button type="button" class="cd-avatar" ${opens} aria-label="Fiche de ${esc(holder.name)}">${face}</button>
       <button type="button" class="cd-texte" ${opens}>${text}</button>`;
   return `<div class="${kind}"${bulle}>
       ${parts}
-      ${small?"":`<button type="button" class="cd-parler" ${talk||`data-character-talk="${esc(holder.id)}"`} aria-label="Discuter avec ${esc(holder.name)}"><img src="assets/creation/discussions-or.webp" alt=""></button>`}
+      ${small?"":`<button type="button" class="cd-parler" ${parle} aria-label="Discuter avec ${esc(holder.name)}"><img src="assets/creation/discussions-or.webp" alt=""></button>`}
     </div>`;
 }
 // La carte d'un mercenaire du registre du Dispensaire, la même pour les nominations, les sélections de l'école et les
@@ -596,7 +601,7 @@ function renderBuildingPost(post,panel){
 // dans l'école de magie. Montures idem ») : les manuels à l'École, les montures sans cavalier à la Grange ; un clic ouvre
 // le même menu qu'à l'Intendance (« Apprendre à… », « Proposer à… » et « Relâcher » ; deal-ui.js).
 const BUILDING_STOCK={magic_school:{kind:"manual",title:"Manuels",empty:"Aucun manuel dans la bibliothèque."},
-  trainer_barn:{kind:"mount",title:"Montures sans cavalier",empty:"Aucune monture à l’Intendance."}};
+  trainer_barn:{kind:"mount",title:"Compagnons animaux",empty:"Aucun compagnon animal à l’Intendance."}};
 function buildingStockHtml(c,code){
   const spec=BUILDING_STOCK[code];
   if(!spec||typeof stockGroups!=="function"||typeof renderStockTile!=="function") return "";
@@ -811,6 +816,7 @@ function initializeCampBuildingsUi(){
   if(typeof magicSchoolUi!=="undefined") magicSchoolUi.bind($("building-view"));
   if(typeof dispensaryUi!=="undefined") dispensaryUi.bind($("building-view"));
   if(typeof trainingBuildingUi!=="undefined") trainingBuildingUi.bind($("building-view"));
+  if(typeof barnUi!=="undefined") barnUi.bind($("building-view"));
   document.addEventListener("click",event=>{
     const train=event.target.closest("[data-captain-train]"),presence=event.target.closest("[data-presence-open],[data-presence-close],[data-presence-step]");
     if(presence){

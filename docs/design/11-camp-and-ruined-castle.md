@@ -597,6 +597,13 @@ Données : `data/reference/mounts.json` ; fiches des animaux : doc 04.
   compétence : la **Volière** (les rapaces, Rapaces), la **Tanière** (les dragons, Dragons), la **Toile** (les
   araignées, Araignées géantes), la **Fauverie** (les félins, Félins), la **Fosse** (les grands monstres, Grands
   monstres). Pas encore d'animal pour elles ; leur phrase et leurs titres de niveau restent à écrire.
+- **Ses compagnons animaux dans la Grange** (Idan, 2026-12-26 : « On fait l'équivalent de la bibliothèque de l'école
+  de Magie avec les avatars des montures, puis on choisit un mercenaire. Pour les salles de la grange, on fait comme
+  les salles des écoles » ; 2026-12-27 : « On remplace Monture par compagnon animal.. Personne ne monte certains
+  papillons ») : au hall, « Compagnons animaux » ouvre le registre de ceux de l'Intendance, avec leur avatar, leur
+  famille et leur entretien ; « Proposer à… » range les mercenaires par niveau dans la famille de l'animal, avec leur
+  chance de l'apprivoiser en un jour, et le lui propose comme l'Intendance. Chaque aile bâtie a son raccourci vers les
+  compagnons de sa famille, grisé quand il n'y en a pas (doc 23 ; `barn-ui.js`).
 
 | Animal | Aile | Entretien | Rang d'échange | Alignement | Entêtement | Places | Vendu par | Capture (doc 17 §23) |
 |---|---|---:|---:|---|---:|---:|---|---|
@@ -681,11 +688,19 @@ type sans avatar : un cadre provisoire sur la fiche. La mise en ligne crée le d
   avatars en reçoit un dès qu'il en existe pour son type. Règle : `game-core/stables.js`, `giveAvatar`.
 - « On pourra utiliser aussi ses avatars pour le combat » : pas encore branché.
 
-### L'onglet Monture de la fiche complète (Idan, 2026-12-21)
+### L'onglet Compagnon de la fiche complète (Idan, 2026-12-21)
 
 « Donc faut ses compétences. Ses montures et quand on clique sur une des montures, on a le détail de la monture » ;
 « Affichons les neufs ». En mode contenu (la passe de design viendra) ; blocs de la bible `k-animal`, `mo-montures`,
 `mo-detail` ; mots : `character-sheet-copy.json`, `monture`.
+
+Le mot (Idan, 2026-12-27 : « On remplace Monture par compagnon animal.. Personne ne monte certains papillons » ; « Si
+Compagnon animal ne rentre pas (trop long, on met Compagnon ») : l'animal d'un mercenaire est son **compagnon animal**,
+« Compagnon » quand la place manque (l'onglet de la fiche et de l'Intendance, l'emplacement de l'Équipement, la fiche
+au survol, l'En bref), ses statuts au masculin (Équipé, Apprivoisé, Blessé). « Monture » reste là où l'on monte
+vraiment : les cultures cavalières, la monture volante, les cavaliers ennemis, le combat à cheval. La particularité
+de l'animal qu'on ne monte pas et qui se bat à côté (le loup d'un humain) s'appelle **Non montable** (Idan,
+2026-12-27).
 
 - **En haut** : Compagnon animal, puis ses neuf familles (`skills.json`) ; au survol, la compagnie (la moyenne des
   autres, de min à max).
@@ -694,8 +709,8 @@ type sans avatar : un cadre provisoire sur la fiche. La mise en ligne crée le d
 - **À droite, la monture choisie** : l'avatar 9:16 ; son nom (le crayon pour la renommer) ; espèce et famille ; son
   statut et son repos ; alignement, entretien, logement ; sa chance d'être apprivoisée en un jour ; « Trop grand pour la
   monter » ; son attaque (dégâts, type ; plus de pénétration depuis le 2026-12-24) ; ses particularités (Vol, Charge
-  aérienne, Vision nocturne, Régénération, Compagnon, Empoisonne, plusieurs attaques) ; ses compétences et ses sorts ;
-  ses caractéristiques (dans l'ordre de la fiche d'un mercenaire) et ses résistances.
+  aérienne, Vision nocturne, Régénération, Non montable, Empoisonne, plusieurs attaques) ; ses compétences et ses
+  sorts ; ses caractéristiques (dans l'ordre de la fiche d'un mercenaire) et ses résistances.
 
 **La passe de design de Chatty** (PR 978, 2026-12-22 ; maquette validée par Idan). Le bandeau suit le cuir de sa
 culture et met en avant la famille de la monture choisie ; au survol, la compagnie reste. Sans monture : l'écurie

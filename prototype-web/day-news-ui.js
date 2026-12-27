@@ -46,7 +46,7 @@ function campDayNews(report){
   if(!c||!rules) return out;
   const member=id=>c.company.roster.find(m=>m.id===id)||null;
   const armorName=type=>`l’armure ${String(type||"").toLocaleLowerCase("fr")}`;
-  const mountText=item=>typeof mountWords==="function"?mountWords(item).own:item?.name||"sa monture";
+  const mountText=item=>typeof mountWords==="function"?mountWords(item).own:item?.name||"son compagnon";
   const mountOf=(m,id)=>(m?.items||[]).find(i=>String(i.id)===String(id))||null;
   // Les réussites.
   for(const l of report.study?.learned||[]) out.push({tone:"good",icon:"book",text:dayLine("sort_appris",l.mercenary,{sort:l.study.spellName}),detail:`Niveau ${fmt(l.level)} · après ${dayDays(l.days)}`,faces:[l.mercenary]});

@@ -58,6 +58,13 @@ assert.equal(study.canStudy(state,mage,book).reason,"Il faut d’abord construir
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:1,construction:null}};
 assert.equal(study.canStudy(state,mage,book).ok,true);
 assert.equal(study.canStudy(state,mage,book).room.code,"magic_room_fire");
+// En mission : la même raison qu'il soit sur le départ ou parti (audit, Idan, 2026-12-27 : « Il part en mission demain »
+// même déjà parti).
+state.expeditions=[{id:"m1",memberIds:[mage.id],status:"outbound"}];
+assert.equal(study.canStudy(state,mage,book).reason,"Il est en mission.");
+state.expeditions[0].status="scheduled";
+assert.equal(study.canStudy(state,mage,book).reason,"Il part en mission demain.");
+state.expeditions=[];
 
 if(state.company.oldSteward) state.company.oldSteward.retiredDay=state.day; // Cruxor, l'ancien intendant, est parti : sans intendant
 // Conviction : 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité + 0,5 × (école − 50).

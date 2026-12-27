@@ -30,10 +30,11 @@
 (function(root,factory){
   const Persuasion=typeof module!=="undefined"&&module.exports?require("./persuasion.js"):root.MercenairesPersuasion;
   const OldSteward=typeof module!=="undefined"&&module.exports?require("./old-steward.js"):root.MercenairesOldSteward;
-  const api=factory(Persuasion,OldSteward);
+  const Stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
+  const api=factory(Persuasion,OldSteward,Stars);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLumber=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Persuasion,OldSteward){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Persuasion,OldSteward,Stars){
   const HALL="lumber_camp";
   const COURSES={
     lumber:{hall:"lumber_camp",key:"lumberjacks",offerKey:"lumberOffer",prefix:"camp.lumber",resource:"wood",text:{
@@ -84,13 +85,9 @@
     const no=reason=>({ok:false,reason});
     const roll=()=>random()*100;
     const stat=(m,name)=>Number(m?.stats?.[name])||0;
-    // Niveau de réputation (1 à 15 : reputation-stars.json, colonne reputation_min).
-    const STARS=[...(reference?.reputationStars?.rows||[])].sort((a,b)=>a.niveau-b.niveau);
-    function reputationLevel(m){
-      let level=1;
-      for(const row of STARS) if((Number(m?.reputation)||0)>=Number(row.reputation_min)) level=Number(row.niveau)||level;
-      return level;
-    }
+    // Niveau de réputation (1 à 15 : reputation-stars.json, colonne reputation_min). Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
+    const starRules=Stars?Stars.createStarRules({reference}):null;
+    function reputationLevel(m){ return starRules?.personal(m?.reputation)?.level||1; }
     // Au Palais : ce qu'il rapporte en une journée (PO).
     function earnings(state,m){
       const master=camp.masterOf?.(state)||null;

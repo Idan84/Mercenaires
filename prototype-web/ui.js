@@ -784,7 +784,7 @@ function renderEquipment(c) {
     <div class="gear-side">
       ${renderDamageCard(c)}
       <section class="gear-card"><h4>Set de rechange${member?`<button type="button" class="gear-swap" data-swap-sets title="Échanger avec le set 1" aria-label="Échanger avec le set 1">⇄</button>`:""}</h4>${spare.map(weaponRow).join("")}</section>
-      <section class="gear-card"><h4>Compagnon animal</h4>${mount?`<div class="gear-row">${gearTile(mount,mountItem)}<span class="gear-row-text"><strong>${mountItem?esc(mountItem.name):"Aucune"}</strong></span></div>`:""}</section>
+      <section class="gear-card"><h4>Compagnon animal</h4>${mount?`<div class="gear-row">${gearTile(mount,mountItem)}<span class="gear-row-text"><strong>${mountItem?esc(mountItem.name):"Aucun compagnon"}</strong></span></div>`:""}</section>
     </div>
     <div class="equipment-mannequin gear-doll" aria-label="Silhouette du mercenaire et son équipement">
       ${silhouette?`<img class="equipment-mannequin-image" src="${esc(silhouette)}" alt="" decoding="async" onload="this.parentElement.classList.add('equipment-mannequin--loaded')" onerror="this.remove()">`:""}
@@ -1339,7 +1339,7 @@ function renderSkillsTab(c){
         <section class="sheet-skill-column"><h4>Style de combat</h4>${skillRows(c,layout.style)}
           <h4>Discrétion et pièges</h4>${skillRows(c,layout.discretion_et_pieges)}</section>
         <section class="sheet-skill-column"><h4>Tir</h4>${skillRows(c,layout.tir)}
-          <h4>Monture ou compagnon</h4>${skillLine(c,"animal",layout.animal)}
+          <h4>Compagnon animal</h4>${skillLine(c,"animal",layout.animal)}
           <h4>Armures</h4><div class="sheet-armors">${armors}</div>
           ${aptitudes?`<h4>Aptitudes</h4><div class="sheet-armors">${aptitudes}</div>`:""}</section>
       </div>

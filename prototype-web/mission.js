@@ -1723,6 +1723,18 @@ function surrenderMissionDuel(){
   finishMissionDuel();
 }
 // La fin du combat : nous gagnons (il est tombé, ou il a fui l'arène) : le verdict ; sinon, le bilan tout de suite.
+// Une unité telle que la fin de combat la lit (mission-end.js, resolveMissionEnd) : la même pour la mission, nos montures,
+// le duel, la mutinerie, l'usurier et la Cave (audit, Idan, 2026-12-27 : écrite six fois, l'usurier oubliait l'aptitude
+// Immortel). Endurance avec la ceinture et Volonté avec l'amulette (Idan, 2026-10-24) ; fatigué pendant le combat, la fin
+// lit ses valeurs reposées (« pour tout le combat »). L'aptitude Immortel (Idan, 2026-12-24) : ses blessures durent deux
+// fois plus ; en mission (mission), ses jets de mort sont aussi réussis. extra : ce que chaque combat ajoute.
+function missionEndUnit(m,u,extra={},{id=u.character.id,mission=false}={}){
+  const rested=m.engine.rested(u);
+  return {id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
+    stats:{...u.character.stats,Endurance:m.engine.statWithGear(rested,"Endurance"),"Volonté":m.engine.statWithGear(rested,"Volonté")},
+    offMap:Boolean(u.offMap),progress:u.progress||null,cause:u.downCause||null,
+    ...m.endRules.immortalTraits(u.character,{mission}),...extra};
+}
 function finishMissionDuel(){
   const m=game.mission,copy=duelCopy(),foe=m.enemies[0],me=m.players[0];
   if(m.winner==="player"){
@@ -1766,9 +1778,7 @@ function resolveMissionDuel(killed=false){
   d.resolved=true;d.pending=false;
   const me=m.players[0],foe=m.enemies[0],won=m.winner==="player",copy=duelCopy();
   for(const u of [me,foe]) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
-  const part=(u,extra={})=>({id:u.character.id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
-    stats:{...u.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(u),"Endurance"),"Volonté":m.engine.statWithGear(m.engine.rested(u),"Volonté")},
-    offMap:false,progress:u.progress||null,woundFactor:m.endRules.immortalTraits(u.character,{mission:false}).woundFactor,...extra});
+  const part=(u,extra={})=>missionEndUnit(m,u,{offMap:false,...extra});
   const cause={kind:"challenged",by:{name:me.character.name,proper:true}};
   m.aftermath=m.endRules.resolveMissionEnd([part(me,{isCaptain:true}),part(foe,won?killed?{killed:true,cause}:{spared:true}:{})],{});
   for(const r of m.aftermath.results) missionLog(r.name+" — "+missionAftermathText(r),r.dead?"death":r.wounded?"bad":"info");
@@ -1897,9 +1907,7 @@ function resolveMissionMutiny(){
   const won=m.winner==="player",copy=mutinyFightCopy(),captain=m.players.find(u=>u.character.id===d.captainId);
   const units=[...m.players,...m.enemies].filter(u=>!u.summon&&!u.character?.mount);
   for(const u of units) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
-  const part=(u,extra={})=>({id:u.character.id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
-    stats:{...u.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(u),"Endurance"),"Volonté":m.engine.statWithGear(m.engine.rested(u),"Volonté")},
-    offMap:false,progress:u.progress||null,cause:u.downCause||null,woundFactor:m.endRules.immortalTraits(u.character,{mission:false}).woundFactor,...extra});
+  const part=(u,extra={})=>missionEndUnit(m,u,{offMap:false,...extra});
   const cause={kind:"mutiny",by:{name:captain.character.name,proper:true}};
   const parts=[
     ...m.players.filter(u=>!u.summon&&!u.character?.mount).map(u=>part(u,u.character.id===d.captainId?{isCaptain:true}:{offMap:Boolean(u.offMap)})),
@@ -1993,9 +2001,7 @@ function finishUsurerFight(){
   m.usurer.resolved=true;
   const me=m.players[0],won=m.winner==="player",name=me.character.name;
   if(Number(me.damageTaken)>0) MercenairesProgression.recordDamageTaken(me,me.damageTaken);
-  m.aftermath=m.endRules.resolveMissionEnd([{id:me.character.id,name,hp:me.hp,pvMax:me.pvMax,damageTaken:me.damageTaken,
-    stats:{...me.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(me),"Endurance"),"Volonté":m.engine.statWithGear(m.engine.rested(me),"Volonté")},
-    isCaptain:true,offMap:Boolean(me.offMap),progress:me.progress||null,cause:me.downCause||null}],{});
+  m.aftermath=m.endRules.resolveMissionEnd([missionEndUnit(m,me,{isCaptain:true})],{});
   missionLog(duelFill(won?copy.won:copy.lost,{capitaine:name}),won?"turn":"bad");
   for(const r of m.aftermath.results) missionLog(r.name+" — "+missionAftermathText(r),r.dead?"death":r.wounded?"bad":"info");
   if(!game.campaign||typeof campaignRules!=="function"){ if(typeof renderMission==="function") renderMission(); return null; }
@@ -2131,11 +2137,7 @@ function finishMissionCellar(){
 // blessé ni fatigué. Les deux gardent l'XP de leur combat.
 function cellarAftermath(m,winner,loser){
   for(const u of [winner,loser]) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
-  const rested=u=>m.engine.rested(u);
-  const lost=m.endRules.resolveMissionEnd([{id:loser.character.id,name:loser.character.name,hp:loser.hp,pvMax:loser.pvMax,
-    damageTaken:loser.damageTaken,stats:{...loser.character.stats,Endurance:m.engine.statWithGear(rested(loser),"Endurance"),
-      "Volonté":m.engine.statWithGear(rested(loser),"Volonté")},offMap:Boolean(loser.offMap),progress:loser.progress||null,spared:true,
-    woundFactor:m.endRules.immortalTraits(loser.character,{mission:false}).woundFactor}],{});
+  const lost=m.endRules.resolveMissionEnd([missionEndUnit(m,loser,{spared:true})],{});
   const won={id:winner.character.id,name:winner.character.name,hp:winner.hp,pvMax:winner.pvMax,damageTaken:winner.damageTaken,
     dead:false,wounded:false,fatigueDays:0,outcome:"standing",progress:winner.progress||null};
   return {...lost,results:[won,...lost.results]};
@@ -2372,19 +2374,9 @@ function resolveMissionAftermath(){
   // Constitution (Idan, 2026-11-08 : « +2 XP par PV de dégâts encaissés et survécus ») : le cumul de la mission.
   for(const u of m.players) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
   // Nos montures passent la même chaîne, à part (settleOwnMissionMounts) : elles ne sont pas des membres de la compagnie.
-  const participants=m.players.filter(u=>!u.summon&&!u.character?.mount).map(u=>({
-    id:u.character.id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,
-    // Endurance avec la ceinture et Volonté avec l'amulette (Idan, 2026-10-24) : blessure, mort et convalescence
-    // les lisent aussi.
-    // Fatigué pendant le combat : la fin de mission lit ses valeurs reposées (« pour tout le combat »).
-    damageTaken:u.damageTaken,stats:{...u.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(u),"Endurance"),
-      "Volonté":m.engine.statWithGear(m.engine.rested(u),"Volonté")},
-    isCaptain:captainId!=null&&u.character.id===captainId,offMap:u.offMap,progress:u.progress||null,raised:Boolean(u.raised),
-    cause:u.downCause||null,
-    // L'aptitude Immortel (Idan, 2026-12-24 ; mission-end.js) : ses jets de mort en mission sont réussis, ses blessures
-    // durent deux fois plus.
-    ...m.endRules.immortalTraits(u.character)
-  }));
+  // En mission, l'aptitude Immortel au complet (missionEndUnit, mission:true).
+  const participants=m.players.filter(u=>!u.summon&&!u.character?.mount).map(u=>missionEndUnit(m,u,
+    {isCaptain:captainId!=null&&u.character.id===captainId,raised:Boolean(u.raised)},{mission:true}));
   const victory=m.winner==="player";
   // Défaite d'un contrat : l'ennemi tient le terrain, le jet de mort de nos mercenaires à terre est doublé (doc 17 §8).
   const endOptions={deathMultiplier:m.contract?missionRules().deathMultiplier(m.contract,victory):1};
@@ -2483,9 +2475,7 @@ function missionOwnMounts(m){
 function settleOwnMissionMounts(m,options={}){
   const horses=missionOwnMounts(m);
   if(!horses.length||!game.campaign||typeof campaignRules!=="function") return null;
-  const participants=horses.map(u=>({id:u.character.mount.itemId,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
-    stats:{...u.character.stats,Endurance:m.engine.statWithGear(u,"Endurance"),"Volonté":m.engine.statWithGear(u,"Volonté")},offMap:u.offMap,
-    progress:u.progress||null}));
+  const participants=horses.map(u=>missionEndUnit(m,u,{},{id:u.character.mount.itemId,mission:true}));
   const aftermath=m.endRules.resolveMissionEnd(participants,options);
   m.mountAftermath=aftermath;
   for(const r of aftermath.results) missionLog(r.name+" — "+missionAftermathText(r)+(r.dead?" : le compagnon est perdu.":""),r.dead?"death":r.wounded?"bad":"info");

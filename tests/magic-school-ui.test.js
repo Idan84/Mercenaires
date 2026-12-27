@@ -19,7 +19,9 @@ const rules={
   }
 };
 const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}},referenceData:{parchemins:require("../data/reference/parchemins.json")}};
+// La liste « Nommer un directeur » lit la règle du poste (school-director.js, canOffer ; audit, Idan, 2026-12-27).
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,MercenairesCampPosts:{postOf:()=>null},
+  MercenairesSchoolDirector:require("../game-core/school-director.js"),
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
 for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
@@ -304,7 +306,9 @@ assert.doesNotMatch(box.innerHTML,/data-school-picker/);
 console.log("Registre partagé, pagination, manuels, perfectionnement et annulation OK");
 
 // Les postes du camp réutilisent les portraits et la navigation des soins.
-ctx.MercenairesSchoolDirector={POSTS:[{key:"trainer",building:"trainer_barn",skill:"Dressage"}]};
+ctx.MercenairesSchoolDirector={POSTS:[{key:"trainer",building:"trainer_barn",skill:"Dressage"}],
+  createSchoolDirectorRules:()=>({canOffer:(c,m)=>Number(m.contract?.joinDay)>c.day?{ok:false,reason:"Il rejoint la compagnie demain matin.",arrival:true}:{ok:true}})};
+run("for(const k in schoolDirectorRulesCache) delete schoolDirectorRulesCache[k];");
 company.roster.forEach(m=>m.skills.animal={Dressage:100-m.id});
 const candidates=run('postPickerPage("trainer","Nommer un Dresseur",0)');
 assert.match(candidates,/data-post="trainer" data-director-offer="4"/);

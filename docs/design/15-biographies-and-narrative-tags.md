@@ -127,7 +127,7 @@ a accepté une arme y'a 6 mois, c'est cool mais pas indispensable ». Trois nive
     4. **À un lieutenant** : « Rends quelqu’un un peu plus courageux. » ou « … plus respectueux. », puis qui ; une
        demande par jour, sa réponse le lendemain matin (« en faire la cible d'un lieutenant » se demande au lieutenant).
     5. **Corvées** : bûcheronner, la mine, le Palais des plaisirs, ou l'en retirer.
-    6. **Lui proposer une monture** : celles de l'Intendance, avec sa chance de l'apprivoiser en un jour ; il accepte ou
+    6. **Lui proposer un compagnon** : ceux de l'Intendance, avec sa chance de l'apprivoiser en un jour ; il accepte ou
        refuse dans la bulle, comme tout échange.
     7. **Apprendre** : un sort (un manuel de l'Intendance : l'apprendre ou le perfectionner), un port d'armure,
        l'empoisonnement, apprivoiser sa monture ; ou arrêter son apprentissage (la question dans la bulle).

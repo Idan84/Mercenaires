@@ -263,7 +263,7 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   - Les filtres ne gardent que des faits, oui ou non (Idan, 2026-12-23 : « Un filtre Arc, ça correspond à quoi ? … les
     filtres sont pas clairs ») : État, Rôle, En main (l'arme qu'il porte), Arme de prédilection (celle de son style de
     combat, onglet Compétences), Armure portée, Sait porter (ses ports d'armure), Écoles (où il connaît au moins un
-    sort), Monture et animaux, Aptitudes, Points forts, Peuple, Culture, Ascendance, Réputation, Affinité, Salaire (par
+    sort), Compagnons animaux, Aptitudes, Points forts, Peuple, Culture, Ascendance, Réputation, Affinité, Salaire (par
     tranche de 10 PO). Dans une facette, une valeur ou une autre ; d'une facette à l'autre, toutes. Chaque valeur
     montre son nombre de mercenaires ; à 0, elle est grisée. L'arme de prédilection, longue à mesurer, ne se calcule
     qu'à l'ouverture de sa facette, une fois par jour.
@@ -704,7 +704,7 @@ de l'animal qu'on ne monte pas et qui se bat à côté (le loup d'un humain) s'a
 
 - **En haut** : Compagnon animal, puis ses neuf familles (`skills.json`) ; au survol, la compagnie (la moyenne des
   autres, de min à max).
-- **À gauche, ses montures** : l'avatar carré, son nom, son espèce, son statut (Équipée, Apprivoisée, À apprivoiser,
+- **À gauche, ses montures** : l'avatar carré, son nom, son espèce, son statut (Équipé, Apprivoisé, À apprivoiser,
   À la Grange, Au repos). Un clic la montre à droite ; beaucoup de montures : les flèches du kit.
 - **À droite, la monture choisie** : l'avatar 9:16 ; son nom (le crayon pour la renommer) ; espèce et famille ; son
   statut et son repos ; alignement, entretien, logement ; sa chance d'être apprivoisée en un jour ; « Trop grand pour la

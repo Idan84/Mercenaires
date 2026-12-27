@@ -31,6 +31,9 @@ const rules=createBodyguardRules({reference,random});
 // Niveaux de réputation : 15 étoiles (bronze, argent, or).
 // Seuils × 1,5 par étoile depuis le 2026-11-08 (reputation-stars.json : 93, 140, 209… 18 100).
 assert.deepEqual([0,92,93,139,140,209,18099,18100,90000].map(r=>rules.levelOf(r)),[1,1,2,2,3,4,14,15,15]);
+// La règle des étoiles de la fiche (stars.js ; audit, Idan, 2026-12-27) : une réputation négative vaut 1 étoile, pas 0.
+const starRules=require("../game-core/stars.js").createStarRules({reference});
+for(const r of [-40,-1,0,93,18100]) assert.equal(rules.levelOf(r),starRules.personal(r).level,"réputation "+r);
 // Salaire de référence : 10 × Réputation du niveau suivant / 30 ; au-delà de 15 étoiles, × 1,5 (comme les seuils).
 assert.equal(reference.bodyguardMissions.paiement.au_dela_15,1.5);
 assert.equal(Math.round(rules.referenceWage(3)),70,"3★ : 10 × 209 / 30");

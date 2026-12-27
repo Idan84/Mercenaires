@@ -7,10 +7,10 @@
 // Données : one-shot-missions.json, enemy-archetypes.json, weapons.json, base-armors.json, skills.json,
 // item-qualities.json.
 (function(root,factory){
-  const api=factory();
+  const api=factory(typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesMissions=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Stars){
   const rows=x=>Array.isArray(x)?x:(x?.rows||[]);
   function normalizeKey(value){
     return String(value??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/’/g,"'")
@@ -54,12 +54,9 @@
     // Niveau de la mission (Idan, 2026-11-01) : niveau de Renommée de la compagnie (1 à 15 : 1 à 5 étoiles de bronze, puis
     // d'argent, puis d'or ; reputation-stars.json) + un écart tiré entre −3 et +2, chaque écart avec la même chance, borné
     // de 1 à 15.
-    const starRows=[...rows(reference?.reputationStars)].sort((a,b)=>a.niveau-b.niveau);
-    function renownLevel(renown){
-      let level=1;
-      for(const row of starRows) if((Number(renown)||0)>=Number(row.renommee_min)) level=Number(row.niveau)||level;
-      return level;
-    }
+    // Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
+    const starRules=Stars?Stars.createStarRules({reference}):null;
+    function renownLevel(renown){ return starRules?.company(renown)?.level||1; }
     function rollMissionLevel(def,renown){
       const [low,high]=def?.niveau?.ecart||[-3,2];
       return clampLevel(renownLevel(renown)+randInt(low,high));

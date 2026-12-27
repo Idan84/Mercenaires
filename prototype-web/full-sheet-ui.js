@@ -2138,7 +2138,7 @@ function ficheDiscussionMenu(c){
     // deux » ; « en faire la cible d'un lieutenant » se demande au lieutenant).
     actions.push(...ficheLieutenantDemandes(c));
     if(ficheCorvees(c).length) actions.push({cle:"corvees",libelle:copy.corvees||"Corvées"});
-    if(ficheMontures(c).length) actions.push({cle:"montures",libelle:copy.proposer_monture||"Lui proposer une monture"});
+    if(ficheMontures(c).length) actions.push({cle:"montures",libelle:copy.proposer_monture||"Lui proposer un compagnon"});
     if(ficheApprendre(c).length) actions.push({cle:"apprendre",libelle:copy.apprendre||"Apprendre"});
     const dette=ficheDette(c);
     if(dette) actions.push({cle:"dette",libelle:ficheDiscussionFill(c,copy.dette,{montant:fmt(dette.amount)})});
@@ -2171,7 +2171,7 @@ function ficheDiscussionChoix(c,cle){
   if(cle==="corvees") return sous(ficheCorvees(c));
   if(cle.startsWith("corvee:")) return ficheAction(c,()=>sendCampWorker(c.id,cle.slice(7)));
   if(cle.startsWith("corvee-retirer:")) return ficheAction(c,()=>withdrawCampWorker(c.id,cle.slice(15)));
-  // Lui proposer une monture : celles de l'Intendance ; il accepte ou refuse dans la bulle (deal-ui.js, runDeal).
+  // Lui proposer un compagnon : ceux de l'Intendance ; il accepte ou refuse dans la bulle (deal-ui.js, runDeal).
   if(cle==="montures") return sous(ficheMontures(c));
   if(cle.startsWith("monture:")) return ficheAction(c,()=>runDeal({member:c.id,slot:dealRules().INVENTORY,stock:cle.slice(8)}));
   // Le lieutenant : qui rendre plus courageux ou plus respectueux, puis sa réponse (lieutenant-ui.js, la même règle).
@@ -2360,7 +2360,7 @@ function ficheConseiller(c,code){
   if(typeof saveGame==="function") saveGame();
   ficheDiscuter(c);
 }
-// Lui proposer une monture (Idan, 2026-12-20 : « ajoute les deux ») : les montures de l'Intendance, comme son onglet
+// Lui proposer un compagnon (Idan, 2026-12-20 : « ajoute les deux ») : les montures de l'Intendance, comme son onglet
 // Montures (deal-ui.js, mountDealMenu), avec sa chance de l'apprivoiser en un jour (stable-ui.js, mountOfferOdds) ; rien
 // s'il ne peut rien recevoir aujourd'hui (en mission, au repos…).
 function ficheMontures(c){

@@ -52,10 +52,11 @@
   const itemValue=typeof module!=="undefined"&&module.exports?require("./item-value.js"):root.MercenairesItemValue;
   // Le marchand du village (Idan, 2026-12-23) : son étal, le cours du bois et de la pierre (facultatif hors du jeu).
   const villageMarket=typeof module!=="undefined"&&module.exports?require("./village-market.js"):root.MercenairesVillageMarket;
-  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket);
+  const stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
+  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars){
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -1482,13 +1483,9 @@
     const TAVERN_SLOTS=referenceConstant(reference,"tavern.missions.slots",3);
     const TAVERN_SLOTS_PER_LEVEL=referenceConstant(reference,"tavern.missions.slots_per_renown_level",1);
     const TAVERN_EMPTY_DAYS=referenceConstant(reference,"tavern.missions.empty_days",1);
-    const STAR_ROWS=reference?.reputationStars?.rows||[];
-    function companyRenownLevel(state){
-      const renown=companyRenown(state).total;
-      let level=1;
-      for(const row of STAR_ROWS) if((Number(renown)||0)>=Number(row.renommee_min)) level=Number(row.niveau)||level;
-      return level;
-    }
+    // Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
+    const starRules=Stars?Stars.createStarRules({reference}):null;
+    function companyRenownLevel(state){ return starRules?.company(companyRenown(state).total)?.level||1; }
     function boardSize(state){ return TAVERN_SLOTS+TAVERN_SLOTS_PER_LEVEL*companyRenownLevel(state); }
     const offerKind=offer=>offer?.kind==="bodyguard"?"bodyguard":"cleanup";
     // Les chasses (Idan, 2026-11-07) : environ une case sur cinq ; les contrats et les gardes du corps se partagent le reste

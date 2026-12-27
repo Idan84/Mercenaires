@@ -5,10 +5,10 @@
 // enveloppés avec leur négociation, qui ne polluent pas le mercenaire. Les « 3 questions » de l'entretien sont retirées
 // (Idan, 2026-12-01 : « On retire tout ça, c'est vieux ») : l'intendant chiffre un candidat quand on lui parle (steward.js).
 (function(root,factory){
-  const api=factory();
+  const api=factory(typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesTavern=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Stars){
   function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
 
   function referenceConstant(reference,code,fallback){
@@ -25,7 +25,8 @@
     // étoiles : tavern.slots.initial.
     const SLOTS_BASE=referenceConstant(options.reference,"tavern.slots.base",3);
     const SLOTS_PER_LEVEL=referenceConstant(options.reference,"tavern.slots.per_renown_level",1);
-    const STAR_ROWS=[...(options.reference?.reputationStars?.rows||[])].sort((a,b)=>a.niveau-b.niveau);
+    // Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
+    const starRules=Stars?Stars.createStarRules({reference:options.reference}):null;
     // Départ après un refus (PLAYTEST) : poids de la concession demandée et plafond de la probabilité.
     const QUIT_CONCESSION_COEFFICIENT=referenceConstant(options.reference,"tavern.negotiation.quit_concession_coefficient",1.5);
     const QUIT_MAX=referenceConstant(options.reference,"tavern.negotiation.quit_max",95);
@@ -80,12 +81,8 @@
       return {slots:INITIAL_SLOTS,candidates:[]};
     }
     // Niveau de renommée de la compagnie (1 à 15, reputation-stars.json, colonne renommee_min).
-    function renownLevel(renown){
-      let level=1;
-      for(const row of STAR_ROWS) if((Number(renown)||0)>=Number(row.renommee_min)) level=Number(row.niveau)||level;
-      return level;
-    }
-    const slotsFor=renown=>STAR_ROWS.length?SLOTS_BASE+SLOTS_PER_LEVEL*renownLevel(renown):INITIAL_SLOTS;
+    function renownLevel(renown){ return starRules?.company(renown)?.level||1; }
+    const slotsFor=renown=>starRules?.rows.length?SLOTS_BASE+SLOTS_PER_LEVEL*renownLevel(renown):INITIAL_SLOTS;
 
     // §3 — Remplir exactement les places libres avec de nouveaux mercenaires.
     function fillTavern(tavern,day,generateCandidate){

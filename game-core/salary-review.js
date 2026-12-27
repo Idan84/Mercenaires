@@ -28,10 +28,11 @@
   const node=typeof module!=="undefined"&&module.exports;
   const history=node?require("./history.js"):root.MercenairesHistory;
   const persuasion=node?require("./persuasion.js"):root.MercenairesPersuasion;
-  const api=factory(history,persuasion);
+  const stars=node?require("./stars.js"):root.MercenairesStars;
+  const api=factory(history,persuasion,stars);
   if(node) module.exports=api;
   root.MercenairesSalaryReview=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion,Stars){
   function referenceConstant(reference,code,fallback){
     const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
     return Number.isFinite(value)?value:fallback;
@@ -55,7 +56,7 @@
       delayDice:k("salary_review.delay_dice",20)
     };
     const persuasion=Persuasion?Persuasion.createPersuasionRules({reference}):null;
-    const STARS=[...(reference?.reputationStars?.rows||[])].sort((a,b)=>a.niveau-b.niveau);
+    const starRules=Stars?Stars.createStarRules({reference}):null;
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
     const no=reason=>({ok:false,reason});
@@ -64,13 +65,8 @@
     const salaryOf=m=>Number(m?.contract?.dailySalary)||0;
     const affinityOf=(state,m)=>Number(camp.affinityOf?.(state,m))||0;
 
-    // Le niveau d'étoiles (1 à 15) d'une réputation.
-    function starLevel(reputation){
-      const value=Number(reputation)||0;
-      let level=STARS.length?STARS[0].niveau:1;
-      for(const row of STARS) if(value>=Number(row.reputation_min)) level=row.niveau;
-      return level;
-    }
+    // Le niveau d'étoiles (1 à 15) d'une réputation. Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
+    function starLevel(reputation){ return starRules?.personal(reputation)?.level||1; }
     // Son salaire théorique, l'écart avec son salaire, sa chance de venir réclamer.
     const theoretical=(state,m)=>camp.salaryDemand(m,affinityOf(state,m));
     function gap(state,m){

@@ -64,8 +64,8 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Cachot : la pastille « Fatigué · sans lit » et la fatigue qui s'arrête le matin où un lit se libère.
 - [ ] Taverne : la table « Alternate table 1 » a deux dépôts identiques (`depot-a3ee57`, `depot-a9697c`) ; elle sort
   donc deux fois plus souvent que les autres. On en retire un ?
-- [ ] Parchemin : bord de 80 px au camp, 68 à l'École, 100 à la création du capitaine (que suit la charte) ; ombre légère
-  à la Cantine, plus forte à la création. Une seule épaisseur et une seule ombre ?
+- [ ] Parchemin : bord de 80 px au camp, 68 à l'École, 100 à la création du capitaine (que suit la charte) ; ombre
+  légère à la Cantine, plus forte à la création. Une seule épaisseur et une seule ombre ?
 - [ ] Croix : bordeaux partout (le Dortoir et la Construction avaient une croix encre) ; encre partout, ou bordeaux ?
 
 ## Autres chantiers en attente

@@ -57,7 +57,7 @@ assert.doesNotMatch(none, /data-character-id/, "nommer n'ouvre pas la fiche");
 // Le panneau à remplir peut être donné (Idan, 2026-12-01).
 const company = $("company-steward-panel");
 ui.renderStewardPanel(company);
-assert.match(company.innerHTML, /<button type="button" class="cap-btn" data-post-picker="steward" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un intendant<\/button>/);
+assert.match(company.innerHTML, /<button type="button" class="cap-btn" data-post-picker="steward" data-bulle="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un intendant<\/button>/);
 
 // Nommée : elle accepte toujours, même au pire dé ; +10 d'affinité, dit dans la réponse.
 game.campaign.day = 5;

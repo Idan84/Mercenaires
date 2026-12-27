@@ -51,11 +51,11 @@ assert.deepEqual(ui.stockGroups(game.campaign.company.stock).map(g => [g.categor
 ui.renderQuartermaster();
 // Onglets en icônes (Idan, 2026-10-31) : le nombre dessous, le nom au survol ; un onglet vide est grisé.
 const tabs = () => elements["quartermaster-tabs"].innerHTML;
-assert.match(tabs(), /class="stock-tab active" aria-selected="true" data-stock-tab="weapon" title="Armes" aria-label="Armes : 1"><img src="assets\/intendance\/weapon.webp" alt=""><b>Armes<\/b><small>1<\/small>/);
-assert.match(tabs(), /data-stock-tab="armor" title="Armures" aria-label="Armures : 5"><img src="assets\/intendance\/armor.webp" alt=""><b>Armures<\/b><small>5<\/small>/);
-assert.match(tabs(), /data-stock-tab="boots" title="Bottes" aria-label="Bottes : 0" disabled><img src="assets\/intendance\/boots.webp"/);
-assert.match(tabs(), /data-stock-tab="potion" title="Fioles"[^>]*><img src="assets\/intendance\/potion.webp"/);
-assert.match(tabs(), /data-stock-tab="belt" title="Ceinturons"/);
+assert.match(tabs(), /class="stock-tab active" aria-selected="true" data-stock-tab="weapon" data-bulle="Armes" aria-label="Armes : 1"><img src="assets\/intendance\/weapon.webp" alt=""><b>Armes<\/b><small>1<\/small>/);
+assert.match(tabs(), /data-stock-tab="armor" data-bulle="Armures" aria-label="Armures : 5"><img src="assets\/intendance\/armor.webp" alt=""><b>Armures<\/b><small>5<\/small>/);
+assert.match(tabs(), /data-stock-tab="boots" data-bulle="Bottes" aria-label="Bottes : 0" disabled><img src="assets\/intendance\/boots.webp"/);
+assert.match(tabs(), /data-stock-tab="potion" data-bulle="Fioles"[^>]*><img src="assets\/intendance\/potion.webp"/);
+assert.match(tabs(), /data-stock-tab="belt" data-bulle="Ceinturons"/);
 assert.doesNotMatch(elements["quartermaster-stock"].innerHTML, /Armures lourdes/, "l'onglet Armes ne montre que les armes");
 ui.stockView.tab = "armor";
 ui.renderQuartermaster();
@@ -88,7 +88,7 @@ ui.markStockForSale("7");
 assert.deepEqual(JSON.parse(JSON.stringify(stash)).map(ui.stockKind),["sale","weapon"]);
 assert.equal(ui.stockGroups(stash.filter(i=>i.forSale))[0].rows[0].count,1);
 ui.stockView.tab="sale";ui.renderQuartermaster();
-assert.match(tabs(),/data-stock-tab="sale" title="À vendre" aria-label="À vendre : 1"/);
+assert.match(tabs(),/data-stock-tab="sale" data-bulle="À vendre" aria-label="À vendre : 1"/);
 ui.markStockForSale("7");
 assert.equal(stash[0].forSale,undefined);
 assert.equal(saves,2);

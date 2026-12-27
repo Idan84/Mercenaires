@@ -438,7 +438,7 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
     .map(kind=>`<span class="hc-emblem">${renderPicto(kind,d[kind],{size:"md"})}</span>`).join("");
   const affinity=hidden("affinity")?`<div class="hc-stat"><span class="hc-label">Affinité</span>${hoverUnknown}</div>`
     :affinityWord?`<div class="hc-stat"><span class="hc-label">Affinité</span><b class="hc-affinity-word">${esc(affinityWord)}</b></div>`
-    :d.affinity?`<div class="hc-stat"><span class="hc-label">Affinité</span><span class="hc-hearts" title="${esc(d.affinity.phrase)}">${hoverHearts(d.affinity.filled)}</span></div>`:"";
+    :d.affinity?`<div class="hc-stat"><span class="hc-label">Affinité</span><span class="hc-hearts" data-bulle="${esc(d.affinity.phrase)}">${hoverHearts(d.affinity.filled)}</span></div>`:"";
   const kit=hoverLoadout(d,hidden);
   const school=name=>`<span class="hc-school" role="img" aria-label="${esc(name)}">${renderPicto("school",name,{size:"md"})}</span>`;
   const showSteed=Boolean(d.mount)&&!hidden("magic")&&!hidden("mount");
@@ -458,8 +458,8 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
         <div class="hc-stats">
           <div class="hc-stat"><span class="hc-label">Réputation</span>${renderReputationStars(c)}</div>
           ${affinity}
-          ${salary!=null||hidden("salary")?`<div class="hc-stat hc-stat--salary"><span class="hc-label" title="${MercenairesRecruitDialogue.dailySalary}">Salaire</span>${hidden("salary")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(salary))} PO</b></span>`}</div>`:""}
-          <div class="hc-stat hc-stat--bonus"><span class="hc-label" title="Prime de mission">Prime</span>${hidden("bonus")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(d.bonus))} PO</b></span>`}</div>
+          ${salary!=null||hidden("salary")?`<div class="hc-stat hc-stat--salary"><span class="hc-label" data-bulle="${MercenairesRecruitDialogue.dailySalary}">Salaire</span>${hidden("salary")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(salary))} PO</b></span>`}</div>`:""}
+          <div class="hc-stat hc-stat--bonus"><span class="hc-label" data-bulle="Prime de mission">Prime</span>${hidden("bonus")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(d.bonus))} PO</b></span>`}</div>
         </div>
       ${tags?`<section class="hc-points"><h4 class="hc-heading">Points forts</h4><ul class="hc-tags">${tags}</ul></section>`:""}
       <div class="hc-kit hc-leather">${kit}</div>

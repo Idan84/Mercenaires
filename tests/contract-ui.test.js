@@ -632,7 +632,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     // fiche ») : le salaire à côté de la prime (fiche du candidat seulement), chaque case de l'équipement à part, le titre
     // entendu, l'affinité en un mot ; ses écoles quand il les a dites.
     assert.doesNotMatch(full, /hc-stat--salary/, "pas de salaire sur la fiche au survol de nos mercenaires");
-    assert.match(render(merc, {unknown: new Set(["salary", "bonus"])}), /<div class="hc-stat hc-stat--salary"><span class="hc-label" title="Salaire quotidien">Salaire<\/span><span class="hc-unknown">\?<\/span><\/div>/);
+    assert.match(render(merc, {unknown: new Set(["salary", "bonus"])}), /<div class="hc-stat hc-stat--salary"><span class="hc-label" data-bulle="Salaire quotidien">Salaire<\/span><span class="hc-unknown">\?<\/span><\/div>/);
     const learnt = render(merc, {unknown: new Set(["tags", "mount", "set2", "armor"]), salary: 12, bonus: 30, title: "Mage Légendaire Omnipotent",
       affinityWord: "Amical"});
     assert.match(learnt, /Salaire<\/span><span class="hc-bonus"><img src="assets\/hud\/picto-or\.webp" alt=""><b>12 PO<\/b><\/span><\/div>\s*<div class="hc-stat hc-stat--bonus">[\s\S]*?<b>30 PO<\/b>/, "le salaire, puis la prime");

@@ -219,7 +219,7 @@ assert.deepEqual(labels(ui.desertionChoicesHtml(runaway,null)),[["continue","Con
   const b=ui3.desertionBubble();
   assert.deepEqual(b.lignes,[{who:"note",text:"La Vigie l'a repérée."}]);
   assert.deepEqual(b.choix.map(q=>q.cle),["intimidate","convince","let_go"],"le défi impossible disparaît de la bulle");
-  assert.match(ui3.desertionChoicesHtml(zia,{attempted:null}),/data-desertion="duel"[^>]* disabled title="Blessée\."/,"sa fenêtre le grise toujours");
+  assert.match(ui3.desertionChoicesHtml(zia,{attempted:null}),/data-desertion="duel"[^>]* disabled data-bulle="Blessée\."/,"sa fenêtre le grise toujours");
 }
 const desertionUi=fs.readFileSync(path.join(ROOT,"prototype-web","desertion-ui.js"),"utf8");
 assert.match(desertionUi,/if\(typeof ficheScene==="function"&&ficheScene\(m,"desertion"\)\) return;/,"sur sa fiche, sinon sa fenêtre");

@@ -159,9 +159,9 @@ const artUi=new Function("game","$","fmt","esc","campaignRules","dormitoryPlaces
   js+"\nreturn {buildingArt};")(game,$,fmt,esc,()=>rules,String,()=>{},()=>{},()=>{},documentStub,canteenUi);
 assert.equal(artUi.buildingArt("canteen",rules.campBuildingRow("canteen")),"assets/cantine/cantine-10.webp");
 assert.equal(artUi.buildingArt("dispensary",rules.campBuildingRow("dispensary")),"assets/batiments/dispensary.webp");
-assert.match(company(),/<strong title="On y recoud[^"]*">Dispensaire<\/strong><span>À construire<\/span>/);
+assert.match(company(),/<strong data-bulle="On y recoud[^"]*">Dispensaire<\/strong><span>À construire<\/span>/);
 assert.match(company(),/data-camp-build="dispensary">Construire<\/button>\s*<span class="building-cost">300 PO · 100 bois · 20 pierre · 2 jours<\/span>/);
-assert.match(company(),/<strong title="Vapeur[^"]*">Bains chauds<\/strong><span>À construire<\/span>/);
+assert.match(company(),/<strong data-bulle="Vapeur[^"]*">Bains chauds<\/strong><span>À construire<\/span>/);
 ui.buildCampBuilding("dispensary");
 assert.deepEqual(log.at(-1),{message:"Construction lancée : Dispensaire (niveau 1), 300 PO, 100 bois, 20 pierre, prêt dans 2 jours.",kind:"gear"});
 ui.renderCampBuildings();

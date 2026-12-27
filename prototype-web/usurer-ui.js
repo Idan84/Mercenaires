@@ -59,7 +59,7 @@ function usurerSay(html){ $("usurer-log").insertAdjacentHTML("beforeend",html); 
 const usurerNote=text=>`<p class="talk-note">${esc(text)}</p>`;
 const usurerLine=text=>`<p class="talk-say talk-say--merc"><b>${esc(usurerCopy().scene?.name||"")}</b><span>${esc(text)}</span></p>`;
 function usurerOptions(list){
-  $("usurer-options").innerHTML=list.map(o=>`<li><button type="button" data-usurer="${o.key}"${o.disabled?` disabled title="${esc(o.title||"")}"`:""}>${esc(o.label)}</button></li>`).join("");
+  $("usurer-options").innerHTML=list.map(o=>`<li><button type="button" data-usurer="${o.key}"${o.disabled?` disabled data-bulle="${esc(o.title||"")}"`:""}>${esc(o.label)}</button></li>`).join("");
 }
 function usurerPayOption(label){
   const c=game.campaign,rules=usurerRules(),owed=rules.owed(c),short=(Number(c.company.gold)||0)<owed;

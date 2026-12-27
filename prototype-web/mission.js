@@ -991,9 +991,9 @@ function renderMissionChoice(list,{error=""}={}){
     return `<label class="mission-pick" data-hover-card="${c.id}" data-tags="${esc(tagsOf(c).join(" "))}" data-name="${esc(missionSearchKey(c.name))}">
       <input type="checkbox" value="${c.id}" ${sel.order.includes(c.id)?"checked":""}>
       <span class="mission-pick-portrait">${renderAvatar(c,{variant:"compact",kind:"portrait"})}<i class="mission-pick-add" aria-hidden="true"></i></span>
-      <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" title="Voir la fiche">${esc(c.name)}</button>
+      <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" data-bulle="Voir la fiche">${esc(c.name)}</button>
       ${renderReputationStars(c)}
-      <span class="mission-pick-state mission-pick-state--${state.kind}"${state.title?` title="${esc(state.title)}"`:""}>${esc(state.label)}</span>
+      <span class="mission-pick-state mission-pick-state--${state.kind}"${state.title?` data-bulle="${esc(state.title)}"`:""}>${esc(state.label)}</span>
     </label>`;
   }).join("")+`<p class="mission-roster-empty" hidden>Personne ne correspond.</p>`;
   // Les tags : « Tous » (le filtre éteint, à l'ouverture), puis ceux que porte au moins l'un d'eux.
@@ -1226,8 +1226,8 @@ function renderMissionSquad(){
   const box=$("mission-squad-slots");
   hideMissionChoiceHover();
   box.innerHTML=chosen.map(c=>`<div class="mission-slot" data-hover-card="${c.id}">
-      <span class="mission-slot-portrait" title="${esc(c.name)}">${renderAvatar(c,{variant:"compact",kind:"portrait"})}<button type="button" class="mission-slot-remove" data-squad-remove="${c.id}" aria-label="Retirer ${esc(c.name)}" title="Retirer"></button></span>
-      <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" title="Voir la fiche">${esc(c.name)}</button>
+      <span class="mission-slot-portrait" data-bulle="${esc(c.name)}">${renderAvatar(c,{variant:"compact",kind:"portrait"})}<button type="button" class="mission-slot-remove" data-squad-remove="${c.id}" aria-label="Retirer ${esc(c.name)}" data-bulle="Retirer"></button></span>
+      <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" data-bulle="Voir la fiche">${esc(c.name)}</button>
       ${renderReputationStars(c)}
     </div>`).join("")
     +Array.from({length:Math.max(0,empty)},()=>`<div class="mission-slot mission-slot--empty" aria-hidden="true"><span class="mission-slot-portrait"></span></div>`).join("")
@@ -1633,7 +1633,7 @@ function duelButtonHtml(c){
   const company=game.campaign.company;
   if(!company.roster.includes(c)||c.id===company.captainId) return "";
   const check=campaignRules().canChallenge(game.campaign,c.id),copy=duelCopy();
-  return `<button type="button" class="secondary sheet-duel-btn" data-duel-challenge="${esc(c.id)}"${check.ok?"":" disabled"} title="${esc(check.ok?copy.button_tip||"":check.reason)}">${esc(copy.button||"Défier")}</button>`;
+  return `<button type="button" class="secondary sheet-duel-btn" data-duel-challenge="${esc(c.id)}"${check.ok?"":" disabled"} data-bulle="${esc(check.ok?copy.button_tip||"":check.reason)}">${esc(copy.button||"Défier")}</button>`;
 }
 function challengeFromSheet(mercenaryId){
   const m=game.campaign?.company.roster.find(x=>String(x.id)===String(mercenaryId));
@@ -2661,7 +2661,7 @@ function renderMissionReputation(reputation){
   if(!reputation) return '<span class="muted">—</span>';
   const parts=Object.entries(REPUTATION_SOURCES)
     .filter(([key])=>Math.round(reputation.sources[key]))
-    .map(([key,label])=>`<span class="${reputation.sources[key]<0?"xp-loss":"xp-gain"}" title="${esc(signed(reputation.sources[key]))}">${esc(label)} ${reputation.sources[key]<0?"▼":"▲"}</span>`);
+    .map(([key,label])=>`<span class="${reputation.sources[key]<0?"xp-loss":"xp-gain"}" data-bulle="${esc(signed(reputation.sources[key]))}">${esc(label)} ${reputation.sources[key]<0?"▼":"▲"}</span>`);
   const before=starRules().personal(reputation.before),after=starRules().personal(reputation.after);
   const detail=v=>starDetail("Réputation",v,starRules().personal(v));
   if(starChange(before,after)) parts.push(`<strong class="${after.level>before.level?"stat-up":"stat-down"}">${renderStarLevel(before,detail(reputation.before))} → ${renderStarLevel(after,detail(reputation.after))}</strong>`);
@@ -2683,8 +2683,8 @@ function renderMissionProgression(entries){
     const gained=[...Object.entries(xp.stats||{}),...Object.entries(xp.resistances||{}),...skills.filter(([,n])=>n>0),...spells]
       .filter(([,n])=>Math.round(n))
       .map(([name,n])=>`<span class="${n<0?"xp-loss":"xp-gain"}">${esc(progressionLabel(name))} ${signed(n)}</span>`)
-      .concat(Math.round(regression)?[`<span class="xp-loss" title="Les autres armes et styles reculent quand on en pratique un">Autres armes ${signed(regression)}</span>`]:[])
-      .concat(Math.round(schoolLoss)?[`<span class="xp-loss" title="Les deux écoles opposées reculent quand on pratique une école">Écoles opposées ${signed(schoolLoss)}</span>`]:[])
+      .concat(Math.round(regression)?[`<span class="xp-loss" data-bulle="Les autres armes et styles reculent quand on en pratique un">Autres armes ${signed(regression)}</span>`]:[])
+      .concat(Math.round(schoolLoss)?[`<span class="xp-loss" data-bulle="Les deux écoles opposées reculent quand on pratique une école">Écoles opposées ${signed(schoolLoss)}</span>`]:[])
       .join(" ");
     const moved=visibleProgressionChanges(changes)
       .map(c=>`<strong class="${c.shownAfter>c.shownBefore?"stat-up":"stat-down"}">${esc(c.family==="spells"?spellProgressionLabel(c.code):progressionLabel(c.name))} ${c.shownBefore} → ${c.shownAfter} ${c.shownAfter>c.shownBefore?"▲":"▼"}</strong>`).join(" ");
@@ -5665,7 +5665,7 @@ function renderMissionRoster(units){
   return units.filter(u=>!u.vanished&&missionShownToPlayer(u)).map(u=>{
     const pct=Math.max(0,Math.min(100,Math.round(u.hp/u.pvMax*100)));
     return `
-    <div class="mission-roster-row ${u.team} ${u.alive?"":"down"}${missionActiveUnit()===u?" active":""}"${missionDomainAttr(u)} data-unit-id="${esc(String(u.id))}" title="Centrer la carte sur ${esc(u.character.name)}">
+    <div class="mission-roster-row ${u.team} ${u.alive?"":"down"}${missionActiveUnit()===u?" active":""}"${missionDomainAttr(u)} data-unit-id="${esc(String(u.id))}" data-bulle="Centrer la carte sur ${esc(u.character.name)}">
       ${renderMissionPortrait(u,"compact")}
       <div class="mission-roster-copy">
         <strong>${esc(u.character.name)}</strong>
@@ -5681,7 +5681,7 @@ function renderMissionRoster(units){
 function renderMissionInitiative(){
   const m=game.mission,u=missionActiveUnit();
   const shown=x=>x.alive&&!x.offMap&&!x.vanished&&!x.raised&&missionShownToPlayer(x);
-  const chip=(x,done)=>`<li class="mission-init ${x.team}${x===u?" active":""}${done?" done":""}"${missionDomainAttr(x)} data-unit-id="${esc(String(x.id))}" title="${esc(x.character.name)} — initiative ${Math.round(m.engine.initiative(x))}${done?" — a joué":""}">`
+  const chip=(x,done)=>`<li class="mission-init ${x.team}${x===u?" active":""}${done?" done":""}"${missionDomainAttr(x)} data-unit-id="${esc(String(x.id))}" data-bulle="${esc(x.character.name)} — initiative ${Math.round(m.engine.initiative(x))}${done?" — a joué":""}">`
     +`${renderMissionPortrait(x,"compact")}</li>`;
   const players=m.playerOrder.filter(shown),enemies=m.enemyOrder.filter(shown);
   return players.map(x=>chip(x,m.phase==="player"&&x.acted)).join("")
@@ -5704,7 +5704,7 @@ function renderMissionActiveCard(u){
       <span class="mission-meter hp${missionHpClass(pct)}"><b style="width:${pct}%"></b><em>${Math.max(0,u.hp)} / ${u.pvMax} PV</em></span>
       ${knows?`<span class="mission-meter mana"><b style="width:${manaMax?Math.round(Math.max(0,mana)/manaMax*100):0}%"></b><em>${Math.floor(mana)} / ${manaMax} mana</em></span>`:""}
       <small>Mouvement ${u.movementRemaining}/${moveMax} · Set ${u.activeSet} · ${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}${offhand?" + "+esc(offhand.name):""}</small>
-      <span class="mission-pips"><i class="${u.attackAvailable?"on":""}" title="Action principale${u.attackAvailable?" disponible":" utilisée"}">Principale</i><i class="${u.quickAvailable?"on":""}" title="Action rapide${u.quickAvailable?" disponible":" utilisée"}">Rapide</i></span>
+      <span class="mission-pips"><i class="${u.attackAvailable?"on":""}" data-bulle="Action principale${u.attackAvailable?" disponible":" utilisée"}">Principale</i><i class="${u.quickAvailable?"on":""}" data-bulle="Action rapide${u.quickAvailable?" disponible":" utilisée"}">Rapide</i></span>
     </div>`;
 }
 
@@ -6007,29 +6007,29 @@ function renderMission(){
     if(targets.has(key)) classes.push(m.mode==="move"||m.phase==="deploy"?"reachable":missionSpellMode()?"spell-target":"targetable");
     else if(inRange.has(key)) classes.push("in-range");
     const about=missionCellLabel(q,r);
-    if(about) title=` title="${esc(about.charAt(0).toUpperCase()+about.slice(1))}"`;
+    if(about) title=` data-bulle="${esc(about.charAt(0).toUpperCase()+about.slice(1))}"`;
     const magma=missionTerrainAt(q,r);
-    if(magma){ classes.push("magma"); title=` title="Flaque de magma : infranchissable jusqu’au tour ${magma.untilTurn}"`; }
+    if(magma){ classes.push("magma"); title=` data-bulle="Flaque de magma : infranchissable jusqu’au tour ${magma.untilTurn}"`; }
     if(m.spellTarget&&m.spellTarget.q===q&&m.spellTarget.r===r) classes.push("spell-chosen");
     const mire=missionMireAt(q,r);
-    if(mire){ classes.push("mire"); title=` title="Bourbier : on ne peut plus s’y déplacer jusqu’au tour ${mire.untilTurn}"`; }
+    if(mire){ classes.push("mire"); title=` data-bulle="Bourbier : on ne peut plus s’y déplacer jusqu’au tour ${mire.untilTurn}"`; }
     const fog=missionFogAt(q,r);
-    if(fog){ classes.push("fog"); title=` title="Brouillard : coupe la ligne de vue jusqu’au tour ${fog.untilTurn}"`; }
+    if(fog){ classes.push("fog"); title=` data-bulle="Brouillard : coupe la ligne de vue jusqu’au tour ${fog.untilTurn}"`; }
     const snow=missionBlizzardAt(q,r);
-    if(snow){ classes.push("blizzard"); title=` title="Blizzard : froid à chaque tour, déplacement réduit, on n’y voit pas à travers (jusqu’au tour ${snow.untilTurn})"`; }
+    if(snow){ classes.push("blizzard"); title=` data-bulle="Blizzard : froid à chaque tour, déplacement réduit, on n’y voit pas à travers (jusqu’au tour ${snow.untilTurn})"`; }
     const flames=missionFlameAt(q,r);
-    if(flames){ classes.push("flames"); title=` title="Mur de flammes : brûle qui y entre ou s’y trouve (jusqu’au tour ${flames.untilTurn})"`; }
+    if(flames){ classes.push("flames"); title=` data-bulle="Mur de flammes : brûle qui y entre ou s’y trouve (jusqu’au tour ${flames.untilTurn})"`; }
     const swarmCell=missionSwarmAt(q,r);
-    if(swarmCell){ classes.push("swarm"); title=` title="Nuée d’insectes : les ennemis de son invocateur y perdent Perception et Dextérité (jusqu’au tour ${swarmCell.untilTurn})"`; }
+    if(swarmCell){ classes.push("swarm"); title=` data-bulle="Nuée d’insectes : les ennemis de son invocateur y perdent Perception et Dextérité (jusqu’au tour ${swarmCell.untilTurn})"`; }
     const storm=missionStormAt(q,r);
-    if(storm){ classes.push("storm"); title=` title="Tempête : la foudre frappe au hasard dans la zone (encore ${storm.turnsLeft} tour${storm.turnsLeft>1?"s":""})"`; }
+    if(storm){ classes.push("storm"); title=` data-bulle="Tempête : la foudre frappe au hasard dans la zone (encore ${storm.turnsLeft} tour${storm.turnsLeft>1?"s":""})"`; }
     if(targets.has(key)&&m.mode==="move"){
       const near=zones?.near.get(key)?.length?zones.near.get(key):null;
       const risk=missionPathOpportunityCount(u,near||zones?.far.get(key)||[]);
       const notes=[near?"":"Second mouvement : sans attaque",risk?`Provoque ${risk} attaque${risk>1?"s":""} d’opportunité`:""].filter(Boolean);
       if(!near) classes.push("second-move");
       if(risk) classes.push("provokes");
-      if(notes.length) title=` title="${notes.join(" · ")}"`;
+      if(notes.length) title=` data-bulle="${notes.join(" · ")}"`;
     }
     cells+=`<button class="${classes.join(" ")}" data-hex-q="${q}" data-hex-r="${r}"${title} style="left:${p.x-MISSION_MAP.size}px;top:${p.y-MISSION_MAP.size}px"></button>`;
   }
@@ -6057,7 +6057,7 @@ function renderMission(){
       <span class="token-ring">${renderMissionPortrait(unit,"battle")}</span>
       ${unit.alive?`<span class="token-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
       ${unit.alive&&m.engine.mountOf?.(unit)?(()=>{ const h=unit.mount,hp=Math.max(0,Math.min(100,Math.round(h.hp/h.pvMax*100)));
-        return `<span class="token-hp token-mount-hp${missionHpClass(hp)}" title="${esc(h.character.name)} : ${Math.max(0,h.hp)} / ${h.pvMax} PV"><i style="width:${hp}%"></i></span>`; })():""}
+        return `<span class="token-hp token-mount-hp${missionHpClass(hp)}" data-bulle="${esc(h.character.name)} : ${Math.max(0,h.hp)} / ${h.pvMax} PV"><i style="width:${hp}%"></i></span>`; })():""}
       <strong>${esc(unit.character.name.split(" ")[0])}</strong>
       <em>${unit.alive&&unit.fleeing?"En fuite":Math.max(0,unit.hp)+"/"+unit.pvMax+" PV"}</em>
     </div>`;
@@ -6104,8 +6104,8 @@ function renderMission(){
   const secondOnly=Boolean(u)&&u.movementRemaining<=0&&missionCanSecondMove(u);
   $("mission-move-btn").textContent=secondOnly?"Second mouvement":"Se déplacer";
   $("mission-move-btn").classList.toggle("is-second",secondOnly);
-  $("mission-move-btn").title=secondOnly?"Renoncer à l’attaque pour un second mouvement":"";
-  $("mission-charge-btn").title=availability.chargeNone
+  $("mission-move-btn").dataset.bulle=secondOnly?"Renoncer à l’attaque pour un second mouvement":"";
+  $("mission-charge-btn").dataset.bulle=availability.chargeNone
     ?`Personne à charger : il faut une course de ${e.movementBase(u)} à ${2*e.movementBase(u)} cases, tout droit ou en biais, sans personne ni obstacle`:"";
   // « Attaquer à deux mains » : seulement avec une arme « Au choix » tenue seule.
   const twoHandsBtn=$("mission-two-hands-btn");
@@ -6150,7 +6150,7 @@ function renderMission(){
   const surrender=$("mission-surrender-btn");
   if(surrender){ surrender.classList.toggle("hidden",!m.duel||m.over); surrender.disabled=Boolean(m.over||m.phase!=="player"); }
   $("mission-leave-btn").disabled=!m.over;
-  $("mission-leave-btn").title=m.over?"":"Disponible une fois le combat terminé";
+  $("mission-leave-btn").dataset.bulle=m.over?"":"Disponible une fois le combat terminé";
 }
 
 // Console allégée : les jets de repérage qui se suivent (3 et plus) sont regroupés dans une ligne dépliable.

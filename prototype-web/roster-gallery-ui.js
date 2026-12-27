@@ -20,7 +20,7 @@ function rosterPage(list,index,size=ROSTER_PAGE){
   return {page,count,items:list.slice(page*size,(page+1)*size)};
 }
 function rosterButton(action,label,cls="",value="",disabled=false,tip=""){
-  return `<button type="button" class="${cls}" data-rg="${action}" data-rg-value="${esc(String(value))}"${disabled?" disabled":""}${tip?` title="${esc(tip)}" aria-label="${esc(tip)}"`:""}>${label}</button>`;
+  return `<button type="button" class="${cls}" data-rg="${action}" data-rg-value="${esc(String(value))}"${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}" aria-label="${esc(tip)}"`:""}>${label}</button>`;
 }
 function rosterArrow(right){
   return `<img src="assets/kit/fleches/${right?"droite":"gauche"}.webp" alt="">`;
@@ -105,12 +105,12 @@ function rosterRoleHtml(p,detail=false){
   const tip=(title?.lines||[]).join("\n");
   const hands=p.sets.map((set,i)=>`Jeu ${i+1} · ${rosterHeld(set,true)}`).join("\n");
   return `<span class="role">${title?rosterEmblem(p):""}<span>
-    ${title?`<span class="title-copy" title="${esc(tip)}">${esc(title.name)}</span>`:""}
-    ${detail?"":`<small title="${esc(hands)}">${esc(rosterHeld(p.sets[0]))}</small>`}</span></span>`;
+    ${title?`<span class="title-copy" data-bulle="${esc(tip)}">${esc(title.name)}</span>`:""}
+    ${detail?"":`<small data-bulle="${esc(hands)}">${esc(rosterHeld(p.sets[0]))}</small>`}</span></span>`;
 }
 function rosterMetrics(p){
-  const pay=p.capitaine?"":`<span class="coins" title="${MercenairesRecruitDialogue.dailySalary}"><img src="assets/hud/picto-or.webp" alt="">${fmt(p.tri.salary)} PO</span>`;
-  const bond=p.lien?`<span class="bond" title="Affinité avec le capitaine · ${esc(p.lien.phrase||"")}"><img src="assets/ui/coeurs/plein.svg" alt="Affinité">${p.lien.filled}<small>/10</small></span>`:"";
+  const pay=p.capitaine?"":`<span class="coins" data-bulle="${MercenairesRecruitDialogue.dailySalary}"><img src="assets/hud/picto-or.webp" alt="">${fmt(p.tri.salary)} PO</span>`;
+  const bond=p.lien?`<span class="bond" data-bulle="Affinité avec le capitaine · ${esc(p.lien.phrase||"")}"><img src="assets/ui/coeurs/plein.svg" alt="Affinité">${p.lien.filled}<small>/10</small></span>`:"";
   return `<span class="metrics">${renderReputationStars(p.character)}${p.capitaine?"<em>Capitaine</em>":pay+bond}</span>`;
 }
 function rosterPortrait(p){
@@ -119,8 +119,8 @@ function rosterPortrait(p){
   const lieutenant=isCompanyLieutenant(c);
   const grade=p.capitaine?"Capitaine":lieutenant?`Lieutenant · aura +${fmt(lieutenantAura(c))} Courage`:"";
   return `<span class="face">${renderAvatar(c,{variant:"card",kind:"portrait"})}</span>
-    <span class="ribbon ${color}" title="${esc(s.label)}">${esc(s.label)}</span>
-    ${grade?`<span class="pin" title="${esc(grade)}">${p.capitaine?"♛":"✦"}</span>`:""}`;
+    <span class="ribbon ${color}" data-bulle="${esc(s.label)}">${esc(s.label)}</span>
+    ${grade?`<span class="pin" data-bulle="${esc(grade)}">${p.capitaine?"♛":"✦"}</span>`:""}`;
 }
 function rosterCulture(p){
   const c=p.character;
@@ -262,7 +262,7 @@ function rosterFit(panel=$("roster-panel")){
   for(const [n,w,full,size] of metrics){
     if(w&&full>w+1){
       n.style.fontSize=Math.max(16,Math.floor(size*w/full))+"px";
-      if(!n.title) n.title=n.textContent;
+      if(!n.dataset.bulle) n.dataset.bulle=n.textContent;
     }
   }
 }

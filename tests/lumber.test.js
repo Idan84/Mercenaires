@@ -143,7 +143,7 @@ const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","studyFi
   fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {lumberHtml};")(
   {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(text,m)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a)=>a),()=>"");
 let html=ui.lumberHtml(state);
-assert.match(html,/<summary class="talk-offer-btn" title="[^"]+">Envoyer bûcheronner<\/summary>/);
+assert.match(html,/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer bûcheronner<\/summary>/);
 dice=[0.999,0];
 lumber.send(state,second.id);
 lumber.retry(state,second.id,"intimidate");

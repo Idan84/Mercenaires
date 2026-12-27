@@ -70,7 +70,7 @@ assert.equal(mutiny.rally(state),allies,"tiré une fois");
 assert.deepEqual(mutiny.fighters(state),[a,b]);
 
 // 2. Le combat, à l'écran (mission.js, sans page).
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},open:false,parentElement:{clientWidth:900},dataset:{},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,style:{},open:false,parentElement:{clientWidth:900},dataset:{},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){ this.open=false; },showModal(){ this.open=true; },querySelectorAll(){ return []; }});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

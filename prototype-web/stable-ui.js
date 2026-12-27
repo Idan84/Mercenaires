@@ -85,7 +85,7 @@ function tamingLine(c,item){
   // En mission ou au repos (Idan, 2026-12-01) : en pause.
   const pause=typeof campPause==="function"?campPause(game.campaign,c):null;
   if(pause) return `<span>${esc(rules.isPlanned(t)?"À la Grange : "+pause.planned:"À la Grange : "+pause.now)}</span>`;
-  return `<span title="${esc(tamingOddsText(c,item))}">${rules.isPlanned(t)?"Entre à la Grange demain matin":"À la Grange : jour "+fmt(t.days+1)}</span>`;
+  return `<span data-bulle="${esc(tamingOddsText(c,item))}">${rules.isPlanned(t)?"Entre à la Grange demain matin":"À la Grange : jour "+fmt(t.days+1)}</span>`;
 }
 // Son cavalier (Idan, 2026-12-04 : la fiche au survol partout où l'on parle d'eux ; merc-card-ui.js) : sa pastille.
 function riderChip(c,item){
@@ -98,7 +98,7 @@ function tamingAction(c,item){
   const t=tamingOf(c,item);
   if(t) return `<div class="study-actions"><button type="button" class="cap-btn" data-taming-stop="${esc(t.id)}">${rules.isPlanned(t)?"Annuler":"Le faire sortir"}</button></div>`;
   const check=rules.canTame(c,owner,item.id);
-  return `<div class="study-actions"><button type="button" class="cap-btn" data-taming-start="${esc(item.id)}"${check.ok?"":" disabled"} title="${esc(check.ok?tamingOddsText(c,item):check.reason)}">Apprivoiser</button></div>`;
+  return `<div class="study-actions"><button type="button" class="cap-btn" data-taming-start="${esc(item.id)}"${check.ok?"":" disabled"} data-bulle="${esc(check.ok?tamingOddsText(c,item):check.reason)}">Apprivoiser</button></div>`;
 }
 function startTaming(mountId){
   const c=game.campaign,item=stableRules()?.mountsOf(c).find(i=>String(i.id)===String(mountId)),owner=item&&stableRules().ownerOf(c,item);

@@ -226,13 +226,13 @@ function renderBoardNotice(card,detail=null){
     ${card.missionType?`<p class="board-notice-type">${esc(card.missionType)}</p>`:""}
     <${title} class="board-notice-title"><span class="board-notice-name${nameSize(card.name||card.title)}">${esc(card.name||card.title)}</span>${card.place?`<span class="board-notice-place">de ${esc(card.place)}</span>`:""}</${title.split(" ")[0]}>
     <span class="board-notice-rule" aria-hidden="true"><i></i></span>
-    <span class="board-notice-level" title="${esc(card.difficulty.label)}">${levelStars(card.difficulty.level,card.difficulty.label)}</span>
+    <span class="board-notice-level" data-bulle="${esc(card.difficulty.label)}">${levelStars(card.difficulty.level,card.difficulty.label)}</span>
     ${detail||`<div class="board-notice-stats">
-      <span title="Récompense"><img class="board-notice-gold" src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(card.gold))}</b></span>
-      <span title="Durée">${missionIcon("hourglass")}${esc(card.duration)}</span>
+      <span data-bulle="Récompense"><img class="board-notice-gold" src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(card.gold))}</b></span>
+      <span data-bulle="Durée">${missionIcon("hourglass")}${esc(card.duration)}</span>
     </div>`}
     ${card.scheduled?`<p class="board-notice-stamp">Départ demain</p>
-    <p class="board-notice-departure"><button type="button" data-expedition-cancel="${esc(card.scheduled)}" title="Au jour J, on organise J+1 : on peut encore changer d’avis avant le départ.">Annuler le départ</button></p>`:""}
+    <p class="board-notice-departure"><button type="button" data-expedition-cancel="${esc(card.scheduled)}" data-bulle="Au jour J, on organise J+1 : on peut encore changer d’avis avant le départ.">Annuler le départ</button></p>`:""}
   </article>`;
 }
 function boardPageHtml(notices,page){
@@ -422,7 +422,7 @@ function openExpeditionDialog(id,pick=false){
     const role=characterTitle(m)?.name||"";
     const src=mercenaryAvatarUrl(m);
     return `<${tag} class="person ${i%cols===0?"first":""} ${i>=(lines-1)*cols?"end":""}"
-        title="${esc([m.name,role,pet&&"avec "+pet].filter(Boolean).join(" · "))}"
+        data-bulle="${esc([m.name,role,pet&&"avec "+pet].filter(Boolean).join(" · "))}"
         ${pick?'type="button" aria-pressed="false"':""}>
       <span class="face"><span>${esc(avatarInitials(m))}</span>${src?`<img alt="" src="${esc(src)}" onerror="this.hidden=true">`:""}</span>
       <span class="copy"><span class="name">${esc(m.name)}</span><span class="role">${esc(role)}</span>

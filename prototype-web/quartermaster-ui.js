@@ -81,7 +81,7 @@ function stockTabs(items,view,key="tab",attr="data-stock-tab"){
   return stockKinds().map(([kind,label])=>{
     const active=kind===view[key],n=count(kind);
     const src=kind==="sale"?"hud/picto-or":"intendance/"+kind;
-    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" ${attr}="${kind}" title="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}><img src="assets/${src}.webp" alt=""><b>${label}</b><small>${n}</small></button>`;
+    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" ${attr}="${kind}" data-bulle="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}><img src="assets/${src}.webp" alt=""><b>${label}</b><small>${n}</small></button>`;
   }).join("");
 }
 function fillStockDetail(panel,card,info,actions){
@@ -131,7 +131,7 @@ function renderStock(items){
   list.innerHTML=page.map(line=>`<div class="qm-line">${line.map(g=>`<section class="stock-group" style="--span:${g.rows.length}" data-stock-group="${esc(g.key)}">
     <h3>${esc(g.category)}</h3><ul class="stock-grid" style="--span:${g.rows.length}">${g.rows.map(row=>stockTileMarkup(row,"data-stock-id")).join("")}</ul>
     </section>`).join("")}</div>`).join("")||'<p class="stock-empty">Stock vide</p>';
-  for(const name of list.querySelectorAll?.(".stock-group h3")||[]) name.title=name.textContent;
+  for(const name of list.querySelectorAll?.(".stock-group h3")||[]) name.dataset.bulle=name.textContent;
   const header=$("qm-category");
   if(!header) return;
   header.textContent=stockLabel(stockView.tab)+"  ·  "+items.filter(i=>stockKind(i)===stockView.tab).length;

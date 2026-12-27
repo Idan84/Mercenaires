@@ -93,7 +93,7 @@ assert.equal(usurer.pending(state).kind,"warning");
 assert.equal(usurer.armyBudget(state),Math.round(5*boss.reputation/3));
 
 // 4. Le combat d'avertissement, à l'écran (mission.js, sans page) : un tour, puis il s'arrête ; rien ne compte.
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},open:false,parentElement:{clientWidth:900},dataset:{},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,style:{},open:false,parentElement:{clientWidth:900},dataset:{},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){ this.open=false; },showModal(){ this.open=true; },querySelectorAll(){ return []; }});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

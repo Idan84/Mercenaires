@@ -59,7 +59,7 @@ function memorialTrainingText(c){
   const students=typeof schoolStudents==="function"?schoolStudents(c,room.code):[];
   const title=typeof schoolStudentsTitle==="function"?schoolStudentsTitle(c,students):"";
   const level=(Math.round(room.level*10)/10).toLocaleString("fr-FR");
-  return `<div class="mm-course" title="${esc(title)}">
+  return `<div class="mm-course" data-bulle="${esc(title)}">
     <img alt="" src="assets/pictos/ecole-necromancie.webp"><strong>${esc(room.trains)}</strong>
     Niveau <b>${level}</b><em></em><b>${fmt(students.length)} / ${fmt(room.places)}</b>
     ${room.places>1?"places occupées":"place occupée"}</div>`;
@@ -81,7 +81,7 @@ function memorialDate(day){
 
 function memorialPortraitHtml(entry){
   const profile=entry.profile||{name:entry.name};
-  return `<button type="button" class="memorial-portrait" data-memorial-open="${esc(entry.id)}" title="${esc(entry.name)} · ${esc(historyDate(entry.day))}">
+  return `<button type="button" class="memorial-portrait" data-memorial-open="${esc(entry.id)}" data-bulle="${esc(entry.name)} · ${esc(historyDate(entry.day))}">
     <span class="mm-pic">${renderAvatar(profile,{variant:"card",kind:"portrait"})}</span>
     <span class="mm-name">${esc(entry.name)}</span><span class="mm-date">${esc(memorialDate(entry.day))}</span>
   </button>`;
@@ -94,7 +94,7 @@ function memorialGallery(list,c){
   const portraits=list.slice(start,start+MEMORIAL_SIZE).map(memorialPortraitHtml).join("");
   return `<div class="mm-center ${list.length?"":"mm-vacant"}">
     <div class="mm-head"><div class="mm-cap">${esc(copy.eyebrow)}</div><h2>${esc(copy.title)}</h2></div>
-    ${list.length?`<div class="mm-num" title="${esc(copy.intro)}">${esc(memorialCountText(list.length))}</div>
+    ${list.length?`<div class="mm-num" data-bulle="${esc(copy.intro)}">${esc(memorialCountText(list.length))}</div>
     <div class="mm-grid">${portraits}</div>
     <div class="mm-page"><span class="mm-rule"></span>
       ${pages>1?memorialTurn(-1,"Page précédente",!page)+(page+1)+" / "+pages+memorialTurn(1,"Page suivante",page===pages-1):""}
@@ -111,7 +111,7 @@ function memorialDetailHtml(entry){
     <div class="mm-right">
       <h2>${esc(entry.name)}</h2>
       ${people?`<p class="mm-people">${esc(people)}</p>`:""}${memorialCross}
-      <p class="mm-died" title="${esc(historyDate(entry.day))}">${esc(memorialFill(copy.died,{date:memorialDate(entry.day)},female))}</p>
+      <p class="mm-died" data-bulle="${esc(historyDate(entry.day))}">${esc(memorialFill(copy.died,{date:memorialDate(entry.day)},female))}</p>
       <p class="mm-days">${esc(memorialFill(copy.days,{jours:historyPlural(days,"jour","jours")},female))}</p>
       <h3 class="mm-label">${esc(copy.cause)}</h3>
       <p class="mm-cause">${esc(text.cause)}</p>

@@ -117,7 +117,7 @@ assert.match(full,new RegExp(`<h4>Au cachot \\(3 / 3\\)</h4><div class="merc-til
 assert.match(full,new RegExp(`>${other.name}</button>\\s*<span class="merc-mini-state merc-mini-state--busy">depuis aujourd’hui</span>`));
 assert.equal(ui.dungeonChoiceHtml(master),"","plus de cellule libre");
 dungeon.release(state,other.id);
-assert.match(ui.dungeonHtml(state),/<summary class="talk-offer-btn" title="[^"]+">Envoyer au cachot<\/summary>/);
+assert.match(ui.dungeonHtml(state),/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer au cachot<\/summary>/);
 assert.match(ui.dungeonChoiceHtml(master),new RegExp(`<button type="button" data-dungeon-jail="${master.id}" data-dungeon-dialog>Au cachot !</button>`));
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","persuasion-ui.js"),"utf8"),/!result\.accepted&&typeof dungeonChoiceHtml==="function"\?dungeonChoiceHtml\(m\):""/);
 const ui2=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");

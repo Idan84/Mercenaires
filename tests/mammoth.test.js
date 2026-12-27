@@ -83,7 +83,7 @@ assert.ok(herd.length >= 6 && herd.length <= 12 && herd.every(e => e.taille === 
 
 // 5. Des combats entiers : un ogre à dos de mammouth dans notre équipe, puis contre une harde. Personne ne se chevauche
 // au départ, et chaque combat se termine.
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

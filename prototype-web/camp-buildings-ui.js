@@ -438,7 +438,7 @@ function campRoomsList(c,code){
   return `<div class="building-rooms">${rooms.map(room=>{
     const row=rules.campBuildingRow(room),level=rules.buildingLevel(c,room);
     return `<div class="building-room building-room--${esc(room)}">
-        <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,room,level)}</span>${campTraineesLine(c,room,level)}</div>
+        <div class="building-info"><strong data-bulle="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,room,level)}</span>${campTraineesLine(c,room,level)}</div>
         ${campBuildingAction(c,room,level)}${captainTrainingButton(c,room)}
       </div>`;
   }).join("")}</div>`;
@@ -453,7 +453,7 @@ function campBuildingCard(c,code){
   if(!row||row.requiert||row.lieu) return "";
   const level=rules.buildingLevel(c,code);
   return `<article class="building-card building-card--care building-card--${esc(code)}">
-      <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,code,level)}</span>${campTraineesLine(c,code,level)}</div>
+      <div class="building-info"><strong data-bulle="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,code,level)}</span>${campTraineesLine(c,code,level)}</div>
       ${campBuildingAction(c,code,level)}${captainTrainingButton(c,code)}
       ${campRoomsList(c,code)}
       ${code==="magic_school"&&typeof studyListHtml==="function"?studyListHtml(c):""}

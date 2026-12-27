@@ -26,7 +26,7 @@ const bottom=html.slice(html.indexOf('<div class="game-bottom-bar">'),html.index
 const placesNav=bottom.slice(bottom.indexOf('<nav class="hud-places"'),bottom.indexOf("</nav>"));
 const actionsNav=bottom.slice(bottom.indexOf('<nav class="hud-actions"'),bottom.indexOf("</nav>",bottom.indexOf('<nav class="hud-actions"')));
 const pictos=nav=>[...nav.matchAll(/<button id="(hud-[\w-]+-btn)" class="hud-nav"([^>]*)><img class="hud-nav-img" src="([^"]+)" alt="" width="200" height="200"><span class="hud-nav-label">([^<]+)<\/span><\/button>/g)]
-  .map(([,id,attrs,src,label])=>({id,src,label,scene:attrs.match(/data-hud-scene="(\w+)"/)?.[1],action:attrs.match(/data-hud-action="(\w+)"/)?.[1],disabled:/\sdisabled\b/.test(attrs),title:attrs.match(/title="([^"]+)"/)?.[1]}));
+  .map(([,id,attrs,src,label])=>({id,src,label,scene:attrs.match(/data-hud-scene="(\w+)"/)?.[1],action:attrs.match(/data-hud-action="(\w+)"/)?.[1],disabled:/\sdisabled\b/.test(attrs),title:attrs.match(/data-bulle="([^"]+)"/)?.[1]}));
 const places=pictos(placesNav),actions=pictos(actionsNav);
 assert.deepEqual(places.map(p=>p.label),["Château","Taverne","Dortoir","Marchand","Intendance","Construction"],"dans l'ordre des images d'Idan (1 à 6)");
 assert.deepEqual(places.map(p=>p.scene),["home","tavern","dormitory","merchant","quartermaster","company"],"chaque picto ouvre son lieu");
@@ -80,7 +80,7 @@ assert.match(css,/\.hud-context \.hud-menu-list\.is-closing\{pointer-events:none
 assert.match(actionsNav,/<ul id="hud-context-menu" class="hud-menu-list" role="menu" aria-label="Ce lieu" hidden><\/ul>/);
 assert.match(actionsNav,/id="hud-journal-btn" class="hud-nav" type="button" data-hud-action="journal" aria-expanded="false" aria-controls="hud-journal"/);
 assert.ok(bottom.indexOf('class="hud-play"')<bottom.indexOf('class="hud-actions"'),"à droite du bouton play");
-assert.match(bottom,/<button id="hud-next-day-btn" class="hud-play" type="button" aria-label="Jour suivant" title="Jour suivant"><img class="hud-play-img" src="assets\/hud\/next\.webp"/,"le bouton d'Idan");
+assert.match(bottom,/<button id="hud-next-day-btn" class="hud-play" type="button" aria-label="Jour suivant" data-bulle="Jour suivant"><img class="hud-play-img" src="assets\/hud\/next\.webp"/,"le bouton d'Idan");
 assert.ok(fs.existsSync(path.join(WEB,"assets","hud","next.webp")));
 assert.match(bottom,/<img class="hud-ornament" alt="" aria-hidden="true" hidden>/,"l'anneau, posé quand la culture en a un");
 assert.match(bottom,/<section id="hud-journal" class="hud-journal" aria-label="Journal de la compagnie" hidden>\s*<ol id="game-action-lines" class="hud-journal-lines"/,"le journal, fermé tant qu'on ne clique pas sur son picto");
@@ -231,7 +231,7 @@ assert.match(tavernJs,/document\.body\.dataset\.tavernView=view;\n  \/\/ [^\n]*\
 // Le Marchand de la barre suit les marchands du jour (merchant-ui.js) : Serge, toujours là (Idan, 2026-12-23), et
 // l'itinérant quand il passe ; leurs noms au survol.
 assert.match(merchantJs,/hudButton\.disabled=!itinerant&&!village;/);
-assert.match(merchantJs,/hudButton\.title=here\.length\?\(here\.length>1\?"Marchands : ":"Marchand : "\)\+here\.join\(", "\):"Pas de marchand aujourd’hui";/);
+assert.match(merchantJs,/hudButton\.dataset\.bulle=here\.length\?\(here\.length>1\?"Marchands : ":"Marchand : "\)\+here\.join\(", "\):"Pas de marchand aujourd’hui";/);
 
 // --- Le bouton du lieu et les actions (screen-ui.js) ---------------------------------------------------------------------
 const els={};
@@ -315,16 +315,16 @@ combatBtn.offsetLeft=120;
 el("hud-action-menu").dataset={};
 el("hud-action-menu").style={};
 right.updateHudCombat();
-assert.deepEqual([combatBtn.disabled,combatBtn.title],[true,"Pas de combat aujourd’hui"]);
+assert.deepEqual([combatBtn.disabled,combatBtn.dataset.bulle],[true,"Pas de combat aujourd’hui"]);
 const camp=(id,status,name)=>({id,status,offer:{campName:name,fields:{lieu:"Brumecendre"},place:{nom:name+" de Brumecendre"}}});
 fakeGame.campaign.expeditions=[camp("e1","outbound","Camp orque"),camp("e2","arrived","Camp gobelin")];
 right.updateHudCombat();
-assert.deepEqual([combatBtn.disabled,combatBtn.title],[false,"Commencer le combat"]);
+assert.deepEqual([combatBtn.disabled,combatBtn.dataset.bulle],[false,"Commencer le combat"]);
 right.runHudAction("combat",combatBtn);
 assert.deepEqual(done.shift(),["combat","e2"],"la fenêtre « Commencer le combat » de l'escouade arrivée");
 fakeGame.campaign.expeditions[0].status="arrived";
 right.updateHudCombat();
-assert.equal(combatBtn.title,"2 combats vous attendent");
+assert.equal(combatBtn.dataset.bulle,"2 combats vous attendent");
 right.runHudAction("combat",combatBtn);
 assert.deepEqual(done,[],"plusieurs : on choisit d'abord");
 assert.equal(el("hud-action-menu").hidden,false);
@@ -345,15 +345,15 @@ const talkBtn=el("hud-talk-btn");
 talkBtn.dataset={hudAction:"talk"};
 talkBtn.offsetLeft=300;
 right.updateHudTalks();
-assert.deepEqual([talkBtn.disabled,talkBtn.title],[true,"Personne ne vous attend"]);
+assert.deepEqual([talkBtn.disabled,talkBtn.dataset.bulle],[true,"Personne ne vous attend"]);
 talks=[{key:"salary:2",label:"Zia veut vous parler de son salaire"}];
 right.updateHudTalks();
-assert.deepEqual([talkBtn.disabled,talkBtn.title],[false,"Zia veut vous parler de son salaire"]);
+assert.deepEqual([talkBtn.disabled,talkBtn.dataset.bulle],[false,"Zia veut vous parler de son salaire"]);
 right.runHudAction("talk",talkBtn);
 assert.deepEqual(done.shift(),["parler","salary:2"]);
 talks=[{key:"desertion:1",label:"Brak veut quitter la compagnie"},...talks];
 right.updateHudTalks();
-assert.equal(talkBtn.title,"2 discussions vous attendent");
+assert.equal(talkBtn.dataset.bulle,"2 discussions vous attendent");
 right.runHudAction("talk",talkBtn);
 assert.deepEqual([el("hud-action-menu").hidden,el("hud-action-menu").style.left,[...el("hud-action-menu").innerHTML.matchAll(/data-hud-pick="([\w:]+)">([^<]+)</g)].map(m=>m[1])],
   [false,"300px",["desertion:1","salary:2"]],"dans l'ordre qu'on veut");

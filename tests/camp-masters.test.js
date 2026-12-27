@@ -183,13 +183,13 @@ const PANELS={doctore:"doctore-panel",veteran:"veteran-panel",bladeMaster:"blade
 const renderMasterPanels=()=>{ for(const [post,id] of Object.entries(PANELS)) ui.renderSchoolDirectorPanel(post,$(id)); };
 renderMasterPanels();
 // Nommer (Chatty, 2026-12-24) : un bouton capitaine ouvre le registre du dispensaire (camp-buildings-ui.js, openPostPicker).
-assert.match(elements["doctore-panel"].innerHTML,/<button type="button" class="cap-btn" data-post-picker="doctore" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un Doctore<\/button>/);
+assert.match(elements["doctore-panel"].innerHTML,/<button type="button" class="cap-btn" data-post-picker="doctore" data-bulle="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un Doctore<\/button>/);
 const doctorePicks=ui.schoolPostCandidates(state,"doctore");
 const order=doctorePicks.map(m=>ui.postSkillValue("doctore",m));
 assert.ok(order.length>=1&&order.join()===[...order].sort((a,b)=>b-a).join(),"les plus résistants d'abord");
 for(const id of [captain.id,survivor.id,fencer.id]) assert.ok(!doctorePicks.some(m=>m.id===id));
 assert.match(elements["veteran-panel"].innerHTML,/<small>Le Vétéran<\/small><strong>/);
-assert.match(elements["veteran-panel"].innerHTML,/title="Boucliers \d+ · /);
+assert.match(elements["veteran-panel"].innerHTML,/data-bulle="Boucliers \d+ · /);
 assert.match(elements["veteran-panel"].innerHTML,/data-post="veteran" data-director-recall>Lui retirer le poste<\/button>/);
 assert.match(elements["blade-master-panel"].innerHTML,/<small>Le Maître des lames<\/small>/);
 {
@@ -201,7 +201,7 @@ assert.match(elements["blade-master-panel"].innerHTML,/<small>Le Maître des lam
   const box={innerHTML:""};
   tiled.renderSchoolDirectorPanel("veteran",box);
   assert.match(box.innerHTML,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${survivor.id}" data-character-id="${survivor.id}">`));
-  assert.match(box.innerHTML,/<span class="merc-mini-state merc-mini-state--ready" title="Boucliers \d+ · [^"]+">Le Vétéran<\/span>/);
+  assert.match(box.innerHTML,/<span class="merc-mini-state merc-mini-state--ready" data-bulle="Boucliers \d+ · [^"]+">Le Vétéran<\/span>/);
   assert.match(box.innerHTML,/<button type="button" class="cap-btn" data-post="veteran" data-director-recall>Lui retirer le poste<\/button>/);
 }
 {

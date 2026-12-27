@@ -80,7 +80,7 @@ const herd = rules.buildEnemies(rules.createOffer({code: "hunt_triceratops", lev
 assert.ok(herd.length >= 7 && herd.length <= 14 && herd.every(e => e.taille === "grande" && e.mount?.code === "triceratops"), "7 à 14 tricératops : " + herd.length);
 
 // 5. Des combats entiers : un ogre à dos de tricératops, puis contre un troupeau ; chacun se termine.
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

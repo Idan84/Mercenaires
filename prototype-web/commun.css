@@ -24,3 +24,15 @@
   padding:0;border:0;background:none;color:var(--bordeaux,#7a1f1c);font:500 48px/1 "EB Garamond",Georgia,serif;cursor:pointer;
   transition:transform .12s}
 :root .croix:is(:hover,:focus-visible){transform:scale(1.15)}
+/* Infobulles du jeu (picto-ui.js : data-bulle, data-bulle-titre ; pictos). Ici pour toutes les pages, la création
+   du capitaine comprise. L’ancrage et le déclencheur restent propres à chaque vue. */
+#picto-tip,.sheet-stat-tip,.hc-tag-bulle{
+  display:none;max-width:340px;padding:9px 12px;border:1px solid #b38c48;border-radius:5px;background:#2c1f14;
+  box-shadow:0 5px 12px rgba(0,0,0,.5);font:500 17px/1.18 var(--police-texte,"EB Garamond",Georgia,serif);
+  color:#efe1c2;text-align:left;white-space:normal;overflow-wrap:anywhere;-webkit-text-stroke:0}
+#picto-tip strong,.sheet-stat-tip strong,.hc-tag-bulle b{display:block;margin-bottom:3px;font:700 21px/1.15 var(--police-texte,"EB Garamond",Georgia,serif);color:#f0d395}
+#picto-tip small,.hc-tag-bulle small{display:block;margin-top:6px;border-top:1px solid #b38c4866;padding-top:5px;font:italic 500 17px/1.15 var(--police-texte,"EB Garamond",Georgia,serif);color:#f6d797}
+#picto-tip{position:fixed;z-index:96;width:max-content;pointer-events:none}
+#picto-tip.is-visible{display:grid;gap:2px}
+#picto-tip small{order:1}
+#picto-tip small:empty{display:none}

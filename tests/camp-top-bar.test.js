@@ -30,10 +30,10 @@ assert.deepEqual(pictos,["assets/hud/picto-or.webp","assets/hud/picto-bois.webp"
   "assets/hud/picto-salaires.webp","assets/hud/picto-mercenaires.webp"]);
 assert.doesNotMatch(top+css,/hud-resource-label/,"plus de mot à la place du picto");
 for(const p of pictos) assert.ok(fs.existsSync(path.join(WEB,p)),p);
-assert.match(top,/<button id="hud-pause-btn" type="button" aria-label="Ouvrir le menu de pause \(Échap\)" title="Menu \(Échap\)"><span class="hud-icon" data-hud-icon="menu"><\/span><\/button>/);
+assert.match(top,/<button id="hud-pause-btn" type="button" aria-label="Ouvrir le menu de pause \(Échap\)" data-bulle="Menu \(Échap\)"><span class="hud-icon" data-hud-icon="menu"><\/span><\/button>/);
 assert.match(js,/  menu:'<path d="M4\.5 7h15M4\.5 12h15M4\.5 17h15"\/>',/);
 // Le menu de l'accueil du camp est retiré : les mercenaires de la barre ouvrent « Mes mercenaires » (souris et clavier).
-assert.match(top,/<div class="hud-stat hud-stat--link" title="Mes mercenaires : [^"]+" data-hud-scene="mercenaries" data-destination="Mes mercenaires" role="button" tabindex="0">/);
+assert.match(top,/<div class="hud-stat hud-stat--link" data-bulle="Mes mercenaires : [^"]+" data-hud-scene="mercenaries" data-destination="Mes mercenaires" role="button" tabindex="0">/);
 assert.match(js,/\$\("game-hud"\)\.addEventListener\("keydown",event=>\{\n    const button=event\.target\.closest\?\.\('\[role="button"\]\[data-hud-scene\]'\);/);
 
 // --- Mise en page --------------------------------------------------------------------------------------------------------

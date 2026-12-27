@@ -163,7 +163,7 @@ const departed = campaign.departExpedition(state, [state.company.roster[1].id], 
 assert.equal(departed.ok, true, departed.reason);
 
 // 6. Des combats entiers contre des bêtes, et la capture.
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

@@ -60,7 +60,7 @@ function lieutenantsWindowHtml(c){
   // Une place par quartier libre ; elle s'ouvre si les mercenaires suffisent pour un lieutenant de plus (10 chacun).
   const free=Math.max(0,quarters-lieutenants.length);
   const reasons=Array.from({length:free},(_,i)=>rules.blocker(c,i)?.reason||(candidates.length?"":copy.nobody||""));
-  const slots=reasons.map(why=>`<button type="button" class="person slot" data-lieutenant-pick${why?` disabled title="${esc(why)}"`:""}><span class="plus" aria-hidden="true">+</span><span class="slot-label">${esc(copy.appoint||"")}</span></button>`).join("");
+  const slots=reasons.map(why=>`<button type="button" class="person slot" data-lieutenant-pick${why?` disabled data-bulle="${esc(why)}"`:""}><span class="plus" aria-hidden="true">+</span><span class="slot-label">${esc(copy.appoint||"")}</span></button>`).join("");
   const note=reasons.find(Boolean)||"";
   return `${head(copy.title||"Lieutenants")}<section class="lt-body"><div class="cards">${cards}${slots}</div>
     ${note?`<p class="lt-note">${esc(note)}</p>`:""}</section>`;

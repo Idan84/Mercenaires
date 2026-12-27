@@ -188,7 +188,7 @@ const ui = new Function("game", "campaignRules", "fmt", "esc", "tavernLog", "sav
   {campaign: state, referenceData: reference}, () => rules, fmt, esc, (text, kind) => lines.push([text, kind]), () => {}, () => {});
 assert.equal(rules.dungeonRules.release(state, student.id).ok, true);
 let shown = ui.stableHtml(state);
-assert.match(shown, new RegExp(`data-taming-start="${unicorn.id}"[^>]*title="Chaque jour : [^"]+"[^>]*>Apprivoiser</button>`));
+assert.match(shown, new RegExp(`data-taming-start="${unicorn.id}"[^>]*data-bulle="Chaque jour : [^"]+"[^>]*>Apprivoiser</button>`));
 assert.doesNotMatch(shown, new RegExp(`data-taming-start="${horse.id}"`), "déjà apprivoisée");
 ui.startTaming(unicorn.id);
 assert.deepEqual(lines.pop(), [`${student.name} entre demain matin à la Grange du dresseur pour apprivoiser sa licorne.`, "turn"]);

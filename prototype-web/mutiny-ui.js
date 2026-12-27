@@ -43,9 +43,9 @@ function mutinyOwedHtml(c,members){
   const copy=mutinyCopy().scene||{},debts=campaignRules().debtRules,gold=Math.max(0,Number(c.company.gold)||0);
   return `<ul class="mutiny-owed">${members.map(m=>{
     const amount=debts.owedTo(c,m.id),short=gold<amount;
-    return `<li><span class="mutiny-face" title="${esc(m.name)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</span>
+    return `<li><span class="mutiny-face" data-bulle="${esc(m.name)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</span>
       <span>${esc(mutinyFill(copy.owed,m,{montant:fmt(amount)}))}</span>
-      <button type="button" class="cap-btn debt-repay" data-mutiny="repay" data-mutiny-member="${esc(m.id)}"${short?` disabled title="${esc(copy.short||"")}"`:""}>${esc(mutinyFill(copy.options?.repay,m,{montant:fmt(amount)}))}</button></li>`;
+      <button type="button" class="cap-btn debt-repay" data-mutiny="repay" data-mutiny-member="${esc(m.id)}"${short?` disabled data-bulle="${esc(copy.short||"")}"`:""}>${esc(mutinyFill(copy.options?.repay,m,{montant:fmt(amount)}))}</button></li>`;
   }).join("")}</ul>`;
 }
 function mutinyChoicesHtml(keys){

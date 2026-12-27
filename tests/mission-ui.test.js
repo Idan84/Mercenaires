@@ -37,7 +37,7 @@ Math.random=()=>((seed=(seed*16807)%2147483647)/2147483647);
 const generator=createGenerator(reference,{random:Math.random,nameGenerator:(people,id)=>people+" "+id});
 const captain=generator.createCaptain({id:1});
 
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

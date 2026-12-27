@@ -53,7 +53,7 @@ function renderCampCalendar() {
     node.classList.add("is-new");
   }
   document.getElementById("hud-day").textContent = `Jour ${date.campaignDay}`;
-  document.getElementById("hud-calendar").title = `${date.dateLabel}, an ${date.year} — ${date.era}\n« ${date.quote} »`;
+  document.getElementById("hud-calendar").dataset.bulle = `${date.dateLabel}, an ${date.year} — ${date.era}\n« ${date.quote} »`;
 }
 
 if (typeof module !== "undefined" && module.exports) {

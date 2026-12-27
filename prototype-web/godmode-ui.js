@@ -50,9 +50,9 @@ const Godmode=(()=>{
       <label>Peuple<select id="godmode-people"></select></label>
       <label>Culture<select id="godmode-culture"></select></label>
       <div class="godmode-actions">
-        <button type="button" id="godmode-prev" title="Culture précédente, appliquée aussitôt">◀</button>
+        <button type="button" id="godmode-prev" aria-label="Culture précédente" data-bulle="Culture précédente, appliquée aussitôt">◀</button>
         <button type="button" id="godmode-apply" class="godmode-apply">Appliquer</button>
-        <button type="button" id="godmode-next" title="Culture suivante, appliquée aussitôt">▶</button>
+        <button type="button" id="godmode-next" aria-label="Culture suivante" data-bulle="Culture suivante, appliquée aussitôt">▶</button>
       </div>
       <p id="godmode-status" class="godmode-status" role="status"></p>
       <p class="godmode-label">Bâtiments : tout de suite et sans rien payer</p>

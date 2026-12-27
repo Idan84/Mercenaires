@@ -76,7 +76,7 @@ function renderSchoolDirectorPanel(post="director",panel=null){
       panel.innerHTML=renderPostHolder(director,{title:MercenairesCampPosts.postName(post,director,"titre"),detail,action:`<button type="button" class="talk-offer-btn"${postAttr} data-director-recall>${esc(copy.recall||"")}</button>`});
       return;
     }
-    panel.innerHTML=`<div class="steward-card director-card" title="${esc(detail)}">
+    panel.innerHTML=`<div class="steward-card director-card" data-bulle="${esc(detail)}">
       <button type="button" class="steward-face" data-character-id="${esc(director.id)}" aria-label="Voir la fiche de ${esc(director.name)}">${renderAvatar(director,{variant:"compact",kind:"portrait"})}</button>
       <div class="steward-info"><small>${esc(MercenairesCampPosts.postName(post,director,"titre"))}</small><strong>${esc(director.name)}</strong></div>
       <button type="button" class="talk-offer-btn"${postAttr} data-director-recall>${esc(copy.recall||"")}</button>
@@ -86,11 +86,11 @@ function renderSchoolDirectorPanel(post="director",panel=null){
   const building=schoolDirectorRules(post).post.building;
   if(!(rules.buildingLevel(c,building)>0)){
     // Les maîtres n'apparaissent qu'une fois leur bâtiment construit.
-    panel.innerHTML=post==="director"?`<p class="medic-locked" title="${esc(copy.no_school||"")}">${esc(copy.appoint||"")}</p>`:"";
+    panel.innerHTML=post==="director"?`<p class="medic-locked" data-bulle="${esc(copy.no_school||"")}">${esc(copy.appoint||"")}</p>`:"";
     return;
   }
   panel.innerHTML=schoolPostCandidates(c,post).length
-    ?`<button type="button" class="cap-btn" data-post-picker="${esc(post)}" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`
+    ?`<button type="button" class="cap-btn" data-post-picker="${esc(post)}" data-bulle="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`
     :"<p>Aucun candidat disponible.</p>";
 }
 

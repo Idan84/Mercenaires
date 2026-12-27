@@ -103,7 +103,7 @@ assert.ok(engine.hitProbability(unit(human), foe, "melee", 1, {factor: 5}) <= 10
 // Plus d'étape Blesser (Idan, 2026-12-24) : la charge aérienne multiplie le Toucher et les dégâts.
 
 // 4. L'écran de combat : la course au-dessus de la mêlée.
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

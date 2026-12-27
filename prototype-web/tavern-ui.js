@@ -320,7 +320,7 @@ function setTalkFolded(dialog,folded){
     const label=folded?"Déplier la fiche":"Replier la fiche";
     button.setAttribute("aria-expanded",String(!folded));
     button.setAttribute("aria-label",label);
-    button.title=label;
+    button.dataset.bulle=label;
   }
 }
 

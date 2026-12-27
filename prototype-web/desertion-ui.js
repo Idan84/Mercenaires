@@ -40,7 +40,7 @@ function desertionChoices(m,entry){
 }
 function desertionChoicesHtml(m,entry){
   return `<ol class="talk-options">${desertionChoices(m,entry).map(o=>
-    `<li><button type="button" data-desertion="${o.key}" data-desertion-member="${esc(m.id)}"${o.ok?"":` disabled title="${esc(o.reason)}"`}>${esc(o.label)}</button></li>`).join("")}</ol>`;
+    `<li><button type="button" data-desertion="${o.key}" data-desertion-member="${esc(m.id)}"${o.ok?"":` disabled data-bulle="${esc(o.reason)}"`}>${esc(o.label)}</button></li>`).join("")}</ol>`;
 }
 // La scène : ses répliques (lines, {who,text}) et sa demande en cours (entry) ; sa fenêtre, ou la bulle de sa fiche complète
 // (Idan, 2026-12-06 : « ça permet au joueur de voir qui est qui »).

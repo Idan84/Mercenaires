@@ -107,7 +107,7 @@ const card=new Function("game","campaignRules","renderAvatar","fmt","esc","rende
   {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,()=>"");
 state.day+=1;
 let shown=card.poisonStudyHtml(state);
-assert.match(shown,/<summary class="talk-offer-btn" title="[^"]+">Apprendre l’empoisonnement<\/summary>/);
+assert.match(shown,/<summary class="talk-offer-btn" data-bulle="[^"]+">Apprendre l’empoisonnement<\/summary>/);
 assert.match(shown,new RegExp(`class="steward-pick" data-course="poison" data-armor-offer="${second.id}"`));
 assert.doesNotMatch(shown,new RegExp(`data-armor-offer="${student.id}"`),"il sait déjà");
 dice=[0];

@@ -45,7 +45,7 @@ function renderMedicPanel(panel=$("medic-panel")){
       panel.innerHTML=renderPostHolder(medic,{title:MercenairesCampPosts.postName("medic",medic,"titre"),detail,action:`<button type="button" class="talk-offer-btn" data-medic-recall>${esc(copy.recall||"")}</button>`});
       return;
     }
-    panel.innerHTML=`<div class="steward-card medic-card" title="${esc(detail)}">
+    panel.innerHTML=`<div class="steward-card medic-card" data-bulle="${esc(detail)}">
       <button type="button" class="steward-face" data-character-id="${esc(medic.id)}" aria-label="Voir la fiche de ${esc(medic.name)}">${renderAvatar(medic,{variant:"compact",kind:"portrait"})}</button>
       <div class="steward-info"><small>${esc(MercenairesCampPosts.postName("medic",medic,"titre"))}</small><strong>${esc(medic.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-medic-recall>${esc(copy.recall||"")}</button>
@@ -53,15 +53,15 @@ function renderMedicPanel(panel=$("medic-panel")){
     return;
   }
   if(!(rules.buildingLevel(c,"dispensary")>0)){
-    panel.innerHTML=`<p class="medic-locked" title="${esc(copy.no_dispensary||"")}">${esc(copy.appoint||"")}</p>`;
+    panel.innerHTML=`<p class="medic-locked" data-bulle="${esc(copy.no_dispensary||"")}">${esc(copy.appoint||"")}</p>`;
     return;
   }
   const picks=medicCandidates(c).map(m=>{
       const arriving=!medicRules().canOffer(c,m).ok;
-      return `<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick" data-medic-offer="${esc(m.id)}"${arriving?` disabled title="Il rejoint la compagnie demain matin."`:` title="Médecine ${fmt(medicSkill(m))}"`}>
+      return `<button type="button" data-merc-hover="${esc(m.id)}" class="steward-pick" data-medic-offer="${esc(m.id)}"${arriving?` disabled data-bulle="Il rejoint la compagnie demain matin."`:` data-bulle="Médecine ${fmt(medicSkill(m))}"`}>
         ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>Médecine ${fmt(medicSkill(m))}</small></button>`;
     }).join("");
-  panel.innerHTML=picks?`<details class="steward-offer"><summary class="talk-offer-btn" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
+  panel.innerHTML=picks?`<details class="steward-offer"><summary class="talk-offer-btn" data-bulle="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
 }
 
 // Sa réponse à la nomination, dans la boîte de dialogue des échanges : il accepte toujours (Idan, 2026-12-01).

@@ -107,7 +107,7 @@ let fightSeed = 71;
 const random = () => ((fightSeed = (fightSeed * 16807) % 2147483647) / 2147483647);
 Math.random = random;
 const missionRulesApi = Missions.createMissionRules({reference, random});
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

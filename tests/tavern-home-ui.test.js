@@ -16,7 +16,7 @@ const css=fs.readFileSync(path.join(root,"prototype-web/styles.css"),"utf8");
 const home=html.slice(html.indexOf('<div id="tavern-home"'),html.indexOf('<section id="tavern-missions-view"'));
 assert.ok(!/<button/.test(home),"plus de boutons sur l'accueil de la taverne");
 assert.ok(!/tavern-talk-btn/.test(html+css+js),"plus de bulle sur le tavernier");
-assert.match(html,/<button id="hud-tavern-btn" class="hud-nav" type="button" data-hud-scene="tavern" title="Taverne">/,"le picto de la barre");
+assert.match(html,/<button id="hud-tavern-btn" class="hud-nav" type="button" data-hud-scene="tavern" data-bulle="Taverne">/,"le picto de la barre");
 assert.ok(!/hud-tavern-menu|setHudTavernMenu|chooseHudTavern/.test(html+js),"plus de menu déroulant");
 // Une zone : la taverne, puis la salle (ou le dialogue du tavernier).
 const pick=new Function("openCampScene","openTavernTalk","showTavernView",

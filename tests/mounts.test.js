@@ -132,7 +132,7 @@ const courage = engine.resolveCourage(foot, rider.mount, {ok: true, mode: "melee
 assert.equal(courage.subject, rider);
 
 // 3. L'écran de combat (mission.js, comme les autres tests).
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

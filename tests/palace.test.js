@@ -105,7 +105,7 @@ const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","tavernL
   fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {palaceHtml,logCampWork};")(
   {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(message,kind)=>lines.push([message,kind]),text=>String(text||""),()=>"");
 const html=ui.palaceHtml(state);
-assert.match(html,/<summary class="talk-offer-btn" title="[^"]+">Envoyer au Palais<\/summary>/);
+assert.match(html,/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer au Palais<\/summary>/);
 assert.match(html,new RegExp(`<h4>Au Palais \\(1 / 2\\)</h4>[\\s\\S]*>${second.name}</button>[\\s\\S]*<button type="button" class="cap-btn" data-course="palace" data-work-withdraw="${second.id}">Retirer`));
 ui.logCampWork(morning.palace,"palace");
 assert.deepEqual(lines,[["Palais des plaisirs : 273 PO.","turn"]]);

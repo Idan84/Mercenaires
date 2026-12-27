@@ -164,7 +164,7 @@ assert.equal(engine.resolvePoison(sk).resisted, true);
 
 // 5. Le nécromancien en combat : il lève son Armée d'os, relève un mort, lance Flèche de mort ; nos mercenaires en
 // combat automatique ne jouent pas ces sorts.
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

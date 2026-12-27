@@ -68,7 +68,7 @@ const extract=(source,begin,end)=>{
   assert.ok(a>=0 && b>a,begin+" → "+end);
   return source.slice(a,b);
 };
-const node=()=>({textContent:"",title:"",offsetWidth:0,classList:{add(){},remove(){}}});
+const node=()=>({textContent:"",dataset:{},offsetWidth:0,classList:{add(){},remove(){}}});
 const nodes=Object.fromEntries(["hud-calendar","hud-date","hud-day"].map(id=>[id,node()]));
 const fakeGame={campaign:{day:31,company:{}},referenceData:reference,tavernSelected:null};
 const render = new Function("game","document","campaignCalendarDate",
@@ -80,7 +80,7 @@ const render = new Function("game","document","campaignCalendarDate",
 render();
 assert.equal(nodes["hud-date"].textContent,"31 Brumecendre","compact (Idan, 2026-11-11) : le nom du jour passe au survol");
 assert.equal(nodes["hud-day"].textContent,"Jour 31");
-assert.match(nodes["hud-calendar"].title,/^Druiden 31 Brumecendre, an 842 — Âge des Couronnes Brisées\n« .+ »$/);
+assert.match(nodes["hud-calendar"].dataset.bulle,/^Druiden 31 Brumecendre, an 842 — Âge des Couronnes Brisées\n« .+ »$/);
 fakeGame.campaign.day=32;
 render();
 // Le premier du mois : « 1er » partout (camp-calendar.js, short ; audit, Idan, 2026-12-27).

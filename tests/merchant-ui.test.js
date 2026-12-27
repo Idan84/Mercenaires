@@ -13,7 +13,7 @@ const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt
 const nodes = {};
 // Un nœud de test : innerHTML, et juste ce que la fiche de droite lit (les cases de la grille, le panneau de détail).
 const tileNode = () => ({attrs:{}, setAttribute(k, v){ this.attrs[k] = v; }, querySelector:() => null});
-const node = id => nodes[id] || (nodes[id] = {innerHTML:"", textContent:"", disabled:false, open:false, showModal(){ this.open = true; }, close(){ this.open = false; },
+const node = id => nodes[id] || (nodes[id] = {innerHTML:"", textContent:"", disabled:false, dataset:{}, open:false, showModal(){ this.open = true; }, close(){ this.open = false; },
   tiles:[], detail:{innerHTML:"", querySelector:() => ({querySelector:() => null, clientHeight:0})},
   querySelectorAll(sel){ if(sel !== "[data-merchant-pick]") return []; const n = (this.innerHTML.match(/data-merchant-pick=/g) || []).length;
     while(this.tiles.length < n) this.tiles.push(tileNode()); this.tiles.length = n; return this.tiles; },
@@ -31,16 +31,16 @@ const campaignStub = {companyRenown:() => ({total:400}), villageMarket:null};
 const merchantHome = {trading:false, render(){}};
 const campPages = (page, count) => count < 2 ? "" : `<pages ${page + 1}/${count}>`;
 const ui = new Function("game","$","esc","fmt","gearTile","gearIcon","renderAvatar","itemPublicName","itemBaseName","tavernLog","saveGame","renderGame",
-  "campaignRules","affinityRules","MercenairesMerchants","merchantHome","campPages","renderItemCard","pageWheel",
+  "campaignRules","affinityRules","MercenairesMerchants","merchantHome","campPages","renderItemCard","pageWheel","MercenairesRecruitDialogue",
   js + "\nreturn {renderMerchant,merchantView,merchantPage,turnMerchantPage,pickMerchantItem,logMerchantMorning,openMerchantTalk,merchantSteward,renderMerchantPortrait,villageTotals};")(
   game, node, esc, String, (slot, it) => `<tile ${it.id}>`, icon => `<icon ${icon}>`, m => `<avatar ${m.name}>`, it => it.name, () => "", () => {}, () => {}, () => {},
-  () => campaignStub, () => null, {}, merchantHome, campPages, it => `<card ${it.id}>`, () => () => {});
+  () => campaignStub, () => null, {}, merchantHome, campPages, it => `<card ${it.id}>`, () => () => {}, require("../game-core/recruit-dialogue.js"));
 const detail = () => node("merchant-content").detail.innerHTML;
 
 // Pas de marchand : le Marchand de la barre du bas est grisé (Idan, 2026-11-14), rien à droite.
 ui.renderMerchant();
 assert.equal(node("hud-merchant-btn").disabled, true);
-assert.equal(node("hud-merchant-btn").title, "Pas de marchand aujourd’hui");
+assert.equal(node("hud-merchant-btn").dataset.bulle, "Pas de marchand aujourd’hui");
 assert.equal(node("merchant-content").innerHTML, "");
 
 // Thorval est là : son nom au survol du Marchand ; rien à droite tant que le menu de gauche n'a rien ouvert.
@@ -49,7 +49,7 @@ visit = {merchant:{id:"thorval-poudredefeu", name:"Thorval Poudredefeu", culture
   buyback:it => it.name === "Pistolet" ? {specialty:true, price:1900} : it.name === "Gambison" ? {specialty:false, price:null} : {specialty:false, price:20}};
 ui.renderMerchant();
 assert.equal(node("hud-merchant-btn").disabled, false);
-assert.equal(node("hud-merchant-btn").title, "Marchand : Thorval Poudredefeu");
+assert.equal(node("hud-merchant-btn").dataset.bulle, "Marchand : Thorval Poudredefeu");
 assert.equal(node("merchant-content").innerHTML, "");
 // Acheter (V6 validée par Idan) : l'étal en cases de 5 × 2, du plus cher au moins cher, deux articles identiques en une
 // case « 2 », le prix sous la case (en rouge s'il est trop cher) ; la fiche de la case choisie à droite, le prix sur le bouton.
@@ -65,7 +65,7 @@ assert.ok(content.indexOf("<tile a1>") < content.indexOf("<tile a0>"));
 assert.match(content, /<span class="merchant-price is-short">7182 PO<\/span>/);
 assert.match(content, /<span class="merchant-price">739 PO<\/span>/);
 assert.doesNotMatch(content + detail(), /44|ffinit/, "l'affinité n'est pas affichée");
-assert.match(detail(), /<card a1>[\s\S]*Or insuffisant[\s\S]*data-merchant-buy="1" disabled>Acheter · 7182 PO<\/button>/, "la première case, trop chère");
+assert.match(detail(), /<card a1>[\s\S]*Pas assez d’or[\s\S]*data-merchant-buy="1" disabled>Acheter · 7182 PO<\/button>/, "la première case, trop chère");
 assert.equal(node("merchant-content").tiles[0].attrs["aria-pressed"], "true");
 ui.pickMerchantItem(1);
 assert.match(detail(), /<card a0>[\s\S]*data-merchant-buy="0">Acheter · 739 PO<\/button>/);
@@ -78,7 +78,7 @@ ui.merchantPage.picked = 0;
 ui.renderMerchant();
 content = node("merchant-content").innerHTML;
 assert.match(content, /<nav class="stock-tabs" role="tablist" aria-label="Réserves">/);
-assert.match(content, /class="stock-tab active" aria-selected="true" data-merchant-kind="weapon" title="Armes" aria-label="Armes : 3">/);
+assert.match(content, /class="stock-tab active" aria-selected="true" data-merchant-kind="weapon" data-bulle="Armes" aria-label="Armes : 3">/);
 assert.match(content, /data-merchant-kind="potion"[^>]*disabled/, "catégorie vide : grisée");
 assert.match(content, /<h3 class="qm-category">Réserves de la compagnie<\/h3>/);
 assert.doesNotMatch(content, /<tile s4>/, "l'armure est dans son onglet");
@@ -112,7 +112,7 @@ ui.merchantPage.page = 0;
 // Son portrait, quand l'image existe (ses initiales sinon) ; l'intendant qui négocie, par son visage (dans l'accueil).
 assert.match(ui.renderMerchantPortrait(visit.merchant), /class="merchant-initials">TP</);
 assert.match(ui.renderMerchantPortrait({...visit.merchant, portrait:"assets/merchants/thorval-poudredefeu.png"}), /<img src="assets\/merchants\/thorval-poudredefeu\.png" alt="">/);
-assert.match(ui.merchantSteward({name:"Brunhild"}), /title="Brunhild négocie pour vous"><avatar Brunhild>/);
+assert.match(ui.merchantSteward({name:"Brunhild"}), /data-bulle="Brunhild négocie pour vous"><avatar Brunhild>/);
 assert.equal(ui.merchantSteward(null), "");
 
 // « Rien que pour toi, capitaine » : le bouton Parler s'allume ; sa réplique, l'objet, « Je prends » ou « Pas aujourd'hui ».
@@ -159,7 +159,7 @@ visit = null;
 ui.merchantView.tab = "buy"; ui.merchantView.who = null;
 ui.renderMerchant();
 assert.equal(node("hud-merchant-btn").disabled, false, "Serge est toujours là");
-assert.equal(node("hud-merchant-btn").title, "Marchand : Serge Quivantou");
+assert.equal(node("hud-merchant-btn").dataset.bulle, "Marchand : Serge Quivantou");
 ui.merchantView.tab = "goods";
 ui.renderMerchant();
 content = node("merchant-content").innerHTML;
@@ -170,7 +170,7 @@ assert.match(content, /<img src="assets\/hud\/picto-bois\.webp" alt=""><div><h3>
 assert.match(content, /<p class="village-course">Cours du jour <b>1,20 PO l’unité<\/b>\s*<strong class="village-change village-change--up">\+5,3 %<\/strong><\/p>/);
 assert.match(content, /class="qm-button cap-btn" data-village-buy="wood">Acheter · 120 PO<\/button>/);
 assert.match(content, /class="qm-button cap-btn" data-village-sell="wood">Vendre · 114 PO<\/button>/);
-assert.match(content, /data-village-sell="stone" disabled title="Il faut 100 unités">/, "50 pierres : pas un lot");
+assert.match(content, /data-village-sell="stone" disabled data-bulle="Il faut 100 unités">/, "50 pierres : pas un lot");
 assert.match(content, /<blockquote class="village-opinion">« Ça sent la hausse, Capitaine\. Je le sens dans mon genou\. »<\/blockquote>/);
 assert.match(content.split('aria-label="Pierre"')[1], /<strong class="village-change">0 %<\/strong>/, "sans variation le premier jour : 0 %");
 // Les totaux suivent le nombre de lots : le prix du lot (arrondi par le moteur) × les lots ; rien si la saisie est invalide.
@@ -185,7 +185,7 @@ assert.deepEqual([t.valid, t.buy.label, t.buy.disabled, t.sell.disabled], [false
 visit = {merchant:{id:"thorval-poudredefeu", name:"Thorval Poudredefeu", culture:"Nains du chaos", portrait:null}, offers:[], buyback:() => ({price:1})};
 ui.merchantView.who = null;
 ui.renderMerchant();
-assert.equal(node("hud-merchant-btn").title, "Marchands : Serge Quivantou, Thorval Poudredefeu");
+assert.equal(node("hud-merchant-btn").dataset.bulle, "Marchands : Serge Quivantou, Thorval Poudredefeu");
 // Chez l'itinérant, Bois et pierre n'existe pas : l'accueil referme les échanges en changeant de marchand.
 ui.merchantView.tab = "buy";
 ui.renderMerchant();

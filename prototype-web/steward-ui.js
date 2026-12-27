@@ -58,7 +58,7 @@ function renderStewardPanel(panel=$("steward-panel")){
   // En tête de l'Intendance, la petite carte d'avant ; dans Ma Compagnie, sa petite fiche (Idan, 2026-12-04).
   const compact=panel===$("steward-panel")||typeof renderPostHolder!=="function";
   const appoint=()=>stewardCandidates(game.campaign).length?
-    `<button type="button" class="cap-btn" data-post-picker="steward" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`:"";
+    `<button type="button" class="cap-btn" data-post-picker="steward" data-bulle="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`:"";
   // À l'Intendance, la carte du directeur (merc-card-ui.js), comme au Dispensaire et à l'École ; l'icône ouvre sa discussion.
   const card=typeof renderDirectorCard==="function"&&panel===$("steward-panel");
   if(steward&&isOldSteward(steward)){
@@ -70,7 +70,7 @@ function renderStewardPanel(panel=$("steward-panel")){
         talk:"data-steward-talk",detail});
       return;
     }
-    panel.innerHTML=`<div class="steward-card" title="${esc(detail)}">
+    panel.innerHTML=`<div class="steward-card" data-bulle="${esc(detail)}">
       <button type="button" class="steward-face" data-steward-talk aria-label="${esc(copy.talk)}">${oldStewardPortrait(steward,"compact")}</button>
       <div class="steward-info"><small>${esc(MercenairesCampPosts.postName("steward",steward,"titre"))}</small><strong>${esc(steward.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>
@@ -88,7 +88,7 @@ function renderStewardPanel(panel=$("steward-panel")){
       panel.innerHTML=renderDirectorCard({holder:steward,title:postNoun("steward",steward),talk:"data-steward-talk",detail});
       return;
     }
-    panel.innerHTML=`<div class="steward-card" title="${esc(detail)}">
+    panel.innerHTML=`<div class="steward-card" data-bulle="${esc(detail)}">
       <button type="button" class="steward-face" data-character-id="${esc(steward.id)}" data-merc-hover="${esc(steward.id)}" aria-label="Voir la fiche de ${esc(steward.name)}">${renderAvatar(steward,{variant:"compact",kind:"portrait"})}</button>
       <div class="steward-info"><small>${esc(MercenairesCampPosts.postName("steward",steward,"titre"))}</small><strong>${esc(steward.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>
@@ -158,7 +158,7 @@ function renderStewardTalk(){
   t.page=Math.min(t.page||0,pages-1);
   const start=t.page*6;
   $("steward-talk-options").innerHTML=options.slice(start,start+6).map((o,i)=>
-    `<li><button type="button" data-steward-choice="${o.key}"${o.arg!=null?` data-arg="${esc(String(o.arg))}"`:""}${o.disabled?" disabled":""} title="${esc(o.detail||o.label)}">
+    `<li><button type="button" data-steward-choice="${o.key}"${o.arg!=null?` data-arg="${esc(String(o.arg))}"`:""}${o.disabled?" disabled":""} data-bulle="${esc(o.detail||o.label)}">
      <span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${esc(o.label)}</span></button></li>`).join("");
   $("steward-pages").innerHTML=campPages(t.page,pages,'data-steward-choice="prev"','data-steward-choice="next"');
   t.pages=pages;

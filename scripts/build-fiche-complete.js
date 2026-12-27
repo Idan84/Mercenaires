@@ -9,8 +9,7 @@
 // Usage : node scripts/build-fiche-complete.js <dossier de la base> [images.json]
 //   <dossier de la base> : la base de l'artefact recopiée telle quelle (un dossier par collection, un JSON par document :
 //   tabs/, cards/, blocs/, rendus/) ; images.json : les petites images de la page (étoiles, cœurs), en data: URI.
-// Le gabarit (BIBLE) et les cuirs par culture sont ceux de la page de l'artefact, repris ici à la main : à mettre à jour
-// avec elle.
+// Le gabarit (BIBLE) est celui de la page de l'artefact, repris ici à la main : à mettre à jour avec elle.
 const fs=require("node:fs");
 const path=require("node:path");
 
@@ -36,12 +35,8 @@ const COMMUNS=new Set(["bandeau","sy3evmp4tqm5npiuam7n"]);
 const estCommun=(id,t)=>COMMUNS.has(id)||/^visible/i.test(t?.name||"");
 // Ce que la fiche affiche sans être une carte du tableau (artefact : V_ITEMS) : la barre des onglets, le bouton Discuter.
 const VIRTUELS=new Set(["v-onglets","v-discuter"]);
-// Le cuir de la première ligne, par culture (artefact : CADRES ; réglages d'Idan au 28/11 pour les Elfes noirs) : la texture
-// du kit en tuile de 512 px × grain %, sous un voile de sa teinte assombri de sombre %.
-const CUIRS={
-  "elfes-noirs":{voile:"12,2,16",sombre:15,grain:260,fond:"#1d1220"},
-  "elfes-sylvains":{voile:"4,18,6",sombre:20,grain:100,fond:"#1d1220"}
-};
+// Le cuir de la première ligne n'est plus exporté : la fiche complète prend le cartouche de la fiche au survol (Idan,
+// réponse D4), avec les réglages du kit (culture-kits.json).
 // Les images de l'artefact (publiées avec sa page) et leur place dans le jeu : les mêmes fichiers (vérifié octet par octet).
 const CHEMINS={
   "kit/anneau.webp":"assets/kit/cadres/anneau.webp",
@@ -119,8 +114,7 @@ const sortie={
   rendus:Object.fromEntries(Object.entries(rendus).filter(([id])=>id!=="css-commun"&&blocs[id])
     .map(([id,r])=>[id,{css:traduit(r.css),html:traduit(r.html),textes:r.textes||{}}])),
   css_commun:traduit(rendus["css-commun"]?.css||""),
-  images:imagesFile?JSON.parse(fs.readFileSync(imagesFile,"utf8")):{},
-  cuirs:CUIRS
+  images:imagesFile?JSON.parse(fs.readFileSync(imagesFile,"utf8")):{}
 };
 for(const id of Object.keys(blocs)) if(!rendus[id]) console.warn("Bloc sans rendu (laissé dans la bible) :",id);
 const out=path.join(ROOT,"data/reference/fiche-complete.json");

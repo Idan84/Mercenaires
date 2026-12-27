@@ -28,7 +28,7 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Bulles de la fiche complète : une seule définition au lieu de trois.
 - [x] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4) : la fiche
   complète passe par `CultureCuirs.cartouche`, avec les réglages du kit.
-- [ ] Bible : la section `cuirs` (Elfes noirs, Elfes sylvains) n'est plus lue ; à retirer avec le CSS commun.
+- [x] La section `cuirs` de l'export (recopiée à la main dans `build-fiche-complete.js`) est retirée : plus rien ne la lisait.
 - [x] Recette des cuirs : plus de copie dans `styles.css` (`.hc-leather` lit les seules variables du module).
 - [ ] Bible : la recette des cuirs recopiée dans `css_commun` ; avec le CSS commun.
 - [ ] Bible : le préambule recopié dans chaque rendu passe dans `css_commun` ; `.bouton--off` lit le grisé commun.
@@ -70,6 +70,9 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
   donc deux fois plus souvent que les autres. On en retire un ?
 - [ ] Parchemin : bord de 80 px au camp, 68 à l'École, 100 à la création du capitaine (que suit la charte) ; ombre
   légère à la Cantine, plus forte à la création. Une seule épaisseur et une seule ombre ?
+- [ ] Elfes noirs, cartouche du nom : la fiche complète avait tes réglages du 28/11 (voile 15 %, grain 260) ; le
+  survol et le pop-up, ceux du kit (30 %, 100). Avec D4, les trois prennent ceux du kit. Tu préfères ceux du 28/11 ?
+  (je les mets alors dans le kit, pour les trois)
 - [ ] Croix : bordeaux partout (le Dortoir et la Construction avaient une croix encre) ; encre partout, ou bordeaux ?
 
 ## Autres chantiers en attente

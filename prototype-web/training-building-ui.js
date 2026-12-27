@@ -34,15 +34,28 @@ const trainingBuildingUi=(()=>{
   const PAGES=new Set(["batiment_entrainement","grange","cachot"]);
   // Le registre des montures de la Grange (barn-ui.js), s'il est chargé.
   const barn=()=>typeof barnUi!=="undefined"?barnUi:null;
+  // La cour du Ludus (ludus-ui.js), si elle est chargée.
+  const ludus=()=>typeof ludusUi!=="undefined"?ludusUi:null;
   const handles=code=>PAGES.has(parcheminUi.pageOf(code)?.cle);
-  function reset(){ room="";plans=false;barn()?.reset(); }
+  function reset(){ ludus()?.cancel();room="";plans=false;barn()?.reset(); }
   const rooms=code=>parcheminUi.rooms(code);
+  // Les décors des salles du Ludus suivent leur propre niveau, même si la cour est plus avancée.
+  function roomBackground(c,code){
+    if(code!=="ludus"||!room) return "none";
+    const level=rules().buildingLevel(c,room);
+    if(!level) return "none";
+    const name=room.replace(/^ludus_/,"");
+    return `url("assets/ludus/salles/${name}-${String(level).padStart(2,"0")}.webp")`;
+  }
   // Le bâtiment et ses salles : le template des parchemins (parchemin-ui.js), d'après leur page.
   function render(box,c,code){
+    ludus()?.cancel();
     if(room&&rules().campBuildingRow(room)?.requiert!==code) room="";
+    box.style.setProperty("--fond-salle",roomBackground(c,code));
     if(room) plans=false;
     const key=room||code;
-    box.innerHTML=parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans});
+    const court=code==="ludus"&&!room&&ludus()?ludus().render(c,plans):"";
+    box.innerHTML=court+parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans});
   }
   function show(key){
     room=key||"";plans=false;
@@ -65,6 +78,7 @@ const trainingBuildingUi=(()=>{
   }
   function go(key){ show(key==="hall"?"":key); }
   function back(){
+    if(ludus()?.cancel()) return true;
     if(barn()?.back()) return true;
     if(plans){ openPlans(false);return true; }
     if(!room) return false;
@@ -74,6 +88,8 @@ const trainingBuildingUi=(()=>{
     if(!box) return;
     box.addEventListener("click",event=>{
       if(!box.classList.contains("training-building")) return;
+      const target=event.target.closest?.("[data-ludus-room]");
+      if(target&&ludus()){ event.stopPropagation();ludus().enter(target,show);return; }
       const open=event.target.closest?.("[data-training-plans]"),close=event.target.closest?.("[data-training-plans-close]");
       if(!open&&!close) return;
       event.stopPropagation();

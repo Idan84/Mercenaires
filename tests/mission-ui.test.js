@@ -7,6 +7,8 @@
 // la charge sur une ligne droite d'hexagones dans toute direction, la portée et la zone en surbrillance, l'attaque au corps
 // à corps avec approche, le rythme du tour ennemi, l'aperçu des sorts.
 const assert=require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs=require("node:fs");
 const path=require("node:path");
 const {createCombatEngine}=require("../game-core/combat-engine.js");
@@ -35,7 +37,7 @@ Math.random=()=>((seed=(seed*16807)%2147483647)/2147483647);
 const generator=createGenerator(reference,{random:Math.random,nameGenerator:(people,id)=>people+" "+id});
 const captain=generator.createCaptain({id:1});
 
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

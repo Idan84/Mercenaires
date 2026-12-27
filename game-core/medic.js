@@ -35,17 +35,9 @@
     function canOffer(state,m){
       if(!m) return no("Mercenaire introuvable.");
       if(!(dispensaryLevel(state)>0)) return no("Il faut d’abord construire le Dispensaire.");
-      if(m.id===state.company.captainId) return no("Le capitaine ne peut pas être médecin.");
-      // Au cachot (Idan, 2026-11-04) : pas de poste.
-      if(m.dungeon) return no("Il est au cachot.");
-      if(Number(m.contract?.joinDay)>state.day) return no("Il rejoint la compagnie demain matin.");
-      if((state.company.lieutenantIds||[]).includes(m.id)) return no("Un lieutenant ne peut pas être médecin.");
-      if(m.id===state.company.intendantId) return no("L’intendant ne peut pas être médecin.");
-      const post=Posts.postOf(state,m);
-      if(post) return no(`${post.title} ne peut pas être médecin.`);
-      const mission=(state.expeditions||[]).find(e=>e.memberIds.includes(m.id));
-      if(mission) return no(mission.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
-      return {ok:true};
+      // La règle commune des postes (camp-posts.js, blocker) ; arrival : la recrue du jour, montrée grisée.
+      const block=Posts.blocker(state,m,{as:"être "+Posts.postName("medic",m,"ligne"),except:"medic"});
+      return block?Object.assign(no(block.reason),block.arrival?{arrival:true}:{}):{ok:true};
     }
 
     // Le nommer médecin : il accepte toujours, et son affinité monte.

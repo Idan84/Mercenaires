@@ -68,3 +68,13 @@ console.log("mission-iso ok");
   assert.ok(Math.abs(back.x-13)<1e-9&&Math.abs(back.y+7)<1e-9);
 }
 console.log("Vue ISO : cavalier et monture sur leur socle (une case, deux cases, 2 × 2) — OK");
+
+// Un pion caché, au sol ou glissé (Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») : l'opacité ou
+// le filtre sur le pion entier aplatiraient sa 3D (l'écu se couche, le socle se dresse) ; en vue ISO ils vont sur ses
+// pièces, le pion garde sa 3D.
+{
+  const css=require("node:fs").readFileSync(require("node:path").join(__dirname,"..","prototype-web","styles.css"),"utf8");
+  assert.match(css,/\.mission-map\.iso \.mission-token:is\(\.camouflaged,\.down,\.is-dragged\)\{opacity:1;filter:none\}/);
+  assert.match(css,/\.mission-map\.iso \.mission-token\.camouflaged>\*\{opacity:\.55\}/);
+  assert.match(css,/\.mission-map\.iso \.mission-token\.down>\*\{opacity:\.5;filter:grayscale\(1\)\}/);
+}

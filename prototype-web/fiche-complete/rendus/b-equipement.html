@@ -1,0 +1,15 @@
+<section class="eq">
+<button type="button" class="titre filets" data-fiche="equipement">{{t.titre}}<img class="fl" src="assets/kit/fleches/droite.webp" alt=""></button>
+<div class="rang">
+<div class="sets{{#enbref.sans_armes}} sets--vides{{/enbref.sans_armes}}">
+{{#enbref.sets}}<input class="r r{{n}}" type="radio" name="set" id="set-{{n}}"{{#actif}} checked{{/actif}}{{#vide}} disabled{{/vide}}>{{/enbref.sets}}
+<div class="bascule">{{#enbref.sets}}<label for="set-{{n}}" class="{{#vide}}off{{/vide}}" title="{{t.set}} {{n}} · {{#vide}}{{t.set_vide}}{{/vide}}{{^vide}}{{arme}}{{/vide}}"><span data-mesure>{{#arme}}{{arme}}{{/arme}}{{^arme}}{{t.set}} {{n}}{{/arme}}</span></label>{{/enbref.sets}}</div>
+{{#enbref.sets}}<div class="armes armes--{{n}}">{{#principale}}<span class="case{{#deux_mains}} case--fantome{{/deux_mains}}" title="{{nom}}{{#deux_mains}} ({{t.deux_mains}}){{/deux_mains}}">{{{icone}}}{{#src}}<img class="ic" src="{{src}}" alt="{{nom}}">{{/src}}<img class="cadre" src="{{cadre}}" alt=""></span>{{/principale}}{{#secondaire}}<span class="case{{#deux_mains}} case--fantome{{/deux_mains}}" title="{{nom}}{{#deux_mains}} ({{t.deux_mains}}){{/deux_mains}}">{{{icone}}}{{#src}}<img class="ic" src="{{src}}" alt="{{nom}}">{{/src}}<img class="cadre" src="{{cadre}}" alt=""></span>{{/secondaire}}{{#vide}}<i>{{arme}}</i>{{/vide}}</div>{{/enbref.sets}}
+</div>
+<button type="button" class="monture" data-fiche="monture"><span class="titre">{{t.monture}}<img class="fl" src="assets/kit/fleches/droite.webp" alt=""></span>
+{{#enbref.monture}}<span class="portrait">{{{icone}}}{{#src}}<img class="avatar" data-avatar src="{{src}}" alt="">{{/src}}</span><strong data-mesure title="{{nom}}">{{nom}}</strong>{{/enbref.monture}}
+{{^enbref.monture}}<img class="vide" src="assets/fiche/aucune-monture.webp" alt=""><i>{{t.sans_monture}}</i>{{/enbref.monture}}</button>
+</div>
+<h3 class="filets">{{t.objets}}</h3>
+<div class="objets">{{#enbref.objets}}<span class="case{{#deux_mains}} case--fantome{{/deux_mains}}" title="{{nom}}{{#deux_mains}} ({{t.deux_mains}}){{/deux_mains}}">{{{icone}}}{{#src}}<img class="ic" src="{{src}}" alt="{{nom}}">{{/src}}<img class="cadre" src="{{cadre}}" alt=""></span>{{/enbref.objets}}{{#enbref.objets_aucun}}<i>{{t.sans_objet}}</i>{{/enbref.objets_aucun}}</div>
+</section>

@@ -1,0 +1,23 @@
+/* Commun à toutes les cartes de la fiche complète.
+   Tailles en px de la toile 3840 × 2160 (le double d'un écran 1080p). */
+.etiquette{display:block;font:600 28px/1 var(--police-titre);letter-spacing:.1em;text-transform:uppercase;color:var(--encre-2)}
+.phrase{margin:0;font:400 34px/1.3 var(--police-texte);color:var(--encre)}
+.etoiles,.coeurs{display:inline-flex;align-items:center;gap:4px}
+.etoile{display:block;width:64px;height:64px;background:var(--img-etoile-vide) center/contain no-repeat}
+.etoile--bronze{background-image:var(--img-etoile-bronze)}
+.etoile--argent{background-image:var(--img-etoile-argent)}
+.etoile--or{background-image:var(--img-etoile-or)}
+.etoile--bronze,.etoile--argent,.etoile--or{filter:drop-shadow(0 2px 0 rgba(70,42,18,.55)) drop-shadow(0 0 2px rgba(0,0,0,.55))}
+.coeur{display:block;width:44px;height:44px;background:var(--img-coeur-vide) center/contain no-repeat}
+.coeur--plein{background-image:var(--img-coeur-plein);filter:drop-shadow(0 2px 0 rgba(70,42,18,.55)) drop-shadow(0 0 2px rgba(0,0,0,.55))}
+/* Encre des lettres sur le cuir (nom, titre) : la texture du parchemin, éclairée en haut de chaque ligne, comme la fiche au survol. */
+.carte{--encre-titre:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,251,240,.1) 55%,rgba(60,35,12,.2)) 0 0/100% 1lh repeat-y,var(--img-parchemin) 50% 50%/1000px auto,#eadcbc}
+/* Les cuirs de la culture (Idan, 2026-12-27 : « On valide la methode » ; « On passe tout en mode couleur ») : le cuir du
+   panneau rouge (son centre), la couleur de la culture en mode « color » à 94 %, un voile par-dessus. Recette par
+   défaut : le jeu pose sur chaque bloc celle de la culture, avec son réglage de la Design Lab (culture-cuirs.js). */
+.carte{--cuir-voile:linear-gradient(#0000,#0000);--cuir-teinte:linear-gradient(color-mix(in srgb,var(--culture) 94%,transparent),color-mix(in srgb,var(--culture) 94%,transparent));
+  --cuir-texture:url("assets/kit/cuirs/panneau-cuir-rouge.webp") 50% 50%/160% auto no-repeat #201409;--cuir-modes:normal,color,normal}
+/* Écoles : jauges de Magie et emblème de combat. */
+.part{--ec:#8a6a3a}
+.part--eau{--ec:#1b5ea8}.part--feu{--ec:#e8731c}.part--foudre{--ec:#e8c21e}.part--illusion{--ec:#7a3fb0}.part--invocation{--ec:#8e1418}.part--necromancie{--ec:#2c2a29}.part--telekinesie{--ec:#e2579f}.part--transmutation{--ec:#1fb3ae}.part--vie{--ec:#4f9a2a}
+

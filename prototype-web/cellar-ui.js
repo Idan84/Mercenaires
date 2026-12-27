@@ -4,7 +4,7 @@
 // Construire la salle (comme la Cantine) ; puis, à la première visite du jour, les deux mercenaires qui ont un désaccord,
 // leurs cotes (le tavernier simule la bagarre en coulisses), la mise et « Parier sur … » ou « Regarder sans parier » ; une
 // fois la bagarre finie, le résultat du soir et le pari.
-const CELLAR_REASONS={gold:"Pas assez d’or pour cette mise.",stake:"Mise invalide.",fighter:"Choisissez sur qui parier.",
+const CELLAR_REASONS={gold:MercenairesRecruitDialogue.notEnoughGold,stake:"Mise invalide.",fighter:"Choisissez sur qui parier.",
   odds:"Le tavernier refait ses comptes.",bet:"Votre mise est déjà sur la table."};
 
 function cellarFighterHtml(m,odds,chance){

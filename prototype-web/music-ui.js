@@ -149,13 +149,13 @@ function renderMusicControls(){
   const mute=document.getElementById?.("hud-music-mute"),next=document.getElementById?.("hud-music-next");
   if(mute){
     const label=music.muted?"Remettre la musique":"Couper la musique",icon=mute.querySelector(".hud-icon");
-    mute.setAttribute("aria-pressed",String(music.muted));mute.setAttribute("aria-label",label);mute.title=label;
+    mute.setAttribute("aria-pressed",String(music.muted));mute.setAttribute("aria-label",label);mute.dataset.bulle=label;
     if(icon){ icon.dataset.hudIcon=music.muted?"muet":"son"; if(typeof hudIcon==="function") icon.innerHTML=hudIcon(icon.dataset.hudIcon); }
   }
   if(next){
     const list=MUSIC_TRACKS[music.place]||[],track=list[music.index];
     next.disabled=list.length<2;
-    next.title="Morceau suivant"+(track?" (en cours : "+musicTrackName(track)+")":"");
+    next.dataset.bulle="Morceau suivant"+(track?" (en cours : "+musicTrackName(track)+")":"");
   }
 }
 

@@ -16,7 +16,7 @@ function dungeonHtml(c){
   const copy=dungeonCopy().panel||{},company=c.company;
   const picks=company.roster.filter(m=>rules.canJail(c,m).ok).map(m=>`<button type="button" class="steward-pick" data-dungeon-jail="${esc(m.id)}" data-merc-hover="${esc(m.id)}">
       ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small></small></button>`).join("");
-  const offer=picks?`<details class="steward-offer dungeon-offer"><summary class="talk-offer-btn" title="${esc(copy.send_tip||"")}">${esc(copy.send||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
+  const offer=picks?`<details class="steward-offer dungeon-offer"><summary class="talk-offer-btn" data-bulle="${esc(copy.send_tip||"")}">${esc(copy.send||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
   const prisoners=rules.prisoners(c);
   const rows=prisoners.map(m=>{
     const days=rules.daysIn(c,m);

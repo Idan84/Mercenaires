@@ -164,7 +164,7 @@ const CharteLab=(()=>{
       <div class="couleurs-cuir-apercu">
         <div class="cca-cartouche" data-cuir-cartouche="${html(cle)}" data-cuir-h="81px" style="${html(cartoucheCss(cle,"81px"))}">
           <b>Nom du mercenaire</b><p><i class="cc-orn"></i><em>Titre</em><i class="cc-orn cc-orn--r"></i></p></div>
-        <div class="cca-panneau" data-cuir-panneau="${html(cle)}" style="${html(panneauCss(cle))}"><span>Salaire journalier</span><b>12 PO</b></div>
+        <div class="cca-panneau" data-cuir-panneau="${html(cle)}" style="${html(panneauCss(cle))}"><span>Salaire quotidien</span><b>12 PO</b></div>
       </div>`;
   }
   function hudPanneau(cle,row,hud){

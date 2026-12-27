@@ -44,7 +44,7 @@ $$
 P_{tenir}=P_{tenir,base}
 $$
 
-`D100 > P_tenir` → appliquer [En Fuite](/design/#doc=13-fleeing.md).
+`D100 > P_tenir` → appliquer [En fuite](/design/#doc=13-fleeing.md).
 
 ## Cas 2 — l'attaquant n'a blessé personne
 
@@ -74,7 +74,7 @@ Ainsi, avec la borne de base 5–95 %, ce cas donne une probabilité réelle de 
 
 En situation normale, le test n'est effectué **qu'une fois à la fin de la séquence/activation offensive**, pas après chaque coup individuel.
 
-**Exception sous-nombre :** une cible en sous-nombre utilise [Courage en sous-nombre V1](/design/#doc=formulas/courage-en-sous-nombre-v1.md) et teste **immédiatement après chaque blessure réellement reçue**. Un échec applique En Fuite sur-le-champ et peut interrompre la séquence si la cible se déplace.
+**Exception sous-nombre :** une cible en sous-nombre utilise [Courage en sous-nombre V1](/design/#doc=formulas/courage-en-sous-nombre-v1.md) et teste **immédiatement après chaque blessure réellement reçue**. Un échec applique En fuite sur-le-champ et peut interrompre la séquence si la cible se déplace.
 
 <aside>
 🧠

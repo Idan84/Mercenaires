@@ -32,10 +32,11 @@
 // Constantes : taming.*.
 (function(root,factory){
   const history=typeof module!=="undefined"&&module.exports?require("./history.js"):root.MercenairesHistory;
-  const api=factory(history);
+  const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(history,words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesTaming=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Words){
   const HALL="trainer_barn";
   const TRANSMISSION="Transmission du savoir";
   const rows=x=>Array.isArray(x)?x:(x?.rows||[]);
@@ -106,7 +107,7 @@
       // Un compagnon (le loup ; Idan, 2026-11-07 : « Loup de combat ») : celui qui ne peut pas le monter l'emmène à ses côtés.
       if(tooBig(m,item)) return no("Il est trop grand pour la monter.");
       const expedition=camp.expeditionOf?.(state,m.id);
-      if(expedition) return no(expedition.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
+      if(expedition) return no(Words.missionReason(m,expedition));
       const busy=busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id);
       if(busy) return no(busy);
       return {ok:true,item};

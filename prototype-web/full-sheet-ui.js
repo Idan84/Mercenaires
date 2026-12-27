@@ -1,8 +1,9 @@
 "use strict";
 
 // La fiche complète d'un mercenaire (Idan, 2026-11-29 : « faire le portage pour toute la fiche avec tous ses onglets »),
-// dessinée d'après la bible : l'artefact « Contenu de la fiche mercenaire », recopié dans data/reference/fiche-complete.json
-// (scripts/build-fiche-complete.js). Sur le gabarit de la bible (toile 3840 × 2160, la moitié d'un écran 1080p), mis à
+// dessinée d'après ses sources, prototype-web/fiche-complete/ (nées de la bible, l'artefact « Contenu de la fiche
+// mercenaire » ; dans le jeu depuis le 2026-12-27), rassemblées dans data/reference/fiche-complete.json
+// (scripts/build-fiche-complete.js). Sur son gabarit (toile 3840 × 2160, la moitié d'un écran 1080p), mis à
 // l'échelle de l'écran comme les autres fenêtres : le papier à gauche et au centre, le cuir de la culture dans la première
 // ligne, le portrait carré et l'avatar en pied, les blocs de la bible (chacun dans sa bulle, son CSS ne touche rien d'autre),
 // puis le cadre de la culture par-dessus.
@@ -37,14 +38,15 @@ const ficheOngletsBarre=(c=null)=>(ficheData()?.onglets||[]).filter(o=>o.barre!=
 // ---- Les faits du mercenaire, tels que le jeu les connaît (dans la forme des exemples de la bible) ----
 
 // Son grade ou son poste (Idan, 2026-11-28 : Capitaine ou Lieutenant s'ajoutent à l'état, deux pastilles ; un autre poste le
-// remplace) ; un titre ne s'accorde pas (Idan, 2026-11-29 : « ce sont des titres. Donc au masculin / neutre »).
+// remplace). Le nom du poste vient de la table des postes (camp-posts.js) : accordé pour les postes (Idan, 2026-12-27 : « on
+// garde l'accord pour les postes ») ; le titre du mercenaire, lui, reste au masculin ou neutre (Idan, 2026-11-29).
 function ficheRole(c){
   const co=game.campaign?.company;
   if(!co) return null;
   if(c.id===co.captainId) return {label:"Capitaine",rang:true};
-  if((co.lieutenantIds||[]).includes(c.id)) return {label:"Lieutenant",rang:true};
-  if(c.id===co.intendantId) return {label:"Intendant",rang:false};
-  if(co.medicId!=null&&c.id===co.medicId) return {label:"Médecin",rang:false};
+  if((co.lieutenantIds||[]).includes(c.id)) return {label:MercenairesCampPosts.postName("lieutenant",c,"court"),rang:true};
+  if(c.id===co.intendantId) return {label:MercenairesCampPosts.postName("steward",c,"court"),rang:false};
+  if(co.medicId!=null&&c.id===co.medicId) return {label:MercenairesCampPosts.postName("medic",c,"court"),rang:false};
   const post=typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
   return post&&typeof campPostLabel==="function"?{label:campPostLabel(post.key,c),rang:false}:null;
 }
@@ -61,7 +63,7 @@ function ficheEnBref(c){
   const sets=[1,2].map(n=>{
     const a=itemIn(`weapon_set_${n}_main`),b=itemIn(`weapon_set_${n}_off`);
     const deux=a&&(b===a||prise(a)==="2 mains");
-    return {n,arme:a?a.name:"Mains nues",principale:carre(a),secondaire:b&&b!==a?carre(b):deux?{...carre(a),deux_mains:true}:null};
+    return {n,arme:a?a.name:MercenairesRecruitDialogue.noWeapon,principale:carre(a),secondaire:b&&b!==a?carre(b):deux?{...carre(a),deux_mains:true}:null};
   });
   const values=typeof MercenairesItemValue!=="undefined"?MercenairesItemValue.createItemValues({reference:ref}):null;
   const autres=Object.keys(slots).filter(k=>!/^weapon_|^armor$|^belt_item|^mount$/.test(k)).map(itemIn).filter(Boolean)
@@ -362,7 +364,7 @@ function ficheEvolution(c){
     });
     const principale=P.causesOf(c,day,choisie.key,jours)[0];
     const courbe=FICHE_VIEW.ficheCourbe(lui,moyenne,{w:676,h:principale?.cause?261:313});
-    const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
+    const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return x.short; }catch{ return `Jour ${d}`; } };
     const connus=moyenne.filter(p=>p.value!=null);
     const dates=s.from===s.to?[s.to]:s.to-s.from<4?[s.from,s.to]:[s.from,Math.round((s.from+s.to)/2),s.to];
     const salle=code=>(ref.campBuildings?.rows||[]).find(r=>r.code===code)?.nom||"";
@@ -405,7 +407,7 @@ function ficheContrat(c){
   const salaries=co.roster.filter(m=>m.id!==co.captainId).map(m=>Number(m.contract?.dailySalary??m.salary)||0).filter(v=>v>0);
   const rang=salaire>0?salaries.filter(v=>v>salaire).length+1:null;
   const S=R?.stableRules,entretien=S?S.mountsOf(st).filter(item=>S.ownerOf(st,item)===c).reduce((a,item)=>a+(Number(S.upkeepOf(item))||0),0):0;
-  const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return `${x.dayOfMonth===1?"1er":x.dayOfMonth} ${x.month}`; }catch{ return `Jour ${d}`; } };
+  const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return x.short; }catch{ return `Jour ${d}`; } };
   const ilya=d=>{ const k=Math.max(0,day-d); return k===0?"aujourd’hui":k===1?"hier":`il y a ${k.toLocaleString("fr-FR")} jours`; };
   const hausse=(c.history?.log||[]).filter(e=>e.kind==="salary_raise").at(-1)||null;
   const arrivee=Number(c.contract?.signedDay??c.history?.since??1);
@@ -453,7 +455,7 @@ function ficheBio(c,{day=null,choix=FICHE.choix,volet=FICHE.volet}={}){
   const b=(day==null||c.biography?.id)&&typeof characterBiography==="function"?characterBiography(c):null;
   // Le calendrier du jeu : « 12 Soldehaut », « 1er Brumecendre ».
   const date=day=>{
-    try{ const d=campaignCalendarDate(day,ref); return `${d.dayOfMonth===1?"1er":d.dayOfMonth} ${d.month}`; }catch{ return ""; }
+    try{ const d=campaignCalendarDate(day,ref); return d.short; }catch{ return ""; }
   };
   const valeurs=new Map((typeof historyCounters==="function"?historyCounters(c,{day}):[]).map(x=>[x.key,x.value]));
   const missions=Number(c.history?.missions)||0;
@@ -768,7 +770,7 @@ function ficheLieuEntrainement(room){
 }
 function ficheEtat(c){
   const etat=rosterStatus(c),state=game.campaign;
-  if(etat.kind!=="available"||etat.label!=="Disponible"||!state) return etat;
+  if(!etat.free||!state) return etat;
   const rules=typeof campaignRules==="function"?campaignRules():null;
   const day=rules?.schoolDayOf&&state.company.roster.includes(c)?rules.schoolDayOf(state):null;
   const entry=day?.entries?.find(e=>e.id===c.id);
@@ -836,7 +838,7 @@ function ficheConseilCamp(c){
       :P.key==="trainer"?m=>[v("Compagnon animal")(m),v("Intelligence")(m),v("Charisme")(m),v("Intimidation")(m),s(m),t(m)]
       :m=>[s(m),t(m),v("Charisme")(m)];
   }
-  for(const p of fichePostesLibres(c)) if(valeursPoste[p.cle]) ajoute("poste:"+p.cle,valeursPoste[p.cle],copy.poste,{poste:copy.postes?.[p.cle]||p.libelle});
+  for(const p of fichePostesLibres(c)) if(valeursPoste[p.cle]) ajoute("poste:"+p.cle,valeursPoste[p.cle],copy.poste,{poste:MercenairesCampPosts.postName(p.cle,c,"ligne")});
   // Les corvées : la Force ; au Palais, le Charisme et la réputation (son niveau sur 100 ; Idan : « faut le prendre en compte »).
   const niveaux=(game.referenceData?.reputationStars?.rows||[]).map(r=>Number(r.niveau)||0),max=Math.max(1,...niveaux);
   for(const x of ficheCorvees(c)){
@@ -893,19 +895,14 @@ document.fonts?.load?.(FICHE_VIEW.TAG_POLICE).then(()=>{
   if($("character-dialog")?.open&&game.sheetCharacter) renderFicheComplete(game.sheetCharacter);
 }).catch(()=>{});
 
-// Le cuir de la première ligne (comme le cartouche de la fiche au survol) : la texture du kit de sa culture en tuile de
-// 512 px × grain, sous un voile de sa teinte (réglages de la bible, sinon ceux du kit) ; sans kit, la texture de sa barre du
-// camp (hoverCultureFrame).
+// Le cuir de la première ligne : le cartouche du nom, le même que sur la fiche au survol et le pop-up (Idan, 2026-12-27,
+// réponse D4 : identique) ; la recette de culture-cuirs.js (cartouche) à la hauteur de la barre : la texture du kit de sa
+// culture sous son voile, avec les réglages du kit (Design Lab), sinon la texture de sa barre du camp.
 function ficheCuir(culture,h){
   const kit=(game.referenceData?.cultureKits?.rows||[]).find(r=>r.culture===culture)||null;
-  if(kit){
-    const r=ficheData()?.cuirs?.[kit.cle]||{voile:kit.geometrie.voile,sombre:kit.fiche?.cuir?.sombre??30,grain:kit.fiche?.cuir?.grain??100,fond:"#1d1220"};
-    const a=Math.min(1,(Number(r.sombre)||0)/100),voile=`rgba(${r.voile},${a})`;
-    return `background:linear-gradient(${voile},${voile}),url("${kit.dossier}/${kit.geometrie.texture}") center/${512*(Number(r.grain)||100)/100}px auto repeat,${r.fond||"#1d1220"}`;
-  }
-  const f=typeof hoverCultureFrame==="function"?hoverCultureFrame(culture):null;
-  return f?`${f.vars};--h:${h}px;background:var(--hc-texture) 50% calc(var(--h) * var(--hc-tex-y) * -1)/max(100%,calc(var(--h) * var(--hc-tex-w))) calc(var(--h) * var(--hc-tex-h)) no-repeat,#1d2a22`
-    :"background:#1d2a22";
+  const f=!kit&&typeof hoverCultureFrame==="function"?hoverCultureFrame(culture):null;
+  const barre=f&&typeof HUD_BARS!=="undefined"?HUD_BARS[f.key]:null;
+  return CultureCuirs.cartouche(CultureCuirs.source(f?.key,{kit,barre}),h+"px");
 }
 
 // Les cuirs teints de la culture (Idan, 2026-12-27 : « On passe tout en mode couleur ») : la recette commune
@@ -972,7 +969,7 @@ function ficheBaseCss(){
   const img=Object.entries(ficheData()?.images||{}).map(([k,u])=>`--img-${k.replace(/_/g,"-")}:url("${u}")`).join(";");
   return `:host{all:initial;display:block;position:absolute;inset:0;overflow:hidden}
 .carte{position:absolute;left:0;top:0;box-sizing:border-box;overflow:hidden;
---encre:#2c1b10;--encre-2:#64492e;--trait:rgba(93,68,41,.4);--or:#c9a461;--or-clair:#f0d395;--parchemin:#eadcbc;--bordeaux:#521719;
+--encre:#2c1b10;--encre-2:#64492e;--trait:rgba(93,68,41,.4);--or:#c9a461;--or-clair:#f0d395;--parchemin:#eadcbc;
 --police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;${img};--img-parchemin:url("assets/creation/parchemin.webp");
 font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 .carte *,.carte *::before,.carte *::after{box-sizing:border-box}
@@ -1428,6 +1425,15 @@ function ficheNettoie(html){
   const t=document.createElement("template");t.innerHTML=html;
   for(const el of t.content.querySelectorAll("script,iframe,object,embed,link,meta,base,form")) el.remove();
   for(const el of t.content.querySelectorAll("*")) for(const a of [...el.attributes]) if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+  // La bulle du jeu, pas celle du navigateur (Idan : pas de title natif) : le title d'un bloc de la bible devient data-bulle
+  // (picto-ui.js la trouve dans la bulle du bloc) ; une icône seule garde son nom pour les lecteurs d'écran (aria-label).
+  // Une bulle qui répète le texte de l'élément (« Discuter » sur Discuter) ne dit rien : pas de bulle.
+  for(const el of t.content.querySelectorAll("[title]")){
+    const texte=el.getAttribute("title");el.removeAttribute("title");
+    if(!texte||texte.trim()===el.textContent.trim()) continue;
+    if(!el.hasAttribute("data-bulle")) el.setAttribute("data-bulle",texte);
+    if(!el.hasAttribute("aria-label")&&!el.textContent.trim()) el.setAttribute("aria-label",texte);
+  }
   return t.innerHTML;
 }
 
@@ -2102,7 +2108,7 @@ function ficheDiscussionFill(c,text,vars={}){
   return typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fill(String(text||""),vars,isFemale(c)):String(text||"");
 }
 function ficheDiscussionDate(jour){
-  try{ const d=campaignCalendarDate(jour,game.referenceData||{}); return `${d.dayOfMonth===1?"1er":d.dayOfMonth} ${d.month}`; }catch{ return ""; }
+  try{ const d=campaignCalendarDate(jour,game.referenceData||{}); return d.short; }catch{ return ""; }
 }
 function ficheAttentes(c){
   return (typeof pendingTalks==="function"?pendingTalks():[]).filter(t=>t.key.endsWith(":"+c.id));
@@ -2138,7 +2144,7 @@ function ficheDiscussionMenu(c){
     // deux » ; « en faire la cible d'un lieutenant » se demande au lieutenant).
     actions.push(...ficheLieutenantDemandes(c));
     if(ficheCorvees(c).length) actions.push({cle:"corvees",libelle:copy.corvees||"Corvées"});
-    if(ficheMontures(c).length) actions.push({cle:"montures",libelle:copy.proposer_monture||"Lui proposer une monture"});
+    if(ficheMontures(c).length) actions.push({cle:"montures",libelle:copy.proposer_monture||"Lui proposer un compagnon"});
     if(ficheApprendre(c).length) actions.push({cle:"apprendre",libelle:copy.apprendre||"Apprendre"});
     const dette=ficheDette(c);
     if(dette) actions.push({cle:"dette",libelle:ficheDiscussionFill(c,copy.dette,{montant:fmt(dette.amount)})});
@@ -2171,7 +2177,7 @@ function ficheDiscussionChoix(c,cle){
   if(cle==="corvees") return sous(ficheCorvees(c));
   if(cle.startsWith("corvee:")) return ficheAction(c,()=>sendCampWorker(c.id,cle.slice(7)));
   if(cle.startsWith("corvee-retirer:")) return ficheAction(c,()=>withdrawCampWorker(c.id,cle.slice(15)));
-  // Lui proposer une monture : celles de l'Intendance ; il accepte ou refuse dans la bulle (deal-ui.js, runDeal).
+  // Lui proposer un compagnon : ceux de l'Intendance ; il accepte ou refuse dans la bulle (deal-ui.js, runDeal).
   if(cle==="montures") return sous(ficheMontures(c));
   if(cle.startsWith("monture:")) return ficheAction(c,()=>runDeal({member:c.id,slot:dealRules().INVENTORY,stock:cle.slice(8)}));
   // Le lieutenant : qui rendre plus courageux ou plus respectueux, puis sa réponse (lieutenant-ui.js, la même règle).
@@ -2360,7 +2366,7 @@ function ficheConseiller(c,code){
   if(typeof saveGame==="function") saveGame();
   ficheDiscuter(c);
 }
-// Lui proposer une monture (Idan, 2026-12-20 : « ajoute les deux ») : les montures de l'Intendance, comme son onglet
+// Lui proposer un compagnon (Idan, 2026-12-20 : « ajoute les deux ») : les montures de l'Intendance, comme son onglet
 // Montures (deal-ui.js, mountDealMenu), avec sa chance de l'apprivoiser en un jour (stable-ui.js, mountOfferOdds) ; rien
 // s'il ne peut rien recevoir aujourd'hui (en mission, au repos…).
 function ficheMontures(c){
@@ -2489,14 +2495,14 @@ function ficheCachot(c){
 // les maîtres de camp-posts.js ; lieutenants.js pour le lieutenant), ses textes (la proposition, sa réponse, l'issue), qui le
 // tient. Un poste est libre quand personne ne le tient (Cruxor, l'ancien intendant, laisse sa place).
 function fichePostes(){
-  const L=ficheDiscussionCopie().postes||{},list=[];
-  if(typeof lieutenantRules==="function") list.push({cle:"lieutenant",libelle:L.lieutenant||"Lieutenant",lieutenant:true});
-  if(typeof stewardRules==="function") list.push({cle:"steward",libelle:L.steward||"Intendant",regles:()=>stewardRules(),
+  const nom=key=>MercenairesCampPosts.postName(key),list=[];
+  if(typeof lieutenantRules==="function") list.push({cle:"lieutenant",libelle:nom("lieutenant"),lieutenant:true});
+  if(typeof stewardRules==="function") list.push({cle:"steward",libelle:nom("steward"),regles:()=>stewardRules(),
     copie:()=>stewardCopy(),titulaire:s=>stewardRules().stewardOf(s),fill:stewardFill,graine:"offer"});
-  if(typeof medicRules==="function") list.push({cle:"medic",libelle:L.medic||"Médecin",regles:()=>medicRules(),
+  if(typeof medicRules==="function") list.push({cle:"medic",libelle:nom("medic"),regles:()=>medicRules(),
     copie:()=>medicCopy(),titulaire:s=>medicRules().medicOf(s),fill:medicFill,graine:"medic-offer"});
   if(typeof schoolDirectorRules==="function"&&typeof MercenairesCampPosts!=="undefined")
-    for(const P of MercenairesCampPosts.POSTS) list.push({cle:P.key,libelle:L[P.key]||P.noun,regles:()=>schoolDirectorRules(P.key),
+    for(const P of MercenairesCampPosts.POSTS) list.push({cle:P.key,libelle:nom(P.key),regles:()=>schoolDirectorRules(P.key),
       copie:()=>campPostCopy(P.key),titulaire:s=>MercenairesCampPosts.holderOf(s,P),fill:directorFill,graine:P.key+"-offer"});
   return list;
 }

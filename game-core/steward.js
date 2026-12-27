@@ -54,21 +54,9 @@
 
     function canOffer(state,m){
       if(!m) return no("Mercenaire introuvable.");
-      if(m.id===state.company.captainId) return no("Le capitaine ne peut pas être intendant.");
-      // Au cachot (Idan, 2026-11-04) : pas de poste.
-      if(m.dungeon) return no("Il est au cachot.");
-      // Recruté aujourd'hui : un poste attend le lendemain matin (Idan, 2026-11-02).
-      if(Number(m.contract?.joinDay)>state.day) return no("Il rejoint la compagnie demain matin.");
-      // Le lieutenant reste sur le terrain (Idan, 2026-10-25).
-      if((state.company.lieutenantIds||[]).includes(m.id)) return no("Un lieutenant ne peut pas être intendant.");
-      if(state.company.medicId!=null&&m.id===state.company.medicId) return no("Le médecin ne peut pas être intendant.");
-      // Le directeur de l'École et les maîtres (camp-posts.js).
-      const post=Posts.postOf(state,m);
-      if(post) return no(`${post.title} ne peut pas être intendant.`);
-      // Parti en expédition (doc 17) : on le nommera à son retour.
-      const mission=(state.expeditions||[]).find(e=>e.memberIds.includes(m.id));
-      if(mission) return no(mission.status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
-      return {ok:true};
+      // La règle commune des postes (camp-posts.js, blocker) ; arrival : la recrue du jour, montrée grisée.
+      const block=Posts.blocker(state,m,{as:"être "+Posts.postName("steward",m,"ligne"),except:"steward"});
+      return block?Object.assign(no(block.reason),block.arrival?{arrival:true}:{}):{ok:true};
     }
 
     // Le nommer intendant : il accepte toujours, et son affinité monte.

@@ -1,0 +1,7 @@
+/* Comme la fiche au survol (cartouche du nom) : en gras, les lettres remplies du parchemin, ombre portée.
+   92 px = 0,54 × la hauteur de la première ligne (170). Le crayon (.rename-btn du jeu) suit le nom, sans le décentrer. */
+.carte{display:flex;align-items:center;justify-content:center}
+.ligne{position:relative;max-width:100%}
+.nom{margin:0;white-space:nowrap;font:700 92px/1.05 var(--police-texte);letter-spacing:.01em;color:#eadcbc;background:var(--encre-titre);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+.crayon{position:absolute;left:100%;top:50%;margin-left:22px;transform:translateY(-38%);color:#a9814f;font:400 50px/1 Georgia,serif;opacity:.7;cursor:pointer;transition:opacity .15s}
+.crayon:hover{opacity:1}

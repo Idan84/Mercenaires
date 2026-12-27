@@ -43,9 +43,11 @@ function campWorkText(work,day){
     :`Chantier en cours : +${fmt(work.places)} places, prêtes dans ${left}.`;
 }
 
+// « Quartiers du lieutenant : 2 », ou « aucun » (Idan, 2026-12-27) : la même ligne au Dortoir et dans la fenêtre des
+// lieutenants (lieutenant-dialogue.json, panel.posts et posts_none).
 function lieutenantQuartersLine(c){
-  const n=campaignRules().lieutenantQuarters(c);
-  return `Quartiers du lieutenant : ${n?fmt(n):"aucun"}`;
+  const copy=game.referenceData?.lieutenantDialogue?.panel||{},n=Number(campaignRules().lieutenantQuarters(c))||0;
+  return MercenairesRecruitDialogue.fill(copy.posts||"",{quartiers:n?fmt(n):copy.posts_none||""},false);
 }
 
 function dormitoryPlacesLine(c){
@@ -53,16 +55,15 @@ function dormitoryPlacesLine(c){
   return `${dormitoryPlacesText(rules.dormitoryUsed(c))} / ${fmt(c.company.camp.dormitoryCapacity)} places occupées`;
 }
 
-// Bâtiments de soins (Idan, 2026-11-01) : ce que fait le niveau atteint, en quelques mots (rien encore pour l'École de
-// magie et ses salles).
-function campBuildingEffectText(code,effects){
+// Ce que fait le niveau atteint, en quelques mots. D'abord les lignes du lieu dans les données (camp-buildings.json,
+// effets_niveau), les mêmes que sous le sous-titre de son parchemin (parchemin-ui.js, effectLines) : les Bains, la Tour
+// de guet, le Cercle des Fines Lames… (audit, Idan, 2026-12-27 : « fatigue −2 jours » ici, « Fatigue réduite de 2 jours »
+// sur le parchemin). Sans ligne dans les données : le Dispensaire (Idan, 2026-11-01) et les logements des animaux.
+function campBuildingEffectText(code,effects,c=game.campaign){
+  const lines=typeof parcheminUi!=="undefined"&&c?parcheminUi.effectLines(c,code):[];
+  // Dans une phrase (« Niveau 3 · fatigue réduite… », « terminé (fatigue réduite…) ») : la première lettre en minuscule.
+  if(lines.length) return lines.map(l=>l.charAt(0).toLocaleLowerCase("fr")+l.slice(1)).join(" · ");
   if(code==="dispensary") return `blessures −${fmt(Math.round((1-effects.woundFactor)*100))} %`;
-  if(code==="baths") return `fatigue −${campDays(effects.fatigueRelief)}, mana +${fmt(effects.manaBonus)} % par jour`;
-  // La Tour de guet (Idan, 2026-11-04) : elle repère les déserteurs, d'autant mieux qu'elle est haute et qu'ils sont peu
-  // discrets ; la page le dit pour un mercenaire de Discrétion moyenne (desertion.js, towerChance).
-  if(code==="watchtower"&&effects.watchtowerSpot) return `repère ${fmt(Math.round(effects.watchtowerSpot))} % des déserteurs (Discrétion moyenne)`;
-  // Cercle des Fines Lames (Idan, 2026-11-03) : la garde du corps paie mieux.
-  if(Number(campaignRules().campBuildingRow(code)?.garde_paie_par_niveau)>0&&effects.bodyguardPay) return `garde du corps +${fmt(Math.round(effects.bodyguardPay*100))} %`;
   // Les Écuries et le Chenil (Idan, 2026-11-07) : deux places par niveau pour les animaux ; on s'y entraîne aussi avec
   // son animal : les places prises le disent (campBuildingLevelState).
   const animalPlaces=code==="trainer_kennel"?effects.kennelPlaces:code==="trainer_greenhouse"?effects.greenhousePlaces
@@ -128,7 +129,7 @@ function campPlansWindow(c,codes,{close,parent,vignette=()=>"",sub=()=>""}){
   const foot=busy?'<em>'+esc(busy.name)+' en chantier · fin des travaux au jour '+busy.construction.endDay+'</em>'
     :slavesToggle()+'<em>Coût en or +50 % · Durée divisée par deux</em>';
   return '<div class="plans-veil" '+close+' aria-hidden="true"></div><section class="dorm-sheet plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">'+
-    '<button class="plain-close" type="button" '+close+' aria-label="Fermer">×</button><header><h2 id="plans-title">Construction des salles</h2></header>'+
+    '<button class="plain-close croix" type="button" '+close+' aria-label="Fermer">×</button><header><h2 id="plans-title">Construction des salles</h2></header>'+
     '<div class="plans-grid">'+lines.join("")+'</div><footer>'+foot+'</footer></section>';
 }
 // Le chantier en cours, ou le bouton du prochain niveau avec son prix (grisé s'il manque de l'or ou, pour une salle de
@@ -188,7 +189,8 @@ function campBuildingState(c,code,level){
   return lead+campBuildingLevelState(c,code,level);
 }
 // Le titre d'un poste (Intendant, Médecin, Directeur de l'École…), celui du menu Discuter de la fiche.
-function postNoun(key,fallback){ return game.referenceData?.characterSheetCopy?.discussion?.postes?.[key]||fallback; }
+// Le nom d'un poste, accordé à son titulaire (la table des postes, camp-posts.js ; sans titulaire : au masculin).
+function postNoun(key,holder=null){ return MercenairesCampPosts.postName(key,holder); }
 // La carte du directeur, la même pour chaque poste (Idan, 2026-12-26 : « On fait en dessous, un composant directeur ») :
 // nommé, son avatar à gauche, le titre du poste en police fine, son nom dessous en plus gros, l'icône de discussion à
 // droite ; un clic sur l'avatar ou le nom ouvre sa fiche complète. Vacant : un carré + à la place de l'avatar, le titre et
@@ -197,7 +199,8 @@ function postNoun(key,fallback){ return game.referenceData?.characterSheetCopy?.
 // carte des lieutenants (portrait et nom en petit, sans icône de discussion) ; label : ce qu'on lit à la place du nom.
 // open : ce qu'ouvrent l'avatar et le nom (sa fiche par défaut) ; "" pour rien (un marchand n'a pas de fiche).
 // L'icône de discussion suit le bouton Discuter de sa fiche (full-sheet-ui.js, ficheParlable) : grisée quand il l'est,
-// avec son texte en bulle.
+// avec son texte en bulle, la discussion propre à un poste comprise (talk, l'intendant ; Idan, 2026-12-27). talk "disabled" :
+// une discussion pas encore ouverte (les marchands).
 function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",disabled=false,detail="",small=false,label="",open=null}={}){
   const kind=`carte-directeur${small?" carte-directeur--petite":""}`,bulle=detail?` data-bulle="${esc(detail)}"`:"";
   if(!holder){
@@ -209,9 +212,9 @@ function renderDirectorCard({holder=null,title="",avatar="",talk="",offer="",dis
   }
   const face=avatar||renderAvatar(holder,{variant:"compact",kind:"portrait"}),text=`<span class="cd-titre">${esc(title)}</span><span class="cd-nom">${esc(holder.name)}</span>`;
   const opens=open??`data-character-id="${esc(holder.id)}"`;
-  const parlable=talk||typeof ficheParlable!=="function"?{ok:true}:ficheParlable(holder);
-  const parle=talk||(parlable.ok?`data-character-talk="${esc(holder.id)}"`
-    :`aria-disabled="true"${parlable.raison?` data-bulle="${esc(parlable.raison)}"`:""}`);
+  const parlable=talk==="disabled"||typeof ficheParlable!=="function"?{ok:true}:ficheParlable(holder);
+  const parle=parlable.ok?talk||`data-character-talk="${esc(holder.id)}"`
+    :`aria-disabled="true"${parlable.raison?` data-bulle="${esc(parlable.raison)}"`:""}`;
   const parts=opens===""?`<span class="cd-avatar">${face}</span><span class="cd-texte">${text}</span>`
     :`<button type="button" class="cd-avatar" ${opens} aria-label="Fiche de ${esc(holder.name)}">${face}</button>
       <button type="button" class="cd-texte" ${opens}>${text}</button>`;
@@ -266,7 +269,7 @@ function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",
   const shown=all.slice(campPresence.page*PRESENCE_PAGE,(campPresence.page+1)*PRESENCE_PAGE);
   if(lead&&!cards.length) shown.push(`<p class="presence-vide presence-vide--ligne">${esc(empty)}</p>`);
   return `<section class="dorm-sheet presence-sheet" aria-label="${esc(title)}">
-      <button type="button" class="sheet-close" ${close} aria-label="Fermer">×</button>
+      <button type="button" class="sheet-close croix" ${close} aria-label="Fermer">×</button>
       <h2 class="presence-titre">${esc(title)}</h2>
       ${places?`<div class="presence-jauge">${placesGauge(places.used,places.total,{icon:"mercenaires"})}</div>`:""}
       <p class="presence-texte">${esc(text)}</p>
@@ -325,7 +328,7 @@ const DORMITORY_LIEUTENANT_SLOTS=6;
 function dormitoryLieutenants(c){
   if(typeof lieutenantRules!=="function") return "";
   const rules=lieutenantRules(),quarters=Number(campaignRules().lieutenantQuarters(c))||0,lieutenants=rules.lieutenantsOf(c);
-  const candidates=rules.blocker(c)?[]:rules.candidates(c),title=postNoun("lieutenant","Lieutenant");
+  const candidates=rules.blocker(c)?[]:rules.candidates(c),title=postNoun("lieutenant");
   const nobody=(typeof lieutenantCopy==="function"&&lieutenantCopy().panel?.nobody)||"Aucun candidat disponible";
   const cards=Array.from({length:DORMITORY_LIEUTENANT_SLOTS},(_,k)=>{
     if(k<lieutenants.length) return renderDirectorCard({holder:lieutenants[k],title,small:true});
@@ -348,12 +351,13 @@ function campLevelTitle(code,level){
 }
 // Le sous-titre de niveau, le même sur tous les parchemins (Idan, 2026-12-26 : « On fait une sorte de composant sous titre
 // niveau ») : le titre du niveau à gauche, « Niveau N » sur la même ligne, alignés par le bas ; dessous, ce que dit le niveau.
-function levelSubtitle(name,level,detail=[]){
-  const lines=(Array.isArray(detail)?detail:[detail]).filter(Boolean).map(line=>`<span class="stn-detail">${esc(line)}</span>`).join("");
-  return `<div class="sous-titre-niveau"><span class="stn-nom">${esc(name)}</span><span class="stn-niveau">Niveau ${fmt(level)}</span>${lines}</div>`;
+// Le sous-titre d'un parchemin : le nom du niveau et son numéro, rien dessous (Idan, 2026-12-27 : « Vire la ligne sous le
+// nom. Elle ne doit jamais etre là »).
+function levelSubtitle(name,level){
+  return `<div class="sous-titre-niveau"><span class="stn-nom">${esc(name)}</span><span class="stn-niveau">Niveau ${fmt(level)}</span></div>`;
 }
 function campBuildingLevelState(c,code,level){
-  const rules=campaignRules(),effect=campBuildingEffectText(code,rules.campBuildingEffects(c));
+  const rules=campaignRules(),effect=campBuildingEffectText(code,rules.campBuildingEffects(c),c);
   const places=rules.buildingPlaces?rules.buildingPlaces(c,code):0;
   if(!places) return `Niveau ${fmt(level)}${effect?" · "+effect:""}`;
   // Les places de la salle, sans l'occupation (Idan, 2026-12-25 : « 1 place ») : qui s'y entraîne est affiché dessous.
@@ -415,10 +419,10 @@ function postPickerPage(post,title,page){
   const skill=steward?"Intendance":masterSkill(post,list[0]).name;
   const {entries,count,current}=dispensaryUi.pageOf(list,page);
   const rows=entries.map(m=>{
-    const locked=Number(m.contract?.joinDay)>c.day;
+    const locked=!(steward?stewardRules():schoolDirectorRules(post)).canOffer(c,m).ok;
     const detail=steward?"Intendance "+fmt(stewardSkill(m)):postSkillText(post,m);
     return dispensaryUi.registerEntry(m,steward?"data-steward-offer":"data-director-offer",
-      locked?"Arrivée demain":"Nommer","",detail,locked,false,steward?"":`data-post="${esc(post)}"`);
+      locked?MercenairesRecruitDialogue.availableTomorrow:"Nommer","",detail,locked,false,steward?"":`data-post="${esc(post)}"`);
   }).join("");
   return dispensaryUi.registerHtml(title,"Par niveau décroissant en "+skill,rows||"<p>Aucun candidat disponible.</p>",current,count,
     {close:"data-picker-close",prev:'data-picker-step="-1"',next:'data-picker-step="1"'});
@@ -435,7 +439,7 @@ function campRoomsList(c,code){
   return `<div class="building-rooms">${rooms.map(room=>{
     const row=rules.campBuildingRow(room),level=rules.buildingLevel(c,room);
     return `<div class="building-room building-room--${esc(room)}">
-        <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,room,level)}</span>${campTraineesLine(c,room,level)}</div>
+        <div class="building-info"><strong data-bulle="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,room,level)}</span>${campTraineesLine(c,room,level)}</div>
         ${campBuildingAction(c,room,level)}${captainTrainingButton(c,room)}
       </div>`;
   }).join("")}</div>`;
@@ -450,7 +454,7 @@ function campBuildingCard(c,code){
   if(!row||row.requiert||row.lieu) return "";
   const level=rules.buildingLevel(c,code);
   return `<article class="building-card building-card--care building-card--${esc(code)}">
-      <div class="building-info"><strong title="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,code,level)}</span>${campTraineesLine(c,code,level)}</div>
+      <div class="building-info"><strong data-bulle="${esc(row.description)}">${esc(row.nom)}</strong><span>${campBuildingState(c,code,level)}</span>${campTraineesLine(c,code,level)}</div>
       ${campBuildingAction(c,code,level)}${captainTrainingButton(c,code)}
       ${campRoomsList(c,code)}
       ${code==="magic_school"&&typeof studyListHtml==="function"?studyListHtml(c):""}
@@ -678,16 +682,16 @@ function parcheminBrique(name,fn){
   if(!registry[name]) registry[name]=fn;
 }
 const dormitoryLack=(c,cost)=>cost?campLack(c,cost):{any:false};
-// Le sous-titre : la qualité du Dortoir et son niveau, une ligne vide dessous pour laisser respirer (Idan, 2026-12-26).
+// Le sous-titre : la qualité du Dortoir et son niveau, comme sur tous les parchemins.
 parcheminBrique("sous_titre_dortoir",({c})=>{
   const quality=campaignRules().dormitoryQuality(c);
-  return levelSubtitle(quality.nom,quality.niveau,"\u00a0");
+  return levelSubtitle(quality.nom,quality.niveau);
 });
 parcheminBrique("jauge_dortoir",({c})=>{
   const used=Number(campaignRules().dormitoryUsed(c))||0,capacity=Number(c.company.camp.dormitoryCapacity)||0;
   return placesGauge(used,capacity,{count:dormitoryPlacesText});
 });
-parcheminBrique("quartiers_dortoir",({c})=>`<p class="dorm-quarters">${dormitoryIcon("chevrons")}Quartiers du lieutenant : ${fmt(campaignRules().lieutenantQuarters(c))}</p>`);
+parcheminBrique("quartiers_dortoir",({c})=>`<p class="dorm-quarters">${dormitoryIcon("chevrons")}${esc(lieutenantQuartersLine(c))}</p>`);
 parcheminBrique("lieutenants_dortoir",({c})=>dormitoryLieutenants(c));
 // Les mercenaires sans le capitaine, comme la liste à côté (« 16 mercenaires »).
 parcheminBrique("mes_mercenaires",({c})=>{
@@ -700,7 +704,7 @@ parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-buil
 // Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
 // retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place
 // du nom du prochain niveau.
-parcheminBrique("fermer_construction",()=>'<button type="button" class="sheet-close" data-dorm-build-close aria-label="Fermer la construction">×</button>');
+parcheminBrique("fermer_construction",()=>'<button type="button" class="sheet-close croix" data-dorm-build-close aria-label="Fermer la construction">×</button>');
 parcheminBrique("chantier_dortoir",({c})=>{
   const work=c.company.camp.construction;
   return work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:"";
@@ -801,7 +805,9 @@ function logCampBuildings(list){
 }
 
 // Journal du matin : le chantier terminé.
-function logCampWork(built){
+// Les chantiers du dortoir (agrandi, qualité, quartier du lieutenant). Elle s'appelait logCampWork, comme celle de la
+// Cabane et de la Mine (lumber-ui.js), chargée après : celle-ci n'était jamais appelée (scripts/doublons.js, 2026-12-27).
+function logDormitoryWork(built){
   if(!built) return;
   if(built.kind==="lieutenant_quarter"){
     tavernLog(`Le quartier du lieutenant n° ${fmt(built.number)} est prêt au dortoir.`,"turn");

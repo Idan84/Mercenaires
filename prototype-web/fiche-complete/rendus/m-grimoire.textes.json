@@ -1,0 +1,22 @@
+{
+ "aucun_multi": "Aucun sort multi-écoles.",
+ "autres": "Autres mages",
+ "court_deep_heal": "Sur soi ou sur un allié. Plus lent à lancer que Soin rapide, mais bien plus puissant.",
+ "court_fireball": "Dégâts dégressifs dans un rayon de {zone}. Touche aussi les alliés et le lanceur. Impossible à esquiver. En cas de tir imprécis, la boule peut dévier de 3 cases.",
+ "de_la_compagnie": "de la compagnie",
+ "details": "Détails",
+ "effet_deep_heal": "{effet} PV rendus",
+ "effet_fireball": "{effet} dégâts de feu au centre",
+ "maitrise": "Maîtrise",
+ "mana": "Mana",
+ "moyenne": "Moyenne",
+ "multi": "Sorts multi-écoles",
+ "niv": "Niv.",
+ "niveau": "Niveau",
+ "plus_bas": "Sorts suivants",
+ "plus_haut": "Sorts précédents",
+ "retour": "Retour",
+ "sort": "Sort",
+ "type": "Type",
+ "xp": "XP"
+}

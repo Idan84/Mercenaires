@@ -56,7 +56,7 @@ assert.equal(engine.resolveScouting(rider,[guard]).capture[0].p,engine.resolveSc
 force=null;
 
 // 2. En combat : capturé, il quitte le combat avec son animal ; revenu, les ennemis vus commencent repérés.
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

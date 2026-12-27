@@ -130,8 +130,8 @@ d'où les candidats qui traînent longtemps à la taverne faute de succès.
 - **Les boissons** (Idan, 2026-12-26) : une carte grisée au-dessus d'Améliorer, à venir (« On pourra saouler à mort
   nos mercenaires, mais ça sera pour plus tard ») ; sa règle reste à définir.
 - **Chaque matin**, le **plat du jour** donne **40 × niveau XP** dans sa caractéristique à **chaque mercenaire au camp**
-  (blessés, fatigués et prisonniers du Cachot compris ; pas ceux partis en contrat, chasse ou garde du corps). Pas de
-  multiplicateur.
+  (blessés et fatigués compris ; pas ceux partis en contrat, chasse ou garde du corps, ni les prisonniers du Cachot :
+  Idan, 2026-12-27 : « Il ne compte nulle part, ne mange pas à la cantine »). Pas de multiplicateur.
 - **Dix plats**, un par peuple (`data/reference/canteen-dishes.json`) : Force — Ragoût de Mamie Ogresse (Ogre) ;
   Endurance — Fromage au lait de poule (Nain) ; Vitesse — Hérisson rôti à la sauce des bois (Reptilien) ; Perception —
   Poêlée de champignons (Gnome) ; Esquive — Lapin rôti et ses carottes confites (Gobelin) ; Chance — Tourte aux trèfles
@@ -263,7 +263,7 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   - Les filtres ne gardent que des faits, oui ou non (Idan, 2026-12-23 : « Un filtre Arc, ça correspond à quoi ? … les
     filtres sont pas clairs ») : État, Rôle, En main (l'arme qu'il porte), Arme de prédilection (celle de son style de
     combat, onglet Compétences), Armure portée, Sait porter (ses ports d'armure), Écoles (où il connaît au moins un
-    sort), Monture et animaux, Aptitudes, Points forts, Peuple, Culture, Ascendance, Réputation, Affinité, Salaire (par
+    sort), Compagnons animaux, Aptitudes, Points forts, Peuple, Culture, Ascendance, Réputation, Affinité, Salaire (par
     tranche de 10 PO). Dans une facette, une valeur ou une autre ; d'une facette à l'autre, toutes. Chaque valeur
     montre son nombre de mercenaires ; à 0, elle est grisée. L'arme de prédilection, longue à mesurer, ne se calcule
     qu'à l'ouverture de sa facette, une fois par jour.
@@ -281,8 +281,8 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   carré s'ouvre si les mercenaires suffisent (10 par lieutenant), sinon la fenêtre dit pourquoi ; le choix montre six
   cartes par page, une carte propose le poste. Sous le titre, le nombre de quartiers seul (Idan, 2026-12-24).
 - **Combien** : **10 mercenaires par lieutenant** (20 pour le deuxième…) et **un quartier** chacun. Le capitaine et
-  l'intendant ne comptent pas dans les 10 ; les lieutenants, oui. Si l'effectif baisse, il garde son grade, mais on n'en
-  nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir
+  l'intendant ne comptent pas dans les 10, ni les prisonniers du Cachot (Idan, 2026-12-27) ; les lieutenants, oui. Si
+  l'effectif baisse, il garde son grade, mais on n'en nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir
   intendant (à confirmer).
 - **Promotion** : il accepte forcément, mais demande **salaire × (1 + Intelligence / 100)** ; **la prime de mission ne
   bouge pas**. On négocie comme avec une recrue (doc 14 §9, salaire seul), sans offrir moins que son salaire actuel ; là
@@ -404,9 +404,9 @@ attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son tit
 l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre, puis
 ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente, hachurée
 (les vignettes des salles, l'image de l'amélioration d'une salle ; les bâtiments ont la leur, Idan84/Mercenaires#1103).
-Ce que fait le niveau s'écrit sous le sous-titre, comme aux Bains : les déserteurs repérés par la Tour de guet, la paie
-des gardes du corps au Cercle. Sous « Améliorer », ce que le niveau suivant apporte (la brique « Améliorer »,
-ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux
+Rien sous le nom du parchemin (Idan, 2026-12-27 : « Vire la ligne sous le nom ») : ce que fait le niveau (les
+déserteurs repérés par la Tour de guet, la paie des gardes du corps au Cercle) reste au journal et à la ligne d'état de
+la Construction. Sous « Améliorer », ce que le niveau suivant apporte (la brique « Améliorer », ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux
 autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne de la terreur. Puis (Idan, 2026-12-26 :
 « Ici rien de particulier, comme le Ludus ») l'Académie de la survie, le Labo d'alchimie, la Grange du dresseur et le
 Palais des plaisirs, avec ceux qui y travaillent (« Au Palais », une variante des mercenaires présents) ; et le Cachot :
@@ -426,7 +426,10 @@ faire), la salle du même bâtiment en chantier, sinon ce que le niveau suivant 
 fatigue ») : les places qu'il ajoute, calculées (« +1 place »), puis `amelioration` : « Progrès plus rapides » pour une
 salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains, « Garde
 du corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
-expérience » à la Cantine. Les bâtiments qui gardent leur ancienne page n'ont pas encore leur phrase. **Puis** le prix
+expérience » à la Cantine. **Toujours une phrase** (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours
+y en avoir une et on doit la remplir » ; « Court, compréhensible sans donner de chiffres précis sur les progres ») : un
+principe, jamais un chiffre (« Plus de bois, progrès plus rapides » à la Cabane, « Une cellule de plus » au Cachot,
+« Ses salles peuvent monter d’un niveau » à la Grange). Rien sous le nom du parchemin (doc 23). **Puis** le prix
 (or, bois, pierre, jours) et les esclaves ; grisée s'il manque de quoi payer, si le bâtiment parent est trop bas ou si
 une autre salle est en chantier.
 
@@ -704,7 +707,7 @@ de l'animal qu'on ne monte pas et qui se bat à côté (le loup d'un humain) s'a
 
 - **En haut** : Compagnon animal, puis ses neuf familles (`skills.json`) ; au survol, la compagnie (la moyenne des
   autres, de min à max).
-- **À gauche, ses montures** : l'avatar carré, son nom, son espèce, son statut (Équipée, Apprivoisée, À apprivoiser,
+- **À gauche, ses montures** : l'avatar carré, son nom, son espèce, son statut (Équipé, Apprivoisé, À apprivoiser,
   À la Grange, Au repos). Un clic la montre à droite ; beaucoup de montures : les flèches du kit.
 - **À droite, la monture choisie** : l'avatar 9:16 ; son nom (le crayon pour la renommer) ; espèce et famille ; son
   statut et son repos ; alignement, entretien, logement ; sa chance d'être apprivoisée en un jour ; « Trop grand pour la
@@ -829,7 +832,12 @@ les trophées.
 
 - **qui** : tout membre, sauf le capitaine et ceux qui partent ou sont partis en mission ; depuis le Cachot, ou quand
   une relance a échoué (« Au cachot ! ») ;
-- **tout de suite, jusqu'à ce qu'on le libère** ; il garde son lit au dortoir ;
+- **tout de suite, jusqu'à ce qu'on le libère** ; il ne compte pas au dortoir (Idan, 2026-12-27 : « Il ne compte nulle
+  part, ne mange pas à la cantine. D'ailleurs, il ne compte pas au dortoir non plus ») ;
+- **à sa libération, sans lit** si le dortoir s'est rempli entre-temps (Idan, 2026-12-27 : « On accepte le débordement,
+  mais on empêche le recrutement. S'il n'y a pas de lit pour lui, il reste en permanence dans un état fatigué ») : le
+  dortoir déborde, on ne recrute plus, et il reste **fatigué** (« Fatigué · sans lit ») jusqu'au matin où un lit se
+  libère (une place libérée, un dortoir agrandi) ; blessé, sa blessure passe d'abord ;
 - il **perd son poste** (intendant, médecin, directeur, maître, lieutenant) et quitte sa corvée et son apprentissage
   (comme une sortie ordinaire) ;
 - **affinité −10** en entrant, **−2 chaque matin**, qui **ne reviennent pas** à la libération ;
@@ -960,6 +968,10 @@ maîtres) : le test d'acceptation « n'a plus trop de sens » depuis qu'ils part
 - Les deux valeurs sont de JC, comme pour un lieutenant promu ou qui refuse (`camp_post.affinity.*`).
 - Les nominations se font sur la page du bâtiment de chaque poste (Idan, 2026-12-01), plus dans la fenêtre
   Construction (Idan, 2026-12-23).
+- **Qui** : une seule règle pour tous les postes et le lieutenant (`camp-posts.js`, `blocker`) : ni le capitaine, ni
+  un prisonnier du cachot, ni une recrue du jour (grisée jusqu'au lendemain matin), ni le titulaire d'un autre poste.
+  **On peut toujours nommer, même en mission** (Idan, 2026-12-27 : « On peut toujours nommé. Meme en mission. »). Les
+  listes « Nommer un… » des bâtiments et le menu Discuter → Proposer un poste lisent cette même règle.
 
 **Partir en mission** (Idan, 2026-12-01 : « Les maîtres des écoles ou même l'intendant peuvent partir en mission. C'est
 trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est qu'ils ne peuvent pas avoir

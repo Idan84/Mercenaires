@@ -20,7 +20,7 @@ function renderRosterAffinity(c) {
   if(!affinity) return "";
   const {filled,phrase}=affinityPresentation(affinity.total,c);
   // La phrase au survol (Idan, 2026-10-31 : le texte arrive en infobulle) ; elle reste écrite sur l'onglet Profil.
-  return `<span class="roster-affinity" title="${esc(phrase)}">
+  return `<span class="roster-affinity" data-bulle="${esc(phrase)}">
     <span class="roster-affinity-hearts" aria-label="Affinité : ${filled} cœurs sur 10"><span class="is-full">${"♥".repeat(filled)}</span><span class="is-empty">${"♡".repeat(10-filled)}</span></span>
   </span>`;
 }
@@ -38,11 +38,11 @@ function rosterStatus(c){
   if(c.recovery?.kind==="wounded") return {kind:"wounded",label:recoveryLabel(c)};
   if(c.recovery) return {kind:"fatigued",label:recoveryLabel(c)};
   // Recruté aujourd'hui : au jour J, on organise J+1 (Idan, 2026-11-02) ; on l'équipe et on planifie sa journée de demain.
-  if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:"Disponible demain"};
+  if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:MercenairesRecruitDialogue.availableTomorrow,arrival:true};
   // L'intendant, à son poste (Idan, 2026-10-24) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
-  if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:"Intendant"};
+  if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:MercenairesCampPosts.postName("steward",c,"court")};
   // Le médecin, à son poste (Idan, 2026-11-01) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
-  if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:"Médecin"};
+  if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:MercenairesCampPosts.postName("medic",c,"court")};
   // À l'École de magie, jusqu'à ce que l'élève connaisse son sort (Idan, 2026-11-02).
   const studying=game.campaign&&typeof campaignRules==="function"&&campaignRules().spellStudy?campaignRules().spellStudy:null;
   const own=studying?.studyOf(game.campaign,c.id);
@@ -70,8 +70,8 @@ function rosterStatus(c){
   // Le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres (Idan, 2026-11-03), à leur poste ; ils partent en
   // mission (Idan, 2026-12-01).
   const post=game.campaign&&typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
-  if(post) return {kind:"steward",label:typeof campPostLabel==="function"?campPostLabel(post.key,c):post.noun};
-  return {kind:"available",label:"Disponible"};
+  if(post) return {kind:"steward",label:MercenairesCampPosts.postName(post.key,c,"court")};
+  return {kind:"available",label:"Disponible",free:true};
 }
 
 function characterRow(c,hero=false,extra=""){
@@ -89,12 +89,12 @@ function characterRow(c,hero=false,extra=""){
       <em class="roster-status roster-status--${status.kind}">${esc(status.label)}</em>
     </span>
     <span class="roster-card-info">
-      <strong class="roster-name" title="${esc(fullName)}">${esc(fullName)}</strong>
+      <strong class="roster-name" data-bulle="${esc(fullName)}">${esc(fullName)}</strong>
       ${lieutenant?`<span class="roster-rank">${esc("Lieutenant · aura +")}${fmt(lieutenantAura(c))} Courage</span>`:""}
       ${c.culture?`<span class="roster-culture">${esc([c.culture,c.ascendance].filter(Boolean).join(" · "))}</span>`:""}
       <span class="roster-metrics">
-        <span class="roster-metric" title="Réputation">${rosterMetricIcon("reputation")}${renderReputationStars(c)}</span>
-        ${captain?"":`<span class="roster-metric" title="Salaire quotidien">${rosterMetricIcon("salary")}<span>${fmt(salary)} PO</span></span>`}
+        <span class="roster-metric" data-bulle="Réputation">${rosterMetricIcon("reputation")}${renderReputationStars(c)}</span>
+        ${captain?"":`<span class="roster-metric" data-bulle="${MercenairesRecruitDialogue.dailySalary}">${rosterMetricIcon("salary")}<span>${fmt(salary)} PO</span></span>`}
       </span>
       ${renderRosterAffinity(c)}
       ${extra}
@@ -156,7 +156,7 @@ function renderAudit() {
 function renderGame() {
   $("setup-panel").classList.add("hidden");
   $("game-panel").classList.remove("hidden");
-  $("company-title").textContent = game.campaign?.company.name || `Compagnie ${/^[AEIOUYÉÈÊÂÎÔÛ]/i.test(game.captain.name)?"d’":"de "}${game.captain.name}`;
+  $("company-title").textContent = game.campaign?.company.name || "Compagnie "+MercenairesRecruitDialogue.de(game.captain.name);
   // Le capitaine et les postes (intendant, médecin, directeur de l'École, maîtres) quittent Ma Compagnie pour Mes
   // mercenaires (Idan, 2026-12-01 ; renderMercenaryRoster).
   renderGameHud();
@@ -221,14 +221,14 @@ function renderMercenaryRoster() {
   const capacity=company?.camp?.dormitoryCapacity;
   const count=$("initial-count");
   count.innerHTML=`<span class="subhead">${squad.length} mercenaire${squad.length!==1?"s":""}${captain?"<i>◆</i>1 capitaine":""}</span><span class="beds"><img src="assets/hud/pictos-bas/dortoir.webp" alt="">Dortoir : ${dormitoryPlacesText(occupied)} / ${Number.isFinite(capacity)?capacity:"—"}</span>`;
-  count.title="Places occupées au dortoir : un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi ; le capitaine n’en prend pas.";
+  count.dataset.bulle="Places occupées au dortoir : un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi ; le capitaine n’en prend pas.";
   const link=$("roster-company-link");
   if(link) link.textContent=company?.name||"Ma compagnie";
   $("roster-sort").value=rosterSortKey;
   const direction=$("roster-sort-direction");
   direction.textContent=rosterSortDescending?"↓":"↑";
   direction.setAttribute("aria-label",rosterSortDescending?"Trier par ordre croissant":"Trier par ordre décroissant");
-  direction.title=direction.getAttribute("aria-label");
+  direction.dataset.bulle=direction.getAttribute("aria-label");
   // Les filtres à facettes (roster-facets-ui.js) ; sans eux, la liste simple.
   if(typeof renderRosterWithFacets==="function"&&renderRosterWithFacets(members)) return;
   $("initial-squad").innerHTML=(captain?characterRow(captain,true):"")+sortMercenaryRoster(squad).map(c=>characterRow(c)).join("");
@@ -306,7 +306,7 @@ function renderComparison(currentValue, accessor) {
   return `<div class="team-compare">
     <div class="compare-track" aria-label="Comparaison avec l'équipe">
       <span class="compare-line"></span>
-      ${points.map(point => `<i class="compare-dot ${point.key}" style="left:${point.position}%" title="${esc(point.label)} : ${fmt(point.value)}"></i>`).join("")}
+      ${points.map(point => `<i class="compare-dot ${point.key}" style="left:${point.position}%" data-bulle="${esc(point.label)} : ${fmt(point.value)}"></i>`).join("")}
     </div>
     <div class="compare-legend">
       ${points.map(point => `<span class="${point.key === "current" ? "legend-current" : ""}">
@@ -322,9 +322,11 @@ function skillMeta(name) {
   return game.referenceData?.skills?.rows?.find(r => r.nom === name) || null;
 }
 
+// Un nombre à l'écran, avec l'espace des milliers (« 12 345 ») : la règle de tout le jeu, comme le HUD (Idan : « 10 000 »),
+// la fiche et la fiche au survol (audit, Idan, 2026-12-27 : « 12345 PO » dans la bulle, le Journal et les contrats).
 function fmt(n) {
   if (!Number.isFinite(n)) return "—";
-  return String(Math.round(n));
+  return Math.round(n).toLocaleString("fr-FR");
 }
 
 function fmtDecimal(n, digits = 1) {
@@ -345,7 +347,7 @@ function renderStarLevel(info, detail = "") {
   const tip = info.label + (detail ? " — " + detail : "");
   // Les étoiles à facettes en bronze, argent ou or ; les vides en gris transparent (Idan, 2026-11-15 ; images :
   // assets/ui/etoiles/, styles.css).
-  return `<span class="rep-stars rep-stars--${info.metalKey}" role="img" title="${esc(tip)}" aria-label="${esc(info.label)}">`
+  return `<span class="rep-stars rep-stars--${info.metalKey}" role="img" data-bulle="${esc(tip)}" aria-label="${esc(info.label)}">`
     + `<i class="rep-star"></i>`.repeat(info.stars) + `<i class="rep-star rep-star--empty"></i>`.repeat(5 - info.stars) + `</span>`;
 }
 
@@ -464,7 +466,7 @@ function renderCharacteristicTrace(c) {
       <td>${fmt(row.trace?.base)}</td>
       ${["people","ascendance","culture","origin"].map(kind => {
         const delta = deltaForKind(row.trace, kind);
-        return `<td title="${esc(sourceTooltip(row.trace,kind))}" class="${delta > 0 ? "positive" : delta < 0 ? "negative" : ""}">${fmtDelta(delta)}</td>`;
+        return `<td data-bulle="${esc(sourceTooltip(row.trace,kind))}" class="${delta > 0 ? "positive" : delta < 0 ? "negative" : ""}">${fmtDelta(delta)}</td>`;
       }).join("")}
       <td><strong>${fmt(row.value)}</strong></td>
       <td class="compare-cell">${renderComparison(row.value, member => member[row.bucket]?.[row.name])}</td>
@@ -523,7 +525,7 @@ function renderSkillRow(c, group, name, value, options = {}) {
   const modifier = trace ? (trace.contributions || []).reduce((sum,x)=>sum+Number(x.delta||0),0) : 0;
   const bonusSources = trace?.generationBonusSources || [];
   const bonus = trace?.generationBonus
-    ? `<span class="mini-badge" title="${esc(bonusSources.map(x=>`${x.name} → ${x.target} (+${x.intensity})`).join("\n"))}">Oui</span>`
+    ? `<span class="mini-badge" data-bulle="${esc(bonusSources.map(x=>`${x.name} → ${x.target} (+${x.intensity})`).join("\n"))}">Oui</span>`
     : "—";
   const isBinary = typeof value === "boolean";
   const defined = Number.isFinite(value) || isBinary;
@@ -710,7 +712,7 @@ function gearTile(slot,item,{extraClass="",dealSlot=null}={}){
   // Un manuel (Idan, 2026-12-24 : « on vire le cadre, on vire le picto de l'école sur la miniature ») : l'icône du sort
   // seule ; ni tier ni qualité, donc pas de cadre de tier.
   const framed=art?item?.itemType==="manual"?" gear-tile--art gear-tile--manual":` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
-  const title=item?"":` title="${esc(slot.label)} : vide"`;
+  const title=item?"":` data-bulle="${esc(slot.label)} : vide"`;
   return `<span class="gear-tile ${item?"is-filled":"is-empty"}${quality}${potion}${framed}${extraClass?" "+extraClass:""}" tabindex="${item?0:-1}"${title} data-slot="${esc(dealSlot||slot.id)}"${item?` data-item="${esc(item.id)}"`:""}>
     ${art?`<img class="gear-art" src="${art}" alt="" loading="lazy">`:gearIcon(gearKind(slot,item))}${item?gearTooltip(item):""}
   </span>`;
@@ -783,8 +785,8 @@ function renderEquipment(c) {
   return `<section class="gear">
     <div class="gear-side">
       ${renderDamageCard(c)}
-      <section class="gear-card"><h4>Set de rechange${member?`<button type="button" class="gear-swap" data-swap-sets title="Échanger avec le set 1" aria-label="Échanger avec le set 1">⇄</button>`:""}</h4>${spare.map(weaponRow).join("")}</section>
-      <section class="gear-card"><h4>Compagnon animal</h4>${mount?`<div class="gear-row">${gearTile(mount,mountItem)}<span class="gear-row-text"><strong>${mountItem?esc(mountItem.name):"Aucune"}</strong></span></div>`:""}</section>
+      <section class="gear-card"><h4>Set de rechange${member?`<button type="button" class="gear-swap" data-swap-sets data-bulle="Échanger avec le set 1" aria-label="Échanger avec le set 1">⇄</button>`:""}</h4>${spare.map(weaponRow).join("")}</section>
+      <section class="gear-card"><h4>Compagnon animal</h4>${mount?`<div class="gear-row">${gearTile(mount,mountItem)}<span class="gear-row-text"><strong>${mountItem?esc(mountItem.name):"Aucun compagnon"}</strong></span></div>`:""}</section>
     </div>
     <div class="equipment-mannequin gear-doll" aria-label="Silhouette du mercenaire et son équipement">
       ${silhouette?`<img class="equipment-mannequin-image" src="${esc(silhouette)}" alt="" decoding="async" onload="this.parentElement.classList.add('equipment-mannequin--loaded')" onerror="this.remove()">`:""}
@@ -799,7 +801,7 @@ function renderEquipment(c) {
     <div class="gear-side">
       <section class="gear-card"><h4>Bagues</h4><div class="gear-tiles gear-tiles--rings">${tiles("rings")}</div></section>
       <section class="gear-card"><h4>Ceinture</h4><div class="gear-tiles">${tiles("belt-items")}</div></section>
-      ${member?`<section class="gear-card gear-inventory"><h4>Inventaire</h4><div class="gear-tiles gear-tiles--inventory">${inventory.map(item => gearTile(inventorySlot,item)).join("")}<span class="gear-tile is-empty gear-tile--give" tabindex="0" data-slot="inventory" title="Donner un objet de l’Intendance">+</span></div></section>`:""}
+      ${member?`<section class="gear-card gear-inventory"><h4>Inventaire</h4><div class="gear-tiles gear-tiles--inventory">${inventory.map(item => gearTile(inventorySlot,item)).join("")}<span class="gear-tile is-empty gear-tile--give" tabindex="0" data-slot="inventory" data-bulle="Donner un objet de l’Intendance">+</span></div></section>`:""}
     </div>
   </section>`;
 }
@@ -873,11 +875,11 @@ function renderSituation(c) {
   const inCompany = company?.roster.includes(c);
   const roles = [];
   if (company && c.id === company.captainId) roles.push("Capitaine");
-  if (company && c.id === company.intendantId) roles.push("Intendant");
-  if (company && company.medicId != null && c.id === company.medicId) roles.push("Médecin");
-  if (company && company.directorId != null && c.id === company.directorId) roles.push("Directeur de l’École");
+  // Le nom des postes : la table des postes (camp-posts.js), accordée (Idan, 2026-12-27).
+  if (company && c.id === company.intendantId) roles.push(MercenairesCampPosts.postName("steward", c));
+  if (company && company.medicId != null && c.id === company.medicId) roles.push(MercenairesCampPosts.postName("medic", c));
   const master = company ? MercenairesCampPosts.postOf(game.campaign, c) : null;
-  if (master && master.key !== "director") roles.push(campPostLabel(master.key, c));
+  if (master) roles.push(MercenairesCampPosts.postName(master.key, c));
   const rows = [
     `<div class="metric"><small>Statut</small><strong>${inCompany ? (roles.join(" · ") || "Membre de la compagnie") : esc(c.role || "Hors compagnie")}</strong></div>`,
     `<div class="metric"><small>État</small><strong>${c.recovery ? esc(recoveryLabel(c)) : "Disponible"}</strong></div>`
@@ -1003,7 +1005,7 @@ function renderProfileTab(c){
       <div class="sheet-bio">${renderBiography(c)}</div>
       ${captain
         ?captainAuraBox(c)
-        :`<div class="sheet-pay sheet-pay--salary"><small>Salaire journalier</small><strong>${fmt(salary)} PO</strong></div><div class="sheet-pay sheet-pay--bonus"><small>Prime de mission</small><strong>${fmt(bonus)} PO</strong></div>`}
+        :`<div class="sheet-pay sheet-pay--salary"><small>${MercenairesRecruitDialogue.dailySalary}</small><strong>${fmt(salary)} PO</strong></div><div class="sheet-pay sheet-pay--bonus"><small>Prime de mission</small><strong>${fmt(bonus)} PO</strong></div>`}
     </div>
   </section>`;
 }
@@ -1119,7 +1121,7 @@ function statPortraitButton(member,label,value,current){
   const url=typeof mercenaryAvatarUrl==="function"?mercenaryAvatarUrl(member,"portrait"):null;
   // Pas de chargement différé : la bulle est cachée jusqu'au survol, le portrait doit y être déjà.
   const face=url?`<img src="${esc(url)}" alt="">`:`<span class="sheet-stat-face">${esc(avatarInitials(member))}</span>`;
-  return `<button type="button" class="sheet-stat-who${member===current?" is-self":""}" data-sheet-open="${esc(member.id)}" title="Ouvrir la fiche de ${esc(member.name)}">
+  return `<button type="button" class="sheet-stat-who${member===current?" is-self":""}" data-sheet-open="${esc(member.id)}" data-bulle="Ouvrir la fiche de ${esc(member.name)}">
     ${face}<span><small>${label}</small><b>${fmt(value)}</b><em>${esc(member.name)}</em></span></button>`;
 }
 // Onglet Caractéristiques (Idan, 2026-10-25) : le détail est grand et lisible, sur toute la largeur des trois colonnes,
@@ -1132,7 +1134,7 @@ function comparePopover(c,value,accessor,lead="",head=""){
   const data=comparisonData(value,accessor);
   if(!data) return "";
   const p=data.positions;
-  const dot=(key,pos,title)=>`<i class="compare-dot ${key}" style="left:${pos}%" title="${esc(title)}"></i>`;
+  const dot=(key,pos,title)=>`<i class="compare-dot ${key}" style="left:${pos}%" data-bulle="${esc(title)}"></i>`;
   return `<span class="sheet-stat-pop" role="tooltip">${head}${lead}<span class="sheet-stat-compare">
     <span class="sheet-stat-pop-title">Dans la compagnie</span>
     <span class="compare-track"><span class="compare-line"></span>${dot("min",p.min,"Min "+fmt(data.min))}${dot("median",p.median,"Médiane "+fmt(data.median))}${dot("avg",p.avg,"Moyenne "+fmt(data.avg))}${dot("max",p.max,"Max "+fmt(data.max))}${dot("current",p.current,esc(c.name)+" "+fmt(value))}</span>
@@ -1315,11 +1317,11 @@ function renderSkillsTab(c){
   const ranged=bestWeapon(c,layout.tir);
   const style=layout.styles_de_combat.map(n=>({n,v:skillValue(c,"martial",n)})).filter(x=>Number.isFinite(x.v)).sort((a,b)=>b.v-a.v)[0];
   const yes=name=>c.skills?.martial?.[name]===true||c.skills?.physiology?.[name]===true;
-  const armors=layout.armures.map(a=>`<span class="sheet-armor ${yes(a.nom)?"is-yes":"is-no"}" title="${esc(a.nom)} : ${yes(a.nom)?"oui":"non"}">${statIcon(a.nom)}${esc(a.label)}</span>`).join("");
+  const armors=layout.armures.map(a=>`<span class="sheet-armor ${yes(a.nom)?"is-yes":"is-no"}" data-bulle="${esc(a.nom)} : ${yes(a.nom)?"oui":"non"}">${statIcon(a.nom)}${esc(a.label)}</span>`).join("");
   // Capacités de terrain (doc 04 ; Idan, 2026-11-09 : « On les mets sur la fiche avec les autres compétences ») : Vol,
   // Déplacement aquatique, Respiration aquatique, Déplacement sylvain ; au survol, ce qu'elles donnent.
   const terrain=(combatEngine().terrainSkillsOf?.({character:c})||[])
-    .map(s=>`<span class="sheet-armor is-yes" title="${esc(s.nom)} : ${esc(s.description||"")}">${esc(s.nom)}</span>`).join("");
+    .map(s=>`<span class="sheet-armor is-yes" data-bulle="${esc(s.nom)} : ${esc(s.description||"")}">${esc(s.nom)}</span>`).join("");
   const aptitudes=layout.aptitudes.filter(yes).map(n=>`<span class="sheet-armor is-yes">${esc(n)}</span>`).join("")+terrain;
   return `<section class="sheet-skills">
     <aside class="sheet-portrait">
@@ -1339,7 +1341,7 @@ function renderSkillsTab(c){
         <section class="sheet-skill-column"><h4>Style de combat</h4>${skillRows(c,layout.style)}
           <h4>Discrétion et pièges</h4>${skillRows(c,layout.discretion_et_pieges)}</section>
         <section class="sheet-skill-column"><h4>Tir</h4>${skillRows(c,layout.tir)}
-          <h4>Monture ou compagnon</h4>${skillLine(c,"animal",layout.animal)}
+          <h4>Compagnon animal</h4>${skillLine(c,"animal",layout.animal)}
           <h4>Armures</h4><div class="sheet-armors">${armors}</div>
           ${aptitudes?`<h4>Aptitudes</h4><div class="sheet-armors">${aptitudes}</div>`:""}</section>
       </div>
@@ -1836,7 +1838,7 @@ function renderSheetNav(c){
     const button=$(id),target=index>=0&&order.length>1?order[(index+step+order.length)%order.length]:null;
     button.hidden=!target;
     button.dataset.sheetStep=String(step);
-    button.title=target?(step<0?"Précédent : ":"Suivant : ")+target.name:"";
+    button.dataset.bulle=target?(step<0?"Précédent : ":"Suivant : ")+target.name:"";
   }
 }
 function stepSheet(step){
@@ -1874,7 +1876,7 @@ function refreshMercenaryDomains(characters, {log = null} = {}) {
 // Renommer (Idan, 2026-11-07 : « renommer un mercenaire ou un animal librement ») : le crayon à côté du nom ouvre un
 // champ ; Entrée ou un clic ailleurs valide, Échap annule. onDone(nom) ou onDone(null).
 function renameButton(kind,id){
-  return `<button type="button" class="rename-btn" data-rename="${esc(kind)}" data-rename-id="${esc(id)}" title="Renommer" aria-label="Renommer">✎</button>`;
+  return `<button type="button" class="rename-btn" data-rename="${esc(kind)}" data-rename-id="${esc(id)}" data-bulle="Renommer" aria-label="Renommer">✎</button>`;
 }
 function renameField(host,current,onDone){
   if(!host) return;

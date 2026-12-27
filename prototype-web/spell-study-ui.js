@@ -156,7 +156,7 @@ function studyListHtml(c,roomCode=null){
     const planned=rules.isPlanned(study);
     // En mission ou au repos (Idan, 2026-12-01) : en pause.
     const pause=typeof campPause==="function"?campPause(c,m):null;
-    const cancel=`<button type="button" class="cap-btn" data-study-stop="${esc(study.id)}" title="Il n’est pas encore entré : le manuel revient à l’Intendance.">Annuler</button>`;
+    const cancel=`<button type="button" class="cap-btn" data-study-stop="${esc(study.id)}" data-bulle="Il n’est pas encore entré : le manuel revient à l’Intendance.">Annuler</button>`;
     // Perfectionner : une journée, l'XP le matin suivant ; ni professeur ni sortie.
     if(study.kind==="perfect") return tile(m,{state:{kind:pause?"busy":"ready",label:study.spellName},
       extra:`${esc(room?.nom||"")}<br>${esc(pause?(planned?"perfectionne, "+pause.planned:pause.now):planned?"perfectionne, entre demain matin":`perfectionne (+${fmt(rules.perfectXp(c,m,study.room))} XP demain)`)}`,
@@ -173,15 +173,15 @@ function studyListHtml(c,roomCode=null){
       const options=picks.map(t=>{
         const asked=t.id!==c.company.captainId&&t.teachOfferDay===c.day;
         const transmission=Math.round(Number(t.skills?.camp?.["Transmission du savoir"])||0);
-        return `<button type="button" class="steward-pick" data-merc-hover="${esc(t.id)}" data-study-teacher="${esc(study.id)}" data-teacher-id="${esc(t.id)}"${asked?" disabled title=\"déjà sollicité aujourd’hui\"":""}><b>${esc(t.name)}</b><small>Transmission ${fmt(transmission)}</small></button>`;
+        return `<button type="button" class="steward-pick" data-merc-hover="${esc(t.id)}" data-study-teacher="${esc(study.id)}" data-teacher-id="${esc(t.id)}"${asked?" disabled data-bulle=\"déjà sollicité aujourd’hui\"":""}><b>${esc(t.name)}</b><small>Transmission ${fmt(transmission)}</small></button>`;
       }).join("");
-      teach=options?`<details class="study-teacher-offer"><summary class="cap-btn" title="Il doit connaître le sort ; il peut refuser. Il reste à l’École jusqu’à la fin.">Ajouter un professeur</summary><div class="steward-picks">${options}</div></details>`:"";
+      teach=options?`<details class="study-teacher-offer"><summary class="cap-btn" data-bulle="Il doit connaître le sort ; il peut refuser. Il reste à l’École jusqu’à la fin.">Ajouter un professeur</summary><div class="steward-picks">${options}</div></details>`:"";
       teachLine=options?"":`<span class="study-teacher study-teacher--none">Personne ne connaît ce sort</span>`;
     }
     const status=planned?pause?pause.planned:"entre demain matin":pause?pause.now:`jour ${fmt(study.days+1)}`;
     return tile(m,{state:{kind:pause?"busy":"ready",label:study.spellName,title:planned||pause?"":`Chance de le savoir demain matin : ${fmt(chance)} %`},
       extra:`${esc(room?.nom||"")} · ${esc(status)}${teachLine?"<br>"+teachLine:""}`,
-      actions:teach+(planned?cancel:`<button type="button" class="cap-btn" data-study-stop="${esc(study.id)}" title="Le manuel est perdu et rien n’est acquis.">Le faire sortir</button>`)});
+      actions:teach+(planned?cancel:`<button type="button" class="cap-btn" data-study-stop="${esc(study.id)}" data-bulle="Le manuel est perdu et rien n’est acquis.">Le faire sortir</button>`)});
   }).join("");
   return `<div class="study-list"><h4>Apprentissages</h4><div class="merc-tiles">${rows}</div></div>`;
 }

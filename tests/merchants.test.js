@@ -245,7 +245,7 @@ assert.equal(Math.round(rules.sellPrice(item("Arc",3),100)*0.5),720);
 assert.equal(Math.round(rules.sellPrice(item("Arc",4),100)*0.5),3750);
 // L'acheter : une seule fois ; il rejoint l'Intendance.
 state.company.gold=gift.price-1;
-assert.equal(rules.buySpecial(state,{renown}).reason,"Pas assez d'or.");
+assert.equal(rules.buySpecial(state,{renown}).reason,"Pas assez d’or.");
 state.company.gold=100000;
 const took=rules.buySpecial(state,{renown});
 assert.equal(took.ok,true);

@@ -158,6 +158,9 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
   sur les premiers essais.
 - **Technique** : la projection et la pose des cavaliers sont dans `prototype-web/mission-iso.js` ; les images des
   pions et des socles sortent des masters de Chatty par `scripts/build-pions.js` (`prototype-web/assets/pions/`).
+- **Pion caché, au sol ou glissé** (Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») : leur
+  transparence va sur les pièces du pion (ombre, écu, socle), jamais sur le pion entier, qui perdrait sa 3D (l'écu se
+  coucherait sur le plateau).
 
 ## 6 — Formats
 

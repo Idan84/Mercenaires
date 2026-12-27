@@ -20,7 +20,7 @@ Une attaque bénéficie de **Frappe dans le dos** si au moins une condition est 
 
 - il s'agit d'une **attaque d'opportunité** ;
 - la cible est **encerclée** ;
-- la cible est **En Fuite**, quel que soit l'attaquant (décision Idan du 2026-10-03, PR #7) ;
+- la cible est **En fuite**, quel que soit l'attaquant (décision Idan du 2026-10-03, PR #7) ;
 - l'attaque n'a **pas été détectée** avant son déclenchement (camouflage, invisibilité, compétence, magie, embuscade, etc.).
 
 ## Effet sur Toucher

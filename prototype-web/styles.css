@@ -334,17 +334,7 @@ input, select { width: 100%; border: 1px solid #d0c8bc; background: white; borde
 .gear-tile--luxury{border-color:#f0c050;box-shadow:0 0 12px rgba(240,192,80,.5),0 4px 12px rgba(0,0,0,.35)}
 /* Carte d'objet au survol (Idan, 2026-10-24) : une carte de jeu, couleur du cadre selon le tier. */
 /* Bulle des pictos (Idan, 2026-10-25) : nom et phrase d'explication du peuple, de la culture ou de l'ascendance. */
-/* Infobulles du jeu. L’ancrage et le déclencheur restent propres à chaque vue. */
-#picto-tip,.sheet-stat-tip,.hc-tag-bulle{
-  display:none;max-width:340px;padding:9px 12px;border:1px solid #b38c48;border-radius:5px;background:#2c1f14;
-  box-shadow:0 5px 12px rgba(0,0,0,.5);font:500 17px/1.18 var(--police-texte,"EB Garamond",Georgia,serif);
-  color:#efe1c2;text-align:left;white-space:normal;overflow-wrap:anywhere;-webkit-text-stroke:0}
-#picto-tip strong,.sheet-stat-tip strong,.hc-tag-bulle b{display:block;margin-bottom:3px;font:700 21px/1.15 var(--police-texte,"EB Garamond",Georgia,serif);color:#f0d395}
-#picto-tip small,.hc-tag-bulle small{display:block;margin-top:6px;border-top:1px solid #b38c4866;padding-top:5px;font:italic 500 17px/1.15 var(--police-texte,"EB Garamond",Georgia,serif);color:#f6d797}
-#picto-tip{position:fixed;z-index:96;width:max-content;pointer-events:none}
-#picto-tip.is-visible{display:grid;gap:2px}
-#picto-tip small{order:1}
-#picto-tip small:empty{display:none}
+/* Infobulles du jeu : commun.css. */
 .picto[data-picto-name]{cursor:help}
 #item-card-float{position:fixed;z-index:1100;display:none;width:max-content;pointer-events:none}
 /* L'image de l'objet en grand, juste à côté de la carte (Idan, 2026-10-25). */
@@ -618,6 +608,13 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .iso-defs{position:absolute;width:0;height:0;overflow:hidden}
 .mission-map.iso{transform-style:preserve-3d}
 .mission-map.iso .mission-token{width:0;height:0;border-radius:0;background:none;box-shadow:none;transform-style:preserve-3d;z-index:auto}
+/* Vue ISO : l'opacité ou le filtre posés sur le pion entier aplatissent sa 3D (l'écu debout se couche sur le plateau, le
+   socle d'un cavalier se dresse ; Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») ; ils vont sur
+   ce qui le compose (ombre, écu, socle…). Caché, au sol, glissé au déploiement. */
+.mission-map.iso .mission-token:is(.camouflaged,.down,.is-dragged){opacity:1;filter:none}
+.mission-map.iso .mission-token.camouflaged>*{opacity:.55}
+.mission-map.iso .mission-token.down>*{opacity:.5;filter:grayscale(1)}
+.mission-map.iso .mission-token.is-dragged>*{opacity:.85}
 .mission-map.iso .mission-token::before,.mission-map.iso .mission-token::after{content:none}
 .iso-ombre,.iso-contact{position:absolute;border-radius:50%;pointer-events:none}
 .iso-ombre{background:radial-gradient(closest-side,rgba(12,9,5,.62),rgba(12,9,5,.4) 50%,rgba(12,9,5,0))}
@@ -720,13 +717,13 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-turn-weapon .hc-weapon-name{text-align:left;padding:0 5px;font-size:22px;height:48px}
 .mission-turn-kit .mission-turn-move{color:#f6d797;text-align:center}
 .mission-turn-move b{display:block;color:#ffefcf;font:700 28px/1 var(--police-texte)}
-.mission-turn-page .mission-turn-tags{font-size:18px;color:#7a1f1c}
+.mission-turn-page .mission-turn-tags{font-size:18px;color:var(--bordeaux)}
 .mission-turn-pop.player .mission-turn-tags.is-ready{color:#204925}
 .mission-turn-plain{display:flex;align-items:stretch;width:640px;min-height:260px;border:3px double #cda45e;border-radius:10px;overflow:hidden;background:#15100c}
 .mission-turn-plain-portrait{flex:none;display:grid;place-items:center;width:224px;border-right:3px double #cda45e;background:linear-gradient(#240d03a6,#140804e6),url("assets/fiche/competences/cuir.webp") center/cover}
 .mission-turn-plain-portrait > *{width:190px;height:190px;border-radius:50%;overflow:hidden}
 .mission-turn-plain .hc-page{position:relative;inset:auto;flex:1;gap:6px;padding:15px}
-.mission-turn-plain .mission-turn-title{margin:0;color:#741f19;text-align:center;font:700 26px/1.08 var(--police-texte,"EB Garamond",Georgia,serif);text-wrap:balance}
+.mission-turn-plain .mission-turn-title{margin:0;color:var(--bordeaux);text-align:center;font:700 26px/1.08 var(--police-texte,"EB Garamond",Georgia,serif);text-wrap:balance}
 .mission-turn-plain .mission-turn-kit{grid-template-columns:minmax(0,1fr) 115px}
 .mission-turn-plain--hidden .mission-turn-title{font-size:36px}
 .mission-turn-plain-portrait b{display:grid;place-items:center;background:url("assets/kit/cadres/anneau.webp") center/cover,radial-gradient(#493322,#100907);color:#f6d797;font:italic 600 100px/1 var(--police-texte,"EB Garamond",Georgia,serif)}
@@ -1460,8 +1457,7 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 /* Le cadre et la largeur des parchemins de bâtiment (Idan, 2026-12-25 : la carte de la Cantine « strictement identique
    à celle du dortoir ») : 580 px, le parchemin dessiné dessous, 40 px de marge (58 en bas, loin des ornements : « Il faut
    laisser un peu plus de marge en bas ») ; 500 px pour le contenu. */
-.canteen-menu::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;
-  border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch}
+.canteen-menu{--parchemin-ombre:none}
 #tavern-canteen-view .canteen-dish-name{display:flex;align-items:center;justify-content:center;min-height:2.2em;margin:0 0 4px;font:700 24px/1.1 var(--police-titre);color:var(--encre);text-shadow:none;text-wrap:balance}
 .canteen-dish-row{display:flex;align-items:center;justify-content:center;gap:8px}
 .canteen-dish-img{position:relative;flex:none;width:220px;aspect-ratio:596/600;margin:0}
@@ -1697,7 +1693,9 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    boutons ; « rajoute 15px ») et son haut est à 69,6 px (68 + 1,6, l'axe de la volute) : ~30 px de cuir entre la volute
    et l'angle du parchemin, le long de la diagonale. */
 .conv-page{position:relative;z-index:0;display:flex;flex:1;min-height:0;margin-top:-.4px}
-.conv-page::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:56px;border-image:url("assets/creation/parchemin.webp") 180 fill / 56px / 10px stretch;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
+/* Le parchemin de la discussion est collé à son cadre doré : il garde sa part du bord commun (56 px pour 80), coins coupés. */
+.conv-page{--parchemin-ombre:none}
+.conv-page::before{border-width:calc(var(--parchemin-bord) * .7);border-image-width:calc(var(--parchemin-bord) * .7);border-image-outset:10px;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
 /* « On ajoute un dégradé pour foncer légèrement les côtés du parchemin » (Idan, 2026-11-25) : dans le filet doré collé au
    parchemin (« il a mis un cadre collé au parchemin. Ça le met en valeur ») ; le parchemin est taillé aux coins coupés
    du filet, son bord déchiré passé sous le filet. */
@@ -1806,9 +1804,9 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .conv .talk-options button:active{transform:translateY(2px)}
 .conv .talk-options button:active::before{filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .conv .talk-options button:active .talk-choice::before{filter:brightness(.84)}
-.conv .talk-options button:disabled{background:transparent;color:rgba(240,211,149,.45);cursor:default}
-.conv .talk-options button:disabled::before{filter:saturate(.6) brightness(.82) drop-shadow(0 6px 6px rgba(0,0,0,.55))}
-.conv .talk-options button:disabled .talk-num{color:rgba(201,164,97,.45);filter:saturate(.6) brightness(.82)}
+/* Grisé : commun.css. */
+.conv .talk-options button:disabled{background:transparent}
+.conv .talk-options button:disabled .talk-num{color:var(--grise-texte);filter:var(--grise-filtre)}
 /* Fiche repliée (Idan, 2026-11-25 : « c'est trop serré… on augmente de 5 px l'espace entre les lignes et également 5 entre
    les colonnes… réduire la police d'1 px ») ; la fiche ouverte garde ses réglages. */
 .is-folded .conv .talk-options{gap:24px 17px}
@@ -1836,7 +1834,6 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .offer-step:not(:disabled):hover::before,.offer-step:focus-visible::before{opacity:1}
 .offer-step:focus-visible{outline:none}
 .offer-step:not(:disabled):active{transform:translateY(2px);filter:drop-shadow(1px 1px 2px rgba(30,16,4,.55))}
-.offer-step:disabled{filter:saturate(.5) brightness(.6) drop-shadow(1px 3px 3px rgba(30,16,4,.55));cursor:default}
 .offer-field{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:5px;width:146px;height:48px;padding:0 12px;box-sizing:border-box;filter:drop-shadow(1px 3px 3px rgba(30,16,4,.5));cursor:text}
 .offer-field::before{content:"";position:absolute;inset:0;z-index:-1;background:url("assets/creation/velours-brun.webp") center/cover;box-shadow:inset 3px 4px 10px rgba(0,0,0,.6);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
 .offer-field::after{content:"";position:absolute;inset:0;z-index:1;box-sizing:border-box;border-style:solid;border-width:10px;border-image:url("assets/creation/cadre-or.webp") 45 / 10px stretch;pointer-events:none}
@@ -1890,7 +1887,7 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 /* Un grand parchemin (celui de la création du capitaine et du dortoir, coins jamais déformés) sous les cartes et les flèches,
    à la place du voile noir et flou (Idan, 2026-11-19 : « Plan B : On met un grand parchemin à la place du fond noir / flou »,
    puis « Le grand parchemin passe sous les barres mais 100% en largeur et hauteur ») : tout l'écran, sous les barres. */
-#tavern-recruits-view::before{content:"";position:fixed;inset:0;z-index:0;box-sizing:border-box;border-style:solid;border-width:80px;border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;filter:brightness(.66) sepia(.3) saturate(1.15) contrast(1.05);pointer-events:none}
+#tavern-recruits-view::before{content:"";position:fixed;inset:0;z-index:0;box-sizing:border-box;border-style:solid;border-width:var(--parchemin-bord);border-image:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch;filter:brightness(.66) sepia(.3) saturate(1.15) contrast(1.05);pointer-events:none}
 /* Plus foncé que les feuilles des candidats, avec une texture plus marquée (Idan, 2026-11-19 : « Tu peux la foncer et ajouter
    une texture plus marquée. On doit être plus foncé que les parchemins des mercenaires ») : le parchemin assombri (filtre
    ci-dessus), puis par-dessus, découpés à sa forme, le papier froissé des annonces (papier-froisse.webp) et un bord plus
@@ -1899,7 +1896,7 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
    fait un peu fake », puis « ma texture c'est à poser en sus en mode soft light … en sus du parchemin du papier
    froissé »). Les cartes et les flèches passent au-dessus (.recruit-carousel, z-index 1). */
 .recruit-froisse,#tavern-recruits-view::after{position:fixed;inset:0;z-index:0;pointer-events:none;
-  -webkit-mask-box-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;mask-border:url("assets/creation/parchemin.webp") 180 fill / 80px stretch}
+  -webkit-mask-box-image:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch;mask-border:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch}
 .recruit-froisse{mix-blend-mode:multiply;opacity:.7;
   background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 45%,rgba(60,34,12,.45) 100%),url("assets/taverne/papier-froisse.webp") center/512px repeat}
 #tavern-recruits-view::after{content:"";mix-blend-mode:soft-light;background:url("assets/taverne/papier-vieilli.webp") center/cover no-repeat}
@@ -2311,7 +2308,7 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .building-actions{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 14px;align-items:center}
 .building-action{display:contents}
 .building-action button{width:100%}
-.building-action button[disabled]{opacity:.5;cursor:not-allowed}
+.building-action button[disabled]:not(.cap-btn){opacity:.5;cursor:not-allowed}
 .building-work{grid-column:1/-1;margin:0;color:#f0d395;font-style:italic}
 .building-card--link{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .building-card--care{grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -2343,21 +2340,28 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .merc-tile .merc-mini{width:100%}
 .merc-tile-extra{color:#c2b29e;font:12px/1.25 Georgia,serif;text-align:center}
 .merc-tile-actions{display:grid;gap:12px;justify-items:center;width:100%;padding-top:4px}
-.cap-btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;max-width:100%;min-height:30px;padding:2px 20px 4px;border:0;border-radius:0;background:transparent;color:#f0d395;font:700 13px/1.1 "EB Garamond",Georgia,serif;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.8);cursor:pointer}
-.cap-btn::before{content:"";position:absolute;inset:-6px 0 -8px;z-index:-1;box-sizing:border-box;border-style:solid;border-width:12px 24px;border-image:url("assets/creation/bouton-brun.webp") 64 128 fill / 12px 24px stretch;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));pointer-events:none;transition:filter .12s}
+/* Le bouton capitaine, le seul bouton brun du jeu (audit, Idan, 2026-12-27 : la même image découpée de six façons, souvent
+   étirée ; Idan, 2026-12-25 : « Ça fait déformé et étiré ») : neuf morceaux, les coins gardent leur forme. Un écran règle sa
+   taille : --cap-coin (la hauteur d'un coin ; sa largeur en fait le double), --cap-haut et --cap-bas (l'image déborde de
+   la boîte). Une image qui remplit la boîte : --cap-coin = hauteur / 4, débords à 0. Rouge : survol, .is-chosen et les
+   boutons principaux (.rouge, .red, .primary, .qm-red). Le texte se place comme dans le bouton Discuter de la bible (Idan,
+   2026-12-27 : « regarde aussi comment le texte se positionne dans le bouton… le "discuter" de la bible est le bon ») :
+   --cap-texte remonte le texte dans l'image (l'image descend d'autant ; en négatif, l'inverse), calé sur la mesure de chaque
+   écran. */
+.cap-btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;max-width:100%;min-height:30px;padding:0 20px;border:0;border-radius:0;background:transparent;color:var(--bouton-texte);font:700 13px/1.1 "EB Garamond",Georgia,serif;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.8);cursor:pointer}
+.cap-btn::before{content:"";position:absolute;inset:calc(var(--cap-haut,-6px) + var(--cap-texte,0px)) 0 calc(var(--cap-bas,-8px) - var(--cap-texte,0px));z-index:-1;box-sizing:border-box;border-style:solid;border-width:var(--cap-coin,12px) calc(2 * var(--cap-coin,12px));border-image:url("assets/creation/bouton-brun.webp") 64 128 fill / var(--cap-coin,12px) calc(2 * var(--cap-coin,12px)) stretch;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));pointer-events:none;transition:filter .12s}
 .cap-btn:hover:not(:disabled)::before,.cap-btn:focus-visible::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
-.cap-btn:hover:not(:disabled),.cap-btn:focus-visible{color:#ffe3a6;outline:none}
-.cap-btn.is-chosen::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
-.cap-btn.is-chosen{color:#ffe3a6}
-/* Revenir à l'écran d'avant : la croix en haut à droite (Idan, 2026-12-25 : « Croix × »). La case des esclaves, centrée. */
-.dorm-sheet .sheet-close{position:absolute;top:30px;right:55px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--encre);font:48px/1 var(--police-texte);cursor:pointer}
+.cap-btn:hover:not(:disabled),.cap-btn:focus-visible{color:var(--bouton-texte-survol);outline:none}
+.cap-btn:is(.is-chosen,.rouge,.red,.primary,.qm-red)::before{border-image-source:url("assets/creation/bouton-rouge.webp")}
+.cap-btn:is(.is-chosen,.rouge,.red,.primary,.qm-red){color:var(--bouton-texte-survol)}
+/* Revenir à l'écran d'avant : la croix en haut à droite (Idan, 2026-12-25 : « Croix × » ; la croix commune, commun.css). La
+   case des esclaves, centrée. */
+.dorm-sheet .sheet-close{--croix-haut:30px;--croix-droite:55px}
 .dorm-sheet .build-slaves{font-size:16px;justify-self:center}
 /* Entraîner le capitaine : une taille partout, celle des salles de l'École (Idan, 2026-12-25 : « Bouton seul » ; « Le bouton
    est plus étiré sur le sauna, ça va pas ») : la même largeur, centré, quelle que soit celle du parchemin. */
 .cap-btn.captain-train{width:min(100%,352px);min-height:43px;justify-self:center;font-size:19px}
 .cap-btn:active:not(:disabled){transform:translateY(1px)}
-.cap-btn:disabled{cursor:not-allowed;color:rgba(240,211,149,.5)}
-.cap-btn:disabled::before{filter:grayscale(.7) brightness(.6)}
 .merc-tiles{display:flex;flex-wrap:wrap;gap:12px}
 .merc-chip{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;cursor:pointer;color:#f0d395}
 .merc-chip-portrait{display:inline-block;width:26px;height:26px;flex:none}
@@ -2411,7 +2415,7 @@ body[data-screen="camp"][data-camp-scene="dormitory"] .dormitory-panel{margin-le
 .dorm-build-sheet{gap:clamp(5px,calc(.9 * var(--vh)),9px)}
 .dorm-build-sheet .build-slaves{justify-self:center;margin:6px 0 2px}
 .dormitory-panel{flex:none;width:var(--parchemin-w);max-width:100%;margin-left:calc(var(--parchemin-x) - max(0px,(calc(100 * var(--vw)) - 1200px) / 2) - 20px)}
-.dorm-sheet{--encre:#2c1b10;--encre-2:#64492e;--bordeaux:#7a1f1c;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
+.dorm-sheet{--encre:#2c1b10;--encre-2:#64492e;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif;
   position:relative;isolation:isolate;display:grid;gap:clamp(5px,calc(.9 * var(--vh)),9px);box-sizing:border-box;padding:clamp(26px,calc(4 * var(--vh)),40px) clamp(28px,calc(2.4 * var(--vw)),40px);color:var(--encre);font:500 17px/1.3 var(--police-texte)}
 /* Le parchemin commun (Idan, 2026-12-26 : « fais une classe CSS pour tout harmoniser d'un coup plus tard ») : la largeur,
    les marges intérieures (40 px partout) et l'écart entre les cartes (10 px) de tous les parchemins du camp. Les valeurs
@@ -2421,7 +2425,6 @@ body[data-screen="camp"][data-camp-scene="dormitory"] .dormitory-panel{margin-le
 /* Un peu d'air au-dessus de « Faire venir des esclaves » (Idan, 2026-12-26) : les salles (Sauna, salles de l'École), puis
    l'accueil du Dispensaire et des Bains (la classe disp-home, Sauna compris). */
 .parchemin:is(.disp-home,.magic-room-sheet,.batiment-sheet)>.build-offer{margin-top:12px}
-.dorm-sheet::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;filter:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
 /* Le titre de la carte, le même sur tous les parchemins (Idan, 2026-12-26 : « On met partout le titre comme sur Dortoir.
    En petit discret avec la fine ligne en dessous ») : le nom du lieu en capitales, le filet au losange dessous ; à 40 px
    du haut du parchemin, comme au Dortoir. */
@@ -2444,9 +2447,11 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
    alignés par le bas ; dessous, à gauche, ce que dit le niveau. */
 .sous-titre-niveau{display:grid;grid-template-columns:minmax(0,max-content) 1fr;align-items:baseline;align-self:stretch;gap:2px 12px;margin:0;text-align:start}
 .sous-titre-niveau .stn-nom{font:700 32px/1.1 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--bordeaux,#7a1f1c);text-wrap:balance}
-.sous-titre-niveau :is(.stn-niveau,.stn-detail){margin:0;font:600 19px/1.2 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre-2,#64492e)}
+.sous-titre-niveau .stn-niveau{margin:0;font:600 19px/1.2 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre-2,#64492e)}
 .sous-titre-niveau .stn-niveau{white-space:nowrap}
-.sous-titre-niveau .stn-detail{grid-column:1/-1}
+/* Le Dortoir garde son air sous le nom (Idan, 2026-12-26 : « laisser respirer »), en marge et non plus en ligne vide
+   (2026-12-27 : « Vire la ligne sous le nom ») : la hauteur de l'ancienne ligne (son écart de grille et ses 19 px). */
+.dorm-sheet>.sous-titre-niveau{padding-bottom:calc(2px + 1.2 * 19px)}
 /* La carte du directeur (Idan, 2026-12-26 : « On fait en dessous, un composant directeur ») : l'avatar à gauche, ou un carré
    + de la même taille quand le poste est vacant ; le titre du poste en police fine, le nom dessous en plus gros (« Proposer
    le poste » s'il est vacant) ; l'icône de discussion à droite. */
@@ -2454,7 +2459,7 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .carte-directeur{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;column-gap:20px;align-self:stretch;
   margin:10px 0 0;padding-bottom:16px;border-bottom:1px solid #83592799;text-align:start}
 .carte-directeur>button{all:unset;box-sizing:border-box;cursor:pointer}
-.carte-directeur>button:disabled{cursor:default;opacity:.55}
+.carte-directeur>button:disabled:not(.cd-parler){cursor:default;opacity:.55}
 .carte-directeur>button:focus-visible{outline:2px solid #a9814f;outline-offset:3px}
 .carte-directeur .cd-avatar{display:block;width:120px;height:120px}
 .carte-directeur .cd-avatar>:is(.avatar-frame,.old-steward-portrait,img){display:block;width:120px;height:120px;margin:0;box-sizing:border-box;
@@ -2480,12 +2485,9 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .carte-directeur--petite .cd-nom{font-size:20px;line-height:1.05}
 .carte-directeur .cd-parler img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,20,.4))}
 .carte-directeur .cd-parler:not(:disabled,[aria-disabled="true"]):hover{transform:scale(1.08)}
-/* Discussion pas encore ouverte (les marchands, Idan, 2026-12-26 : « la bulle de conversation grisée ») ; initiales en
-   attendant le portrait (doc 18). */
-/* Quand le bouton Discuter de sa fiche est grisé (full-sheet-ui.js, ficheParlable), la même icône grisée, son texte en
-   bulle (aria-disabled : la bulle s'affiche au survol). */
-.carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]) img{filter:grayscale(1) drop-shadow(0 2px 2px rgba(60,40,20,.4))}
-.carte-directeur .cd-parler[aria-disabled="true"]{cursor:not-allowed;opacity:.75}
+/* Discussion pas encore ouverte (les marchands, Idan, 2026-12-26 : « la bulle de conversation grisée ») ou bouton Discuter
+   de sa fiche grisé (ficheParlable, texte en bulle) : le grisé commun (commun.css). Initiales en attendant le portrait
+   (doc 18). */
 .carte-directeur .cd-avatar>.cd-initiales{display:grid;place-items:center;width:120px;height:120px;box-sizing:border-box;border:4px ridge #be944e;
   border-radius:10px;box-shadow:2px 4px 8px #46210c77;background:radial-gradient(circle at 50% 35%,#4a3424,#15100c);color:#f0c77f;
   font:700 42px/1 var(--police-titre,"Cinzel",Georgia,serif);letter-spacing:.04em}
@@ -3022,7 +3024,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
    espacées pour le lieu, EB Garamond pour le reste ; un filet qui s'affine jusqu'à disparaître et entre dans sa fleur de
    lys ; l'illustration dans un double filet d'or, comme une toile ; au survol, un halo doré qui épouse le parchemin.
    Chaque annonce est clouée au panneau, un peu de travers ; l'ombre tombe à gauche (la lumière vient de la droite). */
-.mission-board,.mission-detail{--fil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 2' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.55' stop-opacity='.85'/%3E%3Cstop offset='1'/%3E%3C/linearGradient%3E%3Cpolygon points='0,1 100,0 100,2' fill='url(%23g)'/%3E%3C/svg%3E");--fil-v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpolygon points='1,0 2,50 1,100 0,50' fill='url(%23g)'/%3E%3C/svg%3E");--encre:#2c1b10;--encre-secondaire:#64492e;--or:#c9a461;--or-clair:#f0d395;--bordeaux:#7a1f1c;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif}
+.mission-board,.mission-detail{--fil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 2' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.55' stop-opacity='.85'/%3E%3Cstop offset='1'/%3E%3C/linearGradient%3E%3Cpolygon points='0,1 100,0 100,2' fill='url(%23g)'/%3E%3C/svg%3E");--fil-v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpolygon points='1,0 2,50 1,100 0,50' fill='url(%23g)'/%3E%3C/svg%3E");--encre:#2c1b10;--encre-secondaire:#64492e;--or:#c9a461;--or-clair:#f0d395;--police-titre:"Cinzel",Georgia,serif;--police-texte:"EB Garamond",Georgia,serif}
 .board-notice{--parch-edge:calc(var(--board-w) * .022);--u:calc(var(--board-w) * .001);--ombre:drop-shadow(calc(var(--u) * -4) calc(var(--u) * 8) calc(var(--u) * 6) rgba(0,0,0,.65));position:relative;display:flex;flex-direction:column;align-items:center;justify-self:center;width:calc(var(--w,1) * 100%);height:calc(var(--h,.88) * 100%);min-height:0;box-sizing:border-box;padding:calc(var(--parch-edge) * .45) calc(var(--parch-edge) * .4) calc(var(--parch-edge) * .35);border:var(--parch-edge) solid transparent;--feuille:url("assets/taverne/feuille-1.webp");background:var(--feuille) 0 0 / 100% 100% no-repeat border-box;color:var(--encre);font-family:var(--police-texte);text-align:center;--papier:brightness(var(--tone,1)) hue-rotate(var(--hue,0deg)) saturate(var(--sat,1));filter:var(--papier) var(--ombre);rotate:var(--tilt,0deg);translate:0 calc(var(--u) * var(--dy,0));transform-origin:50% 0;transition:filter .12s ease}
 /* La matière du papier, découpée à la forme de la feuille (même image, en masque) : le froissé éclairé par la
    droite (papier-froisse.webp, tiré de la texture CC0 « Paper003 » d'ambientCG), plié en trois ; dessous, l'ombre qui
@@ -3359,7 +3361,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .hc-stat+.hc-stat,.hc-kit-item+.hc-kit-item,.hc-foot.is-2>.hc-mount,.mission-turn-move{
   border-inline-start:1px solid #91653170}
 .hc-label,.hc-heading,.mission-turn-gauge>span:first-child,.mission-turn-move{
-  font:700 16px/1.15 var(--police-titre);color:#741f19}
+  font:700 16px/1.15 var(--police-titre);color:var(--bordeaux)}
 .hc-stats .rep-stars{font-size:21px;gap:0}
 .hc-stats .rep-star:not(.rep-star--empty){filter:drop-shadow(0 1px 1px #462a1299)}
 .hc-hearts{display:inline-flex;gap:1px}
@@ -3435,7 +3437,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .hover-card .hc-page.hc-welcome{padding:18px 34px 46px;gap:12px;justify-items:center;text-align:center}
 .hc-welcome-line,.hc-welcome-join{margin:0;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
 .hc-welcome-line{font:italic 500 26px/1.1 var(--police-texte);color:var(--encre-2)}
-.hc-welcome-join{font:700 28px/1.05 var(--police-texte);color:#741f19}
+.hc-welcome-join{font:700 28px/1.05 var(--police-texte);color:var(--bordeaux)}
 .hc-welcome .hc-fente--h{margin:0}
 .hc-welcome-pay{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));height:83px}
 .hc-welcome-pay .hc-label{color:#f6d797}
@@ -3463,7 +3465,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .hc-tag--unknown>.hc-tag-barre{display:none}
 .hc-tag.is-more{font-weight:600;cursor:help}
 .hc-tag-autres{display:none;position:absolute;right:-15px;top:100%;transform-origin:top right;z-index:5;width:max-content;box-sizing:border-box;max-width:496px;margin:0;padding:4px;list-style:none;flex-wrap:wrap;justify-content:center;gap:6px;
-  border:23px solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / 23px / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
+  border:calc(var(--parchemin-bord) * .2875) solid transparent;border-image:url("assets/creation/parchemin.webp") 170 fill / calc(var(--parchemin-bord) * .2875) / 0 stretch;filter:drop-shadow(0 5px 6px rgba(30,18,8,.5));cursor:default}
 .hc-tag.is-more:hover>.hc-tag-autres{display:flex}
 .hc-tag-autres>.hc-tag{flex:0 0 106px;width:106px;font-weight:700}
 /* La bulle d'un tag (Idan, 2026-12-20 : « ni la mise en page, ni le texte : on avait prévu un texte sauvé dans l'atelier des
@@ -3474,14 +3476,12 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .hc-tag.bulle-g>.hc-tag-bulle{left:0;transform:none}
 .hc-tag.bulle-d>.hc-tag-bulle{left:auto;right:0;transform:none}
 .hc-tag.has-bulle:hover>.hc-tag-bulle{display:block}
-/* Le cuir et le filet sont communs aux armes, à la solde et au tour actif. Le cuir : la recette des cuirs de la culture
-   (culture-cuirs.js, variables posées par hoverCultureFrame) ; hors fiche au survol (tour actif), le cuir rouge teint de
-   brun. */
+/* Le cuir et le filet sont communs aux armes, à la solde et au tour actif. Le cuir : la recette des cuirs
+   (culture-cuirs.js), en variables posées par hoverCultureFrame sur la fiche au survol ou le pop-up qui le porte (le
+   tour actif est un pop-up : le cuir de la culture de l'unité) ; plus de copie de la recette ici. */
 .hc-leather{position:relative;display:grid;align-items:center;
   color:#fff1d3;box-sizing:border-box;border:3px double #cda45e;border-radius:10px;
-  background:var(--cuir-voile,linear-gradient(#0000,#0000)),var(--cuir-teinte,linear-gradient(rgba(103,71,53,.94),rgba(103,71,53,.94))),
-    var(--cuir-texture,url(assets/kit/cuirs/panneau-cuir-rouge.webp) 50% 50%/160% auto no-repeat #201409);
-  background-blend-mode:var(--cuir-modes,normal,color,normal);box-shadow:0 0 0 1px #512608,0 3px 6px #441c0966,inset 0 0 14px #120604}
+  background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes);box-shadow:0 0 0 1px #512608,0 3px 6px #441c0966,inset 0 0 14px #120604}
 .hc-leather::before{content:"";position:absolute;inset:4px;pointer-events:none;border:1px solid #d5ab674d;border-radius:5px}
 .hc-kit{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;height:115px;padding:8px}
 .hc-kit-item{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:3px;height:88px;padding:0 5px}
@@ -3528,7 +3528,6 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .mission-choice-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,540px);gap:26px;width:min(1720px,100%);height:100%;min-height:0}
 /* À gauche : les mercenaires au camp, sur le parchemin de la création. */
 .mission-recruits{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:0;box-sizing:border-box;padding:38px 48px 26px;color:var(--encre)}
-.mission-recruits::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:80px;border-image:url("assets/creation/parchemin.webp") 180 fill / 80px stretch;filter:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
 .mission-recruits-title{display:flex;align-items:center;gap:18px;margin:0;font:700 30px/1 var(--police-titre);letter-spacing:.05em;text-transform:uppercase;color:var(--bordeaux)}
 .mission-recruits-title::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,var(--encre-secondaire),transparent);opacity:.6}
 .mission-choice-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:16px 0 12px}
@@ -3649,8 +3648,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .mission-squad-note{flex:none;margin:-4px 0 0;font:italic 500 16px/1.2 var(--police-texte);text-align:center;color:#cdb38c}
 .mission-squad-note:empty{display:none}
 .mission-choice-foot{display:flex;width:min(1720px,100%)}
-.mission-btn:disabled{cursor:default;color:rgba(240,211,149,.55);transform:none}
-.mission-btn:disabled::before{filter:grayscale(.65) brightness(.62) drop-shadow(0 6px 6px rgba(0,0,0,.55))}
+.mission-btn:disabled{transform:none}
 .mission-contract-result{display:grid;gap:4px;margin:0 0 8px;padding:0;list-style:none}
 .mission-contract-result li{padding:6px 9px;border-radius:8px;background:#f4f1ec;border-left:3px solid #b58a45}
 .mission-contract-result li.is-bad{background:#f6e0da;border-left-color:#b53025}
@@ -3673,8 +3671,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .village-good .camp-quantity{justify-content:center;gap:56px}
 .village-good .camp-quantity>label{color:inherit;font:700 26px/1.1 var(--qm-body)}
 .village-trade{display:flex;align-items:center;gap:18px}
-.village-trade .qm-button{flex:1;min-width:0;padding:0 14px;white-space:nowrap}
-.village-trade .qm-button:disabled{filter:grayscale(.55) brightness(.74);cursor:default}
+.village-trade .qm-button{flex:1;min-width:0;padding-inline:14px;white-space:nowrap}
 .village-opinion{border-bottom:0;margin-top:27px;text-align:center;justify-content:center;color:#57321c;font:italic 25px/1.1 var(--qm-body)}
 .merchant-portrait{display:grid;place-items:center;width:88px;height:88px;flex:none;overflow:hidden;border:2px solid #b58a45;border-radius:14px;background:radial-gradient(circle at 50% 35%,#4a3424,#15100c);box-shadow:0 6px 18px #0009}
 .merchant-portrait img{width:100%;height:100%;object-fit:cover}

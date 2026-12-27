@@ -35,6 +35,7 @@ const read = file => fs.readFileSync(path.join(ROOT, file), "utf8");
 const CSS = {
   "prototype-web/creation-capitaine.css": read("prototype-web/creation-capitaine.css"),
   "prototype-web/styles.css": read("prototype-web/styles.css"),
+  "prototype-web/commun.css": read("prototype-web/commun.css"),
 };
 const HOVER = require(path.join(WEB, "hover-card-ui.js"));
 const ORNAMENTS = Object.fromEntries([...read("prototype-web/hover-card-ui.js")
@@ -44,12 +45,16 @@ const CULTURE_COLORS = JSON.parse(read("data/reference/culture-colors.json")).ro
 // ---------------------------------------------------------------- lecture des règles du jeu
 
 // La règle « selector{…} » (au début d'une ligne) d'un fichier CSS du jeu, telle quelle.
+// Un fichier peut avoir plusieurs règles du même sélecteur (commun.css : plusieurs « :root ») : on les prend toutes.
 function cssRule(file, selector) {
-  const css = CSS[file];
-  const start = css.startsWith(selector + "{") ? 0 : css.indexOf("\n" + selector + "{") + 1;
-  if (start === 0 && !css.startsWith(selector + "{")) throw new Error(`Règle introuvable dans ${file} : ${selector}`);
-  const end = css.indexOf("}", start);
-  return css.slice(start, end + 1);
+  const css = CSS[file], rules = [];
+  for (let i = css.startsWith(selector + "{") ? 0 : css.indexOf("\n" + selector + "{") + 1; i > 0 || (i === 0 && css.startsWith(selector + "{"));
+    i = css.indexOf("\n" + selector + "{", i) + 1) {
+    rules.push(css.slice(i, css.indexOf("}", i) + 1));
+    if (css.indexOf("\n" + selector + "{", i) < 0) break;
+  }
+  if (!rules.length) throw new Error(`Règle introuvable dans ${file} : ${selector}`);
+  return rules.join("\n");
 }
 // La valeur d'une variable déclarée dans une règle (« --encre:#2c1b10 »).
 function cssVar(file, selector, name) {
@@ -63,7 +68,7 @@ function cssLiteral(file, selector, value) {
   return value;
 }
 
-const CC = "prototype-web/creation-capitaine.css", ST = "prototype-web/styles.css";
+const CC = "prototype-web/creation-capitaine.css", ST = "prototype-web/styles.css", CM = "prototype-web/commun.css";
 
 // ---------------------------------------------------------------- jetons
 
@@ -78,7 +83,8 @@ const PALETTE = [
   fromRoot("or-clair", "Or clair sur fond sombre : texte du bouton d'Idan, titre de l'en-tête, étape en cours, contours de focus."),
   fromRoot("ivoire", "Texte clair sur la scène sombre : réplique de Cruxor, noms des médaillons au survol."),
   fromRoot("texte-inactif", "Libellés des étapes pas encore atteintes, sur fond sombre."),
-  fromRoot("bordeaux", "Bordeaux de la charte ; utilisé par quelques textes de l'ancienne interface (styles.css)."),
+  // Un seul bordeaux pour tout le jeu (Idan, 2026-12-27 : « On met partout 7a1F1c ») : le jeton de commun.css.
+  color("bordeaux", cssVar(CM, ":root", "bordeaux"), "Le bordeaux du jeu, un seul : titres, croix, liens, la fiche complète comprise."),
   fromRoot("laiton", "Laiton : losange des étapes franchies, sur fond sombre."),
   fromRoot("trait", "Trait fin sur le parchemin (encre secondaire à 40 %), déclaré dans la charte ; encore utilisé par aucun écran."),
 ];
@@ -145,7 +151,8 @@ const TYPE_GROUPS = [
 
 const shadow = (name, file, selector, value, usage) => ({name, value: cssLiteral(file, selector, value), usage});
 const SHADOWS = [
-  shadow("ombre-parchemin", CC, ".parch::before", "0 26px 34px rgba(0,0,0,.65)", "Sous le parchemin d'Idan (en filtre drop-shadow, qui suit ses bords)."),
+  // Un seul parchemin (Idan, 2026-12-27 : « On change un truc, ça doit changer partout ») : ses jetons, dans commun.css.
+  shadow("ombre-parchemin", CM, ":root", "0 20px 28px rgba(0,0,0,.65)", "Sous le parchemin d'Idan, partout (en filtre drop-shadow, qui suit ses bords)."),
   shadow("ombre-bouton", CC, ".btn::before", "0 6px 6px rgba(0,0,0,.55)", "Sous le bouton d'Idan, au repos et au survol (en filtre drop-shadow)."),
   shadow("ombre-bouton-appui", CC, ".btn:active::before", "0 3px 3px rgba(0,0,0,.55)", "Sous le bouton d'Idan quand on appuie (il descend de 2 px)."),
   shadow("ombre-texte-bouton", CC, ".btn", "0 1px 2px rgba(0,0,0,.85)", "Ombre du texte du bouton (text-shadow)."),
@@ -164,7 +171,7 @@ const DIMENSIONS = [
   dim("bouton-largeur", CC, ".btn", "width:240px", "240px", "Largeur du bouton d'Idan."),
   dim("bouton-hauteur", CC, ".btn", "height:81px", "81px", "Hauteur du bouton d'Idan."),
   dim("parchemin-largeur", CC, ".parch", "width:580px", "580px", "Largeur du petit parchemin (les grands font la largeur de la bande des étapes)."),
-  dim("parchemin-bord", CC, ".parch::before", "border-width:100px", "100px", "Épaisseur des bords du parchemin d'Idan (ses coins ne sont jamais déformés)."),
+  dim("parchemin-bord", CM, ":root", "--parchemin-bord:80px", "80px", "Épaisseur des bords du parchemin d'Idan, partout (ses coins ne sont jamais déformés)."),
   dim("fiche-largeur", ST, ".hover-card", "--hc-w:860px", "860px", "Largeur de la fiche au survol."),
   dim("fiche-hauteur", ST, ".hover-card", "--hc-h:565px", "565px", "Hauteur de la fiche au survol."),
   dim("picto-origine", ST, ".hc-emblem .picto", "width:52px;height:52px", "52px", "Taille des pictos peuple, culture, ascendance de la fiche au survol."),
@@ -256,13 +263,17 @@ const MIME = {".webp": "image/webp", ".svg": "image/svg+xml", ".png": "image/png
 const BUNDLE_RULES = [
   [CC, ".orn", ".brand", ".brand::before,.brand::after", ".brand::after", ".rule", ".rule::before,.rule::after", ".rule::after",
     ".message", ".message::before", ".message::after",
-    ".parch", ".parch::before", ".parch-head", ".parch-head::before,.parch-head::after", ".parch-head::after", ".parch .parch-title",
+    ".parch", ".parch-head", ".parch-head::before,.parch-head::after", ".parch-head::after", ".parch .parch-title",
     ".divider", ".divider::before,.divider::after", ".divider::after", ".divider .orn", ".divider .losange",
     ".parch .divider.haut", ".parch .divider.bas", ".lbl", ".lbl small", ".parch input.champ", ".parch input.champ:focus", ".parch input.champ::placeholder", ".parch-nav",
     ".retour", ".retour::after", ".retour:hover", ".retour:focus-visible",
     ".parch .fiche-titre", ".fiche-titre::before,.fiche-titre::after", ".fiche-titre::after", ".fiche-texte",
     ".btn", ".btn::before", ".btn .fl", ".btn:hover", ".btn:hover::before", ".btn:active", ".btn:active::before", ".btn:focus-visible",
-    ".btn[disabled]", ".btn[disabled]::before"],
+  ],
+  // Le grisé commun (commun.css ; audit, Idan, 2026-12-27) : ses jetons et ses deux règles.
+  [CM, ":root", ":is(.dorm-sheet,.mission-recruits,.canteen-menu,.parch,.conv-page)::before",
+    ':is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])',
+    ':is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])::before'],
   [ST, ".hover-card", ".hc-portrait", ".hc-banner", ".hc-banner h3", ".hc-title", ".hc-title span", ".hc-title.is-two-lines span",
     ".hc-orn", ".hc-orn--r", ".hc-page", ".hc-origins,.hc-event", ".hc-origins", ".hc-emblems", ".hc-emblem", ".hc-emblem .picto",
     ".hc-origin", ".hc-origin::before,.hc-event::after,.hc-welcome .hc-fente--h", ".hc-origin em",

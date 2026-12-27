@@ -1,0 +1,8 @@
+/* Journal : les lignes du journal, dans l'onglet et dans le volet (h-journal, volet-journal). */
+.suite,.journal,.fermer{border:none;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;pointer-events:auto}
+.suite{width:54px;height:54px;display:grid;place-items:center}
+.suite img{width:35px;height:40px;object-fit:contain}
+.suite--off{visibility:hidden;pointer-events:none}
+.pages{font:700 33px/1 var(--police-texte);white-space:nowrap;color:#57351d;min-width:75px;text-align:center}
+button:hover,button:focus-visible{filter:brightness(1.25)}
+button:focus-visible{outline:3px solid #a34a15;outline-offset:3px}

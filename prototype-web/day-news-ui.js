@@ -107,7 +107,7 @@ function dayDigest(report){
   if(!c||!report) return entries;
   const member=id=>c.company.roster.find(m=>m.id===id)||null;
   // Le lieu avec son article (game-core, missions.js : placePhrases) ; une offre sans : l'ancienne formule.
-  const place=(e,form)=>e.offer.place?.[form]||{le:"le ",au:"au ",du:"du "}[form]+e.offer.campName.toLocaleLowerCase("fr")+" de "+e.offer.fields.lieu;
+  const place=(e,form)=>e.offer.place[form];
   const ex=report.expeditions||{};
   // L'urgent.
   for(const e of ex.arrived||[]) entries.push({tone:"alert",icon:"swords",battle:e.id,text:"Escouade arrivée "+place(e,"au"),detail:"Le combat vous attend",faces:e.memberIds.map(member)});
@@ -161,7 +161,7 @@ function dayDigest(report){
 function renderDayFaces(faces){
   const shown=faces.filter(Boolean).slice(0,6),more=faces.filter(Boolean).length-shown.length;
   // Sa fiche au survol, un clic vers sa fiche complète (Idan, 2026-12-04 ; merc-card-ui.js) ; un déserteur n'en a plus.
-  return shown.length?`<span class="day-news-faces">${shown.map(m=>`<span class="day-news-face" title="${esc(m.name)}" data-merc-hover="${esc(m.id)}" data-character-id="${esc(m.id)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</span>`).join("")}${more>0?`<span class="day-news-more">+${more}</span>`:""}</span>`:"";
+  return shown.length?`<span class="day-news-faces">${shown.map(m=>`<span class="day-news-face" data-bulle="${esc(m.name)}" data-merc-hover="${esc(m.id)}" data-character-id="${esc(m.id)}">${renderAvatar(m,{variant:"compact",kind:"portrait"})}</span>`).join("")}${more>0?`<span class="day-news-more">+${more}</span>`:""}</span>`:"";
 }
 function renderDayEntry(e){
   return `<li class="day-news-entry${e.tone?" day-news-entry--"+e.tone:""}">
@@ -193,7 +193,7 @@ function showDayNews(news){
   if(!dialog||!game.campaign||!news) return;
   const day=news.day,entries=news.entries||[];
   const date=game.referenceData?.campCalendar?campaignCalendarDate(day,game.referenceData):null;
-  $("day-news-title").textContent=date?`${date.weekday} ${date.dayOfMonth} ${date.month}`:"Jour "+day;
+  $("day-news-title").textContent=date?date.dateLabel:"Jour "+day;
   $("day-news-sub").textContent=date?`Jour ${day} · An ${date.year}`:"";
   // Un jour calme (Idan, 2026-10-31) : la fenêtre s'ouvre quand même, « Rien à signaler aujourd'hui ».
   $("day-news-list").innerHTML=entries.length?entries.map(renderDayEntry).join(""):`<li class="day-news-calm">${esc(dayPhrase("calme",day))}</li>`;

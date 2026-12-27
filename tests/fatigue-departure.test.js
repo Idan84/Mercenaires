@@ -86,7 +86,7 @@ assert.equal(trip.expedition.status,"arrived");
 assert.deepEqual([a.recovery?.kind,a.recovery?.daysLeft],["fatigued",left],"encore fatigué au combat, comme prévu au départ");
 
 // 3. L'écran de combat : le drapeau au début du combat, le journal, l'aide du choix de l'escouade.
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

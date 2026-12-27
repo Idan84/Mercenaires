@@ -23,7 +23,7 @@ const CompanyChronicle=(()=>{
   function combat(m,victory){
     const results=m.aftermath.results;
     const people=results.map(r=>m.players.find(u=>u.character.id===r.id)?.character||r);
-    const place=[m.contract?.campName,m.contract?.fields?.lieu].filter(Boolean).join(" de ");
+    const place=m.contract?.place?.nom||"";
     const text=(victory?"Victoire":"Défaite")+(place?" · "+place:"");
     const arrival=game.dayNews?.entries.find(e=>e.battle===m.expeditionId);
     if(arrival) arrival.outcome=text;

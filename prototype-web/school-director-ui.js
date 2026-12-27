@@ -51,18 +51,14 @@ function directorFill(text,m,vars={}){
   const female=String(m?.sex||"").trim().toLowerCase().startsWith("f");
   return MercenairesRecruitDialogue.fill(text,{prenom:MercenairesRecruitDialogue.firstName(m),...vars},female);
 }
-// Son titre court (effectif, fiche) : Directeur, Doctore, Vétéran, Maître des lames. Un titre ne s’accorde pas (Idan,
-// 2026-11-29 : « ce sont des titres. Donc au masculin / neutre »).
-function campPostLabel(post,m){
-  if(post==="director") return "Directeur";
-  return directorFill(campPostCopy(post).label||"",m);
-}
+// Son nom court (cartel, fiche) : Directeur, Doctore, Vétéran… La table des postes (camp-posts.js), accordée.
+function campPostLabel(post,m){ return MercenairesCampPosts.postName(post,m,"court"); }
 
+// Les candidats : la règle du poste (canOffer, camp-posts.js), la même que Discuter → Proposer un poste (Idan, 2026-12-27 :
+// « On peut toujours nommer. Meme en mission. ») ; la recrue du jour reste, grisée (arrival).
 function schoolPostCandidates(c,post="director"){
-  const rules=campaignRules();
-  const company=c.company,lieutenants=company.lieutenantIds||[];
-  return company.roster.filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&m.id!==company.medicId
-      &&!lieutenants.includes(m.id)&&!MercenairesCampPosts.postOf(c,m)&&!rules.expeditionOf(c,m.id))
+  const rules=schoolDirectorRules(post);
+  return c.company.roster.filter(m=>{ const r=rules.canOffer(c,m); return r.ok||r.arrival; })
     .sort((a,b)=>postSkillValue(post,b)-postSkillValue(post,a));
 }
 
@@ -75,15 +71,14 @@ function renderSchoolDirectorPanel(post="director",panel=null){
     const days=schoolDirectorRules(post).daysAsDirector(c);
     const skill=post==="director"?directorFill(copy.school,director,{ecole:directorSchoolText(director)}):postSkillText(post,director);
     const detail=[skill,directorFill(days?copy.since:copy.since_today,director,{jours:stewardDays(days)})].join(" · ");
-    const title=post==="director"?copy.director_title:copy.title;
     // Sa petite fiche, son titre au cartouche, « Lui retirer le poste » en bouton capitaine (Idan, 2026-12-04).
     if(typeof renderPostHolder==="function"){
-      panel.innerHTML=renderPostHolder(director,{title:directorFill(title,director),detail,action:`<button type="button" class="talk-offer-btn"${postAttr} data-director-recall>${esc(copy.recall||"")}</button>`});
+      panel.innerHTML=renderPostHolder(director,{title:MercenairesCampPosts.postName(post,director,"titre"),detail,action:`<button type="button" class="talk-offer-btn"${postAttr} data-director-recall>${esc(copy.recall||"")}</button>`});
       return;
     }
-    panel.innerHTML=`<div class="steward-card director-card" title="${esc(detail)}">
+    panel.innerHTML=`<div class="steward-card director-card" data-bulle="${esc(detail)}">
       <button type="button" class="steward-face" data-character-id="${esc(director.id)}" aria-label="Voir la fiche de ${esc(director.name)}">${renderAvatar(director,{variant:"compact",kind:"portrait"})}</button>
-      <div class="steward-info"><small>${esc(directorFill(title,director))}</small><strong>${esc(director.name)}</strong></div>
+      <div class="steward-info"><small>${esc(MercenairesCampPosts.postName(post,director,"titre"))}</small><strong>${esc(director.name)}</strong></div>
       <button type="button" class="talk-offer-btn"${postAttr} data-director-recall>${esc(copy.recall||"")}</button>
     </div>`;
     return;
@@ -91,11 +86,11 @@ function renderSchoolDirectorPanel(post="director",panel=null){
   const building=schoolDirectorRules(post).post.building;
   if(!(rules.buildingLevel(c,building)>0)){
     // Les maîtres n'apparaissent qu'une fois leur bâtiment construit.
-    panel.innerHTML=post==="director"?`<p class="medic-locked" title="${esc(copy.no_school||"")}">${esc(copy.appoint||"")}</p>`:"";
+    panel.innerHTML=post==="director"?`<p class="medic-locked" data-bulle="${esc(copy.no_school||"")}">${esc(copy.appoint||"")}</p>`:"";
     return;
   }
   panel.innerHTML=schoolPostCandidates(c,post).length
-    ?`<button type="button" class="cap-btn" data-post-picker="${esc(post)}" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`
+    ?`<button type="button" class="cap-btn" data-post-picker="${esc(post)}" data-bulle="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`
     :"<p>Aucun candidat disponible.</p>";
 }
 

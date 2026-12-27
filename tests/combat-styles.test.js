@@ -47,7 +47,7 @@ for(const [main,off,why] of [["Sabre","Écu","avec un bouclier"],["Sabre","Dague
   assert.deepEqual([engine.fightsOneHanded(u),engine.effectiveDodge(u)],[false,40],why);
 }
 sabre.prone=true;
-assert.equal(engine.effectiveDodge(sabre),0,"Au Sol : l'Esquive reste à 0");
+assert.equal(engine.effectiveDodge(sabre),0,"Au sol : l'Esquive reste à 0");
 sabre.prone=false;
 
 // Arme « Au choix » tenue seule : à une main par défaut ; « Attaquer à deux mains » l'empoigne.
@@ -115,7 +115,7 @@ assert.ok(!layout.corps_a_corps.includes("Armes naturelles"));
 
 // Combat : le bouton, la prise remise à une main à chaque tour, l'IA, l'attaque du joueur.
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(html,/<button id="mission-attack-btn" class="secondary">Attaquer<\/button>\s*<button id="mission-two-hands-btn" class="secondary hidden" title="[^"]+">Attaquer à deux mains<\/button>/);
+assert.match(html,/<button id="mission-attack-btn" class="secondary">Attaquer<\/button>\s*<button id="mission-two-hands-btn" class="secondary hidden" data-bulle="[^"]+">Attaquer à deux mains<\/button>/);
 const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 assert.match(mission,/unit\.secondMove=false;\s*\/\/[^\n]*\n\s*unit\.twoHandGrip=false;/,"à chaque tour, la main libre");
 assert.match(mission,/if\(reset\) resetMissionActivation\(unit\);\s*\/\/[^\n]*\n\s*unit\.twoHandGrip=game\.mission\.engine\.prefersTwoHands\(unit\);/);

@@ -31,7 +31,7 @@ function campWorkHtml(c,course){
   const members=[...company.roster].sort((a,b)=>(b.id===company.captainId)-(a.id===company.captainId));
   const picks=members.filter(m=>rules.canSend(c,m).ok).map(m=>`<button type="button" class="steward-pick" data-course="${course}" data-work-send="${esc(m.id)}" data-merc-hover="${esc(m.id)}">
       ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small></small></button>`).join("");
-  const offer=picks?`<details class="steward-offer camp-work-offer camp-work-offer--${course}"><summary class="talk-offer-btn" title="${esc(copy.send_tip||"")}">${esc(copy.send||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
+  const offer=picks?`<details class="steward-offer camp-work-offer camp-work-offer--${course}"><summary class="talk-offer-btn" data-bulle="${esc(copy.send_tip||"")}">${esc(copy.send||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
   const rows=entries.map(entry=>{
     const m=company.roster.find(x=>x.id===entry.id);
     if(!m) return "";

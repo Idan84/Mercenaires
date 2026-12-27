@@ -1,0 +1,12 @@
+{
+ "apprendre": "Apprendre",
+ "arme": "Arme :",
+ "armure": "Armure",
+ "armure_texte": "Il serait meilleur {{conseils_competences.armure.en}} s’il l’apprenait.",
+ "entrainement": "Entraînement",
+ "intendance": "Intendance",
+ "marchand": "Marchand",
+ "point": "Point faible :",
+ "retour": "Retour aux aptitudes",
+ "titre": "Conseils"
+}

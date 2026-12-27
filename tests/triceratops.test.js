@@ -5,6 +5,8 @@
 // « Fait le triceratops » en 3 cases et gabarit 4) : une bête à cornes de la Souille, la plus solide du jeu, lente, qui
 // protège mieux son cavalier (la monture prend 80 % des tirs sous un humain) ; chasse 1D2 par étoile dès 7★.
 const assert = require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");
@@ -78,7 +80,7 @@ const herd = rules.buildEnemies(rules.createOffer({code: "hunt_triceratops", lev
 assert.ok(herd.length >= 7 && herd.length <= 14 && herd.every(e => e.taille === "grande" && e.mount?.code === "triceratops"), "7 à 14 tricératops : " + herd.length);
 
 // 5. Des combats entiers : un ogre à dos de tricératops, puis contre un troupeau ; chacun se termine.
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

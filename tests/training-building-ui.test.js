@@ -10,6 +10,7 @@ const rows=require("../data/reference/camp-buildings.json").rows;
 const levels={ludus:3,ludus_force:2},work={},classes={},events={};
 let effects={};
 const box={innerHTML:"",classList:{toggle(key,on){classes[key]=on;},contains:key=>Boolean(classes[key])},
+  style:{setProperty(key,value){this[key]=value;}},
   addEventListener(type,fn){events[type]=fn;},querySelector(){return null;}};
 const rules={
   expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),campBuildingCodes:()=>rows.map(r=>r.code),
@@ -34,10 +35,10 @@ const game={campaign:{day:1,company:{gold:500,wood:500,stone:500,roster:[],stock
   referenceData:{characterSheetCopy:{discussion:{postes:{doctore:"Doctore",bladeMaster:"Maître des lames"}}},
     parchemins:require("../data/reference/parchemins.json")}};
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,
-  MercenairesCampPosts:{postOf:()=>null},MercenairesSchoolDirector:{POSTS:[{key:"doctore",building:"ludus"},{key:"bladeMaster",building:"blade_circle"}]},
+  MercenairesCampPosts:{postOf:()=>null,postName:require("../game-core/camp-posts.js").postName},MercenairesSchoolDirector:{POSTS:[{key:"doctore",building:"ludus"},{key:"bladeMaster",building:"blade_circle"}]},
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
-for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","training-building-ui"]) run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
+for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","ludus-layout","ludus-ui","training-building-ui"]) run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
 ctx.currentSchoolDirector=()=>null;
 run('trainingBuildingUi.bind($("building-view"))');
 const click=selector=>events.click({stopPropagation(){},target:{closest:s=>s===selector?{dataset:{}}:null}});
@@ -54,7 +55,9 @@ assert.match(html,/<span class="cd-titre">Doctore<\/span><span class="cd-nom">Pr
 assert.match(html,/data-post-picker="doctore"/,"le registre des candidats");
 assert.match(html,/data-training-plans aria-pressed="false"[^>]*>[\s\S]*?<b>Construire une salle<\/b><small>Plans et chantiers<\/small>[\s\S]*?data-presence-open="ludus"[^>]*>[\s\S]*?<b>À l’entraînement<\/b>/,
   "Construire une salle, puis la salle principale");
-assert.doesNotMatch(html,/data-training-room|La Meule|La Quintaine/,"pas les salles");
+assert.equal((html.match(/data-ludus-room=/g)||[]).length,1);
+assert.match(html,/force-02.webp/);
+assert.doesNotMatch(html.slice(html.indexOf("<aside")),/data-training-room|La Meule|La Quintaine/,"pas les salles");
 assert.match(html,/<b>Améliorer le Ludus<\/b><small>\+1 place · Progrès plus rapides<\/small>/,"niveau 4 : une place de plus");
 assert.doesNotMatch(html,/Retour|building-card|plans-grid/,"plus l'ancienne page ; la fenêtre fermée");
 const css=fs.readFileSync(path.join(web,"training-building.css"),"utf8");
@@ -102,14 +105,16 @@ delete work.ludus_force;
 for(const key of ["ludus_endurance","ludus_speed","ludus_dodge","ludus_constitution"]) levels[key]=1;
 run("renderBuildingPage()");
 assert.doesNotMatch(box.innerHTML,/data-training-plans/);
+assert.equal((box.innerHTML.match(/data-ludus-room=/g)||[]).length,5);
 for(const key of ["ludus_endurance","ludus_speed","ludus_dodge","ludus_constitution"]) delete levels[key];
 
-// Une salle construite, dans le même parchemin : son titre, son niveau, sa phrase, « À l'entraînement », l'amélioration.
+// Une salle construite, dans le même parchemin : son titre, son niveau, rien dessous (Idan, 2026-12-27 : « Sous le titre,
+// on retire toutes les descriptions »), « À l'entraînement », l'amélioration.
 room("ludus_force");
 html=box.innerHTML;
 assert.match(html,/<p class="titre-carte" tabindex="-1">La Meule<\/p>/);
 assert.match(html,/<span class="stn-niveau">Niveau 2<\/span>/);
-assert.match(html,/<p class="batiment-phrase">« On pousse la meule à la place de l'âne\. L'âne, lui, se repose\. »<\/p>/);
+assert.doesNotMatch(html,/batiment-phrase|On pousse la meule/);
 assert.match(html,/data-presence-open="ludus_force"/);
 assert.match(html,/<b>Améliorer la salle<\/b><small>Progrès plus rapides<\/small>/,
   "ce qu'apporte le niveau 3, à la place de « Niveau 3 » (comme au Dortoir) ; pas de place de plus");
@@ -120,9 +125,26 @@ assert.match(box.innerHTML,/data-camp-build="ludus_force" disabled[^>]*>[\s\S]*?
 delete work.ludus_speed;
 room("ludus_force");
 // Échap ramène au bâtiment, puis ne fait plus rien ici.
+assert.equal(box.style["--fond-salle"],'url("assets/ludus/salles/force-02.webp")',"Meule 2 dans un Ludus 3");
 assert.equal(run("trainingBuildingUi.back()"),true);
+assert.equal(box.style["--fond-salle"],"none");
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 assert.equal(run("trainingBuildingUi.back()"),false);
+
+// Chaque fond référencé doit exister. Une salle absente ne charge aucune illustration.
+levels.ludus=10;
+for(const name of ["force","endurance","speed","dodge","constitution"]){
+  const key="ludus_"+name;
+  for(let n=0;n<=10;n++){
+    levels[key]=n;
+    room(key);
+    const asset=`assets/ludus/salles/${name}-${String(n).padStart(2,"0")}.webp`;
+    assert.equal(box.style["--fond-salle"],n?`url("${asset}")`:"none");
+    if(n) assert.ok(fs.existsSync(path.join(web,asset)),asset);
+  }
+  delete levels[key];
+}
+room("hall");
 
 // La condition d'une salle plus haute que le Ludus : grisée.
 levels.ludus=0;levels.ludus_force=0;
@@ -141,7 +163,29 @@ run('trainingBuildingUi.go("ludus_force")');
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">La Meule<\/p>/);
 run('trainingBuildingUi.go("hall")');
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
-// Changer de bâtiment repart de son parchemin.
+// Cour : le clic attend le zoom, Échap l'annule, la réduction des animations ouvre directement.
+ctx.matchMedia=()=>({matches:false});
+ctx.currentScreen=()=>"camp";
+ctx.document={body:{dataset:{campScene:"building"}}};
+let zoom;
+const scene={style:{},isConnected:true,getBoundingClientRect:()=>({left:0,top:0,right:1920,bottom:1040,width:1920,height:1040}),
+  animate(){return zoom={cancel(){this.canceled=true;}};}};
+const meule={dataset:{ludusRoom:"ludus_force"},closest:()=>scene,getBoundingClientRect:()=>({left:800,top:600,right:1100,bottom:800})};
+const enterMill=()=>events.click({stopPropagation(){},target:{closest:s=>s==="[data-ludus-room]"?meule:null}});
+enterMill();
+assert.match(box.innerHTML,/class="ludus-cour"/);
+assert.equal(run("trainingBuildingUi.back()"),true);
+assert.ok(zoom.canceled&&!zoom.onfinish);
+enterMill();
+zoom.onfinish();
+assert.match(box.innerHTML,/tabindex="-1">La Meule</);
+assert.doesNotMatch(box.innerHTML,/class="ludus-cour"/);
+room("hall");
+ctx.matchMedia=()=>({matches:true});
+enterMill();
+assert.match(box.innerHTML,/tabindex="-1">La Meule</);
+room("hall");
+
 room("ludus_force");
 run('openBuildingPage("ludus")');
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
@@ -152,12 +196,13 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon"])
   assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
 for(const code of ["lumber_camp","miners_guild"]) assert.equal(run(`trainingBuildingUi.handles("${code}")`),false,code);
-// Le Cercle : la carte du Maître des lames, la paie des gardes du corps sous le niveau, comme aux Bains.
+// Le Cercle : la carte du Maître des lames ; rien sous le niveau (la paie des gardes du corps est dans la phrase
+// « Améliorer » et le journal).
 levels.blade_circle=2;effects={bodyguardPay:.1};
 run('openBuildingPage("blade_circle")');
 html=box.innerHTML;
 assert.equal(classes["training-building"],true);
-assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><span class="stn-detail">Garde du corps \+10 %<\/span><\/div>/);
+assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><\/div>/);
 assert.match(html,/<span class="cd-titre">Maître des lames<\/span>/);
 assert.match(html,/data-presence-open="blade_circle"/);
 assert.match(html,/<b>Améliorer le Cercle<\/b><small>Garde du corps mieux payée<\/small>/);
@@ -165,11 +210,11 @@ click("[data-training-plans]");
 assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
   ["La Salle des Miroirs","Le Boudoir","Le Bal masqué","Le Salon de thé"]);
 click("[data-training-plans-close]");
-// La Tour de guet : pas de maître ; les déserteurs repérés sous le niveau ; une seule salle, Le Créneau.
+// La Tour de guet : pas de maître ; rien sous le niveau ; une seule salle, Le Créneau.
 levels.watchtower=1;effects={watchtowerSpot:40};
 run('openBuildingPage("watchtower")');
 html=box.innerHTML;
-assert.match(html,/<span class="stn-detail">Repère 40 % des déserteurs \(Discrétion moyenne\)<\/span>/);
+assert.doesNotMatch(html,/stn-detail|Repère 40 %/);
 assert.doesNotMatch(html,/cd-titre|data-post-picker/,"pas d'instructeur");
 assert.match(html,/<b>Améliorer la Tour de guet<\/b><small>\+1 place · Repère mieux les déserteurs<\/small>/);
 click("[data-training-plans]");

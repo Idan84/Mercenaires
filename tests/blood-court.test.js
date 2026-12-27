@@ -98,7 +98,7 @@ assert.deepEqual(spawn.aiSpells, ["life_drain", "psychic_shock"]);
 assert.ok(wolf.items.find(i => i.natural)?.template.nom === "Morsure");
 
 // 4. L'écran de combat : le vol, le Drain de vie, la régénération.
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

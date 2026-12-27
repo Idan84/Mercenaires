@@ -62,7 +62,7 @@ assert.equal(rules.startBuilding(state,"baths").ok,true,"les bains en même temp
 assert.equal(rules.startDormitoryExpansion(state).ok,true,"et le dortoir aussi");
 state.company.gold=250;
 state.company.camp.buildings.baths.construction=null;
-assert.deepEqual(rules.startBuilding(state,"baths"),{ok:false,reason:"Pas assez d’or : il faut 300 PO.",cost:{code:"baths",name:"Bains chauds",level:1,gold:300,wood:100,stone:20,days:2}});
+assert.deepEqual(rules.startBuilding(state,"baths"),{ok:false,reason:"Pas assez d’or.",cost:{code:"baths",name:"Bains chauds",level:1,gold:300,wood:100,stone:20,days:2}});
 assert.equal(state.company.gold,250);
 // Des esclaves (Idan, 2026-12-24) : 450 PO, un jour.
 state.company.gold=1000;
@@ -137,11 +137,13 @@ const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),
 const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:()=>{}}}};
 // Le template des parchemins (parchemin-ui.js) : le Dortoir, affiché avec les bâtiments, en est une page.
 game.referenceData={...game.referenceData,parchemins:require("../data/reference/parchemins.json")};
-globalThis.parcheminUi=new Function("game","campaignRules","esc","fmt",
-  fs.readFileSync(path.join(ROOT,"prototype-web","parchemin-ui.js"),"utf8")+"\nreturn parcheminUi;")(game,()=>rules,esc,fmt);
+let uiRef=null;
+globalThis.parcheminUi=new Function("game","campaignRules","esc","fmt","campDays",
+  fs.readFileSync(path.join(ROOT,"prototype-web","parchemin-ui.js"),"utf8")+"\nreturn parcheminUi;")(game,()=>rules,esc,fmt,(...a)=>uiRef.campDays(...a));
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings,campBuildingCard,captainTrainingButton};")(
+  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings,campBuildingCard,captainTrainingButton,campDays};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>{},()=>{},documentStub);
+uiRef=ui;
 // La gestion d'un bâtiment passe par sa page (Idan, 2026-12-01) : ses encarts (l'encart de chaque bâtiment, ses salles
 // dedans, et le choix du capitaine) sont ceux des pages de bâtiment.
 const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.campaign,code)).join("");
@@ -157,9 +159,9 @@ const artUi=new Function("game","$","fmt","esc","campaignRules","dormitoryPlaces
   js+"\nreturn {buildingArt};")(game,$,fmt,esc,()=>rules,String,()=>{},()=>{},()=>{},documentStub,canteenUi);
 assert.equal(artUi.buildingArt("canteen",rules.campBuildingRow("canteen")),"assets/cantine/cantine-10.webp");
 assert.equal(artUi.buildingArt("dispensary",rules.campBuildingRow("dispensary")),"assets/batiments/dispensary.webp");
-assert.match(company(),/<strong title="On y recoud[^"]*">Dispensaire<\/strong><span>À construire<\/span>/);
+assert.match(company(),/<strong data-bulle="On y recoud[^"]*">Dispensaire<\/strong><span>À construire<\/span>/);
 assert.match(company(),/data-camp-build="dispensary">Construire<\/button>\s*<span class="building-cost">300 PO · 100 bois · 20 pierre · 2 jours<\/span>/);
-assert.match(company(),/<strong title="Vapeur[^"]*">Bains chauds<\/strong><span>À construire<\/span>/);
+assert.match(company(),/<strong data-bulle="Vapeur[^"]*">Bains chauds<\/strong><span>À construire<\/span>/);
 ui.buildCampBuilding("dispensary");
 assert.deepEqual(log.at(-1),{message:"Construction lancée : Dispensaire (niveau 1), 300 PO, 100 bois, 20 pierre, prêt dans 2 jours.",kind:"gear"});
 ui.renderCampBuildings();
@@ -168,14 +170,16 @@ game.campaign.company.camp.buildings={dispensary:{level:2,construction:null},bat
 game.campaign.company.gold=100;
 ui.renderCampBuildings();
 assert.match(company(),/Dispensaire<\/strong><span>Niveau 2 · blessures −20 %<\/span>/);
-assert.match(company(),/Bains chauds<\/strong><span>Niveau 3 · fatigue −3 jours, mana \+15 % par jour<\/span>/);
+// Les lignes d'effet des données (camp-buildings.json, effets_niveau), les mêmes que sur le parchemin (audit, Idan,
+// 2026-12-27).
+assert.match(company(),/Bains chauds<\/strong><span>Niveau 3 · fatigue réduite de 3 jours · mana récupéré par jour \+15 %<\/span>/);
 assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\/button>\s*<span class="building-cost"><span class="camp-amount is-short">1 230<\/span> PO · 170 bois · 320 pierre · 8 jours<\/span>/,
   "ce qui manque, en rouge (Chatty, 2026-12-24 : plus de « pas assez d’or »)");
 game.campaign.company.gold=10000;game.campaign.company.stone=300;
 ui.renderCampBuildings();
 assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\/button>\s*<span class="building-cost">1 230 PO · 170 bois · <span class="camp-amount is-short">320<\/span> pierre · 8 jours<\/span>/);
 ui.logCampBuildings([{kind:"building",code:"baths",name:"Bains chauds",level:3}]);
-assert.deepEqual(log.at(-1),{message:"Bains chauds : niveau 3 terminé (fatigue −3 jours, mana +15 % par jour).",kind:"turn"});
+assert.deepEqual(log.at(-1),{message:"Bains chauds : niveau 3 terminé (fatigue réduite de 3 jours · mana récupéré par jour +15 %).",kind:"turn"});
 const news=fs.readFileSync(path.join(ROOT,"prototype-web","day-news-ui.js"),"utf8");
 assert.match(news,/for\(const b of report\.buildings\|\|\[\]\) entries\.push\(\{tone:"good",icon:"build",text:b\.name\+" niveau "\+fmt\(b\.level\)\}\);/);
 console.log("Dispensaire et Bains chauds : barème, chantiers, blessures, fatigue, mana, Ma Compagnie — OK");

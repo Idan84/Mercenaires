@@ -1,0 +1,11 @@
+{{#evolution}}
+<div class="bascule">{{#periodes}}<button type="button" class="per{{#actif}} per--actif{{/actif}}" data-periode="{{cle}}" title="{{long}}" aria-pressed="{{#actif}}true{{/actif}}{{^actif}}false{{/actif}}">{{court}}</button>{{/periodes}}</div>
+{{#aucune}}<div class="repos"><img src="assets/fiche/competences/grimoire.webp" alt=""><p>{{#suivi}}{{periode}}{{/suivi}}{{^suivi}}{{t.attente}}{{/suivi}}</p></div>{{/aucune}}
+{{^aucune}}<div class="zone">
+<div class="liste">{{#groupes}}
+<button type="button" class="groupe"{{#ouvert}} data-ouvert{{/ouvert}} data-groupe="{{cle}}" aria-expanded="{{#ouvert}}true{{/ouvert}}{{^ouvert}}false{{/ouvert}}"><span class="g-nom" data-mesure>{{nom}}</span><span class="g-compte">{{#hausses}}<span class="g-haut">▲ {{hausses}}</span>{{/hausses}}{{#baisses}}<span class="g-bas">▼ {{baisses}}</span>{{/baisses}}</span></button>
+{{#ouvert}}{{#lignes}}<button type="button" class="ligne{{#baisse}} ligne--baisse{{/baisse}}"{{#actif}} data-actif aria-current="true"{{/actif}} data-stat="{{cle}}">
+{{#picto}}<img alt="" src="{{picto}}">{{/picto}}<span class="nom" data-mesure>{{nom}}</span><span class="val"><span>{{de}}</span> → <b>{{a}}</b></span><span class="gain">{{delta_txt}}</span></button>{{/lignes}}{{/ouvert}}
+{{/groupes}}</div>
+<nav hidden><button type="button" data-tour="-1" aria-label="{{t.plus_haut}}"></button><span></span><button type="button" data-tour="1" aria-label="{{t.plus_bas}}"></button></nav>
+</div>{{/aucune}}{{/evolution}}

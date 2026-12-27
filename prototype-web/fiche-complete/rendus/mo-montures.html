@@ -1,0 +1,13 @@
+{{#monture.plusieurs}}<section class="mm{{#monture.filtrable}} filtre{{/monture.filtrable}}">
+<h3>{{t.titre}}</h3>
+{{#monture.filtrable}}<details><summary>{{monture.filtre}}{{^monture.filtre}}{{t.toutes}}{{/monture.filtre}}</summary>
+<div class="options">
+<button type="button" data-famille="" aria-pressed="{{^monture.filtre}}true{{/monture.filtre}}{{#monture.filtre}}false{{/monture.filtre}}">{{t.toutes}} <b>{{monture.total}}</b></button>
+{{#monture.filtres}}<button type="button" data-famille="{{nom}}" aria-pressed="{{active}}">{{nom}} <b>{{n}}</b></button>{{/monture.filtres}}
+</div></details>{{/monture.filtrable}}
+<div class="liste">{{#monture.montures}}<button type="button" class="m{{#choisie}} m--choisie cuir{{/choisie}}{{#repos}} repos{{/repos}}{{#liee}} liee{{/liee}}" aria-pressed="{{choisie}}" data-mo-choisir="{{id}}">
+<span class="av">{{{icone}}}{{#src}}<img data-avatar src="{{src}}" alt="">{{/src}}</span>
+<span class="txt"><b>{{nom}}</b><small data-mesure>{{espece}}</small><em data-mesure>{{statut}}</em></span>
+</button>{{/monture.montures}}</div>
+<nav class="pages" hidden><button type="button" data-tour="-1" aria-label="{{t.precedente}}"></button><span aria-live="polite"></span><button type="button" data-tour="1" aria-label="{{t.suivante}}"></button></nav>
+</section>{{/monture.plusieurs}}

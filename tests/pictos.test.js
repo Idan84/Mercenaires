@@ -101,3 +101,25 @@ const files=fs.readdirSync(dir).map(f=>"assets/pictos/"+f).sort();
 assert.deepEqual(files,[...expected].sort(),"pictos en trop ou mal nommés");
 
 console.log(JSON.stringify({ok:true,pictos:files.length},null,2));
+
+// Plus aucune infobulle du navigateur dans le jeu (Idan : pas de title natif, des data-bulle) : ni attribut title dans
+// le HTML écrit par les pages, ni propriété .title posée sur un élément. Seule exception : le title d'une iframe, qui
+// nomme le cadre pour les lecteurs d'écran.
+{
+  const WEB=path.join(ROOT,"prototype-web");
+  const files=fs.readdirSync(WEB).filter(f=>/\.(js|html)$/.test(f));
+  const found=[];
+  for(const file of files){
+    fs.readFileSync(path.join(WEB,file),"utf8").split("\n").forEach((line,i)=>{
+      const attr=[...line.matchAll(/\stitle=\\?["'$]/g)].filter(m=>!/<iframe[^>]*$/.test(line.slice(0,m.index))&&!/(const|let|var)$/.test(line.slice(0,m.index)));
+      if(attr.length||/\.title\s*=[^=]/.test(line)&&!/\bk\.(asked\.)?title=|\bd\.title=/.test(line)) found.push(file+":"+(i+1));
+    });
+  }
+  assert.deepEqual(found,[],"title natif : "+found.join(", "));
+  // La bulle du jeu vit dans commun.css, chargé par toutes les pages (la création du capitaine comprise).
+  const commun=fs.readFileSync(path.join(WEB,"commun.css"),"utf8");
+  assert.match(commun,/#picto-tip\{position:fixed;/);
+  for(const page of ["index.html","creation-capitaine.html"]) assert.match(fs.readFileSync(path.join(WEB,page),"utf8"),/href="commun\.css"/,page);
+  // Une bulle vide ne s'ouvre pas ; la bulle se trouve aussi dans les blocs de la fiche complète (shadow DOM).
+  assert.match(fs.readFileSync(path.join(WEB,"picto-ui.js"),"utf8"),/composedPath[^;]*matches\?\.\('\[data-bulle\]:not\(\[data-bulle=""\]\)'\)/);
+}

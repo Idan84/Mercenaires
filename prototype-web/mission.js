@@ -585,7 +585,7 @@ function makeMissionUnit(character,team,index,{noMount=false}={}){
 // Le couple a la taille du cheval (un destrier : 2 cases), regarde vers l'adversaire, et se déplace avec le cheval.
 function missionMountName(sheet,riderName){
   const name=String(riderName||"");
-  return (sheet?.nom||"Monture")+(/^[aeiouyhàâéèêëîïôûü]/i.test(name)?" d’":" de ")+name;
+  return (sheet?.nom||"Monture")+" "+MercenairesRecruitDialogue.de(name);
 }
 // Sa monture : celle de sa fiche (le Cavalier des voleurs), ou, pour nos mercenaires (Idan, 2026-11-07), celle qu'il a
 // apprivoisée et équipée (emplacement Monture ; taming.js).
@@ -878,6 +878,8 @@ function tickMissionNaturalRegeneration(unit){
 // Un blessé de la compagnie ne peut pas partir en mission (10-mission-time §4 à §6) ; un fatigué, si (Idan, 2026-11-10).
 function recoveryLabel(c){
   if(!c.recovery) return "";
+  // Sans lit (campaign.js, settleBeds) : fatigué tant qu'il n'a pas de lit, pas en jours.
+  if(c.recovery.noBed) return "Fatigué · sans lit";
   return (c.recovery.kind==="wounded"?"Blessé":"Fatigué")+" · "+c.recovery.daysLeft+" j";
 }
 const missionWounded=c=>c?.recovery?.kind==="wounded";
@@ -923,7 +925,7 @@ function openMissionSelection(contract=null){
   Object.assign(game.missionSelect,{order:preselected.map(c=>c.id),tag:null,search:"",
     // Encore fatigué au combat, ou reposé en route (missionFatigueNote).
     state:c=>missionChoiceState(c,offer)});
-  missionChoiceHeading(offer?offer.campName+" de "+offer.fields.lieu:"Mission Test",offer?.difficulty,
+  missionChoiceHeading(offer?offer.place.nom:"Mission Test",offer?.difficulty,
     offer?"Départ demain matin · "+missionChoiceDays(offer.distance)+" de marche":"","L’escouade");
   renderMissionChoice(available,{error:available.length<game.missionSelect.min?"Personne n’est en état de partir.":""});
 }
@@ -989,9 +991,9 @@ function renderMissionChoice(list,{error=""}={}){
     return `<label class="mission-pick" data-hover-card="${c.id}" data-tags="${esc(tagsOf(c).join(" "))}" data-name="${esc(missionSearchKey(c.name))}">
       <input type="checkbox" value="${c.id}" ${sel.order.includes(c.id)?"checked":""}>
       <span class="mission-pick-portrait">${renderAvatar(c,{variant:"compact",kind:"portrait"})}<i class="mission-pick-add" aria-hidden="true"></i></span>
-      <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" title="Voir la fiche">${esc(c.name)}</button>
+      <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" data-bulle="Voir la fiche">${esc(c.name)}</button>
       ${renderReputationStars(c)}
-      <span class="mission-pick-state mission-pick-state--${state.kind}"${state.title?` title="${esc(state.title)}"`:""}>${esc(state.label)}</span>
+      <span class="mission-pick-state mission-pick-state--${state.kind}"${state.title?` data-bulle="${esc(state.title)}"`:""}>${esc(state.label)}</span>
     </label>`;
   }).join("")+`<p class="mission-roster-empty" hidden>Personne ne correspond.</p>`;
   // Les tags : « Tous » (le filtre éteint, à l'ouverture), puis ceux que porte au moins l'un d'eux.
@@ -1224,8 +1226,8 @@ function renderMissionSquad(){
   const box=$("mission-squad-slots");
   hideMissionChoiceHover();
   box.innerHTML=chosen.map(c=>`<div class="mission-slot" data-hover-card="${c.id}">
-      <span class="mission-slot-portrait" title="${esc(c.name)}">${renderAvatar(c,{variant:"compact",kind:"portrait"})}<button type="button" class="mission-slot-remove" data-squad-remove="${c.id}" aria-label="Retirer ${esc(c.name)}" title="Retirer"></button></span>
-      <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" title="Voir la fiche">${esc(c.name)}</button>
+      <span class="mission-slot-portrait" data-bulle="${esc(c.name)}">${renderAvatar(c,{variant:"compact",kind:"portrait"})}<button type="button" class="mission-slot-remove" data-squad-remove="${c.id}" aria-label="Retirer ${esc(c.name)}" data-bulle="Retirer"></button></span>
+      <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" data-bulle="Voir la fiche">${esc(c.name)}</button>
       ${renderReputationStars(c)}
     </div>`).join("")
     +Array.from({length:Math.max(0,empty)},()=>`<div class="mission-slot mission-slot--empty" aria-hidden="true"><span class="mission-slot-portrait"></span></div>`).join("")
@@ -1385,6 +1387,14 @@ function missionWindedTag(u){
   const loss=Math.round(Number(game.mission?.engine?.speedFatigue?.(u))||0);
   return loss>0?"Essoufflé"+(missionFeminine(u)?"e":"")+" −"+loss+" % de Vitesse":"";
 }
+// Les états d'une unité, les mêmes sur la page de son tour et au survol (audit, Idan, 2026-12-27 : deux listes, la
+// seconde plus longue), accordés comme la fatigue.
+function missionStateTags(u){
+  const e=missionFeminine(u)?"e":"";
+  return [u.camouflaged&&"Camouflé"+e,u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé"+e,
+    u.poisoned&&"Empoisonné"+e,u.weaponPoison&&"Arme empoisonnée",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u),
+    missionWindedTag(u)].filter(Boolean);
+}
 function logMissionFatigue(units){
   const tired=units.filter(u=>u.fatigued&&!u.summon);
   if(!tired.length) return;
@@ -1415,7 +1425,7 @@ function departContractSquad(chosen){
   if(!result.ok){ $("mission-select-error").textContent=result.reason; return; }
   $("mission-select-dialog").close();
   const e=result.expedition,days=e.offer.distance;
-  tavernLog("L’escouade de "+chosen.length+" mercenaire"+(chosen.length>1?"s":"")+" partira demain matin pour "+(e.offer.place?.le||"le "+e.offer.campName.toLocaleLowerCase("fr")+" de "+e.offer.fields.lieu)+", à "+days+" jour"+(days>1?"s":"")+" de marche. D’ici là, vous pouvez encore l’équiper.","turn");
+  tavernLog("L’escouade de "+chosen.length+" mercenaire"+(chosen.length>1?"s":"")+" partira demain matin pour "+e.offer.place.le+", à "+days+" jour"+(days>1?"s":"")+" de marche. D’ici là, vous pouvez encore l’équiper.","turn");
   saveGame();
   renderGame();
   if(typeof renderContractBoard==="function") renderContractBoard();
@@ -1447,7 +1457,7 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
     decor:terrain?.decor||[]
   };
   $("expedition-dialog")?.close?.();
-  missionLog(offer.name+" : "+(offer.place?.le||"le "+offer.campName.toLocaleLowerCase("fr")+" de "+offer.fields.lieu)+". Votre équipe a l’initiative.","turn");
+  missionLog(offer.name+" : "+offer.place.le+". Votre équipe a l’initiative.","turn");
   // Le journal ne dit plus qui est dans le camp, ni combien de bêtes (Idan, 2026-12-05 : « Oui, retire la liste ») : on
   // l'apprend par l'éclaireur ou en les voyant.
   logMissionFatigue(players);
@@ -1623,7 +1633,7 @@ function duelButtonHtml(c){
   const company=game.campaign.company;
   if(!company.roster.includes(c)||c.id===company.captainId) return "";
   const check=campaignRules().canChallenge(game.campaign,c.id),copy=duelCopy();
-  return `<button type="button" class="secondary sheet-duel-btn" data-duel-challenge="${esc(c.id)}"${check.ok?"":" disabled"} title="${esc(check.ok?copy.button_tip||"":check.reason)}">${esc(copy.button||"Défier")}</button>`;
+  return `<button type="button" class="secondary sheet-duel-btn" data-duel-challenge="${esc(c.id)}"${check.ok?"":" disabled"} data-bulle="${esc(check.ok?copy.button_tip||"":check.reason)}">${esc(copy.button||"Défier")}</button>`;
 }
 function challengeFromSheet(mercenaryId){
   const m=game.campaign?.company.roster.find(x=>String(x.id)===String(mercenaryId));
@@ -1723,6 +1733,18 @@ function surrenderMissionDuel(){
   finishMissionDuel();
 }
 // La fin du combat : nous gagnons (il est tombé, ou il a fui l'arène) : le verdict ; sinon, le bilan tout de suite.
+// Une unité telle que la fin de combat la lit (mission-end.js, resolveMissionEnd) : la même pour la mission, nos montures,
+// le duel, la mutinerie, l'usurier et la Cave (audit, Idan, 2026-12-27 : écrite six fois, l'usurier oubliait l'aptitude
+// Immortel). Endurance avec la ceinture et Volonté avec l'amulette (Idan, 2026-10-24) ; fatigué pendant le combat, la fin
+// lit ses valeurs reposées (« pour tout le combat »). L'aptitude Immortel (Idan, 2026-12-24) : ses blessures durent deux
+// fois plus ; en mission (mission), ses jets de mort sont aussi réussis. extra : ce que chaque combat ajoute.
+function missionEndUnit(m,u,extra={},{id=u.character.id,mission=false}={}){
+  const rested=m.engine.rested(u);
+  return {id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
+    stats:{...u.character.stats,Endurance:m.engine.statWithGear(rested,"Endurance"),"Volonté":m.engine.statWithGear(rested,"Volonté")},
+    offMap:Boolean(u.offMap),progress:u.progress||null,cause:u.downCause||null,
+    ...m.endRules.immortalTraits(u.character,{mission}),...extra};
+}
 function finishMissionDuel(){
   const m=game.mission,copy=duelCopy(),foe=m.enemies[0],me=m.players[0];
   if(m.winner==="player"){
@@ -1766,9 +1788,7 @@ function resolveMissionDuel(killed=false){
   d.resolved=true;d.pending=false;
   const me=m.players[0],foe=m.enemies[0],won=m.winner==="player",copy=duelCopy();
   for(const u of [me,foe]) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
-  const part=(u,extra={})=>({id:u.character.id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
-    stats:{...u.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(u),"Endurance"),"Volonté":m.engine.statWithGear(m.engine.rested(u),"Volonté")},
-    offMap:false,progress:u.progress||null,woundFactor:m.endRules.immortalTraits(u.character,{mission:false}).woundFactor,...extra});
+  const part=(u,extra={})=>missionEndUnit(m,u,{offMap:false,...extra});
   const cause={kind:"challenged",by:{name:me.character.name,proper:true}};
   m.aftermath=m.endRules.resolveMissionEnd([part(me,{isCaptain:true}),part(foe,won?killed?{killed:true,cause}:{spared:true}:{})],{});
   for(const r of m.aftermath.results) missionLog(r.name+" — "+missionAftermathText(r),r.dead?"death":r.wounded?"bad":"info");
@@ -1897,9 +1917,7 @@ function resolveMissionMutiny(){
   const won=m.winner==="player",copy=mutinyFightCopy(),captain=m.players.find(u=>u.character.id===d.captainId);
   const units=[...m.players,...m.enemies].filter(u=>!u.summon&&!u.character?.mount);
   for(const u of units) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
-  const part=(u,extra={})=>({id:u.character.id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
-    stats:{...u.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(u),"Endurance"),"Volonté":m.engine.statWithGear(m.engine.rested(u),"Volonté")},
-    offMap:false,progress:u.progress||null,cause:u.downCause||null,woundFactor:m.endRules.immortalTraits(u.character,{mission:false}).woundFactor,...extra});
+  const part=(u,extra={})=>missionEndUnit(m,u,{offMap:false,...extra});
   const cause={kind:"mutiny",by:{name:captain.character.name,proper:true}};
   const parts=[
     ...m.players.filter(u=>!u.summon&&!u.character?.mount).map(u=>part(u,u.character.id===d.captainId?{isCaptain:true}:{offMap:Boolean(u.offMap)})),
@@ -1993,9 +2011,7 @@ function finishUsurerFight(){
   m.usurer.resolved=true;
   const me=m.players[0],won=m.winner==="player",name=me.character.name;
   if(Number(me.damageTaken)>0) MercenairesProgression.recordDamageTaken(me,me.damageTaken);
-  m.aftermath=m.endRules.resolveMissionEnd([{id:me.character.id,name,hp:me.hp,pvMax:me.pvMax,damageTaken:me.damageTaken,
-    stats:{...me.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(me),"Endurance"),"Volonté":m.engine.statWithGear(m.engine.rested(me),"Volonté")},
-    isCaptain:true,offMap:Boolean(me.offMap),progress:me.progress||null,cause:me.downCause||null}],{});
+  m.aftermath=m.endRules.resolveMissionEnd([missionEndUnit(m,me,{isCaptain:true})],{});
   missionLog(duelFill(won?copy.won:copy.lost,{capitaine:name}),won?"turn":"bad");
   for(const r of m.aftermath.results) missionLog(r.name+" — "+missionAftermathText(r),r.dead?"death":r.wounded?"bad":"info");
   if(!game.campaign||typeof campaignRules!=="function"){ if(typeof renderMission==="function") renderMission(); return null; }
@@ -2131,11 +2147,7 @@ function finishMissionCellar(){
 // blessé ni fatigué. Les deux gardent l'XP de leur combat.
 function cellarAftermath(m,winner,loser){
   for(const u of [winner,loser]) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
-  const rested=u=>m.engine.rested(u);
-  const lost=m.endRules.resolveMissionEnd([{id:loser.character.id,name:loser.character.name,hp:loser.hp,pvMax:loser.pvMax,
-    damageTaken:loser.damageTaken,stats:{...loser.character.stats,Endurance:m.engine.statWithGear(rested(loser),"Endurance"),
-      "Volonté":m.engine.statWithGear(rested(loser),"Volonté")},offMap:Boolean(loser.offMap),progress:loser.progress||null,spared:true,
-    woundFactor:m.endRules.immortalTraits(loser.character,{mission:false}).woundFactor}],{});
+  const lost=m.endRules.resolveMissionEnd([missionEndUnit(m,loser,{spared:true})],{});
   const won={id:winner.character.id,name:winner.character.name,hp:winner.hp,pvMax:winner.pvMax,damageTaken:winner.damageTaken,
     dead:false,wounded:false,fatigueDays:0,outcome:"standing",progress:winner.progress||null};
   return {...lost,results:[won,...lost.results]};
@@ -2372,19 +2384,9 @@ function resolveMissionAftermath(){
   // Constitution (Idan, 2026-11-08 : « +2 XP par PV de dégâts encaissés et survécus ») : le cumul de la mission.
   for(const u of m.players) if(Number(u.damageTaken)>0) MercenairesProgression.recordDamageTaken(u,u.damageTaken);
   // Nos montures passent la même chaîne, à part (settleOwnMissionMounts) : elles ne sont pas des membres de la compagnie.
-  const participants=m.players.filter(u=>!u.summon&&!u.character?.mount).map(u=>({
-    id:u.character.id,name:u.character.name,hp:u.hp,pvMax:u.pvMax,
-    // Endurance avec la ceinture et Volonté avec l'amulette (Idan, 2026-10-24) : blessure, mort et convalescence
-    // les lisent aussi.
-    // Fatigué pendant le combat : la fin de mission lit ses valeurs reposées (« pour tout le combat »).
-    damageTaken:u.damageTaken,stats:{...u.character.stats,Endurance:m.engine.statWithGear(m.engine.rested(u),"Endurance"),
-      "Volonté":m.engine.statWithGear(m.engine.rested(u),"Volonté")},
-    isCaptain:captainId!=null&&u.character.id===captainId,offMap:u.offMap,progress:u.progress||null,raised:Boolean(u.raised),
-    cause:u.downCause||null,
-    // L'aptitude Immortel (Idan, 2026-12-24 ; mission-end.js) : ses jets de mort en mission sont réussis, ses blessures
-    // durent deux fois plus.
-    ...m.endRules.immortalTraits(u.character)
-  }));
+  // En mission, l'aptitude Immortel au complet (missionEndUnit, mission:true).
+  const participants=m.players.filter(u=>!u.summon&&!u.character?.mount).map(u=>missionEndUnit(m,u,
+    {isCaptain:captainId!=null&&u.character.id===captainId,raised:Boolean(u.raised)},{mission:true}));
   const victory=m.winner==="player";
   // Défaite d'un contrat : l'ennemi tient le terrain, le jet de mort de nos mercenaires à terre est doublé (doc 17 §8).
   const endOptions={deathMultiplier:m.contract?missionRules().deathMultiplier(m.contract,victory):1};
@@ -2458,7 +2460,7 @@ function missionStableRules(){ return game.campaign&&typeof campaignRules==="fun
 function missionCapturedMounts(m){
   const stable=missionStableRules();
   if(!stable) return [];
-  const origin=m.contract?m.contract.campName+" de "+m.contract.fields.lieu:"Mission Test";
+  const origin=m.contract?m.contract.place.nom:"Mission Test";
   const captured=[];
   // Un loup de la Cour de sang (Idan, 2026-11-07 : « ceux de la cour de sang ») : son archétype dit l'animal qu'on prend
   // sur son corps KO (enemy-archetypes.json, capture).
@@ -2483,9 +2485,7 @@ function missionOwnMounts(m){
 function settleOwnMissionMounts(m,options={}){
   const horses=missionOwnMounts(m);
   if(!horses.length||!game.campaign||typeof campaignRules!=="function") return null;
-  const participants=horses.map(u=>({id:u.character.mount.itemId,name:u.character.name,hp:u.hp,pvMax:u.pvMax,damageTaken:u.damageTaken,
-    stats:{...u.character.stats,Endurance:m.engine.statWithGear(u,"Endurance"),"Volonté":m.engine.statWithGear(u,"Volonté")},offMap:u.offMap,
-    progress:u.progress||null}));
+  const participants=horses.map(u=>missionEndUnit(m,u,{},{id:u.character.mount.itemId,mission:true}));
   const aftermath=m.endRules.resolveMissionEnd(participants,options);
   m.mountAftermath=aftermath;
   for(const r of aftermath.results) missionLog(r.name+" — "+missionAftermathText(r)+(r.dead?" : le compagnon est perdu.":""),r.dead?"death":r.wounded?"bad":"info");
@@ -2643,7 +2643,8 @@ function spellProgressionLabel(code){
   const spell=(game.referenceData?.spells?.rows||[]).find(x=>x.code===code);
   return "Sort "+(spell?.nom||code);
 }
-function signed(n){ n=Math.round(n); return (n>0?"+":"−")+Math.abs(n); }
+// Le signe d'un nombre : signed (item-card-ui.js), une seule fonction. Une seconde, ici, était écrasée par celle-là,
+// chargée après (scripts/doublons.js, 2026-12-27).
 
 // Les compétences ont un niveau continu (30,6) : le bilan montre les points entiers qui changent à l'arrondi.
 function visibleProgressionChanges(changes){
@@ -2660,7 +2661,7 @@ function renderMissionReputation(reputation){
   if(!reputation) return '<span class="muted">—</span>';
   const parts=Object.entries(REPUTATION_SOURCES)
     .filter(([key])=>Math.round(reputation.sources[key]))
-    .map(([key,label])=>`<span class="${reputation.sources[key]<0?"xp-loss":"xp-gain"}" title="${esc(signed(reputation.sources[key]))}">${esc(label)} ${reputation.sources[key]<0?"▼":"▲"}</span>`);
+    .map(([key,label])=>`<span class="${reputation.sources[key]<0?"xp-loss":"xp-gain"}" data-bulle="${esc(signed(reputation.sources[key]))}">${esc(label)} ${reputation.sources[key]<0?"▼":"▲"}</span>`);
   const before=starRules().personal(reputation.before),after=starRules().personal(reputation.after);
   const detail=v=>starDetail("Réputation",v,starRules().personal(v));
   if(starChange(before,after)) parts.push(`<strong class="${after.level>before.level?"stat-up":"stat-down"}">${renderStarLevel(before,detail(reputation.before))} → ${renderStarLevel(after,detail(reputation.after))}</strong>`);
@@ -2682,8 +2683,8 @@ function renderMissionProgression(entries){
     const gained=[...Object.entries(xp.stats||{}),...Object.entries(xp.resistances||{}),...skills.filter(([,n])=>n>0),...spells]
       .filter(([,n])=>Math.round(n))
       .map(([name,n])=>`<span class="${n<0?"xp-loss":"xp-gain"}">${esc(progressionLabel(name))} ${signed(n)}</span>`)
-      .concat(Math.round(regression)?[`<span class="xp-loss" title="Les autres armes et styles reculent quand on en pratique un">Autres armes ${signed(regression)}</span>`]:[])
-      .concat(Math.round(schoolLoss)?[`<span class="xp-loss" title="Les deux écoles opposées reculent quand on pratique une école">Écoles opposées ${signed(schoolLoss)}</span>`]:[])
+      .concat(Math.round(regression)?[`<span class="xp-loss" data-bulle="Les autres armes et styles reculent quand on en pratique un">Autres armes ${signed(regression)}</span>`]:[])
+      .concat(Math.round(schoolLoss)?[`<span class="xp-loss" data-bulle="Les deux écoles opposées reculent quand on pratique une école">Écoles opposées ${signed(schoolLoss)}</span>`]:[])
       .join(" ");
     const moved=visibleProgressionChanges(changes)
       .map(c=>`<strong class="${c.shownAfter>c.shownBefore?"stat-up":"stat-down"}">${esc(c.family==="spells"?spellProgressionLabel(c.code):progressionLabel(c.name))} ${c.shownBefore} → ${c.shownAfter} ${c.shownAfter>c.shownBefore?"▲":"▼"}</strong>`).join(" ");
@@ -3119,7 +3120,7 @@ function logMissionStray(attacker,result){
   return stray.result.wound&&stray.unit.alive?stray.unit:null;
 }
 
-// Courage post-attaque CAC V1 / post-tir V1 / en sous-nombre V1 : un échec applique En Fuite.
+// Courage post-attaque CAC V1 / post-tir V1 / en sous-nombre V1 : un échec applique En fuite.
 // Journal : le bonus de l'aura du capitaine, quand il compte dans le test.
 // Aura du capitaine ou d'un lieutenant (Idan, 2026-10-25 : la plus forte à portée, sans cumul).
 // whip : la part du fouet (Idan, 2026-10-29), comprise dans aura.
@@ -3174,7 +3175,7 @@ function missionFollowFleePath(unit,path,verb){
   if(moved) missionLog(unit.character.name+" "+verb+" de "+missionCases(moved)+".","move");
 }
 
-// Ennemi actif = vivant et pas En Fuite (décision Idan, Issue #8).
+// Ennemi actif = vivant et pas En fuite (décision Idan, Issue #8).
 function missionThreatSources(unit){
   const opponents=missionOpponents(unit),active=opponents.filter(o=>!o.fleeing);
   return active.length?active:opponents;
@@ -3263,7 +3264,7 @@ function missionExitMap(unit){
   checkMissionEnd();
 }
 
-// Comportement automatique — En Fuite V1, 1 : Course effrénée.
+// Comportement automatique — En fuite V1, 1 : Course effrénée.
 function missionRunAway(unit,budget){
   if(missionTryExit(unit,budget)) return;
   const threats=missionThreatSources(unit);
@@ -3303,7 +3304,7 @@ function missionPanicFire(unit){
   missionLog(unit.character.name+" reste tétanisé sur place.","move");
 }
 
-// Reprise de contrôle — En Fuite V1, au début de l'activation. Retourne true si l'activation est consommée.
+// Reprise de contrôle — En fuite V1, au début de l'activation. Retourne true si l'activation est consommée.
 function resolveMissionFleeingActivation(unit){
   const e=game.mission.engine;
   unit.fleeTurn=(unit.fleeTurn||0)+1;
@@ -4801,6 +4802,15 @@ function missionAiPotion(unit){
   const mana=potions.find(p=>p.potion.effet==="mana");
   if(mana&&spells.length&&magic.currentMana(unit)<Math.min(...spells.map(s=>magic.manaCost(unit,s.code)))) useMissionPotion(unit,mana.slot);
 }
+// Le Crachat de venin reçu (doc 12) : l'IA crache, d'abord (le venin ne dure qu'une ou deux activations), sur l'ennemi le
+// plus faible à sa portée et en vue. En combat automatique, le venin donné à un mercenaire n'est plus perdu.
+function missionAiSpit(unit){
+  const magic=missionMagic();
+  if(!unit.venom||unit.quickAvailable===false||!magic) return;
+  const foes=missionOpponents(unit).filter(f=>!f.offMap&&!missionHiddenFrom(f,unit)
+    &&magic.canSpit(unit,f,{lineOfSight:missionLineOfSight(unit,f)}).ok);
+  if(foes.length) spitMissionVenom(unit,foes.sort((a,b)=>a.hp-b.hp)[0]);
+}
 // … et la fiole de poison au premier contact, juste avant de frapper.
 function missionAiCoat(unit){
   if(unit.weaponPoison||unit.quickAvailable===false) return;
@@ -4851,14 +4861,17 @@ function renderMissionOwnSpellBar(u){
   const mana=magic.currentMana(u);
   const button=s=>missionSpellButton(u,s);
   const head=`<span class="mission-mana">Mana ${Math.floor(mana)}/${Math.round(magic.manaMax(u))}</span>`;
-  if(spells.length<MISSION_GRIMOIRE_MIN) return head+spells.map(button).join("")+venom+potions;
+  // Le venin reçu passe avant les sorts (après les onglets du grimoire, qui gardent leur ligne) : au bout d'une longue
+  // liste, il tombait sous le bord de la barre (Idan, 2026-12-27 : « On lance le sort sur un allié. L'allié devrait
+  // pouvoir tirer, sauf que ça ne marchait pas. »).
+  if(spells.length<MISSION_GRIMOIRE_MIN) return head+venom+spells.map(button).join("")+potions;
   // Beaucoup de sorts : le grimoire se range par école, un onglet par école (les boutons restent tous dans la page).
   const school=s=>s.ecole||"Autres";
   const schools=[...new Set(spells.map(school))];
   const open=schools.includes(m.spellSchool)?m.spellSchool:school(spells.find(s=>m.mode==="spell:"+s.code)||spells[0]);
   return head+`<span class="mission-grimoire-tabs">`+schools.map(name=>`<button class="mission-school-tab${name===open?" selected":""}" type="button" data-spell-school="${esc(name)}">`
-      +`${esc(name)}<small>${spells.filter(s=>school(s)===name).length}</small></button>`).join("")+`</span>`
-    +schools.map(name=>`<span class="mission-school${name===open?"":" hidden"}">${spells.filter(s=>school(s)===name).map(button).join("")}</span>`).join("")+venom+potions;
+      +`${esc(name)}<small>${spells.filter(s=>school(s)===name).length}</small></button>`).join("")+`</span>`+venom
+    +schools.map(name=>`<span class="mission-school${name===open?"":" hidden"}">${spells.filter(s=>school(s)===name).map(button).join("")}</span>`).join("")+potions;
 }
 
 function nearestMissionTarget(unit){
@@ -5116,7 +5129,7 @@ function performMissionCharge(unit,target,charge,{chosen=false}={}){
   }
 }
 
-// Contre-charge V1 : en cas d'échec, le chargeur passe En Fuite, fait demi-tour et dépense tout le mouvement
+// Contre-charge V1 : en cas d'échec, le chargeur passe En fuite, fait demi-tour et dépense tout le mouvement
 // de charge restant dans la direction opposée ; sans mouvement restant (ou sans case libre), il reste sur place.
 function resolveMissionCounterchargeCourage(reactor,charger,result,charge,remaining){
   const e=game.mission.engine;
@@ -5162,6 +5175,8 @@ function enemyMissionActivation(unit,{reset=true}={}){
   if(unit.frenzy){ frenzyMissionActivation(unit); return; }
   if(unit.character?.noAttack){ missionAiStandBy(unit); return; }
   missionAiPotion(unit);
+  missionAiSpit(unit);
+  if(!unit.alive||game.mission.over) return;
   missionAiCast(unit);
   if(unit.alive&&!game.mission.over) missionAiSpell(unit);
   if(!unit.alive||game.mission.over||unit.attackAvailable===false) return;
@@ -5664,7 +5679,7 @@ function renderMissionRoster(units){
   return units.filter(u=>!u.vanished&&missionShownToPlayer(u)).map(u=>{
     const pct=Math.max(0,Math.min(100,Math.round(u.hp/u.pvMax*100)));
     return `
-    <div class="mission-roster-row ${u.team} ${u.alive?"":"down"}${missionActiveUnit()===u?" active":""}"${missionDomainAttr(u)} data-unit-id="${esc(String(u.id))}" title="Centrer la carte sur ${esc(u.character.name)}">
+    <div class="mission-roster-row ${u.team} ${u.alive?"":"down"}${missionActiveUnit()===u?" active":""}"${missionDomainAttr(u)} data-unit-id="${esc(String(u.id))}" data-bulle="Centrer la carte sur ${esc(u.character.name)}">
       ${renderMissionPortrait(u,"compact")}
       <div class="mission-roster-copy">
         <strong>${esc(u.character.name)}</strong>
@@ -5680,7 +5695,7 @@ function renderMissionRoster(units){
 function renderMissionInitiative(){
   const m=game.mission,u=missionActiveUnit();
   const shown=x=>x.alive&&!x.offMap&&!x.vanished&&!x.raised&&missionShownToPlayer(x);
-  const chip=(x,done)=>`<li class="mission-init ${x.team}${x===u?" active":""}${done?" done":""}"${missionDomainAttr(x)} data-unit-id="${esc(String(x.id))}" title="${esc(x.character.name)} — initiative ${Math.round(m.engine.initiative(x))}${done?" — a joué":""}">`
+  const chip=(x,done)=>`<li class="mission-init ${x.team}${x===u?" active":""}${done?" done":""}"${missionDomainAttr(x)} data-unit-id="${esc(String(x.id))}" data-bulle="${esc(x.character.name)} — initiative ${Math.round(m.engine.initiative(x))}${done?" — a joué":""}">`
     +`${renderMissionPortrait(x,"compact")}</li>`;
   const players=m.playerOrder.filter(shown),enemies=m.enemyOrder.filter(shown);
   return players.map(x=>chip(x,m.phase==="player"&&x.acted)).join("")
@@ -5702,8 +5717,8 @@ function renderMissionActiveCard(u){
       <strong>${esc(u.character.name)}</strong>
       <span class="mission-meter hp${missionHpClass(pct)}"><b style="width:${pct}%"></b><em>${Math.max(0,u.hp)} / ${u.pvMax} PV</em></span>
       ${knows?`<span class="mission-meter mana"><b style="width:${manaMax?Math.round(Math.max(0,mana)/manaMax*100):0}%"></b><em>${Math.floor(mana)} / ${manaMax} mana</em></span>`:""}
-      <small>Mouvement ${u.movementRemaining}/${moveMax} · Set ${u.activeSet} · ${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""}</small>
-      <span class="mission-pips"><i class="${u.attackAvailable?"on":""}" title="Action principale${u.attackAvailable?" disponible":" utilisée"}">Principale</i><i class="${u.quickAvailable?"on":""}" title="Action rapide${u.quickAvailable?" disponible":" utilisée"}">Rapide</i></span>
+      <small>Mouvement ${u.movementRemaining}/${moveMax} · Set ${u.activeSet} · ${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}${offhand?" + "+esc(offhand.name):""}</small>
+      <span class="mission-pips"><i class="${u.attackAvailable?"on":""}" data-bulle="Action principale${u.attackAvailable?" disponible":" utilisée"}">Principale</i><i class="${u.quickAvailable?"on":""}" data-bulle="Action rapide${u.quickAvailable?" disponible":" utilisée"}">Rapide</i></span>
     </div>`;
 }
 
@@ -5721,15 +5736,14 @@ function renderMissionActiveCard(u){
 // Durées en millisecondes (styles.css les reçoit par --tc-in et --tc-out).
 const MISSION_TURN_POP={inMs:200,holdMs:2000,outMs:220};
 const MISSION_TURN_POP_FAST={inMs:120,holdMs:600,outMs:120};
-const missionOfName=name=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(String(name||""))?"d’":"de ")+name;
+const missionOfName=name=>MercenairesRecruitDialogue.de(name);
 // Ce que dit la page : « Tour de … », ses PV, son mana, son arme et son mouvement, ses états.
 function missionTurnCardBody(u){
   const e=game.mission.engine,magic=missionMagic(),pct=Math.max(0,Math.min(100,Math.round(u.hp/u.pvMax*100)));
   const weapon=e.activeWeaponItem(u),offhand=e.isDualWielding?.(u)?e.activeOffhandItem(u):null;
   const knows=magic&&magic.knownSpells(u).length;
   const mana=knows?magic.currentMana(u):0,manaMax=knows?Math.round(magic.manaMax(u)):0;
-  const tags=[u.camouflaged&&"Camouflé",u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé",
-    u.poisoned&&"Empoisonné",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u),missionWindedTag(u)].filter(Boolean);
+  const tags=missionStateTags(u);
   const meter=(kind,label,n,total,value)=>`<div class="mission-turn-gauge">
     <span>${label==="PV"?"Points de vie":label}</span><strong>${n} / ${total}</strong>
     <span class="mission-meter ${kind}" role="img" aria-label="${n} / ${total} ${label}"><b style="width:${Math.min(100,Math.max(0,value))}%"></b></span></div>`;
@@ -5739,7 +5753,7 @@ function missionTurnCardBody(u){
     ${meter("hp"+missionHpClass(pct),"PV",Math.max(0,u.hp),u.pvMax,pct)}
     ${knows?meter("mana","Mana",Math.floor(mana),manaMax,manaMax?Math.round(mana/manaMax*100):0):""}
     <div class="mission-turn-kit hc-leather">
-      <div class="mission-turn-weapon">${icons}<span class="hc-weapon-name">${esc(weapon?.name||"Sans arme")}${offhand?" + "+esc(offhand.name):""}</span></div>
+      <div class="mission-turn-weapon">${icons}<span class="hc-weapon-name">${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}${offhand?" + "+esc(offhand.name):""}</span></div>
       <div class="mission-turn-move" aria-label="Mouvement ${movement}">Mouvement <b>${movement}</b></div>
     </div>
     ${tags.length?`<p class="mission-turn-tags hc-heading${tags.length===1&&u.sentinel?" is-ready":""}">${tags.join(" · ")}</p>`:""}`;
@@ -6007,29 +6021,29 @@ function renderMission(){
     if(targets.has(key)) classes.push(m.mode==="move"||m.phase==="deploy"?"reachable":missionSpellMode()?"spell-target":"targetable");
     else if(inRange.has(key)) classes.push("in-range");
     const about=missionCellLabel(q,r);
-    if(about) title=` title="${esc(about.charAt(0).toUpperCase()+about.slice(1))}"`;
+    if(about) title=` data-bulle="${esc(about.charAt(0).toUpperCase()+about.slice(1))}"`;
     const magma=missionTerrainAt(q,r);
-    if(magma){ classes.push("magma"); title=` title="Flaque de magma : infranchissable jusqu’au tour ${magma.untilTurn}"`; }
+    if(magma){ classes.push("magma"); title=` data-bulle="Flaque de magma : infranchissable jusqu’au tour ${magma.untilTurn}"`; }
     if(m.spellTarget&&m.spellTarget.q===q&&m.spellTarget.r===r) classes.push("spell-chosen");
     const mire=missionMireAt(q,r);
-    if(mire){ classes.push("mire"); title=` title="Bourbier : on ne peut plus s’y déplacer jusqu’au tour ${mire.untilTurn}"`; }
+    if(mire){ classes.push("mire"); title=` data-bulle="Bourbier : on ne peut plus s’y déplacer jusqu’au tour ${mire.untilTurn}"`; }
     const fog=missionFogAt(q,r);
-    if(fog){ classes.push("fog"); title=` title="Brouillard : coupe la ligne de vue jusqu’au tour ${fog.untilTurn}"`; }
+    if(fog){ classes.push("fog"); title=` data-bulle="Brouillard : coupe la ligne de vue jusqu’au tour ${fog.untilTurn}"`; }
     const snow=missionBlizzardAt(q,r);
-    if(snow){ classes.push("blizzard"); title=` title="Blizzard : froid à chaque tour, déplacement réduit, on n’y voit pas à travers (jusqu’au tour ${snow.untilTurn})"`; }
+    if(snow){ classes.push("blizzard"); title=` data-bulle="Blizzard : froid à chaque tour, déplacement réduit, on n’y voit pas à travers (jusqu’au tour ${snow.untilTurn})"`; }
     const flames=missionFlameAt(q,r);
-    if(flames){ classes.push("flames"); title=` title="Mur de flammes : brûle qui y entre ou s’y trouve (jusqu’au tour ${flames.untilTurn})"`; }
+    if(flames){ classes.push("flames"); title=` data-bulle="Mur de flammes : brûle qui y entre ou s’y trouve (jusqu’au tour ${flames.untilTurn})"`; }
     const swarmCell=missionSwarmAt(q,r);
-    if(swarmCell){ classes.push("swarm"); title=` title="Nuée d’insectes : les ennemis de son invocateur y perdent Perception et Dextérité (jusqu’au tour ${swarmCell.untilTurn})"`; }
+    if(swarmCell){ classes.push("swarm"); title=` data-bulle="Nuée d’insectes : les ennemis de son invocateur y perdent Perception et Dextérité (jusqu’au tour ${swarmCell.untilTurn})"`; }
     const storm=missionStormAt(q,r);
-    if(storm){ classes.push("storm"); title=` title="Tempête : la foudre frappe au hasard dans la zone (encore ${storm.turnsLeft} tour${storm.turnsLeft>1?"s":""})"`; }
+    if(storm){ classes.push("storm"); title=` data-bulle="Tempête : la foudre frappe au hasard dans la zone (encore ${storm.turnsLeft} tour${storm.turnsLeft>1?"s":""})"`; }
     if(targets.has(key)&&m.mode==="move"){
       const near=zones?.near.get(key)?.length?zones.near.get(key):null;
       const risk=missionPathOpportunityCount(u,near||zones?.far.get(key)||[]);
       const notes=[near?"":"Second mouvement : sans attaque",risk?`Provoque ${risk} attaque${risk>1?"s":""} d’opportunité`:""].filter(Boolean);
       if(!near) classes.push("second-move");
       if(risk) classes.push("provokes");
-      if(notes.length) title=` title="${notes.join(" · ")}"`;
+      if(notes.length) title=` data-bulle="${notes.join(" · ")}"`;
     }
     cells+=`<button class="${classes.join(" ")}" data-hex-q="${q}" data-hex-r="${r}"${title} style="left:${p.x-MISSION_MAP.size}px;top:${p.y-MISSION_MAP.size}px"></button>`;
   }
@@ -6057,7 +6071,7 @@ function renderMission(){
       <span class="token-ring">${renderMissionPortrait(unit,"battle")}</span>
       ${unit.alive?`<span class="token-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
       ${unit.alive&&m.engine.mountOf?.(unit)?(()=>{ const h=unit.mount,hp=Math.max(0,Math.min(100,Math.round(h.hp/h.pvMax*100)));
-        return `<span class="token-hp token-mount-hp${missionHpClass(hp)}" title="${esc(h.character.name)} : ${Math.max(0,h.hp)} / ${h.pvMax} PV"><i style="width:${hp}%"></i></span>`; })():""}
+        return `<span class="token-hp token-mount-hp${missionHpClass(hp)}" data-bulle="${esc(h.character.name)} : ${Math.max(0,h.hp)} / ${h.pvMax} PV"><i style="width:${hp}%"></i></span>`; })():""}
       <strong>${esc(unit.character.name.split(" ")[0])}</strong>
       <em>${unit.alive&&unit.fleeing?"En fuite":Math.max(0,unit.hp)+"/"+unit.pvMax+" PV"}</em>
     </div>`;
@@ -6104,8 +6118,8 @@ function renderMission(){
   const secondOnly=Boolean(u)&&u.movementRemaining<=0&&missionCanSecondMove(u);
   $("mission-move-btn").textContent=secondOnly?"Second mouvement":"Se déplacer";
   $("mission-move-btn").classList.toggle("is-second",secondOnly);
-  $("mission-move-btn").title=secondOnly?"Renoncer à l’attaque pour un second mouvement":"";
-  $("mission-charge-btn").title=availability.chargeNone
+  $("mission-move-btn").dataset.bulle=secondOnly?"Renoncer à l’attaque pour un second mouvement":"";
+  $("mission-charge-btn").dataset.bulle=availability.chargeNone
     ?`Personne à charger : il faut une course de ${e.movementBase(u)} à ${2*e.movementBase(u)} cases, tout droit ou en biais, sans personne ni obstacle`:"";
   // « Attaquer à deux mains » : seulement avec une arme « Au choix » tenue seule.
   const twoHandsBtn=$("mission-two-hands-btn");
@@ -6150,7 +6164,7 @@ function renderMission(){
   const surrender=$("mission-surrender-btn");
   if(surrender){ surrender.classList.toggle("hidden",!m.duel||m.over); surrender.disabled=Boolean(m.over||m.phase!=="player"); }
   $("mission-leave-btn").disabled=!m.over;
-  $("mission-leave-btn").title=m.over?"":"Disponible une fois le combat terminé";
+  $("mission-leave-btn").dataset.bulle=m.over?"":"Disponible une fois le combat terminé";
 }
 
 // Console allégée : les jets de repérage qui se suivent (3 et plus) sont regroupés dans une ligne dépliable.
@@ -6352,10 +6366,10 @@ function renderMissionHoverCard(q,r){
   if(unit){
     const weapon=e.activeWeaponItem(unit);
     const up=unit.alive;
-    const tags=[unit.summon&&"Invocation",unit.character.undead&&"Mort-vivant",up&&unit.camouflaged&&"Camouflé",up&&unit.sentinel&&"En sentinelle",up&&unit.fleeing&&"En fuite",
-      up&&missionEncircled(unit)&&"Encerclé",up&&unit.poisoned&&"Empoisonné",up&&unit.weaponPoison&&"Arme empoisonnée",up&&unit.prone&&"Au sol",up&&unit.fatigued&&missionFatigueTag(unit),!up&&"Hors combat"].filter(Boolean);
+    const tags=[unit.summon&&"Invocation",unit.character.undead&&"Mort-vivant",...(up?missionStateTags(unit):["Hors combat"])]
+      .filter(Boolean);
     const horse=up?e.mountOf?.(unit):null;
-    html+=`<strong>${esc(unit.character.name)}</strong><span class="hc-sub">${Math.max(0,unit.hp)} / ${unit.pvMax} PV · ${esc(weapon?.name||"Sans arme")}</span>`
+    html+=`<strong>${esc(unit.character.name)}</strong><span class="hc-sub">${Math.max(0,unit.hp)} / ${unit.pvMax} PV · ${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}</span>`
       +(horse?`<span class="hc-sub">${esc(horse.character.name)} : ${Math.max(0,horse.hp)} / ${horse.pvMax} PV`
         +(m.mode==="ranged"&&u&&unit.team!==u.team?` · ${missionPercent(e.mountHitChance(unit))} de prendre le tir`:"")
         +(m.aimMount&&(m.mode==="melee"||m.mode==="charge")&&u&&unit.team!==u.team?" · visé":"")+`</span>`:"")

@@ -57,7 +57,7 @@ assert.doesNotMatch(none, /data-character-id/, "nommer n'ouvre pas la fiche");
 // Le panneau à remplir peut être donné (Idan, 2026-12-01).
 const company = $("company-steward-panel");
 ui.renderStewardPanel(company);
-assert.match(company.innerHTML, /<button type="button" class="cap-btn" data-post-picker="steward" title="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un intendant<\/button>/);
+assert.match(company.innerHTML, /<button type="button" class="cap-btn" data-post-picker="steward" data-bulle="Il accepte toujours le poste, et son affinité avec vous monte\. Il part toujours en mission\.">Nommer un intendant<\/button>/);
 
 // Nommée : elle accepte toujours, même au pire dé ; +10 d'affinité, dit dans la réponse.
 game.campaign.day = 5;
@@ -73,7 +73,8 @@ assert.equal(elements["deal-talk-dialog"].open, true);
 assert.deepEqual([saved, rendered], [1, 1]);
 ui.renderStewardPanel();
 const panel = elements["steward-panel"].innerHTML;
-assert.match(panel, /<span class="cd-titre">Intendant<\/span><span class="cd-nom">Isolde Marlowe<\/span>/);
+// Une intendante (Idan, 2026-12-27 : l'accord pour les postes).
+assert.match(panel, /<span class="cd-titre">Intendante<\/span><span class="cd-nom">Isolde Marlowe<\/span>/);
 assert.match(panel, /data-bulle="Intendance 62 · Nommée aujourd’hui"/, "compétence et ancienneté au survol");
 assert.match(panel, /class="cd-parler" data-steward-talk/, "l'icône ouvre sa discussion");
 assert.match(panel, /data-character-id="3"/, "son portrait ouvre sa fiche");

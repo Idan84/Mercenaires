@@ -81,7 +81,7 @@
     },
     {
       "key": "amelioration",
-      "source": "La ligne sous « Améliorer » : ce que le niveau suivant apporte, à la place de « Niveau N » (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles ») ; les places qu'il ajoute s'écrivent devant, calculées (« +1 place · Progrès plus rapides ») ; null = pas encore rédigée (le bâtiment garde son ancienne page)"
+      "source": "La ligne sous « Améliorer » : ce que le niveau suivant apporte, à la place de « Niveau N » (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles ») ; toujours remplie, un principe et pas un chiffre (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours y en avoir une et on doit la remplir » ; « Court, compréhensible sans donner de chiffres précis sur les progres ») ; les places qu'il ajoute s'écrivent devant, calculées (« +1 place · Progrès plus rapides »)"
     },
     {
       "key": "dans_la_phrase",
@@ -93,7 +93,7 @@
     },
     {
       "key": "effets_niveau",
-      "source": "Les lignes sous le sous-titre de niveau du parchemin (ce que fait le niveau atteint, l'état du lieu), avec leurs variables (docs/design/23-parchemins.md) : {fatigue} jours de fatigue en moins, {mana} % de mana par jour, {garde} % de paie de garde du corps, {deserteurs} % de déserteurs repérés, {salles_baties} et {salles} les salles du lieu ; une ligne dont une variable n'a pas de valeur (une fatigue de 0) ne s'affiche pas ; [] = rien sous le sous-titre"
+      "source": "Ce que fait le niveau atteint, hors des parchemins (rien sous le nom d'un parchemin, Idan, 2026-12-27 : « Vire la ligne sous le nom. Elle ne doit jamais etre là ») : la ligne d'état des salles (Construction) et le journal du matin, avec leurs variables : {fatigue} jours de fatigue en moins, {mana} % de mana par jour, {garde} % de paie de garde du corps, {deserteurs} % de déserteurs repérés ; une ligne dont une variable n'a pas de valeur (une fatigue de 0) ne s'affiche pas ; [] = rien"
     }
   ],
   "rows": [
@@ -198,9 +198,7 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "l’école",
       "image_amelioration": "upgrade-magic_school",
-      "effets_niveau": [
-        "{salles_baties} / {salles} salles"
-      ]
+      "effets_niveau": []
     },
     {
       "code": "magic_room_fire",
@@ -622,7 +620,7 @@
       "apprend_avec": "Volonté",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "l’Académie",
       "image_amelioration": "upgrade-survival_academy",
       "effets_niveau": []
@@ -647,7 +645,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -672,7 +670,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -697,7 +695,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -722,7 +720,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -747,7 +745,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -951,7 +949,7 @@
       "apprend_avec": "Intelligence",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "le Labo",
       "image_amelioration": "upgrade-alchemy_lab",
       "effets_niveau": []
@@ -976,7 +974,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1001,7 +999,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1026,7 +1024,7 @@
       "apprend_avec": "Force",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de bois, progrès plus rapides",
       "dans_la_phrase": "la Cabane",
       "image_amelioration": "upgrade-lumber_camp",
       "effets_niveau": []
@@ -1051,7 +1049,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1076,7 +1074,7 @@
       "apprend_avec": "Force",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de pierre, progrès plus rapides",
       "dans_la_phrase": "la Guilde",
       "image_amelioration": "upgrade-miners_guild",
       "effets_niveau": []
@@ -1101,7 +1099,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1176,7 +1174,7 @@
       "apprend_avec": "Charisme",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus d’or chaque jour",
       "dans_la_phrase": "le Palais",
       "image_amelioration": "upgrade-pleasure_palace",
       "effets_niveau": []
@@ -1201,7 +1199,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1226,7 +1224,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Une cellule de plus",
       "dans_la_phrase": "le Cachot",
       "image_amelioration": "upgrade-dungeon",
       "effets_niveau": []
@@ -1251,7 +1249,7 @@
       "apprend_avec": "Charisme, Intelligence, Intimidation",
       "places_par_niveau": 0,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Ses salles peuvent monter d’un niveau",
       "dans_la_phrase": "la Grange",
       "image_amelioration": "upgrade-trainer_barn",
       "effets_niveau": []
@@ -1276,7 +1274,7 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1301,7 +1299,7 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1326,7 +1324,7 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1351,7 +1349,7 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1376,7 +1374,7 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1401,7 +1399,7 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1426,7 +1424,7 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1451,7 +1449,7 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1476,7 +1474,7 @@
       "apprend_avec": null,
       "places_par_niveau": 2,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": []
@@ -1526,7 +1524,7 @@
       "apprend_avec": null,
       "places_par_niveau": 0,
       "lieu": "taverne",
-      "amelioration": null,
+      "amelioration": "Un duel chaque soir, et des paris",
       "dans_la_phrase": "la cave",
       "image_amelioration": null,
       "effets_niveau": []

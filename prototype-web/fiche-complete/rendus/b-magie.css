@@ -1,0 +1,26 @@
+/* En bref, la magie (Chatty, PR 981, 2026-12-22) : les écoles connues, la dominante mise en avant. */
+.mg{width:708px;margin:9px 0 0 10px}
+.titre{height:74px;width:100%}
+.zone{height:236px}
+.rang{list-style:none;padding:0;margin:0;display:flex;align-items:center;justify-content:center;height:100%}
+.ecole{display:flex;flex-direction:column;justify-content:center;align-items:center;font:700 33px/1.1 var(--police-texte);min-width:0}
+.ecole [data-mesure]{max-width:100%}
+.ic{display:flex;position:relative;align-items:center;justify-content:center;flex:none}
+.ic img{display:block;width:var(--t);height:var(--t);filter:drop-shadow(0 4px 3px #46130459)}
+.mg--une .ecole{width:33.33%}
+.mg--une .ic,.ecole--c .ic{width:100%;height:192px}
+.mg--une .ic img,.ecole--c .ic img{width:calc(var(--t) + 18px);height:calc(var(--t) + 18px);max-width:166px;max-height:166px}
+.dominante .ic::before{content:"";position:absolute;top:50%;left:50%;width:210px;height:210px;transform:translate(-50%,-50%);background:url("assets/fiche/bref/cercle.webp") center/contain no-repeat;opacity:.46}
+.dominante{color:#633319;font-size:38px}
+.mg--quinconce .zone{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.mg--quinconce .rang,.mg--liste .rang,.mg--trois .rang{display:contents}
+.ecole--c{grid-column:2;grid-row:1/3}
+.ecole--hg{grid-column:1;grid-row:1}.ecole--hd{grid-column:3;grid-row:1}.ecole--bg{grid-column:1;grid-row:2}.ecole--bd{grid-column:3;grid-row:2}
+.mg--quinconce .ecole:not(.ecole--c) .ic{height:80px}
+.mg--quinconce .ecole:not(.ecole--c) img{min-height:54px;min-width:54px}
+.mg--liste .zone,.mg--trois .zone{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-content:space-around}
+.mg--liste .ecole,.mg--trois .ecole{flex-direction:row;justify-content:flex-start;padding:0 6px;font-size:32px}
+.mg--liste .ic,.mg--trois .ic{width:var(--b);height:var(--b);margin-right:11px}
+.mg--liste img,.mg--trois img{min-width:43px;min-height:43px}
+.aucune{margin:0;text-align:center;font:italic 500 35px/1.2 var(--police-texte);color:var(--brun)}
+.aucune img{display:block;width:166px;height:161px;object-fit:contain;opacity:.7;margin:4px auto 13px}

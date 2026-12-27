@@ -116,7 +116,7 @@ ui.perfectSpell(mage.id,menuBook.id);
 assert.deepEqual(log.at(-1),{message:`${mage.name} passera demain la journée à la Salle du Feu pour perfectionner Boule de feu (+5616 XP le surlendemain matin).`,kind:"gear"});
 // Inscrit pour demain : « Annuler » (le manuel revient) ; une fois entré : ni professeur ni sortie.
 assert.match(ui.studyListHtml(state),new RegExp(`>${mage.name}<\\/button>[\\s\\S]*?>Boule de feu<\\/span>\\s*<\\/div><div class="merc-tile-extra">Salle du Feu<br>perfectionne, entre demain matin<\\/div>`));
-assert.match(ui.studyListHtml(state),/data-study-stop="[^"]+" title="Il n’est pas encore entré : le manuel revient à l’Intendance\.">Annuler<\/button>/);
+assert.match(ui.studyListHtml(state),/data-study-stop="[^"]+" data-bulle="Il n’est pas encore entré : le manuel revient à l’Intendance\.">Annuler<\/button>/);
 rules.spellStudy.advance({...state,day:state.day+1});
 assert.match(ui.studyListHtml(state),new RegExp(`<div class="merc-tile-extra">Salle du Feu<br>perfectionne \\(\\+5616 XP demain\\)<\\/div>`));
 assert.doesNotMatch(ui.studyListHtml(state),/data-study-stop/,"ni professeur ni sortie pour une journée");

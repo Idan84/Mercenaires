@@ -1,0 +1,25 @@
+/* L’établi du Camp (Chatty, 2026-12-20 ; repris dans la bible par JC) : un seul panneau pour les compétences de camp,
+   l’Artisanat et ses 8 métiers, et le conseil de l’intendant. Au survol d’un repère, la moyenne et l’étendue des autres
+   remplacent le rang, sur place (pas d’infobulle du navigateur). La légende reste en haut, conseil ou pas. */
+.atelier{width:100%;height:100%;background:#06211f url("assets/fiche/camp/etabli.webp") center/100% 100% no-repeat;color:#ffedc8}
+.atelier svg{width:100%;height:100%;display:block;fill:#ffedc8;text-anchor:middle;font:700 36px var(--police-texte);font-variant-numeric:lining-nums}
+.atelier text,.avis{text-shadow:0 2px 4px #020f0f}
+.artisanat{font-size:52px;fill:var(--or-clair)}
+.score{fill:#fff0cd;font-size:61px}
+.camp .score{font-size:68px}
+.score.triple{font-size:51px}
+.rang{fill:#e2c99b;font-size:33px;font-style:italic;font-weight:500}
+.rang.grand{font-size:28px}
+.detail{display:none;font-size:28px;fill:#f4d396}
+.repere[tabindex]{cursor:help;outline:none}
+.repere[tabindex]:hover .score,.repere[tabindex]:focus .score{fill:#98efc2}
+.repere:hover .rang,.repere:focus .rang{display:none}
+.repere:hover .detail,.repere:focus .detail{display:inline}
+.anneau,.rayon{stroke:#d9b677;stroke-opacity:.56;stroke-width:1.4;fill:none}
+.bande{fill:#f9df97;fill-opacity:.11}
+.lui{stroke:#89ebba;stroke-linejoin:round;stroke-width:4}
+.moy{fill:none;stroke:#ffdb93;stroke-width:3.5;stroke-dasharray:9 6}
+.point{stroke:#123c32;stroke-width:2}
+.legende{font-size:31px;font-weight:600}
+.avis{position:absolute;left:7%;right:7%;top:87.5%;bottom:2%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:33px;line-height:1.1}
+.avis b{color:var(--or-clair)}

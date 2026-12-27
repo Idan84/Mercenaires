@@ -29,5 +29,5 @@ La réaction est résolue avant l'attaque du chargeur. Si une contre-charge à d
 
 - Si elle ne **blesse pas**, la charge continue normalement.
 - Si elle **blesse**, l'attaque de charge est annulée et le chargeur effectue immédiatement un test de Courage face au défenseur.
-- Si ce test échoue, le chargeur passe En Fuite, fait demi-tour et dépense tout le **mouvement de charge restant** dans la direction opposée.
-- S'il n'a plus de mouvement disponible, il reste sur place En Fuite.
+- Si ce test échoue, le chargeur passe En fuite, fait demi-tour et dépense tout le **mouvement de charge restant** dans la direction opposée.
+- S'il n'a plus de mouvement disponible, il reste sur place En fuite.

@@ -32,7 +32,7 @@ function socialPolicyHtml(c){
       <img src="assets/intendance/${key}.webp" alt="">
       <h3>${esc(name)}</h3><p>${esc(copy.notes[key])}</p>
       <i class="dorm-rule"></i>
-      <label for="qm-slider">Part du salaire journalier de chacun</label>
+      <label for="qm-slider">Part du salaire quotidien de chacun</label>
       <output for="qm-slider" data-social-output="${key}">${fmt(value)} %</output>
       <div class="qm-slider">
         <button data-qm-adjust="-1" aria-label="Réduire">−</button>

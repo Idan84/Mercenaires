@@ -1,0 +1,7 @@
+{{#equipement.bilan}}<section class="eb papier" style="--n:{{sets.length}}">
+<h3>{{titres.degats}}</h3>
+{{#sets.length}}<div class="armes"><img alt="" src="{{embleme}}">{{#sets}}<div><small>{{titre}}</small><strong data-ajuste>{{arme}}</strong><b data-ajuste>{{degats}}</b><i data-ajuste>{{nature}}</i></div>{{/sets}}</div>
+{{#lignes_sets}}{{^degats}}<div class="ligne"><span data-ajuste>{{nom}}</span>{{#valeurs}}<b data-ajuste{{#survol}} class="pen" tabindex="0"{{/survol}}>{{#type}}<i class="pen-type">{{type}}</i> {{/type}}{{texte}}{{#survol}}<span class="e-autres">{{survol}}</span>{{/survol}}</b>{{/valeurs}}</div>{{/degats}}{{/lignes_sets}}{{/sets.length}}
+{{^sets.length}}<p class="sans-arme">{{t.sansArme}}</p>{{/sets.length}}
+<div class="bas">{{#colonnes}}<div><h4>{{titre}}</h4><div>{{#lignes}}<div class="detail"><span>{{nom}}</span><b>{{texte}}</b>{{#ecart}}<em class="{{#plus}}plus{{/plus}}{{#moins}}moins{{/moins}}">{{texte}}</em>{{/ecart}}</div>{{/lignes}}</div></div>{{/colonnes}}</div>
+</section>{{/equipement.bilan}}

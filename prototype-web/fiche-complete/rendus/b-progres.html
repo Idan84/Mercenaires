@@ -1,0 +1,7 @@
+<section class="pg">
+{{#enbref.periodes}}<input class="r r-{{cle}}" type="radio" name="periode" id="p-{{cle}}"{{#actif}} checked{{/actif}}>{{/enbref.periodes}}
+<div class="entete"><button type="button" class="titre" data-fiche="evolution">{{t.titre}}<img class="fl" src="assets/kit/fleches/droite.webp" alt=""></button>
+<div class="bascule">{{#enbref.periodes}}<label for="p-{{cle}}" title="{{long}}">{{court}}</label>{{/enbref.periodes}}</div></div>
+{{#enbref.periodes}}<ul class="lignes lignes--{{cle}}">{{#lignes}}<li class="ligne"><span class="nom" data-mesure>{{nom}}</span><span class="de">{{de}}</span><span class="fleche">→</span><strong>{{a}}</strong><span class="gain{{#baisse}} gain--baisse{{/baisse}}">{{delta_txt}}</span></li>{{/lignes}}
+{{#vide}}<li class="vide">{{#enbref.progres_aucun}}{{t.aucun}}{{/enbref.progres_aucun}}{{^enbref.progres_aucun}}{{t.vide}}{{/enbref.progres_aucun}}</li>{{/vide}}</ul>{{/enbref.periodes}}
+</section>

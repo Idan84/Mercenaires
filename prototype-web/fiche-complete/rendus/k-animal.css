@@ -1,0 +1,19 @@
+/* L'onglet Monture, le bandeau (Chatty, PR 978, 2026-12-22) : Compagnon animal et ses neuf familles sur le cuir de sa culture, la famille de la monture choisie mise en avant ; au survol, la compagnie. */
+:host,.carte{overflow:visible}
+:host{z-index:2}
+.ka{display:grid;grid-template-rows:repeat(3,1fr);grid-template-columns:412px repeat(3,1fr);grid-auto-flow:column;position:absolute;top:5px;bottom:5px;left:6px;right:6px;padding:13px 52px 13px 15px}
+.ka:before{content:"";position:absolute;top:-4px;bottom:-4px;left:-4px;right:-4px;background:url("assets/fiche/competences/dorure.webp") 0 0/100% 100% no-repeat;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 94%,96% 94%,96% 6%,0 6%);pointer-events:none}
+.c{position:relative;display:flex;align-items:center;justify-content:space-between;font-size:32px;font-weight:500;cursor:default;padding:0 30px 0 27px;border-left:2px solid #fccf7d73}
+.c b{font-size:39px}
+.c--tete{grid-row:span 3;flex-direction:column;justify-content:center;border:0;text-align:center;padding:0 10px 0 149px;background:url("assets/fiche/monture/cheval.webp") 10px center/145px auto no-repeat}
+.c--tete .n{color:var(--or-doux);font:700 31px/1.12 var(--police-titre)}
+.c--tete b{font-size:76px;line-height:.96}
+.c.liee,.c:hover,.c:focus-visible{background-color:#ffdc7629;color:var(--or-doux);box-shadow:inset 0 1px #eac07988,inset 0 -1px #eac07988;font-weight:700}
+.liee:before{content:"";position:absolute;left:11px;width:10px;height:10px;transform:rotate(45deg);background:var(--or-doux)}
+.autres{display:none;position:absolute;top:100%;left:0;padding:16px 27px;width:443px;font:500 32px/1.35 var(--police-texte);color:var(--ivoire);background:linear-gradient(#2c1b10ee,#1e1109fc),url("assets/fiche/competences/cuir.webp");border:3px solid #c8a05d;outline:1px solid #a17338;outline-offset:-8px;border-radius:10px;box-shadow:0 7px 17px #10090788;text-align:left;z-index:6;pointer-events:none}
+.c:nth-last-child(-n+3) .autres{left:auto;right:0}
+.autres strong{display:flex;justify-content:space-between;align-items:center;color:var(--or-doux);border-bottom:1px solid #bd955d;padding-bottom:5px;margin-bottom:5px}
+.autres b{font-size:36px;color:var(--or-doux)}
+.autres .rang{display:block;text-align:center;font-weight:700}
+.autres>b:first-of-type{float:right}
+.c:hover .autres,.c:focus .autres{display:block}

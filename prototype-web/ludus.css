@@ -1,0 +1,10 @@
+/* Le fond de la maquette descend sous la barre basse jusqu'à y=1040 sur 1080. */
+.ludus-cour{position:absolute;inset:0 0 3.703704%;overflow:hidden;z-index:-1}
+.ludus-scene{position:absolute;inset:0}
+.ludus-scene img{position:absolute;pointer-events:none;max-width:none;user-select:none}
+.ludus-blason{object-fit:contain;filter:drop-shadow(2px 3px 3px #160c08aa)}
+#building-view .ludus-scene button[data-ludus-room]{
+  all:unset;position:absolute;cursor:pointer;touch-action:manipulation;
+}
+.ludus-scene button+img{transition:filter .12s}
+.ludus-scene button:is(:hover,:focus-visible)+img{filter:brightness(1.17) drop-shadow(0 0 5px #ffdc8599)}

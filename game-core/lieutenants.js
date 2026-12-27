@@ -21,10 +21,11 @@
 (function(root,factory){
   const history=typeof module!=="undefined"&&module.exports?require("./history.js"):root.MercenairesHistory;
   const posts=typeof module!=="undefined"&&module.exports?require("./camp-posts.js"):root.MercenairesCampPosts;
-  const api=factory(history,posts);
+  const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(history,posts,words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLieutenants=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,Words){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
@@ -63,11 +64,12 @@
     }
     function isLieutenant(state,m){ return Boolean(m)&&lieutenantIds(state).includes(m.id); }
     // Les mercenaires qui comptent pour les 10 : la compagnie sans le capitaine, l'intendant, le médecin ni le directeur de
-    // l'École ou un maître (camp-posts.js).
+    // l'École ou un maître (camp-posts.js), ni les prisonniers du Cachot (Idan, 2026-12-27 : « Non. Mais quand on passe sous
+    // le seuil de mercenaires, ça ne change rien » : le lieutenant garde son grade, blocker ne fait que bloquer le suivant).
     function countedMembers(state){
       const company=state.company;
       return rosterOf(state).filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&(company.medicId==null||m.id!==company.medicId)
-        &&!Posts.postOf(state,m)).length;
+        &&!Posts.postOf(state,m)&&!m.dungeon).length;
     }
     // Postes ouverts : le plus petit des quartiers construits et des dizaines de mercenaires.
     function openPosts(state){
@@ -80,24 +82,18 @@
       if(have>=(Number(quarters(state))||0)) return {kind:"quarters",reason:"Il faut un quartier du lieutenant libre : construisez-en un au dortoir."};
       const needed=(have+1)*C.perLieutenant;
       if(countedMembers(state)<needed) return {kind:"members",needed,
-        reason:`Il faut ${needed} mercenaires dans la compagnie pour ${have?"un lieutenant de plus":"un lieutenant"} (capitaine et intendant non compris).`};
+        reason:`Il faut ${needed} mercenaires dans la compagnie pour ${have?"un lieutenant de plus":"un lieutenant"} (capitaine, postes du camp et prisonniers non compris).`};
       return null;
     }
 
     function canPromote(state,m){
       if(!m) return no("Mercenaire introuvable.");
-      if(m.id===state.company.captainId) return no("Le capitaine ne peut pas être lieutenant.");
-      // Au cachot (Idan, 2026-11-04) : pas de poste.
-      if(m.dungeon) return no("Il est au cachot.");
-      if(Number(m.contract?.joinDay)>state.day) return no("Il rejoint la compagnie demain matin.");
-      if(m.id===state.company.intendantId) return no("L’intendant ne peut pas être lieutenant.");
-      if(state.company.medicId!=null&&m.id===state.company.medicId) return no("Le médecin ne peut pas être lieutenant.");
-      const post=Posts.postOf(state,m);
-      if(post) return no(`${post.title} ne peut pas être lieutenant.`);
+      // La règle commune des postes (camp-posts.js, blocker), mission comprise (Idan, 2026-12-27 : « On peut toujours
+      // nommer. Meme en mission. »).
+      const post=Posts.blocker(state,m,{as:"être "+Posts.postName("lieutenant",m,"ligne"),except:"lieutenant"});
+      if(post) return no(post.reason);
       if(isLieutenant(state,m)) return no("Il est déjà lieutenant.");
       if(m.lieutenantRefused) return no("Il a refusé de devenir lieutenant, pour de bon.");
-      // Mission programmée (Idan, 2026-10-30) : encore au camp jusqu'au lendemain matin, on peut lui parler.
-      if((state.expeditions||[]).some(e=>e.memberIds.includes(m.id)&&e.status!=="scheduled")) return no("Il est en mission.");
       const block=blocker(state);
       return block?no(block.reason):{ok:true};
     }
@@ -170,7 +166,7 @@
 
     // ---- Demandes au lieutenant (étape 3) ----
     const geared=(m,name)=>statOf?Number(statOf(m,name))||0:stat(m,name);
-    const away=(state,m)=>(state.expeditions||[]).some(e=>e.memberIds.includes(m.id)&&e.status!=="scheduled");
+    const away=(state,m)=>(state.expeditions||[]).find(e=>e.memberIds.includes(m.id)&&e.status!=="scheduled")||null;
     // Jours avant de pouvoir refaire cette demande pour ce mercenaire (0 : tout de suite).
     function requestWait(state,target,type){
       const last=target?.lieutenantRequests?.[type];
@@ -179,14 +175,14 @@
     // Sans cible : le lieutenant peut-il recevoir une demande aujourd'hui ? Avec cible : cette demande-là.
     function canRequest(state,lieutenant,type=null,target=null){
       if(!isLieutenant(state,lieutenant)) return no("Il n’est pas lieutenant.");
-      if(away(state,lieutenant)) return no("Il est en mission.");
+      if(away(state,lieutenant)) return no(Words.missionReason(lieutenant,away(state,lieutenant)));
       if(lieutenant.lieutenantRequest) return {...no("Il s’occupe déjà de quelqu’un : réponse demain matin."),busy:true};
       if(type==null) return {ok:true};
       if(!REQUEST_TYPES.includes(type)) return no("Demande inconnue.");
       if(!target) return {ok:true};
       if(target===lieutenant) return no("Pas lui-même.");
       if(target.id===state.company.captainId) return no("Pas le capitaine.");
-      if(away(state,target)) return no("Il est en mission.");
+      if(away(state,target)) return no(Words.missionReason(target,away(state,target)));
       const wait=requestWait(state,target,type);
       if(wait>0) return {...no(`Pas avant ${wait} jour${wait>1?"s":""}.`),wait};
       return {ok:true};

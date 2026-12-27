@@ -189,7 +189,7 @@ const magicSchoolUi=(()=>{
   parcheminUi.brique("sous_titre_salle_ecole",({c,code,level})=>level?levelSubtitle(campLevelTitle(code,level),level)
     :`<div class="magic-state">${campBuildingState(c,code,level)}</div>`);
   // La carte du directeur (merc-card-ui.js) ; vacant, « Nommer un directeur » ouvre le registre.
-  parcheminUi.brique("directeur",()=>renderDirectorCard({holder:directorOfSchool(),title:postNoun("director","Directeur de l’École"),offer:'data-school="director"'}));
+  parcheminUi.brique("directeur",()=>renderDirectorCard({holder:directorOfSchool(),title:postNoun("director",directorOfSchool()),offer:'data-school="director"'}));
   // Les cartes claires des menus de parchemin (Idan, 2026-12-25 : « Cartes claires »).
   const link=(key,title,sub,icon)=>`<button type="button" class="dorm-row" data-school="${key}" aria-pressed="${selected===key}">
       <span class="dorm-row-icon"><img class="dorm-icon" alt="" src="assets/${icon}.webp"></span><span class="dorm-row-text"><b>${title}</b><small>${esc(sub)}</small></span><span class="dorm-chevron" aria-hidden="true">›</span></button>`;
@@ -204,8 +204,6 @@ const magicSchoolUi=(()=>{
     const count=manuals(c).length;
     return link("books","Bibliothèque",count?fmt(count)+(count===1?" manuel de sorts":" manuels de sorts"):"Aucun manuel","hud/pictos-bas/journal");
   });
-  // La phrase d'une salle sans école (la Salle du Bâton).
-  parcheminUi.brique("description_salle",({row})=>row.ecole?"":`<p>${esc(row.description||"")}</p>`);
   // Les raccourcis d'une salle d'école bâtie (Idan, 2026-12-26 : « On fait les raccourcis ») : « Apprendre un sort »,
   // la Bibliothèque réduite aux manuels de son école, grisé sans manuel ; « Assigner un professeur » (« Le bouton
   // apprentissage n'est pas clair ») et son parchemin à droite, grisé quand personne ne peut enseigner.
@@ -222,7 +220,7 @@ const magicSchoolUi=(()=>{
   function parchment(title,caption,content,footer="",close=""){
     return `<div class="plans-veil" data-school="${close}" aria-hidden="true"></div>
       <section class="dorm-sheet plans ledger" role="dialog" aria-modal="true" aria-labelledby="plans-title">
-        <button type="button" class="plain-close" data-school="${close}" aria-label="Fermer">×</button>
+        <button type="button" class="plain-close croix" data-school="${close}" aria-label="Fermer">×</button>
         <header><h2 id="plans-title">${esc(title)}</h2><p>${esc(caption)}</p></header>
         ${content}${footer}
       </section>`;
@@ -243,8 +241,8 @@ const magicSchoolUi=(()=>{
     const caption=item?"Par niveau décroissant en "+skill:"Par niveau décroissant dans la meilleure école de magie";
     const content=entries.map(m=>{
       if(!item){
-        const arriving=Number(m.contract?.joinDay)>c.day;
-        return dispensaryUi.registerEntry(m,"data-director-offer",arriving?"Arrivée demain":"Nommer","",directorSchoolText(m),arriving);
+        const arriving=!schoolDirectorRules().canOffer(c,m).ok;
+        return dispensaryUi.registerEntry(m,"data-director-offer",arriving?MercenairesRecruitDialogue.availableTomorrow:"Nommer","",directorSchoolText(m),arriving);
       }
       const rules=spellStudyRules(),known=(m.spells||[]).some(s=>s.code===spell?.code);
       const check=known?rules.canPerfect(c,m,item):rules.canStudy(c,m,item);
@@ -314,7 +312,8 @@ const magicSchoolUi=(()=>{
       canvas.width=w;canvas.height=h;
       canvas.className="vellum";
       canvas.setAttribute("aria-hidden","true");
-      const ctx=canvas.getContext("2d"),b=panel.classList.contains("magic-sheet")?136:160;
+      // Le bord du parchemin commun (commun.css, --parchemin-bord), deux fois plus grand sur la toile (dessinée en ×2).
+      const ctx=canvas.getContext("2d"),b=2*(parseFloat(getComputedStyle(panel).getPropertyValue("--parchemin-bord"))||80);
       if(!ctx) continue;
       const sx=[0,180,paper.width-180,paper.width],sy=[0,180,paper.height-180,paper.height];
       const dx=[0,b,w-b,w],dy=[0,b,h-b,h];
@@ -340,7 +339,7 @@ const magicSchoolUi=(()=>{
     else if(previous!=="books") shelf=previous.startsWith("magic_room_")?previous:"";
     pupil="";
     selected=key;page=0;presenceReset();renderBuildingPage();
-    const focus=labels[key]?".register-close,.plain-close":key?".magic-sheet .titre-carte":'[data-school="'+previous+'"]';
+    const focus=labels[key]?".croix":key?".magic-sheet .titre-carte":'[data-school="'+previous+'"]';
     $("building-view").querySelector(focus)?.focus({preventScroll:true});
   }
   function navigate(key){
@@ -417,7 +416,7 @@ const magicSchoolUi=(()=>{
         lesson=book.dataset.schoolBook;
         page=0;
         renderBuildingPage();
-        box.querySelector(".register-close,.plain-close")?.focus({preventScroll:true});
+        box.querySelector(".croix")?.focus({preventScroll:true});
         return;
       }
       if(hit||step) event.stopPropagation();

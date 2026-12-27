@@ -31,14 +31,14 @@
   "row_count": 2,
   "rows": [
     {
-      "nom": "Au Sol",
+      "nom": "Au sol",
       "categorie": "Combat",
       "code": "state.prone",
-      "effet_mecanique": "Lorsqu'un personnage est Au Sol, son Esquive n'est pas utilisée pour calculer la défense contre une attaque visant à le toucher.",
+      "effet_mecanique": "Lorsqu'un personnage est Au sol, son Esquive n'est pas utilisée pour calculer la défense contre une attaque visant à le toucher.",
       "utilise_l_esquive_en_defense": false
     },
     {
-      "nom": "En Fuite",
+      "nom": "En fuite",
       "categorie": "Mental",
       "code": "state.fleeing",
       "effet_mecanique": "État appliqué après un échec de Courage. À l'application, le personnage dépense immédiatement tout mouvement restant pour s'éloigner. Au début de chacun de ses tours, il tente une reprise de contrôle de plus en plus facile ; en cas d'échec, un D3 impose Course effrénée, Cachons-nous ou Feu à volonté.",

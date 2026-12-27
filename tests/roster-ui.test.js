@@ -6,6 +6,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
+// Les mots communs (« Salaire quotidien », « Disponible demain ») : recruit-dialogue.js, chargé avant dans le jeu.
+require(path.join(root, "game-core/recruit-dialogue.js"));
 const js = fs.readFileSync(path.join(root, "prototype-web/ui.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");
@@ -26,7 +28,7 @@ const captainAffinity=c=>c.affinity==null?null:{total:c.affinity};
 const affinityPresentation=score=>({filled:Math.floor((score+100)/20),phrase:"Affinité test"});
 const renderCard=new Function("game","renderAvatar","renderPicto","renderReputationStars","captainAffinity","affinityPresentation","recoveryLabel","fmt","esc",extract("function rosterMetricIcon(", "\nfunction renderAudit()")+"\nreturn characterRow;")(
   game, () => "<figure class='avatar-frame'>portrait</figure>",
-  (_,name)=>name?'<img class="picto" alt="" title="'+name+'">':"",
+  (_,name)=>name?'<img class="picto" alt="" data-bulle="'+name+'">':"",
   c=>'<span class="rep-stars">★★★</span>',
   captainAffinity,affinityPresentation,()=> "Blessé",
   String,escapeHTML
@@ -35,10 +37,10 @@ const card=renderCard(squad[0]);
 assert.match(card,/Florine Orangefeuillu/);
 assert.match(card,/class="roster-name"/);
 // Pictos peuple, culture puis ascendance, en colonne au bord droit ; « Sang de … » à côté de la culture (Idan, 2026-10-23).
-assert.match(card,/class="roster-pictos"><img class="picto" alt="" title="Humain"><img class="picto" alt="" title="Tribus de la jungle"><\/span>/);
+assert.match(card,/class="roster-pictos"><img class="picto" alt="" data-bulle="Humain"><img class="picto" alt="" data-bulle="Tribus de la jungle"><\/span>/);
 assert.match(card,/class="roster-culture">Tribus de la jungle<\/span>/,"sans ascendance : la culture seule");
 const blooded=renderCard({...squad[1],ascendance:"Sang de dragon"});
-assert.match(blooded,/title="Nain"><img class="picto" alt="" title="Montagnards"><img class="picto" alt="" title="Sang de dragon"><\/span>/);
+assert.match(blooded,/data-bulle="Nain"><img class="picto" alt="" data-bulle="Montagnards"><img class="picto" alt="" data-bulle="Sang de dragon"><\/span>/);
 assert.match(blooded,/class="roster-culture">Montagnards · Sang de dragon<\/span>/);
 assert.match(card,/class="roster-metric-icon"/);
 assert.match(card,/37 PO/);
@@ -61,10 +63,10 @@ assert.match(html,/<button id="sheet-prev" class="sheet-nav"[^>]*>‹<\/button>\
 assert.match(js,/function stepSheet\(step\)/);
 
 const elements={
-  "initial-count":{innerHTML:"",title:""},
+  "initial-count":{innerHTML:"",dataset:{}},
   "roster-sort":{value:""},
   "roster-sort-direction":{
-    textContent:"",attributes:{},
+    textContent:"",attributes:{},dataset:{},
     setAttribute(k,v){this.attributes[k]=v},
     getAttribute(k){return this.attributes[k]}
   },
@@ -99,7 +101,7 @@ roster.renderMercenaryRoster();
 assert.match(elements["initial-count"].innerHTML,/Dortoir : 4 \/ 40/,"le médecin aussi dort au dortoir (Idan, 2026-12-01)");
 game.campaign.company.medicId=null;
 game.campaign.company.intendantId=2;
-assert.match(elements["initial-count"].title,/un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi/);
+assert.match(elements["initial-count"].dataset.bulle,/un ogre en prend deux ; un halfling, un gnome ou un gobelin une demi/);
 squad[0].people="Gobelin";
 roster.renderMercenaryRoster();
 assert.match(elements["initial-count"].innerHTML,/Dortoir : 3,5 \/ 40/,"un gobelin : une demi-place");

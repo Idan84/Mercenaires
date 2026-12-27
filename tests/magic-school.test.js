@@ -136,7 +136,7 @@ const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.cam
 const company=pages;
 game.campaign.company.gold=10000;
 ui.renderCampBuildings();
-assert.match(company(),/<strong title="Grimoires[^"]*">École de magie<\/strong><span>À construire<\/span>/);
+assert.match(company(),/<strong data-bulle="Grimoires[^"]*">École de magie<\/strong><span>À construire<\/span>/);
 assert.match(company(),/data-camp-build="magic_school">Construire<\/button>\s*<span class="building-cost">1 000 PO · 320 bois · 80 pierre · 2 jours<\/span>/);
 assert.doesNotMatch(company(),/Salle du Feu/,"pas de salle avant l'École");
 assert.equal((elements["camp-buildings"].innerHTML.match(/<article class="build-card /g)||[]).length,16,"Construction, à construire (le Dortoir s'améliore sur sa page) : dispensaire, bains, École, Ludus, Académie de la survie, Cercle, Tour de guet, Labo d’alchimie, Cabane du bûcheron, Guilde des mineurs, Caverne de la terreur, Palais des plaisirs, Cachot, Grange du dresseur, la Cantine (Idan, 2026-11-26) et la Cave (2026-12-23) : les salles ne sont pas des encarts à part");
@@ -151,9 +151,10 @@ ui.chooseConstructionTab("owned");
 assert.match(elements["camp-buildings"].innerHTML,/<article class="build-card build-card--owned build-card--magic_school">[\s\S]*?<h4>École de magie <small>niveau 2<\/small><\/h4>\s*<p class="build-card-text">Niveau suivant : 2 560 PO · <span class="camp-amount is-short">680<\/span> bois · 340 pierre · 6 jours<\/p>\s*<div class="building-action"><button type="button" class="primary" data-open-building="magic_school">Y aller<\/button>/,"Mes bâtiments : son niveau suivant, et sa page");
 assert.doesNotMatch(elements["camp-buildings"].innerHTML,/data-camp-build=/,"on l'améliore sur sa page");
 ui.chooseConstructionTab("build");
+// Ses salles bâties restent sur son parchemin : un état, pas un effet du niveau (parchemin-ui.js, effectLines).
 assert.match(company(),/École de magie<\/strong><span>Niveau 2 · 2 places<\/span>/);
 assert.equal((company().match(/class="building-room /g)||[]).length,10,"les neuf salles des écoles et la Salle du Bâton");
-assert.match(company(),/<strong title="Elle monte au plus jusqu’au niveau de l’École de magie\.">Salle du Feu<\/strong><span>Niveau 2 · 2 places<\/span><\/div>\s*<div class="building-action"><button type="button" class="primary" data-camp-build="magic_room_fire" disabled>Améliorer : niveau 3<\/button>\s*<span class="building-cost">1 280 PO · 340 bois · 170 pierre · 6 jours · École de magie niveau 3 requise<\/span>/);
+assert.match(company(),/<strong data-bulle="Elle monte au plus jusqu’au niveau de l’École de magie\.">Salle du Feu<\/strong><span>Niveau 2 · 2 places<\/span><\/div>\s*<div class="building-action"><button type="button" class="primary" data-camp-build="magic_room_fire" disabled>Améliorer : niveau 3<\/button>\s*<span class="building-cost">1 280 PO · 340 bois · 170 pierre · 6 jours · École de magie niveau 3 requise<\/span>/);
 assert.match(company(),/Salle de l’Eau<\/strong><span>Niveau 1 · 1 place<\/span><\/div>\s*<span class="building-work">Chantier en cours : niveau 2, prêt dans 3 jours\.<\/span>/);
 // Une salle à la fois : la Salle de l’Eau en chantier, la Salle de la Foudre attend.
 assert.match(company(),/Salle de la Foudre<\/strong><span>À construire<\/span><\/div>\s*<div class="building-action"><button type="button" class="primary" data-camp-build="magic_room_lightning" disabled>Construire<\/button>\s*<span class="building-cost">500 PO · 160 bois · 40 pierre · 2 jours · Salle de l’Eau en chantier<\/span>/);

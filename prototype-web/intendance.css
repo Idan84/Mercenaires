@@ -1,14 +1,13 @@
 /* Intendance. Repère de jeu et parchemin du dortoir, indépendants du rang de renommée. */
-.qm-menu,.qm-box,#merchant-content,#steward-talk-dialog{--qm-title:"Cinzel",Georgia,serif;--qm-body:"EB Garamond",Georgia,serif;--qm-wine:#741f19}
+.qm-menu,.qm-box,#merchant-content,#steward-talk-dialog{--qm-title:"Cinzel",Georgia,serif;--qm-body:"EB Garamond",Georgia,serif;--qm-wine:var(--bordeaux)}
 .qm-menu{width:var(--parchemin-w);position:fixed;left:var(--parchemin-x);top:calc((var(--zone-haut) + 100 * var(--dvh) - var(--zone-bas)) / 2);transform:translateY(-50%);margin:0}
 .qm-menu .dorm-sheet{gap:12px}
 .qm-arms{position:relative}
 .qm-arms img{position:absolute;width:72px;top:0;left:1px;transform:scaleX(-1);filter:drop-shadow(1px 3px 2px #35190866)}
 .qm-arms img+img{width:47px;top:12px;left:11px;transform:none}
 .qm-comex{width:62px;height:62px;background:url("assets/creation/discussions-or.webp") center/70% no-repeat,url("assets/creation/rond-brun.webp") center/contain no-repeat}
-.qm-button,.qm-menu .talk-offer-btn[data-steward-talk]{display:grid;place-items:center;min-width:225px;height:68px;padding:0 30px;border:0;border-radius:0;background:none;border-image:url("assets/creation/bouton-brun.webp") 0 60 fill/0 16px;color:#ffdf9a;font:700 24px/1 var(--qm-body);filter:drop-shadow(0 3px 3px #340d0060);text-shadow:1px 2px 2px #170e08;cursor:pointer}
-.qm-button:hover,.qm-menu .talk-offer-btn[data-steward-talk]:hover,.qm-red{border-image-source:url("assets/creation/bouton-rouge.webp");color:white}
-.qm-button:hover{filter:brightness(1.16)}
+/* Le bouton capitaine (.cap-btn) à la taille de l'Intendance : l'image remplit la boîte de 68 px. */
+.qm-button{display:grid;place-items:center;min-width:225px;height:68px;padding-inline:30px;--cap-texte:.1em;--cap-coin:calc(68px / 4);--cap-haut:0px;--cap-bas:0px;color:var(--bouton-texte);font:700 24px/1 var(--qm-body);text-shadow:1px 2px 2px #170e08}
 .qm-menu #steward-panel{position:relative}
 .qm-menu .steward-card{display:grid;grid-template-columns:140px 1fr;gap:3px 26px;align-items:end;border:0;background:none;padding:6px 12px}
 .qm-menu .steward-face{grid-row:span 2;align-self:center;cursor:pointer}
@@ -77,7 +76,7 @@
 
 /* Registre relié, les pages et anneaux restent fixes quand on change de rubrique. */
 #qm-window[data-view="pay"] .qm-box{width:1510px;height:752px;padding:20px}
-#qm-window[data-view="pay"] #qm-title{position:absolute;left:20px;top:76px;width:555px;z-index:1;font-size:33px;line-height:1.3;color:#741f19;text-shadow:none}
+#qm-window[data-view="pay"] #qm-title{position:absolute;left:20px;top:76px;width:555px;z-index:1;font-size:33px;line-height:1.3;color:var(--qm-wine);text-shadow:none}
 #qm-window[data-view="pay"] #qm-title::before{display:none}
 #qm-window[data-view="pay"] #qm-title::after{position:absolute;top:51px;filter:brightness(.7)}
 #social-policy-panel{position:relative;display:grid;grid-template-columns:555px 1fr;height:100%;text-align:center;color:#301a10}
@@ -93,7 +92,7 @@
 .qm-index button[aria-pressed=true]{color:#fff3d4;background:#721f1b url("assets/fiche/competences/cuir.webp") center/cover;background-blend-mode:multiply;box-shadow:0 5px 8px #54221170, inset 0 0 0 3px #be8c45,inset 0 0 0 6px #401304;border:2px solid #553212;border-radius:10px}
 .qm-rate{padding:44px 68px}
 .qm-rate img{width:75px;height:75px}
-.qm-rate h3,.qm-rate output{color:#741f19;font:700 48px/1 var(--qm-body);margin:7px auto}
+.qm-rate h3,.qm-rate output{color:var(--qm-wine);font:700 48px/1 var(--qm-body);margin:7px auto}
 .qm-rate p{font:italic 500 28px/1.26 var(--qm-body);margin:10px auto}
 .qm-rate p:last-child{max-width:570px}
 .qm-rate .dorm-rule{margin:27px auto;width:64%;height:18px;background:url("assets/kit/ornements/ornement-croix.webp") center/100% 100%;filter:brightness(.64)}

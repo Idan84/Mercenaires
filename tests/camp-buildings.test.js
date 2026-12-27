@@ -67,7 +67,7 @@ assert.deepEqual(rules.nextDormitoryExpansion(state),cost(2),"le suivant coûte 
 
 // Pas assez d'or : rien ne se passe.
 state.company.gold=119;
-assert.deepEqual(rules.startDormitoryExpansion(state),{ok:false,reason:"Pas assez d’or : il faut 120 PO.",cost:cost(2)});
+assert.deepEqual(rules.startDormitoryExpansion(state),{ok:false,reason:"Pas assez d’or.",cost:cost(2)});
 assert.equal(state.company.gold,119);
 assert.equal(state.company.camp.construction,null,"pas de chantier lancé");
 // Pas assez de bois ou de pierre : rien non plus.
@@ -130,7 +130,7 @@ assert.equal(Number(q.company.roster.find(m=>m.id===captain.id).affinityAcquired
 q.expeditions=[];
 // Pas assez d'or ; puis le dernier niveau ; puis plus rien.
 q.company.gold=1999;
-assert.deepEqual(rules.startDormitoryQuality(q),{ok:false,reason:"Pas assez d’or : il faut 2000 PO.",
+assert.deepEqual(rules.startDormitoryQuality(q),{ok:false,reason:"Pas assez d’or.",
   cost:{level:2,name:"Châlits de bois",gold:2000,wood:590,stone:210,days:6,renown:50,affinity:5,fatigue:20}});
 // Bois et pierre de la qualité : équilibré, de 80 % de bois aux Paillasses à 20 % aux Quartiers de seigneur.
 assert.deepEqual([1,5,10].map(l=>{ q.company.camp.dormitoryQuality=l-1; const n=rules.nextDormitoryQuality(q); return [n.wood,n.stone]; }),
@@ -155,7 +155,7 @@ const lq=rules.createCampaign({captain,squad:[]});
 assert.equal(rules.lieutenantQuarters(lq),0,"aucun au départ");
 assert.deepEqual(rules.nextLieutenantQuarter(lq),rules.lieutenantQuarterCost(1));
 lq.company.gold=999;
-assert.deepEqual(rules.startLieutenantQuarter(lq),{ok:false,reason:"Pas assez d’or : il faut 1000 PO.",cost:rules.lieutenantQuarterCost(1)});
+assert.deepEqual(rules.startLieutenantQuarter(lq),{ok:false,reason:"Pas assez d’or.",cost:rules.lieutenantQuarterCost(1)});
 lq.company.gold=10000;
 assert.equal(rules.startLieutenantQuarter(lq).ok,true,"le premier dès le niveau 0");
 assert.equal(lq.company.gold,9000);
@@ -195,13 +195,16 @@ let saved=0,rendered=0;
 const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:(key,value)=>{ styles[key]=value; }}}};
 const game={campaign:rules.createCampaign({captain,squad:[]}),referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
+// La ligne des quartiers lit les textes des lieutenants (lieutenant-dialogue.json) et les mots communs.
+require("../game-core/recruit-dialogue.js");
+game.referenceData.lieutenantDialogue=require("../data/reference/lieutenant-dialogue.json");
 // Le template des parchemins (parchemin-ui.js) : le Dortoir et son parchemin Construction en sont des pages ; ses
 // briques à lui sont rangées par camp-buildings-ui.js (la case des esclaves vient de ce fichier).
 let uiRef=null;
 const parcheminUi=new Function("game","campaignRules","esc","fmt","slavesToggle",
   fs.readFileSync(path.join(ROOT,"prototype-web","parchemin-ui.js"),"utf8")+"\nreturn parcheminUi;")(game,()=>rules,esc,fmt,(...a)=>uiRef.slavesToggle(...a));
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document","parcheminUi",
-  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logCampWork,chooseConstructionTab,chooseBuildSlaves,slavesToggle};")(
+  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logDormitoryWork,chooseConstructionTab,chooseBuildSlaves,slavesToggle};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub,parcheminUi);
 uiRef=ui;
 // Le Dortoir et son parchemin Construction, à droite (Idan, 2026-12-26).
@@ -231,7 +234,7 @@ assert.match(js,/\?renderMercMini\(m,\{state:state\(e\)\}\)/);
   const html=card.renderMercMini({id:7,name:"Vark Sangnoir"},{state:{kind:"ready",label:"+115 XP"}});
   // Toute la fiche s'ouvre au clic vers la fiche complète (Idan, 2026-12-04 : « Au click on doit pouvoir aller sur la
   // fiche complète »).
-  assert.match(html,/<div class="merc-mini" data-merc-hover="7" data-character-id="7">\s*<span class="merc-mini-portrait"><avatar 7><\/span>\s*<button type="button" class="merc-mini-name" data-character-id="7" title="Voir la fiche complète">Vark Sangnoir<\/button>\s*<stars><span class="merc-mini-state merc-mini-state--ready">\+115 XP<\/span>/);
+  assert.match(html,/<div class="merc-mini" data-merc-hover="7" data-character-id="7">\s*<span class="merc-mini-portrait"><avatar 7><\/span>\s*<button type="button" class="merc-mini-name" data-character-id="7" data-bulle="Voir la fiche complète">Vark Sangnoir<\/button>\s*<stars><span class="merc-mini-state merc-mini-state--ready">\+115 XP<\/span>/);
   assert.equal(card.renderMercMinis([]),"");
   assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8"),/<script src="full-sheet-ui\.js"><\/script>\s*<script src="merc-card-ui\.js"><\/script>/);
 }
@@ -281,15 +284,17 @@ assert.equal($("dormitory-build").hidden,false);
   for(const f of ["intendance.css","merchant-home.css","dispensary.css","baths.css","magic-school.css"])
     assert.doesNotMatch(web(f),/padding:40px 40px \d+px/,f+" : pas de marge intérieure locale");
 }
-assert.match(build(),/^<div class="dorm-sheet parchemin dorm-build-sheet">\s*<p class="titre-carte" tabindex="-1">Construction<\/p>\s*<button type="button" class="sheet-close" data-dorm-build-close/);
+assert.match(build(),/^<div class="dorm-sheet parchemin dorm-build-sheet">\s*<p class="titre-carte" tabindex="-1">Construction<\/p>\s*<button type="button" class="sheet-close croix" data-dorm-build-close/);
 assert.match(build(),/data-dorm-vip disabled>[\s\S]*?<b>Construire une chambre VIP<\/b><small>À venir<\/small>/);
 assert.match(sheet(),/data-dorm-build aria-pressed="true"/);
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");
-// Sous le titre, plus de fatigue : la place de la ligne reste (Idan, 2026-12-26).
-assert.match(dormitory(),/<p class="titre-carte" tabindex="-1">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><span class="stn-detail">\u00a0<\/span><\/div>/);
+// Rien sous le nom, comme sur tous les parchemins (Idan, 2026-12-27 : « Vire la ligne sous le nom. Elle ne doit jamais
+// etre là »).
+assert.match(dormitory(),/<p class="titre-carte" tabindex="-1">Dortoir<\/p>\s*<div class="sous-titre-niveau"><span class="stn-nom">Paille humide<\/span><span class="stn-niveau">Niveau 0<\/span><\/div>/);
+assert.doesNotMatch(dormitory(),/stn-detail/);
 assert.match(dormitory(),/<strong>0 \/ 25 places<\/strong><span>25 places libres<\/span>/);
 assert.match(dormitory(),/<div class="dorm-bar" role="meter"[^>]*aria-valuemax="25" aria-valuenow="0"><i style="width:0%"><\/i><\/div>/);
-assert.match(dormitory(),/Quartiers du lieutenant : 0<\/p>/,"pas de quartier : pas de lien vers les lieutenants");
+assert.match(dormitory(),/Quartiers du lieutenant : aucun<\/p>/,"pas de quartier : « aucun » (Idan, 2026-12-27), pas de lien");
 const row=(attr,body)=>new RegExp('<button type="button" class="dorm-row(?: dorm-row--action)?" '+attr+'>[\\s\\S]*?'+body);
 // L'or, puis le bois et la pierre (Idan, 2026-12-24), puis les jours.
 const chip=(kind,picto,n,label)=>`<span class="dorm-cost dorm-cost--${kind}"><img src="assets/hud/${picto}.webp" alt="">${n}<span class="sr-only"> ${label}</span></span>`;
@@ -344,11 +349,11 @@ ui.improveDormitory();
 assert.deepEqual(log.at(-1),{message:"Amélioration du dortoir lancée : Paillasses (niveau 1), 500 PO, 160 bois, 40 pierre, prêt dans 3 jours.",kind:"gear"});
 ui.renderCampBuildings();
 assert.match(dormitory(),/Chantier en cours : Paillasses \(niveau 1\), prêt dans 3 jours\./);
-ui.logCampWork({kind:"dormitory_quality",level:1,name:"Paillasses",renown:50,affinity:5,members:12});
+ui.logDormitoryWork({kind:"dormitory_quality",level:1,name:"Paillasses",renown:50,affinity:5,members:12});
 assert.deepEqual(log.at(-1),{message:"Le dortoir passe au niveau 1 : Paillasses. Renommée +50 ; affinité +5 pour 12 mercenaires.",kind:"turn"});
-ui.logCampWork({kind:"lieutenant_quarter",number:1});
+ui.logDormitoryWork({kind:"lieutenant_quarter",number:1});
 assert.deepEqual(log.at(-1),{message:"Le quartier du lieutenant n° 1 est prêt au dortoir.",kind:"turn"});
-ui.logCampWork({kind:"dormitory",places:5,capacity:45});
+ui.logDormitoryWork({kind:"dormitory",places:5,capacity:45});
 assert.deepEqual(log.at(-1),{message:"Le dortoir est agrandi : +5 places, 45 en tout.",kind:"turn"});
 // Quartier du lieutenant : bloqué tant que le dortoir n'a pas le niveau demandé, puis un chantier comme les autres.
 Object.assign(game.campaign.company.camp,{construction:null,dormitoryQuality:1,lieutenantQuarters:1});
@@ -396,7 +401,17 @@ assert.match(index,/<script src="camp-buildings-ui.js"><\/script>/);
 assert.match(index,/<section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">[\s\S]*?<section id="dormitory-view" class="dormitory-panel"><\/section>/);
 // Le parchemin d'Idan, à gauche ; pas de « Retour au camp » au dortoir.
 const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
-assert.match(css,/\.dorm-sheet::before\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ 80px stretch/);
+// Une seule règle pour tous les parchemins, bord et ombre en jetons (audit, étape 3 ; Idan, 2026-12-27 : « On change un
+// truc, ça doit changer partout ») : dans commun.css, pour le camp, la création et les discussions ; l'École, les
+// recrues, la bande de l'École et la bulle des tags lisent le jeton du bord ; plus aucune épaisseur écrite en dur.
+const commun=fs.readFileSync(path.join(ROOT,"prototype-web","commun.css"),"utf8");
+assert.match(commun,/:root\{--parchemin-bord:80px;--parchemin-ombre:drop-shadow\(0 20px 28px rgba\(0,0,0,\.65\)\)\}/);
+assert.match(commun,/:is\(\.dorm-sheet,\.mission-recruits,\.canteen-menu,\.parch,\.conv-page\)::before\{[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ var\(--parchemin-bord\) stretch;[^}]*filter:var\(--parchemin-ombre\)\}/);
+for(const f of ["styles.css","creation-capitaine.css","magic-school.css"]){
+  const t=fs.readFileSync(path.join(ROOT,"prototype-web",f),"utf8");
+  assert.doesNotMatch(t,/parchemin\.webp"\) 1[78]0 fill \/ \d+px/,f+" : pas d'épaisseur de parchemin en dur");
+}
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","magic-school-ui.js"),"utf8"),/getPropertyValue\("--parchemin-bord"\)/,"l'École (canvas) lit le jeton");
 assert.match(css,/\.dormitory-scene \.camp-scene-nav\{display:none\}/);
 const screen=fs.readFileSync(path.join(ROOT,"prototype-web","screen-ui.js"),"utf8");
 assert.match(screen,/const CAMP_SCENES=\["company","dormitory",/);
@@ -406,7 +421,7 @@ const main=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
 assert.match(main,/renderCampBuildings\(\);/);
 assert.match(main,/initializeCampBuildingsUi\(\);/);
 assert.match(main,/" \+ dortoir " \+ fmt\(renown\.parts\.camp\)/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logCampWork\(report\.built\)/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logDormitoryWork\(report\.built\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8"),/dormitoryQuality: "dormitory-quality\.json"/);
 
 // Les lieutenants au Dortoir (Idan, 2026-12-26) : six cases sous les quartiers ; un lieutenant (sa fiche au clic), un
@@ -444,6 +459,22 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   assert.match(card.renderDirectorCard({holder:present,title:"Médecin"}),/<button type="button" class="cd-parler" data-character-talk="5" aria-label="Discuter avec Goruk">/);
   assert.doesNotMatch(main,/talkBlockedReason/,"pas de deuxième règle");
   assert.match(main,/if \(!c \|\| \(typeof ficheParlable === "function" && !ficheParlable\(c\)\.ok\)\) return;/,"le clic non plus");
+}
+
+// La discussion propre à un poste (talk, l'intendant) suit aussi la règle (Idan, 2026-12-27) ; un marchand (talk
+// "disabled") garde son bouton natif.
+{
+  const loin={id:4,name:"Thurka Sangnoir"};
+  const card=new Function("game","fmt","esc","campaignRules","renderAvatar","ficheParlable",js+"\nreturn {renderDirectorCard};")(
+    {referenceData:{}},fmt,esc,()=>({}),m=>`<avatar ${m.id}>`,c=>c===loin?{ok:false,raison:"Thurka n'est pas au camp."}:{ok:true,raison:""});
+  const steward=card.renderDirectorCard({holder:loin,title:"Intendant",talk:"data-steward-talk"});
+  assert.match(steward,/class="cd-parler" aria-disabled="true" data-bulle="Thurka n'est pas au camp\."/);
+  assert.doesNotMatch(steward,/data-steward-talk/,"l'intendant absent : rien à ouvrir");
+  assert.match(card.renderDirectorCard({holder:{id:5,name:"Goruk"},title:"Intendant",talk:"data-steward-talk"}),/class="cd-parler" data-steward-talk/);
+  assert.match(card.renderDirectorCard({holder:{id:9,name:"Serge"},title:"Marchand",talk:"disabled",open:""}),/class="cd-parler" disabled/);
+  const stewardUi=fs.readFileSync(path.join(ROOT,"prototype-web","steward-ui.js"),"utf8");
+  assert.match(stewardUi,/if\(!steward\|\|\(typeof ficheParlable==="function"&&!ficheParlable\(steward\)\.ok\)\) return false;/,"sa discussion non plus");
+  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","journal-ui.js"),"utf8"),/if\(currentSteward\(\)&&openStewardTalk\(\)\) stewardTalk\("debts"\);/);
 }
 
 console.log("Dortoir : agrandir, qualité (Renommée, affinité), un chantier à la fois, sauvegarde, Ma Compagnie, écran Dortoir et ses fonds, lieutenants — OK");

@@ -55,7 +55,9 @@ assert.equal(Math.round(desertion.spotChance(state,a)),21);
 assert.deepEqual([0,1,3,5,10].map(l=>Math.round(desertion.towerChance(l))),[0,5,16,42,95]);
 assert.equal(desertion.towerChance(5,45),desertion.spotChance(state,a));
 const buildingsUi=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
-assert.match(buildingsUi,/if\(code==="watchtower"&&effects\.watchtowerSpot\) return `repère \$\{fmt\(Math\.round\(effects\.watchtowerSpot\)\)\} % des déserteurs \(Discrétion moyenne\)`;/);
+// Sa ligne vient des données, la même que sur son parchemin (camp-buildings.json, effets_niveau ; audit, Idan, 2026-12-27).
+assert.ok(reference.campBuildings.rows.find(r=>r.code==="watchtower").effets_niveau.includes("Repère {deserteurs} % des déserteurs (Discrétion moyenne)"));
+assert.match(buildingsUi,/const lines=typeof parcheminUi!=="undefined"&&c\?parcheminUi\.effectLines\(c,code\):\[\];/);
 company.camp.buildings={};
 
 // Le premier matin note l'affinité de chacun, sans test ; ensuite, seulement ceux dont l'affinité a baissé.
@@ -217,7 +219,7 @@ assert.deepEqual(labels(ui.desertionChoicesHtml(runaway,null)),[["continue","Con
   const b=ui3.desertionBubble();
   assert.deepEqual(b.lignes,[{who:"note",text:"La Vigie l'a repérée."}]);
   assert.deepEqual(b.choix.map(q=>q.cle),["intimidate","convince","let_go"],"le défi impossible disparaît de la bulle");
-  assert.match(ui3.desertionChoicesHtml(zia,{attempted:null}),/data-desertion="duel"[^>]* disabled title="Blessée\."/,"sa fenêtre le grise toujours");
+  assert.match(ui3.desertionChoicesHtml(zia,{attempted:null}),/data-desertion="duel"[^>]* disabled data-bulle="Blessée\."/,"sa fenêtre le grise toujours");
 }
 const desertionUi=fs.readFileSync(path.join(ROOT,"prototype-web","desertion-ui.js"),"utf8");
 assert.match(desertionUi,/if\(typeof ficheScene==="function"&&ficheScene\(m,"desertion"\)\) return;/,"sur sa fiche, sinon sa fenêtre");

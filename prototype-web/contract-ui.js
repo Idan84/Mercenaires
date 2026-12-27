@@ -21,7 +21,7 @@ function boardOffer(id){ return game.campaign?campaignRules().boardOffer(game.ca
 function contractDate(day){
   try{
     const d=campaignCalendarDate(day,game.referenceData);
-    return {label:d.dayOfMonth+" "+d.month,year:d.year};
+    return {label:d.short,year:d.year};
   }catch(error){
     return {label:"jour "+day,year:""};
   }
@@ -88,7 +88,7 @@ function contractCard(offer){
   const order=contractOrder(offer);
   // Une chasse (Idan, 2026-11-07) : la récompense seule, ni coffre ni butin.
   const loot=def.bete?"":" + butin";
-  return {id:"contract:"+offer.id,kind:"contract",type:offer.name,missionType:def.type||"",title:offer.campName+" de "+offer.fields.lieu,name:offer.campName,place:offer.fields.lieu,
+  return {id:"contract:"+offer.id,kind:"contract",type:offer.name,missionType:def.type||"",title:offer.place.nom,name:offer.campName,place:offer.fields.lieu,
     illustration:missionIllustration(def,offer),description:def.description||"",
     difficulty:{level:offer.difficulty||1,label:"Difficulté"},
     reward:fmt(offer.reward)+" PO",gold:offer.reward,rewardNote:loot.trim(),duration:missionDays(offer.distance)+" de marche",
@@ -137,7 +137,7 @@ function boardNotices(){
 // Selon la charte de la création du capitaine (Idan, 2026-11-14 : « Ça manque de détails de matière, de mise en page. Peut-être
 // un choix de police pour le titre ») : le lieu en Cinzel, « de … » en Garamond italique, un filet à la fleur de lys,
 // l'illustration dans un double filet d'or. Une mission qui part demain porte le tampon « Départ demain ».
-const goldAmount=n=>Math.round(Number(n)||0).toLocaleString("fr-FR");
+const goldAmount=n=>fmt(Number(n)||0);
 // Chaque annonce a son allure, toujours la même pour la même offre (tirée de son identifiant, pas du hasard du jeu) :
 // un peu de travers, son papier, une auréole de chope ou non (dans un coin du bas, loin du texte), et ce qui la tient au
 // bois (un clou, deux punaises, de la cire).
@@ -226,13 +226,13 @@ function renderBoardNotice(card,detail=null){
     ${card.missionType?`<p class="board-notice-type">${esc(card.missionType)}</p>`:""}
     <${title} class="board-notice-title"><span class="board-notice-name${nameSize(card.name||card.title)}">${esc(card.name||card.title)}</span>${card.place?`<span class="board-notice-place">de ${esc(card.place)}</span>`:""}</${title.split(" ")[0]}>
     <span class="board-notice-rule" aria-hidden="true"><i></i></span>
-    <span class="board-notice-level" title="${esc(card.difficulty.label)}">${levelStars(card.difficulty.level,card.difficulty.label)}</span>
+    <span class="board-notice-level" data-bulle="${esc(card.difficulty.label)}">${levelStars(card.difficulty.level,card.difficulty.label)}</span>
     ${detail||`<div class="board-notice-stats">
-      <span title="Récompense"><img class="board-notice-gold" src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(card.gold))}</b></span>
-      <span title="Durée">${missionIcon("hourglass")}${esc(card.duration)}</span>
+      <span data-bulle="Récompense"><img class="board-notice-gold" src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(card.gold))}</b></span>
+      <span data-bulle="Durée">${missionIcon("hourglass")}${esc(card.duration)}</span>
     </div>`}
     ${card.scheduled?`<p class="board-notice-stamp">Départ demain</p>
-    <p class="board-notice-departure"><button type="button" data-expedition-cancel="${esc(card.scheduled)}" title="Au jour J, on organise J+1 : on peut encore changer d’avis avant le départ.">Annuler le départ</button></p>`:""}
+    <p class="board-notice-departure"><button type="button" data-expedition-cancel="${esc(card.scheduled)}" data-bulle="Au jour J, on organise J+1 : on peut encore changer d’avis avant le départ.">Annuler le départ</button></p>`:""}
   </article>`;
 }
 function boardPageHtml(notices,page){
@@ -325,7 +325,7 @@ function cancelScheduledExpedition(id){
 
 // Le lieu d'une offre avec son article (game-core, missions.js : placePhrases) ; une offre sans : l'ancienne formule.
 function offerPlace(offer,form){
-  return offer.place?.[form]||{le:"le ",au:"au ",du:"du "}[form]+offer.campName.toLocaleLowerCase("fr")+" de "+offer.fields.lieu;
+  return offer.place[form];
 }
 
 // Journal du jour et, si une escouade arrive, la fenêtre « Commencer le combat ». « Plus tard » laisse finir la journée
@@ -415,14 +415,14 @@ function openExpeditionDialog(id,pick=false){
   if(pick) members.sort((a,b)=>b.skill-a.skill);
   const cols=n<=3?n:n===4?2:n<=6||n===9?3:4,lines=Math.ceil(n/cols);
   const offer=e.offer,days=offer.distance,lieu=offer.fields?.lieu||"";
-  const where=lieu?(/^[aeiouyàâäéèêëîïôöùûü]/i.test(lieu)?"d’":"de ")+lieu:"";
+  const where=lieu?MercenairesRecruitDialogue.de(lieu):"";
   const tag=pick?"button":"div";
   const cards=members.map(({m,skill},i)=>{
     const pet=typeof missionMountOf==="function"?missionMountOf(m)?.item?.petName:"";
     const role=characterTitle(m)?.name||"";
     const src=mercenaryAvatarUrl(m);
     return `<${tag} class="person ${i%cols===0?"first":""} ${i>=(lines-1)*cols?"end":""}"
-        title="${esc([m.name,role,pet&&"avec "+pet].filter(Boolean).join(" · "))}"
+        data-bulle="${esc([m.name,role,pet&&"avec "+pet].filter(Boolean).join(" · "))}"
         ${pick?'type="button" aria-pressed="false"':""}>
       <span class="face"><span>${esc(avatarInitials(m))}</span>${src?`<img alt="" src="${esc(src)}" onerror="this.hidden=true">`:""}</span>
       <span class="copy"><span class="name">${esc(m.name)}</span><span class="role">${esc(role)}</span>
@@ -441,10 +441,10 @@ function openExpeditionDialog(id,pick=false){
         "L’éclaireur repère le terrain et les ennemis en vue. Son animal le suit. <strong>S’il est capturé, seule une victoire le libérera.</strong>":
         "Vous pouvez rentrer au camp. <strong>Donnez vos ordres avant de passer au jour suivant.</strong>"}</div></div>
     </section>
-    <footer>${pick?`<button class="back">Retour</button><button class="btn primary" data-expedition-scout-go="${esc(id)}"><em></em><span></span></button>`:
+    <footer>${pick?`<button class="back">Retour</button><button class="btn primary cap-btn" data-expedition-scout-go="${esc(id)}"><em></em><span></span></button>`:
       `<button class="back" data-expedition-later>Plus tard</button><div class="actions">
-        <button id="expedition-dialog-scout" class="btn" data-expedition-scout="${esc(id)}"><em></em>Envoyer un éclaireur</button>
-        <button id="expedition-dialog-fight" class="btn primary" data-expedition-fight="${esc(id)}"><em></em>Commencer le combat</button></div>`}
+        <button id="expedition-dialog-scout" class="btn cap-btn" data-expedition-scout="${esc(id)}"><em></em>Envoyer un éclaireur</button>
+        <button id="expedition-dialog-fight" class="btn primary cap-btn" data-expedition-fight="${esc(id)}"><em></em>Commencer le combat</button></div>`}
     </footer></article>`;
   const header=dialog.querySelector("header"),banner=arrivalBanner(offer);
   header.style.setProperty("--view",`url("${banner}")`);

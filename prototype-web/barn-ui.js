@@ -54,7 +54,7 @@ const barnUi=(()=>{
     }).join("");
     return `<div class="plans-veil" data-barn-close aria-hidden="true"></div>
       <section class="dorm-sheet plans ledger" role="dialog" aria-modal="true" aria-labelledby="plans-title">
-        <button type="button" class="plain-close" data-barn-close aria-label="Fermer">×</button>
+        <button type="button" class="plain-close croix" data-barn-close aria-label="Fermer">×</button>
         <header><h2 id="plans-title">${TITRE}</h2>${family?`<p>${esc(family)}</p>`:""}</header>
         ${rows||"<p>Aucun compagnon animal à l’Intendance.</p>"}${nav}
       </section>`;

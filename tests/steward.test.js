@@ -79,9 +79,10 @@ assert.deepEqual([helped.steward, helped.stewardBonus, Math.round(helped.chance)
 clever.equipment = {slots:{}};
 clever.items = [];
 assert.equal(deals.evaluate(shop, {mercenaryId:2, slot:"weapon_set_1_main", stockItemId:"s"}).stewardBonus, 0, "pas d'appui pour lui-même");
-// Expédition (doc 17) : un mercenaire parti en mission n'est ni nommé intendant ni sollicité pour un échange.
+// Expédition (doc 17) : un mercenaire parti en mission n'est pas sollicité pour un échange ; on peut le nommer intendant
+// (Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. »).
 const traveler = merc(7, 50, 50);
 const away = {...company(traveler), expeditions:[{memberIds:[7]}]};
-assert.deepEqual(rules.offer(away, 7), {ok:false, reason:"Il est en mission."});
+assert.equal(rules.canOffer(away, traveler).ok, true);
 assert.deepEqual(deals.canDeal(away, traveler), {ok:false, reason:"Il est en mission."});
 console.log("Intendant : nommé (+10), poste retiré (−10), un seul, évaluer, appuyer les échanges — OK");

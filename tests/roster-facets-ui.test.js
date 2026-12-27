@@ -8,6 +8,8 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 global.esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 global.fmt = n => String(n);
+// Les mots communs (« Sans arme ») : recruit-dialogue.js, chargé avant dans le jeu.
+require(path.join(root, "game-core/recruit-dialogue.js"));
 const UI = require(path.join(root, "prototype-web/roster-facets-ui.js"));
 
 // 1. Les filtres ne gardent que des faits, oui ou non (Idan, 2026-12-23 : « les filtres sont pas clairs ») ; le classement
@@ -23,7 +25,7 @@ const info = {ordres: {reputation: new Map([["1 étoile de bronze", 1], ["3 éto
   schools: ["Eau", "Feu"], trades: ["Intendance", "Forge"]};
 const values = (cle, list) => UI.rosterFacetValues({cle}, new Map(list.map(v => [v, 1])), info);
 assert.deepEqual(values("etat", ["Blessé", "Disponible", "En mission"]), ["Disponible", "En mission", "Blessé"]);
-assert.deepEqual(values("en_main", ["Mains nues", "Arc", "Fronde"]), ["Fronde", "Arc", "Mains nues"]);
+assert.deepEqual(values("en_main", ["Sans arme", "Arc", "Fronde"]), ["Fronde", "Arc", "Sans arme"]);
 assert.deepEqual(values("predilection", ["Arc", "Fronde"]), ["Fronde", "Arc"]);
 assert.deepEqual(values("armure_portee", ["Sans armure", "Lourde", "Vêtement"]), ["Vêtement", "Lourde", "Sans armure"]);
 assert.deepEqual(values("sait_porter", ["Lourde", "Légère"]), ["Légère", "Lourde"]);
@@ -52,7 +54,7 @@ const debut = html.indexOf('data-camp-scene-panel="dormitory"');
 const dortoir = html.slice(debut, html.indexOf("<!-- La Taverne", debut));
 assert.match(dortoir, /<section id="dormitory-view" class="dormitory-panel"><\/section>[\s\S]*<section id="roster-panel" class="panel roster-panel"/);
 assert.doesNotMatch(html, /data-camp-scene-panel="mercenaries"/);
-assert.match(dortoir, /class="back" data-open-camp-scene="dormitory"/);
+assert.match(dortoir, /class="back cap-btn" data-open-camp-scene="dormitory"/);
 assert.match(dortoir, /id="roster-company-link" data-open-camp-scene="company"/);
 for(const id of ["roster-pages","roster-facets","initial-squad","roster-search","roster-order","roster-menu"])
   assert.ok(dortoir.includes(`id="${id}"`), id);
@@ -93,7 +95,8 @@ const context = vm.createContext({
   esc:global.esc, fmt:global.fmt, pictoSlug:s=>s, rosterStatus:()=>({label:"Disponible"}),
   companyTagContext:()=>({rules}),companyTagRules:()=>rules,skillChildren:()=>[],starRules:()=>({personal:()=>null}),
   mercenaryTagLists:list=>new Map(list.map(m=>[m,m.tags])),mercenaryTagList:c=>c.tags,
-  itemPublicName:i=>i.name,character,renderReputationStars:()=>"",renderAvatar:()=>"",isCompanyLieutenant:()=>false
+  itemPublicName:i=>i.name,character,renderReputationStars:()=>"",renderAvatar:()=>"",isCompanyLieutenant:()=>false,
+  MercenairesRecruitDialogue:globalThis.MercenairesRecruitDialogue
 });
 const evaluate = code => vm.runInContext(code,context);
 evaluate(ui.slice(ui.indexOf("function characterTitle("),ui.indexOf("function renderEvaluation(")));

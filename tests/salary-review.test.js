@@ -219,7 +219,7 @@ assert.match(ui.salaryChoicesHtml(zia,open,"negotiate"),/<form id="salary-offer"
 }
 const salaryUi=fs.readFileSync(path.join(ROOT,"prototype-web","salary-review-ui.js"),"utf8");
 assert.match(salaryUi,/if\(typeof ficheScene==="function"&&ficheScene\(m,"salary"\)\) return;\n  renderSalaryTalk\(\);\n  \$\("salary-dialog"\)\.showModal\(\);/,"sur sa fiche, sinon sa fenêtre");
-assert.match(salaryUi,/offre=t\.mode==="negotiate"&&entry\?\{libelle:scene\.salary_label,valeur:entry\.salary,plancher:entry\.current/);
+assert.match(salaryUi,/offre=t\.mode==="negotiate"&&entry\?\{libelle:MercenairesRecruitDialogue\.dailySalary,valeur:entry\.salary,plancher:entry\.current/);
 assert.match(salaryUi,/ficheSceneFin\("salary",salaryTalkMember\(\)\|\|t\.mercenary,t\.lines,t\.mode==="ended"\)/,"réglée, elle rejoint l'historique");
 assert.match(salaryUi,/salaryTalkShown\(\)\|\|anyTalkScene\(\)/,"pas deux scènes à la fois");
 // Depuis le 14 novembre (Idan) : on peut la remettre à plus tard (discussions-ui.js) ; le jour suivant attend toujours.

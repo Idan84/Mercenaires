@@ -5,6 +5,8 @@
 // le cavalier plus haut au corps à corps, la charge avec la Force du cheval, le jet du tir (cheval ou cavalier), la zone qui
 // touche les deux, le cheval tombé (le cavalier au sol), le cavalier tombé (le cheval seul se bat), « Viser le cheval ».
 const assert = require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");
@@ -130,7 +132,7 @@ const courage = engine.resolveCourage(foot, rider.mount, {ok: true, mode: "melee
 assert.equal(courage.subject, rider);
 
 // 3. L'écran de combat (mission.js, comme les autres tests).
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

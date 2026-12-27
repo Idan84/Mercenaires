@@ -57,5 +57,10 @@ Avant toute modification de logique métier :
   (`charte/assets.json`). Ce qui manque se propose à Idan (après la recherche dans les bibliothèques libres) avant d'être
   inventé. La page Design System d'Idan (adresse dans `charte/publication.json`) montre la même charte. Après un
   changement d'une valeur que la charte recopie : `node scripts/build-charte.js`, puis republier la page.
+- Pas de doublon (Idan, 2026-12-27 : « quand tu codes un bout de truc, on vérifie si ça existe deja ? que ce soit en
+  CSS ou en fonction ? ») : avant d'écrire une fonction, une règle CSS ou un texte, chercher ce qui existe et le
+  réutiliser (`node scripts/doublons.js --fichier <fichier touché>`). La CI refuse un nouveau doublon
+  (`tests/doublons.test.js` : fonction globale déclarée deux fois, code ou règle CSS recopiés, texte en dur recopié ou
+  déjà dans `data/reference/`). Un doublon voulu s'accepte avec `node scripts/doublons.js --maj`, en le disant à Idan.
 - Éviter les dépendances externes inutiles.
 - Ne jamais réimporter automatiquement Notion par-dessus Git.

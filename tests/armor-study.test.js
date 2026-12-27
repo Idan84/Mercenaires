@@ -174,7 +174,7 @@ const card=new Function("game","campaignRules","renderAvatar","fmt","esc","rende
   {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,()=>"");
 state.day+=1;
 let shown=card.armorStudyHtml(state);
-assert.match(shown,/<summary class="talk-offer-btn" title="[^"]+">Apprendre une armure<\/summary>/);
+assert.match(shown,/<summary class="talk-offer-btn" data-bulle="[^"]+">Apprendre une armure<\/summary>/);
 assert.match(shown,new RegExp(`data-armor-offer="${novice.id}" data-merc-hover="${novice.id}">[\\s\\S]*?<small>Intermédiaire</small>`),"sa fiche au survol");
 assert.doesNotMatch(shown,new RegExp(`data-armor-offer="${second.id}"`),"il les a toutes");
 dice=[0];

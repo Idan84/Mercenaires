@@ -1,0 +1,21 @@
+/* Le journal complet dans le volet (Chatty, PR 971, 2026-12-22) : dix entrées par page, flèches et molette. */
+.carte{background:url("assets/fiche/magie/folio.webp") center/100% 100% no-repeat;box-shadow:inset 18px 0 22px -12px #3a170a66}
+.page{position:absolute;top:48px;right:67px;bottom:44px;left:77px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.page>*{flex:none}
+h3,p,ol{margin:0;padding:0;list-style:none}
+.fermer{position:absolute;top:0;right:-14px;width:59px;height:59px;color:#ffe8b6;font-size:29px;background:url("assets/creation/bouton-brun.webp") center/100% 100% no-repeat}
+.entete{margin:7px 45px 0 14px;text-align:center;white-space:nowrap;font:700 39px/1.2 var(--police-titre);color:var(--bordeaux)}
+.compte,.vide{text-align:center;margin:6px 0 23px;font:italic 500 29px/1.14 var(--police-texte);color:#654123}
+.vide{margin:auto;font-size:35px}
+.entrees{font:500 32px/1.04 var(--police-texte);display:flex;flex-direction:column}
+.entree+.entree{margin-top:10px}
+.quand{display:flex;align-items:center;margin:4px 0 3px;color:#762419;white-space:nowrap}
+.quand b:empty{display:none}
+.quand::before{content:"";height:1.5px;background:#93663188;flex:1;order:1;margin:0 16px}
+.quand i{order:2;color:#674326;font-size:30px}
+.sans-date{display:none}
+.quoi{display:block;position:relative;padding-left:22px}
+.quoi::before{content:"";width:8px;height:8px;position:absolute;left:0;top:.44em;background:#89491f;transform:rotate(45deg)}
+.pied{display:flex;margin-top:auto;padding:17px 0 0 120px;align-items:center;justify-content:center}
+.pied::before,.pied::after{content:"";width:104px;height:25px;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat;margin:0 14px}
+.serre .entrees{font-size:30px}.serre .entree+.entree{margin-top:6px}

@@ -1,7 +1,7 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
 const read=file=>fs.readFileSync(path.join(__dirname,"../prototype-web",file),"utf8");
-const ctx=vm.createContext({Event,esc:String,fmt:String,game:{campaign:{day:3,company:{gold:50000}},referenceData:{}}});
+const ctx=vm.createContext({Event,MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),esc:String,fmt:String,game:{campaign:{day:3,company:{gold:50000}},referenceData:{}}});
 for(const file of ["quantity-ui","merchant-ui","usurer-ui","salary-review-ui","full-sheet-ui"]){
   if(file==="full-sheet-ui")ctx.document={addEventListener(){},getElementById(){return null;}};
   vm.runInContext(read(file+".js"),ctx,{filename:file+".js"});

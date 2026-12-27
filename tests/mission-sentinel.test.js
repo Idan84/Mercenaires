@@ -34,7 +34,7 @@ Math.random=()=>((seed=(seed*16807)%2147483647)/2147483647);
 const generator=createGenerator(reference,{random:Math.random,nameGenerator:(people,id)=>people+" "+id});
 const captain=generator.createCaptain({id:1});
 
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());
@@ -190,6 +190,6 @@ assert.equal(watcher.sentinel,null);
 
 // 7. Le bouton de la page.
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(html,/<button id="mission-sentinel-btn" class="secondary" title="[^"]+">Sentinelle<\/button>/);
+assert.match(html,/<button id="mission-sentinel-btn" class="secondary" data-bulle="[^"]+">Sentinelle<\/button>/);
 assert.match(source,/\["mission-sentinel-btn","sentinel"\]/);
 console.log("Mode sentinelle : qui peut guetter, tir pendant le tour adverse (+20, enchaînement comme au contact), fin, ennemis aussi — OK");

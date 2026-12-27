@@ -30,10 +30,10 @@ function aptitudeStudyHtml(c,course="armor"){
     const check=rules.canStudy(c,m),asked=check.reason==="Vous lui en avez déjà parlé aujourd’hui.";
     if(!check.ok&&!asked) return "";
     const type=rules.nextClass(m);
-    return `<button type="button" class="steward-pick"${attr} data-armor-offer="${esc(m.id)}" data-merc-hover="${esc(m.id)}"${asked?` disabled title="déjà sollicité aujourd’hui"`:""}>
+    return `<button type="button" class="steward-pick"${attr} data-armor-offer="${esc(m.id)}" data-merc-hover="${esc(m.id)}"${asked?` disabled data-bulle="déjà sollicité aujourd’hui"`:""}>
       ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>${esc(ui.pick(type))}</small></button>`;
   }).join("");
-  const offer=picks?`<details class="steward-offer armor-study-offer"><summary class="talk-offer-btn" title="${esc(copy.learn_tip||"")}">${esc(copy.learn||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
+  const offer=picks?`<details class="steward-offer armor-study-offer"><summary class="talk-offer-btn" data-bulle="${esc(copy.learn_tip||"")}">${esc(copy.learn||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
   const rows=rules.studiesOf(c).map(study=>{
     const m=company.roster.find(x=>x.id===study.studentId);
     if(!m) return "";
@@ -45,7 +45,7 @@ function aptitudeStudyHtml(c,course="armor"){
     const status=planned?pause?pause.planned:"entre demain matin":pause?pause.now:`jour ${fmt(study.days+1)}`;
     const action=planned
       ?`<button type="button" class="cap-btn"${attr} data-armor-stop="${esc(study.id)}">Annuler</button>`
-      :`<button type="button" class="cap-btn"${attr} data-armor-stop="${esc(study.id)}" title="Rien n’est acquis.">Le faire sortir</button>`;
+      :`<button type="button" class="cap-btn"${attr} data-armor-stop="${esc(study.id)}" data-bulle="Rien n’est acquis.">Le faire sortir</button>`;
     const state={kind:pause?"busy":"ready",label:ui.row(study.type),title:planned||pause?"":`Chance de savoir demain matin : ${fmt(chance)} %`};
     return typeof renderMercTile==="function"?renderMercTile(m,{state,extra:esc(status),actions:action})
       :`<div class="study-row"><strong>${esc(m.name)}</strong> ${esc(state.label)} · ${esc(status)} ${action}</div>`;

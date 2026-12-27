@@ -1,0 +1,7 @@
+/* Les deux flèches dorées du kit (kit/fleches/gauche.webp, droite.webp : celles de la boîte de dialogue), sans rond ;
+   ombre portée comme le nom, plus claires au survol. La zone cliquable déborde du dessin. */
+.carte{display:flex;align-items:center;gap:8px}
+.fleche{flex:none;width:96px;height:120px;display:grid;place-items:center;cursor:pointer}
+.fleche img{display:block;width:60px;height:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));transition:filter .15s,transform .15s}
+.fleche:hover img{filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) brightness(1.18)}
+.fleche--g:hover img{transform:translateX(-3px)}.fleche--d:hover img{transform:translateX(3px)}

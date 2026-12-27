@@ -1,0 +1,115 @@
+# À faire — l'index de JC
+
+Tenu par JC (Claude Code), mis à jour à chaque étape (Idan, 2026-12-27 : « Fais toi peut etre un index quelque part de
+tout ce qui doit etre fait pour ne pas oublier »). Ce n'est pas une source de règles : les décisions de jeu vivent dans
+`docs/design/`. Une case cochée part de la liste à l'étape suivante.
+
+Dernière mise à jour : 2026-12-27 (soir : gabarit des parchemins, réponses d'Idan).
+
+## Factorisation (audit du 2026-12-27)
+
+Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mots), étape 3 (le design commun : grisé,
+bouton brun et rouge, croix, bulle du jeu, parchemin du camp, cartouche du nom, cuirs ; `prototype-web/commun.css`,
+`.cap-btn`), sauf ce qui attend un choix d'Idan (« À trancher »). L'étape 4 se fait au fil de l'eau, en touchant chaque
+zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 doublons connus).
+
+### Je peux le faire seul
+
+Étape 3, les grosses retouches du design (une planche avant / après à chaque fois) :
+
+- [x] Bouton brun et rouge dans le jeu : `.cap-btn`, coins préservés, survol rouge, même couleur de texte, texte
+  placé comme le « Discuter » de la bible (galerie, Mémorial, Journal, arrivée en mission, Intendance, marchés).
+- [x] Galerie : l'onglet choisi (« Tous ») est le bouton rouge commun, coins préservés.
+- [x] Bible : `.bouton-eq` (tiroir Équipement) découpé en neuf morceaux, coins préservés.
+- [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
+- [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et
+  `--parchemin-ombre` ; rien n'a bougé à l'écran.
+- [x] Gabarit des parchemins (Idan, 2026-12-27) : rien sous le nom (« Vire la ligne sous le nom. Elle ne doit jamais
+  etre là » : ni effet du niveau, ni description du lieu, ni ligne vide) ; sous « Améliorer », toujours une phrase, un
+  principe sans chiffre (27 écrites ; `parchemins.test.js` y veille).
+- [ ] Air sous l'en-tête des parchemins : 24 px sous la carte du maître, 14 sous un menu, 16 au hall de l'École, environ
+  32 au Dortoir (l'écart de grille de chaque feuille). Un seul jeton, à proposer à Idan avec une planche.
+- [x] Parchemins : une seule règle pour tous (Idan, 2026-12-27 : « l'harmonisation, c'est pas qu'un probleme visuel,
+  c'est aussi un probleme de maintenance. On change un truc, ça doit changer partout ») : `commun.css`, bord 80 px et
+  ombre du camp en jetons ; création (100 → 80) et École (68 → 80, ombre du camp) suivent ; recrues, discussions,
+  bande de l'École et bulle des tags lisent le jeton (leur part du bord).
+- [x] Rouge : #7a1f1c partout, bordeaux et titres (Idan, 2026-12-27 : « On met partout 7a1F1c ») : un seul jeton,
+  `--bordeaux` dans `commun.css`, lu par le jeu, la création, la fiche complète et la charte.
+- [x] Fiche complète dans le jeu (Idan, 2026-12-27 : « Bible : 1 ») : ses sources dans `prototype-web/fiche-complete/`
+  (un CSS, un HTML, des textes par bloc), rassemblées par `scripts/build-fiche-complete.js` ; la bible n'est plus lue.
+- [ ] Bulles : une seule bulle pour le jeu et la fiche complète, avec le nouveau design d'Idan (« encore ancien
+  design ») ; la fiche en a trois à elle (graphe d'Évolution, roue de Magie, traits).
+- [x] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4) : la fiche
+  complète passe par `CultureCuirs.cartouche`, avec les réglages du kit.
+- [x] La section `cuirs` de l'export (recopiée à la main dans `build-fiche-complete.js`) est retirée : plus rien
+  ne la lisait.
+- [x] Recette des cuirs : plus de copie dans `styles.css` (`.hc-leather` lit les seules variables du module).
+- [x] Bible : la recette des cuirs dans `css_commun` reste ; c'est le repli de la page de la bible (le jeu pose les
+  variables de `culture-cuirs.js` sur chaque bloc).
+- [x] Bible : `.bouton--off` (Discuter grisé) lit le grisé commun (`--grise-*`, valeurs en repli pour la page).
+- [x] Fiche complète : le CSS recopié de bloc en bloc mis en commun (`prototype-web/fiche-complete/familles/` :
+  Équipement, En bref, Compagnon, registre, Journal ; 146 copies en moins). Chaque bloc garde ses règles dans le même
+  ordre (vérifié bloc par bloc). Restent quelques coïncidences d'une règle et les trois de l'Évolution, placées après
+  une règle propre à chaque bloc.
+- [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).
+- [x] Fiche complète : les `title` des blocs de la bible deviennent la bulle du jeu à l'affichage (sauf s'ils répètent
+  le texte, comme « Discuter » au camp) ; la bulle se trouve dans le shadow DOM des blocs.
+- [x] Marché de Serge et marchands : « Pas assez d’or », le mot commun, en bulle.
+- [x] Images en double : l'arrivée en mission lit les images du kit, des pictos et de la fiche (cinq copies, octet pour
+  octet ; les variantes, fonds et bêtes, restent).
+
+Étape 4, au fil de l'eau (ce qui ne casse rien aujourd'hui) :
+
+- [ ] Grisé : les anciens boutons « primary », les cartes de directeur grisées et les réponses en texte seul.
+- [ ] Polices : chaque page charge d'autres graisses.
+- [ ] Titulaire d'un poste : trois composants ; carte claire (icône, titre, sous-titre, chevron) : trois gabarits.
+- [ ] Titres des parchemins et des registres ; filets (le jeton « trait » de la charte n'est pas utilisé).
+- [ ] Portrait sur parchemin (cinq cadres dorés en CSS) ; cadre de tier des objets (trois recettes).
+- [ ] Ligne choisie sur cuir rouge (six recettes) ; scène plein écran et centrage entre les barres.
+- [ ] Ligne d'état, case des esclaves, hauteur maximale ; anneau de focus et opacité « inactif ».
+- [ ] Petite étiquette en capitales (huit réglages) ; barres de défilement (trois politiques).
+- [ ] Réplique de dialogue (« Vous » et les guillemets) recopiée quinze fois ; bouton « Partir » : un seul helper.
+- [ ] Nomination : titres, légendes et cas vide (« Aucun candidat disponible », avec ou sans point).
+- [ ] Classes d'armure : quatre tables en code, une seule dans les données.
+- [ ] Dépenses du matin et lignes du journal.
+- [ ] Le féminin d'un mercenaire est encore testé à trois endroits (`missionFeminine`, `directorFill`, `isFemale`).
+- [ ] Audit des règles, points 9 à 25 : valeur par tier, salles accessibles, aura et fouet, tour de négociation (trois
+  fois), appui de l'intendant, Toucher d'un sort, gabarit des montures, pause des apprentissages, régression des écoles,
+  puissance de charge, compagnon prêt, qui peut partir, valeur d'une arme, bouclier et arme à deux mains, effets de la
+  qualité, salaire lu, styles de combat.
+- [ ] Réduire les doublons connus en touchant chaque zone.
+
+### À trancher par Idan
+
+- [ ] Cartouche du nom : Idan voulait y régler le voile sombre (dans la Design Lab) ; « On n'y touche pas pour
+  l'instant ». Ses réglages du 28/11 pour les Elfes noirs (voile 15 %, grain 260) ne sont plus lus (D4).
+
+## À peaufiner avant la sortie
+
+Pas prioritaire (Idan, 2026-12-27 : « questions à peaufiner avant de commercialiser le jeu »).
+
+- [ ] Répliques du lieutenant : « Je veux faire de toi {mon lieutenant|ma lieutenante} » passe au masculin, comme le
+  grade (Idan : « Masculin ») ; `lieutenant-dialogue.json`.
+
+## Chatty
+
+Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, les images et ce que dit la PR.
+
+- [x] Idan84/Mercenaires#1110 et Idan84/Mercenaires#1111 — Ludus : les 10 cours interactives (zoom de 10 % vers la
+  salle), les 50 fonds de salles selon leur niveau, les titres 1 et 2 du Réfectoire inversés (Idan : « ça vient de
+  moi »). CI réparée par JC, fusionnées dans `test` (Idan, 2026-12-27). La règle du fond de la cour, identique à celle
+  du hall de l'École, est mise en commun dans `training-building.css`.
+- [ ] Idan84/Mercenaires#1112 — commande à Chatty : les images des cartes « Améliorer » des salles (Ludus d'abord,
+  puis Académie de la survie, Fines Lames, Grange, salles uniques) et de la Cave ; 31 cases vides en attendant.
+  Idan84/Mercenaires#1093 (les 14 images de bâtiments) est livrée et fermée.
+
+## Autres chantiers en attente
+
+- Retours de combat d'Idan (2026-12-27) : le socle et l'écu d'un allié caché, réglés ; le Crachat de venin sur un
+  allié aussi (avec « Sorts (test) », le bouton du tir tombait sous le bord de la barre de sorts : il passe en tête des
+  sorts ; l'IA crache désormais le venin reçu). Restent deux
+  chantiers du doc 21 : les décors en vue ISO (images de Chatty prêtes, `assets-src/Decors/` ; sept choix au doc 22,
+  § 8) et les pictos d'état au-dessus des pions.
+- Détails des travailleurs du Palais ; Cabane, Guilde, Cave ; titres et phrases des cinq salles de la Grange (Chatty) ;
+  picto des montures ; unité graphique de tous les parchemins.
+- Mise en ligne : rien depuis le 2026-12-27 matin (4b9e7fe) ; tout part sur un « Mettre en ligne » d'Idan.

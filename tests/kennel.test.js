@@ -8,6 +8,8 @@
 // est vendu par les gnomes des villes. On peut attaquer des meutes de chiens sauvages. Personne ne le monte. Il prend une
 // demi place au chenil » ; neutre mauvais ; chasse 1D6 + 1D3, jusqu'à 6 étoiles).
 const assert = require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");
@@ -96,7 +98,7 @@ assert.equal(engine.canRide(unit(human), unit(beast)), true, "on peut le monter"
 assert.equal(engine.canRide(unit(ogre), unit(beast)), false, "pas un ogre");
 assert.equal(engine.canRide(unit(generator.createMercenary({id: 903, captain: generator.createCaptain({id: 904}), forcedPeople: "Gobelin"})), unit(rules.createMount("molosse", {id: "m1"}))), false, "personne ne monte le molosse");
 
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

@@ -1,0 +1,11 @@
+{
+ "aucune": "Aucune aptitude.",
+ "aura_capitaine": "Aura du capitaine",
+ "aura_lieutenant": "Aura du lieutenant",
+ "bonus": "+{{aptitudes_competences.aura.bonus}} en Courage",
+ "non": "Non maîtrisée",
+ "oui": "Maîtrisée",
+ "portee": "Alliés à {{aptitudes_competences.aura.portee}} cases ou moins",
+ "ports": "Ports d’armure",
+ "titre": "Aptitudes"
+}

@@ -249,6 +249,10 @@ const VARS=new Set(tagVars.vars().map(x=>x.k));
 for(const k of ["carac.force","comp.armes_de_tir","tir.precision","tir.degats","tir.dex_vit","tir.repetable","pm","sorts","nb_sorts","moy.cout.soin","lancers.soin",
   "nb_ecoles_sorts","moy.chance.sorts","moy.cout.sorts","lancers.sorts"])
   assert.ok(VARS.has(k),k);
+// Les compétences martiales viennent de skills.json (audit, Idan, 2026-12-27) : plus « Armes flexibles » (renommée le
+// 2026-11-12), les armes naturelles et les mains nues comprises.
+for(const k of ["comp.armes_naturelles","comp.combat_a_mains_nues","comp.armes_articulees"]) assert.ok(VARS.has(k),k);
+assert.ok(!VARS.has("comp.armes_flexibles"),"plus de compétence fantôme");
 // Par école (Idan, 2026-11-23 : tags des écoles de magie) : ses sorts de l'école, leur réussite et leur coût moyens, et
 // combien il peut en lancer avec sa réserve.
 const ECOLES=["vie","feu","eau","transmutation","foudre","telekinesie","illusion","necromancie","invocation"];

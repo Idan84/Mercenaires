@@ -15,8 +15,6 @@
 .message::before{content:"";position:absolute;inset:-18px -60px -10px;z-index:-1;background:radial-gradient(closest-side,rgba(15,11,8,.851),rgba(5,8,10,.549) 55%,transparent)}
 .message::after{content:"";position:absolute;left:50%;bottom:0;width:220px;height:2px;transform:translateX(-50%);background:var(--or);-webkit-mask:var(--fil-centre) center/100% 100%;mask:var(--fil-centre) center/100% 100%}
 .parch{position:relative;justify-self:center;width:580px;max-width:100%;box-sizing:border-box;padding:61px 91px 101px;color:var(--encre);isolation:isolate;text-align:center}
-.parch::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:100px;
-  border-image:url("{{asset:Interface/parchemin.webp}}") 180 fill / 100px stretch;filter:drop-shadow(var(--ombre-parchemin))}
 .parch-head{display:flex;align-items:center;justify-content:center;gap:14px;white-space:nowrap;font:700 14px/1 var(--police-titre);letter-spacing:.16em;text-transform:uppercase;color:var(--encre-secondaire)}
 .parch-head::before,.parch-head::after{content:"";flex:1 1 0;max-width:64px;height:2px;background:var(--encre-secondaire);-webkit-mask:var(--fil) center/100% 100%;mask:var(--fil) center/100% 100%}
 .parch-head::after{transform:scaleX(-1)}
@@ -58,8 +56,16 @@
 .btn:active,.btn.etat-appui{transform:translateY(2px)}
 .btn:active::before,.btn.etat-appui::before{filter:brightness(.84) drop-shadow(var(--ombre-bouton-appui))}
 .btn:focus-visible,.btn.etat-focus{outline:2px solid var(--or-clair);outline-offset:4px}
-.btn[disabled]{cursor:default;color:rgba(240,211,149,.45)}
-.btn[disabled]::before{filter:saturate(.6) brightness(.82) drop-shadow(var(--ombre-bouton))}
+/* prototype-web/commun.css */
+:root{--grise-texte:rgba(240,211,149,.42);--grise-filtre:grayscale(1) brightness(.7);--grise-curseur:default}
+:root{--bouton-texte:#f0d395;--bouton-texte-survol:#ffe3a6}
+:root{--bordeaux:#7a1f1c}
+:root{--parchemin-bord:80px;--parchemin-ombre:drop-shadow(var(--ombre-parchemin))}
+:is(.dorm-sheet,.mission-recruits,.canteen-menu,.parch,.conv-page)::before{content:"";position:absolute;inset:0;z-index:-1;
+  box-sizing:border-box;border-style:solid;border-width:var(--parchemin-bord);
+  border-image:url("{{asset:Interface/parchemin.webp}}") 180 fill / var(--parchemin-bord) stretch;filter:var(--parchemin-ombre)}
+:is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"]){color:var(--grise-texte);text-shadow:none;cursor:var(--grise-curseur)}
+:is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])::before{filter:var(--grise-filtre) drop-shadow(0 6px 6px rgba(0,0,0,.4))}
 /* prototype-web/styles.css */
 .hover-card{--hc-w:860px;--hc-h:565px;--hc-cart-h:calc(var(--hc-h) * .1435);
   --hc-encre-titre:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,251,240,.1) 55%,rgba(60,35,12,.2)) 0 0/100% 1lh repeat-y,url("{{asset:Interface/parchemin.webp}}") 50% 50%/1000px auto,var(--hc-parchemin);

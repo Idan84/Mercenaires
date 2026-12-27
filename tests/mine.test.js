@@ -110,7 +110,7 @@ const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","tavernL
 assert.doesNotMatch(ui.mineHtml(state),/Envoyer à la mine/,"plus de place");
 assert.equal(mine.withdraw(state,first.id).ok,true);
 let html=ui.mineHtml(state);
-assert.match(html,/<summary class="talk-offer-btn" title="[^"]+">Envoyer à la mine<\/summary>/);
+assert.match(html,/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer à la mine<\/summary>/);
 assert.match(html,new RegExp(`data-course="mine" data-work-send="${fourth.id}"`));
 assert.doesNotMatch(html,new RegExp(`data-work-send="${third.id}"`),"il y est déjà");
 assert.match(html,new RegExp(`<h4>Mineurs \\(1 / 2\\)</h4>[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+60 pierre</span>[\\s\\S]*<button type="button" class="cap-btn" data-course="mine" data-work-withdraw="${third.id}">Retirer`));

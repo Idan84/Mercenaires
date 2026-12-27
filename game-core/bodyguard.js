@@ -12,10 +12,10 @@
 //   un peu de réputation (5, ou 2,5 s'il est blessé) et la compagnie un peu de renommée (+5 depuis le bêta-test ; Idan,
 //   2026-11-07) ; sa prime est versée.
 (function(root,factory){
-  const api=factory();
+  const api=factory(typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesBodyguard=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Stars){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
 
   function createBodyguardRules({reference,random=Math.random}={}){
@@ -32,12 +32,10 @@
       return list[list.length-1];
     }
 
-    // Niveau de réputation (étoiles) d'une réputation ; 0 sans référentiel.
-    function levelOf(reputation){
-      let level=0;
-      thresholds.forEach((min,i)=>{ if(Number(reputation)>=min) level=i+1; });
-      return level;
-    }
+    // Niveau de réputation (étoiles) d'une réputation ; 0 sans référentiel. Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
+    // Une réputation négative lisait 0 étoile ici et 1 sur la fiche.
+    const starRules=Stars?Stars.createStarRules({reference}):null;
+    function levelOf(reputation){ return starRules?.personal(reputation)?.level||0; }
     // Salaire de référence d'un niveau : 10 × Réputation minimale du niveau suivant / 30.
     function referenceWage(level){
       const next=level<thresholds.length?thresholds[level]:(thresholds[thresholds.length-1]||0)*(Number(pay.au_dela_15)||1.25);

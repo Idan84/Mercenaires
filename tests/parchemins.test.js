@@ -84,7 +84,10 @@ assert.doesNotMatch(html,/Construire une salle|fenetre/,"plus de salle à bâtir
 levels.ludus_speed=0;
 html=P.render(P.pageOf("ludus_speed"),{c:{},code:"ludus_speed"});
 assert.doesNotMatch(html,/batiment-menu/);
-assert.match(html,/<p class="batiment-phrase">« Le cochon est graissé/);
+// Rien sous le nom (Idan, 2026-12-27 : « Sous le titre, on retire toutes les descriptions ») : la phrase du lieu reste
+// à la Construction ; aucune page n'a plus de brique de description.
+assert.doesNotMatch(html,/batiment-phrase|Le cochon est graissé/);
+for(const page of data.rows) assert.ok(!JSON.stringify(page.briques||[]).match(/"(phrase|description_salle)"/),page.nom||page.id);
 // Un hall où l'on n'apprend rien et où personne n'est (la Grange) : pas d'« À l'entraînement » ; l'Académie, si.
 levels.trainer_barn=1;levels.survival_academy=1;
 assert.doesNotMatch(P.render(P.pageOf("trainer_barn"),{c:{},code:"trainer_barn"}),/À l’entraînement/,"le hall de la Grange");
@@ -112,7 +115,8 @@ assert.match(html,/<aside class="presence">Au cachot 1\/3 <div class="carte-m">B
 levels.dungeon=0;
 assert.doesNotMatch(P.render(P.pageOf("dungeon"),{c:campagne,code:"dungeon"}),/batiment-menu/,"pas encore bâti : ni prisonniers ni discussion");
 
-// Ce que fait le niveau (camp-buildings.json, effets_niveau) : ses variables, et une ligne vide si l'une vaut 0.
+// Ce que fait le niveau (camp-buildings.json, effets_niveau) : jamais sous le nom (Idan, 2026-12-27) ; ses variables, hors
+// du parchemin (ligne d'état des salles, journal du matin), et pas de ligne si l'une vaut 0.
 const effetsCtx=vm.createContext({game,campaignRules:()=>({...rules,campBuildingEffects:()=>effetsValeurs}),esc:String,fmt:String,
   campDays:n=>n+" jours",campLevelTitle:()=>"Titre",levelSubtitle:(t,n,d)=>`<div class="stn">${(d||[]).join("|")}</div>`,
   presenceTraining:()=>({button:"",sheet:""}),presenceTrainingText:()=>"",schoolStudents:()=>[],campUpgradeRow:()=>""});
@@ -120,9 +124,16 @@ let effetsValeurs={fatigueRelief:2,manaBonus:10};
 vm.runInContext(fs.readFileSync(path.join(ROOT,"prototype-web/parchemin-ui.js"),"utf8"),effetsCtx);
 const E=vm.runInContext("parcheminUi",effetsCtx);
 levels.baths=2;
-assert.match(E.render({classe:"x",briques:[]},{c:{},code:"baths"}),/<div class="stn">Fatigue réduite de 2 jours\|Mana récupéré par jour \+10 %<\/div>/);
+assert.match(E.render({classe:"x",briques:[]},{c:{},code:"baths"}),/<div class="stn"><\/div>/,"rien sous le nom");
+assert.deepEqual(E.effectLines({},"baths"),["Fatigue réduite de 2 jours","Mana récupéré par jour +10 %"]);
 effetsValeurs={fatigueRelief:2,manaBonus:0};
-assert.match(E.render({classe:"x",briques:[]},{c:{},code:"baths"}),/<div class="stn">Fatigue réduite de 2 jours<\/div>/,"une variable à 0 : pas de ligne");
+assert.deepEqual(E.effectLines({},"baths"),["Fatigue réduite de 2 jours"],"une variable à 0 : pas de ligne");
+// La brique « Améliorer » a toujours sa phrase (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours y en
+// avoir une et on doit la remplir ») : un principe, sans chiffre.
+for(const r of buildings){
+  assert.ok(typeof r.amelioration==="string"&&r.amelioration.trim(),r.code+" : la phrase sous « Améliorer »");
+  assert.doesNotMatch(r.amelioration,/\d/,r.code+" : un principe, pas un chiffre");
+}
 // Le titre de la page, s'il en a un : « Sauna » plutôt que « Le Sauna ».
 levels.baths_sauna=1;
 assert.match(E.render(E.pageOf("baths_sauna"),{c:{},code:"baths_sauna"}),/<p class="titre-carte" tabindex="-1">Sauna<\/p>/);

@@ -1,0 +1,53 @@
+/* Les règles communes à toutes les pages du jeu (audit de factorisation, Idan, 2026-12-27 : « deux éléments qui devraient
+   avoir les mêmes règles de code et qui sont réécrites »). Chargée avant les autres feuilles. */
+
+/* Le grisé, le même partout : celui du bouton Discuter de la fiche (Idan, 2026-11-29 : « le bouton se grise et ne réagit
+   plus »). Il remplace six recettes (bouton capitaine, mission, réponses de discussion, marché, pas de quantité, icône
+   Discuter des cartes). Les boutons dont l'image est sur ::before ne grisent que l'image ; les autres, tout le bouton. */
+:root{--grise-texte:rgba(240,211,149,.42);--grise-filtre:grayscale(1) brightness(.7);--grise-curseur:default}
+:is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"]){
+  color:var(--grise-texte);text-shadow:none;cursor:var(--grise-curseur)}
+:is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])::before{
+  filter:var(--grise-filtre) drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.offer-step:is(:disabled,[aria-disabled="true"]){filter:var(--grise-filtre);cursor:var(--grise-curseur)}
+.carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]){cursor:var(--grise-curseur)}
+.carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]) img{filter:var(--grise-filtre) drop-shadow(0 2px 2px rgba(60,40,20,.4))}
+
+/* Le texte du bouton capitaine (bouton-brun.webp, rouge au survol), le même partout (audit, Idan, 2026-12-27 : six
+   couleurs) ; la découpe en neuf morceaux est celle de .cap-btn (styles.css). */
+:root{--bouton-texte:#f0d395;--bouton-texte-survol:#ffe3a6}
+
+/* Le bordeaux du jeu, un seul (Idan, 2026-12-27 : « On met partout 7a1F1c ») : titres, croix, liens, la fiche complète
+   comprise (ses blocs le lisent par héritage). Un écran ne le redéfinit pas, sauf pour un texte clair sur fond sombre. */
+:root{--bordeaux:#7a1f1c}
+/* Le parchemin d'Idan, un seul (Idan, 2026-12-27 : « l'harmonisation, c'est pas qu'un probleme visuel, c'est aussi un
+   probleme de maintenance. On change un truc, ça doit changer partout ») : son bord et son ombre en jetons, une seule
+   règle pour les feuilles du camp (Dortoir et salles, avant-combat, Cantine), de la création du capitaine et des
+   discussions. Les recrues de la taverne (plein écran, assombri) et l'École (dessinée en canvas, magic-school-ui.js)
+   lisent les mêmes jetons ; les petits parchemins (bande de l'École, bulle des tags) et celui des discussions, collé à
+   son cadre doré, gardent leur part du bord. Une feuille qui porte son ombre sur tout son contenu (Cantine,
+   discussions) met --parchemin-ombre à none. */
+:root{--parchemin-bord:80px;--parchemin-ombre:drop-shadow(0 20px 28px rgba(0,0,0,.65))}
+:is(.dorm-sheet,.mission-recruits,.canteen-menu,.parch,.conv-page)::before{content:"";position:absolute;inset:0;z-index:-1;
+  box-sizing:border-box;border-style:solid;border-width:var(--parchemin-bord);
+  border-image:url("assets/creation/parchemin.webp") 180 fill / var(--parchemin-bord) stretch;filter:var(--parchemin-ombre)}
+
+/* La croix d'un parchemin ouvert, la même partout (audit, Idan, 2026-12-27 : trois classes, deux couleurs, un survol présent
+   ou absent) : × bordeaux de 48 px, en haut à droite, qui grossit au survol (celle des registres et des plans). Un écran ne
+   règle que sa place : --croix-haut, --croix-droite. */
+:root .croix{position:absolute;top:var(--croix-haut,31px);right:var(--croix-droite,53px);z-index:2;width:50px;height:50px;
+  padding:0;border:0;background:none;color:var(--bordeaux,#7a1f1c);font:500 48px/1 "EB Garamond",Georgia,serif;cursor:pointer;
+  transition:transform .12s}
+:root .croix:is(:hover,:focus-visible){transform:scale(1.15)}
+/* Infobulles du jeu (picto-ui.js : data-bulle, data-bulle-titre ; pictos). Ici pour toutes les pages, la création
+   du capitaine comprise. L’ancrage et le déclencheur restent propres à chaque vue. */
+#picto-tip,.sheet-stat-tip,.hc-tag-bulle{
+  display:none;max-width:340px;padding:9px 12px;border:1px solid #b38c48;border-radius:5px;background:#2c1f14;
+  box-shadow:0 5px 12px rgba(0,0,0,.5);font:500 17px/1.18 var(--police-texte,"EB Garamond",Georgia,serif);
+  color:#efe1c2;text-align:left;white-space:normal;overflow-wrap:anywhere;-webkit-text-stroke:0}
+#picto-tip strong,.sheet-stat-tip strong,.hc-tag-bulle b{display:block;margin-bottom:3px;font:700 21px/1.15 var(--police-texte,"EB Garamond",Georgia,serif);color:#f0d395}
+#picto-tip small,.hc-tag-bulle small{display:block;margin-top:6px;border-top:1px solid #b38c4866;padding-top:5px;font:italic 500 17px/1.15 var(--police-texte,"EB Garamond",Georgia,serif);color:#f6d797}
+#picto-tip{position:fixed;z-index:96;width:max-content;pointer-events:none}
+#picto-tip.is-visible{display:grid;gap:2px}
+#picto-tip small{order:1}
+#picto-tip small:empty{display:none}

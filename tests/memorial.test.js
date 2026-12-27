@@ -94,7 +94,7 @@ const old={day:3,company:{memorial:[{id:7,name:"Ancien",day:2,cause:"duel",profi
 assert.deepEqual(memorial.entries(old)[0].cause,{kind:"duel"});
 
 // 3. En combat : la cause est notée quand l'un des nôtres tombe (le coup, sa propre maladresse, un sort, le relevé en zombie).
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

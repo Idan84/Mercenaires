@@ -1,0 +1,4 @@
+<section class="mg mg--{{enbref.magie.mode}}" style="--cols:{{enbref.magie.cols}};--b:{{enbref.magie.boite}}px">
+<button type="button" class="titre filets" data-fiche="magie">{{t.titre}}<img class="fl" src="assets/kit/fleches/droite.webp" alt=""></button>
+<div class="zone">{{#enbref.magie.aucune}}<p class="aucune"><img src="assets/fiche/competences/grimoire.webp" alt="">{{t.aucune}}</p>{{/enbref.magie.aucune}}
+{{#enbref.magie.rangees}}<ul class="rang">{{#ecoles}}<li class="ecole{{#pos}} ecole--{{pos}}{{/pos}}{{#dominante}} dominante{{/dominante}}" title="{{nom}}"><span class="ic"><img src="{{src}}" alt="" style="--t:{{taille}}px"></span><span data-mesure>{{nom}}</span></li>{{/ecoles}}</ul>{{/enbref.magie.rangees}}</div></section>

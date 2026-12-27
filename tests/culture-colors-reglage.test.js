@@ -108,12 +108,11 @@ const missing={ok:false,status:404,headers:{get:()=>"text/html"},json:async()=>(
   assert.equal(C.cartouche(C.source("elfes-noirs",{kit:kitDe("elfes-noirs")}),"81.08px"),
     'background:linear-gradient(rgba(12,2,16,0.3),rgba(12,2,16,0.3)),url("assets/fiche/kits/elfes-noirs/texture.webp") 50% 50%/calc(81.08px * 3.1574) repeat,#1d1220',
     "la texture du kit en tuile de 256 px sous son voile, comme sur la fiche au survol");
-  // Le jeu : la recette par défaut (styles.css hors fiche au survol, CSS commun de la fiche) est celle du module.
-  const defaut=C.vars(C.defaut(null),"#674735");
+  // Le jeu : .hc-leather lit les seules variables du module (posées par hoverCultureFrame sur la fiche ou le pop-up qui
+  // le porte, le tour actif compris) ; plus de copie de la recette en valeurs de repli (audit, étape 3).
   const survol=fs.readFileSync(path.join(web,"styles.css"),"utf8").match(/\.hc-leather\{[^}]*\}/)[0];
-  assert.ok(survol.includes("var(--cuir-texture,"+defaut["--cuir-texture"]+")"),"la texture par défaut du tour actif");
-  assert.ok(survol.includes("var(--cuir-teinte,linear-gradient(rgba(103,71,53,.94),rgba(103,71,53,.94)))"),"teinte de brun (#674735)");
-  assert.ok(survol.includes("background-blend-mode:var(--cuir-modes,"+C.MODES+")"));
+  assert.ok(survol.includes("background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes)"));
+  assert.doesNotMatch(survol,/#201409|panneau-cuir-rouge/,"pas de recette recopiée");
   const fiche=require("../data/reference/fiche-complete.json");
   assert.match(fiche.css_commun,/\.carte\{--cuir-voile:linear-gradient\(#0000,#0000\);--cuir-teinte:linear-gradient\(color-mix\(in srgb,var\(--culture\) 94%,transparent\),color-mix\(in srgb,var\(--culture\) 94%,transparent\)\);\s*--cuir-texture:url\("assets\/kit\/cuirs\/panneau-cuir-rouge\.webp"\) 50% 50%\/160% auto no-repeat #201409;--cuir-modes:normal,color,normal\}/,
     "la recette par défaut de la bible (ses aperçus)");

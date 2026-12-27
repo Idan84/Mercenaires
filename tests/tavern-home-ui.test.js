@@ -16,7 +16,7 @@ const css=fs.readFileSync(path.join(root,"prototype-web/styles.css"),"utf8");
 const home=html.slice(html.indexOf('<div id="tavern-home"'),html.indexOf('<section id="tavern-missions-view"'));
 assert.ok(!/<button/.test(home),"plus de boutons sur l'accueil de la taverne");
 assert.ok(!/tavern-talk-btn/.test(html+css+js),"plus de bulle sur le tavernier");
-assert.match(html,/<button id="hud-tavern-btn" class="hud-nav" type="button" data-hud-scene="tavern" title="Taverne">/,"le picto de la barre");
+assert.match(html,/<button id="hud-tavern-btn" class="hud-nav" type="button" data-hud-scene="tavern" data-bulle="Taverne">/,"le picto de la barre");
 assert.ok(!/hud-tavern-menu|setHudTavernMenu|chooseHudTavern/.test(html+js),"plus de menu déroulant");
 // Une zone : la taverne, puis la salle (ou le dialogue du tavernier).
 const pick=new Function("openCampScene","openTavernTalk","showTavernView",
@@ -342,7 +342,8 @@ assert.deepEqual(log.map(x=>x[0]),["Une bière : 1 PO.","Tournée générale : 3
 campaign.company.gold=2;
 api.buyTavernDrink("round");
 assert.equal(campaign.company.gold,2);
-assert.equal(log.at(-1)[0],"Pas assez d'or : 3 PO nécessaires.");
+// Le refus faute d'or, le même partout (recruit-dialogue.js, notEnoughGold ; Idan, 2026-12-27 : « Pas assez d’or »).
+assert.equal(log.at(-1)[0],"Pas assez d’or.");
 assert.equal(api.captainFirstName(),"Bob","prénom du capitaine dans « Salut [Prénom] ! »");
 campaign.company.roster[0].firstName="Aldric";
 assert.equal(api.captainFirstName(),"Aldric");

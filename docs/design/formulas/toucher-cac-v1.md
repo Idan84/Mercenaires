@@ -35,9 +35,9 @@ $$
 
 La probabilité reste comprise entre **10 % et 90 %**. `DexteriteEffective` est égale à la Dextérité normale sauf en combat à deux armes. `VitesseCombatEffective` intègre les malus d’armure et des objets tenus, notamment le poids/inertie des armes. Les critiques sont traités par leurs règles dédiées.
 
-## État : Au Sol
+## État : Au sol
 
-Si le défenseur possède l’état [Au Sol](https://github.com/Idan84/Mercenaires/blob/main/archive/notion-export/Priv%C3%A9%20et%20partag%C3%A9/Jeu%20de%20Mercenaires/03%20%E2%80%94%20Combat/%C3%89tats/Au%20Sol%203ebc799da3d1815fa0b3fe7c48c39602.md), alors `EsquiveEffective_def = 0` pour le calcul du toucher. Sa Perception et sa Vitesse effective restent utilisées normalement dans le score de défense.
+Si le défenseur possède l’état [Au sol](https://github.com/Idan84/Mercenaires/blob/main/archive/notion-export/Priv%C3%A9%20et%20partag%C3%A9/Jeu%20de%20Mercenaires/03%20%E2%80%94%20Combat/%C3%89tats/Au%20Sol%203ebc799da3d1815fa0b3fe7c48c39602.md), alors `EsquiveEffective_def = 0` pour le calcul du toucher. Sa Perception et sa Vitesse effective restent utilisées normalement dans le score de défense.
 
 ## Bouclier
 

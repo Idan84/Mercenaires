@@ -44,10 +44,12 @@ function postAffinityText(n){ return (n>0?"+":n<0?"−":"")+fmt(Math.abs(Number(
 // des mercenaires.
 // Le panneau à remplir peut être donné (Idan, 2026-12-01).
 function stewardSkill(m){return Number(m.skills?.camp?.Intendance)||0;}
+// Les candidats : la règle du poste (canOffer, camp-posts.js), la même que Discuter → Proposer un poste (Idan, 2026-12-27 :
+// « On peut toujours nommer. Meme en mission. ») ; la recrue du jour reste, grisée (arrival).
 function stewardCandidates(c){
-  const company=c.company;
-  return company.roster.filter(m=>m.id!==company.captainId&&!(company.lieutenantIds||[]).includes(m.id)
-    &&m.id!==company.medicId&&!MercenairesCampPosts.postOf(c,m)).sort((a,b)=>stewardSkill(b)-stewardSkill(a));
+  const rules=stewardRules();
+  return c.company.roster.filter(m=>{ const r=rules.canOffer(c,m); return r.ok||r.arrival; })
+    .sort((a,b)=>stewardSkill(b)-stewardSkill(a));
 }
 function renderStewardPanel(panel=$("steward-panel")){
   if(!panel||!game.campaign) return;
@@ -56,7 +58,7 @@ function renderStewardPanel(panel=$("steward-panel")){
   // En tête de l'Intendance, la petite carte d'avant ; dans Ma Compagnie, sa petite fiche (Idan, 2026-12-04).
   const compact=panel===$("steward-panel")||typeof renderPostHolder!=="function";
   const appoint=()=>stewardCandidates(game.campaign).length?
-    `<button type="button" class="cap-btn" data-post-picker="steward" title="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`:"";
+    `<button type="button" class="cap-btn" data-post-picker="steward" data-bulle="${esc(copy.appoint_tip||"")}">${esc(copy.appoint||"")}</button>`:"";
   // À l'Intendance, la carte du directeur (merc-card-ui.js), comme au Dispensaire et à l'École ; l'icône ouvre sa discussion.
   const card=typeof renderDirectorCard==="function"&&panel===$("steward-panel");
   if(steward&&isOldSteward(steward)){
@@ -64,13 +66,13 @@ function renderStewardPanel(panel=$("steward-panel")){
     const detail=String(old.panel?.detail||"").replace("{intendance}",fmt(Number(steward.skills?.camp?.Intendance)||0));
     if(card){
       // Sans « Nommer un intendant » (Idan, 2026-12-26) : on le remplace en proposant le poste depuis une fiche.
-      panel.innerHTML=renderDirectorCard({holder:steward,title:postNoun("steward","Intendant"),avatar:oldStewardPortrait(steward,"compact"),
+      panel.innerHTML=renderDirectorCard({holder:steward,title:postNoun("steward",steward),avatar:oldStewardPortrait(steward,"compact"),
         talk:"data-steward-talk",detail});
       return;
     }
-    panel.innerHTML=`<div class="steward-card" title="${esc(detail)}">
+    panel.innerHTML=`<div class="steward-card" data-bulle="${esc(detail)}">
       <button type="button" class="steward-face" data-steward-talk aria-label="${esc(copy.talk)}">${oldStewardPortrait(steward,"compact")}</button>
-      <div class="steward-info"><small>${esc(stewardFill(copy.steward_title,steward))}</small><strong>${esc(steward.name)}</strong></div>
+      <div class="steward-info"><small>${esc(MercenairesCampPosts.postName("steward",steward,"titre"))}</small><strong>${esc(steward.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>
     </div>${appoint()}`;
     return;
@@ -79,22 +81,22 @@ function renderStewardPanel(panel=$("steward-panel")){
     const skill=Math.round(Number(steward.skills?.camp?.Intendance)||0),days=stewardRules().daysAsSteward(game.campaign);
     const detail=`Intendance ${fmt(skill)} · ${stewardFill(days?copy.since:copy.since_today,steward,{jours:stewardDays(days)})}`;
     if(!compact){
-      panel.innerHTML=renderPostHolder(steward,{title:stewardFill(copy.steward_title,steward),detail,action:`<button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>`});
+      panel.innerHTML=renderPostHolder(steward,{title:MercenairesCampPosts.postName("steward",steward,"titre"),detail,action:`<button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>`});
       return;
     }
     if(card){
-      panel.innerHTML=renderDirectorCard({holder:steward,title:postNoun("steward","Intendant"),talk:"data-steward-talk",detail});
+      panel.innerHTML=renderDirectorCard({holder:steward,title:postNoun("steward",steward),talk:"data-steward-talk",detail});
       return;
     }
-    panel.innerHTML=`<div class="steward-card" title="${esc(detail)}">
+    panel.innerHTML=`<div class="steward-card" data-bulle="${esc(detail)}">
       <button type="button" class="steward-face" data-character-id="${esc(steward.id)}" data-merc-hover="${esc(steward.id)}" aria-label="Voir la fiche de ${esc(steward.name)}">${renderAvatar(steward,{variant:"compact",kind:"portrait"})}</button>
-      <div class="steward-info"><small>${esc(stewardFill(copy.steward_title,steward))}</small><strong>${esc(steward.name)}</strong></div>
+      <div class="steward-info"><small>${esc(MercenairesCampPosts.postName("steward",steward,"titre"))}</small><strong>${esc(steward.name)}</strong></div>
       <button type="button" class="talk-offer-btn" data-steward-talk>${esc(copy.talk||"")}</button>
     </div>`;
     return;
   }
   if(card){
-    panel.innerHTML=renderDirectorCard({title:postNoun("steward","Intendant"),offer:'data-post-picker="steward"',
+    panel.innerHTML=renderDirectorCard({title:postNoun("steward"),offer:'data-post-picker="steward"',
       disabled:!stewardCandidates(game.campaign).length});
     return;
   }
@@ -156,14 +158,16 @@ function renderStewardTalk(){
   t.page=Math.min(t.page||0,pages-1);
   const start=t.page*6;
   $("steward-talk-options").innerHTML=options.slice(start,start+6).map((o,i)=>
-    `<li><button type="button" data-steward-choice="${o.key}"${o.arg!=null?` data-arg="${esc(String(o.arg))}"`:""}${o.disabled?" disabled":""} title="${esc(o.detail||o.label)}">
+    `<li><button type="button" data-steward-choice="${o.key}"${o.arg!=null?` data-arg="${esc(String(o.arg))}"`:""}${o.disabled?" disabled":""} data-bulle="${esc(o.detail||o.label)}">
      <span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${esc(o.label)}</span></button></li>`).join("");
   $("steward-pages").innerHTML=campPages(t.page,pages,'data-steward-choice="prev"','data-steward-choice="next"');
   t.pages=pages;
 }
+// Ouverte si on peut lui parler : la règle du bouton Discuter de sa fiche (full-sheet-ui.js, ficheParlable ; Idan,
+// 2026-12-27). true si elle s'ouvre.
 function openStewardTalk(){
   const steward=currentSteward();
-  if(!steward) return;
+  if(!steward||(typeof ficheParlable==="function"&&!ficheParlable(steward).ok)) return false;
   // Cruxor : son bonjour, et en fin de phrase, sa retraite (« il veut partir, mais il n'ose pas de lui-même »).
   const old=isOldSteward(steward)?oldStewardCopy().talk||{}:null;
   const line=old
@@ -172,6 +176,7 @@ function openStewardTalk(){
   game.stewardTalk={view:"main",candidateId:null,group:null,line,greeting:line};
   renderStewardTalk();
   $("steward-talk-dialog").showModal();
+  return true;
 }
 function stewardTalk(choice,arg){
   const t=game.stewardTalk,talk=stewardCopy().talk||{},steward=currentSteward();

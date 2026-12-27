@@ -94,13 +94,14 @@
       c.current=code;
       return {ok:true,dish:dish(code)};
     }
-    // Le matin : chaque membre présent au camp mange le plat du jour. Rapport : { dish, xp, eaters: [{ id, changes }] }.
+    // Le matin : chaque membre présent au camp mange le plat du jour, pas le prisonnier du Cachot (Idan, 2026-12-27 : « Il ne
+    // compte nulle part, ne mange pas à la cantine »). Rapport : { dish, xp, eaters: [{ id, changes }] }.
     function morning(state){
       const c=canteenOf(state),served=c?dish(c.current):null,xp=xpPerDay(state);
       if(!served||!(xp>0)||!progression) return null;
       const eaters=[];
       for(const m of rosterOf(state)){
-        if(camp?.awayOf?.(state,m.id)) continue;
+        if(m.dungeon||camp?.awayOf?.(state,m.id)) continue;
         if(!m.stats||!(served.caracteristique in m.stats)) continue;
         const changes=progression.apply(m,{stats:{[served.caracteristique]:xp}});
         eaters.push({id:m.id,changes});

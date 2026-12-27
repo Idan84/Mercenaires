@@ -50,10 +50,7 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
   grid-template-rows:100px minmax(0,1fr) 48px;
 }
 .disp-register header h2 {margin-bottom:4px}
-.disp-register .register-close {
-  position:absolute; top:44px; right:74px; width:50px; height:50px;
-  color:var(--bordeaux); font-size:48px; line-height:1;
-}
+.disp-register .register-close {--croix-haut:44px; --croix-droite:74px}
 .disp-grid {
   display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
   grid-template-rows:repeat(5,minmax(0,1fr));
@@ -84,7 +81,7 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.dispensa
 .camp-pages{display:flex;align-items:center;justify-content:center;gap:15px;font:500 24px/1.1 "EB Garamond",Georgia,serif;font-variant-numeric:lining-nums}
 .camp-pages button{padding:0;border:0;background:none;font:inherit;font-size:46px;line-height:1;width:58px;color:var(--bordeaux,#7a1f1c)}
 .camp-pages button:disabled{opacity:.25;cursor:default}
-.camp-pages button:enabled:hover,.register-close:hover{transform:scale(1.15)}
+.camp-pages button:enabled:hover{transform:scale(1.15)}
 .camp-pages button:focus-visible,.camp-picker button:focus-visible{outline:2px solid #9a5522;outline-offset:1px}
 .dispensary button:focus-visible,.disp-register button:focus-visible {outline:2px solid #9a5522;outline-offset:1px}
 

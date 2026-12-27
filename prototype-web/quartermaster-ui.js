@@ -31,14 +31,20 @@ function stockGroups(items){
   }));
 }
 
-const STOCK_TABS=[["weapon","Armes","melee"],["armor","Armures","armor"],["helmet","Casques","head"],["boots","Bottes","boots"],["belt","Ceintures","belt"],
-  ["amulet","Amulettes","amulet"],["cape","Capes","cape"],["gloves","Gants","gloves"],["pants","Culottes","pants"],["ring","Bagues","ring"],["potion","Potions","flask"],
-  ["manual","Manuels","book"],["mount","Compagnons","mount"]];
+// Les onglets de l'Intendance : la famille et son icône. Les noms des familles d'équipement sont ceux de la fiche
+// (character-sheet-copy.json, equipement.types ; Idan, 2026-12-27 : « Ceinturons, Fioles ») ; les manuels, les compagnons
+// et l'étal n'y sont pas : leur nom est ici.
+const STOCK_TABS=[["weapon","melee"],["armor","armor"],["helmet","head"],["boots","boots"],["belt","belt"],["amulet","amulet"],
+  ["cape","cape"],["gloves","gloves"],["pants","pants"],["ring","ring"],["potion","flask"],["manual","book"],["mount","mount"]];
+const STOCK_OWN_LABELS={manual:"Manuels",mount:"Compagnons",sale:"À vendre"};
+function stockLabel(kind){
+  return new Map(game.referenceData?.characterSheetCopy?.equipement?.types||[]).get(kind)||STOCK_OWN_LABELS[kind]||kind;
+}
 
 // L'étiquette appartient à un exemplaire du stock. Le marchand reste seul responsable de la vente.
 const stockView={tab:"weapon",page:0,picked:null,window:null,total:1};
 const stockKind=i=>i.forSale?"sale":STOCK_KINDS.includes(i.itemType)?i.itemType:"weapon";
-const stockKinds=[...STOCK_TABS,["sale","À vendre"]];
+const stockKinds=()=>[...STOCK_TABS.map(([kind])=>kind),"sale"].map(kind=>[kind,stockLabel(kind)]);
 // À l’école et à la grange, le clic propose directement l’objet. Dans les réserves, il fixe la fiche.
 function renderStockTile(row){ return stockTileMarkup(row,"data-stock-deal"); }
 function stockTileMarkup({item,count},attribute,id=item.id,caption=''){
@@ -71,11 +77,11 @@ function qmPager(page,total){
 
 function stockTabs(items,view,key="tab",attr="data-stock-tab"){
   const count=kind=>items.filter(i=>stockKind(i)===kind).length;
-  if(!count(view[key])) view[key]=stockKinds.find(([kind])=>count(kind))?.[0]||"weapon";
-  return stockKinds.map(([kind,label])=>{
+  if(!count(view[key])) view[key]=stockKinds().find(([kind])=>count(kind))?.[0]||"weapon";
+  return stockKinds().map(([kind,label])=>{
     const active=kind===view[key],n=count(kind);
     const src=kind==="sale"?"hud/picto-or":"intendance/"+kind;
-    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" ${attr}="${kind}" title="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}><img src="assets/${src}.webp" alt=""><b>${label}</b><small>${n}</small></button>`;
+    return `<button type="button" role="tab" class="stock-tab${active?" active":""}" aria-selected="${active}" ${attr}="${kind}" data-bulle="${label}" aria-label="${label} : ${n}"${n?"":" disabled"}><img src="assets/${src}.webp" alt=""><b>${label}</b><small>${n}</small></button>`;
   }).join("");
 }
 function fillStockDetail(panel,card,info,actions){
@@ -103,8 +109,8 @@ function stockDetail(id){
   // La même carte que sur l'équipement, y compris les manuels et les montures.
   const card=tile?.querySelector("template")?.innerHTML||"";
   fillStockDetail(panel,card,info,`
-      ${sell?"":`<button class="qm-button" data-stock-deal="${esc(item.id)}">${item.itemType==="manual"?"Enseigner…":"Donner à…"}</button>`}
-      <button class="qm-button qm-red" data-qm-sale="${esc(item.id)}">${sell?"Remettre en réserve":"À vendre"}</button>
+      ${sell?"":`<button class="qm-button cap-btn" data-stock-deal="${esc(item.id)}">${item.itemType==="manual"?"Enseigner…":"Donner à…"}</button>`}
+      <button class="qm-button cap-btn qm-red" data-qm-sale="${esc(item.id)}">${sell?"Remettre en réserve":"À vendre"}</button>
   `);
 }
 function selectStockTile(id){
@@ -125,10 +131,10 @@ function renderStock(items){
   list.innerHTML=page.map(line=>`<div class="qm-line">${line.map(g=>`<section class="stock-group" style="--span:${g.rows.length}" data-stock-group="${esc(g.key)}">
     <h3>${esc(g.category)}</h3><ul class="stock-grid" style="--span:${g.rows.length}">${g.rows.map(row=>stockTileMarkup(row,"data-stock-id")).join("")}</ul>
     </section>`).join("")}</div>`).join("")||'<p class="stock-empty">Stock vide</p>';
-  for(const name of list.querySelectorAll?.(".stock-group h3")||[]) name.title=name.textContent;
+  for(const name of list.querySelectorAll?.(".stock-group h3")||[]) name.dataset.bulle=name.textContent;
   const header=$("qm-category");
   if(!header) return;
-  header.textContent=stockKinds.find(([k])=>k===stockView.tab)[1]+"  ·  "+items.filter(i=>stockKind(i)===stockView.tab).length;
+  header.textContent=stockLabel(stockView.tab)+"  ·  "+items.filter(i=>stockKind(i)===stockView.tab).length;
   $("qm-pager").innerHTML=qmPager(stockView.page,pages.length);
   const rows=page.flatMap(row=>row.flatMap(g=>g.rows));
   const selected=rows.find(r=>String(r.item.id)===String(stockView.picked))||rows[0];

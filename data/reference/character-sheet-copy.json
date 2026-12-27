@@ -709,7 +709,7 @@
       "trainer": "Dresseur"
     },
     "conseiller": "Lui conseiller une salle",
-    "proposer_monture": "Lui proposer une monture",
+    "proposer_monture": "Lui proposer un compagnon",
     "conseil_dit": "{salle} : vous devriez aller vous y entraîner.",
     "conseil_suivi": "Chaque matin, {chance} % de chances qu’{il|elle} y aille.",
     "conseil_ignore": "{Il|Elle} n’en tiendra pas compte.",
@@ -1035,15 +1035,15 @@
   "monture": {
     "description": "L’onglet Monture de la fiche complète (Idan, 2026-12-21 : « Donc faut ses compétences. Ses montures et quand on clique sur une des montures, on a le détail de la monture » ; « Affichons les neufs »). Des mots courts, pas de phrases. statuts : la case de chaque monture ; repos : {n} jours ; entretien : {n} PO ; apprivoiser : {p} %, sa chance par jour à la Grange ; particularites : ce qu’elle sait faire de spécial (mounts.json : physiologie, charge_aerienne, compagnon, attaque).",
     "statuts": {
-      "equipee": "Équipée",
-      "apprivoisee": "Apprivoisée",
+      "equipee": "Équipé",
+      "apprivoisee": "Apprivoisé",
       "a_apprivoiser": "À apprivoiser",
       "grange": "À la Grange",
       "repos": "Au repos"
     },
     "repos": {
-      "wounded": "Blessée, {n} j",
-      "fatigued": "Fatiguée, {n} j"
+      "wounded": "Blessé, {n} j",
+      "fatigued": "Fatigué, {n} j"
     },
     "entretien": "{n} PO par jour",
     "apprivoiser": "{p} % par jour",

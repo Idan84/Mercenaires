@@ -156,7 +156,7 @@
     },
     {
       "id": "mount",
-      "label": "Monture / Animal de combat",
+      "label": "Compagnon animal",
       "group": "mount",
       "order": 40
     }

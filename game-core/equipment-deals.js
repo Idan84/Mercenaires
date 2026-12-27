@@ -108,10 +108,10 @@
       // Monture (Idan, 2026-11-07 : « S'il accepte il a la monture dans son inventaire en statut "non equipable". Pour
       // pouvoir l'équiper […], il doit passer du temps chez le dresseur ») : seulement celle qu'il a apprivoisée.
       if(slot==="mount"){
-        if(item.itemType!=="mount") return no("Cet emplacement reçoit une monture.");
+        if(item.itemType!=="mount") return no("Cet emplacement reçoit un compagnon animal.");
         return item.tamedBy!=null&&item.tamedBy===mercenary?.id?{ok:true}:no("Il doit d’abord l’apprivoiser chez le Dresseur.");
       }
-      if(item.itemType==="mount") return no("Une monture va dans son emplacement de monture.");
+      if(item.itemType==="mount") return no("Un compagnon animal va dans son propre emplacement.");
       const match=String(slot).match(WEAPON_SLOT);
       if(!match||item.itemType!=="weapon") return no("Cet objet ne va pas dans cet emplacement.");
       const weapon=weapons.get(item.name)||{};

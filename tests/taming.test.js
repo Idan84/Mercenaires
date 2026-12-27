@@ -60,7 +60,7 @@ student.alignment = "Chaotique mauvais";
 assert.equal(taming.canTame(state, student, horse.id).reason, "Il faut d’abord construire la Grange du dresseur.");
 state.company.camp.buildings = {trainer_barn: {level: 1, construction: null}, trainer_stables: {level: 2, construction: null}};
 assert.equal(taming.canTame(state, student, horse.id).ok, true);
-assert.equal(taming.canTame(state, other, horse.id).reason, "Cette monture n’est pas à lui.");
+assert.equal(taming.canTame(state, other, horse.id).reason, "Ce compagnon n’est pas à lui.");
 ogre.people = "Ogre";
 const ogreHorse = give(ogre, "Destrier");
 assert.equal(taming.canTame(state, ogre, ogreHorse.id).reason, "Il est trop grand pour la monter.", "un ogre ne monte pas un cheval");
@@ -115,7 +115,7 @@ started = taming.start(state, student.id, horse.id);
 let [report] = rules.advanceTime(state, 1);
 assert.deepEqual(report.taming.started.map(s => s.mercenary.id), [student.id]);
 assert.deepEqual([report.taming.tested.length, taming.tamingOf(state, student.id).status], [0, "active"]);
-assert.equal(taming.busyReason(state, student.id), "Il apprivoise sa monture à la Grange du dresseur.");
+assert.equal(taming.busyReason(state, student.id), "Il apprivoise son compagnon à la Grange du dresseur.");
 assert.deepEqual(student.history.log.filter(e => e.kind === "taming").map(e => e.mount), ["Destrier"]);
 // Premier test, raté ; le Dresseur gagne 5 XP de Transmission du savoir par élève.
 const transmission = Number(trainer.skills.camp["Transmission du savoir"]);
@@ -133,7 +133,7 @@ assert.deepEqual(report.taming.tamed.map(t => [t.mercenary.id, t.mount.id, t.day
 assert.equal(horse.tamedBy, student.id);
 assert.equal(taming.tamingOf(state, student.id), null, "il sort de la Grange");
 assert.deepEqual(student.history.log.filter(e => e.kind === "taming_done").map(e => e.days), [2]);
-assert.equal(taming.canTame(state, student, horse.id).reason, "Il l’a déjà apprivoisée.");
+assert.equal(taming.canTame(state, student, horse.id).reason, "Il l’a déjà apprivoisé.");
 assert.equal(deals.slotAccepts(student, "mount", horse).ok, true);
 const placed = deals.rearrange(state, {mercenaryId: student.id, itemId: horse.id, slot: "mount"});
 assert.equal(placed.ok, true, placed.reason);
@@ -179,7 +179,7 @@ assert.ok(html.indexOf("/core/taming.js") > 0 && html.indexOf("/core/taming.js")
 // Le Dresseur se nomme sur la page de la Grange (Idan, 2026-12-23 : plus dans la fenêtre Construction).
 assert.match(read("game-core/camp-posts.js"), /key:"trainer"[^}]*building:"trainer_barn"/);
 assert.match(read("prototype-web/tavern-ui.js"), /logTaming\(report\.taming\)/);
-assert.match(read("prototype-web/ui.js"), /\{kind:"steward",label:"Apprivoise sa monture"\}/);
+assert.match(read("prototype-web/ui.js"), /\{kind:"steward",label:"Apprivoise son compagnon"\}/);
 const fmt = value => String(Math.round(Number(value) || 0));
 const esc = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const lines = [];

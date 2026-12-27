@@ -596,7 +596,7 @@ function renderBuildingPost(post,panel){
 // dans l'école de magie. Montures idem ») : les manuels à l'École, les montures sans cavalier à la Grange ; un clic ouvre
 // le même menu qu'à l'Intendance (« Apprendre à… », « Proposer à… » et « Relâcher » ; deal-ui.js).
 const BUILDING_STOCK={magic_school:{kind:"manual",title:"Manuels",empty:"Aucun manuel dans la bibliothèque."},
-  trainer_barn:{kind:"mount",title:"Montures sans cavalier",empty:"Aucune monture à l’Intendance."}};
+  trainer_barn:{kind:"mount",title:"Compagnons animaux",empty:"Aucun compagnon animal à l’Intendance."}};
 function buildingStockHtml(c,code){
   const spec=BUILDING_STOCK[code];
   if(!spec||typeof stockGroups!=="function"||typeof renderStockTile!=="function") return "";

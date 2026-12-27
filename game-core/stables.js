@@ -136,7 +136,7 @@
       const stock=state.company.stock||[],item=stock.find(i=>isMount(i)&&String(i.id)===String(id));
       if(!item){
         const owned=mountsOf(state).find(i=>String(i.id)===String(id));
-        return {ok:false,reason:owned?"Elle appartient à "+(ownerOf(state,owned)?.name||"un mercenaire")+".":"Monture introuvable."};
+        return {ok:false,reason:owned?"Il appartient à "+(ownerOf(state,owned)?.name||"un mercenaire")+".":"Compagnon introuvable."};
       }
       state.company.stock=stock.filter(i=>i!==item);
       return {ok:true,mount:item};
@@ -218,7 +218,7 @@
       const unused=list.filter(n=>!used.has(n));
       let name=unused.length?unused[Math.floor(random()*unused.length)]:null;
       if(!name){
-        const base=list.length?list[Math.floor(random()*list.length)]:(sheetOf(item)?.nom||"Monture");
+        const base=list.length?list[Math.floor(random()*list.length)]:(sheetOf(item)?.nom||"Compagnon");
         let n=2;
         while(used.has(base+" "+n)) n++;
         name=base+" "+n;
@@ -265,7 +265,7 @@
     // Le renommer librement (Idan, 2026-11-07 : « renommer un mercenaire ou un animal librement »).
     function rename(state,id,name){
       const item=mountById(state,id),clean=cleanName(name);
-      if(!item) return {ok:false,reason:"Monture introuvable."};
+      if(!item) return {ok:false,reason:"Compagnon introuvable."};
       if(!clean) return {ok:false,reason:"Il faut un nom."};
       const before=item.petName||item.name;
       item.petName=clean;

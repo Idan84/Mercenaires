@@ -11,7 +11,7 @@
     "kinds": {
       "salary": "Salaires",
       "bonus": "Primes",
-      "upkeep": "Entretien de sa monture"
+      "upkeep": "Entretien de son compagnon"
     },
     "question": "Quelles sont nos dettes ?",
     "summary": "Il nous reste à verser {montant} PO, capitaine.",

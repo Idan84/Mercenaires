@@ -18,7 +18,7 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 // 2026-12-20), « En bref » ouvert d'abord,
 // le menu de discussion sans bouton ; chaque bloc posé a son rendu ; ses images sont celles du jeu.
 assert.deepEqual(data.onglets.filter(o=>o.barre!==false).map(o=>o.court),
-  ["En bref","Équipement","Magie","Compétences","Monture","Évolution","Contrat","Camp","Historique"]);
+  ["En bref","Équipement","Magie","Compétences","Compagnon","Évolution","Contrat","Camp","Historique"]);
 assert.equal(data.ouvert,"profil");
 assert.deepEqual(data.onglets.filter(o=>o.barre===false).map(o=>o.court),["Discussions"]);
 assert.deepEqual(data.blocs.map(b=>b.id).sort(),["a-camp","b-bande","b-equipement","b-magie","b-progres","bio","co-registre","e-bilan","e-silhouette","e-tiroir","etat","ev-graphe","ev-liste","h-journal","k-animal","k-aptitudes","k-conseils","k-liste","k-predilection",
@@ -1103,7 +1103,7 @@ for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_
 // 15. La monture et le lieutenant (Idan, 2026-12-20 : « Oui, ajoute les deux ») : lui proposer une monture de l'Intendance
 // (l'échange habituel, dans la bulle) ; à un lieutenant, lui confier quelqu'un à rendre plus courageux ou plus respectueux
 // (une demande par jour, sa réponse le lendemain). Rien s'il n'y a rien à proposer : pas de bouton grisé.
-assert.equal(discussion.proposer_monture,"Lui proposer une monture");
+assert.equal(discussion.proposer_monture,"Lui proposer un compagnon");
 assert.match(ui,/if\(ficheMontures\(c\)\.length\) actions\.push\(\{cle:"montures",libelle:copy\.proposer_monture/);
 assert.match(ui,/actions\.push\(\.\.\.ficheLieutenantDemandes\(c\)\);/);
 assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>runDeal({member:c.id,slot:dealRules().INVENTORY,stock:cle.slice(8)}));'));
@@ -1678,15 +1678,15 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   // Les autres : le capitaine et l'autre mercenaire (ficheComparer ignore les valeurs à 1 ou moins).
   assert.ok(v.competences[0].comp.max>=20);
   // Ses montures, et leur statut ; la première choisie par défaut.
-  assert.deepEqual(v.montures.map(x=>[x.espece,x.statut,x.choisie]),[["Destrier","Équipée",true],["Licorne","À apprivoiser",false],
-    ["Loup","Au repos",false],["Pégase","Apprivoisée",false],["Tricératops","À la Grange",false]]);
+  assert.deepEqual(v.montures.map(x=>[x.espece,x.statut,x.choisie]),[["Destrier","Équipé",true],["Licorne","À apprivoiser",false],
+    ["Loup","Au repos",false],["Pégase","Apprivoisé",false],["Tricératops","À la Grange",false]]);
   assert.ok(v.montures.every(x=>x.nom&&x.nom!==x.espece),"un nom donné à l'arrivée");
   assert.deepEqual([v.montures[0].src,v.montures[0].icone,v.montures[1].src],["assets/montures/destrier/destrier-1-carre.webp",'<svg data-k="mount"></svg>',""]);
   assert.equal(v.montures[1].icone,'<svg data-k="mount"></svg>',"sans avatar : le cadre provisoire");
   // Le détail du destrier : sa fiche, son attaque, l'ordre des caractéristiques de la fiche d'un mercenaire.
   let d=v.detail;
   assert.deepEqual([d.espece,d.famille,d.statut,d.alignement,d.entretien,d.logement,d.apprivoiser,d.trop_grand,d.renommable],
-    ["Destrier","Équidés","Équipée","Neutre","10 PO par jour","Écuries","","",true]);
+    ["Destrier","Équidés","Équipé","Neutre","10 PO par jour","Écuries","","",true]);
   assert.equal(d.portrait,"assets/montures/destrier/destrier-1-portrait.webp");
   assert.deepEqual(d.attaque,{nom:"Sabots",degats:"10 à 80 PV",penetration:"Contondant"},"le type de son coup, sans pénétration");
   assert.deepEqual(d.caracs.map(c=>c.nom).slice(0,6),["Force","Constitution","Dextérité","Vitesse","Endurance","Esquive"]);
@@ -1702,7 +1702,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.deepEqual(d.sorts.length,1);
   require("node:vm").runInContext("FICHE.choix.monture='mo-loup'",ctx);
   d=vue().detail;
-  assert.deepEqual([d.statut,d.etat,d.logement],["Au repos","Blessée, 3 j","Chenil"]);
+  assert.deepEqual([d.statut,d.etat,d.logement],["Au repos","Blessé, 3 j","Chenil"]);
   assert.deepEqual(d.particularites.map(x=>x.nom),["Compagnon"]);
   require("node:vm").runInContext("FICHE.choix.monture='mo-pegase'",ctx);
   assert.deepEqual(vue().detail.particularites.map(x=>x.nom),["Vol","Charge aérienne"]);
@@ -1748,7 +1748,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   m.items=[];
   const sans=vue();
   assert.equal(sans.detail,null);
-  assert.match(peindre("mo-detail",{monture:sans}),/Aucune monture/);
+  assert.match(peindre("mo-detail",{monture:sans}),/Aucun compagnon/);
   assert.equal(peindre("mo-montures",{monture:sans}),"");
   assert.equal(sans.competences.length,10);
   donne("papillon_telepathe",{petName:"<Songe>"});

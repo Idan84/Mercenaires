@@ -57,7 +57,7 @@ function rosterStatus(c){
   if(poisonStudy) return campaignRules().poisonStudy.isPlanned(poisonStudy)?{kind:"available",label:"Entre au Labo demain"}:{kind:"steward",label:"Apprend l’empoisonnement"};
   // Apprivoise sa monture à la Grange du dresseur (Idan, 2026-11-07).
   const taming=game.campaign&&typeof campaignRules==="function"&&campaignRules().tamingRules?campaignRules().tamingRules.tamingOf(game.campaign,c.id):null;
-  if(taming) return campaignRules().tamingRules.isPlanned(taming)?{kind:"available",label:"Entre à la Grange demain"}:{kind:"steward",label:"Apprivoise sa monture"};
+  if(taming) return campaignRules().tamingRules.isPlanned(taming)?{kind:"available",label:"Entre à la Grange demain"}:{kind:"steward",label:"Apprivoise son compagnon"};
   // Bûcheron du jour, ou de demain (Idan, 2026-11-03).
   const lumber=game.campaign&&typeof campaignRules==="function"&&campaignRules().lumberjacks?campaignRules().lumberjacks.busyReason(game.campaign,c.id):null;
   if(lumber) return lumber.includes("demain")?{kind:"available",label:"Bûcheronne demain"}:{kind:"steward",label:"Bûcheronne"};
@@ -784,7 +784,7 @@ function renderEquipment(c) {
     <div class="gear-side">
       ${renderDamageCard(c)}
       <section class="gear-card"><h4>Set de rechange${member?`<button type="button" class="gear-swap" data-swap-sets title="Échanger avec le set 1" aria-label="Échanger avec le set 1">⇄</button>`:""}</h4>${spare.map(weaponRow).join("")}</section>
-      <section class="gear-card"><h4>Monture</h4>${mount?`<div class="gear-row">${gearTile(mount,mountItem)}<span class="gear-row-text"><strong>${mountItem?esc(mountItem.name):"Aucune"}</strong></span></div>`:""}</section>
+      <section class="gear-card"><h4>Compagnon animal</h4>${mount?`<div class="gear-row">${gearTile(mount,mountItem)}<span class="gear-row-text"><strong>${mountItem?esc(mountItem.name):"Aucune"}</strong></span></div>`:""}</section>
     </div>
     <div class="equipment-mannequin gear-doll" aria-label="Silhouette du mercenaire et son équipement">
       ${silhouette?`<img class="equipment-mannequin-image" src="${esc(silhouette)}" alt="" decoding="async" onload="this.parentElement.classList.add('equipment-mannequin--loaded')" onerror="this.remove()">`:""}

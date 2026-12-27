@@ -688,11 +688,17 @@ type sans avatar : un cadre provisoire sur la fiche. La mise en ligne crée le d
   avatars en reçoit un dès qu'il en existe pour son type. Règle : `game-core/stables.js`, `giveAvatar`.
 - « On pourra utiliser aussi ses avatars pour le combat » : pas encore branché.
 
-### L'onglet Monture de la fiche complète (Idan, 2026-12-21)
+### L'onglet Compagnon de la fiche complète (Idan, 2026-12-21)
 
 « Donc faut ses compétences. Ses montures et quand on clique sur une des montures, on a le détail de la monture » ;
 « Affichons les neufs ». En mode contenu (la passe de design viendra) ; blocs de la bible `k-animal`, `mo-montures`,
 `mo-detail` ; mots : `character-sheet-copy.json`, `monture`.
+
+Le mot (Idan, 2026-12-27 : « On remplace Monture par compagnon animal.. Personne ne monte certains papillons » ; « Si
+Compagnon animal ne rentre pas (trop long, on met Compagnon ») : l'animal d'un mercenaire est son **compagnon animal**,
+« Compagnon » quand la place manque (l'onglet de la fiche et de l'Intendance, l'emplacement de l'Équipement, la fiche
+au survol, l'En bref), ses statuts au masculin (Équipé, Apprivoisé, Blessé). « Monture » reste là où l'on monte
+vraiment : les cultures cavalières, la monture volante, les cavaliers ennemis, le combat à cheval.
 
 - **En haut** : Compagnon animal, puis ses neuf familles (`skills.json`) ; au survol, la compagnie (la moyenne des
   autres, de min à max).

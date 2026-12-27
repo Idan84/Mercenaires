@@ -32,7 +32,7 @@ assert.deepEqual(values("reputation", ["1 étoile de bronze", "3 étoiles de bro
 assert.deepEqual(values("affinite", ["2 cœurs", "7 cœurs"]), ["7 cœurs", "2 cœurs"]);
 assert.deepEqual(values("salaire", ["40 à 49 PO", "20 à 29 PO"]), ["20 à 29 PO", "40 à 49 PO"]);
 assert.deepEqual(values("ascendance", ["Sans ascendance", "Sang de troll"]), ["Sang de troll", "Sans ascendance"]);
-assert.deepEqual(values("monture", ["Sans monture", "Monture apprivoisée", "Équidé"]), ["Équidé", "Monture apprivoisée", "Sans monture"]);
+assert.deepEqual(values("monture", ["Sans compagnon", "Compagnon apprivoisé", "Équidé"]), ["Équidé", "Compagnon apprivoisé", "Sans compagnon"]);
 
 // 3. Classer par : réputation, salaire, affinité, puis les armes par famille, les écoles, les métiers du camp.
 const options = UI.rosterClassementOptions(info);

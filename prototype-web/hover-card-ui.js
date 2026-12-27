@@ -445,7 +445,7 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
   const showMagic=hidden("magic")||d.schools.length>0;
   const magic=showMagic?`<div class="hc-magic"><h4 class="hc-heading">Magie</h4>
     ${hidden("magic")?hoverUnknown:`<div class="hc-schools" style="--n:${d.schools.length}">${d.schools.map(school).join("")}</div>`}</div>`:"";
-  const steed=showSteed?`<div class="hc-mount"><h4 class="hc-heading">Monture</h4>${hoverMountPortrait(d.mount,d.mountItem)}</div>`:"";
+  const steed=showSteed?`<div class="hc-mount"><h4 class="hc-heading">Compagnon</h4>${hoverMountPortrait(d.mount,d.mountItem)}</div>`:"";
   const foot=magic||steed?`<div class="hc-foot${magic&&steed?" is-2":""}">${magic}${steed}</div>`:"";
   // Les tags : la plaque de leur type ; « +N autres points forts » montre au survol, sur un petit parchemin, les tags qu'elle cache,
   // dans leur forme normale (Idan, 2026-11-29 : « pour qu'on comprenne bien »).

@@ -28,7 +28,8 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Bulles de la fiche complète : une seule définition au lieu de trois.
 - [x] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4) : la fiche
   complète passe par `CultureCuirs.cartouche`, avec les réglages du kit.
-- [x] La section `cuirs` de l'export (recopiée à la main dans `build-fiche-complete.js`) est retirée : plus rien ne la lisait.
+- [x] La section `cuirs` de l'export (recopiée à la main dans `build-fiche-complete.js`) est retirée : plus rien
+  ne la lisait.
 - [x] Recette des cuirs : plus de copie dans `styles.css` (`.hc-leather` lit les seules variables du module).
 - [ ] Bible : la recette des cuirs recopiée dans `css_commun` ; avec le CSS commun.
 - [ ] Bible : le préambule recopié dans chaque rendu passe dans `css_commun` ; `.bouton--off` lit le grisé commun.

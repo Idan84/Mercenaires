@@ -63,11 +63,12 @@
     }
     function isLieutenant(state,m){ return Boolean(m)&&lieutenantIds(state).includes(m.id); }
     // Les mercenaires qui comptent pour les 10 : la compagnie sans le capitaine, l'intendant, le médecin ni le directeur de
-    // l'École ou un maître (camp-posts.js).
+    // l'École ou un maître (camp-posts.js), ni les prisonniers du Cachot (Idan, 2026-12-27 : « Non. Mais quand on passe sous
+    // le seuil de mercenaires, ça ne change rien » : le lieutenant garde son grade, blocker ne fait que bloquer le suivant).
     function countedMembers(state){
       const company=state.company;
       return rosterOf(state).filter(m=>m.id!==company.captainId&&m.id!==company.intendantId&&(company.medicId==null||m.id!==company.medicId)
-        &&!Posts.postOf(state,m)).length;
+        &&!Posts.postOf(state,m)&&!m.dungeon).length;
     }
     // Postes ouverts : le plus petit des quartiers construits et des dizaines de mercenaires.
     function openPosts(state){
@@ -80,7 +81,7 @@
       if(have>=(Number(quarters(state))||0)) return {kind:"quarters",reason:"Il faut un quartier du lieutenant libre : construisez-en un au dortoir."};
       const needed=(have+1)*C.perLieutenant;
       if(countedMembers(state)<needed) return {kind:"members",needed,
-        reason:`Il faut ${needed} mercenaires dans la compagnie pour ${have?"un lieutenant de plus":"un lieutenant"} (capitaine et intendant non compris).`};
+        reason:`Il faut ${needed} mercenaires dans la compagnie pour ${have?"un lieutenant de plus":"un lieutenant"} (capitaine, postes du camp et prisonniers non compris).`};
       return null;
     }
 

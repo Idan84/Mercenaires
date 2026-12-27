@@ -281,8 +281,8 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   carré s'ouvre si les mercenaires suffisent (10 par lieutenant), sinon la fenêtre dit pourquoi ; le choix montre six
   cartes par page, une carte propose le poste. Sous le titre, le nombre de quartiers seul (Idan, 2026-12-24).
 - **Combien** : **10 mercenaires par lieutenant** (20 pour le deuxième…) et **un quartier** chacun. Le capitaine et
-  l'intendant ne comptent pas dans les 10 ; les lieutenants, oui. Si l'effectif baisse, il garde son grade, mais on n'en
-  nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir
+  l'intendant ne comptent pas dans les 10, ni les prisonniers du Cachot (Idan, 2026-12-27) ; les lieutenants, oui. Si
+  l'effectif baisse, il garde son grade, mais on n'en nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir
   intendant (à confirmer).
 - **Promotion** : il accepte forcément, mais demande **salaire × (1 + Intelligence / 100)** ; **la prime de mission ne
   bouge pas**. On négocie comme avec une recrue (doc 14 §9, salaire seul), sans offrir moins que son salaire actuel ; là
@@ -831,6 +831,10 @@ les trophées.
   une relance a échoué (« Au cachot ! ») ;
 - **tout de suite, jusqu'à ce qu'on le libère** ; il ne compte pas au dortoir (Idan, 2026-12-27 : « Il ne compte nulle
   part, ne mange pas à la cantine. D'ailleurs, il ne compte pas au dortoir non plus ») ;
+- **à sa libération, sans lit** si le dortoir s'est rempli entre-temps (Idan, 2026-12-27 : « On accepte le débordement,
+  mais on empêche le recrutement. S'il n'y a pas de lit pour lui, il reste en permanence dans un état fatigué ») : le
+  dortoir déborde, on ne recrute plus, et il reste **fatigué** (« Fatigué · sans lit ») jusqu'au matin où un lit se
+  libère (une place libérée, un dortoir agrandi) ; blessé, sa blessure passe d'abord ;
 - il **perd son poste** (intendant, médecin, directeur, maître, lieutenant) et quitte sa corvée et son apprentissage
   (comme une sortie ordinaire) ;
 - **affinité −10** en entrant, **−2 chaque matin**, qui **ne reviennent pas** à la libération ;

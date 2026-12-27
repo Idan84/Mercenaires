@@ -74,6 +74,8 @@
       if(!isJailed(m)) return no("Il n’est pas au cachot.");
       const days=Math.max(0,state.day-(Number(m.dungeon.since)||state.day));
       delete m.dungeon;
+      // Sans lit si le dortoir s'est rempli entre-temps (campaign.js, bedAfterRelease).
+      camp?.released?.(state,m);
       History?.record(m,state.day,"dungeon_release",{days});
       return {ok:true,mercenary:m,days};
     }

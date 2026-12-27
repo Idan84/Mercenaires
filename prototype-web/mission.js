@@ -878,6 +878,8 @@ function tickMissionNaturalRegeneration(unit){
 // Un blessé de la compagnie ne peut pas partir en mission (10-mission-time §4 à §6) ; un fatigué, si (Idan, 2026-11-10).
 function recoveryLabel(c){
   if(!c.recovery) return "";
+  // Sans lit (campaign.js, settleBeds) : fatigué tant qu'il n'a pas de lit, pas en jours.
+  if(c.recovery.noBed) return "Fatigué · sans lit";
   return (c.recovery.kind==="wounded"?"Blessé":"Fatigué")+" · "+c.recovery.daysLeft+" j";
 }
 const missionWounded=c=>c?.recovery?.kind==="wounded";

@@ -692,6 +692,24 @@
     function dormitoryFree(state){
       return state.company.camp.dormitoryCapacity-dormitoryUsed(state);
     }
+    // Sans lit (Idan, 2026-12-27 : « On accepte le débordement, mais on empêche le recrutement. S'il n'y a pas de lit pour
+    // lui, il reste en permanence dans un état fatigué ») : le prisonnier libéré quand le dortoir est plein (noBed). Le
+    // recrutement attend une place (dormitoryFree, hire). Tant que le dortoir déborde, il est fatigué (recovery.noBed, qui ne
+    // se compte pas en jours) ; dès qu'il y a un lit (une place libérée, un dortoir agrandi), sa fatigue s'arrête. Blessé, sa
+    // blessure passe d'abord.
+    function settleBeds(state){
+      const over=dormitoryFree(state)<0;
+      for(const m of rosterOf(state)){
+        if(!m.noBed) continue;
+        if(!over){ delete m.noBed; if(m.recovery?.noBed) delete m.recovery; continue; }
+        if(m.recovery?.kind==="wounded") continue;
+        m.recovery={kind:"fatigued",daysLeft:1,sinceDay:m.recovery?.noBed?m.recovery.sinceDay:state.day,noBed:true};
+      }
+    }
+    function bedAfterRelease(state,m){
+      if(dormitoryFree(state)<0) m.noBed=true;
+      settleBeds(state);
+    }
 
     // Le prix des chantiers (Idan, 2026-12-24 : « on differe par la logique... mais au debut plutot du bois, quand on
     // monte, plus de pierres ») : en plus de l'or, du bois et de la pierre, pour 40 % du prix en or, comptés en unités.
@@ -1054,7 +1072,7 @@
       if(taming){ tamingRules.stop(state,taming.id); left.push("taming"); }
       return left;
     }
-    const dungeonRules=Dungeon?Dungeon.createDungeonRules({reference,camp:{buildingLevel,expeditionOf,leave:leaveForDungeon}}):null;
+    const dungeonRules=Dungeon?Dungeon.createDungeonRules({reference,camp:{buildingLevel,expeditionOf,leave:leaveForDungeon,released:bedAfterRelease}}):null;
     // La Cantine (Idan, 2026-11-08 ; règles : canteen.js) : salle de la Taverne, le plat du jour pour ceux qui sont au camp.
     const canteenRules=Canteen?Canteen.createCanteenRules({reference,progression,random,camp:{buildingLevel,awayOf:(state,id)=>awayOf(state,id)}}):null;
     // Les Écuries (Idan, 2026-11-07 ; règles : stables.js) : les montures capturées, leurs places et leur entretien.
@@ -1366,7 +1384,8 @@
       const recovered=[];
       const medic=medicOf(state);
       for(const mercenary of rosterOf(state)){
-        if(!mercenary.recovery) continue;
+        // Sans lit : fatigué tant qu'il n'a pas de lit, pas en jours (settleBeds).
+        if(!mercenary.recovery||mercenary.recovery.noBed) continue;
         mercenary.recovery.daysLeft-=1;
         if(mercenary.recovery.daysLeft<=0){
           const entry={mercenary,kind:mercenary.recovery.kind};
@@ -1390,6 +1409,7 @@
       if(progressRules) progressRules.recordAll(rosterOf(state),state.day);
       state.day+=1;
       const recovered=tracked(state,"soins",()=>recoverOneDay(state));
+      settleBeds(state);
       // Les rentrées avant les dépenses (Idan, 2026-12-01 : « fais les rentrées avant les dépenses, c'est plus simple ») :
       // la récompense d'une escouade qui rentre, l'or du Palais des plaisirs et l'acompte des gardes du corps qui partent
       // ce matin arrivent avant la paie.

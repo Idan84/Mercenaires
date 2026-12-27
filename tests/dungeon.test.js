@@ -129,4 +129,26 @@ const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8")
 assert.match(index,/<script src="\/core\/dungeon\.js"><\/script>/);
 assert.match(index,/<script src="dungeon-ui\.js"><\/script>/);
 
+// Sans lit (Idan, 2026-12-27 : « On accepte le débordement, mais on empêche le recrutement. S'il n'y a pas de lit pour lui,
+// il reste en permanence dans un état fatigué ») : le dortoir s'est rempli pendant qu'il était au cachot.
+{
+  const freedOne=state.company.roster.find(m=>m.id!==state.company.captainId&&!m.dungeon&&!m.recovery);
+  for(const x of state.company.roster) if(x.dungeon) dungeon.release(state,x.id);
+  const capacity=state.company.camp.dormitoryCapacity;
+  assert.equal(dungeon.jail(state,freedOne.id).ok,true);
+  state.company.camp.dormitoryCapacity=rules.dormitoryUsed(state);
+  delete freedOne.recovery;
+  assert.equal(dungeon.release(state,freedOne.id).ok,true);
+  assert.equal(rules.dormitoryFree(state)<0,true,"le dortoir déborde");
+  assert.deepEqual([freedOne.noBed,freedOne.recovery?.kind,freedOne.recovery?.noBed],[true,"fatigued",true],"fatigué sans lit");
+  rules.advanceTime(state,3);
+  assert.deepEqual([freedOne.noBed,freedOne.recovery?.kind],[true,"fatigued"],"toujours fatigué, jour après jour");
+  // Plus de recrutement tant qu'il manque un lit (signCandidate : dormitoryFree).
+  assert.ok(rules.dormitoryFree(state)<1);
+  // Un lit se libère (dortoir agrandi) : au matin, sa fatigue s'arrête.
+  state.company.camp.dormitoryCapacity=capacity;
+  rules.advanceTime(state,1);
+  assert.deepEqual([freedOne.noBed,freedOne.recovery],[undefined,undefined],"il a un lit");
+}
+
 console.log("Le Cachot : 1 cellule par niveau, −10 puis −2 par jour, pas de salaire, poste, corvée et apprentissage perdus, libérer — OK");

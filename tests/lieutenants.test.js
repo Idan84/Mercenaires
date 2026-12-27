@@ -59,7 +59,11 @@ state.company.roster.splice(state.company.roster.indexOf(squad[1]),1);
 state.company.roster.splice(state.company.roster.indexOf(squad[2]),1);
 assert.equal(rules.countedMembers(state),9,"l'intendant ne compte pas");
 assert.deepEqual(rules.blocker(state),{kind:"members",needed:10,
-  reason:"Il faut 10 mercenaires dans la compagnie pour un lieutenant (capitaine et intendant non compris)."});
+  reason:"Il faut 10 mercenaires dans la compagnie pour un lieutenant (capitaine, postes du camp et prisonniers non compris)."});
+// Le prisonnier du Cachot ne compte pas (Idan, 2026-12-27 : « Non. Mais quand on passe sous le seuil de mercenaires, ça ne
+// change rien »).
+{ const jailed=state.company.roster.find(m=>m.id!==state.company.captainId&&m.id!==state.company.intendantId);
+  jailed.dungeon={since:state.day}; assert.equal(rules.countedMembers(state),8,"le prisonnier ne compte pas"); delete jailed.dungeon; }
 state.company.roster.push(squad[1],squad[2]);
 
 // Qui : ni le capitaine, ni l'intendant ; un mercenaire en mission, si (Idan, 2026-12-27 : « On peut toujours nommer.

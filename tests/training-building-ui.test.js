@@ -10,6 +10,7 @@ const rows=require("../data/reference/camp-buildings.json").rows;
 const levels={ludus:3,ludus_force:2},work={},classes={},events={};
 let effects={};
 const box={innerHTML:"",classList:{toggle(key,on){classes[key]=on;},contains:key=>Boolean(classes[key])},
+  style:{setProperty(key,value){this[key]=value;}},
   addEventListener(type,fn){events[type]=fn;},querySelector(){return null;}};
 const rules={
   expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),campBuildingCodes:()=>rows.map(r=>r.code),
@@ -120,9 +121,26 @@ assert.match(box.innerHTML,/data-camp-build="ludus_force" disabled[^>]*>[\s\S]*?
 delete work.ludus_speed;
 room("ludus_force");
 // Échap ramène au bâtiment, puis ne fait plus rien ici.
+assert.equal(box.style["--fond-salle"],'url("assets/ludus/salles/force-02.webp")',"Meule 2 dans un Ludus 3");
 assert.equal(run("trainingBuildingUi.back()"),true);
+assert.equal(box.style["--fond-salle"],"none");
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 assert.equal(run("trainingBuildingUi.back()"),false);
+
+// Chaque fond référencé doit exister. Une salle absente ne charge aucune illustration.
+levels.ludus=10;
+for(const name of ["force","endurance","speed","dodge","constitution"]){
+  const key="ludus_"+name;
+  for(let n=0;n<=10;n++){
+    levels[key]=n;
+    room(key);
+    const asset=`assets/ludus/salles/${name}-${String(n).padStart(2,"0")}.webp`;
+    assert.equal(box.style["--fond-salle"],n?`url("${asset}")`:"none");
+    if(n) assert.ok(fs.existsSync(path.join(web,asset)),asset);
+  }
+  delete levels[key];
+}
+room("hall");
 
 // La condition d'une salle plus haute que le Ludus : grisée.
 levels.ludus=0;levels.ludus_force=0;

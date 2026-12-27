@@ -12,10 +12,12 @@
   const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
   // Les armes : bouclier, deux mains (martial.js).
   const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
-  const api=factory(bodySize,martial);
+  // Le tier d'un objet (item-rules.js).
+  const itemRules=typeof module!=="undefined"&&module.exports?require("./item-rules.js"):root.MercenairesItemRules;
+  const api=factory(bodySize,martial,itemRules);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProfile=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(BodySize,Martial){
+})(typeof globalThis!=="undefined"?globalThis:this,function(BodySize,Martial,ItemRules){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   // Effets qui passent par une créature (creatures) plutôt que par le code du sort (sorts).
   const SUMMON_EFFECTS=new Set(["invocation","resurrection"]);
@@ -203,8 +205,7 @@
       return best(["weapon_set_1_main","weapon_set_1_off","weapon_set_2_main","weapon_set_2_off"].map(slot=>{
         const item=(character.items||[]).find(i=>i.id===slots[slot]);
         const row=item&&weaponRows.find(w=>w.nom===item.name);
-        const tier=Math.min(4,Math.max(1,Math.round(Number(item?.tier)||1)));
-        return row?.aura_caracteristique==="Courage"?courage*(Number(row["aura_t"+tier])||0)/100:null;
+        return row?.aura_caracteristique==="Courage"?courage*ItemRules.tierValue(row,"aura",item)/100:null;
       }));
     }
 

@@ -14,10 +14,12 @@
 (function(root,factory){
   // Les armes et leur catégorie (martial.js).
   const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
-  const api=factory(martial);
+  // Le tier d'un objet (item-rules.js).
+  const itemRules=typeof module!=="undefined"&&module.exports?require("./item-rules.js"):root.MercenairesItemRules;
+  const api=factory(martial,itemRules);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesTagEngine=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Martial,ItemRules){
   // ---- Le langage des calculs ----
   const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
   // Une constante se lit par un nom simple (« seuil soin » → seuil_soin).
@@ -578,7 +580,7 @@
       let fouet=0;
       for(const s of ["weapon_set_1_main","weapon_set_1_off","weapon_set_2_main","weapon_set_2_off"]){
         const it=slot(s), w=it&&engine.weaponTemplate(it);
-        if(w?.aura_caracteristique==="Courage") fouet=Math.max(fouet,Number(w["aura_t"+Math.min(4,Math.max(1,Math.round(Number(it.tier)||1)))])||0);
+        if(w?.aura_caracteristique==="Courage") fouet=Math.max(fouet,ItemRules.tierValue(w,"aura",it));
       }
       put("aura.fouet","L'aura de son fouet (% du Courage de chaque allié proche)","Auras","nombre",fouet);
       put("aura.courage","Sa plus forte aura de courage en points (officier, ou son meilleur sort de commandement)","Auras","nombre",

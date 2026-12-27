@@ -9,12 +9,12 @@
   const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
   // Les armes et leur catégorie (martial.js).
   const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
-  // La qualité d'un objet sur une résistance (item-quality.js).
-  const itemQuality=typeof module!=="undefined"&&module.exports?require("./item-quality.js"):root.MercenairesItemQuality;
-  const api=factory(grid,odds,bodySize,martial,itemQuality);
+  // Le tier et la qualité d'un objet (item-rules.js).
+  const itemRules=typeof module!=="undefined"&&module.exports?require("./item-rules.js"):root.MercenairesItemRules;
+  const api=factory(grid,odds,bodySize,martial,itemRules);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize,Martial,ItemQuality){
+})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize,Martial,ItemRules){
   // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
   // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
@@ -369,13 +369,13 @@
         if(!template) return null;
         if(!servesStat(template.caracteristique,stat)){
           if(servesStat(template.malus_caracteristique,stat)){
-            const malus=Number(template["malus_t"+item.tier])||0;
+            const malus=ItemRules.tierValue(template,"malus",item);
             return malus?{item,slot,percent:-malus,bonus:-base*malus/100}:null;
           }
-          const malus=Number(template["malus_opposees_t"+item.tier])||0;
+          const malus=ItemRules.tierValue(template,"malus_opposees",item);
           return malus&&opposites(template.caracteristique).includes(stat)?{item,slot,percent:-malus,bonus:-base*malus/100}:null;
         }
-        const value=Number(template["bonus_t"+item.tier])||0;
+        const value=ItemRules.tierValue(template,"bonus",item);
         if(template.type_bonus==="points") return {item,slot,points:value,bonus:value};
         return {item,slot,percent:value,bonus:base*value/100};
       }).concat(heldWeaponBonuses(unit,stat,base)).filter(Boolean);
@@ -384,10 +384,7 @@
     // bonus_t1 à bonus_t4 ; Idan, 2026-10-29, par tier depuis le 2026-11-05) : Bâton long (Puissance magique), Bâton court
     // (Réserve de mana), Fouet (Charisme), Trident (Eau) : 5 / 10 / 15 / 20 % ; Marteau de guerre (Foudre), Épée à deux mains
     // (Feu) : 3 / 6 / 9 / 12 %. Deux bâtons courts se cumulent.
-    function weaponTierValue(weapon,prefix,item){
-      const tier=Math.min(4,Math.max(1,Math.round(Number(item?.tier)||1)));
-      return Number(weapon?.[prefix+"_t"+tier])||0;
-    }
+    const weaponTierValue=(weapon,prefix,item)=>ItemRules.tierValue(weapon,prefix,item);
     function heldWeaponBonuses(unit,stat,base){
       return [activeWeaponItem(unit),activeOffhandItem(unit)].map(item=>{
         const weapon=weaponTemplate(item),value=weaponTierValue(weapon,"bonus",item);
@@ -570,7 +567,7 @@
     // Poids du casque (Idan, 2026-10-25) : vitesse_t<tier> points de Vitesse en moins (Casque de constitution).
     function headgearSpeedPenalty(unit){
       const item=itemBySlot(unit,"head"),template=item?helmetByName.get(item.name):null;
-      return template?Number(template["vitesse_t"+item.tier])||0:0;
+      return template?ItemRules.tierValue(template,"vitesse",item):0;
     }
 
     // Essoufflement (Idan, 2026-12-24 : « La vitesse devrait décroître à chaque tour en fonction de l'endurance du
@@ -669,7 +666,7 @@
       if(!armor) return 0;
       const meta=PHYSICAL_TYPES.find(x=>x.name===type);
       if(!meta) return 0;
-      return ItemQuality.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
+      return ItemRules.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
     }
 
     // La valeur de l'armure portée contre un élément (« brûlant », « glaçant », « foudroyant », « corrosif » ; les plates
@@ -677,7 +674,7 @@
     function armorElementalResistance(unit,element){
       const item=armorItem(unit),armor=armorTemplate(item),meta=ELEMENTS[element];
       if(!armor||!meta?.armor) return 0;
-      return ItemQuality.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
+      return ItemRules.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
     }
     // Résistance à un type de dégâts (Idan, 2026-12-24 : « l'armure donne simplement des bonus de résistances physiques et
     // élémentaires » ; « On traite la magie comme les 3 dégâts physiques ») : celle du corps (+ Endurance / 10 pour les

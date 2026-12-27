@@ -1,0 +1,68 @@
+# À faire — l'index de JC
+
+Tenu par JC (Claude Code), mis à jour à chaque étape (Idan, 2026-12-27 : « Fais toi peut etre un index quelque part de
+tout ce qui doit etre fait pour ne pas oublier »). Ce n'est pas une source de règles : les décisions de jeu vivent dans
+`docs/design/`. Une case cochée part de la liste à l'étape suivante.
+
+Dernière mise à jour : 2026-12-27.
+
+## Factorisation (audit du 2026-12-27)
+
+Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mots), étape 3a en partie (un seul grisé,
+`prototype-web/commun.css`). Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
+
+### Je peux le faire seul
+
+Étape 3, les grosses retouches du design (une planche avant / après à chaque fois) :
+
+- [ ] Bouton brun et rouge : une seule découpe en neuf morceaux, coins préservés, survol rouge, même couleur de texte
+  (galerie, Mémorial, Journal, arrivée en mission, Intendance, marchés ; dans la bible, `.bouton` et `.bouton-eq`).
+- [ ] Croix de fermeture : une seule classe à la place de `.sheet-close`, `.register-close`, `.plain-close`, `.x` et
+  des autres ; un seul sélecteur pour le focus.
+- [ ] Cadre du parchemin : une seule technique ; l'épaisseur et l'ombre en jetons.
+- [ ] Jetons de la charte redéfinis localement (même nom, autre valeur).
+- [ ] Bulles de la fiche complète : une seule définition au lieu de trois.
+- [ ] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4).
+- [ ] Recette des cuirs encore recopiée hors de `culture-cuirs.js`.
+- [ ] Bible : le préambule recopié dans chaque rendu passe dans `css_commun` ; `.bouton--off` lit le grisé commun.
+- [ ] Infobulles : les `title=` natifs deviennent des `data-bulle` (survol, galerie, dortoir, marché, bouton Discuter
+  de la bible).
+- [ ] Marché de Serge : « Or insuffisant » devient le mot commun « Pas assez d’or », en bulle.
+- [ ] Images en double (par exemple `assets/arrival/brown.webp`, identique à `assets/creation/bouton-brun.webp`).
+
+Étape 4, au fil de l'eau (ce qui ne casse rien aujourd'hui) :
+
+- [ ] Grisé : les anciens boutons « primary », les cartes de directeur grisées et les réponses en texte seul.
+- [ ] Polices : chaque page charge d'autres graisses.
+- [ ] Titulaire d'un poste : trois composants ; carte claire (icône, titre, sous-titre, chevron) : trois gabarits.
+- [ ] Titres des parchemins et des registres ; filets (le jeton « trait » de la charte n'est pas utilisé).
+- [ ] Portrait sur parchemin (cinq cadres dorés en CSS) ; cadre de tier des objets (trois recettes).
+- [ ] Ligne choisie sur cuir rouge (six recettes) ; scène plein écran et centrage entre les barres.
+- [ ] Ligne d'état, case des esclaves, hauteur maximale ; anneau de focus et opacité « inactif ».
+- [ ] Petite étiquette en capitales (huit réglages) ; barres de défilement (trois politiques).
+- [ ] Réplique de dialogue (« Vous » et les guillemets) recopiée quinze fois ; bouton « Partir » : un seul helper.
+- [ ] Nomination : titres, légendes et cas vide (« Aucun candidat disponible », avec ou sans point).
+- [ ] Classes d'armure : quatre tables en code, une seule dans les données.
+- [ ] Dépenses du matin et lignes du journal.
+- [ ] Le féminin d'un mercenaire est encore testé à trois endroits (`missionFeminine`, `directorFill`, `isFemale`).
+- [ ] Audit des règles, points 9 à 25 : valeur par tier, salles accessibles, aura et fouet, tour de négociation (trois
+  fois), appui de l'intendant, Toucher d'un sort, gabarit des montures, pause des apprentissages, régression des écoles,
+  puissance de charge, compagnon prêt, qui peut partir, valeur d'une arme, bouclier et arme à deux mains, effets de la
+  qualité, salaire lu, styles de combat.
+- [ ] Réduire les doublons connus en touchant chaque zone.
+
+### À trancher par Idan
+
+- [ ] Répliques du lieutenant : « {mon lieutenant|ma lieutenante} » garde l'accord, ou passe au masculin, comme
+  le grade ?
+- [ ] Dispensaire (« blessures −X % ») et logements des animaux (« N places ») : une ligne d'effet dans
+  `camp-buildings.json` (elle s'afficherait en tête de leur parchemin) ?
+- [ ] Cachot : la pastille « Fatigué · sans lit » et la fatigue qui s'arrête le matin où un lit se libère.
+
+## Autres chantiers en attente
+
+- Retours de combat d'Idan, après la factorisation : le Crachat de venin ne marche pas sur un allié ; la vue ISO n'a
+  aucun décor ; les pictos au-dessus de l'avatar ne sont pas intégrés ; le socle ne marche pas quand un allié est caché.
+- Détails des travailleurs du Palais ; Cabane, Guilde, Cave ; titres et phrases des cinq salles de la Grange (Chatty) ;
+  picto des montures ; unité graphique de tous les parchemins.
+- Mise en ligne : rien depuis le 2026-12-27 matin (4b9e7fe) ; tout part sur un « Mettre en ligne » d'Idan.

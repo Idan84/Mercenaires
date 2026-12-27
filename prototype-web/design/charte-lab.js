@@ -112,10 +112,12 @@ const CharteLab=(()=>{
   // L'ombre du texte, comme dans le jeu (screen-ui.js, hudPerso) : fine et claire sous une encre sombre.
   const ombreDe=hex=>{ const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return .2126*r+.7152*g+.0722*b<140?"0 1px 0 rgba(255,255,255,.75)":"0 1px 3px rgba(0,0,0,.85)"; };
   const changees=()=>reglage.rows.filter(r=>ligneChangee(r.cle)).length;
-  // Les fonds du cuir de la culture : le cartouche du nom (haut de h) et un panneau de cuir, avec sa couleur.
-  const cartoucheCss=(cle,h)=>CUIR&&reglage.sources[cle]?CUIR.cartouche(reglage.sources[cle],cuirDe(cle),couleur(cle),h):"";
-  const panneauCss=cle=>CUIR&&reglage.sources[cle]?CUIR.panneau(reglage.sources[cle],cuirDe(cle),couleur(cle)):"";
-  const SOURCES={kit:"Texture du kit",barre:"Texture de la barre du camp",aucune:"Sans texture"};
+  // Le cartouche du nom (haut de h), comme dans le jeu : la texture du kit, sans la couleur de la culture (Idan,
+  // 2026-12-27 : « Les cartouches suivent la texture du kit »). Un panneau de cuir : la recette des cuirs de la culture
+  // (culture-cuirs.js : le cuir rouge, sa couleur en mode « color », son réglage).
+  const cartoucheCss=(cle,h)=>CUIR&&reglage.sources[cle]?CUIR.cartouche(reglage.sources[cle],h):"";
+  const panneauCss=cle=>CUIR?`${CUIR.style(cuirDe(cle),couleur(cle),"/")};${CUIR.FOND}`:"";
+  const SOURCES={kit:"Cartouche : texture du kit",barre:"Cartouche : texture de la barre du camp",aucune:"Cartouche : sans texture"};
 
   async function compute(){
     loadFonts();
@@ -124,7 +126,7 @@ const CharteLab=(()=>{
     return {tokens,readme};
   }
 
-  // Une ligne par culture : son cartouche du nom (le cuir de la culture, son ornement et « Titre »), son nom, un panneau
+  // Une ligne par culture : son cartouche du nom (la texture de son kit, son ornement et « Titre »), son nom, un panneau
   // de cuir, le nuancier et le code ; « Dépôt » remet la couleur du dépôt. Puis le style de son HUD. Le volet (▸) règle
   // le cuir (taille, voile) et montre le HUD sur la vraie barre du haut (avec les trois couleurs en personnalisé).
   function ligne(row){
@@ -144,7 +146,7 @@ const CharteLab=(()=>{
     </div>`;
   }
   // Le cuir : la taille et le voile (couleur, opacité) ; « Par défaut » remet le réglage sans enregistrement. L'aperçu : le
-  // cartouche du nom à la taille de la fiche au survol (81 px de haut) et un panneau de cuir, teints de sa couleur.
+  // cartouche du nom à la taille de la fiche au survol (81 px de haut, la texture du kit) et un panneau de cuir.
   function cuirPanneau(cle){
     const c=cuirDe(cle),src=reglage.sources[cle];
     if(!CUIR||!c||!src) return "";
@@ -372,8 +374,8 @@ const CharteLab=(()=>{
       +section("couleurs","Couleurs",colors(palette))
       +section("cultures","Couleurs des cultures",couleursHtml()+frame("Cultures","Les 32 cultures : picto, texture et ornement du titre, trois tons, phrase d'origine",2100),
         "Une couleur par culture, réglable ici : elle prime sur celle du dépôt dans le jeu et la Design Lab dès l'enregistrement. "
-        +"Elle teint le cuir de la culture : son cartouche du nom et ses panneaux de cuir. Le volet (▸) règle la taille du "
-        +"cuir et son voile, et montre le style du HUD de la culture (sombre, doré ou personnalisé) sur la vraie barre du "
+        +"Elle teint tous les cuirs de la culture : le cuir rouge du kit, en mode couleur ; le cartouche du nom garde la "
+        +"texture de son kit. Le volet (▸) règle la taille du cuir et son voile, et montre le style du HUD de la culture (sombre, doré ou personnalisé) sur la vraie barre du "
         +"haut. Plus bas, les trois tons de la charte, tirés de la texture de sa barre.")
       +section("typo","Styles de texte",typo(t.type))
       +section("ombres","Ombres",shadows(t.shadow.tokens),"Certaines s'emploient en ombre de texte ou en filtre (voir chaque usage) ; ici, toutes sous un carré.")

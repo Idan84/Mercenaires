@@ -60,7 +60,11 @@
         "ludus",
         "blade_circle",
         "watchtower",
-        "terror_cave"
+        "terror_cave",
+        "survival_academy",
+        "alchemy_lab",
+        "trainer_barn",
+        "pleasure_palace"
       ],
       "salles_de": [],
       "lieu": null,
@@ -74,7 +78,8 @@
         "maitre",
         [
           "construire_salle",
-          "entrainement"
+          "entrainement",
+          "ouvriers"
         ],
         "ameliorer"
       ]
@@ -87,7 +92,11 @@
         "ludus",
         "blade_circle",
         "watchtower",
-        "terror_cave"
+        "terror_cave",
+        "survival_academy",
+        "alchemy_lab",
+        "trainer_barn",
+        "pleasure_palace"
       ],
       "lieu": null,
       "balise": "aside",
@@ -100,6 +109,28 @@
         "phrase",
         [
           "entrainement"
+        ],
+        "ameliorer"
+      ]
+    },
+    {
+      "cle": "cachot",
+      "nom": "Le Cachot",
+      "pour": [
+        "dungeon"
+      ],
+      "salles_de": [],
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet",
+      "titre": null,
+      "entete": "header",
+      "avant": [],
+      "sous_titre": null,
+      "briques": [
+        [
+          "prisonniers",
+          "discussion_approfondie"
         ],
         "ameliorer"
       ]
@@ -312,5 +343,5 @@
       ]
     }
   ],
-  "row_count": 10
+  "row_count": 11
 }

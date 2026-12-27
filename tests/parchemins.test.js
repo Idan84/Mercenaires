@@ -34,8 +34,9 @@ const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,
   campBuildingEffectText:()=>"",campLevelTitle:()=>"Titre",levelSubtitle:(t,n,d)=>`<div class="stn">${t} ${n}${d&&d.length?" "+d:""}</div>`,
   buildingPost:code=>code==="ludus"?"doctore":null,currentSchoolDirector:()=>null,postNoun:()=>"Doctore",
   renderDirectorCard:({title})=>`<div class="carte">${title}</div>`,campPlansLabel:()=>({title:"Construire une salle",sub:"Plans"}),
-  dormitoryRow:({title})=>`<button>${title}</button>`,campPlansWindow:()=>'<section class="fenetre"></section>',
+  dormitoryRow:({title,disabled})=>`<button${disabled?" disabled":""}>${title}</button>`,campPlansWindow:()=>'<section class="fenetre"></section>',
   presenceTraining:code=>({button:"<button>À l’entraînement</button>",sheet:'<aside class="panneau"></aside>'}),
+  presenceTrainingText:row=>row?.entraine?"On y apprend.":"",schoolStudents:()=>[],
   campUpgradeRow:()=>'<div class="ameliorer"></div>'});
 vm.runInContext(fs.readFileSync(path.join(ROOT,"prototype-web/parchemin-ui.js"),"utf8"),ctx);
 const P=vm.runInContext("parcheminUi",ctx);
@@ -57,7 +58,12 @@ for(const b of known) assert.match(doc,new RegExp("\\| `"+b+"` \\|"),"doc 23 : l
 // La page d'un lieu : la sienne, ou celle des salles de son bâtiment ; sans page, rien.
 assert.equal(P.pageOf("ludus").cle,"batiment_entrainement");
 assert.equal(P.pageOf("ludus_force").cle,"salle_entrainement");
-assert.equal(P.pageOf("alchemy_lab"),null);
+// Puis l'Académie, le Labo, la Grange, le Palais (Idan, 2026-12-26 : « comme le Ludus ») et le Cachot ; pas encore la
+// Cabane, la Guilde ni la Cave.
+for(const code of ["survival_academy","alchemy_lab","trainer_barn","pleasure_palace"]) assert.equal(P.pageOf(code).cle,"batiment_entrainement",code);
+for(const code of ["survival_fire","alchemy_traps","trainer_stables","pleasure_backroom"]) assert.equal(P.pageOf(code).cle,"salle_entrainement",code);
+assert.equal(P.pageOf("dungeon").cle,"cachot");
+for(const code of ["lumber_camp","miners_guild","cellar"]) assert.equal(P.pageOf(code),null,code);
 
 // Le rendu : l'en-tête, les briques dans l'ordre, le menu, puis les panneaux et les fenêtres.
 let html=P.render(P.pageOf("ludus"),{c:{},code:"ludus",plans:true});
@@ -76,10 +82,37 @@ levels.ludus_speed=0;
 html=P.render(P.pageOf("ludus_speed"),{c:{},code:"ludus_speed"});
 assert.doesNotMatch(html,/batiment-menu/);
 assert.match(html,/<p class="batiment-phrase">« Le cochon est graissé/);
+// Un hall où l'on n'apprend rien et où personne n'est (la Grange) : pas d'« À l'entraînement » ; l'Académie, si.
+levels.trainer_barn=1;levels.survival_academy=1;
+assert.doesNotMatch(P.render(P.pageOf("trainer_barn"),{c:{},code:"trainer_barn"}),/À l’entraînement/,"le hall de la Grange");
+assert.match(P.render(P.pageOf("survival_academy"),{c:{},code:"survival_academy"}),/À l’entraînement/,"l'Académie apprend les Boucliers");
+// Ceux qui travaillent au Palais (lumber-ui.js) et les prisonniers du Cachot (dungeon-ui.js) : le module des
+// mercenaires présents ; la discussion approfondie, grisée.
+Object.assign(game.referenceData,{palaceDialogue:require("../data/reference/palace-dialogue.json"),dungeonDialogue:require("../data/reference/dungeon-dialogue.json")});
+Object.assign(rules,{palaceWorkers:{HALL:"pleasure_palace",slots:()=>2,entriesOf:()=>[{id:"a",startDay:5}]},
+  dungeonRules:{HALL:"dungeon",cells:()=>3,prisoners:()=>[{id:"p",name:"Bram"}],daysIn:()=>2}});
+Object.assign(ctx,{presenceButton:(key,title,sub)=>`<button data-presence-open="${key}">${title} · ${sub}</button>`,
+  presenceSheet:(key,{title,places,cards,empty})=>`<aside class="presence">${title} ${places.used}/${places.total} ${cards.join("")||empty}</aside>`,
+  presenceCard:(m,{detail})=>`<div class="carte-m">${m.name} ${detail}</div>`,
+  MercenairesRecruitDialogue:{fill:(text,vars)=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??""),firstName:m=>m.name}});
+for(const f of ["lumber-ui.js","dungeon-ui.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT,"prototype-web",f),"utf8"),ctx);
+const campagne={day:4,company:{roster:[{id:"a",name:"Aldo"}]}};
+levels.pleasure_palace=1;levels.dungeon=1;
+html=P.render(P.pageOf("pleasure_palace"),{c:campagne,code:"pleasure_palace"});
+assert.match(html,/<button data-presence-open="pleasure_palace">Au Palais · 1 mercenaire<\/button>/,"ceux qui travaillent au Palais");
+assert.match(html,/<aside class="presence">Au Palais 1\/2 <div class="carte-m">Aldo dès demain<\/div><\/aside>/);
+assert.doesNotMatch(html,/À l’entraînement/,"le hall du Palais n'apprend rien");
+html=P.render(P.pageOf("dungeon"),{c:campagne,code:"dungeon"});
+assert.match(html,/<nav class="batiment-menu" aria-label="Le Cachot"><button data-presence-open="dungeon">Au cachot · 1 mercenaire<\/button><button disabled>Avoir une discussion approfondie<\/button><\/nav>/,
+  "le Cachot : les prisonniers, puis la discussion grisée");
+assert.match(html,/<aside class="presence">Au cachot 1\/3 <div class="carte-m">Bram depuis 2 jours<\/div><\/aside>/);
+levels.dungeon=0;
+assert.doesNotMatch(P.render(P.pageOf("dungeon"),{c:campagne,code:"dungeon"}),/batiment-menu/,"pas encore bâti : ni prisonniers ni discussion");
+
 // Ce que fait le niveau (camp-buildings.json, effets_niveau) : ses variables, et une ligne vide si l'une vaut 0.
 const effetsCtx=vm.createContext({game,campaignRules:()=>({...rules,campBuildingEffects:()=>effetsValeurs}),esc:String,fmt:String,
   campDays:n=>n+" jours",campLevelTitle:()=>"Titre",levelSubtitle:(t,n,d)=>`<div class="stn">${(d||[]).join("|")}</div>`,
-  presenceTraining:()=>({button:"",sheet:""}),campUpgradeRow:()=>""});
+  presenceTraining:()=>({button:"",sheet:""}),presenceTrainingText:()=>"",schoolStudents:()=>[],campUpgradeRow:()=>""});
 let effetsValeurs={fatigueRelief:2,manaBonus:10};
 vm.runInContext(fs.readFileSync(path.join(ROOT,"prototype-web/parchemin-ui.js"),"utf8"),effetsCtx);
 const E=vm.runInContext("parcheminUi",effetsCtx);

@@ -129,7 +129,7 @@ function campPlansWindow(c,codes,{close,parent,vignette=()=>"",sub=()=>""}){
   const foot=busy?'<em>'+esc(busy.name)+' en chantier · fin des travaux au jour '+busy.construction.endDay+'</em>'
     :slavesToggle()+'<em>Coût en or +50 % · Durée divisée par deux</em>';
   return '<div class="plans-veil" '+close+' aria-hidden="true"></div><section class="dorm-sheet plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">'+
-    '<button class="plain-close" type="button" '+close+' aria-label="Fermer">×</button><header><h2 id="plans-title">Construction des salles</h2></header>'+
+    '<button class="plain-close croix" type="button" '+close+' aria-label="Fermer">×</button><header><h2 id="plans-title">Construction des salles</h2></header>'+
     '<div class="plans-grid">'+lines.join("")+'</div><footer>'+foot+'</footer></section>';
 }
 // Le chantier en cours, ou le bouton du prochain niveau avec son prix (grisé s'il manque de l'or ou, pour une salle de
@@ -269,7 +269,7 @@ function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",
   const shown=all.slice(campPresence.page*PRESENCE_PAGE,(campPresence.page+1)*PRESENCE_PAGE);
   if(lead&&!cards.length) shown.push(`<p class="presence-vide presence-vide--ligne">${esc(empty)}</p>`);
   return `<section class="dorm-sheet presence-sheet" aria-label="${esc(title)}">
-      <button type="button" class="sheet-close" ${close} aria-label="Fermer">×</button>
+      <button type="button" class="sheet-close croix" ${close} aria-label="Fermer">×</button>
       <h2 class="presence-titre">${esc(title)}</h2>
       ${places?`<div class="presence-jauge">${placesGauge(places.used,places.total,{icon:"mercenaires"})}</div>`:""}
       <p class="presence-texte">${esc(text)}</p>
@@ -703,7 +703,7 @@ parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-buil
 // Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
 // retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place
 // du nom du prochain niveau.
-parcheminBrique("fermer_construction",()=>'<button type="button" class="sheet-close" data-dorm-build-close aria-label="Fermer la construction">×</button>');
+parcheminBrique("fermer_construction",()=>'<button type="button" class="sheet-close croix" data-dorm-build-close aria-label="Fermer la construction">×</button>');
 parcheminBrique("chantier_dortoir",({c})=>{
   const work=c.company.camp.construction;
   return work?`<p class="dorm-work">${DORMITORY_HOURGLASS}${campWorkText(work,c.day)}</p>`:"";

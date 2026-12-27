@@ -104,8 +104,7 @@
 .magic-school .reading img{width:52px;height:52px}
 .magic-school .reading em{font-size:17px}
 :is(.magic-school,.training-building) .ledger button:focus-visible{outline:2px solid #925c22;outline-offset:3px}
-:is(.magic-school,.training-building) .plans .plain-close{position:absolute;top:31px;right:53px;width:50px;height:50px;padding:0;border:0;background:none;color:var(--bordeaux);font:500 48px/1 "EB Garamond",Georgia,serif}
-:is(.magic-school,.training-building) .plans .plain-close:hover{transform:scale(1.15)}
+:is(.magic-school,.training-building) .plans .plain-close{--croix-haut:31px;--croix-droite:53px}
 :is(.magic-school,.training-building) .plans:not(.ledger) header{padding-bottom:10px;border-bottom:1px solid #885e3699}
 :is(.magic-school,.training-building) .ledger .book strong{display:block;max-width:290px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* La Grange (barn-ui.js) : les montures sans cavalier, comme la Bibliothèque ; leur avatar carré, sinon la case

@@ -61,7 +61,7 @@ const dispensaryUi=(()=>{
     const pages=campPages(page,count,prev,next);
     return `<div class="dorm-sheet disp-register" aria-label="${esc(title)}">
       <header><h2>${esc(title)}</h2>${esc(caption)}</header>
-      <button type="button" class="register-close" ${close} aria-label="Fermer">×</button>
+      <button type="button" class="register-close croix" ${close} aria-label="Fermer">×</button>
       <div class="disp-grid">${content}</div>${pages}
     </div>`;
   }

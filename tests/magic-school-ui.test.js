@@ -153,7 +153,7 @@ assert.ok(sheet.indexOf("Braise")<sheet.indexOf("Tison"),"la meilleure Transmiss
 assert.match(sheet,/data-study-teacher="s1" data-teacher-id="3" data-bulle="Proposer Braise · Transmission 48"/);
 assert.match(sheet,/data-study-teacher="s1" data-teacher-id="4" disabled[^>]*>[\s\S]*?<em>Il est en mission\.<\/em>/);
 assert.doesNotMatch(sheet,/Onde/,"pas de professeur pour perfectionner (doc 12)");
-assert.match(sheet,/class="sheet-close" data-presence-close/);
+assert.match(sheet,/class="sheet-close croix" data-presence-close/);
 assert.ok(box.innerHTML.includes("interiors/Feu-"),"la salle reste derrière");
 // Son professeur : sa carte, à libérer ; le bouton le nomme.
 Object.assign(studies[0],{teacherId:3,teacherStarted:false});
@@ -169,7 +169,7 @@ assert.match(sheet,/data-teach-study="s1"[\s\S]*data-teach-study="s3"/);
 events.click({stopPropagation(){},target:{closest:s=>s==="[data-teach-study]"?{dataset:{teachStudy:"s3"}}:null}});
 sheet=box.innerHTML.split('class="dorm-sheet presence-sheet"')[1]||"";
 assert.match(sheet,/Onde apprend Trait de feu\./);
-assert.match(sheet,/class="sheet-close" data-teach-study=""/);
+assert.match(sheet,/class="sheet-close croix" data-teach-study=""/);
 events.click({stopPropagation(){},target:{closest:s=>s==="[data-teach-study]"?{dataset:{teachStudy:""}}:null}});
 assert.match(box.innerHTML,/data-teach-study="s3"/);
 // Changer de salle referme le parchemin.
@@ -434,7 +434,7 @@ for(const [room,name,spellName] of [
   assert.match(box.innerHTML,/<p>Manuels de sorts : Feu<\/p>/);
   assert.ok(box.innerHTML.includes("Boule de feu")&&!box.innerHTML.includes("Tsunami"),"les seuls manuels du Feu");
   assert.ok(box.innerHTML.includes("interiors/Feu-03.webp"),"la salle reste derrière");
-  assert.match(box.innerHTML,/class="plain-close" data-school="magic_room_fire"/);
+  assert.match(box.innerHTML,/class="plain-close croix" data-school="magic_room_fire"/);
   assert.ok(run("magicSchoolUi.back()"));
   assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Salle du Feu<\/p>/);
   click("magic_room_water");

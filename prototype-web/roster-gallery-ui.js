@@ -245,7 +245,7 @@ function rosterMenu(mode,group=0,index=0){
   const nav=names.map((name,i)=>rosterButton("group",esc(name),i===group?"on":"",i)).join("");
   dialog.dataset.group=group;
   dialog.innerHTML=`<h2 class="fleur" id="roster-menu-title">${all?"Filtres actifs":"Classer par"}</h2>
-    ${rosterButton("close","×","x","",false,"Fermer")}
+    ${rosterButton("close","×","x croix","",false,"Fermer")}
     ${all?`<div class="taglist">${items.join("")}</div>`:`<div class="cols"><div>${nav}</div><div>${items.join("")}</div></div>`}
     ${count>1?rosterPager(all?"tagsPage":"orderPage",page,count):""}`;
   if(!dialog.open) dialog.showModal();

@@ -222,7 +222,7 @@ const magicSchoolUi=(()=>{
   function parchment(title,caption,content,footer="",close=""){
     return `<div class="plans-veil" data-school="${close}" aria-hidden="true"></div>
       <section class="dorm-sheet plans ledger" role="dialog" aria-modal="true" aria-labelledby="plans-title">
-        <button type="button" class="plain-close" data-school="${close}" aria-label="Fermer">×</button>
+        <button type="button" class="plain-close croix" data-school="${close}" aria-label="Fermer">×</button>
         <header><h2 id="plans-title">${esc(title)}</h2><p>${esc(caption)}</p></header>
         ${content}${footer}
       </section>`;
@@ -340,7 +340,7 @@ const magicSchoolUi=(()=>{
     else if(previous!=="books") shelf=previous.startsWith("magic_room_")?previous:"";
     pupil="";
     selected=key;page=0;presenceReset();renderBuildingPage();
-    const focus=labels[key]?".register-close,.plain-close":key?".magic-sheet .titre-carte":'[data-school="'+previous+'"]';
+    const focus=labels[key]?".croix":key?".magic-sheet .titre-carte":'[data-school="'+previous+'"]';
     $("building-view").querySelector(focus)?.focus({preventScroll:true});
   }
   function navigate(key){
@@ -417,7 +417,7 @@ const magicSchoolUi=(()=>{
         lesson=book.dataset.schoolBook;
         page=0;
         renderBuildingPage();
-        box.querySelector(".register-close,.plain-close")?.focus({preventScroll:true});
+        box.querySelector(".croix")?.focus({preventScroll:true});
         return;
       }
       if(hit||step) event.stopPropagation();

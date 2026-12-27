@@ -284,7 +284,7 @@ assert.equal($("dormitory-build").hidden,false);
   for(const f of ["intendance.css","merchant-home.css","dispensary.css","baths.css","magic-school.css"])
     assert.doesNotMatch(web(f),/padding:40px 40px \d+px/,f+" : pas de marge intérieure locale");
 }
-assert.match(build(),/^<div class="dorm-sheet parchemin dorm-build-sheet">\s*<p class="titre-carte" tabindex="-1">Construction<\/p>\s*<button type="button" class="sheet-close" data-dorm-build-close/);
+assert.match(build(),/^<div class="dorm-sheet parchemin dorm-build-sheet">\s*<p class="titre-carte" tabindex="-1">Construction<\/p>\s*<button type="button" class="sheet-close croix" data-dorm-build-close/);
 assert.match(build(),/data-dorm-vip disabled>[\s\S]*?<b>Construire une chambre VIP<\/b><small>À venir<\/small>/);
 assert.match(sheet(),/data-dorm-build aria-pressed="true"/);
 assert.doesNotMatch(dormitory(),/← Ma Compagnie/,"pas de bouton retour : la barre du bas mène partout");

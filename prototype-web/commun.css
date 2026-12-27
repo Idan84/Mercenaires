@@ -16,3 +16,11 @@
 /* Le texte du bouton capitaine (bouton-brun.webp, rouge au survol), le même partout (audit, Idan, 2026-12-27 : six
    couleurs) ; la découpe en neuf morceaux est celle de .cap-btn (styles.css). */
 :root{--bouton-texte:#f0d395;--bouton-texte-survol:#ffe3a6}
+
+/* La croix d'un parchemin ouvert, la même partout (audit, Idan, 2026-12-27 : trois classes, deux couleurs, un survol présent
+   ou absent) : × bordeaux de 48 px, en haut à droite, qui grossit au survol (celle des registres et des plans). Un écran ne
+   règle que sa place : --croix-haut, --croix-droite. */
+:root .croix{position:absolute;top:var(--croix-haut,31px);right:var(--croix-droite,53px);z-index:2;width:50px;height:50px;
+  padding:0;border:0;background:none;color:var(--bordeaux,#7a1f1c);font:500 48px/1 "EB Garamond",Georgia,serif;cursor:pointer;
+  transition:transform .12s}
+:root .croix:is(:hover,:focus-visible){transform:scale(1.15)}

@@ -169,7 +169,7 @@ function rosterDetail(p,ranking){
     <div class="bioface">${rosterPortrait(p)}<div class="biotext">
       <h2>${esc(p.nom)}</h2><i>${rosterCulture(p)}</i>${rosterRoleHtml(p,true)}${rosterMetrics(p)}
     </div></div><div class="sheet">${body}</div>
-    <button type="button" data-character-id="${p.id}" class="action">Voir la fiche</button></article>`;
+    <button type="button" data-character-id="${p.id}" class="action cap-btn">Voir la fiche</button></article>`;
 }
 
 function rosterActiveFilters(){
@@ -209,7 +209,7 @@ function rosterFilters(view,info){
   return rosterButton("facet","‹   Tous les filtres","tofilters")+
     `<h3 class="f-title">${facet.titre}</h3>${note?`<p class="note">${note}</p>`:""}${rows.join("")||"Aucune option."}
     ${count>1?rosterPager("more",page,count):""}
-    <div class="apply">${rosterButton("reset","Tout effacer","action","",!rosterFacetSearch&&!rosterActiveFilters().length)}</div>`;
+    <div class="apply">${rosterButton("reset","Tout effacer","action cap-btn","",!rosterFacetSearch&&!rosterActiveFilters().length)}</div>`;
 }
 function rosterPager(action,page,count){
   return `<div class="summary">${rosterButton(action,"‹","",page-1,!page,"Page précédente")}
@@ -226,9 +226,9 @@ function rosterFooter(nb,page,count,manual,duo){
     buttons=rosterButton("page",rosterArrow(false),"",page-1,!page,"Page précédente");
     for(let i=start;i<Math.min(count,start+5);i++) buttons+=rosterButton("page",i+1,i===page?"sel":"",i);
     buttons+=rosterButton("page",rosterArrow(true),"",page+1,page===count-1,"Page suivante");
-  }else if(nb===2&&!manual&&!choosing) buttons=rosterButton("duo",duo?"Vue en cartes":"Comparer","action");
+  }else if(nb===2&&!manual&&!choosing) buttons=rosterButton("duo",duo?"Vue en cartes":"Comparer","action cap-btn");
   const action=choosing?rosterButton("cancel","Annuler","cancel"):
-    !manual&&nb>2?rosterButton("compare","Comparer deux membres","action"):"";
+    !manual&&nb>2?rosterButton("compare","Comparer deux membres","action cap-btn"):"";
   return `<span class="count">${text}</span>${buttons}<span class="hint">${action}</span>`;
 }
 
@@ -281,7 +281,7 @@ function rosterPaint(){
   $("roster-facets").innerHTML=rosterFilters(view,info);
   let html;
   if(!list.length){
-    html=`<div class="noresult">Aucun membre ne correspond à la recherche.${rosterButton("reset","Effacer les filtres","action")}</div>`;
+    html=`<div class="noresult">Aucun membre ne correspond à la recherche.${rosterButton("reset","Effacer les filtres","action cap-btn")}</div>`;
   }else if(duo||(!g.choosing&&list.length===1)){
     const schools=rosterFacetSelection.ecoles||[];
     const school=schools.length===1&&schools[0];

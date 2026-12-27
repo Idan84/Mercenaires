@@ -9,6 +9,10 @@
   color:var(--grise-texte);text-shadow:none;cursor:var(--grise-curseur)}
 :is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])::before{
   filter:var(--grise-filtre) drop-shadow(0 6px 6px rgba(0,0,0,.4))}
-:is(.qm-button,.offer-step):is(:disabled,[aria-disabled="true"]){filter:var(--grise-filtre);cursor:var(--grise-curseur)}
+.offer-step:is(:disabled,[aria-disabled="true"]){filter:var(--grise-filtre);cursor:var(--grise-curseur)}
 .carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]){cursor:var(--grise-curseur)}
 .carte-directeur .cd-parler:is(:disabled,[aria-disabled="true"]) img{filter:var(--grise-filtre) drop-shadow(0 2px 2px rgba(60,40,20,.4))}
+
+/* Le texte du bouton capitaine (bouton-brun.webp, rouge au survol), le même partout (audit, Idan, 2026-12-27 : six
+   couleurs) ; la découpe en neuf morceaux est celle de .cap-btn (styles.css). */
+:root{--bouton-texte:#f0d395;--bouton-texte-survol:#ffe3a6}

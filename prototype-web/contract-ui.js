@@ -441,10 +441,10 @@ function openExpeditionDialog(id,pick=false){
         "L’éclaireur repère le terrain et les ennemis en vue. Son animal le suit. <strong>S’il est capturé, seule une victoire le libérera.</strong>":
         "Vous pouvez rentrer au camp. <strong>Donnez vos ordres avant de passer au jour suivant.</strong>"}</div></div>
     </section>
-    <footer>${pick?`<button class="back">Retour</button><button class="btn primary" data-expedition-scout-go="${esc(id)}"><em></em><span></span></button>`:
+    <footer>${pick?`<button class="back">Retour</button><button class="btn primary cap-btn" data-expedition-scout-go="${esc(id)}"><em></em><span></span></button>`:
       `<button class="back" data-expedition-later>Plus tard</button><div class="actions">
-        <button id="expedition-dialog-scout" class="btn" data-expedition-scout="${esc(id)}"><em></em>Envoyer un éclaireur</button>
-        <button id="expedition-dialog-fight" class="btn primary" data-expedition-fight="${esc(id)}"><em></em>Commencer le combat</button></div>`}
+        <button id="expedition-dialog-scout" class="btn cap-btn" data-expedition-scout="${esc(id)}"><em></em>Envoyer un éclaireur</button>
+        <button id="expedition-dialog-fight" class="btn primary cap-btn" data-expedition-fight="${esc(id)}"><em></em>Commencer le combat</button></div>`}
     </footer></article>`;
   const header=dialog.querySelector("header"),banner=arrivalBanner(offer);
   header.style.setProperty("--view",`url("${banner}")`);

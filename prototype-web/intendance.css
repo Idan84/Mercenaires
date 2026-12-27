@@ -6,9 +6,8 @@
 .qm-arms img{position:absolute;width:72px;top:0;left:1px;transform:scaleX(-1);filter:drop-shadow(1px 3px 2px #35190866)}
 .qm-arms img+img{width:47px;top:12px;left:11px;transform:none}
 .qm-comex{width:62px;height:62px;background:url("assets/creation/discussions-or.webp") center/70% no-repeat,url("assets/creation/rond-brun.webp") center/contain no-repeat}
-.qm-button,.qm-menu .talk-offer-btn[data-steward-talk]{display:grid;place-items:center;min-width:225px;height:68px;padding:0 30px;border:0;border-radius:0;background:none;border-image:url("assets/creation/bouton-brun.webp") 0 60 fill/0 16px;color:#ffdf9a;font:700 24px/1 var(--qm-body);filter:drop-shadow(0 3px 3px #340d0060);text-shadow:1px 2px 2px #170e08;cursor:pointer}
-.qm-button:hover,.qm-menu .talk-offer-btn[data-steward-talk]:hover,.qm-red{border-image-source:url("assets/creation/bouton-rouge.webp");color:white}
-.qm-button:hover{filter:brightness(1.16)}
+/* Le bouton capitaine (.cap-btn) à la taille de l'Intendance : l'image remplit la boîte de 68 px. */
+.qm-button{display:grid;place-items:center;min-width:225px;height:68px;padding-inline:30px;--cap-texte:.1em;--cap-coin:calc(68px / 4);--cap-haut:0px;--cap-bas:0px;color:var(--bouton-texte);font:700 24px/1 var(--qm-body);text-shadow:1px 2px 2px #170e08}
 .qm-menu #steward-panel{position:relative}
 .qm-menu .steward-card{display:grid;grid-template-columns:140px 1fr;gap:3px 26px;align-items:end;border:0;background:none;padding:6px 12px}
 .qm-menu .steward-face{grid-row:span 2;align-self:center;cursor:pointer}

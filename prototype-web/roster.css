@@ -29,7 +29,7 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 :is(#roster-panel,#lieutenants-dialog) .subhead{font-size:23px;letter-spacing:.3px;color:#efcf9d}
 :is(#roster-panel,#lieutenants-dialog) .subhead i{padding:0 16px;color:#bd9054}
 :is(#roster-panel,#lieutenants-dialog) .back,:is(#roster-panel,#lieutenants-dialog) .beds{position:absolute;top:31px;height:62px;display:flex;align-items:center;justify-content:center;gap:14px}
-:is(#roster-panel,#lieutenants-dialog) .back{left:51px;min-width:215px;padding:0 34px;background:url("assets/creation/bouton-brun.webp") center/100% 100% no-repeat;font-size:26px;color:#ffdd97;font-weight:700}
+:is(#roster-panel,#lieutenants-dialog) .back{left:51px;min-width:215px;padding-inline:34px;--cap-texte:.087em;--cap-coin:calc(62px / 4);--cap-haut:0px;--cap-bas:0px;font-size:26px;color:var(--bouton-texte);font-weight:700}
 :is(#roster-panel,#lieutenants-dialog) .beds{right:60px;font-size:25px;color:#ffe7b2;font-weight:600}
 :is(#roster-panel,#lieutenants-dialog) .beds img{width:67px;margin-right:14px}
 
@@ -111,7 +111,7 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 :is(#roster-panel,#lieutenants-dialog) .summary{justify-content:center;gap:28px;font-size:25px}
 :is(#roster-panel,#lieutenants-dialog) .summary button{font:40px Georgia;margin:0 25px;font-family:"EB Garamond",Georgia,serif;font-size:32px}
 :is(#roster-panel,#lieutenants-dialog) .apply{position:absolute;left:0;width:100%;text-align:center;bottom:27px}
-:is(#roster-panel,#lieutenants-dialog) .action,:is(#roster-panel,#lieutenants-dialog) .foot .action{background:url("assets/creation/bouton-brun.webp") center/100% 100% no-repeat;width:288px;height:57px;color:#ffe0a2;font-size:24px;font-weight:600;text-align:center}
+:is(#roster-panel,#lieutenants-dialog) .action,:is(#roster-panel,#lieutenants-dialog) .foot .action{--cap-texte:.12em;--cap-coin:calc(57px / 4);--cap-haut:0px;--cap-bas:0px;width:288px;height:57px;color:var(--bouton-texte);font-size:24px;font-weight:600;text-align:center}
 :is(#roster-panel,#lieutenants-dialog) .rank{display:flex;align-items:center;gap:10px;font-weight:600;line-height:1;border-top:1px solid #e8c68a52;padding-top:6px;font-size:23px;color:#f1d49f;white-space:nowrap}
 :is(#roster-panel,#lieutenants-dialog) .rank b{font-size:32px;color:#fff3cb;margin-left:12px;flex-shrink:0}
 :is(#roster-panel,#lieutenants-dialog) .rank small{margin-left:auto;color:#e3cda9;font-size:20px;font-style:italic;white-space:nowrap;padding-left:6px}
@@ -162,7 +162,7 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 :is(#roster-panel,#lieutenants-dialog) .biotext .bond{font-size:24px}
 :is(#roster-panel,#lieutenants-dialog) .sheet .row{font-size:25px}
 :is(#roster-panel,#lieutenants-dialog) .sheet .row b{font-size:23px}
-:is(#roster-panel,#lieutenants-dialog) .hint .action{height:51px;width:300px;font-size:23px;margin-right:0}
+:is(#roster-panel,#lieutenants-dialog) .hint .action{height:51px;--cap-coin:calc(51px / 4);width:300px;font-size:23px;margin-right:0}
 :is(#roster-panel,#lieutenants-dialog) .pick{position:absolute;top:10px;right:9px;width:29px;height:29px;font:700 22px/25px "DejaVu Sans";text-align:center;border:2px solid #d5af6a;background:#20150f;color:#fbeac2;z-index:5}
 :is(#roster-panel,#lieutenants-dialog) .person.marked{border-color:#f7d15a;box-shadow:0 0 0 3px #ffd783}
 :is(#roster-panel,#lieutenants-dialog) .marked .pick{background:#88221b}
@@ -172,7 +172,6 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 :is(#roster-panel,#lieutenants-dialog) .stabs .sel{white-space:nowrap}
 :is(#roster-panel,#lieutenants-dialog) .foot .action{display:block}
 :is(#roster-panel,#lieutenants-dialog) .stabs button{padding-left:18px;padding-right:18px}
-:is(#roster-panel,#lieutenants-dialog) .hint .action:hover{color:white}
 :is(#roster-panel,#lieutenants-dialog) .cards .rank>span{display:block;max-width:118px;overflow-wrap:normal;line-height:1}
 :is(#roster-panel,#lieutenants-dialog) .cards .rank small{font-size:19px}
 :is(#roster-panel,#lieutenants-dialog) .cards .rank b{font-size:31px}

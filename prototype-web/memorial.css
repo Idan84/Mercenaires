@@ -28,7 +28,7 @@ body[data-camp-scene="memorial"] #memorial-view{
 .mm-sheet{position:absolute;top:0;transform-origin:top left}
 .mm-pic .avatar-frame{transition:filter .25s ease}
 .mm-center{position:absolute;top:0;left:650px;width:1120px;height:100%;text-shadow:1px 3px 4px #000}
-button.mm-back,button.mm-link{display:flex;align-items:center;justify-content:center;color:#fae5be;font:600 24px "EB Garamond",Georgia,serif;text-shadow:0 2px 3px #000;background:url(assets/creation/bouton-brun.webp) center/100% 100% no-repeat;width:205px;height:63px;filter:drop-shadow(0 3px 5px #000b)}
+button.mm-back,button.mm-link{display:flex;align-items:center;justify-content:center;color:var(--bouton-texte);font:600 24px "EB Garamond",Georgia,serif;text-shadow:0 2px 3px #000;--cap-coin:calc(63px / 4);--cap-haut:0px;--cap-bas:0px;width:205px;height:63px}
 button.mm-back{position:absolute;top:36px;left:42px}
 .mm-back img{width:17px;margin-right:13px}
 .mm-head{margin-top:57px}

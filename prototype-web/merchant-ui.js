@@ -72,7 +72,7 @@ function pickMerchantItem(index){
   const buy=merchantView.tab==="buy",short=buy&&row.price>game.campaign.company.gold;
   const label=row.price==null?"Refusé":(buy?"Acheter":"Vendre")+" · "+fmt(row.price)+" PO";
   const info=[row.item.qualityName,short?"Or insuffisant":row.specialty?"Spécialité du marchand":""];
-  const action=`<button type="button" class="qm-button qm-red" data-merchant-${buy?"buy":"sell"}="${esc(row.id)}"${short||row.price==null?" disabled":""}>${esc(label)}</button>`;
+  const action=`<button type="button" class="qm-button cap-btn qm-red" data-merchant-${buy?"buy":"sell"}="${esc(row.id)}"${short||row.price==null?" disabled":""}>${esc(label)}</button>`;
   fillStockDetail(content.querySelector(".qm-detail"),tiles[index].querySelector("template")?.innerHTML||renderItemCard(row.item),info,action);
 }
 function renderMerchantStock(content,visit){
@@ -140,8 +140,8 @@ function renderVillageGoods(visit){
         <strong class="village-change${q.change?" village-change--"+(q.change>0?"up":"down"):""}">${delta}${villagePercent(q.change)} %</strong></p>
       ${campQuantity("Lots de "+fmt(q.lot),{id:"village-lots-"+res,min:1,value:1,resource:res})}
       <div class="village-trade" aria-live="polite">
-        <button type="button" class="qm-button" data-village-buy="${res}"${amounts.buy.disabled?' disabled title="Or insuffisant"':""}>${amounts.buy.label}</button>
-        <button type="button" class="qm-button" data-village-sell="${res}"${amounts.sell.disabled?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>${amounts.sell.label}</button>
+        <button type="button" class="qm-button cap-btn" data-village-buy="${res}"${amounts.buy.disabled?' disabled title="Or insuffisant"':""}>${amounts.buy.label}</button>
+        <button type="button" class="qm-button cap-btn" data-village-sell="${res}"${amounts.sell.disabled?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>${amounts.sell.label}</button>
       </div>
       ${q.opinion.text?`<blockquote class="village-opinion">« ${esc(q.opinion.text)} »</blockquote>`:""}
     </section>`;

@@ -109,8 +109,8 @@ function stockDetail(id){
   // La même carte que sur l'équipement, y compris les manuels et les montures.
   const card=tile?.querySelector("template")?.innerHTML||"";
   fillStockDetail(panel,card,info,`
-      ${sell?"":`<button class="qm-button" data-stock-deal="${esc(item.id)}">${item.itemType==="manual"?"Enseigner…":"Donner à…"}</button>`}
-      <button class="qm-button qm-red" data-qm-sale="${esc(item.id)}">${sell?"Remettre en réserve":"À vendre"}</button>
+      ${sell?"":`<button class="qm-button cap-btn" data-stock-deal="${esc(item.id)}">${item.itemType==="manual"?"Enseigner…":"Donner à…"}</button>`}
+      <button class="qm-button cap-btn qm-red" data-qm-sale="${esc(item.id)}">${sell?"Remettre en réserve":"À vendre"}</button>
   `);
 }
 function selectStockTile(id){

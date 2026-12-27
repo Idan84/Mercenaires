@@ -5,24 +5,20 @@
   --paper:url("assets/fiche/contrat/parchemin-recettes.webp");
   --foot:url("assets/fiche/contrat/pied-bilan.webp");
   --leather:url("assets/kit/cuirs/panneau-cuir-rouge.webp");
-  --red:url("assets/creation/bouton-rouge.webp");
-  --brown:url("assets/creation/bouton-brun.webp");
   font:500 26px/1.14 "EB Garamond",Georgia,serif;color:var(--ink);font-variant-numeric:lining-nums;
   background:transparent;padding:0;border:none;max-width:none;max-height:none;overflow:visible;
 }
 #company-journal::backdrop{background:radial-gradient(ellipse,#0c080456,#090605bb)}
 #company-journal button,#company-journal input{font:inherit;color:inherit}
 #company-journal button{border:0;cursor:pointer;background:transparent;padding:0;position:relative;transition:filter .15s,background-color .15s}
-#company-journal button:hover{filter:brightness(1.19)}
+#company-journal button:not(.cap-btn):hover{filter:brightness(1.19)}
 #company-journal button:focus-visible,#company-journal input:focus-visible{outline:3px solid #ca8625;outline-offset:3px}
-#company-journal button:disabled{opacity:.34;cursor:default}
+#company-journal button:not(.cap-btn):disabled{opacity:.34;cursor:default}
 #company-journal b,#company-journal strong{font-weight:700}
 #company-journal h1,#company-journal h2,#company-journal h3,#company-journal p{margin:0}
 #company-journal .art{filter:drop-shadow(0 5px 4px #38180745)}
 #company-journal .small{font:700 19px/1.15 "Cinzel",serif;text-transform:uppercase;letter-spacing:2px;color:var(--warm)}
-#company-journal .btn{display:inline-flex;align-items:center;justify-content:center;height:67px;min-width:212px;padding:0 31px;background:var(--brown) center/100% 145% no-repeat;filter:drop-shadow(0 3px 2px #32160466);color:#ffe0a6;text-shadow:0 2px 2px #140b06;font:700 26px "EB Garamond";white-space:nowrap}
-#company-journal .btn.red{background-image:var(--red)}
-#company-journal .btn:hover{filter:brightness(1.35) drop-shadow(0 2px 3px #37160466);color:#fff2c9}
+#company-journal .btn{display:inline-flex;align-items:center;justify-content:center;height:67px;min-width:212px;padding-inline:31px;--cap-texte:.13em;--cap-coin:calc(67px * 1.45 / 4);--cap-haut:calc(67px * -.225);--cap-bas:calc(67px * -.225);color:var(--bouton-texte);text-shadow:0 2px 2px #140b06;font:700 26px "EB Garamond";white-space:nowrap}
 #company-journal .btn:active{transform:translateY(2px)}
 #company-journal .btn img,#company-journal .link img{margin-right:12px}
 #company-journal .link{display:inline-flex;align-items:center;font-weight:650;font-size:27px}
@@ -44,7 +40,7 @@
 #company-journal .bullet{display:flex;align-items:center;min-height:157px;position:relative;padding:11px 6px}
 #company-journal .bullet+.bullet:before{content:'';position:absolute;left:2px;right:2px;top:0;height:2px;background:linear-gradient(90deg,transparent,#a78057 12%,#966b3d 88%,transparent);box-shadow:0 1px #fff3d075}
 #company-journal .bullet .buttonarea{text-align:right;margin-left:auto}
-#company-journal .bullet .btn{padding:0 15px}
+#company-journal .bullet .btn{padding-inline:15px}
 #company-journal .bullet .small{font-size:17px;letter-spacing:2px;margin-bottom:6px;display:flex;align-items:center}
 #company-journal .bullet .small:before{content:'';width:9px;height:9px;transform:rotate(45deg);background:currentColor;box-shadow:inset 0 0 0 1px #7f5a2a}
 #company-journal .bullet h2{line-height:1.1;margin-bottom:5px}
@@ -102,7 +98,7 @@
 #company-journal .line.sum b{font-size:35px}
 #company-journal .note{font-size:24px;color:#64411f;margin:18px auto 0;max-width:660px}
 #company-journal .action{margin:23px auto 0}
-#company-journal .action .btn{font-size:28px;min-width:310px;height:75px}
+#company-journal .action .btn{font-size:28px;min-width:310px;height:75px;--cap-coin:calc(75px * 1.45 / 4);--cap-haut:calc(75px * -.225);--cap-bas:calc(75px * -.225)}
 #company-journal .tile{display:flex;text-align:left;align-items:center;width:92%;margin:auto;border-bottom:1px solid #a2764677;padding:11px 13px}
 #company-journal .tile strong{font-size:28px;flex:auto}
 #company-journal .tile small{font:italic 23px "EB Garamond";color:#654021;margin-top:2px}

@@ -117,7 +117,7 @@ function memorialDetailHtml(entry){
       <p class="mm-cause">${esc(text.cause)}</p>
       ${text.detail?`<p class="mm-weapon">${esc(text.detail)}</p>`:""}
       ${text.epitaph?`<h3 class="mm-label">${esc(copy.epitaph)}</h3><blockquote>${esc(text.epitaph)}</blockquote>`:""}
-      <button type="button" class="mm-link" data-memorial-history>${esc(copy.history)}</button>
+      <button type="button" class="mm-link cap-btn" data-memorial-history>${esc(copy.history)}</button>
     </div>`;
 }
 
@@ -199,7 +199,7 @@ function renderMemorial(){
   const captain=c.company.roster?.find(m=>m.id===c.company.captainId)||game.captain;
   box.style.setProperty("--veilleuse",memorialBackdrop(captain?.culture));
   box.innerHTML=`<div class="mm-canvas">
-    <button type="button" class="mm-back" data-memorial-close><img alt="" src="assets/kit/fleches/gauche.webp">${back}</button>
+    <button type="button" class="mm-back cap-btn" data-memorial-close><img alt="" src="assets/kit/fleches/gauche.webp">${back}</button>
     ${open?memorialBook(open,index,list.length):memorialGallery(list,c)}
   </div>`;
   if(open&&memorialState.history) memorialHistory(box.querySelector(".mm-book"),open);

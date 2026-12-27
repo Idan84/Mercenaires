@@ -54,7 +54,7 @@ const debut = html.indexOf('data-camp-scene-panel="dormitory"');
 const dortoir = html.slice(debut, html.indexOf("<!-- La Taverne", debut));
 assert.match(dortoir, /<section id="dormitory-view" class="dormitory-panel"><\/section>[\s\S]*<section id="roster-panel" class="panel roster-panel"/);
 assert.doesNotMatch(html, /data-camp-scene-panel="mercenaries"/);
-assert.match(dortoir, /class="back" data-open-camp-scene="dormitory"/);
+assert.match(dortoir, /class="back cap-btn" data-open-camp-scene="dormitory"/);
 assert.match(dortoir, /id="roster-company-link" data-open-camp-scene="company"/);
 for(const id of ["roster-pages","roster-facets","initial-squad","roster-search","roster-order","roster-menu"])
   assert.ok(dortoir.includes(`id="${id}"`), id);

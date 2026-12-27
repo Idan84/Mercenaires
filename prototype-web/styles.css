@@ -608,6 +608,13 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .iso-defs{position:absolute;width:0;height:0;overflow:hidden}
 .mission-map.iso{transform-style:preserve-3d}
 .mission-map.iso .mission-token{width:0;height:0;border-radius:0;background:none;box-shadow:none;transform-style:preserve-3d;z-index:auto}
+/* Vue ISO : l'opacité ou le filtre posés sur le pion entier aplatissent sa 3D (l'écu debout se couche sur le plateau, le
+   socle d'un cavalier se dresse ; Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») ; ils vont sur
+   ce qui le compose (ombre, écu, socle…). Caché, au sol, glissé au déploiement. */
+.mission-map.iso .mission-token:is(.camouflaged,.down,.is-dragged){opacity:1;filter:none}
+.mission-map.iso .mission-token.camouflaged>*{opacity:.55}
+.mission-map.iso .mission-token.down>*{opacity:.5;filter:grayscale(1)}
+.mission-map.iso .mission-token.is-dragged>*{opacity:.85}
 .mission-map.iso .mission-token::before,.mission-map.iso .mission-token::after{content:none}
 .iso-ombre,.iso-contact{position:absolute;border-radius:50%;pointer-events:none}
 .iso-ombre{background:radial-gradient(closest-side,rgba(12,9,5,.62),rgba(12,9,5,.4) 50%,rgba(12,9,5,0))}

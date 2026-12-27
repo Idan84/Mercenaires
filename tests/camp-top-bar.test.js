@@ -143,11 +143,20 @@ assert.equal(packCulture("Elfes/inconnus"),undefined);
 
 // --- La culture du capitaine, les chiffres ---------------------------------------------------------------------------------
 const start=js.indexOf("const HUD_BAR_PIECES=");
-const hud=new Function("game","$","document","pictoSlug","HUD_BARS",
+// hudNumber lit fmt (ui.js) : la même règle pour tous les nombres (audit, Idan, 2026-12-27).
+const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString("fr-FR"):"—";
+const hud=new Function("game","$","document","pictoSlug","HUD_BARS","fmt",
   js.slice(start,js.indexOf("// Le nom de la compagnie tient dans sa place",start))
   +js.slice(js.indexOf("function hudNumber("),js.indexOf("\n",js.indexOf("function hudNumber(")))
   +js.slice(js.indexOf("function renderHudIdentity(){"),js.indexOf("function renderGameHud(){"))
   +"return {hudNumber,renderHudIdentity};");
+// Un seul format de nombre (audit, Idan, 2026-12-27) : fmt (ui.js) groupe les milliers ; le HUD et l'or des contrats le lisent.
+{
+  const read=f=>fs.readFileSync(path.join(WEB,f),"utf8");
+  assert.match(read("ui.js"),/function fmt\(n\) \{\n  if \(!Number\.isFinite\(n\)\) return "—";\n  return Math\.round\(n\)\.toLocaleString\("fr-FR"\);/);
+  assert.match(read("screen-ui.js"),/function hudNumber\(n\)\{ return fmt\(Number\(n\)\|\|0\); \}/);
+  assert.match(read("contract-ui.js"),/const goldAmount=n=>fmt\(Number\(n\)\|\|0\);/);
+}
 const fakeBar=()=>{
   const bar={props:{},classes:new Set(),pieces:{center:{style:{}},right:{style:{}}}};
   bar.style={setProperty:(k,v)=>{bar.props[k]=v;},removeProperty:k=>{delete bar.props[k];}};
@@ -158,7 +167,7 @@ const fakeBar=()=>{
 const bar=fakeBar(),body={dataset:{}},rootProps={};
 const root={style:{setProperty:(k,v)=>{rootProps[k]=v;},removeProperty:k=>{delete rootProps[k];}}};
 const game={campaign:{company:{}},captain:{people:"Nain",culture:"Nains des montagnes"}};
-const ui=hud(game,()=>null,{body,documentElement:root,querySelector:sel=>sel===".game-top-bar"?bar:null},slugOf,HUD_BARS);
+const ui=hud(game,()=>null,{body,documentElement:root,querySelector:sel=>sel===".game-top-bar"?bar:null},slugOf,HUD_BARS,fmt);
 ui.renderHudIdentity();
 const nains=HUD_BARS["nains-des-montagnes"];
 assert.equal(body.dataset.captainCulture,"nains-des-montagnes");

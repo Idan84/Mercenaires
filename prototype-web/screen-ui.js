@@ -327,7 +327,7 @@ function fitHudCompanyName(force=false){
   if(hudNameOverflows(node)) node.classList.add("is-two-lines");
 }
 // Les chiffres de la barre du haut avec l'espace des milliers, comme sur la maquette d'Idan (« 10 000 »).
-function hudNumber(n){ return Math.round(Number(n)||0).toLocaleString("fr-FR"); }
+function hudNumber(n){ return fmt(Number(n)||0); }
 // Les images d'Idan arrivent après le premier dessin : les barres se refont une fois l'index lu.
 if(typeof onCultureMediaReady==="function") onCultureMediaReady(()=>{ hudBarShown=null; if(typeof game!=="undefined"&&game.campaign) renderHudIdentity(); });
 function renderHudIdentity(){

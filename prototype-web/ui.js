@@ -322,9 +322,11 @@ function skillMeta(name) {
   return game.referenceData?.skills?.rows?.find(r => r.nom === name) || null;
 }
 
+// Un nombre à l'écran, avec l'espace des milliers (« 12 345 ») : la règle de tout le jeu, comme le HUD (Idan : « 10 000 »),
+// la fiche et la fiche au survol (audit, Idan, 2026-12-27 : « 12345 PO » dans la bulle, le Journal et les contrats).
 function fmt(n) {
   if (!Number.isFinite(n)) return "—";
-  return String(Math.round(n));
+  return Math.round(n).toLocaleString("fr-FR");
 }
 
 function fmtDecimal(n, digits = 1) {

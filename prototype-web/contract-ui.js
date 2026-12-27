@@ -137,7 +137,7 @@ function boardNotices(){
 // Selon la charte de la création du capitaine (Idan, 2026-11-14 : « Ça manque de détails de matière, de mise en page. Peut-être
 // un choix de police pour le titre ») : le lieu en Cinzel, « de … » en Garamond italique, un filet à la fleur de lys,
 // l'illustration dans un double filet d'or. Une mission qui part demain porte le tampon « Départ demain ».
-const goldAmount=n=>Math.round(Number(n)||0).toLocaleString("fr-FR");
+const goldAmount=n=>fmt(Number(n)||0);
 // Chaque annonce a son allure, toujours la même pour la même offre (tirée de son identifiant, pas du hasard du jeu) :
 // un peu de travers, son papier, une auréole de chope ou non (dans un coin du bas, loin du texte), et ce qui la tient au
 // bois (un clou, deux punaises, de la cire).

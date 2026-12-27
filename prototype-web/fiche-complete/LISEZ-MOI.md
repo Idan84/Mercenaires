@@ -8,6 +8,10 @@ reporté ici. Le dernier export depuis la bible était identique à ce que le je
   (zone, x, y, w, h en px de la toile ; onglet `*` : visible partout).
 - `images.json` : les petites images de la page (étoiles, cœurs), en data: URI.
 - `commun.css` : le CSS commun à tous les blocs.
+- `familles/<famille>.css` : le CSS commun à une famille de blocs (`fiche.json`, `familles` : son nom, ses blocs, et
+  `place: "fin"` s'il va après le CSS du bloc). Il est placé devant celui de chaque bloc de la famille, dans l'ordre de
+  la liste : une règle recopiée n'existe qu'une fois, et chaque bloc garde ses règles dans le même ordre. Familles :
+  Équipement (bilan, silhouette, tiroir), En bref (bande et cases), Compagnon, registre de l'Historique, Journal.
 - `rendus/<bloc>.css`, `rendus/<bloc>.html` (Mustache), `rendus/<bloc>.textes.json` (ses mots, s'il en a) : le rendu
   de chaque bloc posé. Chaque bloc est dans sa bulle (shadow DOM) : son CSS ne touche rien d'autre.
 

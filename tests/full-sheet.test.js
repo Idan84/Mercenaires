@@ -39,6 +39,20 @@ assert.ok(bioPages[0].x+bioPages[0].w<=bioPages[1].x&&bioPages[0].y===bioPages[1
 assert.equal(read("data/reference/fiche-complete.json"),require("../scripts/build-fiche-complete.js").assembler(),
   "fiche-complete.json pas à jour : node scripts/build-fiche-complete.js");
 for(const b of data.blocs) assert.ok(data.rendus[b.id],b.id);
+// Le CSS des familles de blocs (fiche.json, familles) : écrit une fois, plus recopié dans les blocs de la famille.
+{
+  const src=path.join(ROOT,"prototype-web/fiche-complete"),fiche=JSON.parse(read("prototype-web/fiche-complete/fiche.json"));
+  const regles=css=>{const out=[];let i=0,depth=0;const t=css.replace(/\/\*[\s\S]*?\*\//g,"");
+    for(let j=0;j<t.length;j++){if(t[j]==="{")depth++;else if(t[j]==="}"&&--depth===0){out.push(t.slice(i,j+1).replace(/\s+/g," ").trim());i=j+1;}}
+    return out;};
+  assert.ok(fiche.familles.length>=7,"les familles de blocs");
+  for(const f of fiche.familles){
+    const commun=new Set(regles(fs.readFileSync(path.join(src,"familles",f.nom+".css"),"utf8")));
+    assert.ok(commun.size>0&&f.blocs.length>1,f.nom);
+    for(const id of f.blocs) for(const r of regles(fs.readFileSync(path.join(src,"rendus",id+".css"),"utf8")))
+      assert.ok(!commun.has(r),f.nom+" : règle recopiée dans "+id+" : "+r.slice(0,60));
+  }
+}
 const images=new Set();
 for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.

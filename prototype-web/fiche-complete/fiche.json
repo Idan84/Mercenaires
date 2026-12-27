@@ -356,5 +356,61 @@
    "h": 1252,
    "onglet": "*"
   }
+ ],
+ "familles": [
+  {
+   "nom": "equipement",
+   "blocs": [
+    "e-bilan",
+    "e-silhouette",
+    "e-tiroir"
+   ]
+  },
+  {
+   "nom": "equipement-liste",
+   "blocs": [
+    "e-bilan",
+    "e-tiroir"
+   ]
+  },
+  {
+   "nom": "en-bref",
+   "blocs": [
+    "b-bande",
+    "b-equipement",
+    "b-magie",
+    "b-progres"
+   ]
+  },
+  {
+   "nom": "compagnon",
+   "blocs": [
+    "k-animal",
+    "mo-detail",
+    "mo-montures"
+   ]
+  },
+  {
+   "nom": "registre",
+   "blocs": [
+    "bio",
+    "h-journal"
+   ]
+  },
+  {
+   "nom": "journal",
+   "blocs": [
+    "h-journal",
+    "volet-journal"
+   ]
+  },
+  {
+   "nom": "equipement-fin",
+   "blocs": [
+    "e-bilan",
+    "e-tiroir"
+   ],
+   "place": "fin"
+  }
  ]
 }

@@ -47,8 +47,10 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [x] Bible : la recette des cuirs dans `css_commun` reste ; c'est le repli de la page de la bible (le jeu pose les
   variables de `culture-cuirs.js` sur chaque bloc).
 - [x] Bible : `.bouton--off` (Discuter grisé) lit le grisé commun (`--grise-*`, valeurs en repli pour la page).
-- [ ] Fiche complète : le CSS recopié de bloc en bloc (97 règles, par familles : Équipement ×3, Compagnon ×3…), à
-  mettre en commun maintenant qu'il est dans le jeu.
+- [x] Fiche complète : le CSS recopié de bloc en bloc mis en commun (`prototype-web/fiche-complete/familles/` :
+  Équipement, En bref, Compagnon, registre, Journal ; 146 copies en moins). Chaque bloc garde ses règles dans le même
+  ordre (vérifié bloc par bloc). Restent quelques coïncidences d'une règle et les trois de l'Évolution, placées après
+  une règle propre à chaque bloc.
 - [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).
 - [x] Fiche complète : les `title` des blocs de la bible deviennent la bulle du jeu à l'affichage (sauf s'ils répètent
   le texte, comme « Discuter » au camp) ; la bulle se trouve dans le shadow DOM des blocs.
@@ -92,15 +94,16 @@ Pas prioritaire (Idan, 2026-12-27 : « questions à peaufiner avant de commercia
 ## PR de Chatty en attente
 
 Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, les images et ce que dit la PR. Les deux
-visent `test` directement et ont la CI rouge.
+visent `test` directement ; elles se fusionnent l'une avec l'autre et avec la branche de JC
+sans conflit.
 
 - [ ] Idan84/Mercenaires#1110 — Ludus : les 10 cours interactives (50 calques WebP, une salle par niveau, disparue au
   niveau 0) et un zoom de 10 % vers la salle avant d'ouvrir son parchemin. Elle inverse aussi les titres 1 et 2 du
-  Réfectoire du Doctore dans `camp-building-level-titles.json` (« Bouillie de la veille » au 1, « Quignon de pain
-  sec » au 2) : une donnée du jeu, à valider par Idan. CI : `barn-ui.test.js` casse (`ludusUi` absent).
+  Réfectoire du Doctore (« Bouillie de la veille » au 1, « Quignon de pain sec » au 2) : validé (Idan, 2026-12-27 :
+  « ça vient de moi »). CI réparée par JC (la cour se charge à part ; la bulle du jeu au lieu de `title=`).
 - [ ] Idan84/Mercenaires#1111 — Ludus : 50 fonds de salles (1920 × 1080, cinq salles × dix niveaux) derrière le
-  parchemin, selon le niveau de la salle ouverte ; à fusionner après #1110. CI : `barn-ui.test.js` casse (le faux DOM
-  du test n'a pas de `style`).
+  parchemin, selon le niveau de la salle ouverte ; à fusionner après #1110. CI réparée par JC (le faux DOM du test
+  de la Grange accepte `style.setProperty`).
 
 ## Autres chantiers en attente
 

@@ -138,12 +138,10 @@ function regles(source,label){
 function reglesCss(){
   const all=[];
   for(const f of sourcesCss()) all.push(...regles(fs.readFileSync(f,"utf8"),rel(f)));
-  const fc=path.join(ROOT,"data","reference","fiche-complete.json");
-  if(fs.existsSync(fc)){
-    const d=JSON.parse(fs.readFileSync(fc,"utf8"));
-    if(d.css_commun) all.push(...regles(String(d.css_commun),"fiche-complete.json:css_commun"));
-    for(const [id,r] of Object.entries(d.rendus||{})) if(r?.css) all.push(...regles(String(r.css),"fiche-complete.json:rendus."+id));
-  }
+  // La fiche complète : ses sources (prototype-web/fiche-complete/ : commun, familles, rendus), pas le fichier assemblé,
+  // où chaque bloc recopie le CSS de sa famille (scripts/build-fiche-complete.js).
+  for(const dir of ["prototype-web/fiche-complete","prototype-web/fiche-complete/familles","prototype-web/fiche-complete/rendus"])
+    for(const f of list(dir,".css")) all.push(...regles(fs.readFileSync(f,"utf8"),rel(f)));
   const groups=new Map();
   for(const r of all){ const k=hash(r.decls.join(";")); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(r); }
   return [...groups].filter(([,rs])=>new Set(rs.map(r=>r.selector)).size>1).map(([k,rs])=>({famille:"css",cle:k,nombre:rs.length,

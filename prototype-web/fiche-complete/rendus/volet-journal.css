@@ -1,12 +1,4 @@
 /* Le journal complet dans le volet (Chatty, PR 971, 2026-12-22) : dix entrées par page, flèches et molette. */
-.suite,.journal,.fermer{border:none;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;pointer-events:auto}
-.suite{width:54px;height:54px;display:grid;place-items:center}
-.suite img{width:35px;height:40px;object-fit:contain}
-.suite--off{visibility:hidden;pointer-events:none}
-.pages{font:700 33px/1 var(--police-texte);white-space:nowrap;color:#57351d;min-width:75px;text-align:center}
-button:hover,button:focus-visible{filter:brightness(1.25)}
-button:focus-visible{outline:3px solid #a34a15;outline-offset:3px}
-
 .carte{background:url("assets/fiche/magie/folio.webp") center/100% 100% no-repeat;box-shadow:inset 18px 0 22px -12px #3a170a66}
 .page{position:absolute;top:48px;right:67px;bottom:44px;left:77px;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .page>*{flex:none}
@@ -27,4 +19,3 @@ h3,p,ol{margin:0;padding:0;list-style:none}
 .pied{display:flex;margin-top:auto;padding:17px 0 0 120px;align-items:center;justify-content:center}
 .pied::before,.pied::after{content:"";width:104px;height:25px;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat;margin:0 14px}
 .serre .entrees{font-size:30px}.serre .entree+.entree{margin-top:6px}
-

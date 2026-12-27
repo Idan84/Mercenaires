@@ -1,0 +1,13 @@
+/* Compagnon : le préambule commun de la case Compagnon et de l'onglet (k-animal, mo-detail, mo-montures). */
+.carte{--vin:var(--bordeaux);--brun:#653e1f;--ivoire:#fff0d4;--or-doux:#ffdc95;--filet:1.6px solid #99612666;line-height:1.08}
+[hidden]{display:none!important}
+button{color:inherit;font:inherit;cursor:pointer;background:none;padding:0;border:0}
+button:focus-visible,summary:focus-visible,.c:focus-visible{outline:3px solid #dfaa57;outline-offset:-4px}
+.cuir{color:var(--ivoire);background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes);border:3px solid #633811;box-shadow:inset 0 0 0 3px #d39a4a,inset 0 0 0 6px #371909,inset 0 0 0 8px #c0995c,inset 0 0 21px 8px #19090488,0 4px 8px #3817036b;border-radius:13px;text-shadow:0 2px 4px #180901}
+.pages{display:grid;grid-template-columns:58px 98px 58px;justify-content:center;align-items:center;text-align:center;height:56px;color:var(--brun);font-weight:700;font-size:33px}
+.pages span{grid-column:2;grid-row:1}
+.pages button{width:58px;height:53px;background:center/contain no-repeat;grid-row:1}
+.pages button:hover{filter:brightness(1.3)}
+.pages [data-tour="-1"]{grid-column:1;background-image:url("assets/kit/fleches/gauche.webp")}
+.pages [data-tour="1"]{grid-column:3;background-image:url("assets/kit/fleches/droite.webp")}
+[data-mesure]{display:block;min-width:0;white-space:nowrap}

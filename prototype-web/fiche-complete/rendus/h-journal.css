@@ -1,18 +1,4 @@
 /* L'onglet Historique, page de droite des mémoires (Chatty, PR 971, 2026-12-22) : les états de service sur le cuir de sa culture, les faits marquants par pages de cinq, le sceau du plus marquant, le bouton du journal. */
-.carte{--rouge:var(--bordeaux);--brun:#654123;color:#301a10;background:url("assets/fiche/historique/memoires.webp") no-repeat 0 0/1566px 940px}
-.page{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
-.page>*{flex:none}
-h2,h3,p,ul,ol{margin:0;padding:0;list-style:none}
-.entete{font:700 36px/1.2 var(--police-titre);color:var(--rouge);text-align:center;white-space:nowrap}
-
-.suite,.journal,.fermer{border:none;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;pointer-events:auto}
-.suite{width:54px;height:54px;display:grid;place-items:center}
-.suite img{width:35px;height:40px;object-fit:contain}
-.suite--off{visibility:hidden;pointer-events:none}
-.pages{font:700 33px/1 var(--police-texte);white-space:nowrap;color:#57351d;min-width:75px;text-align:center}
-button:hover,button:focus-visible{filter:brightness(1.25)}
-button:focus-visible{outline:3px solid #a34a15;outline-offset:3px}
-
 .carte{background-position:-678px 0}
 .feuillet{position:absolute;top:49px;right:84px;bottom:94px;left:56px}
 .page>.entete{display:flex;align-items:center;justify-content:center}
@@ -57,4 +43,3 @@ button:focus-visible{outline:3px solid #a34a15;outline-offset:3px}
 .vierge img{display:block;margin:0 auto 34px;width:272px;height:181px;object-fit:contain;opacity:.8;mix-blend-mode:multiply}
 .vierge::after{content:"";display:block;width:208px;height:28px;margin:21px auto 0;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat}
 .serre .fait{min-height:72px}.serre .faits{min-height:362px}.serre .quoi{font-size:32px;padding:4px 0}.serre .faits-tete{margin-top:8px}.serre .pied{padding-top:10px}
-

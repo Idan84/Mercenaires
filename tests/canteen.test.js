@@ -79,6 +79,10 @@ for(const m of [captain,wounded,tired]) assert.equal(xpOf(m)-before.get(m.id),40
 assert.equal(xpOf(away),before.get(away.id));
 state.company.camp.buildings.canteen={level:7,construction:null};
 assert.equal(canteen.morning(state).xp,280,"40 × 7");
+// Le prisonnier du Cachot ne mange pas (Idan, 2026-12-27 : « Il ne compte nulle part, ne mange pas à la cantine »).
+tired.dungeon={since:state.day};
+assert.deepEqual(canteen.morning(state).eaters.map(e=>e.id).sort(),[1,wounded.id].sort(),"pas le prisonnier");
+delete tired.dungeon;
 // La journée l'appelle (rapport du matin).
 state.company.camp.buildings.canteen={level:1,construction:null};
 assert.equal(rules.advanceTime(state,1)[0].canteen.eaters.length,3);

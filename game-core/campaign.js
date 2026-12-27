@@ -676,14 +676,16 @@
 
     // Dortoir (Idan, 2026-10-24) : un ogre prend deux places ; un halfling, un gnome ou un gobelin une demi ; tout autre
     // mercenaire une (peoples.json, places_dortoir) ; le capitaine n'en prend pas. L'intendant, le médecin et les maîtres
-    // dorment au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir. J'ai trop de places actuellement »).
+    // dorment au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir. J'ai trop de places actuellement »). Le
+    // prisonnier du Cachot n'y compte pas (Idan, 2026-12-27 : « Il ne compte nulle part, ne mange pas à la cantine.
+    // D'ailleurs, il ne compte pas au dortoir non plus »).
     const PEOPLE_PLACES=new Map((reference?.peoples?.rows||[]).map(p=>[p.nom,Number(p.places_dortoir)||1]));
     function dormitoryPlaces(mercenary){
       return PEOPLE_PLACES.get(mercenary?.people)||1;
     }
     function dormitoryUsed(state){
       const company=state.company;
-      return rosterOf(state).filter(m=>m.id!==company.captainId)
+      return rosterOf(state).filter(m=>m.id!==company.captainId&&!m.dungeon)
         .reduce((sum,m)=>sum+dormitoryPlaces(m),0);
     }
     function dormitoryFree(state){

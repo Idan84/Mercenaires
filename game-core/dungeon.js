@@ -7,7 +7,8 @@
 //
 // - 1 cellule par niveau (camp.dungeon.cells_per_level) ;
 // - n'importe quel membre, sauf le capitaine et ceux qui partent ou sont partis en mission ; tout de suite, jusqu'à ce
-//   qu'on le libère ; il garde son lit au dortoir ;
+//   qu'on le libère ; il ne compte nulle part, ni au dortoir ni à la Cantine (Idan, 2026-12-27 ; campaign.js,
+//   dormitoryUsed ; canteen.js) ;
 // - il perd son poste (intendant, médecin, directeur, maître, lieutenant), quitte sa corvée et son apprentissage
 //   (camp.leave, campaign.js) ;
 // - affinité −10 en y entrant (camp.dungeon.entry_affinity), puis −2 chaque matin (camp.dungeon.daily_affinity) ; elle ne

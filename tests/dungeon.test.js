@@ -57,8 +57,13 @@ state.company.doctoreId=master.id; state.company.doctoreSince=state.day;
 state.company.lieutenantIds=[other.id];
 const before=[steward,worker,student].map(aff);
 const payroll=rules.payroll(state);
+const bedsBefore=rules.dormitoryUsed(state);
 const s1=dungeon.jail(state,steward.id);
 assert.deepEqual([s1.ok,s1.affinityDelta,s1.left,state.company.intendantId,steward.history.stewardDays,steward.dungeon.since],[true,-10,["steward"],null,4,state.day]);
+// Il ne compte nulle part, ni au dortoir ni à la Cantine (Idan, 2026-12-27 : « Il ne compte nulle part, ne mange pas à la
+// cantine. D'ailleurs, il ne compte pas au dortoir non plus »).
+assert.equal(rules.dormitoryUsed(state),bedsBefore-rules.dormitoryPlaces(steward),"le prisonnier libère sa place");
+assert.match(fs.readFileSync(path.join(ROOT,"game-core","canteen.js"),"utf8"),/if\(m\.dungeon\|\|camp\?\.awayOf\?\.\(state,m\.id\)\) continue;/,"il ne mange pas");
 assert.deepEqual(dungeon.jail(state,worker.id).left,["lumber"]);
 assert.equal(rules.lumberjacks.entryOf(state,worker.id),null);
 assert.deepEqual(dungeon.jail(state,student.id).left,["armor"]);

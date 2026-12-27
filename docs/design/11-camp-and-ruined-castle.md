@@ -130,8 +130,8 @@ d'où les candidats qui traînent longtemps à la taverne faute de succès.
 - **Les boissons** (Idan, 2026-12-26) : une carte grisée au-dessus d'Améliorer, à venir (« On pourra saouler à mort
   nos mercenaires, mais ça sera pour plus tard ») ; sa règle reste à définir.
 - **Chaque matin**, le **plat du jour** donne **40 × niveau XP** dans sa caractéristique à **chaque mercenaire au camp**
-  (blessés, fatigués et prisonniers du Cachot compris ; pas ceux partis en contrat, chasse ou garde du corps). Pas de
-  multiplicateur.
+  (blessés et fatigués compris ; pas ceux partis en contrat, chasse ou garde du corps, ni les prisonniers du Cachot :
+  Idan, 2026-12-27 : « Il ne compte nulle part, ne mange pas à la cantine »). Pas de multiplicateur.
 - **Dix plats**, un par peuple (`data/reference/canteen-dishes.json`) : Force — Ragoût de Mamie Ogresse (Ogre) ;
   Endurance — Fromage au lait de poule (Nain) ; Vitesse — Hérisson rôti à la sauce des bois (Reptilien) ; Perception —
   Poêlée de champignons (Gnome) ; Esquive — Lapin rôti et ses carottes confites (Gobelin) ; Chance — Tourte aux trèfles
@@ -829,7 +829,8 @@ les trophées.
 
 - **qui** : tout membre, sauf le capitaine et ceux qui partent ou sont partis en mission ; depuis le Cachot, ou quand
   une relance a échoué (« Au cachot ! ») ;
-- **tout de suite, jusqu'à ce qu'on le libère** ; il garde son lit au dortoir ;
+- **tout de suite, jusqu'à ce qu'on le libère** ; il ne compte pas au dortoir (Idan, 2026-12-27 : « Il ne compte nulle
+  part, ne mange pas à la cantine. D'ailleurs, il ne compte pas au dortoir non plus ») ;
 - il **perd son poste** (intendant, médecin, directeur, maître, lieutenant) et quitte sa corvée et son apprentissage
   (comme une sortie ordinaire) ;
 - **affinité −10** en entrant, **−2 chaque matin**, qui **ne reviennent pas** à la libération ;

@@ -17,7 +17,7 @@ const ludusUi=(()=>{
       // La table déborde du cadre à droite, à distance des défenses du sanglier.
       const dx=name==="constitution"?(level-1)*10:0;
       const label=esc(`${rules.campBuildingRow(code).nom} · Niveau ${n} · ${campLevelTitle(code,n)}`);
-      html+=`<button type="button" data-ludus-room="${code}" aria-label="${label}" title="${label}" style="${rect(hit,dx)};clip-path:polygon(${shape})"></button><img alt="" src="${image(name,n)}" style="${rect(art,dx)}">`;
+      html+=`<button type="button" data-ludus-room="${code}" aria-label="${label}" data-bulle="${label}" style="${rect(hit,dx)};clip-path:polygon(${shape})"></button><img alt="" src="${image(name,n)}" style="${rect(art,dx)}">`;
     }
     return html+"</div></div>";
   }

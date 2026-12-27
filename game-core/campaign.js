@@ -1008,7 +1008,7 @@
           // Avec son compagnon (Idan, 2026-11-07) : seulement celui qui y a son animal apprivoisé, pas au repos.
           if(animalWing(row)&&stableRules){
             room.animal=true;
-            room.only=new Set(stableRules.mountsIn(state,code).filter(i=>i.owner!=null&&i.tamedBy===i.owner&&!i.recovery).map(i=>i.owner));
+            room.only=new Set(stableRules.mountsIn(state,code).filter(i=>i.owner!=null&&Stables.readyFor(i.owner,i)).map(i=>i.owner));
           }
           rooms.push(room);
         }

@@ -278,5 +278,9 @@
       remove,applyAftermath,recoverOneDay,returnToStable,ownSheet,giveName,giveAvatar,avatarOf,welcome,noteDeadAvatar,rename};
   }
 
-  return {createStableRules,BARN,STABLES,KENNEL,GREENHOUSE,WALLOW,isMount,cleanName,houseWords};
+  // Sa monture est prête (Idan, 2026-11-07) : apprivoisée par lui, et pas au repos (blessée ou fatiguée). La mission y
+  // ajoute qu'elle soit équipée (il monte celle de son emplacement) ; l'aile d'animal, qu'elle y loge (doc 11).
+  function readyFor(ownerId,item){ return item?.tamedBy!=null&&item.tamedBy===ownerId&&!item.recovery; }
+
+  return {createStableRules,readyFor,BARN,STABLES,KENNEL,GREENHOUSE,WALLOW,isMount,cleanName,houseWords};
 });

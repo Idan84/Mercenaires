@@ -593,8 +593,8 @@ function missionMountOf(character){
   if(character?.mountCode) return {code:character.mountCode,item:null};
   const id=character?.equipment?.slots?.mount;
   const item=id==null?null:(character.items||[]).find(i=>String(i.id)===String(id)&&i.itemType==="mount");
-  // Au repos (blessée ou fatiguée, stables.js) : il part à pied.
-  return item?.mountCode&&item.tamedBy===character.id&&!item.recovery?{code:item.mountCode,item}:null;
+  // Apprivoisée par lui et pas au repos (stables.js, readyFor) ; au repos, il part à pied.
+  return item?.mountCode&&MercenairesStables.readyFor(character.id,item)?{code:item.mountCode,item}:null;
 }
 function attachMissionMount(unit){
   const own=missionMountOf(unit.character),code=own?.code,rules=typeof missionRules==="function"?missionRules():null,e=combatEngine();

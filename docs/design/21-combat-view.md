@@ -112,6 +112,38 @@ La liste complète, les sens des arêtes, les dimensions et les gabarits : doc 2
 - **Textures vues de dessus**, carrées, **raccordables** sur leurs quatre bords, sans relief ni lumière marquée : herbe,
   boue, eau peu profonde, eau profonde, plancher, blé, éboulis… Le code les met en perspective.
 - 1024 × 1024 px suffisent pour une texture qui couvre plusieurs cases.
+- **Dans le jeu** (étape 1 des décors, doc 22, 2026-12-27) : en vue ISO, `mission-sol.js` peint une fois par carte les
+  six sols de Chatty et leurs bords (rive, gravier, poutres, parois de falaise), avec son calcul
+  (`Raccords/raccords.js`), à 96 px par case ; l'image se pose à plat sous les cases et la vue la met en perspective.
+  Les cases colorées de l'eau, du marais, des éboulis, du plancher et du gouffre s'effacent devant elle. La vue
+  tactique ne change pas. Images : `node scripts/build-decors.js`.
+- **Les cases en vue ISO** (Idan, 2026-12-27 : « Allège les couleurs ») : déplacement, portée et cibles en liseré et
+  teinte légère ; le chemin, la zone d'un sort et les cibles restent nets.
+- **Les décors debout** (étape 2, `mission-decors.js`) : forêt, buissons, blé, rochers, murs et murs de maison, dressés
+  face à la caméra comme les pions, le milieu du bas de l'image sur la pointe avant de la case, à la profondeur du
+  centre de la case. Variante fixée par la place de la case. Le premier plan de Chatty (feuillage, sous-bois) ne vient
+  que si un pion que le joueur voit occupe la case. Tout ce qui se dresse (pions, décors, chiffres) est avancé vers la
+  caméra (`--iso-avance`) : sans perspective, rien ne bouge à l'écran, mais le sol ne coupe plus le bas des images.
+  La jauge et le nom font partie du pion : un décor devant les cache avec lui (Idan, 2026-12-27 : « La barre de vie qui
+  passe à moitié à travers, c'est pas possible… faisons travailler les yeux des joueurs »). Images à moitié de taille
+  (600 px par case).
+- **Les décors d'arête** (étape 3, `mission-decors.js`) : muret, palissade, tombes et caisses, chaque arête ramenée au
+  côté sud ou ouest de sa case (doc 22 § 2) et posée au milieu de ce côté ; un poteau ou un pilier par sommet des lignes
+  de palissade et de muret. La palissade montre la face que voit la caméra : les traverses vues de l'intérieur du camp,
+  les pieux de l'extérieur (l'intérieur est la case où mission-terrain.js enregistre l'arête). Les tonneaux gardent
+  leur trait coloré en attendant leurs images.
+- **La maison** (étape 4, `mission-decors.js`) : les cases gardent leur plan (coin nord-ouest, largeur, hauteur ;
+  `housePlan`, game-core). Les murs de Chatty, la porte (`porte-montant` dans le mur nord ou sud, `porte-descendant`
+  dans l'est ou l'ouest) et le toit du plan (3 × 3 à 4 × 4). En coupe, quand un pion que le joueur voit est dedans
+  (seuil compris ; un ennemi caché ne la déclenche jamais) ou au survol de la maison, le toit et les façades sud et
+  ouest s'effacent, chaque mur avant remplacé par le soubassement ; la porte reste libre, les murs du fond restent. Les
+  règles ne changent pas. Une maison sans plan (ancienne partie) reste sans toit.
+- **Profondeur** : chaque image dressée prend celle de ce qu'elle représente, le centre de sa case pour un pion ou un
+  décor (son pied en recule d'autant), le milieu de son côté pour une arête, son sommet pour un poteau ; un muret au sud
+  d'une case passe donc devant le pion qui s'y tient, derrière celui de la case d'en face.
+- **À juger en partie** (Idan, 2026-12-27 : « Je veux le tester d'abord en jeu. On verra. On pourra aussi jouer sur la
+  transparence au survol de la souris ») : un grand arbre devant un pion peut le cacher. **Phase B** : les décors
+  deviennent transparents au survol de ce qui se trouve derrière eux.
 
 ### Les pictos
 
@@ -161,6 +193,15 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
 - **Pion caché, au sol ou glissé** (Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») : leur
   transparence va sur les pièces du pion (ombre, écu, socle), jamais sur le pion entier, qui perdrait sa 3D (l'écu se
   coucherait sur le plateau).
+
+### Le cadre du combat, à refaire (Idan, 2026-12-27)
+
+- Idan : « tout le cadre du moteur est à refaire (aussi bien dans le fond et la forme) et je voudrais dans tous les cas
+  que le plateau soit à 100% en hauteur et largeur (avec des menus flottants par dessus ou semi-transparent, mais là,
+  on perd trop de place) ».
+- Le plateau prend tout l'écran ; les panneaux du combat (tour, combattant, sorts, journal…) flottent par-dessus ou
+  sont semi-transparents. Le contenu et la forme de ces panneaux sont à revoir avec Idan : un chantier à part, après
+  les décors.
 
 ## 6 — Formats
 

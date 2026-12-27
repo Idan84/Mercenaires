@@ -67,6 +67,9 @@ console.log("mission-iso ok");
   const m=I.FLAT.match(/matrix\(([^)]+)\)/)[1].split(",").map(Number),v=[13,-7],f={x:m[0]*v[0]+m[2]*v[1],y:m[1]*v[0]+m[3]*v[1]},back=I.project(f.x,f.y);
   assert.ok(Math.abs(back.x-13)<1e-9&&Math.abs(back.y+7)<1e-9);
 }
+// Le recul d'un pion dressé : la profondeur de son pied devant le centre de sa case.
+near(I.recul("v2"),0.38*I.DW*Math.sin(71*Math.PI/180),1e-9);
+near(I.recul("ecu"),0.22*I.DW*Math.sin(71*Math.PI/180),1e-9);
 console.log("Vue ISO : cavalier et monture sur leur socle (une case, deux cases, 2 × 2) — OK");
 
 // Un pion caché, au sol ou glissé (Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») : l'opacité ou

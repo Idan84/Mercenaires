@@ -5664,10 +5664,15 @@ function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
   const {fin,etoiles}=!enemy&&!unit.summon?missionIsoFinish(unit):{fin:"bronze",etoiles:1};
   const v2=(etoiles>1?img(`niveau-${etoiles}-${fin}.webp`,"iso-art"):"")+img(`cadre-${fin}.webp`,"iso-art");
   const face=`<span class="iso-face">${renderAvatar(unit.character,{variant:"detail",kind:"full"})}</span>`;
+  // La jauge et le nom font partie du pion : un décor devant les cache avec lui (Idan, 2026-12-27 : « La barre de vie qui
+  // passe à moitié à travers, c'est pas possible… faisons travailler les yeux des joueurs »).
+  const boite=`width:${px(sz.width)};height:${px(sz.height)};left:${px(-pose.ax*sz.width)};top:${px(-pose.ay*sz.height)};transform-origin:${pose.ax*100}% ${pose.ay*100}%`;
+  // Le pion à la profondeur du centre de sa case, comme les décors : son pied est posé un peu devant (mission-iso.js).
+  const recul=`;--recul:${px(MISSION_ISO.recul(kind))}`;
   return `<div class="${classes.join(" ")} iso-token"${missionDomainAttr(unit)} data-unit-id="${esc(String(unit.id))}" data-hex-q="${unit.q}" data-hex-r="${unit.r}" style="left:${px(a.x)};top:${px(a.y)}">
       <i class="iso-ombre" aria-hidden="true" style="width:${px(sh.cast.d)};height:${px(sh.cast.d)};left:${px(sh.cast.x-sh.cast.d/2)};top:${px(sh.cast.y-sh.cast.d/2)}"></i>
       <i class="iso-contact" aria-hidden="true" style="width:${px(sh.contact.w)};height:${px(sh.contact.h)};left:${px(-sh.contact.w/2)};top:${px(-sh.contact.h/2)}"></i>
-      <div class="iso-pion iso-${kind}" style="width:${px(sz.width)};height:${px(sz.height)};left:${px(-pose.ax*sz.width)};top:${px(-pose.ay*sz.height)};transform-origin:${pose.ax*100}% ${pose.ay*100}%">
+      <div class="iso-pion iso-${kind}" style="${boite}${recul}">
         ${enemy?img("ecu.webp","iso-art")+face+(tier>1?img(`ecu-rang-${tier}.webp`,"iso-art"):""):v2+face}
         ${unit.alive?`<span class="iso-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
         <strong>${esc(unit.character.name.split(" ")[0])}</strong>
@@ -5825,6 +5830,98 @@ const missionView={mission:null,scale:1,x:0,y:0,fitted:true,activeId:null,drag:n
 const MISSION_VIEW_KEY="bw-mission-vue";
 try{ missionView.iso=typeof localStorage!=="undefined"&&localStorage.getItem(MISSION_VIEW_KEY)==="iso"; }catch(e){}
 function missionIsoOn(){ return Boolean(missionView.iso&&typeof MISSION_ISO!=="undefined"); }
+// Le sol peint de la vue ISO (mission-sol.js, doc 22 § 3) : une image par carte, calculée une fois (les textures de
+// Chatty et leurs bords), posée à plat sous les cases ; en attendant, le fond de la carte. MISSION_SOL_S : pixels de
+// l'image par case.
+const MISSION_SOL_S=96;
+const missionSol={cle:null,url:null,attente:null,textures:null};
+function missionSolTextures(){
+  if(!missionSol.textures) missionSol.textures=Promise.all(MISSION_SOL.FICHIERS.map(src=>new Promise((ok,ko)=>{
+    const img=new Image();
+    img.onload=()=>{ const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
+      const x=c.getContext("2d");x.drawImage(img,0,0);ok(x.getImageData(0,0,c.width,c.height)); };
+    img.onerror=()=>ko(new Error("Sol introuvable : "+src));
+    img.src=src;
+  })));
+  return missionSol.textures;
+}
+async function buildMissionSol(grille){
+  const maps=await missionSolTextures();
+  await new Promise(r=>setTimeout(r,0));
+  const r=MISSION_SOL.terrain(grille,MISSION_SOL_S,maps);
+  const plat=document.createElement("canvas");plat.width=r.width;plat.height=r.height;
+  plat.getContext("2d").putImageData(new ImageData(r.data,r.width,r.height),0,0);
+  // L'image de Chatty suit sa grille (x vers le sud, y vers l'ouest) : un quart de tour la remet sur la carte.
+  const c=document.createElement("canvas");c.width=r.height;c.height=r.width;
+  const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(plat,0,0);
+  return new Promise(ok=>c.toBlob(b=>ok(b?URL.createObjectURL(b):null),"image/webp",0.92));
+}
+// Les décors debout de la vue ISO (mission-decors.js, doc 22 § 4) : chaque image dressée face à la caméra, le milieu de
+// son bas sur la pointe avant de sa case. Sa profondeur est celle du centre de la case : le pion qui s'y tient passe
+// devant, celui de la case de derrière passe derrière. Le premier plan (feuillage, sous-bois) ne vient que si un pion
+// que le joueur voit occupe la case, juste devant lui (Chatty, FORET.md et VEGETATION.md).
+function renderMissionIsoDecors(m){
+  if(typeof MISSION_DECORS==="undefined") return "";
+  const occupees=new Set();
+  for(const unit of missionUnits()) if(!unit.offMap&&!unit.raised&&missionShownToPlayer(unit))
+    for(const c of missionLarge(unit)?missionFootprint(unit):[unit]) occupees.add(missionKey(c.q,c.r));
+  const s=MISSION_MAP.size,px=v=>Math.round(v*100)/100+"px";
+  // Une image dressée : (ox, oy) son point d'appui, posé sur la place du calque ; z sa profondeur (mission-decors.js).
+  const img=(i,cls)=>`<img class="${cls}" src="${i.src}" alt="" decoding="async" style="width:${px(i.width)};height:${px(i.height)};left:${px(-i.ox)};top:${px(-i.oy)};transform-origin:${px(i.ox)} ${px(i.oy)};--z:${px(i.z)}">`;
+  let html="";
+  const aretes=[];
+  // Les maisons (étape 4) : murs, porte, toit et vue en coupe, d'après le plan gardé sur leurs cases. En coupe quand un
+  // pion que le joueur voit est dedans, seuil compris (un ennemi caché ne la déclenche jamais), ou au survol du plan.
+  const maisons=MISSION_DECORS.maisons(m.decor||[],missionHexPixel,s,MISSION_ISO.DW);
+  missionMaisons.parCase=maisons.parCase;
+  missionMaisons.occupees=new Set([...occupees].map(k=>{ const [q,r]=k.split(",").map(Number); return maisons.parCase.get(q+","+r); }).filter(Boolean));
+  for(const i of maisons.images){
+    const coupe=missionMaisons.occupees.has(i.maison)||missionMaisons.survol===i.maison;
+    html+=`<div class="iso-decor${coupe?" coupe":""}" aria-hidden="true" data-maison="${esc(i.maison)}" data-role="${i.role}" style="left:${px(i.x)};top:${px(i.y)}">${img(i,"iso-maison")}</div>`;
+  }
+  for(const d of m.decor||[]){
+    if(missionIsEdge(d)){ aretes.push(d); continue; }
+    if(d.plan) continue;
+    const i=MISSION_DECORS.images(d.code,d.q,d.r,MISSION_ISO.DW);
+    if(!i) continue;
+    const p=missionHexPixel(d.q,d.r);
+    html+=`<div class="iso-decor" aria-hidden="true" data-decor="${esc(d.code)}" style="left:${px(p.x-s)};top:${px(p.y+s)}">${img(i.base,"iso-decor-base")}${i.avant&&occupees.has(missionKey(d.q,d.r))?img(i.avant,"iso-decor-avant"):""}</div>`;
+  }
+  // Les arêtes (étape 3) : muret, palissade (la face vue), tombes, caisses, et les poteaux des lignes.
+  for(const a of MISSION_DECORS.aretes(aretes,missionHexPixel,s,MISSION_ISO.DW))
+    html+=`<div class="iso-decor" aria-hidden="true" style="left:${px(a.x)};top:${px(a.y)}">${img(a,"iso-arete")}</div>`;
+  return html;
+}
+// Les maisons de la carte affichée : la maison de chaque case, celles où se tient un pion visible, celle survolée.
+const missionMaisons={parCase:new Map(),occupees:new Set(),survol:null};
+// La coupe au survol : sans redessiner la carte, la classe passe sur les images de la maison survolée.
+function setMissionMaisonSurvol(id){
+  if(missionMaisons.survol===id) return;
+  const map=$("mission-map");
+  for(const old of [missionMaisons.survol,id]) if(old&&map) for(const el of map.querySelectorAll(`.iso-decor[data-maison="${old}"]`))
+    el.classList.toggle("coupe",old===id||missionMaisons.occupees.has(old));
+  missionMaisons.survol=id;
+}
+// Le calque du sol (vide tant que l'image n'est pas prête) ; l'image arrivée, la carte se redessine avec.
+function missionSolHtml(m){
+  if(typeof MISSION_SOL==="undefined"||typeof document==="undefined"||typeof document.createElement!=="function"||typeof URL==="undefined") return "";
+  const cases=new Map();
+  for(const d of m.decor||[]) if(!missionIsEdge(d)) cases.set(missionKey(d.q,d.r),missionDecorRow(d.code)?.case||d.code);
+  const {cols,rows,size}=MISSION_MAP,grille=MISSION_SOL.grille(cols,rows,(q,r)=>cases.get(missionKey(q,r))||"terrain");
+  const cle=MISSION_SOL.cle(grille,MISSION_SOL_S);
+  if(missionSol.cle!==cle&&missionSol.attente!==cle){
+    missionSol.attente=cle;
+    buildMissionSol(grille).then(url=>{
+      if(missionSol.attente!==cle){ if(url) URL.revokeObjectURL(url); return; }
+      if(missionSol.url) URL.revokeObjectURL(missionSol.url);
+      Object.assign(missionSol,{cle,url,attente:null});
+      if(game.mission&&missionIsoOn()) renderMission();
+    }).catch(e=>{ if(missionSol.attente===cle) missionSol.attente=null; console.warn(e); });
+  }
+  if(missionSol.cle!==cle||!missionSol.url) return `<div class="iso-sol" aria-hidden="true"></div>`;
+  const f=MISSION_SOL.cadre(cols,rows),o=missionHexPixel(0,0),s=2*size;
+  return `<div class="iso-sol ready" aria-hidden="true"><img src="${missionSol.url}" alt="" style="left:${o.x-size+f.left*s}px;top:${o.y-size+f.top*s}px;width:${f.cols*s}px;height:${f.rows*s}px"></div>`;
+}
 // La taille de ce que voit la caméra : la carte à plat, ou la boîte de la carte projetée en vue ISO.
 function missionViewSize(){
   const size=missionMapSize();
@@ -6007,11 +6104,16 @@ function renderMission(){
       if(!edge) continue;
       const side=((Number(d.side)||0)%4+4)%4,flat=side%2===1,color=missionDecorRow(d.code)?.couleur||edge.couleur;
       const x=side===0?p.x+s:side===2?p.x-s:p.x,y=side===3?p.y+s:side===1?p.y-s:p.y;
-      decorTiles+=`<span class="grid-edge${flat?" flat":""}${edge.vue==="sens"?" one-way":""}" data-edge="${esc(edge.code)}" data-side="${side}" style="left:${x}px;top:${y}px;--edge:${color}"></span>`;
+      const sprite=typeof MISSION_DECORS!=="undefined"&&MISSION_DECORS.aUnSprite(d.code);
+      decorTiles+=`<span class="grid-edge${flat?" flat":""}${edge.vue==="sens"?" one-way":""}" data-edge="${esc(edge.code)}" data-side="${side}"${sprite?" data-sprite":""} style="left:${x}px;top:${y}px;--edge:${color}"></span>`;
       continue;
     }
     const row=missionDecorRow(d.code)||missionGrid()?.cellRow(d.code);
-    if(row) decorTiles+=`<span class="hex-decor${missionDecorBlocksMove(d.q,d.r)?" blocking":""}" data-decor="${esc(row.code)}" style="left:${p.x-s}px;top:${p.y-s}px;--decor:${row.couleur}"></span>`;
+    // Un sol peint par la vue ISO (eau, marais, éboulis, plancher, gouffre) : data-sol, la case colorée s'y efface.
+    const sol=Boolean(row)&&typeof MISSION_SOL!=="undefined"&&MISSION_SOL.solDeCase(row.case||row.code)>0;
+    // Un décor dressé par la vue ISO (forêt, buissons, blé, rocher, mur) : data-sprite, la case colorée s'y efface aussi.
+    const sprite=Boolean(row)&&typeof MISSION_DECORS!=="undefined"&&MISSION_DECORS.aUnSprite(row.code);
+    if(row) decorTiles+=`<span class="hex-decor${missionDecorBlocksMove(d.q,d.r)?" blocking":""}" data-decor="${esc(row.code)}"${sol?" data-sol":""}${sprite?" data-sprite":""} style="left:${p.x-s}px;top:${p.y-s}px;--decor:${row.couleur}"></span>`;
   }
   const zones=m.mode==="move"&&u?missionMoveZones(u):null;
   let cells="";
@@ -6099,7 +6201,9 @@ function renderMission(){
   }
   if(m.over) hideMissionTurnCard();
   applyMissionView();
-  map.innerHTML=decorTiles+cells+tokens;
+  const sol=missionIsoOn()?missionSolHtml(m):"";
+  map.classList.toggle("has-sol",sol.includes("ready"));
+  map.innerHTML=sol+decorTiles+cells+(missionIsoOn()?renderMissionIsoDecors(m):"")+tokens;
   missionHover.key=null;
   $("mission-hover-card").classList.add("hidden");
   scheduleMissionFx();
@@ -6684,9 +6788,11 @@ function initializeMissionMapView(){
     if(click&&Math.hypot(event.clientX-click.x,event.clientY-click.y)<4) return;
     missionHover.click=null;
     const cell=event.target.closest("[data-hex-q]");
+    // La maison survolée passe en coupe (vue ISO) ; hors d'une maison, elle se referme.
+    setMissionMaisonSurvol(cell&&missionIsoOn()?missionMaisons.parCase.get(cell.dataset.hexQ+","+cell.dataset.hexR)||null:null);
     if(cell) showMissionHover(Number(cell.dataset.hexQ),Number(cell.dataset.hexR));
   });
-  stage.addEventListener("mouseleave",hideMissionHover);
+  stage.addEventListener("mouseleave",()=>{ hideMissionHover(); setMissionMaisonSurvol(null); });
   // Glisser pour déplacer la carte ; au-delà de 6 px, le clic qui suit ne compte pas sur une case. Au placement (Idan,
   // 2026-12-04 : « On doit pouvoir faire du drag and drop sur nos mercenaires »), un des nôtres se prend et se pose.
   stage.addEventListener("pointerdown",event=>{

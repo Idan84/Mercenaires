@@ -49,8 +49,9 @@ permet d'agrandir un peu la carte ») ; Échap ouvre le menu de pause.
   est caché, sa place reste. Il remplace la croix en haut des salles.
 - **Symétrie** (Idan, 2026-12-26 : « On peut largement resserrer l'espace entre les boutons. L'idée, c'est de rester
   symétrique ») : l'écart entre les pictos, des deux côtés, à 40 % de celui de la culture ; leurs bords contre l'anneau
-  ne bougent pas. Au gabarit de l'Atelier des cultures (3840 × 2160), la zone des pictos de droite va de 520 à droite
-  du milieu à 250 du bord : quatre pictos et les deux boutons y tiennent.
+  ne bougent pas. Au gabarit de l'Atelier des cultures (3840 × 2160), les pictos de gauche finissent et ceux de droite
+  partent à 340 du milieu, alignés contre l'anneau (Idan, 2026-12-27 : « Même avec la plus grande marge des cultures,
+  je pense qu'on a encore de la place ») : l'ornement le plus large des huit barres s'arrête vers 336.
 - **Discussions** : ceux qui attendent une réponse (déserteur, mutins, usurier, demande d'augmentation). Le matin, leurs
   scènes s'ouvrent toutes seules l'une après l'autre ; on peut les **fermer sans répondre** (« Plus tard » ou Échap) et y
   revenir par le picto. Le bouton Jour suivant rouvre la première qui attend.

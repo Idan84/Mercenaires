@@ -175,6 +175,8 @@ jobs:
       - run: node tests/mission-spells.test.js
       - run: node tests/mission-ui.test.js
       - run: node tests/mission-iso.test.js
+      - run: node tests/mission-sol.test.js
+      - run: node tests/mission-decors.test.js
       - run: node tests/mission-sentinel.test.js
       - run: node tests/mission-decor.test.js
       - run: node tests/mission-terrain.test.js
@@ -250,6 +252,8 @@ jobs:
       - run: grep -q 'const HEBERGEMENT="site"' site/design/atelier/index.html && grep -q 'MercenairesTagEngine' site/design/atelier/index.html
       - run: node --check prototype-web/mission.js
       - run: node --check prototype-web/mission-iso.js
+      - run: node --check prototype-web/mission-sol.js
+      - run: node --check prototype-web/mission-decors.js
       - run: node --check scripts/build-pions.js
       - run: node --check prototype-web/ui.js
       - run: node --check game-core/godmode.js

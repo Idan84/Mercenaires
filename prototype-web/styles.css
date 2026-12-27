@@ -606,7 +606,43 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 /* Vue ISO du combat (doc 21, mission-iso.js) : le plateau incliné en 3D, les pions debout face à la caméra, leur ombre au
    sol. Le pion V2 de nos mercenaires et l'écu des ennemis : cadre, avatar plein pied découpé, vie dans la fente du pied. */
 .iso-defs{position:absolute;width:0;height:0;overflow:hidden}
-.mission-map.iso{transform-style:preserve-3d}
+.mission-map.iso{transform-style:preserve-3d;--iso-avance:300px}
+/* Tout ce qui se dresse face à la caméra (pions, décors, chiffres) avance vers elle de --iso-avance : la vue n'a pas de
+   perspective, rien ne bouge à l'écran, mais le sol ne coupe plus le bas de ce qui descend sous son point d'appui ; les
+   décors gardent entre eux et avec les pions l'ordre de leurs cases. */
+/* Le sol peint (mission-sol.js, doc 22 § 3) : à plat sous les cases, rogné aux bords arrondis de la carte ; les cases
+   colorées de l'eau, du marais, des éboulis, du plancher et du gouffre s'effacent devant lui. */
+.mission-map .iso-sol{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.mission-map .iso-sol img{position:absolute;max-width:none}
+.mission-map.iso.has-sol .hex-decor[data-sol]{display:none}
+/* Les décors debout et d'arête (mission-decors.js, doc 22 § 4 et 5) : chaque image par son point d'appui sur la place de
+   son calque, à sa profondeur (--z : la base juste derrière le centre de la case, le premier plan sur sa pointe avant,
+   une arête au milieu de son côté, un poteau sur son sommet). */
+.iso-decor{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
+.iso-decor img{position:absolute;max-width:none;pointer-events:none;
+  transform:rotateZ(45deg) rotateX(-71deg) translateZ(calc(var(--iso-avance) + var(--z,0px)))}
+.mission-map.iso :is(.hex-decor,.grid-edge)[data-sprite]{display:none}
+/* La maison (étape 4) : en coupe (un pion visible dedans, ou le survol), le toit et les façades sud et ouest s'effacent,
+   le soubassement prend la place des murs avant ; hors coupe, le soubassement n'est pas là. */
+.iso-decor[data-role="soubassement"]:not(.coupe),.iso-decor.coupe:is([data-role="facade"],[data-role="toit"]){display:none}
+/* Les cases en vue ISO (Idan, 2026-12-27 : « Allège les couleurs ») : un liseré et une teinte légère à la place des
+   aplats de la vue tactique, pour que le sol reste visible ; le chemin, la zone d'un sort et les cibles restent nets. */
+.mission-map.iso .hex-cell.in-range{background:#f2d27a1c;box-shadow:inset 0 0 0 1px #f2d27a8c}
+.mission-map.iso .hex-cell.reachable{background:#8fcdf01c;box-shadow:inset 0 0 0 1.5px #8fcdf0c8}
+.mission-map.iso .hex-cell.reachable:hover{background:#b5e2fb59}
+.mission-map.iso .hex-cell.reachable.second-move{background:#b99cf01a;box-shadow:inset 0 0 0 1.5px #b99cf0b8}
+.mission-map.iso .hex-cell.reachable.second-move:hover{background:#d6c4fb59}
+.mission-map.iso .hex-cell.reachable.provokes{background:#f0c05024;box-shadow:inset 0 0 0 1.5px #f0c050cc}
+.mission-map.iso .hex-cell.reachable.provokes:hover{background:#f0d39566}
+.mission-map.iso .hex-cell.targetable{background:#ec5b4338;box-shadow:inset 0 0 0 2px #ff7a5fd8}
+.mission-map.iso .hex-cell.targetable:hover{background:#ff7a5f73}
+.mission-map.iso .hex-cell.spell-target{background:#85dc8d2e;box-shadow:inset 0 0 0 2px #a6f0acc8}
+.mission-map.iso .hex-cell.spell-target:hover{background:#a6f0ac66}
+.mission-map.iso .hex-cell:is(.path,.in-range.path,.reachable.path){background:#dcf0ff73;box-shadow:inset 0 0 0 2px #e6f5ffe6}
+.mission-map.iso .hex-cell.reachable.second-move.path{background:#e8ddff73;box-shadow:inset 0 0 0 2px #efe6ffe6}
+.mission-map.iso .hex-cell.reachable.provokes.path{background:#ffe2a080;box-shadow:inset 0 0 0 2px #ffe8b4ee}
+.mission-map.iso .hex-cell:is(.aoe,.aoe.in-range,.aoe.spell-target){background:#ffa64d80;box-shadow:inset 0 0 0 2px #ffc080e6}
+.mission-map.iso .hex-cell.path-end::after{color:#fff;text-shadow:0 1px 3px #000c}
 .mission-map.iso .mission-token{width:0;height:0;border-radius:0;background:none;box-shadow:none;transform-style:preserve-3d;z-index:auto}
 /* Vue ISO : l'opacité ou le filtre posés sur le pion entier aplatissent sa 3D (l'écu debout se couche sur le plateau, le
    socle d'un cavalier se dresse ; Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») ; ils vont sur
@@ -619,7 +655,7 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .iso-ombre,.iso-contact{position:absolute;border-radius:50%;pointer-events:none}
 .iso-ombre{background:radial-gradient(closest-side,rgba(12,9,5,.62),rgba(12,9,5,.4) 50%,rgba(12,9,5,0))}
 .iso-contact{background:radial-gradient(closest-side,rgba(8,6,3,.75),rgba(8,6,3,0));transform:rotate(45deg)}
-.iso-pion{position:absolute;transform:rotateZ(45deg) rotateX(-71deg);cursor:pointer}
+.iso-pion{position:absolute;transform:rotateZ(45deg) rotateX(-71deg) translateZ(calc(var(--iso-avance,0px) - var(--recul,0px)));cursor:pointer}
 .iso-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .iso-face{position:absolute;overflow:hidden;background:#151315;pointer-events:none}
 .iso-v2 .iso-face{left:14.519%;top:17.713%;width:70.962%;height:70.483%;
@@ -644,7 +680,7 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-map.iso .mission-token.active .iso-pion{filter:drop-shadow(0 0 1.5px #f0c050) drop-shadow(0 0 3px #f0c05099)}
 .mission-map.iso .mission-token.target .iso-pion{filter:drop-shadow(0 0 1.5px #ff5148) drop-shadow(0 0 3px #ff514899)}
 .mission-map.iso .mission-token.spell-aim .iso-pion{filter:drop-shadow(0 0 1.5px #b88cff) drop-shadow(0 0 3px #b88cff99)}
-.mission-pop-iso{position:absolute;width:0;height:0;z-index:40;pointer-events:none;transform:rotateZ(45deg) rotateX(-71deg);transform-origin:0 0}
+.mission-pop-iso{position:absolute;width:0;height:0;z-index:40;pointer-events:none;transform:rotateZ(45deg) rotateX(-71deg) translateZ(calc(var(--iso-avance,0px) + 200px));transform-origin:0 0}
 /* Potions et fioles : bouton de la barre de sorts, couleur d'alchimie. */
 .mission-spells .mission-potion{padding-left:10px;border-color:#9a7a4f;background:linear-gradient(180deg,#3b2a1b,#201916);color:#f4e5c7}
 .mission-spells .mission-potion:hover:not(:disabled){border-color:#e3bd76}
@@ -2073,8 +2109,9 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
    encore 12,5 % plus petit (--bb-lieu-k ; « Ok » d'Idan à la proposition de le baisser de 10 à 15 %).
    Deux boutons à droite (Idan, 2026-12-26 : « On peut largement resserrer l'espace entre les boutons. L'idée, c'est de
    rester symétrique ») : l'écart entre les pictos, des deux côtés, à 40 % de celui de la culture (--bb-ecart-k) ; leurs
-   bords contre l'anneau ne bougent pas. Au gabarit de l'Atelier des cultures (3840 × 2160), la zone des pictos de droite
-   va de 520 à droite du milieu à 250 du bord : quatre pictos et deux boutons y tiennent. */
+   bords contre l'anneau ne bougent pas. Au gabarit de l'Atelier des cultures (3840 × 2160), les pictos de gauche
+   finissent et ceux de droite partent à 340 du milieu (Idan, 2026-12-27 : « on a encore de la place »), juste après
+   l'ornement le plus large des huit barres. */
 :root{
   --bb-art-bas:-.2;--bb-art-haut:1.44;--bb-centre:1.2;--bb-bouton:1.54;--bb-anneau:4.1;--bb-picto:.85;--bb-ecart:.3;--bb-pictos-droite:1.2;--bb-pictos-gauche:1.2;--bb-pictos-y:.55;--bb-h:2.1;
   --bb-p-k:.8;--bb-p:calc(var(--bb-picto) * var(--bb-p-k));--bb-lieu-k:.875;--bb-ecart-k:.4;

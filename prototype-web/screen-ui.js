@@ -174,14 +174,16 @@ const HUD_BOTTOM_VARS={artBas:"--bb-art-bas",artHaut:"--bb-art-haut",centre:"--b
 // (zones H8 et H9 de la bible ; Idan, 2026-11-28 : « Le texte en haut à droite doit s'aligner à présent à gauche, comme on
 // a défini dans la bible », puis « Oui pour H8, aligne-le à droite aussi ») : ceux de gauche (nom, chiffres) finissent à
 // 250 du milieu, alignés à droite ; ceux de droite (date, menu) partent de 240 à droite du milieu, alignés à gauche ; le
-// bouton, 176 de diamètre, est centré à 1988 ; les pictos du bas, dans une place de 120 de haut, s'arrêtent à 520 du milieu,
-// leur milieu à 2080 (2070 dans la bible, baissé de 10 : « Les boutons sont un tout petit peu trop haut.. Les baisser de 5
-// px », en 1920 × 1080).
+// bouton, 176 de diamètre, est centré à 1988 ; les pictos du bas, dans une place de 120 de haut, s'arrêtent à 340 du milieu
+// (520 dans la bible ; Idan, 2026-12-27 : « ceux de gauche alignés à droite et ceux de droite à gauche… Même avec la plus
+// grande marge des cultures, je pense qu'on a encore de la place » : l'ornement le plus large des huit barres, cornes des
+// Elfes noirs et ailes des Elfes sylvains, s'arrête vers 336), leur milieu à 2080 (2070 dans la bible, baissé de 10 :
+// « Les boutons sont un tout petit peu trop haut.. Les baisser de 5 px », en 1920 × 1080).
 const HUD_MEDIA_B=163.2;
 const HUD_MEDIA_LAYOUT={
   haut:{barre:96/HUD_MEDIA_B,top:44/96,gauche:250/96,marge:250/96,gaucheCentre:250/96,droiteCentre:240/96,contenu:.86,embout:0},
   bas:{centre:(2160-1988)/HUD_MEDIA_B,bouton:176/HUD_MEDIA_B,picto:120/HUD_MEDIA_B,pictosY:(2160-2080)/HUD_MEDIA_B,
-    pictosDroite:520/HUD_MEDIA_B,pictosGauche:520/HUD_MEDIA_B,ecart:.3,hauteur:2.1,boutonDx:0}
+    pictosDroite:340/HUD_MEDIA_B,pictosGauche:340/HUD_MEDIA_B,ecart:.3,hauteur:2.1,boutonDx:0}
 };
 function hudMediaFor(culture){
   if(!culture||typeof cultureMediaUrl!=="function") return null;

@@ -37,6 +37,9 @@ const MISSION_ISO=(()=>{
   const PION={width:120/1.9,ratio:1760/1040};
   const POSE={v2:{descente:0.38,socle:900/1040,ax:0.5,ay:1758/1760},ecu:{descente:0.22,socle:412/650,ax:319.5/650,ay:1090/1100}};
   const DECALAGE=0.05;
+  // La profondeur du pied du pion devant le centre de sa case (sa descente à l'écran, le plateau incliné de 71°) : le
+  // pion dressé en recule d'autant, pour se ranger avec les décors à la profondeur de sa case.
+  function recul(kind="v2"){ return (POSE[kind]||POSE.v2).descente*DW*Math.sin(71*Math.PI/180); }
   // Les grandes créatures : un pion agrandi au centre de leurs cases (la longue garde la taille d'un pion).
   const TAILLE={normale:1,longue:1,grande:2,enorme:3};
   function size(taille="normale"){ const k=TAILLE[taille]||1; return {width:PION.width*k,height:PION.width*PION.ratio*k}; }
@@ -94,7 +97,7 @@ const MISSION_ISO=(()=>{
   // qu'elle ressorte telle quelle à l'écran, couchée sous les pions.
   const FLAT=`matrix(${1/(2*C)},${1/(2*C)},${-1/(2*K*C)},${1/(2*K*C)},0,0)`;
 
-  return {C,K,CELL,DW,DH,project,unproject,box,viewPoint,transform,PION,POSE,DECALAGE,size,anchor,shadows,CAMERA,cameraScale,
+  return {C,K,CELL,DW,DH,project,unproject,box,viewPoint,transform,PION,POSE,DECALAGE,recul,size,anchor,shadows,CAMERA,cameraScale,
     MONTE,mounted,FLAT};
 })();
 if(typeof module!=="undefined") module.exports={MISSION_ISO};

@@ -341,6 +341,7 @@
         items:[{id:"w",name:g.arme,itemType:"weapon",tier:1,qualityCode:"standard",category:cat},{id:"a",name:g.armure,itemType:"armor",tier:1,qualityCode:"standard"}],
         equipment:{slots:{weapon_set_1_main:"w",armor:"a"}}},activeSet:1}; })();
     const SCHOOLS=[...new Set([...spellRows.values()].map(r=>r.ecole).filter(Boolean))];
+    const MARTIAL_SKILLS=rows(reference?.skills).filter(r=>r.domaine==="Martial"&&r.niveau==="Catégorie").map(r=>r.nom);
     const AERIEN=Number(rows(reference?.formulaConstants).find(r=>r.code==="combat.charge_aerienne.bonus")?.valeur)||1.2;
     const VARS=[], seen=new Map();
     const v=(k,label,groupe,type)=>{ if(!seen.has(k)){ seen.set(k,VARS.length); VARS.push({k,label,groupe,type}); } };
@@ -401,7 +402,10 @@
         r1(physical.reduce((a,b)=>a+b,0)/physical.length));
       // Compétences
       const mart=c.skills?.martial||{};
-      const CATS=["Lames longues","Lames courtes","Armes d’hast","Armes articulées","Haches","Bâtons","Boucliers","Armes à feu","Armes contondantes","Armes de tir","Armes flexibles","Combat à deux armes","Combat à une main","Combat à deux mains","Discrétion","Pièges","Magie en armure"];
+      // Les compétences martiales de skills.json (les catégories du domaine Martial), comme les écoles de combat-engine.js :
+      // la liste recopiée gardait « Armes flexibles », renommée le 2026-11-12, et oubliait les armes naturelles et les
+      // mains nues (audit, Idan, 2026-12-27).
+      const CATS=MARTIAL_SKILLS;
       // Toutes, pour tout le monde (0 s'il ne l'a pas) : la liste des variables est la même pour chaque mercenaire.
       for(const s of CATS) put("comp."+key(s),s,"Compétences (équipement compris)","nombre",s in mart?r1(Number(engine.statWithGear(unit,s))||Number(mart[s])||0):0);
       put("comp.intimidation","Intimidation","Compétences (équipement compris)","nombre",r1(Number(engine.statWithGear(unit,"Intimidation"))||0));
@@ -500,7 +504,7 @@
       put("armure","Armure","Équipement porté","texte",arm?.name||"");
       put("armure.classe","Classe d'armure","Équipement porté","texte",c.equipment?.armorClass||"");
       const mount=slot("mount"); const mrow=mount&&mountRows.get(mount.mountCode);
-      put("monture","Monture","Équipement porté","texte",mrow?.nom||mount?.name||"");
+      put("monture","Compagnon animal","Équipement porté","texte",mrow?.nom||mount?.name||"");
       put("monture.vol","Monture volante","Équipement porté","oui/non",Boolean(mrow?.physiologie?.Vol));
       const belt=["belt_item_1","belt_item_2","belt_item_3","belt_item_4"].map(slot).filter(Boolean);
       put("ceinture","Objets à la ceinture","Équipement porté","liste",belt.map(b=>b.name));

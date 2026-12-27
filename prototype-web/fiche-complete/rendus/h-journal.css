@@ -1,0 +1,45 @@
+/* L'onglet Historique, page de droite des mémoires (Chatty, PR 971, 2026-12-22) : les états de service sur le cuir de sa culture, les faits marquants par pages de cinq, le sceau du plus marquant, le bouton du journal. */
+.carte{background-position:-678px 0}
+.feuillet{position:absolute;top:49px;right:84px;bottom:94px;left:56px}
+.page>.entete{display:flex;align-items:center;justify-content:center}
+.page>.entete::before,.page>.entete::after{content:"";width:114px;height:24px;margin:0 20px;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat}
+.bande{position:relative;margin:22px 0 0;height:150px;padding:12px 10px;color:#ffefcf;text-shadow:1px 2px 3px #1a0603;filter:drop-shadow(1px 3px 4px #471a0877)}
+.bande::before,.bande::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+.bande::before{z-index:-1;background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes);clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px)}
+.bande::after{border:16px solid transparent;border-image:url("assets/kit/cadres/cadre-fin.webp") 50 / 16px / 0 stretch}
+.chiffres{height:100%;display:grid;grid-template-columns:22fr 20fr 26fr 32fr;text-align:center}
+.chiffres li{display:grid;grid-template-rows:62px 58px;align-items:center;align-content:center;min-width:0;padding:0 7px}
+.chiffres li+li{background:linear-gradient(transparent,#dcb877,transparent) left center/2px 98% no-repeat}
+.chiffres strong{font:700 56px/1 var(--police-texte);color:#fff0bf;white-space:nowrap}
+.chiffres small{font:500 29px/.99 var(--police-texte);text-wrap:balance}
+.arrivee{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;height:100%;font:italic 500 35px/1.1 var(--police-texte)}
+.arrivee strong{display:block;font:700 47px/1.1 var(--police-texte);color:#ffe09a}
+.arrivee::before,.arrivee::after{content:"";position:absolute;width:60px;height:88px;top:18px;background:center/contain no-repeat}
+.arrivee::before{left:60px;background-image:url("assets/kit/ornements/laurier-gauche.webp")}.arrivee::after{right:60px;background-image:url("assets/kit/ornements/laurier-droit.webp")}
+.faits-tete,.suites,.pied{display:flex;align-items:center}
+.faits-tete{margin:19px 0 10px 14px;min-height:54px}
+.entete--faits{font-size:39px}
+.faits-tete::after{content:"";order:1;flex:1;background:linear-gradient(90deg,#956128,transparent);height:2px;margin:0 14px 0 20px}
+.suites{order:2}
+.faits{display:flex;flex-direction:column;min-height:393px}
+.fait{flex:none;display:grid;grid-template-columns:161px 61px 1fr;align-items:center;position:relative;min-height:78px}
+.quand{grid-column:1;grid-row:1;text-align:right;line-height:1;white-space:nowrap}
+.quand b{display:block;font-size:31px;color:#4a2515}
+.quand i{display:block;font-size:26px;color:var(--brun)}
+.quoi{grid-column:3;grid-row:1;padding:5px 0;font:500 34px/1.01 var(--police-texte);text-wrap:balance}
+.puce{position:absolute;left:192px;top:0;bottom:0;width:2px;background:#956835aa}
+.fait:first-child .puce{background:linear-gradient(transparent 50%,#956835aa 50%)}
+.fait:last-child .puce{background:linear-gradient(#956835aa 50%,transparent 50%)}
+.fait:only-child .puce{background:none}
+.puce::before{position:absolute;content:"";left:50%;top:50%;width:13px;height:13px;background:#ffeac1;border:3px solid #884e22;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 3px #fbe4b8}
+.fait--marquant{background:linear-gradient(90deg,transparent,#a8441519,#aa5d171f,transparent)}
+.fait--marquant .quoi,.fait--marquant b{font-weight:700;color:var(--rouge)}
+.fait--marquant .puce::before{width:42px;height:42px;border:0;border-radius:50%;background:url("assets/kit/cadres/anneau.webp") center/100% no-repeat,radial-gradient(#a42515,#6b140e 57%,#d16732);box-shadow:1px 3px 5px #45200799}
+.fait--marquant .puce::after{content:"";position:absolute;top:50%;left:50%;width:27px;height:27px;background:url("assets/kit/ornements/ornement-croix.webp") center/auto 27px no-repeat;transform:translate(-50%,-50%)}
+.pied{margin:auto 0 0;justify-content:center;padding:20px 145px 0 0}
+.journal{width:397px;height:82px;color:#ffe4ae;font:700 35px/1 var(--police-texte);text-shadow:1px 2px 3px #1c0804;background:url("assets/creation/bouton-brun.webp") center/100% 100% no-repeat;filter:drop-shadow(1px 3px 4px #47210788)}
+.journal--ouvert{background-image:url("assets/creation/bouton-rouge.webp")}
+.vierge{text-align:center;font:italic 500 40px/1.15 var(--police-texte);color:var(--brun);margin:auto 0}
+.vierge img{display:block;margin:0 auto 34px;width:272px;height:181px;object-fit:contain;opacity:.8;mix-blend-mode:multiply}
+.vierge::after{content:"";display:block;width:208px;height:28px;margin:21px auto 0;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat}
+.serre .fait{min-height:72px}.serre .faits{min-height:362px}.serre .quoi{font-size:32px;padding:4px 0}.serre .faits-tete{margin-top:8px}.serre .pied{padding-top:10px}

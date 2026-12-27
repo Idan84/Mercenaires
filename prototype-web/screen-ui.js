@@ -327,7 +327,7 @@ function fitHudCompanyName(force=false){
   if(hudNameOverflows(node)) node.classList.add("is-two-lines");
 }
 // Les chiffres de la barre du haut avec l'espace des milliers, comme sur la maquette d'Idan (« 10 000 »).
-function hudNumber(n){ return Math.round(Number(n)||0).toLocaleString("fr-FR"); }
+function hudNumber(n){ return fmt(Number(n)||0); }
 // Les images d'Idan arrivent après le premier dessin : les barres se refont une fois l'index lu.
 if(typeof onCultureMediaReady==="function") onCultureMediaReady(()=>{ hudBarShown=null; if(typeof game!=="undefined"&&game.campaign) renderHudIdentity(); });
 function renderHudIdentity(){
@@ -351,7 +351,7 @@ function renderGameHud(){
   $("hud-gold").textContent=hudNumber(gold);
   // Les dettes (Idan, 2026-11-10 ; debts-ui.js) : la caisse ne descend plus sous 0 ; ce qui est dû passe en rouge.
   const debts=typeof debtTotal==="function"?debtTotal(game.campaign):0;
-  $("hud-gold-stat").title="Trésor de la compagnie : "+fmt(gold)+" PO"+(debts?" · Dettes : "+fmt(debts)+" PO":"");
+  $("hud-gold-stat").dataset.bulle="Trésor de la compagnie : "+fmt(gold)+" PO"+(debts?" · Dettes : "+fmt(debts)+" PO":"");
   $("hud-gold-stat").classList.toggle("hud-stat--debt",gold<0||debts>0);
   hudGoldDelta(gold);
   // Bois et pierre (Idan, 2026-11-18) : la réserve, et au survol ce qu'elle gagne par jour (bâtiment et ouvriers).
@@ -359,7 +359,7 @@ function renderGameHud(){
     const stock=Math.round(Number(company[key])||0);
     const daily=rules?.[course]&&typeof resourceDaily==="function"?resourceDaily(rules[course],game.campaign):0;
     $("hud-"+key).textContent=hudNumber(stock);
-    $("hud-"+key+"-stat").title=label+" de la compagnie : "+fmt(stock)+(daily?" · +"+fmt(daily)+" par jour":"");
+    $("hud-"+key+"-stat").dataset.bulle=label+" de la compagnie : "+fmt(stock)+(daily?" · +"+fmt(daily)+" par jour":"");
   }
   $("hud-upkeep").textContent=hudNumber(rules?rules.payroll(game.campaign):0)+" PO/j";
   // Places occupées au dortoir (un ogre en prend deux, un halfling, un gnome ou un gobelin une demi ; pas le capitaine).
@@ -488,7 +488,7 @@ function updateHudCombat(){
   if(!button) return;
   const n=hudCombats().length;
   button.disabled=!n;
-  button.title=n>1?n+" combats vous attendent":n?"Commencer le combat":"Pas de combat aujourd’hui";
+  button.dataset.bulle=n>1?n+" combats vous attendent":n?"Commencer le combat":"Pas de combat aujourd’hui";
   if(!n&&$("hud-action-menu")?.dataset.action==="combat") setHudActionMenu(null);
 }
 // Discussions (Idan, 2026-11-14 : « il doit ouvrir les fenêtres de dialogues avec les mercenaires qui viennent nous
@@ -499,7 +499,7 @@ function updateHudTalks(){
   if(!button) return;
   const talks=hudTalks();
   button.disabled=!talks.length;
-  button.title=talks.length>1?talks.length+" discussions vous attendent":talks.length?talks[0].label:"Personne ne vous attend";
+  button.dataset.bulle=talks.length>1?talks.length+" discussions vous attendent":talks.length?talks[0].label:"Personne ne vous attend";
   if(!talks.length&&$("hud-action-menu")?.dataset.action==="talk") setHudActionMenu(null);
 }
 function chooseHudAction(action,key){
@@ -525,7 +525,7 @@ function runHudAction(action,button){
     if(typeof showTodayNews==="function") showTodayNews();
     return;
   }
-  if(action==="combat") toggleHudChoice("combat",button,hudCombats().map(e=>({key:e.id,label:e.offer.campName+" de "+e.offer.fields.lieu})));
+  if(action==="combat") toggleHudChoice("combat",button,hudCombats().map(e=>({key:e.id,label:e.offer.place.nom})));
   if(action==="talk") toggleHudChoice("talk",button,hudTalks().map(t=>({key:t.key,label:t.label})));
 }
 function setPauseOpen(open){

@@ -30,10 +30,10 @@ assert.deepEqual(pictos,["assets/hud/picto-or.webp","assets/hud/picto-bois.webp"
   "assets/hud/picto-salaires.webp","assets/hud/picto-mercenaires.webp"]);
 assert.doesNotMatch(top+css,/hud-resource-label/,"plus de mot à la place du picto");
 for(const p of pictos) assert.ok(fs.existsSync(path.join(WEB,p)),p);
-assert.match(top,/<button id="hud-pause-btn" type="button" aria-label="Ouvrir le menu de pause \(Échap\)" title="Menu \(Échap\)"><span class="hud-icon" data-hud-icon="menu"><\/span><\/button>/);
+assert.match(top,/<button id="hud-pause-btn" type="button" aria-label="Ouvrir le menu de pause \(Échap\)" data-bulle="Menu \(Échap\)"><span class="hud-icon" data-hud-icon="menu"><\/span><\/button>/);
 assert.match(js,/  menu:'<path d="M4\.5 7h15M4\.5 12h15M4\.5 17h15"\/>',/);
 // Le menu de l'accueil du camp est retiré : les mercenaires de la barre ouvrent « Mes mercenaires » (souris et clavier).
-assert.match(top,/<div class="hud-stat hud-stat--link" title="Mes mercenaires : [^"]+" data-hud-scene="mercenaries" data-destination="Mes mercenaires" role="button" tabindex="0">/);
+assert.match(top,/<div class="hud-stat hud-stat--link" data-bulle="Mes mercenaires : [^"]+" data-hud-scene="mercenaries" data-destination="Mes mercenaires" role="button" tabindex="0">/);
 assert.match(js,/\$\("game-hud"\)\.addEventListener\("keydown",event=>\{\n    const button=event\.target\.closest\?\.\('\[role="button"\]\[data-hud-scene\]'\);/);
 
 // --- Mise en page --------------------------------------------------------------------------------------------------------
@@ -143,11 +143,20 @@ assert.equal(packCulture("Elfes/inconnus"),undefined);
 
 // --- La culture du capitaine, les chiffres ---------------------------------------------------------------------------------
 const start=js.indexOf("const HUD_BAR_PIECES=");
-const hud=new Function("game","$","document","pictoSlug","HUD_BARS",
+// hudNumber lit fmt (ui.js) : la même règle pour tous les nombres (audit, Idan, 2026-12-27).
+const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString("fr-FR"):"—";
+const hud=new Function("game","$","document","pictoSlug","HUD_BARS","fmt",
   js.slice(start,js.indexOf("// Le nom de la compagnie tient dans sa place",start))
   +js.slice(js.indexOf("function hudNumber("),js.indexOf("\n",js.indexOf("function hudNumber(")))
   +js.slice(js.indexOf("function renderHudIdentity(){"),js.indexOf("function renderGameHud(){"))
   +"return {hudNumber,renderHudIdentity};");
+// Un seul format de nombre (audit, Idan, 2026-12-27) : fmt (ui.js) groupe les milliers ; le HUD et l'or des contrats le lisent.
+{
+  const read=f=>fs.readFileSync(path.join(WEB,f),"utf8");
+  assert.match(read("ui.js"),/function fmt\(n\) \{\n  if \(!Number\.isFinite\(n\)\) return "—";\n  return Math\.round\(n\)\.toLocaleString\("fr-FR"\);/);
+  assert.match(read("screen-ui.js"),/function hudNumber\(n\)\{ return fmt\(Number\(n\)\|\|0\); \}/);
+  assert.match(read("contract-ui.js"),/const goldAmount=n=>fmt\(Number\(n\)\|\|0\);/);
+}
 const fakeBar=()=>{
   const bar={props:{},classes:new Set(),pieces:{center:{style:{}},right:{style:{}}}};
   bar.style={setProperty:(k,v)=>{bar.props[k]=v;},removeProperty:k=>{delete bar.props[k];}};
@@ -158,7 +167,7 @@ const fakeBar=()=>{
 const bar=fakeBar(),body={dataset:{}},rootProps={};
 const root={style:{setProperty:(k,v)=>{rootProps[k]=v;},removeProperty:k=>{delete rootProps[k];}}};
 const game={campaign:{company:{}},captain:{people:"Nain",culture:"Nains des montagnes"}};
-const ui=hud(game,()=>null,{body,documentElement:root,querySelector:sel=>sel===".game-top-bar"?bar:null},slugOf,HUD_BARS);
+const ui=hud(game,()=>null,{body,documentElement:root,querySelector:sel=>sel===".game-top-bar"?bar:null},slugOf,HUD_BARS,fmt);
 ui.renderHudIdentity();
 const nains=HUD_BARS["nains-des-montagnes"];
 assert.equal(body.dataset.captainCulture,"nains-des-montagnes");

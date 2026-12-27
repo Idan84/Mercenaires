@@ -11,10 +11,8 @@
   },
   "masters": {
     "doctore": {
-      "label": "Doctore",
       "origin": "Ludus",
       "panel": {
-        "title": "{Le|La} Doctore",
         "appoint": "Nommer un Doctore",
         "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
@@ -32,10 +30,8 @@
       }
     },
     "veteran": {
-      "label": "Vétéran",
       "origin": "Académie de la survie",
       "panel": {
-        "title": "Le Vétéran",
         "appoint": "Nommer un Vétéran",
         "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
@@ -53,10 +49,8 @@
       }
     },
     "bladeMaster": {
-      "label": "Maître des lames",
       "origin": "Cercle des Fines Lames",
       "panel": {
-        "title": "Le Maître des lames",
         "appoint": "Nommer un Maître des lames",
         "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
@@ -74,10 +68,8 @@
       }
     },
     "alchemist": {
-      "label": "Alchimiste",
       "origin": "Labo d’alchimie",
       "panel": {
-        "title": "L’Alchimiste",
         "appoint": "Nommer un Alchimiste",
         "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
@@ -95,10 +87,8 @@
       }
     },
     "pleasureMaster": {
-      "label": "Maître des plaisirs",
       "origin": "Palais des plaisirs",
       "panel": {
-        "title": "Le Maître des plaisirs",
         "appoint": "Nommer un Maître des plaisirs",
         "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },
@@ -116,10 +106,8 @@
       }
     },
     "trainer": {
-      "label": "Dresseur",
       "origin": "Grange du dresseur",
       "panel": {
-        "title": "Le Dresseur",
         "appoint": "Nommer un Dresseur",
         "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
       },

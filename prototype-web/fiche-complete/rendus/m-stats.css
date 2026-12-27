@@ -1,0 +1,134 @@
+:host{z-index:3;pointer-events:none}
+:host,.carte{overflow:visible}
+.magie{position:absolute;inset:0 8px;--haut-bande:236px;--sous-cadre:44px;--tiroir:710px}
+.bande{pointer-events:auto;background:url("assets/fiche/magie/folio.webp") center/120% auto}
+.haut{display:grid;grid-template-columns:repeat(3,1fr);height:158px;position:relative;isolation:isolate;color:#fff0d4;text-shadow:0 3px 4px #0e0702}
+.haut:before,.haut:after{position:absolute;inset:0;content:"";z-index:-1}
+.haut:before{background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes)}
+.haut:after{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 85%,100% 85%,100% 15%,0 15%);background:url("assets/fiche/competences/dorure.webp") center/100% 100% no-repeat}
+.bloc,.carac,.mentales{display:flex;align-items:center;justify-content:center}
+.bloc .icone,.bloc .val,.bloc .colonne,.carac .mini,.carac .nom{margin-right:15px}
+.bloc .colonne .val{margin:0}
+.bloc{min-width:0;position:relative;padding:0 16px}
+.bloc+.bloc:before,.carac+.carac:before{content:"";position:absolute;left:0;top:10%;bottom:10%;width:2px;background:linear-gradient(transparent,#f4c775,transparent)}
+.icone,.mini{display:block;flex:none;background:center/contain no-repeat;width:55px;height:53px}
+.haut .icone{width:74px;height:76px;filter:brightness(0) invert(89%) sepia(64%) saturate(511%) hue-rotate(326deg) drop-shadow(0 3px 3px #000)}
+.val{font:700 72px/1 var(--police-texte);white-space:nowrap}
+.bloc--mana .val{font-size:53px}
+.val small{font-size:1em}
+.colonne,.texte{text-align:center}
+.texte{min-width:0}
+.nom{display:block;font:700 32px/1.1 var(--police-texte);white-space:nowrap;color:#ffdd94}
+.mots{font:500 33px/1 var(--police-texte);margin:10px 0 0;white-space:nowrap}
+.mots--rouge{color:#ffb397}
+.bloc--mana .icone,.bloc--mana .colonne{margin-right:10px}
+.bloc--mana .mots{font-size:30px}
+.barre{margin:8px auto 0;width:95%;height:17px;border-radius:9px;overflow:hidden;background:#1a1109;border:2px solid #c09654}
+.barre i{display:block;height:100%;background:linear-gradient(#7b9cc4,#3f6696 55%,#2e5584)}
+/* La jauge de mana en pointes, comme les barres du dortoir (Chatty, 2026-12-24). Une pointe proportionnelle évite de croiser les bords aux faibles valeurs. */
+.barre--mana,.barre--mana i{--pointe:min(9px,50%);clip-path:polygon(var(--pointe) 0,calc(100% - var(--pointe)) 0,100% 50%,calc(100% - var(--pointe)) 100%,var(--pointe) 100%,0 50%)}
+.barre--mana{position:relative;border:0;border-radius:0;padding:2px;background:linear-gradient(#b58a45,#7a5c3c 55%,#a9814f)}
+.barre--mana::before{content:"";position:absolute;inset:2px;clip-path:inherit;background:#1a1109}
+.barre--mana i{position:relative;max-width:100%}
+.mentales{height:78px;padding:0 32px 0 10px}
+.carac{position:relative;flex:1;height:100%}
+.carac+.carac:before{background:linear-gradient(transparent,#8e5c27,transparent)}
+.carac .nom{font:700 31px/1 var(--police-titre);color:#392111}
+.carac .val{color:var(--bordeaux);font-size:48px}
+.poignee,.appel{display:flex;align-items:center;justify-content:center;cursor:pointer;background:url("assets/creation/bouton-brun.webp") center/100% 133% no-repeat;color:#ffedc9;font:700 34px/1 var(--police-texte);text-shadow:0 2px 3px #100905;width:226px;height:68px}
+.poignee:hover,.appel:hover{background-image:url("assets/creation/bouton-rouge.webp")}
+.poignee:after,.appel:after{content:"";width:26px;height:27px;margin-left:10px;background:url("assets/kit/fleches/bas.webp") center/contain no-repeat}
+.p-fermer,.bascule,.bascule:checked~.bande .p-ouvrir{display:none}
+.bascule:checked~.bande .p-fermer{display:inline}
+.bascule:checked~.bande .poignee:after{background-image:url("assets/kit/fleches/haut.webp")}
+/* Le bas du tiroir passe sous le cadre. Le ciel et le folio conservent leurs dimensions pendant la descente. */
+.coulisse{visibility:hidden;position:absolute;left:0;right:0;top:var(--haut-bande);height:0;overflow:hidden;pointer-events:auto;transition:height .45s ease,visibility 0s .45s}
+.bascule:checked~.coulisse{visibility:visible;transition-delay:0s;height:calc(100% - var(--haut-bande) + var(--sous-cadre))}
+.tiroir{height:var(--tiroir)}
+.barre-or{position:absolute;left:0;right:0;bottom:0;height:15px;border-style:solid;border-width:0 8px;border-image:url("assets/kit/bordures/barre.webp") 0 31 fill / 0 8px round}
+.dedans{display:grid;grid-template-columns:783px 783px;height:704px}
+.situer{position:relative;background:url("assets/fiche/magie/ciel.webp") center/cover;color:#ffefcf;text-shadow:0 2px 4px #080501}
+/* Six axes, Magie en armure comprise (Idan, 2026-12-22 : « Remettre l'armure ») : la roue remonte, l'étiquette du
+   bas (Volonté) reste au-dessus de la légende. */
+.roue{position:absolute;inset:20px 30px 100px;background:radial-gradient(closest-side,#13413785,#06131ae6 84%,transparent 93%)}
+.roue svg{display:block;width:100%;height:100%}
+.anneau,.rayon{stroke:#ad8d58;stroke-width:1.5;fill:none}.anneau--bord{stroke:#f6cb80;stroke-width:2}
+.lui{stroke:#90ffe4;fill:#0a8e7c99;stroke-width:3}
+.milieu{stroke:#ffdd91;stroke-width:3;stroke-dasharray:8 6;fill:none}
+.point{fill:#fff5d5;stroke:#0c4e41;stroke-width:2}
+.repere{position:absolute;outline:none;text-align:center;transform:translate(-50%,-100%);line-height:1.05;font-weight:700}
+.repere--gauche,.repere--droite{width:190px;transform:translate(-50%,-70%)}
+.repere--gauche.moitie--haut{transform:translate(-82%,-73%)}
+.repere--droite.moitie--haut{transform:translate(-18%,-73%)}
+.repere.moitie--bas{transform:translate(-50%,0)}
+.e-nom,.e-rang{display:block;font-size:33px}
+.e-rang{font-size:39px;color:#ffdb90}
+.e-rang small{font-weight:500;margin-left:8px;font-size:29px}
+.e-rang sup{font-size:.64em;line-height:0}
+.legende b{margin-right:22px;max-width:278px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legende{position:absolute;bottom:57px;left:0;right:0;display:flex;align-items:center;justify-content:center;font-size:30px}
+.legende b:before,.legende span:before{display:inline-block;content:"";width:34px;margin:0 10px 7px 0;border-top:4px solid #91f9dd}
+.legende span:before{border-top:3px dashed #ffdd91}
+.top3{display:none;position:absolute;z-index:5;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;min-width:315px;
+  padding:10px 14px;border:1.5px solid #b38c48;border-radius:6px;background:#2c1f14;box-shadow:0 6px 14px rgba(0,0,0,.5);
+  text-align:left;font:500 31px/1.35 var(--police-texte);color:#efe1c2;white-space:nowrap;text-shadow:none}
+.top3 b{display:block;margin-bottom:2px;font:700 27px/1.3 var(--police-titre);letter-spacing:.08em;text-transform:uppercase;color:#f0d395}
+.top3 span{display:block}.top3 sup{font-size:.65em}
+.repere:hover .top3,.repere:focus .top3{display:block}
+/* La bulle passe devant les étiquettes voisines et s'ouvre vers le centre de la roue, dans le cadre noir. */
+.repere:hover,.repere:focus{z-index:5}
+.repere--droite .top3{left:auto;right:0;transform:none}
+.repere--gauche .top3{left:0;transform:none}
+.moitie--bas .top3{top:auto;bottom:100%;margin:0 0 6px}
+.expliquer{position:relative;display:flex;flex-direction:column;align-items:stretch;background:url("assets/fiche/magie/folio.webp") center/cover;padding:28px 55px 26px}
+.titre,.k-titre{margin:0 0 12px;text-align:center;font-size:46px;color:#712016;border-bottom:2px solid #8e602e77}
+.tableau{flex:1;display:grid;grid-template-rows:41px repeat(6,1fr)}
+.tete,.ligne{display:grid;grid-template-columns:345px 128px minmax(0,1fr);align-items:center}
+.tete{white-space:nowrap;font:700 25px/1 var(--police-titre);color:#674324;text-align:center}
+.tete span:first-child{text-align:left;padding-left:17px}
+.ligne{position:relative;border-top:1px solid #93633185}
+.ligne:nth-child(2n+3){background:rgba(93,68,41,.1)}
+.l-carac .mini{margin-right:10px}
+.l-carac{display:flex;align-items:center;padding-left:6px}
+.l-txt{min-width:0;height:69px}
+.l-nom,.l-role{display:block;white-space:nowrap;font:700 33px/1.1 var(--police-texte)}
+.l-role{width:400px;font:500 29px/1.1 var(--police-texte);color:#53371d}
+.l-prog{text-align:center;font:700 35px/1 var(--police-texte);color:#225332;align-self:start;margin-top:5px}
+.l-prog--zero{color:#806139}
+.l-objets,.o-cases,.objet{display:flex;align-items:center;justify-content:center;gap:9px}
+.objet,.case{position:relative}
+.case{width:57px;height:57px;background:#191009;box-shadow:0 3px 5px #34160166}
+.o-cases .objet:not(:only-child) .case{width:43px;height:43px}
+.o-cases .objet:not(:only-child){gap:4px;font-size:27px}
+.l-objets--nombreux .o-cases{flex-wrap:wrap;max-width:145px;gap:3px}
+.ligne .l-objets--nombreux .o-cases .case{width:32px;height:32px}
+.l-objets--nombreux .o-val{display:none}
+.case img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+.case .ic{inset:8%;width:84%;height:84%}
+.case .cadre{mix-blend-mode:screen}
+.o-val,.o-total{color:#794305;white-space:nowrap}
+.o-val--malus,.l-prog--baisse{color:#931d13}
+.o-nombre{position:absolute;bottom:-4px;right:-4px;background:#301c0d;color:#ffe490;font-size:21px;border-radius:6px;padding:0 3px}
+.l-objets--nombreux .o-nombre{font-size:16px}
+.o-survol{display:none;position:absolute;pointer-events:none;z-index:5;right:calc(100% + 10px);top:50%;transform:translateY(-50%);width:max-content;max-width:600px;padding:17px 24px;border:3px solid #b38c48;border-radius:10px;background:#2c1f14;box-shadow:0 6px 14px #0007;font:500 30px/1.3 var(--police-texte);color:#fff3d4}
+.o-survol b,.o-survol span{display:block}.o-effet{color:#ffda8d;font-weight:700}
+.objet:hover .o-survol,.objet:focus .o-survol{display:block}
+.appel{width:490px;margin:6px auto 0;flex:none}
+.appel:after{background-image:url("assets/kit/fleches/droite.webp");flex:none}
+.appel span{white-space:nowrap}
+.k-encart{display:none}
+#avis:checked~.k-encart{display:flex;flex-direction:column;flex:1;min-height:0}
+#avis:checked~.titre,#avis:checked~.tableau,#avis:checked~.appel{display:none}
+.k-retour{position:absolute;left:60px;top:42px;width:40px;cursor:pointer;z-index:1}
+.k-retour img{width:100%}
+.conseils{flex:0 1 auto;min-height:0;overflow:hidden;padding:0 16px}
+.k-titre{margin:0 44px 24px}
+.k-col+.k-col{margin-top:24px;padding-top:20px;border-top:2px solid #89603399}
+.k-sous{margin:0 0 10px;font-size:39px;color:#532015}
+.k-col p,.k-liste{margin:0 0 12px;font:500 34px/1.2 var(--police-texte)}
+.gain{color:#205336}
+.k-liste{display:grid;grid-template-columns:auto 1fr;gap:13px 15px}
+.k-liste dt{color:#62421b}.k-liste dd{margin:0;text-align:right;font-weight:700}
+.icone--pm,.mini--pm{background-image:url("assets/fiche/magie/puissance.webp")}.icone--mana,.mini--mana{background-image:url("assets/fiche/magie/mana.webp")}.icone--armure,.mini--armure{background-image:url("assets/fiche/magie/armure.webp")}.icone--intelligence,.mini--intelligence{background-image:url("assets/fiche/magie/intelligence.webp")}.icone--volonte,.mini--volonte{background-image:url("assets/fiche/magie/volonte.webp")}.icone--charisme,.mini--charisme{background-image:url("assets/fiche/magie/charisme.webp")}
+
+

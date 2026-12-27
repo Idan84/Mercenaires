@@ -1,0 +1,8 @@
+<section class="page">
+<button type="button" class="fermer" aria-label="{{t.fermer}}" title="{{t.fermer}}">✕</button>
+<h3 class="entete" data-mesure>{{t.titre}}</h3>
+<p class="compte">{{t.compte}}</p>
+{{^journal_complet.vide}}<ol class="entrees">{{#journal_complet.entrees}}<li class="entree"><span class="quand{{^jour}} sans-date{{/jour}}"><b>{{jour}}</b>{{#date}}<i>{{date}}</i>{{/date}}</span><span class="quoi">{{texte}}</span></li>{{/journal_complet.entrees}}</ol>{{/journal_complet.vide}}
+{{#journal_complet.vide}}<p class="vide">{{t.vide}}</p>{{/journal_complet.vide}}
+{{#journal_complet.plusieurs}}<div class="pied"><button type="button" class="suite suite--prec{{^journal_complet.prec}} suite--off{{/journal_complet.prec}}" aria-label="{{t.prec}}"><img src="assets/kit/fleches/gauche.webp" alt=""></button><span class="pages">{{journal_complet.page}} / {{journal_complet.pages}}</span><button type="button" class="suite suite--suiv{{^journal_complet.suiv}} suite--off{{/journal_complet.suiv}}" aria-label="{{t.suiv}}"><img src="assets/kit/fleches/droite.webp" alt=""></button></div>{{/journal_complet.plusieurs}}
+</section>

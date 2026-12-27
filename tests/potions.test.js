@@ -114,8 +114,8 @@ assert.match(html,/Usage unique/);
 assert.doesNotMatch(html,/T1 ·/);
 assert.match(renderItemCard({itemType:"potion",name:"Fiole de poison",tier:1}),/corps à corps et tir/);
 
-// Écrans : l'onglet Potions de l'Intendance, la table chargée par le jeu.
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","quartermaster-ui.js"),"utf8"),/\["potion","Potions","flask"\]/);
+// Écrans : l'onglet des fioles à l'Intendance (son nom vient de la fiche ; Idan, 2026-12-27), la table chargée par le jeu.
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","quartermaster-ui.js"),"utf8"),/\["potion","flask"\]/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8"),/potions: "potions\.json"/);
 
 // ——— Combat (étape B) : boire ou appliquer sur soi par une action rapide ; la fiole est consommée. ———
@@ -130,7 +130,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   Math.random=()=>force!==null?force:((fseed=(fseed*16807)%2147483647)/2147483647);
   const gen=createGenerator(combatReference,{random:Math.random,nameGenerator:(people,id)=>people+" "+id});
   const chief=gen.createCaptain({id:1});
-  const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+  const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
     classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
   const elements={};
   const $=id=>elements[id]||(elements[id]=element());

@@ -31,7 +31,7 @@ assert.match(palace.description,/Dans le Grand Salon : « Sourire, écouter, ne 
 assert.deepEqual([back.nom,back.requiert,back.entraine,back.places_base,back.places_pas],["L’Arrière-salle","pleasure_palace","Armes articulées",1,2]);
 assert.match(back.description,/« On y apprend le fouet\. Officiellement, pour le dressage\. »/);
 const post=Posts.postOfBuilding("pleasure_palace");
-assert.deepEqual([post.key,post.noun,post.skill],["pleasureMaster","Maître des plaisirs","Charisme"]);
+assert.deepEqual([post.key,Posts.postName(post.key),post.skill],["pleasureMaster","Maître des plaisirs","Charisme"]);
 
 let seed=41,dice=[];
 const genRandom=()=>((seed=(seed*16807)%2147483647)/2147483647);
@@ -105,7 +105,7 @@ const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","tavernL
   fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {palaceHtml,logCampWork};")(
   {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(message,kind)=>lines.push([message,kind]),text=>String(text||""),()=>"");
 const html=ui.palaceHtml(state);
-assert.match(html,/<summary class="talk-offer-btn" title="[^"]+">Envoyer au Palais<\/summary>/);
+assert.match(html,/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer au Palais<\/summary>/);
 assert.match(html,new RegExp(`<h4>Au Palais \\(1 / 2\\)</h4>[\\s\\S]*>${second.name}</button>[\\s\\S]*<button type="button" class="cap-btn" data-course="palace" data-work-withdraw="${second.id}">Retirer`));
 ui.logCampWork(morning.palace,"palace");
 assert.deepEqual(lines,[["Palais des plaisirs : 273 PO.","turn"]]);
@@ -113,7 +113,7 @@ const copy=reference.palaceDialogue;
 assert.ok(copy.send.accepted.length>=3&&copy.send.refused.length>=3);
 const masters=reference.campMastersDialogue.masters.pleasureMaster;
 assert.ok(masters.offer.accepted.length>=3,"nommé, il accepte toujours (Idan, 2026-12-01)");
-assert.equal(masters.label,"Maître des plaisirs");
+assert.equal(Posts.postName("pleasureMaster"),"Maître des plaisirs"); // la table des postes (camp-posts.js)
 const sheet=reference.characterSheetCopy.history;
 assert.ok(sheet.counters.some(c=>c.key==="pleasureMasterDays")&&sheet.events.pleasureMaster&&sheet.events.pleasureMaster_recall);
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","history.js"),"utf8"),/"pleasureMasterDays"/);

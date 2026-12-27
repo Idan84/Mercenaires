@@ -58,6 +58,13 @@ assert.equal(study.canStudy(state,mage,book).reason,"Il faut d’abord construir
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:1,construction:null}};
 assert.equal(study.canStudy(state,mage,book).ok,true);
 assert.equal(study.canStudy(state,mage,book).room.code,"magic_room_fire");
+// En mission : la même raison qu'il soit sur le départ ou parti (audit, Idan, 2026-12-27 : « Il part en mission demain »
+// même déjà parti).
+state.expeditions=[{id:"m1",memberIds:[mage.id],status:"outbound"}];
+assert.equal(study.canStudy(state,mage,book).reason,"Il est en mission.");
+state.expeditions[0].status="scheduled";
+assert.equal(study.canStudy(state,mage,book).reason,"Il part en mission demain.");
+state.expeditions=[];
 
 if(state.company.oldSteward) state.company.oldSteward.retiredDay=state.day; // Cruxor, l'ancien intendant, est parti : sans intendant
 // Conviction : 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité + 0,5 × (école − 50).
@@ -349,9 +356,9 @@ assert.match(menu,new RegExp(`data-study-offer="${captain.id}" data-study-item="
 assert.match(menu,new RegExp(`data-study-offer="${fifth.id}" data-study-item="${menuBook.id}">Lui proposer<small>Salle du Feu<\\/small>`));
 const list=ui.studyListHtml(state);
 assert.match(list,/<h4>Apprentissages<\/h4>/);
-assert.match(list,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${fourth.id}" data-character-id="${fourth.id}">[\\s\\S]*?>${fourth.name}<\\/button>\\s*<stars><span class="merc-mini-state merc-mini-state--ready" title="Chance de le savoir demain matin : \\d+ %">Boule de feu<\\/span>\\s*<\\/div><div class="merc-tile-extra">Salle du Feu · jour 2<\\/div>`));
+assert.match(list,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${fourth.id}" data-character-id="${fourth.id}">[\\s\\S]*?>${fourth.name}<\\/button>\\s*<stars><span class="merc-mini-state merc-mini-state--ready" data-bulle="Chance de le savoir demain matin : \\d+ %">Boule de feu<\\/span>\\s*<\\/div><div class="merc-tile-extra">Salle du Feu · jour 2<\\/div>`));
 assert.match(list,/data-study-teacher="[^"]+" data-teacher-id="[^"]+"><b>[^<]+<\/b><small>Transmission \d+<\/small>/,"ceux qui connaissent le sort");
-assert.match(list,/<button type="button" class="cap-btn" data-study-stop="[^"]+" title="Le manuel est perdu et rien n’est acquis\.">Le faire sortir<\/button>/);
+assert.match(list,/<button type="button" class="cap-btn" data-study-stop="[^"]+" data-bulle="Le manuel est perdu et rien n’est acquis\.">Le faire sortir<\/button>/);
 assert.match(list,/<summary class="cap-btn"[^>]*>Ajouter un professeur<\/summary>/,"les actions en boutons capitaine");
 ui.logSpellStudy({learned:[{mercenary:{name:"Aldric"},teacher:{name:"Brune"},study:{spellName:"Boule de feu"},level:19,days:3}]});
 assert.deepEqual(log.at(-1),{message:"Aldric connaît désormais Boule de feu (niveau 19), après 3 jours, avec Brune.",kind:"turn"});

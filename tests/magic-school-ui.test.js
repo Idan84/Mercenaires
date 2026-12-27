@@ -19,7 +19,9 @@ const rules={
   }
 };
 const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}},referenceData:{parchemins:require("../data/reference/parchemins.json")}};
-const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,MercenairesCampPosts:{postOf:()=>null},
+// La liste « Nommer un directeur » lit la règle du poste (school-director.js, canOffer ; audit, Idan, 2026-12-27).
+const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,MercenairesCampPosts:{postOf:()=>null,postName:require("../game-core/camp-posts.js").postName},
+  MercenairesSchoolDirector:require("../game-core/school-director.js"),MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
 for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
@@ -151,7 +153,7 @@ assert.ok(sheet.indexOf("Braise")<sheet.indexOf("Tison"),"la meilleure Transmiss
 assert.match(sheet,/data-study-teacher="s1" data-teacher-id="3" data-bulle="Proposer Braise · Transmission 48"/);
 assert.match(sheet,/data-study-teacher="s1" data-teacher-id="4" disabled[^>]*>[\s\S]*?<em>Il est en mission\.<\/em>/);
 assert.doesNotMatch(sheet,/Onde/,"pas de professeur pour perfectionner (doc 12)");
-assert.match(sheet,/class="sheet-close" data-presence-close/);
+assert.match(sheet,/class="sheet-close croix" data-presence-close/);
 assert.ok(box.innerHTML.includes("interiors/Feu-"),"la salle reste derrière");
 // Son professeur : sa carte, à libérer ; le bouton le nomme.
 Object.assign(studies[0],{teacherId:3,teacherStarted:false});
@@ -167,7 +169,7 @@ assert.match(sheet,/data-teach-study="s1"[\s\S]*data-teach-study="s3"/);
 events.click({stopPropagation(){},target:{closest:s=>s==="[data-teach-study]"?{dataset:{teachStudy:"s3"}}:null}});
 sheet=box.innerHTML.split('class="dorm-sheet presence-sheet"')[1]||"";
 assert.match(sheet,/Onde apprend Trait de feu\./);
-assert.match(sheet,/class="sheet-close" data-teach-study=""/);
+assert.match(sheet,/class="sheet-close croix" data-teach-study=""/);
 events.click({stopPropagation(){},target:{closest:s=>s==="[data-teach-study]"?{dataset:{teachStudy:""}}:null}});
 assert.match(box.innerHTML,/data-teach-study="s3"/);
 // Changer de salle referme le parchemin.
@@ -304,7 +306,9 @@ assert.doesNotMatch(box.innerHTML,/data-school-picker/);
 console.log("Registre partagé, pagination, manuels, perfectionnement et annulation OK");
 
 // Les postes du camp réutilisent les portraits et la navigation des soins.
-ctx.MercenairesSchoolDirector={POSTS:[{key:"trainer",building:"trainer_barn",skill:"Dressage"}]};
+ctx.MercenairesSchoolDirector={POSTS:[{key:"trainer",building:"trainer_barn",skill:"Dressage"}],
+  createSchoolDirectorRules:()=>({canOffer:(c,m)=>Number(m.contract?.joinDay)>c.day?{ok:false,reason:"Il rejoint la compagnie demain matin.",arrival:true}:{ok:true}})};
+run("for(const k in schoolDirectorRulesCache) delete schoolDirectorRulesCache[k];");
 company.roster.forEach(m=>m.skills.animal={Dressage:100-m.id});
 const candidates=run('postPickerPage("trainer","Nommer un Dresseur",0)');
 assert.match(candidates,/data-post="trainer" data-director-offer="4"/);
@@ -405,7 +409,8 @@ for(const [room,name,spellName] of [
   assert.doesNotMatch(box.innerHTML,/captain-train/,"le capitaine dans le module, pas sous la salle");
   if(room==="magic_room_staff"){
     assert.doesNotMatch(box.innerHTML,/data-presence-open="teach:/);
-    assert.ok(box.innerHTML.includes(rules.campBuildingRow(room).description));
+    // Pas de description sous le nom (Idan, 2026-12-27) : elle reste à la Construction.
+    assert.ok(!box.innerHTML.includes(rules.campBuildingRow(room).description));
     console.log("Bâton : 55 couples école et salle, six places, capitaine et entraînement sans sorts OK");
     continue;
   }
@@ -430,7 +435,7 @@ for(const [room,name,spellName] of [
   assert.match(box.innerHTML,/<p>Manuels de sorts : Feu<\/p>/);
   assert.ok(box.innerHTML.includes("Boule de feu")&&!box.innerHTML.includes("Tsunami"),"les seuls manuels du Feu");
   assert.ok(box.innerHTML.includes("interiors/Feu-03.webp"),"la salle reste derrière");
-  assert.match(box.innerHTML,/class="plain-close" data-school="magic_room_fire"/);
+  assert.match(box.innerHTML,/class="plain-close croix" data-school="magic_room_fire"/);
   assert.ok(run("magicSchoolUi.back()"));
   assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Salle du Feu<\/p>/);
   click("magic_room_water");

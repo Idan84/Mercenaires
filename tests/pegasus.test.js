@@ -8,6 +8,8 @@
 // moins » ; au-dessus du bourbier et du magma, « pas d'attaque d'opportunités » ; « on mets la capacité en général qu'on
 // applique à qui on veut. Pas pour les chauves-souris. Pegase seul l'a également »).
 const assert = require("node:assert/strict");
+// Les mots communs (l'élision de / d’) : recruit-dialogue.js, chargé avant mission.js dans le jeu.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");
@@ -101,7 +103,7 @@ assert.ok(engine.hitProbability(unit(human), foe, "melee", 1, {factor: 5}) <= 10
 // Plus d'étape Blesser (Idan, 2026-12-24) : la charge aérienne multiplie le Toucher et les dégâts.
 
 // 4. L'écran de combat : la course au-dessus de la mêlée.
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

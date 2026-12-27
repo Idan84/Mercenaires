@@ -42,7 +42,7 @@ function lieutenantsWindowHtml(c){
   const rules=lieutenantRules(),copy=lieutenantCopy().panel||{},quarters=Number(campaignRules().lieutenantQuarters(c))||0;
   const lieutenants=rules.lieutenantsOf(c),block=rules.blocker(c),candidates=block?[]:rules.candidates(c);
   // Sous le titre, les quartiers seuls (Idan, 2026-12-24 : le nombre de mercenaires comptés retiré).
-  const posts=MercenairesRecruitDialogue.fill(copy.posts||"",{quartiers:fmt(quarters)},false);
+  const posts=lieutenantQuartersLine(c);
   const head=title=>`<header><h1 id="lieutenants-title">${esc(title)}</h1><p class="subhead">${esc(posts)}</p></header>`;
   if(lieutenantsWindow.view==="pick"&&candidates.length){
     const pages=Math.max(1,Math.ceil(candidates.length/LIEUTENANT_PICK_PAGE));
@@ -60,7 +60,7 @@ function lieutenantsWindowHtml(c){
   // Une place par quartier libre ; elle s'ouvre si les mercenaires suffisent pour un lieutenant de plus (10 chacun).
   const free=Math.max(0,quarters-lieutenants.length);
   const reasons=Array.from({length:free},(_,i)=>rules.blocker(c,i)?.reason||(candidates.length?"":copy.nobody||""));
-  const slots=reasons.map(why=>`<button type="button" class="person slot" data-lieutenant-pick${why?` disabled title="${esc(why)}"`:""}><span class="plus" aria-hidden="true">+</span><span class="slot-label">${esc(copy.appoint||"")}</span></button>`).join("");
+  const slots=reasons.map(why=>`<button type="button" class="person slot" data-lieutenant-pick${why?` disabled data-bulle="${esc(why)}"`:""}><span class="plus" aria-hidden="true">+</span><span class="slot-label">${esc(copy.appoint||"")}</span></button>`).join("");
   const note=reasons.find(Boolean)||"";
   return `${head(copy.title||"Lieutenants")}<section class="lt-body"><div class="cards">${cards}${slots}</div>
     ${note?`<p class="lt-note">${esc(note)}</p>`:""}</section>`;
@@ -116,7 +116,7 @@ function lieutenantBubble(){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
   if(!t||!m) return null;
   const copy=lieutenantCopy().promote||{},n=m.lieutenantTalk;
-  if(t.mode==="negotiate"&&n) return {m,lignes:t.lines,choix:[],offre:{libelle:copy.salary_label,valeur:n.salary,plancher:n.current,
+  if(t.mode==="negotiate"&&n) return {m,lignes:t.lines,choix:[],offre:{libelle:MercenairesRecruitDialogue.dailySalary,valeur:n.salary,plancher:n.current,
     proposer:copy.submit,retour:copy.back,cle:"offer",cleRetour:"back"}};
   const choix=t.mode==="ended"||!n?[{cle:"leave",libelle:copy.leave}]
     :[{cle:"accept",libelle:lieutenantFill(copy.accept_terms,m,{salaire:fmt(n.salary)})},{cle:"negotiate",libelle:copy.negotiate},{cle:"leave",libelle:copy.leave}];
@@ -138,7 +138,7 @@ function renderLieutenantTalk(){
   const n=m.lieutenantTalk;
   if(t.mode==="negotiate"&&n){
     $("lieutenant-talk-choices").innerHTML=`<form id="lieutenant-offer" class="talk-offer">
-      ${campQuantity(copy.salary_label||"Salaire",{id:"lieutenant-offer-salary",min:n.current,value:n.salary})}
+      ${campQuantity(MercenairesRecruitDialogue.dailySalary,{id:"lieutenant-offer-salary",min:n.current,value:n.salary})}
       <button type="submit" class="talk-offer-btn">${esc(copy.submit||"")}</button>
       <button type="button" class="talk-offer-back" data-lieutenant-talk="back">${esc(copy.back||"")}</button>
     </form>`;

@@ -20,7 +20,8 @@ const game = {campaign:{day:4, company:{gold:850, roster:[brakka, lia]}}, refere
 const ui = new Function("game","$","esc","fmt","renderAvatar","campaignCalendarDate","openCampScene",
   debtsJs + "\n" + js + "\nreturn {dayDigest,dayNewsOf,showDayNews,showTodayNews};")(game, node, esc, String, m => `<avatar ${m.id}>`, null, null);
 
-const camp = {campName:"Camp gobelin", fields:{lieu:"Brumecendre"}, distance:2};
+const camp = {campName:"Camp gobelin", fields:{lieu:"Brumecendre"}, distance:2,
+  place:{nom:"Camp gobelin de Brumecendre", le:"le camp gobelin de Brumecendre", au:"au camp gobelin de Brumecendre", du:"du camp gobelin de Brumecendre"}};
 const report = {
   recovered:[{mercenary:lia, kind:"wounded"}],
   salaries:{total:70, count:2},

@@ -57,8 +57,13 @@ state.company.doctoreId=master.id; state.company.doctoreSince=state.day;
 state.company.lieutenantIds=[other.id];
 const before=[steward,worker,student].map(aff);
 const payroll=rules.payroll(state);
+const bedsBefore=rules.dormitoryUsed(state);
 const s1=dungeon.jail(state,steward.id);
 assert.deepEqual([s1.ok,s1.affinityDelta,s1.left,state.company.intendantId,steward.history.stewardDays,steward.dungeon.since],[true,-10,["steward"],null,4,state.day]);
+// Il ne compte nulle part, ni au dortoir ni à la Cantine (Idan, 2026-12-27 : « Il ne compte nulle part, ne mange pas à la
+// cantine. D'ailleurs, il ne compte pas au dortoir non plus »).
+assert.equal(rules.dormitoryUsed(state),bedsBefore-rules.dormitoryPlaces(steward),"le prisonnier libère sa place");
+assert.match(fs.readFileSync(path.join(ROOT,"game-core","canteen.js"),"utf8"),/if\(m\.dungeon\|\|camp\?\.awayOf\?\.\(state,m\.id\)\) continue;/,"il ne mange pas");
 assert.deepEqual(dungeon.jail(state,worker.id).left,["lumber"]);
 assert.equal(rules.lumberjacks.entryOf(state,worker.id),null);
 assert.deepEqual(dungeon.jail(state,student.id).left,["armor"]);
@@ -112,7 +117,7 @@ assert.match(full,new RegExp(`<h4>Au cachot \\(3 / 3\\)</h4><div class="merc-til
 assert.match(full,new RegExp(`>${other.name}</button>\\s*<span class="merc-mini-state merc-mini-state--busy">depuis aujourd’hui</span>`));
 assert.equal(ui.dungeonChoiceHtml(master),"","plus de cellule libre");
 dungeon.release(state,other.id);
-assert.match(ui.dungeonHtml(state),/<summary class="talk-offer-btn" title="[^"]+">Envoyer au cachot<\/summary>/);
+assert.match(ui.dungeonHtml(state),/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer au cachot<\/summary>/);
 assert.match(ui.dungeonChoiceHtml(master),new RegExp(`<button type="button" data-dungeon-jail="${master.id}" data-dungeon-dialog>Au cachot !</button>`));
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","persuasion-ui.js"),"utf8"),/!result\.accepted&&typeof dungeonChoiceHtml==="function"\?dungeonChoiceHtml\(m\):""/);
 const ui2=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
@@ -123,5 +128,27 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.j
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.match(index,/<script src="\/core\/dungeon\.js"><\/script>/);
 assert.match(index,/<script src="dungeon-ui\.js"><\/script>/);
+
+// Sans lit (Idan, 2026-12-27 : « On accepte le débordement, mais on empêche le recrutement. S'il n'y a pas de lit pour lui,
+// il reste en permanence dans un état fatigué ») : le dortoir s'est rempli pendant qu'il était au cachot.
+{
+  const freedOne=state.company.roster.find(m=>m.id!==state.company.captainId&&!m.dungeon&&!m.recovery);
+  for(const x of state.company.roster) if(x.dungeon) dungeon.release(state,x.id);
+  const capacity=state.company.camp.dormitoryCapacity;
+  assert.equal(dungeon.jail(state,freedOne.id).ok,true);
+  state.company.camp.dormitoryCapacity=rules.dormitoryUsed(state);
+  delete freedOne.recovery;
+  assert.equal(dungeon.release(state,freedOne.id).ok,true);
+  assert.equal(rules.dormitoryFree(state)<0,true,"le dortoir déborde");
+  assert.deepEqual([freedOne.noBed,freedOne.recovery?.kind,freedOne.recovery?.noBed],[true,"fatigued",true],"fatigué sans lit");
+  rules.advanceTime(state,3);
+  assert.deepEqual([freedOne.noBed,freedOne.recovery?.kind],[true,"fatigued"],"toujours fatigué, jour après jour");
+  // Plus de recrutement tant qu'il manque un lit (signCandidate : dormitoryFree).
+  assert.ok(rules.dormitoryFree(state)<1);
+  // Un lit se libère (dortoir agrandi) : au matin, sa fatigue s'arrête.
+  state.company.camp.dormitoryCapacity=capacity;
+  rules.advanceTime(state,1);
+  assert.deepEqual([freedOne.noBed,freedOne.recovery],[undefined,undefined],"il a un lit");
+}
 
 console.log("Le Cachot : 1 cellule par niveau, −10 puis −2 par jour, pas de salaire, poste, corvée et apprentissage perdus, libérer — OK");

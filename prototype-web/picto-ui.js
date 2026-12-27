@@ -141,7 +141,9 @@ function showBulleTip(el){
 function hidePictoTip(){ document.getElementById("picto-tip")?.classList.remove("is-visible"); }
 function initializePictoTips(){
   const pictoOf=event=>event.target?.closest?.(".picto[data-picto-name]");
-  const bulleOf=event=>event.target?.closest?.("[data-bulle]");
+  // Une bulle vide ne s'ouvre pas (un bouton qui n'a rien à dire aujourd'hui) : on passe au parent. Le chemin de
+  // l'événement traverse les bulles des blocs de la fiche complète (shadow DOM), où event.target n'est que leur hôte.
+  const bulleOf=event=>(event.composedPath?.()||[event.target]).find(n=>n?.matches?.('[data-bulle]:not([data-bulle=""])'));
   const show=event=>{ const picto=pictoOf(event),bulle=!picto&&bulleOf(event); if(picto) showPictoTip(picto); else if(bulle) showBulleTip(bulle); else hidePictoTip(); };
   // Hors d'un picto, la bulle se ferme (aussi quand le picto disparaît sous la souris : changement d'onglet).
   document.addEventListener("mouseover",show);

@@ -103,6 +103,7 @@ jobs:
       - run: node tests/magic-school-ui.test.js
       - run: node tests/training-building-ui.test.js
       - run: node tests/barn-ui.test.js
+      - run: node tests/doublons.test.js
       - run: node tests/parchemins.test.js
       - run: node tests/camp-level-titles.test.js
       - run: node tests/culture-colors-reglage.test.js

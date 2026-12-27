@@ -117,7 +117,7 @@ const doomed=end.resolveMissionEnd([{id:cap.id,name:cap.name,hp:-500,pvMax:200,d
 assert.equal(doomed.captainDead,true);
 
 // 3. L'arène : le duel dans l'écran de combat (mission.js), jusqu'au verdict.
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},open:false,parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},open:false,parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){ this.open=false; },showModal(){ this.open=true; }});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

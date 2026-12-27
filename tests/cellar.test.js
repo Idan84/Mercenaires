@@ -179,7 +179,7 @@ cellar.draw(state);
 // 8. La bagarre à l'écran (mission.js, sans page) : en coulisses pour les cotes, puis sous nos yeux, puis sans nous.
 rules.advanceTime(state,1);
 for(const m of state.company.roster) delete m.recovery;
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},dataset:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,style:{},dataset:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){},contains(){ return false; }},addEventListener(){},close(){},showModal(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

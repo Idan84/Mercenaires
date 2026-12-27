@@ -17,7 +17,7 @@ function persuasionChoicesHtml(kind,data={}){
   const check=game.campaign&&typeof campaignRules==="function"&&campaignRules().canChallenge&&data.member!=null
     ?campaignRules().canChallenge(game.campaign,data.member):null;
   const challenge=check?`<li><button type="button" data-persuade="challenge" data-persuade-kind="${esc(kind)}"${attrs}${check.ok?"":" disabled"}
-      title="${esc(check.ok?options.challenge_tip||"":check.reason)}">${esc(options.challenge||"")}</button></li>`:"";
+      data-bulle="${esc(check.ok?options.challenge_tip||"":check.reason)}">${esc(options.challenge||"")}</button></li>`:"";
   return `<ol class="talk-options">${button("intimidate")}${button("convince")}${challenge}
       <li><button type="button" data-deal-leave>${esc(options.leave||"")}</button></li></ol>`;
 }

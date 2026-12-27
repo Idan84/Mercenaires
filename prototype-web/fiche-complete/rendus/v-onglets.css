@@ -1,0 +1,22 @@
+/* La barre d'onglets (Chatty, PR 981, 2026-12-22) : le cuir de la culture. */
+/* Une bande unique. Le poids des libellés détermine les largeurs, avec ou sans Contrat.
+   La marge de droite dégage le dragon de la fiche sylvaine. */
+.onglets{display:flex;padding:0 94px 0 64px;height:95px;align-items:stretch;
+  background:linear-gradient(#13060680,#1a090336,#0d0502a6),url("assets/fiche/competences/cuir.webp") center 18%/124% 332%,#50392d;
+  background-blend-mode:normal,multiply,normal;box-shadow:inset 0 7px 0 #200e0766,inset 0 9px 0 #ceaa695e,0 6px 12px #23100688}
+.onglets::after{content:"";position:absolute;top:86px;left:0;right:0;height:9px;background:linear-gradient(#69340f,#ffecaa,#ad6c28,#ffdc91,#65300e)}
+.onglet{display:block;position:relative;flex:1 0 auto;padding:0 4px 6px;border:0;background:none;color:#f2dcb2;font:700 33px/1 var(--police-texte);text-shadow:0 3px 4px #130700}
+.onglet+.onglet::before{content:"";position:absolute;left:0;top:13px;width:2px;height:64px;background:linear-gradient(transparent,#c39a5d,transparent)}
+.onglet+.onglet::after{content:"";position:absolute;left:-3px;top:42px;width:8px;height:8px;transform:rotate(45deg);background:#d5ae6a}
+.onglet:hover,.onglet:focus-visible{color:#fff0bb;background:linear-gradient(transparent,#fbba4933);box-shadow:inset 0 -11px 0 #d9a85d}
+.onglet:focus-visible{outline:2px solid #fff3b7;outline-offset:-7px}
+.onglet--actif{z-index:1;filter:drop-shadow(0 4px 4px #210e04bb)}
+.onglet--actif.onglet{color:#fff1cf;background:none;box-shadow:none}
+.onglets .onglet.onglet--actif::before,.onglet--actif span::before{content:"";position:absolute;z-index:-1;left:-3px;right:-3px;top:0;width:auto;height:107px;clip-path:polygon(0 0,100% 0,100% 72%,94% 82%,calc(50% + 28px) 82%,50% 100%,calc(50% - 28px) 82%,6% 82%,0 72%);background:linear-gradient(#813f11,#ffe7a0,#a97033,#ffe19a,#753a11)}
+.onglet--actif span{display:block}
+.onglets .onglet--actif span::before{left:1px;right:1px;height:102px;box-shadow:inset 0 0 0 5px #1e0f065c,inset 0 0 0 7px #f7d48855;
+  background:var(--cuir-voile),var(--cuir-teinte),var(--cuir-texture);background-blend-mode:var(--cuir-modes)}
+.onglet--actif span::after{content:"";position:absolute;left:calc(50% - 5px);top:79px;width:10px;height:10px;transform:rotate(45deg);background:#ffdf92}
+.onglets .onglet--actif::after,.onglet--actif+.onglet::before,.onglet--actif+.onglet::after{display:none}
+.onglet--actif:focus-visible span{ text-decoration:underline }
+

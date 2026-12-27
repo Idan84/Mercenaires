@@ -161,7 +161,7 @@ function mountDealMenu(item){
     const allowed=dealRules().canDeal(game.campaign,m,INV);
     // Sa chance de l'apprivoiser en une journée (stable-ui.js, mountOfferOdds ; Idan, 2026-12-01).
     const odds=typeof mountOfferOdds==="function"?mountOfferOdds(game.campaign,m,item):{label:"à apprivoiser chez le Dresseur",title:""};
-    const choice=allowed.ok?`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${INV}" data-deal-stock="${esc(item.id)}"${odds.title?` title="${esc(odds.title)}"`:""}>Inventaire<small>${esc(odds.label)}</small></button>`
+    const choice=allowed.ok?`<button type="button" class="deal-slot" data-deal-member="${esc(m.id)}" data-deal-slot="${INV}" data-deal-stock="${esc(item.id)}"${odds.title?` data-bulle="${esc(odds.title)}"`:""}>Inventaire<small>${esc(odds.label)}</small></button>`
       :`<small class="deal-menu-note">${esc(allowed.reason)}</small>`;
     return `<div class="deal-member"><b data-merc-hover="${esc(m.id)}">${esc(m.name)}${m.id===company.captainId?" · capitaine":""}</b>${choice}</div>`;
   }).join("");
@@ -220,7 +220,7 @@ function dealLines(m,result){
   const copy=dealCopy(),outcomes=copy.outcomes||{};
   const prenom=MercenairesRecruitDialogue.firstName(m);
   // « de Borin », « d’Enzo » : élision devant une voyelle.
-  const vars={prenom,de_prenom:(/^[AEIOUÉÈÊÂÎÔÛ]/i.test(prenom)?"d’":"de ")+prenom,recu:dealItemLabel(result.received),cede:dealItemLabel(result.given)};
+  const vars={prenom,de_prenom:MercenairesRecruitDialogue.de(prenom),recu:dealItemLabel(result.received),cede:dealItemLabel(result.given)};
   const fill=text=>MercenairesRecruitDialogue.fill(text,vars,dealIsFemale(m));
   const outcome=result.accepted?outcomes[result.action]:result.action==="donner"?outcomes.refus_donner:outcomes.refus;
   // L'intendant appuie la proposition (Idan, 2026-10-24).

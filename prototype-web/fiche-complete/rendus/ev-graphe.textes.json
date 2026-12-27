@@ -1,0 +1,13 @@
+{
+ "aucun": "Aucun relevé",
+ "autre": "Choisissez une période plus longue.",
+ "autres": "Moyenne des autres",
+ "cause": "Cause principale",
+ "court": "Autres",
+ "echelle": "Évolution en XP",
+ "pas_suivi": "Ses progrès ne sont pas encore suivis.",
+ "sans_xp": "Aucun relevé d’XP disponible.",
+ "stable": "Ses valeurs sont restées stables sur cette période.",
+ "vide": "Aucun changement",
+ "xp": "XP"
+}

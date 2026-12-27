@@ -129,13 +129,13 @@ const ui=new Function("game","$","fmt","esc","campaignRules","renderAvatar","ste
 mage.skills.magic={Feu:42,Eau:12};
 ui.renderSchoolDirectorPanel("director",$("director-panel"));
 assert.match(elements["director-panel"].innerHTML,/Le directeur de l’École|La directrice de l’École/);
-assert.match(elements["director-panel"].innerHTML,/title="Meilleure école : Feu 42 · /);
+assert.match(elements["director-panel"].innerHTML,/data-bulle="Meilleure école : Feu 42 · /);
 assert.match(elements["director-panel"].innerHTML,/data-director-recall>Lui retirer le poste<\/button>/);
 state.company.directorId=null;
 state.day+=1;
 ui.renderSchoolDirectorPanel("director",$("director-panel"));
 // Nommer (Chatty, 2026-12-24) : un bouton capitaine ouvre le registre du dispensaire (camp-buildings-ui.js, openPostPicker).
-assert.match(elements["director-panel"].innerHTML,/<button type="button" class="cap-btn" data-post-picker="director" title="[^"]*">Nommer un directeur de l’École<\/button>/);
+assert.match(elements["director-panel"].innerHTML,/<button type="button" class="cap-btn" data-post-picker="director" data-bulle="[^"]*">Nommer un directeur de l’École<\/button>/);
 const picks=ui.schoolPostCandidates(state,"director");
 const order=picks.map(m=>ui.postSkillValue("director",m));
 assert.deepEqual(order,[...order].sort((a,b)=>b-a),"les meilleurs en école d'abord");
@@ -143,7 +143,7 @@ assert.ok(picks.some(m=>m.id===mage.id)&&ui.postSkillValue("director",mage)===42
 assert.ok(!picks.some(m=>m.id===captain.id),"pas le capitaine");
 state.company.camp.buildings={};
 ui.renderSchoolDirectorPanel("director",$("director-panel"));
-assert.match(elements["director-panel"].innerHTML,/<p class="medic-locked" title="Construisez d’abord l’École de magie pour nommer un directeur\.">/);
+assert.match(elements["director-panel"].innerHTML,/<p class="medic-locked" data-bulle="Construisez d’abord l’École de magie pour nommer un directeur\.">/);
 assert.deepEqual(ui.directorBestSchool({skills:{magic:{}}}),null);
 
 console.log("Directeur de l'École : École construite, nommé (+10) et retiré (−10) comme l'intendant, en mission, Ma Compagnie — OK");

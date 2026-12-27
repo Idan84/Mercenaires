@@ -1,0 +1,3 @@
+/* Comme la fiche au survol : en italique, les lettres remplies du parchemin. 49 px = 0,29 × 170. */
+.carte{display:flex;align-items:center}
+.titre{margin:auto;padding:0 .12em;white-space:nowrap;font:italic 500 49px/1.15 var(--police-texte);color:#eadcbc;background:var(--encre-titre);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 1px 1.5px rgba(0,0,0,.65))}

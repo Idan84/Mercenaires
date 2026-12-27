@@ -27,6 +27,29 @@
   }
 
   // {masculin|féminin} selon le sexe ; {clé} remplacée par vars.clé ; {Clé} avec une majuscule initiale.
+  // « de » devant un nom, élidé devant une voyelle, un y ou un h : « de Krogar », « d’Elrion », « d’Halvard », « d’Eau »
+  // (Idan, 2026-12-20 : la règle de la fiche). La seule : la fiche, les échanges, la compagnie, les écoles, les lieux, les
+  // missions la lisent (audit, Idan, 2026-12-27 : huit copies, cinq règles).
+  function de(name){
+    const n=String(name??"");
+    return (/^[aeiouyàâäéèêëîïôöûùüœh]/i.test(n)?"d’":"de ")+n;
+  }
+  // Le refus faute d'or, le même partout (Idan, 2026-12-27 : « Pas assez d’or ») : marchands, marché du village,
+  // chantiers, Taverne, Cave.
+  const notEnoughGold="Pas assez d’or.";
+  // Un set sans arme, le même partout (Idan, 2026-12-27 : « Sans arme ») : fiche, fiche au survol, combat, Mes mercenaires.
+  const noWeapon="Sans arme";
+  // La recrue du jour, qui n'est pas encore au camp (Idan, 2026-12-27 : « Disponible demain ») : son cartel au dortoir et
+  // les boutons des listes de nomination.
+  const availableTomorrow="Disponible demain";
+  // Le nom du salaire, le même partout (Idan, 2026-12-27 : « Salaire quotidien ») : fiches, Taverne, galerie, facettes.
+  const dailySalary="Salaire quotidien";
+  // Absent du camp, la même phrase partout (audit, Idan, 2026-12-27 : quatorze copies, « Il » jamais accordé) : parti en
+  // mission, ou sa mission programmée part demain matin. "" sans mission.
+  function missionReason(m,expedition){
+    if(!expedition) return "";
+    return fill(expedition.status==="scheduled"?"{Il|Elle} part en mission demain.":"{Il|Elle} est en mission.",{},isFemale(m));
+  }
   function fill(template,vars={},female=false){
     return String(template||"").replace(/\{([^{}]*)\}/g,(all,key)=>{
       if(key.includes("|")){
@@ -84,9 +107,7 @@
     }
 
     // « de Feu », « d'Eau ».
-    function ofSchool(name){
-      return (/^[aeiouyàâéèêëîïôöûüh]/i.test(String(name||""))?"d’":"de ")+name;
-    }
+    const ofSchool=de;
     // Ses écoles, d'une seule réponse (Idan, 2026-11-22 : « on lui demande s'il connait des sorts, il répond en listant les
     // écoles ») : « d’Eau, de Feu et de Vie ».
     function schoolList(names){
@@ -210,5 +231,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,firstName};
+  return {createRecruitDialogue,fill,firstName,isFemale,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary,missionReason};
 });

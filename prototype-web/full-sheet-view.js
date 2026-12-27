@@ -3,8 +3,8 @@
 // La fiche complète d'un mercenaire, partie sans page (Idan, 2026-11-29 : « faire le portage pour toute la fiche avec tous
 // ses onglets ») : ce que la fiche affiche et où, calculé à partir de ce que le jeu sait du mercenaire. Aucun accès à la page
 // ni à l'état du jeu : full-sheet-ui.js rassemble les faits (ficheFaits) et dessine ; ce fichier les met en forme, comme
-// l'artefact « Contenu de la fiche mercenaire » (la bible) les reçoit, pour que ses rendus (data/reference/fiche-complete.json)
-// s'affichent ici à l'identique. Logique pure : tests, portage Unreal.
+// l'artefact « Contenu de la fiche mercenaire » (la bible) les recevait, pour que les rendus (prototype-web/fiche-complete/,
+// rassemblés dans data/reference/fiche-complete.json) s'affichent ici à l'identique. Logique pure : tests, portage Unreal.
 
 // ---- Le gabarit de la bible (toile 3840 × 2160) ----
 // La carte, ses zones et ce qui passe sous le cadre, comme geoFiche dans la bible. g : le gabarit exporté (fiche-complete.json,
@@ -160,7 +160,8 @@ function enBrefDe(e){
 const ficheNombre=n=>Number(n||0).toLocaleString("fr-FR");
 // « de » devant un prénom, élidé devant une voyelle ou un h (« de Krogar », « d’Elrion ») : les titres « Conseil d’Elrion »,
 // « Journal d’Aelindra » (Idan, 2026-12-20).
-const ficheDe=nom=>(/^[aeiouyàâäéèêëîïôöûùüœh]/i.test(String(nom||""))?"d’":"de ")+String(nom||"");
+const ficheDe=nom=>(typeof module!=="undefined"&&module.exports?require("../game-core/recruit-dialogue.js")
+  :globalThis.MercenairesRecruitDialogue).de(nom||"");
 // Peut-on lui parler ? Hors du camp (en mission, sur le retour), non : le bouton Discuter se grise (Idan, 2026-11-29). La
 // seule règle : le bouton de la fiche et l'icône de discussion des cartes de directeur la lisent (full-sheet-ui.js,
 // ficheParlable ; Idan, 2026-12-27 : « Fait la même regle que le bouton discuter »).

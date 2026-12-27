@@ -67,7 +67,7 @@ const trainingBuildingUi=(()=>{
     plans=open;
     if(open){ presenceReset();barn()?.reset(); }
     renderBuildingPage();
-    $("building-view")?.querySelector(open?".plans .plain-close":"[data-training-plans]")?.focus({preventScroll:true});
+    $("building-view")?.querySelector(open?".plans .croix":"[data-training-plans]")?.focus({preventScroll:true});
   }
   // Le menu du lieu, en bas à droite (screen-ui.js, hudPlaceOf) : le bâtiment, puis ses salles construites.
   function places(c,code){

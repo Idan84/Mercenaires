@@ -235,7 +235,7 @@ function logDayReport(report){
     ?"L’offre de garde du corps ("+lost.client.toLocaleLowerCase("fr")+") a trouvé preneur ailleurs."
     :"Le contrat de "+lost.fields.lieu+" a été pris par une autre compagnie.",lost.kind==="bodyguard"?"info":"bad");
   if(typeof logExpeditionReport==="function") logExpeditionReport(report.expeditions);
-  if(typeof logCampWork==="function") logCampWork(report.built);
+  if(typeof logDormitoryWork==="function") logDormitoryWork(report.built);
   if(typeof logCampBuildings==="function") logCampBuildings(report.buildings);
   // Entraînement libre à l'École de magie (Idan, 2026-11-02).
   if(typeof logSchoolDay==="function") logSchoolDay(report.school);
@@ -320,7 +320,7 @@ function setTalkFolded(dialog,folded){
     const label=folded?"Déplier la fiche":"Replier la fiche";
     button.setAttribute("aria-expanded",String(!folded));
     button.setAttribute("aria-label",label);
-    button.title=label;
+    button.dataset.bulle=label;
   }
 }
 
@@ -550,7 +550,7 @@ function renderRecruitOffer(n){
       <div class="offer-stepper">${step("down","de moins")}<label class="offer-field"><img src="assets/hud/picto-or.webp" alt=""><input id="recruit-offer-${key}" type="number" inputmode="numeric" min="${floor}" step="1" value="${value}" aria-label="${label}"><span>PO</span></label>${step("up","de plus")}</div>
     </div>`;
   return `<form id="recruit-offer" class="offer-contract">
-    ${amount("salary","Salaire journalier",n.salary,n.refused?.salary||0)}
+    ${amount("salary",MercenairesRecruitDialogue.dailySalary,n.salary,n.refused?.salary||0)}
     ${amount("bonus","Prime de mission",n.bonus,n.refused?.bonus||0)}
     <ol class="talk-options offer-actions">
       <li><button type="submit"><span class="talk-choice">Proposer</span></button></li>
@@ -683,7 +683,7 @@ function buyTavernDrink(kind){
   const count=c.company.roster.length; // capitaine compris ; effectif sous contrat actuel
   const cost=kind==="round"?count:1;
   if(c.company.gold<cost){
-    const short="Pas assez d'or : "+cost+" PO nécessaires.";
+    const short=MercenairesRecruitDialogue.notEnoughGold;
     tavernLog(short,"warn");
     return short;
   }

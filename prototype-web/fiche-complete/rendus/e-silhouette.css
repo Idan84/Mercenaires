@@ -1,0 +1,46 @@
+/* L'onglet Équipement, la tenue (Chatty, PR 967, 2026-12-22 ; Idan : « Remplacer la silhouette ») : les 23 emplacements sur le cuir de sa culture ; le nom sous la case vient de character-sheet-copy.json (courts). */
+.eg{height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:415px 20px 234px 20px 1fr}
+.eg h3{display:flex;align-items:center;justify-content:center;height:53px;gap:14px;margin:26px 49px 0;color:var(--talon);font:700 35px var(--police-titre)}
+.eg h3:before,.eg h3:after{content:"";height:8px;flex:1;background:radial-gradient(circle at right,#dfb05a 4px,transparent 5px),linear-gradient(90deg,transparent,#d3a454) center/100% 2px no-repeat}
+.eg h3:after{transform:rotate(180deg)}
+.eg h3:nth-of-type(n+3){margin-top:14px}
+.eg h3:first-child,.eg h3:nth-last-of-type(2){width:476px}
+.eg h3:nth-of-type(2),.eg h3:last-of-type{margin-left:168px;font-size:30px}
+.eg:after{content:"";position:absolute;left:554px;top:50px;width:2px;height:350px;background:#d1a25680}
+.eg .filet{grid-column:1/-1;margin:0 46px}
+.eg .case{position:absolute}
+.eg.lecture .case{cursor:default}
+.case span{top:calc(100% + 10px);font-size:29px;color:var(--creme);text-shadow:1px 2px 3px #100703}
+.eg .ronde{border-radius:50%;overflow:hidden}
+.ronde .cadre{border-radius:50%;width:100%;height:100%;inset:0}
+.ronde .ic{width:85%;height:85%}
+.eg .echange{position:absolute;left:361px;top:526px;width:104px;height:104px;border-radius:50%;font:64px/1 Georgia,serif;color:var(--talon);background:#30170a url("assets/kit/cadres/anneau.webp") center/100% 100%;box-shadow:0 5px 8px #170801}
+
+/* La place de chaque case (Chatty, 2026-12-22) : le côté, puis le coin haut gauche, en px de la toile depuis le coin du bloc. */
+[data-place=head],[data-place=armor],[data-place=cape],[data-place=amulet],[data-place=gloves],[data-place=belt],[data-place=pants],[data-place=boots],[data-place=belt_item_1],[data-place=belt_item_2],[data-place=belt_item_3],[data-place=belt_item_4]{width:112px;height:112px}
+[data-place=ring_1],[data-place=ring_2],[data-place=ring_3],[data-place=ring_4],[data-place=ring_5],[data-place=ring_6]{width:98px;height:98px}
+[data-place=weapon_set_1_main],[data-place=weapon_set_1_off],[data-place=weapon_set_2_main],[data-place=weapon_set_2_off]{width:141px;height:141px}
+[data-place=mount]{width:127px;height:127px}
+[data-place=head]{left:51px;top:95px}
+[data-place=armor]{left:177px;top:95px}
+[data-place=cape]{left:303px;top:95px}
+[data-place=amulet]{left:429px;top:95px}
+[data-place=gloves]{left:51px;top:260px}
+[data-place=belt]{left:177px;top:260px}
+[data-place=pants]{left:303px;top:260px}
+[data-place=boots]{left:429px;top:260px}
+[data-place=ring_1]{left:581px;top:88px}
+[data-place=ring_2]{left:692px;top:88px}
+[data-place=ring_3]{left:581px;top:201px}
+[data-place=ring_4]{left:692px;top:201px}
+[data-place=ring_5]{left:581px;top:314px}
+[data-place=ring_6]{left:692px;top:314px}
+[data-place=weapon_set_1_main]{left:57px;top:508px}
+[data-place=weapon_set_1_off]{left:216px;top:508px}
+[data-place=weapon_set_2_main]{left:479px;top:508px}
+[data-place=weapon_set_2_off]{left:638px;top:508px}
+[data-place=belt_item_1]{left:53px;top:768px}
+[data-place=belt_item_2]{left:182px;top:768px}
+[data-place=belt_item_3]{left:311px;top:768px}
+[data-place=belt_item_4]{left:440px;top:768px}
+[data-place=mount]{left:625px;top:759px}

@@ -1,0 +1,31 @@
+/* L'onglet Historique, page de gauche des mémoires (Chatty, PR 971, 2026-12-22) : la gravure du métier, l'ascendance, le récit en lettrine, la rumeur, la devise, l'alignement et ses quatre repères. */
+.feuillet{position:absolute;top:49px;right:52px;bottom:83px;left:84px}
+.entete::after{content:"";display:block;width:264px;height:28px;margin:-4px auto 0;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat}
+.origine{display:flex;align-items:center;min-height:174px;margin:0 0 12px;text-align:center}
+.gravure{flex:none;width:232px;height:158px;object-fit:contain;mix-blend-mode:multiply;margin-left:-10px}
+.identite{flex:1;min-width:0}
+.metier{font:700 58px/1.08 var(--police-texte);letter-spacing:-.02em;white-space:nowrap}
+.culture{font:700 31px/1.25 var(--police-titre);color:var(--brun);text-wrap:balance}
+.ascendance{font:italic 500 34px/1.05 var(--police-texte);color:var(--brun)}
+.courte{font:500 36px/1.08 var(--police-texte);display:flow-root}
+.courte::first-letter{float:left;font:700 103px/.79 var(--police-texte);margin:0 9px -5px -3px;color:var(--rouge)}
+.rumeur{font:italic 500 34px/1.08 var(--police-texte);margin-top:15px;color:var(--brun);text-wrap:balance}
+.devise{font:italic 700 40px/1.06 var(--police-texte);margin:7px 0 0;color:var(--rouge);text-align:center;text-wrap:balance}
+.devise::before{content:"";display:block;height:19px;width:86%;margin:0 auto 6px;background:url("assets/kit/ornements/ornement-croix.webp") center/180px 19px no-repeat,linear-gradient(90deg,transparent,#956128 35%,transparent 35% 65%,#956128 65%,transparent) center/100% 1.6px no-repeat}
+.align{display:flex;align-items:center;margin:15px 0 0 70px}
+.boussole{flex:1;margin-left:10px;min-width:0}
+.align-titre{font:700 26px/1.25 var(--police-titre);color:var(--brun)}
+.align-nom{display:block;white-space:nowrap;font:700 40px/1.04 var(--police-texte);letter-spacing:-.03em}
+.alignment-wheel-wrap{width:181px;height:181px;padding:21px;position:relative}
+.alignment-wheel-wrap::after{position:absolute;content:"";top:70px;left:70px;width:41px;height:41px;pointer-events:none;background:url("assets/kit/cadres/anneau.webp") center/contain no-repeat}.alignment-wheel{display:block;width:100%;background:url("assets/kit/cadres/anneau.webp") center/contain no-repeat;filter:drop-shadow(1px 3px 4px #45220080)}
+.alignment-sector path,.alignment-sector circle{fill:#342018;stroke:#cfa767;stroke-width:3}
+.alignment-sector text{display:none}
+.alignment-center circle{fill:#791811;stroke-width:6}
+.alignment-sector.is-selected path,.alignment-sector.is-selected circle{fill:#f4c368;stroke:#fff1b1}
+.alignment-axis{position:absolute;font:700 16px/1 var(--police-texte);letter-spacing:.04em;color:#49311d;text-align:center;text-shadow:0 1px 3px #ffe4ab}
+.alignment-axis-top{top:1px;left:0;right:0}.alignment-axis-bottom{bottom:1px;left:0;right:0}
+.alignment-axis-left{left:10px;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
+.alignment-axis-right{right:10px;top:50%;transform:translate(50%,-50%) rotate(90deg)}
+.serre .cede{display:none}
+.serre .origine{min-height:0;margin:6px 0 14px}
+.serre .align{margin-top:5px}

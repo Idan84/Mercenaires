@@ -108,7 +108,7 @@ const odds = taming.dailyChance(state, {studentId: human.id, mountId: wolfA.id})
 assert.equal(odds.stubborn, (wolf.caracteristiques.Intelligence + wolf.caracteristiques["Volonté"]) / 2, "son entêtement : 35");
 
 // 4. Au combat : le gobelin le monte ; l'humain l'emmène à ses côtés (il joue juste après lui).
-const element = () => ({textContent: "", innerHTML: "", disabled: false, title: "", style: {}, parentElement: {clientWidth: 900},
+const element = () => ({textContent: "", innerHTML: "", disabled: false, dataset: {}, style: {}, parentElement: {clientWidth: 900},
   classList: {add() {}, remove() {}, toggle() {}}, addEventListener() {}, close() {}});
 const elements = {};
 const $ = id => elements[id] || (elements[id] = element());

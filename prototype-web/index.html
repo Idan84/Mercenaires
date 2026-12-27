@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" />
+  <link rel="stylesheet" href="commun.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="dispensary.css" />
   <link rel="stylesheet" href="baths.css" />
@@ -38,17 +39,17 @@
         <div class="hud-top-side hud-top-side--left">
           <div class="hud-company"><span id="hud-company">Blood &amp; Wages</span><span id="hud-renown" class="hud-renown"></span></div>
           <dl class="hud-stats">
-            <div id="hud-gold-stat" class="hud-stat hud-stat--gold" title="Trésor de la compagnie"><dt><img class="hud-picto" src="assets/hud/picto-or.webp" alt="" width="40" height="30"><span class="sr-only">Trésor</span></dt><dd id="hud-gold">0</dd></div>
-            <div id="hud-wood-stat" class="hud-stat hud-stat--resource" title="Bois de la compagnie"><dt><img class="hud-picto" src="assets/hud/picto-bois.webp" alt="" width="35" height="30"><span class="sr-only">Bois</span></dt><dd id="hud-wood">0</dd></div>
-            <div id="hud-stone-stat" class="hud-stat hud-stat--resource" title="Pierre de la compagnie"><dt><img class="hud-picto" src="assets/hud/picto-pierre.webp" alt="" width="36" height="30"><span class="sr-only">Pierre</span></dt><dd id="hud-stone">0</dd></div>
-            <div class="hud-stat" title="Entretien de la compagnie : salaires versés chaque jour"><dt><img class="hud-picto" src="assets/hud/picto-salaires.webp" alt="" width="29" height="30"><span class="sr-only">Entretien de la compagnie</span></dt><dd id="hud-upkeep">0 PO/j</dd></div>
-            <div class="hud-stat hud-stat--link" title="Mes mercenaires : effectif de la compagnie / places au dortoir" data-hud-scene="mercenaries" data-destination="Mes mercenaires" role="button" tabindex="0"><dt><img class="hud-picto" src="assets/hud/picto-mercenaires.webp" alt="" width="38" height="30"><span class="sr-only">Effectif</span></dt><dd id="hud-roster">0</dd></div>
+            <div id="hud-gold-stat" class="hud-stat hud-stat--gold" data-bulle="Trésor de la compagnie"><dt><img class="hud-picto" src="assets/hud/picto-or.webp" alt="" width="40" height="30"><span class="sr-only">Trésor</span></dt><dd id="hud-gold">0</dd></div>
+            <div id="hud-wood-stat" class="hud-stat hud-stat--resource" data-bulle="Bois de la compagnie"><dt><img class="hud-picto" src="assets/hud/picto-bois.webp" alt="" width="35" height="30"><span class="sr-only">Bois</span></dt><dd id="hud-wood">0</dd></div>
+            <div id="hud-stone-stat" class="hud-stat hud-stat--resource" data-bulle="Pierre de la compagnie"><dt><img class="hud-picto" src="assets/hud/picto-pierre.webp" alt="" width="36" height="30"><span class="sr-only">Pierre</span></dt><dd id="hud-stone">0</dd></div>
+            <div class="hud-stat" data-bulle="Entretien de la compagnie : salaires versés chaque jour"><dt><img class="hud-picto" src="assets/hud/picto-salaires.webp" alt="" width="29" height="30"><span class="sr-only">Entretien de la compagnie</span></dt><dd id="hud-upkeep">0 PO/j</dd></div>
+            <div class="hud-stat hud-stat--link" data-bulle="Mes mercenaires : effectif de la compagnie / places au dortoir" data-hud-scene="mercenaries" data-destination="Mes mercenaires" role="button" tabindex="0"><dt><img class="hud-picto" src="assets/hud/picto-mercenaires.webp" alt="" width="38" height="30"><span class="sr-only">Effectif</span></dt><dd id="hud-roster">0</dd></div>
           </dl>
         </div>
         <div class="hud-top-side hud-top-side--right">
-          <div class="hud-music" role="group" aria-label="Musique"><button id="hud-music-mute" class="hud-music-btn" type="button" aria-pressed="false" aria-label="Couper la musique" title="Couper la musique"><span class="hud-icon" data-hud-icon="son"></span></button><button id="hud-music-next" class="hud-music-btn" type="button" aria-label="Morceau suivant" title="Morceau suivant"><span class="hud-icon" data-hud-icon="suivant"></span></button></div>
+          <div class="hud-music" role="group" aria-label="Musique"><button id="hud-music-mute" class="hud-music-btn" type="button" aria-pressed="false" aria-label="Couper la musique" data-bulle="Couper la musique"><span class="hud-icon" data-hud-icon="son"></span></button><button id="hud-music-next" class="hud-music-btn" type="button" aria-label="Morceau suivant" data-bulle="Morceau suivant"><span class="hud-icon" data-hud-icon="suivant"></span></button></div>
           <div id="hud-calendar" class="hud-calendar" aria-live="polite"><strong id="hud-date">Lunbrume 1 Brumecendre</strong><small id="hud-day">Jour 1 · An 842</small></div>
-          <button id="hud-pause-btn" type="button" aria-label="Ouvrir le menu de pause (Échap)" title="Menu (Échap)"><span class="hud-icon" data-hud-icon="menu"></span></button>
+          <button id="hud-pause-btn" type="button" aria-label="Ouvrir le menu de pause (Échap)" data-bulle="Menu (Échap)"><span class="hud-icon" data-hud-icon="menu"></span></button>
         </div>
       </div>
     </div>
@@ -66,20 +67,20 @@
       <div class="hud-bar-art" aria-hidden="true"><span class="hud-bar-piece hud-bar-center"></span></div>
       <div class="hud-kit" aria-hidden="true"></div>
       <nav class="hud-places" aria-label="Lieux du camp">
-        <button id="hud-castle-btn" class="hud-nav" type="button" data-hud-scene="home" title="Château"><img class="hud-nav-img" src="assets/hud/pictos-bas/chateau.webp" alt="" width="200" height="200"><span class="hud-nav-label">Château</span></button>
-        <button id="hud-tavern-btn" class="hud-nav" type="button" data-hud-scene="tavern" title="Taverne"><img class="hud-nav-img" src="assets/hud/pictos-bas/taverne.webp" alt="" width="200" height="200"><span class="hud-nav-label">Taverne</span></button>
-        <button id="hud-dormitory-btn" class="hud-nav" type="button" data-hud-scene="dormitory" title="Dortoir"><img class="hud-nav-img" src="assets/hud/pictos-bas/dortoir.webp" alt="" width="200" height="200"><span class="hud-nav-label">Dortoir</span></button>
-        <button id="hud-merchant-btn" class="hud-nav" type="button" data-hud-scene="merchant" title="Pas de marchand aujourd’hui" disabled><img class="hud-nav-img" src="assets/hud/pictos-bas/marchand.webp" alt="" width="200" height="200"><span class="hud-nav-label">Marchand</span></button>
-        <button id="hud-quartermaster-btn" class="hud-nav" type="button" data-hud-scene="quartermaster" title="Intendance"><img class="hud-nav-img" src="assets/hud/pictos-bas/intendance.webp" alt="" width="200" height="200"><span class="hud-nav-label">Intendance</span></button>
-        <button id="hud-company-btn" class="hud-nav" type="button" data-hud-scene="company" title="Construction"><img class="hud-nav-img" src="assets/hud/pictos-bas/construction.webp" alt="" width="200" height="200"><span class="hud-nav-label">Construction</span></button>
+        <button id="hud-castle-btn" class="hud-nav" type="button" data-hud-scene="home" data-bulle="Château"><img class="hud-nav-img" src="assets/hud/pictos-bas/chateau.webp" alt="" width="200" height="200"><span class="hud-nav-label">Château</span></button>
+        <button id="hud-tavern-btn" class="hud-nav" type="button" data-hud-scene="tavern" data-bulle="Taverne"><img class="hud-nav-img" src="assets/hud/pictos-bas/taverne.webp" alt="" width="200" height="200"><span class="hud-nav-label">Taverne</span></button>
+        <button id="hud-dormitory-btn" class="hud-nav" type="button" data-hud-scene="dormitory" data-bulle="Dortoir"><img class="hud-nav-img" src="assets/hud/pictos-bas/dortoir.webp" alt="" width="200" height="200"><span class="hud-nav-label">Dortoir</span></button>
+        <button id="hud-merchant-btn" class="hud-nav" type="button" data-hud-scene="merchant" data-bulle="Pas de marchand aujourd’hui" disabled><img class="hud-nav-img" src="assets/hud/pictos-bas/marchand.webp" alt="" width="200" height="200"><span class="hud-nav-label">Marchand</span></button>
+        <button id="hud-quartermaster-btn" class="hud-nav" type="button" data-hud-scene="quartermaster" data-bulle="Intendance"><img class="hud-nav-img" src="assets/hud/pictos-bas/intendance.webp" alt="" width="200" height="200"><span class="hud-nav-label">Intendance</span></button>
+        <button id="hud-company-btn" class="hud-nav" type="button" data-hud-scene="company" data-bulle="Construction"><img class="hud-nav-img" src="assets/hud/pictos-bas/construction.webp" alt="" width="200" height="200"><span class="hud-nav-label">Construction</span></button>
       </nav>
-      <button id="hud-next-day-btn" class="hud-play" type="button" aria-label="Jour suivant" title="Jour suivant"><img class="hud-play-img" src="assets/hud/next.webp" alt="" width="320" height="320"></button>
+      <button id="hud-next-day-btn" class="hud-play" type="button" aria-label="Jour suivant" data-bulle="Jour suivant"><img class="hud-play-img" src="assets/hud/next.webp" alt="" width="320" height="320"></button>
       <img class="hud-ornament" alt="" aria-hidden="true" hidden>
       <nav class="hud-actions" aria-label="Actions du jour">
-        <button id="hud-combat-btn" class="hud-nav" type="button" data-hud-action="combat" title="Pas de combat aujourd’hui" disabled><img class="hud-nav-img" src="assets/hud/pictos-bas/combat.webp" alt="" width="200" height="200"><span class="hud-nav-label">Combats du jour</span></button>
-        <button id="hud-news-btn" class="hud-nav" type="button" data-hud-action="news" title="Nouvelles du jour"><img class="hud-nav-img" src="assets/hud/pictos-bas/nouvelles.webp" alt="" width="200" height="200"><span class="hud-nav-label">Nouvelles du jour</span></button>
-        <button id="hud-journal-btn" class="hud-nav" type="button" data-hud-action="journal" aria-expanded="false" aria-controls="hud-journal" title="Journal"><img class="hud-nav-img" src="assets/hud/pictos-bas/journal.webp" alt="" width="200" height="200"><span class="hud-nav-label">Journal</span></button>
-        <button id="hud-talk-btn" class="hud-nav" type="button" data-hud-action="talk" title="Personne ne vous attend" disabled><img class="hud-nav-img" src="assets/hud/pictos-bas/discussions.webp" alt="" width="200" height="200"><span class="hud-nav-label">Discussions</span></button>
+        <button id="hud-combat-btn" class="hud-nav" type="button" data-hud-action="combat" data-bulle="Pas de combat aujourd’hui" disabled><img class="hud-nav-img" src="assets/hud/pictos-bas/combat.webp" alt="" width="200" height="200"><span class="hud-nav-label">Combats du jour</span></button>
+        <button id="hud-news-btn" class="hud-nav" type="button" data-hud-action="news" data-bulle="Nouvelles du jour"><img class="hud-nav-img" src="assets/hud/pictos-bas/nouvelles.webp" alt="" width="200" height="200"><span class="hud-nav-label">Nouvelles du jour</span></button>
+        <button id="hud-journal-btn" class="hud-nav" type="button" data-hud-action="journal" aria-expanded="false" aria-controls="hud-journal" data-bulle="Journal"><img class="hud-nav-img" src="assets/hud/pictos-bas/journal.webp" alt="" width="200" height="200"><span class="hud-nav-label">Journal</span></button>
+        <button id="hud-talk-btn" class="hud-nav" type="button" data-hud-action="talk" data-bulle="Personne ne vous attend" disabled><img class="hud-nav-img" src="assets/hud/pictos-bas/discussions.webp" alt="" width="200" height="200"><span class="hud-nav-label">Discussions</span></button>
         <div id="hud-context" class="hud-context">
           <button id="hud-context-btn" class="hud-context-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hud-context-menu"><span class="hud-context-grave"><span id="hud-context-name" class="hud-context-name">Ce lieu</span><span class="hud-context-fleche" aria-hidden="true"></span></span></button>
           <ul id="hud-context-menu" class="hud-menu-list" role="menu" aria-label="Ce lieu" hidden></ul>
@@ -99,8 +100,8 @@
     <div class="game-pause-panel"><p class="eyebrow">Blood &amp; Wages</p><h2 id="game-pause-title">Menu de pause</h2>
       <button type="button" data-pause-action="resume">Reprendre <small>Échap</small></button>
       <button type="button" data-pause-action="save">Sauvegarder</button>
-      <button type="button" data-pause-action="load" disabled title="Chargement multi-emplacements à venir">Charger (bientôt)</button>
-      <button type="button" data-pause-action="options" disabled title="Options à développer">Options (bientôt)</button>
+      <button type="button" data-pause-action="load" disabled data-bulle="Chargement multi-emplacements à venir">Charger (bientôt)</button>
+      <button type="button" data-pause-action="options" disabled data-bulle="Options à développer">Options (bientôt)</button>
       <button type="button" data-pause-action="design">Design Labs</button>
       <button type="button" data-pause-action="menu">Menu principal</button>
     </div>
@@ -123,9 +124,9 @@
       </div>
       <nav class="main-menu" aria-label="Menu principal">
         <button id="new-game-btn" class="menu-btn"><span>Nouvelle partie</span><i class="menu-btn-line"></i></button>
-        <button id="load-game-btn" class="menu-btn" disabled title="Bientôt : plusieurs sauvegardes"><span>Charger partie</span><i class="menu-btn-line"></i></button>
+        <button id="load-game-btn" class="menu-btn" disabled data-bulle="Bientôt : plusieurs sauvegardes"><span>Charger partie</span><i class="menu-btn-line"></i></button>
         <button id="continue-game-btn" class="menu-btn" disabled><span>Continuer</span><small id="continue-game-detail"></small><i class="menu-btn-line"></i></button>
-        <button id="settings-btn" class="menu-btn" disabled title="Bientôt"><span>Paramètres</span><i class="menu-btn-line"></i></button>
+        <button id="settings-btn" class="menu-btn" disabled data-bulle="Bientôt"><span>Paramètres</span><i class="menu-btn-line"></i></button>
         <a class="menu-btn" href="/design/"><span>Design Lab</span><i class="menu-btn-line"></i></a>
       </nav>
     </header>
@@ -147,7 +148,7 @@
           <button id="intro-skip-btn" class="intro-skip">Passer ▸</button>
         </div>
       </div>
-      <button id="intro-exit-btn" class="intro-exit" title="Revenir au menu" aria-label="Revenir au menu">✕</button>
+      <button id="intro-exit-btn" class="intro-exit" data-bulle="Revenir au menu" aria-label="Revenir au menu">✕</button>
     </section>
 
     <!-- Création du capitaine : la page creation-capitaine.html, ouverte en plein écran par intro-ui.js. -->
@@ -223,7 +224,7 @@
                 <span>Jour <strong id="company-day">1</strong></span>
                 <span id="company-renown-meta">Renommée <strong id="company-renown">—</strong></span>
                 <span id="save-status" class="save-status"></span>
-                <button id="test-gold-btn" class="test-tool" title="Outil de test : ajoute 1 000 PO">+1 000 PO (test)</button>
+                <button id="test-gold-btn" class="test-tool" data-bulle="Outil de test : ajoute 1 000 PO">+1 000 PO (test)</button>
               </div>
               <button id="mission-test-btn" class="primary">Mission Test</button>
             </div>
@@ -240,7 +241,7 @@
         <section id="roster-panel" class="panel roster-panel" aria-label="Tous les mercenaires">
           <div class="rg-canvas">
             <header>
-              <button type="button" class="back" data-open-camp-scene="dormitory"><img src="assets/kit/fleches/gauche.webp" alt="">Dortoir</button>
+              <button type="button" class="back cap-btn" data-open-camp-scene="dormitory"><img src="assets/kit/fleches/gauche.webp" alt="">Dortoir</button>
               <h1><button type="button" id="roster-company-link" data-open-camp-scene="company" data-destination="Ma Compagnie"></button></h1>
               <div id="initial-count" aria-live="polite"></div>
             </header>
@@ -398,7 +399,7 @@
 
       <div class="mission-layout">
         <aside id="mission-roster-drawer" class="mission-side mission-drawer">
-          <button class="mission-drawer-toggle" type="button" data-mission-drawer="roster" aria-expanded="true" title="Afficher ou replier les équipes"><span>Équipes</span></button>
+          <button class="mission-drawer-toggle" type="button" data-mission-drawer="roster" aria-expanded="true" data-bulle="Afficher ou replier les équipes"><span>Équipes</span></button>
           <div class="mission-drawer-body">
             <h3>Votre équipe</h3>
             <div id="mission-roster-player"></div>
@@ -412,9 +413,9 @@
           <!-- Vue ISO : la découpe de l'avatar dans l'écu des ennemis (rendu.js de Chatty, en unités de la boîte de l'avatar). -->
           <svg class="iso-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><clipPath id="iso-ecu-clip" clipPathUnits="objectBoundingBox"><path d="M0.0561 0.1051 Q0.3276 0.1051 0.5086 0.0103 Q0.6724 0.1051 0.9439 0.1051 Q0.9612 0.7026 0.5 1.0026 Q0.0173 0.7128 0.0561 0.1051Z"/></clipPath></defs></svg>
           <div class="mission-zoom" role="group" aria-label="Zoom de la carte">
-            <button id="mission-zoom-in-btn" type="button" title="Zoomer (molette)">+</button>
-            <button id="mission-zoom-fit-btn" type="button" title="Voir toute la carte">⤢</button>
-            <button id="mission-zoom-out-btn" type="button" title="Dézoomer (molette)">−</button>
+            <button id="mission-zoom-in-btn" type="button" aria-label="Zoomer" data-bulle="Zoomer (molette)">+</button>
+            <button id="mission-zoom-fit-btn" type="button" aria-label="Voir toute la carte" data-bulle="Voir toute la carte">⤢</button>
+            <button id="mission-zoom-out-btn" type="button" aria-label="Dézoomer" data-bulle="Dézoomer (molette)">−</button>
             <button id="mission-view-btn" type="button" aria-pressed="false" aria-label="Passer en vue ISO (V)">ISO</button>
           </div>
           <p class="mission-map-hint">Molette : zoom · glisser ou flèches : déplacer la carte</p>
@@ -432,7 +433,7 @@
         </div>
 
         <aside id="mission-console-drawer" class="mission-console-wrap mission-drawer">
-          <button class="mission-drawer-toggle" type="button" data-mission-drawer="console" aria-expanded="true" title="Afficher ou replier la console"><span>Console</span></button>
+          <button class="mission-drawer-toggle" type="button" data-mission-drawer="console" aria-expanded="true" data-bulle="Afficher ou replier la console"><span>Console</span></button>
           <div class="mission-drawer-body">
             <h3>Console</h3>
             <div id="mission-console" class="mission-console"></div>
@@ -446,26 +447,26 @@
           <div class="mission-actions" id="mission-actions">
             <!-- Déploiement (rapport de l'éclaireur, Idan 2026-11-09) : le bouton vert seulement (Idan, 2026-12-04 : « on doit
                  pouvoir faire du drag and drop sur nos mercenaires avec un bouton vert » ; on a décidé d'y aller avant). -->
-            <button id="mission-deploy-start-btn" class="primary deploy-only mission-go-btn" title="Les hommes sont en place : le combat commence">Lancer l’assaut</button>
+            <button id="mission-deploy-start-btn" class="primary deploy-only mission-go-btn" data-bulle="Les hommes sont en place : le combat commence">Lancer l’assaut</button>
             <!-- Le Défi du capitaine (Idan, 2026-11-09) : le capitaine peut se rendre. -->
-            <button id="mission-surrender-btn" class="secondary hidden" title="Le capitaine abandonne le duel.">Se rendre</button>
+            <button id="mission-surrender-btn" class="secondary hidden" data-bulle="Le capitaine abandonne le duel.">Se rendre</button>
             <button id="mission-move-btn" class="secondary">Se déplacer</button>
             <button id="mission-attack-btn" class="secondary">Attaquer</button>
-            <button id="mission-two-hands-btn" class="secondary hidden" title="Frapper fort, mais perdre l’esquive de la main libre jusqu’au prochain tour.">Attaquer à deux mains</button>
+            <button id="mission-two-hands-btn" class="secondary hidden" data-bulle="Frapper fort, mais perdre l’esquive de la main libre jusqu’au prochain tour.">Attaquer à deux mains</button>
             <button id="mission-charge-btn" class="secondary">Charger</button>
-            <button id="mission-aim-mount-btn" class="secondary hidden" title="Au corps à corps et en charge : frapper la monture plutôt que son cavalier. Sur un allié monté : le soin ou la potion va à sa monture.">Viser la monture</button>
-            <button id="mission-mount-attack-btn" class="secondary hidden" title="L’attaque de sa monture, au contact : son action à elle, qui ne compte pas pour le cavalier.">Attaque de la monture</button>
-            <button id="mission-dismount-btn" class="secondary hidden" title="Action rapide : il pose le pied sur une case au contact. Sa monture joue alors seule, juste après lui.">Descendre</button>
-            <button id="mission-remount-btn" class="secondary hidden" title="Action rapide, au contact de sa monture : le couple repart avec le déplacement de la monture.">Monter</button>
+            <button id="mission-aim-mount-btn" class="secondary hidden" data-bulle="Au corps à corps et en charge : frapper la monture plutôt que son cavalier. Sur un allié monté : le soin ou la potion va à sa monture.">Viser la monture</button>
+            <button id="mission-mount-attack-btn" class="secondary hidden" data-bulle="L’attaque de sa monture, au contact : son action à elle, qui ne compte pas pour le cavalier.">Attaque de la monture</button>
+            <button id="mission-dismount-btn" class="secondary hidden" data-bulle="Action rapide : il pose le pied sur une case au contact. Sa monture joue alors seule, juste après lui.">Descendre</button>
+            <button id="mission-remount-btn" class="secondary hidden" data-bulle="Action rapide, au contact de sa monture : le couple repart avec le déplacement de la monture.">Monter</button>
             <button id="mission-ranged-btn" class="secondary">Attaquer à distance</button>
-            <button id="mission-sentinel-btn" class="secondary" title="Au lieu de tirer : pendant le tour adverse, il tire sur le premier ennemi qui bouge à sa portée. Seulement si aucun ennemi ne le voit.">Sentinelle</button>
+            <button id="mission-sentinel-btn" class="secondary" data-bulle="Au lieu de tirer : pendant le tour adverse, il tire sur le premier ennemi qui bouge à sa portée. Seulement si aucun ennemi ne le voit.">Sentinelle</button>
             <button id="mission-switch-btn" class="secondary">Changer d’arme</button>
-            <button id="mission-reload-btn" class="secondary" title="Action rapide : recharger une arme à feu">Recharger</button>
-            <button id="mission-hide-btn" class="secondary" title="Action rapide, s’il n’est pas encore repéré : Discrétion +10 au repérage, plus le bonus de sa case (végétation, éboulis +30 ; eau peu profonde +10).">Se cacher</button>
+            <button id="mission-reload-btn" class="secondary" data-bulle="Action rapide : recharger une arme à feu">Recharger</button>
+            <button id="mission-hide-btn" class="secondary" data-bulle="Action rapide, s’il n’est pas encore repéré : Discrétion +10 au repérage, plus le bonus de sa case (végétation, éboulis +30 ; eau peu profonde +10).">Se cacher</button>
             <button id="mission-end-activation-btn" class="primary">Fin activation</button>
-            <button id="mission-auto-btn" class="secondary" title="Votre équipe joue seule jusqu’à la fin du combat (comme les ennemis)">Combat automatique</button>
-            <button id="mission-speed-btn" class="secondary hidden" title="Le tour ennemi passe plus vite">Accélérer</button>
-            <button id="mission-test-spells-btn" class="secondary" title="Test : toute l’escouade connaît tous les sorts écrits (niveau 1) pour ce combat">Sorts (test)</button>
+            <button id="mission-auto-btn" class="secondary" data-bulle="Votre équipe joue seule jusqu’à la fin du combat (comme les ennemis)">Combat automatique</button>
+            <button id="mission-speed-btn" class="secondary hidden" data-bulle="Le tour ennemi passe plus vite">Accélérer</button>
+            <button id="mission-test-spells-btn" class="secondary" data-bulle="Test : toute l’escouade connaît tous les sorts écrits (niveau 1) pour ce combat">Sorts (test)</button>
           </div>
           <div id="mission-spells" class="mission-spells"></div>
         </div>
@@ -546,8 +547,8 @@
         <div><p class="eyebrow">The Black Anvil</p><h2 id="tavern-talk-name">Le tavernier</h2></div>
       </header>
       <span class="conv-emblem" aria-hidden="true"></span>
-      <button type="button" class="conv-close" data-talk="leave" aria-label="Fermer" title="Fermer">✕</button>
-      <button type="button" class="conv-fold" aria-expanded="false" aria-label="Déplier la fiche" title="Déplier la fiche"></button>
+      <button type="button" class="conv-close" data-talk="leave" aria-label="Fermer" data-bulle="Fermer">✕</button>
+      <button type="button" class="conv-fold" aria-expanded="false" aria-label="Déplier la fiche" data-bulle="Déplier la fiche"></button>
       <div class="conv-page"><div id="tavern-talk-log" class="talk-log" aria-live="polite"></div></div>
       <div id="tavern-talk-choices"></div>
     </div>
@@ -561,8 +562,8 @@
         <div><p id="recruit-talk-origin" class="eyebrow"></p><h2 id="recruit-talk-name"></h2></div>
       </header>
       <span class="conv-emblem" aria-hidden="true"></span>
-      <button type="button" class="conv-close" data-talk="leave" aria-label="Fermer" title="Fermer">✕</button>
-      <button type="button" class="conv-fold" aria-expanded="true" aria-label="Replier la fiche" title="Replier la fiche"></button>
+      <button type="button" class="conv-close" data-talk="leave" aria-label="Fermer" data-bulle="Fermer">✕</button>
+      <button type="button" class="conv-fold" aria-expanded="true" aria-label="Replier la fiche" data-bulle="Replier la fiche"></button>
       <div class="conv-page"><div id="recruit-talk-log" class="talk-log" aria-live="polite"></div></div>
       <div id="recruit-talk-choices"></div>
     </div>
@@ -607,8 +608,8 @@
           <div><p id="sheet-talk-origin" class="eyebrow"></p><h2 id="sheet-talk-name"></h2></div>
         </header>
         <span class="conv-emblem" aria-hidden="true"></span>
-        <button type="button" class="conv-close" data-sheet-talk="partir" aria-label="Fermer" title="Fermer">✕</button>
-        <button type="button" class="conv-fold" aria-expanded="true" aria-label="Replier la fiche" title="Replier la fiche"></button>
+        <button type="button" class="conv-close" data-sheet-talk="partir" aria-label="Fermer" data-bulle="Fermer">✕</button>
+        <button type="button" class="conv-fold" aria-expanded="true" aria-label="Replier la fiche" data-bulle="Replier la fiche"></button>
         <div class="conv-page"><div id="sheet-talk-log" class="talk-log" aria-live="polite"></div></div>
         <div id="sheet-talk-choices"></div>
       </div>
@@ -744,7 +745,7 @@
       <div class="conv-actions">
         <div id="desertion-choices"></div>
       </div>
-      <button type="button" class="talk-later" data-talk-later="desertion" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+      <button type="button" class="talk-later" data-talk-later="desertion" data-bulle="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
     </div>
   </dialog>
   <!-- La mutinerie (Idan, 2026-11-10) : ceux à qui l'on doit de l'argent viennent réclamer leur solde (mutiny-ui.js). -->
@@ -761,7 +762,7 @@
       <div class="conv-actions">
         <div id="mutiny-choices"></div>
       </div>
-      <button type="button" class="talk-later" data-talk-later="mutiny" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+      <button type="button" class="talk-later" data-talk-later="mutiny" data-bulle="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
     </div>
   </dialog>
   <!-- L'usurier (Idan, 2026-11-11) : sa visite, l'échéance, ses voleurs (usurer-ui.js). -->
@@ -778,7 +779,7 @@
         <div id="usurer-form"></div>
         <ol id="usurer-options" class="talk-options"></ol>
       </div>
-      <button type="button" class="talk-later" data-talk-later="usurer" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+      <button type="button" class="talk-later" data-talk-later="usurer" data-bulle="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
     </div>
   </dialog>
   <dialog id="salary-dialog" class="talk-dialog camp-conversation" aria-labelledby="salary-name">
@@ -794,7 +795,7 @@
       <div class="conv-actions">
         <div id="salary-choices"></div>
       </div>
-      <button type="button" class="talk-later" data-talk-later="salary" title="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
+      <button type="button" class="talk-later" data-talk-later="salary" data-bulle="Fermer sans répondre : le picto Discussions la rouvre. Le jour suivant attend votre réponse.">Plus tard</button>
     </div>
   </dialog>
 
@@ -803,6 +804,11 @@
   <script src="/core/mercenary-generator.js"></script>
   <script src="/core/combat-grid.js"></script>
   <script src="/core/combat-engine.js"></script>
+  <!-- Le niveau d'étoiles (stars.js) : lu par la Taverne, la garde du corps, le Palais, la renégociation, la campagne et
+       les missions ; avant eux. -->
+  <script src="/core/stars.js"></script>
+  <!-- Les mots communs (recruit-dialogue.js : fill, firstName, l'élision de / d’) : avant les modules qui les lisent. -->
+  <script src="/core/recruit-dialogue.js"></script>
   <script src="/core/tavern.js"></script>
   <script src="/core/history.js"></script>
   <script src="/core/history-highlights.js"></script>
@@ -849,13 +855,11 @@
   <script src="/core/mission-end.js"></script>
   <script src="/core/progression.js"></script>
   <script src="/core/affinity.js"></script>
-  <script src="/core/stars.js"></script>
   <script src="/core/mercenary-profile.js"></script>
   <script src="/core/tag-engine.js"></script>
   <script src="/core/company-tags.js"></script>
   <script src="/core/names.js"></script>
   <script src="/core/creation.js"></script>
-  <script src="/core/recruit-dialogue.js"></script>
   <script src="/core/scout-report.js"></script>
   <script src="/core/item-card.js"></script>
   <script src="/core/equipment-effects.js"></script>

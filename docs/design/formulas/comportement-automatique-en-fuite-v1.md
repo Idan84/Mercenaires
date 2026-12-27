@@ -1,6 +1,6 @@
 > Source de vérité Git. Migré depuis l'export Notion figé du 2026-10-03.
 
-# Comportement automatique — En Fuite V1
+# Comportement automatique — En fuite V1
 
 Code: combat.morale.flee_behavior
 Domaine: Combat
@@ -59,4 +59,4 @@ S'il ne peut effectuer aucun tir légal contre l'ennemi le plus proche, il **res
 
 ## Tour suivant
 
-Si l'état **En Fuite** persiste, le même processus recommence au début du tour suivant : nouveau test de reprise de contrôle, puis nouveau `1D3` seulement en cas d'échec.
+Si l'état **En fuite** persiste, le même processus recommence au début du tour suivant : nouveau test de reprise de contrôle, puis nouveau `1D3` seulement en cas d'échec.

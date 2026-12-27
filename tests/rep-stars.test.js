@@ -17,7 +17,7 @@ const from = js.indexOf("function renderStarLevel("), to = js.indexOf("\nfunctio
 assert.ok(from >= 0 && to > from, "renderStarLevel dans ui.js");
 const renderStarLevel = new Function("esc", js.slice(from, to) + "return renderStarLevel;")(esc);
 const out = renderStarLevel({stars: 3, metalKey: "gold", label: "3 étoiles d'or"}, "Réputation 900");
-assert.match(out, /^<span class="rep-stars rep-stars--gold" role="img" title="3 étoiles d'or — Réputation 900" aria-label="3 étoiles d'or">/);
+assert.match(out, /^<span class="rep-stars rep-stars--gold" role="img" data-bulle="3 étoiles d'or — Réputation 900" aria-label="3 étoiles d'or">/);
 assert.equal((out.match(/<i class="rep-star"><\/i>/g) || []).length, 3, "trois étoiles pleines");
 assert.equal((out.match(/<i class="rep-star rep-star--empty"><\/i>/g) || []).length, 2, "deux étoiles vides");
 assert.ok(!out.includes("★"));

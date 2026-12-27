@@ -59,15 +59,6 @@
       "le": "2026-12-21"
     },
     {
-      "id": "20261221-221101-a3ee57",
-      "statut": "integre",
-      "famille": "taverne",
-      "cible": "assets/taverne/table1.webp",
-      "type": "variante",
-      "master": "assets-src/Taverne/Alternate table 1/depot-a3ee57.png",
-      "le": "2026-12-21"
-    },
-    {
       "id": "20261221-220249-6618f0",
       "statut": "integre",
       "famille": "taverne",
@@ -1480,6 +1471,12 @@
       "type": "remplacer",
       "master": "assets-src/Equipements/Armures/Armure_cuir_2_20261023225327.png",
       "le": "2026-12-26"
+    },
+    {
+      "id": "20261221-221101-a3ee57",
+      "statut": "ecarte",
+      "raison": "doublon exact de depot-a9697c (même image) : la table sortait deux fois plus souvent (Idan, 2026-12-27 : « Oui »)",
+      "le": "2026-12-27"
     }
   ],
   "row_count": 163

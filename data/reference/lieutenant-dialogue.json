@@ -13,6 +13,7 @@
     "asked": "Négociation en cours",
     "refused": "A refusé",
     "posts": "Quartiers du lieutenant : {quartiers}",
+    "posts_none": "aucun",
     "talk": "Parler"
   },
   "promote": {
@@ -32,7 +33,6 @@
     "negotiate": "Négocier son salaire",
     "leave": "Partir",
     "offer": "Je te propose {salaire} PO par jour.",
-    "salary_label": "Salaire journalier",
     "submit": "Proposer",
     "back": "Retour",
     "accepted": [

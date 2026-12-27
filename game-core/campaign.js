@@ -52,10 +52,12 @@
   const itemValue=typeof module!=="undefined"&&module.exports?require("./item-value.js"):root.MercenairesItemValue;
   // Le marchand du village (Idan, 2026-12-23) : son étal, le cours du bois et de la pierre (facultatif hors du jeu).
   const villageMarket=typeof module!=="undefined"&&module.exports?require("./village-market.js"):root.MercenairesVillageMarket;
-  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket);
+  const stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
+  const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars,words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words){
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -611,7 +613,8 @@
         day:1,
         nextId:Math.max(0,...ids)+1,
         company:{
-          name:companyName||"Compagnie "+(/^[AEIOUYÉÈÊÂÎÔÛ]/i.test(captain.name)?"d’":"de ")+captain.name,
+          // L'élision de la fiche (recruit-dialogue.js, de).
+          name:companyName||"Compagnie "+(Words?Words.de(captain.name):"de "+captain.name),
           gold:STARTING_GOLD,
           wood:STARTING_WOOD,
           stone:STARTING_STONE,
@@ -676,18 +679,38 @@
 
     // Dortoir (Idan, 2026-10-24) : un ogre prend deux places ; un halfling, un gnome ou un gobelin une demi ; tout autre
     // mercenaire une (peoples.json, places_dortoir) ; le capitaine n'en prend pas. L'intendant, le médecin et les maîtres
-    // dorment au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir. J'ai trop de places actuellement »).
+    // dorment au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir. J'ai trop de places actuellement »). Le
+    // prisonnier du Cachot n'y compte pas (Idan, 2026-12-27 : « Il ne compte nulle part, ne mange pas à la cantine.
+    // D'ailleurs, il ne compte pas au dortoir non plus »).
     const PEOPLE_PLACES=new Map((reference?.peoples?.rows||[]).map(p=>[p.nom,Number(p.places_dortoir)||1]));
     function dormitoryPlaces(mercenary){
       return PEOPLE_PLACES.get(mercenary?.people)||1;
     }
     function dormitoryUsed(state){
       const company=state.company;
-      return rosterOf(state).filter(m=>m.id!==company.captainId)
+      return rosterOf(state).filter(m=>m.id!==company.captainId&&!m.dungeon)
         .reduce((sum,m)=>sum+dormitoryPlaces(m),0);
     }
     function dormitoryFree(state){
       return state.company.camp.dormitoryCapacity-dormitoryUsed(state);
+    }
+    // Sans lit (Idan, 2026-12-27 : « On accepte le débordement, mais on empêche le recrutement. S'il n'y a pas de lit pour
+    // lui, il reste en permanence dans un état fatigué ») : le prisonnier libéré quand le dortoir est plein (noBed). Le
+    // recrutement attend une place (dormitoryFree, hire). Tant que le dortoir déborde, il est fatigué (recovery.noBed, qui ne
+    // se compte pas en jours) ; dès qu'il y a un lit (une place libérée, un dortoir agrandi), sa fatigue s'arrête. Blessé, sa
+    // blessure passe d'abord.
+    function settleBeds(state){
+      const over=dormitoryFree(state)<0;
+      for(const m of rosterOf(state)){
+        if(!m.noBed) continue;
+        if(!over){ delete m.noBed; if(m.recovery?.noBed) delete m.recovery; continue; }
+        if(m.recovery?.kind==="wounded") continue;
+        m.recovery={kind:"fatigued",daysLeft:1,sinceDay:m.recovery?.noBed?m.recovery.sinceDay:state.day,noBed:true};
+      }
+    }
+    function bedAfterRelease(state,m){
+      if(dormitoryFree(state)<0) m.noBed=true;
+      settleBeds(state);
     }
 
     // Le prix des chantiers (Idan, 2026-12-24 : « on differe par la logique... mais au debut plutot du bois, quand on
@@ -723,7 +746,7 @@
     // Ce qui manque pour payer un chantier : la raison, ou null.
     function buildShortfall(state,cost){
       const company=state.company;
-      if((Number(company.gold)||0)<cost.gold) return "Pas assez d’or : il faut "+cost.gold+" PO.";
+      if((Number(company.gold)||0)<cost.gold) return Words?Words.notEnoughGold:"Pas assez d’or.";
       if((Number(company.wood)||0)<(Number(cost.wood)||0)) return "Pas assez de bois : il en faut "+cost.wood+".";
       if((Number(company.stone)||0)<(Number(cost.stone)||0)) return "Pas assez de pierre : il en faut "+cost.stone+".";
       return null;
@@ -1051,7 +1074,7 @@
       if(taming){ tamingRules.stop(state,taming.id); left.push("taming"); }
       return left;
     }
-    const dungeonRules=Dungeon?Dungeon.createDungeonRules({reference,camp:{buildingLevel,expeditionOf,leave:leaveForDungeon}}):null;
+    const dungeonRules=Dungeon?Dungeon.createDungeonRules({reference,camp:{buildingLevel,expeditionOf,leave:leaveForDungeon,released:bedAfterRelease}}):null;
     // La Cantine (Idan, 2026-11-08 ; règles : canteen.js) : salle de la Taverne, le plat du jour pour ceux qui sont au camp.
     const canteenRules=Canteen?Canteen.createCanteenRules({reference,progression,random,camp:{buildingLevel,awayOf:(state,id)=>awayOf(state,id)}}):null;
     // Les Écuries (Idan, 2026-11-07 ; règles : stables.js) : les montures capturées, leurs places et leur entretien.
@@ -1363,7 +1386,8 @@
       const recovered=[];
       const medic=medicOf(state);
       for(const mercenary of rosterOf(state)){
-        if(!mercenary.recovery) continue;
+        // Sans lit : fatigué tant qu'il n'a pas de lit, pas en jours (settleBeds).
+        if(!mercenary.recovery||mercenary.recovery.noBed) continue;
         mercenary.recovery.daysLeft-=1;
         if(mercenary.recovery.daysLeft<=0){
           const entry={mercenary,kind:mercenary.recovery.kind};
@@ -1387,6 +1411,7 @@
       if(progressRules) progressRules.recordAll(rosterOf(state),state.day);
       state.day+=1;
       const recovered=tracked(state,"soins",()=>recoverOneDay(state));
+      settleBeds(state);
       // Les rentrées avant les dépenses (Idan, 2026-12-01 : « fais les rentrées avant les dépenses, c'est plus simple ») :
       // la récompense d'une escouade qui rentre, l'or du Palais des plaisirs et l'acompte des gardes du corps qui partent
       // ce matin arrivent avant la paie.
@@ -1480,13 +1505,9 @@
     const TAVERN_SLOTS=referenceConstant(reference,"tavern.missions.slots",3);
     const TAVERN_SLOTS_PER_LEVEL=referenceConstant(reference,"tavern.missions.slots_per_renown_level",1);
     const TAVERN_EMPTY_DAYS=referenceConstant(reference,"tavern.missions.empty_days",1);
-    const STAR_ROWS=reference?.reputationStars?.rows||[];
-    function companyRenownLevel(state){
-      const renown=companyRenown(state).total;
-      let level=1;
-      for(const row of STAR_ROWS) if((Number(renown)||0)>=Number(row.renommee_min)) level=Number(row.niveau)||level;
-      return level;
-    }
+    // Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
+    const starRules=Stars?Stars.createStarRules({reference}):null;
+    function companyRenownLevel(state){ return starRules?.company(companyRenown(state).total)?.level||1; }
     function boardSize(state){ return TAVERN_SLOTS+TAVERN_SLOTS_PER_LEVEL*companyRenownLevel(state); }
     const offerKind=offer=>offer?.kind==="bodyguard"?"bodyguard":"cleanup";
     // Les chasses (Idan, 2026-11-07) : environ une case sur cinq ; les contrats et les gardes du corps se partagent le reste
@@ -1572,8 +1593,10 @@
     function expeditionsOf(state){ return state.expeditions||(state.expeditions=[]); }
     function expeditionOf(state,mercenaryId){ return expeditionsOf(state).find(e=>e.memberIds.includes(mercenaryId))||null; }
     function awayOf(state,mercenaryId){ const e=expeditionOf(state,mercenaryId); return e&&e.status!=="scheduled"?e:null; }
+    // La phrase commune (recruit-dialogue.js, missionReason), accordée.
     function busyReason(state,mercenaryId){
-      return expeditionOf(state,mercenaryId)?.status==="scheduled"?"Il part déjà en mission demain.":"Il est en mission.";
+      const m=(state.company?.roster||[]).find(x=>x.id===mercenaryId);
+      return Words.missionReason(m,expeditionOf(state,mercenaryId)||{status:"away"});
     }
     // Le matin du départ : contrat en route (« outbound »), garde du corps absent (« away »). L'acompte de la garde du
     // corps arrive ce matin-là (Idan, 2026-11-02 : « On reçoit l'argent le lendemain matin ! »).

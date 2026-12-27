@@ -1050,7 +1050,7 @@
     }
 
     // Contre-charge V1 : la cible directe d'une charge réagit une fois si son arme active le permet
-    // (contre_charge) et, pour une arme à feu, si elle est chargée. Un personnage En Fuite ne réagit pas.
+    // (contre_charge) et, pour une arme à feu, si elle est chargée. Un personnage En fuite ne réagit pas.
     // Renvoie {at, mode} (at = cases parcourues par le chargeur avant la réaction), ou null :
     // - arme à distance : à mi-course, arrondie au-dessus pour une course impaire (2N+1 → N+1, Idan 2026-10-08) ;
     // - mêlée / arme d'hast : première case du trajet dans la portée de contact de l'arme.
@@ -1111,7 +1111,7 @@
 
       // Toute attaque d'opportunité bénéficie de Frappe dans le dos (Attaque d'opportunité CAC V1),
       // de même que toute attaque au CAC contre une cible encerclée (Encerclement CAC V1).
-      // Une cible En Fuite subit aussi une Frappe dans le dos (Frappe dans le dos V1).
+      // Une cible En fuite subit aussi une Frappe dans le dos (Frappe dans le dos V1).
       const opportunity=Boolean(options.opportunity);
       const encircled=mode==="melee"&&Boolean(options.encircled);
       const fleeingTarget=Boolean(defender.fleeing);
@@ -1162,7 +1162,7 @@
       const head={ok:true,mode,weapon:weapon.nom,distance,pHit,hitRoll,twoHanded:usesTwoHands(attacker,weapon),
         oneHanded:attacker.attackHand!=="off"&&fightsOneHanded(attacker),...(mode==="ranged"?{rangeMax:weaponRange(attacker).max}:{})};
       if(!hit){
-        // Échec critique CAC V1 : un naturel 96–100 déclenche un test de Chance ; raté → Au Sol.
+        // Échec critique CAC V1 : un naturel 96–100 déclenche un test de Chance ; raté → Au sol.
         const fumble=fumbleTest(attacker,hitRoll);
         if(fumble.fumble) attacker.prone=true;
         const missed={...head,hit:false,...fumble,wound:false,damage:0,...tags};
@@ -1322,7 +1322,7 @@
     }
 
     // Attaque d'opportunité CAC V1 : un combattant menace les hexagones atteignables par son arme de mêlée active.
-    // Un personnage En Fuite ne menace personne : il ne fait pas d'attaque d'opportunité (décision Idan, Issue #8).
+    // Un personnage En fuite ne menace personne : il ne fait pas d'attaque d'opportunité (décision Idan, Issue #8).
     // À deux armes, chaque arme de mêlée tenue menace sa propre portée.
     // Le cheval monté menace aussi, de son arme naturelle (Idan, 2026-11-07 : « pourquoi la monture ne fait pas des
     // attaques d'opportunités ? » ; « oui »).
@@ -1497,7 +1497,7 @@
       if(result.wound){
         // Un cheval monté : c'est le couple qui teste, par son cavalier (Idan, 2026-11-07).
         defender=pairOf(defender);
-        // Une cible déjà En Fuite ne reteste pas (décision Idan, Issue #8) ; en frénésie (Illusion), plus de peur.
+        // Une cible déjà En fuite ne reteste pas (décision Idan, Issue #8) ; en frénésie (Illusion), plus de peur.
         if(!defender.alive||defender.fleeing||fearless(defender)) return null;
         const surplus=result.mode==="melee"?Math.max(0,Number(context.defenderSurplus)||0):0;
         subject=defender;source=attacker;
@@ -1516,7 +1516,7 @@
       return {subject,source,pHold,roll,flees:roll>pHold,rule,aura:aura.bonus,auraFrom:aura.from,auraSource:aura.source,whip:aura.whip};
     }
 
-    // Reprise de contrôle — En Fuite V1 ; ennemi de référence = ennemi actif le plus proche (vivant, pas En Fuite) ;
+    // Reprise de contrôle — En fuite V1 ; ennemi de référence = ennemi actif le plus proche (vivant, pas En fuite) ;
     // aura alliée (capitaine ou lieutenant) si units est donné.
     function recoveryChance(unit,referenceEnemy,fleeTurn,units=[]){
       return clamp(mentalStat(unit,"Courage")+allyAura(unit,units).bonus+0.25*mentalStat(unit,"Volonté")-0.25*intimidation(referenceEnemy)+10*fleeTurn,5,95);
@@ -1528,7 +1528,7 @@
       return {p,roll,recovered:roll<=p,aura:aura.bonus,auraFrom:aura.from,auraSource:aura.source,whip:aura.whip};
     }
 
-    // Comportement automatique — En Fuite V1 : 1 Course effrénée, 2 Cachons-nous, 3 Feu à volonté.
+    // Comportement automatique — En fuite V1 : 1 Course effrénée, 2 Cachons-nous, 3 Feu à volonté.
     function rollFleeBehavior(){ return die(3); }
 
     function canSwitchWeaponSet(unit){

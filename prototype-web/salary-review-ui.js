@@ -60,14 +60,14 @@ function salaryBubble(){
   const t=game.salaryTalk,m=salaryTalkMember()||t?.mercenary;
   if(!t||!m) return null;
   const scene=salaryCopy().scene||{},entry=salaryReviewRules()?.pendingOf(game.campaign,m.id);
-  const offre=t.mode==="negotiate"&&entry?{libelle:scene.salary_label,valeur:entry.salary,plancher:entry.current,proposer:scene.submit,
+  const offre=t.mode==="negotiate"&&entry?{libelle:MercenairesRecruitDialogue.dailySalary,valeur:entry.salary,plancher:entry.current,proposer:scene.submit,
     retour:scene.back,cle:"offer",cleRetour:"back"}:null;
   return {m,lignes:t.lines,choix:salaryChoices(m,entry,t.mode).map(o=>({cle:o.key,libelle:o.label||""})),offre};
 }
 function salaryChoicesHtml(m,entry,mode){
   const scene=salaryCopy().scene||{};
   if(mode==="negotiate"&&entry) return `<form id="salary-offer" class="talk-offer">
-      ${campQuantity(scene.salary_label||"Salaire",{id:"salary-offer-salary",min:entry.current,value:entry.salary})}
+      ${campQuantity(MercenairesRecruitDialogue.dailySalary,{id:"salary-offer-salary",min:entry.current,value:entry.salary})}
       <button type="submit" class="talk-offer-btn">${esc(scene.submit||"")}</button>
       <button type="button" class="talk-offer-back" data-salary-talk="back">${esc(scene.back||"")}</button>
     </form>`;

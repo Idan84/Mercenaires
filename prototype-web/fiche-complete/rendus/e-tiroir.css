@@ -1,0 +1,89 @@
+/* L'onglet Équipement, le tiroir (Chatty, PR 967, 2026-12-22) : l'inventaire (les siens ou l'Intendance, filtres, pages de 16), l'essai, la comparaison des trois objets épinglés. */
+:host,.carte{pointer-events:none}
+:host{z-index:2}
+.poignees,.inv,.comp{position:absolute;inset:0;pointer-events:auto}
+.poignees,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.poignees{inset:auto 50px 23px 881px}
+.inv,.comp,#eq-ouvert:checked~.poignees{display:none}
+#eq-ouvert:checked~#eq-inv:checked~.inv{display:grid;grid-template-columns:832px 734px}
+#eq-ouvert:checked~#eq-comp:checked~.comp{display:block}
+.carte .bouton-eq{--h:90px;position:relative;isolation:isolate;margin:0 6px;background:none;flex:1;height:90px;color:var(--creme);font-weight:bold;font-size:37px;text-shadow:1px 2px 3px #100703;filter:drop-shadow(2px 5px 5px #16090366)}
+/* Le bouton brun du jeu (comme .cap-btn) : l'image découpée en neuf morceaux, coins préservés, à 125 % de la hauteur du
+   bouton (--h) ; rouge pour l'action. Sur ::after : ::before porte la flèche du retour. */
+.carte .bouton-eq::after{content:"";position:absolute;inset:calc(var(--h) * -.125) 0;z-index:-1;pointer-events:none;box-sizing:border-box;
+  border-style:solid;border-width:calc(var(--h) * .3125) calc(var(--h) * .625);
+  border-image:url("assets/creation/bouton-brun.webp") 64 128 fill / calc(var(--h) * .3125) calc(var(--h) * .625) stretch}
+.carte .bouton-eq.rouge::after{border-image-source:url("assets/creation/bouton-rouge.webp")}
+.carte .retour:before{content:"";display:inline-block;width:25px;height:29px;background:url("assets/kit/fleches/gauche.webp") center/contain no-repeat;vertical-align:middle;margin-right:10px}
+footer{position:absolute;bottom:23px;left:45px;right:45px}
+.sources,.filtres{display:flex;gap:16px;justify-content:space-between}
+.sac{padding:40px 54px}
+.sources button{flex:1;height:78px;font-size:45px;font-weight:bold;color:#dbc69f;padding-bottom:13px;border-bottom:1px solid #c89b5c77}
+.sources [aria-pressed=true]{color:var(--talon);background:url("assets/kit/ornements/ornement-croix.webp") bottom center/90px auto no-repeat;border-color:var(--talon)}
+.filtres{margin:22px 0 24px}
+.filtres select{background:#100905a6 url("assets/kit/fleches/bas.webp") right 12px center/30px auto no-repeat;-webkit-appearance:none;appearance:none;width:31%;padding:0 43px 0 14px;height:64px;border:2px solid #ac8547;font-size:31px;border-radius:8px;white-space:nowrap;text-overflow:ellipsis}
+.filtres select:nth-child(2){width:34%}
+option{background:#28190e;color:var(--creme)}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;row-gap:12px}
+.grille .case{width:119px;height:119px}
+.pin{display:inline-block;border:2px solid var(--talon);background:#711b16;border-radius:50%;width:40px;height:40px;vertical-align:middle}
+.pin:before{content:"";display:block;width:100%;height:100%;background:var(--talon);transform:rotate(36deg);clip-path:polygon(30% 20%,70% 20%,64% 30%,64% 44%,75% 55%,53% 55%,50% 88%,47% 55%,25% 55%,36% 44%,36% 30%)}
+.case .pin,.mini button{position:absolute;z-index:2;right:-12px;top:-10px}
+.bouton-eq .pin{margin-right:12px}
+.selection{text-align:center;margin-top:35px}
+.selection h3,.selection>i{display:block;margin:20px auto;color:var(--talon);font-size:35px}
+.selection>div{display:flex;justify-content:space-evenly;gap:24px;padding:0 62px}
+.selection .case{width:105px;height:105px}
+nav{display:flex;justify-content:center;align-items:center;position:absolute;bottom:118px;width:100%;left:0;gap:22px}
+nav button{width:39px;height:39px;background:url("assets/kit/fleches/gauche.webp") center/contain no-repeat!important}
+nav button:last-child{transform:rotate(180deg)}
+nav button[hidden]{display:block!important;visibility:hidden}
+.vide{position:absolute;inset:44% 0 auto;text-align:center;font-size:43px;font-style:italic}
+.actuel,.impact{position:relative;min-width:0}
+.actuel>h3{position:absolute;bottom:45px;width:100%;text-align:center;color:var(--encre-2);font:600 36px var(--police-titre)}
+.impact{padding:30px 45px}
+.impact h2{height:51px}.impact h2,.impact>i{text-align:center;margin:0 auto;width:85%;color:var(--rouge);font-size:48px}
+.impact>i{font-size:32px;color:var(--encre-2);padding:4px 0 13px;border-bottom:2px solid var(--regle);min-height:51px}
+.face,.cl{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));align-items:center;text-align:center}
+.face{height:157px;font-size:30px;color:var(--encre-2)}
+.face>div:first-child,.cl>span:first-child{text-align:left}
+.face strong{font-size:36px;color:var(--encre);margin:7px 0}
+.face .case{width:112px;height:112px;margin:6px auto 0}
+.face small{font-size:29px}
+.tableau{position:relative;height:515px}
+.tableau nav{bottom:0}
+.tableau nav span{margin:0 14px}
+.tableau .feuille{display:flow-root}
+/* Une page à la fois (Idan, 2026-12-22 : « Il faut un ascenseur ou des flèches ») : la règle du dessus montrait aussi les pages cachées. */
+.tableau .feuille[hidden]{display:none}
+.tableau.dense .cl{font-size:30px;line-height:29px}
+.tableau.dense h3{margin:0;font-size:27px;line-height:30px}
+.comp .tableau.dense .cl{font-size:33px;line-height:32px}
+.comp .tableau.dense h3{line-height:34px;font-size:29px}
+.tableau.dense .cl small{font-size:24px}
+.tableau h3{display:flex;align-items:center;gap:15px;margin-top:6px;color:var(--rouge);font:700 29px/34px var(--police-titre)}
+.tableau h3:after{margin-left:12px;content:"";flex:1;height:2px;background:var(--regle)}
+.cl{font-size:32px;line-height:34px}
+.cl:nth-of-type(odd){background:#7441150a}
+.cl b,.face>div{min-width:0}
+.cl small{font:italic 25px/1 var(--police-texte)}
+.cl b:first-of-type{font-weight:500;color:var(--encre-2)}
+.comp.papier{background-size:110% 106%}.comp header{display:grid;height:294px;grid-template-columns:320px repeat(4,1fr);padding:26px 23px;text-align:center}
+.choix{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:12px 19px}
+.choix h3{font-size:39px;color:var(--talon)}
+.choix .bouton-eq{--h:76px;font-size:32px;max-height:76px}
+.mini{position:relative;min-width:0;padding:0 12px;border-left:2px solid #d7ad645a}
+.mini .case{width:157px;height:157px;margin:0 auto 8px}
+.mini small{display:block;color:var(--talon)}
+.mini small+.case{width:123px;height:123px}
+.mini strong{font-size:36px}
+.mini i{font-size:30px}
+.mini button{right:18px;top:3px}
+.mini.libre{display:grid;place-items:center;opacity:.45}
+.comp .tableau .cl em{font-size:.84em}
+.comp .tableau{margin:18px 23px 0;height:582px}
+.comp .cl{grid-template-columns:320px repeat(4,minmax(0,1fr));font-size:35px;line-height:38px;border-bottom:1px solid var(--regle)}
+.comp .cl>span:first-child,.comp .tableau h3{padding-left:45px}
+.comp .cl b:first-of-type{background:#7c481110;font-weight:bold}
+.comp>.vide{top:60%}
+/* Le critique : la meilleure chance, son type devant s'il change selon le type ; au survol, celle de chaque type (Idan, 2026-12-24 : « On ajoute une ligne Critique % »). */

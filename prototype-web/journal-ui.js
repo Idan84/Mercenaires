@@ -19,7 +19,7 @@ const CampJournal=(()=>{
   let state;
   function calendar(day){
     const c=game.referenceData?.campCalendar?campaignCalendarDate(day,game.referenceData):null;
-    const short=c?c.dayOfMonth+" "+c.month:"Jour "+day;
+    const short=c?c.short:"Jour "+day;
     return {short,date:c?c.weekday+" "+short:"Jour "+day,year:c?"An "+c.year:""};
   }
   function portrait(face,size){
@@ -57,7 +57,7 @@ const CampJournal=(()=>{
     return `<section class="bullet">${illustration}<div class="summary">
       <div class="small ${urgent?"redink":e.outcome?"green":""}">${esc(kicker)}</div>
       <h2>${esc(heading)}</h2><p>${esc(desc)}</p></div>
-      <div class="buttonarea">${button((urgent?"act:":"row:")+idx,action,urgent?"btn red":"btn")}</div></section>`;
+      <div class="buttonarea">${button((urgent?"act:":"row:")+idx,action,urgent?"btn red cap-btn":"btn cap-btn")}</div></section>`;
   }
   function letter(){
     const n=state.news,cal=calendar(n.day),ctx=state.ctx;
@@ -73,7 +73,7 @@ const CampJournal=(()=>{
       ${pager("news:",state.newsPage,Math.ceil(entries.length/3))}
       ${costs.length?'<div class="charges">'+esc(costs.join("　·　"))+'</div>':""}</div>
       <footer class="footer"><div class="cash">${icon("gold",68)}<div><span class="small">En caisse maintenant</span><b>${fmt(Math.round(game.campaign.company.gold))} PO</b></div></div>
-      ${button("book",icon("book",57)+"Journal de bord","link")}${button("close","Retour au camp","btn red")}</footer></article>`;
+      ${button("book",icon("book",57)+"Journal de bord","link")}${button("close","Retour au camp","btn red cap-btn")}</footer></article>`;
   }
   function filtered(){
     const {rows,ctx,tab,query}=state;
@@ -105,7 +105,7 @@ const CampJournal=(()=>{
       (lines||'<div class="empty">'+empty+(rows.length?"<br><br>"+button("reset","Tout afficher","link redink"):"")+'</div>')+
       pager("index:",state.page,Math.ceil(list.length/5));
   }
-  function action(key,caption){return '<div class="action">'+button(key,caption,"btn red")+'</div>'}
+  function action(key,caption){return '<div class="action">'+button(key,caption,"btn red cap-btn")+'</div>'}
   function debtPage(e){
     const {total,added}=e.debt;
     const line=(k,v,cl="")=>`<div class="line ${cl}"><span>${k}</span><b>${v} PO</b></div>`;
@@ -269,7 +269,7 @@ const CampJournal=(()=>{
     }else if(key==="debts"){
       close(true);
       openCampScene("quartermaster");
-      if(currentSteward()){openStewardTalk();stewardTalk("debts");}
+      if(currentSteward()&&openStewardTalk()) stewardTalk("debts");
     }else if(["tavern","merchant","company"].includes(key)){
       if(key==="merchant"&&(chosen.day!==game.campaign.day||!merchantVisit())){draw();return;}
       close(true);openCampScene(key);

@@ -93,7 +93,7 @@ assert.equal(usurer.pending(state).kind,"warning");
 assert.equal(usurer.armyBudget(state),Math.round(5*boss.reputation/3));
 
 // 4. Le combat d'avertissement, à l'écran (mission.js, sans page) : un tour, puis il s'arrête ; rien ne compte.
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},open:false,parentElement:{clientWidth:900},dataset:{},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,style:{},open:false,parentElement:{clientWidth:900},dataset:{},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){ this.open=false; },showModal(){ this.open=true; },querySelectorAll(){ return []; }});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());
@@ -102,6 +102,9 @@ const engine=createCombatEngine(reference,{});
 const missionRules=Missions.createMissionRules({reference,random:genRandom});
 let uid=1000,notes=[],saved=[];
 const createCharacter=({forcedPeople,forcedCulture})=>generator.createMercenary({id:++uid,captain,forcedPeople,forcedCulture});
+// signed vient de item-card-ui.js : une seule fonction (scripts/doublons.js, 2026-12-27).
+{ const ic=fs.readFileSync(path.join(ROOT,"prototype-web","item-card-ui.js"),"utf8");
+  Object.assign(globalThis,new Function(ic.slice(ic.indexOf("function cardNumber("),ic.indexOf("function signed(")+ic.slice(ic.indexOf("function signed(")).indexOf("\n}")+2)+"\nreturn {cardNumber,signed};")()); }
 const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 const api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd",
   "MercenairesMagic","MercenairesMissionTerrain","campaignRules","missionRules","createCharacter","tavernLog","renderGame","saveGame",

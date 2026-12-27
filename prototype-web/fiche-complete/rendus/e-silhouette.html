@@ -1,0 +1,10 @@
+{{#equipement.grille}}<section class="eg cuir{{^membre}} lecture{{/membre}}">
+<h3>{{t.tenue}}</h3><h3>{{t.bagues}}</h3>
+<div class="filet"></div>
+<h3>{{t.set1}}</h3><h3>{{t.set2}}</h3>
+{{#membre}}<button type="button" class="echange" data-eq-echange aria-label="{{t.echanger}}">⇄</button>{{/membre}}
+<div class="filet"></div>
+<h3>{{t.ceinture}}</h3><h3>{{t.monture}}</h3>
+{{#cases}}<button type="button" class="case{{^plein}} case--vide{{/plein}}{{#fantome}} case--fantome{{/fantome}}{{#bague}} ronde{{/bague}}" data-eq-case="{{slot}}"{{^membre}} aria-disabled="true"{{/membre}}{{#plein}} data-item="{{id}}"{{/plein}} aria-label="{{label}}{{#nom}} · {{nom}}{{/nom}}" data-place="{{place}}">
+{{#plein}}<img class="cadre" src="{{cadre}}" alt="">{{/plein}}{{#src}}<img class="ic" src="{{src}}" alt="">{{/src}}{{{icone}}}{{#fantome}}<i>{{t.double}}</i>{{/fantome}}{{#court}}<span>{{court}}</span>{{/court}}</button>{{/cases}}
+</section>{{/equipement.grille}}

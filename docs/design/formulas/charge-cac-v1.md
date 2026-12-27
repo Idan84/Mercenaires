@@ -32,7 +32,7 @@ Code : `missionChargeCheck` (`prototype-web/mission.js`).
 
 Avant résolution : `D100 ≤ 2` → chute.
 
-Le chargeur atteint la case d'arrivée prévue, passe **Au Sol** et son attaque est annulée. Le terrain pourra augmenter ce risque ultérieurement.
+Le chargeur atteint la case d'arrivée prévue, passe **Au sol** et son attaque est annulée. Le terrain pourra augmenter ce risque ultérieurement.
 
 ## Puissance de charge
 

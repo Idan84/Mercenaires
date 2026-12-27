@@ -6,6 +6,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
+// Les mots communs (« Salaire quotidien », « Disponible demain ») : recruit-dialogue.js, chargé avant dans le jeu.
+require(path.join(root, "game-core/recruit-dialogue.js"));
 const js = fs.readFileSync(path.join(root, "prototype-web/contract-ui.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
 const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -13,7 +15,9 @@ const nodes = {};
 const node = id => nodes[id] || (nodes[id] = {innerHTML:"", open:false, showModal(){ this.open = true; }, close(){ this.open = false; }, addEventListener(){},
   insertAdjacentHTML(where, text){ this.innerHTML += text; }});
 const contract = {id:"c1", code:"cleanup", name:"Faire le ménage", campName:"Camp gobelin", faction:"Gobelins", difficulty:1, distance:2,
-  reward:6800, day:1, expiresDay:5, order:"village", fields:{lieu:"Brumecendre", estimation:"une petite dizaine"}};
+  reward:6800, day:1, expiresDay:5, order:"village", fields:{lieu:"Brumecendre", estimation:"une petite dizaine"},
+  // Le lieu, comme le cœur le donne (missions.js, placePhrases).
+  place:{nom:"Camp gobelin de Brumecendre", le:"le camp gobelin de Brumecendre", au:"au camp gobelin de Brumecendre", du:"du camp gobelin de Brumecendre"}};
 const guard = {id:"g1", kind:"bodyguard", client:"Une veuve fortunée", count:2, days:8, level:3, payment:1520, expiresDay:4};
 // Taverne à 5 missions (Idan, 2026-11-01) : des cases, chacune une offre ou vide jusqu'au lendemain.
 const slots = [{offer:contract}, {offer:guard}, {offer:null, emptyUntil:2}];
@@ -26,7 +30,7 @@ const fakeDocument = {addEventListener:(type, fn) => { listeners[type] = fn; }, 
 const ui = new Function("game","$","esc","fmt","saveGame","campaignRules","starRules","renderStarLevel","campaignCalendarDate",
   "MercenairesMissions","MercenairesRecruitDialogue","openMissionSelection","renderAvatar","document","startExpeditionCombat","showTavernView",
   js + "\nreturn {missionCards,renderContractBoard,openMissionDetail,initializeExpeditionUi,turnBoardPage,boardState,noticeLook};")(
-  game, node, esc, String, () => {}, () => ({fillTavernBoard:() => false, tavernSlots:c => c.tavernBoard.slots, boardOffer:(c, {id}) => c.tavernBoard.slots.find(x => x.offer?.id === id)?.offer || null}),
+  game, node, esc, n => Math.round(n).toLocaleString("fr-FR"), () => {}, () => ({fillTavernBoard:() => false, tavernSlots:c => c.tavernBoard.slots, boardOffer:(c, {id}) => c.tavernBoard.slots.find(x => x.offer?.id === id)?.offer || null}),
   () => ({byLevel:level => ({level})}), info => `<stars ${info.level}>`, day => ({dayOfMonth:day, month:"Brumecendre", year:842}),
   {createMissionRules:() => ({orderText:() => ({from:"Chef de village", paragraphs:["À toute compagnie…"], signature:"Hugon"})})},
   {fill:(text, vars) => text.replace(/\{(\w+)\}/g, (all, key) => key in vars ? vars[key] : all)}, offer => selections.push(offer), () => "",
@@ -278,7 +282,9 @@ assert.ok(at('id="mission-select-search"') < at('id="mission-select-tags"') && a
 assert.match(choiceDialog, /<aside class="mission-squad"[\s\S]*id="mission-select-count"[\s\S]*id="mission-squad-slots"[\s\S]*id="mission-squad-fatigue"[\s\S]*id="mission-select-cost"[\s\S]*class="mission-btn">Partir demain</,
   "l'escouade : le compte, les places, les fatigués, les primes, le départ");
 assert.match(choiceDialog, /<footer class="mission-choice-foot">\s*<button type="button" id="cancel-mission-select-btn" class="mission-retour">/, "le retour en bas à gauche");
-assert.match(choiceCss, /\.mission-recruits::before\{[^}]*parchemin\.webp/, "les mercenaires au camp sur le parchemin de la création");
+// Le parchemin commun (commun.css ; Idan, 2026-12-27 : « On change un truc, ça doit changer partout »).
+assert.match(fs.readFileSync(path.join(root, "prototype-web/commun.css"), "utf8"), /:is\([^)]*\.mission-recruits[^)]*\)::before\{[^}]*parchemin\.webp/,
+  "les mercenaires au camp sur le parchemin de la création");
 assert.equal((choiceDialog.match(/class="mission-corner mission-corner--(tl|tr|bl|br)"/g) || []).length, 4, "les coins de bronze du panneau");
 // « Je veux pas des flèches de défilement. Ce sont des flèches de clic » ; « on a 12 mercenaires visibles. On clique, on
 // en voit 12 autres » ; « avec des clics, on ne devrait jamais avoir des portraits coupés » : des pages de cartes entières,
@@ -628,7 +634,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     // fiche ») : le salaire à côté de la prime (fiche du candidat seulement), chaque case de l'équipement à part, le titre
     // entendu, l'affinité en un mot ; ses écoles quand il les a dites.
     assert.doesNotMatch(full, /hc-stat--salary/, "pas de salaire sur la fiche au survol de nos mercenaires");
-    assert.match(render(merc, {unknown: new Set(["salary", "bonus"])}), /<div class="hc-stat hc-stat--salary"><span class="hc-label" title="Salaire journalier">Salaire<\/span><span class="hc-unknown">\?<\/span><\/div>/);
+    assert.match(render(merc, {unknown: new Set(["salary", "bonus"])}), /<div class="hc-stat hc-stat--salary"><span class="hc-label" data-bulle="Salaire quotidien">Salaire<\/span><span class="hc-unknown">\?<\/span><\/div>/);
     const learnt = render(merc, {unknown: new Set(["tags", "mount", "set2", "armor"]), salary: 12, bonus: 30, title: "Mage Légendaire Omnipotent",
       affinityWord: "Amical"});
     assert.match(learnt, /Salaire<\/span><span class="hc-bonus"><img src="assets\/hud\/picto-or\.webp" alt=""><b>12 PO<\/b><\/span><\/div>\s*<div class="hc-stat hc-stat--bonus">[\s\S]*?<b>30 PO<\/b>/, "le salaire, puis la prime");
@@ -709,14 +715,15 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.doesNotMatch(paint(merc,{unknown:new Set(["mount"])}),/mount-5|Croc-Noir/);
     const empty=paint({...merc,items:[],spells:[]});
     assert.doesNotMatch(empty,/hc-foot|hc-magic|hc-mount|hc-item-art/);
-    assert.match(empty,/Mains nues[\s\S]*Sans armure/);
+    // Un set vide : « Sans arme », le même partout (recruit-dialogue.js, noWeapon ; Idan, 2026-12-27).
+    assert.match(empty,/Sans arme[\s\S]*Sans armure/);
     const twoHands=paint({...merc,equipment:{slots:{weapon_set_1_main:1,weapon_set_1_off:1}}});
     assert.equal((twoHands.match(/gear-1.webp/g)||[]).length,1);
     const nine=["Transmutation","Nécromancie","Télékinésie","Invocation","Illusion","Foudre","Feu","Eau","Vie"];
     const mage=paint({...merc,spells:nine.map(school=>({school}))});
     assert.equal((mage.match(/class="hc-school"/g)||[]).length,9);
     assert.match(mage,/--n:9/);
-    assert.match(welcome(merc,{salary:24,bonus:74,join:"Bienvenue"}),/Nouvelle recrue[\s\S]+Bienvenue[\s\S]+Salaire journalier[\s\S]+24 PO[\s\S]+74 PO/);
+    assert.match(welcome(merc,{salary:24,bonus:74,join:"Bienvenue"}),/Nouvelle recrue[\s\S]+Bienvenue[\s\S]+Salaire quotidien[\s\S]+24 PO[\s\S]+74 PO/);
     assert.match(left(merc,{gone:"Parti"}),/hc-croix[\s\S]+Départ[\s\S]+Parti/);
   }
   assert.match(css, /\.hc-steed-portrait\{[^}]*width:72px;height:72px;/, "réduire un peu l'avatar monture");

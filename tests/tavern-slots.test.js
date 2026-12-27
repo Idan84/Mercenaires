@@ -141,13 +141,13 @@ assert.ok(papers.every(p=>/^--tone:(0\.9\d*|1\.0[0-2]\d*);--hue:-?\d+\.\d deg;--
 assert.match(ui,/<button type="button" class="mission-btn recruit-talk-btn" data-tavern-open="\$\{m\.id\}">Aller lui parler<\/button>/);
 // Réglages du même jour (« un background noir 60% + floutage », « Garde de l'espace quand le texte doit faire deux lignes »,
 // « Réduis un peu le bouton … par rapport aux icônes d'interface », tailles réglées sur les barres des Elfes).
-assert.match(css,/#tavern-recruits-view::before\{content:"";position:fixed;inset:0;z-index:0;[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ 80px stretch/,"un grand parchemin sur tout l'écran, à la place du voile");
+assert.match(css,/#tavern-recruits-view::before\{content:"";position:fixed;inset:0;z-index:0;[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ var\(--parchemin-bord\) stretch/,"un grand parchemin sur tout l'écran, à la place du voile");
 // Plus foncé que les feuilles, texture plus marquée (Idan, 2026-11-19 : « On doit être plus foncé que les parchemins des
 // mercenaires ») : le parchemin assombri, le papier froissé découpé à sa forme par-dessus, puis en plus la texture d'Idan
 // en lumière douce (« à poser en sus en mode soft light … en sus du parchemin du papier froissé »), les cartes au-dessus.
 assert.match(css,/#tavern-recruits-view::before\{[^}]*filter:brightness\(\.66\)/,"le grand parchemin est assombri");
 assert.match(index,/<section id="tavern-recruits-view" class="hidden">\s*<div class="recruit-froisse" aria-hidden="true"><\/div>\s*<div class="recruit-carousel">/,"le calque du papier froissé, avant les cartes");
-assert.match(css,/\.recruit-froisse,#tavern-recruits-view::after\{position:fixed;inset:0;z-index:0;pointer-events:none;\s*-webkit-mask-box-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ 80px stretch;mask-border:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ 80px stretch\}/,"les deux textures, découpées à la forme du parchemin");
+assert.match(css,/\.recruit-froisse,#tavern-recruits-view::after\{position:fixed;inset:0;z-index:0;pointer-events:none;\s*-webkit-mask-box-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ var\(--parchemin-bord\) stretch;mask-border:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ var\(--parchemin-bord\) stretch\}/,"les deux textures, découpées à la forme du parchemin");
 assert.match(css,/\.recruit-froisse\{mix-blend-mode:multiply;opacity:\.7;\s*background:[^}]*url\("assets\/taverne\/papier-froisse\.webp"\)/,"le papier froissé en mode produit");
 assert.match(css,/#tavern-recruits-view::after\{content:"";mix-blend-mode:soft-light;background:url\("assets\/taverne\/papier-vieilli\.webp"\) center\/cover no-repeat\}/,"la texture d'Idan en lumière douce, par-dessus");
 assert.match(css,/\.recruit-carousel\{position:relative;z-index:1;/,"les cartes et les flèches passent au-dessus de la texture");

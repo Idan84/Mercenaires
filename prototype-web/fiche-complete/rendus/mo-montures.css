@@ -1,0 +1,27 @@
+/* L'onglet Monture, ses montures (Chatty, PR 978, 2026-12-22) : les vignettes, quatre par page (flèches, molette), le filtre par famille ; sans monture, l'écurie. */
+:host{pointer-events:none;z-index:1}
+.mm{position:absolute;top:0;bottom:0;left:0;right:0;padding:16px 20px 10px;pointer-events:auto}
+.mm h3{margin:0;text-align:center;color:var(--vin);font:700 36px/47px var(--police-titre)}
+.mm:not(.filtre) h3:after{content:"";display:block;height:34px;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat}
+details{position:relative;margin:0 12px 9px;z-index:1}
+summary{list-style:none;padding:7px 17px;font-size:32px;font-weight:700;background:#fff2d990;border:2px solid #956637;color:var(--brun);cursor:pointer}
+summary:after{content:"";float:right;width:30px;height:34px;background:url("assets/kit/fleches/bas.webp") center/contain no-repeat}
+.options{position:absolute;left:-9px;right:-9px;padding:9px;color:var(--ivoire);background:linear-gradient(#24150be8,#201109fa),url("assets/fiche/competences/cuir.webp");border:3px solid #bd965b;box-shadow:0 6px 16px #301606a6}
+.options button{display:flex;justify-content:space-between;align-items:center;width:100%;height:53px;font-size:32px;padding:0 17px;border-bottom:1px solid #dfb57144}
+.options button:hover,.options [aria-pressed=true]{color:var(--or-doux);background:#d5903140}
+.liste{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.m{display:flex;align-items:center;text-align:left;width:100%;min-width:0;height:146px;padding:8px 13px;border:3px solid transparent}
+.m:not(.m--choisie):hover{background:#98510f1a;border-color:#ab722966}
+.m:not(.m--choisie)+.m:not(.m--choisie){border-top:var(--filet)}
+.filtre .m{height:133px;padding:2px 13px}
+.av{flex:none;display:grid;place-items:center;position:relative;width:116px;height:116px;background:url("assets/fiche/magie/folio.webp") center/cover;color:#664526;border:4px ridge #c99750;box-shadow:0 2px 6px #260e03ae;overflow:hidden;border-radius:9px}
+.av svg{width:73px;height:73px}
+.av img{position:absolute;top:0;bottom:0;left:0;right:0;width:100%;height:100%;object-fit:cover}
+.txt{margin-left:15px;min-width:0;flex:1}
+.txt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:39px;line-height:1.02}
+.txt b.long{font-size:30px}
+.txt small{font-size:31px;font-style:italic;line-height:1.15}
+.txt em{font-size:30px;font-style:normal;font-weight:700;color:var(--brun)}
+.liee em{color:#235337}.repos em{color:#8b1e19}.m--choisie em{color:var(--or-doux)}
+.pages{margin-top:7px}
+summary::-webkit-details-marker{display:none}

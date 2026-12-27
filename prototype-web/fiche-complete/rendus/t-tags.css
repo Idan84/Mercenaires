@@ -1,0 +1,36 @@
+/* Les points forts (Chatty, PR 981, 2026-12-22) : les blasons de type, communs aux fiches compactes. */
+/* Blasons communs aux deux fiches, dans l'ordre autre, CAC, tir, magie, soin. */
+.carte,:host{overflow:visible}
+.pf{display:flex;align-items:center;margin:0 12px 23px;font:700 46px/1.26 var(--police-texte)}
+.pf::before,.pf::after{content:"";flex:1;height:14px;margin:0 22px;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat}
+.tags{margin:0;padding:0 12px 0 0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start}
+.tag{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;height:84px;flex:0 0 211px;max-width:211px;margin:6px;padding:3px 7px 4px 51px;text-align:center;
+  border:2px solid #a37840;border-radius:10px;background:linear-gradient(#fff4d8,#f6e5c4,#e6c997);box-shadow:inset 0 0 0 3px #ffeecc,0 4px 5px #60330e50;color:var(--fonce);font:700 29px/1 var(--police-texte)}
+.tag:hover{background:linear-gradient(#fffbd9,#ffe8b5,#ffdaa0);border-color:#915214}
+.nom{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.nom>span{white-space:nowrap;max-width:100%}
+.barre{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:48px;height:67px;background:url("assets/fiche/bref/blasons.webp") var(--blason,0%) center/500% 100% no-repeat}
+.tag--autre,.tag.plus{--blason:0%;--fonce:#371d10}
+.tag--cac{--blason:25%;--fonce:#1c2f52}
+.tag--tir{--blason:50%;--fonce:#1d3a1a}
+.tag--magie{--blason:75%;--fonce:#33195c}
+.tag--soin{--blason:100%;--fonce:#6e4512}
+.tags--1>.tag,.tags--2>.tag{height:94px;flex-basis:310px;max-width:310px;padding-left:68px;font-size:33px}
+.tags--1>.tag{flex-basis:473px;max-width:473px;font-size:38px}
+.tags--1 .barre,.tags--2 .barre{width:60px;height:84px;left:4px}
+.tags--1::after,.tags--2::after{content:"";flex:0 0 100%;height:34px;margin-top:12px;background:url("assets/kit/ornements/ornement-croix.webp") center/contain no-repeat}
+.tag.plus{cursor:help;pointer-events:auto}
+.plus>.barre{background:none;line-height:60px}
+.plus>.barre::before{content:"…"}
+.autres{display:none;position:absolute;right:0;bottom:calc(100% + 12px);z-index:5;width:584px;margin:0;padding:14px;list-style:none;flex-wrap:wrap;justify-content:center;border:3px solid #925f23;border-radius:12px;background:#f8eaca var(--img-parchemin) center/cover;box-shadow:inset 0 0 0 4px #edcf9f,0 8px 14px #34170577}
+.tag.plus:hover>.autres{display:flex}
+.autres>.tag{flex:0 0 262px;max-width:262px;cursor:default}
+.tag.avec-note{pointer-events:auto;cursor:help}
+.t-bulle{display:none;position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);z-index:6;width:max-content;max-width:540px;padding:18px 24px;border:2px solid #b38c48;border-radius:10px;
+  background:linear-gradient(#372218,#211611);box-shadow:0 8px 18px #24100299;font:500 30px/1.2 var(--police-texte);color:#fff1d2;text-align:left;white-space:normal}
+.t-bulle b{display:block;margin-bottom:6px;font:700 33px/1.1 var(--police-texte);color:#f6d797}
+.tags--1 .t-bulle,.tags--2 .t-bulle,.tags--3>.tag:nth-child(-n+3)>.t-bulle{bottom:auto;top:calc(100% + 12px)}
+.tags--2>.tag:nth-child(odd)>.t-bulle,.tags--3>.tag:nth-child(3n+1)>.t-bulle{left:0;transform:none}
+.tags--2>.tag:nth-child(even)>.t-bulle,.tags--3>.tag:nth-child(3n)>.t-bulle{left:auto;right:0;transform:none}
+.tag.avec-note:hover>.t-bulle{display:block}
+

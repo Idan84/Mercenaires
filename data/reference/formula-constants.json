@@ -397,8 +397,8 @@
     {
       "nom": "Fuite — bonus récupération par tour",
       "code": "combat.flee.recovery_bonus_per_turn",
-      "description": "Bonus ajouté au test de reprise de contrôle pour chaque tour complet commencé dans l'état En Fuite. Valeur d'équilibrage initiale à tester.",
-      "formule": "Reprise de contrôle — En Fuite V1",
+      "description": "Bonus ajouté au test de reprise de contrôle pour chaque tour complet commencé dans l'état En fuite. Valeur d'équilibrage initiale à tester.",
+      "formule": "Reprise de contrôle — En fuite V1",
       "valeur": 10,
       "version": "V1"
     },

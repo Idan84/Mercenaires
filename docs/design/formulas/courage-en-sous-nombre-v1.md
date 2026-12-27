@@ -37,4 +37,4 @@ $$
 
 ## Fréquence
 
-Un personnage en sous-nombre teste **après chaque blessure réellement reçue**, et non seulement en fin de séquence. Un échec applique immédiatement En Fuite ; si le déplacement change la position de la cible, la séquence offensive en cours est interrompue.
+Un personnage en sous-nombre teste **après chaque blessure réellement reçue**, et non seulement en fin de séquence. Un échec applique immédiatement En fuite ; si le déplacement change la position de la cible, la séquence offensive en cours est interrompue.

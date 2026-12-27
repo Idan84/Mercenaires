@@ -95,7 +95,7 @@ assert.deepEqual(effect(sylvan,"foret"),{pm:1,discretion:30,esquive:0});
 assert.deepEqual(effect(sylvan,"eau_peu_profonde"),{pm:undefined,discretion:0,esquive:0});
 
 // 3. En combat : déplacement, couverture, Discrétion.
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

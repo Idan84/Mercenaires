@@ -337,7 +337,7 @@ function hoverItemIcon(item){
 
 function hoverLoadout(d,hidden){
   const labels=["Arme I","Arme II","Armure"];
-  const values=[hoverWeapons(d.sets[0])||"Mains nues",hoverWeapons(d.sets[1]),d.armor||"Sans armure"];
+  const values=[hoverWeapons(d.sets[0])||MercenairesRecruitDialogue.noWeapon,hoverWeapons(d.sets[1]),d.armor||"Sans armure"];
   return ["set1","set2","armor"].map((key,i)=>{
     // Vérifier le masque avant de supprimer une case vide ou de demander son image.
     if(hidden("kit")||hidden(key)) return `<span class="hc-kit-item"><span class="hc-mystery">?</span><i>${labels[i]}</i></span>`;
@@ -438,7 +438,7 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
     .map(kind=>`<span class="hc-emblem">${renderPicto(kind,d[kind],{size:"md"})}</span>`).join("");
   const affinity=hidden("affinity")?`<div class="hc-stat"><span class="hc-label">Affinité</span>${hoverUnknown}</div>`
     :affinityWord?`<div class="hc-stat"><span class="hc-label">Affinité</span><b class="hc-affinity-word">${esc(affinityWord)}</b></div>`
-    :d.affinity?`<div class="hc-stat"><span class="hc-label">Affinité</span><span class="hc-hearts" title="${esc(d.affinity.phrase)}">${hoverHearts(d.affinity.filled)}</span></div>`:"";
+    :d.affinity?`<div class="hc-stat"><span class="hc-label">Affinité</span><span class="hc-hearts" data-bulle="${esc(d.affinity.phrase)}">${hoverHearts(d.affinity.filled)}</span></div>`:"";
   const kit=hoverLoadout(d,hidden);
   const school=name=>`<span class="hc-school" role="img" aria-label="${esc(name)}">${renderPicto("school",name,{size:"md"})}</span>`;
   const showSteed=Boolean(d.mount)&&!hidden("magic")&&!hidden("mount");
@@ -458,8 +458,8 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
         <div class="hc-stats">
           <div class="hc-stat"><span class="hc-label">Réputation</span>${renderReputationStars(c)}</div>
           ${affinity}
-          ${salary!=null||hidden("salary")?`<div class="hc-stat hc-stat--salary"><span class="hc-label" title="Salaire journalier">Salaire</span>${hidden("salary")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(salary))} PO</b></span>`}</div>`:""}
-          <div class="hc-stat hc-stat--bonus"><span class="hc-label" title="Prime de mission">Prime</span>${hidden("bonus")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(d.bonus))} PO</b></span>`}</div>
+          ${salary!=null||hidden("salary")?`<div class="hc-stat hc-stat--salary"><span class="hc-label" data-bulle="${MercenairesRecruitDialogue.dailySalary}">Salaire</span>${hidden("salary")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(salary))} PO</b></span>`}</div>`:""}
+          <div class="hc-stat hc-stat--bonus"><span class="hc-label" data-bulle="Prime de mission">Prime</span>${hidden("bonus")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(d.bonus))} PO</b></span>`}</div>
         </div>
       ${tags?`<section class="hc-points"><h4 class="hc-heading">Points forts</h4><ul class="hc-tags">${tags}</ul></section>`:""}
       <div class="hc-kit hc-leather">${kit}</div>
@@ -502,7 +502,7 @@ function renderWelcomeCard(c,{line="",join="",salary=0,bonus=0}={}){
       ${line?`<p class="hc-welcome-line">« ${esc(line)} »</p>`:""}
       <p class="hc-welcome-join">${esc(join)}</p>
       <i class="hc-fente hc-fente--h" aria-hidden="true"></i>
-      <div class="hc-welcome-pay hc-leather">${pay("Salaire journalier",salary)}${pay("Prime de mission",bonus)}</div>
+      <div class="hc-welcome-pay hc-leather">${pay(MercenairesRecruitDialogue.dailySalary,salary)}${pay("Prime de mission",bonus)}</div>
     `});
 }
 

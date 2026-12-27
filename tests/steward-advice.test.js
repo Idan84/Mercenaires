@@ -71,10 +71,12 @@ assert.equal(de("Krogar"),"de Krogar");
 assert.equal(de("Eluniel"),"d’Eluniel");
 assert.equal(de("Éowyn"),"d’Éowyn");
 assert.equal(de("Halbrand"),"d’Halbrand");
-assert.equal(conseil.poste,"{prenom} ferait un bon {poste}.");
+assert.equal(conseil.poste,"{prenom} ferait {un bon|une bonne} {poste}.");
 for(const k of ["lumber","mine","palace","sort","perfectionner","aptitude","monture","professeur"]) assert.match(conseil[k],/^\{prenom\} /,k);
-assert.deepEqual(Object.keys(conseil.postes).sort(),["alchemist","bladeMaster","director","doctore","lieutenant","medic","pleasureMaster","steward","trainer","veteran"]);
+// Le nom du poste dans la phrase : la table des postes (camp-posts.js, forme « ligne »), accordée.
 const Posts=require("../game-core/camp-posts.js");
-for(const P of Posts.POSTS) assert.ok(conseil.postes[P.key],"le nom du poste "+P.key);
+assert.equal(conseil.postes,undefined);
+for(const key of ["lieutenant","steward","medic",...Posts.POSTS.map(P=>P.key)]) assert.ok(Posts.postName(key,null,"ligne"),"le nom du poste "+key);
+assert.equal(Posts.postName("steward",{sex:"F"},"ligne"),"intendante");
 
 console.log("steward-advice.test.js : OK");

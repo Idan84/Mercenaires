@@ -127,8 +127,12 @@ assert.equal(end.resolveMissionEnd([{...fall,raised:true}]).results[0].dead,true
 
 // Branché : la fin de mission lit ses particularités ; l'Intendance le fait rester.
 const mission=read("prototype-web/mission.js");
-assert.match(mission,/\.\.\.m\.endRules\.immortalTraits\(u\.character\)\n  \}\)\);/);
-assert.equal((mission.match(/immortalTraits\([a-z.]*character,\{mission:false\}\)\.woundFactor/g)||[]).length,3,"Défi, mutinerie et Cave");
+// Une seule fiche de fin de combat (missionEndUnit ; audit, Idan, 2026-12-27) : l'aptitude Immortel au complet en mission,
+// ses blessures seules ailleurs, l'usurier compris (il l'oubliait).
+assert.match(mission,/\.\.\.m\.endRules\.immortalTraits\(u\.character,\{mission\}\),\.\.\.extra\};/);
+assert.match(mission,/map\(u=>missionEndUnit\(m,u,\n    \{isCaptain:captainId!=null&&u\.character\.id===captainId,raised:Boolean\(u\.raised\)\},\{mission:true\}\)\)/,"en mission");
+assert.match(mission,/resolveMissionEnd\(\[missionEndUnit\(m,me,\{isCaptain:true\}\)\],\{\}\)/,"l'usurier");
+assert.equal((mission.match(/resolveMissionEnd\(\[\{id:/g)||[]).length,0,"plus de fiche écrite à la main");
 const ui=read("prototype-web/steward-ui.js");
 assert.match(ui,/if\(result\.oldRetired&&typeof campaignRules==="function"\) result\.oldMember=campaignRules\(\)\.enlistOldSteward\?\.\(game\.campaign\)\|\|null;/);
 assert.match(ui,/quitte l’Intendance et reste dans la compagnie, comme mercenaire\./);

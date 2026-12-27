@@ -30,7 +30,7 @@ const generator=createGenerator(reference,{random,nameGenerator:(people,id)=>peo
 const captain=generator.createCaptain({id:1});
 
 // mission.js chargé tel quel, sans page : un élément factice pour chaque id, aucun rendu d'avatar.
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());
@@ -80,7 +80,7 @@ assert.equal(api.logged.filter(x=>/Combat automatique/.test(x)).length,1,"rien n
 
 // Le bouton dans l'écran de combat.
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(html,/<button id="mission-auto-btn" class="secondary" title="Votre équipe joue seule jusqu’à la fin du combat \(comme les ennemis\)">Combat automatique<\/button>/);
+assert.match(html,/<button id="mission-auto-btn" class="secondary" data-bulle="Votre équipe joue seule jusqu’à la fin du combat \(comme les ennemis\)">Combat automatique<\/button>/);
 assert.match(source,/\$\("mission-auto-btn"\)\.addEventListener\("click",autoResolveMission\);/);
 assert.match(source,/\["mission-auto-btn","auto"\]/);
 

@@ -34,8 +34,25 @@ assert.deepEqual(data.blocs.filter(b=>b.onglet==="profil").map(b=>b.id).sort(),[
 const bioPages=["bio","h-journal"].map(id=>data.blocs.find(b=>b.id===id));
 assert.deepEqual(data.blocs.filter(b=>b.onglet==="historique").map(b=>b.id).sort(),["bio","h-journal"]);
 assert.ok(bioPages[0].x+bioPages[0].w<=bioPages[1].x&&bioPages[0].y===bioPages[1].y&&bioPages[0].h===bioPages[1].h);
-// Un bloc posé sans rendu reste dans la bible (une place réservée) : il n'entre pas dans le jeu.
-assert.match(read("scripts/build-fiche-complete.js"),/blocs:Object\.entries\(blocs\)\.filter\(\(\[id\]\)=>rendus\[id\]\)/);
+// Les sources de la fiche sont dans le jeu (Idan, 2026-12-27 : « Bible : 1 ») : prototype-web/fiche-complete/, rassemblées
+// par scripts/build-fiche-complete.js ; le fichier lu par le jeu est à jour, et chaque bloc posé a son rendu.
+assert.equal(read("data/reference/fiche-complete.json"),require("../scripts/build-fiche-complete.js").assembler(),
+  "fiche-complete.json pas à jour : node scripts/build-fiche-complete.js");
+for(const b of data.blocs) assert.ok(data.rendus[b.id],b.id);
+// Le CSS des familles de blocs (fiche.json, familles) : écrit une fois, plus recopié dans les blocs de la famille.
+{
+  const src=path.join(ROOT,"prototype-web/fiche-complete"),fiche=JSON.parse(read("prototype-web/fiche-complete/fiche.json"));
+  const regles=css=>{const out=[];let i=0,depth=0;const t=css.replace(/\/\*[\s\S]*?\*\//g,"");
+    for(let j=0;j<t.length;j++){if(t[j]==="{")depth++;else if(t[j]==="}"&&--depth===0){out.push(t.slice(i,j+1).replace(/\s+/g," ").trim());i=j+1;}}
+    return out;};
+  assert.ok(fiche.familles.length>=7,"les familles de blocs");
+  for(const f of fiche.familles){
+    const commun=new Set(regles(fs.readFileSync(path.join(src,"familles",f.nom+".css"),"utf8")));
+    assert.ok(commun.size>0&&f.blocs.length>1,f.nom);
+    for(const id of f.blocs) for(const r of regles(fs.readFileSync(path.join(src,"rendus",id+".css"),"utf8")))
+      assert.ok(!commun.has(r),f.nom+" : règle recopiée dans "+id+" : "+r.slice(0,60));
+  }
+}
 const images=new Set();
 for(const r of [...Object.values(data.rendus),{css:data.css_commun,html:""}]){
   // Une adresse dans le dessin lui-même (url(#…) : un dégradé, un masque SVG) n'est pas une image.
@@ -139,6 +156,16 @@ assert.equal(vue.au_camp,false);
 assert.equal(V.ficheVue({...m,etat:{label:"Disponible",kind:"available"}}).au_camp,true);
 // « de » élidé devant une voyelle (« Journal d’Aelindra », « Journal de Velkyn ») : de_prenom, pour les rendus.
 assert.equal(V.ficheVue({...m,prenom:"Aelindra"}).de_prenom,"d’Aelindra");
+// Une seule élision, celle du cœur (recruit-dialogue.js, de ; audit, Idan, 2026-12-27 : huit copies, cinq règles) : la
+// fiche, les échanges, la compagnie, les missions la lisent.
+{
+  const RD=require("../game-core/recruit-dialogue.js");
+  assert.deepEqual(["Krogar","Elrion","Halvard","Yaroslav","Œrn"].map(RD.de),["de Krogar","d’Elrion","d’Halvard","d’Yaroslav","d’Œrn"]);
+  assert.equal(V.ficheVue({...m,prenom:"Halvard"}).de_prenom,"d’Halvard","la fiche lit la même règle");
+  for(const f of [...fs.readdirSync(path.join(ROOT,"prototype-web")).filter(f=>f.endsWith(".js")).map(f=>"prototype-web/"+f),
+    ...fs.readdirSync(path.join(ROOT,"game-core")).filter(f=>f.endsWith(".js")&&f!=="recruit-dialogue.js").map(f=>"game-core/"+f)])
+    assert.doesNotMatch(read(f),/\?"d’":"de "/,f+" : pas de copie de l'élision");
+}
 assert.equal(V.ficheVue({...m,prenom:"Velkyn"}).de_prenom,"de Velkyn");
 assert.deepEqual(vue.onglets.filter(o=>o.actif).map(o=>o.court),["Magie"]);
 assert.deepEqual(vue.pictos.map(p=>p.src),["assets/pictos/peuple-elfe.webp","assets/pictos/culture-elfes-noirs.webp","assets/pictos/ascendance-sang-de-fee.webp"]);
@@ -330,7 +357,7 @@ assert.doesNotMatch(voletVide,/class="entrees"|class="pied"/);
   const bio=new Function("game","FICHE","FICHE_JOURNAL_PAGE","isFemale","MercenairesRecruitDialogue",
     "campaignCalendarDate","historyHighlightPages","historyEntryText",extrait+"\nreturn ficheBio;")(
     game,FICHE,10,()=>true,require("../game-core/recruit-dialogue.js"),
-    day=>({dayOfMonth:day,month:"Brumecendre"}),c=>c.pages,(_,e)=>e.text);
+    day=>({dayOfMonth:day,month:"Brumecendre",short:(day===1?"1er":day)+" Brumecendre"}),c=>c.pages,(_,e)=>e.text);
   const c={id:2,origin:"Commerçant",pages:[],history:{since:1,missions:0,log:[]}};
   const debut=bio(c);
   assert.equal(debut.bio.metier,"Commerçante");
@@ -569,9 +596,8 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
   const auras=["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"];
   assert.ok(!fs.existsSync(path.join(ROOT,"prototype-web/assets/fiche/magie/multi-ecoles.webp")));
   for(const f of ["multi-ecoles-orbe",...auras.flatMap(e=>["aura-"+e,"branche-"+e])]) assert.ok(fs.existsSync(path.join(ROOT,`prototype-web/assets/fiche/magie/${f}.webp`)));
-  assert.match(read("scripts/build-fiche-complete.js"),/\.\.\.\["eau","feu","foudre","illusion","invocation","necromancie","telekinesie","transmutation","vie"\]\.flatMap\(e=>\[`aura-\$\{e\}`,`branche-\$\{e\}`\]\)\]/);
-  // Une adresse faite par le rendu (une image par école) : son préfixe se traduit.
-  assert.match(read("scripts/build-fiche-complete.js"),/const PREFIXES=\{"pictos\/magie-":"assets\/fiche\/magie\/"\};/);
+  // Une adresse faite par le rendu (une image par école) : les images de la roue, dans le jeu.
+  assert.match(data.rendus["m-roue"].html,/assets\/fiche\/magie\/(?:aura|branche)-\{\{/);
   // La branche posée sur le losange (sa pointe au sommet, son bas au bas), effacée en dégradé autour de la maîtrise.
   {
     const m=feu.branche.match(/[-\d.]+/g).map(Number),ap=(x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
@@ -580,10 +606,6 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
     assert.deepEqual([feu.fondu.plein,feu.fondu.vide],[.8-V.BRANCHE.fondu,.8+V.BRANCHE.fondu].map(v=>Math.round(v*1e4)/1e4));
   }
   assert.deepEqual(roueEc.ecoles.map(e=>e.cle).sort(),auras,"une aura par école");
-  assert.match(read("scripts/build-fiche-complete.js"),/\|assets\\\/\|#\|%23\)\/\.test\(chemin\)\) return m;/);
-  // Le métal brossé du jeu sous la couleur des jauges (un motif SVG : <image href>, orienté sur l'axe de l'école).
-  assert.match(read("scripts/build-fiche-complete.js"),/"kit\/metal-brosse\.webp":"assets\/hud\/metal-brosse\.webp"/);
-  assert.match(read("scripts/build-fiche-complete.js"),/\(url\\\(\\s\*\["'\]\?\|src="\|href="\)/);
   assert.equal(roueEc.ecoles[0].axe,-90,"la première, vers le haut");
   // Sa bulle s'ouvre vers l'intérieur de la roue (Idan, 2026-12-20 : celle de Vie était coupée à gauche) : le côté de chaque
   // icône (cote), et une classe par côté dans le rendu.
@@ -625,7 +647,7 @@ assert.doesNotMatch(magieHtml,/\{\{|\}\}/);
     assert.ok(Math.abs(roueEc.coeur.x-(G.cx-R))<.11&&Math.abs(roueEc.coeur.y-(G.cy-R))<.11&&Math.abs(roueEc.coeur.d-2*R)<.11);
   }
   assert.ok(fs.existsSync(path.join(ROOT,"prototype-web/assets/fiche/magie/coeur-metal.webp")));
-  assert.match(read("scripts/build-fiche-complete.js"),/"charisme","multi-ecoles-orbe","coeur-metal",/);
+  assert.match(data.rendus["m-roue"].html+data.rendus["m-roue"].css,/assets\/fiche\/magie\/coeur-metal\.webp/);
   assert.equal(V.ficheEcoles([]),null);
   // Le rendu de la bible (validé par Idan le 2026-12-08) : à gauche sous la bande, sous le tiroir ; une radio par école
   // connue et le disque ; l'école choisie cochée ; les jauges, le métal du cœur, les auras et le disque avec les images du
@@ -1059,7 +1081,9 @@ assert.match(ui,/if\(cle==="postes"\) return ficheDiscuter\(c,\{choix:\[\.\.\.fi
 assert.match(ui,/return !p\.titulaire\(state\)&&p\.regles\(\)\.canOffer\(state,c\)\.ok;/,"un poste libre, qu'il peut prendre");
 assert.match(ui,/for\(const P of MercenairesCampPosts\.POSTS\) list\.push/,"le directeur et les maîtres");
 assert.match(ui,/lieutenant:\{vue:\(\)=>typeof lieutenantBubble==="function"/);
-assert.deepEqual(Object.keys(discussion.postes),["lieutenant","steward","medic","director","doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer"]);
+// Les noms des postes : la table des postes (camp-posts.js), plus de copie dans les textes de la fiche.
+assert.equal(discussion.postes,undefined);
+assert.match(ui,/const nom=key=>MercenairesCampPosts\.postName\(key\),list=\[\];/);
 assert.equal(discussion.proposer_poste,"Proposer un poste");
 assert.equal(discussion.renvoyer,"{Le|La} renvoyer sur le terrain");
 const ltUi=read("prototype-web/lieutenant-ui.js");
@@ -1508,7 +1532,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   const vue=plain(ctx.ficheEquipement(m)),g=vue.grille;
   assert.equal(g.membre,true);
   const vide=V.ficheBilan({sets:[]},mots);
-  assert.match(peindre("e-bilan",{equipement:{bilan:vide}}),/Aucune arme équipée/);
+  assert.match(peindre("e-bilan",{equipement:{bilan:vide}}),/Sans arme/);
   assert.equal(g.cases.length,23);
   const kase=slot=>g.cases.find(k=>k.slot===slot);
   assert.deepEqual([kase("head").place,kase("head").court,kase("ring_1").court,kase("mount").place],["head","Tête","","mount"]);
@@ -1789,3 +1813,35 @@ assert.doesNotMatch(ui,/\$\{room\.label\} · \$\{room\.trains\}/,"plus de « · 
 }
 
 console.log("Fiche complète d'après la bible — OK");
+
+// Le cartouche du nom, le même sur la fiche complète, la fiche au survol et le pop-up (Idan, réponse D4) : la fiche
+// complète passe par la recette de culture-cuirs.js, avec les réglages du kit (plus de réglage à part dans la bible).
+{
+  const js=fs.readFileSync(path.join(__dirname,"..","prototype-web","full-sheet-ui.js"),"utf8");
+  const fn=js.slice(js.indexOf("function ficheCuir("),js.indexOf("function ficheCuirVars("));
+  assert.match(fn,/CultureCuirs\.cartouche\(CultureCuirs\.source\(f\?\.key,\{kit,barre\}\),h\+"px"\)/);
+  assert.doesNotMatch(fn,/ficheData\(\)\?\.cuirs/,"le réglage du kit, pas celui de la bible");
+}
+
+// Les title des blocs de la bible deviennent la bulle du jeu (Idan : pas de title natif), sauf s'ils répètent le texte
+// de l'élément ; picto-ui.js trouve la bulle dans le shadow DOM des blocs.
+{
+  const js=fs.readFileSync(path.join(__dirname,"..","prototype-web","full-sheet-ui.js"),"utf8");
+  const fn=js.slice(js.indexOf("function ficheNettoie("),js.indexOf("function ficheNavigation("));
+  assert.match(fn,/querySelectorAll\("\[title\]"\)/);
+  assert.match(fn,/el\.removeAttribute\("title"\)/);
+  assert.match(fn,/texte\.trim\(\)===el\.textContent\.trim\(\)\) continue;/);
+  assert.match(fn,/el\.setAttribute\("data-bulle",texte\)/);
+}
+
+// La bible sur les règles communes du jeu (audit, étape 3) : « Discuter » grisé lit le grisé commun (commun.css, ses
+// valeurs en repli pour la page de la bible) ; le bouton du tiroir Équipement est découpé en neuf morceaux.
+{
+  const fc=require("../data/reference/fiche-complete.json");
+  const vd=fc.rendus["v-discuter"].css,et=fc.rendus["e-tiroir"].css;
+  assert.match(vd,/\.bouton--off\{color:var\(--grise-texte,rgba\(240,211,149,\.42\)\);text-shadow:none;cursor:var\(--grise-curseur,default\)\}/);
+  assert.match(vd,/\.bouton--off::before\{filter:var\(--grise-filtre,grayscale\(1\) brightness\(\.7\)\) drop-shadow/);
+  assert.doesNotMatch(et,/bouton-(brun|rouge)\.webp"\) center\/100% 125%/,"plus d'image étirée");
+  assert.match(et,/\.bouton-eq::after\{[^}]*border-image:url\("assets\/creation\/bouton-brun\.webp"\) 64 128 fill/);
+  assert.match(et,/\.bouton-eq\.rouge::after\{border-image-source:url\("assets\/creation\/bouton-rouge\.webp"\)\}/);
+}

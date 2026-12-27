@@ -15,7 +15,7 @@ const bathsUi=(()=>{
   }
 
   // Les parchemins des Bains et du Sauna : le template (parchemin-ui.js, pages « bains » et « sauna » de
-  // parchemins.json) ; sous le sous-titre des Bains, ce que fait le niveau (camp-buildings.json, effets_niveau).
+  // parchemins.json).
   const home=c=>parcheminUi.render(parcheminUi.pageOf("baths"),{c,code:"baths"});
   const room=c=>parcheminUi.render(parcheminUi.pageOf("baths_sauna"),{c,code:"baths_sauna"});
   // « Voir les fatigués » : le module des mercenaires présents, le bouton puis le parchemin des fatigués à droite.

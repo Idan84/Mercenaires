@@ -52,7 +52,7 @@ const row=code=>decors.rows.find(d=>d.code===code);
 assert.deepEqual(["foret","gros_rocher","mur","marais","buissons"].map(c=>[row(c).cout_mouvement,row(c).bloque_vue,row(c).couverture]),
   [[2,true,"partielle"],[null,false,"totale"],[null,true,"totale"],[3,false,"sans"],[2,false,"partielle"]]);
 
-const element=()=>({textContent:"",innerHTML:"",disabled:false,title:"",style:{},parentElement:{clientWidth:900},
+const element=()=>({textContent:"",innerHTML:"",disabled:false,dataset:{},style:{},parentElement:{clientWidth:900},
   classList:{add(){},remove(){},toggle(){}},addEventListener(){},close(){}});
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());

@@ -180,7 +180,7 @@ menace.
 - Une arme = **un coup**, sans enchaînement ; combat à deux armes = **un coup avec chaque arme**, sans cadence
   supplémentaire.
 - La fuite peut elle-même déclencher ces réactions.
-- Pas de limite par adversaire et par tour ; un personnage Au Sol réagit normalement et compte pour l'encerclement ; des
+- Pas de limite par adversaire et par tour ; un personnage Au sol réagit normalement et compte pour l'encerclement ; des
   réactions simultanées se résolvent dans l'ordre d'initiative de l'équipe qui réagit.
 
 ## Frappe dans le dos & encerclement V1
@@ -221,7 +221,7 @@ chaque armure, partout où la Dextérité compte au combat (Toucher, enchaîneme
   V1](/design/#doc=formulas/critique-toucher-armure-ignoree-v1.md) : le coup trouve le défaut de l'armure, qui ne compte
   pas aux dégâts (ses malus comptent toujours). Pour un coup perforant au corps à corps, la Dextérité s'ajoute à la
   Chance (Idan, 2026-12-24).
-- **Toucher naturel 96–100** : test d'échec critique ; échec du test de Chance → **Au Sol** ([Échec critique CAC
+- **Toucher naturel 96–100** : test d'échec critique ; échec du test de Chance → **Au sol** ([Échec critique CAC
   V1](/design/#doc=formulas/echec-critique-cac-v1.md)).
 - **Jet du coup** (il remplace celui de Blesser) : un critique positif impose les dégâts maximum ([Critique de blessure
   positif CAC V1](/design/#doc=formulas/critique-de-blessure-positif-cac-v1.md)).
@@ -237,8 +237,8 @@ Précisions (Idan, 2026-10-20) :
 - en charge, la blessure critique et le contrecoup gardent le multiplicateur de charge : seul le jet de dégâts est
   imposé ;
 - au tir, les quatre critiques s'appliquent avec la formule de dégâts à distance (sans la Force) : l'échec critique au
-  Toucher met le tireur Au Sol, celui du jet du coup lui inflige le contrecoup ;
-- Au Sol dure jusqu'à la prochaine activation du personnage, comme après une chute en charge.
+  Toucher met le tireur Au sol, celui du jet du coup lui inflige le contrecoup ;
+- Au sol dure jusqu'à la prochaine activation du personnage, comme après une chute en charge.
 
 ## Vitesse, prise et cadence CAC V1
 
@@ -255,7 +255,7 @@ Précisions (Idan, 2026-10-20) :
 **Combat à une main** (Idan, 2026-11-02) : une arme à une main tenue seule, l'autre main vide (pistolet compris ; la
 fronde est à deux mains ; une arme `Au choix` non empoignée à deux mains), donne **Esquive effective + 0,2 × Combat à
 une main** contre tous les jets qui lisent l'Esquive effective (CAC, tir, sorts) : à 50, +10 d'Esquive, une attaque à
-50 % passe à 40 %. Au Sol, l'Esquive reste à 0. Tiré à la création comme Combat à deux armes, +10 XP par attaque (doc
+50 % passe à 40 %. Au sol, l'Esquive reste à 0. Tiré à la création comme Combat à deux armes, +10 XP par attaque (doc
 08) ; visible dans le détail de l'Esquive. Plus tard, peut-être : une seconde action rapide.
 
 **Attaquer à deux mains** (Idan, 2026-11-02) : une arme `Au choix` tenue seule est à une main ; le bouton « Attaquer à
@@ -679,7 +679,7 @@ Fiches : `data/reference/mounts.json` (une fiche fixe par monture, ennemie ou n�
 - **Courage et Volonté partagés** : ceux de la monture + (ceux du cavalier − ceux de la monture) × part ; part =
   (Compagnon animal + famille de la monture) ÷ 100, au plus 1. **Un seul test de Courage pour le couple** (un coup sur
   la monture compte) ; ils fuient ensemble.
-- **Monture KO** : le cavalier tombe **Au Sol** (jusqu'à sa prochaine activation) et se bat à pied ; la monture reste
+- **Monture KO** : le cavalier tombe **Au sol** (jusqu'à sa prochaine activation) et se bat à pied ; la monture reste
   couchée, capturable après une victoire (doc 11 §8).
 - **Cavalier KO** : la monture joue seule dès le tour suivant, **juste après lui** dans l'ordre (pas d'initiative
   propre), et fuit comme tout combattant (destrier : Courage 35). Un cavalier qui sort de la carte emporte sa monture.
@@ -722,7 +722,7 @@ fait demi-tour et consomme tout mouvement de charge restant pour repartir dans l
 
 Précisions (Idan, 2026-10-20) :
 - la contre-charge est **automatique** dès que l'arme active de la cible le permet ; une arme à feu doit être chargée et
-  se décharge en tirant ; un personnage En Fuite ne contre-charge pas ;
+  se décharge en tirant ; un personnage En fuite ne contre-charge pas ;
 - c'est une seule attaque normale (Toucher, blocage, critiques, dégâts), sans enchaînement ; si elle ne blesse pas,
   personne ne teste son Courage et la charge continue ;
 - le chargeur blessé fait le test normal face à la cible, sans malus de sous-nombre ;
@@ -731,18 +731,18 @@ Précisions (Idan, 2026-10-20) :
 - une charge brisée avant son attaque (contre-charge ou attaque d'opportunité pendant la course) compte quand même comme
   **charge tentée** pour l'XP de Courage (doc 08).
 
-## En Fuite V1
+## En fuite V1
 
-[Mouvement de fuite immédiat V1](/design/#doc=formulas/mouvement-de-fuite-immediat-v1.md) : quand l'état En Fuite est
+[Mouvement de fuite immédiat V1](/design/#doc=formulas/mouvement-de-fuite-immediat-v1.md) : quand l'état En fuite est
 appliqué, tout mouvement restant sert à s'éloigner de la source de peur. Avec `0` mouvement restant, le personnage reste
-sur place mais demeure En Fuite.
+sur place mais demeure En fuite.
 
-À partir du tour suivant, [Reprise de contrôle — En Fuite V1](/design/#doc=formulas/reprise-de-controle-en-fuite-v1.md)
-est résolu au début de chaque activation. Une réussite retire aussitôt **En Fuite** et rend l'activation normale
-complète. En cas d'échec, [Comportement automatique — En Fuite
+À partir du tour suivant, [Reprise de contrôle — En fuite V1](/design/#doc=formulas/reprise-de-controle-en-fuite-v1.md)
+est résolu au début de chaque activation. Une réussite retire aussitôt **En fuite** et rend l'activation normale
+complète. En cas d'échec, [Comportement automatique — En fuite
 V1](/design/#doc=formulas/comportement-automatique-en-fuite-v1.md) remplace toute l'activation par un `1D3` : **Course
 effrénée**, **Cachons-nous** ou **Feu à volonté**. Première valeur à tester : **+10 au score de récupération par tour
-commencé En Fuite** ; les déplacements imposés restent soumis aux attaques d'opportunité.
+commencé En fuite** ; les déplacements imposés restent soumis aux attaques d'opportunité.
 
 - **Cachons-nous** sans abri total valide : il file vers une **sortie de carte**, sans jamais entrer dans une case
   adjacente à un ennemi ; sans trajet sûr, il s'éloigne au mieux par les cases sûres, sinon il reste sur place.

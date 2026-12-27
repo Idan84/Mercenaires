@@ -31,7 +31,7 @@ Le Charisme compte deux fois : dans le pool et comme multiplicateur de visibilit
 garde les exploits. Barème (Idan, 2026-10-20) :
 
 - **CC confirmé** `+1` ; **EC confirmé** `−1` : les événements de l’XP de Chance (doc 08), critique au Toucher ou au
-  jet du coup ; échec critique au Toucher (chute Au Sol) ou au jet du coup (contrecoup) ; aussi les sorts (Idan,
+  jet du coup ; échec critique au Toucher (chute Au sol) ou au jet du coup (contrecoup) ; aussi les sorts (Idan,
   2026-10-25) ;
 - **participation à la blessure d’un ennemi** : `+1 %` de sa réputation — le premier coup qui lui inflige des dégâts,
   **une fois par mercenaire et par ennemi** (un allié touché par accident ne compte pas ; un projectile perdu, oui) ;
@@ -146,9 +146,9 @@ salaire, **jamais dans le Max Social de la réputation**.
 
 ## 6 — Éléments de rémunération
 
-Salaire **journalier**. À distinguer : **salaire demandé** (sa prétention), **salaire contractuel** (accepté au
-recrutement ou renégocié), **prime de mission**, **salaire réellement versé** (selon les politiques de la compagnie). **La
-prime de mission est payée au mercenaire s’il revient.**
+Salaire **quotidien** (Idan, 2026-12-27 : le même nom partout). À distinguer : **salaire demandé** (sa prétention),
+**salaire contractuel** (accepté au recrutement ou renégocié), **prime de mission**, **salaire réellement versé** (selon
+les politiques de la compagnie). **La prime de mission est payée au mercenaire s’il revient.**
 
 ### Prime de mission demandée — PLAYTEST V1
 
@@ -162,7 +162,7 @@ durs »). **En V1, la prime est fixe** quelle que soit la mission ; une prime li
 
 - **L’escouade initiale est sous contrat** (Idan, 2026-10-04), aux conditions qu’elle demande, sans négociation ; le
   capitaine, non. Les recrues gardent le contrat négocié à la Taverne.
-- **Salaire moyen** (Idan, 2026-11-29) : la moyenne des salaires journaliers des contrats, le capitaine exclu, arrondie
+- **Salaire moyen** (Idan, 2026-11-29) : la moyenne des salaires quotidiens des contrats, le capitaine exclu, arrondie
   (`averageSalary`). La fiche du capitaine l’affiche à la place du sien (en-tête « Salaire moyen ») ; il resservira
   ailleurs.
 - Le **salaire est versé chaque jour**, après la guérison et avant la Taverne. Fatigués : 100 % ; blessés et corvées :

@@ -36,7 +36,7 @@ function renderMerchantPortrait(m){
 
 function merchantSteward(steward){
   if(!steward)return "";
-  return `<span class="merchant-steward" title="${esc(steward.name)} négocie pour vous">${steward.npc?oldStewardPortrait(steward,"compact"):renderAvatar(steward,{variant:"compact",kind:"portrait"})}</span>`;
+  return `<span class="merchant-steward" data-bulle="${esc(steward.name)} négocie pour vous">${steward.npc?oldStewardPortrait(steward,"compact"):renderAvatar(steward,{variant:"compact",kind:"portrait"})}</span>`;
 }
 
 function merchantAmount(price,short){
@@ -71,8 +71,9 @@ function pickMerchantItem(index){
   tiles.forEach((tile,i)=>tile.setAttribute("aria-pressed",String(i===index)));
   const buy=merchantView.tab==="buy",short=buy&&row.price>game.campaign.company.gold;
   const label=row.price==null?"Refusé":(buy?"Acheter":"Vendre")+" · "+fmt(row.price)+" PO";
-  const info=[row.item.qualityName,short?"Or insuffisant":row.specialty?"Spécialité du marchand":""];
-  const action=`<button type="button" class="qm-button qm-red" data-merchant-${buy?"buy":"sell"}="${esc(row.id)}"${short||row.price==null?" disabled":""}>${esc(label)}</button>`;
+  // Le mot commun (« Pas assez d’or. »), sans son point dans la ligne « qualité · état ».
+  const info=[row.item.qualityName,short?MercenairesRecruitDialogue.notEnoughGold.replace(/\.$/,""):row.specialty?"Spécialité du marchand":""];
+  const action=`<button type="button" class="qm-button cap-btn qm-red" data-merchant-${buy?"buy":"sell"}="${esc(row.id)}"${short||row.price==null?" disabled":""}>${esc(label)}</button>`;
   fillStockDetail(content.querySelector(".qm-detail"),tiles[index].querySelector("template")?.innerHTML||renderItemCard(row.item),info,action);
 }
 function renderMerchantStock(content,visit){
@@ -122,7 +123,7 @@ function refreshVillageLots(input){
     const button=section.querySelector("[data-village-"+action+"]");
     button.textContent=amounts[action].label;
     button.disabled=amounts[action].disabled;
-    button.title=!amounts.valid?"Saisir un nombre entier de lots":!button.disabled?"":action==="buy"?"Or insuffisant":"Il faut "+fmt(amounts.units)+" unités";
+    button.dataset.bulle=!amounts.valid?"Saisir un nombre entier de lots":!button.disabled?"":action==="buy"?MercenairesRecruitDialogue.notEnoughGold:"Il faut "+fmt(amounts.units)+" unités";
   }
   section.querySelector(".offer-field span").textContent=lots===1?"lot":"lots";
   section.querySelector('[data-quantity-step="-1"]').disabled=lots<=1;
@@ -140,8 +141,8 @@ function renderVillageGoods(visit){
         <strong class="village-change${q.change?" village-change--"+(q.change>0?"up":"down"):""}">${delta}${villagePercent(q.change)} %</strong></p>
       ${campQuantity("Lots de "+fmt(q.lot),{id:"village-lots-"+res,min:1,value:1,resource:res})}
       <div class="village-trade" aria-live="polite">
-        <button type="button" class="qm-button" data-village-buy="${res}"${amounts.buy.disabled?' disabled title="Or insuffisant"':""}>${amounts.buy.label}</button>
-        <button type="button" class="qm-button" data-village-sell="${res}"${amounts.sell.disabled?` disabled title="Il faut ${fmt(q.lot)} unités"`:""}>${amounts.sell.label}</button>
+        <button type="button" class="qm-button cap-btn" data-village-buy="${res}"${amounts.buy.disabled?` disabled data-bulle="${MercenairesRecruitDialogue.notEnoughGold}"`:""}>${amounts.buy.label}</button>
+        <button type="button" class="qm-button cap-btn" data-village-sell="${res}"${amounts.sell.disabled?` disabled data-bulle="Il faut ${fmt(q.lot)} unités"`:""}>${amounts.sell.label}</button>
       </div>
       ${q.opinion.text?`<blockquote class="village-opinion">« ${esc(q.opinion.text)} »</blockquote>`:""}
     </section>`;
@@ -156,7 +157,7 @@ function renderMerchant(){
   const itinerant=merchantVisit(),village=villageVisit();
   hudButton.disabled=!itinerant&&!village;
   const here=[village,itinerant].filter(Boolean).map(v=>v.merchant.name);
-  hudButton.title=here.length?(here.length>1?"Marchands : ":"Marchand : ")+here.join(", "):"Pas de marchand aujourd’hui";
+  hudButton.dataset.bulle=here.length?(here.length>1?"Marchands : ":"Marchand : ")+here.join(", "):"Pas de marchand aujourd’hui";
   const who=merchantView.who==="itinerant"&&itinerant?"itinerant":merchantView.who==="village"&&village?"village":itinerant?"itinerant":village?"village":null;
   const visit=who==="village"?village:itinerant;
   if(typeof merchantHome!=="undefined") merchantHome.render(visit,who,village,itinerant);

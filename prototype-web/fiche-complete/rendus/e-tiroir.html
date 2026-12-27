@@ -1,0 +1,48 @@
+{{#equipement.tiroir}}
+<input type="checkbox" id="eq-ouvert" hidden><input type="radio" name="eq-onglet" id="eq-inv" checked hidden><input type="radio" name="eq-onglet" id="eq-comp" hidden>
+<div class="poignees"><button type="button" class="bouton-eq rouge" data-eq-poignee="inv">{{t.inventaire}}</button><button type="button" class="bouton-eq" data-eq-poignee="comp">{{t.comparer}}{{#epingles}} ({{epingles}}){{/epingles}}</button></div>
+<section class="inv">
+<div class="sac cuir">
+<div class="sources"><button data-eq="source:intendance" aria-pressed="{{^siens}}true{{/siens}}{{#siens}}false{{/siens}}">{{t.intendance}}</button><button data-eq="source:siens" aria-pressed="{{#siens}}true{{/siens}}{{^siens}}false{{/siens}}">{{t.siens}}</button></div>
+<div class="filtres"><select data-eq-select="type" aria-label="{{t.type}}">{{#types}}<option value="{{cle}}"{{#on}} selected{{/on}}>{{nom}}</option>{{/types}}</select><select data-eq-select="carac" aria-label="{{t.carac}}">{{#caracs}}<option value="{{cle}}"{{#on}} selected{{/on}}>{{nom}}</option>{{/caracs}}</select><select data-eq-select="tri" aria-label="{{t.tri}}">{{#tris}}<option value="{{cle}}"{{#on}} selected{{/on}}>{{nom}}</option>{{/tris}}</select></div>
+<div class="grille">{{#objets}}<button type="button" class="case{{#choisi}} case--choisie{{/choisi}}" data-eq="choisir:{{id}}" data-item="{{id}}" aria-label="{{nom}}" aria-pressed="{{#choisi}}true{{/choisi}}{{^choisi}}false{{/choisi}}">{{#plein}}<img class="cadre" src="{{cadre}}" alt="">{{/plein}}{{#src}}<img class="ic" src="{{src}}" alt="">{{/src}}{{{icone}}}{{#epingle}}<i class="pin" aria-hidden="true"></i>{{/epingle}}</button>{{/objets}}</div>
+{{^compte}}<p class="vide">{{t.vide}}</p>{{/compte}}
+{{#court}}<div class="selection"><div class="filet"></div>{{#epingles}}<h3>{{t.epingles}}</h3>{{/epingles}}{{^epingles}}<i>{{t.aucun}}</i>{{/epingles}}
+<div>{{#comp.tete}}<button class="case" data-eq="epingle:{{id}}" aria-label="{{t.desepingler}} · {{nom}}" data-item="{{id}}">{{#plein}}<img class="cadre" src="{{cadre}}" alt="">{{/plein}}{{#src}}<img class="ic" src="{{src}}" alt="">{{/src}}{{{icone}}}<i class="pin" aria-hidden="true"></i></button>{{/comp.tete}}</div></div>{{/court}}
+{{#compte}}<nav><button data-eq="page:-1" aria-label="{{t.prec}}" {{^avant}}hidden{{/avant}}></button>
+<span>{{#multiple}}{{debut}}–{{fin}} / {{compte}}{{/multiple}}{{^multiple}}{{compte}} {{#seul}}{{t.objet}}{{/seul}}{{^seul}}{{t.objets}}{{/seul}}{{/multiple}}</span>
+<button data-eq="page:1" aria-label="{{t.suiv}}" {{^apres}}hidden{{/apres}}></button></nav>{{/compte}}
+<footer><button type="button" class="bouton-eq retour" data-eq="fermer">{{t.retour}}</button><button type="button" class="bouton-eq rouge" data-eq-poignee="comp">{{t.comparer}}{{#epingles}} ({{epingles}}){{/epingles}}</button></footer></div>
+{{^impact}}<div class="actuel">{{#equipement.bilan}}<section class="eb papier" style="--n:{{sets.length}}">
+<h3>{{titres.degats}}</h3>
+{{#sets.length}}<div class="armes"><img alt="" src="{{embleme}}">{{#sets}}<div><small>{{titre}}</small><strong data-ajuste>{{arme}}</strong><b data-ajuste>{{degats}}</b><i data-ajuste>{{nature}}</i></div>{{/sets}}</div>
+{{#lignes_sets}}{{^degats}}<div class="ligne"><span data-ajuste>{{nom}}</span>{{#valeurs}}<b data-ajuste{{#survol}} class="pen" tabindex="0"{{/survol}}>{{#type}}<i class="pen-type">{{type}}</i> {{/type}}{{texte}}{{#survol}}<span class="e-autres">{{survol}}</span>{{/survol}}</b>{{/valeurs}}</div>{{/degats}}{{/lignes_sets}}{{/sets.length}}
+{{^sets.length}}<p class="sans-arme">{{t.sansArme}}</p>{{/sets.length}}
+<div class="bas">{{#colonnes}}<div><h4>{{titre}}</h4><div>{{#lignes}}<div class="detail"><span>{{nom}}</span><b>{{texte}}</b>{{#ecart}}<em class="{{#plus}}plus{{/plus}}{{#moins}}moins{{/moins}}">{{texte}}</em>{{/ecart}}</div>{{/lignes}}</div></div>{{/colonnes}}</div>
+</section>{{/equipement.bilan}}<h3>{{t.actuel}}</h3></div>{{/impact}}
+{{#impact}}<div class="impact papier">
+<h2 data-ajuste>{{choisi.nom}}</h2><i data-ajuste>{{choisi.categorie}}</i>
+<div class="face"><div>{{#porte.plein}}<i>{{t.place}}</i><strong data-ajuste>{{porte.nom}}</strong>{{/porte.plein}}{{^porte.plein}}<i>{{t.libre}}</i>{{/porte.plein}}
+{{#range}}<small class="moins" data-ajuste>{{t.ranger}} · {{range}}</small>{{/range}}</div>
+<div>{{t.porte}}{{#porte}}<span class="case{{^plein}} case--vide{{/plein}}"{{#plein}} data-item="{{id}}" tabindex="0" aria-label="{{nom}}"{{/plein}}>{{#plein}}<img class="cadre" src="{{cadre}}" alt="">{{/plein}}{{#src}}<img class="ic" src="{{src}}" alt="">{{/src}}{{{icone}}}</span>{{/porte}}</div><div>{{t.essai}}{{#choisi}}<span class="case{{^plein}} case--vide{{/plein}}"{{#plein}} data-item="{{id}}" tabindex="0" aria-label="{{nom}}"{{/plein}}>{{#plein}}<img class="cadre" src="{{cadre}}" alt="">{{/plein}}{{#src}}<img class="ic" src="{{src}}" alt="">{{/src}}{{{icone}}}</span>{{/choisi}}</div></div>
+<div class="tableau{{#serre}} dense{{/serre}}">
+{{#pages}}<section class="feuille" {{^active}}hidden{{/active}}>
+{{#groupes}}<h3>{{nom}}</h3>
+{{#lignes}}<div class="cl"><span data-ajuste>{{nom}}</span><b><span data-ajuste>{{porte.texte}}</span>{{#porte.petit}}<small data-ajuste>{{porte.petit}}</small>{{/porte.petit}}</b>
+{{#valeurs}}<b><span data-ajuste>{{texte}}{{#ecart}}<em class="{{#plus}}plus{{/plus}}{{#moins}}moins{{/moins}}">{{texte}}</em>{{/ecart}}</span>{{#petit}}<small data-ajuste>{{petit}}</small>{{/petit}}</b>{{/valeurs}}</div>{{/lignes}}
+{{/groupes}}</section>{{/pages}}
+{{^groupes}}<p class="vide">{{t.identique}}</p>{{/groupes}}
+{{#suite}}<nav><button data-tour="-1" aria-label="{{t.prec}}" hidden></button><span>1 / {{pages.length}}</span><button data-tour="1" aria-label="{{t.suiv}}"></button></nav>{{/suite}}</div><footer><button type="button" class="bouton-eq rouge" data-eq="equiper:{{choisi.id}}">{{t.equiper}}</button><button type="button" class="bouton-eq" data-eq="epingle:{{choisi.id}}"><i class="pin" aria-hidden="true"></i>{{#epingle}}{{t.detacher}}{{/epingle}}{{^epingle}}{{t.epingler}}{{/epingle}}</button></footer></div>{{/impact}}</section>
+<section class="comp papier">{{#comp}}<header class="cuir"><div class="choix"><h3>{{t.comparaison}}</h3><button class="bouton-eq retour" data-eq-poignee="inv">{{t.inventaire}}</button><button type="button" class="bouton-eq retour" data-eq="fermer">{{t.retour}}</button></div>
+{{#porte}}<div class="mini"><small>{{t.porte}}</small><span class="case{{^plein}} case--vide{{/plein}}"{{#plein}} data-item="{{id}}" tabindex="0" aria-label="{{nom}}"{{/plein}}>{{#plein}}<img class="cadre" src="{{cadre}}" alt="">{{/plein}}{{#src}}<img class="ic" src="{{src}}" alt="">{{/src}}{{{icone}}}</span><strong data-ajuste>{{#plein}}{{nom}}{{/plein}}{{^plein}}{{t.libre}}{{/plein}}</strong><i data-ajuste>{{categorie}}</i></div>{{/porte}}
+{{#tete}}<div class="mini"><span class="case{{^plein}} case--vide{{/plein}}"{{#plein}} data-item="{{id}}" tabindex="0" aria-label="{{nom}}"{{/plein}}>{{#plein}}<img class="cadre" src="{{cadre}}" alt="">{{/plein}}{{#src}}<img class="ic" src="{{src}}" alt="">{{/src}}{{{icone}}}</span><strong data-ajuste>{{nom}}</strong><i data-ajuste>{{categorie}}</i><button type="button" data-eq="epingle:{{id}}" aria-label="{{t.desepingler}} · {{nom}}"><i class="pin" aria-hidden="true"></i></button></div>{{/tete}}
+{{#vides}}<div class="mini libre"><i class="pin" aria-hidden="true"></i></div>{{/vides}}</header>
+{{#tete.length}}<div class="tableau{{#serre}} dense{{/serre}}">
+{{#pages}}<section class="feuille" {{^active}}hidden{{/active}}>
+{{#groupes}}<h3>{{nom}}</h3>
+{{#lignes}}<div class="cl"><span data-ajuste>{{nom}}</span><b><span data-ajuste>{{porte.texte}}</span>{{#porte.petit}}<small data-ajuste>{{porte.petit}}</small>{{/porte.petit}}</b>
+{{#valeurs}}<b><span data-ajuste>{{texte}}{{#ecart}}<em class="{{#plus}}plus{{/plus}}{{#moins}}moins{{/moins}}">{{texte}}</em>{{/ecart}}</span>{{#petit}}<small data-ajuste>{{petit}}</small>{{/petit}}</b>{{/valeurs}}</div>{{/lignes}}
+{{/groupes}}</section>{{/pages}}
+{{^groupes}}<p class="vide">{{t.identique}}</p>{{/groupes}}
+{{#suite}}<nav><button data-tour="-1" aria-label="{{t.prec}}" hidden></button><span>1 / {{pages.length}}</span><button data-tour="1" aria-label="{{t.suiv}}"></button></nav>{{/suite}}</div>{{/tete.length}}{{^tete.length}}<p class="vide">{{t.aucun}}</p>{{/tete.length}}
+{{/comp}}</section>{{/equipement.tiroir}}

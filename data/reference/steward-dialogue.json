@@ -42,7 +42,6 @@
   "panel": {
     "appoint": "Nommer un intendant",
     "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission.",
-    "steward_title": "{L’intendant|L’intendante}",
     "since": "En poste depuis {jours}",
     "talk": "Lui parler",
     "since_today": "{Nommé|Nommée} aujourd’hui"

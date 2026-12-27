@@ -13,10 +13,10 @@ function renderMercMini(c,{state=null}={}){
   if(!c) return "";
   const stars=typeof renderReputationStars==="function"?renderReputationStars(c):"";
   const portrait=typeof renderAvatar==="function"?renderAvatar(c,{variant:"compact",kind:"portrait"}):"";
-  const cartouche=state?.label?`<span class="merc-mini-state merc-mini-state--${esc(state.kind||"ready")}"${state.title?` title="${esc(state.title)}"`:""}>${esc(state.label)}</span>`:"";
+  const cartouche=state?.label?`<span class="merc-mini-state merc-mini-state--${esc(state.kind||"ready")}"${state.title?` data-bulle="${esc(state.title)}"`:""}>${esc(state.label)}</span>`:"";
   return `<div class="merc-mini" data-merc-hover="${esc(c.id)}" data-character-id="${esc(c.id)}">
       <span class="merc-mini-portrait">${portrait}</span>
-      <button type="button" class="merc-mini-name" data-character-id="${esc(c.id)}" title="Voir la fiche complète">${esc(c.name)}</button>
+      <button type="button" class="merc-mini-name" data-character-id="${esc(c.id)}" data-bulle="Voir la fiche complète">${esc(c.name)}</button>
       ${stars}${cartouche}
     </div>`;
 }
@@ -26,7 +26,7 @@ const renderMercMinis=(items)=>items.length?`<div class="merc-minis">${items.joi
 function renderMercChip(c){
   if(!c) return "";
   const portrait=typeof renderAvatar==="function"?renderAvatar(c,{variant:"compact",kind:"portrait"}):"";
-  return `<span class="merc-chip" data-merc-hover="${esc(c.id)}" data-character-id="${esc(c.id)}" title="Voir la fiche complète"><span class="merc-chip-portrait">${portrait}</span><b>${esc(c.name)}</b></span>`;
+  return `<span class="merc-chip" data-merc-hover="${esc(c.id)}" data-character-id="${esc(c.id)}" data-bulle="Voir la fiche complète"><span class="merc-chip-portrait">${portrait}</span><b>${esc(c.name)}</b></span>`;
 }
 // Le titulaire d'un poste (intendant, médecin, directeur, maîtres) ou un lieutenant : sa petite fiche, son titre au
 // cartouche (le détail au survol du cartouche), ses actions en boutons capitaine. En tête de l'Intendance, l'intendant
@@ -64,6 +64,8 @@ function showMercHover(anchor){
   const box=mercHoverBox();
   box.innerHTML=renderMercenaryHoverCard(c);
   box.hidden=false;
+  // La carte prend la place de la petite bulle de l'élément survolé (picto-ui.js), ouverte sans délai.
+  if(typeof hidePictoTip==="function") hidePictoTip();
   const card=box.querySelector(".hover-card");
   if(!card) return;
   if(typeof fitHoverCard==="function") fitHoverCard(card);

@@ -38,10 +38,11 @@
   const manuals=node?require("./spell-manuals.js"):root.MercenairesSpellManuals;
   const persuasion=node?require("./persuasion.js"):root.MercenairesPersuasion;
   const oldSteward=node?require("./old-steward.js"):root.MercenairesOldSteward;
-  const api=factory(history,manuals,persuasion,oldSteward);
+  const words=node?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
+  const api=factory(history,manuals,persuasion,oldSteward,words);
   if(node) module.exports=api;
   root.MercenairesSpellStudy=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Manuals,Persuasion,OldSteward){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Manuals,Persuasion,OldSteward,Words){
   const TRANSMISSION="Transmission du savoir";
   function referenceConstant(reference,code,fallback){
     const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
@@ -125,11 +126,14 @@
     }
     function roomFor(spell){ return spell?camp.roomOfSchool(spell.ecole):null; }
 
+    // Parti ou sur le départ : la raison, la même pour apprendre, perfectionner et enseigner (audit, Idan, 2026-12-27 :
+    // apprendre disait « Il part en mission demain » même déjà parti). "" s'il est au camp.
+    function missionReason(state,m){ return Words.missionReason(m,camp.expeditionOf(state,m.id)); }
     // Peut-on lui proposer d'apprendre ce manuel ? {ok, spell, room} ou {ok:false, reason}.
     function canStudy(state,m,item,{retry=false}={}){
       const check=manuals.canLearn(state,m,item);
       if(!check.ok) return check;
-      if(camp.expeditionOf(state,m.id)) return no("Il part en mission demain.");
+      if(missionReason(state,m)) return no(missionReason(state,m));
       const busy=busyReason(state,m.id)||elsewhere(state,m.id);
       if(busy) return no(busy);
       const room=roomFor(check.spell);
@@ -212,7 +216,7 @@
       if(!m) return no("Mercenaire introuvable.");
       const known=(m.spells||[]).find(s=>s.code===spell.code);
       if(!known) return no("Il ne connaît pas ce sort.");
-      if(camp.expeditionOf(state,m.id)) return no(camp.expeditionOf(state,m.id).status==="scheduled"?"Il part en mission demain.":"Il est en mission.");
+      if(missionReason(state,m)) return no(missionReason(state,m));
       const busy=busyReason(state,m.id)||elsewhere(state,m.id);
       if(busy) return no(busy);
       const room=roomFor(spell);
@@ -342,7 +346,7 @@
       if(study.teacherId!=null) return no("Il a déjà un professeur.");
       if(t.id===study.studentId) return no("Il ne peut pas s’enseigner le sort.");
       if(!(t.spells||[]).some(s=>s.code===study.spellCode)) return no("Il ne connaît pas ce sort.");
-      if(camp.expeditionOf(state,t.id)) return no("Il est en mission.");
+      if(missionReason(state,t)) return no(missionReason(state,t));
       const busy=busyReason(state,t.id)||elsewhere(state,t.id);
       if(busy) return no(busy);
       if(!retry&&!isCaptain(state,t)&&t.teachOfferDay===state.day) return no("Vous lui en avez déjà parlé aujourd’hui.");

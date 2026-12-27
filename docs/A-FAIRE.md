@@ -114,10 +114,14 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 215 do
 - [ ] Classes d'armure : quatre tables en code, une seule dans les données.
 - [ ] Dépenses du matin et lignes du journal.
 - [ ] Le féminin d'un mercenaire est encore testé à trois endroits (`missionFeminine`, `directorFill`, `isFemale`).
-- [ ] Audit des règles, points 9 à 25 : valeur par tier, salles accessibles, aura et fouet, tour de négociation (trois
-  fois), appui de l'intendant, Toucher d'un sort, gabarit des montures, pause des apprentissages, régression des écoles,
-  puissance de charge, compagnon prêt, qui peut partir, valeur d'une arme, bouclier et arme à deux mains, effets de la
-  qualité, salaire lu, styles de combat.
+- [x] Audit des règles, points 12 à 17 (Idan, 2026-12-27 : « Les 17 règles ») : une seule source chacune, rien n'a
+  changé en jeu. La courbe des jets (`odds.js`), l'appui de l'intendant (`old-steward.js`), le Toucher d'un sort
+  (celui du tir), le tour de négociation (`tavern.js`), le gabarit (`body-size.js`), la pause et la place des élèves
+  (`agenda.js`, `roomLearners`), le recul des écoles opposées (`progression.js`). `regles-uniques.test.js` y veille.
+- [ ] Audit des règles, points 18, 20 à 23 et 25 (identiques aujourd'hui) : puissance de charge, qui peut partir, valeur
+  d'une arme, bouclier et arme à deux mains, effets de la qualité sur la carte, styles de combat.
+- [ ] Audit des règles, points 9, 10, 11, 19 et 24 (déjà divergés, à trancher par Idan) : tier absent d'un objet, salle
+  interdite conseillée, arrondi de l'aura et part du fouet, compagnon prêt (équipé ?), salaire à 0.
 - [ ] Réduire les doublons connus en touchant chaque zone.
 
 ### À trancher par Idan

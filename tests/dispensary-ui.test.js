@@ -24,7 +24,7 @@ const rules={
   campBuildingEffects:()=>({woundFactor:.65}),expeditionOf:()=>null
 };
 const context=vm.createContext({
-  game,campaignRules:()=>rules,$:()=>box,esc:String,fmt:String,openCampScene(){},
+  game,campaignRules:()=>rules,$:()=>box,esc:String,fmt:String,openCampScene(){},MercenairesAgenda:require("../game-core/agenda.js"),
   pageWheel:fn=>event=>fn(Math.sign(event.deltaY)),
   document:{body:{style:{setProperty(key,value){background=value;}}},addEventListener(type,fn){events[type]=fn;}},
   medicCopy:()=>({}),currentMedic:()=>null,medicCandidates:()=>company.roster,medicSkill:()=>47,medicRules:()=>({canOffer:()=>({ok:true})}),

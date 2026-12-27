@@ -33,10 +33,12 @@
   const oldSteward=node?require("./old-steward.js"):root.MercenairesOldSteward;
   const words=node?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
   const odds=node?require("./odds.js"):root.MercenairesOdds;
-  const api=factory(history,ports,persuasion,oldSteward,words,odds);
+  // La pause des apprentissages (agenda.js, pauseOf).
+  const agenda=typeof module!=="undefined"&&module.exports?require("./agenda.js"):root.MercenairesAgenda;
+  const api=factory(history,ports,persuasion,oldSteward,words,odds,agenda);
   if(node) module.exports=api;
   root.MercenairesArmorStudy=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words,Odds){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words,Odds,Agenda){
   const TRANSMISSION="Transmission du savoir";
   const POISONER="Empoisonnement des armes";
   function referenceConstant(reference,code,fallback){
@@ -123,7 +125,9 @@
       if(!own) return null;
       return isPlanned(own)?TEXT.planned:TEXT.active;
     }
-    const learnersIn=(state,roomCode)=>roomCode===HALL?studiesOf(state).length:0;
+    // Les élèves du bâtiment : chacun y prend une place, même en pause.
+    const learnersOf=(state,roomCode)=>roomCode===HALL?studiesOf(state):[];
+    const learnersIn=(state,roomCode)=>learnersOf(state,roomCode).length;
     // Ce qu'il apprendrait : un port d'armure (« Légère »…) ou l'aptitude ; null s'il sait déjà tout.
     const nextClass=m=>RULE.next(m);
     const affinityWithCaptain=(state,m)=>Number(affinity?.memberAffinity?.(captainOf(state),m)?.total)||0;
@@ -219,9 +223,8 @@
       for(const study of [...studies]){
         const m=memberOf(state,study.studentId);
         if(!m){ studies.splice(studies.indexOf(study),1); continue; }
-        // Parti en mission (Idan, 2026-12-01) : en pause ; il reprend à son retour une fois reposé (ni blessé ni fatigué),
-        // sa place l'attend.
-        if(camp.awayOf?.(state,m.id)||m.recovery) continue;
+        // En pause (agenda.js, pauseOf) : en mission ou au repos ; sa place l'attend.
+        if(Agenda.pauseOf(state,m,camp.awayOf)) continue;
         if(isPlanned(study)){
           if(state.day<Number(study.startDay)) continue;
           study.status="active";
@@ -262,7 +265,7 @@
       return {ok:true,mercenary:m,affinityDelta,study};
     }
 
-    return {constants:C,course,HALL,lower,studiesOf,studyById,studyOf,isPlanned,busyReason,learnersIn,nextClass,canStudy,offerChance,offer,retry,
+    return {constants:C,course,HALL,lower,studiesOf,studyById,studyOf,isPlanned,busyReason,learnersOf,learnersIn,nextClass,canStudy,offerChance,offer,retry,
       dailyChance,advance,stop};
   }
   const createArmorStudyRules=options=>createAptitudeStudyRules({...options,course:"armor"});

@@ -40,10 +40,12 @@
   const oldSteward=node?require("./old-steward.js"):root.MercenairesOldSteward;
   const words=node?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
   const odds=node?require("./odds.js"):root.MercenairesOdds;
-  const api=factory(history,manuals,persuasion,oldSteward,words,odds);
+  // La pause des apprentissages (agenda.js, pauseOf).
+  const agenda=typeof module!=="undefined"&&module.exports?require("./agenda.js"):root.MercenairesAgenda;
+  const api=factory(history,manuals,persuasion,oldSteward,words,odds,agenda);
   if(node) module.exports=api;
   root.MercenairesSpellStudy=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Manuals,Persuasion,OldSteward,Words,Odds){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Manuals,Persuasion,OldSteward,Words,Odds,Agenda){
   const TRANSMISSION="Transmission du savoir";
   function referenceConstant(reference,code,fallback){
     const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
@@ -100,7 +102,7 @@
     // blessé ni fatigué : « Une fois reposé »), là où il en était ; sa place l'attend. Un professeur parti n'aide pas
     // l'élève tant qu'il n'est pas rentré.
     const awayOf=(state,id)=>id!=null&&camp?.awayOf?camp.awayOf(state,id):null;
-    const paused=(state,m)=>Boolean(awayOf(state,m?.id)||m?.recovery);
+    const paused=(state,m)=>Boolean(Agenda.pauseOf(state,m,awayOf));
     // Le professeur compte pour le test du matin testDay s'il enseignait la veille (accepté avant testDay − 1) et qu'il est
     // au camp.
     const teacherCounts=(state,study,testDay)=>study.teacherId!=null&&!(Number(study.teacherFrom)>=testDay)&&!awayOf(state,study.teacherId);
@@ -113,7 +115,9 @@
       if(teachingOf(state,mercenaryId)) return "Il enseigne un sort à l’École de magie.";
       return null;
     }
-    const learnersIn=(state,roomCode)=>studiesOf(state).filter(s=>s.room===roomCode).length;
+    // Les élèves d'une salle : chacun y prend une place, même en pause.
+    const learnersOf=(state,roomCode)=>studiesOf(state).filter(s=>s.room===roomCode);
+    const learnersIn=(state,roomCode)=>learnersOf(state,roomCode).length;
     const affinityWithCaptain=(state,m)=>Number(affinity?.memberAffinity?.(captainOf(state),m)?.total)||0;
     // Affinité de « who » envers « toward » (peuple, culture, alignement), comme envers le capitaine.
     const feeling=(toward,who)=>Number(affinity?.affinity?.(toward,who)?.total)||0;
@@ -415,7 +419,7 @@
       return {ok:true,mercenary:m,affinityDelta,study};
     }
 
-    return {constants:C,studiesOf,studyById,studyOf,teachingOf,busyReason,learnersIn,canStudy,offerChance,offer,retryOffer,canPerfect,perfectXp,perfect,dailyChance,
+    return {constants:C,studiesOf,studyById,studyOf,teachingOf,busyReason,learnersOf,learnersIn,canStudy,offerChance,offer,retryOffer,canPerfect,perfectXp,perfect,dailyChance,
       learnedLevel,advance,canTeach,teachChance,offerTeacher,retryTeacher,releaseTeacher,stop,isPlanned};
   }
 

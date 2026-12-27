@@ -987,6 +987,12 @@
     const MEMORIAL={code:"memorial",name:reference?.memorial?.panel?.name||"Mémorial",school:"Nécromancie",
       deathsPerLevel:Math.max(1e-9,referenceConstant(reference,"camp.memorial.deaths_per_level",10)),
       places:Math.max(0,Math.floor(referenceConstant(reference,"camp.memorial.places",1)))};
+    // Les élèves qui apprennent dans une salle (un sort, un port d'armure, l'empoisonnement) : chacun y prend une place,
+    // même en pause. [{kind: "spell" | "armor" | "poison", study}], dans cet ordre.
+    function roomLearners(state,code){
+      const of=(kind,rules)=>rules?rules.learnersOf(state,code).map(study=>({kind,study})):[];
+      return [...of("spell",spellStudy),...of("armor",armorStudy),...of("poison",poisonStudy)];
+    }
     function trainingRooms(state){
       const rooms=[];
       for(const hall of TRAINING_HALLS){
@@ -1305,9 +1311,8 @@
       if(!schoolTraining||!rooms.length){ delete camp.schoolDay; return null; }
       const captain=rosterOf(state).find(m=>m.id===state.company.captainId)||null;
       const candidates=rosterOf(state).filter(m=>m!==captain&&!offField(state,m)&&trainingAvailable(state,m));
-      // Les places prises par les élèves qui apprennent un sort ne sont plus libres.
-      for(const room of rooms) room.places=Math.max(0,room.places-(spellStudy?spellStudy.learnersIn(state,room.code):0)
-        -(armorStudy?armorStudy.learnersIn(state,room.code):0)-(poisonStudy?poisonStudy.learnersIn(state,room.code):0));
+      // Les places prises par les élèves qui apprennent (un sort, une armure, l'empoisonnement) ne sont plus libres.
+      for(const room of rooms) room.places=Math.max(0,room.places-roomLearners(state,room.code).length);
       // Les conseils du capitaine qui valent ce matin (donnés avant aujourd'hui).
       const advice={};
       for(const m of candidates){
@@ -2065,7 +2070,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomLearners,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,

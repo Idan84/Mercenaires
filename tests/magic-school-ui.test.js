@@ -21,7 +21,7 @@ const rules={
 const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}},referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 // La liste « Nommer un directeur » lit la règle du poste (school-director.js, canOffer ; audit, Idan, 2026-12-27).
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,MercenairesCampPosts:{postOf:()=>null,postName:require("../game-core/camp-posts.js").postName},
-  MercenairesSchoolDirector:require("../game-core/school-director.js"),MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),
+  MercenairesSchoolDirector:require("../game-core/school-director.js"),MercenairesAgenda:require("../game-core/agenda.js"),MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
 for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])

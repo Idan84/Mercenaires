@@ -8,17 +8,18 @@ Dernière mise à jour : 2026-12-27.
 
 ## Factorisation (audit du 2026-12-27)
 
-Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mots), étape 3a en partie (un seul grisé,
-`prototype-web/commun.css`). Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
+Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mots), étape 3a dans le jeu (un seul grisé,
+un seul bouton brun et rouge, une seule croix, dans `prototype-web/commun.css` et `.cap-btn`). Le détecteur de doublons
+tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 
 ### Je peux le faire seul
 
 Étape 3, les grosses retouches du design (une planche avant / après à chaque fois) :
 
-- [ ] Bouton brun et rouge : une seule découpe en neuf morceaux, coins préservés, survol rouge, même couleur de texte
-  (galerie, Mémorial, Journal, arrivée en mission, Intendance, marchés ; dans la bible, `.bouton` et `.bouton-eq`).
-- [ ] Croix de fermeture : une seule classe à la place de `.sheet-close`, `.register-close`, `.plain-close`, `.x` et
-  des autres ; un seul sélecteur pour le focus.
+- [x] Bouton brun et rouge dans le jeu : `.cap-btn`, coins préservés, survol rouge, même couleur de texte, texte
+  placé comme le « Discuter » de la bible (galerie, Mémorial, Journal, arrivée en mission, Intendance, marchés).
+- [ ] Bible : `.bouton-eq` passe sur le même bouton brun ; l'onglet choisi de la galerie (`.stabs button.sel`).
+- [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
 - [ ] Cadre du parchemin : une seule technique ; l'épaisseur et l'ombre en jetons.
 - [ ] Jetons de la charte redéfinis localement (même nom, autre valeur).
 - [ ] Bulles de la fiche complète : une seule définition au lieu de trois.
@@ -28,7 +29,7 @@ Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mo
 - [ ] Infobulles : les `title=` natifs deviennent des `data-bulle` (survol, galerie, dortoir, marché, bouton Discuter
   de la bible).
 - [ ] Marché de Serge : « Or insuffisant » devient le mot commun « Pas assez d’or », en bulle.
-- [ ] Images en double (par exemple `assets/arrival/brown.webp`, identique à `assets/creation/bouton-brun.webp`).
+- [ ] Images en double (les boutons de l'arrivée en mission sont faits ; chercher les autres).
 
 Étape 4, au fil de l'eau (ce qui ne casse rien aujourd'hui) :
 
@@ -58,6 +59,7 @@ Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mo
 - [ ] Dispensaire (« blessures −X % ») et logements des animaux (« N places ») : une ligne d'effet dans
   `camp-buildings.json` (elle s'afficherait en tête de leur parchemin) ?
 - [ ] Cachot : la pastille « Fatigué · sans lit » et la fatigue qui s'arrête le matin où un lit se libère.
+- [ ] Croix : bordeaux partout (le Dortoir et la Construction avaient une croix encre) ; encre partout, ou bordeaux ?
 
 ## Autres chantiers en attente
 

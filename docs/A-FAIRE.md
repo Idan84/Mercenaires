@@ -26,10 +26,10 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4).
 - [ ] Recette des cuirs encore recopiée hors de `culture-cuirs.js`.
 - [ ] Bible : le préambule recopié dans chaque rendu passe dans `css_commun` ; `.bouton--off` lit le grisé commun.
-- [ ] Infobulles : les `title=` natifs deviennent des `data-bulle` (survol, galerie, dortoir, marché, bouton Discuter
-  de la bible).
-- [ ] Marché de Serge : « Or insuffisant » devient le mot commun « Pas assez d’or », en bulle.
-- [ ] Images en double (les boutons de l'arrivée en mission sont faits ; chercher les autres).
+- [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).
+- [ ] Bible : le bouton Discuter garde un `title=` natif.
+- [x] Marché de Serge et marchands : « Pas assez d’or », le mot commun, en bulle.
+- [x] Images en double : l'arrivée en mission lit les images du kit, des pictos et de la fiche (sept copies retirées).
 
 Étape 4, au fil de l'eau (ce qui ne casse rien aujourd'hui) :
 
@@ -59,6 +59,8 @@ tourne dans la CI (`scripts/doublons.js`, 226 doublons connus).
 - [ ] Dispensaire (« blessures −X % ») et logements des animaux (« N places ») : une ligne d'effet dans
   `camp-buildings.json` (elle s'afficherait en tête de leur parchemin) ?
 - [ ] Cachot : la pastille « Fatigué · sans lit » et la fatigue qui s'arrête le matin où un lit se libère.
+- [ ] Taverne : la table « Alternate table 1 » a deux dépôts identiques (`depot-a3ee57`, `depot-a9697c`) ; elle sort
+  donc deux fois plus souvent que les autres. On en retire un ?
 - [ ] Croix : bordeaux partout (le Dortoir et la Construction avaient une croix encre) ; encre partout, ou bordeaux ?
 
 ## Autres chantiers en attente

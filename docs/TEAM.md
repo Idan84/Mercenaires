@@ -82,6 +82,16 @@ La mise en ligne (`test` → `main`) attend le feu vert d'Idan.
 Aucun agent ne travaille spontanément : il faut qu'une session soit lancée. GitHub garde et transmet le travail d'une
 session à l'autre.
 
+### Cartes des bâtiments (Idan, 2026-12-28)
+
+« Un module commun au Ludus et à l'Académie […] au lieu de refaire à chaque fois » : toutes les cartes de bâtiment (le
+décor, ses salles en calques cliquables, le zoom vers la salle) passent par un seul module,
+`prototype-web/building-map-ui.js`, et un seul format de données, `data/reference/building-maps.json`, décrit dans
+`data/reference/CATALOG.md` (§ Cartes des bâtiments). Pour un nouveau bâtiment, Chatty livre ses images dans
+`prototype-web/assets/<bâtiment>/` (webp, noms sans accents) et son entrée dans `building-maps.json`, à ce format, sans
+nouveau module ni format à côté. Les zones de clic se calculent d'après la transparence des calques
+(`node scripts/contours-cartes.js <code du bâtiment>`).
+
 ### Règle d'or
 
 `docs/design/` est la règle, le code est son implémentation. Si les deux divergent, on ne choisit pas en silence : on

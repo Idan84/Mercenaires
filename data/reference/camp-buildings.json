@@ -497,7 +497,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-ludus_force",
       "effets_niveau": []
     },
     {
@@ -522,7 +522,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-ludus_endurance",
       "effets_niveau": []
     },
     {
@@ -547,7 +547,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-ludus_speed",
       "effets_niveau": []
     },
     {
@@ -572,7 +572,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-ludus_dodge",
       "effets_niveau": []
     },
     {
@@ -597,7 +597,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-ludus_constitution",
       "effets_niveau": []
     },
     {
@@ -647,7 +647,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-survival_fire",
       "effets_niveau": []
     },
     {
@@ -672,7 +672,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-survival_cold",
       "effets_niveau": []
     },
     {
@@ -697,7 +697,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-survival_lightning",
       "effets_niveau": []
     },
     {
@@ -722,7 +722,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-survival_poison",
       "effets_niveau": []
     },
     {
@@ -747,7 +747,7 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-survival_stealth",
       "effets_niveau": []
     },
     {

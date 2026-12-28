@@ -5,8 +5,7 @@
 // focus, sans sortir de l'écran ; elle vit dans la fenêtre ouverte (fiche) ou dans la page.
 let itemCards=null;
 function itemCardRules(){
-  if(!itemCards&&game.referenceData) itemCards=MercenairesItemCard.createItemCards({reference:game.referenceData,
-    gearQuality:typeof combatEngine==="function"?item=>combatEngine()?.gearQuality?.(item):null});
+  if(!itemCards&&game.referenceData) itemCards=MercenairesItemCard.createItemCards({reference:game.referenceData});
   return itemCards;
 }
 
@@ -43,7 +42,7 @@ function cardRow(label,value,tone=""){
   return `<div class="item-card-row${tone?" item-card-row--"+tone:""}"><dt>${esc(label)}</dt><dd>${value}</dd></div>`;
 }
 
-// Dégâts d'une arme en PV, qualité comprise, avant la Force du porteur et l'armure de la cible (Idan, 2026-10-30 :
+// Dégâts d'une arme en PV, tier compris, avant la Force du porteur et l'armure de la cible (Idan, 2026-10-30 :
 // pas de dés ni de recette de calcul, ce que l'arme fait) : 10 × le dé, du plus petit au plus grand jet.
 function damageRange(dice,factor=1){
   const m=String(dice||"").match(/^(\d*)D(\d+)$/i);

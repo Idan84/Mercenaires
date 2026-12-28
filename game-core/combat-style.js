@@ -11,7 +11,7 @@
 // - Guerrier : son style, sa valeur de style la plus haute (Combat à deux armes, à deux mains, à une main, Boucliers) ;
 //   son arme, la meilleure pour ce style (deux armes : la main secondaire, sa meilleure arme légère, sinon la dague).
 // L'armure, parmi celles qu'il sait porter : la meilleure mesure contre les vrais ennemis du jeu (normal, vétéran, élite ;
-// enemy-archetypes.json), au niveau 1 de qualité correcte : le mage, la réussite de ses sorts ÷ les dégâts qu'il prend ;
+// enemy-archetypes.json), au niveau 1, sans tier (ni bonus ni malus de tier) : le mage, la réussite de ses sorts ÷ les dégâts qu'il prend ;
 // le tireur, ses dégâts ÷ ceux qu'il prend, Discrétion comprise (caché, il ne prend rien et tire dans le dos) ; le
 // guerrier, ses dégâts ÷ ceux qu'il prend au contact (le bouclier bloque, le saï pare).
 // Module pur (portage Unreal) : le moteur de combat, la magie, le profil (game-core/mercenary-profile.js : strike,
@@ -63,10 +63,11 @@
     const bestOf=(c,list,weight=()=>1)=>list.map(name=>({name,score:value(c,name)*weight(name),raw:value(c,name)}))
       .sort((a,b)=>b.score-a.score||b.raw-a.raw||a.name.localeCompare(b.name,"fr"))[0]||null;
 
-    // Un mercenaire équipé pour l'essai : ses objets retirés (sa nature), le kit donné au niveau 1, qualité correcte.
+    // Un mercenaire équipé pour l'essai : ses objets retirés (sa nature), le kit donné au niveau 1, sans tier (item-rules.js :
+    // ni bonus ni malus de tier).
     function kit(c,{main=null,off=null,armor="Vêtements",twoHands=false}={}){
       const items=[],slots={};
-      const add=(id,name,itemType,slot)=>{ items.push({id,name,itemType,tier:1,qualityCode:"standard",slot,owner:c?.id??null}); slots[slot]=id; };
+      const add=(id,name,itemType,slot)=>{ items.push({id,name,itemType,slot,owner:c?.id??null}); slots[slot]=id; };
       if(main) add("style-main",main,"weapon","weapon_set_1_main");
       if(off) add("style-off",off,"weapon","weapon_set_1_off");
       if(armor) add("style-armor",armor,"armor","armor");

@@ -24,7 +24,7 @@ const files={
   d6Scale:"d6-generation-scale.json",generationMatrix:"generation-matrix.json",skills:"skills.json",
   characteristics:"characteristics.json",formulaConstants:"formula-constants.json",weapons:"weapons.json",
   baseArmors:"base-armors.json",boots:"boots.json",belts:"belts.json",amulets:"amulets.json",capes:"capes.json",
-  gloves:"gloves.json",pants:"pants.json",rings:"rings.json",helmets:"helmets.json",itemQualities:"item-qualities.json",
+  gloves:"gloves.json",pants:"pants.json",rings:"rings.json",helmets:"helmets.json",itemTiers:"item-tiers.json",
   itemTitles:"item-titles.json",equipmentSlots:"equipment-slots.json",startingEquipmentGeneration:"starting-equipment-generation.json",
   binaryAptitudeGrants:"binary-aptitude-grants.json",alignmentGeneration:"alignment-generation.json"
 };
@@ -81,16 +81,16 @@ assert.doesNotMatch(missionUi,/character\.pvMax/,"la mission lit les PV max de l
 // La fiche : les lignes du détail.
 const {effects}=createEquipmentEffects({engine});
 const e=effects(tank.character);
-assert.deepEqual(e.Constitution.lines.map(l=>[l.label,l.percent]),[["Casque de constitution",5]]);
-assert.deepEqual(e["Puissance magique"].lines.map(l=>[l.label,l.percent]),[["Casque de constitution",-20]]);
-assert.deepEqual(e.Vitesse.lines.map(l=>[l.label,l.delta,l.reason]),[["Casque de constitution",-4,"helmet"]]);
+assert.deepEqual(e.Constitution.lines.map(l=>[l.label,l.percent]),[["Casque de constitution (Usée)",5]]);
+assert.deepEqual(e["Puissance magique"].lines.map(l=>[l.label,l.percent]),[["Casque de constitution (Usée)",-20]]);
+assert.deepEqual(e.Vitesse.lines.map(l=>[l.label,l.delta,l.reason]),[["Casque de constitution (Usée)",-4,"helmet"]]);
 near(e["Compagnon animal"].value,30);
 near(effects(wearer("Chapeau du dresseur",4).character)["Compagnon animal"].value,36);
 assert.deepEqual(effects(wearer("Chapeau d’intelligence",4).character).Initiative.lines.map(l=>[l.label,l.delta]),[["Intelligence avec l’équipement",2.5]]);
 
 // La carte d'objet.
 const cards=createItemCards({reference});
-const card=cards.card({itemType:"helmet",name:"Casque de constitution",tier:2,qualityCode:"standard"});
+const card=cards.card({itemType:"helmet",name:"Casque de constitution",tier:2});
 assert.equal(card.title,"Heaume à plumet");
 assert.equal(card.category,"Casque");
 assert.deepEqual([card.stat,card.bonus,card.malus,card.opposites,card.speed],["Constitution",10,15,["Puissance magique"],3]);
@@ -98,21 +98,21 @@ const ui=fs.readFileSync(path.join(ROOT,"prototype-web","item-card-ui.js"),"utf8
 const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const {renderItemCard}=new Function("game","esc","MercenairesItemCard","equipmentArt","document",ui+"\nreturn {renderItemCard};")(
   {referenceData:reference},esc,{createItemCards},()=>null,undefined);
-const html=renderItemCard({itemType:"helmet",name:"Casque de constitution",tier:2,qualityCode:"standard"});
+const html=renderItemCard({itemType:"helmet",name:"Casque de constitution",tier:2});
 // Les lignes seules, sans phrase qui les répète (Idan, 2026-10-30).
 assert.match(html,/item-card-row--bonus"><dt>Constitution<\/dt><dd>\+10 %<\/dd>/);
 assert.match(html,/item-card-row--malus"><dt>Puissance magique<\/dt><dd>−15 %<\/dd>/);
 assert.match(html,/item-card-row--malus"><dt>Vitesse<\/dt><dd>−3<\/dd>/);
-// La gêne aux sorts (Idan, 2026-11-09 : « encore 5 pour les casques ») : × le malus de la qualité, comme magic.js.
+// La gêne aux sorts (Idan, 2026-11-09 : « encore 5 pour les casques ») : × le malus du tier, comme magic.js.
 assert.equal(card.magic,5);
 assert.match(html,/item-card-row--malus"><dt>Magie<\/dt><dd>−5<\/dd>/);
-assert.doesNotMatch(renderItemCard({itemType:"helmet",name:"Chapeau d’intelligence",tier:2,qualityCode:"standard"}),/<dt>Magie/);
-// Sans qualité propre, celle de son tier (combat-engine.js, gearQuality) : T1, usée, × 1,2.
-const tierCards=createItemCards({reference,gearQuality:item=>engine.gearQuality(item)});
+assert.doesNotMatch(renderItemCard({itemType:"helmet",name:"Chapeau d’intelligence",tier:2}),/<dt>Magie/);
+// Le malus de son tier (item-tiers.json) : T1 × 1,2, T4 × 0,6.
+const tierCards=createItemCards({reference});
 near(tierCards.card({itemType:"helmet",name:"Casque de constitution",tier:1}).magic,6);
 near(tierCards.card({itemType:"helmet",name:"Casque de constitution",tier:4}).magic,3);
 assert.doesNotMatch(html,/item-card-traits|Ajoute|Retire|Pèse/);
-assert.match(renderItemCard({itemType:"helmet",name:"Chapeau du dresseur",tier:4,qualityCode:"luxury"}),/<dt>Compagnon animal<\/dt><dd>\+20 %<\/dd>/);
+assert.match(renderItemCard({itemType:"helmet",name:"Chapeau du dresseur",tier:4}),/<dt>Compagnon animal<\/dt><dd>\+20 %<\/dd>/);
 for(const h of helmets){
   const titles=reference.itemTitles.rows.find(r=>r.nom===h.nom);
   assert.ok(titles&&titles.famille==="casque",h.nom);
@@ -120,7 +120,7 @@ for(const h of helmets){
 }
 
 // Valeur cachée : 100 PO de base, comme les autres objets à bonus.
-assert.equal(createItemValues({reference}).value({itemType:"helmet",name:"Chapeau d’intelligence",tier:2,qualityCode:"standard"}),300);
+assert.equal(createItemValues({reference}).value({itemType:"helmet",name:"Chapeau d’intelligence",tier:2}),300);
 
 // Échanges : l'emplacement Casque / Chapeau ne prend qu'un casque ou un chapeau.
 const deals=createEquipmentDeals({reference,random:()=>0,affinityRules:{memberAffinity:()=>({total:0})}});

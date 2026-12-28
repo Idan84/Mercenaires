@@ -14,7 +14,7 @@ const reference={
   weapons:read("weapons.json"),
   skills:read("skills.json"),
   baseArmors:read("base-armors.json"),
-  itemQualities:read("item-qualities.json"),
+  itemTiers:read("item-tiers.json"),
   dormitoryQuality:read("dormitory-quality.json")
 };
 const s=core.createSimulator({

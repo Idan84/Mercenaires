@@ -516,7 +516,7 @@ assert.ok(magieCss.includes("background:var(--cuir-voile),var(--cuir-teinte),var
 assert.doesNotMatch(magieCss,/velours/);
 assert.ok(magieCss.includes("assets/fiche/competences/dorure.webp"));
 // Un objet qui retire (le malus d'un casque) : en rouge ; les objets pareils (six bagues) : une case, leur nombre, leur somme.
-assert.match(ui,/cadre:FICHE_VIEW\.cadreTier\(item\.tier\),qualite:item\.qualityName\|\|"",tier:[^,]+,brut,effet,malus:brut<0\}\)/);
+assert.match(ui,/cadre:FICHE_VIEW\.cadreTier\(item\.tier\),qualite:itemTier\(item\)\.nom\|\|"",tier:[^,]+,brut,effet,malus:brut<0\}\)/);
 assert.match(ui,/const k=\[o\.nom,o\.tier,o\.qualite,o\.malus\]\.join\("\|"\)/);
 assert.match(ui,/valeur:signe\(o\.brut\),plusieurs:o\.nombre>1,/);
 // Beaucoup d'objets différents (Idan, 2026-12-08 : « 6 objets différents ! ») : à partir de 3, de petites cases, le total
@@ -542,12 +542,12 @@ assert.match(tiroirHtml,/Point faible : réserve de mana<\/h5><dl class="k-liste
 assert.doesNotMatch(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,tiroir:{...tiroir,conseils:null}}}),/class="conseils/);
 // Les règles des conseils (full-sheet-ui.js) : pas d'intendant ou aucun sort connu, rien ; le point faible sous le milieu de la
 // compagnie ; les objets lus dans les tables (un nouvel objet y entre tout seul), au stock ou chez le marchand du jour ; la
-// salle construite (trainingRooms) ; la qualité et le tier du moteur.
+// salle construite (trainingRooms) ; le tier du moteur.
 assert.match(ui,/if\(!intendant\|\|!\(Array\.isArray\(c\.spells\)&&c\.spells\.length\)\) return null;/);
 assert.match(ui,/const faible=axes\.filter\(a=>a\.faible!=null&&a\.faible>\.5\)/);
 assert.match(ui,/for\(const key of \["boots","belts","amulets","capes","gloves","pants","rings","helmets"\]\)/);
 assert.match(ui,/rules\.trainingRooms\(state\)\.filter\(r=>r\.trains===nom&&rules\.roomAllows\(r,c\)\)/,"la salle construite où il peut aller (ficheSallesPour)");
-assert.match(ui,/engine\.gearQuality\(\{\.\.\.p\.item,tier:t\+1\}\)/);
+assert.match(ui,/itemTier\(\{\.\.\.p\.item,tier:t\+1\}\)/,"le tier au-dessus, par son nom");
 // Les entraves pièce par pièce (magic.js) : leur somme est l'entrave.
 assert.match(read("game-core/magic.js"),/function gearPenalty\(unit\)\{\s*return gearPenaltyLines\(unit\)\.reduce\(\(total,line\)=>total\+line\.value,0\);/);
 // La case garde son choix quand la fiche se redessine, et d'un mercenaire à l'autre (FICHE.cases).
@@ -1513,10 +1513,10 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   const {createCombatEngine}=require("../game-core/combat-engine.js"),{createEquipmentEffects}=require("../game-core/equipment-effects.js");
   const {createMagicRules}=require("../game-core/magic.js"),{createItemCards}=require("../game-core/item-card.js");
   const MercenairesEquipmentCompare=require("../game-core/equipment-compare.js"),{createGenerator}=require("../game-core/mercenary-generator.js");
-  const engine=createCombatEngine(ref),cartes=createItemCards({reference:ref,gearQuality:i=>engine.gearQuality(i)});
+  const engine=createCombatEngine(ref),cartes=createItemCards({reference:ref});
   let seed=11;const generator=createGenerator(ref,{random:()=>((seed=(seed*16807)%2147483647)/2147483647),nameGenerator:(p,id)=>p+" "+id});
   const cap=generator.createCaptain({id:1}),m=generator.createMercenary({id:2,captain:cap});
-  let n=0;const objet=(itemType,name,extra={})=>({id:"o"+(++n),itemType,name,tier:2,qualityCode:"standard",...extra});
+  let n=0;const objet=(itemType,name,extra={})=>({id:"o"+(++n),itemType,name,tier:2,...extra});
   m.items=[objet("armor","Armure de cuir",{templateId:"armor:leather_armor",id:"cuir"}),objet("weapon","Massue",{id:"massue"}),objet("ring","Bague de la chance",{id:"bague"})];
   m.equipment={slots:{...Object.fromEntries(Object.keys(m.equipment?.slots||{}).map(s=>[s,null])),armor:"cuir",weapon_set_1_main:"massue"}};
   const stock=[objet("armor","Armure de plates",{templateId:"armor:plate_armor"}),objet("armor","Vêtements",{templateId:"armor:clothes"}),

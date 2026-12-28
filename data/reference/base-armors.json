@@ -70,6 +70,10 @@
     {
       "source": "Prix de base (PO)",
       "key": "prix_base"
+    },
+    {
+      "source": "Matière (Idan, 2026-12-28 : « une propriété unique (non-visible) sur chaque item » ; « C'est la même propriété du T1 au T4 ») : Métal, Tissu, Bois, Cuir, Bijoux ou Poudre",
+      "key": "matiere"
     }
   ],
   "row_count": 8,
@@ -90,7 +94,8 @@
       "resistance_perforant": 28,
       "resistance_tranchant": 36,
       "type_armure": "Lourde",
-      "prix_base": 600
+      "prix_base": 600,
+      "matiere": "Métal"
     },
     {
       "nom": "Vêtements",
@@ -108,7 +113,8 @@
       "resistance_perforant": 1,
       "resistance_tranchant": 2,
       "type_armure": "Vêtement",
-      "prix_base": 20
+      "prix_base": 20,
+      "matiere": "Tissu"
     },
     {
       "nom": "Gambison",
@@ -126,7 +132,8 @@
       "resistance_perforant": 4,
       "resistance_tranchant": 7,
       "type_armure": "Légère",
-      "prix_base": 60
+      "prix_base": 60,
+      "matiere": "Tissu"
     },
     {
       "nom": "Armure d'écailles",
@@ -144,7 +151,8 @@
       "resistance_perforant": 22,
       "resistance_tranchant": 28,
       "type_armure": "Lourde",
-      "prix_base": 380
+      "prix_base": 380,
+      "matiere": "Métal"
     },
     {
       "nom": "Cotte de mailles",
@@ -162,7 +170,8 @@
       "resistance_perforant": 14,
       "resistance_tranchant": 26,
       "type_armure": "Intermédiaire",
-      "prix_base": 260
+      "prix_base": 260,
+      "matiere": "Métal"
     },
     {
       "nom": "Brigandine",
@@ -180,7 +189,8 @@
       "resistance_perforant": 20,
       "resistance_tranchant": 23,
       "type_armure": "Intermédiaire",
-      "prix_base": 220
+      "prix_base": 220,
+      "matiere": "Cuir"
     },
     {
       "nom": "Armure de cuir",
@@ -198,7 +208,8 @@
       "resistance_perforant": 7,
       "resistance_tranchant": 12,
       "type_armure": "Légère",
-      "prix_base": 90
+      "prix_base": 90,
+      "matiere": "Cuir"
     },
     {
       "nom": "Cuir renforcé",
@@ -216,7 +227,8 @@
       "resistance_perforant": 13,
       "resistance_tranchant": 16,
       "type_armure": "Intermédiaire",
-      "prix_base": 160
+      "prix_base": 160,
+      "matiere": "Cuir"
     }
   ]
 }

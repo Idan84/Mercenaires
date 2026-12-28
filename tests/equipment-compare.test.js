@@ -22,7 +22,7 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
 const engine=createCombatEngine(reference);
 const effects=createEquipmentEffects({engine});
 const magic=createMagicRules({reference,combat:engine});
-const cards=createItemCards({reference,gearQuality:item=>engine.gearQuality(item)});
+const cards=createItemCards({reference});
 const comp=createEquipmentCompare({engine,effects,magic,cards});
 
 let seed=7;
@@ -37,7 +37,7 @@ const nu=()=>{
   return m;
 };
 let n=0;
-const objet=(itemType,name,extra={})=>({id:"o"+(++n),itemType,name,tier:2,qualityCode:"standard",...extra});
+const objet=(itemType,name,extra={})=>({id:"o"+(++n),itemType,name,tier:2,...extra});
 const lignes=r=>r.groupes.flatMap(g=>g.lignes.map(l=>({...l,groupe:g.groupe})));
 const ligne=(r,cle)=>lignes(r).find(l=>l.cle===cle)||null;
 

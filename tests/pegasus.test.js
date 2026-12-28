@@ -125,7 +125,7 @@ const put = (u, col, row) => {
 };
 // Une épée en main (on charge au corps à corps), sans seconde main ni arme de rechange.
 const arm = (character, name) => {
-  const weapon = {id: "w-" + character.id, name, itemType: "weapon", slot: "weapon_set_1_main", owner: character.id, qualityCode: "standard"};
+  const weapon = {id: "w-" + character.id, name, itemType: "weapon", slot: "weapon_set_1_main", owner: character.id};
   character.items = [...character.items.filter(i => i.itemType !== "weapon"), weapon];
   character.equipment = {...character.equipment, slots: {...character.equipment.slots, weapon_set_1_main: weapon.id, weapon_set_1_off: null,
     weapon_set_2_main: null, weapon_set_2_off: null}};

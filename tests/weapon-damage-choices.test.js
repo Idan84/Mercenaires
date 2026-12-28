@@ -23,8 +23,8 @@ const unit=({added=null,intelligence=50,armor=null,resistances={},rp=0}={})=>({c
   stats:{Force:60,Dextérité:50,Perception:50,Endurance:40,Intelligence:intelligence,Vitesse:50,Esquive:30,Chance:0},
   resistances:{"Résistance physique":rp,...resistances},
   skills:{martial:{"Lames longues":50,"Épée longue":50}},
-  items:[{id:"w",itemType:"weapon",name:"Épée longue",tier:1,qualityCode:"standard",...(added?{addedDamageTypes:added}:{})},
-    ...(armor?[{id:"a",itemType:"armor",name:armor,tier:1,qualityCode:"standard"}]:[])],
+  items:[{id:"w",itemType:"weapon",name:"Épée longue",...(added?{addedDamageTypes:added}:{})},
+    ...(armor?[{id:"a",itemType:"armor",name:armor}]:[])],
   equipment:{slots:{weapon_set_1_main:"w",armor:armor?"a":null}}},activeSet:1,q:0,r:0,hp:500});
 
 // Les types qu'on peut ajouter : feu, froid, foudre ; ni le poison, ni l'acide, ni un type inconnu ; une fois chacun.

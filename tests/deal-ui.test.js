@@ -11,7 +11,7 @@ const recruit = require("../game-core/recruit-dialogue.js");
 const ROOT = path.resolve(__dirname, "..");
 const read = file => JSON.parse(fs.readFileSync(path.join(ROOT, "data", "reference", file), "utf8"));
 const reference = {weapons:read("weapons.json"), formulaConstants:read("formula-constants.json"), boots:read("boots.json"),
-  baseArmors:read("base-armors.json"), itemQualities:read("item-qualities.json"), itemTitles:read("item-titles.json"),
+  baseArmors:read("base-armors.json"), itemTiers:read("item-tiers.json"), itemTitles:read("item-titles.json"),
   skills:read("skills.json"), equipmentSlots:read("equipment-slots.json"), equipmentDialogue:read("equipment-dialogue.json")};
 
 // Répliques : chaque cas a ses quatre variantes, toutes différentes.
@@ -26,8 +26,7 @@ assert.equal(new Set(copy.replies.flatMap(r => r.lignes)).size, 32);
 for (const action of ["donner","retirer","troquer"]) assert.ok(copy.proposals[action] && copy.outcomes[action]);
 
 const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const item = (id, name, tier, itemType = "weapon", extra = {}) => ({id, name, tier, itemType, owner:null, slot:null,
-  qualityName:{1:"Usée",2:"Correcte",3:"Grand Luxe"}[tier], ...extra});
+const item = (id, name, tier, itemType = "weapon", extra = {}) => ({id, name, tier, itemType, owner:null, slot:null, ...extra});
 const slots = () => ({armor:null, boots:null, weapon_set_1_main:null, weapon_set_1_off:null, weapon_set_2_main:null, weapon_set_2_off:null});
 const captain = {id:1, name:"Edda Brasfort", stats:{Intelligence:60}, items:[], equipment:{slots:slots()}};
 const borin = {id:2, name:"Borin Cendremarteau", firstName:"Borin", sex:"homme", stats:{Intelligence:70}, items:[item("a", "Hachette", 1, "weapon", {owner:2, slot:"weapon_set_1_main"})],

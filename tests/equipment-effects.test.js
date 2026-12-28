@@ -11,7 +11,7 @@ const {createEquipmentEffects} = require("../game-core/equipment-effects.js");
 const ROOT = path.resolve(__dirname, "..");
 const read = file => JSON.parse(fs.readFileSync(path.join(ROOT, "data", "reference", file), "utf8"));
 const reference = {weapons:read("weapons.json"), baseArmors:read("base-armors.json"), boots:read("boots.json"), belts:read("belts.json"), amulets:read("amulets.json"), capes:read("capes.json"), gloves:read("gloves.json"), pants:read("pants.json"), rings:read("rings.json"),
-  itemQualities:read("item-qualities.json"),
+  itemTiers:read("item-tiers.json"),
   skills:read("skills.json"), formulaConstants:read("formula-constants.json")};
 const engine = createCombatEngine(reference);
 const {effects} = createEquipmentEffects({engine});
@@ -22,8 +22,8 @@ const knight = {
   stats,
   skills:{martial:{"Armes d’hast":40, "Lance":20, "Lames longues":30, "Épée longue":10, "Lames courtes":20, "Dague":20, "Combat à deux armes":50}},
   items:[
-    {id:"a", itemType:"armor", name:"Armure de plates", templateId:"armor:plate_armor", tier:1, qualityCode:"worn", qualityName:"Usée"},
-    {id:"l", itemType:"weapon", name:"Lance", tier:2, qualityCode:"standard", qualityName:"Correcte"}
+    {id:"a", itemType:"armor", name:"Armure de plates", templateId:"armor:plate_armor", tier:1},
+    {id:"l", itemType:"weapon", name:"Lance", tier:2}
   ],
   equipment:{slots:{armor:"a", weapon_set_1_main:"l"}}
 };
@@ -51,7 +51,7 @@ near(e.Dextérité.value, 62 - 19.2);
 
 // Deux armes en main : Dextérité / (2 − 50/100).
 const duelist = {...knight,
-  items:[{id:"s", itemType:"weapon", name:"Épée longue", tier:2, qualityCode:"standard"}, {id:"d", itemType:"weapon", name:"Dague", tier:2, qualityCode:"standard"}],
+  items:[{id:"s", itemType:"weapon", name:"Épée longue", tier:2}, {id:"d", itemType:"weapon", name:"Dague", tier:2}],
   equipment:{slots:{weapon_set_1_main:"s", weapon_set_1_off:"d"}}};
 const d = effects(duelist);
 near(d.Dextérité.value, 62 / 1.5);
@@ -61,7 +61,7 @@ assert.equal(d.Esquive.lines.length, 0, "sans armure : Esquive intacte");
 // Bottes (Idan, 2026-10-24) : + 5 / 10 / 15 / 20 % de la caractéristique de base, au combat aussi.
 const shod = character => ({...knight, stats:{...stats, Perception:50}, items:[...knight.items, character],
   equipment:{slots:{...knight.equipment.slots, boots:character.id}}});
-const swift = effects(shod({id:"b", itemType:"boots", name:"Bottes de vitesse", tier:2, qualityName:"Correcte"}));
+const swift = effects(shod({id:"b", itemType:"boots", name:"Bottes de vitesse", tier:2}));
 near(swift.Vitesse.value - e.Vitesse.value, 4.2, "Vitesse 42 + 10 %");
 assert.deepEqual(swift.Vitesse.lines[0], {label:"Bottes de vitesse (Correcte)", delta:4.2, reason:"gear", percent:10});
 near(swift.Initiative.value - e.Initiative.value, 4.2);
@@ -76,12 +76,12 @@ near(engine.statWithGear({character:watcher, activeSet:1}, "Perception"), 52.5, 
 // Ceintures (Idan, 2026-10-24) : mêmes règles, sur l'emplacement Ceinturon.
 const belted = (name, tier, more = {}) => {
   const c = {...knight, stats:{...stats, Endurance:60, Courage:50, "Réserve de mana":40, ...more},
-    items:[...knight.items, {id:"c", itemType:"belt", name, tier, qualityName:"Usée"}], equipment:{slots:{...knight.equipment.slots, belt:"c"}}};
+    items:[...knight.items, {id:"c", itemType:"belt", name, tier}], equipment:{slots:{...knight.equipment.slots, belt:"c"}}};
   return {c, e:effects(c)};
 };
 const tough = belted("Ceinture d’endurance", 3);
 near(tough.e.Endurance.value, 69, "Endurance 60 + 15 %");
-assert.deepEqual(tough.e.Endurance.lines, [{label:"Ceinture d’endurance (Usée)", delta:9, reason:"gear", percent:15}]);
+assert.deepEqual(tough.e.Endurance.lines, [{label:"Ceinture d’endurance (De bonne facture)", delta:9, reason:"gear", percent:15}]);
 const toughUnit = {character:tough.c, activeSet:1};
 near(engine.movementBase(toughUnit) >= 1 ? engine.statWithGear(toughUnit, "Endurance") : 0, 69, "le combat lit la même Endurance");
 const brave = belted("Ceinture de courage", 4);
@@ -98,12 +98,12 @@ assert.equal(mage.e.Endurance.lines.length, 0, "une ceinture de mana ne touche p
 // Amulettes (Idan, 2026-10-24) : mêmes règles, sur l'emplacement Amulette.
 const amuleted = (name, tier) => {
   const c = {...knight, stats:{...stats, Chance:40, "Puissance magique":50},
-    items:[...knight.items, {id:"m", itemType:"amulet", name, tier, qualityName:"Correcte"}], equipment:{slots:{...knight.equipment.slots, amulet:"m"}}};
+    items:[...knight.items, {id:"m", itemType:"amulet", name, tier}], equipment:{slots:{...knight.equipment.slots, amulet:"m"}}};
   return {c, e:effects(c), unit:{character:c, activeSet:1}, bare:{character:{...c, equipment:{slots:{...knight.equipment.slots}}}, activeSet:1}};
 };
 const stern = amuleted("Amulette de volonté", 4);
 near(stern.e["Volonté"].value, 72, "Volonté 60 + 20 %");
-assert.deepEqual(stern.e["Volonté"].lines, [{label:"Amulette de volonté (Correcte)", delta:12, reason:"gear", percent:20}]);
+assert.deepEqual(stern.e["Volonté"].lines, [{label:"Amulette de volonté (De luxe)", delta:12, reason:"gear", percent:20}]);
 near(stern.e.Initiative.value - stern.e.Initiative.base - (stern.e.Vitesse.value - 42), 0.6, "Initiative : 0,05 × Volonté bonifiée");
 assert.deepEqual(stern.e.Initiative.lines.map(l => l.reason), ["speed","will"]);
 const nobody = {character:{stats:{}, skills:{}}, activeSet:1};
@@ -119,12 +119,12 @@ assert.equal(sage.e.Chance.lines.length, 0, "une amulette de puissance magique n
 // Puissance magique, Bâton court + 5 / 10 / 15 / 20 % de Réserve de mana (T1 à T4) ; rangés dans l'autre set, rien.
 const staffed = (name, slot, tier = 1) => {
   const c = {...knight, stats:{...stats, "Puissance magique":60, "Réserve de mana":50},
-    items:[...knight.items, {id:"b", itemType:"weapon", name, tier, qualityName:"Correcte"}], equipment:{slots:{armor:"a", [slot]:"b"}}};
+    items:[...knight.items, {id:"b", itemType:"weapon", name, tier}], equipment:{slots:{armor:"a", [slot]:"b"}}};
   return {c, e:effects(c), unit:{character:c, activeSet:1}};
 };
 const longStaff = staffed("Bâton long", "weapon_set_1_main");
 near(longStaff.e["Puissance magique"].value, 63);
-assert.deepEqual(longStaff.e["Puissance magique"].lines, [{label:"Bâton long (Correcte)", delta:3, reason:"gear", percent:5}]);
+assert.deepEqual(longStaff.e["Puissance magique"].lines, [{label:"Bâton long (Usée)", delta:3, reason:"gear", percent:5}]);
 near(longStaff.e["Réserve de mana"].value, 50);
 for (const [tier, value] of [[2,66],[3,69],[4,72]]) near(staffed("Bâton long", "weapon_set_1_main", tier).e["Puissance magique"].value, value, `Bâton long T${tier}`);
 const shortStaff = staffed("Bâton court", "weapon_set_1_off");
@@ -136,14 +136,14 @@ near(staffed("Bâton long", "weapon_set_2_main").e["Puissance magique"].value, 6
 // Deux bâtons courts (Idan, 2026-11-05 : « surtout qu'on peut en mettre 2 ») : les deux comptent.
 {
   const c = {...knight, stats:{...stats, "Réserve de mana":50}, items:[...knight.items,
-    {id:"s1", itemType:"weapon", name:"Bâton court", tier:2, qualityName:"Correcte"}, {id:"s2", itemType:"weapon", name:"Bâton court", tier:3, qualityName:"Correcte"}],
+    {id:"s1", itemType:"weapon", name:"Bâton court", tier:2}, {id:"s2", itemType:"weapon", name:"Bâton court", tier:3}],
     equipment:{slots:{armor:"a", weapon_set_1_main:"s1", weapon_set_1_off:"s2"}}};
   near(engine.statWithGear({character:c, activeSet:1}, "Réserve de mana"), 50 * 1.25, "T2 + T3 : + 10 % + 15 %");
 }
 // Fouet, Trident (5 / 10 / 15 / 20 %), Marteau de guerre, Épée à deux mains (3 / 6 / 9 / 12 %) ; Idan, 2026-11-05.
 const held = (name, tier = 1) => {
   const c = {...knight, stats:{...stats, Charisme:40}, skills:{...knight.skills, magic:{Eau:50, Foudre:30, Feu:40}},
-    items:[...knight.items, {id:"h", itemType:"weapon", name, tier, qualityName:"Correcte"}], equipment:{slots:{armor:"a", weapon_set_1_main:"h"}}};
+    items:[...knight.items, {id:"h", itemType:"weapon", name, tier}], equipment:{slots:{armor:"a", weapon_set_1_main:"h"}}};
   return effects(c);
 };
 near(held("Fouet").Charisme.value, 42);
@@ -161,7 +161,7 @@ near(held("Épée à deux mains", 2).Feu.value, 42.4, "Épée à deux mains T2 +
 const PHYS = {"Résistance au tranchant":5, "Résistance au perforant":5, "Résistance au contondant":5};
 const caped = (name, tier, resistances = PHYS) => {
   const c = {...knight, resistances, skills:{martial:{"Discrétion":30}},
-    items:[...knight.items, {id:"k", itemType:"cape", name, tier, qualityName:"Correcte"}], equipment:{slots:{...knight.equipment.slots, cape:"k"}}};
+    items:[...knight.items, {id:"k", itemType:"cape", name, tier}], equipment:{slots:{...knight.equipment.slots, cape:"k"}}};
   return {c, e:effects(c), unit:{character:c, activeSet:1}};
 };
 const rampart = caped("Cape de résistance physique", 3);
@@ -176,7 +176,7 @@ const dancer = caped("Cape d’esquive", 2);
 near(dancer.e.Esquive.value, 31 * 1.10 - 19.2, "Esquive 31 + 10 % − armure");
 assert.deepEqual(dancer.e.Esquive.lines.map(l => l.reason), ["gear","armor"]);
 const shadow = caped("Cape de discrétion", 4);
-// … moins le malus de Discrétion des plates (Idan, 2026-11-12 : 16 × 1,2 pour sa qualité, comme l'Esquive).
+// … moins le malus de Discrétion des plates (Idan, 2026-11-12 : 16 × 1,2 pour son tier, comme l'Esquive).
 near(shadow.e["Discrétion"].value, 36 - 19.2, "Discrétion 30 + 20 % − armure");
 assert.deepEqual(shadow.e["Discrétion"].lines.map(l => l.reason), ["gear","armor"]);
 assert.deepEqual(shadow.e["Résistance au tranchant"].lines.map(l => l.reason), ["armorType"], "une cape de discrétion ne touche pas les résistances");
@@ -184,12 +184,12 @@ assert.deepEqual(shadow.e["Résistance au tranchant"].lines.map(l => l.reason), 
 // Gants (Idan, 2026-10-24) : Force (dégâts et blessure au CAC), Dextérité (toucher, blocage), Pièges.
 const gloved = (name, tier, more = {}) => {
   const c = {...knight, stats:{...stats, Force:60, ...more}, skills:{...knight.skills, martial:{...(knight.skills?.martial||{}), "Pièges":30}},
-    items:[...knight.items, {id:"g", itemType:"gloves", name, tier, qualityName:"Correcte"}], equipment:{slots:{...knight.equipment.slots, gloves:"g"}}};
+    items:[...knight.items, {id:"g", itemType:"gloves", name, tier}], equipment:{slots:{...knight.equipment.slots, gloves:"g"}}};
   return {c, e:effects(c), unit:{character:c, activeSet:1}, bare:{character:{...c, equipment:{slots:{...knight.equipment.slots}}}, activeSet:1}};
 };
 const strong = gloved("Gants de force", 4);
 near(strong.e.Force.value, 72, "Force 60 + 20 %");
-assert.deepEqual(strong.e.Force.lines, [{label:"Gants de force (Correcte)", delta:12, reason:"gear", percent:20}]);
+assert.deepEqual(strong.e.Force.lines, [{label:"Gants de force (De luxe)", delta:12, reason:"gear", percent:20}]);
 near(engine.statWithGear(strong.unit, "Force"), 72, "le combat lit la même Force");
 const deft = gloved("Gants de dextérité", 2);
 near(deft.e["Dextérité"].value, 62 * 1.10 - 19.2, "Dextérité 62 + 10 % − les plates usées");
@@ -203,12 +203,12 @@ assert.equal(strong.e["Pièges"].lines.length, 0, "des gants de force ne touchen
 // d'Affinité ne touche aucune valeur de la fiche.
 const worn = (name, tier) => {
   const c = {...knight, stats:{...stats, Charisme:50}, skills:{...knight.skills, social:{Intimidation:40}},
-    items:[...knight.items, {id:"p", itemType:"pants", name, tier, qualityName:"Correcte"}], equipment:{slots:{...knight.equipment.slots, pants:"p"}}};
+    items:[...knight.items, {id:"p", itemType:"pants", name, tier}], equipment:{slots:{...knight.equipment.slots, pants:"p"}}};
   return {c, e:effects(c), unit:{character:c, activeSet:1}};
 };
 const charmer = worn("String du Charisme", 3);
 near(charmer.e.Charisme.value, 57.5, "Charisme 50 + 15 %");
-assert.deepEqual(charmer.e.Charisme.lines, [{label:"String du Charisme (Correcte)", delta:7.5, reason:"gear", percent:15}]);
+assert.deepEqual(charmer.e.Charisme.lines, [{label:"String du Charisme (De bonne facture)", delta:7.5, reason:"gear", percent:15}]);
 const bully = worn("Culotte d’Intimidation", 4);
 near(bully.e.Intimidation.base, 40, "l'Intimidation de base vient des compétences sociales");
 near(bully.e.Intimidation.value, 48, "Intimidation 40 + 20 %");
@@ -218,7 +218,7 @@ for (const name of Object.keys(friend.e)) assert.equal(friend.e[name].lines.filt
 
 // Bagues (Idan, 2026-10-24) : six emplacements, cumulables ; bague de magie : + son école, − les deux écoles opposées.
 const ringed = rings => {
-  const items = rings.map(([name, tier], k) => ({id:"r" + k, itemType:"ring", name, tier, qualityName:"Correcte"}));
+  const items = rings.map(([name, tier], k) => ({id:"r" + k, itemType:"ring", name, tier}));
   const slots = Object.fromEntries(items.map((it, k) => ["ring_" + (k + 1), it.id]));
   const c = {...knight, stats:{...stats, Chance:50}, skills:{...knight.skills, magic:{Feu:40, Eau:30, "Télékinésie":20, Vie:10}},
     items:[...knight.items, ...items], equipment:{slots:{...knight.equipment.slots, ...slots}}};
@@ -246,16 +246,16 @@ for (const name of ["Vitesse","Esquive","Perception","Endurance","Courage","Rés
 // Dégâts par set (Idan, 2026-10-24) : jet minimum et maximum du combat contre une cible sans résistance.
 const {attacks} = createEquipmentEffects({engine});
 const fighter = {stats:{Force:60},
-  items:[{id:"l", name:"Lance", qualityCode:"luxury", qualityName:"Grand Luxe"}, {id:"s", name:"Épée longue", qualityCode:"standard"},
-    {id:"d", name:"Dague", qualityCode:"worn", qualityName:"Usée"}, {id:"a", name:"Arquebuse", qualityCode:"standard"}],
+  items:[{id:"l", name:"Lance", tier:3}, {id:"s", name:"Épée longue", tier:2},
+    {id:"d", name:"Dague", tier:1}, {id:"a", name:"Arquebuse", tier:2}],
   equipment:{slots:{weapon_set_1_main:"l", weapon_set_2_main:"s", weapon_set_2_off:"d"}}};
 const [set1, set2] = attacks(fighter);
-// Lance 1D8 (Au choix), tenue seule : à une main par défaut, Grand Luxe ×1,2, Force 60 ×1,2 : ⌈10 × 1,44⌉ à ⌈10 × 8 × 1,44⌉ ;
+// Lance 1D8 (Au choix), tenue seule : à une main par défaut, T3 ×1,2, Force 60 ×1,2 : ⌈10 × 1,44⌉ à ⌈10 × 8 × 1,44⌉ ;
 // puis empoignée à deux mains (« Attaquer à deux mains », Idan, 2026-11-02) ×1,5 : ⌈10 × 2,16⌉ à ⌈10 × 8 × 2,16⌉.
 assert.deepEqual(set1.strikes.map(s => [s.name, s.mode, s.twoHands, s.dice, s.min, s.max]), [["Lance","melee",false,"1D8",15,116],["Lance","melee",true,"1D8",22,173]]);
 assert.deepEqual(set1.strikes[0].types, [{type:"Perforant", power:55}]);
-assert.deepEqual(set1.strikes[0].factors.map(f => [f.label, Math.round(f.factor * 100) / 100]), [["Grand Luxe",1.2],["Force",1.2]]);
-assert.deepEqual(set1.strikes[1].factors.map(f => [f.label, Math.round(f.factor * 100) / 100]), [["Grand Luxe",1.2],["À deux mains",1.5],["Force",1.2]]);
+assert.deepEqual(set1.strikes[0].factors.map(f => [f.label, Math.round(f.factor * 100) / 100]), [["De bonne facture",1.2],["Force",1.2]]);
+assert.deepEqual(set1.strikes[1].factors.map(f => [f.label, Math.round(f.factor * 100) / 100]), [["De bonne facture",1.2],["À deux mains",1.5],["Force",1.2]]);
 // Deux armes : chaque main frappe ; la lance n'est plus à deux mains.
 assert.deepEqual(set2.strikes.map(s => [s.hand, s.name, s.min, s.max]), [["main","Épée longue",12,96],["off","Dague",10,39]]);
 assert.deepEqual(set2.strikes[0].types.map(t => t.type), ["Tranchant","Perforant"]);

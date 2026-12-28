@@ -69,20 +69,23 @@ const js = fs.readFileSync(path.join(web, "ui.js"), "utf8");
 const from = js.indexOf("const EQUIPMENT_ART_DIRS"), to = js.indexOf("function renderEquipment");
 assert.ok(from > 0 && to > from);
 const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const {gearTile} = new Function("EQUIPMENT_ART","pictoSlug","esc","gearIcon","gearKind","gearTooltip",
+// Le cadre selon le tier (item-tiers.json, item-rules.js : Idan, 2026-12-28, « Tier et qualité, c'est la même chose »).
+const tierGame = {referenceData:{itemTiers:require("../data/reference/item-tiers.json")}};
+const {gearTile} = new Function("EQUIPMENT_ART","pictoSlug","esc","gearIcon","gearKind","gearTooltip","game","MercenairesItemRules",
   js.slice(from, to) + "\nreturn {gearTile};"
-)(EQUIPMENT_ART, pictoSlug, esc, kind => `<svg ${kind}>`, () => "armor", item => `<tip ${item.name}>`);
+)(EQUIPMENT_ART, pictoSlug, esc, kind => `<svg ${kind}>`, () => "armor", item => `<tip ${item.name}>`, tierGame,
+  require("../game-core/item-rules.js"));
 
-const armorTile = gearTile({id:"armor",label:"Armure"}, {itemType:"armor", name:"Armure d'écailles", tier:3, qualityCode:"luxury"});
+const armorTile = gearTile({id:"armor",label:"Armure"}, {itemType:"armor", name:"Armure d'écailles", tier:3});
 assert.match(armorTile, /class="gear-tile is-filled gear-tile--luxury gear-tile--art gear-tile--t3"/);
 assert.match(armorTile, /<img class="gear-art" src="assets\/equipment\/armures\/armure-d-ecailles-3\.webp"/);
 assert.doesNotMatch(armorTile, /<svg/, "l'image remplace le picto");
-assert.match(gearTile({id:"boots",label:"Bottes"}, {itemType:"boots", name:"Bottes d’esquive", tier:2, qualityCode:"standard"}),
+assert.match(gearTile({id:"boots",label:"Bottes"}, {itemType:"boots", name:"Bottes d’esquive", tier:2}),
   /src="assets\/equipment\/bottes\/bottes-d-esquive-2\.webp"/);
-const weaponTile = gearTile({id:"weapon_set_1_main",label:"Arme"}, {itemType:"weapon", name:"Arme d'hast double", tier:1, qualityCode:"worn"});
+const weaponTile = gearTile({id:"weapon_set_1_main",label:"Arme"}, {itemType:"weapon", name:"Arme d'hast double", tier:1});
 assert.match(weaponTile, /gear-tile--art gear-tile--t1/);
 assert.match(weaponTile, /src="assets\/equipment\/armes\/arme-d-hast-double-1\.webp"/);
-const ringTile = gearTile({id:"ring_1",label:"Bague"}, {itemType:"ring", name:"Anneau", tier:2, qualityCode:"standard"});
+const ringTile = gearTile({id:"ring_1",label:"Bague"}, {itemType:"ring", name:"Anneau", tier:2});
 assert.doesNotMatch(ringTile, /gear-tile--art|<img/, "objet sans image : le picto reste");
 assert.match(ringTile, /<svg armor>/);
 

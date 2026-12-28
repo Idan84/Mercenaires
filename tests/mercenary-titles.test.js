@@ -107,7 +107,7 @@ assert.equal(title(base, [role("meneur", 5, "soutien", "aura")], {captain: true}
 assert.equal(title(base, [role("meneur", 7, "soutien", "aura")]), "Meneur au fouet à la grosse voix");
 
 // Avec ses armes.
-const weaponItem = (id, name) => ({id, name, itemType: "weapon", tier: 1, qualityCode: "standard",
+const weaponItem = (id, name) => ({id, name, itemType: "weapon",
   category: reference.weapons.rows.find(w => w.nom === name).domaine.split(",")[0].trim()});
 const armed = (slots) => ({...base, items: [...base.items.filter(i => i.itemType !== "weapon"), ...Object.entries(slots).map(([slot, name]) => weaponItem(slot, name))],
   equipment: {...base.equipment, slots: {...base.equipment.slots, weapon_set_1_main: null, weapon_set_1_off: null, weapon_set_2_main: null, weapon_set_2_off: null,

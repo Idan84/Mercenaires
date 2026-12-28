@@ -90,7 +90,7 @@ function fillStockDetail(panel,card,info,actions){
   panel.innerHTML=`<div class="qm-data">${card}<p class="qm-value">${info.filter(Boolean).map(esc).join(" · ")}</p></div>
     <div class="qm-actions">${actions}</div>`;
   const content=panel.querySelector(".qm-data");
-  // La qualité et le prix sous le sous-titre ; les emplacements de gemme en dernier.
+  // Le nom du tier et le prix sous le sous-titre ; les emplacements de gemme en dernier.
   const names=content.querySelector(".item-card-names");
   names?.insertBefore(content.querySelector(".qm-value"),names.querySelector(".item-card-gems"));
   if(content.clientHeight&&content.scrollHeight>content.clientHeight){
@@ -106,7 +106,7 @@ function stockDetail(id){
   if(!item){panel.innerHTML="";return;}
   const values=game.qmValues||(game.qmValues=MercenairesItemValue.createItemValues({reference:game.referenceData}));
   const price=values.basePrice(item);
-  const sell=item.forSale,info=[item.qualityName,price!=null?"Prix de base "+fmt(price)+" PO":""].filter(Boolean);
+  const sell=item.forSale,info=[itemTier(item).nom,price!=null?"Prix de base "+fmt(price)+" PO":""].filter(Boolean);
   const tile=[...$("quartermaster-stock").querySelectorAll("[data-stock-id]")].find(el=>el.dataset.stockId===String(id));
   // La même carte que sur l'équipement, y compris les manuels et les montures.
   const card=tile?.querySelector("template")?.innerHTML||"";

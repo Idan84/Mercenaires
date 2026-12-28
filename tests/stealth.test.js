@@ -20,7 +20,7 @@ const files={
   cultureOriginCompatibility:"culture-origin-compatibility.json",ancestryLevels:"ancestry-levels.json",
   d6Scale:"d6-generation-scale.json",generationMatrix:"generation-matrix.json",skills:"skills.json",
   characteristics:"characteristics.json",formulaConstants:"formula-constants.json",weapons:"weapons.json",
-  baseArmors:"base-armors.json",itemQualities:"item-qualities.json",equipmentSlots:"equipment-slots.json",
+  baseArmors:"base-armors.json",itemTiers:"item-tiers.json",equipmentSlots:"equipment-slots.json",
   startingEquipmentGeneration:"starting-equipment-generation.json",binaryAptitudeGrants:"binary-aptitude-grants.json",
   alignmentGeneration:"alignment-generation.json",spells:"spells.json",belts:"belts.json",amulets:"amulets.json",
   terrainDecors:"terrain-decors.json",combatCells:"combat-cells.json",combatEdges:"combat-edges.json",terrainSkills:"terrain-skills.json"
@@ -90,7 +90,7 @@ assert.ok(logged(/Toujours camouflés — vos hommes : /));
 assert.ok(!logged(/ennemis : /),"les ennemis cachés ne sont pas nommés (brouillard de guerre)");
 assert.match(api.renderMissionRoster([p1]),/· Camouflé/);
 // Invisible : ni attaque, ni charge, ni sort, et l'IA ne le choisit pas comme cible.
-p1.character.items.push({id:"test-dagger",name:"Dague",category:"Lames courtes",tier:1,qualityCode:"correcte"});
+p1.character.items.push({id:"test-dagger",name:"Dague",category:"Lames courtes"});
 p1.character.equipment.slots["weapon_set_"+p1.activeSet+"_main"]="test-dagger";
 p1.character.equipment.slots["weapon_set_"+p1.activeSet+"_offhand"]=null;
 e1.q=p1.q+1;e1.r=p1.r;

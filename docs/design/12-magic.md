@@ -35,10 +35,10 @@ d'école pour connaître ou lancer un sort.
   recrue moyenne (56,5 ; 53) **81 %**, expert (134 ; 73) **94 %**. Un gros sort se distingue par son effet, sa zone et
   son mana (de débutant à expert, l'effet est multiplié par près de 3).
 - **Armure** : son **Altération magique** se retire **en points** (Vêtements 0, Gambison 2, Cuir 5, Cuir renforcé 10,
-  Écailles 12, Brigandine 20, Mailles 25, Plates 45), × le malus de sa qualité (Usée × 1,2 ; De bonne facture × 0,8 ; De
-  luxe × 0,6). Jamais sous 0.
-- **Bouclier et casque** (Idan, 2026-11-09) : bouclier du **set actif** Rondache 10, Écu 15, Pavois 20, × le malus de sa
-  qualité ; **Casque de constitution** 5, × son tier (T1 × 1,2, T2 × 1, T3 × 0,8, T4 × 0,6), en plus de son malus de
+  Écailles 12, Brigandine 20, Mailles 25, Plates 45), × le malus de son tier (T1 × 1,2 ; T2 × 1 ; T3 × 0,8 ; T4 × 0,6).
+  Jamais sous 0.
+- **Bouclier et casque** (Idan, 2026-11-09) : bouclier du **set actif** Rondache 10, Écu 15, Pavois 20, × le malus de
+  son tier ; **Casque de constitution** 5, × son tier (T1 × 1,2, T2 × 1, T3 × 0,8, T4 × 0,6), en plus de son malus de
   Puissance magique ; les chapeaux ne gênent pas. Tout s'ajoute : plates + pavois + casque = 70 points.
 - **Magie en armure** : compétence martiale (0 à l'infini) qui retire **la moitié de sa valeur** à ce malus total,
   jamais sous 0 (140 efface les 70 points). Génération : Nains **2D6**, les autres **1** ; les ennemis gardent la valeur
@@ -338,7 +338,7 @@ par la **résistance au contondant** de la cible, armure comprise, comme un coup
 | Entrechoc | **rapide** (Idan, 2026-11-17) | **deux ennemis côte à côte**, tous deux en vue (un ennemi cache celui qui est derrière lui) : **2D8** contondant (puissance 55) **à chacun**, chacun avec son armure | 6 + M/25, au plus 12 | 20 |
 | Champ de protection | principale | sur soi ou un allié, pendant **4 tours** : chaque **projectile** a **50 %** de chances d'être **dévié** | 3 + M/25 | 15 |
 | Lancer de pierre | rapide | un tir de **fronde** : jet de toucher comme le Trait de feu, puis **1D6** contondant (puissance 25, la Fronde) | **2 à 14** (la Fronde) | 6 |
-| Lancer d'arme | principale | l'**arme de corps à corps tenue** part et revient : ses **dés** × sa **qualité**, avec la **Puissance magique** au lieu de la Force, puis les dégâts du type de l'arme (tranchant, perforant ou contondant) qui passe le mieux la résistance de la cible | 4 + M/25, au plus 10 | 15 |
+| Lancer d'arme | principale | l'**arme de corps à corps tenue** part et revient : ses **dés** × le multiplicateur de son **tier**, avec la **Puissance magique** au lieu de la Force, puis les dégâts du type de l'arme (tranchant, perforant ou contondant) qui passe le mieux la résistance de la cible | 4 + M/25, au plus 10 | 15 |
 | Onde de choc | principale | **tous ceux à 2 cases ou moins** du lanceur, **alliés compris**, sont **repoussés de 2 + M/50 cases** ; **choc 1D4** contondant (puissance 35) s'ils heurtent quelque chose | soi | 25 |
 | Bond | rapide | le lanceur se propulse sur une **case libre**, par-dessus tout, **sans attaque d'opportunité** ; ce n'est pas un déplacement (il garde son mouvement) | 2 + M/50, au plus 4 | 10 |
 | Écrasement | principale | **2D6** contondant (puissance 45), et la cible **ne peut pas se déplacer** à sa prochaine activation (elle peut encore frapper, tirer ou lancer un sort) | 6 + M/25, au plus 12 | 20 |
@@ -366,7 +366,7 @@ par la **résistance au contondant** de la cible, armure comprise, comme un coup
 | Entrechoc, à chacun | 78 · 18 mana | 102 · 17 | 229 · 12 |
 | Lancer de pierre | 30 · 6 mana | 40 · 5 | 89 · 4 |
 | Chance de blesser, Projection (sans armure / cuir / plates) | 82 / 78 / 56 % | 84 / 80 / 61 % | 89 / 88 / 82 % |
-| Lancer d'arme (épée longue 1D8, qualité normale) | 39 · portée 5 · 14 mana | 51 · portée 6 · 13 | 114 · portée 9 · 9 |
+| Lancer d'arme (épée longue 1D8, T2) | 39 · portée 5 · 14 mana | 51 · portée 6 · 13 | 114 · portée 9 · 9 |
 | Onde de choc | repoussés de 2 cases · choc 22 · 23 mana | 3 cases · choc 28 · 21 | 4 cases · choc 63 · 14 |
 | Bond | portée 2 · 9 mana | portée 3 · 9 | portée 4 · 6 |
 | Écrasement | 60 · portée 7 · 18 mana | 79 · portée 8 · 17 | 178 · portée 11 · 12 |
@@ -668,8 +668,8 @@ culture** (tableau), un de l'école où il est **le meilleur**, un de sa **deuxi
 
 **Manuels de sorts** (Idan, 2026-10-31 : « c'est ce qui permettra de les apprendre ») :
 
-- **Un manuel par sort** (objet « Manuel : <sort> »), rangé à l'Intendance (onglet **Manuels**, par école) ; ni tier ni
-  qualité.
+- **Un manuel par sort** (objet « Manuel : <sort> »), rangé à l'Intendance (onglet **Manuels**, par école) ; sans
+  tier.
 - **Sa case** montre l'icône du sort seule, sans cadre ; **sa carte** (survol, Réserves) montre la grande icône,
   l'école avec son logo, puis ce que fait le sort (Idan, 2026-12-24).
 - **Sans lanceur**, son effet s'écrit en formule, à maîtrise 0 : « 10 % (2D6 Puissance magique) points de dégâts »,
@@ -812,11 +812,11 @@ ne s'additionnent pas (« On touche pas ») ; le résultat par sort viendra avec
     faible : charisme »), de l'air entre les conseils ; trop plein, l'encart rapetisse un peu pour tenir : **pas
     d'intendant, pas de conseils** (comme les tags) ; **aucun sort connu, pas de conseil** (sinon on dirait à un
     guerrier d'ôter son armure). Recalculés pour chaque mercenaire à partir des données (objets, salles, armures,
-    qualités) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles de phrases sont dans la bible.
+    tiers) : un nouvel objet ou une nouvelle salle y entre tout seul ; les modèles de phrases sont dans la bible.
     Phrases courtes, un résultat quand il y en a un :
     - En armure, si une pièce gêne encore : « Sans cotte de mailles : +30 en réussite, protection réduite. » (la pièce qui
-      gêne le plus ; le gain recalculé avec sa compétence) ; « Correcte : −25 au lieu de −30. » (la qualité juste
-      au-dessus ; un casque : le tier au-dessus) ; « À 60 en Magie en armure, la gêne disparaît. ».
+      gêne le plus ; le gain recalculé avec sa compétence) ; « Correcte : −25 au lieu de −30. » (le nom du tier juste
+      au-dessus) ; « À 60 en Magie en armure, la gêne disparaît. ».
     - « Point faible : » son moins bon rang, **s'il est sous le milieu de la compagnie** : les objets qui le servent,
       **seulement ceux qu'on peut avoir** (Intendance : le stock ; Marchand : celui du jour), deux au plus ; la salle
       construite qui l'entraîne (Entraînement : le Sauna pour la Réserve, la salle généraliste de l'École pour la

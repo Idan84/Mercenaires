@@ -4,8 +4,7 @@
 // hasard ; Idan, 2026-11-01), seule mission proposée à la Taverne, en boucle. Module pur : l'offre du tableau et son ordre de mission, les ennemis fabriqués à partir de
 // leurs fiches figées, le butin et la récompense. La campagne gère l'expédition
 // (campaign.js), l'interface le combat.
-// Données : one-shot-missions.json, enemy-archetypes.json, weapons.json, base-armors.json, skills.json,
-// item-qualities.json.
+// Données : one-shot-missions.json, enemy-archetypes.json, weapons.json, base-armors.json, skills.json.
 (function(root,factory){
   const api=factory(typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
@@ -24,7 +23,6 @@
     const weapons=new Map(rows(reference?.weapons).map(w=>[w.nom,w]));
     const armors=new Map(rows(reference?.baseArmors).map(a=>[a.nom,a]));
     const skills=new Map(rows(reference?.skills).map(s=>[s.nom,s]));
-    const qualityCode=new Map(rows(reference?.itemQualities).map(q=>[q.nom,q.code]));
     // Les trois résistances physiques (combat-engine.js, PHYSICAL_TYPES).
     const PHYSICAL_RESISTANCES=["Résistance au tranchant","Résistance au perforant","Résistance au contondant"];
     const mountByCode=new Map(rows(reference?.mounts).map(x=>[x.code,x]));
@@ -277,8 +275,7 @@
       for(const port of arch.port_d_armure||[]) martial[port]=true;
       c.skills={...c.skills,martial,social:{...(c.skills?.social||{}),Intimidation:arch.intimidation}};
       let sequence=0;
-      const item=payload=>({id:`${idPrefix}-${++sequence}`,owner:c.id??null,tier:arch.tier,
-        qualityCode:qualityCode.get(arch.qualite)||null,qualityName:arch.qualite,...payload});
+      const item=payload=>({id:`${idPrefix}-${++sequence}`,owner:c.id??null,tier:arch.tier,...payload});
       const slots=Object.fromEntries(Object.keys(c.equipment?.slots||{}).map(key=>[key,null]));
       const items=[];
       arch.armes.forEach((name,k)=>{

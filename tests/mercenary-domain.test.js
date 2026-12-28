@@ -64,7 +64,7 @@ for (const m of recruits) {
 // 3. Le mage en armure de plates avec une épée à deux mains (Idan) : il passe au combat rapproché quand l'épée prend le
 // dessus, pas avant (le frein : hors de son domaine, un rôle demande une étoile de plus).
 function arm(character, name) {
-  const item = {id: "dom-" + character.id, name, itemType: "weapon", slot: "weapon_set_1_main", owner: character.id, qualityCode: "standard", tier: 1};
+  const item = {id: "dom-" + character.id, name, itemType: "weapon", slot: "weapon_set_1_main", owner: character.id, tier: 1};
   character.items = [...character.items.filter(i => i.itemType !== "weapon"), item];
   character.equipment = {...character.equipment, slots: {...character.equipment.slots, weapon_set_1_main: item.id, weapon_set_1_off: null,
     weapon_set_2_main: null, weapon_set_2_off: null}};

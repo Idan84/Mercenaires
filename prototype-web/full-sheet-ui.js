@@ -643,7 +643,7 @@ function ficheEcolesMagie(c){
 // classés), le milieu de la compagnie, et au survol d'un rang les trois premiers. À droite, le rôle de chaque carac : sa
 // progression sur 30 jours, les objets qui jouent (icône, apport ; au survol, leurs stats). Dessous, les conseils de
 // l'intendant : pas d'intendant ou aucun sort connu, pas de conseils ; recalculés à partir des données (objets, salles,
-// armures, qualités) : un nouvel objet ou une nouvelle salle y entre tout seul.
+// armures, tiers) : un nouvel objet ou une nouvelle salle y entre tout seul.
 const FICHE_TIROIR_AXES=[["intelligence","Intelligence"],["pm","Puissance magique"],["mana","Réserve de mana"],["volonte","Volonté"],
   ["charisme","Charisme"],["armure","Magie en armure"]];
 const FICHE_ICONES={pm:"puissance",mana:"mana",armure:"armure",intelligence:"intelligence",volonte:"volonte",charisme:"charisme"};
@@ -680,7 +680,7 @@ function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
   // Chaque objet dans sa case, avec le cadre de son tier, comme dans « En bref » ; brut : ce qu'il apporte (négatif : ce
   // qu'il retire, en rouge).
   const objet=(item,brut,effet)=>({nom:item.name,src:(typeof equipmentArt==="function"&&equipmentArt(item))||"",
-    cadre:FICHE_VIEW.cadreTier(item.tier),qualite:item.qualityName||"",tier:item.tier?`T${item.tier}`:"",brut,effet,malus:brut<0});
+    cadre:FICHE_VIEW.cadreTier(item.tier),qualite:itemTier(item).nom||"",tier:item.tier?`T${item.tier}`:"",brut,effet,malus:brut<0});
   // Les objets pareils (six bagues de mana ; Idan, 2026-12-08 : « pour voir comment on gère ») : une case, leur nombre et
   // ce qu'ils apportent ensemble.
   const regroupe=liste=>{
@@ -708,7 +708,7 @@ function ficheTiroirMagie(c,vue,{M,u,equipe,fr,acces}){
     conseils:ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces})};
 }
 // Les conseils de l'intendant (doc 12 : pas d'intendant, ou aucun sort connu : rien) : l'armure qui gêne encore (sans la
-// pièce qui gêne le plus, sa compétence recalculée ; la qualité au-dessus, le tier au-dessus pour un casque ; la Magie en
+// pièce qui gêne le plus, sa compétence recalculée ; le tier au-dessus ; la Magie en
 // armure qui effacerait tout) ; son point faible, s'il est sous le milieu de la compagnie (les objets qui le servent, à
 // l'Intendance ou chez le marchand du jour ; la salle construite qui l'entraîne).
 function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
@@ -723,17 +723,11 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
   if(avant>0){
     const gains=pieces.map(p=>({p,gain:avant-Math.round(reste(entrave-p.value))})).sort((a,b)=>b.gain-a.gain);
     if(gains[0]?.gain>0) armure.retirer={piece:minuscule(gains[0].p.item.name),gain:gains[0].gain};
-    // La qualité au-dessus (son malus plus bas) ; un casque sans qualité : le tier au-dessus.
-    const qualites=[...(game.referenceData?.itemQualities?.rows||[])].sort((a,b)=>Number(b.multiplicateur_malus)-Number(a.multiplicateur_malus));
+    // Le tier au-dessus (son malus plus bas), par son nom.
     for(const {p} of gains){
       let mieux=null;
-      if(p.slot==="head"&&!p.item.qualityCode){
-        const t=Number(p.item.tier)||1,engine=typeof combatEngine==="function"?combatEngine():null;
-        if(t<4&&engine?.gearQuality) mieux={label:`${p.item.name} T${t+1}`,mult:Number(engine.gearQuality({...p.item,tier:t+1}).multiplicateur_malus)};
-      }else{
-        const q=qualites.find(x=>Number(x.multiplicateur_malus)<p.multiplier);
-        if(q) mieux={label:q.nom,mult:Number(q.multiplicateur_malus)};
-      }
+      const t=Number(p.item.tier)||1,suivant=t<4?itemTier({...p.item,tier:t+1}):null;
+      if(suivant?.nom) mieux={label:suivant.nom,mult:Number(suivant.multiplicateur_malus)};
       if(!mieux||!Number.isFinite(mieux.mult)) continue;
       const apres=Math.round(reste(entrave-p.value+p.base*mieux.mult));
       if(apres<avant){ armure.qualite={qualite:mieux.label,apres,avant};break; }

@@ -2,7 +2,7 @@
 
 // Manuels de sorts (Idan, 2026-10-31 : « les manuels des sorts doivent être en vente ; c'est ce qui permettra de les
 // apprendre »). Un manuel par sort de data/reference/spells.json : les sorts à venir ont leur manuel sans rien ajouter.
-// - L'objet : type « manual », nom « Manuel : <sort> », catégorie = son école ; sans tier ni qualité. Créé par
+// - L'objet : type « manual », nom « Manuel : <sort> », catégorie = son école ; sans tier. Créé par
 //   createItemByName("manual", nom ou code du sort) (mercenary-generator.js).
 // - Sa valeur : la même pour tous les sorts (economy.manual_value, 3 000 PO ; Idan, 2026-11-01) : item-value.js.
 // - Les marchands vendent les manuels d'une école entière (merchants.json : {type:"manual", ecole}) : un article tiré

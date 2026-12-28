@@ -57,7 +57,7 @@ function merchantRows(visit,buy,items){
     const item=buy?entry.item:entry;
     if(!buy&&stockKind(item)!==merchantView.kind)continue;
     const offer=buy?entry:visit.buyback(item);
-    const key=JSON.stringify([stockGroupKey(item),offer.price,item.qualityCode,item.gemSlots]);
+    const key=JSON.stringify([stockGroupKey(item),offer.price,item.tier,item.gemSlots]);
     if(!groups.has(key))groups.set(key,{item,id:entry.id,count:0,price:offer.price,specialty:!!offer.specialty});
     groups.get(key).count++;
   }
@@ -71,8 +71,8 @@ function pickMerchantItem(index){
   tiles.forEach((tile,i)=>tile.setAttribute("aria-pressed",String(i===index)));
   const buy=merchantView.tab==="buy",short=buy&&row.price>game.campaign.company.gold;
   const label=row.price==null?"Refusé":(buy?"Acheter":"Vendre")+" · "+fmt(row.price)+" PO";
-  // Le mot commun (« Pas assez d’or. »), sans son point dans la ligne « qualité · état ».
-  const info=[row.item.qualityName,short?MercenairesRecruitDialogue.notEnoughGold.replace(/\.$/,""):row.specialty?"Spécialité du marchand":""];
+  // Le mot commun (« Pas assez d’or. »), sans son point dans la ligne « tier · état ».
+  const info=[itemTier(row.item).nom,short?MercenairesRecruitDialogue.notEnoughGold.replace(/\.$/,""):row.specialty?"Spécialité du marchand":""];
   const action=`<button type="button" class="qm-button cap-btn qm-red" data-merchant-${buy?"buy":"sell"}="${esc(row.id)}"${short||row.price==null?" disabled":""}>${esc(label)}</button>`;
   fillStockDetail(content.querySelector(".qm-detail"),tiles[index].querySelector("template")?.innerHTML||renderItemCard(row.item),info,action);
 }

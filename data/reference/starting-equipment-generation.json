@@ -17,12 +17,6 @@
     "ranged": "0,6 × (meilleure arme Distance / 2) + 0,4 × moyenne(Dextérité, Perception, Vitesse)",
     "magic": "0,6 × meilleure école de magie + 0,4 × moyenne(Intelligence, Puissance magique, Réserve de mana)"
   },
-  "quality_by_tier": {
-    "1": "worn",
-    "2": "standard",
-    "3": "luxury",
-    "4": "deluxe"
-  },
   "columns": [
     {
       "source": "Réputation",

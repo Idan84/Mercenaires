@@ -15,7 +15,7 @@ const files = {
   generationMatrix:"generation-matrix.json", skills:"skills.json",
   characteristics:"characteristics.json", formulaConstants:"formula-constants.json",
   weapons:"weapons.json", baseArmors:"base-armors.json", boots:"boots.json", belts:"belts.json", amulets:"amulets.json", capes:"capes.json", gloves:"gloves.json", pants:"pants.json", rings:"rings.json",
-  itemQualities:"item-qualities.json",
+  itemTiers:"item-tiers.json",
   equipmentSlots:"equipment-slots.json", startingEquipmentGeneration:"starting-equipment-generation.json",
   binaryAptitudeGrants:"binary-aptitude-grants.json",
   alignmentGeneration:"alignment-generation.json"
@@ -192,7 +192,8 @@ for (let i = 0; i < 1000; i++) {
   for (const item of c.items) {
     assert.equal(item.owner, c.id);
     assert.ok([1,2,3].includes(item.tier));
-    assert.ok(["worn","standard","luxury"].includes(item.qualityCode));
+    // Tier et qualité, une seule notion (Idan, 2026-12-28) : l'objet ne porte que son tier.
+    assert.equal(item.qualityCode, undefined);
     assert.equal(c.equipment.slots[item.slot], item.id);
   }
   if (c.equipment.slots.weapon_set_2_main) {

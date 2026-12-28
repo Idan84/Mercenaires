@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "name": "item-tiers",
+  "description": "Les tiers des objets, T1 à T4 (Idan, 2026-12-28 : « En fait Tier et qualité, c’est la même chose » ; « C’est juste un nom ») : nom, le nom affiché du tier (le cadre de couleur) ; code, la classe du cadre ; multiplicateur_bonus, ce qui multiplie les valeurs bénéfiques de l’objet (dégâts, résistances, blocage, élan de charge, poison) ; multiplicateur_malus, ce qui multiplie ses malus (lenteur, handicaps, gêne aux sorts). Le prix : formula-constants.json, economy.item_value.tier_<n>_multiplier (doc 05).",
+  "columns": [
+    {
+      "source": "Tier",
+      "key": "tier"
+    },
+    {
+      "source": "Nom affiché",
+      "key": "nom"
+    },
+    {
+      "source": "Code",
+      "key": "code"
+    },
+    {
+      "source": "Description",
+      "key": "description"
+    },
+    {
+      "source": "Multiplicateur des valeurs bénéfiques",
+      "key": "multiplicateur_bonus"
+    },
+    {
+      "source": "Multiplicateur des malus",
+      "key": "multiplicateur_malus"
+    }
+  ],
+  "row_count": 4,
+  "rows": [
+    {
+      "tier": 1,
+      "nom": "Usée",
+      "code": "worn",
+      "description": "Valeurs bénéfiques −20 %, malus +20 %.",
+      "multiplicateur_bonus": 0.8,
+      "multiplicateur_malus": 1.2
+    },
+    {
+      "tier": 2,
+      "nom": "Correcte",
+      "code": "standard",
+      "description": "Les valeurs de référence de l’objet.",
+      "multiplicateur_bonus": 1,
+      "multiplicateur_malus": 1
+    },
+    {
+      "tier": 3,
+      "nom": "De bonne facture",
+      "code": "luxury",
+      "description": "Valeurs bénéfiques +20 %, malus −20 %.",
+      "multiplicateur_bonus": 1.2,
+      "multiplicateur_malus": 0.8
+    },
+    {
+      "tier": 4,
+      "nom": "De luxe",
+      "code": "deluxe",
+      "description": "Valeurs bénéfiques +40 %, malus −40 %. T5, T6 et cristaux sur les armes viendront.",
+      "multiplicateur_bonus": 1.4,
+      "multiplicateur_malus": 0.6
+    }
+  ]
+}

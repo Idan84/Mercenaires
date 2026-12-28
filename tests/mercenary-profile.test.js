@@ -157,7 +157,7 @@ assert.equal(profile.spellRole(spell("celerity")), null);
 
 // Dynamique : la même recrue, en armure de plates, encaisse mieux (Tank · Inblessable).
 const someone = recruits.find(m => !engine.armorItem({character:m, activeSet:1})?.name?.includes("plates"));
-const plated = {...someone, items:[...someone.items, {id:"plate", name:"Armure de plates", itemType:"armor", tier:1, qualityCode:"standard"}],
+const plated = {...someone, items:[...someone.items, {id:"plate", name:"Armure de plates", itemType:"armor"}],
   equipment:{...someone.equipment, slots:{...someone.equipment.slots, armor:"plate"}}};
 assert.ok(profile.measure(plated).encaisser > profile.measure(someone).encaisser, "les plates font mieux encaisser");
 

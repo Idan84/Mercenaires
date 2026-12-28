@@ -38,6 +38,10 @@
     {
       "source": "Prix de base (PO)",
       "key": "prix_base"
+    },
+    {
+      "source": "Matière (Idan, 2026-12-28 : « une propriété unique (non-visible) sur chaque item » ; « C'est la même propriété du T1 au T4 ») : Métal, Tissu, Bois, Cuir, Bijoux ou Poudre",
+      "key": "matiere"
     }
   ],
   "row_count": 3,
@@ -51,7 +55,8 @@
       "bonus_t2": 10,
       "bonus_t3": 15,
       "bonus_t4": 20,
-      "prix_base": 100
+      "prix_base": 100,
+      "matiere": "Tissu"
     },
     {
       "nom": "Culotte d’Intimidation",
@@ -62,7 +67,8 @@
       "bonus_t2": 10,
       "bonus_t3": 15,
       "bonus_t4": 20,
-      "prix_base": 100
+      "prix_base": 100,
+      "matiere": "Tissu"
     },
     {
       "nom": "Slip d’Affinité",
@@ -73,7 +79,8 @@
       "bonus_t2": 10,
       "bonus_t3": 15,
       "bonus_t4": 20,
-      "prix_base": 100
+      "prix_base": 100,
+      "matiere": "Tissu"
     }
   ]
 }

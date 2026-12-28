@@ -21,7 +21,7 @@ function seeded(seed){
   };
 }
 const reference={oneShotMissions:read("one-shot-missions.json"),enemyArchetypes:read("enemy-archetypes.json"),weapons:read("weapons.json"),
-  baseArmors:read("base-armors.json"),skills:read("skills.json"),itemQualities:read("item-qualities.json"),
+  baseArmors:read("base-armors.json"),skills:read("skills.json"),itemTiers:read("item-tiers.json"),
   reputationStars:read("reputation-stars.json"),spells:read("spells.json"),formulaConstants:read("formula-constants.json"),
   equipmentSlots:read("equipment-slots.json")};
 const rules=createMissionRules({reference,random:seeded(7)});
@@ -192,7 +192,7 @@ assert.ok(enemies.slice(0,-1).every(e=>e.reputation<chief.reputation),"un troufi
 assert.deepEqual([chief.reputationCareerDelta,chief.reputationBreakdown],[0,undefined]);
 const [sabre,rondache,armor]=chief.items;
 assert.deepEqual([sabre.name,sabre.itemType,sabre.tier,sabre.qualityCode,sabre.category,sabre.combatFamily,chief.equipment.slots.weapon_set_1_main],
-  ["Sabre","weapon",3,"luxury","Lames longues","melee",sabre.id]);
+  ["Sabre","weapon",3,undefined,"Lames longues","melee",sabre.id]);
 assert.deepEqual([rondache.name,chief.equipment.slots.weapon_set_1_off],["Rondache",rondache.id]);
 assert.deepEqual([armor.name,armor.templateId,armor.itemType,chief.equipment.slots.armor],["Cuir renforcé","armor:reinforced_leather","armor",armor.id]);
 assert.equal(new Set(enemies.flatMap(e=>e.items.map(i=>i.id))).size,enemies.reduce((n,e)=>n+e.items.length,0),"identifiants uniques");
@@ -342,7 +342,7 @@ for(const m of reference.oneShotMissions.missions) assert.deepEqual(m.carte,{col
 const files={peoples:"peoples.json",cultures:"cultures.json",socialOrigins:"social-origins.json",alignments:"alignments.json",ancestries:"ancestries.json",
   ancestryCompatibility:"ancestry-compatibility.json",cultureOriginCompatibility:"culture-origin-compatibility.json",ancestryLevels:"ancestry-levels.json",
   d6Scale:"d6-generation-scale.json",generationMatrix:"generation-matrix.json",skills:"skills.json",characteristics:"characteristics.json",
-  formulaConstants:"formula-constants.json",weapons:"weapons.json",baseArmors:"base-armors.json",itemQualities:"item-qualities.json",
+  formulaConstants:"formula-constants.json",weapons:"weapons.json",baseArmors:"base-armors.json",itemTiers:"item-tiers.json",
   equipmentSlots:"equipment-slots.json",startingEquipmentGeneration:"starting-equipment-generation.json",binaryAptitudeGrants:"binary-aptitude-grants.json",
   alignmentGeneration:"alignment-generation.json",renamedNames:"renamed-names.json",reputationStars:"reputation-stars.json",
   dormitoryQuality:"dormitory-quality.json"};
@@ -476,20 +476,21 @@ assert.equal(game.company.stock.length,stockBeforeDeath+1);
 assert.deepEqual([game.company.stock.at(-1).id,game.company.stock.at(-1).owner],["bag1",null]);
 assert.deepEqual(dead.items.map(x=>x.id).sort(),[...deadWorn].sort(),"il garde ce qu'il portait");
 
-// Objets du coffre (Idan, 2026-10-25) : toutes les familles d'équipement, au tier tiré et à sa qualité, sans propriétaire.
+// Objets du coffre (Idan, 2026-10-25) : toutes les familles d'équipement, au tier tiré, sans propriétaire.
 const families=new Set();
 for(let i=0;i<400;i++){
   const item=generator.createChestItem(captain,3);
-  assert.deepEqual([item.tier,item.qualityCode,item.owner],[3,"luxury",null],item.name);
+  assert.deepEqual([item.tier,item.qualityCode,item.owner],[3,undefined,null],item.name);
   families.add(item.itemType);
 }
 for(const family of ["weapon","armor"]) assert.ok(families.has(family),family);
-assert.equal(generator.createChestItem(captain,2).qualityCode,"standard");
 {
-  // Qualités (Idan, 2026-11-01) : une par tier — Usée, Correcte, De bonne facture, De luxe.
+  // Le nom de chaque tier (Idan, 2026-11-01 ; 2026-12-28 : « Tier et qualité, c'est la même chose ») : Usée, Correcte,
+  // De bonne facture, De luxe ; l'objet ne porte que son tier.
+  const tierName=require("../game-core/item-rules.js").tierTable(reference.itemTiers);
   const t4=generator.createChestItem(captain,4);
-  assert.deepEqual([t4.tier,t4.qualityCode,t4.qualityName],[4,"deluxe","De luxe"]);
-  assert.equal(generator.createChestItem(captain,3).qualityName,"De bonne facture");
+  assert.deepEqual([t4.tier,t4.qualityName,tierName(t4).nom],[4,undefined,"De luxe"]);
+  assert.equal(tierName(generator.createChestItem(captain,3)).nom,"De bonne facture");
 }
 const missionUi=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 assert.match(missionUi,/rules\.chestPlan\(offer\)/);

@@ -3,20 +3,19 @@
 // Carte d'objet (Idan, 2026-10-24 : « faire une carte jeu et pas dev ») : titre selon le tier
 // (data/reference/item-titles.json) et effets de l'arme ou de l'armure, tels que le combat les applique
 // (combat-engine.js) :
-// - qualité (item-qualities.json) : dégâts, bonus de charge et de blocage × multiplicateur qualité ; lourdeur
-//   d'arme, gêne d'armure et altération magique × multiplicateur malus ; résistance d'armure × multiplicateur
-//   qualité si elle est positive, ÷ sinon ;
+// - tier (item-tiers.json) : dégâts, bonus de charge et de blocage × multiplicateur bonus du tier ; lourdeur d'arme,
+//   gêne d'armure et altération magique × multiplicateur malus ; résistance d'armure × multiplicateur bonus si elle
+//   est positive, ÷ sinon ;
 // - types de dégâts (tranchant, perforant, contondant : les colonnes puissance_*_base positives) ;
 // - bottes (boots.json), ceintures (belts.json), amulettes (amulets.json), capes (capes.json) et gants (gloves.json) :
 //   + bonus_t<tier> % de
-//   la valeur de base qu'elles servent, ou + bonus_t<tier> points (type_bonus « points ») ;
-//   la qualité ne le change pas.
+//   la valeur de base qu'elles servent, ou + bonus_t<tier> points (type_bonus « points »).
 // - ses emplacements de gemme (gems.js ; Idan, 2026-12-24 : « faut aussi faire des petites cases vides sur la fiche de
 //   l'equipement ») : leur nombre, les paires liées, le dernier seul.
 // Renvoie des valeurs, pas du texte : l'interface les met en forme.
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
-  // Le tier et la qualité d'un objet (item-rules.js), comme le combat les compte.
+  // Le tier d'un objet et ses multiplicateurs (item-rules.js), comme le combat les compte.
   const api=factory(node?require("./gems.js"):root.MercenairesGems,node?require("./item-rules.js"):root.MercenairesItemRules);
   if(node) module.exports=api;
   root.MercenairesItemCard=api;
@@ -27,9 +26,7 @@
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const number=value=>Number(value)||0;
 
-  // gearQuality (facultatif) : la qualité que le combat donne à un objet sans qualité propre (un casque : celle de son tier ;
-  // combat-engine.js), pour que la carte dise le même malus que le jeu.
-  function createItemCards({reference,gearQuality}={}){
+  function createItemCards({reference}={}){
     const weapons=new Map(rows(reference?.weapons).map(r=>[r.nom,r]));
     const skills=new Map(rows(reference?.skills).map(r=>[r.nom,r]));
     const armors=rows(reference?.baseArmors);
@@ -43,17 +40,13 @@
       ring:{category:"Bague",byName:new Map(rows(reference?.rings).map(r=>[r.nom,r]))},
       helmet:{category:"Casque",byName:new Map(rows(reference?.helmets).map(r=>[r.nom,r]))}};
     const potions=new Map(rows(reference?.potions).map(r=>[r.nom,r]));
-    const qualities=new Map(rows(reference?.itemQualities).map(r=>[r.code,r]));
+    const tierRow=ItemRules.tierTable(reference?.itemTiers);
     const titles=new Map(rows(reference?.itemTitles).map(r=>[r.nom,r]));
 
-    function quality(item){
-      const q=qualities.get(item?.qualityCode)||{};
-      return {
-        code:item?.qualityCode||null,
-        name:q.nom||item?.qualityName||null,
-        good:Number(q.multiplicateur_qualite)||1,
-        bad:Number(q.multiplicateur_malus)||1
-      };
+    // Le tier d'un objet : son nom affiché, ses multiplicateurs bonus (good) et malus (bad).
+    function tierModifiers(item){
+      const t=tierRow(item);
+      return {code:t.code||null,name:t.nom||null,good:Number(t.multiplicateur_bonus)||1,bad:Number(t.multiplicateur_malus)||1};
     }
 
     function title(item){
@@ -131,8 +124,7 @@
     // Bague de magie (Idan, 2026-10-24) : malus en % sur les deux écoles opposées (skills.json, ecoles_opposees).
     // Casque de constitution (Idan, 2026-10-25) : malus en % sur une caractéristique (malus_caracteristique) et Vitesse.
     function gearMalus(item){
-      const q=gearQuality?gearQuality(item):null;
-      return Number(q?.multiplicateur_malus)||quality(item).bad;
+      return tierModifiers(item).bad;
     }
     function statGearCard(item,template){
       const own=template.malus_caracteristique?tierValue(template,"malus",item):0;
@@ -141,7 +133,7 @@
         :malus?String(skills.get(template.caracteristique)?.ecoles_opposees||"").split(",").map(x=>x.trim()).filter(Boolean):[];
       return {kind:item.itemType,category:statGear[item.itemType].category,stat:template.caracteristique,
         bonus:tierValue(template,"bonus",item),points:template.type_bonus==="points",malus,opposites,speed:tierValue(template,"vitesse",item),
-        // Casques (Idan, 2026-11-09 : « encore 5 pour les casques ») : l'altération magique × le malus de leur qualité, comme
+        // Casques (Idan, 2026-11-09 : « encore 5 pour les casques ») : l'altération magique × le malus de leur tier, comme
         // magic.js (gearPenaltyLines) la compte.
         magic:number(template.alteration_magique_base)*gearMalus(item)};
     }
@@ -150,11 +142,11 @@
     // cape, des gants, une culotte ou une bague connus.
     function card(item){
       if(!item) return null;
-      const q=quality(item);
+      const q=tierModifiers(item);
       const slots=Number(item.gemSlots);
       const gems=Number.isFinite(slots)&&slots>0&&Gems?Gems.links(slots):null;
-      const head={title:title(item),name:item.name,tier:Number(item.tier)||1,quality:q,gems};
-      // Potions et fioles (Idan, 2026-10-29) : leur effet, sans tier ni qualité.
+      const head={title:title(item),name:item.name,tier:Number(item.tier)||1,tierName:q.name,gems};
+      // Potions et fioles (Idan, 2026-10-29) : leur effet, sans tier.
       const potion=item.itemType==="potion"?potions.get(item.name):null;
       if(potion) return {...head,kind:"potion",category:"Potion",effect:potion.effet,percent:Number(potion.pourcentage)||0,
         turns:Number(potion.tours)||0,poison:Number(potion.degats_poison)||0,description:potion.description||null};

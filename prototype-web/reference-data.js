@@ -43,7 +43,7 @@ const REFERENCE_FILES = {
   parchemins: "parchemins.json",
   canteenDishes: "canteen-dishes.json",
   tavernKeeperScenes: "tavern-keeper-scenes.json",
-  itemQualities: "item-qualities.json",
+  itemTiers: "item-tiers.json",
   equipmentSlots: "equipment-slots.json",
   startingEquipmentGeneration: "starting-equipment-generation.json",
   binaryAptitudeGrants: "binary-aptitude-grants.json",

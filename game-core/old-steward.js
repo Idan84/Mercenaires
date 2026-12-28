@@ -37,10 +37,14 @@
       const old=state?.company?.oldSteward;
       return Boolean(old&&old.retiredDay==null&&state.company.intendantId==null);
     };
-    // Lui, comme un intendant (ce que lisent les règles : son nom, son Intendance).
+    // Lui, comme un intendant (ce que lisent les règles : son nom, son Intendance). Son image aussi comme avatar, adresse
+    // depuis la racine du site, comme sa version mercenaire (campaign.js) : les bulles de discussion lisent l'avatar, sans
+    // lui on voyait ses initiales (Idan, 2026-12-28 : « Avatar de Cruxor »).
     function person(state){
       if(!present(state)) return null;
+      const face=D.portrait?"/"+String(D.portrait).replace(/^\/+/,""):null;
       return {id:ID,npc:true,name:D.nom||"Cruxor Limortel",sex:D.sexe||"M",portrait:D.portrait||null,
+        avatar:face?{id:"cruxor",portrait:face,full:face}:null,
         skills:{camp:{Intendance:num(D.intendance,30)}},stats:{},resistances:{}};
     }
     // L'intendant de la compagnie : le mercenaire nommé, sinon lui.

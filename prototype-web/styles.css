@@ -2022,10 +2022,10 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 /* « La petite phrase en italique un peu plus grosse et plus grasse » (Idan, 2026-11-19 : le papier, très travaillé, nuit à la
    lisibilité). */
 .recruit-days{font:italic 600 17px/1.2 var(--police-texte);color:var(--encre-2);white-space:nowrap}
-/* Le bouton de la charte (.mission-btn), réduit à la hauteur des icônes de la barre du bas (Idan, 2026-11-19 : « Réduis un
-   peu le bouton … par rapport aux icônes d'interface » ; 61 px avec les barres des Elfes en 1920 × 1080) : 180 × 61, aux
-   proportions de l'image (760 × 257, jamais déformée), le texte un peu plus petit encore (12,5 px ; Idan, même jour). */
-.recruit-card .recruit-talk-btn{flex:none;width:180px;min-width:0;height:61px;padding:0 0 2px;font-size:12.5px}
+/* Le bouton rouge entier (.cap-btn--plein ; Idan, 2026-12-28 : « Lui parler », « le bouton capitaine rouge et non
+   déformé »), à la hauteur des icônes de la barre du bas (Idan, 2026-11-19 : « Réduis un peu le bouton … par rapport aux
+   icônes d'interface » ; 61 px avec les barres des Elfes en 1920 × 1080) : 180 × 61, aux proportions de l'image. */
+.recruit-card .recruit-talk-btn{flex:none;width:180px;min-width:0;--cap-h:61px;font-size:20px}
 .recruit-empty{color:#f4e5c7;text-align:center;text-shadow:0 2px 8px #000}
 
 
@@ -2404,6 +2404,10 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 .cap-btn:hover:not(:disabled),.cap-btn:focus-visible{color:var(--bouton-texte-survol);outline:none}
 .cap-btn:active:not(:disabled){transform:translateY(2px)}
 .cap-btn:active:not(:disabled)::before{filter:brightness(.84) drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+/* Le bouton rouge entier, l'image qui remplit la boîte (la règle plus haut : --cap-coin = hauteur / 4, débords à 0) : la
+   hauteur (--cap-h) suffit, l'image n'est ni écrasée ni étirée en hauteur, seul son milieu s'allonge en largeur (Idan,
+   2026-12-28 : « le bouton capitaine rouge et non déformé »). */
+.cap-btn--plein{height:var(--cap-h);padding:0 calc(var(--cap-h) / 2) 2px;--cap-haut:0px;--cap-bas:0px;--cap-coin:calc(var(--cap-h) / 4)}
 /* Revenir à l'écran d'avant : la croix en haut à droite (Idan, 2026-12-25 : « Croix × » ; la croix commune, commun.css). La
    case des esclaves, centrée. */
 .dorm-sheet .sheet-close{--croix-haut:30px;--croix-droite:55px}
@@ -3695,7 +3699,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .mission-squad-cost span{display:grid;padding-left:18px;border-left:1px solid rgba(202,166,98,.42);line-height:1.15}
 .mission-squad-cost b{font:700 32px/1.1 var(--police-titre);color:#f4e5c7}
 .mission-squad-cost small{font:italic 500 18px/1.15 var(--police-texte);color:#d8c6a4}
-.mission-squad .mission-btn{flex:none;align-self:stretch;height:74px;font-size:20px}
+.mission-squad #start-mission-btn{flex:none;align-self:stretch;--cap-h:74px;font-size:24px}
 .mission-squad-note{flex:none;margin:-4px 0 0;font:italic 500 16px/1.2 var(--police-texte);text-align:center;color:#cdb38c}
 .mission-squad-note:empty{display:none}
 .mission-choice-foot{display:flex;width:min(1720px,100%)}

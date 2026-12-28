@@ -279,7 +279,7 @@ assert.ok(at('id="mission-select-title"') < at('class="mission-recruits"') && at
   "la mission en haut, les mercenaires au camp à gauche, l'escouade à droite");
 assert.ok(at('id="mission-select-search"') < at('id="mission-select-tags"') && at('id="mission-select-tags"') < at('id="mission-select-list"'),
   "la recherche, les tags, puis la galerie");
-assert.match(choiceDialog, /<aside class="mission-squad"[\s\S]*id="mission-select-count"[\s\S]*id="mission-squad-slots"[\s\S]*id="mission-squad-fatigue"[\s\S]*id="mission-select-cost"[\s\S]*class="mission-btn">Partir demain</,
+assert.match(choiceDialog, /<aside class="mission-squad"[\s\S]*id="mission-select-count"[\s\S]*id="mission-squad-slots"[\s\S]*id="mission-squad-fatigue"[\s\S]*id="mission-select-cost"[\s\S]*id="start-mission-btn" class="cap-btn cap-btn--plein">Partir demain</,
   "l'escouade : le compte, les places, les fatigués, les primes, le départ");
 assert.match(choiceDialog, /<footer class="mission-choice-foot">\s*<button type="button" id="cancel-mission-select-btn" class="mission-retour">/, "le retour en bas à gauche");
 // Le parchemin commun (commun.css ; Idan, 2026-12-27 : « On change un truc, ça doit changer partout »).

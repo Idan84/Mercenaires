@@ -105,7 +105,8 @@ l'aubergiste.
 
 ## 6 bis — Dialogue de recrutement : la fiche et la discussion (conception, Idan, 2026-11-19 ; codé le 2026-11-22)
 
-« Aller lui parler » ouvre le dialogue : la **fiche du candidat**, sur le modèle de la fiche au survol, à côté d'une
+« Lui parler » (Idan, 2026-12-28 : le bouton rouge commun, aux proportions de son image ; avant « Aller lui parler »)
+ouvre le dialogue : la **fiche du candidat**, sur le modèle de la fiche au survol, à côté d'une
 **discussion** (un chat, qui remplace la fenêtre actuelle). On peut partir à tout moment.
 
 - **La salutation** reste : 20 phrases selon l'affinité avec le capitaine, de franchement hostile (−100) à admirative

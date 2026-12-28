@@ -25,7 +25,7 @@ const values=createItemValues({reference});
 const manuals=createManualRules({reference});
 const spells=reference.spells.rows;
 
-// Un manuel par sort, sans tier ni qualité ; sa catégorie est son école ; la même valeur pour tous : 3 000 PO.
+// Un manuel par sort, sans tier ; sa catégorie est son école ; la même valeur pour tous : 3 000 PO.
 assert.deepEqual(manuals.schools,[...new Set(spells.map(s=>s.ecole))]);
 for(const spell of spells){
   const byName=generator.createItemByName("manual",spell.nom,3),byCode=generator.createItemByName("manual",spell.code);

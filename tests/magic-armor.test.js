@@ -1,7 +1,7 @@
 "use strict";
 
 // Magie en armure (Idan, 2026-11-09) : boucliers 10 / 15 / 20 (Rondache, Écu, Pavois), casque 5 (pas les chapeaux),
-// × la qualité (le tier pour le casque) ; la compétence « Magie en armure » retire la moitié de sa valeur au malus, jamais
+// × le malus du tier ; la compétence « Magie en armure » retire la moitié de sa valeur au malus, jamais
 // sous 0 ; nains 2D6, autres 1 ; 80 XP par sort raté tant que l'équipement gêne encore.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -33,30 +33,30 @@ assert.deepEqual([constant("magic.armor_skill.factor"),constant("generation.magi
   constant("generation.magic_armor.dwarf_d6"),constant("progression.magic_armor.failure_xp")],[0.5,1,2,80]);
 
 // Un lanceur : armure, armes des deux sets, casque ; Magie en armure notée ou non.
-function caster({armor=null,armorQuality="standard",set1=[],set2=[],head=null,headTier=2,activeSet=1,armorSkill}={}){
+function caster({armor=null,armorTier=2,set1=[],set2=[],head=null,headTier=2,activeSet=1,armorSkill}={}){
   const items=[],slots={};
   const put=(slot,item)=>{ if(!item) return; const id="i"+items.length; items.push({id,...item}); slots[slot]=id; };
-  put("armor",armor&&{name:armor,qualityCode:armorQuality,templateId:""});
+  put("armor",armor&&{name:armor,tier:armorTier,templateId:""});
   [[1,set1],[2,set2]].forEach(([n,set])=>{
-    put(`weapon_set_${n}_main`,set[0]&&{name:set[0],qualityCode:set[2]||"standard"});
-    put(`weapon_set_${n}_off`,set[1]&&{name:set[1],qualityCode:set[2]||"standard"});
+    put(`weapon_set_${n}_main`,set[0]&&{name:set[0],tier:set[2]||2});
+    put(`weapon_set_${n}_off`,set[1]&&{name:set[1],tier:set[2]||2});
   });
-  put("head",head&&{name:head,tier:headTier,qualityCode:null});
+  put("head",head&&{name:head,tier:headTier});
   const martial=armorSkill===undefined?{}:{"Magie en armure":armorSkill};
   return {character:{stats:{Intelligence:50},skills:{martial,magic:{Vie:50}},items,equipment:{slots},spells:[{code:"quick_heal",school:"Vie",mastery:1}]},
     team:"player",q:0,r:0,activeSet,alive:true};
 }
 
-// Boucliers : 10 / 15 / 20 × la qualité, seulement dans le set actif.
+// Boucliers : 10 / 15 / 20 × le malus du tier, seulement dans le set actif.
 assert.equal(magic.gearPenalty(caster({set1:["Épée courte","Rondache"]})),10);
 assert.equal(magic.gearPenalty(caster({set1:["Épée courte","Écu"]})),15);
 assert.equal(magic.gearPenalty(caster({set1:["Épée courte","Pavois"]})),20);
-assert.equal(magic.gearPenalty(caster({set1:["Épée courte","Pavois","worn"]})),24,"usé × 1,2");
-assert.equal(magic.gearPenalty(caster({set1:["Épée courte","Pavois","luxury"]})),16,"Grand Luxe × 0,8");
+assert.equal(magic.gearPenalty(caster({set1:["Épée courte","Pavois",1]})),24,"T1 × 1,2");
+assert.equal(magic.gearPenalty(caster({set1:["Épée courte","Pavois",3]})),16,"T3 × 0,8");
 assert.equal(magic.gearPenalty(caster({set1:["Épée courte"],set2:["Épée courte","Pavois"]})),0,"bouclier rangé dans l'autre set");
 assert.equal(magic.gearPenalty(caster({set1:["Épée courte"],set2:["Épée courte","Pavois"],activeSet:2})),20);
 
-// Casque : 5 × la qualité de son tier (T1 1,2 ; T2 1 ; T3 0,8 ; T4 0,6) ; les chapeaux ne gênent pas.
+// Casque : 5 × le malus de son tier (T1 1,2 ; T2 1 ; T3 0,8 ; T4 0,6) ; les chapeaux ne gênent pas.
 assert.deepEqual([1,2,3,4].map(t=>Math.round(magic.gearPenalty(caster({head:"Casque de constitution",headTier:t}))*10)/10),[6,5,4,3]);
 assert.equal(magic.gearPenalty(caster({head:"Chapeau d’intelligence"})),0);
 
@@ -68,7 +68,7 @@ assert.equal(magic.gearPenalty(plated()),70);
 assert.deepEqual(magic.gearPenaltyLines(plated()).map(l=>[l.slot,l.item.name,l.base,l.multiplier,l.value]),
   [["armor","Armure de plates",45,1,45],["shield","Pavois",20,1,20],["head","Casque de constitution",5,1,5]]);
 assert.deepEqual(magic.gearPenaltyLines(caster({head:"Chapeau d’intelligence"})),[]);
-assert.equal(magic.gearPenaltyLines(caster({set1:["Épée courte","Pavois","worn"]}))[0].value,24);
+assert.equal(magic.gearPenaltyLines(caster({set1:["Épée courte","Pavois",1]}))[0].value,24);
 assert.deepEqual([magic.constants.recharge.base,magic.constants.recharge.willShare,magic.constants.armorSkill.factor],[10,0.5,0.5]);
 
 // La compétence retire la moitié de sa valeur, jamais sous 0 ; sans valeur notée, 1.

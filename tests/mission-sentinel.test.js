@@ -23,7 +23,7 @@ const files={
   cultureOriginCompatibility:"culture-origin-compatibility.json",ancestryLevels:"ancestry-levels.json",
   d6Scale:"d6-generation-scale.json",generationMatrix:"generation-matrix.json",skills:"skills.json",
   characteristics:"characteristics.json",formulaConstants:"formula-constants.json",weapons:"weapons.json",
-  baseArmors:"base-armors.json",itemQualities:"item-qualities.json",equipmentSlots:"equipment-slots.json",
+  baseArmors:"base-armors.json",itemTiers:"item-tiers.json",equipmentSlots:"equipment-slots.json",
   startingEquipmentGeneration:"starting-equipment-generation.json",binaryAptitudeGrants:"binary-aptitude-grants.json",
   alignmentGeneration:"alignment-generation.json",spells:"spells.json",belts:"belts.json",amulets:"amulets.json",
   summonArchetypes:"summon-archetypes.json"
@@ -53,7 +53,7 @@ assert.deepEqual(engine.SENTINEL,{precision:20,chainDivisor:1});
 
 const at=(unit,q,r)=>{ unit.q=q; unit.r=r; return unit; };
 function arm(character,name){
-  const item={id:"s-"+name+"-"+character.id,name,itemType:"weapon",slot:"weapon_set_1_main",owner:character.id,qualityCode:"standard"};
+  const item={id:"s-"+name+"-"+character.id,name,itemType:"weapon",slot:"weapon_set_1_main",owner:character.id};
   character.items=[...character.items.filter(i=>i.itemType!=="weapon"),item];
   character.equipment={...character.equipment,slots:{...character.equipment.slots,weapon_set_1_main:item.id,weapon_set_1_off:null,
     weapon_set_2_main:null,weapon_set_2_off:null}};

@@ -8,8 +8,8 @@
 
 Code: combat.physical.hp_damage
 Domaine: Combat
-Expression: grip_damage_multiplier = (weapon.grip == 'Au choix' && active_two_handed) ? 1.5 : 1; effective_weapon_damage_roll = weapon_damage_roll  item_quality.multiplier  grip_damage_multiplier; hp_loss = ceil(10  effective_weapon_damage_roll  (2  attacker.strength / 100)  (1 - (defender.physical_resistance / 100) * ((d3 + 8) / 10)))
-Notes: Pour une arme Au choix réellement maniée à deux mains, le jet de dégâts reçoit ×1,5. Les armes exclusivement 2 mains ont déjà leurs dés de base équilibrés pour ce mode et ne reçoivent pas ce ×1,5. La qualité d'item continue de multiplier le jet.
+Expression: grip_damage_multiplier = (weapon.grip == 'Au choix' && active_two_handed) ? 1.5 : 1; effective_weapon_damage_roll = weapon_damage_roll  item_tier.bonus_multiplier  grip_damage_multiplier; hp_loss = ceil(10  effective_weapon_damage_roll  (2  attacker.strength / 100)  (1 - (defender.physical_resistance / 100) * ((d3 + 8) / 10)))
+Notes: Pour une arme Au choix réellement maniée à deux mains, le jet de dégâts reçoit ×1,5. Les armes exclusivement 2 mains ont déjà leurs dés de base équilibrés pour ce mode et ne reçoivent pas ce ×1,5. Le multiplicateur bonus du tier continue de multiplier le jet.
 Statut: Validée
 Type attaque: CAC
 Version: V1
@@ -21,12 +21,12 @@ Cette formule s’applique **uniquement après un toucher et une blessure réuss
 
 ## Jet de dégâts de l’arme
 
-L’arme fournit son dé de dégâts PV. La qualité de l’item modifie ce jet : **Usée ×0,8 · Correcte ×1 · De bonne facture ×1,2 · De luxe ×1,4**.
+L’arme fournit son dé de dégâts PV. Le tier de l’item modifie ce jet : **T1 ×0,8 · T2 ×1 · T3 ×1,2 · T4 ×1,4**.
 
 Si une arme `Au choix` est réellement maniée à deux mains, elle reçoit en plus **×1,5** sur son jet de dégâts. Une arme exclusivement `2 mains` n'applique pas ce multiplicateur : ses dés de base sont déjà équilibrés comme des dégâts deux mains.
 
 $$
-JetArmeEffectif=JetArme\times Qualite\times MultiplicateurPrise
+JetArmeEffectif=JetArme\times BonusTier\times MultiplicateurPrise
 $$
 
 avec `MultiplicateurPrise = 1,5` uniquement pour une arme `Au choix` utilisée à deux mains, sinon `1`.

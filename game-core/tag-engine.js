@@ -343,7 +343,7 @@
     // L'étalon en gambison, comme les titres (mercenary-profile.js) : pour choisir le set de tir le plus efficace.
     const etalonLeger=(()=>{ const et=pdata.etalon; if(!et?.armes?.leger) return null; const g=et.armes.leger,row=weaponRows.get(g.arme)||{},cat=String(row.domaine||"").split(",")[0].trim();
       return {character:{id:"etalon-leger",name:"Étalon",stats:{...(et.caracteristiques||{})},resistances:{},skills:{martial:{[cat]:et.maitrise,[g.arme]:et.maitrise},magic:{}},spells:[],
-        items:[{id:"w",name:g.arme,itemType:"weapon",tier:1,qualityCode:"standard",category:cat},{id:"a",name:g.armure,itemType:"armor",tier:1,qualityCode:"standard"}],
+        items:[{id:"w",name:g.arme,itemType:"weapon",category:cat},{id:"a",name:g.armure,itemType:"armor"}],
         equipment:{slots:{weapon_set_1_main:"w",armor:"a"}}},activeSet:1}; })();
     const SCHOOLS=[...new Set([...spellRows.values()].map(r=>r.ecole).filter(Boolean))];
     const MARTIAL_SKILLS=rows(reference?.skills).filter(r=>r.domaine==="Martial"&&r.niveau==="Catégorie").map(r=>r.nom);
@@ -461,7 +461,7 @@
       // armure de référence portée sans rien d'autre (plates, écailles), avec le meilleur type de l'arme. Les anciennes
       // variables (puissance, percées, force de charge) ont disparu avec la version 2 de l'atelier (JCH, 2026-12-24).
       const NU={character:{stats:{},resistances:{},items:[],equipment:null}};
-      const enArmure=nom=>({character:{stats:{},resistances:{},items:[{id:"a",name:nom,itemType:"armor",tier:1,qualityCode:"standard"}],
+      const enArmure=nom=>({character:{stats:{},resistances:{},items:[{id:"a",name:nom,itemType:"armor"}],
         equipment:{slots:{armor:"a"}}}});
       const coupMoyen=(u,mode,cible,charge=0)=>{
         const w=engine.weaponTemplate(engine.activeWeaponItem(u)),types=(engine.damageMatchups(cible,w)||[]).map(x=>x.type);
@@ -478,7 +478,7 @@
       put("pm","PM : cases de déplacement","Capacités","nombre",Number(engine.movementBase(unit))||0);
       // Le corps à corps (Idan, 2026-11-24 : tags de la catégorie CAC), pour chaque set dont l'arme principale est de contact,
       // avec les formules du combat (combat-engine.js) : les dégâts moyens ci-dessus et la précision (Toucher) ; la charge à
-      // pleine course (2 × déplacement × bonus de charge de l'arme × qualité), × 1,2 en charge aérienne. Chaque valeur garde
+      // pleine course (2 × déplacement × bonus de charge de l'arme × multiplicateur du tier), × 1,2 en charge aérienne. Chaque valeur garde
       // le meilleur des deux sets ; le bonus de charge est celui de l'arme de sa meilleure charge.
       const contact={precision:0,bonus_charge:0,deux_armes:false,fleau:false,degats:0,degats_charge:0,degats_plates:0,degats_ecailles:0};
       const PLATES=enArmure("Armure de plates"),ECAILLES=enArmure("Armure d'écailles");

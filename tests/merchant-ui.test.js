@@ -31,10 +31,12 @@ const campaignStub = {companyRenown:() => ({total:400}), villageMarket:null};
 const merchantHome = {trading:false, render(){}};
 const campPages = (page, count) => count < 2 ? "" : `<pages ${page + 1}/${count}>`;
 const ui = new Function("game","$","esc","fmt","gearTile","gearIcon","renderAvatar","itemPublicName","itemBaseName","tavernLog","saveGame","renderGame",
-  "campaignRules","affinityRules","MercenairesMerchants","merchantHome","campPages","renderItemCard","pageWheel","MercenairesRecruitDialogue",
+  "campaignRules","affinityRules","MercenairesMerchants","merchantHome","campPages","renderItemCard","pageWheel","MercenairesRecruitDialogue","itemTier",
   js + "\nreturn {renderMerchant,merchantView,merchantPage,turnMerchantPage,pickMerchantItem,logMerchantMorning,openMerchantTalk,merchantSteward,renderMerchantPortrait,villageTotals};")(
   game, node, esc, String, (slot, it) => `<tile ${it.id}>`, icon => `<icon ${icon}>`, m => `<avatar ${m.name}>`, it => it.name, () => "", () => {}, () => {}, () => {},
-  () => campaignStub, () => null, {}, merchantHome, campPages, it => `<card ${it.id}>`, () => () => {}, require("../game-core/recruit-dialogue.js"));
+  () => campaignStub, () => null, {}, merchantHome, campPages, it => `<card ${it.id}>`, () => () => {}, require("../game-core/recruit-dialogue.js"),
+  // Le nom du tier (ui.js, item-tiers.json).
+  require("../game-core/item-rules.js").tierTable(require("../data/reference/item-tiers.json")));
 const detail = () => node("merchant-content").detail.innerHTML;
 
 // Le Marchand de la barre du bas n'est jamais grisé, Serge est toujours là (Idan, 2026-12-27) ; rien à droite sans visite.

@@ -9,7 +9,7 @@
   const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
   // Les armes et leur catégorie (martial.js).
   const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
-  // Le tier et la qualité d'un objet (item-rules.js).
+  // Le tier d'un objet et ses multiplicateurs (item-rules.js).
   const itemRules=typeof module!=="undefined"&&module.exports?require("./item-rules.js"):root.MercenairesItemRules;
   const api=factory(grid,odds,bodySize,martial,itemRules);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
@@ -59,7 +59,6 @@
 
     const weapons=rows.weapons||[];
     const armors=rows.baseArmors||[];
-    const qualities=rows.itemQualities||[];
     const skills=rows.skills||[];
     const boots=rows.boots||[];
     const belts=rows.belts||[];
@@ -73,7 +72,8 @@
 
     const weaponByName=new Map(weapons.map(x=>[x.nom,x]));
     const armorByCode=new Map(armors.map(x=>[x.code,x]));
-    const qualityByCode=new Map(qualities.map(x=>[x.code,x]));
+    // Le tier d'un objet : son nom et ses multiplicateurs (item-tiers.json, item-rules.js).
+    const tierModifiers=ItemRules.tierTable(rows.itemTiers);
     const skillByName=new Map(skills.map(x=>[x.nom,x]));
     // Équipement à bonus de caractéristique : l'emplacement et ses modèles (bottes, ceinture, amulette, cape, gants,
     // culotte, et les six bagues, qui se cumulent).
@@ -159,7 +159,7 @@
       constitutionShare:constant("combat.poison.resist_constitution_share",0.5),
       min:constant("combat.poison.resist_min",5),
       max:constant("combat.poison.resist_max",95),
-      // La sarbacane et les morsures venimeuses : ce poison par dé de l'arme, × qualité (Idan, 2026-12-24 : 10 × 1,5).
+      // La sarbacane et les morsures venimeuses : ce poison par dé de l'arme, × multiplicateur du tier (Idan, 2026-12-24 : 10 × 1,5).
       perDie:constant("combat.poison.blowgun_per_die",15)
     };
     // Décor (doc 04 ; Idan, 2026-11-06) : une case lente traversée par une charge ajoute fallPerSlowStep × (coût − 1) % de
@@ -330,13 +330,6 @@
       const items=[itemBySlot(unit,"weapon_set_"+unit.activeSet+"_main"),offhandSlotItem(unit)];
       return items.find(item=>item&&isShield(weaponTemplate(item)))||null;
     }
-    // La qualité d'un objet ; sans qualité notée (un casque), celle de son tier (Idan, 2026-11-09 : « Le tier, c'est la
-    // qualité ! » : T1 Usée, T2 Correcte, T3 De bonne facture, T4 De luxe).
-    const TIER_QUALITY={1:"worn",2:"standard",3:"luxury",4:"deluxe"};
-    function gearQuality(item){
-      if(item?.qualityCode) return quality(item);
-      return qualityByCode.get(TIER_QUALITY[Number(item?.tier)])||quality(null);
-    }
     // Bottes, ceinture, amulette et cape (Idan, 2026-10-24) : + bonus_t<tier> % de la valeur de base qu'elles servent
     // (Vitesse, Esquive, Perception pour les bottes ; Réserve de mana, Endurance, Courage pour la ceinture ; Puissance
     // magique, Volonté, Chance pour l'amulette ; Esquive, Discrétion pour la cape ; Pièges, Dextérité, Force pour les
@@ -418,12 +411,6 @@
       return armorByCode.get(code)||armors.find(x=>x.nom===item.name)||null;
     }
 
-    function quality(item){
-      return qualityByCode.get(item?.qualityCode)||{
-        multiplicateur_qualite:1,
-        multiplicateur_malus:1
-      };
-    }
 
     // La catégorie d'une arme (martial.js) ; une arme naturelle ou de créature : celle de son objet.
     const arms=Martial.createMartial(reference);
@@ -460,7 +447,7 @@
       return weapon?.attaque_caracteristique===stat?(Number(weapon.attaque_part)||0)*statWithGear(unit,weapon.attaque_source):0;
     }
     // Malus de Dextérité des armures (Idan, 2026-12-24 : « je mettrai un malus de dextérité aux grosses armures » ; « on met
-    // le malus de dextérité partout ») : base-armors.json, malus_dexterite_base, suivant la qualité comme l'Esquive. Il
+    // le malus de dextérité partout ») : base-armors.json, malus_dexterite_base, suivant le tier comme l'Esquive. Il
     // compte au Toucher, aux enchaînements, aux critiques et au blocage du bouclier.
     function armoredDexterity(unit){ return Math.max(0,statWithGear(unit,"Dextérité")-armorMobility(unit).dexterity); }
     function effectiveDexterity(unit){
@@ -534,7 +521,7 @@
     function armorMobility(unit){
       const item=armorItem(unit),armor=armorTemplate(item);
       if(!armor) return {speed:0,dodge:0,stealth:0,dexterity:0};
-      const q=quality(item);
+      const q=tierModifiers(item);
       const malus=Number(q.multiplicateur_malus)||1;
       return {
         speed:(Number(armor.malus_vitesse_base)||0)*malus,
@@ -556,11 +543,11 @@
     function heldItemSpeedPenalty(unit,item){
       const weapon=weaponTemplate(item);
       if(!weapon) return 0;
-      const q=quality(item),m=mastery(unit,weapon);
-      const qualityPenalty=(Number(weapon.malus_vitesse_arme_base)||0)*(Number(q.multiplicateur_malus)||1);
+      const q=tierModifiers(item),m=mastery(unit,weapon);
+      const tierPenalty=(Number(weapon.malus_vitesse_arme_base)||0)*(Number(q.multiplicateur_malus)||1);
       const masteryFactor=Math.max(0,1-(m.categoryScore+m.weaponScore)/400);
       // Plus de malus divisé par deux pour une arme « Au choix » à deux mains (Idan, 2026-11-02).
-      return Math.max(0,qualityPenalty*masteryFactor);
+      return Math.max(0,tierPenalty*masteryFactor);
     }
 
     // Poids du casque (Idan, 2026-10-25) : vitesse_t<tier> points de Vitesse en moins (Casque de constitution).
@@ -665,15 +652,15 @@
       if(!armor) return 0;
       const meta=PHYSICAL_TYPES.find(x=>x.name===type);
       if(!meta) return 0;
-      return ItemRules.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
+      return ItemRules.resistance(Number(armor[meta.armor])||0,Number(tierModifiers(item).multiplicateur_bonus)||1);
     }
 
     // La valeur de l'armure portée contre un élément (« brûlant », « glaçant », « foudroyant » ; les plates
-    // font brûler davantage), selon sa qualité.
+    // font brûler davantage), selon son tier.
     function armorElementalResistance(unit,element){
       const item=armorItem(unit),armor=armorTemplate(item),meta=ELEMENTS[element];
       if(!armor||!meta?.armor) return 0;
-      return ItemRules.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
+      return ItemRules.resistance(Number(armor[meta.armor])||0,Number(tierModifiers(item).multiplicateur_bonus)||1);
     }
     // Résistance à un type de dégâts (Idan, 2026-12-24 : « l'armure donne simplement des bonus de résistances physiques et
     // élémentaires » ; « On traite la magie comme les 3 dégâts physiques ») : celle du corps (+ Endurance / 10 pour les
@@ -741,13 +728,13 @@
     }
 
     // Lancer d'arme (Télékinésie ; Idan, 2026-10-31, chiffres de JC3) : l'arme de corps à corps tenue, lancée par l'esprit
-    // puis ramenée : ses dés × sa qualité × (2 × Puissance magique / 100) × (0,5 + Maîtrise / 100), puis les dégâts d'un
+    // puis ramenée : ses dés × le multiplicateur de son tier × (2 × Puissance magique / 100) × (0,5 + Maîtrise / 100), puis les dégâts d'un
     // sort physique (spellPhysicalHit) avec le type de l'arme qui passe le mieux la résistance de la cible. null sans arme.
     function weaponThrow(caster,target,{mastery=0,critical=false}={}){
       const item=activeWeaponItem(caster),weapon=weaponTemplate(item);
       if(!weapon||!isMeleeWeapon(weapon)) return null;
       const rolled=rollWeaponDamage(weapon,critical?"max":null);
-      const amount=Math.ceil(10*rolled.total*(Number(quality(item).multiplicateur_qualite)||1)
+      const amount=Math.ceil(10*rolled.total*(Number(tierModifiers(item).multiplicateur_bonus)||1)
         *(2*statWithGear(caster,"Puissance magique")/100)*(0.5+mastery/100)-1e-9);
       const passes=type=>spellPhysicalDamage(target,amount,{type}).damage;
       const best=[...damageMatchups(target,weapon)].sort((a,b)=>passes(b.type)-passes(a.type))[0]||{type:"contondant"};
@@ -928,9 +915,9 @@
     }
 
     // Puissance de charge (doc 04) : la course × le bonus de charge de l'arme (bonus_charge_base, 1 par défaut) × le
-    // multiplicateur de sa qualité. Lue par le combat, les titres et les tags (chacun avec sa course).
+    // multiplicateur de son tier. Lue par le combat, les titres et les tags (chacun avec sa course).
     function chargePowerOf(item,distance,weapon=weaponTemplate(item)){
-      return Number(distance)*(Number(weapon?.bonus_charge_base)||1)*(Number(quality(item)?.multiplicateur_qualite)||1);
+      return Number(distance)*(Number(weapon?.bonus_charge_base)||1)*(Number(tierModifiers(item)?.multiplicateur_bonus)||1);
     }
 
     // Charge à cheval (Idan, 2026-11-07) : la moitié de la Force du cheval s'ajoute à celle du cavalier.
@@ -956,13 +943,13 @@
 
     // fixed.roll : jet de dégâts imposé ("max" / "min" / "avg"). Pour le contrecoup d'un échec critique, defender est
     // l'attaquant lui-même.
-    // La force d'un coup d'arme avant toute protection : dés × qualité (× 1,5 à deux mains pour une arme « Au choix »,
+    // La force d'un coup d'arme avant toute protection : dés × multiplicateur du tier (× 1,5 à deux mains pour une arme « Au choix »,
     // × l'élan d'une charge) × 10 × le facteur de Force.
     function weaponBlow(attacker,mode,chargePower=0,fixed={}){
       const item=activeWeaponItem(attacker),weapon=weaponTemplate(item);
       const rolled=rollWeaponDamage(weapon,fixed.roll);
-      const q=quality(item);
-      let effective=rolled.total*(Number(q.multiplicateur_qualite)||1);
+      const q=tierModifiers(item);
+      let effective=rolled.total*(Number(q.multiplicateur_bonus)||1);
 
       if(mode==="melee"&&weapon?.prise==="Au choix"&&usesTwoHands(attacker,weapon)) effective*=1.5;
       if(chargePower>0) effective*=1+chargePower/100;
@@ -970,7 +957,7 @@
       const strengthFactor=mode==="melee"
         ? 2*(statWithGear(attacker,"Force")+mountChargeForce(attacker,chargePower))/100
         : forceAtRange(weapon)?2*statWithGear(attacker,"Force")/100:1;
-      return {amount:10*effective*strengthFactor,weaponRoll:rolled.total,weaponDice:rolled.dice,qualityMultiplier:Number(q.multiplicateur_qualite)||1};
+      return {amount:10*effective*strengthFactor,weaponRoll:rolled.total,weaponDice:rolled.dice,tierMultiplier:Number(q.multiplicateur_bonus)||1};
     }
     // Les dégâts d'un coup physique (Idan, 2026-12-24 : « On touche, puis on blesse, puis on fait des dégâts » ; l'étape
     // Blesser disparaît) : la force du coup, puis la résistance de la cible au type (fixed.type, contondant par défaut),
@@ -986,7 +973,7 @@
         resistance:r.applied,
         armor:r.armor,
         fixed:passed.fixed,
-        qualityMultiplier:blow.qualityMultiplier
+        tierMultiplier:blow.tierMultiplier
       };
     }
     // Un coup d'arme élémentaire (un choix ajouté) : la même règle avec la résistance à l'élément.
@@ -994,18 +981,18 @@
       const blow=weaponBlow(attacker,mode,chargePower,fixed);
       const hit=elementalDamage(defender,matchup.element,blow.amount,{armorFactor:matchup.armorFactor??1});
       return {damage:hit.damage,heal:0,element:matchup.element,protection:hit.applied,resistance:hit.applied,armor:hit.armor,
-        fixed:hit.fixed,weaponRoll:blow.weaponRoll,weaponDice:blow.weaponDice,qualityMultiplier:blow.qualityMultiplier,
+        fixed:hit.fixed,weaponRoll:blow.weaponRoll,weaponDice:blow.weaponDice,tierMultiplier:blow.tierMultiplier,
         ...(hit.immune?{immune:true}:{})};
     }
 
     // Blocage bouclier physique V1 : bouclier tenu en main secondaire du set actif ; null sans bouclier.
     // Maîtrise effective = moyenne de la catégorie Boucliers et du bouclier précis ; le bonus de blocage
-    // (skills.json, bonus_blocage_base) suit la qualité.
+    // (skills.json, bonus_blocage_base) suit le tier.
     function blockChance(unit){
       const item=activeOffhandItem(unit),shield=weaponTemplate(item);
       if(!isShield(shield)) return null;
       const m=mastery(unit,shield);
-      const bonus=(Number(skillByName.get(shield.nom)?.bonus_blocage_base)||0)*(Number(quality(item).multiplicateur_qualite)||1);
+      const bonus=(Number(skillByName.get(shield.nom)?.bonus_blocage_base)||0)*(Number(tierModifiers(item).multiplicateur_bonus)||1);
       const dexterity=armoredDexterity(unit);
       return clamp((dexterity+(m.categoryScore+m.weaponScore)/2)/2+bonus,BLOCK.min,BLOCK.max);
     }
@@ -1252,12 +1239,12 @@
       if(defender.hp<=0) defender.alive=false;
 
       // Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (poison : POISON.turns tours, POISON.perDie × dés ×
-      // qualité ; 15 depuis le 2026-12-24, « On peut peut-être augmenter un peu les dégâts du poison » : × 1,5).
+      // multiplicateur du tier ; 15 depuis le 2026-12-24, « On peut peut-être augmenter un peu les dégâts du poison » : × 1,5).
       // Fiole de poison (Idan, 2026-10-29) : l'arme enduite (attacker.weaponPoison, l'objet tenu) empoisonne aussi, au
       // corps à corps comme au tir, de amount PV par tour. Les deux à la fois : le plus fort.
       const coated=attacker.weaponPoison&&attacker.weaponPoison.itemId!=null&&attacker.weaponPoison.itemId===activeWeaponItem(attacker)?.id
         &&poisonableWeapon(weaponTemplate(activeWeaponItem(attacker)));
-      const blowgun=weapon?.empoisonne?Math.ceil(POISON.perDie*parseDice(weapon.degats_pv_base).count*(Number(quality(activeWeaponItem(attacker)).multiplicateur_qualite)||1)-1e-9):0;
+      const blowgun=weapon?.empoisonne?Math.ceil(POISON.perDie*parseDice(weapon.degats_pv_base).count*(Number(tierModifiers(activeWeaponItem(attacker)).multiplicateur_bonus)||1)-1e-9):0;
       const vial=coated?Number(attacker.weaponPoison.amount)||0:0;
       const poison=(blowgun||vial)&&(damageData.damage>0||harmless)&&defender.alive&&!poisonImmune(defender)
         ?{turns:POISON.turns,amount:Math.max(blowgun,vial),source:vial>blowgun?"poison_vial":"blowgun"}:null;
@@ -1647,7 +1634,7 @@
       activeOffhandItem,
       withHand,
       weaponTemplate,
-      armorItem,heldShieldItem,gearQuality,
+      armorItem,heldShieldItem,tierModifiers,
       itemBySlot,
       armorTemplate,
       baseValue,
@@ -1660,7 +1647,6 @@
       gearBonuses,
       statWithGear,
       headgearSpeedPenalty,
-      quality,
       isRangedWeapon,
       isMeleeWeapon,
       armorMobility,

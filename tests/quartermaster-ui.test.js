@@ -18,11 +18,10 @@ const publicName = item => ({"Tromblon|1":"Tromblon qui crache","Tromblon|3":"Tr
 const baseName = item => publicName(item) !== item.name ? item.name : "";
 const ui = new Function("saveGame","game","$","esc","gearTile","gearIcon","itemPublicName","itemBaseName",
   js + "\nreturn {renderStockTile,stockGroups,renderQuartermaster,stockView,stockPages,stockKind,markStockForSale};"
-)(()=>saves++,game, id => elements[id], esc, (slot,item) => `<tile ${item.qualityCode}>`, kind => `<icon ${kind}>`, publicName, baseName);
+)(()=>saves++,game, id => elements[id], esc, (slot,item) => `<tile t${item.tier}>`, kind => `<icon ${kind}>`, publicName, baseName);
 
 const weapon = (name, category, tier) => ({
-  name, category, tier, itemType:"weapon", owner:null,
-  qualityCode:{1:"worn",2:"standard",3:"luxury"}[tier], qualityName:{1:"Usée",2:"Correcte",3:"Grand Luxe"}[tier]
+  name, category, tier, itemType:"weapon", owner:null
 });
 game.campaign.company.stock = [
   weapon("Tromblon","Armes à feu",1), weapon("Écu","Boucliers",2), weapon("Arquebuse","Armes à feu",1),
@@ -37,10 +36,10 @@ assert.deepEqual(groups[0].rows.map(r => [r.item.name, r.item.tier, r.count]),
 ui.renderQuartermaster();
 const list = elements["quartermaster-stock"].innerHTML;
 assert.match(list, /<section class="stock-group"[^>]* data-stock-group="weapon:Armes à feu">\s*<h3>Armes à feu<\/h3>/, "catégorie en petit intitulé");
-assert.match(list, /aria-label="Tromblon qui crache × 2">\s*<tile worn><span class="stock-count">2<\/span>/, "une case, le nombre en pastille, le nom au survol");
-assert.match(list, /aria-label="Tromblon damasquiné">\s*<tile luxury>\s*<\/li>/, "seul : pas de pastille");
+assert.match(list, /aria-label="Tromblon qui crache × 2">\s*<tile t1><span class="stock-count">2<\/span>/, "une case, le nombre en pastille, le nom au survol");
+assert.match(list, /aria-label="Tromblon damasquiné">\s*<tile t3>\s*<\/li>/, "seul : pas de pastille");
 assert.doesNotMatch(list, /stock-name|stock-tier|× \d+<\/span>/, "pas de nom ni de type en toutes lettres");
-assert.doesNotMatch(list, /\bT[1-6]\b|Usée|Grand Luxe/, "jamais le tier ni la qualité en toutes lettres");
+assert.doesNotMatch(list, /\bT[1-6]\b|Usée|De bonne facture/, "jamais le tier ni son nom en toutes lettres");
 
 // Armures (Idan, 2026-10-24) : après les armes, de la plus légère à la plus lourde.
 const armor = (name, category, tier) => ({...weapon(name, null, tier), category, itemType:"armor"});

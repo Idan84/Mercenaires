@@ -281,15 +281,16 @@
       ]
     },
     {
-      "name": "item-qualities",
-      "file": "item-qualities.json",
-      "rows": 3,
+      "name": "item-tiers",
+      "file": "item-tiers.json",
+      "rows": 4,
       "columns": [
+        "tier",
         "nom",
         "code",
         "description",
-        "multiplicateur_malus",
-        "multiplicateur_qualite"
+        "multiplicateur_bonus",
+        "multiplicateur_malus"
       ]
     },
     {

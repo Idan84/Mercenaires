@@ -2,7 +2,7 @@
 
 // Effets de l'équipement sur les caractéristiques de la fiche (Idan, 2026-10-24). Ce sont ceux que le combat
 // applique déjà (combat-engine.js), avec le set d'armes 1 en main ; la caractéristique sauvegardée ne change pas :
-// - Vitesse : + bottes de vitesse − handicap de vitesse de l'armure − poids des objets tenus (qualité, maîtrise,
+// - Vitesse : + bottes de vitesse − handicap de vitesse de l'armure − poids des objets tenus (tier, maîtrise,
 //   prise à deux mains) ;
 // - Esquive : + bottes et cape d'esquive − handicap d'esquive de l'armure ;
 // - Perception : + bottes de perception ;
@@ -34,7 +34,8 @@
     }
 
     function itemLabel(item){
-      return item.qualityName?`${item.name} (${item.qualityName})`:item.name;
+      const tier=engine.tierModifiers?.(item)?.nom;
+      return tier?`${item.name} (${tier})`:item.name;
     }
 
     // Bottes, ceinture, amulette, cape, gants, culotte et bagues (Idan, 2026-10-24) : + un pourcentage de la valeur de base, ou des points.
@@ -134,7 +135,7 @@
     // Les types de l'arme (weapons.json : une puissance de type au-dessus de 0 donne le type).
     const POWER_COLUMN={tranchant:"puissance_tranchante_base",perforant:"puissance_perforante_base",contondant:"puissance_contondante_base"};
 
-    // Un coup : jet minimum et maximum de l'arme (qualité, prise à deux mains, Force en mêlée), Précision, critique et types
+    // Un coup : jet minimum et maximum de l'arme (tier, prise à deux mains, Force en mêlée), Précision, critique et types
     // de l'arme (la Puissance reste calculée, plus montrée ni utilisée au combat depuis le 2026-12-24).
     // twoHands : l'arme « Au choix » tenue seule, empoignée à deux mains (« Attaquer à deux mains », Idan, 2026-11-02).
     function strike(character,set,hand,{twoHands:grip=false}={}){
@@ -146,7 +147,7 @@
       const low=damage("min"),high=damage("max");
       const twoHands=mode==="melee"&&weapon.prise==="Au choix"&&engine.usesTwoHands(unit,weapon);
       const factors=[
-        low.qualityMultiplier!==1?{label:item.qualityName||"Qualité",factor:low.qualityMultiplier}:null,
+        low.tierMultiplier!==1?{label:engine.tierModifiers?.(item)?.nom||"Tier",factor:low.tierMultiplier}:null,
         twoHands?{label:"À deux mains",factor:1.5}:null,
         // La Force : au corps à corps, et au tir avec une fronde (weapons.json, force_au_tir ; Idan, 2026-12-20).
         mode==="melee"||engine.forceAtRange?.(weapon)?{label:"Force",factor:2*engine.statWithGear(unit,"Force")/100}:null

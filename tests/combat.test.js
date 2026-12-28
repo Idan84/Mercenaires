@@ -15,7 +15,7 @@ const files={
   ancestryLevels:"ancestry-levels.json",d6Scale:"d6-generation-scale.json",
   generationMatrix:"generation-matrix.json",skills:"skills.json",
   characteristics:"characteristics.json",formulaConstants:"formula-constants.json",
-  weapons:"weapons.json",baseArmors:"base-armors.json",itemQualities:"item-qualities.json",
+  weapons:"weapons.json",baseArmors:"base-armors.json",itemTiers:"item-tiers.json",
   equipmentSlots:"equipment-slots.json",startingEquipmentGeneration:"starting-equipment-generation.json",
   binaryAptitudeGrants:"binary-aptitude-grants.json",alignmentGeneration:"alignment-generation.json"
 };
@@ -95,7 +95,7 @@ function near(actual,expected,label){
   assert.ok(Math.abs(actual-expected)<1e-6,label+" : "+actual+" au lieu de "+expected);
 }
 function withMainWeapon(character,name){
-  const item={id:"test-"+name,name,templateId:"test",itemType:"weapon",qualityCode:"standard"};
+  const item={id:"test-"+name,name,templateId:"test",itemType:"weapon"};
   return {
     ...character,
     items:[...(character.items||[]),item],
@@ -356,7 +356,7 @@ function scripted(rolls,sides){
 // la moitié de sa valeur en PV, puis son %.
 function expectedDamage(attacker,target,roll,type,armorFactor=1){
   const item=combat.activeWeaponItem(attacker),weapon=combat.weaponTemplate(item);
-  const q=Number(combat.quality(item).multiplicateur_qualite)||1;
+  const q=Number(combat.tierModifiers(item).multiplicateur_bonus)||1;
   // Prise d'arme (Idan, 2026-11-02) : une arme Au choix tenue seule n'est à deux mains (×1,5) que si on l'empoigne.
   const grip=combat.usesTwoHands(attacker,weapon)&&weapon.prise==="Au choix"?1.5:1;
   const amount=10*roll*q*grip*2*(Number(attacker.character.stats.Force)||0)/100;
@@ -413,8 +413,9 @@ if(setFamily(critShooter,"ranged")){
 }
 
 // Blocage bouclier physique V1 : bouclier en main secondaire du set actif.
-function withShield(character,shieldName,qualityCode="standard",stats={}){
-  const shield={id:"shield-"+character.id,templateId:"weapon:shield",name:shieldName,itemType:"weapon",slot:"weapon_set_1_off",owner:character.id,qualityCode,category:"Boucliers"};
+// tier : celui du bouclier (sans tier : × 1, comme un T2).
+function withShield(character,shieldName,tier=null,stats={}){
+  const shield={id:"shield-"+character.id,templateId:"weapon:shield",name:shieldName,itemType:"weapon",slot:"weapon_set_1_off",owner:character.id,...(tier?{tier}:{}),category:"Boucliers"};
   return {
     ...character,stats:{...character.stats,...stats},items:[...character.items,shield],
     equipment:{...character.equipment,slots:{...character.equipment.slots,weapon_set_1_off:shield.id}}
@@ -427,9 +428,9 @@ const shieldMastery=c=>((Number(c.skills.martial.Boucliers)||0)+(Number(c.skills
 // La Dextérité du porteur, malus de son armure compris (Idan, 2026-12-24 : « on met le malus de dextérité partout »).
 const blockOf=(c,bonus)=>Math.min(80,Math.max(5,(combat.armoredDexterity(unit(c,1,0))+shieldMastery(c))/2+bonus));
 assert.equal(combat.blockChance(unit(guardChar,1,0)),blockOf(guardChar,10),"(Dextérité + maîtrise effective) / 2 + bonus de l'Écu");
-assert.equal(combat.blockChance(unit(withShield(swordA,"Écu","luxury"),1,0)),blockOf(guardChar,10*1.2),"le bonus suit la qualité");
-assert.equal(combat.blockChance(unit(withShield(swordA,"Pavois","standard",{"Dextérité":300}),1,0)),80,"plafond 80 %");
-assert.equal(combat.blockChance(unit({...withShield(swordA,"Rondache","worn",{"Dextérité":0}),skills:{...swordA.skills,martial:{...swordA.skills.martial,Boucliers:0,"Rondache":0}}},1,0)),5,"plancher 5 %");
+assert.equal(combat.blockChance(unit(withShield(swordA,"Écu",3),1,0)),blockOf(guardChar,10*1.2),"le bonus suit le tier");
+assert.equal(combat.blockChance(unit(withShield(swordA,"Pavois",2,{"Dextérité":300}),1,0)),80,"plafond 80 %");
+assert.equal(combat.blockChance(unit({...withShield(swordA,"Rondache",1,{"Dextérité":0}),skills:{...swordA.skills,martial:{...swordA.skills.martial,Boucliers:0,"Rondache":0}}},1,0)),5,"plancher 5 %");
 assert.equal(combat.blockChance(unit(a,0,0)),null,"sans bouclier : pas de jet");
 
 // Coup bloqué (D100 à 1 : touche, puis bloque) : ni critique, ni Blesser, ni dégâts.
@@ -471,7 +472,7 @@ if(setFamily(guardShooter,"ranged")){
 
 // Parade du saï (Idan, 2026-10-29) : 5 % par saï tenu contre un coup tranchant de mêlée (deux saïs : 10 %).
 const wield=(character,name)=>{
-  const it={id:"wield-"+name,name,itemType:"weapon",qualityCode:"standard"};
+  const it={id:"wield-"+name,name,itemType:"weapon"};
   return {...character,items:[...character.items,it],equipment:{...character.equipment,slots:{...character.equipment.slots,weapon_set_1_main:it.id,weapon_set_1_off:null}}};
 };
 assert.equal(combat.parryChance(unit(wield(a,"Sai"),1,0),"tranchant"),5);
@@ -525,7 +526,7 @@ assert.equal(combat.effectiveDexterity(daggerUser),combat.armoredDexterity(dagge
   const armorOf=c=>combat.armorTemplate(combat.armorItem(unit(c,0,0)));
   const worn=armorOf(a);
   if(worn){
-    const malus=(Number(worn.malus_dexterite_base)||0)*(Number(combat.quality(combat.armorItem(unit(a,0,0))).multiplicateur_malus)||1);
+    const malus=(Number(worn.malus_dexterite_base)||0)*(Number(combat.tierModifiers(combat.armorItem(unit(a,0,0))).multiplicateur_malus)||1);
     near(combat.armoredDexterity(unit(a,0,0)),Math.max(0,combat.statWithGear(unit(a,0,0),"Dextérité")-malus),"Dextérité sous armure");
   }
   const naked={...a,equipment:{...a.equipment,slots:{...a.equipment.slots,armor:null}}};
@@ -545,9 +546,9 @@ assert.equal(r.poison,undefined);
 const penalty=(c,slot)=>{
   const item=c.items.find(x=>x.id===c.equipment.slots[slot]),w=combat.weaponTemplate(item);
   const m=(Number(c.skills.martial[w.nom])||0)+(Number(c.skills.martial[item.category||""])||0);
-  return w.malus_vitesse_arme_base*(Number(combat.quality(item).multiplicateur_malus)||1)*Math.max(0,1-m/400);
+  return w.malus_vitesse_arme_base*(Number(combat.tierModifiers(item).multiplicateur_malus)||1)*Math.max(0,1-m/400);
 };
-const bare=unit({...swordA,stats:{...swordA.stats,Vitesse:100}},0,0),shielded=unit(withShield(swordA,"Écu","standard",{Vitesse:100}),0,0);
+const bare=unit({...swordA,stats:{...swordA.stats,Vitesse:100}},0,0),shielded=unit(withShield(swordA,"Écu",2,{Vitesse:100}),0,0);
 const swordPenalty=penalty(swordA,"weapon_set_1_main");
 const near2=(x,y,label)=>assert.ok(Math.abs(x-y)<1e-9,label+" : "+x+" ≠ "+y);
 assert.ok(combat.effectiveSpeed(shielded)>1,"Vitesse assez haute pour ne pas toucher le plancher");
@@ -581,7 +582,7 @@ assert.deepEqual(["Arc","Fronde","Sarbacane","Arbalète","Pistolet","Arquebuse"]
 
 // Armes à feu — recharge V1 : chargée pour tirer, déchargée après le tir, une Action rapide recharge.
 function withMainWeapon(character,name){
-  const item={id:"main-"+name+"-"+character.id,name,itemType:"weapon",slot:"weapon_set_1_main",owner:character.id,qualityCode:"standard"};
+  const item={id:"main-"+name+"-"+character.id,name,itemType:"weapon",slot:"weapon_set_1_main",owner:character.id};
   return {...character,items:[...character.items,item],equipment:{...character.equipment,slots:{...character.equipment.slots,weapon_set_1_main:item.id}}};
 }
 assert.deepEqual(["Pistolet","Arquebuse","Tromblon","Canon à main","Arc","Arbalète"].map(nom=>combat.needsLoading({nom})),[true,true,true,true,false,false]);
@@ -661,8 +662,8 @@ assert.equal(scripted([100,1],[100]).resolveAttack(blunderbuss,nearMark,{mode:"r
 
 // Combat à deux armes CAC V1 : une arme (pas un bouclier) dans chaque main du set actif.
 function withDual(character,mainName,offName,mastery=0){
-  const main={id:"dual-main-"+mainName,name:mainName,itemType:"weapon",qualityCode:"standard"};
-  const off={id:"dual-off-"+offName,name:offName,itemType:"weapon",qualityCode:"standard"};
+  const main={id:"dual-main-"+mainName,name:mainName,itemType:"weapon"};
+  const off={id:"dual-off-"+offName,name:offName,itemType:"weapon"};
   return {
     ...character,items:[...character.items,main,off],
     skills:{...character.skills,martial:{...character.skills.martial,"Combat à deux armes":mastery}},
@@ -720,7 +721,7 @@ assert.equal(combat.activeOffhandItem(greatAxeDagger),null);
 const greatAxeShield=unit(withShield(withMainWeapon(a,"Hache double"),"Écu"),0,0);
 assert.equal(combat.blockChance(greatAxeShield),null,"Hache double + Écu : le bouclier ne bloque pas");
 const axeOnly=unit({...withMainWeapon(a,"Hache double"),stats:{...a.stats,Vitesse:100}},0,0);
-const axeShieldFast=unit(withShield(withMainWeapon(a,"Hache double"),"Écu","standard",{Vitesse:100}),0,0);
+const axeShieldFast=unit(withShield(withMainWeapon(a,"Hache double"),"Écu",2,{Vitesse:100}),0,0);
 near(combat.effectiveSpeed(axeShieldFast),combat.effectiveSpeed(axeOnly),"l'écu rangé ne ralentit pas");
 assert.equal(combat.isDualWielding(unit(withDual(a,"Épée courte","Arc"),0,0)),false,"Arc (2 mains) en main secondaire : pas tenu");
 assert.equal(combat.isDualWielding(unit(withDual(a,"Écu","Dague"),0,0)),false,"un bouclier en main principale n'est pas une arme");
@@ -773,7 +774,7 @@ for(const element of ["poison"]) assert.equal(combat.typeResistance(tough(30,{En
 {
   const avec=(arme,deuxMains,grip=false)=>{
     const c=JSON.parse(JSON.stringify(a));
-    c.items=[{id:"w",name:arme,itemType:"weapon",tier:1,qualityCode:"standard"}];
+    c.items=[{id:"w",name:arme,itemType:"weapon"}];
     c.equipment={...(c.equipment||{}),slots:{weapon_set_1_main:"w"}};
     c.skills.martial={...c.skills.martial,"Combat à deux mains":deuxMains};
     return combat.attackPrecision({...unit(c,0,0),twoHandGrip:grip});

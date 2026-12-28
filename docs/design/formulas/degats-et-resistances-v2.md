@@ -35,8 +35,8 @@ Elle remplace [Blesser CAC V1](/design/#doc=formulas/blesser-cac-v1.md),
 4. **Jet du coup** : un D100 ; sous la chance de critique, les dégâts de l'arme sont au maximum ; un naturel 96 à 100
    puis un test de Chance raté, c'est l'échec critique : l'attaquant encaisse le minimum de son propre coup, la cible
    rien.
-5. **Dégâts** : la force du coup (dés × qualité × prise × élan × Force, inchangée), puis la résistance de la cible au
-   type.
+5. **Dégâts** : la force du coup (dés × multiplicateur du tier × prise × élan × Force, inchangée), puis la résistance de
+   la cible au type.
 
 ## La résistance à un type de dégâts
 
@@ -63,7 +63,7 @@ $$
   trois ») ; + Endurance / 20 au feu, au froid et à la foudre (« On peut ajouter également Endurance / 20 aux
   résistances magiques. On est endurant, on résiste aux petits coups de froid, ou à un coup de jus ! ») ; rien au
   poison.
-- **Armure** : sa valeur pour le type, qualité comprise (Usée × 0,8 si positive, ÷ 0,8 si négative). Les valeurs
+- **Armure** : sa valeur pour le type, tier compris (T1 × 0,8 si positive, ÷ 0,8 si négative). Les valeurs
   physiques des armures sont 40 % des anciennes (plates : 36 tranchant, 28 perforant, 15 contondant).
 - **Part de l'armure** : 1 ; 0 après un critique au Toucher ; 0,5 dans le dos (« On peut laisser 50 % des valeurs de
   l'armure au jet de dégâts ? »). Un malus d'armure (les plates en foudre) compte toujours en entier.
@@ -93,8 +93,8 @@ $$
 
 ## Malus de Dextérité des armures
 
-Le malus d'Esquive de chaque armure, repris en malus de Dextérité (base-armors.json, malus_dexterite_base), suivant la
-qualité comme l'Esquive : partout où la Dextérité compte au combat (Toucher, enchaînements, critiques, blocage du
+Le malus d'Esquive de chaque armure, repris en malus de Dextérité (base-armors.json, malus_dexterite_base), suivant le
+tier comme l'Esquive : partout où la Dextérité compte au combat (Toucher, enchaînements, critiques, blocage du
 bouclier ; « on met le malus de dextérité partout »).
 
 ## Créatures

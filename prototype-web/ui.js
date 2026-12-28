@@ -700,17 +700,25 @@ function equipmentArt(item){
 function equipmentArtLarge(item){
   return equipmentArt(item)?.replace("assets/equipment/","assets/equipment-large/")||null;
 }
-// Une case d'objet : image dans son cadre de tier (ou picto de l'emplacement et contour selon la qualité),
-// détail au survol.
+// Le tier d'un objet (item-tiers.json, item-rules.js) : son nom affiché (Usée, Correcte, De bonne facture, De luxe), la
+// classe de son cadre et ses multiplicateurs ; une potion, un manuel ou une monture n'en ont pas.
+let itemTierOf=null;
+function itemTier(item){
+  if(!itemTierOf&&game.referenceData&&typeof MercenairesItemRules!=="undefined")
+    itemTierOf=MercenairesItemRules.tierTable(game.referenceData.itemTiers);
+  return itemTierOf?itemTierOf(item):{nom:null,code:null};
+}
+
+// Une case d'objet : image dans son cadre de tier (ou picto de l'emplacement et contour selon le tier), détail au survol.
 // data-slot / data-item : l'emplacement et l'objet visés par un échange d'équipement (deal-ui.js) ; une arme à deux
 // mains montrée aussi en main secondaire désigne l'emplacement de l'arme principale (dealSlot).
 function gearTile(slot,item,{extraClass="",dealSlot=null}={}){
   const art=equipmentArt(item);
-  const quality=item?.qualityCode?` gear-tile--${esc(item.qualityCode)}`:"";
+  const tierCode=itemTier(item).code,quality=tierCode?` gear-tile--${esc(tierCode)}`:"";
   // Fiole sans image : sa couleur dit ce qu'elle contient (soins, mana, poison).
   const potion=!art&&item?.itemType==="potion"?` gear-tile--potion gear-tile--${esc(String(item.templateId||"").replace(/^potion:/,""))}`:"";
   // Un manuel (Idan, 2026-12-24 : « on vire le cadre, on vire le picto de l'école sur la miniature ») : l'icône du sort
-  // seule ; ni tier ni qualité, donc pas de cadre de tier.
+  // seule ; sans tier, donc pas de cadre de tier.
   const framed=art?item?.itemType==="manual"?" gear-tile--art gear-tile--manual":` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
   const title=item?"":` data-bulle="${esc(slot.label)} : vide"`;
   return `<span class="gear-tile ${item?"is-filled":"is-empty"}${quality}${potion}${framed}${extraClass?" "+extraClass:""}" tabindex="${item?0:-1}"${title} data-slot="${esc(dealSlot||slot.id)}"${item?` data-item="${esc(item.id)}"`:""}>

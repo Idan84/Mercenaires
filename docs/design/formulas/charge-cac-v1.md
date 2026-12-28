@@ -7,7 +7,7 @@
 
 Code: combat.melee.charge
 Domaine: Combat
-Expression: valid_charge = straight_line && distance_hex>=base_movement_hex && distance_hex<=2base_movement_hex; if d100<=2: move_to_intended_end; apply_prone; cancel_attack; else charge_bonus_effective=weapon.charge_bonus_baseitem_quality.multiplier; charge_power=distance_hex*charge_bonus_effective; effective_strength=strength+charge_power; charge_damage_multiplier=1+charge_power/100
+Expression: valid_charge = straight_line && distance_hex>=base_movement_hex && distance_hex<=2base_movement_hex; if d100<=2: move_to_intended_end; apply_prone; cancel_attack; else charge_bonus_effective=weapon.charge_bonus_baseitem_tier.bonus_multiplier; charge_power=distance_hex*charge_bonus_effective; effective_strength=strength+charge_power; charge_damage_multiplier=1+charge_power/100
 Minimum: 0
 Notes: La charge combine déplacement + attaque. Bonus charge base V1 : 1 par défaut sur les armes, 2 pour les armes d'hast et les armes à 2 mains. Valeurs destinées à être affinées. Le terrain pourra modifier ultérieurement le risque de chute.
 Statut: Validée
@@ -44,7 +44,7 @@ Chaque arme de la V1 possède désormais un `Bonus charge base` :
 Ces valeurs constituent le premier équilibrage et seront affinées arme par arme plus tard.
 
 $$
-BonusChargeEffectif=BonusChargeBase\times MultiplicateurQualite
+BonusChargeEffectif=BonusChargeBase\times MultiplicateurBonusTier
 $$
 
 $$

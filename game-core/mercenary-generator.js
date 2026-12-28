@@ -76,7 +76,6 @@
     const potionRows = rows.potions || [];
     const spellRows = rows.spells || [];
     const mountRows = rows.mounts || [];
-    const itemQualityRows = rows.itemQualities || [];
     const equipmentSlotRows = rows.equipmentSlots || [];
     const binaryAptitudeRows = rows.binaryAptitudeGrants || [];
     const domainRows = rows.domains || [];
@@ -96,7 +95,6 @@
     const matrixByTarget = new Map(matrixRows.map(r => [r.cible, r]));
     const constants = new Map(formulaConstantRows.map(r => [r.code, Number(r.valeur)]));
     const weaponByName = new Map(weaponRows.map(r => [r.nom, r]));
-    const itemQualityByCode = new Map(itemQualityRows.map(r => [r.code, r]));
 
     const childrenByParent = new Map();
     for (const skill of skillRows) {
@@ -1091,11 +1089,6 @@
       return "Vêtement";
     }
 
-    function qualityForTier(tier) {
-      const qualityCode = startingEquipmentGeneration.quality_by_tier?.[String(tier)] || ({1:"worn",2:"standard",3:"luxury",4:"deluxe"})[tier];
-      return itemQualityByCode.get(qualityCode) || {code:qualityCode,nom:`T${tier}`};
-    }
-
     let itemSequence = 0;
     function makeItemId(character, slot) {
       itemSequence += 1;
@@ -1106,7 +1099,6 @@
 
     function createItemInstance(character, payload) {
       const tier = rollEquipmentTier(character.reputation);
-      const quality = qualityForTier(tier);
       return withGemSlots({
         id: makeItemId(character, payload.slot),
         templateId: payload.templateId,
@@ -1115,8 +1107,6 @@
         slot: payload.slot,
         owner: character.id ?? null,
         tier,
-        qualityCode: quality.code || null,
-        qualityName: quality.nom || null,
         category: payload.category || null,
         combatFamily: payload.combatFamily || null,
         grip: payload.grip || null,
@@ -1231,7 +1221,7 @@
     function createStartingRingStock(captain) { return createStartingStatGearStock(captain, "ring", "ring"); }
     function createStartingHelmetStock(captain) { return createStartingStatGearStock(captain, "helmet", "helmet"); }
 
-    // Potions et fioles (Idan, 2026-10-29) : objets de ceinture à usage unique (potions.json), sans tier ni qualité
+    // Potions et fioles (Idan, 2026-10-29) : objets de ceinture à usage unique (potions.json), sans tier
     // pour l'instant ; elles vont dans les emplacements belt_item_1 à belt_item_4.
     function potionItem(character, template) {
       if (!template) return null;
@@ -1243,8 +1233,6 @@
         slot: null,
         owner: character.id ?? null,
         tier: 1,
-        qualityCode: null,
-        qualityName: null,
         category: "Potion",
         combatFamily: null,
         grip: null,
@@ -1261,7 +1249,7 @@
     // culotte ou bague), tier selon la réputation du personnage donné, sans propriétaire.
     // Objet du coffre d'un camp (Idan, 2026-10-25 : « il faut pouvoir trouver de l'équipement T2 ou T3 à ce stade ») :
     // une famille tirée au hasard (arme, armure, bottes, ceinture, amulette, cape, gants, culotte, bague, casque), puis un
-    // objet de cette famille, au tier donné et à sa qualité, sans propriétaire.
+    // objet de cette famille, au tier donné, sans propriétaire.
     function createChestItem(character, tier) {
       const families = ["weapon", "armor", ...Object.keys(STAT_GEAR).filter(kind => STAT_GEAR[kind].rows.length)];
       const family = randomChoice(families);
@@ -1275,11 +1263,10 @@
         item = statGearItem(character, family, randomChoice(STAT_GEAR[family].rows));
       }
       if (!item) return null;
-      const quality = qualityForTier(tier);
-      return withGemSlots({...item, tier, qualityCode:quality.code || null, qualityName:quality.nom || null, owner:null});
+      return withGemSlots({...item, tier, owner:null});
     }
 
-    // Un objet précis, désigné par son type et son nom, à un tier donné et à sa qualité, sans propriétaire (marchands,
+    // Un objet précis, désigné par son type et son nom, à un tier donné, sans propriétaire (marchands,
     // Idan 2026-10-30). itemType : weapon, armor, potion ou un objet à bonus (boots, belt, amulet…). null s'il est inconnu.
     // Pour un objet à bonus, name = null tire un objet de sa famille au hasard.
     function createItemByName(itemType, name, tier = 1) {
@@ -1295,13 +1282,13 @@
         const row = potionRows.find(r => r.nom === name);
         return row ? {...potionItem(holder, row), owner:null} : null;
       } else if (itemType === "manual") {
-        // Manuel de sort (Idan, 2026-10-31 ; spell-manuals.js) : sans tier ni qualité, sa catégorie est son école.
+        // Manuel de sort (Idan, 2026-10-31 ; spell-manuals.js) : sans tier, sa catégorie est son école.
         const spell = spellRows.find(r => r.code === name || r.nom === name || "Manuel : " + r.nom === name);
         return spell ? {id:makeItemId(holder, "manual"), templateId:`manual:${spell.code}`, name:`Manuel : ${spell.nom}`,
           itemType:"manual", slot:null, category:spell.ecole, spellCode:spell.code, school:spell.ecole,
           description:spell.description || null, owner:null} : null;
       } else if (itemType === "mount") {
-        // Monture (Idan, 2026-11-07 ; mounts.json) : un animal, sans tier ni qualité ; il loge aux Écuries (stables.js) ;
+        // Monture (Idan, 2026-11-07 ; mounts.json) : un animal, sans tier ; il loge aux Écuries (stables.js) ;
         // son rang pour un échange (rang_echange) tient lieu de tier quand on le propose à un mercenaire.
         const row = mountRows.find(r => r.nom === name || r.code === name);
         return row ? {id:makeItemId(holder, "mount"), templateId:`mount:${row.code}`, name:row.nom, itemType:"mount", slot:"mount",
@@ -1313,8 +1300,7 @@
         item = row ? statGearItem(holder, itemType, row) : null;
       }
       if (!item) return null;
-      const quality = qualityForTier(tier);
-      return withGemSlots({...item, tier, qualityCode:quality.code || null, qualityName:quality.nom || null, owner:null});
+      return withGemSlots({...item, tier, owner:null});
     }
 
     function createLootItem(character) {

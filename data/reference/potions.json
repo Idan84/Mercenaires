@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "potions",
-  "description": "Potions et fioles (Idan, 2026-10-29) : objets de ceinture (4 emplacements) à usage unique, utilisés en combat par une action rapide, sur soi seulement. Pas de tier ni de qualité pour l'instant. pourcentage : part des PV max (soin) ou du mana max (mana) rendue ; tours : durée de l'arme enduite (poison_arme) ; degats_poison : PV par tour du poison posé par l'arme enduite (poison du doc 12, combat.poison.turns tours, jet de résistance) ; prix_base : valeur cachée en pièces d'or (JC3, à la demande d'Idan).",
+  "description": "Potions et fioles (Idan, 2026-10-29) : objets de ceinture (4 emplacements) à usage unique, utilisés en combat par une action rapide, sur soi seulement. Pas de tier pour l'instant. pourcentage : part des PV max (soin) ou du mana max (mana) rendue ; tours : durée de l'arme enduite (poison_arme) ; degats_poison : PV par tour du poison posé par l'arme enduite (poison du doc 12, combat.poison.turns tours, jet de résistance) ; prix_base : valeur cachée en pièces d'or (JC3, à la demande d'Idan).",
   "columns": [
     {
       "source": "Nom",

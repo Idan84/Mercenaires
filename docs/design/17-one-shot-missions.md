@@ -415,7 +415,7 @@ Le niveau d'une mission va de 1 à 15 : bronze (1 à 5), argent (6 à 10), or (1
 - **Accessoires** (Idan, 2026-11-08) : chaque ennemi mort **humanoïde** (morts-vivants et trolls compris ; pas les loups
   ni les chauves-souris de la Cour de sang, ni les bêtes des chasses) a **2 % de chance par emplacement d'accessoire**
   (13 : casque, amulette, cape, gants, ceinturon, culotte, bottes, 6 bagues) de laisser un objet de cette famille, **au
-  tier de sa fiche** et à sa qualité ; ≈ 0,26 accessoire par ennemi.
+  tier de sa fiche** ; ≈ 0,26 accessoire par ennemi.
 - **Coffre** : la loterie (« il faut des fourchettes très larges »).
   - Or = tirage 1–100 × budget × niveau ÷ 2.
   - Objets (famille au hasard) : T1 1D6 × niveau ; T2 1D3 × niveau ; T3 ⌈1D6 × niveau ÷ 5⌉ ; T4 ⌈1D6 × niveau ÷ 5⌉ − 2
@@ -438,11 +438,12 @@ Ordres de grandeur (moyennes) :
 Au simulateur (compagnie de départ, une quinzaine de mercenaires ; ennemis à 50 % novices et 50 % normaux, chef 1) :
 budget 50 : 100 % de victoires ; 100 : 88 % (capitaine mort 19 %) ; 150 : 64 % (34 %) ; 250 : 31 % (53 %).
 
-## 17 — Qualités par tier (Idan, 2026-11-01)
+## 17 — Les tiers des objets (Idan, 2026-11-01)
 
-Une qualité par tier (`data/reference/item-qualities.json`, doc 05) : T1 Usée, T2 Correcte, T3 **De bonne facture** (+20
-% / −20 % / prix × 1,5), T4 **De luxe** (valeurs bénéfiques +40 %, malus −40 %, prix × 2,5). Le T5, le T6 et les
-cristaux sur les armes viendront. Les points des fiches T4 (élites, chefs 2 à 4) sont mesurés avec ces valeurs.
+Le tier d'un objet et son nom (`data/reference/item-tiers.json`, doc 05, « Tier » ; Idan, 2026-12-28 : « Tier et
+qualité, c'est la même chose ») : T1 Usée, T2 Correcte, T3 **De bonne facture** (valeurs bénéfiques × 1,2, malus × 0,8),
+T4 **De luxe** (× 1,4 et × 0,6). Le T5, le T6 et les cristaux sur les armes viendront. Les points des fiches T4 (élites,
+chefs 2 à 4) sont mesurés avec ces valeurs.
 
 ## 18 — Le tableau de la Taverne (Idan, 2026-11-01)
 

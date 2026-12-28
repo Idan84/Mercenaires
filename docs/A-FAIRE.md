@@ -63,8 +63,11 @@ charge ; sans nom, c'est encore à répartir.
 
 Des bugs et des restes sans règle à trancher ; rien ne change dans les règles validées.
 
-- [ ] Idan84/Mercenaires#508 : un professeur accepté pour un élève déjà en cours n'aide qu'au surlendemain ; annuler
-  le second de deux contrats signés le même jour peut remettre son offre dans la case du premier.
+- [x] Idan84/Mercenaires#508, l'annulation : le second de deux contrats signés le même jour revient dans sa case (la
+  case garde l'identifiant du contrat pris ; `missions.test.js`).
+- [ ] Idan84/Mercenaires#508, le professeur : pas un bug pour JC. Le test du matin solde la veille, comme pour l'élève
+  (il entre le lendemain, premier test le matin suivant) ; accepté au jour J, le professeur commence J+1 (+3) et compte
+  au test de J+2. À confirmer par Idan avant de fermer l'issue.
 - [ ] Idan84/Mercenaires#308 : une demande du lieutenant qui échoue n'entre pas dans l'Historique du mercenaire (la
   pop-up et le journal la montrent) ; la phrase d'échec est à proposer à Idan.
 - [ ] `enemy-archetypes.json` garde une colonne `qualite` que le jeu ne lit plus ; le bestiaire de la Design Lab et

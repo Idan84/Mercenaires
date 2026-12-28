@@ -1576,6 +1576,7 @@
         if(slot.offer||(slot.emptyUntil!=null&&state.day<slot.emptyUntil)) continue;
         slot.offer=createBoardOffer(state,pickKind(kinds));
         slot.emptyUntil=null;
+        delete slot.takenId;
         changed=true;
       }
       return changed;
@@ -1585,9 +1586,10 @@
     function boardOffer(state,{id=null,kind=null}={}){
       return boardOffers(state).find(o=>(id==null||o.id===id)&&(kind==null||offerKind(o)===kind))||null;
     }
+    // La case garde l'identifiant du contrat pris : une annulation le remet dans sa case.
     function takeBoardOffer(state,offer){
       const slot=boardOf(state).slots.find(x=>x.offer?.id===offer.id);
-      if(slot){ slot.offer=null; slot.emptyUntil=state.day+TAVERN_EMPTY_DAYS; }
+      if(slot){ slot.offer=null; slot.emptyUntil=state.day+TAVERN_EMPTY_DAYS; slot.takenId=offer.id; }
     }
     function expireBoardOffers(state){
       const lost=[];
@@ -1656,8 +1658,9 @@
       // Ancienne sauvegarde : une garde du corps payée à la signature rend son paiement.
       if(expedition.kind==="bodyguard"&&!expedition.payOnDeparture) state.company.gold=Math.max(0,state.company.gold-(Number(expedition.offer.payment)||0));
       const slots=boardOf(state).slots;
-      const slot=slots.find(x=>!x.offer&&x.emptyUntil===expedition.signedDay+TAVERN_EMPTY_DAYS)||slots.find(x=>!x.offer);
-      if(slot){ slot.offer=expedition.offer; slot.emptyUntil=null; }
+      const slot=slots.find(x=>!x.offer&&x.takenId===expedition.offer.id)
+        ||slots.find(x=>!x.offer&&x.emptyUntil===expedition.signedDay+TAVERN_EMPTY_DAYS)||slots.find(x=>!x.offer);
+      if(slot){ slot.offer=expedition.offer; slot.emptyUntil=null; delete slot.takenId; }
       return {ok:true,expedition,returned:Boolean(slot)};
     }
     function departExpedition(state,memberIds,offerId=null){

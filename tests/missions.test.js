@@ -508,4 +508,16 @@ assert.equal(campaign.ensureHalvedMissionBonuses(halved),true);
 assert.equal(veteran.contract.missionBonus,76);
 assert.equal(campaign.ensureHalvedMissionBonuses(halved),false,"une seule fois");
 
+// Annulation (Idan84/Mercenaires#508) : deux contrats signés le même jour ; annuler le second le remet dans sa case,
+// pas dans celle du premier.
+const twice=campaign.createCampaign({captain,squad:[80,81,82,83].map(id=>generator.createMercenary({id,captain}))});
+const [slotA,slotB]=campaign.tavernSlots(twice),offerA=slotA.offer,offerB=slotB.offer;
+const tripA=campaign.departExpedition(twice,[80,81],offerA.id),tripB=campaign.departExpedition(twice,[82,83],offerB.id);
+assert.ok(tripA.ok&&tripB.ok);
+assert.deepEqual([slotA.offer,slotB.offer],[null,null]);
+assert.equal(campaign.cancelExpedition(twice,tripB.expedition.id).returned,true);
+assert.deepEqual([slotA.offer,slotB.offer?.id,slotB.emptyUntil],[null,offerB.id,null],"le second revient dans sa case");
+assert.equal(campaign.cancelExpedition(twice,tripA.expedition.id).returned,true);
+assert.equal(slotA.offer?.id,offerA.id,"le premier aussi");
+
 console.log("Missions one shot : niveau, budget par métal, monstres, récompense, coffre loterie, casse au combat, carte 36 × 25, ordres, renommée, primes ÷ 2 — OK");

@@ -102,6 +102,7 @@ jobs:
       - run: node tests/magic-school.test.js
       - run: node tests/magic-school-ui.test.js
       - run: node tests/training-building-ui.test.js
+      - run: node tests/building-maps.test.js
       - run: node tests/barn-ui.test.js
       - run: node tests/doublons.test.js
       - run: node tests/parchemins.test.js

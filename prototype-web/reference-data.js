@@ -39,6 +39,7 @@ const REFERENCE_FILES = {
   dormitoryQuality: "dormitory-quality.json",
   campBuildings: "camp-buildings.json",
   campBuildingLevelTitles: "camp-building-level-titles.json",
+  buildingMaps: "building-maps.json",
   parchemins: "parchemins.json",
   canteenDishes: "canteen-dishes.json",
   tavernKeeperScenes: "tavern-keeper-scenes.json",

@@ -2935,6 +2935,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .deal-offer span{display:grid;gap:1px;min-width:0}
 .deal-offer small{color:#a69578;font:12px system-ui,sans-serif}
 .deal-offer .gear-tile{flex:none;width:40px;height:40px;border-radius:9px}
+.deal-offer-art{position:relative;flex:none;margin-right:4px}
 .deal-action:hover,.deal-action:focus-visible,.deal-offer:hover,.deal-offer:focus-visible,.deal-slot:hover,.deal-slot:focus-visible{border-color:#d3ac76;background:#4a3424;color:#ffe1ac;outline:none}
 .deal-member{display:grid;gap:4px;padding-top:6px;border-top:1px solid rgba(110,82,51,.502)}
 .deal-member>b{color:#f0d395;font:600 14px Georgia,serif}

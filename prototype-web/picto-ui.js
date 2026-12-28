@@ -99,20 +99,20 @@ function watchGouttes(root){
 }
 if(typeof document!=="undefined") watchGouttes(document.documentElement);
 
-function pictoTipElement(){
+function pictoTipElement(anchor){
   let tip=document.getElementById("picto-tip");
   if(!tip){
     tip=document.createElement("div");
     tip.id="picto-tip";
     tip.setAttribute("role","tooltip");
   }
-  const host=document.querySelector("dialog[open]")||document.body;
+  const host=typeof floatHost==="function"?floatHost(anchor):document.querySelector("dialog[open]")||document.body;
   if(tip.parentElement!==host) host.appendChild(tip);
   return tip;
 }
 function showPictoTip(picto){
   const kind=picto.dataset.pictoKind,name=picto.dataset.pictoName,text=pictoDescription(kind,name);
-  const tip=pictoTipElement(),esc=value=>String(value).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const tip=pictoTipElement(picto),esc=value=>String(value).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
   tip.innerHTML=`<small>${esc(PICTO_LABELS[kind]||"")}</small><strong>${esc(name)}</strong>${text?`<span>${esc(text)}</span>`:""}`;
   tip.classList.add("is-visible");
   placeGameTip(tip,picto);
@@ -132,7 +132,7 @@ function placeGameTip(tip,anchor){
 // La même bulle pour un bouton du jeu (Idan, 2026-12-20 : l'infobulle grise du navigateur sur un sort, en combat) :
 // data-bulle-titre (le nom, en titre) et data-bulle (ses lignes, séparées par des retours à la ligne), au lieu de title.
 function showBulleTip(el){
-  const tip=pictoTipElement(),esc=value=>String(value).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const tip=pictoTipElement(el),esc=value=>String(value).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
   const titre=el.dataset.bulleTitre||"",lignes=String(el.dataset.bulle||"").split("\n").filter(Boolean);
   tip.innerHTML=`${titre?`<strong>${esc(titre)}</strong>`:""}${lignes.map(l=>`<span>${esc(l)}</span>`).join("")}`;
   tip.classList.add("is-visible");

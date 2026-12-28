@@ -19,6 +19,14 @@ function updateUiScale(){
   style.setProperty("--frame-h",f.h+"px");
 }
 updateUiScale();
+// La fenêtre où poser une bulle flottante : celle de l'élément survolé ou cliqué (en remontant hors des blocs de la fiche
+// complète, en shadow DOM), sinon la dernière ouverte, celle du dessus, sinon la page. La première fenêtre ouverte de la
+// page pouvait être sous une autre : le choix de mission sous la fiche, et la bulle restait cachée (Idan, 2026-12-28 :
+// « Le bouton équiper ne marche pas »).
+function floatHost(anchor){
+  for(let x=anchor;x;x=x.parentNode||x.host) if(x.tagName==="DIALOG"&&x.open) return x;
+  return [...document.querySelectorAll("dialog[open]")].pop()||document.body;
+}
 // Une bulle flottante (fiche au survol, carte d'objet, picto, menu d'échange) se place en pixels d'écran, dans la toile ;
 // posée dans la page, ses coordonnées partent du coin de la toile (ox, oy) ; dans une fenêtre ouverte, de l'écran.
 function floatFrame(el){

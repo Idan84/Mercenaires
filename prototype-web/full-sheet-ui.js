@@ -115,7 +115,7 @@ function ficheFaits(c){
       phrase:variantPhrase([stars.phrase,...(stars.variants||[])],phraseSeed(c,"reputation",stars.level))},
     capitaine:captain,
     affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:apMoyen?{coeurs:apMoyen.filled,vides:10-apMoyen.filled,phrase:""}:null,
-    salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(c.contract?.dailySalary??c.salary??0),
+    salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(MercenairesTavern.dailySalaryOf(c)),
     prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
     etat:ficheEtat(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
     ...ficheBio(c),
@@ -243,6 +243,12 @@ function ficheAptitudes(c){
 // Marchand : celui du jour) ; son point faible, son moins bon rang sous le milieu de la compagnie parmi ce qui compte pour
 // son style (son style, la catégorie de son arme préférée, l'Attaque et la Défense) : les objets qui le servent, qu'on peut
 // avoir, et la salle construite qui l'entraîne.
+// Les salles construites qui entraînent une valeur et où il a le droit d'aller (une aile d'animal : campaign.js,
+// roomAllows) : leurs noms.
+function ficheSallesPour(state,c,nom){
+  const rules=typeof campaignRules==="function"?campaignRules():null;
+  return rules?.trainingRooms?rules.trainingRooms(state).filter(r=>r.trains===nom&&rules.roomAllows(r,c)).map(r=>r.label||r.name):[];
+}
 function ficheConseilsCompetences(c,k){
   const state=game.campaign,company=state?.company,ref=game.referenceData||{};
   const intendant=company?.roster?.find(m=>m.id===company.intendantId);
@@ -276,8 +282,7 @@ function ficheConseilsCompetences(c,k){
   let point=null;
   if(faible){
     const noms=items=>[...new Set(items.filter(i=>ficheObjetServira(i,faible.nom)).map(i=>i.name))].slice(0,2).join(", ");
-    const salles=typeof campaignRules==="function"&&campaignRules().trainingRooms?campaignRules().trainingRooms(state)
-      .filter(r=>r.trains===faible.nom&&!(r.only&&!r.only.has(c.id))).map(r=>r.label||r.name):[];
+    const salles=ficheSallesPour(state,c,faible.nom);
     const liste={intendance:noms(stock),marchand:noms(marche),entrainement:[...new Set(salles)].slice(0,2).join(", ")};
     if(Object.values(liste).some(Boolean)) point={nom:minuscule(faible.nom),...liste};
   }
@@ -401,10 +406,10 @@ function ficheContrat(c){
   const n=x=>Math.round(Number(x)||0).toLocaleString("fr-FR");
   const signe=x=>(x>0?"+":x<0?"−":"")+Math.abs(Math.round(x)).toLocaleString("fr-FR");
   const captain=c.id===co.captainId;
-  const salaire=captain?0:Math.round(Number(c.contract?.dailySalary??c.salary)||0);
+  const salaire=captain?0:Math.round(MercenairesTavern.dailySalaryOf(c));
   const prime=captain?0:Math.round(Number(c.contract?.missionBonus)||0);
   const etoiles=starRules().personal(c.reputation).stars;
-  const salaries=co.roster.filter(m=>m.id!==co.captainId).map(m=>Number(m.contract?.dailySalary??m.salary)||0).filter(v=>v>0);
+  const salaries=co.roster.filter(m=>m.id!==co.captainId).map(m=>MercenairesTavern.dailySalaryOf(m)).filter(v=>v>0);
   const rang=salaire>0?salaries.filter(v=>v>salaire).length+1:null;
   const S=R?.stableRules,entretien=S?S.mountsOf(st).filter(item=>S.ownerOf(st,item)===c).reduce((a,item)=>a+(Number(S.upkeepOf(item))||0),0):0;
   const date=d=>{ try{ const x=campaignCalendarDate(d,ref); return x.short; }catch{ return `Jour ${d}`; } };
@@ -742,8 +747,7 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
   if(faible){
     const noms=items=>[...new Set(items.filter(i=>ficheObjetServira(i,faible.nom)).map(i=>i.name))].slice(0,2).join(", ");
     const visite=state.market?.visit&&state.market.visit.day===state.day?state.market.visit:null;
-    const salles=typeof campaignRules==="function"&&campaignRules().trainingRooms?campaignRules().trainingRooms(state)
-      .filter(r=>r.trains===faible.nom&&!(r.only&&!r.only.has(c.id))).map(r=>r.label||r.name):[];
+    const salles=ficheSallesPour(state,c,faible.nom);
     const liste={intendance:noms((company.stock||[]).filter(i=>!i.forSale)),marchand:noms((visite?.stock||[]).map(a=>a.item)),
       entrainement:[...new Set(salles)].slice(0,2).join(", ")};
     if(Object.values(liste).some(Boolean)) point={nom:minuscule(faible.nom),cle:faible.cle,...liste};
@@ -1954,6 +1958,9 @@ function ficheClic(event){
   const bloc=chemin.find(n=>n.dataset?.bloc)?.dataset.bloc;
   // La bulle dépliée en grand : un clic sur ce qui dépasse de la fiche la replie.
   if(ficheBulleOuverte()&&FICHE_BULLE.grand&&chemin.some(n=>n.classList?.contains("fc-vue"))) return ficheBulleGrand(false);
+  // Le volet ouvert (journal complet) : un clic hors du volet le ferme, sans croix (Idan, 2026-12-27 : « on le vire, juste
+  // un clic hors du livre » ; « Dans le mémorial aussi »).
+  if(FICHE.volet&&!String(bloc||"").startsWith("volet-")){ FICHE.volet=null; return renderFicheComplete(game.sheetCharacter); }
   // Les raccourcis du résumé passent par les mêmes onglets que la barre, y compris pour le capitaine.
   const cible=chemin.find(n=>n.dataset?.fiche)?.dataset.fiche;
   if(cible){
@@ -1966,10 +1973,9 @@ function ficheClic(event){
     }
     return;
   }
-  // Le journal complet (Idan, 2026-12-06) : le bouton de l'onglet Bio ouvre le volet de droite ; ✕ le ferme ; deux flèches
-  // le feuillettent.
+  // Le journal complet (Idan, 2026-12-06) : le bouton de l'onglet Bio ouvre le volet de droite ; un clic hors du volet le
+  // ferme (plus haut) ; deux flèches le feuillettent.
   if(bloc==="h-journal"&&a("journal")){ FICHE.volet="journal"; FICHE.choix.journal=0; return renderFicheComplete(game.sheetCharacter); }
-  if(bloc==="volet-journal"&&a("fermer")){ FICHE.volet=null; return renderFicheComplete(game.sheetCharacter); }
   const page=bloc==="volet-journal"&&a("suite");
   if(page){
     if(!page.classList.contains("suite--off")){ FICHE.choix.journal=(Number(FICHE.choix.journal)||0)+(page.classList.contains("suite--prec")?-1:1); renderFicheComplete(game.sheetCharacter); }
@@ -2347,7 +2353,7 @@ function ficheSallesConseil(c){
   const groupes=new Map();
   for(const room of rules.trainingRooms(state)){
     // Une salle réservée à d'autres (les ailes des animaux), ou qui n'entraîne rien : pas de conseil.
-    if(room.only&&!room.only.has(c.id)||!room.trains&&!room.school) continue;
+    if(!rules.roomAllows(room,c)||!room.trains&&!room.school) continue;
     const b=room.building||room.code;
     if(!groupes.has(b)) groupes.set(b,{cle:b,libelle:rules.campBuildingRow?.(b)?.nom||room.name,salles:[]});
     groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:ficheSalleLibelle(room)});

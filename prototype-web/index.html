@@ -70,7 +70,7 @@
         <button id="hud-castle-btn" class="hud-nav" type="button" data-hud-scene="home" data-bulle="Château"><img class="hud-nav-img" src="assets/hud/pictos-bas/chateau.webp" alt="" width="200" height="200"><span class="hud-nav-label">Château</span></button>
         <button id="hud-tavern-btn" class="hud-nav" type="button" data-hud-scene="tavern" data-bulle="Taverne"><img class="hud-nav-img" src="assets/hud/pictos-bas/taverne.webp" alt="" width="200" height="200"><span class="hud-nav-label">Taverne</span></button>
         <button id="hud-dormitory-btn" class="hud-nav" type="button" data-hud-scene="dormitory" data-bulle="Dortoir"><img class="hud-nav-img" src="assets/hud/pictos-bas/dortoir.webp" alt="" width="200" height="200"><span class="hud-nav-label">Dortoir</span></button>
-        <button id="hud-merchant-btn" class="hud-nav" type="button" data-hud-scene="merchant" data-bulle="Pas de marchand aujourd’hui" disabled><img class="hud-nav-img" src="assets/hud/pictos-bas/marchand.webp" alt="" width="200" height="200"><span class="hud-nav-label">Marchand</span></button>
+        <button id="hud-merchant-btn" class="hud-nav" type="button" data-hud-scene="merchant" data-bulle="Marchand"><img class="hud-nav-img" src="assets/hud/pictos-bas/marchand.webp" alt="" width="200" height="200"><span class="hud-nav-label">Marchand</span></button>
         <button id="hud-quartermaster-btn" class="hud-nav" type="button" data-hud-scene="quartermaster" data-bulle="Intendance"><img class="hud-nav-img" src="assets/hud/pictos-bas/intendance.webp" alt="" width="200" height="200"><span class="hud-nav-label">Intendance</span></button>
         <button id="hud-company-btn" class="hud-nav" type="button" data-hud-scene="company" data-bulle="Construction"><img class="hud-nav-img" src="assets/hud/pictos-bas/construction.webp" alt="" width="200" height="200"><span class="hud-nav-label">Construction</span></button>
       </nav>
@@ -422,6 +422,8 @@
           <div id="mission-turn-card" class="mission-turn-card" aria-live="polite"></div>
           <!-- Le grand message de phase (Idan, 2026-12-04 : « un gros message au centre qui disparaît : phase de placement »). -->
           <p id="mission-phase-banner" class="mission-phase-banner" aria-live="polite"></p>
+          <!-- Le chargement du combat en vue ISO (Idan, 2026-12-27 : « avec une barre de chargement »). -->
+          <div id="mission-loading" class="mission-loading hidden" role="progressbar" aria-label="Chargement du combat"><p>Chargement</p><span></span></div>
           <div id="mission-hover-card" class="mission-hover-card hidden" aria-hidden="true"></div>
           <div id="mission-result" class="mission-result hidden">
             <div class="mission-result-head">
@@ -526,7 +528,7 @@
           <span class="mission-squad-rule" aria-hidden="true"></span>
           <p id="mission-squad-fatigue" class="mission-squad-fatigue" hidden></p>
           <p id="mission-select-cost" class="mission-squad-cost"></p>
-          <button type="button" id="start-mission-btn" class="mission-btn">Partir demain</button>
+          <button type="button" id="start-mission-btn" class="cap-btn cap-btn--plein">Partir demain</button>
           <p id="mission-squad-note" class="mission-squad-note"></p>
         </aside>
       </div>
@@ -800,6 +802,16 @@
   </dialog>
 
 
+  <!-- La courbe des jets (odds.js) : lue par le combat, les échanges, les apprentissages et les discussions ; avant eux. -->
+  <script src="/core/odds.js"></script>
+  <!-- Le gabarit (body-size.js) : lu par le combat, l'écurie, l'apprivoisement, la fiche et le dortoir ; avant eux. -->
+  <script src="/core/body-size.js"></script>
+  <!-- L'agenda (agenda.js) : la pause des apprentissages, lue par les sorts, les aptitudes et le dressage ; avant eux. -->
+  <script src="/core/agenda.js"></script>
+  <!-- Les armes, leurs catégories et les styles (martial.js) : lus par le combat, la progression, la génération, la fiche. -->
+  <script src="/core/martial.js"></script>
+  <!-- La qualité d'un objet sur une résistance (item-rules.js) : lue par le combat et la carte d'objet. -->
+  <script src="/core/item-rules.js"></script>
   <script src="/core/gems.js"></script>
   <script src="/core/mercenary-generator.js"></script>
   <script src="/core/combat-grid.js"></script>
@@ -829,7 +841,6 @@
   <script src="/core/armor-study.js"></script>
   <script src="/core/combat-style.js"></script>
   <script src="/core/lumber.js"></script>
-  <script src="/core/agenda.js"></script>
   <script src="/core/dungeon.js"></script>
   <script src="/core/canteen.js"></script>
   <script src="/core/memorial.js"></script>

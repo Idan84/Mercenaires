@@ -17,10 +17,12 @@
 // Module pur (portage Unreal) : le moteur de combat, la magie, le profil (game-core/mercenary-profile.js : strike,
 // setDamage, perTurn) et les missions (applyArchetype) viennent de l'appelant.
 (function(root,factory){
-  const api=factory();
+  // Les armes, leurs catégories et les styles de combat (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombatStyle=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const mean=values=>values.length?values.reduce((s,x)=>s+x,0)/values.length:0;
   const LEVELS=["normal","vétéran","d’élite"];
@@ -41,14 +43,15 @@
     const K={boost:constant("fiche.style.magic_weapon_boost",1.3),longStaff:constant("fiche.style.long_staff_casts",8),
       turns:constant("fiche.style.fight_turns",15),observers:constant("fiche.style.observers",5),
       minChance:constant("fiche.style.spell_min_chance",50)};
-    const skillRows=rows(reference?.skills),weaponRows=new Map(rows(reference?.weapons).map(w=>[w.nom,w]));
+    const weaponRows=new Map(rows(reference?.weapons).map(w=>[w.nom,w]));
     const armors=rows(reference?.baseArmors);
-    const subs=skillRows.filter(r=>/Martial/.test(String(r.domaine||""))&&r.niveau==="Sous-catégorie");
-    const parentOf=new Map(subs.map(r=>[r.nom,r.parent]));
+    // Les armes et leur catégorie (martial.js).
+    const arms=Martial.createMartial(reference);
+    const weaponsIn=test=>arms.weapons().filter(name=>test(arms.familyOf(name))&&weaponRows.has(name));
     const gripOf=name=>weaponRows.get(name)?.prise||null;
-    const meleeWeapons=subs.filter(r=>!NOT_MELEE.has(r.parent)&&weaponRows.has(r.nom)).map(r=>r.nom);
-    const rangedWeapons=subs.filter(r=>RANGED.has(r.parent)&&weaponRows.has(r.nom)).map(r=>r.nom);
-    const shields=subs.filter(r=>r.parent==="Boucliers"&&weaponRows.has(r.nom)).map(r=>r.nom);
+    const meleeWeapons=weaponsIn(family=>!NOT_MELEE.has(family));
+    const rangedWeapons=weaponsIn(family=>RANGED.has(family));
+    const shields=weaponsIn(family=>family==="Boucliers");
     const oneHand=name=>["1 main","Au choix"].includes(gripOf(name));
     const twoHand=name=>["2 mains","Au choix"].includes(gripOf(name));
     // Arme légère : malus de vitesse de base de 8 au plus (doc 05, « Main secondaire »).
@@ -56,7 +59,7 @@
 
     // Sa valeur à la fiche : arme + catégorie (doc 03, « la valeur des armes »), sans objet.
     const martial=(c,name)=>Number(c?.skills?.martial?.[name])||0;
-    const value=(c,name)=>martial(c,name)+martial(c,parentOf.get(name));
+    const value=(c,name)=>arms.weaponValue(name,n=>martial(c,n));
     const bestOf=(c,list,weight=()=>1)=>list.map(name=>({name,score:value(c,name)*weight(name),raw:value(c,name)}))
       .sort((a,b)=>b.score-a.score||b.raw-a.raw||a.name.localeCompare(b.name,"fr"))[0]||null;
 

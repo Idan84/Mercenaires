@@ -8,12 +8,13 @@
 #eq-ouvert:checked~#eq-inv:checked~.inv{display:grid;grid-template-columns:832px 734px}
 #eq-ouvert:checked~#eq-comp:checked~.comp{display:block}
 .carte .bouton-eq{--h:90px;position:relative;isolation:isolate;margin:0 6px;background:none;flex:1;height:90px;color:var(--creme);font-weight:bold;font-size:37px;text-shadow:1px 2px 3px #100703;filter:drop-shadow(2px 5px 5px #16090366)}
-/* Le bouton brun du jeu (comme .cap-btn) : l'image découpée en neuf morceaux, coins préservés, à 125 % de la hauteur du
-   bouton (--h) ; rouge pour l'action. Sur ::after : ::before porte la flèche du retour. */
+/* Le bouton rouge du jeu (comme .cap-btn ; Idan, 2026-12-27 : « Rouge partout ») : l'image découpée en neuf morceaux,
+   coins préservés, à 125 % de la hauteur du bouton (--h), plus lumineuse au survol. Sur ::after : ::before porte la flèche
+   du retour. */
 .carte .bouton-eq::after{content:"";position:absolute;inset:calc(var(--h) * -.125) 0;z-index:-1;pointer-events:none;box-sizing:border-box;
   border-style:solid;border-width:calc(var(--h) * .3125) calc(var(--h) * .625);
-  border-image:url("assets/creation/bouton-brun.webp") 64 128 fill / calc(var(--h) * .3125) calc(var(--h) * .625) stretch}
-.carte .bouton-eq.rouge::after{border-image-source:url("assets/creation/bouton-rouge.webp")}
+  border-image:url("assets/creation/bouton-rouge.webp") 64 128 fill / calc(var(--h) * .3125) calc(var(--h) * .625) stretch}
+.carte .bouton-eq:not(:disabled):hover::after{filter:brightness(1.13) saturate(1.2) hue-rotate(4deg)}
 .carte .retour:before{content:"";display:inline-block;width:25px;height:29px;background:url("assets/kit/fleches/gauche.webp") center/contain no-repeat;vertical-align:middle;margin-right:10px}
 footer{position:absolute;bottom:23px;left:45px;right:45px}
 .sources,.filtres{display:flex;gap:16px;justify-content:space-between}

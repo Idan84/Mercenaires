@@ -37,10 +37,10 @@ const ui = new Function("game","$","esc","fmt","gearTile","gearIcon","renderAvat
   () => campaignStub, () => null, {}, merchantHome, campPages, it => `<card ${it.id}>`, () => () => {}, require("../game-core/recruit-dialogue.js"));
 const detail = () => node("merchant-content").detail.innerHTML;
 
-// Pas de marchand : le Marchand de la barre du bas est grisé (Idan, 2026-11-14), rien à droite.
+// Le Marchand de la barre du bas n'est jamais grisé, Serge est toujours là (Idan, 2026-12-27) ; rien à droite sans visite.
 ui.renderMerchant();
-assert.equal(node("hud-merchant-btn").disabled, true);
-assert.equal(node("hud-merchant-btn").dataset.bulle, "Pas de marchand aujourd’hui");
+assert.equal(node("hud-merchant-btn").disabled, false);
+assert.equal(node("hud-merchant-btn").dataset.bulle, "Marchand");
 assert.equal(node("merchant-content").innerHTML, "");
 
 // Thorval est là : son nom au survol du Marchand ; rien à droite tant que le menu de gauche n'a rien ouvert.

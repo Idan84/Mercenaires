@@ -50,5 +50,16 @@
     const api={add,entryOf,reason,tomorrowReason,elsewhere,keys};
     return api;
   }
-  return {createAgenda};
+  // Un apprentissage ou un dressage en pause (Idan, 2026-12-01 : « En pause » ; « Une fois reposé ») : parti en mission,
+  // ou au repos (blessé, fatigué). Il reprend à son retour, une fois reposé, là où il en était ; sa place l'attend.
+  // Sorts, ports d'armure, empoisonnement, dressage et l'écran des salles : une seule règle (audit, Idan, 2026-12-27).
+  // away : camp.awayOf(state, id). "mission", "repos" ou null.
+  function pauseOf(state,m,away){
+    if(!m) return null;
+    if(away?.(state,m.id)) return "mission";
+    if(m.recovery) return "repos";
+    return null;
+  }
+
+  return {createAgenda,pauseOf};
 });

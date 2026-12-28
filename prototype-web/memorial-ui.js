@@ -58,10 +58,10 @@ function memorialTrainingText(c){
   if(!room) return "";
   const students=typeof schoolStudents==="function"?schoolStudents(c,room.code):[];
   const title=typeof schoolStudentsTitle==="function"?schoolStudentsTitle(c,students):"";
-  const level=(Math.round(room.level*10)/10).toLocaleString("fr-FR");
+  // Sans le niveau de la salle (Idan, 2026-12-27 : « On vire niveau et le chiffre »).
   return `<div class="mm-course" data-bulle="${esc(title)}">
     <img alt="" src="assets/pictos/ecole-necromancie.webp"><strong>${esc(room.trains)}</strong>
-    Niveau <b>${level}</b><em></em><b>${fmt(students.length)} / ${fmt(room.places)}</b>
+    <b>${fmt(students.length)} / ${fmt(room.places)}</b>
     ${room.places>1?"places occupées":"place occupée"}</div>`;
 }
 
@@ -171,10 +171,11 @@ function memorialHistory(book,entry){
     document.fonts?.ready.then(()=>{if(host.isConnected){ficheSerre(root);ficheRaccourcit(root);}});
     ficheFeuilleter(root,block.id);
     root.addEventListener("click",event=>{
-      const button=event.target.closest(".journal,.fermer,.suite");
+      // Le volet ouvert : un clic sur l'autre page le ferme, sans croix (Idan, 2026-12-27 : « Dans le mémorial aussi »).
+      if(memorialState.volet&&!journal){ memorialState.volet=null; renderMemorial(); return; }
+      const button=event.target.closest(".journal,.suite");
       if(!button||button.classList.contains("suite--off")) return;
-      if(button.classList.contains("fermer")) memorialState.volet=null;
-      else if(button.classList.contains("journal")){memorialState.volet="journal"; choix.journal=0;}
+      if(button.classList.contains("journal")){memorialState.volet="journal"; choix.journal=0;}
       else{
         const key=journal?"journal":"faits";
         choix[key]=(choix[key]||0)+(button.classList.contains("suite--prec")?-1:1);
@@ -235,6 +236,10 @@ function initializeMemorial(){
   const box=$("memorial-view");
   if(!box) return;
   box.addEventListener("click",event=>{
+    // Le volet du journal ouvert : un clic hors du livre le ferme aussi (dans le livre, chaque page s'en charge).
+    if(memorialState.volet&&!event.composedPath().some(n=>n.classList?.contains("mm-sheet"))){
+      memorialState.volet=null; renderMemorial(); return;
+    }
     const button=event.target.closest("button");
     if(!button||button.disabled) return;
     const data=button.dataset;

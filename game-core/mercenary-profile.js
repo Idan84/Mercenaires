@@ -8,10 +8,16 @@
 // Données : data/reference/mercenary-profile.json (catégories, sorts et créatures par sous-catégorie, sélection, seuils) ;
 // les seuils sont mesurés sur les recrues par scripts/build-mercenary-profile.js.
 (function(root,factory){
-  const api=factory();
+  // Le gabarit (body-size.js).
+  const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
+  // Les armes : bouclier, deux mains (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  // Le tier d'un objet (item-rules.js).
+  const itemRules=typeof module!=="undefined"&&module.exports?require("./item-rules.js"):root.MercenairesItemRules;
+  const api=factory(bodySize,martial,itemRules);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProfile=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(BodySize,Martial,ItemRules){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   // Effets qui passent par une créature (creatures) plutôt que par le code du sort (sorts).
   const SUMMON_EFFECTS=new Set(["invocation","resurrection"]);
@@ -27,8 +33,6 @@
       const value=Number(rows(reference?.formulaConstants).find(r=>r.code===code)?.valeur);
       return Number.isFinite(value)?value:fallback;
     };
-    const AURA={courage:constant("captain.aura.courage_ratio",0.35),charisma:constant("captain.aura.charisma_ratio",0.25),
-      lieutenant:constant("lieutenant.aura.share",0.5)};
 
     // ---- L'étalon : adversaire de mesure, jamais montré ----
     const etalon=data.etalon||{};
@@ -148,8 +152,7 @@
         const held=setWeapon(c,set,false);
         if(!held) return null;
         const travel=Math.round(1.5*engine.movementBase(held.unit));
-        const quality=Number(engine.quality(held.item)?.multiplicateur_qualite)||1;
-        const chargePower=travel*(Number(held.weapon.bonus_charge_base)||1)*quality;
+        const chargePower=engine.chargePower(held.item,travel,held.weapon);
         return strike(held.unit,refs().leger,"melee",1,{chargePower}).damage;
       },
       poison_contact:(c,set,context)=>poisonSet(c,set,false,context),
@@ -186,9 +189,9 @@
       // ou celle d'un fouet tenu dans un set (sa part du Courage de l'étalon). Une recrue sans rien de cela n'en a pas.
       // context.calibrate : l'étalonnage mesure la formule du capitaine chez tous, pour poser les seuils.
       aura:(c,context={})=>{
-        const formula=AURA.courage*stat(c,"Courage")+AURA.charisma*stat(c,"Charisme");
-        if(context.calibrate||context.captain) return formula;
-        if(context.lieutenant) return AURA.lieutenant*formula;
+        const unit={character:c,activeSet:1};
+        if(context.calibrate||context.captain) return engine.auraFormula(unit);
+        if(context.lieutenant) return engine.auraFormula(unit,{lieutenant:true});
         return whipAura(c);
       }
     };
@@ -200,8 +203,7 @@
       return best(["weapon_set_1_main","weapon_set_1_off","weapon_set_2_main","weapon_set_2_off"].map(slot=>{
         const item=(character.items||[]).find(i=>i.id===slots[slot]);
         const row=item&&weaponRows.find(w=>w.nom===item.name);
-        const tier=Math.min(4,Math.max(1,Math.round(Number(item?.tier)||1)));
-        return row?.aura_caracteristique==="Courage"?courage*(Number(row["aura_t"+tier])||0)/100:null;
+        return row?.aura_caracteristique==="Courage"?courage*ItemRules.tierValue(row,"aura",item)/100:null;
       }));
     }
 
@@ -352,12 +354,12 @@
     // Le loup (Idan, 2026-11-07 : « à dos de loup » pour un petit qui le monte ; rien pour celui qui l'emmène à pied) : il
     // faut pouvoir la monter (plus petit qu'elle : le gabarit, les places du dortoir de son peuple).
     const mountRows=new Map(rows(reference?.mounts).map(row=>[row.code,row]));
-    const peopleSize=new Map(rows(reference?.peoples).map(p=>[p.nom,Number(p.places_dortoir)||1]));
+    const sizes=BodySize.createBodySize(reference);
     function mountTitle(character){
       const id=character?.equipment?.slots?.mount;
       const item=id==null?null:(character.items||[]).find(i=>String(i.id)===String(id)&&i.itemType==="mount");
       const row=item?mountRows.get(item.mountCode):null;
-      if(!row||(peopleSize.get(character.people)||1)>=(Number(row.gabarit)||1)) return "";
+      if(!row||!sizes.canRide(character,{gabarit:row.gabarit})) return "";
       return row.titre||"";
     }
     const withMount=(name,character)=>{ const extra=mountTitle(character); return extra?name+" "+extra:name; };
@@ -368,9 +370,9 @@
       mins.forEach((min,i)=>{ if(stars>=min) index=i; });
       return index;
     }
-    const isShieldRow=weapon=>/Boucliers/.test(String(weapon?.domaine||""));
+    const isShieldRow=Martial.isShield;
     const weaponCategoryName=weapon=>String(weapon?.domaine||"").split(",")[0].trim();
-    const holdsTwoHands=held=>held.main?.prise==="2 mains"||(held.main?.prise==="Au choix"&&!held.off);
+    const holdsTwoHands=held=>Martial.isTwoHanded(held.main)||(held.main?.prise==="Au choix"&&!held.off);
     // L'arme (ou le style) qui porte un rôle de dégâts : le set qui donne la meilleure valeur à sa source. Le style, quand
     // aucune arme ne domine : le set tient deux armes différentes (Ambidextre), ou l'autre set frappe au même niveau avec
     // une autre arme (deux armes à deux mains, une même catégorie, deux boucliers, deux armes à une main ; au tir, Tireur).

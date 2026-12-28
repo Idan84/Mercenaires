@@ -279,7 +279,7 @@ assert.ok(at('id="mission-select-title"') < at('class="mission-recruits"') && at
   "la mission en haut, les mercenaires au camp à gauche, l'escouade à droite");
 assert.ok(at('id="mission-select-search"') < at('id="mission-select-tags"') && at('id="mission-select-tags"') < at('id="mission-select-list"'),
   "la recherche, les tags, puis la galerie");
-assert.match(choiceDialog, /<aside class="mission-squad"[\s\S]*id="mission-select-count"[\s\S]*id="mission-squad-slots"[\s\S]*id="mission-squad-fatigue"[\s\S]*id="mission-select-cost"[\s\S]*class="mission-btn">Partir demain</,
+assert.match(choiceDialog, /<aside class="mission-squad"[\s\S]*id="mission-select-count"[\s\S]*id="mission-squad-slots"[\s\S]*id="mission-squad-fatigue"[\s\S]*id="mission-select-cost"[\s\S]*id="start-mission-btn" class="cap-btn cap-btn--plein">Partir demain</,
   "l'escouade : le compte, les places, les fatigués, les primes, le départ");
 assert.match(choiceDialog, /<footer class="mission-choice-foot">\s*<button type="button" id="cancel-mission-select-btn" class="mission-retour">/, "le retour en bas à gauche");
 // Le parchemin commun (commun.css ; Idan, 2026-12-27 : « On change un truc, ça doit changer partout »).
@@ -382,7 +382,7 @@ assert.doesNotMatch(choice + choiceCss, /mission-pick-seal/, "plus de cachet : l
   assert.equal(squadGrid({count: 0, width: 476, height: 496}).cols, 1, "personne : rien à placer");
 }
 // « Tous ceux qui peuvent pas partir en mission sont déjà filtrés (blessés, autres missions…). Les fatigués sont là. »
-assert.match(choice, /const available=eligible\.filter\(c=>!missionWounded\(c\)\);[\s\S]*renderMissionChoice\(available,/, "les blessés ne sont pas dans la galerie");
+assert.match(choice, /const available=game\.campaign\?allCharacters\(\)\.filter\(c=>campaignRules\(\)\.canJoinExpedition\(game\.campaign,c\)\)[\s\S]*renderMissionChoice\(available,/, "les blessés ne sont pas dans la galerie (campaign.js, canJoinExpedition)");
 assert.match(choice, /&&rules\.canGuard\(c,m,offer\)\.ok\);/, "garde du corps : seulement ceux qui peuvent la prendre");
 // L'état sous le portrait : prêt, fatigué −20 % (encore fatigué au combat) ou reposé à l'arrivée.
 assert.match(choice, /kind:"ready",label:missionFem\(c,"Prêt"\)/);

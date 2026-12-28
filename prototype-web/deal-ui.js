@@ -30,15 +30,20 @@ function dealItemIn(m,slot){
   return id?(m.items||[]).find(item=>item.id===id)||null:null;
 }
 // Objets du stock pour cet emplacement : un exemplaire par objet et par tier, du meilleur tier au moins bon.
+// Les objets identiques ne font qu'une ligne, avec leur nombre (la même clé et la même pastille que l'Intendance,
+// quartermaster-ui.js : stockGroupKey, .stock-count).
 function dealOffers(m,slot){
-  const seen=new Set();
-  return (game.campaign.company.stock||[])
-    .filter(item=>!item.forSale&&dealRules().slotAccepts(m,slot,item).ok)
-    .sort((a,b)=>b.tier-a.tier||a.name.localeCompare(b.name,"fr"))
-    .filter(item=>{ const key=item.name+"|"+item.tier; if(seen.has(key)) return false; seen.add(key); return true; });
+  const rows=new Map();
+  for(const item of (game.campaign.company.stock||[]).filter(item=>!item.forSale&&dealRules().slotAccepts(m,slot,item).ok)){
+    const key=typeof stockGroupKey==="function"?stockGroupKey(item):item.name+"|"+item.tier;
+    if(!rows.has(key)) rows.set(key,{item,count:0});
+    rows.get(key).count+=1;
+  }
+  return [...rows.values()].sort((a,b)=>b.item.tier-a.item.tier||a.item.name.localeCompare(b.item.name,"fr"));
 }
-function dealOfferButton(item,attrs){
-  return `<button type="button" class="deal-offer" ${attrs}>${gearTile({id:"stock",label:item.name},item).replace('tabindex="0"','tabindex="-1"')}
+function dealOfferButton(item,attrs,count=1){
+  const tile=gearTile({id:"stock",label:item.name},item).replace('tabindex="0"','tabindex="-1"');
+  return `<button type="button" class="deal-offer" ${attrs}><span class="deal-offer-art">${tile}${count>1?`<span class="stock-count">${count}</span>`:""}</span>
     <span><b>${esc(dealItemLabel(item))}</b><small>${esc(item.itemType==="potion"?"Potion · usage unique":item.name)}</small></span></button>`;
 }
 
@@ -71,7 +76,7 @@ function sheetDealMenu(m,slot){
   const target=`data-deal-member="${esc(m.id)}" data-deal-slot="${esc(slot)}"`;
   return head
     +(current?`<button type="button" class="deal-action" ${target} data-deal-stock="">Retirer<small>rendre à l’Intendance</small></button>`:"")
-    +(offers.length?`<p class="deal-menu-label">${current?"Troquer contre":"Donner"}</p><div class="deal-offers">${offers.map(item=>dealOfferButton(item,`${target} data-deal-stock="${esc(item.id)}"`)).join("")}</div>`
+    +(offers.length?`<p class="deal-menu-label">${current?"Troquer contre":"Donner"}</p><div class="deal-offers">${offers.map(({item,count})=>dealOfferButton(item,`${target} data-deal-stock="${esc(item.id)}"`,count)).join("")}</div>`
       :`<p class="deal-menu-note">${esc(copy.empty||"")}</p>`)
     +(captain?`<p class="deal-menu-note">${esc(copy.captain||"")}</p>`:"");
 }
@@ -95,7 +100,7 @@ function inventoryGiveMenu(m){
   const head=`<p class="deal-menu-title">Donner</p>`;
   if(!allowed.ok) return head+`<p class="deal-menu-note">${esc(allowed.reason)}</p>`;
   const offers=dealOffers(m,INV);
-  return head+(offers.length?`<div class="deal-offers">${offers.map(item=>dealOfferButton(item,`data-deal-member="${esc(m.id)}" data-deal-slot="${INV}" data-deal-stock="${esc(item.id)}"`)).join("")}</div>`
+  return head+(offers.length?`<div class="deal-offers">${offers.map(({item,count})=>dealOfferButton(item,`data-deal-member="${esc(m.id)}" data-deal-slot="${INV}" data-deal-stock="${esc(item.id)}"`,count)).join("")}</div>`
     :`<p class="deal-menu-note">${esc(copy.empty||"")}</p>`);
 }
 
@@ -169,7 +174,7 @@ function mountDealMenu(item){
     +`<button type="button" class="deal-action" data-stable-release="${esc(item.id)}">Relâcher<small>une place se libère ${typeof mountHouse==="function"?mountHouse(item).at:"aux Écuries"}</small></button>`;
 }
 
-function dealMenuElement(){
+function dealMenuElement(anchor){
   let menu=document.getElementById("deal-menu");
   if(!menu){
     menu=document.createElement("div");
@@ -177,14 +182,14 @@ function dealMenuElement(){
     menu.className="deal-menu";
     menu.setAttribute("role","menu");
   }
-  const host=document.querySelector("dialog[open]")||document.body;
+  const host=typeof floatHost==="function"?floatHost(anchor):document.querySelector("dialog[open]")||document.body;
   if(menu.parentElement!==host) host.appendChild(menu);
   return menu;
 }
 function openDealMenu(anchor,html){
   if(!html) return;
   if(typeof hideItemCard==="function") hideItemCard();
-  const menu=dealMenuElement();
+  const menu=dealMenuElement(anchor);
   menu.innerHTML=html;
   menu.classList.add("is-open");
   const box=anchor.getBoundingClientRect(),card=menu.getBoundingClientRect(),gap=8,margin=8;

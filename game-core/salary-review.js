@@ -29,10 +29,12 @@
   const history=node?require("./history.js"):root.MercenairesHistory;
   const persuasion=node?require("./persuasion.js"):root.MercenairesPersuasion;
   const stars=node?require("./stars.js"):root.MercenairesStars;
-  const api=factory(history,persuasion,stars);
+  // Le tour de négociation (tavern.js, negotiationRound).
+  const tavern=node?require("./tavern.js"):root.MercenairesTavern;
+  const api=factory(history,persuasion,stars,tavern);
   if(node) module.exports=api;
   root.MercenairesSalaryReview=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion,Stars){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion,Stars,Tavern){
   function referenceConstant(reference,code,fallback){
     const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
     return Number.isFinite(value)?value:fallback;
@@ -51,7 +53,6 @@
       intelligenceWeight:k("salary_review.chance.intelligence_weight",0.5),offset:k("salary_review.chance.offset",-15),
       scale:k("salary_review.chance.scale",10),min:k("salary_review.chance.min",5),max:k("salary_review.chance.max",95),
       granted:k("salary_review.affinity.granted",5),refused:k("salary_review.affinity.refused",-10),
-      quitConcession:k("tavern.negotiation.quit_concession_coefficient",1.5),quitMax:k("tavern.negotiation.quit_max",95),
       retryMax:k("salary_review.retry.max",95),concessionWeight:k("salary_review.concession_weight",50),
       delayDice:k("salary_review.delay_dice",20)
     };
@@ -62,7 +63,7 @@
     const no=reason=>({ok:false,reason});
     const roll=()=>Math.floor(random()*100)+1;
     const shift=(m,delta)=>{ if(delta) m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta; return delta; };
-    const salaryOf=m=>Number(m?.contract?.dailySalary)||0;
+    const salaryOf=m=>Tavern.contractSalary(m);
     const affinityOf=(state,m)=>Number(camp.affinityOf?.(state,m))||0;
 
     // Le niveau d'étoiles (1 à 15) d'une réputation. Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
@@ -171,20 +172,15 @@
       // Comme à la Taverne (14 §9), sur le salaire seul ; la concession, sur l'augmentation qu'on lui refuse.
       const concession=C.concessionWeight*(1-(salary-entry.current)/(entry.salary-entry.current));
       const resistance=camp.resistance?camp.resistance(m,affinityOf(state,m)):50;
-      const pAccept=clamp(95-2*concession-0.4*(resistance-50),5,95);
-      const acceptRoll=roll();
-      if(acceptRoll<=pAccept) return settle(state,m,entry,salary,0,{outcome:"accepted",pAccept,acceptRoll,concession});
+      const {accepted,quit,...rolls}=Tavern.negotiationRound(m,concession,resistance,{reference,random});
+      if(accepted) return settle(state,m,entry,salary,0,{outcome:"accepted",...rolls,concession});
       entry.refused=salary;
-      const pQuit=clamp(5+C.quitConcession*concession+0.10*(Number(m.salaryPretension)||0)+0.10*stat(m,"Volonté"),5,C.quitMax);
-      const quitRoll=roll();
-      if(quitRoll<=pQuit){
-        entry.broken={offer:salary,pAccept,retried:false};
-        return {outcome:"broken",offer:salary,pAccept,acceptRoll,pQuit,quitRoll,concession,mercenary:m};
+      if(quit){
+        entry.broken={offer:salary,pAccept:rolls.pAccept,retried:false};
+        return {outcome:"broken",offer:salary,...rolls,concession,mercenary:m};
       }
-      const tenacity=clamp(resistance/100,0,1);
-      const factor=clamp(0.35+0.45*tenacity+(random()*0.2-0.1),0.25,0.90);
-      entry.salary=Math.max(salary,Math.ceil(salary+factor*(entry.salary-salary)));
-      return {outcome:"counter",counter:entry.salary,pAccept,acceptRoll,pQuit,quitRoll,concession,factor,mercenary:m};
+      entry.salary=Math.max(salary,Math.ceil(salary+rolls.factor*(entry.salary-salary)));
+      return {outcome:"counter",counter:entry.salary,...rolls,concession,mercenary:m};
     }
     // Après une rupture : la relance, pour qu'il accepte la dernière offre ; ratée : −10 × 2 ou × 0,5.
     function retryChance(state,id,key){

@@ -45,7 +45,7 @@ function renderMercTile(c,{state=null,actions="",extra=""}={}){
 // défilement. Hors de l'écran de mission, qui a la sienne (mission.js).
 const MERC_HOVER_DELAY=200;
 const mercHover={id:null,timer:0};
-function mercHoverBox(){
+function mercHoverBox(anchor){
   let box=document.getElementById("merc-hover");
   if(!box){
     box=document.createElement("div");
@@ -54,14 +54,14 @@ function mercHoverBox(){
     box.setAttribute("aria-hidden","true");
     box.hidden=true;
   }
-  const host=document.querySelector("dialog[open]")||document.body;
+  const host=typeof floatHost==="function"?floatHost(anchor):document.querySelector("dialog[open]")||document.body;
   if(box.parentElement!==host) host.appendChild(box);
   return box;
 }
 function showMercHover(anchor){
   const c=typeof allCharacters==="function"?allCharacters().find(m=>String(m.id)===anchor.dataset.mercHover):null;
   if(!c||!anchor.isConnected||typeof renderMercenaryHoverCard!=="function") return;
-  const box=mercHoverBox();
+  const box=mercHoverBox(anchor);
   box.innerHTML=renderMercenaryHoverCard(c);
   box.hidden=false;
   // La carte prend la place de la petite bulle de l'élément survolé (picto-ui.js), ouverte sans délai.

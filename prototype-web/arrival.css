@@ -6,7 +6,6 @@
   /* Les images du kit et des pictos, pas des copies (mêmes octets) : parchemin des recettes du Contrat, cuir rouge,
      picto Combat de la barre du bas, emblème Éclaireur, ornement en croix. */
   --paper:url("assets/fiche/contrat/parchemin-recettes.webp");
-  --leather:url("assets/kit/cuirs/panneau-cuir-rouge.webp");
   --swords:url("assets/hud/pictos-bas/combat.webp");
   --scope:url("assets/fiche/emblemes/eclaireur.webp");
   --orn:url("assets/kit/ornements/ornement-croix.webp");
@@ -33,7 +32,7 @@
 #expedition-dialog .back { font-size:27px;min-width:175px;color:#e7cda5;text-decoration:underline;text-underline-offset:6px;text-decoration-color:#886039 }
 #expedition-dialog .actions { display:flex;align-items:center }
 #expedition-dialog .actions button+button { margin-left:22px }
-#expedition-dialog .pick .selected, #expedition-dialog .pick .person.selected:hover { color:#ffebc5;background:linear-gradient(#370d0cc9,#380d0ba9),var(--leather) center/cover;box-shadow:0 0 0 2px #70401e,inset 0 0 0 2px #d0994f,inset 0 0 0 5px #4c1a0e,inset 0 0 0 6px #a9773f,0 3px 7px #4f200b77 }
+#expedition-dialog .pick .selected, #expedition-dialog .pick .person.selected:hover { color:#ffebc5;background:linear-gradient(#370d0cc9,#380d0ba9),var(--cuir-rouge);box-shadow:0 0 0 2px #70401e,inset 0 0 0 2px #d0994f,inset 0 0 0 5px #4c1a0e,inset 0 0 0 6px #a9773f,0 3px 7px #4f200b77 }
 #expedition-dialog .pick .primary em { background-image:var(--scope) }
 #expedition-dialog article { width:1920px;height:1080px;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:250px 1fr 112px;background:#1a1109 }
 #expedition-dialog article:after { content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px #321e0c,inset 0 0 0 4px #aa7c43,inset 0 0 0 6px #482610;pointer-events:none }
@@ -62,7 +61,7 @@
 #expedition-dialog .pick .person:focus-visible { outline:2px solid #8a3c13 }
 #expedition-dialog .message { margin:0 auto;width:93%;text-align:center;font-size:25px;border-top:1px solid #875a3380;height:62px;display:flex;justify-content:center;align-items:center }
 #expedition-dialog .message strong { color:#771c19 }
-#expedition-dialog footer { padding:14px 78px;display:flex;align-items:center;justify-content:space-between;color:#ffe9bb;background:linear-gradient(#140e0de3,#130b09d6),var(--leather) center/cover }
+#expedition-dialog footer { padding:14px 78px;display:flex;align-items:center;justify-content:space-between;color:#ffe9bb;background:linear-gradient(#140e0de3,#130b09d6),var(--cuir-rouge) }
 #expedition-dialog .btn { height:80px;font-size:30px;--cap-coin:calc(80px * 1.45 / 4);--cap-haut:calc(80px * -.225);--cap-bas:calc(80px * -.225) }
 #expedition-dialog .back { font-size:28px;text-align:left }
 #expedition-dialog [data-lines="4"] .person { height:131px }

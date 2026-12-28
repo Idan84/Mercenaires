@@ -57,10 +57,11 @@
 .btn:active::before,.btn.etat-appui::before{filter:brightness(.84) drop-shadow(var(--ombre-bouton-appui))}
 .btn:focus-visible,.btn.etat-focus{outline:2px solid var(--or-clair);outline-offset:4px}
 /* prototype-web/commun.css */
-:root{--grise-texte:rgba(240,211,149,.42);--grise-filtre:grayscale(1) brightness(.7);--grise-curseur:default}
-:root{--bouton-texte:#f0d395;--bouton-texte-survol:#ffe3a6}
+:root{--grise-texte:rgba(240,211,149,.45);--grise-filtre:saturate(.6) brightness(.82);--grise-curseur:default}
+:root{--bouton-texte:#f0d395;--bouton-texte-survol:#fff7e4}
 :root{--bordeaux:#7a1f1c}
 :root{--parchemin-bord:80px;--parchemin-ombre:drop-shadow(var(--ombre-parchemin))}
+:root{--cuir-rouge:url("{{asset:Cuirs/panneau-cuir-rouge.webp}}") 50% 50%/160% auto no-repeat}
 :is(.dorm-sheet,.mission-recruits,.canteen-menu,.parch,.conv-page)::before{content:"";position:absolute;inset:0;z-index:-1;
   box-sizing:border-box;border-style:solid;border-width:var(--parchemin-bord);
   border-image:url("{{asset:Interface/parchemin.webp}}") 180 fill / var(--parchemin-bord) stretch;filter:var(--parchemin-ombre)}

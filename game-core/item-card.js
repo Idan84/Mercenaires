@@ -16,10 +16,11 @@
 // Renvoie des valeurs, pas du texte : l'interface les met en forme.
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
-  const api=factory(node?require("./gems.js"):root.MercenairesGems);
+  // Le tier et la qualité d'un objet (item-rules.js), comme le combat les compte.
+  const api=factory(node?require("./gems.js"):root.MercenairesGems,node?require("./item-rules.js"):root.MercenairesItemRules);
   if(node) module.exports=api;
   root.MercenairesItemCard=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Gems){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Gems,ItemRules){
   const POWERS=[["Tranchant","puissance_tranchante_base"],["Perforant","puissance_perforante_base"],["Contondant","puissance_contondante_base"]];
   const RESISTANCES=[["Tranchant","resistance_tranchant"],["Perforant","resistance_perforant"],["Contondant","resistance_contondant"],
     ["Brûlant","resistance_brulant"],["Glaçant","resistance_glacant"],["Foudroyant","resistance_foudroyant"],["Corrosif","resistance_corrosif"]];
@@ -65,10 +66,7 @@
     }
 
     // Une valeur par tier (T1 à T4) d'une arme : bonus_t<n>, aura_t<n>.
-    function tierValue(weapon,prefix,item){
-      const tier=Math.min(4,Math.max(1,Math.round(Number(item?.tier)||1)));
-      return number(weapon?.[prefix+"_t"+tier]);
-    }
+    const tierValue=(weapon,prefix,item)=>ItemRules.tierValue(weapon,prefix,item);
     function weaponCard(item,weapon,q){
       const skill=skills.get(weapon.nom)||{};
       const min=Number(weapon.portee_min_hex),max=Number(weapon.portee_max_hex);
@@ -116,8 +114,7 @@
         kind:"armor",
         category:armor.type_armure||item.category||null,
         resistances:RESISTANCES.map(([type,key])=>{
-          const base=number(armor[key]);
-          return {type,value:base>=0?base*q.good:base/q.good};
+          return {type,value:ItemRules.resistance(number(armor[key]),q.good)};
         }),
         dodge:number(armor.malus_esquive_base)*q.bad,
         speed:number(armor.malus_vitesse_base)*q.bad,
@@ -138,13 +135,12 @@
       return Number(q?.multiplicateur_malus)||quality(item).bad;
     }
     function statGearCard(item,template){
-      const tier=Number(item.tier)||1;
-      const own=template.malus_caracteristique?number(template["malus_t"+tier]):0;
-      const malus=own||number(template["malus_opposees_t"+tier]);
+      const own=template.malus_caracteristique?tierValue(template,"malus",item):0;
+      const malus=own||tierValue(template,"malus_opposees",item);
       const opposites=own?[template.malus_caracteristique]
         :malus?String(skills.get(template.caracteristique)?.ecoles_opposees||"").split(",").map(x=>x.trim()).filter(Boolean):[];
       return {kind:item.itemType,category:statGear[item.itemType].category,stat:template.caracteristique,
-        bonus:number(template["bonus_t"+tier]),points:template.type_bonus==="points",malus,opposites,speed:number(template["vitesse_t"+tier]),
+        bonus:tierValue(template,"bonus",item),points:template.type_bonus==="points",malus,opposites,speed:tierValue(template,"vitesse",item),
         // Casques (Idan, 2026-11-09 : « encore 5 pour les casques ») : l'altération magique × le malus de leur qualité, comme
         // magic.js (gearPenaltyLines) la compte.
         magic:number(template.alteration_magique_base)*gearMalus(item)};

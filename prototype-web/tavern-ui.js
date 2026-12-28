@@ -101,7 +101,7 @@ function renderTavernCard(candidate){
       ${renderReputationStars(m)}
       <small class="recruit-days">${presenceText(candidate)}</small>
     </div>
-    <button type="button" class="mission-btn recruit-talk-btn" data-tavern-open="${m.id}">Aller lui parler</button>
+    <button type="button" class="cap-btn cap-btn--plein recruit-talk-btn" data-tavern-open="${m.id}">Lui parler</button>
   </article>`;
 }
 

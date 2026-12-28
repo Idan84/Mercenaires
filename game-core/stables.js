@@ -33,10 +33,12 @@
 (function(root,factory){
   // Le jet de mort (mission-end.js) : lu au moment de créer les règles, le script peut se charger après celui-ci.
   const end=()=>typeof module!=="undefined"&&module.exports?require("./mission-end.js"):root.MercenairesMissionEnd;
-  const api=factory(end);
+  // Le gabarit (body-size.js).
+  const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
+  const api=factory(end,bodySize);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesStables=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(missionEnd){
+})(typeof globalThis!=="undefined"?globalThis:this,function(missionEnd,BodySize){
   // La Serre (Idan, 2026-11-09 : « J'ai envie de faire les papillons ! ») : la troisième aile, pour les papillons. La
   // Souille (Idan, 2026-11-16 : « Logé à la porcherie ! Nouvelle salle », puis « On change la salle en Souille ») : la
   // quatrième, pour les bêtes à cornes (le sanglier, puis le mammouth…).
@@ -65,10 +67,10 @@
     const d100=()=>Math.floor(random()*100)+1;
     const levelOf=(state,code)=>typeof camp.buildingLevel==="function"?camp.buildingLevel(state,code):Number(state?.company?.camp?.buildings?.[code]?.level)||0;
 
-    const peopleSize=new Map(rows(reference?.peoples).map(p=>[p.nom,Number(p.places_dortoir)||1]));
+    const sizes=BodySize.createBodySize(reference);
     function sheet(code){ return sheets.get(code)||null; }
-    // Peut-il la monter ? Plus petit qu'elle (gabarit : les places du dortoir de son peuple ; combat-engine.js, canRide).
-    function rides(mercenary,item){ return (peopleSize.get(mercenary?.people)||1)<(Number(sheetOf(item)?.gabarit)||1); }
+    // Peut-il la monter ? Plus petit qu'elle (body-size.js).
+    function rides(mercenary,item){ return sizes.canRide(mercenary,{gabarit:sheetOf(item)?.gabarit}); }
     function sheetOf(item){ return sheet(item?.mountCode); }
     // Toutes les montures de la compagnie : celles de l'Intendance, puis celles des mercenaires (avec leur propriétaire).
     function mountsOf(state){
@@ -276,5 +278,9 @@
       remove,applyAftermath,recoverOneDay,returnToStable,ownSheet,giveName,giveAvatar,avatarOf,welcome,noteDeadAvatar,rename};
   }
 
-  return {createStableRules,BARN,STABLES,KENNEL,GREENHOUSE,WALLOW,isMount,cleanName,houseWords};
+  // Sa monture est prête (Idan, 2026-11-07) : apprivoisée par lui, et pas au repos (blessée ou fatiguée). La mission y
+  // ajoute qu'elle soit équipée (il monte celle de son emplacement) ; l'aile d'animal, qu'elle y loge (doc 11).
+  function readyFor(ownerId,item){ return item?.tamedBy!=null&&item.tamedBy===ownerId&&!item.recovery; }
+
+  return {createStableRules,readyFor,BARN,STABLES,KENNEL,GREENHOUSE,WALLOW,isMount,cleanName,houseWords};
 });

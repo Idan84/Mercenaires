@@ -120,6 +120,6 @@ const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8
 assert.match(mission,/unit\.secondMove=false;\s*\/\/[^\n]*\n\s*unit\.twoHandGrip=false;/,"à chaque tour, la main libre");
 assert.match(mission,/if\(reset\) resetMissionActivation\(unit\);\s*\/\/[^\n]*\n\s*unit\.twoHandGrip=game\.mission\.engine\.prefersTwoHands\(unit\);/);
 assert.match(mission,/if\(m\.twoHands&&mode==="melee"&&m\.engine\.canGripTwoHands\(a\)\)\{\s*a\.twoHandGrip=true;/);
-assert.match(mission,/\$\("mission-two-hands-btn"\)\.addEventListener\("click",\(\)=>setMissionMode\("melee",\{twoHands:true\}\)\);/);
+assert.match(mission,/\$\("mission-two-hands-btn"\)\.addEventListener\("click",\(\)=>toggleMissionMode\("melee",\{twoHands:true\}\)\);/);
 
 console.log("Styles de combat : une main (Esquive + 0,2), attaquer à deux mains, plus de malus ÷ 2, armes naturelles et mains nues retirées — OK");

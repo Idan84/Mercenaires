@@ -37,7 +37,7 @@ for(const p of [...places,...actions]){
 }
 const CAMP_SCENES=JSON.parse(js.match(/const CAMP_SCENES=(\[[^\]]+\]);/)[1]);
 for(const p of places.filter(p=>p.scene!=="home")) assert.ok(CAMP_SCENES.includes(p.scene),p.scene);
-assert.deepEqual(places.filter(p=>p.disabled).map(p=>p.label),["Marchand"],"grisé : le Marchand tant qu'il n'y en a pas");
+assert.deepEqual(places.filter(p=>p.disabled).map(p=>p.label),[],"aucun lieu grisé : Serge est toujours au Marchand");
 assert.ok(bottom.indexOf('<nav class="hud-places" aria-label="Lieux du camp">')<bottom.indexOf('id="hud-castle-btn"'));
 assert.doesNotMatch(html+css,/hud-tavern-menu|data-hud-tavern/,"la Taverne n'a plus de menu déroulant (Idan, 2026-11-14)");
 assert.doesNotMatch(placesNav,/aria-haspopup/);
@@ -229,9 +229,10 @@ calls.length=0;
 Object.assign(body.dataset,{campScene:"quartermaster",tavernView:"home"});
 assert.match(tavernJs,/document\.body\.dataset\.tavernView=view;\n  \/\/ [^\n]*\n  if\(typeof updateCampHomeIcon==="function"\) updateCampHomeIcon\(\);/,"le picto suit la vue de la Taverne");
 // Le Marchand de la barre suit les marchands du jour (merchant-ui.js) : Serge, toujours là (Idan, 2026-12-23), et
-// l'itinérant quand il passe ; leurs noms au survol.
-assert.match(merchantJs,/hudButton\.disabled=!itinerant&&!village;/);
-assert.match(merchantJs,/hudButton\.dataset\.bulle=here\.length\?\(here\.length>1\?"Marchands : ":"Marchand : "\)\+here\.join\(", "\):"Pas de marchand aujourd’hui";/);
+// l'itinérant quand il passe ; leurs noms au survol. Jamais grisé (Idan, 2026-12-27), même au chargement de la page.
+assert.doesNotMatch(merchantJs,/hudButton\.disabled/);
+assert.match(html,/<button id="hud-merchant-btn" class="hud-nav" type="button" data-hud-scene="merchant" data-bulle="Marchand">/);
+assert.match(merchantJs,/hudButton\.dataset\.bulle=here\.length\?\(here\.length>1\?"Marchands : ":"Marchand : "\)\+here\.join\(", "\):"Marchand";/);
 
 // --- Le bouton du lieu et les actions (screen-ui.js) ---------------------------------------------------------------------
 const els={};

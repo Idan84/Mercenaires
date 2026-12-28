@@ -33,10 +33,14 @@
 (function(root,factory){
   const history=typeof module!=="undefined"&&module.exports?require("./history.js"):root.MercenairesHistory;
   const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const api=factory(history,words);
+  // Le gabarit (body-size.js).
+  const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
+  // La pause des apprentissages (agenda.js, pauseOf).
+  const agenda=typeof module!=="undefined"&&module.exports?require("./agenda.js"):root.MercenairesAgenda;
+  const api=factory(history,words,bodySize,agenda);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesTaming=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Words){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Words,BodySize,Agenda){
   const HALL="trainer_barn";
   const TRANSMISSION="Transmission du savoir";
   const rows=x=>Array.isArray(x)?x:(x?.rows||[]);
@@ -67,8 +71,8 @@
       trainerDivisor:k("taming.trainer.divisor",20),masterXp:k("school.training.director_transmission_xp",20)
     };
     const sheets=new Map(rows(reference?.mounts).map(s=>[s.code,s]));
-    // La taille d'un peuple : ses places au dortoir, comme en combat (combat-engine.js, canRide).
-    const peopleSize=new Map(rows(reference?.peoples).map(p=>[p.nom,Number(p.places_dortoir)||1]));
+    // Le gabarit (body-size.js), comme en combat.
+    const sizes=BodySize.createBodySize(reference);
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
     const stat=(m,name)=>Number(m?.stats?.[name])||0;
@@ -96,8 +100,8 @@
     // Ses montures à apprivoiser.
     const untamed=m=>(m?.items||[]).filter(i=>i.itemType==="mount"&&i.tamedBy!==m.id);
 
-    // Trop grand pour la monter (sa taille : les places du dortoir de son peuple) ; un compagnon, jamais.
-    const tooBig=(m,item)=>!sheetOf(item)?.compagnon&&(peopleSize.get(m?.people)||1)>=(Number(sheetOf(item)?.gabarit)||1);
+    // Trop grand pour la monter ; un compagnon, jamais.
+    const tooBig=(m,item)=>!sheetOf(item)?.compagnon&&!sizes.canRide(m,{gabarit:sheetOf(item)?.gabarit});
     function canTame(state,m,mountId){
       if(!m) return no("Mercenaire introuvable.");
       if(!(camp.buildingLevel?.(state,HALL)>0)) return no("Il faut d’abord construire la Grange du dresseur.");
@@ -149,9 +153,8 @@
       for(const taming of [...list]){
         const m=memberOf(state,taming.studentId),item=mountOf(m,taming.mountId);
         if(!m||!item||item.tamedBy===m.id){ list.splice(list.indexOf(taming),1); if(m) dropped.push({taming,mercenary:m}); continue; }
-        // Parti en mission (Idan, 2026-12-01) : en pause ; il reprend à son retour une fois reposé (ni blessé ni fatigué),
-        // sa place l'attend.
-        if(camp.awayOf?.(state,m.id)||m.recovery) continue;
+        // En pause (agenda.js, pauseOf) : en mission ou au repos ; sa place l'attend.
+        if(Agenda.pauseOf(state,m,camp.awayOf)) continue;
         if(isPlanned(taming)){
           if(state.day<Number(taming.startDay)) continue;
           taming.status="active";

@@ -21,7 +21,7 @@ const rules={
 const game={campaign:{day:1,company:{gold:500,roster:[],stock:[]}},referenceData:{parchemins:require("../data/reference/parchemins.json")}};
 // La liste « Nommer un directeur » lit la règle du poste (school-director.js, canOffer ; audit, Idan, 2026-12-27).
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,MercenairesCampPosts:{postOf:()=>null,postName:require("../game-core/camp-posts.js").postName},
-  MercenairesSchoolDirector:require("../game-core/school-director.js"),MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),
+  MercenairesSchoolDirector:require("../game-core/school-director.js"),MercenairesAgenda:require("../game-core/agenda.js"),MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
 for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
@@ -38,7 +38,7 @@ for(let h=1;h<=10;h++){
     for(const key in art) levels["magic_room_"+key]=n;
     run('openBuildingPage("magic_school")');
     assert.equal(classes["magic-school"],true);
-    assert.equal(box.innerHTML.match(/class="magic-hit"/g).length,10);
+    assert.equal((box.innerHTML.match(/class="magic-hit"/g)||[]).length,n?10:0,"les salles construites seules se cliquent");
     const images=Array.from(box.innerHTML.matchAll(/src="assets\/magic-school\/([^"]+)"/g),m=>m[1]);
     assert.deepEqual(images,["Ecole-"+tag(h)+".webp",...n?Object.values(art).map(name=>name+"-"+tag(n)+"-E"+tag(h)+".webp"):[]]);
     images.forEach(file=>files.add(file));
@@ -67,7 +67,7 @@ click("");
 assert.match(box.innerHTML,/<aside class="dorm-sheet parchemin magic-sheet is-folded">\s*<button type="button" class="magic-band" data-school-unfold aria-expanded="false"[^>]*>\s*<span class="titre-carte">École de magie<\/span><\/button>/,
   "replié : le parchemin caché, le bandeau à sa hauteur");
 assert.doesNotMatch(box.innerHTML,/magic-fold/);
-assert.equal(box.innerHTML.match(/class="magic-hit"/g).length,10);
+assert.deepEqual(Array.from(box.innerHTML.matchAll(/class="magic-hit" data-school="([^"]+)"/g),m=>m[1]).sort(),["magic_room_fire","magic_room_life"]);
 const unfold=()=>events.click({stopPropagation(){},target:{closest:s=>s==="[data-school-unfold]"?{}:null}});
 unfold();
 assert.match(box.innerHTML,/class="dorm-sheet parchemin magic-sheet is-unfolding">\s*<button type="button" class="magic-fold" data-school-fold aria-label="Replier le parchemin">‹<\/button>/);
@@ -203,11 +203,15 @@ box.querySelector=selector=>selector===".magic-camera"?(box.innerHTML.includes("
 ctx.window={matchMedia:()=>({matches:reduced})};
 ctx.chooseCaptainTraining=code=>{chosen=code;};
 rules.trainingRooms=()=>Object.keys(art).map(key=>({code:"magic_room_"+key,building:school,label:key}));
+for(const key of Object.keys(art)) levels["magic_room_"+key]=10;
 run('openBuildingPage("magic_school")');
 assert.match(box.innerHTML,/École de magie/);
+// Les portes des salles construites (les autres ne se cliquent pas).
+const doorBox=Object.fromEntries(Object.keys(art).map(key=>["magic_room_"+key,
+  box.innerHTML.split('data-school="magic_room_'+key+'" style="')[1].split('"')[0].match(/[\d.]+/g).map(Number)]));
 for(const key of Object.keys(art)){
   const code="magic_room_"+key;
-  const [x,y,w,h]=box.innerHTML.split('data-school="'+code+'" style="')[1].split('"')[0].match(/[\d.]+/g).map(Number);
+  const [x,y,w,h]=doorBox[code];
   levels[code]=0;
   animation=null;
   click(code);

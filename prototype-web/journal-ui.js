@@ -2,7 +2,7 @@
 
 // Le pigeon et le livre présentent les mêmes faits. Un lien est revérifié au clic.
 const CampJournal=(()=>{
-  const model=CompanyChronicle,{title,faces,member,candidate,status,required}=model;
+  const model=CompanyChronicle,{title,faces,member,candidate,fallen,agreed,status,required}=model;
   const dialog=()=>$("company-journal");
   const pictures={gold:"hud/picto-or",heal:"fiche/emblemes/regeneration",merchant:"hud/pictos-bas/marchand",
     march:"hud/pictos-bas/combat",swords:"hud/pictos-bas/combat",build:"hud/pictos-bas/construction",
@@ -125,7 +125,8 @@ const CampJournal=(()=>{
     return '<div class="people">'+sliceDetail(faces(e),3,(f,i)=>{
       const active=member(f.id),recruit=e.go==="tavern"&&candidate(f.id);
       const sub=e.gains?.[i]?.join(" · ")||e.results?.[i]||f.people||"";
-      const place=active?"En compagnie":recruit?"À la taverne":e.go==="tavern"?"A quitté la taverne":"Absent";
+      const place=active?"En compagnie":fallen(f.id)?agreed("{Mort|Morte}",f):recruit?"À la taverne":
+        e.go==="tavern"?"A quitté la taverne":agreed("{Absent|Absente}",f);
       const attr=active?'data-merc-hover="'+esc(f.id)+'"':recruit?"":"disabled";
       return button("person:"+i,portrait(f,61)+'<strong>'+esc(f.name)+'<small>'+esc(sub)+'</small></strong><b>'+place+'</b>'+(active||recruit?icon("right",20):""),"tile",attr);
     })+'</div>';
@@ -185,8 +186,7 @@ const CampJournal=(()=>{
       if(!d.querySelector(".volume")){
         d.innerHTML=`<article class="volume"><section class="index"><h1>Journal de bord</h1>
           <label class="find"><span></span><input type="search" aria-label="Rechercher dans le journal" placeholder="Un nom, un lieu, un événement…" autocomplete="off"></label>
-          <div class="list"></div></section><section class="story" aria-live="polite"></section>
-          ${button("close","×","booktab",'aria-label="Fermer le journal"')}</article>`;
+          <div class="list"></div></section><section class="story" aria-live="polite"></section></article>`;
       }
       const input=d.querySelector("input");
       if(input.value!==state.query) input.value=state.query;
@@ -297,6 +297,9 @@ const CampJournal=(()=>{
     if(!d) return;
     $("hud-journal-btn")?.setAttribute("aria-controls",d.id);
     d.addEventListener("click",event=>{
+      // Un clic hors du livre ou du bulletin (sur le fond) le ferme ; plus d'onglet × (Idan, 2026-12-27 : « on le vire,
+      // juste un clic hors du livre »).
+      if(event.target===d){close();return;}
       const b=event.target.closest("[data-log-act]");
       if(b&&!b.disabled){event.stopPropagation();run(b.dataset.logAct);}
     });

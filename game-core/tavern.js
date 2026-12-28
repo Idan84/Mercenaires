@@ -16,6 +16,36 @@
     return Number.isFinite(value)?value:fallback;
   }
 
+  // Un tour de négociation (doc 14 §9) : la Taverne, le lieutenant et la renégociation du salaire en jouent un, chacun
+  // avec sa concession (0 à 100) et son tirage (random). Une seule règle (audit, Idan, 2026-12-27 : elle était écrite
+  // 3 fois). m : le mercenaire (prétention, Volonté) ; resistance : negotiationResistance. Après un refus sans départ,
+  // factor : la part de l'écart qu'il garde dans sa contre-proposition.
+  // {accepted, quit, pAccept, acceptRoll, pQuit, quitRoll, factor}.
+  function negotiationRound(m,concession,resistance,{reference,random=Math.random}={}){
+    const d100=()=>Math.floor(random()*100)+1;
+    const pAccept=clamp(95-2*concession-0.4*(resistance-50),5,95);
+    const acceptRoll=d100();
+    if(acceptRoll<=pAccept) return {accepted:true,quit:false,pAccept,acceptRoll};
+    // Départ après un refus (PLAYTEST) : poids de la concession demandée et plafond de la probabilité.
+    const coefficient=referenceConstant(reference,"tavern.negotiation.quit_concession_coefficient",1.5);
+    const max=referenceConstant(reference,"tavern.negotiation.quit_max",95);
+    const will=Number(m?.stats?.["Volonté"])||0;
+    const pQuit=clamp(5+coefficient*concession+0.10*(Number(m?.salaryPretension)||0)+0.10*will,5,max);
+    const quitRoll=d100();
+    if(quitRoll<=pQuit) return {accepted:false,quit:true,pAccept,acceptRoll,pQuit,quitRoll};
+    const tenacity=clamp(resistance/100,0,1);
+    const factor=clamp(0.35+0.45*tenacity+(random()*0.2-0.1),0.25,0.90);
+    return {accepted:false,quit:false,pAccept,acceptRoll,pQuit,quitRoll,factor};
+  }
+
+  // Le salaire (audit, Idan, 2026-12-27 : il était relu à 9 endroits), deux lectures :
+  // - contractSalary : ce que la compagnie lui paie chaque jour, celui de son contrat (0 sans contrat) ; la campagne et la
+  //   renégociation ;
+  // - dailySalaryOf : son salaire, celui du contrat, sinon celui qu'il demande (un candidat de la Taverne) ; la fiche, la
+  //   galerie et les lieutenants.
+  function contractSalary(m){ return Number(m?.contract?.dailySalary)||0; }
+  function dailySalaryOf(m){ return Number(m?.contract?.dailySalary??m?.salary)||0; }
+
   // options : { random, reference } ; reference = référentiels de data/reference/ (formulaConstants).
   function createTavernRules(options={}){
     const random=options.random||Math.random;
@@ -27,9 +57,6 @@
     const SLOTS_PER_LEVEL=referenceConstant(options.reference,"tavern.slots.per_renown_level",1);
     // Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
     const starRules=Stars?Stars.createStarRules({reference:options.reference}):null;
-    // Départ après un refus (PLAYTEST) : poids de la concession demandée et plafond de la probabilité.
-    const QUIT_CONCESSION_COEFFICIENT=referenceConstant(options.reference,"tavern.negotiation.quit_concession_coefficient",1.5);
-    const QUIT_MAX=referenceConstant(options.reference,"tavern.negotiation.quit_max",95);
     const MISSION_BONUS_MULTIPLIER=referenceConstant(options.reference,"tavern.mission_bonus.salary_multiplier",1.5);
     // Affinité avec le capitaine (14 §9 ; Idan, 2026-10-20) : une bonne affinité adoucit la négociation.
     const AFFINITY_RESISTANCE=referenceConstant(options.reference,"tavern.negotiation.affinity_coefficient",0.25);
@@ -172,24 +199,19 @@
       const ratio=0.65*componentRatio(salary,n.salary)+0.35*componentRatio(bonus,n.bonus);
       const concession=100*(1-ratio);
       const resistance=negotiationResistance(m,context.affinity);
-      const pAccept=clamp(95-2.0*concession-0.4*(resistance-50),5,95);
-      const acceptRoll=d100();
-      if(acceptRoll<=pAccept){
+      const {accepted,quit,...rolls}=negotiationRound(m,concession,resistance,{reference:options.reference,random});
+      if(accepted){
         n.agreed={salary,bonus};
-        return {outcome:"accepted",agreed:n.agreed,pAccept,acceptRoll,concession};
+        return {outcome:"accepted",agreed:n.agreed,...rolls,concession};
       }
 
       n.refused={salary,bonus};
-      const pQuit=clamp(5+QUIT_CONCESSION_COEFFICIENT*concession+0.10*(Number(m.salaryPretension)||0)+0.10*stat(m,"Volonté"),5,QUIT_MAX);
-      const quitRoll=d100();
-      if(quitRoll<=pQuit) return {outcome:"left",pAccept,acceptRoll,pQuit,quitRoll,concession};
+      if(quit) return {outcome:"left",...rolls,concession};
 
       // Contre-proposition : jamais inférieure à l'offre du joueur, composante par composante.
-      const tenacity=clamp(resistance/100,0,1);
-      const factor=clamp(0.35+0.45*tenacity+uniform(-0.10,0.10),0.25,0.90);
-      n.salary=Math.max(salary,Math.ceil(salary+factor*(n.salary-salary)));
-      n.bonus=Math.max(bonus,Math.ceil(bonus+factor*(n.bonus-bonus)));
-      return {outcome:"counter",counter:{salary:n.salary,bonus:n.bonus},pAccept,acceptRoll,pQuit,quitRoll,concession,factor};
+      n.salary=Math.max(salary,Math.ceil(salary+rolls.factor*(n.salary-salary)));
+      n.bonus=Math.max(bonus,Math.ceil(bonus+rolls.factor*(n.bonus-bonus)));
+      return {outcome:"counter",counter:{salary:n.salary,bonus:n.bonus},...rolls,concession};
     }
 
     function removeCandidate(tavern,candidate){
@@ -215,5 +237,5 @@
     };
   }
 
-  return {createTavernRules,referenceConstant};
+  return {createTavernRules,negotiationRound,contractSalary,dailySalaryOf,referenceConstant};
 });

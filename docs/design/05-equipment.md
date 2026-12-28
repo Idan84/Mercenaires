@@ -159,7 +159,7 @@ valeur.
 - **Elles s’ajoutent à la magie propre de l’objet** (un trident et sa magie de l’Eau) : elles ne la changent pas.
 - **« +X % de résistance »** : X % de sa résistance actuelle (Idan : « Sinon, c’est trop puissant »).
 - **Une gemme élémentaire ajoute un choix, elle ne transforme pas** (Idan, 2026-12-24 : « On passe à "ajoute un
-  choix" ») : l’arme garde ses types et gagne le feu (le froid, la foudre, l’acide) ; l’Intelligence choisit à chaque
+  choix" ») : l’arme garde ses types et gagne le feu (le froid, la foudre) ; l’Intelligence choisit à chaque
   coup (doc 04 ; formule « Sélection du type de dégâts par Intelligence »).
 - **La taille ne change que les pourcentages** : le choix ajouté reste entier ; une petite gemme de Feu sur une arme
   donne +5 % et ajoute le feu.
@@ -188,7 +188,7 @@ courts et des chiffres.
   sous chaque case, dans character-sheet-copy.json (courts).
 - **Le bilan, en gros** (« Grille + bilan ») : les dégâts de chaque set (son arme, précision, critique, dégâts et
   leur type, portée ; plus de puissance ni de pénétration depuis le 2026-12-24), puis Résistances (tranchant, perforant
-  et contondant, armure comprise, puis feu, froid, foudre, acide ; Idan, 2026-12-24 : la Protection de l’armure y est
+  et contondant, armure comprise, puis feu, froid, foudre ; Idan, 2026-12-24 : la Protection de l’armure y est
   fusionnée, « On fusionne ») et Handicap (Vitesse, Esquive, Discrétion, Initiative, Magie) ; le petit chiffre en
   couleur : ce que son équipement ajoute ou retire. Le critique (« On ajoute une ligne Critique % ») : la meilleure
   chance parmi les types de l’arme ; si elle change selon le type (le perforant au contact compte la Dextérité), ce
@@ -210,11 +210,10 @@ prise, charge, blocage, parade, aura, bouclier adverse, contre-charge, tirs ench
 poison, force au tir), Résistances (la protection de l’armure comprise), Handicap, Caractéristiques (« On est certain
 que toutes les caracs sont bien listées dans la comparaison ? » : chaque objet des données est vérifié,
 tests/equipment-compare.test.js). Magie : la gêne aux sorts de l’armure, du bouclier et du casque, moins sa Magie en
-armure. Corrosif : la valeur de l’armure, gardée même sans dégâts corrosifs au combat (« on ajoutera des ennemis, des
-sorts et d’autres trucs qui font des dégâts corrosifs »). Une arme s’essaie en main principale du set 1, un bouclier en
-main secondaire, une bague ou une fiole à la première place libre. Code : game-core/equipment-compare.js (les calculs,
-sur une copie), full-sheet-ui.js (ficheEquipement), rendus de la bible e-silhouette, e-bilan, e-tiroir ; les mots :
-character-sheet-copy.json (equipement).
+armure. Plus de Corrosif (Idan, 2026-12-28 : « On vire les dégats corrosifs »). Une arme s’essaie en main principale du
+set 1, un bouclier en main secondaire, une bague ou une fiole à la première place libre. Code :
+game-core/equipment-compare.js (les calculs, sur une copie), full-sheet-ui.js (ficheEquipement), rendus de la bible
+e-silhouette, e-bilan, e-tiroir ; les mots : character-sheet-copy.json (equipement).
 
 ### Caractéristiques équipées (Idan, 2026-10-24)
 

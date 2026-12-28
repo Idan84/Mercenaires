@@ -1,11 +1,11 @@
 "use strict";
 
 // Comparer l'équipement (Idan, 2026-12-21 : l'onglet Équipement de la fiche complète ; « il manque une partie comparaison
-// des dégâts » ; « On est certain que toutes les caracs sont bien listées dans la comparaison ? » ; « Garde corrosif »).
+// des dégâts » ; « On est certain que toutes les caracs sont bien listées dans la comparaison ? »).
 // Ce qu'un objet change chez un mercenaire : l'objet est essayé à sa place sur une copie (rien ne bouge), et chaque valeur
 // est lue là où le combat la calcule : les dégâts du set 1 et les effets de l'équipement (equipment-effects.js), la
 // résistance de l'armure (combat-engine.js), la gêne aux sorts qui reste après la Magie en armure (magic.js) ; le maniement
-// d'une arme et le Corrosif d'une armure, sur la carte de l'objet (item-card.js).
+// d'une arme, sur la carte de l'objet (item-card.js). Plus d'acide (Idan, 2026-12-28 : « On vire les dégats corrosifs »).
 // Une ligne : {groupe, cle, nom, valeur, forme} ; forme : « nombre » (plus haut, mieux), « plage » ([min, max] : les
 // dégâts), « portee » ([min, max] en cases), « prise » (la prise de l'arme), « pourcent » (un pourcentage, et son signe),
 // « oui » (un trait de l'arme). Les mots à l'écran : full-sheet-view.js et character-sheet-copy.json (equipement).
@@ -25,10 +25,10 @@
   // Les noms des lignes de dégâts et de la portée (le bilan les reprend).
   const NOMS={precision:"Précision",critique:"Critique",degats:"Dégâts",portee:"Portée"};
   // Les résistances, dans l'ordre de la fiche : les trois types physiques (armure portée et Endurance comprises), puis
-  // les éléments ; l'acide après eux.
+  // les éléments et le poison.
   const RESISTANCES={"Résistance au tranchant":"Tranchant","Résistance au perforant":"Perforant","Résistance au contondant":"Contondant",
     "Résistance au feu":"Feu","Résistance au froid":"Froid","Résistance à la foudre":"Foudre","Résistance au poison":"Poison"};
-  const ORDRE_RESISTANCES=[...Object.keys(RESISTANCES).map(nom=>"resistance:"+nom),"resistance:acide"];
+  const ORDRE_RESISTANCES=Object.keys(RESISTANCES).map(nom=>"resistance:"+nom);
   const HANDICAP=["Vitesse","Esquive","Discrétion","Initiative","Magie"];
   // Les traits d'une arme (item-card.js) : oui ou non.
   const TRAITS=[["counterCharge","Contre-charge"],["chainShots","Tirs enchaînés"],["reload","Recharge"],["area","Attaque de zone"],
@@ -83,17 +83,12 @@
         pose("degats","critique",NOMS.critique,Math.round(coup.critical*10)/10,{forme:"pourcent"});
         pose("degats","degats",NOMS.degats,[arrondi(coup.min),arrondi(coup.max)],{forme:"plage",types:coup.types.map(t=>String(t.type).toLowerCase())});
       }
-      // L'acide (Corrosif) : seule l'armure en protège, en %, comme le feu, le froid et la foudre (gemme d'Acide,
-      // combat-engine.js) ; il passe donc dans les résistances, « Acide » (Idan, 2026-12-24 : « Vers Résistances »).
-      const corrosif=carte(engine.armorItem(unite(c)))?.resistances?.find(r=>r.type==="Corrosif");
       // Les effets de l'équipement (base : sans lui) : résistances, handicaps, caractéristiques, écoles de magie.
       for(const [nom,e] of Object.entries(effects.effects(c)||{})){
         const extra={base:arrondi(e?.base)};
         if(RESISTANCES[nom]) pose("resistances","resistance:"+nom,RESISTANCES[nom],arrondi(e?.value),extra);
         else pose(HANDICAP.includes(nom)?"handicap":"caracs",nom,nom,arrondi(e?.value),extra);
       }
-      // L'acide, après le feu, le froid et la foudre.
-      pose("resistances","resistance:acide","Acide",corrosif?arrondi(corrosif.value):0,{base:0});
       // Magie : la gêne aux sorts de l'armure, du bouclier et du casque, moins sa Magie en armure (magic.js).
       if(magic) pose("handicap","Magie","Magie",-arrondi(magic.armorPenalty(unite(c))),{base:0});
       // Affinité (le Slip d'Affinité, en points ; hors combat).

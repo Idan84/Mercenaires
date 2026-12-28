@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "name": "damage-types",
+  "description": "Les types de dégâts du jeu (Idan, 2026-12-28 : « On refait les types de dégats et les résistances » ; « On vire les dégats corrosifs »). resistance : ce qui protège.",
   "source": {
     "database_id": "5db7647603614c41bb7acc47a89986d6",
     "archived_path": "archive/notion-export/Privé et partagé/Jeu de Mercenaires/03 — Combat/Types de dégâts 5db7647603614c41bb7acc47a89986d6_all.csv",
@@ -22,51 +23,83 @@
     {
       "source": "Famille",
       "key": "famille"
+    },
+    {
+      "source": "Résistance",
+      "key": "resistance"
     }
   ],
-  "row_count": 7,
+  "row_count": 10,
   "rows": [
-    {
-      "nom": "Brûlant",
-      "code": "burning",
-      "description": "Feu, chaleur et combustion.",
-      "famille": "Élémentaire"
-    },
-    {
-      "nom": "Foudroyant",
-      "code": "lightning",
-      "description": "Électricité et foudre.",
-      "famille": "Élémentaire"
-    },
-    {
-      "nom": "Perforant",
-      "code": "piercing",
-      "description": "Pointes, estocs, flèches et perforation.",
-      "famille": "Physique"
-    },
-    {
-      "nom": "Glaçant",
-      "code": "freezing",
-      "description": "Froid intense, glace et gel.",
-      "famille": "Élémentaire"
-    },
-    {
-      "nom": "Corrosif",
-      "code": "corrosive",
-      "description": "Acide, bile, corrosion et substances dissolvantes.",
-      "famille": "Autre"
-    },
     {
       "nom": "Contondant",
       "code": "blunt",
       "description": "Chocs, masses, marteaux et écrasement.",
-      "famille": "Physique"
+      "famille": "Physique",
+      "resistance": "Résistance au contondant, armure comprise"
     },
     {
       "nom": "Tranchant",
       "code": "slashing",
       "description": "Coupures, tailles et lames.",
-      "famille": "Physique"
+      "famille": "Physique",
+      "resistance": "Résistance au tranchant, armure comprise"
+    },
+    {
+      "nom": "Perforant",
+      "code": "piercing",
+      "description": "Pointes, estocs, flèches et perforation.",
+      "famille": "Physique",
+      "resistance": "Résistance au perforant, armure comprise"
+    },
+    {
+      "nom": "Feu",
+      "code": "burning",
+      "description": "Feu, chaleur et combustion.",
+      "famille": "Élémentaire",
+      "resistance": "Résistance au feu, armure comprise"
+    },
+    {
+      "nom": "Foudre",
+      "code": "lightning",
+      "description": "Électricité et foudre.",
+      "famille": "Élémentaire",
+      "resistance": "Résistance à la foudre, armure comprise"
+    },
+    {
+      "nom": "Froid",
+      "code": "freezing",
+      "description": "Froid intense, glace et gel.",
+      "famille": "Élémentaire",
+      "resistance": "Résistance au froid, armure comprise"
+    },
+    {
+      "nom": "Poison",
+      "code": "poison",
+      "description": "Venins et poisons.",
+      "famille": "Autre",
+      "resistance": "Résistance au poison, sans l’armure"
+    },
+    {
+      "nom": "Psychique",
+      "code": "psychic",
+      "description": "Atteinte de l’esprit.",
+      "famille": "Autre",
+      "resistance": "Volonté"
+    },
+    {
+      "nom": "Nécrotique",
+      "code": "necrotic",
+      "description": "Énergie de mort.",
+      "famille": "Autre",
+      "resistance": "Aucune"
+    },
+    {
+      "nom": "Lumière",
+      "code": "light",
+      "description": "Lumière sacrée.",
+      "famille": "Autre",
+      "resistance": "Aucune ; ne touche que les morts-vivants"
     }
   ]
 }

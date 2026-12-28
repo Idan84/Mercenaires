@@ -2765,8 +2765,8 @@ function logMissionAttackLines(a,d,result,kind){
   }
   const criticalWound=result.criticalWound?" Coup critique : dégâts maximum ("+result.criticalWoundRoll+" ≤ "+missionPercent(result.pCriticalWound)+").":"";
   const psychic=result.psychic?" psychiques (Volonté × "+(Math.round(result.will*100)/100).toLocaleString("fr-FR")+")":"";
-  // Un coup de feu, de froid, de foudre ou d'acide (un choix ajouté à l'arme) : sa protection, ou ce qu'il absorbe.
-  const element=result.element?" "+({feu:"de feu",froid:"de froid",foudre:"de foudre",corrosif:"d’acide"}[result.element]||"de "+result.element):"";
+  // Un coup de feu, de froid ou de foudre (un choix ajouté à l'arme) : sa protection, ou ce qu'il absorbe.
+  const element=result.element?" "+({feu:"de feu",froid:"de froid",foudre:"de foudre"}[result.element]||"de "+result.element):"";
   if(result.element&&result.heal){
     missionLog(prefix+" : 0 PV"+element+", absorbés : +"+(result.healed||0)+" PV"+missionProtectionNote({applied:result.protection})+". "
       +d.character.name+" est à "+Math.max(0,d.hp)+" PV."+critical+criticalWound,"magic");
@@ -4552,11 +4552,11 @@ function missionElementSome(element){ return element==="foudre"?"de la foudre":"
 // « aux coups tranchants », « au feu » : le type d'un coup, pour le journal.
 function missionTypeNote(type){
   return {tranchant:" aux coups tranchants",perforant:" aux coups perforants",contondant:" aux coups contondants",feu:" au feu",
-    froid:" au froid",foudre:" à la foudre",corrosif:" à l’acide",poison:" au poison"}[type]||"";
+    froid:" au froid",foudre:" à la foudre",poison:" au poison"}[type]||"";
 }
 // La résistance de la cible au type du coup (combat-engine.js, typeResistance : corps, armure, bonus), si elle compte.
 function missionResistanceNote(result){
-  const type={tranchant:"tranchant",perforant:"perforant",contondant:"contondant",feu:"feu",froid:"froid",foudre:"foudre",corrosif:"acide"}[result.matchup?.type];
+  const type={tranchant:"tranchant",perforant:"perforant",contondant:"contondant",feu:"feu",froid:"froid",foudre:"foudre"}[result.matchup?.type];
   const p=Math.round(Number(result.resistance)||0);
   return type&&p?" (résistance "+type+" "+(p>0?p:"−"+Math.abs(p))+" %)":"";
 }

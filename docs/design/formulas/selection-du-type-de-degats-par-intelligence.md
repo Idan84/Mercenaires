@@ -17,11 +17,11 @@ Version: V1
 
 « On passe à "ajoute un choix" » ; « tu peux déjà coder le choix des armes avec les autres types de dégats ».
 
-- Une gemme de Feu, de Glace, de Foudre ou d'Acide **ajoute son élément aux choix de l'arme** (`item.addedDamageTypes` :
-  `feu`, `froid`, `foudre`, `corrosif`) : l'arme garde ses types physiques.
+- Une gemme de Feu, de Glace ou de Foudre **ajoute son élément aux choix de l'arme** (`item.addedDamageTypes` : `feu`,
+  `froid`, `foudre`) : l'arme garde ses types physiques.
 - **Un coup élémentaire** : à l'étape Blesser, l'armure ne s'y oppose pas (matchup = la plus forte puissance physique de
   l'arme) ; aux dégâts, la **protection contre l'élément** (résistance + armure + bonus, comme pour un sort) remplace la
-  Résistance physique ; au-delà de 100 %, il **soigne** la cible de ce qui dépasse. L'acide : seule l'armure protège.
+  Résistance physique ; au-delà de 100 %, il **soigne** la cible de ce qui dépasse.
   Critique : l'armure ne compte pas ; dans le dos : la moitié de l'armure.
 - **Le choix**, avec des types ajoutés : la même règle (meilleur, pire, moyen), sur **ce qui passe vraiment** : chance
   de Blesser × part des dégâts qui reste (Résistance physique, ou protection contre l'élément, négative quand il soigne)

@@ -15,7 +15,7 @@ formules.
 
 Les registres complets de formules, termes et constantes sont dans **05 — Référentiels techniques**.
 
-[Types de dégâts](https://github.com/Idan84/Mercenaires/blob/main/archive/notion-export/Priv%C3%A9%20et%20partag%C3%A9/Jeu%20de%20Mercenaires/03%20%E2%80%94%20Combat/Types%20de%20d%C3%A9g%C3%A2ts%205db7647603614c41bb7acc47a89986d6.csv)
+[Types de dégâts](/design/#doc=formulas/degats-et-resistances-v2.md)
 
 [Mécaniques à intégrer ensuite](/design/#doc=90-mechanics-backlog.md)
 
@@ -210,7 +210,7 @@ elle ajoute des dégâts, jamais sous −50 %.
 **Le type de dégâts du coup** : l'Intelligence le choisit à chaque coup, parmi les types de l'arme ([Sélection du type
 de dégâts par Intelligence](/design/#doc=formulas/selection-du-type-de-degats-par-intelligence.md)), sur les dégâts qui
 passent vraiment. Une gemme peut ajouter un élément à ces choix (Idan, 2026-12-24 : « On passe à "ajoute un choix" ») :
-feu, froid, foudre ou acide, avec la même règle (« On traite la magie comme les 3 dégâts physiques »).
+feu, froid ou foudre, avec la même règle (« On traite la magie comme les 3 dégâts physiques »).
 
 **Malus de Dextérité des armures** (Idan, 2026-12-24 : « on met le malus de dextérité partout ») : le malus d'Esquive de
 chaque armure, partout où la Dextérité compte au combat (Toucher, enchaînements, critiques, blocage du bouclier).

@@ -82,8 +82,8 @@ poison) : `+32 XP` à la résistance de ce type, `−1 XP` aux autres familles (
 reste. Le vétéran devient plus résistant » ; c'était −8). Les trois résistances physiques remplacent la Résistance
 physique (Idan, 2026-12-24) : une blessure tranchante fait progresser la Résistance au tranchant et ne retire rien aux
 deux autres types physiques (comme l'ancienne Résistance physique unique) ; elle retire 1 XP à chacune des quatre
-résistances élémentaires ; une blessure élémentaire retire 1 XP à chacune des six autres. L'acide ne fait
-progresser aucune résistance. Jamais sous 0 XP ; pas de plafond.
+résistances élémentaires ; une blessure élémentaire retire 1 XP à chacune des six autres. Jamais
+sous 0 XP ; pas de plafond.
 
 - **Dégâts mixtes** : chaque composante est résolue séparément (Physique + Feu : tout le Physique, puis tout le Feu).
 - **Attaques multiples et DOT** : même règle ; chaque blessure effectivement subie compte, quelle que soit sa source.

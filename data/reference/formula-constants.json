@@ -2357,7 +2357,7 @@
     {
       "nom": "Résistances magiques — diviseur d’Endurance",
       "code": "combat.resistance.magic_endurance_divisor",
-      "description": "L’Endurance ajoute Endurance / ce diviseur (arrondi en dessous) aux résistances au feu, au froid et à la foudre (Idan, 2026-12-24 : « On peut ajouter également Endurance / 20 aux résistances magiques. On est endurant, on résiste aux petits coups de froid, ou à un coup de jus ! »). Ni le poison ni l’acide.",
+      "description": "L’Endurance ajoute Endurance / ce diviseur (arrondi en dessous) aux résistances au feu, au froid et à la foudre (Idan, 2026-12-24 : « On peut ajouter également Endurance / 20 aux résistances magiques. On est endurant, on résiste aux petits coups de froid, ou à un coup de jus ! »). Pas le poison.",
       "formule": "Dégâts et résistances",
       "valeur": 20,
       "version": "V1"

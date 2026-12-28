@@ -52,9 +52,8 @@ Ni monture ni potion.
 Une seule liste, avec sous-catégories et sous-sous-catégories, pensée en JDR général plutôt qu'à partir de ce que le jeu
 mesure ; seulement ce qui existe dans le jeu ; rien de ce qui relève de l'équipement (encaisser, esquiver, bloquer…).
 
-- **Dégâts** → De zone, Charge, À distance, Tranchant, Perforant, Contondant, Brûlant, Glaçant, Foudroyant, Corrosif,
-  Poison, Nécrotique, Anti morts-vivants, Anti invocations (les types de dégâts directement, sans tag « type de
-  dégâts »).
+- **Dégâts** → De zone, Charge, À distance, Tranchant, Perforant, Contondant, Brûlant, Glaçant, Foudroyant, Poison,
+  Nécrotique, Anti morts-vivants, Anti invocations (les types de dégâts directement, sans tag « type de dégâts »).
 - **Soin** → De zone, Dans la durée.
 - **Soutien** → Enchantements, Dégâts élémentaires (Brûlant, Glaçant, Foudroyant), Discrétion, Récupération de mana, Purges.
 - **Protection** → Protection élémentaire (Contre le feu, Contre le froid, Contre la foudre), Protection à distance.
@@ -163,7 +162,7 @@ constats, mis en phrases.
   ou si elle est au-dessus de la médiane de la bande pour ce genre. Sous-tags tirés de ces attaques : **À distance**,
   **De zone**, **Charge** (ses dégâts en charge dans le quart du haut : bonus de charge de l'arme, monture), les types
   de l'arme (Tranchant, Perforant, Contondant), le type du sort ou de l'arme empoisonnée ou enchantée (Brûlant, Glaçant,
-  Foudroyant, Corrosif, Poison, Nécrotique), **Anti morts-vivants** (Restitution, Lumière sacrée), **Anti invocations**
+  Foudroyant, Poison, Nécrotique), **Anti morts-vivants** (Restitution, Lumière sacrée), **Anti invocations**
   (Bannissement).
 
 Magie, Animal, Régénération et Vol comptent pour Mission comme les autres rôles.

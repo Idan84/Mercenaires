@@ -1,8 +1,8 @@
 "use strict";
 
 // Les types de dégâts ajoutés à une arme (Idan, 2026-12-24 : « On passe à "ajoute un choix" » ; « tu peux déjà coder le
-// choix des armes avec les autres types de dégats ») : une gemme de Feu, de Glace, de Foudre ou d'Acide ajoute son élément
-// aux choix de l'arme ; l'Intelligence choisit à chaque coup (Sélection du type de dégâts par Intelligence), sur ce qui
+// choix des armes avec les autres types de dégats ») : une gemme de Feu, de Glace ou de Foudre ajoute son élément aux
+// choix de l'arme (plus d'acide, Idan, 2026-12-28 : « On vire les dégats corrosifs ») ; l'Intelligence choisit à chaque coup (Sélection du type de dégâts par Intelligence), sur ce qui
 // passe vraiment. Un coup élémentaire suit la même règle qu'un type physique (Idan, 2026-12-24 : « On traite la magie
 // comme les 3 dégâts physiques ») : la résistance à l'élément (corps + armure + bonus) ; à 100 % ou plus, immunisé.
 const assert=require("node:assert/strict");
@@ -27,9 +27,9 @@ const unit=({added=null,intelligence=50,armor=null,resistances={},rp=0}={})=>({c
     ...(armor?[{id:"a",itemType:"armor",name:armor,tier:1,qualityCode:"standard"}]:[])],
   equipment:{slots:{weapon_set_1_main:"w",armor:armor?"a":null}}},activeSet:1,q:0,r:0,hp:500});
 
-// Les types qu'on peut ajouter : feu, froid, foudre, acide ; ni le poison, ni un type inconnu ; une fois chacun.
-assert.deepEqual(engine.ADDED_DAMAGE_TYPES,["feu","froid","foudre","corrosif"]);
-assert.deepEqual(engine.addedDamageTypes({addedDamageTypes:["feu","feu","poison","x","corrosif"]}),["feu","corrosif"]);
+// Les types qu'on peut ajouter : feu, froid, foudre ; ni le poison, ni l'acide, ni un type inconnu ; une fois chacun.
+assert.deepEqual(engine.ADDED_DAMAGE_TYPES,["feu","froid","foudre"]);
+assert.deepEqual(engine.addedDamageTypes({addedDamageTypes:["feu","feu","poison","x","corrosif"]}),["feu"]);
 assert.deepEqual(engine.addedDamageTypes({}),[]);
 
 const sword=unit({added:["feu"],intelligence:100});
@@ -67,8 +67,10 @@ assert.ok(onSalamander.damage===0&&onSalamander.heal===0,"la salamandre est immu
 // Critique : l'armure ne compte plus, sauf son malus (Idan, 2026-12-24 : un malus d'armure compte toujours).
 assert.equal(engine.elementalProtection(knight,"feu",{armorFactor:0}).armor,-20);
 assert.equal(engine.typeResistance(knight,"tranchant",{armorFactor:0}).armor,0);
-// L'acide : seule l'armure protège (sa valeur Corrosif, qualité comprise).
-assert.deepEqual([engine.elementalProtection(knight,"corrosif").resistance,engine.elementalProtection(knight,"corrosif").armor],[0,-15]);
+// Plus d'acide (Idan, 2026-12-28 : « On retire sur les armures les protection corrosive de partout ») : aucune armure
+// n'a de valeur corrosive.
+assert.ok(reference.baseArmors.rows.every(a=>!("resistance_corrosif" in a)));
+assert.ok(reference.baseArmors.columns.every(c=>c.key!=="resistance_corrosif"));
 
 // Sans type ajouté : la même règle, sur les seuls types physiques (l'épée longue : tranchant ou perforant).
 const plain=unit({intelligence:100});
@@ -88,12 +90,12 @@ assert.deepEqual([pick.type,pick.element||null,pick.choice],["perforant",null,"m
   assert.equal(d.hp,500);
 }
 
-// L'écran de combat : le soin appliqué, la ligne du journal ; la progression ne compte pas l'acide.
+// L'écran de combat : le soin appliqué, la ligne du journal ; plus d'acide nulle part.
 const mission=read("prototype-web/mission.js");
 assert.match(mission,/if\(result\?\.heal&&defender\)\{ result\.healed=healMissionUnit\(defender,result\.heal\); result\.targetHp=defender\.hp; \}/);
-assert.match(mission,/corrosif:"d’acide"/);
+assert.doesNotMatch(mission,/corrosif|acide/);
 const progression=read("game-core/progression.js");
-assert.match(progression,/corrosif:null/);
+assert.doesNotMatch(progression,/corrosif|acide/);
 assert.match(progression,/if\(!resistance\) return;/);
 
-console.log("Choix des types de dégâts ajoutés : feu, froid, foudre, acide ; l'Intelligence choisit sur ce qui passe vraiment — OK");
+console.log("Choix des types de dégâts ajoutés : feu, froid, foudre ; l'Intelligence choisit sur ce qui passe vraiment — OK");

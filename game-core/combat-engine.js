@@ -34,14 +34,13 @@
     froid:{resistance:"Résistance au froid",armor:"resistance_glacant"},
     foudre:{resistance:"Résistance à la foudre",armor:"resistance_foudroyant"},
     // Poison (Crachat de venin ; Idan, 2026-10-27) : seule la Résistance au poison protège, l'armure ne compte pas.
-    poison:{resistance:"Résistance au poison",armor:null},
-    // Acide (Corrosif ; la gemme d'Acide, Idan, 2026-12-24) : seule l'armure protège (sa valeur « corrosif »).
-    corrosif:{resistance:null,armor:"resistance_corrosif"}
+    poison:{resistance:"Résistance au poison",armor:null}
   };
   // Les types qu'une arme peut se voir ajouter (Idan, 2026-12-24 : « On passe à "ajoute un choix" ») : une gemme de Feu,
-  // de Glace, de Foudre ou d'Acide ajoute son élément aux choix de l'arme (item.addedDamageTypes).
-  const ADDED_DAMAGE_TYPES=["feu","froid","foudre","corrosif"];
-  // Les résistances magiques, où l'Endurance compte aussi (Idan, 2026-12-24) : ni le poison ni l'acide.
+  // de Glace ou de Foudre ajoute son élément aux choix de l'arme (item.addedDamageTypes). Plus d'acide (Idan, 2026-12-28 :
+  // « On vire les dégats corrosifs »).
+  const ADDED_DAMAGE_TYPES=["feu","froid","foudre"];
+  // Les résistances magiques, où l'Endurance compte aussi (Idan, 2026-12-24) : pas le poison.
   const MAGIC_ELEMENTS=["feu","froid","foudre"];
 
   function createCombatEngine(reference,options={}){
@@ -669,7 +668,7 @@
       return ItemRules.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
     }
 
-    // La valeur de l'armure portée contre un élément (« brûlant », « glaçant », « foudroyant », « corrosif » ; les plates
+    // La valeur de l'armure portée contre un élément (« brûlant », « glaçant », « foudroyant » ; les plates
     // font brûler davantage), selon sa qualité.
     function armorElementalResistance(unit,element){
       const item=armorItem(unit),armor=armorTemplate(item),meta=ELEMENTS[element];
@@ -833,7 +832,7 @@
         resistance:typeResistance(defender,type.name,{armorFactor}).applied,armorFactor}));
     }
 
-    // Les choix ajoutés à l'arme tenue (item.addedDamageTypes) : un coup de feu, de froid, de foudre ou d'acide, qui suit la
+    // Les choix ajoutés à l'arme tenue (item.addedDamageTypes) : un coup de feu, de froid ou de foudre, qui suit la
     // même règle qu'un type physique (sa résistance, armure comprise).
     function addedDamageTypes(item){
       const list=Array.isArray(item?.addedDamageTypes)?item.addedDamageTypes:[];

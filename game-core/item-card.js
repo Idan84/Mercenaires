@@ -23,7 +23,7 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(Gems,ItemRules){
   const POWERS=[["Tranchant","puissance_tranchante_base"],["Perforant","puissance_perforante_base"],["Contondant","puissance_contondante_base"]];
   const RESISTANCES=[["Tranchant","resistance_tranchant"],["Perforant","resistance_perforant"],["Contondant","resistance_contondant"],
-    ["Brûlant","resistance_brulant"],["Glaçant","resistance_glacant"],["Foudroyant","resistance_foudroyant"],["Corrosif","resistance_corrosif"]];
+    ["Brûlant","resistance_brulant"],["Glaçant","resistance_glacant"],["Foudroyant","resistance_foudroyant"]];
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const number=value=>Number(value)||0;
 

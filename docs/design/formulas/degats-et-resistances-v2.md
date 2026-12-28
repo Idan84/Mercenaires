@@ -40,7 +40,16 @@ Elle remplace [Blesser CAC V1](/design/#doc=formulas/blesser-cac-v1.md),
 
 ## La résistance à un type de dégâts
 
-Une seule valeur par type : tranchant, perforant, contondant, feu, froid, foudre, acide, poison.
+Les types de dégâts (Idan, 2026-12-28 : « On refait les types de dégats et les résistances » ; « On vire les dégats
+corrosifs ») :
+
+- **Contondant, tranchant, perforant, feu, foudre, froid, poison** : chacun sa résistance, une seule valeur par type.
+- **Psychique** : « la résistance, c'est la volonté » (la Volonté de l'attaquant contre celle de la cible).
+- **Nécrotique** : pas de résistance.
+- **Lumière** : « Uniquement aux Morts-Vivants » (Restitution, Lumière sacrée).
+
+Plus d'acide : ni dégâts corrosifs, ni valeur corrosive sur les armures (« On retire sur les armures les protection
+corrosive de partout... Ca fera de la place ! »).
 
 $$
 R = Corps_{type} + Endurance/n + Armure_{type} \times part + Bonus
@@ -52,8 +61,8 @@ $$
   une créature qui n'en précise pas une seule.
 - **Endurance** : + Endurance / 10 (arrondi en dessous) aux trois résistances physiques (« L'endurance ajoute aux
   trois ») ; + Endurance / 20 au feu, au froid et à la foudre (« On peut ajouter également Endurance / 20 aux
-  résistances magiques. On est endurant, on résiste aux petits coups de froid, ou à un coup de jus ! ») ; rien au poison
-  ni à l'acide.
+  résistances magiques. On est endurant, on résiste aux petits coups de froid, ou à un coup de jus ! ») ; rien au
+  poison.
 - **Armure** : sa valeur pour le type, qualité comprise (Usée × 0,8 si positive, ÷ 0,8 si négative). Les valeurs
   physiques des armures sont 40 % des anciennes (plates : 36 tranchant, 28 perforant, 15 contondant).
 - **Part de l'armure** : 1 ; 0 après un critique au Toucher ; 0,5 dans le dos (« On peut laisser 50 % des valeurs de

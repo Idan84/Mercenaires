@@ -244,7 +244,7 @@ Précisions (Idan, 2026-10-20) :
 
 - [Vitesse combat effective CAC V1](/design/#doc=formulas/vitesse-combat-effective-cac-v1.md) : Vitesse après armure et
   objets tenus.
-- [Malus vitesse arme effectif V1](/design/#doc=formulas/malus-vitesse-arme-effectif-v1.md) : inertie de l'arme, qualité
+- [Malus vitesse arme effectif V1](/design/#doc=formulas/malus-vitesse-arme-effectif-v1.md) : inertie de l'arme, tier
   et compensation par les maîtrises.
 - [Enchaînement d'attaques CAC V1](/design/#doc=formulas/enchainement-d-attaques-cac-v1.md) : enchaînement d'attaques
   avec une arme.
@@ -313,7 +313,7 @@ V1](/design/#doc=formulas/blocage-bouclier-physique-v1.md)).
 Un **saï** tenu dans le set actif pare **5 %** des coups **tranchants** de mêlée, **10 %** avec deux saïs (un par main).
 Le jet a lieu après le Toucher, le blocage éventuel et le critique au Toucher, une fois le type de dégâts du coup
 choisi : un coup perforant ou contondant n'est jamais paré. Comme un blocage, un coup paré n'a pas touché : ni dégâts,
-ni ni enchaînement, ni arme enchantée. La qualité ne change pas la chance. Données :
+ni ni enchaînement, ni arme enchantée. Le tier ne change pas la chance. Données :
 `data/reference/weapons.json`.
 
 ## Courage post-attaque CAC V1
@@ -393,8 +393,8 @@ contact, non.
   vue** (le Brouillard l'empêche) : **P = 100 / (1 + e^(−Δ/15))**, **Δ = 2 × (Perception − (Discrétion + bonus « Se cacher »)) +
   40 − 5 × distance**, de **0,1** à 95 %, jet au centième. Un succès : l'ennemi est **repéré par toute l'armée, pour
   toute la partie**.
-- **Armure** (Idan, 2026-11-12) : elle retire de la Discrétion les mêmes points que de l'Esquive, × le malus de sa
-  qualité : Plates 16, Écailles 12, Brigandine 9, Mailles 8, Cuir renforcé 5, Cuir 3, Gambison 2, Vêtements 0
+- **Armure** (Idan, 2026-11-12) : elle retire de la Discrétion les mêmes points que de l'Esquive, × le malus de son
+  tier : Plates 16, Écailles 12, Brigandine 9, Mailles 8, Cuir renforcé 5, Cuir 3, Gambison 2, Vêtements 0
   (`data/reference/base-armors.json`) ; éclaireur compris ; la fiche le montre.
 - **Se cacher** (Idan, 2026-11-17) : une **action rapide**, pour qui est encore camouflé : au repérage, **+10** de
   Discrétion plus le bonus « Se cacher » de sa case, tant qu'il n'est pas repéré. Il peut se déplacer caché : le +10 le

@@ -89,7 +89,7 @@ assert.deepEqual(Gems.links(0),{count:0,pairs:[],single:null});
 // ---- La valeur : × 1,2 par emplacement, multiplié ----
 {
   const values=require("../game-core/item-value.js").createItemValues({reference});
-  const item={itemType:"weapon",name:"Bardiche",tier:2,qualityCode:"standard"};
+  const item={itemType:"weapon",name:"Bardiche",tier:2};
   const plain=values.value(item);
   assert.equal(values.value({...item,gemSlots:0}),plain);
   assert.equal(values.value({...item,gemSlots:3}),Math.round(plain*1.2**3));
@@ -99,7 +99,7 @@ assert.deepEqual(Gems.links(0),{count:0,pairs:[],single:null});
 // ---- La carte de l'objet : ses cases ----
 {
   const cards=require("../game-core/item-card.js").createItemCards({reference});
-  const base={itemType:"weapon",name:"Bardiche",tier:2,qualityCode:"standard"};
+  const base={itemType:"weapon",name:"Bardiche",tier:2};
   assert.deepEqual(cards.card({...base,gemSlots:3}).gems,{count:3,pairs:[[0,1]],single:2});
   assert.equal(cards.card({...base,gemSlots:0}).gems,null,"aucun emplacement : aucune case");
   assert.equal(cards.card(base).gems,null);

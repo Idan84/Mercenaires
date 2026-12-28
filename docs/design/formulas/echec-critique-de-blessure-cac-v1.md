@@ -8,7 +8,7 @@
 
 Code: combat.melee.wound_critical_failure
 Domaine: Combat
-Expression: if wound_roll >= 96: fumble_roll = d100; if fumble_roll > attacker.luck: grip_damage_multiplier = (weapon.grip == 'Au choix' && active_two_handed) ? 1.5 : 1; self_damage = ceil(10  weapon_damage_min  item_quality.multiplier  grip_damage_multiplier  (2  attacker.strength / 100)  (1 - (attacker.physical_resistance / 100) * 1.1))
+Expression: if wound_roll >= 96: fumble_roll = d100; if fumble_roll > attacker.luck: grip_damage_multiplier = (weapon.grip == 'Au choix' && active_two_handed) ? 1.5 : 1; self_damage = ceil(10  weapon_damage_min  item_tier.bonus_multiplier  grip_damage_multiplier  (2  attacker.strength / 100)  (1 - (attacker.physical_resistance / 100) * 1.1))
 Maximum: 100
 Minimum: 96
 Notes: Un naturel 96–100 au jet de Blesser déclenche le test d'échec critique. Si l'attaquant échoue à son test de Chance, il subit les dégâts minimum de son propre coup, y compris l'éventuel multiplicateur ×1,5 d'une arme Au choix effectivement utilisée à deux mains.
@@ -44,7 +44,7 @@ $$
 Si l'arme est `Au choix` et réellement utilisée à deux mains, le contrecoup utilise lui aussi le multiplicateur de prise **×1,5** : Gérard profite donc pleinement de sa propre violence.
 
 $$
-DegatsAuto=\left\lceil 10\times DegatsArmeMin\times Qualite\times MultiplicateurPrise\times\frac{2Force_{att}}{100}\times\left(1-\frac{ResistancePhysique_{att}}{100}\times1.1\right)\right\rceil
+DegatsAuto=\left\lceil 10\times DegatsArmeMin\times BonusTier\times MultiplicateurPrise\times\frac{2Force_{att}}{100}\times\left(1-\frac{ResistancePhysique_{att}}{100}\times1.1\right)\right\rceil
 $$
 
 <aside>

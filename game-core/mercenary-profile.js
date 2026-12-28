@@ -43,8 +43,8 @@
       const mastery=Number(etalon.maitrise)||0;
       return {character:{id:"etalon-"+kind,name:"Étalon",stats:{...(etalon.caracteristiques||{})},resistances:{},
         skills:{martial:{[category]:mastery,[gear.arme]:mastery},magic:{}},spells:[],
-        items:[{id:"w",name:gear.arme,itemType:"weapon",tier:1,qualityCode:"standard",category},
-          {id:"a",name:gear.armure,itemType:"armor",tier:1,qualityCode:"standard"}],
+        items:[{id:"w",name:gear.arme,itemType:"weapon",category},
+          {id:"a",name:gear.armure,itemType:"armor"}],
         equipment:{slots:{weapon_set_1_main:"w",armor:"a"}}},activeSet:1};
     }
     let etalons=null;
@@ -125,9 +125,9 @@
       const turns=Number(engine.POISON?.turns)||3;
       const held=setWeapon(character,set,ranged);
       if(!held) return null;
-      const quality=Number(engine.quality(held.item)?.multiplicateur_qualite)||1;
+      const bonus=Number(engine.tierModifiers(held.item)?.multiplicateur_bonus)||1;
       const dice=Number(String(held.weapon.degats_pv_base||"").match(/^(\d+)/)?.[1])||1;
-      const blowgun=held.weapon.empoisonne?Math.ceil(10*dice*quality-1e-9):0;
+      const blowgun=held.weapon.empoisonne?Math.ceil(10*dice*bonus-1e-9):0;
       const amount=Math.max(blowgun,vial?Number(vial.degats_poison)||0:0);
       if(!amount) return null;
       const hit=strike(held.unit,defender,ranged?"ranged":"melee",ranged?midRange(held.unit):1);

@@ -28,7 +28,7 @@ assert.match(ui,/poison_arme"&&!game\.mission\.engine\.poisonableWeapon\(/,"le c
 // Le coup : l'arme enduite doit pouvoir porter le poison.
 assert.match(read("game-core/combat-engine.js"),/&&poisonableWeapon\(weaponTemplate\(activeWeaponItem\(attacker\)\)\);/,"une fiole sur un marteau n'empoisonne pas");
 
-// La Discrétion sous l'armure : les mêmes points que l'Esquive, × le malus de la qualité.
+// La Discrétion sous l'armure : les mêmes points que l'Esquive, × le malus du tier.
 const armors=Object.fromEntries(reference.baseArmors.rows.map(a=>[a.nom,a]));
 assert.deepEqual(Object.fromEntries(Object.entries(armors).map(([n,a])=>[n,a.malus_discretion_base])),
   {"Armure de plates":16,"Vêtements":0,"Gambison":2,"Armure d'écailles":12,"Cotte de mailles":8,"Brigandine":9,"Armure de cuir":3,"Cuir renforcé":5});
@@ -42,5 +42,5 @@ const watcher={character:{id:"w",stats:{Perception:60},skills:{}},activeSet:1};
 assert.ok(engine.detectionChance(watcher,{character:sneaky("Armure de plates"),activeSet:1},6)>engine.detectionChance(watcher,{character:sneaky(null),activeSet:1},6),
   "en plates, on se fait repérer plus facilement");
 const fx=createEquipmentEffects({engine}).effects(sneaky("Armure de plates"));
-assert.deepEqual(fx["Discrétion"],{base:50,value:34,lines:[{label:"Armure de plates",delta:-16,reason:"armor"}]},"la fiche montre le malus");
+assert.deepEqual(fx["Discrétion"],{base:50,value:34,lines:[{label:"Armure de plates (Correcte)",delta:-16,reason:"armor"}]},"la fiche montre le malus");
 console.log("Poison sur les armes tranchantes ou perforantes seulement, malus de Discrétion des armures — OK");

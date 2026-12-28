@@ -101,7 +101,7 @@
       const slots=m.equipment?.slots||{};
       const items=Object.entries(slots).filter(([,id])=>id!=null).map(([slot,id])=>{
         const item=(m.items||[]).find(i=>String(i.id)===String(id));
-        return slot+":"+(item?item.name+"/"+(item.tier??"")+"/"+(item.qualityCode??""):id);
+        return slot+":"+(item?item.name+"/"+(item.tier??""):id);
       }).sort();
       return JSON.stringify([m.stats,m.resistances,m.skills,m.spells||null,items,m.recovery?.kind||null]);
     }

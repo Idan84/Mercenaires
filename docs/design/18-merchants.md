@@ -84,7 +84,7 @@ Tant que la compagnie est jeune, on gagne un peu à acheter un T3 ou un T4 là o
 à un marchand qui a cette arme dans sa liste.
 
 **Exemples** (compagnie neuve, capitaine humain chaotique neutre : affinité +44, sans intendant) : Pistolet T2 739 PO à
-l'achat, 470 PO à la vente ; Tromblon T4 (qualité De luxe, × 2,5) 17 955 PO à l'achat, 15 667 PO à la vente (12 730 PO
+l'achat, 470 PO à la vente ; Tromblon T4 (× 62,5) 17 955 PO à l'achat, 15 667 PO à la vente (12 730 PO
 pour une compagnie à 1 étoile d'or) ; 10 épées longues T1 : environ 133 PO en tout (25 PO la première).
 
 ## 9 — « Rien que pour toi, capitaine » (Idan, 2026-10-31)
@@ -272,7 +272,7 @@ marchands. ⚠ : moins de deux marchands.
 ## 12 bis — Les montures (Idan, 2026-11-07)
 
 On achète et on vend des montures comme les autres biens. **Valeur = 300 × entretien** (`data/reference/mounts.json`),
-puis les prix habituels (achat × 1,5, revente × 0,8, × 0,4 hors de sa liste…) ; sans tier ni qualité, donc sans rareté.
+puis les prix habituels (achat × 1,5, revente × 0,8, × 0,4 hors de sa liste…) ; sans tier, donc sans rareté.
 Un seul marchand par monture : l'exception à la règle des deux marchands.
 
 - **Amar Rathore** (Terres des Deux Fleuves) : **destrier**, 3 000 PO.

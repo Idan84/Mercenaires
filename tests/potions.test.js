@@ -22,7 +22,7 @@ const files={
   d6Scale:"d6-generation-scale.json",generationMatrix:"generation-matrix.json",skills:"skills.json",
   characteristics:"characteristics.json",formulaConstants:"formula-constants.json",weapons:"weapons.json",
   baseArmors:"base-armors.json",boots:"boots.json",belts:"belts.json",amulets:"amulets.json",capes:"capes.json",
-  gloves:"gloves.json",pants:"pants.json",rings:"rings.json",helmets:"helmets.json",itemQualities:"item-qualities.json",
+  gloves:"gloves.json",pants:"pants.json",rings:"rings.json",helmets:"helmets.json",itemTiers:"item-tiers.json",
   itemTitles:"item-titles.json",equipmentSlots:"equipment-slots.json",startingEquipmentGeneration:"starting-equipment-generation.json",
   binaryAptitudeGrants:"binary-aptitude-grants.json",alignmentGeneration:"alignment-generation.json",potions:"potions.json"
 };
@@ -47,7 +47,7 @@ for(const p of potions){
   const n=stock.filter(item=>item.name===p.nom).length;
   assert.ok(n>=1&&n<=6,`${p.nom} : ${n}`);
 }
-for(const item of stock) assert.deepEqual([item.itemType,item.slot,item.category,item.owner,item.tier,item.qualityCode],["potion",null,"Potion",null,1,null]);
+for(const item of stock) assert.deepEqual([item.itemType,item.slot,item.category,item.owner,item.tier,item.qualityCode],["potion",null,"Potion",null,1,undefined]);
 assert.equal(new Set(stock.map(item=>item.id)).size,stock.length,"un identifiant par fiole");
 let carried=0;
 for(let i=0;i<400;i++){
@@ -95,11 +95,11 @@ assert.equal(merc.equipment.slots.belt_item_2,null);
 assert.ok(camp.company.stock.some(item=>item.id===heal.id&&item.owner===null));
 assert.deepEqual(deals.compatibleSlots(merc,heal).map(s=>s.slot),["belt_item_1","belt_item_2","belt_item_3","belt_item_4"]);
 
-// Valeur cachée (Idan : « je te laisse faire ») : le prix de base, sans tier ni qualité.
+// Valeur cachée (Idan : « je te laisse faire ») : le prix de base, sans multiplicateur de tier.
 const values=createItemValues({reference});
-assert.deepEqual(potions.map(p=>values.value({itemType:"potion",name:p.nom,tier:1,qualityCode:null})),[25,25,20]);
+assert.deepEqual(potions.map(p=>values.value({itemType:"potion",name:p.nom,tier:1})),[25,25,20]);
 
-// Carte d'objet : l'effet, sans tier ni qualité.
+// Carte d'objet : l'effet, sans tier.
 const cards=createItemCards({reference});
 const card=cards.card({itemType:"potion",name:"Fiole de poison",tier:1});
 assert.deepEqual([card.kind,card.effect,card.turns,card.poison],["potion","poison_arme",3,15]);
@@ -216,7 +216,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   u.weaponPoison=coat;
   // Au tir aussi (Idan : « oui ») : un archer enduit.
   const archer=api.makeMissionUnit(gen.createMercenary({id:40,captain:chief}),"player",2);
-  const bow={...gen.potionItem(archer.character,{nom:"Arc",code:"bow"}),itemType:"weapon",name:"Arc",combatFamily:"ranged",tier:1,qualityCode:"standard"};
+  const bow={...gen.potionItem(archer.character,{nom:"Arc",code:"bow"}),itemType:"weapon",name:"Arc",combatFamily:"ranged"};
   archer.character.items.push(bow);
   archer.character.equipment.slots.weapon_set_1_main=bow.id;
   archer.character.equipment.slots.weapon_set_1_off=null;

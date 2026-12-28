@@ -10,8 +10,8 @@
 //   à l'autre (Soin rapide 1D4, Soin profond 2D6, Restitution 1D10…). Portée, durée et rayon : base + Maîtrise / pas
 //   (arrondi bas) ; mana = ceil(base × (1 − Maîtrise / 300)).
 // - Réussite = 10 + 85 / (1 + e^(−Δ / 15)), Δ = (Maîtrise + Intelligence) / 2 − 30 (la même difficulté pour tous les
-//   sorts : Idan, 2026-11-01), moins l'Altération magique de l'armure portée (× le multiplicateur de malus de sa
-//   qualité), en points, jamais sous 0.
+//   sorts : Idan, 2026-11-01), moins l'Altération magique de l'armure portée (× le multiplicateur de malus de son
+//   tier), en points, jamais sous 0.
 // - Le mana est dépensé même si le sort échoue. Action rapide ou principale (l'action d'attaque du tour).
 // - CC : sort réussi, puis D100 ≤ Chance / 10 (1 à 25 %, comme les armes) : les dés font leur maximum (pas pour Purge).
 // - EC : naturel 96 à 100, puis D100 > Chance : le lanceur subit l'effet minimum de son sort (dés à 1).
@@ -176,18 +176,18 @@
 
     // Altération magique de l'équipement porté (Idan, 2026-11-09 : « Deux choses à régler : les boucliers et les casques
     // (pas les chapeaux...) » ; « 10 / 15 / 20 pour rondache / écu / pavois et encore 5 pour les casques ») : l'armure, le
-    // bouclier tenu en main (set actif) et le casque, chacun × le multiplicateur de malus de sa qualité (Usée 1,2 ; De bonne
-    // facture 0,8 ; De luxe 0,6 ; un casque : celle de son tier).
+    // bouclier tenu en main (set actif) et le casque, chacun × le multiplicateur de malus de son tier (T1 1,2 ; T2 1 ; T3
+    // 0,8 ; T4 0,6).
     function gearPenalty(unit){
       return gearPenaltyLines(unit).reduce((total,line)=>total+line.value,0);
     }
     // Le même malus, pièce par pièce (la fiche complète, onglet Magie : « les détails de l'équipement qui influent ») :
     // {slot, item, base, multiplier, value}, seulement les pièces qui gênent.
     function gearPenaltyLines(unit){
-      const malus=item=>Number(combat.gearQuality?combat.gearQuality(item).multiplicateur_malus:combat.quality(item).multiplicateur_malus)||1;
+      const malus=item=>Number(combat.tierModifiers(item).multiplicateur_malus)||1;
       const lines=[],add=(slot,item,base,multiplier)=>{ if(base) lines.push({slot,item,base,multiplier,value:base*multiplier}); };
       const armor=combat.armorItem(unit),armorTemplate=combat.armorTemplate(armor);
-      if(armorTemplate) add("armor",armor,Number(armorTemplate.alteration_magique_base)||0,Number(combat.quality(armor).multiplicateur_malus)||1);
+      if(armorTemplate) add("armor",armor,Number(armorTemplate.alteration_magique_base)||0,malus(armor));
       const shield=combat.heldShieldItem?.(unit);
       if(shield) add("shield",shield,shieldAlteration.get(combat.weaponTemplate(shield)?.nom||shield.name)||0,malus(shield));
       const head=combat.itemBySlot?.(unit,"head");

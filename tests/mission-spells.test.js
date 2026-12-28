@@ -21,7 +21,7 @@ const files={
   cultureOriginCompatibility:"culture-origin-compatibility.json",ancestryLevels:"ancestry-levels.json",
   d6Scale:"d6-generation-scale.json",generationMatrix:"generation-matrix.json",skills:"skills.json",
   characteristics:"characteristics.json",formulaConstants:"formula-constants.json",weapons:"weapons.json",
-  baseArmors:"base-armors.json",itemQualities:"item-qualities.json",equipmentSlots:"equipment-slots.json",
+  baseArmors:"base-armors.json",itemTiers:"item-tiers.json",equipmentSlots:"equipment-slots.json",
   startingEquipmentGeneration:"starting-equipment-generation.json",binaryAptitudeGrants:"binary-aptitude-grants.json",
   alignmentGeneration:"alignment-generation.json",spells:"spells.json",belts:"belts.json",amulets:"amulets.json",
   summonArchetypes:"summon-archetypes.json"
@@ -471,7 +471,7 @@ api.setMissionMode("spell:ice_arrow");
 cells=api.targetableMissionCells();
 assert.ok(cells.has(api.missionKey(wet.q,wet.r))&&!cells.has(api.missionKey(distant.q,distant.r)),"pas de sort à travers le brouillard");
 // Un arc ne tire pas à travers non plus ; on traverse le brouillard librement.
-const bow={id:"test-bow",name:"Arc",category:"Armes de tir",tier:1,qualityCode:"correcte"};
+const bow={id:"test-bow",name:"Arc",category:"Armes de tir"};
 u.character.items.push(bow);
 const mainSlot="weapon_set_"+u.activeSet+"_main",held=u.character.equipment.slots[mainSlot],offSlot="weapon_set_"+u.activeSet+"_offhand";
 const heldOff=u.character.equipment.slots[offSlot];
@@ -958,7 +958,7 @@ queue.push(0);
 api.handleMissionHexClick(ally.q,ally.r);
 assert.deepEqual([ally.projectileShield.chance,ally.projectileShield.untilTurn],[50,m.turn+4]);
 assert.ok(logged(/lance Champ de protection sur .* 50 % de chances de dévier chaque projectile, pendant 4 tours/));
-const sling={id:"test-sling",name:"Fronde",category:"Armes de tir",tier:1,qualityCode:"correcte"};
+const sling={id:"test-sling",name:"Fronde",category:"Armes de tir"};
 distant.character.items.push(sling);
 const slingSlot="weapon_set_"+distant.activeSet+"_main",slingOff="weapon_set_"+distant.activeSet+"_offhand";
 distant.character.equipment.slots[slingSlot]="test-sling";distant.character.equipment.slots[slingOff]=null;

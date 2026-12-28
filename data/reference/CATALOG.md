@@ -53,9 +53,9 @@ Git est la source de vérité. Les JSON ci-dessous sont les référentiels struc
 | tavern-keeper-scenes.json | 20 | code, image, titre, sous_titre, texte (le faux easter egg du tavernier : sa fiche repliée dans sa boîte de dialogue, une situation au hasard, son portrait en pied, le titre de la photo, le sous-titre de l'histoire et 3 ou 4 paragraphes esprit Monty Python ; seules les situations écrites sont tirées ; Idan, 2026-11-26) |
 | rings.json | 12 | nom, code, caracteristique, type_bonus, bonus_t1, bonus_t2, bonus_t3, bonus_t4, malus_opposees_t1, malus_opposees_t2, malus_opposees_t3, malus_opposees_t4, prix_base (bagues : Chance, Courage et Réserve de mana en %, une bague par école de magie avec malus sur les deux écoles opposées ; cumulables) |
 | potions.json | 3 | nom, code, effet, pourcentage, tours, degats_poison, prix_base, description (potions et fioles de ceinture, Idan 2026-10-29 : soins 20 % des PV max, mana 20 % du mana max, fiole de poison 3 tours ; action rapide, sur soi) |
-| helmets.json | 3 | nom, code, caracteristique, type_bonus, bonus_t1…t4, malus_caracteristique, malus_t1…t4, vitesse_t1…t4, prix_base, alteration_magique_base (casques et chapeaux : Constitution, Intelligence, Compagnon animal en % ; le Casque de constitution retire de la Puissance magique et de la Vitesse, et gêne les sorts de 5 × la qualité de son tier ; Idan, 2026-11-09) |
+| helmets.json | 3 | nom, code, caracteristique, type_bonus, bonus_t1…t4, malus_caracteristique, malus_t1…t4, vitesse_t1…t4, prix_base, alteration_magique_base (casques et chapeaux : Constitution, Intelligence, Compagnon animal en % ; le Casque de constitution retire de la Puissance magique et de la Vitesse, et gêne les sorts de 5 × le malus de son tier ; Idan, 2026-11-09) |
 | pants.json | 3 | nom, code, caracteristique, type_bonus, bonus_t1, bonus_t2, bonus_t3, bonus_t4, prix_base (culottes : Charisme et Intimidation en % de la valeur de base, Affinité avec le capitaine en points) |
-| item-qualities.json | 4 | nom, code, description, multiplicateur_malus, multiplicateur_qualite, multiplicateur_prix (une qualité par tier : Usée T1, Correcte T2, De bonne facture T3, De luxe T4 ; doc 05) |
+| item-tiers.json | 4 | tier, nom, code, description, multiplicateur_bonus, multiplicateur_malus (les tiers des objets : T1 Usée, T2 Correcte, T3 De bonne facture, T4 De luxe, un nom affiché ; les multiplicateurs des valeurs bénéfiques et des malus ; Idan, 2026-12-28 : « Tier et qualité, c’est la même chose » ; doc 05) |
 | ranged-weapons.json | 8 | nom, domaine, portee_min_hex, portee_max_hex, cadence_tir, recharge_action_rapide, contre_charge, attaque_de_zone, degats_pv_base, puissance_perforante_base, prise, malus_vitesse_arme_base |
 | weapons.json | 38 | nom, domaine, prise, malus_vitesse_arme_base, portee_min_hex, portee_max_hex, bonus_charge_base, contre_charge, degats_pv_base, puissance_tranchante_base, puissance_perforante_base, puissance_contondante_base, prix_base (prix de base en pièces d’or, doc 05 « Valeur d’un objet »), bonus_caracteristique et bonus_t1 à bonus_t4 (arme tenue, % selon son tier, Idan 2026-11-05 : Bâton long Puissance magique, Bâton court Réserve de mana, Fouet Charisme, Trident Eau 5 / 10 / 15 / 20 ; Marteau de guerre Foudre, Épée à deux mains Feu 3 / 6 / 9 / 12), parade_type et parade_chance (saï : 5 % des coups tranchants, doc 04), aura_caracteristique, aura_t1 à aura_t4 et aura_portee (fouet : +5 / 10 / 15 / 20 % de Courage aux alliés à 3 cases), malus_blocage_pourcentage (fléau : −50 % de blocage), empoisonne (sarbacane), attaque_caracteristique, attaque_source et attaque_part (nunchaku : +10 % de Télékinésie en Dextérité pour attaquer), force_au_tir (fronde, Idan 2026-12-20 : Perception + Force × combat.ranged.force_share pour blesser, dégâts × 2 × Force / 100) ; traits d'armes : doc 05 |
 | formula-constants.json | 540 | nom, code, description, formule, valeur, version |
@@ -116,6 +116,13 @@ Git est la source de vérité. Les JSON ci-dessous sont les référentiels struc
 | tag-consolation.json | 8 | code, nom : les tags de consolation (Idan, 2026-11-24) ; un mercenaire ou un candidat sans aucun tag affiché en reçoit un, tiré au hasard une fois et gardé sur lui (`game-core/company-tags.js`, doc 20) |
 
 | captain-creation-copy.json | 89 | peoples, cultures, origins, ancestries, alignments : nom, description, force, faiblesse (textes de Chatty pour la création du capitaine) ; outfits (phrase, ports, armure), spirits (phrase, ecole), characters (phrase, carac) : questions de personnalité (Idan, 2026-11-12) |
+
+## Matière des objets (matiere)
+
+Colonne `matiere` de weapons, base-armors, helmets, boots, belts, amulets, capes, gloves, pants et rings.json : une
+valeur par ligne, donc par objet, pour ses quatre tiers ; jamais affichée. Valeurs : `Métal`, `Tissu`, `Bois`, `Cuir`,
+`Bijoux`, `Poudre`. La répartition par famille : doc 05, « Matière d’un objet » ; vérifiée par
+tests/item-materials.test.js.
 
 ## Cartes des bâtiments (building-maps.json)
 

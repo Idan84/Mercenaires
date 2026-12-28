@@ -6526,7 +6526,7 @@ function missionAttackPreviewRows(u,target,hands,{e,charge,distance,hidden,from=
     if(block!==null) row.pBlock=cut?block*(1-cut/100):block;
     row.pCrit=e.criticalChance(u);
     if(weapon?.degats_type==="psychique"){ row.psychic=true; return row; }
-    const chargePower=charge&&h.mode==="melee"?charge.travel*(Number(weapon?.bonus_charge_base)||1)*(Number(e.quality(item).multiplicateur_qualite)||1):0;
+    const chargePower=charge&&h.mode==="melee"?charge.travel*(Number(weapon?.bonus_charge_base)||1)*(Number(e.tierModifiers(item).multiplicateur_bonus)||1):0;
     // Les dégâts après la résistance de la cible (armure comprise), du plus faible au plus fort des types de l'arme ; le
     // critique du perforant au corps à corps compte la Dextérité.
     const matchups=e.damageMatchups(target,weapon,{backstab});

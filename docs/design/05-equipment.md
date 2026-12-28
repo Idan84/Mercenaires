@@ -1,12 +1,12 @@
 # 04 — Équipement
 
-La **qualité est commune à tous les items** ; résistances, malus de mobilité et altération magique sont portés par
-chaque type d’armure. Données : `data/reference/item-qualities.json`, `base-armors.json`, `weapons.json`.
+Les **multiplicateurs du tier** sont communs à tous les objets ; résistances, malus de mobilité et altération magique
+sont portés par chaque type d’armure. Données : `data/reference/item-tiers.json`, `base-armors.json`, `weapons.json`.
 
 ## Règles d'équipement actives
 
-- **Qualité** : `Multiplicateur qualité` sur les valeurs positives ; `Multiplicateur malus` sur les handicaps, malus
-  vitesse d’arme compris.
+- **Tier** : son multiplicateur bonus sur les valeurs positives, son multiplicateur malus sur les handicaps, malus
+  vitesse d’arme compris (« Tier », ci-dessous).
 - Prise et bonus `1 main / 2 mains / Au choix` : [Prise d'arme et mode deux mains V1](/design/#doc=formulas/prise-d-arme-et-mode-deux-mains-v1.md) ;
   malus vitesse réel : [Malus vitesse arme effectif V1](/design/#doc=formulas/malus-vitesse-arme-effectif-v1.md).
 - **La fronde se tient à deux mains** (Idan, 2026-10-25) : une main la fait tourner, l’autre recharge ; ni bouclier ni
@@ -31,7 +31,7 @@ chaque type d’armure. Données : `data/reference/item-qualities.json`, `base-a
 - Même jet de blocage au **CAC et contre les projectiles physiques**, Frappe dans le dos comprise : un jet de sauvegarde
   après un Toucher réussi ([Blocage bouclier physique V1](/design/#doc=formulas/blocage-bouclier-physique-v1.md)).
 - Pas des armures ; leur propre **malus de vitesse**.
-- **Altération magique** (Idan, 2026-11-09) : Rondache **10**, Écu **15**, Pavois **20**, × le malus de la qualité,
+- **Altération magique** (Idan, 2026-11-09) : Rondache **10**, Écu **15**, Pavois **20**, × le malus du tier,
   seulement pour le bouclier du set actif ; elle se retire de la réussite des sorts avec celle de l’armure et du casque
   (doc 12, « Magie en armure »).
 
@@ -85,13 +85,13 @@ Une armure au hasard dans la catégorie la plus lourde qu’il sait porter : **L
 Vêtement** (catégorie propre, sans aptitude). **Sans le port, pas d’armure** (doc 03, « Sans le port, pas d’armure »).
 
 Ce que fait l’armure (Idan, 2026-12-24) : elle ajoute ses valeurs aux résistances du porteur, type par type, en %
-(base-armors.json ; qualité comprise). Ses valeurs physiques sont 40 % des anciennes (plates : 36 tranchant,
+(base-armors.json ; tier compris). Ses valeurs physiques sont 40 % des anciennes (plates : 36 tranchant,
 28 perforant, 15 contondant) ; ses valeurs élémentaires ne changent pas. Un critique au Toucher l’ignore, un coup dans
 le dos n’en compte que la moitié ; ses malus comptent toujours. Elle donne aussi un **malus de Dextérité**, les mêmes
 points que son malus d’Esquive (« on met le malus de dextérité partout »). Voir
 [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md).
 
-### Tier / qualité
+### Tier
 
 Chaque objet tire son tier **indépendamment**, selon la réputation personnelle du mercenaire (interpolation linéaire) :
 
@@ -103,10 +103,12 @@ Chaque objet tire son tier **indépendamment**, selon la réputation personnelle
 | 300 | 45 % | 40 % | 15 % |
 | 400+ | 25 % | 45 % | 30 % |
 
-Une qualité par tier (Idan, 2026-11-01) : **T1 Usée**, **T2 Correcte**, **T3 De bonne facture**, **T4 De luxe** (valeurs
-bénéfiques +40 %, malus −40 %, prix × 2,5). T5, T6 et les cristaux sur les armes viendront.
+**Le tier et son nom** (Idan, 2026-11-01 ; 2026-12-28 : « En fait Tier et qualité, c'est la même chose » ; « C'est juste
+un nom ») : **T1 Usée**, **T2 Correcte**, **T3 De bonne facture**, **T4 De luxe** (`item-tiers.json`). Le tier multiplie
+les valeurs bénéfiques de l’objet (T1 × 0,8, T2 × 1, T3 × 1,2, T4 × 1,4) et ses malus (T1 × 1,2, T2 × 1, T3 × 0,8, T4
+× 0,6). Une potion, un manuel ou une monture n’en ont pas. T5, T6 et les cristaux sur les armes viendront.
 
-**Le joueur ne voit jamais le tier** (Idan, 2026-10-30) : un **cadre de couleur** dit la qualité, et un **nom public**
+**Le joueur ne voit jamais le tier** (Idan, 2026-10-30) : un **cadre de couleur** dit son nom, et un **nom public**
 subtil, drôle et décalé dit le niveau (« Pétoire rafistolée » pour une arquebuse T1 ; `item-titles.json`), avec le nom de
 base en petit quand il diffère.
 
@@ -115,21 +117,38 @@ tous les objets, proche des matérias de Final Fantasy VII.
 
 ### Valeur d’un objet (Idan, 2026-10-24)
 
-**Valeur cachée en PO = prix de base × tier × qualité × 1,2 par emplacement de gemme**, arrondie ; elle sert aux
+**Valeur cachée en PO = prix de base × multiplicateur du tier × 1,2 par emplacement de gemme**, arrondie ; elle sert aux
 marchands (prix : doc 18).
 
-- **Prix de base** (T1, Correcte ; colonne `prix_base`) :
+- **Prix de base** (colonne `prix_base`) :
   - armes : 40 + 10 × dégât maximal, × 1,5 pour les armes à feu, arrondi à 5 (Dague 80, Épée longue 120, Épée à deux
     mains 200, Pistolet 180, Arquebuse 240) ;
   - armures : Vêtements 20, Gambison 60, Armure de cuir 90, Cuir renforcé 160, Brigandine 220, Cotte de mailles 260,
     Armure d’écailles 380, Armure de plates 600 ;
   - bottes, ceintures, capes, gants, culottes, casques et chapeaux 100 ; amulettes et bagues 150.
-- **Tier** : T1 × 1, T2 × 3, T3 × 8, T4 × 25.
-- **Qualité** : Usée × 0,6, Correcte × 1, De bonne facture × 1,5, De luxe × 2,5.
+- **Tier** : T1 × 0,6, T2 × 3, T3 × 12, T4 × 62,5 (Idan, 2026-12-28 : un seul multiplicateur par tier, les valeurs
+  d’avant inchangées).
 - **Emplacements de gemme** : × 1,2 chacun, multipliés (3 emplacements : × 1,728) ; ci-dessous, « Gemmes magiques ».
 
-Épée longue : T1 Usée 72 PO, T2 Correcte 360, T3 De bonne facture 1 440, T4 De luxe 7 500. Sans prix de base, pas de
+Épée longue : T1 72 PO, T2 360, T3 1 440, T4 7 500. Sans prix de base, pas de
 valeur.
+
+### Matière d’un objet (Idan, 2026-12-28)
+
+**Une matière cachée par objet** (« une propriété unique (non-visible) sur chaque item du jeu » ; « C'est la même
+propriété du T1 au T4 ») : Métal, Tissu, Bois, Cuir, Bijoux ou Poudre (« Arme à feu, c'est le 6 que j'avais oublié !
+Poudre ! »). Elle suit la grande famille de l'objet, pas son image (« C'est pas tant les images que les grandes
+familles ») ; rien ne l'affiche ni ne s'en sert encore.
+
+- **Métal** : lames, haches, armes contondantes (sauf la massue), fléau d'armes, armes d'hast, Écu et Pavois ; armure
+  de plates, armure d'écailles, cotte de mailles ; casque.
+- **Bois** : arc, arbalète, sarbacane, bâtons, massue, nunchaku, Rondache.
+- **Cuir** : fouet, fronde ; armure de cuir, cuir renforcé, brigandine ; bottes, ceintures, gants.
+- **Tissu** : vêtements, gambison ; chapeaux, capes, culottes.
+- **Bijoux** : amulettes, bagues.
+- **Poudre** : armes à feu.
+
+Les potions, les manuels et les montures n'en ont pas (à confirmer).
 
 ### Gemmes magiques : les emplacements (Idan, 2026-12-24)
 
@@ -170,9 +189,9 @@ valeur.
 ### Carte d’objet (Idan, 2026-10-24)
 
 Au survol, une carte de jeu : l’image dans le cadre du tier, un **titre selon le tier** (Vieille lance / Lance basique /
-Lance de guerrier / Lance luxueuse) et les **effets réels**, qualité comprise, tels que le combat les applique.
+Lance de guerrier / Lance luxueuse) et les **effets réels**, tier compris, tels que le combat les applique.
 Handicap d’une armure : Esquive, Vitesse, **Discrétion** et **Magie** (gêne aux sorts) ; un casque : Vitesse et
-**Magie**, × le malus de la qualité de son tier quand il n’en a pas (Idan, 2026-12-21 : « Ajoute ce qu’il manque sur les
+**Magie**, × le malus de son tier (Idan, 2026-12-21 : « Ajoute ce qu’il manque sur les
 cartes d’objets »).
 
 ### L’onglet Équipement de la fiche complète (Idan, 2026-12-21)
@@ -197,10 +216,10 @@ courts et des chiffres.
   boutons Inventaire et Comparer sous le bilan ; ouvert, il couvre la tenue et le bilan ; le bouton Équipement le
   referme.
 - **Inventaire** : l’Intendance ou le sac personnel (ce qu’il possède sans le porter) ; trois menus : le type, la carac
-  (ce que la carte de l’objet améliore) et le tri (qualité, nom, type) ; 16 objets par page, avec les flèches du kit ou
-  la molette, sans barre. L’objet choisi face à ce qu’il porte, seules les lignes qui changent, et ce qu’il faudrait
-  ranger (un bouclier sous une arme à deux mains) ; Équiper ouvre le menu de l’objet (son inventaire ou un emplacement ;
-  il peut refuser) ; Épingler le garde pour Comparer.
+  (ce que la carte de l’objet améliore) et le tri (tier, affiché « Qualité » ; nom ; type) ; 16 objets par page, avec
+  les flèches du kit ou la molette, sans barre. L’objet choisi face à ce qu’il porte, seules les lignes qui changent, et
+  ce qu’il faudrait ranger (un bouclier sous une arme à deux mains) ; Équiper ouvre le menu de l’objet (son inventaire
+  ou un emplacement ; il peut refuser) ; Épingler le garde pour Comparer.
 - **Comparer** (« pouvoir épingler 2 ou 3 items identiques ») : ce qu’il porte et jusqu’à trois objets épinglés, du
   même emplacement, en pages si c’est long ; un objet d’un autre emplacement recommence la comparaison.
 - **Les menus et la carte de l’objet**, dans cet onglet, prennent le cuir de la fiche (styles.css).
@@ -229,9 +248,9 @@ comprise : le groupe Protection de l’armure y est fusionné (Idan, 2026-12-24 
 ### Bottes (Idan, 2026-10-24)
 
 Règle des **accessoires à bonus**, ici et plus bas : trois types par emplacement ; **+5 / 10 / 15 / 20 %** (T1 à T4) de
-la **caractéristique de base** ; la qualité ne change pas le bonus ; au combat, la valeur bonifiée remplace la base ; la
-fiche la montre en vert, avec la ligne de l’objet ; **5 %** de chance d’en avoir un à la création (type au hasard, tier
-selon la réputation) ; **1D6** au stock de départ (doc 11 §16).
+la **caractéristique de base** ; les multiplicateurs du tier ne changent pas le bonus ; au combat, la valeur bonifiée
+remplace la base ; la fiche la montre en vert, avec la ligne de l’objet ; **5 %** de chance d’en avoir un à la création
+(type au hasard, tier selon la réputation) ; **1D6** au stock de départ (doc 11 §16).
 
 Bottes (`boots.json`) : **de vitesse**, **d’esquive**, **de perception**. Vitesse au combat = Vitesse × (1 + bonus) −
 handicaps (Initiative et déplacement en profitent) ; Esquive au combat = Esquive × (1 + bonus) − handicap de l’armure ;
@@ -292,8 +311,8 @@ le premier emplacement.
 Emplacement **Casque / Chapeau** (`helmets.json`) ; ils tombent aussi du coffre d’un camp.
 
 - **Casque de constitution** : Constitution en pourcentage ; en contrepartie **−20 / 15 / 10 / 5 %** de Puissance magique
-  et **−4 / 3 / 2 / 1 de Vitesse** (son poids, avec l’armure et les armes tenues), sans effet de la qualité. Il gêne les
-  sorts : **5 d’Altération magique** × la qualité du tier (Idan, 2026-11-09 : T1 × 1,2, T2 × 1, T3 × 0,8, T4 × 0,6 ;
+  et **−4 / 3 / 2 / 1 de Vitesse** (son poids, avec l’armure et les armes tenues), sans multiplicateur du tier. Il gêne
+  les sorts : **5 d’Altération magique** × le malus du tier (Idan, 2026-11-09 : T1 × 1,2, T2 × 1, T3 × 0,8, T4 × 0,6 ;
   doc 12). Les chapeaux ne gênent pas.
 - **Chapeau d’intelligence** (Initiative, choix du type de dégâts) ; **Chapeau du dresseur** (compétence Compagnon
   animal, en pourcentage).
@@ -303,7 +322,7 @@ Emplacement **Casque / Chapeau** (`helmets.json`) ; ils tombent aussi du coffre 
 
 ### Potions et fioles (Idan, 2026-10-29)
 
-Trois consommables (`potions.json`) dans les **4 emplacements de ceinture**, sans tier ni qualité pour l’instant :
+Trois consommables (`potions.json`) dans les **4 emplacements de ceinture**, sans tier pour l’instant :
 
 - **Potion de soins** : **20 %** des PV max (arrondi au supérieur, sans dépasser le maximum) ; rien pour un flétri.
 - **Potion de mana** : **20 %** du mana max.
@@ -325,14 +344,14 @@ Trois consommables (`potions.json`) dans les **4 emplacements de ceinture**, san
 ### Bâtons (Idan, 2026-10-29)
 
 Tenus dans le set actif, en main principale ou secondaire : **Bâton long** +5 / 10 / 15 / 20 % (T1 à T4) de Puissance
-magique, **Bâton court** autant de Réserve de mana ; deux bâtons se cumulent. La qualité ne change rien ; dans l’autre
-set, rien. Le combat et la magie (effet des sorts, mana maximum) lisent la valeur bonifiée.
+magique, **Bâton court** autant de Réserve de mana ; deux bâtons se cumulent. Le multiplicateur du tier ne change rien ;
+dans l’autre set, rien. Le combat et la magie (effet des sorts, mana maximum) lisent la valeur bonifiée.
 
 ### Traits des armes (Idan, 2026-10-29)
 
-Chaque arme a sa raison d’être, « un choix de construction » : un trait (`weapons.json`), sur la carte d’objet, actif tant
-qu’elle est tenue dans le set actif. La qualité ne le change pas ; seuls les bonus de caractéristique et l’aura du fouet
-varient avec le tier (Idan, 2026-11-05).
+Chaque arme a sa raison d’être, « un choix de construction » : un trait (`weapons.json`), sur la carte d’objet, actif
+tant qu’elle est tenue dans le set actif. Le multiplicateur du tier ne le change pas ; seuls les bonus de
+caractéristique et l’aura du fouet varient avec le tier (Idan, 2026-11-05).
 
 | Arme | Trait |
 |---|---|
@@ -345,7 +364,7 @@ varient avec le tier (Idan, 2026-11-05).
 | Épée à deux mains | **+3 / 6 / 9 / 12 %** en magie du **Feu** (T1 à T4 ; la « flamberge ») |
 | Nunchaku | en attaquant avec lui, **+10 % de sa Télékinésie** en Dextérité (Toucher et enchaînements) |
 | Fronde | **la Force compte** (Idan, 2026-12-20 : « Sur une fronde, ça joue, non ? ») : dégâts × 2 × Force / 100, comme au corps à corps (weapons.json, `force_au_tir`) ; la part « Perception + Force / 5 pour blesser » n'a plus d'effet depuis la fin de l'étape Blesser (2026-12-24) |
-| Sarbacane | une fléchette qui **blesse** (qui retire des PV après la résistance de la cible, comme une flèche) **empoisonne** la cible : le poison du doc 12, 3 tours, 15 PV par tour (× la qualité ; 10 avant le 2026-12-24), jet de résistance à chaque activation |
+| Sarbacane | une fléchette qui **blesse** (qui retire des PV après la résistance de la cible, comme une flèche) **empoisonne** la cible : le poison du doc 12, 3 tours, 15 PV par tour (× le multiplicateur bonus du tier ; 10 avant le 2026-12-24), jet de résistance à chaque activation |
 
 ### Échanges d’équipement : Donner, Retirer, Troquer (Idan, 2026-10-24)
 

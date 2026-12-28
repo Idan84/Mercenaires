@@ -29,7 +29,7 @@ const engine=createCombatEngine(reference,{});
 const shooter=(weapon,{Force=50,Perception=60}={})=>({character:{id:"t",name:"Tireur",
   stats:{Force,Perception,Dextérité:60,Vitesse:50,Endurance:50,Constitution:50},resistances:{},
   skills:{martial:{"Armes de tir":40,Fronde:30,Arc:30}},
-  items:[{id:"w",name:weapon,itemType:"weapon",tier:1,qualityCode:"standard",slot:"weapon_set_1_main",category:"Armes de tir"}],
+  items:[{id:"w",name:weapon,itemType:"weapon",slot:"weapon_set_1_main",category:"Armes de tir"}],
   equipment:{slots:{weapon_set_1_main:"w"}}},activeSet:1});
 assert.equal(engine.forceAtRange(engine.weaponTemplate({name:"Fronde"})),true);
 assert.equal(engine.forceAtRange(engine.weaponTemplate({name:"Arc"})),false);
@@ -51,8 +51,8 @@ const factors=weapon=>attacks(shooter(weapon,{Force:70}).character)[0].strikes[0
 assert.ok(factors("Fronde").includes("Force 1.4"),factors("Fronde").join(", "));
 assert.ok(!factors("Arc").some(f=>f.startsWith("Force")));
 const cards=createItemCards({reference});
-assert.equal(cards.card({id:"f",name:"Fronde",itemType:"weapon",tier:1,qualityCode:"standard"}).forceAtRange,true);
-assert.equal(cards.card({id:"a",name:"Arc",itemType:"weapon",tier:1,qualityCode:"standard"}).forceAtRange,false);
+assert.equal(cards.card({id:"f",name:"Fronde",itemType:"weapon"}).forceAtRange,true);
+assert.equal(cards.card({id:"a",name:"Arc",itemType:"weapon"}).forceAtRange,false);
 // Plus d'étape Blesser (Idan, 2026-12-24) : la Force compte pour les dégâts.
 assert.match(read("prototype-web/item-card-ui.js"),/card\.forceAtRange\?"La Force du tireur compte pour les dégâts":""/);
 

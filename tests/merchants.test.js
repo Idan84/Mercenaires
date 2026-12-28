@@ -240,7 +240,7 @@ assert.ok([3,4].includes(gift.item.tier),"T3 ou T4");
 assert.equal(gift.item.owner,null);
 assert.equal(gift.price,Math.round(rules.sellPrice(gift.item,100)*0.5),"moitié de son prix normal");
 assert.equal(rules.visitOf(state,{renown}).special.item,gift.item,"le même pendant tout le passage");
-// L'exemple de la proposition : un arc T3 à 720 PO, un arc T4 à 1 500 PO avant la qualité De luxe (× 2,5 : 3 750 PO).
+// L'exemple de la proposition : un arc T3 à 720 PO, un arc T4 à 3 750 PO (Idan, 2026-12-28 : un seul multiplicateur par tier).
 assert.equal(Math.round(rules.sellPrice(item("Arc",3),100)*0.5),720);
 assert.equal(Math.round(rules.sellPrice(item("Arc",4),100)*0.5),3750);
 // L'acheter : une seule fois ; il rejoint l'Intendance.
@@ -394,12 +394,12 @@ assert.equal(both.visitOf(twoProbe,{renown}).buyback(item("Pistolet",3)).special
 assert.equal(affinity.affinity({people:"Nain",culture:"Nains du chaos",alignment:"Chaotique neutre"},{people:"Nain",culture:"Nains des montagnes",alignment:"Neutre bon"}).components.cultureRule,"cousins");
 
 // Sans nom, un objet à bonus est tiré au hasard dans sa famille (accessoires sur les morts, Idan, 2026-11-08), au tier
-// demandé et à sa qualité, sans propriétaire ; une arme ou une armure garde son nom obligatoire.
+// demandé, sans propriétaire ; une arme ou une armure garde son nom obligatoire.
 for(const type of ["helmet","amulet","cape","gloves","belt","pants","boots","ring"]){
   const names=new Set();
   for(let i=0;i<30;i++){
     const it=generator.createItemByName(type,null,3);
-    assert.ok(it&&it.itemType===type&&it.tier===3&&it.owner===null&&it.qualityCode,type);
+    assert.ok(it&&it.itemType===type&&it.tier===3&&it.owner===null&&it.qualityCode===undefined,type);
     names.add(it.name);
   }
   assert.ok(names.size>1,type+" : tiré au hasard");

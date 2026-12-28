@@ -7,7 +7,7 @@
 
 Code: combat.physical.shield_block
 Domaine: Combat
-Expression: if defender.has_shield && hit_success: shield_mastery_effective=(defender.shield_category_mastery+defender.shield_mastery)/2; shield_block_bonus_effective=shield.block_bonus_base*item_quality.multiplier; p_block=min(combat.shield.block.max_probability,max(combat.shield.block.min_probability,(defender.dexterity+shield_mastery_effective)/2+shield_block_bonus_effective)); blocked=(d100<=p_block)
+Expression: if defender.has_shield && hit_success: shield_mastery_effective=(defender.shield_category_mastery+defender.shield_mastery)/2; shield_block_bonus_effective=shield.block_bonus_base*item_tier.bonus_multiplier; p_block=min(combat.shield.block.max_probability,max(combat.shield.block.min_probability,(defender.dexterity+shield_mastery_effective)/2+shield_block_bonus_effective)); blocked=(d100<=p_block)
 Maximum: 80
 Minimum: 5
 Notes: Même règle au CAC et contre les projectiles physiques. Pas de blocage contre une Frappe dans le dos / une attaque non détectée ; un seul blocage réussi par tour (Idan, 2026-11-04 : « 3 + limiter à un blocage par tour. C'est surtout ça le problème »).
@@ -30,10 +30,10 @@ $$
 
 ## Bonus de bouclier
 
-Le champ `Bonus blocage base` est une valeur positive d'item et suit donc la qualité générique :
+Le champ `Bonus blocage base` est une valeur positive d'item et suit donc le multiplicateur bonus du tier :
 
 $$
-BonusBlocageEffectif=BonusBlocageBase\times MultiplicateurQualite
+BonusBlocageEffectif=BonusBlocageBase\times MultiplicateurBonusTier
 $$
 
 ## Probabilité de blocage

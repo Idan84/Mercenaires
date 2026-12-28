@@ -643,7 +643,7 @@ par jour ; trois, 1,6 %. Cerbère : (20 + 60) ÷ 2. Le rang 3 est celui du destr
   salaires. Si la caisse ne suffit pas (Idan, 2026-11-10) : celui d'une monture est dû à son cavalier ; sans propriétaire ou à celle du capitaine,
   au Dresseur ; sans Dresseur, elle est relâchée (les dettes, doc 09). Relâcher une monture sans propriétaire libère sa
   place.
-- **Une monture est un objet**, qui s'achète et se vend, sans tier ni qualité ; sans propriétaire, à l'Intendance ; où
+- **Une monture est un objet**, qui s'achète et se vend, sans tier ; sans propriétaire, à l'Intendance ; où
   qu'elle soit, elle loge dans son aile (sa place, son entretien). Achat et vente : doc 18 §12 bis.
 - **Son nom** : tiré de la liste de son animal (24 noms chacun), qu'aucun autre de nos animaux ne porte (liste épuisée :
   suivi d'un numéro) ; **renommable**. Elle garde son espèce (« Destrier ») pour les marchands ; en combat, celles d'en

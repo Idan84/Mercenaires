@@ -19,7 +19,8 @@ $$
 VitesseCombatEffective=\max(1,Vitesse-MalusVitesseArmureEffectif-\sum MalusObjetsTenusEffectifs)
 $$
 
-Le malus d'une arme vient de `Malus vitesse arme base`, corrigé par sa qualité, les maîtrises et éventuellement sa prise à deux mains.
+Le malus d'une arme vient de `Malus vitesse arme base`, corrigé par son tier, les maîtrises et éventuellement sa prise à
+deux mains.
 
 Pour **deux armes**, les deux malus sont additionnés et cette même Vitesse combat effective est utilisée pour tous les jets de la séquence.
 

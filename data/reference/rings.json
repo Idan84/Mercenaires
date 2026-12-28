@@ -54,6 +54,10 @@
     {
       "source": "Prix de base (PO)",
       "key": "prix_base"
+    },
+    {
+      "source": "Matière (Idan, 2026-12-28 : « une propriété unique (non-visible) sur chaque item » ; « C'est la même propriété du T1 au T4 ») : Métal, Tissu, Bois, Cuir, Bijoux ou Poudre",
+      "key": "matiere"
     }
   ],
   "row_count": 12,
@@ -71,7 +75,8 @@
       "malus_opposees_t2": 0,
       "malus_opposees_t3": 0,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague du courage",
@@ -86,7 +91,8 @@
       "malus_opposees_t2": 0,
       "malus_opposees_t3": 0,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague de mana",
@@ -101,7 +107,8 @@
       "malus_opposees_t2": 0,
       "malus_opposees_t3": 0,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague de Feu",
@@ -116,7 +123,8 @@
       "malus_opposees_t2": 10,
       "malus_opposees_t3": 5,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague de l’Eau",
@@ -131,7 +139,8 @@
       "malus_opposees_t2": 10,
       "malus_opposees_t3": 5,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague de la Foudre",
@@ -146,7 +155,8 @@
       "malus_opposees_t2": 10,
       "malus_opposees_t3": 5,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague de l’invocation",
@@ -161,7 +171,8 @@
       "malus_opposees_t2": 10,
       "malus_opposees_t3": 5,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague de la transmutation",
@@ -176,7 +187,8 @@
       "malus_opposees_t2": 10,
       "malus_opposees_t3": 5,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague du nécromancien",
@@ -191,7 +203,8 @@
       "malus_opposees_t2": 10,
       "malus_opposees_t3": 5,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague du soigneur",
@@ -206,7 +219,8 @@
       "malus_opposees_t2": 10,
       "malus_opposees_t3": 5,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague de l’illusionniste",
@@ -221,7 +235,8 @@
       "malus_opposees_t2": 10,
       "malus_opposees_t3": 5,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     },
     {
       "nom": "Bague de la télékinésie",
@@ -236,7 +251,8 @@
       "malus_opposees_t2": 10,
       "malus_opposees_t3": 5,
       "malus_opposees_t4": 0,
-      "prix_base": 150
+      "prix_base": 150,
+      "matiere": "Bijoux"
     }
   ]
 }

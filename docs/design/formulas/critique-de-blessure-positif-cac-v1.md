@@ -44,7 +44,7 @@ La perte de PV devient donc :
 Pour une arme `Au choix` utilisée à deux mains, le multiplicateur de prise **×1,5** reste actif.
 
 $$
-PertePV_{crit}=\left\lceil 10\times DegatsArmeMax\times Qualite\times MultiplicateurPrise\times\frac{2Force_{att}}{100}\times\left(1-\frac{ResistancePhysique_{def}}{100}\times0.9\right)\right\rceil
+PertePV_{crit}=\left\lceil 10\times DegatsArmeMax\times BonusTier\times MultiplicateurPrise\times\frac{2Force_{att}}{100}\times\left(1-\frac{ResistancePhysique_{def}}{100}\times0.9\right)\right\rceil
 $$
 
 <aside>

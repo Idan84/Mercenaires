@@ -35,7 +35,11 @@
 .carac+.carac:before{background:linear-gradient(transparent,#8e5c27,transparent)}
 .carac .nom{font:700 31px/1 var(--police-titre);color:#392111}
 .carac .val{color:var(--bordeaux);font-size:48px}
-.poignee,.appel{display:flex;align-items:center;justify-content:center;cursor:pointer;background:url("assets/creation/bouton-rouge.webp") center/100% 133% no-repeat;color:#ffedc9;font:700 34px/1 var(--police-texte);text-shadow:0 2px 3px #100905;width:226px;height:68px}
+/* Le bouton rouge en neuf morceaux (Idan, 2026-12-28 : « déformé ») : l'image a des marges transparentes (le bouton n'en
+   occupe que les deux tiers en hauteur) ; elle déborde de 11 px en haut et en bas pour garder la taille d'avant, coin = sa
+   hauteur (90 px) / 4. */
+.poignee,.appel{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;color:#ffedc9;font:700 34px/1 var(--police-texte);text-shadow:0 2px 3px #100905;width:226px;height:68px}
+.poignee::before,.appel::before{content:"";position:absolute;inset:-11px 0;z-index:-1;border-style:solid;border-width:22.5px 45px;border-image:url("assets/creation/bouton-rouge.webp") 64 128 fill / 22.5px 45px stretch}
 .poignee:hover,.appel:hover{filter:brightness(1.13) saturate(1.2) hue-rotate(4deg)}
 .poignee:after,.appel:after{content:"";width:26px;height:27px;margin-left:10px;background:url("assets/kit/fleches/bas.webp") center/contain no-repeat}
 .p-fermer,.bascule,.bascule:checked~.bande .p-ouvrir{display:none}

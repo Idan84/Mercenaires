@@ -37,7 +37,10 @@
 .fait--marquant .puce::before{width:42px;height:42px;border:0;border-radius:50%;background:url("assets/kit/cadres/anneau.webp") center/100% no-repeat,radial-gradient(#a42515,#6b140e 57%,#d16732);box-shadow:1px 3px 5px #45200799}
 .fait--marquant .puce::after{content:"";position:absolute;top:50%;left:50%;width:27px;height:27px;background:url("assets/kit/ornements/ornement-croix.webp") center/auto 27px no-repeat;transform:translate(-50%,-50%)}
 .pied{margin:auto 0 0;justify-content:center;padding:20px 145px 0 0}
-.journal{width:397px;height:82px;color:#ffe4ae;font:700 35px/1 var(--police-texte);text-shadow:1px 2px 3px #1c0804;background:url("assets/creation/bouton-rouge.webp") center/100% 100% no-repeat;filter:drop-shadow(1px 3px 4px #47210788)}
+/* Le bouton rouge en neuf morceaux, l'image qui remplit la boîte (coin = hauteur / 4) : ses bouts ne s'étirent plus avec
+   sa largeur (Idan, 2026-12-28 : « déformé »). */
+.journal{position:relative;isolation:isolate;width:397px;height:82px;color:#ffe4ae;font:700 35px/1 var(--police-texte);text-shadow:1px 2px 3px #1c0804;background:none;filter:drop-shadow(1px 3px 4px #47210788)}
+.journal::before{content:"";position:absolute;inset:0;z-index:-1;border-style:solid;border-width:20.5px 41px;border-image:url("assets/creation/bouton-rouge.webp") 64 128 fill / 20.5px 41px stretch}
 .journal:hover{filter:brightness(1.13) saturate(1.2) hue-rotate(4deg) drop-shadow(1px 3px 4px #47210788)}
 .vierge{text-align:center;font:italic 500 40px/1.15 var(--police-texte);color:var(--brun);margin:auto 0}
 .vierge img{display:block;margin:0 auto 34px;width:272px;height:181px;object-fit:contain;opacity:.8;mix-blend-mode:multiply}

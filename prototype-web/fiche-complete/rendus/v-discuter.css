@@ -1,12 +1,13 @@
 /* Le bouton « Discuter » sur l'avatar en pied (Idan, 2026-11-29 : « un bouton capitaine sur l'avatar, pas trop bas ») :
    le bouton rouge du jeu (creation/bouton-rouge.webp ; Idan, 2026-12-27 : « Rouge partout »), plus lumineux au survol comme
-   le bouton de la charte, texte doré. */
+   le bouton de la charte, texte doré. L'image remplit ses 120 px de haut sans se déformer : coin = hauteur / 4 (Idan,
+   2026-12-28 : « écrasé »). */
 .carte,:host{overflow:visible}
 .carte{display:flex;align-items:stretch;padding:16px 0 20px}
 .bouton{position:relative;isolation:isolate;flex:1;display:flex;align-items:center;justify-content:center;padding:0 60px 4px;
   font:700 42px/1 var(--police-texte);letter-spacing:.02em;color:#f0d395;text-shadow:0 2px 3px rgba(0,0,0,.85)}
-.bouton::before{content:"";position:absolute;inset:-16px 0 -20px;z-index:-1;border-style:solid;border-width:36px 72px;
-  border-image:url("assets/creation/bouton-rouge.webp") 64 128 fill / 36px 72px stretch;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+.bouton::before{content:"";position:absolute;inset:-16px 0 -20px;z-index:-1;border-style:solid;border-width:30px 60px;
+  border-image:url("assets/creation/bouton-rouge.webp") 64 128 fill / 30px 60px stretch;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
 .bouton:not(.bouton--off):hover{color:#fff7e4}
 .bouton:not(.bouton--off):hover::before{filter:brightness(1.13) saturate(1.2) hue-rotate(4deg) drop-shadow(0 6px 6px rgba(0,0,0,.6))}
 /* Hors du camp (en mission, sur le retour) : le bouton se grise et ne réagit plus (Idan, 2026-11-29). Le grisé commun

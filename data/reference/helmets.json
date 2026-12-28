@@ -78,6 +78,10 @@
     {
       "source": "Altération magique base",
       "key": "alteration_magique_base"
+    },
+    {
+      "source": "Matière (Idan, 2026-12-28 : « une propriété unique (non-visible) sur chaque item » ; « C'est la même propriété du T1 au T4 ») : Métal, Tissu, Bois, Cuir, Bijoux ou Poudre",
+      "key": "matiere"
     }
   ],
   "row_count": 3,
@@ -101,7 +105,8 @@
       "vitesse_t3": 2,
       "vitesse_t4": 1,
       "prix_base": 100,
-      "alteration_magique_base": 5
+      "alteration_magique_base": 5,
+      "matiere": "Métal"
     },
     {
       "nom": "Chapeau d’intelligence",
@@ -122,7 +127,8 @@
       "vitesse_t3": 0,
       "vitesse_t4": 0,
       "prix_base": 100,
-      "alteration_magique_base": 0
+      "alteration_magique_base": 0,
+      "matiere": "Tissu"
     },
     {
       "nom": "Chapeau du dresseur",
@@ -143,7 +149,8 @@
       "vitesse_t3": 0,
       "vitesse_t4": 0,
       "prix_base": 100,
-      "alteration_magique_base": 0
+      "alteration_magique_base": 0,
+      "matiere": "Tissu"
     }
   ]
 }

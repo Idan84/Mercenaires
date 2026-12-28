@@ -93,6 +93,7 @@ jobs:
       - run: node tests/integrer-depots.test.js
       - run: node --check prototype-web/design/images-lab.js
       - run: node tests/equipment-art.test.js
+      - run: node tests/item-materials.test.js
       - run: node tests/item-card.test.js
       - run: node tests/item-value.test.js
       - run: node --check game-core/gems.js

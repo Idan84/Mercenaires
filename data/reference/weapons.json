@@ -134,6 +134,10 @@
     {
       "source": "Tir : la Force du tireur compte (Idan, 2026-12-20 : fronde) — les dégâts × 2 × Force / 100, comme au corps à corps (2026-12-24 : plus d'étape Blesser)",
       "key": "force_au_tir"
+    },
+    {
+      "source": "Matière (Idan, 2026-12-28 : « une propriété unique (non-visible) sur chaque item » ; « C'est la même propriété du T1 au T4 ») : Métal, Tissu, Bois, Cuir, Bijoux ou Poudre",
+      "key": "matiere"
     }
   ],
   "row_count": 38,
@@ -170,7 +174,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Bois"
     },
     {
       "nom": "Arc",
@@ -204,7 +209,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Bois"
     },
     {
       "nom": "Arme d’hast double",
@@ -238,7 +244,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Arquebuse",
@@ -272,7 +279,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Poudre"
     },
     {
       "nom": "Bardiche",
@@ -306,7 +314,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Bâton court",
@@ -340,7 +349,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Bois"
     },
     {
       "nom": "Bâton long",
@@ -374,7 +384,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Bois"
     },
     {
       "nom": "Canon à main",
@@ -408,7 +419,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Poudre"
     },
     {
       "nom": "Dague",
@@ -442,7 +454,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Écu",
@@ -476,7 +489,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Épée courte",
@@ -510,7 +524,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Épée double",
@@ -544,7 +559,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Épée longue",
@@ -578,7 +594,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Estoc",
@@ -612,7 +629,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Fléau d’armes",
@@ -646,7 +664,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Fouet",
@@ -680,7 +699,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Cuir"
     },
     {
       "nom": "Fronde",
@@ -714,7 +734,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": true
+      "force_au_tir": true,
+      "matiere": "Cuir"
     },
     {
       "nom": "Épée à deux mains",
@@ -748,7 +769,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Hache de guerre",
@@ -782,7 +804,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Hache double",
@@ -816,7 +839,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Hachette",
@@ -850,7 +874,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Hallebarde",
@@ -884,7 +909,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Katana",
@@ -918,7 +944,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Kukri",
@@ -952,7 +979,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Lance",
@@ -986,7 +1014,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Marteau de guerre",
@@ -1020,7 +1049,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Masse d’armes",
@@ -1054,7 +1084,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Massue",
@@ -1088,7 +1119,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Bois"
     },
     {
       "nom": "Nunchaku",
@@ -1122,7 +1154,8 @@
       "attaque_caracteristique": "Dextérité",
       "attaque_source": "Télékinésie",
       "attaque_part": 0.1,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Bois"
     },
     {
       "nom": "Pavois",
@@ -1156,7 +1189,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Pic de guerre",
@@ -1190,7 +1224,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Pistolet",
@@ -1224,7 +1259,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Poudre"
     },
     {
       "nom": "Rondache",
@@ -1258,7 +1294,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Bois"
     },
     {
       "nom": "Sabre",
@@ -1292,7 +1329,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Sai",
@@ -1326,7 +1364,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Sarbacane",
@@ -1360,7 +1399,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Bois"
     },
     {
       "nom": "Trident",
@@ -1394,7 +1434,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Métal"
     },
     {
       "nom": "Tromblon",
@@ -1428,7 +1469,8 @@
       "attaque_caracteristique": null,
       "attaque_source": null,
       "attaque_part": null,
-      "force_au_tir": null
+      "force_au_tir": null,
+      "matiere": "Poudre"
     }
   ]
 }

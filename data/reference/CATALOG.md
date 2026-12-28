@@ -117,6 +117,13 @@ Git est la source de vérité. Les JSON ci-dessous sont les référentiels struc
 
 | captain-creation-copy.json | 89 | peoples, cultures, origins, ancestries, alignments : nom, description, force, faiblesse (textes de Chatty pour la création du capitaine) ; outfits (phrase, ports, armure), spirits (phrase, ecole), characters (phrase, carac) : questions de personnalité (Idan, 2026-11-12) |
 
+## Matière des objets (matiere)
+
+Colonne `matiere` de weapons, base-armors, helmets, boots, belts, amulets, capes, gloves, pants et rings.json : une
+valeur par ligne, donc par objet, pour ses quatre tiers ; jamais affichée. Valeurs : `Métal`, `Tissu`, `Bois`, `Cuir`,
+`Bijoux`, `Poudre`. La répartition par famille : doc 05, « Matière d’un objet » ; vérifiée par
+tests/item-materials.test.js.
+
 ## Cartes des bâtiments (building-maps.json)
 
 Un seul format et un seul module (`prototype-web/building-map-ui.js`) pour toutes les cartes de bâtiment : on ajoute un

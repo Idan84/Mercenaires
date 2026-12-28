@@ -131,6 +131,23 @@ marchands (prix : doc 18).
 Épée longue : T1 Usée 72 PO, T2 Correcte 360, T3 De bonne facture 1 440, T4 De luxe 7 500. Sans prix de base, pas de
 valeur.
 
+### Matière d’un objet (Idan, 2026-12-28)
+
+**Une matière cachée par objet** (« une propriété unique (non-visible) sur chaque item du jeu » ; « C'est la même
+propriété du T1 au T4 ») : Métal, Tissu, Bois, Cuir, Bijoux ou Poudre (« Arme à feu, c'est le 6 que j'avais oublié !
+Poudre ! »). Elle suit la grande famille de l'objet, pas son image (« C'est pas tant les images que les grandes
+familles ») ; rien ne l'affiche ni ne s'en sert encore.
+
+- **Métal** : lames, haches, armes contondantes (sauf la massue), fléau d'armes, armes d'hast, Écu et Pavois ; armure
+  de plates, armure d'écailles, cotte de mailles ; casque.
+- **Bois** : arc, arbalète, sarbacane, bâtons, massue, nunchaku, Rondache.
+- **Cuir** : fouet, fronde ; armure de cuir, cuir renforcé, brigandine ; bottes, ceintures, gants.
+- **Tissu** : vêtements, gambison ; chapeaux, capes, culottes.
+- **Bijoux** : amulettes, bagues.
+- **Poudre** : armes à feu.
+
+Les potions, les manuels et les montures n'en ont pas (à confirmer).
+
 ### Gemmes magiques : les emplacements (Idan, 2026-12-24)
 
 « Gemmes magiques. (Système proche de FF7). Aléatoire à la création d’un équipement. » D’abord les emplacements :

@@ -709,8 +709,10 @@ l'entraînement libre et l'apprentissage des sorts.
 - **Professeur** (facultatif, à tout moment) : un membre qui **connaît le sort**, au camp, ni l'élève ni déjà pris par
   l'École. Il accepte selon 10 + 80 / (1 + e^(−Δ/20)), **Δ = (son affinité avec le capitaine + son affinité envers
   l'élève) / 2** (50 % à 0) ; une tentative par jour ; le capitaine enseigne sans test. Il enseigne jusqu'à la fin,
-  **dès le lendemain matin** (son affinité change alors) ; parti en mission, il n'aide pas tant qu'il n'est pas rentré
-  (doc 11 §16) ; on peut le **libérer**, l'élève continue seul. +20 XP de Transmission du savoir par jour d'enseignement ; le directeur : +20 XP par élève et par jour.
+  **dès le lendemain matin** (son affinité change alors) et **compte dès le test de ce matin-là** (Idan, 2026-12-28 :
+  « Aide dès le lendemain ») : sa Transmission du savoir, son niveau du sort et son XP ; parti en mission, il n'aide pas
+  tant qu'il n'est pas rentré (doc 11 §16) ; on peut le **libérer**, l'élève continue seul. +20 XP de Transmission du
+  savoir par jour d'enseignement ; le directeur : +20 XP par élève et par jour.
 - **Le faire sortir avant la fin** : manuel perdu, **rien n'est acquis**.
 - **Affinité avec le capitaine** : élève **+5** s'il accepte, **−2** s'il refuse, **+10** quand il connaît le sort,
   **−10** si on le fait sortir ; professeur **+3** s'il accepte, **−2** s'il refuse, **+5** quand son élève connaît le

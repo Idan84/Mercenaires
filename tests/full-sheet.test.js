@@ -1839,8 +1839,8 @@ console.log("Fiche complète d'après la bible — OK");
 {
   const fc=require("../data/reference/fiche-complete.json");
   const vd=fc.rendus["v-discuter"].css,et=fc.rendus["e-tiroir"].css;
-  assert.match(vd,/\.bouton--off\{color:var\(--grise-texte,rgba\(240,211,149,\.42\)\);text-shadow:none;cursor:var\(--grise-curseur,default\)\}/);
-  assert.match(vd,/\.bouton--off::before\{filter:var\(--grise-filtre,grayscale\(1\) brightness\(\.7\)\) drop-shadow/);
+  assert.match(vd,/\.bouton--off\{color:var\(--grise-texte,rgba\(240,211,149,\.45\)\);text-shadow:none;cursor:var\(--grise-curseur,default\)\}/);
+  assert.match(vd,/\.bouton--off::before\{filter:var\(--grise-filtre,saturate\(\.6\) brightness\(\.82\)\) drop-shadow/);
   assert.doesNotMatch(et,/bouton-(brun|rouge)\.webp"\) center\/100% 125%/,"plus d'image étirée");
   // Rouge partout (Idan, 2026-12-27 : « Rouge partout »), plus lumineux au survol.
   assert.match(et,/\.bouton-eq::after\{[^}]*border-image:url\("assets\/creation\/bouton-rouge\.webp"\) 64 128 fill/);

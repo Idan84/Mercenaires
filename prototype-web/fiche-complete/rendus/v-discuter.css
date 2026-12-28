@@ -11,5 +11,5 @@
 .bouton:not(.bouton--off):hover::before{filter:brightness(1.13) saturate(1.2) hue-rotate(4deg) drop-shadow(0 6px 6px rgba(0,0,0,.6))}
 /* Hors du camp (en mission, sur le retour) : le bouton se grise et ne réagit plus (Idan, 2026-11-29). Le grisé commun
    du jeu (commun.css : --grise-texte, --grise-filtre, --grise-curseur) ; ses valeurs en repli pour cette page. */
-.bouton--off{color:var(--grise-texte,rgba(240,211,149,.42));text-shadow:none;cursor:var(--grise-curseur,default)}
-.bouton--off::before{filter:var(--grise-filtre,grayscale(1) brightness(.7)) drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.bouton--off{color:var(--grise-texte,rgba(240,211,149,.45));text-shadow:none;cursor:var(--grise-curseur,default)}
+.bouton--off::before{filter:var(--grise-filtre,saturate(.6) brightness(.82)) drop-shadow(0 6px 6px rgba(0,0,0,.4))}

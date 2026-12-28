@@ -4,7 +4,9 @@
 /* Le grisé, le même partout : celui du bouton Discuter de la fiche (Idan, 2026-11-29 : « le bouton se grise et ne réagit
    plus »). Il remplace six recettes (bouton capitaine, mission, réponses de discussion, marché, pas de quantité, icône
    Discuter des cartes). Les boutons dont l'image est sur ::before ne grisent que l'image ; les autres, tout le bouton. */
-:root{--grise-texte:rgba(240,211,149,.42);--grise-filtre:grayscale(1) brightness(.7);--grise-curseur:default}
+/* La valeur : le grisé de la charte d'avant l'harmonisation, un rouge éteint où l'or garde sa couleur (Idan, 2026-12-28 :
+   « On avait autre chose avant de plus joli » ; « le bouton grisé B est parfait »). */
+:root{--grise-texte:rgba(240,211,149,.45);--grise-filtre:saturate(.6) brightness(.82);--grise-curseur:default}
 :is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"]){
   color:var(--grise-texte);text-shadow:none;cursor:var(--grise-curseur)}
 :is(.btn,.cap-btn,.mission-btn,.conv .talk-options button):is(:disabled,[aria-disabled="true"])::before{

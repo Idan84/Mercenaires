@@ -57,7 +57,7 @@
 .btn:active::before,.btn.etat-appui::before{filter:brightness(.84) drop-shadow(var(--ombre-bouton-appui))}
 .btn:focus-visible,.btn.etat-focus{outline:2px solid var(--or-clair);outline-offset:4px}
 /* prototype-web/commun.css */
-:root{--grise-texte:rgba(240,211,149,.42);--grise-filtre:grayscale(1) brightness(.7);--grise-curseur:default}
+:root{--grise-texte:rgba(240,211,149,.45);--grise-filtre:saturate(.6) brightness(.82);--grise-curseur:default}
 :root{--bouton-texte:#f0d395;--bouton-texte-survol:#fff7e4}
 :root{--bordeaux:#7a1f1c}
 :root{--parchemin-bord:80px;--parchemin-ombre:drop-shadow(var(--ombre-parchemin))}

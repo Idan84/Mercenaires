@@ -2,8 +2,9 @@
    Ludus ») : le parchemin à gauche, centré en hauteur entre les deux barres, comme le Dispensaire ; un fond noir uni en
    attendant les décors (« On met un fond noir uni en attendant les images ») ; plus de « Retour au camp ».
    La fenêtre Construction des salles, à droite du parchemin : ses règles sont celles de l'École (magic-school.css). */
-/* L'image de fond d'une scène à calques cliquables couvre toute la scène : le hall de l'École, la cour du Ludus. */
-:is(.magic-base,.ludus-fond){inset:0;width:100%;height:100%}
+/* L'image de fond d'une scène à calques cliquables couvre toute la scène : le hall de l'École, les cartes des
+   bâtiments. */
+:is(.magic-base,.carte-fond){inset:0;width:100%;height:100%}
 .building-scene:has(>.training-building){animation:none}
 .building-scene:has(>.training-building) .camp-scene-nav{display:none}
 body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.training-building)::before{background:#000;opacity:1}

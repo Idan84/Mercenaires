@@ -415,6 +415,14 @@ apprivoiser, corvées, cachot) passent par le menu Discuter de la fiche ; les mo
 la Guilde et la Cave gardent leur ancienne page pour l'instant. Ces parchemins sont écrits par le template des
 parchemins (doc 23).
 
+**La carte du bâtiment** (Idan, 2026-12-28 : « un module commun au Ludus et à l'Académie ») : la cour du Ludus et
+l'Académie de la survie ont leur décor à la place du fond noir. Le décor suit le niveau du bâtiment ; ses salles
+construites y sont posées, chacune à son propre niveau, et une salle à 0 n'y est pas. Au survol, la salle s'éclaire et
+sa bulle dit son nom, son niveau et le titre de ce niveau ; au clic, un léger zoom vers elle, puis la salle, sur le fond
+de son niveau. Le blason de la compagnie est teint dans la bannière du Ludus, pas sur le bouclier de l'Académie (Idan,
+2026-12-28 : « Si tu vois que le blason marche pas, on ne le met pas »). Les autres bâtiments gardent le fond noir en
+attendant leur carte. Un seul format de données pour toutes les cartes : `building-maps.json` (catalogue des données).
+
 **La brique « Améliorer »** (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles. On va
 mettre ça sur toutes les pages du jeu »), la même sur tous les parchemins (Dispensaire, Bains et Sauna, École et ses
 salles, Cantine, bâtiments d'entraînement et leurs salles) ; un écran ne lui donne que le bâtiment, tout le reste vient

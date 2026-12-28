@@ -34,10 +34,10 @@ const trainingBuildingUi=(()=>{
   const PAGES=new Set(["batiment_entrainement","grange","cachot"]);
   // Le registre des montures de la Grange (barn-ui.js), s'il est chargé.
   const barn=()=>typeof barnUi!=="undefined"?barnUi:null;
-  // La cour du Ludus (ludus-ui.js), si elle est chargée.
-  const ludus=()=>typeof ludusUi!=="undefined"?ludusUi:null;
+  // La carte du bâtiment (building-map-ui.js : le Ludus, l'Académie de la survie), si elle est chargée.
+  const map=()=>typeof buildingMapUi!=="undefined"?buildingMapUi:null;
   const handles=code=>PAGES.has(parcheminUi.pageOf(code)?.cle);
-  function reset(){ ludus()?.cancel();room="";plans=false;barn()?.reset(); }
+  function reset(){ map()?.cancel();room="";plans=false;barn()?.reset(); }
   const rooms=code=>parcheminUi.rooms(code);
   // Les décors suivent le niveau de chaque salle.
   function roomBackground(c,code){
@@ -50,12 +50,12 @@ const trainingBuildingUi=(()=>{
   }
   // Le bâtiment et ses salles : le template des parchemins (parchemin-ui.js), d'après leur page.
   function render(box,c,code){
-    ludus()?.cancel();
+    map()?.cancel();
     if(room&&rules().campBuildingRow(room)?.requiert!==code) room="";
     box.style.setProperty("--fond-salle",roomBackground(c,code));
     if(room) plans=false;
     const key=room||code;
-    const court=code==="ludus"&&!room&&ludus()?ludus().render(c,plans):"";
+    const court=!room&&map()?.has(code)?map().render(c,code,plans):"";
     box.innerHTML=court+parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans});
   }
   function show(key){
@@ -79,7 +79,7 @@ const trainingBuildingUi=(()=>{
   }
   function go(key){ show(key==="hall"?"":key); }
   function back(){
-    if(ludus()?.cancel()) return true;
+    if(map()?.cancel()) return true;
     if(barn()?.back()) return true;
     if(plans){ openPlans(false);return true; }
     if(!room) return false;
@@ -89,8 +89,8 @@ const trainingBuildingUi=(()=>{
     if(!box) return;
     box.addEventListener("click",event=>{
       if(!box.classList.contains("training-building")) return;
-      const target=event.target.closest?.("[data-ludus-room]");
-      if(target&&ludus()){ event.stopPropagation();ludus().enter(target,show);return; }
+      const target=event.target.closest?.("[data-carte-salle]");
+      if(target&&map()){ event.stopPropagation();map().enter(target,show);return; }
       const open=event.target.closest?.("[data-training-plans]"),close=event.target.closest?.("[data-training-plans-close]");
       if(!open&&!close) return;
       event.stopPropagation();

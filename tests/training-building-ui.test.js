@@ -33,12 +33,12 @@ const rules={
 };
 const game={campaign:{day:1,company:{gold:500,wood:500,stone:500,roster:[],stock:[]}},
   referenceData:{characterSheetCopy:{discussion:{postes:{doctore:"Doctore",bladeMaster:"Maître des lames"}}},
-    parchemins:require("../data/reference/parchemins.json")}};
+    parchemins:require("../data/reference/parchemins.json"),buildingMaps:require("../data/reference/building-maps.json")}};
 const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,openCampScene(){},pageWheel:fn=>fn,
   MercenairesCampPosts:{postOf:()=>null,postName:require("../game-core/camp-posts.js").postName},MercenairesSchoolDirector:{POSTS:[{key:"doctore",building:"ludus"},{key:"bladeMaster",building:"blade_circle"}]},
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
-for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","ludus-layout","ludus-ui","training-building-ui"]) run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
+for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","building-map-ui","training-building-ui"]) run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
 ctx.currentSchoolDirector=()=>null;
 run('trainingBuildingUi.bind($("building-view"))');
 const click=selector=>events.click({stopPropagation(){},target:{closest:s=>s===selector?{dataset:{}}:null}});
@@ -55,7 +55,7 @@ assert.match(html,/<span class="cd-titre">Doctore<\/span><span class="cd-nom">Pr
 assert.match(html,/data-post-picker="doctore"/,"le registre des candidats");
 assert.match(html,/data-training-plans aria-pressed="false"[^>]*>[\s\S]*?<b>Construire une salle<\/b><small>Plans et chantiers<\/small>[\s\S]*?data-presence-open="ludus"[^>]*>[\s\S]*?<b>À l’entraînement<\/b>/,
   "Construire une salle, puis la salle principale");
-assert.equal((html.match(/data-ludus-room=/g)||[]).length,1);
+assert.equal((html.match(/data-carte-salle=/g)||[]).length,1);
 assert.match(html,/force-02.webp/);
 assert.doesNotMatch(html.slice(html.indexOf("<aside")),/data-training-room|La Meule|La Quintaine/,"pas les salles");
 assert.match(html,/<b>Améliorer le Ludus<\/b><small>\+1 place · Progrès plus rapides<\/small>/,"niveau 4 : une place de plus");
@@ -105,7 +105,7 @@ delete work.ludus_force;
 for(const key of ["ludus_endurance","ludus_speed","ludus_dodge","ludus_constitution"]) levels[key]=1;
 run("renderBuildingPage()");
 assert.doesNotMatch(box.innerHTML,/data-training-plans/);
-assert.equal((box.innerHTML.match(/data-ludus-room=/g)||[]).length,5);
+assert.equal((box.innerHTML.match(/data-carte-salle=/g)||[]).length,5);
 for(const key of ["ludus_endurance","ludus_speed","ludus_dodge","ludus_constitution"]) delete levels[key];
 
 // Une salle construite, dans le même parchemin : son titre, son niveau, rien dessous (Idan, 2026-12-27 : « Sous le titre,
@@ -161,6 +161,30 @@ for(const name of ["fire","cold","lightning","stealth","poison"]){
 }
 room("hall");
 assert.equal(box.style["--fond-salle"],"none");
+// La carte de l'Académie (building-map-ui.js, data/reference/building-maps.json), comme la cour du Ludus : le décor de
+// son niveau, ses salles construites à leur niveau, rien pour une salle à 0 ; l'Académie 10 avec le Placard 1 et
+// l'Assommoir 8 (recette de Chatty) ; les ombres et la coupe à y = 970 ; pas de blason (Idan, 2026-12-28 : « Si tu
+// vois que le blason marche pas, on ne le met pas »).
+html=box.innerHTML;
+assert.match(html,/<img alt="" class="carte-fond" src="assets\/academie\/fonds\/10.webp">/);
+assert.doesNotMatch(html,/data-carte-salle=|carte-blason|carte-contact/,"aucune salle construite");
+levels.survival_stealth=1;levels.survival_poison=8;game.campaign.company.blason=12;
+run("renderBuildingPage()");
+html=box.innerHTML;
+assert.deepEqual([...html.matchAll(/data-carte-salle="([^"]+)"/g)].map(m=>m[1]),["survival_stealth","survival_poison"]);
+assert.match(html,/<i class="carte-contact" style="[^"]+"><\/i><button type="button" data-carte-salle="survival_stealth"/,
+  "l'ombre de contact sous le Placard");
+assert.match(html,/src="assets\/academie\/placard\/01.webp" style="[^"]+;--ombre-x:-4;--ombre-y:3;--ombre-flou:6"/);
+assert.match(html,/src="assets\/academie\/assommoir\/08.webp" style="[^"]+;--ombre-x:-8;--ombre-y:5;--ombre-flou:13;clip-path:inset\(0 0 2.3095% 0\)"/,
+  "l'Assommoir 8 (y + h = 980) coupé à y = 970");
+levels.survival_academy=6;
+run("renderBuildingPage()");
+assert.doesNotMatch(box.innerHTML,/carte-blason/,"le bouclier peint tel quel, même avec un blason");
+levels.survival_academy=2;
+run("renderBuildingPage()");
+assert.deepEqual([...box.innerHTML.matchAll(/data-carte-salle="([^"]+)"/g)].map(m=>m[1]),["survival_stealth"],
+  "une salle plus haute que le bâtiment n'a pas de place sur la carte");
+delete levels.survival_stealth;delete levels.survival_poison;delete game.campaign.company.blason;
 delete levels.survival_academy;
 run('openBuildingPage("ludus")');
 
@@ -181,23 +205,23 @@ run('trainingBuildingUi.go("ludus_force")');
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">La Meule<\/p>/);
 run('trainingBuildingUi.go("hall")');
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
-// Cour : le clic attend le zoom, Échap l'annule, la réduction des animations ouvre directement.
+// La carte du bâtiment (building-map-ui.js) : le clic attend le zoom, Échap l'annule, la réduction des animations ouvre directement.
 ctx.matchMedia=()=>({matches:false});
 ctx.currentScreen=()=>"camp";
 ctx.document={body:{dataset:{campScene:"building"}}};
 let zoom;
-const scene={style:{},isConnected:true,getBoundingClientRect:()=>({left:0,top:0,right:1920,bottom:1040,width:1920,height:1040}),
+const scene={style:{},dataset:{carte:"ludus"},isConnected:true,getBoundingClientRect:()=>({left:0,top:0,right:1920,bottom:1040,width:1920,height:1040}),
   animate(){return zoom={cancel(){this.canceled=true;}};}};
-const meule={dataset:{ludusRoom:"ludus_force"},closest:()=>scene,getBoundingClientRect:()=>({left:800,top:600,right:1100,bottom:800})};
-const enterMill=()=>events.click({stopPropagation(){},target:{closest:s=>s==="[data-ludus-room]"?meule:null}});
+const meule={dataset:{carteSalle:"ludus_force"},closest:()=>scene,getBoundingClientRect:()=>({left:800,top:600,right:1100,bottom:800})};
+const enterMill=()=>events.click({stopPropagation(){},target:{closest:s=>s==="[data-carte-salle]"?meule:null}});
 enterMill();
-assert.match(box.innerHTML,/class="ludus-cour"/);
+assert.match(box.innerHTML,/class="carte-batiment"/);
 assert.equal(run("trainingBuildingUi.back()"),true);
 assert.ok(zoom.canceled&&!zoom.onfinish);
 enterMill();
 zoom.onfinish();
 assert.match(box.innerHTML,/tabindex="-1">La Meule</);
-assert.doesNotMatch(box.innerHTML,/class="ludus-cour"/);
+assert.doesNotMatch(box.innerHTML,/class="carte-batiment"/);
 room("hall");
 ctx.matchMedia=()=>({matches:true});
 enterMill();

@@ -229,8 +229,8 @@
     {
       "cle": "icones-dortoir",
       "famille": "Icônes du dortoir",
-      "nombre": 24,
-      "ou": "Parchemin du dortoir : agrandir, améliorer, quartier, mercenaires, lit, chevrons. Dispensaire : améliorer les bains, le sauna, le dispensaire. La brique « Améliorer » des autres bâtiments (14 cartes, une commune aux salles de l'École : le cristal ; le grimoire pour l'École) et « Assigner un professeur » (Idan84/Mercenaires#1103).",
+      "nombre": 34,
+      "ou": "Parchemin du dortoir : agrandir, améliorer, quartier, mercenaires, lit, chevrons. Dispensaire : améliorer les bains, le sauna, le dispensaire. La brique « Améliorer » des autres bâtiments (14 cartes, une commune aux salles de l'École : le cristal ; le grimoire pour l'École) et « Assigner un professeur » (Idan84/Mercenaires#1103) ; celle de chaque salle du Ludus et de l'Académie de la survie (Idan84/Mercenaires#1121).",
       "pourquoi": "Les actions et les repères du dortoir.",
       "fichiers": "assets/dormitory/icones/<nom>.webp",
       "affichage": "76 px de large et 70 px de haut au plus ; lit 42 px, chevrons 24 px.",

@@ -4,7 +4,7 @@ Tenu par JC (Claude Code), mis à jour à chaque étape (Idan, 2026-12-27 : « F
 tout ce qui doit etre fait pour ne pas oublier »). Ce n'est pas une source de règles : les décisions de jeu vivent dans
 `docs/design/`. Une case cochée part de la liste à l'étape suivante.
 
-Dernière mise à jour : 2026-12-27 (nuit : la feuille de route partagée d'Idan).
+Dernière mise à jour : 2026-12-28 (le ménage : les cases cochées du 27 sont parties, les restes techniques notés).
 
 ## Feuille de route partagée
 
@@ -46,6 +46,29 @@ charge ; sans nom, c'est encore à répartir.
 - [ ] Une salle de torture dans le cachot.
 - [ ] Un village au camp : des taxes (assurance incendie) ; le recrutement de désignés volontaires parmi les
   villageois ; y placer les bûcherons et les mineurs, et des artisans pour les gemmes et la fabrication d'objets.
+- [ ] Un « Happiness Manager » dans la compagnie (Idan, 2026-12-28 : « Ca manque vraiment je crois... ») ; Idan y
+  réfléchit encore, avec le tableau « Architecture des bâtiments ».
+
+## Fait le 2026-12-28
+
+- [x] Types de dégâts : les dix types d'Idan ; plus de dégâts corrosifs, ni de protection à l'acide sur les armures.
+- [x] Matière cachée de chaque objet (Métal, Tissu, Bois, Cuir, Bijoux, Poudre), la même du T1 au T4.
+- [x] Tier et qualité : une seule notion (Idan : « En fait Tier et qualité, c'est la même chose ») ; les valeurs
+  finales des objets n'ont pas bougé.
+- [x] Issues déjà réglées, fermées : Idan84/Mercenaires#283 (l'ancienne nomination de l'Intendant n'existe plus),
+  Idan84/Mercenaires#656 (les 20 images d'Illusion et de Télékinésie sont en place), Idan84/Mercenaires#60 (le jeu
+  est sur Hostinger).
+
+## Technique (JC)
+
+Des bugs et des restes sans règle à trancher ; rien ne change dans les règles validées.
+
+- [ ] Idan84/Mercenaires#508 : un professeur accepté pour un élève déjà en cours n'aide qu'au surlendemain ; annuler
+  le second de deux contrats signés le même jour peut remettre son offre dans la case du premier.
+- [ ] Idan84/Mercenaires#308 : une demande du lieutenant qui échoue n'entre pas dans l'Historique du mercenaire (la
+  pop-up et le journal la montrent) ; la phrase d'échec est à proposer à Idan.
+- [ ] `enemy-archetypes.json` garde une colonne `qualite` que le jeu ne lit plus ; le bestiaire de la Design Lab et
+  `asset-coverage.js` s'en servent encore : leur faire prendre le nom du tier.
 
 ## Factorisation (audit du 2026-12-27)
 
@@ -58,48 +81,10 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 218 do
 
 Étape 3, les grosses retouches du design (une planche avant / après à chaque fois) :
 
-- [x] Bouton brun et rouge dans le jeu : `.cap-btn`, coins préservés, survol rouge, même couleur de texte, texte
-  placé comme le « Discuter » de la bible (galerie, Mémorial, Journal, arrivée en mission, Intendance, marchés).
-- [x] Galerie : l'onglet choisi (« Tous ») est le bouton rouge commun, coins préservés.
-- [x] Bouton commun toujours rouge (Idan, 2026-12-27 : « Il n'y a pas de bouton brun normalement ! ») ; au survol et à
-  l'appui, l'effet du bouton de la charte. Le texte du bouton n'hérite plus du parchemin (galerie).
-- [x] Bible : `.bouton-eq` (tiroir Équipement) découpé en neuf morceaux, coins préservés.
-- [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
-- [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et
-  `--parchemin-ombre` ; rien n'a bougé à l'écran.
-- [x] Gabarit des parchemins (Idan, 2026-12-27) : rien sous le nom (« Vire la ligne sous le nom. Elle ne doit jamais
-  etre là » : ni effet du niveau, ni description du lieu, ni ligne vide) ; sous « Améliorer », toujours une phrase, un
-  principe sans chiffre (27 écrites ; `parchemins.test.js` y veille).
 - [ ] Air sous l'en-tête des parchemins : 24 px sous la carte du maître, 14 sous un menu, 16 au hall de l'École, environ
   32 au Dortoir (l'écart de grille de chaque feuille). Un seul jeton, à proposer à Idan avec une planche.
-- [x] Parchemins : une seule règle pour tous (Idan, 2026-12-27 : « l'harmonisation, c'est pas qu'un probleme visuel,
-  c'est aussi un probleme de maintenance. On change un truc, ça doit changer partout ») : `commun.css`, bord 80 px et
-  ombre du camp en jetons ; création (100 → 80) et École (68 → 80, ombre du camp) suivent ; recrues, discussions,
-  bande de l'École et bulle des tags lisent le jeton (leur part du bord).
-- [x] Rouge : #7a1f1c partout, bordeaux et titres (Idan, 2026-12-27 : « On met partout 7a1F1c ») : un seul jeton,
-  `--bordeaux` dans `commun.css`, lu par le jeu, la création, la fiche complète et la charte.
-- [x] Fiche complète dans le jeu (Idan, 2026-12-27 : « Bible : 1 ») : ses sources dans `prototype-web/fiche-complete/`
-  (un CSS, un HTML, des textes par bloc), rassemblées par `scripts/build-fiche-complete.js` ; la bible n'est plus lue.
 - [ ] Bulles : une seule bulle pour le jeu et la fiche complète, avec le nouveau design d'Idan (« encore ancien
   design ») ; la fiche en a trois à elle (graphe d'Évolution, roue de Magie, traits).
-- [x] Cartouche du nom identique sur la fiche complète, la fiche au survol et la fiche pop-up (réponse D4) : la fiche
-  complète passe par `CultureCuirs.cartouche`, avec les réglages du kit.
-- [x] La section `cuirs` de l'export (recopiée à la main dans `build-fiche-complete.js`) est retirée : plus rien
-  ne la lisait.
-- [x] Recette des cuirs : plus de copie dans `styles.css` (`.hc-leather` lit les seules variables du module).
-- [x] Bible : la recette des cuirs dans `css_commun` reste ; c'est le repli de la page de la bible (le jeu pose les
-  variables de `culture-cuirs.js` sur chaque bloc).
-- [x] Bible : `.bouton--off` (Discuter grisé) lit le grisé commun (`--grise-*`, valeurs en repli pour la page).
-- [x] Fiche complète : le CSS recopié de bloc en bloc mis en commun (`prototype-web/fiche-complete/familles/` :
-  Équipement, En bref, Compagnon, registre, Journal ; 146 copies en moins). Chaque bloc garde ses règles dans le même
-  ordre (vérifié bloc par bloc). Restent quelques coïncidences d'une règle et les trois de l'Évolution, placées après
-  une règle propre à chaque bloc.
-- [x] Infobulles du jeu : plus aucun `title=` natif, la bulle du jeu partout (`pictos.test.js` y veille).
-- [x] Fiche complète : les `title` des blocs de la bible deviennent la bulle du jeu à l'affichage (sauf s'ils répètent
-  le texte, comme « Discuter » au camp) ; la bulle se trouve dans le shadow DOM des blocs.
-- [x] Marché de Serge et marchands : « Pas assez d’or », le mot commun, en bulle.
-- [x] Images en double : l'arrivée en mission lit les images du kit, des pictos et de la fiche (cinq copies, octet pour
-  octet ; les variantes, fonds et bêtes, restent).
 
 Étape 4, au fil de l'eau (ce qui ne casse rien aujourd'hui) :
 
@@ -116,22 +101,14 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 218 do
 - [ ] Classes d'armure : quatre tables en code, une seule dans les données.
 - [ ] Dépenses du matin et lignes du journal.
 - [ ] Le féminin d'un mercenaire est encore testé à trois endroits (`missionFeminine`, `directorFill`, `isFemale`).
-- [x] Audit des règles, points 12 à 17 (Idan, 2026-12-27 : « Les 17 règles ») : une seule source chacune, rien n'a
-  changé en jeu. La courbe des jets (`odds.js`), l'appui de l'intendant (`old-steward.js`), le Toucher d'un sort
-  (celui du tir), le tour de négociation (`tavern.js`), le gabarit (`body-size.js`), la pause et la place des élèves
-  (`agenda.js`, `roomLearners`), le recul des écoles opposées (`progression.js`). `regles-uniques.test.js` y veille.
-- [x] Audit des règles, points 9 à 11 et 18 à 25 (Idan, 2026-12-27) : une source chacune, rien n'a changé en jeu. La
-  puissance de charge (`combat-engine.js`, chargePower), qui peut partir (`canJoinExpedition`), les armes, leur
-  catégorie, les styles, le bouclier et les deux mains (`martial.js`), le tier et la qualité d'un objet
-  (`item-rules.js`), l'accès aux ailes (`school-training.js`, allows ; le conseil vers l'aile d'un autre est refusé),
-  l'aura (`auraFormula`), la monture prête (`stables.js`, readyFor), le salaire du contrat et le salaire affiché
-  (`tavern.js`). Points 9, 10, 11, 19 et 24 vérifiés avant : rien à trancher.
 - [ ] Réduire les doublons connus en touchant chaque zone.
 
 ### À trancher par Idan
 
 - [ ] Cartouche du nom : Idan voulait y régler le voile sombre (dans la Design Lab) ; « On n'y touche pas pour
   l'instant ». Ses réglages du 28/11 pour les Elfes noirs (voile 15 %, grain 260) ne sont plus lus (D4).
+- [ ] Le tri des objets s'appelle encore « Qualité » à l'écran (c'est le tier) : garder ce mot ou le changer.
+- [ ] Potions, manuels et montures : sans matière (proposition de JC, à confirmer).
 
 ## À peaufiner avant la sortie
 
@@ -144,10 +121,6 @@ Pas prioritaire (Idan, 2026-12-27 : « questions à peaufiner avant de commercia
 
 Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, les images et ce que dit la PR.
 
-- [x] Idan84/Mercenaires#1110 et Idan84/Mercenaires#1111 — Ludus : les 10 cours interactives (zoom de 10 % vers la
-  salle), les 50 fonds de salles selon leur niveau, les titres 1 et 2 du Réfectoire inversés (Idan : « ça vient de
-  moi »). CI réparée par JC, fusionnées dans `test` (Idan, 2026-12-27). La règle du fond de la cour, identique à celle
-  du hall de l'École, est mise en commun dans `training-building.css`.
 - [ ] Idan84/Mercenaires#1112 — commande à Chatty : les images des cartes « Améliorer » des salles (Ludus d'abord,
   puis Académie de la survie, Fines Lames, Grange, salles uniques) et de la Cave ; 31 cases vides en attendant.
   Idan84/Mercenaires#1093 (les 14 images de bâtiments) est livrée et fermée.

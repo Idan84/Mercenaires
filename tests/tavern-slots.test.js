@@ -138,7 +138,7 @@ const papers=Array.from({length:400},(_,i)=>paperBox.f(i));
 assert.deepEqual([...new Set(papers.map(p=>p.paper))].sort(),[1,2,3,4,6,7,8],"sept feuilles, sans la 5");
 assert.deepEqual(paperBox.f(42),paperBox.f(42),"toujours le même papier pour le même candidat");
 assert.ok(papers.every(p=>/^--tone:(0\.9\d*|1\.0[0-2]\d*);--hue:-?\d+\.\d deg;--sat:(1|\.72)$/.test(p.style.replace("deg"," deg"))),"teint des annonces");
-assert.match(ui,/<button type="button" class="mission-btn recruit-talk-btn" data-tavern-open="\$\{m\.id\}">Aller lui parler<\/button>/);
+assert.match(ui,/<button type="button" class="cap-btn cap-btn--plein recruit-talk-btn" data-tavern-open="\$\{m\.id\}">Lui parler<\/button>/,"le bouton rouge entier, « Lui parler » (Idan, 2026-12-28)");
 // Réglages du même jour (« un background noir 60% + floutage », « Garde de l'espace quand le texte doit faire deux lignes »,
 // « Réduis un peu le bouton … par rapport aux icônes d'interface », tailles réglées sur les barres des Elfes).
 assert.match(css,/#tavern-recruits-view::before\{content:"";position:fixed;inset:0;z-index:0;[^}]*border-image:url\("assets\/creation\/parchemin\.webp"\) 180 fill \/ var\(--parchemin-bord\) stretch/,"un grand parchemin sur tout l'écran, à la place du voile");
@@ -158,7 +158,8 @@ assert.match(css,/\.recruit-card\{[^}]*width:var\(--recruit-card-w\);padding:22p
 assert.match(css,/\.recruit-track\{[^}]*gap:42px;/,"les cartes écartées de 42 px");
 assert.match(css,/\.recruit-days\{font:italic 600 17px\/1\.2 var\(--police-texte\);[^}]*white-space:nowrap\}/,"la petite phrase plus grosse et plus grasse");
 assert.match(index,/family=EB\+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap/,"l'italique gras chargé");
-assert.match(css,/\.recruit-card \.recruit-talk-btn\{flex:none;width:180px;min-width:0;height:61px;padding:0 0 2px;font-size:12\.5px\}/,"180 × 61, aux proportions de l'image");
+assert.match(css,/\.recruit-card \.recruit-talk-btn\{flex:none;width:180px;min-width:0;--cap-h:61px;font-size:20px\}/,"180 × 61, aux proportions de l'image");
+assert.match(css,/\.cap-btn--plein\{height:var\(--cap-h\);[^}]*--cap-haut:0px;--cap-bas:0px;--cap-coin:calc\(var\(--cap-h\) \/ 4\)\}/,"la hauteur fixe les coins : l'image n'est jamais écrasée");
 assert.ok(Math.abs(180/61-760/257)<.01,"le bouton garde les proportions de bouton.webp");
 assert.match(ui,/originPhrase\(\{people:m\.people\|\|"",culture:m\.culture\|\|"",ascendance:m\.ascendance\|\|""\}\)/,"l'origine comme sur la fiche au survol, ascendance comprise");
 assert.match(ui,/\$\{m\.ascendance\?renderPicto\("ascendance",m\.ascendance,\{size:null\}\):""\}/,"la goutte de l'ascendance, s'il en a une");

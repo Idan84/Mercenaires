@@ -152,12 +152,12 @@ function campBuildingAction(c,code,level,buttonClass="primary",icons=false){
 // Entraînement libre (Idan, 2026-11-02) : les élèves du jour dans une salle (entrées de camp.schoolDay).
 // Apprentissage des sorts (Idan, 2026-11-02) : un élève qui apprend un sort prend aussi une place de sa salle ; de même à
 // l'Académie pour une armure (2026-11-03).
+// Les élèves d'une salle : campaign.js, roomLearners.
 function schoolStudents(c,code){
   const rules=campaignRules(),day=rules.schoolDayOf?rules.schoolDayOf(c):null;
-  const learners=rules.spellStudy?rules.spellStudy.studiesOf(c).filter(s=>s.room===code).map(s=>({id:s.studentId,spell:s.spellName})):[];
-  const armor=rules.armorStudy&&code===rules.armorStudy.HALL?rules.armorStudy.studiesOf(c).map(s=>({id:s.studentId,learn:`l’armure ${s.type.toLocaleLowerCase("fr")}`})):[];
-  const poison=rules.poisonStudy&&code===rules.poisonStudy.HALL?rules.poisonStudy.studiesOf(c).map(s=>({id:s.studentId,learn:"l’empoisonnement"})):[];
-  return [...learners,...armor,...poison,...(day?day.entries.filter(e=>e.code===code):[])];
+  const learners=(rules.roomLearners?rules.roomLearners(c,code):[]).map(({kind,study:s})=>kind==="spell"?{id:s.studentId,spell:s.spellName}
+    :{id:s.studentId,learn:kind==="armor"?`l’armure ${s.type.toLocaleLowerCase("fr")}`:"l’empoisonnement"});
+  return [...learners,...(day?day.entries.filter(e=>e.code===code):[])];
 }
 function schoolStudentsTitle(c,students){
   const name=id=>c.company.roster.find(m=>m.id===id)?.name||"?";
@@ -579,13 +579,14 @@ function openBuildingPage(code){
   openCampScene("building");
   if(typeof gameAction==="function") gameAction("Destination : "+row.nom+".");
 }
-// En pause (Idan, 2026-12-01 : « En pause » ; « Une fois reposé ») : parti en mission, ou pas encore reposé (blessé,
-// fatigué), son apprentissage ou son dressage attend ; sa place aussi. {now, planned} : ce qu'on écrit, ou null.
+// En pause (la règle : game-core/agenda.js, pauseOf) : parti en mission, ou pas encore reposé (blessé, fatigué), son
+// apprentissage ou son dressage attend ; sa place aussi. {now, planned} : ce qu'on écrit, ou null.
 function campPause(c,m){
   if(!c||!m) return null;
+  const pause=MercenairesAgenda.pauseOf(c,m,campaignRules().awayOf);
   const rested="reposé"+(String(m.sex||"").toLowerCase().startsWith("f")?"e":"");
-  if(campaignRules().awayOf?.(c,m.id)) return {now:`en mission : reprend à son retour, une fois ${rested}`,planned:`entre à son retour de mission, une fois ${rested}`};
-  if(m.recovery) return {now:`au repos : reprend une fois ${rested}`,planned:`entre une fois ${rested}`};
+  if(pause==="mission") return {now:`en mission : reprend à son retour, une fois ${rested}`,planned:`entre à son retour de mission, une fois ${rested}`};
+  if(pause==="repos") return {now:`au repos : reprend une fois ${rested}`,planned:`entre une fois ${rested}`};
   return null;
 }
 

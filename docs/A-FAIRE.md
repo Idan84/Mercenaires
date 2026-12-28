@@ -4,14 +4,55 @@ Tenu par JC (Claude Code), mis à jour à chaque étape (Idan, 2026-12-27 : « F
 tout ce qui doit etre fait pour ne pas oublier »). Ce n'est pas une source de règles : les décisions de jeu vivent dans
 `docs/design/`. Une case cochée part de la liste à l'étape suivante.
 
-Dernière mise à jour : 2026-12-27 (soir : gabarit des parchemins, réponses d'Idan).
+Dernière mise à jour : 2026-12-27 (nuit : la feuille de route partagée d'Idan).
+
+## Feuille de route partagée
+
+Idan, 2026-12-27 : « Tiens pour la task list à faire, on va se le partager ! ». Le nom entre parenthèses dit qui s'en
+charge ; sans nom, c'est encore à répartir.
+
+### Idan
+
+- [ ] Finir les cultures (11 sur 32).
+- [ ] Revoir la génération des personnages (l'artefact est en place).
+- [ ] Avancer sur les gemmes.
+
+### À plusieurs
+
+- [ ] Refonte de la carte de survol de l'équipement : contenu et design (JC et Idan).
+- [ ] Avancer sur les graphismes des pages (Chatty et Idan).
+
+### Combat
+
+- [ ] Faire l'interface (voir aussi le cadre du combat, dans les chantiers en attente).
+
+### Missions
+
+- [ ] Faire quelques missions en pur génératif.
+- [ ] Commencer à penser les campagnes.
+
+### Bestiaire
+
+- [ ] Étoffer le bestiaire.
+- [ ] Ajouter les autres montures (Idan : « beaucoup... »).
+
+### Avatars
+
+- [ ] Continuer à avancer tranquillement dessus.
+
+### Idées (pas encore des règles)
+
+- [ ] Faire une revue des vieilles idées.
+- [ ] Une salle de torture dans le cachot.
+- [ ] Un village au camp : des taxes (assurance incendie) ; le recrutement de désignés volontaires parmi les
+  villageois ; y placer les bûcherons et les mineurs, et des artisans pour les gemmes et la fabrication d'objets.
 
 ## Factorisation (audit du 2026-12-27)
 
 Fait : étape 1 (les règles écrites deux fois), étape 2 (les textes et les mots), étape 3 (le design commun : grisé,
-bouton brun et rouge, croix, bulle du jeu, parchemin du camp, cartouche du nom, cuirs ; `prototype-web/commun.css`,
+bouton rouge, croix, bulle du jeu, parchemin du camp, cartouche du nom, cuirs ; `prototype-web/commun.css`,
 `.cap-btn`), sauf ce qui attend un choix d'Idan (« À trancher »). L'étape 4 se fait au fil de l'eau, en touchant chaque
-zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 doublons connus).
+zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 218 doublons connus).
 
 ### Je peux le faire seul
 
@@ -20,6 +61,8 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [x] Bouton brun et rouge dans le jeu : `.cap-btn`, coins préservés, survol rouge, même couleur de texte, texte
   placé comme le « Discuter » de la bible (galerie, Mémorial, Journal, arrivée en mission, Intendance, marchés).
 - [x] Galerie : l'onglet choisi (« Tous ») est le bouton rouge commun, coins préservés.
+- [x] Bouton commun toujours rouge (Idan, 2026-12-27 : « Il n'y a pas de bouton brun normalement ! ») ; au survol et à
+  l'appui, l'effet du bouton de la charte. Le texte du bouton n'hérite plus du parchemin (galerie).
 - [x] Bible : `.bouton-eq` (tiroir Équipement) découpé en neuf morceaux, coins préservés.
 - [x] Croix de fermeture : `.croix` pour tous les parchemins (Dortoir, Construction, salles, Dispensaire, galerie).
 - [x] Cadre du parchemin du camp : une seule règle (Dortoir et salles, avant-combat, Cantine), `--parchemin-bord` et
@@ -73,10 +116,16 @@ zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 225 do
 - [ ] Classes d'armure : quatre tables en code, une seule dans les données.
 - [ ] Dépenses du matin et lignes du journal.
 - [ ] Le féminin d'un mercenaire est encore testé à trois endroits (`missionFeminine`, `directorFill`, `isFemale`).
-- [ ] Audit des règles, points 9 à 25 : valeur par tier, salles accessibles, aura et fouet, tour de négociation (trois
-  fois), appui de l'intendant, Toucher d'un sort, gabarit des montures, pause des apprentissages, régression des écoles,
-  puissance de charge, compagnon prêt, qui peut partir, valeur d'une arme, bouclier et arme à deux mains, effets de la
-  qualité, salaire lu, styles de combat.
+- [x] Audit des règles, points 12 à 17 (Idan, 2026-12-27 : « Les 17 règles ») : une seule source chacune, rien n'a
+  changé en jeu. La courbe des jets (`odds.js`), l'appui de l'intendant (`old-steward.js`), le Toucher d'un sort
+  (celui du tir), le tour de négociation (`tavern.js`), le gabarit (`body-size.js`), la pause et la place des élèves
+  (`agenda.js`, `roomLearners`), le recul des écoles opposées (`progression.js`). `regles-uniques.test.js` y veille.
+- [x] Audit des règles, points 9 à 11 et 18 à 25 (Idan, 2026-12-27) : une source chacune, rien n'a changé en jeu. La
+  puissance de charge (`combat-engine.js`, chargePower), qui peut partir (`canJoinExpedition`), les armes, leur
+  catégorie, les styles, le bouclier et les deux mains (`martial.js`), le tier et la qualité d'un objet
+  (`item-rules.js`), l'accès aux ailes (`school-training.js`, allows ; le conseil vers l'aile d'un autre est refusé),
+  l'aura (`auraFormula`), la monture prête (`stables.js`, readyFor), le salaire du contrat et le salaire affiché
+  (`tavern.js`). Points 9, 10, 11, 19 et 24 vérifiés avant : rien à trancher.
 - [ ] Réduire les doublons connus en touchant chaque zone.
 
 ### À trancher par Idan

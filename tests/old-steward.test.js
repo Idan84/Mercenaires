@@ -41,6 +41,8 @@ const state={day:3,company:{captainId:1,intendantId:null,roster,oldSteward:old.s
 assert.equal(old.present(state),true);
 const cruxor=steward.personOf(state);
 assert.deepEqual([cruxor.id,cruxor.name,cruxor.npc,cruxor.skills.camp.Intendance],[ID,"Cruxor Limortel",true,30]);
+// Son image comme avatar, depuis la racine du site : sans elle, ses initiales dans les discussions (Idan, 2026-12-28).
+assert.deepEqual(cruxor.avatar,{id:"cruxor",portrait:"/assets/intendance/cruxor.webp",full:"/assets/intendance/cruxor.webp"});
 assert.equal(steward.stewardOf(state),null,"aucun mercenaire n'est intendant");
 assert.ok(!roster.some(m=>m.id===ID),"il n'est pas dans la compagnie : ni salaire, ni place au dortoir");
 

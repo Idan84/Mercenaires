@@ -316,7 +316,8 @@ assert.ok(at("/core/spell-manuals.js")>0&&at("/core/spell-manuals.js")<at("/core
 assert.ok(at("spell-study-ui.js")>0);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/if\(typeof logSpellStudy==="function"\) logSpellStudy\(report\.study\);/);
 // Occupé au camp, il part quand même ; seul le Cachot le retient (Idan, 2026-12-01).
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"),/const eligible=allCharacters\(\)\.filter\(c=>!away\(c\)&&!blocked\(c\)\);/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"),/const available=game\.campaign\?allCharacters\(\)\.filter\(c=>campaignRules\(\)\.canJoinExpedition\(game\.campaign,c\)\)/);
+assert.match(fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8"),/function canJoinExpedition\(state,m\)\{ return Boolean\(m\)&&isAvailable\(m,state\)&&!missionBlocker\(state,m\); \}/,"ni poste ni activité : seuls la blessure, l'expédition et le Cachot retiennent");
 // Son cartouche dit où il est, le survol ce que devient son activité ; à l'École, « en pause » pendant la mission.
 const missionUi=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 assert.match(missionUi,/const MISSION_CAMP_ACTIVITY=\{spell:"À l’École",armor:"À l’Académie",poison:"Au Labo",taming:"Au dressage",\s*lumber:"À la Cabane",mine:"À la Guilde",palace:"Au Palais"\};/);

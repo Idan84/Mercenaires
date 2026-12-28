@@ -289,22 +289,15 @@
     // (Crachat de venin : la Maîtrise du lanceur, la portée de la sarbacane). over.terrainDodge : l'Esquive du terrain de
     // la cible (sa case et son arête ; grille carrée, doc 04 : « oui pour les sorts qui volent ») ; over.heightDiff :
     // hauteur du lanceur − hauteur de la cible (altitude, comme un tir).
+    // Une seule règle : le Toucher du tir du moteur (combat-engine.js, hitProbability ; audit, Idan, 2026-12-27), avec la
+    // Maîtrise et la portée du sort. Depuis le camouflage, la cible ne se défend pas avec sa Perception (Frappe dans le dos
+    // V1) ; taille de la cible, altitude et Esquive du terrain comme pour une flèche.
     function hitChance(caster,target,code,over={}){
-      const reach=over.reach??range(caster,code),distance=combat.axialDistance(caster,target),m=over.mastery??mastery(caster,code);
-      // Depuis le camouflage, la cible ne se défend pas avec sa Perception (Frappe dans le dos V1).
-      const defensivePerception=caster.camouflaged&&caster.team!==target.team?0:combat.statWithGear(target,"Perception");
-      let delta=combat.effectiveDexterity(caster)
-        +0.2*(2*m+combat.statWithGear(caster,"Perception")+combat.effectiveSpeed(caster))
-        -combat.effectiveDodge(target)
-        -0.2*(defensivePerception+combat.effectiveSpeed(target));
-      const free=Math.ceil(reach/4);
-      if(distance>free&&reach>free) delta-=40*(distance-free)/(reach-free);
-      delta+=(combat.ALTITUDE?.hitPerLevel??10)*(Number(over.heightDiff)||0);
-      // Une grande créature est plus facile à toucher (combat-engine.js, sizeHitBonus).
-      if(typeof combat.sizeHitBonus==="function") delta+=combat.sizeHitBonus(target);
-      // L'Esquive du terrain de la cible (grille carrée, doc 04 : elle compte contre les sorts qui volent comme une flèche).
-      delta-=Number(over.terrainDodge)||0;
-      return clamp(10+80/(1+Math.exp(-delta/20)),10,90);
+      const m=over.mastery??mastery(caster,code);
+      return combat.hitProbability(caster,target,"ranged",combat.axialDistance(caster,target),{
+        mastery:{categoryScore:m,weaponScore:m},reach:over.reach??range(caster,code),
+        backstab:Boolean(caster.camouflaged&&caster.team!==target.team),
+        heightDiff:over.heightDiff,terrainDodge:over.terrainDodge});
     }
     // Précision d'une zone (Boule de feu) : base + part × Maîtrise − perte × distance, de 10 à 95 %.
     function precisionChance(caster,code,distance){

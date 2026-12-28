@@ -13,7 +13,8 @@ prix dépendent de l'affinité et de **l'intendant**, les tiers de la **renommé
 - Chaque matin, un marchand passe au camp avec une probabilité de **30 % + 4 % par étoile de renommée** (15 niveaux) :
   38 à 42 % pour une compagnie neuve, 54 % à 1 étoile d'argent, 90 % à 5 étoiles d'or. Il reste **la journée** et repart
   le lendemain matin. Il est tiré dans la liste selon son poids.
-- La **notification du jour** annonce son arrivée ; le bouton **Marchand** du camp porte son nom (grisé sans marchand).
+- La **notification du jour** annonce son arrivée ; le bouton **Marchand** du camp porte son nom. Il n'est jamais
+  grisé : Serge, le marchand du village, est toujours là (Idan, 2026-12-27).
 
 ## 3 — Un marchand (Idan, 2026-10-31)
 

@@ -115,7 +115,7 @@ function rosterFacetProfiles(members){
     const lien=aff?affinityPresentation(aff.total,c):null,coeurs=lien?.filled;
     const affLabel=coeurs==null?null:`${coeurs} cœur${coeurs>1?"s":""}`;
     if(affLabel) ordres.affinite.set(affLabel,coeurs);
-    const salary=Number(c.contract?.dailySalary??c.salary)||0;
+    const salary=MercenairesTavern.dailySalaryOf(c);
     const tranche=Math.floor(salary/10)*10,salLabel=captain?null:`${tranche} à ${tranche+9} PO`;
     if(salLabel) ordres.salaire.set(salLabel,tranche);
     const title=characterTitle(c,ownTags);

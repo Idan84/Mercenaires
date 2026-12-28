@@ -194,6 +194,19 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
   transparence va sur les pièces du pion (ombre, écu, socle), jamais sur le pion entier, qui perdrait sa 3D (l'écu se
   coucherait sur le plateau).
 
+### Chargement, placement et caméra (Idan, 2026-12-27)
+
+- **Chargement** : « commencer à calculer avant que ça charge […] avec une barre de chargement ». En vue ISO, la carte
+  reste cachée sous une barre tant que le sol peint et toutes ses images (décors, maisons, arêtes, pions) ne sont pas
+  prêts ; la bannière de phase et la fenêtre du premier tour attendent la fin. Le sol et les décors se préparent déjà
+  pendant le récit de l'éclaireur. Au bout de 15 secondes, la carte s'affiche quand même.
+- **Placement** : « on voit pas les limites d'où on peut se placer ». Hors de la bande de déploiement, les cases
+  s'assombrissent, qu'un homme soit choisi ou non, dans les deux vues.
+- **Caméra** : « Au chargement de la carte », elle zoome sur celui de nos hommes qui jouera le premier ; l'assaut lancé,
+  elle repart sur celui qui joue.
+- **Modes** : un second clic sur le bouton du mode choisi (Attaquer à distance, Se déplacer…) l'annule (« je ne peux
+  pas dé-cliquer »).
+
 ### Le cadre du combat, à refaire (Idan, 2026-12-27)
 
 - Idan : « tout le cadre du moteur est à refaire (aussi bien dans le fond et la forme) et je voudrais dans tous les cas

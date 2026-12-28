@@ -79,9 +79,12 @@ const magicSchoolUi=(()=>{
       if(!n||n>level) return "";
       return `<img alt="" draggable="false" style="${rect(bounds)}" src="${dir}${name}-${tag(n)}-E${tag(level)}.webp">`;
     }).join("");
+    // Une salle pas encore construite ne se clique pas : on la bâtit par « Construire une salle » (Idan, 2026-12-27 : « On
+    // vire le clic possible sur les salles non construites. On a le bouton construction »).
     const hits=labels[selected]?"":Object.entries(doors).map(([key,bounds])=>{
       const code=codeOf(key),row=rules.campBuildingRow(code),n=rules.buildingLevel(c,code);
-      const text=row.nom+" · "+(n?"Niveau "+fmt(n):"À construire");
+      if(!n) return "";
+      const text=row.nom+" · Niveau "+fmt(n);
       return `<button type="button" class="magic-hit" data-school="${code}" style="${rect(bounds)}"
         aria-label="${esc(text)}" aria-pressed="${selected===code}"><span>${esc(text)}</span></button>`;
     }).join("");

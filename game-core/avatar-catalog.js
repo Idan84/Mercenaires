@@ -15,10 +15,12 @@
 // - L'identifiant (« ogre-012 ») ne dépend que du peuple et du numéro : retaguer ou renommer une image
 //   ne change pas l'avatar des parties sauvegardées.
 (function(root,factory){
-  const api=factory();
+  // Les armes : le bouclier (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesAvatarCatalog=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
   const PROFILES={"Corps à corps":"melee","Distance":"ranged","Magie":"magic"};
   const SEXES={femme:["F","Femme","Femelle"],homme:["M","H","Homme","Masculin","Mâle"]};
   const TAG_FAMILIES=["culture","origin","alignment","ascendance","profile","magic","weapon"];
@@ -243,7 +245,7 @@
     // mot de chaque arme, « bouclier » pour un bouclier, l'attaque naturelle à défaut, sans doublon.
     const armes=new Map((rowsOf(reference.weapons)).map(w=>[w.nom,w]));
     const parArmes=a=>{
-      const mots=(a.armes||[]).map(n=>/Boucliers/.test(armes.get(n)?.domaine||"")?"bouclier":String(n).split(/\s+/)[0]);
+      const mots=(a.armes||[]).map(n=>Martial.isShield(armes.get(n))?"bouclier":String(n).split(/\s+/)[0]);
       if(!mots.length&&a.attaque?.nom) mots.push(String(a.attaque.nom).split(/\s+/)[0]);
       return cle([...new Set(mots)].join(" "));
     };

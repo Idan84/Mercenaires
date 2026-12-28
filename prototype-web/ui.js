@@ -81,7 +81,7 @@ function characterRow(c,hero=false,extra=""){
   const status=rosterStatus(c);
   // Le capitaine n'a pas de salaire (pas de contrat ; Idan, 2026-12-20 : « Le capitaine a un salaire indiqué… même si cette
   // page n'est pas encore faite ») : sa carte ne montre pas la ligne du salaire.
-  const salary=Number(c.contract?.dailySalary??c.salary)||0;
+  const salary=MercenairesTavern.dailySalaryOf(c);
   const fullName=[c.firstName,c.familyName].filter(Boolean).join(" ")||c.name||"Mercenaire";
   return `<button type="button" class="roster-card ${captain?"roster-captain":""}${lieutenant?" roster-lieutenant":""}" data-character-id="${esc(c.id)}" aria-label="Voir la fiche de ${esc(fullName)}">
     <span class="roster-card-visual">
@@ -188,7 +188,7 @@ let rosterSortKey="reputation";
 let rosterSortDescending=true;
 
 function rosterSortValue(c,key) {
-  if(key==="salary") return Number(c.contract?.dailySalary??c.salary)||0;
+  if(key==="salary") return MercenairesTavern.dailySalaryOf(c);
   if(key==="affinity") return captainAffinity(c)?.total??null;
   return Number(c.reputation)||0;
 }
@@ -658,7 +658,7 @@ function gearKind(slot,item){
   if(item?.itemType==="potion") return "flask";
   if(item?.itemType==="manual") return "book";
   if(item?.itemType==="mount") return "mount";
-  if(item?.itemType==="weapon") return /Boucliers/.test(String(item.category||""))?"shield":item.combatFamily==="ranged"?"ranged":"melee";
+  if(item?.itemType==="weapon") return MercenairesMartial.isShield(item)?"shield":item.combatFamily==="ranged"?"ranged":"melee";
   if(item?.itemType==="armor") return "armor";
   if(/^ring_/.test(slot.id)) return "ring";
   if(/^belt_item_/.test(slot.id)) return "pouch";
@@ -899,13 +899,8 @@ function renderSituation(c) {
 // Capitaine (Idan, 2026-10-24) : à la place du salaire, son aura au combat (captain.aura.*, combat-engine.js) :
 // 35 % de son Courage + 25 % de son Charisme, équipement compris.
 function captainAuraBox(c){
-  const value=(code,fallback)=>{
-    const v=Number((game.referenceData?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(v)?v:fallback;
-  };
-  const range=value("captain.aura.range_hex",10);
-  const courage=value("captain.aura.courage_ratio",0.35),charisma=value("captain.aura.charisma_ratio",0.25);
-  const bonus=combatEngine().captainAuraBonus({character:c,activeSet:1});
+  const engine=combatEngine(),{range,courage,charisma}=engine.AURA;
+  const bonus=engine.captainAuraBonus({character:c,activeSet:1});
   return `<div class="sheet-pay sheet-pay--captain"><span><small>Aura du capitaine</small><em>Sur le champ de bataille, ses alliés à ${fmt(range)} cases ou moins gagnent ${fmt(courage*100)}&nbsp;% de son Courage et ${fmt(charisma*100)}&nbsp;% de son Charisme, équipement compris.</em></span><strong>+${fmt(bonus)} Courage</strong></div>`;
 }
 
@@ -983,7 +978,7 @@ function renderProfileTab(c){
   const stars=starRules().personal(c.reputation);
   const alignments=typeof alignmentNames==="function"?alignmentNames():[];
   const affinity=renderCaptainAffinity(c);
-  const salary=c.contract?.dailySalary??c.salary??0;
+  const salary=MercenairesTavern.dailySalaryOf(c);
   const bonus=c.contract?.missionBonus??tavernRules().missionBonusDemand(c);
   return `<section class="sheet-profile">
     <aside class="sheet-portrait">
@@ -1209,13 +1204,15 @@ function skillChildren(parent){
 // catégorie (doc 04 : toucher, blesser, vitesse) ; une catégorie d'armes ne montre plus sa propre valeur mais celle de sa
 // meilleure arme. Les styles (Boucliers compris) gardent la leur ; un bouclier montre bouclier + Boucliers. Les règles ne
 // changent pas.
-function martialWeaponFamily(name){
-  const row=(game.referenceData?.skills?.rows||[]).find(r=>r.nom===name);
-  return row?.parent&&String(row.domaine||"").includes("Martial")?row.parent:null;
+// Les armes, leur catégorie et les styles : game-core/martial.js.
+let martialArmsCache=null;
+function martialArms(){
+  if(!martialArmsCache&&game.referenceData) martialArmsCache=MercenairesMartial.createMartial(game.referenceData);
+  return martialArmsCache;
 }
+function martialWeaponFamily(name){ return martialArms()?.familyOf(name)||null; }
 function isWeaponFamily(name){
-  const styles=game.referenceData?.characterSheetCopy?.skills_layout?.styles_de_combat||[];
-  return !styles.includes(name)&&skillChildren(name).some(child=>martialWeaponFamily(child)===name);
+  return !MercenairesMartial.isStyle(name)&&skillChildren(name).some(child=>martialWeaponFamily(child)===name);
 }
 function shownSkillValue(m,group,name){
   if(group!=="martial") return skillValue(m,group,name);

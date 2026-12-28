@@ -51,8 +51,8 @@ assert.deepEqual(ui.stockGroups(game.campaign.company.stock).map(g => [g.categor
 ui.renderQuartermaster();
 // Onglets en icônes (Idan, 2026-10-31) : le nombre dessous, le nom au survol ; un onglet vide est grisé.
 const tabs = () => elements["quartermaster-tabs"].innerHTML;
-assert.match(tabs(), /class="stock-tab active" aria-selected="true" data-stock-tab="weapon" data-bulle="Armes" aria-label="Armes : 1"><img src="assets\/intendance\/weapon.webp" alt=""><b>Armes<\/b><small>1<\/small>/);
-assert.match(tabs(), /data-stock-tab="armor" data-bulle="Armures" aria-label="Armures : 5"><img src="assets\/intendance\/armor.webp" alt=""><b>Armures<\/b><small>5<\/small>/);
+assert.match(tabs(), /class="stock-tab active" aria-selected="true" data-stock-tab="weapon" data-bulle="Armes" aria-label="Armes : 1"><img src="assets\/intendance\/weapon.webp" alt=""><small>1<\/small><\/button>/);
+assert.match(tabs(), /data-stock-tab="armor" data-bulle="Armures" aria-label="Armures : 5"><img src="assets\/intendance\/armor.webp" alt=""><small>5<\/small><\/button>/);
 assert.match(tabs(), /data-stock-tab="boots" data-bulle="Bottes" aria-label="Bottes : 0" disabled><img src="assets\/intendance\/boots.webp"/);
 assert.match(tabs(), /data-stock-tab="potion" data-bulle="Fioles"[^>]*><img src="assets\/intendance\/potion.webp"/);
 assert.match(tabs(), /data-stock-tab="belt" data-bulle="Ceinturons"/);

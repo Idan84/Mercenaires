@@ -8,6 +8,8 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 // Les mots communs (« Salaire quotidien », « Disponible demain ») : recruit-dialogue.js, chargé avant dans le jeu.
 require(path.join(root, "game-core/recruit-dialogue.js"));
+// Le salaire affiché (tavern.js, dailySalaryOf) : la page charge tavern.js avant ui.js.
+require("../game-core/tavern.js");
 const js = fs.readFileSync(path.join(root, "prototype-web/ui.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "prototype-web/index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");

@@ -32,10 +32,11 @@
   const OldSteward=typeof module!=="undefined"&&module.exports?require("./old-steward.js"):root.MercenairesOldSteward;
   const Stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
   const Words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const api=factory(Persuasion,OldSteward,Stars,Words);
+  const Odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
+  const api=factory(Persuasion,OldSteward,Stars,Words,Odds);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLumber=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Persuasion,OldSteward,Stars,Words){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Persuasion,OldSteward,Stars,Words,Odds){
   const HALL="lumber_camp";
   const COURSES={
     lumber:{hall:"lumber_camp",key:"lumberjacks",offerKey:"lumberOffer",prefix:"camp.lumber",resource:"wood",text:{
@@ -55,8 +56,6 @@
     const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
     return Number.isFinite(value)?value:fallback;
   }
-  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-  const curve=(delta,slope)=>10+80/(1+Math.exp(-delta/slope));
 
   // course : "lumber" (Cabane, par défaut), "mine" (Guilde) ou "palace" (Palais des plaisirs).
   // camp : { buildingLevel(state, code), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un
@@ -76,8 +75,7 @@
       offset:k(COURSE.prefix+".offer_offset",k("camp.lumber.offer_offset",-30)),
       daily:k(COURSE.prefix+".daily_affinity",k("camp.lumber.daily_affinity",-1)),
       reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200),
-      offerAffinity:k("spell_study.offer.affinity_weight",0.5),slope:k("spell_study.offer.slope",20),
-      stewardSkill:k("equipment_deal.steward_skill_weight",0.2),stewardAffinity:k("equipment_deal.steward_affinity_weight",0.25)
+      offerAffinity:k("spell_study.offer.affinity_weight",0.5),slope:k("spell_study.offer.slope",20)
     };
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
@@ -125,20 +123,13 @@
     // Retenu demain (pour organiser J+1) : tant qu'on ne l'a pas retiré, il y est encore demain.
     const tomorrowReason=busyReason;
     const affinityWithCaptain=(state,m)=>Number(affinity?.memberAffinity?.(captainOf(state),m)?.total)||0;
-    const feeling=(toward,who)=>Number(affinity?.affinity?.(toward,who)?.total)||0;
-    function stewardHelp(state,m){
-      // Le mercenaire nommé, sinon Cruxor (old-steward.js), apprécié comme le capitaine.
-      const steward=oldSteward?oldSteward.stewardOf(state):state.company.intendantId==null?null:memberOf(state,state.company.intendantId);
-      if(!steward||steward===m) return 0;
-      const liking=oldSteward?oldSteward.feeling(state,steward,m,affinity):feeling(steward,m);
-      return C.stewardSkill*clamp(Number(steward.skills?.camp?.Intendance)||0,0,100)+C.stewardAffinity*liking;
-    }
+    const stewardHelp=(state,m)=>oldSteward?oldSteward.help(state,m,affinity).bonus:0;
     // La chance qu'il accepte (en %), sans jet ; approach : la relance (Intimider, Convaincre).
     function chance(state,m,approach=null){
       if(isCaptain(state,m)) return {chance:100,delta:null};
       const extra=persuasion&&approach?persuasion.bonus(captainOf(state),approach):0;
       const delta=C.offerAffinity*affinityWithCaptain(state,m)+C.offset+stewardHelp(state,m)+extra;
-      return {chance:curve(delta,C.slope),delta,extra};
+      return {chance:Odds.curve(delta,C.slope),delta,extra};
     }
     // La perte d'affinité de chaque matin de travail.
     const dailyLoss=approach=>C.daily*(persuasion?persuasion.lossFactor(approach):1);

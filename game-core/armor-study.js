@@ -32,18 +32,19 @@
   const persuasion=node?require("./persuasion.js"):root.MercenairesPersuasion;
   const oldSteward=node?require("./old-steward.js"):root.MercenairesOldSteward;
   const words=node?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const api=factory(history,ports,persuasion,oldSteward,words);
+  const odds=node?require("./odds.js"):root.MercenairesOdds;
+  // La pause des apprentissages (agenda.js, pauseOf).
+  const agenda=typeof module!=="undefined"&&module.exports?require("./agenda.js"):root.MercenairesAgenda;
+  const api=factory(history,ports,persuasion,oldSteward,words,odds,agenda);
   if(node) module.exports=api;
   root.MercenairesArmorStudy=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words,Odds,Agenda){
   const TRANSMISSION="Transmission du savoir";
   const POISONER="Empoisonnement des armes";
   function referenceConstant(reference,code,fallback){
     const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
     return Number.isFinite(value)?value:fallback;
   }
-  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-  const curve=(delta,slope)=>10+80/(1+Math.exp(-delta/slope));
   const stat=(m,name)=>Number(m?.stats?.[name])||0;
   const resistance=(m,name)=>Number(m?.resistances?.[name])||0;
   const martial=m=>m?.skills?.martial||((m.skills||(m.skills={})).martial={});
@@ -95,7 +96,6 @@
     const RULE=COURSE.setup(k,reference);
     const C={
       offerAffinity:k("spell_study.offer.affinity_weight",0.5),slope:k("spell_study.offer.slope",20),
-      stewardSkill:k("equipment_deal.steward_skill_weight",0.2),stewardAffinity:k("equipment_deal.steward_affinity_weight",0.25),
       dailyCenter:k("spell_study.daily.center",100),dailySlope:k("spell_study.daily.slope",20),
       roomBonus:k("spell_study.daily.room_bonus",0.1),dailyMax:k("spell_study.daily.max",95),
       masterDivisor:RULE.divisor,masterXp:k("school.training.director_transmission_xp",20),
@@ -125,11 +125,12 @@
       if(!own) return null;
       return isPlanned(own)?TEXT.planned:TEXT.active;
     }
-    const learnersIn=(state,roomCode)=>roomCode===HALL?studiesOf(state).length:0;
+    // Les élèves du bâtiment : chacun y prend une place, même en pause.
+    const learnersOf=(state,roomCode)=>roomCode===HALL?studiesOf(state):[];
+    const learnersIn=(state,roomCode)=>learnersOf(state,roomCode).length;
     // Ce qu'il apprendrait : un port d'armure (« Légère »…) ou l'aptitude ; null s'il sait déjà tout.
     const nextClass=m=>RULE.next(m);
     const affinityWithCaptain=(state,m)=>Number(affinity?.memberAffinity?.(captainOf(state),m)?.total)||0;
-    const feeling=(toward,who)=>Number(affinity?.affinity?.(toward,who)?.total)||0;
     function shiftAffinity(state,m,delta){
       if(!m||isCaptain(state,m)||!delta) return 0;
       m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta;
@@ -151,19 +152,13 @@
       return {ok:true,type};
     }
     // L'appui de l'intendant, comme pour un sort (pas quand on lui parle à lui).
-    function stewardHelp(state,m){
-      // Le mercenaire nommé, sinon Cruxor (old-steward.js), apprécié comme le capitaine.
-      const steward=oldSteward?oldSteward.stewardOf(state):state.company.intendantId==null?null:memberOf(state,state.company.intendantId);
-      if(!steward||steward===m) return 0;
-      const liking=oldSteward?oldSteward.feeling(state,steward,m,affinity):feeling(steward,m);
-      return C.stewardSkill*clamp(Number(steward.skills?.camp?.Intendance)||0,0,100)+C.stewardAffinity*liking;
-    }
+    const stewardHelp=(state,m)=>oldSteward?oldSteward.help(state,m,affinity).bonus:0;
     // La chance qu'il accepte (en %), sans jet ; approach : la relance (Intimider, Convaincre).
     function offerChance(state,m,approach=null){
       if(isCaptain(state,m)) return {chance:100,delta:null};
       const extra=persuasion&&approach?persuasion.bonus(captainOf(state),approach):0;
       const delta=C.offerAffinity*affinityWithCaptain(state,m)+stewardHelp(state,m)+extra;
-      return {chance:curve(delta,C.slope),delta};
+      return {chance:Odds.curve(delta,C.slope),delta};
     }
     function offer(state,mercenaryId){
       const m=memberOf(state,mercenaryId);
@@ -228,9 +223,8 @@
       for(const study of [...studies]){
         const m=memberOf(state,study.studentId);
         if(!m){ studies.splice(studies.indexOf(study),1); continue; }
-        // Parti en mission (Idan, 2026-12-01) : en pause ; il reprend à son retour une fois reposé (ni blessé ni fatigué),
-        // sa place l'attend.
-        if(camp.awayOf?.(state,m.id)||m.recovery) continue;
+        // En pause (agenda.js, pauseOf) : en mission ou au repos ; sa place l'attend.
+        if(Agenda.pauseOf(state,m,camp.awayOf)) continue;
         if(isPlanned(study)){
           if(state.day<Number(study.startDay)) continue;
           study.status="active";
@@ -271,7 +265,7 @@
       return {ok:true,mercenary:m,affinityDelta,study};
     }
 
-    return {constants:C,course,HALL,lower,studiesOf,studyById,studyOf,isPlanned,busyReason,learnersIn,nextClass,canStudy,offerChance,offer,retry,
+    return {constants:C,course,HALL,lower,studiesOf,studyById,studyOf,isPlanned,busyReason,learnersOf,learnersIn,nextClass,canStudy,offerChance,offer,retry,
       dailyChance,advance,stop};
   }
   const createArmorStudyRules=options=>createAptitudeStudyRules({...options,course:"armor"});

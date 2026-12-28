@@ -593,8 +593,8 @@ function missionMountOf(character){
   if(character?.mountCode) return {code:character.mountCode,item:null};
   const id=character?.equipment?.slots?.mount;
   const item=id==null?null:(character.items||[]).find(i=>String(i.id)===String(id)&&i.itemType==="mount");
-  // Au repos (blessée ou fatiguée, stables.js) : il part à pied.
-  return item?.mountCode&&item.tamedBy===character.id&&!item.recovery?{code:item.mountCode,item}:null;
+  // Apprivoisée par lui et pas au repos (stables.js, readyFor) ; au repos, il part à pied.
+  return item?.mountCode&&MercenairesStables.readyFor(character.id,item)?{code:item.mountCode,item}:null;
 }
 function attachMissionMount(unit){
   const own=missionMountOf(unit.character),code=own?.code,rules=typeof missionRules==="function"?missionRules():null,e=combatEngine();
@@ -882,7 +882,6 @@ function recoveryLabel(c){
   if(c.recovery.noBed) return "Fatigué · sans lit";
   return (c.recovery.kind==="wounded"?"Blessé":"Fatigué")+" · "+c.recovery.daysLeft+" j";
 }
-const missionWounded=c=>c?.recovery?.kind==="wounded";
 // Fatigué : encore fatigué au combat (−20 %), ou reposé en route (contrat : départ demain, puis les jours de marche).
 function missionFatigueNote(c,contract=null){
   if(c?.recovery?.kind!=="fatigued") return "";
@@ -909,16 +908,12 @@ function openMissionSelection(contract=null){
   // Garde du corps (Idan, 2026-10-25) : exactement le nombre demandé, du niveau de réputation demandé.
   if(contract&&contract.kind==="bodyguard") return openBodyguardSelection(contract);
   const offer=contract&&typeof contract==="object"&&contract.camp?contract:null;
-  // Un mercenaire déjà en expédition ne repart pas (doc 17).
-  const away=c=>game.campaign&&campaignRules().expeditionOf(game.campaign,c.id);
-  // Occupé au camp (apprentissage, dressage, corvée), il part quand même (Idan, 2026-12-01 : « sans les retirer pour lancer
-  // la mission » ; son cartouche le dit, missionCampActivity) ; seul le Cachot le retient.
-  const blocked=c=>game.campaign&&campaignRules().missionBlocker?campaignRules().missionBlocker(game.campaign,c):null;
-  // L'intendant, le médecin et les maîtres partent aussi (Idan, 2026-12-01 : « le maître peut s'absenter pour aller se
-  // battre mais pas s'entraîner » ; « oui le médecin, en première ligne ! »).
-  const eligible=allCharacters().filter(c=>!away(c)&&!blocked(c));
-  // Un blessé ne peut pas partir (10-mission-time §4 à §6) : il n'est pas dans la galerie ; un fatigué, si.
-  const available=eligible.filter(c=>!missionWounded(c));
+  // Qui peut partir (campaign.js, canJoinExpedition) : ni déjà en expédition (doc 17), ni blessé (doc 10 §4 à §6 ; un
+  // fatigué, si), ni au Cachot ; occupé au camp (apprentissage, dressage, corvée), il part quand même (Idan, 2026-12-01 :
+  // « sans les retirer pour lancer la mission » ; son cartouche le dit, missionCampActivity). L'intendant, le médecin et
+  // les maîtres partent aussi (« le maître peut s'absenter pour aller se battre mais pas s'entraîner » ; « oui le médecin,
+  // en première ligne ! »).
+  const available=game.campaign?allCharacters().filter(c=>campaignRules().canJoinExpedition(game.campaign,c)):allCharacters();
   // Mission Test : les reposés d'abord.
   const preselected=offer?[]:[...available.filter(c=>!c.recovery),...available.filter(c=>c.recovery)].slice(0,3);
   game.missionSelect=offer?{contract:offer,min:1,max:20,detailId:"contract:"+offer.id}:{contract:null,min:3,max:3};
@@ -1470,6 +1465,7 @@ function startExpeditionCombat(expeditionId,{scoutId=null}={}){
   const scouting=scout?resolveMissionScouting(scout):null;
   if(scouting&&typeof openScoutSequence==="function"){
     game.mission.phase="scout";
+    prepareMissionIso(game.mission);
     openScoutSequence(scout.character,scouting,{beast:missionScoutBeast(offer)});
     return;
   }
@@ -1569,6 +1565,7 @@ const MISSION_PHASE_BANNER_MS=2600;
 function showMissionPhaseBanner(text){
   const banner=typeof document!=="undefined"?$("mission-phase-banner"):null;
   if(!banner) return;
+  if(missionLoadingOn()){ missionWhenLoaded(()=>showMissionPhaseBanner(text)); return; }
   clearTimeout(showMissionPhaseBanner.timer);
   banner.textContent=text;
   banner.classList.remove("is-on");
@@ -2342,6 +2339,13 @@ function setMissionMode(mode,{twoHands=false,caster=null}={}){
   game.mission.twoHands=Boolean(twoHands&&mode==="melee");
   game.mission.spellTarget=null;
   renderMission();
+}
+// Un bouton de mode : un second clic sur le mode choisi l'annule (Idan, 2026-12-27 : « j'ai cliqué sur attaque à distance
+// et je ne peux pas dé-cliquer »). Les sorts ont le même geste (leur lanceur compte aussi).
+function toggleMissionMode(mode,opts={}){
+  const m=game.mission;
+  const same=m?.mode===mode&&Boolean(m.twoHands)===Boolean(opts.twoHands&&mode==="melee");
+  setMissionMode(same?null:mode,opts);
 }
 
 function checkMissionEnd(){
@@ -5922,6 +5926,69 @@ function missionSolHtml(m){
   const f=MISSION_SOL.cadre(cols,rows),o=missionHexPixel(0,0),s=2*size;
   return `<div class="iso-sol ready" aria-hidden="true"><img src="${missionSol.url}" alt="" style="left:${o.x-size+f.left*s}px;top:${o.y-size+f.top*s}px;width:${f.cols*s}px;height:${f.rows*s}px"></div>`;
 }
+// Le chargement du combat en vue ISO (Idan, 2026-12-27 : « commencer à calculer avant que ça charge […] avec une barre de
+// chargement » ; le sol peint puis les décors arrivaient l'un après l'autre) : la carte reste cachée sous une barre tant
+// que le sol et toutes ses images (décors, maisons, arêtes, pions) ne sont pas prêts ; la bannière de phase et la fenêtre
+// du premier tour attendent la fin. Au-delà de MISSION_LOADING_MAX, la carte s'affiche quand même.
+const MISSION_LOADING_MAX=15000;
+const missionLoading={mission:null,done:true,urls:new Map(),after:[],timer:null};
+function missionLoadingOn(){ return !missionLoading.done; }
+function missionWhenLoaded(fn){ if(missionLoading.done) fn(); else missionLoading.after.push(fn); }
+function startMissionLoading(m){
+  clearTimeout(missionLoading.timer);
+  Object.assign(missionLoading,{mission:m,done:false,urls:new Map(),after:[]});
+  missionLoading.timer=setTimeout(finishMissionLoading,MISSION_LOADING_MAX);
+  showMissionLoading(0);
+}
+// Chaque image de la carte dessinée, chargée et décodée une fois ; la carte redessinée en ajoute (le sol arrivé).
+function watchMissionLoading(map){
+  if(missionLoading.done||missionLoading.mission!==game.mission) return;
+  for(const img of map?.querySelectorAll?.("img")||[]){
+    const src=img.getAttribute("src");
+    if(!src||missionLoading.urls.has(src)) continue;
+    missionLoading.urls.set(src,false);
+    const done=()=>{ missionLoading.urls.set(src,true); checkMissionLoading(); };
+    if(typeof Image==="undefined"){ done(); continue; }
+    const probe=new Image();
+    probe.onload=()=>(probe.decode?probe.decode():Promise.resolve()).catch(()=>{}).then(done);
+    probe.onerror=done;
+    probe.src=src;
+  }
+  checkMissionLoading();
+}
+function checkMissionLoading(){
+  if(missionLoading.done) return;
+  const solWaiting=Boolean($("mission-map")?.querySelector?.(".iso-sol:not(.ready)"));
+  const states=[...missionLoading.urls.values()],loaded=states.filter(Boolean).length;
+  showMissionLoading((loaded+(solWaiting?0:1))/(states.length+1));
+  if(!solWaiting&&loaded===states.length) finishMissionLoading();
+}
+function finishMissionLoading(){
+  if(missionLoading.done) return;
+  missionLoading.done=true;
+  clearTimeout(missionLoading.timer);
+  showMissionLoading(null);
+  for(const fn of missionLoading.after.splice(0)) fn();
+}
+// En amont (Idan : « commencer à calculer avant que ça charge ») : pendant le récit de l'éclaireur, le sol se peint et les
+// images des décors se chargent ; la carte, ensuite, n'a presque plus rien à attendre.
+function prepareMissionIso(m){
+  if(!m||!missionIsoOn()||typeof document==="undefined"||typeof document.createElement!=="function") return;
+  missionSolHtml(m);
+  if(typeof Image==="undefined") return;
+  const box=document.createElement("div");
+  box.innerHTML=renderMissionIsoDecors(m);
+  for(const img of box.querySelectorAll("img")){ const probe=new Image(); probe.src=img.getAttribute("src"); }
+}
+// part : de 0 à 1 ; null : plus de barre, la carte se montre.
+function showMissionLoading(part){
+  if(typeof document==="undefined") return;
+  $("mission-map")?.classList?.toggle("is-loading",part!=null);
+  const box=$("mission-loading");
+  if(!box) return;
+  box.classList.toggle("hidden",part==null);
+  if(part!=null) box.style?.setProperty?.("--part",Math.round(part*100)+"%");
+}
 // La taille de ce que voit la caméra : la carte à plat, ou la boîte de la carte projetée en vue ISO.
 function missionViewSize(){
   const size=missionMapSize();
@@ -5975,6 +6042,8 @@ function toggleMissionView(){
   hideMissionHover();
   missionView.fitted=true;
   missionView.anim=null;
+  // Passer en ISO charge son sol et ses images avant de montrer la carte ; revenir en tactique n'attend rien.
+  if(missionView.iso) startMissionLoading(game.mission); else finishMissionLoading();
   renderMission();
   const unit=missionActiveUnit()||game.mission.pacedUnit;
   if(unit&&!unit.offMap) startMissionCamera(unit);
@@ -6122,6 +6191,9 @@ function renderMission(){
     let title="";
     if(targets.has(key)) classes.push(m.mode==="move"||m.phase==="deploy"?"reachable":missionSpellMode()?"spell-target":"targetable");
     else if(inRange.has(key)) classes.push("in-range");
+    // Le placement : hors de la bande de déploiement, la case s'assombrit, qu'un homme soit choisi ou non (Idan,
+    // 2026-12-27 : « on voit pas les limites d'où on peut se placer »).
+    if(m.phase==="deploy"&&!missionDeployBand({q,r})) classes.push("deploy-out");
     const about=missionCellLabel(q,r);
     if(about) title=` data-bulle="${esc(about.charAt(0).toUpperCase()+about.slice(1))}"`;
     const magma=missionTerrainAt(q,r);
@@ -6187,23 +6259,29 @@ function renderMission(){
   if(missionView.mission!==m){
     Object.assign(missionView,{mission:m,activeId:null,hp:{},pos:{},alive:{}});
     m.fx=[];
+    if(missionIsoOn()) startMissionLoading(m);
     fitMissionView();
   }
   else if(missionView.fitted&&!missionView.anim) fitMissionView();
-  // L'ennemi a déjà joué quand la carte se redessine : la caméra part de la case où il a commencé son tour.
-  const turnUnit=m.phase==="deploy"||m.over?null:u||m.pacedUnit;
-  if(turnUnit&&turnUnit.id!==missionView.activeId){
-    missionView.activeId=turnUnit.id;
+  // L'ennemi a déjà joué quand la carte se redessine : la caméra part de la case où il a commencé son tour. Au chargement
+  // de la carte, en placement, elle se pose sur celui de nos hommes qui jouera le premier (Idan, 2026-12-27 : « Au
+  // chargement de la carte ») ; l'assaut lancé, elle repart sur celui qui joue.
+  const deploying=m.phase==="deploy";
+  const turnUnit=m.over?null:deploying?m.playerOrder?.find(p=>p.alive&&!p.offMap):u||m.pacedUnit;
+  const turnKey=turnUnit?(deploying?"placement:":"")+turnUnit.id:null;
+  if(turnUnit&&turnKey!==missionView.activeId){
+    missionView.activeId=turnKey;
     const start=m.pacedStart?.id===turnUnit.id?m.pacedStart:null;
     const from=start?(start.unseen?turnUnit:start):missionView.pos?.[turnUnit.id]||turnUnit;
     startMissionCamera(turnUnit,from);
-    showMissionTurnCard(turnUnit);
+    if(!deploying) missionWhenLoaded(()=>showMissionTurnCard(turnUnit));
   }
   if(m.over) hideMissionTurnCard();
   applyMissionView();
   const sol=missionIsoOn()?missionSolHtml(m):"";
   map.classList.toggle("has-sol",sol.includes("ready"));
   map.innerHTML=sol+decorTiles+cells+(missionIsoOn()?renderMissionIsoDecors(m):"")+tokens;
+  watchMissionLoading(map);
   missionHover.key=null;
   $("mission-hover-card").classList.add("hidden");
   scheduleMissionFx();
@@ -6669,15 +6747,15 @@ function initializeMissionUi(){
   });
   $("start-mission-btn").addEventListener("click",startMissionFromSelection);
 
-  $("mission-move-btn").addEventListener("click",()=>setMissionMode("move"));
-  $("mission-attack-btn").addEventListener("click",()=>setMissionMode("melee"));
-  $("mission-two-hands-btn").addEventListener("click",()=>setMissionMode("melee",{twoHands:true}));
+  $("mission-move-btn").addEventListener("click",()=>toggleMissionMode("move"));
+  $("mission-attack-btn").addEventListener("click",()=>toggleMissionMode("melee"));
+  $("mission-two-hands-btn").addEventListener("click",()=>toggleMissionMode("melee",{twoHands:true}));
   $("mission-aim-mount-btn")?.addEventListener("click",toggleMissionAimMount);
-  $("mission-mount-attack-btn")?.addEventListener("click",()=>setMissionMode(game.mission?.mode==="mountMelee"?null:"mountMelee"));
-  $("mission-dismount-btn")?.addEventListener("click",()=>setMissionMode(game.mission?.mode==="dismount"?null:"dismount"));
+  $("mission-mount-attack-btn")?.addEventListener("click",()=>toggleMissionMode("mountMelee"));
+  $("mission-dismount-btn")?.addEventListener("click",()=>toggleMissionMode("dismount"));
   $("mission-remount-btn")?.addEventListener("click",()=>{ const u=missionActiveUnit(); if(u&&game.mission.phase==="player"&&remountMission(u)){ game.mission.mode=null; renderMission(); } });
-  $("mission-charge-btn").addEventListener("click",()=>setMissionMode("charge"));
-  $("mission-ranged-btn").addEventListener("click",()=>setMissionMode("ranged"));
+  $("mission-charge-btn").addEventListener("click",()=>toggleMissionMode("charge"));
+  $("mission-ranged-btn").addEventListener("click",()=>toggleMissionMode("ranged"));
   $("mission-sentinel-btn").addEventListener("click",standMissionSentinel);
   $("mission-switch-btn").addEventListener("click",switchMissionWeapon);
   $("mission-reload-btn").addEventListener("click",reloadMissionWeapon);
@@ -6695,7 +6773,7 @@ function initializeMissionUi(){
       return;
     }
     const venom=event.target.closest("[data-venom]");
-    if(venom){ if(!venom.disabled) setMissionMode(game.mission?.mode==="venom"?null:"venom"); return; }
+    if(venom){ if(!venom.disabled) toggleMissionMode("venom"); return; }
     const button=event.target.closest("[data-spell]");
     if(!button||button.disabled) return;
     const mode="spell:"+button.dataset.spell,caster=button.dataset.spellCaster||null;

@@ -62,7 +62,7 @@ const engine=createCombatEngine(reference,{onAttack:Progression.recordAttack,gri
 const source=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 const EXPOSED="makeMissionUnit,sortMissionInitiative,selectNextMissionPlayer,shortestMissionPath,missionReachablePaths,"
   +"moveMissionUnitAlongPath,missionLineOfSight,missionChargeIfClear,missionChargeCheck,performMissionAttack,missionForcedMove,"
-  +"generateMissionDecor,missionDecorEnclosed,missionCellLabel,missionCellFree,handleMissionHexClick,setMissionMode,resolveMissionDetection,"
+  +"generateMissionDecor,missionDecorEnclosed,missionCellLabel,missionCellFree,handleMissionHexClick,setMissionMode,toggleMissionMode,resolveMissionDetection,"
   +"missionTerrainDodge,missionGridMap,missionCanAttack,missionAttackPreview,missionColumn,missionKey,startMissionCamouflage,autoResolveMission,enemyMissionAct,resolveMissionSpell,"
   +"missionMagic,missionSpellPreviewRows,targetableMissionCells,renderMission,missionActionAvailability";
 api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd",
@@ -232,6 +232,15 @@ assert.equal(seen[0].r.pHit,engine.hitProbability(shooter,foe,"ranged",seen[0].r
 assert.ok(m.log.some(x=>/\(Esquive du terrain \+30\)/.test(x.message)),"le journal le dit");
 api.setMissionMode("ranged");
 assert.equal(api.missionAttackPreview(shooter,foe)[0].terrainDodge,30);
+// Un second clic sur le bouton du mode choisi l'annule (Idan, 2026-12-27 : « je ne peux pas dé-cliquer »).
+api.toggleMissionMode("ranged");
+assert.equal(m.mode,null,"re-cliquer « Attaquer à distance » l'annule");
+api.toggleMissionMode("ranged");
+assert.equal(m.mode,"ranged");
+api.toggleMissionMode("melee",{twoHands:true});
+api.toggleMissionMode("melee");
+assert.deepEqual([m.mode,m.twoHands],["melee",false],"à deux mains puis à une main : on change, on n'annule pas");
+api.setMissionMode("ranged");
 // Au corps à corps (hors charge), pas d'Esquive du terrain.
 seen.length=0;
 const blade=m.players[1];

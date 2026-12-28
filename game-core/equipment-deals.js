@@ -31,10 +31,13 @@
   const persuasion=typeof module!=="undefined"&&module.exports?require("./persuasion.js"):root.MercenairesPersuasion;
   const oldSteward=typeof module!=="undefined"&&module.exports?require("./old-steward.js"):root.MercenairesOldSteward;
   const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const api=factory(history,armorPorts,persuasion,oldSteward,words);
+  const odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
+  // Les armes : bouclier, deux mains (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  const api=factory(history,armorPorts,persuasion,oldSteward,words,odds,martial);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesEquipmentDeals=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words,Odds,Martial){
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const WEAPON_SLOT=/^weapon_set_(\d+)_(main|off)$/;
@@ -59,9 +62,7 @@
       offeredValue:constant("equipment_deal.offered_value",2.5),
       valueWeight:constant("equipment_deal.value_weight",20),
       affinityWeight:constant("equipment_deal.affinity_weight",0.5),
-      affinityPerValue:constant("equipment_deal.affinity_per_value",2),
-      stewardSkill:constant("equipment_deal.steward_skill_weight",0.2),
-      stewardAffinity:constant("equipment_deal.steward_affinity_weight",0.25)
+      affinityPerValue:constant("equipment_deal.affinity_per_value",2)
     };
 
     const rosterOf=state=>state?.company?.roster||[];
@@ -118,15 +119,15 @@
       const match=String(slot).match(WEAPON_SLOT);
       if(!match||item.itemType!=="weapon") return no("Cet objet ne va pas dans cet emplacement.");
       const weapon=weapons.get(item.name)||{};
-      const shield=/Boucliers/.test(String(weapon.domaine||""));
+      const shield=Martial.isShield(weapon);
       const other=itemIn(mercenary,`weapon_set_${match[1]}_${match[2]==="main"?"off":"main"}`);
       if(match[2]==="main"){
         if(shield) return no("Un bouclier se tient en main secondaire.");
-        if(weapon.prise==="2 mains"&&other) return no("Arme à deux mains : la main secondaire doit être libre.");
+        if(Martial.isTwoHanded(weapon)&&other) return no("Arme à deux mains : la main secondaire doit être libre.");
         return {ok:true};
       }
-      if(weapon.prise==="2 mains") return no("Une arme à deux mains se tient en arme principale.");
-      if(weapons.get(other?.name)?.prise==="2 mains") return no("L’arme principale se tient déjà à deux mains.");
+      if(Martial.isTwoHanded(weapon)) return no("Une arme à deux mains se tient en arme principale.");
+      if(Martial.isTwoHanded(weapons.get(other?.name))) return no("L’arme principale se tient déjà à deux mains.");
       return {ok:true};
     }
 
@@ -146,15 +147,8 @@
     // L'intendant appuie la proposition (Idan, 2026-10-24 ; formule de JC validée) : + 0,2 × son Intendance
     // + 0,25 × l'affinité du mercenaire envers lui (même règle qu'envers le capitaine : peuple, culture, alignement).
     // Pas d'aide quand c'est à l'intendant lui-même qu'on parle.
-    function stewardHelp(state,mercenary){
-      // Le mercenaire nommé, sinon Cruxor (old-steward.js), apprécié comme le capitaine.
-      const id=state?.company?.intendantId;
-      const steward=oldSteward?oldSteward.stewardOf(state):id==null?null:rosterOf(state).find(m=>m.id===id)||null;
-      if(!steward||steward===mercenary) return {steward:null,bonus:0};
-      const skill=clamp(Number(steward.skills?.camp?.Intendance)||0,0,100);
-      const affinity=oldSteward?oldSteward.feeling(state,steward,mercenary,affinityRules):Number(affinityRules?.affinity?.(steward,mercenary)?.total)||0;
-      return {steward,bonus:C.stewardSkill*skill+C.stewardAffinity*affinity};
-    }
+    // La règle vit dans old-steward.js (help) : le mercenaire nommé, sinon Cruxor, apprécié comme le capitaine.
+    const stewardHelp=(state,mercenary)=>oldSteward?oldSteward.help(state,mercenary,affinityRules):{steward:null,bonus:0};
 
     // Le marché vu par le mercenaire : valeurs perçues, chance d'accord et effet sur l'affinité. Sans jet ni mutation.
     // slot : un emplacement, ou INVENTORY (itemId : l'objet de l'inventaire à reprendre).
@@ -181,7 +175,7 @@
       const persuade=persuasion&&approach?persuasion.bonus(captainOf(state),approach):0;
       const delta=C.valueWeight*gain+C.affinityWeight*affinity+help.bonus+persuade;
       return {...base,free:false,valueGiven,valueReceived,gain,affinity,steward:help.steward,stewardBonus:help.bonus,delta,
-        chance:10+80/(1+Math.exp(-delta/20)),
+        chance:Odds.curve(delta),
         affinityDelta:Math.round(C.affinityPerValue*gain),
         mood:gain>0?"pleased":gain<0?"displeased":"neutral"};
     }
@@ -243,7 +237,7 @@
       slots[slot]=null;
       let freed=null;
       const match=String(slot).match(WEAPON_SLOT);
-      if(match&&match[2]==="main"&&weapons.get(item.name)?.prise==="2 mains"){
+      if(match&&match[2]==="main"&&Martial.isTwoHanded(weapons.get(item.name))){
         const off=`weapon_set_${match[1]}_off`;
         freed=itemIn(mercenary,off);
         if(freed) slots[off]=null;

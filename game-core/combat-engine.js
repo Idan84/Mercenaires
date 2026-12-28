@@ -3,10 +3,18 @@
 (function(root,factory){
   // La grille carrée (game-core/combat-grid.js) : les cases et les arêtes du décor.
   const grid=typeof module!=="undefined"&&module.exports?require("./combat-grid.js"):root.MercenairesCombatGrid;
-  const api=factory(grid);
+  // La courbe des jets (game-core/odds.js).
+  const odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
+  // Le gabarit (body-size.js).
+  const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
+  // Les armes et leur catégorie (martial.js).
+  const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
+  // Le tier et la qualité d'un objet (item-rules.js).
+  const itemRules=typeof module!=="undefined"&&module.exports?require("./item-rules.js"):root.MercenairesItemRules;
+  const api=factory(grid,odds,bodySize,martial,itemRules);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid){
+})(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize,Martial,ItemRules){
   // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
   // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
@@ -220,15 +228,11 @@
     // Il vole par lui-même (le sang féerique) ; monté, c'est sa monture qui compte.
     function skillFlies(unit){ return !mountOf(unit)&&terrainSkillsOf(unit).some(s=>s.vol===true); }
     const MOUNT_SHARED=["Courage","Volonté"];
-    // Gabarit (Idan, 2026-11-07 : « on fait la même chose que pour le dortoir ») : les places du dortoir du peuple
-    // (peoples.json : 0,5, 1 ou 2) ; une monture, le sien (mounts.json, gabarit). On ne monte qu'une bête plus grande que soi.
-    const peopleSize=new Map((rows.peoples||[]).map(p=>[p.nom,Number(p.places_dortoir)||1]));
-    function bodySize(unit){
-      const c=unit?.character;
-      if(c?.gabarit!=null) return Number(c.gabarit)||1;
-      return peopleSize.get(c?.people)||1;
-    }
-    function canRide(rider,mount){ return bodySize(rider)<bodySize(mount); }
+    // Gabarit (body-size.js) : les places du dortoir du peuple, ou celui de la monture. On ne monte qu'une bête plus grande
+    // que soi.
+    const sizes=BodySize.createBodySize(reference);
+    const bodySize=unit=>sizes.of(unit?.character);
+    function canRide(rider,mount){ return sizes.canRide(rider?.character,mount?.character); }
     function mountOf(unit){ const m=unit?.mount; return m&&m.alive!==false&&!m.offMap&&unit.alive!==false?m:null; }
     // Le couple : un cheval monté répond par son cavalier (Courage, sous-nombre).
     function pairOf(unit){ const r=unit?.rider; return r&&r.mount===unit&&r.alive!==false&&!r.offMap?r:unit; }
@@ -318,7 +322,7 @@
       const off=itemBySlot(unit,"weapon_set_"+unit.activeSet+"_off");
       if(!off) return null;
       const main=itemBySlot(unit,"weapon_set_"+unit.activeSet+"_main");
-      if(weaponTemplate(main)?.prise==="2 mains"||weaponTemplate(off)?.prise==="2 mains") return null;
+      if(Martial.isTwoHanded(weaponTemplate(main))||Martial.isTwoHanded(weaponTemplate(off))) return null;
       return off;
     }
     function armorItem(unit){ return itemBySlot(unit,"armor"); }
@@ -365,13 +369,13 @@
         if(!template) return null;
         if(!servesStat(template.caracteristique,stat)){
           if(servesStat(template.malus_caracteristique,stat)){
-            const malus=Number(template["malus_t"+item.tier])||0;
+            const malus=ItemRules.tierValue(template,"malus",item);
             return malus?{item,slot,percent:-malus,bonus:-base*malus/100}:null;
           }
-          const malus=Number(template["malus_opposees_t"+item.tier])||0;
+          const malus=ItemRules.tierValue(template,"malus_opposees",item);
           return malus&&opposites(template.caracteristique).includes(stat)?{item,slot,percent:-malus,bonus:-base*malus/100}:null;
         }
-        const value=Number(template["bonus_t"+item.tier])||0;
+        const value=ItemRules.tierValue(template,"bonus",item);
         if(template.type_bonus==="points") return {item,slot,points:value,bonus:value};
         return {item,slot,percent:value,bonus:base*value/100};
       }).concat(heldWeaponBonuses(unit,stat,base)).filter(Boolean);
@@ -380,10 +384,7 @@
     // bonus_t1 à bonus_t4 ; Idan, 2026-10-29, par tier depuis le 2026-11-05) : Bâton long (Puissance magique), Bâton court
     // (Réserve de mana), Fouet (Charisme), Trident (Eau) : 5 / 10 / 15 / 20 % ; Marteau de guerre (Foudre), Épée à deux mains
     // (Feu) : 3 / 6 / 9 / 12 %. Deux bâtons courts se cumulent.
-    function weaponTierValue(weapon,prefix,item){
-      const tier=Math.min(4,Math.max(1,Math.round(Number(item?.tier)||1)));
-      return Number(weapon?.[prefix+"_t"+tier])||0;
-    }
+    const weaponTierValue=(weapon,prefix,item)=>ItemRules.tierValue(weapon,prefix,item);
     function heldWeaponBonuses(unit,stat,base){
       return [activeWeaponItem(unit),activeOffhandItem(unit)].map(item=>{
         const weapon=weaponTemplate(item),value=weaponTierValue(weapon,"bonus",item);
@@ -425,8 +426,10 @@
       };
     }
 
+    // La catégorie d'une arme (martial.js) ; une arme naturelle ou de créature : celle de son objet.
+    const arms=Martial.createMartial(reference);
     function weaponCategory(character,weapon){
-      return skillByName.get(weapon?.nom)?.parent
+      return arms.familyOf(weapon?.nom)
         || character.items?.find(x=>x.name===weapon?.nom)?.category
         || null;
     }
@@ -441,7 +444,7 @@
     }
 
     function isShield(weapon){
-      return /Boucliers/.test(String(weapon?.domaine||""));
+      return Martial.isShield(weapon);
     }
 
     // Combat à deux armes CAC V1 : une arme (pas un bouclier) dans chaque main du set actif.
@@ -495,7 +498,7 @@
     }
 
     function isMeleeWeapon(weapon){
-      return Boolean(weapon)&&!isRangedWeapon(weapon)&&!/Boucliers/.test(String(weapon.domaine||""));
+      return Boolean(weapon)&&!isRangedWeapon(weapon)&&!isShield(weapon);
     }
 
     // Prise d'arme (Idan, 2026-11-02) : une arme « Au choix » tenue seule l'est à une main par défaut, la main libre ;
@@ -503,7 +506,7 @@
     // prochaine activation du combattant).
     function usesTwoHands(unit,weapon){
       if(!weapon) return false;
-      if(weapon.prise==="2 mains") return true;
+      if(Martial.isTwoHanded(weapon)) return true;
       return weapon.prise==="Au choix"&&!activeOffhandItem(unit)&&unit.twoHandGrip===true;
     }
     // Une arme « Au choix » tenue seule, l'autre main vide : on peut l'empoigner à deux mains.
@@ -520,7 +523,7 @@
     // une arme « Au choix » tant qu'elle n'est pas empoignée à deux mains) : Esquive + 0,2 × Combat à une main.
     function fightsOneHanded(unit){
       const weapon=weaponTemplate(itemBySlot(unit,"weapon_set_"+unit.activeSet+"_main"));
-      if(!weapon||/Boucliers/.test(String(weapon.domaine||""))||offhandSlotItem(unit)) return false;
+      if(!weapon||isShield(weapon)||offhandSlotItem(unit)) return false;
       return weapon.prise==="1 main"||(weapon.prise==="Au choix"&&unit.twoHandGrip!==true);
     }
     function oneHandDodge(unit){
@@ -564,7 +567,7 @@
     // Poids du casque (Idan, 2026-10-25) : vitesse_t<tier> points de Vitesse en moins (Casque de constitution).
     function headgearSpeedPenalty(unit){
       const item=itemBySlot(unit,"head"),template=item?helmetByName.get(item.name):null;
-      return template?Number(template["vitesse_t"+item.tier])||0:0;
+      return template?ItemRules.tierValue(template,"vitesse",item):0;
     }
 
     // Essoufflement (Idan, 2026-12-24 : « La vitesse devrait décroître à chaque tour en fonction de l'endurance du
@@ -663,9 +666,7 @@
       if(!armor) return 0;
       const meta=PHYSICAL_TYPES.find(x=>x.name===type);
       if(!meta) return 0;
-      const base=Number(armor[meta.armor])||0;
-      const mult=Number(quality(item).multiplicateur_qualite)||1;
-      return base>=0?base*mult:base/mult;
+      return ItemRules.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
     }
 
     // La valeur de l'armure portée contre un élément (« brûlant », « glaçant », « foudroyant », « corrosif » ; les plates
@@ -673,9 +674,7 @@
     function armorElementalResistance(unit,element){
       const item=armorItem(unit),armor=armorTemplate(item),meta=ELEMENTS[element];
       if(!armor||!meta?.armor) return 0;
-      const base=Number(armor[meta.armor])||0;
-      const mult=Number(quality(item).multiplicateur_qualite)||1;
-      return base>=0?base*mult:base/mult;
+      return ItemRules.resistance(Number(armor[meta.armor])||0,Number(quality(item).multiplicateur_qualite)||1);
     }
     // Résistance à un type de dégâts (Idan, 2026-12-24 : « l'armure donne simplement des bonus de résistances physiques et
     // élémentaires » ; « On traite la magie comme les 3 dégâts physiques ») : celle du corps (+ Endurance / 10 pour les
@@ -871,7 +870,7 @@
     }
 
     function logistic(delta){
-      return 10+80/(1+Math.exp(-delta/20));
+      return Odds.curve(delta);
     }
 
     // Attaque d'opportunité V1 : Esquive ×0,5 et Perception défensive annulée.
@@ -882,8 +881,10 @@
     // + Combat à deux mains si l'arme est réellement maniée à deux mains au corps à corps : Idan, 2026-12-24, « A ») ;
     // Puissance = Force (Perception au tir, + 0,2 × Force avec une fronde) + 0,2 × (maîtrises de catégorie et d'arme
     // + Combat à deux mains si l'arme est réellement maniée à deux mains au corps à corps).
-    function attackPrecision(attacker){
-      const weapon=weaponTemplate(activeWeaponItem(attacker)),m=mastery(attacker,weapon);
+    // over.mastery : {categoryScore, weaponScore} à la place de celles de l'arme, sans Combat à deux mains (un sort qui vole
+    // comme une flèche : sa Maîtrise compte pour les deux ; magic.js, hitChance).
+    function attackPrecision(attacker,over={}){
+      const weapon=over.mastery?null:weaponTemplate(activeWeaponItem(attacker)),m=over.mastery||mastery(attacker,weapon);
       // Combat à deux mains ne comptait que pour blesser ; l'étape Blesser partie, il compte pour toucher (Idan, 2026-12-24).
       const twoHands=weapon&&!isRangedWeapon(weapon)&&usesTwoHands(attacker,weapon)?skillValue(attacker,"martial","Combat à deux mains"):0;
       return effectiveDexterity(attacker)
@@ -901,7 +902,7 @@
     function hitProbability(attacker,defender,mode,distance,context={}){
       const defensivePerception=context.opportunity||context.backstab?0:statWithGear(defender,"Perception");
       const dodgeFactor=context.opportunity?0.5:1;
-      let delta=attackPrecision(attacker)
+      let delta=attackPrecision(attacker,{mastery:context.mastery})
         -dodgeFactor*effectiveDodge(defender)
         -0.2*(defensivePerception+effectiveSpeed(defender));
       if(context.sentinel&&mode==="ranged") delta+=SENTINEL.precision;
@@ -911,11 +912,12 @@
       // À cheval (Idan, 2026-11-07) : au corps à corps, le cavalier compte comme un niveau plus haut (rien contre le cheval).
       if(mode==="melee") delta+=ALTITUDE.hitPerLevel*MOUNT.meleeLevel*((mountOf(attacker)?1:0)-(mountOf(defender)?1:0));
 
+      // context.reach : la portée d'un sort à la place de celle de l'arme.
       if(mode==="ranged"){
-        const range=weaponRange(attacker);
-        const free=Math.ceil(range.max/4);
-        if(distance>free&&range.max>free){
-          delta-=40*(distance-free)/(range.max-free);
+        const max=context.reach??weaponRange(attacker).max;
+        const free=Math.ceil(max/4);
+        if(distance>free&&max>free){
+          delta-=40*(distance-free)/(max-free);
         }
       }
       // Esquive du terrain (grille carrée, doc 04 ; Idan, 2026-11-17 : « On vire tout le système de couverture ») :
@@ -924,6 +926,12 @@
       delta-=Number(context.terrainDodge)||0;
       // context.factor : la charge aérienne (× 1,2 pour le chargeur, × 0,5 pour la contre-charge), au plus 100 %.
       return Math.min(100,clamp(logistic(delta),10,90)*(Number(context.factor)||1));
+    }
+
+    // Puissance de charge (doc 04) : la course × le bonus de charge de l'arme (bonus_charge_base, 1 par défaut) × le
+    // multiplicateur de sa qualité. Lue par le combat, les titres et les tags (chacun avec sa course).
+    function chargePowerOf(item,distance,weapon=weaponTemplate(item)){
+      return Number(distance)*(Number(weapon?.bonus_charge_base)||1)*(Number(quality(item)?.multiplicateur_qualite)||1);
     }
 
     // Charge à cheval (Idan, 2026-11-07) : la moitié de la Force du cheval s'ajoute à celle du cavalier.
@@ -1134,8 +1142,7 @@
           attacker.prone=true;
           return {ok:true,mode,weapon:weapon.nom,charge:true,chargeFall:true,fallRoll,pFall,hit:false,wound:false,damage:0};
         }
-        const bonus=Number(weapon.bonus_charge_base)||1;
-        chargePower=Number(options.chargeDistance)*bonus*(Number(quality(item).multiplicateur_qualite)||1);
+        chargePower=chargePowerOf(item,options.chargeDistance,weapon);
       }
 
       // Tir de sentinelle (Idan, 2026-11-06) : + SENTINEL.precision au Toucher.
@@ -1390,11 +1397,15 @@
       return horse?Math.max(statWithGear(pair,"Intimidation"),statWithGear(horse,"Intimidation")):statWithGear(unit,"Intimidation");
     }
 
-    // Bonus de l'aura d'un capitaine (Idan, 2026-10-24) : 35 % de son Courage + 25 % de son Charisme, équipement compris,
-    // arrondi.
-    function captainAuraBonus(captain){
-      return Math.round(AURA.courage*statWithGear(captain,"Courage")+AURA.charisma*statWithGear(captain,"Charisme"));
+    // La formule de l'aura (Idan, 2026-10-24) : 35 % de son Courage + 25 % de son Charisme, équipement compris ; un
+    // lieutenant (Idan, 2026-10-25) : × lieutenant.aura.share (la moitié). Sans arrondi : les titres de la fiche
+    // (mercenary-profile.js) sont étalonnés sur cette valeur ; le combat l'arrondit.
+    function auraFormula(unit,{lieutenant=false}={}){
+      const formula=AURA.courage*statWithGear(unit,"Courage")+AURA.charisma*statWithGear(unit,"Charisme");
+      return lieutenant?AURA.lieutenant*formula:formula;
     }
+    // Bonus de l'aura d'un capitaine : la formule, arrondie.
+    function captainAuraBonus(captain){ return Math.round(auraFormula(captain)); }
 
     // Aura du capitaine (Idan, 2026-10-24) : tant qu'il est sur le champ de bataille (vivant, sur la carte), le capitaine
     // (unit.isCaptain) donne captainAuraBonus en Courage à ses alliés situés à AURA.range cases ou moins, pour leurs tests
@@ -1404,11 +1415,9 @@
       return captain&&axialDistance(captain,unit)<=AURA.range?captainAuraBonus(captain):0;
     }
 
-    // Aura d'un lieutenant (Idan, 2026-10-25) : la formule du capitaine sur ses propres caractéristiques, équipement
-    // compris, × lieutenant.aura.share (la moitié), arrondie ; même portée que le capitaine.
-    function lieutenantAuraBonus(lieutenant){
-      return Math.round(AURA.lieutenant*(AURA.courage*statWithGear(lieutenant,"Courage")+AURA.charisma*statWithGear(lieutenant,"Charisme")));
-    }
+    // Aura d'un lieutenant : la formule du capitaine sur ses propres caractéristiques, × la moitié, arrondie ; même portée
+    // que le capitaine.
+    function lieutenantAuraBonus(lieutenant){ return Math.round(auraFormula(lieutenant,{lieutenant:true})); }
 
     // Aura reçue (Idan, 2026-10-25 : les auras ne s'additionnent pas) : la plus forte des auras alliées à portée, celle du
     // capitaine (unit.isCaptain) ou d'un lieutenant (unit.isLieutenant), vivants et sur la carte. Lui-même n'en profite
@@ -1598,6 +1607,7 @@
       pairOf,
       bodySize,
       canRide,
+      chargePower:chargePowerOf,
       riderShare,
       stealthOf,
       mentalStat,
@@ -1723,6 +1733,8 @@
       captainAura,
       captainAuraBonus,
       lieutenantAuraBonus,
+      auraFormula,
+      AURA,
       allyAura,
       maxHp,
       courageHold,

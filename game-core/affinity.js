@@ -9,10 +9,12 @@
 // (+2), et n'aiment pas grand monde d'autre (−2 sur la matrice, sans descendre sous son minimum). Entre membres d'une
 // même culture, rien ne change.
 (function(root,factory){
-  const api=factory();
+  // Le tier d'un objet (item-rules.js).
+  const itemRules=typeof module!=="undefined"&&module.exports?require("./item-rules.js"):root.MercenairesItemRules;
+  const api=factory(itemRules);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesAffinity=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(ItemRules){
   const normalize=x=>String(x??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const aliases={
     humains:"Humain",nains:"Nain",elfes:"Elfe",halflings:"Halfling",
@@ -101,7 +103,7 @@
       const id=mercenary?.equipment?.slots?.pants;
       const item=id?(mercenary.items||[]).find(x=>x.id===id):null;
       const template=item?AFFINITY_GEAR.get(item.name):null;
-      const points=template?Number(template["bonus_t"+item.tier])||0:0;
+      const points=template?ItemRules.tierValue(template,"bonus",item):0;
       return points?{item,points}:null;
     }
     // Affinité d'un membre de la compagnie envers son capitaine, avec sa part acquise sauvegardée et le Slip d'Affinité

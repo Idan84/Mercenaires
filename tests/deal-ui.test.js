@@ -49,6 +49,10 @@ assert.match(boots, /<p class="deal-menu-title">Bottes<\/p>/);
 assert.doesNotMatch(boots, /Retirer/);
 assert.match(boots, /<p class="deal-menu-label">Donner<\/p>/);
 assert.deepEqual([...boots.matchAll(/data-deal-stock="([^"]+)"/g)].map(m => m[1]), ["b3","b1"], "doublon regroupé, T3 d'abord");
+// Le doublon regroupé porte son nombre, la pastille de l'Intendance (Idan, 2026-12-28 : « Il faut mettre la petite icône
+// de nombre ici »).
+assert.match(boots, /data-deal-stock="b1"><span class="deal-offer-art">[^]*?<span class="stock-count">2<\/span><\/span>/);
+assert.doesNotMatch(boots.split('data-deal-stock="b1"')[0], /stock-count/, "objet seul : pas de pastille");
 assert.match(boots, /<b>Bottes du messager ailé<\/b><small>Bottes de vitesse<\/small>/, "nom public, nom de base en petit, jamais le tier");
 assert.doesNotMatch(boots, /\bT[1-6]\b/);
 // Case remplie → Retirer et Troquer contre.
@@ -94,4 +98,23 @@ assert.equal(ui.dealLines(borin, {action:"donner", accepted:true, mood:"pleased"
 assert.equal(giveLines.support, "", "sans intendant, pas d'appui");
 const takeLines = ui.dealLines(borin, {action:"retirer", accepted:true, mood:"displeased", given:hachette, received:null});
 assert.match(takeLines.outcome, /^[^(]+ retourne à l’Intendance\.$/);
+
+// Le menu (et toute bulle flottante) va dans la fenêtre du bouton, même depuis un bloc en shadow DOM de la fiche, et non
+// dans la première fenêtre ouverte de la page : le choix de mission sous la fiche cachait le menu d'Équiper (Idan,
+// 2026-12-28 : « Le bouton équiper ne marche pas »).
+{
+  const src = fs.readFileSync(path.join(ROOT, "prototype-web", "screen-ui.js"), "utf8").match(/function floatHost\(anchor\)\{[^]*?\n\}/)[0];
+  const choix = {tagName:"DIALOG", open:true, parentNode:null}, fiche = {tagName:"DIALOG", open:true, parentNode:null};
+  const hote = {tagName:"DIV", parentNode:fiche}, ombre = {parentNode:null, host:hote}, bouton = {tagName:"BUTTON", parentNode:ombre};
+  const body = {tagName:"BODY"};
+  const doc = open => ({body, querySelectorAll:() => open});
+  const floatHost = d => new Function("document", src + "\nreturn floatHost;")(d);
+  assert.equal(floatHost(doc([choix, fiche]))(bouton), fiche, "la fenêtre du bouton, à travers le shadow DOM");
+  assert.equal(floatHost(doc([choix, fiche]))(null), fiche, "sans bouton : la dernière ouverte, celle du dessus");
+  assert.equal(floatHost(doc([]))(null), body, "aucune fenêtre : la page");
+  const deal = fs.readFileSync(path.join(ROOT, "prototype-web", "deal-ui.js"), "utf8");
+  assert.match(deal, /const menu=dealMenuElement\(anchor\);/);
+  for (const file of ["deal-ui.js", "item-card-ui.js", "merc-card-ui.js", "picto-ui.js"])
+    assert.match(fs.readFileSync(path.join(ROOT, "prototype-web", file), "utf8"), /floatHost\(anchor\)/, file);
+}
 console.log("Échanges d'équipement, interface : menus de la fiche et de l'Intendance, répliques — OK");

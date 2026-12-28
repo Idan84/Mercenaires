@@ -325,15 +325,15 @@ assert.match(register.joined,/\{date\}/);
 assert.match(register.founded,/\{date\}/);
 
 // 9. Le volet de droite (Idan, 2026-12-06 : « Je valide tout ») : il glisse sur l'avatar en pied, à la place du bouton
-// Discuter (« l'un ou l'autre ») ; le journal complet s'y ouvre depuis l'onglet Bio, par pages, avec deux flèches ; ✕ ou
-// Échap le ferment.
+// Discuter (« l'un ou l'autre ») ; le journal complet s'y ouvre depuis l'onglet Bio, par pages, avec deux flèches ; un clic
+// hors du volet ou Échap le ferment.
 const volet=data.blocs.find(b=>b.id==="volet-journal");
 assert.deepEqual([volet.zone,volet.x,volet.y,volet.w,volet.h],["pied",0,0,G.pied.w,G.pied.h]);
 assert.match(ui,/\.filter\(b=>b\.id\.startsWith\("volet-"\)\?b\.id==="volet-"\+FICHE\.volet:!\(\(FICHE\.volet\|\|capitaine\)&&b\.id==="v-discuter"\)\)/);
 // Sur la fiche du capitaine, pas de bouton Discuter (Idan, 2026-12-06 : « Le capitaine ne se parle pas à lui-même »).
 assert.match(ui,/const capitaine=c\.id===game\.campaign\?\.company\?\.captainId;/);
 assert.match(ui,/if\(bloc==="h-journal"&&a\("journal"\)\)\{ FICHE\.volet="journal";/);
-assert.match(ui,/if\(bloc==="volet-journal"&&a\("fermer"\)\)\{ FICHE\.volet=null;/);
+assert.match(ui,/if\(FICHE\.volet&&!String\(bloc\|\|""\)\.startsWith\("volet-"\)\)\{ FICHE\.volet=null;/,"un clic hors du volet le ferme");
 assert.match(ui,/addEventListener\("cancel"/);
 const journalVue={...bioVue,journal_complet:{entrees:[{jour:"Jour 201",date:"3 Fanecendre",texte:"Obtient une augmentation."},
   {jour:"",date:"",texte:"Gagne une bagarre."}],n:16,pluriel:true,page:1,pages:2,plusieurs:true,prec:false,suiv:true,vide:false}};
@@ -344,7 +344,7 @@ assert.match(voletHtml,/16 entrées, du plus récent au plus ancien/);
 assert.equal((voletHtml.match(/<li class="entree">/g)||[]).length,2);
 assert.match(voletHtml,/<span class="quand sans-date"><b><\/b><\/span>/,"même jour : la date une seule fois");
 assert.match(voletHtml,/suite suite--prec suite--off[\s\S]*<span class="pages">1 \/ 2<\/span>[\s\S]*suite suite--suiv"/);
-assert.match(voletHtml,/class="fermer"/);
+assert.doesNotMatch(voletHtml,/class="fermer"/,"plus de croix : un clic hors du volet le ferme (Idan, 2026-12-27)");
 const voletVide=peindre("volet-journal",{...bioVue,journal_complet:{entrees:[],n:0,pluriel:false,page:1,pages:1,plusieurs:false,vide:true}});
 assert.match(voletVide,/<p class="vide">/);
 assert.doesNotMatch(voletVide,/class="entrees"|class="pied"/);
@@ -546,7 +546,7 @@ assert.doesNotMatch(peindre("m-stats",{...magieVue,magie:{...magieVue.magie,tiro
 assert.match(ui,/if\(!intendant\|\|!\(Array\.isArray\(c\.spells\)&&c\.spells\.length\)\) return null;/);
 assert.match(ui,/const faible=axes\.filter\(a=>a\.faible!=null&&a\.faible>\.5\)/);
 assert.match(ui,/for\(const key of \["boots","belts","amulets","capes","gloves","pants","rings","helmets"\]\)/);
-assert.match(ui,/campaignRules\(\)\.trainingRooms\(state\)/);
+assert.match(ui,/rules\.trainingRooms\(state\)\.filter\(r=>r\.trains===nom&&rules\.roomAllows\(r,c\)\)/,"la salle construite où il peut aller (ficheSallesPour)");
 assert.match(ui,/engine\.gearQuality\(\{\.\.\.p\.item,tier:t\+1\}\)/);
 // Les entraves pièce par pièce (magic.js) : leur somme est l'entrave.
 assert.match(read("game-core/magic.js"),/function gearPenalty\(unit\)\{\s*return gearPenaltyLines\(unit\)\.reduce\(\(total,line\)=>total\+line\.value,0\);/);
@@ -1839,9 +1839,11 @@ console.log("Fiche complète d'après la bible — OK");
 {
   const fc=require("../data/reference/fiche-complete.json");
   const vd=fc.rendus["v-discuter"].css,et=fc.rendus["e-tiroir"].css;
-  assert.match(vd,/\.bouton--off\{color:var\(--grise-texte,rgba\(240,211,149,\.42\)\);text-shadow:none;cursor:var\(--grise-curseur,default\)\}/);
-  assert.match(vd,/\.bouton--off::before\{filter:var\(--grise-filtre,grayscale\(1\) brightness\(\.7\)\) drop-shadow/);
+  assert.match(vd,/\.bouton--off\{color:var\(--grise-texte,rgba\(240,211,149,\.45\)\);text-shadow:none;cursor:var\(--grise-curseur,default\)\}/);
+  assert.match(vd,/\.bouton--off::before\{filter:var\(--grise-filtre,saturate\(\.6\) brightness\(\.82\)\) drop-shadow/);
   assert.doesNotMatch(et,/bouton-(brun|rouge)\.webp"\) center\/100% 125%/,"plus d'image étirée");
-  assert.match(et,/\.bouton-eq::after\{[^}]*border-image:url\("assets\/creation\/bouton-brun\.webp"\) 64 128 fill/);
-  assert.match(et,/\.bouton-eq\.rouge::after\{border-image-source:url\("assets\/creation\/bouton-rouge\.webp"\)\}/);
+  // Rouge partout (Idan, 2026-12-27 : « Rouge partout »), plus lumineux au survol.
+  assert.match(et,/\.bouton-eq::after\{[^}]*border-image:url\("assets\/creation\/bouton-rouge\.webp"\) 64 128 fill/);
+  assert.match(et,/\.bouton-eq:not\(:disabled\):hover::after\{filter:brightness\(1\.13\)/);
+  for(const [id,r] of Object.entries(fc.rendus)) assert.doesNotMatch(r.css,/bouton-brun/,id+" : plus de bouton brun");
 }

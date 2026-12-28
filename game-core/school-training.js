@@ -41,11 +41,17 @@
 // qu'elle a une place, il y va au lieu du choix habituel ; le test reste le même.
 // Constantes : formula-constants.json (school.training.*, camp.training.*). Doc 11 §7.
 (function(root,factory){
-  const api=factory();
+  // La progression (progression.js) : le recul des écoles et des armes ; lue au moment de créer les règles (le script se
+  // charge après celui-ci dans la page).
+  const progressionModule=()=>typeof module!=="undefined"&&module.exports?require("./progression.js"):root.MercenairesProgression;
+  const api=factory(progressionModule);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesSchoolTraining=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(progressionModule){
   const HALL="magic_school";
+  // Une salle réservée (les ailes des animaux, room.only : ceux qui y ont leur animal apprivoisé, pas au repos ; Idan,
+  // 2026-11-07) : l'entraînement du matin, le conseil du capitaine et la fiche lisent cette règle.
+  const allows=(room,m)=>!room?.only||room.only.has(m?.id);
   const TRANSMISSION="Transmission du savoir";
   const MAGIC_POWER="Puissance magique";
   const ANIMAL_COMPANION="Compagnon animal";
@@ -66,12 +72,13 @@
       baseXp:k("school.training.base_xp",80),intelligenceDivisor:k("school.training.intelligence_divisor",50),
       roomBonus:k("school.training.room_level_bonus",0.1),directorDivisor:k("school.training.director_level_divisor",100),
       transmissionDivisor:k("school.training.transmission_divisor",100),directorXp:k("school.training.director_transmission_xp",20),
-      oppositeRatio:k("progression.magic.opposite_regression_ratio",0.5),talentShare:k("camp.training.talent_share",0.75)
+      talentShare:k("camp.training.talent_share",0.75)
     };
     const skillRows=reference?.skills?.rows||[];
     const SCHOOLS=skillRows.filter(r=>r.domaine==="Magie"&&r.ecoles_opposees).map(r=>r.nom);
-    const OPPOSITES=new Map(skillRows.filter(r=>r.ecoles_opposees)
-      .map(r=>[r.nom,String(r.ecoles_opposees).split(",").map(x=>x.trim()).filter(Boolean)]));
+    // Le recul des écoles opposées et des autres armes : progression.js (magicSpread, martialSpread), comme en combat ;
+    // sans progression fournie, celle du module.
+    const spreads=progression||progressionModule()?.createProgressionRules({reference})||null;
     const stat=(m,name)=>Number(m?.stats?.[name])||0;
     const schoolOf=(m,school)=>Number(m?.skills?.magic?.[school])||0;
 
@@ -171,12 +178,10 @@
         // Une famille d'animaux (Équidés, Canidés) : elle et Compagnon animal.
         if(room.animal) return {skills:{animal:{[name]:xp,[ANIMAL_COMPANION]:xp}}};
         const raw={[name]:xp};
-        return {skills:{martial:progression?.martialSpread?progression.martialSpread(m,raw):raw}};
+        return {skills:{martial:spreads?spreads.martialSpread(m,raw):raw}};
       }
-      const opposites=OPPOSITES.get(room.school)||[];
-      const magic={[room.school]:xp};
-      for(const other of opposites) magic[other]=(magic[other]||0)-C.oppositeRatio*xp/opposites.length;
-      return {skills:{magic}};
+      const raw={[room.school]:xp};
+      return {skills:{magic:spreads?spreads.magicSpread(raw):raw}};
     }
 
     function shuffled(list){
@@ -209,8 +214,6 @@
       const buildingOf=room=>room.building||HALL;
       const masterOf=room=>teachers[buildingOf(room)]||null;
       const entries=[];
-      // Une salle réservée (les Écuries, le Chenil : ceux qui y ont leur animal).
-      const allows=(room,m)=>!room.only||room.only.has(m.id);
       const train=(m,room,extra)=>{
         free.set(room.code,free.get(room.code)-1);
         const xp=dailyXp(m,room,masterOf(room));
@@ -250,8 +253,8 @@
       return {entries,directorXp:masterXp[HALL]||0,masterXp};
     }
 
-    return {constants:C,HALL,SCHOOLS,bestSchool,chance,trainingChance,valueOf,rankOf,bestRoom,directorLevel,learnValue,dailyXp,xpOf,runDay};
+    return {constants:C,HALL,SCHOOLS,allows,bestSchool,chance,trainingChance,valueOf,rankOf,bestRoom,directorLevel,learnValue,dailyXp,xpOf,runDay};
   }
 
-  return {createSchoolTrainingRules};
+  return {createSchoolTrainingRules,allows};
 });

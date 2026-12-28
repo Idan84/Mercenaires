@@ -18,9 +18,9 @@
 .espece{font:italic 500 33px/1.2 var(--police-texte);margin:3px 0}
 .registre{min-height:0;min-width:0;display:grid;grid-template-rows:85px 1fr;gap:8px;padding:19px 49px 32px 38px;background:url("assets/fiche/magie/folio.webp") center/100% 100%}
 .onglets{display:grid;grid-template-columns:42% 56%;justify-content:space-between}
-.onglets button{font-weight:700;color:var(--ivoire);font-size:37px;text-shadow:0 2px 4px #190904;background:url("assets/creation/bouton-brun.webp") center/100% 90% no-repeat;filter:drop-shadow(0 3px 3px #19090060)}
+.onglets button{font-weight:700;color:var(--ivoire);font-size:37px;text-shadow:0 2px 4px #190904;background:url("assets/creation/bouton-rouge.webp") center/100% 90% no-repeat;filter:drop-shadow(0 3px 3px #19090060)}
 .onglets button:hover{filter:brightness(1.25)}
-.onglets button[aria-pressed=true]{color:var(--or-doux);background-image:url("assets/creation/bouton-rouge.webp")}
+.onglets button[aria-pressed=true]{color:var(--or-doux)}
 .feuille{min-width:0;min-height:0}
 .apercu{display:flex;flex-direction:column}
 .contenu{display:flex;flex-direction:column;justify-content:space-evenly;min-height:0;flex:1}

@@ -186,14 +186,14 @@ function renderItemCard(item){
 }
 
 // Carte flottante : copie la carte de la case (modèle caché) et la place à côté, dans l'écran.
-function itemCardFloat(){
+function itemCardFloat(anchor){
   let float=document.getElementById("item-card-float");
   if(!float){
     float=document.createElement("div");
     float.id="item-card-float";
     float.setAttribute("role","tooltip");
   }
-  const host=document.querySelector("dialog[open]")||document.body;
+  const host=typeof floatHost==="function"?floatHost(anchor):document.querySelector("dialog[open]")||document.body;
   if(float.parentElement!==host) host.appendChild(float);
   return float;
 }
@@ -201,7 +201,7 @@ function itemCardFloat(){
 function showItemCard(tile){
   const template=tile.querySelector("template.item-card-template");
   if(!template) return;
-  const float=itemCardFloat();
+  const float=itemCardFloat(tile);
   float.innerHTML=template.innerHTML;
   float.classList.add("is-visible");
   // Dans un menu (Donner, Troquer…), la carte se met à côté du menu, pas sur ses options.

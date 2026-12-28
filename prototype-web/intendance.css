@@ -5,7 +5,7 @@
 .qm-arms{position:relative}
 .qm-arms img{position:absolute;width:72px;top:0;left:1px;transform:scaleX(-1);filter:drop-shadow(1px 3px 2px #35190866)}
 .qm-arms img+img{width:47px;top:12px;left:11px;transform:none}
-.qm-comex{width:62px;height:62px;background:url("assets/creation/discussions-or.webp") center/70% no-repeat,url("assets/creation/rond-brun.webp") center/contain no-repeat}
+.qm-comex{width:62px;height:62px;background:url("assets/creation/discussions-or.webp") center/70% no-repeat,url("assets/kit/boutons/rond-rouge.webp") center/contain no-repeat}
 /* Le bouton capitaine (.cap-btn) à la taille de l'Intendance : l'image remplit la boîte de 68 px. */
 .qm-button{display:grid;place-items:center;min-width:225px;height:68px;padding-inline:30px;--cap-texte:.1em;--cap-coin:calc(68px / 4);--cap-haut:0px;--cap-bas:0px;color:var(--bouton-texte);font:700 24px/1 var(--qm-body);text-shadow:1px 2px 2px #170e08}
 .qm-menu #steward-panel{position:relative}
@@ -99,7 +99,8 @@
 .qm-rate label{font:700 22px var(--qm-title)}
 .qm-rate output{display:block;font-size:80px;margin:13px auto 0}
 .qm-slider{display:flex;align-items:center;gap:20px}
-.qm-slider button{width:53px;height:54px;padding:0;background:url("assets/creation/rond-brun.webp") center/contain no-repeat;border:0;font:700 32px var(--qm-body,"EB Garamond",Georgia,serif);color:#ffdc95}
+.qm-slider button{width:53px;height:54px;padding:0;background:url("assets/kit/boutons/rond-rouge.webp") center/contain no-repeat;border:0;font:700 32px var(--qm-body,"EB Garamond",Georgia,serif);color:#ffdc95}
+.qm-slider button:not(:disabled):hover{filter:brightness(1.13) saturate(1.2) hue-rotate(4deg)}
 .qm-slider input{appearance:none;-webkit-appearance:none;flex:1;height:18px;border-radius:12px;box-shadow:inset 1px 3px 4px #391a0b99,0 1px 3px #53280c77;border:2px solid #875325;background:linear-gradient(90deg,#d9a753 var(--paid),#eed7a7 var(--paid));cursor:pointer}
 .qm-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:44px;background:url("assets/kit/boutons/rond-rouge.webp") center/contain no-repeat}
 .qm-slider input::-moz-range-thumb{width:42px;height:44px;border:0;background:url("assets/kit/boutons/rond-rouge.webp") center/contain no-repeat}

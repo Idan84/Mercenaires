@@ -1552,7 +1552,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
     degats:[2,8],types:["tranchant","perforant"],portee:[1,1]}]},mots,{precision:"Précision",critique:"Critique",degats:"Dégâts",portee:"Portée"});
   assert.deepEqual(crit.lignes_sets[1].valeurs[0],{texte:"9,5 %",petit:"",type:"perforant",survol:"Tranchant : 5,4 %\nPerforant : 9,5 %"});
   assert.match(peindre("e-bilan",{equipement:{bilan:crit}}),/class="pen" tabindex="0"><i class="pen-type">perforant<\/i> 9,5 %<span class="e-autres">/);
-  assert.ok(vue.bilan.resistances.some(l=>l.nom==="Acide"));
+  assert.ok(!vue.bilan.resistances.some(l=>l.nom==="Acide"));
   assert.deepEqual(vue.bilan.handicap.map(l=>l.nom),["Vitesse","Esquive","Discrétion","Initiative","Magie"]);
   // L'Intendance : ni monture ni manuel ; les filtres présents ; tri par tier.
   const T=()=>plain(ctx.ficheEquipement(m).tiroir);
@@ -1572,7 +1572,8 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   require("node:vm").runInContext("FICHE.equip.type='armor'",ctx);
   assert.equal(T().compte,4);
   assert.ok(T().caracs.some(c=>c.nom==="Tranchant"));
-  require("node:vm").runInContext("FICHE.equip.carac='Acide'",ctx);
+  assert.ok(!T().caracs.some(c=>c.nom==="Acide"));
+  require("node:vm").runInContext("FICHE.equip.carac='Feu'",ctx);
   assert.ok(T().objets.length>0&&T().objets.length<=4);
   require("node:vm").runInContext("FICHE.equip.carac=''",ctx);
   // Choisir : l'objet face à ce qu'il porte ; épingler trois armures ; une arme recommence la comparaison.

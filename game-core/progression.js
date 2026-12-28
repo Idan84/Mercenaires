@@ -31,9 +31,7 @@
   const RESISTANCE_BY_DAMAGE={
     tranchant:"Résistance au tranchant",perforant:"Résistance au perforant",contondant:"Résistance au contondant",
     physique:"Résistance au contondant",
-    feu:"Résistance au feu",froid:"Résistance au froid",foudre:"Résistance à la foudre",poison:"Résistance au poison",
-    // L'acide (un choix ajouté par une gemme) : seule l'armure en protège, il ne fait progresser aucune résistance.
-    corrosif:null
+    feu:"Résistance au feu",froid:"Résistance au froid",foudre:"Résistance à la foudre",poison:"Résistance au poison"
   };
 
   function referenceConstant(reference,code,fallback){

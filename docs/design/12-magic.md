@@ -134,7 +134,7 @@ l'élément = Résistance à l'élément (équipement compris) **+ ou − la val
 à un coup de jus ! »), au moins **−50 %**, sans plafond ; positive, elle retire d'abord la moitié de sa valeur en PV,
 puis son % du reste ; **à 100 % ou plus, immunisé** (l'absorption, qui soignait au-delà, reviendra par une compétence) ;
 voir [Dégâts et résistances V2](/design/#doc=formulas/degats-et-resistances-v2.md). Vaut pour le feu, le froid, la
-foudre, l'acide et le poison ; le malus de Gel baisse du % seulement. Feu (« brûlant ») : plates −20, mailles −10,
+foudre et le poison ; le malus de Gel baisse du % seulement. Feu (« brûlant ») : plates −20, mailles −10,
 brigandine −5, vêtements +5, cuir +15, cuir renforcé +18, écailles +35. Même règle pour le froid (« glaçant ») et la
 foudre (« foudroyant ») ; la fiche montre ces résistances avec l'armure.
 

@@ -744,9 +744,9 @@ assert.equal(combat.spellPhysicalDamage(tough(20,{Endurance:57}),100).damage,Mat
   assert.deepEqual([combat.elementalDamage(burnt(150),"feu",100).damage,combat.elementalDamage(burnt(150),"feu",100).heal],[0,0],
     "au-delà de 100 % : immunisé, sans soin (l'absorption sera une compétence)");
 }
-// Endurance / 20 aux résistances magiques, feu, froid et foudre (Idan, 2026-12-24) ; ni le poison ni l'acide.
+// Endurance / 20 aux résistances magiques, feu, froid et foudre (Idan, 2026-12-24) ; pas le poison.
 for(const element of ["feu","froid","foudre"]) assert.equal(combat.typeResistance(tough(30,{Endurance:90}),element).total,4,element);
-for(const element of ["poison","corrosif"]) assert.equal(combat.typeResistance(tough(30,{Endurance:90}),element).total,0,element);
+for(const element of ["poison"]) assert.equal(combat.typeResistance(tough(30,{Endurance:90}),element).total,0,element);
 
 // Essoufflement (Idan, 2026-12-24 : « la Vitesse tient Endurance / 10 tours, puis perd 5 % par tour » ; « Le plancher,
 // c'est que le mercenaire puisse avancer d'une case minimum »).

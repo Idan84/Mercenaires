@@ -146,6 +146,24 @@ for(const name of ["force","endurance","speed","dodge","constitution"]){
 }
 room("hall");
 
+levels.survival_academy=10;
+run('openBuildingPage("survival_academy")');
+for(const name of ["fire","cold","lightning","stealth","poison"]){
+  const key="survival_"+name;
+  for(let n=0;n<=10;n++){
+    levels[key]=n;
+    room(key);
+    const asset=`assets/academie/salles/${name}-${String(n).padStart(2,"0")}.webp`;
+    assert.equal(box.style["--fond-salle"],n?`url("${asset}")`:"none");
+    if(n) assert.ok(fs.existsSync(path.join(web,asset)),asset);
+  }
+  delete levels[key];
+}
+room("hall");
+assert.equal(box.style["--fond-salle"],"none");
+delete levels.survival_academy;
+run('openBuildingPage("ludus")');
+
 // La condition d'une salle plus haute que le Ludus : grisée.
 levels.ludus=0;levels.ludus_force=0;
 run("renderBuildingPage()");

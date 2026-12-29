@@ -24,7 +24,7 @@
       "key": "max"
     }
   ],
-  "row_count": 74,
+  "row_count": 75,
   "rows": [
     {
       "fait": "death",
@@ -368,6 +368,12 @@
       "fait": "lieutenant_request",
       "variante": null,
       "poids": 10,
+      "categorie": "vie"
+    },
+    {
+      "fait": "lieutenant_request",
+      "variante": "echec",
+      "poids": 0,
       "categorie": "vie"
     },
     {

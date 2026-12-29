@@ -37,7 +37,11 @@ function masterSkill(post,m){
   // Le Maître des plaisirs : son Charisme (la salle principale du Palais n'entraîne rien).
   const name=P?.skill||(building?campaignRules().campBuildingRow(building)?.entraine:null);
   if(!name) return {name:"",value:0};
-  // Le Dresseur (Idan, 2026-11-07) : sa compétence animale.
+  // La valeur du moteur (school-training.js, valueOf), la même que son niveau dans la salle : caractéristique,
+  // résistance, compétence martiale, école ou compétence animale (le Dresseur) ; la « Résistance physique » du Ludus est
+  // la moyenne des trois résistances physiques (Idan, 2026-12-24). La liste la lisait sous l'ancien nom : 0 pour tous.
+  const training=campaignRules().schoolTraining;
+  if(training) return {name,value:training.valueOf(m,{trains:name})};
   for(const group of [m?.stats,m?.resistances,m?.skills?.martial,m?.skills?.magic,m?.skills?.animal]) if(group&&name in group) return {name,value:Number(group[name])||0};
   return {name,value:0};
 }
@@ -45,7 +49,7 @@ const postSkillValue=(post,m)=>post==="director"?directorBestSchool(m)?.value||0
 function postSkillText(post,m){
   if(post==="director") return directorSchoolText(m);
   const skill=masterSkill(post,m);
-  return `${skill.name} ${fmt(skill.value)}`;
+  return `${skill.name} ${fmt(Math.round(skill.value))}`;
 }
 function directorFill(text,m,vars={}){
   const female=String(m?.sex||"").trim().toLowerCase().startsWith("f");

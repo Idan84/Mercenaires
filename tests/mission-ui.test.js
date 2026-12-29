@@ -17,6 +17,7 @@ const Progression=require("../game-core/progression.js");
 const MissionEnd=require("../game-core/mission-end.js");
 const Magic=require("../game-core/magic.js");
 require("../game-core/regeneration.js"); // MercenairesRegeneration, lue par l'écran de combat
+require("../game-core/combat-states.js"); // MercenairesCombatStates : les états des pictos, de la page du tour et du survol
 
 const ROOT=path.resolve(__dirname,"..");
 const read=file=>JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",file),"utf8"));
@@ -29,7 +30,7 @@ const files={
   baseArmors:"base-armors.json",itemTiers:"item-tiers.json",equipmentSlots:"equipment-slots.json",
   startingEquipmentGeneration:"starting-equipment-generation.json",binaryAptitudeGrants:"binary-aptitude-grants.json",
   alignmentGeneration:"alignment-generation.json",spells:"spells.json",belts:"belts.json",amulets:"amulets.json",
-  summonArchetypes:"summon-archetypes.json"
+  summonArchetypes:"summon-archetypes.json",combatStates:"combat-states.json"
 };
 const reference=Object.fromEntries(Object.entries(files).map(([key,file])=>[key,read(file)]));
 let seed=11;
@@ -354,6 +355,12 @@ assert.doesNotMatch(css,/body\[data-screen="mission"\] \.app-shell\{[^}]*74px/);
   assert.equal(tm.engine.speedFatigue(me),15);
   assert.match(page.missionTurnCardBody(me),/Essoufflée? −15 % de Vitesse/);
   tm.turn=turn;tm.engine=usual;
+  // Les états de la page et du survol sont ceux des pictos, tous, avec le détail des bonus et des malus (Chatty : « le
+  // total exact et le détail au survol »).
+  const buffed={...me,statBuffs:{blessing:{stats:["Courage"],value:10},stone_skin:{stats:["Constitution"],value:10},despair:{stats:["Courage"],value:-30}},
+    mindFog:{code:"mind_fog",malus:20,turns:2},poisoned:{turns:2},sentinel:true};
+  const states=page.missionTurnCardBody(buffed).match(/mission-turn-tags[^>]*>([^<]*)</)[1];
+  assert.match(states,/^Empoisonnée? · Malus\u00a0: Brouillage mental, Désespoir · En sentinelle · Bonus\u00a0: Bénédiction, Peau de pierre$/,states);
   assert.equal((source.match(/combatTurn:missionCombatTurn/g)||[]).length,6,"chaque combat donne son tour au moteur");
   foeSeen.character.name="Grishnak";
   assert.match(page.renderMissionTurnCard(foeSeen),/Tour de Grishnak/,"sans fiche pop-up : la page simple");

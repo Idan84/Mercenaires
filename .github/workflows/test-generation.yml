@@ -95,6 +95,8 @@ jobs:
       - run: node tests/equipment-art.test.js
       - run: node tests/item-materials.test.js
       - run: node tests/reference-data-version.test.js
+      - run: node tests/combat-states.test.js
+      - run: node tests/mission-end-view.test.js
       - run: node tests/item-card.test.js
       - run: node tests/item-value.test.js
       - run: node --check game-core/gems.js

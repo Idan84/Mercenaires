@@ -37,7 +37,7 @@
             bloodiest={kind:"mission",variant:"sanglante",entry,index};
           return;
         }
-        let variant=entry.accepted===false?"refus":null;
+        let variant=entry.accepted===false?"refus":entry.success===false?"echec":null;
         if(entry.kind==="near_death") variant=Number(entry.chance)>=C.deadlyChance?"mortelle":"grave";
         out.push({kind:entry.kind,variant,entry,index});
       });

@@ -218,8 +218,11 @@
         if(success){
           if(pending.type==="courage") target.stats.Courage=stat(target,"Courage")+gain;
           else target.affinityAcquired=(Number(target.affinityAcquired)||0)+gain;
-          History.record(target,state.day,"lieutenant_request",{type:pending.type,gain,lieutenant:lieutenant.name});
         }
+        // L'Historique garde aussi les échecs (Idan84/Mercenaires#308 : la pop-up et le journal les montraient déjà) ;
+        // une entrée sans « success » est une réussite.
+        History.record(target,state.day,"lieutenant_request",success?{type:pending.type,gain,lieutenant:lieutenant.name}
+          :{type:pending.type,lieutenant:lieutenant.name,success:false});
         reports.push({lieutenant,target,type:pending.type,success,gain:success?gain:0,chance,roll,forced});
       }
       return reports;

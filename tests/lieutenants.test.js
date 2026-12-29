@@ -182,7 +182,9 @@ assert.deepEqual(morning.lieutenants.map(r=>[r.lieutenant.id,r.type,r.success,r.
 assert.equal(target.stats.Courage,46,"Courage +6, pour de bon");
 assert.equal(Number(target.affinityAcquired)||0,affinityTarget,"échec : rien ne change");
 assert.equal(m.lieutenantRequest,undefined);
-assert.equal(target.history.log.at(-1).kind,"lieutenant_request");
+// L'Historique garde la réussite et l'échec (Idan84/Mercenaires#308), échec forcé compris ; rien d'autre ne change.
+assert.deepEqual(target.history.log.slice(-2).map(e=>[e.kind,e.type,e.gain,e.success,e.lieutenant]),
+  [["lieutenant_request","courage",6,undefined,m.name],["lieutenant_request","respect",undefined,false,o.name]]);
 assert.deepEqual(withLieutenants.advanceTime(state,1)[0].lieutenants,[],"rien le surlendemain");
 assert.equal(rules.requestWait(state,target,"courage"),28);
 state.day+=28;

@@ -679,6 +679,20 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .iso-face .avatar-fallback{display:none}
 .iso-hp.hp-mid i{background:linear-gradient(#e0b04a,#b07a20)}
 .iso-hp.hp-low i{background:linear-gradient(#e0644a,#a8302a)}
+/* Les pictos d'état au-dessus du socle (mission.js, renderMissionIsoStates ; Chatty, assets-src/Pions/etats/) : le récepteur,
+   puis le picto blanc teint dans la couleur de sa famille (--c), par son masque (--p). Le picto se centre dans le rond du
+   médaillon (55 % de sa largeur, sans l'attache) ou dans l'hexagone (la moitié de sa largeur : Idan, 2026-12-29 : « c'est
+   le picto qui dépassait, les hexagones étaient très bien »). La couche et les récepteurs couvrent leur boîte comme
+   les images du pion (.iso-art). */
+.iso-etat{position:absolute}
+.iso-etat i{position:absolute;background:var(--c);-webkit-mask:var(--p) center/contain no-repeat;mask:var(--p) center/contain no-repeat}
+.iso-etat-rond i{left:22.5%;top:20.97%;width:55%;height:51.26%}
+.iso-etat-hex i{left:25%;top:28.17%;width:50%;height:43.65%}
+/* La pastille de 2 à 9 (Chatty, INTEGRATION.md) : son centre et son diamètre en proportion du récepteur (480 × 514 pour
+   le rond, 480 × 552 pour l'hexagone ; diamètre 194), au premier plan, sans teinte ; elle peut déborder. */
+.iso-etat-n{z-index:1}
+.iso-etat-rond .iso-etat-n{left:64.792%;top:-5.058%;width:40.417%;height:37.743%}
+.iso-etat-hex .iso-etat-n{left:75.833%;top:-1.449%;width:40.417%;height:35.145%}
 .mission-map.iso .mission-token:hover .iso-pion{filter:brightness(1.12)}
 .mission-map.iso .mission-token.active .iso-pion{filter:drop-shadow(0 0 1.5px #f0c050) drop-shadow(0 0 3px #f0c05099)}
 .mission-map.iso .mission-token.target .iso-pion{filter:drop-shadow(0 0 1.5px #ff5148) drop-shadow(0 0 3px #ff514899)}
@@ -691,7 +705,7 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .mission-hover-card{position:absolute;z-index:25;width:max-content;min-width:180px;max-width:250px;padding:8px 11px 9px;border:1px solid #8a6a40;border-radius:10px;background:#15100c;color:#eadcbc;font-size:.7rem;line-height:1.3;box-shadow:0 12px 30px #000b;pointer-events:none}
 .mission-hover-card strong{display:block;color:#ffe1ac;font:700 .84rem Georgia,serif}
 .mission-hover-card .hc-sub{display:block;color:#d8c6a4}
-.mission-hover-card .hc-tags{display:block;margin-top:2px;color:#e0a95a;font-size:.64rem}
+.mission-hover-card .hc-tags{display:block;width:auto;margin-top:2px;color:#e0a95a;font-size:.64rem}
 .hc-attack{margin-top:7px;padding-top:6px;border-top:1px solid #6e523380}
 .hc-attack em{display:block;margin-bottom:3px;color:#c9a461;font:italic 600 .68rem Georgia,serif}
 .hc-attack dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0}

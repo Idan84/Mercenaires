@@ -630,6 +630,17 @@ cc=chargeLine(4,withMainWeapon(b,"Épée longue"));
 assert.equal(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge),null,"arme sans contre-charge");
 cc=chargeLine(4,withMainWeapon(b,"Lance"));cc.reactor.fleeing=true;
 assert.equal(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge),null,"un personnage En fuite ne réagit pas");
+// Déjà au corps à corps (Idan, 2026-12-29 : « on ne peut pas contre charger si on est deja au corps à corps ») : un autre
+// adversaire au contact qui le menace ; pas le chargeur lui-même, ni un adversaire à deux cases, ni un adversaire en fuite.
+cc=chargeLine(4,withMainWeapon(b,"Lance"));
+const brawler=unit(withMainWeapon(a,"Épée longue"),cc.reactor.q,1);setFamily(brawler,"melee");
+assert.equal(combat.engagedInMelee(cc.reactor,[cc.charger,brawler],cc.charger),true);
+assert.equal(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge,[cc.charger,brawler]),null,"au corps à corps : pas de contre-charge");
+assert.deepEqual(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge,[cc.charger]),{at:3,mode:"melee",hand:"main"},"le chargeur seul ne compte pas");
+brawler.r=2;
+assert.ok(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge,[cc.charger,brawler]),"à deux cases : pas au corps à corps");
+brawler.r=1;brawler.fleeing=true;
+assert.ok(combat.counterchargeTrigger(cc.reactor,cc.charger,cc.charge,[cc.charger,brawler]),"un adversaire en fuite ne le retient pas");
 
 // Approximation projectile V1, couloir de tir d'Idan (2026-10-08) : cône de 30° (15° de chaque côté de l'axe
 // tireur → cible), de la moitié de la distance de la cible jusqu'à la portée max de l'arme.

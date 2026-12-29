@@ -296,6 +296,8 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   mercenaire (25 % à −30, 50 % à 0, 75 % à +30). Gain = **20 % de l'écart** de Courage (ou d'affinité avec le capitaine)
   entre eux, de +1 à +10 ; **sans écart en faveur du lieutenant, échec forcé**. Résultat le lendemain (pour l'affinité,
   seulement « il vous respecte un peu plus »). **30 jours** entre deux demandes du même type pour un même mercenaire.
+  L'Historique du mercenaire garde la réussite et l'échec (Idan, 2026-12-29, pour l'échec : « Une phrase pour tout » :
+  « N'a rien voulu entendre de … »).
 - À confirmer : la cible est tout membre au camp sauf le capitaine et le lieutenant ; valeurs **équipement compris** ;
   le Courage gagné est le Courage de base, pour de bon ; un échec compte pour les 30 jours.
 

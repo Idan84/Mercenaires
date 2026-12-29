@@ -6372,7 +6372,7 @@ function renderMission(){
   $("mission-roster-player").innerHTML=renderMissionRoster(m.playerOrder);
   $("mission-roster-enemy").innerHTML=renderMissionRoster(m.enemyOrder);
   $("mission-console").innerHTML=renderMissionConsole(m.log);
-  $("mission-result").classList.toggle("hidden",!m.over);
+  $("mission-result").classList.toggle("hidden",!m.over||!m.resultShown);
   $("mission-aftermath").innerHTML=m.over?renderMissionAftermath(m):"";
   $("mission-result-back-btn").textContent=m.companyReport?.gameOver?"Fin de la partie":"Retour à la compagnie";
   // Le Défi du capitaine : « Se rendre », pendant le combat et au tour du capitaine.
@@ -6403,10 +6403,18 @@ function renderMissionConsole(log){
 // mentions (Raté, Bloqué…), barres de PV et mise hors combat, dans l'ordre des événements. La référence est l'état
 // du rejeu précédent ; ce qui a changé hors de la file (poison, téléportation…) est montré à la fin. Une file trop
 // longue (combat automatique) n'est pas rejouée ; au-delà de 3,6 s, tout s'accélère.
-const MISSION_FX={step:90,pop:300,bar:250,max:3600,cap:160};
+const MISSION_FX={step:90,pop:300,bar:250,max:3600,cap:160,end:500};
+// La vue de fin attend que le dernier coup soit joué à l'écran (Idan, 2026-12-29 : « il faut laisser mourir le dernier
+// ennemi avant de mettre la vue de fin de combat ») : playMissionFx la montre quand ses chiffres et la mise hors combat
+// sont finis, plus une courte pause (MISSION_FX.end).
+function revealMissionResult(m,delay=0){
+  if(!m?.over||m.resultShown||missionView.resultTimer) return;
+  const show=()=>{ missionView.resultTimer=null; if(game.mission!==m) return; m.resultShown=true; $("mission-result")?.classList.remove("hidden"); };
+  if(delay>0&&typeof setTimeout==="function") missionView.resultTimer=setTimeout(show,delay); else show();
+}
 function scheduleMissionFx(){
   const m=game.mission;
-  if(typeof requestAnimationFrame==="undefined"||typeof document==="undefined"){ if(m) m.fx=[]; return; }
+  if(typeof requestAnimationFrame==="undefined"||typeof document==="undefined"){ if(m){ m.fx=[]; revealMissionResult(m); } return; }
   if(missionView.fxPending) return;
   missionView.fxPending=true;
   requestAnimationFrame(()=>{ missionView.fxPending=false; playMissionFx(); });
@@ -6420,7 +6428,7 @@ function playMissionFx(){
   missionView.hp=Object.fromEntries(units.map(u=>[u.id,u.hp]));
   missionView.pos=Object.fromEntries(units.map(u=>[u.id,{q:u.q,r:u.r}]));
   missionView.alive=Object.fromEntries(units.map(u=>[u.id,u.alive]));
-  if(fx.length>MISSION_FX.cap) return;
+  if(fx.length>MISSION_FX.cap){ revealMissionResult(m); return; }
   const hp={...prev.hp},pos={...prev.pos},tracks=new Map(),pops=[];
   const track=id=>{ if(!tracks.has(id)) tracks.set(id,{moves:[],bars:[],lastHit:null}); return tracks.get(id); };
   let t=0;
@@ -6450,6 +6458,9 @@ function playMissionFx(){
     if(prev.alive[u.id]&&!u.alive) track(u.id).down=true;
   }
   const k=t>MISSION_FX.max?MISSION_FX.max/t:1,map=$("mission-map");
+  // La fin des effets : le dernier chiffre (1,3 s) et la dernière mise hors combat (0,45 s après son coup).
+  const fxEnd=Math.max(0,...pops.map(p=>p.at*k+1300),...[...tracks.values()].filter(tr=>tr.down).map(tr=>(tr.lastHit??t)*k+450));
+  revealMissionResult(m,fxEnd?fxEnd+MISSION_FX.end:0);
   map.style.setProperty("--pop-zoom",String(Math.min(1.9,Math.max(1,1/missionView.scale))));
   for(const [id,tr] of tracks){
     const unit=units.find(u=>u.id===id);

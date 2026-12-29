@@ -806,5 +806,7 @@ combat**.
 ### Simplifications volontaires du premier test
 
 Dans ce banc de test, `PV <= 0` signifie **hors combat** et déclenche la condition de victoire. La mortalité de fin de
-mission reste un système séparé. Les PV restent **signés** sous 0 : l'interface affiche 0, mais la profondeur sert au
-jet de mort de fin de mission.
+mission reste un système séparé. La vue de fin de combat attend que le dernier coup soit joué à l'écran (Idan,
+2026-12-29 : « il faut laisser mourir le dernier ennemi avant de mettre la vue de fin de combat ») : les chiffres et la
+mise hors combat, puis une courte pause. Les PV restent **signés** sous 0 : l'interface affiche 0, mais la profondeur
+sert au jet de mort de fin de mission.

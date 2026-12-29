@@ -66,6 +66,8 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `discussion_approfondie` | « Avoir une discussion approfondie », grisé : à venir | Le Cachot n'est pas bâti | — |
 | `montures` | « Compagnons animaux » et leur nombre à l'Intendance ; ouvre leur registre (barn-ui.js) | Jamais (« Aucun à l'Intendance ») | Les montures de l'Intendance, leur avatar, leur entretien |
 | `montures_salle` | « Compagnons animaux » de la famille de la salle, grisé sans compagnon ; ouvre le registre réduit à eux | Salle pas bâtie, ou sans famille | `entraine` de la salle, les montures de l'Intendance |
+| `apprivoiser` | « Apprivoiser » et le nombre de compagnons qu'un mercenaire a reçus sans les avoir apprivoisés, grisé sans compagnon ; ouvre leur registre : son mercenaire, sa chance d'un jour, « Apprivoiser », « Annuler » ou « Le faire sortir » (barn-ui.js ; Idan, 2026-12-29 : « comme les sorts ») | Jamais | Les compagnons des mercenaires, game-core/taming.js |
+| `apprivoiser_salle` | « Apprivoiser » réduit à la famille de la salle, grisé sans compagnon | Salle pas bâtie, ou sans famille | `entraine` de la salle, les compagnons des mercenaires |
 | `medecin` | La carte du médecin ; vacant, « Nommer » (la grille des candidats) | Jamais | Le médecin, sa Médecine |
 | `blesses` | « Voir les blessés » et leur nombre ; ouvre le panneau des blessés | Jamais (« Aucun blessé ») | Les blessés et leurs jours de convalescence |
 | `fatigues` | « Voir les fatigués » et leur nombre ; ouvre le panneau des fatigués | Jamais (« Aucun fatigué ») | Les fatigués et leurs jours de repos |
@@ -104,8 +106,8 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 |---|---|---|
 | `batiment_entrainement` | Ludus, Cercle des Fines Lames, Tour de guet, Caverne de la terreur, Académie de la survie, Labo d'alchimie, Palais des plaisirs | `maitre`, menu (`construire_salle`, `entrainement`, `ouvriers`), `ameliorer` |
 | `salle_entrainement` | Les salles de ces sept bâtiments | menu (`entrainement`), `ameliorer` |
-| `grange` | La Grange du dresseur | `maitre`, menu (`construire_salle`, `montures`, `entrainement`), `ameliorer` |
-| `salle_grange` | Les salles de la Grange (Écuries, Chenil, Serre, Souille, Volière…) | menu (`entrainement`, `montures_salle`), `ameliorer` |
+| `grange` | La Grange du dresseur | `maitre`, menu (`construire_salle`, `montures`, `apprivoiser`, `entrainement`), `ameliorer` |
+| `salle_grange` | Les salles de la Grange (Écuries, Chenil, Serre, Souille, Volière…) | menu (`entrainement`, `montures_salle`, `apprivoiser_salle`), `ameliorer` |
 | `cachot` | Le Cachot | menu (`prisonniers`, `discussion_approfondie`), `ameliorer` |
 | `dispensaire` | Dispensaire | `medecin`, `blesses`, `ameliorer` |
 | `bains` | Bains chauds | `fatigues`, `ameliorer` |

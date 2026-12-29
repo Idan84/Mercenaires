@@ -129,6 +129,7 @@
         [
           "construire_salle",
           "montures",
+          "apprivoiser",
           "entrainement"
         ],
         "ameliorer"
@@ -151,7 +152,8 @@
       "briques": [
         [
           "entrainement",
-          "montures_salle"
+          "montures_salle",
+          "apprivoiser_salle"
         ],
         "ameliorer"
       ]

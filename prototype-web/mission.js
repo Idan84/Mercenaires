@@ -5640,15 +5640,17 @@ function missionCombatStates(unit){
     isMalus:code=>Boolean(magic?.spell?.(code)?.malus)});
 }
 // Les récepteurs sur la toile du pion (en % de la toile : 1040 × 1760 pour le V2, 650 × 1100 pour l'écu) : le médaillon
-// dans la finition du pion, l'hexagone d'acier noir de l'écu.
+// dans la finition du pion, l'hexagone d'acier noir de l'écu. Sur l'écu, les hexagones et leur écart sont réduits
+// (Idan, 2026-12-29 : « sur les ecus ça va pas, c'est trop gros »), centrés au même endroit.
+let missionIsoHexScale=0.7;
 function renderMissionIsoStates(unit,kind,fin="bronze"){
   const rules=missionCombatStateRules();
   const states=rules?rules.shown(missionCombatStates(unit)):[];
   if(!states.length) return "";
   const n=states.length,pc=(v,t)=>Math.round(v/t*100000)/1000+"%";
   return `<span class="iso-etats iso-art" aria-hidden="true">${states.map((s,i)=>{
-    const k=i-(n-1)/2,box=kind==="ecu"
-      ?{left:325+116*k-55,top:80+0.39*Math.abs(116*k)-63,w:110,h:126,W:650,H:1100}
+    const k=i-(n-1)/2,z=missionIsoHexScale,box=kind==="ecu"
+      ?{left:325+116*z*k-55*z,top:80+0.39*Math.abs(116*z*k)-63*z,w:110*z,h:126*z,W:650,H:1100}
       :{left:424+203*k,top:87,w:192,h:206,W:1040,H:1760};
     return `<span class="iso-etat iso-etat-${kind==="ecu"?"hex":"rond"}" style="left:${pc(box.left,box.W)};top:${pc(box.top,box.H)};width:${pc(box.w,box.W)};height:${pc(box.h,box.H)}"><img class="iso-art" src="/assets/pions/${kind==="ecu"?"hex":"disque-"+fin}.webp" alt="" decoding="async"><i style="--c:${s.couleur};--p:url(/assets/pions/etats/${s.picto}.webp)"></i></span>`;
   }).join("")}</span>`;

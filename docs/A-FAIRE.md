@@ -67,8 +67,8 @@ Des bugs et des restes sans règle à trancher ; rien ne change dans les règles
   case garde l'identifiant du contrat pris ; `missions.test.js`).
 - [x] Idan84/Mercenaires#508, le professeur (Idan, 2026-12-28 : « Aide dès le lendemain ») : accepté au jour J, il
   compte dès le test de J+1 (sa Transmission, son niveau du sort, son XP) ; doc 12.
-- [ ] Idan84/Mercenaires#308 : une demande du lieutenant qui échoue n'entre pas dans l'Historique du mercenaire (la
-  pop-up et le journal la montrent) ; la phrase d'échec est à proposer à Idan.
+- [x] Idan84/Mercenaires#308 : l'Historique garde aussi les demandes ratées du lieutenant (« N'a rien voulu entendre
+  de … » ; Idan, 2026-12-29 : « Une phrase pour tout »).
 - [ ] `enemy-archetypes.json` garde une colonne `qualite` que le jeu ne lit plus ; le bestiaire de la Design Lab et
   `asset-coverage.js` s'en servent encore : leur faire prendre le nom du tier.
 

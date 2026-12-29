@@ -105,6 +105,13 @@ assert.match(render.renderHistoryTab({history:{log:[]}}), /Rien à raconter pour
 // montrés s'il y en a.
 assert.equal(render.historyEntryText({sex:"femme"}, {kind:"steward", accepted:true}), "Devient l’intendante de la compagnie.");
 assert.equal(render.historyEntryText({}, {kind:"recall", accepted:true, days:12}), "Perd son poste d’intendant après 12 jours.");
+// Les demandes du lieutenant, réussies ou ratées (Idan84/Mercenaires#308 ; Idan, 2026-12-29 : « Une phrase pour tout »).
+assert.equal(render.historyEntryText({}, {kind:"lieutenant_request", type:"courage", gain:6, lieutenant:"Ragash"}),
+  "Plus courageux grâce à Ragash : Courage +6.");
+assert.equal(render.historyEntryText({}, {kind:"lieutenant_request", type:"respect", lieutenant:"Ragash", success:false}),
+  "N’a rien voulu entendre de Ragash.");
+assert.equal(render.historyEntryText({}, {kind:"lieutenant_request", type:"courage", lieutenant:"Aldric", success:false}),
+  "N’a rien voulu entendre d’Aldric.", "l'élision devant une voyelle");
 assert.doesNotMatch(tab, /Jours d’intendance/, "pas de case à zéro");
 assert.match(render.renderHistoryTab({history:{stewardDays:12, log:[]}}), /<strong>12<\/strong><small>Jours d’intendance<\/small>/);
 assert.equal(render.historyEntryText({}, {kind:"deal", action:"donner", free:true, received:{name:"Lance", tier:2}}),

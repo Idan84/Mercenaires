@@ -1471,8 +1471,9 @@ function historyEntryText(c,entry){
   if(entry.kind==="salary_raise") return fill(copy.salary_raise,{avant:fmt(entry.from||0),apres:fmt(entry.to||0)});
   if(entry.kind==="salary_refused") return fill(copy.salary_refused);
   if(entry.kind==="bodyguard") return fill(copy.bodyguard?.[entry.issue],{client:String(entry.client||"").toLocaleLowerCase("fr")});
+  // La demande ratée (Idan, 2026-12-29 : « Une phrase pour tout ») : une seule phrase, courage ou respect.
   if(entry.kind==="lieutenant_request") return fill(entry.success===false?copy.lieutenant_request?.echec:copy.lieutenant_request?.[entry.type],
-    {lieutenant:entry.lieutenant||"",gain:fmt(entry.gain||0)});
+    {lieutenant:entry.lieutenant||"",de_lieutenant:MercenairesRecruitDialogue.de(entry.lieutenant||""),gain:fmt(entry.gain||0)});
   if(entry.kind==="deal"){
     const vars={recu:historyItemLabel(entry.received),cede:historyItemLabel(entry.given)};
     const text=entry.free?copy.deal?.libre?.[entry.action]:copy.deal?.[entry.action]?.[entry.accepted?"accord":"refus"];

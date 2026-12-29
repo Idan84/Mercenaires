@@ -149,6 +149,12 @@ suivies par `scripts/doublons.js`, n'y sont pas. « Écran » : le rendu changer
 3. **Le design, une planche avant / après à chaque fois** : B1 et B2, B4, B7 et C23, B8 et C9, B16 et C16, B6, B5, B17
    et B22, B20, B21 et C24, B18 et C10, C18, B3, B10, B11, B12, B14.
 
+## Avancement
+
+- Étape 1 : A1 fait (les constantes du combat lues dans les données) ; A12 et C6 faits (isFemale et fillFor dans
+  game-core/recruit-dialogue.js, tests/feminin-unique.test.js). Restent duelFill (plusieurs personnages),
+  historyEntryText, keeperLine, sexOf des noms et des avatars.
+
 ## Décisions pour l'étape 2
 
 Réponses d'Idan (2026-12-29) :

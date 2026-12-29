@@ -614,7 +614,11 @@ Données : `data/reference/mounts.json` ; fiches des animaux : doc 04.
   papillons ») : au hall, « Compagnons animaux » ouvre le registre de ceux de l'Intendance, avec leur avatar, leur
   famille et leur entretien ; « Proposer à… » range les mercenaires par niveau dans la famille de l'animal, avec leur
   chance de l'apprivoiser en un jour, et le lui propose comme l'Intendance. Chaque aile bâtie a son raccourci vers les
-  compagnons de sa famille, grisé quand il n'y en a pas (doc 23 ; `barn-ui.js`).
+  compagnons de sa famille, grisé quand il n'y en a pas (doc 23 ; `barn-ui.js`). « Apprivoiser » (Idan, 2026-12-29 :
+  « Tu peux le mettre dans la grange et dans les salles de la grange, comme les sorts ? »), au hall et dans chaque aile
+  pour sa famille, grisé sans compagnon : ceux qu'un mercenaire a reçus sans les avoir apprivoisés, son nom, sa chance
+  d'un jour (ou ce qui l'en empêche) ; « Apprivoiser » l'inscrit pour le lendemain, comme le menu Discuter de sa fiche,
+  puis « Annuler » ou « Le faire sortir ».
 
 | Animal | Aile | Entretien | Rang d'échange | Alignement | Entêtement | Places | Vendu par | Capture (doc 17 §23) |
 |---|---|---:|---:|---|---:|---:|---|---|

@@ -1383,12 +1383,21 @@ function missionWindedTag(u){
   return loss>0?"Essoufflé"+(missionFeminine(u)?"e":"")+" −"+loss+" % de Vitesse":"";
 }
 // Les états d'une unité, les mêmes sur la page de son tour et au survol (audit, Idan, 2026-12-27 : deux listes, la
-// seconde plus longue), accordés comme la fatigue.
+// seconde plus longue), accordés comme la fatigue : ceux des pictos (game-core/combat-states.js), tous et dans leur
+// ordre (le pion n'en montre que quatre), avec le détail des malus et des bonus (Chatty : « le total exact et le détail
+// au survol »).
 function missionStateTags(u){
-  const e=missionFeminine(u)?"e":"";
-  return [u.camouflaged&&"Camouflé"+e,u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé"+e,
-    u.poisoned&&"Empoisonné"+e,u.weaponPoison&&"Arme empoisonnée",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u),
-    missionWindedTag(u)].filter(Boolean);
+  const e=missionFeminine(u)?"e":"",magic=missionMagic();
+  const named=codes=>codes.map(code=>magic?.spell?.(code)?.nom||code).join(", ");
+  const label={
+    empoisonne:"Empoisonné"+e,endormi:"Endormi"+e,incapable:[u.paralyzed&&"Paralysé"+e,u.frozen&&"Figé"+e],
+    immobilise:"Immobilisé"+e,en_feu:"En feu",sentinelle:"En sentinelle",encercle:"Encerclé"+e,a_terre:"Au sol",
+    en_fuite:"En fuite",fatigue:[u.fatigued&&missionFatigueTag(u),missionWindedTag(u)],regeneration:"Régénération",
+    arme_enchantee:[u.weaponEnchant&&"Arme enchantée",u.weaponPoison&&"Arme empoisonnée"],volant:"Volant"+e,
+    mort_vivant:"Mort-vivant",cache:"Camouflé"+e,invocation:"Invocation"
+  };
+  return missionCombatStates(u).flatMap(s=>s.effets.length?[s.nom+"\u00a0: "+named(s.effets)]:[].concat(label[s.code]??s.nom))
+    .filter(Boolean);
 }
 function logMissionFatigue(units){
   const tired=units.filter(u=>u.fatigued&&!u.summon);
@@ -3736,7 +3745,7 @@ function resolveMissionSpellNow(caster,target,code,extra={}){
   }else if(spell.effet==="brouillage"){
     // Brouillage mental (Illusion) : ses sorts réussissent moins souvent pendant ses prochaines activations.
     const f=out.mindFog;
-    target.mindFog={malus:f.malus,turns:f.turns};
+    target.mindFog={code:f.code,malus:f.malus,turns:f.turns};
     missionLog(name+" lance "+spell.nom+on+detail+" : −"+f.malus+" % de réussite pour ses sorts (Volonté × "
       +(Math.round(f.will*100)/100).toLocaleString("fr-FR")+"), pendant ses "+f.turns+" prochaines activations.","magic");
     missionFx(target,"Brouillé"+(missionFeminine(target)?"e":""),"miss");
@@ -5641,7 +5650,8 @@ function missionCombatStates(unit){
     isMalus:code=>Boolean(magic?.spell?.(code)?.malus)});
 }
 // Les récepteurs sur la toile du pion (en % de la toile : 1040 × 1760 pour le V2, 650 × 1100 pour l'écu) : le médaillon
-// dans la finition du pion, l'hexagone d'acier noir de l'écu.
+// dans la finition du pion, l'hexagone d'acier noir de l'écu ; de 2 à 9 effets, la pastille de Chatty au premier plan
+// (sa place : assets-src/Pions/etats/INTEGRATION.md, dans styles.css).
 function renderMissionIsoStates(unit,kind,fin="bronze"){
   const rules=missionCombatStateRules();
   const states=rules?rules.shown(missionCombatStates(unit)):[];
@@ -5651,7 +5661,7 @@ function renderMissionIsoStates(unit,kind,fin="bronze"){
     const k=i-(n-1)/2,box=kind==="ecu"
       ?{left:325+116*k-55,top:80+0.39*Math.abs(116*k)-63,w:110,h:126,W:650,H:1100}
       :{left:424+203*k,top:87,w:192,h:206,W:1040,H:1760};
-    return `<span class="iso-etat iso-etat-${kind==="ecu"?"hex":"rond"}" style="left:${pc(box.left,box.W)};top:${pc(box.top,box.H)};width:${pc(box.w,box.W)};height:${pc(box.h,box.H)}"><img class="iso-art" src="/assets/pions/${kind==="ecu"?"hex":"disque-"+fin}.webp" alt="" decoding="async"><i style="--c:${s.couleur};--p:url(/assets/pions/etats/${s.picto}.webp)"></i></span>`;
+    return `<span class="iso-etat iso-etat-${kind==="ecu"?"hex":"rond"}" style="left:${pc(box.left,box.W)};top:${pc(box.top,box.H)};width:${pc(box.w,box.W)};height:${pc(box.h,box.H)}"><img class="iso-art" src="/assets/pions/${kind==="ecu"?"hex":"disque-"+fin}.webp" alt="" decoding="async"><i style="--c:${s.couleur};--p:url(/assets/pions/etats/${s.picto}.webp)"></i>${rules.badge(s.nombre)?`<img class="iso-art iso-etat-n" src="/assets/pions/etats/pastilles/${rules.badge(s.nombre)}.webp" alt="" decoding="async">`:""}</span>`;
   }).join("")}</span>`;
 }
 // La finition d'un pion V2 : le métal de la réputation de son mercenaire, et ses étoiles (l'ornement, dès 2).
@@ -6592,7 +6602,7 @@ function renderMissionHoverCard(q,r){
   if(unit){
     const weapon=e.activeWeaponItem(unit);
     const up=unit.alive;
-    const tags=[unit.summon&&"Invocation",unit.character.undead&&"Mort-vivant",...(up?missionStateTags(unit):["Hors combat"])]
+    const tags=up?missionStateTags(unit):[unit.summon&&"Invocation",unit.character.undead&&"Mort-vivant","Hors combat"]
       .filter(Boolean);
     const horse=up?e.mountOf?.(unit):null;
     html+=`<strong>${esc(unit.character.name)}</strong><span class="hc-sub">${Math.max(0,unit.hp)} / ${unit.pvMax} PV · ${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}</span>`

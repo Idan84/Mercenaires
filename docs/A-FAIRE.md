@@ -136,8 +136,8 @@ Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, le
   validés à titre provisoire, à juger en partie ; les quatre étapes faites : les sols, les décors sur case, les arêtes,
   la maison avec sa porte, son toit et sa vue en coupe. Un arbre devant un pion le cache, jauge comprise : Idan
   le juge d'abord en partie ; phase B, les décors transparents au survol de ce qui est derrière) et les pictos d'état
-  au-dessus des pions (étape 1 faite le 2026-12-29 : les récepteurs et les pictos teints ; reste le chiffre 2 à 9 et
-  le survol).
+  au-dessus des pions (faits le 2026-12-29 : les récepteurs, les pictos teints, les pastilles 2 à 9 et le détail au
+  survol ; reste le format au-delà de 9, à valider).
 - Le cadre du combat, à refaire sur le fond et la forme (Idan, 2026-12-27, doc 21) : le plateau à 100 % de l'écran en
   hauteur et en largeur, les menus flottants ou semi-transparents par-dessus (« là, on perd trop de place »).
 - Détails des travailleurs du Palais ; Cabane, Guilde, Cave ; titres et phrases des cinq salles de la Grange (Chatty) ;

@@ -14,6 +14,7 @@ const Progression=require("../game-core/progression.js");
 const MissionEnd=require("../game-core/mission-end.js");
 const Magic=require("../game-core/magic.js");
 require("../game-core/regeneration.js"); // MercenairesRegeneration, lue par l'écran de combat
+require("../game-core/combat-states.js"); // MercenairesCombatStates : les états des pictos, de la page du tour et du survol
 
 const ROOT=path.resolve(__dirname,"..");
 const read=file=>JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",file),"utf8"));
@@ -26,7 +27,7 @@ const files={
   baseArmors:"base-armors.json",itemTiers:"item-tiers.json",equipmentSlots:"equipment-slots.json",
   startingEquipmentGeneration:"starting-equipment-generation.json",binaryAptitudeGrants:"binary-aptitude-grants.json",
   alignmentGeneration:"alignment-generation.json",spells:"spells.json",belts:"belts.json",amulets:"amulets.json",
-  summonArchetypes:"summon-archetypes.json"
+  summonArchetypes:"summon-archetypes.json",combatStates:"combat-states.json"
 };
 const reference=Object.fromEntries(Object.entries(files).map(([key,file])=>[key,read(file)]));
 let seed=23;

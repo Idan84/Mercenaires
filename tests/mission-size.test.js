@@ -5,6 +5,8 @@
 // occupation, déplacement de toute l'empreinte, zones une seule fois, ni poussée ni attraction, vue, placement, gros pion,
 // troll géant de la Mission Test.
 const assert = require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");

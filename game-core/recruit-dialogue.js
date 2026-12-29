@@ -62,6 +62,11 @@
       return key===name?value:capitalize(value);
     });
   }
+  // Une phrase pour un mercenaire, la même partout (inventaire d'uniformisation, A12 et C6) : {prenom}, {nom} et l'accord
+  // selon son sexe ; vars complète ou remplace. m absent : prénom et nom vides, au masculin.
+  function fillFor(m,template,vars={}){
+    return fill(template,{prenom:firstName(m),nom:m?.name||"",...vars},isFemale(m));
+  }
 
   // Choix stable d'une variante : un même mercenaire répond toujours de la même façon.
   function hash(text){
@@ -90,13 +95,13 @@
       const options=Array.isArray(list)?list:[];
       if(!options.length) return "";
       const template=options[hash((m?.id??m?.name)+"|"+seed)%options.length];
-      return fill(template,{prenom:firstName(m),...vars},isFemale(m));
+      return fillFor(m,template,vars);
     }
 
     function greeting(m,affinity){
       const a=Math.max(-100,Math.min(100,Math.round(Number(affinity)||0)));
       const row=(copy.greetings||[]).find(r=>a>=r.min&&a<=r.max);
-      return row?fill(row.texte,{prenom:firstName(m)},isFemale(m)):"";
+      return row?fillFor(m,row.texte):"";
     }
 
     // Ses armes, avec leur article : « l’épée longue et l’écu ».
@@ -198,7 +203,7 @@
     }
     // Ses deux questions sur un candidat (title, affinity) et ses réponses.
     function keeperQuestion(kind,m){
-      return fill(keeper.questions?.[kind],{prenom:firstName(m)},isFemale(m));
+      return fillFor(m,keeper.questions?.[kind]);
     }
     function keeperAnswer(kind,m,vars={}){
       return say(keeper.answers?.[kind],m,"keeper|"+kind,vars);
@@ -231,5 +236,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,firstName,isFemale,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary,missionReason};
+  return {createRecruitDialogue,fill,fillFor,firstName,isFemale,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary,missionReason};
 });

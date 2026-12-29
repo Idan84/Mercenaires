@@ -10,7 +10,7 @@ function merchantRules(){
     onAcquire:(state,item)=>{ if(typeof campaignRules==="function") campaignRules().stableRules?.welcome(state,item); }}));
 }
 
-const merchantIsWoman=m=>String(m?.sex||"").toLowerCase().startsWith("f");
+const merchantIsWoman=m=>MercenairesRecruitDialogue.isFemale(m);
 // who : le marchand choisi dans la colonne (village, ou itinerant quand il en passe un).
 const merchantView={tab:"buy",kind:"weapon",who:null};
 const merchantRenown=()=>typeof campaignRules==="function"&&game.campaign?Number(campaignRules().companyRenown(game.campaign)?.total)||0:0;

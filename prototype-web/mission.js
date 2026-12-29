@@ -887,7 +887,7 @@ function missionFatigueNote(c,contract=null){
   if(c?.recovery?.kind!=="fatigued") return "";
   const left=game.campaign&&typeof campaignRules==="function"&&campaignRules().fatigueOnArrival
     ?campaignRules().fatigueOnArrival(c,contract):c.recovery.daysLeft;
-  return left>0?"−"+missionFatiguePercent()+" % au combat":"reposé"+(String(c.sex||"").toLowerCase().startsWith("f")?"e":"")+" à l’arrivée";
+  return left>0?"−"+missionFatiguePercent()+" % au combat":missionFem(c,"reposé")+" à l’arrivée";
 }
 function missionFatiguePercent(){
   const row=(game.referenceData?.formulaConstants?.rows||[]).find(r=>r.code==="combat.fatigue.malus");
@@ -937,7 +937,7 @@ function openBodyguardSelection(offer){
   renderMissionChoice(members,{error:members.length<offer.count?"Pas assez de mercenaires de cette réputation pour cette garde.":""});
 }
 
-const missionFem=(c,word)=>word+(String(c?.sex||"").toLowerCase().startsWith("f")?"e":"");
+const missionFem=(c,word)=>word+(MercenairesRecruitDialogue.isFemale(c)?"e":"");
 // Occupé au camp (Idan, 2026-12-01 : « On a le petit cartouche qui permet justement de choisir ») : où il est ; au survol,
 // ce que devient son activité s'il part (un apprentissage ou un dressage attend son retour, une corvée s'arrête).
 const MISSION_CAMP_ACTIVITY={spell:"À l’École",armor:"À l’Académie",poison:"Au Labo",taming:"Au dressage",
@@ -1628,11 +1628,8 @@ function retreatMissionExpedition(){
 // tenter de fuir : sortir de l'arène est une victoire du capitaine (« Il court, mais se fait rattraper par les autres »).
 // Victoire : la fenêtre « Mise à mort » / « Épargner » (« On va la faire gladiateur ! »).
 function duelCopy(){ return game.referenceData?.duelDialogue||{}; }
-const duelFemale=c=>String(c?.sex||"").trim().toLowerCase().startsWith("f");
-function duelFill(text,vars={},female=false){
-  if(typeof MercenairesRecruitDialogue!=="undefined") return MercenairesRecruitDialogue.fill(String(text||""),vars,female);
-  return String(text||"").replace(/\{([^{}]*)\}/g,(all,key)=>key.includes("|")?key.split("|")[female?1:0]:key.toLowerCase() in vars?String(vars[key.toLowerCase()]):all);
-}
+const duelFemale=c=>MercenairesRecruitDialogue.isFemale(c);
+function duelFill(text,vars={},female=false){ return MercenairesRecruitDialogue.fill(String(text||""),vars,female); }
 // Sur la fiche (onglet Profil) : « Défier », grisé avec la raison s'il ne peut pas l'être aujourd'hui.
 function duelButtonHtml(c){
   if(!game.campaign||typeof campaignRules!=="function"||!campaignRules().canChallenge) return "";
@@ -1644,7 +1641,7 @@ function duelButtonHtml(c){
 function challengeFromSheet(mercenaryId){
   const m=game.campaign?.company.roster.find(x=>String(x.id)===String(mercenaryId));
   if(!m) return;
-  const text=duelFill(duelCopy().confirm,{nom:m.name},duelFemale(m));
+  const text=MercenairesRecruitDialogue.fillFor(m,duelCopy().confirm);
   confirmGameAction(text,duelCopy().button||"Défier",()=>{
     if(startCaptainDuel(m.id)) $("character-dialog")?.close?.();
   });
@@ -1659,7 +1656,7 @@ function challengeFromRequest(kind,data={}){
   const {duelConfirme,...demande}=data;
   if(!duelConfirme){
     if(challengeAsk(kind,demande,m)) return false;
-    const text=duelFill(duelCopy().request_confirm,{nom:m.name},duelFemale(m));
+    const text=MercenairesRecruitDialogue.fillFor(m,duelCopy().request_confirm);
     confirmGameAction(text,duelCopy().button||"Défier",()=>challengeFromRequest(kind,{...demande,duelConfirme:"1"}));
     return false;
   }
@@ -1681,7 +1678,7 @@ function challengeAsk(kind,data,m){
   const attrs=Object.entries(data).filter(([key])=>/^persuade[A-Z]/.test(key)&&key!=="persuadeKind")
     .map(([key,value])=>` data-${key.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())}="${esc(value)}"`).join("");
   challengeAskSaved={choices:box.innerHTML};
-  log.insertAdjacentHTML("beforeend",`<p class="talk-note" data-duel-question>${esc(duelFill(copy.request_confirm,{nom:m.name},duelFemale(m)))}</p>`);
+  log.insertAdjacentHTML("beforeend",`<p class="talk-note" data-duel-question>${esc(MercenairesRecruitDialogue.fillFor(m,copy.request_confirm))}</p>`);
   box.innerHTML=`<ol class="talk-options"><li><button type="button" data-persuade="challenge" data-persuade-kind="${esc(kind)}"${attrs} data-duel-confirme="1">${esc(copy.button||"Défier")}</button></li>
     <li><button type="button" data-duel-back>${esc(copy.request_back||"Retour")}</button></li></ol>`;
   return true;
@@ -1725,7 +1722,7 @@ function startCaptainDuel(mercenaryId,{request=null,desertion=false}={}){
   m.awareness={player:{alert:true,lastKnown:{q:foe.q,r:foe.r},objective:null},enemy:{alert:true,lastKnown:{q:me.q,r:me.r},objective:null}};
   $("game-panel")?.classList?.add("hidden");
   $("mission-panel")?.classList?.remove("hidden");
-  missionLog(duelFill(copy.start,{capitaine:me.character.name,nom:foe.character.name},duelFemale(foe.character)),"turn");
+  missionLog(MercenairesRecruitDialogue.fillFor(foe.character,copy.start,{capitaine:me.character.name}),"turn");
   selectNextMissionPlayer();
   return true;
 }
@@ -1754,8 +1751,8 @@ function missionEndUnit(m,u,extra={},{id=u.character.id,mission=false}={}){
 function finishMissionDuel(){
   const m=game.mission,copy=duelCopy(),foe=m.enemies[0],me=m.players[0];
   if(m.winner==="player"){
-    if(foe.offMap) missionLog(duelFill(copy.fled,{nom:foe.character.name},duelFemale(foe.character)),"info");
-    else missionLog(duelFill(copy.won,{capitaine:me.character.name,nom:foe.character.name},duelFemale(foe.character)),"turn");
+    if(foe.offMap) missionLog(MercenairesRecruitDialogue.fillFor(foe.character,copy.fled),"info");
+    else missionLog(MercenairesRecruitDialogue.fillFor(foe.character,copy.won,{capitaine:me.character.name}),"turn");
     m.duel.pending=true;
     if(typeof renderMission==="function") renderMission();
     openDuelVerdict();
@@ -1783,7 +1780,7 @@ function chooseDuelVerdict(killed){
   if(!m?.duel?.pending) return;
   $("duel-verdict-dialog")?.close?.();
   const foe=m.enemies[0].character,copy=duelCopy();
-  missionLog(duelFill(killed?copy.killed:copy.spared,{nom:foe.name},duelFemale(foe)),killed?"death":"gear");
+  missionLog(MercenairesRecruitDialogue.fillFor(foe,killed?copy.killed:copy.spared),killed?"death":"gear");
   resolveMissionDuel(killed);
 }
 // Le bilan : la fin de combat des deux (mise à mort, ou jet de blessure de l'épargné ; jet de mort du capitaine tombé),
@@ -1813,7 +1810,7 @@ function resolveMissionDuel(killed=false){
       const min=Math.min(...gains),max=Math.max(...gains);
       missionLog(duelFill(min===max?copy.affinity_same:copy.affinity,{n:gains.length+" mercenaires",min,max}),"gear");
     }
-    if(fx.spared) missionLog(duelFill(copy.affinity_spared,{nom:foe.character.name,n:fx.spared},duelFemale(foe.character)),"gear");
+    if(fx.spared) missionLog(MercenairesRecruitDialogue.fillFor(foe.character,copy.affinity_spared,{n:fx.spared}),"gear");
   }
   for(const {mercenary,changes} of report?.progression||[])
     for(const c of visibleProgressionChanges(changes)) missionLog(mercenary.name+" : "+c.name+" "+c.shownBefore+" → "+c.shownAfter+".",c.shownAfter>c.shownBefore?"gear":"bad");
@@ -1880,7 +1877,7 @@ function startMutinyFight(){
 function finishMissionMutiny(){
   const m=game.mission,copy=mutinyFightCopy(),captain=m.players.find(u=>u.character.id===m.mutiny.captainId);
   if(m.winner==="player"){
-    for(const u of m.enemies.filter(x=>x.offMap)) missionLog(duelFill(copy.fled,{nom:u.character.name},duelFemale(u.character)),"info");
+    for(const u of m.enemies.filter(x=>x.offMap)) missionLog(MercenairesRecruitDialogue.fillFor(u.character,copy.fled),"info");
     missionLog(duelFill(copy.won,{capitaine:captain.character.name},duelFemale(captain.character)),"turn");
     m.mutiny.queue=m.enemies.filter(u=>!u.summon).map(u=>u.character.id);
     m.mutiny.pending=true;
@@ -1909,7 +1906,7 @@ function chooseMutinyVerdict(killed){
   $("duel-verdict-dialog")?.close?.();
   const id=d.queue.shift(),foe=m.enemies.find(u=>u.character.id===id)?.character,copy=duelCopy();
   d.verdicts[id]=Boolean(killed);
-  if(foe) missionLog(duelFill(killed?copy.killed:copy.spared,{nom:foe.name},duelFemale(foe)),killed?"death":"gear");
+  if(foe) missionLog(MercenairesRecruitDialogue.fillFor(foe,killed?copy.killed:copy.spared),killed?"death":"gear");
   if(d.queue.length){ openMutinyVerdict(); return; }
   d.pending=false;
   resolveMissionMutiny();
@@ -1937,7 +1934,7 @@ function resolveMissionMutiny(){
     if(typeof CampJournal!=="undefined") CampJournal.answer("mutiny","Mutinerie réprimée");
     const fx=report.mutiny.effects,C=campaignRules().duelRules.constants,dcopy=duelCopy();
     if(fx.length) missionLog(duelFill(copy.xp,{capitaine:captain.character.name,intimidation:C.intimidationXp*fx.length,charisme:C.charismaXp*fx.length,mutins:mutineersText(fx.length)}),"gear");
-    for(const e of fx) if(e.spared) missionLog(duelFill(dcopy.affinity_spared,{nom:e.mercenary.name,n:e.spared},duelFemale(e.mercenary)),"gear");
+    for(const e of fx) if(e.spared) missionLog(MercenairesRecruitDialogue.fillFor(e.mercenary,dcopy.affinity_spared,{n:e.spared}),"gear");
   }
   for(const {mercenary,changes} of report?.progression||[])
     for(const c of visibleProgressionChanges(changes)) missionLog(mercenary.name+" : "+c.name+" "+c.shownBefore+" → "+c.shownAfter+".",c.shownAfter>c.shownBefore?"gear":"bad");
@@ -2203,7 +2200,7 @@ function settleDuelRequest(d,won,foe){
   if(!handler) return;
   handler(won?"challenge_won":"challenge_lost",d.request.data);
   const copy=duelCopy(),captain=game.campaign.company.roster.find(x=>x.id===d.captainId);
-  missionLog(duelFill(won?copy.request_won:copy.request_lost,{nom:foe.name,capitaine:captain?.name||""},duelFemale(foe)),won?"gear":"bad");
+  missionLog(MercenairesRecruitDialogue.fillFor(foe,won?copy.request_won:copy.request_lost,{capitaine:captain?.name||""}),won?"gear":"bad");
   d.requestSettled=won?"won":"lost";
 }
 // Le déserteur (desertion.js, duelOutcome) : mis à mort, il n'est plus là ; épargné, il reste ; vainqueur, il part avec son
@@ -2214,7 +2211,7 @@ function settleDuelDesertion(d,won,foe){
   if(!out?.ok) return;
   const log=game.referenceData?.desertionDialogue?.log||{};
   const line=out.outcome==="killed"?log.duel:out.outcome==="stayed"?log.stayed:log.duel_lost;
-  const text=duelFill(line,{nom:foe.name,prenom:MercenairesRecruitDialogue.firstName(foe)},duelFemale(foe));
+  const text=MercenairesRecruitDialogue.fillFor(foe,line);
   if(typeof CampJournal!=="undefined") CampJournal.answer("desertion:"+d.mercenaryId,text);
   missionLog(text,out.outcome==="stayed"?"gear":"bad");
   if(typeof tavernLog==="function") tavernLog(text,out.outcome==="stayed"?"info":"bad");
@@ -3506,7 +3503,7 @@ function missionSpellUnit(){
   const m=game.mission,u=missionActiveUnit();
   return m?.spellCaster==="mount"&&missionSpellMode()?(m.engine.mountOf?.(u)||u):u;
 }
-function missionSelf(unit){ return String(unit?.character?.sex||"").trim().toLowerCase().startsWith("f")?"elle-même":"lui-même"; }
+function missionSelf(unit){ return missionFeminine(unit)?"elle-même":"lui-même"; }
 
 // Bouton de test (Idan, 2026-10-25 : « pour tester ») : toute l'escouade connaît tous les sorts écrits (Vie, Feu…), au
 // niveau 1, pour ce combat seulement ; le grimoire des personnages ne change pas. Le mana, lui, est bien dépensé.
@@ -4432,7 +4429,7 @@ function tickMissionPoison(unit){
   if(unit.alive&&fx.turns<=0){ unit.poisoned=false; missionLog("Le poison quitte "+name+".","magic"); }
   checkMissionEnd();
 }
-function missionFeminine(unit){ return String(unit?.character?.sex||"").trim().toLowerCase().startsWith("f"); }
+function missionFeminine(unit){ return MercenairesRecruitDialogue.isFemale(unit?.character); }
 // Dégâts d'un sort sur une unité : physiques (Télékinésie : la résistance au type, armure comprise) ou élémentaires.
 // label et note pour le journal : « 34 PV contondants (résistance contondant 21 %) », « 30 PV de feu (protection 9 %) ».
 function missionSpellHit(unit,out,amount,caster){

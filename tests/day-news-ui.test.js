@@ -3,6 +3,8 @@
 // Notification du jour (Idan, 2026-10-31) : l'essentiel de la journée, de l'urgent au reste ; rien pour ce qui n'a pas
 // eu lieu (pas de « aucun marchand »), l'argent en pied.
 const assert = require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");

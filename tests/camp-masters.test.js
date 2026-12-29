@@ -173,11 +173,11 @@ const elements={};
 const $=id=>elements[id]||(elements[id]={innerHTML:""});
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const fill=(text,vars,female)=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,f)=>female?f:m);
+const Dialogue=require("../game-core/recruit-dialogue.js");
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue",
   js+"\nreturn {renderSchoolDirectorPanel,campPostLabel,schoolPostCandidates,postSkillValue};")(
-  {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill,firstName:m=>m.name});
+  {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",Dialogue);
 // Le panneau de chaque maître, sur la page de son bâtiment (le panneau est donné).
 const PANELS={doctore:"doctore-panel",veteran:"veteran-panel",bladeMaster:"blade-master-panel",alchemist:"alchemist-panel",pleasureMaster:"pleasure-master-panel",trainer:"trainer-panel"};
 const renderMasterPanels=()=>{ for(const [post,id] of Object.entries(PANELS)) ui.renderSchoolDirectorPanel(post,$(id)); };
@@ -201,7 +201,7 @@ assert.match(elements["blade-master-panel"].innerHTML,/<small>Le Maître des lam
   // retirer le poste » en bouton capitaine ; un clic vers la fiche complète.
   const tiled=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue","renderReputationStars",
     fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+js+"\nreturn {renderSchoolDirectorPanel};")(
-    {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill,firstName:m=>m.name},()=>"");
+    {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",Dialogue,()=>"");
   const box={innerHTML:""};
   tiled.renderSchoolDirectorPanel("veteran",box);
   assert.match(box.innerHTML,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${survivor.id}" data-character-id="${survivor.id}">`));

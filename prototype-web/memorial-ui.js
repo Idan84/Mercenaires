@@ -6,12 +6,11 @@
 // épitaphe et son historique. Règles : game-core/memorial.js ; textes : data/reference/memorial.json.
 function memorialRules(){ return game.campaign&&typeof campaignRules==="function"?campaignRules().memorialRules||null:null; }
 function memorialCopy(){ return game.referenceData?.memorial?.panel||{}; }
-const memorialFemale=p=>String(p?.sex||"").trim().toLowerCase().startsWith("f");
-const memorialFill=(text,vars={},female=false)=>MercenairesRecruitDialogue.fill(String(text||""),vars,female);
+const memorialFill=(text,p,vars={})=>MercenairesRecruitDialogue.fillFor(p,text,vars);
 
 function memorialCountText(n){
   const copy=memorialCopy();
-  return n>1?memorialFill(copy.count_many,{n:fmt(n)}):n===1?copy.count_one||"":copy.count_zero||"";
+  return n>1?memorialFill(copy.count_many,null,{n:fmt(n)}):n===1?copy.count_one||"":copy.count_zero||"";
 }
 
 // Une Veilleuse par culture du capitaine. La chapelle reste derrière en cas d'erreur réseau.
@@ -104,15 +103,15 @@ function memorialGallery(list,c){
 
 function memorialDetailHtml(entry){
   const copy=memorialCopy(),profile=entry.profile||{name:entry.name};
-  const female=memorialFemale(profile),text=memorialRules().describe(entry);
+  const text=memorialRules().describe(entry);
   const days=MercenairesHistory.daysInCompany(profile,entry.day);
   const people=[profile.people,profile.culture].filter(Boolean).join(" · ");
   return `<div class="mm-painting">${renderAvatar(profile,{variant:"detail",kind:"full"})}</div>
     <div class="mm-right">
       <h2>${esc(entry.name)}</h2>
       ${people?`<p class="mm-people">${esc(people)}</p>`:""}${memorialCross}
-      <p class="mm-died" data-bulle="${esc(historyDate(entry.day))}">${esc(memorialFill(copy.died,{date:memorialDate(entry.day)},female))}</p>
-      <p class="mm-days">${esc(memorialFill(copy.days,{jours:historyPlural(days,"jour","jours")},female))}</p>
+      <p class="mm-died" data-bulle="${esc(historyDate(entry.day))}">${esc(memorialFill(copy.died,profile,{date:memorialDate(entry.day)}))}</p>
+      <p class="mm-days">${esc(memorialFill(copy.days,profile,{jours:historyPlural(days,"jour","jours")}))}</p>
       <h3 class="mm-label">${esc(copy.cause)}</h3>
       <p class="mm-cause">${esc(text.cause)}</p>
       ${text.detail?`<p class="mm-weapon">${esc(text.detail)}</p>`:""}

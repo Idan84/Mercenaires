@@ -6,6 +6,8 @@
 // sentinelle que si aucun ennemi ne le voit » ; « les deux » (camouflé, ou hors de vue) ; « parfait » (+20 au Toucher,
 // enchaînement comme au corps à corps) ; les ennemis aussi (« Bien sûr ! »).
 const assert=require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs=require("node:fs");
 const path=require("node:path");
 const {createCombatEngine}=require("../game-core/combat-engine.js");

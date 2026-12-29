@@ -1671,7 +1671,7 @@
       if(!ids.length) return {ok:false,reason:"Aucun mercenaire choisi."};
       if(ids.some(id=>expeditionOf(state,id))) return {ok:false,reason:"Un de ces mercenaires est déjà en mission."};
       const wounded=rosterOf(state).find(m=>ids.includes(m.id)&&isWounded(m));
-      const she=String(wounded?.sex||"").toLowerCase().startsWith("f");
+      const she=Words.isFemale(wounded);
       if(wounded) return {ok:false,reason:wounded.name+(she?" est blessée : elle":" est blessé : il")+" doit d’abord guérir."};
       const blocked=ids.map(id=>missionBlocker(state,{id})).find(Boolean);
       if(blocked) return {ok:false,reason:blocked};

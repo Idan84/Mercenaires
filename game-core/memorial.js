@@ -8,10 +8,11 @@
 // réduite à ce que la galerie montre (nom, peuple, avatar, historique). Textes : data/reference/memorial.json.
 // État : state.company.memorial (la liste des morts en duel de la désertion y était déjà).
 (function(root,factory){
-  const api=factory();
-  if(typeof module!=="undefined"&&module.exports) module.exports=api;
+  const node=typeof module!=="undefined"&&module.exports;
+  const api=factory(node?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue);
+  if(node) module.exports=api;
   root.MercenairesMemorial=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Dialogue){
   // Ce que la galerie garde de la fiche (une fiche complète pèse ~18 Ko ; la sauvegarde en garde des centaines).
   const PROFILE_KEYS=["id","name","firstName","familyName","sex","role","people","culture","origin","alignment","ascendance",
     "ascendanceLevel","ascendanceLevelName","age","domain","reputation","avatar","contract","history"];
@@ -25,17 +26,8 @@
     for(const key of PROFILE_KEYS) if(m?.[key]!==undefined) out[key]=clone(m[key]);
     return out;
   }
-  const isFemale=m=>String(m?.sex||"").trim().toLowerCase().startsWith("f");
-  // {a|b} : masculin|féminin ; {cle} : la valeur ; {Cle} : la valeur avec une majuscule (comme recruit-dialogue.js).
-  function fill(template,vars={},female=false){
-    return String(template||"").replace(/\{([^{}]*)\}/g,(all,key)=>{
-      if(key.includes("|")){ const [masculine,feminine]=key.split("|"); return female?feminine:masculine; }
-      const name=key.charAt(0).toLowerCase()+key.slice(1);
-      if(!(name in vars)) return all;
-      const value=String(vars[name]);
-      return key===name?value:value.charAt(0).toUpperCase()+value.slice(1);
-    });
-  }
+  // {a|b} : masculin|féminin ; {cle} : la valeur ; {Cle} : la valeur avec une majuscule (recruit-dialogue.js).
+  const {fill,isFemale}=Dialogue;
   // L'élision après le remplissage : « de un Guerrier orc » → « d’un Guerrier orc », « que une Goule » → « qu’une
   // Goule » (le tueur arrive avec son article, ou par son nom : « d’Ingrid »).
   const ELIDED={de:"d’",De:"D’",que:"qu’",Que:"Qu’"};

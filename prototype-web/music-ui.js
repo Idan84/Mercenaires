@@ -47,7 +47,7 @@ function musicCaptain(){
 function captainTrack(list){
   const c=musicCaptain();
   if(!c?.culture) return -1;
-  const sexe=String(c.sex||"").trim().toLowerCase().startsWith("f")?"F":"M";
+  const sexe=MercenairesRecruitDialogue.isFemale(c)?"F":"M";
   return list.findIndex(track=>track.culture===c.culture&&track.sexe===sexe);
 }
 // Le morceau à jouer après le n° current (-1 : on arrive dans le lieu).

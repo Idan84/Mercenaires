@@ -106,7 +106,7 @@ assert.deepEqual(state.company.lieutenantIds,[]);
 // Interface : la carte du Cachot, « Au cachot ! » après une relance ratée, le statut, l'historique.
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const MercenairesRecruitDialogue={fill:(text,vars)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a)=>a).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??""),firstName:m=>m.name};
+const MercenairesRecruitDialogue=require("../game-core/recruit-dialogue.js");
 // Les prisonniers : leur petite fiche, « Libérer » en bouton capitaine (merc-card-ui.js ; Idan, 2026-12-04).
 const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","MercenairesRecruitDialogue","renderReputationStars",
   fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","dungeon-ui.js"),"utf8")+"\nreturn {dungeonHtml,dungeonChoiceHtml};")(

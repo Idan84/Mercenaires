@@ -25,6 +25,7 @@ const rules={
 };
 const context=vm.createContext({
   game,campaignRules:()=>rules,$:()=>box,esc:String,fmt:String,openCampScene(){},MercenairesAgenda:require("../game-core/agenda.js"),
+  MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),
   pageWheel:fn=>event=>fn(Math.sign(event.deltaY)),
   document:{body:{style:{setProperty(key,value){background=value;}}},addEventListener(type,fn){events[type]=fn;}},
   medicCopy:()=>({}),currentMedic:()=>null,medicCandidates:()=>company.roster,medicSkill:()=>47,medicRules:()=>({canOffer:()=>({ok:true})}),

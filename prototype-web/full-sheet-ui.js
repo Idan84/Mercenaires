@@ -2105,7 +2105,7 @@ function ficheBulleFermer(){
 // temporaires : des lignes du moment, non gardées (une confirmation) ; choix : un autre menu que celui des questions.
 function ficheDiscussionCopie(){ return game.referenceData?.characterSheetCopy?.discussion||{}; }
 function ficheDiscussionFill(c,text,vars={}){
-  return typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fill(String(text||""),vars,isFemale(c)):String(text||"");
+  return typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fillFor(c,text,vars):String(text||"");
 }
 function ficheDiscussionDate(jour){
   try{ const d=campaignCalendarDate(jour,game.referenceData||{}); return d.short; }catch{ return ""; }

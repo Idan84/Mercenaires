@@ -176,7 +176,7 @@ assert.equal(a.history.log.at(-1).kind,"bodyguard");
 const contract=fs.readFileSync(path.join(ROOT,"prototype-web","contract-ui.js"),"utf8");
 assert.match(contract,/data-bodyguard-accept/);
 assert.match(contract,/for\(const r of report\.bodyguards\|\|\[\]\) queueBodyguardReturn\(r\);/);
-assert.match(contract,/const state=r=>\(r\.issue==="blesse"\?"Blessé":"Fatigué"\)\+\(female\(r\.mercenary\)\?"e":""\);/,"Blessée, Fatiguée pour une mercenaire");
+assert.match(contract,/const state=r=>\(r\.issue==="blesse"\?"Blessé":"Fatigué"\)\+\(MercenairesRecruitDialogue\.isFemale\(r\.mercenary\)\?"e":""\);/,"Blessée, Fatiguée pour une mercenaire");
 const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 assert.match(mission,/if\(contract&&contract\.kind==="bodyguard"\) return openBodyguardSelection\(contract\);/);
 assert.match(mission,/if\(game\.missionSelect\?\.bodyguard\) return departBodyguards\(chosen\);/);
@@ -201,7 +201,7 @@ assert.ok(read("character-sheet-copy.json").history.events.bodyguard.blesse);
   const ui=new Function("game","$","bodyguardTexts","MercenairesRecruitDialogue","fmt","tavernLog","renderAvatar","esc",
     contract.slice(uiStart,uiEnd)+"\nreturn {queueBodyguardReturn,showNextBodyguardReturn};")(
     mockGame,id=>elements[id],()=>({rentre:"{prenom} est revenu",retour_titre:"Retour",ok:"D’accord"}),
-    {firstName:m=>m.name,fill:(template,vars)=>template.replace("{prenom}",vars.prenom)},x=>String(x),()=>{},()=>"",x=>String(x));
+    require("../game-core/recruit-dialogue.js"),x=>String(x),()=>{},()=>"",x=>String(x));
   const guardReport=(client,id)=>({expedition:{offer:{client}},renown:10,
     results:[{mercenary:{id,name:client,sex:"homme"},issue:"rentre",days:0,reputation:10,bonus:0}]});
   ui.queueBodyguardReturn(guardReport("Premier client","guard-1"));

@@ -100,7 +100,7 @@ Object.assign(rules,{palaceWorkers:{HALL:"pleasure_palace",slots:()=>2,entriesOf
 Object.assign(ctx,{presenceButton:(key,title,sub)=>`<button data-presence-open="${key}">${title} · ${sub}</button>`,
   presenceSheet:(key,{title,places,cards,empty})=>`<aside class="presence">${title} ${places.used}/${places.total} ${cards.join("")||empty}</aside>`,
   presenceCard:(m,{detail})=>`<div class="carte-m">${m.name} ${detail}</div>`,
-  MercenairesRecruitDialogue:{fill:(text,vars)=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??""),firstName:m=>m.name}});
+  MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js")});
 for(const f of ["lumber-ui.js","dungeon-ui.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT,"prototype-web",f),"utf8"),ctx);
 const campagne={day:4,company:{roster:[{id:"a",name:"Aldo"}]}};
 levels.pleasure_palace=1;levels.dungeon=1;

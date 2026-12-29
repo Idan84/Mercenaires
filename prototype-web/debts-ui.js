@@ -7,7 +7,7 @@
 function debtRules(){ return typeof campaignRules==="function"?campaignRules().debtRules||null:null; }
 function debtCopy(){ return game.referenceData?.debtsCopy||{}; }
 function debtFill(text,vars={}){ return String(text||"").replace(/\{(\w+)\}/g,(all,key)=>key in vars?vars[key]:all); }
-const debtFemale=m=>String(m?.sex||m?.profile?.sex||"").trim().toLowerCase().startsWith("f");
+const debtFemale=m=>MercenairesRecruitDialogue.isFemale({sex:m?.sex||m?.profile?.sex});
 function debtNames(list){ return list.map(d=>d.name+" "+fmt(d.amount)).join(", "); }
 function debtTotal(c){ return debtRules()?.total(c)||0; }
 

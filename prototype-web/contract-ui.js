@@ -352,12 +352,10 @@ function logExpeditionReport(report){
 
 // Retour de garde du corps (Idan, 2026-10-25) : une fenêtre par mission, une ligne par mercenaire.
 function bodyguardReturnLine(r){
-  const t=bodyguardTexts(),female=String(r.mercenary?.sex||"").trim().toLowerCase().startsWith("f");
-  return MercenairesRecruitDialogue.fill(t[r.issue]||"",{prenom:MercenairesRecruitDialogue.firstName(r.mercenary)},female);
+  return MercenairesRecruitDialogue.fillFor(r.mercenary,bodyguardTexts()[r.issue]||"");
 }
 function queueBodyguardReturn(report){
-  const female=m=>String(m?.sex||"").trim().toLowerCase().startsWith("f");
-  const state=r=>(r.issue==="blesse"?"Blessé":"Fatigué")+(female(r.mercenary)?"e":"");
+  const state=r=>(r.issue==="blesse"?"Blessé":"Fatigué")+(MercenairesRecruitDialogue.isFemale(r.mercenary)?"e":"");
   const lines=report.results.map(r=>({id:r.mercenary.id,text:bodyguardReturnLine(r),
     detail:[r.days?`${state(r)} ${r.days} jour${r.days>1?"s":""}`:"",r.reputation?`réputation +${fmt(r.reputation)}`:"",r.bonus?`prime ${fmt(r.bonus)} PO${r.owed?` (${fmt(r.owed)} PO dues)`:""}`:""].filter(Boolean).join(" · ")}));
   for(const line of lines) tavernLog(line.text,"turn");

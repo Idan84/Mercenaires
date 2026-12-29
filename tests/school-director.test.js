@@ -125,7 +125,7 @@ globalThis.MercenairesSchoolDirector=require("../game-core/school-director.js");
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8");
 const ui=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue",
   js+"\nreturn {renderSchoolDirectorPanel,directorBestSchool,schoolPostCandidates,postSkillValue};")(
-  game,$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill:(text,vars)=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"").replace(/\{([^|}]*)\|[^}]*\}/g,"$1"),firstName:m=>m.name});
+  game,$,fmt,esc,()=>rules,()=>"",n=>n+" jours",require("../game-core/recruit-dialogue.js"));
 mage.skills.magic={Feu:42,Eau:12};
 ui.renderSchoolDirectorPanel("director",$("director-panel"));
 assert.match(elements["director-panel"].innerHTML,/Le directeur de l’École|La directrice de l’École/);

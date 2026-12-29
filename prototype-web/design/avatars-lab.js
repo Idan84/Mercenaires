@@ -202,7 +202,7 @@ const AvatarsLab=(()=>{
   }
 
   function peopleSection(p){
-    const sexes=`${p.own.filter(a=>a.sex==="femme").length} F · ${p.own.filter(a=>a.sex==="homme").length} H`;
+    const sexes=`${p.own.filter(a=>MercenairesRecruitDialogue.isFemale(a)).length} F · ${p.own.filter(a=>a.sex==="homme").length} H`;
     const git=p.own.filter(a=>!String(a.full).startsWith("/")).length;
     const notes=[`${p.own.length} avatars`,`Git : ${git} · Hostinger : ${p.own.length-git}`,sexes];
     const untagged=p.own.filter(a=>!Object.keys(a.tags||{}).length).length;

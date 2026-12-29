@@ -15,10 +15,7 @@ function medicRules(){
 function medicCopy(){ return game.referenceData?.medicDialogue||{}; }
 function currentMedic(){ return game.campaign?medicRules().medicOf(game.campaign):null; }
 function medicSkill(m){ return Math.round(Number(m?.skills?.camp?.["Médecine"])||0); }
-function medicFill(text,m,vars={}){
-  const female=String(m?.sex||"").trim().toLowerCase().startsWith("f");
-  return MercenairesRecruitDialogue.fill(text,{prenom:MercenairesRecruitDialogue.firstName(m),...vars},female);
-}
+function medicFill(text,m,vars={}){ return MercenairesRecruitDialogue.fillFor(m,text,vars); }
 
 function medicEffectDetail(c,medic,rules,copy){
   const days=medicRules().daysAsMedic(c),reduction=Math.round((1-rules.medicCareFactor(c))*100);

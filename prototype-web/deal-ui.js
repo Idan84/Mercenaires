@@ -207,7 +207,7 @@ function openDealMenu(anchor,html){
 }
 function closeDealMenu(){ document.getElementById("deal-menu")?.classList.remove("is-open"); }
 
-function dealIsFemale(m){ return String(m?.sex||"").trim().toLowerCase().startsWith("f"); }
+function dealIsFemale(m){ return MercenairesRecruitDialogue.isFemale(m); }
 function dealHash(text){
   let hash=2166136261;
   for(const ch of String(text)) hash=Math.imul(hash^ch.codePointAt(0),16777619);

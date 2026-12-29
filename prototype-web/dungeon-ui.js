@@ -6,8 +6,7 @@
 // Règles : game-core/dungeon.js ; textes : data/reference/dungeon-dialogue.json.
 function dungeonRules(){ return campaignRules().dungeonRules||null; }
 function dungeonCopy(){ return game.referenceData?.dungeonDialogue||{}; }
-const dungeonFemale=m=>String(m?.sex||"").trim().toLowerCase().startsWith("f");
-const dungeonFill=(text,m,vars={})=>MercenairesRecruitDialogue.fill(String(text||""),{prenom:MercenairesRecruitDialogue.firstName(m),nom:m?.name||"",...vars},dungeonFemale(m));
+const dungeonFill=(text,m,vars={})=>MercenairesRecruitDialogue.fillFor(m,text,vars);
 
 // La carte du Cachot : le bouton, puis les prisonniers.
 function dungeonHtml(c){

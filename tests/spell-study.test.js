@@ -172,11 +172,12 @@ const yes=study.offerTeacher(state,current.id,teacher.id);
 assert.deepEqual([yes.accepted,yes.affinityDelta,current.teacherId,current.teacherFrom],[true,0,teacher.id,state.day+1],"il enseigne dès demain");
 assert.equal(study.busyReason(state,teacher.id),"Il enseigne un sort à l’École de magie.");
 assert.deepEqual(teacher.history.log.filter(e=>e.kind==="teach").map(e=>e.accepted),[false,true]);
-// Niveau transmis (test du surlendemain, quand il enseigne) : professeur à 40, Transmission 48 → 19 ; 120 → 48 ;
-// sans professeur, ou pour le test de demain matin (il n'a pas encore enseigné) : la salle.
+// Niveau transmis, dès le test de demain matin (Idan, 2026-12-28 : « Aide dès le lendemain ») : professeur à 40,
+// Transmission 48 → 19 ; 120 → 48 ; sans professeur : la salle.
 teacher.skills.camp["Transmission du savoir"]=48;
 assert.equal(study.learnedLevel(state,current,state.day+2),19);
-assert.equal(study.learnedLevel(state,current),1,"demain matin, il n'a pas encore enseigné");
+assert.equal(study.learnedLevel(state,current),19,"dès demain matin");
+assert.ok(study.dailyChance(state,current).teacherBonus>0,"sa Transmission compte dès demain matin");
 teacher.skills.camp["Transmission du savoir"]=120;
 assert.equal(study.learnedLevel(state,current,state.day+2),48,"20 % de plus que le professeur");
 teacher.skills.camp["Transmission du savoir"]=10;
@@ -189,14 +190,14 @@ assert.deepEqual([study.releaseTeacher(state,current.id).affinityDelta,current.t
 state.day+=1; dice=[0];
 assert.equal(study.offerTeacher(state,current.id,teacher.id).accepted,true);
 
-// Les matins. Demain : raté ; le professeur commence (+3), il ne compte pas encore (ni bonus ni XP).
+// Les matins. Demain : raté ; le professeur commence (+3) et compte déjà (XP de Transmission).
 const teacherAffinity0=teacher.affinityAcquired;
 const transmission=teacher.xp?.skills?.camp?.["Transmission du savoir"]??null;
 state.day+=1; dice=[0.99];
 let morning=study.advance(state);
 assert.deepEqual([morning.learned.length,current.days,current.teacherStarted],[0,1,true]);
 assert.equal(teacher.affinityAcquired-teacherAffinity0,3,"+3 quand il commence");
-assert.equal(teacher.xp?.skills?.camp?.["Transmission du savoir"]??null,transmission,"pas encore d'XP");
+assert.ok((teacher.xp?.skills?.camp?.["Transmission du savoir"]??0)>(transmission??0),"XP dès le premier matin");
 // Libéré une fois commencé : −3 ; on le reprend le lendemain.
 assert.equal(study.releaseTeacher(state,current.id).affinityDelta,-3);
 state.day+=1; dice=[0];
@@ -204,11 +205,12 @@ study.offerTeacher(state,current.id,teacher.id);
 state.day+=1; dice=[0.99];
 morning=study.advance(state);
 assert.equal(morning.learned.length,0);
-// Le matin suivant : il a enseigné la veille (XP), et l'élève sait (sort, affinité, historique).
+// Le matin suivant : l'élève sait (sort, affinité, historique).
 const studentAffinity=mage.affinityAcquired,teacherAffinity=teacher.affinityAcquired;
+const transmissionBefore=teacher.xp.skills.camp["Transmission du savoir"];
 state.day+=1; dice=[0];
 morning=study.advance(state);
-assert.ok(teacher.xp.skills.camp["Transmission du savoir"]>(transmission??0),"+5 XP de Transmission par jour d'enseignement");
+assert.ok(teacher.xp.skills.camp["Transmission du savoir"]>transmissionBefore,"de l'XP de Transmission chaque jour d'enseignement");
 assert.equal(morning.learned.length,1);
 assert.deepEqual(mage.spells,[{code:fireball.code,name:"Boule de feu",school:"Feu",mastery:19}]);
 assert.deepEqual([mage.affinityAcquired-studentAffinity,teacher.affinityAcquired-teacherAffinity],[10,5]);

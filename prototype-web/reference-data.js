@@ -102,9 +102,15 @@ const REFERENCE_FILES = {
   tagTypes: "tag-types.json"
 };
 
+// La version de la mise en ligne (scripts/build-site.sh : « reference-data.js?v=<commit> ») : les données la portent
+// aussi, sinon le cache des navigateurs (7 jours) garde les anciennes après une mise en ligne (Idan, 2026-12-29 : la
+// ligne « Apprivoiser » de la Grange n'apparaissait pas). En local, sans version : rien ne change.
+const DATA_VERSION = typeof document !== "undefined" && document.currentScript?.src
+  ? new URL(document.currentScript.src).searchParams.get("v") || "" : "";
+
 async function loadReferenceData(base = "/data/") {
   const entries = await Promise.all(Object.entries(REFERENCE_FILES).map(async ([key, file]) => {
-    const response = await fetch(base + file);
+    const response = await fetch(base + file + (DATA_VERSION ? "?v=" + DATA_VERSION : ""));
     if (!response.ok) throw new Error(`Impossible de charger ${file} (${response.status})`);
     return [key, await response.json()];
   }));

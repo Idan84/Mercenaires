@@ -12,13 +12,18 @@
 //   l'Intendance (deal-ui.js, runDeal : il accepte ou refuse).
 // - Une salle (Les Écuries, le Chenil…) : son raccourci vers les compagnons de sa famille (camp-buildings.json,
 //   entraine), grisé quand il n'y en a aucun.
+// - « Apprivoiser » (Idan, 2026-12-29 : « Tu peux le mettre dans la grange et dans les salles de la grange, comme les
+//   sorts ? ») : au hall et dans chaque salle, les compagnons qu'un mercenaire a reçus sans les avoir apprivoisés (ceux de
+//   la famille de la salle), avec sa chance d'un jour ; « Apprivoiser » l'inscrit pour le lendemain matin, comme le menu
+//   Discuter de sa fiche (stable-ui.js, startTaming ; règles : game-core/taming.js). Grisé quand il n'y en a aucun.
 // Les briques « montures » et « montures_salle » (parchemin-ui.js ; pages « grange » et « salle_grange » de
 // data/reference/parchemins.json) ; le registre s'ouvre par-dessus le parchemin, comme la Bibliothèque.
 const barnUi=(()=>{
   const PAGE=4;
-  // Le registre ouvert : la famille de la salle d'où l'on vient ("" : toutes), la monture à proposer, la page.
-  let open=false,family="",offer=null,page=0;
-  function reset(){ open=false;family="";offer=null;page=0; }
+  // Le registre ouvert : la famille de la salle d'où l'on vient ("" : toutes), la monture à proposer, la page ; tame :
+  // le registre « Apprivoiser ».
+  let open=false,family="",offer=null,page=0,tame=false;
+  function reset(){ open=false;family="";offer=null;page=0;tame=false; }
   const rules=()=>typeof stableRules==="function"?stableRules():null;
   // Les compagnons animaux sans maître : ceux de l'Intendance (comme son onglet Montures), d'une famille ou de tous.
   function mounts(c,only=""){
@@ -27,6 +32,14 @@ const barnUi=(()=>{
     return (c.company.stock||[]).filter(i=>!i.forSale&&r.isMount(i)&&(!only||r.sheetOf(i)?.espece===only));
   }
   const familyOf=item=>rules()?.sheetOf(item)?.espece||item?.category||"";
+  // Les compagnons reçus par un mercenaire, pas encore apprivoisés par lui : d'une famille ou de tous.
+  function untamed(c,only=""){
+    const r=rules();
+    if(!r?.mountsOf) return [];
+    return r.mountsOf(c).filter(i=>{ const owner=r.ownerOf(c,i); return owner&&i.tamedBy!==owner.id&&(!only||familyOf(i)===only); });
+  }
+  const TAME="Apprivoiser";
+  const tameCount=n=>n?fmt(n)+" à apprivoiser":"Aucun à apprivoiser";
   const TITRE="Compagnons animaux";
   const count=n=>n?fmt(n)+" à l’Intendance":"Aucun à l’Intendance";
   // Son avatar (stables.js, avatarOf), sinon la case d'attente (Idan, 2026-12-26 : « si on attend des images ou des
@@ -37,6 +50,7 @@ const barnUi=(()=>{
   }
 
   function ledger(c){
+    if(tame) return tameLedger(c);
     const list=mounts(c,family);
     const item=list.find(i=>String(i.id)===String(offer));
     if(item) return people(c,item);
@@ -75,21 +89,61 @@ const barnUi=(()=>{
       content||"<p>Aucun mercenaire.</p>",page,pages,{close:"data-barn-back",prev:'data-barn-step="-1"',next:'data-barn-step="1"'});
   }
 
+  // Le registre « Apprivoiser » : chaque compagnon, son mercenaire et sa chance d'un jour (ou ce qui l'en empêche, ou
+  // son apprivoisement en cours) ; le bouton l'inscrit, l'annule ou le fait sortir (stable-ui.js).
+  function tameLedger(c){
+    const list=untamed(c,family),t=typeof tamingRules==="function"?tamingRules():null;
+    const pages=Math.max(1,Math.ceil(list.length/PAGE));
+    page=Math.min(page,pages-1);
+    const nav=campPages(page,pages,'data-barn-step="-1"','data-barn-step="1"');
+    const rows=list.slice(page*PAGE,(page+1)*PAGE).map(i=>{
+      const owner=rules().ownerOf(c,i),current=tamingOf(c,i),check=t?t.canTame(c,owner,i.id):{ok:false,reason:""};
+      const odds=check.ok?tamingOddsText(c,i):"";
+      const state=current?(t.isPlanned(current)?"Entre demain matin":"Jour "+fmt(current.days+1))
+        :check.ok?pct(t.dailyChance(c,{studentId:owner.id,mountId:i.id}).chance)+" % par jour":check.reason;
+      const button=current
+        ?`<button type="button" class="cap-btn" data-taming-stop="${esc(current.id)}">${t.isPlanned(current)?"Annuler":"Le faire sortir"}</button>`
+        :`<button type="button" class="cap-btn" data-taming-start="${esc(i.id)}"${check.ok?"":" disabled"}${odds?` data-bulle="${esc(odds)}"`:""}>${TAME}</button>`;
+      return `<article class="book barn-mount">${avatar(i)}<div><strong>${esc(mountName(i))}</strong>
+        <em>${esc([owner.name,familyOf(i)].filter(Boolean).join(" · "))}</em></div>
+        <span>${esc(state)}</span>${button}</article>`;
+    }).join("");
+    return `<div class="plans-veil" data-barn-close aria-hidden="true"></div>
+      <section class="dorm-sheet plans ledger" role="dialog" aria-modal="true" aria-labelledby="plans-title">
+        <button type="button" class="plain-close croix" data-barn-close aria-label="Fermer">×</button>
+        <header><h2 id="plans-title">${TAME}</h2>${family?`<p>${esc(family)}</p>`:""}</header>
+        ${rows||"<p>Aucun compagnon à apprivoiser.</p>"}${nav}
+      </section>`;
+  }
+
   // La ligne du hall : tous les compagnons animaux de l'Intendance.
   parcheminUi.brique("montures",({c})=>({
-    html:dormitoryRow({attr:`data-barn-mounts="" aria-pressed="${open&&!family}"`,icon:null,title:TITRE,sub:count(mounts(c).length),chevron:true}),
-    fenetre:open?ledger(c):""
+    html:dormitoryRow({attr:`data-barn-mounts="" aria-pressed="${open&&!tame&&!family}"`,icon:null,title:TITRE,sub:count(mounts(c).length),chevron:true}),
+    fenetre:open&&!tame?ledger(c):""
   }));
+  // « Apprivoiser » au hall : tous les compagnons à apprivoiser ; grisé sans compagnon.
+  parcheminUi.brique("apprivoiser",({c})=>{
+    const n=untamed(c).length;
+    return {html:dormitoryRow({attr:`data-barn-tame="" aria-pressed="${open&&tame&&!family}"`,icon:null,title:TAME,sub:tameCount(n),
+      chevron:true,disabled:!n}),fenetre:open&&tame?ledger(c):""};
+  });
   // Le raccourci d'une salle bâtie : les compagnons de sa famille, grisé sans compagnon.
   parcheminUi.brique("montures_salle",({c,row,level})=>{
     if(!level||!row.entraine) return "";
     const n=mounts(c,row.entraine).length;
-    return {html:dormitoryRow({attr:`data-barn-mounts="${esc(row.entraine)}" aria-pressed="${open&&family===row.entraine}"`,icon:null,
-      title:TITRE,sub:count(n),chevron:true,disabled:!n}),fenetre:open?ledger(c):""};
+    return {html:dormitoryRow({attr:`data-barn-mounts="${esc(row.entraine)}" aria-pressed="${open&&!tame&&family===row.entraine}"`,icon:null,
+      title:TITRE,sub:count(n),chevron:true,disabled:!n}),fenetre:open&&!tame?ledger(c):""};
+  });
+  // « Apprivoiser » dans une salle bâtie : les compagnons de sa famille ; grisé sans compagnon.
+  parcheminUi.brique("apprivoiser_salle",({c,row,level})=>{
+    if(!level||!row.entraine) return "";
+    const n=untamed(c,row.entraine).length;
+    return {html:dormitoryRow({attr:`data-barn-tame="${esc(row.entraine)}" aria-pressed="${open&&tame&&family===row.entraine}"`,icon:null,
+      title:TAME,sub:tameCount(n),chevron:true,disabled:!n}),fenetre:open&&tame?ledger(c):""};
   });
 
-  function show(key){
-    open=key!==null;family=open?key:"";offer=null;page=0;
+  function show(key,taming=false){
+    open=key!==null;family=open?key:"";offer=null;page=0;tame=open&&taming;
     if(open) presenceReset();
     renderBuildingPage();
   }
@@ -109,10 +163,11 @@ const barnUi=(()=>{
     if(!box) return;
     box.addEventListener("click",event=>{
       if(!box.classList.contains("training-building")) return;
-      const t=event.target.closest?.("[data-barn-mounts],[data-barn-close],[data-barn-back],[data-barn-offer],[data-barn-step],[data-barn-give]");
+      const t=event.target.closest?.("[data-barn-mounts],[data-barn-tame],[data-barn-close],[data-barn-back],[data-barn-offer],[data-barn-step],[data-barn-give]");
       if(!t||t.disabled) return;
       event.stopPropagation();
-      if(t.dataset.barnMounts!==undefined) show(open&&family===t.dataset.barnMounts&&!offer?null:t.dataset.barnMounts);
+      if(t.dataset.barnMounts!==undefined) show(open&&!tame&&family===t.dataset.barnMounts&&!offer?null:t.dataset.barnMounts);
+      else if(t.dataset.barnTame!==undefined) show(open&&tame&&family===t.dataset.barnTame?null:t.dataset.barnTame,true);
       else if(t.dataset.barnClose!==undefined) show(null);
       else if(t.dataset.barnBack!==undefined) back();
       else if(t.dataset.barnOffer){ offer=t.dataset.barnOffer;page=0;renderBuildingPage(); }
@@ -120,5 +175,5 @@ const barnUi=(()=>{
       else if(t.dataset.barnGive) give(t.dataset.barnGive);
     });
   }
-  return {reset,back,bind,mounts};
+  return {reset,back,bind,mounts,untamed};
 })();

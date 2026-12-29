@@ -97,5 +97,50 @@ run("renderBuildingPage()");
 assert.match(box.innerHTML,/data-barn-mounts="Canidés" aria-pressed="false" disabled[^>]*>[\s\S]*?<small>Aucun à l’Intendance<\/small>/,"grisé sans compagnon");
 // Les autres bâtiments d'entraînement n'ont pas la ligne.
 run('openBuildingPage("ludus")');
-assert.doesNotMatch(box.innerHTML,/data-barn-mounts/);
-console.log("Grange : la ligne Compagnons animaux, leur registre, Proposer à…, le raccourci des salles, Échap OK");
+assert.doesNotMatch(box.innerHTML,/data-barn-mounts|data-barn-tame/);
+
+// « Apprivoiser » (Idan, 2026-12-29 : « Tu peux le mettre dans la grange et dans les salles de la grange, comme les
+// sorts ? ») : les compagnons reçus par un mercenaire et pas encore apprivoisés par lui ; grisé sans compagnon.
+run('openBuildingPage("trainer_barn")');
+assert.match(box.innerHTML,/data-barn-tame="" aria-pressed="false" disabled[^>]*>[\s\S]*?<b>Apprivoiser<\/b><small>Aucun à apprivoiser<\/small>/);
+roster[0].items=[{...mount("m5","destrier","Destrier","Orage","a5"),owner:"r1"}];
+roster[1].items=[{...mount("m6","destrier","Destrier","Brise","a6"),owner:"r2",tamedBy:"r2"},{...mount("m7","loup","Loup","Croc","a7"),owner:"r2"}];
+const owned=()=>roster.flatMap(m=>m.items||[]);
+stable.mountsOf=c=>[...c.company.stock.filter(i=>i.itemType==="mount"),...owned()];
+stable.ownerOf=(c,i)=>roster.find(m=>m.id===i.owner)||null;
+let current=null,blocked=null;
+ctx.tamingRules=()=>({canTame:(c,m,id)=>blocked&&id===blocked?{ok:false,reason:"Il est en mission."}:{ok:true},
+  isPlanned:t=>t.status==="planned",dailyChance:()=>({chance:25})});
+ctx.tamingOf=(c,i)=>current&&current.mountId===i.id?current:null;
+ctx.tamingOddsText=()=>"Chaque jour : 25 %";
+ctx.pct=String;
+run("renderBuildingPage()");
+assert.match(box.innerHTML,/data-barn-tame="" aria-pressed="false"[^>]*>[\s\S]*?<b>Apprivoiser<\/b><small>2 à apprivoiser<\/small>/,"Orage et Croc ; Brise est apprivoisée");
+click({barnTame:""});
+html=box.innerHTML;
+assert.equal((html.match(/plans ledger/g)||[]).length,1,"une seule fenêtre");
+assert.match(html,/<h2 id="plans-title">Apprivoiser<\/h2><\/header>/);
+assert.match(html,/<img class="barn-avatar" src="media\/a5\.webp" alt=""><div><strong>Orage<\/strong>\s*<em>Ragash · Équidés<\/em><\/div>\s*<span>25 % par jour<\/span><button type="button" class="cap-btn" data-taming-start="m5" data-bulle="Chaque jour : 25 %">Apprivoiser<\/button>/);
+assert.match(html,/<strong>Croc<\/strong>\s*<em>Thurka · Canidés<\/em>/);
+assert.doesNotMatch(html,/Brise|Comète/,"ni l'apprivoisée ni celles de l'Intendance");
+// Ce qui l'en empêche, grisé ; l'apprivoisement en cours : « Annuler », puis « Le faire sortir ».
+blocked="m7";current={id:"t1",mountId:"m5",status:"planned",days:0};
+run("renderBuildingPage()");
+html=box.innerHTML;
+assert.match(html,/<span>Il est en mission\.<\/span><button type="button" class="cap-btn" data-taming-start="m7" disabled>Apprivoiser<\/button>/);
+assert.match(html,/<span>Entre demain matin<\/span><button type="button" class="cap-btn" data-taming-stop="t1">Annuler<\/button>/);
+current={id:"t1",mountId:"m5",status:"active",days:2};
+run("renderBuildingPage()");
+assert.match(box.innerHTML,/<span>Jour 3<\/span><button type="button" class="cap-btn" data-taming-stop="t1">Le faire sortir<\/button>/);
+click({barnTame:""});
+assert.doesNotMatch(box.innerHTML,/plans ledger/,"un second clic le ferme");
+// Dans une salle : ceux de sa famille ; grisé sans compagnon.
+run('trainingBuildingUi.go("trainer_stables")');
+assert.match(box.innerHTML,/data-barn-tame="Équidés" aria-pressed="false"[^>]*>[\s\S]*?<b>Apprivoiser<\/b><small>1 à apprivoiser<\/small>/);
+click({barnTame:"Équidés"});
+assert.match(box.innerHTML,/Apprivoiser<\/h2><p>Équidés<\/p>[\s\S]*Orage/);
+assert.doesNotMatch(box.innerHTML,/Croc/);
+roster[1].items.pop();
+run('trainingBuildingUi.go("trainer_kennel")');
+assert.match(box.innerHTML,/data-barn-tame="Canidés" aria-pressed="false" disabled[^>]*>[\s\S]*?<small>Aucun à apprivoiser<\/small>/);
+console.log("Grange : la ligne Compagnons animaux, leur registre, Proposer à…, Apprivoiser, le raccourci des salles, Échap OK");

@@ -17,6 +17,8 @@
   if(node) module.exports=api;
   root.MercenairesScoutReport=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Dialogue){
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const NOMBRES=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze"];
   const rows=table=>Array.isArray(table)?table:Array.isArray(table?.rows)?table.rows:[];
   const lower=text=>String(text||"").toLocaleLowerCase("fr");
@@ -73,7 +75,7 @@
       if(seen.length===1) return fill(kindOf(seen[0],beast).feminine?copy.seule:copy.seul,{liste});
       return fill(copy.compte,{nombre:number(seen.length),liste});
     }
-    const pick=list=>Array.isArray(list)?list[Math.floor(random()*list.length)]||list[0]||"":String(list||"");
+    const pick=list=>Array.isArray(list)?Random.pick(list,random)||list[0]||"":String(list||"");
     // Toute la séquence : l'attente (deux lignes), puis son récit (revenu) ou son absence (capturé).
     function sequence(scout,{captured=false,seen=[],beast=null}={}){
       const female=Dialogue.isFemale(scout),vars={prenom:scout?.name||""};

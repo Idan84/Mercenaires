@@ -16,6 +16,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesMissionTerrain=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid){
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const rows=x=>Array.isArray(x)?x:(x?.rows||[]);
   // Cases carrées (doc 04, « Passage aux cases carrées ») : q = la colonne, r = la ligne, 4 voisines, distance en losange.
   const DIRS=[{q:1,r:0},{q:0,r:-1},{q:-1,r:0},{q:0,r:1}];
@@ -40,12 +42,10 @@
       const factor=(cols*rowCount)/((Number(refMap.colonnes)||30)*(Number(refMap.lignes)||15));
       return Math.round(between(range)*Math.max(1,factor));
     };
-    const pick=list=>list[Math.floor(random()*list.length)];
+    const pick=list=>Random.pick(list,random);
     const weighted=weights=>{
       const entries=Object.entries(weights||{}).filter(([code,w])=>w>0&&decorRows.has(code));
-      let roll=random()*entries.reduce((total,[,w])=>total+w,0);
-      for(const [code,w] of entries){ roll-=w; if(roll<0) return code; }
-      return entries[entries.length-1]?.[0]||null;
+      return Random.weighted(entries,([,w])=>w,random)?.[0]||null;
     };
 
     function landscape(faction){ return landscapes.find(l=>l.faction===faction)||null; }

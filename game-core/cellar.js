@@ -24,6 +24,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const ROOM="cellar";
 
   // camp : { buildingLevel(state, code), expeditionOf(state, id) } ; affinity : createAffinityRules (alignmentPosition) ;
@@ -36,7 +38,7 @@
       intimidationXp:k("cellar.xp.intimidation",50)
     };
     const rosterOf=state=>state?.company?.roster||[];
-    const pick=list=>list[Math.min(list.length-1,Math.floor(random()*list.length))];
+    const pick=list=>Random.pick(list,random);
     function built(state){ return (Number(camp?.buildingLevel?.(state,ROOM))||0)>0; }
     // L'écart d'alignement : les cases de la grille 3 × 3, comme l'affinité et le duel (de 0 à 4).
     function alignmentDistance(a,b){
@@ -105,9 +107,7 @@
     }
     // Un court hachage (FNV-1a) : la sauvegarde garde l'empreinte, pas les deux fiches.
     function hash(text){
-      let h=0x811c9dc5;
-      for(let i=0;i<text.length;i++){ h^=text.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
-      return h.toString(16).padStart(8,"0");
+      return Random.hash(text).toString(16).padStart(8,"0");
     }
     function printOf(state){ return hash(fighters(state).map(print).join("|")); }
     // La cote d'une chance p : (1 − part du tavernier) ÷ p, jamais sous cellar.odds.min (sinon on perdrait en gagnant).

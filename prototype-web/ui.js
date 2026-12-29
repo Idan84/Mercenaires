@@ -395,9 +395,7 @@ function signedScore(n) {
 function variantPhrase(phrases, seed) {
   const list = phrases.filter(Boolean);
   if (!list.length) return "";
-  let hash = 2166136261;
-  for (const ch of String(seed)) hash = Math.imul(hash ^ ch.codePointAt(0), 16777619);
-  return list[(hash >>> 0) % list.length];
+  return list[MercenairesRandom.hash(seed) % list.length];
 }
 function phraseSeed(c, kind, level) {
   return [c?.id ?? c?.name ?? "", kind, level].join("|");

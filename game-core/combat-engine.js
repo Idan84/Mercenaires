@@ -17,6 +17,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize,Martial,ItemRules){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
   // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
@@ -87,7 +89,7 @@
     const MAGIC_SCHOOLS=skills.filter(x=>x.domaine==="Magie"&&x.niveau==="Catégorie").map(x=>x.nom);
     const opposites=school=>String(skillByName.get(school)?.ecoles_opposees||"").split(",").map(x=>x.trim()).filter(Boolean);
 
-    function die(sides){ return Math.floor(random()*sides)+1; }
+    function die(sides){ return Random.die(sides,random); }
     function d100(){ return die(100); }
     function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
     function constant(code,fallback){ return Tables.constant(reference,code,fallback); }

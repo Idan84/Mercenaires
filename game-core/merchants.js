@@ -33,6 +33,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function({itemValue,stars,oldSteward:OldSteward,words}){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
@@ -80,12 +82,7 @@
     const starRules=stars.createStarRules({reference});
     const maxLevel=Math.max(2,starRules.rows.length);
 
-    function weighted(entries,weightOf){
-      const total=entries.reduce((sum,x)=>sum+Math.max(0,weightOf(x)),0);
-      let r=random()*total;
-      for(const x of entries){ if((r-=Math.max(0,weightOf(x)))<0) return x; }
-      return entries[entries.length-1]||null;
-    }
+    function weighted(entries,weightOf){ return Random.weighted(entries,weightOf,random)??null; }
     const merchantById=id=>list.find(m=>m.id===id)||null;
     // Ce que le reste du jeu voit d'un marchand.
     const view=m=>m?{id:m.id,name:m.nom||m.id,sex:m.sexe||null,people:m.peuple||null,culture:m.culture||null,alignment:m.alignement||null,

@@ -30,6 +30,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
   const logistic=(delta,scale)=>100/(1+Math.exp(-delta/scale));
   // Une valeur : une caractéristique, ou une compétence (Intimidation : skills.social).
@@ -56,7 +58,7 @@
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>String(m.id)===String(id))||null;
     const captainOf=state=>memberOf(state,state?.company?.captainId);
-    const roll=()=>Math.floor(random()*100)+1;
+    const roll=()=>Random.d100(random);
     const statOf=(m,name)=>camp.statOf?Number(camp.statOf(m,name))||0:valueOf(m,name);
     const affinityOf=(state,m)=>Number(camp.affinityOf?.(state,m)?.total)||0;
     const atCamp=(state,m)=>Boolean(m)&&!m.dungeon&&!camp.awayOf?.(state,m.id);

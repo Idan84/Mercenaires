@@ -38,6 +38,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion,Odds){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const TOWER="watchtower";
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
   const logistic=(delta,scale)=>100/(1+Math.exp(-delta/scale));
@@ -65,7 +67,7 @@
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
     const captainOf=state=>memberOf(state,state.company.captainId);
     const no=reason=>({ok:false,reason});
-    const roll=()=>Math.floor(random()*100)+1;
+    const roll=()=>Random.d100(random);
     const shift=(m,delta)=>{ m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta; return delta; };
     const listOf=(state,key)=>state.company[key]||(state.company[key]=[]);
 

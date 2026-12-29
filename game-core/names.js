@@ -14,6 +14,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesNames=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const SEXES=["femme","homme"];
 
   function norm(value){
@@ -29,7 +31,7 @@
   function createNameRules({reference,random=Math.random,used=new Set()}={}){
     const rows=reference?.characterNames?.rows||[];
     const byId=new Map(rows.map(r=>[r.id,r]));
-    const pick=list=>list[Math.floor(random()*list.length)];
+    const pick=list=>Random.pick(list,random);
 
     // Une ligne de culture remplace celle du peuple ; à défaut, n'importe quelle ligne du peuple.
     function pools(people,culture){
@@ -39,12 +41,7 @@
       const general=own.filter(r=>!r.culture);
       return general.length?general:own;
     }
-    function pickPool(list){
-      const total=list.reduce((sum,r)=>sum+(Number(r.poids)||1),0);
-      let roll=random()*total;
-      for(const r of list){ roll-=Number(r.poids)||1; if(roll<0) return r; }
-      return list[list.length-1];
-    }
+    function pickPool(list){ return Random.weighted(list,r=>Number(r.poids)||1,random); }
     // Les prénoms et les noms manquants d'une ligne de culture viennent de la ligne du peuple.
     function peopleRow(pool){ return rows.find(r=>r.peuple===pool.peuple&&!r.culture)||null; }
     function firstNames(pool,sex){

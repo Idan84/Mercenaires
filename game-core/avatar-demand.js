@@ -32,6 +32,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function({avatars}){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const norm=avatars.norm;
   const PROFILES=["melee","ranged","magic"];
   const DEFAULTS={mercenaries:50,threshold:0.10,thresholdAscendance:0.20,fallbackFactor:2};
@@ -55,9 +57,7 @@
   function fingerprint(reference){
     const parts=FINGERPRINT_TABLES.map(key=>JSON.stringify(reference?.[key]??null));
     parts.push(JSON.stringify((reference?.formulaConstants?.rows||[]).filter(r=>String(r.code||"").startsWith("generation."))));
-    let h=0x811c9dc5;
-    for(const ch of parts.join("|")){ h^=ch.codePointAt(0); h=Math.imul(h,0x01000193)>>>0; }
-    return h.toString(16).padStart(8,"0");
+    return Random.hash(parts.join("|")).toString(16).padStart(8,"0");
   }
 
   // --- Loi binomiale : X = nombre de mercenaires de la case parmi n, chacun avec la probabilité p ---
@@ -108,9 +108,7 @@
 
   // Graine stable par culture et ascendance : chaque mesure a ses propres tirages.
   function seedOf(text){
-    let h=2166136261;
-    for(const ch of String(text)){ h^=ch.codePointAt(0); h=Math.imul(h,16777619)>>>0; }
-    return 1+h%2147483646;
+    return 1+Random.hash(text)%2147483646;
   }
   function seededRandom(seed){
     let s=seed;

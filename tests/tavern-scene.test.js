@@ -4,6 +4,8 @@
 // les png dessus... et faire un glow au survol ») : le décor vide, ses calques détourés, les zones cliquables au pixel
 // près ; le bouton du lieu de la barre du bas reprend les cinq zones, dans l'ordre d'Idan. Pas de vidéo pour l'instant.
 const assert=require("node:assert/strict");
+// Les tirages au hasard (game-core/random.js) : la portée globale où tournent les fonctions de l'interface.
+require("../game-core/random.js");
 const fs=require("node:fs");
 const path=require("node:path");
 const root=path.resolve(__dirname,"..");

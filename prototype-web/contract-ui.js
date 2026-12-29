@@ -147,9 +147,7 @@ const PAPER_WEAR=[2,6,5,1,7,8,4,3];
 // Les feuilles au coin du haut arraché : pas de punaises dessus, l'une flotterait dans le vide.
 const PAPER_TOP_TORN=[1,6,7];
 function noticeLook(id,level=1){
-  let h=2166136261;
-  for(const ch of String(id)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); }
-  const r=()=>{ h^=h>>>13; h=Math.imul(h,0x5bd1e995); h^=h>>>15; return (h>>>0)/4294967296; };
+  const r=MercenairesRandom.fromText(String(id));
   const tilt=(r()*2-1)*3.2,dy=(r()*2-1)*9,tone=.9+r()*.12,hue=(r()*2-1)*7;
   const stain=r()<.45,side=r()<.5,sx=side?14+r()*14:72+r()*14,sy=72+r()*16,pinRoll=r();
   const pin=pinRoll<.5?"clou":pinRoll<.8?"punaises":"cire";

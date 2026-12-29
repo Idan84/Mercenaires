@@ -16,6 +16,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesBodyguard=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Stars){
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
 
   function createBodyguardRules({reference,random=Math.random}={}){
@@ -23,14 +25,10 @@
     const thresholds=rows(reference?.reputationStars).map(r=>Number(r.reputation_min)).sort((a,b)=>a-b);
     const maxLevel=thresholds.length||15;
     const pay=data.paiement||{};
-    const die=sides=>1+Math.floor(random()*sides);
+    const die=sides=>Random.die(sides,random);
     const between=(min,max)=>min+Math.floor(random()*(max-min+1));
-    const pick=list=>list.length?list[Math.floor(random()*list.length)]:"";
-    function weighted(list){
-      let r=random()*list.reduce((sum,x)=>sum+(Number(x.poids)||0),0);
-      for(const x of list){ if((r-=Number(x.poids)||0)<0) return x; }
-      return list[list.length-1];
-    }
+    const pick=list=>Random.pick(list,random)??"";
+    function weighted(list){ return Random.weighted(list,x=>Number(x.poids)||0,random); }
 
     // Niveau de réputation (étoiles) d'une réputation ; 0 sans référentiel. Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
     // Une réputation négative lisait 0 étoile ici et 1 sur la fiche.

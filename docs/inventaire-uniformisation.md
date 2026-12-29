@@ -156,6 +156,12 @@ suivies par `scripts/doublons.js`, n'y sont pas. « Écran » : le rendu changer
   historyEntryText, keeperLine, sexOf des noms et des avatars.
 - A15 fait : les constantes se lisent dans game-core/reference-tables.js (le cœur, l'interface, la Design Lab),
   tests/constantes-uniques.test.js. Doublons : 215 → 191.
+- A20 fait : les dés, le D100 entier, les tirages simples et pondérés, le hachage et les hasards fixés se font dans
+  game-core/random.js, tests/hasard-unique.test.js. Doublons : 191 → 180. Le poids par défaut d'une ligne reste
+  celui de chaque appelant (0, 1 ou le poids brut) : à trancher avec l'étape 2, comme le D100 décimal des études,
+  des corvées, du dressage et de l'armure. Restent à part : l'illustration d'une annonce (contract-ui.js, un autre
+  hachage : le changer change les images), le hasard fixé des mesures d'avatars, une vingtaine de tirages écrits en
+  ligne. La Design Lab compte les chefs sans poids à 0, le tirage à 1 (aucun chef sans poids aujourd'hui).
 
 ## Décisions pour l'étape 2
 

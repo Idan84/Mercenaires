@@ -37,6 +37,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion,Stars,Tavern){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
   const stat=(m,name)=>Number(m?.stats?.[name])||0;
 
@@ -59,7 +61,7 @@
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
     const no=reason=>({ok:false,reason});
-    const roll=()=>Math.floor(random()*100)+1;
+    const roll=()=>Random.d100(random);
     const shift=(m,delta)=>{ if(delta) m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta; return delta; };
     const salaryOf=m=>Tavern.contractSalary(m);
     const affinityOf=(state,m)=>Number(camp.affinityOf?.(state,m))||0;

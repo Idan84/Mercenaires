@@ -11,6 +11,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(Stars){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
 
 
@@ -20,7 +22,7 @@
   // factor : la part de l'écart qu'il garde dans sa contre-proposition.
   // {accepted, quit, pAccept, acceptRoll, pQuit, quitRoll, factor}.
   function negotiationRound(m,concession,resistance,{reference,random=Math.random}={}){
-    const d100=()=>Math.floor(random()*100)+1;
+    const d100=()=>Random.d100(random);
     const pAccept=clamp(95-2*concession-0.4*(resistance-50),5,95);
     const acceptRoll=d100();
     if(acceptRoll<=pAccept) return {accepted:true,quit:false,pAccept,acceptRoll};
@@ -58,7 +60,7 @@
     const MISSION_BONUS_MULTIPLIER=Tables.constant(options.reference,"tavern.mission_bonus.salary_multiplier",1.5);
     // Affinité avec le capitaine (14 §9 ; Idan, 2026-10-20) : une bonne affinité adoucit la négociation.
     const AFFINITY_RESISTANCE=Tables.constant(options.reference,"tavern.negotiation.affinity_coefficient",0.25);
-    function d100(){ return Math.floor(random()*100)+1; }
+    function d100(){ return Random.d100(random); }
     function uniform(min,max){ return min+random()*(max-min); }
 
     function stat(m,name){ return Number(m?.stats?.[name])||0; }

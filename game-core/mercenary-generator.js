@@ -12,6 +12,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function(Gems, Martial) {
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables = globalThis.MercenairesTables || require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const CORE_STAT_FAMILY = "Caractéristique";
   const RESISTANCE_FAMILY = "Résistance";
 
@@ -131,7 +133,7 @@
       .map(r => r.nom);
 
     function roll(sides) {
-      return Math.floor(random() * sides) + 1;
+      return Random.die(sides, random);
     }
 
     function rollDice(count, sides) {
@@ -147,18 +149,12 @@
     function weightedChoice(entries) {
       const valid = entries.filter(e => Number(e.weight) > 0);
       if (!valid.length) throw new Error("Weighted choice without positive weights");
-      const total = sum(valid.map(e => Number(e.weight)));
-      let cursor = random() * total;
-      for (const entry of valid) {
-        cursor -= Number(entry.weight);
-        if (cursor <= 0) return entry.value;
-      }
-      return valid[valid.length - 1].value;
+      return Random.weighted(valid, e => Number(e.weight), random).value;
     }
 
     function randomChoice(values) {
       if (!values.length) throw new Error("Random choice from empty list");
-      return values[Math.floor(random() * values.length)];
+      return Random.pick(values, random);
     }
 
     function constant(code, fallback) {

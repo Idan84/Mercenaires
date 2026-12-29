@@ -3,6 +3,8 @@
 // Régression UI : dix textes et dix cœurs, aucun score d'affinité sur la fiche.
 // Les calculs d'affinité du moteur restent inchangés.
 const assert = require("node:assert/strict");
+// Les tirages au hasard (game-core/random.js) : la portée globale où tournent les fonctions de l'interface.
+require("../game-core/random.js");
 const fs = require("node:fs");
 const path = require("node:path");
 

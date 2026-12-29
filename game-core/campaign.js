@@ -64,6 +64,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words,BodySize,TavernModule){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -1532,11 +1534,7 @@
     const KIND_WEIGHTS={cleanup:Tables.constant(reference,"tavern.missions.weight_cleanup",1),
       bodyguard:Tables.constant(reference,"tavern.missions.weight_bodyguard",1),hunt:Tables.constant(reference,"tavern.missions.weight_hunt",1)};
     function missionKinds(){ return [missions&&"cleanup",bodyguard&&"bodyguard",missions?.createHunt&&"hunt"].filter(Boolean); }
-    function pickKind(kinds){
-      let r=random()*kinds.reduce((sum,k)=>sum+(KIND_WEIGHTS[k]||0),0);
-      for(const k of kinds){ if((r-=KIND_WEIGHTS[k]||0)<0) return k; }
-      return kinds[kinds.length-1];
-    }
+    function pickKind(kinds){ return Random.weighted(kinds,k=>KIND_WEIGHTS[k]||0,random); }
     function createBoardOffer(state,kind){
       if(kind==="hunt") return missions.createHunt({day:state.day,renown:companyRenown(state).total});
       if(kind!=="bodyguard") return missions.createOffer({day:state.day,renown:companyRenown(state).total});

@@ -39,6 +39,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesStables=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(missionEnd,BodySize){
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   // La Serre (Idan, 2026-11-09 : « J'ai envie de faire les papillons ! ») : la troisième aile, pour les papillons. La
   // Souille (Idan, 2026-11-16 : « Logé à la porcherie ! Nouvelle salle », puis « On change la salle en Souille ») : la
   // quatrième, pour les bêtes à cornes (le sanglier, puis le mammouth…).
@@ -64,7 +66,7 @@
     const houseRows=new Map(rows(reference?.campBuildings).filter(r=>r.code in HOUSE_WORDS).map(r=>[r.code,r]));
     const MissionEnd=missionEnd();
     const endRules=MissionEnd?MissionEnd.createMissionEndRules({reference,random}):null;
-    const d100=()=>Math.floor(random()*100)+1;
+    const d100=()=>Random.d100(random);
     const levelOf=(state,code)=>typeof camp.buildingLevel==="function"?camp.buildingLevel(state,code):Number(state?.company?.camp?.buildings?.[code]?.level)||0;
 
     const sizes=BodySize.createBodySize(reference);

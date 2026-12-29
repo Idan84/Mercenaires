@@ -84,9 +84,7 @@ function presenceText(candidate){
 // Les feuilles tirées : toutes celles des annonces sauf la 5, dont l'encoche entre trop dans la carte (styles.css).
 const RECRUIT_PAPERS=[1,2,3,4,6,7,8];
 function recruitPaper(id){
-  let h=2166136261;
-  for(const ch of "recrue-"+id){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); }
-  const r=()=>{ h^=h>>>13; h=Math.imul(h,0x5bd1e995); h^=h>>>15; return (h>>>0)/4294967296; };
+  const r=MercenairesRandom.fromText("recrue-"+id);
   const paper=RECRUIT_PAPERS[Math.floor(r()*RECRUIT_PAPERS.length)],tone=.9+r()*.12,hue=(r()*2-1)*7,old=hue<-3;
   return {paper,style:`--tone:${tone.toFixed(3)};--hue:${(old?1:hue<0?hue*.3:hue).toFixed(1)}deg;--sat:${old?".72":"1"}`};
 }
@@ -740,7 +738,7 @@ function keeperScenes(rows=game.referenceData?.tavernKeeperScenes?.rows||[]){
   return rows.filter(row=>row.image&&row.titre&&row.texte?.length);
 }
 function pickKeeperScene(rows=keeperScenes(),random=Math.random){
-  return rows.length?rows[Math.min(rows.length-1,Math.floor(random()*rows.length))]:null;
+  return MercenairesRandom.pick(rows,random)??null;
 }
 function showKeeperCard(){
   const dialog=$("tavern-talk-dialog"),scene=pickKeeperScene();

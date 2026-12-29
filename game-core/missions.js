@@ -12,6 +12,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(Stars){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const rows=x=>Array.isArray(x)?x:(x?.rows||[]);
   function normalizeKey(value){
     return String(value??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/’/g,"'")
@@ -32,13 +34,9 @@
     const enemyReputationFactor=Tables.constant(reference,"reputation.enemy.points_factor",3);
     // Accessoires sur les morts (Idan, 2026-11-08) : chance (%) par emplacement d'accessoire.
     const accessoryChance=Tables.constant(reference,"loot.accessory.chance_per_slot",2);
-    const die=sides=>1+Math.floor(random()*sides);
-    const pick=list=>list.length?list[Math.floor(random()*list.length)]:"";
-    function weighted(list){
-      let r=random()*list.reduce((sum,x)=>sum+x.poids,0);
-      for(const x of list){ if((r-=x.poids)<0) return x; }
-      return list[list.length-1];
-    }
+    const die=sides=>Random.die(sides,random);
+    const pick=list=>Random.pick(list,random)??"";
+    function weighted(list){ return Random.weighted(list,x=>x.poids,random); }
 
     function definition(code="cleanup"){ return (data.missions||[]).find(m=>m.code===code)||null; }
     function archetype(code){ return byCode.get(code)||null; }

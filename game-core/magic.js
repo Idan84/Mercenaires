@@ -53,6 +53,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
 
   function createMagicRules({reference,combat,random=Math.random}={}){
@@ -72,7 +74,7 @@
     const RECHARGE={base:constant("magic.mana.recharge_base",10),willShare:constant("magic.mana.recharge_will_share",0.5)};
     const SUMMON={hold:constant("magic.summon.hold_difficulty",30),zombieMin:constant("magic.summon.zombie_share_min",10),
       zombieMax:constant("magic.summon.zombie_share_max",100)};
-    const die=sides=>1+Math.floor(random()*sides);
+    const die=sides=>Random.die(sides,random);
     const d100=()=>die(100);
     const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
     const num=(value,fallback)=>Number.isFinite(Number(value))&&value!==null&&value!==""?Number(value):fallback;

@@ -13,6 +13,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   // Les questions sur lui (« Puis-je en savoir plus sur vous ? »), dans l'ordre du menu.
   const ABOUT_QUESTIONS=["title","tags","set1","set2","armor","magic"];
 
@@ -71,14 +73,7 @@
   }
 
   // Choix stable d'une variante : un même mercenaire répond toujours de la même façon.
-  function hash(text){
-    let h=2166136261;
-    for(const ch of String(text)){
-      h^=ch.codePointAt(0);
-      h=Math.imul(h,16777619);
-    }
-    return h>>>0;
-  }
+  const hash=Random.hash;
 
   function createRecruitDialogue({reference}={}){
     const copy=reference?.tavernDialogue||{};

@@ -10,6 +10,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
 
   // Un participant : {id, name, hp (signés), pvMax, damageTaken (cumul de la mission), stats, isCaptain, offMap}.
   function createMissionEndRules({random=Math.random,reference}={}){
@@ -41,7 +43,7 @@
       immortalWoundFactor:k("aptitude.immortel.wound_factor",2)
     };
 
-    function d100(){ return Math.floor(random()*100)+1; }
+    function d100(){ return Random.d100(random); }
     function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
     function stat(p,name){ return Number(p.stats?.[name])||0; }
     function hpRatio(p){ return p.hp/p.pvMax; }

@@ -13,6 +13,8 @@
   if(node) module.exports=api;
   root.MercenairesMemorial=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Dialogue){
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   // Ce que la galerie garde de la fiche (une fiche complète pèse ~18 Ko ; la sauvegarde en garde des centaines).
   const PROFILE_KEYS=["id","name","firstName","familyName","sex","role","people","culture","origin","alignment","ascendance",
     "ascendanceLevel","ascendanceLevelName","age","domain","reputation","avatar","contract","history"];
@@ -41,7 +43,7 @@
     const causes=copy.causes||{};
     const epitaphs=Array.isArray(copy.epitaphs)?copy.epitaphs:[];
     const feminine=new Set(copy.feminins||[]);
-    const pick=n=>n>0?Math.min(n-1,Math.floor(random()*n)):0;
+    const pick=n=>Math.max(0,Random.index(n,random));
 
     // La liste, du plus ancien au plus récent ; les entrées d'avant (cause en texte : « duel ») gardent leur sens.
     function entries(state){

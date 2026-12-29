@@ -5623,6 +5623,36 @@ function renderMissionPortrait(unit,variant){
 // réputation (Idan, 2026-12-25 : « Bronze / Argent / Or pour la réputation. Les ornements 1 à 5 pour le nombre
 // d'étoiles de réputation (1, pas d'ornement) ») ; les ennemis l'écu V4, avec l'ornement de leur rang (I à IV). L'avatar plein pied, la vie dans la fente du pied, le nom au survol, l'ombre au
 // sol. Le pion pose le bord avant de son pied sous le centre de sa case (mission-iso.js).
+// Les pictos d'état au-dessus du socle (Chatty, assets-src/Pions/etats/ ; tableau validé par Idan, 2026-12-29 : « Valider
+// le tableau ») : ses états (game-core/combat-states.js), quatre au plus, chacun dans un récepteur de Chatty (les
+// médaillons du pion V2, les hexagones de l'écu ; leurs places : les README de assets-src/Pions/), le picto blanc teint
+// dans la couleur de sa famille.
+function missionCombatStateRules(){
+  const m=game.mission;
+  if(!m||typeof MercenairesCombatStates==="undefined") return null;
+  return m.combatStates||(m.combatStates=MercenairesCombatStates.createCombatStateRules({reference:game.referenceData}));
+}
+function missionCombatStates(unit){
+  const rules=missionCombatStateRules(),magic=missionMagic(),regen=missionRegeneration();
+  if(!rules) return [];
+  return rules.statesOf(unit,{flies:missionFlies,undead:u=>magic?.isUndead?.(u),encircled:missionEncircled,
+    winded:u=>Number(game.mission?.engine?.speedFatigue?.(u))>0,naturalRegeneration:u=>Boolean(regen?.points?.(u.character)),
+    isMalus:code=>Boolean(magic?.spell?.(code)?.malus)});
+}
+// Les récepteurs sur la toile du pion (en % de la toile : 1040 × 1760 pour le V2, 650 × 1100 pour l'écu) : le médaillon
+// dans la finition du pion, l'hexagone d'acier noir de l'écu.
+function renderMissionIsoStates(unit,kind,fin="bronze"){
+  const rules=missionCombatStateRules();
+  const states=rules?rules.shown(missionCombatStates(unit)):[];
+  if(!states.length) return "";
+  const n=states.length,pc=(v,t)=>Math.round(v/t*100000)/1000+"%";
+  return `<span class="iso-etats iso-art" aria-hidden="true">${states.map((s,i)=>{
+    const k=i-(n-1)/2,box=kind==="ecu"
+      ?{left:325+116*k-55,top:80+0.39*Math.abs(116*k)-63,w:110,h:126,W:650,H:1100}
+      :{left:424+203*k,top:87,w:192,h:206,W:1040,H:1760};
+    return `<span class="iso-etat iso-etat-${kind==="ecu"?"hex":"rond"}" style="left:${pc(box.left,box.W)};top:${pc(box.top,box.H)};width:${pc(box.w,box.W)};height:${pc(box.h,box.H)}"><img class="iso-art" src="/assets/pions/${kind==="ecu"?"hex":"disque-"+fin}.webp" alt="" decoding="async"><i style="--c:${s.couleur};--p:url(/assets/pions/etats/${s.picto}.webp)"></i></span>`;
+  }).join("")}</span>`;
+}
 // La finition d'un pion V2 : le métal de la réputation de son mercenaire, et ses étoiles (l'ornement, dès 2).
 function missionIsoFinish(unit){
   const rep=typeof starRules==="function"?starRules().personal(unit.character.reputation):null;
@@ -5644,6 +5674,7 @@ function renderMissionIsoMounted(unit,horse,classes,pct){
     const w=layer.width,h=w*MISSION_ISO.PION.ratio,pose=MISSION_ISO.POSE.v2,hp=who===unit?pct:hpOf(who);
     return `<div class="iso-pion iso-v2${extra}" style="width:${px(w)};height:${px(h)};left:${px(layer.x-P.x-pose.ax*w)};top:${px(layer.y-P.y-pose.ay*h)};transform-origin:${pose.ax*100}% ${pose.ay*100}%">
         ${art}<span class="iso-face">${renderAvatar(who.character,{variant:"detail",kind:"full"})}</span>
+        ${who.alive!==false?renderMissionIsoStates(who,"v2",fin):""}
         <span class="iso-hp${missionHpClass(hp)}" style="left:${bar.left}%;width:${bar.width}%"><i style="width:${hp}%"></i></span>
         ${who===unit?`<strong>${esc(unit.character.name.split(" ")[0])}</strong>`:""}
       </div>`;
@@ -5678,6 +5709,7 @@ function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
       <i class="iso-contact" aria-hidden="true" style="width:${px(sh.contact.w)};height:${px(sh.contact.h)};left:${px(-sh.contact.w/2)};top:${px(-sh.contact.h/2)}"></i>
       <div class="iso-pion iso-${kind}" style="${boite}${recul}">
         ${enemy?img("ecu.webp","iso-art")+face+(tier>1?img(`ecu-rang-${tier}.webp`,"iso-art"):""):v2+face}
+        ${unit.alive?renderMissionIsoStates(unit,kind,fin):""}
         ${unit.alive?`<span class="iso-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
         <strong>${esc(unit.character.name.split(" ")[0])}</strong>
       </div>

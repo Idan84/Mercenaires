@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "name": "combat-states",
+  "description": "Les pictos d’état au-dessus des socles de la vue ISO (Chatty, assets-src/Pions/etats/ ; tableau validé par Idan, 2026-12-29 : « Valider le tableau »). Un picto par état, dans la couleur de sa famille (la palette de Chatty) ; quatre au plus par pion, dans l’ordre des familles (le néfaste d’abord, puis la situation, le bénéfique, la nature), puis dans l’ordre des lignes. Ce qui allume chaque état : game-core/combat-states.js.",
+  "familles": [
+    {
+      "code": "nefaste",
+      "nom": "Effet néfaste",
+      "couleur": "#FF5148"
+    },
+    {
+      "code": "situation",
+      "nom": "Situation tactique",
+      "couleur": "#FFD65A"
+    },
+    {
+      "code": "benefique",
+      "nom": "Effet bénéfique",
+      "couleur": "#82E66B"
+    },
+    {
+      "code": "nature",
+      "nom": "Nature ou visibilité",
+      "couleur": "#FFFFFF"
+    }
+  ],
+  "max_par_pion": 4,
+  "columns": [
+    {
+      "source": "Code",
+      "key": "code"
+    },
+    {
+      "source": "Nom",
+      "key": "nom"
+    },
+    {
+      "source": "Famille (familles, code)",
+      "key": "famille"
+    },
+    {
+      "source": "Picto (prototype-web/assets/pions/etats/)",
+      "key": "picto"
+    }
+  ],
+  "row_count": 18,
+  "rows": [
+    {
+      "code": "empoisonne",
+      "nom": "Empoisonné",
+      "famille": "nefaste",
+      "picto": "poisoned"
+    },
+    {
+      "code": "endormi",
+      "nom": "Endormi",
+      "famille": "nefaste",
+      "picto": "asleep"
+    },
+    {
+      "code": "incapable",
+      "nom": "Incapable d’agir",
+      "famille": "nefaste",
+      "picto": "incapacitated"
+    },
+    {
+      "code": "immobilise",
+      "nom": "Immobilisé",
+      "famille": "nefaste",
+      "picto": "immobilized"
+    },
+    {
+      "code": "en_feu",
+      "nom": "En feu",
+      "famille": "nefaste",
+      "picto": "burning"
+    },
+    {
+      "code": "malus",
+      "nom": "Malus",
+      "famille": "nefaste",
+      "picto": "debuff"
+    },
+    {
+      "code": "sentinelle",
+      "nom": "En sentinelle",
+      "famille": "situation",
+      "picto": "sentry"
+    },
+    {
+      "code": "encercle",
+      "nom": "Encerclé",
+      "famille": "situation",
+      "picto": "surrounded"
+    },
+    {
+      "code": "a_terre",
+      "nom": "À terre",
+      "famille": "situation",
+      "picto": "prone"
+    },
+    {
+      "code": "en_fuite",
+      "nom": "En fuite",
+      "famille": "situation",
+      "picto": "fleeing"
+    },
+    {
+      "code": "fatigue",
+      "nom": "Fatigué ou essoufflé",
+      "famille": "situation",
+      "picto": "fatigued"
+    },
+    {
+      "code": "bonus",
+      "nom": "Bonus",
+      "famille": "benefique",
+      "picto": "buff"
+    },
+    {
+      "code": "regeneration",
+      "nom": "Régénération",
+      "famille": "benefique",
+      "picto": "regeneration"
+    },
+    {
+      "code": "arme_enchantee",
+      "nom": "Arme enchantée ou empoisonnée",
+      "famille": "benefique",
+      "picto": "enchanted_weapon"
+    },
+    {
+      "code": "volant",
+      "nom": "Volant",
+      "famille": "nature",
+      "picto": "flying"
+    },
+    {
+      "code": "mort_vivant",
+      "nom": "Mort-vivant",
+      "famille": "nature",
+      "picto": "undead"
+    },
+    {
+      "code": "cache",
+      "nom": "Caché",
+      "famille": "nature",
+      "picto": "hidden"
+    },
+    {
+      "code": "invocation",
+      "nom": "Invocation",
+      "famille": "nature",
+      "picto": "summoned"
+    }
+  ]
+}

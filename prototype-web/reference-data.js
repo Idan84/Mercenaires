@@ -99,7 +99,8 @@ const REFERENCE_FILES = {
   ficheComplete: "fiche-complete.json",
   tagWorkshop: "tag-workshop.json",
   tagConsolation: "tag-consolation.json",
-  tagTypes: "tag-types.json"
+  tagTypes: "tag-types.json",
+  combatStates: "combat-states.json"
 };
 
 // La version de la mise en ligne (scripts/build-site.sh : « reference-data.js?v=<commit> ») : les données la portent

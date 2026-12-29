@@ -2,7 +2,7 @@
 
 # Initiative interne d'équipe V1
 
-Code: http://combat.team.initiative_order
+Code: combat.team.initiative_order
 Domaine: Combat
 Expression: initiative = effective_speed + 0.25intelligence + 0.10courage + 0.05*will; sort team descending by initiative; on equal initiative sort descending by courage; exact remaining tie => development_assert
 Notes: Calculée avant la mission, sans jet aléatoire. Elle ordonne uniquement les personnages au sein d'une même équipe. L'équipe qui joue en premier est déterminée par le scénario. La Fatigue sera intégrée plus tard comme mécanique globale.

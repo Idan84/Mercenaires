@@ -151,11 +151,15 @@ suivies par `scripts/doublons.js`, n'y sont pas. « Écran » : le rendu changer
 
 ## Décisions pour l'étape 2
 
-1. Le D100 : entier et « ≤ » (la plupart du jeu), ou décimal et « < » (les études, les corvées, le dressage) ?
-2. L'équipement compte-t-il dans les tests du camp ?
-3. Les états : « Au sol » ou « À terre » ; « Camouflé » ou « Caché » ?
-4. Élider devant h : « d'Hideo » ou « de Hideo » ?
-5. Refuser une corvée ne coûte pas d'affinité, refuser un apprentissage oui : est-ce voulu ?
-6. Le PO/j du HUD compte-t-il les animaux ?
-7. L'IA : un ennemi caché compte-t-il pour reprendre le contrôle d'un fuyard ?
-8. Dans les phrases, « l'École » ou « l'école » ?
+Réponses d'Idan (2026-12-29) :
+
+1. Le D100 : **entier** (« Entier le D100, je crois »), réussite si jet ≤ chance.
+2. L'équipement dans les tests du camp (les jets faits au camp : mutinerie, désertion, demandes du lieutenant,
+   Intimider ou Convaincre, Palais, dressage, études, salaires) : **en attente**.
+3. Les états : **« À terre »** et **« Camouflé »**.
+4. L'élision devant h : **« d'Hideo »**.
+5. Un refus d'apprentissage **ne coûte plus d'affinité**, comme un refus de corvée.
+6. Le PO/j du HUD **compte les animaux**.
+7. L'IA (un fuyard se reprend face à l'ennemi le plus proche, qui peut être un ennemi caché) : JC propose de
+   **l'ignorer** ; en attente d'un avis contraire.
+8. « l'École » ou « l'école » : **au peaufinage**.

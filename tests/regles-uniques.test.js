@@ -12,7 +12,9 @@ const sources=Object.fromEntries(fs.readdirSync(core).filter(f=>f.endsWith(".js"
 
 // [la règle, sa source, ce qui la trahit (dans sa source et dans une copie), ce qui trahit une copie si c'est autre chose]
 const RULES=[
-  ["la courbe des jets 10–90 %","odds.js",/10\s*\+\s*80\s*\/\s*\(\s*1\s*\+\s*Math\.exp/],
+  // odds.js porte la courbe, ses bornes 10 et 90 par défaut (le toucher les lit dans les données) ; personne ne la recopie.
+  ["la courbe des jets 10–90 %","odds.js",/\{min=10,max=90\}=\{\}\)=>min\+\(max-min\)\/\(1\+Math\.exp/,
+    /10\s*\+\s*80\s*\/\s*\(\s*1\s*\+\s*Math\.exp/],
   ["l'appui de l'intendant","old-steward.js",/steward_skill_weight/],
   ["le tour de négociation","tavern.js",/95\s*-\s*2(\.0)?\s*\*\s*concession/],
   ["le départ après un refus","tavern.js",/quit_concession_coefficient/],

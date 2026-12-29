@@ -103,9 +103,9 @@
     // l'élève tant qu'il n'est pas rentré.
     const awayOf=(state,id)=>id!=null&&camp?.awayOf?camp.awayOf(state,id):null;
     const paused=(state,m)=>Boolean(Agenda.pauseOf(state,m,awayOf));
-    // Le professeur compte pour le test du matin testDay s'il enseignait la veille (accepté avant testDay − 1) et qu'il est
-    // au camp.
-    const teacherCounts=(state,study,testDay)=>study.teacherId!=null&&!(Number(study.teacherFrom)>=testDay)&&!awayOf(state,study.teacherId);
+    // Le professeur compte pour le test du matin testDay dès le matin où il commence (Idan, 2026-12-28 : « Aide dès le
+    // lendemain ») : accepté au jour J, il compte au test de J+1 ; il doit être au camp.
+    const teacherCounts=(state,study,testDay)=>study.teacherId!=null&&!(Number(study.teacherFrom)>testDay)&&!awayOf(state,study.teacherId);
     // Retenu ailleurs au camp (une armure à l'Académie) : la raison, ou null.
     const elsewhere=(state,mercenaryId)=>camp?.busyElsewhere?.(state,mercenaryId)||null;
     function busyReason(state,mercenaryId){
@@ -306,7 +306,7 @@
           continue;
         }
         if(study.teacherId!=null&&!memberOf(state,study.teacherId)) study.teacherId=null;
-        // Le professeur de la veille compte pour ce test ; celui accepté hier commence aujourd'hui (+3 d'affinité).
+        // Le professeur compte pour ce test, même accepté hier : il commence ce matin (+3 d'affinité).
         const teacher=teacherCounts(state,study,state.day)?memberOf(state,study.teacherId):null;
         if(study.teacherId!=null&&study.teacherStarted===false&&!(Number(study.teacherFrom)>state.day)){
           study.teacherStarted=true;

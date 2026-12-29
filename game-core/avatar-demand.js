@@ -88,8 +88,8 @@
   function ascendanceShares(reference,people){
     const presence=Number((reference?.peoples?.rows||[]).find(r=>r.nom===people)?.probabilite_d_ascendance)||0;
     const rows=(reference?.ancestryCompatibility?.rows||[]).filter(r=>r.peuple===people&&r.possible===true&&r.ascendance);
-    const total=rows.reduce((sum,r)=>sum+(Number(r.poids_relatif)||1),0);
-    return [[null,1-presence],...rows.map(r=>[r.ascendance,total?presence*(Number(r.poids_relatif)||1)/total:0])];
+    const total=rows.reduce((sum,r)=>sum+Random.weight(r.poids_relatif),0);
+    return [[null,1-presence],...rows.map(r=>[r.ascendance,total?presence*Random.weight(r.poids_relatif)/total:0])];
   }
 
   // Noms affichés : armes (weapons.json) et écoles (skills.json, domaine Magie).

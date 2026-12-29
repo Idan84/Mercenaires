@@ -218,7 +218,7 @@
       market.visit=null;
       const chance=arrivalChance(renown);
       if(!list.length||random()>=chance) return {chance,left,arrived:null};
-      const row=weighted(list,m=>Number(m.poids)||0);
+      const row=weighted(list,m=>Random.weight(m.poids));
       market.visit={merchantId:row.id,day:state.day,stock:rollStock(row,renown),sold:{},traded:false};
       ensureSpecial(state,{renown});
       return {chance,left,arrived:view(row)};

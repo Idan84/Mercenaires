@@ -186,7 +186,7 @@
     function compatibleAncestries(people) {
       return ancestryCompatRows
         .filter(r => r.peuple === people && r.possible === true && r.ascendance)
-        .map(r => ({name: r.ascendance, weight: Number(r.poids_relatif) || 1}));
+        .map(r => ({name: r.ascendance, weight: Random.weight(r.poids_relatif)}));
     }
 
     function isAncestryCompatible(people, ancestry) {

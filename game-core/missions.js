@@ -36,7 +36,7 @@
     const accessoryChance=Tables.constant(reference,"loot.accessory.chance_per_slot",2);
     const die=sides=>Random.die(sides,random);
     const pick=list=>Random.pick(list,random)??"";
-    function weighted(list){ return Random.weighted(list,x=>x.poids,random); }
+    function weighted(list){ return Random.weighted(list,x=>Random.weight(x.poids),random); }
 
     function definition(code="cleanup"){ return (data.missions||[]).find(m=>m.code===code)||null; }
     function archetype(code){ return byCode.get(code)||null; }
@@ -104,17 +104,16 @@
     // Si le peuple du camp n'a aucun chef permis, un autre camp est tiré (Idan, 2026-11-02).
     // budget : imposé (l'armée des voleurs de l'usurier, usurer.js : 5 × PC du capitaine), sinon tiré.
     function rollCamp(def=definition(),camp=null,{level:missionLevel=1,budget:forced=null}={}){
-      const weightedCamp=list=>weighted(list.map(c=>({...c,poids:Number(c.poids)||1})));
-      let chosen=camp||weightedCamp(campsOf(def));
+      let chosen=camp||weighted(campsOf(def));
       const tier=budgetOf(def,missionLevel),budget=forced!=null?Number(forced):rollBudget(tier,missionLevel);
-      const chiefLevel=weighted((tier?.chefs||[{niveau:"chef 1",poids:1}]).map(c=>({...c,poids:Number(c.poids)||1}))).niveau;
+      const chiefLevel=weighted(tier?.chefs||[{niveau:"chef 1",poids:1}]).niveau;
       let chief=chiefFor(chosen.faction,chiefLevel,missionLevel);
       if(!chief&&!camp){
         const others=campsOf(def).filter(c=>chiefFor(c.faction,chiefLevel,missionLevel));
-        if(others.length){ chosen=weightedCamp(others); chief=chiefFor(chosen.faction,chiefLevel,missionLevel); }
+        if(others.length){ chosen=weighted(others); chief=chiefFor(chosen.faction,chiefLevel,missionLevel); }
       }
       if(chief) chief=cappedChief(def,chosen.faction,chiefLevel,missionLevel,budget);
-      const levels=(tier?.monstres||[{niveau:"novice",poids:1}]).map(m=>({...m,poids:Number(m.poids)||0}));
+      const levels=tier?.monstres||[{niveau:"novice",poids:1}];
       const max=Number(def?.max_ennemis)||100;
       let total=points(chief);
       const enemies=[];
@@ -231,7 +230,7 @@
       // niveau.min : le cerbère, dès le niveau 6 comme dans les camps ogres.
       const open=list.filter(m=>(!(Number(m.niveau?.max)>0)||missionLevel<=Number(m.niveau.max))&&missionLevel>=(Number(m.niveau?.min)||1));
       if(!open.length) return null;
-      const def=weighted(open.map(m=>({...m,poids:Number(m.poids)||1})));
+      const def=weighted(open);
       return createHuntOffer(definition(def.code),{day,renown,level:missionLevel});
     }
 

@@ -187,6 +187,7 @@ jobs:
       - run: node tests/odds.test.js
       - run: node tests/constantes-uniques.test.js
       - run: node tests/hasard-unique.test.js
+      - run: node tests/poids.test.js
       - run: node --check game-core/odds.js
       - run: node --check game-core/reference-tables.js
       - run: node --check game-core/random.js

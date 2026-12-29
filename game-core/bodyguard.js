@@ -28,7 +28,7 @@
     const die=sides=>Random.die(sides,random);
     const between=(min,max)=>min+Math.floor(random()*(max-min+1));
     const pick=list=>Random.pick(list,random)??"";
-    function weighted(list){ return Random.weighted(list,x=>Number(x.poids)||0,random); }
+    function weighted(list){ return Random.weighted(list,x=>Random.weight(x.poids),random); }
 
     // Niveau de réputation (étoiles) d'une réputation ; 0 sans référentiel. Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
     // Une réputation négative lisait 0 étoile ici et 1 sur la fiche.

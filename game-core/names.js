@@ -41,7 +41,7 @@
       const general=own.filter(r=>!r.culture);
       return general.length?general:own;
     }
-    function pickPool(list){ return Random.weighted(list,r=>Number(r.poids)||1,random); }
+    function pickPool(list){ return Random.weighted(list,r=>Random.weight(r.poids),random); }
     // Les prénoms et les noms manquants d'une ligne de culture viennent de la ligne du peuple.
     function peopleRow(pool){ return rows.find(r=>r.peuple===pool.peuple&&!r.culture)||null; }
     function firstNames(pool,sex){

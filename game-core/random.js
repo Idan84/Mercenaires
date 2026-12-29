@@ -16,7 +16,10 @@
   const index=(n,random=Math.random)=>n>0?Math.min(n-1,Math.floor(random()*n)):-1;
   // Un élément au hasard ; undefined pour une liste vide.
   const pick=(list,random=Math.random)=>list?.[index(list?.length||0,random)];
-  // Un élément selon son poids, weightOf(x) : un nombre (négatif ou absent : 0). Tous à 0 : le dernier.
+  // Le poids d'une ligne des données (Idan, 2026-12-29 : « Compte 1 et test ») : absent, il compte 1 ; écrit, sa
+  // valeur (0 coupe la ligne). tests/poids.test.js signale une ligne tirée sans poids.
+  const weight=value=>value===undefined||value===null||value===""?1:Number(value);
+  // Un élément selon son poids, weightOf(x) : un nombre (négatif ou non numérique : 0). Tous à 0 : le dernier.
   function weighted(list,weightOf,random=Math.random){
     const items=Array.isArray(list)?list:[];
     const weights=items.map(x=>Math.max(0,Number(weightOf(x))||0));
@@ -46,5 +49,5 @@
     let h=hash(text);
     return ()=>{ h^=h>>>13; h=Math.imul(h,0x5bd1e995); h^=h>>>15; return (h>>>0)/4294967296; };
   }
-  return {die,d100,index,pick,weighted,hash,seeded,fromText};
+  return {die,d100,index,pick,weight,weighted,hash,seeded,fromText};
 });

@@ -723,6 +723,8 @@ fait demi-tour et consomme tout mouvement de charge restant pour repartir dans l
 Précisions (Idan, 2026-10-20) :
 - la contre-charge est **automatique** dès que l'arme active de la cible le permet ; une arme à feu doit être chargée et
   se décharge en tirant ; un personnage En fuite ne contre-charge pas ;
+- **déjà au corps à corps, on ne contre-charge pas** (Idan, 2026-12-29 : « on ne peut pas contre charger si on est deja
+  au corps à corps ») : un autre adversaire que le chargeur est au contact et le menace ;
 - c'est une seule attaque normale (Toucher, blocage, critiques, dégâts), sans enchaînement ; si elle ne blesse pas,
   personne ne teste son Courage et la charge continue ;
 - le chargeur blessé fait le test normal face à la cible, sans malus de sous-nombre ;

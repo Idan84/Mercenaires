@@ -1050,8 +1050,14 @@
     // - mêlée / arme d'hast : première case du trajet dans la portée de contact de l'arme.
     // À deux armes (décision Idan, 2026-10-08), chaque arme qui le permet riposte une fois, à son propre moment :
     // counterchargeTriggers renvoie ces réactions, dans l'ordre de la course ({at, mode, hand}).
-    function counterchargeTriggers(reactor,charger,charge){
+    // Déjà au corps à corps, on ne contre-charge pas (Idan, 2026-12-29 : « on ne peut pas contre charger si on est deja au
+    // corps à corps ») : un autre adversaire que le chargeur, au contact, qui le menace (opponents : ceux de la cible).
+    function engagedInMelee(unit,opponents=[],except=null){
+      return opponents.some(o=>o!==except&&o?.alive!==false&&axialDistance(o,unit)===1&&threatens(o,unit));
+    }
+    function counterchargeTriggers(reactor,charger,charge,opponents=[]){
       if(!reactor?.alive||reactor.fleeing) return [];
+      if(engagedInMelee(reactor,opponents,charger)) return [];
       const path=charge?.path||[];
       const hands=isDualWielding(reactor)?["main","off"]:["main"];
       return hands.map(hand=>withHand(reactor,hand,()=>{
@@ -1067,8 +1073,8 @@
         return null;
       })).filter(Boolean).sort((x,y)=>x.at-y.at);
     }
-    function counterchargeTrigger(reactor,charger,charge){
-      return counterchargeTriggers(reactor,charger,charge)[0]||null;
+    function counterchargeTrigger(reactor,charger,charge,opponents=[]){
+      return counterchargeTriggers(reactor,charger,charge,opponents)[0]||null;
     }
 
     // Combat à deux armes CAC V1 : la séquence n s'ouvre si au moins une attaque de la séquence précédente a
@@ -1707,6 +1713,7 @@
       chargeData,
       counterchargeTrigger,
       counterchargeTriggers,
+      engagedInMelee,
       inFiringCorridor,
       strayCandidates,
       STRAY,

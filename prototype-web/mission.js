@@ -5088,7 +5088,8 @@ function performMissionCharge(unit,target,charge,{chosen=false}={}){
   // À deux armes, chaque arme de contre-charge riposte à son propre moment (décision Idan, 2026-10-08).
   // Un cheval monté chargé : son cavalier riposte (Idan, 2026-11-07).
   const defender=e.pairOf?e.pairOf(target):target;
-  const reactions=unit.camouflaged?[]:e.counterchargeTriggers(defender,unit,charge);
+  // Déjà au corps à corps, la cible ne contre-charge pas (Idan, 2026-12-29).
+  const reactions=unit.camouflaged?[]:e.counterchargeTriggers(defender,unit,charge,missionOpponents(defender));
   const stillCharging=()=>unit.alive&&!unit.fleeing&&!m.over;
   // Charge aérienne (doc 04 ; Idan, 2026-11-09) : au-dessus de la mêlée ; la contre-charge a deux fois moins de chances de toucher.
   const aerial=Boolean(charge.aerial),flight=aerial?{aerial:true,landing:charge.path[charge.path.length-1]}:{};

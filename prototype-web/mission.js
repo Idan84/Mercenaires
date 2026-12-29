@@ -890,8 +890,7 @@ function missionFatigueNote(c,contract=null){
   return left>0?"−"+missionFatiguePercent()+" % au combat":missionFem(c,"reposé")+" à l’arrivée";
 }
 function missionFatiguePercent(){
-  const row=(game.referenceData?.formulaConstants?.rows||[]).find(r=>r.code==="combat.fatigue.malus");
-  return Math.round((Number(row?.valeur)||0.2)*100);
+  return Math.round(MercenairesTables.constant(game.referenceData,"combat.fatigue.malus",0.2)*100);
 }
 
 // Le choix de l'escouade (Idan, 2026-11-15 : « ni la mise en page, ni le contenu n'allait » ; puis « Oui, vas-y avec la
@@ -4608,8 +4607,7 @@ function missionAiCast(unit){
 // d'ennemis sans toucher d'allié ; les renforts sur soi, une fois par combat, quand l'ennemi approche. Les soins passent
 // par missionAiCast. Réglages : combat.ai.* (formula-constants.json).
 function missionAiConstant(code,fallback){
-  const value=Number((game.referenceData?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-  return Number.isFinite(value)?value:fallback;
+  return MercenairesTables.constant(game.referenceData,code,fallback);
 }
 const MISSION_AI_ZONE=new Set(["degats_zone","blizzard","tempete","mur_de_flammes","nuee","peur","degats_sans_resistance"]);
 const MISSION_AI_FOE=new Set(["degats","degats_rebonds","degats_sur_duree","paralysie","sommeil","prison_de_glace","fletrissement",

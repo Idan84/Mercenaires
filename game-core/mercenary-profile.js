@@ -18,6 +18,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProfile=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(BodySize,Martial,ItemRules){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   // Effets qui passent par une créature (creatures) plutôt que par le code du sort (sorts).
   const SUMMON_EFFECTS=new Set(["invocation","resurrection"]);
@@ -29,10 +31,7 @@
     const subByKey=new Map(categories.flatMap(cat=>cat.sous.map(sub=>[sub.key,sub])));
     const spellRoles=data.sorts||{},creatureRoles=data.creatures||{};
     const weaponRows=rows(reference?.weapons),potionRows=rows(reference?.potions);
-    const constant=(code,fallback)=>{
-      const value=Number(rows(reference?.formulaConstants).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    };
+    const constant=Tables.constants(reference);
 
     // ---- L'étalon : adversaire de mesure, jamais montré ----
     const etalon=data.etalon||{};

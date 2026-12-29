@@ -14,14 +14,12 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesGems=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const TIERED=new Set(["weapon","armor","helmet","ring","amulet","cape","gloves","boots","belt","pants"]);
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
 
   function createGemRules({reference,random=Math.random}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       variationChance:k("gems.slots.variation_chance",50),variationDice:k("gems.slots.variation_dice",3),
       min:k("gems.slots.min",0),valueFactor:k("gems.slots.value_factor",1.2)

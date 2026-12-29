@@ -11,6 +11,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesRecruitDialogue=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les questions sur lui (« Puis-je en savoir plus sur vous ? »), dans l'ordre du menu.
   const ABOUT_QUESTIONS=["title","tags","set1","set2","armor","magic"];
 
@@ -85,10 +87,7 @@
     // Deux armes identiques (Idan, 2026-11-24 : « On met les deux, ça rend les dialogues plus vivants ! ») : « deux
     // nunchakus » ou « un nunchaku dans chaque main », une chance sur deux, stable pour un même mercenaire.
     const weaponPairs=new Map((copy.weapons||[]).map(r=>[r.nom,[r.deux,r.chaque_main].filter(Boolean)]));
-    const constant=(code,fallback)=>{
-      const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    };
+    const constant=Tables.constants(reference);
     const AFFINITY_WORD=constant("tavern.affinity_word.threshold",33.3);
 
     function say(list,m,seed,vars={}){

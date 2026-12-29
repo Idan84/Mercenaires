@@ -28,10 +28,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesMutiny=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
   const logistic=(delta,scale)=>100/(1+Math.exp(-delta/scale));
   // Une valeur : une caractéristique, ou une compétence (Intimidation : skills.social).
@@ -44,7 +42,7 @@
   // debts : createDebtRules (owedTo, entryOf) ; camp : { awayOf(state, id), affinityOf(state, m) → { total },
   // statOf(m, nom) → avec l'équipement (facultatif) }.
   function createMutinyRules({reference,random=Math.random,debts,camp={}}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       affinityPerDay:k("mutiny.affinity_per_day",-10),
       scale:k("mutiny.scale",10),min:k("mutiny.min",1),max:k("mutiny.max",99),

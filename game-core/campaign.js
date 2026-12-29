@@ -62,6 +62,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words,BodySize,TavernModule){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -96,10 +98,6 @@
     return {ok:true,state,extra:data.extra||{},savedAt:data.savedAt||null};
   }
 
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
 
   // generator : createGenerator(...) ; tavern : createTavernRules(...) ; reference : data/reference/ ;
   // biographies (facultatif) : createBiographyRules(...) de game-core/biography.js.
@@ -111,7 +109,7 @@
   // bodyguard : règles des missions de garde du corps (bodyguard.js).
   // merchants (facultatif) : createMerchantRules(...) de game-core/merchants.js (le marchand du jour, doc 18).
   function createCampaignRules({generator,tavern,reference,biographies=null,avatars=null,progression=null,affinity=null,names=null,missions=null,lieutenants=null,bodyguard=null,magic=null,merchants=null,statOf=null,random=Math.random,marketRandom=Math.random}){
-    const STARTING_GOLD=referenceConstant(reference,"company.gold.initial",10000);
+    const STARTING_GOLD=Tables.constant(reference,"company.gold.initial",10000);
     // Les progrès de chacun (progress-history.js) : relevés au recrutement puis à chaque passage du jour.
     const progressRules=ProgressHistory?ProgressHistory.createProgressHistoryRules({reference,progression}):null;
     // Le livre de comptes de chacun (ledger.js ; Idan, 2026-12-10 : l'onglet Contrat) : ce qu'il coûte, touche, rapporte.
@@ -123,7 +121,7 @@
     // Le prix du jour d'une unité de bois ou de pierre : le cours du village (Idan, 2026-12-23 : les corvées comptent au
     // cours du jour) ; sans lui, une constante.
     const resourcePrice=(state,resource)=>villageRules?villageRules.price(state,resource)
-      :referenceConstant(reference,`economy.resources.${resource}_price`,1);
+      :Tables.constant(reference,`economy.resources.${resource}_price`,1);
     // La cause de ce qu'une source fait bouger (Idan, 2026-12-09 : « Entraînement 56 % » ; affinées le 2026-12-10 ;
     // progress-history.js, track) : l'entraînement et sa salle, les apprentissages (sort, port d'armure, empoisonnement),
     // l'apprivoisement, soigner les blessés, la bonne alimentation ; en mission, chaque action (missionCause). Les baisses
@@ -146,8 +144,8 @@
       return weights||"combat_mission";
     };
     // Bois et pierre (Idan, 2026-11-18 : « Stock de départ : fixe à 500 pour l'instant »).
-    const STARTING_WOOD=referenceConstant(reference,"camp.resources.start_wood",500);
-    const STARTING_STONE=referenceConstant(reference,"camp.resources.start_stone",500);
+    const STARTING_WOOD=Tables.constant(reference,"camp.resources.start_wood",500);
+    const STARTING_STONE=Tables.constant(reference,"camp.resources.start_stone",500);
     // Régénération (sang de troll ; Idan, 2026-11-01) : une blessure guérit plus vite au camp (regeneration.js).
     const regeneration=Regeneration?Regeneration.createRegenerationRules({reference}):null;
     // Dispensaire (Idan, 2026-11-01) : la durée, déjà bornée de 7 à 60 jours, × (1 − 10 % par niveau), au moins 1 jour.
@@ -158,8 +156,8 @@
     };
     // Médecin (Idan, 2026-11-01 ; nomination : medic.js) : en poste, il raccourcit les blessures de Médecine / 250, en
     // plus du Dispensaire ; il apporte sa Médecine en Renommée ; il gagne 40 XP de Médecine par jour de blessure guéri.
-    const MEDIC={divisor:referenceConstant(reference,"medic.wound.skill_divisor",250),renown:referenceConstant(reference,"medic.renown.skill_share",1),
-      xpPerDay:referenceConstant(reference,"medic.xp.per_wound_day",40)};
+    const MEDIC={divisor:Tables.constant(reference,"medic.wound.skill_divisor",250),renown:Tables.constant(reference,"medic.renown.skill_share",1),
+      xpPerDay:Tables.constant(reference,"medic.xp.per_wound_day",40)};
     function medicOf(state){
       const id=state?.company?.medicId;
       return id==null?null:(state.company.roster||[]).find(m=>m.id===id)||null;
@@ -205,13 +203,13 @@
       if(result.wounded) return woundDaysFor(mercenary,result.woundDays,state);
       return fatigueDaysFor(result.fatigueDays,state);
     }
-    const STARTING_DORMITORY_CAPACITY=referenceConstant(reference,"camp.dormitory.initial_capacity",25);
-    const RENOWN_RANK_EXPONENT=referenceConstant(reference,"company.renown.rank_exponent",1.5);
-    const RENOWN_HERITAGE_SHARE=referenceConstant(reference,"company.renown.heritage_share",0.2);
+    const STARTING_DORMITORY_CAPACITY=Tables.constant(reference,"camp.dormitory.initial_capacity",25);
+    const RENOWN_RANK_EXPONENT=Tables.constant(reference,"company.renown.rank_exponent",1.5);
+    const RENOWN_HERITAGE_SHARE=Tables.constant(reference,"company.renown.heritage_share",0.2);
     // Qualité des recrues (14 §5 ; Idan, 2026-10-20) : le tavernier présente le meilleur de N prétendants,
     // N = 1 + ⌊(Renommée − 500) / 250⌋, borné de 1 à 5.
-    const SUITORS={base:referenceConstant(reference,"tavern.renown.suitors_base",500),
-      step:referenceConstant(reference,"tavern.renown.suitors_step",250),max:referenceConstant(reference,"tavern.renown.suitors_max",5)};
+    const SUITORS={base:Tables.constant(reference,"tavern.renown.suitors_base",500),
+      step:Tables.constant(reference,"tavern.renown.suitors_step",250),max:Tables.constant(reference,"tavern.renown.suitors_max",5)};
     function rosterOf(state){ return state.company.roster; }
 
     // Renommée de compagnie (09 §2 ; Idan, 2026-10-20, issue #111). Les membres vivants autres que le
@@ -724,14 +722,14 @@
     // Le penchant du chantier la décale de 15 points : +1 plus de bois, −1 plus de pierre (camp-buildings.json, penchant ;
     // constantes du dortoir). Arrondi à 10. Payés au lancement, avec l'or.
     const BUILD={
-      growth:referenceConstant(reference,"camp.build.gold_growth",1.6),
-      share:referenceConstant(reference,"camp.build.material_share",0.4),
-      first:referenceConstant(reference,"camp.build.wood_share_first",0.8),
-      last:referenceConstant(reference,"camp.build.wood_share_last",0.2),
-      lean:referenceConstant(reference,"camp.build.lean",0.15),
-      round:referenceConstant(reference,"camp.build.round",10),
-      slavesGold:referenceConstant(reference,"camp.build.slaves_gold_factor",1.5),
-      slavesTime:referenceConstant(reference,"camp.build.slaves_time_divisor",2)
+      growth:Tables.constant(reference,"camp.build.gold_growth",1.6),
+      share:Tables.constant(reference,"camp.build.material_share",0.4),
+      first:Tables.constant(reference,"camp.build.wood_share_first",0.8),
+      last:Tables.constant(reference,"camp.build.wood_share_last",0.2),
+      lean:Tables.constant(reference,"camp.build.lean",0.15),
+      round:Tables.constant(reference,"camp.build.round",10),
+      slavesGold:Tables.constant(reference,"camp.build.slaves_gold_factor",1.5),
+      slavesTime:Tables.constant(reference,"camp.build.slaves_time_divisor",2)
     };
     const PENCHANTS={bois:1,pierre:-1};
     const roundBuild=value=>Math.round(value/BUILD.round)*BUILD.round;
@@ -770,14 +768,14 @@
     // 10, et dure 2 + ⌊(k−1)/3⌋ jours (camp.dormitory.expansion_*). Un chantier à la fois ; l'or est payé au lancement,
     // les places sont prêtes le jour où le chantier se termine.
     const DORM_EXPANSION={
-      places:referenceConstant(reference,"camp.dormitory.expansion_places",5),
-      gold:referenceConstant(reference,"camp.dormitory.expansion_gold_base",100),
-      growth:referenceConstant(reference,"camp.dormitory.expansion_gold_growth",1.2),
-      days:referenceConstant(reference,"camp.dormitory.expansion_days_base",2),
-      every:referenceConstant(reference,"camp.dormitory.expansion_days_every",3),
+      places:Tables.constant(reference,"camp.dormitory.expansion_places",5),
+      gold:Tables.constant(reference,"camp.dormitory.expansion_gold_base",100),
+      growth:Tables.constant(reference,"camp.dormitory.expansion_gold_growth",1.2),
+      days:Tables.constant(reference,"camp.dormitory.expansion_days_base",2),
+      every:Tables.constant(reference,"camp.dormitory.expansion_days_every",3),
       // Bois et pierre (Idan, 2026-12-24) : plutôt du bois ; la part de la pierre monte jusqu'au dixième agrandissement.
-      lean:referenceConstant(reference,"camp.dormitory.expansion_lean",1),
-      steps:referenceConstant(reference,"camp.dormitory.expansion_material_steps",10)
+      lean:Tables.constant(reference,"camp.dormitory.expansion_lean",1),
+      steps:Tables.constant(reference,"camp.dormitory.expansion_material_steps",10)
     };
     function dormitoryExpansionCost(number){
       const gold=Math.round(DORM_EXPANSION.gold*Math.pow(DORM_EXPANSION.growth,number-1)/10)*10;
@@ -803,7 +801,7 @@
     // la compagnie gagne la Renommée du niveau, pour de bon, et chaque membre de la compagnie (en expédition compris ;
     // pas le capitaine) gagne l'affinité du niveau avec le capitaine. Les recrues arrivées après n'ont rien.
     const QUALITY_LEVELS=(reference?.dormitoryQuality?.rows||[]).slice().sort((a,b)=>a.niveau-b.niveau);
-    const QUALITY_LEAN=referenceConstant(reference,"camp.dormitory.quality_lean",0);
+    const QUALITY_LEAN=Tables.constant(reference,"camp.dormitory.quality_lean",0);
     function dormitoryQualityLevel(state){ return Number(state.company.camp?.dormitoryQuality)||0; }
     function dormitoryQuality(state){
       const level=dormitoryQualityLevel(state);
@@ -843,11 +841,11 @@
     // 5 × k jours (camp.lieutenant_quarter.*, formule de JC). Même chantier que le dortoir : un seul à la fois. Un
     // quartier loge un lieutenant.
     const LIEUTENANT_QUARTER={
-      gold:referenceConstant(reference,"camp.lieutenant_quarter.gold_base",1000),
-      days:referenceConstant(reference,"camp.lieutenant_quarter.days_base",5),
-      step:referenceConstant(reference,"camp.lieutenant_quarter.quality_step",2),
+      gold:Tables.constant(reference,"camp.lieutenant_quarter.gold_base",1000),
+      days:Tables.constant(reference,"camp.lieutenant_quarter.days_base",5),
+      step:Tables.constant(reference,"camp.lieutenant_quarter.quality_step",2),
       // Bois et pierre (Idan, 2026-12-24) : plutôt de la pierre.
-      lean:referenceConstant(reference,"camp.lieutenant_quarter.lean",-1)
+      lean:Tables.constant(reference,"camp.lieutenant_quarter.lean",-1)
     };
     const MAX_DORMITORY_QUALITY=QUALITY_LEVELS.length?QUALITY_LEVELS[QUALITY_LEVELS.length-1].niveau:10;
     function lieutenantQuarters(state){ return Number(state.company.camp?.lieutenantQuarters)||0; }
@@ -987,8 +985,8 @@
     const TRAINING_HALLS=[...CAMP_BUILDINGS.values()].filter(row=>!row.requiert
       &&(hasPlaces(row)||campRoomCodes(row.code).some(code=>hasPlaces(CAMP_BUILDINGS.get(code))))).map(row=>row.code);
     const MEMORIAL={code:"memorial",name:reference?.memorial?.panel?.name||"Mémorial",school:"Nécromancie",
-      deathsPerLevel:Math.max(1e-9,referenceConstant(reference,"camp.memorial.deaths_per_level",10)),
-      places:Math.max(0,Math.floor(referenceConstant(reference,"camp.memorial.places",1)))};
+      deathsPerLevel:Math.max(1e-9,Tables.constant(reference,"camp.memorial.deaths_per_level",10)),
+      places:Math.max(0,Math.floor(Tables.constant(reference,"camp.memorial.places",1)))};
     // Les élèves qui apprennent dans une salle (un sort, un port d'armure, l'empoisonnement) : chacun y prend une place,
     // même en pause. [{kind: "spell" | "armor" | "poison", study}], dans cet ordre.
     function roomLearners(state,code){
@@ -1286,8 +1284,8 @@
     // une place (school-training.js) ; le conseil tient D100 + affinité jours (« Mais un autre conseil remplace ») ; à 0 jour
     // ou moins, il n'en tient pas compte. Toutes les salles d'entraînement (« toutes »). m.trainingAdvice : { code, day,
     // until } (le conseil du jour day vaut du lendemain matin au matin until).
-    const ADVICE={base:referenceConstant(reference,"camp.training.advice_base",50),share:referenceConstant(reference,"camp.training.advice_affinity_share",0.5),
-      die:Math.max(1,Math.round(referenceConstant(reference,"camp.training.advice_days_die",100)))};
+    const ADVICE={base:Tables.constant(reference,"camp.training.advice_base",50),share:Tables.constant(reference,"camp.training.advice_affinity_share",0.5),
+      die:Math.max(1,Math.round(Tables.constant(reference,"camp.training.advice_days_die",100)))};
     function captainAffinityOf(state,m){
       const captain=rosterOf(state).find(x=>x.id===state.company.captainId);
       const result=affinity&&captain&&m&&captain!==m?affinity.memberAffinity(captain,m):null;
@@ -1521,9 +1519,9 @@
     // Cases du tableau (Idan, 2026-11-08 : « Cases : 3 + Nombre d'étoiles de la compagnie ») : 3 + 1 par étoile de
     // renommée, de 1 à 15 (les métaux ne sont que l'affichage : 1★ d'argent = 6 étoiles). Si la renommée baisse, une case
     // en trop disparaît quand elle se libère.
-    const TAVERN_SLOTS=referenceConstant(reference,"tavern.missions.slots",3);
-    const TAVERN_SLOTS_PER_LEVEL=referenceConstant(reference,"tavern.missions.slots_per_renown_level",1);
-    const TAVERN_EMPTY_DAYS=referenceConstant(reference,"tavern.missions.empty_days",1);
+    const TAVERN_SLOTS=Tables.constant(reference,"tavern.missions.slots",3);
+    const TAVERN_SLOTS_PER_LEVEL=Tables.constant(reference,"tavern.missions.slots_per_renown_level",1);
+    const TAVERN_EMPTY_DAYS=Tables.constant(reference,"tavern.missions.empty_days",1);
     // Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
     const starRules=Stars?Stars.createStarRules({reference}):null;
     function companyRenownLevel(state){ return starRules?.company(companyRenown(state).total)?.level||1; }
@@ -1531,8 +1529,8 @@
     const offerKind=offer=>offer?.kind==="bodyguard"?"bodyguard":"cleanup";
     // Les chasses (Idan, 2026-11-07) : environ une case sur cinq ; les contrats et les gardes du corps se partagent le reste
     // (tavern.missions.weight_*).
-    const KIND_WEIGHTS={cleanup:referenceConstant(reference,"tavern.missions.weight_cleanup",1),
-      bodyguard:referenceConstant(reference,"tavern.missions.weight_bodyguard",1),hunt:referenceConstant(reference,"tavern.missions.weight_hunt",1)};
+    const KIND_WEIGHTS={cleanup:Tables.constant(reference,"tavern.missions.weight_cleanup",1),
+      bodyguard:Tables.constant(reference,"tavern.missions.weight_bodyguard",1),hunt:Tables.constant(reference,"tavern.missions.weight_hunt",1)};
     function missionKinds(){ return [missions&&"cleanup",bodyguard&&"bodyguard",missions?.createHunt&&"hunt"].filter(Boolean); }
     function pickKind(kinds){
       let r=random()*kinds.reduce((sum,k)=>sum+(KIND_WEIGHTS[k]||0),0);
@@ -2054,7 +2052,7 @@
     function askTavernkeeper(state,mercenaryId,key,compute){
       const candidate=tavern.findCandidate(state.tavern,mercenaryId);
       if(!candidate) return {ok:false,reason:"Candidat introuvable."};
-      const cost=referenceConstant(reference,"tavern.advice.cost",1);
+      const cost=Tables.constant(reference,"tavern.advice.cost",1);
       if(state.company.gold<cost) return {ok:false,reason:"gold",cost};
       const result=tavern.keeperAnswer(candidate,key,compute);
       if(!result) return {ok:false,reason:"Réponse inconnue : "+key};

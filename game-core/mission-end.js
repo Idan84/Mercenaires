@@ -8,14 +8,12 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesMissionEnd=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
 
   // Un participant : {id, name, hp (signés), pvMax, damageTaken (cumul de la mission), stats, isCaptain, offMap}.
   function createMissionEndRules({random=Math.random,reference}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       deathHpCoefficient:k("mission.death.hp_ratio_coefficient",500),
       deathWillpowerDivisor:k("mission.death.willpower_divisor",20),
@@ -162,5 +160,5 @@
     };
   }
 
-  return {createMissionEndRules,referenceConstant};
+  return {createMissionEndRules};
 });

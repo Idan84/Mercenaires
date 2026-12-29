@@ -27,14 +27,12 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesUsurer=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
 
   // camp : { starsOf(state) → le niveau d'étoiles de la compagnie (1 à 15), awayOf(state, id) → en mission }.
   function createUsurerRules({reference,random=Math.random,camp={}}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       perStar:k("usurer.amount_per_star",10000),daysPerStar:k("usurer.days_per_star",2),rate:k("usurer.daily_rate",0.02),
       armyFactor:k("usurer.army_factor",5),pcDivisor:k("usurer.pc_divisor",3),graceDays:k("usurer.grace_days",7),

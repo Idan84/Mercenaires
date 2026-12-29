@@ -22,16 +22,14 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCellar=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const ROOM="cellar";
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
 
   // camp : { buildingLevel(state, code), expeditionOf(state, id) } ; affinity : createAffinityRules (alignmentPosition) ;
   // progression : createProgressionRules (apply).
   function createCellarRules({reference,camp,affinity=null,progression=null,random=Math.random}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       cols:k("cellar.map.cols",9),rows:k("cellar.map.rows",9),distance:k("cellar.start.distance",2),
       simulations:k("cellar.odds.simulations",100),margin:k("cellar.odds.margin",0.1),minOdds:k("cellar.odds.min",1.01),

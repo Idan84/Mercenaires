@@ -41,13 +41,11 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesTaming=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Words,BodySize,Agenda){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const HALL="trainer_barn";
   const TRANSMISSION="Transmission du savoir";
   const rows=x=>Array.isArray(x)?x:(x?.rows||[]);
-  function referenceConstant(reference,code,fallback){
-    const value=Number(rows(reference?.formulaConstants).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   // Alignement : (loi, morale) de 0 à 2 ; « Neutre » seul vaut (1, 1).
   const LAW={loyal:0,neutre:1,chaotique:2},MORAL={bon:0,neutre:1,mauvais:2};
@@ -65,7 +63,7 @@
 
   // camp : { buildingLevel(state, code), trainerOf(state) (le Dresseur), expeditionOf(state, id), busyElsewhere(state, id) }.
   function createTamingRules({reference,random=Math.random,progression=null,camp={}}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       center:k("taming.daily.center",60),slope:k("taming.daily.slope",10),
       trainerDivisor:k("taming.trainer.divisor",20),masterXp:k("school.training.director_transmission_xp",20)

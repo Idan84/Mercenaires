@@ -154,6 +154,8 @@ suivies par `scripts/doublons.js`, n'y sont pas. « Écran » : le rendu changer
 - Étape 1 : A1 fait (les constantes du combat lues dans les données) ; A12 et C6 faits (isFemale et fillFor dans
   game-core/recruit-dialogue.js, tests/feminin-unique.test.js). Restent duelFill (plusieurs personnages),
   historyEntryText, keeperLine, sexOf des noms et des avatars.
+- A15 fait : les constantes se lisent dans game-core/reference-tables.js (le cœur, l'interface, la Design Lab),
+  tests/constantes-uniques.test.js. Doublons : 215 → 191.
 
 ## Décisions pour l'étape 2
 

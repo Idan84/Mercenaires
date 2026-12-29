@@ -10,6 +10,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesMissions=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Stars){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=x=>Array.isArray(x)?x:(x?.rows||[]);
   function normalizeKey(value){
     return String(value??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/’/g,"'")
@@ -27,9 +29,9 @@
     const PHYSICAL_RESISTANCES=["Résistance au tranchant","Résistance au perforant","Résistance au contondant"];
     const mountByCode=new Map(rows(reference?.mounts).map(x=>[x.code,x]));
     // Réputation d'une fiche d'ennemi (Idan, 2026-11-08) : 3 × ses points de combat (reputation.enemy.points_factor).
-    const enemyReputationFactor=Number(rows(reference?.formulaConstants).find(r=>r.code==="reputation.enemy.points_factor")?.valeur??3);
+    const enemyReputationFactor=Tables.constant(reference,"reputation.enemy.points_factor",3);
     // Accessoires sur les morts (Idan, 2026-11-08) : chance (%) par emplacement d'accessoire.
-    const accessoryChance=Number(rows(reference?.formulaConstants).find(r=>r.code==="loot.accessory.chance_per_slot")?.valeur??2);
+    const accessoryChance=Tables.constant(reference,"loot.accessory.chance_per_slot",2);
     const die=sides=>1+Math.floor(random()*sides);
     const pick=list=>list.length?list[Math.floor(random()*list.length)]:"";
     function weighted(list){

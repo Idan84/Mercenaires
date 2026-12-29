@@ -185,7 +185,9 @@ jobs:
       - run: node tests/mission-sol.test.js
       - run: node tests/mission-decors.test.js
       - run: node tests/odds.test.js
+      - run: node tests/constantes-uniques.test.js
       - run: node --check game-core/odds.js
+      - run: node --check game-core/reference-tables.js
       - run: node tests/regles-uniques.test.js
       - run: node --check game-core/body-size.js
       - run: node tests/mission-sentinel.test.js

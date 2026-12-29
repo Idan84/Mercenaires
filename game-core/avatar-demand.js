@@ -30,6 +30,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesAvatarDemand=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function({avatars}){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const norm=avatars.norm;
   const PROFILES=["melee","ranged","magic"];
   const DEFAULTS={mercenaries:50,threshold:0.10,thresholdAscendance:0.20,fallbackFactor:2};
@@ -38,11 +40,7 @@
     "ancestryLevels","d6Scale","generationMatrix","skills","characteristics","weapons","equipmentSlots","startingEquipmentGeneration",
     "binaryAptitudeGrants","domains"];
 
-  function constant(reference,code,fallback){
-    const row=(reference?.formulaConstants?.rows||[]).find(r=>r.code===code);
-    const value=Number(row?.valeur??row?.value);
-    return Number.isFinite(value)?value:fallback;
-  }
+  const constant=Tables.constant;
 
   function settingsOf(reference){
     return {

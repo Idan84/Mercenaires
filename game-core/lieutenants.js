@@ -29,6 +29,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLieutenants=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,Words,Odds,Tavern){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
@@ -36,10 +38,7 @@
   // quarters(state) : quartiers du lieutenant construits (campaign.js) ; statOf(m, nom) : caractéristique avec
   // l'équipement (combat-engine.js, statWithGear), la caractéristique de base sinon.
   function createLieutenantRules({reference,tavern=null,affinityOf=()=>0,quarters=()=>0,statOf=null,random=Math.random}={}){
-    const constant=(code,fallback)=>{
-      const value=Number(rows(reference?.formulaConstants).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    };
+    const constant=Tables.constants(reference);
     const C={
       perLieutenant:constant("lieutenant.mercenaries_per_lieutenant",10),
       salaryIntelligence:constant("lieutenant.salary.intelligence_ratio",1),

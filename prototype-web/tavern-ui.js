@@ -705,8 +705,7 @@ function captainFirstName(){
   return captain?.firstName||String(captain?.name||"").trim().split(/\s+/)[0]||"Capitaine";
 }
 function adviceCost(){
-  const row=(game.referenceData?.formulaConstants?.rows||[]).find(r=>r.code==="tavern.advice.cost");
-  return Number.isFinite(Number(row?.valeur))?Number(row.valeur):1;
+  return MercenairesTables.constant(game.referenceData,"tavern.advice.cost",1);
 }
 // Caractéristiques d'un groupe de la fiche (physique, mental, resistance, magie) : pour l'Intendant (steward-ui.js).
 function adviceStats(group){

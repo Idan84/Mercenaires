@@ -9,12 +9,10 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesTavern=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Stars){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
 
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
 
   // Un tour de négociation (doc 14 §9) : la Taverne, le lieutenant et la renégociation du salaire en jouent un, chacun
   // avec sa concession (0 à 100) et son tirage (random). Une seule règle (audit, Idan, 2026-12-27 : elle était écrite
@@ -27,8 +25,8 @@
     const acceptRoll=d100();
     if(acceptRoll<=pAccept) return {accepted:true,quit:false,pAccept,acceptRoll};
     // Départ après un refus (PLAYTEST) : poids de la concession demandée et plafond de la probabilité.
-    const coefficient=referenceConstant(reference,"tavern.negotiation.quit_concession_coefficient",1.5);
-    const max=referenceConstant(reference,"tavern.negotiation.quit_max",95);
+    const coefficient=Tables.constant(reference,"tavern.negotiation.quit_concession_coefficient",1.5);
+    const max=Tables.constant(reference,"tavern.negotiation.quit_max",95);
     const will=Number(m?.stats?.["Volonté"])||0;
     const pQuit=clamp(5+coefficient*concession+0.10*(Number(m?.salaryPretension)||0)+0.10*will,5,max);
     const quitRoll=d100();
@@ -49,17 +47,17 @@
   // options : { random, reference } ; reference = référentiels de data/reference/ (formulaConstants).
   function createTavernRules(options={}){
     const random=options.random||Math.random;
-    const INITIAL_SLOTS=referenceConstant(options.reference,"tavern.slots.initial",5);
+    const INITIAL_SLOTS=Tables.constant(options.reference,"tavern.slots.initial",5);
     // Places (Idan, 2026-11-04 : « 3 + nombre d'étoiles de réputation de la compagnie » ; le niveau de renommée, de 1 à 15 :
     // 1 à 5 étoiles de bronze, puis d'argent, puis d'or ; « Oui, parfait ») : de 4 à 18 places. Sans le référentiel des
     // étoiles : tavern.slots.initial.
-    const SLOTS_BASE=referenceConstant(options.reference,"tavern.slots.base",3);
-    const SLOTS_PER_LEVEL=referenceConstant(options.reference,"tavern.slots.per_renown_level",1);
+    const SLOTS_BASE=Tables.constant(options.reference,"tavern.slots.base",3);
+    const SLOTS_PER_LEVEL=Tables.constant(options.reference,"tavern.slots.per_renown_level",1);
     // Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
     const starRules=Stars?Stars.createStarRules({reference:options.reference}):null;
-    const MISSION_BONUS_MULTIPLIER=referenceConstant(options.reference,"tavern.mission_bonus.salary_multiplier",1.5);
+    const MISSION_BONUS_MULTIPLIER=Tables.constant(options.reference,"tavern.mission_bonus.salary_multiplier",1.5);
     // Affinité avec le capitaine (14 §9 ; Idan, 2026-10-20) : une bonne affinité adoucit la négociation.
-    const AFFINITY_RESISTANCE=referenceConstant(options.reference,"tavern.negotiation.affinity_coefficient",0.25);
+    const AFFINITY_RESISTANCE=Tables.constant(options.reference,"tavern.negotiation.affinity_coefficient",0.25);
     function d100(){ return Math.floor(random()*100)+1; }
     function uniform(min,max){ return min+random()*(max-min); }
 
@@ -143,8 +141,8 @@
     // Les questions à l'aubergiste (doc 14 §6 bis et §7 ; Idan, 2026-11-19) : il estime à ±10 % (Rand(0,90 ; 1,10)). Une
     // réponse reste figée : reposer la question redonne la même réponse (elle se paie encore, campaign.js).
     // compute(draw) : la réponse, calculée par l'appelant avec draw() pour chaque valeur estimée (le titre, l'affinité).
-    const KEEPER_MIN=referenceConstant(options.reference,"tavern.keeper.precision_min",0.9);
-    const KEEPER_MAX=referenceConstant(options.reference,"tavern.keeper.precision_max",1.1);
+    const KEEPER_MIN=Tables.constant(options.reference,"tavern.keeper.precision_min",0.9);
+    const KEEPER_MAX=Tables.constant(options.reference,"tavern.keeper.precision_max",1.1);
     function keeperAnswer(candidate,key,compute){
       candidate.keeperAnswers=candidate.keeperAnswers||{};
       if(Object.hasOwn(candidate.keeperAnswers,key)) return {answer:candidate.keeperAnswers[key],repeated:true};
@@ -237,5 +235,5 @@
     };
   }
 
-  return {createTavernRules,negotiationRound,contractSalary,dailySalaryOf,referenceConstant};
+  return {createTavernRules,negotiationRound,contractSalary,dailySalaryOf};
 });

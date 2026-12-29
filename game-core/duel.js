@@ -18,13 +18,11 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesDuel=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
 
   function createDuelRules({reference,affinity=null,progression=null}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       cols:k("duel.map.cols",15),rows:k("duel.map.rows",15),distance:k("duel.start.distance",3),
       intimidationXp:k("duel.xp.intimidation",150),charismaXp:k("duel.xp.charisma",50),
@@ -73,5 +71,5 @@
     return {constants:C,isGood,isEvil,alignmentDistance,witnesses,companyEffects,applyEffects};
   }
 
-  return {createDuelRules,referenceConstant};
+  return {createDuelRules};
 });

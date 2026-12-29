@@ -15,6 +15,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize,Martial,ItemRules){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
   // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
@@ -88,10 +90,7 @@
     function die(sides){ return Math.floor(random()*sides)+1; }
     function d100(){ return die(100); }
     function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
-    function constant(code,fallback){
-      const value=Number((rows.formulaConstants||[]).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    }
+    function constant(code,fallback){ return Tables.constant(reference,code,fallback); }
     const ONE_HAND_DODGE=constant("combat.one_handed.dodge_factor",0.2);
     // La Force au tir (Idan, 2026-12-20 : la fronde, « Perception + Force/5 pour blesser, et B pour les dégâts ») : une arme
     // de tir marquée force_au_tir (weapons.json) ajoute cette part de la Force à la Perception pour blesser, et multiplie ses

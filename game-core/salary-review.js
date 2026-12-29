@@ -35,10 +35,8 @@
   if(node) module.exports=api;
   root.MercenairesSalaryReview=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion,Stars,Tavern){
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
   const stat=(m,name)=>Number(m?.stats?.[name])||0;
 
@@ -47,7 +45,7 @@
   //   salaryDemand(m, affinité) → son salaire théorique (mercenary-generator.js),
   //   resistance(m, affinité) → sa résistance à la négociation (tavern.js) }.
   function createSalaryReviewRules({reference,random=Math.random,camp}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       gapWeight:k("salary_review.chance.gap_weight",100),intelligenceMedian:k("salary_review.chance.intelligence_median",50),
       intelligenceWeight:k("salary_review.chance.intelligence_weight",0.5),offset:k("salary_review.chance.offset",-15),

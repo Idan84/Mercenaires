@@ -17,14 +17,13 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesSteward=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,OldSteward){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
   function createStewardRules({reference,random=Math.random}={}){
-    const constant=(code,fallback)=>{
-      const value=Number(rows(reference?.formulaConstants).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    };
+    const constant=Tables.constants(reference);
     // L'affinité d'une nomination et d'un poste retiré : la même pour tous les postes (médecin, directeur, maîtres).
     const C={
       appointedAffinity:constant("camp_post.affinity.appointed",10),

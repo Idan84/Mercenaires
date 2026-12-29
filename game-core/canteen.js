@@ -24,17 +24,15 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCanteen=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const HALL="canteen";
   const LAB="alchemy_lab";
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
 
   // camp : { buildingLevel(state, code), awayOf(state, id) → vrai s'il est parti (contrat, chasse, garde du corps) } ;
   // progression : createProgressionRules(...) (apply).
   function createCanteenRules({reference,camp,progression=null,random=Math.random}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={xpPerLevel:k("canteen.xp_per_level",40),unlockFrom:k("canteen.unlock_from_lab_level",2)};
     const DISHES=(reference?.canteenDishes?.rows||[]).slice();
     const byCode=new Map(DISHES.map(d=>[d.code,d]));

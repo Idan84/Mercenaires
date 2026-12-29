@@ -31,6 +31,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesMerchants=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function({itemValue,stars,oldSteward:OldSteward,words}){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
@@ -40,8 +42,7 @@
   // onAcquire(state, item) : à l'achat (une monture reçoit son nom : stables.js, giveName).
   function createMerchantRules({reference,generator,affinity=null,random=Math.random,canStore=null,onAcquire=null}={}){
     const oldSteward=OldSteward?OldSteward.createOldSteward({reference}):null;
-    const constants=new Map(rows(reference?.formulaConstants).map(r=>[r.code,Number(r.valeur)]));
-    const constant=(code,fallback)=>Number.isFinite(constants.get(code))?constants.get(code):fallback;
+    const constant=Tables.constants(reference);
     const C={
       base:constant("merchants.arrival.base",0.3),
       perStar:constant("merchants.arrival.per_star",0.04),
@@ -68,7 +69,7 @@
     // Poids des tiers de l'étal : merchants.stock.tier_<n>_base et _per_level ; un tier sans constante n'est jamais tiré.
     const TIERS=[];
     for(let tier=1;tier<=10;tier++){
-      const base=constants.get(`merchants.stock.tier_${tier}_base`);
+      const base=constant(`merchants.stock.tier_${tier}_base`);
       if(Number.isFinite(base)) TIERS.push({tier,base,perLevel:constant(`merchants.stock.tier_${tier}_per_level`,0)});
     }
     if(!TIERS.length) TIERS.push({tier:1,base:1,perLevel:0});

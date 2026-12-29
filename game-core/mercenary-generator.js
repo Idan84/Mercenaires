@@ -10,6 +10,8 @@
   if (node) module.exports = api;
   root.MercenairesCore = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function(Gems, Martial) {
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables = globalThis.MercenairesTables || require("./reference-tables.js");
   const CORE_STAT_FAMILY = "Caractéristique";
   const RESISTANCE_FAMILY = "Résistance";
 
@@ -62,7 +64,6 @@
     const matrixRows = rows.generationMatrix || [];
     const skillRows = rows.skills || [];
     const characteristicRows = rows.characteristics || [];
-    const formulaConstantRows = rows.formulaConstants || [];
     const weaponRows = rows.weapons || [];
     const baseArmorRows = rows.baseArmors || [];
     const bootsRows = rows.boots || [];
@@ -93,7 +94,6 @@
     const mercenarySkill = name => skillByName.has(name) && skillByName.get(name).mercenaire !== false;
     const charByName = new Map(characteristicRows.map(r => [r.nom, r]));
     const matrixByTarget = new Map(matrixRows.map(r => [r.cible, r]));
-    const constants = new Map(formulaConstantRows.map(r => [r.code, Number(r.valeur)]));
     const weaponByName = new Map(weaponRows.map(r => [r.nom, r]));
 
     const childrenByParent = new Map();
@@ -162,8 +162,7 @@
     }
 
     function constant(code, fallback) {
-      const value = constants.get(code);
-      return Number.isFinite(value) ? value : fallback;
+      return Tables.constant(reference, code, fallback);
     }
     // Échelle des écoles de magie à la génération (Idan, 2026-11-05 : « Division par deux »).
     const schoolScale = constant("generation.magic.school_scale", 0.5);

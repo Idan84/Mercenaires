@@ -20,6 +20,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesTagEngine=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Martial,ItemRules){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // ---- Le langage des calculs ----
   const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
   // Une constante se lit par un nom simple (« seuil soin » → seuil_soin).
@@ -347,7 +349,7 @@
         equipment:{slots:{weapon_set_1_main:"w",armor:"a"}}},activeSet:1}; })();
     const SCHOOLS=[...new Set([...spellRows.values()].map(r=>r.ecole).filter(Boolean))];
     const MARTIAL_SKILLS=rows(reference?.skills).filter(r=>r.domaine==="Martial"&&r.niveau==="Catégorie").map(r=>r.nom);
-    const AERIEN=Number(rows(reference?.formulaConstants).find(r=>r.code==="combat.charge_aerienne.bonus")?.valeur)||1.2;
+    const AERIEN=Tables.constant(reference,"combat.charge_aerienne.bonus",1.2);
     const VARS=[], seen=new Map();
     const v=(k,label,groupe,type)=>{ if(!seen.has(k)){ seen.set(k,VARS.length); VARS.push({k,label,groupe,type}); } };
     // Les variables des tags de sorts existent pour tout le monde (0 s'il n'en connaît pas).

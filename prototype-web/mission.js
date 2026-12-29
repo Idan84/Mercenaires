@@ -1383,12 +1383,21 @@ function missionWindedTag(u){
   return loss>0?"Essoufflé"+(missionFeminine(u)?"e":"")+" −"+loss+" % de Vitesse":"";
 }
 // Les états d'une unité, les mêmes sur la page de son tour et au survol (audit, Idan, 2026-12-27 : deux listes, la
-// seconde plus longue), accordés comme la fatigue.
+// seconde plus longue), accordés comme la fatigue : ceux des pictos (game-core/combat-states.js), tous et dans leur
+// ordre (le pion n'en montre que quatre), avec le détail des malus et des bonus (Chatty : « le total exact et le détail
+// au survol »).
 function missionStateTags(u){
-  const e=missionFeminine(u)?"e":"";
-  return [u.camouflaged&&"Camouflé"+e,u.sentinel&&"En sentinelle",u.fleeing&&"En fuite",missionEncircled(u)&&"Encerclé"+e,
-    u.poisoned&&"Empoisonné"+e,u.weaponPoison&&"Arme empoisonnée",u.prone&&"Au sol",u.fatigued&&missionFatigueTag(u),
-    missionWindedTag(u)].filter(Boolean);
+  const e=missionFeminine(u)?"e":"",magic=missionMagic();
+  const named=codes=>codes.map(code=>magic?.spell?.(code)?.nom||code).join(", ");
+  const label={
+    empoisonne:"Empoisonné"+e,endormi:"Endormi"+e,incapable:[u.paralyzed&&"Paralysé"+e,u.frozen&&"Figé"+e],
+    immobilise:"Immobilisé"+e,en_feu:"En feu",sentinelle:"En sentinelle",encercle:"Encerclé"+e,a_terre:"Au sol",
+    en_fuite:"En fuite",fatigue:[u.fatigued&&missionFatigueTag(u),missionWindedTag(u)],regeneration:"Régénération",
+    arme_enchantee:[u.weaponEnchant&&"Arme enchantée",u.weaponPoison&&"Arme empoisonnée"],volant:"Volant"+e,
+    mort_vivant:"Mort-vivant",cache:"Camouflé"+e,invocation:"Invocation"
+  };
+  return missionCombatStates(u).flatMap(s=>s.effets.length?[s.nom+"\u00a0: "+named(s.effets)]:[].concat(label[s.code]??s.nom))
+    .filter(Boolean);
 }
 function logMissionFatigue(units){
   const tired=units.filter(u=>u.fatigued&&!u.summon);
@@ -3736,7 +3745,7 @@ function resolveMissionSpellNow(caster,target,code,extra={}){
   }else if(spell.effet==="brouillage"){
     // Brouillage mental (Illusion) : ses sorts réussissent moins souvent pendant ses prochaines activations.
     const f=out.mindFog;
-    target.mindFog={malus:f.malus,turns:f.turns};
+    target.mindFog={code:f.code,malus:f.malus,turns:f.turns};
     missionLog(name+" lance "+spell.nom+on+detail+" : −"+f.malus+" % de réussite pour ses sorts (Volonté × "
       +(Math.round(f.will*100)/100).toLocaleString("fr-FR")+"), pendant ses "+f.turns+" prochaines activations.","magic");
     missionFx(target,"Brouillé"+(missionFeminine(target)?"e":""),"miss");
@@ -5088,7 +5097,8 @@ function performMissionCharge(unit,target,charge,{chosen=false}={}){
   // À deux armes, chaque arme de contre-charge riposte à son propre moment (décision Idan, 2026-10-08).
   // Un cheval monté chargé : son cavalier riposte (Idan, 2026-11-07).
   const defender=e.pairOf?e.pairOf(target):target;
-  const reactions=unit.camouflaged?[]:e.counterchargeTriggers(defender,unit,charge);
+  // Déjà au corps à corps, la cible ne contre-charge pas (Idan, 2026-12-29).
+  const reactions=unit.camouflaged?[]:e.counterchargeTriggers(defender,unit,charge,missionOpponents(defender));
   const stillCharging=()=>unit.alive&&!unit.fleeing&&!m.over;
   // Charge aérienne (doc 04 ; Idan, 2026-11-09) : au-dessus de la mêlée ; la contre-charge a deux fois moins de chances de toucher.
   const aerial=Boolean(charge.aerial),flight=aerial?{aerial:true,landing:charge.path[charge.path.length-1]}:{};
@@ -5623,6 +5633,37 @@ function renderMissionPortrait(unit,variant){
 // réputation (Idan, 2026-12-25 : « Bronze / Argent / Or pour la réputation. Les ornements 1 à 5 pour le nombre
 // d'étoiles de réputation (1, pas d'ornement) ») ; les ennemis l'écu V4, avec l'ornement de leur rang (I à IV). L'avatar plein pied, la vie dans la fente du pied, le nom au survol, l'ombre au
 // sol. Le pion pose le bord avant de son pied sous le centre de sa case (mission-iso.js).
+// Les pictos d'état au-dessus du socle (Chatty, assets-src/Pions/etats/ ; tableau validé par Idan, 2026-12-29 : « Valider
+// le tableau ») : ses états (game-core/combat-states.js), quatre au plus, chacun dans un récepteur de Chatty (les
+// médaillons du pion V2, les hexagones de l'écu ; leurs places : les README de assets-src/Pions/), le picto blanc teint
+// dans la couleur de sa famille.
+function missionCombatStateRules(){
+  const m=game.mission;
+  if(!m||typeof MercenairesCombatStates==="undefined") return null;
+  return m.combatStates||(m.combatStates=MercenairesCombatStates.createCombatStateRules({reference:game.referenceData}));
+}
+function missionCombatStates(unit){
+  const rules=missionCombatStateRules(),magic=missionMagic(),regen=missionRegeneration();
+  if(!rules) return [];
+  return rules.statesOf(unit,{flies:missionFlies,undead:u=>magic?.isUndead?.(u),encircled:missionEncircled,
+    winded:u=>Number(game.mission?.engine?.speedFatigue?.(u))>0,naturalRegeneration:u=>Boolean(regen?.points?.(u.character)),
+    isMalus:code=>Boolean(magic?.spell?.(code)?.malus)});
+}
+// Les récepteurs sur la toile du pion (en % de la toile : 1040 × 1760 pour le V2, 650 × 1100 pour l'écu) : le médaillon
+// dans la finition du pion, l'hexagone d'acier noir de l'écu ; de 2 à 9 effets, la pastille de Chatty au premier plan
+// (sa place : assets-src/Pions/etats/INTEGRATION.md, dans styles.css).
+function renderMissionIsoStates(unit,kind,fin="bronze"){
+  const rules=missionCombatStateRules();
+  const states=rules?rules.shown(missionCombatStates(unit)):[];
+  if(!states.length) return "";
+  const n=states.length,pc=(v,t)=>Math.round(v/t*100000)/1000+"%";
+  return `<span class="iso-etats iso-art" aria-hidden="true">${states.map((s,i)=>{
+    const k=i-(n-1)/2,box=kind==="ecu"
+      ?{left:325+116*k-55,top:80+0.39*Math.abs(116*k)-63,w:110,h:126,W:650,H:1100}
+      :{left:424+203*k,top:87,w:192,h:206,W:1040,H:1760};
+    return `<span class="iso-etat iso-etat-${kind==="ecu"?"hex":"rond"}" style="left:${pc(box.left,box.W)};top:${pc(box.top,box.H)};width:${pc(box.w,box.W)};height:${pc(box.h,box.H)}"><img class="iso-art" src="/assets/pions/${kind==="ecu"?"hex":"disque-"+fin}.webp" alt="" decoding="async"><i style="--c:${s.couleur};--p:url(/assets/pions/etats/${s.picto}.webp)"></i>${rules.badge(s.nombre)?`<img class="iso-art iso-etat-n" src="/assets/pions/etats/pastilles/${rules.badge(s.nombre)}.webp" alt="" decoding="async">`:""}</span>`;
+  }).join("")}</span>`;
+}
 // La finition d'un pion V2 : le métal de la réputation de son mercenaire, et ses étoiles (l'ornement, dès 2).
 function missionIsoFinish(unit){
   const rep=typeof starRules==="function"?starRules().personal(unit.character.reputation):null;
@@ -5644,6 +5685,7 @@ function renderMissionIsoMounted(unit,horse,classes,pct){
     const w=layer.width,h=w*MISSION_ISO.PION.ratio,pose=MISSION_ISO.POSE.v2,hp=who===unit?pct:hpOf(who);
     return `<div class="iso-pion iso-v2${extra}" style="width:${px(w)};height:${px(h)};left:${px(layer.x-P.x-pose.ax*w)};top:${px(layer.y-P.y-pose.ay*h)};transform-origin:${pose.ax*100}% ${pose.ay*100}%">
         ${art}<span class="iso-face">${renderAvatar(who.character,{variant:"detail",kind:"full"})}</span>
+        ${who.alive!==false?renderMissionIsoStates(who,"v2",fin):""}
         <span class="iso-hp${missionHpClass(hp)}" style="left:${bar.left}%;width:${bar.width}%"><i style="width:${hp}%"></i></span>
         ${who===unit?`<strong>${esc(unit.character.name.split(" ")[0])}</strong>`:""}
       </div>`;
@@ -5678,6 +5720,7 @@ function renderMissionIsoToken(unit,classes,center,pct,taille="normale"){
       <i class="iso-contact" aria-hidden="true" style="width:${px(sh.contact.w)};height:${px(sh.contact.h)};left:${px(-sh.contact.w/2)};top:${px(-sh.contact.h/2)}"></i>
       <div class="iso-pion iso-${kind}" style="${boite}${recul}">
         ${enemy?img("ecu.webp","iso-art")+face+(tier>1?img(`ecu-rang-${tier}.webp`,"iso-art"):""):v2+face}
+        ${unit.alive?renderMissionIsoStates(unit,kind,fin):""}
         ${unit.alive?`<span class="iso-hp${missionHpClass(pct)}"><i style="width:${pct}%"></i></span>`:""}
         <strong>${esc(unit.character.name.split(" ")[0])}</strong>
       </div>
@@ -6339,7 +6382,7 @@ function renderMission(){
   $("mission-roster-player").innerHTML=renderMissionRoster(m.playerOrder);
   $("mission-roster-enemy").innerHTML=renderMissionRoster(m.enemyOrder);
   $("mission-console").innerHTML=renderMissionConsole(m.log);
-  $("mission-result").classList.toggle("hidden",!m.over);
+  $("mission-result").classList.toggle("hidden",!m.over||!m.resultShown);
   $("mission-aftermath").innerHTML=m.over?renderMissionAftermath(m):"";
   $("mission-result-back-btn").textContent=m.companyReport?.gameOver?"Fin de la partie":"Retour à la compagnie";
   // Le Défi du capitaine : « Se rendre », pendant le combat et au tour du capitaine.
@@ -6370,10 +6413,18 @@ function renderMissionConsole(log){
 // mentions (Raté, Bloqué…), barres de PV et mise hors combat, dans l'ordre des événements. La référence est l'état
 // du rejeu précédent ; ce qui a changé hors de la file (poison, téléportation…) est montré à la fin. Une file trop
 // longue (combat automatique) n'est pas rejouée ; au-delà de 3,6 s, tout s'accélère.
-const MISSION_FX={step:90,pop:300,bar:250,max:3600,cap:160};
+const MISSION_FX={step:90,pop:300,bar:250,max:3600,cap:160,end:500};
+// La vue de fin attend que le dernier coup soit joué à l'écran (Idan, 2026-12-29 : « il faut laisser mourir le dernier
+// ennemi avant de mettre la vue de fin de combat ») : playMissionFx la montre quand ses chiffres et la mise hors combat
+// sont finis, plus une courte pause (MISSION_FX.end).
+function revealMissionResult(m,delay=0){
+  if(!m?.over||m.resultShown||missionView.resultTimer) return;
+  const show=()=>{ missionView.resultTimer=null; if(game.mission!==m) return; m.resultShown=true; $("mission-result")?.classList.remove("hidden"); };
+  if(delay>0&&typeof setTimeout==="function") missionView.resultTimer=setTimeout(show,delay); else show();
+}
 function scheduleMissionFx(){
   const m=game.mission;
-  if(typeof requestAnimationFrame==="undefined"||typeof document==="undefined"){ if(m) m.fx=[]; return; }
+  if(typeof requestAnimationFrame==="undefined"||typeof document==="undefined"){ if(m){ m.fx=[]; revealMissionResult(m); } return; }
   if(missionView.fxPending) return;
   missionView.fxPending=true;
   requestAnimationFrame(()=>{ missionView.fxPending=false; playMissionFx(); });
@@ -6387,7 +6438,7 @@ function playMissionFx(){
   missionView.hp=Object.fromEntries(units.map(u=>[u.id,u.hp]));
   missionView.pos=Object.fromEntries(units.map(u=>[u.id,{q:u.q,r:u.r}]));
   missionView.alive=Object.fromEntries(units.map(u=>[u.id,u.alive]));
-  if(fx.length>MISSION_FX.cap) return;
+  if(fx.length>MISSION_FX.cap){ revealMissionResult(m); return; }
   const hp={...prev.hp},pos={...prev.pos},tracks=new Map(),pops=[];
   const track=id=>{ if(!tracks.has(id)) tracks.set(id,{moves:[],bars:[],lastHit:null}); return tracks.get(id); };
   let t=0;
@@ -6417,6 +6468,9 @@ function playMissionFx(){
     if(prev.alive[u.id]&&!u.alive) track(u.id).down=true;
   }
   const k=t>MISSION_FX.max?MISSION_FX.max/t:1,map=$("mission-map");
+  // La fin des effets : le dernier chiffre (1,3 s) et la dernière mise hors combat (0,45 s après son coup).
+  const fxEnd=Math.max(0,...pops.map(p=>p.at*k+1300),...[...tracks.values()].filter(tr=>tr.down).map(tr=>(tr.lastHit??t)*k+450));
+  revealMissionResult(m,fxEnd?fxEnd+MISSION_FX.end:0);
   map.style.setProperty("--pop-zoom",String(Math.min(1.9,Math.max(1,1/missionView.scale))));
   for(const [id,tr] of tracks){
     const unit=units.find(u=>u.id===id);
@@ -6548,7 +6602,7 @@ function renderMissionHoverCard(q,r){
   if(unit){
     const weapon=e.activeWeaponItem(unit);
     const up=unit.alive;
-    const tags=[unit.summon&&"Invocation",unit.character.undead&&"Mort-vivant",...(up?missionStateTags(unit):["Hors combat"])]
+    const tags=up?missionStateTags(unit):[unit.summon&&"Invocation",unit.character.undead&&"Mort-vivant","Hors combat"]
       .filter(Boolean);
     const horse=up?e.mountOf?.(unit):null;
     html+=`<strong>${esc(unit.character.name)}</strong><span class="hc-sub">${Math.max(0,unit.hp)} / ${unit.pvMax} PV · ${esc(weapon?.name||MercenairesRecruitDialogue.noWeapon)}</span>`

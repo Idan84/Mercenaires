@@ -17,6 +17,10 @@ La **cible directe** d'une charge peut effectuer une unique attaque de contre-ch
 
 Les armes d'hast et armes à distance appropriées sont concernées. Une arme à feu doit être **chargée**.
 
+Pas de contre-charge pour une cible **déjà au corps à corps** (Idan, 2026-12-29 : « on ne peut pas contre charger si on
+est deja au corps à corps ») : un autre adversaire que le chargeur est au contact et la menace
+(`combat-engine.js`, `engagedInMelee`).
+
 ## Moment de déclenchement
 
 - **Contre-charge à distance** : la réaction part lorsque le chargeur a parcouru **la moitié de sa course**.

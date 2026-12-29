@@ -67,8 +67,8 @@ Des bugs et des restes sans règle à trancher ; rien ne change dans les règles
   case garde l'identifiant du contrat pris ; `missions.test.js`).
 - [x] Idan84/Mercenaires#508, le professeur (Idan, 2026-12-28 : « Aide dès le lendemain ») : accepté au jour J, il
   compte dès le test de J+1 (sa Transmission, son niveau du sort, son XP) ; doc 12.
-- [ ] Idan84/Mercenaires#308 : une demande du lieutenant qui échoue n'entre pas dans l'Historique du mercenaire (la
-  pop-up et le journal la montrent) ; la phrase d'échec est à proposer à Idan.
+- [x] Idan84/Mercenaires#308 : l'Historique garde aussi les demandes ratées du lieutenant (« N'a rien voulu entendre
+  de … » ; Idan, 2026-12-29 : « Une phrase pour tout »).
 - [ ] `enemy-archetypes.json` garde une colonne `qualite` que le jeu ne lit plus ; le bestiaire de la Design Lab et
   `asset-coverage.js` s'en servent encore : leur faire prendre le nom du tier.
 
@@ -136,7 +136,8 @@ Rien n'est fusionné sans la validation d'Idan ; JC vérifie d'abord le code, le
   validés à titre provisoire, à juger en partie ; les quatre étapes faites : les sols, les décors sur case, les arêtes,
   la maison avec sa porte, son toit et sa vue en coupe. Un arbre devant un pion le cache, jauge comprise : Idan
   le juge d'abord en partie ; phase B, les décors transparents au survol de ce qui est derrière) et les pictos d'état
-  au-dessus des pions.
+  au-dessus des pions (faits le 2026-12-29 : les récepteurs, les pictos teints, les pastilles 2 à 9, 9 au-delà, et le
+  détail au survol).
 - Le cadre du combat, à refaire sur le fond et la forme (Idan, 2026-12-27, doc 21) : le plateau à 100 % de l'écran en
   hauteur et en largeur, les menus flottants ou semi-transparents par-dessus (« là, on perd trop de place »).
 - Détails des travailleurs du Palais ; Cabane, Guilde, Cave ; titres et phrases des cinq salles de la Grange (Chatty) ;

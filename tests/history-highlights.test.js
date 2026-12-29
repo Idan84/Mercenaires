@@ -66,6 +66,10 @@ assert.deepEqual(ps[1].map(f=>f.entry.name||f.entry.spell),["C1","S4","S3","S2",
 assert.deepEqual(rules.pages({history:{log:[{day:1,kind:"joined"}]}}),[],"sans fait marquant, aucune page");
 // Un refus pèse moins qu'un accord.
 assert.ok(rules.rowOf("lieutenant","refus").poids<rules.rowOf("lieutenant",null).poids);
+// Une demande ratée du lieutenant (Idan84/Mercenaires#308) entre à l'Historique, pas dans les faits marquants.
+const conseil={history:{log:[{day:3,kind:"lieutenant_request",type:"courage",lieutenant:"Ragash",success:false},
+  {day:4,kind:"lieutenant_request",type:"courage",gain:6,lieutenant:"Ragash"}]}};
+assert.deepEqual(rules.highlights(conseil).map(f=>[f.kind,f.entry.day]),[["lieutenant_request",4]],"seule la réussite remonte");
 
 // Notés pendant le combat : le chef abattu (progression.js), puis au retour (history.js) ; la survie, avec sa chance.
 const Progression=require("../game-core/progression.js");
@@ -85,6 +89,6 @@ assert.match(campaign,/nearDeath:result\.death&&!result\.dead\?Number\(result\.d
 // Le jeu charge les poids et le module.
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8"),/historyHighlights: "history-highlights\.json"/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8"),/<script src="\/core\/history\.js"><\/script>\s*<script src="\/core\/history-highlights\.js"><\/script>/);
-assert.match(fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8"),/\| history-highlights\.json \| 74 \|/);
+assert.match(fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8"),/\| history-highlights\.json \| 75 \|/);
 
 console.log("Faits marquants : poids, plus lourds d'abord, quotidien au journal, chefs abattus, survie sans jet de mort — OK");

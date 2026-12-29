@@ -184,12 +184,24 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
 - **Défaut connu** : un pion très haut (troll géant, mammouth) qui dépasse le haut de l'écran peut perdre le bas de son
   image (tri des plans 3D du navigateur). À corriger avec les décors, en posant pions et décors dans un calque trié par
   profondeur.
-- **Reste à faire** : les pictos d'état dans les médaillons et les récepteurs ; les sols et les décors en images, avec
-  le fondu des bords ; la transparence d'un décor ou d'un pion qui en cache un autre ; les murs et les arêtes en
-  volume. Les grandes créatures ont un pion agrandi (× 2 pour la taille grande, × 3 pour l'énorme), à revoir
-  sur les premiers essais.
+- **Pictos d'état** (Chatty, `assets-src/Pions/etats/` ; tableau validé par Idan, 2026-12-29 : « Valider le tableau ») :
+  chaque état allumé prend un récepteur de Chatty au-dessus du socle (le médaillon du pion V2, dans sa finition ;
+  l'hexagone de l'écu), le picto blanc teint dans la couleur de sa famille : rouge pour le néfaste (empoisonné, endormi,
+  incapable d'agir, immobilisé, en feu, malus), jaune pour la situation (sentinelle, encerclé, à terre, en fuite,
+  fatigué ou essoufflé), vert pour le bénéfique (bonus, régénération, arme enchantée ou empoisonnée), blanc pour la
+  nature (volant, mort-vivant, caché, invocation). Quatre au plus, dans cet ordre de familles ; le reste au survol.
+  Table : `combat-states.json` ; règles : `game-core/combat-states.js`. Le malus et le bonus comptent leurs effets
+  distincts : de 2 à 9, la pastille de Chatty au premier plan, à la place de son `INTEGRATION.md` ; au-delà, 9 (Idan,
+  2026-12-29 : « Garder 9 »), le survol donnant la liste exacte. Un bonus de caractéristique négatif est un malus (la
+  Nuée d'insectes) ; la Frénésie compte une fois, dans le malus. La fiche de survol et la page du tour donnent la même
+  liste : tous les états des pictos, dans leur ordre, avec les sorts du malus et du bonus (« Bonus : Bénédiction, Peau
+  de pierre »).
+- **Reste à faire** : les sols et les décors en images, avec le fondu des bords ; la transparence d'un décor ou d'un
+  pion qui en cache un autre ; les murs et les arêtes en volume. Les grandes créatures ont un pion agrandi (× 2 pour la
+  taille grande, × 3 pour l'énorme), à revoir sur les premiers essais.
 - **Technique** : la projection et la pose des cavaliers sont dans `prototype-web/mission-iso.js` ; les images des
   pions et des socles sortent des masters de Chatty par `scripts/build-pions.js` (`prototype-web/assets/pions/`).
+  Les pictos d'état : les masters de Chatty en WebP sans perte, pixels identiques (`prototype-web/assets/pions/etats/`).
 - **Pion caché, au sol ou glissé** (Idan, 2026-12-27 : « Socle qui marche pas lorsqu'un allié est caché ») : leur
   transparence va sur les pièces du pion (ombre, écu, socle), jamais sur le pion entier, qui perdrait sa 3D (l'écu se
   coucherait sur le plateau).

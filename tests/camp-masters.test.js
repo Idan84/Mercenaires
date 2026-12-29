@@ -187,6 +187,10 @@ assert.match(elements["doctore-panel"].innerHTML,/<button type="button" class="c
 const doctorePicks=ui.schoolPostCandidates(state,"doctore");
 const order=doctorePicks.map(m=>ui.postSkillValue("doctore",m));
 assert.ok(order.length>=1&&order.join()===[...order].sort((a,b)=>b-a).join(),"les plus résistants d'abord");
+// La Résistance physique du Ludus : la moyenne des trois résistances physiques (Idan, 2026-12-24), pas 0 pour tous.
+const physique=m=>["Résistance au tranchant","Résistance au perforant","Résistance au contondant"].reduce((s,n)=>s+(Number(m.resistances?.[n])||0),0)/3;
+assert.ok(order[0]>0,"une vraie valeur");
+assert.deepEqual(order,doctorePicks.map(physique),"la moyenne des trois");
 for(const id of [captain.id,survivor.id,fencer.id]) assert.ok(!doctorePicks.some(m=>m.id===id));
 assert.match(elements["veteran-panel"].innerHTML,/<small>Le Vétéran<\/small><strong>/);
 assert.match(elements["veteran-panel"].innerHTML,/data-bulle="Boucliers \d+ · /);

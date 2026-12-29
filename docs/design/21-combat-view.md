@@ -191,10 +191,11 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
   fatigué ou essoufflé), vert pour le bénéfique (bonus, régénération, arme enchantée ou empoisonnée), blanc pour la
   nature (volant, mort-vivant, caché, invocation). Quatre au plus, dans cet ordre de familles ; le reste au survol.
   Table : `combat-states.json` ; règles : `game-core/combat-states.js`. Le malus et le bonus comptent leurs effets
-  distincts : de 2 à 9, la pastille de Chatty au premier plan, à la place de son `INTEGRATION.md` ; au-delà, 9 (le
-  format à deux chiffres reste à valider). Un bonus de caractéristique négatif est un malus (la Nuée d'insectes) ; la
-  Frénésie compte une fois, dans le malus. La fiche de survol et la page du tour donnent la même liste : tous les états
-  des pictos, dans leur ordre, avec les sorts du malus et du bonus (« Bonus : Bénédiction, Peau de pierre »).
+  distincts : de 2 à 9, la pastille de Chatty au premier plan, à la place de son `INTEGRATION.md` ; au-delà, 9 (Idan,
+  2026-12-29 : « Garder 9 »), le survol donnant la liste exacte. Un bonus de caractéristique négatif est un malus (la
+  Nuée d'insectes) ; la Frénésie compte une fois, dans le malus. La fiche de survol et la page du tour donnent la même
+  liste : tous les états des pictos, dans leur ordre, avec les sorts du malus et du bonus (« Bonus : Bénédiction, Peau
+  de pierre »).
 - **Reste à faire** : les sols et les décors en images, avec le fondu des bords ; la transparence d'un décor ou d'un
   pion qui en cache un autre ; les murs et les arêtes en volume. Les grandes créatures ont un pion agrandi (× 2 pour la
   taille grande, × 3 pour l'énorme), à revoir sur les premiers essais.

@@ -73,8 +73,8 @@
     }
     // Ceux qui ont une place sur le pion (quatre au plus).
     const shown=(states,max=MAX)=>states.slice(0,max);
-    // Le chiffre de la pastille (Chatty, INTEGRATION.md) : rien à un, de 2 à 9 ; au-delà, 9 (le format à deux
-    // chiffres reste à valider), le total exact au survol.
+    // Le chiffre de la pastille (Chatty, INTEGRATION.md) : rien à un, de 2 à 9 ; au-delà, 9 (Idan, 2026-12-29 :
+    // « Garder 9 »), la liste exacte au survol.
     const badge=nombre=>nombre>=2?Math.min(9,nombre):null;
     return {MAX,counts,effects,statesOf,shown,badge};
   }

@@ -61,7 +61,7 @@ assert.deepEqual(rules.statesOf({frenzy:{code:"frenzy",turns:2},statBuffs:{frenz
   [["malus",["frenzy"]]]);
 assert.deepEqual(rules.statesOf({statBuffs:{insect_swarm:{stats:["Perception","Dextérité"],value:-20}}}).map(s=>[s.code,s.effets]),
   [["malus",["insect_swarm"]]]);
-// La pastille (Chatty, INTEGRATION.md) : rien à un, de 2 à 9 ; au-delà, 9 en attendant le format à deux chiffres.
+// La pastille (Chatty, INTEGRATION.md) : rien à un, de 2 à 9 ; au-delà, 9 (Idan, 2026-12-29 : « Garder 9 »).
 assert.deepEqual([0,1,2,5,9,10,14].map(rules.badge),[null,null,2,5,9,9,9]);
 for(let n=2;n<=9;n++){
   assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","pions","etats","pastilles",n+".webp")),"pastille "+n);

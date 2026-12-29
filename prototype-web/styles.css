@@ -681,12 +681,13 @@ body[data-screen="mission"] .app-shell{max-width:none;padding:8px 10px}
 .iso-hp.hp-low i{background:linear-gradient(#e0644a,#a8302a)}
 /* Les pictos d'état au-dessus du socle (mission.js, renderMissionIsoStates ; Chatty, assets-src/Pions/etats/) : le récepteur,
    puis le picto blanc teint dans la couleur de sa famille (--c), par son masque (--p). Le picto se centre dans le rond du
-   médaillon (55 % de sa largeur, sans l'attache) ou dans l'hexagone (76 sur 110, comme le rendu de Chatty). La couche
-   et les récepteurs couvrent leur boîte comme les images du pion (.iso-art). */
+   médaillon (55 % de sa largeur, sans l'attache) ou dans l'hexagone (la moitié de sa largeur : Idan, 2026-12-29 : « c'est
+   le picto qui dépassait, les hexagones étaient très bien »). La couche et les récepteurs couvrent leur boîte comme
+   les images du pion (.iso-art). */
 .iso-etat{position:absolute}
 .iso-etat i{position:absolute;background:var(--c);-webkit-mask:var(--p) center/contain no-repeat;mask:var(--p) center/contain no-repeat}
 .iso-etat-rond i{left:22.5%;top:20.97%;width:55%;height:51.26%}
-.iso-etat-hex i{left:15.45%;top:19.84%;width:69.09%;height:60.32%}
+.iso-etat-hex i{left:25%;top:28.17%;width:50%;height:43.65%}
 .mission-map.iso .mission-token:hover .iso-pion{filter:brightness(1.12)}
 .mission-map.iso .mission-token.active .iso-pion{filter:drop-shadow(0 0 1.5px #f0c050) drop-shadow(0 0 3px #f0c05099)}
 .mission-map.iso .mission-token.target .iso-pion{filter:drop-shadow(0 0 1.5px #ff5148) drop-shadow(0 0 3px #ff514899)}

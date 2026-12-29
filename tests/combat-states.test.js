@@ -68,11 +68,11 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
 const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 assert.match(mission,/function renderMissionIsoStates\(unit,kind,fin="bronze"\)/);
 assert.match(mission,/\{left:424\+203\*k,top:87,w:192,h:206,W:1040,H:1760\}/,"les médaillons du pion V2 (README de Chatty)");
-assert.match(mission,/\{left:325\+116\*z\*k-55\*z,top:80\+0\.39\*Math\.abs\(116\*z\*k\)-63\*z,w:110\*z,h:126\*z,W:650,H:1100\}/,"les hexagones de l'écu (README de Chatty), réduits");
-// Sur l'écu, plus petits (Idan, 2026-12-29 : « sur les ecus ça va pas, c'est trop gros »).
-assert.match(mission,/let missionIsoHexScale=0\.7;/);
+assert.match(mission,/\{left:325\+116\*k-55,top:80\+0\.39\*Math\.abs\(116\*k\)-63,w:110,h:126,W:650,H:1100\}/,"les hexagones de l'écu (README de Chatty)");
 assert.match(mission,/\$\{unit\.alive\?renderMissionIsoStates\(unit,kind,fin\):""\}/,"sur le pion à pied");
 assert.match(mission,/\$\{who\.alive!==false\?renderMissionIsoStates\(who,"v2",fin\):""\}/,"sur le cavalier et sa monture");
 const css=fs.readFileSync(path.join(ROOT,"prototype-web","styles.css"),"utf8");
+// Le picto dans l'hexagone : la moitié de sa largeur (Idan, 2026-12-29 : « c'est le picto qui dépassait »).
+assert.match(css,/\.iso-etat-hex i\{left:25%;top:28\.17%;width:50%;height:43\.65%\}/);
 assert.match(css,/\.iso-etat i\{position:absolute;background:var\(--c\);-webkit-mask:var\(--p\) center\/contain no-repeat;mask:var\(--p\) center\/contain no-repeat\}/,"le picto teint par son masque");
 console.log("Pictos d'état : la table de Chatty, ce qui allume chaque état, l'ordre, quatre au plus, médaillons et hexagones — OK");

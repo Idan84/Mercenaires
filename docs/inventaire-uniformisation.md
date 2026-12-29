@@ -155,11 +155,11 @@ Réponses d'Idan (2026-12-29) :
 
 1. Le D100 : **entier** (« Entier le D100, je crois »), réussite si jet ≤ chance.
 2. L'équipement dans les tests du camp (les jets faits au camp : mutinerie, désertion, demandes du lieutenant,
-   Intimider ou Convaincre, Palais, dressage, études, salaires) : **en attente**.
+   Intimider ou Convaincre, Palais, dressage, études, salaires) : **il compte partout** (« OUI »).
 3. Les états : **« À terre »** et **« Camouflé »**.
 4. L'élision devant h : **« d'Hideo »**.
 5. Un refus d'apprentissage **ne coûte plus d'affinité**, comme un refus de corvée.
 6. Le PO/j du HUD **compte les animaux**.
-7. L'IA (un fuyard se reprend face à l'ennemi le plus proche, qui peut être un ennemi caché) : JC propose de
-   **l'ignorer** ; en attente d'un avis contraire.
+7. L'IA (un fuyard se reprend face à l'ennemi le plus proche, qui peut être un ennemi caché) : l'ennemi caché est
+   **ignoré** (« Ok »).
 8. « l'École » ou « l'école » : **au peaufinage**.

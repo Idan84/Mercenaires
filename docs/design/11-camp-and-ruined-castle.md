@@ -611,11 +611,12 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   Tanneuse…) ; le capitaine, non.
 - **Ce que forge chaque ouvrier**, chaque matin : **100 × (compétence ÷ 50)²** PO (« Soit il est mauvais et ça marche
   pas (comme les bucherons) ») : 46 à 34, 88 à 47 (la médiane), 164 à 64.
-- **Les débouchés** de l'atelier : **75 PO × niveau du Village**, puis chaque ouvrier en plus en ajoute la moitié de ce
-  qu'a ajouté le précédent (« chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4,
-  187,5% ») : 100 %, 150 %, 175 %, 187,5 %… vers 200 %.
-- **L'or** : ce qu'ils forgent, au plus les débouchés, partagé au prorata de ce que chacun forge. Un forgeron médian
-  rapporte 75 PO au début.
+- **Les débouchés** de l'atelier : **50 × 1,5^niveau du Village + 100** PO (« On prend 50 × 1,5^niveau + 100 ») : 175
+  au Village 1, 353 au 4, 480 au 5, 954 au 7, 2 983 au 10. Puis chaque ouvrier en plus en ajoute la moitié de ce qu'a
+  ajouté le précédent (« chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4, 187,5% ») :
+  100 %, 150 %, 175 %, 187,5 %… vers 200 %.
+- **L'or** : ce qu'ils forgent, au plus les débouchés, partagé au prorata de ce que chacun forge. Au début, un forgeron
+  médian rapporte ce qu'il forge (88 PO) ; il faut une Forge de 66 pour buter sur les 175 PO du Village 1.
 - **Le surplus** (ce qu'il forge au-delà de sa part) : **divisé par 2** (« on divise le surplus/2 »), il s'accumule ;
   dès qu'il atteint la valeur d'un objet de la matière tiré au hasard (toutes familles d'objets), au tier
   **⌈niveau de l'atelier ÷ 2⌉** (« le T = Niveau de la forge / 2 » ; « il y aura des T5 […] un fall back sur T4 »),

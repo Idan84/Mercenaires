@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 543,
+  "row_count": 545,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3131,11 +3131,27 @@
       "version": "V1"
     },
     {
-      "nom": "Atelier — débouchés par niveau du Village",
-      "code": "camp.craft.market_per_village",
-      "description": "Ateliers : les débouchés d'un atelier, en PO par jour, par niveau du Village (Idan, 2026-12-30 : « c'est limité par ses débouchés commerciaux »). L'or rapporté ne les dépasse pas.",
+      "nom": "Atelier — débouchés, base",
+      "code": "camp.craft.market_base",
+      "description": "Ateliers : les débouchés d'un atelier pour un ouvrier, en PO par jour = cette base × croissance ^ niveau du Village + le fixe (Idan, 2026-12-30 : « On prend 50 × 1,5^niveau + 100 » ; « c'est limité par ses débouchés commerciaux ») : 175 PO au Village 1, 480 au 5, 2 983 au 10. L'or rapporté ne les dépasse pas.",
       "formule": "Ateliers du Village",
-      "valeur": 75,
+      "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — débouchés, croissance",
+      "code": "camp.craft.market_growth",
+      "description": "Ateliers : ce qui multiplie les débouchés à chaque niveau du Village.",
+      "formule": "Ateliers du Village",
+      "valeur": 1.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — débouchés, fixe",
+      "code": "camp.craft.market_flat",
+      "description": "Ateliers : ce qui s'ajoute aux débouchés, quel que soit le niveau du Village.",
+      "formule": "Ateliers du Village",
+      "valeur": 100,
       "version": "V1"
     },
     {

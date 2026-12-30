@@ -4,7 +4,8 @@
 // environ 75 Po à la creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ;
 // « chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4, 187,5% » ; « on divise le
 // surplus/2 mais on fait que le T = Niveau de la forge / 2 » ; « L'atelier a 10 niveaux » ; « On va même généraliser ça à
-// tous les métiers ») : règles (lumber.js), branchement (campaign.js), rôles (roles.js), données.
+// tous les métiers » ; « On prend 50 × 1,5^niveau + 100 ») : règles (lumber.js), branchement (campaign.js), rôles
+// (roles.js), données.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -34,8 +35,9 @@ for(const [code,[competence,matiere,penchant]] of Object.entries(METIERS)){
   assert.match(r.metier.chez,/^chez l(e |’)/,code);
 }
 assert.deepEqual([row("enchanter").metier,row("enchanter").niveaux],[null,1]);
-assert.deepEqual(["yield","skill_ref","exponent","market_per_village","market_extra_share","surplus_share","tier_divisor"]
-  .map(k=>constant("camp.craft."+k)),[100,50,2,75,0.5,0.5,2]);
+assert.deepEqual(["yield","skill_ref","exponent","market_base","market_growth","market_flat","market_extra_share","surplus_share",
+  "tier_divisor"].map(k=>constant("camp.craft."+k)),[100,50,2,50,1.5,100,0.5,0.5,2]);
+assert.equal(constant("camp.craft.market_per_village"),undefined,"plus de 75 × niveau");
 assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
 assert.equal(reference.roleNames.row_count,reference.roleNames.rows.length);
 
@@ -60,7 +62,10 @@ setForge(a,34);
 assert.equal(forge.craftOutput(a),46,"un mauvais");
 assert.deepEqual([1,2,3,4].map(n=>forge.marketFactor(n)),[1,1.5,1.75,1.875]);
 assert.equal(rules.villageLevel(state),1);
-assert.equal(forge.market(state,1),75,"75 PO au Village 1");
+assert.equal(forge.market(state,1),175,"50 × 1,5 + 100 au Village 1");
+const villageAt=level=>{ const was=state.company.camp.villageLevel; state.company.camp.villageLevel=level;
+  const out=[1,2].map(n=>Math.round(forge.market(state,n))); state.company.camp.villageLevel=was; return out; };
+assert.deepEqual([villageAt(5),villageAt(10)],[[480,720],[2983,4475]],"Village 5 et 10, un puis deux ouvriers");
 
 // Les places : la règle de tous les lieux (1 au niveau 1) ; un rôle de Travail, sans refus ; le capitaine, non.
 assert.equal(forge.slots(state),1);
@@ -73,14 +78,20 @@ assert.equal(roles.nameOf("blacksmith",a),Roles.createRoles({reference}).nameOf(
 assert.match(roles.nameOf("blacksmith",null),/^Forgeron/);
 assert.equal(forge.busyReason(state,a.id),"Il commence chez le Forgeron demain matin.");
 
-// Le matin : un forgeron médian rapporte 75 PO (les débouchés), et la moitié de son surplus (13 ÷ 2) s'accumule.
+// Le matin : un forgeron médian rapporte ce qu'il forge (88 PO, sous les 175 de débouchés), sans surplus.
 setForge(a,47);
 let [morning]=rules.advanceTime(state,1);
 let done=morning.crafts.blacksmith;
 assert.deepEqual([done.workers.map(w=>[w.id,w.output,w.gold]),done.gold,done.market,done.tier,done.matiere],
-  [[[a.id,88,75]],75,75,1,"Métal"]);
-assert.equal(a.ledger.earned.craft,75,"son livre de comptes : 75 PO d'artisanat");
-assert.equal(forge.entryOf(state,a.id).stock,6.5,"(88 − 75) ÷ 2");
+  [[[a.id,88,88]],88,175,1,"Métal"]);
+assert.equal(a.ledger.earned.craft,88,"son livre de comptes : 88 PO d'artisanat");
+assert.equal(forge.entryOf(state,a.id).stock||0,0,"pas de surplus");
+// Un excellent forgeron (Forge 90 : 324 PO) bute sur les débouchés : 175 PO, et la moitié du surplus s'accumule.
+setForge(a,90);
+[morning]=rules.advanceTime(state,1);
+done=morning.crafts.blacksmith;
+assert.deepEqual(done.workers.map(w=>[w.output,w.gold]),[[324,175]]);
+assert.equal(forge.entryOf(state,a.id).stock,74.5,"(324 − 175) ÷ 2");
 assert.equal(forge.busyReason(state,a.id),"Il travaille chez le Forgeron.");
 
 // Le surplus paie un objet en métal du tier de l'atelier, qui va dans son sac.
@@ -104,7 +115,7 @@ assert.equal(bag(a).length,before+1,"dans son sac");
 const made=bag(a).at(-1);
 assert.deepEqual([made.name,made.tier,made.owner,made.slot],[next.item.name,1,a.id,null]);
 
-// Deux forgerons : débouchés × 1,5, l'or au prorata de ce que chacun forge.
+// Deux forgerons : débouchés × 1,5 (262,5 PO), l'or au prorata de ce que chacun forge.
 state.company.camp.buildings.blacksmith.level=2;
 assert.equal(forge.slots(state),3,"1 + 2 places");
 setForge(b,64);setForge(a,64);
@@ -112,8 +123,8 @@ assert.equal(forge.send(state,b.id).accepted,true);
 rules.advanceTime(state,1);
 [morning]=rules.advanceTime(state,1);
 done=morning.crafts.blacksmith;
-assert.deepEqual(done.workers.map(w=>[w.output,w.gold]),[[164,56],[164,56]],"112,5 PO partagés");
-assert.equal(done.market,113);
+assert.deepEqual(done.workers.map(w=>[w.output,w.gold]),[[164,131],[164,131]],"262,5 PO partagés");
+assert.equal(done.market,263);
 
 // Le tier : ⌈niveau ÷ 2⌉, le plus haut connu (T4) au plus (« un fall back sur T4 »).
 for(const [level,tier] of [[1,1],[2,1],[3,2],[4,2],[5,3],[7,4],[8,4],[9,4],[10,4]]){
@@ -134,11 +145,11 @@ c.skills.craft["Travail du cuir"]=50;
 assert.equal(tanner.send(state,c.id).accepted,true);
 rules.advanceTime(state,1);
 [morning]=rules.advanceTime(state,1);
-assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold]),[[100,75]]);
+assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold]),[[100,100]]);
 assert.equal(matterOf(tanner.entryOf(state,c.id).next.item),"Cuir");
 
 // Le retirer : libre ; son cumul est perdu.
 assert.equal(forge.withdraw(state,b.id).ok,true);
 assert.equal(roles.workOf(state,b),null);
 
-console.log("Ateliers : 6 métiers, 100 × (compétence ÷ 50)², débouchés 75 × Village (100/150/175 %…), prorata, surplus ÷ 2 en objets de la matière au tier ⌈niveau ÷ 2⌉ — OK");
+console.log("Ateliers : 6 métiers, 100 × (compétence ÷ 50)², débouchés 50 × 1,5^Village + 100 (100/150/175 %…), prorata, surplus ÷ 2 en objets de la matière au tier ⌈niveau ÷ 2⌉ — OK");

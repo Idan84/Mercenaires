@@ -32,8 +32,9 @@
 // à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa "matière" et sa
 // compétence ») : course = le code de l'atelier (camp-buildings.json, metier), même affectation. Chaque matin :
 // - chacun forge 100 × (compétence ÷ 50)² PO (camp.craft.yield, skill_ref, exponent) ;
-// - les débouchés de l'atelier : 75 PO × niveau du Village (camp.craft.market_per_village), et chaque ouvrier en plus en
-//   ajoute la moitié de ce qu'a ajouté le précédent (« 3 Forgeron c'est 175%. 4, 187,5% ») ;
+// - les débouchés de l'atelier : 50 × 1,5^niveau du Village + 100 PO (camp.craft.market_* ; « On prend 50 × 1,5^niveau
+//   + 100 »), et chaque ouvrier en plus en ajoute la moitié de ce qu'a ajouté le précédent (« 3 Forgeron c'est 175%. 4,
+//   187,5% ») ;
 // - l'or : ce qu'ils forgent, au plus les débouchés, partagé au prorata de ce que chacun forge ;
 // - le surplus de chacun, divisé par 2 (« on divise le surplus/2 »), s'accumule ; dès qu'il atteint la valeur d'un objet
 //   de la matière tiré au hasard, au tier ⌈niveau de l'atelier ÷ 2⌉ (« le T = Niveau de la forge / 2 », le plus haut tier
@@ -92,7 +93,8 @@
       forceExponent:k("camp.resources.worker_force_exponent",2),
       reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200),
       craftYield:k("camp.craft.yield",100),craftSkillRef:k("camp.craft.skill_ref",50),craftExponent:k("camp.craft.exponent",2),
-      marketPerVillage:k("camp.craft.market_per_village",75),marketExtraShare:k("camp.craft.market_extra_share",0.5),
+      marketBase:k("camp.craft.market_base",50),marketGrowth:k("camp.craft.market_growth",1.5),marketFlat:k("camp.craft.market_flat",100),
+      marketExtraShare:k("camp.craft.market_extra_share",0.5),
       surplusShare:k("camp.craft.surplus_share",0.5),tierDivisor:k("camp.craft.tier_divisor",2)
     };
     const rosterOf=state=>state?.company?.roster||[];
@@ -188,7 +190,7 @@
       for(let i=0;i<workers;i++){ factor+=share; share*=C.marketExtraShare; }
       return factor;
     }
-    const market=(state,workers)=>C.marketPerVillage*(Number(camp.villageLevel?.(state))||0)*marketFactor(workers);
+    const market=(state,workers)=>(C.marketBase*Math.pow(C.marketGrowth,Number(camp.villageLevel?.(state))||0)+C.marketFlat)*marketFactor(workers);
     // Le plus haut tier connu (economy.item_value.tier_N_multiplier) : le T5 viendra (« un fall back sur T4 »).
     const MAX_TIER=(()=>{ let t=1; while(Tables.constant(reference,`economy.item_value.tier_${t+1}_multiplier`,null)!=null) t++; return t; })();
     const craftTier=state=>Math.min(MAX_TIER,Math.max(1,Math.ceil((Number(camp.buildingLevel(state,hall))||0)/C.tierDivisor)));

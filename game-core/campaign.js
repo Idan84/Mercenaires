@@ -928,16 +928,18 @@
     function campRoomCodes(parent){ return [...CAMP_BUILDINGS.values()].filter(row=>row.requiert===parent).map(row=>row.code); }
     function buildingLevel(state,code){ return Number(state?.company?.camp?.buildings?.[code]?.level)||0; }
     function buildingWork(state,code){ return state?.company?.camp?.buildings?.[code]?.construction||null; }
-    // Places de l'École de magie et de ses salles (Idan, 2026-11-01) : 1 place, +1 tous les 2 niveaux (places_base +
-    // ⌊niveau ÷ places_pas⌋), 6 au niveau 10 ; aucune avant la construction, ni pour un bâtiment sans places.
+    // Les places d'un lieu à un niveau (Idan, 2026-12-30 : « Le gain de niveau ne donne pas +1 place, mais +n places (n
+    // étant le niveau) ») : 1 + 2 + … + niveau, 55 au niveau 10 ; la même règle pour les salles d'entraînement et pour le
+    // travail (lumber.js) ; ni le Dortoir ni le Dispensaire.
+    function placesAt(level){ const n=Math.max(0,Math.floor(Number(level)||0)); return n*(n+1)/2; }
+    // Les places d'un bâtiment ou d'une salle (colonne places) ; aucune avant la construction.
     function buildingPlaces(state,code){ return buildingPlacesAt(code,buildingLevel(state,code)); }
-    // Les places d'une salle à un niveau donné : 1, +1 tous les 2 niveaux (places_base, places_pas) ; la ligne
-    // d'amélioration dit celles que le niveau suivant ajoute (camp-buildings-ui.js, campUpgradeGain).
+    // La ligne d'amélioration dit celles que le niveau suivant ajoute (camp-buildings-ui.js, campUpgradeGain).
     function buildingPlacesAt(code,level){
-      const row=CAMP_BUILDINGS.get(code),step=Number(row?.places_pas)||0;
-      // Les Écuries et le Chenil (Idan, 2026-11-07) : on s'y entraîne avec son animal, qui a sa place.
+      const row=CAMP_BUILDINGS.get(code);
+      // Les ailes de la Grange (Idan, 2026-11-07) : on s'y entraîne avec son animal, qui a sa place (stables.js).
       if(animalWing(row)) return level*Number(row.places_par_niveau);
-      return level>0&&step>0?(Number(row.places_base)||0)+Math.floor(level/step):0;
+      return row?.places?placesAt(level):0;
     }
     function animalWing(row){ return Number(row?.places_par_niveau)>0&&Boolean(row?.entraine); }
     // Une salle à la fois (Idan, 2026-12-26 : « Que ce soit pour la magie ou le ludus, on ne peut construire qu'une salle
@@ -1000,7 +1002,7 @@
     // qui fait le gain (apprend_avec du bâtiment).
     // Un bâtiment sans places à lui compte aussi s'il a une salle d'entraînement : les Bains chauds et leur Sauna (Idan,
     // 2026-11-04) ; sa salle principale, sans places, n'entraîne rien.
-    const hasPlaces=row=>Number(row?.places_pas)>0||animalWing(row);
+    const hasPlaces=row=>Boolean(row?.places)||animalWing(row);
     const TRAINING_HALLS=[...CAMP_BUILDINGS.values()].filter(row=>!row.requiert
       &&(hasPlaces(row)||campRoomCodes(row.code).some(code=>hasPlaces(CAMP_BUILDINGS.get(code))))).map(row=>row.code);
     const MEMORIAL={code:"memorial",name:reference?.memorial?.panel?.name||"Mémorial",school:"Nécromancie",
@@ -1073,7 +1075,7 @@
     // Cabane du bûcheron (Idan, 2026-11-03) et Guilde des mineurs (Idan, 2026-11-04) (règles : lumber.js) : les bûcherons et
     // les mineurs du jour, retenus au camp toute la journée ; le bois et la pierre de la journée (Idan, 2026-11-18).
     const campWorkRules=course=>Lumber?Lumber.createLumberRules({reference,random,affinity,course,camp:{
-      buildingLevel,expeditionOf,offField:(state,m)=>offField(state,m),companyLevel:state=>companyRenownLevel(state),
+      buildingLevel,placesAt,expeditionOf,offField:(state,m)=>offField(state,m),companyLevel:state=>companyRenownLevel(state),
       // Un seul rôle (Idan, 2026-12-30) : lui donner ce travail lui retire l'autre (roles.js).
       leaveRole:(state,id)=>{ const m=rosterOf(state).find(x=>x.id===id); if(m&&Roles) Roles.vacate(state,m,{keep:"work:"+course}); },
       busyElsewhere:(state,id)=>dungeonRules?.busyReason(state,id)||null,
@@ -2259,7 +2261,7 @@
       completeExpeditionCombat,
       dormitoryFree,
       dormitoryUsed,
-      campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
+      campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,placesAt,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
       villageMarket:villageRules,roleOf,roleName,hasRole,roleNames,guardRules,villageLevel,guardContracts,guardContractOf,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,

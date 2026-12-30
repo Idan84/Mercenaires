@@ -20,7 +20,8 @@ assert.equal(files.lumberDialogue,"lumber-dialogue.json","le jeu charge les text
 assert.equal(files.persuasionDialogue,"persuasion-dialogue.json");
 const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
 const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
-assert.deepEqual(["workers_per_level","offer_offset","daily_affinity"].map(k=>constant("camp.lumber."+k)),[1,undefined,-1],"plus de test (Idan, 2026-12-30)");
+assert.deepEqual(["workers_per_level","offer_offset","daily_affinity"].map(k=>constant("camp.lumber."+k)),[undefined,undefined,-1],
+  "plus de test ; les places, la règle de tous les lieux (Idan, 2026-12-30)");
 assert.deepEqual(["start_wood","start_stone","hall_yield","hall_star_weight","worker_yield","worker_force_ref","worker_force_exponent"]
   .map(k=>constant("camp.resources."+k)),[500,500,20,0.5,15,50,2]);
 assert.deepEqual(["intimidate.weight","intimidate.loss_factor","convince.weight","convince.loss_factor"].map(k=>constant("persuasion."+k)),[1,2,0.5,0.5]);
@@ -28,8 +29,8 @@ assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.row
 
 // Le bâtiment : le Billot entraîne les Haches, appris avec la Force ; pas de chef.
 const cabin=reference.campBuildings.rows.find(r=>r.code==="lumber_camp");
-assert.deepEqual([cabin.nom,cabin.entraine,cabin.apprend_avec,cabin.requiert,cabin.niveaux,cabin.places_base,cabin.places_pas],
-  ["Cabane du bûcheron","Haches","Force",null,10,1,2]);
+assert.deepEqual([cabin.nom,cabin.entraine,cabin.apprend_avec,cabin.requiert,cabin.niveaux,cabin.places],
+  ["Cabane du bûcheron","Haches","Force",null,10,true]);
 assert.match(cabin.description,/Dans le Billot : « On fend du bois toute la journée\. Le bois, lui, ne se défend pas\. »/);
 assert.equal(Posts.postOfBuilding("lumber_camp"),null,"pas de chef");
 
@@ -53,7 +54,7 @@ assert.deepEqual(Object.entries(state.company.camp.buildings).map(([code,b])=>co
 state.company.camp.buildings={};
 assert.equal(lumber.canSend(state,first).reason,"Il faut d’abord construire la Cabane du bûcheron.");
 state.company.camp.buildings={lumber_camp:{level:2,construction:null}};
-assert.equal(lumber.slots(state),2);
+assert.equal(lumber.slots(state),3,"1 + 2 places au niveau 2 (Idan, 2026-12-30)");
 assert.equal(rules.trainingRooms(state).find(r=>r.code==="lumber_camp")?.trains,"Haches");
 
 // Le travail, un rôle (Idan, 2026-12-30 : « pas de refus de corvées ») : il y va sans test et quitte son autre rôle ; le
@@ -71,7 +72,10 @@ state.company.intendantId=third.id;state.company.intendantSince=state.day;
 assert.equal(lumber.send(state,third.id).accepted,true);
 assert.equal(state.company.intendantId,null,"il n'est plus intendant");
 assert.equal(rules.roleName(state,third),"Bûcheron".replace("Bûcheron",require("../game-core/recruit-dialogue.js").isFemale(third)?"Bûcheronne":"Bûcheron"));
+// Plein : au niveau 1, une place pour deux bûcherons (le temps du test).
+state.company.camp.buildings.lumber_camp.level=1;
 assert.equal(lumber.canSend(state,second).reason,"La Cabane n’a plus de place.");
+state.company.camp.buildings.lumber_camp.level=2;
 assert.equal(lumber.canSend(state,first).reason,"Il bûcheronne déjà.");
 // Au jour J, on organise J+1 : demain, il est retenu au camp.
 assert.equal(rules.studyBusy(state,first),"Il part bûcheronner demain matin.");
@@ -81,7 +85,7 @@ state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 state.missionBoard=null;
 // Un blessé peut y être affecté : il garde son travail sans rien rapporter (plus bas).
 hurt.recovery={kind:"wounded",daysLeft:3};
-assert.equal(lumber.canSend(state,hurt).reason,"La Cabane n’a plus de place.","pas de refus pour sa blessure");
+assert.equal(lumber.canSend(state,hurt).ok,true,"pas de refus pour sa blessure (la troisième place)");
 
 // Le bois du matin (Idan, 2026-11-18 : « ils rapportent du bois » ; « Cabane et Guilde produisent ») : la Cabane, 20 × 0,5
 // × étoiles de renommée × niveau, même sans bûcheron ; chaque bûcheron, 15 × (Force ÷ 50)² (« envoyer un mec très fort,
@@ -125,7 +129,7 @@ let html=ui.lumberHtml(state);
 assert.match(html,/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer bûcheronner<\/summary>/);
 lumber.send(state,second.id);
 html=ui.lumberHtml(state);
-assert.match(html,new RegExp(`<h4>Bûcherons \\(2 / 2\\)</h4><div class="merc-tiles">[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+1 bois</span>[\\s\\S]*>${second.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">dès demain · \\+\\d+ bois</span>`));
+assert.match(html,new RegExp(`<h4>Bûcherons \\(2 / 3\\)</h4><div class="merc-tiles">[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+1 bois</span>[\\s\\S]*>${second.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">dès demain · \\+\\d+ bois</span>`));
 assert.match(html,/<p class="camp-work-output">Production : \+\d+ bois par jour<\/p>/);
 assert.match(html,new RegExp(`data-course="lumber" data-work-withdraw="${second.id}">Retirer`));
 const copy=reference.lumberDialogue;

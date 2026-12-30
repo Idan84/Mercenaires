@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 543,
+  "row_count": 540,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3059,27 +3059,11 @@
       "version": "V1"
     },
     {
-      "nom": "Bûcherons — par niveau de la Cabane",
-      "code": "camp.lumber.workers_per_level",
-      "description": "Cabane du bûcheron (Idan, 2026-11-03 : « On peut envoyer 1 mercenaire par niveau de cabane ») : bûcherons par jour et par niveau.",
-      "formule": "Cabane du bûcheron",
-      "valeur": 1,
-      "version": "V1"
-    },
-    {
       "nom": "Corvées — affinité par jour de travail",
       "code": "camp.lumber.daily_affinity",
       "description": "Travail (Cabane du bûcheron, Guilde des mineurs ; Idan, 2026-11-04 : « on va mettre les mercenaires en durée indéterminée. On peut les retirer quand on le souhaite. Par contre, chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien ») : chaque matin de travail, son affinité avec le capitaine bouge de ce nombre. Plus de test ni de relance (Idan, 2026-12-30 : « pas de refus de corvées »).",
       "formule": "Cabane du bûcheron",
       "valeur": -1,
-      "version": "V1"
-    },
-    {
-      "nom": "Mineurs — par niveau de la Guilde",
-      "code": "camp.mine.workers_per_level",
-      "description": "Guilde des mineurs (Idan, 2026-11-04 : « même chose mais avec les pierres pour des bâtiments de lvl 6 à 10 ») : mineurs par jour et par niveau. Même perte quotidienne que les bûcherons (camp.lumber.daily_affinity : « pareil »).",
-      "formule": "Guilde des mineurs",
-      "valeur": 1,
       "version": "V1"
     },
     {
@@ -3136,14 +3120,6 @@
       "description": "Voir camp.resources.worker_yield : 1 = linéaire ; 2 = deux fois plus fort, quatre fois plus de bois.",
       "formule": "Bois et pierre",
       "valeur": 2,
-      "version": "V1"
-    },
-    {
-      "nom": "Palais — travailleurs par niveau",
-      "code": "camp.palace.workers_per_level",
-      "description": "Palais des plaisirs (Idan, 2026-11-04 : « On peut y faire travailler nos mercenaires, ils rapportent des pièces d'or en fonction de leur charisme et de leur réputation. Il faut un test d'affinité pour envoyer un mercenaire » ; « Il faut que ça soit rentable » ; « Le maître augmente les gains » ; « Parfait ») : mercenaires qui y travaillent par niveau du Palais, jusqu'à ce qu'on les retire.",
-      "formule": "Palais des plaisirs",
-      "valeur": 1,
       "version": "V1"
     },
     {

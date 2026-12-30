@@ -98,20 +98,26 @@ state.company.camp.buildings={};
 assert.equal(rules.runSchoolDay(state),null,"pas de salle : pas d'entraînement");
 assert.deepEqual(rules.schoolRooms(state),[]);
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:2,construction:null}};
-assert.deepEqual(rules.schoolRooms(state).map(r=>[r.code,r.school,r.level,r.places]),[["magic_school",null,3,2],["magic_room_fire","Feu",2,2]]);
+assert.deepEqual(rules.schoolRooms(state).map(r=>[r.code,r.school,r.level,r.places]),[["magic_school",null,3,6],["magic_room_fire","Feu",2,3]]);
 assert.deepEqual(rules.setCaptainTraining(state,"magic_room_water"),{ok:false,reason:"Cette salle n’est pas construite."});
 assert.equal(rules.setCaptainTraining(state,"magic_room_fire").code,"magic_room_fire");
 assert.equal(rules.captainTraining(state),"magic_room_fire");
 assert.equal(captain.trainingRoom,"magic_room_fire","le capitaine est affecté comme les autres");
-// L'ordre est suivi s'il reste une place ; sinon « Plus de place. ».
+// L'ordre est suivi s'il reste une place ; sinon « Plus de place. » (ici au niveau 1 : une place pour deux, le temps du
+// test ; 3 places au niveau 2).
 assert.equal(rules.assignTraining(state,mage.id,"magic_room_fire").ok,true);
+state.company.camp.buildings.magic_room_fire.level=1;
 assert.deepEqual(rules.canAssignTraining(state,others[0],"magic_room_fire"),{ok:false,reason:"Plus de place."});
+state.company.camp.buildings.magic_room_fire.level=2;
 assert.equal(rules.canAssignTraining(state,mage,"magic_room_fire").ok,false,"déjà affecté ici");
 assert.equal(rules.assignTraining(state,wounded.id,"magic_school").ok,true,"un blessé garde sa place");
 assert.equal(rules.assignTraining(state,others[0].id,"magic_school").ok,true);
-// Un officier peut prendre une salle : il perd alors son poste (un seul rôle, Idan, 2026-12-30). Ici la salle est pleine.
+// Un officier peut prendre une salle : il perd alors son poste (un seul rôle, Idan, 2026-12-30). Ici la salle est pleine
+// (au niveau 1, le temps du test).
 state.company.intendantId=steward.id;
+state.company.camp.buildings.magic_school.level=1;
 assert.equal(rules.canAssignTraining(state,steward,"magic_school").reason,"Plus de place.");
+state.company.camp.buildings.magic_school.level=3;
 wounded.recovery={kind:"wounded",daysLeft:5};
 const [report]=rules.advanceTime(state,1);
 assert.ok(report.school,"le rapport du matin");
@@ -174,7 +180,7 @@ const html=pages();
 const fireStudents=rules.schoolDayOf(state).entries.filter(e=>e.code==="magic_room_fire");
 // Les places de la salle, sans l'occupation (Idan, 2026-12-25 : « 1 place ») ; les élèves du jour sont affichés dessous.
 assert.ok(fireStudents.length>0);
-assert.match(html,/Salle du Feu<\/strong><span>Niveau 2 · 2 places<\/span>/);
+assert.match(html,/Salle du Feu<\/strong><span>Niveau 2 · 3 places<\/span>/);
 // Le capitaine : le même bouton dans chaque salle (Idan, 2026-12-25 : « Bouton seul », « Bouton rouge ») ; dans sa salle,
 // le bouton rouge, dont le clic le met au repos (data-captain-train vide).
 assert.match(html,/<button type="button" class="cap-btn captain-train" data-captain-train="magic_school">Entraîner le capitaine ici<\/button>/);

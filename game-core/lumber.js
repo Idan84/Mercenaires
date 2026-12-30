@@ -6,7 +6,8 @@
 //
 // Le Travail (Idan, 2026-11-04 : « on va mettre les mercenaires en durée indéterminée. On peut les retirer quand on le
 // souhaite. Par contre, chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien » ; « Oui Go ! ») :
-// - Places : 1 par niveau du bâtiment (camp.<course>.workers_per_level), prises tant qu'il y reste.
+// - Places : 1 + 2 + … + niveau du bâtiment (Idan, 2026-12-30 : « +n places (n étant le niveau) » ; la règle des
+//   places de tous les lieux, campaign.js, placesAt), prises tant qu'il y reste.
 // - On l'envoie aujourd'hui : il commence demain matin, puis chaque jour jusqu'à ce qu'on le retire ; retiré, il est libre
 //   le lendemain. Un seul travail à la fois ; en mission, il le quitte et le reprend à son retour si la place est libre
 //   (campaign.js, Idan, 2026-12-30) ; blessé, il le garde sans y travailler.
@@ -51,7 +52,7 @@
   };
 
   // course : "lumber" (Cabane, par défaut), "mine" (Guilde) ou "palace" (Palais des plaisirs).
-  // camp : { buildingLevel(state, code), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un
+  // camp : { buildingLevel(state, code), placesAt(niveau) → ses places, expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un
   //          apprentissage, l'autre corvée), offField(state, m) (intendant, médecin, maîtres : à leur poste),
   //          companyLevel(state) → étoiles de renommée de la compagnie (1 à 15), masterOf(state) → le Maître des plaisirs }
   //          (campaign.js).
@@ -59,7 +60,6 @@
     const COURSE=COURSES[course]||COURSES.lumber,T=COURSE.text,hall=COURSE.hall;
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
-      perLevel:k(COURSE.prefix+".workers_per_level",1),
       hallYield:k("camp.resources.hall_yield",20),starWeight:k("camp.resources.hall_star_weight",0.5),
       workerYield:k("camp.resources.worker_yield",15),forceRef:k("camp.resources.worker_force_ref",50),
       forceExponent:k("camp.resources.worker_force_exponent",2),
@@ -94,7 +94,7 @@
       }
       return list;
     }
-    const slots=state=>Math.max(0,(Number(camp.buildingLevel(state,hall))||0)*C.perLevel);
+    const slots=state=>camp.placesAt(camp.buildingLevel(state,hall));
     const entryOf=(state,id)=>entriesOf(state).find(e=>e.id===id)||null;
     const working=(state,day=state.day)=>entriesOf(state).filter(e=>e.startDay<=day);
     function busyReason(state,mercenaryId){

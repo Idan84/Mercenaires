@@ -20,15 +20,16 @@ const files=Object.fromEntries([...block.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)
 assert.equal(files.palaceDialogue,"palace-dialogue.json","le jeu charge les textes");
 const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
 const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
-assert.deepEqual(["workers_per_level","offer_offset","daily_affinity","reputation_weight","master_divisor"].map(k=>constant("camp.palace."+k)),[1,undefined,-1,0.2,200],"plus de test (Idan, 2026-12-30)");
+assert.deepEqual(["workers_per_level","offer_offset","daily_affinity","reputation_weight","master_divisor"].map(k=>constant("camp.palace."+k)),[undefined,undefined,-1,0.2,200],
+  "plus de test ; les places, la règle de tous les lieux (Idan, 2026-12-30)");
 assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
 
 // Le bâtiment : la salle principale n'entraîne rien ; l'Arrière-salle, les Armes articulées, apprises avec le Charisme ; un chef.
 const row=code=>reference.campBuildings.rows.find(r=>r.code===code);
 const palace=row("pleasure_palace"),back=row("pleasure_backroom");
-assert.deepEqual([palace.nom,palace.entraine,palace.apprend_avec,palace.places_pas,palace.niveaux],["Palais des plaisirs",null,"Charisme",0,10]);
+assert.deepEqual([palace.nom,palace.entraine,palace.apprend_avec,palace.places,palace.niveaux],["Palais des plaisirs",null,"Charisme",false,10]);
 assert.match(palace.description,/Dans le Grand Salon : « Sourire, écouter, ne jamais annoncer son prix en premier\. »/);
-assert.deepEqual([back.nom,back.requiert,back.entraine,back.places_base,back.places_pas],["L’Arrière-salle","pleasure_palace","Armes articulées",1,2]);
+assert.deepEqual([back.nom,back.requiert,back.entraine,back.places],["L’Arrière-salle","pleasure_palace","Armes articulées",true]);
 assert.match(back.description,/« On y apprend le fouet\. Officiellement, pour le dressage\. »/);
 const post=Posts.postOfBuilding("pleasure_palace");
 assert.deepEqual([post.key,Posts.postName(post.key),post.skill],["pleasureMaster","Maître des plaisirs","Charisme"]);
@@ -47,10 +48,10 @@ assert.equal(state.company.pleasureMasterId,null);
 // Le contrat de garde du corps (Idan, 2026-12-30), juste après le Cachot.
 assert.deepEqual(rules.agenda.keys(),["dungeon","guard","spell","armor","poison","taming","lumber","mine","palace"]);
 
-// Il faut le Palais ; 1 place par niveau ; l'Arrière-salle est la seule salle d'entraînement.
+// Il faut le Palais ; 1 + 2 + … + niveau places (Idan, 2026-12-30) ; l'Arrière-salle est la seule salle d'entraînement.
 assert.equal(work.canSend(state,first).reason,"Il faut d’abord construire le Palais des plaisirs.");
 state.company.camp.buildings={pleasure_palace:{level:2,construction:null},pleasure_backroom:{level:1,construction:null},lumber_camp:{level:1,construction:null}};
-assert.equal(work.slots(state),2);
+assert.equal(work.slots(state),3);
 assert.deepEqual(rules.trainingRooms(state).filter(r=>r.building==="pleasure_palace").map(r=>[r.code,r.trains,r.learnWith,r.places]),
   [["pleasure_backroom","Armes articulées","Charisme",1]]);
 
@@ -78,7 +79,10 @@ delete master.recovery;
 
 assert.equal(work.send(state,first.id).accepted,true);
 assert.equal(work.send(state,second.id).accepted,true);
+// Plein : au niveau 1, une place pour deux (le temps du test ; 3 places au niveau 2).
+state.company.camp.buildings.pleasure_palace.level=1;
 assert.equal(work.canSend(state,third).reason,"Le Palais n’a plus de place.");
+state.company.camp.buildings.pleasure_palace.level=2;
 // Un seul travail à la fois : l'envoyer ailleurs le retirerait du Palais.
 assert.equal(rules.lumberjacks.canSend(state,first).ok,true);
 assert.equal(rules.studyBusy(state,second),"Il commence au Palais demain matin.");
@@ -107,7 +111,7 @@ const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","tavernL
   {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,(message,kind)=>lines.push([message,kind]),text=>String(text||""),()=>"");
 const html=ui.palaceHtml(state);
 assert.match(html,/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer au Palais<\/summary>/);
-assert.match(html,new RegExp(`<h4>Au Palais \\(1 / 2\\)</h4>[\\s\\S]*>${second.name}</button>[\\s\\S]*<button type="button" class="cap-btn" data-course="palace" data-work-withdraw="${second.id}">Retirer`));
+assert.match(html,new RegExp(`<h4>Au Palais \\(1 / 3\\)</h4>[\\s\\S]*>${second.name}</button>[\\s\\S]*<button type="button" class="cap-btn" data-course="palace" data-work-withdraw="${second.id}">Retirer`));
 ui.logCampWork(morning.palace,"palace");
 assert.deepEqual(lines,[["Palais des plaisirs : 273 PO.","turn"]]);
 const copy=reference.palaceDialogue;

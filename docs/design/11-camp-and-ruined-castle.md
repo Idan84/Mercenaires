@@ -324,9 +324,11 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
   magie ou le ludus, on ne peut construire qu'une salle à la fois, comme le dortoir »), construction ou amélioration,
   les autres attendent ; le bâtiment lui-même monte en parallèle de sa salle, et les bâtiments en parallèle entre eux
   et avec le dortoir ; or payé au lancement, niveau atteint le matin du dernier jour ;
-- **places** : **1 + ⌊niveau ÷ 2⌋**, pour l'École elle-même (la salle généraliste : Puissance magique ; la Réserve de
-  mana se travaille au Sauna) comme pour chaque salle ; **66 places** quand tout est au niveau 10, Salle du Bâton
-  comprise ;
+- **places** : **1 + 2 + … + niveau** (Idan, 2026-12-30 : « Le gain de niveau ne donne pas +1 place, mais +n places
+  (n étant le niveau) » ; 1, 3, 6, 10… **55 au niveau 10**), pour l'École elle-même (la salle généraliste : Puissance
+  magique ; la Réserve de mana se travaille au Sauna) comme pour chaque salle ; **605 places** quand tout est au
+  niveau 10, Salle du Bâton comprise. La même règle pour tous les lieux à places (salles d'entraînement, travail), sauf
+  le Dortoir et le Dispensaire ;
 - chaque niveau de l'École réduira le temps d'apprentissage (par exemple −10 %).
 
 **Directeur de l'École** : nommé comme l'intendant (§16 : il accepte toujours), une fois l'École construite ; un seul ; ni
@@ -387,7 +389,7 @@ Les salles gardent leur parchemin ouvert.
 
 Sur le modèle de l'École : un bâtiment, un maître, une **salle principale** (ce qu'on y travaille sans aile) et des
 **ailes**. Sauf mention contraire, chaque bâtiment se construit puis monte de 1 à 10 au barème habituel, ses ailes au
-plus à son niveau, avec les places de l'École (1, +1 tous les 2 niveaux, par salle) et l'entraînement par affectation.
+plus à son niveau, avec les places de l'École (1 + 2 + … + niveau, par salle) et l'entraînement par affectation.
 
 **Les maîtres** : **le Doctore** (Ludus), **le Vétéran** (Académie), **le Maître des lames** (Cercle), **l'Alchimiste**
 (Labo d'alchimie) ; plus bas, le Maître des plaisirs (Palais) et le Dresseur (§8). Nommés **comme le directeur**, une
@@ -435,7 +437,7 @@ titre** : « Améliorer », ou « Construire » s'il n'est pas bâti, puis `dans
 « l’école »), sinon « la salle ». **Sa ligne**, jamais « Niveau N », selon le cas : l'amélioration en cours, le niveau
 maximal, la condition, la même partout (« Ludus : niveau 4 requis », « Bains chauds : niveau 2 requis » : sans accord à
 faire), la salle du même bâtiment en chantier, sinon ce que le niveau suivant apporte, comme au Dortoir (« Réduit la
-fatigue ») : les places qu'il ajoute, calculées (« +1 place »), puis `amelioration` : « Progrès plus rapides » pour une
+fatigue ») : les places qu'il ajoute, calculées (« +2 places »), puis `amelioration` : « Progrès plus rapides » pour une
 salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains, « Garde
 du corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
 expérience » à la Cantine. **Toujours une phrase** (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours
@@ -560,11 +562,12 @@ son titre pour l'instant : pas encore de fonction.
 lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (corvée, Idan,
 2026-11-04) :
 
-- **1 par niveau** de la Cabane. Envoyé au jour J, il commence le lendemain matin et continue chaque jour **jusqu'à ce
-  qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni salle d'entraînement (l'envoyer à la
-  corvée le retire de sa salle), ni apprentissage ; en mission ou blessé, il garde sa corvée sans y travailler et la
-  reprend à son retour (Idan, 2026-12-30 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé ;
-  un fatigué, si (Idan, 2026-12-04 : « Le travail, c'est la santé »).
+- **1 + 2 + … + niveau** places à la Cabane (Idan, 2026-12-30 ; 55 au niveau 10). Envoyé au jour J, il commence le
+  lendemain matin et continue chaque jour **jusqu'à ce qu'on le retire** ; retiré, il est libre le lendemain. Tant
+  qu'il y est : ni salle d'entraînement (l'envoyer à la corvée le retire de sa salle), ni apprentissage ; en mission
+  ou blessé, il garde sa corvée sans y travailler et la reprend à son retour (Idan, 2026-12-30 ; §16). Ni
+  l'intendant, ni le médecin, ni un maître à son poste, ni un blessé ; un fatigué, si (Idan, 2026-12-04 : « Le travail,
+  c'est la santé »).
 - **Il peut refuser** : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine − 30** + l'appui de
   l'intendant ; ~25 % à affinité 0, 45 % à 50, 69 % à 100 ; puis **une relance** (ci-dessous). Le capitaine accepte
   toujours.
@@ -599,7 +602,7 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 
 **La Guilde des mineurs** — salle principale **Le Puits** : **Armes contondantes** (« On y descend avec une lanterne, on
 en remonte avec un marteau. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les mineurs**, comme les
-bûcherons : 1 par niveau, même test, même perte ; **effet : de la pierre**. **Une seule corvée à la fois** : pour passer
+bûcherons : mêmes places, même test, même perte ; **effet : de la pierre**. **Une seule corvée à la fois** : pour passer
 de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
 
 **Les dernières armes** (l'Ermitage et le Hall des Berserkers sont abandonnés) :
@@ -624,7 +627,7 @@ de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
   apprend le fouet. Officiellement, pour le dressage. »), apprises avec le **Charisme** ;
 - **le Maître des plaisirs**, nommé comme les autres maîtres et choisi sur son Charisme, aide
   l'Arrière-salle et **multiplie l'or de chacun par 1 + son Charisme ÷ 200** (Charisme 60 : +30 %) ;
-- **le travail**, comme une corvée (1 par niveau, une seule corvée à la fois, relance, **−1 d'affinité par jour**) ; le
+- **le travail**, comme une corvée (mêmes places, une seule corvée à la fois, relance, **−1 d'affinité par jour**) ; le
   test des bûcherons sans le −30 : **~50 % à affinité 0**, 69 % à 50, 85 % à 100 ;
 - **or de chaque journée = Charisme × (1 + 0,2 × niveau de réputation)** (1 à 15), arrondi : ~55 PO pour un faible
   (Charisme 39, niveau 2), ~86 pour un moyen (54, niveau 3), ~124 pour un très bon (69, niveau 4) ; le salaire médian

@@ -1243,7 +1243,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.equal(lieu({code:"blade_short",building:"blade_circle",name:"Le Boudoir"}),"Au Boudoir du Cercle");
   assert.equal(lieu({code:"x",building:"inconnu",name:"X"}),"","un bâtiment sans nom : la pastille du jeu");
   const batiments=(j=>j.rows||j)(JSON.parse(read("data/reference/camp-buildings.json")));
-  const aPlaces=r=>Number(r.places_base)>0||Number(r.places_par_niveau)>0;
+  const aPlaces=r=>Boolean(r.places)||Number(r.places_par_niveau)>0;
   for(const r of batiments) if(!r.requiert&&(aPlaces(r)||batiments.some(x=>x.requiert===r.code&&aPlaces(x))))
     assert.ok(copie.camp.entrainement.batiments[r.code],"le nom du bâtiment d'entraînement "+r.code);
 }

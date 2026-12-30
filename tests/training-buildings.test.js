@@ -61,13 +61,13 @@ const LEAN={watchtower:"pierre",miners_guild:"pierre",lumber_camp:"bois"};
 const known=new Set([...reference.characteristics.rows.map(r=>r.nom),...reference.skills.rows.map(r=>r.nom),"Résistance physique"]);
 for(const [code,[name,trains,wings]] of Object.entries(BUILDINGS)){
   const b=row(code);
-  assert.deepEqual([b.nom,b.entraine,b.niveaux,b.prix_base,b.jours_base,b.requiert,b.places_base,b.places_pas],[name,trains,10,FAMILY[code],2,null,1,2],code);
+  assert.deepEqual([b.nom,b.entraine,b.niveaux,b.prix_base,b.jours_base,b.requiert,b.places],[name,trains,10,FAMILY[code],2,null,true],code);
   const rooms=rules.campRoomCodes(code).map(row);
   assert.deepEqual(rooms.map(r=>[r.nom,r.entraine]),wings,code+" : ses ailes");
   for(const r of [b,...rooms]){
     assert.ok(known.has(r.entraine),r.code+" : "+r.entraine+" existe");
-    assert.deepEqual([r.niveaux,r.prix_base,r.jours_base,r.places_base,r.places_pas,r.penchant],
-      [10,r===b?FAMILY[code]:FAMILY[code]/2,2,1,2,LEAN[code]||""],r.code+" : barème, penchant, places comme l'École");
+    assert.deepEqual([r.niveaux,r.prix_base,r.jours_base,r.places,r.penchant],
+      [10,r===b?FAMILY[code]:FAMILY[code]/2,2,true,LEAN[code]||""],r.code+" : barème, penchant, places comme l'École");
     assert.ok(r.description.length>20,r.code+" : une info-bulle");
   }
 }
@@ -86,7 +86,7 @@ assert.equal(rules.startBuilding(state,"ludus").ok,true);
 rules.advanceTime(state,2);
 assert.equal(rules.buildingLevel(state,"ludus"),1);
 assert.equal(rules.startBuilding(state,"ludus_force").ok,true);
-assert.equal(rules.buildingPlaces(state,"ludus"),1,"1 place, +1 tous les 2 niveaux");
+assert.equal(rules.buildingPlaces(state,"ludus"),1,"1 place au niveau 1 (1 + 2 + … + niveau)");
 // La caractéristique qui fait le gain (Idan, 2026-11-03) : Intelligence, Endurance, Volonté, Dextérité.
 assert.deepEqual(["magic_school","ludus","survival_academy","blade_circle"].map(code=>row(code).apprend_avec),["Intelligence","Endurance","Volonté","Dextérité"]);
 
@@ -150,7 +150,7 @@ assert.match(html,/<strong data-bulle="Le Doctore y endurcit les corps[^"]*">Lud
 assert.match(html,/<strong data-bulle="« On pousse la meule à la place de l'âne\. L'âne, lui, se repose\. »">La Meule<\/strong><span>Force · À construire<\/span>/,"l'info-bulle au survol du nom");
 assert.match(html,/Académie de la survie<\/strong><span>Boucliers · À construire<\/span>/);
 assert.doesNotMatch(html,/Le Four/,"pas d'aile avant l'Académie");
-assert.match(html,/Cercle des Fines Lames<\/strong><span>Dextérité · Niveau 10 · 6 places · garde du corps \+50 %<\/span>/);
+assert.match(html,/Cercle des Fines Lames<\/strong><span>Dextérité · Niveau 10 · 55 places · garde du corps \+50 %<\/span>/);
 assert.match(html,/<strong data-bulle="« La tasse dans une main, l'épée dans l'autre\. Ne rien renverser\. »">Le Salon de thé<\/strong><span>Combat à une main · À construire<\/span>/);
 // Le capitaine : « Entraîner le capitaine ici » dans chaque salle construite de chaque bâtiment, rien dans une aile à
 // construire (Idan, 2026-12-25).
@@ -213,7 +213,7 @@ assert.deepEqual(rules.trainingRooms(state).map(r=>[r.code,r.building,r.trains,r
 // Bâton à l'École de magie, le Combat à deux mains chez les bûcherons et chez les mineurs. Pas de chef à la Caverne.
 assert.equal(require("../game-core/camp-posts.js").postOfBuilding("terror_cave"),null,"pas de chef");
 assert.match(row("terror_cave").description,/Dans la Gueule : « On y entre en héros\. On en ressort en courant\. »/);
-assert.deepEqual([row("baths_sauna").nom,row("baths_sauna").niveaux,row("baths").apprend_avec,row("baths").places_pas],["Le Sauna",5,"Volonté",0]);
+assert.deepEqual([row("baths_sauna").nom,row("baths_sauna").niveaux,row("baths").apprend_avec,row("baths").places],["Le Sauna",5,"Volonté",false]);
 state.company.camp.buildings={baths:{level:2},baths_sauna:{level:1},magic_school:{level:1},magic_room_staff:{level:1},
   lumber_camp:{level:1},lumber_two_handed:{level:1},miners_guild:{level:1},mine_two_handed:{level:1},terror_cave:{level:1},terror_cave_polearms:{level:1}};
 const newRooms=rules.trainingRooms(state);

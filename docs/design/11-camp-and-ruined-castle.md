@@ -510,7 +510,10 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   croiser (« 250 en force et 300 en magie de la vie ! »), lues sur la fiche avec l'équipement, sans les effets
   temporaires ; l'identité (« Je veux une femme Elfe pour garder mon corps ! » : sexe, peuple, culture, origine) ; des
   oui/non (« Je veux qu'il porte une armure lourde. Je veux qu'il sache lancer des sorts de soin »). Les textes et les
-  images (Chatty, à venir) se choisissent par tags, d'après les prérequis du contrat.
+  images (Chatty, à venir) se choisissent par tags, d'après les prérequis du contrat. Les tags d'identité sont dans
+  `requirement-tags.json` (« on va les enregistrer dans un table large ») : Sexiste, Libidineux, Nanophobie, un
+  Supremaciste par peuple, Chlorophilie, Chlorophobie, Oxiotophilie, Herpétophobie, Thériophilie, Snob, Esclavagiste,
+  Pègre, Bourgeois, Sang-mêlé, Pur-sang, Démonophile, Dévot, Crapule et Procédurier.
 - **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
   et gagne un peu de réputation chaque matin (`guard.daily.reputation`, à fixer). Il quitte sa salle d'entraînement et
   sa corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.

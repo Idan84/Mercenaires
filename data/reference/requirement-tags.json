@@ -1,0 +1,326 @@
+{
+  "schema_version": 1,
+  "name": "requirement-tags",
+  "description": "Les tags de prérequis (Idan, 2026-12-30 : « on va les enregistrer dans un table large, je pense qu'on peut également les réutiliser à d'autres endroits... Ca me plait d'avoir des mercenaires raciste et sexistes ! ») : d'abord les contrats de garde du corps (game-core/guard-contracts.js), l'identité du mercenaire. Les tags de caractéristiques par niveau (« [Courageux] ») viendront ensuite.",
+  "columns": [
+    {
+      "key": "tag",
+      "source": "Le nom du tag, tel qu'Idan l'a écrit"
+    },
+    {
+      "key": "famille",
+      "source": "Genre, Peuple, Origine, Sang ou Alignement"
+    },
+    {
+      "key": "cle",
+      "source": "Ce qu'il regarde sur le mercenaire : sexe, peuple, origine (sociale), ascendance, alignement"
+    },
+    {
+      "key": "regle",
+      "source": "parmi : une des valeurs ; hors : aucune des valeurs ; une : une ascendance, n'importe laquelle ; aucune : pas d'ascendance"
+    },
+    {
+      "key": "valeurs",
+      "source": "Les valeurs, écrites comme dans peoples.json, social-origins.json, ancestries.json et alignments.json (sexe : homme, femme)"
+    },
+    {
+      "key": "idan",
+      "source": "La règle dans les mots d'Idan"
+    }
+  ],
+  "row_count": 28,
+  "rows": [
+    {
+      "tag": "Sexiste",
+      "famille": "Genre",
+      "cle": "sexe",
+      "regle": "parmi",
+      "valeurs": [
+        "homme"
+      ],
+      "idan": "Mercenaire doit être un mâle"
+    },
+    {
+      "tag": "Libidineux",
+      "famille": "Genre",
+      "cle": "sexe",
+      "regle": "parmi",
+      "valeurs": [
+        "femme"
+      ],
+      "idan": "Mercenaire doit être une femelle"
+    },
+    {
+      "tag": "Nanophobie",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "hors",
+      "valeurs": [
+        "Nain",
+        "Halfling",
+        "Gnome",
+        "Gobelin"
+      ],
+      "idan": "Le mercenaire ne doit pas être nain, halfling, gnome ou gobelin"
+    },
+    {
+      "tag": "Supremaciste_Orc",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Orc"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Supremaciste_Homme-bête",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Homme-bête"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Supremaciste_Reptilien",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Reptilien"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Supremaciste_Humain",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Humain"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Supremaciste_Halfling",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Halfling"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Supremaciste_Elfe",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Elfe"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Supremaciste_Gobelin",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Gobelin"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Supremaciste_Gnome",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Gnome"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Supremaciste_Ogre",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Ogre"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Supremaciste_Nain",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Nain"
+      ],
+      "idan": "Le mercenaire doit être d'un peuple précis"
+    },
+    {
+      "tag": "Chlorophilie",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Gobelin",
+        "Orc"
+      ],
+      "idan": "Le mercenaire doit être un gobelin ou un orc"
+    },
+    {
+      "tag": "Chlorophobie",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "hors",
+      "valeurs": [
+        "Gobelin",
+        "Orc"
+      ],
+      "idan": "Le mercenaire ne doit pas être un gobelin ou un orc"
+    },
+    {
+      "tag": "Oxiotophilie",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Elfe",
+        "Orc",
+        "Gobelin",
+        "Halfling"
+      ],
+      "idan": "Le mercenaire doit avoir les oreilles pointues (Elfes, Orcs, Gobelins, Halflings)"
+    },
+    {
+      "tag": "Herpétophobie",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "hors",
+      "valeurs": [
+        "Reptilien"
+      ],
+      "idan": "Ne doit pas être Reptilien"
+    },
+    {
+      "tag": "Thériophilie",
+      "famille": "Peuple",
+      "cle": "peuple",
+      "regle": "parmi",
+      "valeurs": [
+        "Homme-bête",
+        "Reptilien"
+      ],
+      "idan": "Homme Bête ou Reptilien"
+    },
+    {
+      "tag": "Snob",
+      "famille": "Origine",
+      "cle": "origine",
+      "regle": "parmi",
+      "valeurs": [
+        "Noble"
+      ],
+      "idan": "Doit être Noble"
+    },
+    {
+      "tag": "Esclavagiste",
+      "famille": "Origine",
+      "cle": "origine",
+      "regle": "parmi",
+      "valeurs": [
+        "Esclave"
+      ],
+      "idan": "Doit être Esclave"
+    },
+    {
+      "tag": "Pègre",
+      "famille": "Origine",
+      "cle": "origine",
+      "regle": "parmi",
+      "valeurs": [
+        "Hors-la-loi"
+      ],
+      "idan": "Doit être Hors-la-loi"
+    },
+    {
+      "tag": "Bourgeois",
+      "famille": "Origine",
+      "cle": "origine",
+      "regle": "hors",
+      "valeurs": [
+        "Esclave",
+        "Hors-la-loi"
+      ],
+      "idan": "Ne doit être ni Esclave ni Hors-la-loi"
+    },
+    {
+      "tag": "Sang-mêlé",
+      "famille": "Sang",
+      "cle": "ascendance",
+      "regle": "une",
+      "valeurs": [],
+      "idan": "Doit avoir une ascendance"
+    },
+    {
+      "tag": "Pur-sang",
+      "famille": "Sang",
+      "cle": "ascendance",
+      "regle": "aucune",
+      "valeurs": [],
+      "idan": "N'en a aucune"
+    },
+    {
+      "tag": "Démonophile",
+      "famille": "Sang",
+      "cle": "ascendance",
+      "regle": "parmi",
+      "valeurs": [
+        "Sang de démon"
+      ],
+      "idan": "Doit avoir du sang de démon"
+    },
+    {
+      "tag": "Dévot",
+      "famille": "Alignement",
+      "cle": "alignement",
+      "regle": "parmi",
+      "valeurs": [
+        "Loyal bon",
+        "Neutre bon",
+        "Chaotique bon"
+      ],
+      "idan": "Doit être bon"
+    },
+    {
+      "tag": "Crapule",
+      "famille": "Alignement",
+      "cle": "alignement",
+      "regle": "parmi",
+      "valeurs": [
+        "Loyal mauvais",
+        "Neutre mauvais",
+        "Chaotique mauvais"
+      ],
+      "idan": "Doit être mauvais"
+    },
+    {
+      "tag": "Procédurier",
+      "famille": "Alignement",
+      "cle": "alignement",
+      "regle": "parmi",
+      "valeurs": [
+        "Loyal bon",
+        "Loyal neutre",
+        "Loyal mauvais"
+      ],
+      "idan": "Doit être loyal"
+    }
+  ]
+}

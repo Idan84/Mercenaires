@@ -124,6 +124,7 @@ jobs:
       - run: node tests/lumber.test.js
       - run: node tests/guard-contracts.test.js
       - run: node tests/guard-campaign.test.js
+      - run: node tests/requirement-tags.test.js
       - run: node tests/mine.test.js
       - run: node tests/palace.test.js
       - run: node tests/persuasion.test.js

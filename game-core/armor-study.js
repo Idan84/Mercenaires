@@ -147,11 +147,10 @@
       if(!(camp.buildingLevel(state,HALL)>0)) return no(TEXT.build);
       const type=nextClass(m);
       if(!type) return no(TEXT.known);
-      const expedition=camp.expeditionOf(state,m.id);
-      if(expedition) return no(Words.missionReason(m,expedition));
-      const busy=busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id);
-      if(busy) return no(busy);
-      if(!inHall(state,m)) return no(Words.fill(TEXT.place||"{Il|Elle} doit s’entraîner ici.",{},Words.isFemale(m)));
+      const blocked=Agenda.studyBlocker({expedition:camp.expeditionOf(state,m.id),missionReason:e=>Words.missionReason(m,e),
+        busy:busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id),inPlace:inHall(state,m),
+        notInPlace:()=>Words.fill(TEXT.place||"{Il|Elle} doit s’entraîner ici.",{},Words.isFemale(m))});
+      if(blocked) return no(blocked);
       if(!retry&&!isCaptain(state,m)&&m[COURSE.offerDay]===state.day) return no("Vous lui en avez déjà parlé aujourd’hui.");
       return {ok:true,type};
     }

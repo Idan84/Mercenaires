@@ -62,5 +62,15 @@
     return null;
   }
 
-  return {createAgenda,pauseOf};
+  // Ce qui le retient d'un apprentissage (armure, poison, dressage) : sa mission (missionReason), ce qui l'occupe déjà
+  // (busy, le sien puis les autres de l'agenda), puis sa salle (sous-rôle de l'entraînement, Idan, 2026-12-30 : inPlace,
+  // sinon notInPlace()). La raison, ou null.
+  function studyBlocker({expedition,missionReason,busy,inPlace,notInPlace}){
+    if(expedition) return missionReason(expedition);
+    if(busy) return busy;
+    if(!inPlace) return notInPlace();
+    return null;
+  }
+
+  return {createAgenda,pauseOf,studyBlocker};
 });

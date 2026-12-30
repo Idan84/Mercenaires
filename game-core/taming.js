@@ -119,11 +119,9 @@
       if(item.tamedBy===m.id) return no("Il l’a déjà apprivoisé.");
       // Un compagnon (le loup ; Idan, 2026-11-07 : « Loup de combat ») : celui qui ne peut pas le monter l'emmène à ses côtés.
       if(tooBig(m,item)) return no("Il est trop grand pour la monter.");
-      const expedition=camp.expeditionOf?.(state,m.id);
-      if(expedition) return no(Words.missionReason(m,expedition));
-      const busy=busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id);
-      if(busy) return no(busy);
-      if(!inWing(state,m,item)) return no(notInWing(m,item));
+      const blocked=Agenda.studyBlocker({expedition:camp.expeditionOf?.(state,m.id),missionReason:e=>Words.missionReason(m,e),
+        busy:busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id),inPlace:inWing(state,m,item),notInPlace:()=>notInWing(m,item)});
+      if(blocked) return no(blocked);
       return {ok:true,item};
     }
     function start(state,mercenaryId,mountId){

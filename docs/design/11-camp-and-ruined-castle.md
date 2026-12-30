@@ -603,6 +603,9 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 - **Ni perte d'affinité, ni curseur de salaire** (Idan, 2026-12-30 : « On vire la perte d'affinité, on remplacera par
   le bonheur après » ; « tu peux aussi virer la politique sociale » ; « non pardon, pas les blessés ») : il touche son
   salaire entier ; seul le curseur des blessés reste à l'Intendance (doc 09 §7).
+- **De l'XP chaque matin de travail** (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! ») :
+  **+5** en Force, Haches (la catégorie), Hachette et Endurance (camp-buildings.json, `xp_travail`). L'arme et la
+  catégorie gagnées font reculer les autres, comme au combat et à l'entraînement ; l'onglet Évolution note « Travail ».
 - **Effet : du bois** (ci-dessous).
 
 **Bois et pierre** (Idan, 2026-11-18 ; règle revue le 2026-12-30) :
@@ -633,7 +636,8 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 
 **La Guilde des mineurs** — salle principale **Le Puits** : **Armes contondantes** (« On y descend avec une lanterne, on
 en remonte avec un marteau. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les mineurs**, comme les
-bûcherons : mêmes places, sans test non plus, sans perte ; **effet : de la pierre**. **Un seul travail à la fois** :
+bûcherons : mêmes places, sans test non plus, sans perte ; **+5 XP** chaque matin de travail en Force, Pic de guerre et
+Constitution (Idan, 2026-12-30) ; **effet : de la pierre**. **Un seul travail à la fois** :
 l'envoyer à la mine le retire de la Cabane (mine dès le lendemain).
 
 **Les dernières armes** (l'Ermitage et le Hall des Berserkers sont abandonnés) :

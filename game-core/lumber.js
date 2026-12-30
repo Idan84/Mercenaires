@@ -147,6 +147,9 @@
     // Le bois ou la pierre d'une journée : rien sans ouvrier ; chacun selon sa Force (avec l'équipement), × le bâtiment et
     // le Village.
     const hallFactor=state=>1+((Number(camp.buildingLevel(state,hall))||0)+(Number(camp.villageLevel?.(state))||0))/C.hallDivisor;
+    // L'XP de chaque ouvrier, chaque matin de travail (camp-buildings.json, xp_travail ; Idan, 2026-12-30 : « Les
+    // bûcherons et les mineurs gagnent de l'xp ! ») ; campaign.js l'applique.
+    const xpGains=(reference?.campBuildings?.rows||[]).find(r=>r.code===hall)?.xp_travail||null;
     const force=m=>camp.statOf?Number(camp.statOf(m,"Force"))||0:stat(m,"Force");
     const workerOutput=(state,m)=>Math.round(C.workerYield*Math.pow(Math.max(0,force(m))/C.forceRef,C.forceExponent)*hallFactor(state));
     // Chaque matin : ceux qui travaillent aujourd'hui rapportent. Blessé, il garde son travail sans y travailler ; un fatigué
@@ -161,18 +164,18 @@
         let gold=0;
         for(const r of report){ r.gold=earnings(state,r.mercenary); gold+=r.gold; }
         state.company.gold=(Number(state.company.gold)||0)+gold;
-        return {workers:report,gold};
+        return {workers:report,gold,xp:xpGains};
       }
       // Cabane et Guilde : du bois ou de la pierre, ce que rapportent ses ouvriers.
       const resource=COURSE.resource;
       let total=0;
       for(const r of report){ r.output=workerOutput(state,r.mercenary); total+=r.output; }
       state.company[resource]=(Number(state.company[resource])||0)+total;
-      return {workers:report,resource,factor:hallFactor(state),total};
+      return {workers:report,resource,factor:hallFactor(state),total,xp:xpGains};
     }
 
     return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
-      reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput};
+      reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains};
   }
 
   return {createLumberRules,HALL,COURSES};

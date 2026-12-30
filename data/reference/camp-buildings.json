@@ -90,6 +90,10 @@
     {
       "key": "niveau_depart",
       "source": "Son niveau au début d'une nouvelle partie (Idan, 2026-12-30 : la Guilde des mineurs et la Cabane du bûcheron, « On va les mettre au niveau 1 lors d'une nouvelle partie ») ; null = pas encore construit"
+    },
+    {
+      "key": "xp_travail",
+      "source": "L'XP gagnée par chaque ouvrier, chaque matin de travail, par caractéristique ou compétence (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! ») ; null = aucune"
     }
   ],
   "rows": [
@@ -115,7 +119,8 @@
       "dans_la_phrase": "le dispensaire",
       "image_amelioration": "upgrade-dispensary",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "baths",
@@ -142,7 +147,8 @@
         "Fatigue réduite de {fatigue}",
         "Mana récupéré par jour +{mana} %"
       ],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "baths_sauna",
@@ -166,7 +172,8 @@
       "dans_la_phrase": "le sauna",
       "image_amelioration": "upgrade-baths_sauna",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_school",
@@ -190,7 +197,8 @@
       "dans_la_phrase": "l’école",
       "image_amelioration": "upgrade-magic_school",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_fire",
@@ -214,7 +222,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_water",
@@ -238,7 +247,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_lightning",
@@ -262,7 +272,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_life",
@@ -286,7 +297,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_necromancy",
@@ -310,7 +322,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_illusion",
@@ -334,7 +347,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_summoning",
@@ -358,7 +372,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_transmutation",
@@ -382,7 +397,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_telekinesis",
@@ -406,7 +422,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "magic_room_staff",
@@ -430,7 +447,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "ludus",
@@ -454,7 +472,8 @@
       "dans_la_phrase": "le Ludus",
       "image_amelioration": "upgrade-ludus",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "ludus_force",
@@ -478,7 +497,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_force",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "ludus_endurance",
@@ -502,7 +522,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_endurance",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "ludus_speed",
@@ -526,7 +547,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_speed",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "ludus_dodge",
@@ -550,7 +572,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_dodge",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "ludus_constitution",
@@ -574,7 +597,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_constitution",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "survival_academy",
@@ -598,7 +622,8 @@
       "dans_la_phrase": "l’Académie",
       "image_amelioration": "upgrade-survival_academy",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "survival_fire",
@@ -622,7 +647,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_fire",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "survival_cold",
@@ -646,7 +672,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_cold",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "survival_lightning",
@@ -670,7 +697,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_lightning",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "survival_poison",
@@ -694,7 +722,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_poison",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "survival_stealth",
@@ -718,7 +747,8 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_stealth",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "blade_circle",
@@ -742,7 +772,8 @@
       "dans_la_phrase": "le Cercle",
       "image_amelioration": "upgrade-blade_circle",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "blade_long",
@@ -766,7 +797,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "blade_short",
@@ -790,7 +822,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "blade_dual",
@@ -814,7 +847,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "blade_single",
@@ -838,7 +872,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "watchtower",
@@ -864,7 +899,8 @@
       "effets_niveau": [
         "Repère {deserteurs} % des déserteurs (Discrétion moyenne)"
       ],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "watchtower_ranged",
@@ -888,7 +924,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "alchemy_lab",
@@ -912,7 +949,8 @@
       "dans_la_phrase": "le Labo",
       "image_amelioration": "upgrade-alchemy_lab",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "alchemy_firearms",
@@ -936,7 +974,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "alchemy_traps",
@@ -960,7 +999,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "lumber_camp",
@@ -984,7 +1024,13 @@
       "dans_la_phrase": "la Cabane",
       "image_amelioration": "upgrade-lumber_camp",
       "effets_niveau": [],
-      "niveau_depart": 1
+      "niveau_depart": 1,
+      "xp_travail": {
+        "Force": 5,
+        "Haches": 5,
+        "Hachette": 5,
+        "Endurance": 5
+      }
     },
     {
       "code": "lumber_two_handed",
@@ -1008,7 +1054,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "miners_guild",
@@ -1032,7 +1079,12 @@
       "dans_la_phrase": "la Guilde",
       "image_amelioration": "upgrade-miners_guild",
       "effets_niveau": [],
-      "niveau_depart": 1
+      "niveau_depart": 1,
+      "xp_travail": {
+        "Force": 5,
+        "Pic de guerre": 5,
+        "Constitution": 5
+      }
     },
     {
       "code": "mine_two_handed",
@@ -1056,7 +1108,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "terror_cave",
@@ -1080,7 +1133,8 @@
       "dans_la_phrase": "la Caverne",
       "image_amelioration": "upgrade-terror_cave",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "terror_cave_polearms",
@@ -1104,7 +1158,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "pleasure_palace",
@@ -1128,7 +1183,8 @@
       "dans_la_phrase": "le Palais",
       "image_amelioration": "upgrade-pleasure_palace",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "pleasure_backroom",
@@ -1152,7 +1208,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "dungeon",
@@ -1176,7 +1233,8 @@
       "dans_la_phrase": "le Cachot",
       "image_amelioration": "upgrade-dungeon",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_barn",
@@ -1200,7 +1258,8 @@
       "dans_la_phrase": "la Grange",
       "image_amelioration": "upgrade-trainer_barn",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_stables",
@@ -1224,7 +1283,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_kennel",
@@ -1248,7 +1308,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_greenhouse",
@@ -1272,7 +1333,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_wallow",
@@ -1296,7 +1358,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_aviary",
@@ -1320,7 +1383,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_lair",
@@ -1344,7 +1408,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_web",
@@ -1368,7 +1433,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_cattery",
@@ -1392,7 +1458,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "trainer_pit",
@@ -1416,7 +1483,8 @@
       "dans_la_phrase": null,
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "canteen",
@@ -1440,7 +1508,8 @@
       "dans_la_phrase": "la cantine",
       "image_amelioration": "upgrade-canteen",
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "cellar",
@@ -1464,7 +1533,8 @@
       "dans_la_phrase": "la cave",
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": null
+      "niveau_depart": null,
+      "xp_travail": null
     },
     {
       "code": "cabinetmaker",
@@ -1488,7 +1558,8 @@
       "dans_la_phrase": "l’Ébéniste",
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": 1
+      "niveau_depart": 1,
+      "xp_travail": null
     },
     {
       "code": "blacksmith",
@@ -1512,7 +1583,8 @@
       "dans_la_phrase": "le Forgeron",
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": 1
+      "niveau_depart": 1,
+      "xp_travail": null
     },
     {
       "code": "pyrotechnist",
@@ -1536,7 +1608,8 @@
       "dans_la_phrase": "le Pyrotechnicien",
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": 1
+      "niveau_depart": 1,
+      "xp_travail": null
     },
     {
       "code": "tailor",
@@ -1560,7 +1633,8 @@
       "dans_la_phrase": "le Couturier",
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": 1
+      "niveau_depart": 1,
+      "xp_travail": null
     },
     {
       "code": "enchanter",
@@ -1584,7 +1658,8 @@
       "dans_la_phrase": "l’Enchanteur",
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": 1
+      "niveau_depart": 1,
+      "xp_travail": null
     },
     {
       "code": "jeweler",
@@ -1608,7 +1683,8 @@
       "dans_la_phrase": "le Bijoutier",
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": 1
+      "niveau_depart": 1,
+      "xp_travail": null
     },
     {
       "code": "tanner",
@@ -1632,7 +1708,8 @@
       "dans_la_phrase": "le Tanneur",
       "image_amelioration": null,
       "effets_niveau": [],
-      "niveau_depart": 1
+      "niveau_depart": 1,
+      "xp_travail": null
     }
   ],
   "row_count": 64

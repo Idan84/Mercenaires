@@ -204,4 +204,39 @@ assert.equal(lumber.entryOf(state,second.id),null);
 rules.removeTraining(state,second.id);
 rules.removeTraining(state,boss.id);
 
-console.log("Cabane du bûcheron : places, jusqu'au retrait, sans refus ni perte d'affinité, rôle quitté en mission et repris, le bois du matin (les bûcherons selon leur Force, × Cabane et Village) — OK");
+// L'XP du travail (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! ») : chaque matin de travail,
+// +5 en Force, Haches, Hachette et Endurance (bûcheron) ; +5 en Force, Pic de guerre et Constitution (mineur). Une arme
+// ou une catégorie gagnée fait reculer les autres (progression.martialSpread) ; l'onglet Évolution note « Travail ».
+assert.deepEqual([cabin.xp_travail,reference.campBuildings.rows.find(r=>r.code==="miners_guild").xp_travail],
+  [{Force:5,Haches:5,Hachette:5,Endurance:5},{Force:5,"Pic de guerre":5,Constitution:5}]);
+assert.equal(reference.campBuildings.rows.find(r=>r.code==="pleasure_palace").xp_travail,null,"le Palais : rien");
+{
+  const {createProgressionRules}=require("../game-core/progression.js");
+  const progression=createProgressionRules({reference});
+  const xpRules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,random:()=>0.999,
+    progression});
+  const camp=xpRules.createCampaign({captain,squad:[7,8,9].map(id=>generator.createMercenary({id,captain}))});
+  const [, woodcutter, miner, idle]=camp.company.roster;
+  camp.company.gold=1000000;
+  assert.equal(xpRules.lumberjacks.send(camp,woodcutter.id).ok,true);
+  assert.equal(xpRules.miners.send(camp,miner.id).ok,true);
+  xpRules.advanceTime(camp,1);
+  // Les causes du jour (progress-history.js : rangées dans le relevé du matin). La catégorie compte sur chacune de ses
+  // armes : la Hachette prend 5 + 5, les autres haches 5.
+  const causes=m=>m.progress?.days?.at(-1)?.c||{};
+  const fromWork=m=>Object.fromEntries(Object.entries(causes(m)).filter(([,by])=>by.travail).map(([key,by])=>[key,by.travail]));
+  const [day]=xpRules.advanceTime(camp,1);
+  assert.deepEqual(day.lumber.workers.map(w=>w.id),[woodcutter.id]);
+  assert.deepEqual(day.mine.workers.map(w=>w.id),[miner.id]);
+  const axes=new Set(reference.skills.rows.filter(r=>r.parent==="Haches").map(r=>r.nom));
+  const cut=fromWork(woodcutter);
+  assert.deepEqual([cut["stats:Force"],cut["stats:Endurance"],cut["martial:Hachette"]],[5,5,10],"bûcheron");
+  assert.ok(Object.keys(cut).filter(k=>k.startsWith("martial:")).every(k=>axes.has(k.slice(8))&&(k==="martial:Hachette"||cut[k]===5)),"rien d'autre que les haches");
+  assert.deepEqual(fromWork(miner),{"stats:Force":5,"stats:Constitution":5,"martial:Pic de guerre":5},"mineur");
+  assert.deepEqual(fromWork(idle),{},"sans travail, rien");
+  // Le recul des autres armes : au détriment des autres, comme au combat (la moitié du gain).
+  const losses=m=>Object.values(causes(m)).reduce((sum,by)=>sum+(Number(by.detriment)||0),0);
+  assert.ok(losses(woodcutter)<0,"le bûcheron recule ailleurs");
+}
+
+console.log("Cabane du bûcheron : places, jusqu'au retrait, sans refus ni perte d'affinité, rôle quitté en mission et repris, le bois du matin (les bûcherons selon leur Force, × Cabane et Village), l'XP du travail — OK");

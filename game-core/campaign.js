@@ -127,6 +127,21 @@
       m.reputation=(Number(m.reputation)||0)+amount;
       if(m.reputationBreakdown) m.reputationBreakdown.careerDelta=m.reputationCareerDelta;
     }
+    // Des points d'XP par nom de caractéristique ou de compétence ({Force: 5, Hachette: 5}), au format de progression.js :
+    // une arme, une catégorie ou un style gagné fait reculer les autres, comme au combat et à l'entraînement
+    // (progression.martialSpread). Ce qu'il n'a pas est ignoré. La cause va à l'onglet Évolution.
+    function gainNamedXp(m,gains,cause){
+      if(!m||!gains||!progression) return;
+      const xp={};
+      for(const [name,value] of Object.entries(gains)){
+        if(m.stats&&name in m.stats){ (xp.stats||(xp.stats={}))[name]=value; continue; }
+        const group=Object.keys(m.skills||{}).find(g=>name in (m.skills[g]||{}));
+        if(group) ((xp.skills||(xp.skills={}))[group]||(xp.skills[group]={}))[name]=value;
+      }
+      if(xp.skills?.martial&&progression.martialSpread) xp.skills.martial=progression.martialSpread(m,xp.skills.martial);
+      const apply=()=>progression.apply(m,xp);
+      if(progressRules) progressRules.track(m,cause,apply); else apply();
+    }
     // Le livre de comptes de chacun (ledger.js ; Idan, 2026-12-10 : l'onglet Contrat) : ce qu'il coûte, touche, rapporte.
     const ledgerRules=Ledger?Ledger.createLedgerRules():null;
     const itemValues=ItemValue?ItemValue.createItemValues({reference}):null;
@@ -1604,6 +1619,9 @@
         ledgerRules.addGoods(w.mercenary,done.resource,w.output,state.day);
         ledgerRules.addEarned(w.mercenary,done.resource,w.output*resourcePrice(state,done.resource),state.day);
       }
+      // L'XP du travail (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! ») : chaque ouvrier qui a
+      // travaillé ce matin (camp-buildings.json, xp_travail) ; l'onglet Évolution note « Travail ».
+      for(const done of [lumber,mine,palace]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,done.xp,"travail");
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.

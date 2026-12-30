@@ -55,7 +55,8 @@ function campWorkPresence(c,code){
   const course=Object.keys(CAMP_WORKS).find(k=>campWorkRules(k)?.HALL===code),rules=course?campWorkRules(course):null;
   if(!c||!rules||!(rules.slots(c)>0)) return null;
   const copy=campWorkCopy(course).panel||{},labels=game.referenceData?.persuasionDialogue?.labels||{};
-  const entries=rules.entriesOf(c),n=entries.length,nobody="Personne aujourd’hui";
+  // Sa propre clé (work:…) : la Cabane et la Guilde ont aussi « À l'entraînement » (Idan, 2026-12-30).
+  const entries=rules.entriesOf(c),n=entries.length,nobody="Personne aujourd’hui",key="work:"+code;
   const cards=entries.map(entry=>{
     const m=c.company.roster.find(x=>x.id===entry.id);
     if(!m) return "";
@@ -63,8 +64,8 @@ function campWorkPresence(c,code){
       rules.workerOutput?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(m))):""].filter(Boolean);
     return presenceCard(m,{detail:notes.join(" · ")});
   }).filter(Boolean);
-  return {html:presenceButton(code,copy.title||"",n?`${fmt(n)} mercenaire${n>1?"s":""}`:nobody),
-    panneau:presenceSheet(code,{title:copy.title||"",places:{used:n,total:rules.slots(c)},cards,empty:nobody})};
+  return {html:presenceButton(key,copy.title||"",n?`${fmt(n)} mercenaire${n>1?"s":""}`:nobody),
+    panneau:presenceSheet(key,{title:copy.title||"",places:{used:n,total:rules.slots(c)},cards,empty:nobody})};
 }
 if(typeof parcheminUi!=="undefined") parcheminUi.brique("ouvriers",({c,code,level})=>level?campWorkPresence(c,code):"");
 

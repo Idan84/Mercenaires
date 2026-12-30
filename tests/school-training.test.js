@@ -94,7 +94,8 @@ const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>
 const captain=generator.createCaptain({id:1});
 const state=rules.createCampaign({captain,squad:[2,3,4,5,6,7].map(id=>generator.createMercenary({id,captain}))});
 const [, wounded, steward, mage, ...others]=state.company.roster;
-assert.equal(rules.runSchoolDay(state),null,"pas d'École : pas d'entraînement");
+state.company.camp.buildings={};
+assert.equal(rules.runSchoolDay(state),null,"pas de salle : pas d'entraînement");
 assert.deepEqual(rules.schoolRooms(state),[]);
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:2,construction:null}};
 assert.deepEqual(rules.schoolRooms(state).map(r=>[r.code,r.school,r.level,r.places]),[["magic_school",null,3,2],["magic_room_fire","Feu",2,2]]);

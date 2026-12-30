@@ -50,6 +50,10 @@
     {
       "key": "briques",
       "source": "Les briques sous l'en-tête, dans l'ordre ; une liste dans la liste = un menu"
+    },
+    {
+      "key": "tableau",
+      "source": "Le tableau du centre, en attendant la carte du lieu (Idan, 2026-12-30 : « Au centre, un tableau pour naviguer vers les salles ») : les lieux qu'il montre ; null = le bâtiment et ses salles"
     }
   ],
   "rows": [
@@ -63,7 +67,9 @@
         "terror_cave",
         "survival_academy",
         "alchemy_lab",
-        "pleasure_palace"
+        "pleasure_palace",
+        "lumber_camp",
+        "miners_guild"
       ],
       "salles_de": [],
       "lieu": null,
@@ -81,7 +87,8 @@
           "ouvriers"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "salle_entrainement",
@@ -108,7 +115,8 @@
           "entrainement"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "grange",
@@ -133,7 +141,8 @@
           "entrainement"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "salle_grange",
@@ -156,7 +165,8 @@
           "apprivoiser_salle"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "cachot",
@@ -178,7 +188,8 @@
           "discussion_approfondie"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "dispensaire",
@@ -198,7 +209,8 @@
         "medecin",
         "blesses",
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "bains",
@@ -217,7 +229,8 @@
       "briques": [
         "fatigues",
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "sauna",
@@ -236,7 +249,8 @@
       "briques": [
         "entrainement",
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "ecole",
@@ -266,7 +280,8 @@
           "nom": "Gestion de l’école"
         },
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "salle_ecole",
@@ -293,7 +308,8 @@
           "nom": "La salle"
         },
         "offre_salle_ecole"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "cantine",
@@ -323,7 +339,8 @@
           "classe": "canteen-level",
           "nom": "Amélioration de la Cantine"
         }
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "dortoir",
@@ -353,7 +370,8 @@
           "classe": "dorm-rows",
           "nom": ""
         }
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "construction_dortoir",
@@ -384,8 +402,29 @@
           "classe": "dorm-rows",
           "nom": ""
         }
+      ],
+      "tableau": null
+    },
+    {
+      "cle": "village",
+      "nom": "Le Village",
+      "pour": [
+        "village"
+      ],
+      "salles_de": [],
+      "lieu": "village",
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet",
+      "titre": "Village",
+      "entete": "header",
+      "avant": [],
+      "sous_titre": "",
+      "briques": [],
+      "tableau": [
+        "lumber_camp",
+        "miners_guild"
       ]
     }
   ],
-  "row_count": 13
+  "row_count": 14
 }

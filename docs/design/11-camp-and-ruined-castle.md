@@ -516,6 +516,13 @@ l'aptitude (la Dextérité « pour pas en mettre partout ! »). Labo 1 : ~13 jou
 médiane (~5 avec un Alchimiste à 48), ~3 pour les 10 % meilleurs. **Un seul apprentissage à la fois** (sort, armure ou
 empoisonnement).
 
+**Le Village** (Idan, 2026-12-30 : « On ajoute une icone Village en bas à gauche […] elle ouvre justement vers une
+vue avec guilde des mineurs et cabane du bucheron. On va les mettre au niveau 1 lors d'une nouvelle partie ») : le
+picto Village de la barre du bas (le petit village, l'ancienne icône de Construction ; Construction attend la sienne)
+ouvre sa vue : le fond noir, son parchemin, et au centre le tableau de ses bâtiments (doc 23), la Cabane du bûcheron et
+la Guilde des mineurs. Toutes deux sont **au niveau 1 dès le début d'une partie** (`camp-buildings.json`,
+`niveau_depart`) et ne sont plus dans le menu du Château.
+
 **La Cabane du bûcheron** — salle principale **Le Billot** : **Haches** (« On fend du bois toute la journée. Le bois,
 lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (corvée, Idan,
 2026-11-04) :

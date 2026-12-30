@@ -2299,6 +2299,8 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
    relâchement ; grisés, le lieu où l'on est (« quand on est sur le château, on le grise ») et le Marchand sans marchand. */
 .hud-nav{position:relative;display:block;flex:none;width:calc(var(--hb-B) * var(--bb-p));height:calc(var(--hb-B) * var(--bb-p));padding:0;border:0;border-radius:calc(var(--hb-B) * .12);background:none;cursor:pointer;transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .15s}
 .hud-nav-img{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 6px #000c);pointer-events:none}
+/* L'icône attendue (Construction, Idan, 2026-12-30) : la case d'attente, à la taille d'un picto, claire sur la barre. */
+.hud-nav .image-attente{width:100%;height:100%;border-color:#c8b08a99;background:repeating-linear-gradient(-45deg,#c8b08a33 0 6px,transparent 6px 12px)}
 /* La chope (Taverne), le Marchand et la bulle des Discussions paraissent plus grands que les autres : leur image à 75 %
    au lieu de 80 % (Idan, 2026-11-28 : « Le bouton à l'icone de chope doit lui perdre 25% […] celui du marchand aussi »,
    puis « Ok » pour la bulle), dans la même place. */

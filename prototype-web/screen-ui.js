@@ -38,13 +38,14 @@ function floatFrame(el){
 // Il se déduit des panneaux visibles, sans toucher aux modules qui les affichent ; styles.css
 // en tire la mise en page (accueil = logo + menu sur le château). Purement visuel.
 const SCREEN_PANELS=[["mission","mission-panel"],["gameover","game-over-panel"],["creation","creation-wizard"],["intro","intro-panel"],["camp","game-panel"],["setup","setup-panel"]];
-const CAMP_SCENES=["company","dormitory","memorial","mercenaries","tavern","quartermaster","merchant","building"];
+const CAMP_SCENES=["company","dormitory","memorial","mercenaries","tavern","quartermaster","merchant","building","village"];
 
 // Scènes sans bouton retour (Idan, 2026-10-30) : un clic hors du cadre ramène au camp.
 const CAMP_SCENES_CLOSED_FROM_OUTSIDE=["mercenaries"];
 // Mes mercenaires s'ouvre dans le dortoir, à droite de son parchemin (Idan, 2026-12-22 : « ouvrir cette fenêtre tout en
 // gardant le menu à gauche ») : la scène garde son nom, le panneau est celui du dortoir.
-const campScenePanelOf=scene=>scene==="mercenaries"?"dormitory":scene;
+// Le Village (Idan, 2026-12-30) s'affiche dans le panneau des bâtiments (camp-buildings-ui.js, openVillage).
+const campScenePanelOf=scene=>scene==="mercenaries"?"dormitory":scene==="village"?"building":scene;
 
 // Les lieux des barres (Idan, 2026-11-14) : le bouton du lieu où l'on est (le château compris) est marqué ; en bas, il
 // est grisé (« quand on est sur le château, on le grise »). La Taverne (Idan, 2026-12-01 : « le désactiver uniquement sur
@@ -90,6 +91,7 @@ function openCampScene(scene="home"){
   document.body.dataset.campScene=target;
   if(target==="merchant"&&!samePanel&&typeof merchantHome!=="undefined") merchantHome.enter();
   if(target==="memorial"&&typeof enterMemorial==="function") enterMemorial();
+  if(target==="village"&&typeof openVillage==="function") openVillage();
   // Au Dortoir, le parchemin Construction refermé à chaque arrivée (Idan, 2026-12-26) ; pas en revenant de sa liste.
   if(target==="dormitory"&&!samePanel&&typeof setDormitoryBuild==="function") setDormitoryBuild(false);
   if(target==="mercenaries"&&typeof renderMercenaryRoster==="function") renderMercenaryRoster();

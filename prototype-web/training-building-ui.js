@@ -22,7 +22,8 @@
 // « Académie de la survie […] Ici rien de particulier, comme le Ludus ») l'Académie de la survie, le Labo d'alchimie,
 // la Grange du dresseur, le Palais des plaisirs (ceux qui y travaillent : la brique « ouvriers », lumber-ui.js) et le
 // Cachot (sa page : les prisonniers, dungeon-ui.js). Leurs actions (apprendre, apprivoiser, corvées, cachot) passent
-// par le menu Discuter de la fiche (full-sheet-ui.js). La Cabane et la Guilde gardent l'ancienne page pour l'instant.
+// par le menu Discuter de la fiche (full-sheet-ui.js). Puis la Cabane et la Guilde (Idan, 2026-12-30), au Village.
+// Sans carte, le tableau des salles au centre, en attendant les vues de Chatty (parchemin-ui.js, tableau).
 // Les parchemins sont écrits par le template (parchemin-ui.js) d'après leurs pages (data/reference/parchemins.json) :
 // « batiment_entrainement » et « salle_entrainement », « grange » et « salle_grange » (la Grange du dresseur et ses
 // montures : barn-ui.js) ; ce module garde la navigation (salle ouverte, fenêtre, menu du lieu, Échap).
@@ -56,7 +57,9 @@ const trainingBuildingUi=(()=>{
     if(room) plans=false;
     const key=room||code;
     const court=!room&&map()?.has(code)?map().render(c,code,plans):"";
-    box.innerHTML=court+parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans});
+    // Sans carte (le Ludus, l'Académie en ont une), le tableau des salles au centre (parchemin-ui.js, tableau).
+    const board=map()?.has(code)?"":parcheminUi.tableau(parcheminUi.pageOf(code),{c,code,current:room||code});
+    box.innerHTML=court+parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans})+board;
   }
   function show(key){
     room=key||"";plans=false;
@@ -91,6 +94,15 @@ const trainingBuildingUi=(()=>{
       if(!box.classList.contains("training-building")) return;
       const target=event.target.closest?.("[data-carte-salle]");
       if(target&&map()){ event.stopPropagation();map().enter(target,show);return; }
+      // Le tableau du centre : une salle, ou le bâtiment lui-même ; au Village, un de ses bâtiments.
+      const card=event.target.closest?.("[data-tableau]");
+      if(card){
+        event.stopPropagation();
+        const key=card.dataset.tableau;
+        if(buildingPageCode==="village") openBuildingPage(key);
+        else show(key===buildingPageCode?"":key);
+        return;
+      }
       const open=event.target.closest?.("[data-training-plans]"),close=event.target.closest?.("[data-training-plans-close]");
       if(!open&&!close) return;
       event.stopPropagation();

@@ -236,10 +236,11 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 
 // Les autres bâtiments qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
 // bâtiments ») ; ceux qui ont une fonction en plus gardent leur page pour l'instant.
-// Puis l'Académie, le Labo, la Grange, le Palais et le Cachot (Idan, 2026-12-26) ; pas encore la Cabane ni la Guilde.
-for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon"])
+// Puis l'Académie, le Labo, la Grange, le Palais et le Cachot (Idan, 2026-12-26) ; puis la Cabane et la Guilde, au Village
+// (Idan, 2026-12-30).
+for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon",
+  "lumber_camp","miners_guild"])
   assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
-for(const code of ["lumber_camp","miners_guild"]) assert.equal(run(`trainingBuildingUi.handles("${code}")`),false,code);
 // Le Cercle : la carte du Maître des lames ; rien sous le niveau (la paie des gardes du corps est dans la phrase
 // « Améliorer » et le journal).
 levels.blade_circle=2;effects={bodyguardPay:.1};
@@ -250,8 +251,15 @@ assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\
 assert.match(html,/<span class="cd-titre">Maître des lames<\/span>/);
 assert.match(html,/data-presence-open="blade_circle"/);
 assert.match(html,/<b>Améliorer le Cercle<\/b><small>Garde du corps mieux payée<\/small>/);
+// Le tableau du centre (Idan, 2026-12-30) : le bâtiment et ses salles ; une salle pas encore bâtie, grisée.
+const board=html.slice(html.indexOf('<nav class="tableau-lieux"'));
+assert.deepEqual([...board.matchAll(/data-tableau="([a-z_]+)"/g)].map(m=>m[1]),["blade_circle","blade_long","blade_short","blade_dual","blade_single"]);
+assert.match(board,/class="tableau-carte is-actuelle" data-tableau="blade_circle" aria-current="true">[\s\S]*?<strong>Cercle des Fines Lames<\/strong><small>Niveau 2<\/small>/);
+assert.match(board,/data-tableau="blade_long" disabled>[\s\S]*?<small>À construire<\/small>/);
 click("[data-training-plans]");
-assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
+const plansAt=box.innerHTML.indexOf('<section class="dorm-sheet plans"');
+const plansWindow=box.innerHTML.slice(plansAt,box.innerHTML.indexOf("</section>",plansAt));
+assert.deepEqual([...plansWindow.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
   ["La Salle des Miroirs","Le Boudoir","Le Bal masqué","Le Salon de thé"]);
 click("[data-training-plans-close]");
 // La Tour de guet : pas de maître ; rien sous le niveau ; une seule salle, Le Créneau.
@@ -262,7 +270,9 @@ assert.doesNotMatch(html,/stn-detail|Repère 40 %/);
 assert.doesNotMatch(html,/cd-titre|data-post-picker/,"pas d'instructeur");
 assert.match(html,/<b>Améliorer la Tour de guet<\/b><small>\+1 place · Repère mieux les déserteurs<\/small>/);
 click("[data-training-plans]");
-assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),["Le Créneau"]);
+// Les noms de la fenêtre seule (le tableau du centre a les siens).
+const towerAt=box.innerHTML.indexOf('<section class="dorm-sheet plans"');
+assert.deepEqual([...box.innerHTML.slice(towerAt,box.innerHTML.indexOf("</section>",towerAt)).matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),["Le Créneau"]);
 click("[data-training-plans-close]");
 levels.watchtower_ranged=1;
 assert.deepEqual(JSON.parse(run('JSON.stringify(trainingBuildingUi.places(game.campaign,"watchtower"))')),

@@ -66,7 +66,10 @@ for(const code of ["survival_fire","alchemy_traps","pleasure_backroom"]) assert.
 assert.equal(P.pageOf("trainer_barn").cle,"grange");
 for(const code of ["trainer_stables","trainer_kennel","trainer_aviary","trainer_pit"]) assert.equal(P.pageOf(code).cle,"salle_grange",code);
 assert.equal(P.pageOf("dungeon").cle,"cachot");
-for(const code of ["lumber_camp","miners_guild","cellar"]) assert.equal(P.pageOf(code),null,code);
+// La Cabane et la Guilde au template (Idan, 2026-12-30), au Village ; la Cave, pas encore.
+for(const code of ["lumber_camp","miners_guild"]) assert.equal(P.pageOf(code).cle,"batiment_entrainement",code);
+assert.equal(P.pageOf("cellar"),null);
+assert.deepEqual([P.pageOf("village").cle,P.pageOf("village").tableau],["village",["lumber_camp","miners_guild"]]);
 
 // Le rendu : l'en-tête, les briques dans l'ordre, le menu, puis les panneaux et les fenêtres.
 let html=P.render(P.pageOf("ludus"),{c:{},code:"ludus",plans:true});
@@ -105,7 +108,7 @@ for(const f of ["lumber-ui.js","dungeon-ui.js"]) vm.runInContext(fs.readFileSync
 const campagne={day:4,company:{roster:[{id:"a",name:"Aldo"}]}};
 levels.pleasure_palace=1;levels.dungeon=1;
 html=P.render(P.pageOf("pleasure_palace"),{c:campagne,code:"pleasure_palace"});
-assert.match(html,/<button data-presence-open="pleasure_palace">Au Palais · 1 mercenaire<\/button>/,"ceux qui travaillent au Palais");
+assert.match(html,/<button data-presence-open="work:pleasure_palace">Au Palais · 1 mercenaire<\/button>/,"ceux qui travaillent au Palais");
 assert.match(html,/<aside class="presence">Au Palais 1\/2 <div class="carte-m">Aldo dès demain<\/div><\/aside>/);
 assert.doesNotMatch(html,/À l’entraînement/,"le hall du Palais n'apprend rien");
 html=P.render(P.pageOf("dungeon"),{c:campagne,code:"dungeon"});

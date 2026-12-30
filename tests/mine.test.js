@@ -44,7 +44,9 @@ const [, first, second, third, fourth]=state.company.roster;
 state.company.gold=1000000;
 state.company.intendantId=null;
 
-// Il faut la Guilde ; 1 mineur par niveau.
+// Il faut la Guilde ; 1 mineur par niveau. Elle est là dès le début d'une partie, au niveau 1 (Idan, 2026-12-30).
+assert.deepEqual(state.company.camp.buildings.miners_guild,{level:1,construction:null});
+state.company.camp.buildings={};
 assert.equal(mine.canSend(state,first).reason,"Il faut d’abord construire la Guilde des mineurs.");
 state.company.camp.buildings={miners_guild:{level:2,construction:null},lumber_camp:{level:1,construction:null}};
 assert.equal(mine.slots(state),2);

@@ -94,6 +94,10 @@
     {
       "key": "effets_niveau",
       "source": "Ce que fait le niveau atteint, hors des parchemins (rien sous le nom d'un parchemin, Idan, 2026-12-27 : « Vire la ligne sous le nom. Elle ne doit jamais etre là ») : la ligne d'état des salles (Construction) et le journal du matin, avec leurs variables : {fatigue} jours de fatigue en moins, {mana} % de mana par jour, {garde} % de paie de garde du corps, {deserteurs} % de déserteurs repérés ; une ligne dont une variable n'a pas de valeur (une fatigue de 0) ne s'affiche pas ; [] = rien"
+    },
+    {
+      "key": "niveau_depart",
+      "source": "Son niveau au début d'une nouvelle partie (Idan, 2026-12-30 : la Guilde des mineurs et la Cabane du bûcheron, « On va les mettre au niveau 1 lors d'une nouvelle partie ») ; null = pas encore construit"
     }
   ],
   "rows": [
@@ -120,7 +124,8 @@
       "amelioration": "Blessures plus courtes",
       "dans_la_phrase": "le dispensaire",
       "image_amelioration": "upgrade-dispensary",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "baths",
@@ -148,7 +153,8 @@
       "effets_niveau": [
         "Fatigue réduite de {fatigue}",
         "Mana récupéré par jour +{mana} %"
-      ]
+      ],
+      "niveau_depart": null
     },
     {
       "code": "baths_sauna",
@@ -173,7 +179,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "le sauna",
       "image_amelioration": "upgrade-baths_sauna",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_school",
@@ -198,7 +205,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "l’école",
       "image_amelioration": "upgrade-magic_school",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_fire",
@@ -223,7 +231,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_water",
@@ -248,7 +257,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_lightning",
@@ -273,7 +283,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_life",
@@ -298,7 +309,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_necromancy",
@@ -323,7 +335,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_illusion",
@@ -348,7 +361,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_summoning",
@@ -373,7 +387,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_transmutation",
@@ -398,7 +413,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_telekinesis",
@@ -423,7 +439,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "magic_room_staff",
@@ -448,7 +465,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "ludus",
@@ -473,7 +491,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "le Ludus",
       "image_amelioration": "upgrade-ludus",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "ludus_force",
@@ -498,7 +517,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_force",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "ludus_endurance",
@@ -523,7 +543,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_endurance",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "ludus_speed",
@@ -548,7 +569,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_speed",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "ludus_dodge",
@@ -573,7 +595,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_dodge",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "ludus_constitution",
@@ -598,7 +621,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_constitution",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "survival_academy",
@@ -623,7 +647,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "l’Académie",
       "image_amelioration": "upgrade-survival_academy",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "survival_fire",
@@ -648,7 +673,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_fire",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "survival_cold",
@@ -673,7 +699,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_cold",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "survival_lightning",
@@ -698,7 +725,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_lightning",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "survival_poison",
@@ -723,7 +751,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_poison",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "survival_stealth",
@@ -748,7 +777,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_stealth",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "blade_circle",
@@ -775,7 +805,8 @@
       "image_amelioration": "upgrade-blade_circle",
       "effets_niveau": [
         "Garde du corps +{garde} %"
-      ]
+      ],
+      "niveau_depart": null
     },
     {
       "code": "blade_long",
@@ -800,7 +831,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "blade_short",
@@ -825,7 +857,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "blade_dual",
@@ -850,7 +883,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "blade_single",
@@ -875,7 +909,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "watchtower",
@@ -902,7 +937,8 @@
       "image_amelioration": "upgrade-watchtower",
       "effets_niveau": [
         "Repère {deserteurs} % des déserteurs (Discrétion moyenne)"
-      ]
+      ],
+      "niveau_depart": null
     },
     {
       "code": "watchtower_ranged",
@@ -927,7 +963,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "alchemy_lab",
@@ -952,7 +989,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "le Labo",
       "image_amelioration": "upgrade-alchemy_lab",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "alchemy_firearms",
@@ -977,7 +1015,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "alchemy_traps",
@@ -1002,7 +1041,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "lumber_camp",
@@ -1027,7 +1067,8 @@
       "amelioration": "Plus de bois, progrès plus rapides",
       "dans_la_phrase": "la Cabane",
       "image_amelioration": "upgrade-lumber_camp",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": 1
     },
     {
       "code": "lumber_two_handed",
@@ -1052,7 +1093,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "miners_guild",
@@ -1077,7 +1119,8 @@
       "amelioration": "Plus de pierre, progrès plus rapides",
       "dans_la_phrase": "la Guilde",
       "image_amelioration": "upgrade-miners_guild",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": 1
     },
     {
       "code": "mine_two_handed",
@@ -1102,7 +1145,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "terror_cave",
@@ -1127,7 +1171,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": "la Caverne",
       "image_amelioration": "upgrade-terror_cave",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "terror_cave_polearms",
@@ -1152,7 +1197,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "pleasure_palace",
@@ -1177,7 +1223,8 @@
       "amelioration": "Plus d’or chaque jour",
       "dans_la_phrase": "le Palais",
       "image_amelioration": "upgrade-pleasure_palace",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "pleasure_backroom",
@@ -1202,7 +1249,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "dungeon",
@@ -1227,7 +1275,8 @@
       "amelioration": "Une cellule de plus",
       "dans_la_phrase": "le Cachot",
       "image_amelioration": "upgrade-dungeon",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_barn",
@@ -1252,7 +1301,8 @@
       "amelioration": "Ses salles peuvent monter d’un niveau",
       "dans_la_phrase": "la Grange",
       "image_amelioration": "upgrade-trainer_barn",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_stables",
@@ -1277,7 +1327,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_kennel",
@@ -1302,7 +1353,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_greenhouse",
@@ -1327,7 +1379,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_wallow",
@@ -1352,7 +1405,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_aviary",
@@ -1377,7 +1431,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_lair",
@@ -1402,7 +1457,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_web",
@@ -1427,7 +1483,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_cattery",
@@ -1452,7 +1509,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "trainer_pit",
@@ -1477,7 +1535,8 @@
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "canteen",
@@ -1502,7 +1561,8 @@
       "amelioration": "Bien manger est une vraie expérience",
       "dans_la_phrase": "la cantine",
       "image_amelioration": "upgrade-canteen",
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     },
     {
       "code": "cellar",
@@ -1527,7 +1587,8 @@
       "amelioration": "Un duel chaque soir, et des paris",
       "dans_la_phrase": "la cave",
       "image_amelioration": null,
-      "effets_niveau": []
+      "effets_niveau": [],
+      "niveau_depart": null
     }
   ],
   "row_count": 57

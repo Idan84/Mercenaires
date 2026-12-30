@@ -104,8 +104,8 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 
 | Page | Pour | Briques |
 |---|---|---|
-| `batiment_entrainement` | Ludus, Cercle des Fines Lames, Tour de guet, Caverne de la terreur, Académie de la survie, Labo d'alchimie, Palais des plaisirs | `maitre`, menu (`construire_salle`, `entrainement`, `ouvriers`), `ameliorer` |
-| `salle_entrainement` | Les salles de ces sept bâtiments | menu (`entrainement`), `ameliorer` |
+| `batiment_entrainement` | Ludus, Cercle des Fines Lames, Tour de guet, Caverne de la terreur, Académie de la survie, Labo d'alchimie, Palais des plaisirs, Cabane du bûcheron, Guilde des mineurs | `maitre`, menu (`construire_salle`, `entrainement`, `ouvriers`), `ameliorer` |
+| `salle_entrainement` | Les salles de ces neuf bâtiments | menu (`entrainement`), `ameliorer` |
 | `grange` | La Grange du dresseur | `maitre`, menu (`construire_salle`, `montures`, `apprivoiser`, `entrainement`), `ameliorer` |
 | `salle_grange` | Les salles de la Grange (Écuries, Chenil, Serre, Souille, Volière…) | menu (`entrainement`, `montures_salle`, `apprivoiser_salle`), `ameliorer` |
 | `cachot` | Le Cachot | menu (`prisonniers`, `discussion_approfondie`), `ameliorer` |
@@ -117,12 +117,29 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `cantine` | La Cantine (article, titre « Cantine », sans header) | `plat_nom`, `plat_image`, `plat_phrase`, `changer_menu`, section « Amélioration de la Cantine » (`boissons`, `ameliorer`) |
 | `dortoir` | Le Dortoir (div, sans header ; sous-titre `sous_titre_dortoir`) | `jauge_dortoir`, `quartiers_dortoir`, `lieutenants_dortoir`, `filet`, groupe (`mes_mercenaires`, `construction_dortoir`) |
 | `construction_dortoir` | Le parchemin Construction du Dortoir (sans sous-titre) | `fermer_construction`, `chantier_dortoir`, `esclaves`, groupe (`agrandir_dortoir`, `ameliorer_dortoir`, `quartier_dortoir`, `chambre_vip`) |
+| `village` | Le Village (titre « Village », sans sous-titre) ; tableau : la Cabane du bûcheron, la Guilde des mineurs | aucune pour l'instant |
+
+## Le tableau du centre
+
+En attendant la carte d'un lieu (Idan, 2026-12-30 : « On crée la vue pré carte interactive : Fond noir / Parchemin à
+gauche avec ses boutons. Au centre, un tableau pour naviguer vers les salles. On remplacera ce tableau par les vues de
+chatty petit à petit ») : sur le fond noir, à droite du parchemin, une carte par lieu, avec sa vignette 16:9 (la case
+d'attente), son nom et son état (« Niveau N », « En chantier », « À construire ») ; un clic ouvre la salle dans le même
+parchemin, ou le bâtiment lui-même. Une salle pas encore bâtie est grisée, comme à l'École ; celle où l'on est est
+marquée. Le tableau s'efface quand un panneau s'ouvre à droite du parchemin (les mercenaires présents, la fenêtre
+Construction des salles).
+
+- Les bâtiments au template `batiment_entrainement`, `grange` et `cachot` qui n'ont pas de carte (le Ludus et
+  l'Académie en ont une) : le bâtiment et ses salles ; rien pour un bâtiment sans salle (le Cachot).
+- Le Village (le picto Village de la barre du bas) : ses bâtiments (la colonne `tableau` de sa page) ; un clic ouvre la
+  page du bâtiment. Ils ne sont plus dans le menu du Château.
 
 ## À venir
 
 L'Académie, le Labo, la Grange, le Palais et le Cachot sont passés sur le template (Idan, 2026-12-26 : « Ici rien de
 particulier, comme le Ludus ») ; leurs actions (apprendre, apprivoiser, corvées, cachot) passent par le menu Discuter
-de la fiche. Restent : la Cabane du bûcheron, la Guilde des mineurs et la Cave ; ceux qui travaillent au Palais (des
+de la fiche. La Cabane du bûcheron et la Guilde des mineurs y sont passées (Idan, 2026-12-30). Reste la Cave ; ceux
+qui travaillent au Palais (des
 détails à voir, une variante des mercenaires présents) ; les animaux interactifs de la Grange ; puis les autres pages
 du jeu (l'Intendance, le Marchand, les mercenaires présents).
 

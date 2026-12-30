@@ -5,11 +5,13 @@ const CampJournal=(()=>{
   const model=CompanyChronicle,{title,faces,member,candidate,fallen,agreed,status,required}=model;
   const dialog=()=>$("company-journal");
   const pictures={gold:"hud/picto-or",heal:"fiche/emblemes/regeneration",merchant:"hud/pictos-bas/marchand",
-    march:"hud/pictos-bas/combat",swords:"hud/pictos-bas/combat",build:"hud/pictos-bas/construction",
+    march:"hud/pictos-bas/combat",swords:"hud/pictos-bas/combat",build:null,
     alert:"hud/pictos-bas/discussions",back:"hud/pictos-bas/chateau",up:"fiche/emblemes/vol",
     book:"hud/pictos-bas/journal",tavern:"journal/chope",guest:"journal/usurier",purse:"journal/bourse",
     bird:"journal/pigeon",pigeon:"hud/pictos-bas/nouvelles",left:"kit/fleches/gauche",right:"kit/fleches/droite"};
-  const icon=(key,size,cl="art")=>`<img class="${cl}" src="assets/${pictures[key]||pictures.book}.webp" width="${size}" height="${size}" alt="">`;
+  // Une image attendue (null : l'icône de Construction, Idan, 2026-12-30) : la case d'attente à sa place.
+  const icon=(key,size,cl="art")=>pictures[key]===null?`<span class="${cl} image-attente" style="width:${size}px;height:${size}px" aria-hidden="true"></span>`
+    :`<img class="${cl}" src="assets/${pictures[key]||pictures.book}.webp" width="${size}" height="${size}" alt="">`;
   const button=(act,html,cl="btn",attrs="")=>`<button type="button" class="${cl}" data-log-act="${act}" ${attrs}>${html}</button>`;
   const pinIcon='<svg aria-hidden="true" viewBox="0 0 20 26"><path d="M2 2H18V24L10 18L2 24Z" stroke="currentColor" stroke-width="2"/></svg>';
   const labels={tavern:"Taverne",gold:"Finances",merchant:"Commerce",build:"Construction",heal:"Compagnie",alert:"Camp",

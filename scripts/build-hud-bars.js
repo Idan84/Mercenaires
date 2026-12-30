@@ -39,8 +39,10 @@ const NEXT_MARGIN=1.12,NEXT_SIZE=320;
 // l'anneau, les six lieux, à droite les quatre actions (Idan, 2026-11-14), chacun dans l'ordre de ses numéros. Chacun est
 // recadré sur le carré central de PICTO_CROP de son côté (ils sont dessinés à la même échelle, sur la même toile).
 const PICTOS_OUT=path.join(ROOT,"prototype-web","assets","hud","pictos-bas");
-const BOTTOM_PICTOS=[["chateau","chateau"],["taverne","chope"],["dortoir","lit"],["marchand","balance"],["intendance","caisse"],
-  ["construction","maison"],["combat","epee"],["nouvelles","pigeon"],["journal","journal"],["discussions","bulle"]];
+// Le Village prend les maisons (Idan, 2026-12-30 : « On reprend l'icone de construction (le petit village) ») ;
+// Construction attend la sienne (un marteau).
+const BOTTOM_PICTOS=[["chateau","chateau"],["village","maison"],["taverne","chope"],["dortoir","lit"],["marchand","balance"],
+  ["intendance","caisse"],["construction","marteau"],["combat","epee"],["nouvelles","pigeon"],["journal","journal"],["discussions","bulle"]];
 const PICTO_CROP=960/1254,PICTO_SIZE=200;
 // Retouches d'un picto dont le dessin sort du lot (Idan, 2026-11-14 : « les épées du combat semblent décalées et un peu
 // trop grosses ») : taille, l'échelle du dessin ; haut, de combien de pixels (sur PICTO_SIZE) le remonter.

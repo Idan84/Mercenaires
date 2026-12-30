@@ -636,7 +636,8 @@
           alchemistId:null,
           pleasureMasterId:null,
           trainerId:null,
-          camp:{dormitoryCapacity:STARTING_DORMITORY_CAPACITY},
+          // Les bâtiments déjà là au début (camp-buildings.json, niveau_depart ; Idan, 2026-12-30 : la Cabane et la Guilde).
+          camp:{dormitoryCapacity:STARTING_DORMITORY_CAPACITY,buildings:startingBuildings()},
           renownHeritage:[],
           // Armes et armures de rechange de la compagnie, sans propriétaire, listées à l'Intendance (Idan, 2026-10-23
           // et 2026-10-24).
@@ -903,6 +904,11 @@
     // niveau est atteint le matin du dernier jour. Une salle (colonne requiert) monte au plus jusqu'au niveau atteint par
     // son bâtiment : le niveau en chantier ne compte pas.
     const CAMP_BUILDINGS=new Map((reference?.campBuildings?.rows||[]).map(row=>[row.code,row]));
+    // Les bâtiments construits dès le début d'une partie (niveau_depart).
+    function startingBuildings(){
+      return Object.fromEntries([...CAMP_BUILDINGS.values()].filter(r=>Number(r.niveau_depart)>0)
+        .map(r=>[r.code,{level:Number(r.niveau_depart),construction:null}]));
+    }
     function campBuildingRow(code){ return CAMP_BUILDINGS.get(code)||null; }
     function campBuildingCodes(){ return [...CAMP_BUILDINGS.keys()]; }
     // Les salles d'un bâtiment (École de magie : une par école), dans l'ordre des données.

@@ -139,7 +139,7 @@ ui.renderCampBuildings();
 assert.match(company(),/<strong data-bulle="Grimoires[^"]*">École de magie<\/strong><span>À construire<\/span>/);
 assert.match(company(),/data-camp-build="magic_school">Construire<\/button>\s*<span class="building-cost">1 000 PO · 320 bois · 80 pierre · 2 jours<\/span>/);
 assert.doesNotMatch(company(),/Salle du Feu/,"pas de salle avant l'École");
-assert.equal((elements["camp-buildings"].innerHTML.match(/<article class="build-card /g)||[]).length,16,"Construction, à construire (le Dortoir s'améliore sur sa page) : dispensaire, bains, École, Ludus, Académie de la survie, Cercle, Tour de guet, Labo d’alchimie, Cabane du bûcheron, Guilde des mineurs, Caverne de la terreur, Palais des plaisirs, Cachot, Grange du dresseur, la Cantine (Idan, 2026-11-26) et la Cave (2026-12-23) : les salles ne sont pas des encarts à part");
+assert.equal((elements["camp-buildings"].innerHTML.match(/<article class="build-card /g)||[]).length,14,"Construction, à construire (le Dortoir s'améliore sur sa page ; la Cabane et la Guilde sont là dès le début, Idan, 2026-12-30) : dispensaire, bains, École, Ludus, Académie de la survie, Cercle, Tour de guet, Labo d’alchimie, Caverne de la terreur, Palais des plaisirs, Cachot, Grange du dresseur, la Cantine (Idan, 2026-11-26) et la Cave (2026-12-23) : les salles ne sont pas des encarts à part");
 ui.buildCampBuilding("magic_room_fire");
 assert.deepEqual(log.at(-1),{message:"Salle du Feu : il faut d’abord École de magie au niveau 1.",kind:"bad"});
 game.campaign.company.camp.buildings={magic_school:{level:2,construction:null},magic_room_fire:{level:2,construction:null},

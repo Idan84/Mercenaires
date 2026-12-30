@@ -588,18 +588,31 @@ function chooseConstructionTab(key){
 // Taverne » ; « on fera le graphisme de chaque page en détail plus tard ») : le menu du Château (le bouton du lieu,
 // screen-ui.js) liste les bâtiments construits, sans leurs salles ni celles de la Taverne ; leur page reprend, en attendant
 // son graphisme, leur encart de Construction (niveau, amélioration, salles, élèves, ouvriers…).
-// Le Mémorial, qui n'est pas un bâtiment à construire, quitte Construction pour ce menu (sa page existe déjà).
+// Le Mémorial, qui n'est pas un bâtiment à construire, quitte Construction pour ce menu (sa page existe déjà). Les
+// bâtiments du Village (la Cabane, la Guilde) n'y sont pas : on y va par le Village (Idan, 2026-12-30).
 let buildingPageCode=null;
 function builtCampBuildings(c=game.campaign){
   if(!c) return [];
   const rules=campaignRules();
   const built=(rules.campBuildingCodes?rules.campBuildingCodes():[]).map(code=>({code,row:rules.campBuildingRow(code)}))
-    .filter(({code,row})=>row&&!row.requiert&&!row.lieu&&rules.buildingLevel(c,code)>0)
+    .filter(({code,row})=>row&&!row.requiert&&!row.lieu&&rules.buildingLevel(c,code)>0&&!villageBuildings().has(code))
     .map(({code,row})=>({key:code,label:row.nom}));
   const memorial=typeof memorialRules==="function"&&memorialRules()?[{key:"memorial",label:(typeof memorialCopy==="function"&&memorialCopy().name)||"Mémorial"}]:[];
   return [...built,...memorial];
 }
+// Les bâtiments du Village (parchemins.json, la page « village », tableau) : on y va par le Village, pas par le Château.
+function villageBuildings(){
+  const page=typeof parcheminUi!=="undefined"?parcheminUi.pageOf("village"):null;
+  return new Set(page?.tableau||[]);
+}
+function openVillage(){
+  buildingPageCode="village";
+  presenceReset();
+  if(typeof trainingBuildingUi!=="undefined") trainingBuildingUi.reset();
+  renderBuildingPage();
+}
 function openBuildingPage(code){
+  if(code==="village"){ openCampScene("village"); return; }
   if(code==="memorial"){ game.memorialOpen=null; if(typeof renderMemorial==="function") renderMemorial(); openCampScene("memorial"); return; }
   const row=campaignRules().campBuildingRow(code);
   if(!row) return;
@@ -652,6 +665,16 @@ function buildingStockHtml(c,code){
 function renderBuildingPage(){
   const box=$("building-view"),c=game.campaign;
   if(!box) return;
+  // Le Village (Idan, 2026-12-30 : « elle ouvre justement vers une vue avec guilde des mineurs et cabane du
+  // bucheron ») : le fond noir, son parchemin et, au centre, le tableau de ses bâtiments (parchemins.json, village).
+  if(c&&buildingPageCode==="village"&&typeof parcheminUi!=="undefined"){
+    box.classList?.remove("dispensary","baths","magic-school");
+    box.classList?.add("training-building");
+    box.style?.setProperty("--fond-salle","none");
+    const page=parcheminUi.pageOf("village");
+    box.innerHTML=parcheminUi.render(page,{c,code:"village",row:{code:"village",nom:page.titre},level:0})+parcheminUi.tableau(page,{c,code:"village"});
+    return;
+  }
   const row=c&&buildingPageCode?campaignRules().campBuildingRow(buildingPageCode):null;
   const dispensary=row&&buildingPageCode==="dispensary"&&typeof dispensaryUi!=="undefined";
   const baths=row&&buildingPageCode==="baths"&&typeof bathsUi!=="undefined"&&typeof dispensaryUi!=="undefined";
@@ -684,7 +707,7 @@ const DORMITORY_HOURGLASS='<svg class="dorm-hourglass" viewBox="0 0 24 24" fill=
 // L'image ou le picto attendu (Idan, 2026-12-26 : « si on attend des images ou des pictos, on met un placeholder.
 // Toujours. Ça nous rappelle qu'on doit le faire ») : une case hachurée à la place de l'image (styles.css).
 function imageWaiting(cls=""){ return `<span class="image-attente${cls?" "+cls:""}" aria-hidden="true"></span>`; }
-// Une icône du dortoir, ou une autre image du jeu par son chemin sous assets/ (« hud/pictos-bas/construction »).
+// Une icône du dortoir, ou une autre image du jeu par son chemin sous assets/ (« hud/pictos-bas/village »).
 function dormitoryIcon(name){
   const src=name.includes("/")?`assets/${name}.webp`:`${DORMITORY_ICON_DIR}${name}.webp`;
   return `<img class="dorm-icon dorm-icon--${name.split("/").pop()}" src="${src}" alt="" aria-hidden="true">`;
@@ -733,7 +756,7 @@ parcheminBrique("mes_mercenaires",({c})=>{
   return dormitoryRow({attr:'data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"',icon:"mercenaires",title:"Mes mercenaires",
     sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true});
 });
-parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:"hud/pictos-bas/construction",
+parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:null,
   title:"Construction",sub:c.company.camp.construction?"Chantier en cours":"Aucun chantier",chevron:true}));
 // Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
 // retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place

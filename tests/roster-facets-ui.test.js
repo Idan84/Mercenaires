@@ -71,7 +71,7 @@ const css = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8")
 assert.match(css, /body\[data-screen="camp"\]\[data-camp-scene="mercenaries"\]::before\{background-image:var\(--dormitory-bg/);
 assert.match(css, /:is\(\[data-camp-scene="dormitory"\],\[data-camp-scene="mercenaries"\]\) \[data-camp-scene-panel="dormitory"\]\{display:flex;align-items:center/);
 const screen = fs.readFileSync(path.join(root, "prototype-web/screen-ui.js"), "utf8");
-assert.match(screen, /const campScenePanelOf=scene=>scene==="mercenaries"\?"dormitory":scene;/);
+assert.match(screen, /const campScenePanelOf=scene=>scene==="mercenaries"\?"dormitory":scene==="village"\?"building":scene;/);
 assert.match(screen, /scene==="mercenaries"&&document\.body\.dataset\.campScene==="mercenaries"&&open\.closest\("\.dorm-sheet"\)\?"dormitory":scene/);
 assert.match(screen, /openCampScene\(scene==="mercenaries"\?"dormitory":"home"\)/);
 assert.match(screen, /if\(!event\.target\.isConnected\) return;/);

@@ -25,14 +25,16 @@ const {bottomLayout}=require("../scripts/build-hud-bars.js");
 const bottom=html.slice(html.indexOf('<div class="game-bottom-bar">'),html.indexOf("</aside>",html.indexOf('<div class="game-bottom-bar">')));
 const placesNav=bottom.slice(bottom.indexOf('<nav class="hud-places"'),bottom.indexOf("</nav>"));
 const actionsNav=bottom.slice(bottom.indexOf('<nav class="hud-actions"'),bottom.indexOf("</nav>",bottom.indexOf('<nav class="hud-actions"')));
-const pictos=nav=>[...nav.matchAll(/<button id="(hud-[\w-]+-btn)" class="hud-nav"([^>]*)><img class="hud-nav-img" src="([^"]+)" alt="" width="200" height="200"><span class="hud-nav-label">([^<]+)<\/span><\/button>/g)]
+// Un picto, ou la case d'attente d'une icône attendue (Construction, Idan, 2026-12-30) : src vide.
+const pictos=nav=>[...nav.matchAll(/<button id="(hud-[\w-]+-btn)" class="hud-nav"([^>]*)>(?:<img class="hud-nav-img" src="([^"]+)" alt="" width="200" height="200">|<span class="hud-nav-img image-attente" aria-hidden="true"><\/span>)<span class="hud-nav-label">([^<]+)<\/span><\/button>/g)]
   .map(([,id,attrs,src,label])=>({id,src,label,scene:attrs.match(/data-hud-scene="(\w+)"/)?.[1],action:attrs.match(/data-hud-action="(\w+)"/)?.[1],disabled:/\sdisabled\b/.test(attrs),title:attrs.match(/data-bulle="([^"]+)"/)?.[1]}));
 const places=pictos(placesNav),actions=pictos(actionsNav);
-assert.deepEqual(places.map(p=>p.label),["Château","Taverne","Dortoir","Marchand","Intendance","Construction"],"dans l'ordre des images d'Idan (1 à 6)");
-assert.deepEqual(places.map(p=>p.scene),["home","tavern","dormitory","merchant","quartermaster","company"],"chaque picto ouvre son lieu");
-assert.deepEqual(places.map(p=>p.src),["chateau","taverne","dortoir","marchand","intendance","construction"].map(k=>`assets/hud/pictos-bas/${k}.webp`));
+// Le Village (Idan, 2026-12-30) : l'icône de Construction (le petit village) ; Construction attend la sienne.
+assert.deepEqual(places.map(p=>p.label),["Château","Village","Taverne","Dortoir","Marchand","Intendance","Construction"],"dans l'ordre des images d'Idan");
+assert.deepEqual(places.map(p=>p.scene),["home","village","tavern","dormitory","merchant","quartermaster","company"],"chaque picto ouvre son lieu");
+assert.deepEqual(places.map(p=>p.src),["chateau","village","taverne","dortoir","marchand","intendance"].map(k=>`assets/hud/pictos-bas/${k}.webp`).concat([undefined]));
 for(const p of [...places,...actions]){
-  assert.ok(fs.existsSync(path.join(WEB,p.src)),p.src);
+  if(p.src) assert.ok(fs.existsSync(path.join(WEB,p.src)),p.src);
   assert.ok(p.title,p.label+" : son nom au survol");
 }
 const CAMP_SCENES=JSON.parse(js.match(/const CAMP_SCENES=(\[[^\]]+\]);/)[1]);

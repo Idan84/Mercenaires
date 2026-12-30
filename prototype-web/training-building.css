@@ -7,7 +7,7 @@
 :is(.magic-base,.carte-fond){inset:0;width:100%;height:100%}
 .building-scene:has(>.training-building){animation:none}
 .building-scene:has(>.training-building) .camp-scene-nav{display:none}
-body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.training-building)::before{background:#000;opacity:1}
+body[data-screen="camp"]:is([data-camp-scene="building"],[data-camp-scene="village"]):has(#building-view.training-building)::before{background:#000;opacity:1}
 #building-view.training-building{
   position:fixed;inset:0;transform:none;margin:0;width:calc(100 * var(--vw));height:calc(100 * var(--dvh));max-width:none;
   box-sizing:border-box;isolation:isolate;display:grid;align-items:center;
@@ -22,3 +22,19 @@ body[data-screen="camp"][data-camp-scene="building"]:has(#building-view.training
 .batiment-sheet .batiment-etat{font:600 19px/1.2 var(--police-texte);color:var(--encre-2);text-align:center}
 .batiment-sheet .build-slaves{font-size:16px;justify-self:center}
 .batiment-menu{display:grid;gap:var(--parchemin-ecart)}
+/* Le tableau du centre (Idan, 2026-12-30 : « Au centre, un tableau pour naviguer vers les salles »), en attendant la
+   carte du lieu : une vignette 16:9 (la case d'attente), le nom et l'état de chaque salle (ou, au Village, de chaque
+   bâtiment) ; une salle à construire, grisée ; celle où l'on est, marquée. Il s'efface quand un panneau s'ouvre à droite
+   du parchemin. */
+#building-view .tableau-lieux{grid-area:1/2;align-self:center;justify-self:center;display:grid;box-sizing:border-box;
+  grid-template-columns:repeat(auto-fit,minmax(220px,260px));gap:28px 32px;justify-content:center;width:min(100%,1200px);
+  padding:0 24px}
+#building-view:has(>.dorm-sheet:not(.batiment-sheet)) .tableau-lieux{display:none}
+.tableau-carte{--police-texte:"EB Garamond",Georgia,serif;display:grid;gap:6px;padding:10px;border:1px solid #a07a4a59;
+  border-radius:6px;background:#140d08cc;color:#efe2c8;text-align:center;cursor:pointer}
+.tableau-carte strong{font:700 23px/1.15 var(--police-texte);color:#f3e6cb}
+.tableau-carte small{font:italic 18px/1.1 var(--police-texte);color:#c9b48f}
+.tableau-carte .tableau-vignette{width:100%;height:auto;aspect-ratio:16/9;border-color:#a07a4a8c}
+.tableau-carte:enabled:hover{border-color:#ffcf52;box-shadow:0 0 10px #ffcf5266}
+.tableau-carte.is-actuelle{border-color:#d9a53a;box-shadow:inset 0 0 0 1px #d9a53a}
+.tableau-carte:disabled{cursor:default;opacity:.45}

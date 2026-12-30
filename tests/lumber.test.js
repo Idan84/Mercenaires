@@ -45,7 +45,9 @@ const [, first, second, third, steward, hurt]=state.company.roster;
 state.company.gold=1000000;
 const affinityOf=m=>Number(m.affinityAcquired)||0;
 
-// Il faut la Cabane ; 1 bûcheron par niveau.
+// Il faut la Cabane ; 1 bûcheron par niveau. Elle est là dès le début d'une partie, au niveau 1 (Idan, 2026-12-30).
+assert.deepEqual(state.company.camp.buildings.lumber_camp,{level:1,construction:null});
+state.company.camp.buildings={};
 assert.equal(lumber.canSend(state,first).reason,"Il faut d’abord construire la Cabane du bûcheron.");
 state.company.camp.buildings={lumber_camp:{level:2,construction:null}};
 assert.equal(lumber.slots(state),2);

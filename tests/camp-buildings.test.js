@@ -254,7 +254,7 @@ assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/do
 // Le Dortoir : Mes mercenaires puis Construction, qui ouvre à droite les chantiers et la chambre VIP, grisée (à venir).
 assert.equal(build(),"","le parchemin Construction est fermé");
 assert.equal($("dormitory-build").hidden,true);
-assert.match(sheet(),/data-destination="Mes mercenaires">[\s\S]*?data-dorm-build aria-pressed="false">\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--construction" src="assets\/hud\/pictos-bas\/construction\.webp"[^>]*><\/span>\s*<span class="dorm-row-text"><b>Construction<\/b><small>Aucun chantier<\/small><\/span>/);
+assert.match(sheet(),/data-destination="Mes mercenaires">[\s\S]*?data-dorm-build aria-pressed="false">\s*<span class="dorm-row-icon"><span class="image-attente" aria-hidden="true"><\/span><\/span>\s*<span class="dorm-row-text"><b>Construction<\/b><small>Aucun chantier<\/small><\/span>/);
 assert.doesNotMatch(sheet(),/data-dorm-expand|data-dorm-quality|data-dorm-quarter|data-build-slaves/,"les chantiers sont dans le parchemin Construction");
 ui.setDormitoryBuild(true);
 assert.equal($("dormitory-build").hidden,false);

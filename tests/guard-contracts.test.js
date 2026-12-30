@@ -73,18 +73,31 @@ assert.deepEqual(C.meets(contract,elfe).missing,["Sexiste","Chlorophilie","Fort"
 assert.equal(C.meets(contract,null).ok,false);
 assert.equal(C.meets({level:1,tags:[]},nain).ok,true,"niveau 1 : n'importe qui");
 
-// Le texte : sa ligne (niveaux 2 à 6) ; le niveau 6 et une phrase par tag de plus (7 à 10) ; vide, il reste vide.
-const texts={rows:[{code:"g6-libidineux-supremaciste-elfe-fort",titre:"La dame",texte:"Elle veut un bras."},
-  {code:"g2-sexiste",titre:"Le baron",texte:""}]};
+// Le texte : sa ligne (niveaux 1 à 6) ; le niveau 6 et une phrase par tag de plus (7 à 10) ; vide, il reste vide.
+const texts={rows:[{code:"g6-libidineux-supremaciste-elfe-fort",variante:1,titre:"La dame",texte:"Elle veut un bras."},
+  {code:"g2-sexiste",variante:1,titre:"Le baron",texte:""}]};
 const phrases={rows:[{tag:"Courageux",phrase:"Et pas peureux."},{tag:"Armure lourde",phrase:"En fer."}]};
 const T=rules({guardContractTexts:texts,guardContractPhrases:phrases});
 assert.equal(T.BASE_LEVEL,6);
-assert.deepEqual(T.textOf(6,["Libidineux","Supremaciste_Elfe","Fort"]),{code:"g6-libidineux-supremaciste-elfe-fort",titre:"La dame",texte:"Elle veut un bras.",image:null});
+assert.deepEqual(T.textOf(6,["Libidineux","Supremaciste_Elfe","Fort"]),{code:"g6-libidineux-supremaciste-elfe-fort",variante:1,titre:"La dame",
+  texte:"Elle veut un bras.",image:null});
 assert.equal(T.textOf(7,["Libidineux","Supremaciste_Elfe","Fort","Courageux"]).texte,"Elle veut un bras. Et pas peureux.");
 assert.equal(T.textOf(9,["Libidineux","Supremaciste_Elfe","Fort","Rapide","Armure lourde"]).texte,"Elle veut un bras. En fer.","une phrase vide est sautée");
-assert.deepEqual(T.textOf(2,["Sexiste"]),{code:"g2-sexiste",titre:"Le baron",texte:"",image:null},"pas encore écrit");
-assert.equal(T.textOf(1,[]),null,"niveau 1 : pas de texte");
+assert.deepEqual(T.textOf(2,["Sexiste"]),{code:"g2-sexiste",variante:1,titre:"Le baron",texte:"",image:null},"pas encore écrit");
+assert.equal(T.textOf(1,[]),null,"niveau 1 : sa ligne g1 manque");
 assert.equal(R.textOf(6,["Sexiste","Nanophobie","Fort"]),null,"sans tableau");
+assert.equal(C.textCode(1,[]),"g1","niveau 1 : sans tag");
+// Les variantes (Idan, 2026-12-30 : « un systeme de description alternatives ») : une au hasard parmi celles qui sont
+// écrites, à chances égales ; une variante vide n'est jamais tirée.
+const alt={rows:[{code:"g1",variante:1,titre:"Un",texte:"Premier."},{code:"g1",variante:2,titre:"Deux",texte:""},
+  {code:"g1",variante:3,titre:"Trois",texte:"Troisième."},{code:"g1",variante:4,titre:"Quatre",texte:"Quatrième."}]};
+const V=r=>rules({guardContractTexts:alt},()=>r).textOf(1,[]);
+assert.deepEqual([V(0).variante,V(0.4).variante,V(0.99).variante],[1,3,4],"trois écrites : un tiers chacune");
+assert.equal(V(0.5).titre,"Trois");
+const lone={rows:[{code:"g1",variante:1,titre:"Un",texte:""},{code:"g1",variante:2,titre:"Deux",texte:"Seule."}]};
+let calls=0;
+assert.equal(rules({guardContractTexts:lone},()=>{ calls++; return 0; }).textOf(1,[]).texte,"Seule.","une seule écrite : elle");
+assert.equal(calls,0,"sans tirage");
 
 // L'offre : le client se présente (tirage sous la chance), le niveau, ses tags, le dé du montant, son texte.
 const draws=[0.05,0.5,0.99,0.4];  // client ; niveau (centre 1 + 0) ; dé 3 ; identifiant

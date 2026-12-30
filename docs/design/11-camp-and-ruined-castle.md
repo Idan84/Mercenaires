@@ -526,13 +526,17 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
 - **L'offre à l'écran** (Idan, 2026-12-30 : « L'image d'illustration en carré le texte à côté. Je pense quelque chose
   de court et un petit texte drôle qui "justifie" les tags (qu'on ne verra pas) » ; « 30 / 300 / 1:1 ») : une image
   carrée, reprise parmi celles du jeu ; un titre de 30 caractères au plus ; un texte de 300 caractères au plus. Les
-  1 268 textes des niveaux 2 à 6 sont dans `guard-contract-texts.json` (Chatty) ; les niveaux 7 à 10 reprennent le
-  texte du niveau 6 (genre, préjugé, premier autre tag) avec une phrase de 60 caractères au plus par tag de plus
-  (`guard-contract-phrases.json`, 22 phrases, à venir). Branchés même vides (« Branche les textes et les images, même
+  textes des niveaux 1 à 6 sont dans `guard-contract-texts.json` (Chatty) : une ligne par combinaison (1 269, dont `g1`
+  pour le niveau 1, sans tag), plus ses **variantes** (Idan, 2026-12-30 : « un systeme de description alternatives » ;
+  « pour les niveau 1 à 5, je vais lui en faire faire un peu plus ») : d'autres lignes de la même combinaison
+  (`variante` 2, 3…, juste après la première) ; à l'arrivée du client, le jeu en tire une au hasard, à chances égales,
+  parmi celles qui sont écrites, et l'offre la garde. Les niveaux 7 à 10 reprennent le texte du niveau 6 (genre,
+  préjugé, premier autre tag) avec une phrase de 60 caractères au plus par tag de plus (`guard-contract-phrases.json`,
+  22 phrases, à venir). Branchés même vides (« Branche les textes et les images, même
   vides ») : sans image, sa place ; sans titre, « Un client attend » ; sans texte, « Descriptif en cours de
   rédaction ». Les tags ne s'affichent pas. « Affecter » ne montre que ceux qui remplissent les prérequis (« pour le
   bouton affecter, on peut directement filtrer les mercenaires qui répondent aux critères ? ») ; une carte grisée dit
-  pourquoi (en mission) ; personne : « Personne à affecter. ». Le niveau 1 n'a pas encore de texte.
+  pourquoi (en mission) ; personne : « Personne à affecter. ».
 - **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
   et gagne un peu de réputation chaque matin (`guard.daily.reputation`, à fixer). Il quitte sa salle d'entraînement et
   sa corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.

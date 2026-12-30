@@ -1,8 +1,8 @@
 "use strict";
 // node tests/guard-contract-texts.test.js
 // Les textes des offres de garde du corps (Idan, 2026-12-30 : « 30 / 300 / 1:1 ça me semble parfait » ; « Faisons déjà
-// les 1268 ») : une ligne par combinaison de tags des niveaux 2 à 6, dans l'ordre du script, titre et texte à leur
-// longueur (Chatty les remplit).
+// les 1268 » ; « un systeme de description alternatives ») : une ligne par combinaison de tags des niveaux 1 à 6, dans
+// l'ordre du script, puis ses variantes juste après (2, 3…) ; titre et texte à leur longueur (Chatty les remplit).
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -17,12 +17,15 @@ const expected=build(reference,data.rows);
 
 assert.deepEqual(data.columns.map(c=>c.key),COLUMNS.map(c=>c.key));
 assert.equal(data.row_count,data.rows.length);
-assert.deepEqual(data.rows.map(r=>[r.code,r.niveau,r.genre,r.prejuge,r.tag]),expected.rows.map(r=>[r.code,r.niveau,r.genre,r.prejuge,r.tag]),
-  "les combinaisons des tags : relancer node scripts/guard-contract-texts.js si les tags changent");
-// 2 genres, 26 préjugés, 22 tags physiques, mentaux ou spéciaux.
-const perLevel=n=>data.rows.filter(r=>r.niveau===n).length;
-assert.deepEqual([2,3,4,5,6].map(perLevel),[2,26,52,44,1144]);
-assert.equal(data.rows.length,1268);
+assert.deepEqual(data.rows.map(r=>[r.code,r.variante,r.niveau,r.genre,r.prejuge,r.tag]),
+  expected.rows.map(r=>[r.code,r.variante,r.niveau,r.genre,r.prejuge,r.tag]),
+  "les combinaisons des tags, chacune suivie de ses variantes 2, 3… : relancer node scripts/guard-contract-texts.js");
+// Une combinaison par code (aucun tag au niveau 1 ; 2 genres, 26 préjugés, 22 tags physiques, mentaux ou spéciaux).
+const combos=data.rows.filter(r=>r.variante===1);
+const perLevel=n=>combos.filter(r=>r.niveau===n).length;
+assert.deepEqual([1,2,3,4,5,6].map(perLevel),[1,2,26,52,44,1144]);
+assert.equal(combos.length,1269);
+assert.equal(new Set(data.rows.map(r=>r.code)).size,combos.length,"les variantes suivent leur combinaison");
 const length=s=>[...String(s)].length;
 for(const r of data.rows){
   assert.deepEqual(Object.keys(r),COLUMNS.map(c=>c.key),r.code);
@@ -42,8 +45,17 @@ assert.equal(phrases.rows.length,22);
 assert.equal(phrases.row_count,phrases.rows.length);
 for(const r of phrases.rows) assert.ok(length(r.phrase)<=60,r.tag+" : phrase de 60 caractères au plus ("+length(r.phrase)+")");
 const catalog=fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8");
-assert.match(catalog,/\| guard-contract-texts\.json \| 1268 \|/);
+assert.match(catalog,new RegExp(`\\| guard-contract-texts\\.json \\| ${data.row_count} \\|`),"CATALOG : le nombre de lignes");
 assert.match(catalog,/\| guard-contract-phrases\.json \| 22 \|/);
 assert.match(catalog,/\| guard-contract-levels\.json \| 10 \|/);
+// Une variante de plus : gardée par le script, renumérotée à sa place.
+{
+  const extra={...data.rows[0],variante:7,titre:"Un autre",texte:"Une autre histoire."};
+  const again=build(reference,[...data.rows,extra]).rows.filter(r=>r.code===data.rows[0].code);
+  assert.deepEqual(again.map(r=>[r.variante,r.texte]),[[1,data.rows[0].texte],[2,"Une autre histoire."]]);
+  const old=build(reference,[{code:"g2-sexiste",titre:"Le baron",texte:"Il veut un homme."}]).rows.find(r=>r.code==="g2-sexiste");
+  assert.deepEqual([old.variante,old.texte],[1,"Il veut un homme."],"une ligne d'avant les variantes est la première");
+}
 const written=data.rows.filter(r=>r.texte).length;
-console.log("Textes des offres de garde du corps : "+data.rows.length+" combinaisons, "+written+" écrites — OK");
+console.log("Textes des offres de garde du corps : "+combos.length+" combinaisons, "+(data.rows.length-combos.length)+" variantes de plus, "
+  +written+" écrits — OK");

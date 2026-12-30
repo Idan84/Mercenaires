@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "guard-contract-levels",
-  "description": "Les tags d'un contrat de garde du corps selon son niveau (Idan, 2026-12-30), tirés à chances égales (« Oui ») : chaque emplacement prend nombre tags d'une même famille parmi familles, chaque combinaison possible avec la même chance ; Préjugé : les familles Peuple, Origine, Sang et Alignement de requirement-tags.json. Un tag de valeur est validé à 25 × le niveau du contrat. Colonne texte : aucun (pas de texte), propre (sa ligne dans guard-contract-texts.json), repris (le texte du niveau 6 avec le genre, le préjugé et le premier autre tag, puis une phrase par tag de plus : guard-contract-phrases.json). Règles : game-core/guard-contracts.js ; lignes des textes : scripts/guard-contract-texts.js. Doc 11.",
+  "description": "Les tags d'un contrat de garde du corps selon son niveau (Idan, 2026-12-30), tirés à chances égales (« Oui ») : chaque emplacement prend nombre tags d'une même famille parmi familles, chaque combinaison possible avec la même chance ; Préjugé : les familles Peuple, Origine, Sang et Alignement de requirement-tags.json. Un tag de valeur est validé à 25 × le niveau du contrat. Colonne texte : aucun (pas de texte), propre (ses lignes dans guard-contract-texts.json, une ou plusieurs variantes ; le niveau 1, sans tag, a les siennes : Idan, 2026-12-30, « pour les niveau 1 à 5, je vais lui en faire faire un peu plus »), repris (le texte du niveau 6 avec le genre, le préjugé et le premier autre tag, puis une phrase par tag de plus : guard-contract-phrases.json). Règles : game-core/guard-contracts.js ; lignes des textes : scripts/guard-contract-texts.js. Doc 11.",
   "columns": [
     {
       "key": "niveau",
@@ -25,7 +25,7 @@
     {
       "niveau": 1,
       "emplacements": [],
-      "texte": "aucun",
+      "texte": "propre",
       "idan": "Pour le niveau 1 : Pas de prérequis"
     },
     {

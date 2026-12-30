@@ -13,8 +13,8 @@
 //   à chances égales (« Oui ») : le genre, un préjugé (peuple, origine, sang, alignement), des tags physiques, mentaux
 //   et spéciaux ; un tag de valeur est validé à 25 × le niveau du contrat (guard.tag.per_level), lu sur la fiche avec
 //   l'équipement, sans les effets temporaires. Le joueur ne voit pas les tags : le texte les laisse deviner
-//   (guard-contract-texts.json, Chatty ; niveaux 7 à 10 : le texte du niveau 6 et une phrase par tag de plus,
-//   guard-contract-phrases.json).
+//   (guard-contract-texts.json, Chatty, une ou plusieurs variantes par combinaison ; niveaux 7 à 10 : le texte du
+//   niveau 6 et une phrase par tag de plus, guard-contract-phrases.json).
 // - Le mercenaire affecté : la compagnie touche le montant chaque matin ; lui garde son salaire et gagne de la
 //   réputation (guard.daily.reputation). On le retire quand on veut : le contrat est perdu ; de même s'il ne remplit
 //   plus un prérequis (l'écran prévient avant un changement d'équipement).
@@ -35,8 +35,8 @@
   // Les groupes d'Idan : Genre, Physique, Mental, Spécial ; toute autre famille de requirement-tags.json est un préjugé.
   const GROUPS=["Genre","Physique","Mental","Spécial"],PREJUDICE="Préjugé",EXTRA=["Physique","Mental","Spécial"];
   const groupOf=row=>GROUPS.includes(row?.famille)?row.famille:PREJUDICE;
-  // Le code d'un texte : g<niveau>-<genre>-<préjugé>-<tag> (guard-contract-texts.json).
-  const textCode=(level,parts)=>"g"+level+"-"+parts.filter(Boolean).map(slug).join("-");
+  // Le code d'un texte : g<niveau>-<genre>-<préjugé>-<tag> (guard-contract-texts.json) ; g1 au niveau 1, sans tag.
+  const textCode=(level,parts)=>["g"+level,...parts.filter(Boolean).map(slug)].join("-");
   // Les combinaisons de k éléments d'une liste, dans son ordre.
   function choose(list,k){
     if(k<=0) return [[]];
@@ -58,7 +58,8 @@
     };
     const TAGS=rows(reference?.requirementTags),TAG=new Map(TAGS.map(r=>[r.tag,r]));
     const LEVELS=new Map(rows(reference?.guardContractLevels).map(r=>[Number(r.niveau),r]));
-    const TEXTS=new Map(rows(reference?.guardContractTexts).map(r=>[r.code,r]));
+    // Les textes d'une combinaison : sa première ligne et ses variantes (colonne variante).
+    const TEXTS=rows(reference?.guardContractTexts).reduce((map,r)=>map.set(r.code,[...(map.get(r.code)||[]),r]),new Map());
     const PHRASES=new Map(rows(reference?.guardContractPhrases).map(r=>[r.tag,r]));
     // Le niveau dont les niveaux « repris » reprennent le texte : le plus haut qui a le sien (6).
     const BASE_LEVEL=Math.max(0,...[...LEVELS.values()].filter(r=>r.texte==="propre").map(r=>Number(r.niveau)));
@@ -123,19 +124,24 @@
       return {ok:Boolean(m)&&missing.length===0,missing};
     }
 
-    // Le texte d'un contrat (titre, texte, image) : sa ligne (niveaux 2 à 6), ou celle du niveau 6 avec le genre, le
-    // préjugé et le premier autre tag, puis une phrase par tag de plus (niveaux 7 à 10) ; null sans ligne (niveau 1).
-    // Un texte vide reste vide : l'écran dit « Descriptif en cours de rédaction ».
+    // Le texte d'un contrat (titre, texte, image) : sa ligne (niveaux 1 à 6), ou celle du niveau 6 avec le genre, le
+    // préjugé et le premier autre tag, puis une phrase par tag de plus (niveaux 7 à 10) ; null sans ligne.
+    // Plusieurs variantes écrites (Idan, 2026-12-30 : « un systeme de description alternatives ») : une au hasard, à
+    // chances égales, tirée à l'arrivée du client. Un texte vide reste vide : l'écran dit « Descriptif en cours de
+    // rédaction ».
     function textOf(level,tags){
       const row=LEVELS.get(Number(level));
       if(!row||row.texte==="aucun") return null;
       const of=group=>(tags||[]).filter(t=>groupOf(TAG.get(t))===group);
       const extras=(tags||[]).filter(t=>EXTRA.includes(groupOf(TAG.get(t))));
       const own=row.texte==="propre";
-      const base=TEXTS.get(textCode(own?Number(level):BASE_LEVEL,[of("Genre")[0],of(PREJUDICE)[0],extras[0]]));
+      const variants=TEXTS.get(textCode(own?Number(level):BASE_LEVEL,[of("Genre")[0],of(PREJUDICE)[0],extras[0]]))||[];
+      const written=variants.filter(r=>r.texte);
+      const base=written.length>1?Random.pick(written,random):written[0]||variants[0];
       if(!base) return null;
       const added=own?[]:extras.slice(1).map(t=>PHRASES.get(t)?.phrase||"").filter(Boolean);
-      return {code:base.code,titre:base.titre||"",texte:base.texte?[base.texte,...added].join(" "):"",image:base.image||null};
+      return {code:base.code,variante:Number(base.variante)||1,titre:base.titre||"",
+        texte:base.texte?[base.texte,...added].join(" "):"",image:base.image||null};
     }
 
     // L'offre du matin, ou null (pas de client aujourd'hui).

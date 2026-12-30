@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "requirement-tags",
-  "description": "Les tags de prérequis (Idan, 2026-12-30 : « on va les enregistrer dans un table large, je pense qu'on peut également les réutiliser à d'autres endroits... Ca me plait d'avoir des mercenaires raciste et sexistes ! ») : d'abord les contrats de garde du corps (game-core/guard-contracts.js), l'identité du mercenaire. Les tags de caractéristiques par niveau (« [Courageux] ») viendront ensuite.",
+  "description": "Les tags de prérequis (Idan, 2026-12-30 : « on va les enregistrer dans un table large, je pense qu'on peut également les réutiliser à d'autres endroits... Ca me plait d'avoir des mercenaires raciste et sexistes ! ») : d'abord les contrats de garde du corps (game-core/guard-contracts.js), l'identité du mercenaire. Puis les tags physiques, mentaux et spéciaux (Idan, 2026-12-30 : « Pour les tags : On garde les grandes catégories suivantes : Genre, Préjugé, Carac physique, Carac Mentale, Carac spéciaux » ; « La formule pour voir si le tag est validé est : 25 x Niveau du contrat (donc entre 25 et 250) ») : N est le niveau du contrat. Tous les tags hors Genre sont des préjugés. Les combinaisons de tags par niveau du contrat : guard-contract-texts.json.",
   "columns": [
     {
       "key": "tag",
@@ -9,26 +9,26 @@
     },
     {
       "key": "famille",
-      "source": "Genre, Peuple, Origine, Sang ou Alignement"
+      "source": "Genre, Peuple, Origine, Sang, Alignement (les préjugés), puis Physique, Mental ou Spécial"
     },
     {
       "key": "cle",
-      "source": "Ce qu'il regarde sur le mercenaire : sexe, peuple, origine (sociale), ascendance, alignement"
+      "source": "Ce qu'il regarde sur le mercenaire : sexe, peuple, origine (sociale), ascendance, alignement ; caracteristique, competence (fiche avec l'équipement), armure (ce qu'il sait porter), sorts (ceux qu'il connaît), soin (un sort de soin ou une compétence)"
     },
     {
       "key": "regle",
-      "source": "parmi : une des valeurs ; hors : aucune des valeurs ; une : une ascendance, n'importe laquelle ; aucune : pas d'ascendance"
+      "source": "parmi : une des valeurs ; hors : aucune des valeurs ; une : une ascendance, n'importe laquelle ; aucune : pas d'ascendance ; seuil : la valeur ≥ 25 × N ; sait_porter : il sait porter ce type d'armure ; au_moins_niveau : au moins N sorts (de l'école donnée, sinon de toutes) ; au_moins_demi_niveau : au moins ⌊N ÷ 2⌋ sorts de l'école ; sort_ou_seuil : un sort de soin, ou la compétence ≥ 25 × N"
     },
     {
       "key": "valeurs",
-      "source": "Les valeurs, écrites comme dans peoples.json, social-origins.json, ancestries.json et alignments.json (sexe : homme, femme)"
+      "source": "Les valeurs, écrites comme dans peoples.json, social-origins.json, ancestries.json, alignments.json, characteristics.json, skills.json, base-armors.json (type_armure) et spells.json (ecole) ; sexe : homme, femme"
     },
     {
       "key": "idan",
       "source": "La règle dans les mots d'Idan"
     }
   ],
-  "row_count": 28,
+  "row_count": 50,
   "rows": [
     {
       "tag": "Sexiste",
@@ -321,6 +321,224 @@
         "Loyal mauvais"
       ],
       "idan": "Doit être loyal"
+    },
+    {
+      "tag": "Fort",
+      "famille": "Physique",
+      "cle": "caracteristique",
+      "regle": "seuil",
+      "valeurs": [
+        "Force"
+      ],
+      "idan": "[Fort] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Endurant",
+      "famille": "Physique",
+      "cle": "caracteristique",
+      "regle": "seuil",
+      "valeurs": [
+        "Endurance"
+      ],
+      "idan": "[Endurant] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Souple",
+      "famille": "Physique",
+      "cle": "caracteristique",
+      "regle": "seuil",
+      "valeurs": [
+        "Esquive"
+      ],
+      "idan": "[Souple] (esquive) ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Rapide",
+      "famille": "Physique",
+      "cle": "caracteristique",
+      "regle": "seuil",
+      "valeurs": [
+        "Vitesse"
+      ],
+      "idan": "[Rapide] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Habile",
+      "famille": "Physique",
+      "cle": "caracteristique",
+      "regle": "seuil",
+      "valeurs": [
+        "Dextérité"
+      ],
+      "idan": "[Habile] (dexterite) ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Discret",
+      "famille": "Physique",
+      "cle": "competence",
+      "regle": "seuil",
+      "valeurs": [
+        "Discrétion"
+      ],
+      "idan": "[Discret] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Fouet",
+      "famille": "Physique",
+      "cle": "competence",
+      "regle": "seuil",
+      "valeurs": [
+        "Fouet"
+      ],
+      "idan": "[Fouet] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Arbalète",
+      "famille": "Physique",
+      "cle": "competence",
+      "regle": "seuil",
+      "valeurs": [
+        "Arbalète"
+      ],
+      "idan": "[Arbalète] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Estoc",
+      "famille": "Physique",
+      "cle": "competence",
+      "regle": "seuil",
+      "valeurs": [
+        "Estoc"
+      ],
+      "idan": "[Estoc] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Dague",
+      "famille": "Physique",
+      "cle": "competence",
+      "regle": "seuil",
+      "valeurs": [
+        "Dague"
+      ],
+      "idan": "[Dague] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Pistolet",
+      "famille": "Physique",
+      "cle": "competence",
+      "regle": "seuil",
+      "valeurs": [
+        "Pistolet"
+      ],
+      "idan": "[Pistolet] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "famille": "Physique",
+      "cle": "competence",
+      "regle": "seuil",
+      "valeurs": [
+        "Pièges"
+      ],
+      "idan": "[Détecteur de pièges] (Pièges) ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Intelligent",
+      "famille": "Mental",
+      "cle": "caracteristique",
+      "regle": "seuil",
+      "valeurs": [
+        "Intelligence"
+      ],
+      "idan": "[Intelligent] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Courageux",
+      "famille": "Mental",
+      "cle": "caracteristique",
+      "regle": "seuil",
+      "valeurs": [
+        "Courage"
+      ],
+      "idan": "[Courageux] ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Séduisant",
+      "famille": "Mental",
+      "cle": "caracteristique",
+      "regle": "seuil",
+      "valeurs": [
+        "Charisme"
+      ],
+      "idan": "[Seduisant] (charisme) ; 25 x Niveau du contrat"
+    },
+    {
+      "tag": "Effrayant",
+      "famille": "Mental",
+      "cle": "competence",
+      "regle": "seuil",
+      "valeurs": [
+        "Intimidation"
+      ],
+      "idan": "[Effrayant] ; 25 x Niveau du contrat (Intimidation : « Oui, valide »)"
+    },
+    {
+      "tag": "Armure lourde",
+      "famille": "Spécial",
+      "cle": "armure",
+      "regle": "sait_porter",
+      "valeurs": [
+        "Lourde"
+      ],
+      "idan": "[Armure lourde] (sait la porter : « Oui, valide »)"
+    },
+    {
+      "tag": "Magicien",
+      "famille": "Spécial",
+      "cle": "sorts",
+      "regle": "au_moins_niveau",
+      "valeurs": [],
+      "idan": "[Magicien] (Connait au moins N sort)"
+    },
+    {
+      "tag": "Guérisseur",
+      "famille": "Spécial",
+      "cle": "soin",
+      "regle": "sort_ou_seuil",
+      "valeurs": [
+        "Médecine"
+      ],
+      "idan": "[Guérisseur] (connait au moins un sort de soin ou médecine 25x N)"
+    },
+    {
+      "tag": "Pyromancien",
+      "famille": "Spécial",
+      "cle": "sorts",
+      "regle": "au_moins_demi_niveau",
+      "valeurs": [
+        "Feu"
+      ],
+      "idan": "[Pyromancien] (Connait au moins inf (N/2 )sort de feu)"
+    },
+    {
+      "tag": "Télékinésiste",
+      "famille": "Spécial",
+      "cle": "sorts",
+      "regle": "au_moins_demi_niveau",
+      "valeurs": [
+        "Télékinésie"
+      ],
+      "idan": "[Télékinesithe] (Connait au moins inf (N/2 )sort de télékinesie)"
+    },
+    {
+      "tag": "Professeur",
+      "famille": "Spécial",
+      "cle": "competence",
+      "regle": "seuil",
+      "valeurs": [
+        "Transmission du savoir"
+      ],
+      "idan": "[Professeur] (transmission du savoir) ; 25 x Niveau du contrat"
     }
   ]
 }

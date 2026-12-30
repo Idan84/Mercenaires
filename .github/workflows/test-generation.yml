@@ -311,6 +311,7 @@ jobs:
       - run: node --check game-core/agenda.js
       - run: node --check game-core/camp-places.js
       - run: node tests/camp-places.test.js
+      - run: node tests/guard-contract-texts.test.js
       - run: node --check game-core/persuasion.js
       - run: node --check prototype-web/persuasion-ui.js
       - run: node --check game-core/dungeon.js

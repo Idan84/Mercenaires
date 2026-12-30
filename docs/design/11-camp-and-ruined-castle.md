@@ -508,14 +508,24 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
 - **Le montant du contrat**, par jour : 20 × 1,5^niveau × 1D3, le dé tiré à l'arrivée, arrondi (niveau 1 : 30, 60 ou
   90 PO ; niveau 10 : 1 153, 2 307 ou 3 460 PO). Il suit le salaire moyen d'une étoile à l'autre : à × 1, un contrat
   de niveau n paie à peu près le salaire d'un mercenaire de n étoiles.
-- **Ses prérequis**, de plus en plus durs avec le niveau (la table d'Idan, à venir) : des valeurs qui peuvent se
-  croiser (« 250 en force et 300 en magie de la vie ! »), lues sur la fiche avec l'équipement, sans les effets
-  temporaires ; l'identité (« Je veux une femme Elfe pour garder mon corps ! » : sexe, peuple, culture, origine) ; des
-  oui/non (« Je veux qu'il porte une armure lourde. Je veux qu'il sache lancer des sorts de soin »). Les textes et les
-  images (Chatty, à venir) se choisissent par tags, d'après les prérequis du contrat. Les tags d'identité sont dans
-  `requirement-tags.json` (« on va les enregistrer dans un table large ») : Sexiste, Libidineux, Nanophobie, un
-  Supremaciste par peuple, Chlorophilie, Chlorophobie, Oxiotophilie, Herpétophobie, Thériophilie, Snob, Esclavagiste,
-  Pègre, Bourgeois, Sang-mêlé, Pur-sang, Démonophile, Dévot, Crapule et Procédurier.
+- **Ses prérequis, des tags** (Idan, 2026-12-30), tous dans `requirement-tags.json` (« on va les enregistrer dans un
+  table large ») : le **genre** (Sexiste, Libidineux) ; un **préjugé** (Nanophobie, un Supremaciste par peuple,
+  Chlorophilie, Chlorophobie, Oxiotophilie, Herpétophobie, Thériophilie, Snob, Esclavagiste, Pègre, Bourgeois,
+  Sang-mêlé, Pur-sang, Démonophile, Dévot, Crapule, Procédurier) ; des tags **physiques** (Fort, Endurant, Souple,
+  Rapide, Habile, Discret, Fouet, Arbalète, Estoc, Dague, Pistolet, Détecteur de pièges), **mentaux** (Intelligent,
+  Courageux, Séduisant, Effrayant : l'Intimidation) et **spéciaux** (Armure lourde : il sait la porter ; Magicien : au
+  moins N sorts ; Guérisseur : un sort de soin ou Médecine ≥ 25 × N ; Pyromancien, Télékinésiste : au moins ⌊N ÷ 2⌋
+  sorts de l'école ; Professeur : Transmission du savoir). Un tag de valeur est validé à **25 × N**, N étant le niveau
+  du contrat (de 25 à 250), lu sur la fiche avec l'équipement, sans les effets temporaires. Par niveau : 1, aucun ;
+  2, genre ; 3, préjugé ; 4, genre et préjugé ; 5, genre et un tag physique, mental ou spécial ; 6, genre, préjugé et
+  un tag physique, mental ou spécial ; 7, genre, préjugé, physique et mental ; 8, genre, préjugé, physique ou mental,
+  et spécial ; 9, genre, préjugé, deux physiques ou deux mentaux, et spécial ; 10, genre, préjugé, physique, mental et
+  spécial. Soit 1 268 combinaisons des niveaux 2 à 6, et 46 196 en tout.
+- **L'offre à l'écran** (Idan, 2026-12-30 : « L'image d'illustration en carré le texte à côté. Je pense quelque chose
+  de court et un petit texte drôle qui "justifie" les tags (qu'on ne verra pas) » ; « 30 / 300 / 1:1 ») : une image
+  carrée, reprise parmi celles du jeu ; un titre de 30 caractères au plus ; un texte de 300 caractères au plus. Les
+  1 268 textes des niveaux 2 à 6 sont dans `guard-contract-texts.json` (Chatty) ; les niveaux 7 à 10 reprendront un
+  texte du niveau 6 avec une phrase de 60 caractères au plus par tag de plus (22 phrases, à venir).
 - **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
   et gagne un peu de réputation chaque matin (`guard.daily.reputation`, à fixer). Il quitte sa salle d'entraînement et
   sa corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.

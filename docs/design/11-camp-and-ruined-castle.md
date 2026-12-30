@@ -525,12 +525,14 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   vérification les relit chaque matin et avant un changement d'équipement (`guard.tag.per_level` = 25).
 - **L'offre à l'écran** (Idan, 2026-12-30 : « L'image d'illustration en carré le texte à côté. Je pense quelque chose
   de court et un petit texte drôle qui "justifie" les tags (qu'on ne verra pas) » ; « 30 / 300 / 1:1 ») : une image
-  carrée, reprise parmi celles du jeu ; un titre de 30 caractères au plus ; un texte de 300 caractères au plus. Les
-  textes des niveaux 1 à 6 sont dans `guard-contract-texts.json` (Chatty) : une ligne par combinaison (1 269, dont `g1`
+  carrée, un titre de 30 caractères au plus et un texte de 300 caractères au plus. Chaque variante porte le chemin de
+  son illustration. Plusieurs annonces peuvent partager la même scène. Les WebP sont déposés sur Hostinger dans
+  `media/gardes/` (voir `docs/DEPLOYMENT.md`). Si le fichier manque, la case hachurée reste visible.
+  Les textes des niveaux 1 à 6 sont dans `guard-contract-texts.json` (Chatty) : une ligne par combinaison (1 269, dont `g1`
   pour le niveau 1, sans tag), plus ses **variantes** (Idan, 2026-12-30 : « un systeme de description alternatives » ;
   « pour les niveau 1 à 5, je vais lui en faire faire un peu plus ») : d'autres lignes de la même combinaison
   (`variante` 2, 3…, juste après la première) ; à l'arrivée du client, le jeu en tire une au hasard, à chances égales,
-  parmi celles qui sont écrites, et l'offre la garde. Les niveaux 7 à 10 reprennent le texte du niveau 6 (genre,
+  parmi celles qui sont écrites, et l'offre la garde. Les niveaux 7 à 10 reprennent le texte et l’image du niveau 6 (genre,
   préjugé, première aptitude) puis ajoutent une phrase par aptitude restante. Le jeu tire indépendamment une
   des dix variantes écrites pour chaque aptitude (`guard-contract-phrases.json`, 22 séries de 10 phrases de
   60 caractères au plus). Au niveau 9, les deux aptitudes de même famille peuvent chacune fournir le texte de

@@ -120,6 +120,11 @@ function guardEquipCheck(m,change,apply){
 }
 
 function initializeGuardUi(){
+  // Les lots arrivent par FTP, indépendamment du code. Les erreurs des images se captent à la descente.
+  document.addEventListener("error",event=>{
+    const img=event.target;
+    if(img.matches?.("img.guard-offer-image")) img.outerHTML=imageWaiting("guard-offer-image");
+  },true);
   document.addEventListener("click",event=>{
     const pick=event.target.closest?.("[data-guard-pick]"),close=event.target.closest?.("[data-guard-pick-close]");
     const assign=event.target.closest?.("[data-guard-assign]"),withdraw=event.target.closest?.("[data-guard-withdraw]");

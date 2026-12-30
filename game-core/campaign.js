@@ -58,10 +58,12 @@
   // Le gabarit (body-size.js).
   const bodySize=typeof module!=="undefined"&&module.exports?require("./body-size.js"):root.MercenairesBodySize;
   const words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars,words,bodySize,tavernModule);
+  // Les contrats de garde du corps (Idan, 2026-12-30) : le client du matin, ses prérequis (facultatif hors du jeu).
+  const guardContracts=typeof module!=="undefined"&&module.exports?require("./guard-contracts.js"):root.MercenairesGuardContracts;
+  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars,words,bodySize,tavernModule,guardContracts);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words,BodySize,TavernModule){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words,BodySize,TavernModule,GuardContracts){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les tirages au hasard (random.js).
@@ -206,6 +208,8 @@
       return fatigueDaysFor(result.fatigueDays,state);
     }
     const STARTING_DORMITORY_CAPACITY=Tables.constant(reference,"camp.dormitory.initial_capacity",25);
+    // Le Village (Idan, 2026-12-30 : « au début, elle est de 1 ») : son niveau compte dans la chance des contrats de garde.
+    const VILLAGE_START_LEVEL=Tables.constant(reference,"village.level.start",1);
     const RENOWN_RANK_EXPONENT=Tables.constant(reference,"company.renown.rank_exponent",1.5);
     const RENOWN_HERITAGE_SHARE=Tables.constant(reference,"company.renown.heritage_share",0.2);
     // Qualité des recrues (14 §5 ; Idan, 2026-10-20) : le tavernier présente le meilleur de N prétendants,
@@ -637,7 +641,7 @@
           pleasureMasterId:null,
           trainerId:null,
           // Les bâtiments déjà là au début (camp-buildings.json, niveau_depart ; Idan, 2026-12-30 : la Cabane et la Guilde).
-          camp:{dormitoryCapacity:STARTING_DORMITORY_CAPACITY,buildings:startingBuildings()},
+          camp:{dormitoryCapacity:STARTING_DORMITORY_CAPACITY,buildings:startingBuildings(),villageLevel:VILLAGE_START_LEVEL},
           renownHeritage:[],
           // Armes et armures de rechange de la compagnie, sans propriétaire, listées à l'Intendance (Idan, 2026-10-23
           // et 2026-10-24).
@@ -1087,6 +1091,7 @@
       const taming=tamingRules?.tamingOf(state,m.id);
       if(taming){ tamingRules.stop(state,taming.id); left.push("taming"); }
       if(m.trainingRoom){ delete m.trainingRoom; left.push("training"); }
+      if(guardContractOf(state,m)){ endGuardContract(state,m.id); left.push("guard"); }
       return left;
     }
     const dungeonRules=Dungeon?Dungeon.createDungeonRules({reference,camp:{buildingLevel,expeditionOf,leave:leaveForDungeon,released:bedAfterRelease}}):null;
@@ -1253,7 +1258,123 @@
       },
       salaryDemand:(m,affinityTotal)=>generator.salaryDemand(m,affinityTotal),
       resistance:(m,affinityTotal)=>tavern?.negotiationResistance?tavern.negotiationResistance(m,affinityTotal):50}}):null;
-    agenda?.add("dungeon",dungeonRules).add("spell",spellStudy).add("armor",armorStudy).add("poison",poisonStudy).add("taming",tamingRules)
+    // Contrats de garde du corps (Idan, 2026-12-30 ; règles : guard-contracts.js) : le client du matin, au Cercle des Fines
+    // Lames ; l'offre ne vaut que ce jour-là. Le mercenaire affecté reste au camp (« c'est juste un boulot dans le
+    // village ») : il quitte sa salle et sa corvée, un maître perd son poste (« C'est l'un ou l'autre ») ; ni mission, ni
+    // salle, ni corvée, ni apprentissage, ni poste tant qu'il est sous contrat : on le retire d'abord, et le contrat est
+    // perdu. La compagnie touche le montant chaque matin, dès le lendemain ; s'il ne remplit plus un prérequis (fiche avec
+    // l'équipement, sans les effets temporaires), le contrat est perdu.
+    // company.guardOffer : l'offre du jour ; company.guardContracts : [{...offre, memberId, startDay}].
+    const GUARD_HALL="blade_circle";
+    const SPELL_TAGS=new Map((Array.isArray(reference?.spells)?reference.spells:reference?.spells?.rows||[]).map(row=>[row.code,row.tags||[]]));
+    const guardRules=GuardContracts?GuardContracts.createGuardContractRules({reference,random,camp:{
+      statOf:(m,name)=>statOf?statOf(m,name):Number(m?.stats?.[name])||0,
+      armorClassOf:m=>{
+        const id=m?.equipment?.slots?.armor,item=id?(m.items||[]).find(x=>x.id===id):null;
+        return item&&armorPorts?armorPorts.armorClass(item):null;
+      },
+      knowsSpellTag:(m,tag)=>(m?.spells||[]).some(s=>(SPELL_TAGS.get(s.code)||[]).some(x=>x===tag||x.startsWith(tag+"/")))}}):null;
+    function villageLevel(state){ return Number(state?.company?.camp?.villageLevel)||0; }
+    function guardContracts(state){ return state?.company?.guardContracts||[]; }
+    function guardContractOf(state,m){ return m?guardContracts(state).find(c=>c.memberId===m.id)||null:null; }
+    // L'offre du jour, ou null (celle d'hier est perdue : « Aujourd'hui ou c'est trop tard »).
+    function guardOffer(state){ const offer=state?.company?.guardOffer; return offer&&offer.day===state.day?offer:null; }
+    // Le Maître des lames, pour la chance et le niveau : sa Dextérité et ses étoiles ; null sans Maître.
+    function guardMaster(state){
+      const m=holderOfPost("bladeMaster")(state);
+      return m?{dexterity:Number(m.stats?.["Dextérité"])||0,stars:starRules?.personal(m.reputation)?.level||0}:null;
+    }
+    function guardChance(state){
+      return guardRules?guardRules.offerChance({circle:buildingLevel(state,GUARD_HALL),village:villageLevel(state),master:guardMaster(state)}):0;
+    }
+    const guardReason=m=>Words.fillFor(m,"{Il|Elle} est garde du corps au village.");
+    // Peut-on l'affecter au contrat du jour : {ok, offer} ou {ok:false, reason, missing}.
+    function canAssignGuard(state,m){
+      const offer=guardOffer(state),company=state.company;
+      if(!offer) return {ok:false,reason:"Pas de contrat aujourd’hui."};
+      if(!m) return {ok:false,reason:"Mercenaire introuvable."};
+      if(m.id===company.captainId) return {ok:false,reason:"Le capitaine ne peut pas être garde du corps."};
+      if(guardContractOf(state,m)) return {ok:false,reason:Words.fillFor(m,"{Il|Elle} est déjà garde du corps.")};
+      if(dungeonRules?.busyReason(state,m.id)) return {ok:false,reason:dungeonRules.busyReason(state,m.id)};
+      if(m.id===company.intendantId||(company.medicId!=null&&m.id===company.medicId))
+        return {ok:false,reason:Words.fillFor(m,"{Il|Elle} ne quitte pas son poste au camp.")};
+      if((company.lieutenantIds||[]).includes(m.id)) return {ok:false,reason:"Un lieutenant reste sur le terrain."};
+      if(expeditionOf(state,m.id)) return {ok:false,reason:Words.fillFor(m,"{Il|Elle} est en mission.")};
+      const study=[spellStudy,armorStudy,poisonStudy,tamingRules].map(r=>r?.busyReason(state,m.id)).find(Boolean);
+      if(study) return {ok:false,reason:study};
+      const fit=guardRules?guardRules.meets(offer,m):{ok:false,missing:[]};
+      if(!fit.ok) return {ok:false,reason:Words.fillFor(m,"{Il|Elle} ne remplit pas les prérequis."),missing:fit.missing};
+      return {ok:true,offer};
+    }
+    // L'affecter : il quitte sa salle, sa corvée et son poste de maître ; le contrat commence demain matin.
+    function assignGuard(state,mercenaryId){
+      const m=rosterOf(state).find(x=>x.id===mercenaryId);
+      const check=canAssignGuard(state,m);
+      if(!check.ok) return check;
+      const company=state.company,left=[];
+      for(const [course,rules] of Object.entries(CHORE_RULES())) if(rules?.withdraw(state,m.id).ok) left.push(course);
+      if(m.trainingRoom){ delete m.trainingRoom; left.push("training"); }
+      const post=Posts?Posts.postOf(state,m):null;
+      if(post){
+        const h=History.historyOf(m),since=Math.max(0,state.day-(Number(company[post.key+"Since"])||state.day));
+        h[post.key+"Days"]=(Number(h[post.key+"Days"])||0)+since;
+        company[post.key+"Id"]=null; delete company[post.key+"Since"]; left.push(post.key);
+      }
+      const contract={...check.offer,memberId:m.id,startDay:state.day+1};
+      company.guardContracts=[...guardContracts(state),contract];
+      delete company.guardOffer;
+      return {ok:true,contract,mercenary:m,left};
+    }
+    function endGuardContract(state,mercenaryId){
+      const contract=guardContracts(state).find(c=>c.memberId===mercenaryId)||null;
+      if(contract) state.company.guardContracts=guardContracts(state).filter(c=>c!==contract);
+      return contract;
+    }
+    // Le retirer : le contrat est perdu.
+    function withdrawGuard(state,mercenaryId){
+      const contract=endGuardContract(state,mercenaryId);
+      return contract?{ok:true,contract}:{ok:false,reason:"Pas de contrat."};
+    }
+    // Remplit-il encore ses prérequis (après un changement d'équipement) ; sinon, le contrat est perdu.
+    // {lost:false} ou {lost:true, contract, missing}.
+    function checkGuard(state,m){
+      const contract=guardContractOf(state,m);
+      if(!contract||!guardRules) return {lost:false};
+      const fit=guardRules.meets(contract,m);
+      if(fit.ok) return {lost:false};
+      endGuardContract(state,m.id);
+      return {lost:true,contract,missing:fit.missing};
+    }
+    // Le matin : les contrats paient (ou sont perdus) avec les rentrées ; le client, s'il vient, à la fin du matin
+    // (guardClient). {paid, lost}.
+    function guardMorning(state){
+      const paid=[],lost=[];
+      for(const contract of guardContracts(state)){
+        const m=rosterOf(state).find(x=>x.id===contract.memberId);
+        const fit=m&&guardRules?guardRules.meets(contract,m):{ok:false,missing:[]};
+        if(!fit.ok){ endGuardContract(state,contract.memberId); lost.push({contract,mercenary:m||null,missing:fit.missing}); continue; }
+        if(state.day<contract.startDay) continue;
+        state.company.gold=(Number(state.company.gold)||0)+contract.amount;
+        if(ledgerRules) ledgerRules.addEarned(m,"bodyguard",contract.amount,state.day);
+        const reputation=Number(guardRules.constants.reputation)||0;
+        if(reputation){
+          m.reputationCareerDelta=(Number(m.reputationCareerDelta)||0)+reputation;
+          m.reputation=(Number(m.reputation)||0)+reputation;
+          if(m.reputationBreakdown) m.reputationBreakdown.careerDelta=m.reputationCareerDelta;
+        }
+        paid.push({contract,mercenary:m,amount:contract.amount,reputation});
+      }
+      return {paid,lost};
+    }
+    // Peut-être un client ce matin : l'offre du jour, ou null (celle d'hier est perdue).
+    function guardClient(state){
+      const offer=guardRules?guardRules.createOffer({day:state.day,circle:buildingLevel(state,GUARD_HALL),
+        village:villageLevel(state),master:guardMaster(state)}):null;
+      if(offer) state.company.guardOffer=offer; else delete state.company.guardOffer;
+      return offer;
+    }
+    const guardAgenda={busyReason:(state,id)=>guardContractOf(state,{id})?guardReason(rosterOf(state).find(x=>x.id===id)):null};
+    agenda?.add("dungeon",dungeonRules).add("guard",guardAgenda).add("spell",spellStudy).add("armor",armorStudy).add("poison",poisonStudy).add("taming",tamingRules)
       .add("lumber",lumberjacks,{chore:true}).add("mine",miners,{chore:true}).add("palace",palaceWorkers,{chore:true});
     // Ce qui le retient demain (mission, garde du corps : au jour J, on organise J+1) ; une corvée, tant qu'on ne l'a pas
     // retiré (Idan, 2026-11-04).
@@ -1263,7 +1384,10 @@
     // ou un dressage attend son retour (spell-study.js, armor-study.js, taming.js) ; sa corvée et sa salle aussi (Idan,
     // 2026-12-30). Seul le Cachot retient un mercenaire.
     const CHORE_RULES=()=>({lumber:lumberjacks,mine:miners,palace:palaceWorkers});
-    function missionBlocker(state,m){ return m&&dungeonRules?dungeonRules.busyReason(state,m.id)||null:null; }
+    function missionBlocker(state,m){
+      if(m&&guardContractOf(state,m)) return guardReason(rosterOf(state).find(x=>x.id===m.id)||m);
+      return m&&dungeonRules?dungeonRules.busyReason(state,m.id)||null:null;
+    }
     // Son activité au camp, pour le cartouche de l'écran de mission : {key, reason, chore} ou null.
     function campActivityOf(state,m){
       const entry=m&&agenda?agenda.entryOf(state,m.id):null;
@@ -1289,6 +1413,7 @@
       if(!roomAllows(room,m)) return {ok:false,reason:"Cette aile est réservée à ceux qui y ont leur animal."};
       if(offField(state,m)) return {ok:false,reason:Words.fillFor(m,"{Il|Elle} ne quitte pas son poste au camp.")};
       if(dungeonRules?.busyReason(state,m.id)) return {ok:false,reason:dungeonRules.busyReason(state,m.id)};
+      if(guardContractOf(state,m)) return {ok:false,reason:guardReason(m)};
       if(roomPlacesUsed(state,code)>=room.places) return {ok:false,reason:"Plus de place."};
       return {ok:true,room};
     }
@@ -1440,6 +1565,8 @@
       const expeditions=advanceExpeditions(state);
       const palace=palaceWorkers?palaceWorkers.morning(state):null;
       if(ledgerRules) for(const w of palace?.workers||[]) if(w.mercenary) ledgerRules.addEarned(w.mercenary,"palace",w.gold,state.day);
+      // Les contrats de garde du corps (Idan, 2026-12-30) : le montant de chacun, puis peut-être un client pour aujourd'hui.
+      const guard=guardMorning(state);
       payDepartureAdvances(state);
       // Les salaires et l'entretien des montures, chaque matin, sur une même note (les dettes : debts.js).
       const salaries=paySalaries(state,{upkeep:true});
@@ -1490,6 +1617,8 @@
       if(generator?.recalculateReputation) for(const m of rosterOf(state)) generator.recalculateReputation(m);
       // Renégociation salariale (Idan, 2026-11-04) : ceux qui ont gagné une étoile.
       const salaryReview=salaryReviewRules?salaryReviewRules.morning(state):null;
+      // Le client du Cercle des Fines Lames, à la fin du matin (Idan, 2026-12-30 : « Ca arrive en notification »).
+      guard.offer=guardClient(state);
       // Les progrès de la nuit et du matin (entraînement libre, apprentissages, Cantine…), au nouveau jour ; les nouvelles du
       // jour les racontent (Idan, 2026-12-01 : « John a gagné un point en force ») : {id, mercenary, gains}, les hausses du
       // jour comme la fiche les montre (une arme par catégorie ; progress-history.js, highlights).
@@ -1499,7 +1628,7 @@
         const gains=progressRules.highlights(m,state.day,1,5);
         if(gains.length) progress.push({id:m.id,mercenary:m,gains});
       }
-      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,village,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
+      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,village,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,guard,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
     }
 
     // Recharge du mana (doc 12 ; Idan, 2026-10-25) : chaque jour, pour les membres présents au camp, pas pour ceux qui sont
@@ -2083,7 +2212,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,guardRules,villageLevel,guardContracts,guardContractOf,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,

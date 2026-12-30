@@ -106,7 +106,8 @@
     }
     // L'offre du matin, ou null (pas de client aujourd'hui, ou pas de prérequis pour ce niveau).
     function createOffer({day=1,circle=0,village=0,master=null}={}){
-      if(random()>=offerChance({circle,village,master})) return null;
+      const chance=offerChance({circle,village,master});
+      if(!(chance>0)||random()>=chance) return null;
       const level=rollLevel({circle,masterStars:master?.stars});
       const requirements=level?drawRequirements(level):[];
       if(!requirements.length) return null;

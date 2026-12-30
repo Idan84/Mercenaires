@@ -76,7 +76,7 @@
     return masters;
   }
   // Ce qui empêche un mercenaire de tenir un poste du camp, la même règle pour tous les postes et le lieutenant : le
-  // capitaine ; le cachot (Idan, 2026-11-04 : pas de poste) ; la recrue du jour (Idan, 2026-11-02 : un poste attend le
+  // capitaine ; le cachot (Idan, 2026-11-04 : pas de poste) ; un contrat de garde du corps ; la recrue du jour (Idan, 2026-11-02 : un poste attend le
   // lendemain matin ; arrival) ; un lieutenant (il reste sur le terrain, Idan, 2026-10-25), l'intendant, le médecin ou un
   // autre poste. Pas la mission (Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. »). as : la fin de la phrase
   // (« être intendant », « diriger le Ludus ») ; except : le poste visé ("lieutenant", "steward", "medic" ou une clé de
@@ -87,6 +87,8 @@
     const holder=key=>`${postName(key,m,"titre")} ne peut pas ${as}.`;
     if(m.id===company.captainId) return {reason:`Le capitaine ne peut pas ${as}.`};
     if(m.dungeon) return {reason:say("{Il|Elle} est au cachot.")};
+    // Sous contrat de garde du corps (Idan, 2026-12-30 : « C'est l'un ou l'autre ») : on le retire d'abord.
+    if((company.guardContracts||[]).some(c=>c.memberId===m.id)) return {reason:say("{Il|Elle} est garde du corps au village.")};
     if(Number(m.contract?.joinDay)>state.day) return {reason:say("{Il|Elle} rejoint la compagnie demain matin."),arrival:true};
     if(except!=="lieutenant"&&(company.lieutenantIds||[]).includes(m.id))
       return {reason:`Un lieutenant ne peut pas ${as}.`};

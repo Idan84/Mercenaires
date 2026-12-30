@@ -515,7 +515,10 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   et gagne un peu de réputation chaque matin (`guard.daily.reputation`, à fixer). Il quitte sa salle d'entraînement et
   sa corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.
 - **On le retire quand on veut**, mais le contrat est perdu ; de même s'il ne remplit plus un prérequis, par exemple
-  après un changement d'équipement (on prévient avant).
+  après un changement d'équipement (on prévient avant), ou s'il quitte la compagnie ou va au Cachot.
+- **Sous contrat**, il ne part pas en mission et ne prend ni salle, ni corvée, ni apprentissage, ni poste : on le retire
+  d'abord. Le capitaine, l'intendant, le médecin et les lieutenants ne prennent pas de contrat, ni un mercenaire en
+  plein apprentissage (en attendant l'avis d'Idan). La recrue du jour, si : le contrat commence le lendemain matin.
 
 **La Tour de guet** — salle principale **La Vigie** : **Perception** (« Là-haut, on voit venir les ennuis. Et la
 pluie. ») ; une aile, **Le Créneau** : **Armes de tir** (« On tire sur tout ce qui approche. Le facteur ne passe

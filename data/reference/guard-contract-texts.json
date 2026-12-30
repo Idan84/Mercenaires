@@ -6563,7 +6563,7 @@
       "tag": "Habile",
       "titre": "Les doigts du métier",
       "texte": "La maîtresse des voleurs veut près d’elle un garçon capable de défaire sept agrafes d’une main sans réveiller la personne qui les porte. Sa chemise de nuit est piégée. Il y a également une place à prendre pour les remettre.",
-      "image": ""
+      "image": "media/gardes/gdc-0406.webp"
     },
     {
       "code": "g5-sexiste-discret",
@@ -6596,7 +6596,7 @@
       "tag": "Arbalète",
       "titre": "Un carreau pour deux",
       "texte": "Le mari de la cantatrice cherche pour sa propre garde un tireur capable de clouer une manche au mur d’un seul carreau. À la fin de chaque récital, il tient à saluer les admirateurs de sa femme avant qu’ils aient pu se rhabiller.",
-      "image": ""
+      "image": "media/gardes/gdc-0418.webp"
     },
     {
       "code": "g5-sexiste-estoc",
@@ -6629,7 +6629,7 @@
       "tag": "Pistolet",
       "titre": "Une chambre à feu",
       "texte": "La duchesse cherche un garde qui fasse mouche d’une seule main avec une arme à poudre tenant dans la poche. Elle ne s’endort qu’au bruit d’une détonation. Le duc songe à rentrer coucher chez lui et elle aimerait l’en dissuader.",
-      "image": ""
+      "image": "media/gardes/gdc-0407.webp"
     },
     {
       "code": "g5-sexiste-detecteur-de-pieges",
@@ -6662,7 +6662,7 @@
       "tag": "Courageux",
       "titre": "L’épouvante du soir",
       "texte": "La directrice du théâtre veut un garde qui puisse regarder la mort en face sans trembler. Son dernier prétendant lui envoie chaque semaine la tête d’un rival. Le garçon chargé des fleurs commence à sentir qu’il lui plaît.",
-      "image": ""
+      "image": "media/gardes/gdc-0419.webp"
     },
     {
       "code": "g5-sexiste-seduisant",
@@ -6684,7 +6684,7 @@
       "tag": "Effrayant",
       "titre": "Un regard de velours",
       "texte": "Le bourreau du roi cherche un garde dont le seul regard fasse avouer des crimes imaginaires. Son épouse prépare un dîner avec ses anciens amants. Il manque encore trois noms pour le plan de table.",
-      "image": ""
+      "image": "media/gardes/gdc-0411.webp"
     },
     {
       "code": "g5-sexiste-armure-lourde",
@@ -6706,7 +6706,7 @@
       "tag": "Magicien",
       "titre": "Les mille tours du maître",
       "texte": "La sorcière exige à ses côtés un homme qui connaisse tout un grimoire de sortilèges. Elle s’est promis de ne jamais prendre pour amant un confrère moins doué qu’elle. Son dernier livre ne contient que deux pages.",
-      "image": ""
+      "image": "media/gardes/gdc-0401.webp"
     },
     {
       "code": "g5-sexiste-guerisseur",
@@ -6717,7 +6717,7 @@
       "tag": "Guérisseur",
       "titre": "Les plaies du mariage",
       "texte": "La duchesse engage un garde versé dans l’art de refermer les plaies. Le duc n’a jamais touché sa femme. En revanche, il a pris la mauvaise habitude de la provoquer en duel chaque fois qu’elle a raison.",
-      "image": ""
+      "image": "media/gardes/gdc-0402.webp"
     },
     {
       "code": "g5-sexiste-pyromancien",
@@ -6739,7 +6739,7 @@
       "tag": "Télékinésiste",
       "titre": "Le récital des couteaux",
       "texte": "Le claveciniste du palais cherche un garde qui déplace les objets par la seule pensée. On lui jette des couteaux en plein concert. Le public applaudit bien davantage depuis qu’ils reviennent.",
-      "image": ""
+      "image": "media/gardes/gdc-0403.webp"
     },
     {
       "code": "g5-sexiste-professeur",
@@ -6750,7 +6750,7 @@
       "tag": "Professeur",
       "titre": "Leçons particulières",
       "texte": "La baronne souhaite qu’un homme veille sur elle et sache transmettre son savoir aux plus lents des élèves. Sa famille la presse d’apprendre à se défendre seule. Après quatre années de leçons, elle tient l’épée du bon côté. En sa présence.",
-      "image": ""
+      "image": "media/gardes/gdc-0402.webp"
     },
     {
       "code": "g5-libidineux-fort",
@@ -6761,7 +6761,7 @@
       "tag": "Fort",
       "titre": "Une veuve de poids",
       "texte": "Le baron cherche une dame capable de le soulever à bout de bras, armure comprise. Sa femme le pousse régulièrement du haut du rempart. Il a fait tracer une croix dans la cour à l’endroit où il arrive le plus souvent.",
-      "image": ""
+      "image": "media/gardes/gdc-0420.webp"
     },
     {
       "code": "g5-libidineux-endurant",
@@ -6783,7 +6783,7 @@
       "tag": "Souple",
       "titre": "Les talents de belle-maman",
       "texte": "Le duc de Blanchelande veut une dame qui sache éviter les couteaux de cuisine sans lâcher son bras. Sa cuisinière est jalouse. Elle s’est pourtant très bien entendue avec la dernière, une fois la lame retirée.",
-      "image": ""
+      "image": "media/gardes/gdc-0412.webp"
     },
     {
       "code": "g5-libidineux-rapide",
@@ -6794,7 +6794,7 @@
       "tag": "Rapide",
       "titre": "L’appel de la chair",
       "texte": "L’évêque veut une dame pour sa garde qui puisse traverser la ville en courant avant la fin du premier carillon. Il est sujet à de fréquentes tentations. Par chance, il les sent venir de loin.",
-      "image": ""
+      "image": "media/gardes/gdc-0408.webp"
     },
     {
       "code": "g5-libidineux-habile",
@@ -6805,7 +6805,7 @@
       "tag": "Habile",
       "titre": "Le nœud du marin",
       "texte": "Le maître des nœuds marins cherche une gardienne aux doigts assez agiles pour défaire ses liens en quelques secondes. Quand on frappe à la porte, son épouse a tendance à remettre sa robe avant de s’occuper de lui.",
-      "image": ""
+      "image": "media/gardes/gdc-0409.webp"
     },
     {
       "code": "g5-libidineux-discret",
@@ -6816,7 +6816,7 @@
       "tag": "Discret",
       "titre": "Les murs ont des oreilles",
       "texte": "Le sultan cherche une protectrice dont les pas ne réveilleraient pas un chat. Il dort entre deux épouses qui ont chacune obtenu par écrit le renvoi de l’autre. Les rideaux sont épais, les planchers beaucoup moins.",
-      "image": ""
+      "image": "media/gardes/gdc-0413.webp"
     },
     {
       "code": "g5-libidineux-fouet",
@@ -6849,7 +6849,7 @@
       "tag": "Estoc",
       "titre": "Une fine lame à dîner",
       "texte": "Le marquis désire une dame qui, de la pointe de sa rapière, embroche une olive sans renverser le verre. Il se fait servir son vin par des gens de confiance. Depuis peu, l’un d’eux fait des économies de poison en se limitant à l’olive.",
-      "image": ""
+      "image": "media/gardes/gdc-0404.webp"
     },
     {
       "code": "g5-libidineux-dague",
@@ -6860,7 +6860,7 @@
       "tag": "Dague",
       "titre": "Entre les côtes",
       "texte": "Le roi des ribauds veut une gardienne rompue au maniement de la petite lame qu’on porte à la jarretière. Le soir, quand chacun dépose ses armes à l’entrée, les dames de sa cour conservent une certaine avance.",
-      "image": ""
+      "image": "media/gardes/gdc-0410.webp"
     },
     {
       "code": "g5-libidineux-pistolet",
@@ -6871,7 +6871,7 @@
       "tag": "Pistolet",
       "titre": "Des balles en argent",
       "texte": "Le comte s’offre les services d’une dame qui manie à merveille l’arme de poing à poudre. Les loups-garous lui rendent visite à chaque pleine lune. Les balles sont en argent. Il demande qu’on ramasse les ratés.",
-      "image": ""
+      "image": "media/gardes/gdc-0414.webp"
     },
     {
       "code": "g5-libidineux-detecteur-de-pieges",
@@ -6893,7 +6893,7 @@
       "tag": "Intelligent",
       "titre": "La tête et les jambes",
       "texte": "Le doyen de l’université cherche une dame à l’esprit assez vif pour résoudre les problèmes qui tiennent ses maîtres en échec. Il serait bon qu’elle veille aussi sur lui. Les maîtres finiront bien par savoir qui écrit ses livres.",
-      "image": ""
+      "image": "media/gardes/gdc-0415.webp"
     },
     {
       "code": "g5-libidineux-courageux",
@@ -6915,7 +6915,7 @@
       "tag": "Séduisant",
       "titre": "La plus belle du bal",
       "texte": "Le duc souhaite confier sa garde à une dame si charmante que tous les regards se tournent vers elle dès son entrée. Son frère paie ses assassins au portrait. Le duc les fait peindre de dos, tous deux vêtus de la même robe.",
-      "image": ""
+      "image": "media/gardes/gdc-0416.webp"
     },
     {
       "code": "g5-libidineux-effrayant",
@@ -6959,7 +6959,7 @@
       "tag": "Guérisseur",
       "titre": "Les duels du dimanche",
       "texte": "Le jeune comte engage une dame capable de réduire une fracture et de recoudre un ventre. Il courtise les épouses des meilleurs bretteurs du royaume. Le dimanche, il les retrouve toutes à son chevet.",
-      "image": ""
+      "image": "media/gardes/gdc-0405.webp"
     },
     {
       "code": "g5-libidineux-pyromancien",
@@ -6970,7 +6970,7 @@
       "tag": "Pyromancien",
       "titre": "Un foyer chaleureux",
       "texte": "Le seigneur du Nord désire une dame capable de faire jaillir le feu de ses paumes. Son château grouille de morts-vivants. Il demande simplement qu’on laisse la tante Berthe finir les comptes avant d’allumer la cheminée.",
-      "image": ""
+      "image": "media/gardes/gdc-0417.webp"
     },
     {
       "code": "g5-libidineux-telekinesiste",
@@ -6981,7 +6981,7 @@
       "tag": "Télékinésiste",
       "titre": "La distance qui convient",
       "texte": "Le prince recrute une gardienne capable de déplacer les choses par la pensée. Ses vœux lui interdisent de toucher une femme. Les théologiens du palais étudient encore le cas d’une main qui reste à vingt pas.",
-      "image": ""
+      "image": "media/gardes/gdc-0421.webp"
     },
     {
       "code": "g5-libidineux-professeur",
@@ -7036,7 +7036,7 @@
       "tag": "Rapide",
       "titre": "À grandes enjambées",
       "texte": "La maîtresse des relais cherche un garde assez haut pour voir par-dessus ses chevaux et capable de les devancer à la course. Quand son mari revient au galop, il faut que la nouvelle parvienne à l’écurie avant lui. Le palefrenier dort dans le foin. Madame aussi.",
-      "image": ""
+      "image": "media/gardes/gdc-0429.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-habile",
@@ -7058,7 +7058,7 @@
       "tag": "Discret",
       "titre": "Une présence imposante",
       "texte": "Le chambellan veut un garde d’une belle hauteur qui entre partout sans être remarqué. Sa femme doute qu’un tel homme existe. Le chambellan l’a pourtant vu sortir à quatre pattes de sous leur lit.",
-      "image": ""
+      "image": "media/gardes/gdc-0446.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-fouet",
@@ -7069,7 +7069,7 @@
       "tag": "Fouet",
       "titre": "Jusqu’au dernier bouton",
       "texte": "La directrice du cirque engage pour sa garde un homme des grands peuples qui puisse d’un coup de lanière faire sauter un bouton sans abîmer la veste. Les soirs de première, il fera la démonstration sur le maire. Le maire fournit la veste et les billets.",
-      "image": ""
+      "image": "media/gardes/gdc-0495.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-arbalete",
@@ -7080,7 +7080,7 @@
       "tag": "Arbalète",
       "titre": "Un garde à la fenêtre",
       "texte": "La cantatrice souhaite un homme assez grand pour tirer par-dessus le balcon de sa loge et loger un carreau dans une pièce à trente pas. Elle considère le premier sifflet comme une critique. Le second relève de sa garde.",
-      "image": ""
+      "image": "media/gardes/gdc-0430.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-estoc",
@@ -7113,7 +7113,7 @@
       "tag": "Pistolet",
       "titre": "Un tir au-dessus du lot",
       "texte": "Le bedeau cherche un grand garçon capable de tirer d’une main avec une arme de poing à poudre par-dessus la foule. Les fidèles ne lui pardonnent pas d’avoir survécu à sa chute du clocher. Le curé avait accepté les paris.",
-      "image": ""
+      "image": "media/gardes/gdc-0496.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-detecteur-de-pieges",
@@ -7124,7 +7124,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Sur le seuil de la chance",
       "texte": "Le joueur de dés veut un garde des grands peuples qui sache reconnaître un fil tendu ou un plancher truqué. Il aime laisser sa vie au hasard. Il lui déplaît que quelqu’un d’autre ait les mêmes libertés.",
-      "image": ""
+      "image": "media/gardes/gdc-0422.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-intelligent",
@@ -7135,7 +7135,7 @@
       "tag": "Intelligent",
       "titre": "Le secret du grand vizir",
       "texte": "Le vizir désire un garde assez grand pour lire par-dessus son épaule et assez fin d’esprit pour comprendre les messages chiffrés de la cour. Le dernier indiquait une date de décès. Il manque encore le nom, ce qui le gêne pour accepter ses invitations.",
-      "image": ""
+      "image": "media/gardes/gdc-0447.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-courageux",
@@ -7146,7 +7146,7 @@
       "tag": "Courageux",
       "titre": "De haut en bas",
       "texte": "Le dompteur de dragons souhaite un garde de haute taille qui ne tremble pas devant la gueule ouverte de ses bêtes. Les petits peuples l’excuseront. Il suffit que le dragon éternue pour qu’on ne sache plus où les chercher.",
-      "image": ""
+      "image": "media/gardes/gdc-0448.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-seduisant",
@@ -7168,7 +7168,7 @@
       "tag": "Effrayant",
       "titre": "Les grands yeux du prévôt",
       "texte": "Le prévôt demande un garde de belle hauteur qui glace les sangs d’un simple coup d’œil. Depuis que les aveux sont obtenus sans violence, il a grand besoin de quelqu’un qui ait l’air de ne pas être au courant.",
-      "image": ""
+      "image": "media/gardes/gdc-0497.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-armure-lourde",
@@ -7179,7 +7179,7 @@
       "tag": "Armure lourde",
       "titre": "Le grand harnois",
       "texte": "La princesse prendra sous son toit un homme de haute stature qui puisse combattre en plates de la tête aux pieds. Son fiancé l’a laissée seule avec une armure vide. Elle aimerait la lui rendre pleine.",
-      "image": ""
+      "image": "media/gardes/gdc-0425.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-magicien",
@@ -7201,7 +7201,7 @@
       "tag": "Guérisseur",
       "titre": "Une longue convalescence",
       "texte": "Dame Blanche veut à son chevet un grand garde capable de panser une plaie et de ressouder un os. Il devra aussi lui tenir la main. Le traitement se poursuit depuis douze ans, avec une nette aggravation au printemps.",
-      "image": ""
+      "image": "media/gardes/gdc-0498.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-pyromancien",
@@ -7212,7 +7212,7 @@
       "tag": "Pyromancien",
       "titre": "Les grands feux de la cour",
       "texte": "Le seigneur du guet exige un homme qui dépasse ses soldats d’une tête et sache allumer un brasier d’un geste. Les nuits d’émeute, il se fera un devoir d’éclairer la foule. Le choix du combustible dépendra de ses revendications.",
-      "image": ""
+      "image": "media/gardes/gdc-0499.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-telekinesiste",
@@ -7223,7 +7223,7 @@
       "tag": "Télékinésiste",
       "titre": "Le cas du hautboïste",
       "texte": "Le musicien du roi cherche un garde de belle taille qui puisse, sans y toucher, écarter les projectiles. Ceux qui coûtent cher seront remis au musicien. Il vit surtout des bijoux que lui jettent les maris.",
-      "image": ""
+      "image": "media/gardes/gdc-0430.webp"
     },
     {
       "code": "g6-sexiste-nanophobie-professeur",
@@ -7234,7 +7234,7 @@
       "tag": "Professeur",
       "titre": "La leçon de danse",
       "texte": "Le duc a besoin d’un grand monsieur pour veiller sur lui et d’un pédagogue pour lui apprendre à parer les coups. Il paiera les deux fonctions. On le prie de commencer par les gifles, qui représentent le gros des attaques.",
-      "image": ""
+      "image": "media/gardes/gdc-0449.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-orc-fort",
@@ -7245,7 +7245,7 @@
       "tag": "Fort",
       "titre": "Le lit de la marquise",
       "texte": "La marquise cherche pour sa garde un gaillard à la peau verte et aux belles défenses, capable de soulever seul son lit à baldaquin. Chaque soir, le marquis se glisse dessous à la recherche d’un amant. Madame fera signe quand il faudra lâcher.",
-      "image": ""
+      "image": "media/gardes/gdc-0446.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-orc-endurant",
@@ -7278,7 +7278,7 @@
       "tag": "Rapide",
       "titre": "Le mari à cheval",
       "texte": "Dame Berthe désire pour garde un grand garçon vert, bien pourvu de défenses, qui batte un cheval à la course. Quand son époux rentre de chasse, il importe que le garçon soit à la porte avant lui. Et de préférence vêtu.",
-      "image": ""
+      "image": "media/gardes/gdc-0450.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-orc-habile",
@@ -7289,7 +7289,7 @@
       "tag": "Habile",
       "titre": "Les perles de Madame",
       "texte": "Pour sa garde, la duchesse rêve d’un beau gaillard vert aux crocs saillants qui sache de ses gros doigts renfiler un collier dans le noir. Le duc en compte chaque matin les perles. Il sait à présent combien en perd sa femme quand elle s’habille seule.",
-      "image": ""
+      "image": "media/gardes/gdc-0451.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-orc-discret",
@@ -7344,7 +7344,7 @@
       "tag": "Dague",
       "titre": "La table ducale",
       "texte": "Le duc offre une place dans sa garde à un grand gaillard vert et pourvu de défenses qui manie la lame courte sous la nappe. À sa table, les mains se perdent volontiers sur les cuisses des dames. Qu’on les rende à la fin du repas.",
-      "image": ""
+      "image": "media/gardes/gdc-0426.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-orc-pistolet",
@@ -7355,7 +7355,7 @@
       "tag": "Pistolet",
       "titre": "La pluie à la demande",
       "texte": "Dame Hélène veut pour sa garde un grand garçon vert aux crocs saillants, sûr de sa balle avec une arme à poudre tenue d’une main. Son époux devient tendre au bruit de l’orage. Madame entend désormais décider du temps.",
-      "image": ""
+      "image": "media/gardes/gdc-0500.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-orc-detecteur-de-pieges",
@@ -7443,7 +7443,7 @@
       "tag": "Guérisseur",
       "titre": "La santé du bourreau",
       "texte": "Maître Colin veut à demeure, pour sa sûreté, un colosse vert aux crocs saillants qui sache recoudre une gorge. La ville le paie à la tête tombée. À la troisième du même homme, il partagera volontiers la recette.",
-      "image": ""
+      "image": "media/gardes/gdc-0452.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-orc-pyromancien",
@@ -7476,7 +7476,7 @@
       "tag": "Professeur",
       "titre": "La relève du sire",
       "texte": "Le sire de Cendre veut un grand garde vert aux crocs saillants, doué pour faire d’un palefrenier un soldat en quelques leçons. Le dernier qui lui a sauvé la vie a eu droit à une nuit avec la châtelaine. Les écuries sont pleines de volontaires.",
-      "image": ""
+      "image": "media/gardes/gdc-0429.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-homme-bete-fort",
@@ -7498,7 +7498,7 @@
       "tag": "Endurant",
       "titre": "La grande battue",
       "texte": "Il manque au grand veneur un compagnon à museau et à fourrure qui veille sur lui et suive la chasse trois jours sans repos. Le roi a pris goût au gibier qui parle. Depuis la Saint-Hubert, le veneur évite de lui tourner le dos.",
-      "image": ""
+      "image": "media/gardes/gdc-0427.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-homme-bete-souple",
@@ -7553,7 +7553,7 @@
       "tag": "Fouet",
       "titre": "Le cuir de la prieure",
       "texte": "La prieure s’attache un garde au museau brun et à la fourrure épaisse, qui d’un coup de lanière mette à nu les épaules d’un pécheur. Aux messieurs qui reviennent trois fois le dimanche, il faudra rappeler que seul le premier coup est offert.",
-      "image": ""
+      "image": "media/gardes/gdc-0423.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-homme-bete-arbalete",
@@ -7608,7 +7608,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Les faveurs des bois",
       "texte": "Pour sa garde, la châtelaine retiendra un garçon à museau et à fourrure qui découvre les collets et les fosses sous les feuilles. Ses amants sont braconniers. Ceux de son mari aussi. Il faut bien que ces gens s’occupent en attendant leur tour.",
-      "image": ""
+      "image": "media/gardes/gdc-0453.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-homme-bete-intelligent",
@@ -7663,7 +7663,7 @@
       "tag": "Armure lourde",
       "titre": "Les chasses du roi",
       "texte": "Le grand écuyer cherche pour garde un homme à museau et à pelage qui porte sans peine la cuirasse de joute et les chausses de fer. Sa Majesté, qui tire à vue sur tout ce qui a du poil, sera priée d’attendre qu’il ait fini de s’habiller.",
-      "image": ""
+      "image": "media/gardes/gdc-0427.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-homme-bete-magicien",
@@ -7685,7 +7685,7 @@
       "tag": "Guérisseur",
       "titre": "L’os du chancelier",
       "texte": "Pour veiller sur ses vieux jours, le chancelier demande un grand garçon à museau velu qui sache remettre les os en place. Il est sujet à de fréquentes chutes de lit. Le roi vient de lui défendre de s’agripper aux seins de la reine.",
-      "image": ""
+      "image": "media/gardes/gdc-0405.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-homme-bete-pyromancien",
@@ -7729,7 +7729,7 @@
       "tag": "Fort",
       "titre": "La pierre de la reine",
       "texte": "Tous les matins, la reine veut voir son garde, un mâle aux belles écailles, soulever d’un bras la dalle du tombeau royal. Tant qu’il s’y entend gratter, il a ordre de la reposer.",
-      "image": ""
+      "image": "media/gardes/gdc-0454.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-reptilien-endurant",
@@ -7773,7 +7773,7 @@
       "tag": "Habile",
       "titre": "La main du tricheur",
       "texte": "Le joueur de dés de la cour se cherche un garde aux mains écailleuses qui sache en un clin d’œil changer deux dés dans un poing fermé. Même tarif s’il faut ramasser le poing sous la table.",
-      "image": ""
+      "image": "media/gardes/gdc-0422.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-reptilien-discret",
@@ -7828,7 +7828,7 @@
       "tag": "Dague",
       "titre": "Le baiser du doge",
       "texte": "Le doge se fait garder par un mâle au sang froid et à la peau d’écailles, expert au stylet sous la manche. Quand un rival le prie de recevoir le baiser de paix, Sa Grâce aime à pouvoir lui rendre autre chose.",
-      "image": ""
+      "image": "media/gardes/gdc-0455.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-reptilien-pistolet",
@@ -7850,7 +7850,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Une chaire vacante",
       "texte": "Pour sa garde, l’inquisiteur exige un gaillard à écailles dont l’œil repère la moindre dalle à bascule. On a ménagé sous la chaire un accès direct aux enfers. Le dimanche, il y a presse dans les deux sens.",
-      "image": ""
+      "image": "media/gardes/gdc-0456.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-reptilien-intelligent",
@@ -7905,7 +7905,7 @@
       "tag": "Armure lourde",
       "titre": "Un beau parti",
       "texte": "La fille du forgeron, veuve pour la troisième fois, veut un garde à écailles habitué au poids du grand harnois d’acier. Son père le fera sur mesure. Il a gardé les mesures des trois précédents. Chacun a perdu une tête entre les deux essayages.",
-      "image": ""
+      "image": "media/gardes/gdc-0425.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-reptilien-magicien",
@@ -7927,7 +7927,7 @@
       "tag": "Guérisseur",
       "titre": "La saignée du prince",
       "texte": "Le prince prendra à demeure un garde aux doigts écailleux qui sache fermer les veines aussi bien que le barbier sait les ouvrir. Le second prétend qu’il a le sang trop riche. Il a fait la même remarque au sujet de la succession.",
-      "image": ""
+      "image": "media/gardes/gdc-0457.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-reptilien-pyromancien",
@@ -7971,7 +7971,7 @@
       "tag": "Fort",
       "titre": "Les bras de la justice",
       "texte": "Le grand juge veut pour garde un garçon de taille ordinaire, aux oreilles rondes, capable d’arracher un chêne. À chaque grâce royale, il lui faudra courir au gibet et soulever le pendu. Le roi a connu un si long règne qu’il se décide de plus en plus tard.",
-      "image": ""
+      "image": "media/gardes/gdc-0458.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-humain-endurant",
@@ -7993,7 +7993,7 @@
       "tag": "Souple",
       "titre": "Le sang sur commande",
       "texte": "La reine des lames prend à son service un garçon sans crocs, de taille commune et d’oreilles rondes, assez leste pour éviter douze couteaux à la fois. Il la gardera sur scène. Les soirs où le public réclamera du sang, on le priera de boiter un peu.",
-      "image": ""
+      "image": "media/gardes/gdc-0403.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-humain-rapide",
@@ -8037,7 +8037,7 @@
       "tag": "Fouet",
       "titre": "La promenade des chiens",
       "texte": "Le marquis veut à ses côtés un grand garçon du peuple des hommes qui le garde et sache faire chanter la lanière. En promenade, ses chiens tirent sur la laisse. Sitôt les grilles refermées, le marquis tire aussi.",
-      "image": ""
+      "image": "media/gardes/gdc-0459.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-humain-arbalete",
@@ -8048,7 +8048,7 @@
       "tag": "Arbalète",
       "titre": "Le verger des veuves",
       "texte": "La duchesse prendra pour garde un gaillard aux oreilles rondes, de taille commune et sans crocs, qui sache d’un carreau fendre une poire à cent pas. On lui désignera l’arbre. Le duc y grimpe chaque soir pour voir sa maîtresse se coucher.",
-      "image": ""
+      "image": "media/gardes/gdc-0453.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-humain-estoc",
@@ -8059,7 +8059,7 @@
       "tag": "Estoc",
       "titre": "Un duel sans conséquence",
       "texte": "Le fils du roi se fait garder par un garçon du peuple des hommes capable de piquer de sa rapière une olive sans en toucher le noyau. Lorsqu’il faut défendre l’honneur d’une dame, le prince tient à le faire jusqu’au premier sang de son second.",
-      "image": ""
+      "image": "media/gardes/gdc-0449.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-humain-dague",
@@ -8180,7 +8180,7 @@
       "tag": "Pyromancien",
       "titre": "Une torche pour deux",
       "texte": "Le gardien du phare veut, pour sa sûreté, un garçon sans crocs, d’oreilles rondes et de taille commune, dont les paroles allument un brasier. On éteint le phare quand vient un navire richement chargé. Il faut le rallumer avant que les survivants ne portent plainte.",
-      "image": ""
+      "image": "media/gardes/gdc-0460.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-humain-telekinesiste",
@@ -8213,7 +8213,7 @@
       "tag": "Fort",
       "titre": "Les dés dans les manches",
       "texte": "Sous la table de jeu, le comte loge un garde de trois pieds de haut, aux grands pieds velus. Il le faut capable de soulever la table et les six convives. À la question « Qui donc a triché ? », le comte aimerait entendre les dés tomber des manches.",
-      "image": ""
+      "image": "media/gardes/gdc-0422.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-halfling-endurant",
@@ -8290,7 +8290,7 @@
       "tag": "Arbalète",
       "titre": "Le nez du guetteur",
       "texte": "Le roi des voleurs ne donnera sa garde qu’au petit gaillard aux pieds poilus qui logera un carreau dans une serrure à cinquante pas. Assurément, la porte est solide. C’est le nez du guetteur qui intéresse Sa Majesté.",
-      "image": ""
+      "image": "media/gardes/gdc-0431.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-halfling-estoc",
@@ -8301,7 +8301,7 @@
       "tag": "Estoc",
       "titre": "La juste hauteur",
       "texte": "Le tailleur de la garde royale veut pour sa défense un monsieur de trois pieds, aux pieds velus, dont la rapière trouve à coup sûr la fente d’une braguette. Pour les officiers qui se plaignent d’être à l’étroit, la retouche sera gracieuse.",
-      "image": ""
+      "image": "media/gardes/gdc-0432.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-halfling-dague",
@@ -8312,7 +8312,7 @@
       "tag": "Dague",
       "titre": "Le pâté du seigneur",
       "texte": "Le seigneur de Mie dissimule à chaque repas son garde du corps dans un pâté en croûte. La place revient à un petit monsieur aux pieds velus qui se serve à merveille de sa lame de poche. On lui fera deux trous. Le troisième sera à sa charge.",
-      "image": ""
+      "image": "media/gardes/gdc-0461.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-halfling-pistolet",
@@ -8323,7 +8323,7 @@
       "tag": "Pistolet",
       "titre": "Un petit bruit sec",
       "texte": "La mère supérieure veut pour garde un très petit homme aux pieds poilus qui puisse d’une main tirer une balle de plomb du fond d’une manche. Il est prié de ne pas confondre la poudre avec les cendres bénites. L’an passé, quatorze fronts ont pris feu.",
-      "image": ""
+      "image": "media/gardes/gdc-0433.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-halfling-detecteur-de-pieges",
@@ -8378,7 +8378,7 @@
       "tag": "Effrayant",
       "titre": "La voix sous le lit",
       "texte": "Le vicomte a coutume de cacher sous son lit un garde à pieds velus, haut de trois pieds à peine, dont la voix fasse trembler les murs. Dès que la vicomtesse invoquera le Seigneur entre deux soupirs, il lui faudra bien vouloir répondre.",
-      "image": ""
+      "image": "media/gardes/gdc-0446.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-halfling-armure-lourde",
@@ -8422,7 +8422,7 @@
       "tag": "Pyromancien",
       "titre": "La tarte de la reine",
       "texte": "Le pâtissier royal recherche, pour sa garde, un homme de trois pieds aux pieds velus qui allume d’un mot de grandes flammes. Le roi a commandé une danseuse dans une tourte, à servir chaude. La reine a fait savoir qu’elle tenait à la cuisson des deux.",
-      "image": ""
+      "image": "media/gardes/gdc-0461.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-halfling-telekinesiste",
@@ -8499,7 +8499,7 @@
       "tag": "Habile",
       "titre": "Un cheveu de trop",
       "texte": "La maîtresse du roi attache à sa personne un garde aux longues oreilles et à la jeunesse de trois siècles, dont les doigts tressent un cheveu en quatre. La reine a ramassé le sien sur le manteau du roi. Il faudrait à présent le faire ressembler à un poil de chien.",
-      "image": ""
+      "image": "media/gardes/gdc-0462.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-elfe-discret",
@@ -8543,7 +8543,7 @@
       "tag": "Estoc",
       "titre": "La danse des lames",
       "texte": "Le premier danseur de la cour se fera garder par un garçon aux longues oreilles, vieux de deux siècles à peine, dont la rapière touche une pièce jetée en l’air. Le public applaudit des deux mains. Les maris des danseuses préfèrent en garder une sous leur cape.",
-      "image": ""
+      "image": "media/gardes/gdc-0430.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-elfe-dague",
@@ -8576,7 +8576,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Le parterre de roses",
       "texte": "La dame du lac veut auprès d’elle un garde aux longues oreilles, jeune à deux cents ans, qui décèle les collets sous les fleurs. À chacun de ses amants elle a fait don d’une épée. L’un d’eux a jugé plaisant de lui en rendre une la pointe en l’air.",
-      "image": ""
+      "image": "media/gardes/gdc-0463.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-elfe-intelligent",
@@ -8763,7 +8763,7 @@
       "tag": "Fouet",
       "titre": "La langue de cuir",
       "texte": "Le doyen des flagellants prie qu’on lui donne pour garde un petit homme vert à oreilles pointues dont la longue mèche de cuir attrape une cheville à dix pas. Les frères portent encore les marques de la dernière procession. Le doyen regrette de l’avoir manquée.",
-      "image": ""
+      "image": "media/gardes/gdc-0423.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-gobelin-arbalete",
@@ -8796,7 +8796,7 @@
       "tag": "Dague",
       "titre": "Le treizième couvert",
       "texte": "Le comte de Tablelongue offre sa garde à un petit gaillard vert aux longues oreilles qui, de son couteau de ceinture, épingle une manche à vingt pas. Le treizième convive meurt toujours à sa table. Depuis qu’on le sait, plus personne ne veut rester assis.",
-      "image": ""
+      "image": "media/gardes/gdc-0464.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-gobelin-pistolet",
@@ -8873,7 +8873,7 @@
       "tag": "Armure lourde",
       "titre": "La cloche de la ville",
       "texte": "Le sonneur veut pour sa garde un petit compère vert aux oreilles pointues, rompu au port du harnois complet de fer. Le battant de la cloche vient de se fendre. Jusqu’à la livraison du prochain, le garde aura exceptionnellement droit à une corde autour des pieds.",
-      "image": ""
+      "image": "media/gardes/gdc-0465.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-gobelin-magicien",
@@ -8895,7 +8895,7 @@
       "tag": "Guérisseur",
       "titre": "La médecine du bourreau",
       "texte": "Le bourreau cherche un petit garde vert à oreilles pointues dont les mains guérissent les plaies et ressoudent les os. Le père de son épouse vient dîner chaque semaine. On s’entend à merveille jusqu’au moment où le vieillard demande ce qu’il a fait de sa fille.",
-      "image": ""
+      "image": "media/gardes/gdc-0411.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-gobelin-pyromancien",
@@ -8950,7 +8950,7 @@
       "tag": "Endurant",
       "titre": "La huitième merveille",
       "texte": "Un petit bonhomme à gros nez et bonnet pointu est attendu à la cour. Il suivra sans souffler les longues chasses du prince. Le prince se déplace en chaise. Depuis peu, les porteurs aussi sont du gibier.",
-      "image": ""
+      "image": "media/gardes/gdc-0427.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-gnome-souple",
@@ -9038,7 +9038,7 @@
       "tag": "Dague",
       "titre": "Un très petit couvert",
       "texte": "L’abbé recrute un petit garde au long bonnet de ses amis horlogers. Il lui faudra manier la lame courte à merveille. Le siège est sous la nappe, entre deux évêques dont un seul a des raisons honnêtes d’y mettre les mains.",
-      "image": ""
+      "image": "media/gardes/gdc-0426.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-gnome-pistolet",
@@ -9060,7 +9060,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Le plancher musical",
       "texte": "Le duc a épousé une faiseuse d’automates. Sa garde revient à un fils de ce peuple minuscule, capable de repérer les dalles à ressort. Il existe un chemin sûr jusqu’au lit conjugal. Madame change la mélodie le soir.",
-      "image": ""
+      "image": "media/gardes/gdc-0434.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-gnome-intelligent",
@@ -9082,7 +9082,7 @@
       "tag": "Courageux",
       "titre": "Le bruit de la boîte",
       "texte": "La baronne cherche un garde de la petite nation au bonnet rouge. Il ouvrira sans trembler les boîtes qui rugissent, qui saignent ou qui implorent sa pitié. Ce sont les attentions régulières de son fils aîné.",
-      "image": ""
+      "image": "media/gardes/gdc-0466.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-gnome-seduisant",
@@ -9302,7 +9302,7 @@
       "tag": "Détecteur de pièges",
       "titre": "La fosse aux invités",
       "texte": "Le comte convie ses créanciers à dîner tous les soirs. Son garde, un géant de trois mètres, saura déceler les trappes même sous un tapis. Les invités ont commencé à en creuser eux aussi.",
-      "image": ""
+      "image": "media/gardes/gdc-0428.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-ogre-intelligent",
@@ -9357,7 +9357,7 @@
       "tag": "Armure lourde",
       "titre": "Le rempart du roi",
       "texte": "Sa Majesté désire l’ombre protectrice d’un géant de trois mètres à l’aise sous trois quintaux de plates. Le forgeron a déjà reçu commande du heaume. En attendant, le village prête sa cloche.",
-      "image": ""
+      "image": "media/gardes/gdc-0465.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-ogre-magicien",
@@ -9368,7 +9368,7 @@
       "tag": "Magicien",
       "titre": "Le grimoire du géant",
       "texte": "Le bibliothécaire du palais demande pour sa protection un monsieur de trois mètres versé dans de nombreux enchantements. Les livres du dernier rayon ont faim. Il a perdu deux apprentis et le goût de la lecture.",
-      "image": ""
+      "image": "media/gardes/gdc-0467.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-ogre-guerisseur",
@@ -9401,7 +9401,7 @@
       "tag": "Télékinésiste",
       "titre": "Le poids d’un secret",
       "texte": "Un colosse de trois mètres veillera sur le gardien des tombeaux. Il devra pouvoir soulever les dalles sans les toucher. Les morts se souviennent des empreintes et le dimanche ils viennent réclamer leurs bagues.",
-      "image": ""
+      "image": "media/gardes/gdc-0454.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-ogre-professeur",
@@ -9511,7 +9511,7 @@
       "tag": "Estoc",
       "titre": "Le défaut de la maille",
       "texte": "L’armurier désire un garde de la souche barbue des montagnes qui sache glisser la pointe de sa rapière entre deux anneaux. Ses clients contestent la qualité de son travail. Il reste à prouver que le défaut vient de la chemise.",
-      "image": ""
+      "image": "media/gardes/gdc-0468.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-nain-dague",
@@ -9533,7 +9533,7 @@
       "tag": "Pistolet",
       "titre": "La fumée des forges",
       "texte": "Un maître fondeur recherche la protection d’un frère des mines à barbe tressée qui tire d’une main à la poudre noire. Toute sa fortune est en lingots. Il fournit le plomb et, pour son associé, une balle d’or.",
-      "image": ""
+      "image": "media/gardes/gdc-0469.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-nain-detecteur-de-pieges",
@@ -9610,7 +9610,7 @@
       "tag": "Magicien",
       "titre": "Le livre des rancunes",
       "texte": "Le gardien des archives cherche un barbu de la nation souterraine, savant en enchantements variés. Le livre des rancunes a appris à lire. Il a commencé par la liste du personnel.",
-      "image": ""
+      "image": "media/gardes/gdc-0467.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-nain-guerisseur",
@@ -9632,7 +9632,7 @@
       "tag": "Pyromancien",
       "titre": "Le soufflet de maître Urs",
       "texte": "Le maître des hauts fourneaux veut pour garde un frère à barbe tressée qui sache commander aux flammes. Les ouvriers du soir ont coutume de l’enfermer dans le four. Parfois ils oublient leur pain.",
-      "image": ""
+      "image": "media/gardes/gdc-0470.webp"
     },
     {
       "code": "g6-sexiste-supremaciste-nain-telekinesiste",
@@ -9709,7 +9709,7 @@
       "tag": "Habile",
       "titre": "Les nœuds du bourreau",
       "texte": "Le bourreau du jardin royal désire un gars au teint de lierre qui fasse et défasse les nœuds les plus savants d’une seule main. Le moindre retard lui vaut des pierres. Les dames viennent de loin pour voir remuer les pieds.",
-      "image": ""
+      "image": "media/gardes/gdc-0471.webp"
     },
     {
       "code": "g6-sexiste-chlorophilie-discret",
@@ -9753,7 +9753,7 @@
       "tag": "Estoc",
       "titre": "Les olives du festin",
       "texte": "La favorite exige un homme à peau d’olive verte pour veiller sur elle à table. Il saura piquer trois fruits d’un seul coup de rapière. Les deux premiers serviront d’avertissement au convive dont la main s’égare.",
-      "image": ""
+      "image": "media/gardes/gdc-0404.webp"
     },
     {
       "code": "g6-sexiste-chlorophilie-dague",
@@ -9841,7 +9841,7 @@
       "tag": "Armure lourde",
       "titre": "La soupe au chevalier",
       "texte": "Le cuisinier des trolls veut un garde à peau verte habitué aux lourdes cuirasses de tournoi. Le métal doit couvrir chaque pouce de chair. Chez les clients de la maison, l’emballage est la seule différence entre un convive et un plat.",
-      "image": ""
+      "image": "media/gardes/gdc-0472.webp"
     },
     {
       "code": "g6-sexiste-chlorophilie-magicien",
@@ -9896,7 +9896,7 @@
       "tag": "Professeur",
       "titre": "La pomme du maître",
       "texte": "Le maître des novices cherche un gaillard au teint de pistache doué pour instruire les plus lents. Il le gardera pendant les exercices de tir et devra leur apprendre à attendre qu’on ait posé la pomme avant de viser la tête.",
-      "image": ""
+      "image": "media/gardes/gdc-0435.webp"
     },
     {
       "code": "g6-sexiste-chlorophobie-fort",
@@ -9907,7 +9907,7 @@
       "tag": "Fort",
       "titre": "Le bain du doge",
       "texte": "Le doge se noie régulièrement dans le lait d’ânesse. Son garde devra pouvoir le sortir du bain d’une main. Que le gaillard ait la peau de son choix, sauf verte. Madame déteste qu’on lui rappelle le premier mari.",
-      "image": ""
+      "image": "media/gardes/gdc-0436.webp"
     },
     {
       "code": "g6-sexiste-chlorophobie-endurant",
@@ -9962,7 +9962,7 @@
       "tag": "Discret",
       "titre": "À pas de velours",
       "texte": "La maîtresse du roi s’attache un monsieur qui sache la suivre partout sans se faire remarquer. Peau verte exclue. Le roi tient une liste de tous ses amants supposés. Le seul dont il ignore le nom a désormais une couleur.",
-      "image": ""
+      "image": "media/gardes/gdc-0462.webp"
     },
     {
       "code": "g6-sexiste-chlorophobie-fouet",
@@ -9973,7 +9973,7 @@
       "tag": "Fouet",
       "titre": "Le plaisir des pommes",
       "texte": "Le baron cherche un garde capable d’ôter d’un coup de lanière une pomme posée entre ses dents. Il exclut les messieurs à la peau verte. La baronne est très jalouse. Le premier péché avait, paraît-il, commencé de cette façon.",
-      "image": ""
+      "image": "media/gardes/gdc-0435.webp"
     },
     {
       "code": "g6-sexiste-chlorophobie-arbalete",
@@ -9995,7 +9995,7 @@
       "tag": "Estoc",
       "titre": "La noblesse de la pointe",
       "texte": "Le maître d’armes souhaite à ses côtés un homme dont la pointe de rapière trouve un cœur entre deux côtes. Aucune peau verte ne sera admise. Le vieux maître a longtemps enseigné sur des mannequins de cette teinte. Parfois la leçon lui revient.",
-      "image": ""
+      "image": "media/gardes/gdc-0473.webp"
     },
     {
       "code": "g6-sexiste-chlorophobie-dague",
@@ -10050,7 +10050,7 @@
       "tag": "Courageux",
       "titre": "Le caveau des fiancées",
       "texte": "Le prince souhaite un homme capable de le garder sans broncher au milieu des spectres de ses fiancées. La peau verte les met en fureur. C’était le teint de la seule qu’il ait épousée.",
-      "image": ""
+      "image": "media/gardes/gdc-0474.webp"
     },
     {
       "code": "g6-sexiste-chlorophobie-seduisant",
@@ -10259,7 +10259,7 @@
       "tag": "Pistolet",
       "titre": "Le tonnerre du temple",
       "texte": "Les fidèles du dieu aux oreilles pointues attendent le tonnerre à chaque sermon. Le grand prêtre embauche un homme à l’image du dieu qui sache tirer à la poudre d’une seule main. Il le protégera surtout en cas de pluie.",
-      "image": ""
+      "image": "media/gardes/gdc-0475.webp"
     },
     {
       "code": "g6-sexiste-oxiotophilie-detecteur-de-pieges",
@@ -10347,7 +10347,7 @@
       "tag": "Guérisseur",
       "titre": "La charité du bourreau",
       "texte": "Le bourreau réserve sa garde à un homme aux oreilles en flèche sachant recoudre proprement les chairs. La ville le paie à l’oreille coupée. Certaines, reconnaissables à leurs pointes, l’ont déjà nourri tout un hiver.",
-      "image": ""
+      "image": "media/gardes/gdc-0452.webp"
     },
     {
       "code": "g6-sexiste-oxiotophilie-pyromancien",
@@ -10358,7 +10358,7 @@
       "tag": "Pyromancien",
       "titre": "La sortie des artistes",
       "texte": "Le directeur de l’opéra embauche pour sa protection un homme aux oreilles aussi pointues que celles du ténor. Il saura faire jaillir le feu à volonté. Le public peut siffler une aria. Il s’attarde rarement quand le rideau brûle.",
-      "image": ""
+      "image": "media/gardes/gdc-0476.webp"
     },
     {
       "code": "g6-sexiste-oxiotophilie-telekinesiste",
@@ -10468,7 +10468,7 @@
       "tag": "Arbalète",
       "titre": "La chasse aux dragons",
       "texte": "Le baron cherche un garde capable de planter un carreau au fond d’une gorge en plein rugissement. Il ne devra pas avoir d’écailles. La dernière fois que le baron a crié de tirer sur le lézard, ses propres archers ont fait demi-tour.",
-      "image": ""
+      "image": "media/gardes/gdc-0448.webp"
     },
     {
       "code": "g6-sexiste-herpetophobie-estoc",
@@ -10545,7 +10545,7 @@
       "tag": "Séduisant",
       "titre": "Les amours du chasseur",
       "texte": "Le maître de chasse désire un protecteur dont le sourire fasse oublier aux dames pourquoi elles tenaient un couteau. Aucun garçon à écailles. Chez la duchesse, la vue d’un beau cuir réveille aussitôt l’envie d’une nouvelle paire de gants.",
-      "image": ""
+      "image": "media/gardes/gdc-0453.webp"
     },
     {
       "code": "g6-sexiste-herpetophobie-effrayant",
@@ -10567,7 +10567,7 @@
       "tag": "Armure lourde",
       "titre": "Le casque d’écaille",
       "texte": "Pour sa garde, le marchand de casques exige un homme à l’aise sous les plates d’un grand harnois. Il ne veut pas d’écailles naturelles. Sa clientèle doit croire que la maison fournit toute la protection nécessaire.",
-      "image": ""
+      "image": "media/gardes/gdc-0468.webp"
     },
     {
       "code": "g6-sexiste-herpetophobie-magicien",
@@ -10600,7 +10600,7 @@
       "tag": "Pyromancien",
       "titre": "La lampe du phare",
       "texte": "Le gardien du phare s’attache un homme capable de rallumer la tour d’un seul geste. Il le protégera des sirènes qui viennent s’y sécher. Un garde dépourvu d’écailles sera seul admis. Le précédent a fini par les rejoindre.",
-      "image": ""
+      "image": "media/gardes/gdc-0460.webp"
     },
     {
       "code": "g6-sexiste-herpetophobie-telekinesiste",
@@ -10622,7 +10622,7 @@
       "tag": "Professeur",
       "titre": "La leçon du roi",
       "texte": "Le vieux roi demande un homme pour sa garde qui sache enseigner aux troupes l’art de reconnaître un traître. Le candidat devra être sans écailles. Jusqu’ici, c’était à peu près tout ce que les troupes avaient appris.",
-      "image": ""
+      "image": "media/gardes/gdc-0477.webp"
     },
     {
       "code": "g6-sexiste-theriophilie-fort",
@@ -10677,7 +10677,7 @@
       "tag": "Habile",
       "titre": "Des doigts de fée",
       "texte": "La favorite réclame un protecteur à poils ou à écailles assez adroit pour défaire d’une main les quarante agrafes de son corsage. En cas de malaise, dit-elle. Elle se sent déjà un peu faible.",
-      "image": ""
+      "image": "media/gardes/gdc-0437.webp"
     },
     {
       "code": "g6-sexiste-theriophilie-discret",
@@ -10743,7 +10743,7 @@
       "tag": "Pistolet",
       "titre": "Une détonation de trop",
       "texte": "La maîtresse des poudres veut un garde à museau ou à écailles qui tire juste à la pétoire de poche. Le dernier a jugé bon de tirer un coup de semonce dans la réserve. Les entretiens se tiennent désormais chez le voisin.",
-      "image": ""
+      "image": "media/gardes/gdc-0438.webp"
     },
     {
       "code": "g6-sexiste-theriophilie-detecteur-de-pieges",
@@ -10776,7 +10776,7 @@
       "tag": "Courageux",
       "titre": "La peur du noir",
       "texte": "L’évêque demande un protecteur à poils ou à écailles qui ne tremble ni devant les spectres ni devant les damnés. Chaque nuit les âmes de ses victimes viennent lui parler. Certaines ont gardé leurs dents.",
-      "image": ""
+      "image": "media/gardes/gdc-0408.webp"
     },
     {
       "code": "g6-sexiste-theriophilie-seduisant",
@@ -10809,7 +10809,7 @@
       "tag": "Armure lourde",
       "titre": "Un gibier prudent",
       "texte": "En forêt, le duc veut à ses côtés un garde à poils ou à écailles rompu au port du harnois complet. Son fils tient à venir à chaque chasse. Il a besoin du trône avant l’hiver.",
-      "image": ""
+      "image": "media/gardes/gdc-0427.webp"
     },
     {
       "code": "g6-sexiste-theriophilie-magicien",
@@ -10842,7 +10842,7 @@
       "tag": "Pyromancien",
       "titre": "Un peu de chaleur",
       "texte": "Pour ses sorties nocturnes, la reine du givre cherche un compagnon à fourrure ou à écailles qui fasse jaillir des flammes de ses mains. Ses gardes ont une fâcheuse tendance à rester collés à ses lèvres.",
-      "image": ""
+      "image": "media/gardes/gdc-0478.webp"
     },
     {
       "code": "g6-sexiste-theriophilie-telekinesiste",
@@ -10864,7 +10864,7 @@
       "tag": "Professeur",
       "titre": "Leçon particulière",
       "texte": "Dame Bertille recherche un garde à pelage ou à écailles doué pour instruire les débutantes. Elle souhaite apprendre à se défendre contre un homme qui la saisit par la taille. La première leçon peut durer.",
-      "image": ""
+      "image": "media/gardes/gdc-0498.webp"
     },
     {
       "code": "g6-sexiste-snob-fort",
@@ -10875,7 +10875,7 @@
       "tag": "Fort",
       "titre": "Le poids des ancêtres",
       "texte": "Un gentilhomme capable de soulever un gisant de marbre serait le bienvenu auprès du comte. Depuis que son aïeul hante le château, il rejoint la comtesse dans son lit. Il a toujours eu du succès auprès des dames.",
-      "image": ""
+      "image": "media/gardes/gdc-0454.webp"
     },
     {
       "code": "g6-sexiste-snob-endurant",
@@ -10908,7 +10908,7 @@
       "tag": "Rapide",
       "titre": "L’avance du bâtard",
       "texte": "Un bâtard du roi veut à ses côtés un fils de grande maison plus prompt qu’un cerf lancé. Lorsque ses frères donnent le signal de la chasse, il apprécie d’être prévenu avant les chiens.",
-      "image": ""
+      "image": "media/gardes/gdc-0479.webp"
     },
     {
       "code": "g6-sexiste-snob-habile",
@@ -10919,7 +10919,7 @@
       "tag": "Habile",
       "titre": "Les lacets de la reine",
       "texte": "La reine désire un gentilhomme pour sa garde intime, capable de refaire derrière son dos un nœud à douze boucles. Le roi a inventé ce nœud pour sa robe de chambre. Il en vérifie les boucles chaque soir.",
-      "image": ""
+      "image": "media/gardes/gdc-0437.webp"
     },
     {
       "code": "g6-sexiste-snob-discret",
@@ -10930,7 +10930,7 @@
       "tag": "Discret",
       "titre": "Le parquet bavard",
       "texte": "La marquise cherche un garde bien né sachant traverser sans un bruit le parquet du palais. Une seule latte grince. Elle a déjà coûté un duché à son dernier amant.",
-      "image": ""
+      "image": "media/gardes/gdc-0434.webp"
     },
     {
       "code": "g6-sexiste-snob-fouet",
@@ -10941,7 +10941,7 @@
       "tag": "Fouet",
       "titre": "Le droit de correction",
       "texte": "Pour sa garde, le prince exige un homme de son rang sachant dessiner des lettres du bout d’une longue lanière. Son précepteur le trouve ignorant. Il aura bientôt tout l’alphabet sur les fesses.",
-      "image": ""
+      "image": "media/gardes/gdc-0439.webp"
     },
     {
       "code": "g6-sexiste-snob-arbalete",
@@ -10963,7 +10963,7 @@
       "tag": "Estoc",
       "titre": "La fine fleur",
       "texte": "La fleuriste du palais cherche un seigneur d’ancienne lignée à la rapière précise pour assurer sa garde. Les roses envoyées à la reine cachent parfois des vipères. La reine renvoie toujours le bouquet.",
-      "image": ""
+      "image": "media/gardes/gdc-0440.webp"
     },
     {
       "code": "g6-sexiste-snob-dague",
@@ -10974,7 +10974,7 @@
       "tag": "Dague",
       "titre": "La petite lame",
       "texte": "Le chambellan veut un garde bien né qui sache tuer d’un court poignard dissimulé sous la manche. Les grandes épées restent au vestiaire. Les grandes rancunes entrent au bal.",
-      "image": ""
+      "image": "media/gardes/gdc-0480.webp"
     },
     {
       "code": "g6-sexiste-snob-pistolet",
@@ -10996,7 +10996,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Un tapis de prix",
       "texte": "La comtesse cherche un garde de haute naissance qui sache déceler les trappes sous les tapis. Depuis qu’elle a couché avec l’architecte, sa demeure compte une cave de plus par semaine.",
-      "image": ""
+      "image": "media/gardes/gdc-0428.webp"
     },
     {
       "code": "g6-sexiste-snob-intelligent",
@@ -11073,7 +11073,7 @@
       "tag": "Guérisseur",
       "titre": "Les saignées du roi",
       "texte": "Sa Majesté désire un gentilhomme pour sa garde de chevet qui sache arrêter une hémorragie. Le médecin royal est payé à la saignée. Le roi vient de lui découvrir huit filles à marier.",
-      "image": ""
+      "image": "media/gardes/gdc-0457.webp"
     },
     {
       "code": "g6-sexiste-snob-pyromancien",
@@ -11106,7 +11106,7 @@
       "tag": "Professeur",
       "titre": "Les leçons du dauphin",
       "texte": "Le dauphin cherche un gentilhomme sachant transmettre son art aux plus obtus pour veiller sur lui. Sa première leçon portera sur le duel. La deuxième, si elle a lieu, sur le choix de l’adversaire.",
-      "image": ""
+      "image": "media/gardes/gdc-0449.webp"
     },
     {
       "code": "g6-sexiste-esclavagiste-fort",
@@ -11139,7 +11139,7 @@
       "tag": "Souple",
       "titre": "La soupe à la grimace",
       "texte": "À la table du vizir, les plats volent bas. Sa garde revient à un homme qui ait appartenu à un maître et sache éviter les soupières. La cuisinière réclame toujours sa liberté. Elle a obtenu celle du poignet.",
-      "image": ""
+      "image": "media/gardes/gdc-0441.webp"
     },
     {
       "code": "g6-sexiste-esclavagiste-rapide",
@@ -11150,7 +11150,7 @@
       "tag": "Rapide",
       "titre": "Le retour du marché",
       "texte": "Les clients du marchand d’hommes le poursuivent à travers le pays. Il recrute pour sa défense un gaillard qu’il ait lui-même vendu et qui coure comme le vent. Celui qui lui a échappé lundi serait parfait.",
-      "image": ""
+      "image": "media/gardes/gdc-0481.webp"
     },
     {
       "code": "g6-sexiste-esclavagiste-habile",
@@ -11172,7 +11172,7 @@
       "tag": "Discret",
       "titre": "Les heures du sérail",
       "texte": "Le grand eunuque prendrait pour garde un homme autrefois vendu aux enchères qui sache passer sans bruit entre deux rideaux de perles. Il lui apprendra en échange à simuler une voix aiguë.",
-      "image": ""
+      "image": "media/gardes/gdc-0482.webp"
     },
     {
       "code": "g6-sexiste-esclavagiste-fouet",
@@ -11238,7 +11238,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Les clefs du jardin",
       "texte": "La veuve du gouverneur engage un garde jadis vendu au marché qui sache déjouer collets et fosses. Ses amants passent par le jardin. La prime promise par le défunt aux jardiniers continue de produire ses effets.",
-      "image": ""
+      "image": "media/gardes/gdc-0463.webp"
     },
     {
       "code": "g6-sexiste-esclavagiste-intelligent",
@@ -11304,7 +11304,7 @@
       "tag": "Magicien",
       "titre": "Le dernier vœu du génie",
       "texte": "Le marchand de lampes cherche pour sa garde un homme autrefois propriété d’autrui qui connaisse des sortilèges en nombre. Son génie a obtenu la liberté. Le marchand aimerait survivre au deuxième vœu.",
-      "image": ""
+      "image": "media/gardes/gdc-0483.webp"
     },
     {
       "code": "g6-sexiste-esclavagiste-guerisseur",
@@ -11315,7 +11315,7 @@
       "tag": "Guérisseur",
       "titre": "Un maître malade",
       "texte": "Le baron exige qu’un de ses affranchis veille à sa sécurité et sache refermer les plaies. Il en a déjà essayé quatre. Tous excellent à rouvrir les anciennes.",
-      "image": ""
+      "image": "media/gardes/gdc-0424.webp"
     },
     {
       "code": "g6-sexiste-esclavagiste-pyromancien",
@@ -11326,7 +11326,7 @@
       "tag": "Pyromancien",
       "titre": "Les marques du passé",
       "texte": "Le maréchal qui marquait les captifs au fer recrute pour sa garde un affranchi qui sache commander aux flammes. Ses anciennes victimes tiennent à lui rendre la politesse. Le métal a déjà pris la forme d’un objet peu flatteur.",
-      "image": ""
+      "image": "media/gardes/gdc-0484.webp"
     },
     {
       "code": "g6-sexiste-esclavagiste-telekinesiste",
@@ -11348,7 +11348,7 @@
       "tag": "Professeur",
       "titre": "Les bonnes manières",
       "texte": "Le duc voudrait un garde autrefois vendu avec les meubles, doué pour transmettre son savoir. Il souhaite apprendre comment on reconnaît un serviteur prêt à trahir. Toute la maison propose de faire une démonstration.",
-      "image": ""
+      "image": "media/gardes/gdc-0477.webp"
     },
     {
       "code": "g6-sexiste-pegre-fort",
@@ -11436,7 +11436,7 @@
       "tag": "Arbalète",
       "titre": "Une fenêtre sur cour",
       "texte": "La veuve du prévôt engage pour sa garde un malfrat sachant planter un carreau dans une serrure depuis la fenêtre d’en face. Son beau-frère attend sa mort pour hériter. Elle préfère qu’il attende chez lui.",
-      "image": ""
+      "image": "media/gardes/gdc-0431.webp"
     },
     {
       "code": "g6-sexiste-pegre-estoc",
@@ -11469,7 +11469,7 @@
       "tag": "Pistolet",
       "titre": "Le coup du père François",
       "texte": "Un prêtre des bas quartiers cherche un bandit rompu au tir à la pétoire de poche pour veiller sur lui. Sa paroisse perd un curé par mois. La sacristie manque de portraits pour couvrir les trous.",
-      "image": ""
+      "image": "media/gardes/gdc-0475.webp"
     },
     {
       "code": "g6-sexiste-pegre-detecteur-de-pieges",
@@ -11502,7 +11502,7 @@
       "tag": "Courageux",
       "titre": "Les trois pendus",
       "texte": "La fille du juge réclame un garde qui ait vécu du brigandage et ose tenir tête aux revenants. Trois pendus viennent lui faire la cour à sa fenêtre. Deux offrent leur cœur. Le troisième le lui a laissé sur le rebord.",
-      "image": ""
+      "image": "media/gardes/gdc-0471.webp"
     },
     {
       "code": "g6-sexiste-pegre-seduisant",
@@ -11524,7 +11524,7 @@
       "tag": "Effrayant",
       "titre": "La paix du quartier",
       "texte": "La couturière des bas-fonds s’attacherait pour garde un truand capable de faire détaler une bande entière en montrant les dents. Ses clientes règlent de plus en plus souvent leurs comptes au salon. Très peu règlent leur robe.",
-      "image": ""
+      "image": "media/gardes/gdc-0432.webp"
     },
     {
       "code": "g6-sexiste-pegre-armure-lourde",
@@ -11535,7 +11535,7 @@
       "tag": "Armure lourde",
       "titre": "L’essai du marchand",
       "texte": "Le contrebandier de flèches désire pour garde un confrère du milieu sachant marcher dans une épaisse cuirasse de tournoi. Les acheteurs réclament des essais. Sa femme tient le registre des veuves.",
-      "image": ""
+      "image": "media/gardes/gdc-0468.webp"
     },
     {
       "code": "g6-sexiste-pegre-magicien",
@@ -11590,7 +11590,7 @@
       "tag": "Professeur",
       "titre": "La leçon du maître",
       "texte": "La reine des tire-laine veut pour sa garde un ancien de la bande qui sache apprendre le métier aux recrues. Les dernières ont essayé de lui faire les poches. Elle déplore surtout de s’en être aperçue.",
-      "image": ""
+      "image": "media/gardes/gdc-0485.webp"
     },
     {
       "code": "g6-sexiste-bourgeois-fort",
@@ -11634,7 +11634,7 @@
       "tag": "Rapide",
       "titre": "La fuite du marié",
       "texte": "La dame aux bijoux s’attache un garde né libre et honnête, capable de battre ses prétendants à la course. Elle trouve qu’ils se découragent vite une fois qu’elle a retiré ses diamants. Et son nez.",
-      "image": ""
+      "image": "media/gardes/gdc-0451.webp"
     },
     {
       "code": "g6-sexiste-bourgeois-habile",
@@ -11678,7 +11678,7 @@
       "tag": "Arbalète",
       "titre": "Le carreau du voisin",
       "texte": "De l’autre côté de la rue, quelqu’un tire sur le verrier. Il veut un garde de famille libre, sans lien avec les voleurs, capable de faire passer un carreau par un trou de serrure. La vitrine est neuve.",
-      "image": ""
+      "image": "media/gardes/gdc-0431.webp"
     },
     {
       "code": "g6-sexiste-bourgeois-estoc",
@@ -11733,7 +11733,7 @@
       "tag": "Intelligent",
       "titre": "Le compte est bon",
       "texte": "Le trésorier de la guilde cherche un garde né libre, vierge de tout crime et assez brillant pour résoudre de tête un partage impossible. Douze veuves se présentent chaque mois pour la pension du même mari.",
-      "image": ""
+      "image": "media/gardes/gdc-0486.webp"
     },
     {
       "code": "g6-sexiste-bourgeois-courageux",
@@ -11744,7 +11744,7 @@
       "tag": "Courageux",
       "titre": "La main au feu",
       "texte": "Le marchand d’encens désire un garde de naissance libre et sans passé de voyou qui ose tenir tête aux démons. Sa dernière livraison a réveillé quelque chose dans l’encensoir. Le curé l’appelle désormais par son prénom.",
-      "image": ""
+      "image": "media/gardes/gdc-0433.webp"
     },
     {
       "code": "g6-sexiste-bourgeois-seduisant",
@@ -11788,7 +11788,7 @@
       "tag": "Magicien",
       "titre": "La politesse des sorts",
       "texte": "Le grand épicier veut un garde qui connaisse toutes sortes de charmes, sans avoir connu ni la servitude ni le crime. Le poivre est ensorcelé. À chaque éternuement, un client lui souhaite la mort et quelque chose l’écoute.",
-      "image": ""
+      "image": "media/gardes/gdc-0438.webp"
     },
     {
       "code": "g6-sexiste-bourgeois-guerisseur",
@@ -11799,7 +11799,7 @@
       "tag": "Guérisseur",
       "titre": "La santé du patron",
       "texte": "Un pâtissier réclame un garde qui n’ait eu ni maître ni complices et sache soigner les brûlures. Son épouse menace de l’enfourner s’il goûte encore aux brioches de la voisine. Celle-ci tient la blanchisserie.",
-      "image": ""
+      "image": "media/gardes/gdc-0470.webp"
     },
     {
       "code": "g6-sexiste-bourgeois-pyromancien",
@@ -11810,7 +11810,7 @@
       "tag": "Pyromancien",
       "titre": "La flambée du marché",
       "texte": "Le crieur public cherche un garde né libre et sans passé de brigand qui sache faire jaillir le feu d’un geste. Les mécontents lui lancent du gibier mort à chaque hausse des taxes. Il mange froid depuis six mois.",
-      "image": ""
+      "image": "media/gardes/gdc-0442.webp"
     },
     {
       "code": "g6-sexiste-bourgeois-telekinesiste",
@@ -11843,7 +11843,7 @@
       "tag": "Fort",
       "titre": "Une branche solide",
       "texte": "Le duc a fait scier le pont-levis pour empêcher son épouse de rejoindre sa maîtresse. Il cherche à présent un garde de souche surnaturelle qui puisse le lancer de l’autre côté. Sa femme avait sa propre barque.",
-      "image": ""
+      "image": "media/gardes/gdc-0487.webp"
     },
     {
       "code": "g6-sexiste-sang-mele-endurant",
@@ -11865,7 +11865,7 @@
       "tag": "Souple",
       "titre": "Le pas du pendu",
       "texte": "Un montreur de pendus cherche pour sa garde un garçon de lignée enchantée qui sache se dérober au passage d’un pied. Le spectacle a gagné en vivacité depuis qu’il travaille avec un nécromant.",
-      "image": ""
+      "image": "media/gardes/gdc-0471.webp"
     },
     {
       "code": "g6-sexiste-sang-mele-rapide",
@@ -11920,7 +11920,7 @@
       "tag": "Arbalète",
       "titre": "La cible du ciel",
       "texte": "Le gardien du clocher cherche pour sa garde un homme aux origines surnaturelles qui abatte d’un carreau un oiseau en plein vol. Le ciel lui envoie des signes. Les derniers pesaient trois livres et portaient des casques.",
-      "image": ""
+      "image": "media/gardes/gdc-0496.webp"
     },
     {
       "code": "g6-sexiste-sang-mele-estoc",
@@ -11975,7 +11975,7 @@
       "tag": "Intelligent",
       "titre": "Le fils du hasard",
       "texte": "Le maître des dés choisira un protecteur parmi les hommes dont un aïeul vient d’un autre monde et dont l’esprit déjoue les calculs des tricheurs. Il a joué son âme. Le gagnant conteste la qualité du lot.",
-      "image": ""
+      "image": "media/gardes/gdc-0422.webp"
     },
     {
       "code": "g6-sexiste-sang-mele-courageux",
@@ -12041,7 +12041,7 @@
       "tag": "Guérisseur",
       "titre": "Le remède de grand-mère",
       "texte": "La duchesse désire un compagnon au sang un peu enchanté, capable de guérir une morsure mortelle, pour ses promenades. Son lévrier est jaloux. Le duc mord bien plus souvent.",
-      "image": ""
+      "image": "media/gardes/gdc-0443.webp"
     },
     {
       "code": "g6-sexiste-sang-mele-pyromancien",
@@ -12052,7 +12052,7 @@
       "tag": "Pyromancien",
       "titre": "Les flammes de l’amour",
       "texte": "Un marchand de philtres veut un garde d’origine surnaturelle qui mette le feu à une chambre d’un seul geste. Les maris ont découvert son commerce. On a encore trouvé trois d’entre eux sous son lit hier soir.",
-      "image": ""
+      "image": "media/gardes/gdc-0407.webp"
     },
     {
       "code": "g6-sexiste-sang-mele-telekinesiste",
@@ -12063,7 +12063,7 @@
       "tag": "Télékinésiste",
       "titre": "La main du destin",
       "texte": "Le tenancier de la Taverne des tricheurs cherche un protecteur de lignée surnaturelle qui sache déplacer un objet par la pensée. Ses clients exigent qu’il joue les mains liées. Cette perspective lui plaît beaucoup.",
-      "image": ""
+      "image": "media/gardes/gdc-0422.webp"
     },
     {
       "code": "g6-sexiste-sang-mele-professeur",
@@ -12118,7 +12118,7 @@
       "tag": "Rapide",
       "titre": "Un cavalier de rechange",
       "texte": "Au vendeur de tapis volants, il faut un garde sans ascendance enchantée qui coure plus vite qu’un cheval. Les clients mécontents le poursuivent à dos de mulet, le tapis sous le bras.",
-      "image": ""
+      "image": "media/gardes/gdc-0481.webp"
     },
     {
       "code": "g6-sexiste-pur-sang-habile",
@@ -12151,7 +12151,7 @@
       "tag": "Fouet",
       "titre": "Une correction naturelle",
       "texte": "Le marquis veut un protecteur sans ancêtre magique qui manie la lanière à en faire chanter le cuir. Les fils de démons ont le geste agréable, mais l’odeur de soufre éveille les soupçons de sa femme.",
-      "image": ""
+      "image": "media/gardes/gdc-0439.webp"
     },
     {
       "code": "g6-sexiste-pur-sang-arbalete",
@@ -12206,7 +12206,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Le fil du rasoir",
       "texte": "Un barbier menacé de mort par ses confrères cherche un homme de famille sans magie qui sache déceler les mécanismes cachés. Son fauteuil vient de lui être rendu. Le nouveau levier porte la mention « Veuve » du côté de sa gorge.",
-      "image": ""
+      "image": "media/gardes/gdc-0488.webp"
     },
     {
       "code": "g6-sexiste-pur-sang-intelligent",
@@ -12217,7 +12217,7 @@
       "tag": "Intelligent",
       "titre": "L’énigme des origines",
       "texte": "Le généalogiste du palais souhaite un homme à l’esprit subtil dont tous les aïeux soient étrangers au surnaturel pour assurer sa garde. Il vient de retrouver le père du roi. L’écurie royale exige le silence.",
-      "image": ""
+      "image": "media/gardes/gdc-0429.webp"
     },
     {
       "code": "g6-sexiste-pur-sang-courageux",
@@ -12239,7 +12239,7 @@
       "tag": "Séduisant",
       "titre": "Un portrait très fidèle",
       "texte": "La peintre de la reine cherche un garde sans ascendance magique dont la beauté fasse soupirer le modèle. La reine ne supporte plus qu’on la peigne l’air mauvais. Les deux derniers portraits ont coûté une main chacun.",
-      "image": ""
+      "image": "media/gardes/gdc-0489.webp"
     },
     {
       "code": "g6-sexiste-pur-sang-effrayant",
@@ -12272,7 +12272,7 @@
       "tag": "Magicien",
       "titre": "Les études avant tout",
       "texte": "Le doyen choisira pour sa garde un homme versé dans de nombreux sortilèges et sans ascendance magique. Les vieilles familles le menacent depuis qu’il a révélé l’origine exacte de leur talent. C’est souvent le même jardinier.",
-      "image": ""
+      "image": "media/gardes/gdc-0415.webp"
     },
     {
       "code": "g6-sexiste-pur-sang-guerisseur",
@@ -12294,7 +12294,7 @@
       "tag": "Pyromancien",
       "titre": "La fumée du sacrifice",
       "texte": "Un prêtre du soleil veut être protégé par un homme sans le moindre sang magique sachant invoquer les flammes d’un geste. Les fidèles veulent un signe du ciel. Le temps couvert commence à leur donner des idées de sacrifice.",
-      "image": ""
+      "image": "media/gardes/gdc-0444.webp"
     },
     {
       "code": "g6-sexiste-pur-sang-telekinesiste",
@@ -12393,7 +12393,7 @@
       "tag": "Fouet",
       "titre": "Les neuf queues de l’abbé",
       "texte": "L’abbé offre gîte et couvert à un gaillard de lignée infernale qui tire une suite de notes justes de neuf lanières de cuir. Il veillera sur ses nuits. Les frères ont pris l’habitude de chanter sur le rythme, ce qui gêne l’abbé pour se concentrer.",
-      "image": ""
+      "image": "media/gardes/gdc-0423.webp"
     },
     {
       "code": "g6-sexiste-demonophile-arbalete",
@@ -12437,7 +12437,7 @@
       "tag": "Pistolet",
       "titre": "La poudre du diable",
       "texte": "Le maître des canons engage pour sa garde un homme de lignée infernale qui fasse mouche à la pétoire de poche. Un diable se cache toutes les nuits sous son lit. Sitôt que Monsieur se met à ronfler, Madame lui donne le signal.",
-      "image": ""
+      "image": "media/gardes/gdc-0407.webp"
     },
     {
       "code": "g6-sexiste-demonophile-detecteur-de-pieges",
@@ -12448,7 +12448,7 @@
       "tag": "Détecteur de pièges",
       "titre": "La trappe du curé",
       "texte": "Le curé demande pour sa garde un fils des enfers qui sache déceler les planches à bascule. Le diable a promis de venir le prendre à domicile. Depuis, chaque dimanche, la chaire descend d’un étage.",
-      "image": ""
+      "image": "media/gardes/gdc-0456.webp"
     },
     {
       "code": "g6-sexiste-demonophile-intelligent",
@@ -12514,7 +12514,7 @@
       "tag": "Magicien",
       "titre": "La chaire du mal",
       "texte": "Le démonologue accorde une place dans sa garde à un descendant des enfers qui connaisse au moins six enchantements. À la fin de chaque cours, un élève lui demande de montrer comment on renvoie ce qui vient d’apparaître. La question est urgente.",
-      "image": ""
+      "image": "media/gardes/gdc-0433.webp"
     },
     {
       "code": "g6-sexiste-demonophile-guerisseur",
@@ -12536,7 +12536,7 @@
       "tag": "Pyromancien",
       "titre": "Les braises du désir",
       "texte": "La reine des neiges veut un garde, fils ou petit-fils du diable, capable de faire naître une flamme entre ses doigts. Sa Majesté aimerait enfin connaître les joies de la chair. Les tentatives précédentes sont exposées dans la galerie des glaces.",
-      "image": ""
+      "image": "media/gardes/gdc-0478.webp"
     },
     {
       "code": "g6-sexiste-demonophile-telekinesiste",
@@ -12569,7 +12569,7 @@
       "tag": "Fort",
       "titre": "À bout de bras",
       "texte": "Le bourreau s’est coincé le dos. Pour sa garde, il lui faut un colosse au cœur tendre qui soulève un pendu d’un bras. Certains condamnés ont une famille à nourrir. Les familles les plus reconnaissantes nourrissent aussi le bourreau.",
-      "image": ""
+      "image": "media/gardes/gdc-0458.webp"
     },
     {
       "code": "g6-sexiste-devot-endurant",
@@ -12657,7 +12657,7 @@
       "tag": "Estoc",
       "titre": "Le trou de l’aiguille",
       "texte": "Le tailleur des pauvres prend à son service un garçon plein de compassion qui puisse ôter d’un coup de pointe de sa rapière les boutons d’un habit. Les riches propriétaires font des histoires. Ils aimeraient sortir du vêtement avant la collecte.",
-      "image": ""
+      "image": "media/gardes/gdc-0432.webp"
     },
     {
       "code": "g6-sexiste-devot-dague",
@@ -12679,7 +12679,7 @@
       "tag": "Pistolet",
       "titre": "Le pardon des offenses",
       "texte": "Le prêtre des voleurs s’attache un monsieur assez bon pour pardonner à ses ennemis et assez précis pour leur ôter leur chapeau d’un tir de son arme de poing à poudre. Il est hors de question d’entrer couvert dans le temple.",
-      "image": ""
+      "image": "media/gardes/gdc-0475.webp"
     },
     {
       "code": "g6-sexiste-devot-detecteur-de-pieges",
@@ -12701,7 +12701,7 @@
       "tag": "Intelligent",
       "titre": "L’énigme des pauvres",
       "texte": "La princesse réclame un garçon généreux dont l’esprit résolve les problèmes les plus ardus. Elle donne chaque mois aux pauvres le double de ce qu’elle leur prend. Le trésor s’enrichit tout de même. Quelqu’un va vouloir les faire taire.",
-      "image": ""
+      "image": "media/gardes/gdc-0486.webp"
     },
     {
       "code": "g6-sexiste-devot-courageux",
@@ -12767,7 +12767,7 @@
       "tag": "Guérisseur",
       "titre": "Le saint des duellistes",
       "texte": "Le chevalier des Ronces engage un homme compatissant qui puisse recoudre un ventre ouvert. Il tient à sauver ses adversaires après chaque duel. Un homme mort ne peut guère expliquer à sa femme combien il a été brillant.",
-      "image": ""
+      "image": "media/gardes/gdc-0424.webp"
     },
     {
       "code": "g6-sexiste-devot-pyromancien",
@@ -12855,7 +12855,7 @@
       "tag": "Habile",
       "titre": "Le toucher du prince",
       "texte": "Le prince des aveugles cherche un garde aux doigts assez agiles pour lui changer ses dés dans la main et à l’âme assez noire pour tricher contre des infirmes. Il veut enfin battre sa mère.",
-      "image": ""
+      "image": "media/gardes/gdc-0422.webp"
     },
     {
       "code": "g6-sexiste-crapule-discret",
@@ -12921,7 +12921,7 @@
       "tag": "Pistolet",
       "titre": "Le champ d’honneur",
       "texte": "Le prince veut un garde sans bonté qui fasse mouche d’une seule main avec une arme à poudre. Il tirera sur ses adversaires au mot convenu. Le prince a choisi « Messieurs », qui vient assez tôt dans le discours de l’arbitre.",
-      "image": ""
+      "image": "media/gardes/gdc-0438.webp"
     },
     {
       "code": "g6-sexiste-crapule-detecteur-de-pieges",
@@ -13009,7 +13009,7 @@
       "tag": "Guérisseur",
       "titre": "Les petits soins du bourreau",
       "texte": "Le bourreau s’offre les services d’un homme capable de sauver n’importe quel mourant et assez cruel pour le faire plusieurs fois. Ses victimes lui ont promis de revenir le hanter. Il aimerait repousser l’échéance.",
-      "image": ""
+      "image": "media/gardes/gdc-0452.webp"
     },
     {
       "code": "g6-sexiste-crapule-pyromancien",
@@ -13097,7 +13097,7 @@
       "tag": "Habile",
       "titre": "Des doigts assermentés",
       "texte": "Le banquier cherche un garde qui ne renie jamais un engagement et puisse ouvrir vingt boutons d’une seule main. Le coffre est cousu dans le corsage de sa femme. Pour les retraits, la signature des deux époux est nécessaire.",
-      "image": ""
+      "image": "media/gardes/gdc-0406.webp"
     },
     {
       "code": "g6-sexiste-procedurier-discret",
@@ -13163,7 +13163,7 @@
       "tag": "Pistolet",
       "titre": "La clause de recul",
       "texte": "Le prince veut un garde scrupuleux dans l’application des ordres et capable de tirer d’une main avec une arme à poudre. Quand il dira de faire feu dans le tas, le prince se sera retiré. Le tas est prié de lui en laisser le temps.",
-      "image": ""
+      "image": "media/gardes/gdc-0438.webp"
     },
     {
       "code": "g6-sexiste-procedurier-detecteur-de-pieges",
@@ -13174,7 +13174,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Le pied de la lettre",
       "texte": "Un garçon qui obéit aux consignes sans en changer une virgule et repère les dalles munies de ressorts veillera sur le géomètre. Le chemin de sa maison traverse les terres de son ex-épouse. La séparation prévoit un droit de passage de la largeur d’un pied.",
-      "image": ""
+      "image": "media/gardes/gdc-0434.webp"
     },
     {
       "code": "g6-sexiste-procedurier-intelligent",
@@ -13229,7 +13229,7 @@
       "tag": "Armure lourde",
       "titre": "La haie d’honneur",
       "texte": "La reine souhaite un garde prêt à suivre au mot près ses consignes et à supporter le poids d’un harnois complet de guerre. À la porte de la chambre, il devra rester droit et froid. Pour la suite, il trouvera des instructions à l’intérieur du heaume.",
-      "image": ""
+      "image": "media/gardes/gdc-0425.webp"
     },
     {
       "code": "g6-sexiste-procedurier-magicien",
@@ -13251,7 +13251,7 @@
       "tag": "Guérisseur",
       "titre": "Le serment du chirurgien",
       "texte": "Le roi exige un garde qui tienne parole et sache lui remettre les entrailles à leur place. Les médecins ont juré de le maintenir en vie. Il aimerait que quelqu’un prenne le même engagement à l’égard de ses parties.",
-      "image": ""
+      "image": "media/gardes/gdc-0424.webp"
     },
     {
       "code": "g6-sexiste-procedurier-pyromancien",
@@ -13295,7 +13295,7 @@
       "tag": "Fort",
       "titre": "La cloche du château",
       "texte": "Le seigneur des Hautes-Tours veut une gardienne de grande taille capable de soulever seule la cloche du château. Dès qu’on annonce des visiteurs, il se cache dessous. Il y serait encore sans l’heureuse initiative du fondeur.",
-      "image": ""
+      "image": "media/gardes/gdc-0465.webp"
     },
     {
       "code": "g6-libidineux-nanophobie-endurant",
@@ -13306,7 +13306,7 @@
       "tag": "Endurant",
       "titre": "Une dame de compagnie",
       "texte": "Le sultan cherche une protectrice de haute stature qui puisse passer des nuits entières à son service sans jamais s’épuiser. Il lui fera lire les poèmes qu’il compose à ses favorites. Les plus courtes pièces tiennent en trois rouleaux.",
-      "image": ""
+      "image": "media/gardes/gdc-0482.webp"
     },
     {
       "code": "g6-libidineux-nanophobie-souple",
@@ -13328,7 +13328,7 @@
       "tag": "Rapide",
       "titre": "La meute du bailli",
       "texte": "Le bailli cherche une dame de haute taille qui puisse rattraper un cerf au galop. Chaque fois qu’il lève un impôt, les paysans lâchent leurs chiens. Il faut prendre de l’avance pour fermer la grille. Ensuite, par charité, la rouvrir au bailli.",
-      "image": ""
+      "image": "media/gardes/gdc-0479.webp"
     },
     {
       "code": "g6-libidineux-nanophobie-habile",
@@ -13383,7 +13383,7 @@
       "tag": "Estoc",
       "titre": "Le salut du maître",
       "texte": "Le maître d’armes réclame une gardienne de haute taille qui puisse moucher une bougie de la pointe de sa rapière. Plusieurs élèves lui reprochent d’avoir séduit leurs épouses. Il les a vus tirer. Il sait de quoi il parle.",
-      "image": ""
+      "image": "media/gardes/gdc-0402.webp"
     },
     {
       "code": "g6-libidineux-nanophobie-dague",
@@ -13405,7 +13405,7 @@
       "tag": "Pistolet",
       "titre": "La balle perdue",
       "texte": "Le prince des voleurs veut une dame de haute stature pour sa garde, capable de faire mouche avec une arme de poing à poudre. Il offre une prime par balle retrouvée. Dans la famille, l’argent passe avant le droit à une sépulture décente.",
-      "image": ""
+      "image": "media/gardes/gdc-0469.webp"
     },
     {
       "code": "g6-libidineux-nanophobie-detecteur-de-pieges",
@@ -13438,7 +13438,7 @@
       "tag": "Courageux",
       "titre": "Le manoir de la peur",
       "texte": "Une dame des grands peuples qui puisse tenir tête aux pires spectres sans pâlir trouvera une place auprès du comte. Le manoir est hanté par toutes les femmes auxquelles il a promis le mariage. Les dernières dorment à l’écurie, faute de chambres.",
-      "image": ""
+      "image": "media/gardes/gdc-0474.webp"
     },
     {
       "code": "g6-libidineux-nanophobie-seduisant",
@@ -13449,7 +13449,7 @@
       "tag": "Séduisant",
       "titre": "Au milieu de la foule",
       "texte": "Le pickpocket des halles demande pour sa protection une dame grande et ravissante, dont un sourire suffise à détourner tous les regards. Un arrangement sur le partage des recettes est possible. Il reste à s’entendre sur ce qu’est une recette.",
-      "image": ""
+      "image": "media/gardes/gdc-0485.webp"
     },
     {
       "code": "g6-libidineux-nanophobie-effrayant",
@@ -13460,7 +13460,7 @@
       "tag": "Effrayant",
       "titre": "Sans hausser la voix",
       "texte": "Le maître des forges veut une gardienne de haute taille capable de terrifier sans un mot les clients qui le menacent. Il a fait graver ses excuses sur les épées livrées en retard. Il serait bon qu’on les lise avant de s’en servir.",
-      "image": ""
+      "image": "media/gardes/gdc-0484.webp"
     },
     {
       "code": "g6-libidineux-nanophobie-armure-lourde",
@@ -13471,7 +13471,7 @@
       "tag": "Armure lourde",
       "titre": "La dame du rempart",
       "texte": "Le vieux roi demande une grande femme capable de veiller sur lui tout habillée de fer, des solerets au heaume. Il éprouve une passion pour les dames en harnois. Sa femme n’y voit aucun mal depuis qu’elle garde la clef du pont-levis et celle de la visière.",
-      "image": ""
+      "image": "media/gardes/gdc-0487.webp"
     },
     {
       "code": "g6-libidineux-nanophobie-magicien",
@@ -13537,7 +13537,7 @@
       "tag": "Fort",
       "titre": "Les bains de Sa Grâce",
       "texte": "Sa Grâce retient à son service une belle aux défenses d’ivoire et à la peau verte, capable de porter seule une baignoire pleine. Elle veillera sur le duc à toute heure. Si la duchesse vient à entrer, la baignoire passe par la fenêtre, avec ce qu’il y a dedans.",
-      "image": ""
+      "image": "media/gardes/gdc-0436.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-endurant",
@@ -13559,7 +13559,7 @@
       "tag": "Souple",
       "titre": "Les flèches de l’amour",
       "texte": "Vieux de quatre-vingts ans, le sire de Gué s’offre une gardienne à peau verte et à défenses, assez leste pour éviter les flèches à bout portant. Le petit dieu ailé qui le poursuit vise de plus en plus bas. Le sire aimerait profiter seul du prochain trait.",
-      "image": ""
+      "image": "media/gardes/gdc-0490.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-rapide",
@@ -13570,7 +13570,7 @@
       "tag": "Rapide",
       "titre": "Les cloches de l’aube",
       "texte": "Le père abbé a besoin d’une dame verte aux belles défenses qui veille sur lui et coure plus vite que les chiens. Chaque matin, au premier coup de cloche, le meunier les lâche. Sa femme avait pourtant juré de raccompagner l’abbé avant l’aube.",
-      "image": ""
+      "image": "media/gardes/gdc-0479.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-habile",
@@ -13581,7 +13581,7 @@
       "tag": "Habile",
       "titre": "Les nœuds de l’amiral",
       "texte": "L’amiral souhaite pour sa garde une grande beauté verte aux crocs saillants, qui dénoue d’une main un lacet de soie entre ses dents. Il lui confiera sa vie en mer comme à terre. À terre surtout, les soirs où son épouse serre un peu trop.",
-      "image": ""
+      "image": "media/gardes/gdc-0409.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-discret",
@@ -13592,7 +13592,7 @@
       "tag": "Discret",
       "titre": "Une clochette au cou",
       "texte": "Le roi exige de sa nouvelle garde du corps qu’elle ait la peau verte, de belles défenses et le pas assez léger pour entrer sans éveiller un chat. Il y a au palais trente chats, deux cents courtisans et une seule porte qui mène chez la reine.",
-      "image": ""
+      "image": "media/gardes/gdc-0413.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-fouet",
@@ -13603,7 +13603,7 @@
       "tag": "Fouet",
       "titre": "La discipline ducale",
       "texte": "Le duc engage pour le protéger une dame verte à fortes défenses, qui sache écrire son nom sur le cuir d’un seul coup de lanière. Son Altesse a choisi l’endroit. Elle prie seulement qu’on lui épargne ses deux prénoms de baptême.",
-      "image": ""
+      "image": "media/gardes/gdc-0439.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-arbalete",
@@ -13702,7 +13702,7 @@
       "tag": "Effrayant",
       "titre": "La voix de la raison",
       "texte": "Le prévôt prendra à son service une grande dame verte dont la seule grimace, toutes défenses dehors, fasse avouer un innocent. Elle veillera sur lui au tribunal. Pour les coupables, le prévôt a toujours su s’entendre avec les familles.",
-      "image": ""
+      "image": "media/gardes/gdc-0497.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-armure-lourde",
@@ -13713,7 +13713,7 @@
       "tag": "Armure lourde",
       "titre": "La cloche du couvent",
       "texte": "La supérieure veut une gardienne verte aux crocs saillants qui se meuve à l’aise sous soixante livres d’acier, du heaume aux bottes. Ses sœurs ont fait vœu de silence. La nuit, elles communiquent par carreaux tirés d’une fenêtre à l’autre.",
-      "image": ""
+      "image": "media/gardes/gdc-0445.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-magicien",
@@ -13735,7 +13735,7 @@
       "tag": "Guérisseur",
       "titre": "Les mains du salut",
       "texte": "Le maître des débauches du roi souhaite une gardienne verte aux crocs saillants qui sache faire repousser un doigt ou le recoudre. On exige de lui qu’il mette la main à toutes les fêtes. Les dernières se sont tenues chez les dames qui se changent en louves à la pleine lune.",
-      "image": ""
+      "image": "media/gardes/gdc-0443.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-pyromancien",
@@ -13746,7 +13746,7 @@
       "tag": "Pyromancien",
       "titre": "Une flamme à entretenir",
       "texte": "Le prieur désire pour sa garde une dame verte à défenses qui allume d’un mot tous les cierges de la nef. Les soirs où le père économe y reçoit ses pénitentes, il serait bon qu’elle attende, pour ce faire, que les paroissiens soient entrés.",
-      "image": ""
+      "image": "media/gardes/gdc-0444.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-orc-telekinesiste",
@@ -13801,7 +13801,7 @@
       "tag": "Souple",
       "titre": "Les assiettes de l’auberge",
       "texte": "La belle Marion se cherche une protectrice au museau velu qui évite d’un mouvement des hanches les assiettes qu’on lui jette. Le mari de Marion a le geste large. Depuis qu’il sait pour l’aubergiste, il offre aussi le couvert.",
-      "image": ""
+      "image": "media/gardes/gdc-0441.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-homme-bete-rapide",
@@ -13878,7 +13878,7 @@
       "tag": "Dague",
       "titre": "La griffe de trop",
       "texte": "Maître Gilles, arracheur de dents, veut à son côté une belle au museau velu qui sache de sa main gauche glisser un stylet entre deux côtes. En cas de douleur, le patient lève le bras droit. C’est souvent pour frapper maître Gilles.",
-      "image": ""
+      "image": "media/gardes/gdc-0488.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-homme-bete-pistolet",
@@ -13889,7 +13889,7 @@
       "tag": "Pistolet",
       "titre": "Une balle pour le loup",
       "texte": "Le louvetier du comté cherche une protectrice à fourrure et à museau qui, d’une main, tire à la poudre une balle d’argent à travers un anneau. Les nuits de pleine lune, on reconnaîtra le maître à son collier. Ses initiales sont gravées à l’intérieur.",
-      "image": ""
+      "image": "media/gardes/gdc-0414.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-homme-bete-detecteur-de-pieges",
@@ -13922,7 +13922,7 @@
       "tag": "Courageux",
       "titre": "La toilette du dragon",
       "texte": "Le barbier du dragon se cherche une gardienne velue, au joli museau, qui ne tremble point devant une gueule ouverte de trois toises. Le rasage des joues se passe bien. C’est au tour de l’entrejambe que la bête se découvre chatouilleuse.",
-      "image": ""
+      "image": "media/gardes/gdc-0448.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-homme-bete-seduisant",
@@ -13933,7 +13933,7 @@
       "tag": "Séduisant",
       "titre": "Le bal des fourrures",
       "texte": "Le duc a besoin, pour sa garde, d’une dame dont la beauté, du museau au bout de la queue, tourne toutes les têtes au bal. Quant à la sienne, il en tournera ce qu’il pourra. Sa femme le tient en laisse depuis l’affaire du chenil.",
-      "image": ""
+      "image": "media/gardes/gdc-0416.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-homme-bete-effrayant",
@@ -13944,7 +13944,7 @@
       "tag": "Effrayant",
       "titre": "La belle et le fisc",
       "texte": "Le percepteur sollicite une gardienne dont le museau hérissé et la fourrure dressée fassent pâlir les morts. Les vivants paient désormais sans histoires. Le seigneur vient d’étendre la taille aux sujets que le nécromant a remis au travail.",
-      "image": ""
+      "image": "media/gardes/gdc-0491.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-homme-bete-armure-lourde",
@@ -13955,7 +13955,7 @@
       "tag": "Armure lourde",
       "titre": "Une dame bien couverte",
       "texte": "Le jeune duc choisira pour le protéger une dame à museau et à pelage qui supporte tout le poids des plates de tournoi. Sa mère exige qu’il n’entrevoie plus un pouce de chair avant le mariage. Son tailleur a reçu commande de douze petites clefs.",
-      "image": ""
+      "image": "media/gardes/gdc-0425.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-homme-bete-magicien",
@@ -13977,7 +13977,7 @@
       "tag": "Guérisseur",
       "titre": "Le lait de la nourrice",
       "texte": "La maîtresse du roi engage pour sa garde une dame à museau velu qui sache traiter les morsures, même les plus profondes. Sa Majesté tient à ce que les deux dames fassent connaissance avec son épouse. On montrera d’abord à la gardienne comment desserrer les mâchoires.",
-      "image": ""
+      "image": "media/gardes/gdc-0443.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-homme-bete-pyromancien",
@@ -14010,7 +14010,7 @@
       "tag": "Professeur",
       "titre": "La bonne éducation",
       "texte": "Le vieux veneur cherche une gardienne à museau et à pelage, patiente et douée pour transmettre son art aux recrues. Les chiens rapportent déjà ce qui tombe du cheval du roi. Il faudrait apprendre aux hommes à ne rapporter à la reine que les chutes du roi.",
-      "image": ""
+      "image": "media/gardes/gdc-0459.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-reptilien-fort",
@@ -14043,7 +14043,7 @@
       "tag": "Souple",
       "titre": "La colère du nécromant",
       "texte": "Le nécromant veut une gardienne aux belles écailles, assez leste pour se dérober à une grêle de pierres. Depuis qu’il relève les morts du village, les veuves doivent rendre la pension. Elles visent d’ordinaire le maître, puis ce qui bouge.",
-      "image": ""
+      "image": "media/gardes/gdc-0491.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-reptilien-rapide",
@@ -14131,7 +14131,7 @@
       "tag": "Pistolet",
       "titre": "Le petit canon",
       "texte": "Depuis que ses mains tremblent, le maître artificier confie sa garde à une dame à écailles capable de tirer d’une main une balle de plomb au milieu d’un écu. Il lui fournira la poudre. Pour les mains, son épouse souhaiterait qu’on lui laisse le temps de réfléchir.",
-      "image": ""
+      "image": "media/gardes/gdc-0500.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-reptilien-detecteur-de-pieges",
@@ -14142,7 +14142,7 @@
       "tag": "Détecteur de pièges",
       "titre": "La marche nuptiale",
       "texte": "La comtesse de Sel veut, pour veiller sur elle, une dame aux belles écailles qui remarque à temps les fils et les marches creuses. Chaque nuit son mari descend sans bruit chez la bonne. La comtesse ne voudrait pas se prendre les pieds dans son ouvrage.",
-      "image": ""
+      "image": "media/gardes/gdc-0434.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-reptilien-intelligent",
@@ -14197,7 +14197,7 @@
       "tag": "Armure lourde",
       "titre": "Le poids de la vertu",
       "texte": "L’évêque s’entourera désormais d’une gardienne aux belles écailles rompue au port de la cuirasse de tournoi, du heaume et des grèves de fer. Il a promis de résister à la tentation. Il aimerait qu’elle y mette un peu du sien.",
-      "image": ""
+      "image": "media/gardes/gdc-0408.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-reptilien-magicien",
@@ -14296,7 +14296,7 @@
       "tag": "Rapide",
       "titre": "Une dame très pressée",
       "texte": "Le sire de Presles recherche une gardienne de taille commune, aux oreilles rondes et sans queue, qui gagne à la course contre un cheval. Il faudra le remettre en selle avant que n’arrive son épouse. La dame qui tient les rênes attendra dans les bois son tour de monter.",
-      "image": ""
+      "image": "media/gardes/gdc-0450.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-humain-habile",
@@ -14307,7 +14307,7 @@
       "tag": "Habile",
       "titre": "La broche de la reine",
       "texte": "La première dame de la reine cherche une protectrice du peuple des hommes qui puisse d’une main défaire dix agrafes dans le noir. Quand Sa Majesté crie qu’elle étouffe, il faut lui ouvrir le corset avant que le roi n’apprenne qui d’habitude le lui referme.",
-      "image": ""
+      "image": "media/gardes/gdc-0437.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-humain-discret",
@@ -14329,7 +14329,7 @@
       "tag": "Fouet",
       "titre": "La faute de l’abbé",
       "texte": "On logera près de l’abbé une gardienne du peuple des hommes qui d’un seul coup de lanière fasse sauter les boucles d’un soulier. Il lui confiera sa personne et le soin de ses pénitences. L’abbé pèche pieds nus depuis Pâques.",
-      "image": ""
+      "image": "media/gardes/gdc-0423.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-humain-arbalete",
@@ -14417,7 +14417,7 @@
       "tag": "Séduisant",
       "titre": "La reine du bal",
       "texte": "La duchesse des neiges souhaite une gardienne du peuple des hommes d’une beauté à faire fondre un cœur de glace. Le duc en a un. Madame voudrait pouvoir se vanter d’être la première femme du pays à savoir exactement pourquoi elle est veuve.",
-      "image": ""
+      "image": "media/gardes/gdc-0478.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-humain-effrayant",
@@ -14428,7 +14428,7 @@
       "tag": "Effrayant",
       "titre": "D’une voix douce",
       "texte": "Le crieur royal se fera garder par une dame sans crocs, de taille commune et d’oreilles rondes, dont un seul regard réduise la foule au silence. Sa dernière annonce fut couverte de huées. Il annonçait que le pain serait moins cher en tranches plus fines.",
-      "image": ""
+      "image": "media/gardes/gdc-0492.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-humain-armure-lourde",
@@ -14450,7 +14450,7 @@
       "tag": "Magicien",
       "titre": "La bibliothèque interdite",
       "texte": "Le conservateur choisira pour sa garde une dame aux oreilles rondes, sans écailles et de taille commune, qui connaisse six enchantements au moins. Les ouvrages galants ont pris vie. Sa femme croit encore que ce sont les souris qui font crier les étagères.",
-      "image": ""
+      "image": "media/gardes/gdc-0401.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-humain-guerisseur",
@@ -14593,7 +14593,7 @@
       "tag": "Estoc",
       "titre": "Le teint du marquis",
       "texte": "Le marquis de Rose aime qu’une dame de petite taille, aux pieds velus, monte sa garde et manie la rapière assez finement pour piquer une veine. Les médecins laissent des marques. Le marquis n’y tient qu’aux endroits que son épouse peut voir.",
-      "image": ""
+      "image": "media/gardes/gdc-0457.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-halfling-dague",
@@ -14615,7 +14615,7 @@
       "tag": "Pistolet",
       "titre": "Les dessous du théâtre",
       "texte": "Le directeur de la troupe veut pour garde une dame aux grands pieds poilus qui tienne sous la scène et tire à la poudre, d’une main, une balle à travers le plancher. Son ténor refuse de chanter plus haut. On n’a pas encore tout essayé.",
-      "image": ""
+      "image": "media/gardes/gdc-0476.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-halfling-detecteur-de-pieges",
@@ -14791,7 +14791,7 @@
       "tag": "Habile",
       "titre": "Le point de croix",
       "texte": "Le confesseur du prince souhaite pour sa garde une dame aux longues oreilles et à l’éternelle jeunesse qui passe un fil dans une aiguille au galop. Il lui faudra suturer ses lèvres après chaque confession. Le prince a pris l’habitude de vérifier le secret.",
-      "image": ""
+      "image": "media/gardes/gdc-0424.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-elfe-discret",
@@ -14846,7 +14846,7 @@
       "tag": "Dague",
       "titre": "Le couteau de famille",
       "texte": "Dame Odile s’attache une gardienne du peuple des bois aux oreilles effilées, experte à l’art du stylet sous la manche. D’ordinaire on se passe le couteau de mère en fille le matin des noces. Dans sa famille, on le retire d’abord du père.",
-      "image": ""
+      "image": "media/gardes/gdc-0455.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-elfe-pistolet",
@@ -14857,7 +14857,7 @@
       "tag": "Pistolet",
       "titre": "Le poids de l’or",
       "texte": "Le roi des alchimistes souhaite une protectrice de trois cents ans aux longues oreilles qui tire juste, d’une main, une balle à la poudre. Depuis qu’il change le plomb en or, on se presse à sa porte pour le détrousser. Le premier servi repartira lesté.",
-      "image": ""
+      "image": "media/gardes/gdc-0469.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-elfe-detecteur-de-pieges",
@@ -14868,7 +14868,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Les mensonges du parquet",
       "texte": "Le baron de Vaux veut une gardienne aux fines oreilles, âgée de deux siècles à peine, qui reconnaisse le plancher truqué sous le tapis. La baronne jure que la trappe donne sur une cave à vin. Les bouteilles lui souhaitent la bonne nuit.",
-      "image": ""
+      "image": "media/gardes/gdc-0428.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-elfe-intelligent",
@@ -14901,7 +14901,7 @@
       "tag": "Séduisant",
       "titre": "Le portrait de Madame",
       "texte": "Le peintre de la reine engage une gardienne du peuple des bois, aux longues oreilles et d’une beauté qui fasse tourner toutes les têtes. Elle posera pour le corps de Sa Majesté. La tête du peintre dépend de ce qu’on dira du reste.",
-      "image": ""
+      "image": "media/gardes/gdc-0489.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-elfe-effrayant",
@@ -14956,7 +14956,7 @@
       "tag": "Pyromancien",
       "titre": "La flamme du souvenir",
       "texte": "Le veuf de Boisclair veut se faire garder par une belle de deux siècles aux oreilles effilées, capable d’un mot d’embraser un lit entier. Sa défunte femme hante les draps. Il serait séant, quand Madame sera partie, de lui laisser le temps de sortir lui aussi.",
-      "image": ""
+      "image": "media/gardes/gdc-0417.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-elfe-telekinesiste",
@@ -14967,7 +14967,7 @@
       "tag": "Télékinésiste",
       "titre": "Les mains du baron",
       "texte": "La baronne recherche une gardienne du peuple des bois aux oreilles pointues qui puisse, par la seule pensée, soulever deux mains à distance. Le baron jure sur son honneur qu’il ne les porte plus sous la table. Madame aimerait les voir au-dessus pour une fois.",
-      "image": ""
+      "image": "media/gardes/gdc-0426.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-elfe-professeur",
@@ -15011,7 +15011,7 @@
       "tag": "Souple",
       "titre": "Les œufs pourris",
       "texte": "L’intendant du grain veut une protectrice verte et menue aux grandes oreilles qui se dérobe aux projectiles sans perdre le pas. Le peuple lui jette des œufs depuis que le pain manque. Il compte annoncer demain que les œufs seront taxés à leur tour.",
-      "image": ""
+      "image": "media/gardes/gdc-0442.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-gobelin-rapide",
@@ -15209,7 +15209,7 @@
       "tag": "Télékinésiste",
       "titre": "Un peu plus haut",
       "texte": "Le bourreau du port cherche une protectrice menue à peau verte et à longues oreilles qui puisse, sans y toucher, soulever un corps d’une coudée. Quand les familles se montrent généreuses, le pendu peut ainsi passer une excellente journée.",
-      "image": ""
+      "image": "media/gardes/gdc-0458.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-gobelin-professeur",
@@ -15231,7 +15231,7 @@
       "tag": "Fort",
       "titre": "La dame du pont-levis",
       "texte": "Le châtelain veut une toute petite dame, du peuple à bonnet des ingénieurs, capable de relever seule le pont-levis. Sa sécurité en dépend. Depuis qu’il reçoit la femme du capitaine, la garnison manque d’entrain.",
-      "image": ""
+      "image": "media/gardes/gdc-0487.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-gnome-endurant",
@@ -15330,7 +15330,7 @@
       "tag": "Dague",
       "titre": "La jarretière de soie",
       "texte": "Pour ses nuits, la duchesse veut une minuscule gardienne au bonnet d’horlogère qui sache se servir de la lame cachée dans sa jarretière. Le duc en connaît l’existence. C’est le côté qu’il ignore.",
-      "image": ""
+      "image": "media/gardes/gdc-0410.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-gnome-pistolet",
@@ -15352,7 +15352,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Un cadeau de mariage",
       "texte": "La sixième épouse du margrave engage une toute petite dame de la nation des automates. Elle saura reconnaître un mécanisme mortel sous le velours d’un écrin. Les cinq précédentes ont chacune eu droit à une parure complète.",
-      "image": ""
+      "image": "media/gardes/gdc-0466.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-gnome-intelligent",
@@ -15462,7 +15462,7 @@
       "tag": "Professeur",
       "titre": "Les cours du soir",
       "texte": "L’ambassadeur exige pour sa garde une petite dame au bonnet des savantes, douée pour faire entrer le savoir dans les têtes les plus dures. Il voudrait apprendre à reconnaître une déclaration de guerre avant de la signer.",
-      "image": ""
+      "image": "media/gardes/gdc-0447.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-ogre-fort",
@@ -15495,7 +15495,7 @@
       "tag": "Souple",
       "titre": "La grâce du cygne",
       "texte": "Le maître de ballet demande pour sa garde une dame de trois mètres au crâne lisse. Elle se jouera d’une pluie de couteaux avec la grâce d’une hirondelle. Le public a beaucoup souffert de l’échec du dernier spectacle.",
-      "image": ""
+      "image": "media/gardes/gdc-0403.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-ogre-rapide",
@@ -15550,7 +15550,7 @@
       "tag": "Arbalète",
       "titre": "Le siège du balcon",
       "texte": "La cantatrice cherche pour sa sécurité une géante chauve qui loge un carreau dans une rose depuis l’autre bout du théâtre. Les roses sont offertes par ses admirateurs. Certains ont la délicatesse de les tenir entre les dents.",
-      "image": ""
+      "image": "media/gardes/gdc-0430.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-ogre-estoc",
@@ -15561,7 +15561,7 @@
       "tag": "Estoc",
       "titre": "La beauté du geste",
       "texte": "Le sultan confie sa garde à une dame de trois mètres au crâne lisse sachant transpercer d’une fine rapière deux olives à la fois. Les eunuques de l’ancienne maison prétendent que c’est ainsi que tout a commencé.",
-      "image": ""
+      "image": "media/gardes/gdc-0404.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-ogre-dague",
@@ -15605,7 +15605,7 @@
       "tag": "Intelligent",
       "titre": "Le sens de la formule",
       "texte": "Le vieux sorcier réclame une géante au crâne nu pour le protéger de ses propres erreurs. Il lui faudra un esprit vif et savant. Entre les mots « ouvrir » et « nourrir » le portail, il y a déjà eu deux valets de différence.",
-      "image": ""
+      "image": "media/gardes/gdc-0467.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-ogre-courageux",
@@ -15693,7 +15693,7 @@
       "tag": "Télékinésiste",
       "titre": "Les mains en évidence",
       "texte": "Le prince souhaite une géante sans cheveux qui écarte les assaillants par la seule pensée. Pendant ses audiences, il tient à garder les deux mains de sa protectrice bien en vue. L’une sur chaque genou.",
-      "image": ""
+      "image": "media/gardes/gdc-0426.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-ogre-professeur",
@@ -15704,7 +15704,7 @@
       "tag": "Professeur",
       "titre": "La taille des leçons",
       "texte": "Le vieux maître d’armes embauche pour veiller sur lui une dame chauve de trois mètres douée pour instruire les débutants. Elle commencera par leur apprendre à poser leurs lames avant d’applaudir. Le maître a perdu l’oreille du roi de cette façon.",
-      "image": ""
+      "image": "media/gardes/gdc-0473.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-nain-fort",
@@ -15792,7 +15792,7 @@
       "tag": "Arbalète",
       "titre": "La veuve à la fenêtre",
       "texte": "La vicomtesse se fait appeler la veuve depuis plus d’un mois. Pour sa propre garde, le vicomte souhaite une dame de la petite race des montagnes, capable de planter un carreau dans une serrure à cinquante pas. La porte à condamner sépare les deux chambres.",
-      "image": ""
+      "image": "media/gardes/gdc-0431.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-nain-estoc",
@@ -15803,7 +15803,7 @@
       "tag": "Estoc",
       "titre": "La botte du diamantaire",
       "texte": "Le diamantaire cherche une garde de souche montagnarde, petite et trapue, dont la rapière perce le cuir sans rayer la pierre. Plus d’un voleur a cru malin d’avaler son butin.",
-      "image": ""
+      "image": "media/gardes/gdc-0493.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-nain-dague",
@@ -15814,7 +15814,7 @@
       "tag": "Dague",
       "titre": "La lame de la mariée",
       "texte": "La veuve du forgeron désire une sœur du petit peuple des mines pour la protéger. Elle saura cacher un poignard dans un bouquet et s’en servir. Les prétendants sont nombreux. Les bouquets font plusieurs mariages.",
-      "image": ""
+      "image": "media/gardes/gdc-0455.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-nain-pistolet",
@@ -15847,7 +15847,7 @@
       "tag": "Intelligent",
       "titre": "Les trois souhaits du roi",
       "texte": "Le roi souhaite une gardienne de la petite nation des forges dotée d’un esprit supérieur. Il a délivré un génie et mal formulé deux souhaits. Il aimerait conserver la moitié du royaume qui respire encore.",
-      "image": ""
+      "image": "media/gardes/gdc-0483.webp"
     },
     {
       "code": "g6-libidineux-supremaciste-nain-courageux",
@@ -15990,7 +15990,7 @@
       "tag": "Rapide",
       "titre": "La course aux héritiers",
       "texte": "Le roi veut une protectrice à la peau d’émeraude qui dépasse les messagers au galop. Il envoie chaque matin sa déclaration de guerre à ses fils. L’après-midi, il dessoule et souhaite la rattraper.",
-      "image": ""
+      "image": "media/gardes/gdc-0447.webp"
     },
     {
       "code": "g6-libidineux-chlorophilie-habile",
@@ -16023,7 +16023,7 @@
       "tag": "Fouet",
       "titre": "Le vert de la vertu",
       "texte": "Le doyen du couvent des repentis veut pour sa garde une femme au teint de menthe fraîche. Elle saura enlever d’un coup de cuir tressé le cilice d’un homme à genoux. Il est parfois nécessaire de vérifier les progrès de la pénitence.",
-      "image": ""
+      "image": "media/gardes/gdc-0423.webp"
     },
     {
       "code": "g6-libidineux-chlorophilie-arbalete",
@@ -16045,7 +16045,7 @@
       "tag": "Estoc",
       "titre": "La roseraie de la reine",
       "texte": "La jardinière en chef s’attache pour sa garde une femme à peau de printemps qui transperce une rose à la pointe de sa rapière sans en perdre un pétale. Les rosiers du palais ont pris goût au sang. La reine tient à ses bouquets.",
-      "image": ""
+      "image": "media/gardes/gdc-0440.webp"
     },
     {
       "code": "g6-libidineux-chlorophilie-dague",
@@ -16078,7 +16078,7 @@
       "tag": "Détecteur de pièges",
       "titre": "La belle jardinière",
       "texte": "Le prince s’est épris d’une dame qui cultive des fleurs carnivores. Pour ses visites, il désire une gardienne à peau verte qui remarque les mâchoires cachées sous les feuilles. Le bouquet de la semaine passée a mangé le vase.",
-      "image": ""
+      "image": "media/gardes/gdc-0440.webp"
     },
     {
       "code": "g6-libidineux-chlorophilie-intelligent",
@@ -16155,7 +16155,7 @@
       "tag": "Guérisseur",
       "titre": "La main verte",
       "texte": "Le dompteur de ronces exige que sa garde soit une dame couleur de feuille capable de refermer les plaies. Les spectateurs viennent l’admirer nu à la belle saison. L’hiver, les ronces ont tellement moins à manger qu’il a dû renoncer à s’asseoir.",
-      "image": ""
+      "image": "media/gardes/gdc-0440.webp"
     },
     {
       "code": "g6-libidineux-chlorophilie-pyromancien",
@@ -16221,7 +16221,7 @@
       "tag": "Souple",
       "titre": "La soupe de Madame",
       "texte": "Le comte s’offre une dame assez leste pour éviter une soupière en plein vol. Elle le protégera à table. Son épouse tolère toutes les couleurs de peau sauf le vert. Le comte prétend que la soupe vise le papier peint.",
-      "image": ""
+      "image": "media/gardes/gdc-0441.webp"
     },
     {
       "code": "g6-libidineux-chlorophobie-rapide",
@@ -16287,7 +16287,7 @@
       "tag": "Estoc",
       "titre": "La pointe de la mode",
       "texte": "Le couturier des grandes dames cherche une femme pour le défendre à la pointe d’une longue lame fine. Une peau verte ferait mauvais effet à la cour. Il vient précisément de l’y déclarer passée de mode.",
-      "image": ""
+      "image": "media/gardes/gdc-0432.webp"
     },
     {
       "code": "g6-libidineux-chlorophobie-dague",
@@ -16298,7 +16298,7 @@
       "tag": "Dague",
       "titre": "Le couteau sous la nappe",
       "texte": "La doyenne des empoisonneuses réclame une dame experte au poignard pour la garder durant les repas. Aucune peau verte de naissance, afin que le dessert puisse servir de leçon à tout le monde.",
-      "image": ""
+      "image": "media/gardes/gdc-0464.webp"
     },
     {
       "code": "g6-libidineux-chlorophobie-pistolet",
@@ -16364,7 +16364,7 @@
       "tag": "Effrayant",
       "titre": "L’effroi des novices",
       "texte": "L’abbesse exige une gardienne qui, par son seul regard, fasse avouer leurs péchés aux hommes d’armes. Les dames à peau verte sont exclues. Les sœurs ont beaucoup trop de choses à avouer à celles-là.",
-      "image": ""
+      "image": "media/gardes/gdc-0445.webp"
     },
     {
       "code": "g6-libidineux-chlorophobie-armure-lourde",
@@ -16386,7 +16386,7 @@
       "tag": "Magicien",
       "titre": "Les déboires du génie",
       "texte": "Le génie de la lampe cherche une femme riche en sortilèges pour le défendre contre les clients mécontents. Les dames à peau verte le rendent nerveux. Sa première épouse avait ce teint et possède toujours le bouchon.",
-      "image": ""
+      "image": "media/gardes/gdc-0483.webp"
     },
     {
       "code": "g6-libidineux-chlorophobie-guerisseur",
@@ -16397,7 +16397,7 @@
       "tag": "Guérisseur",
       "titre": "La voix du malade",
       "texte": "Le crieur public désire une dame qui le garde et sache lui remettre les dents après les annonces de taxes. Il ne veut pas de peau verte à ses côtés. Ses dents de devant portent déjà les traces d’un discours sur le sujet.",
-      "image": ""
+      "image": "media/gardes/gdc-0492.webp"
     },
     {
       "code": "g6-libidineux-chlorophobie-pyromancien",
@@ -16474,7 +16474,7 @@
       "tag": "Rapide",
       "titre": "Le galop du désir",
       "texte": "Le maître des écuries s’attache une femme aux oreilles effilées plus véloce que ses chevaux. Sa protection exige des allers et retours très fréquents entre le lit de la reine et la chambre du roi. Il occupe les deux.",
-      "image": ""
+      "image": "media/gardes/gdc-0429.webp"
     },
     {
       "code": "g6-libidineux-oxiotophilie-habile",
@@ -16485,7 +16485,7 @@
       "tag": "Habile",
       "titre": "Les doigts de la fée",
       "texte": "Le diamantaire s’attache une dame aux oreilles pointues qui lui subtilise une bague sans qu’il s’en aperçoive. Elle gardera sa personne et portera sa collection aux soirées de la cour. Au retour, le nombre de bijoux ne peut qu’augmenter.",
-      "image": ""
+      "image": "media/gardes/gdc-0493.webp"
     },
     {
       "code": "g6-libidineux-oxiotophilie-discret",
@@ -16507,7 +16507,7 @@
       "tag": "Fouet",
       "titre": "La maîtresse des chiens",
       "texte": "Le chenil royal fournit au comte des bêtes dressées à reconnaître les oreilles pointues. Une dame ainsi faite assurera sa garde. Elle saura faire claquer le cuir au-dessus des museaux. Le comte se placera au premier rang.",
-      "image": ""
+      "image": "media/gardes/gdc-0459.webp"
     },
     {
       "code": "g6-libidineux-oxiotophilie-arbalete",
@@ -16518,7 +16518,7 @@
       "tag": "Arbalète",
       "titre": "La pomme de discorde",
       "texte": "Un vieux tireur de foire souhaite confier sa vie à une dame aux oreilles en pointe. Elle devra fendre une pomme d’un carreau sur le crâne d’un homme. Le public tient à l’alternance depuis qu’il a épuisé sa famille.",
-      "image": ""
+      "image": "media/gardes/gdc-0435.webp"
     },
     {
       "code": "g6-libidineux-oxiotophilie-estoc",
@@ -16540,7 +16540,7 @@
       "tag": "Dague",
       "titre": "Les lames du bal",
       "texte": "Le duc ne laisse approcher du bal masqué que les dames aux oreilles effilées. Il en veut une pour sa garde qui sache manier deux poignards sous son éventail. On lui indiquera à l’entrée quelles mains il convient de laisser s’égarer.",
-      "image": ""
+      "image": "media/gardes/gdc-0480.webp"
     },
     {
       "code": "g6-libidineux-oxiotophilie-pistolet",
@@ -16562,7 +16562,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Le jardin des supplices",
       "texte": "Le jardinier des fées désire une dame aux oreilles pointues qui découvre les lacets cachés dans les fleurs. Elle veillera à ce qu’il rentre entier de ses rondes. Les pétales ne se referment d’ordinaire que sur les messieurs.",
-      "image": ""
+      "image": "media/gardes/gdc-0463.webp"
     },
     {
       "code": "g6-libidineux-oxiotophilie-intelligent",
@@ -16595,7 +16595,7 @@
       "tag": "Séduisant",
       "titre": "Le vrai visage du modèle",
       "texte": "Le peintre de la reine lui cherche une garde aux oreilles aussi effilées que les siennes et d’une beauté à faire taire les médisants. Elle posera pour le corps. Pour le visage, le peintre a reçu permission de garder le même modèle.",
-      "image": ""
+      "image": "media/gardes/gdc-0489.webp"
     },
     {
       "code": "g6-libidineux-oxiotophilie-effrayant",
@@ -16606,7 +16606,7 @@
       "tag": "Effrayant",
       "titre": "Un cri dans la nuit",
       "texte": "Le veilleur des remparts désire une femme aux oreilles en pointe capable de terrifier une compagnie entière d’un simple murmure. Elle l’accompagnera en ronde. Depuis qu’il s’est assoupi pendant le siège, les soldats lui en veulent. Les deux camps, d’ailleurs.",
-      "image": ""
+      "image": "media/gardes/gdc-0499.webp"
     },
     {
       "code": "g6-libidineux-oxiotophilie-armure-lourde",
@@ -16639,7 +16639,7 @@
       "tag": "Guérisseur",
       "titre": "La santé des satyres",
       "texte": "Le gardien des sources désire une dame aux oreilles pointues qui veille sur sa personne et sache soigner les morsures les plus intimes. Les satyres du bois ont beaucoup de charme. Leur épouse commune a beaucoup de dents.",
-      "image": ""
+      "image": "media/gardes/gdc-0443.webp"
     },
     {
       "code": "g6-libidineux-oxiotophilie-pyromancien",
@@ -16804,7 +16804,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Les dents du palais",
       "texte": "Le cuisinier du roi cherche une dame capable de repérer les ressorts cachés jusque dans les pièces montées. Elle le gardera en cuisine. Les femmes à écailles n’y sont plus reçues depuis l’excellente terrine du mariage royal.",
-      "image": ""
+      "image": "media/gardes/gdc-0461.webp"
     },
     {
       "code": "g6-libidineux-herpetophobie-intelligent",
@@ -16881,7 +16881,7 @@
       "tag": "Guérisseur",
       "titre": "Le retour des eaux",
       "texte": "Le maître des fontaines veut une dame qui veille sur lui et sache ranimer un noyé. Elle ne devra pas avoir d’écailles. La vie du maître dépend du bouche-à-bouche et le maître a des préférences.",
-      "image": ""
+      "image": "media/gardes/gdc-0436.webp"
     },
     {
       "code": "g6-libidineux-herpetophobie-pyromancien",
@@ -16914,7 +16914,7 @@
       "tag": "Professeur",
       "titre": "L’académie du bain",
       "texte": "Le maître nageur royal souhaite une dame qui veille sur lui et sache donner des leçons aux plus rétifs. Son corps sera sans écailles. La cour commence à soupçonner que seuls les élèves pourvus de branchies sortent de ses cours en vie.",
-      "image": ""
+      "image": "media/gardes/gdc-0436.webp"
     },
     {
       "code": "g6-libidineux-theriophilie-fort",
@@ -16947,7 +16947,7 @@
       "tag": "Souple",
       "titre": "Une cible mouvante",
       "texte": "Les ennemis du lanceur de haches le guettent dans les coulisses. Il veut une garde à poils ou à écailles qui sache se dérober au dernier instant. L’artiste assure lui-même les arrières de sa protectrice. Il boit un peu.",
-      "image": ""
+      "image": "media/gardes/gdc-0403.webp"
     },
     {
       "code": "g6-libidineux-theriophilie-rapide",
@@ -16958,7 +16958,7 @@
       "tag": "Rapide",
       "titre": "La belle en fuite",
       "texte": "Le maître de poste engage une dame à museau ou à écailles qui puisse rejoindre son cheval au galop. Il perd un temps précieux à attendre sa garde chaque fois qu’un époux rentre avant le courrier.",
-      "image": ""
+      "image": "media/gardes/gdc-0450.webp"
     },
     {
       "code": "g6-libidineux-theriophilie-habile",
@@ -16969,7 +16969,7 @@
       "tag": "Habile",
       "titre": "L’art du décolleté",
       "texte": "Le joaillier du palais cherche une protectrice à écailles ou à fourrure aux doigts assez fins pour défaire un fermoir entre deux seins sans éveiller leur propriétaire. La vente à crédit l’expose à certains risques.",
-      "image": ""
+      "image": "media/gardes/gdc-0451.webp"
     },
     {
       "code": "g6-libidineux-theriophilie-discret",
@@ -17002,7 +17002,7 @@
       "tag": "Arbalète",
       "titre": "Les rideaux du duc",
       "texte": "Le duc reçoit en chemise de nuit, sous la garde d’une dame à museau ou à écailles sachant clouer une manche au mur d’un seul carreau. Ses visiteurs gardent ainsi les mains en évidence. Les audiences privées se tiennent sans chemise.",
-      "image": ""
+      "image": "media/gardes/gdc-0426.webp"
     },
     {
       "code": "g6-libidineux-theriophilie-estoc",
@@ -17101,7 +17101,7 @@
       "tag": "Armure lourde",
       "titre": "La boîte à biscuits",
       "texte": "Le pâtissier des géants demande une gardienne à pelage ou à écailles habituée à porter une épaisse carapace de plaques d’acier. Les géants ont bon appétit mais de très mauvaises dents.",
-      "image": ""
+      "image": "media/gardes/gdc-0472.webp"
     },
     {
       "code": "g6-libidineux-theriophilie-magicien",
@@ -17156,7 +17156,7 @@
       "tag": "Professeur",
       "titre": "La bonne méthode",
       "texte": "Le maître d’armes vieillissant cherche pour sa garde une dame à museau ou à écailles ayant le don d’instruire. Elle lui apprendra à désarmer un adversaire sans le blesser. Ses agresseurs sont ses fils. Il y tient encore.",
-      "image": ""
+      "image": "media/gardes/gdc-0473.webp"
     },
     {
       "code": "g6-libidineux-snob-fort",
@@ -17189,7 +17189,7 @@
       "tag": "Souple",
       "titre": "La danse des couteaux",
       "texte": "Pour sa garde à table, le duc veut une dame titrée sachant éviter les lames en plein vol. Son épouse a le geste large quand elle raconte ses campagnes. Elle découpe elle-même les volailles aux passages les plus sanglants.",
-      "image": ""
+      "image": "media/gardes/gdc-0412.webp"
     },
     {
       "code": "g6-libidineux-snob-rapide",
@@ -17211,7 +17211,7 @@
       "tag": "Habile",
       "titre": "La dentelle de Calice",
       "texte": "Dame Calice souhaite pour sa garde une demoiselle bien née aux doigts assez sûrs pour recoudre une jarretière sur la cuisse en pleine bagarre. C’est le seul endroit où Madame garde encore son couteau. Et sa vertu, à l’occasion.",
-      "image": ""
+      "image": "media/gardes/gdc-0410.webp"
     },
     {
       "code": "g6-libidineux-snob-discret",
@@ -17255,7 +17255,7 @@
       "tag": "Estoc",
       "titre": "Le secret des olives",
       "texte": "L’ambassadeur de l’Est engage pour sa garde une dame de sang princier dont la rapière puisse embrocher trois olives d’un seul coup de pointe. Les assassins, à sa cour, tiennent à se présenter en rang d’oignons.",
-      "image": ""
+      "image": "media/gardes/gdc-0404.webp"
     },
     {
       "code": "g6-libidineux-snob-dague",
@@ -17266,7 +17266,7 @@
       "tag": "Dague",
       "titre": "Le poignard du protocole",
       "texte": "Le héraut recherche une gardienne née sous un blason, experte à la courte lame de ceinture. En cas de querelle de préséance, elle laissera passer le plus titré. Puis elle visera les reins.",
-      "image": ""
+      "image": "media/gardes/gdc-0480.webp"
     },
     {
       "code": "g6-libidineux-snob-pistolet",
@@ -17365,7 +17365,7 @@
       "tag": "Guérisseur",
       "titre": "Les accidents de chasse",
       "texte": "La châtelaine de Fresne demande une compagne de son rang capable de retirer une flèche et de refermer la plaie. Ses beaux-fils chassent tous les jours. Elle a beau porter du rose, la chasse au sanglier ne lui réussit guère.",
-      "image": ""
+      "image": "media/gardes/gdc-0427.webp"
     },
     {
       "code": "g6-libidineux-snob-pyromancien",
@@ -17387,7 +17387,7 @@
       "tag": "Télékinésiste",
       "titre": "Une liaison à distance",
       "texte": "Le roi cherche une dame de haut lignage pour veiller sur lui, capable de mouvoir les objets par la pensée. La reine l’a contraint à lui jurer de ne plus jamais toucher aux dessous de sa cousine.",
-      "image": ""
+      "image": "media/gardes/gdc-0462.webp"
     },
     {
       "code": "g6-libidineux-snob-professeur",
@@ -17431,7 +17431,7 @@
       "tag": "Souple",
       "titre": "La ronde des assiettes",
       "texte": "Le maître d’hôtel recrute pour sa garde une femme qui ait été vendue au marché aux captifs et puisse se baisser juste avant le passage d’un plat. Le duc vient de reconnaître son lévrier dans la terrine de lièvre.",
-      "image": ""
+      "image": "media/gardes/gdc-0441.webp"
     },
     {
       "code": "g6-libidineux-esclavagiste-rapide",
@@ -17453,7 +17453,7 @@
       "tag": "Habile",
       "titre": "Le nœud de la question",
       "texte": "L’épouse du capitaine désire une protectrice jadis achetée à l’encan, capable de défaire d’une seule main les nœuds de marin les plus serrés. Le capitaine oublie toujours quelque chose en reprenant la mer.",
-      "image": ""
+      "image": "media/gardes/gdc-0409.webp"
     },
     {
       "code": "g6-libidineux-esclavagiste-discret",
@@ -17607,7 +17607,7 @@
       "tag": "Guérisseur",
       "titre": "Les plaies du prince",
       "texte": "Le prince a besoin d’une protectrice que son ancien maître ait libérée et qui sache remettre les os en place. Il a entrepris d’embrasser ses sujets pour gagner leur affection. Les forgerons lui résistent encore.",
-      "image": ""
+      "image": "media/gardes/gdc-0405.webp"
     },
     {
       "code": "g6-libidineux-esclavagiste-pyromancien",
@@ -17684,7 +17684,7 @@
       "tag": "Rapide",
       "titre": "Au voleur de chevaux",
       "texte": "Le maquignon demande une ancienne voleuse capable de battre un étalon à la course pour assurer sa garde. Ses clients le poursuivent à pied. Il leur a pourtant vendu ses meilleures bêtes.",
-      "image": ""
+      "image": "media/gardes/gdc-0481.webp"
     },
     {
       "code": "g6-libidineux-pegre-habile",
@@ -17750,7 +17750,7 @@
       "tag": "Dague",
       "titre": "L’amante de poche",
       "texte": "Le banquier du port exige une ancienne coupe-bourse sachant tirer un poignard de son corsage en un éclair. Les hommes de main fouillent ses gardes à chaque entrevue. Il se réserve cette partie.",
-      "image": ""
+      "image": "media/gardes/gdc-0406.webp"
     },
     {
       "code": "g6-libidineux-pegre-pistolet",
@@ -17772,7 +17772,7 @@
       "tag": "Détecteur de pièges",
       "titre": "La cave aux merveilles",
       "texte": "Le maître chanteur du quartier des bains engage pour sa garde une ancienne voleuse qui décèle les mécanismes cachés sous une dalle. Sa cave contient des preuves contre la moitié du conseil. L’autre moitié l’a aménagée.",
-      "image": ""
+      "image": "media/gardes/gdc-0428.webp"
     },
     {
       "code": "g6-libidineux-pegre-intelligent",
@@ -17783,7 +17783,7 @@
       "tag": "Intelligent",
       "titre": "L’envers du complot",
       "texte": "Un conspirateur cherche une brigande assez brillante pour démêler les trahisons de sa confrérie et le protéger. Il soupçonne un traître parmi eux depuis qu’il a vendu leurs noms au roi.",
-      "image": ""
+      "image": "media/gardes/gdc-0477.webp"
     },
     {
       "code": "g6-libidineux-pegre-courageux",
@@ -17805,7 +17805,7 @@
       "tag": "Séduisant",
       "titre": "La belle du pilori",
       "texte": "Le bourgmestre veut pour sa garde une voleuse d’une beauté à faire soupirer les foules. On lui jette des fruits pourris à chaque sortie. Au pilori, elle recevait des fleurs.",
-      "image": ""
+      "image": "media/gardes/gdc-0442.webp"
     },
     {
       "code": "g6-libidineux-pegre-effrayant",
@@ -17838,7 +17838,7 @@
       "tag": "Magicien",
       "titre": "Le coffre enchanté",
       "texte": "Un voleur de grimoires veut une ancienne brigande connaissant un grand nombre de sortilèges pour le protéger. Les livres le menacent de mort. Le tome sur la résurrection lui conseille de payer d’avance.",
-      "image": ""
+      "image": "media/gardes/gdc-0401.webp"
     },
     {
       "code": "g6-libidineux-pegre-guerisseur",
@@ -17882,7 +17882,7 @@
       "tag": "Professeur",
       "titre": "Les études du baron",
       "texte": "Un baron ruiné cherche pour sa garde une ancienne voleuse douée pour enseigner son métier. Les temps sont durs. Plus personne ne consent à lui prêter ce qu’il pourrait prendre lui-même.",
-      "image": ""
+      "image": "media/gardes/gdc-0485.webp"
     },
     {
       "code": "g6-libidineux-bourgeois-fort",
@@ -17926,7 +17926,7 @@
       "tag": "Rapide",
       "titre": "La course aux nouvelles",
       "texte": "Le greffier a besoin d’une protectrice libre de naissance, étrangère au crime et capable de distancer un messager au galop. Ses jugements arrivent parfois avant ses excuses. Ses excuses arrivent rarement avant les familles.",
-      "image": ""
+      "image": "media/gardes/gdc-0494.webp"
     },
     {
       "code": "g6-libidineux-bourgeois-habile",
@@ -17937,7 +17937,7 @@
       "tag": "Habile",
       "titre": "Les belles attaches",
       "texte": "Nul besoin de mandat pour entrer chez le corsetier. Ses gardes sont fouillées à la sortie par les maris. Il en cherche une, libre de naissance et étrangère au crime, qui sache ouvrir une boucle sans quitter ses gants.",
-      "image": ""
+      "image": "media/gardes/gdc-0437.webp"
     },
     {
       "code": "g6-libidineux-bourgeois-discret",
@@ -17981,7 +17981,7 @@
       "tag": "Estoc",
       "titre": "La pointe du jour",
       "texte": "Les maris du quartier accusent le boulanger de lever autre chose que la pâte avant l’aube. Il réclame une protectrice née libre et étrangère au vol qui puisse transpercer une pomme de la pointe d’une épée fine.",
-      "image": ""
+      "image": "media/gardes/gdc-0470.webp"
     },
     {
       "code": "g6-libidineux-bourgeois-dague",
@@ -18014,7 +18014,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Un étage de moins",
       "texte": "La patronne de l’auberge engage pour sa garde une dame qui détecte les mécanismes cachés sous une dalle. Elle n’aura connu ni servitude ni brigandage. L’ancien garde a vendu le plan des trappes avec les clefs de la chambre de Madame.",
-      "image": ""
+      "image": "media/gardes/gdc-0428.webp"
     },
     {
       "code": "g6-libidineux-bourgeois-intelligent",
@@ -18025,7 +18025,7 @@
       "tag": "Intelligent",
       "titre": "L’art de la déduction",
       "texte": "L’orfèvre du roi souhaite une gardienne née libre, honnête et assez fine pour démêler les plus savants complots. Qui a remplacé ses diamants par du verre reste un mystère. Comment le roi s’en est aperçu en est un autre.",
-      "image": ""
+      "image": "media/gardes/gdc-0493.webp"
     },
     {
       "code": "g6-libidineux-bourgeois-courageux",
@@ -18102,7 +18102,7 @@
       "tag": "Pyromancien",
       "titre": "La chandelle du saint",
       "texte": "Le sacristain engage une femme née libre et de conduite honnête pour sa protection, sachant allumer un bûcher d’une parole. Les paroissiens l’accusent de faux miracles. Il est temps de leur en offrir un vrai.",
-      "image": ""
+      "image": "media/gardes/gdc-0444.webp"
     },
     {
       "code": "g6-libidineux-bourgeois-telekinesiste",
@@ -18157,7 +18157,7 @@
       "tag": "Souple",
       "titre": "Le baiser qui tue",
       "texte": "Le prince aux lèvres empoisonnées désire une garde de famille enchantée capable d’éviter un baiser au dernier instant. Il tient beaucoup à sa sécurité. Il commence aussi à manquer de place dans le caveau.",
-      "image": ""
+      "image": "media/gardes/gdc-0474.webp"
     },
     {
       "code": "g6-libidineux-sang-mele-rapide",
@@ -18212,7 +18212,7 @@
       "tag": "Arbalète",
       "titre": "Les amours ailées",
       "texte": "Le roi des colombiers souhaite une protectrice de lignée magique capable de couper d’un carreau la corde d’un arc en plein ciel. Un petit dieu ailé s’acharne sur lui. Les dernières victimes sont deux généraux et une abbesse.",
-      "image": ""
+      "image": "media/gardes/gdc-0490.webp"
     },
     {
       "code": "g6-libidineux-sang-mele-estoc",
@@ -18256,7 +18256,7 @@
       "tag": "Détecteur de pièges",
       "titre": "La dot invisible",
       "texte": "Le fiancé d’une sorcière désire une garde d’origine magique sachant reconnaître le moindre ressort caché sous un voile de soie. Chaque matin sa promise lui apporte un cadeau. Deux valets ont déjà disparu sous le ruban.",
-      "image": ""
+      "image": "media/gardes/gdc-0466.webp"
     },
     {
       "code": "g6-libidineux-sang-mele-intelligent",
@@ -18311,7 +18311,7 @@
       "tag": "Armure lourde",
       "titre": "La belle en conserve",
       "texte": "Le dragon retraité veut une protectrice de lignée enchantée rompue au port de l’épais harnois des chevaliers. Ses neveux sont très joueurs à l’heure du repas. Ils ne savent pas encore ouvrir les boîtes.",
-      "image": ""
+      "image": "media/gardes/gdc-0472.webp"
     },
     {
       "code": "g6-libidineux-sang-mele-magicien",
@@ -18333,7 +18333,7 @@
       "tag": "Guérisseur",
       "titre": "Un amour sans fin",
       "texte": "L’immortel de la tour désire une protectrice de sang magique capable de ressouder les os et de refermer les plaies. Sa femme veut savoir si l’immortalité fonctionne aussi par morceaux. Le premier essai est encourageant.",
-      "image": ""
+      "image": "media/gardes/gdc-0405.webp"
     },
     {
       "code": "g6-libidineux-sang-mele-pyromancien",
@@ -18421,7 +18421,7 @@
       "tag": "Habile",
       "titre": "Une main de velours",
       "texte": "Le serrurier du harem engage une protectrice sans aucun être magique dans sa lignée et aux doigts capables d’ouvrir un cadenas dans le dos. Ses clientes le rappellent la nuit. Le sultan aimerait aussi le voir.",
-      "image": ""
+      "image": "media/gardes/gdc-0482.webp"
     },
     {
       "code": "g6-libidineux-pur-sang-discret",
@@ -18443,7 +18443,7 @@
       "tag": "Fouet",
       "titre": "Les jeux de l’arène",
       "texte": "Le maître des jeux veut pour sa garde une femme sans la moindre goutte de sang enchanté capable de tracer une lettre sur le sable d’un coup de lanière. Quand la foule réclame un coupable, il aime lui donner un nom.",
-      "image": ""
+      "image": "media/gardes/gdc-0495.webp"
     },
     {
       "code": "g6-libidineux-pur-sang-arbalete",
@@ -18553,7 +18553,7 @@
       "tag": "Armure lourde",
       "titre": "Le fer sans magie",
       "texte": "La fée des forges demande une protectrice sans un seul aïeul surnaturel capable de se battre sous les lourdes plaques d’un harnois d’acier. Personne chez elle ne supporte le fer. Les créanciers en apportent chaque semaine.",
-      "image": ""
+      "image": "media/gardes/gdc-0484.webp"
     },
     {
       "code": "g6-libidineux-pur-sang-magicien",
@@ -18564,7 +18564,7 @@
       "tag": "Magicien",
       "titre": "Le savoir des livres",
       "texte": "Le libraire de la tour veut une dame sans ascendance surnaturelle connaissant quantité de sortilèges pour le défendre. Il a abandonné au pilon tout un rayon de livres de magie. Le chapitre sur la vengeance avait encore ses pages.",
-      "image": ""
+      "image": "media/gardes/gdc-0401.webp"
     },
     {
       "code": "g6-libidineux-pur-sang-guerisseur",
@@ -18608,7 +18608,7 @@
       "tag": "Professeur",
       "titre": "La règle du couvent",
       "texte": "La supérieure recherche une protectrice dont la famille ne compte aucune créature magique et qui sache instruire les novices. Depuis que les sœurs s’exercent seules au maniement de l’épée, son portrait sert de cible.",
-      "image": ""
+      "image": "media/gardes/gdc-0445.webp"
     },
     {
       "code": "g6-libidineux-demonophile-fort",
@@ -18652,7 +18652,7 @@
       "tag": "Rapide",
       "titre": "Une longueur d’avance",
       "texte": "Le prince engage pour sa garde une descendante du diable plus prompte qu’un coursier au galop. Il change de maîtresse à chaque relais. Arrivée devant lui, elle aura le temps de faire sortir la précédente. Et de mettre les couteaux à l’abri.",
-      "image": ""
+      "image": "media/gardes/gdc-0494.webp"
     },
     {
       "code": "g6-libidineux-demonophile-habile",
@@ -18674,7 +18674,7 @@
       "tag": "Discret",
       "titre": "Le parfum de la faute",
       "texte": "Le pape des Sept Îles cherche une dame de souche diabolique capable de le suivre partout sans être vue. Quant à l’odeur de soufre qui pourrait trahir sa présence, le Saint-Père a déjà habitué la cour à la mettre sur le compte des œufs.",
-      "image": ""
+      "image": "media/gardes/gdc-0433.webp"
     },
     {
       "code": "g6-libidineux-demonophile-fouet",
@@ -18685,7 +18685,7 @@
       "tag": "Fouet",
       "titre": "La discipline de fer",
       "texte": "Pour sa garde privée, le duc réclame une descendante des enfers capable de signer son nom sur le cuir d’un canapé à coups de lanière. Madame se charge de choisir le canapé. Monsieur s’allongera dessus pour protéger le cuir.",
-      "image": ""
+      "image": "media/gardes/gdc-0439.webp"
     },
     {
       "code": "g6-libidineux-demonophile-arbalete",
@@ -18696,7 +18696,7 @@
       "tag": "Arbalète",
       "titre": "Un ange passe",
       "texte": "Le prieur offre une place de garde à une dame de famille infernale qui puisse abattre une colombe en plein vol d’un simple carreau. Chaque fois qu’une voix descend du ciel, il perd une partie de ses terres au profit des pauvres.",
-      "image": ""
+      "image": "media/gardes/gdc-0490.webp"
     },
     {
       "code": "g6-libidineux-demonophile-estoc",
@@ -18740,7 +18740,7 @@
       "tag": "Détecteur de pièges",
       "titre": "Un chemin pavé",
       "texte": "L’évêque s’en remet pour sa garde à une femme de souche infernale qui sache reconnaître la moindre dalle piégée. Il a fait paver la route de son palais de bonnes intentions. Son architecte en a prévu une qui mène jusqu’au bout.",
-      "image": ""
+      "image": "media/gardes/gdc-0456.webp"
     },
     {
       "code": "g6-libidineux-demonophile-intelligent",
@@ -18817,7 +18817,7 @@
       "tag": "Guérisseur",
       "titre": "La main du diable",
       "texte": "Le chirurgien du pape confie sa garde à une femme qui ait du diable dans les veines et sache fermer une plaie mortelle. Il veut pouvoir jurer sur les saintes écritures que, cette fois, c’est bien le Malin qui a sauvé le malade.",
-      "image": ""
+      "image": "media/gardes/gdc-0424.webp"
     },
     {
       "code": "g6-libidineux-demonophile-pyromancien",
@@ -18828,7 +18828,7 @@
       "tag": "Pyromancien",
       "titre": "La flamme éternelle",
       "texte": "Le grand prêtre de la Flamme éternelle cherche une gardienne au sang infernal qui puisse allumer un brasier d’un claquement de doigts. La flamme s’éteint chaque fois qu’il manque à ses vœux. La chambre d’amis donne sur l’autel.",
-      "image": ""
+      "image": "media/gardes/gdc-0444.webp"
     },
     {
       "code": "g6-libidineux-demonophile-telekinesiste",
@@ -18883,7 +18883,7 @@
       "tag": "Souple",
       "titre": "Un parapluie pour deux",
       "texte": "Le maire souhaite une dame charitable qui sache se dérober sous une pluie de projectiles. La foule lui jette ses légumes à chaque discours. Elle distribuera la récolte aux pauvres. Pour les soupes, le maire prolongera un peu le discours.",
-      "image": ""
+      "image": "media/gardes/gdc-0442.webp"
     },
     {
       "code": "g6-libidineux-devot-rapide",
@@ -18927,7 +18927,7 @@
       "tag": "Fouet",
       "titre": "La dame des flagellants",
       "texte": "Le patron des flagellants recrute pour sa garde une femme qui ait pitié de son prochain et sache faire claquer une lanière à un cheveu d’un dos nu. Les pèlerins paient pour souffrir. Les habitués savent qu’il existe une formule avec le bruit seul.",
-      "image": ""
+      "image": "media/gardes/gdc-0423.webp"
     },
     {
       "code": "g6-libidineux-devot-arbalete",
@@ -18949,7 +18949,7 @@
       "tag": "Estoc",
       "titre": "Le duel des sourires",
       "texte": "La vicomtesse cherche une dame au cœur tendre qui sache, de la pointe d’une rapière, ôter les boutons d’une chemise sans blesser la peau. Les duels au premier sang l’ennuient. Elle étudie une règle qui favoriserait les beaux perdants.",
-      "image": ""
+      "image": "media/gardes/gdc-0402.webp"
     },
     {
       "code": "g6-libidineux-devot-dague",
@@ -18993,7 +18993,7 @@
       "tag": "Intelligent",
       "titre": "Un calcul de bonté",
       "texte": "Le trésorier des hospices veut une gardienne assez charitable pour aider les malheureux et assez brillante pour comprendre ses comptes. Si elle remplit ces deux conditions, il compte lui expliquer très vite combien il est malheureux.",
-      "image": ""
+      "image": "media/gardes/gdc-0486.webp"
     },
     {
       "code": "g6-libidineux-devot-courageux",
@@ -19004,7 +19004,7 @@
       "tag": "Courageux",
       "titre": "La dernière lumière",
       "texte": "Pour veiller sur lui, le gardien du phare souhaite une dame qui brave les tempêtes et porte secours à son pire ennemi. Les naufrageurs l’ont déjà jeté trois fois à la mer. Depuis hier, ils lui attachent une ancre pour qu’il reste près du travail.",
-      "image": ""
+      "image": "media/gardes/gdc-0460.webp"
     },
     {
       "code": "g6-libidineux-devot-seduisant",
@@ -19059,7 +19059,7 @@
       "tag": "Guérisseur",
       "titre": "Livraison encore tiède",
       "texte": "Le nécromant veut pour sa garde une femme charitable qui sache ramener un blessé du seuil de la mort. Les familles s’obstinent à lui livrer leurs proches encore tièdes. Il se fait mordre chaque fois qu’il commence le travail trop tôt.",
-      "image": ""
+      "image": "media/gardes/gdc-0491.webp"
     },
     {
       "code": "g6-libidineux-devot-pyromancien",
@@ -19092,7 +19092,7 @@
       "tag": "Professeur",
       "titre": "Le cours de gifles",
       "texte": "La supérieure exige pour sa garde une dame qui ait le cœur sur la main et le don de transmettre ses connaissances. Les novices veulent apprendre à se défendre contre les avances du clergé. Le cours de gifles affiche complet jusqu’à Pâques.",
-      "image": ""
+      "image": "media/gardes/gdc-0445.webp"
     },
     {
       "code": "g6-libidineux-crapule-fort",
@@ -19180,7 +19180,7 @@
       "tag": "Arbalète",
       "titre": "Le chasseur chassé",
       "texte": "Le maître des chasses veut une gardienne capable de transpercer une pomme d’un carreau et assez mauvaise pour viser plus bas quand on la pose sur une tête. Les paris de la cour se portent tous sur la pomme.",
-      "image": ""
+      "image": "media/gardes/gdc-0435.webp"
     },
     {
       "code": "g6-libidineux-crapule-estoc",
@@ -19213,7 +19213,7 @@
       "tag": "Pistolet",
       "titre": "Le ténor de la cour",
       "texte": "La comtesse veut près d’elle une femme experte au tir à la poudre d’une seule main, qui prenne plaisir à faire le mal. Un amant éconduit lui chante chaque nuit la même sérénade. Elle aimerait savoir si, privé d’un attribut, il atteindrait enfin la dernière note.",
-      "image": ""
+      "image": "media/gardes/gdc-0476.webp"
     },
     {
       "code": "g6-libidineux-crapule-detecteur-de-pieges",
@@ -19268,7 +19268,7 @@
       "tag": "Effrayant",
       "titre": "Le sourire du bourreau",
       "texte": "Le dentiste de la reine souhaite une gardienne dont le seul regard terrifie les brutes et qui aime faire souffrir les innocents. Les patients mordent parfois. Elle choisira une dent à chaque consultation, même quand tout va bien.",
-      "image": ""
+      "image": "media/gardes/gdc-0488.webp"
     },
     {
       "code": "g6-libidineux-crapule-armure-lourde",
@@ -19378,7 +19378,7 @@
       "tag": "Rapide",
       "titre": "Une dame pressée",
       "texte": "Le messager des dieux veut une gardienne qui honore toujours sa parole et le batte à la course. Il a fait le même vœu de fidélité dans deux villes différentes. Il faut souvent parvenir à la seconde avant les nouvelles de la première.",
-      "image": ""
+      "image": "media/gardes/gdc-0494.webp"
     },
     {
       "code": "g6-libidineux-procedurier-habile",
@@ -19444,7 +19444,7 @@
       "tag": "Dague",
       "titre": "Le couteau de service",
       "texte": "Le chef du palais demande une femme qui respecte le protocole et manie à la perfection le poignard. Ses ennemis ont pris l’habitude de le frapper dans le dos. Il aimerait qu’on leur apprenne à quel moment du repas on change de couteau.",
-      "image": ""
+      "image": "media/gardes/gdc-0464.webp"
     },
     {
       "code": "g6-libidineux-procedurier-pistolet",
@@ -19510,7 +19510,7 @@
       "tag": "Effrayant",
       "titre": "Les yeux de la loi",
       "texte": "Le prévôt demande une dame qui applique chaque décret et fasse trembler une foule d’un seul regard. Le roi vient d’interdire de rire à la lecture des titres de son nouveau favori, grand chambellan des plaisirs de la bouche.",
-      "image": ""
+      "image": "media/gardes/gdc-0492.webp"
     },
     {
       "code": "g6-libidineux-procedurier-armure-lourde",
@@ -19521,7 +19521,7 @@
       "tag": "Armure lourde",
       "titre": "La garde du corps",
       "texte": "Le prince désire une dame qui tienne un serment et puisse se battre couverte d’acier du heaume aux talons. Il a promis à sa femme de ne plus jamais voir une autre dame nue. Il reste à établir pourquoi la visière devrait s’ouvrir.",
-      "image": ""
+      "image": "media/gardes/gdc-0425.webp"
     },
     {
       "code": "g6-libidineux-procedurier-magicien",
@@ -19543,7 +19543,7 @@
       "tag": "Guérisseur",
       "titre": "Les bons offices",
       "texte": "Le baron engage une femme pour qui un serment soit sacré et qui puisse lui recoudre le ventre. Son épouse a juré devant l’autel de l’aimer dans la maladie. Elle lui ménage régulièrement l’occasion d’en faire l’expérience.",
-      "image": ""
+      "image": "media/gardes/gdc-0424.webp"
     },
     {
       "code": "g6-libidineux-procedurier-pyromancien",

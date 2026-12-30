@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "name": "role-names",
+  "description": "Les noms des rôles (Idan, 2026-12-30 : « Rôle : Officier ( plus spécifiquement, Lieutenant, Medecin, Maitre des lames...), Occupation( Bucheron, Homme ou Fille de joie, Mineur, garde du corps...), Entrainement ( dans un domaine précis, dans une salle) » ; « S'il n'a pas de rôle, il est Pilier de comptoir. (c'est mieux que disponible) » ; « il faut retirer le terme corvée, mais mettre Travail »). Les officiers gardent le nom de leur poste (camp-posts.js) ; une salle d'entraînement, le sien (camp-buildings.json). {masculin|féminin} : accordé au mercenaire. Règles : game-core/roles.js.",
+  "columns": [
+    {
+      "key": "cle",
+      "source": "La famille, le travail, ou none (sans rôle)"
+    },
+    {
+      "key": "famille",
+      "source": "Ce que c'est"
+    },
+    {
+      "key": "nom",
+      "source": "Le nom affiché ; {masculin|féminin}"
+    }
+  ],
+  "row_count": 8,
+  "rows": [
+    {
+      "cle": "officer",
+      "famille": "Famille",
+      "nom": "Officier"
+    },
+    {
+      "cle": "work",
+      "famille": "Famille",
+      "nom": "Travail"
+    },
+    {
+      "cle": "training",
+      "famille": "Famille",
+      "nom": "Entraînement"
+    },
+    {
+      "cle": "none",
+      "famille": "Sans rôle",
+      "nom": "Pilier de comptoir"
+    },
+    {
+      "cle": "lumber",
+      "famille": "Travail",
+      "nom": "{Bûcheron|Bûcheronne}"
+    },
+    {
+      "cle": "mine",
+      "famille": "Travail",
+      "nom": "{Mineur|Mineuse}"
+    },
+    {
+      "cle": "palace",
+      "famille": "Travail",
+      "nom": "{Homme de joie|Fille de joie}"
+    },
+    {
+      "cle": "guard",
+      "famille": "Travail",
+      "nom": "Garde du corps"
+    }
+  ]
+}

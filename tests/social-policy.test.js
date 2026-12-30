@@ -72,12 +72,11 @@ for(const [rate,delta] of [[0,-2],[25,-1],[50,0],[75,1],[100,2]]){
 delete a.recovery; delete b.recovery;
 delete company.socialPolicy;
 
-// Les corvées : le salaire × le taux les jours de corvée ; la perte × (2 − taux ÷ 100), relance comprise.
+// Le Travail : le salaire × le taux les jours de travail ; la perte × (2 − taux ÷ 100).
 company.camp.buildings={lumber_camp:{level:3,construction:null}};
 dice=[0,0,0];
 assert.equal(rules.lumberjacks.send(state,c.id).accepted,true);
 assert.equal(rules.lumberjacks.send(state,d.id).accepted,true);
-company.camp.lumberjacks.find(x=>x.id===d.id).approach="intimidate";
 const before=rules.payroll(state);
 state.day+=1;
 social.setRate(state,"lumber",150);
@@ -86,10 +85,10 @@ assert.equal(rules.payroll(state),before+Math.round(0.5*20+0.5*10),"en corvée :
 state.expeditions=[{id:"x",memberIds:[c.id],status:"scheduled",departDay:state.day}];
 assert.equal(rules.payroll(state),before+Math.round(0.5*10),"en partance : 100 %");
 state.expeditions=[];
-for(const [rate,plain,intimidated] of [[0,-2,-4],[100,-1,-2],[150,-0.5,-1],[200,0,0]]){
+for(const [rate,loss] of [[0,-2],[100,-1],[150,-0.5],[200,0]]){
   social.setRate(state,"lumber",rate);
   const r=rules.lumberjacks.morning(state);
-  assert.deepEqual(r.workers.map(w=>[w.id,w.affinityDelta]),[[c.id,plain],[d.id,intimidated]],`corvée à ${rate} %`);
+  assert.deepEqual(r.workers.map(w=>[w.id,w.affinityDelta]),[[c.id,loss],[d.id,loss]],`travail à ${rate} %`);
 }
 assert.ok(!Object.is(rules.lumberjacks.morning(state).workers[0].affinityDelta,-0),"à 200 % : 0, pas −0");
 

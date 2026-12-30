@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 545,
+  "row_count": 543,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3067,17 +3067,9 @@
       "version": "V1"
     },
     {
-      "nom": "Bûcherons — décalage du test",
-      "code": "camp.lumber.offer_offset",
-      "description": "Corvées (Cabane du bûcheron, Guilde des mineurs ; Idan, 2026-11-03 : « test assez dur » ; 2026-11-04 : « Dans les 3 cas, ils peuvent refuser ») : chance d'accepter 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine + ce décalage + appui de l'intendant (+ la relance : persuasion.*). Affinité 0 : 25 % ; 50 : 45 % ; 100 : 69 %.",
-      "formule": "Cabane du bûcheron",
-      "valeur": -30,
-      "version": "V1"
-    },
-    {
       "nom": "Corvées — affinité par jour de travail",
       "code": "camp.lumber.daily_affinity",
-      "description": "Corvées (Cabane du bûcheron, Guilde des mineurs ; Idan, 2026-11-04 : « on va mettre les mercenaires en durée indéterminée. On peut les retirer quand on le souhaite. Par contre, chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien ») : chaque matin de travail, son affinité avec le capitaine bouge de ce nombre ; × persuasion.intimidate.loss_factor s'il a été intimidé, × persuasion.convince.loss_factor s'il a été convaincu.",
+      "description": "Travail (Cabane du bûcheron, Guilde des mineurs ; Idan, 2026-11-04 : « on va mettre les mercenaires en durée indéterminée. On peut les retirer quand on le souhaite. Par contre, chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien ») : chaque matin de travail, son affinité avec le capitaine bouge de ce nombre. Plus de test ni de relance (Idan, 2026-12-30 : « pas de refus de corvées »).",
       "formule": "Cabane du bûcheron",
       "valeur": -1,
       "version": "V1"
@@ -3085,7 +3077,7 @@
     {
       "nom": "Mineurs — par niveau de la Guilde",
       "code": "camp.mine.workers_per_level",
-      "description": "Guilde des mineurs (Idan, 2026-11-04 : « même chose mais avec les pierres pour des bâtiments de lvl 6 à 10 ») : mineurs par jour et par niveau. Même test et même perte quotidienne que les bûcherons (camp.lumber.offer_offset, camp.lumber.daily_affinity : « pareil »).",
+      "description": "Guilde des mineurs (Idan, 2026-11-04 : « même chose mais avec les pierres pour des bâtiments de lvl 6 à 10 ») : mineurs par jour et par niveau. Même perte quotidienne que les bûcherons (camp.lumber.daily_affinity : « pareil »).",
       "formule": "Guilde des mineurs",
       "valeur": 1,
       "version": "V1"
@@ -3155,17 +3147,9 @@
       "version": "V1"
     },
     {
-      "nom": "Palais — décalage du test",
-      "code": "camp.palace.offer_offset",
-      "description": "Chance d'accepter 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine + ce décalage + appui de l'intendant (+ la relance : persuasion.*). Affinité 0 : 50 % ; 50 : 69 % ; 100 : 85 %.",
-      "formule": "Palais des plaisirs",
-      "valeur": 0,
-      "version": "V1"
-    },
-    {
       "nom": "Palais — affinité par jour de travail",
       "code": "camp.palace.daily_affinity",
-      "description": "Idan, 2026-11-04 : « Pour la mine / palais / bûcheron […] chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien » ; × 2 s'il a été intimidé, × 0,5 s'il a été convaincu.",
+      "description": "Idan, 2026-11-04 : « Pour la mine / palais / bûcheron […] chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien ». Plus de test ni de relance (Idan, 2026-12-30).",
       "formule": "Palais des plaisirs",
       "valeur": -1,
       "version": "V1"

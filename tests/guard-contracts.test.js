@@ -64,7 +64,10 @@ assert.deepEqual(offer.requirements,[{type:"valeur",cle:"Force",min:50}]);
 assert.deepEqual(offer.tags,["force"]);
 assert.equal(offer.text,null);
 assert.equal(rules({guardContractRequirements:requirementsTable},seq([0.9])).createOffer({circle:3,village:1}),null,"pas de client ce matin");
-assert.equal(rules({},seq([0.01,0.5])).createOffer({circle:3,village:1}),null,"sans table de prérequis, pas d'offre");
+// Sans table de prérequis (à venir), le contrat n'en a pas : n'importe qui peut le prendre.
+const open=rules({},seq([0.01,0.5,0.99,0.4])).createOffer({circle:3,village:1});
+assert.deepEqual([open.level,open.requirements,open.amount],[1,[],90]);
+assert.equal(C.meets(open,brute).ok,true);
 assert.equal(rules({guardContractRequirements:requirementsTable},seq([0]),camp).createOffer({circle:0}),null,"sans Cercle, jamais");
 
 console.log("Contrats de garde du corps : chance, niveau, montant, prérequis, tags, texte, offre — OK");

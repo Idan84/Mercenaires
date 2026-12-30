@@ -52,18 +52,23 @@ state.company.bladeMasterId=master.id;state.company.bladeMasterSince=state.day;
 master.trainingRoom="blade_long";
 const signed=rules.assignGuard(state,master.id);
 assert.equal(signed.ok,true);
-assert.deepEqual(signed.left,["training","bladeMaster"]);
+assert.deepEqual(signed.left,["bladeMaster","training"]);
 assert.equal(state.company.bladeMasterId,null,"le Maître des lames perd son poste");
 assert.equal(master.trainingRoom,undefined);
 assert.deepEqual([signed.contract.memberId,signed.contract.startDay,signed.contract.amount],[master.id,state.day+1,90]);
 assert.equal(rules.guardOffer(state),null,"l'offre est prise");
 assert.equal(rules.guardContractOf(state,master),signed.contract);
 
-// Sous contrat : ni mission, ni salle, ni poste ; on le retire d'abord.
-assert.match(rules.missionBlocker(state,master),/^(Il|Elle) est garde du corps au village\.$/);
-assert.equal(rules.canJoinExpedition(state,master),false);
-assert.equal(rules.canAssignTraining(state,master,"blade_long").ok,false);
-assert.match(Posts.blocker(state,master,{as:"diriger le Cercle"}).reason,/garde du corps au village/);
+// Sous contrat, rien ne le bloque : une mission, une salle ou un poste met fin au contrat (un seul rôle, Idan, 2026-12-30 :
+// « En garde du corps, il ne peut pas retrouver son rôle, car à la perte le contrat se termine. »).
+assert.equal(rules.missionBlocker(state,master),null);
+assert.equal(rules.canJoinExpedition(state,master),true);
+assert.equal(Posts.blocker(state,master,{as:"diriger le Cercle"}),null);
+{
+  const twin=structuredClone(state),again=twin.company.roster.find(m=>m.id===master.id);
+  const moved=rules.assignTraining(twin,master.id,"blade_long");
+  assert.deepEqual([moved.ok,moved.left,rules.guardContractOf(twin,again)],[true,["guard"],null],"la salle met fin au contrat");
+}
 
 // Le matin : le contrat paie dès le lendemain ; le livre de comptes le note.
 const [morning]=rules.advanceTime(state,1);

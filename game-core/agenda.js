@@ -50,14 +50,15 @@
     const api={add,entryOf,reason,tomorrowReason,elsewhere,keys};
     return api;
   }
-  // Un apprentissage ou un dressage en pause (Idan, 2026-12-01 : « En pause » ; « Une fois reposé ») : parti en mission,
-  // ou au repos (blessé, fatigué). Il reprend à son retour, une fois reposé, là où il en était ; sa place l'attend.
+  // Un apprentissage ou un dressage en pause (Idan, 2026-12-01 : « En pause ») : parti en mission, ou blessé (Idan,
+  // 2026-12-30 : « S'il est blessé ou fatigué, il ne perd pas automatiquement son rôle. Fatigué nuit à ses carac en
+  // mission. Blessé l'empêche d'avoir les gains de son rôle » : un fatigué continue). Il reprend là où il en était.
   // Sorts, ports d'armure, empoisonnement, dressage et l'écran des salles : une seule règle (audit, Idan, 2026-12-27).
-  // away : camp.awayOf(state, id). "mission", "repos" ou null.
+  // away : camp.awayOf(state, id). "mission", "repos" (blessé) ou null.
   function pauseOf(state,m,away){
     if(!m) return null;
     if(away?.(state,m.id)) return "mission";
-    if(m.recovery) return "repos";
+    if(m.recovery?.kind==="wounded") return "repos";
     return null;
   }
 

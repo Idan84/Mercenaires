@@ -125,6 +125,7 @@ jobs:
       - run: node tests/guard-contracts.test.js
       - run: node tests/guard-campaign.test.js
       - run: node tests/requirement-tags.test.js
+      - run: node tests/roles.test.js
       - run: node tests/mine.test.js
       - run: node tests/palace.test.js
       - run: node tests/persuasion.test.js
@@ -305,6 +306,7 @@ jobs:
       - run: node --check prototype-web/armor-study-ui.js
       - run: node --check game-core/lumber.js
       - run: node --check game-core/guard-contracts.js
+      - run: node --check game-core/roles.js
       - run: node --check game-core/agenda.js
       - run: node --check game-core/persuasion.js
       - run: node --check prototype-web/persuasion-ui.js

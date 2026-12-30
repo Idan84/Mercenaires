@@ -109,8 +109,9 @@ assert.deepEqual(rules.canAssignTraining(state,others[0],"magic_room_fire"),{ok:
 assert.equal(rules.canAssignTraining(state,mage,"magic_room_fire").ok,false,"déjà affecté ici");
 assert.equal(rules.assignTraining(state,wounded.id,"magic_school").ok,true,"un blessé garde sa place");
 assert.equal(rules.assignTraining(state,others[0].id,"magic_school").ok,true);
+// Un officier peut prendre une salle : il perd alors son poste (un seul rôle, Idan, 2026-12-30). Ici la salle est pleine.
 state.company.intendantId=steward.id;
-assert.match(rules.canAssignTraining(state,steward,"magic_school").reason,/ne quitte pas son poste/);
+assert.equal(rules.canAssignTraining(state,steward,"magic_school").reason,"Plus de place.");
 wounded.recovery={kind:"wounded",daysLeft:5};
 const [report]=rules.advanceTime(state,1);
 assert.ok(report.school,"le rapport du matin");
@@ -125,12 +126,16 @@ assert.equal(rules.schoolEntryOf(state,captain.id).code,"magic_room_fire");
 const restored=restoreCampaign(serializeCampaign(state)).state;
 assert.equal(restored.company.roster.find(m=>m.id===mage.id).trainingRoom,"magic_room_fire");
 assert.equal(restored.company.camp.schoolDay.day,state.day);
-// En mission (même programmée) : pas d'entraînement, mais il garde sa place.
+// En mission (Idan, 2026-12-30 : « Pendant la mission, il perd sa place à l'entraînement, on peut y affecter quelqu'un
+// d'autre ») : le matin du départ, il la quitte ; il la reprendra au retour si elle est libre (campaign.js, missionRole).
 state.expeditions=[{id:"x",memberIds:[mage.id],status:"scheduled",departDay:state.day+1}];
 const [next]=rules.advanceTime(state,1);
 assert.ok(!next.school.entries.some(e=>e.id===mage.id));
-assert.equal(rules.trainingRoomOf(state,mage),"magic_room_fire","il garde sa place");
+assert.deepEqual([rules.trainingRoomOf(state,mage),mage.missionRole],[null,{family:"training",key:"magic_room_fire"}],
+  "parti : sa place se libère");
 state.expeditions=[];
+delete mage.missionRole;
+assert.equal(rules.assignTraining(state,mage.id,"magic_room_fire").ok,true);
 // Nommé à un poste : il quitte sa salle ; le retirer : il se repose.
 state.company.intendantId=others[0].id;
 rules.advanceTime(state,1);

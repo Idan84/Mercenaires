@@ -218,12 +218,14 @@ for(const n of [1,10,11,20,41]){
 }
 fill(2);
 delete company.roster[0].recovery;
+// Blessé : en pause. Fatigué, il s'entraîne (Idan, 2026-12-30 : « Fatigué nuit à ses carac en mission »).
+company.roster[1].recovery={kind:"wounded",daysLeft:2};
 for(const m of company.roster.slice(0,2)) m.trainingRoom=sauna;
 day.entries=[{code:sauna,id:2,xp:4},{code:sauna,id:1,xp:7}];
 click({disp:"sauna"});
 assert.match(box.innerHTML,/<b>À l’entraînement<\/b><small>2 mercenaires<\/small>/);
 presence({presenceOpen:"baths_sauna"});
-// La salle d'entraînement : la jauge du Dortoir, ce qu'on y travaille, l'XP du jour ou « En pause » (au repos).
+// La salle d'entraînement : la jauge du Dortoir, ce qu'on y travaille, l'XP du jour ou « En pause » (blessé).
 assert.match(sheet(),/<h2 class="presence-titre">À l’entraînement<\/h2>/);
 assert.match(sheet(),/<div class="presence-jauge"><div class="dorm-places">[\s\S]*<strong>2 \/ 2 places<\/strong><span>0 place libre<\/span>/);
 assert.match(sheet(),/L’entraînement permet de progresser en réserve de mana\./);

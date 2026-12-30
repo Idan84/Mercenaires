@@ -40,6 +40,12 @@ Object.assign(novice.stats,{Force:54,Endurance:59});
 // Il faut l'Académie ; le prochain port, dans l'ordre.
 assert.deepEqual(study.canStudy(state,novice),{ok:false,reason:"Il faut d’abord construire l’Académie de la survie."});
 state.company.camp.buildings={survival_academy:{level:1,construction:null}};
+// Un sous-rôle de l'entraînement (Idan, 2026-12-30 : « Pour les armures, il s'entraine à l'academie ») : dans une salle de
+// l'Académie, le hall ou une autre.
+assert.deepEqual(study.canStudy(state,novice),{ok:false,reason:"Il doit s’entraîner à l’Académie de la survie."});
+Object.assign(state.company.camp.buildings,{survival_fire:{level:1,construction:null},survival_cold:{level:1,construction:null}});
+for(const [m,code] of [[novice,"survival_academy"],[second,"survival_fire"],[third,"survival_cold"]])
+  assert.equal(rules.assignTraining(state,m.id,code).ok,true,code);
 assert.deepEqual(study.canStudy(state,novice),{ok:true,type:"Légère"});
 fourth.skills.martial["Port d’armure lourde"]=true;
 assert.equal(study.canStudy(state,fourth).reason,"Il sait déjà porter une armure lourde.");
@@ -88,7 +94,7 @@ const [morning]=rules.advanceTime(state,1);
 assert.deepEqual(morning.armorStudy.started.map(s=>[s.mercenary.id,s.affinityDelta]),[[novice.id,5]]);
 assert.equal(novice.affinityAcquired,affinityBefore+5);
 assert.equal(rules.studyBusy(state,novice),"Il apprend à porter une armure à l’Académie de la survie.");
-assert.equal(rules.roomPlacesUsed(state,"survival_academy"),0,"il ne prend pas de place");
+assert.equal(rules.roomPlacesUsed(state,"survival_academy"),1,"sa place d'entraînement, l'apprentissage n'en prend pas d'autre");
 assert.ok(!morning.school.entries.some(e=>e.id===novice.id),"il ne s'entraîne pas");
 
 // Le test du matin : X = (Force + Endurance) / 2 − 10 par cran + Transmission du Vétéran / 5 s'il a ce port.

@@ -51,6 +51,8 @@ state.company.intendantId=steward.id; state.company.intendantSince=state.day-4;
 dice=[0];
 assert.equal(rules.lumberjacks.send(state,worker.id).accepted,true);
 for(const port of ["légère","intermédiaire","lourde"]) student.skills.martial["Port d’armure "+port]=false;
+// Un apprentissage est un sous-rôle de l'entraînement (Idan, 2026-12-30) : l'élève s'entraîne à l'Académie.
+assert.equal(rules.assignTraining(state,student.id,"survival_academy").ok,true);
 dice=[0];
 assert.equal(rules.armorStudy.offer(state,student.id).accepted,true);
 state.company.doctoreId=master.id; state.company.doctoreSince=state.day;
@@ -66,7 +68,7 @@ assert.equal(rules.dormitoryUsed(state),bedsBefore-rules.dormitoryPlaces(steward
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","canteen.js"),"utf8"),/if\(m\.dungeon\|\|camp\?\.awayOf\?\.\(state,m\.id\)\) continue;/,"il ne mange pas");
 assert.deepEqual(dungeon.jail(state,worker.id).left,["lumber"]);
 assert.equal(rules.lumberjacks.entryOf(state,worker.id),null);
-assert.deepEqual(dungeon.jail(state,student.id).left,["armor"]);
+assert.deepEqual(dungeon.jail(state,student.id).left,["training","armor"]);
 assert.equal(rules.armorStudy.studyOf(state,student.id),null);
 assert.deepEqual([steward,worker,student].map((m,i)=>aff(m)-before[i]),[-10,-10,-10]);
 assert.equal(dungeon.canJail(state,master).reason,"Le Cachot est plein.");

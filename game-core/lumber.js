@@ -4,17 +4,16 @@
 // (Idan, 2026-11-04 ; le test « pareil ») : course "lumber" ou "mine". Module pur : campaign.js lui donne le camp et appelle
 // morning(state) chaque matin.
 //
-// Les corvées (Idan, 2026-11-04 : « on va mettre les mercenaires en durée indéterminée. On peut les retirer quand on le
-// souhaite. Par contre, chaque jour fait baisser l'affinité » ; « Dans les 3 cas, ils peuvent refuser. -1 par jour c'est
-// bien » ; « Oui Go ! ») :
+// Le Travail (Idan, 2026-11-04 : « on va mettre les mercenaires en durée indéterminée. On peut les retirer quand on le
+// souhaite. Par contre, chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien » ; « Oui Go ! ») :
 // - Places : 1 par niveau du bâtiment (camp.<course>.workers_per_level), prises tant qu'il y reste.
 // - On l'envoie aujourd'hui : il commence demain matin, puis chaque jour jusqu'à ce qu'on le retire ; retiré, il est libre
-//   le lendemain. Une seule corvée à la fois ; ni apprentissage ; l'envoyer à la corvée le retire de sa salle
-//   d'entraînement ; en mission ou blessé, il garde sa corvée sans y travailler (Idan, 2026-12-30).
-// - Il peut refuser : chance d'accepter = 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine − 30
-//   (camp.lumber.offer_offset) + l'appui de l'intendant ; une relance après un refus (persuasion.js) : Intimider
-//   (+ Intimidation du capitaine) ou Convaincre (+ Charisme ÷ 2) ; puis c'est non pour aujourd'hui. Le capitaine, sans test.
-// - Chaque matin de travail : affinité −1 (camp.lumber.daily_affinity), × 2 s'il a été intimidé, × 0,5 s'il a été convaincu.
+//   le lendemain. Un seul travail à la fois ; en mission, il le quitte et le reprend à son retour si la place est libre
+//   (campaign.js, Idan, 2026-12-30) ; blessé, il le garde sans y travailler.
+// - Depuis les rôles (Idan, 2026-12-30 : « pas de refus de corvées. D'ailleurs, il faut retirer le terme corvée, mais
+//   mettre Travail ») : c'est un rôle de travail ; il y va sans test et quitte son autre rôle (roles.js) ; le capitaine
+//   ne travaille pas. Un blessé garde son travail sans rien rapporter.
+// - Chaque matin de travail : affinité −1 (camp.lumber.daily_affinity).
 // - Effet (Idan, 2026-11-18 : « ils rapportent du bois et de la pierre » ; « Cabane et Guilde produisent ») : chaque matin,
 //   du bois (Cabane) ou de la pierre (Guilde) dans les réserves de la compagnie (company.wood, company.stone) :
 //   - le bâtiment : 20 × 0,5 × étoiles de renommée de la compagnie × niveau du bâtiment (camp.resources.hall_*) ;
@@ -22,34 +21,30 @@
 //     gobelin avec 10 en force, ça rapporte rien ».
 //
 // Le Palais des plaisirs (Idan, 2026-11-04 : « On peut y faire travailler nos mercenaires, ils rapportent des pièces d'or en
-// fonction de leur charisme et de leur réputation. Il faut un test d'affinité pour envoyer un mercenaire » ; « Il faut que
-// ça soit rentable » ; « Le maître augmente les gains » ; « Parfait ») : course "palace", même affectation, même refus et
-// même relance, −1 d'affinité par jour ; test plus facile (camp.palace.offer_offset : ~50 % à affinité 0). Chaque matin,
-// chacun rapporte Charisme × (1 + 0,2 × niveau de réputation) PO (camp.palace.reputation_weight ; niveau 1 à 15,
+// fonction de leur charisme et de leur réputation » ; « Il faut que ça soit rentable » ; « Le maître augmente les gains » ;
+// « Parfait ») : course "palace", même affectation, sans test non plus (Idan, 2026-12-30), −1 d'affinité par jour. Chaque
+// matin, chacun rapporte Charisme × (1 + 0,2 × niveau de réputation) PO (camp.palace.reputation_weight ; niveau 1 à 15,
 // reputation-stars.json), × (1 + Charisme du Maître des plaisirs ÷ 200) s'il y en a un (camp.palace.master_divisor).
 (function(root,factory){
-  const Persuasion=typeof module!=="undefined"&&module.exports?require("./persuasion.js"):root.MercenairesPersuasion;
-  const OldSteward=typeof module!=="undefined"&&module.exports?require("./old-steward.js"):root.MercenairesOldSteward;
   const Stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
   const Words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const Odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
-  const api=factory(Persuasion,OldSteward,Stars,Words,Odds);
+  const api=factory(Stars,Words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLumber=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Persuasion,OldSteward,Stars,Words,Odds){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Stars,Words){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const HALL="lumber_camp";
   const COURSES={
-    lumber:{hall:"lumber_camp",key:"lumberjacks",offerKey:"lumberOffer",prefix:"camp.lumber",resource:"wood",text:{
+    lumber:{hall:"lumber_camp",key:"lumberjacks",prefix:"camp.lumber",resource:"wood",text:{
       noHall:"Il faut d’abord construire la Cabane du bûcheron.",already:"Il bûcheronne déjà.",
       full:"La Cabane n’a plus de place.",tomorrow:"Il part bûcheronner demain matin.",working:"Il bûcheronne.",
       notAssigned:"Il ne bûcheronne pas."}},
-    mine:{hall:"miners_guild",key:"miners",offerKey:"mineOffer",prefix:"camp.mine",resource:"stone",text:{
+    mine:{hall:"miners_guild",key:"miners",prefix:"camp.mine",resource:"stone",text:{
       noHall:"Il faut d’abord construire la Guilde des mineurs.",already:"Il travaille déjà à la mine.",
       full:"La Guilde n’a plus de place.",tomorrow:"Il descend à la mine demain matin.",working:"Il travaille à la mine.",
       notAssigned:"Il ne travaille pas à la mine."}},
-    palace:{hall:"pleasure_palace",key:"palaceWorkers",offerKey:"palaceOffer",prefix:"camp.palace",effect:"gold",text:{
+    palace:{hall:"pleasure_palace",key:"palaceWorkers",prefix:"camp.palace",effect:"gold",text:{
       noHall:"Il faut d’abord construire le Palais des plaisirs.",already:"Il travaille déjà au Palais.",
       full:"Le Palais n’a plus de place.",tomorrow:"Il commence au Palais demain matin.",working:"Il travaille au Palais.",
       notAssigned:"Il ne travaille pas au Palais."}}
@@ -61,26 +56,21 @@
   //          companyLevel(state) → étoiles de renommée de la compagnie (1 à 15), masterOf(state) → le Maître des plaisirs }
   //          (campaign.js).
   function createLumberRules({reference,random=Math.random,affinity=null,camp,course="lumber"}={}){
-    const oldSteward=OldSteward?OldSteward.createOldSteward({reference}):null;
     const COURSE=COURSES[course]||COURSES.lumber,T=COURSE.text,hall=COURSE.hall;
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
-    const persuasion=Persuasion?Persuasion.createPersuasionRules({reference}):null;
     const C={
       perLevel:k(COURSE.prefix+".workers_per_level",1),
       hallYield:k("camp.resources.hall_yield",20),starWeight:k("camp.resources.hall_star_weight",0.5),
       workerYield:k("camp.resources.worker_yield",15),forceRef:k("camp.resources.worker_force_ref",50),
       forceExponent:k("camp.resources.worker_force_exponent",2),
-      offset:k(COURSE.prefix+".offer_offset",k("camp.lumber.offer_offset",-30)),
       daily:k(COURSE.prefix+".daily_affinity",k("camp.lumber.daily_affinity",-1)),
-      reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200),
-      offerAffinity:k("spell_study.offer.affinity_weight",0.5),slope:k("spell_study.offer.slope",20)
+      reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200)
     };
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
     const captainOf=state=>memberOf(state,state.company.captainId);
     const isCaptain=(state,m)=>Boolean(m)&&m.id===state.company.captainId;
     const no=reason=>({ok:false,reason});
-    const roll=()=>random()*100;
     const stat=(m,name)=>Number(m?.stats?.[name])||0;
     // Niveau de réputation (1 à 15 : reputation-stars.json, colonne reputation_min). Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
     const starRules=Stars?Stars.createStarRules({reference}):null;
@@ -92,21 +82,15 @@
       return Math.round(stat(m,"Charisme")*(1+C.reputationWeight*reputationLevel(m))*masterFactor);
     }
 
-    // Les bûcherons (camp.lumberjacks), les mineurs (camp.miners) : [{ id, startDay, approach }] (approach : null,
-    // "intimidate" ou "convince"). Anciennes sauvegardes ({ id, day } : une seule journée) : gardées à partir de ce jour-là.
+    // Les bûcherons (camp.lumberjacks), les mineurs (camp.miners), le Palais (camp.palaceWorkers) : [{ id, startDay }].
     function entriesOf(state){
       const camp_=state.company.camp;
       if(!Array.isArray(camp_[COURSE.key])) camp_[COURSE.key]=[];
       const list=camp_[COURSE.key];
+      // Un officier n'a pas d'autre rôle (roles.js, vacate le retire déjà à la nomination) : filet de sécurité.
       for(let i=list.length-1;i>=0;i--){
-        const e=list[i];
-        // Nommé à un poste (intendant, médecin, directeur, maîtres) : il quitte sa corvée, pas de corvée pour eux
-        // (11-camp, Cabane du bûcheron).
-        const m=camp.offField?memberOf(state,e.id):null;
-        if(m&&camp.offField(state,m)){ list.splice(i,1); continue; }
-        if(e.startDay!=null) continue;
-        if(!(Number(e.day)>=state.day)){ list.splice(i,1); continue; }
-        list[i]={id:e.id,startDay:Number(e.day),approach:null};
+        const m=camp.offField?memberOf(state,list[i].id):null;
+        if(m&&camp.offField(state,m)) list.splice(i,1);
       }
       return list;
     }
@@ -120,67 +104,38 @@
     }
     // Retenu demain (pour organiser J+1) : tant qu'on ne l'a pas retiré, il y est encore demain.
     const tomorrowReason=busyReason;
-    const affinityWithCaptain=(state,m)=>Number(affinity?.memberAffinity?.(captainOf(state),m)?.total)||0;
-    const stewardHelp=(state,m)=>oldSteward?oldSteward.help(state,m,affinity).bonus:0;
-    // La chance qu'il accepte (en %), sans jet ; approach : la relance (Intimider, Convaincre).
-    function chance(state,m,approach=null){
-      if(isCaptain(state,m)) return {chance:100,delta:null};
-      const extra=persuasion&&approach?persuasion.bonus(captainOf(state),approach):0;
-      const delta=C.offerAffinity*affinityWithCaptain(state,m)+C.offset+stewardHelp(state,m)+extra;
-      return {chance:Odds.curve(delta,C.slope),delta,extra};
-    }
-    // La perte d'affinité de chaque matin de travail.
-    const dailyLoss=approach=>C.daily*(persuasion?persuasion.lossFactor(approach):1);
+    // La perte d'affinité de chaque matin de travail (plus de relance : Idan, 2026-12-30).
+    const dailyLoss=()=>C.daily;
 
+    // Le rôle de travail (Idan, 2026-12-30 : « On peut librement affecter n'importe qui n'importe ou dans la limite de ce
+    // que le jeu nous permet » ; « pas de refus ») : il y va, sans test ; il quitte son autre rôle (camp.leaveRole). Le
+    // capitaine, non (« Le capitaine peut avoir uniquement les roles d'entrainement »). Un blessé garde son travail
+    // sans rien rapporter.
     function canSend(state,m){
       if(!m) return no("Mercenaire introuvable.");
+      if(isCaptain(state,m)) return no("Le capitaine ne prend que l’entraînement.");
       if(!(slots(state)>0)) return no(T.noHall);
       if(entryOf(state,m.id)) return no(T.already);
-      if(camp.offField?.(state,m)) return no("Il ne quitte pas son poste au camp.");
-      // Un fatigué peut y aller (Idan, 2026-12-04 : « Le travail, c'est la santé »), pas un blessé.
-      if(m.recovery?.kind==="wounded") return no("Il doit d’abord se remettre.");
       const expedition=camp.expeditionOf(state,m.id);
       if(expedition) return no(Words.missionReason(m,expedition));
       const busy=camp.busyElsewhere?.(state,m.id);
       if(busy) return no(busy);
       if(entriesOf(state).length>=slots(state)) return no(T.full);
-      if(!isCaptain(state,m)&&m[COURSE.offerKey]?.day===state.day) return no("Vous lui en avez déjà parlé aujourd’hui.");
       return {ok:true};
     }
-    function assign(state,m,approach){
-      const entry={id:m.id,startDay:state.day+1,approach:approach||null};
+    function assign(state,m){
+      // Un seul rôle : il quitte l'autre avant de prendre celui-ci.
+      if(camp.leaveRole) camp.leaveRole(state,m.id); else camp.leaveTraining?.(state,m.id);
+      const entry={id:m.id,startDay:state.day+1};
       entriesOf(state).push(entry);
-      // Une corvée ou une salle d'entraînement, pas les deux (Idan, 2026-12-30) : il quitte sa salle.
-      camp.leaveTraining?.(state,m.id);
       return entry;
     }
-    // L'envoyer, à partir de demain : il accepte ou refuse (le capitaine accepte toujours).
+    // L'affecter, à partir de demain.
     function send(state,mercenaryId){
       const m=memberOf(state,mercenaryId);
       const check=canSend(state,m);
       if(!check.ok) return check;
-      const odds=chance(state,m).chance;
-      if(isCaptain(state,m)) return {ok:true,accepted:true,chance:odds,roll:null,mercenary:m,entry:assign(state,m,null)};
-      const dice=roll(),accepted=dice<odds;
-      m[COURSE.offerKey]={day:state.day,retried:false,accepted};
-      return {ok:true,accepted,chance:odds,roll:dice,mercenary:m,entry:accepted?assign(state,m,null):null,canRetry:!accepted};
-    }
-    // Après un refus, aujourd'hui : une seule relance, Intimider ou Convaincre.
-    function canRetry(state,m){
-      const offer=m?.[COURSE.offerKey];
-      if(!offer||offer.day!==state.day||offer.accepted) return no("Il n’a rien refusé aujourd’hui.");
-      if(offer.retried) return no("Vous avez déjà insisté aujourd’hui.");
-      if(entriesOf(state).length>=slots(state)) return no(T.full);
-      return {ok:true};
-    }
-    function retry(state,mercenaryId,approach){
-      const m=memberOf(state,mercenaryId);
-      if(!persuasion?.approachOf(approach)) return no("Approche inconnue.");
-      const check=canRetry(state,m);
-      if(!check.ok) return check;
-      const odds=chance(state,m,approach).chance,dice=roll(),accepted=persuasion.decide(approach,dice<odds);
-      Object.assign(m[COURSE.offerKey],{retried:true,accepted,approach});
-      return {ok:true,accepted,approach,chance:odds,roll:dice,mercenary:m,entry:accepted?assign(state,m,approach):null,dailyLoss:dailyLoss(approach)};
+      return {ok:true,accepted:true,mercenary:m,entry:assign(state,m)};
     }
     // Le retirer (avant de commencer, ou en cours) : il est libre dès demain ; l'affinité perdue ne revient pas.
     function withdraw(state,mercenaryId){
@@ -195,8 +150,7 @@
       *(Number(camp.buildingLevel(state,hall))||0));
     const workerOutput=m=>Math.round(C.workerYield*Math.pow(Math.max(0,stat(m,"Force"))/C.forceRef,C.forceExponent));
     // Chaque matin : ceux qui travaillent aujourd'hui perdent un peu d'affinité ; le bâtiment et ses ouvriers rapportent.
-    // En mission ou blessé, il garde sa corvée sans y travailler (Idan, 2026-12-30 : il reprend sa place au retour) ; un
-    // fatigué travaille (« Le travail, c'est la santé »).
+    // Blessé, il garde son travail sans y travailler ; un fatigué travaille (« Le travail, c'est la santé »).
     function morning(state){
       const list=entriesOf(state);
       for(let i=list.length-1;i>=0;i--) if(!memberOf(state,list[i].id)) list.splice(i,1);
@@ -205,9 +159,9 @@
       for(const worker of workers){
         const m=memberOf(state,worker.id);
         // La politique sociale (Idan, 2026-11-04) : × (2 − taux ÷ 100) selon le salaire de la corvée.
-        const delta=isCaptain(state,m)?0:(dailyLoss(worker.approach)*(camp.lossFactor?camp.lossFactor(state):1))||0;
+        const delta=isCaptain(state,m)?0:(dailyLoss()*(camp.lossFactor?camp.lossFactor(state):1))||0;
         if(delta) m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta;
-        report.push({id:worker.id,approach:worker.approach,affinityDelta:delta,mercenary:m});
+        report.push({id:worker.id,affinityDelta:delta,mercenary:m});
       }
       // Au Palais : de l'or, chacun selon son Charisme et sa réputation (et le Maître des plaisirs).
       if(COURSE.effect==="gold"){
@@ -224,8 +178,8 @@
       return {workers:report,resource,hall:fromHall,total};
     }
 
-    return {constants:C,HALL:hall,course,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,chance,dailyLoss,reputationLevel,earnings,canSend,send,
-      canRetry,retry,withdraw,cancel:withdraw,morning,hallOutput,workerOutput};
+    return {constants:C,HALL:hall,course,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,dailyLoss,reputationLevel,earnings,canSend,send,
+      withdraw,cancel:withdraw,morning,hallOutput,workerOutput};
   }
 
   return {createLumberRules,HALL,COURSES};

@@ -40,7 +40,13 @@ state.company.intendantId=null;
 
 // Il faut le Labo ; on n'apprend que ce qu'on ne sait pas.
 assert.deepEqual(study.canStudy(state,student),{ok:false,reason:"Il faut d’abord construire le Labo d’alchimie."});
-state.company.camp.buildings={alchemy_lab:{level:1,construction:null},survival_academy:{level:1,construction:null}};
+state.company.camp.buildings={alchemy_lab:{level:1,construction:null},survival_academy:{level:1,construction:null},
+  alchemy_firearms:{level:1,construction:null}};
+// Un sous-rôle de l'entraînement (Idan, 2026-12-30 : « Pour le poison, il doit travailler comme alchimiste ») : dans une
+// salle du Labo.
+assert.deepEqual(study.canStudy(state,student),{ok:false,reason:"Il doit s’entraîner au Labo d’alchimie."});
+assert.equal(rules.assignTraining(state,student.id,"alchemy_lab").ok,true);
+assert.equal(rules.assignTraining(state,second.id,"alchemy_firearms").ok,true);
 assert.deepEqual(study.canStudy(state,student),{ok:true,type:POISONER});
 alchemist.skills.martial[POISONER]=true;
 assert.equal(study.canStudy(state,alchemist).reason,"Il sait déjà empoisonner une arme.");
@@ -54,6 +60,7 @@ assert.equal(rules.studyBusy(state,student),"Il entre au Labo d’alchimie demai
 assert.equal(study.canStudy(state,second).ok,true,"pas de limite de places");
 assert.equal(rules.armorStudy.canStudy(state,student).reason,"Il entre au Labo d’alchimie demain matin.");
 dice=[0];
+assert.equal(rules.assignTraining(state,second.id,"survival_academy").ok,true,"l'Académie remplace le Labo");
 assert.equal(rules.armorStudy.offer(state,second.id).accepted,true);
 assert.equal(study.canStudy(state,second).reason,"Il entre à l’Académie de la survie demain matin.");
 rules.armorStudy.stop(state,rules.armorStudy.studyOf(state,second.id).id);
@@ -62,7 +69,7 @@ dice=[];
 const [morning]=rules.advanceTime(state,1);
 assert.deepEqual(morning.poisonStudy.started.map(s=>s.mercenary.id),[student.id]);
 assert.equal(rules.studyBusy(state,student),"Il apprend à empoisonner une arme au Labo d’alchimie.");
-assert.equal(rules.roomPlacesUsed(state,"alchemy_lab"),0,"il ne prend pas de place");
+assert.equal(rules.roomPlacesUsed(state,"alchemy_lab"),1,"sa place d'entraînement, l'apprentissage n'en prend pas d'autre");
 
 // Le test : X = (Intelligence + Dextérité) / 2 + Résistance au poison (+ l'Alchimiste, s'il sait).
 const active=study.studyOf(state,student.id);
@@ -106,6 +113,8 @@ const card=new Function("game","campaignRules","renderAvatar","fmt","esc","rende
   fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","armor-study-ui.js"),"utf8")+"\nreturn {poisonStudyHtml};")(
   {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,()=>"");
 state.day+=1;
+// La liste : ceux qui s'entraînent au Labo.
+assert.equal(rules.assignTraining(state,second.id,"alchemy_firearms").ok,true);
 let shown=card.poisonStudyHtml(state);
 assert.match(shown,/<summary class="talk-offer-btn" data-bulle="[^"]+">Apprendre l’empoisonnement<\/summary>/);
 assert.match(shown,new RegExp(`class="steward-pick" data-course="poison" data-armor-offer="${second.id}"`));

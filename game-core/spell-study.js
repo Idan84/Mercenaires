@@ -106,6 +106,11 @@
     // Le professeur compte pour le test du matin testDay dès le matin où il commence (Idan, 2026-12-28 : « Aide dès le
     // lendemain ») : accepté au jour J, il compte au test de J+1 ; il doit être au camp.
     const teacherCounts=(state,study,testDay)=>study.teacherId!=null&&!(Number(study.teacherFrom)>testDay)&&!awayOf(state,study.teacherId);
+    // Un sous-rôle de l'entraînement (Idan, 2026-12-30 : « Pour apprendre un sort feu, il faut qu'il s'entraine dans la
+    // salle de feu ») : sans camp.trainingRoomOf (hors du jeu), pas de condition. Sorti de la salle, l'apprentissage
+    // attend qu'il y revienne.
+    const inRoom=(state,m,code)=>!camp?.trainingRoomOf||camp.trainingRoomOf(state,m)===code;
+    const notInRoom=(m,room)=>Words.fill("{Il|Elle} doit s’entraîner dans la "+room.name+".",{},Words.isFemale(m));
     // Retenu ailleurs au camp (une armure à l'Académie) : la raison, ou null.
     const elsewhere=(state,mercenaryId)=>camp?.busyElsewhere?.(state,mercenaryId)||null;
     function busyReason(state,mercenaryId){
@@ -132,16 +137,24 @@
     // apprendre disait « Il part en mission demain » même déjà parti). "" s'il est au camp.
     function missionReason(state,m){ return Words.missionReason(m,camp.expeditionOf(state,m.id)); }
     // Peut-on lui proposer d'apprendre ce manuel ? {ok, spell, room} ou {ok:false, reason}.
-    function canStudy(state,m,item,{retry=false}={}){
-      const check=manuals.canLearn(state,m,item);
-      if(!check.ok) return check;
+    // Ce qui le retient pour apprendre ou perfectionner ce sort : la mission, une autre activité, la salle (à construire,
+    // à rejoindre). {ok, room} ou {ok:false, reason}.
+    function placeFor(state,m,spell){
       if(missionReason(state,m)) return no(missionReason(state,m));
       const busy=busyReason(state,m.id)||elsewhere(state,m.id);
       if(busy) return no(busy);
-      const room=roomFor(check.spell);
+      const room=roomFor(spell);
       if(!room||!(camp.buildingLevel(state,room.code)>0)) return no("Il faut d’abord construire la "+(room?.name||"salle de cette école")+".");
+      if(!inRoom(state,m,room.code)) return no(notInRoom(m,room));
+      return {ok:true,room};
+    }
+    function canStudy(state,m,item,{retry=false}={}){
+      const check=manuals.canLearn(state,m,item);
+      if(!check.ok) return check;
+      const place=placeFor(state,m,check.spell);
+      if(!place.ok) return place;
       if(!retry&&!isCaptain(state,m)&&m.studyOfferDay===state.day) return no("Vous lui en avez déjà parlé aujourd’hui.");
-      return {ok:true,spell:check.spell,room};
+      return {ok:true,spell:check.spell,room:place.room};
     }
     // L'appui de l'intendant, comme pour un échange d'équipement (pas quand on lui parle à lui).
     const stewardHelp=(state,m)=>oldSteward?oldSteward.help(state,m,affinity).bonus:0;
@@ -211,12 +224,9 @@
       if(!m) return no("Mercenaire introuvable.");
       const known=(m.spells||[]).find(s=>s.code===spell.code);
       if(!known) return no("Il ne connaît pas ce sort.");
-      if(missionReason(state,m)) return no(missionReason(state,m));
-      const busy=busyReason(state,m.id)||elsewhere(state,m.id);
-      if(busy) return no(busy);
-      const room=roomFor(spell);
-      if(!room||!(camp.buildingLevel(state,room.code)>0)) return no("Il faut d’abord construire la "+(room?.name||"salle de cette école")+".");
-      return {ok:true,spell,room,known};
+      const place=placeFor(state,m,spell);
+      if(!place.ok) return place;
+      return {ok:true,spell,room:place.room,known};
     }
     // L'XP qu'il gagnera demain matin (salle et directeur d'aujourd'hui).
     function perfectXp(state,m,roomCode){
@@ -278,8 +288,8 @@
           studies.splice(studies.indexOf(study),1);
           continue;
         }
-        // En mission, ou pas encore reposé : en pause, rien ne bouge (il entrera, ou reprendra, une fois reposé).
-        if(paused(state,m)) continue;
+        // En mission, blessé ou sorti de la salle : en pause, rien ne bouge (il entrera, ou reprendra, à son retour).
+        if(paused(state,m)||!inRoom(state,m,study.room)) continue;
         // Inscrit la veille : il entre ce matin ; le manuel est détruit, l'affinité tombe ; premier test demain.
         if(isPlanned(study)){
           if(state.day<Number(study.startDay)) continue;

@@ -57,6 +57,8 @@
         :`${capitalize(P.short)} a déjà un ${Posts.postName(P.key,null,"seul")}.`);
       const allowed=canOffer(state,m);
       if(!allowed.ok) return allowed;
+      // Un seul rôle (roles.js) : il quitte l'autre.
+      (globalThis.MercenairesRoles||require("./roles.js")).vacate(state,m,{keep:"officer:"+P.key});
       state.company[ID]=m.id;
       state.company[SINCE]=state.day;
       const affinityDelta=steward.shiftAffinity(m,C.appointedAffinity);

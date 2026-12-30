@@ -52,6 +52,7 @@
   const COURSES={
     armor:{hall:"survival_academy",store:"armorStudies",offerDay:"armorStudyOfferDay",kind:"armor_study",
       text:{build:"Il faut d’abord construire l’Académie de la survie.",known:"Il sait déjà porter une armure lourde.",
+        place:"{Il|Elle} doit s’entraîner à l’Académie de la survie.",
         planned:"Il entre à l’Académie de la survie demain matin.",
         active:"Il apprend à porter une armure à l’Académie de la survie."},
       setup:(k,reference)=>{
@@ -66,6 +67,7 @@
       }},
     poison:{hall:"alchemy_lab",store:"poisonStudies",offerDay:"poisonStudyOfferDay",kind:"poison_study",
       text:{build:"Il faut d’abord construire le Labo d’alchimie.",known:"Il sait déjà empoisonner une arme.",
+        place:"{Il|Elle} doit s’entraîner au Labo d’alchimie.",
         planned:"Il entre au Labo d’alchimie demain matin.",
         active:"Il apprend à empoisonner une arme au Labo d’alchimie."},
       setup:k=>{
@@ -101,6 +103,10 @@
         learned:k("spell_study.affinity.learned",10),stopped:k("spell_study.affinity.stopped",-10)}
     };
     const masterOf=state=>(camp.masterOf||camp.veteranOf)?.(state)||null;
+    // Un sous-rôle de l'entraînement (Idan, 2026-12-30 : « Pour les armures, il s'entraine à l'academie. Pour le poison,
+    // il doit travailler comme alchimiste ») : il s'entraîne dans ce bâtiment (sa salle principale ou une aile). Sans
+    // camp.trainingBuildingOf (hors du jeu), pas de condition.
+    const inHall=(state,m)=>!camp.trainingBuildingOf||camp.trainingBuildingOf(state,m)===HALL;
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
     const captainOf=state=>memberOf(state,state.company.captainId);
@@ -145,6 +151,7 @@
       if(expedition) return no(Words.missionReason(m,expedition));
       const busy=busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id);
       if(busy) return no(busy);
+      if(!inHall(state,m)) return no(Words.fill(TEXT.place||"{Il|Elle} doit s’entraîner ici.",{},Words.isFemale(m)));
       if(!retry&&!isCaptain(state,m)&&m[COURSE.offerDay]===state.day) return no("Vous lui en avez déjà parlé aujourd’hui.");
       return {ok:true,type};
     }
@@ -220,8 +227,8 @@
       for(const study of [...studies]){
         const m=memberOf(state,study.studentId);
         if(!m){ studies.splice(studies.indexOf(study),1); continue; }
-        // En pause (agenda.js, pauseOf) : en mission ou au repos ; sa place l'attend.
-        if(Agenda.pauseOf(state,m,camp.awayOf)) continue;
+        // En pause (agenda.js, pauseOf) : en mission, blessé, ou sorti du bâtiment ; il reprend à son retour.
+        if(Agenda.pauseOf(state,m,camp.awayOf)||!inHall(state,m)) continue;
         if(isPlanned(study)){
           if(state.day<Number(study.startDay)) continue;
           study.status="active";

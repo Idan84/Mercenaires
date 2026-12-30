@@ -274,8 +274,9 @@ assert.equal(box.innerHTML.match(/data-director-offer=/g).length,20);
 assert.match(box.innerHTML,/data-director-offer="24" disabled/);
 assert.ok(box.innerHTML.indexOf("Feu 25")<box.innerHTML.indexOf("Feu 24"));
 turn(1);
-assert.equal(box.innerHTML.match(/data-director-offer=/g).length,1);
-assert.match(box.innerHTML,/data-director-offer="4"/);
+// Le médecin, l'intendant et le lieutenant aussi : nommés, ils quitteraient leur poste (un seul rôle, Idan, 2026-12-30).
+assert.equal(box.innerHTML.match(/data-director-offer=/g).length,4);
+for(const id of [4,3,2,1]) assert.match(box.innerHTML,new RegExp(`data-director-offer="${id}"`));
 ctx.manualRules=()=>({spellOf:()=>({nom:"Boule de feu",ecole:"Feu",code:"fireball",icone:"spells/feu/fireball.webp"})});
 company.stock=[{itemType:"manual",id:12,spellCode:"fireball"},{itemType:"manual",id:13,spellCode:"fireball"},{itemType:"manual",id:14,forSale:true}];
 company.roster[24].spells=[{code:"fireball"}];

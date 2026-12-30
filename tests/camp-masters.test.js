@@ -73,12 +73,11 @@ assert.equal(veteran.offer(state,survivor.id).accepted,true);
 assert.equal(bladeMaster.offer(state,fencer.id).accepted,true);
 assert.deepEqual(Posts.mastersOf(state),{ludus:brute,survival_academy:survivor,blade_circle:fencer});
 
-// Un seul poste par mercenaire ; hors mission comme le directeur.
-assert.equal(veteran.canOffer(state,brute).reason,"Le Doctore ne peut pas diriger l’Académie.");
-assert.equal(director.canOffer(state,fencer).reason,"Le Maître des lames ne peut pas diriger l’École.");
-assert.equal(createStewardRules({reference,random:()=>0}).offer(state,brute.id).reason,"Le Doctore ne peut pas être intendant.");
-assert.equal(createMedicRules({reference,dispensaryLevel:()=>1}).offer(state,survivor.id).reason,"Le Vétéran ne peut pas être médecin.");
-assert.equal(createLieutenantRules({reference}).canPromote(state,fencer).reason,"Le Maître des lames ne peut pas être lieutenant.");
+// Un seul rôle par mercenaire (Idan, 2026-12-30 ; roles.js) : un autre poste lui est possible, et la nomination remplace
+// le sien.
+assert.equal(veteran.canOffer(state,brute).ok,true);
+assert.equal(director.canOffer(state,fencer).ok,true);
+assert.doesNotMatch(String(createLieutenantRules({reference}).canPromote(state,fencer).reason||""),/ne peut pas être lieutenant/);
 // Les maîtres partent en mission (Idan, 2026-12-01 : « le maître peut s'absenter pour aller se battre mais pas
 // s'entraîner ») : en contrat (la garde du corps : bodyguard.test.js), à leur poste.
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
@@ -108,13 +107,14 @@ const run=training.runDay({rooms:[mill,{code:"blade_circle",building:"blade_circ
 assert.deepEqual(run.entries.map(e=>[e.id,e.code,e.xp]),[["t","blade_circle",35],["s","ludus_force",197]]);
 assert.deepEqual([run.masterXp,run.directorXp],[{ludus:20},0],"20 XP de Transmission par élève de son bâtiment");
 
-// Le matin du camp : chaque maître compte les élèves de son bâtiment ; un maître ne s'affecte pas à une salle.
+// Le matin du camp : chaque maître compte les élèves de son bâtiment. Un maître peut prendre une salle :
+// il perd alors son poste (un seul rôle, Idan). Ici les salles sont pleines, son poste ne le bloque pas.
 const masters=[brute,survivor,fencer];
 for(const m of state.company.roster.filter(m=>!masters.includes(m))){
   const room=rules.trainingRooms(state).find(r=>rules.canAssignTraining(state,m,r.code).ok);
   if(room) rules.assignTraining(state,m.id,room.code);
 }
-for(const m of masters) assert.match(rules.canAssignTraining(state,m,rules.trainingRooms(state)[0].code).reason,/ne quitte pas son poste/);
+for(const m of masters) assert.doesNotMatch(rules.canAssignTraining(state,m,rules.trainingRooms(state)[0].code).reason||"",/poste/);
 const day=rules.runSchoolDay(state);
 assert.ok(day.entries.length>0,"des élèves");
 const roomOf=new Map(rules.trainingRooms(state).map(r=>[r.code,r.building]));
@@ -141,7 +141,12 @@ assert.equal(alchemist.offer(state,other.id).reason,"Il faut d’abord construir
 assert.equal(alchemist.recall(state).reason,"Le Labo n’a pas d’Alchimiste.");
 state.company.camp.buildings.alchemy_lab={level:1,construction:null};
 assert.equal(alchemist.offer(state,other.id).accepted,true);
-assert.equal(createStewardRules({reference,random:()=>0}).offer(state,other.id).reason,"L’Alchimiste ne peut pas être intendant.");
+// Un seul rôle (Idan, 2026-12-30) : nommé intendant, l'Alchimiste quitte le Labo.
+{
+  const twin=structuredClone(state);
+  const named=createStewardRules({reference,random:()=>0}).offer(twin,other.id);
+  assert.deepEqual([named.accepted,twin.company.intendantId,twin.company.alchemistId],[true,other.id,null]);
+}
 assert.equal(alchemist.offer(state,brute.id).reason,"Le Labo a déjà un Alchimiste.");
 state.company.alchemistId=null;
 
@@ -162,7 +167,7 @@ for(const key of ["doctore","veteran","bladeMaster","alchemist","pleasureMaster"
 // Interface : chaque maître se nomme sur la page de son bâtiment, une fois construit (camp-buildings-ui.js, buildingPost).
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.doesNotMatch(html,/id="(director|doctore|veteran|blade-master|alchemist|pleasure-master|trainer)-panel"/);
-assert.match(html,/<script src="\/core\/camp-posts\.js"><\/script>\s*<script src="\/core\/steward\.js"><\/script>/);
+assert.match(html,/<script src="\/core\/camp-posts\.js"><\/script>\s*<script src="\/core\/roles\.js"><\/script>\s*<script src="\/core\/steward\.js"><\/script>/);
 // Les nominations quittent l'Intendance (Idan, 2026-12-01 : « Ça n'a rien à faire là. On va les mettre dans ma compagnie
 // et dans chaque bâtiment »), puis la fenêtre Construction (2026-12-23) : chacun sur la page de son bâtiment.
 assert.doesNotMatch(html,/company-posts|company-steward-panel/);
@@ -196,7 +201,9 @@ assert.ok(order.length>=1&&order.join()===[...order].sort((a,b)=>b-a).join(),"le
 const physique=m=>["Résistance au tranchant","Résistance au perforant","Résistance au contondant"].reduce((s,n)=>s+(Number(m.resistances?.[n])||0),0)/3;
 assert.ok(order[0]>0,"une vraie valeur");
 assert.deepEqual(order,doctorePicks.map(physique),"la moyenne des trois");
-for(const id of [captain.id,survivor.id,fencer.id]) assert.ok(!doctorePicks.some(m=>m.id===id));
+// Le capitaine jamais ; les autres maîtres oui, ils perdraient leur poste (un seul rôle, Idan, 2026-12-30).
+assert.ok(!doctorePicks.some(m=>m.id===captain.id));
+for(const id of [survivor.id,fencer.id]) assert.ok(doctorePicks.some(m=>m.id===id));
 assert.match(elements["veteran-panel"].innerHTML,/<small>Le Vétéran<\/small><strong>/);
 assert.match(elements["veteran-panel"].innerHTML,/data-bulle="Boucliers \d+ · /);
 assert.match(elements["veteran-panel"].innerHTML,/data-post="veteran" data-director-recall>Lui retirer le poste<\/button>/);
@@ -258,7 +265,7 @@ assert.match(sheetJs,/if\(post\) return \{kind:"steward",label:MercenairesCampPo
   delete m.dungeon; m.contract.joinDay=4;
   assert.deepEqual(Posts.blocker(state,m,as),{reason:"Il rejoint la compagnie demain matin.",arrival:true});
   m.contract.joinDay=1; state.company.medicId=91;
-  assert.deepEqual(Posts.blocker(state,m,as),{reason:"Le médecin ne peut pas être intendant."});
+  assert.equal(Posts.blocker(state,m,as),null,"un autre poste ne le bloque plus : la nomination le remplace");
   assert.equal(Posts.blocker(state,m,{as:"être médecin",except:"medic"}),null,"son propre poste ne le bloque pas");
   for(const file of ["steward.js","medic.js","school-director.js","lieutenants.js"]){
     const code=fs.readFileSync(path.join(ROOT,"game-core",file),"utf8");

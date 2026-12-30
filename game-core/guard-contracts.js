@@ -104,13 +104,15 @@
       const row=pool.length?Random.weighted(pool,r=>Random.weight(r.poids),random):null;
       return row?(row.prerequis||[]).map(req=>({...req})):[];
     }
-    // L'offre du matin, ou null (pas de client aujourd'hui, ou pas de prérequis pour ce niveau).
+    // L'offre du matin, ou null (pas de client aujourd'hui). Sans prérequis pour ce niveau (la table d'Idan, à venir),
+    // le contrat n'en a pas : n'importe qui peut le prendre (Idan, 2026-12-30 : « les prerequis pour choisir les
+    // mercenaires : on les ajoutera apres »).
     function createOffer({day=1,circle=0,village=0,master=null}={}){
       const chance=offerChance({circle,village,master});
       if(!(chance>0)||random()>=chance) return null;
       const level=rollLevel({circle,masterStars:master?.stars});
-      const requirements=level?drawRequirements(level):[];
-      if(!requirements.length) return null;
+      if(!level) return null;
+      const requirements=drawRequirements(level);
       const die=Random.die(C.amountDie,random),tags=tagsOf(requirements);
       return {id:`guard-${day}-${Math.floor(random()*1e9).toString(36)}`,day,level,die,amount:amount(level,die),
         requirements,tags,text:pickText(tags)};

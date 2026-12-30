@@ -60,8 +60,12 @@ for(const m of [a,b,c,d,e]){
   for(const port of ["légère","intermédiaire","lourde"]) m.skills.martial["Port d’armure "+port]=false;
   delete m.skills.martial["Empoisonnement des armes"];
 }
-// a : une armure, b : l'empoisonnement, c : bûcheron, d : mineur, e : un sort (inscrit directement).
+// a : une armure, b : l'empoisonnement, c : bûcheron, d : mineur, e : un sort (inscrit directement). Un apprentissage est
+// un sous-rôle de l'entraînement (Idan, 2026-12-30) : a s'entraîne à l'Académie, b au Labo d'alchimie.
 dice=[0,0,0,0];
+assert.equal(rules.armorStudy.canStudy(state,a).reason,"Il doit s’entraîner à l’Académie de la survie.");
+assert.equal(rules.assignTraining(state,a.id,"survival_academy").ok,true);
+assert.equal(rules.assignTraining(state,b.id,"alchemy_lab").ok,true);
 assert.equal(rules.armorStudy.offer(state,a.id).accepted,true);
 assert.equal(rules.poisonStudy.offer(state,b.id).accepted,true);
 assert.equal(rules.lumberjacks.send(state,c.id).ok,true);
@@ -69,30 +73,34 @@ assert.equal(rules.miners.send(state,d.id).ok,true);
 state.company.camp.studies.push({id:"study-test",status:"planned",studentId:e.id,spellCode:"x",room:"magic_room_fire"});
 const reasons=new Map([[a,"Il entre à l’Académie de la survie demain matin."],[b,"Il entre au Labo d’alchimie demain matin."],
   [c,"Il part bûcheronner demain matin."],[d,"Il descend à la mine demain matin."],[e,"Il entre à l’École de magie demain matin."]]);
-const asks={
-  armor:m=>rules.armorStudy.canStudy(state,m),poison:m=>rules.poisonStudy.canStudy(state,m),
-  lumber:m=>rules.lumberjacks.canSend(state,m),mine:m=>rules.miners.canSend(state,m)
-};
+const studies={armor:m=>rules.armorStudy.canStudy(state,m),poison:m=>rules.poisonStudy.canStudy(state,m)};
+const works={lumber:m=>rules.lumberjacks.canSend(state,m),mine:m=>rules.miners.canSend(state,m)};
 for(const [m,reason] of reasons){
   assert.equal(rules.studyBusy(state,m),reason,m.name);
-  for(const [key,ask] of Object.entries(asks)){
-    const own=(key==="armor"&&m===a)||(key==="poison"&&m===b)||(key==="lumber"&&m===c)||(key==="mine"&&m===d);
+  // Un apprentissage à la fois : les autres le voient.
+  for(const [key,ask] of Object.entries(studies)){
+    const own=(key==="armor"&&m===a)||(key==="poison"&&m===b);
     if(!own) assert.equal(ask(m).reason,reason,`${key} : ${m.name}`);
+  }
+  // Le Travail n'est jamais refusé : il remplace son rôle (Idan, 2026-12-30 : « pas de refus de corvées »).
+  for(const [key,ask] of Object.entries(works)){
+    const own=(key==="lumber"&&m===c)||(key==="mine"&&m===d);
+    if(!own) assert.equal(ask(m).ok,true,`${key} : ${m.name}`);
   }
 }
 
-// Une corvée dure jusqu'à ce qu'on le retire (Idan, 2026-11-04) : il y est encore demain. Retiré aujourd'hui, il n'y est plus
-// demain : un apprentissage, une mission, une garde du corps ou une autre corvée pour demain, oui (« Oui »).
+// Un Travail dure jusqu'à ce qu'on le retire (Idan, 2026-11-04) : il y est encore demain. Retiré aujourd'hui, il n'y est
+// plus demain. Un autre Travail le remplace.
 const camp=state.company.camp;
 camp.armorStudies=[];camp.poisonStudies=[];camp.studies=[];camp.miners=[];
-camp.lumberjacks=[{id:c.id,startDay:state.day,approach:null}];
+camp.lumberjacks=[{id:c.id,startDay:state.day}];
 assert.equal(rules.agenda.reason(state,c.id),"Il bûcheronne.");
 assert.equal(rules.studyBusy(state,c),"Il bûcheronne.");
-assert.equal(rules.miners.canSend(state,c).reason,"Il bûcheronne.");
+assert.equal(rules.miners.canSend(state,c).ok,true);
 assert.equal(rules.lumberjacks.withdraw(state,c.id).ok,true);
 assert.equal(rules.studyBusy(state,c),null);
-assert.deepEqual(rules.armorStudy.canStudy(state,c).ok,true);
-assert.deepEqual(rules.poisonStudy.canStudy(state,c).ok,true);
+assert.equal(rules.armorStudy.canStudy(state,c).reason,"Il doit s’entraîner à l’Académie de la survie.");
+assert.equal(rules.poisonStudy.canStudy(state,c).reason,"Il doit s’entraîner au Labo d’alchimie.");
 assert.deepEqual(rules.miners.canSend(state,c).ok,true);
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 assert.equal(rules.departExpedition(state,[c.id,d.id,e.id]).ok,true,"il part en mission demain matin");
@@ -101,7 +109,9 @@ assert.equal(rules.expeditionOf(state,c.id)?.status,"scheduled");
 // 3. campaign.js ne relie plus les activités deux à deux.
 const campaign=fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8");
 assert.doesNotMatch(campaign,/aptitudeBusy|workBusy|lumberBusy|other\(\)\?\.tomorrowReason/);
-assert.equal((campaign.match(/busyElsewhere:elsewhere\(/g)||[]).length,4,"sorts, apprentissages, corvées, apprivoisement");
+// Sorts, apprentissages, apprivoisement ; le Travail ne regarde que le cachot (il remplace le rôle, roles.js).
+assert.equal((campaign.match(/busyElsewhere:elsewhere\(/g)||[]).length,3,"sorts, apprentissages, apprivoisement");
+assert.match(campaign,/busyElsewhere:\(state,id\)=>dungeonRules\?\.busyReason\(state,id\)\|\|null,/);
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.ok(index.indexOf('<script src="/core/agenda.js">')>0&&index.indexOf('<script src="/core/agenda.js">')<index.indexOf('<script src="/core/campaign.js">'));
 

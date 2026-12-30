@@ -262,13 +262,15 @@ assert.equal(other.history.log.at(-1).kind,"study_stopped");
   gone.add(teacher.id);
   assert.ok(withTeacher>0&&paused.dailyChance(state,own,state.day+1).teacherBonus===0,"professeur parti : pas d'aide");
   gone.delete(teacher.id);
-  // Rentré fatigué (ou blessé) : la pause dure jusqu'à ce qu'il soit reposé (Idan, 2026-12-01 : « Une fois reposé »).
+  // Rentré blessé : la pause dure jusqu'à ce qu'il soit guéri. Fatigué, il apprend : la fatigue ne nuit qu'en mission
+  // (Idan, 2026-12-30 : « Fatigué nuit à ses carac en mission. Blessé l'empêche d'avoir les gains de son rôle. »).
+  other.recovery={kind:"wounded",daysLeft:2};
+  state.day+=1; dice=[0.99];
+  assert.deepEqual([paused.advance(state).tested.length,own.days],[0,0],"blessé : en pause");
   other.recovery={kind:"fatigued",daysLeft:2};
   state.day+=1; dice=[0.99];
-  assert.deepEqual([paused.advance(state).tested.length,own.days],[0,0],"fatigué : toujours en pause");
+  assert.deepEqual([paused.advance(state).tested.length,own.days],[1,1],"fatigué : il apprend");
   delete other.recovery;
-  state.day+=1; dice=[0.99];
-  assert.deepEqual([paused.advance(state).tested.length,own.days],[1,1],"reposé, il reprend");
   paused.stop(state,own.id);
   // Mort en mission avant d'entrer : le manuel revient à l'Intendance (Idan, 2026-12-01).
   const lastBook=manual();
@@ -290,6 +292,10 @@ const campaignStudy=rules.spellStudy;
 assert.ok(campaignStudy,"la campagne a ses règles d'apprentissage");
 const fourthBook=manual();
 neutral(fourth); fourth.skills.magic.Feu=200; fourth.stats.Intelligence=10;
+// Un sous-rôle de l'entraînement (Idan, 2026-12-30 : « Pour apprendre un sort feu, il faut qu'il s'entraine dans la salle
+// de feu ») : d'abord la salle.
+assert.match(campaignStudy.canStudy(state,fourth,fourthBook).reason,/^Il doit s’entraîner dans la /);
+assert.equal(rules.assignTraining(state,fourth.id,"magic_room_fire").ok,true);
 let accepted2=null;
 for(let i=0;i<40&&!accepted2?.accepted;i++){ state.day+=1; accepted2=campaignStudy.offer(state,fourth.id,fourthBook.id); }
 assert.equal(accepted2.accepted,true);
@@ -306,13 +312,16 @@ assert.deepEqual([enter.study.started.length,enter.study.tested.length],[1,0],"i
 const [report]=rules.advanceTime(state,1);
 assert.ok(report.study&&report.study.tested.length===1,"un test par élève chaque matin");
 assert.ok(!report.school.entries.some(e=>e.id===fourth.id),"l'élève ne gagne rien à l'entraînement");
-// Affecté à une salle, il la garde pendant son apprentissage, sans y rien gagner (Idan, 2026-12-30).
-assert.equal(rules.assignTraining(state,fourth.id,"magic_room_fire").ok,true,"la salle où il apprend : aucune place prise");
-assert.equal(rules.roomPlacesUsed(state,"magic_room_fire"),1,"le seul affecté");
+// Il garde sa salle pendant son apprentissage, sans y rien gagner ; l'apprentissage n'y prend pas d'autre place.
+assert.equal(rules.roomPlacesUsed(state,"magic_room_fire"),1,"sa place d'entraînement");
 const [withRoom]=rules.advanceTime(state,1);
 assert.ok(!withRoom.school.entries.some(e=>e.id===fourth.id),"il apprend : rien à l'entraînement");
 assert.equal(rules.trainingRoomOf(state,fourth),"magic_room_fire","il garde sa salle");
+// Sorti de la salle, l'apprentissage attend qu'il y revienne.
 rules.removeTraining(state,fourth.id);
+const waiting=campaignStudy.studyOf(state,fourth.id),waited=waiting.days;
+rules.advanceTime(state,1);
+assert.equal(waiting.days,waited,"hors de la salle : en pause");
 
 // Interface.
 const deal=fs.readFileSync(path.join(ROOT,"prototype-web","deal-ui.js"),"utf8");
@@ -360,6 +369,8 @@ let menu=ui.studyLearnMenu(menuBook);
 assert.match(menu,/<p class="deal-menu-title">Apprendre à…<\/p><p class="deal-menu-current">Boule de feu · Feu<\/p>/);
 assert.doesNotMatch(menu,/n’a plus de place/,"un apprentissage ne prend pas de place (Idan, 2026-12-30)");
 state.company.camp.buildings.magic_room_fire.level=2;
+// Ceux qui s'entraînent dans la salle du feu (Idan, 2026-12-30).
+for(const m of [captain,fifth]) assert.equal(rules.assignTraining(state,m.id,"magic_room_fire").ok,true,m.name);
 menu=ui.studyLearnMenu(menuBook);
 assert.match(menu,new RegExp(`data-study-offer="${captain.id}" data-study-item="${menuBook.id}">Apprendre<small>Salle du Feu<\\/small>`));
 assert.match(menu,new RegExp(`data-study-offer="${fifth.id}" data-study-item="${menuBook.id}">Lui proposer<small>Salle du Feu<\\/small>`));

@@ -39,12 +39,10 @@ state.company.camp.buildings={magic_school:{level:0,construction:{kind:"building
 assert.equal(director.offer(state,mage.id).reason,"Il faut d’abord construire l’École de magie.");
 state.company.camp.buildings={magic_school:{level:1,construction:null}};
 assert.deepEqual(director.offer(state,captain.id),{ok:false,reason:"Le capitaine ne peut pas diriger l’École."});
+// Un autre poste ne l'en empêche plus : la nomination le remplace (Idan, 2026-12-30 : un seul rôle, roles.js).
 state.company.intendantId=other.id;
-assert.deepEqual(director.offer(state,other.id),{ok:false,reason:"L’intendant ne peut pas diriger l’École."});
+assert.equal(director.canOffer(state,other).ok,true,"l'intendant peut être nommé directeur");
 state.company.intendantId=null;
-state.company.medicId=other.id;
-assert.deepEqual(director.offer(state,other.id),{ok:false,reason:"Le médecin ne peut pas diriger l’École."});
-state.company.medicId=null;
 
 // Comme l'intendant (Idan, 2026-12-01) : nommé, il accepte toujours, et son affinité monte de 10.
 state.day+=2;
@@ -60,9 +58,10 @@ assert.deepEqual(mage.history.log.filter(e=>e.kind==="director").map(e=>e.accept
 // Hors mission, comme l'intendant et le médecin.
 const lieutenants=createLieutenantRules({reference});
 const medic=createMedicRules({reference,dispensaryLevel:()=>1});
-assert.equal(steward.offer(state,mage.id).reason,"Le directeur de l’École ne peut pas être intendant.");
-assert.equal(medic.offer(state,mage.id).reason,"Le directeur de l’École ne peut pas être médecin.");
-assert.equal(lieutenants.canPromote(state,mage).reason,"Le directeur de l’École ne peut pas être lieutenant.");
+// Un autre poste lui est possible : la nomination remplace la sienne (Idan, 2026-12-30 : un seul rôle, roles.js).
+assert.equal(steward.canOffer(state,mage).ok,true);
+assert.equal(medic.canOffer(state,mage).ok,true);
+assert.doesNotMatch(String(lieutenants.canPromote(state,mage).reason||""),/ne peut pas être lieutenant/);
 const usedWith=rules.dormitoryUsed(state);
 state.company.directorId=null;
 assert.equal(rules.dormitoryUsed(state),usedWith,"il dort au dortoir (Idan, 2026-12-01)");

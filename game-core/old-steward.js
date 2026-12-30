@@ -65,7 +65,8 @@
     // aptitudes, bois : une seule règle (audit, Idan, 2026-12-27 : elle était recopiée dans 4 modules). {steward, bonus}.
     function help(state,m,affinity){
       const steward=stewardOf(state);
-      if(!steward||steward===m) return {steward:null,bonus:0};
+      // Blessé, l'officier n'apporte plus l'effet de son poste (Idan, 2026-12-30 : « Oui ! »).
+      if(!steward||steward===m||steward.recovery?.kind==="wounded") return {steward:null,bonus:0};
       const skill=clamp(Number(steward.skills?.camp?.Intendance)||0,0,100);
       return {steward,bonus:HELP.skill*skill+HELP.affinity*feeling(state,steward,m,affinity)};
     }

@@ -66,14 +66,14 @@ assert.deepEqual(rules.blocker(state),{kind:"members",needed:10,
   jailed.dungeon={since:state.day}; assert.equal(rules.countedMembers(state),8,"le prisonnier ne compte pas"); delete jailed.dungeon; }
 state.company.roster.push(squad[1],squad[2]);
 
-// Qui : ni le capitaine, ni l'intendant ; un mercenaire en mission, si (Idan, 2026-12-27 : « On peut toujours nommer.
-// Meme en mission. »).
+// Qui : pas le capitaine ; l'intendant, si (la nomination remplace son poste : un seul rôle, Idan, 2026-12-30) ; un
+// mercenaire en mission, si (Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. »).
 assert.deepEqual(rules.canPromote(state,captain),{ok:false,reason:"Le capitaine ne peut pas être lieutenant."});
-assert.deepEqual(rules.canPromote(state,squad[0]),{ok:false,reason:"L’intendant ne peut pas être lieutenant."});
+assert.deepEqual(rules.canPromote(state,squad[0]),{ok:true});
 state.expeditions=[{id:"x",memberIds:[squad[3].id],status:"outbound"}];
 assert.deepEqual(rules.canPromote(state,squad[3]),{ok:true});
 state.expeditions=[];
-assert.ok(rules.candidates(state).every(m=>m!==captain&&m!==squad[0]));
+assert.ok(rules.candidates(state).every(m=>m!==captain));
 
 // Ce qu'il demande : salaire × (1 + Intelligence / 100) ; la prime ne bouge pas.
 const m=squad[4];
@@ -129,9 +129,9 @@ assert.equal(rules.offer(state,o.id,60).outcome,"accepted");
 assert.equal(o.contract.dailySalary,60);
 assert.equal(rules.lieutenantsOf(state).length,2);
 
-// L'intendant : un lieutenant ne peut pas le devenir.
+// L'intendant : un lieutenant peut le devenir, et quitte alors son grade (un seul rôle, Idan, 2026-12-30).
 const steward=createStewardRules({reference});
-assert.deepEqual(steward.canOffer(state,m),{ok:false,reason:"Un lieutenant ne peut pas être intendant."});
+assert.deepEqual(steward.canOffer(state,m),{ok:true});
 
 // Aura (combat-engine.js) : moitié de la formule du capitaine, sur ses stats ; sans cumul, la plus forte à portée.
 const engine=createCombatEngine(reference);

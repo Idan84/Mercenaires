@@ -43,6 +43,9 @@ const book=manual();
 assert.equal(study.canPerfect(state,other,book).reason,"Il ne connaît pas ce sort.");
 assert.equal(study.canPerfect(state,mage,book).reason,"Il faut d’abord construire la Salle du Feu.");
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:3,construction:null}};
+// Un sous-rôle de l'entraînement (Idan, 2026-12-30) : il s'entraîne dans la salle de son école.
+assert.equal(study.canPerfect(state,mage,book).reason,"Il doit s’entraîner dans la Salle du Feu.");
+assert.equal(rules.assignTraining(state,mage.id,"magic_room_fire").ok,true);
 assert.equal(study.canPerfect(state,mage,book).ok,true);
 mage.spells[0].mastery=100;
 assert.equal(study.canPerfect(state,mage,book).ok,true,"un sort au niveau 100 se perfectionne encore");
@@ -73,6 +76,7 @@ state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 state.missionBoard=null;
 // Le capitaine aussi, sans test (il connaît le sort).
 captain.spells=[{code:fireball.code,name:fireball.nom,school:"Feu",mastery:5}];
+assert.equal(rules.assignTraining(state,captain.id,"magic_room_fire").ok,true);
 assert.equal(study.canPerfect(state,captain,manual()).ok,true);
 
 // Le lendemain matin : il entre (le manuel détruit, +2) et passe la journée à l'École.

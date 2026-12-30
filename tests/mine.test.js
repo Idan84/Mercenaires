@@ -53,30 +53,24 @@ assert.equal(mine.slots(state),2);
 assert.equal(rules.trainingRooms(state).find(r=>r.code==="miners_guild")?.trains,"Armes contondantes");
 
 if(state.company.oldSteward) state.company.oldSteward.retiredDay=state.day; // Cruxor, l'ancien intendant, est parti : sans intendant
-// Même test que les bûcherons (« pareil ») : 25 % à affinité 0, la même relance, la même perte par jour ; le capitaine sans test.
-assert.equal(mine.chance(state,first).chance,lumber.chance(state,first).chance);
-assert.equal(mine.chance(state,first,"intimidate").chance,lumber.chance(state,first,"intimidate").chance);
-assert.equal(Math.round(mine.chance(state,first).chance),25);
-assert.equal(mine.chance(state,captain).chance,100);
-assert.deepEqual([mine.dailyLoss(null),mine.dailyLoss("intimidate"),mine.dailyLoss("convince")],[-1,-2,-0.5]);
-dice=[0.999,0];
-assert.equal(mine.send(state,first.id).accepted,false);
-assert.equal(mine.retry(state,first.id,"intimidate").entry.approach,"intimidate");
-dice=[0];
+// Comme les bûcherons (« pareil ») : un rôle de travail, sans refus (Idan, 2026-12-30) ; −1 d'affinité par jour ; pas le
+// capitaine.
+assert.equal(mine.dailyLoss(),-1);
+assert.equal(mine.canSend(state,captain).reason,"Le capitaine ne prend que l’entraînement.");
+assert.equal(mine.send(state,first.id).accepted,true);
 assert.equal(mine.send(state,second.id).accepted,true);
 assert.equal(mine.canSend(state,third).reason,"La Guilde n’a plus de place.");
 assert.equal(mine.canSend(state,first).reason,"Il travaille déjà à la mine.");
 
-// Une seule corvée à la fois ; retenu au camp.
-assert.equal(lumber.canSend(state,first).reason,"Il descend à la mine demain matin.");
+// Un seul travail à la fois ; retenu au camp. L'envoyer ailleurs le retire de la mine (un seul rôle).
+assert.equal(lumber.canSend(state,first).ok,true);
 assert.equal(rules.studyBusy(state,first),"Il descend à la mine demain matin.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 // Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
 { const leaving=rules.departExpedition(state,[first.id,third.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
-dice=[0];
 assert.equal(lumber.send(state,third.id).accepted,true);
-assert.equal(mine.canSend(state,third).reason,"Il part bûcheronner demain matin.");
+assert.equal(mine.canSend(state,third).reason,"La Guilde n’a plus de place.");
 assert.equal(mine.withdraw(state,third.id).reason,"Il ne travaille pas à la mine.");
 
 // La pierre du matin (Idan, 2026-11-18) : la Guilde, 20 × 0,5 × étoiles de renommée × niveau ; chaque mineur, 15 × (Force
@@ -89,16 +83,15 @@ assert.deepEqual([morning.mine.resource,morning.mine.hall,morning.mine.total],["
 assert.deepEqual(morning.mine.workers.map(w=>[w.id,w.output]),[[first.id,15],[second.id,34]]);
 assert.deepEqual([morning.lumber.resource,morning.lumber.hall,morning.lumber.total],["wood",10,70]);
 assert.deepEqual([state.company.stone-stone0,state.company.wood-wood0],[69,70]);
-// Intimidé : −2 d'affinité par jour ; sinon −1.
-assert.deepEqual(morning.mine.workers.map(w=>[w.id,w.affinityDelta]),[[first.id,-2],[second.id,-1]]);
+// −1 d'affinité par jour de travail.
+assert.deepEqual(morning.mine.workers.map(w=>[w.id,w.affinityDelta]),[[first.id,-1],[second.id,-1]]);
 assert.equal(rules.agenda.reason(state,first.id),"Il travaille à la mine.");
 assert.equal(rules.studyBusy(state,first),"Il travaille à la mine.","il y est encore demain");
 assert.ok(!morning.school.entries.some(e=>[first.id,second.id,third.id].includes(e.id)),"ils ne s'entraînent pas");
-// De la Cabane à la mine : on le retire d'abord ; il descend à la mine dès demain.
-assert.equal(lumber.withdraw(state,third.id).ok,true);
+// De la Cabane à la mine : il quitte la Cabane et descend à la mine dès demain.
 assert.equal(mine.withdraw(state,second.id).ok,true);
-dice=[0];
 assert.equal(mine.send(state,third.id).accepted,true);
+assert.equal(lumber.entryOf(state,third.id),null,"il a quitté la Cabane");
 
 rules.advanceTime(state,1);
 
@@ -123,9 +116,9 @@ ui.logCampWork(morning.lumber,"lumber");
 assert.deepEqual(lines,[["Pierre : +69 (Guilde 20, mineurs 49).","turn"],["Pierre : +20 (Guilde).","turn"],
   ["Bois : +70 (Cabane 10, bûcherons 60).","turn"]]);
 const copy=reference.mineDialogue;
-assert.ok(copy.send.accepted.length>=3&&copy.send.refused.length>=3);
+assert.ok(copy.send.accepted.length>=3);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/code==="miners_guild"&&typeof mineHtml==="function"\?mineHtml\(c\):""/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logCampWork\(report\.mine,"mine"\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/\{kind:"available",label:"À la mine demain"\}/);
 
-console.log("Guilde des mineurs : 1 mineur par niveau, même test et même relance, jusqu'au retrait, la pierre du matin (Guilde et mineurs selon leur Force), une corvée à la fois — OK");
+console.log("Guilde des mineurs : 1 mineur par niveau, sans refus, jusqu’au retrait, la pierre du matin (Guilde et mineurs selon leur Force), un travail à la fois — OK");

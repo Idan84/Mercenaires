@@ -60,7 +60,10 @@
     const LEVELS=new Map(rows(reference?.guardContractLevels).map(r=>[Number(r.niveau),r]));
     // Les textes d'une combinaison : sa première ligne et ses variantes (colonne variante).
     const TEXTS=rows(reference?.guardContractTexts).reduce((map,r)=>map.set(r.code,[...(map.get(r.code)||[]),r]),new Map());
-    const PHRASES=new Map(rows(reference?.guardContractPhrases).map(r=>[r.tag,r]));
+    // Les phrases d'un tag (niveaux 7 à 10) : la première et ses variantes.
+    const PHRASES=rows(reference?.guardContractPhrases).reduce((map,r)=>map.set(r.tag,[...(map.get(r.tag)||[]),r]),new Map());
+    // Une variante écrite, au hasard, à chances égales (sans tirage s'il n'y en a qu'une) ; null si aucune.
+    const pickWritten=(list,key)=>{ const written=(list||[]).filter(r=>r[key]); return written.length>1?Random.pick(written,random):written[0]||null; };
     // Le niveau dont les niveaux « repris » reprennent le texte : le plus haut qui a le sien (6).
     const BASE_LEVEL=Math.max(0,...[...LEVELS.values()].filter(r=>r.texte==="propre").map(r=>Number(r.niveau)));
     const tagsIn=group=>TAGS.filter(r=>groupOf(r)===group).map(r=>r.tag);
@@ -126,8 +129,8 @@
 
     // Le texte d'un contrat (titre, texte, image) : sa ligne (niveaux 1 à 6), ou celle du niveau 6 avec le genre, le
     // préjugé et le premier autre tag, puis une phrase par tag de plus (niveaux 7 à 10) ; null sans ligne.
-    // Plusieurs variantes écrites (Idan, 2026-12-30 : « un systeme de description alternatives ») : une au hasard, à
-    // chances égales, tirée à l'arrivée du client. Un texte vide reste vide : l'écran dit « Descriptif en cours de
+    // Plusieurs variantes écrites (Idan, 2026-12-30 : « un systeme de description alternatives » ; pour les phrases :
+    // « on peut faire des variantes ? ») : une au hasard, à chances égales, tirée à l'arrivée du client. Un texte vide reste vide : l'écran dit « Descriptif en cours de
     // rédaction ».
     function textOf(level,tags){
       const row=LEVELS.get(Number(level));
@@ -136,10 +139,9 @@
       const extras=(tags||[]).filter(t=>EXTRA.includes(groupOf(TAG.get(t))));
       const own=row.texte==="propre";
       const variants=TEXTS.get(textCode(own?Number(level):BASE_LEVEL,[of("Genre")[0],of(PREJUDICE)[0],extras[0]]))||[];
-      const written=variants.filter(r=>r.texte);
-      const base=written.length>1?Random.pick(written,random):written[0]||variants[0];
+      const base=pickWritten(variants,"texte")||variants[0];
       if(!base) return null;
-      const added=own?[]:extras.slice(1).map(t=>PHRASES.get(t)?.phrase||"").filter(Boolean);
+      const added=own?[]:extras.slice(1).map(t=>pickWritten(PHRASES.get(t),"phrase")?.phrase||"").filter(Boolean);
       return {code:base.code,variante:Number(base.variante)||1,titre:base.titre||"",
         texte:base.texte?[base.texte,...added].join(" "):"",image:base.image||null};
     }

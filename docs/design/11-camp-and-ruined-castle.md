@@ -532,11 +532,12 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   (`variante` 2, 3…, juste après la première) ; à l'arrivée du client, le jeu en tire une au hasard, à chances égales,
   parmi celles qui sont écrites, et l'offre la garde. Les niveaux 7 à 10 reprennent le texte du niveau 6 (genre,
   préjugé, premier autre tag) avec une phrase de 60 caractères au plus par tag de plus (`guard-contract-phrases.json`,
-  22 phrases, à venir). Branchés même vides (« Branche les textes et les images, même
-  vides ») : sans image, sa place ; sans titre, « Un client attend » ; sans texte, « Descriptif en cours de
-  rédaction ». Les tags ne s'affichent pas. « Affecter » ne montre que ceux qui remplissent les prérequis (« pour le
-  bouton affecter, on peut directement filtrer les mercenaires qui répondent aux critères ? ») ; une carte grisée dit
-  pourquoi (en mission) ; personne : « Personne à affecter. ».
+  22 phrases, à venir), elles aussi avec leurs variantes (« on peut faire des variantes ? »), tirées de même.
+  Branchés même vides (« Branche les textes et les images, même vides ») : sans image, sa place ; sans titre, « Un
+  client attend » ; sans texte, « Descriptif en cours de rédaction ». Les tags ne s'affichent pas. « Affecter » ne
+  montre que ceux qui remplissent les prérequis (« pour le bouton affecter, on peut directement filtrer les
+  mercenaires qui répondent aux critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à
+  affecter. ».
 - **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
   et gagne un peu de réputation chaque matin (`guard.daily.reputation`, à fixer). Il quitte sa salle d'entraînement et
   sa corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.

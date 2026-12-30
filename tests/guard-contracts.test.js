@@ -98,6 +98,10 @@ const lone={rows:[{code:"g1",variante:1,titre:"Un",texte:""},{code:"g1",variante
 let calls=0;
 assert.equal(rules({guardContractTexts:lone},()=>{ calls++; return 0; }).textOf(1,[]).texte,"Seule.","une seule écrite : elle");
 assert.equal(calls,0,"sans tirage");
+// Les phrases aussi (« on peut faire des variantes ? ») : le texte d'abord, puis une phrase par tag de plus.
+const phraseAlt={rows:[{tag:"Courageux",variante:1,phrase:"Et pas peureux."},{tag:"Courageux",variante:2,phrase:"Ni froussard."}]};
+const P=r=>rules({guardContractTexts:texts,guardContractPhrases:phraseAlt},()=>r).textOf(7,["Libidineux","Supremaciste_Elfe","Fort","Courageux"]).texte;
+assert.deepEqual([P(0),P(0.99)],["Elle veut un bras. Et pas peureux.","Elle veut un bras. Ni froussard."]);
 
 // L'offre : le client se présente (tirage sous la chance), le niveau, ses tags, le dé du montant, son texte.
 const draws=[0.05,0.5,0.99,0.4];  // client ; niveau (centre 1 + 0) ; dé 3 ; identifiant

@@ -3047,15 +3047,6 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 /* Garde du corps (Idan, 2026-10-25) : l'offre au tableau de la Taverne, la fenêtre du retour. */
 .contract-card--bodyguard{margin-top:16px}
 .contract-pitch{margin:0 0 10px;color:#eadcbc;font:italic 16px/1.45 Georgia,serif}
-.bodyguard-return{width:min(560px,calc(calc(100 * var(--vw)) - 32px));padding:22px 24px;border:1px solid #b58a45;border-radius:14px;background:linear-gradient(180deg,#3b2a1b,#15100c);color:#eadcbc}
-.bodyguard-return::backdrop{background:#0009}
-.bodyguard-return h2{margin:0 0 4px;color:#ffd77a;font:normal 24px Georgia,serif}
-.bodyguard-return-list{display:grid;gap:10px;margin:14px 0}
-.bodyguard-return-row{display:flex;align-items:center;gap:12px}
-.bodyguard-return-row .avatar-frame{width:56px;height:56px;margin:0;border-radius:10px;flex:none}
-.bodyguard-return-row p{display:grid;gap:2px;margin:0;font:16px/1.4 Georgia,serif}
-.bodyguard-return-row small{color:#c2b29e;font:13px system-ui,sans-serif}
-.bodyguard-return-actions{display:flex;justify-content:flex-end}
 /* Lieutenants (Idan, 2026-10-25) : encart de Ma Compagnie, cadre doré dans Mes mercenaires. */
 /* Le poste sur la page de son bâtiment (Idan, 2026-12-01) : CSS de base en attendant le graphisme. */
 .building-post-panel{margin:0}

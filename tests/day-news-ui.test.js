@@ -125,4 +125,18 @@ for (const file of ["merchant-ui.js", "tavern-ui.js"]) {
   assert.equal(twins.find(e => e.icon === "up").detail, "John Forge : Force +1 (53) · John Cendre : Vitesse +1 (31)");
 }
 
+
+// Le retour d'une garde du corps (Idan, 2026-12-30 : dans le bulletin, pas dans une fenêtre à part) : une ligne par
+// mercenaire, sa phrase et son détail (contract-ui.js, bodyguardReturnLines), son visage ; « rentré » en bon.
+{
+  globalThis.bodyguardReturnLines = g => g.results.map(r => ({mercenary:r.mercenary, issue:r.issue,
+    text:r.mercenary.name+" est rentré", detail:"Garde du corps : "+g.expedition.offer.client}));
+  const back = ui.dayDigest({...report, expeditions:{bodyguards:[{expedition:{offer:{client:"un marchand"}},
+    results:[{mercenary:brakka, issue:"rentre"}, {mercenary:lia, issue:"blesse"}]}]}}).filter(e => e.icon === "back");
+  assert.deepEqual(back.map(e => [e.text, e.detail, e.tone, e.faces[0].id]), [
+    ["Brakka Os est rentré", "Garde du corps : un marchand", "good", 2],
+    ["Lia Vent est rentré", "Garde du corps : un marchand", "", 3]]);
+  delete globalThis.bodyguardReturnLines;
+}
+
 console.log("Notification du jour : l'urgent d'abord, rien pour ce qui n'a pas eu lieu, visages, argent en pied — OK");

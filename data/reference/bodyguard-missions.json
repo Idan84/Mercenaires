@@ -78,10 +78,8 @@
   "textes": {
     "titre": "Garde du corps",
     "offre": "{client} cherche {n} garde{s} du corps pour {jours} jours.",
-    "retour_titre": "Retour de garde du corps",
     "rentre": "{prenom} est {rentré|rentrée}.",
     "fatigue": "{prenom} est {rentré|rentrée} {fatigué|fatiguée} : {il|elle} a trop gardé le corps de charmantes demoiselles.",
-    "blesse": "{prenom} est {rentré|rentrée} {blessé|blessée} après une bagarre dans une taverne.",
-    "ok": "D’accord"
+    "blesse": "{prenom} est {rentré|rentrée} {blessé|blessée} après une bagarre dans une taverne."
   }
 }

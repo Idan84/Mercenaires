@@ -175,13 +175,14 @@ assert.equal(a.history.log.at(-1).kind,"bodyguard");
 // Interface : le tableau de la Taverne, le choix des gardes, la fenêtre du retour.
 const contract=fs.readFileSync(path.join(ROOT,"prototype-web","contract-ui.js"),"utf8");
 assert.match(contract,/data-bodyguard-accept/);
-assert.match(contract,/for\(const r of report\.bodyguards\|\|\[\]\) queueBodyguardReturn\(r\);/);
+assert.match(contract,/for\(const r of report\.bodyguards\|\|\[\]\) logBodyguardReturn\(r\);/);
 assert.match(contract,/const state=r=>\(r\.issue==="blesse"\?"Blessé":"Fatigué"\)\+\(MercenairesRecruitDialogue\.isFemale\(r\.mercenary\)\?"e":""\);/,"Blessée, Fatiguée pour une mercenaire");
 const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 assert.match(mission,/if\(contract&&contract\.kind==="bodyguard"\) return openBodyguardSelection\(contract\);/);
 assert.match(mission,/if\(game\.missionSelect\?\.bodyguard\) return departBodyguards\(chosen\);/);
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
-assert.match(index,/<dialog id="bodyguard-return-dialog"/);
+// Le retour (Idan, 2026-12-30) : dans le bulletin du matin, plus de fenêtre à part.
+assert.ok(!/bodyguard-return/.test(index),"pas de fenêtre du retour");
 assert.match(index,/<script src="\/core\/bodyguard\.js"><\/script>/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8"),/bodyguardMissions: "bodyguard-missions\.json"/);
 const texts=reference.bodyguardMissions.textes;
@@ -189,32 +190,31 @@ assert.match(texts.fatigue,/charmantes demoiselles/);
 assert.match(texts.blesse,/bagarre dans une taverne/);
 assert.ok(read("character-sheet-copy.json").history.events.bodyguard.blesse);
 
-// Deux gardes du corps rentrent le même matin (Chatty, PR #310 ; issue #503) : la seconde fenêtre attend « D’accord ».
+// Le retour dans le bulletin (Idan, 2026-12-30 : « ça devrait être dans le journal ») : une ligne par mercenaire, avec le
+// client et son détail ; deux gardes le même matin, toutes leurs lignes.
 {
   const uiStart=contract.indexOf("function bodyguardReturnLine(");
   const uiEnd=contract.indexOf("\nfunction openExpeditionDialog(",uiStart);
-  assert.ok(uiStart>=0&&uiEnd>uiStart,"fonctions du dialogue trouvées");
-  const dialog={open:false,showModal(){this.open=true;},close(){this.open=false;}};
-  const elements={"bodyguard-return-dialog":dialog,"bodyguard-return-title":{textContent:""},"bodyguard-return-client":{textContent:""},
-    "bodyguard-return-list":{innerHTML:""},"bodyguard-return-ok":{textContent:""}};
-  const mockGame={campaign:{company:{roster:[{id:"guard-1"},{id:"guard-2"}]}},bodyguardReturns:[]};
-  const ui=new Function("game","$","bodyguardTexts","MercenairesRecruitDialogue","fmt","tavernLog","renderAvatar","esc",
-    contract.slice(uiStart,uiEnd)+"\nreturn {queueBodyguardReturn,showNextBodyguardReturn};")(
-    mockGame,id=>elements[id],()=>({rentre:"{prenom} est revenu",retour_titre:"Retour",ok:"D’accord"}),
-    require("../game-core/recruit-dialogue.js"),x=>String(x),()=>{},()=>"",x=>String(x));
-  const guardReport=(client,id)=>({expedition:{offer:{client}},renown:10,
-    results:[{mercenary:{id,name:client,sex:"homme"},issue:"rentre",days:0,reputation:10,bonus:0}]});
-  ui.queueBodyguardReturn(guardReport("Premier client","guard-1"));
-  assert.deepEqual([dialog.open,elements["bodyguard-return-client"].textContent],[true,"Premier client"]);
-  ui.queueBodyguardReturn(guardReport("Deuxième client","guard-2"));
-  assert.equal(elements["bodyguard-return-client"].textContent,"Premier client","le second retour attend son tour");
-  assert.equal(mockGame.bodyguardReturns.length,1,"le second retour reste en file");
-  ui.showNextBodyguardReturn();
-  assert.equal(elements["bodyguard-return-client"].textContent,"Deuxième client","affiché après « D’accord »");
-  assert.equal(mockGame.bodyguardReturns.length,0);
-  ui.showNextBodyguardReturn();
-  assert.equal(dialog.open,false,"la fenêtre se ferme après le dernier retour");
-  assert.match(contract,/\$\("bodyguard-return-dialog"\)\?\.addEventListener\("close",\(\)=>\{\s*if\(game\.bodyguardReturns\?\.length\) showNextBodyguardReturn\(\);/,"fermée par Échap : la file continue");
+  assert.ok(uiStart>=0&&uiEnd>uiStart,"fonctions du retour trouvées");
+  const logged=[];
+  const ui=new Function("game","bodyguardTexts","MercenairesRecruitDialogue","fmt","tavernLog",
+    contract.slice(uiStart,uiEnd)+"\nreturn {bodyguardReturnLines,logBodyguardReturn};")(
+    {},()=>({rentre:"{prenom} est {rentré|rentrée}.",blesse:"{prenom} est {rentré|rentrée} {blessé|blessée}."}),
+    require("../game-core/recruit-dialogue.js"),x=>String(x),(text,kind)=>logged.push([text,kind]));
+  const lia={id:"guard-2",name:"Lia Vent",sex:"Femme"};
+  const report={expedition:{offer:{client:"Un Marchand"}},renown:3,results:[
+    {mercenary:{id:"guard-1",name:"Brak Durgan",sex:"homme"},issue:"rentre",days:0,reputation:5,bonus:0},
+    {mercenary:lia,issue:"blesse",days:2,reputation:2.5,bonus:20,owed:5}]};
+  const lines=ui.bodyguardReturnLines(report);
+  assert.deepEqual(lines.map(l=>l.text),["Brak est rentré.","Lia est rentrée blessée."]);
+  assert.deepEqual(lines.map(l=>l.detail),["Garde du corps : un marchand · réputation +5",
+    "Garde du corps : un marchand · Blessée 2 jours · réputation +2.5 · prime 20 PO (5 PO dues)"]);
+  assert.equal(lines[1].mercenary,lia);
+  ui.logBodyguardReturn(report);
+  assert.deepEqual(logged,[["Brak est rentré.","turn"],["Lia est rentrée blessée.","turn"],
+    ["Garde du corps : renommée de la compagnie +3.","gear"]],"le journal de bord garde les lignes");
 }
+const dayNews=fs.readFileSync(path.join(ROOT,"prototype-web","day-news-ui.js"),"utf8");
+assert.match(dayNews,/for\(const g of ex\.bodyguards\|\|\[\]\) for\(const l of bodyguardReturnLines\(g\)\)/,"le bulletin du matin les montre");
 
 console.log("Garde du corps : niveaux, paiement, offres, retour 50/25/25, départ, absence, prime, réputation, renommée, interface — OK");

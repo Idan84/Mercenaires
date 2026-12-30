@@ -129,6 +129,10 @@ function dayDigest(report){
       detail:[r.gold?"+"+fmt(r.gold)+" PO":"",r.items?r.items+" "+dayPlural(r.items,"objet","objets")+" à l’Intendance":""].filter(Boolean).join(" · "),
       faces:e.memberIds.map(member)});
   }
+  // Le retour d'une garde du corps (Idan, 2026-12-30 : dans le bulletin, pas dans une fenêtre à part) : une ligne par
+  // mercenaire, avec le client (contract-ui.js, bodyguardReturnLines).
+  if(typeof bodyguardReturnLines==="function") for(const g of ex.bodyguards||[]) for(const l of bodyguardReturnLines(g))
+    entries.push({tone:l.issue==="rentre"?"good":"",icon:"back",text:l.text,detail:l.detail,faces:[l.mercenary]});
   for(const e of ex.departed||[]){
     const bodyguard=e.kind==="bodyguard",days=bodyguard?e.offer.days:e.offer.distance;
     entries.push({icon:"march",expedition:e.id,text:bodyguard?"Départ en garde du corps : "+e.offer.client.toLocaleLowerCase("fr"):"Départ pour "+place(e,"le"),

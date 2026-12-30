@@ -2,13 +2,15 @@
 
 // Apprentissage d'un sort à l'École de magie (Idan, 2026-11-02 : « Il faut le manuel. L'école de magie correspondante
 // construite. On parle à un mercenaire pour le convaincre d'apprendre un sort. […] S'il accepte, le manuel est détruit et
-// il occupe une place dans l'école. Il ressort quand il connaît le sort »). Module pur : campaign.js lui donne les salles
+// il occupe une place dans l'école. Il ressort quand il connaît le sort » ; depuis le 2026-12-30, l'apprentissage ne prend
+// plus de place de la salle : il est parallèle à l'entraînement). Module pur : campaign.js lui donne les salles
 // (camp) et appelle advance(state) chaque matin.
 //
 // - Conviction, comme pour l'équipement : chance = 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine
 //   + 0,5 × (école du sort − 50) + l'appui de l'intendant (0,2 × Intendance + 0,25 × affinité envers lui) ; une
-//   tentative par jour ; le capitaine apprend sans test. Accord : le manuel est détruit, il prend une place dans la salle
-//   de l'école du sort jusqu'à la fin ; parti en mission, son apprentissage attend son retour (Idan, 2026-12-01).
+//   tentative par jour ; le capitaine apprend sans test. Accord : le manuel est détruit, il apprend dans la salle de
+//   l'école du sort jusqu'à la fin, sans y prendre de place ; il garde sa salle d'entraînement, sans y rien gagner
+//   (Idan, 2026-12-30) ; parti en mission, son apprentissage attend son retour (Idan, 2026-12-01).
 // - Chaque matin : chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau de la salle), au plus 95 %, avec
 //   X = (Intelligence + école du sort) / 2 + (école du directeur + sa Transmission du savoir) / 10 + Transmission du
 //   professeur / 5. Réussi : il connaît le sort au niveau de la salle (1 à 10) ou, avec un professeur, au niveau du sort
@@ -20,11 +22,11 @@
 // - Affinité avec le capitaine : l'élève +5 s'il accepte, −2 s'il refuse, +10 quand il connaît le sort, −10 si on le
 //   fait sortir ; le professeur +3 s'il accepte, −2 s'il refuse, +5 quand l'élève connaît le sort, −3 si on le libère.
 // - Perfectionner un sort (Idan, 2026-11-02 : « consommer des manuels contre de l'xp de sort ») : un manuel du même sort,
-//   sans test ; le manuel est détruit, il passe une journée dans la salle de l'école du sort (une place prise, au camp)
+//   sans test ; le manuel est détruit, il passe une journée dans la salle de l'école du sort (au camp)
 //   et gagne le lendemain matin 4 000 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + Transmission du
 //   savoir du directeur / 100) XP de sort, sans plafond (Idan, 2026-11-06) ; affinité +2.
-// - Au jour J, on organise J+1 (Idan, 2026-11-02) : à l'accord, il est inscrit pour le lendemain matin (sa place est
-//   réservée, le manuel mis de côté) ; le lendemain matin, il entre à l'École, le manuel est détruit et l'affinité tombe ;
+// - Au jour J, on organise J+1 (Idan, 2026-11-02) : à l'accord, il est inscrit pour le lendemain matin (le manuel mis
+//   de côté) ; le lendemain matin, il entre à l'École, le manuel est détruit et l'affinité tombe ;
 //   d'ici là, on peut annuler (le manuel revient à l'Intendance). Un professeur accepté aujourd'hui enseigne dès demain.
 //   Pas de suite planifiée pendant un apprentissage.
 // - Relance après un refus (Idan, 2026-11-04 ; persuasion.js) : pour l'élève comme pour le professeur, une relance,
@@ -50,7 +52,7 @@
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const TRANSMISSION="Transmission du savoir";
 
-  // camp : { roomOfSchool(school) → { code, name } | null, buildingLevel(state, code), buildingPlaces(state, code),
+  // camp : { roomOfSchool(school) → { code, name } | null, buildingLevel(state, code),
   //          directorOf(state), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (une armure à
   //          l'Académie) } (campaign.js).
   function createSpellStudyRules({reference,random=Math.random,affinity=null,progression=null,camp}={}){
@@ -113,7 +115,7 @@
       if(teachingOf(state,mercenaryId)) return "Il enseigne un sort à l’École de magie.";
       return null;
     }
-    // Les élèves d'une salle : chacun y prend une place, même en pause.
+    // Les élèves d'une salle (ils n'y prennent pas de place, Idan, 2026-12-30), même en pause.
     const learnersOf=(state,roomCode)=>studiesOf(state).filter(s=>s.room===roomCode);
     const learnersIn=(state,roomCode)=>learnersOf(state,roomCode).length;
     const affinityWithCaptain=(state,m)=>Number(affinity?.memberAffinity?.(captainOf(state),m)?.total)||0;
@@ -138,7 +140,6 @@
       if(busy) return no(busy);
       const room=roomFor(check.spell);
       if(!room||!(camp.buildingLevel(state,room.code)>0)) return no("Il faut d’abord construire la "+(room?.name||"salle de cette école")+".");
-      if(learnersIn(state,room.code)>=camp.buildingPlaces(state,room.code)) return no("La "+room.name+" n’a plus de place.");
       if(!retry&&!isCaptain(state,m)&&m.studyOfferDay===state.day) return no("Vous lui en avez déjà parlé aujourd’hui.");
       return {ok:true,spell:check.spell,room};
     }
@@ -215,7 +216,6 @@
       if(busy) return no(busy);
       const room=roomFor(spell);
       if(!room||!(camp.buildingLevel(state,room.code)>0)) return no("Il faut d’abord construire la "+(room?.name||"salle de cette école")+".");
-      if(learnersIn(state,room.code)>=camp.buildingPlaces(state,room.code)) return no("La "+room.name+" n’a plus de place.");
       return {ok:true,spell,room,known};
     }
     // L'XP qu'il gagnera demain matin (salle et directeur d'aujourd'hui).

@@ -45,13 +45,13 @@ assert.deepEqual(study.canStudy(state,student),{ok:true,type:POISONER});
 alchemist.skills.martial[POISONER]=true;
 assert.equal(study.canStudy(state,alchemist).reason,"Il sait déjà empoisonner une arme.");
 
-// Le convaincre, puis il entre le lendemain matin ; une place de l'Alambic ; pas d'armure ni de sort en même temps.
+// Le convaincre, puis il entre le lendemain matin ; sans place (Idan, 2026-12-30) ; pas d'armure ni de sort en même temps.
 dice=[0];
 const accepted=study.offer(state,student.id);
 assert.deepEqual([accepted.accepted,accepted.study.status,accepted.study.startDay],[true,"planned",state.day+1]);
 assert.deepEqual(student.history.log.filter(e=>e.kind==="poison_study").map(e=>e.accepted),[true]);
 assert.equal(rules.studyBusy(state,student),"Il entre au Labo d’alchimie demain matin.");
-assert.equal(study.canStudy(state,second).reason,"Le Labo d’alchimie n’a plus de place.");
+assert.equal(study.canStudy(state,second).ok,true,"pas de limite de places");
 assert.equal(rules.armorStudy.canStudy(state,student).reason,"Il entre au Labo d’alchimie demain matin.");
 dice=[0];
 assert.equal(rules.armorStudy.offer(state,second.id).accepted,true);
@@ -62,7 +62,7 @@ dice=[];
 const [morning]=rules.advanceTime(state,1);
 assert.deepEqual(morning.poisonStudy.started.map(s=>s.mercenary.id),[student.id]);
 assert.equal(rules.studyBusy(state,student),"Il apprend à empoisonner une arme au Labo d’alchimie.");
-assert.ok(!morning.school.entries.some(e=>e.code==="alchemy_lab"),"la seule place de l'Alambic est prise");
+assert.equal(rules.roomPlacesUsed(state,"alchemy_lab"),0,"il ne prend pas de place");
 
 // Le test : X = (Intelligence + Dextérité) / 2 + Résistance au poison (+ l'Alchimiste, s'il sait).
 const active=study.studyOf(state,student.id);
@@ -116,4 +116,4 @@ shown=card.poisonStudyHtml(state);
 assert.match(shown,new RegExp(`>${second.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">Empoisonnement</span>\\s*</div><div class="merc-tile-extra">entre demain matin</div><div class="merc-tile-actions"><button type="button" class="cap-btn"[^>]*>Annuler</button>`));
 assert.match(shown,/data-course="poison" data-armor-stop="poison-/);
 
-console.log("Empoisonnement des armes au Labo : (Intelligence + Dextérité) / 2 + Résistance au poison, l'Alchimiste, une place — OK");
+console.log("Empoisonnement des armes au Labo : (Intelligence + Dextérité) / 2 + Résistance au poison, l'Alchimiste, sans place — OK");

@@ -2,7 +2,7 @@
 
 // Apprentissage d'un sort à l'École de magie (Idan, 2026-11-02) : le manuel et la salle de l'école du sort ; conviction
 // comme pour l'équipement (Δ = 0,5 × affinité + 0,5 × (école − 50) + appui de l'intendant), une fois par jour, le
-// capitaine sans test ; le manuel détruit, une place prise, l'élève reste au camp ; chaque matin 100 / (1 + e^(−(X −
+// capitaine sans test ; le manuel détruit, sans place prise (2026-12-30), l'élève reste au camp ; chaque matin 100 / (1 + e^(−(X −
 // 100)/20)) × (1 + 0,1 × salle), au plus 95 %, X = (Int + école) / 2 + (école du directeur + Transmission) / 10 +
 // Transmission du professeur / 5 ; sort au niveau de la salle ou du professeur × Transmission / 100 ; professeur qui
 // connaît le sort, Δ = (affinité avec le capitaine + affinité envers l'élève) / 2, il reste au camp, on peut le libérer ;
@@ -53,7 +53,7 @@ const book=manual();
 // Affinité avec le capitaine ramenée à 0 (part initiale compensée).
 const neutral=m=>{ m.affinityAcquired=0; m.affinityAcquired=-affinity.memberAffinity(captain,m).total; };
 
-// Il faut la salle de l'école du sort, avec une place.
+// Il faut la salle de l'école du sort.
 assert.equal(study.canStudy(state,mage,book).reason,"Il faut d’abord construire la Salle du Feu.");
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:1,construction:null}};
 assert.equal(study.canStudy(state,mage,book).ok,true);
@@ -107,9 +107,9 @@ assert.ok(state.company.stock.includes(book),"le manuel revient à l'Intendance"
 assert.equal(mage.affinityAcquired,affinityAtAccept);
 state.day+=1; dice=[0];
 assert.equal(study.offer(state,mage.id,book.id).accepted,true);
-// Salle du Feu au niveau 1 : 1 place, réservée ; la suivante attend.
+// Un apprentissage ne prend pas de place de la salle (Idan, 2026-12-30) : un second élève peut apprendre.
 const second=manual();
-assert.equal(study.canStudy(state,other,second).reason,"La Salle du Feu n’a plus de place.");
+assert.equal(study.canStudy(state,other,second).ok,true,"pas de limite de places");
 assert.equal(study.canStudy(state,mage,second).reason,"Il entre à l’École de magie demain matin.","pas de suite planifiée");
 // Le lendemain matin : il entre ; le manuel est détruit, +5 ; premier test le matin suivant.
 state.day+=1;
@@ -247,7 +247,7 @@ assert.equal(other.history.log.at(-1).kind,"study_stopped");
   gone.add(other.id);
   state.day+=1; dice=[0];
   assert.deepEqual([paused.advance(state).started.length,own.status],[0,"planned"],"parti : il n'entre pas");
-  assert.equal(paused.learnersIn(state,own.room),1,"sa place l'attend");
+  assert.equal(paused.learnersIn(state,own.room),1,"son apprentissage l'attend");
   gone.delete(other.id);
   state.day+=1;
   assert.deepEqual([paused.advance(state).started.length,own.status,own.startDay],[1,"active",state.day],"rentré, il entre");
@@ -285,7 +285,7 @@ assert.equal(other.history.log.at(-1).kind,"study_stopped");
   state.company.stock.splice(state.company.stock.indexOf(lastBook),1);
 }
 
-// Dans la campagne : l'élève et le professeur restent au camp ; la place est prise avant l'entraînement libre.
+// Dans la campagne : l'élève et le professeur restent au camp.
 const campaignStudy=rules.spellStudy;
 assert.ok(campaignStudy,"la campagne a ses règles d'apprentissage");
 const fourthBook=manual();
@@ -305,8 +305,14 @@ const [enter]=rules.advanceTime(state,1);
 assert.deepEqual([enter.study.started.length,enter.study.tested.length],[1,0],"il entre ce matin");
 const [report]=rules.advanceTime(state,1);
 assert.ok(report.study&&report.study.tested.length===1,"un test par élève chaque matin");
-assert.ok(!report.school.entries.some(e=>e.id===fourth.id),"l'élève ne fait pas l'entraînement libre");
-assert.ok(!report.school.entries.some(e=>e.code==="magic_room_fire"),"la place de la Salle du Feu est prise");
+assert.ok(!report.school.entries.some(e=>e.id===fourth.id),"l'élève ne gagne rien à l'entraînement");
+// Affecté à une salle, il la garde pendant son apprentissage, sans y rien gagner (Idan, 2026-12-30).
+assert.equal(rules.assignTraining(state,fourth.id,"magic_room_fire").ok,true,"la salle où il apprend : aucune place prise");
+assert.equal(rules.roomPlacesUsed(state,"magic_room_fire"),1,"le seul affecté");
+const [withRoom]=rules.advanceTime(state,1);
+assert.ok(!withRoom.school.entries.some(e=>e.id===fourth.id),"il apprend : rien à l'entraînement");
+assert.equal(rules.trainingRoomOf(state,fourth),"magic_room_fire","il garde sa salle");
+rules.removeTraining(state,fourth.id);
 
 // Interface.
 const deal=fs.readFileSync(path.join(ROOT,"prototype-web","deal-ui.js"),"utf8");
@@ -352,14 +358,14 @@ const ui=new Function("game","$","fmt","esc","campaignRules","manualRules","tave
 const menuBook=manual();
 let menu=ui.studyLearnMenu(menuBook);
 assert.match(menu,/<p class="deal-menu-title">Apprendre à…<\/p><p class="deal-menu-current">Boule de feu · Feu<\/p>/);
-assert.match(menu,/La Salle du Feu n’a plus de place\./);
+assert.doesNotMatch(menu,/n’a plus de place/,"un apprentissage ne prend pas de place (Idan, 2026-12-30)");
 state.company.camp.buildings.magic_room_fire.level=2;
 menu=ui.studyLearnMenu(menuBook);
 assert.match(menu,new RegExp(`data-study-offer="${captain.id}" data-study-item="${menuBook.id}">Apprendre<small>Salle du Feu<\\/small>`));
 assert.match(menu,new RegExp(`data-study-offer="${fifth.id}" data-study-item="${menuBook.id}">Lui proposer<small>Salle du Feu<\\/small>`));
 const list=ui.studyListHtml(state);
 assert.match(list,/<h4>Apprentissages<\/h4>/);
-assert.match(list,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${fourth.id}" data-character-id="${fourth.id}">[\\s\\S]*?>${fourth.name}<\\/button>\\s*<stars><span class="merc-mini-state merc-mini-state--ready" data-bulle="Chance de le savoir demain matin : \\d+ %">Boule de feu<\\/span>\\s*<\\/div><div class="merc-tile-extra">Salle du Feu · jour 2<\\/div>`));
+assert.match(list,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${fourth.id}" data-character-id="${fourth.id}">[\\s\\S]*?>${fourth.name}<\\/button>\\s*<stars><span class="merc-mini-state merc-mini-state--ready" data-bulle="Chance de le savoir demain matin : \\d+ %">Boule de feu<\\/span>\\s*<\\/div><div class="merc-tile-extra">Salle du Feu · jour 3<\\/div>`));
 assert.match(list,/data-study-teacher="[^"]+" data-teacher-id="[^"]+"><b>[^<]+<\/b><small>Transmission \d+<\/small>/,"ceux qui connaissent le sort");
 assert.match(list,/<button type="button" class="cap-btn" data-study-stop="[^"]+" data-bulle="Le manuel est perdu et rien n’est acquis\.">Le faire sortir<\/button>/);
 assert.match(list,/<summary class="cap-btn"[^>]*>Ajouter un professeur<\/summary>/,"les actions en boutons capitaine");

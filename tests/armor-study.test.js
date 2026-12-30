@@ -2,8 +2,8 @@
 
 // Apprendre un port d'armure à l'Académie de la survie (Idan, 2026-11-03 : « comme un sort » ; Force + Endurance :
 // « Parfait » ; « pas de professeur pour ça ») : légère, puis intermédiaire, puis lourde ; le convaincre comme pour un sort ;
-// il entre le lendemain matin, prend une place de la salle principale et reste au camp ; chaque matin, un test ; le
-// Vétéran aide s'il a ce port.
+// il entre le lendemain matin, apprend dans la salle principale (sans y prendre de place) et reste au camp ; chaque
+// matin, un test ; le Vétéran aide s'il a ce port.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -61,8 +61,9 @@ dice=[0];
 const accepted=study.offer(state,novice.id);
 assert.deepEqual([accepted.accepted,accepted.type,accepted.study.status,accepted.study.startDay],[true,"Légère","planned",state.day+1]);
 assert.deepEqual(novice.history.log.filter(e=>e.kind==="armor_study").map(e=>[e.accepted,e.armor]),[[false,"Légère"],[true,"Légère"]]);
-// Une place à l'Académie niveau 1 ; inscrit, il n'apprend pas de sort (il peut partir en mission : Idan, 2026-12-01).
-assert.equal(study.canStudy(state,second).reason,"L’Académie de la survie n’a plus de place.");
+// Un apprentissage ne prend pas de place (Idan, 2026-12-30) : un second peut apprendre ; inscrit, il n'apprend pas de sort
+// (il peut partir en mission : Idan, 2026-12-01).
+assert.equal(study.canStudy(state,second).ok,true,"pas de limite de places");
 assert.equal(rules.studyBusy(state,novice),"Il entre à l’Académie de la survie demain matin.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 // Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
@@ -80,15 +81,15 @@ state.day+=1;
 const again=study.offer(state,novice.id);
 assert.equal(again.accepted,true);
 
-// Le lendemain matin, il entre (+5) ; sa place est prise pour l'entraînement libre ; le premier test le matin suivant.
+// Le lendemain matin, il entre (+5) ; le premier test le matin suivant ; il ne gagne rien à l'entraînement.
 const affinityBefore=novice.affinityAcquired;
 dice=[];
 const [morning]=rules.advanceTime(state,1);
 assert.deepEqual(morning.armorStudy.started.map(s=>[s.mercenary.id,s.affinityDelta]),[[novice.id,5]]);
 assert.equal(novice.affinityAcquired,affinityBefore+5);
 assert.equal(rules.studyBusy(state,novice),"Il apprend à porter une armure à l’Académie de la survie.");
-assert.ok(!morning.school.entries.some(e=>e.code==="survival_academy"),"la seule place est prise");
-assert.ok(!morning.school.entries.some(e=>e.id===novice.id),"il ne s'entraîne pas librement");
+assert.equal(rules.roomPlacesUsed(state,"survival_academy"),0,"il ne prend pas de place");
+assert.ok(!morning.school.entries.some(e=>e.id===novice.id),"il ne s'entraîne pas");
 
 // Le test du matin : X = (Force + Endurance) / 2 − 10 par cran + Transmission du Vétéran / 5 s'il a ce port.
 const active=study.studyOf(state,novice.id);
@@ -182,6 +183,6 @@ study.offer(state,novice.id);
 shown=card.armorStudyHtml(state);
 assert.match(shown,/<h4>Apprentissages<\/h4>/);
 assert.match(shown,new RegExp(`>${novice.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">Armure intermédiaire</span>\\s*</div><div class="merc-tile-extra">entre demain matin</div><div class="merc-tile-actions"><button type="button" class="cap-btn"[^>]*>Annuler</button>`));
-assert.doesNotMatch(shown,/Apprendre une armure/,"plus de place : plus de bouton");
+assert.match(shown,/Apprendre une armure/,"pas de limite de places : le bouton reste (Idan, 2026-12-30)");
 
-console.log("Ports d'armure à l'Académie : convaincre, une place, un test chaque matin, le Vétéran, sortir — OK");
+console.log("Ports d'armure à l'Académie : convaincre, sans place, un test chaque matin, le Vétéran, sortir — OK");

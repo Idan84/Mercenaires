@@ -343,8 +343,8 @@ Par contre, quand ils y sont, ils restent jusqu'à nouvel ordre ») ; il remplac
 - on **affecte** un mercenaire à une salle ou une aile construite, de n'importe quel bâtiment d'entraînement : dans la
   salle, le bouton **Affecter** (à la place de « S'entraîner personnellement ») ; dans Discuter (doc 15), **L'affecter
   à une salle** (le conseil devient un ordre) ; il y reste **jusqu'à nouvel ordre** ;
-- **l'ordre est suivi** s'il reste une place (ceux qui y sont affectés et les élèves qui y apprennent) ; sinon le bouton
-  est grisé : **Plus de place** ; dans Discuter, une salle pleine n'est pas proposée ;
+- **l'ordre est suivi** s'il reste une place (seuls les affectés en prennent une) ; sinon le bouton est grisé : **Plus
+  de place** ; dans Discuter, une salle pleine n'est pas proposée ;
 - le **capitaine** s'affecte comme les autres ; un intendant, un médecin, un directeur ou un maître **ne quitte pas son
   poste** ; nommé à un poste, il quitte sa salle ;
 - **chaque matin, sans test** : tout affecté au camp, ni blessé ni fatigué, ni en train d'apprendre, s'entraîne dans sa
@@ -367,9 +367,13 @@ Par contre, quand ils y sont, ils restent jusqu'à nouvel ordre ») ; il remplac
   salle généraliste, à la **Puissance magique** ; ailleurs, caractéristiques et résistances montent, et une arme, une
   catégorie ou un style fait reculer les autres comme en combat (doc 08) ;
 - chaque maître gagne 20 XP de Transmission du savoir par élève de son bâtiment et par jour ;
-- un affecté reste disponible pour une mission.
+- un affecté reste disponible pour une mission ;
+- **les apprentissages sont parallèles à l'entraînement** (Idan, 2026-12-30 : « Pendant qu'il apprend, il ne gagne
+  rien à l'entraînement, mais conserve son affectation ») : un sort, un port d'armure ou l'empoisonnement **ne prend pas
+  de place** dans la salle où il s'apprend, et n'est plus limité par les places ; l'élève garde sa salle
+  d'entraînement, sans y rien gagner tant qu'il apprend ; sa carte y dit ce qu'il apprend.
 
-**Apprendre un sort** : avec le manuel, dans la salle de l'école du sort, avant l'entraînement, jusqu'à ce que
+**Apprendre un sort** : avec le manuel, dans la salle de l'école du sort (sans y prendre de place), jusqu'à ce que
 l'élève sache ; s'il part en mission, son apprentissage est en pause (§16) ; professeur facultatif ; règles au doc 12.
 
 **Le hall de l'École, replié** (Idan, 2026-12-26 : « un bouton retractable : à l'ouverture, on a à un bandeau à gauche
@@ -468,9 +472,9 @@ l'**apprentissage des armures** (ci-dessous).
 - **dans l'ordre** : légère, intermédiaire, lourde ; **ni manuel ni professeur** : le seul coût est le temps ;
 - **le convaincre**, comme pour un sort : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine** + l'appui
   de l'intendant (50 % à affinité 0) ; une tentative par jour ; le capitaine sans test ;
-- il entre le lendemain matin (annulable d'ici là), prend **une place de la salle principale** avant l'entraînement
-  libre et n'a pas d'autre activité jusqu'à ce qu'il sache (une mission le met en pause : voir « Partir en mission »,
-  §16) ;
+- il entre le lendemain matin (annulable d'ici là), apprend dans la salle principale **sans y prendre de place** (Idan,
+  2026-12-30) et n'a pas d'autre apprentissage ni corvée jusqu'à ce qu'il sache (une mission le met en pause : voir
+  « Partir en mission », §16) ;
 - **chaque matin** : chance = **100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau de l'Académie)**, au plus 95 %, **X =
   (Force + Endurance) / 2 − 10 par cran** (0 légère, 10 intermédiaire, 20 lourde) **+ Transmission du Vétéran / 5** s'il
   a lui-même ce port ; réussi : ce port et ceux d'en dessous. Moyen (Force 54, Endurance 59), Académie 1 : légère 11 %
@@ -505,11 +509,12 @@ rampe aussi. ») ; apprises avec l'**Intelligence**. Les **potions** (préparati
 la fabrication, qui fera monter l'Alchimie.
 
 **Apprendre l'Empoisonnement des armes au Labo** : comme un port d'armure à l'Académie (même conviction, entrée le
-lendemain matin, une place de l'Alambic, pas d'autre activité jusqu'à la fin, même affinité, rien d'acquis s'il sort). Chaque matin,
-chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau du Labo), au plus 95 %, **X = (Intelligence + Dextérité) /
-2 + Résistance au poison + Transmission de l'Alchimiste / 5** s'il a lui-même l'aptitude (la Dextérité « pour pas en
-mettre partout ! »). Labo 1 : ~13 jours pour les 10 % les moins doués, ~7 en médiane (~5 avec un Alchimiste à 48), ~3
-pour les 10 % meilleurs. **Un seul apprentissage à la fois** (sort, armure ou empoisonnement).
+lendemain matin, sans place prise, pas d'autre apprentissage ni corvée jusqu'à la fin, même affinité, rien d'acquis s'il
+sort). Chaque matin, chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau du Labo), au plus 95 %, **X =
+(Intelligence + Dextérité) / 2 + Résistance au poison + Transmission de l'Alchimiste / 5** s'il a lui-même
+l'aptitude (la Dextérité « pour pas en mettre partout ! »). Labo 1 : ~13 jours pour les 10 % les moins doués, ~7 en
+médiane (~5 avec un Alchimiste à 48), ~3 pour les 10 % meilleurs. **Un seul apprentissage à la fois** (sort, armure ou
+empoisonnement).
 
 **La Cabane du bûcheron** — salle principale **Le Billot** : **Haches** (« On fend du bois toute la journée. Le bois,
 lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (corvée, Idan,
@@ -1006,12 +1011,13 @@ cartouche qui permet justement de choisir ») : sur l'écran de mission, son car
 dressage », « À la Cabane »…), le survol ce que devient son activité. Seul le **Cachot** retient un mercenaire.
 
 - **Apprentissage** (sort, port d'armure, empoisonnement, perfectionner) et **dressage** : **en pause** ; il reprend à son
-  retour **une fois reposé** (ni blessé ni fatigué : « Une fois reposé »), là où il en était ; **sa place l'attend**
-  (personne ne la prend). Inscrit pour le lendemain, il entre à son retour, une fois reposé. Un **professeur** parti
-  n'aide pas l'élève tant qu'il n'est pas rentré ; le directeur et les maîtres, à leur poste, aident toujours.
-- **Il ne revient pas** (mort, capturé) : sa place se libère le lendemain matin ; inscrit mais pas encore entré, son
-  manuel revient à l'Intendance, comme pour une annulation ; une monture en dressage retourne à l'enclos.
-- **Corvée** (Cabane, Guilde, Palais) : elle **s'arrête** le matin du départ, sans perte ; il faudra le renvoyer.
+  retour **une fois reposé** (ni blessé ni fatigué : « Une fois reposé »), là où il en était. Inscrit pour le
+  lendemain, il entre à son retour, une fois reposé. Un **professeur** parti n'aide pas l'élève tant qu'il n'est pas
+  rentré ; le directeur et les maîtres, à leur poste, aident toujours.
+- **Il ne revient pas** (mort, capturé) : son apprentissage s'arrête le lendemain matin ; inscrit mais pas encore
+  entré, son manuel revient à l'Intendance, comme pour une annulation ; une monture en dressage retourne à l'enclos.
+- **Corvée** (Cabane, Guilde, Palais) et **salle d'entraînement** : il les **garde** et les reprend à son retour, sans
+  rien y faire pendant la mission (Idan, 2026-12-30).
 
 - **Évaluer les candidats de la Taverne** : comme le tavernier (candidat → catégorie → caractéristique), mais il répond
   par un chiffre, à ±20 % × (1 − Intendance/100) près (doc 14 §7) ; gratuit, et la réponse ne change pas si l'on repose

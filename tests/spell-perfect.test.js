@@ -1,8 +1,8 @@
 "use strict";
 
 // Perfectionner un sort à l'École de magie (Idan, 2026-11-02 : « consommer des manuels contre de l'xp de sort ») : un
-// manuel du même sort, sans test ; le manuel détruit, une journée dans la salle de l'école du sort (une place prise, au
-// camp) ; le lendemain matin, 1 000 × Intelligence / 50 × (1 + 0,1 × salle) × (1 + Transmission du directeur / 100) XP
+// manuel du même sort, sans test ; le manuel détruit, une journée dans la salle de l'école du sort (au camp, sans
+// y prendre de place, Idan, 2026-12-30) ; le lendemain matin, 1 000 × Intelligence / 50 × (1 + 0,1 × salle) × (1 + Transmission du directeur / 100) XP
 // de sort, sans plafond (Idan, 2026-11-06) ; affinité +2.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -39,7 +39,7 @@ mage.spells=[{code:fireball.code,name:fireball.nom,school:"Feu",mastery:20}];
 mage.stats.Intelligence=54;
 const book=manual();
 
-// Conditions : il connaît le sort ; la salle de son école, avec une place ; même au-delà de 100 (sans plafond, 2026-11-06).
+// Conditions : il connaît le sort ; la salle de son école construite ; même au-delà de 100 (sans plafond, 2026-11-06).
 assert.equal(study.canPerfect(state,other,book).reason,"Il ne connaît pas ce sort.");
 assert.equal(study.canPerfect(state,mage,book).reason,"Il faut d’abord construire la Salle du Feu.");
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:3,construction:null}};
@@ -56,14 +56,13 @@ state.company.directorId=director.id;
 assert.equal(study.perfectXp(state,mage,"magic_room_fire"),8312);
 state.company.directorId=null;
 
-// Sans test. Au jour J, on organise J+1 (Idan, 2026-11-02) : inscrit pour demain, le manuel mis de côté, la place
-// réservée ; on peut encore annuler (le manuel revient).
+// Sans test. Au jour J, on organise J+1 (Idan, 2026-11-02) : inscrit pour demain, le manuel mis de côté ; on peut encore annuler (le manuel revient).
 const affinityBefore=Number(mage.affinityAcquired)||0;
 const done=study.perfect(state,mage.id,book.id);
 assert.deepEqual([done.ok,done.xp,done.affinityDelta,done.room.code,done.study.status],[true,5616,0,"magic_room_fire","planned"]);
 assert.ok(!state.company.stock.includes(book),"le manuel est mis de côté");
 assert.equal(study.busyReason(state,mage.id),"Il entre à l’École de magie demain matin.");
-assert.equal(study.learnersIn(state,"magic_room_fire"),1,"la place est réservée");
+assert.equal(study.learnersIn(state,"magic_room_fire"),1,"il est inscrit");
 assert.equal(study.stop(state,done.study.id).cancelled,true);
 assert.ok(state.company.stock.includes(book),"annulé : le manuel revient");
 assert.equal(study.perfect(state,mage.id,book.id).ok,true);

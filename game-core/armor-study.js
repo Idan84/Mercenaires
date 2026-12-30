@@ -10,9 +10,9 @@
 //   une aptitude. Pas de manuel : le seul coût est le temps.
 // - Conviction, comme pour un sort : chance = 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine + l'appui
 //   de l'intendant (0,2 × Intendance + 0,25 × affinité envers lui) ; une tentative par jour ; le capitaine sans test.
-// - Au jour J, on organise J+1 : il entre le lendemain matin (on peut annuler d'ici là) ; il prend une place de la salle
-//   principale, sans entraînement libre ni autre apprentissage, jusqu'à la fin ; parti en mission, en pause (Idan,
-//   2026-12-01).
+// - Au jour J, on organise J+1 : il entre le lendemain matin (on peut annuler d'ici là) ; il apprend dans la salle
+//   principale, sans y prendre de place, ni autre apprentissage, jusqu'à la fin ; il garde sa salle d'entraînement, sans
+//   y rien gagner (Idan, 2026-12-30) ; parti en mission, en pause (Idan, 2026-12-01).
 // - Chaque matin (le premier test le matin suivant son entrée) : chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 ×
 //   niveau du bâtiment), au plus 95 % ;
 //   armure : X = (Force + Endurance) / 2 − 10 par cran au-delà de la légère + Transmission du savoir du Vétéran / 5 s'il a
@@ -52,7 +52,7 @@
   const COURSES={
     armor:{hall:"survival_academy",store:"armorStudies",offerDay:"armorStudyOfferDay",kind:"armor_study",
       text:{build:"Il faut d’abord construire l’Académie de la survie.",known:"Il sait déjà porter une armure lourde.",
-        full:"L’Académie de la survie n’a plus de place.",planned:"Il entre à l’Académie de la survie demain matin.",
+        planned:"Il entre à l’Académie de la survie demain matin.",
         active:"Il apprend à porter une armure à l’Académie de la survie."},
       setup:(k,reference)=>{
         const armor=ArmorPorts.createArmorPorts(reference),malus=k("armor_study.daily.class_malus",10);
@@ -66,7 +66,7 @@
       }},
     poison:{hall:"alchemy_lab",store:"poisonStudies",offerDay:"poisonStudyOfferDay",kind:"poison_study",
       text:{build:"Il faut d’abord construire le Labo d’alchimie.",known:"Il sait déjà empoisonner une arme.",
-        full:"Le Labo d’alchimie n’a plus de place.",planned:"Il entre au Labo d’alchimie demain matin.",
+        planned:"Il entre au Labo d’alchimie demain matin.",
         active:"Il apprend à empoisonner une arme au Labo d’alchimie."},
       setup:k=>{
         const weight=k("poison_study.daily.resistance_weight",1);
@@ -80,7 +80,7 @@
       }}
   };
 
-  // camp : { buildingLevel(state, code), buildingPlaces(state, code), masterOf(state) (le maître du bâtiment ;
+  // camp : { buildingLevel(state, code), masterOf(state) (le maître du bâtiment ;
   //          veteranOf, l'ancien nom), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un autre
   //          apprentissage) } (campaign.js). course : "armor" (par défaut) ou "poison".
   function createAptitudeStudyRules({reference,random=Math.random,affinity=null,progression=null,camp,course="armor"}={}){
@@ -123,7 +123,7 @@
       if(!own) return null;
       return isPlanned(own)?TEXT.planned:TEXT.active;
     }
-    // Les élèves du bâtiment : chacun y prend une place, même en pause.
+    // Les élèves du bâtiment (ils n'y prennent pas de place, Idan, 2026-12-30), même en pause.
     const learnersOf=(state,roomCode)=>roomCode===HALL?studiesOf(state):[];
     const learnersIn=(state,roomCode)=>learnersOf(state,roomCode).length;
     // Ce qu'il apprendrait : un port d'armure (« Légère »…) ou l'aptitude ; null s'il sait déjà tout.
@@ -145,7 +145,6 @@
       if(expedition) return no(Words.missionReason(m,expedition));
       const busy=busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id);
       if(busy) return no(busy);
-      if(learnersIn(state,HALL)>=camp.buildingPlaces(state,HALL)) return no(TEXT.full);
       if(!retry&&!isCaptain(state,m)&&m[COURSE.offerDay]===state.day) return no("Vous lui en avez déjà parlé aujourd’hui.");
       return {ok:true,type};
     }

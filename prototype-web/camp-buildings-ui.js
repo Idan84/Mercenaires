@@ -149,19 +149,25 @@ function campBuildingAction(c,code,level,buttonClass="primary",icons=false){
   return `<div class="building-action"><button type="button" class="${buttonClass}" data-camp-build="${esc(code)}"${lack.any||next.locked||next.busy?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
       <span class="building-cost">${price}${why}</span></div>`;
 }
-// Les élèves d'une salle (Idan, 2026-12-30 : on les y affecte, ils y restent jusqu'à nouvel ordre) : ceux qui y apprennent
-// (un sort, une armure, l'empoisonnement ; campaign.js, roomLearners), puis ceux qu'on y a affectés, avec l'XP gagnée
-// ce matin (xp : null s'il n'a rien gagné aujourd'hui).
+// Les élèves d'une salle (Idan, 2026-12-30 : on les y affecte, ils y restent jusqu'à nouvel ordre ; un apprentissage ne
+// prend pas de place) : ceux qu'on y a affectés, avec l'XP gagnée ce matin (xp : null s'il n'a rien gagné aujourd'hui)
+// et ce qu'il apprend, où que ce soit (pendant qu'il apprend, il ne gagne rien à l'entraînement).
 function schoolStudents(c,code){
   const rules=campaignRules();
-  const learners=(rules.roomLearners?rules.roomLearners(c,code):[]).map(({kind,study:s})=>kind==="spell"?{id:s.studentId,spell:s.spellName}
-    :{id:s.studentId,learn:kind==="armor"?`l’armure ${s.type.toLocaleLowerCase("fr")}`:"l’empoisonnement"});
-  const learning=new Set(learners.map(e=>e.id));
-  const assigned=(rules.roomAssignees?rules.roomAssignees(c,code):[]).filter(m=>!learning.has(m.id)).map(m=>{
+  return (rules.roomAssignees?rules.roomAssignees(c,code):[]).map(m=>{
     const today=rules.schoolEntryOf?.(c,m.id);
-    return {id:m.id,assigned:true,xp:today?.code===code?today.xp:null};
+    return {id:m.id,assigned:true,xp:today?.code===code?today.xp:null,...studentLearning(c,m)};
   });
-  return [...learners,...assigned];
+}
+// Ce qu'il apprend (un sort, une armure, l'empoisonnement) : {spell} ou {learn}, rien s'il n'apprend pas (ou pas encore).
+function studentLearning(c,m){
+  const rules=campaignRules(),spell=rules.spellStudy?.studyOf?.(c,m.id);
+  if(spell&&!rules.spellStudy.isPlanned?.(spell)) return {spell:spell.spellName};
+  const armor=rules.armorStudy?.studyOf?.(c,m.id);
+  if(armor&&!rules.armorStudy.isPlanned?.(armor)) return {learn:`l’armure ${armor.type.toLocaleLowerCase("fr")}`};
+  const poison=rules.poisonStudy?.studyOf?.(c,m.id);
+  if(poison&&!rules.poisonStudy.isPlanned?.(poison)) return {learn:"l’empoisonnement"};
+  return {};
 }
 // Ce qu'il fait dans sa salle aujourd'hui : il apprend, il a gagné son XP, il est en pause (en mission, au repos, retenu
 // ailleurs) ou il commence demain. {label, busy, tip}.

@@ -987,12 +987,6 @@
     const MEMORIAL={code:"memorial",name:reference?.memorial?.panel?.name||"Mémorial",school:"Nécromancie",
       deathsPerLevel:Math.max(1e-9,Tables.constant(reference,"camp.memorial.deaths_per_level",10)),
       places:Math.max(0,Math.floor(Tables.constant(reference,"camp.memorial.places",1)))};
-    // Les élèves qui apprennent dans une salle (un sort, un port d'armure, l'empoisonnement) : chacun y prend une place,
-    // même en pause. [{kind: "spell" | "armor" | "poison", study}], dans cet ordre.
-    function roomLearners(state,code){
-      const of=(kind,rules)=>rules?rules.learnersOf(state,code).map(study=>({kind,study})):[];
-      return [...of("spell",spellStudy),...of("armor",armorStudy),...of("poison",poisonStudy)];
-    }
     // Une salle réservée (les ailes des animaux) : school-training.js, allows.
     const roomAllows=(room,m)=>Training?Training.allows(room,m):!room?.only;
     function trainingRooms(state){
@@ -1027,19 +1021,20 @@
     // ce qui retient un mercenaire ailleurs ; une seule activité à la fois, une seule corvée par jour.
     const agenda=Agenda?Agenda.createAgenda():null;
     const elsewhere=key=>(state,id)=>agenda?agenda.elsewhere(key,state,id):null;
-    // Apprentissage des sorts (Idan, 2026-11-02 ; règles : spell-study.js) : l'élève prend une place dans la salle de
-    // l'école du sort, avant l'entraînement libre ; parti en mission, l'élève est en pause (Idan, 2026-12-01).
+    // Apprentissage des sorts (Idan, 2026-11-02 ; règles : spell-study.js) : l'élève apprend dans la salle de l'école du
+    // sort, sans y prendre de place, parallèlement à son entraînement (Idan, 2026-12-30) ; parti en mission, l'élève est en
+    // pause (Idan, 2026-12-01).
     const spellStudy=Study?Study.createSpellStudyRules({reference,random,affinity,progression,camp:{
       roomOfSchool:school=>{
         const row=[...CAMP_BUILDINGS.values()].find(r=>r.requiert===SCHOOL_HALL&&r.ecole===school);
         return row?{code:row.code,name:row.nom}:null;
       },
-      buildingLevel,buildingPlaces,directorOf,expeditionOf,awayOf:(state,id)=>awayOf(state,id),busyElsewhere:elsewhere("spell")}}):null;
+      buildingLevel,directorOf,expeditionOf,awayOf:(state,id)=>awayOf(state,id),busyElsewhere:elsewhere("spell")}}):null;
     // Apprendre un port d'armure à l'Académie, l'Empoisonnement des armes au Labo d'alchimie (Idan, 2026-11-03 ; règles :
-    // armor-study.js) : une place de la salle principale, avant l'entraînement libre ; en mission, en pause.
+    // armor-study.js) : dans la salle principale, sans y prendre de place (Idan, 2026-12-30) ; en mission, en pause.
     const holderOfPost=key=>state=>Posts?Posts.holderOf(state,Posts.postByKey(key)):null;
     const aptitudeRules=(course,masterKey)=>ArmorStudy?ArmorStudy.createAptitudeStudyRules({reference,random,affinity,progression,course,camp:{
-      buildingLevel,buildingPlaces,expeditionOf,awayOf:(state,id)=>awayOf(state,id),masterOf:holderOfPost(masterKey),busyElsewhere:elsewhere(course)}}):null;
+      buildingLevel,expeditionOf,awayOf:(state,id)=>awayOf(state,id),masterOf:holderOfPost(masterKey),busyElsewhere:elsewhere(course)}}):null;
     const armorStudy=aptitudeRules("armor","veteran");
     const poisonStudy=aptitudeRules("poison","alchemist");
     // Apprivoiser une monture à la Grange du dresseur (Idan, 2026-11-07 ; règles : taming.js) : le Dresseur aide ; parti en
@@ -1277,12 +1272,8 @@
       return code&&!offField(state,m)&&trainingRooms(state).some(room=>room.code===code)?code:null;
     }
     function roomAssignees(state,code){ return rosterOf(state).filter(m=>trainingRoomOf(state,m)===code); }
-    // Les places prises dans une salle : ceux qui y sont affectés et les élèves qui y apprennent (chacun une fois).
-    function roomPlacesUsed(state,code){
-      const ids=new Set(roomAssignees(state,code).map(m=>m.id));
-      for(const {study} of roomLearners(state,code)) ids.add(study.studentId);
-      return ids.size;
-    }
+    // Les places prises dans une salle : ceux qui y sont affectés ; un apprentissage n'en prend pas (Idan, 2026-12-30).
+    function roomPlacesUsed(state,code){ return roomAssignees(state,code).length; }
     // L'ordre est suivi s'il reste une place (Idan, 2026-12-30) ; sinon « Plus de place. ».
     function canAssignTraining(state,m,code){
       if(!m) return {ok:false,reason:"Mercenaire introuvable."};
@@ -2086,7 +2077,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomLearners,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,

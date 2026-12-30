@@ -8,8 +8,9 @@
 //   l'offre du jour en « double carré » (Idan : « L'image d'illustration en carré le texte à côté ») : son image, son
 //   titre et son texte (guard-contract-texts.json, Chatty ; en attendant, la place de l'image, « Un client attend » et
 //   « Descriptif en cours de rédaction »), le montant par jour ; ses tags ne se voient pas (le texte les laisse deviner).
-//   « Affecter » ouvre le registre de la compagnie, avec le filtre « Disponibles » (merc-card-ui.js) ; une carte grisée
-//   dit pourquoi. Puis les gardes sous contrat, chacun sa croix pour le retirer (le contrat est perdu).
+//   « Affecter » ouvre le registre de ceux qui remplissent ses prérequis, avec le filtre « Disponibles »
+//   (merc-card-ui.js) ; une carte grisée dit pourquoi. Puis les gardes sous contrat, chacun sa croix pour le retirer
+//   (le contrat est perdu).
 // - Avant un changement d'équipement qui lui ferait perdre son contrat : un avertissement (Idan : « 2 - Avertissement »).
 const GUARD_HALL="blade_circle",GUARD_KEY="guard";
 const guardCopy=()=>game.referenceData?.guardContractCopy||{};
@@ -37,12 +38,14 @@ function guardContractCards(c){
       <button type="button" class="presence-retirer" data-guard-withdraw="${esc(m.id)}" aria-label="${esc(guardFill(copy.withdraw,{nom:m.name}))}">×</button></div>`;
   }).filter(Boolean);
 }
-// Le registre pour l'offre du jour : la compagnie sans le capitaine, ceux qui remplissent les prérequis d'abord ; son rôle
-// sur sa carte (il le quitte pour ce contrat), ou pourquoi il ne peut pas.
+// Le registre pour l'offre du jour : seulement ceux qui remplissent ses prérequis (Idan, 2026-12-30 : « pour le
+// bouton affecter, on peut directement filtrer les mercenaires qui répondent aux critères ? »), sans le capitaine ;
+// son rôle sur sa carte (il le quitte pour ce contrat), ou pourquoi il ne peut pas (en mission).
 function guardPickCards(c){
   const rules=campaignRules(),offer=rules.guardOffer(c);
-  if(!offer) return [];
-  const members=c.company.roster.filter(m=>m.id!==c.company.captainId&&!m.dungeon&&!rules.guardContractOf(c,m));
+  if(!offer||!rules.guardRules) return [];
+  const members=c.company.roster.filter(m=>m.id!==c.company.captainId&&!m.dungeon&&!rules.guardContractOf(c,m)
+    &&rules.guardRules.meets(offer,m).ok);
   const checks=new Map(members.map(m=>[m,rules.canAssignGuard(c,m)]));
   return rolePickList(c,members).sort((a,b)=>checks.get(b).ok-checks.get(a).ok).map(m=>{
     const check=checks.get(m);

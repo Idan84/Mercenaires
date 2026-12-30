@@ -31,7 +31,7 @@ const state=rules.createCampaign({captain,squad:[2,3,4,5].map(id=>generator.crea
 const [, strong, weak, trainee]=state.company.roster;
 state.company.intendantId=null;
 state.company.camp.buildings={...state.company.camp.buildings,blade_circle:{level:2,construction:null}};
-strong.stats.Force=300; weak.stats.Force=10; strong.sex="femme";
+strong.stats.Force=300; weak.stats.Force=10; trainee.stats.Force=250; strong.sex="femme";
 // Le tag [Fort] au niveau 8 : Force ≥ 200 (25 × 8).
 const offer={id:"guard-ui",day:state.day,level:8,die:2,amount:90,tags:["Fort"],text:null};
 state.company.guardOffer=offer;
@@ -82,7 +82,8 @@ assert.match(brick.panneau,/<p class="guard-offer-text">Il faut porter mes malle
 offer.text=null;
 assert.equal(copy.requirements,undefined,"plus de prérequis à l'écran");
 
-// 3. Le registre : la case « Disponibles » cochée (sans rôle seulement), le capitaine jamais ; une carte grisée dit pourquoi.
+// 3. Le registre : seulement ceux qui remplissent les prérequis (Idan, 2026-12-30 : « on peut directement filtrer les
+// mercenaires qui répondent aux critères ? ») ; la case « Disponibles » cochée (sans rôle seulement), le capitaine jamais.
 run("guardView.pick=true");
 brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
 assert.match(brick.panneau,/<input type="checkbox" data-pick-free="guard" checked>/);
@@ -90,12 +91,17 @@ const ids=html=>[...html.matchAll(/data-guard-assign="(\d+)"/g)].map(m=>Number(m
 assert.ok(!ids(brick.panneau).includes(captain.id),"pas le capitaine");
 assert.ok(!ids(brick.panneau).includes(trainee.id),"Disponibles : pas l'élève du Cercle");
 assert.match(brick.panneau,new RegExp(`data-guard-assign="${strong.id}"[^>]*>`));
-assert.match(brick.panneau,new RegExp(`data-guard-assign="${weak.id}" disabled`),"il ne remplit pas les prérequis");
-assert.match(brick.panneau,/ne remplit pas les prérequis/);
-assert.ok(ids(brick.panneau).indexOf(strong.id)<ids(brick.panneau).indexOf(weak.id),"ceux qui peuvent d'abord");
+assert.ok(!ids(brick.panneau).includes(weak.id),"il ne remplit pas les prérequis : pas dans le registre");
+assert.doesNotMatch(brick.panneau,/ne remplit pas les prérequis/);
 run("rolePick.free=false");
-assert.ok(ids(run('guardBrick({c:state,code:"blade_circle",level:2})').panneau).includes(trainee.id),"décoché : tout le monde");
+brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
+assert.ok(ids(brick.panneau).includes(trainee.id),"décoché : aussi ceux qui ont un rôle");
+assert.ok(!ids(brick.panneau).includes(weak.id));
 run("rolePick.free=true");
+// Personne ne les remplit (niveau 20 : Force ≥ 500).
+offer.level=20;
+assert.match(run('guardBrick({c:state,code:"blade_circle",level:2})').panneau,/Personne à affecter\./);
+offer.level=8;
 
 // 4. Affecter, puis retirer : le journal le dit ; sa carte et sa croix.
 run(`assignGuardOrder(${strong.id})`);

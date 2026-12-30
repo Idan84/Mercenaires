@@ -21,7 +21,8 @@ const files=Object.fromEntries([...block.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)
 assert.equal(files.dungeonDialogue,"dungeon-dialogue.json","le jeu charge les textes");
 const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
 const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
-assert.deepEqual(["cells_per_level","entry_affinity","daily_affinity"].map(k=>constant("camp.dungeon."+k)),[1,-10,-2]);
+assert.deepEqual(["cells_per_level","entry_affinity","daily_affinity"].map(k=>constant("camp.dungeon."+k)),[undefined,-10,-2],
+  "les cellules : la règle de tous les lieux (Idan, 2026-12-30)");
 assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
 const row=reference.campBuildings.rows.find(r=>r.code==="dungeon");
 assert.deepEqual([row.nom,row.niveaux,row.prix_base,row.jours_base,row.requiert,row.places,row.entraine],["Le Cachot",10,800,2,null,false,null]);
@@ -38,11 +39,11 @@ const [, steward, worker, student, master, other]=state.company.roster;
 const aff=m=>Number(m.affinityAcquired)||0;
 assert.equal(rules.agenda.keys()[0],"dungeon","sa raison d'abord : « Il est au cachot. »");
 
-// Il faut le Cachot ; 1 cellule par niveau ; ni le capitaine, ni un mercenaire en mission.
+// Il faut le Cachot ; 1 + 2 + … + niveau cellules (Idan, 2026-12-30) ; ni le capitaine, ni un mercenaire en mission.
 assert.equal(dungeon.canJail(state,steward).reason,"Il faut d’abord construire le Cachot.");
 state.company.camp.buildings={dungeon:{level:3,construction:null},lumber_camp:{level:1,construction:null},
   survival_academy:{level:1,construction:null},ludus:{level:1,construction:null}};
-assert.equal(dungeon.cells(state),3);
+assert.equal(dungeon.cells(state),6);
 assert.equal(dungeon.canJail(state,captain).reason,"Le capitaine n’ira pas au cachot.");
 
 // L'intendant, avec une corvée… non : un mercenaire ne tient qu'une chose ; l'intendant perd son poste, le bûcheron sa corvée,
@@ -71,7 +72,10 @@ assert.equal(rules.lumberjacks.entryOf(state,worker.id),null);
 assert.deepEqual(dungeon.jail(state,student.id).left,["training","armor"]);
 assert.equal(rules.armorStudy.studyOf(state,student.id),null);
 assert.deepEqual([steward,worker,student].map((m,i)=>aff(m)-before[i]),[-10,-10,-10]);
+// Plein : au niveau 2, trois cellules pour trois prisonniers (le temps du test ; six au niveau 3).
+state.company.camp.buildings.dungeon.level=2;
 assert.equal(dungeon.canJail(state,master).reason,"Le Cachot est plein.");
+state.company.camp.buildings.dungeon.level=3;
 assert.equal(dungeon.jail(state,steward.id).reason,"Il est déjà au cachot.");
 
 // Au cachot : pas de salaire ; ni mission, ni entraînement, ni corvée, ni apprentissage, ni poste.
@@ -113,6 +117,7 @@ const MercenairesRecruitDialogue=require("../game-core/recruit-dialogue.js");
 const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","MercenairesRecruitDialogue","renderReputationStars",
   fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","dungeon-ui.js"),"utf8")+"\nreturn {dungeonHtml,dungeonChoiceHtml};")(
   {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,MercenairesRecruitDialogue,()=>"");
+state.company.camp.buildings.dungeon.level=2; // trois cellules, trois prisonniers
 const full=ui.dungeonHtml(state);
 assert.doesNotMatch(full,/Envoyer au cachot/,"plein : plus de bouton");
 assert.match(full,new RegExp(`<h4>Au cachot \\(3 / 3\\)</h4><div class="merc-tiles">[\\s\\S]*>${worker.name}</button>\\s*<span class="merc-mini-state merc-mini-state--busy">depuis 1 jour</span>[\\s\\S]*<button type="button" class="cap-btn" data-dungeon-release="${worker.id}">Libérer`));

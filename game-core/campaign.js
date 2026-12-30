@@ -70,6 +70,8 @@
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les tirages au hasard (random.js).
   const Random=globalThis.MercenairesRandom||require("./random.js");
+  // Les places d'un lieu du camp (camp-places.js : 1 + 2 + … + niveau).
+  const CampPlaces=globalThis.MercenairesCampPlaces||require("./camp-places.js");
   // Sauvegarde : l'état de partie complet, sérialisé en JSON avec un format et une version.
   // La trace de génération des mercenaires (détail de calcul pour le Design Lab, ~85 % du poids)
   // n'est pas sauvegardée : un mercenaire passe d'environ 36 Ko à 5 Ko.
@@ -928,20 +930,14 @@
     function campRoomCodes(parent){ return [...CAMP_BUILDINGS.values()].filter(row=>row.requiert===parent).map(row=>row.code); }
     function buildingLevel(state,code){ return Number(state?.company?.camp?.buildings?.[code]?.level)||0; }
     function buildingWork(state,code){ return state?.company?.camp?.buildings?.[code]?.construction||null; }
-    // Les places d'un lieu à un niveau (Idan, 2026-12-30 : « Le gain de niveau ne donne pas +1 place, mais +n places (n
-    // étant le niveau) ») : 1 + 2 + … + niveau, 55 au niveau 10 ; la même règle pour les salles d'entraînement et pour le
-    // travail (lumber.js) ; ni le Dortoir ni le Dispensaire.
-    function placesAt(level){ const n=Math.max(0,Math.floor(Number(level)||0)); return n*(n+1)/2; }
-    // Les places d'un bâtiment ou d'une salle (colonne places) ; aucune avant la construction.
+    // Les places d'un lieu à un niveau : 1 + 2 + … + niveau, 55 au niveau 10 (camp-places.js, la règle de tous les lieux).
+    const placesAt=CampPlaces.placesAt;
+    // Les places d'un bâtiment ou d'une salle (colonne places) ; aucune avant la construction. La ligne d'amélioration dit
+    // celles que le niveau suivant ajoute (camp-buildings-ui.js, campUpgradeGain).
     function buildingPlaces(state,code){ return buildingPlacesAt(code,buildingLevel(state,code)); }
-    // La ligne d'amélioration dit celles que le niveau suivant ajoute (camp-buildings-ui.js, campUpgradeGain).
-    function buildingPlacesAt(code,level){
-      const row=CAMP_BUILDINGS.get(code);
-      // Les ailes de la Grange (Idan, 2026-11-07) : on s'y entraîne avec son animal, qui a sa place (stables.js).
-      if(animalWing(row)) return level*Number(row.places_par_niveau);
-      return row?.places?placesAt(level):0;
-    }
-    function animalWing(row){ return Number(row?.places_par_niveau)>0&&Boolean(row?.entraine); }
+    function buildingPlacesAt(code,level){ return CAMP_BUILDINGS.get(code)?.places?placesAt(level):0; }
+    // Les ailes de la Grange (Idan, 2026-11-07) : on s'y entraîne avec son animal, qui y loge (stables.js).
+    function animalWing(row){ return Boolean(row?.places)&&Boolean(Stables)&&row.requiert===Stables.BARN; }
     // Une salle à la fois (Idan, 2026-12-26 : « Que ce soit pour la magie ou le ludus, on ne peut construire qu'une salle
     // à la fois, comme le dortoir ») : la salle de ce bâtiment qui est en chantier (construction ou amélioration), ou null.
     function roomInWork(state,parent,except=null){
@@ -1002,7 +998,7 @@
     // qui fait le gain (apprend_avec du bâtiment).
     // Un bâtiment sans places à lui compte aussi s'il a une salle d'entraînement : les Bains chauds et leur Sauna (Idan,
     // 2026-11-04) ; sa salle principale, sans places, n'entraîne rien.
-    const hasPlaces=row=>Boolean(row?.places)||animalWing(row);
+    const hasPlaces=row=>Boolean(row?.places);
     const TRAINING_HALLS=[...CAMP_BUILDINGS.values()].filter(row=>!row.requiert
       &&(hasPlaces(row)||campRoomCodes(row.code).some(code=>hasPlaces(CAMP_BUILDINGS.get(code))))).map(row=>row.code);
     const MEMORIAL={code:"memorial",name:reference?.memorial?.panel?.name||"Mémorial",school:"Nécromancie",
@@ -1075,7 +1071,7 @@
     // Cabane du bûcheron (Idan, 2026-11-03) et Guilde des mineurs (Idan, 2026-11-04) (règles : lumber.js) : les bûcherons et
     // les mineurs du jour, retenus au camp toute la journée ; le bois et la pierre de la journée (Idan, 2026-11-18).
     const campWorkRules=course=>Lumber?Lumber.createLumberRules({reference,random,affinity,course,camp:{
-      buildingLevel,placesAt,expeditionOf,offField:(state,m)=>offField(state,m),companyLevel:state=>companyRenownLevel(state),
+      buildingLevel,expeditionOf,offField:(state,m)=>offField(state,m),companyLevel:state=>companyRenownLevel(state),
       // Un seul rôle (Idan, 2026-12-30) : lui donner ce travail lui retire l'autre (roles.js).
       leaveRole:(state,id)=>{ const m=rosterOf(state).find(x=>x.id===id); if(m&&Roles) Roles.vacate(state,m,{keep:"work:"+course}); },
       busyElsewhere:(state,id)=>dungeonRules?.busyReason(state,id)||null,

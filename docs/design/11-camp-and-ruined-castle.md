@@ -442,7 +442,7 @@ salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de 
 du corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
 expérience » à la Cantine. **Toujours une phrase** (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours
 y en avoir une et on doit la remplir » ; « Court, compréhensible sans donner de chiffres précis sur les progres ») : un
-principe, jamais un chiffre (« Plus de bois, progrès plus rapides » à la Cabane, « Une cellule de plus » au Cachot,
+principe, jamais un chiffre (« Plus de bois, progrès plus rapides » à la Cabane, « Plus de cellules » au Cachot,
 « Ses salles peuvent monter d’un niveau » à la Grange). Rien sous le nom du parchemin (doc 23). **Puis** le prix
 (or, bois, pierre, jours) et les esclaves ; grisée s'il manque de quoi payer, si le bâtiment parent est trop bas ou si
 une autre salle est en chantier.
@@ -650,9 +650,11 @@ Données : `data/reference/mounts.json` ; fiches des animaux : doc 04.
 - **Grange du dresseur** : à construire, puis 10 niveaux au barème habituel. Son maître, le **Dresseur** (Animal,
   Intelligence, Charisme, Intimidation), nommé comme les autres maîtres et choisi sur son Compagnon animal, aide à
   apprivoiser.
-- **Ses ailes**, au plus au niveau de la Grange, mêmes prix et durées, **2 places par niveau** chacune (20 au niveau
-  10) ; chaque animal loge dans la sienne : **Écuries** (chevaux, licorne, Pégase), **Chenil** (loup, cerbère, molosse),
-  **Serre** (les papillons), **Souille** (les bêtes à cornes, 2026-11-16). On s'entraîne à la Serre avec son papillon
+- **Ses ailes**, au plus au niveau de la Grange, mêmes prix et durées, chacune avec **les places de tous les lieux**
+  (1 + 2 + … + niveau, 55 au niveau 10 ; Idan, 2026-12-30 : « Je veux pleins de dragons »), pour les animaux qui y
+  logent comme pour ceux qui s'y entraînent ; chaque animal loge dans la sienne : **Écuries** (chevaux, licorne,
+  Pégase), **Chenil** (loup, cerbère, molosse), **Serre** (les papillons), **Souille** (les bêtes à cornes,
+  2026-11-16). On s'entraîne à la Serre avec son papillon
   (Papillons et Compagnon animal), à la Souille avec sa bête (**Bêtes à cornes** et Compagnon animal). Le Nid de griffon
   viendra avec le griffon. Cinq ailes de plus (Idan, 2026-12-26), mêmes prix, durées et places, chacune avec sa
   compétence : la **Volière** (les rapaces, Rapaces), la **Tanière** (les dragons, Dragons), la **Toile** (les
@@ -891,7 +893,8 @@ les trophées.
 
 ## 11 — Prison
 
-**Le Cachot** (Idan, 2026-11-04) — 10 niveaux, barème habituel, **1 cellule par niveau** :
+**Le Cachot** (Idan, 2026-11-04) — 10 niveaux, barème habituel, **1 + 2 + … + niveau cellules** (55 au niveau 10 ;
+Idan, 2026-12-30 : « et de prisonniers (pour les nourrir..) ») :
 
 - **qui** : tout membre, sauf le capitaine et ceux qui partent ou sont partis en mission ; depuis le Cachot, ou quand
   une relance a échoué (« Au cachot ! ») ;

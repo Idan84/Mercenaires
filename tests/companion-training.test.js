@@ -45,7 +45,7 @@ give(rider, horse);
 const rooms = () => rules.trainingRooms(state);
 const room = code => rooms().find(r => r.code === code);
 assert.deepEqual(rooms().filter(r => r.building === "trainer_barn").map(r => [r.code, r.trains, r.learnWith, r.places, r.animal]),
-  [["trainer_stables", "Équidés", "Charisme, Intelligence, Intimidation", 4, true], ["trainer_kennel", "Canidés", "Charisme, Intelligence, Intimidation", 2, true]],
+  [["trainer_stables", "Équidés", "Charisme, Intelligence, Intimidation", 3, true], ["trainer_kennel", "Canidés", "Charisme, Intelligence, Intimidation", 1, true]],
   "dans l'entraînement libre ; la Grange elle-même n'entraîne rien ; places : celles des animaux");
 assert.deepEqual([...room("trainer_kennel").only], [wolfMan.id], "le Chenil : celui qui y a son loup apprivoisé");
 assert.deepEqual([...room("trainer_stables").only], [rider.id]);

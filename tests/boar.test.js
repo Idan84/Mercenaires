@@ -40,8 +40,8 @@ assert.deepEqual([draz.culture, draz.vend.some(v => v.type === "mount" && v.obje
 
 // 2. La Souille : une aile de la Grange, comme le Chenil.
 const wallow = reference.campBuildings.rows.find(r => r.code === "trainer_wallow"), kennel = reference.campBuildings.rows.find(r => r.code === "trainer_kennel");
-assert.deepEqual([wallow.nom, wallow.requiert, wallow.entraine, wallow.places_par_niveau, wallow.prix_base, wallow.niveaux, wallow.jours],
-  ["La Souille", "trainer_barn", "Bêtes à cornes", kennel.places_par_niveau, kennel.prix_base, kennel.niveaux, kennel.jours]);
+assert.deepEqual([wallow.nom, wallow.requiert, wallow.entraine, wallow.places, wallow.prix_base, wallow.niveaux, wallow.jours],
+  ["La Souille", "trainer_barn", "Bêtes à cornes", kennel.places, kennel.prix_base, kennel.niveaux, kennel.jours]);
 let seed = 116;
 const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 Math.random = random;

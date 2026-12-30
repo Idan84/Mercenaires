@@ -32,8 +32,8 @@ const sheet = code => reference.mounts.rows.find(r => r.code === code);
 
 // 1. La Serre et les fiches.
 const serre = reference.campBuildings.rows.find(r => r.code === "trainer_greenhouse"), kennel = reference.campBuildings.rows.find(r => r.code === "trainer_kennel");
-assert.deepEqual([serre.nom, serre.requiert, serre.places_par_niveau, serre.entraine, serre.prix_base, serre.niveaux],
-  ["La Serre", "trainer_barn", 2, "Papillons", kennel.prix_base, kennel.niveaux], "une aile de la Grange, comme le Chenil");
+assert.deepEqual([serre.nom, serre.requiert, serre.places, serre.entraine, serre.prix_base, serre.niveaux],
+  ["La Serre", "trainer_barn", true, "Papillons", kennel.prix_base, kennel.niveaux], "une aile de la Grange, comme le Chenil");
 const [telepathe, veneneux, geant] = ["papillon_telepathe", "papillon_veneneux", "papillon_geant"].map(sheet);
 for (const s of [telepathe, veneneux, geant]) {
   assert.deepEqual([s.espece, s.logement, s.physiologie.Vol, s.compagnon], ["Papillons", "trainer_greenhouse", true, true], s.code);
@@ -68,7 +68,7 @@ assert.deepEqual([venom.items[0].template.empoisonne, venom.items[0].template.sa
 const values = createItemValues({reference});
 assert.deepEqual(["Papillon télépathe", "Papillon vénéneux", "Papillon géant"].map(n => values.value(generator.createItemByName("mount", n))), [900, 1200, 3000]);
 const stable = createStableRules({reference, random, makeItem: (type, name) => generator.createItemByName(type, name)});
-const state = {day: 3, company: {gold: 0, stock: [], roster: [], camp: {buildings: {trainer_barn: {level: 1}, trainer_greenhouse: {level: 1}}}}};
+const state = {day: 3, company: {gold: 0, stock: [], roster: [], camp: {buildings: {trainer_barn: {level: 2}, trainer_greenhouse: {level: 2}}}}};
 assert.equal(stable.houseOf("papillon_telepathe"), stable.GREENHOUSE);
 assert.equal(stable.houseWords(stable.GREENHOUSE).at, "à la Serre");
 state.company.stock.push({...generator.createItemByName("mount", "Papillon télépathe"), id: "a"}, {...generator.createItemByName("mount", "Papillon vénéneux"), id: "b"});

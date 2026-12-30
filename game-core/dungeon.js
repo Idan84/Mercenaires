@@ -5,7 +5,7 @@
 // Surtout qu'au cachot, on n'a pas de salaire… D'ailleurs le capitaine peut envoyer n'importe qui au cachot » ; « Parfait
 // pour tout. Non l'affinité ne revient pas après ») :
 //
-// - 1 cellule par niveau (camp.dungeon.cells_per_level) ;
+// - 1 + 2 + … + niveau cellules (Idan, 2026-12-30 : « Je veux pleins de dragons et de prisonniers » ; camp-places.js) ;
 // - n'importe quel membre, sauf le capitaine et ceux qui partent ou sont partis en mission ; tout de suite, jusqu'à ce
 //   qu'on le libère ; il ne compte nulle part, ni au dortoir ni à la Cantine (Idan, 2026-12-27 ; campaign.js,
 //   dormitoryUsed ; canteen.js) ;
@@ -24,6 +24,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Words){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les cellules (camp-places.js, la règle de tous les lieux).
+  const CampPlaces=globalThis.MercenairesCampPlaces||require("./camp-places.js");
   const HALL="dungeon";
   // Au cachot ? (les autres modules le regardent directement : intendant, médecin, maîtres, lieutenant.)
   const isJailed=m=>Boolean(m?.dungeon);
@@ -32,7 +34,6 @@
   function createDungeonRules({reference,camp}={}){
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
-      perLevel:k("camp.dungeon.cells_per_level",1),
       entry:k("camp.dungeon.entry_affinity",-10),
       daily:k("camp.dungeon.daily_affinity",-2)
     };
@@ -41,7 +42,7 @@
     const no=reason=>({ok:false,reason});
     const shift=(m,delta)=>{ m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta; return delta; };
 
-    const cells=state=>Math.max(0,(Number(camp.buildingLevel(state,HALL))||0)*C.perLevel);
+    const cells=state=>CampPlaces.placesAt(camp.buildingLevel(state,HALL));
     const prisoners=state=>rosterOf(state).filter(isJailed);
     // Pour l'agenda : au cachot, aujourd'hui comme demain.
     const busyReason=(state,mercenaryId)=>isJailed(memberOf(state,mercenaryId))?"Il est au cachot.":null;

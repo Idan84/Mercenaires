@@ -35,6 +35,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(Stars,Words){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les places (camp-places.js, la règle de tous les lieux).
+  const CampPlaces=globalThis.MercenairesCampPlaces||require("./camp-places.js");
   const HALL="lumber_camp";
   const COURSES={
     lumber:{hall:"lumber_camp",key:"lumberjacks",prefix:"camp.lumber",resource:"wood",text:{
@@ -52,7 +54,7 @@
   };
 
   // course : "lumber" (Cabane, par défaut), "mine" (Guilde) ou "palace" (Palais des plaisirs).
-  // camp : { buildingLevel(state, code), placesAt(niveau) → ses places, expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un
+  // camp : { buildingLevel(state, code), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un
   //          apprentissage, l'autre corvée), offField(state, m) (intendant, médecin, maîtres : à leur poste),
   //          companyLevel(state) → étoiles de renommée de la compagnie (1 à 15), masterOf(state) → le Maître des plaisirs }
   //          (campaign.js).
@@ -94,7 +96,7 @@
       }
       return list;
     }
-    const slots=state=>camp.placesAt(camp.buildingLevel(state,hall));
+    const slots=state=>CampPlaces.placesAt(camp.buildingLevel(state,hall));
     const entryOf=(state,id)=>entriesOf(state).find(e=>e.id===id)||null;
     const working=(state,day=state.day)=>entriesOf(state).filter(e=>e.startDay<=day);
     function busyReason(state,mercenaryId){

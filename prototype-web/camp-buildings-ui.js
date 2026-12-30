@@ -58,17 +58,13 @@ function dormitoryPlacesLine(c){
 // Ce que fait le niveau atteint, en quelques mots. D'abord les lignes du lieu dans les données (camp-buildings.json,
 // effets_niveau), les mêmes que sous le sous-titre de son parchemin (parchemin-ui.js, effectLines) : les Bains, la Tour
 // de guet, le Cercle des Fines Lames… (audit, Idan, 2026-12-27 : « fatigue −2 jours » ici, « Fatigue réduite de 2 jours »
-// sur le parchemin). Sans ligne dans les données : le Dispensaire (Idan, 2026-11-01) et les logements des animaux.
+// sur le parchemin). Sans ligne dans les données : le Dispensaire (Idan, 2026-11-01) ; les ailes de la Grange ont
+// leurs places comme les autres salles (camp-places.js).
 function campBuildingEffectText(code,effects,c=game.campaign){
   const lines=typeof parcheminUi!=="undefined"&&c?parcheminUi.effectLines(c,code):[];
   // Dans une phrase (« Niveau 3 · fatigue réduite… », « terminé (fatigue réduite…) ») : la première lettre en minuscule.
   if(lines.length) return lines.map(l=>l.charAt(0).toLocaleLowerCase("fr")+l.slice(1)).join(" · ");
   if(code==="dispensary") return `blessures −${fmt(Math.round((1-effects.woundFactor)*100))} %`;
-  // Les Écuries et le Chenil (Idan, 2026-11-07) : deux places par niveau pour les animaux ; on s'y entraîne aussi avec
-  // son animal : les places prises le disent (campBuildingLevelState).
-  const animalPlaces=code==="trainer_kennel"?effects.kennelPlaces:code==="trainer_greenhouse"?effects.greenhousePlaces
-    :code==="trainer_wallow"?effects.wallowPlaces:effects.stablePlaces;
-  if(Number(campaignRules().campBuildingRow(code)?.places_par_niveau)>0&&animalPlaces&&!campaignRules().campBuildingRow(code)?.entraine) return `${fmt(animalPlaces)} place${animalPlaces>1?"s":""}`;
   return "";
 }
 // Ce que le niveau suivant apporte, la ligne sous « Améliorer » à la place de « Niveau N » (Idan, 2026-12-26 : « un

@@ -73,11 +73,12 @@ assert.ok(cerberi[1].points > 3 * reference.enemyArchetypes.rows.find(r => r.cod
 
 // 3. Le Chenil : un molosse prend une demi-place.
 const stable = createStableRules({reference, random, makeItem: (type, name) => generator.createItemByName(type, name)});
-const state = {day: 5, company: {gold: 0, stock: [], roster: [], camp: {buildings: {trainer_barn: {level: 1}, trainer_kennel: {level: 1}}}}};
-assert.equal(stable.places(state, stable.KENNEL), 2);
+// Niveau 2 : 1 + 2 places (Idan, 2026-12-30 ; camp-places.js).
+const state = {day: 5, company: {gold: 0, stock: [], roster: [], camp: {buildings: {trainer_barn: {level: 2}, trainer_kennel: {level: 2}}}}};
+assert.equal(stable.places(state, stable.KENNEL), 3);
 const dog = () => ({...generator.createItemByName("mount", "Molosse"), id: "d" + Math.random(), owner: null});
-state.company.stock.push(dog(), dog(), dog());
-assert.equal(stable.used(state, stable.KENNEL), 1.5, "trois molosses : une place et demie");
+state.company.stock.push(dog(), dog(), dog(), dog(), dog());
+assert.equal(stable.used(state, stable.KENNEL), 2.5, "cinq molosses : deux places et demie");
 assert.equal(stable.canStore(state, dog()).ok, true, "encore un molosse");
 assert.equal(stable.canStore(state, {...generator.createItemByName("mount", "Loup"), id: "w"}).ok, false, "pas un loup");
 const admitted = stable.admit(state, [{code: "molosse"}, {code: "molosse"}]);

@@ -3,6 +3,8 @@
 // Silhouettes d'équipement (Idan, 2026-10-21) : une image par peuple et par sexe, déposée sur Hostinger
 // (media/Avatars_Equipements, api/silhouettes.php), affichée en multiply à la place du mannequin.
 const assert=require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs=require("node:fs");
 const path=require("node:path");
 const root=path.resolve(__dirname,"..");

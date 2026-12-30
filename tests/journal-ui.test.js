@@ -1,6 +1,8 @@
 "use strict";
 
 const assert=require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs=require("node:fs"),path=require("node:path");
 const campaign=require("../game-core/campaign.js");
 const read=file=>fs.readFileSync(path.join(__dirname,"..","prototype-web",file),"utf8");
@@ -70,7 +72,6 @@ book.combat({expeditionId:4,contract:{fields:{lieu:"Pont"}},players:[{character:
 assert.equal(book.all()[0].e.results[0],"Blessure");
 assert.equal(book.all()[0].e.faces[0].stats,undefined);
 // Une morte au combat : « Morte au combat », et « Morte » à la place de « Absente » (Idan, 2026-12-27).
-globalThis.MercenairesRecruitDialogue=require("../game-core/recruit-dialogue.js");
 globalThis.memorialRules=()=>({entryOf:(c,id)=>id===77?{id}:null});
 book.combat({expeditionId:5,contract:{},players:[{character:person}],
   aftermath:{results:[{id:1},{id:77,name:"Runa Dahl",sex:"Femme",dead:true}]}},false);
@@ -78,7 +79,7 @@ assert.deepEqual(book.all()[0].e.results,["Retour du combat","Morte au combat"])
 book.open();
 click("pick:0");
 assert.match(story(),/Runa Dahl<small>Morte au combat<\/small><\/strong><b>Morte<\/b>/);
-delete globalThis.MercenairesRecruitDialogue;delete globalThis.memorialRules;
+delete globalThis.memorialRules;
 // Plus d'onglet × : un clic hors du livre (sur le fond du dialogue) le ferme (Idan, 2026-12-27).
 assert.doesNotMatch(dialog.innerHTML,/booktab|Fermer le journal/);
 dialog.click({target:dialog,stopPropagation(){}});

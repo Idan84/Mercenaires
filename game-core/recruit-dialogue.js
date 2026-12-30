@@ -11,6 +11,10 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesRecruitDialogue=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   // Les questions sur lui (« Puis-je en savoir plus sur vous ? »), dans l'ordre du menu.
   const ABOUT_QUESTIONS=["title","tags","set1","set2","armor","magic"];
 
@@ -62,16 +66,14 @@
       return key===name?value:capitalize(value);
     });
   }
+  // Une phrase pour un mercenaire, la même partout (inventaire d'uniformisation, A12 et C6) : {prenom}, {nom} et l'accord
+  // selon son sexe ; vars complète ou remplace. m absent : prénom et nom vides, au masculin.
+  function fillFor(m,template,vars={}){
+    return fill(template,{prenom:firstName(m),nom:m?.name||"",...vars},isFemale(m));
+  }
 
   // Choix stable d'une variante : un même mercenaire répond toujours de la même façon.
-  function hash(text){
-    let h=2166136261;
-    for(const ch of String(text)){
-      h^=ch.codePointAt(0);
-      h=Math.imul(h,16777619);
-    }
-    return h>>>0;
-  }
+  const hash=Random.hash;
 
   function createRecruitDialogue({reference}={}){
     const copy=reference?.tavernDialogue||{};
@@ -80,23 +82,20 @@
     // Deux armes identiques (Idan, 2026-11-24 : « On met les deux, ça rend les dialogues plus vivants ! ») : « deux
     // nunchakus » ou « un nunchaku dans chaque main », une chance sur deux, stable pour un même mercenaire.
     const weaponPairs=new Map((copy.weapons||[]).map(r=>[r.nom,[r.deux,r.chaque_main].filter(Boolean)]));
-    const constant=(code,fallback)=>{
-      const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    };
+    const constant=Tables.constants(reference);
     const AFFINITY_WORD=constant("tavern.affinity_word.threshold",33.3);
 
     function say(list,m,seed,vars={}){
       const options=Array.isArray(list)?list:[];
       if(!options.length) return "";
       const template=options[hash((m?.id??m?.name)+"|"+seed)%options.length];
-      return fill(template,{prenom:firstName(m),...vars},isFemale(m));
+      return fillFor(m,template,vars);
     }
 
     function greeting(m,affinity){
       const a=Math.max(-100,Math.min(100,Math.round(Number(affinity)||0)));
       const row=(copy.greetings||[]).find(r=>a>=r.min&&a<=r.max);
-      return row?fill(row.texte,{prenom:firstName(m)},isFemale(m)):"";
+      return row?fillFor(m,row.texte):"";
     }
 
     // Ses armes, avec leur article : « l’épée longue et l’écu ».
@@ -198,7 +197,7 @@
     }
     // Ses deux questions sur un candidat (title, affinity) et ses réponses.
     function keeperQuestion(kind,m){
-      return fill(keeper.questions?.[kind],{prenom:firstName(m)},isFemale(m));
+      return fillFor(m,keeper.questions?.[kind]);
     }
     function keeperAnswer(kind,m,vars={}){
       return say(keeper.answers?.[kind],m,"keeper|"+kind,vars);
@@ -231,5 +230,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,firstName,isFemale,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary,missionReason};
+  return {createRecruitDialogue,fill,fillFor,firstName,isFemale,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary,missionReason};
 });

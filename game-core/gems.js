@@ -14,14 +14,14 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesGems=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const TIERED=new Set(["weapon","armor","helmet","ring","amulet","cape","gloves","boots","belt","pants"]);
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
 
   function createGemRules({reference,random=Math.random}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       variationChance:k("gems.slots.variation_chance",50),variationDice:k("gems.slots.variation_dice",3),
       min:k("gems.slots.min",0),valueFactor:k("gems.slots.value_factor",1.2)
@@ -52,16 +52,7 @@
   }
   // Un hasard à part, reproductible (mulberry32) : les emplacements ne décalent pas les autres tirages d'un générateur
   // dont le hasard est fixé (tests, scripts d'étalonnage).
-  function seededRandom(seed=1){
-    let a=seed>>>0;
-    return ()=>{
-      a=(a+0x6D2B79F5)>>>0;
-      let t=a;
-      t=Math.imul(t^(t>>>15),t|1);
-      t^=t+Math.imul(t^(t>>>7),t|61);
-      return ((t^(t>>>14))>>>0)/4294967296;
-    };
-  }
+  const seededRandom=Random.seeded;
   // Le multiplicateur de valeur de ses emplacements : 1,2 par emplacement, multiplié.
   function valueFactor(item,factor=1.2){
     const n=Math.max(0,Math.floor(Number(item?.gemSlots)||0));

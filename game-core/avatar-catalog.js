@@ -21,6 +21,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesAvatarCatalog=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const PROFILES={"Corps à corps":"melee","Distance":"ranged","Magie":"magic"};
   const SEXES={femme:["F","Femme","Femelle"],homme:["M","H","Homme","Masculin","Mâle"]};
   const TAG_FAMILIES=["culture","origin","alignment","ascendance","profile","magic","weapon"];
@@ -319,7 +321,7 @@
     const list=!name?atTier:named.length?named:atTier.filter(a=>!a.nom);
     if(!list.length) return null;
     const free=list.filter(a=>!inUse.has(a.id)),pool=free.length?free:list;
-    const a=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
+    const a=Random.pick(pool,random);
     return {id:a.id,full:a.full,portrait:a.portrait};
   }
 

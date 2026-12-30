@@ -8,14 +8,14 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesMissionEnd=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
 
   // Un participant : {id, name, hp (signés), pvMax, damageTaken (cumul de la mission), stats, isCaptain, offMap}.
   function createMissionEndRules({random=Math.random,reference}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       deathHpCoefficient:k("mission.death.hp_ratio_coefficient",500),
       deathWillpowerDivisor:k("mission.death.willpower_divisor",20),
@@ -43,7 +43,7 @@
       immortalWoundFactor:k("aptitude.immortel.wound_factor",2)
     };
 
-    function d100(){ return Math.floor(random()*100)+1; }
+    function d100(){ return Random.d100(random); }
     function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
     function stat(p,name){ return Number(p.stats?.[name])||0; }
     function hpRatio(p){ return p.hp/p.pvMax; }
@@ -162,5 +162,5 @@
     };
   }
 
-  return {createMissionEndRules,referenceConstant};
+  return {createMissionEndRules};
 });

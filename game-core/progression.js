@@ -23,6 +23,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProgression=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les trois résistances physiques (Idan, 2026-12-24 : elles remplacent la Résistance physique), puis les éléments.
   const PHYSICAL=["Résistance au tranchant","Résistance au perforant","Résistance au contondant"];
   const RESISTANCES=[...PHYSICAL,"Résistance au feu","Résistance au froid","Résistance à la foudre","Résistance au poison"];
@@ -34,10 +36,6 @@
     feu:"Résistance au feu",froid:"Résistance au froid",foudre:"Résistance à la foudre",poison:"Résistance au poison"
   };
 
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
 
   // Journal d'un combattant pour une mission.
   // loadRatios : Charge ÷ Force relevée à chaque activation (Force : porter son équipement).
@@ -243,7 +241,7 @@
   }
 
   function createProgressionRules({reference}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       curve:k("progression.xp_curve.coefficient",10),
       // Courbe par zones (Idan, 2026-11-08) : largeur d'une zone et diviseur du coût d'un point, zone par zone.

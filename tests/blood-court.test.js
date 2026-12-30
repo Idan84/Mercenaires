@@ -6,6 +6,8 @@
 // gardes de sang, rejetons, arbalétriers asservis, goules, loups et chauves-souris, et leur vampire, qui régénère et lance
 // ses sorts ; un château en ruine, sur un plateau, entouré de murs ; trois lettres de contrat.
 const assert = require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");

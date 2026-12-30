@@ -36,11 +36,11 @@
   if(node) module.exports=api;
   root.MercenairesDesertion=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Persuasion,Odds){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const TOWER="watchtower";
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
   const logistic=(delta,scale)=>100/(1+Math.exp(-delta/scale));
 
@@ -51,7 +51,7 @@
   //   inMutiny(state, m) → on lui doit de l'argent (mutiny.js : il ne déserte pas),
   //   remove(state, m, how) → il quitte la compagnie (how : "fled", "let_go", "duel") ; { left, heritage } }.
   function createDesertionRules({reference,random=Math.random,camp}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       stayOffset:k("desertion.stay.offset",60),stayScale:k("desertion.stay.scale",10),
       stayMin:k("desertion.stay.min",1),stayMax:k("desertion.stay.max",99),
@@ -67,7 +67,7 @@
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
     const captainOf=state=>memberOf(state,state.company.captainId);
     const no=reason=>({ok:false,reason});
-    const roll=()=>Math.floor(random()*100)+1;
+    const roll=()=>Random.d100(random);
     const shift=(m,delta)=>{ m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta; return delta; };
     const listOf=(state,key)=>state.company[key]||(state.company[key]=[]);
 

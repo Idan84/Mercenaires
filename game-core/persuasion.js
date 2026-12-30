@@ -18,10 +18,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesPersuasion=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // La valeur d'un capitaine : une caractéristique, ou une compétence (Intimidation : skills.social).
   function valueOf(m,name){
     if(m?.stats&&name in m.stats) return Number(m.stats[name])||0;
@@ -29,7 +27,7 @@
     return 0;
   }
   function createPersuasionRules({reference}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const APPROACHES={
       intimidate:{key:"intimidate",name:"Intimidation",weight:k("persuasion.intimidate.weight",1),lossFactor:k("persuasion.intimidate.loss_factor",2),
         gainFactor:k("persuasion.intimidate.gain_factor",0)},

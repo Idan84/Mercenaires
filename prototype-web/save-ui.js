@@ -52,7 +52,7 @@ function showGameOver(){
   const name=game.captain?.name||"Le capitaine";
   const day=game.campaign?.day;
   // Vaincu par ses mutins (Idan, 2026-11-10 : « S'il perd. Game Over ! »), même s'il a survécu.
-  const reason=game.campaign?.gameOver?.reason,female=String(game.captain?.sex||"").trim().toLowerCase().startsWith("f");
+  const reason=game.campaign?.gameOver?.reason,female=MercenairesRecruitDialogue.isFemale(game.captain);
   // Vaincu par les voleurs de l'usurier (Idan, 2026-11-11), même s'il a survécu.
   const beaten=reason==="mutiny"?"par ses mutins":reason==="usurer"?"par les hommes de l’usurier":null;
   game.campaign=null;

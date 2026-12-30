@@ -22,17 +22,15 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesDungeon=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Words){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const HALL="dungeon";
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
   // Au cachot ? (les autres modules le regardent directement : intendant, médecin, maîtres, lieutenant.)
   const isJailed=m=>Boolean(m?.dungeon);
 
   // camp : { buildingLevel(state, code), expeditionOf(state, id), leave(state, m) → il quitte poste, corvée, apprentissage }.
   function createDungeonRules({reference,camp}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       perLevel:k("camp.dungeon.cells_per_level",1),
       entry:k("camp.dungeon.entry_affinity",-10),

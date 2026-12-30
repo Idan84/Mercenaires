@@ -52,8 +52,7 @@ function tavernVariants(key){
     ...more.map(v=>({key:v.key,src:TAVERN_ASSETS+v.src,box:v.box}))];
 }
 function pickTavernVariant(key,random=Math.random){
-  const all=tavernVariants(key);
-  return all[Math.min(all.length-1,Math.floor(random()*all.length))];
+  return MercenairesRandom.pick(tavernVariants(key),random);
 }
 const tavernTaverniers=()=>tavernVariants("tavernier");
 const pickTavernier=(random=Math.random)=>pickTavernVariant("tavernier",random);

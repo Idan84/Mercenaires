@@ -5,6 +5,8 @@
 // silence pendant l'introduction, la création, les missions et la fin de partie ; un seul morceau à la fois ;
 // le premier geste du joueur débloque le son, sauf « Nouvelle partie » et « Continuer » qui quittent le menu.
 const assert=require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs=require("node:fs");
 const path=require("node:path");
 const root=path.resolve(__dirname,"..");

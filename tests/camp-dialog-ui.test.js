@@ -2,7 +2,7 @@
 // node tests/camp-dialog-ui.test.js
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const read=file=>fs.readFileSync(path.join(__dirname,"../prototype-web",file),"utf8");
-const ctx=vm.createContext({window:{}});
+const ctx=vm.createContext({window:{},MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js")});
 for(const file of ["camp-dialog-ui","spell-study-ui","armor-study-ui","mission","save-ui","intro-ui","ui"])
   vm.runInContext(read(file+".js").replace(/^init\(\);$/m,""),ctx,{filename:file+".js"});
 const note={},choice={},inputs={};

@@ -6,8 +6,7 @@
 // Règles : game-core/salary-review.js ; textes : data/reference/salary-review-dialogue.json.
 function salaryReviewRules(){ return campaignRules().salaryReviewRules||null; }
 function salaryCopy(){ return game.referenceData?.salaryReviewDialogue||{}; }
-const salaryFemale=m=>String(m?.sex||"").trim().toLowerCase().startsWith("f");
-const salaryFill=(text,m,vars={})=>MercenairesRecruitDialogue.fill(String(text||""),{prenom:MercenairesRecruitDialogue.firstName(m),nom:m?.name||"",...vars},salaryFemale(m));
+const salaryFill=(text,m,vars={})=>MercenairesRecruitDialogue.fillFor(m,text,vars);
 
 // La notification du jour (day-news-ui.js) : une ligne par demande.
 function salaryReviewNews(report){

@@ -79,6 +79,9 @@ bouton rouge, croix, bulle du jeu, parchemin du camp, cartouche du nom, cuirs ; 
 `.cap-btn`), sauf ce qui attend un choix d'Idan (« À trancher »). L'étape 4 se fait au fil de l'eau, en touchant chaque
 zone. Le détecteur de doublons tourne dans la CI (`scripts/doublons.js`, 218 doublons connus).
 
+Nouvel inventaire (2026-12-29), au-delà des copies exactes : `docs/inventaire-uniformisation.md` (75 familles, le plan
+en trois étapes et les décisions d'Idan).
+
 ### Je peux le faire seul
 
 Étape 3, les grosses retouches du design (une planche avant / après à chaque fois) :

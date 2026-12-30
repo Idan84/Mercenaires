@@ -39,12 +39,10 @@
   if(node) module.exports=api;
   root.MercenairesArmorStudy=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words,Odds,Agenda){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const TRANSMISSION="Transmission du savoir";
   const POISONER="Empoisonnement des armes";
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
   const stat=(m,name)=>Number(m?.stats?.[name])||0;
   const resistance=(m,name)=>Number(m?.resistances?.[name])||0;
   const martial=m=>m?.skills?.martial||((m.skills||(m.skills={})).martial={});
@@ -90,7 +88,7 @@
     const COURSE=COURSES[course];
     if(!COURSE) throw new Error(`Apprentissage inconnu : ${course}`);
     const HALL=COURSE.hall,TEXT=COURSE.text;
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const persuasion=Persuasion?Persuasion.createPersuasionRules({reference}):null;
     const REFUSAL=course+"Refusal";
     const RULE=COURSE.setup(k,reference);

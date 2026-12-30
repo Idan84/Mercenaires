@@ -22,18 +22,18 @@ const BestiaryLab=(()=>{
   function campUsage(missions){
     const usage={};
     for(const mission of missions||[]){
-      const camps=mission.camps||[],totalCamp=camps.reduce((s,c)=>s+(Number(c.poids)||1),0);
+      const camps=mission.camps||[],totalCamp=camps.reduce((s,c)=>s+MercenairesRandom.weight(c.poids),0);
       for(const camp of camps){
-        const totalLine=(camp.lignes||[]).reduce((s,l)=>s+(Number(l.poids)||0),0);
+        const totalLine=(camp.lignes||[]).reduce((s,l)=>s+MercenairesRandom.weight(l.poids),0);
         // Chefs selon le métal de la mission (budgets[].chefs, doc 17 §16).
         const chiefs=(Array.isArray(mission.budgets)?mission.budgets:[]).flatMap(b=>(b.chefs||[]).map(c=>({niveau:c.niveau,metal:b.metal})));
         (usage[camp.faction]=usage[camp.faction]||[]).push({mission:mission.nom,camp:camp.nom_camp||camp.faction,
-          chance:pct(Number(camp.poids)||1,totalCamp),chiefs,
-          lines:Object.fromEntries((camp.lignes||[]).filter(l=>!l.faction).map(l=>[l.ligne,pct(Number(l.poids)||0,totalLine)]))});
+          chance:pct(MercenairesRandom.weight(camp.poids),totalCamp),chiefs,
+          lines:Object.fromEntries((camp.lignes||[]).filter(l=>!l.faction).map(l=>[l.ligne,pct(MercenairesRandom.weight(l.poids),totalLine)]))});
         // Les créatures partagées (le troll) : le camp qui les appelle, avec leur part dans ce camp.
         for(const l of (camp.lignes||[]).filter(x=>x.faction))
           (usage[l.faction]=usage[l.faction]||[]).push({mission:mission.nom,camp:camp.nom_camp||camp.faction,
-            chance:pct(Number(camp.poids)||1,totalCamp),chiefs:[],lines:{[l.ligne]:pct(Number(l.poids)||0,totalLine)}});
+            chance:pct(MercenairesRandom.weight(camp.poids),totalCamp),chiefs:[],lines:{[l.ligne]:pct(MercenairesRandom.weight(l.poids),totalLine)}});
       }
     }
     return usage;

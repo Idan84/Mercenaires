@@ -5,6 +5,8 @@
 // contondants » ; « Les portraits arriveront ») : squelettes guerriers et archers, zombies, spectres, acolytes et leur
 // nécromancien, qui lance ses sorts ; un cimetière profané, entouré de murets ; trois lettres de contrat.
 const assert = require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");

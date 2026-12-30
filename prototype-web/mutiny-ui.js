@@ -8,9 +8,7 @@
 // Règles : game-core/mutiny.js ; textes : data/reference/mutiny-dialogue.json.
 function mutinyRules(){ return typeof campaignRules==="function"?campaignRules().mutinyRules||null:null; }
 function mutinyCopy(){ return game.referenceData?.mutinyDialogue||{}; }
-const mutinyFemale=m=>String(m?.sex||"").trim().toLowerCase().startsWith("f");
-const mutinyFill=(text,m,vars={})=>MercenairesRecruitDialogue.fill(String(text||""),
-  {prenom:m?MercenairesRecruitDialogue.firstName(m):"",nom:m?.name||"",...vars},mutinyFemale(m));
+const mutinyFill=(text,m,vars={})=>MercenairesRecruitDialogue.fillFor(m,text,vars);
 // Un texte pour un seul mutin ou pour plusieurs (byCount.one / byCount.many) ; une liste : l'une de ses variantes.
 const mutinyCount=(byCount,members,vars={},seed="")=>{
   const one=members.length===1,text=byCount?.[one?"one":"many"];

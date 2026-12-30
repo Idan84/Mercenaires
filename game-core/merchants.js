@@ -31,6 +31,10 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesMerchants=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function({itemValue,stars,oldSteward:OldSteward,words}){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
@@ -40,8 +44,7 @@
   // onAcquire(state, item) : à l'achat (une monture reçoit son nom : stables.js, giveName).
   function createMerchantRules({reference,generator,affinity=null,random=Math.random,canStore=null,onAcquire=null}={}){
     const oldSteward=OldSteward?OldSteward.createOldSteward({reference}):null;
-    const constants=new Map(rows(reference?.formulaConstants).map(r=>[r.code,Number(r.valeur)]));
-    const constant=(code,fallback)=>Number.isFinite(constants.get(code))?constants.get(code):fallback;
+    const constant=Tables.constants(reference);
     const C={
       base:constant("merchants.arrival.base",0.3),
       perStar:constant("merchants.arrival.per_star",0.04),
@@ -68,7 +71,7 @@
     // Poids des tiers de l'étal : merchants.stock.tier_<n>_base et _per_level ; un tier sans constante n'est jamais tiré.
     const TIERS=[];
     for(let tier=1;tier<=10;tier++){
-      const base=constants.get(`merchants.stock.tier_${tier}_base`);
+      const base=constant(`merchants.stock.tier_${tier}_base`);
       if(Number.isFinite(base)) TIERS.push({tier,base,perLevel:constant(`merchants.stock.tier_${tier}_per_level`,0)});
     }
     if(!TIERS.length) TIERS.push({tier:1,base:1,perLevel:0});
@@ -79,12 +82,7 @@
     const starRules=stars.createStarRules({reference});
     const maxLevel=Math.max(2,starRules.rows.length);
 
-    function weighted(entries,weightOf){
-      const total=entries.reduce((sum,x)=>sum+Math.max(0,weightOf(x)),0);
-      let r=random()*total;
-      for(const x of entries){ if((r-=Math.max(0,weightOf(x)))<0) return x; }
-      return entries[entries.length-1]||null;
-    }
+    function weighted(entries,weightOf){ return Random.weighted(entries,weightOf,random)??null; }
     const merchantById=id=>list.find(m=>m.id===id)||null;
     // Ce que le reste du jeu voit d'un marchand.
     const view=m=>m?{id:m.id,name:m.nom||m.id,sex:m.sexe||null,people:m.peuple||null,culture:m.culture||null,alignment:m.alignement||null,
@@ -220,7 +218,7 @@
       market.visit=null;
       const chance=arrivalChance(renown);
       if(!list.length||random()>=chance) return {chance,left,arrived:null};
-      const row=weighted(list,m=>Number(m.poids)||0);
+      const row=weighted(list,m=>Random.weight(m.poids));
       market.visit={merchantId:row.id,day:state.day,stock:rollStock(row,renown),sold:{},traded:false};
       ensureSpecial(state,{renown});
       return {chance,left,arrived:view(row)};

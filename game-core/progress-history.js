@@ -32,6 +32,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProgressHistory=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les périodes proposées à l'affichage, en jours (formula-constants.json, progress_history.period.*).
   const DEFAULT_PERIODS={week:7,month:30,quarter:91,year:365};
   const WEEK=7;
@@ -103,9 +105,10 @@
 
   // progression (facultatif) : createProgressionRules(...) de progression.js, pour l'XP de chaque valeur.
   function createProgressHistoryRules({reference=null,progression=null}={}){
+    // Une période nulle ou négative ne compte pas : le secours la remplace.
     const constant=(code,fallback)=>{
-      const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)&&value>0?value:fallback;
+      const value=Tables.constant(reference,code,NaN);
+      return value>0?value:fallback;
     };
     const PERIODS={
       week:constant("progress_history.period.week",DEFAULT_PERIODS.week),

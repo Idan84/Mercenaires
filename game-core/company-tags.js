@@ -20,6 +20,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCompanyTags=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Engine){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   // Ce qui reçoit le biais (doc 20 §12) : les capacités (caractéristiques, réserve de mana comprise, compétences et écoles
@@ -36,10 +38,7 @@
   // reference : les tables du jeu ; workshop : l'atelier (tags, tests, constantes) ; variables : createTagVariables ;
   // stars : les règles des étoiles ; affinity : les règles d'affinité.
   function createCompanyTags({reference,workshop,variables,stars=null,affinity=null,random=Math.random}={}){
-    const constant=(code,fallback)=>{
-      const value=Number(rows(reference?.formulaConstants).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    };
+    const constant=Tables.constants(reference);
     const C={
       candidateMin:constant("tags.candidate.min",1.1),
       candidateMax:constant("tags.candidate.max",3),

@@ -8,8 +8,7 @@
 // Règles : game-core/desertion.js ; textes : data/reference/desertion-dialogue.json.
 function desertionRules(){ return campaignRules().desertionRules||null; }
 function desertionCopy(){ return game.referenceData?.desertionDialogue||{}; }
-const desertionFemale=m=>String(m?.sex||"").trim().toLowerCase().startsWith("f");
-const desertionFill=(text,m,vars={})=>MercenairesRecruitDialogue.fill(String(text||""),{prenom:MercenairesRecruitDialogue.firstName(m),nom:m?.name||"",...vars},desertionFemale(m));
+const desertionFill=(text,m,vars={})=>MercenairesRecruitDialogue.fillFor(m,text,vars);
 
 // Le journal du matin.
 function logDesertion(report){

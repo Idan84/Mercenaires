@@ -16,6 +16,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesOldSteward=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const ID="cruxor";
   const num=(v,f=0)=>{ const n=Number(v); return Number.isFinite(n)?n:f; };
   const rosterOf=state=>state?.company?.roster||[];
@@ -24,10 +26,7 @@
 
   function createOldSteward({reference}={}){
     const D=reference?.oldSteward||{};
-    const constant=(code,fallback)=>{
-      const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    };
+    const constant=Tables.constants(reference);
     const HELP={skill:constant("equipment_deal.steward_skill_weight",0.2),
       affinity:constant("equipment_deal.steward_affinity_weight",0.25)};
     // Au début d'une partie : il est là.

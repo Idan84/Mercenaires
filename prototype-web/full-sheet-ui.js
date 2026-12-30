@@ -231,7 +231,7 @@ function ficheAptitudes(c){
     // Listée deux fois (Vol : l'aptitude et la capacité de terrain), elle garde le texte qu'elle a (terrain-skills.json).
     if(!vues.has(a.nom)){ vues.add(a.nom);aptitudes.push(a); }
     else if(a.texte&&!aptitudes.find(x=>x.nom===a.nom).texte) aptitudes.find(x=>x.nom===a.nom).texte=a.texte;
-  const constante=(code,defaut)=>{ const v=Number((game.referenceData?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);return Number.isFinite(v)?v:defaut; };
+  const constante=(code,defaut)=>MercenairesTables.constant(game.referenceData,code,defaut);
   const capitaine=c.id===game.campaign?.company?.captainId,lieutenant=!capitaine&&typeof isCompanyLieutenant==="function"&&isCompanyLieutenant(c);
   const bonus=capitaine?moteur?.captainAuraBonus?.(unit):lieutenant?moteur?.lieutenantAuraBonus?.(unit):null;
   return {ports:(layout.armures||[]).map(a=>({nom:a.label||a.nom,oui:oui(a.nom)})),aptitudes,aucune:!aptitudes.length,
@@ -2105,7 +2105,7 @@ function ficheBulleFermer(){
 // temporaires : des lignes du moment, non gardées (une confirmation) ; choix : un autre menu que celui des questions.
 function ficheDiscussionCopie(){ return game.referenceData?.characterSheetCopy?.discussion||{}; }
 function ficheDiscussionFill(c,text,vars={}){
-  return typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fill(String(text||""),vars,isFemale(c)):String(text||"");
+  return typeof MercenairesRecruitDialogue!=="undefined"?MercenairesRecruitDialogue.fillFor(c,text,vars):String(text||"");
 }
 function ficheDiscussionDate(jour){
   try{ const d=campaignCalendarDate(jour,game.referenceData||{}); return d.short; }catch{ return ""; }

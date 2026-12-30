@@ -24,6 +24,10 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesVillageMarket=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(deps){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const RESOURCES=["wood","stone"];
@@ -33,8 +37,7 @@
 
   // reference : data/reference/ ; generator : createGenerator(...) (createItemByName).
   function createVillageMarket({reference,generator,random=Math.random}={}){
-    const constants=new Map(rows(reference?.formulaConstants).map(r=>[r.code,Number(r.valeur)]));
-    const constant=(code,fallback)=>Number.isFinite(constants.get(code))?constants.get(code):fallback;
+    const constant=Tables.constants(reference);
     const C={
       stockSize:constant("village.stock.size",10),
       t2From:constant("village.stock.t2_from",5),
@@ -61,7 +64,7 @@
     const starRules=deps.stars.createStarRules({reference});
     const levelOf=renown=>clamp(Number(starRules.company(renown)?.level)||1,1,Math.max(1,starRules.rows.length));
     const uniform=(min,max)=>min+random()*(max-min);
-    const pick=list=>list[Math.floor(random()*list.length)]??list[0];
+    const pick=list=>Random.pick(list,random)??list[0];
     const merchant={id:"village",name:copy.nom||"Serge Quivantou",sex:copy.sexe||"homme",portrait:copy.portrait||null};
 
     // ---- Le cours ----

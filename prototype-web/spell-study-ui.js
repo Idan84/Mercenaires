@@ -7,10 +7,7 @@
 // Règles : game-core/spell-study.js ; textes : data/reference/spell-study-dialogue.json.
 function spellStudyRules(){ return campaignRules().spellStudy; }
 function spellStudyCopy(){ return game.referenceData?.spellStudyDialogue||{}; }
-function studyFemale(m){ return String(m?.sex||"").trim().toLowerCase().startsWith("f"); }
-function studyFill(text,m,vars={}){
-  return MercenairesRecruitDialogue.fill(text,{prenom:MercenairesRecruitDialogue.firstName(m),...vars},studyFemale(m));
-}
+function studyFill(text,m,vars={}){ return MercenairesRecruitDialogue.fillFor(m,text,vars); }
 function studyMember(id){ return game.campaign?.company.roster.find(m=>String(m.id)===String(id))||null; }
 
 // Intendance : « Apprendre à… » sur un manuel ; le capitaine apprend sans test.

@@ -5,6 +5,8 @@
 // rejoindre. Grille carrée (doc 04, étape 4 ; Idan, 2026-11-17) : les murets, tombes, caisses et palissades en lignes
 // d'arêtes, l'enceinte en palissade défendue de l'intérieur, la maison en plan ; sans altitude en phase 1.
 const assert = require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createCombatEngine} = require("../game-core/combat-engine.js");

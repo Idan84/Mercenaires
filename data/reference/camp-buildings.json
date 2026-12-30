@@ -965,7 +965,7 @@
     {
       "code": "lumber_camp",
       "nom": "Cabane du bûcheron",
-      "description": "Dans le Billot : « On fend du bois toute la journée. Le bois, lui, ne se défend pas. » Chaque matin, la Cabane rapporte du bois, même sans bûcheron, d’autant plus que son niveau est haut ; chaque bûcheron en ajoute selon sa Force. Chaque niveau ouvre une place de bûcheron de plus.",
+      "description": "Dans le Billot : « On fend du bois toute la journée. Le bois, lui, ne se défend pas. » Chaque matin, la Cabane rapporte du bois, même sans bûcheron, d’autant plus que son niveau est haut ; chaque bûcheron en ajoute selon sa Force. Chaque niveau ajoute autant de places de bûcheron que son numéro.",
       "niveaux": 10,
       "prix_base": 300,
       "jours_base": 2,
@@ -1013,7 +1013,7 @@
     {
       "code": "miners_guild",
       "nom": "Guilde des mineurs",
-      "description": "Dans le Puits : « On y descend avec une lanterne, on en remonte avec un marteau. » Chaque matin, la Guilde rapporte de la pierre, même sans mineur, d’autant plus que son niveau est haut ; chaque mineur en ajoute selon sa Force. Chaque niveau ouvre une place de mineur de plus.",
+      "description": "Dans le Puits : « On y descend avec une lanterne, on en remonte avec un marteau. » Chaque matin, la Guilde rapporte de la pierre, même sans mineur, d’autant plus que son niveau est haut ; chaque mineur en ajoute selon sa Force. Chaque niveau ajoute autant de places de mineur que son numéro.",
       "niveaux": 10,
       "prix_base": 300,
       "jours_base": 2,
@@ -1157,7 +1157,7 @@
     {
       "code": "dungeon",
       "nom": "Le Cachot",
-      "description": "« On y apprend la patience. Et à compter les rats. » Une cellule par niveau ; pas de salaire là-dedans.",
+      "description": "« On y apprend la patience. Et à compter les rats. » Chaque niveau ajoute autant de cellules que son numéro ; pas de salaire là-dedans.",
       "niveaux": 10,
       "prix_base": 800,
       "jours_base": 2,
@@ -1205,7 +1205,7 @@
     {
       "code": "trainer_stables",
       "nom": "Les Écuries",
-      "description": "Les chevaux pris à l’ennemi : deux places par niveau. Chaque cheval coûte son entretien, chaque jour.",
+      "description": "Les chevaux pris à l’ennemi : chaque niveau ajoute autant de places que son numéro. Chaque cheval coûte son entretien, chaque jour.",
       "niveaux": 10,
       "prix_base": 300,
       "jours_base": 2,
@@ -1229,7 +1229,7 @@
     {
       "code": "trainer_kennel",
       "nom": "Le Chenil",
-      "description": "Les loups : deux places par niveau. Chaque loup coûte son entretien, chaque jour.",
+      "description": "Les loups : chaque niveau ajoute autant de places que son numéro. Chaque loup coûte son entretien, chaque jour.",
       "niveaux": 10,
       "prix_base": 300,
       "jours_base": 2,
@@ -1253,7 +1253,7 @@
     {
       "code": "trainer_greenhouse",
       "nom": "La Serre",
-      "description": "Les papillons : deux places par niveau (un petit papillon n'en prend qu'une demie). Chaque papillon coûte son entretien, chaque jour.",
+      "description": "Les papillons : chaque niveau ajoute autant de places que son numéro (un petit papillon n'en prend qu'une demie). Chaque papillon coûte son entretien, chaque jour.",
       "niveaux": 10,
       "prix_base": 300,
       "jours_base": 2,
@@ -1277,7 +1277,7 @@
     {
       "code": "trainer_wallow",
       "nom": "La Souille",
-      "description": "Les bêtes à cornes : deux places par niveau. Chaque bête coûte son entretien, chaque jour.",
+      "description": "Les bêtes à cornes : chaque niveau ajoute autant de places que son numéro. Chaque bête coûte son entretien, chaque jour.",
       "niveaux": 10,
       "prix_base": 300,
       "jours_base": 2,

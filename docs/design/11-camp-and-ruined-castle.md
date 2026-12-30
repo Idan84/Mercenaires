@@ -590,21 +590,19 @@ partie** (« Niveau 1 d'office ») ; sans prix ni niveau suivant, ils ne sont pa
 son titre pour l'instant : pas encore de fonction.
 
 **La Cabane du bûcheron** — salle principale **Le Billot** : **Haches** (« On fend du bois toute la journée. Le bois,
-lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (corvée, Idan,
+lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (Idan,
 2026-11-04) :
 
 - **1 + 2 + … + niveau** places à la Cabane (Idan, 2026-12-30 ; 55 au niveau 10). Envoyé au jour J, il commence le
-  lendemain matin et continue chaque jour **jusqu'à ce qu'on le retire** ; retiré, il est libre le lendemain. Tant
-  qu'il y est : ni salle d'entraînement (l'envoyer à la corvée le retire de sa salle), ni apprentissage ; en mission
-  ou blessé, il garde sa corvée sans y travailler et la reprend à son retour (Idan, 2026-12-30 ; §16). Ni
-  l'intendant, ni le médecin, ni un maître à son poste, ni un blessé ; un fatigué, si (Idan, 2026-12-04 : « Le travail,
+  lendemain matin et continue chaque jour **jusqu'à ce qu'on le retire** ; retiré, il est libre le lendemain.
+- **Un rôle de Travail, sans refus** (Idan, 2026-12-30 : « pas de refus de corvées. D'ailleurs, il faut retirer le terme
+  corvée, mais mettre Travail ») : il y va sans test et quitte son rôle d'avant (sa salle d'entraînement, son poste
+  d'officier ; game-core/roles.js) ; le capitaine ne travaille pas. En mission ou blessé, il garde sa place sans y
+  travailler et la reprend à son retour (Idan, 2026-12-30) ; un fatigué travaille (Idan, 2026-12-04 : « Le travail,
   c'est la santé »).
-- **Il peut refuser** : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine − 30** + l'appui de
-  l'intendant ; ~25 % à affinité 0, 45 % à 50, 69 % à 100 ; puis **une relance** (ci-dessous). Le capitaine accepte
-  toujours.
-- **Chaque matin de travail : affinité −1** (× 2 intimidé, × 0,5 convaincu), perdue pour de bon ; rien pour le
-  capitaine. Le salaire de la corvée (« Politique sociale » de l'Intendance, doc 09 §7, un curseur par corvée), de 0 à
-  200 %, fait la perte du jour × (2 − taux ÷ 100) : −1 à 100 % (par défaut), 0 à 200 %.
+- **Chaque matin de travail : affinité −1**, perdue pour de bon. Le salaire du travail (« Politique sociale » de
+  l'Intendance, doc 09 §7, un curseur par travail), de 0 à 200 %, fait la perte du jour × (2 − taux ÷ 100) : −1 à
+  100 % (par défaut), 0 à 200 %.
 - **Effet : du bois** (ci-dessous).
 
 **Bois et pierre** (Idan, 2026-11-18) :
@@ -618,23 +616,23 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 
 **Relance après un refus** (Idan, 2026-11-04), pour tout test de refus :
 
-- corvées, Palais, apprentissages, échanges d'équipement (doc 05) : **une seule relance**, **Intimider** ou
+- apprentissages, échanges d'équipement (doc 05) : **une seule relance**, **Intimider** ou
   **Convaincre**, ou « Laisser tomber » ; puis c'est non pour aujourd'hui ;
 - **Intimider** refait le test en ajoutant l'**Intimidation du capitaine** (médiane 38) ; **Convaincre**, son **Charisme
   ÷ 2** (médiane 27) : un test à 50 % passe à ~77 % ou 70 % ;
-- la perte d'affinité qui suit est **× 2** si on l'a intimidé, **× 0,5** si on l'a convaincu : pour une corvée, celle de
-  chaque jour ; sinon, celle du refus si la relance échoue, celle de l'accord si elle réussit ; échange d'équipement :
-  le gain est annulé s'il a été intimidé ;
+- la perte d'affinité qui suit est **× 2** si on l'a intimidé, **× 0,5** si on l'a convaincu : celle du refus si la
+  relance échoue, celle de l'accord si elle réussit ; échange d'équipement : le gain est annulé s'il a été intimidé ;
 - **apprentissages** (sort, professeur, port d'armure, empoisonnement) : refus −2 d'affinité ; relance ratée −4
   (intimidé) ou −1 (convaincu) en tout ; réussie, il entre le lendemain, mais **intimidé, il perd les +5 du premier
   matin ; convaincu, il les garde** (de même pour le professeur et ses +3) ;
-- **postes** : plus de refus, donc plus de relance (Idan, 2026-12-01 ; §16) ;
+- **postes** et **travail** (Cabane, Guilde, Palais) : plus de refus, donc plus de relance (Idan, 2026-12-01 ; §16 ;
+  2026-12-30) ;
 - **relance échouée** : en plus de « Partir », « **Au cachot !** », s'il reste une cellule (§11).
 
 **La Guilde des mineurs** — salle principale **Le Puits** : **Armes contondantes** (« On y descend avec une lanterne, on
 en remonte avec un marteau. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les mineurs**, comme les
-bûcherons : mêmes places, même test, même perte ; **effet : de la pierre**. **Une seule corvée à la fois** : pour passer
-de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
+bûcherons : mêmes places, sans test non plus, même perte ; **effet : de la pierre**. **Un seul travail à la fois** :
+l'envoyer à la mine le retire de la Cabane (mine dès le lendemain).
 
 **Les dernières armes** (l'Ermitage et le Hall des Berserkers sont abandonnés) :
 
@@ -658,8 +656,8 @@ de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
   apprend le fouet. Officiellement, pour le dressage. »), apprises avec le **Charisme** ;
 - **le Maître des plaisirs**, nommé comme les autres maîtres et choisi sur son Charisme, aide
   l'Arrière-salle et **multiplie l'or de chacun par 1 + son Charisme ÷ 200** (Charisme 60 : +30 %) ;
-- **le travail**, comme une corvée (mêmes places, une seule corvée à la fois, relance, **−1 d'affinité par jour**) ; le
-  test des bûcherons sans le −30 : **~50 % à affinité 0**, 69 % à 50, 85 % à 100 ;
+- **le travail**, comme à la Cabane (mêmes places, un seul travail à la fois, sans test ni refus, **−1 d'affinité par
+  jour**) ;
 - **or de chaque journée = Charisme × (1 + 0,2 × niveau de réputation)** (1 à 15), arrondi : ~55 PO pour un faible
   (Charisme 39, niveau 2), ~86 pour un moyen (54, niveau 3), ~124 pour un très bon (69, niveau 4) ; le salaire médian
   est de 48 PO.
@@ -987,7 +985,7 @@ Idan, 2026-11-09 : « On va la faire gladiateur ! »
   s'il est épargné.
 - **Dans tous les cas** : **+150 XP d'Intimidation** et **+50 XP de Charisme** pour le capitaine, l'XP normale du combat
   pour les deux ; ni prime, ni réputation ; puis fatigue ou blessure de fin de mission, pour les deux.
-- **Après un refus** (apprentissage, échange, corvée) : « Défier » est la troisième relance (grisée si l'un des
+- **Après un refus** (apprentissage, échange) : « Défier » est la troisième relance (grisée si l'un des
   deux ne peut pas se battre) et compte comme la relance du jour ; le duel compte comme depuis la fiche (verdict, XP,
   affinité de la compagnie). **Gagné et épargné, il cède** ; **perdu, le refus tient**, sans perte ni gain d'affinité en
   plus ; mis à mort, plus rien à demander. L'issue s'applique avant le bilan du duel.

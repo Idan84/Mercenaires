@@ -492,9 +492,30 @@ l'**apprentissage des armures** (ci-dessous).
 | **Le Bal masqué** | Combat à deux armes | « Une rapière, une main-gauche, et surtout ne pas marcher sur les pieds. » |
 | **Le Salon de thé** | Combat à une main | « La tasse dans une main, l'épée dans l'autre. Ne rien renverser. » |
 
-Deuxième fonction : on y croise des nobles. **Paiement d'une garde du corps × (1 + 5 % par niveau du Cercle)**, arrondi
-à 10 PO, pour les offres qui arrivent au tableau (doc 17 §12) ; pas plus d'offres pour autant. Sans effet depuis que la
-garde du corps n'est plus au tableau (Idan, 2026-12-30).
+Deuxième fonction : **les contrats de garde du corps** (Idan, 2026-12-30 : « On va brancher des missions de garde du
+corps via le cercle des fines lames » ; règles : `game-core/guard-contracts.js`, constantes `guard.*`). Ils remplacent
+l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par niveau).
+
+- **Un client chaque matin, peut-être** : P = 0,1 + niveau du Cercle ÷ 100 + niveau du Village ÷ 100 + (Dextérité +
+  étoiles du Maître des lames) ÷ 1000 ; jamais si le Cercle n'est pas bâti ; sans Maître, sa part vaut 0. Le Village
+  est au niveau 1 au début d'une partie (`village.level.start`). L'offre arrive en notification et ne vaut que ce
+  jour-là (« Aujourd'hui ou c'est trop tard ») : on peut affecter un mercenaire qui a déjà une corvée ou une salle, ou
+  courir recruter à la Taverne.
+- **Son niveau** (1 à 10) : tiré entre ⌈étoiles du Maître ÷ 2⌉ − 3 et ⌈étoiles du Maître ÷ 2⌉ + 3, chaque valeur avec la
+  même chance (« je garde l'arrondi à entier supérieur »), puis ramené entre 1 et le niveau du Cercle.
+- **Le montant du contrat**, par jour : 20 × 1,5^niveau × 1D3, le dé tiré à l'arrivée, arrondi (niveau 1 : 30, 60 ou
+  90 PO ; niveau 10 : 1 153, 2 307 ou 3 460 PO). Il suit le salaire moyen d'une étoile à l'autre : à × 1, un contrat
+  de niveau n paie à peu près le salaire d'un mercenaire de n étoiles.
+- **Ses prérequis**, de plus en plus durs avec le niveau (la table d'Idan, à venir) : des valeurs qui peuvent se
+  croiser (« 250 en force et 300 en magie de la vie ! »), lues sur la fiche avec l'équipement, sans les effets
+  temporaires ; l'identité (« Je veux une femme Elfe pour garder mon corps ! » : sexe, peuple, culture, origine) ; des
+  oui/non (« Je veux qu'il porte une armure lourde. Je veux qu'il sache lancer des sorts de soin »). Les textes et les
+  images (Chatty, à venir) se choisissent par tags, d'après les prérequis du contrat.
+- **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
+  et gagne un peu de réputation chaque matin (`guard.daily.reputation`, à fixer). Il quitte sa salle d'entraînement et
+  sa corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.
+- **On le retire quand on veut**, mais le contrat est perdu ; de même s'il ne remplit plus un prérequis, par exemple
+  après un changement d'équipement (on prévient avant).
 
 **La Tour de guet** — salle principale **La Vigie** : **Perception** (« Là-haut, on voit venir les ennuis. Et la
 pluie. ») ; une aile, **Le Créneau** : **Armes de tir** (« On tire sur tout ce qui approche. Le facteur ne passe

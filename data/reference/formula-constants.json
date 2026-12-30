@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 534,
+  "row_count": 545,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -4304,6 +4304,94 @@
       "description": "Part des jours où il ne se prononce pas (Idan, 2026-12-23 : « Il ne se prononce pas dans 20 % ») ; il a raison le reste du temps (20 %).",
       "formule": "Marchand du village",
       "valeur": 0.2,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — chance de base",
+      "code": "guard.offer.base",
+      "description": "Chance qu'un client se présente le matin (Idan, 2026-12-30) : P = cette base + niveau du Cercle ÷ guard.offer.circle_divisor + niveau du Village ÷ guard.offer.village_divisor + (Dextérité + étoiles du Maître des lames) ÷ guard.offer.master_divisor ; 0 si le Cercle des Fines Lames n'est pas bâti ; sans Maître, sa part vaut 0. L'offre ne vaut que ce jour-là (« Aujourd'hui ou c'est trop tard »).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 0.1,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — diviseur du Cercle",
+      "code": "guard.offer.circle_divisor",
+      "description": "Le niveau du Cercle des Fines Lames ÷ ce diviseur s'ajoute à la chance (niveau 10 : + 10 %).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — diviseur du Village",
+      "code": "guard.offer.village_divisor",
+      "description": "Le niveau du Village ÷ ce diviseur s'ajoute à la chance (Idan, 2026-12-30 : « rajoute niveau de la ville/100 en proba. Sachant qu'au début, elle est de 1 »).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — diviseur du Maître",
+      "code": "guard.offer.master_divisor",
+      "description": "(Dextérité + étoiles du Maître des lames) ÷ ce diviseur s'ajoute à la chance (Dextérité 80, 10 étoiles : + 9 %).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 1000,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — écart du niveau",
+      "code": "guard.level.spread",
+      "description": "Niveau du contrat (Idan, 2026-12-30) : tiré entre ⌈étoiles du Maître ÷ 2⌉ − cet écart et ⌈étoiles du Maître ÷ 2⌉ + cet écart, chaque valeur avec la même chance (« je garde l'arrondi à entier supérieur »), puis ramené entre 1 et le niveau du Cercle.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 3,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — niveau maximal",
+      "code": "guard.level.max",
+      "description": "Le niveau d'un contrat va de 1 à ce maximum, et jamais au-dessus du niveau du Cercle.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — montant de base",
+      "code": "guard.amount.base",
+      "description": "Montant du contrat, par jour (Idan, 2026-12-30) : cette base × guard.amount.growth^niveau × 1D(guard.amount.die), le dé tiré à l'arrivée de l'offre, arrondi. Niveau 1 : 30 / 60 / 90 PO ; niveau 10 : 1 153 / 2 307 / 3 460 PO.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 20,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — progression du montant",
+      "code": "guard.amount.growth",
+      "description": "Le montant est multiplié par cette valeur à chaque niveau du contrat (comme le salaire moyen d'une étoile à l'autre).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 1.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — dé du montant",
+      "code": "guard.amount.die",
+      "description": "Le montant est multiplié par 1D de ce nombre de faces, tiré une fois à l'arrivée de l'offre.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 3,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — réputation par jour",
+      "code": "guard.daily.reputation",
+      "description": "Réputation que gagne chaque matin le mercenaire sous contrat (Idan, 2026-12-30 : « gagne de la réputation et un peu d'xp ») ; à fixer par Idan (0 en attendant).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 0,
+      "version": "V1"
+    },
+    {
+      "nom": "Village — niveau de départ",
+      "code": "village.level.start",
+      "description": "Niveau du Village au début d'une partie (Idan, 2026-12-30 : « au début, elle est de 1 ») ; il compte dans la chance des contrats de garde du corps.",
+      "formule": "Village",
+      "valeur": 1,
       "version": "V1"
     }
   ]

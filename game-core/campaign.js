@@ -964,11 +964,9 @@
       building.construction={kind:"building",...work,startDay:state.day,endDay:state.day+cost.days};
       return {ok:true,construction:building.construction};
     }
-    // Entraînement libre à l'École de magie (Idan, 2026-11-02 ; règles : school-training.js) : chaque matin, le capitaine à
-    // la place choisie par le joueur, puis les autres mercenaires disponibles (au camp, ni blessés, ni fatigués, ni en
-    // mission, ni intendant, médecin ou directeur) dans un ordre tiré au hasard. La journée est gardée dans
-    // camp.schoolDay pour l'affichage.
-    const schoolTraining=Training?Training.createSchoolTrainingRules({reference,random,affinity,progression}):null;
+    // L'entraînement dans les salles (Idan, 2026-12-30 ; règles : school-training.js) : chaque matin, ceux qu'on y a
+    // affectés (runSchoolDay). La journée est gardée dans camp.schoolDay pour l'affichage.
+    const schoolTraining=Training?Training.createSchoolTrainingRules({reference,progression}):null;
     const SCHOOL_HALL="magic_school";
     // Les salles construites : la salle généraliste (l'École elle-même) puis les salles des écoles.
     function schoolRooms(state){
@@ -1052,6 +1050,8 @@
     // les mineurs du jour, retenus au camp toute la journée ; le bois et la pierre de la journée (Idan, 2026-11-18).
     const campWorkRules=course=>Lumber?Lumber.createLumberRules({reference,random,affinity,course,camp:{
       buildingLevel,expeditionOf,offField:(state,m)=>offField(state,m),companyLevel:state=>companyRenownLevel(state),
+      // Une corvée ou une salle (Idan, 2026-12-30) : l'envoyer à la corvée le retire de sa salle.
+      leaveTraining:(state,id)=>{ const m=rosterOf(state).find(x=>x.id===id); if(m) delete m.trainingRoom; },
       busyElsewhere:elsewhere(course),
       masterOf:holderOfPost("pleasureMaster"),
       // Politique sociale : plus le salaire de la corvée est haut, moins il perd d'affinité (× (2 − taux ÷ 100)).
@@ -1085,6 +1085,7 @@
       }
       const taming=tamingRules?.tamingOf(state,m.id);
       if(taming){ tamingRules.stop(state,taming.id); left.push("taming"); }
+      if(m.trainingRoom){ delete m.trainingRoom; left.push("training"); }
       return left;
     }
     const dungeonRules=Dungeon?Dungeon.createDungeonRules({reference,camp:{buildingLevel,expeditionOf,leave:leaveForDungeon,released:bedAfterRelease}}):null;
@@ -1258,8 +1259,8 @@
     const studyBusy=(state,m)=>m&&agenda?agenda.tomorrowReason(state,m.id):null;
     // Partir en mission malgré une activité au camp (Idan, 2026-12-01 : « les mecs qui sont en entraînement, en domptage,
     // bref qui sont au camp, faut qu'ils puissent partir le lendemain sans les retirer » ; « En pause ») : un apprentissage
-    // ou un dressage attend son retour (spell-study.js, armor-study.js, taming.js), une corvée s'arrête au départ
-    // (departScheduled). Seul le Cachot retient un mercenaire.
+    // ou un dressage attend son retour (spell-study.js, armor-study.js, taming.js) ; sa corvée et sa salle aussi (Idan,
+    // 2026-12-30). Seul le Cachot retient un mercenaire.
     const CHORE_RULES=()=>({lumber:lumberjacks,mine:miners,palace:palaceWorkers});
     function missionBlocker(state,m){ return m&&dungeonRules?dungeonRules.busyReason(state,m.id)||null:null; }
     // Son activité au camp, pour le cartouche de l'écran de mission : {key, reason, chore} ou null.
@@ -1267,67 +1268,72 @@
       const entry=m&&agenda?agenda.entryOf(state,m.id):null;
       return entry?{...entry,chore:entry.key in CHORE_RULES()}:null;
     }
-    // L'entraînement libre du jour : tout ce qui le retient, corvée du jour comprise.
-    function trainingAvailable(state,m){ return Boolean(m)&&!m.recovery&&!expeditionOf(state,m.id)&&!(agenda&&agenda.reason(state,m.id)); }
-    // Le choix du joueur pour le capitaine : une salle ou une aile construite, de n'importe quel bâtiment d'entraînement, ou
-    // null (la taverne).
-    function captainTraining(state){
-      const code=state?.company?.camp?.captainTraining||null;
-      return code&&trainingRooms(state).some(room=>room.code===code)?code:null;
+    // L'affectation à l'entraînement (Idan, 2026-12-30 : « Ils n'y vont plus seul. Il faut les affecter. Par contre, quand
+    // ils y sont, ils restent jusqu'à nouvel ordre ») : m.trainingRoom, le code de sa salle, capitaine compris ; sans
+    // affectation, il se repose et ne progresse pas. Il garde sa place pendant une mission, une blessure, une fatigue ou un
+    // apprentissage, sans rien gagner ces jours-là. Nommé à un poste (intendant, médecin, directeur, maîtres), il la quitte.
+    function trainingRoomOf(state,m){
+      const code=m?.trainingRoom||null;
+      return code&&!offField(state,m)&&trainingRooms(state).some(room=>room.code===code)?code:null;
     }
-    function setCaptainTraining(state,code){
-      if(code&&!trainingRooms(state).some(room=>room.code===code)) return {ok:false,reason:"Cette salle n’est pas construite."};
-      state.company.camp.captainTraining=code||null;
-      return {ok:true,code:code||null};
+    function roomAssignees(state,code){ return rosterOf(state).filter(m=>trainingRoomOf(state,m)===code); }
+    // Les places prises dans une salle : ceux qui y sont affectés et les élèves qui y apprennent (chacun une fois).
+    function roomPlacesUsed(state,code){
+      const ids=new Set(roomAssignees(state,code).map(m=>m.id));
+      for(const {study} of roomLearners(state,code)) ids.add(study.studentId);
+      return ids.size;
     }
-    // Le conseil du capitaine (Idan, 2026-12-06 : « l'inciter à suivre un entrainement particulier. Vous devriez aller à telle
-    // salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il y aille ») : chaque
-    // matin, il suit le conseil avec une chance de 50 % + affinité / 2 (« formule : parfaite »), de 0 à 100 %, si la salle a
-    // une place (school-training.js) ; le conseil tient D100 + affinité jours (« Mais un autre conseil remplace ») ; à 0 jour
-    // ou moins, il n'en tient pas compte. Toutes les salles d'entraînement (« toutes »). m.trainingAdvice : { code, day,
-    // until } (le conseil du jour day vaut du lendemain matin au matin until).
-    const ADVICE={base:Tables.constant(reference,"camp.training.advice_base",50),share:Tables.constant(reference,"camp.training.advice_affinity_share",0.5),
-      die:Math.max(1,Math.round(Tables.constant(reference,"camp.training.advice_days_die",100)))};
-    function captainAffinityOf(state,m){
-      const captain=rosterOf(state).find(x=>x.id===state.company.captainId);
-      const result=affinity&&captain&&m&&captain!==m?affinity.memberAffinity(captain,m):null;
-      return result?.ok?Number(result.total)||0:0;
-    }
-    function adviceChance(state,m){ return Math.max(0,Math.min(100,ADVICE.base+ADVICE.share*captainAffinityOf(state,m))); }
-    function trainingAdviceOf(state,m){
-      const a=m?.trainingAdvice;
-      return a&&state.day<=a.until&&trainingRooms(state).some(room=>room.code===a.code)?a:null;
-    }
-    function adviseTraining(state,mercenaryId,code){
-      const m=rosterOf(state).find(x=>x.id===mercenaryId);
+    // L'ordre est suivi s'il reste une place (Idan, 2026-12-30) ; sinon « Plus de place. ».
+    function canAssignTraining(state,m,code){
       if(!m) return {ok:false,reason:"Mercenaire introuvable."};
-      if(m.id===state.company.captainId) return {ok:false,reason:"Le capitaine choisit sa salle lui-même."};
       const room=trainingRooms(state).find(r=>r.code===code);
       if(!room) return {ok:false,reason:"Cette salle n’est pas construite."};
+      if(trainingRoomOf(state,m)===code) return {ok:false,reason:Words.fillFor(m,"Déjà {affecté|affectée} ici.")};
       if(!roomAllows(room,m)) return {ok:false,reason:"Cette aile est réservée à ceux qui y ont leur animal."};
-      const days=1+Math.floor(random()*ADVICE.die)+captainAffinityOf(state,m);
-      if(days<=0){ delete m.trainingAdvice; return {ok:true,ignored:true,days:0,room,chance:adviceChance(state,m)}; }
-      m.trainingAdvice={code,day:state.day,until:state.day+days};
-      return {ok:true,ignored:false,days,room,chance:adviceChance(state,m)};
+      if(offField(state,m)) return {ok:false,reason:Words.fillFor(m,"{Il|Elle} ne quitte pas son poste au camp.")};
+      if(dungeonRules?.busyReason(state,m.id)) return {ok:false,reason:dungeonRules.busyReason(state,m.id)};
+      if(roomPlacesUsed(state,code)>=room.places) return {ok:false,reason:"Plus de place."};
+      return {ok:true,room};
     }
+    // L'affecter : il quitte sa salle d'avant et sa corvée ; il s'y entraîne dès demain matin.
+    function assignTraining(state,mercenaryId,code){
+      const m=rosterOf(state).find(x=>x.id===mercenaryId);
+      const check=canAssignTraining(state,m,code);
+      if(!check.ok) return check;
+      const chores=[];
+      for(const [course,rules] of Object.entries(CHORE_RULES())) if(rules?.withdraw(state,m.id).ok) chores.push(course);
+      m.trainingRoom=code;
+      return {ok:true,room:check.room,mercenary:m,chores};
+    }
+    // Le retirer de sa salle : il se repose dès demain.
+    function removeTraining(state,mercenaryId){
+      const m=rosterOf(state).find(x=>x.id===mercenaryId);
+      if(!m?.trainingRoom) return {ok:false,reason:Words.fillFor(m,"{Il|Elle} n’est {affecté|affectée} à aucune salle.")};
+      const code=m.trainingRoom;
+      delete m.trainingRoom;
+      return {ok:true,code,mercenary:m};
+    }
+    // Le capitaine, comme les autres : sa salle, ou null.
+    function captainTraining(state){ return trainingRoomOf(state,captainOf(state)); }
+    function setCaptainTraining(state,code){
+      const captain=captainOf(state);
+      if(!code) return captain?.trainingRoom?{...removeTraining(state,captain.id),code:null}:{ok:true,code:null};
+      const result=assignTraining(state,captain?.id,code);
+      return result.ok?{...result,code}:result;
+    }
+    // S'entraîne-t-il aujourd'hui dans sa salle : au camp, ni blessé ni fatigué, ni retenu (un apprentissage, le Cachot).
+    function trainingAvailable(state,m){ return Boolean(m)&&!m.recovery&&!expeditionOf(state,m.id)&&!(agenda&&agenda.reason(state,m.id)); }
     function runSchoolDay(state){
       const camp=state.company.camp;
       const rooms=trainingRooms(state);
+      // Nommé à un poste : il a quitté sa salle.
+      for(const m of rosterOf(state)) if(m.trainingRoom&&offField(state,m)) delete m.trainingRoom;
       if(!schoolTraining||!rooms.length){ delete camp.schoolDay; return null; }
-      const captain=rosterOf(state).find(m=>m.id===state.company.captainId)||null;
-      const candidates=rosterOf(state).filter(m=>m!==captain&&!offField(state,m)&&trainingAvailable(state,m));
-      // Les places prises par les élèves qui apprennent (un sort, une armure, l'empoisonnement) ne sont plus libres.
-      for(const room of rooms) room.places=Math.max(0,room.places-roomLearners(state,room.code).length);
-      // Les conseils du capitaine qui valent ce matin (donnés avant aujourd'hui).
-      const advice={};
-      for(const m of candidates){
-        const a=trainingAdviceOf(state,m);
-        if(a&&state.day>a.day) advice[m.id]={code:a.code,chance:adviceChance(state,m)};
-      }
-      const result=schoolTraining.runDay({rooms,candidates,captain:trainingAvailable(state,captain)?captain:null,advice,
-        captainChoice:captainTraining(state),masters:Posts?Posts.mastersOf(state):{magic_school:directorOf(state)},company:rosterOf(state)});
+      const trainees=rosterOf(state).filter(m=>trainingRoomOf(state,m)&&trainingAvailable(state,m))
+        .map(m=>({mercenary:m,code:m.trainingRoom}));
+      const result=schoolTraining.runDay({rooms,trainees,masters:Posts?Posts.mastersOf(state):{magic_school:directorOf(state)}});
       camp.schoolDay={day:state.day,directorXp:result.directorXp,masterXp:result.masterXp,
-        entries:result.entries.map(e=>({id:e.id,code:e.code,xp:e.xp,chance:e.chance,captain:e.captain||undefined,full:e.full||undefined,advised:e.advised||undefined}))};
+        entries:result.entries.map(e=>({id:e.id,code:e.code,xp:e.xp}))};
       return {day:state.day,entries:result.entries,directorXp:result.directorXp,masterXp:result.masterXp,director:directorOf(state)};
     }
     // La journée d'entraînement du jour (gardée le matin) : { day, entries, directorXp } ou null.
@@ -1335,7 +1341,7 @@
       const day=state?.company?.camp?.schoolDay;
       return day&&day.day===state.day?day:null;
     }
-    // Ce que fait un mercenaire aujourd'hui à l'École : son entrée, ou null.
+    // Ce qu'il a gagné aujourd'hui dans sa salle : son entrée, ou null.
     function schoolEntryOf(state,mercenaryId){
       return schoolDayOf(state)?.entries.find(e=>e.id===mercenaryId)||null;
     }
@@ -1638,10 +1644,7 @@
       for(const expedition of expeditionsOf(state)){
         if(expedition.status!=="scheduled"||state.day<expedition.departDay) continue;
         expedition.status=expedition.kind==="bodyguard"?"away":"outbound";
-        // Sa corvée s'arrête (Idan, 2026-12-01) ; ses apprentissages attendent son retour.
-        expedition.choresStopped=[];
-        for(const id of expedition.memberIds) for(const [course,rules] of Object.entries(CHORE_RULES()))
-          if(rules?.withdraw(state,id).ok) expedition.choresStopped.push({id,course});
+        // Sa corvée, sa salle et ses apprentissages attendent son retour (Idan, 2026-12-30 : il reprend sa place).
         departed.push(expedition);
       }
       return departed;
@@ -2083,7 +2086,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,adviceChance,trainingAdviceOf,adviseTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomLearners,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomLearners,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,

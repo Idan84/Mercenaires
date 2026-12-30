@@ -752,7 +752,7 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
 }
 
 // ---- La pastille d'état ----
-// Celle du jeu (rosterStatus) ; libre aujourd'hui mais à l'entraînement libre, la salle où il est (Idan, 2026-12-20 :
+// Celle du jeu (rosterStatus) ; libre aujourd’hui et affecté à une salle, la salle où il est (Idan, 2026-12-20 :
 // « court. Pas de montant d'xp. Juste "A la meule du ludus" »). Seulement sur la fiche complète. La salle avec son article
 // (« La Meule » : « à la Meule »), puis son bâtiment (character-sheet-copy.json, camp.entrainement) ; la salle principale :
 // le bâtiment seul (« Au Ludus ») ; une salle d'une école de magie : la salle seule (« À la Salle du Feu »).
@@ -770,9 +770,9 @@ function ficheEtat(c){
   const etat=rosterStatus(c),state=game.campaign;
   if(!etat.free||!state) return etat;
   const rules=typeof campaignRules==="function"?campaignRules():null;
-  const day=rules?.schoolDayOf&&state.company.roster.includes(c)?rules.schoolDayOf(state):null;
-  const entry=day?.entries?.find(e=>e.id===c.id);
-  const room=entry?.code?(rules.trainingRooms?.(state)||[]).find(r=>r.code===entry.code):null;
+  // Sa salle d'entraînement, celle où on l'a affecté (Idan, 2026-12-30).
+  const code=rules?.trainingRoomOf&&state.company.roster.includes(c)?rules.trainingRoomOf(state,c):null;
+  const room=code?(rules.trainingRooms?.(state)||[]).find(r=>r.code===code):null;
   const lieu=room?ficheLieuEntrainement(room):"";
   return lieu?{kind:"steward",label:lieu}:etat;
 }
@@ -2139,7 +2139,7 @@ function ficheDiscussionMenu(c){
     const fill=t=>ficheDiscussionFill(c,t);
     if(fichePostesLibres(c).length||ficheProfesseurs(c).length) actions.push({cle:"postes",libelle:copy.proposer_poste||"Proposer un poste"});
     if(fichePosteTenu(c)) actions.push({cle:"renvoyer",libelle:fill(copy.renvoyer||"Le renvoyer sur le terrain")});
-    if(ficheSallesConseil(c).length) actions.push({cle:"conseil",libelle:copy.conseiller||"Lui conseiller une salle"});
+    if(ficheSallesOrdre(c).length||ficheSalleTenue(c)) actions.push({cle:"ordre",libelle:copy.affecter});
     // Un lieutenant : lui confier quelqu'un à rendre plus courageux ou plus respectueux (Idan, 2026-12-20 : « ajoute les
     // deux » ; « en faire la cible d'un lieutenant » se demande au lieutenant).
     actions.push(...ficheLieutenantDemandes(c));
@@ -2169,10 +2169,12 @@ function ficheDiscussionChoix(c,cle){
   const sous=(liste,vers)=>ficheDiscuter(c,{choix:[...liste.map(x=>({cle:x.cle,libelle:x.libelle})),retour(vers)]});
   // Professeur d'un sort (dans « Proposer un poste ») : il enseigne à un élève de l'École le sort qu'il connaît.
   if(cle.startsWith("professeur:")) return ficheAction(c,()=>offerStudyTeacher(cle.slice(11),c.id));
-  // Lui conseiller une salle : les bâtiments, puis leurs salles.
-  if(cle==="conseil") return sous(ficheSallesConseil(c).map(g=>({cle:"conseil:"+g.cle,libelle:g.libelle})));
-  if(cle.startsWith("conseil:")) return sous((ficheSallesConseil(c).find(g=>g.cle===cle.slice(8))?.salles||[]),"conseil");
-  if(cle.startsWith("salle:")) return ficheConseiller(c,cle.slice(6));
+  // L'affecter à une salle : l'en retirer s'il en a une, puis les bâtiments et leurs salles.
+  if(cle==="ordre") return sous([...(ficheSalleTenue(c)?[{cle:"salle-retirer",libelle:copy.ordre_retirer}]:[]),
+    ...ficheSallesOrdre(c).map(g=>({cle:"ordre:"+g.cle,libelle:g.libelle}))]);
+  if(cle.startsWith("ordre:")) return sous((ficheSallesOrdre(c).find(g=>g.cle===cle.slice(6))?.salles||[]),"ordre");
+  if(cle.startsWith("salle:")) return ficheOrdonner(c,cle.slice(6));
+  if(cle==="salle-retirer") return ficheRetirerSalle(c);
   // Corvées : la Cabane, la mine, le Palais, ou l'en retirer (lumber-ui.js : sa réponse tombe dans la bulle).
   if(cle==="corvees") return sous(ficheCorvees(c));
   if(cle.startsWith("corvee:")) return ficheAction(c,()=>sendCampWorker(c.id,cle.slice(7)));
@@ -2340,29 +2342,41 @@ function ficheAction(c,agir){
   if(game.campaign?.company.roster.includes(c)&&$("character-dialog")?.open) ficheDiscuter(c);
 }
 const ficheFill=(c,text,vars={})=>ficheDiscussionFill(c,text,vars);
-// Lui conseiller une salle (Idan, 2026-12-06 : « toutes » les salles) : par bâtiment, les salles où il peut aller.
-function ficheSallesConseil(c){
+// L'affecter à une salle (Idan, 2026-12-30 : « dans les bulles de discussion, on change le conseil en ordre ») : par
+// bâtiment, les salles où il reste une place (campaign.js, canAssignTraining ; « Pas de bouton grisé ici », 2026-12-06).
+function ficheSallesOrdre(c){
   const state=game.campaign,rules=state&&typeof campaignRules==="function"?campaignRules():null;
-  if(!rules?.adviseTraining||c.id===state.company.captainId) return [];
+  if(!rules?.assignTraining||c.id===state.company.captainId) return [];
   const groupes=new Map();
   for(const room of rules.trainingRooms(state)){
-    // Une salle réservée à d'autres (les ailes des animaux), ou qui n'entraîne rien : pas de conseil.
-    if(!rules.roomAllows(room,c)||!room.trains&&!room.school) continue;
+    // Une salle qui n'entraîne rien, pleine, ou réservée à d'autres (les ailes des animaux) : pas d'ordre.
+    if(!room.trains&&!room.school||!rules.canAssignTraining(state,c,room.code).ok) continue;
     const b=room.building||room.code;
     if(!groupes.has(b)) groupes.set(b,{cle:b,libelle:rules.campBuildingRow?.(b)?.nom||room.name,salles:[]});
     groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:ficheSalleLibelle(room)});
   }
   return [...groupes.values()];
 }
+// Affecté à une salle : on peut l'en retirer (il se repose dès demain).
+function ficheSalleTenue(c){
+  const state=game.campaign,rules=state&&typeof campaignRules==="function"?campaignRules():null;
+  return rules?.trainingRoomOf&&c.id!==state.company.captainId?rules.trainingRoomOf(state,c):null;
+}
 // Le seul nom de la salle (Idan, 2026-12-27 : « petit bug ici » : « Salle de la Vie · Vie », « Salle de la
 // Transmutation · Transmutation » sur trois lignes ; « En fait, mets juste le nom de la salle »).
 const ficheSalleLibelle=room=>room.label||room.name;
-function ficheConseiller(c,code){
-  const copy=ficheDiscussionCopie(),state=game.campaign,result=campaignRules().adviseTraining(state,c.id,code);
+function ficheOrdonner(c,code){
+  const copy=ficheDiscussionCopie(),state=game.campaign,result=campaignRules().assignTraining(state,c.id,code);
   if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }
   const salle=result.room.label||result.room.name;
-  ficheHistoriqueAjoute(c,[{who:"you",text:ficheFill(c,copy.conseil_dit,{salle})},
-    {who:"note",text:ficheFill(c,result.ignored?copy.conseil_ignore:copy.conseil_suivi,{chance:fmt(result.chance)})}]);
+  ficheHistoriqueAjoute(c,[{who:"you",text:ficheFill(c,copy.ordre_dit,{salle})},{who:"note",text:ficheFill(c,copy.ordre_suivi)}]);
+  if(typeof saveGame==="function") saveGame();
+  ficheDiscuter(c);
+}
+function ficheRetirerSalle(c){
+  const copy=ficheDiscussionCopie(),result=campaignRules().removeTraining(game.campaign,c.id);
+  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }
+  ficheHistoriqueAjoute(c,[{who:"you",text:ficheFill(c,copy.ordre_repos_dit)},{who:"note",text:ficheFill(c,copy.ordre_repos)}]);
   if(typeof saveGame==="function") saveGame();
   ficheDiscuter(c);
 }

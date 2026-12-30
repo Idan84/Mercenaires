@@ -19,6 +19,8 @@ const rules={
   // Les places à un niveau donné (campaign.js) : la brique « Améliorer » dit celles que le niveau suivant ajoute.
   buildingPlacesAt:(key,level)=>level>0?1+Math.floor(level/2):0,
   trainingRooms:()=>Object.keys(levels).filter(k=>levels[k]).map(code=>({code,building:"ludus",label:code})),captainTraining:()=>null,
+  // L'affectation (Idan, 2026-12-30) : personne d'affecté.
+  roomAssignees:()=>[],roomPlacesUsed:()=>0,schoolEntryOf:()=>null,trainingRoomOf:()=>null,canAssignTraining:()=>({ok:true}),
   // Une salle à la fois (campaign.js) : la salle du Ludus en chantier, et busy pour les autres.
   roomInWork(c,parent,except=null){
     const code=rows.filter(r=>r.requiert===parent).map(r=>r.code).find(key=>key!==except&&work[key]);

@@ -1363,18 +1363,22 @@ function renderCampTab(c){
   const crafts=rated("craft",skillChildren("Artisanat"));
   const line=(group,x,child=false)=>`<div class="sheet-skill${child?" sheet-skill--child":""}"${skillLevelStyle(x.v)}>${skillName(x.n)}${skillValueCell(c,group,x.n)}</div>`;
   const craft=rated("camp",["Artisanat"])[0];
-  // Entraînement libre (Idan, 2026-11-02) : ce qu'il fait aujourd'hui, une fois l'École de magie construite.
+  // Sa salle d'entraînement (Idan, 2026-12-30 : on l'y affecte, il y reste) et ce qu'il y a gagné aujourd'hui, une fois une
+  // salle construite ; sans salle, au repos.
   const rules=game.campaign&&typeof campaignRules==="function"?campaignRules():null;
-  const day=rules?.schoolDayOf&&game.campaign.company.roster.includes(c)?rules.schoolDayOf(game.campaign):null;
-  const entry=day?day.entries.find(e=>e.id===c.id):null;
-  const room=entry?.code?(rules.trainingRooms||rules.schoolRooms)(game.campaign).find(r=>r.code===entry.code):null;
+  const member=Boolean(rules?.trainingRoomOf)&&game.campaign.company.roster.includes(c);
+  const rooms=member?rules.trainingRooms(game.campaign):[];
+  const code=member?rules.trainingRoomOf(game.campaign,c):null;
+  const room=code?rooms.find(r=>r.code===code):null;
+  const entry=room?rules.schoolEntryOf(game.campaign,c.id):null;
   // Apprentissage des sorts (Idan, 2026-11-02) : élève ou professeur, il est à l'École jusqu'à la fin.
   const own=rules?.spellStudy&&game.campaign.company.roster.includes(c)?rules.spellStudy.studyOf(game.campaign,c.id):null;
   const study=own&&!rules.spellStudy.isPlanned(own)?own:null;
   const teaching=rules?.spellStudy&&!study&&game.campaign.company.roster.includes(c)?rules.spellStudy.teachingOf(game.campaign,c.id):null;
   const today=study?predilectionCard("Aujourd’hui",`${study.kind==="perfect"?"Perfectionne":"Apprend"} ${study.spellName}`,study.kind==="perfect"?"":`jour ${fmt(study.days+1)}`)
     :teaching?predilectionCard("Aujourd’hui",`Enseigne ${teaching.spellName}`,`jour ${fmt(teaching.days+1)}`)
-    :day?predilectionCard("Aujourd’hui",room?(room.label||(room.school?room.name:"Salle généraliste")):entry?"À la taverne":status.label,room?`+${fmt(entry.xp)} XP${room.building&&room.building!=="magic_school"&&room.trains?" · "+room.trains:""}`:""):"";
+    :rooms.length?predilectionCard("Aujourd’hui",room?(room.label||(room.school?room.name:"Salle généraliste")):status.free?"Au repos":status.label,
+      entry?`+${fmt(entry.xp)} XP${room.building&&room.building!=="magic_school"&&room.trains?" · "+room.trains:""}`:room&&!status.free?status.label:""):"";
   return `<section class="sheet-skills sheet-camp">
     <aside class="sheet-portrait">
       ${renderEvaluation(c)}${renderAvatar(c,{variant:"detail",kind:"full"})}

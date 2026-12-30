@@ -9,8 +9,8 @@
 // bien » ; « Oui Go ! ») :
 // - Places : 1 par niveau du bâtiment (camp.<course>.workers_per_level), prises tant qu'il y reste.
 // - On l'envoie aujourd'hui : il commence demain matin, puis chaque jour jusqu'à ce qu'on le retire ; retiré, il est libre
-//   le lendemain. Une seule corvée à la fois ; ni entraînement libre, ni apprentissage ; parti en mission, sa corvée
-//   s'arrête (campaign.js, departScheduled ; Idan, 2026-12-01).
+//   le lendemain. Une seule corvée à la fois ; ni apprentissage ; l'envoyer à la corvée le retire de sa salle
+//   d'entraînement ; en mission ou blessé, il garde sa corvée sans y travailler (Idan, 2026-12-30).
 // - Il peut refuser : chance d'accepter = 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine − 30
 //   (camp.lumber.offer_offset) + l'appui de l'intendant ; une relance après un refus (persuasion.js) : Intimider
 //   (+ Intimidation du capitaine) ou Convaincre (+ Charisme ÷ 2) ; puis c'est non pour aujourd'hui. Le capitaine, sans test.
@@ -150,6 +150,8 @@
     function assign(state,m,approach){
       const entry={id:m.id,startDay:state.day+1,approach:approach||null};
       entriesOf(state).push(entry);
+      // Une corvée ou une salle d'entraînement, pas les deux (Idan, 2026-12-30) : il quitte sa salle.
+      camp.leaveTraining?.(state,m.id);
       return entry;
     }
     // L'envoyer, à partir de demain : il accepte ou refuse (le capitaine accepte toujours).
@@ -193,10 +195,12 @@
       *(Number(camp.buildingLevel(state,hall))||0));
     const workerOutput=m=>Math.round(C.workerYield*Math.pow(Math.max(0,stat(m,"Force"))/C.forceRef,C.forceExponent));
     // Chaque matin : ceux qui travaillent aujourd'hui perdent un peu d'affinité ; le bâtiment et ses ouvriers rapportent.
+    // En mission ou blessé, il garde sa corvée sans y travailler (Idan, 2026-12-30 : il reprend sa place au retour) ; un
+    // fatigué travaille (« Le travail, c'est la santé »).
     function morning(state){
       const list=entriesOf(state);
       for(let i=list.length-1;i>=0;i--) if(!memberOf(state,list[i].id)) list.splice(i,1);
-      const workers=working(state).filter(e=>!camp.expeditionOf(state,e.id));
+      const workers=working(state).filter(e=>!camp.expeditionOf(state,e.id)&&memberOf(state,e.id)?.recovery?.kind!=="wounded");
       const report=[];
       for(const worker of workers){
         const m=memberOf(state,worker.id);

@@ -1118,11 +1118,14 @@ assert.match(ui,/new MutationObserver\(ficheEchangeSuivre\)\.observe\(box,\{chil
 assert.match(ui,/const boutons=\[\.\.\.\(box\?\.querySelectorAll\?\.\("button"\)\|\|\[\]\)\]\.filter\(b=>!b\.disabled&&b\.type!=="submit"\);/,"pas de bouton grisé");
 // La fiche ouverte pour une scène se referme avec elle.
 assert.match(ui,/else if\(ouvertePar\) \$\("character-dialog"\)\?\.close\?\.\(\);/);
-// Lui conseiller une salle : par bâtiment, puis la salle ; la règle dans le jeu (campaign.js, adviseTraining).
-assert.match(ui,/result=campaignRules\(\)\.adviseTraining\(state,c\.id,code\);/);
-assert.equal(discussion.conseil_suivi,"Chaque matin, {chance} % de chances qu’{il|elle} y aille.");
+// L'affecter à une salle (Idan, 2026-12-30 : « on change le conseil en ordre ») : par bâtiment, puis la salle ; la règle
+// dans le jeu (campaign.js, assignTraining) ; affecté, « L'en retirer ».
+assert.match(ui,/result=campaignRules\(\)\.assignTraining\(state,c\.id,code\);/);
+assert.match(ui,/result=campaignRules\(\)\.removeTraining\(game\.campaign,c\.id\);/);
+assert.equal(discussion.affecter,"L’affecter à une salle");
+assert.equal(discussion.ordre_suivi,"{Il|Elle} s’y entraîne dès demain matin.");
 for(const k of ["corvees","corvee_lumber","corvee_mine","corvee_palace","corvee_retirer","apprendre","apprendre_sort","apprendre_armor","apprendre_poison",
-  "apprendre_monture","perfectionner","arreter","faire_sortir","dette","cachot","liberer","professeur","conseiller"]) assert.ok(discussion[k],k);
+  "apprendre_monture","perfectionner","arreter","faire_sortir","dette","cachot","liberer","professeur","affecter","ordre_dit","ordre_retirer","ordre_repos_dit","ordre_repos"]) assert.ok(discussion[k],k);
 
 // 15. La monture et le lieutenant (Idan, 2026-12-20 : « Oui, ajoute les deux ») : lui proposer une monture de l'Intendance
 // (l'échange habituel, dans la bulle) ; à un lieutenant, lui confier quelqu'un à rendre plus courageux ou plus respectueux

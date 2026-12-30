@@ -149,34 +149,44 @@ function campBuildingAction(c,code,level,buttonClass="primary",icons=false){
   return `<div class="building-action"><button type="button" class="${buttonClass}" data-camp-build="${esc(code)}"${lack.any||next.locked||next.busy?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
       <span class="building-cost">${price}${why}</span></div>`;
 }
-// Entraînement libre (Idan, 2026-11-02) : les élèves du jour dans une salle (entrées de camp.schoolDay).
-// Apprentissage des sorts (Idan, 2026-11-02) : un élève qui apprend un sort prend aussi une place de sa salle ; de même à
-// l'Académie pour une armure (2026-11-03).
-// Les élèves d'une salle : campaign.js, roomLearners.
+// Les élèves d'une salle (Idan, 2026-12-30 : on les y affecte, ils y restent jusqu'à nouvel ordre) : ceux qui y apprennent
+// (un sort, une armure, l'empoisonnement ; campaign.js, roomLearners), puis ceux qu'on y a affectés, avec l'XP gagnée
+// ce matin (xp : null s'il n'a rien gagné aujourd'hui).
 function schoolStudents(c,code){
-  const rules=campaignRules(),day=rules.schoolDayOf?rules.schoolDayOf(c):null;
+  const rules=campaignRules();
   const learners=(rules.roomLearners?rules.roomLearners(c,code):[]).map(({kind,study:s})=>kind==="spell"?{id:s.studentId,spell:s.spellName}
     :{id:s.studentId,learn:kind==="armor"?`l’armure ${s.type.toLocaleLowerCase("fr")}`:"l’empoisonnement"});
-  return [...learners,...(day?day.entries.filter(e=>e.code===code):[])];
+  const learning=new Set(learners.map(e=>e.id));
+  const assigned=(rules.roomAssignees?rules.roomAssignees(c,code):[]).filter(m=>!learning.has(m.id)).map(m=>{
+    const today=rules.schoolEntryOf?.(c,m.id);
+    return {id:m.id,assigned:true,xp:today?.code===code?today.xp:null};
+  });
+  return [...learners,...assigned];
+}
+// Ce qu'il fait dans sa salle aujourd'hui : il apprend, il a gagné son XP, il est en pause (en mission, au repos, retenu
+// ailleurs) ou il commence demain. {label, busy, tip}.
+function studentToday(c,e){
+  const m=c.company.roster.find(x=>x.id===e.id),pause=typeof campPause==="function"?campPause(c,m):null;
+  if(pause) return {label:"En pause",busy:true,tip:pause.now};
+  if(e.spell) return {label:`Apprend ${e.spell}`};
+  if(e.learn) return {label:`Apprend ${e.learn}`};
+  if(e.xp!=null) return {label:`+${fmt(e.xp)} XP par jour`};
+  const held=m?campaignRules().agenda?.reason(c,m.id):null;
+  return held?{label:"En pause",busy:true,tip:held}:{label:"Dès demain"};
 }
 function schoolStudentsTitle(c,students){
   const name=id=>c.company.roster.find(m=>m.id===id)?.name||"?";
-  const what=e=>e.spell?`apprend ${e.spell}`:e.learn?`apprend ${e.learn}`:`+${fmt(e.xp)} XP`;
-  return students.length?"Aujourd’hui : "+students.map(e=>`${name(e.id)} (${what(e)})`).join(", "):"Personne aujourd’hui";
+  return students.length?"Aujourd’hui : "+students.map(e=>`${name(e.id)} (${studentToday(c,e).label.toLocaleLowerCase("fr")})`).join(", ")
+    :"Personne aujourd’hui";
 }
-// Qui s'y entraîne aujourd'hui, sous la salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y entraîne ») :
-// sa petite fiche avec la fiche au survol (Idan, 2026-12-04 ; merc-card-ui.js), et au cartouche l'XP du jour ou ce qu'il
-// apprend ; parti en mission ou au repos, « en pause ».
+// Qui s'y entraîne, sous la salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y entraîne ») : sa petite
+// fiche avec la fiche au survol (Idan, 2026-12-04 ; merc-card-ui.js), et au cartouche ce qu'il y fait aujourd'hui.
 function campTraineesLine(c,code,level){
   if(!level||!(campaignRules().buildingPlaces?.(c,code)>0)) return "";
   const students=schoolStudents(c,code);
   if(!students.length) return "";
   const member=id=>c.company.roster.find(m=>m.id===id);
-  const state=e=>{
-    const pause=typeof campPause==="function"?campPause(c,member(e.id)):null;
-    if(pause) return {kind:"busy",label:"en pause",title:pause.now};
-    return {kind:"ready",label:e.spell?`apprend ${e.spell}`:e.learn?`apprend ${e.learn}`:`+${fmt(e.xp)} XP`};
-  };
+  const state=e=>{ const t=studentToday(c,e); return t.busy?{kind:"busy",label:"en pause",title:t.tip}:{kind:"ready",label:t.label.toLocaleLowerCase("fr")}; };
   const cards=students.map(e=>({e,m:member(e.id)})).filter(x=>x.m).map(({e,m})=>typeof renderMercMini==="function"
     ?renderMercMini(m,{state:state(e)}):`<b>${esc(m.name)}</b> ${esc(state(e).label)}`);
   return typeof renderMercMinis==="function"?`<div class="building-trainees">${renderMercMinis(cards)}</div>`
@@ -245,9 +255,9 @@ function placesGauge(used,total,{icon="lit",count=fmt}={}){
 // Pour les endroits avec places limitées, on va reprendre la jauge du dortoir. On réserve deux phrases explicatives sur
 // le lieu […] les cartes mercenaires : portrait / nom / titre / info contextuelle […] Une petite croix en haut à droite
 // pour fermer le parchemin »). Un seul ouvert à la fois ; il se ferme en changeant de lieu, par la croix ou Échap.
-const campPresence={open:null,page:0};
+const campPresence={open:null,page:0,pick:null};
 const PRESENCE_PAGE=10;
-function presenceReset(){ campPresence.open=null;campPresence.page=0; }
+function presenceReset(){ campPresence.open=null;campPresence.page=0;campPresence.pick=null; }
 function presenceButton(key,title,sub){
   return dormitoryRow({attr:`data-presence-open="${esc(key)}" aria-pressed="${campPresence.open===key}"`,icon:"mercenaires",title,sub,chevron:true});
 }
@@ -284,41 +294,58 @@ function presenceTrainingText(row){
   const skill=row?.entraine||(row?.ecole?"Magie "+String(row.nom||"").replace(/^Salle\s+/,""):row?.code==="magic_school"?"Puissance magique":"");
   return skill?`L’entraînement permet de progresser en ${skill.charAt(0).toLocaleLowerCase("fr")+skill.slice(1).toLocaleLowerCase("fr")}.`:"";
 }
-// Les élèves d'une salle : l'XP du jour, ce qu'il apprend, ou « En pause » (en mission, au repos). Le capitaine qui a
-// choisi la salle a sa propre case (presenceCaptain).
+// Les élèves d'une salle, le capitaine d'abord : ce qu'il y fait aujourd'hui ; ceux qu'on y a affectés ont une petite
+// croix pour les en retirer (Idan, 2026-12-30 : « on peut les retirer » ; comme la case du capitaine, 2026-12-26).
 function presenceTrainees(c,code){
-  const member=id=>c.company.roster.find(m=>m.id===id),captain=campaignRules().captainTraining?.(c)===code?c.company.captainId:null;
-  return schoolStudents(c,code).filter(e=>e.id!==captain).map(e=>({e,m:member(e.id)})).filter(x=>x.m).map(({e,m})=>{
-    const pause=typeof campPause==="function"?campPause(c,m):null;
-    if(pause) return presenceCard(m,{detail:"En pause",busy:true,tip:pause.now});
-    return presenceCard(m,{detail:e.spell?`Apprend ${e.spell}`:e.learn?`Apprend ${e.learn}`:`+${fmt(e.xp)} XP par jour`});
-  });
+  const member=id=>c.company.roster.find(m=>m.id===id),captain=c.company.captainId;
+  return schoolStudents(c,code).map(e=>({e,m:member(e.id)})).filter(x=>x.m).sort((a,b)=>(b.m.id===captain)-(a.m.id===captain))
+    .map(({e,m})=>{
+      const t=studentToday(c,e),card=presenceCard(m,{detail:t.label,busy:Boolean(t.busy),tip:t.tip||""});
+      if(!e.assigned) return card;
+      return `<div class="presence-slot">${card}
+      <button type="button" class="presence-retirer" data-training-remove="${esc(m.id)}" aria-label="Retirer ${esc(m.name)} de l’entraînement">×</button></div>`;
+    });
 }
-// Le capitaine (Idan, 2026-12-26 : « On déplace le bouton d'entraînement du capitaine ici. On change en "S'entraîner
-// personnellement". Quand on le clique, le bouton disparaît et la carte du capitaine s'y met. À la différence des autres,
-// on a une petite croix en haut à droite de sa case pour le retirer de l'entraînement ») : le bouton en bas du parchemin
-// (« Tu trouves pas que le bouton est horrible là où il est ? » : pas dans la grille) ; choisi, sa carte en tête de la
-// grille. {lead, foot}.
-function presenceCaptain(c,code){
-  const rules=campaignRules();
-  if(!rules.trainingRooms?.(c).some(room=>room.code===code)) return {lead:"",foot:""};
-  if(rules.captainTraining(c)!==code)
-    return {lead:"",foot:`<button type="button" class="cap-btn captain-train" data-captain-train="${esc(code)}">S’entraîner personnellement</button>`};
-  const m=c.company.roster.find(x=>x.id===c.company.captainId);
-  if(!m) return {lead:"",foot:""};
-  const today=schoolStudents(c,code).find(e=>e.id===m.id),pause=typeof campPause==="function"?campPause(c,m):null;
-  const detail=pause?"En pause":today?`+${fmt(today.xp)} XP par jour`:"Dès demain";
-  return {foot:"",lead:`<div class="presence-slot is-captain">${presenceCard(m,{detail,busy:Boolean(pause),tip:pause?.now||""})}
-      <button type="button" class="presence-retirer" data-captain-train="" aria-label="Retirer le capitaine de l’entraînement">×</button></div>`};
+// Affecter (Idan, 2026-12-30 : « Dans les salles, on change le bouton pour les affecter ») : le bouton en bas du parchemin,
+// à la place de « S'entraîner personnellement » (Idan, 2026-12-26), grisé quand la salle est pleine ; il ouvre le registre
+// de la compagnie dans le même parchemin : le capitaine d'abord, puis du meilleur au moins bon dans ce que travaille la
+// salle ; une carte grisée dit pourquoi (un poste, l'aile d'un autre). La croix revient aux élèves.
+function trainingAssignButton(c,code){
+  const rules=campaignRules(),room=rules.trainingRooms?.(c).find(r=>r.code===code);
+  if(!room) return "";
+  const full=rules.roomPlacesUsed(c,code)>=room.places;
+  return `<button type="button" class="cap-btn captain-train" data-training-pick="${esc(code)}"${full?' disabled data-bulle="Plus de place."':""}>Affecter</button>`;
+}
+// Ce qu'il fait aujourd'hui, pour le registre : sa salle, sinon son état (« Au repos » s'il est libre).
+function trainingNow(c,m){
+  const rules=campaignRules(),code=rules.trainingRoomOf(c,m),room=code?rules.trainingRooms(c).find(r=>r.code===code):null;
+  if(room) return room.label||room.name;
+  const status=typeof rosterStatus==="function"?rosterStatus(m):{free:true};
+  return status.free?"Au repos":status.label;
+}
+function trainingPickCards(c,code){
+  const rules=campaignRules(),room=rules.trainingRooms(c).find(r=>r.code===code),captain=c.company.captainId;
+  if(!room) return [];
+  const value=m=>Math.round(rules.schoolTraining?rules.schoolTraining.valueOf(m,room):0);
+  const trains=room.school||room.trains||"";
+  return c.company.roster.filter(m=>!m.dungeon&&rules.trainingRoomOf(c,m)!==code)
+    .sort((a,b)=>(b.id===captain)-(a.id===captain)||value(b)-value(a)).map(m=>{
+      const check=rules.canAssignTraining(c,m,code);
+      return registerEntry(m,"data-training-assign","Affecter",check.ok?trainingNow(c,m):check.reason,
+        [trains,fmt(value(m))].filter(Boolean).join(" "),!check.ok,false,`data-training-room="${esc(code)}"`);
+    });
 }
 // Le module complet d'une salle d'entraînement : le bouton (dans le parchemin du lieu) et le parchemin ouvert.
 function presenceTraining(c,code,{button="À l’entraînement",title="À l’entraînement"}={}){
   const rules=campaignRules(),row=rules.campBuildingRow(code),n=schoolStudents(c,code).length;
-  const total=Number(rules.buildingPlaces?.(c,code))||0,captain=presenceCaptain(c,code);
+  const total=Number(rules.buildingPlaces?.(c,code))||0,places=total?{used:rules.roomPlacesUsed?.(c,code)??n,total}:null;
+  const picking=campPresence.pick===code;
   return {
-    button:presenceButton(code,button,n?`${fmt(n)} mercenaire${n>1?"s":""}`:"Personne aujourd’hui"),
-    sheet:presenceSheet(code,{title,places:total?{used:n,total}:null,text:presenceTrainingText(row),
-      lead:captain.lead,foot:captain.foot,cards:presenceTrainees(c,code),empty:"Aucun élève dans cette salle."})
+    button:presenceButton(code,button,n?`${fmt(n)} mercenaire${n>1?"s":""}`:"Personne"),
+    sheet:picking?presenceSheet(code,{title:"Affecter",places,text:presenceTrainingText(row),cards:trainingPickCards(c,code),
+      empty:"Personne à affecter.",close:'data-training-pick=""'})
+      :presenceSheet(code,{title,places,text:presenceTrainingText(row),foot:trainingAssignButton(c,code),
+        cards:presenceTrainees(c,code),empty:"Aucun élève dans cette salle."})
   };
 }
 // Les lieutenants au Dortoir (Idan, 2026-12-26 : « On ajoute sous les quartiers des lieutenants 3 lignes de cases qu'on
@@ -775,12 +802,32 @@ function expandDormitory(){ startCampWork(campaignRules().startDormitoryExpansio
 function improveDormitory(){ startCampWork(campaignRules().startDormitoryQuality(game.campaign,{slaves:buildWithSlaves})); }
 function buildLieutenantQuarter(){ startCampWork(campaignRules().startLieutenantQuarter(game.campaign,{slaves:buildWithSlaves})); }
 function buildCampBuilding(code){ startCampWork(campaignRules().startBuilding(game.campaign,code,{slaves:buildWithSlaves})); }
+// Le nom d'une salle dans le journal : « salle généraliste », « Ludus (Force) », « Salle du Feu ».
+function trainingRoomWhere(room){
+  return room.code==="magic_school"?"salle généraliste":room.code===room.building?`${room.name} (${room.trains})`:room.name;
+}
 function chooseCaptainTraining(code){
   const result=campaignRules().setCaptainTraining(game.campaign,code||null);
   if(!result.ok){ tavernLog(result.reason,"bad"); renderCampBuildings(); return; }
   const room=campaignRules().trainingRooms(game.campaign).find(r=>r.code===result.code);
-  const where=room?(room.code==="magic_school"?"salle généraliste":room.code===room.building?`${room.name} (${room.trains})`:room.name):null;
-  tavernLog(room?`Dès demain matin, le capitaine s’entraîne : ${where}.`:"Dès demain, le capitaine passe ses journées à la taverne.","info");
+  tavernLog(room?`Dès demain matin, le capitaine s’entraîne : ${trainingRoomWhere(room)}.`:"Dès demain, le capitaine se repose.","info");
+  saveGame();
+  renderGame();
+}
+// L'ordre d'affectation (Idan, 2026-12-30) : il quitte sa salle d'avant et sa corvée, et s'entraîne dès demain matin.
+function assignTrainingOrder(id,code){
+  const result=campaignRules().assignTraining(game.campaign,id,code);
+  if(!result.ok){ tavernLog(result.reason,"bad"); renderBuildingPage(); return; }
+  tavernLog(MercenairesRecruitDialogue.fillFor(result.mercenary,"Dès demain matin, {prenom} s’entraîne : {salle}.",
+    {salle:trainingRoomWhere(result.room)}),"info");
+  campPresence.pick=null;campPresence.page=0;
+  saveGame();
+  renderGame();
+}
+function removeTrainingOrder(id){
+  const result=campaignRules().removeTraining(game.campaign,id);
+  if(!result.ok){ tavernLog(result.reason,"bad"); renderBuildingPage(); return; }
+  tavernLog(MercenairesRecruitDialogue.fillFor(result.mercenary,"Dès demain, {prenom} se repose."),"info");
   saveGame();
   renderGame();
 }
@@ -826,11 +873,16 @@ function initializeCampBuildingsUi(){
   if(typeof barnUi!=="undefined") barnUi.bind($("building-view"));
   document.addEventListener("click",event=>{
     const train=event.target.closest("[data-captain-train]"),presence=event.target.closest("[data-presence-open],[data-presence-close],[data-presence-step]");
+    const pick=event.target.closest("[data-training-pick]"),assign=event.target.closest("[data-training-assign]");
+    const remove=event.target.closest("[data-training-remove]");
     if(presence){
       if(presence.dataset.presenceStep) campPresence.page+=Number(presence.dataset.presenceStep);
-      else{ const key=presence.dataset.presenceOpen;campPresence.open=key&&campPresence.open!==key?key:null;campPresence.page=0; }
+      else{ const key=presence.dataset.presenceOpen;campPresence.open=key&&campPresence.open!==key?key:null;campPresence.page=0;campPresence.pick=null; }
       renderBuildingPage();
     }
+    else if(pick){ campPresence.pick=pick.dataset.trainingPick||null;campPresence.page=0;renderBuildingPage(); }
+    else if(assign) assignTrainingOrder(Number(assign.dataset.trainingAssign),assign.dataset.trainingRoom);
+    else if(remove) removeTrainingOrder(Number(remove.dataset.trainingRemove));
     else if(train) chooseCaptainTraining(train.dataset.captainTrain);
     else if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();

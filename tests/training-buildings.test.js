@@ -89,7 +89,6 @@ assert.equal(rules.startBuilding(state,"ludus_force").ok,true);
 assert.equal(rules.buildingPlaces(state,"ludus"),1,"1 place, +1 tous les 2 niveaux");
 // La caractéristique qui fait le gain (Idan, 2026-11-03) : Intelligence, Endurance, Volonté, Dextérité.
 assert.deepEqual(["magic_school","ludus","survival_academy","blade_circle"].map(code=>row(code).apprend_avec),["Intelligence","Endurance","Volonté","Dextérité"]);
-assert.equal(reference.formulaConstants.rows.find(r=>r.code==="camp.training.talent_share").valeur,0.75);
 
 // Cercle des Fines Lames : la garde du corps paie mieux, + 5 % par niveau, arrondi à 10 PO ; la fréquence ne change pas.
 // La garde du corps n'est plus tirée au tableau (Idan, 2026-12-30 : son poids est à 0, le code reste) : on la remet à 1
@@ -159,21 +158,20 @@ assert.match(html,/data-captain-train="ludus">Entraîner le capitaine ici<\/butt
 assert.match(html,/data-captain-train="blade_circle">Entraîner le capitaine ici<\/button>/);
 assert.doesNotMatch(html,/data-captain-train="ludus_force"/,"pas de bouton dans une aile à construire");
 
-// Entraînement libre (Idan, 2026-11-03) : chaque matin, les disponibles s'entraînent dans tous les bâtiments ; au Ludus,
-// la Résistance physique monte, le gain vient de l'Endurance.
+// L'entraînement par affectation (Idan, 2026-12-30) : chaque matin, ceux qu'on a affectés s'entraînent, dans tous les
+// bâtiments, sans test ; au Ludus, la Résistance physique monte, le gain vient de l'Endurance.
 state.company.camp.buildings={ludus:{level:10,construction:null},ludus_force:{level:10,construction:null},blade_circle:{level:10,construction:null}};
-for(const m of state.company.roster) m.stats["Volonté"]=95;
-assert.deepEqual(rules.setCaptainTraining(state,"ludus_force"),{ok:true,code:"ludus_force"});
+assert.equal(rules.setCaptainTraining(state,"ludus_force").code,"ludus_force");
+const [, first, second]=state.company.roster;
+assert.equal(rules.assignTraining(state,first.id,"ludus").ok,true);
+assert.equal(rules.assignTraining(state,second.id,"blade_circle").ok,true);
 const forceBefore=captain.stats.Force,xpBefore=captain.xp?.stats?.Force||0;
 const [morning]=rules.advanceTime(state,1);
 const entries=morning.school.entries;
-assert.deepEqual(entries.find(e=>e.captain)?.code,"ludus_force","le capitaine à La Meule, sans test");
+assert.deepEqual(entries.map(e=>[e.id,e.code]),[[captain.id,"ludus_force"],[first.id,"ludus"],[second.id,"blade_circle"]],
+  "chacun dans sa salle, sans test");
 assert.ok((captain.xp?.stats?.Force||0)>xpBefore||captain.stats.Force>forceBefore,"sa Force progresse");
-const others=entries.filter(e=>!e.captain);
-assert.equal(others.length,2);
-for(const e of others) assert.equal(e.chance,81.8,"hors École, la Volonté seule : Δ = (95 − 50) / 2 = 22,5 → 81,8 %");
-assert.ok(others.every(e=>["ludus","ludus_force","blade_circle"].includes(e.code||e.aimed)),"une salle d'un bâtiment construit");
-assert.ok(others.some(e=>e.code),"au moins un s'entraîne");
+assert.ok(entries.every(e=>e.xp>0),"tous gagnent de l'XP");
 const lines=[];
 const logUi=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
   fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+"\nreturn {logSchoolDay};")(
@@ -241,4 +239,4 @@ assert.equal(rules.nextBuildingLevel(state,"baths_sauna"),null,"niveau 5 au plus
 // La fiche de l'offre montre le paiement (Idan : « tu veux toujours mettre du blabla inutile ! »).
 assert.doesNotMatch(fs.readFileSync(path.join(ROOT,"prototype-web","contract-ui.js"),"utf8"),/du Cercle des Fines Lames/);
 
-console.log("Ludus, Académie de la survie, Cercle des Fines Lames : 10 niveaux, ailes, noms, garde du corps + 5 % par niveau du Cercle, entraînement libre — OK");
+console.log("Ludus, Académie de la survie, Cercle des Fines Lames : 10 niveaux, ailes, noms, garde du corps + 5 % par niveau du Cercle, entraînement par affectation — OK");

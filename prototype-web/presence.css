@@ -28,7 +28,7 @@
 .presence-cartes .disp-entry[data-busy] b{color:var(--encre-2)}
 /* L'icône de la jauge, à la taille du lit du Dortoir. */
 .presence-jauge .dorm-icon{width:42px;height:auto;max-height:36px;object-fit:contain}
-/* La case du capitaine : « S'entraîner personnellement », puis sa carte et une petite croix pour le retirer. */
+/* La case d'un élève affecté : sa carte et une petite croix pour le retirer (Idan, 2026-12-30). */
 .presence-slot{position:relative;display:grid;place-items:center;min-width:0}
 .presence-slot>.disp-entry{width:100%;height:100%;box-sizing:border-box}
 .presence-retirer{position:absolute;top:2px;right:8px;width:30px;height:30px;padding:0;border:0;background:none;

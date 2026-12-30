@@ -682,7 +682,7 @@ culture** (tableau), un de l'école où il est **le meilleur**, un de sa **deuxi
   mission ; pas de prérequis d'école.
 
 **École de magie** (doc 11 §7) : le bâtiment et ses neuf salles se construisent au camp, avec un directeur,
-l'entraînement libre et l'apprentissage des sorts.
+l'entraînement par affectation et l'apprentissage des sorts.
 
 **Apprendre un sort à l'École** (Idan, 2026-11-02 : « Le seul coût est la durée… qui est indéterminée ») :
 
@@ -694,7 +694,7 @@ l'entraînement libre et l'apprentissage des sorts.
   affinité 50 et école 80 : 80 %.
 - **S'il accepte** (doc 16) : il **entre à l'École le lendemain matin** ; d'ici là, le manuel est mis de côté et la
   place réservée, et « Annuler » rend le manuel, sans effet sur l'affinité. Au matin, le manuel est détruit, l'affinité
-  appliquée ; il prend une place (avant l'entraînement libre), sans entraînement libre, jusqu'à connaître le sort ; s'il
+  appliquée ; il prend une place (avant l'entraînement), sans gain d'entraînement, jusqu'à connaître le sort ; s'il
   part en mission ou en garde du corps, l'apprentissage est **en pause** et reprend à son retour, une fois reposé (doc 11
   §16). Premier test le matin suivant.
 - **Chaque matin** : chance = **100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau de la salle)**, au plus 95 %, avec
@@ -732,7 +732,7 @@ l'entraînement libre et l'apprentissage des sorts.
 - **Un manuel du même sort**, pour un membre qui le **connaît déjà** (« Perfectionner », avec l'XP prévue). **Pas de
   test** ; affinité **+2**. La **salle de l'école du sort**, une place libre ; sans plafond de niveau.
 - **Une journée à l'École** : il **entre le lendemain matin** (annulable d'ici là) ; au matin, le manuel est détruit et
-  l'affinité appliquée ; il passe la journée dans la salle (une place, ni entraînement libre ; en pause s'il part en
+  l'affinité appliquée ; il passe la journée dans la salle (une place, sans gain d'entraînement ; en pause s'il part en
   mission, doc 11 §16) ; l'XP tombe **le matin suivant**, puis il sort.
 - **XP du sort = 4 000 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + Transmission du savoir du directeur /
   100)**. Intelligence 54, salle 3, sans directeur : **5 616 XP** (≈ 78 lancers) : un sort passe du niveau 1 à 44, de 10

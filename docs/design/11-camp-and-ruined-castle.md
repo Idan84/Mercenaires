@@ -331,33 +331,31 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
 
 **Directeur de l'École** : nommé comme l'intendant (§16 : il accepte toujours), une fois l'École construite ; un seul ; ni
 le capitaine, ni un lieutenant, ni l'intendant, ni le médecin. Il ne devient pas lieutenant et ne compte pas pour les
-10 mercenaires d'un lieutenant. Il agit sur l'entraînement libre de l'École, sur la chance d'apprendre un sort et sur
+10 mercenaires d'un lieutenant. Il agit sur l'entraînement à l'École, sur la chance d'apprendre un sort et sur
 l'XP de Perfectionner (doc 12). Comme les autres maîtres et l'intendant, il
 **peut partir en mission** et en garde du corps et **dort au dortoir** (Idan, 2026-12-01, §16), mais n'a pas d'autre
-occupation : ni entraînement libre, ni corvée.
+occupation : ni salle d'entraînement, ni corvée.
 
-**Entraînement libre** (Idan, 2026-11-02 : « un mercenaire hors mission, pas blessé pas fatigué ne restera pas oisif au
-camp ») :
+**Entraînement par affectation** (Idan, 2026-12-30 : « L'entrainement : Ils n'y vont plus seul. Il faut les affecter.
+Par contre, quand ils y sont, ils restent jusqu'à nouvel ordre ») ; il remplace l'entraînement libre du 2026-11-02
+(ordre tiré au hasard, test d'entrée, conseil du capitaine) :
 
-- **chaque matin**, une fois l'École construite : d'abord le **capitaine**, dans la salle choisie la veille par le
-  joueur (n'importe laquelle), **sans test** ; puis, **dans un ordre tiré au hasard**, les mercenaires **disponibles**
-  (au camp, ni blessés, ni fatigués, ni en mission même programmée, ni intendant, médecin ou directeur) ;
-- **à 75 %** (Idan, 2026-11-03), il va là où il **se classe le mieux dans la compagnie** (la part de ses camarades qu'il
-  dépasse dans ce que travaille la salle : les échelles ne se comparent pas, résistances 4 à 8, caractéristiques 55,
-  armes 28, meilleure école 75 en médiane), parmi les salles et ailes à place libre de tous les bâtiments
-  d'entraînement ; sinon **au hasard** ; plus de place : la taverne ;
-- **le conseil du capitaine** (Idan, 2026-12-06 : « l'inciter à suivre un entrainement particulier. Vous devriez aller à
-  telle salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il y aille ») :
-  dans Discuter (doc 15), le capitaine lui conseille une salle, **n'importe laquelle** (« toutes »). Chaque matin, il la
-  suit avec une chance de **50 % + affinité / 2** (« formule : parfaite » ; 0 % à −100, 100 % à +100), si elle a une
-  place ; sinon il choisit comme ci-dessus ; le test reste le même. Le conseil tient **D100 + affinité jours** ; « un autre
-  conseil remplace » ; à 0 jour ou moins, il n'en tient pas compte (`camp.training.advice_*`) ;
-- **test à l'École** : chance = **100 / (1 + e^(−Δ/15))**, de 2 à 95 %, **Δ = (Volonté − 50) / 2 + (meilleure école −
-  70) + Charisme du directeur / 10 + affinité avec le directeur / 10** (affinité comme avec le capitaine ; −100 à +100).
-  Raté : la taverne. Meilleure école d'une recrue : 78 en médiane ; doué (Volonté 50, école 100) 88 % ; moyen (50, 78)
-  63 % ; peu doué (40, 40) 9 % ; sans école 2 % ;
-- **test ailleurs** : le même sans le terme d'école, avec le maître : **Δ = (Volonté − 50) / 2 + Charisme du maître /
-  10 + affinité avec le maître / 10** (une chance sur deux pour un mercenaire moyen sans maître) ;
+- on **affecte** un mercenaire à une salle ou une aile construite, de n'importe quel bâtiment d'entraînement : dans la
+  salle, le bouton **Affecter** (à la place de « S'entraîner personnellement ») ; dans Discuter (doc 15), **L'affecter
+  à une salle** (le conseil devient un ordre) ; il y reste **jusqu'à nouvel ordre** ;
+- **l'ordre est suivi** s'il reste une place (ceux qui y sont affectés et les élèves qui y apprennent) ; sinon le bouton
+  est grisé : **Plus de place** ; dans Discuter, une salle pleine n'est pas proposée ;
+- le **capitaine** s'affecte comme les autres ; un intendant, un médecin, un directeur ou un maître **ne quitte pas son
+  poste** ; nommé à un poste, il quitte sa salle ;
+- **chaque matin, sans test** : tout affecté au camp, ni blessé ni fatigué, ni en train d'apprendre, s'entraîne dans sa
+  salle ; **blessé, fatigué, en mission** (même programmée) ou **en train d'apprendre**, il ne gagne rien ce jour-là
+  et **garde sa place** ; il la reprend à son retour ;
+- **sans affectation, il se repose** et ne progresse pas ;
+- on le **retire** d'une salle par la petite croix de sa carte (ou « L'en retirer » dans Discuter) : il se repose dès
+  le lendemain ;
+- une **corvée** (Cabane, Guilde, Palais) ou une salle, pas les deux : l'envoyer à la corvée le retire de sa salle, et
+  l'affecter à une salle le retire de sa corvée ;
+- au Cachot, il perd sa salle ;
 - **gain par jour à l'École** = **80 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + niveau du directeur /
   100) × (1 + Transmission du savoir du directeur / 100)**, arrondi ; niveau du directeur : son école (sa Puissance
   magique en salle généraliste) ; sans directeur, ces facteurs valent 1. Salle 1 sans directeur (Intelligence 54)
@@ -368,10 +366,10 @@ camp ») :
 - à l'École, l'XP va à l'école de la salle, dont les **deux écoles opposées perdent chacune un quart** (doc 12) ; en
   salle généraliste, à la **Puissance magique** ; ailleurs, caractéristiques et résistances montent, et une arme, une
   catégorie ou un style fait reculer les autres comme en combat (doc 08) ;
-- un élève reste disponible pour une mission ;
-- à venir : le choix du mercenaire entre la magie et le combat selon ses goûts.
+- chaque maître gagne 20 XP de Transmission du savoir par élève de son bâtiment et par jour ;
+- un affecté reste disponible pour une mission.
 
-**Apprendre un sort** : avec le manuel, dans la salle de l'école du sort, avant l'entraînement libre, jusqu'à ce que
+**Apprendre un sort** : avec le manuel, dans la salle de l'école du sort, avant l'entraînement, jusqu'à ce que
 l'élève sache ; s'il part en mission, son apprentissage est en pause (§16) ; professeur facultatif ; règles au doc 12.
 
 **Le hall de l'École, replié** (Idan, 2026-12-26 : « un bouton retractable : à l'ouverture, on a à un bandeau à gauche
@@ -385,7 +383,7 @@ Les salles gardent leur parchemin ouvert.
 
 Sur le modèle de l'École : un bâtiment, un maître, une **salle principale** (ce qu'on y travaille sans aile) et des
 **ailes**. Sauf mention contraire, chaque bâtiment se construit puis monte de 1 à 10 au barème habituel, ses ailes au
-plus à son niveau, avec les places de l'École (1, +1 tous les 2 niveaux, par salle) et l'entraînement libre.
+plus à son niveau, avec les places de l'École (1, +1 tous les 2 niveaux, par salle) et l'entraînement par affectation.
 
 **Les maîtres** : **le Doctore** (Ludus), **le Vétéran** (Académie), **le Maître des lames** (Cercle), **l'Alchimiste**
 (Labo d'alchimie) ; plus bas, le Maître des plaisirs (Palais) et le Dresseur (§8). Nommés **comme le directeur**, une
@@ -518,8 +516,9 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 2026-11-04) :
 
 - **1 par niveau** de la Cabane. Envoyé au jour J, il commence le lendemain matin et continue chaque jour **jusqu'à ce
-  qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni entraînement libre, ni apprentissage ;
-  s'il part en mission, sa corvée s'arrête (Idan, 2026-12-01 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé ;
+  qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni salle d'entraînement (l'envoyer à la
+  corvée le retire de sa salle), ni apprentissage ; en mission ou blessé, il garde sa corvée sans y travailler et la
+  reprend à son retour (Idan, 2026-12-30 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé ;
   un fatigué, si (Idan, 2026-12-04 : « Le travail, c'est la santé »).
 - **Il peut refuser** : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine − 30** + l'appui de
   l'intendant ; ~25 % à affinité 0, 45 % à 50, 69 % à 100 ; puis **une relance** (ci-dessous). Le capitaine accepte
@@ -586,8 +585,8 @@ de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
   (Charisme 39, niveau 2), ~86 pour un moyen (54, niveau 3), ~124 pour un très bon (69, niveau 4) ; le salaire médian
   est de 48 PO.
 
-**Sur la fiche complète** (Idan, 2026-12-20 : « court. Pas de montant d'xp. Juste "A la meule du ludus" ») : libre mais à
-l'entraînement libre ce jour-là, sa pastille d'état dit où il est, sans l'XP : la salle puis son bâtiment (« À la Meule du
+**Sur la fiche complète** (Idan, 2026-12-20 : « court. Pas de montant d'xp. Juste "A la meule du ludus" ») : libre et
+affecté à une salle, sa pastille d'état dit où il est, sans l'XP : la salle puis son bâtiment (« À la Meule du
 Ludus », « À l'Assommoir de l'Académie ») ; la salle principale, le bâtiment seul (« Au Ludus ») ; une salle d'une école de
 magie, la salle seule (« À la Salle du Feu »). Les noms des bâtiments : `character-sheet-copy.json`, `camp.entrainement`.
 
@@ -663,9 +662,9 @@ par jour ; trois, 1,6 %. Cerbère : (20 + 60) ÷ 2. Le rang 3 est celui du destr
 
 ### S'entraîner avec son compagnon (Idan, 2026-11-07)
 
-Les **Écuries** (Équidés) et le **Chenil** (Canidés) entrent dans l'**entraînement libre** (§7), avec le test des
-bâtiments d'entraînement et le Dresseur comme maître ; **seulement pour celui qui y a son animal apprivoisé**, pas au
-repos ; leurs places sont celles des animaux. **Gain** : la formule de l'entraînement libre, avec la **moyenne de ses
+Les **Écuries** (Équidés) et le **Chenil** (Canidés) entrent dans l'**entraînement par affectation** (§7), avec le
+Dresseur comme maître ; **seulement pour celui qui y a son animal apprivoisé**, pas au
+repos ; leurs places sont celles des animaux. **Gain** : la formule de l'entraînement, avec la **moyenne de ses
 Charisme, Intelligence et Intimidation** ; la famille de l'animal et **Compagnon animal** montent chacune du gain, sans
 recul des autres familles. Le Dresseur gagne 20 XP de Transmission du savoir par élève et par jour.
 
@@ -797,9 +796,10 @@ module. Ailleurs, dans le parchemin du lieu, le bouton du dispensaire, dont l'in
 titre en rouge (« Les mercenaires blessés », « Les mercenaires fatigués », « À l'entraînement »), la jauge du Dortoir
 pour les lieux à places limitées, deux lignes sur le lieu, puis les cartes du registre du Dispensaire, sans filets
 (portrait, nom, titre, et selon le lieu les jours restants, l'XP du jour, ce qu'il apprend ou « En pause »), dix par
-page (5 × 2), flèches et molette ; un clic ouvre sa fiche. Dans les salles d'entraînement, en bas du parchemin,
-centré, le bouton « S'entraîner personnellement » ; choisi, il disparaît et la carte du capitaine se met en première
-case (« Dès demain » avant son premier jour), avec une petite croix en haut à droite pour le retirer de l'entraînement.
+page (5 × 2), flèches et molette ; un clic ouvre sa fiche. Dans les salles d'entraînement (Idan, 2026-12-30), en bas
+du parchemin, centré, le bouton **Affecter** (grisé quand la salle est pleine) ouvre le registre de la compagnie dans le
+même parchemin, le capitaine d'abord, puis du meilleur au moins bon dans ce que travaille la salle ; chaque élève
+affecté (« Dès demain » avant son premier jour) a une petite croix en haut à droite pour le retirer de l'entraînement.
 La croix du parchemin et Échap le referment, changer de lieu aussi. Les deux lignes sont validées (Idan, 2026-12-26) :
 celle du Dispensaire est d'Idan, les autres reprennent la compétence travaillée par la salle. Dans le parchemin d'une
 salle (Sauna, salles de l'École), sous le titre de niveau, ni les places (la jauge du module les montre) ni ce
@@ -830,9 +830,9 @@ entretien) et a une **capacité illimitée**. Textes : `data/reference/memorial.
 - **L'épitaphe** : une centaine, délirantes (« Mort comme il a vécu : en retard sur l'initiative. »), au hasard,
   **jamais deux fois dans une même partie** tant qu'il en reste ; au masculin ou au féminin.
 
-**Étudier la Nécromancie au Mémorial** (un mini bonus gratuit) : une salle de l'entraînement libre (§7), ouverte **dès
+**Étudier la Nécromancie au Mémorial** (un mini bonus gratuit) : une salle d'entraînement (§7), ouverte **dès
 le premier mort**, **une place**, le capitaine compris ; elle travaille la **Nécromancie** (ses écoles opposées
-reculent, comme à l'École). **Niveau = morts ÷ 10**, sans arrondi ni plafond. Test et gain d'une salle de l'École,
+reculent, comme à l’École). **Niveau = morts ÷ 10**, sans arrondi ni plafond. Gain d’une salle de l’École,
 **sans directeur** : 80 × Intelligence / 50 × (1 + 0,1 × niveau) ; Intelligence 50 : 81 XP par jour à 1 mort, 88 à 10,
 160 à 100, 320 à 300.
 
@@ -995,7 +995,7 @@ une occupation autre… le maître peut s'absenter pour aller se battre mais pas
 Alchimiste, Maître des plaisirs, Dresseur) partent en contrat et en garde du corps en gardant leur poste :
 
 - **leur poste compte pendant leur absence** (« comme si de rien n'était. Ils bossent en remote depuis la forêt ! ») ;
-- ni entraînement libre, ni corvée ; ils peuvent **apprendre** un sort, une armure, l'empoisonnement, ou apprivoiser
+- ni salle d'entraînement, ni corvée ; ils peuvent **apprendre** un sort, une armure, l'empoisonnement, ou apprivoiser
   (le bloquer serait « trop restrictif ») ;
 - ils **dorment au dortoir** (« On va les laisser en dortoir. J'ai trop de places actuellement ») ; seul le capitaine
   n'y prend pas de place.

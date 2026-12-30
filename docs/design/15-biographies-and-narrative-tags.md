@@ -123,7 +123,8 @@ a accepté une arme y'a 6 mois, c'est cool mais pas indispensable ». Trois nive
        Doctore, Vétéran, Maître des lames, Alchimiste, Maître des plaisirs, Dresseur) et **Professeur d'un sort** (un élève
        de l'École qui apprend un sort qu'il connaît), puis Retour ; le lieutenant renégocie son salaire dans la bulle.
     2. **{Le|La} renvoyer sur le terrain**, s'il tient un poste.
-    3. **Lui conseiller une salle** : par bâtiment, puis la salle (la règle : doc 11 §7).
+    3. **L'affecter à une salle** (Idan, 2026-12-30 : le conseil devient un ordre) : « L'en retirer » s'il en a une,
+       puis par bâtiment, la salle où il reste une place (la règle : doc 11 §7).
     4. **À un lieutenant** : « Rends quelqu’un un peu plus courageux. » ou « … plus respectueux. », puis qui ; une
        demande par jour, sa réponse le lendemain matin (« en faire la cible d'un lieutenant » se demande au lieutenant).
     5. **Corvées** : bûcheronner, la mine, le Palais des plaisirs, ou l'en retirer.

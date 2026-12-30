@@ -166,8 +166,8 @@ assert.ok(index.indexOf('<script src="/core/persuasion.js">')<index.indexOf('<sc
 assert.ok(index.indexOf('<script src="persuasion-ui.js">')<index.indexOf('<script src="spell-study-ui.js">'));
 assert.match(index,/<script src="lumber-ui\.js"><\/script>/);
 
-// Il part en mission sans qu'on le retire (Idan, 2026-12-01) : le matin du départ, il ne travaille pas, et sa corvée
-// s'arrête (une corvée ne se met pas en pause, contrairement à un apprentissage).
+// Il part en mission sans qu'on le retire (Idan, 2026-12-01) : le matin du départ, il ne travaille pas ; il garde sa corvée
+// et la reprend à son retour (Idan, 2026-12-30).
 delete state.tavernBoard;
 state.missionBoard={offer:{id:"contrat-bois",code:"cleanup",distance:1}};
 assert.ok(lumber.entryOf(state,third.id),"il bûcheronne");
@@ -175,10 +175,16 @@ const woodsman=rules.departExpedition(state,[third.id]);
 assert.equal(woodsman.ok,true,woodsman.reason);
 const [departure]=rules.advanceTime(state,1);
 assert.ok(!departure.lumber.workers.some(w=>w.id===third.id),"le matin du départ, il ne travaille pas");
-assert.deepEqual(woodsman.expedition.choresStopped,[{id:third.id,course:"lumber"}]);
-assert.equal(lumber.entryOf(state,third.id),null,"sa corvée s'arrête");
+assert.ok(lumber.entryOf(state,third.id),"il garde sa corvée");
 assert.equal(woodsman.expedition.status,"outbound");
 state.expeditions=[];
+// Blessé : il garde sa corvée sans y travailler ; guéri, il reprend.
+third.recovery={kind:"wounded",daysLeft:3};
+assert.ok(!rules.advanceTime(state,1)[0].lumber.workers.some(w=>w.id===third.id),"blessé, il ne travaille pas");
+assert.ok(lumber.entryOf(state,third.id),"et garde sa place");
+delete third.recovery;
+assert.ok(rules.advanceTime(state,1)[0].lumber.workers.some(w=>w.id===third.id),"guéri, il reprend");
+lumber.withdraw(state,third.id);
 
 // Nommé à un poste pendant sa corvée (ici médecin) : il la quitte, pas de corvée pour un titulaire (11-camp).
 state.company.camp.lumberjacks.push({id:third.id,startDay:state.day,approach:null});
@@ -187,5 +193,17 @@ state.company.medicId=third.id;
 assert.equal(lumber.entryOf(state,third.id),null,"nommé médecin, il quitte la Cabane");
 assert.ok(!rules.advanceTime(state,1)[0].lumber.workers.some(w=>w.id===third.id),"et ne travaille plus");
 state.company.medicId=null;
+
+// Une corvée ou une salle d'entraînement, pas les deux (Idan, 2026-12-30) : l'envoyer bûcheronner le retire de sa salle ;
+// l'affecter à une salle le retire de sa corvée.
+// Le capitaine accepte toujours.
+const boss=state.company.roster.find(m=>m.id===state.company.captainId);
+assert.equal(rules.assignTraining(state,boss.id,"lumber_camp").ok,true,"au Billot");
+assert.equal(boss.trainingRoom,"lumber_camp");
+assert.equal(lumber.send(state,boss.id).accepted,true);
+assert.equal(boss.trainingRoom,undefined,"la corvée le retire de sa salle");
+assert.deepEqual(rules.assignTraining(state,boss.id,"lumber_camp").chores,["lumber"],"la salle le retire de sa corvée");
+assert.equal(lumber.entryOf(state,boss.id),null);
+rules.removeTraining(state,boss.id);
 
 console.log("Cabane du bûcheron : 1 bûcheron par niveau, jusqu'au retrait, −1 d'affinité par jour, refus et relance, le bois du matin (Cabane et bûcherons selon leur Force) — OK");

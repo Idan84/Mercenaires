@@ -99,7 +99,7 @@ prisonniers, entraînements (professeurs et élèves, doc 08), futurs systèmes 
 **L'agenda d'un mercenaire** (Idan, 2026-11-04) : les activités qui le retiennent au camp — apprentissages (sort, port
 d'armure, empoisonnement) et corvées (bûcheron, mineur) — sont inscrites une fois dans une seule liste, dans l'ordre où
 leurs raisons s'affichent. Deux questions : **ce qui le retient demain** (pour organiser J+1 : les autres activités, les
-missions, la garde du corps) et **ce qui le retient aujourd'hui ou demain** (pour l'entraînement libre du jour). Une
+missions, la garde du corps) et **ce qui le retient aujourd'hui ou demain** (pour l'entraînement du jour). Une
 corvée compte tant qu'on ne l'a pas retiré ; retiré aujourd'hui, il est libre demain. Une seule corvée à la fois. Ajouter
 une activité, c'est une inscription de plus, sans toucher aux autres. Postes, missions et blessures se vérifient à part.
 

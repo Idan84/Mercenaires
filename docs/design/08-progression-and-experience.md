@@ -57,7 +57,7 @@ Coût d'un seul point : 53 XP à 10, 169 à 30, 381 à 50, 763 à 75, 1 518 à 1
 
 ## 2 — XP naturelle
 
-- **Bêta-test** : toutes les XP de cette page et de la formation au camp (entraînement libre, médecin, directeur,
+- **Bêta-test** : toutes les XP de cette page et de la formation au camp (entraînement, médecin, directeur,
   professeur, Perfectionner) sont **× 4** (Idan, 2026-11-07 et 2026-11-08), déjà compté ci-dessous ; sauf les actions
   ajoutées le 2026-11-08, aux valeurs d'Idan.
 - Un plafond de gain par mission est envisagé, pas encore chiffré.
@@ -219,13 +219,14 @@ Le joueur oriente la progression d'un mercenaire en échange de **temps, d'argen
   médical / prison (médecine, alchimie, certaines formations magiques), d'autres selon les domaines. Leur niveau pourra
   modifier la formation ; valeurs à équilibrer.
 
-**Entraînement libre** (Idan, 2026-11-02 et 2026-11-03 ; doc 11 §7) : chaque jour, les mercenaires disponibles vont
-d'eux-mêmes à l'École de magie, au Ludus, à l'Académie de la survie ou au Cercle des Fines Lames : à 75 % là où ils se
-classent le mieux dans la compagnie, sinon au hasard ; gain selon l'Intelligence, l'Endurance, la Volonté ou la
-Dextérité. À l'École, qui y va dépend des places, de la Volonté, de la meilleure école et du directeur ; on y gagne de
-l'XP d'école (écoles opposées −¼ chacune) ou de Puissance magique, selon l'Intelligence, le niveau de la salle, le niveau
-et la Transmission du savoir du directeur. **Écuries et Chenil** (2026-11-07 ; doc 11 §8) : avec son animal apprivoisé,
-XP de la famille et de Compagnon animal, selon la moyenne de ses Charisme, Intelligence et Intimidation.
+**Entraînement par affectation** (Idan, 2026-12-30 ; doc 11 §7) : on affecte un mercenaire à une salle de l'École de
+magie, du Ludus, de l'Académie de la survie, du Cercle des Fines Lames ou d'un autre bâtiment d'entraînement ; il y
+reste jusqu'à nouvel ordre et s'y entraîne chaque jour au camp, sans test (blessé, fatigué, en mission ou en train
+d'apprendre, il ne gagne rien et garde sa place) ; sans affectation, il se repose. Gain selon l'Intelligence,
+l'Endurance, la Volonté ou la Dextérité ; à l'École, de l'XP d'école (écoles opposées −¼ chacune) ou de Puissance
+magique, selon l'Intelligence, le niveau de la salle, le niveau et la Transmission du savoir du directeur. **Écuries
+et Chenil** (2026-11-07 ; doc 11 §8) : avec son animal apprivoisé, XP de la famille et de Compagnon animal, selon la
+moyenne de ses Charisme, Intelligence et Intimidation.
 
 ## 4 — Principe de conception
 
@@ -257,7 +258,7 @@ règles symétriques.
   **depuis le recrutement** (constantes `progress_history.period.*`). 7 et 30 jours sont exacts au jour ; 3 et 12 mois se
   lisent par semaines entières (à quelques jours près).
 - Relevé au passage du jour : ce qui a changé dans la journée qui finit (retour de mission, entraînements), puis ce qui a
-  changé dans la nuit et le matin (entraînement libre, apprentissages, Cantine…).
+  changé dans la nuit et le matin (entraînement, apprentissages, Cantine…).
 - **L'XP aussi** (Idan, 2026-12-10 : « Oui pour la courbe en XP ») : chaque jour, l'XP de chaque valeur (une arme : la
   sienne et celle de sa catégorie), même quand le point ne bouge pas. L'onglet Évolution trace l'XP gagnée sur la période.
 - **La cause de chaque changement** (Idan, 2026-12-09 : « On garde quelque chose de simple : Entraînement 56 % » ;

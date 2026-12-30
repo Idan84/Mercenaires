@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 546,
+  "row_count": 534,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -2827,70 +2827,6 @@
       "version": "V1"
     },
     {
-      "nom": "Entraînement — pente du test",
-      "code": "school.training.chance_slope",
-      "description": "Entraînement libre (Idan, 2026-11-02) : chance de prendre la place visée = 100 / (1 + e^(−Δ / cette pente)) %, avec Δ = (Volonté − 50) / 2 + (meilleure école − 70) + Charisme du directeur / 10 + affinité avec le directeur / 10.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 15,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — chance minimale",
-      "code": "school.training.chance_min",
-      "description": "Entraînement libre (Idan, 2026-11-02) : la chance de prendre une place ne descend pas sous ce pourcentage.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 2,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — chance maximale",
-      "code": "school.training.chance_max",
-      "description": "Entraînement libre (Idan, 2026-11-02) : la chance de prendre une place ne dépasse pas ce pourcentage.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 95,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — Volonté de référence",
-      "code": "school.training.will_center",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, (Volonté − cette valeur) / diviseur.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 50,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — diviseur de la Volonté",
-      "code": "school.training.will_divisor",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, (Volonté − 50) / ce diviseur.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 2,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — école de référence",
-      "code": "school.training.school_center",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, meilleure école − cette valeur (meilleure école d’une recrue : 78 en médiane).",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 70,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — Charisme du directeur",
-      "code": "school.training.director_charisma_divisor",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, + Charisme du directeur de l’École / ce diviseur.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 10,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — affinité avec le directeur",
-      "code": "school.training.director_affinity_divisor",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, + affinité du mercenaire envers le directeur (−100 à +100, calculée comme avec le capitaine) / ce diviseur.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 10,
-      "version": "V1"
-    },
-    {
       "nom": "Entraînement — XP de base par jour",
       "code": "school.training.base_xp",
       "description": "Entraînement libre (Idan, 2026-11-02) : XP par jour = cette base × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + niveau du directeur / 100) × (1 + Transmission du savoir du directeur / 100). Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »).",
@@ -2936,38 +2872,6 @@
       "description": "Entraînement libre (Idan, 2026-11-02) : XP de Transmission du savoir gagnée par le directeur de l’École, par élève et par jour. Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »).",
       "formule": "Entraînement libre à l’École de magie",
       "valeur": 20,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement libre — là où il est le plus doué",
-      "code": "camp.training.talent_share",
-      "description": "Chaque matin, un mercenaire disponible va, avec cette chance, là où il se classe le mieux dans la compagnie parmi les salles et ailes qui ont une place libre ; sinon au hasard parmi elles (Idan, 2026-11-03 : « Là où il est le plus doué à 75 % de chance, sinon au hasard »).",
-      "formule": "Entraînement libre V1",
-      "valeur": 0.75,
-      "version": "V1"
-    },
-    {
-      "nom": "Conseil d’entraînement — chance de base",
-      "code": "camp.training.advice_base",
-      "description": "Le capitaine lui conseille une salle (Discuter, Idan, 2026-12-06 : « Vous devriez aller à telle salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il y aille ») : chaque matin, il y va avec une chance de advice_base + affinité × advice_affinity_share % (de 0 à 100), si la salle a une place ; sinon il choisit comme d'habitude (« formule : parfaite »).",
-      "formule": "Conseil d’entraînement V1",
-      "valeur": 50,
-      "version": "V1"
-    },
-    {
-      "nom": "Conseil d’entraînement — part de l’affinité",
-      "code": "camp.training.advice_affinity_share",
-      "description": "La part de l’affinité avec le capitaine (de −100 à +100) ajoutée à la chance de suivre le conseil : 50 % + affinité / 2, de 0 % à −100 à 100 % à +100.",
-      "formule": "Conseil d’entraînement V1",
-      "valeur": 0.5,
-      "version": "V1"
-    },
-    {
-      "nom": "Conseil d’entraînement — durée",
-      "code": "camp.training.advice_days_die",
-      "description": "Le conseil tient D(advice_days_die) + affinité jours (Idan, 2026-12-06 : « Durée en jours : D100 + affinité. Mais un autre conseil remplace ») ; à 0 jour ou moins, il n’en tient pas compte.",
-      "formule": "Conseil d’entraînement V1",
-      "valeur": 100,
       "version": "V1"
     },
     {

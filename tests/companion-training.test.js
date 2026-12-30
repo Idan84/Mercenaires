@@ -2,8 +2,8 @@
 
 // S'entraîner avec son compagnon (Idan, 2026-11-07 : « on peut envoyer passer du temps au chenil ou à l'écurie un
 // mercenaire pour s'entraîner avec son compagnon » ; « Charisme + Intelligence + Intimidation. Un mix des trois. C'est un
-// entraînement libre comme pour les écoles de magie. Il y va en fonction de ses envies ») : les Écuries (Équidés) et le
-// Chenil (Canidés), ailes de la Grange du dresseur, dans l'entraînement libre ; seulement pour celui qui y a son animal
+// entraînement libre comme pour les écoles de magie ») : les Écuries (Équidés) et le Chenil (Canidés), ailes de la Grange
+// du dresseur, où on l'affecte (Idan, 2026-12-30) ; seulement pour celui qui y a son animal
 // apprivoisé (pas au repos) ; gain avec la moyenne de ses Charisme, Intelligence et Intimidation ; la famille et Compagnon
 // animal montent ; le Dresseur gagne sa Transmission du savoir.
 const assert = require("node:assert/strict");
@@ -55,8 +55,8 @@ delete horse.recovery;
 horse.tamedBy = null;
 assert.equal(room("trainer_stables").only.size, 0, "pas encore apprivoisé : non plus");
 horse.tamedBy = rider.id;
-// Le conseil du capitaine suit la même règle (audit, Idan, 2026-12-27) : pas vers l'aile d'un autre.
-assert.deepEqual(rules.adviseTraining(state, rider.id, "trainer_kennel"), {ok: false, reason: "Cette aile est réservée à ceux qui y ont leur animal."});
+// L'affectation suit la même règle (audit, Idan, 2026-12-27) : pas dans l'aile d'un autre.
+assert.deepEqual(rules.canAssignTraining(state, rider, "trainer_kennel"), {ok: false, reason: "Cette aile est réservée à ceux qui y ont leur animal."});
 assert.ok(rules.roomAllows(room("trainer_kennel"), wolfMan) && !rules.roomAllows(room("trainer_kennel"), rider));
 
 // 3. Le gain : la moyenne de ses Charisme, Intelligence et Intimidation (formule de l'entraînement libre).
@@ -68,9 +68,10 @@ assert.equal(training.dailyXp(wolfMan, room("trainer_kennel")), Math.round(80 * 
 assert.deepEqual(training.xpOf(room("trainer_kennel"), 106, wolfMan), {skills: {animal: {"Canidés": 106, "Compagnon animal": 106}}},
   "la famille et Compagnon animal");
 
-// 4. Une matinée : il y va selon ses envies ; les autres n'y vont pas ; le Dresseur gagne sa Transmission du savoir.
+// 4. Une matinée : on l'y affecte avec son loup ; les autres n'y vont pas ; le Dresseur gagne sa Transmission du savoir.
 state.company.trainerId = trainer.id;
-for (const m of state.company.roster) m.stats["Volonté"] = 95;
+assert.equal(rules.assignTraining(state, wolfMan.id, "trainer_kennel").ok, true);
+assert.equal(rules.canAssignTraining(state, walker, "trainer_kennel").ok, false, "sans animal : pas d'affectation");
 const before = Number(wolfMan.skills.animal?.["Canidés"]) || 0, companionBefore = Number(wolfMan.skills.animal?.["Compagnon animal"]) || 0;
 let kennelDays = 0, intruders = 0;
 for (let day = 0; day < 12; day++) {
@@ -82,7 +83,7 @@ for (let day = 0; day < 12; day++) {
   }
 }
 assert.equal(intruders, 0, "seulement ceux qui y ont leur animal");
-assert.ok(kennelDays > 0, "il s'entraîne avec son loup");
+assert.equal(kennelDays, 12, "il s'entraîne avec son loup chaque matin");
 assert.ok((Number(wolfMan.skills.animal["Canidés"]) || 0) > before, "ses Canidés montent");
 assert.ok((Number(wolfMan.skills.animal["Compagnon animal"]) || 0) > companionBefore, "son Compagnon animal aussi");
 

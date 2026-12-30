@@ -13,6 +13,8 @@ const rules={
   expeditionOf:()=>null,campBuildingRow:code=>rows.find(r=>r.code===code),campBuildingCodes:()=>rows.map(r=>r.code),buildingLevel:(c,key)=>levels[key]||0,
   buildingWork:(c,key)=>work[key],campBuildingEffects:()=>({}),buildingPlaces:()=>0,
   trainingRooms:()=>[{building:school,code:school,label:"Salle généraliste"},{building:school,code:fire,label:"Salle du Feu"}],captainTraining:()=>school,
+  // L'affectation (Idan, 2026-12-30) : personne d'affecté.
+  roomAssignees:()=>[],roomPlacesUsed:()=>0,schoolEntryOf:()=>null,trainingRoomOf:()=>null,canAssignTraining:()=>({ok:true}),
   nextBuildingLevel(c,key){
     const level=(levels[key]||0)+1;
     return level>10?null:{level,gold:100,days:2,locked:key!==school&&level>levels[school],requires:{name:"École"}};
@@ -59,7 +61,7 @@ click(fire);
 assert.match(box.innerHTML,/data-camp-build="magic_room_fire" disabled/);
 assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
 run(`campPresence.open="${fire}";renderBuildingPage()`);
-assert.match(box.innerHTML,/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-captain-train="magic_room_fire">S’entraîner personnellement<\/button><\/div>/);
+assert.match(box.innerHTML,/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-training-pick="magic_room_fire">Affecter<\/button><\/div>/);
 run("presenceReset();renderBuildingPage()");
 // Le hall replié (Idan, 2026-12-26 : « un bouton rétractable ») : à l'arrivée, le bandeau « École de magie » et tout le
 // hall ; au clic, le parchemin se déplie, et le reste pendant la visite ; sa languette ou Échap le replient.
@@ -96,13 +98,14 @@ unfold();
 // La Salle généraliste : un bouton du parchemin de l'École (Idan, 2026-12-26 : « c'est juste un bouton sur l'index de
 // l'école de magie »), qui ouvre les mercenaires présents.
 assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">École de magie<\/p>/);
-assert.match(box.innerHTML,/data-presence-open="magic_school"[^>]*>[\s\S]*?<b>À l’entraînement<\/b><small>Personne aujourd’hui<\/small>/,"« À l'entraînement », comme les autres salles");
+assert.match(box.innerHTML,/data-presence-open="magic_school"[^>]*>[\s\S]*?<b>À l’entraînement<\/b><small>Personne<\/small>/,"« À l'entraînement », comme les autres salles");
 const captainBefore=rules.captainTraining;
 rules.captainTraining=()=>null;
 run('campPresence.open="magic_school";renderBuildingPage()');
 assert.match(box.innerHTML,/<h2 class="presence-titre">À l’entraînement<\/h2>/);
 assert.match(box.innerHTML,/L’entraînement permet de progresser en puissance magique\./);
-assert.match(box.innerHTML,/data-captain-train="magic_school">S’entraîner personnellement/);
+// « Affecter » à la place de « S'entraîner personnellement » (Idan, 2026-12-30).
+assert.match(box.innerHTML,/data-training-pick="magic_school">Affecter/);
 assert.doesNotMatch(box.innerHTML,/class="general"|plans-veil/,"plus de fenêtre au centre du hall");
 rules.captainTraining=captainBefore;
 run("presenceReset();renderBuildingPage()");
@@ -301,7 +304,7 @@ rules.trainingRooms=c=>[...roomsBefore(c),{code:school,building:school,label:"Sa
 const chosenBefore=rules.captainTraining;
 rules.captainTraining=()=>null;
 run('campPresence.open="magic_school";renderBuildingPage()');
-assert.match(box.innerHTML,/class="cap-btn captain-train[^"]*" data-captain-train=/);
+assert.match(box.innerHTML,/class="cap-btn captain-train[^"]*" data-training-pick=/);
 rules.captainTraining=chosenBefore;
 run("presenceReset();renderBuildingPage()");
 assert.doesNotMatch(box.innerHTML,/<select/,"plus de liste déroulante pour le capitaine");
@@ -366,7 +369,7 @@ for(const [room,name,spellName] of [
       // Pas de picto de l'école dans la salle pour l'instant (Idan, 2026-12-26 : « On vire le picto de l'école »).
       assert.ok(!box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
       // Les mercenaires présents (Idan, 2026-12-26) : le bouton dans la salle, le parchemin à droite au clic.
-      assert.match(box.innerHTML,new RegExp('data-presence-open="'+room+'"[\\s\\S]*<b>À l’entraînement</b><small>Personne aujourd’hui</small>'));
+      assert.match(box.innerHTML,new RegExp('data-presence-open="'+room+'"[\\s\\S]*<b>À l’entraînement</b><small>Personne</small>'));
       if(n===1){
         run(`campPresence.open="${room}";renderBuildingPage()`);
         const opened=box.innerHTML.split('class="dorm-sheet presence-sheet"')[1]||"";
@@ -374,7 +377,7 @@ for(const [room,name,spellName] of [
         assert.match(opened,/<strong>0 \/ 1 places<\/strong>/);
         const skill=room==="magic_room_staff"?"bâtons":"magie "+rules.campBuildingRow(room).nom.replace(/^Salle\s+/,"").toLocaleLowerCase("fr");
         assert.ok(opened.includes(`L’entraînement permet de progresser en ${skill}.`),room);
-        assert.ok(opened.includes('data-captain-train="'+room+'">S’entraîner personnellement'),room);
+        assert.ok(opened.includes('data-training-pick="'+room+'">Affecter'),room);
         run("presenceReset();renderBuildingPage()");
       }
       // Les raccourcis (Idan, 2026-12-26) : grisés sans élève ni manuel ; rien pour la Salle du Bâton.

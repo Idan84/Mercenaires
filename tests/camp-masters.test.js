@@ -92,32 +92,37 @@ state.company.doctoreId=null;
 assert.equal(rules.dormitoryUsed(state),used,"il dort au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir »)");
 state.company.doctoreId=brute.id;
 
-// Le test et le gain dans une aile du Ludus : le Doctore aide comme le directeur à l'École.
-const training=createSchoolTrainingRules({reference,affinity:{affinity:()=>({ok:true,initial:20})}});
+// Le gain dans une aile du Ludus : le Doctore aide comme le directeur à l'École.
+const training=createSchoolTrainingRules({reference});
 const student={id:"s",name:"Élève",stats:{Volonté:50,Endurance:50,Force:40}};
 const master={id:"m",name:"Maître",stats:{Force:60,Charisme:30},skills:{camp:{"Transmission du savoir":40}}};
 const mill={code:"ludus_force",building:"ludus",trains:"Force",learnWith:"Endurance",level:1,places:2};
-assert.equal(training.trainingChance(student).delta,0);
-assert.equal(training.trainingChance(student,master).delta,3+2,"Charisme 30 / 10 + affinité 20 / 10");
 assert.equal(training.directorLevel(master,mill),60,"sa Force à la Meule");
 assert.equal(training.dailyXp(student,mill),88,"80 × 50 / 50 × 1,1 (XP doublée deux fois, Idan, 2026-11-07 et 2026-11-08)");
 assert.equal(training.dailyXp(student,mill,master),Math.round(88*1.6*1.4),"× (1 + 60 / 100) × (1 + 40 / 100)");
 assert.equal(training.directorLevel(master,{code:"survival_fire",building:"survival_academy",trains:"Résistance au feu"}),0);
-const always=createSchoolTrainingRules({reference,random:()=>0});
-const run=always.runDay({rooms:[mill,{code:"blade_circle",building:"blade_circle",trains:"Dextérité",learnWith:"Dextérité",level:1,places:1}],
-  candidates:[student,{id:"t",name:"Autre",stats:{Volonté:50,Endurance:50,Force:30,Dextérité:20}}],masters:{ludus:master}});
-// L'autre va au Cercle (là où il est le plus doué), sans maître : 80 × 20 / 50 × 1,1 (XP doublée deux fois, Idan, 2026-11-07 et 2026-11-08).
+const other2={id:"t",name:"Autre",stats:{Volonté:50,Endurance:50,Force:30,Dextérité:20}};
+const run=training.runDay({rooms:[mill,{code:"blade_circle",building:"blade_circle",trains:"Dextérité",learnWith:"Dextérité",level:1,places:1}],
+  trainees:[{mercenary:other2,code:"blade_circle"},{mercenary:student,code:"ludus_force"}],masters:{ludus:master}});
+// L'autre au Cercle, sans maître : 80 × 20 / 50 × 1,1 (XP doublée deux fois, Idan, 2026-11-07 et 2026-11-08).
 assert.deepEqual(run.entries.map(e=>[e.id,e.code,e.xp]),[["t","blade_circle",35],["s","ludus_force",197]]);
 assert.deepEqual([run.masterXp,run.directorXp],[{ludus:20},0],"20 XP de Transmission par élève de son bâtiment");
 
-// Le matin du camp : chaque maître compte les élèves de son bâtiment ; les maîtres ne s'entraînent pas.
+// Le matin du camp : chaque maître compte les élèves de son bâtiment ; un maître ne s'affecte pas à une salle.
+const masters=[brute,survivor,fencer];
+for(const m of state.company.roster.filter(m=>!masters.includes(m))){
+  const room=rules.trainingRooms(state).find(r=>rules.canAssignTraining(state,m,r.code).ok);
+  if(room) rules.assignTraining(state,m.id,room.code);
+}
+for(const m of masters) assert.match(rules.canAssignTraining(state,m,rules.trainingRooms(state)[0].code).reason,/ne quitte pas son poste/);
 const day=rules.runSchoolDay(state);
+assert.ok(day.entries.length>0,"des élèves");
 const roomOf=new Map(rules.trainingRooms(state).map(r=>[r.code,r.building]));
 for(const p of Posts.POSTS.slice(1)){
   const students=day.entries.filter(e=>e.code&&roomOf.get(e.code)===p.building).length;
   assert.equal(day.masterXp[p.building]||0,20*students,p.key);
 }
-assert.ok(!day.entries.some(e=>[brute.id,survivor.id,fencer.id].includes(e.id)),"les maîtres enseignent");
+assert.ok(!day.entries.some(e=>masters.some(m=>m.id===e.id)),"les maîtres enseignent");
 
 // Lui retirer le poste : comme le directeur, −10 d'affinité ; ses jours en poste au journal.
 state.day+=3;

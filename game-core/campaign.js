@@ -1018,10 +1018,13 @@
           const room={code,building:hall,name:row.nom,label:code===SCHOOL_HALL?"Salle généraliste":row.nom,school:row.ecole||null,
             trains:row.entraine||row.ecole||(code===SCHOOL_HALL?"Puissance magique":null),learnWith:hallRow.apprend_avec||"Intelligence",
             level:buildingLevel(state,code),places:buildingPlaces(state,code)};
-          // Avec son compagnon (Idan, 2026-11-07) : seulement celui qui y a son animal apprivoisé, pas au repos.
+          // Avec son compagnon (Idan, 2026-11-07) : il gagne seulement s'il y a son animal apprivoisé, pas au repos (only) ;
+          // il y entre avec un animal à lui qui y loge, même à apprivoiser (enter ; taming.js, Idan, 2026-12-30).
           if(animalWing(row)&&stableRules){
             room.animal=true;
-            room.only=new Set(stableRules.mountsIn(state,code).filter(i=>i.owner!=null&&Stables.readyFor(i.owner,i)).map(i=>i.owner));
+            const owned=stableRules.mountsIn(state,code).filter(i=>i.owner!=null&&!i.recovery);
+            room.only=new Set(owned.filter(i=>Stables.readyFor(i.owner,i)).map(i=>i.owner));
+            room.enter=new Set(owned.map(i=>i.owner));
           }
           rooms.push(room);
         }
@@ -1063,7 +1066,10 @@
     // Apprivoiser une monture à la Grange du dresseur (Idan, 2026-11-07 ; règles : taming.js) : le Dresseur aide ; parti en
     // mission, l'élève est en pause (Idan, 2026-12-01).
     const tamingRules=Taming?Taming.createTamingRules({reference,random,progression,camp:{
-      buildingLevel,expeditionOf,awayOf:(state,id)=>awayOf(state,id),trainerOf:masterOnDuty("trainer"),busyElsewhere:elsewhere("taming")}}):null;
+      buildingLevel,expeditionOf,awayOf:(state,id)=>awayOf(state,id),trainerOf:masterOnDuty("trainer"),busyElsewhere:elsewhere("taming"),
+      // Un sous-rôle de l'entraînement (Idan, 2026-12-30) : l'aile qui loge l'animal (stables.js).
+      trainingRoomOf:(state,m)=>trainingRoomOf(state,m),
+      wingOf:item=>{ if(!stableRules) return null; const code=stableRules.houseOf(item); return {code,at:stableRules.houseWords(code).at}; }}}):null;
     // Cabane du bûcheron (Idan, 2026-11-03) et Guilde des mineurs (Idan, 2026-11-04) (règles : lumber.js) : les bûcherons et
     // les mineurs du jour, retenus au camp toute la journée ; le bois et la pierre de la journée (Idan, 2026-11-18).
     const campWorkRules=course=>Lumber?Lumber.createLumberRules({reference,random,affinity,course,camp:{
@@ -1420,7 +1426,7 @@
       const room=trainingRooms(state).find(r=>r.code===code);
       if(!room) return {ok:false,reason:"Cette salle n’est pas construite."};
       if(trainingRoomOf(state,m)===code) return {ok:false,reason:Words.fillFor(m,"Déjà {affecté|affectée} ici.")};
-      if(!roomAllows(room,m)) return {ok:false,reason:"Cette aile est réservée à ceux qui y ont leur animal."};
+      if(room.enter&&!room.enter.has(m.id)) return {ok:false,reason:"Cette aile est réservée à ceux qui y ont leur animal."};
       if(dungeonRules?.busyReason(state,m.id)) return {ok:false,reason:dungeonRules.busyReason(state,m.id)};
       const away=awayOf(state,m.id);
       if(away) return {ok:false,reason:Words.missionReason(m,away)};

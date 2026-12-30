@@ -15,7 +15,7 @@
 //   dortoir, sous le gabarit de la monture) ; un compagnon (le loup, mounts.json compagnon), tout le monde.
 // - Au jour J, on organise J+1 : il entre à la Grange le lendemain matin (on peut annuler d'ici là) ; ni entraînement ni
 //   autre apprentissage jusqu'à la fin ; parti en mission, en pause (Idan, 2026-12-01). Pas de test pour qu'il y aille : il
-//   a déjà accepté la monture.
+//   a déjà accepté la monture. Un sous-rôle de l'entraînement (Idan, 2026-12-30) : il s'entraîne dans l'aile de l'animal.
 // - Chaque matin (le premier test le matin suivant son entrée), deux tests, à réussir le même jour :
 //   1. X = moyenne (Intelligence, Charisme, Intimidation, Compagnon animal, la famille de la monture : Équidés…) + bonus du
 //      Dresseur ; chance = 100 / (1 + e^(−(X − 60) / 10)) ; bonus du Dresseur = (Compagnon animal + Intelligence + Charisme
@@ -61,7 +61,8 @@
     return Math.abs(x.law-y.law)+Math.abs(x.moral-y.moral);
   }
 
-  // camp : { buildingLevel(state, code), trainerOf(state) (le Dresseur), expeditionOf(state, id), busyElsewhere(state, id) }.
+  // camp : { buildingLevel(state, code), trainerOf(state) (le Dresseur), expeditionOf(state, id), busyElsewhere(state, id),
+  // trainingRoomOf(state, m) (sa salle), wingOf(item) → {code, at} (l'aile qui loge l'animal : « aux Écuries ») }.
   function createTamingRules({reference,random=Math.random,progression=null,camp={}}={}){
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
@@ -98,6 +99,16 @@
     // Ses montures à apprivoiser.
     const untamed=m=>(m?.items||[]).filter(i=>i.itemType==="mount"&&i.tamedBy!==m.id);
 
+    // Un sous-rôle de l'entraînement, comme un sort (Idan, 2026-12-30 : « Apprivoiser, c'est l'equivalent de
+    // l'apprentissage d'un sort. On copie les mécanismes. ») : il s'entraîne dans l'aile qui loge l'animal (les Écuries
+    // pour le destrier). Sans camp.trainingRoomOf (hors du jeu), pas de condition ; sorti de l'aile, il attend d'y revenir.
+    const wingOf=item=>camp.wingOf?.(item)||null;
+    function inWing(state,m,item){
+      const wing=wingOf(item);
+      return !camp.trainingRoomOf||!wing||camp.trainingRoomOf(state,m)===wing.code;
+    }
+    const notInWing=(m,item)=>Words.fill("{Il|Elle} doit s’entraîner "+wingOf(item).at+".",{},Words.isFemale(m));
+
     // Trop grand pour la monter ; un compagnon, jamais.
     const tooBig=(m,item)=>!sheetOf(item)?.compagnon&&!sizes.canRide(m,{gabarit:sheetOf(item)?.gabarit});
     function canTame(state,m,mountId){
@@ -112,6 +123,7 @@
       if(expedition) return no(Words.missionReason(m,expedition));
       const busy=busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id);
       if(busy) return no(busy);
+      if(!inWing(state,m,item)) return no(notInWing(m,item));
       return {ok:true,item};
     }
     function start(state,mercenaryId,mountId){
@@ -151,8 +163,8 @@
       for(const taming of [...list]){
         const m=memberOf(state,taming.studentId),item=mountOf(m,taming.mountId);
         if(!m||!item||item.tamedBy===m.id){ list.splice(list.indexOf(taming),1); if(m) dropped.push({taming,mercenary:m}); continue; }
-        // En pause (agenda.js, pauseOf) : en mission ou au repos ; sa place l'attend.
-        if(Agenda.pauseOf(state,m,camp.awayOf)) continue;
+        // En pause (agenda.js, pauseOf) : en mission ou blessé ; hors de l'aile de l'animal ; sa place l'attend.
+        if(Agenda.pauseOf(state,m,camp.awayOf)||!inWing(state,m,item)) continue;
         if(isPlanned(taming)){
           if(state.day<Number(taming.startDay)) continue;
           taming.status="active";

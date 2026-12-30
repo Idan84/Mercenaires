@@ -99,6 +99,9 @@ const give = (m, item) => { state.company.stock = state.company.stock.filter(i =
 const [wolfA, wolfB] = stable.mountsIn(state, stable.KENNEL);
 give(human, wolfA);
 give(ogre, wolfB);
+// Un sous-rôle de l'entraînement (Idan, 2026-12-30) : au Chenil, où loge le loup.
+assert.equal(taming.canTame(state, human, wolfA.id).reason, "Il doit s’entraîner au Chenil.");
+for (const m of [human, ogre]) assert.equal(campaign.assignTraining(state, m.id, "trainer_kennel").ok, true, m.name);
 assert.equal(taming.canTame(state, human, wolfA.id).ok, true, "un humain l'apprivoise");
 assert.equal(taming.canTame(state, ogre, wolfB.id).ok, true, "un ogre aussi");
 const horse = give(ogre, stable.mountsIn(state)[0]);

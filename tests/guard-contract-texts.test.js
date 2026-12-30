@@ -17,6 +17,7 @@ const expected=build(reference,data.rows);
 
 assert.deepEqual(data.columns.map(c=>c.key),COLUMNS.map(c=>c.key));
 assert.equal(data.row_count,data.rows.length);
+assert.deepEqual(data.rows.map(r=>r.image),expected.rows.map(r=>r.image),"le script conserve l’image de chaque variante");
 assert.deepEqual(data.rows.map(r=>[r.code,r.variante,r.niveau,r.genre,r.prejuge,r.tag]),
   expected.rows.map(r=>[r.code,r.variante,r.niveau,r.genre,r.prejuge,r.tag]),
   "les combinaisons des tags, chacune suivie de ses variantes 2, 3… : relancer node scripts/guard-contract-texts.js");
@@ -32,8 +33,10 @@ for(const r of data.rows){
   assert.ok(length(r.titre)<=30,r.code+" : titre de 30 caractères au plus ("+length(r.titre)+")");
   assert.ok(length(r.texte)<=300,r.code+" : texte de 300 caractères au plus ("+length(r.texte)+")");
   assert.equal(Boolean(r.titre),Boolean(r.texte),r.code+" : un titre et un texte, ou ni l'un ni l'autre");
-  // L'image : une image du jeu en webp, sans accents ni espaces dans son chemin (Hostinger) ; vide en attendant.
-  if(r.image){
+  // Seul le lot déposé par FTP échappe au contrôle de présence dans le dépôt.
+  if(r.image.startsWith("media/")){
+    assert.match(r.image,/^media\/gardes\/gdc-(?!0000)\d{4}\.webp$/,r.code+" / "+r.variante+" : l'image sur Hostinger");
+  }else if(r.image){
     assert.match(r.image,/^assets\/[a-z0-9_\/-]+\.webp$/i,r.code+" : l'image");
     assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",r.image)),r.code+" : "+r.image+" existe");
   }

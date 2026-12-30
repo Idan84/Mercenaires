@@ -28,7 +28,7 @@ const COLUMNS=[
   {key:"tag",source:"Le tag physique, mental ou spécial (familles Physique, Mental, Spécial), ou vide"},
   {key:"titre",source:"Le titre de l'offre : 30 caractères au plus (Chatty)"},
   {key:"texte",source:"Le texte de l'offre, court et drôle, qui justifie les tags sans les nommer : 300 caractères au plus (Chatty)"},
-  {key:"image",source:"L'image carrée de l'offre, reprise parmi celles du jeu : son chemin (assets/…/nom.webp), ou vide (l'écran met sa place)"}
+  {key:"image",source:"Chemin de l’illustration carrée de la variante (media/gardes/gdc-NNNN.webp sur Hostinger ou assets/…/nom.webp dans le jeu). Vide en attendant."}
 ];
 const PHRASE_COLUMNS=[
   {key:"tag",source:"Le tag physique, mental ou spécial (requirement-tags.json)"},
@@ -42,7 +42,7 @@ const DESCRIPTION="Les textes des offres de garde du corps (Idan, 2026-12-30 : �
   +"+ (Physique, Mental ou Spécial) ; 6 : Genre + Préjugé + (Physique, Mental ou Spécial). Des variantes (« un systeme de "
   +"description alternatives ») : d'autres lignes de la même combinaison, variante 2, 3…, juste après ; le jeu en tire une "
   +"au hasard parmi celles qui sont écrites. Titre : 30 caractères au plus ; texte : 300 "
-  +"caractères au plus ; l'image (carrée) est reprise parmi celles du jeu. Les niveaux 7 à 10 reprennent un texte du niveau 6 "
+  +"caractères au plus. Plusieurs offres peuvent partager une illustration carrée. Les niveaux 7 à 10 reprennent le texte et l’image du niveau 6 "
   +"avec une phrase par tag de plus (guard-contract-phrases.json). Lignes créées par scripts/guard-contract-texts.js ; "
   +"textes : Chatty. Doc 11 (Cercle des Fines Lames).";
 const PHRASE_DESCRIPTION="Les phrases des offres de garde du corps des niveaux 7 à 10 (Idan, 2026-12-30 : « Les 1 268 "

@@ -9,10 +9,12 @@
 // - Son niveau : tiré entre ⌈étoiles du Maître ÷ 2⌉ − 3 et ⌈étoiles du Maître ÷ 2⌉ + 3, chaque valeur avec la même
 //   chance, puis ramené entre 1 et le niveau du Cercle (10 au plus ; guard.level.*).
 // - Son montant, par jour : 20 × 1,5^niveau × 1D3 (guard.amount.*), le dé tiré à l'arrivée, arrondi à l'unité.
-// - Ses prérequis (la table d'Idan, à venir : reference.guardContractRequirements) : une valeur (caractéristique ou
-//   compétence, lue sur la fiche avec l'équipement, sans les effets temporaires), l'identité (sexe, peuple, culture,
-//   origine) ou un oui/non (porte une armure lourde, connaît un sort de soin). Leurs tags choisissent le texte et
-//   l'image (Chatty, à venir : reference.guardContractTexts).
+// - Ses prérequis, des tags (Idan, 2026-12-30 ; requirement-tags.json) tirés selon son niveau (guard-contract-levels.json),
+//   à chances égales (« Oui ») : le genre, un préjugé (peuple, origine, sang, alignement), des tags physiques, mentaux
+//   et spéciaux ; un tag de valeur est validé à 25 × le niveau du contrat (guard.tag.per_level), lu sur la fiche avec
+//   l'équipement, sans les effets temporaires. Le joueur ne voit pas les tags : le texte les laisse deviner
+//   (guard-contract-texts.json, Chatty ; niveaux 7 à 10 : le texte du niveau 6 et une phrase par tag de plus,
+//   guard-contract-phrases.json).
 // - Le mercenaire affecté : la compagnie touche le montant chaque matin ; lui garde son salaire et gagne de la
 //   réputation (guard.daily.reputation). On le retire quand on veut : le contrat est perdu ; de même s'il ne remplit
 //   plus un prérequis (l'écran prévient avant un changement d'équipement).
@@ -24,31 +26,43 @@
   // Les constantes de formula-constants.json (reference-tables.js) et les tirages communs (random.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const Random=globalThis.MercenairesRandom||require("./random.js");
+  // Le féminin, une seule source (recruit-dialogue.js, isFemale).
+  const Words=globalThis.MercenairesRecruitDialogue||require("./recruit-dialogue.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
-  // Un tag : la clé ou la valeur d'un prérequis, en minuscules, sans accents ni espaces (« Magie de la vie » →
-  // « magie-de-la-vie »).
+  // Un nom en minuscules, sans accents ni espaces (« Supremaciste_Homme-bête » → « supremaciste-homme-bete »).
   const slug=text=>String(text||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()
     .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  // Les groupes d'Idan : Genre, Physique, Mental, Spécial ; toute autre famille de requirement-tags.json est un préjugé.
+  const GROUPS=["Genre","Physique","Mental","Spécial"],PREJUDICE="Préjugé",EXTRA=["Physique","Mental","Spécial"];
+  const groupOf=row=>GROUPS.includes(row?.famille)?row.famille:PREJUDICE;
+  // Le code d'un texte : g<niveau>-<genre>-<préjugé>-<tag> (guard-contract-texts.json).
+  const textCode=(level,parts)=>"g"+level+"-"+parts.filter(Boolean).map(slug).join("-");
+  // Les combinaisons de k éléments d'une liste, dans son ordre.
+  function choose(list,k){
+    if(k<=0) return [[]];
+    if(list.length<k) return [];
+    const [head,...tail]=list;
+    return [...choose(tail,k-1).map(c=>[head,...c]),...choose(tail,k)];
+  }
 
-  // Ce que l'identité regarde sur le mercenaire (sexe : « homme » ou « femme »).
-  const IDENTITY={sexe:"sex",peuple:"people",culture:"culture",origine:"origin"};
-
-  // camp : { statOf(m, nom) → la valeur de la fiche avec l'équipement ; armorClassOf(m) → « Légère », « Intermédiaire »,
-  //          « Lourde » ou null ; knowsSpellTag(m, tag) → connaît-il un sort de ce tag (spells.json, tags) }.
+  // camp : { statOf(m, nom) → la valeur de la fiche avec l'équipement (caractéristique ou compétence) ;
+  //          canWear(m, type) → sait-il porter ce type d'armure ; knowsSpellTag(m, tag) → connaît-il un sort de ce tag
+  //          (spells.json, tags) }.
   function createGuardContractRules({reference,random=Math.random,camp={}}={}){
     const k=code=>Tables.constant(reference,code,NaN);
     const C={
       base:k("guard.offer.base"),circleDivisor:k("guard.offer.circle_divisor"),villageDivisor:k("guard.offer.village_divisor"),
       masterDivisor:k("guard.offer.master_divisor"),spread:k("guard.level.spread"),maxLevel:k("guard.level.max"),
       amountBase:k("guard.amount.base"),amountGrowth:k("guard.amount.growth"),amountDie:k("guard.amount.die"),
-      reputation:k("guard.daily.reputation")
+      reputation:k("guard.daily.reputation"),perLevel:k("guard.tag.per_level")
     };
-    // Les oui/non (Idan, 2026-12-30 : « Je veux qu'il porte une armure lourde. Je veux qu'il sache lancer des sorts de
-    // soin ») : clé → la question posée au camp. Les autres viendront avec la table des prérequis.
-    const YES_NO={
-      armure_lourde:m=>camp.armorClassOf?.(m)==="Lourde",
-      sort_soin:m=>Boolean(camp.knowsSpellTag?.(m,"role/soin"))
-    };
+    const TAGS=rows(reference?.requirementTags),TAG=new Map(TAGS.map(r=>[r.tag,r]));
+    const LEVELS=new Map(rows(reference?.guardContractLevels).map(r=>[Number(r.niveau),r]));
+    const TEXTS=new Map(rows(reference?.guardContractTexts).map(r=>[r.code,r]));
+    const PHRASES=new Map(rows(reference?.guardContractPhrases).map(r=>[r.tag,r]));
+    // Le niveau dont les niveaux « repris » reprennent le texte : le plus haut qui a le sien (6).
+    const BASE_LEVEL=Math.max(0,...[...LEVELS.values()].filter(r=>r.texte==="propre").map(r=>Number(r.niveau)));
+    const tagsIn=group=>TAGS.filter(r=>groupOf(r)===group).map(r=>r.tag);
 
     // La chance qu'un client se présente ce matin : 0 sans Cercle. master : {dexterity, stars} ou null.
     function offerChance({circle=0,village=0,master=null}={}){
@@ -67,59 +81,76 @@
     // Le montant d'une journée pour un niveau et un dé.
     function amount(level,die){ return Math.round(C.amountBase*Math.pow(C.amountGrowth,level)*die); }
 
-    // Un prérequis est-il rempli : {type:"valeur", cle, min} ; {type:"identite", cle, valeur} ; {type:"oui_non", cle}.
-    function meetsOne(req,m){
-      if(!req||!m) return false;
-      if(req.type==="valeur") return (Number(camp.statOf?.(m,req.cle))||0)>=Number(req.min);
-      if(req.type==="identite"){
-        const field=IDENTITY[req.cle];
-        return Boolean(field)&&slug(m[field])===slug(req.valeur);
-      }
-      if(req.type==="oui_non") return Boolean(YES_NO[req.cle]?.(m));
-      return false;
+    // Les choix d'un emplacement : nombre tags d'une même famille parmi familles (« 2xPhysique ou 2xMental »).
+    function slotOptions(slot){ return (slot?.familles||[]).flatMap(group=>choose(tagsIn(group),Number(slot.nombre)||1)); }
+    const slotsOf=level=>LEVELS.get(Number(level))?.emplacements||[];
+    // Toutes les combinaisons d'un niveau, chacune la liste de ses tags dans l'ordre des emplacements.
+    function combosOf(level){
+      return slotsOf(level).reduce((acc,slot)=>acc.flatMap(c=>slotOptions(slot).map(o=>[...c,...o])),[[]]);
     }
-    // Tous ses prérequis : {ok, missing : les prérequis qu'il ne remplit pas}.
+    // Les tags d'un contrat, à chances égales : chaque emplacement tire un de ses choix, donc chaque combinaison du niveau
+    // a la même chance.
+    function drawTags(level){
+      return slotsOf(level).flatMap(slot=>{ const options=slotOptions(slot); return options.length?Random.pick(options,random):[]; });
+    }
+
+    // Ce que l'identité regarde sur le mercenaire (requirement-tags.json, colonne cle).
+    const FIELD={sexe:m=>Words.isFemale(m)?"femme":m?.sex?"homme":null,peuple:m=>m?.people,origine:m=>m?.origin,
+      ascendance:m=>m?.ascendance,alignement:m=>m?.alignment};
+    const spellCount=(m,school)=>(m?.spells||[]).filter(s=>!school||s.school===school).length;
+    const value=(m,name)=>Number(camp.statOf?.(m,name))||0;
+    // Un tag est-il rempli par ce mercenaire, pour un contrat de ce niveau (N : le seuil est 25 × N) ?
+    function meetsTag(tag,m,level){
+      const row=TAG.get(tag),need=C.perLevel*(Number(level)||0),v=row?.valeurs||[];
+      if(!row||!m) return false;
+      const field=FIELD[row.cle]?.(m);
+      switch(row.regle){
+        case "parmi": return v.includes(field);
+        case "hors": return Boolean(field)&&!v.includes(field);
+        case "une": return Boolean(m.ascendance);
+        case "aucune": return !m.ascendance;
+        case "seuil": return value(m,v[0])>=need;
+        case "sait_porter": return Boolean(camp.canWear?.(m,v[0]));
+        case "au_moins_niveau": return spellCount(m,v[0])>=Number(level);
+        case "au_moins_demi_niveau": return spellCount(m,v[0])>=Math.floor(Number(level)/2);
+        case "sort_ou_seuil": return Boolean(camp.knowsSpellTag?.(m,"role/soin"))||value(m,v[0])>=need;
+        default: return false;
+      }
+    }
+    // Tous ses tags : {ok, missing : les tags qu'il ne remplit pas}.
     function meets(contract,m){
-      const missing=(contract?.requirements||[]).filter(req=>!meetsOne(req,m));
+      const missing=(contract?.tags||[]).filter(tag=>!meetsTag(tag,m,contract.level));
       return {ok:Boolean(m)&&missing.length===0,missing};
     }
-    // Les tags d'un contrat : un par prérequis (la clé d'une valeur ou d'un oui/non, la valeur d'une identité).
-    function tagsOf(requirements){
-      return [...new Set((requirements||[]).map(req=>slug(req.type==="identite"?req.valeur:req.cle)).filter(Boolean))];
+
+    // Le texte d'un contrat (titre, texte, image) : sa ligne (niveaux 2 à 6), ou celle du niveau 6 avec le genre, le
+    // préjugé et le premier autre tag, puis une phrase par tag de plus (niveaux 7 à 10) ; null sans ligne (niveau 1).
+    // Un texte vide reste vide : l'écran dit « Descriptif en cours de rédaction ».
+    function textOf(level,tags){
+      const row=LEVELS.get(Number(level));
+      if(!row||row.texte==="aucun") return null;
+      const of=group=>(tags||[]).filter(t=>groupOf(TAG.get(t))===group);
+      const extras=(tags||[]).filter(t=>EXTRA.includes(groupOf(TAG.get(t))));
+      const own=row.texte==="propre";
+      const base=TEXTS.get(textCode(own?Number(level):BASE_LEVEL,[of("Genre")[0],of(PREJUDICE)[0],extras[0]]));
+      if(!base) return null;
+      const added=own?[]:extras.slice(1).map(t=>PHRASES.get(t)?.phrase||"").filter(Boolean);
+      return {code:base.code,titre:base.titre||"",texte:base.texte?[base.texte,...added].join(" "):"",image:base.image||null};
     }
-    // Le texte et l'image : parmi ceux dont tous les tags sont dans le contrat, l'un de ceux qui en ont le plus ; null
-    // sans texte qui convienne (l'écran montre alors la case d'attente de l'image et rien d'autre).
-    function pickText(tags){
-      const have=new Set(tags||[]);
-      const fits=rows(reference?.guardContractTexts).filter(row=>(row.tags||[]).length&&(row.tags||[]).every(t=>have.has(slug(t))));
-      if(!fits.length) return null;
-      const best=Math.max(...fits.map(row=>row.tags.length));
-      const row=Random.pick(fits.filter(r=>r.tags.length===best),random);
-      return {texte:row.texte||"",image:row.image||null,tags:row.tags};
-    }
-    // Les prérequis d'un niveau (format provisoire, en attendant la table d'Idan : une ligne = un jeu de prérequis pour
-    // un niveau, tiré selon son poids) ; [] sans ligne pour ce niveau.
-    function drawRequirements(level){
-      const pool=rows(reference?.guardContractRequirements).filter(row=>Number(row.niveau)===level&&Random.weight(row.poids)>0);
-      const row=pool.length?Random.weighted(pool,r=>Random.weight(r.poids),random):null;
-      return row?(row.prerequis||[]).map(req=>({...req})):[];
-    }
-    // L'offre du matin, ou null (pas de client aujourd'hui). Sans prérequis pour ce niveau (la table d'Idan, à venir),
-    // le contrat n'en a pas : n'importe qui peut le prendre (Idan, 2026-12-30 : « les prerequis pour choisir les
-    // mercenaires : on les ajoutera apres »).
+
+    // L'offre du matin, ou null (pas de client aujourd'hui).
     function createOffer({day=1,circle=0,village=0,master=null}={}){
       const chance=offerChance({circle,village,master});
       if(!(chance>0)||random()>=chance) return null;
       const level=rollLevel({circle,masterStars:master?.stars});
       if(!level) return null;
-      const requirements=drawRequirements(level);
-      const die=Random.die(C.amountDie,random),tags=tagsOf(requirements);
-      return {id:`guard-${day}-${Math.floor(random()*1e9).toString(36)}`,day,level,die,amount:amount(level,die),
-        requirements,tags,text:pickText(tags)};
+      const tags=drawTags(level),die=Random.die(C.amountDie,random);
+      return {id:`guard-${day}-${Math.floor(random()*1e9).toString(36)}`,day,level,die,amount:amount(level,die),tags,
+        text:textOf(level,tags)};
     }
 
-    return {constants:C,YES_NO:Object.keys(YES_NO),IDENTITY:Object.keys(IDENTITY),offerChance,rollLevel,amount,meetsOne,meets,
-      tagsOf,pickText,drawRequirements,createOffer,slug};
+    return {constants:C,BASE_LEVEL,offerChance,rollLevel,amount,slotOptions,combosOf,drawTags,meetsTag,meets,textOf,
+      createOffer,groupOf,textCode,slug};
   }
 
   return {createGuardContractRules};

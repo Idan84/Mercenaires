@@ -5,34 +5,25 @@
 // - Le matin, un client se présente au Cercle des Fines Lames : une ligne au journal (« Ca arrive en notification » ;
 //   « Aujourd'hui ou c'est trop tard ») ; les contrats payés, ceux qui sont perdus.
 // - Sur la page du Cercle, la brique « Garde du corps » : le bouton et, à droite, le parchemin des mercenaires présents :
-//   l'offre du jour (son image et son texte viendront de Chatty : en attendant, la place de l'image et « Descriptif en
-//   cours de rédaction »), le montant par jour et les prérequis ; « Affecter » ouvre le registre de la compagnie, avec
-//   le filtre « Disponibles » (merc-card-ui.js) ; une carte grisée dit pourquoi. Puis les gardes sous contrat, chacun sa
-//   croix pour le retirer (le contrat est perdu).
+//   l'offre du jour en « double carré » (Idan : « L'image d'illustration en carré le texte à côté ») : son image, son
+//   titre et son texte (guard-contract-texts.json, Chatty ; en attendant, la place de l'image, « Un client attend » et
+//   « Descriptif en cours de rédaction »), le montant par jour ; ses tags ne se voient pas (le texte les laisse deviner).
+//   « Affecter » ouvre le registre de la compagnie, avec le filtre « Disponibles » (merc-card-ui.js) ; une carte grisée
+//   dit pourquoi. Puis les gardes sous contrat, chacun sa croix pour le retirer (le contrat est perdu).
 // - Avant un changement d'équipement qui lui ferait perdre son contrat : un avertissement (Idan : « 2 - Avertissement »).
 const GUARD_HALL="blade_circle",GUARD_KEY="guard";
 const guardCopy=()=>game.referenceData?.guardContractCopy||{};
 const guardFill=(text,vars={})=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"");
-// Un prérequis en mots : « Force 120 », « Femme », « Porte une armure lourde ».
-function guardRequirementText(r){
-  if(r?.type==="valeur") return `${r.cle} ${fmt(r.min)}`;
-  if(r?.type==="identite"){ const v=String(r.valeur||""); return v.charAt(0).toLocaleUpperCase("fr")+v.slice(1); }
-  if(r?.type==="oui_non") return guardCopy().requirements?.[r.cle]||r.cle;
-  return "";
-}
-function guardRequirementsHtml(offer){
-  const copy=guardCopy().panel||{},list=(offer?.requirements||[]).map(guardRequirementText).filter(Boolean);
-  return list.length?`<ul class="guard-reqs">${list.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`
-    :`<p class="guard-reqs guard-reqs--none">${esc(copy.no_requirement||"")}</p>`;
-}
-// L'offre du jour : sa place d'image, son texte, son montant, ses prérequis.
+// L'offre du jour : son image carrée et, à côté, son titre, son texte et son montant (guard-contracts.js, textOf).
 function guardOfferHtml(offer){
-  const copy=guardCopy().panel||{};
-  const art=offer.image?`<img class="guard-offer-image" src="${esc(offer.image)}" alt="">`:imageWaiting("guard-offer-image");
+  const copy=guardCopy().panel||{},text=offer.text||{};
+  const art=text.image?`<img class="guard-offer-image" src="${esc(text.image)}" alt="">`:imageWaiting("guard-offer-image");
   return `<div class="guard-offer">${art}
-      <p class="guard-offer-text">${esc(offer.text||copy.text_waiting||"")}</p>
-      <p class="guard-offer-amount">${esc(guardFill(copy.amount,{or:fmt(offer.amount)}))}</p>
-      ${guardRequirementsHtml(offer)}
+      <div class="guard-offer-corps">
+        <h3 class="guard-offer-titre">${esc(text.titre||copy.client||"")}</h3>
+        <p class="guard-offer-text">${esc(text.texte||copy.text_waiting||"")}</p>
+        <p class="guard-offer-amount">${esc(guardFill(copy.amount,{or:fmt(offer.amount)}))}</p>
+      </div>
     </div>`;
 }
 // Les gardes sous contrat : sa carte, ce que rapporte le contrat, sa croix.

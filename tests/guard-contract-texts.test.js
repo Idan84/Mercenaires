@@ -6,12 +6,14 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
-const {build,COLUMNS}=require("../scripts/guard-contract-texts.js");
+const {build,buildPhrases,COLUMNS,PHRASE_COLUMNS}=require("../scripts/guard-contract-texts.js");
 
 const ROOT=path.join(__dirname,"..");
-const data=require("../data/reference/guard-contract-texts.json");
-const tags=require("../data/reference/requirement-tags.json").rows;
-const expected=build(tags,data.rows);
+const read=f=>require("../data/reference/"+f);
+const data=read("guard-contract-texts.json"),phrases=read("guard-contract-phrases.json");
+const reference={requirementTags:read("requirement-tags.json"),guardContractLevels:read("guard-contract-levels.json"),
+  formulaConstants:read("formula-constants.json")};
+const expected=build(reference,data.rows);
 
 assert.deepEqual(data.columns.map(c=>c.key),COLUMNS.map(c=>c.key));
 assert.equal(data.row_count,data.rows.length);
@@ -27,7 +29,21 @@ for(const r of data.rows){
   assert.ok(length(r.titre)<=30,r.code+" : titre de 30 caractères au plus ("+length(r.titre)+")");
   assert.ok(length(r.texte)<=300,r.code+" : texte de 300 caractères au plus ("+length(r.texte)+")");
   assert.equal(Boolean(r.titre),Boolean(r.texte),r.code+" : un titre et un texte, ou ni l'un ni l'autre");
+  // L'image : une image du jeu en webp, sans accents ni espaces dans son chemin (Hostinger) ; vide en attendant.
+  if(r.image){
+    assert.match(r.image,/^assets\/[a-z0-9_\/-]+\.webp$/i,r.code+" : l'image");
+    assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",r.image)),r.code+" : "+r.image+" existe");
+  }
 }
-assert.match(fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8"),/\| guard-contract-texts\.json \| 1268 \|/);
+// Les phrases des niveaux 7 à 10 : une par tag physique, mental ou spécial, 60 caractères au plus.
+assert.deepEqual(phrases.columns.map(c=>c.key),PHRASE_COLUMNS.map(c=>c.key));
+assert.deepEqual(phrases.rows.map(r=>r.tag),buildPhrases(reference,phrases.rows).rows.map(r=>r.tag));
+assert.equal(phrases.rows.length,22);
+assert.equal(phrases.row_count,phrases.rows.length);
+for(const r of phrases.rows) assert.ok(length(r.phrase)<=60,r.tag+" : phrase de 60 caractères au plus ("+length(r.phrase)+")");
+const catalog=fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8");
+assert.match(catalog,/\| guard-contract-texts\.json \| 1268 \|/);
+assert.match(catalog,/\| guard-contract-phrases\.json \| 22 \|/);
+assert.match(catalog,/\| guard-contract-levels\.json \| 10 \|/);
 const written=data.rows.filter(r=>r.texte).length;
 console.log("Textes des offres de garde du corps : "+data.rows.length+" combinaisons, "+written+" écrites — OK");

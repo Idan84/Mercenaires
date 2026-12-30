@@ -241,8 +241,8 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon",
   "lumber_camp","miners_guild"])
   assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
-// Le Cercle : la carte du Maître des lames ; rien sous le niveau (la paie des gardes du corps est dans la phrase
-// « Améliorer » et le journal).
+// Le Cercle : la carte du Maître des lames ; rien sous le niveau ; sa phrase « Améliorer » (Idan, 2026-12-30 : « Permet
+// d'avoir plus de contrat »).
 levels.blade_circle=2;effects={bodyguardPay:.1};
 run('openBuildingPage("blade_circle")');
 html=box.innerHTML;
@@ -250,7 +250,7 @@ assert.equal(classes["training-building"],true);
 assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><\/div>/);
 assert.match(html,/<span class="cd-titre">Maître des lames<\/span>/);
 assert.match(html,/data-presence-open="blade_circle"/);
-assert.match(html,/<b>Améliorer le Cercle<\/b><small>Garde du corps mieux payée<\/small>/);
+assert.match(html,/<b>Améliorer le Cercle<\/b><small>Permet d’avoir plus de contrats<\/small>/);
 // Le tableau du centre (Idan, 2026-12-30) : le bâtiment et ses salles ; une salle pas encore bâtie, grisée.
 const board=html.slice(html.indexOf('<nav class="tableau-lieux"'));
 assert.deepEqual([...board.matchAll(/data-tableau="([a-z_]+)"/g)].map(m=>m[1]),["blade_circle","blade_long","blade_short","blade_dual","blade_single"]);

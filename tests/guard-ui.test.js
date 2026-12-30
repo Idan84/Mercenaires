@@ -1,7 +1,7 @@
 "use strict";
 // node tests/guard-ui.test.js
 // Les contrats de garde du corps à l'écran (Idan, 2026-12-30 ; prototype-web/guard-ui.js) : la brique du Cercle, l'offre
-// du jour (place de l'image, « Descriptif en cours de rédaction », montant, prérequis), le registre avec le filtre
+// du jour en double carré (image, titre, texte, montant ; ses tags cachés), le registre avec le filtre
 // « Disponibles », les gardes sous contrat et leur croix, le journal du matin, l'avertissement avant un changement
 // d'équipement.
 const assert=require("node:assert/strict");
@@ -32,8 +32,8 @@ const [, strong, weak, trainee]=state.company.roster;
 state.company.intendantId=null;
 state.company.camp.buildings={...state.company.camp.buildings,blade_circle:{level:2,construction:null}};
 strong.stats.Force=300; weak.stats.Force=10; strong.sex="femme";
-const offer={id:"guard-ui",day:state.day,level:2,die:2,amount:90,tags:[],text:null,
-  requirements:[{type:"valeur",cle:"Force",min:200},{type:"identite",cle:"sexe",valeur:strong.sex},{type:"oui_non",cle:"armure_lourde"}]};
+// Le tag [Fort] au niveau 8 : Force ≥ 200 (25 × 8).
+const offer={id:"guard-ui",day:state.day,level:8,die:2,amount:90,tags:["Fort"],text:null};
 state.company.guardOffer=offer;
 assert.equal(rules.assignTraining(state,trainee.id,"blade_circle").ok,true,"un élève du Cercle : il a un rôle");
 
@@ -63,18 +63,24 @@ assert.equal(run('guardBrick({c:state,code:"blade_circle",level:0})'),"");
 const page=reference.parchemins.rows.find(r=>r.cle==="batiment_entrainement");
 assert.ok(page.pour.includes("blade_circle")&&page.briques[1].includes("garde_du_corps"),"la brique dans la page");
 
-// 2. Ouvert : l'offre (la place de l'image, le texte en attente, le montant, les prérequis) et « Affecter ».
+// 2. Ouvert : l'offre en double carré (la place de l'image ; « Un client attend » et le texte en attente tant que Chatty
+// ne les a pas écrits ; le montant), sans ses tags ; et « Affecter ».
 run('campPresence.open="guard"');
 brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
-assert.match(brick.panneau,/<span class="image-attente guard-offer-image" aria-hidden="true"><\/span>/);
+assert.match(brick.panneau,/<div class="guard-offer"><span class="image-attente guard-offer-image" aria-hidden="true"><\/span>/);
+assert.match(brick.panneau,/<h3 class="guard-offer-titre">Un client attend<\/h3>/);
 assert.match(brick.panneau,/<p class="guard-offer-text">Descriptif en cours de rédaction<\/p>/);
 assert.match(brick.panneau,/<p class="guard-offer-amount">90 PO par jour<\/p>/);
-const sex=strong.sex.charAt(0).toUpperCase()+strong.sex.slice(1);
-assert.match(brick.panneau,new RegExp(`<ul class="guard-reqs"><li>Force 200</li><li>${sex}</li><li>Porte une armure lourde</li></ul>`));
+assert.doesNotMatch(brick.panneau,/Fort|Force|guard-reqs/,"les tags ne se voient pas");
 assert.match(brick.panneau,/<button type="button" class="cap-btn" data-guard-pick>Affecter<\/button>/);
-offer.requirements=[];
-assert.match(run('guardBrick({c:state,code:"blade_circle",level:2})').panneau,/Aucun prérequis/);
-offer.requirements=[{type:"valeur",cle:"Force",min:200}];
+// Le texte et l'image d'une ligne écrite (guard-contract-texts.json).
+offer.text={code:"g8-test",titre:"Cherche gros bras",texte:"Il faut porter mes malles.",image:"assets/test.webp"};
+brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
+assert.match(brick.panneau,/<img class="guard-offer-image" src="assets\/test\.webp" alt="">/);
+assert.match(brick.panneau,/<h3 class="guard-offer-titre">Cherche gros bras<\/h3>/);
+assert.match(brick.panneau,/<p class="guard-offer-text">Il faut porter mes malles\.<\/p>/);
+offer.text=null;
+assert.equal(copy.requirements,undefined,"plus de prérequis à l'écran");
 
 // 3. Le registre : la case « Disponibles » cochée (sans rôle seulement), le capitaine jamais ; une carte grisée dit pourquoi.
 run("guardView.pick=true");

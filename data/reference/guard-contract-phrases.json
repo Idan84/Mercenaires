@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "name": "guard-contract-phrases",
+  "description": "Les phrases des offres de garde du corps des niveaux 7 à 10 (Idan, 2026-12-30 : « Les 1 268 combinaisons + ajouts de phrases pour les niveau 7+ ? » ; « Ok ») : le texte du niveau 6 (genre, préjugé et premier autre tag), puis la phrase de chaque autre tag du contrat, dans l'ordre ; 60 caractères au plus chacune. Lignes créées par scripts/guard-contract-texts.js ; phrases : Chatty. Doc 11 (Cercle des Fines Lames).",
+  "columns": [
+    {
+      "key": "tag",
+      "source": "Le tag physique, mental ou spécial (requirement-tags.json)"
+    },
+    {
+      "key": "phrase",
+      "source": "La phrase ajoutée au texte du niveau 6 quand le contrat a ce tag en plus : 60 caractères au plus (Chatty)"
+    }
+  ],
+  "row_count": 22,
+  "rows": [
+    {
+      "tag": "Fort",
+      "phrase": ""
+    },
+    {
+      "tag": "Endurant",
+      "phrase": ""
+    },
+    {
+      "tag": "Souple",
+      "phrase": ""
+    },
+    {
+      "tag": "Rapide",
+      "phrase": ""
+    },
+    {
+      "tag": "Habile",
+      "phrase": ""
+    },
+    {
+      "tag": "Discret",
+      "phrase": ""
+    },
+    {
+      "tag": "Fouet",
+      "phrase": ""
+    },
+    {
+      "tag": "Arbalète",
+      "phrase": ""
+    },
+    {
+      "tag": "Estoc",
+      "phrase": ""
+    },
+    {
+      "tag": "Dague",
+      "phrase": ""
+    },
+    {
+      "tag": "Pistolet",
+      "phrase": ""
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "phrase": ""
+    },
+    {
+      "tag": "Intelligent",
+      "phrase": ""
+    },
+    {
+      "tag": "Courageux",
+      "phrase": ""
+    },
+    {
+      "tag": "Séduisant",
+      "phrase": ""
+    },
+    {
+      "tag": "Effrayant",
+      "phrase": ""
+    },
+    {
+      "tag": "Armure lourde",
+      "phrase": ""
+    },
+    {
+      "tag": "Magicien",
+      "phrase": ""
+    },
+    {
+      "tag": "Guérisseur",
+      "phrase": ""
+    },
+    {
+      "tag": "Pyromancien",
+      "phrase": ""
+    },
+    {
+      "tag": "Télékinésiste",
+      "phrase": ""
+    },
+    {
+      "tag": "Professeur",
+      "phrase": ""
+    }
+  ]
+}

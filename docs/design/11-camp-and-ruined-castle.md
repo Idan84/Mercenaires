@@ -438,14 +438,14 @@ titre** : « Améliorer », ou « Construire » s'il n'est pas bâti, puis `dans
 maximal, la condition, la même partout (« Ludus : niveau 4 requis », « Bains chauds : niveau 2 requis » : sans accord à
 faire), la salle du même bâtiment en chantier, sinon ce que le niveau suivant apporte, comme au Dortoir (« Réduit la
 fatigue ») : les places qu'il ajoute, calculées (« +2 places »), puis `amelioration` : « Progrès plus rapides » pour une
-salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains, « Garde
-du corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
-expérience » à la Cantine. **Toujours une phrase** (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours
-y en avoir une et on doit la remplir » ; « Court, compréhensible sans donner de chiffres précis sur les progres ») : un
-principe, jamais un chiffre (« Plus de bois, progrès plus rapides » à la Cabane, « Plus de cellules » au Cachot,
-« Ses salles peuvent monter d’un niveau » à la Grange). Rien sous le nom du parchemin (doc 23). **Puis** le prix
-(or, bois, pierre, jours) et les esclaves ; grisée s'il manque de quoi payer, si le bâtiment parent est trop bas ou si
-une autre salle est en chantier.
+salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains,
+« Permet d’avoir plus de contrats » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est
+une vraie expérience » à la Cantine. **Toujours une phrase** (Idan, 2026-12-27 : « Dans le composant améliorer, il
+doit toujours y en avoir une et on doit la remplir » ; « Court, compréhensible sans donner de chiffres précis sur les
+progres ») : un principe, jamais un chiffre (« Plus de bois, progrès plus rapides » à la Cabane, « Plus de cellules »
+au Cachot, « Ses salles peuvent monter d’un niveau » à la Grange). Rien sous le nom du parchemin (doc 23). **Puis**
+le prix (or, bois, pierre, jours) et les esclaves ; grisée s'il manque de quoi payer, si le bâtiment parent est trop
+bas ou si une autre salle est en chantier.
 
 **Ludus** — maître : **le Doctore**.
 
@@ -520,12 +520,18 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   2, genre ; 3, préjugé ; 4, genre et préjugé ; 5, genre et un tag physique, mental ou spécial ; 6, genre, préjugé et
   un tag physique, mental ou spécial ; 7, genre, préjugé, physique et mental ; 8, genre, préjugé, physique ou mental,
   et spécial ; 9, genre, préjugé, deux physiques ou deux mentaux, et spécial ; 10, genre, préjugé, physique, mental et
-  spécial. Soit 1 268 combinaisons des niveaux 2 à 6, et 46 196 en tout.
+  spécial. Soit 1 268 combinaisons des niveaux 2 à 6, et 46 196 en tout. Les tags d'une offre sont **tirés à chances
+  égales** (« avec un tirage à chances égales ? Oui »), case par case, selon `guard-contract-levels.json` ; la
+  vérification les relit chaque matin et avant un changement d'équipement (`guard.tag.per_level` = 25).
 - **L'offre à l'écran** (Idan, 2026-12-30 : « L'image d'illustration en carré le texte à côté. Je pense quelque chose
   de court et un petit texte drôle qui "justifie" les tags (qu'on ne verra pas) » ; « 30 / 300 / 1:1 ») : une image
   carrée, reprise parmi celles du jeu ; un titre de 30 caractères au plus ; un texte de 300 caractères au plus. Les
-  1 268 textes des niveaux 2 à 6 sont dans `guard-contract-texts.json` (Chatty) ; les niveaux 7 à 10 reprendront un
-  texte du niveau 6 avec une phrase de 60 caractères au plus par tag de plus (22 phrases, à venir).
+  1 268 textes des niveaux 2 à 6 sont dans `guard-contract-texts.json` (Chatty) ; les niveaux 7 à 10 reprennent le
+  texte du niveau 6 (genre, préjugé, premier autre tag) avec une phrase de 60 caractères au plus par tag de plus
+  (`guard-contract-phrases.json`, 22 phrases, à venir). Branchés même vides (« Branche les textes et les images, même
+  vides ») : sans image, sa place ; sans titre, « Un client attend » ; sans texte, « Descriptif en cours de
+  rédaction ». Les tags ne s'affichent pas ; dans le registre, une carte grisée dit seulement « ne remplit pas les
+  prérequis ». Le niveau 1 n'a pas encore de texte.
 - **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
   et gagne un peu de réputation chaque matin (`guard.daily.reputation`, à fixer). Il quitte sa salle d'entraînement et
   sa corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.

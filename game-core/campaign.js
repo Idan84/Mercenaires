@@ -1275,10 +1275,8 @@
     const SPELL_TAGS=new Map((Array.isArray(reference?.spells)?reference.spells:reference?.spells?.rows||[]).map(row=>[row.code,row.tags||[]]));
     const guardRules=GuardContracts?GuardContracts.createGuardContractRules({reference,random,camp:{
       statOf:(m,name)=>statOf?statOf(m,name):Number(m?.stats?.[name])||0,
-      armorClassOf:m=>{
-        const id=m?.equipment?.slots?.armor,item=id?(m.items||[]).find(x=>x.id===id):null;
-        return item&&armorPorts?armorPorts.armorClass(item):null;
-      },
+      // Sait-il porter ce type d'armure (Idan, 2026-12-30 : [Armure lourde], « sait la porter ») : armor-ports.js.
+      canWear:(m,type)=>Boolean(armorPorts)&&armorPorts.portLevel(m)>=armorPorts.CLASSES.indexOf(type)+1,
       knowsSpellTag:(m,tag)=>(m?.spells||[]).some(s=>(SPELL_TAGS.get(s.code)||[]).some(x=>x===tag||x.startsWith(tag+"/")))}}):null;
     function villageLevel(state){ return Number(state?.company?.camp?.villageLevel)||0; }
     function guardContracts(state){ return state?.company?.guardContracts||[]; }

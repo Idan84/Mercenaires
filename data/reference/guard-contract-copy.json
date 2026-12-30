@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "guard-contract-copy",
-  "description": "Les textes des contrats de garde du corps, à l'écran (Idan, 2026-12-30 : « Ca arrive en notification » ; « Aujourd'hui ou c'est trop tard » ; « La seule chose qui manque c'est l'image et le texte (place holder + descriptif en cours de redaction) » ; avertir avant un changement d'équipement qui ferait perdre le contrat). Le texte et l'image de chaque contrat viendront de Chatty, choisis par tags. Règles : game-core/guard-contracts.js, campaign.js ; écran : prototype-web/guard-ui.js.",
+  "description": "Les textes des contrats de garde du corps, à l'écran (Idan, 2026-12-30 : « Ca arrive en notification » ; « Aujourd'hui ou c'est trop tard » ; « La seule chose qui manque c'est l'image et le texte (place holder + descriptif en cours de redaction) » ; avertir avant un changement d'équipement qui ferait perdre le contrat). Le titre, le texte et l'image de chaque contrat : guard-contract-texts.json (Chatty), choisis par ses tags, qu'on ne voit pas. Règles : game-core/guard-contracts.js, campaign.js ; écran : prototype-web/guard-ui.js.",
   "panel": {
     "title": "Garde du corps",
     "client": "Un client attend",
@@ -9,14 +9,9 @@
     "contracts": "{n} contrat{s}",
     "text_waiting": "Descriptif en cours de rédaction",
     "amount": "{or} PO par jour",
-    "no_requirement": "Aucun prérequis",
     "assign": "Affecter",
     "pick_empty": "Personne à affecter.",
     "withdraw": "Retirer {nom} du contrat"
-  },
-  "requirements": {
-    "armure_lourde": "Porte une armure lourde",
-    "sort_soin": "Sait lancer un sort de soin"
   },
   "log": {
     "offer": "Un client attend au Cercle des Fines Lames : {or} PO par jour, aujourd’hui seulement.",

@@ -150,7 +150,8 @@ assert.match(html,/<strong data-bulle="Le Doctore y endurcit les corps[^"]*">Lud
 assert.match(html,/<strong data-bulle="« On pousse la meule à la place de l'âne\. L'âne, lui, se repose\. »">La Meule<\/strong><span>Force · À construire<\/span>/,"l'info-bulle au survol du nom");
 assert.match(html,/Académie de la survie<\/strong><span>Boucliers · À construire<\/span>/);
 assert.doesNotMatch(html,/Le Four/,"pas d'aile avant l'Académie");
-assert.match(html,/Cercle des Fines Lames<\/strong><span>Dextérité · Niveau 10 · 55 places · garde du corps \+50 %<\/span>/);
+// Plus de ligne « garde du corps +x % » : l'ancien bonus de paie ne sert plus (doc 11, contrats de garde du corps).
+assert.match(html,/Cercle des Fines Lames<\/strong><span>Dextérité · Niveau 10 · 55 places<\/span>/);
 assert.match(html,/<strong data-bulle="« La tasse dans une main, l'épée dans l'autre\. Ne rien renverser\. »">Le Salon de thé<\/strong><span>Combat à une main · À construire<\/span>/);
 // Le capitaine : « Entraîner le capitaine ici » dans chaque salle construite de chaque bâtiment, rien dans une aile à
 // construire (Idan, 2026-12-25).

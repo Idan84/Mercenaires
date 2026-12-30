@@ -723,7 +723,7 @@
     {
       "code": "blade_circle",
       "nom": "Cercle des Fines Lames",
-      "description": "Rapières, thé et médisances. On y croise des nobles : la garde du corps paie mieux, +5 % par niveau du Cercle. Chaque niveau du Cercle permet de monter ses ailes jusqu’à ce niveau.",
+      "description": "Rapières, thé et médisances. On y croise des nobles. Chaque niveau du Cercle permet de monter ses ailes jusqu’à ce niveau.",
       "niveaux": 10,
       "prix_base": 600,
       "jours_base": 2,
@@ -738,12 +738,10 @@
       "garde_paie_par_niveau": 0.05,
       "apprend_avec": "Dextérité",
       "lieu": null,
-      "amelioration": "Garde du corps mieux payée",
+      "amelioration": "Permet d’avoir plus de contrats",
       "dans_la_phrase": "le Cercle",
       "image_amelioration": "upgrade-blade_circle",
-      "effets_niveau": [
-        "Garde du corps +{garde} %"
-      ],
+      "effets_niveau": [],
       "niveau_depart": null
     },
     {

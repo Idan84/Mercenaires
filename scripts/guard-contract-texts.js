@@ -1,38 +1,21 @@
 "use strict";
 // Les textes des contrats de garde du corps (Idan, 2026-12-30 : « Faisons déjà les 1268. Tu lui fais le tableau et tout
-// pour qu'il puisse les remplir ») : une ligne par combinaison de tags des niveaux 2 à 6, d'après requirement-tags.json
-// et la structure d'Idan :
-//   niveau 2 : Genre ; niveau 3 : Préjugé ; niveau 4 : Genre + Préjugé ; niveau 5 : Genre + (Physique, Mental ou
-//   Spécial) ; niveau 6 : Genre + Préjugé + (Physique, Mental ou Spécial).
-// Les niveaux 7 à 10 reprendront un texte du niveau 6 et y ajouteront une phrase par tag de plus (à venir).
+// pour qu'il puisse les remplir ») : une ligne par combinaison de tags des niveaux qui ont leur propre texte (2 à 6), et
+// une phrase par tag physique, mental ou spécial pour les niveaux 7 à 10 (« ajouts de phrases pour les niveau 7+ »).
+// Les combinaisons viennent des règles du jeu (game-core/guard-contracts.js, combosOf), d'après requirement-tags.json et
+// guard-contract-levels.json.
 //
-// node scripts/guard-contract-texts.js : (re)crée data/reference/guard-contract-texts.json en gardant les titres et les
-// textes déjà écrits (par code) ; à relancer si la liste des tags change.
+// node scripts/guard-contract-texts.js : (re)crée data/reference/guard-contract-texts.json et guard-contract-phrases.json
+// en gardant les titres, textes, images et phrases déjà écrits ; à relancer si les tags ou les niveaux changent.
 const fs=require("fs");
 const path=require("path");
+const {createGuardContractRules}=require("../game-core/guard-contracts.js");
 
 const ROOT=path.join(__dirname,"..");
-const FILE=path.join(ROOT,"data","reference","guard-contract-texts.json");
-const IDENTITY=["Peuple","Origine","Sang","Alignement"];
-const EXTRA=["Physique","Mental","Spécial"];
-
-// Le code d'une ligne : g<niveau>-<tags>, en minuscules sans accents (« g6-sexiste-snob-fort »).
-const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-")
-  .replace(/^-|-$/g,"");
-
-function combos(tags){
-  const of=families=>tags.filter(t=>families.includes(t.famille)).map(t=>t.tag);
-  const genres=of(["Genre"]),prejuges=of(IDENTITY),extras=of(EXTRA);
-  const rows=[];
-  const add=(niveau,genre="",prejuge="",tag="")=>rows.push({code:"g"+niveau+"-"+[genre,prejuge,tag].filter(Boolean).map(slug)
-    .join("-"),niveau,genre,prejuge,tag,titre:"",texte:""});
-  for(const g of genres) add(2,g);
-  for(const p of prejuges) add(3,"",p);
-  for(const g of genres) for(const p of prejuges) add(4,g,p);
-  for(const g of genres) for(const t of extras) add(5,g,"",t);
-  for(const g of genres) for(const p of prejuges) for(const t of extras) add(6,g,p,t);
-  return rows;
-}
+const REF=path.join(ROOT,"data","reference");
+const FILE=path.join(REF,"guard-contract-texts.json");
+const PHRASES_FILE=path.join(REF,"guard-contract-phrases.json");
+const read=f=>JSON.parse(fs.readFileSync(path.join(REF,f),"utf8"));
 
 const COLUMNS=[
   {key:"code",source:"g<niveau>-<tags> : la clé de la ligne (ne pas la changer)"},
@@ -41,30 +24,62 @@ const COLUMNS=[
   {key:"prejuge",source:"Le tag de préjugé (familles Peuple, Origine, Sang, Alignement), ou vide"},
   {key:"tag",source:"Le tag physique, mental ou spécial (familles Physique, Mental, Spécial), ou vide"},
   {key:"titre",source:"Le titre de l'offre : 30 caractères au plus (Chatty)"},
-  {key:"texte",source:"Le texte de l'offre, court et drôle, qui justifie les tags sans les nommer : 300 caractères au plus (Chatty)"}
+  {key:"texte",source:"Le texte de l'offre, court et drôle, qui justifie les tags sans les nommer : 300 caractères au plus (Chatty)"},
+  {key:"image",source:"L'image carrée de l'offre, reprise parmi celles du jeu : son chemin (assets/…/nom.webp), ou vide (l'écran met sa place)"}
+];
+const PHRASE_COLUMNS=[
+  {key:"tag",source:"Le tag physique, mental ou spécial (requirement-tags.json)"},
+  {key:"phrase",source:"La phrase ajoutée au texte du niveau 6 quand le contrat a ce tag en plus : 60 caractères au plus (Chatty)"}
 ];
 const DESCRIPTION="Les textes des offres de garde du corps (Idan, 2026-12-30 : « L'image d'illustration en carré le texte à côté. "
   +"Je pense quelque chose de court et un petit texte drôle qui \"justifie\" les tags (qu'on ne verra pas) » ; « 30 / 300 / 1:1 "
   +"ça me semble parfait » ; « Faisons déjà les 1268 ») : une ligne par combinaison de tags des niveaux 2 à 6 (requirement-"
-  +"tags.json) ; niveau 2 : Genre ; 3 : Préjugé ; 4 : Genre + Préjugé ; 5 : Genre + (Physique, Mental ou Spécial) ; 6 : Genre + "
-  +"Préjugé + (Physique, Mental ou Spécial). Titre : 30 caractères au plus ; texte : 300 caractères au plus ; l'image (carrée) "
-  +"est reprise parmi celles du jeu. Les niveaux 7 à 10 reprendront un texte du niveau 6 avec une phrase par tag de plus (à "
-  +"venir). Lignes créées par scripts/guard-contract-texts.js ; textes : Chatty. Doc 11 (Cercle des Fines Lames).";
+  +"tags.json, guard-contract-levels.json) ; niveau 2 : Genre ; 3 : Préjugé ; 4 : Genre + Préjugé ; 5 : Genre + (Physique, "
+  +"Mental ou Spécial) ; 6 : Genre + Préjugé + (Physique, Mental ou Spécial). Titre : 30 caractères au plus ; texte : 300 "
+  +"caractères au plus ; l'image (carrée) est reprise parmi celles du jeu. Les niveaux 7 à 10 reprennent un texte du niveau 6 "
+  +"avec une phrase par tag de plus (guard-contract-phrases.json). Lignes créées par scripts/guard-contract-texts.js ; "
+  +"textes : Chatty. Doc 11 (Cercle des Fines Lames).";
+const PHRASE_DESCRIPTION="Les phrases des offres de garde du corps des niveaux 7 à 10 (Idan, 2026-12-30 : « Les 1 268 "
+  +"combinaisons + ajouts de phrases pour les niveau 7+ ? » ; « Ok ») : le texte du niveau 6 (genre, préjugé et premier "
+  +"autre tag), puis la phrase de chaque autre tag du contrat, dans l'ordre ; 60 caractères au plus chacune. Lignes créées "
+  +"par scripts/guard-contract-texts.js ; phrases : Chatty. Doc 11 (Cercle des Fines Lames).";
 
-function build(tags,previous=[]){
-  const kept=new Map(previous.map(r=>[r.code,r]));
-  const rows=combos(tags).map(r=>({...r,titre:kept.get(r.code)?.titre||"",texte:kept.get(r.code)?.texte||""}));
+function rulesFor(reference){ return createGuardContractRules({reference}); }
+
+// Les lignes des textes : chaque combinaison des niveaux « propre », ses tags rangés par groupe.
+function build(reference,previous=[]){
+  const rules=rulesFor(reference),kept=new Map(previous.map(r=>[r.code,r]));
+  const tags=new Map((reference.requirementTags?.rows||[]).map(r=>[r.tag,r]));
+  const levels=(reference.guardContractLevels?.rows||[]).filter(r=>r.texte==="propre").map(r=>Number(r.niveau));
+  const rows=levels.flatMap(niveau=>rules.combosOf(niveau).map(combo=>{
+    const of=group=>combo.find(t=>rules.groupOf(tags.get(t))===group)||"";
+    const genre=of("Genre"),prejuge=of("Préjugé"),tag=combo.find(t=>["Physique","Mental","Spécial"].includes(rules.groupOf(tags.get(t))))||"";
+    const code=rules.textCode(niveau,[genre,prejuge,tag]),old=kept.get(code);
+    return {code,niveau,genre,prejuge,tag,titre:old?.titre||"",texte:old?.texte||"",image:old?.image||""};
+  }));
   return {schema_version:1,name:"guard-contract-texts",description:DESCRIPTION,columns:COLUMNS,row_count:rows.length,rows};
+}
+// Les phrases : une par tag physique, mental ou spécial.
+function buildPhrases(reference,previous=[]){
+  const rules=rulesFor(reference),kept=new Map(previous.map(r=>[r.tag,r]));
+  const rows=(reference.requirementTags?.rows||[]).filter(r=>["Physique","Mental","Spécial"].includes(rules.groupOf(r)))
+    .map(r=>({tag:r.tag,phrase:kept.get(r.tag)?.phrase||""}));
+  return {schema_version:1,name:"guard-contract-phrases",description:PHRASE_DESCRIPTION,columns:PHRASE_COLUMNS,row_count:rows.length,rows};
 }
 
 if(require.main===module){
-  const tags=JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference","requirement-tags.json"),"utf8")).rows;
+  const reference={requirementTags:read("requirement-tags.json"),guardContractLevels:read("guard-contract-levels.json"),
+    formulaConstants:read("formula-constants.json")};
   const previous=fs.existsSync(FILE)?JSON.parse(fs.readFileSync(FILE,"utf8")).rows:[];
-  const data=build(tags,previous);
+  const previousPhrases=fs.existsSync(PHRASES_FILE)?JSON.parse(fs.readFileSync(PHRASES_FILE,"utf8")).rows:[];
+  const data=build(reference,previous),phrases=buildPhrases(reference,previousPhrases);
   const lost=previous.filter(r=>(r.titre||r.texte)&&!data.rows.some(x=>x.code===r.code));
-  if(lost.length) throw new Error("Des textes écrits n'ont plus de ligne : "+lost.map(r=>r.code).join(", "));
+  const lostPhrases=previousPhrases.filter(r=>r.phrase&&!phrases.rows.some(x=>x.tag===r.tag));
+  if(lost.length||lostPhrases.length) throw new Error("Des textes écrits n'ont plus de ligne : "+[...lost.map(r=>r.code),...lostPhrases.map(r=>r.tag)].join(", "));
   fs.writeFileSync(FILE,JSON.stringify(data,null,2)+"\n");
-  console.log(data.row_count+" lignes ("+data.rows.filter(r=>r.texte).length+" textes écrits) : "+path.relative(ROOT,FILE));
+  fs.writeFileSync(PHRASES_FILE,JSON.stringify(phrases,null,2)+"\n");
+  console.log(data.row_count+" textes ("+data.rows.filter(r=>r.texte).length+" écrits), "+phrases.row_count+" phrases ("
+    +phrases.rows.filter(r=>r.phrase).length+" écrites)");
 }
 
-module.exports={combos,build,slug,COLUMNS};
+module.exports={build,buildPhrases,COLUMNS,PHRASE_COLUMNS};

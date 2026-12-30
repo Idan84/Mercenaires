@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "name": "guard-contract-levels",
+  "description": "Les tags d'un contrat de garde du corps selon son niveau (Idan, 2026-12-30), tirés à chances égales (« Oui ») : chaque emplacement prend nombre tags d'une même famille parmi familles, chaque combinaison possible avec la même chance ; Préjugé : les familles Peuple, Origine, Sang et Alignement de requirement-tags.json. Un tag de valeur est validé à 25 × le niveau du contrat. Colonne texte : aucun (pas de texte), propre (sa ligne dans guard-contract-texts.json), repris (le texte du niveau 6 avec le genre, le préjugé et le premier autre tag, puis une phrase par tag de plus : guard-contract-phrases.json). Règles : game-core/guard-contracts.js ; lignes des textes : scripts/guard-contract-texts.js. Doc 11.",
+  "columns": [
+    {
+      "key": "niveau",
+      "source": "Le niveau du contrat (1 à 10)"
+    },
+    {
+      "key": "emplacements",
+      "source": "Ses tags, dans l'ordre : {familles, nombre} ; familles parmi Genre, Préjugé, Physique, Mental, Spécial"
+    },
+    {
+      "key": "texte",
+      "source": "aucun, propre ou repris (voir la description)"
+    },
+    {
+      "key": "idan",
+      "source": "La règle dans les mots d'Idan"
+    }
+  ],
+  "row_count": 10,
+  "rows": [
+    {
+      "niveau": 1,
+      "emplacements": [],
+      "texte": "aucun",
+      "idan": "Pour le niveau 1 : Pas de prérequis"
+    },
+    {
+      "niveau": 2,
+      "emplacements": [
+        {
+          "familles": [
+            "Genre"
+          ],
+          "nombre": 1
+        }
+      ],
+      "texte": "propre",
+      "idan": "Niveau 2 : Genre"
+    },
+    {
+      "niveau": 3,
+      "emplacements": [
+        {
+          "familles": [
+            "Préjugé"
+          ],
+          "nombre": 1
+        }
+      ],
+      "texte": "propre",
+      "idan": "Niveau 3 : Tag Préjugé"
+    },
+    {
+      "niveau": 4,
+      "emplacements": [
+        {
+          "familles": [
+            "Genre"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Préjugé"
+          ],
+          "nombre": 1
+        }
+      ],
+      "texte": "propre",
+      "idan": "Niveau 4 Tag Genre + Préjugé"
+    },
+    {
+      "niveau": 5,
+      "emplacements": [
+        {
+          "familles": [
+            "Genre"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Physique",
+            "Mental",
+            "Spécial"
+          ],
+          "nombre": 1
+        }
+      ],
+      "texte": "propre",
+      "idan": "Niveau 5 : Genre + (Physique ou Mental ou Spécial)"
+    },
+    {
+      "niveau": 6,
+      "emplacements": [
+        {
+          "familles": [
+            "Genre"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Préjugé"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Physique",
+            "Mental",
+            "Spécial"
+          ],
+          "nombre": 1
+        }
+      ],
+      "texte": "propre",
+      "idan": "Niveau 6 : Genre + Préjugé + (Physique ou Mental ou Spécial)"
+    },
+    {
+      "niveau": 7,
+      "emplacements": [
+        {
+          "familles": [
+            "Genre"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Préjugé"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Physique"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Mental"
+          ],
+          "nombre": 1
+        }
+      ],
+      "texte": "repris",
+      "idan": "Niveau 7 : Genre + Préjugé + Physique + Mental"
+    },
+    {
+      "niveau": 8,
+      "emplacements": [
+        {
+          "familles": [
+            "Genre"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Préjugé"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Physique",
+            "Mental"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Spécial"
+          ],
+          "nombre": 1
+        }
+      ],
+      "texte": "repris",
+      "idan": "Niveau 8 : Genre + Préjugé + (Physique ou Mental ) + Special"
+    },
+    {
+      "niveau": 9,
+      "emplacements": [
+        {
+          "familles": [
+            "Genre"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Préjugé"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Physique",
+            "Mental"
+          ],
+          "nombre": 2
+        },
+        {
+          "familles": [
+            "Spécial"
+          ],
+          "nombre": 1
+        }
+      ],
+      "texte": "repris",
+      "idan": "Niveau 9 : Genre + Préjugé + (2xPhysique ou 2xMental ) + Special"
+    },
+    {
+      "niveau": 10,
+      "emplacements": [
+        {
+          "familles": [
+            "Genre"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Préjugé"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Physique"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Mental"
+          ],
+          "nombre": 1
+        },
+        {
+          "familles": [
+            "Spécial"
+          ],
+          "nombre": 1
+        }
+      ],
+      "texte": "repris",
+      "idan": "Niveau 10 : Genre + Physique + Préjugé + Mental + Spécial"
+    }
+  ]
+}

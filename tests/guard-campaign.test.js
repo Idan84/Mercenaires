@@ -34,17 +34,15 @@ state.company.camp.buildings.blade_circle={level:3,construction:null};
 state.company.camp.buildings.blade_long={level:1,construction:null};
 assert.ok(Math.abs(rules.guardChance(state)-0.14)<1e-9,"0,1 + 3 % (Cercle) + 1 % (Village), sans Maître");
 
-// L'offre du jour : un seuil de Force que seul notre garde atteint.
-const force=m=>Number(m.stats?.Force)||0;
-guard.stats.Force=Math.max(force(guard),force(other)+20,force(master)+20);
-const offer={id:"guard-test",day:state.day,level:2,die:2,amount:90,requirements:[{type:"valeur",cle:"Force",min:guard.stats.Force}],
-  tags:["force"],text:null};
+// L'offre du jour : le tag [Fort] (Force ≥ 25 × niveau, soit 50 au niveau 2) que seul notre garde remplit.
+guard.stats.Force=50;other.stats.Force=49;master.stats.Force=10;
+const offer={id:"guard-test",day:state.day,level:2,die:2,amount:90,tags:["Fort"],text:null};
 state.company.guardOffer=offer;
 assert.equal(rules.guardOffer(state),offer);
 assert.equal(rules.canAssignGuard(state,captain).reason,"Le capitaine ne peut pas être garde du corps.");
 const refused=rules.canAssignGuard(state,other);
 assert.equal(refused.ok,false);
-assert.deepEqual(refused.missing,offer.requirements,"le prérequis qui manque");
+assert.deepEqual(refused.missing,["Fort"],"le tag qui manque");
 
 // Un maître perd son poste, et une salle d'entraînement se quitte (« C'est l'un ou l'autre »).
 master.stats.Force=guard.stats.Force;
@@ -81,7 +79,7 @@ assert.equal(rules.guardOffer(state),null);
 master.stats.Force-=1;
 const check=rules.checkGuard(state,master);
 assert.equal(check.lost,true);
-assert.deepEqual(check.missing,offer.requirements);
+assert.deepEqual(check.missing,["Fort"]);
 assert.equal(rules.guardContractOf(state,master),null);
 assert.equal(rules.canJoinExpedition(state,master),true,"libre");
 

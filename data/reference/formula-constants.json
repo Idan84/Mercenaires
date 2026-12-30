@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 539,
+  "row_count": 540,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -4336,6 +4336,14 @@
       "description": "Réputation que gagne chaque matin le mercenaire sous contrat (Idan, 2026-12-30 : « gagne de la réputation et un peu d'xp ») ; à fixer par Idan (0 en attendant).",
       "formule": "Contrats de garde du corps",
       "valeur": 0,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — seuil d'un tag par niveau",
+      "code": "guard.tag.per_level",
+      "description": "Contrats de garde du corps (Idan, 2026-12-30 : « La formule pour voir si le tag est validé est : 25 x Niveau du contrat (donc entre 25 et 250) ») : un tag de valeur (Fort : Force, Discret : Discrétion…) est rempli si la valeur, lue sur la fiche avec l'équipement, est au moins ce nombre × le niveau du contrat ; de même Médecine pour Guérisseur.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 25,
       "version": "V1"
     },
     {

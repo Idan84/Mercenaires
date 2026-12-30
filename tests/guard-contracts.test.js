@@ -1,13 +1,15 @@
 "use strict";
 // node tests/guard-contracts.test.js
 // Les contrats de garde du corps (Idan, 2026-12-30 ; game-core/guard-contracts.js) : la chance du matin, le niveau, le
-// montant, les prérequis (valeur, identité, oui/non), les tags, le texte.
+// montant, les tags du niveau (tirés à chances égales), leur vérification, le texte.
 const assert=require("node:assert/strict");
 const Guard=require("../game-core/guard-contracts.js");
-const formulaConstants=require("../data/reference/formula-constants.json");
+const read=f=>require("../data/reference/"+f);
+const formulaConstants=read("formula-constants.json");
+const base={formulaConstants,requirementTags:read("requirement-tags.json"),guardContractLevels:read("guard-contract-levels.json")};
 
 const seq=values=>{ let i=0; return ()=>values[Math.min(i++,values.length-1)]; };
-const rules=(extra={},random=Math.random,camp={})=>Guard.createGuardContractRules({reference:{formulaConstants,...extra},random,camp});
+const rules=(extra={},random=Math.random,camp={})=>Guard.createGuardContractRules({reference:{...base,...extra},random,camp});
 
 // La chance : 0 sans Cercle ; 0,1 + Cercle ÷ 100 + Village ÷ 100 + (Dextérité + étoiles du Maître) ÷ 1000.
 const R=rules();
@@ -27,47 +29,70 @@ assert.deepEqual(levels(10,3),[2,3],"le Cercle plafonne le niveau");
 assert.deepEqual([1,2,3].map(d=>R.amount(1,d)),[30,60,90]);
 assert.deepEqual([1,2,3].map(d=>R.amount(10,d)),[1153,2307,3460]);
 
-// Les prérequis : la valeur de la fiche avec l'équipement (statOf), l'identité, les oui/non.
-const elfe={id:1,sex:"femme",people:"Elfe",culture:"Elfes sylvains",origin:"Noble",stats:{Force:40}};
-const brute={id:2,sex:"homme",people:"Orc",culture:"Orcs noirs",origin:"Esclave",stats:{Force:260}};
-const camp={statOf:(m,name)=>name==="Magie de la vie"?(m.id===1?310:0):m.stats[name]||0,
-  armorClassOf:m=>m.id===2?"Lourde":"Légère",knowsSpellTag:(m,tag)=>m.id===1&&tag==="role/soin"};
-const C=rules({},Math.random,camp);
-const contract={requirements:[{type:"valeur",cle:"Force",min:250},{type:"valeur",cle:"Magie de la vie",min:300}]};
-assert.deepEqual(C.meets(contract,brute).missing,[{type:"valeur",cle:"Magie de la vie",min:300}],"250 en Force, mais pas 300 en magie de la vie");
-assert.equal(C.meets(contract,elfe).ok,false);
-assert.equal(C.meets({requirements:[{type:"identite",cle:"sexe",valeur:"femme"},{type:"identite",cle:"peuple",valeur:"Elfe"}]},elfe).ok,true,"une femme elfe");
-assert.equal(C.meets({requirements:[{type:"identite",cle:"peuple",valeur:"Elfe"}]},brute).ok,false);
-assert.equal(C.meets({requirements:[{type:"oui_non",cle:"armure_lourde"}]},brute).ok,true,"il porte une armure lourde");
-assert.equal(C.meets({requirements:[{type:"oui_non",cle:"sort_soin"}]},elfe).ok,true,"elle connaît un sort de soin");
-assert.equal(C.meets({requirements:[{type:"oui_non",cle:"inconnu"}]},elfe).ok,false,"un oui/non inconnu n'est jamais rempli");
+// Les tags d'un niveau (Idan, 2026-12-30) : toutes les combinaisons, 46 196 des niveaux 2 à 10.
+assert.equal(R.constants.perLevel,25,"25 x Niveau du contrat");
+const counts=[1,2,3,4,5,6,7,8,9,10].map(n=>R.combosOf(n).length);
+assert.deepEqual(counts,[1,2,26,52,44,1144,2496,4992,22464,14976]);
+assert.equal(counts.slice(1).reduce((a,b)=>a+b,0),46196);
+assert.deepEqual(R.combosOf(1),[[]],"niveau 1 : pas de prérequis");
+// À chances égales (« Oui ») : chaque emplacement tire un de ses choix ; 72 paires au niveau 9 (66 physiques, 6 mentales).
+assert.equal(R.slotOptions({familles:["Physique","Mental"],nombre:2}).length,72);
+assert.deepEqual(rules({},()=>0).drawTags(6),["Sexiste","Nanophobie","Fort"]);
+assert.deepEqual(rules({},()=>0.999).drawTags(6),["Libidineux","Procédurier","Professeur"]);
+assert.deepEqual(rules({},()=>0.999).drawTags(9),["Libidineux","Procédurier","Séduisant","Effrayant","Professeur"],"deux mentaux");
+assert.deepEqual(rules({},()=>0).drawTags(9),["Sexiste","Nanophobie","Fort","Endurant","Armure lourde"],"deux physiques");
+assert.deepEqual(R.drawTags(1),[]);
+
+// La vérification de chaque tag : l'identité, 25 × N sur la fiche avec l'équipement (statOf), l'armure qu'il sait porter,
+// ses sorts, le soin.
+const elfe={id:1,sex:"F",people:"Elfe",origin:"Noble",alignment:"Loyal bon",ascendance:"Sang de démon",
+  stats:{Force:40,Discrétion:160,Médecine:10,"Transmission du savoir":0},
+  spells:[{school:"Feu"},{school:"Feu"},{school:"Vie"}]};
+const brute={id:2,sex:"M",people:"Orc",origin:"Esclave",alignment:"Chaotique mauvais",ascendance:null,
+  stats:{Force:260,Discrétion:0,Médecine:160,"Transmission du savoir":250},spells:[]};
+const nain={id:3,sex:"M",people:"Nain",origin:"Hors-la-loi",alignment:"Neutre",stats:{},spells:[]};
+const camp={statOf:(m,name)=>m.stats[name]||0,canWear:(m,type)=>m.id===2&&type==="Lourde",
+  knowsSpellTag:(m,tag)=>m.id===1&&tag==="role/soin"};
+const C=rules({},Math.random,camp),ok=(tag,m,level=6)=>C.meetsTag(tag,m,level);
+assert.deepEqual([ok("Sexiste",brute),ok("Sexiste",elfe),ok("Libidineux",elfe)],[true,false,true],"le genre");
+assert.deepEqual([ok("Nanophobie",elfe),ok("Nanophobie",nain),ok("Supremaciste_Elfe",elfe),ok("Chlorophilie",brute)],[true,false,true,true],"le peuple");
+assert.deepEqual([ok("Snob",elfe),ok("Esclavagiste",brute),ok("Bourgeois",nain),ok("Bourgeois",elfe)],[true,true,false,true],"l'origine");
+assert.deepEqual([ok("Sang-mêlé",elfe),ok("Pur-sang",brute),ok("Pur-sang",elfe),ok("Démonophile",elfe)],[true,true,false,true],"le sang");
+assert.deepEqual([ok("Dévot",elfe),ok("Crapule",brute),ok("Procédurier",elfe)],[true,true,true],"l'alignement");
+assert.deepEqual([ok("Fort",brute,10),ok("Fort",brute,11),ok("Fort",elfe,1),ok("Fort",elfe,2)],[true,false,true,false],"Force ≥ 25 × N");
+assert.deepEqual([ok("Discret",elfe,6),ok("Discret",elfe,7)],[true,false],"une compétence, la même règle");
+assert.deepEqual([ok("Armure lourde",brute),ok("Armure lourde",elfe)],[true,false],"il sait porter l'armure lourde");
+assert.deepEqual([ok("Magicien",elfe,3),ok("Magicien",elfe,4)],[true,false],"au moins N sorts");
+assert.deepEqual([ok("Pyromancien",elfe,5),ok("Pyromancien",elfe,6),ok("Télékinésiste",elfe,1)],[true,false,true],"⌊N ÷ 2⌋ sorts de l'école");
+assert.deepEqual([ok("Guérisseur",elfe,10),ok("Guérisseur",brute,6),ok("Guérisseur",brute,7),ok("Guérisseur",nain,1)],[true,true,false,false],"un sort de soin, ou Médecine ≥ 25 × N");
+assert.deepEqual([ok("Professeur",brute,10),ok("Professeur",elfe,1)],[true,false],"Transmission du savoir");
+assert.equal(ok("Inconnu",brute),false,"un tag inconnu n'est jamais rempli");
+const contract={level:6,tags:["Sexiste","Chlorophilie","Fort"]};
+assert.deepEqual(C.meets(contract,brute),{ok:true,missing:[]});
+assert.deepEqual(C.meets(contract,elfe).missing,["Sexiste","Chlorophilie","Fort"]);
 assert.equal(C.meets(contract,null).ok,false);
+assert.equal(C.meets({level:1,tags:[]},nain).ok,true,"niveau 1 : n'importe qui");
 
-// Les tags : la clé d'une valeur ou d'un oui/non, la valeur d'une identité ; le texte dont tous les tags y sont, le
-// plus précis ; aucun texte qui convienne : null.
-const reqs=[{type:"identite",cle:"sexe",valeur:"Femme"},{type:"identite",cle:"peuple",valeur:"Elfe"},{type:"oui_non",cle:"sort_soin"}];
-assert.deepEqual(C.tagsOf(reqs),["femme","elfe","sort-soin"]);
-const texts={rows:[{tags:["femme"],texte:"Une dame.",image:"a"},{tags:["femme","elfe"],texte:"Une dame elfe.",image:"b"},
-  {tags:["orc"],texte:"Un orc.",image:"c"}]};
-const T=rules({guardContractTexts:texts});
-assert.equal(T.pickText(C.tagsOf(reqs)).texte,"Une dame elfe.","le plus précis");
-assert.equal(T.pickText(["homme"]),null,"rien qui convienne");
-assert.equal(R.pickText(["femme"]),null,"pas encore de textes");
+// Le texte : sa ligne (niveaux 2 à 6) ; le niveau 6 et une phrase par tag de plus (7 à 10) ; vide, il reste vide.
+const texts={rows:[{code:"g6-libidineux-supremaciste-elfe-fort",titre:"La dame",texte:"Elle veut un bras."},
+  {code:"g2-sexiste",titre:"Le baron",texte:""}]};
+const phrases={rows:[{tag:"Courageux",phrase:"Et pas peureux."},{tag:"Armure lourde",phrase:"En fer."}]};
+const T=rules({guardContractTexts:texts,guardContractPhrases:phrases});
+assert.equal(T.BASE_LEVEL,6);
+assert.deepEqual(T.textOf(6,["Libidineux","Supremaciste_Elfe","Fort"]),{code:"g6-libidineux-supremaciste-elfe-fort",titre:"La dame",texte:"Elle veut un bras.",image:null});
+assert.equal(T.textOf(7,["Libidineux","Supremaciste_Elfe","Fort","Courageux"]).texte,"Elle veut un bras. Et pas peureux.");
+assert.equal(T.textOf(9,["Libidineux","Supremaciste_Elfe","Fort","Rapide","Armure lourde"]).texte,"Elle veut un bras. En fer.","une phrase vide est sautée");
+assert.deepEqual(T.textOf(2,["Sexiste"]),{code:"g2-sexiste",titre:"Le baron",texte:"",image:null},"pas encore écrit");
+assert.equal(T.textOf(1,[]),null,"niveau 1 : pas de texte");
+assert.equal(R.textOf(6,["Sexiste","Nanophobie","Fort"]),null,"sans tableau");
 
-// L'offre : le client se présente (tirage sous la chance), le niveau, les prérequis du niveau, le dé du montant.
-const requirementsTable={rows:[{niveau:1,prerequis:[{type:"valeur",cle:"Force",min:50}],poids:1},
-  {niveau:2,prerequis:[{type:"identite",cle:"sexe",valeur:"femme"}],poids:1}]};
-const draws=[0.05,0.5,0.2,0.99,0.4];  // client ; niveau (centre 1 + 0) ; la ligne de prérequis ; dé 3 ; identifiant
-const offer=rules({guardContractRequirements:requirementsTable},seq(draws)).createOffer({day:4,circle:3,village:1,master:{dexterity:50,stars:2}});
-assert.deepEqual([offer.day,offer.level,offer.die,offer.amount],[4,1,3,90]);
-assert.deepEqual(offer.requirements,[{type:"valeur",cle:"Force",min:50}]);
-assert.deepEqual(offer.tags,["force"]);
-assert.equal(offer.text,null);
-assert.equal(rules({guardContractRequirements:requirementsTable},seq([0.9])).createOffer({circle:3,village:1}),null,"pas de client ce matin");
-// Sans table de prérequis (à venir), le contrat n'en a pas : n'importe qui peut le prendre.
-const open=rules({},seq([0.01,0.5,0.99,0.4])).createOffer({circle:3,village:1});
-assert.deepEqual([open.level,open.requirements,open.amount],[1,[],90]);
-assert.equal(C.meets(open,brute).ok,true);
-assert.equal(rules({guardContractRequirements:requirementsTable},seq([0]),camp).createOffer({circle:0}),null,"sans Cercle, jamais");
+// L'offre : le client se présente (tirage sous la chance), le niveau, ses tags, le dé du montant, son texte.
+const draws=[0.05,0.5,0.99,0.4];  // client ; niveau (centre 1 + 0) ; dé 3 ; identifiant
+const offer=rules({},seq(draws)).createOffer({day:4,circle:3,village:1,master:{dexterity:50,stars:2}});
+assert.deepEqual([offer.day,offer.level,offer.die,offer.amount,offer.tags,offer.text],[4,1,3,90,[],null]);
+const second=rules({guardContractTexts:texts},seq([0.05,0.5,0.1,0.99,0.4])).createOffer({day:5,circle:3,village:1,master:{dexterity:50,stars:4}});
+assert.deepEqual([second.level,second.tags,second.text?.titre],[2,["Sexiste"],"Le baron"],"niveau 2 : le genre");
+assert.equal(rules({},seq([0.9])).createOffer({circle:3,village:1}),null,"pas de client ce matin");
+assert.equal(rules({},seq([0])).createOffer({circle:0}),null,"sans Cercle, jamais");
 
-console.log("Contrats de garde du corps : chance, niveau, montant, prérequis, tags, texte, offre — OK");
+console.log("Contrats de garde du corps : chance, niveau, montant, tags du niveau, vérification, texte, offre — OK");

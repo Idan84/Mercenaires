@@ -542,8 +542,14 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   mercenaires qui répondent aux critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à
   affecter. ».
 - **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
-  et gagne un peu de réputation chaque matin (`guard.daily.reputation`, à fixer). Il quitte sa salle d'entraînement et
-  sa corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.
+  et, chaque matin payé, gagne **+1 de réputation** (`guard.daily.reputation` ; Idan, 2026-12-30 : « C'est pas
+  beaucoup, mais c'est pas non plus une mission ou on tue des dragons ! ») et **10 XP** (`guard.daily.xp`) dans un
+  domaine tiré à chances égales : ce que demandent les tags du contrat (Fort : la Force ; Dague : la Dague ;
+  Guérisseur : la Médecine ; Pyromancien, Télékinésiste : l'école), sinon **Courage, Intimidation, Volonté ou
+  Charisme** (`guard-contract-levels.json`, colonne `xp` : « pour les niveaux 1 à 4, ils gagnent en courage,
+  intimidation, volonté ou charisme avant tout ! » ; de même aux niveaux 5 et 6 quand le seul autre tag est Armure
+  lourde ou Magicien). L'onglet Évolution note la cause « Garde du corps ». Il quitte sa salle d'entraînement et sa
+  corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.
 - **On le retire quand on veut**, mais le contrat est perdu ; de même s'il ne remplit plus un prérequis, par exemple
   après un changement d'équipement (on prévient avant), ou s'il quitte la compagnie ou va au Cachot.
 - **Sous contrat**, il ne part pas en mission et ne prend ni salle, ni corvée, ni apprentissage, ni poste : on le retire

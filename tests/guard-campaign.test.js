@@ -1,8 +1,8 @@
 "use strict";
 // node tests/guard-campaign.test.js
 // Les contrats de garde du corps dans la campagne (Idan, 2026-12-30 ; règles : game-core/guard-contracts.js) : le Village au
-// niveau 1, la chance du Cercle, l'offre du jour, l'affectation (salle, poste de maître), les blocages, la paie du matin,
-// la perte d'un contrat (prérequis, retrait), l'offre d'hier perdue.
+// niveau 1, la chance du Cercle, l'offre du jour, l'affectation (salle, poste de maître), les blocages, la paie du matin
+// et les gains du garde (réputation, XP), la perte d'un contrat (prérequis, retrait), l'offre d'hier perdue.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -10,6 +10,7 @@ const {createGenerator}=require("../game-core/mercenary-generator.js");
 const {createTavernRules}=require("../game-core/tavern.js");
 const {createCampaignRules}=require("../game-core/campaign.js");
 const Posts=require("../game-core/camp-posts.js");
+const {createProgressionRules}=require("../game-core/progression.js");
 
 const ROOT=path.resolve(__dirname,"..");
 const source=fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8");
@@ -21,7 +22,8 @@ let seed=31;
 const genRandom=()=>((seed=(seed*16807)%2147483647)/2147483647);
 const generator=createGenerator(reference,{random:genRandom,nameGenerator:(people,id)=>people+" "+id});
 // Le jeu ne tire aucun client ce matin (0,999) : l'offre est posée à la main.
-const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,random:()=>0.999});
+const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,random:()=>0.999,
+  progression:createProgressionRules({reference})});
 const captain=generator.createCaptain({id:1});
 const state=rules.createCampaign({captain,squad:[2,3,4,5].map(id=>generator.createMercenary({id,captain}))});
 const [, guard, other, master]=state.company.roster;
@@ -68,9 +70,15 @@ assert.equal(Posts.blocker(state,master,{as:"diriger le Cercle"}),null);
   assert.deepEqual([moved.ok,moved.left,rules.guardContractOf(twin,again)],[true,["guard"],null],"la salle met fin au contrat");
 }
 
-// Le matin : le contrat paie dès le lendemain ; le livre de comptes le note.
+// Le matin : le contrat paie dès le lendemain ; le livre de comptes le note. Le garde gagne +1 de réputation et 10 XP
+// dans ce que demande le contrat (Idan, 2026-12-30 : « +1 point de réputation par jour » ; « 10 points d'xp » ; tag
+// [Fort] : la Force).
+const careerBefore=Number(master.reputationCareerDelta)||0;
 const [morning]=rules.advanceTime(state,1);
 assert.deepEqual(morning.guard.paid.map(p=>[p.mercenary.id,p.amount]),[[master.id,90]]);
+assert.deepEqual([morning.guard.paid[0].reputation,morning.guard.paid[0].xp],[1,{domain:"Force",xp:10}]);
+assert.equal(master.reputationCareerDelta,careerBefore+1,"+1 de réputation (la part de carrière, qui s'ajoute)");
+assert.ok(Number(master.xp?.stats?.Force)>0,"l'XP de Force est notée");
 assert.deepEqual(morning.guard.lost,[]);
 assert.equal(morning.guard.offer,null,"pas de client ce matin");
 assert.equal(rules.guardOffer(state),null);

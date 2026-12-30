@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 540,
+  "row_count": 541,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -4333,9 +4333,17 @@
     {
       "nom": "Garde du corps — réputation par jour",
       "code": "guard.daily.reputation",
-      "description": "Réputation que gagne chaque matin le mercenaire sous contrat (Idan, 2026-12-30 : « gagne de la réputation et un peu d'xp ») ; à fixer par Idan (0 en attendant).",
+      "description": "Réputation que gagne chaque matin payé le mercenaire sous contrat (Idan, 2026-12-30 : « +1 point de réputation par jour. C'est pas beaucoup, mais c'est pas non plus une mission ou on tue des dragons ! »).",
       "formule": "Contrats de garde du corps",
-      "valeur": 0,
+      "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — XP par jour",
+      "code": "guard.daily.xp",
+      "description": "XP que gagne chaque matin payé le mercenaire sous contrat, dans un seul domaine tiré à chances égales (Idan, 2026-12-30 : « 10 points d'xp ») : ce que demandent les tags du contrat (Fort : la Force, Dague : la Dague, Pyromancien : l'école de Feu…), sinon les domaines de guard-contract-levels.json, colonne xp (« pour les niveaux 1 à 4, ils gagnent en courage, intimidation, volonté ou charisme avant tout ! »).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 10,
       "version": "V1"
     },
     {

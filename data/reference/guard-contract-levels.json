@@ -16,6 +16,10 @@
       "source": "aucun, propre ou repris (voir la description)"
     },
     {
+      "key": "xp",
+      "source": "Les domaines où il gagne son XP de garde quand les tags du contrat n'en donnent pas (Idan, 2026-12-30 : « pour les niveaux 1 à 4, ils gagnent en courage, intimidation, volonté ou charisme avant tout ! » ; aux niveaux 5 et 6, quand le seul autre tag est Armure lourde ou Magicien) ; un tiré chaque jour, à chances égales"
+    },
+    {
       "key": "idan",
       "source": "La règle dans les mots d'Idan"
     }
@@ -26,6 +30,12 @@
       "niveau": 1,
       "emplacements": [],
       "texte": "propre",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Pour le niveau 1 : Pas de prérequis"
     },
     {
@@ -39,6 +49,12 @@
         }
       ],
       "texte": "propre",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Niveau 2 : Genre"
     },
     {
@@ -52,6 +68,12 @@
         }
       ],
       "texte": "propre",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Niveau 3 : Tag Préjugé"
     },
     {
@@ -71,6 +93,12 @@
         }
       ],
       "texte": "propre",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Niveau 4 Tag Genre + Préjugé"
     },
     {
@@ -92,6 +120,12 @@
         }
       ],
       "texte": "propre",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Niveau 5 : Genre + (Physique ou Mental ou Spécial)"
     },
     {
@@ -119,6 +153,12 @@
         }
       ],
       "texte": "propre",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Niveau 6 : Genre + Préjugé + (Physique ou Mental ou Spécial)"
     },
     {
@@ -150,6 +190,12 @@
         }
       ],
       "texte": "repris",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Niveau 7 : Genre + Préjugé + Physique + Mental"
     },
     {
@@ -182,6 +228,12 @@
         }
       ],
       "texte": "repris",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Niveau 8 : Genre + Préjugé + (Physique ou Mental ) + Special"
     },
     {
@@ -214,6 +266,12 @@
         }
       ],
       "texte": "repris",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Niveau 9 : Genre + Préjugé + (2xPhysique ou 2xMental ) + Special"
     },
     {
@@ -251,6 +309,12 @@
         }
       ],
       "texte": "repris",
+      "xp": [
+        "Courage",
+        "Intimidation",
+        "Volonté",
+        "Charisme"
+      ],
       "idan": "Niveau 10 : Genre + Physique + Préjugé + Mental + Spécial"
     }
   ]

@@ -120,6 +120,13 @@
     const STARTING_GOLD=Tables.constant(reference,"company.gold.initial",10000);
     // Les progrès de chacun (progress-history.js) : relevés au recrutement puis à chaque passage du jour.
     const progressRules=ProgressHistory?ProgressHistory.createProgressHistoryRules({reference,progression}):null;
+    // De la réputation de carrière (la part qui s'ajoute à la réputation calculée ; progression.js, applyReputation).
+    function addCareerReputation(m,amount){
+      if(!m||!amount) return;
+      m.reputationCareerDelta=(Number(m.reputationCareerDelta)||0)+amount;
+      m.reputation=(Number(m.reputation)||0)+amount;
+      if(m.reputationBreakdown) m.reputationBreakdown.careerDelta=m.reputationCareerDelta;
+    }
     // Le livre de comptes de chacun (ledger.js ; Idan, 2026-12-10 : l'onglet Contrat) : ce qu'il coûte, touche, rapporte.
     const ledgerRules=Ledger?Ledger.createLedgerRules():null;
     const itemValues=ItemValue?ItemValue.createItemValues({reference}):null;
@@ -1350,12 +1357,14 @@
         state.company.gold=(Number(state.company.gold)||0)+contract.amount;
         if(ledgerRules) ledgerRules.addEarned(m,"bodyguard",contract.amount,state.day);
         const reputation=Number(guardRules.constants.reputation)||0;
-        if(reputation){
-          m.reputationCareerDelta=(Number(m.reputationCareerDelta)||0)+reputation;
-          m.reputation=(Number(m.reputation)||0)+reputation;
-          if(m.reputationBreakdown) m.reputationBreakdown.careerDelta=m.reputationCareerDelta;
+        addCareerReputation(m,reputation);
+        // Son XP du jour, dans un domaine (guard-contracts.js, dailyXp) ; l'onglet Évolution note « Garde du corps ».
+        const gain=guardRules.dailyXp(contract),xp=guardRules.xpFor(m,gain);
+        if(xp&&progression){
+          const apply=()=>progression.apply(m,xp);
+          if(progressRules) progressRules.track(m,"garde_du_corps",apply); else apply();
         }
-        paid.push({contract,mercenary:m,amount:contract.amount,reputation});
+        paid.push({contract,mercenary:m,amount:contract.amount,reputation,xp:xp?gain:null});
       }
       return {paid,lost};
     }
@@ -1971,11 +1980,7 @@
         if(back.issue==="fatigue"){ const rest=fatigueRecovery(back.days,state); if(rest) m.recovery=rest; }
         if(back.issue==="blesse") m.recovery={kind:"wounded",daysLeft:woundDaysFor(m,back.days,state),sinceDay:state.day};
         const reputation=bodyguard.reputationGain(back.issue);
-        if(reputation){
-          m.reputationCareerDelta=(Number(m.reputationCareerDelta)||0)+reputation;
-          m.reputation=(Number(m.reputation)||0)+reputation;
-          if(m.reputationBreakdown) m.reputationBreakdown.careerDelta=m.reputationCareerDelta;
-        }
+        addCareerReputation(m,reputation);
         const bonus=Number(m.contract?.missionBonus)||0;
         if(bonus>0) bonuses.push({creditor:m,amount:bonus,kind:"bonus"});
         // Les jours de repos réels (dortoir, Bains, Dispensaire, médecin) ; 0 si le dortoir efface la fatigue.

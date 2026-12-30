@@ -1,7 +1,7 @@
 "use strict";
 // node tests/guard-contracts.test.js
 // Les contrats de garde du corps (Idan, 2026-12-30 ; game-core/guard-contracts.js) : la chance du matin, le niveau, le
-// montant, les tags du niveau (tirés à chances égales), leur vérification, le texte.
+// montant, les tags du niveau (tirés à chances égales), leur vérification, le texte, les gains du garde.
 const assert=require("node:assert/strict");
 const Guard=require("../game-core/guard-contracts.js");
 const read=f=>require("../data/reference/"+f);
@@ -114,6 +114,28 @@ assert.deepEqual([P(0),P(0.99)],["Elle veut un bras. Et pas peureux.","Elle veut
   assert.equal(rules(pair,()=>assert.fail("un seul ordre possible")).textOf(9,tags).texte,
     "Au galop. Il faut soulever la herse. En fer.");
 }
+
+// Les gains du garde (Idan, 2026-12-30) : +1 de réputation et 10 XP par matin payé ; l'XP va dans ce que demandent les
+// tags du contrat, sinon Courage, Intimidation, Volonté ou Charisme (« pour les niveaux 1 à 4 »).
+assert.deepEqual([R.constants.reputation,R.constants.xp],[1,10]);
+const STANDBY=["Courage","Intimidation","Volonté","Charisme"];
+assert.deepEqual(R.xpDomains({level:1,tags:[]}),STANDBY,"niveau 1 : pas de tag");
+assert.deepEqual(R.xpDomains({level:4,tags:["Libidineux","Snob"]}),STANDBY,"niveaux 2 à 4 : le genre et le préjugé ne donnent rien");
+assert.deepEqual(R.xpDomains({level:6,tags:["Sexiste","Nanophobie","Fort"]}),["Force"]);
+assert.deepEqual(R.xpDomains({level:5,tags:["Sexiste","Guérisseur"]}),["Médecine"]);
+assert.deepEqual(R.xpDomains({level:5,tags:["Sexiste","Pyromancien"]}),["Feu"],"l'école du tag");
+assert.deepEqual(R.xpDomains({level:5,tags:["Sexiste","Armure lourde"]}),STANDBY,"Armure lourde : rien à faire progresser");
+assert.deepEqual(R.xpDomains({level:10,tags:["Sexiste","Dague","Snob","Effrayant","Magicien"]}),["Dague","Intimidation"]);
+const D=r=>rules({},()=>r).dailyXp({level:10,tags:["Sexiste","Dague","Snob","Effrayant","Magicien"]});
+assert.deepEqual([D(0),D(0.99)],[{domain:"Dague",xp:10},{domain:"Intimidation",xp:10}],"un domaine par jour, à chances égales");
+let drawn=0;
+assert.deepEqual(rules({},()=>{ drawn++; return 0; }).dailyXp({level:6,tags:["Sexiste","Nanophobie","Fort"]}),{domain:"Force",xp:10});
+assert.equal(drawn,0,"un seul domaine : sans tirage");
+// Au format de progression.js : une caractéristique, ou la compétence de son groupe.
+const guardian={stats:{Force:40,Courage:30},skills:{social:{Intimidation:20},martial:{Dague:12}}};
+assert.deepEqual(R.xpFor(guardian,{domain:"Force",xp:10}),{stats:{Force:10}});
+assert.deepEqual(R.xpFor(guardian,{domain:"Intimidation",xp:10}),{skills:{social:{Intimidation:10}}});
+assert.equal(R.xpFor(guardian,{domain:"Feu",xp:10}),null,"sans cette valeur, rien");
 
 // L'offre : le client se présente (tirage sous la chance), le niveau, ses tags, le dé du montant, son texte.
 const draws=[0.05,0.5,0.99,0.4];  // client ; niveau (centre 1 + 0) ; dé 3 ; identifiant

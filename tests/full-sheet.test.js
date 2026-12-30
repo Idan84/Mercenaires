@@ -884,7 +884,7 @@ assert.match(ui,/else choix\.groupe=evo\.hasAttribute\("data-ouvert"\)\?"aucun":
     ennemis_vaincus:"Ennemis vaincus",tirs_mission:"Tirs en mission",combat_camp:"Combat au camp",entrainement:"Entraînement",
     apprentissage_sort:"Apprentissage d’un sort",apprentissage_armure:"Apprentissage d’un port d’armure",
     apprentissage_poison:"Apprentissage de l’empoisonnement",apprivoisement:"Apprivoisement",enseignement:"Enseignement",
-    soins:"Soigner les blessés",alimentation:"Bonne alimentation",magie_opposee:"Magie opposée",detriment:"Au détriment des autres"});
+    soins:"Soigner les blessés",alimentation:"Bonne alimentation",garde_du_corps:"Garde du corps",magie_opposee:"Magie opposée",detriment:"Au détriment des autres"});
   assert.equal(evo.entrainement_salle,"Entraînement : {salle}");
 }
 // La cause principale et sa part (« On garde quelque chose de simple : Entraînement 56 % ») ; rien si aucune n'est notée.

@@ -15,9 +15,12 @@
 //   l'équipement, sans les effets temporaires. Le joueur ne voit pas les tags : le texte les laisse deviner
 //   (guard-contract-texts.json, Chatty, une ou plusieurs variantes par combinaison ; niveaux 7 à 10 : le texte du
 //   niveau 6 et une phrase par tag de plus, guard-contract-phrases.json).
-// - Le mercenaire affecté : la compagnie touche le montant chaque matin ; lui garde son salaire et gagne de la
-//   réputation (guard.daily.reputation). On le retire quand on veut : le contrat est perdu ; de même s'il ne remplit
-//   plus un prérequis (l'écran prévient avant un changement d'équipement).
+// - Le mercenaire affecté : la compagnie touche le montant chaque matin ; lui garde son salaire et gagne, chaque matin
+//   payé, +1 de réputation (guard.daily.reputation) et 10 XP (guard.daily.xp) dans un domaine tiré à chances égales :
+//   ce que demandent les tags du contrat (la valeur d'un tag de seuil, Médecine, l'école d'un tag de sorts), sinon
+//   Courage, Intimidation, Volonté ou Charisme (guard-contract-levels.json, colonne xp ; Idan, 2026-12-30). On le
+//   retire quand on veut : le contrat est perdu ; de même s'il ne remplit plus un prérequis (l'écran prévient avant un
+//   changement d'équipement).
 (function(root,factory){
   const api=factory();
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
@@ -54,7 +57,7 @@
       base:k("guard.offer.base"),circleDivisor:k("guard.offer.circle_divisor"),villageDivisor:k("guard.offer.village_divisor"),
       masterDivisor:k("guard.offer.master_divisor"),spread:k("guard.level.spread"),maxLevel:k("guard.level.max"),
       amountBase:k("guard.amount.base"),amountGrowth:k("guard.amount.growth"),amountDie:k("guard.amount.die"),
-      reputation:k("guard.daily.reputation"),perLevel:k("guard.tag.per_level")
+      reputation:k("guard.daily.reputation"),xp:k("guard.daily.xp"),perLevel:k("guard.tag.per_level")
     };
     const TAGS=rows(reference?.requirementTags),TAG=new Map(TAGS.map(r=>[r.tag,r]));
     const LEVELS=new Map(rows(reference?.guardContractLevels).map(r=>[Number(r.niveau),r]));
@@ -157,6 +160,30 @@
         texte:base.texte?[base.texte,...added].join(" "):"",image:base.image||null};
     }
 
+    // L'XP de garde (Idan, 2026-12-30 : « 10 points d'xp » ; « Pour le reste, on suit ton idée ») : les domaines que
+    // demandent ses tags (un tag de seuil : sa valeur ; Guérisseur : Médecine ; Pyromancien, Télékinésiste : l'école),
+    // sinon ceux de son niveau (guard-contract-levels.json, colonne xp).
+    const XP_RULES=["seuil","sort_ou_seuil","au_moins_demi_niveau"];
+    function xpDomains(contract){
+      const own=[...new Set((contract?.tags||[]).map(t=>TAG.get(t)).filter(r=>XP_RULES.includes(r?.regle)&&r.valeurs?.[0])
+        .map(r=>r.valeurs[0]))];
+      return own.length?own:[...(LEVELS.get(Number(contract?.level))?.xp||[])];
+    }
+    // Le gain d'un matin : {domain, xp}, un domaine tiré à chances égales ; null sans domaine ni XP.
+    function dailyXp(contract){
+      const domains=xpDomains(contract);
+      if(!domains.length||!(C.xp>0)) return null;
+      return {domain:domains.length>1?Random.pick(domains,random):domains[0],xp:C.xp};
+    }
+    // Ce gain au format de progression.js (apply) : une caractéristique, ou la compétence de son groupe ; null si le
+    // mercenaire n'a pas cette valeur.
+    function xpFor(m,gain){
+      if(!m||!gain) return null;
+      if(m.stats&&gain.domain in m.stats) return {stats:{[gain.domain]:gain.xp}};
+      const group=Object.keys(m.skills||{}).find(g=>gain.domain in (m.skills[g]||{}));
+      return group?{skills:{[group]:{[gain.domain]:gain.xp}}}:null;
+    }
+
     // L'offre du matin, ou null (pas de client aujourd'hui).
     function createOffer({day=1,circle=0,village=0,master=null}={}){
       const chance=offerChance({circle,village,master});
@@ -169,7 +196,7 @@
     }
 
     return {constants:C,BASE_LEVEL,offerChance,rollLevel,amount,slotOptions,combosOf,drawTags,meetsTag,meets,textOf,
-      createOffer,groupOf,textCode,slug};
+      xpDomains,dailyXp,xpFor,createOffer,groupOf,textCode,slug};
   }
 
   return {createGuardContractRules};

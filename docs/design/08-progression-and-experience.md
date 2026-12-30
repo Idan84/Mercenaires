@@ -271,8 +271,9 @@ règles symétriques.
     de loin) ;
   - au camp : **Entraînement : [la salle]** ; **Apprentissage d'un sort**, **d'un port d'armure**, **de
     l'empoisonnement** ; **Apprivoisement** ; **Enseignement** (le maître, le professeur, le directeur : la Transmission
-    du savoir) ; **Soigner les blessés** ; **Bonne alimentation** (la Cantine) ; les combats au camp (défi, mutinerie,
-    voleurs, la Cave) : **Combat au camp** (Idan, 2026-12-10 : « Combat au camp, ça me va ») ;
+    du savoir) ; **Soigner les blessés** ; **Bonne alimentation** (la Cantine) ; **Garde du corps** (le contrat du
+    Cercle, doc 11) ; les combats au camp (défi, mutinerie, voleurs, la Cave) : **Combat au camp** (Idan, 2026-12-10 :
+    « Combat au camp, ça me va ») ;
   - les baisses : une école, **Magie opposée** (doc 12) ; une arme ou un style, **Au détriment des autres** (§ ci-dessus).
   La cause principale d'une évolution sur une période : celle qui a fait bouger le plus d'XP, et sa part de toute l'XP qui
   a bougé. Ce qu'aucune source n'a noté n'a pas de cause (rien n'est affiché).

@@ -56,9 +56,10 @@ assert.match(catalog,new RegExp(`\\| guard-contract-phrases\\.json \\| ${phrases
 assert.match(catalog,/\| guard-contract-levels\.json \| 10 \|/);
 // Une variante de plus : gardée par le script, renumérotée à sa place.
 {
-  const extra={...data.rows[0],variante:7,titre:"Un autre",texte:"Une autre histoire."};
-  const again=build(reference,[...data.rows,extra]).rows.filter(r=>r.code===data.rows[0].code);
-  assert.deepEqual(again.map(r=>[r.variante,r.texte]),[[1,data.rows[0].texte],[2,"Une autre histoire."]]);
+  const first=data.rows.filter(r=>r.code===data.rows[0].code);
+  const extra={...first[0],variante:first.length+7,titre:"Un autre",texte:"Une autre histoire."};
+  const again=build(reference,[...data.rows,extra]).rows.filter(r=>r.code===extra.code);
+  assert.deepEqual(again,[...first,{...extra,variante:first.length+1}]);
   const old=build(reference,[{code:"g2-sexiste",titre:"Le baron",texte:"Il veut un homme."}]).rows.find(r=>r.code==="g2-sexiste");
   assert.deepEqual([old.variante,old.texte],[1,"Il veut un homme."],"une ligne d'avant les variantes est la première");
 }

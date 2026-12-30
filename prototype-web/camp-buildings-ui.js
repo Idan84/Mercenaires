@@ -508,13 +508,14 @@ function campBuildingCard(c,code){
 // la page de leur bâtiment), en deux onglets : À construire, une carte chacun (son image du dernier niveau,
 // assets/batiments/<code>.webp, quand elle existera ; sa description ; « Construire ») ; Mes bâtiments (« C'est bien de
 // voir ce qu'on peut monter »), le Dortoir et chaque bâtiment construit, son niveau, son chantier ou son niveau suivant,
-// et « Y aller » : il s'améliore sur sa page.
+// et « Y aller » : il s'améliore sur sa page. Un lieu sans prix (les ateliers du Village, Idan, 2026-12-30) n'a pas de
+// chantier : il n'y est pas.
 const BUILDING_ART_DIR="assets/batiments/";
 let constructionTab="build";
 function constructionEntries(c){
   const rules=campaignRules(),codes=rules.campBuildingCodes?rules.campBuildingCodes():[];
   return codes.map(code=>({code,row:rules.campBuildingRow(code),level:rules.buildingLevel(c,code)}))
-    .filter(({code,row})=>row&&!row.requiert&&(!row.lieu||CAMP_BUILT_HERE.has(code)));
+    .filter(({code,row})=>row&&!row.requiert&&row.prix_base!=null&&(!row.lieu||CAMP_BUILT_HERE.has(code)));
 }
 // L'image du dernier niveau (Idan, 2026-12-01 : « tu mets toujours l'image lvl 10 dans construction/amélioration… J'aime
 // cette idée que ce que tu achètes ne ressemble pas du tout à ce que tu obtiens ! C'est l'effet Big Mac ! ») : la Cantine,
@@ -662,17 +663,21 @@ function buildingStockHtml(c,code){
     :`<p class="muted">${esc(spec.empty)}</p>`;
   return `<section class="building-stock" data-building-stock="${esc(spec.kind)}"><h4>${esc(spec.title)}</h4>${body}</section>`;
 }
+// Les pages sans écran à elles (parchemins.json, cle) : le parchemin et le tableau du centre, rien d'autre.
+const SIMPLE_PAGES=new Set(["village","atelier"]);
 function renderBuildingPage(){
   const box=$("building-view"),c=game.campaign;
   if(!box) return;
   // Le Village (Idan, 2026-12-30 : « elle ouvre justement vers une vue avec guilde des mineurs et cabane du
   // bucheron ») : le fond noir, son parchemin et, au centre, le tableau de ses bâtiments (parchemins.json, village).
-  if(c&&buildingPageCode==="village"&&typeof parcheminUi!=="undefined"){
+  // Ses ateliers (Ébéniste, Forgeron…), la page atelier : le fond noir et le parchemin, son titre seul pour l'instant.
+  const simple=c&&buildingPageCode&&typeof parcheminUi!=="undefined"?parcheminUi.pageOf(buildingPageCode):null;
+  if(simple&&SIMPLE_PAGES.has(simple.cle)){
     box.classList?.remove("dispensary","baths","magic-school");
     box.classList?.add("training-building");
     box.style?.setProperty("--fond-salle","none");
-    const page=parcheminUi.pageOf("village");
-    box.innerHTML=parcheminUi.render(page,{c,code:"village",row:{code:"village",nom:page.titre},level:0})+parcheminUi.tableau(page,{c,code:"village"});
+    const code=buildingPageCode,place=code==="village"?{row:{code,nom:simple.titre},level:0}:{};
+    box.innerHTML=parcheminUi.render(simple,{c,code,...place})+parcheminUi.tableau(simple,{c,code});
     return;
   }
   const row=c&&buildingPageCode?campaignRules().campBuildingRow(buildingPageCode):null;

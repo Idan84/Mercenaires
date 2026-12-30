@@ -70,7 +70,16 @@ assert.equal(P.pageOf("dungeon").cle,"cachot");
 for(const code of ["lumber_camp","miners_guild"]) assert.equal(P.pageOf(code).cle,"batiment_entrainement",code);
 assert.equal(P.pageOf("cellar"),null);
 // Le Labo d’alchimie y passe aussi (Idan, 2026-12-30 : « Tu peux déplacer le labo d’alchimie dans le village »).
-assert.deepEqual([P.pageOf("village").cle,P.pageOf("village").tableau],["village",["lumber_camp","miners_guild","alchemy_lab"]]);
+// Puis les sept ateliers (Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier /
+// Enchanteur/ Bijoutier / Tanneur ») : la page atelier ; au niveau 1 dès le début, sans prix ni niveau suivant.
+const ATELIERS=["cabinetmaker","blacksmith","pyrotechnist","tailor","enchanter","jeweler","tanner"];
+assert.deepEqual([P.pageOf("village").cle,P.pageOf("village").tableau],["village",["lumber_camp","miners_guild","alchemy_lab",...ATELIERS]]);
+assert.deepEqual(ATELIERS.map(code=>byCode.get(code).nom),["Ébéniste","Forgeron","Pyrotechnicien","Couturier","Enchanteur","Bijoutier","Tanneur"]);
+for(const code of ATELIERS){
+  const row=byCode.get(code);
+  assert.equal(P.pageOf(code).cle,"atelier",code);
+  assert.deepEqual([row.niveau_depart,row.niveaux,row.prix_base,row.requiert,row.lieu],[1,1,null,null,null],code);
+}
 
 // Le rendu : l'en-tête, les briques dans l'ordre, le menu, puis les panneaux et les fenêtres.
 let html=P.render(P.pageOf("ludus"),{c:{},code:"ludus",plans:true});
@@ -92,6 +101,10 @@ assert.doesNotMatch(html,/batiment-menu/);
 // à la Construction ; aucune page n'a plus de brique de description.
 assert.doesNotMatch(html,/batiment-phrase|Le cochon est graissé/);
 for(const page of data.rows) assert.ok(!JSON.stringify(page.briques||[]).match(/"(phrase|description_salle)"/),page.nom||page.id);
+// Un atelier du Village : son titre, rien d'autre (pas de sous-titre de niveau).
+levels.blacksmith=1;
+assert.match(P.render(P.pageOf("blacksmith"),{c:{},code:"blacksmith"}),
+  /^<aside class="dorm-sheet parchemin batiment-sheet">\s*<header><p class="titre-carte" tabindex="-1">Forgeron<\/p><\/header>\s*<\/aside>$/);
 // Un hall où l'on n'apprend rien et où personne n'est (la Grange) : pas d'« À l'entraînement » ; l'Académie, si.
 levels.trainer_barn=1;levels.survival_academy=1;
 assert.doesNotMatch(P.render(P.pageOf("trainer_barn"),{c:{},code:"trainer_barn"}),/À l’entraînement/,"le hall de la Grange");
@@ -133,8 +146,9 @@ assert.deepEqual(E.effectLines({},"baths"),["Fatigue réduite de 2 jours","Mana 
 effetsValeurs={fatigueRelief:2,manaBonus:0};
 assert.deepEqual(E.effectLines({},"baths"),["Fatigue réduite de 2 jours"],"une variable à 0 : pas de ligne");
 // La brique « Améliorer » a toujours sa phrase (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours y en
-// avoir une et on doit la remplir ») : un principe, sans chiffre.
-for(const r of buildings){
+// avoir une et on doit la remplir ») : un principe, sans chiffre. Un lieu sans prix (les ateliers du Village) ne
+// s'améliore pas : pas de brique.
+for(const r of buildings.filter(r=>r.prix_base!=null)){
   assert.ok(typeof r.amelioration==="string"&&r.amelioration.trim(),r.code+" : la phrase sous « Améliorer »");
   assert.doesNotMatch(r.amelioration,/\d/,r.code+" : un principe, pas un chiffre");
 }

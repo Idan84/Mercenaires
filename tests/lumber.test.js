@@ -47,6 +47,9 @@ const affinityOf=m=>Number(m.affinityAcquired)||0;
 
 // Il faut la Cabane ; 1 bûcheron par niveau. Elle est là dès le début d'une partie, au niveau 1 (Idan, 2026-12-30).
 assert.deepEqual(state.company.camp.buildings.lumber_camp,{level:1,construction:null});
+// La Guilde et les sept ateliers du Village aussi (Idan, 2026-12-30 : « Niveau 1 d'office »).
+assert.deepEqual(Object.entries(state.company.camp.buildings).map(([code,b])=>code+":"+b.level),["lumber_camp:1","miners_guild:1",
+  "cabinetmaker:1","blacksmith:1","pyrotechnist:1","tailor:1","enchanter:1","jeweler:1","tanner:1"]);
 state.company.camp.buildings={};
 assert.equal(lumber.canSend(state,first).reason,"Il faut d’abord construire la Cabane du bûcheron.");
 state.company.camp.buildings={lumber_camp:{level:2,construction:null}};

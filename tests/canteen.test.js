@@ -243,7 +243,7 @@ const buildings=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-u
 // Elle se construit dans la fenêtre Construction (Idan, 2026-11-26 : « On ajoute la possibilité de construire dans la
 // fenêtre construction »), la Cave aussi (2026-12-23) ; elles s'ouvrent ensuite à la Taverne (« Y aller »).
 assert.match(buildings,/const CAMP_BUILT_HERE=new Set\(\["canteen","cellar"\]\);/,"la Cantine et la Cave dans la fenêtre Construction");
-assert.match(buildings,/\.filter\(\(\{code,row\}\)=>row&&!row\.requiert&&\(!row\.lieu\|\|CAMP_BUILT_HERE\.has\(code\)\)\);/,"les bâtiments, pas les salles");
+assert.match(buildings,/\.filter\(\(\{code,row\}\)=>row&&!row\.requiert&&row\.prix_base!=null&&\(!row\.lieu\|\|CAMP_BUILT_HERE\.has\(code\)\)\);/,"les bâtiments, pas les salles ni les lieux sans prix (les ateliers du Village)");
 assert.match(buildings,/const go=row\.lieu\?`data-open-tavern-place="\$\{esc\(code\)\}"`:`data-open-building="\$\{esc\(code\)\}"`;/,"Y aller : sa salle de la Taverne");
 
 console.log("La Cantine : salle de la Taverne, 10 plats, 40 × niveau XP par jour, nouveaux plats avec le Labo, écran — OK");

@@ -406,6 +406,29 @@
       "tableau": null
     },
     {
+      "cle": "atelier",
+      "nom": "Atelier du Village",
+      "pour": [
+        "cabinetmaker",
+        "blacksmith",
+        "pyrotechnist",
+        "tailor",
+        "enchanter",
+        "jeweler",
+        "tanner"
+      ],
+      "salles_de": [],
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet",
+      "titre": null,
+      "entete": "header",
+      "avant": [],
+      "sous_titre": "",
+      "briques": [],
+      "tableau": null
+    },
+    {
       "cle": "village",
       "nom": "Le Village",
       "pour": [
@@ -423,9 +446,16 @@
       "tableau": [
         "lumber_camp",
         "miners_guild",
-        "alchemy_lab"
+        "alchemy_lab",
+        "cabinetmaker",
+        "blacksmith",
+        "pyrotechnist",
+        "tailor",
+        "enchanter",
+        "jeweler",
+        "tanner"
       ]
     }
   ],
-  "row_count": 14
+  "row_count": 15
 }

@@ -408,15 +408,9 @@
     },
     {
       "cle": "atelier",
-      "nom": "Atelier du Village",
+      "nom": "Atelier du Village (sans métier)",
       "pour": [
-        "cabinetmaker",
-        "blacksmith",
-        "pyrotechnist",
-        "tailor",
-        "enchanter",
-        "jeweler",
-        "tanner"
+        "enchanter"
       ],
       "salles_de": [],
       "lieu": null,
@@ -427,6 +421,33 @@
       "avant": [],
       "sous_titre": "",
       "briques": [],
+      "tableau": null
+    },
+    {
+      "cle": "atelier_metier",
+      "nom": "Atelier de métier du Village",
+      "pour": [
+        "cabinetmaker",
+        "blacksmith",
+        "pyrotechnist",
+        "tailor",
+        "jeweler",
+        "tanner"
+      ],
+      "salles_de": [],
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet",
+      "titre": null,
+      "entete": "header",
+      "avant": [],
+      "sous_titre": null,
+      "briques": [
+        [
+          "ouvriers"
+        ],
+        "ameliorer"
+      ],
       "tableau": null
     },
     {
@@ -458,5 +479,5 @@
       ]
     }
   ],
-  "row_count": 15
+  "row_count": 16
 }

@@ -6,11 +6,14 @@
 // « Bûcherons (2 / 3) » : chacun (« dès demain », ce qu'il rapporte), et « Retirer ». Le journal du matin dit le bois et la
 // pierre de la journée (Idan, 2026-11-18).
 // Règles : game-core/lumber.js ; textes : lumber-dialogue.json, mine-dialogue.json, palace-dialogue.json.
+// Les ateliers de métier du Village (Idan, 2026-12-30 ; pré-maquette) : leurs règles dans craftWorkers, un texte commun
+// (craft-dialogue.json) où {chez} et {atelier} viennent de camp-buildings.json.
 const CAMP_WORKS={
   lumber:{rules:"lumberjacks",copy:"lumberDialogue"},
   mine:{rules:"miners",copy:"mineDialogue"},
   palace:{rules:"palaceWorkers",copy:"palaceDialogue"}
 };
+for(const code of (typeof MercenairesLumber!=="undefined"?MercenairesLumber.CRAFTS:[])||[]) CAMP_WORKS[code]={craft:code,copy:"craftDialogue"};
 // Le bois ou la pierre d'une journée : ce que rapportent les ouvriers d'aujourd'hui, × le bâtiment et le Village
 // (lumber.js).
 function resourceDaily(rules,state){
@@ -19,15 +22,28 @@ function resourceDaily(rules,state){
     return sum+(m?rules.workerOutput(state,m):0);
   },0);
 }
-function campWorkRules(course){ return campaignRules()[CAMP_WORKS[course]?.rules]||null; }
-function campWorkCopy(course){ return game.referenceData?.[CAMP_WORKS[course]?.copy]||{}; }
+function campWorkRules(course){
+  const work=CAMP_WORKS[course];
+  if(!work) return null;
+  return (work.craft?campaignRules().craftWorkers?.[work.craft]:campaignRules()[work.rules])||null;
+}
+function campWorkCopy(course){
+  const work=CAMP_WORKS[course],copy=game.referenceData?.[work?.copy]||{};
+  if(!work?.craft) return copy;
+  // Un atelier : son nom et l'endroit où il travaille dans le texte commun.
+  const row=(game.referenceData?.campBuildings?.rows||[]).find(r=>r.code===work.craft);
+  const put=text=>JSON.stringify(String(text||"")).slice(1,-1);
+  return JSON.parse(JSON.stringify(copy).replaceAll("{chez}",put(row?.metier?.chez)).replaceAll("{atelier}",put(row?.nom)));
+}
 
 // La carte du bâtiment : le bouton, puis ceux qui y travaillent.
 // La liste d'envoi restée ouverte quand on bascule le filtre « Disponibles ».
 let campWorkOpen=null;
 // Ce qu'on dit d'un ouvrier : il commence demain, ce qu'il rapporte.
+// Dans un atelier : ce qu'il forge par jour (avant les débouchés).
 const workNotes=(rules,c,entry,m,copy)=>[entry.startDay>c.day?copy.starting:"",
-  rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m))):""].filter(Boolean);
+  rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m)))
+    :rules.metier?String(copy.worker_output||"").replace("{n}",fmt(rules.craftOutput(m))):""].filter(Boolean);
 function campWorkHtml(c,course){
   const rules=c&&typeof campaignRules==="function"?campWorkRules(course):null;
   if(!rules||!(rules.slots(c)>0)) return "";
@@ -115,10 +131,16 @@ function withdrawCampWorker(memberId,course){
   renderGame();
 }
 
-// Journal du matin : le bois ou la pierre de la journée ; au Palais, l'or de la journée.
+// Journal du matin : le bois ou la pierre de la journée ; au Palais et dans un atelier, l'or de la journée ; dans un
+// atelier, les objets du surplus rangés dans le sac de chacun.
 function logCampWork(report,course){
   const copy=campWorkCopy(course).log||{};
-  if(report?.gold!=null){ if(report.workers.length) tavernLog(String(copy.earned||"").replace("{or}",fmt(report.gold)),"turn"); return; }
+  if(report?.gold!=null){
+    if(report.workers.length) tavernLog(String(copy.earned||"").replace("{or}",fmt(report.gold)),"turn");
+    for(const w of report.workers) for(const item of w.items||[])
+      tavernLog(studyFill(String(copy.items||"").replace("{objet}",item.name||""),w.mercenary),"gear");
+    return;
+  }
   if(!report?.total) return;
   tavernLog(String(copy.produced||"").replace("{total}",fmt(report.total)),"turn");
 }

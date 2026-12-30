@@ -237,10 +237,11 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 // Les autres bâtiments qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
 // bâtiments ») ; ceux qui ont une fonction en plus gardent leur page pour l'instant.
 // Puis l'Académie, le Labo, la Grange, le Palais et le Cachot (Idan, 2026-12-26) ; puis la Cabane et la Guilde, au Village
-// (Idan, 2026-12-30).
+// (Idan, 2026-12-30), et ses six ateliers de métier (page atelier_metier) ; pas l'Enchanteur, qui n'en a pas.
 for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon",
-  "lumber_camp","miners_guild"])
+  "lumber_camp","miners_guild","cabinetmaker","blacksmith","pyrotechnist","tailor","jeweler","tanner"])
   assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
+assert.equal(run('trainingBuildingUi.handles("enchanter")'),false,"enchanter");
 // Le Cercle : la carte du Maître des lames ; rien sous le niveau ; sa phrase « Améliorer » (Idan, 2026-12-30 : « Permet
 // d'avoir plus de contrat »).
 levels.blade_circle=2;effects={bodyguardPay:.1};

@@ -22,7 +22,8 @@
 // « Académie de la survie […] Ici rien de particulier, comme le Ludus ») l'Académie de la survie, le Labo d'alchimie,
 // la Grange du dresseur, le Palais des plaisirs (ceux qui y travaillent : la brique « ouvriers », lumber-ui.js) et le
 // Cachot (sa page : les prisonniers, dungeon-ui.js). Leurs actions (apprendre, apprivoiser, corvées, cachot) passent
-// par le menu Discuter de la fiche (full-sheet-ui.js). Puis la Cabane et la Guilde (Idan, 2026-12-30), au Village.
+// par le menu Discuter de la fiche (full-sheet-ui.js). Puis la Cabane et la Guilde (Idan, 2026-12-30), au Village, et
+// ses six ateliers de métier (Forgeron, Tanneur… ; page « atelier_metier » : « À l’atelier » et l’amélioration).
 // Sans carte, le tableau des salles au centre, en attendant les vues de Chatty (parchemin-ui.js, tableau).
 // Les parchemins sont écrits par le template (parchemin-ui.js) d'après leurs pages (data/reference/parchemins.json) :
 // « batiment_entrainement » et « salle_entrainement », « grange » et « salle_grange » (la Grange du dresseur et ses
@@ -30,9 +31,9 @@
 const trainingBuildingUi=(()=>{
   let room="",plans=false;
   const rules=()=>campaignRules();
-  // Les bâtiments au gabarit : ceux que les pages « batiment_entrainement », « grange » et « cachot » listent
-  // (data/reference/parchemins.json).
-  const PAGES=new Set(["batiment_entrainement","grange","cachot"]);
+  // Les bâtiments au gabarit : ceux que les pages « batiment_entrainement », « grange », « cachot » et
+  // « atelier_metier » listent (data/reference/parchemins.json).
+  const PAGES=new Set(["batiment_entrainement","grange","cachot","atelier_metier"]);
   // Le registre des montures de la Grange (barn-ui.js), s'il est chargé.
   const barn=()=>typeof barnUi!=="undefined"?barnUi:null;
   // La carte du bâtiment (building-map-ui.js : le Ludus, l'Académie de la survie), si elle est chargée.

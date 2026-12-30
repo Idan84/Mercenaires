@@ -622,6 +622,11 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   **⌈niveau de l'atelier ÷ 2⌉** (« le T = Niveau de la forge / 2 » ; « il y aura des T5 […] un fall back sur T4 »),
   l'objet va dans **son sac**. Retiré de l'atelier, il perd ce qu'il avait accumulé.
 - Son livre de comptes note l'or sous « Artisanat ». Son XP viendra plus tard.
+- **La page** (pré-maquette, Idan, 2026-12-30 : « je te laisse faire les pages en mode premaquette ») : le gabarit
+  de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent, ce que chacun forge par
+  jour, avant les débouchés) et « Améliorer ». On l'y envoie par le menu Discuter de sa fiche (« Chez le Forgeron »…),
+  sans refus ; le journal du matin dit l'or de l'atelier et chaque objet rangé dans un sac. Textes :
+  `craft-dialogue.json`, un seul pour les six (`{chez}`, `{atelier}`). Titres de niveau : à venir (Chatty).
 
 **La Cabane du bûcheron** — salle principale **Le Billot** : **Haches** (« On fend du bois toute la journée. Le bois,
 lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (Idan,

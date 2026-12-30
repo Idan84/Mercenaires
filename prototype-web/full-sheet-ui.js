@@ -813,7 +813,7 @@ function ficheCamp(c){
 // du savoir et son Charisme. Comme les conseils de l'onglet Magie : seulement avec un intendant nommé ; ni pour l'intendant
 // lui-même, ni pour le capitaine. Textes : character-sheet-copy.json, camp.conseil.
 const ficheValeur=(m,nom)=>{
-  for(const g of [m?.stats,m?.resistances,m?.skills?.martial,m?.skills?.magic,m?.skills?.animal,m?.skills?.camp,m?.skills?.social])
+  for(const g of [m?.stats,m?.resistances,m?.skills?.martial,m?.skills?.magic,m?.skills?.animal,m?.skills?.camp,m?.skills?.social,m?.skills?.craft])
     if(g&&nom in g) return Number(g[nom])||0;
   return 0;
 };
@@ -843,6 +843,8 @@ function ficheConseilCamp(c){
     const course=x.cle.startsWith("corvee:")?x.cle.slice(7):null;
     if(course==="palace"){ const r=campWorkRules("palace");
       ajoute(x.cle,m=>[v("Charisme")(m),100*(Number(r?.reputationLevel?.(m))||1)/max],copy.palace); }
+    // Un atelier (Idan, 2026-12-30) : la compétence de son métier.
+    else if(course&&campWorkRules(course)?.metier) ajoute(x.cle,m=>[v(campWorkRules(course).metier.competence)(m)],copy[course]);
     else if(course) ajoute(x.cle,m=>[v("Force")(m)],copy[course]);
   }
   // Les apprentissages : les valeurs de leur test du matin (spell-study.js, armor-study.js, taming.js).

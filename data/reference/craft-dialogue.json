@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "craft-dialogue",
+  "description": "Les ateliers de métier du Village (Idan, 2026-12-30 ; règles : game-core/lumber.js) : y faire travailler un mercenaire à partir de demain, jusqu'à ce qu'on le retire, sans refus. Un texte pour les six ateliers : {chez} (« chez le Forgeron ») et {atelier} (« Forgeron ») viennent de camp-buildings.json. panel : le module des mercenaires présents ({nom}, {n} : ce qu'il forge par jour) ; send : la demande, les répliques, l'issue ; log : le journal du matin ({or} ; {prenom}, {objet} : un objet du surplus rangé dans son sac). {masculin|féminin} selon celui qui parle. Pré-maquette : textes de JC, à retoucher librement.",
+  "panel": {
+    "title": "À l’atelier",
+    "starting": "dès demain",
+    "withdraw": "Retirer",
+    "withdrawn": "{nom} ne travaillera plus {chez}.",
+    "worker_output": "Ouvrage : {n} PO par jour"
+  },
+  "send": {
+    "proposal": "On a besoin de bras {chez}, à partir de demain. Vous y allez.",
+    "accepted": [
+      "Le métier, ça ne s’oublie pas.",
+      "Comptez sur moi, capitaine.",
+      "Enfin un travail où l’on ne saigne pas."
+    ],
+    "outcome_accepted": "{prenom} travaillera {chez} dès demain."
+  },
+  "log": {
+    "earned": "{atelier} : {or} PO.",
+    "items": "{prenom} range dans son sac : {objet}."
+  }
+}

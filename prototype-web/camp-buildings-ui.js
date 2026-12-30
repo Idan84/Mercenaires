@@ -672,7 +672,8 @@ function renderBuildingPage(){
   if(!box) return;
   // Le Village (Idan, 2026-12-30 : « elle ouvre justement vers une vue avec guilde des mineurs et cabane du
   // bucheron ») : le fond noir, son parchemin et, au centre, le tableau de ses bâtiments (parchemins.json, village).
-  // Ses ateliers (Ébéniste, Forgeron…), la page atelier : le fond noir et le parchemin, son titre seul pour l'instant.
+  // L'Enchanteur, la page atelier (sans métier) : le fond noir et le parchemin, son titre seul pour l'instant ; les six
+  // ateliers de métier passent par le gabarit des bâtiments d'entraînement (training-building-ui.js).
   const simple=c&&buildingPageCode&&typeof parcheminUi!=="undefined"?parcheminUi.pageOf(buildingPageCode):null;
   if(simple&&SIMPLE_PAGES.has(simple.cle)){
     box.classList?.remove("dispensary","baths","magic-school");

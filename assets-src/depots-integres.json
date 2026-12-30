@@ -2557,7 +2557,295 @@
       "type": "remplacer",
       "master": "assets-src/Equipements/Armes/Arbalete_1_20261024045104.png",
       "le": "2026-12-30"
+    },
+    {
+      "id": "png-ad283a5d3779",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/pic-de-guerre-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Pic_guerre_2_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-b622fca39bae",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/tromblon-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Tromblon_4_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-7606d5f4c246",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/tromblon-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Tromblon_2_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-e1d245aac07b",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/tromblon-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Tromblon_3_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-135e172c4222",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/trident-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Trident_4_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-cea5ef01c651",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/tromblon-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Tromblon_1_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-47aaa2b698e7",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/trident-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Trident_2_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-eaeabaa6bf4e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/trident-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Trident_3_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-6b25e8957aaf",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/trident-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Trident_1_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-b8f3bc27d2d0",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sarbacane-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sarbacane_2_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-1421c63686f3",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sarbacane-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sarbacane_3_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-f68a8160bb60",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sarbacane-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sarbacane_4_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-93f056c8ff98",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sarbacane-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sarbacane_1_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-279d3607e9e0",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/pic-de-guerre-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Pic_guerre_1_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-547d9fbdede6",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sai-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sai_4_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-d084c24b9c0a",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sai-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sai_2_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-51134ca43ee1",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sai-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sai_3_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-a64763674989",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sabre-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sabre_4_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-2932fec8135b",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sai-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sai_1_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-aaf0d2ade90e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sabre-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sabre_2_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-5f4d340615c0",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sabre-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sabre_3_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-80d91a6de19e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/rondache-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Rondache_4_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-62d4e6106b7b",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/sabre-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Sabre_1_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-9b51011d0302",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/rondache-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Rondache_2_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-75238233162f",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/rondache-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Rondache_3_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-6461697ec69a",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/rondache-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Rondache_1_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-424794e28553",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/pistolet-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Pistolet_4_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-ac3b1bf74bc1",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/pistolet-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Pistolet_2_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-98d675ecd6fc",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/pistolet-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Pistolet_3_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-9fe8ec92b45f",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/pic-de-guerre-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Pic_guerre_4_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-e4992d339b83",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/pistolet-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Pistolet_1_20261024045104.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-67fffa2b3e11",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/armes/pic-de-guerre-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Armes/Pic_guerre_3_20261024045104.png",
+      "le": "2026-12-30"
     }
   ],
-  "row_count": 283
+  "row_count": 315
 }

@@ -138,7 +138,15 @@
       const of=group=>(tags||[]).filter(t=>groupOf(TAG.get(t))===group);
       const extras=(tags||[]).filter(t=>EXTRA.includes(groupOf(TAG.get(t))));
       const own=row.texte==="propre";
-      const variants=TEXTS.get(textCode(own?Number(level):BASE_LEVEL,[of("Genre")[0],of(PREJUDICE)[0],extras[0]]))||[];
+      const identity=[of("Genre")[0],of(PREJUDICE)[0]];
+      const variantsFor=tag=>TEXTS.get(textCode(own?Number(level):BASE_LEVEL,[...identity,tag]))||[];
+      // Deux aptitudes de même famille (niveau 9) arrivent dans l'ordre de la table. Sans ce choix,
+      // « Fort » serait toujours dans le texte de base. Seul l'ordre du récit change, jamais les tags du contrat.
+      if(!own&&extras.length>=2&&groupOf(TAG.get(extras[0]))===groupOf(TAG.get(extras[1]))){
+        const orders=[0,1].filter(i=>variantsFor(extras[i]).some(r=>r.texte)&&PHRASES.get(extras[1-i])?.some(r=>r.phrase));
+        if((orders.length>1?Random.pick(orders,random):orders[0])===1) [extras[0],extras[1]]=[extras[1],extras[0]];
+      }
+      const variants=variantsFor(extras[0]);
       const base=pickWritten(variants,"texte")||variants[0];
       if(!base) return null;
       const added=own?[]:extras.slice(1).map(t=>pickWritten(PHRASES.get(t),"phrase")?.phrase||"").filter(Boolean);

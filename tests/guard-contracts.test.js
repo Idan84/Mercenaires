@@ -103,6 +103,18 @@ const phraseAlt={rows:[{tag:"Courageux",variante:1,phrase:"Et pas peureux."},{ta
 const P=r=>rules({guardContractTexts:texts,guardContractPhrases:phraseAlt},()=>r).textOf(7,["Libidineux","Supremaciste_Elfe","Fort","Courageux"]).texte;
 assert.deepEqual([P(0),P(0.99)],["Elle veut un bras. Et pas peureux.","Elle veut un bras. Ni froussard."]);
 
+// Les deux aptitudes de même famille peuvent chacune servir de base sans réordonner les prérequis.
+{
+  const tags=Object.freeze(["Libidineux","Supremaciste_Elfe","Fort","Rapide","Armure lourde"]);
+  const pair={guardContractTexts:{rows:[...texts.rows,{code:"g6-libidineux-supremaciste-elfe-rapide",texte:"Au galop."}]},
+    guardContractPhrases:{rows:[...phrases.rows,{tag:"Fort",phrase:"Il faut soulever la herse."},{tag:"Rapide",phrase:"Sans traîner."}]}};
+  assert.equal(rules(pair,()=>0).textOf(9,tags).texte,"Elle veut un bras. Sans traîner. En fer.");
+  assert.equal(rules(pair,()=>0.99).textOf(9,tags).texte,"Au galop. Il faut soulever la herse. En fer.");
+  pair.guardContractPhrases.rows.at(-1).phrase="";
+  assert.equal(rules(pair,()=>assert.fail("un seul ordre possible")).textOf(9,tags).texte,
+    "Au galop. Il faut soulever la herse. En fer.");
+}
+
 // L'offre : le client se présente (tirage sous la chance), le niveau, ses tags, le dé du montant, son texte.
 const draws=[0.05,0.5,0.99,0.4];  // client ; niveau (centre 1 + 0) ; dé 3 ; identifiant
 const offer=rules({},seq(draws)).createOffer({day:4,circle:3,village:1,master:{dexterity:50,stars:2}});

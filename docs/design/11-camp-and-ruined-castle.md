@@ -531,8 +531,11 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   « pour les niveau 1 à 5, je vais lui en faire faire un peu plus ») : d'autres lignes de la même combinaison
   (`variante` 2, 3…, juste après la première) ; à l'arrivée du client, le jeu en tire une au hasard, à chances égales,
   parmi celles qui sont écrites, et l'offre la garde. Les niveaux 7 à 10 reprennent le texte du niveau 6 (genre,
-  préjugé, premier autre tag) avec une phrase de 60 caractères au plus par tag de plus (`guard-contract-phrases.json`,
-  22 phrases, à venir), elles aussi avec leurs variantes (« on peut faire des variantes ? »), tirées de même.
+  préjugé, première aptitude) puis ajoutent une phrase par aptitude restante. Le jeu tire indépendamment une
+  des dix variantes écrites pour chaque aptitude (`guard-contract-phrases.json`, 22 séries de 10 phrases de
+  60 caractères au plus). Au niveau 9, les deux aptitudes de même famille peuvent chacune fournir le texte de
+  base. Le jeu choisit à chances égales entre les deux ordres de présentation disponibles, sans changer les
+  prérequis du contrat. La phrase du tag spécial reste en dernier.
   Branchés même vides (« Branche les textes et les images, même vides ») : sans image, sa place ; sans titre, « Un
   client attend » ; sans texte, « Descriptif en cours de rédaction ». Les tags ne s'affichent pas. « Affecter » ne
   montre que ceux qui remplissent les prérequis (« pour le bouton affecter, on peut directement filtrer les

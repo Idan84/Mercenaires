@@ -38,15 +38,21 @@ for(const r of data.rows){
     assert.ok(fs.existsSync(path.join(ROOT,"prototype-web",r.image)),r.code+" : "+r.image+" existe");
   }
 }
-// Les phrases des niveaux 7 à 10 : une par tag physique, mental ou spécial, 60 caractères au plus.
+// Les phrases des niveaux 7 à 10 : une par tag physique, mental ou spécial, puis ses variantes juste après (« on peut
+// faire des variantes ? ») ; 60 caractères au plus.
 assert.deepEqual(phrases.columns.map(c=>c.key),PHRASE_COLUMNS.map(c=>c.key));
-assert.deepEqual(phrases.rows.map(r=>r.tag),buildPhrases(reference,phrases.rows).rows.map(r=>r.tag));
-assert.equal(phrases.rows.length,22);
+assert.deepEqual(phrases.rows.map(r=>[r.tag,r.variante]),buildPhrases(reference,phrases.rows).rows.map(r=>[r.tag,r.variante]),
+  "chaque tag suivi de ses variantes 2, 3… : relancer node scripts/guard-contract-texts.js");
+assert.equal(phrases.rows.filter(r=>r.variante===1).length,22);
 assert.equal(phrases.row_count,phrases.rows.length);
+{
+  const again=buildPhrases(reference,[...phrases.rows,{tag:"Fort",variante:5,phrase:"Et costaud."}]).rows.filter(r=>r.tag==="Fort");
+  assert.deepEqual(again.map(r=>[r.variante,r.phrase]),[[1,phrases.rows[0].phrase],[2,"Et costaud."]],"une variante de phrase gardée");
+}
 for(const r of phrases.rows) assert.ok(length(r.phrase)<=60,r.tag+" : phrase de 60 caractères au plus ("+length(r.phrase)+")");
 const catalog=fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8");
 assert.match(catalog,new RegExp(`\\| guard-contract-texts\\.json \\| ${data.row_count} \\|`),"CATALOG : le nombre de lignes");
-assert.match(catalog,/\| guard-contract-phrases\.json \| 22 \|/);
+assert.match(catalog,new RegExp(`\\| guard-contract-phrases\\.json \\| ${phrases.row_count} \\|`),"CATALOG : le nombre de phrases");
 assert.match(catalog,/\| guard-contract-levels\.json \| 10 \|/);
 // Une variante de plus : gardée par le script, renumérotée à sa place.
 {

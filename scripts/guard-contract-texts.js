@@ -32,6 +32,7 @@ const COLUMNS=[
 ];
 const PHRASE_COLUMNS=[
   {key:"tag",source:"Le tag physique, mental ou spécial (requirement-tags.json)"},
+  {key:"variante",source:"1, puis 2, 3… : une ligne de plus, juste après la précédente, pour une autre phrase du même tag"},
   {key:"phrase",source:"La phrase ajoutée au texte du niveau 6 quand le contrat a ce tag en plus : 60 caractères au plus (Chatty)"}
 ];
 const DESCRIPTION="Les textes des offres de garde du corps (Idan, 2026-12-30 : « L'image d'illustration en carré le texte à côté. "
@@ -46,7 +47,9 @@ const DESCRIPTION="Les textes des offres de garde du corps (Idan, 2026-12-30 : �
   +"textes : Chatty. Doc 11 (Cercle des Fines Lames).";
 const PHRASE_DESCRIPTION="Les phrases des offres de garde du corps des niveaux 7 à 10 (Idan, 2026-12-30 : « Les 1 268 "
   +"combinaisons + ajouts de phrases pour les niveau 7+ ? » ; « Ok ») : le texte du niveau 6 (genre, préjugé et premier "
-  +"autre tag), puis la phrase de chaque autre tag du contrat, dans l'ordre ; 60 caractères au plus chacune. Lignes créées "
+  +"autre tag), puis la phrase de chaque autre tag du contrat, dans l'ordre ; 60 caractères au plus chacune. Des variantes "
+  +"(« on peut faire des variantes ? ») : d'autres lignes du même tag, variante 2, 3…, juste après ; le jeu en tire une au "
+  +"hasard parmi celles qui sont écrites. Lignes créées "
   +"par scripts/guard-contract-texts.js ; phrases : Chatty. Doc 11 (Cercle des Fines Lames).";
 
 function rulesFor(reference){ return createGuardContractRules({reference}); }
@@ -68,11 +71,15 @@ function build(reference,previous=[]){
   }));
   return {schema_version:1,name:"guard-contract-texts",description:DESCRIPTION,columns:COLUMNS,row_count:rows.length,rows};
 }
-// Les phrases : une par tag physique, mental ou spécial.
+// Les phrases : une par tag physique, mental ou spécial, puis ses variantes déjà là (une ligne sans variante est la première).
 function buildPhrases(reference,previous=[]){
-  const rules=rulesFor(reference),kept=new Map(previous.map(r=>[r.tag,r]));
+  const rules=rulesFor(reference),kept=new Map();
+  for(const r of previous) kept.set(r.tag,[...(kept.get(r.tag)||[]),r]);
   const rows=(reference.requirementTags?.rows||[]).filter(r=>["Physique","Mental","Spécial"].includes(rules.groupOf(r)))
-    .map(r=>({tag:r.tag,phrase:kept.get(r.tag)?.phrase||""}));
+    .flatMap(r=>{
+      const olds=(kept.get(r.tag)||[]).slice().sort((a,b)=>(Number(a.variante)||1)-(Number(b.variante)||1));
+      return (olds.length?olds:[{}]).map((old,i)=>({tag:r.tag,variante:i+1,phrase:old.phrase||""}));
+    });
   return {schema_version:1,name:"guard-contract-phrases",description:PHRASE_DESCRIPTION,columns:PHRASE_COLUMNS,row_count:rows.length,rows};
 }
 

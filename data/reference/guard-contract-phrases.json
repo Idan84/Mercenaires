@@ -1,11 +1,15 @@
 {
   "schema_version": 1,
   "name": "guard-contract-phrases",
-  "description": "Les phrases des offres de garde du corps des niveaux 7 à 10 (Idan, 2026-12-30 : « Les 1 268 combinaisons + ajouts de phrases pour les niveau 7+ ? » ; « Ok ») : le texte du niveau 6 (genre, préjugé et premier autre tag), puis la phrase de chaque autre tag du contrat, dans l'ordre ; 60 caractères au plus chacune. Lignes créées par scripts/guard-contract-texts.js ; phrases : Chatty. Doc 11 (Cercle des Fines Lames).",
+  "description": "Les phrases des offres de garde du corps des niveaux 7 à 10 (Idan, 2026-12-30 : « Les 1 268 combinaisons + ajouts de phrases pour les niveau 7+ ? » ; « Ok ») : le texte du niveau 6 (genre, préjugé et premier autre tag), puis la phrase de chaque autre tag du contrat, dans l'ordre ; 60 caractères au plus chacune. Des variantes (« on peut faire des variantes ? ») : d'autres lignes du même tag, variante 2, 3…, juste après ; le jeu en tire une au hasard parmi celles qui sont écrites. Lignes créées par scripts/guard-contract-texts.js ; phrases : Chatty. Doc 11 (Cercle des Fines Lames).",
   "columns": [
     {
       "key": "tag",
       "source": "Le tag physique, mental ou spécial (requirement-tags.json)"
+    },
+    {
+      "key": "variante",
+      "source": "1, puis 2, 3… : une ligne de plus, juste après la précédente, pour une autre phrase du même tag"
     },
     {
       "key": "phrase",
@@ -16,90 +20,112 @@
   "rows": [
     {
       "tag": "Fort",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Endurant",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Souple",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Rapide",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Habile",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Discret",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Fouet",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Arbalète",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Estoc",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Dague",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Pistolet",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Détecteur de pièges",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Intelligent",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Courageux",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Séduisant",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Effrayant",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Armure lourde",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Magicien",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Guérisseur",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Pyromancien",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Télékinésiste",
+      "variante": 1,
       "phrase": ""
     },
     {
       "tag": "Professeur",
+      "variante": 1,
       "phrase": ""
     }
   ]

@@ -23,7 +23,6 @@
     "outcome_accepted": "{prenom} ira bûcheronner dès demain."
   },
   "log": {
-    "produced": "Bois : +{total} (Cabane {batiment}, bûcherons {ouvriers}).",
-    "produced_hall": "Bois : +{total} (Cabane)."
+    "produced": "Bois : +{total}."
   }
 }

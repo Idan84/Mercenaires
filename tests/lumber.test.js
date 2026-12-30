@@ -2,8 +2,8 @@
 
 // Cabane du bûcheron (Idan, 2026-11-03) : une salle d'entraînement aux Haches (le Billot) ; surtout, 1 bûcheron par niveau,
 // qui retire 1 jour par jour au chantier qui finit le plus tôt, de niveau 1 à 5, dortoir compris ; pas de chef.
-// Le Travail (Idan, 2026-11-04) : en durée indéterminée, retiré quand on veut, −1 d'affinité par jour de travail ; sans
-// refus ni relance (Idan, 2026-12-30 : « pas de refus de corvées »).
+// Le Travail (Idan, 2026-11-04) : en durée indéterminée, retiré quand on veut ; sans refus ni relance (Idan, 2026-12-30 :
+// « pas de refus de corvées ») ni perte d'affinité (« On vire la perte d'affinité, on remplacera par le bonheur après »).
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -20,10 +20,10 @@ assert.equal(files.lumberDialogue,"lumber-dialogue.json","le jeu charge les text
 assert.equal(files.persuasionDialogue,"persuasion-dialogue.json");
 const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
 const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
-assert.deepEqual(["workers_per_level","offer_offset","daily_affinity"].map(k=>constant("camp.lumber."+k)),[undefined,undefined,-1],
-  "plus de test ; les places, la règle de tous les lieux (Idan, 2026-12-30)");
-assert.deepEqual(["start_wood","start_stone","hall_yield","hall_star_weight","worker_yield","worker_force_ref","worker_force_exponent"]
-  .map(k=>constant("camp.resources."+k)),[500,500,20,0.5,15,50,2]);
+assert.deepEqual(["workers_per_level","offer_offset","daily_affinity"].map(k=>constant("camp.lumber."+k)),[undefined,undefined,undefined],
+  "plus de test ni de perte d'affinité ; les places, la règle de tous les lieux (Idan, 2026-12-30)");
+assert.deepEqual(["start_wood","start_stone","hall_divisor","worker_yield","worker_force_ref","worker_force_exponent","hall_yield","hall_star_weight"]
+  .map(k=>constant("camp.resources."+k)),[1000,1000,100,40,50,2,undefined,undefined]);
 assert.deepEqual(["intimidate.weight","intimidate.loss_factor","convince.weight","convince.loss_factor"].map(k=>constant("persuasion."+k)),[1,2,0.5,0.5]);
 assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
 
@@ -62,7 +62,7 @@ assert.equal(rules.trainingRooms(state).find(r=>r.code==="lumber_camp")?.trains,
 if(state.company.oldSteward) state.company.oldSteward.retiredDay=state.day; // Cruxor, l'ancien intendant, est parti : sans intendant
 state.company.intendantId=null;
 assert.equal(lumber.canSend(state,captain).reason,"Le capitaine ne prend que l’entraînement.");
-assert.equal(lumber.dailyLoss(),-1);
+assert.equal(lumber.dailyLoss,undefined,"plus de perte d'affinité");
 first.trainingRoom="lumber_camp";
 const sent=lumber.send(state,first.id);
 assert.deepEqual([sent.ok,sent.accepted,sent.entry.startDay],[true,true,state.day+1]);
@@ -87,36 +87,45 @@ state.missionBoard=null;
 hurt.recovery={kind:"wounded",daysLeft:3};
 assert.equal(lumber.canSend(state,hurt).ok,true,"pas de refus pour sa blessure (la troisième place)");
 
-// Le bois du matin (Idan, 2026-11-18 : « ils rapportent du bois » ; « Cabane et Guilde produisent ») : la Cabane, 20 × 0,5
-// × étoiles de renommée × niveau, même sans bûcheron ; chaque bûcheron, 15 × (Force ÷ 50)² (« envoyer un mec très fort,
-// c'est très utile, un gobelin avec 10 en force, ça rapporte rien »).
-assert.deepEqual([state.company.wood,state.company.stone],[500,500],"500 de chaque au départ");
+// Le bois du matin (Idan, 2026-12-30) : rien sans bûcheron (« Rien tant que personne ne bosse ! ») ; chacun 40 × (Force
+// ÷ 50)², la Force avec l'équipement (« un gobelin avec 10 en force, ça rapporte rien ») ; × 1 + (niveau de la Cabane +
+// niveau du Village) ÷ 100 (« Le batiment multiplie le montant rapporté »).
+assert.deepEqual([state.company.wood,state.company.stone],[1000,1000],"1000 de chaque au départ");
 first.stats.Force=100;third.stats.Force=10;
-assert.deepEqual([lumber.workerOutput(first),lumber.workerOutput(third)],[60,1]);
-assert.equal(lumber.hallOutput(state),20,"Cabane niveau 2, compagnie à 1 étoile");
+assert.equal(lumber.hallFactor(state),1.03,"Cabane niveau 2, Village niveau 1");
+assert.deepEqual([lumber.workerOutput(state,first),lumber.workerOutput(state,third)],[165,2],"40 × 4 × 1,03 ; 40 × 0,04 × 1,03");
 const before=[affinityOf(first),affinityOf(third)],wood0=state.company.wood;
 dice=[];
 const [morning]=rules.advanceTime(state,1);
-assert.deepEqual([morning.lumber.resource,morning.lumber.hall,morning.lumber.total],["wood",20,81]);
-assert.deepEqual(morning.lumber.workers.map(w=>[w.id,w.output]),[[first.id,60],[third.id,1]]);
-assert.equal(state.company.wood-wood0,81);
-// Chaque jour de travail : −1 d'affinité.
-assert.deepEqual(morning.lumber.workers.map(w=>[w.id,w.affinityDelta]),[[first.id,-1],[third.id,-1]]);
-assert.deepEqual([affinityOf(first)-before[0],affinityOf(third)-before[1]],[-1,-1]);
+assert.deepEqual([morning.lumber.resource,morning.lumber.factor,morning.lumber.total],["wood",1.03,167]);
+assert.deepEqual(morning.lumber.workers.map(w=>[w.id,w.output]),[[first.id,165],[third.id,2]]);
+assert.equal(state.company.wood-wood0,167);
+// Plus de perte d'affinité.
+assert.deepEqual([affinityOf(first)-before[0],affinityOf(third)-before[1]],[0,0]);
 assert.equal(rules.agenda.reason(state,first.id),"Il bûcheronne.");
 assert.equal(rules.studyBusy(state,first),"Il bûcheronne.","il y est encore demain");
 assert.ok(!morning.school.entries.some(e=>[first.id,third.id].includes(e.id)),"les bûcherons ne s'entraînent pas");
 // Le lendemain, ils y sont toujours, sans qu'on les renvoie.
 const [next]=rules.advanceTime(state,1);
 assert.deepEqual(next.lumber.workers.map(w=>w.id),[first.id,third.id]);
-assert.deepEqual([affinityOf(first)-before[0],affinityOf(third)-before[1]],[-2,-2]);
-assert.equal(state.company.wood-wood0,162);
+assert.deepEqual([affinityOf(first)-before[0],affinityOf(third)-before[1]],[0,0]);
+assert.equal(state.company.wood-wood0,334);
 // On le retire : libre dès demain.
 assert.equal(lumber.withdraw(state,first.id).ok,true);
 assert.equal(lumber.withdraw(state,first.id).reason,"Il ne bûcheronne pas.");
 assert.equal(rules.studyBusy(state,first),null);
 const [third_day]=rules.advanceTime(state,1);
 assert.deepEqual(third_day.lumber.workers.map(w=>w.id),[third.id]);
+
+// Sans bûcheron, rien ; la Force lue avec l'équipement (camp.statOf, la fiche avec l'équipement dans le jeu).
+{
+  const Lumber=require("../game-core/lumber.js");
+  const solo=Lumber.createLumberRules({reference,camp:{buildingLevel:()=>10,villageLevel:()=>10,expeditionOf:()=>null,
+    statOf:(m,name)=>name==="Force"?m.gear:0}});
+  const empty={day:5,company:{wood:0,roster:[],camp:{lumberjacks:[]},captainId:0}};
+  assert.deepEqual([solo.morning(empty).total,empty.company.wood],[0,0],"personne ne bosse : rien");
+  assert.equal(solo.workerOutput(empty,{stats:{Force:10},gear:110}),232,"Force 110 avec l'équipement, × 1,2");
+}
 
 // Interface : la carte de la Cabane.
 const fmt=value=>String(Math.round(Number(value)||0));
@@ -129,7 +138,7 @@ let html=ui.lumberHtml(state);
 assert.match(html,/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer bûcheronner<\/summary>/);
 lumber.send(state,second.id);
 html=ui.lumberHtml(state);
-assert.match(html,new RegExp(`<h4>Bûcherons \\(2 / 3\\)</h4><div class="merc-tiles">[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+1 bois</span>[\\s\\S]*>${second.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">dès demain · \\+\\d+ bois</span>`));
+assert.match(html,new RegExp(`<h4>Bûcherons \\(2 / 3\\)</h4><div class="merc-tiles">[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+2 bois</span>[\\s\\S]*>${second.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">dès demain · \\+\\d+ bois</span>`));
 assert.match(html,/<p class="camp-work-output">Production : \+\d+ bois par jour<\/p>/);
 assert.match(html,new RegExp(`data-course="lumber" data-work-withdraw="${second.id}">Retirer`));
 const copy=reference.lumberDialogue;
@@ -195,4 +204,4 @@ assert.equal(lumber.entryOf(state,second.id),null);
 rules.removeTraining(state,second.id);
 rules.removeTraining(state,boss.id);
 
-console.log("Cabane du bûcheron : 1 bûcheron par niveau, jusqu'au retrait, −1 d'affinité par jour, sans refus, rôle quitté en mission et repris, le bois du matin (Cabane et bûcherons selon leur Force) — OK");
+console.log("Cabane du bûcheron : places, jusqu'au retrait, sans refus ni perte d'affinité, rôle quitté en mission et repris, le bois du matin (les bûcherons selon leur Force, × Cabane et Village) — OK");

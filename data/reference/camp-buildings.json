@@ -965,7 +965,7 @@
     {
       "code": "lumber_camp",
       "nom": "Cabane du bûcheron",
-      "description": "Dans le Billot : « On fend du bois toute la journée. Le bois, lui, ne se défend pas. » Chaque matin, la Cabane rapporte du bois, même sans bûcheron, d’autant plus que son niveau est haut ; chaque bûcheron en ajoute selon sa Force. Chaque niveau ajoute autant de places de bûcheron que son numéro.",
+      "description": "Dans le Billot : « On fend du bois toute la journée. Le bois, lui, ne se défend pas. » Chaque matin, chaque bûcheron rapporte du bois selon sa Force ; sans bûcheron, rien. Le niveau de la Cabane et celui du village en ajoutent. Chaque niveau ajoute autant de places de bûcheron que son numéro.",
       "niveaux": 10,
       "prix_base": 300,
       "jours_base": 2,
@@ -1013,7 +1013,7 @@
     {
       "code": "miners_guild",
       "nom": "Guilde des mineurs",
-      "description": "Dans le Puits : « On y descend avec une lanterne, on en remonte avec un marteau. » Chaque matin, la Guilde rapporte de la pierre, même sans mineur, d’autant plus que son niveau est haut ; chaque mineur en ajoute selon sa Force. Chaque niveau ajoute autant de places de mineur que son numéro.",
+      "description": "Dans le Puits : « On y descend avec une lanterne, on en remonte avec un marteau. » Chaque matin, chaque mineur rapporte de la pierre selon sa Force ; sans mineur, rien. Le niveau de la Guilde et celui du village en ajoutent. Chaque niveau ajoute autant de places de mineur que son numéro.",
       "niveaux": 10,
       "prix_base": 300,
       "jours_base": 2,

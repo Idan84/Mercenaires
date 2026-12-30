@@ -159,8 +159,8 @@
       return weights||"combat_mission";
     };
     // Bois et pierre (Idan, 2026-11-18 : « Stock de départ : fixe à 500 pour l'instant »).
-    const STARTING_WOOD=Tables.constant(reference,"camp.resources.start_wood",500);
-    const STARTING_STONE=Tables.constant(reference,"camp.resources.start_stone",500);
+    const STARTING_WOOD=Tables.constant(reference,"camp.resources.start_wood",1000);
+    const STARTING_STONE=Tables.constant(reference,"camp.resources.start_stone",1000);
     // Régénération (sang de troll ; Idan, 2026-11-01) : une blessure guérit plus vite au camp (regeneration.js).
     const regeneration=Regeneration?Regeneration.createRegenerationRules({reference}):null;
     // Dispensaire (Idan, 2026-11-01) : la durée, déjà bornée de 7 à 60 jours, × (1 − 10 % par niveau), au moins 1 jour.
@@ -548,13 +548,10 @@
     // Masse salariale journalière : tous les membres sous contrat, blessés et fatigués compris.
     // Au cachot, pas de salaire (Idan, 2026-11-04).
     const salaried=state=>rosterOf(state).filter(m=>!m.dungeon);
-    // Politique sociale (Idan, 2026-11-04 ; social-policy.js) : un blessé touche le taux des blessés (50 % par défaut), un
-    // mercenaire en corvée aujourd'hui le taux de sa corvée (100 % par défaut).
+    // Politique sociale (Idan, 2026-11-04 ; social-policy.js) : un blessé touche le taux des blessés (50 % par défaut) ; le
+    // travail, tout son salaire (Idan, 2026-12-30 : plus de curseur pour le travail).
     const social=SocialPolicy?SocialPolicy.createSocialPolicyRules({reference}):null;
-    // Le matin de son départ en mission, il ne travaille plus (lumber.js, morning) : son salaire normal.
-    const choreToday=(state,m)=>expeditionOf(state,m.id)?null
-      :[lumberjacks,miners,palaceWorkers].find(chores=>chores?.working(state).some(e=>e.id===m.id))?.course||null;
-    const salaryToday=(state,m)=>TavernModule.contractSalary(m)*(social?social.payFactor(state,m,choreToday(state,m)):1);
+    const salaryToday=(state,m)=>TavernModule.contractSalary(m)*(social?social.payFactor(state,m):1);
     function payroll(state){
       return Math.round(salaried(state).reduce((sum,m)=>sum+salaryToday(state,m),0));
     }
@@ -1078,13 +1075,13 @@
     // Cabane du bûcheron (Idan, 2026-11-03) et Guilde des mineurs (Idan, 2026-11-04) (règles : lumber.js) : les bûcherons et
     // les mineurs du jour, retenus au camp toute la journée ; le bois et la pierre de la journée (Idan, 2026-11-18).
     const campWorkRules=course=>Lumber?Lumber.createLumberRules({reference,random,affinity,course,camp:{
-      buildingLevel,expeditionOf,offField:(state,m)=>offField(state,m),companyLevel:state=>companyRenownLevel(state),
+      buildingLevel,expeditionOf,offField:(state,m)=>offField(state,m),villageLevel:state=>villageLevel(state),
+      // La Force avec l'équipement (Idan, 2026-12-30 : « C'est la Force AVEC l'équipement »).
+      statOf:(m,name)=>statOf?statOf(m,name):Number(m?.stats?.[name])||0,
       // Un seul rôle (Idan, 2026-12-30) : lui donner ce travail lui retire l'autre (roles.js).
       leaveRole:(state,id)=>{ const m=rosterOf(state).find(x=>x.id===id); if(m&&Roles) Roles.vacate(state,m,{keep:"work:"+course}); },
       busyElsewhere:(state,id)=>dungeonRules?.busyReason(state,id)||null,
-      masterOf:masterOnDuty("pleasureMaster"),
-      // Politique sociale : plus le salaire de la corvée est haut, moins il perd d'affinité (× (2 − taux ÷ 100)).
-      lossFactor:state=>social?social.choreLossFactor(state,course):1}}):null;
+      masterOf:masterOnDuty("pleasureMaster")}}):null;
     const lumberjacks=campWorkRules("lumber");
     const miners=campWorkRules("mine");
     // Palais des plaisirs (Idan, 2026-11-04) : on y fait travailler des mercenaires, qui rapportent de l'or.

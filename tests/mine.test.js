@@ -53,9 +53,9 @@ assert.equal(mine.slots(state),3);
 assert.equal(rules.trainingRooms(state).find(r=>r.code==="miners_guild")?.trains,"Armes contondantes");
 
 if(state.company.oldSteward) state.company.oldSteward.retiredDay=state.day; // Cruxor, l'ancien intendant, est parti : sans intendant
-// Comme les bûcherons (« pareil ») : un rôle de travail, sans refus (Idan, 2026-12-30) ; −1 d'affinité par jour ; pas le
+// Comme les bûcherons (« pareil ») : un rôle de travail, sans refus ni perte d'affinité (Idan, 2026-12-30) ; pas le
 // capitaine.
-assert.equal(mine.dailyLoss(),-1);
+assert.equal(mine.dailyLoss,undefined);
 assert.equal(mine.canSend(state,captain).reason,"Le capitaine ne prend que l’entraînement.");
 assert.equal(mine.send(state,first.id).accepted,true);
 assert.equal(mine.send(state,second.id).accepted,true);
@@ -79,18 +79,16 @@ assert.equal(mine.canSend(state,third).reason,"La Guilde n’a plus de place.");
 state.company.camp.buildings.miners_guild.level=2;
 assert.equal(mine.withdraw(state,third.id).reason,"Il ne travaille pas à la mine.");
 
-// La pierre du matin (Idan, 2026-11-18) : la Guilde, 20 × 0,5 × étoiles de renommée × niveau ; chaque mineur, 15 × (Force
-// ÷ 50)². Le bûcheron, lui, rapporte du bois.
+// La pierre du matin (Idan, 2026-12-30) : chaque mineur, 40 × (Force ÷ 50)², × 1 + (niveau de la Guilde + niveau du
+// Village) ÷ 100 ; rien sans mineur. Le bûcheron, lui, rapporte du bois.
 first.stats.Force=50;second.stats.Force=75;third.stats.Force=100;
 const wood0=state.company.wood,stone0=state.company.stone;
 dice=[];
 const [morning]=rules.advanceTime(state,1);
-assert.deepEqual([morning.mine.resource,morning.mine.hall,morning.mine.total],["stone",20,69]);
-assert.deepEqual(morning.mine.workers.map(w=>[w.id,w.output]),[[first.id,15],[second.id,34]]);
-assert.deepEqual([morning.lumber.resource,morning.lumber.hall,morning.lumber.total],["wood",10,70]);
-assert.deepEqual([state.company.stone-stone0,state.company.wood-wood0],[69,70]);
-// −1 d'affinité par jour de travail.
-assert.deepEqual(morning.mine.workers.map(w=>[w.id,w.affinityDelta]),[[first.id,-1],[second.id,-1]]);
+assert.deepEqual([morning.mine.resource,morning.mine.factor,morning.mine.total],["stone",1.03,134]);
+assert.deepEqual(morning.mine.workers.map(w=>[w.id,w.output]),[[first.id,41],[second.id,93]]);
+assert.deepEqual([morning.lumber.resource,morning.lumber.factor,morning.lumber.total],["wood",1.02,163]);
+assert.deepEqual([state.company.stone-stone0,state.company.wood-wood0],[134,163]);
 assert.equal(rules.agenda.reason(state,first.id),"Il travaille à la mine.");
 assert.equal(rules.studyBusy(state,first),"Il travaille à la mine.","il y est encore demain");
 assert.ok(!morning.school.entries.some(e=>[first.id,second.id,third.id].includes(e.id)),"ils ne s'entraînent pas");
@@ -116,17 +114,16 @@ let html=ui.mineHtml(state);
 assert.match(html,/<summary class="talk-offer-btn" data-bulle="[^"]+">Envoyer à la mine<\/summary>/);
 assert.match(html,new RegExp(`data-course="mine" data-work-send="${fourth.id}"`));
 assert.doesNotMatch(html,new RegExp(`data-work-send="${third.id}"`),"il y est déjà");
-assert.match(html,new RegExp(`<h4>Mineurs \\(1 / 3\\)</h4>[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+60 pierre</span>[\\s\\S]*<button type="button" class="cap-btn" data-course="mine" data-work-withdraw="${third.id}">Retirer`));
+assert.match(html,new RegExp(`<h4>Mineurs \\(1 / 3\\)</h4>[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+165 pierre</span>[\\s\\S]*<button type="button" class="cap-btn" data-course="mine" data-work-withdraw="${third.id}">Retirer`));
 assert.doesNotMatch(ui.lumberHtml(state),/Mineurs/);
 ui.logCampWork(morning.mine,"mine");
-ui.logCampWork({workers:[],resource:"stone",hall:20,total:20},"mine");
+ui.logCampWork({workers:[],resource:"stone",factor:1.03,total:0},"mine");
 ui.logCampWork(morning.lumber,"lumber");
-assert.deepEqual(lines,[["Pierre : +69 (Guilde 20, mineurs 49).","turn"],["Pierre : +20 (Guilde).","turn"],
-  ["Bois : +70 (Cabane 10, bûcherons 60).","turn"]]);
+assert.deepEqual(lines,[["Pierre : +134.","turn"],["Bois : +163.","turn"]],"personne au travail : rien au journal");
 const copy=reference.mineDialogue;
 assert.ok(copy.send.accepted.length>=3);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/code==="miners_guild"&&typeof mineHtml==="function"\?mineHtml\(c\):""/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logCampWork\(report\.mine,"mine"\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/if\(role\) return \{kind:"steward",label:role\.name,role\};/,"son rôle sous son portrait");
 
-console.log("Guilde des mineurs : 1 mineur par niveau, sans refus, jusqu’au retrait, la pierre du matin (Guilde et mineurs selon leur Force), un travail à la fois — OK");
+console.log("Guilde des mineurs : places, sans refus ni perte d'affinité, jusqu’au retrait, la pierre du matin (les mineurs selon leur Force, × Guilde et Village), un travail à la fois — OK");

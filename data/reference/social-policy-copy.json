@@ -1,19 +1,13 @@
 {
   "schema_version": 1,
   "name": "social-policy-copy",
-  "description": "Registre de l’Intendance, salaire des blessés et du travail disponible.",
+  "description": "Registre de l’Intendance : le salaire des blessés (plus de curseur pour le travail : Idan, 2026-12-30).",
   "panel": {
     "title": "Salaires et travail",
-    "wounded": "Sécurité Sociale",
-    "lumber": "Bûcherons",
-    "mine": "Mineurs",
-    "palace": "Palais des plaisirs"
+    "wounded": "Sécurité Sociale"
   },
   "notes": {
-    "wounded": "Montant du salaire des mercenaires lorsqu’ils sont blessés.",
-    "palace": "La compagnie encaisse. Les mercenaires donnent de leur personne.",
-    "lumber": "Salaire des mercenaires les jours où ils coupent du bois.",
-    "mine": "Salaire des mercenaires les jours où ils travaillent à la mine."
+    "wounded": "Montant du salaire des mercenaires lorsqu’ils sont blessés."
   },
   "amounts": {
     "0": "Aucun salaire",
@@ -22,5 +16,5 @@
     "150": "Une fois et demie le salaire",
     "200": "Le double du salaire"
   },
-  "hint": "Plus le salaire est élevé, moins les liens avec le capitaine se détériorent."
+  "hint": "Plus le salaire des blessés est élevé, moins les liens avec le capitaine se détériorent."
 }

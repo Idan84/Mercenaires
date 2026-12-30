@@ -23,7 +23,6 @@
     "outcome_accepted": "{prenom} descendra à la mine dès demain."
   },
   "log": {
-    "produced": "Pierre : +{total} (Guilde {batiment}, mineurs {ouvriers}).",
-    "produced_hall": "Pierre : +{total} (Guilde)."
+    "produced": "Pierre : +{total}."
   }
 }

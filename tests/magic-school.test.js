@@ -149,6 +149,8 @@ game.campaign.company.camp.buildings={magic_school:{level:2,construction:null},m
 ui.renderCampBuildings();
 // Construction (Idan, 2026-12-23) : les bâtiments seulement ; ses salles se construisent sur la page de l'École.
 assert.doesNotMatch(elements["camp-buildings"].innerHTML,/Salle de la Foudre|build-card--magic_room/,"pas de salle dans Construction");
+// Pas assez de bois (1 000 au départ, Idan, 2026-12-30) : le montant en rouge.
+game.campaign.company.wood=500;
 ui.chooseConstructionTab("owned");
 assert.match(elements["camp-buildings"].innerHTML,/<article class="build-card build-card--owned build-card--magic_school">[\s\S]*?<h4>École de magie <small>niveau 2<\/small><\/h4>\s*<p class="build-card-text">Niveau suivant : 2 560 PO · <span class="camp-amount is-short">680<\/span> bois · 340 pierre · 6 jours<\/p>\s*<div class="building-action"><button type="button" class="primary" data-open-building="magic_school">Y aller<\/button>/,"Mes bâtiments : son niveau suivant, et sa page");
 assert.doesNotMatch(elements["camp-buildings"].innerHTML,/data-camp-build=/,"on l'améliore sur sa page");

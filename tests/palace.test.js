@@ -20,8 +20,8 @@ const files=Object.fromEntries([...block.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)
 assert.equal(files.palaceDialogue,"palace-dialogue.json","le jeu charge les textes");
 const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
 const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
-assert.deepEqual(["workers_per_level","offer_offset","daily_affinity","reputation_weight","master_divisor"].map(k=>constant("camp.palace."+k)),[undefined,undefined,-1,0.2,200],
-  "plus de test ; les places, la règle de tous les lieux (Idan, 2026-12-30)");
+assert.deepEqual(["workers_per_level","offer_offset","daily_affinity","reputation_weight","master_divisor"].map(k=>constant("camp.palace."+k)),[undefined,undefined,undefined,0.2,200],
+  "plus de test ni de perte d'affinité ; les places, la règle de tous les lieux (Idan, 2026-12-30)");
 assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
 
 // Le bâtiment : la salle principale n'entraîne rien ; l'Arrière-salle, les Armes articulées, apprises avec le Charisme ; un chef.
@@ -56,8 +56,8 @@ assert.deepEqual(rules.trainingRooms(state).filter(r=>r.building==="pleasure_pal
   [["pleasure_backroom","Armes articulées","Charisme",1]]);
 
 if(state.company.oldSteward) state.company.oldSteward.retiredDay=state.day; // Cruxor, l'ancien intendant, est parti : sans intendant
-// Un rôle de travail, sans refus (Idan, 2026-12-30) ; −1 d'affinité par jour ; pas le capitaine.
-assert.equal(work.dailyLoss(),-1);
+// Un rôle de travail, sans refus ni perte d'affinité (Idan, 2026-12-30) ; pas le capitaine.
+assert.equal(work.dailyLoss,undefined);
 assert.equal(work.canSend(state,captain).reason,"Le capitaine ne prend que l’entraînement.");
 
 // L'or : Charisme × (1 + 0,2 × niveau de réputation) ; mercenaire moyen (Charisme 54, niveau 3) : 86 PO (seuils × 1,5
@@ -87,14 +87,14 @@ state.company.camp.buildings.pleasure_palace.level=2;
 assert.equal(rules.lumberjacks.canSend(state,first).ok,true);
 assert.equal(rules.studyBusy(state,second),"Il commence au Palais demain matin.");
 
-// Chaque matin : l'or (ici 112 + 161 PO), et −1 d'affinité.
+// Chaque matin : l'or (ici 112 + 161 PO) ; plus de perte d'affinité (Idan, 2026-12-30).
 const gold=state.company.gold,aff=m=>Number(m.affinityAcquired)||0,before=[aff(first),aff(second)];
 dice=[];
 const [morning]=rules.advanceTime(state,1);
-assert.deepEqual(morning.palace.workers.map(w=>[w.id,w.gold,w.affinityDelta]),[[first.id,112,-1],[second.id,161,-1]]);
+assert.deepEqual(morning.palace.workers.map(w=>[w.id,w.gold]),[[first.id,112],[second.id,161]]);
 assert.equal(morning.palace.gold,273);
 assert.equal(state.company.gold-gold+morning.salaries.total,273,"l'or arrive dans le trésor (salaires du jour mis à part)");
-assert.deepEqual([aff(first)-before[0],aff(second)-before[1]],[-1,-1]);
+assert.deepEqual([aff(first)-before[0],aff(second)-before[1]],[0,0]);
 assert.equal(rules.agenda.reason(state,first.id),"Il travaille au Palais.");
 assert.ok(!morning.school.entries.some(e=>[first.id,second.id].includes(e.id)),"ils ne s'entraînent pas");
 // On le retire : libre dès demain.

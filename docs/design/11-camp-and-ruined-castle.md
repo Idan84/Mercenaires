@@ -600,17 +600,19 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
   d'officier ; game-core/roles.js) ; le capitaine ne travaille pas. En mission ou blessé, il garde sa place sans y
   travailler et la reprend à son retour (Idan, 2026-12-30) ; un fatigué travaille (Idan, 2026-12-04 : « Le travail,
   c'est la santé »).
-- **Chaque matin de travail : affinité −1**, perdue pour de bon. Le salaire du travail (« Politique sociale » de
-  l'Intendance, doc 09 §7, un curseur par travail), de 0 à 200 %, fait la perte du jour × (2 − taux ÷ 100) : −1 à
-  100 % (par défaut), 0 à 200 %.
+- **Ni perte d'affinité, ni curseur de salaire** (Idan, 2026-12-30 : « On vire la perte d'affinité, on remplacera par
+  le bonheur après » ; « tu peux aussi virer la politique sociale » ; « non pardon, pas les blessés ») : il touche son
+  salaire entier ; seul le curseur des blessés reste à l'Intendance (doc 09 §7).
 - **Effet : du bois** (ci-dessous).
 
-**Bois et pierre** (Idan, 2026-11-18) :
+**Bois et pierre** (Idan, 2026-11-18 ; règle revue le 2026-12-30) :
 
-- **Stock de départ** : 500 bois, 500 pierre, affichés à côté de l'or.
-- **Chaque matin**, la Cabane rapporte du bois, la Guilde des mineurs de la pierre, même sans ouvrier : **20 × 0,5 ×
-  étoiles de renommée de la compagnie × niveau du bâtiment** ; plus, par ouvrier, **15 × (Force ÷ 50)²** (« un gobelin
-  avec 10 en force, ça rapporte rien ») : Force 10 → 1, 35 → 7, 55 → 18, 77 → 36, 110 → 73.
+- **Stock de départ** : 1 000 bois, 1 000 pierre, affichés à côté de l'or.
+- **Rien tant que personne ne bosse** : le bâtiment seul ne rapporte rien.
+- **Chaque matin**, chaque ouvrier rapporte **40 × (Force ÷ 50)²**, la Force **avec l'équipement**, du bois à la
+  Cabane, de la pierre à la Guilde des mineurs : Force 10 → 2, 35 → 20, 50 → 40, 55 → 48, 77 → 95, 110 → 194.
+- **Le bâtiment multiplie** ce qu'il rapporte par **1 + (niveau du bâtiment + niveau du village) ÷ 100** : × 1,02 aux
+  niveaux 1 et 1, × 1,2 aux niveaux 10 et 10. Arrondi par ouvrier.
 - **Usages** : les chantiers (§1, Idan, 2026-12-24) ; le marchand du village les achète et les vend au cours du jour
   (doc 18 §13).
 
@@ -631,7 +633,7 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
 
 **La Guilde des mineurs** — salle principale **Le Puits** : **Armes contondantes** (« On y descend avec une lanterne, on
 en remonte avec un marteau. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les mineurs**, comme les
-bûcherons : mêmes places, sans test non plus, même perte ; **effet : de la pierre**. **Un seul travail à la fois** :
+bûcherons : mêmes places, sans test non plus, sans perte ; **effet : de la pierre**. **Un seul travail à la fois** :
 l'envoyer à la mine le retire de la Cabane (mine dès le lendemain).
 
 **Les dernières armes** (l'Ermitage et le Hall des Berserkers sont abandonnés) :
@@ -656,8 +658,7 @@ l'envoyer à la mine le retire de la Cabane (mine dès le lendemain).
   apprend le fouet. Officiellement, pour le dressage. »), apprises avec le **Charisme** ;
 - **le Maître des plaisirs**, nommé comme les autres maîtres et choisi sur son Charisme, aide
   l'Arrière-salle et **multiplie l'or de chacun par 1 + son Charisme ÷ 200** (Charisme 60 : +30 %) ;
-- **le travail**, comme à la Cabane (mêmes places, un seul travail à la fois, sans test ni refus, **−1 d'affinité par
-  jour**) ;
+- **le travail**, comme à la Cabane (mêmes places, un seul travail à la fois, sans test ni refus, ni perte d'affinité) ;
 - **or de chaque journée = Charisme × (1 + 0,2 × niveau de réputation)** (1 à 15), arrondi : ~55 PO pour un faible
   (Charisme 39, niveau 2), ~86 pour un moyen (54, niveau 3), ~124 pour un très bon (69, niveau 4) ; le salaire médian
   est de 48 PO.
@@ -1015,7 +1016,7 @@ onglet par grande catégorie, ses catégories en accordéon.
 
 **L'écran, V4 de Chatty (PR 987, validée par Idan le 2026-12-23).** Le fond est l'une des 15 salles illustrées, choisie
 par le niveau de renommée de la compagnie ; il ne dépend pas du stock. À gauche, un parchemin comme celui du dortoir :
-l'intendant (Cruxor a son portrait), « Lui parler », « Nommer un intendant », puis Réserves, Salaires et corvées et
+l'intendant (Cruxor a son portrait), « Lui parler », « Nommer un intendant », puis Réserves, Salaires et travail et
 Réunion du Comex (à venir, inactive). Pas de bouton retour (Idan, 2026-12-23 : « on peut le retirer vu qu'on a la barre
 de menu ») ; une fenêtre ouverte prend toute la place, parchemin compris (« en grand ça le va »). Ses lignes ouvrent
 des fenêtres :
@@ -1025,7 +1026,7 @@ des fenêtres :
 - **À vendre** : une étiquette réversible posée sur un exemplaire du stock et gardée par la sauvegarde. Tant qu'il la
   porte, il n'est plus proposé (équipement, échanges, manuels à l'École, montures à la Grange) et il passe en tête de
   « Vendre » chez le marchand ([doc 18](/design/#doc=18-merchants.md) §8). Seule la vente le retire du stock.
-- **Salaires et corvées** : le registre de la Politique sociale, mêmes taux, bornes et pas
+- **Salaires et travail** : le registre de la Politique sociale, le seul curseur des blessés
   ([doc 09](/design/#doc=09-reputation-renown-and-salaries.md) §7).
 - **La discussion** avec l'intendant prend la boîte des conversations de la fiche. « Quelles sont nos dettes ? » donne
   le reste à verser et un remboursement par créancier ; les évaluations, la retraite de Cruxor et le retrait du poste

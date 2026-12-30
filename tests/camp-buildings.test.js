@@ -54,7 +54,7 @@ const gold=state.company.gold;
 let started=rules.startDormitoryExpansion(state);
 assert.equal(started.ok,true);
 assert.equal(state.company.gold,gold-100);
-assert.deepEqual([state.company.wood,state.company.stone],[460,500],"le bois part avec l'or");
+assert.deepEqual([state.company.wood,state.company.stone],[960,1000],"le bois part avec l'or");
 assert.deepEqual(state.company.camp.construction,{kind:"dormitory",number:1,places:5,gold:100,wood:40,stone:0,days:2,startDay:1,endDay:3});
 assert.deepEqual(rules.startDormitoryExpansion(state),{ok:false,reason:"Un chantier est déjà en cours au dortoir."},"un chantier à la fois");
 let [day2,day3]=rules.advanceTime(state,2);

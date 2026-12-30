@@ -11,11 +11,12 @@ const CAMP_WORKS={
   mine:{rules:"miners",copy:"mineDialogue"},
   palace:{rules:"palaceWorkers",copy:"palaceDialogue"}
 };
-// Le bois ou la pierre d'une journée : la Cabane ou la Guilde, plus ses ouvriers d'aujourd'hui (lumber.js).
+// Le bois ou la pierre d'une journée : ce que rapportent les ouvriers d'aujourd'hui, × le bâtiment et le Village
+// (lumber.js).
 function resourceDaily(rules,state){
-  return rules.hallOutput(state)+rules.working(state).reduce((sum,e)=>{
+  return rules.working(state).reduce((sum,e)=>{
     const m=state.company.roster.find(x=>x.id===e.id);
-    return sum+(m?rules.workerOutput(m):0);
+    return sum+(m?rules.workerOutput(state,m):0);
   },0);
 }
 function campWorkRules(course){ return campaignRules()[CAMP_WORKS[course]?.rules]||null; }
@@ -26,7 +27,7 @@ function campWorkCopy(course){ return game.referenceData?.[CAMP_WORKS[course]?.c
 let campWorkOpen=null;
 // Ce qu'on dit d'un ouvrier : il commence demain, ce qu'il rapporte.
 const workNotes=(rules,c,entry,m,copy)=>[entry.startDay>c.day?copy.starting:"",
-  rules.workerOutput?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(m))):""].filter(Boolean);
+  rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m))):""].filter(Boolean);
 function campWorkHtml(c,course){
   const rules=c&&typeof campaignRules==="function"?campWorkRules(course):null;
   if(!rules||!(rules.slots(c)>0)) return "";
@@ -50,8 +51,8 @@ function campWorkHtml(c,course){
     return typeof renderMercTile==="function"?renderMercTile(m,{state:notes.length?{kind:"ready",label:notes.join(" · ")}:null,actions:withdraw})
       :`<div class="study-row"><strong>${esc(m.name)}</strong> ${esc(notes.join(" · "))} ${withdraw}</div>`;
   }).join("");
-  // Bois ou pierre : ce que le bâtiment et ses ouvriers rapportent par jour.
-  const output=rules.hallOutput
+  // Bois ou pierre : ce que ses ouvriers rapportent par jour.
+  const output=rules.resource
     ?`<p class="camp-work-output">${esc(String(copy.output||"").replace("{total}",fmt(resourceDaily(rules,c))))}</p>`:"";
   return output+offer+(rows?`<div class="study-list"><h4>${esc(copy.title||"")} (${fmt(entries.length)} / ${fmt(slots)})</h4><div class="merc-tiles">${rows}</div></div>`:"");
 }
@@ -119,9 +120,7 @@ function logCampWork(report,course){
   const copy=campWorkCopy(course).log||{};
   if(report?.gold!=null){ if(report.workers.length) tavernLog(String(copy.earned||"").replace("{or}",fmt(report.gold)),"turn"); return; }
   if(!report?.total) return;
-  const fromWorkers=report.total-report.hall;
-  const line=fromWorkers?copy.produced:copy.produced_hall;
-  tavernLog(String(line||"").replace("{total}",fmt(report.total)).replace("{batiment}",fmt(report.hall)).replace("{ouvriers}",fmt(fromWorkers)),"turn");
+  tavernLog(String(copy.produced||"").replace("{total}",fmt(report.total)),"turn");
 }
 
 function initializeCampWork(){

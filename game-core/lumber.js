@@ -14,16 +14,16 @@
 // - Depuis les rôles (Idan, 2026-12-30 : « pas de refus de corvées. D'ailleurs, il faut retirer le terme corvée, mais
 //   mettre Travail ») : c'est un rôle de travail ; il y va sans test et quitte son autre rôle (roles.js) ; le capitaine
 //   ne travaille pas. Un blessé garde son travail sans rien rapporter.
-// - Chaque matin de travail : affinité −1 (camp.lumber.daily_affinity).
-// - Effet (Idan, 2026-11-18 : « ils rapportent du bois et de la pierre » ; « Cabane et Guilde produisent ») : chaque matin,
-//   du bois (Cabane) ou de la pierre (Guilde) dans les réserves de la compagnie (company.wood, company.stone) :
-//   - le bâtiment : 20 × 0,5 × étoiles de renommée de la compagnie × niveau du bâtiment (camp.resources.hall_*) ;
-//   - chaque ouvrier : 15 × (Force ÷ 50)² (camp.resources.worker_*) : « envoyer un mec très fort, c'est très utile, un
-//     gobelin avec 10 en force, ça rapporte rien ».
+// - Plus de perte d'affinité (Idan, 2026-12-30 : « On vire la perte d'affinité, on remplacera par le bonheur après »).
+// - Effet (Idan, 2026-11-18 : « ils rapportent du bois et de la pierre » ; revu le 2026-12-30) : chaque matin, du bois
+//   (Cabane) ou de la pierre (Guilde) dans les réserves de la compagnie (company.wood, company.stone), seulement ce que
+//   rapportent ses ouvriers (« Rien tant que personne ne bosse ! ») : chacun 40 × (Force ÷ 50)², la Force avec
+//   l'équipement (camp.resources.worker_* ; « un gobelin avec 10 en force, ça rapporte rien »), × 1 + (niveau du
+//   bâtiment + niveau du Village) ÷ 100 (camp.resources.hall_divisor ; « Le batiment multiplie le montant rapporté »).
 //
 // Le Palais des plaisirs (Idan, 2026-11-04 : « On peut y faire travailler nos mercenaires, ils rapportent des pièces d'or en
 // fonction de leur charisme et de leur réputation » ; « Il faut que ça soit rentable » ; « Le maître augmente les gains » ;
-// « Parfait ») : course "palace", même affectation, sans test non plus (Idan, 2026-12-30), −1 d'affinité par jour. Chaque
+// « Parfait ») : course "palace", même affectation, sans test ni perte d'affinité (Idan, 2026-12-30). Chaque
 // matin, chacun rapporte Charisme × (1 + 0,2 × niveau de réputation) PO (camp.palace.reputation_weight ; niveau 1 à 15,
 // reputation-stars.json), × (1 + Charisme du Maître des plaisirs ÷ 200) s'il y en a un (camp.palace.master_divisor).
 (function(root,factory){
@@ -56,16 +56,15 @@
   // course : "lumber" (Cabane, par défaut), "mine" (Guilde) ou "palace" (Palais des plaisirs).
   // camp : { buildingLevel(state, code), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un
   //          apprentissage, l'autre corvée), offField(state, m) (intendant, médecin, maîtres : à leur poste),
-  //          companyLevel(state) → étoiles de renommée de la compagnie (1 à 15), masterOf(state) → le Maître des plaisirs }
+  //          villageLevel(state), statOf(m, nom) → la valeur avec l'équipement, masterOf(state) → le Maître des plaisirs }
   //          (campaign.js).
   function createLumberRules({reference,random=Math.random,affinity=null,camp,course="lumber"}={}){
     const COURSE=COURSES[course]||COURSES.lumber,T=COURSE.text,hall=COURSE.hall;
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
-      hallYield:k("camp.resources.hall_yield",20),starWeight:k("camp.resources.hall_star_weight",0.5),
-      workerYield:k("camp.resources.worker_yield",15),forceRef:k("camp.resources.worker_force_ref",50),
+      hallDivisor:k("camp.resources.hall_divisor",100),
+      workerYield:k("camp.resources.worker_yield",40),forceRef:k("camp.resources.worker_force_ref",50),
       forceExponent:k("camp.resources.worker_force_exponent",2),
-      daily:k(COURSE.prefix+".daily_affinity",k("camp.lumber.daily_affinity",-1)),
       reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200)
     };
     const rosterOf=state=>state?.company?.roster||[];
@@ -106,8 +105,6 @@
     }
     // Retenu demain (pour organiser J+1) : tant qu'on ne l'a pas retiré, il y est encore demain.
     const tomorrowReason=busyReason;
-    // La perte d'affinité de chaque matin de travail (plus de relance : Idan, 2026-12-30).
-    const dailyLoss=()=>C.daily;
 
     // Le rôle de travail (Idan, 2026-12-30 : « On peut librement affecter n'importe qui n'importe ou dans la limite de ce
     // que le jeu nous permet » ; « pas de refus ») : il y va, sans test ; il quitte son autre rôle (camp.leaveRole). Le
@@ -147,24 +144,18 @@
       return {ok:true,entry};
     }
 
-    // Le bois ou la pierre d'une journée : le bâtiment (niveau × étoiles de renommée), puis chaque ouvrier selon sa Force.
-    const hallOutput=state=>Math.round(C.hallYield*C.starWeight*(Number(camp.companyLevel?.(state))||1)
-      *(Number(camp.buildingLevel(state,hall))||0));
-    const workerOutput=m=>Math.round(C.workerYield*Math.pow(Math.max(0,stat(m,"Force"))/C.forceRef,C.forceExponent));
-    // Chaque matin : ceux qui travaillent aujourd'hui perdent un peu d'affinité ; le bâtiment et ses ouvriers rapportent.
-    // Blessé, il garde son travail sans y travailler ; un fatigué travaille (« Le travail, c'est la santé »).
+    // Le bois ou la pierre d'une journée : rien sans ouvrier ; chacun selon sa Force (avec l'équipement), × le bâtiment et
+    // le Village.
+    const hallFactor=state=>1+((Number(camp.buildingLevel(state,hall))||0)+(Number(camp.villageLevel?.(state))||0))/C.hallDivisor;
+    const force=m=>camp.statOf?Number(camp.statOf(m,"Force"))||0:stat(m,"Force");
+    const workerOutput=(state,m)=>Math.round(C.workerYield*Math.pow(Math.max(0,force(m))/C.forceRef,C.forceExponent)*hallFactor(state));
+    // Chaque matin : ceux qui travaillent aujourd'hui rapportent. Blessé, il garde son travail sans y travailler ; un fatigué
+    // travaille (« Le travail, c'est la santé »).
     function morning(state){
       const list=entriesOf(state);
       for(let i=list.length-1;i>=0;i--) if(!memberOf(state,list[i].id)) list.splice(i,1);
       const workers=working(state).filter(e=>!camp.expeditionOf(state,e.id)&&memberOf(state,e.id)?.recovery?.kind!=="wounded");
-      const report=[];
-      for(const worker of workers){
-        const m=memberOf(state,worker.id);
-        // La politique sociale (Idan, 2026-11-04) : × (2 − taux ÷ 100) selon le salaire de la corvée.
-        const delta=isCaptain(state,m)?0:(dailyLoss()*(camp.lossFactor?camp.lossFactor(state):1))||0;
-        if(delta) m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta;
-        report.push({id:worker.id,affinityDelta:delta,mercenary:m});
-      }
+      const report=workers.map(worker=>({id:worker.id,mercenary:memberOf(state,worker.id)}));
       // Au Palais : de l'or, chacun selon son Charisme et sa réputation (et le Maître des plaisirs).
       if(COURSE.effect==="gold"){
         let gold=0;
@@ -172,16 +163,16 @@
         state.company.gold=(Number(state.company.gold)||0)+gold;
         return {workers:report,gold};
       }
-      // Cabane et Guilde : du bois ou de la pierre, même sans ouvrier.
-      const resource=COURSE.resource,fromHall=hallOutput(state);
-      let total=fromHall;
-      for(const r of report){ r.output=workerOutput(r.mercenary); total+=r.output; }
+      // Cabane et Guilde : du bois ou de la pierre, ce que rapportent ses ouvriers.
+      const resource=COURSE.resource;
+      let total=0;
+      for(const r of report){ r.output=workerOutput(state,r.mercenary); total+=r.output; }
       state.company[resource]=(Number(state.company[resource])||0)+total;
-      return {workers:report,resource,hall:fromHall,total};
+      return {workers:report,resource,factor:hallFactor(state),total};
     }
 
-    return {constants:C,HALL:hall,course,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,dailyLoss,reputationLevel,earnings,canSend,send,
-      withdraw,cancel:withdraw,morning,hallOutput,workerOutput};
+    return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
+      reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput};
   }
 
   return {createLumberRules,HALL,COURSES};

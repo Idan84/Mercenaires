@@ -55,7 +55,7 @@ const day=state.day;
 const started=rules.startBuilding(state,"dispensary");
 assert.equal(started.ok,true);
 assert.equal(state.company.gold,29700);
-assert.deepEqual([state.company.wood,state.company.stone],[400,480],"le bois et la pierre aussi");
+assert.deepEqual([state.company.wood,state.company.stone],[900,980],"le bois et la pierre aussi");
 assert.deepEqual(started.construction,{kind:"building",code:"dispensary",name:"Dispensaire",level:1,gold:300,wood:100,stone:20,days:2,startDay:day,endDay:day+2});
 assert.deepEqual(rules.startBuilding(state,"dispensary"),{ok:false,reason:"Un chantier est déjà en cours : Dispensaire."});
 assert.equal(rules.startBuilding(state,"baths").ok,true,"les bains en même temps");

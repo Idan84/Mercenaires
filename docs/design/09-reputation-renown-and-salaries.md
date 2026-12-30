@@ -165,7 +165,7 @@ durs »). **En V1, la prime est fixe** quelle que soit la mission ; une prime li
 - **Salaire moyen** (Idan, 2026-11-29) : la moyenne des salaires quotidiens des contrats, le capitaine exclu, arrondie
   (`averageSalary`). La fiche du capitaine l’affiche à la place du sien (en-tête « Salaire moyen ») ; il resservira
   ailleurs.
-- Le **salaire est versé chaque jour**, après la guérison et avant la Taverne. Fatigués : 100 % ; blessés et corvées :
+- Le **salaire est versé chaque jour**, après la guérison et avant la Taverne. Fatigués et travail : 100 % ; blessés :
   politique sociale (§7). La prime est payée au retour (doc 10 §8 et §11).
 - **Les rentrées avant les dépenses** (Idan, 2026-12-01 : « fais les rentrées avant les dépenses, c'est plus simple ») :
   chaque matin, la récompense d'une escouade qui rentre, l'or du Palais des plaisirs et l'acompte des gardes du corps qui
@@ -283,17 +283,17 @@ Le capitaine n'a pas d'onglet Contrat (« L'onglet n'existe pas pour le capitain
 
 ## 7 — Politique des blessés — « T’es pas à la Sécu ici »
 
-**Politique sociale** (Idan, 2026-11-04) : un menu de l’Intendance, un curseur par ligne (pas de 5 %), sans intendant :
+**Politique sociale** (Idan, 2026-11-04) : un menu de l’Intendance, un curseur (pas de 5 %), sans intendant :
 
 - **Blessés** : **50 % du salaire par défaut**, de 0 à 100 %, chaque jour de blessure ; leur affinité bouge chaque jour
   de **(taux − 50) ÷ 25** (−2 à 0 %, −1 à 25 %, 0 à 50 %, +1 à 75 %, +2 à 100 %). Un **fatigué** touche tout. La prime
   ne bouge pas.
-- **Corvées** (Bûcherons, Mineurs, Palais des plaisirs ; le curseur apparaît une fois le bâtiment construit) : **100 % par
-  défaut**, de 0 à 200 % ; perte d’affinité du jour × **(2 − taux ÷ 100)** (−2 à 0 %, −1 à 100 %, −0,5 à 150 %, 0 à
-  200 %), jamais de gain ; × 2 s’il a été intimidé pour y aller, × 0,5 s’il a été convaincu.
+- **Le travail** (Cabane, Guilde, Palais) n'a plus de curseur (Idan, 2026-12-30 : « On vire la perte d'affinité, on
+  remplacera par le bonheur après » ; « tu peux aussi virer la politique sociale » ; « non pardon, pas les blessés ») :
+  le salaire entier, sans perte d'affinité.
 - Une baisse d’affinité déclenche le test de désertion du lendemain (doc 11 §11).
-- L'écran (V4 de Chatty, 2026-12-23) : le registre « Salaires et corvées » de l'Intendance ; les blessés s'y appellent
-  « Sécurité Sociale ». Les taux, bornes et pas ne changent pas.
+- L'écran (V4 de Chatty, 2026-12-23) : le registre « Salaires et travail » de l'Intendance ; les blessés s'y appellent
+  « Sécurité Sociale ». Il ne garde que leur curseur.
 
 Plus tard : l’attractivité de la compagnie à la Taverne.
 

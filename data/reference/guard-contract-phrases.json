@@ -16,117 +16,1107 @@
       "source": "La phrase ajoutée au texte du niveau 6 quand le contrat a ce tag en plus : 60 caractères au plus (Chatty)"
     }
   ],
-  "row_count": 22,
+  "row_count": 220,
   "rows": [
     {
       "tag": "Fort",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Il faudra soulever le lit, même occupé."
+    },
+    {
+      "tag": "Fort",
+      "variante": 2,
+      "phrase": "La herse se lève à la main depuis la mort du mulet."
+    },
+    {
+      "tag": "Fort",
+      "variante": 3,
+      "phrase": "On apprécie les bras qui plient le fer à froid."
+    },
+    {
+      "tag": "Fort",
+      "variante": 4,
+      "phrase": "L’épreuve consiste à soulever un cheval tout sellé."
+    },
+    {
+      "tag": "Fort",
+      "variante": 5,
+      "phrase": "Les ivrognes se portent ici avec la table."
+    },
+    {
+      "tag": "Fort",
+      "variante": 6,
+      "phrase": "Deux bras devront suffire à tordre les barreaux."
+    },
+    {
+      "tag": "Fort",
+      "variante": 7,
+      "phrase": "Savoir arracher une porte dispense de frapper."
+    },
+    {
+      "tag": "Fort",
+      "variante": 8,
+      "phrase": "La garde doit pouvoir renverser un carrosse à mains nues."
+    },
+    {
+      "tag": "Fort",
+      "variante": 9,
+      "phrase": "On porte à bout de bras les coffres et les débiteurs."
+    },
+    {
+      "tag": "Fort",
+      "variante": 10,
+      "phrase": "Le bras de fer se pratique ici contre deux forgerons."
     },
     {
       "tag": "Endurant",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Les nuits durent parfois trois jours, sans repos."
+    },
+    {
+      "tag": "Endurant",
+      "variante": 2,
+      "phrase": "Il faudra tenir jusqu’à l’aube, puis jusqu’à la suivante."
+    },
+    {
+      "tag": "Endurant",
+      "variante": 3,
+      "phrase": "On marche dix lieues avant la première pause."
+    },
+    {
+      "tag": "Endurant",
+      "variante": 4,
+      "phrase": "Les paupières devront tenir plus longtemps que les cierges."
+    },
+    {
+      "tag": "Endurant",
+      "variante": 5,
+      "phrase": "Une nuit entière de service tient lieu d’échauffement."
+    },
+    {
+      "tag": "Endurant",
+      "variante": 6,
+      "phrase": "La fatigue ne doit se faire sentir qu’au troisième bal."
+    },
+    {
+      "tag": "Endurant",
+      "variante": 7,
+      "phrase": "Trois jours en selle sans halte ne sont qu’un début."
+    },
+    {
+      "tag": "Endurant",
+      "variante": 8,
+      "phrase": "Même au septième assaut, le souffle doit rester égal."
+    },
+    {
+      "tag": "Endurant",
+      "variante": 9,
+      "phrase": "Les jambes devront tenir jusqu’à l’usure des routes."
+    },
+    {
+      "tag": "Endurant",
+      "variante": 10,
+      "phrase": "La première nuit sans repos compte pour du beurre."
     },
     {
       "tag": "Souple",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Mieux vaut savoir éviter une hache en plein vol."
+    },
+    {
+      "tag": "Souple",
+      "variante": 2,
+      "phrase": "L’art de se baisser à temps vaut ici tous les casques."
+    },
+    {
+      "tag": "Souple",
+      "variante": 3,
+      "phrase": "Un pas de côté devra suffire à éviter la hache."
+    },
+    {
+      "tag": "Souple",
+      "variante": 4,
+      "phrase": "Il faut savoir se dérober au dernier instant."
+    },
+    {
+      "tag": "Souple",
+      "variante": 5,
+      "phrase": "Le talent d’éviter les gifles sera mis à l’épreuve."
+    },
+    {
+      "tag": "Souple",
+      "variante": 6,
+      "phrase": "Le nez devra savoir s’écarter au passage des lames."
+    },
+    {
+      "tag": "Souple",
+      "variante": 7,
+      "phrase": "Savoir éviter une flèche vaut mieux qu’une belle épitaphe."
+    },
+    {
+      "tag": "Souple",
+      "variante": 8,
+      "phrase": "On s’écartera vivement de tout mari lancé au galop."
+    },
+    {
+      "tag": "Souple",
+      "variante": 9,
+      "phrase": "Les coups sous la ceinture s’évitent ou se regrettent."
+    },
+    {
+      "tag": "Souple",
+      "variante": 10,
+      "phrase": "Une tête qui sait éviter les pavés dure plus longtemps."
     },
     {
       "tag": "Rapide",
       "variante": 1,
-      "phrase": ""
+      "phrase": "La garde doit battre un cheval à la course."
+    },
+    {
+      "tag": "Rapide",
+      "variante": 2,
+      "phrase": "Il faudra devancer les mauvaises nouvelles à pied."
+    },
+    {
+      "tag": "Rapide",
+      "variante": 3,
+      "phrase": "Les cent pas se courent en moins de trois jurons."
+    },
+    {
+      "tag": "Rapide",
+      "variante": 4,
+      "phrase": "Il faut des jambes à faire pâlir un lévrier."
+    },
+    {
+      "tag": "Rapide",
+      "variante": 5,
+      "phrase": "À la course, il faudra semer jusqu’aux maris jaloux."
+    },
+    {
+      "tag": "Rapide",
+      "variante": 6,
+      "phrase": "Le temps d’un cri doit suffire pour traverser la cour."
+    },
+    {
+      "tag": "Rapide",
+      "variante": 7,
+      "phrase": "À l’essai, on accordera dix pas d’avance au lièvre."
+    },
+    {
+      "tag": "Rapide",
+      "variante": 8,
+      "phrase": "Qui court moins vite que le bourreau en meurt."
+    },
+    {
+      "tag": "Rapide",
+      "variante": 9,
+      "phrase": "Il faut courir plus vite que le bruit du scandale."
+    },
+    {
+      "tag": "Rapide",
+      "variante": 10,
+      "phrase": "À pied, il faudra devancer les pigeons voyageurs."
     },
     {
       "tag": "Habile",
       "variante": 1,
-      "phrase": ""
+      "phrase": "On jugera du doigté à la taille des nœuds défaits."
+    },
+    {
+      "tag": "Habile",
+      "variante": 2,
+      "phrase": "Il faudra défaire sept agrafes d’une seule main."
+    },
+    {
+      "tag": "Habile",
+      "variante": 3,
+      "phrase": "Le fil doit passer dans le chas dès le premier essai."
+    },
+    {
+      "tag": "Habile",
+      "variante": 4,
+      "phrase": "Une serrure exige le même doigté qu’un corsage."
+    },
+    {
+      "tag": "Habile",
+      "variante": 5,
+      "phrase": "Trois écus devront danser entre les doigts."
+    },
+    {
+      "tag": "Habile",
+      "variante": 6,
+      "phrase": "La main gauche devra boutonner seule un pourpoint."
+    },
+    {
+      "tag": "Habile",
+      "variante": 7,
+      "phrase": "La main devra rester sûre, même au dernier bouton."
+    },
+    {
+      "tag": "Habile",
+      "variante": 8,
+      "phrase": "On fera tourner un écu sur chaque doigt."
+    },
+    {
+      "tag": "Habile",
+      "variante": 9,
+      "phrase": "L’épreuve consiste à nouer deux cils sans les arracher."
+    },
+    {
+      "tag": "Habile",
+      "variante": 10,
+      "phrase": "Les doigts devront démêler une chaîne dans une barbe."
     },
     {
       "tag": "Discret",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Les pas qui s’entendent du lit s’arrêtent à la porte."
+    },
+    {
+      "tag": "Discret",
+      "variante": 2,
+      "phrase": "Il faudra passer sous le nez du guet sans attirer l’œil."
+    },
+    {
+      "tag": "Discret",
+      "variante": 3,
+      "phrase": "On doit pouvoir entrer sans interrompre les ébats."
+    },
+    {
+      "tag": "Discret",
+      "variante": 4,
+      "phrase": "Il faudra marcher sans réveiller les chiens de garde."
+    },
+    {
+      "tag": "Discret",
+      "variante": 5,
+      "phrase": "La garde fera moins de bruit qu’un soupir sous la soie."
+    },
+    {
+      "tag": "Discret",
+      "variante": 6,
+      "phrase": "Savoir se fondre dans la foule évite bien des pendaisons."
+    },
+    {
+      "tag": "Discret",
+      "variante": 7,
+      "phrase": "Les planchers qui craquent n’excusent aucun bruit."
+    },
+    {
+      "tag": "Discret",
+      "variante": 8,
+      "phrase": "Une présence dont personne ne se doute serait idéale."
+    },
+    {
+      "tag": "Discret",
+      "variante": 9,
+      "phrase": "Même les oies ne doivent pas remarquer le passage."
+    },
+    {
+      "tag": "Discret",
+      "variante": 10,
+      "phrase": "On apprécie les pas qui échappent à l’oreille des maris."
     },
     {
       "tag": "Fouet",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Il faudra faire claquer le cuir sans gâter la dentelle."
+    },
+    {
+      "tag": "Fouet",
+      "variante": 2,
+      "phrase": "L’art de la lanière se juge aux soupirs."
+    },
+    {
+      "tag": "Fouet",
+      "variante": 3,
+      "phrase": "Le cuir doit claquer à deux doigts du péché."
+    },
+    {
+      "tag": "Fouet",
+      "variante": 4,
+      "phrase": "Savoir défaire un nœud d’un coup de lanière est de mise."
+    },
+    {
+      "tag": "Fouet",
+      "variante": 5,
+      "phrase": "On exige un joli coup de martinet, même le dimanche."
+    },
+    {
+      "tag": "Fouet",
+      "variante": 6,
+      "phrase": "La lanière devra cueillir une rose sans perdre un pétale."
+    },
+    {
+      "tag": "Fouet",
+      "variante": 7,
+      "phrase": "Il faut savoir caresser à six pas, du bout du cuir."
+    },
+    {
+      "tag": "Fouet",
+      "variante": 8,
+      "phrase": "La pratique du chat à neuf queues fera foi."
+    },
+    {
+      "tag": "Fouet",
+      "variante": 9,
+      "phrase": "Un coup de lanière doit ôter la mouche, pas la perruque."
+    },
+    {
+      "tag": "Fouet",
+      "variante": 10,
+      "phrase": "Le cuir devra claquer en mesure les soirs de bal."
     },
     {
       "tag": "Arbalète",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Il faut savoir clouer une manche au mur d’un seul carreau."
+    },
+    {
+      "tag": "Arbalète",
+      "variante": 2,
+      "phrase": "On jugera du tir au carreau sur un portrait de famille."
+    },
+    {
+      "tag": "Arbalète",
+      "variante": 3,
+      "phrase": "Il faudra viser juste, les carreaux se paient à la pièce."
+    },
+    {
+      "tag": "Arbalète",
+      "variante": 4,
+      "phrase": "On exige un tir au carreau par le trou de la serrure."
+    },
+    {
+      "tag": "Arbalète",
+      "variante": 5,
+      "phrase": "Le carreau devra fendre la pomme en épargnant la tête."
+    },
+    {
+      "tag": "Arbalète",
+      "variante": 6,
+      "phrase": "Un carreau devra épingler le billet doux à cent pas."
+    },
+    {
+      "tag": "Arbalète",
+      "variante": 7,
+      "phrase": "On aime les carreaux qui volent plus droit que les serments."
+    },
+    {
+      "tag": "Arbalète",
+      "variante": 8,
+      "phrase": "Un carreau bien tiré fixe un galant à sa place."
+    },
+    {
+      "tag": "Arbalète",
+      "variante": 9,
+      "phrase": "Savoir loger un carreau dans un dé évite bien des dettes."
+    },
+    {
+      "tag": "Arbalète",
+      "variante": 10,
+      "phrase": "Il faudra tirer ses carreaux sans écorner les fresques."
     },
     {
       "tag": "Estoc",
       "variante": 1,
-      "phrase": ""
+      "phrase": "On prise les belles bottes, surtout à la rapière."
+    },
+    {
+      "tag": "Estoc",
+      "variante": 2,
+      "phrase": "Il faut déboutonner une chemise du bout du fleuret."
+    },
+    {
+      "tag": "Estoc",
+      "variante": 3,
+      "phrase": "Une rapière bien menée saura trouver le cœur à tâtons."
+    },
+    {
+      "tag": "Estoc",
+      "variante": 4,
+      "phrase": "Le fleuret doit piquer sans faire filer les bas."
+    },
+    {
+      "tag": "Estoc",
+      "variante": 5,
+      "phrase": "Il faudra moucher les chandelles à la rapière."
+    },
+    {
+      "tag": "Estoc",
+      "variante": 6,
+      "phrase": "Les leçons de fleuret se prennent ici à cœur ouvert."
+    },
+    {
+      "tag": "Estoc",
+      "variante": 7,
+      "phrase": "Un peu de doigté à la rapière épargnera les coussins."
+    },
+    {
+      "tag": "Estoc",
+      "variante": 8,
+      "phrase": "La rapière devra percer un cœur sans froisser l’habit."
+    },
+    {
+      "tag": "Estoc",
+      "variante": 9,
+      "phrase": "L’art du fleuret se juge au nombre de boutons épargnés."
+    },
+    {
+      "tag": "Estoc",
+      "variante": 10,
+      "phrase": "La pointe de la rapière devra parler avant les témoins."
     },
     {
       "tag": "Dague",
       "variante": 1,
-      "phrase": ""
+      "phrase": "On exige un joli jeu de poignard sous la table."
+    },
+    {
+      "tag": "Dague",
+      "variante": 2,
+      "phrase": "Il faudra tirer le poignard sans déchirer la jarretière."
+    },
+    {
+      "tag": "Dague",
+      "variante": 3,
+      "phrase": "Il faut savoir jouer du poignard sans lâcher sa coupe."
+    },
+    {
+      "tag": "Dague",
+      "variante": 4,
+      "phrase": "La maîtrise du stylet s’apprécie de très près."
+    },
+    {
+      "tag": "Dague",
+      "variante": 5,
+      "phrase": "Un bon coup de poignard évite un long discours."
+    },
+    {
+      "tag": "Dague",
+      "variante": 6,
+      "phrase": "Il faudra manier le stylet sans trouer les draps."
+    },
+    {
+      "tag": "Dague",
+      "variante": 7,
+      "phrase": "Le poignard doit jaillir de la manche au premier toast."
+    },
+    {
+      "tag": "Dague",
+      "variante": 8,
+      "phrase": "On aime le travail au stylet, surtout entre deux côtes."
+    },
+    {
+      "tag": "Dague",
+      "variante": 9,
+      "phrase": "L’art du poignard se pratique aussi dans les embrassades."
+    },
+    {
+      "tag": "Dague",
+      "variante": 10,
+      "phrase": "Un stylet bien manié ouvrira le bal, ou le pourpoint."
     },
     {
       "tag": "Pistolet",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Il faudra faire mouche à la pétoire de poche."
+    },
+    {
+      "tag": "Pistolet",
+      "variante": 2,
+      "phrase": "On exige un tir sûr à la poudre, d’une seule main."
+    },
+    {
+      "tag": "Pistolet",
+      "variante": 3,
+      "phrase": "La petite arme à poudre doit parler au premier mot."
+    },
+    {
+      "tag": "Pistolet",
+      "variante": 4,
+      "phrase": "D’une main, il faudra loger la balle entre deux yeux."
+    },
+    {
+      "tag": "Pistolet",
+      "variante": 5,
+      "phrase": "Le tir à la pétoire de poche se juge au premier duel."
+    },
+    {
+      "tag": "Pistolet",
+      "variante": 6,
+      "phrase": "Il faut tenir sa coupe et tirer à la poudre de l’autre main."
+    },
+    {
+      "tag": "Pistolet",
+      "variante": 7,
+      "phrase": "On aime le tonnerre de poche quand la balle fait mouche."
+    },
+    {
+      "tag": "Pistolet",
+      "variante": 8,
+      "phrase": "L’adresse à l’arme de poing fera économiser la poudre."
+    },
+    {
+      "tag": "Pistolet",
+      "variante": 9,
+      "phrase": "La pétoire de poche devra percer un écu à dix pas."
+    },
+    {
+      "tag": "Pistolet",
+      "variante": 10,
+      "phrase": "Le tir à la pétoire de poche tiendra lieu de sommation."
     },
     {
       "tag": "Détecteur de pièges",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Il faudra voir les fils tendus avant de les sentir."
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "variante": 2,
+      "phrase": "On tient à repérer les trappes du bon côté du plancher."
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "variante": 3,
+      "phrase": "Savoir repérer les dalles truquées épargne bien des chutes."
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "variante": 4,
+      "phrase": "Un œil pour les collets évitera de finir en civet."
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "variante": 5,
+      "phrase": "Il faut deviner quels coffres ont des dents."
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "variante": 6,
+      "phrase": "Il faut déceler les marches truquées avant de les compter."
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "variante": 7,
+      "phrase": "Les lits piégés se repèrent avant les préliminaires."
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "variante": 8,
+      "phrase": "Il faudra flairer la fosse sous le tapis de noces."
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "variante": 9,
+      "phrase": "Savoir repérer un lustre piégé épargne bien des bougies."
+    },
+    {
+      "tag": "Détecteur de pièges",
+      "variante": 10,
+      "phrase": "L’œil devra repérer les serrures piégées avant les doigts."
     },
     {
       "tag": "Intelligent",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Il faudra résoudre les énigmes avant le sphinx."
+    },
+    {
+      "tag": "Intelligent",
+      "variante": 2,
+      "phrase": "Un esprit vif vaut ici plus que six lames."
+    },
+    {
+      "tag": "Intelligent",
+      "variante": 3,
+      "phrase": "Le contrat est une énigme, la signature aussi."
+    },
+    {
+      "tag": "Intelligent",
+      "variante": 4,
+      "phrase": "On jugera l’esprit sur une partie d’échecs à l’aveugle."
+    },
+    {
+      "tag": "Intelligent",
+      "variante": 5,
+      "phrase": "La tête doit servir à autre chose qu’à porter le heaume."
+    },
+    {
+      "tag": "Intelligent",
+      "variante": 6,
+      "phrase": "Savoir déjouer un complot avant le café serait utile."
+    },
+    {
+      "tag": "Intelligent",
+      "variante": 7,
+      "phrase": "Il faut plus de ruse que les sept renards du conseil."
+    },
+    {
+      "tag": "Intelligent",
+      "variante": 8,
+      "phrase": "Les idées lumineuses valent ici plus que les cierges."
+    },
+    {
+      "tag": "Intelligent",
+      "variante": 9,
+      "phrase": "Le don de comprendre même les lois du roi sera apprécié."
+    },
+    {
+      "tag": "Intelligent",
+      "variante": 10,
+      "phrase": "Il faut de la cervelle, et pas seulement au souper."
     },
     {
       "tag": "Courageux",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Un dragon ne doit pas faire trembler la main."
+    },
+    {
+      "tag": "Courageux",
+      "variante": 2,
+      "phrase": "La peur du noir se soigne ailleurs."
+    },
+    {
+      "tag": "Courageux",
+      "variante": 3,
+      "phrase": "On devra regarder la mort en face sans pâlir."
+    },
+    {
+      "tag": "Courageux",
+      "variante": 4,
+      "phrase": "Pas question de fuir au premier cri du revenant."
+    },
+    {
+      "tag": "Courageux",
+      "variante": 5,
+      "phrase": "Cent lances ne doivent pas faire flancher le cœur."
+    },
+    {
+      "tag": "Courageux",
+      "variante": 6,
+      "phrase": "Le sang-froid sera éprouvé à coups de hache."
+    },
+    {
+      "tag": "Courageux",
+      "variante": 7,
+      "phrase": "Il faut pouvoir rire au nez du diable."
+    },
+    {
+      "tag": "Courageux",
+      "variante": 8,
+      "phrase": "Même au lit, mieux vaut ne pas craindre le noir."
+    },
+    {
+      "tag": "Courageux",
+      "variante": 9,
+      "phrase": "La garde entrera la première dans la gueule du loup."
+    },
+    {
+      "tag": "Courageux",
+      "variante": 10,
+      "phrase": "Le bruit des os ne doit pas faire claquer les dents."
     },
     {
       "tag": "Séduisant",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Un sourire à faire rompre les vœux sera apprécié."
+    },
+    {
+      "tag": "Séduisant",
+      "variante": 2,
+      "phrase": "Il faut de quoi faire rougir les statues."
+    },
+    {
+      "tag": "Séduisant",
+      "variante": 3,
+      "phrase": "Le charme devra opérer même au saut du lit."
+    },
+    {
+      "tag": "Séduisant",
+      "variante": 4,
+      "phrase": "Il faut assez de charme pour compromettre une noce."
+    },
+    {
+      "tag": "Séduisant",
+      "variante": 5,
+      "phrase": "Il faudra plaire, même aux maris."
+    },
+    {
+      "tag": "Séduisant",
+      "variante": 6,
+      "phrase": "La beauté fera l’objet d’un second entretien."
+    },
+    {
+      "tag": "Séduisant",
+      "variante": 7,
+      "phrase": "Les têtes devront se retourner sur le passage de la garde."
+    },
+    {
+      "tag": "Séduisant",
+      "variante": 8,
+      "phrase": "Un clin d’œil devra suffire à délier les bourses."
+    },
+    {
+      "tag": "Séduisant",
+      "variante": 9,
+      "phrase": "On apprécie les visages qui font oublier les alliances."
+    },
+    {
+      "tag": "Séduisant",
+      "variante": 10,
+      "phrase": "Il faudra gagner les cœurs avant de les transpercer."
     },
     {
       "tag": "Effrayant",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Un seul regard devra suffire à faire vider les lieux."
+    },
+    {
+      "tag": "Effrayant",
+      "variante": 2,
+      "phrase": "Les loups devront avoir peur de sortir le soir."
+    },
+    {
+      "tag": "Effrayant",
+      "variante": 3,
+      "phrase": "On attend une voix à glacer le sang des brigands."
+    },
+    {
+      "tag": "Effrayant",
+      "variante": 4,
+      "phrase": "Il faudra savoir faire trembler le bourreau."
+    },
+    {
+      "tag": "Effrayant",
+      "variante": 5,
+      "phrase": "La garde doit inspirer plus de terreur que la peste."
+    },
+    {
+      "tag": "Effrayant",
+      "variante": 6,
+      "phrase": "Un froncement de sourcils devra valoir trois aveux."
+    },
+    {
+      "tag": "Effrayant",
+      "variante": 7,
+      "phrase": "Même les morts devront rentrer sous terre de peur."
+    },
+    {
+      "tag": "Effrayant",
+      "variante": 8,
+      "phrase": "Le jury doit trembler avant la fin de l’entretien."
+    },
+    {
+      "tag": "Effrayant",
+      "variante": 9,
+      "phrase": "Il faut une mine à faire détaler les spectres."
+    },
+    {
+      "tag": "Effrayant",
+      "variante": 10,
+      "phrase": "Les bourreaux doivent pâlir en croisant ce regard."
     },
     {
       "tag": "Armure lourde",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Le harnois complet se porte même après les vêpres."
+    },
+    {
+      "tag": "Armure lourde",
+      "variante": 2,
+      "phrase": "Il faudra savoir faire la révérence en harnois complet."
+    },
+    {
+      "tag": "Armure lourde",
+      "variante": 3,
+      "phrase": "La tenue du soir comprend heaume, plates et solerets."
+    },
+    {
+      "tag": "Armure lourde",
+      "variante": 4,
+      "phrase": "Savoir se battre en plates évite bien des points de suture."
+    },
+    {
+      "tag": "Armure lourde",
+      "variante": 5,
+      "phrase": "À table, seul le heaume du grand harnois se retire."
+    },
+    {
+      "tag": "Armure lourde",
+      "variante": 6,
+      "phrase": "Le service se fait en harnois complet, sieste comprise."
+    },
+    {
+      "tag": "Armure lourde",
+      "variante": 7,
+      "phrase": "Une certaine aisance en plates s’impose, même au bal."
+    },
+    {
+      "tag": "Armure lourde",
+      "variante": 8,
+      "phrase": "Les chausses de fer se portent avec le reste de la forge."
+    },
+    {
+      "tag": "Armure lourde",
+      "variante": 9,
+      "phrase": "Le grand harnois se garde au lit, sauf avis contraire."
+    },
+    {
+      "tag": "Armure lourde",
+      "variante": 10,
+      "phrase": "En plates, mieux vaut savoir se relever sans poulie."
     },
     {
       "tag": "Magicien",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Un seul sort, même très coquin, ne suffira guère."
+    },
+    {
+      "tag": "Magicien",
+      "variante": 2,
+      "phrase": "Il faudra connaître tout un grimoire, préface comprise."
+    },
+    {
+      "tag": "Magicien",
+      "variante": 3,
+      "phrase": "Dix fois le même sort ne font pas un répertoire."
+    },
+    {
+      "tag": "Magicien",
+      "variante": 4,
+      "phrase": "Le répertoire des enchantements doit durer jusqu’à l’aube."
+    },
+    {
+      "tag": "Magicien",
+      "variante": 5,
+      "phrase": "Le grimoire devra être bien garni, même sans les images."
+    },
+    {
+      "tag": "Magicien",
+      "variante": 6,
+      "phrase": "Un vaste choix de sorts évitera les redites au bal."
+    },
+    {
+      "tag": "Magicien",
+      "variante": 7,
+      "phrase": "Une bonne dizaine de sorts sous la cape ferait l’affaire."
+    },
+    {
+      "tag": "Magicien",
+      "variante": 8,
+      "phrase": "On exige un bel éventail de sorts, même en hiver."
+    },
+    {
+      "tag": "Magicien",
+      "variante": 9,
+      "phrase": "Il faut connaître plus de sorts que de jurons."
+    },
+    {
+      "tag": "Magicien",
+      "variante": 10,
+      "phrase": "Il faudra varier les sortilèges, même dans le noir."
     },
     {
       "tag": "Guérisseur",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Il faut savoir refermer les plaies avant les cercueils."
+    },
+    {
+      "tag": "Guérisseur",
+      "variante": 2,
+      "phrase": "Savoir recoudre un ventre évitera de changer les draps."
+    },
+    {
+      "tag": "Guérisseur",
+      "variante": 3,
+      "phrase": "On saura panser les blessés avant de les confesser."
+    },
+    {
+      "tag": "Guérisseur",
+      "variante": 4,
+      "phrase": "Il faudra remettre en place ce qui dépasse des plaies."
+    },
+    {
+      "tag": "Guérisseur",
+      "variante": 5,
+      "phrase": "On tient à sauver les mourants, au moins les plus riches."
+    },
+    {
+      "tag": "Guérisseur",
+      "variante": 6,
+      "phrase": "L’art de panser les blessures servira dès l’entretien."
+    },
+    {
+      "tag": "Guérisseur",
+      "variante": 7,
+      "phrase": "Il convient de savoir arrêter le sang avant le cœur."
+    },
+    {
+      "tag": "Guérisseur",
+      "variante": 8,
+      "phrase": "Réduire les fractures entre dans les soins courants."
+    },
+    {
+      "tag": "Guérisseur",
+      "variante": 9,
+      "phrase": "Il faut soigner les morsures, même les plus tendres."
+    },
+    {
+      "tag": "Guérisseur",
+      "variante": 10,
+      "phrase": "On saura recoudre les blessures, y compris celles d’amour."
     },
     {
       "tag": "Pyromancien",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Il faudra faire jaillir le feu sans le secours du silex."
+    },
+    {
+      "tag": "Pyromancien",
+      "variante": 2,
+      "phrase": "Savoir jeter des boules de feu réchauffera les soirées."
+    },
+    {
+      "tag": "Pyromancien",
+      "variante": 3,
+      "phrase": "Embraser les draps d’un sort fait partie des préliminaires."
+    },
+    {
+      "tag": "Pyromancien",
+      "variante": 4,
+      "phrase": "Les flammes devront naître du bout des doigts."
+    },
+    {
+      "tag": "Pyromancien",
+      "variante": 5,
+      "phrase": "La maison exige que le feu obéisse au moindre geste."
+    },
+    {
+      "tag": "Pyromancien",
+      "variante": 6,
+      "phrase": "On allumera les bûchers d’une parole enchantée."
+    },
+    {
+      "tag": "Pyromancien",
+      "variante": 7,
+      "phrase": "Le feu doit jaillir des paumes, hiver comme été."
+    },
+    {
+      "tag": "Pyromancien",
+      "variante": 8,
+      "phrase": "L’art d’invoquer les flammes épargne bien des chandelles."
+    },
+    {
+      "tag": "Pyromancien",
+      "variante": 9,
+      "phrase": "Il sied de pouvoir incendier une grange d’un sort."
+    },
+    {
+      "tag": "Pyromancien",
+      "variante": 10,
+      "phrase": "Les sorts de feu devront prendre même sur du bois vert."
     },
     {
       "tag": "Télékinésiste",
       "variante": 1,
-      "phrase": ""
+      "phrase": "Le lit devra pouvoir léviter avec tout son chargement."
+    },
+    {
+      "tag": "Télékinésiste",
+      "variante": 2,
+      "phrase": "Il faut pouvoir lever les jupes par la seule pensée."
+    },
+    {
+      "tag": "Télékinésiste",
+      "variante": 3,
+      "phrase": "Les clefs doivent pouvoir tourner par la seule pensée."
+    },
+    {
+      "tag": "Télékinésiste",
+      "variante": 4,
+      "phrase": "L’art de soulever son prochain par la pensée sera utile."
+    },
+    {
+      "tag": "Télékinésiste",
+      "variante": 5,
+      "phrase": "Les pots de chambre doivent voler sans qu’on y touche."
+    },
+    {
+      "tag": "Télékinésiste",
+      "variante": 6,
+      "phrase": "La herse devra se lever par la seule pensée."
+    },
+    {
+      "tag": "Télékinésiste",
+      "variante": 7,
+      "phrase": "Le vin devra venir à table en flottant dans les airs."
+    },
+    {
+      "tag": "Télékinésiste",
+      "variante": 8,
+      "phrase": "Il convient de déplacer les corps sans les toucher."
+    },
+    {
+      "tag": "Télékinésiste",
+      "variante": 9,
+      "phrase": "Savoir faire voler un trône par la pensée est de rigueur."
+    },
+    {
+      "tag": "Télékinésiste",
+      "variante": 10,
+      "phrase": "Le loquet devra se lever par la seule force de l’esprit."
     },
     {
       "tag": "Professeur",
       "variante": 1,
-      "phrase": ""
+      "phrase": "On doit savoir instruire les novices, même au couvent."
+    },
+    {
+      "tag": "Professeur",
+      "variante": 2,
+      "phrase": "On exige le don d’enseigner sans endormir la salle."
+    },
+    {
+      "tag": "Professeur",
+      "variante": 3,
+      "phrase": "On attend le don de transmettre les pires habitudes."
+    },
+    {
+      "tag": "Professeur",
+      "variante": 4,
+      "phrase": "L’art d’enseigner aux sots servira dès le premier jour."
+    },
+    {
+      "tag": "Professeur",
+      "variante": 5,
+      "phrase": "Il faudra savoir donner des leçons, même particulières."
+    },
+    {
+      "tag": "Professeur",
+      "variante": 6,
+      "phrase": "Il faut savoir former la relève sans hâter son arrivée."
+    },
+    {
+      "tag": "Professeur",
+      "variante": 7,
+      "phrase": "Même un âne devra comprendre la leçon."
+    },
+    {
+      "tag": "Professeur",
+      "variante": 8,
+      "phrase": "La maison exige le talent de former les plus obtus."
+    },
+    {
+      "tag": "Professeur",
+      "variante": 9,
+      "phrase": "On recherche l’art de faire entrer le savoir sous un heaume."
+    },
+    {
+      "tag": "Professeur",
+      "variante": 10,
+      "phrase": "Il faudra savoir enseigner autrement qu’à coups de bâton."
     }
   ]
 }

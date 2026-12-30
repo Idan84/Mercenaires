@@ -46,8 +46,10 @@ assert.deepEqual(phrases.rows.map(r=>[r.tag,r.variante]),buildPhrases(reference,
 assert.equal(phrases.rows.filter(r=>r.variante===1).length,22);
 assert.equal(phrases.row_count,phrases.rows.length);
 {
-  const again=buildPhrases(reference,[...phrases.rows,{tag:"Fort",variante:5,phrase:"Et costaud."}]).rows.filter(r=>r.tag==="Fort");
-  assert.deepEqual(again.map(r=>[r.variante,r.phrase]),[[1,phrases.rows[0].phrase],[2,"Et costaud."]],"une variante de phrase gardée");
+  const first=phrases.rows.filter(r=>r.tag===phrases.rows[0].tag);
+  const extra={...first[0],variante:first.length+5,phrase:"Et costaud."};
+  const again=buildPhrases(reference,[...phrases.rows,extra]).rows.filter(r=>r.tag===extra.tag);
+  assert.deepEqual(again,[...first,{...extra,variante:first.length+1}],"les variantes de phrase sont gardées et renumérotées");
 }
 for(const r of phrases.rows) assert.ok(length(r.phrase)<=60,r.tag+" : phrase de 60 caractères au plus ("+length(r.phrase)+")");
 const catalog=fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8");

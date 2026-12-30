@@ -17,8 +17,13 @@
   root.MercenairesRoles=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Posts,History,Words){
   const FAMILIES=["officer","work","training"];
-  // Les travaux du camp : la liste de chacun dans company.camp (lumber.js, COURSES).
-  const WORK_LISTS={lumber:"lumberjacks",mine:"miners",palace:"palaceWorkers"};
+  // Les travaux du camp : la liste de chacun dans company.camp (lumber.js, COURSES : Cabane, Guilde, Palais, ateliers),
+  // lue à l'appel (lumber.js se charge après roles.js dans la page).
+  const BASE_WORK_LISTS={lumber:"lumberjacks",mine:"miners",palace:"palaceWorkers"};
+  function workLists(){
+    const Lumber=globalThis.MercenairesLumber||(typeof module!=="undefined"&&module.exports?require("./lumber.js"):null);
+    return Lumber?Object.fromEntries(Object.entries(Lumber.COURSES).map(([course,c])=>[course,c.key])):BASE_WORK_LISTS;
+  }
   // Les officiers à part des postes des bâtiments : l'intendant et le médecin (leur titulaire, leur date de nomination,
   // les jours comptés dans son historique).
   const OFFICES=[{key:"steward",id:"intendantId",since:"intendantSince",days:"stewardDays"},
@@ -37,10 +42,10 @@
     if((c.lieutenantIds||[]).includes(m.id)) return "lieutenant";
     return null;
   }
-  // Son travail au camp : "lumber", "mine", "palace", ou null.
+  // Son travail au camp : "lumber", "mine", "palace", un atelier ("blacksmith"…), ou null.
   function workOf(state,m){
-    const camp=company(state).camp||{};
-    return m?Object.keys(WORK_LISTS).find(course=>(camp[WORK_LISTS[course]]||[]).some(e=>e.id===m.id))||null:null;
+    const camp=company(state).camp||{},lists=workLists();
+    return m?Object.keys(lists).find(course=>(camp[lists[course]]||[]).some(e=>e.id===m.id))||null:null;
   }
   // Son contrat de garde du corps, ou null.
   const guardOf=(state,m)=>m?(company(state).guardContracts||[]).find(c=>c.memberId===m.id)||null:null;
@@ -76,7 +81,7 @@
       c.lieutenantIds=c.lieutenantIds.filter(id=>id!==m.id); left.push("lieutenant");
     }
     const camp=c.camp||{};
-    for(const [course,list] of Object.entries(WORK_LISTS)){
+    for(const [course,list] of Object.entries(workLists())){
       if(keep==="work:"+course||!(camp[list]||[]).some(e=>e.id===m.id)) continue;
       camp[list]=camp[list].filter(e=>e.id!==m.id); left.push(course);
     }
@@ -91,8 +96,8 @@
     const fill=(text,m)=>Words?Words.fill(text,{},Boolean(m)&&Words.isFemale(m)):text;
     // Le nom d'un rôle ou d'une famille (« work », « lumber », « none »…), accordé à m.
     const nameOf=(key,m=null)=>fill(NAMES.get(key)||"",m);
-    return {FAMILIES,WORK_LISTS,nameOf,isCaptain,officerKeyOf,workOf,guardOf,storedRoleOf,vacate};
+    return {FAMILIES,workLists,nameOf,isCaptain,officerKeyOf,workOf,guardOf,storedRoleOf,vacate};
   }
 
-  return {createRoles,FAMILIES,WORK_LISTS,isCaptain,officerKeyOf,workOf,guardOf,storedRoleOf,vacate};
+  return {createRoles,FAMILIES,workLists,isCaptain,officerKeyOf,workOf,guardOf,storedRoleOf,vacate};
 });

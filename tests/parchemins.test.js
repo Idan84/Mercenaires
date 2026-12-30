@@ -71,14 +71,17 @@ for(const code of ["lumber_camp","miners_guild"]) assert.equal(P.pageOf(code).cl
 assert.equal(P.pageOf("cellar"),null);
 // Le Labo d’alchimie y passe aussi (Idan, 2026-12-30 : « Tu peux déplacer le labo d’alchimie dans le village »).
 // Puis les sept ateliers (Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier /
-// Enchanteur/ Bijoutier / Tanneur ») : la page atelier ; au niveau 1 dès le début, sans prix ni niveau suivant.
+// Enchanteur/ Bijoutier / Tanneur ») : la page atelier ; au niveau 1 dès le début. Ceux qui ont un métier (Idan,
+// 2026-12-30 : « L'atelier a 10 niveaux » ; « Le prix des 10 niveaux : parfait ») : 10 niveaux au prix de la Cabane ;
+// l'Enchanteur, sans prix ni niveau suivant.
 const ATELIERS=["cabinetmaker","blacksmith","pyrotechnist","tailor","enchanter","jeweler","tanner"];
 assert.deepEqual([P.pageOf("village").cle,P.pageOf("village").tableau],["village",["lumber_camp","miners_guild","alchemy_lab",...ATELIERS]]);
 assert.deepEqual(ATELIERS.map(code=>byCode.get(code).nom),["Ébéniste","Forgeron","Pyrotechnicien","Couturier","Enchanteur","Bijoutier","Tanneur"]);
 for(const code of ATELIERS){
   const row=byCode.get(code);
   assert.equal(P.pageOf(code).cle,"atelier",code);
-  assert.deepEqual([row.niveau_depart,row.niveaux,row.prix_base,row.requiert,row.lieu],[1,1,null,null,null],code);
+  assert.deepEqual([row.niveau_depart,row.niveaux,row.prix_base,row.requiert,row.lieu],
+    row.metier?[1,10,byCode.get("lumber_camp").prix_base,null,null]:[1,1,null,null,null],code);
 }
 
 // Le rendu : l'en-tête, les briques dans l'ordre, le menu, puis les panneaux et les fenêtres.

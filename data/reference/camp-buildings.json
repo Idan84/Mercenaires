@@ -92,6 +92,10 @@
       "source": "Son niveau au début d'une nouvelle partie (Idan, 2026-12-30 : la Guilde des mineurs et la Cabane du bûcheron, « On va les mettre au niveau 1 lors d'une nouvelle partie ») ; null = pas encore construit"
     },
     {
+      "key": "metier",
+      "source": "Un atelier du Village et son métier (Idan, 2026-12-30 : « On va même généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa \"matière\" et sa compétence ») : la compétence d'Artisanat qui fait ce qu'il forge, la matière de ses objets (Métal, Cuir…), et où il travaille (« chez le Forgeron ») ; null = pas un atelier de métier"
+    },
+    {
       "key": "xp_travail",
       "source": "L'XP gagnée par chaque ouvrier, chaque matin de travail, par caractéristique ou compétence (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! ») ; null = aucune"
     }
@@ -120,6 +124,7 @@
       "image_amelioration": "upgrade-dispensary",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -148,6 +153,7 @@
         "Mana récupéré par jour +{mana} %"
       ],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -173,6 +179,7 @@
       "image_amelioration": "upgrade-baths_sauna",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -198,6 +205,7 @@
       "image_amelioration": "upgrade-magic_school",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -223,6 +231,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -248,6 +257,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -273,6 +283,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -298,6 +309,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -323,6 +335,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -348,6 +361,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -373,6 +387,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -398,6 +413,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -423,6 +439,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -448,6 +465,7 @@
       "image_amelioration": "upgrade-magic_room",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -473,6 +491,7 @@
       "image_amelioration": "upgrade-ludus",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -498,6 +517,7 @@
       "image_amelioration": "upgrade-ludus_force",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -523,6 +543,7 @@
       "image_amelioration": "upgrade-ludus_endurance",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -548,6 +569,7 @@
       "image_amelioration": "upgrade-ludus_speed",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -573,6 +595,7 @@
       "image_amelioration": "upgrade-ludus_dodge",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -598,6 +621,7 @@
       "image_amelioration": "upgrade-ludus_constitution",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -623,6 +647,7 @@
       "image_amelioration": "upgrade-survival_academy",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -648,6 +673,7 @@
       "image_amelioration": "upgrade-survival_fire",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -673,6 +699,7 @@
       "image_amelioration": "upgrade-survival_cold",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -698,6 +725,7 @@
       "image_amelioration": "upgrade-survival_lightning",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -723,6 +751,7 @@
       "image_amelioration": "upgrade-survival_poison",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -748,6 +777,7 @@
       "image_amelioration": "upgrade-survival_stealth",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -773,6 +803,7 @@
       "image_amelioration": "upgrade-blade_circle",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -798,6 +829,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -823,6 +855,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -848,6 +881,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -873,6 +907,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -900,6 +935,7 @@
         "Repère {deserteurs} % des déserteurs (Discrétion moyenne)"
       ],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -925,6 +961,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -950,6 +987,7 @@
       "image_amelioration": "upgrade-alchemy_lab",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -975,6 +1013,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1000,6 +1039,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1025,6 +1065,7 @@
       "image_amelioration": "upgrade-lumber_camp",
       "effets_niveau": [],
       "niveau_depart": 1,
+      "metier": null,
       "xp_travail": {
         "Force": 5,
         "Haches": 5,
@@ -1055,6 +1096,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1080,6 +1122,7 @@
       "image_amelioration": "upgrade-miners_guild",
       "effets_niveau": [],
       "niveau_depart": 1,
+      "metier": null,
       "xp_travail": {
         "Force": 5,
         "Pic de guerre": 5,
@@ -1109,6 +1152,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1134,6 +1178,7 @@
       "image_amelioration": "upgrade-terror_cave",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1159,6 +1204,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1184,6 +1230,7 @@
       "image_amelioration": "upgrade-pleasure_palace",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1209,6 +1256,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1234,6 +1282,7 @@
       "image_amelioration": "upgrade-dungeon",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1259,6 +1308,7 @@
       "image_amelioration": "upgrade-trainer_barn",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1284,6 +1334,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1309,6 +1360,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1334,6 +1386,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1359,6 +1412,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1384,6 +1438,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1409,6 +1464,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1434,6 +1490,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1459,6 +1516,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1484,6 +1542,7 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1509,6 +1568,7 @@
       "image_amelioration": "upgrade-canteen",
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
@@ -1534,16 +1594,17 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": null,
+      "metier": null,
       "xp_travail": null
     },
     {
       "code": "cabinetmaker",
       "nom": "Ébéniste",
       "description": "",
-      "niveaux": 1,
-      "prix_base": null,
-      "jours_base": null,
-      "penchant": "",
+      "niveaux": 10,
+      "prix_base": 300,
+      "jours_base": 2,
+      "penchant": "bois",
       "soins_par_niveau": 0,
       "fatigue_jours_par_niveau": 0,
       "mana_par_niveau": 0,
@@ -1554,21 +1615,26 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "l’Ébéniste",
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": 1,
+      "metier": {
+        "competence": "Travail du bois",
+        "matiere": "Bois",
+        "chez": "chez l’Ébéniste"
+      },
       "xp_travail": null
     },
     {
       "code": "blacksmith",
       "nom": "Forgeron",
       "description": "",
-      "niveaux": 1,
-      "prix_base": null,
-      "jours_base": null,
-      "penchant": "",
+      "niveaux": 10,
+      "prix_base": 300,
+      "jours_base": 2,
+      "penchant": "pierre",
       "soins_par_niveau": 0,
       "fatigue_jours_par_niveau": 0,
       "mana_par_niveau": 0,
@@ -1579,21 +1645,26 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Forgeron",
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": 1,
+      "metier": {
+        "competence": "Forge",
+        "matiere": "Métal",
+        "chez": "chez le Forgeron"
+      },
       "xp_travail": null
     },
     {
       "code": "pyrotechnist",
       "nom": "Pyrotechnicien",
       "description": "",
-      "niveaux": 1,
-      "prix_base": null,
-      "jours_base": null,
-      "penchant": "",
+      "niveaux": 10,
+      "prix_base": 300,
+      "jours_base": 2,
+      "penchant": "pierre",
       "soins_par_niveau": 0,
       "fatigue_jours_par_niveau": 0,
       "mana_par_niveau": 0,
@@ -1604,21 +1675,26 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Pyrotechnicien",
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": 1,
+      "metier": {
+        "competence": "Armes à feu & Explosifs",
+        "matiere": "Poudre",
+        "chez": "chez le Pyrotechnicien"
+      },
       "xp_travail": null
     },
     {
       "code": "tailor",
       "nom": "Couturier",
       "description": "",
-      "niveaux": 1,
-      "prix_base": null,
-      "jours_base": null,
-      "penchant": "",
+      "niveaux": 10,
+      "prix_base": 300,
+      "jours_base": 2,
+      "penchant": "bois",
       "soins_par_niveau": 0,
       "fatigue_jours_par_niveau": 0,
       "mana_par_niveau": 0,
@@ -1629,11 +1705,16 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Couturier",
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": 1,
+      "metier": {
+        "competence": "Couture",
+        "matiere": "Tissu",
+        "chez": "chez le Couturier"
+      },
       "xp_travail": null
     },
     {
@@ -1659,16 +1740,17 @@
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": 1,
+      "metier": null,
       "xp_travail": null
     },
     {
       "code": "jeweler",
       "nom": "Bijoutier",
       "description": "",
-      "niveaux": 1,
-      "prix_base": null,
-      "jours_base": null,
-      "penchant": "",
+      "niveaux": 10,
+      "prix_base": 300,
+      "jours_base": 2,
+      "penchant": "pierre",
       "soins_par_niveau": 0,
       "fatigue_jours_par_niveau": 0,
       "mana_par_niveau": 0,
@@ -1679,21 +1761,26 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Bijoutier",
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": 1,
+      "metier": {
+        "competence": "Joaillerie",
+        "matiere": "Bijoux",
+        "chez": "chez le Bijoutier"
+      },
       "xp_travail": null
     },
     {
       "code": "tanner",
       "nom": "Tanneur",
       "description": "",
-      "niveaux": 1,
-      "prix_base": null,
-      "jours_base": null,
-      "penchant": "",
+      "niveaux": 10,
+      "prix_base": 300,
+      "jours_base": 2,
+      "penchant": "bois",
       "soins_par_niveau": 0,
       "fatigue_jours_par_niveau": 0,
       "mana_par_niveau": 0,
@@ -1704,11 +1791,16 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Tanneur",
       "image_amelioration": null,
       "effets_niveau": [],
       "niveau_depart": 1,
+      "metier": {
+        "competence": "Travail du cuir",
+        "matiere": "Cuir",
+        "chez": "chez le Tanneur"
+      },
       "xp_travail": null
     }
   ],

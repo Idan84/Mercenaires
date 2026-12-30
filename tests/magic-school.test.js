@@ -104,8 +104,8 @@ assert.equal(school.places,true);
 for(const r of rooms) assert.equal(r.places,true,r.nom);
 // Ludus, Académie de la survie, Cercle des Fines Lames (Idan, 2026-11-03) : les places viendront avec leur entraînement.
 // La Grange du dresseur et ses Écuries (Idan, 2026-11-07) : des places pour les montures (places_par_niveau), pas pour des élèves.
-// Les ateliers du Village (Idan, 2026-12-30), sans prix : pas encore de fonction.
-for(const r of rows.filter(r=>!r.places)) assert.ok(["dispensary","baths","pleasure_palace","dungeon","trainer_barn","trainer_stables","trainer_kennel","canteen","cellar"].includes(r.code)||r.entraine||r.prix_base==null,r.code);
+// Les ateliers du Village (Idan, 2026-12-30) : sans prix, ou avec leur métier (lumber.js), sans salle d'entraînement.
+for(const r of rows.filter(r=>!r.places)) assert.ok(["dispensary","baths","pleasure_palace","dungeon","trainer_barn","trainer_stables","trainer_kennel","canteen","cellar"].includes(r.code)||r.entraine||r.prix_base==null||r.metier,r.code);
 const places=[];
 for(let n=0;n<=10;n++){ at("magic_room_water",n); places.push(rules.buildingPlaces(state,"magic_room_water")); }
 assert.deepEqual(places,[0,1,3,6,10,15,21,28,36,45,55]);

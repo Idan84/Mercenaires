@@ -24,7 +24,7 @@
   root.MercenairesLedger=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   const DUE=["salary","bonus","upkeep"];
-  const EARNED=["missions","bodyguard","palace","wood","stone"];
+  const EARNED=["missions","bodyguard","palace","wood","stone","craft"];
   const GOODS=["wood","stone"];
   const round=x=>Math.round((Number(x)||0)*100)/100;
   const sum=obj=>Object.values(obj||{}).reduce((a,b)=>a+(Number(b)||0),0);

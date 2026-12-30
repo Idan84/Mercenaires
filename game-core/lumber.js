@@ -26,6 +26,18 @@
 // « Parfait ») : course "palace", même affectation, sans test ni perte d'affinité (Idan, 2026-12-30). Chaque
 // matin, chacun rapporte Charisme × (1 + 0,2 × niveau de réputation) PO (camp.palace.reputation_weight ; niveau 1 à 15,
 // reputation-stars.json), × (1 + Charisme du Maître des plaisirs ÷ 200) s'il y en a un (camp.palace.master_divisor).
+//
+// Les ateliers du Village (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or, environ 75 Po à la
+// creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même généraliser ça
+// à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa "matière" et sa
+// compétence ») : course = le code de l'atelier (camp-buildings.json, metier), même affectation. Chaque matin :
+// - chacun forge 100 × (compétence ÷ 50)² PO (camp.craft.yield, skill_ref, exponent) ;
+// - les débouchés de l'atelier : 75 PO × niveau du Village (camp.craft.market_per_village), et chaque ouvrier en plus en
+//   ajoute la moitié de ce qu'a ajouté le précédent (« 3 Forgeron c'est 175%. 4, 187,5% ») ;
+// - l'or : ce qu'ils forgent, au plus les débouchés, partagé au prorata de ce que chacun forge ;
+// - le surplus de chacun, divisé par 2 (« on divise le surplus/2 »), s'accumule ; dès qu'il atteint la valeur d'un objet
+//   de la matière tiré au hasard, au tier ⌈niveau de l'atelier ÷ 2⌉ (« le T = Niveau de la forge / 2 », le plus haut tier
+//   connu au plus), l'objet va dans son sac (campaign.js le lui donne).
 (function(root,factory){
   const Stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
   const Words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
@@ -53,19 +65,35 @@
       notAssigned:"Il ne travaille pas au Palais."}}
   };
 
-  // course : "lumber" (Cabane, par défaut), "mine" (Guilde) ou "palace" (Palais des plaisirs).
+  // Les ateliers de métier : leur liste dans company.camp (craft_<code>) ; leur métier est dans camp-buildings.json.
+  const CRAFTS=["blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker"];
+  for(const hall of CRAFTS) COURSES[hall]={hall,key:"craft_"+hall,effect:"craft"};
+  // Les phrases d'un atelier, avec l'endroit où il travaille (« chez le Forgeron »).
+  function craftText(row){
+    const at=row?.metier?.chez||"à l’atelier";
+    return {noHall:"Il faut d’abord bâtir l’atelier.",already:`Il travaille déjà ${at}.`,full:`Plus de place ${at}.`,
+      tomorrow:`Il commence ${at} demain matin.`,working:`Il travaille ${at}.`,notAssigned:`Il ne travaille pas ${at}.`};
+  }
+
+  // course : "lumber" (Cabane, par défaut), "mine" (Guilde), "palace" (Palais des plaisirs) ou un atelier (CRAFTS).
   // camp : { buildingLevel(state, code), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un
   //          apprentissage, l'autre corvée), offField(state, m) (intendant, médecin, maîtres : à leur poste),
-  //          villageLevel(state), statOf(m, nom) → la valeur avec l'équipement, masterOf(state) → le Maître des plaisirs }
+  //          villageLevel(state), statOf(m, nom) → la valeur avec l'équipement, masterOf(state) → le Maître des plaisirs,
+  //          drawItem(matière, tier) → {tier, value, item} : un objet de la matière tiré au hasard, et sa valeur }
   //          (campaign.js).
   function createLumberRules({reference,random=Math.random,affinity=null,camp,course="lumber"}={}){
-    const COURSE=COURSES[course]||COURSES.lumber,T=COURSE.text,hall=COURSE.hall;
+    const COURSE=COURSES[course]||COURSES.lumber,hall=COURSE.hall;
+    const ROW=(reference?.campBuildings?.rows||[]).find(r=>r.code===hall)||null;
+    const T=COURSE.text||craftText(ROW);
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       hallDivisor:k("camp.resources.hall_divisor",100),
       workerYield:k("camp.resources.worker_yield",40),forceRef:k("camp.resources.worker_force_ref",50),
       forceExponent:k("camp.resources.worker_force_exponent",2),
-      reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200)
+      reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200),
+      craftYield:k("camp.craft.yield",100),craftSkillRef:k("camp.craft.skill_ref",50),craftExponent:k("camp.craft.exponent",2),
+      marketPerVillage:k("camp.craft.market_per_village",75),marketExtraShare:k("camp.craft.market_extra_share",0.5),
+      surplusShare:k("camp.craft.surplus_share",0.5),tierDivisor:k("camp.craft.tier_divisor",2)
     };
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
@@ -149,7 +177,35 @@
     const hallFactor=state=>1+((Number(camp.buildingLevel(state,hall))||0)+(Number(camp.villageLevel?.(state))||0))/C.hallDivisor;
     // L'XP de chaque ouvrier, chaque matin de travail (camp-buildings.json, xp_travail ; Idan, 2026-12-30 : « Les
     // bûcherons et les mineurs gagnent de l'xp ! ») ; campaign.js l'applique.
-    const xpGains=(reference?.campBuildings?.rows||[]).find(r=>r.code===hall)?.xp_travail||null;
+    const xpGains=ROW?.xp_travail||null;
+
+    // Un atelier : ce que forge un ouvrier (sa compétence du métier), les débouchés pour n ouvriers, le tier de ses objets.
+    const METIER=ROW?.metier||null;
+    const craftSkill=m=>Number(m?.skills?.craft?.[METIER?.competence])||0;
+    const craftOutput=m=>METIER?Math.round(C.craftYield*Math.pow(Math.max(0,craftSkill(m))/C.craftSkillRef,C.craftExponent)):0;
+    function marketFactor(workers){
+      let factor=0,share=1;
+      for(let i=0;i<workers;i++){ factor+=share; share*=C.marketExtraShare; }
+      return factor;
+    }
+    const market=(state,workers)=>C.marketPerVillage*(Number(camp.villageLevel?.(state))||0)*marketFactor(workers);
+    // Le plus haut tier connu (economy.item_value.tier_N_multiplier) : le T5 viendra (« un fall back sur T4 »).
+    const MAX_TIER=(()=>{ let t=1; while(Tables.constant(reference,`economy.item_value.tier_${t+1}_multiplier`,null)!=null) t++; return t; })();
+    const craftTier=state=>Math.min(MAX_TIER,Math.max(1,Math.ceil((Number(camp.buildingLevel(state,hall))||0)/C.tierDivisor)));
+    // Le surplus d'un ouvrier vers les objets de son sac : l'objet qu'il prépare (tiré au hasard, au tier de l'atelier) lui
+    // revient dès que son cumul en atteint la valeur.
+    function forgeItems(state,entry,surplus){
+      entry.stock=(Number(entry.stock)||0)+surplus*C.surplusShare;
+      const tier=craftTier(state),items=[];
+      for(let n=0;n<50;n++){
+        if(!entry.next||entry.next.tier!==tier) entry.next=camp.drawItem?.(METIER.matiere,tier)||null;
+        if(!entry.next||!(entry.next.value>0)||entry.stock<entry.next.value) break;
+        entry.stock-=entry.next.value;
+        items.push(entry.next.item);
+        entry.next=null;
+      }
+      return items;
+    }
     const force=m=>camp.statOf?Number(camp.statOf(m,"Force"))||0:stat(m,"Force");
     const workerOutput=(state,m)=>Math.round(C.workerYield*Math.pow(Math.max(0,force(m))/C.forceRef,C.forceExponent)*hallFactor(state));
     // Chaque matin : ceux qui travaillent aujourd'hui rapportent. Blessé, il garde son travail sans y travailler ; un fatigué
@@ -166,6 +222,20 @@
         state.company.gold=(Number(state.company.gold)||0)+gold;
         return {workers:report,gold,xp:xpGains};
       }
+      // Un atelier : l'or, au plus les débouchés, au prorata ; le surplus vers son sac.
+      if(COURSE.effect==="craft"){
+        for(const r of report) r.output=craftOutput(r.mercenary);
+        const made=report.reduce((sum,r)=>sum+r.output,0),cap=market(state,report.length);
+        const ratio=made>cap?cap/made:1;
+        let gold=0;
+        for(const r of report){
+          r.gold=Math.round(r.output*ratio);
+          gold+=r.gold;
+          r.items=forgeItems(state,entryOf(state,r.id),r.output-r.gold);
+        }
+        state.company.gold=(Number(state.company.gold)||0)+gold;
+        return {workers:report,gold,market:Math.round(cap),tier:craftTier(state),matiere:METIER?.matiere||null,xp:xpGains};
+      }
       // Cabane et Guilde : du bois ou de la pierre, ce que rapportent ses ouvriers.
       const resource=COURSE.resource;
       let total=0;
@@ -175,8 +245,9 @@
     }
 
     return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
-      reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains};
+      reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains,
+      metier:METIER,craftOutput,marketFactor,market,craftTier};
   }
 
-  return {createLumberRules,HALL,COURSES};
+  return {createLumberRules,HALL,COURSES,CRAFTS};
 });

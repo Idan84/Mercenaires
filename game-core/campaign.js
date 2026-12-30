@@ -1096,11 +1096,27 @@
       // Un seul rôle (Idan, 2026-12-30) : lui donner ce travail lui retire l'autre (roles.js).
       leaveRole:(state,id)=>{ const m=rosterOf(state).find(x=>x.id===id); if(m&&Roles) Roles.vacate(state,m,{keep:"work:"+course}); },
       busyElsewhere:(state,id)=>dungeonRules?.busyReason(state,id)||null,
-      masterOf:masterOnDuty("pleasureMaster")}}):null;
+      masterOf:masterOnDuty("pleasureMaster"),drawItem:(matiere,tier)=>drawCraftItem(matiere,tier)}}):null;
     const lumberjacks=campWorkRules("lumber");
     const miners=campWorkRules("mine");
     // Palais des plaisirs (Idan, 2026-11-04) : on y fait travailler des mercenaires, qui rapportent de l'or.
     const palaceWorkers=campWorkRules("palace");
+    // Les ateliers du Village et leur métier (Idan, 2026-12-30 ; lumber.js, CRAFTS) : Forgeron, Tanneur, Bijoutier,
+    // Couturier, Pyrotechnicien, Ébéniste.
+    const craftWorkers=Lumber?Object.fromEntries(Lumber.CRAFTS.map(code=>[code,campWorkRules(code)])):{};
+    // Les objets d'une matière (doc 05, matiere), dans toutes les tables d'objets, tirés à chances égales ; leur valeur
+    // (item-value.js) dit quand le surplus d'un ouvrier les paie.
+    const ITEM_TABLES=[["weapons","weapon"],["baseArmors","armor"],["helmets","helmet"],["boots","boots"],["belts","belt"],
+      ["amulets","amulet"],["capes","cape"],["gloves","gloves"],["pants","pants"],["rings","ring"]];
+    const itemsOfMatter=matiere=>ITEM_TABLES.flatMap(([table,type])=>(reference?.[table]?.rows||[])
+      .filter(r=>r.matiere===matiere).map(r=>({type,name:r.nom})));
+    function drawCraftItem(matiere,tier){
+      const list=itemsOfMatter(matiere);
+      if(!list.length||typeof generator?.createItemByName!=="function") return null;
+      const pick=list[Math.min(list.length-1,Math.floor(random()*list.length))];
+      const item=generator.createItemByName(pick.type,pick.name,tier);
+      return item?{tier,value:itemValues?itemValues.value(item):0,item}:null;
+    }
     // L'ordre d'inscription est celui des raisons affichées.
     // Le Cachot (Idan, 2026-11-04 ; règles : dungeon.js) : en y entrant, il perd son poste, quitte sa corvée et son
     // apprentissage (les règles de chacun : sortir de l'École coûte ce que ça coûte) ; il y reste jusqu'à ce qu'on le libère.
@@ -1390,6 +1406,7 @@
     const guardAgenda={busyReason:(state,id)=>guardContractOf(state,{id})?guardReason(rosterOf(state).find(x=>x.id===id)):null};
     agenda?.add("dungeon",dungeonRules).add("guard",guardAgenda).add("spell",spellStudy).add("armor",armorStudy).add("poison",poisonStudy).add("taming",tamingRules)
       .add("lumber",lumberjacks,{chore:true}).add("mine",miners,{chore:true}).add("palace",palaceWorkers,{chore:true});
+    for(const [code,rules] of Object.entries(craftWorkers)) agenda?.add(code,rules,{chore:true});
     // Ce qui le retient demain (mission, garde du corps : au jour J, on organise J+1) ; une corvée, tant qu'on ne l'a pas
     // retiré (Idan, 2026-11-04).
     const studyBusy=(state,m)=>m&&agenda?agenda.tomorrowReason(state,m.id):null;
@@ -1397,7 +1414,7 @@
     // bref qui sont au camp, faut qu'ils puissent partir le lendemain sans les retirer » ; « En pause ») : un apprentissage
     // ou un dressage attend son retour (spell-study.js, armor-study.js, taming.js) ; sa corvée et sa salle aussi (Idan,
     // 2026-12-30). Seul le Cachot retient un mercenaire.
-    const CHORE_RULES=()=>({lumber:lumberjacks,mine:miners,palace:palaceWorkers});
+    const CHORE_RULES=()=>({lumber:lumberjacks,mine:miners,palace:palaceWorkers,...craftWorkers});
     function missionBlocker(state,m){ return m&&dungeonRules?dungeonRules.busyReason(state,m.id)||null:null; }
     // Son activité au camp, pour le cartouche de l'écran de mission : {key, reason, chore} ou null.
     function campActivityOf(state,m){
@@ -1621,7 +1638,13 @@
       }
       // L'XP du travail (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! ») : chaque ouvrier qui a
       // travaillé ce matin (camp-buildings.json, xp_travail) ; l'onglet Évolution note « Travail ».
-      for(const done of [lumber,mine,palace]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,done.xp,"travail");
+      // Les ateliers (Idan, 2026-12-30) : l'or de la journée, et les objets du surplus dans le sac de chacun.
+      const crafts=Object.fromEntries(Object.entries(craftWorkers).map(([code,rules])=>[code,rules?rules.morning(state):null]));
+      for(const done of Object.values(crafts)) for(const w of done?.workers||[]) if(w.mercenary){
+        if(ledgerRules) ledgerRules.addEarned(w.mercenary,"craft",w.gold,state.day);
+        for(const item of w.items||[]) (w.mercenary.items||(w.mercenary.items=[])).push({...item,owner:w.mercenary.id,slot:null});
+      }
+      for(const done of [lumber,mine,palace,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,done.xp,"travail");
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.
@@ -1666,7 +1689,7 @@
         const gains=progressRules.highlights(m,state.day,1,5);
         if(gains.length) progress.push({id:m.id,mercenary:m,gains});
       }
-      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,village,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,guard,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
+      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,village,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,crafts,guard,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
     }
 
     // Recharge du mana (doc 12 ; Idan, 2026-10-25) : chaque jour, pour les membres présents au camp, pas pour ceux qui sont
@@ -2276,7 +2299,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,placesAt,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,roleOf,roleName,hasRole,roleNames,guardRules,villageLevel,guardContracts,guardContractOf,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,roleOf,roleName,hasRole,roleNames,guardRules,villageLevel,guardContracts,guardContractOf,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,craftWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,

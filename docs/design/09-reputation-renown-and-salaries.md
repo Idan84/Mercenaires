@@ -256,7 +256,8 @@ Le jeu tient, pour chaque membre, depuis son arrivée (un membre d'une partie d'
 - **ce qu'il rapporte** (« On fait un camembert avec Garde du corps / Maison des plaisirs / Missions (au prorata de
   l'argent gagné incluant le butin et divisant par le nombre de mercenaires envoyés) ») : la récompense d'une mission,
   l'or du coffre et la valeur du butin, partagés entre les mercenaires envoyés ; le paiement d'une garde du corps, de
-  même ; l'or de la Maison des plaisirs ; le bois et la pierre de ses corvées, à leur prix du jour (« Il faudra compter à
+  même ; l'or de la Maison des plaisirs ; l'or de son atelier (« Artisanat », doc 11) ; le bois et la pierre de ses
+  corvées, à leur prix du jour (« Il faudra compter à
   la valeur du jour » ; « Mets 1 PO par unité pour l'instant. On ajustera plus tard » : constantes
   `economy.resources.wood_price` et `economy.resources.stone_price`) ;
 - **sa rentabilité**, en PO par jour : (ce qu'il rapporte − ce qu'il coûte) ÷ ses jours suivis (« on va pas demander à

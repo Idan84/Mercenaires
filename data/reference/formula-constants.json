@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 536,
+  "row_count": 543,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3103,6 +3103,62 @@
       "code": "camp.resources.worker_force_exponent",
       "description": "Voir camp.resources.worker_yield : 1 = linéaire ; 2 = deux fois plus fort, quatre fois plus de bois.",
       "formule": "Bois et pierre",
+      "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — production",
+      "code": "camp.craft.yield",
+      "description": "Ateliers du Village : ce que forge chaque ouvrier par jour, en PO = ce nombre × (compétence du métier ÷ référence) ^ exposant (Idan, 2026-12-30 : « une formule ou le forgeron rapporte en Or, environ 75 Po à la creation » ; « Soit il est mauvais et ça marche pas (comme les bucherons) »).",
+      "formule": "Ateliers du Village",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — compétence de référence",
+      "code": "camp.craft.skill_ref",
+      "description": "Ateliers : la compétence de référence (100 PO forgés à 50).",
+      "formule": "Ateliers du Village",
+      "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — exposant de la compétence",
+      "code": "camp.craft.exponent",
+      "description": "Ateliers : l'exposant de la compétence (un mauvais ouvrier ne forge presque rien).",
+      "formule": "Ateliers du Village",
+      "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — débouchés par niveau du Village",
+      "code": "camp.craft.market_per_village",
+      "description": "Ateliers : les débouchés d'un atelier, en PO par jour, par niveau du Village (Idan, 2026-12-30 : « c'est limité par ses débouchés commerciaux »). L'or rapporté ne les dépasse pas.",
+      "formule": "Ateliers du Village",
+      "valeur": 75,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — clientèle d'un ouvrier en plus",
+      "code": "camp.craft.market_extra_share",
+      "description": "Ateliers : chaque ouvrier en plus ajoute aux débouchés cette part de ce qu'a ajouté le précédent (Idan, 2026-12-30 : « chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4, 187,5% ») : 100 %, 150 %, 175 %… vers 200 %.",
+      "formule": "Ateliers du Village",
+      "valeur": 0.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — part du surplus en objets",
+      "code": "camp.craft.surplus_share",
+      "description": "Ateliers : la part du surplus (ce qu'il forge au-delà des débouchés) qui devient des objets de la matière dans son sac (Idan, 2026-12-30 : « on divise le surplus/2 ») ; le reste est perdu.",
+      "formule": "Ateliers du Village",
+      "valeur": 0.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — tier des objets",
+      "code": "camp.craft.tier_divisor",
+      "description": "Ateliers : le tier des objets du surplus = niveau de l'atelier ÷ ce nombre, arrondi au supérieur (Idan, 2026-12-30 : « le T = Niveau de la forge / 2 » ; « il y aura des T5 […] tu peux coder un fall back sur T4 ») : le plus haut tier connu au plus.",
+      "formule": "Ateliers du Village",
       "valeur": 2,
       "version": "V1"
     },

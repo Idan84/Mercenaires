@@ -1,0 +1,144 @@
+"use strict";
+// node tests/crafts.test.js
+// Les ateliers du Village et leur métier (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or,
+// environ 75 Po à la creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ;
+// « chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4, 187,5% » ; « on divise le
+// surplus/2 mais on fait que le T = Niveau de la forge / 2 » ; « L'atelier a 10 niveaux » ; « On va même généraliser ça à
+// tous les métiers ») : règles (lumber.js), branchement (campaign.js), rôles (roles.js), données.
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const {createGenerator}=require("../game-core/mercenary-generator.js");
+const {createTavernRules}=require("../game-core/tavern.js");
+const {createCampaignRules}=require("../game-core/campaign.js");
+const Lumber=require("../game-core/lumber.js");
+const Roles=require("../game-core/roles.js");
+
+const ROOT=path.resolve(__dirname,"..");
+const source=fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8");
+const block=source.slice(source.indexOf("REFERENCE_FILES"),source.indexOf("};",source.indexOf("REFERENCE_FILES")));
+const files=Object.fromEntries([...block.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)"/gm)].map(m=>[m[1],m[2]]));
+const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
+const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
+const row=code=>reference.campBuildings.rows.find(r=>r.code===code);
+
+// Les données : six ateliers de métier, leur compétence et leur matière, 10 niveaux au prix de la Cabane (« parfait ») ;
+// l'Enchanteur n'a pas de matière, il reste sans fonction.
+const METIERS={blacksmith:["Forge","Métal","pierre"],tanner:["Travail du cuir","Cuir","bois"],jeweler:["Joaillerie","Bijoux","pierre"],
+  tailor:["Couture","Tissu","bois"],pyrotechnist:["Armes à feu & Explosifs","Poudre","pierre"],cabinetmaker:["Travail du bois","Bois","bois"]};
+assert.deepEqual(Lumber.CRAFTS,Object.keys(METIERS));
+for(const [code,[competence,matiere,penchant]] of Object.entries(METIERS)){
+  const r=row(code);
+  assert.deepEqual([r.metier.competence,r.metier.matiere,r.niveaux,r.prix_base,r.jours_base,r.penchant,r.niveau_depart,r.places],
+    [competence,matiere,10,row("lumber_camp").prix_base,row("lumber_camp").jours_base,penchant,1,false],code);
+  assert.match(r.metier.chez,/^chez l(e |’)/,code);
+}
+assert.deepEqual([row("enchanter").metier,row("enchanter").niveaux],[null,1]);
+assert.deepEqual(["yield","skill_ref","exponent","market_per_village","market_extra_share","surplus_share","tier_divisor"]
+  .map(k=>constant("camp.craft."+k)),[100,50,2,75,0.5,0.5,2]);
+assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
+assert.equal(reference.roleNames.row_count,reference.roleNames.rows.length);
+
+let seed=41;
+const genRandom=()=>((seed=(seed*16807)%2147483647)/2147483647);
+const generator=createGenerator(reference,{random:genRandom,nameGenerator:(people,id)=>people+" "+id});
+let dice=[];
+const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,
+  random:()=>dice.length?dice.shift():0});
+const forge=rules.craftWorkers.blacksmith;
+const captain=generator.createCaptain({id:1});
+const state=rules.createCampaign({captain,squad:[2,3,4,5].map(id=>generator.createMercenary({id,captain}))});
+const [, a, b, c, d]=state.company.roster;
+const setForge=(m,v)=>{ m.skills.craft.Forge=v; };
+
+// La formule : 100 × (Forge ÷ 50)² ; les débouchés pour 1 à 4 ouvriers : 100 %, 150 %, 175 %, 187,5 %.
+setForge(a,50);
+assert.equal(forge.craftOutput(a),100);
+setForge(a,47);
+assert.equal(forge.craftOutput(a),88,"un forgeron médian");
+setForge(a,34);
+assert.equal(forge.craftOutput(a),46,"un mauvais");
+assert.deepEqual([1,2,3,4].map(n=>forge.marketFactor(n)),[1,1.5,1.75,1.875]);
+assert.equal(rules.villageLevel(state),1);
+assert.equal(forge.market(state,1),75,"75 PO au Village 1");
+
+// Les places : la règle de tous les lieux (1 au niveau 1) ; un rôle de Travail, sans refus ; le capitaine, non.
+assert.equal(forge.slots(state),1);
+assert.equal(forge.canSend(state,captain).ok,false);
+assert.equal(forge.send(state,a.id).accepted,true);
+assert.equal(forge.send(state,b.id).reason,"Plus de place chez le Forgeron.");
+const roles=Roles.createRoles({reference});
+assert.equal(roles.workOf(state,a),"blacksmith");
+assert.equal(roles.nameOf("blacksmith",a),Roles.createRoles({reference}).nameOf("blacksmith",a));
+assert.match(roles.nameOf("blacksmith",null),/^Forgeron/);
+assert.equal(forge.busyReason(state,a.id),"Il commence chez le Forgeron demain matin.");
+
+// Le matin : un forgeron médian rapporte 75 PO (les débouchés), et la moitié de son surplus (13 ÷ 2) s'accumule.
+setForge(a,47);
+let [morning]=rules.advanceTime(state,1);
+let done=morning.crafts.blacksmith;
+assert.deepEqual([done.workers.map(w=>[w.id,w.output,w.gold]),done.gold,done.market,done.tier,done.matiere],
+  [[[a.id,88,75]],75,75,1,"Métal"]);
+assert.equal(a.ledger.earned.craft,75,"son livre de comptes : 75 PO d'artisanat");
+assert.equal(forge.entryOf(state,a.id).stock,6.5,"(88 − 75) ÷ 2");
+assert.equal(forge.busyReason(state,a.id),"Il travaille chez le Forgeron.");
+
+// Le surplus paie un objet en métal du tier de l'atelier, qui va dans son sac.
+const bag=m=>(m.items||[]).filter(i=>i.owner===m.id&&!Object.values(m.equipment?.slots||{}).includes(i.id));
+const before=bag(a).length;
+const next=forge.entryOf(state,a.id).next;
+assert.ok(next&&next.tier===1&&next.value>0,"l'objet qu'il prépare");
+const matterOf=item=>{
+  for(const t of ["weapons","baseArmors","helmets","boots","belts","amulets","capes","gloves","pants","rings"]){
+    const r=(reference[t]?.rows||[]).find(x=>x.nom===item.name);
+    if(r) return r.matiere;
+  }
+  return null;
+};
+assert.equal(matterOf(next.item),"Métal");
+forge.entryOf(state,a.id).stock=next.value;
+[morning]=rules.advanceTime(state,1);
+done=morning.crafts.blacksmith;
+assert.equal(done.workers[0].items.length,1);
+assert.equal(bag(a).length,before+1,"dans son sac");
+const made=bag(a).at(-1);
+assert.deepEqual([made.name,made.tier,made.owner,made.slot],[next.item.name,1,a.id,null]);
+
+// Deux forgerons : débouchés × 1,5, l'or au prorata de ce que chacun forge.
+state.company.camp.buildings.blacksmith.level=2;
+assert.equal(forge.slots(state),3,"1 + 2 places");
+setForge(b,64);setForge(a,64);
+assert.equal(forge.send(state,b.id).accepted,true);
+rules.advanceTime(state,1);
+[morning]=rules.advanceTime(state,1);
+done=morning.crafts.blacksmith;
+assert.deepEqual(done.workers.map(w=>[w.output,w.gold]),[[164,56],[164,56]],"112,5 PO partagés");
+assert.equal(done.market,113);
+
+// Le tier : ⌈niveau ÷ 2⌉, le plus haut connu (T4) au plus (« un fall back sur T4 »).
+for(const [level,tier] of [[1,1],[2,1],[3,2],[4,2],[5,3],[7,4],[8,4],[9,4],[10,4]]){
+  state.company.camp.buildings.blacksmith.level=level;
+  assert.equal(forge.craftTier(state),tier,"niveau "+level);
+}
+state.company.camp.buildings.blacksmith.level=3;
+forge.entryOf(state,a.id).next=null;
+rules.advanceTime(state,1);
+assert.equal(forge.entryOf(state,a.id).next.tier,2,"il prépare un T2");
+
+// Le livre de comptes : l'or de l'atelier, source « craft » (Artisanat).
+assert.equal(reference.characterSheetCopy.contrat.sources.craft,"Artisanat");
+
+// Un autre métier : le Tanneur, sa compétence et des objets de cuir.
+const tanner=rules.craftWorkers.tanner;
+c.skills.craft["Travail du cuir"]=50;
+assert.equal(tanner.send(state,c.id).accepted,true);
+rules.advanceTime(state,1);
+[morning]=rules.advanceTime(state,1);
+assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold]),[[100,75]]);
+assert.equal(matterOf(tanner.entryOf(state,c.id).next.item),"Cuir");
+
+// Le retirer : libre ; son cumul est perdu.
+assert.equal(forge.withdraw(state,b.id).ok,true);
+assert.equal(roles.workOf(state,b),null);
+
+console.log("Ateliers : 6 métiers, 100 × (compétence ÷ 50)², débouchés 75 × Village (100/150/175 %…), prorata, surplus ÷ 2 en objets de la matière au tier ⌈niveau ÷ 2⌉ — OK");

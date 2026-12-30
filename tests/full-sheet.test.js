@@ -1010,7 +1010,7 @@ assert.match(ui,/entretien=S\?S\.mountsOf\(st\)\.filter\(item=>S\.ownerOf\(st,it
 assert.match(ui,/const recettes=L\?\.earned\|\|0,depenses=L\?\.cost\|\|0,haut=Math\.max\(recettes,depenses\)\|\|1;/);
 {
   const contrat=JSON.parse(read("data/reference/character-sheet-copy.json")).contrat;
-  assert.deepEqual(contrat.sources,{missions:"Missions",bodyguard:"Garde du corps",palace:"Maison des plaisirs",wood:"Bois",stone:"Pierre"});
+  assert.deepEqual(contrat.sources,{missions:"Missions",bodyguard:"Garde du corps",palace:"Maison des plaisirs",craft:"Artisanat",wood:"Bois",stone:"Pierre"});
   assert.deepEqual(contrat.goods,{wood:"bois",stone:"pierre"});
 }
 

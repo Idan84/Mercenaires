@@ -16,7 +16,7 @@
       "source": "Le nom affiché ; {masculin|féminin}"
     }
   ],
-  "row_count": 8,
+  "row_count": 14,
   "rows": [
     {
       "cle": "officer",
@@ -52,6 +52,36 @@
       "cle": "palace",
       "famille": "Travail",
       "nom": "{Homme de joie|Fille de joie}"
+    },
+    {
+      "cle": "blacksmith",
+      "famille": "Travail",
+      "nom": "{Forgeron|Forgeronne}"
+    },
+    {
+      "cle": "tanner",
+      "famille": "Travail",
+      "nom": "{Tanneur|Tanneuse}"
+    },
+    {
+      "cle": "jeweler",
+      "famille": "Travail",
+      "nom": "{Bijoutier|Bijoutière}"
+    },
+    {
+      "cle": "tailor",
+      "famille": "Travail",
+      "nom": "{Couturier|Couturière}"
+    },
+    {
+      "cle": "pyrotechnist",
+      "famille": "Travail",
+      "nom": "{Pyrotechnicien|Pyrotechnicienne}"
+    },
+    {
+      "cle": "cabinetmaker",
+      "famille": "Travail",
+      "nom": "Ébéniste"
     },
     {
       "cle": "guard",

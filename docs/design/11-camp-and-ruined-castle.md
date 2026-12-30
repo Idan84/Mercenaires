@@ -588,8 +588,39 @@ peux déplacer le labo d'alchimie dans le village ») ; il reste à construire, 
 (Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier / Enchanteur/ Bijoutier /
 Tanneur ») : avec le Labo (l'Alchimie), un lieu par métier de l'Artisanat, dans cet ordre Travail du bois, Forge, Armes
 à feu & Explosifs, Couture, Enchantement, Joaillerie et Travail du cuir. Ils sont **au niveau 1 dès le début d'une
-partie** (« Niveau 1 d'office ») ; sans prix ni niveau suivant, ils ne sont pas dans Construction. Leur page n'a que
-son titre pour l'instant : pas encore de fonction.
+partie** (« Niveau 1 d'office »). Leur page n'a que son titre pour l'instant. L'Enchanteur, sans prix ni niveau suivant,
+n'a pas encore de fonction ; les six autres ont leur métier (ci-dessous).
+
+**Les métiers des ateliers** (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or, environ 75 Po
+à la creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même
+généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa
+"matière" et sa compétence ») ; règles : `game-core/lumber.js`, données : `camp-buildings.json` (`metier`) :
+
+| Atelier | Compétence | Matière |
+|---|---|---|
+| Forgeron | Forge | Métal |
+| Tanneur | Travail du cuir | Cuir |
+| Bijoutier | Joaillerie | Bijoux |
+| Couturier | Couture | Tissu |
+| Pyrotechnicien | Armes à feu & Explosifs | Poudre |
+| Ébéniste | Travail du bois | Bois |
+
+- **10 niveaux** (« L'atelier a 10 niveaux »), au prix de la Cabane et de la Guilde (« Le prix des 10 niveaux :
+  parfait ») : plutôt de la pierre pour le Forgeron, le Bijoutier et le Pyrotechnicien, plutôt du bois pour les trois
+  autres. Ses places : la règle de tous les lieux (1 + 2 + … + niveau). Un rôle de Travail, sans refus (Forgeron,
+  Tanneuse…) ; le capitaine, non.
+- **Ce que forge chaque ouvrier**, chaque matin : **100 × (compétence ÷ 50)²** PO (« Soit il est mauvais et ça marche
+  pas (comme les bucherons) ») : 46 à 34, 88 à 47 (la médiane), 164 à 64.
+- **Les débouchés** de l'atelier : **75 PO × niveau du Village**, puis chaque ouvrier en plus en ajoute la moitié de ce
+  qu'a ajouté le précédent (« chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4,
+  187,5% ») : 100 %, 150 %, 175 %, 187,5 %… vers 200 %.
+- **L'or** : ce qu'ils forgent, au plus les débouchés, partagé au prorata de ce que chacun forge. Un forgeron médian
+  rapporte 75 PO au début.
+- **Le surplus** (ce qu'il forge au-delà de sa part) : **divisé par 2** (« on divise le surplus/2 »), il s'accumule ;
+  dès qu'il atteint la valeur d'un objet de la matière tiré au hasard (toutes familles d'objets), au tier
+  **⌈niveau de l'atelier ÷ 2⌉** (« le T = Niveau de la forge / 2 » ; « il y aura des T5 […] un fall back sur T4 »),
+  l'objet va dans **son sac**. Retiré de l'atelier, il perd ce qu'il avait accumulé.
+- Son livre de comptes note l'or sous « Artisanat ». Son XP viendra plus tard.
 
 **La Cabane du bûcheron** — salle principale **Le Billot** : **Haches** (« On fend du bois toute la journée. Le bois,
 lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (Idan,

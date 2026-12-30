@@ -2845,7 +2845,115 @@
       "type": "remplacer",
       "master": "assets-src/Equipements/Armes/Pic_guerre_3_20261024045104.png",
       "le": "2026-12-30"
+    },
+    {
+      "id": "png-cfbfccccc713",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-de-vitesse-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_vitesse_3_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-df3cf6e65d68",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-de-perception-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_perception_4_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-8a4fd6b50d6c",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-de-vitesse-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_vitesse_1_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-d1f7b8344f33",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-de-vitesse-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_vitesse_2_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-f93553d6b95e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-de-perception-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_perception_3_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-6d0e835aabee",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-de-perception-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_perception_2_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-df90bc6bcdc1",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-d-esquive-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_esquive_4_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-1e783f727dc4",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-de-perception-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_perception_1_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-3646aa486d59",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-d-esquive-2.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_esquive_2_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-af5e35fb62ee",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-d-esquive-3.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_esquive_3_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-ed3da827fe49",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-d-esquive-1.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_esquive_1_20261024101900.png",
+      "le": "2026-12-30"
+    },
+    {
+      "id": "png-c8eb14c6330e",
+      "statut": "integre",
+      "famille": "objets",
+      "cible": "assets/equipment-large/bottes/bottes-de-vitesse-4.webp",
+      "type": "remplacer",
+      "master": "assets-src/Equipements/Bottes/Bottes_vitesse_4_20261024101900.png",
+      "le": "2026-12-30"
     }
   ],
-  "row_count": 315
+  "row_count": 327
 }

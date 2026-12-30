@@ -117,7 +117,7 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `cantine` | La Cantine (article, titre « Cantine », sans header) | `plat_nom`, `plat_image`, `plat_phrase`, `changer_menu`, section « Amélioration de la Cantine » (`boissons`, `ameliorer`) |
 | `dortoir` | Le Dortoir (div, sans header ; sous-titre `sous_titre_dortoir`) | `jauge_dortoir`, `quartiers_dortoir`, `lieutenants_dortoir`, `filet`, groupe (`mes_mercenaires`, `construction_dortoir`) |
 | `construction_dortoir` | Le parchemin Construction du Dortoir (sans sous-titre) | `fermer_construction`, `chantier_dortoir`, `esclaves`, groupe (`agrandir_dortoir`, `ameliorer_dortoir`, `quartier_dortoir`, `chambre_vip`) |
-| `village` | Le Village (titre « Village », sans sous-titre) ; tableau : la Cabane du bûcheron, la Guilde des mineurs | aucune pour l'instant |
+| `village` | Le Village (titre « Village », sans sous-titre) ; tableau : la Cabane du bûcheron, la Guilde des mineurs, le Labo d'alchimie | aucune pour l'instant |
 
 ## Le tableau du centre
 

@@ -69,7 +69,8 @@ assert.equal(P.pageOf("dungeon").cle,"cachot");
 // La Cabane et la Guilde au template (Idan, 2026-12-30), au Village ; la Cave, pas encore.
 for(const code of ["lumber_camp","miners_guild"]) assert.equal(P.pageOf(code).cle,"batiment_entrainement",code);
 assert.equal(P.pageOf("cellar"),null);
-assert.deepEqual([P.pageOf("village").cle,P.pageOf("village").tableau],["village",["lumber_camp","miners_guild"]]);
+// Le Labo d’alchimie y passe aussi (Idan, 2026-12-30 : « Tu peux déplacer le labo d’alchimie dans le village »).
+assert.deepEqual([P.pageOf("village").cle,P.pageOf("village").tableau],["village",["lumber_camp","miners_guild","alchemy_lab"]]);
 
 // Le rendu : l'en-tête, les briques dans l'ordre, le menu, puis les panneaux et les fenêtres.
 let html=P.render(P.pageOf("ludus"),{c:{},code:"ludus",plans:true});

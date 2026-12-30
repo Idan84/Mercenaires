@@ -521,7 +521,8 @@ vue avec guilde des mineurs et cabane du bucheron. On va les mettre au niveau 1 
 picto Village de la barre du bas (le petit village, l'ancienne icône de Construction ; Construction attend la sienne)
 ouvre sa vue : le fond noir, son parchemin, et au centre le tableau de ses bâtiments (doc 23), la Cabane du bûcheron et
 la Guilde des mineurs. Toutes deux sont **au niveau 1 dès le début d'une partie** (`camp-buildings.json`,
-`niveau_depart`) et ne sont plus dans le menu du Château.
+`niveau_depart`) et ne sont plus dans le menu du Château. Le **Labo d'alchimie** y passe aussi (Idan, 2026-12-30 : « Tu
+peux déplacer le labo d'alchimie dans le village ») ; il reste à construire, comme avant.
 
 **La Cabane du bûcheron** — salle principale **Le Billot** : **Haches** (« On fend du bois toute la journée. Le bois,
 lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (corvée, Idan,

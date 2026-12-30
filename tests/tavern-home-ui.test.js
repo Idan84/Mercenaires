@@ -3,6 +3,8 @@
 // Accueil de la Taverne (Idan, 2026-10-21, puis 2026-11-11 : le menu passe dans la barre du bas) ; le dialogue du
 // tavernier, façon jeu de rôle ; bière et tournée débitent l'or et passent au journal.
 const assert=require("node:assert/strict");
+// Les tirages au hasard (game-core/random.js) : la portée globale où tournent les fonctions de l'interface.
+require("../game-core/random.js");
 const fs=require("node:fs");
 const path=require("node:path");
 const root=path.resolve(__dirname,"..");

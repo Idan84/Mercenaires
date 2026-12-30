@@ -23,6 +23,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombatStyle=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const mean=values=>values.length?values.reduce((s,x)=>s+x,0)/values.length:0;
   const LEVELS=["normal","vétéran","d’élite"];
@@ -36,10 +38,7 @@
   const CONTACT_EFFECTS=new Set(["arme_elementaire","aura_de_feu"]);
 
   function createCombatStyleRules({reference,engine,magic,profile,missions,ports,chooseDomain}={}){
-    const constant=(code,fallback)=>{
-      const value=Number(rows(reference?.formulaConstants).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    };
+    const constant=Tables.constants(reference);
     const K={boost:constant("fiche.style.magic_weapon_boost",1.3),longStaff:constant("fiche.style.long_staff_casts",8),
       turns:constant("fiche.style.fight_turns",15),observers:constant("fiche.style.observers",5),
       minChance:constant("fiche.style.spell_min_chance",50)};

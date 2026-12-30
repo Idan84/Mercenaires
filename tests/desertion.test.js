@@ -182,7 +182,7 @@ assert.equal(bare.desertionRules,null);
 // Interface : le journal (l'intendant le signale ; sans lui, on l'apprend quand même), les choix, la scène bloquante.
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const MercenairesRecruitDialogue={fill:(text,vars,female)=>String(text||"").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,w)=>female?w:m).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??""),firstName:m=>m.name};
+const MercenairesRecruitDialogue=require("../game-core/recruit-dialogue.js");
 const lines=[];
 const ui=new Function("game","campaignRules","renderAvatar","fmt","esc","MercenairesRecruitDialogue","tavernLog",
   fs.readFileSync(path.join(ROOT,"prototype-web","desertion-ui.js"),"utf8")+"\nreturn {logDesertion,desertionChoicesHtml,desertionNews};")(

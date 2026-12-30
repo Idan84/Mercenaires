@@ -38,6 +38,10 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesEquipmentDeals=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words,Odds,Martial){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const WEAPON_SLOT=/^weapon_set_(\d+)_(main|off)$/;
@@ -53,10 +57,7 @@
     const ports=ArmorPorts.createArmorPorts(reference);
     const persuasion=Persuasion?Persuasion.createPersuasionRules({reference}):null;
     const REFUSAL="dealRefusal";
-    const constant=(code,fallback)=>{
-      const value=Number(rows(reference?.formulaConstants).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    };
+    const constant=Tables.constants(reference);
     const C={
       ownedValue:constant("equipment_deal.owned_value",3.5),
       offeredValue:constant("equipment_deal.offered_value",2.5),
@@ -286,7 +287,7 @@
       const {mercenary,slot,given,received}=deal;
       let roll=null,accepted=true;
       if(!deal.free){
-        roll=Math.floor(random()*100)+1;
+        roll=Random.d100(random);
         accepted=roll<=deal.chance;
         mercenary.affinityAcquired=(Number(mercenary.affinityAcquired)||0)+deal.affinityDelta;
       }
@@ -314,7 +315,7 @@
       const allowed=canDeal(state,mercenary,deal.slot);
       if(!allowed.ok) return allowed;
       const {slot,given,received}=deal;
-      const roll=Math.floor(random()*100)+1,accepted=persuasion.decide(approach,roll<=deal.chance);
+      const roll=Random.d100(random),accepted=persuasion.decide(approach,roll<=deal.chance);
       persuasion.markRetried(mercenary,REFUSAL,approach,accepted);
       const affinityDelta=persuasion.outcomeExtra(deal.affinityDelta,approach,accepted);
       mercenary.affinityAcquired=(Number(mercenary.affinityAcquired)||0)+affinityDelta;

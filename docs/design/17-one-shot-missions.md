@@ -256,9 +256,10 @@ Une mission sans combat pour gagner de l'or ; la contrepartie : on est privé de
 - **Qui** : exactement le nombre demandé, au camp, disponibles (pas blessés ; un fatigué peut partir), du niveau demandé ; pas le
   capitaine (l'intendant, le médecin et les maîtres, si : Idan, 2026-12-01, doc 11 §16). Les salaires courent.
 - **Au retour**, chacun tire son sort : **50 %** rentré ; **25 %** fatigué (« il a trop gardé le corps de charmantes
-  demoiselles », 1D3 jours) ; **25 %** blessé (« bagarre dans une taverne », 1D3 jours). Une fenêtre le dit, une ligne
-  par mercenaire (plusieurs gardes le même matin : les fenêtres se suivent). Prime de mission ; **réputation** +5
-  (rentré ou fatigué), +2,5 (blessé) ; **renommée de la compagnie +3** (points de mission, doc 09 §2).
+  demoiselles », 1D3 jours) ; **25 %** blessé (« bagarre dans une taverne », 1D3 jours). Le bulletin du matin le dit,
+  une ligne par mercenaire avec le client (Idan, 2026-12-30 : pas de fenêtre à part) ; le journal de bord aussi.
+  Prime de mission ; **réputation** +5 (rentré ou fatigué), +2,5 (blessé) ; **renommée de la compagnie +3** (points de
+  mission, doc 09 §2).
 
 ## 13 — Tableau des missions (Idan, 2026-10-31)
 

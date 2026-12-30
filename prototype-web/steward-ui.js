@@ -30,10 +30,7 @@ function oldStewardFarewell(newSteward){
   if(typeof tavernLog==="function") tavernLog(`${old.nom||"Cruxor Limortel"} quitte l’Intendance et reste dans la compagnie, comme mercenaire.`,"info");
   return `<p class="talk-say talk-say--merc"><b>${esc(old.nom||"Cruxor Limortel")}</b><span>« ${esc(stewardFill(line,newSteward,{intendant:MercenairesRecruitDialogue.firstName(newSteward)}))} »</span></p>`;
 }
-function stewardFill(text,m,vars={}){
-  const female=String(m?.sex||"").trim().toLowerCase().startsWith("f");
-  return MercenairesRecruitDialogue.fill(text,{prenom:MercenairesRecruitDialogue.firstName(m),...vars},female);
-}
+function stewardFill(text,m,vars={}){ return MercenairesRecruitDialogue.fillFor(m,text,vars); }
 function stewardDays(n){ return `${fmt(n)} jour${n>1?"s":""}`; }
 // L'affinité gagnée ou perdue à une nomination ou un poste retiré (« +10 », « −10 ») : pour tous les postes.
 function postAffinityText(n){ return (n>0?"+":n<0?"−":"")+fmt(Math.abs(Number(n)||0)); }

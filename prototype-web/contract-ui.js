@@ -147,9 +147,7 @@ const PAPER_WEAR=[2,6,5,1,7,8,4,3];
 // Les feuilles au coin du haut arraché : pas de punaises dessus, l'une flotterait dans le vide.
 const PAPER_TOP_TORN=[1,6,7];
 function noticeLook(id,level=1){
-  let h=2166136261;
-  for(const ch of String(id)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); }
-  const r=()=>{ h^=h>>>13; h=Math.imul(h,0x5bd1e995); h^=h>>>15; return (h>>>0)/4294967296; };
+  const r=MercenairesRandom.fromText(String(id));
   const tilt=(r()*2-1)*3.2,dy=(r()*2-1)*9,tone=.9+r()*.12,hue=(r()*2-1)*7;
   const stain=r()<.45,side=r()<.5,sx=side?14+r()*14:72+r()*14,sy=72+r()*16,pinRoll=r();
   const pin=pinRoll<.5?"clou":pinRoll<.8?"punaises":"cire";
@@ -347,39 +345,24 @@ function logExpeditionReport(report){
     if(typeof logStableArrivals==="function") logStableArrivals(r.mounts);
   }
   if(report.waiting.length) game.pendingExpeditionDialog=report.waiting[0].id;
-  for(const r of report.bodyguards||[]) queueBodyguardReturn(r);
+  for(const r of report.bodyguards||[]) logBodyguardReturn(r);
 }
 
-// Retour de garde du corps (Idan, 2026-10-25) : une fenêtre par mission, une ligne par mercenaire.
+// Retour de garde du corps (Idan, 2026-10-25 : une ligne par mercenaire ; 2026-12-30 : dans le bulletin du matin, pas
+// dans une fenêtre à part) : sa phrase, et le détail (le client, fatigué ou blessé, réputation, prime). Le bulletin
+// (day-news-ui.js, dayDigest) et le journal de bord les reprennent.
 function bodyguardReturnLine(r){
-  const t=bodyguardTexts(),female=String(r.mercenary?.sex||"").trim().toLowerCase().startsWith("f");
-  return MercenairesRecruitDialogue.fill(t[r.issue]||"",{prenom:MercenairesRecruitDialogue.firstName(r.mercenary)},female);
+  return MercenairesRecruitDialogue.fillFor(r.mercenary,bodyguardTexts()[r.issue]||"");
 }
-function queueBodyguardReturn(report){
-  const female=m=>String(m?.sex||"").trim().toLowerCase().startsWith("f");
-  const state=r=>(r.issue==="blesse"?"Blessé":"Fatigué")+(female(r.mercenary)?"e":"");
-  const lines=report.results.map(r=>({id:r.mercenary.id,text:bodyguardReturnLine(r),
-    detail:[r.days?`${state(r)} ${r.days} jour${r.days>1?"s":""}`:"",r.reputation?`réputation +${fmt(r.reputation)}`:"",r.bonus?`prime ${fmt(r.bonus)} PO${r.owed?` (${fmt(r.owed)} PO dues)`:""}`:""].filter(Boolean).join(" · ")}));
-  for(const line of lines) tavernLog(line.text,"turn");
+function bodyguardReturnLines(report){
+  const state=r=>(r.issue==="blesse"?"Blessé":"Fatigué")+(MercenairesRecruitDialogue.isFemale(r.mercenary)?"e":"");
+  const client="Garde du corps : "+String(report.expedition?.offer?.client||"").toLocaleLowerCase("fr");
+  return (report.results||[]).map(r=>({mercenary:r.mercenary,issue:r.issue,text:bodyguardReturnLine(r),
+    detail:[client,r.days?`${state(r)} ${r.days} jour${r.days>1?"s":""}`:"",r.reputation?`réputation +${fmt(r.reputation)}`:"",r.bonus?`prime ${fmt(r.bonus)} PO${r.owed?` (${fmt(r.owed)} PO dues)`:""}`:""].filter(Boolean).join(" · ")}));
+}
+function logBodyguardReturn(report){
+  for(const line of bodyguardReturnLines(report)) tavernLog(line.text,"turn");
   if(report.renown) tavernLog("Garde du corps : renommée de la compagnie +"+fmt(report.renown)+".","gear");
-  (game.bodyguardReturns||(game.bodyguardReturns=[])).push({client:report.expedition.offer.client,lines});
-  // Plusieurs gardes du corps peuvent rentrer le même matin : ne pas écraser la fenêtre déjà ouverte (correctif de
-  // Chatty, PR #310, repris pour le tableau à 5 missions).
-  if(!$("bodyguard-return-dialog")?.open) showNextBodyguardReturn();
-}
-function showNextBodyguardReturn(){
-  const dialog=$("bodyguard-return-dialog");
-  if(!dialog) return;
-  const next=game.bodyguardReturns?.shift();
-  if(!next){ if(dialog.open) dialog.close(); return; }
-  const member=id=>game.campaign?.company.roster.find(m=>m.id===id);
-  $("bodyguard-return-title").textContent=bodyguardTexts().retour_titre||"Retour de garde du corps";
-  $("bodyguard-return-client").textContent=next.client;
-  $("bodyguard-return-list").innerHTML=next.lines.map(line=>`<div class="bodyguard-return-row">
-    ${member(line.id)?renderAvatar(member(line.id),{variant:"compact",kind:"portrait"}):""}
-    <p><span>${esc(line.text)}</span>${line.detail?`<small>${esc(line.detail)}</small>`:""}</p></div>`).join("");
-  $("bodyguard-return-ok").textContent=bodyguardTexts().ok||"D’accord";
-  if(!dialog.open) dialog.showModal();
 }
 
 // Avant le combat, V4 (Chatty, validée par Idan, Idan84/Mercenaires#1007) : un bandeau, l'escouade et ses ordres. Le
@@ -495,10 +478,6 @@ function missionBoardOutside(board,event){
 function initializeExpeditionUi(){
   // La molette tourne les annonces aussi (Idan, 2026-11-15 : un choix pour tout le jeu ; pageWheel, mission.js).
   if(typeof pageWheel==="function") document.querySelector("[data-mission-board]")?.addEventListener("wheel",pageWheel(turnBoardPage),{passive:false});
-  // Fenêtre fermée par Échap : les retours suivants s'affichent quand même.
-  $("bodyguard-return-dialog")?.addEventListener("close",()=>{
-    if(game.bodyguardReturns?.length) showNextBodyguardReturn();
-  });
   document.addEventListener("click",event=>{
     const open=event.target.closest("[data-mission-open]");
     if(open){ if(open.classList?.contains("board-notice")) zoomMissionNotice(open); else openMissionDetail(open.dataset.missionOpen); return; }
@@ -514,7 +493,6 @@ function initializeExpeditionUi(){
     // Le bouton est dans la fenêtre de détail (hors du tableau) : on l'écoute ici, pour le contrat comme pour la garde.
     const accept=event.target.closest("[data-contract-accept],[data-bodyguard-accept]");
     if(accept){ acceptOffer(accept.dataset.contractAccept||accept.dataset.bodyguardAccept); return; }
-    if(event.target.closest("#bodyguard-return-ok")){ showNextBodyguardReturn(); return; }
     const fight=event.target.closest("[data-expedition-fight]");
     if(fight) startExpeditionCombat(fight.dataset.expeditionFight);
     const scout=event.target.closest("[data-expedition-scout]");

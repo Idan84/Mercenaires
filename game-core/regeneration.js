@@ -14,12 +14,13 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesRegeneration=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const SKILL="Régénération";
 
   function createRegenerationRules({reference,random=Math.random}={}){
-    const constants=new Map(rows(reference?.formulaConstants).map(r=>[r.code,Number(r.valeur)]));
-    const k=(code,fallback)=>Number.isFinite(constants.get(code))?constants.get(code):fallback;
+    const k=Tables.constants(reference);
     const C={count:k("regeneration.combat.dice_count",2),sides:k("regeneration.combat.dice_sides",6),
       base:k("regeneration.combat.base",0.5),divisor:k("regeneration.combat.divisor",50),camp:k("regeneration.camp.divisor",100)};
 

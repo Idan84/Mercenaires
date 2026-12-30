@@ -21,15 +21,13 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesSocialPolicy=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const CHORES=["lumber","mine","palace"];
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 
   function createSocialPolicyRules({reference}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       woundedDefault:k("social.wounded.default_rate",50),woundedMax:k("social.wounded.max_rate",100),
       woundedNeutral:k("social.wounded.neutral_rate",50),woundedDivisor:k("social.wounded.affinity_divisor",25),

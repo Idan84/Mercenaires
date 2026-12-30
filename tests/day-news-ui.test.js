@@ -3,6 +3,8 @@
 // Notification du jour (Idan, 2026-10-31) : l'essentiel de la journée, de l'urgent au reste ; rien pour ce qui n'a pas
 // eu lieu (pas de « aucun marchand »), l'argent en pied.
 const assert = require("node:assert/strict");
+// Le féminin et les phrases d’un mercenaire (MercenairesRecruitDialogue), chargés avant l’interface comme dans index.html.
+require("../game-core/recruit-dialogue.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
@@ -121,6 +123,20 @@ for (const file of ["merchant-ui.js", "tavern-ui.js"]) {
   const twins = camp2.dayDigest({progress:[{mercenary:john, gains:[{group:"stats", name:"Force", from:52, to:53, delta:1}]},
     {mercenary:john2, gains:[{group:"stats", name:"Vitesse", from:30, to:31, delta:1}]}]});
   assert.equal(twins.find(e => e.icon === "up").detail, "John Forge : Force +1 (53) · John Cendre : Vitesse +1 (31)");
+}
+
+
+// Le retour d'une garde du corps (Idan, 2026-12-30 : dans le bulletin, pas dans une fenêtre à part) : une ligne par
+// mercenaire, sa phrase et son détail (contract-ui.js, bodyguardReturnLines), son visage ; « rentré » en bon.
+{
+  globalThis.bodyguardReturnLines = g => g.results.map(r => ({mercenary:r.mercenary, issue:r.issue,
+    text:r.mercenary.name+" est rentré", detail:"Garde du corps : "+g.expedition.offer.client}));
+  const back = ui.dayDigest({...report, expeditions:{bodyguards:[{expedition:{offer:{client:"un marchand"}},
+    results:[{mercenary:brakka, issue:"rentre"}, {mercenary:lia, issue:"blesse"}]}]}}).filter(e => e.icon === "back");
+  assert.deepEqual(back.map(e => [e.text, e.detail, e.tone, e.faces[0].id]), [
+    ["Brakka Os est rentré", "Garde du corps : un marchand", "good", 2],
+    ["Lia Vent est rentré", "Garde du corps : un marchand", "", 3]]);
+  delete globalThis.bodyguardReturnLines;
 }
 
 console.log("Notification du jour : l'urgent d'abord, rien pour ce qui n'a pas eu lieu, visages, argent en pied — OK");

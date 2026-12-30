@@ -395,9 +395,7 @@ function signedScore(n) {
 function variantPhrase(phrases, seed) {
   const list = phrases.filter(Boolean);
   if (!list.length) return "";
-  let hash = 2166136261;
-  for (const ch of String(seed)) hash = Math.imul(hash ^ ch.codePointAt(0), 16777619);
-  return list[(hash >>> 0) % list.length];
+  return list[MercenairesRandom.hash(seed) % list.length];
 }
 function phraseSeed(c, kind, level) {
   return [c?.id ?? c?.name ?? "", kind, level].join("|");
@@ -620,7 +618,7 @@ function renderMartialGroup(c) {
 // On conserve le mannequin neutre quand le sexe n'est pas connu ou si l'image manque.
 function equipmentSilhouetteSrc(c) {
   const sex=String(c?.sex||"").trim().toLowerCase();
-  const gender=sex.startsWith("f")?"femme"
+  const gender=MercenairesRecruitDialogue.isFemale(c)?"femme"
     :(sex.startsWith("h")||sex.startsWith("m"))?"homme":null;
   if(!c?.people||!gender) return null;
   const row=(game.referenceData?.equipmentSilhouettes?.rows||[]).find(r=>r.people===c.people&&r.sex===gender);
@@ -920,7 +918,7 @@ function sheetCopy(section,name){
   return (game.referenceData?.characterSheetCopy?.[section]||[]).find(r=>r.nom===name)||null;
 }
 function isFemale(c){
-  return String(c?.sex||"").trim().toLowerCase().startsWith("f");
+  return MercenairesRecruitDialogue.isFemale(c);
 }
 function profileOriginLine(c,captain){
   const female=isFemale(c);
@@ -1410,7 +1408,7 @@ function historyItemLabel(item){
 function historyPlural(n,one,many){ return `${fmt(n)} ${n>1?many:one}`; }
 function historyEntryText(c,entry){
   const copy=game.referenceData?.characterSheetCopy?.history?.events||{};
-  const female=String(c?.sex||"").trim().toLowerCase().startsWith("f");
+  const female=MercenairesRecruitDialogue.isFemale(c);
   const fill=(text,vars={})=>MercenairesRecruitDialogue.fill(text,vars,female);
   if(entry.kind==="founded") return fill(copy.founded);
   if(entry.kind==="joined") return fill(entry.initial?copy.joined_initial:copy.joined);
@@ -1494,7 +1492,7 @@ function historyHighlightRules(){
 }
 function historyHighlightText(c,fact){
   const copy=game.referenceData?.characterSheetCopy?.history?.events||{};
-  const fill=(text,vars={})=>MercenairesRecruitDialogue.fill(text,vars,String(c?.sex||"").trim().toLowerCase().startsWith("f"));
+  const fill=(text,vars={})=>MercenairesRecruitDialogue.fill(text,vars,MercenairesRecruitDialogue.isFemale(c));
   if(fact.kind==="grave_wound") return fill(copy.grave_wound||"",{jours:historyPlural(fact.entry.days,"jour","jours")});
   if(fact.kind==="mission"&&fact.variant==="sanglante")
     return fill(copy.mission_sanglante||"",{n:historyPlural(fact.entry.knockouts,"adversaire abattu","adversaires abattus")});

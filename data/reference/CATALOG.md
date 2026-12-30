@@ -118,6 +118,14 @@ Git est la source de vérité. Les JSON ci-dessous sont les référentiels struc
 
 | captain-creation-copy.json | 89 | peoples, cultures, origins, ancestries, alignments : nom, description, force, faiblesse (textes de Chatty pour la création du capitaine) ; outfits (phrase, ports, armure), spirits (phrase, ecole), characters (phrase, carac) : questions de personnalité (Idan, 2026-11-12) |
 
+## Poids d'une ligne tirée au sort (poids, poids_relatif)
+
+Une ligne tirée au sort sort d'autant plus souvent que son poids est grand (2 : deux fois plus souvent que 1). Sans
+poids écrit, elle compte 1 ; à 0, elle ne sort jamais (Idan, 2026-12-29 : « Compte 1 et test »). Le jeu et la Design
+Lab le lisent dans `MercenairesRandom.weight` (game-core/random.js) ; tests/poids.test.js signale une ligne tirée sans
+poids : chasses, camps, lignes, chefs et monstres des missions, retour du garde du corps, marchands, noms, ascendances
+possibles. Le poids des faits marquants (history-highlights.json) classe, il ne tire pas : à 0, le fait ne remonte pas.
+
 ## Matière des objets (matiere)
 
 Colonne `matiere` de weapons, base-armors, helmets, boots, belts, amulets, capes, gloves, pants et rings.json : une

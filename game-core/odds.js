@@ -9,6 +9,7 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesOdds=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
-  const curve=(delta,slope=20)=>10+80/(1+Math.exp(-delta/slope));
+  // Les bornes peuvent venir des données (combat.melee.hit.min / max, pour le toucher) : 10 et 90 par défaut.
+  const curve=(delta,slope=20,{min=10,max=90}={})=>min+(max-min)/(1+Math.exp(-delta/slope));
   return {curve};
 });

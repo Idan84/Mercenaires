@@ -207,12 +207,8 @@ function openDealMenu(anchor,html){
 }
 function closeDealMenu(){ document.getElementById("deal-menu")?.classList.remove("is-open"); }
 
-function dealIsFemale(m){ return String(m?.sex||"").trim().toLowerCase().startsWith("f"); }
-function dealHash(text){
-  let hash=2166136261;
-  for(const ch of String(text)) hash=Math.imul(hash^ch.codePointAt(0),16777619);
-  return hash>>>0;
-}
+function dealIsFemale(m){ return MercenairesRecruitDialogue.isFemale(m); }
+function dealHash(text){ return MercenairesRandom.hash(text); }
 // Réplique : action, accord ou refus, humeur (content si l'objet reçu lui semble valoir plus que l'objet cédé).
 function dealReply(m,result){
   const copy=dealCopy(),mood=result.mood==="displeased"?"mecontent":"content";

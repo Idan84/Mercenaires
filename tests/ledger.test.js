@@ -89,7 +89,7 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
     /ledgerRules\.addGoods\(w\.mercenary,done\.resource,w\.output,state\.day\);/,
     /ledgerRules\.addEarned\(w\.mercenary,done\.resource,w\.output\*resourcePrice\(state,done\.resource\),state\.day\);/,
     // Le cours du village (Idan, 2026-12-23 : les corvées au cours du jour) ; sans lui, la constante.
-    /const resourcePrice=\(state,resource\)=>villageRules\?villageRules\.price\(state,resource\)\s*:referenceConstant\(reference,`economy\.resources\.\$\{resource\}_price`,1\);/,
+    /const resourcePrice=\(state,resource\)=>villageRules\?villageRules\.price\(state,resource\)\s*:Tables\.constant\(reference,`economy\.resources\.\$\{resource\}_price`,1\);/,
     /for\(const l of bill\.lines\)\{ ledgerRules\.addDue\(l\.creditor,"bonus",l\.amount,state\.day\);/,
     /for\(const l of kept\) if\(l\.owner&&!l\.captain\) ledgerRules\.addDue\(l\.owner,"upkeep",l\.amount,state\.day\);/,
     /if\(ledgerRules\) ledgerRules\.start\(mercenary,state\.day\);/])

@@ -17,12 +17,12 @@
   if(node) module.exports=api;
   root.MercenairesScoutReport=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Dialogue){
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const NOMBRES=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze"];
   const rows=table=>Array.isArray(table)?table:Array.isArray(table?.rows)?table.rows:[];
   const lower=text=>String(text||"").toLocaleLowerCase("fr");
-  const isFemale=c=>String(c?.sex||"").trim().toLowerCase().startsWith("f");
-  const fill=(text,vars={},female=false)=>Dialogue?.fill?Dialogue.fill(String(text||""),vars,female)
-    :String(text||"").replace(/\{([^{}]*)\}/g,(all,key)=>key.includes("|")?key.split("|")[female?1:0]:key in vars?String(vars[key]):all);
+  const fill=(text,vars={},female=false)=>Dialogue.fill(String(text||""),vars,female);
 
   function createScoutReportRules({reference,random=Math.random}={}){
     const copy=reference?.scoutDialogue||{};
@@ -75,10 +75,10 @@
       if(seen.length===1) return fill(kindOf(seen[0],beast).feminine?copy.seule:copy.seul,{liste});
       return fill(copy.compte,{nombre:number(seen.length),liste});
     }
-    const pick=list=>Array.isArray(list)?list[Math.floor(random()*list.length)]||list[0]||"":String(list||"");
+    const pick=list=>Array.isArray(list)?Random.pick(list,random)||list[0]||"":String(list||"");
     // Toute la séquence : l'attente (deux lignes), puis son récit (revenu) ou son absence (capturé).
     function sequence(scout,{captured=false,seen=[],beast=null}={}){
-      const female=isFemale(scout),vars={prenom:scout?.name||""};
+      const female=Dialogue.isFemale(scout),vars={prenom:scout?.name||""};
       const say=text=>fill(text,vars,female);
       if(captured) return {captured:true,wait:[say(copy.attente),say(copy.sans_retour)],lost:[say(copy.perdu),say(copy.perdu_espoir)]};
       return {captured:false,wait:[say(copy.attente),say(copy.retour)],report:[say(pick(copy.ouverture)),countLine(seen,beast),say(pick(copy.fin))]};

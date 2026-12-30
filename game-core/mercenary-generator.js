@@ -10,6 +10,10 @@
   if (node) module.exports = api;
   root.MercenairesCore = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function(Gems, Martial) {
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables = globalThis.MercenairesTables || require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const CORE_STAT_FAMILY = "Caractéristique";
   const RESISTANCE_FAMILY = "Résistance";
 
@@ -62,7 +66,6 @@
     const matrixRows = rows.generationMatrix || [];
     const skillRows = rows.skills || [];
     const characteristicRows = rows.characteristics || [];
-    const formulaConstantRows = rows.formulaConstants || [];
     const weaponRows = rows.weapons || [];
     const baseArmorRows = rows.baseArmors || [];
     const bootsRows = rows.boots || [];
@@ -93,7 +96,6 @@
     const mercenarySkill = name => skillByName.has(name) && skillByName.get(name).mercenaire !== false;
     const charByName = new Map(characteristicRows.map(r => [r.nom, r]));
     const matrixByTarget = new Map(matrixRows.map(r => [r.cible, r]));
-    const constants = new Map(formulaConstantRows.map(r => [r.code, Number(r.valeur)]));
     const weaponByName = new Map(weaponRows.map(r => [r.nom, r]));
 
     const childrenByParent = new Map();
@@ -131,7 +133,7 @@
       .map(r => r.nom);
 
     function roll(sides) {
-      return Math.floor(random() * sides) + 1;
+      return Random.die(sides, random);
     }
 
     function rollDice(count, sides) {
@@ -147,23 +149,16 @@
     function weightedChoice(entries) {
       const valid = entries.filter(e => Number(e.weight) > 0);
       if (!valid.length) throw new Error("Weighted choice without positive weights");
-      const total = sum(valid.map(e => Number(e.weight)));
-      let cursor = random() * total;
-      for (const entry of valid) {
-        cursor -= Number(entry.weight);
-        if (cursor <= 0) return entry.value;
-      }
-      return valid[valid.length - 1].value;
+      return Random.weighted(valid, e => Number(e.weight), random).value;
     }
 
     function randomChoice(values) {
       if (!values.length) throw new Error("Random choice from empty list");
-      return values[Math.floor(random() * values.length)];
+      return Random.pick(values, random);
     }
 
     function constant(code, fallback) {
-      const value = constants.get(code);
-      return Number.isFinite(value) ? value : fallback;
+      return Tables.constant(reference, code, fallback);
     }
     // Échelle des écoles de magie à la génération (Idan, 2026-11-05 : « Division par deux »).
     const schoolScale = constant("generation.magic.school_scale", 0.5);
@@ -191,7 +186,7 @@
     function compatibleAncestries(people) {
       return ancestryCompatRows
         .filter(r => r.peuple === people && r.possible === true && r.ascendance)
-        .map(r => ({name: r.ascendance, weight: Number(r.poids_relatif) || 1}));
+        .map(r => ({name: r.ascendance, weight: Random.weight(r.poids_relatif)}));
     }
 
     function isAncestryCompatible(people, ancestry) {

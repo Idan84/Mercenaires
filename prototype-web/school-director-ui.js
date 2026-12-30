@@ -51,10 +51,7 @@ function postSkillText(post,m){
   const skill=masterSkill(post,m);
   return `${skill.name} ${fmt(Math.round(skill.value))}`;
 }
-function directorFill(text,m,vars={}){
-  const female=String(m?.sex||"").trim().toLowerCase().startsWith("f");
-  return MercenairesRecruitDialogue.fill(text,{prenom:MercenairesRecruitDialogue.firstName(m),...vars},female);
-}
+function directorFill(text,m,vars={}){ return MercenairesRecruitDialogue.fillFor(m,text,vars); }
 // Son nom court (cartel, fiche) : Directeur, Doctore, Vétéran… La table des postes (camp-posts.js), accordée.
 function campPostLabel(post,m){ return MercenairesCampPosts.postName(post,m,"court"); }
 

@@ -30,6 +30,10 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesAvatarDemand=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function({avatars}){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   const norm=avatars.norm;
   const PROFILES=["melee","ranged","magic"];
   const DEFAULTS={mercenaries:50,threshold:0.10,thresholdAscendance:0.20,fallbackFactor:2};
@@ -38,11 +42,7 @@
     "ancestryLevels","d6Scale","generationMatrix","skills","characteristics","weapons","equipmentSlots","startingEquipmentGeneration",
     "binaryAptitudeGrants","domains"];
 
-  function constant(reference,code,fallback){
-    const row=(reference?.formulaConstants?.rows||[]).find(r=>r.code===code);
-    const value=Number(row?.valeur??row?.value);
-    return Number.isFinite(value)?value:fallback;
-  }
+  const constant=Tables.constant;
 
   function settingsOf(reference){
     return {
@@ -57,9 +57,7 @@
   function fingerprint(reference){
     const parts=FINGERPRINT_TABLES.map(key=>JSON.stringify(reference?.[key]??null));
     parts.push(JSON.stringify((reference?.formulaConstants?.rows||[]).filter(r=>String(r.code||"").startsWith("generation."))));
-    let h=0x811c9dc5;
-    for(const ch of parts.join("|")){ h^=ch.codePointAt(0); h=Math.imul(h,0x01000193)>>>0; }
-    return h.toString(16).padStart(8,"0");
+    return Random.hash(parts.join("|")).toString(16).padStart(8,"0");
   }
 
   // --- Loi binomiale : X = nombre de mercenaires de la case parmi n, chacun avec la probabilité p ---
@@ -90,8 +88,8 @@
   function ascendanceShares(reference,people){
     const presence=Number((reference?.peoples?.rows||[]).find(r=>r.nom===people)?.probabilite_d_ascendance)||0;
     const rows=(reference?.ancestryCompatibility?.rows||[]).filter(r=>r.peuple===people&&r.possible===true&&r.ascendance);
-    const total=rows.reduce((sum,r)=>sum+(Number(r.poids_relatif)||1),0);
-    return [[null,1-presence],...rows.map(r=>[r.ascendance,total?presence*(Number(r.poids_relatif)||1)/total:0])];
+    const total=rows.reduce((sum,r)=>sum+Random.weight(r.poids_relatif),0);
+    return [[null,1-presence],...rows.map(r=>[r.ascendance,total?presence*Random.weight(r.poids_relatif)/total:0])];
   }
 
   // Noms affichés : armes (weapons.json) et écoles (skills.json, domaine Magie).
@@ -110,9 +108,7 @@
 
   // Graine stable par culture et ascendance : chaque mesure a ses propres tirages.
   function seedOf(text){
-    let h=2166136261;
-    for(const ch of String(text)){ h^=ch.codePointAt(0); h=Math.imul(h,16777619)>>>0; }
-    return 1+h%2147483646;
+    return 1+Random.hash(text)%2147483646;
   }
   function seededRandom(seed){
     let s=seed;

@@ -87,16 +87,18 @@
       if(stealth&&engine.effectiveStealth) add("Discrétion",engine.baseValue(unit,"Discrétion"),engine.effectiveStealth(unit),
         [...gearLines(unit,"Discrétion"),{label:itemLabel(armor),delta:-stealth,reason:"armor"}]);
       const speedGap=engine.effectiveSpeed(unit)-engine.effectiveSpeed(bare);
-      const courageGap=0.10*(engine.statWithGear(unit,"Courage")-engine.statWithGear(bare,"Courage"));
-      const willGap=0.05*(engine.statWithGear(unit,"Volonté")-engine.statWithGear(bare,"Volonté"));
-      const mindGap=0.25*(engine.statWithGear(unit,"Intelligence")-engine.statWithGear(bare,"Intelligence"));
+      // Les coefficients de l'initiative et des PV : ceux du moteur (combat-engine.js, INITIATIVE et HP).
+      const INIT=engine.INITIATIVE,HP=engine.HP;
+      const courageGap=INIT.courage*(engine.statWithGear(unit,"Courage")-engine.statWithGear(bare,"Courage"));
+      const willGap=INIT.will*(engine.statWithGear(unit,"Volonté")-engine.statWithGear(bare,"Volonté"));
+      const mindGap=INIT.intelligence*(engine.statWithGear(unit,"Intelligence")-engine.statWithGear(bare,"Intelligence"));
       add("Initiative",engine.initiative(bare),engine.initiative(unit),[
         ...(speedGap?[{label:"Vitesse au combat",delta:speedGap,reason:"speed"}]:[]),
         ...(courageGap?[{label:"Courage avec l’équipement",delta:courageGap,reason:"courage"}]:[]),
         ...(willGap?[{label:"Volonté avec l’équipement",delta:willGap,reason:"will"}]:[]),
         ...(mindGap?[{label:"Intelligence avec l’équipement",delta:mindGap,reason:"intelligence"}]:[])]);
       const hpGap=stat=>engine.statWithGear(unit,stat)-engine.statWithGear(bare,stat);
-      add("Points de vie",engine.maxHp(bare),engine.maxHp(unit),[["Constitution",3],["Endurance",0.6],["Volonté",0.3]]
+      add("Points de vie",engine.maxHp(bare),engine.maxHp(unit),[["Constitution",HP.factor],["Endurance",HP.factor*HP.endurance],["Volonté",HP.factor*HP.will]]
         .filter(([stat])=>hpGap(stat)).map(([stat,factor])=>({label:stat+" avec l’équipement",delta:factor*hpGap(stat),reason:"hp"})));
       // Résistances élémentaires (Idan, 2026-10-25) : + ou − la valeur de l'armure portée pour l'élément (plates −20 au feu,
       // écailles +35…), comme les dégâts de feu les comptent ; la protection appliquée vaut au moins −50, sans plafond ; +

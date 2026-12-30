@@ -15,10 +15,7 @@ function lieutenantRules(){
   return lieutenantRulesCache;
 }
 function lieutenantCopy(){ return game.referenceData?.lieutenantDialogue||{}; }
-function lieutenantFill(text,m,vars={}){
-  const female=String(m?.sex||"").trim().toLowerCase().startsWith("f");
-  return MercenairesRecruitDialogue.fill(text||"",{prenom:MercenairesRecruitDialogue.firstName(m),...vars},female);
-}
+function lieutenantFill(text,m,vars={}){ return MercenairesRecruitDialogue.fillFor(m,text,vars); }
 function isCompanyLieutenant(c){ return Boolean(game.campaign&&c&&(game.campaign.company.lieutenantIds||[]).includes(c.id)); }
 function lieutenantAura(m){ return combatEngine().lieutenantAuraBonus({character:m,activeSet:1}); }
 
@@ -241,7 +238,7 @@ function lieutenantSpeakChoice(key,arg){
     const result=lieutenantRules().request(c,m.id,t.type,target?.id);
     if(!result.ok) return;
     const vars={cible:MercenairesRecruitDialogue.firstName(target)};
-    const female=String(target.sex||"").trim().toLowerCase().startsWith("f");
+    const female=MercenairesRecruitDialogue.isFemale(target);
     t.lines.pop();
     t.lines.push({who:"you",text:MercenairesRecruitDialogue.fill(t.type==="courage"?talk.order_courage:talk.order_respect,vars,female)},
       {who:"merc",text:lieutenantFill(variantPhrase(talk.accepted,`${m.id}|${c.day}|${target.id}`),m,vars)},
@@ -258,7 +255,7 @@ function queueLieutenantReports(reports){
   if(!reports?.length) return;
   const copy=lieutenantCopy().report||{};
   for(const r of reports){
-    const female=String(r.target?.sex||"").trim().toLowerCase().startsWith("f");
+    const female=MercenairesRecruitDialogue.isFemale(r.target);
     const lines=r.success?(r.type==="courage"?copy.courage_success:copy.respect_success):copy.failure;
     const text=MercenairesRecruitDialogue.fill(variantPhrase(lines,`${r.lieutenant.id}|${r.target.id}|${game.campaign.day}`),
       {cible:MercenairesRecruitDialogue.firstName(r.target),gain:fmt(r.gain)},female);

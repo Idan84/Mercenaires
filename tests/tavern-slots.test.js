@@ -133,7 +133,7 @@ assert.ok(css.includes('--feuille:url("assets/taverne/feuille-6.webp");--tranche
 assert.ok(!css.includes('.recruit-card[data-paper="5"]'),"plus de feuille 5");
 assert.match(ui,/const RECRUIT_PAPERS=\[1,2,3,4,6,7,8\];/);
 const tavernVm=require("node:vm"),paperBox={};
-tavernVm.runInNewContext(ui.slice(ui.indexOf("const RECRUIT_PAPERS="),ui.indexOf("function renderTavernCard(")).concat(";box.f=recruitPaper;"),{box:paperBox});
+tavernVm.runInNewContext(ui.slice(ui.indexOf("const RECRUIT_PAPERS="),ui.indexOf("function renderTavernCard(")).concat(";box.f=recruitPaper;"),{box:paperBox,MercenairesRandom:require("../game-core/random.js")});
 const papers=Array.from({length:400},(_,i)=>paperBox.f(i));
 assert.deepEqual([...new Set(papers.map(p=>p.paper))].sort(),[1,2,3,4,6,7,8],"sept feuilles, sans la 5");
 assert.deepEqual(paperBox.f(42),paperBox.f(42),"toujours le même papier pour le même candidat");

@@ -105,7 +105,7 @@
     const names={
       formulaConstants:"formula-constants.json",characteristics:"characteristics.json",
       weapons:"weapons.json",skills:"skills.json",baseArmors:"base-armors.json",
-      itemQualities:"item-qualities.json",peopleAffinity:"people-affinity.json",
+      peopleAffinity:"people-affinity.json",
       alignmentGeneration:"alignment-generation.json",dormitoryQuality:"dormitory-quality.json"
     };
     const entries=await Promise.all(Object.entries(names).map(async([k,path])=>{

@@ -15,16 +15,14 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesAffinity=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(ItemRules){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const normalize=x=>String(x??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const aliases={
     humains:"Humain",nains:"Nain",elfes:"Elfe",halflings:"Halfling",
     gnomes:"Gnome",reptiliens:"Reptilien",orcs:"Orc",gobelins:"Gobelin",
     ogres:"Ogre",hommesbetes:"Homme-bête",hommebete:"Homme-bête"
   };
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
   function clamp(x,min,max){return Math.max(min,Math.min(max,x));}
 
   function createAffinityRules({reference}={}){
@@ -33,9 +31,9 @@
     const PEOPLE_MATRIX=reference?.peopleAffinity?.matrix||[];
     const ALIGNMENT_GRID=reference?.alignmentGeneration?.grid||[];
     const C={
-      sameCulture:referenceConstant(reference,"affinity.culture.same_bonus",2),
-      sameAlignment:referenceConstant(reference,"affinity.alignment.same_points",4),
-      alignmentStep:referenceConstant(reference,"affinity.alignment.step_penalty",2)
+      sameCulture:Tables.constant(reference,"affinity.culture.same_bonus",2),
+      sameAlignment:Tables.constant(reference,"affinity.alignment.same_points",4),
+      alignmentStep:Tables.constant(reference,"affinity.alignment.step_penalty",2)
     };
     // Bornes de l'affinité brute, déduites des données (V1 : de −7 à +9) : le score est normalisé sur
     // deux branches, négatif × 100 / |min| et positif × 100 / max.

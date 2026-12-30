@@ -7,10 +7,11 @@
 // rendus à l'affichage : le sexe viendra de l'avatar, attribué après la bio (review Chatty, PR #34).
 // Purement cosmétique : aucune formule n'en dépend.
 (function(root,factory){
-  const api=factory();
-  if(typeof module!=="undefined"&&module.exports) module.exports=api;
+  const node=typeof module!=="undefined"&&module.exports;
+  const api=factory(node?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue);
+  if(node) module.exports=api;
   root.MercenairesBiography=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Dialogue){
   // Poids de départ proposés par Chatty (doc 15), à tester.
   const SCORE={origin:15,culture:12,profile:10,high:8,low:8,magic:8,weapon:6,alignment:4};
   const NOISE_MAX=5;
@@ -58,7 +59,7 @@
 
   // Variantes genrées dans le texte : {Il|Elle}. Première forme tant que le sexe est inconnu.
   function fillText(text,m){
-    const female=norm(m.sex)==="femme";
+    const female=Dialogue.isFemale(m);
     const name=String(m.name||"").replace(/\s+\d+$/,"");
     return String(text||"")
       .replace(/\{nom\}/g,name)

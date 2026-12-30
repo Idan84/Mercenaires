@@ -2,7 +2,7 @@
 
 # Permutation de set d'armes V1
 
-Code: http://combat.equipment.switch_weapon_set
+Code: combat.equipment.switch_weapon_set
 Domaine: Combat
 Expression: character has 2 prepared_weapon_sets; spend one quick_action => active_weapon_set = other_prepared_set
 Notes: Deux sets d'armes sont préparés avant le combat. Changer de set en combat coûte une Action rapide. Les règles normales de prise, deux armes, inertie et état chargé/déchargé s'appliquent ensuite au set actif.

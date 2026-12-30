@@ -584,7 +584,7 @@ function openBuildingPage(code){
 function campPause(c,m){
   if(!c||!m) return null;
   const pause=MercenairesAgenda.pauseOf(c,m,campaignRules().awayOf);
-  const rested="reposé"+(String(m.sex||"").toLowerCase().startsWith("f")?"e":"");
+  const rested="reposé"+(MercenairesRecruitDialogue.isFemale(m)?"e":"");
   if(pause==="mission") return {now:`en mission : reprend à son retour, une fois ${rested}`,planned:`entre à son retour de mission, une fois ${rested}`};
   if(pause==="repos") return {now:`au repos : reprend une fois ${rested}`,planned:`entre une fois ${rested}`};
   return null;

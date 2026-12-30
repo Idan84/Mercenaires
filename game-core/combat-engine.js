@@ -15,6 +15,10 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCombat=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(CombatGrid,Odds,BodySize,Martial,ItemRules){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les tirages au hasard (random.js).
+  const Random=globalThis.MercenairesRandom||require("./random.js");
   // Les trois types physiques ; resistance : la résistance du corps à ce type (Idan, 2026-12-24 : « On remplace Résistance
   // physique par Contondant / Tranchant / Perforant »).
   const PHYSICAL_TYPES=[
@@ -85,13 +89,10 @@
     const MAGIC_SCHOOLS=skills.filter(x=>x.domaine==="Magie"&&x.niveau==="Catégorie").map(x=>x.nom);
     const opposites=school=>String(skillByName.get(school)?.ecoles_opposees||"").split(",").map(x=>x.trim()).filter(Boolean);
 
-    function die(sides){ return Math.floor(random()*sides)+1; }
+    function die(sides){ return Random.die(sides,random); }
     function d100(){ return die(100); }
     function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
-    function constant(code,fallback){
-      const value=Number((rows.formulaConstants||[]).find(r=>r.code===code)?.valeur);
-      return Number.isFinite(value)?value:fallback;
-    }
+    function constant(code,fallback){ return Tables.constant(reference,code,fallback); }
     const ONE_HAND_DODGE=constant("combat.one_handed.dodge_factor",0.2);
     // La Force au tir (Idan, 2026-12-20 : la fronde, « Perception + Force/5 pour blesser, et B pour les dégâts ») : une arme
     // de tir marquée force_au_tir (weapons.json) ajoute cette part de la Force à la Perception pour blesser, et multiplie ses
@@ -102,6 +103,26 @@
     // encore fatigué ») : unit.fatigued, posé au début du combat (makeMissionUnit). Ses caractéristiques, résistances et
     // compétences comptent pour 1 − malus ; l'équipement en pourcentage suit. Ses PV max restent entiers (maxHp).
     const FATIGUE={malus:constant("combat.fatigue.malus",0.2)};
+    // Les coefficients du mouvement, de l'initiative, des PV, du Courage, du tir et de la vitesse d'arme : un seul
+    // endroit, lu dans formula-constants.json (inventaire d'uniformisation, A1). Les PV (formule pv-maximum-v1) n'y sont
+    // pas encore : leurs coefficients restent ici, et la fiche les lit d'ici (equipment-effects.js).
+    const MOVEMENT={endurance:constant("combat.movement.endurance_coefficient",0.25),
+      will:constant("combat.movement.will_coefficient",0.1),divisor:constant("combat.movement.hex_divisor",15)};
+    const INITIATIVE={intelligence:constant("combat.initiative.intelligence_coefficient",0.25),
+      courage:constant("combat.initiative.courage_coefficient",0.1),will:constant("combat.initiative.will_coefficient",0.05)};
+    const HP={factor:3,endurance:0.2,will:0.1};
+    const COURAGE={will:constant("combat.courage.will_coefficient",0.25),
+      intimidation:constant("combat.courage.intimidation_coefficient",0.25),
+      outnumbered:constant("combat.courage.outnumbered_penalty_per_enemy",10),
+      min:constant("combat.courage.min_hold_probability",5),max:constant("combat.courage.max_hold_probability",95),
+      noWound:constant("combat.courage.no_wound_flee_multiplier",0.5),
+      recoveryPerTurn:constant("combat.flee.recovery_bonus_per_turn",10)};
+    const RANGED_FALLOFF={free:constant("combat.ranged.free_range_fraction",0.25),
+      penalty:constant("combat.ranged.max_distance_delta_penalty",40)};
+    const OPPORTUNITY_DODGE=constant("combat.opportunity.defender_dodge_multiplier",0.5);
+    const HIT_CURVE={min:constant("combat.melee.hit.min",10),max:constant("combat.melee.hit.max",90),
+      scale:constant("combat.melee.hit.scale",20)};
+    const SPEED_MASTERY_DIVISOR=constant("combat.weapon.speed.mastery_divisor",400);
     function fatigueFactor(unit){ return unit?.fatigued?1-FATIGUE.malus:1; }
     // La même unité, reposée : les PV max, et la fin de mission (jets de mort, de blessure, durée de fatigue).
     function rested(unit){ return unit?.fatigued?{...unit,fatigued:false}:unit; }
@@ -545,7 +566,7 @@
       if(!weapon) return 0;
       const q=tierModifiers(item),m=mastery(unit,weapon);
       const tierPenalty=(Number(weapon.malus_vitesse_arme_base)||0)*(Number(q.multiplicateur_malus)||1);
-      const masteryFactor=Math.max(0,1-(m.categoryScore+m.weaponScore)/400);
+      const masteryFactor=Math.max(0,1-(m.categoryScore+m.weaponScore)/SPEED_MASTERY_DIVISOR);
       // Plus de malus divisé par deux pour une arme « Au choix » à deux mains (Idan, 2026-11-02).
       return Math.max(0,tierPenalty*masteryFactor);
     }
@@ -584,8 +605,8 @@
       if(unit?.fatigued) return maxHp(rested(unit));
       const c=unit?.character;
       if(c?.archetype) return Number(c.pvMax)||1;
-      const score=statWithGear(unit,"Constitution")+0.2*statWithGear(unit,"Endurance")+0.1*statWithGear(unit,"Volonté");
-      return Math.max(1,Math.ceil(3*score-1e-9));
+      const score=statWithGear(unit,"Constitution")+HP.endurance*statWithGear(unit,"Endurance")+HP.will*statWithGear(unit,"Volonté");
+      return Math.max(1,Math.ceil(HP.factor*score-1e-9));
     }
 
     function movementBase(unit){
@@ -593,17 +614,17 @@
       const m=mountOf(unit);
       if(m) return movementBase(m);
       const score=effectiveSpeed(unit)
-        +0.25*statWithGear(unit,"Endurance")
-        +0.10*statWithGear(unit,"Volonté");
-      return Math.max(1,Math.ceil(score/15));
+        +MOVEMENT.endurance*statWithGear(unit,"Endurance")
+        +MOVEMENT.will*statWithGear(unit,"Volonté");
+      return Math.max(1,Math.ceil(score/MOVEMENT.divisor));
     }
 
     // Le Chapeau d'intelligence compte (Idan, 2026-10-25).
     function initiative(unit){
       return effectiveSpeed(unit)
-        +0.25*statWithGear(unit,"Intelligence")
-        +0.10*statWithGear(unit,"Courage")
-        +0.05*statWithGear(unit,"Volonté");
+        +INITIATIVE.intelligence*statWithGear(unit,"Intelligence")
+        +INITIATIVE.courage*statWithGear(unit,"Courage")
+        +INITIATIVE.will*statWithGear(unit,"Volonté");
     }
 
     function weaponRange(unit){
@@ -855,8 +876,9 @@
       return selectAmongChoices(attacker,defender,candidates,context);
     }
 
+    // Toucher et blesser : la courbe commune (odds.js), ses bornes et sa pente lues dans les données (combat.melee.hit.*).
     function logistic(delta){
-      return Odds.curve(delta);
+      return Odds.curve(delta,HIT_CURVE.scale,HIT_CURVE);
     }
 
     // Attaque d'opportunité V1 : Esquive ×0,5 et Perception défensive annulée.
@@ -887,7 +909,7 @@
 
     function hitProbability(attacker,defender,mode,distance,context={}){
       const defensivePerception=context.opportunity||context.backstab?0:statWithGear(defender,"Perception");
-      const dodgeFactor=context.opportunity?0.5:1;
+      const dodgeFactor=context.opportunity?OPPORTUNITY_DODGE:1;
       let delta=attackPrecision(attacker,{mastery:context.mastery})
         -dodgeFactor*effectiveDodge(defender)
         -0.2*(defensivePerception+effectiveSpeed(defender));
@@ -901,9 +923,9 @@
       // context.reach : la portée d'un sort à la place de celle de l'arme.
       if(mode==="ranged"){
         const max=context.reach??weaponRange(attacker).max;
-        const free=Math.ceil(max/4);
+        const free=Math.ceil(max*RANGED_FALLOFF.free);
         if(distance>free&&max>free){
-          delta-=40*(distance-free)/(max-free);
+          delta-=RANGED_FALLOFF.penalty*(distance-free)/(max-free);
         }
       }
       // Esquive du terrain (grille carrée, doc 04 ; Idan, 2026-11-17 : « On vire tout le système de couverture ») :
@@ -1458,13 +1480,15 @@
       return horse+(own-horse)*riderShare(unit);
     }
     function courageHold(subject,opponent,surplus=0,aura=0){
-      return clamp(mentalStat(subject,"Courage")+aura+0.25*mentalStat(subject,"Volonté")-0.25*intimidation(opponent)-10*surplus,5,95);
+      return clamp(mentalStat(subject,"Courage")+aura+COURAGE.will*mentalStat(subject,"Volonté")
+        -COURAGE.intimidation*intimidation(opponent)-COURAGE.outnumbered*surplus,COURAGE.min,COURAGE.max);
     }
     // Peur (Illusion ; Idan, 2026-10-28 : « la volonté du mage… ici, c'est la force mentale ») : le même test de Courage, la
     // Maîtrise du sort et la Volonté du lanceur tenant le rôle de l'Intimidation de l'adversaire. Un personnage déjà en fuite
     // ou en frénésie ne teste pas.
     function fearHold(subject,caster,mastery,aura=0){
-      return clamp(mentalStat(subject,"Courage")+aura+0.25*mentalStat(subject,"Volonté")-0.25*(mastery+statWithGear(caster,"Volonté")),5,95);
+      return clamp(mentalStat(subject,"Courage")+aura+COURAGE.will*mentalStat(subject,"Volonté")
+        -COURAGE.intimidation*(mastery+statWithGear(caster,"Volonté")),COURAGE.min,COURAGE.max);
     }
     // Sans peur : en frénésie (Illusion) ou mort-vivant (zombie, spectre : Idan, 2026-10-28) ; jamais de test de Courage.
     function fearless(unit){ return Boolean(unit?.frenzy||unit?.character?.undead); }
@@ -1510,7 +1534,7 @@
         if(result.mode!=="melee"||!attacker.alive||attacker.fleeing||fearless(attacker)||context.attackerEncircles) return null;
         subject=attacker;source=defender;
         aura=allyAura(attacker,context.units);
-        pHold=100-(100-courageHold(attacker,defender,0,aura.bonus))/2;
+        pHold=100-(100-courageHold(attacker,defender,0,aura.bonus))*COURAGE.noWound;
         rule="no-wound";
       }
       const roll=d100();
@@ -1520,7 +1544,8 @@
     // Reprise de contrôle — En fuite V1 ; ennemi de référence = ennemi actif le plus proche (vivant, pas En fuite) ;
     // aura alliée (capitaine ou lieutenant) si units est donné.
     function recoveryChance(unit,referenceEnemy,fleeTurn,units=[]){
-      return clamp(mentalStat(unit,"Courage")+allyAura(unit,units).bonus+0.25*mentalStat(unit,"Volonté")-0.25*intimidation(referenceEnemy)+10*fleeTurn,5,95);
+      return clamp(mentalStat(unit,"Courage")+allyAura(unit,units).bonus+COURAGE.will*mentalStat(unit,"Volonté")
+        -COURAGE.intimidation*intimidation(referenceEnemy)+COURAGE.recoveryPerTurn*fleeTurn,COURAGE.min,COURAGE.max);
     }
 
     function rollRecovery(unit,referenceEnemy,fleeTurn,units=[]){
@@ -1729,6 +1754,8 @@
       AURA,
       allyAura,
       maxHp,
+      HP,
+      INITIATIVE,
       courageHold,
       localMelee,
       resolveCourage,

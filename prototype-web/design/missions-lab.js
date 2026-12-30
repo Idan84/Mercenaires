@@ -54,20 +54,20 @@ const MissionsLab=(()=>{
   function build(reference){
     const data=reference.oneShotMissions||{},archetypes=new Map(rows(reference.enemyArchetypes).map(a=>[a.code,a]));
     const types=(data.missions||[]).map(def=>{
-      const camps=def.camps||[],totalCamp=camps.reduce((s,c)=>s+(Number(c.poids)||1),0);
+      const camps=def.camps||[],totalCamp=camps.reduce((s,c)=>s+MercenairesRandom.weight(c.poids),0);
       const orders=(data.ordres||[]).filter(o=>o.mission===def.code);
       // Une chasse (Idan, 2026-11-07) : une bête, ses dés par étoile, ses lieux ; pas de camp.
       if(def.bete) return {kind:"hunt",code:def.code,def,orders,variables:variablesOf(orders.map(o=>[o.titre,o.texte,o.signature]))};
       return {kind:"camp",code:def.code,def,orders,
         camps:camps.map(c=>{
-          const totalLine=(c.lignes||[]).reduce((s,l)=>s+(Number(l.poids)||0),0);
+          const totalLine=(c.lignes||[]).reduce((s,l)=>s+MercenairesRandom.weight(l.poids),0);
           // Chefs par métal (budgets[].chefs) : la fiche « Chef » de ce peuple au niveau demandé.
           const chiefs=(Array.isArray(def.budgets)?def.budgets:[]).map(b=>({metal:b.metal,list:(b.chefs||[]).map(ch=>{
             const a=[...archetypes.values()].find(x=>x.faction===c.faction&&x.ligne==="Chef"&&x.niveau===ch.niveau);
             return {name:a?.nom||ch.niveau,points:a?.points??null};
           })}));
-          return {faction:c.faction,name:c.nom_camp||c.faction,chance:pct(Number(c.poids)||1,totalCamp),
-            lines:(c.lignes||[]).map(l=>({name:l.ligne,share:pct(Number(l.poids)||0,totalLine)})),
+          return {faction:c.faction,name:c.nom_camp||c.faction,chance:pct(MercenairesRandom.weight(c.poids),totalCamp),
+            lines:(c.lignes||[]).map(l=>({name:l.ligne,share:pct(MercenairesRandom.weight(l.poids),totalLine)})),
             chiefs,names:c.noms||{},
             orders:orders.filter(o=>o.faction===c.faction)};
         }),
@@ -90,9 +90,9 @@ const MissionsLab=(()=>{
   function campRules(def){
     const [low,high]=def.niveau?.ecart||[-3,2],sign=n=>(n>0?"+":n<0?"−":"")+Math.abs(n);
     const budgets=(Array.isArray(def.budgets)?def.budgets:[]).map(b=>{
-      const monsters=b.monstres||[],total=monsters.reduce((t,m)=>t+(Number(m.poids)||0),0),chiefTotal=(b.chefs||[]).reduce((t,c)=>t+(Number(c.poids)||0),0);
+      const monsters=b.monstres||[],total=monsters.reduce((t,m)=>t+MercenairesRandom.weight(m.poids),0),chiefTotal=(b.chefs||[]).reduce((t,c)=>t+MercenairesRandom.weight(c.poids),0);
       const factor=Number(b.puissance)===2?`niveau² × ${range(b.facteur)}`:`${range(b.facteur)} × niveau`;
-      return `<b>${html(b.metal)}</b> (niveaux ${html(b.niveaux.join(" à "))}) : ${factor} points · ${monsters.map(m=>html(m.niveau)+" "+pct(Number(m.poids)||0,total)).join(", ")} · ${(b.chefs||[]).map(c=>html(c.niveau)+((b.chefs||[]).length>1?" "+pct(Number(c.poids)||0,chiefTotal):"")).join(", ")}`;
+      return `<b>${html(b.metal)}</b> (niveaux ${html(b.niveaux.join(" à "))}) : ${factor} points · ${monsters.map(m=>html(m.niveau)+" "+pct(MercenairesRandom.weight(m.poids),total)).join(", ")} · ${(b.chefs||[]).map(c=>html(c.niveau)+((b.chefs||[]).length>1?" "+pct(MercenairesRandom.weight(c.poids),chiefTotal):"")).join(", ")}`;
     }).join("<br>");
     const r=def.recompense||{},chest=def.coffre||{},gold=chest.or||{};
     const objects=(chest.objets||[]).map(o=>{
@@ -165,7 +165,7 @@ const MissionsLab=(()=>{
         ${rule("Marche",`étoiles × ${html(low)} à ${html(high)}, arrondi au jour supérieur`)}
         ${rule("Récompense",`${html(d.recompense?.par_niveau)} PO par étoile · ni coffre ni butin`)}
         ${rule("Lieux",html((b.lieux||[]).join(", ")))}
-        ${rule("Poids",`${html(d.poids||1)} (parmi les chasses)`)}
+        ${rule("Poids",`${html(MercenairesRandom.weight(d.poids))} (parmi les chasses)`)}
       </tbody></table>
       <h4 class="mis-h" id="${anchor(type.code+"-ordres")}">Ordres de mission</h4>
       ${variableList(type.variables)}
@@ -173,17 +173,17 @@ const MissionsLab=(()=>{
   }
 
   function bodyguardType(type){
-    const b=type.def,levels=(b.niveaux||[]),total=levels.reduce((s,l)=>s+(Number(l.poids)||0),0);
-    const back=(b.retour||[]),backTotal=back.reduce((s,r)=>s+(Number(r.poids)||0),0);
+    const b=type.def,levels=(b.niveaux||[]),total=levels.reduce((s,l)=>s+MercenairesRandom.weight(l.poids),0);
+    const back=(b.retour||[]),backTotal=back.reduce((s,r)=>s+MercenairesRandom.weight(r.poids),0);
     const texts=Object.entries(b.textes||{}).map(([k,t])=>`<tr><th>${html(k)}</th><td>${withVariables(t)}</td></tr>`).join("");
     return `<section class="cov-people mis-type" id="${anchor(type.code)}">
       <h3>${html(b.textes?.titre||"Garde du corps")} <span class="badge ok">pas de combat</span></h3>
       <table class="mis-rules"><tbody>
         ${rule("Règles",html(b.description))}
         ${rule("Mercenaires",`${html(b.mercenaires?.min)} à ${html(b.mercenaires?.max)} · ${html(b.duree_jours?.min)} à ${html(b.duree_jours?.max)} jours · offre valable ${html((b.validite_jours||[]).join(" à "))} jours`)}
-        ${rule("Niveau demandé",levels.map(l=>`${html(l.etoiles)}★ ${pct(Number(l.poids)||0,total)}`).join(" · "))}
+        ${rule("Niveau demandé",levels.map(l=>`${html(l.etoiles)}★ ${pct(MercenairesRandom.weight(l.poids),total)}`).join(" · "))}
         ${rule("Décalage",html(b.decalage_niveau?.description||""))}
-        ${rule("Retour",back.map(r=>`${html(r.issue)} ${pct(Number(r.poids)||0,backTotal)}${r.jours_faces?" (1D"+html(r.jours_faces)+" jours)":""}`).join(" · "))}
+        ${rule("Retour",back.map(r=>`${html(r.issue)} ${pct(MercenairesRandom.weight(r.poids),backTotal)}${r.jours_faces?" (1D"+html(r.jours_faces)+" jours)":""}`).join(" · "))}
         ${rule("Réputation",Object.entries(b.reputation||{}).map(([k,v])=>html(k)+" +"+html(v)).join(" · ")+" · Renommée de la compagnie +"+html(b.renommee))}
         ${rule("Clients",html((b.clients||[]).join(", ")))}
       </tbody></table>

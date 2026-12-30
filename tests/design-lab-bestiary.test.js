@@ -9,7 +9,8 @@ const vm=require("node:vm");
 
 const ROOT=path.resolve(__dirname,"..");
 const read=file=>JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",file),"utf8"));
-const context={};
+// Les tirages et le poids d'une ligne (game-core/random.js), comme sur la page de la Design Lab.
+const context={MercenairesRandom:require("../game-core/random.js")};
 vm.createContext(context);
 for(const file of ["bestiary-lab.js","missions-lab.js"])
   vm.runInContext(fs.readFileSync(path.join(ROOT,"prototype-web/design",file),"utf8"),context);

@@ -46,18 +46,16 @@
   if(node) module.exports=api;
   root.MercenairesSpellStudy=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,Manuals,Persuasion,OldSteward,Words,Odds,Agenda){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const TRANSMISSION="Transmission du savoir";
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
 
   // camp : { roomOfSchool(school) → { code, name } | null, buildingLevel(state, code), buildingPlaces(state, code),
   //          directorOf(state), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (une armure à
   //          l'Académie) } (campaign.js).
   function createSpellStudyRules({reference,random=Math.random,affinity=null,progression=null,camp}={}){
     const oldSteward=OldSteward?OldSteward.createOldSteward({reference}):null;
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const persuasion=Persuasion?Persuasion.createPersuasionRules({reference}):null;
     const C={
       offerAffinity:k("spell_study.offer.affinity_weight",0.5),offerSchool:k("spell_study.offer.school_weight",0.5),

@@ -48,6 +48,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesSchoolTraining=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(progressionModule){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const HALL="magic_school";
   // Une salle réservée (les ailes des animaux, room.only : ceux qui y ont leur animal apprivoisé, pas au repos ; Idan,
   // 2026-11-07) : l'entraînement du matin, le conseil du capitaine et la fiche lisent cette règle.
@@ -55,15 +57,11 @@
   const TRANSMISSION="Transmission du savoir";
   const MAGIC_POWER="Puissance magique";
   const ANIMAL_COMPANION="Compagnon animal";
-  function referenceConstant(reference,code,fallback){
-    const value=Number((reference?.formulaConstants?.rows||[]).find(r=>r.code===code)?.valeur);
-    return Number.isFinite(value)?value:fallback;
-  }
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
   // affinity (facultatif) : createAffinityRules(...) ; progression (facultatif) : createProgressionRules(...).
   function createSchoolTrainingRules({reference,random=Math.random,affinity=null,progression=null}={}){
-    const k=(code,fallback)=>referenceConstant(reference,code,fallback);
+    const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
       slope:k("school.training.chance_slope",15),min:k("school.training.chance_min",2),max:k("school.training.chance_max",95),
       willCenter:k("school.training.will_center",50),willDivisor:k("school.training.will_divisor",2),

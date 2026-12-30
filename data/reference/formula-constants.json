@@ -244,7 +244,7 @@
     },
     {
       "nom": "Courage — multiplicateur fuite sans blessure",
-      "code": "http://combat.courage.no_wound_flee_multiplier",
+      "code": "combat.courage.no_wound_flee_multiplier",
       "description": "Quand l'attaquant n'a infligé aucune blessure, sa probabilité de fuite est multipliée par 0,5.",
       "formule": "Courage post-attaque CAC V1",
       "valeur": 0.5,
@@ -380,7 +380,7 @@
     },
     {
       "nom": "Tir — fraction de portée sans malus",
-      "code": "http://combat.ranged.free_range_fraction",
+      "code": "combat.ranged.free_range_fraction",
       "description": "Fraction de la portée maximale couverte sans malus de distance avant la décroissance linéaire.",
       "formule": "Toucher distance V1",
       "valeur": 0.25,

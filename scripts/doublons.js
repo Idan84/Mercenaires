@@ -79,8 +79,11 @@ function fonctions(){
 }
 
 // ---- Famille « js » : un bloc recopié (fenêtres de FENETRE éléments identiques, regroupées) ----
+// Une ligne qui ne fait que charger un module commun (« const Random=globalThis.MercenairesRandom||require(…) ») n'est
+// pas du code recopié : elle est vidée avant la découpe (les numéros de ligne restent justes).
+const IMPORT=/^[ \t]*const \w+[ \t]*=[ \t]*globalThis\.Mercenaires\w+[ \t]*\|\|[ \t]*require\("[^"]+"\);[ \t]*$/gm;
 function blocsJs(){
-  const files=sourcesJs().map(f=>({f:rel(f),tk:tokens(fs.readFileSync(f,"utf8"))}));
+  const files=sourcesJs().map(f=>({f:rel(f),tk:tokens(fs.readFileSync(f,"utf8").replace(IMPORT,""))}));
   const windows=new Map();
   for(const [fi,file] of files.entries()){
     const t=file.tk;

@@ -13,6 +13,8 @@
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesItemValue=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
+  // Les constantes de formula-constants.json (reference-tables.js).
+  const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const TIER_FALLBACK={1:0.6,2:3,3:12,4:62.5};
 
@@ -31,7 +33,7 @@
     const spellCodes=new Set(spells.map(s=>s.code));
     // Montures (Idan, 2026-11-07 : « la valeur d'un animal soit de 300 x coût d'entretien ») : sans tier.
     const mounts=new Map(rows(reference?.mounts).map(m=>[m.code,m]));
-    const constants=new Map(rows(reference?.formulaConstants).map(r=>[r.code,Number(r.valeur)]));
+    const constant=Tables.constants(reference);
 
     function template(item){
       if(item?.itemType==="weapon") return weapons.get(item.name)||null;
@@ -44,13 +46,13 @@
     }
 
     function tierMultiplier(tier){
-      const t=Number(tier)||1,value=constants.get(`economy.item_value.tier_${t}_multiplier`);
+      const t=Number(tier)||1,value=constant(`economy.item_value.tier_${t}_multiplier`);
       return Number.isFinite(value)?value:(TIER_FALLBACK[t]||1);
     }
 
     function manualValue(item){
       const known=spellCodes.has(item?.spellCode)||spells.some(s=>"Manuel : "+s.nom===item?.name);
-      const value=constants.get("economy.manual_value");
+      const value=constant("economy.manual_value");
       return known&&Number.isFinite(value)?value:null;
     }
 
@@ -63,12 +65,12 @@
 
     // Les emplacements de gemme (item.gemSlots, gems.js) : × 1,2 chacun.
     function gemMultiplier(item){
-      const n=Math.max(0,Math.floor(Number(item?.gemSlots)||0)),factor=constants.get("gems.slots.value_factor");
+      const n=Math.max(0,Math.floor(Number(item?.gemSlots)||0)),factor=constant("gems.slots.value_factor");
       return Math.pow(Number.isFinite(factor)?factor:1.2,n);
     }
 
     function mountValue(item){
-      const upkeep=Number(mounts.get(item?.mountCode)?.entretien),per=constants.get("economy.mount_value_per_upkeep");
+      const upkeep=Number(mounts.get(item?.mountCode)?.entretien),per=constant("economy.mount_value_per_upkeep");
       return Number.isFinite(upkeep)&&Number.isFinite(per)?Math.round(upkeep*per):null;
     }
     // Valeur en pièces d'or, ou null si l'objet n'a pas de prix de base.

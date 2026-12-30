@@ -1661,9 +1661,9 @@
     {
       "nom": "Taverne — poids des gardes du corps",
       "code": "tavern.missions.weight_bodyguard",
-      "description": "Poids de la garde du corps au tirage d’une case du tableau (Idan, 2026-11-08 : types équiprobables). Avant : 2.",
+      "description": "Poids de la garde du corps au tirage d’une case du tableau (Idan, 2026-11-08 : types équiprobables). 0 depuis le 2026-12-30 : retirée du tableau (« On supprime les gardes du corps des missions », le code reste). Avant : 1, puis 2.",
       "formule": "Taverne à 5 missions",
-      "valeur": 1,
+      "valeur": 0,
       "version": "V1"
     },
     {

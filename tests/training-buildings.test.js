@@ -92,12 +92,24 @@ assert.deepEqual(["magic_school","ludus","survival_academy","blade_circle"].map(
 assert.equal(reference.formulaConstants.rows.find(r=>r.code==="camp.training.talent_share").valeur,0.75);
 
 // Cercle des Fines Lames : la garde du corps paie mieux, + 5 % par niveau, arrondi à 10 PO ; la fréquence ne change pas.
+// La garde du corps n'est plus tirée au tableau (Idan, 2026-12-30 : son poids est à 0, le code reste) : on la remet à 1
+// pour vérifier que le Cercle la paie toujours mieux.
+const guardReference={...reference,formulaConstants:{...reference.formulaConstants,
+  rows:reference.formulaConstants.rows.map(r=>r.code==="tavern.missions.weight_bodyguard"?{...r,valeur:1}:r)}};
+const guardRules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference:guardReference}),
+  reference:guardReference,bodyguard:createBodyguardRules({reference:guardReference,random}),
+  progression:createProgressionRules({reference:guardReference}),random});
 const guards=()=>{
   for(const slot of state.tavernBoard.slots){ slot.offer=null; slot.emptyUntil=null; }
-  for(let i=0;i<20;i++){ rules.fillTavernBoard(state); if(rules.boardOffers(state).some(o=>o.kind==="bodyguard")) break;
+  for(let i=0;i<20;i++){ guardRules.fillTavernBoard(state); if(guardRules.boardOffers(state).some(o=>o.kind==="bodyguard")) break;
     for(const slot of state.tavernBoard.slots){ slot.offer=null; slot.emptyUntil=null; } }
-  return rules.boardOffers(state).filter(o=>o.kind==="bodyguard");
+  return guardRules.boardOffers(state).filter(o=>o.kind==="bodyguard");
 };
+// Avec les vraies données, le tableau n'en tire plus.
+for(const slot of state.tavernBoard.slots){ slot.offer=null; slot.emptyUntil=null; }
+for(let i=0;i<10;i++){ rules.fillTavernBoard(state);
+  assert.ok(!rules.boardOffers(state).some(o=>o.kind==="bodyguard"),"plus de garde du corps au tableau");
+  for(const slot of state.tavernBoard.slots){ slot.offer=null; slot.emptyUntil=null; } }
 const plain=guards();
 assert.ok(plain.length&&plain.every(o=>o.payBonus===undefined&&o.basePayment===undefined),"sans le Cercle : rien ne change");
 at("blade_circle",3);

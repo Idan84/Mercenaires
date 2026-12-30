@@ -491,7 +491,8 @@ l'**apprentissage des armures** (ci-dessous).
 | **Le Salon de thé** | Combat à une main | « La tasse dans une main, l'épée dans l'autre. Ne rien renverser. » |
 
 Deuxième fonction : on y croise des nobles. **Paiement d'une garde du corps × (1 + 5 % par niveau du Cercle)**, arrondi
-à 10 PO, pour les offres qui arrivent au tableau (doc 17 §12) ; pas plus d'offres pour autant.
+à 10 PO, pour les offres qui arrivent au tableau (doc 17 §12) ; pas plus d'offres pour autant. Sans effet depuis que la
+garde du corps n'est plus au tableau (Idan, 2026-12-30).
 
 **La Tour de guet** — salle principale **La Vigie** : **Perception** (« Là-haut, on voit venir les ennuis. Et la
 pluie. ») ; une aile, **Le Créneau** : **Armes de tir** (« On tire sur tout ce qui approche. Le facteur ne passe

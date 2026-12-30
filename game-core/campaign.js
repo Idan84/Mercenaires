@@ -1529,11 +1529,14 @@
     function companyRenownLevel(state){ return starRules?.company(companyRenown(state).total)?.level||1; }
     function boardSize(state){ return TAVERN_SLOTS+TAVERN_SLOTS_PER_LEVEL*companyRenownLevel(state); }
     const offerKind=offer=>offer?.kind==="bodyguard"?"bodyguard":"cleanup";
-    // Les chasses (Idan, 2026-11-07) : environ une case sur cinq ; les contrats et les gardes du corps se partagent le reste
-    // (tavern.missions.weight_*).
+    // Le poids de chaque type au tirage d'une case (tavern.missions.weight_*) ; la garde du corps est à 0 depuis le
+    // 2026-12-30 (Idan : « On supprime les gardes du corps des missions »), son code reste.
     const KIND_WEIGHTS={cleanup:Tables.constant(reference,"tavern.missions.weight_cleanup",1),
-      bodyguard:Tables.constant(reference,"tavern.missions.weight_bodyguard",1),hunt:Tables.constant(reference,"tavern.missions.weight_hunt",1)};
-    function missionKinds(){ return [missions&&"cleanup",bodyguard&&"bodyguard",missions?.createHunt&&"hunt"].filter(Boolean); }
+      bodyguard:Tables.constant(reference,"tavern.missions.weight_bodyguard",0),hunt:Tables.constant(reference,"tavern.missions.weight_hunt",1)};
+    // Un type à 0 n'est jamais tiré ; sans aucun type, la case reste vide.
+    function missionKinds(){
+      return [missions&&"cleanup",bodyguard&&"bodyguard",missions?.createHunt&&"hunt"].filter(k=>k&&KIND_WEIGHTS[k]>0);
+    }
     function pickKind(kinds){ return Random.weighted(kinds,k=>KIND_WEIGHTS[k]||0,random); }
     function createBoardOffer(state,kind){
       if(kind==="hunt") return missions.createHunt({day:state.day,renown:companyRenown(state).total});

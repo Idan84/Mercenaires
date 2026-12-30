@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "name": "guard-contract-copy",
+  "description": "Les textes des contrats de garde du corps, à l'écran (Idan, 2026-12-30 : « Ca arrive en notification » ; « Aujourd'hui ou c'est trop tard » ; « La seule chose qui manque c'est l'image et le texte (place holder + descriptif en cours de redaction) » ; avertir avant un changement d'équipement qui ferait perdre le contrat). Le texte et l'image de chaque contrat viendront de Chatty, choisis par tags. Règles : game-core/guard-contracts.js, campaign.js ; écran : prototype-web/guard-ui.js.",
+  "panel": {
+    "title": "Garde du corps",
+    "client": "Un client attend",
+    "none": "Aucun client aujourd’hui",
+    "contracts": "{n} contrat{s}",
+    "text_waiting": "Descriptif en cours de rédaction",
+    "amount": "{or} PO par jour",
+    "no_requirement": "Aucun prérequis",
+    "assign": "Affecter",
+    "pick_empty": "Personne à affecter.",
+    "withdraw": "Retirer {nom} du contrat"
+  },
+  "requirements": {
+    "armure_lourde": "Porte une armure lourde",
+    "sort_soin": "Sait lancer un sort de soin"
+  },
+  "log": {
+    "offer": "Un client attend au Cercle des Fines Lames : {or} PO par jour, aujourd’hui seulement.",
+    "signed": "{nom} sera garde du corps dès demain matin.",
+    "withdrawn": "{nom} n’est plus garde du corps : le contrat est perdu.",
+    "paid": "Les contrats de garde du corps rapportent {or} PO.",
+    "lost": "{nom} ne remplit plus les prérequis : le contrat de garde du corps est perdu."
+  },
+  "warning": {
+    "question": "{nom} ne remplirait plus les prérequis de son contrat de garde du corps : le contrat serait perdu.",
+    "accept": "Changer quand même"
+  }
+}

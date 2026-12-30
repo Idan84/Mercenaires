@@ -249,7 +249,8 @@ assert.deepEqual([ui.campPostLabel("veteran",{sex:"F"}),ui.campPostLabel("bladeM
 const sheetJs=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
 assert.match(sheetJs,/if\(MercenairesCampPosts\.postByKey\(String\(entry\.kind\)\.replace\(\/_recall\$\/,""\)\)\)/);
 assert.match(sheetJs,/MercenairesCampPosts\.POSTS\.map\(post=>\[post\.key\+"Days",/);
-assert.match(sheetJs,/if\(post\) return \{kind:"steward",label:MercenairesCampPosts\.postName\(post\.key,c,"court"\)\};/);
+// Son poste sous son portrait : son rôle d'officier (ui.js, rosterStatus ; campaign.js, roleOf).
+assert.match(sheetJs,/if\(role\) return \{kind:"steward",label:role\.name,role\};/);
 
 // La règle commune des postes (camp-posts.js, blocker ; Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. ») :
 // la même pour l'intendant, le médecin, le directeur, les maîtres et le lieutenant. Le cachot refuse, la mission non, la

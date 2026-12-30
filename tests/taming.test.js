@@ -191,7 +191,7 @@ assert.ok(html.indexOf("/core/taming.js") > 0 && html.indexOf("/core/taming.js")
 // Le Dresseur se nomme sur la page de la Grange (Idan, 2026-12-23 : plus dans la fenêtre Construction).
 assert.match(read("game-core/camp-posts.js"), /key:"trainer"[^}]*building:"trainer_barn"/);
 assert.match(read("prototype-web/tavern-ui.js"), /logTaming\(report\.taming\)/);
-assert.match(read("prototype-web/ui.js"), /\{kind:"steward",label:"Apprivoise son compagnon"\}/);
+assert.match(read("prototype-web/ui.js"), /studyState\("steward","Apprivoise son compagnon"\)/);
 const fmt = value => String(Math.round(Number(value) || 0));
 const esc = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const lines = [];

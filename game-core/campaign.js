@@ -1309,7 +1309,7 @@
       if(!fit.ok) return {ok:false,reason:Words.fillFor(m,"{Il|Elle} ne remplit pas les prérequis."),missing:fit.missing};
       return {ok:true,offer};
     }
-    // L'affecter : il quitte sa salle, sa corvée et son poste de maître ; le contrat commence demain matin.
+    // L'affecter : il quitte son rôle (roles.js : salle, travail, poste) ; le contrat commence demain matin.
     function assignGuard(state,mercenaryId){
       const m=rosterOf(state).find(x=>x.id===mercenaryId);
       const check=canAssignGuard(state,m);
@@ -1389,8 +1389,9 @@
     }
     // L'affectation à l'entraînement (Idan, 2026-12-30 : « Ils n'y vont plus seul. Il faut les affecter. Par contre, quand
     // ils y sont, ils restent jusqu'à nouvel ordre ») : m.trainingRoom, le code de sa salle, capitaine compris ; sans
-    // affectation, il se repose et ne progresse pas. Il garde sa place pendant une mission, une blessure, une fatigue ou un
-    // apprentissage, sans rien gagner ces jours-là. Nommé à un poste (intendant, médecin, directeur, maîtres), il la quitte.
+    // affectation, il se repose et ne progresse pas. Il garde sa place blessé ou fatigué, et pendant un apprentissage (sans
+    // rien gagner ces jours-là si blessé) ; en mission, il la quitte et la reprend au retour si elle est libre ; nommé à un
+    // poste ou envoyé au Travail, il la quitte (roles.js, un seul rôle ; Idan, 2026-12-30).
     function trainingRoomOf(state,m){
       const code=m?.trainingRoom||null;
       return code&&!offField(state,m)&&trainingRooms(state).some(room=>room.code===code)?code:null;

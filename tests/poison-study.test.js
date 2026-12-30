@@ -105,7 +105,7 @@ const events=reference.characterSheetCopy.history.events;
 assert.ok(events.poison_study.accord&&events.poison_study_done&&events.poison_study_stopped);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logArmorStudy\(report\.poisonStudy,"poison"\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/code==="alchemy_lab"&&typeof poisonStudyHtml==="function"\?poisonStudyHtml\(c\):""/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/\{kind:"steward",label:"Apprend l’empoisonnement"\}/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/studyState\("steward","Apprend l’empoisonnement"\)/);
 const fmt=value=>String(Math.round(Number(value)||0));
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 // Les élèves : leur petite fiche et ses boutons capitaine (merc-card-ui.js ; Idan, 2026-12-04).

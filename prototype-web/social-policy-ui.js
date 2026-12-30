@@ -26,7 +26,7 @@ function socialPolicyHtml(c){
   const {key,max,value,name}=entry(activeSocialRate);
   return `<div class="qm-index">
       <h3>Blessures</h3>${nav.shift()}
-      ${nav.length?"<h3>Corvées</h3>"+nav.join(""):""}
+      ${nav.length?"<h3>Travail</h3>"+nav.join(""):""}
     </div>
     <div class="qm-rate">
       <img src="assets/intendance/${key}.webp" alt="">

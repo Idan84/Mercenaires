@@ -25,7 +25,7 @@ function renderRosterAffinity(c) {
   </span>`;
 }
 
-// État sous le portrait, dans un cartel coloré (Idan, 2026-10-21) : vert Disponible, orange Fatigué,
+// État sous le portrait, dans un cartel coloré (Idan, 2026-10-21) : vert Pilier de comptoir (sans rôle), orange Fatigué,
 // rouge Blessé ; jaune réservé à « En mission » quand cet état existera.
 function rosterStatus(c){
   // Parti en expédition (doc 17) : en route, sur place ou sur le chemin du retour. Mission programmée (Idan, 2026-10-30) :
@@ -39,39 +39,29 @@ function rosterStatus(c){
   if(c.recovery) return {kind:"fatigued",label:recoveryLabel(c)};
   // Recruté aujourd'hui : au jour J, on organise J+1 (Idan, 2026-11-02) ; on l'équipe et on planifie sa journée de demain.
   if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:MercenairesRecruitDialogue.availableTomorrow,arrival:true};
-  // L'intendant, à son poste (Idan, 2026-10-24) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
-  if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:MercenairesCampPosts.postName("steward",c,"court")};
-  // Le médecin, à son poste (Idan, 2026-11-01) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
-  if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:MercenairesCampPosts.postName("medic",c,"court")};
+  // Son rôle (Idan, 2026-12-30 : Officier, Travail ou Entraînement ; campaign.js, roleOf) : son poste, son travail, sa
+  // salle (role). Un apprentissage est un sous-rôle de l'entraînement : il le dit d'abord, son rôle le suit.
+  const rules=game.campaign&&typeof campaignRules==="function"?campaignRules():null;
+  const role=rules?.roleOf?rules.roleOf(game.campaign,c):null;
+  const studyState=(kind,label)=>role?{kind,label,role}:{kind,label};
   // À l'École de magie, jusqu'à ce que l'élève connaisse son sort (Idan, 2026-11-02).
   const studying=game.campaign&&typeof campaignRules==="function"&&campaignRules().spellStudy?campaignRules().spellStudy:null;
   const own=studying?.studyOf(game.campaign,c.id);
-  if(own&&studying.isPlanned(own)) return {kind:"available",label:"Entre à l’École demain"};
-  if(own) return {kind:"steward",label:own.kind==="perfect"?"Perfectionne un sort":"Apprend un sort"};
-  if(studying?.teachingOf(game.campaign,c.id)) return {kind:"steward",label:"Enseigne un sort"};
+  if(own&&studying.isPlanned(own)) return studyState("available","Entre à l’École demain");
+  if(own) return studyState("steward",own.kind==="perfect"?"Perfectionne un sort":"Apprend un sort");
+  if(studying?.teachingOf(game.campaign,c.id)) return studyState("steward","Enseigne un sort");
   // Port d'armure à l'Académie (Idan, 2026-11-03).
   const armorStudy=game.campaign&&typeof campaignRules==="function"&&campaignRules().armorStudy?campaignRules().armorStudy.studyOf(game.campaign,c.id):null;
-  if(armorStudy) return campaignRules().armorStudy.isPlanned(armorStudy)?{kind:"available",label:"Entre à l’Académie demain"}:{kind:"steward",label:"Apprend une armure"};
+  if(armorStudy) return campaignRules().armorStudy.isPlanned(armorStudy)?studyState("available","Entre à l’Académie demain"):studyState("steward","Apprend une armure");
   // Empoisonnement des armes au Labo (Idan, 2026-11-03).
   const poisonStudy=game.campaign&&typeof campaignRules==="function"&&campaignRules().poisonStudy?campaignRules().poisonStudy.studyOf(game.campaign,c.id):null;
-  if(poisonStudy) return campaignRules().poisonStudy.isPlanned(poisonStudy)?{kind:"available",label:"Entre au Labo demain"}:{kind:"steward",label:"Apprend l’empoisonnement"};
+  if(poisonStudy) return campaignRules().poisonStudy.isPlanned(poisonStudy)?studyState("available","Entre au Labo demain"):studyState("steward","Apprend l’empoisonnement");
   // Apprivoise sa monture à la Grange du dresseur (Idan, 2026-11-07).
   const taming=game.campaign&&typeof campaignRules==="function"&&campaignRules().tamingRules?campaignRules().tamingRules.tamingOf(game.campaign,c.id):null;
-  if(taming) return campaignRules().tamingRules.isPlanned(taming)?{kind:"available",label:"Entre à la Grange demain"}:{kind:"steward",label:"Apprivoise son compagnon"};
-  // Bûcheron du jour, ou de demain (Idan, 2026-11-03).
-  const lumber=game.campaign&&typeof campaignRules==="function"&&campaignRules().lumberjacks?campaignRules().lumberjacks.busyReason(game.campaign,c.id):null;
-  if(lumber) return lumber.includes("demain")?{kind:"available",label:"Bûcheronne demain"}:{kind:"steward",label:"Bûcheronne"};
-  // Mineur du jour, ou de demain (Idan, 2026-11-04).
-  const mine=game.campaign&&typeof campaignRules==="function"&&campaignRules().miners?campaignRules().miners.busyReason(game.campaign,c.id):null;
-  if(mine) return mine.includes("demain")?{kind:"available",label:"À la mine demain"}:{kind:"steward",label:"À la mine"};
-  // Au Palais des plaisirs (Idan, 2026-11-04).
-  const palace=game.campaign&&typeof campaignRules==="function"&&campaignRules().palaceWorkers?campaignRules().palaceWorkers.busyReason(game.campaign,c.id):null;
-  if(palace) return palace.includes("demain")?{kind:"available",label:"Au Palais demain"}:{kind:"steward",label:"Au Palais"};
-  // Le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres (Idan, 2026-11-03), à leur poste ; ils partent en
-  // mission (Idan, 2026-12-01).
-  const post=game.campaign&&typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
-  if(post) return {kind:"steward",label:MercenairesCampPosts.postName(post.key,c,"court")};
-  return {kind:"available",label:"Disponible",free:true};
+  if(taming) return campaignRules().tamingRules.isPlanned(taming)?studyState("available","Entre à la Grange demain"):studyState("steward","Apprivoise son compagnon");
+  // Son rôle ; un officier part en mission : « En mission » plus haut. Sans rôle : Pilier de comptoir (free).
+  if(role) return {kind:"steward",label:role.name,role};
+  return {kind:"available",label:rules?.roleName?rules.roleName(game.campaign,c):"Pilier de comptoir",free:true};
 }
 
 function characterRow(c,hero=false,extra=""){
@@ -1377,7 +1367,7 @@ function renderCampTab(c){
   const teaching=rules?.spellStudy&&!study&&game.campaign.company.roster.includes(c)?rules.spellStudy.teachingOf(game.campaign,c.id):null;
   const today=study?predilectionCard("Aujourd’hui",`${study.kind==="perfect"?"Perfectionne":"Apprend"} ${study.spellName}`,study.kind==="perfect"?"":`jour ${fmt(study.days+1)}`)
     :teaching?predilectionCard("Aujourd’hui",`Enseigne ${teaching.spellName}`,`jour ${fmt(teaching.days+1)}`)
-    :rooms.length?predilectionCard("Aujourd’hui",room?(room.label||(room.school?room.name:"Salle généraliste")):status.free?"Au repos":status.label,
+    :rooms.length?predilectionCard("Aujourd’hui",room?(room.label||(room.school?room.name:"Salle généraliste")):status.label,
       entry?`+${fmt(entry.xp)} XP${room.building&&room.building!=="magic_school"&&room.trains?" · "+room.trains:""}`:room&&!status.free?status.label:""):"";
   return `<section class="sheet-skills sheet-camp">
     <aside class="sheet-portrait">

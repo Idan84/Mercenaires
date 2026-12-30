@@ -155,6 +155,46 @@ delete b.recovery;
   delete d.recovery; state.company.intendantId=null;
 }
 
+// 4. Les écrans. Le filtre « Disponibles » (Idan, 2026-12-30 : « Partout ou on peut selectionner des rôles, il faut qu'on
+// puisse filtrer tres simplement par disponible uniquement ») : coché d'office, seuls ceux qui n'ont pas de rôle ; la case
+// du kit (celle des esclaves) ; un clic le bascule et redessine la liste qui l'a posé.
+{
+  const vm=require("node:vm");
+  let listener=null;
+  const ctx=vm.createContext({campaignRules:()=>rules,esc:v=>String(v),
+    document:{addEventListener:(type,fn,capture)=>{ if(type==="click"&&capture) listener=fn; }}});
+  const cards=fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8");
+  vm.runInContext(cards.slice(cards.indexOf("const rolePick="),cards.indexOf("// La fiche au survol")),ctx);
+  const pick=code=>vm.runInContext(code,ctx);
+  ctx.state=state; ctx.roster=state.company.roster;
+  const free=state.company.roster.filter(m=>!rules.hasRole(state,m)).map(m=>m.id);
+  assert.ok(free.length>0&&free.length<state.company.roster.length);
+  assert.deepEqual(pick("rolePickList(state,roster).map(m=>m.id)"),free,"coché : sans rôle");
+  let painted=0;
+  ctx.paint=()=>painted++;
+  const html=pick('rolePickToggle("liste",paint)');
+  assert.equal(html,'<label class="build-slaves pick-free"><input type="checkbox" data-pick-free="liste" checked><i class="build-slaves-box" aria-hidden="true"></i><span>Disponibles</span></label>');
+  let stopped=false;
+  listener({target:{closest:sel=>sel==="[data-pick-free]"?{dataset:{pickFree:"liste"}}:null},stopPropagation:()=>{ stopped=true; }});
+  assert.deepEqual([pick("rolePick.free"),painted,stopped],[false,1,true]);
+  assert.equal(pick("rolePickList(state,roster).length"),state.company.roster.length,"décoché : tout le monde");
+  assert.equal(pick("rolePickName(state,roster.find(m=>m.id===b.id))".replace("b.id",String(b.id))),rules.roleName(state,b));
+  // Chaque liste où l'on choisit quelqu'un pour un rôle le pose : salle, nominations (intendant, directeur, maîtres),
+  // médecin, lieutenants, Travail.
+  for(const [file,key] of [["camp-buildings-ui.js","picker"],["dispensary-ui.js","medic"],["magic-school-ui.js","director"],
+    ["lieutenant-ui.js","lieutenants"],["lumber-ui.js","work:"]]){
+    const code=fs.readFileSync(path.join(ROOT,"prototype-web",file),"utf8");
+    assert.match(code,/rolePickList\(c,/,file);
+    assert.ok(code.includes(`"${key}`),file+" : sa clé");
+  }
+  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/empty:"Personne à affecter\.",close:'data-training-pick=""',filter:true\}/);
+  // L'état sous le portrait : son rôle, sinon Pilier de comptoir (ui.js, rosterStatus) ; la galerie, son affectation.
+  const ui=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
+  assert.match(ui,/if\(role\) return \{kind:"steward",label:role\.name,role\};\n  return \{kind:"available",label:rules\?\.roleName\?rules\.roleName\(game\.campaign,c\):"Pilier de comptoir",free:true\};/);
+  assert.doesNotMatch(ui,/label:"Disponible"/);
+  assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","roster-gallery-ui.js"),"utf8"),/\["Effectif","etat","affectation","role","tags","aptitudes"\]/);
+}
+
 // Le code : la nomination à chaque poste passe par vacate ; plus de refus de poste pour un autre rôle.
 for(const file of ["steward.js","medic.js","school-director.js","lieutenants.js"])
   assert.match(fs.readFileSync(path.join(ROOT,"game-core",file),"utf8"),/\.vacate\(state,m,\{keep:"officer:/,file);

@@ -245,6 +245,8 @@ function logDayReport(report){
   if(typeof logArmorStudy==="function") logArmorStudy(report.poisonStudy,"poison");
   // Bûcherons (Idan, 2026-11-03) et mineurs (Idan, 2026-11-04) du jour.
   if(typeof logCampWork==="function"){ logCampWork(report.lumber,"lumber"); logCampWork(report.mine,"mine"); logCampWork(report.palace,"palace"); }
+  // Les contrats de garde du corps et le client du jour (guard-ui.js ; Idan, 2026-12-30 : « Ca arrive en notification »).
+  if(typeof logGuardMorning==="function") logGuardMorning(report.guard);
   // Le marchand du jour (doc 18).
   if(typeof logMerchantMorning==="function") logMerchantMorning(report.merchant);
   // Le rapport des lieutenants (Idan, 2026-10-25) : une pop-up par demande de la veille.

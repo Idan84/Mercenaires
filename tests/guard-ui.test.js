@@ -1,0 +1,134 @@
+"use strict";
+// node tests/guard-ui.test.js
+// Les contrats de garde du corps à l'écran (Idan, 2026-12-30 ; prototype-web/guard-ui.js) : la brique du Cercle, l'offre
+// du jour (place de l'image, « Descriptif en cours de rédaction », montant, prérequis), le registre avec le filtre
+// « Disponibles », les gardes sous contrat et leur croix, le journal du matin, l'avertissement avant un changement
+// d'équipement.
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const {createGenerator}=require("../game-core/mercenary-generator.js");
+const {createTavernRules}=require("../game-core/tavern.js");
+const {createCampaignRules}=require("../game-core/campaign.js");
+
+const ROOT=path.resolve(__dirname,".."),web=path.join(ROOT,"prototype-web");
+const source=fs.readFileSync(path.join(web,"reference-data.js"),"utf8");
+const block=source.slice(source.indexOf("REFERENCE_FILES"),source.indexOf("};",source.indexOf("REFERENCE_FILES")));
+const files=Object.fromEntries([...block.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)"/gm)].map(m=>[m[1],m[2]]));
+assert.equal(files.guardContractCopy,"guard-contract-copy.json","le jeu charge les textes");
+const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
+const copy=reference.guardContractCopy;
+assert.equal(copy.panel.text_waiting,"Descriptif en cours de rédaction");
+assert.match(fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8"),/guard-contract-copy\.json/);
+
+let seed=17;
+const genRandom=()=>((seed=(seed*16807)%2147483647)/2147483647);
+const generator=createGenerator(reference,{random:genRandom,nameGenerator:(people,id)=>people+" "+id});
+const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,random:()=>0.999});
+const captain=generator.createCaptain({id:1});
+const state=rules.createCampaign({captain,squad:[2,3,4,5].map(id=>generator.createMercenary({id,captain}))});
+const [, strong, weak, trainee]=state.company.roster;
+state.company.intendantId=null;
+state.company.camp.buildings={...state.company.camp.buildings,blade_circle:{level:2,construction:null}};
+strong.stats.Force=300; weak.stats.Force=10; strong.sex="femme";
+const offer={id:"guard-ui",day:state.day,level:2,die:2,amount:90,tags:[],text:null,
+  requirements:[{type:"valeur",cle:"Force",min:200},{type:"identite",cle:"sexe",valeur:strong.sex},{type:"oui_non",cle:"armure_lourde"}]};
+state.company.guardOffer=offer;
+assert.equal(rules.assignTraining(state,trainee.id,"blade_circle").ok,true,"un élève du Cercle : il a un rôle");
+
+const logs=[],confirms=[];
+let rendered=0;
+const context=vm.createContext({
+  game:{campaign:state,referenceData:reference},campaignRules:()=>rules,esc:v=>String(v??""),fmt:v=>String(v),
+  document:{addEventListener(){},getElementById:()=>null},renderAvatar:()=>"",
+  MercenairesAgenda:require("../game-core/agenda.js"),MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),
+  MercenairesCampPosts:require("../game-core/camp-posts.js"),
+  tavernLog:(text,kind)=>logs.push([text,kind]),saveGame(){},renderGame:()=>rendered++,
+  confirmGameAction:(question,label,accept)=>confirms.push({question,label,accept}),structuredClone
+});
+for(const f of ["merc-card-ui.js","camp-buildings-ui.js","parchemin-ui.js","guard-ui.js"])
+  vm.runInContext(fs.readFileSync(path.join(web,f),"utf8"),context);
+const run=code=>vm.runInContext(code,context);
+context.state=state;
+
+// 1. La brique du Cercle : le bouton ; rien ailleurs ni avant la construction.
+let brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
+assert.match(brick.html,/data-presence-open="guard"/);
+assert.match(brick.html,/Garde du corps/);
+assert.match(brick.html,/Un client attend/);
+assert.equal(brick.panneau,"","fermé");
+assert.equal(run('guardBrick({c:state,code:"ludus",level:2})'),"","seulement au Cercle");
+assert.equal(run('guardBrick({c:state,code:"blade_circle",level:0})'),"");
+const page=reference.parchemins.rows.find(r=>r.cle==="batiment_entrainement");
+assert.ok(page.pour.includes("blade_circle")&&page.briques[1].includes("garde_du_corps"),"la brique dans la page");
+
+// 2. Ouvert : l'offre (la place de l'image, le texte en attente, le montant, les prérequis) et « Affecter ».
+run('campPresence.open="guard"');
+brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
+assert.match(brick.panneau,/<span class="image-attente guard-offer-image" aria-hidden="true"><\/span>/);
+assert.match(brick.panneau,/<p class="guard-offer-text">Descriptif en cours de rédaction<\/p>/);
+assert.match(brick.panneau,/<p class="guard-offer-amount">90 PO par jour<\/p>/);
+const sex=strong.sex.charAt(0).toUpperCase()+strong.sex.slice(1);
+assert.match(brick.panneau,new RegExp(`<ul class="guard-reqs"><li>Force 200</li><li>${sex}</li><li>Porte une armure lourde</li></ul>`));
+assert.match(brick.panneau,/<button type="button" class="cap-btn" data-guard-pick>Affecter<\/button>/);
+offer.requirements=[];
+assert.match(run('guardBrick({c:state,code:"blade_circle",level:2})').panneau,/Aucun prérequis/);
+offer.requirements=[{type:"valeur",cle:"Force",min:200}];
+
+// 3. Le registre : la case « Disponibles » cochée (sans rôle seulement), le capitaine jamais ; une carte grisée dit pourquoi.
+run("guardView.pick=true");
+brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
+assert.match(brick.panneau,/<input type="checkbox" data-pick-free="guard" checked>/);
+const ids=html=>[...html.matchAll(/data-guard-assign="(\d+)"/g)].map(m=>Number(m[1]));
+assert.ok(!ids(brick.panneau).includes(captain.id),"pas le capitaine");
+assert.ok(!ids(brick.panneau).includes(trainee.id),"Disponibles : pas l'élève du Cercle");
+assert.match(brick.panneau,new RegExp(`data-guard-assign="${strong.id}"[^>]*>`));
+assert.match(brick.panneau,new RegExp(`data-guard-assign="${weak.id}" disabled`),"il ne remplit pas les prérequis");
+assert.match(brick.panneau,/ne remplit pas les prérequis/);
+assert.ok(ids(brick.panneau).indexOf(strong.id)<ids(brick.panneau).indexOf(weak.id),"ceux qui peuvent d'abord");
+run("rolePick.free=false");
+assert.ok(ids(run('guardBrick({c:state,code:"blade_circle",level:2})').panneau).includes(trainee.id),"décoché : tout le monde");
+run("rolePick.free=true");
+
+// 4. Affecter, puis retirer : le journal le dit ; sa carte et sa croix.
+run(`assignGuardOrder(${strong.id})`);
+assert.deepEqual(logs.pop(),[`${strong.name} sera garde du corps dès demain matin.`,"info"]);
+assert.equal(rules.guardContractOf(state,strong).memberId,strong.id);
+assert.equal(run("guardView.pick"),false);
+brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
+assert.match(brick.html,/1 contrat/);
+assert.match(brick.panneau,new RegExp(`data-guard-withdraw="${strong.id}" aria-label="Retirer ${strong.name} du contrat">×</button>`));
+assert.match(brick.panneau,/90 PO par jour/);
+
+// 5. L'avertissement avant un changement d'équipement qui lui ferait perdre son contrat ; sinon, tout de suite.
+let applied=0;
+run("weaken=twin=>{ twin.company.roster.find(m=>m.id===strongId).stats.Force=50; }");
+context.strongId=strong.id; context.member=strong; context.apply=()=>applied++;
+run("guardEquipCheck(member,twin=>{},apply)");
+assert.deepEqual([applied,confirms.length],[1,0],"rien ne change : tout de suite");
+run("guardEquipCheck(member,weaken,apply)");
+assert.deepEqual([applied,confirms.length],[1,1],"le contrat serait perdu : on demande");
+assert.equal(confirms[0].question,`${strong.name} ne remplirait plus les prérequis de son contrat de garde du corps : le contrat serait perdu.`);
+assert.equal(confirms[0].label,"Changer quand même");
+assert.equal(strong.stats.Force,300,"la vraie partie ne bouge pas avant l'accord");
+confirms[0].accept();
+assert.equal(applied,2);
+run(`withdrawGuardOrder(${strong.id})`);
+assert.deepEqual(logs.pop(),[`${strong.name} n’est plus garde du corps : le contrat est perdu.`,"info"]);
+assert.equal(rules.guardContractOf(state,strong),null);
+
+// 6. Le journal du matin : les contrats payés, ceux qui sont perdus, le client du jour.
+run(`logGuardMorning({paid:[{amount:90},{amount:30}],lost:[{mercenary:{name:"Brune"}}],offer:{amount:45}})`);
+assert.deepEqual(logs.splice(-3),[["Les contrats de garde du corps rapportent 120 PO.","turn"],
+  ["Brune ne remplit plus les prérequis : le contrat de garde du corps est perdu.","bad"],
+  ["Un client attend au Cercle des Fines Lames : 45 PO par jour, aujourd’hui seulement.","turn"]]);
+
+// 7. Le branchement : le script, le journal du matin, les deux changements d'équipement.
+const index=fs.readFileSync(path.join(web,"index.html"),"utf8");
+assert.ok(index.indexOf('<script src="guard-ui.js">')>index.indexOf('<script src="parchemin-ui.js">'));
+assert.match(fs.readFileSync(path.join(web,"tavern-ui.js"),"utf8"),/logGuardMorning\(report\.guard\)/);
+const deal=fs.readFileSync(path.join(web,"deal-ui.js"),"utf8");
+assert.equal((deal.match(/guardEquipCheck\(m,/g)||[]).length,2,"réaménager et échanger");
+
+console.log("Garde du corps à l'écran : la brique du Cercle, l'offre (image et texte en attente), le registre « Disponibles », affecter, retirer, l'avertissement, le journal — OK");

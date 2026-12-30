@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "name": "mine-dialogue",
-  "description": "Guilde des mineurs (Idan, 2026-11-04) : envoyer un mercenaire à la mine à partir de demain, jusqu'à ce qu'on le retire. Il peut refuser (accepted / refused) ; la relance (Intimider, Convaincre) : persuasion-dialogue.json. panel : la carte de la Guilde ({nom} : le nom du mercenaire) ; send : la demande, les répliques, les issues ; panel.output, panel.worker_output : ce que le bâtiment et chaque ouvrier rapportent par jour ({total}, {n}) ; log : le journal du matin ({total}, {batiment}, {ouvriers} ; produced_hall sans ouvrier). {prenom} ; {masculin|féminin} selon celui qui parle. Textes de JC, à retoucher librement.",
+  "description": "Guilde des mineurs (Idan, 2026-11-04) : envoyer un mercenaire à la mine à partir de demain, jusqu'à ce qu'on le retire. Il y va sans refus (Idan, 2026-12-30 : « pas de refus de corvées ») : accepted, sa réponse. panel : la carte de la Guilde ({nom} : le nom du mercenaire) ; send : la demande, les répliques, les issues ; panel.output, panel.worker_output : ce que le bâtiment et chaque ouvrier rapportent par jour ({total}, {n}) ; log : le journal du matin ({total}, {batiment}, {ouvriers} ; produced_hall sans ouvrier). {prenom} ; {masculin|féminin} selon celui qui parle. Textes de JC, à retoucher librement.",
   "panel": {
     "send": "Envoyer à la mine",
-    "send_tip": "Il peut refuser. Chaque jour à la mine coûte un peu d’affinité. Il rapporte de la pierre chaque jour : beaucoup s’il est très fort, presque rien s’il est faible.",
+    "send_tip": "Chaque jour à la mine coûte un peu d’affinité. Il rapporte de la pierre chaque jour : beaucoup s’il est très fort, presque rien s’il est faible.",
     "title": "Mineurs",
     "starting": "dès demain",
     "withdraw": "Retirer",
@@ -20,13 +20,7 @@
       "Un peu de pioche, ça forge le bras.",
       "J’y descends. Gardez-moi une bière au frais."
     ],
-    "refused": [
-      "Sous terre ? Très peu pour moi.",
-      "La mine, c’est pour les condamnés. Je ne suis pas condamné. Pas encore.",
-      "Je n’y descendrai pas, capitaine."
-    ],
-    "outcome_accepted": "{prenom} descendra à la mine dès demain.",
-    "outcome_refused": "{prenom} refuse."
+    "outcome_accepted": "{prenom} descendra à la mine dès demain."
   },
   "log": {
     "produced": "Pierre : +{total} (Guilde {batiment}, mineurs {ouvriers}).",

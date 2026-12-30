@@ -39,6 +39,7 @@ const REFERENCE_FILES = {
   dormitoryQuality: "dormitory-quality.json",
   campBuildings: "camp-buildings.json",
   roleNames: "role-names.json",
+  guardContractCopy: "guard-contract-copy.json",
   requirementTags: "requirement-tags.json",
   campBuildingLevelTitles: "camp-building-level-titles.json",
   buildingMaps: "building-maps.json",

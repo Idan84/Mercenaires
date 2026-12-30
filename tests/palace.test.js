@@ -111,7 +111,7 @@ assert.match(html,new RegExp(`<h4>Au Palais \\(1 / 2\\)</h4>[\\s\\S]*>${second.n
 ui.logCampWork(morning.palace,"palace");
 assert.deepEqual(lines,[["Palais des plaisirs : 273 PO.","turn"]]);
 const copy=reference.palaceDialogue;
-assert.ok(copy.send.accepted.length>=3&&copy.send.refused.length>=3);
+assert.ok(copy.send.accepted.length>=3&&copy.send.refused===undefined,"sans refus (Idan, 2026-12-30)");
 const masters=reference.campMastersDialogue.masters.pleasureMaster;
 assert.ok(masters.offer.accepted.length>=3,"nommé, il accepte toujours (Idan, 2026-12-01)");
 assert.equal(Posts.postName("pleasureMaster"),"Maître des plaisirs"); // la table des postes (camp-posts.js)
@@ -120,7 +120,7 @@ assert.ok(sheet.counters.some(c=>c.key==="pleasureMasterDays")&&sheet.events.ple
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","history.js"),"utf8"),/"pleasureMasterDays"/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/code==="pleasure_palace"&&typeof palaceHtml==="function"\?palaceHtml\(c\):""/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logCampWork\(report\.palace,"palace"\)/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/\{kind:"available",label:"Au Palais demain"\}/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/if\(role\) return \{kind:"steward",label:role\.name,role\};/,"son rôle sous son portrait");
 // Le Maître des plaisirs se nomme sur la page du Palais (Idan, 2026-12-23 : plus dans la fenêtre Construction).
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","camp-posts.js"),"utf8"),/key:"pleasureMaster"[^}]*building:"pleasure_palace"/);
 

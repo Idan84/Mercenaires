@@ -165,7 +165,7 @@ const events=reference.characterSheetCopy.history.events;
 assert.ok(events.armor_study.accord&&events.armor_study.refus&&events.armor_study_done&&events.armor_study_stopped);
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
 assert.match(ui,/if\(entry\.kind==="armor_study_done"\) return fill\(copy\.armor_study_done,\{armure,jours:/);
-assert.match(ui,/\{kind:"steward",label:"Apprend une armure"\}/);
+assert.match(ui,/studyState\("steward","Apprend une armure"\)/);
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.match(html,/<script src="\/core\/armor-ports\.js"><\/script>\s*<script src="\/core\/armor-study\.js"><\/script>/);
 assert.match(html,/<script src="spell-study-ui\.js"><\/script>\s*<script src="armor-study-ui\.js"><\/script>/);

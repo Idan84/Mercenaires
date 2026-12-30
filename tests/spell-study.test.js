@@ -335,15 +335,20 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf
 // Occupé au camp, il part quand même ; seul le Cachot le retient (Idan, 2026-12-01).
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"),/const available=game\.campaign\?allCharacters\(\)\.filter\(c=>campaignRules\(\)\.canJoinExpedition\(game\.campaign,c\)\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8"),/function canJoinExpedition\(state,m\)\{ return Boolean\(m\)&&isAvailable\(m,state\)&&!missionBlocker\(state,m\); \}/,"ni poste ni activité : seuls la blessure, l'expédition et le Cachot retiennent");
-// Son cartouche dit où il est, le survol ce que devient son activité ; à l'École, « en pause » pendant la mission.
+// Son cartouche dit son rôle, le survol ce qu'il devient s'il part (Idan, 2026-12-30 : il quitte sa salle et la reprend au
+// retour si elle est libre ; un officier garde son poste) ; à l'École, « en pause » pendant la mission.
 const missionUi=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
-assert.match(missionUi,/const MISSION_CAMP_ACTIVITY=\{spell:"À l’École",armor:"À l’Académie",poison:"Au Labo",taming:"Au dressage",\s*lumber:"À la Cabane",mine:"À la Guilde",palace:"Au Palais"\};/);
-assert.match(missionUi,/S’il part, son apprentissage l’attend : il reprendra à son retour, une fois reposé\./);
+assert.match(missionUi,/if\(!role\|\|role\.family==="officer"\) return null;/);
+assert.match(missionUi,/\{S’il\|Si elle\} part, \{il\|elle\} quitte sa salle et la reprend à son retour si elle est libre"\+\(activity\?" ; son apprentissage l’attend\.":"\."\)/);
+assert.match(missionUi,/\{S’il\|Si elle\} part, son contrat de garde du corps se termine\./);
 {
+  const role=(c,m)=>m.id==="sans"?null:{family:"training",key:"ludus",name:"Ludus"};
   const campPause=new Function("campaignRules",fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+"\nreturn campPause;")(
-    ()=>({awayOf:(c,id)=>id==="loin"?{}:null}));
-  assert.deepEqual(campPause({},{id:"loin",sex:"femme"}),{now:"en mission : reprend à son retour, une fois reposée",planned:"entre à son retour de mission, une fois reposée"});
-  assert.deepEqual(campPause({},{id:"ici",recovery:{kind:"wounded"}}),{now:"au repos : reprend une fois reposé",planned:"entre une fois reposé"});
+    ()=>({awayOf:(c,id)=>id==="loin"?{}:null,roleOf:role}));
+  assert.deepEqual(campPause({},{id:"loin",sex:"femme"}),{now:"en mission : reprend à son retour si sa place est libre",planned:"entre à son retour de mission si sa place est libre"});
+  assert.deepEqual(campPause({},{id:"ici",recovery:{kind:"wounded"}}),{now:"blessé : reprend une fois guéri",planned:"entre une fois guéri"});
+  assert.equal(campPause({},{id:"ici",recovery:{kind:"fatigued"}}),null,"un fatigué apprend");
+  assert.deepEqual(campPause({},{id:"sans"}),{now:"hors de sa salle : reprend quand il y revient",planned:"entre quand il revient dans sa salle"});
   assert.equal(campPause({},{id:"ici"}),null);
 }
 for(const file of ["spell-study-ui.js","armor-study-ui.js","stable-ui.js"])

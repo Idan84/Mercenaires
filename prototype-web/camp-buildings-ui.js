@@ -277,7 +277,9 @@ function presenceCard(m,{detail="",busy=false,tip=""}={}){
 // lead : la case du capitaine, en tête de la grille ; sans élève, la phrase vide prend le reste de la ligne.
 // foot : le bouton du capitaine, en bas du parchemin.
 // close : ce que fait sa croix (par défaut, refermer le parchemin ; « Assigner un professeur » revient à ses élèves).
-function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot="",close="data-presence-close"}){
+// filter : le filtre « Disponibles » sous le titre (merc-card-ui.js, rolePickToggle), pour choisir quelqu'un pour un rôle.
+// intro : un bloc avant les cartes (l'offre du jour du Cercle, guard-ui.js).
+function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot="",close="data-presence-close",filter=false,intro=""}){
   if(campPresence.open!==key) return "";
   const all=lead?[lead,...cards]:cards;
   const pages=Math.max(1,Math.ceil(all.length/PRESENCE_PAGE));
@@ -286,9 +288,9 @@ function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",
   if(lead&&!cards.length) shown.push(`<p class="presence-vide presence-vide--ligne">${esc(empty)}</p>`);
   return `<section class="dorm-sheet presence-sheet" aria-label="${esc(title)}">
       <button type="button" class="sheet-close croix" ${close} aria-label="Fermer">×</button>
-      <h2 class="presence-titre">${esc(title)}</h2>
+      <h2 class="presence-titre">${esc(title)}</h2>${filter?rolePickToggle(key,()=>{ campPresence.page=0;renderBuildingPage(); }):""}
       ${places?`<div class="presence-jauge">${placesGauge(places.used,places.total,{icon:"mercenaires"})}</div>`:""}
-      <p class="presence-texte">${esc(text)}</p>
+      <p class="presence-texte">${esc(text)}</p>${intro}
       ${shown.length?`<div class="disp-grid presence-cartes">${shown.join("")}</div>`:`<p class="presence-vide">${esc(empty)}</p>`}
       ${campPages(campPresence.page,pages,'data-presence-step="-1"','data-presence-step="1"')}
       ${foot?`<div class="presence-pied">${foot}</div>`:""}
@@ -322,19 +324,19 @@ function trainingAssignButton(c,code){
   const full=rules.roomPlacesUsed(c,code)>=room.places;
   return `<button type="button" class="cap-btn captain-train" data-training-pick="${esc(code)}"${full?' disabled data-bulle="Plus de place."':""}>Affecter</button>`;
 }
-// Ce qu'il fait aujourd'hui, pour le registre : sa salle, sinon son état (« Au repos » s'il est libre).
+// Ce qu'il fait aujourd'hui, pour le registre : son rôle (sa salle, son poste, son travail), sinon Pilier de comptoir, ou
+// son état (ui.js, rosterStatus).
 function trainingNow(c,m){
   const rules=campaignRules(),code=rules.trainingRoomOf(c,m),room=code?rules.trainingRooms(c).find(r=>r.code===code):null;
   if(room) return room.label||room.name;
-  const status=typeof rosterStatus==="function"?rosterStatus(m):{free:true};
-  return status.free?"Au repos":status.label;
+  return typeof rosterStatus==="function"?rosterStatus(m).label:rolePickName(c,m);
 }
 function trainingPickCards(c,code){
   const rules=campaignRules(),room=rules.trainingRooms(c).find(r=>r.code===code),captain=c.company.captainId;
   if(!room) return [];
   const value=m=>Math.round(rules.schoolTraining?rules.schoolTraining.valueOf(m,room):0);
   const trains=room.school||room.trains||"";
-  return c.company.roster.filter(m=>!m.dungeon&&rules.trainingRoomOf(c,m)!==code)
+  return rolePickList(c,c.company.roster.filter(m=>!m.dungeon&&rules.trainingRoomOf(c,m)!==code))
     .sort((a,b)=>(b.id===captain)-(a.id===captain)||value(b)-value(a)).map(m=>{
       const check=rules.canAssignTraining(c,m,code);
       return registerEntry(m,"data-training-assign","Affecter",check.ok?trainingNow(c,m):check.reason,
@@ -349,7 +351,7 @@ function presenceTraining(c,code,{button="À l’entraînement",title="À l’en
   return {
     button:presenceButton(code,button,n?`${fmt(n)} mercenaire${n>1?"s":""}`:"Personne"),
     sheet:picking?presenceSheet(code,{title:"Affecter",places,text:presenceTrainingText(row),cards:trainingPickCards(c,code),
-      empty:"Personne à affecter.",close:'data-training-pick=""'})
+      empty:"Personne à affecter.",close:'data-training-pick=""',filter:true})
       :presenceSheet(code,{title,places,text:presenceTrainingText(row),foot:trainingAssignButton(c,code),
         cards:presenceTrainees(c,code),empty:"Aucun élève dans cette salle."})
   };
@@ -424,6 +426,8 @@ function openCampPicker(title,contents){
   dialog.className="camp-picker";
   dialog.setAttribute("aria-label",title);
   let page=0;
+  // Le filtre « Disponibles » des nominations (merc-card-ui.js) : la liste se redessine depuis sa première page.
+  rolePick.repaints.set("picker",()=>{ if(dialog.isConnected){ page=0;paint(); } });
   function paint(){
     dialog.innerHTML=contents(page);
     dialog.querySelector("[data-picker-close]").focus({preventScroll:true});
@@ -450,15 +454,15 @@ function postPickerPage(post,title,page){
   const c=game.campaign,steward=post==="steward";
   const list=steward?stewardCandidates(c):schoolPostCandidates(c,post);
   const skill=steward?"Intendance":masterSkill(post,list[0]).name;
-  const {entries,count,current}=dispensaryUi.pageOf(list,page);
+  const {entries,count,current}=dispensaryUi.pageOf(rolePickList(c,list),page);
   const rows=entries.map(m=>{
     const locked=!(steward?stewardRules():schoolDirectorRules(post)).canOffer(c,m).ok;
     const detail=steward?"Intendance "+fmt(stewardSkill(m)):postSkillText(post,m);
     return dispensaryUi.registerEntry(m,steward?"data-steward-offer":"data-director-offer",
-      locked?MercenairesRecruitDialogue.availableTomorrow:"Nommer","",detail,locked,false,steward?"":`data-post="${esc(post)}"`);
+      locked?MercenairesRecruitDialogue.availableTomorrow:"Nommer",rolePickName(c,m),detail,locked,false,steward?"":`data-post="${esc(post)}"`);
   }).join("");
   return dispensaryUi.registerHtml(title,"Par niveau décroissant en "+skill,rows||"<p>Aucun candidat disponible.</p>",current,count,
-    {close:"data-picker-close",prev:'data-picker-step="-1"',next:'data-picker-step="1"'});
+    {close:"data-picker-close",prev:'data-picker-step="-1"',next:'data-picker-step="1"',filter:"picker"});
 }
 function openPostPicker(post){
   const title=post==="steward"?"Nommer un intendant":campPostCopy(post).panel.appoint;
@@ -626,14 +630,16 @@ function openBuildingPage(code){
   openCampScene("building");
   if(typeof gameAction==="function") gameAction("Destination : "+row.nom+".");
 }
-// En pause (la règle : game-core/agenda.js, pauseOf) : parti en mission, ou pas encore reposé (blessé, fatigué), son
-// apprentissage ou son dressage attend ; sa place aussi. {now, planned} : ce qu'on écrit, ou null.
+// En pause (la règle : game-core/agenda.js, pauseOf) : parti en mission (il a quitté sa salle et la reprend au retour si
+// elle est libre ; Idan, 2026-12-30), ou blessé ; un fatigué apprend. Hors de toute salle, son apprentissage attend qu'il
+// y revienne (un sous-rôle de l'entraînement). {now, planned} : ce qu'on écrit, ou null.
 function campPause(c,m){
   if(!c||!m) return null;
-  const pause=MercenairesAgenda.pauseOf(c,m,campaignRules().awayOf);
-  const rested="reposé"+(MercenairesRecruitDialogue.isFemale(m)?"e":"");
-  if(pause==="mission") return {now:`en mission : reprend à son retour, une fois ${rested}`,planned:`entre à son retour de mission, une fois ${rested}`};
-  if(pause==="repos") return {now:`au repos : reprend une fois ${rested}`,planned:`entre une fois ${rested}`};
+  const rules=campaignRules(),pause=MercenairesAgenda.pauseOf(c,m,rules.awayOf);
+  const fem=MercenairesRecruitDialogue.isFemale(m)?"e":"";
+  if(pause==="mission") return {now:"en mission : reprend à son retour si sa place est libre",planned:"entre à son retour de mission si sa place est libre"};
+  if(pause==="repos") return {now:`blessé${fem} : reprend une fois guéri${fem}`,planned:`entre une fois guéri${fem}`};
+  if(rules.roleOf&&rules.roleOf(c,m)?.family!=="training") return {now:"hors de sa salle : reprend quand il y revient",planned:"entre quand il revient dans sa salle"};
   return null;
 }
 
@@ -848,7 +854,7 @@ function chooseCaptainTraining(code){
   saveGame();
   renderGame();
 }
-// L'ordre d'affectation (Idan, 2026-12-30) : il quitte sa salle d'avant et sa corvée, et s'entraîne dès demain matin.
+// L'ordre d'affectation (Idan, 2026-12-30) : il quitte son rôle d'avant (salle, poste, travail), et s'entraîne dès demain matin.
 function assignTrainingOrder(id,code){
   const result=campaignRules().assignTraining(game.campaign,id,code);
   if(!result.ok){ tavernLog(result.reason,"bad"); renderBuildingPage(); return; }

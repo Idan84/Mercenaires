@@ -34,7 +34,8 @@ const context=vm.createContext({
   // Le nom des postes (la table de camp-posts.js), comme dans le jeu.
   MercenairesCampPosts:require("../game-core/camp-posts.js")
 });
-for(const f of ["camp-buildings-ui.js","parchemin-ui.js","dispensary-ui.js","baths-ui.js"])
+// merc-card-ui.js d'abord, comme dans le jeu (le filtre « Disponibles » des nominations).
+for(const f of ["merc-card-ui.js","camp-buildings-ui.js","parchemin-ui.js","dispensary-ui.js","baths-ui.js"])
   vm.runInContext(fs.readFileSync(path.join(web,f),"utf8"),context);
 const ui=vm.runInContext("dispensaryUi",context);
 context.initializeCampBuildingsUi();

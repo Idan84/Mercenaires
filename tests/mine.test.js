@@ -119,6 +119,6 @@ const copy=reference.mineDialogue;
 assert.ok(copy.send.accepted.length>=3);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/code==="miners_guild"&&typeof mineHtml==="function"\?mineHtml\(c\):""/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf8"),/logCampWork\(report\.mine,"mine"\)/);
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/\{kind:"available",label:"À la mine demain"\}/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8"),/if\(role\) return \{kind:"steward",label:role\.name,role\};/,"son rôle sous son portrait");
 
 console.log("Guilde des mineurs : 1 mineur par niveau, sans refus, jusqu’au retrait, la pierre du matin (Guilde et mineurs selon leur Force), un travail à la fois — OK");

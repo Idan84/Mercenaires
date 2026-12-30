@@ -22,6 +22,8 @@ function campWorkRules(course){ return campaignRules()[CAMP_WORKS[course]?.rules
 function campWorkCopy(course){ return game.referenceData?.[CAMP_WORKS[course]?.copy]||{}; }
 
 // La carte du bâtiment : le bouton, puis ceux qui y travaillent.
+// La liste d'envoi restée ouverte quand on bascule le filtre « Disponibles ».
+let campWorkOpen=null;
 // Ce qu'on dit d'un ouvrier : il commence demain, ce qu'il rapporte.
 const workNotes=(rules,c,entry,m,copy)=>[entry.startDay>c.day?copy.starting:"",
   rules.workerOutput?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(m))):""].filter(Boolean);
@@ -31,9 +33,14 @@ function campWorkHtml(c,course){
   const copy=campWorkCopy(course).panel||{},company=c.company;
   const entries=rules.entriesOf(c),slots=rules.slots(c);
   const members=[...company.roster].sort((a,b)=>(b.id===company.captainId)-(a.id===company.captainId));
-  const picks=members.filter(m=>rules.canSend(c,m).ok).map(m=>`<button type="button" class="steward-pick" data-course="${course}" data-work-send="${esc(m.id)}" data-merc-hover="${esc(m.id)}">
-      ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small></small></button>`).join("");
-  const offer=picks?`<details class="steward-offer camp-work-offer camp-work-offer--${course}"><summary class="talk-offer-btn" data-bulle="${esc(copy.send_tip||"")}">${esc(copy.send||"")}</summary><div class="steward-picks">${picks}</div></details>`:"";
+  // Le filtre « Disponibles » (merc-card-ui.js) ; son rôle sur sa carte : il le quitte pour ce travail (Idan, 2026-12-30).
+  const can=members.filter(m=>rules.canSend(c,m).ok);
+  const picks=rolePickList(c,can).map(m=>`<button type="button" class="steward-pick" data-course="${course}" data-work-send="${esc(m.id)}" data-merc-hover="${esc(m.id)}">
+      ${renderAvatar(m,{variant:"compact",kind:"portrait"})}<b>${esc(m.name)}</b><small>${esc(rolePickName(c,m))}</small></button>`).join("");
+  const open=campWorkOpen===course?" open":"";
+  const toggle=rolePickToggle("work:"+course,()=>{ campWorkOpen=course;renderBuildingPage(); });
+  const offer=can.length?`<details class="steward-offer camp-work-offer camp-work-offer--${course}"${open}><summary class="talk-offer-btn" data-bulle="${esc(copy.send_tip||"")}">${esc(copy.send||"")}</summary>${toggle}<div class="steward-picks">${picks}</div></details>`:"";
+  campWorkOpen=null;
   const rows=entries.map(entry=>{
     const m=company.roster.find(x=>x.id===entry.id);
     if(!m) return "";

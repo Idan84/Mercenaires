@@ -10,6 +10,7 @@
 
 const ROSTER_FACETS=[
   {cle:"etat",titre:"État"},
+  {cle:"affectation",titre:"Affectation"},
   {cle:"role",titre:"Rôle"},
   {cle:"en_main",titre:"En main"},
   {cle:"predilection",titre:"Arme de prédilection"},
@@ -26,7 +27,10 @@ const ROSTER_FACETS=[
   {cle:"affinite",titre:"Affinité"},
   {cle:"salaire",titre:"Salaire"},
 ];
-const ROSTER_ETATS=["Disponible","En mission","Blessé","Fatigué","À un poste","Occupé au camp","Au cachot"];
+const ROSTER_ETATS=["Disponible","En mission","Blessé","Fatigué","Occupé au camp","Au cachot"];
+// Les affectations (Idan, 2026-12-30 : un rôle, Officier, Travail ou Entraînement ; sans rôle, Pilier de comptoir ;
+// role-names.json), dans cet ordre.
+const ROSTER_AFFECTATIONS=["officer","work","training","none"];
 const ROSTER_ARMURES=["Vêtement","Légère","Intermédiaire","Lourde"];
 const ROSTER_SANS_ASCENDANCE="Sans ascendance",ROSTER_SANS_MONTURE="Sans compagnon",ROSTER_APPRIVOISEE="Compagnon apprivoisé";
 const ROSTER_MAINS_NUES=MercenairesRecruitDialogue.noWeapon,ROSTER_SANS_ARMURE="Sans armure";
@@ -39,17 +43,23 @@ let rosterFacetOpen="";
 // (environ 25 ms par membre) : une fois par jour et par membre, et seulement quand sa facette est ouverte ou cochée.
 const rosterStyleCache={jour:null,parMembre:new Map()};
 
-// Son état, d'après le cartel sous son portrait (ui.js, rosterStatus).
+// Son état, d'après le cartel sous son portrait (ui.js, rosterStatus) : où il est, s'il est blessé ; au camp, disponible
+// s'il n'a pas de rôle (comme le filtre « Disponibles » des listes, merc-card-ui.js) ; son rôle est son affectation
+// (rosterFacetAffectation).
 function rosterFacetEtat(c){
-  const company=game.campaign?.company,s=rosterStatus(c);
+  const s=rosterStatus(c);
   if(s.kind==="away"||s.kind==="scheduled") return "En mission";
   if(c.dungeon) return "Au cachot";
   if(s.kind==="wounded") return "Blessé";
   if(s.kind==="fatigued") return "Fatigué";
-  if(s.free||s.arrival) return "Disponible";
-  const poste=company&&(c.id===company.intendantId||(company.medicId!=null&&c.id===company.medicId)
-    ||(typeof MercenairesCampPosts!=="undefined"&&MercenairesCampPosts.postOf(game.campaign,c)));
-  return poste?"À un poste":"Occupé au camp";
+  return s.free||s.arrival?"Disponible":"Occupé au camp";
+}
+// Son affectation : la famille de son rôle, ou Pilier de comptoir (campaign.js, roleOf et roleName).
+function rosterFacetAffectation(c){
+  const rules=game.campaign&&typeof campaignRules==="function"?campaignRules():null;
+  if(!rules?.roleOf) return null;
+  const role=rules.roleOf(game.campaign,c);
+  return role?role.familyName:rules.roleName(game.campaign,c);
 }
 
 // Les familles d'armes de la fiche (character-sheet-copy.json, skills_layout), et leurs armes (skills.json).
@@ -125,6 +135,7 @@ function rosterFacetProfiles(members){
     return {character:c,sets,title,role,lineage,lien,id:c.id,nom:[c.firstName,c.familyName].filter(Boolean).join(" ")||c.name||"",capitaine:captain,
       valeurs:{
         etat:[rosterFacetEtat(c)],
+        affectation:[rosterFacetAffectation(c)].filter(Boolean),
         role:[...new Set(ownTags.map(t=>rosterRoleOf(t.id,ctx)).filter(Boolean))],
         en_main:hands.length?[...new Set(hands.map(i=>i.name||i.category).filter(Boolean))]:[ROSTER_MAINS_NUES],
         predilection:style?rosterPredilection(c):[],
@@ -156,6 +167,10 @@ function rosterFacetValues(facet,counts,{ordres,families,schools}){
   const weapons=families.flatMap(f=>f.armes);
   switch(facet.cle){
     case "etat": return values.sort(byList(ROSTER_ETATS));
+    case "affectation": {
+      const rows=(typeof game!=="undefined"&&game.referenceData?.roleNames?.rows)||[];
+      return values.sort(byList(ROSTER_AFFECTATIONS.map(k=>rows.find(r=>r.cle===k)?.nom).filter(Boolean)));
+    }
     case "en_main": case "predilection": return values.sort(byList([...weapons,ROSTER_MAINS_NUES]));
     case "armure_portee": return values.sort(byList([...ROSTER_ARMURES,ROSTER_SANS_ARMURE]));
     case "sait_porter": return values.sort(byList(ROSTER_ARMURES));
@@ -196,4 +211,4 @@ function renderRosterClassement(info){
   else{ rosterSortKey="reputation";select.value=rosterSortKey; }
 }
 
-if(typeof module!=="undefined"&&module.exports) module.exports={ROSTER_FACETS,ROSTER_ETATS,ROSTER_CLASSEMENTS,rosterFacetEtat,rosterFacetProfiles,rosterFacetValues,rosterRankLine,rosterClassementOptions};
+if(typeof module!=="undefined"&&module.exports) module.exports={ROSTER_FACETS,ROSTER_ETATS,ROSTER_AFFECTATIONS,rosterFacetAffectation,ROSTER_CLASSEMENTS,rosterFacetEtat,rosterFacetProfiles,rosterFacetValues,rosterRankLine,rosterClassementOptions};

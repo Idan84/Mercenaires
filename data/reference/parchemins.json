@@ -84,7 +84,8 @@
         [
           "construire_salle",
           "entrainement",
-          "ouvriers"
+          "ouvriers",
+          "garde_du_corps"
         ],
         "ameliorer"
       ],

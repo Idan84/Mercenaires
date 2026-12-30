@@ -768,9 +768,9 @@ function ficheLieuEntrainement(room){
 }
 function ficheEtat(c){
   const etat=rosterStatus(c),state=game.campaign;
-  if(!etat.free||!state) return etat;
+  if(etat.role?.family!=="training"||etat.label!==etat.role.name||!state) return etat;
   const rules=typeof campaignRules==="function"?campaignRules():null;
-  // Sa salle d'entraînement, celle où on l'a affecté (Idan, 2026-12-30).
+  // Sa salle d'entraînement, celle où on l'a affecté (Idan, 2026-12-30) : où il est, en phrase.
   const code=rules?.trainingRoomOf&&state.company.roster.includes(c)?rules.trainingRoomOf(state,c):null;
   const room=code?(rules.trainingRooms?.(state)||[]).find(r=>r.code===code):null;
   const lieu=room?ficheLieuEntrainement(room):"";
@@ -2143,7 +2143,7 @@ function ficheDiscussionMenu(c){
     // Un lieutenant : lui confier quelqu'un à rendre plus courageux ou plus respectueux (Idan, 2026-12-20 : « ajoute les
     // deux » ; « en faire la cible d'un lieutenant » se demande au lieutenant).
     actions.push(...ficheLieutenantDemandes(c));
-    if(ficheCorvees(c).length) actions.push({cle:"corvees",libelle:copy.corvees||"Corvées"});
+    if(ficheCorvees(c).length) actions.push({cle:"corvees",libelle:copy.corvees||"Travail"});
     if(ficheMontures(c).length) actions.push({cle:"montures",libelle:copy.proposer_monture||"Lui proposer un compagnon"});
     if(ficheApprendre(c).length) actions.push({cle:"apprendre",libelle:copy.apprendre||"Apprendre"});
     const dette=ficheDette(c);

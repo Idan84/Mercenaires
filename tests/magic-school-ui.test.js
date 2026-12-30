@@ -26,7 +26,8 @@ const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,o
   MercenairesSchoolDirector:require("../game-core/school-director.js"),MercenairesAgenda:require("../game-core/agenda.js"),MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),
   $:id=>id==="building-view"?box:null,stockGroups:()=>[],renderStockTile:String});
 const run=source=>vm.runInContext(source,ctx);
-for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
+// merc-card-ui.js d'abord, comme dans le jeu (le filtre « Disponibles » des nominations).
+for(const file of ["merc-card-ui","camp-buildings-ui","parchemin-ui","dispensary-ui","school-director-ui","spell-study-ui","magic-school-ui"])
   run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
 ctx.currentSchoolDirector=()=>null;
 run('magicSchoolUi.bind($("building-view"))');

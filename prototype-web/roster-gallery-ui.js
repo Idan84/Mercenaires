@@ -3,7 +3,7 @@
 // Registre plein écran. Les pages, filtres et épingles appartiennent à cette vue,
 // jamais à la sauvegarde. Les profils sont reconstruits au retour de la fiche.
 const ROSTER_GROUPS=[
-  ["Effectif","etat","role","tags","aptitudes"],
+  ["Effectif","etat","affectation","role","tags","aptitudes"],
   ["Combat","en_main","predilection","armure_portee","sait_porter","ecoles","monture"],
   ["Origines","peuple","culture","ascendance"],
   ["Contrat","reputation","affinite","salaire"]

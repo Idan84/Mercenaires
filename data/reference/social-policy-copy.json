@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "name": "social-policy-copy",
-  "description": "Registre de l’Intendance, salaire des blessés et des corvées disponibles.",
+  "description": "Registre de l’Intendance, salaire des blessés et du travail disponible.",
   "panel": {
-    "title": "Salaires et corvées",
+    "title": "Salaires et travail",
     "wounded": "Sécurité Sociale",
     "lumber": "Bûcherons",
     "mine": "Mineurs",

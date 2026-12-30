@@ -42,13 +42,15 @@ function lieutenantsWindowHtml(c){
   const posts=lieutenantQuartersLine(c);
   const head=title=>`<header><h1 id="lieutenants-title">${esc(title)}</h1><p class="subhead">${esc(posts)}</p></header>`;
   if(lieutenantsWindow.view==="pick"&&candidates.length){
-    const pages=Math.max(1,Math.ceil(candidates.length/LIEUTENANT_PICK_PAGE));
+    // Le filtre « Disponibles » (merc-card-ui.js) : ceux qui n'ont pas de rôle, d'office.
+    const shown=rolePickList(c,candidates);
+    const pages=Math.max(1,Math.ceil(shown.length/LIEUTENANT_PICK_PAGE));
     const page=Math.min(pages-1,Math.max(0,lieutenantsWindow.page));
     lieutenantsWindow.page=page;
-    const profiles=rosterFacetProfiles(candidates.slice(page*LIEUTENANT_PICK_PAGE,(page+1)*LIEUTENANT_PICK_PAGE)).profiles;
+    const profiles=rosterFacetProfiles(shown.slice(page*LIEUTENANT_PICK_PAGE,(page+1)*LIEUTENANT_PICK_PAGE)).profiles;
     const cards=profiles.map(p=>lieutenantCardHtml(p,`data-lieutenant-offer="${esc(p.id)}"`,p.character.lieutenantTalk?copy.asked:"")).join("");
     const arrow=(dir,disabled)=>`<button type="button" class="lt-arrow" data-lieutenants-page="${dir}"${disabled?" disabled":""} aria-label="${dir<0?"Page précédente":"Page suivante"}">${rosterArrow(dir>0)}</button>`;
-    return `${head(copy.appoint||"")}<section class="lt-body"><h2>${esc(copy.offer||"")}</h2><div class="cards">${cards}</div>
+    return `${head(copy.appoint||"")}<section class="lt-body"><h2>${esc(copy.offer||"")}</h2>${rolePickToggle("lieutenants",()=>{ lieutenantsWindow.page=0;renderLieutenantsWindow(); })}<div class="cards">${cards}</div>
       ${pages>1?`<div class="lt-pager">${arrow(-1,page===0)}<span>${fmt(page+1)} / ${fmt(pages)}</span>${arrow(1,page>=pages-1)}</div>`:""}</section>`;
   }
   lieutenantsWindow.view="list";

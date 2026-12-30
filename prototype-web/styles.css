@@ -2626,6 +2626,8 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .build-tabs .build-slaves{margin-left:auto;color:#e7c88d}
 .build-tabs .build-slaves:hover span,.build-tabs .build-slaves input:checked~span{color:#ffdc91}
 .canteen-level .build-slaves{justify-self:center;font-size:16px}
+/* Le filtre « Disponibles » des listes de choix d'un rôle (merc-card-ui.js, rolePickToggle) : la même case. */
+.build-slaves.pick-free{justify-self:center;align-self:center;width:max-content;margin:4px auto 6px;font-size:16px}
 /* 10 px de plus au-dessus de la case des esclaves (Idan, 2026-12-26). */
 .canteen-level .build-offer{margin-top:10px}
 .dorm-days{padding-left:10px;border-left:1px solid rgba(93,68,41,.4)}

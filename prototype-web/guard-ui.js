@@ -101,7 +101,7 @@ function guardBrick({c,code,level}){
   const sheet=!open?"":guardView.pick
     ?presenceSheet(GUARD_KEY,{title:copy.assign||"",cards:guardPickCards(c),empty:copy.pick_empty||"",close:"data-guard-pick-close",filter:true})
     :presenceSheet(GUARD_KEY,{title,cards:guardContractCards(c),empty:"",
-      intro:offer?guardOfferHtml(offer,n>0):"",pageSize:offer?5:PRESENCE_PAGE});
+      intro:offer?guardOfferHtml(offer,n>0):"",sheetClass:offer?"presence-sheet--intro":"",pageSize:offer?5:PRESENCE_PAGE});
   return {html:presenceButton(GUARD_KEY,title,sub),panneau:sheet};
 }
 if(typeof parcheminUi!=="undefined") parcheminUi.brique("garde_du_corps",guardBrick);

@@ -263,10 +263,11 @@ function presenceReset(){ campPresence.open=null;campPresence.page=0;campPresenc
 function presenceButton(key,title,sub){
   return dormitoryRow({attr:`data-presence-open="${esc(key)}" aria-pressed="${campPresence.open===key}"`,icon:"mercenaires",title,sub,chevron:true});
 }
-function presenceCard(m,{detail="",busy=false,tip=""}={}){
+// action : ce que fait le clic (par défaut, ouvrir sa fiche ; craft-ui.js : choisir l'artisan).
+function presenceCard(m,{detail="",busy=false,tip="",action="data-character-id"}={}){
   const tags=typeof mercenaryTagLists==="function"?mercenaryTagLists([m]).get(m)||[]:[];
   const role=typeof characterTitle==="function"?characterTitle(m,tags)?.name||"":"";
-  return registerEntry(m,"data-character-id","",role,detail,false,false,(busy?'data-busy ':"")+(tip?`data-bulle="${esc(tip)}"`:""));
+  return registerEntry(m,action,"",role,detail,false,false,(busy?'data-busy ':"")+(tip?`data-bulle="${esc(tip)}"`:""));
 }
 // Le parchemin ouvert, à droite du parchemin du lieu : le titre, la jauge s'il y a des places, deux lignes sur le lieu,
 // les cartes du registre du Dispensaire, dix par page (5 × 2).
@@ -274,15 +275,16 @@ function presenceCard(m,{detail="",busy=false,tip=""}={}){
 // foot : le bouton du capitaine, en bas du parchemin.
 // close : ce que fait sa croix (par défaut, refermer le parchemin ; « Assigner un professeur » revient à ses élèves).
 // filter : le filtre « Disponibles » sous le titre (merc-card-ui.js, rolePickToggle), pour choisir quelqu'un pour un rôle.
-// intro : un bloc avant les cartes (l'offre du jour du Cercle, guard-ui.js). pageSize permet de réserver une seule rangée.
-function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot="",close="data-presence-close",filter=false,intro="",pageSize=PRESENCE_PAGE}){
+// intro : l'offre du Cercle ou la recette de l'atelier. Seule l'offre habille le titre et réserve une rangée aux cartes.
+function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot="",close="data-presence-close",
+  filter=false,intro="",sheetClass="",pageSize=PRESENCE_PAGE}){
   if(campPresence.open!==key) return "";
   const all=lead?[lead,...cards]:cards;
   const pages=Math.max(1,Math.ceil(all.length/pageSize));
   campPresence.page=Math.max(0,Math.min(campPresence.page,pages-1));
   const shown=all.slice(campPresence.page*pageSize,(campPresence.page+1)*pageSize);
   if(lead&&!cards.length) shown.push(`<p class="presence-vide presence-vide--ligne">${esc(empty)}</p>`);
-  return `<section class="dorm-sheet presence-sheet${intro?" presence-sheet--intro":""}" aria-label="${esc(title)}">
+  return `<section class="dorm-sheet presence-sheet${sheetClass?" "+esc(sheetClass):""}" aria-label="${esc(title)}">
       <button type="button" class="sheet-close croix" ${close} aria-label="Fermer">×</button>
       <h2 class="presence-titre">${esc(title)}</h2>${filter?rolePickToggle(key,()=>{ campPresence.page=0;renderBuildingPage(); }):""}
       ${places?`<div class="presence-jauge">${placesGauge(places.used,places.total,{icon:"mercenaires"})}</div>`:""}

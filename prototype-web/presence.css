@@ -44,7 +44,7 @@
 .presence-pied .captain-train{min-width:340px}
 /* Garde du corps (guard-ui.js). Les dimensions du parchemin, sa croix et le registre de sélection restent communs.
    Sans texte de lieu, tout l'espace sous le titre revient à l'annonce. */
-.presence-sheet--intro>.presence-texte:empty,.presence-sheet--intro>.presence-vide:empty{display:none}
+.presence-sheet--intro>.presence-texte:empty{display:none}
 .presence-sheet--intro>.presence-titre,#building-view .presence-sheet--intro>.presence-titre{
   display:flex;align-items:center;justify-content:center;margin:0;color:var(--encre-2);font-size:30px;letter-spacing:.09em}
 .presence-sheet--intro>.presence-titre::before,.presence-sheet--intro>.presence-titre::after{
@@ -106,3 +106,14 @@
 .guard-offer--compact+.presence-cartes .avatar-frame{width:54px;height:54px}
 .guard-offer--compact+.presence-cartes .disp-entry>span{justify-items:start}
 .guard-offer--compact+.presence-cartes .presence-retirer{right:0}
+
+/* La fabrication (craft-ui.js ; Idan, 2026-12-31) : les cinq cases de la recette, puis les objets que l'artisan accepte,
+   rangés comme à l'Intendance. Une case vide : son cadre en pointillé. Un objet qu'on ne peut pas prendre : le grisé
+   commun (commun.css), un peu effacé, sans réaction au survol. */
+.presence-sheet .craft-recette{justify-content:center;margin:4px 0 16px}
+.presence-sheet .craft-choix{justify-content:center;gap:8px}
+.craft-slot--vide{cursor:default}
+.craft-slot--vide .gear-tile{border:1px dashed rgba(90,60,30,.45);background:rgba(90,60,30,.06)}
+.stock-tile.craft-off{cursor:var(--grise-curseur);opacity:.45;filter:var(--grise-filtre)}
+.stock-tile.craft-off:hover .gear-tile{box-shadow:none}
+.presence-sheet .presence-vide:empty{display:none}

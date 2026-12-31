@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 545,
+  "row_count": 550,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3176,6 +3176,46 @@
       "description": "Ateliers : le tier des objets du surplus = niveau de l'atelier ÷ ce nombre, arrondi au supérieur (Idan, 2026-12-30 : « le T = Niveau de la forge / 2 » ; « il y aura des T5 […] tu peux coder un fall back sur T4 ») : le plus haut tier connu au plus.",
       "formule": "Ateliers du Village",
       "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — XP du métier par PO",
+      "code": "camp.craft.skill_xp_per_gold",
+      "description": "Ateliers : chaque matin de travail, la compétence du métier gagne ce nombre d'XP par PO qu'il forge, avant les débouchés (Idan, 2026-12-31 : « 1 point par Or théorique, c'est beaucoup ? » ; « 0,5 XP par PO »).",
+      "formule": "Ateliers du Village",
+      "valeur": 0.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — objets d'une fabrication",
+      "code": "camp.craft.recipe_count",
+      "description": "Fabrication : ce nombre d'objets de sa matière, de même tier, donnent un objet du tier au-dessus (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! » ; « on peut faire 5 objet de T1 pour un T2 »).",
+      "formule": "Ateliers du Village",
+      "valeur": 5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — tier de plus en fabrication",
+      "code": "camp.craft.recipe_tier_bonus",
+      "description": "Fabrication : l'objet fabriqué monte au plus à ce nombre de tiers au-dessus de celui du surplus (⌈niveau de l'atelier ÷ 2⌉), et jamais au-dessus du plus haut tier connu (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! »).",
+      "formule": "Ateliers du Village",
+      "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — gemmes, compétence au plus",
+      "code": "camp.craft.gem_skill_cap",
+      "description": "Fabrication : quand le nombre d'emplacements de gemme varie (gems.slots.variation_chance), il monte avec une chance égale à la compétence du métier, au plus ce pourcentage ; il baisse sinon (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! » ; « la compétence de l'artisan donne des objets avec plus de gemmes »).",
+      "formule": "Ateliers du Village",
+      "valeur": 95,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — chef-d'œuvre",
+      "code": "camp.craft.masterpiece_divisor",
+      "description": "Fabrication : un chef-d'œuvre une fois sur (Chance ÷ ce nombre) %, avec le maximum d'emplacements de gemme (tier + gems.slots.variation_dice) (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! » ; « avoir des objets qualitatifs avec un peu de chance »).",
+      "formule": "Ateliers du Village",
+      "valeur": 10,
       "version": "V1"
     },
     {

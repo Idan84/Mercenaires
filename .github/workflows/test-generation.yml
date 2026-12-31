@@ -123,6 +123,7 @@ jobs:
       - run: node tests/poison-study.test.js
       - run: node tests/lumber.test.js
       - run: node tests/crafts.test.js
+      - run: node tests/craft-recipes.test.js
       - run: node tests/guard-contracts.test.js
       - run: node tests/guard-campaign.test.js
       - run: node tests/requirement-tags.test.js

@@ -1,0 +1,141 @@
+"use strict";
+// node tests/craft-recipes.test.js
+// La fabrication par destruction d'objets (Idan, 2026-12-31 : « le craft par destruction d'objets ! […] avoir des objets
+// qualitatifs avec un peu de chance. De monter en tier, de faire en sorte que la compétence de l'artisan donne des objets
+// avec plus de gemmes et de vider les stocks » ; « on peut faire 5 objet de T1 pour un T2 avec 5 différents ou 5
+// identiques » ; « Pense que le jeu aura de maniere certain des objets T5 » ; « Tout me va ! ») : règles (lumber.js),
+// puis dans une campagne (campaign.js : la matière cachée, l'objet neuf).
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const {createGenerator}=require("../game-core/mercenary-generator.js");
+const {createTavernRules}=require("../game-core/tavern.js");
+const {createCampaignRules}=require("../game-core/campaign.js");
+const Lumber=require("../game-core/lumber.js");
+
+const ROOT=path.resolve(__dirname,"..");
+const source=fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8");
+const block=source.slice(source.indexOf("REFERENCE_FILES"),source.indexOf("};",source.indexOf("REFERENCE_FILES")));
+const files=Object.fromEntries([...block.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)"/gm)].map(m=>[m[1],m[2]]));
+const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",f),"utf8"))]));
+const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
+
+// Les constantes : 5 objets, un tier de plus que le surplus, la compétence au plus 95 %, le chef-d'œuvre à Chance ÷ 10 %.
+assert.deepEqual(["recipe_count","recipe_tier_bonus","gem_skill_cap","masterpiece_divisor"].map(k=>constant("camp.craft."+k)),[5,1,95,10]);
+
+// 1. Les règles seules, avec un hasard choisi.
+let rolls=[],level=1,away=null,made=0;
+const camp={buildingLevel:()=>level,expeditionOf:(state,id)=>id===away?{id:"x"}:null,villageLevel:()=>1,drawItem:()=>null,
+  matterOf:item=>item.matter||null,createItem:(itemType,name,tier)=>({id:"neuf"+(++made),itemType,name,tier,gemSlots:0})};
+const forgeOf=ref=>Lumber.createLumberRules({reference:ref,course:"blacksmith",random:()=>rolls.length?rolls.shift():0.5,camp});
+const forge=forgeOf(reference);
+const item=(id,name,tier=1,extra={})=>({id,itemType:"weapon",name,tier,matter:"Métal",...extra});
+const merc=(id,Forge,Chance)=>({id,name:"M"+id,stats:{Chance},skills:{craft:{Forge}}});
+const state={day:1,company:{captainId:1,gold:0,camp:{},roster:[merc(1,50,0),merc(2,47,50),merc(3,60,0)],
+  stock:[...[1,2,3].map(i=>item("a"+i,"Épée longue")),item("b1","Hache"),item("b2","Hache"),item("e1","Épée longue"),
+    item("t2","Masse",2),item("cuir","Gants",1,{matter:"Cuir",itemType:"gloves"}),item("vente","Hache",1,{forSale:true})]}};
+const ids=list=>list.map(i=>i.id);
+
+// Le tier au plus : un de plus que le surplus (⌈niveau ÷ 2⌉), et le plus haut connu (le T4, en attendant le T5).
+assert.deepEqual([1,2,3,4,5,6,7,8,9,10].map(l=>{ level=l; return forge.recipeCap(state); }),[2,2,3,3,4,4,4,4,4,4]);
+// Le T5 (« de maniere certain ») : dès qu'il a son multiplicateur, il s'ouvre, sans rien changer d'autre.
+const withT5={...reference,formulaConstants:{...reference.formulaConstants,
+  rows:[...reference.formulaConstants.rows,{code:"economy.item_value.tier_5_multiplier",valeur:312.5}]}};
+assert.deepEqual([5,6,7,8,9,10].map(l=>{ level=l; return forgeOf(withT5).recipeCap(state); }),[4,4,5,5,5,5]);
+level=1;
+
+// Ce qu'il accepte : sa matière, sous le tier au plus, rien qui soit en vente (la matière reste cachée : l'écran ne montre
+// que ceux-là).
+assert.deepEqual(ids(forge.craftChoices(state)),["a1","a2","a3","b1","b2","e1"]);
+// Seul celui qui y travaille ; cinq objets ; de sa matière ; de même tier ; pas au-dessus de ce que permet l'atelier.
+assert.equal(forge.canCraft(state,state.company.roster[1],["a1","a2","a3","b1","b2"]).reason,"Il ne travaille pas chez le Forgeron.");
+assert.equal(forge.send(state,2).ok,true);
+const m2=state.company.roster[1];
+assert.equal(forge.canCraft(state,m2,["a1","a2","a3","b1"]).reason,"Il lui faut 5 objets.");
+assert.equal(forge.canCraft(state,m2,["a1","a1","a2","a3","b1"]).reason,"Il lui faut 5 objets.","cinq objets différents");
+assert.equal(forge.canCraft(state,m2,["a1","a2","a3","b1","cuir"]).reason,"Le Forgeron n’en fera rien.");
+assert.equal(forge.canCraft(state,m2,["a1","a2","a3","b1","vente"]).reason,"Le Forgeron n’en fera rien.");
+assert.equal(forge.canCraft(state,m2,["a1","a2","a3","b1","t2"]).reason,"Ces objets ne se valent pas.");
+assert.doesNotMatch(Object.values(forge.canCraft(state,m2,["a1","a2","a3","b1","t2"])).join(" "),/tier/i,"le joueur ne voit jamais le tier");
+const t2s=["t2","u2","v2","w2","x2"];
+state.company.stock.push(...t2s.slice(1).map(id=>item(id,"Masse",2)));
+assert.equal(forge.canCraft(state,m2,t2s).reason,"L’atelier n’est pas assez grand pour en faire mieux.","un T3 au niveau 1");
+level=3;
+assert.equal(forge.canCraft(state,m2,t2s).ok,true,"au niveau 3, si");
+level=1;
+state.company.stock=state.company.stock.filter(i=>!t2s.slice(1).includes(i.id));
+
+// L'organiser la veille : les cinq objets sortent du stock ; un seul à la fois ; l'annuler les rend.
+const before=state.company.stock.length;
+let plan=forge.planCraft(state,2,["a1","a2","a3","b1","b2"]);
+assert.deepEqual([plan.ok,plan.craft.day,plan.craft.tier,state.company.stock.length],[true,2,2,before-5]);
+assert.equal(forge.canCraft(state,m2,["e1"]).reason,"Il a déjà de quoi faire.");
+assert.equal(forge.cancelCraft(state,2).ok,true);
+assert.equal(state.company.stock.length,before);
+assert.equal(forge.cancelCraft(state,2).reason,"Il n’a rien à fabriquer.");
+// Le retirer de l'atelier les rend aussi.
+forge.planCraft(state,2,["a1","a2","a3","b1","b2"]);
+forge.withdraw(state,2);
+assert.equal(state.company.stock.length,before);
+level=2;
+assert.deepEqual([forge.send(state,2).ok,forge.send(state,3).ok],[true,true],"niveau 2 : 1 + 2 places");
+
+// Le matin : il fabrique au lieu de travailler (ni or, ni XP) ; l'autre artisan travaille seul.
+forge.planCraft(state,2,["a1","a2","a3","b1","b2"]);
+assert.equal(forge.craftEarnings(state,m2),0,"demain, il fabrique : il ne rapporte rien");
+state.day=2;
+// Le modèle : un des cinq (3 épées, 2 haches : 0,7 tombe sur une hache) ; puis le chef-d'œuvre (Chance 50 : 5 %), la
+// variation (une fois sur deux), le dé (1D3), le sens (sa Forge, 47 %).
+rolls=[0.7,0.5,0.2,0.99,0.3];
+let morning=forge.morning(state);
+assert.deepEqual(morning.workers.map(w=>w.id),[3],"il ne travaille pas ce matin-là");
+assert.deepEqual(morning.made.map(x=>[x.id,x.item.name,x.item.tier,x.item.gemSlots,x.masterpiece]),[[2,"Hache",2,5,false]],"2 + 3 emplacements");
+assert.deepEqual(morning.made[0].used,["Épée longue","Épée longue","Épée longue","Hache","Hache"]);
+assert.ok(state.company.stock.some(i=>i.id===morning.made[0].item.id),"au stock de la compagnie");
+assert.ok(!state.company.stock.some(i=>["a1","a2","a3","b1","b2"].includes(i.id)),"les cinq sont détruits");
+assert.equal(forge.entryOf(state,2).craft,undefined);
+assert.equal(morning.workers.find(w=>w.id===2),undefined,"ni or ni XP pour lui");
+
+// Les gemmes : la compétence fait pencher la variation (au plus 95 %), le chef-d'œuvre donne le maximum (tier + 3).
+const slots=(m,list,tier=2)=>{ rolls=list; return forge.craftSlots(tier,m); };
+assert.deepEqual(slots(merc(9,20,0),[0.5,0.2,0.99,0.3]),{slots:0,masterpiece:false},"Forge 20 : 30 ≥ 20, elle baisse (2 − 3, au moins 0)");
+assert.deepEqual(slots(merc(9,100,0),[0.5,0.2,0,0.94]),{slots:3,masterpiece:false},"Forge 100 : 94 < 95, +1");
+assert.deepEqual(slots(merc(9,100,0),[0.5,0.2,0,0.96]),{slots:1,masterpiece:false},"au plus 95 % : 96 baisse");
+assert.deepEqual(slots(merc(9,50,0),[0.5,0.6]),{slots:2,masterpiece:false},"sans variation : son tier");
+assert.deepEqual(slots(merc(9,50,50),[0.04]),{slots:5,masterpiece:true},"Chance 50 : 4 < 5, chef-d'œuvre");
+assert.deepEqual(slots(merc(9,50,0),[0,0.6]),{slots:2,masterpiece:false},"Chance 0 : jamais de chef-d'œuvre");
+assert.deepEqual(slots(merc(9,50,100),[0.09],4),{slots:7,masterpiece:true},"un T4 chef-d'œuvre : 7");
+
+// Absent le matin (en mission) : la fabrication attend son retour.
+state.company.stock.push(...[1,2,3,4,5].map(i=>item("c"+i,"Épée longue")));
+forge.planCraft(state,2,["c1","c2","c3","c4","c5"]);
+state.day=3;away=2;
+assert.deepEqual(forge.morning(state).made,[],"en mission : rien");
+assert.ok(forge.entryOf(state,2).craft,"elle attend");
+state.day=4;away=null;
+rolls=[0.5,0.5,0.6];
+morning=forge.morning(state);
+assert.deepEqual(morning.made.map(x=>[x.item.name,x.item.tier]),[["Épée longue",2]],"cinq identiques : le même, au tier au-dessus");
+
+// 2. Dans une campagne : la matière cachée des vraies données, l'objet neuf du générateur.
+let seed=41;
+const genRandom=()=>((seed=(seed*16807)%2147483647)/2147483647);
+const generator=createGenerator(reference,{random:genRandom,nameGenerator:(people,id)=>people+" "+id});
+const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,random:()=>0.5});
+const captain=generator.createCaptain({id:1});
+const real=rules.createCampaign({captain,squad:[2,3].map(id=>generator.createMercenary({id,captain}))});
+const smith=rules.craftWorkers.blacksmith,a=real.company.roster[1];
+const metal=reference.weapons.rows.find(r=>r.matiere==="Métal").nom,wood=reference.weapons.rows.find(r=>r.matiere==="Bois").nom;
+const forged=[1,2,3,4,5].map(()=>generator.createItemByName("weapon",metal,1)),wooden=generator.createItemByName("weapon",wood,1);
+real.company.stock=[...forged,wooden];
+assert.equal(smith.send(real,a.id).ok,true);
+assert.deepEqual(smith.craftChoices(real).map(i=>i.name),Array(5).fill(metal),"le Forgeron : le métal, pas le bois");
+assert.equal(rules.craftWorkers.cabinetmaker.craftChoices(real).length,1,"l'Ébéniste : le bois");
+assert.equal(smith.planCraft(real,a.id,forged.map(i=>i.id)).ok,true);
+const earned=a.ledger?.earned?.craft||0,skill=a.skills.craft.Forge;
+const [day]=rules.advanceTime(real,1);
+assert.deepEqual(day.crafts.blacksmith.made.map(x=>[x.item.name,x.item.tier,x.item.owner??null]),[[metal,2,null]]);
+assert.deepEqual(real.company.stock.map(i=>[i.name,i.tier]),[[wood,1],[metal,2]],"les cinq détruits, le neuf au stock");
+assert.deepEqual([a.ledger?.earned?.craft||0,a.skills.craft.Forge],[earned,skill],"ni or ni XP ce jour-là");
+
+console.log("Fabrication : 5 objets de sa matière et de même tier pour un du tier au-dessus (un de plus que le surplus, T5 prévu), le modèle d'un des cinq, la compétence pour les gemmes, le chef-d'œuvre, la veille comme un apprentissage, ni or ni XP — OK");

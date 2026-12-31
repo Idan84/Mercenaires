@@ -444,7 +444,8 @@
       "sous_titre": null,
       "briques": [
         [
-          "ouvriers"
+          "ouvriers",
+          "fabriquer"
         ],
         "ameliorer"
       ],

@@ -1096,7 +1096,10 @@
       // Un seul rôle (Idan, 2026-12-30) : lui donner ce travail lui retire l'autre (roles.js).
       leaveRole:(state,id)=>{ const m=rosterOf(state).find(x=>x.id===id); if(m&&Roles) Roles.vacate(state,m,{keep:"work:"+course}); },
       busyElsewhere:(state,id)=>dungeonRules?.busyReason(state,id)||null,
-      masterOf:masterOnDuty("pleasureMaster"),drawItem:(matiere,tier)=>drawCraftItem(matiere,tier)}}):null;
+      masterOf:masterOnDuty("pleasureMaster"),drawItem:(matiere,tier)=>drawCraftItem(matiere,tier),
+      // La fabrication (Idan, 2026-12-31) : la matière cachée d'un objet, et un objet neuf de ce modèle à ce tier.
+      matterOf:item=>matterOf(item),
+      createItem:(type,name,tier)=>typeof generator?.createItemByName==="function"?generator.createItemByName(type,name,tier):null}}):null;
     const lumberjacks=campWorkRules("lumber");
     const miners=campWorkRules("mine");
     // Palais des plaisirs (Idan, 2026-11-04) : on y fait travailler des mercenaires, qui rapportent de l'or.
@@ -1110,6 +1113,12 @@
       ["amulets","amulet"],["capes","cape"],["gloves","gloves"],["pants","pants"],["rings","ring"]];
     const itemsOfMatter=matiere=>ITEM_TABLES.flatMap(([table,type])=>(reference?.[table]?.rows||[])
       .filter(r=>r.matiere===matiere).map(r=>({type,name:r.nom})));
+    // La matière d'un objet (sa ligne dans sa table, par son type et son nom) ; null pour ce qui n'en a pas.
+    let MATTER=null;
+    function matterOf(item){
+      if(!MATTER) MATTER=new Map(ITEM_TABLES.flatMap(([table,type])=>(reference?.[table]?.rows||[]).map(r=>[type+"|"+r.nom,r.matiere||null])));
+      return item?MATTER.get(item.itemType+"|"+item.name)||null:null;
+    }
     function drawCraftItem(matiere,tier){
       const list=itemsOfMatter(matiere);
       if(!list.length||typeof generator?.createItemByName!=="function") return null;
@@ -1645,7 +1654,8 @@
         if(ledgerRules) ledgerRules.addEarned(w.mercenary,"craft",w.gold,state.day);
         for(const item of w.items||[]) (w.mercenary.items||(w.mercenary.items=[])).push({...item,owner:w.mercenary.id,slot:null});
       }
-      for(const done of [lumber,mine,palace,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,done.xp,"travail");
+      // Dans un atelier, chacun la sienne : la compétence du métier selon ce qu'il forge (lumber.js).
+      for(const done of [lumber,mine,palace,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,w.xp||done.xp,"travail");
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.

@@ -68,6 +68,9 @@ run('campPresence.open="guard"');
 brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
 const visible=html=>html.replace(/<[^>]*>/g," ").replace(/\s+/g," ");
 assert.match(brick.panneau,/class="sheet-close croix" data-presence-close/);
+assert.match(brick.panneau,/presence-sheet--intro/);
+// La recette de l'atelier a aussi une introduction, sans le titre orné de l'annonce.
+assert.doesNotMatch(run('presenceSheet("guard",{title:"Atelier",intro:"<ul></ul>"})'),/presence-sheet--intro/);
 assert.match(visible(brick.panneau),/Poste à pourvoir Un client attend/);
 assert.match(brick.panneau,/class="talk-mini guard-offer-art">\s*<span class="image-attente guard-offer-image" aria-hidden="true"><\/span>/);
 assert.match(brick.panneau,/<h3 class="guard-offer-titre">Un client attend<\/h3>/);

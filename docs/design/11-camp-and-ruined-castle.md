@@ -626,11 +626,50 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   100 %, 150 %, 175 %, 187,5 %… vers 200 %.
 - **L'or** : ce qu'ils forgent, au plus les débouchés, partagé au prorata de ce que chacun forge. Au début, un forgeron
   médian rapporte ce qu'il forge (88 PO) ; il faut une Forge de 66 pour buter sur les 175 PO du Village 1.
-- **Le surplus** (ce qu'il forge au-delà de sa part) : **divisé par 2** (« on divise le surplus/2 »), il s'accumule ;
-  dès qu'il atteint la valeur d'un objet de la matière tiré au hasard (toutes familles d'objets), au tier
-  **⌈niveau de l'atelier ÷ 2⌉** (« le T = Niveau de la forge / 2 » ; « il y aura des T5 […] un fall back sur T4 »),
-  l'objet va dans **son sac**. Retiré de l'atelier, il perd ce qu'il avait accumulé.
-- Son livre de comptes note l'or sous « Artisanat ». Son XP viendra plus tard.
+- **Le surplus** (ce qu'il forge au-delà de sa part) : **divisé par 2** (« on divise le surplus/2 »), il
+  s'accumule ; dès qu'il atteint la valeur d'un objet de la matière tiré au hasard (toutes familles d'objets), au
+  tier **⌈niveau de l'atelier ÷ 2⌉** (« le T = Niveau de la forge / 2 » ; « il y aura des T5 […] un fall back sur
+  T4 »), l'objet va dans **son sac**. Retiré de l'atelier, il perd ce qu'il avait accumulé.
+- Son livre de comptes note l'or sous « Artisanat ».
+- **Son XP** (Idan, 2026-12-31 : « 0,5 XP par PO ») : chaque matin de travail, la compétence de son métier
+  gagne **0,5 XP par PO qu'il forge**, avant les débouchés : 44 XP pour un forgeron médian (88 PO), un point tous
+  les 8 jours environ, au rythme d'une salle d'entraînement sur l'année (47 → 98 en 365 jours). L'onglet Évolution
+  note « Travail ». En plus, chaque matin (Idan, 2026-12-31 ; `xp_travail`), **+5** :
+
+  | Atelier | +5 en |
+  |---|---|
+  | Forgeron | Marteau de guerre |
+  | Pyrotechnicien | Armes à feu (la catégorie) |
+  | Ébéniste | Bâtons (la catégorie) |
+  | Couturier | Dextérité |
+  | Tanneur | Fouet |
+  | Bijoutier | Perception |
+
+  L'Alchimiste et l'Enchanteur sont mis de côté (Idan, 2026-12-31 : « on va faire des regles un peu
+  différentes ») : pas de métier pour l'instant.
+- **La fabrication** (Idan, 2026-12-31 : « le craft par destruction d'objets ! […] avoir des objets qualitatifs avec
+  un peu de chance. De monter en tier, de faire en sorte que la compétence de l'artisan donne des objets avec plus de
+  gemmes et de vider les stocks » ; « Tout me va ! ») ; règles : `game-core/lumber.js` (planCraft), constantes
+  `camp.craft.recipe_*`, `gem_skill_cap`, `masterpiece_divisor` :
+  - **cinq objets pour un du tier au-dessus** (« on peut faire 5 objet de T1 pour un T2 ») : de sa matière, de même
+    tier, pris dans le stock de la compagnie (ni équipés, ni en vente). La matière reste cachée : l'écran ne montre que
+    les objets que l'artisan accepte. Le T2 valant 5 T1, la recette est neutre en valeur ;
+  - **le modèle** : celui d'un des cinq, tiré au hasard (« avec 5 différents ou 5 identiques ») : cinq identiques
+    donnent le même au tier au-dessus ; 3 épées et 2 haches, l'épée 3 fois sur 5 ;
+  - **le tier au plus** : un de plus que le surplus (⌈niveau ÷ 2⌉ + 1 : T2 aux niveaux 1 et 2, T3 aux niveaux 3 et 4,
+    T4 aux niveaux 5 et 6, T5 dès le niveau 7), et jamais au-dessus du plus haut tier connu (« le jeu aura de maniere
+    certain des objets T5 ») : le T5 s'ouvre dès qu'il a son multiplicateur de valeur ;
+  - **les gemmes** : la règle de la création (doc 05), mais quand le nombre varie, il monte avec une chance égale à la
+    compétence du métier (au plus 95 %) ; un **chef-d'œuvre** une fois sur (Chance ÷ 10) % : le maximum
+    d'emplacements (tier + 3) ;
+  - **comme un apprentissage** : un objet par artisan et par jour, organisé la veille ; les cinq objets sortent du
+    stock (on peut annuler : ils reviennent), sont détruits le matin, et l'objet fabriqué va au stock de la compagnie.
+    Ce jour-là, il ne travaille pas à l'atelier : ni or, ni XP. Absent (mission, blessure), la fabrication attend.
+  - **l'écran** (pré-maquette, Idan, 2026-12-31 : « Oui, l'écran » ; `prototype-web/craft-ui.js`, doc 23,
+    brique `fabriquer`) : « Fabriquer » sur le parchemin de l'atelier ouvre le panneau des artisans ; pour l'un d'eux,
+    les cinq cases, puis les objets qu'il accepte rangés comme à l'Intendance (dès le premier choisi, les autres tiers
+    se grisent) et le bouton rouge « Fabriquer demain » ; une fabrication prévue montre ses objets et « Annuler ». Le
+    journal du matin dit l'objet fabriqué (et le chef-d'œuvre).
 - **La page** (pré-maquette, Idan, 2026-12-30 : « je te laisse faire les pages en mode premaquette ») : le gabarit
   de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent et ce que chacun
   rapportera demain, sa part des débouchés avec l'équipe de demain ; Idan, 2026-12-31 : « Ce qu'il rapporte ») et

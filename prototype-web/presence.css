@@ -80,7 +80,9 @@
 .guard-offer-amount img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(1px 3px 2px #49250955)}
 .guard-offer-amount strong{margin:0 10px 0 12px;color:var(--bordeaux);font:700 41px/1 var(--police-texte);font-variant-numeric:lining-nums}
 .guard-offer-amount em{font:italic 500 23px/1 var(--police-texte);color:var(--encre-2)}
-.cap-btn.guard-assign{--cap-h:81px;width:240px;font:700 18px/1 var(--police-titre);letter-spacing:.12em;text-transform:uppercase}
+/* Le bouton capitaine en grand, le même pour affecter un garde et pour construire (Idan, 2026-12-31 : « en général, nos
+   boutons capitaine sont plus hauts »). */
+.cap-btn:is(.guard-assign,.construction-bouton){--cap-h:81px;width:240px;font:700 18px/1 var(--police-titre);letter-spacing:.12em;text-transform:uppercase}
 /* Une seule étiquette (y compris le genre et le peuple réunis) tient sur la ligne du titre. */
 .guard-reqs--single{display:flex;align-items:center;margin-top:40px}
 .guard-reqs--single h4{flex:1;margin:0 12px 0 0}

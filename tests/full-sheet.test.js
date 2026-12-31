@@ -13,6 +13,14 @@ const read=file=>fs.readFileSync(path.join(ROOT,file),"utf8");
 const V=require(path.join(ROOT,"prototype-web/full-sheet-view.js"));
 const data=JSON.parse(read("data/reference/fiche-complete.json"));
 const plain=x=>JSON.parse(JSON.stringify(x));
+// La valeur montrée d'une compétence (ui.js, shownSkillValue) : une arme, un métier, une famille d'animaux avec leur
+// catégorie (game-core/martial.js, game-core/skill-categories.js).
+function valeurMontree(referenceData){
+  const classique=fs.readFileSync(path.join(__dirname,"../prototype-web/ui.js"),"utf8");
+  const de=classique.indexOf("function skillValue(m,group,name){"),a=classique.indexOf("// Une arme ou une catégorie d'armes : sa valeur");
+  return new Function("game","MercenairesMartial","MercenairesSkillCategories",classique.slice(de,a)+"\nreturn shownSkillValue;")(
+    {referenceData},require("../game-core/martial.js"),require("../game-core/skill-categories.js"));
+}
 
 // 1. Les données de la bible : les neuf onglets de la barre dans l'ordre d'Idan (2026-11-29 ; le Camp après le Contrat,
 // 2026-12-20), « En bref » ouvert d'abord,
@@ -1287,7 +1295,8 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   assert.match(ui,/if\(type==="arme"\) return shownSkillValue\(m,"martial",nom\);/);
   assert.match(ui,/if\(nom==="Mouvement"\) return moteur\?\.movementBase\?moteur\.movementBase\(\{character:m,activeSet:1\}\):NaN;/);
   assert.match(ui,/const echelle=parCompagnie\.has\(nom\)\?haut:Math\.max\(L\.type==="arme"\?Number\(ech\.arme\)\|\|200:Number\(ech\.defaut\)\|\|100,haut\);/);
-  assert.deepEqual(copie.competences.liste.echelles,{defaut:100,arme:200,compagnie:["Points de vie","Mouvement"]});
+  // Un métier de l'onglet Camp, métier + Artisanat, comme une arme (Idan, 2026-12-31) : 200.
+  assert.deepEqual(copie.competences.liste.echelles,{defaut:100,arme:200,metier:200,compagnie:["Points de vie","Mouvement"]});
   // Le registre de compétences (2026-12-21) : sous le style et l'arme préférée ; une radio par ligne, la
   // roue de la ligne cochée à droite ; au survol d'un sommet, la moyenne, le min et le max des autres.
   const bloc=data.blocs.find(b=>b.id==="k-liste");
@@ -1398,25 +1407,32 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
 
   const skills=JSON.parse(read("data/reference/skills.json")).rows;
   const skillChildren=parent=>skills.filter(r=>r.parent===parent).map(r=>r.nom);
-  const personnage=(id,v)=>({id,skills:{camp:{"Transmission du savoir":63,Intendance:v,Médecine:38,Artisanat:57},
+  // Un métier montre métier + Artisanat ; Artisanat n'a plus de chiffre (Idan, 2026-12-31 : « On fait comme pour les
+  // armes, on cache le chiffre »). Le débutant n'a ni métier ni Artisanat : 1.
+  const personnage=(id,v,artisanat=57)=>({id,skills:{camp:{"Transmission du savoir":63,Intendance:v,Médecine:38,Artisanat:artisanat},
     craft:Object.fromEntries(skillChildren("Artisanat").map(n=>[n,v]))}});
-  const elle=personnage(1,56),autre=personnage(2,70),exAequo=personnage(3,56),debutant=personnage(4,1);
+  const elle=personnage(1,56),autre=personnage(2,70),exAequo=personnage(3,56),debutant=personnage(4,1,0);
   const company={roster:[elle,autre,exAequo,debutant]};
-  const jeu={game:{campaign:{company}},FICHE_VIEW:V,skillChildren,document:{readyState:"loading",addEventListener(){}}};
+  const referenceData={skills:{rows:skills},characterSheetCopy:JSON.parse(read("data/reference/character-sheet-copy.json"))};
+  const jeu={game:{campaign:{company},referenceData},FICHE_VIEW:V,skillChildren,shownSkillValue:valeurMontree(referenceData),
+    document:{readyState:"loading",addEventListener(){}}};
   require("node:vm").runInNewContext(ui,jeu);
   const camp=jeu.ficheCamp(plain(elle));
-  assert.equal(camp.artisanat,57);
+  assert.ok(!("artisanat" in camp),"plus de chiffre pour Artisanat");
   assert.equal(camp.competences.length,3);
   assert.equal(camp.metiers.length,8);
   assert.equal(camp.conseil,null);
   assert.equal(camp.competences[0].rang,1,"à égalité en tête");
-  for(const a of [camp.competences[1],...camp.metiers]){
-    assert.deepEqual([a.valeur,a.rang,a.sur,a.moy,a.min,a.max],[56,2,3,63,56,70],"ni le double de la fiche ni les débutants");
-  }
+  assert.deepEqual([camp.competences[1]].map(a=>[a.valeur,a.rang,a.sur,a.moy,a.min,a.max]),[[56,2,3,63,56,70]],
+    "ni le double de la fiche ni les débutants");
+  for(const a of camp.metiers) assert.deepEqual([a.valeur,a.rang,a.sur,a.moy,a.min,a.max],[113,2,3,120,113,127],"56 + 57");
+  // Le bord de sa roue : 200, comme une arme (competences.liste.echelles.metier).
+  assert.ok(camp.metiers.every(a=>a.echelle===200));
   assert.equal(jeu.ficheCamp(debutant).metiers[0].rang,null);
   assert.equal(new Set(camp.metiers.map(a=>[a.x,a.y].join(","))).size,8);
   const rendu=peindre("a-camp",{prenom:"Hildegard",camp});
   for(const cls of ["bande","moy","lui","anneau","rayon","point","repere"]) assert.ok(rendu.includes('class="'+cls),cls);
+  assert.match(rendu,/<text x="812" y="285">Artisanat<\/text>\s*<\/g>/,"le titre seul, centré, sans chiffre");
   assert.equal((rendu.match(/class="rang"/g)||[]).length,11);
   assert.equal((rendu.match(/class="point"/g)||[]).length,9,"huit métiers et la légende");
   assert.match(rendu,/Moyenne des autres 63 · De 56 à 70/);
@@ -1691,7 +1707,7 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   const STAT_ICONS=Object.fromEntries([...icones.slice(debut,icones.indexOf("};",debut)).matchAll(/^  "([^"]+)":/gm)].map(x=>[x[1],""]));
   const carte=read("prototype-web/item-card-ui.js"),dr=carte.slice(carte.indexOf("function damageRange("),carte.indexOf("const RANGED_CATEGORIES"));
   const ctx=require("node:vm").createContext({game:{campaign:state,referenceData:{...ref,ficheComplete:data,characterSheetCopy:copie}},
-    FICHE_VIEW:V,document:{readyState:"loading",addEventListener(){}},campaignRules:()=>({stableRules:stables,tamingRules:taming}),
+    shownSkillValue:valeurMontree(ref),FICHE_VIEW:V,document:{readyState:"loading",addEventListener(){}},campaignRules:()=>({stableRules:stables,tamingRules:taming}),
     fmt:n=>Number.isFinite(n)?String(Math.round(n)):"—",gearIcon:k=>`<svg data-k="${k}"></svg>`,STAT_ICONS,
     renamable:c=>Boolean(state.company.roster.some(x=>x===c))});
   require("node:vm").runInContext(dr,ctx);
@@ -1699,12 +1715,14 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   require("node:vm").runInContext(ui,ctx);
   const vue=()=>plain(ctx.ficheMonture(m));
   let v=vue();
-  // Ses compétences : Compagnon animal, puis les neuf familles de skills.json ; la compagnie au survol (les autres).
+  // Ses compétences : Compagnon animal, puis les neuf familles de skills.json ; la compagnie au survol (les autres). Une
+  // famille montre famille + Compagnon animal ; Compagnon animal, en tête, n'a plus de chiffre (Idan, 2026-12-31).
   assert.deepEqual(v.competences.map(c=>c.nom),["Compagnon animal","Rapaces","Canidés","Bêtes à cornes","Équidés","Papillons",
     "Dragons","Grands monstres","Araignées géantes","Félins"]);
-  assert.deepEqual([v.competences[0].categorie,v.competences[0].valeur,v.competences[4].valeur],[true,34,41]);
-  // Les autres : le capitaine et l'autre mercenaire (ficheComparer ignore les valeurs à 1 ou moins).
-  assert.ok(v.competences[0].comp.max>=20);
+  assert.deepEqual(v.competences[0],{nom:"Compagnon animal",categorie:true,active:false});
+  assert.equal(v.competences[4].valeur,75,"41 + 34");
+  // Les autres : le capitaine et l'autre mercenaire, 12 + 20 (ficheComparer ignore les valeurs à 1 ou moins).
+  assert.ok(v.competences[4].comp.max>=32);
   // Ses montures, et leur statut ; la première choisie par défaut.
   assert.deepEqual(v.montures.map(x=>[x.espece,x.statut,x.choisie]),[["Destrier","Équipé",true],["Licorne","À apprivoiser",false],
     ["Loup","Au repos",false],["Pégase","Apprivoisé",false],["Tricératops","À la Grange",false]]);
@@ -1743,7 +1761,8 @@ assert.ok(ui.includes('if(cle.startsWith("monture:")) return ficheAction(c,()=>r
   v=vue();
   const k=peindre("k-animal",{monture:v}),liste=peindre("mo-montures",{monture:v}),detail=peindre("mo-detail",{monture:v});
   for(const html of [k,liste,detail]) assert.doesNotMatch(html,/\{\{|\}\}|undefined/);
-  assert.equal((k.match(/tabindex="0"/g)||[]).length,10);
+  assert.equal((k.match(/tabindex="0"/g)||[]).length,9,"les neuf familles ; pas Compagnon animal");
+  assert.match(k,/<div class="c c--tete">\s*<span class="n">Compagnon animal<\/span>\s*<\/div>/,"ni chiffre ni survol");
   assert.match(k,/Moyenne des autres : <b>\d+<\/b><br>De <b>\d+<\/b> à <b>\d+<\/b>/);
   assert.deepEqual(v.competences.filter(c=>c.active).map(c=>c.nom),["Équidés"]);
   assert.match(liste,/aria-pressed="true" data-mo-choisir="mo-destrier"/);

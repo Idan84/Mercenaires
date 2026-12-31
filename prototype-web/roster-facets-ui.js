@@ -73,7 +73,10 @@ function rosterSkillNames(domain){
   return (game.referenceData?.skills?.rows||[]).filter(r=>String(r.domaine||"")===domain).map(r=>r.nom);
 }
 function rosterSchools(){ return rosterSkillNames("Magie").filter(n=>n!=="Sort à créer"); }
-function rosterTrades(){ return [...rosterSkillNames("Camp"),...rosterSkillNames("Technique")]; }
+// Les métiers du camp, sans Artisanat : sa valeur ne se montre plus (Idan, 2026-12-31 ; skill-categories.js).
+function rosterTrades(){
+  return [...rosterSkillNames("Camp").filter(n=>!MercenairesSkillCategories.isCategory("camp",n)),...rosterSkillNames("Technique")];
+}
 // Son rôle : la ligne de tag-types.json de chacun de ses points forts (Soigneur, Magie, Tireur, CAC, Tank).
 function rosterRoleOf(tagId,ctx){
   const rows=game.referenceData?.tagTypes?.rows||[],tree=ctx?.rules?.tree;
@@ -118,7 +121,7 @@ function rosterFacetProfiles(members){
     const magie={};
     for(const s of schools){ const v=skillValue(c,"magic",s);if(Number.isFinite(v)) magie[s]=Math.round(v); }
     const metiers={};
-    for(const t of trades){ const v=[skillValue(c,"camp",t),skillValue(c,"craft",t)].find(Number.isFinite);if(Number.isFinite(v)) metiers[t]=Math.round(v); }
+    for(const t of trades){ const v=[skillValue(c,"camp",t),shownSkillValue(c,"craft",t)].find(Number.isFinite);if(Number.isFinite(v)) metiers[t]=Math.round(v); }
     const rep=starRules().personal(c.reputation);
     if(rep) ordres.reputation.set(rep.label,rep.level);
     const aff=captain?null:captainAffinity(c);

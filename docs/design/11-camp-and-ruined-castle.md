@@ -613,7 +613,8 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
 - **Ce que forge chaque ouvrier**, chaque matin : **100 × (valeur ÷ 100)²** PO (« Soit il est mauvais et ça marche
   pas (comme les bucherons) »). La **valeur du métier** est le métier + **Artisanat**, comme une arme + sa catégorie
   (Idan, 2026-12-31 : « Oui, on aligne. On fait comme pour les armes ») : 52 PO à 72 (les 10 % les plus faibles), 90 à
-  95 (la médiane), 149 à 122 (les 10 % les meilleurs).
+  95 (la médiane), 149 à 122 (les 10 % les meilleurs). La fiche montre cette valeur ; Artisanat n'y a plus de chiffre
+  (« on cache le chiffre […] on s'en servira certainement pour le bonheur » ; doc 03).
 - **Les débouchés** de l'atelier : **50 × 1,5^niveau du Village + 100** PO (« On prend 50 × 1,5^niveau + 100 ») : 175
   au Village 1, 353 au 4, 480 au 5, 954 au 7, 2 983 au 10. Puis chaque ouvrier en plus en ajoute la moitié de ce qu'a
   ajouté le précédent (« chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4, 187,5% ») :
@@ -891,7 +892,8 @@ de l'animal qu'on ne monte pas et qui se bat à côté (le loup d'un humain) s'a
 2026-12-27).
 
 - **En haut** : Compagnon animal, puis ses neuf familles (`skills.json`) ; au survol, la compagnie (la moyenne des
-  autres, de min à max).
+  autres, de min à max). Une famille montre **famille + Compagnon animal** ; Compagnon animal, en tête, n'a plus ni
+  chiffre ni survol (Idan, 2026-12-31 : « Idem pour compagnon animal » ; doc 03).
 - **À gauche, ses montures** : l'avatar carré, son nom, son espèce, son statut (Équipé, Apprivoisé, À apprivoiser,
   À la Grange, Au repos). Un clic la montre à droite ; beaucoup de montures : les flèches du kit.
 - **À droite, la monture choisie** : l'avatar 9:16 ; son nom (le crayon pour la renommer) ; espèce et famille ; son
@@ -1252,7 +1254,8 @@ infobulles ») : un seul panneau peint (`assets/fiche/camp/etabli.webp`).
 
 - **En haut**, les trois compétences de camp (Transmission du savoir, Intendance, Médecine), chacune avec son objet
   peint, sa valeur et son rang dans la compagnie.
-- **Au centre**, l'Artisanat (sa valeur en titre) et le cadran octogonal de ses 8 métiers : la valeur et le rang de
+- **Au centre**, l'Artisanat (en titre, sans chiffre depuis le 2026-12-31 : chaque métier montre métier + Artisanat,
+  le bord du cadran est 200 ; doc 03) et le cadran octogonal de ses 8 métiers : la valeur et le rang de
   chacun, sa surface, la **moyenne** des autres en pointillés, leur **étendue** (du min au max) en voile. Sans les
   membres à 1 ou moins, comme l'onglet Magie (« ça fausse la lecture sinon »).
 - **Au survol** d'une valeur, la moyenne et l'étendue des autres remplacent le rang, sur place : pas de bulle (rien que

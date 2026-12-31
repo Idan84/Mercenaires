@@ -340,9 +340,10 @@ function ficheEvolution(c){
   const typeDe=x=>evolutionType(x,layout);
   const vus=new Set();
   const changes=(c.progress?P.changes(c,day,jours):[]).filter(x=>{
-    const famille=x.group==="martial"?P.familyOf(x.name):null;
+    // Une arme, un métier, une famille d'animaux par catégorie et par sens (progress-history.js, familyOf).
+    const famille=P.familyOf(x.name,x.group);
     if(!famille) return true;
-    const k=famille+(x.delta>0?"+":"-");
+    const k=x.group+":"+famille+(x.delta>0?"+":"-");
     if(vus.has(k)) return false;
     vus.add(k); return true;
   });
@@ -789,19 +790,24 @@ function ficheParlable(c){
 }
 
 // ---- L'onglet Camp ----
-// Les mêmes valeurs que la fiche courte. On exclut aussi le double éventuel du mercenaire
-// affiché (fiche ouverte à partir d'une copie de la liste de la compagnie).
+// Les mêmes valeurs que la fiche courte (shownSkillValue, ui.js) : un métier, métier + Artisanat ; Artisanat n'a plus de
+// chiffre (Idan, 2026-12-31 : « On fait comme pour les armes, on cache le chiffre »). On exclut aussi le double éventuel
+// du mercenaire affiché (fiche ouverte à partir d'une copie de la liste de la compagnie). Le bord de la roue des métiers :
+// 200, comme une arme (competences.liste.echelles.metier), ou la plus haute valeur de la compagnie si elle va au-delà.
 function ficheCamp(c){
   const autres=(game.campaign?.company?.roster||[]).filter(m=>m!==c&&(c.id==null||m.id!==c.id));
-  const val=(m,group,nom)=>{ const v=typeof skillValue==="function"?skillValue(m,group,nom):Number(m?.skills?.[group]?.[nom]);return Number.isFinite(v)?v:0; };
-  const serie=(groupe,noms)=>noms.map(nom=>({nom,valeur:val(c,groupe,nom),autres:autres.map(m=>val(m,groupe,nom))}));
+  const val=(m,group,nom)=>{ const v=shownSkillValue(m,group,nom);return Number.isFinite(v)?v:0; };
+  const serie=(groupe,noms,bord=100)=>noms.map(nom=>{
+    const valeur=val(c,groupe,nom),vals=autres.map(m=>val(m,groupe,nom));
+    return {nom,valeur,autres:vals,echelle:Math.max(bord,valeur,...vals)};
+  });
   const camp=typeof CAMP_SKILLS!=="undefined"?CAMP_SKILLS:["Transmission du savoir","Intendance","Médecine"];
   const metiers=typeof skillChildren==="function"?skillChildren("Artisanat"):[];
+  const bord=Number(game.referenceData?.characterSheetCopy?.competences?.liste?.echelles?.metier)||200;
   const prenom=c.firstName||c.name||"";
   return {
-    ...FICHE_VIEW.ficheAtelier(serie("camp",camp),serie("craft",metiers)),
+    ...FICHE_VIEW.ficheAtelier(serie("camp",camp),serie("craft",metiers,bord)),
     legende:prenom.length>16?prenom.slice(0,15)+"…":prenom,
-    artisanat:Math.round(val(c,"camp","Artisanat")),
     conseil:ficheConseilCamp(c)
   };
 }
@@ -983,19 +989,21 @@ font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 // Le HTML d'un bloc n'exécute rien : ni script, ni gestionnaire d'événement, ni lien javascript:.
 // ---- L'onglet Monture (Idan, 2026-12-21 : « Donc faut ses compétences. Ses montures et quand on clique sur une des
 // montures, on a le détail de la monture » ; « Affichons les neufs, ça va vite de faire des montures ») ----
-// En haut, Compagnon animal et ses neuf familles (skills.json), comparés à la compagnie au survol ; à gauche, ses montures
-// (l'avatar carré, son nom, son statut) ; à droite, le détail de celle qu'on a choisie (l'avatar 9:16, sa fiche, sa chance
-// d'être apprivoisée). Sans avatar pour son type (en attendant ceux d'Idan) : un cadre provisoire. Règles : stables.js
-// (avatars, fiche, logement, entretien), taming.js (la Grange) ; mots : character-sheet-copy.json, monture.
+// En haut, Compagnon animal et ses neuf familles (skills.json), comparées à la compagnie au survol : une famille montre
+// famille + Compagnon animal, Compagnon animal n'a plus de chiffre (Idan, 2026-12-31 : « Idem pour compagnon animal ») ;
+// à gauche, ses montures (l'avatar carré, son nom, son statut) ; à droite, le détail de celle qu'on a choisie (l'avatar
+// 9:16, sa fiche, sa chance d'être apprivoisée). Sans avatar pour son type (en attendant ceux d'Idan) : un cadre
+// provisoire. Règles : stables.js (avatars, fiche, logement, entretien), taming.js (la Grange) ; mots :
+// character-sheet-copy.json, monture.
 const ficheRemplir=(modele,vars)=>String(modele||"").replace(/\{(\w+)\}/g,(m,k)=>vars[k]??"");
 const MONTURES_PAR_PAGE=4;
 function ficheMonture(c){
   const ref=game.referenceData||{},copie=ref.characterSheetCopy?.monture||{},state=game.campaign,company=state?.company;
-  const familles=["Compagnon animal",...(ref.skills?.rows||[]).filter(r=>r.parent==="Compagnon animal").map(r=>r.nom)];
-  const val=(m,nom)=>Math.round(Number(m?.skills?.animal?.[nom])||0);
+  const familles=(ref.skills?.rows||[]).filter(r=>r.parent==="Compagnon animal").map(r=>r.nom);
+  const val=(m,nom)=>Math.round(Number(shownSkillValue(m,"animal",nom))||0);
   const autres=(company?.roster||[]).filter(m=>m!==c);
-  const competences=familles.map((nom,i)=>({nom,valeur:val(c,nom),categorie:i===0,
-    comp:FICHE_VIEW.ficheComparer(val(c,nom),autres.map(m=>val(m,nom)))}));
+  const competences=[{nom:"Compagnon animal",categorie:true},...familles.map(nom=>({nom,valeur:val(c,nom),
+    comp:FICHE_VIEW.ficheComparer(val(c,nom),autres.map(m=>val(m,nom)))}))];
   const rules=typeof stableRules==="function"?stableRules():null;
   if(!rules) return {competences,montures:[],detail:null};
   const siennes=(c.items||[]).filter(i=>rules.isMount(i));

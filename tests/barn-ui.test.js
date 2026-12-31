@@ -23,7 +23,8 @@ const SHEETS={destrier:{espece:"Équidés"},licorne:{espece:"Équidés"},loup:{e
 const mount=(id,code,name,petName,avatar)=>({id,itemType:"mount",mountCode:code,name,petName,avatar});
 const stock=[mount("m1","destrier","Destrier","Comète","a1"),mount("m2","licorne","Licorne","Clarté",null),mount("m3","loup","Loup","Saignée","a3"),
   {...mount("m4","destrier","Destrier","Vendu","a4"),forSale:true},{id:"x",itemType:"manual",name:"Manuel"}];
-const roster=[{id:"r1",name:"Ragash",skills:{animal:{Équidés:20,Canidés:50}}},{id:"r2",name:"Thurka",skills:{animal:{Équidés:39}}},
+// Thurka : Équidés 39 + Compagnon animal 6, sa valeur montrée sur la fiche (Idan, 2026-12-31).
+const roster=[{id:"r1",name:"Ragash",skills:{animal:{Équidés:20,Canidés:50}}},{id:"r2",name:"Thurka",skills:{animal:{Équidés:39,"Compagnon animal":6}}},
   {id:"r3",name:"Goruk",skills:{animal:{Équidés:30}},busy:true}];
 const game={campaign:{day:1,company:{gold:500,wood:500,stone:500,roster,stock}},
   referenceData:{characterSheetCopy:{discussion:{postes:{}}},parchemins:require("../data/reference/parchemins.json")}};
@@ -36,7 +37,8 @@ const ctx=vm.createContext({game,campaignRules:()=>rules,esc:String,fmt:String,o
   stableRules:()=>stable,mountName:i=>i.petName||i.name,renderAvatar:m=>`<i data-avatar="${m.id}"></i>`,
   mountOfferOdds:(c,m,i)=>({label:"à apprivoiser : "+m.name+" "+i.id}),
   dealRules:()=>({INVENTORY:"inventory",canDeal:(c,m)=>m.busy?{ok:false,reason:"Il est en mission."}:{ok:true}}),
-  runDeal:args=>deals.push(args)});
+  runDeal:args=>deals.push(args),
+  shownSkillValue:(m,g,n)=>require("../game-core/skill-categories.js").shownValue(g,n,(gg,nn)=>Number(m.skills?.[gg]?.[nn]))});
 const run=source=>vm.runInContext(source,ctx);
 for(const file of ["camp-buildings-ui","parchemin-ui","dispensary-ui","training-building-ui","barn-ui"]) run(fs.readFileSync(path.join(web,file+".js"),"utf8"));
 ctx.currentSchoolDirector=()=>null;
@@ -65,8 +67,8 @@ click({barnOffer:"m1"});
 html=box.innerHTML;
 assert.match(html,/<h2>Proposer « Comète »<\/h2>Par niveau décroissant en Équidés/);
 const order=[...html.matchAll(/data-barn-give="(\w+)"/g)].map(m=>m[1]);
-assert.deepEqual(order,["r2","r3","r1"],"Équidés 39, 30, 20");
-assert.match(html,/data-barn-give="r2"[^>]*>[\s\S]*?<em>à apprivoiser : Thurka m1<\/em><b>Équidés 39<\/b>/,"sa chance d'un jour");
+assert.deepEqual(order,["r2","r3","r1"],"Équidés 45, 30, 20");
+assert.match(html,/data-barn-give="r2"[^>]*>[\s\S]*?<em>à apprivoiser : Thurka m1<\/em><b>Équidés 45<\/b>/,"sa chance d'un jour ; famille + Compagnon animal");
 assert.match(html,/data-barn-give="r3" disabled[^>]*>[\s\S]*?<em>Il est en mission\.<\/em>/);
 // Échap : de la liste au registre, puis au parchemin.
 assert.equal(run("trainingBuildingUi.back()"),true);

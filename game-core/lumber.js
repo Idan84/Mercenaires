@@ -52,6 +52,8 @@
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les places (camp-places.js, la règle de tous les lieux).
   const CampPlaces=globalThis.MercenairesCampPlaces||require("./camp-places.js");
+  // Un métier et sa catégorie, Artisanat (skill-categories.js).
+  const SkillCategories=globalThis.MercenairesSkillCategories||require("./skill-categories.js");
   const HALL="lumber_camp";
   const COURSES={
     lumber:{hall:"lumber_camp",key:"lumberjacks",prefix:"camp.lumber",resource:"wood",text:{
@@ -71,7 +73,7 @@
   // Les ateliers de métier : leur liste dans company.camp (craft_<code>) ; leur métier est dans camp-buildings.json.
   const CRAFTS=["blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker"];
   // La catégorie des métiers (skills.json : leur parent), une compétence de camp.
-  const CRAFT_FAMILY="Artisanat";
+  const CRAFT_FAMILY=SkillCategories.CATEGORIES.craft.name;
   for(const hall of CRAFTS) COURSES[hall]={hall,key:"craft_"+hall,effect:"craft"};
   // Les phrases d'un atelier, avec l'endroit où il travaille (« chez le Forgeron »).
   function craftText(row,recipe=5){
@@ -201,8 +203,8 @@
     // Un atelier : ce que forge un ouvrier (sa compétence du métier), les débouchés pour n ouvriers, le tier de ses objets.
     const METIER=ROW?.metier||null;
     // La valeur du métier : le métier + Artisanat, comme une arme + sa catégorie (Idan, 2026-12-31 : « Oui, on aligne.
-    // On fait comme pour les armes »).
-    const craftSkill=m=>METIER?(Number(m?.skills?.craft?.[METIER.competence])||0)+(Number(m?.skills?.camp?.[CRAFT_FAMILY])||0):0;
+    // On fait comme pour les armes ») ; la même que la fiche montre (skill-categories.js).
+    const craftSkill=m=>METIER?SkillCategories.shownValue("craft",METIER.competence,(g,n)=>Number(m?.skills?.[g]?.[n])||0):0;
     const craftOutput=m=>METIER?Math.round(C.craftYield*Math.pow(Math.max(0,craftSkill(m))/C.craftSkillRef,C.craftExponent)):0;
     function marketFactor(workers){
       let factor=0,share=1;

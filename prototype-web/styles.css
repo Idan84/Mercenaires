@@ -3808,7 +3808,6 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .sheet-skill-column .sheet-armors{padding:0;border:0;background:none}
 /* Camp : l'Artisanat en tête de colonne, ses métiers en spécialités (Idan, 2026-10-30). */
 .sheet-craft h4{display:flex;align-items:baseline;justify-content:space-between;padding:8px 11px;border:1px solid #9a7a4f;border-radius:8px;background:linear-gradient(180deg,#3b2a1b,#2e231c);color:#ffe1ac;font:700 15px Georgia,serif;letter-spacing:.06em}
-.sheet-craft h4 b{color:#ffd77a;font:700 19px Georgia,serif;letter-spacing:0}
 .sheet-craft-list{display:flex;flex-direction:column;gap:5px;margin-left:14px;padding-left:10px;border-left:2px solid #7a5c3c}
 .sheet-craft-list small{color:#bb9a6e;font:700 11px Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
 /* Fenêtre ouverte : les infobulles de l'onglet dessous se taisent. */

@@ -852,7 +852,7 @@
     },
     "paire": "{a} et {b}",
     "liste": {
-      "description": "La liste et la roue de l’onglet Compétences (Idan, 2026-12-20 ; doc 03, « La liste et la roue ») : à gauche les lignes, dans cet ordre ; un clic ouvre la roue de la ligne. groupe : un groupe de stats_layout (sans : ce qu’il ne garde pas ; plus : ce qu’il ajoute) ; competences : une liste de skills_layout ; categories : les catégories d’armes d’une liste de skills_layout, une ligne chacune, ses armes pour axes ; categorie : une catégorie seule. fusion : une catégorie dont les armes rejoignent une autre ligne (« Le B me semble bien »), titres : le nom de la ligne qui les reçoit. echelles : le bord de la roue, 100 (une arme : 200, arme + catégorie) ou plus si un membre de la compagnie va au-delà ; compagnie : les axes dont le bord est la plus haute valeur de la compagnie (des PV, des cases par tour).",
+      "description": "La liste et la roue de l’onglet Compétences (Idan, 2026-12-20 ; doc 03, « La liste et la roue ») : à gauche les lignes, dans cet ordre ; un clic ouvre la roue de la ligne. groupe : un groupe de stats_layout (sans : ce qu’il ne garde pas ; plus : ce qu’il ajoute) ; competences : une liste de skills_layout ; categories : les catégories d’armes d’une liste de skills_layout, une ligne chacune, ses armes pour axes ; categorie : une catégorie seule. fusion : une catégorie dont les armes rejoignent une autre ligne (« Le B me semble bien »), titres : le nom de la ligne qui les reçoit. echelles : le bord de la roue, 100 (une arme : 200, arme + catégorie ; metier, un métier de l’onglet Camp : 200, métier + Artisanat, Idan, 2026-12-31) ou plus si un membre de la compagnie va au-delà ; compagnie : les axes dont le bord est la plus haute valeur de la compagnie (des PV, des cases par tour).",
       "lignes": [
         {
           "groupe": "attaque"
@@ -915,6 +915,7 @@
       "echelles": {
         "defaut": 100,
         "arme": 200,
+        "metier": 200,
         "compagnie": [
           "Points de vie",
           "Mouvement"

@@ -1201,6 +1201,10 @@ function skillChildren(parent){
 // meilleure arme. Les styles (Boucliers compris) gardent la leur ; un bouclier montre bouclier + Boucliers. Les règles ne
 // changent pas.
 // Les armes, leur catégorie et les styles : game-core/martial.js.
+// Les métiers et les familles d'animaux, de même (Idan, 2026-12-31 : « On fait comme pour les armes, on cache le chiffre,
+// on le reporte dans la valeur affichée du métier […] Idem pour compagnon animal ») : un métier montre métier + Artisanat,
+// une famille famille + Compagnon animal ; Artisanat et Compagnon animal montrent leur meilleur métier, leur meilleure
+// famille (game-core/skill-categories.js).
 let martialArmsCache=null;
 function martialArms(){
   if(!martialArmsCache&&game.referenceData) martialArmsCache=MercenairesMartial.createMartial(game.referenceData);
@@ -1210,8 +1214,15 @@ function martialWeaponFamily(name){ return martialArms()?.familyOf(name)||null; 
 function isWeaponFamily(name){
   return !MercenairesMartial.isStyle(name)&&skillChildren(name).some(child=>martialWeaponFamily(child)===name);
 }
+// Artisanat ou Compagnon animal : le groupe de ses métiers, de ses familles ; null pour le reste.
+const hiddenCategoryGroup=(group,name)=>MercenairesSkillCategories.childrenGroupOf(group,name);
 function shownSkillValue(m,group,name){
-  if(group!=="martial") return skillValue(m,group,name);
+  const children=hiddenCategoryGroup(group,name);
+  if(children){
+    const values=skillChildren(name).map(child=>shownSkillValue(m,children,child)).filter(Number.isFinite);
+    return values.length?Math.max(...values):NaN;
+  }
+  if(group!=="martial") return MercenairesSkillCategories.shownValue(group,name,(g,n)=>skillValue(m,g,n));
   const family=martialWeaponFamily(name);
   if(family){
     const weapon=skillValue(m,"martial",name);
@@ -1223,14 +1234,16 @@ function shownSkillValue(m,group,name){
   }
   return skillValue(m,group,name);
 }
-// Une arme ou une catégorie d'armes : sa valeur (arme + catégorie) va jusqu'au double des autres compétences.
-const shownSkillScale=(group,name)=>group==="martial"&&(martialWeaponFamily(name)||isWeaponFamily(name))?2:1;
+// Une arme ou une catégorie d'armes : sa valeur (arme + catégorie) va jusqu'au double des autres compétences ; un métier, une
+// famille d'animaux et leur catégorie de même.
+const shownSkillScale=(group,name)=>group==="martial"&&(martialWeaponFamily(name)||isWeaponFamily(name))
+  ||MercenairesSkillCategories.categoryOf(group,name)||hiddenCategoryGroup(group,name)?2:1;
 // Cape de discrétion et gants de pièges (Idan, 2026-10-24) : ces compétences montrent la valeur avec l'équipement, en
 // vert, et son détail.
-// Chapeau du dresseur (Idan, 2026-10-25) : de même pour le Compagnon animal.
-const SKILLS_WITH_GEAR=new Set(["Discrétion","Pièges","Compagnon animal"]);
+// Le chapeau du dresseur (Idan, 2026-10-25) ne se montre plus ici : Compagnon animal n'a plus de valeur à lui (2026-12-31).
+const SKILLS_WITH_GEAR=new Set(["Discrétion","Pièges"]);
 function skillValueCell(c,group,name){
-  const effect=["martial","animal"].includes(group)&&SKILLS_WITH_GEAR.has(name)&&c.stats?equipmentEffectRules().effects(c)[name]:null;
+  const effect=group==="martial"&&SKILLS_WITH_GEAR.has(name)&&c.stats?equipmentEffectRules().effects(c)[name]:null;
   if(effect){
     const value=Math.round(effect.value),shift=Math.sign(value-Math.round(effect.base));
     return `<span class="sheet-stat-value${shift<0?" is-malus":shift>0?" is-bonus":""}" tabindex="0">${fmt(value)}${comparePopover(c,value,m=>sheetEquippedValue(m,name),equipmentDetail(effect,"Total"))}</span>`;
@@ -1268,7 +1281,7 @@ function skillLine(c,group,name){
 function skillOverlay(c,group,name){
   const rows=skillChildRows(c,group,name);
   const usage=skillUsage(name);
-  const own=group==="martial"&&isWeaponFamily(name)?"":`<b>${fmt(skillValue(c,group,name))}</b>`;
+  const own=group==="martial"&&isWeaponFamily(name)||hiddenCategoryGroup(group,name)?"":`<b>${fmt(skillValue(c,group,name))}</b>`;
   return `<div class="sheet-skill-overlay">
     <section class="sheet-skill-window" role="dialog" aria-label="${esc(name)}">
       <header><h4>${esc(name)}</h4>${own}<button type="button" class="sheet-skill-close" aria-label="Fermer">×</button></header>
@@ -1344,15 +1357,15 @@ function renderSkillsTab(c){
 }
 
 // Onglet Camp (Idan, 2026-10-24) : les compétences de camp (Transmission du savoir, Intendance, Médecine) et
-// l'Artisanat avec ses métiers, du meilleur au moins bon.
+// l'Artisanat avec ses métiers, du meilleur au moins bon ; un métier montre métier + Artisanat, Artisanat n'a plus de
+// valeur à lui (Idan, 2026-12-31).
 const CAMP_SKILLS=["Transmission du savoir","Intendance","Médecine"];
 function renderCampTab(c){
   const status=rosterStatus(c);
-  const rated=(group,names)=>names.map(n=>({n,v:skillValue(c,group,n)})).filter(x=>Number.isFinite(x.v)).sort((a,b)=>b.v-a.v);
-  const camp=rated("camp",[...CAMP_SKILLS,"Artisanat"]);
+  const rated=(group,names)=>names.map(n=>({n,v:shownSkillValue(c,group,n)})).filter(x=>Number.isFinite(x.v)).sort((a,b)=>b.v-a.v);
+  const camp=rated("camp",CAMP_SKILLS);
   const crafts=rated("craft",skillChildren("Artisanat"));
-  const line=(group,x,child=false)=>`<div class="sheet-skill${child?" sheet-skill--child":""}"${skillLevelStyle(x.v)}>${skillName(x.n)}${skillValueCell(c,group,x.n)}</div>`;
-  const craft=rated("camp",["Artisanat"])[0];
+  const line=(group,x,child=false)=>`<div class="sheet-skill${child?" sheet-skill--child":""}"${skillLevelStyle(x.v,shownSkillScale(group,x.n))}>${skillName(x.n)}${skillValueCell(c,group,x.n)}</div>`;
   // Sa salle d'entraînement (Idan, 2026-12-30 : on l'y affecte, il y reste) et ce qu'il y a gagné aujourd'hui, une fois une
   // salle construite ; sans salle, au repos.
   const rules=game.campaign&&typeof campaignRules==="function"?campaignRules():null;
@@ -1381,10 +1394,10 @@ function renderCampTab(c){
         ${today}
       </div>
       <div class="sheet-skill-columns sheet-camp-columns">
-        <section class="sheet-skill-column"><h4>Camp</h4>${rated("camp",CAMP_SKILLS).map(x=>line("camp",x)).join("")}</section>
-        <!-- Artisanat (Idan, 2026-10-30) : la valeur globale en tête, ses métiers en dessous, comme des spécialités. -->
+        <section class="sheet-skill-column"><h4>Camp</h4>${camp.map(x=>line("camp",x)).join("")}</section>
+        <!-- Artisanat (Idan, 2026-10-30) : ses métiers en dessous, comme des spécialités. -->
         <section class="sheet-skill-column sheet-craft">
-          <h4>Artisanat${craft?`<b>${fmt(craft.v)}</b>`:""}</h4>
+          <h4>Artisanat</h4>
           <div class="sheet-craft-list"><small>Métiers</small>${crafts.map(x=>line("craft",x,true)).join("")}</div>
         </section>
       </div>

@@ -138,22 +138,34 @@ assert.ok(opposites.get(cycle.at(-1)).includes(cycle[0]));
 }
 // L'affichage des armes (Idan, 2026-11-23 : « on touche à rien, mais on affiche uniquement l'arme avec la valeur
 // arme+cat ») : une arme montre arme + catégorie ; une catégorie d'armes, sa meilleure arme (sans valeur à elle dans sa
-// fenêtre) ; un style garde la sienne, un bouclier montre bouclier + Boucliers ; les animaux ne changent pas.
+// fenêtre) ; un style garde la sienne, un bouclier montre bouclier + Boucliers. Les métiers et les familles d'animaux de
+// même (Idan, 2026-12-31 : « On fait comme pour les armes, on cache le chiffre ») : métier + Artisanat, famille +
+// Compagnon animal ; Artisanat et Compagnon animal, leur meilleur métier, leur meilleure famille.
 {
   const ui=fs.readFileSync(path.join(__dirname,"..","prototype-web","ui.js"),"utf8");
   const from=ui.indexOf("function skillValue(m,group,name){"),to=ui.indexOf("function skillColumn(c,title,names){");
   const game={referenceData:{skills:read("skills.json"),characterSheetCopy:copy}};
   const api=new Function("game","fmt","esc","comparePopover","equipmentEffectRules","sheetEquippedValue","equipmentDetail","MercenairesMartial",
-    ui.slice(from,to)+"\nreturn {shownSkillValue,skillLine,skillOverlay,skillRows};")(
-    game,n=>String(Math.round(n)),x=>String(x??""),()=>"",()=>({effects:()=>({})}),()=>0,()=>"",require("../game-core/martial.js"));
-  const m={skills:{martial:{"Haches":40,"Hache de guerre":38,"Hachette":10,"Hache double":1,"Boucliers":30,"Écu":20,"Combat à une main":25},animal:{"Compagnon animal":12,"Équidés":9}}};
+    "MercenairesSkillCategories",ui.slice(from,to)+"\nreturn {shownSkillValue,shownSkillScale,skillLine,skillOverlay,skillRows};")(
+    game,n=>String(Math.round(n)),x=>String(x??""),()=>"",()=>({effects:()=>({})}),()=>0,()=>"",require("../game-core/martial.js"),
+    require("../game-core/skill-categories.js"));
+  const m={skills:{martial:{"Haches":40,"Hache de guerre":38,"Hachette":10,"Hache double":1,"Boucliers":30,"Écu":20,"Combat à une main":25},
+    animal:{"Compagnon animal":12,"Équidés":9,"Canidés":30},camp:{Artisanat:35,Intendance:44},craft:{Forge:40,Couture:12}}};
   assert.equal(api.shownSkillValue(m,"martial","Hache de guerre"),78,"38 + 40");
   assert.equal(api.shownSkillValue(m,"martial","Hachette"),50);
   assert.equal(api.shownSkillValue(m,"martial","Haches"),78,"la catégorie : sa meilleure arme");
   assert.equal(api.shownSkillValue(m,"martial","Boucliers"),30,"un style garde sa valeur");
   assert.equal(api.shownSkillValue(m,"martial","Écu"),50,"20 + Boucliers");
   assert.equal(api.shownSkillValue(m,"martial","Combat à une main"),25);
-  assert.equal(api.shownSkillValue(m,"animal","Équidés"),9,"les animaux ne changent pas");
+  assert.equal(api.shownSkillValue(m,"animal","Équidés"),21,"9 + Compagnon animal");
+  assert.equal(api.shownSkillValue(m,"animal","Compagnon animal"),42,"Compagnon animal : sa meilleure famille (30 + 12)");
+  assert.equal(api.shownSkillValue(m,"craft","Forge"),75,"40 + Artisanat");
+  assert.equal(api.shownSkillValue(m,"craft","Couture"),47);
+  assert.equal(api.shownSkillValue(m,"camp","Artisanat"),75,"Artisanat : son meilleur métier");
+  assert.equal(api.shownSkillValue(m,"camp","Intendance"),44,"une compétence de camp garde sa valeur");
+  assert.ok(Number.isNaN(api.shownSkillValue(m,"craft","Alchimie")),"un métier qu'il n'a pas : pas de ligne");
+  assert.deepEqual([api.shownSkillScale("craft","Forge"),api.shownSkillScale("animal","Équidés"),api.shownSkillScale("camp","Intendance")],[2,2,1]);
+  assert.match(api.skillOverlay(m,"animal","Compagnon animal"),/<h4>Compagnon animal<\/h4><button/,"pas de valeur pour Compagnon animal");
   assert.ok(Number.isNaN(api.shownSkillValue(m,"martial","Lames longues")),"aucune lame : pas de ligne");
   // Une arme jamais pratiquée (1) dans une catégorie jamais pratiquée (0, Idan, 2026-11-23) : la fiche montre 1.
   const novice={skills:{martial:{"Lames longues":0,"Épée longue":1}}};

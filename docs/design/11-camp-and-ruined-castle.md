@@ -552,8 +552,8 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   quotidien et le bouton Capitaine « Affecter » restent côte à côte. « Affecter » ne montre que ceux qui remplissent
   les prérequis (« pour le bouton affecter, on peut directement filtrer les mercenaires qui répondent aux
   critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à affecter. ».
-- **Trois vues** (Idan, 2026-12-31 : « Si contrat en attente, vue de chatty avec un bouton à ajouter : Mes contrats.
-  Si pas de contrat en attente : On arrive sur tout mes contrats ») :
+- **Trois vues** (validées le 31 décembre 2026 ; Idan : « Si contrat en attente, vue de chatty avec un bouton à
+  ajouter : Mes contrats. Si pas de contrat en attente : On arrive sur tout mes contrats ») :
   - **l'offre** (V5) et, dès qu'un contrat court, « Mes contrats » et leur nombre dans le coin haut gauche ;
   - **Mes contrats** : l'en-tête de Chatty, puis les contrats « en carré », dix par page : l'illustration du contrat,
     l'avatar du garde au coin, son nom et sa paie par jour ; sans offre, le Cercle s'ouvre sur cette vue ;

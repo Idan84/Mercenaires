@@ -89,7 +89,8 @@ assert.deepEqual([done.workers.map(w=>[w.id,w.output,w.gold]),done.gold,done.mar
 assert.equal(a.ledger.earned.craft,88,"son livre de comptes : 88 PO d'artisanat");
 // L'XP de son métier (Idan, 2026-12-31 : « 0,5 XP par PO ») : 44 XP de Forge pour 88 PO forgés ; l'onglet Évolution
 // note « Travail ».
-assert.deepEqual(done.workers[0].xp,{Forge:44});
+// En plus, +5 en Marteau de guerre chaque matin chez le Forgeron (Idan, 2026-12-31).
+assert.deepEqual(done.workers[0].xp,{"Marteau de guerre":5,Forge:44});
 assert.equal(a.xp.skills.craft.Forge-progression.xpForContinuous(47),44,"+44 XP de Forge");
 assert.ok(a.skills.craft.Forge>47&&a.skills.craft.Forge<47.2,"Forge 47 → 47,13");
 assert.equal(forge.entryOf(state,a.id).stock||0,0,"pas de surplus");
@@ -140,7 +141,7 @@ setForge(b,64);setForge(a,64);
 [morning]=rules.advanceTime(state,1);
 done=morning.crafts.blacksmith;
 assert.deepEqual(done.workers.map(w=>[w.output,w.gold]),[[164,131],[164,131]],"262,5 PO partagés");
-assert.deepEqual(done.workers.map(w=>w.xp),[{Forge:82},{Forge:82}],"l'XP sur ce qu'il forge, pas sur ce qu'il touche");
+assert.deepEqual(done.workers.map(w=>w.xp),[{"Marteau de guerre":5,Forge:82},{"Marteau de guerre":5,Forge:82}],"l'XP sur ce qu'il forge, pas sur ce qu'il touche");
 assert.equal(done.market,263);
 
 // Le tier : ⌈niveau ÷ 2⌉, le plus haut connu (T4) au plus (« un fall back sur T4 »).
@@ -163,6 +164,8 @@ assert.equal(tanner.send(state,c.id).accepted,true);
 [morning]=rules.advanceTime(state,1);
 assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold,w.xp]),[[100,100,{"Travail du cuir":50}]]);
 assert.equal(matterOf(tanner.entryOf(state,c.id).next.item),"Cuir");
+// Le Pyrotechnicien : +5 en Armes à feu (la catégorie), en plus de l'XP du métier (Idan, 2026-12-31).
+assert.deepEqual(rules.craftWorkers.pyrotechnist.xpGains,{"Armes à feu":5});
 
 // Le retirer : libre ; son cumul est perdu.
 assert.equal(forge.withdraw(state,b.id).ok,true);

@@ -626,7 +626,8 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
 - **Son XP** (Idan, 2026-12-31 : « 0,5 XP par PO ») : chaque matin de travail, la compétence de son métier
   gagne **0,5 XP par PO qu'il forge**, avant les débouchés : 44 XP pour un forgeron médian (88 PO), un point tous
   les 8 jours environ, au rythme d'une salle d'entraînement sur l'année (47 → 98 en 365 jours). L'onglet Évolution
-  note « Travail ».
+  note « Travail ». En plus, chaque matin (Idan, 2026-12-31 ; `xp_travail`) : **+5** en Marteau de guerre chez le
+  Forgeron, **+5** en Armes à feu (la catégorie) chez le Pyrotechnicien.
 - **La page** (pré-maquette, Idan, 2026-12-30 : « je te laisse faire les pages en mode premaquette ») : le gabarit
   de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent et ce que chacun
   rapportera demain, sa part des débouchés avec l'équipe de demain ; Idan, 2026-12-31 : « Ce qu'il rapporte ») et

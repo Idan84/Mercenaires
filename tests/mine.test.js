@@ -22,12 +22,13 @@ const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.val
 assert.equal(constant("camp.mine.workers_per_level"),undefined,"la règle des places de tous les lieux (Idan, 2026-12-30)");
 assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
 
-// Le bâtiment : le Puits entraîne les Armes contondantes, apprises avec la Force ; pas de chef.
+// Le bâtiment : des places pour ses mineurs, sans entraînement (Idan, 2026-12-31 : « Ça devient juste un lieu de travail ») ;
+// pas de chef.
 const guild=reference.campBuildings.rows.find(r=>r.code==="miners_guild");
-assert.deepEqual([guild.nom,guild.entraine,guild.apprend_avec,guild.requiert,guild.niveaux,guild.prix_base,guild.jours_base,guild.places],
-  ["Guilde des mineurs","Armes contondantes","Force",null,10,300,2,true]);
+assert.deepEqual([guild.nom,guild.entraine,guild.requiert,guild.niveaux,guild.prix_base,guild.jours_base,guild.places],
+  ["Guilde des mineurs",null,null,10,300,2,true]);
 assert.equal(guild.penchant,"pierre","plus de pierre que de bois (Idan, 2026-12-24)");
-assert.match(guild.description,/Dans le Puits : « On y descend avec une lanterne, on en remonte avec un marteau\. »/);
+assert.match(guild.description,/^« On y descend avec une lanterne, on en remonte avec un marteau\. »/);
 assert.equal(reference.campBuildings.row_count,reference.campBuildings.rows.length);
 assert.equal(Posts.postOfBuilding("miners_guild"),null,"pas de chef");
 
@@ -50,7 +51,7 @@ state.company.camp.buildings={};
 assert.equal(mine.canSend(state,first).reason,"Il faut d’abord construire la Guilde des mineurs.");
 state.company.camp.buildings={miners_guild:{level:2,construction:null},lumber_camp:{level:1,construction:null}};
 assert.equal(mine.slots(state),3);
-assert.equal(rules.trainingRooms(state).find(r=>r.code==="miners_guild")?.trains,"Armes contondantes");
+assert.equal(rules.trainingRooms(state).find(r=>r.code==="miners_guild"),undefined,"on n'y entraîne rien");
 
 if(state.company.oldSteward) state.company.oldSteward.retiredDay=state.day; // Cruxor, l'ancien intendant, est parti : sans intendant
 // Comme les bûcherons (« pareil ») : un rôle de travail, sans refus ni perte d'affinité (Idan, 2026-12-30) ; pas le
@@ -91,7 +92,7 @@ assert.deepEqual([morning.lumber.resource,morning.lumber.factor,morning.lumber.t
 assert.deepEqual([state.company.stone-stone0,state.company.wood-wood0],[134,163]);
 assert.equal(rules.agenda.reason(state,first.id),"Il travaille à la mine.");
 assert.equal(rules.studyBusy(state,first),"Il travaille à la mine.","il y est encore demain");
-assert.ok(!morning.school.entries.some(e=>[first.id,second.id,third.id].includes(e.id)),"ils ne s'entraînent pas");
+assert.ok(!(morning.school?.entries||[]).some(e=>[first.id,second.id,third.id].includes(e.id)),"ils ne s'entraînent pas");
 // De la Cabane à la mine : il quitte la Cabane et descend à la mine dès demain.
 assert.equal(mine.withdraw(state,second.id).ok,true);
 assert.equal(mine.send(state,third.id).accepted,true);

@@ -45,18 +45,13 @@ const BUILDINGS={
   // Le Labo d'alchimie (Idan, 2026-11-03 : « Dans la salle principale, on peut entraîner sa résistance au poison » ;
   // « piège et armes à feu, c'est validé » ; les potions plus tard).
   alchemy_lab:["Labo d’alchimie","Résistance au poison",[["La Poudrière","Armes à feu"],["La Cave","Pièges"]]],
-  // La Cabane du bûcheron (Idan, 2026-11-03 : « On aura une salle d'entraînement aux haches » ; « Pas de chef pour l'instant »).
-  // Le Combat à deux mains chez les bûcherons et chez les mineurs (Idan, 2026-11-04).
-  lumber_camp:["Cabane du bûcheron","Haches",[["Le Merlin","Combat à deux mains"]]],
-  // La Guilde des mineurs (Idan, 2026-11-04 : « on y apprend les armes contondantes » ; « Le Puits » ; la Force).
-  miners_guild:["Guilde des mineurs","Armes contondantes",[["La Masse","Combat à deux mains"]]],
   // La Caverne de la terreur (Idan, 2026-11-04 : « On y apprend par défaut le courage. On a une salle où on peut
   // s'entraîner aux armes d'hast. On fait très simple pour l'instant » ; apprise avec le Courage).
   terror_cave:["Caverne de la terreur","Courage",[["Le Hérisson","Armes d’hast"]]]
 };
 // Le prix du niveau 1 par famille (Idan, 2026-12-24) et le penchant bois ou pierre selon la logique du bâtiment.
-const FAMILY={ludus:600,survival_academy:600,blade_circle:600,watchtower:600,terror_cave:600,alchemy_lab:1000,lumber_camp:300,miners_guild:300};
-const LEAN={watchtower:"pierre",miners_guild:"pierre",lumber_camp:"bois"};
+const FAMILY={ludus:600,survival_academy:600,blade_circle:600,watchtower:600,terror_cave:600,alchemy_lab:1000};
+const LEAN={watchtower:"pierre"};
 // « Résistance physique » : le groupe des trois résistances physiques (Idan, 2026-12-24), que la salle travaille ensemble.
 const known=new Set([...reference.characteristics.rows.map(r=>r.nom),...reference.skills.rows.map(r=>r.nom),"Résistance physique"]);
 for(const [code,[name,trains,wings]] of Object.entries(BUILDINGS)){
@@ -197,38 +192,34 @@ state.company.camp.buildings={alchemy_lab:{level:1,construction:null},alchemy_fi
 assert.deepEqual(rules.trainingRooms(state).map(r=>[r.code,r.trains,r.learnWith]),
   [["alchemy_lab","Résistance au poison","Intelligence"],["alchemy_firearms","Armes à feu","Intelligence"],["alchemy_traps","Pièges","Intelligence"]]);
 
-// La Cabane du bûcheron : les Haches au Billot, apprises avec la Force ; pas de chef.
-assert.equal(row("lumber_camp").apprend_avec,"Force");
-assert.equal(require("../game-core/camp-posts.js").postOfBuilding("lumber_camp"),null,"pas de chef");
-state.company.camp.buildings={lumber_camp:{level:1,construction:null}};
-assert.deepEqual(rules.trainingRooms(state).map(r=>[r.code,r.building,r.trains,r.learnWith,r.places]),[["lumber_camp","lumber_camp","Haches","Force",1]]);
-
-// La Guilde des mineurs : les Armes contondantes au Puits, apprises avec la Force ; pas de chef.
-assert.equal(row("miners_guild").apprend_avec,"Force");
-assert.equal(require("../game-core/camp-posts.js").postOfBuilding("miners_guild"),null,"pas de chef");
-state.company.camp.buildings={miners_guild:{level:1,construction:null}};
-assert.deepEqual(rules.trainingRooms(state).map(r=>[r.code,r.building,r.trains,r.learnWith,r.places]),[["miners_guild","miners_guild","Armes contondantes","Force",1]]);
+// La Cabane du bûcheron et la Guilde des mineurs : de simples lieux de travail (Idan, 2026-12-31 : « on retire le merlin
+// et la masse... Ça devient juste un lieu de travail ») : leurs places pour les ouvriers, aucune salle, aucun entraînement.
+for(const code of ["lumber_camp","miners_guild"]){
+  assert.deepEqual([row(code).entraine,row(code).places,rules.campRoomCodes(code)],[null,true,[]],code);
+  assert.equal(require("../game-core/camp-posts.js").postOfBuilding(code),null,"pas de chef");
+}
+state.company.camp.buildings={lumber_camp:{level:3,construction:null},miners_guild:{level:3,construction:null}};
+assert.deepEqual(rules.trainingRooms(state),[],"on n'y entraîne rien");
+assert.equal(rules.buildingPlaces(state,"lumber_camp"),6,"les places de ses bûcherons : 1 + 2 + 3");
 
 // Les nouvelles salles (Idan, 2026-11-04) : la Caverne de la terreur (Courage, appris avec le Courage ; Le Hérisson : Armes
 // d'hast), le Sauna des Bains chauds (Réserve de mana, apprise avec la Volonté ; au plus au niveau 5 des Bains), la Salle du
-// Bâton à l'École de magie, le Combat à deux mains chez les bûcherons et chez les mineurs. Pas de chef à la Caverne.
+// Bâton à l'École de magie. Pas de chef à la Caverne.
 assert.equal(require("../game-core/camp-posts.js").postOfBuilding("terror_cave"),null,"pas de chef");
 assert.match(row("terror_cave").description,/Dans la Gueule : « On y entre en héros\. On en ressort en courant\. »/);
 assert.deepEqual([row("baths_sauna").nom,row("baths_sauna").niveaux,row("baths").apprend_avec,row("baths").places],["Le Sauna",5,"Volonté",false]);
 state.company.camp.buildings={baths:{level:2},baths_sauna:{level:1},magic_school:{level:1},magic_room_staff:{level:1},
-  lumber_camp:{level:1},lumber_two_handed:{level:1},miners_guild:{level:1},mine_two_handed:{level:1},terror_cave:{level:1},terror_cave_polearms:{level:1}};
+  lumber_camp:{level:1},miners_guild:{level:1},terror_cave:{level:1},terror_cave_polearms:{level:1}};
 const newRooms=rules.trainingRooms(state);
 assert.deepEqual(newRooms.map(r=>[r.code,r.building,r.trains,r.learnWith]),[
   ["baths_sauna","baths","Réserve de mana","Volonté"],
   ["magic_school","magic_school","Puissance magique","Intelligence"],["magic_room_staff","magic_school","Bâtons","Intelligence"],
-  ["lumber_camp","lumber_camp","Haches","Force"],["lumber_two_handed","lumber_camp","Combat à deux mains","Force"],
-  ["miners_guild","miners_guild","Armes contondantes","Force"],["mine_two_handed","miners_guild","Combat à deux mains","Force"],
-  ["terror_cave","terror_cave","Courage","Courage"],["terror_cave_polearms","terror_cave","Armes d’hast","Courage"]],"les Bains eux-mêmes n'entraînent rien");
+  ["terror_cave","terror_cave","Courage","Courage"],["terror_cave_polearms","terror_cave","Armes d’hast","Courage"]],"les Bains eux-mêmes n'entraînent rien, ni la Cabane ni la Guilde");
 // Une journée y fait monter ce qu'il faut : caractéristiques, ou compétence martiale (avec le recul des autres).
 const trainee=state.company.roster[1],xpOf=code=>rules.schoolTraining.xpOf(newRooms.find(r=>r.code===code),10,trainee);
 assert.deepEqual(xpOf("baths_sauna"),{stats:{"Réserve de mana":10}});
 assert.deepEqual(xpOf("terror_cave"),{stats:{Courage:10}});
-for(const [code,skill] of [["terror_cave_polearms","Armes d’hast"],["magic_room_staff","Bâtons"],["lumber_two_handed","Combat à deux mains"],["mine_two_handed","Combat à deux mains"]])
+for(const [code,skill] of [["terror_cave_polearms","Armes d’hast"],["magic_room_staff","Bâtons"]])
   assert.ok(xpOf(code).skills.martial[skill]>0,code);
 // Le Sauna monte au plus jusqu'au niveau des Bains.
 assert.equal(rules.nextBuildingLevel(state,"baths_sauna").locked,false);

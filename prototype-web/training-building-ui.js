@@ -41,8 +41,11 @@ const trainingBuildingUi=(()=>{
   const handles=code=>PAGES.has(parcheminUi.pageOf(code)?.cle);
   function reset(){ map()?.cancel();room="";plans=false;barn()?.reset(); }
   const rooms=code=>parcheminUi.rooms(code);
-  // Les décors suivent le niveau de chaque salle.
+  // Les décors suivent le niveau de chaque salle ; au Village, celui du bâtiment, sans salle ouverte (la Cabane, la
+  // Guilde : parchemin-ui.js, levelArt). Une salle a son propre niveau : elle n'hérite pas du décor de son bâtiment.
   function roomBackground(c,code){
+    const hall=!room&&parcheminUi.levelArt?.(code,rules().buildingLevel(c,code),"fonds");
+    if(hall) return `url("${hall}")`;
     const folder=code==="ludus"?"ludus":code==="survival_academy"?"academie":"";
     if(!folder||!room) return "none";
     const level=rules().buildingLevel(c,room);

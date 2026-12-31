@@ -1,6 +1,7 @@
 "use strict";
 
-// Cabane du bûcheron (Idan, 2026-11-03) : une salle d'entraînement aux Haches (le Billot) ; surtout, 1 bûcheron par niveau,
+// Cabane du bûcheron (Idan, 2026-11-03) : un lieu de travail (Idan, 2026-12-31 : « Ça devient juste un lieu de travail ») ;
+// surtout, 1 bûcheron par niveau,
 // qui retire 1 jour par jour au chantier qui finit le plus tôt, de niveau 1 à 5, dortoir compris ; pas de chef.
 // Le Travail (Idan, 2026-11-04) : en durée indéterminée, retiré quand on veut ; sans refus ni relance (Idan, 2026-12-30 :
 // « pas de refus de corvées ») ni perte d'affinité (« On vire la perte d'affinité, on remplacera par le bonheur après »).
@@ -27,11 +28,11 @@ assert.deepEqual(["start_wood","start_stone","hall_divisor","worker_yield","work
 assert.deepEqual(["intimidate.weight","intimidate.loss_factor","convince.weight","convince.loss_factor"].map(k=>constant("persuasion."+k)),[1,2,0.5,0.5]);
 assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
 
-// Le bâtiment : le Billot entraîne les Haches, appris avec la Force ; pas de chef.
+// Le bâtiment : des places pour ses bûcherons, sans entraînement ; pas de chef.
 const cabin=reference.campBuildings.rows.find(r=>r.code==="lumber_camp");
-assert.deepEqual([cabin.nom,cabin.entraine,cabin.apprend_avec,cabin.requiert,cabin.niveaux,cabin.places],
-  ["Cabane du bûcheron","Haches","Force",null,10,true]);
-assert.match(cabin.description,/Dans le Billot : « On fend du bois toute la journée\. Le bois, lui, ne se défend pas\. »/);
+assert.deepEqual([cabin.nom,cabin.entraine,cabin.requiert,cabin.niveaux,cabin.places],
+  ["Cabane du bûcheron",null,null,10,true]);
+assert.match(cabin.description,/^« On fend du bois toute la journée\. Le bois, lui, ne se défend pas\. »/);
 assert.equal(Posts.postOfBuilding("lumber_camp"),null,"pas de chef");
 
 let seed=23,dice=[];
@@ -55,7 +56,7 @@ state.company.camp.buildings={};
 assert.equal(lumber.canSend(state,first).reason,"Il faut d’abord construire la Cabane du bûcheron.");
 state.company.camp.buildings={lumber_camp:{level:2,construction:null}};
 assert.equal(lumber.slots(state),3,"1 + 2 places au niveau 2 (Idan, 2026-12-30)");
-assert.equal(rules.trainingRooms(state).find(r=>r.code==="lumber_camp")?.trains,"Haches");
+assert.equal(rules.trainingRooms(state).find(r=>r.code==="lumber_camp"),undefined,"on n'y entraîne rien");
 
 // Le travail, un rôle (Idan, 2026-12-30 : « pas de refus de corvées ») : il y va sans test et quitte son autre rôle ; le
 // capitaine, non (« Le capitaine peut avoir uniquement les roles d'entrainement »).
@@ -104,7 +105,7 @@ assert.equal(state.company.wood-wood0,167);
 assert.deepEqual([affinityOf(first)-before[0],affinityOf(third)-before[1]],[0,0]);
 assert.equal(rules.agenda.reason(state,first.id),"Il bûcheronne.");
 assert.equal(rules.studyBusy(state,first),"Il bûcheronne.","il y est encore demain");
-assert.ok(!morning.school.entries.some(e=>[first.id,third.id].includes(e.id)),"les bûcherons ne s'entraînent pas");
+assert.ok(!(morning.school?.entries||[]).some(e=>[first.id,third.id].includes(e.id)),"les bûcherons ne s'entraînent pas");
 // Le lendemain, ils y sont toujours, sans qu'on les renvoie.
 const [next]=rules.advanceTime(state,1);
 assert.deepEqual(next.lumber.workers.map(w=>w.id),[first.id,third.id]);
@@ -193,13 +194,15 @@ assert.ok(!rules.advanceTime(state,1)[0].lumber.workers.some(w=>w.id===third.id)
 state.company.medicId=null;
 
 // Un travail ou une salle d'entraînement, pas les deux : l'envoyer bûcheronner le retire de sa salle ; l'affecter à une
-// salle le retire de son travail. Le capitaine, l'entraînement seulement.
+// salle le retire de son travail. Le capitaine, l'entraînement seulement. La Cabane n'a pas de salle : une salle du Ludus.
 const boss=state.company.roster.find(m=>m.id===state.company.captainId);
-assert.equal(rules.assignTraining(state,boss.id,"lumber_camp").ok,true,"au Billot");
-assert.equal(boss.trainingRoom,"lumber_camp");
+state.company.camp.buildings.ludus={level:3,construction:null};
+assert.equal(rules.assignTraining(state,boss.id,"lumber_camp").ok,false,"on ne s'entraîne pas à la Cabane");
+assert.equal(rules.assignTraining(state,boss.id,"ludus").ok,true,"à la Cour du Ludus");
+assert.equal(boss.trainingRoom,"ludus");
 assert.equal(lumber.send(state,boss.id).reason,"Le capitaine ne prend que l’entraînement.");
 if(!lumber.entryOf(state,second.id)) assert.equal(lumber.send(state,second.id).ok,true);
-assert.deepEqual(rules.assignTraining(state,second.id,"lumber_camp").chores,["lumber"],"la salle le retire de son travail");
+assert.deepEqual(rules.assignTraining(state,second.id,"ludus").chores,["lumber"],"la salle le retire de son travail");
 assert.equal(lumber.entryOf(state,second.id),null);
 rules.removeTraining(state,second.id);
 rules.removeTraining(state,boss.id);

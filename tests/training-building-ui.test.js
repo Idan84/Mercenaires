@@ -294,4 +294,22 @@ run('openBuildingPage("terror_cave")');
 html=box.innerHTML;
 assert.doesNotMatch(html,/stn-detail|cd-titre/);
 assert.match(html,/<b>Améliorer la Caverne<\/b>/);
-console.log("Gabarit des bâtiments d'entraînement : Ludus, Cercle, Tour de guet, Caverne, Construction des salles, salles, menu du lieu, Échap OK");
+// La Cabane et la Guilde (Chatty, Idan84/Mercenaires#1153 et #1154) : de simples lieux de travail, sans salle (Idan,
+// 2026-12-31) ; leur fond suit le niveau du bâtiment, de 01 à 10, et leur vignette est au tableau du Village ; rien au
+// niveau 0. Ni tableau de salles, ni « Construire une salle », ni « À l'entraînement » : leurs ouvriers.
+for(const code of ["lumber_camp","miners_guild"]){
+  assert.equal(run(`parcheminUi.levelArt("${code}",0,"fonds")`),null);
+  for(let n=1;n<=10;n++){
+    levels[code]=n;
+    run(`openBuildingPage("${code}")`);
+    const nn=String(n).padStart(2,"0"),fond=`assets/village/fonds/${code}-${nn}.webp`,carte=`assets/village/cartes/${code}-${nn}.webp`;
+    assert.equal(box.style["--fond-salle"],`url("${fond}")`,code+" "+n);
+    assert.ok(fs.existsSync(path.join(web,fond))&&fs.existsSync(path.join(web,carte)),code+" "+n);
+    assert.equal(run(`parcheminUi.levelArt("${code}",${n},"cartes")`),carte);
+  }
+  html=box.innerHTML;
+  assert.doesNotMatch(html,/class="tableau-lieux"|data-training-plans|data-presence-open="(lumber_camp|miners_guild)"/,code);
+  // Le bâtiment seul : pas de menu du lieu dans la barre du bas (screen-ui.js : il en faut deux).
+  assert.equal(JSON.parse(run(`JSON.stringify(trainingBuildingUi.places(game.campaign,"${code}"))`)).length,1,code);
+}
+console.log("Gabarit des bâtiments d'entraînement : Ludus, Cercle, Tour de guet, Caverne, Cabane, Guilde, Construction des salles, salles, menu du lieu, Échap OK");

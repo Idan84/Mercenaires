@@ -125,6 +125,12 @@ const parcheminUi=(()=>{
   // Les lignes d'effet d'un lieu (effets_niveau), hors du parchemin : la ligne d'état des salles et le journal du matin
   // les lisent (camp-buildings-ui.js, campBuildingEffectText ; audit, Idan, 2026-12-27).
   const effectLines=(c,code)=>effects({c,code,row:rules().campBuildingRow(code)||{},level:rules().buildingLevel(c,code)});
+  // Les visuels d'un lieu par niveau (Chatty, 2026-12-31, validés par Idan : la Cabane du bûcheron, la Guilde des
+  // mineurs) : le fond du bâtiment (fonds, 1664 × 936) et sa vignette au tableau (cartes, 480 × 270), de 01 à 10 ; au
+  // niveau 0, ou pour un lieu sans visuel, rien (la case d'attente).
+  const LEVEL_ART=new Set(["lumber_camp","miners_guild"]);
+  const levelArt=(code,level,kind)=>LEVEL_ART.has(code)&&level>0
+    ?`assets/village/${kind}/${code}-${String(Math.min(Number(level),10)).padStart(2,"0")}.webp`:null;
   // Le tableau du centre (Idan, 2026-12-30 : « On crée la vue pré carte interactive : Fond noir / Parchemin à gauche avec
   // ses boutons. Au centre, un tableau pour naviguer vers les salles. On remplacera ce tableau par les vues de chatty
   // petit à petit ») : les lieux de la page (tableau : le Village), sinon le bâtiment et ses salles ; chacun sa vignette
@@ -133,16 +139,17 @@ const parcheminUi=(()=>{
   function tableau(page,{c,code,current=code}){
     const r=rules(),keys=page?.tableau||[code,...rooms(code)];
     if(!page?.tableau&&keys.length<2) return "";
-    const vignette=typeof imageWaiting==="function"?imageWaiting("tableau-vignette"):'<span class="image-attente tableau-vignette" aria-hidden="true"></span>';
+    const attente=typeof imageWaiting==="function"?imageWaiting("tableau-vignette"):'<span class="image-attente tableau-vignette" aria-hidden="true"></span>';
     const cards=keys.map(key=>{
       const row=r.campBuildingRow(key);
       if(!row) return "";
-      const level=r.buildingLevel(c,key),work=r.buildingWork?.(c,key);
+      const level=r.buildingLevel(c,key),work=r.buildingWork?.(c,key),art=levelArt(key,level,"cartes");
       const state=level?`Niveau ${fmt(level)}`:work?"En chantier":"À construire",here=key===current;
+      const vignette=art?`<img class="tableau-vignette" src="${esc(art)}" alt="" decoding="async">`:attente;
       return `<button type="button" class="tableau-carte${here?" is-actuelle":""}" data-tableau="${esc(key)}"${level?"":" disabled"}`+
         `${here?' aria-current="true"':""}>${vignette}<strong>${esc(row.nom)}</strong><small>${esc(state)}</small></button>`;
     });
     return `<nav class="tableau-lieux" aria-label="${page?.tableau?"Les lieux":"Les salles"}">${cards.join("")}</nav>`;
   }
-  return {pageOf,render,brique,rooms,vacancies,effectLines,tableau,briques:()=>Object.keys(BRIQUES)};
+  return {pageOf,render,brique,rooms,vacancies,effectLines,tableau,levelArt,briques:()=>Object.keys(BRIQUES)};
 })();

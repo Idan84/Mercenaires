@@ -711,8 +711,9 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention ») : on les trouve dans son sac. Textes :
   `craft-dialogue.json`, un seul pour les six (`{chez}`, `{atelier}`). Titres de niveau : à venir (Chatty).
 
-**La Cabane du bûcheron** — salle principale **Le Billot** : **Haches** (« On fend du bois toute la journée. Le bois,
-lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (Idan,
+**La Cabane du bûcheron** — un **lieu de travail**, sans salle ni entraînement (Idan, 2026-12-31 : « Tu peux virer les
+salles, on retire le merlin et la masse... Ça devient juste un lieu de travail » ; avant, Le Billot y entraînait les
+Haches). « On fend du bois toute la journée. Le bois, lui, ne se défend pas. » Pas de chef. **Les bûcherons** (Idan,
 2026-11-04) :
 
 - **1 + 2 + … + niveau** places à la Cabane (Idan, 2026-12-30 ; 55 au niveau 10). Envoyé au jour J, il commence le
@@ -756,20 +757,21 @@ lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième
   2026-12-30) ;
 - **relance échouée** : en plus de « Partir », « **Au cachot !** », s'il reste une cellule (§11).
 
-**La Guilde des mineurs** — salle principale **Le Puits** : **Armes contondantes** (« On y descend avec une lanterne, on
-en remonte avec un marteau. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les mineurs**, comme les
-bûcherons : mêmes places, sans test non plus, sans perte ; **+5 XP** chaque matin de travail en Force, Pic de guerre et
-Constitution (Idan, 2026-12-30) ; **effet : de la pierre**. **Un seul travail à la fois** :
-l'envoyer à la mine le retire de la Cabane (mine dès le lendemain).
+**La Guilde des mineurs** — un **lieu de travail**, sans salle ni entraînement, comme la Cabane (Idan, 2026-12-31 ;
+avant, Le Puits y entraînait les Armes contondantes). « On y descend avec une lanterne, on en remonte avec un
+marteau. » Pas de chef. **Les mineurs**, comme les bûcherons : mêmes places, sans test non plus, sans perte ; **+5 XP**
+chaque matin de travail en Force, Pic de guerre et Constitution (Idan, 2026-12-30) ; **effet : de la pierre**. **Un
+seul travail à la fois** : l'envoyer à la mine le retire de la Cabane (mine dès le lendemain).
 
 **Les dernières armes** (l'Ermitage et le Hall des Berserkers sont abandonnés) :
 
 - **La Caverne de la terreur** — salle principale **La Gueule** : **Courage** (« On y entre en héros. On en ressort en
   courant. ») ; aile **Le Hérisson** : **Armes d'hast** (« Des piques partout, et quelque chose de gros derrière. ») ;
   apprises avec le **Courage** ; pas de chef ; peut-être des cristaux plus tard.
-- **Combat à deux mains** : aile **Le Merlin** de la Cabane (« Le merlin se tient à deux mains. La bûche n'a rien
-  demandé. ») et aile **La Masse** de la Guilde (« Une masse de carrier, deux mains, et la roche finit par céder. Le
-  carrier aussi. ») ; apprises avec la **Force**.
+- **Haches, Combat à deux mains, Armes contondantes** : plus de salle depuis que la Cabane et la Guilde sont de simples
+  lieux de travail (Idan, 2026-12-31 : « on retire le merlin et la masse »). Le tableau « Architecture des bâtiments »
+  les place ailleurs (« on évolue vers ça ») : Le Billot (Haches) et Le Merlin (Combat à deux mains) au Cachot,
+  « L'atelier de gestion de la colère » (Armes contondantes) au Centre de bien-être. À brancher.
 - **Bâtons** : la **Salle du Bâton** de l'École de magie (« Un bâton de mage, c'est d'abord un bâton. Demandez au
   gobelin qui a ri. »), comme une salle d'école.
 - **Le Sauna** des Bains chauds : **Réserve de mana** (« On transpire, on médite, on remplit sa réserve. Surtout de

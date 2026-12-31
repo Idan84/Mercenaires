@@ -1017,7 +1017,10 @@
     // qui fait le gain (apprend_avec du bâtiment).
     // Un bâtiment sans places à lui compte aussi s'il a une salle d'entraînement : les Bains chauds et leur Sauna (Idan,
     // 2026-11-04) ; sa salle principale, sans places, n'entraîne rien.
-    const hasPlaces=row=>Boolean(row?.places);
+    // Une salle d'entraînement : des places et quelque chose à y apprendre (sa compétence, son école, la Puissance magique du
+    // hall de l'École). La Cabane et la Guilde ont des places pour leurs ouvriers, sans entraînement (Idan, 2026-12-31 :
+    // « Ça devient juste un lieu de travail »).
+    const hasPlaces=row=>Boolean(row?.places)&&Boolean(row.entraine||row.ecole||row.code===SCHOOL_HALL);
     const TRAINING_HALLS=[...CAMP_BUILDINGS.values()].filter(row=>!row.requiert
       &&(hasPlaces(row)||campRoomCodes(row.code).some(code=>hasPlaces(CAMP_BUILDINGS.get(code))))).map(row=>row.code);
     const MEMORIAL={code:"memorial",name:reference?.memorial?.panel?.name||"Mémorial",school:"Nécromancie",

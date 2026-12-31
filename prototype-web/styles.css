@@ -2492,9 +2492,9 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="comp
 .construction-texte p{margin:4px 0 0;min-height:2.5em;font:italic 19px/1.25 var(--police-texte);color:var(--encre-2)}
 .construction-prix{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;min-height:26px}
 .cap-btn.construction-bouton{max-width:100%;margin-top:auto}
-/* La carte que l'intendant conseille (camp-buildings-ui.js, askConstructionAdvice) : dans le cadre capitaine, la baguette
-   du bouton capitaine (.hc-baguette, plus bas), sans fond de couleur (Idan : « Cadre capitaine veut pas dire fond de
-   couleur »). */
+/* La carte que l'intendant conseille (camp-buildings-ui.js, showConstructionAdvice) : dans le cadre capitaine, la
+   baguette du bouton capitaine (.hc-baguette, plus bas), sans fond de couleur (Idan : « Cadre capitaine veut pas dire
+   fond de couleur »). */
 .construction-carte--conseil{position:relative}
 .construction-carte--conseil::after{content:""}
 /* Le parchemin à gauche de l'écran, comme sur la maquette, hors de la colonne centrale du camp (1 200 px). */
@@ -2618,6 +2618,10 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .image-attente{display:block;box-sizing:border-box;width:64px;height:56px;border:2px dashed rgba(132,80,43,.55);border-radius:4px;
   background:repeating-linear-gradient(-45deg,rgba(132,80,43,.17) 0 6px,transparent 6px 12px)}
 .dorm-row-icon .dorm-icon{max-width:76px;max-height:clamp(44px,calc(6.2 * var(--vh)),70px);filter:drop-shadow(0 2px 2px rgba(60,40,20,.35))}
+/* Un portrait à la place de l'image (Construction, « Demander conseil » : l'intendant ; Idan, 2026-12-31) : carré, le
+   cadre doré de la petite carte de poste (.carte-directeur--petite). */
+.dorm-row-icon>:is(.avatar-frame,.old-steward-portrait){display:block;width:clamp(44px,calc(6.2 * var(--vh)),64px);height:auto;aspect-ratio:1;
+  flex:none;margin:0;box-sizing:border-box;border:3px ridge #be944e;border-radius:7px;box-shadow:2px 4px 8px #46210c77;object-fit:cover}
 .dorm-row-text{display:grid;gap:2px;min-width:0}
 .dorm-row-text b{display:flex;align-items:center;gap:8px;font:700 27px/1.1 var(--police-texte)}
 .dorm-row-text small{font-size:21px;color:var(--encre-2)}

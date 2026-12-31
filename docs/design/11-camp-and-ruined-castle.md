@@ -24,7 +24,7 @@ l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
   Capitaine, on bâtit quoi aujourd'hui ? », en italique fin (doc 23).
 - **Cinq cartes** (Idan : « On y met 4 boutons à gauche ») : **Bâtiments à construire**, **Bâtiments à améliorer**,
   **Salles à construire**, **Salles à améliorer**, chacune avec son nombre ; une liste vide est grisée. Puis
-  **Demander conseil à son intendant** (« On ajoute un 5ème bouton à gauche »), voir plus bas.
+  **Demander conseil** (« On ajoute un 5ème bouton à gauche »), voir plus bas.
 - **Chaque liste s'ouvre en grand**, sur toute la largeur à droite (« Les s'ouvrent en grand sur tout la largeur ») ;
   un second clic ou la croix la referme. **Trois grandes cartes par page**, une flèche de chaque côté (« On fait 3
   grandes cartes par page avec des fleches de slider »). Chaque carte : en haut, **l'image du lieu à son dernier
@@ -77,13 +77,20 @@ Comex reprendront) ; seuils : `formula-constants.json` (`camp.advice.*`) ; besoi
   manque 295 PO. »
 - **4. Le flair, par son Intendance** : sous 40, les besoins seulement ; dès 40, les talents aussi ; dès 70, les
   comptes. Sous 70, il peut conseiller ce qu'on ne peut pas payer.
-- **Rien de tout ça** : « Rien ne presse, Capitaine. », sous le titre de sa carte. **Sans intendant**, la carte est
-  grisée : « Aucun intendant ».
-- **À l'écran** : au clic, la liste de la carte conseillée s'ouvre à sa page (et à l'onglet de son bâtiment, pour une
-  salle) ; la carte est dans le cadre capitaine (la baguette du bouton capitaine), et sa raison sous le titre de la
-  liste, en italique fin comme l'accroche : « **Conseil de Ragash** — Construisons le dispensaire : 29 % de la
-  compagnie est blessée. » Le conseil vaut pour le jour où on l'a demandé, jusqu'au prochain chantier ou au choix
-  d'une autre liste. Les phrases (`building-advice.json`) sont à réécrire par Idan ou Chatty.
+- **Rien de tout ça** : « Rien ne presse, Capitaine. »
+- **La carte** (Idan, 2026-12-31 : « En bas à gauche, on met l'avatar de notre intendant. On marque Demander Conseil et
+  en dessous, le nom de l'intendant ») : son portrait, **Demander conseil**, son nom. **Sans intendant**, elle est
+  grisée : « Aucun intendant » ; loin du camp, grisée aussi (la règle du bouton Discuter).
+- **Son dialogue** (« Ca ouvre la fenetre de dialogue avec 4 choix (batiment neuf / upgrade salle neuve / upgrade.) ») :
+  la fenêtre de l'intendant (celle de l'Intendance) ; il demande « Que voulez-vous bâtir, Capitaine ? » ; quatre
+  choix, une liste chacun : **Un bâtiment neuf**, **Améliorer un bâtiment**, **Une salle neuve**, **Améliorer une
+  salle** ; il conseille parmi les cartes de cette liste seulement, et répond dans la bulle : « Construisons le
+  dispensaire : 29 % de la compagnie est blessée. » Puis **Montre-moi** (la fenêtre se ferme, la liste s'ouvre à la
+  page de sa carte, et à l'onglet de son bâtiment pour une salle, la carte dans le cadre capitaine : la baguette du
+  bouton capitaine), **Autre chose** (les quatre choix) ou **Partir**. Aucune salle ne répond à un besoin du camp :
+  pour les salles, il ne regarde que les talents ; sous 40 d'Intendance, rien ne presse.
+- Le cadre vaut pour le jour où on a demandé, jusqu'au prochain chantier ou au choix d'une autre liste. Les phrases et
+  les répliques (`building-advice.json`) sont à réécrire par Idan ou Chatty.
 
 ### Le prix des chantiers (Idan, 2026-12-24)
 

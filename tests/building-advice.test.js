@@ -24,12 +24,13 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
 // Les données : les besoins dans l'ordre, leurs lieux existent, les phrases ; les seuils validés par Idan.
 const data=reference.buildingAdvice;
 assert.equal(data.row_count,data.rows.length);
-assert.deepEqual(data.rows.map(r=>r.code),["wounded","fatigued","desertion","cash","talent","talents","save","none","no_intendant"]);
+assert.deepEqual(data.rows.map(r=>r.code),["wounded","fatigued","desertion","cash","talent","talents","save","none","no_intendant",
+  "ask","choice_build","choice_upgrade","choice_rooms","choice_room_upgrade","show","other"]);
 const codes=new Set(reference.campBuildings.rows.map(r=>r.code));
 for(const row of data.rows) for(const code of row.lieux) assert.ok(codes.has(code),code+" : un lieu du camp");
 assert.deepEqual(data.rows.find(r=>r.code==="cash").lieux,["pleasure_palace","lumber_camp","miners_guild","cabinetmaker","blacksmith",
   "pyrotechnist","tailor","jeweler","tanner"],"ce qui rapporte : le Palais, la Cabane, la Guilde, les ateliers");
-assert.match(read("data/reference/CATALOG.md"),/\| building-advice\.json \| 9 \| code, besoin, lieux, phrase : /);
+assert.match(read("data/reference/CATALOG.md"),/\| building-advice\.json \| 16 \| code, besoin, lieux, phrase : /);
 const rules0=Advice.createBuildingAdviceRules({reference});
 assert.deepEqual(rules0.constants,{woundedShare:0.2,fatiguedShare:0.3,desertionDays:15,cashDays:10,talentsFrom:40,accountsFrom:70});
 
@@ -146,70 +147,98 @@ assert.deepEqual([talent.code,talent.reason,talent.talents],["watchtower","talen
 steward.skills.camp.Intendance=39;
 assert.deepEqual(rules.buildingAdvice(state,all),{reason:"none"},"sous 40, il ne voit pas les talents");
 
-// L'écran de Construction : la carte du conseil, la liste ouverte à la page de la carte conseillée, son cadre, sa raison.
+// L'écran de Construction (Idan, 2026-12-31 : « En bas à gauche, on met l'avatar de notre intendant. On marque Demander
+// Conseil et en dessous, le nom de l'intendant. Ca ouvre la fenetre de dialogue avec 4 choix ») : la carte, le dialogue
+// de l'intendant (steward-ui.js), sa réponse, « Montre-moi » (la liste à la page de sa carte, le cadre capitaine).
+const noop=()=>{};
 const elements={};
-const $=id=>elements[id]||(elements[id]={innerHTML:""});
+const $=id=>elements[id]||(elements[id]={innerHTML:"",textContent:"",open:false,addEventListener:noop,showModal(){ this.open=true; },
+  close(){ this.open=false; },querySelectorAll:()=>[]});
 const fmt=value=>String(Math.round(Number(value)||0)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const esc=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 require("../game-core/recruit-dialogue.js");
-const game={campaign:state,referenceData:{parchemins:reference.parchemins,buildingAdvice:data,characterSheetCopy:reference.characterSheetCopy,
-  lieutenantDialogue:reference.lieutenantDialogue,dormitoryQuality:reference.dormitoryQuality}};
-const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty(){}}}};
+const {createStewardRules}=require("../game-core/steward.js");
+const game={campaign:state,referenceData:{...reference}};
+const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:noop}},addEventListener:noop};
 let uiRef=null;
 const parcheminUi=new Function("game","campaignRules","esc","fmt","slavesToggle",
   read("prototype-web/parchemin-ui.js")+"\nreturn parcheminUi;")(game,()=>rules,esc,fmt,(...x)=>uiRef.slavesToggle(...x));
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document","parcheminUi",
-  read("prototype-web/camp-buildings-ui.js")+"\nreturn {renderCampBuildings,chooseConstructionList,askConstructionAdvice,slavesToggle};")(
-  game,$,fmt,esc,()=>rules,p=>String(p),()=>{},()=>{},()=>{},documentStub,parcheminUi);
+  "renderAvatar","MercenairesSteward","pageWheel","variantPhrase",
+  read("prototype-web/camp-buildings-ui.js")+"\n"+read("prototype-web/steward-ui.js")+
+  "\nreturn {renderCampBuildings,chooseConstructionList,constructionAdviceFor,showConstructionAdvice,openConstructionAdviceTalk,stewardTalk,slavesToggle};")(
+  game,$,fmt,esc,()=>rules,p=>String(p),noop,noop,noop,documentStub,parcheminUi,
+  m=>`<figure class="avatar-frame avatar-frame--compact">${m.id}</figure>`,{createStewardRules},()=>noop,list=>list[0]);
 uiRef=ui;
 const menu=()=>elements["camp-buildings"].innerHTML,list=()=>$("construction-list").innerHTML;
 const adviceRow=()=>menu().match(/<button type="button" class="dorm-row[^"]*" data-construction-advice[^>]*>[\s\S]*?<\/button>/)[0];
+// La réplique passe par la typographie des répliques (espaces fines avant « ? », « : ») : ramenées à des espaces.
+const talk=()=>({line:$("steward-talk-line").textContent.replace(/[\u00a0\u202f]/g," "),open:$("steward-talk-dialog").open,
+  options:[...$("steward-talk-options").innerHTML.matchAll(/data-steward-choice="(\w+)"(?: data-arg="(\w+)")?[^>]*>\s*<span class="talk-num"[^>]*>\d<\/span><span class="talk-choice">([^<]+)</g)]
+    .map(m=>[m[1],m[2]||null,m[3]])});
 steward.skills.camp.Intendance=80;
 company.intendantId=null;
 ui.renderCampBuildings();
-assert.match(adviceRow(),/data-construction-advice disabled>[\s\S]*<b>Demander conseil à son intendant<\/b><small>Aucun intendant<\/small>/,
-  "sans intendant : grisée");
+assert.match(adviceRow(),/data-construction-advice disabled>\s*<span class="dorm-row-icon"><span class="image-attente"[^>]*><\/span><\/span>[\s\S]*<b>Demander conseil<\/b><small>Aucun intendant<\/small>/,
+  "sans intendant : grisée, la case d'attente");
+assert.equal(ui.openConstructionAdviceTalk(),false);
 company.intendantId=steward.id;
 ui.renderCampBuildings();
-assert.match(adviceRow(),new RegExp(`<b>Demander conseil à son intendant</b><small>${steward.name}</small>`));
+assert.match(adviceRow(),new RegExp(`<span class="dorm-row-icon"><figure class="avatar-frame avatar-frame--compact">${steward.id}</figure></span>\\s*`+
+  `<span class="dorm-row-text"><b>Demander conseil</b><small>${steward.name}</small></span>`),"son portrait, « Demander conseil », son nom");
 assert.doesNotMatch(adviceRow(),/disabled/);
-ui.askConstructionAdvice();
-assert.match(list(),/<p class="accroche construction-conseil"><strong>Conseil d[e ’][^<]+<\/strong> — Construisons la Tour de guet : un de nos mercenaires y serait à sa place\.<\/p>/);
+// Le dialogue : sa question, les quatre listes, Partir.
+assert.equal(ui.openConstructionAdviceTalk(),true);
+assert.deepEqual(talk(),{line:"« Que voulez-vous bâtir, Capitaine ? »",open:true,options:[["advise","build","Un bâtiment neuf"],
+  ["advise","upgrade","Améliorer un bâtiment"],["advise","rooms","Une salle neuve"],["advise","room_upgrade","Améliorer une salle"],["leave",null,"Partir"]]});
+ui.stewardTalk("advise","build");
+assert.deepEqual(talk(),{line:"« Construisons la Tour de guet : un de nos mercenaires y serait à sa place. »",open:true,
+  options:[["advice_show",null,"Montre-moi"],["advice_other",null,"Autre chose"],["leave",null,"Partir"]]});
+ui.stewardTalk("advice_show");
+assert.equal($("steward-talk-dialog").open,false,"Montre-moi ferme le dialogue");
 assert.equal((list().match(/construction-carte--conseil/g)||[]).length,1,"une seule carte dans le cadre capitaine");
 assert.match(list(),/<article class="construction-carte construction-carte--conseil">[\s\S]*?<h3>Tour de guet<\/h3>/,
   "la liste s'ouvre à la page de la carte conseillée");
-// Une salle : l'onglet de son bâtiment ; plus de place : on améliore.
+assert.doesNotMatch(list(),/construction-conseil"|accroche/,"plus de phrase sous le titre : il l'a dite");
+// Une salle : l'onglet de son bâtiment ; une place libre, il n'y a qu'à l'y mettre ; pleine, on l'améliore.
 company.camp.buildings.ludus={level:2,construction:null};
 company.camp.buildings.ludus_force={level:1,construction:null};
 a.stats.Perception=0;a.stats.Force=95;
-ui.askConstructionAdvice();
-assert.match(adviceRow(),/<small>Rien ne presse, Capitaine\.<\/small>/,"la Meule a une place libre : il n'y a qu'à l'y mettre");
-assert.doesNotMatch(list(),/construction-carte--conseil/,"l'ancien conseil s'efface");
+ui.openConstructionAdviceTalk();
+ui.stewardTalk("advise","room_upgrade");
+assert.deepEqual(talk(),{line:"« Rien ne presse, Capitaine. »",open:true,options:[["advice_other",null,"Autre chose"],["leave",null,"Partir"]]},
+  "la Meule a une place libre : rien ne presse, pas de Montre-moi");
+ui.stewardTalk("advice_other");
+assert.equal(talk().line,"« Que voulez-vous bâtir, Capitaine ? »","Autre chose : les quatre choix");
 assert.equal(rules.assignTraining(state,b.id,"ludus_force").ok,true);
-ui.askConstructionAdvice();
+ui.stewardTalk("advise","room_upgrade");
+assert.equal(talk().line,"« Améliorons la Meule : un de nos mercenaires y serait à sa place. »");
+ui.stewardTalk("advice_show");
 assert.match(list(),/<button type="button" data-construction-tab="Ludus" aria-pressed="true">Ludus<\/button>/);
 assert.match(list(),/<article class="construction-carte construction-carte--conseil">[\s\S]*?<h3>La Meule<\/h3>/);
-assert.match(list(),/— Améliorons la Meule : un de nos mercenaires y serait à sa place\.<\/p>/,"pleine : on l'améliore");
 ui.chooseConstructionList("build");
-assert.doesNotMatch(list(),/construction-conseil/,"une autre liste : le conseil s'efface");
-// Rien ne presse : sa phrase sur sa carte, aucune liste ouverte.
+assert.doesNotMatch(list(),/construction-carte--conseil/,"une autre liste : le conseil s'efface");
 ui.chooseConstructionList(null);
-steward.skills.camp.Intendance=20;
-ui.askConstructionAdvice();
-assert.match(adviceRow(),/<small>Rien ne presse, Capitaine\.<\/small>/);
-assert.equal(elements["construction-list"].hidden,true);
 // Il manque de quoi payer : la somme, le nombre et son unité sur la même ligne.
-steward.skills.camp.Intendance=80;
 a.stats.Force=0;
 a.recovery={kind:"wounded",days:3,total:3};b.recovery={kind:"wounded",days:3,total:3};
 company.gold=100;company.stone=0;
-ui.askConstructionAdvice();
-assert.match(list(),/— Construisons le dispensaire : 20 % de la compagnie est blessée\. Mettons de côté : il nous manque 200\u00a0PO et 20\u00a0pierres\.<\/p>/);
+assert.equal(ui.constructionAdviceFor("build").text,
+  "Construisons le dispensaire : 20 % de la compagnie est blessée. Mettons de côté : il nous manque 200\u00a0PO et 20\u00a0pierres.");
+assert.equal(ui.constructionAdviceFor("nope"),null);
+// Loin du camp, on ne lui parle pas : la règle du bouton Discuter (full-sheet-ui.js, ficheParlable).
+globalThis.ficheParlable=()=>({ok:false,raison:"Il est en mission."});
+ui.renderCampBuildings();
+assert.match(adviceRow(),/data-construction-advice disabled data-bulle="Il est en mission\.">/);
+assert.equal(ui.openConstructionAdviceTalk(),false);
+delete globalThis.ficheParlable;
 
-// Le module dans la page, avant la campagne ; les styles du cadre capitaine.
+// Le module dans la page, avant la campagne ; les styles du cadre capitaine et du portrait.
 assert.match(read("prototype-web/index.html"),/<script src="\/core\/steward-advice\.js"><\/script>\n  <script src="\/core\/building-advice\.js"><\/script>/);
-assert.match(read("prototype-web/styles.css"),/\.hc-baguette,\.construction-carte--conseil::after\{position:absolute;z-index:3;inset:-\.8px;[^}]*border-image:url\("assets\/kit\/boutons\/bouton-cadre\.webp"\)/);
-assert.deepEqual(reference.parchemins.rows.find(r=>r.cle==="construction_liste").briques.slice(0,3),
-  ["fermer_liste_construction","conseil_construction","esclaves"]);
+const css=read("prototype-web/styles.css");
+assert.match(css,/\.hc-baguette,\.construction-carte--conseil::after\{position:absolute;z-index:3;inset:-\.8px;[^}]*border-image:url\("assets\/kit\/boutons\/bouton-cadre\.webp"\)/);
+assert.match(css,/\.dorm-row-icon>:is\(\.avatar-frame,\.old-steward-portrait\)\{[^}]*aspect-ratio:1;[^}]*border:3px ridge #be944e;border-radius:7px/);
+assert.deepEqual(reference.parchemins.rows.find(r=>r.cle==="construction_liste").briques.slice(0,2),["fermer_liste_construction","esclaves"]);
+assert.ok(!read("prototype-web/camp-buildings-ui.js").includes("conseil_construction"),"la brique de la phrase sous le titre est retirée");
 
 console.log("building-advice.test.js : OK");

@@ -529,7 +529,7 @@ function campBuildingCard(c,code){
 // (« un mini menu à onglet […] pour voir les salles uniquement dans la page de leur batiment ») : les salles des
 // bâtiments construits, la Cantine et la Cave sous la Taverne. Les bâtiments : ceux qui ont un prix (pas l'Enchanteur) ;
 // le Dortoir s'améliore par son propre parchemin Construction. Un chantier par bâtiment, une salle à la fois.
-// constructionAdvice : le conseil de l'intendant demandé aujourd'hui (plus bas, askConstructionAdvice).
+// constructionAdvice : le conseil de l'intendant montré aujourd'hui (plus bas, showConstructionAdvice).
 let constructionList=null,constructionPage=0,constructionTab=null,constructionAdvice=null;
 const CONSTRUCTION_PER_PAGE=3;
 const CONSTRUCTION_LISTS={
@@ -569,11 +569,13 @@ parcheminBrique("construction_salles",({c})=>constructionMenuRow(c,"rooms"));
 parcheminBrique("amelioration_salles",({c})=>constructionMenuRow(c,"room_upgrade"));
 // « On ajoute un 5ème bouton à gauche : Demander conseil à son intendant » ; ce qu'il conseille (Idan, 2026-12-31 :
 // « J'aime bien 1+2+3+4 » ; « Oui, code avec ces seuils ») : game-core/building-advice.js, que campaign.js nourrit
-// (buildingAdvice). Au clic, il regarde les cartes des quatre listes ; la liste de celle qu'il conseille s'ouvre à sa page
-// (et à l'onglet de son bâtiment, pour une salle), la carte dans le cadre capitaine (la baguette du bouton capitaine), et
-// sa raison sous le titre de la liste : « Conseil de Marcel — … » (le titre du conseil de la fiche, camp.conseil.titre).
-// Rien ne presse : sa phrase sur sa carte. Sans intendant, la carte grisée. Le conseil vaut pour le jour où on l'a
-// demandé, jusqu'au prochain chantier ou au choix d'une autre liste. Ses phrases : building-advice.json.
+// (buildingAdvice). La carte (« En bas à gauche, on met l'avatar de notre intendant. On marque Demander Conseil et en
+// dessous, le nom de l'intendant ») ouvre son dialogue (« Ca ouvre la fenetre de dialogue avec 4 choix » ;
+// steward-ui.js) : on choisit une des quatre listes, il répond (constructionAdviceFor) ; « Montre-moi » ouvre la liste à
+// la page de sa carte (et à l'onglet de son bâtiment, pour une salle), la carte dans le cadre capitaine (la baguette du
+// bouton capitaine ; showConstructionAdvice). Sans intendant, la carte grisée ; on ne lui parle pas quand il est loin du
+// camp (la règle du bouton Discuter). Le conseil vaut pour le jour où on l'a demandé, jusqu'au prochain chantier ou au
+// choix d'une autre liste. Ses phrases : building-advice.json.
 const adviceCopy=code=>(game.referenceData?.buildingAdvice?.rows||[]).find(row=>row.code===code)?.phrase||"";
 // Le lieu dans une phrase : dans_la_phrase, sinon son nom, l'article en minuscule (« la Meule ») ; « la Salle du Feu ».
 const lieuDansLaPhrase=row=>row.dans_la_phrase||(/^(La |Le |Les |L’)/.test(row.nom)?row.nom.replace(/^./,x=>x.toLowerCase()):"la "+row.nom);
@@ -593,34 +595,32 @@ function constructionAdviceText(c,advice){
   return [fill(adviceCopy(key)),advice.save?fill(adviceCopy("save")):""].filter(Boolean).join(" ");
 }
 const adviceToday=c=>constructionAdvice&&constructionAdvice.day===c.day?constructionAdvice:null;
-function askConstructionAdvice(){
+// Son conseil pour une des quatre listes : { code (la carte, sauf rien ne presse), reason, …, list, day, text }, ou null.
+function constructionAdviceFor(list){
   const c=game.campaign,rules=campaignRules();
-  if(!c||!rules.buildingAdvice) return;
-  const entries=Object.keys(CONSTRUCTION_LISTS).flatMap(list=>constructionListEntries(c,list).map(e=>({...e,list})));
-  const advice=rules.buildingAdvice(c,entries.map(e=>e.code),{slaves:buildWithSlaves});
-  if(!advice) return;
-  const entry=entries.find(e=>e.code===advice.code);
-  constructionAdvice={...advice,day:c.day,list:entry?.list||null,text:constructionAdviceText(c,advice)};
-  if(entry){
-    constructionList=entry.list;
-    constructionTab=entry.room?entry.group:null;
-    const shown=constructionListEntries(c,entry.list).filter(e=>!entry.room||e.group===entry.group);
-    constructionPage=Math.floor((shown.findIndex(e=>e.code===entry.code)+(entry.list==="upgrade"?1:0))/CONSTRUCTION_PER_PAGE);
-  }
+  if(!c||!rules.buildingAdvice||!CONSTRUCTION_LISTS[list]) return null;
+  const advice=rules.buildingAdvice(c,constructionListEntries(c,list).map(e=>e.code),{slaves:buildWithSlaves});
+  return advice?{...advice,list,day:c.day,text:constructionAdviceText(c,advice)}:null;
+}
+// « Montre-moi » : la liste, à la page de sa carte (le Dortoir en tête des bâtiments à améliorer), dans le cadre capitaine.
+function showConstructionAdvice(advice){
+  const c=game.campaign,entry=c&&advice?.code?constructionListEntries(c,advice.list).find(e=>e.code===advice.code):null;
+  if(!entry) return;
+  constructionAdvice=advice;
+  constructionList=advice.list;
+  constructionTab=entry.room?entry.group:null;
+  const shown=constructionListEntries(c,advice.list).filter(e=>!entry.room||e.group===entry.group);
+  constructionPage=Math.floor((shown.findIndex(e=>e.code===entry.code)+(advice.list==="upgrade"?1:0))/CONSTRUCTION_PER_PAGE);
   renderCampBuildings();
 }
+// La carte : son portrait, « Demander conseil », son nom ; grisée sans intendant, ou quand il est loin du camp.
 parcheminBrique("conseil_intendant",({c})=>{
-  const intendant=campaignRules().intendantOf?.(c),advice=adviceToday(c);
-  return dormitoryRow({attr:"data-construction-advice",icon:null,title:"Demander conseil à son intendant",chevron:Boolean(intendant),
-    sub:!intendant?adviceCopy("no_intendant"):advice?.reason==="none"?advice.text:intendant.name,disabled:!intendant});
-});
-// Sa raison, sous le titre de la liste qu'il a ouverte, comme l'accroche du parchemin Construction.
-parcheminBrique("conseil_construction",({c})=>{
-  const advice=adviceToday(c),intendant=campaignRules().intendantOf?.(c);
-  if(!advice||!intendant||advice.list!==constructionList) return "";
-  const title=(game.referenceData?.characterSheetCopy?.camp?.conseil?.titre||"").replace("{de_intendant}",
-    MercenairesRecruitDialogue.de(MercenairesRecruitDialogue.firstName(intendant)));
-  return `<p class="accroche construction-conseil"><strong>${esc(title)}</strong> — ${esc(advice.text)}</p>`;
+  const intendant=campaignRules().intendantOf?.(c);
+  if(!intendant) return dormitoryRow({attr:"data-construction-advice",icon:null,title:"Demander conseil",sub:adviceCopy("no_intendant"),disabled:true});
+  const parlable=typeof ficheParlable==="function"?ficheParlable(intendant):{ok:true};
+  const face=typeof stewardPortrait==="function"?stewardPortrait(intendant,"compact"):"";
+  return dormitoryRow({attr:"data-construction-advice",icon:null,face,title:"Demander conseil",sub:intendant.name,chevron:true,
+    disabled:!parlable.ok,tip:parlable.ok?"":parlable.raison||""});
 });
 parcheminBrique("fermer_liste_construction",()=>'<button type="button" class="sheet-close croix" data-construction-list-close aria-label="Fermer la liste">×</button>');
 // Une grande carte : l'image du dernier niveau, le nom, la ligne, le prix (ou le chantier) et le bouton capitaine.
@@ -837,12 +837,12 @@ function campCostIcons({gold,wood,stone,days},short){
   const chip=(kind,picto,n,label)=>`<span class="dorm-cost${kind?" dorm-cost--"+kind:""}${lack[kind||"gold"]?" is-short":""}"><img src="assets/hud/${picto}.webp" alt="">${fmt(n)}<span class="sr-only"> ${label}</span></span>`;
   return gold==null?"":`<span class="dorm-costs">${chip("","picto-or",gold,"PO")}${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days">${DORMITORY_HOURGLASS}${fmt(days)}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span></span>`;
 }
-function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
+function dormitoryRow({attr,icon,face="",title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
   const cost=campCostIcons({gold,wood,stone,days},short);
   // La carte claire, la même partout : la carte de menu (un chevron) ou la carte d'action (un prix). Sans image (icon null),
-  // la case d'attente à sa place, en attendant l'image (imageWaiting).
+  // la case d'attente à sa place, en attendant l'image (imageWaiting). face : un portrait à la place de l'image.
   return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}" ${attr}${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}"`:""}>
-        <span class="dorm-row-icon">${icon?dormitoryIcon(icon):imageWaiting()}</span>
+        <span class="dorm-row-icon">${face||(icon?dormitoryIcon(icon):imageWaiting())}</span>
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" data-bulle="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;
@@ -1034,7 +1034,7 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-dorm-build]")) setDormitoryBuild(!dormitoryBuildOpen);
     else if(event.target.closest("[data-dorm-build-close]")) setDormitoryBuild(false);
     else if(event.target.closest("[data-camp-build]")){ constructionAdvice=null;buildCampBuilding(event.target.closest("[data-camp-build]").dataset.campBuild); }
-    else if(event.target.closest("[data-construction-advice]")) askConstructionAdvice();
+    else if(event.target.closest("[data-construction-advice]")&&typeof openConstructionAdviceTalk==="function") openConstructionAdviceTalk();
     else if(event.target.closest("[data-construction-list]")) chooseConstructionList(event.target.closest("[data-construction-list]").dataset.constructionList);
     else if(event.target.closest("[data-construction-list-close]")) chooseConstructionList(null);
     else if(event.target.closest("[data-construction-tab]")) chooseConstructionTab(event.target.closest("[data-construction-tab]").dataset.constructionTab);

@@ -141,6 +141,58 @@ forge.planCraft(state,2,["f1","f2","f3","f4","f5"]);forge.planCraft(state,3,["g1
 state.day=6;rolls=[];
 assert.deepEqual(forge.morning(state).made.map(x=>x.id),[2,3],"les deux fabriquent le même matin");
 
+// 1b. Ajouter un emplacement de gemme (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu
+// importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du
+// tier élevé de l'objet. Ça doit nous coûter quelque chose » ; « ok ») : chance = min(95, métier) × (1 − n ÷ 12) ×
+// (6 − tier) ÷ 6 ; coût = ce que l'emplacement ajoute à la valeur (valeur × 0,2) ; une journée de sa file ; l'échec perd
+// l'or et la journée.
+assert.deepEqual(["socket_max","socket_chance_cap","socket_tier_ref"].map(k=>constant("camp.craft."+k)),[12,95,6]);
+{
+  const valued={...camp,valueOf:it=>1000*(Number(it.tier)||1)};
+  const smith=Lumber.createLumberRules({reference,course:"blacksmith",random:()=>rolls.length?rolls.shift():0.5,camp:valued});
+  const st={day:10,company:{captainId:1,gold:500,camp:{},roster:[merc(1,50,0),merc(5,40,0,40)],
+    stock:[item("s1","Hache",1,{gemSlots:1}),item("s4","Masse",4,{gemSlots:6}),item("plein","Hache",3,{gemSlots:12}),
+      item("cuir2","Gants",1,{matter:"Cuir",itemType:"gloves"}),item("vendu","Hache",1,{forSale:true})]}};
+  const m5=st.company.roster[1];
+  assert.equal(smith.send(st,5).ok,true);
+  // Sa matière, à moins de 12 emplacements, rien qui soit en vente ; « peu importe le tier ».
+  assert.deepEqual(ids(smith.socketChoices(st)),["s1","s4"]);
+  // La chance (métier + Artisanat = 80) et le coût (valeur × 0,2).
+  const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-9,x+" ≠ "+y);
+  close(smith.socketChance(m5,st.company.stock[0]),80*11/12*5/6);
+  close(smith.socketChance(m5,st.company.stock[1]),80*6/12*2/6);
+  close(smith.socketChance(merc(9,99,0,99),{tier:1,gemSlots:0}),95*5/6,"au plus 95");
+  assert.equal(smith.socketChance(m5,{tier:1,gemSlots:12}),0,"à 12 : plus rien");
+  assert.deepEqual([smith.socketCost(st.company.stock[0]),smith.socketCost(st.company.stock[1])],[200,800]);
+  assert.equal(smith.canSocket(st,m5,"plein").reason,"Le Forgeron ne peut rien y ajouter.");
+  assert.equal(smith.canSocket(st,m5,"cuir2").reason,"Le Forgeron ne peut rien y ajouter.");
+  assert.equal(smith.canSocket(st,m5,"s4").reason,"Pas assez d’or.","800 PO pour 500");
+  assert.equal(smith.canSocket(st,st.company.roster[0],"s1").reason,"Il ne travaille pas chez le Forgeron.");
+  // Le prévoir : l'objet sort du stock, l'or est payé ; l'annuler rend les deux.
+  let p=smith.planSocket(st,5,"s1");
+  assert.deepEqual([p.ok,p.craft.kind,p.craft.from,p.craft.cost,st.company.gold,ids(st.company.stock).includes("s1")],[true,"socket",11,200,300,false]);
+  assert.equal(smith.cancelCraft(st,5).ok,true);
+  assert.deepEqual([st.company.gold,ids(st.company.stock).includes("s1")],[500,true]);
+  // Dans la file avec une fabrication ; retiré de l'atelier, tout revient.
+  smith.planSocket(st,5,"s1");
+  assert.equal(smith.withdraw(st,5).ok,true);
+  assert.deepEqual([st.company.gold,ids(st.company.stock).includes("s1")],[500,true]);
+  // Le matin : une réussite ajoute l'emplacement ; un échec garde l'objet tel quel, l'or est perdu ; ni or ni XP ce jour-là.
+  smith.send(st,5);st.day=11;
+  assert.equal(smith.planSocket(st,5,"s1x").ok,false,"un objet qui n'est pas au stock");
+  smith.planSocket(st,5,"s1");
+  st.day=12;rolls=[0.1];
+  const success=smith.morning(st);
+  assert.deepEqual(success.workers.map(w=>w.id),[],"il sertit : il ne forge pas");
+  assert.deepEqual(success.made.map(x=>[x.socket,x.success,x.slots]),[[true,true,2]]);
+  assert.equal(st.company.stock.find(i=>i.id==="s1").gemSlots,2);
+  smith.planSocket(st,5,"s1");st.day=13;rolls=[0.99];
+  const before=st.company.gold;
+  const fail=smith.morning(st);
+  assert.deepEqual(fail.made.map(x=>[x.success,x.slots]),[[false,2]]);
+  assert.deepEqual([st.company.stock.find(i=>i.id==="s1").gemSlots,st.company.gold],[2,before],"l'or payé la veille ne revient pas");
+}
+
 // 2. Dans une campagne : la matière cachée des vraies données, l'objet neuf du générateur.
 let seed=41;
 const genRandom=()=>((seed=(seed*16807)%2147483647)/2147483647);
@@ -161,5 +213,8 @@ const [day]=rules.advanceTime(real,1);
 assert.deepEqual(day.crafts.blacksmith.made.map(x=>[x.item.name,x.item.tier,x.item.owner??null]),[[metal,2,null]]);
 assert.deepEqual(real.company.stock.map(i=>[i.name,i.tier]),[[wood,1],[metal,2]],"les cinq détruits, le neuf au stock");
 assert.deepEqual([a.ledger?.earned?.craft||0,a.skills.craft.Forge],[earned,skill],"ni or ni XP ce jour-là");
+// L'emplacement de gemme dans la campagne : son coût suit la valeur de l'objet (item-value.js), 20 % de plus.
+const piece=generator.createItemByName("weapon",metal,2);
+assert.equal(smith.socketCost(piece),Math.round(require("../game-core/item-value.js").createItemValues({reference}).value(piece)*0.2));
 
-console.log("Fabrication : 5 objets de sa matière et de même tier pour un du tier au-dessus (un de plus que le surplus, T5 prévu), le modèle d'un des cinq, la compétence pour les gemmes, le chef-d'œuvre, une file par artisan (une par matin), ni or ni XP — OK");
+console.log("Fabrication : 5 objets de sa matière et de même tier pour un du tier au-dessus (un de plus que le surplus, T5 prévu), le modèle d'un des cinq, la compétence pour les gemmes, le chef-d'œuvre, une file par artisan (une par matin), ni or ni XP ; un emplacement de gemme de plus (au plus 12, sa chance, son coût) — OK");

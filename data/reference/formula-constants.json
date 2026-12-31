@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 551,
+  "row_count": 554,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3224,6 +3224,30 @@
       "description": "Fabrication : un chef-d'œuvre une fois sur (Chance ÷ ce nombre) %, avec le maximum d'emplacements de gemme (tier + gems.slots.variation_dice) (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! » ; « avoir des objets qualitatifs avec un peu de chance »).",
       "formule": "Ateliers du Village",
       "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — emplacements de gemme, maximum",
+      "code": "camp.craft.socket_max",
+      "description": "Ajouter un emplacement de gemme dans un atelier : le maximum d'emplacements d'un objet, quel que soit son tier ; la chance baisse de 1 ÷ ce nombre par emplacement déjà là (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet » ; « ok » aux propositions de JC).",
+      "formule": "Ateliers du Village",
+      "valeur": 12,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — emplacement de gemme, chance au plus",
+      "code": "camp.craft.socket_chance_cap",
+      "description": "Ajouter un emplacement de gemme : la chance part de la valeur du métier (métier + Artisanat), au plus ce pourcentage, × (1 − emplacements ÷ camp.craft.socket_max) × (camp.craft.socket_tier_ref − tier) ÷ camp.craft.socket_tier_ref (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet » ; « ok » aux propositions de JC).",
+      "formule": "Ateliers du Village",
+      "valeur": 95,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — emplacement de gemme, référence du tier",
+      "code": "camp.craft.socket_tier_ref",
+      "description": "Ajouter un emplacement de gemme : la chance × (ce nombre − tier) ÷ ce nombre ; T1 × 5/6 … T5 × 1/6 (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet » ; « ok » aux propositions de JC).",
+      "formule": "Ateliers du Village",
+      "valeur": 6,
       "version": "V1"
     },
     {

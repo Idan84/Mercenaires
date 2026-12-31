@@ -40,7 +40,7 @@
 /* Sans élève, à côté de la case du capitaine. */
 .presence-vide--ligne{grid-column:2/-1;align-self:center}
 /* Le bouton du capitaine, en bas du parchemin, centré. */
-.presence-pied{display:flex;justify-content:center}
+.presence-pied{display:flex;justify-content:center;gap:18px}
 .presence-pied .captain-train{min-width:340px}
 /* Garde du corps (guard-ui.js). Les dimensions du parchemin, sa croix et le registre de sélection restent communs.
    Sans texte de lieu, tout l'espace sous le titre revient à l'annonce. */
@@ -123,3 +123,8 @@
 .craft-quand{font:italic 600 19px/1.2 var(--police-texte);color:var(--encre-2);text-align:right}
 .craft-file .craft-recette{margin:0;gap:6px}
 .craft-file .stock-tile .gear-tile{width:56px;height:56px}
+/* L'emplacement de gemme (Idan, 2026-12-31) : dans la file, l'objet et ce qu'on y fait ; au choix, sa chance et son coût. */
+.craft-sertir{display:flex;align-items:center;gap:12px}
+.craft-sertir em{font:italic 600 19px/1.2 var(--police-texte);color:var(--encre-2)}
+.presence-sheet .craft-chance{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font:600 21px/1.2 var(--police-texte);color:var(--encre-2)}
+.craft-chance b{color:var(--bordeaux)}

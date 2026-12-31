@@ -84,7 +84,9 @@
       // La fabrication (sans le mot « tier » : le joueur ne le voit jamais).
       recipe:`Il lui faut ${recipe} objets.`,refused:`${who} n’en fera rien.`,
       mixed:"Ces objets ne se valent pas.",cap:"L’atelier n’est pas assez grand pour en faire mieux.",
-      noCraft:"Il n’a rien à fabriquer."};
+      noCraft:"Il n’a rien à fabriquer.",
+      // L'emplacement de gemme : un objet qu'il ne peut pas sertir de plus (sa matière, son maximum).
+      socketRefused:`${who} ne peut rien y ajouter.`,gold:Words?.notEnoughGold||"Pas assez d’or."};
   }
 
   // course : "lumber" (Cabane, par défaut), "mine" (Guilde), "palace" (Palais des plaisirs) ou un atelier (CRAFTS).
@@ -92,7 +94,8 @@
   //          apprentissage, l'autre corvée), offField(state, m) (intendant, médecin, maîtres : à leur poste),
   //          villageLevel(state), statOf(m, nom) → la valeur avec l'équipement, masterOf(state) → le Maître des plaisirs,
   //          drawItem(matière, tier) → {tier, value, item} : un objet de la matière tiré au hasard, et sa valeur,
-  //          matterOf(item) → sa matière (ou null), createItem(type, nom, tier) → un objet neuf } (campaign.js).
+  //          matterOf(item) → sa matière (ou null), createItem(type, nom, tier) → un objet neuf, valueOf(item) → sa
+  //          valeur en PO (item-value.js) } (campaign.js).
   function createLumberRules({reference,random=Math.random,affinity=null,camp,course="lumber"}={}){
     const COURSE=COURSES[course]||COURSES.lumber,hall=COURSE.hall;
     const ROW=(reference?.campBuildings?.rows||[]).find(r=>r.code===hall)||null;
@@ -109,7 +112,10 @@
       craftXpPerGold:k("camp.craft.skill_xp_per_gold",0.5),
       recipeCount:k("camp.craft.recipe_count",5),recipeTierBonus:k("camp.craft.recipe_tier_bonus",1),
       gemSkillCap:k("camp.craft.gem_skill_cap",95),gemSkillDivisor:k("camp.craft.gem_skill_divisor",2),masterpieceDivisor:k("camp.craft.masterpiece_divisor",10),
-      gemVariationChance:k("gems.slots.variation_chance",50),gemDice:k("gems.slots.variation_dice",3),gemMin:k("gems.slots.min",0)
+      gemVariationChance:k("gems.slots.variation_chance",50),gemDice:k("gems.slots.variation_dice",3),gemMin:k("gems.slots.min",0),
+      gemValueFactor:k("gems.slots.value_factor",1.2),
+      socketMax:k("camp.craft.socket_max",12),socketChanceCap:k("camp.craft.socket_chance_cap",95),
+      socketTierRef:k("camp.craft.socket_tier_ref",6)
     };
     const T=COURSE.text||craftText(ROW,C.recipeCount);
     const rosterOf=state=>state?.company?.roster||[];
@@ -187,8 +193,8 @@
       const list=entriesOf(state),i=list.findIndex(e=>e.id===mercenaryId);
       if(i<0) return no(T.notAssigned);
       const [entry]=list.splice(i,1);
-      // Ses fabrications prévues : leurs objets reviennent au stock.
-      for(const craft of entry.crafts||[]) stockOf(state).push(...craft.items);
+      // Ses fabrications prévues : leurs objets reviennent au stock (et l'or d'un emplacement de gemme).
+      for(const craft of entry.crafts||[]) giveBack(state,craft);
       delete entry.crafts;
       return {ok:true,entry};
     }
@@ -288,9 +294,52 @@
       const i=index==null?queue.length-1:Number(index);
       if(!(i>=0&&i<queue.length)) return no(T.noCraft);
       const [craft]=queue.splice(i,1);
-      stockOf(state).push(...craft.items);
+      giveBack(state,craft);
       if(!queue.length) delete entry.crafts;
       return {ok:true,craft,queue:queue.length};
+    }
+    // Ce qu'un travail prévu rend quand on l'annule : ses objets ; l'emplacement de gemme, son objet et son or.
+    function giveBack(state,craft){
+      if(craft.kind!=="socket"){ stockOf(state).push(...craft.items); return; }
+      stockOf(state).push(craft.item);
+      state.company.gold=(Number(state.company.gold)||0)+(Number(craft.cost)||0);
+    }
+
+    // Ajouter un emplacement de gemme (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu
+    // importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et
+    // du tier élevé de l'objet. Ça doit nous coûter quelque chose » ; « ok » aux propositions de JC) : un objet de sa
+    // matière, à moins de 12 emplacements (camp.craft.socket_max). Il prend une journée de sa file, comme une fabrication
+    // (ni or ni XP ce jour-là), et coûte ce que l'emplacement ajoute à la valeur de l'objet (valeur × (1,2 − 1) :
+    // gems.slots.value_factor), payé en le prévoyant, rendu si on l'annule. Chance = min(95, valeur du métier) × (1 −
+    // emplacements ÷ 12) × (6 − tier) ÷ 6 (camp.craft.socket_chance_cap, socket_tier_ref) ; tirée le matin. Un échec :
+    // l'or et la journée sont perdus, l'objet garde ses emplacements.
+    const socketable=item=>Boolean(METIER)&&Boolean(item)&&!item.forSale&&Number(item.tier)>0
+      &&camp.matterOf?.(item)===METIER.matiere&&(Number(item.gemSlots)||0)<C.socketMax;
+    // Ce qu'il peut sertir dans le stock (l'écran ne montre que ceux-là).
+    const socketChoices=state=>stockOf(state).filter(socketable);
+    const socketCost=item=>Math.round((Number(camp.valueOf?.(item))||0)*(C.gemValueFactor-1));
+    function socketChance(m,item){
+      const slots=Number(item?.gemSlots)||0,tier=Number(item?.tier)||0;
+      return Math.min(C.socketChanceCap,craftSkill(m))*Math.max(0,1-slots/C.socketMax)*Math.max(0,C.socketTierRef-tier)/C.socketTierRef;
+    }
+    function canSocket(state,m,itemId){
+      const entry=METIER&&m?entryOf(state,m.id):null;
+      if(!entry) return no(T.notAssigned);
+      const item=stockOf(state).find(i=>String(i.id)===String(itemId));
+      if(!socketable(item)) return no(T.socketRefused);
+      const cost=socketCost(item);
+      if((Number(state.company.gold)||0)<cost) return no(T.gold);
+      return {ok:true,item,cost,chance:socketChance(m,item)};
+    }
+    // L'ajouter au bout de sa file : l'objet sort du stock, l'or est payé.
+    function planSocket(state,mercenaryId,itemId){
+      const m=memberOf(state,mercenaryId),check=canSocket(state,m,itemId);
+      if(!check.ok) return check;
+      state.company.stock=stockOf(state).filter(i=>i!==check.item);
+      state.company.gold=(Number(state.company.gold)||0)-check.cost;
+      const entry=entryOf(state,m.id),craft={kind:"socket",from:state.day+1,item:check.item,cost:check.cost};
+      (entry.crafts||(entry.crafts=[])).push(craft);
+      return {ok:true,mercenary:m,craft,queue:entry.crafts.length,chance:check.chance};
     }
     const luck=m=>camp.statOf?Number(camp.statOf(m,"Chance"))||0:stat(m,"Chance");
     // Les emplacements de l'objet fabriqué : le chef-d'œuvre, sinon la variation de gems.js, penchée par sa compétence.
@@ -303,8 +352,16 @@
     }
     // Le matin de la fabrication : les cinq objets sont détruits, l'objet fabriqué va au stock de la compagnie.
     function craftOne(state,entry){
-      const m=memberOf(state,entry.id),{items,tier}=entry.crafts.shift();
+      const m=memberOf(state,entry.id),craft=entry.crafts.shift();
       if(!entry.crafts.length) delete entry.crafts;
+      // Un emplacement de gemme : réussi, il s'ajoute ; l'objet revient au stock dans tous les cas.
+      if(craft.kind==="socket"){
+        const chance=socketChance(m,craft.item),success=random()*100<chance;
+        if(success) craft.item.gemSlots=(Number(craft.item.gemSlots)||0)+1;
+        stockOf(state).push(craft.item);
+        return {id:m.id,mercenary:m,item:craft.item,socket:true,success,chance,slots:Number(craft.item.gemSlots)||0};
+      }
+      const {items,tier}=craft;
       const pick=items[Math.min(items.length-1,Math.floor(random()*items.length))];
       const made=camp.createItem?.(pick.itemType,pick.name,tier)||null;
       // Sans objet créé (un modèle disparu des données) : rien n'est perdu.
@@ -356,7 +413,8 @@
     return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
       reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains,
       metier:METIER,craftSkill,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
-      recipeCap,craftChoices,canCraft,craftQueue,planCraft,cancelCraft,craftSlots};
+      recipeCap,craftChoices,canCraft,craftQueue,planCraft,cancelCraft,craftSlots,
+      socketChoices,socketCost,socketChance,canSocket,planSocket};
   }
 
   return {createLumberRules,HALL,COURSES,CRAFTS};

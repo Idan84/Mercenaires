@@ -1101,7 +1101,9 @@
       masterOf:masterOnDuty("pleasureMaster"),drawItem:(matiere,tier)=>drawCraftItem(matiere,tier),
       // La fabrication (Idan, 2026-12-31) : la matière cachée d'un objet, et un objet neuf de ce modèle à ce tier.
       matterOf:item=>matterOf(item),
-      createItem:(type,name,tier)=>typeof generator?.createItemByName==="function"?generator.createItemByName(type,name,tier):null}}):null;
+      createItem:(type,name,tier)=>typeof generator?.createItemByName==="function"?generator.createItemByName(type,name,tier):null,
+      // L'emplacement de gemme (Idan, 2026-12-31) : son coût suit la valeur de l'objet (item-value.js).
+      valueOf:item=>itemValues?itemValues.value(item):0}}):null;
     const lumberjacks=campWorkRules("lumber");
     const miners=campWorkRules("mine");
     // Palais des plaisirs (Idan, 2026-11-04) : on y fait travailler des mercenaires, qui rapportent de l'or.

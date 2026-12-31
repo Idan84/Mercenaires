@@ -678,6 +678,21 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
     sa file (« Demain », « Après-demain », « Dans 3 jours »…, chacune avec ses objets et « Annuler ») et « Ajouter » :
     les cinq cases, puis les objets qu'il accepte rangés comme à l'Intendance (dès le premier choisi, les autres tiers
     se grisent) et le bouton rouge « Fabriquer ». Le journal du matin dit l'objet fabriqué (et le chef-d'œuvre).
+- **Ajouter un emplacement de gemme** (Idan, 2026-12-31 : « On continue avec nos 6 métiers... avec une fonction
+  d'upgrade d'un objet. On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les
+  chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet. Ça doit nous
+  coûter quelque chose » ; « ok » aux propositions de JC) :
+  - un objet **de sa matière**, à moins de **12 emplacements** (`camp.craft.socket_max`), quel que soit son tier ;
+  - **chance** = min(95, valeur du métier) × (1 − emplacements ÷ 12) × (6 − tier) ÷ 6 (`camp.craft.socket_chance_cap`,
+    `socket_tier_ref`) : avec un métier à 95, 73 % pour un T1 à 1 emplacement, 53 % pour un T2 à 2, 32 % pour un T3 à
+    4, 16 % pour un T4 à 6, 3 % pour un T5 à 10 ; tirée le matin ;
+  - **coût** : une journée de sa file, comme une fabrication (ni or ni XP ce jour-là), et de l'or : ce que l'emplacement
+    ajoute à la valeur de l'objet (valeur × 0,2, `gems.slots.value_factor`), payé en le prévoyant, rendu si on
+    l'annule (ou si on le retire de l'atelier) ;
+  - **échec** : l'or et la journée sont perdus, l'objet garde ses emplacements ; il revient au stock dans tous les cas ;
+  - **l'écran** : dans sa file, « Ajouter un emplacement » : l'objet à choisir parmi ceux qu'il peut améliorer, sa
+    chance et son coût, le bouton rouge « Ajouter l'emplacement » (grisé sans assez d'or) ; le journal du matin dit
+    l'emplacement ajouté ou manqué. Une file vide montre « Rien de prévu » et les deux boutons.
 - **La page** (pré-maquette, Idan, 2026-12-30 : « je te laisse faire les pages en mode premaquette ») : le gabarit
   de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent et ce que chacun
   rapportera demain, sa part des débouchés avec l'équipe de demain ; Idan, 2026-12-31 : « Ce qu'il rapporte ») et

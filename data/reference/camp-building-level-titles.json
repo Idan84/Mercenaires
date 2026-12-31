@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "camp-building-level-titles",
-  "description": "Le titre de chaque niveau des bâtiments du camp et de leurs salles (Idan et Chatty, 2026-12-26 ; Idan84/Mercenaires#1094) : 475 titres, un par niveau des 49 lieux améliorables ; affiché dans le sous-titre de niveau des parchemins ; un niveau sans titre garde le texte d'attente.",
+  "description": "Les 585 titres de niveau des 60 lieux améliorables du camp et de leurs salles (Idan et Chatty, Idan84/Mercenaires#1094, #1148 et #1162). Les parchemins affichent ces titres en sous-titre ou, à défaut, le texte d'attente.",
   "columns": [
     {
       "key": "code",
@@ -2391,7 +2391,557 @@
       "code": "canteen",
       "niveau": 10,
       "titre": "La Table des dieux"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 1,
+      "titre": "Un arc et de la ficelle"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 2,
+      "titre": "Le Gland du maître"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 3,
+      "titre": "La Poigne de soie"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 4,
+      "titre": "Le Tour des flèches"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 5,
+      "titre": "Le Cerf d'émeraude"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 6,
+      "titre": "Le Banc des arcs"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 7,
+      "titre": "Le Vol des deux faucons"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 8,
+      "titre": "Le Dragon graveur"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 9,
+      "titre": "Le Sceptre de lune"
+    },
+    {
+      "code": "cabinetmaker",
+      "niveau": 10,
+      "titre": "L'Arc des rois sylvains"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 1,
+      "titre": "Un feu et une souche"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 2,
+      "titre": "Le Fourneau qui tousse"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 3,
+      "titre": "La Meule du rémouleur"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 4,
+      "titre": "Le Bain des lames"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 5,
+      "titre": "La Halle au fer rouge"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 6,
+      "titre": "Le Marteau du moulin"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 7,
+      "titre": "La Coulée des géants"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 8,
+      "titre": "Les Marteaux jumeaux"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 9,
+      "titre": "L'Enclume du tonnerre"
+    },
+    {
+      "code": "blacksmith",
+      "niveau": 10,
+      "titre": "La Forge d'Héphaïstos"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 1,
+      "titre": "Un tube et une mèche"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 2,
+      "titre": "Le Tromblon d'occasion"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 3,
+      "titre": "Le Premier Canon"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 4,
+      "titre": "L'Orgue à boulets"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 5,
+      "titre": "Le Contrôle qualité"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 6,
+      "titre": "La Poudre et la Foudre"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 7,
+      "titre": "Le Blindé enrubanné"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 8,
+      "titre": "Le Colosse de cuivre"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 9,
+      "titre": "La Planète à mèche"
+    },
+    {
+      "code": "pyrotechnist",
+      "niveau": 10,
+      "titre": "Le Sacre du gobelin"
+    },
+    {
+      "code": "tailor",
+      "niveau": 1,
+      "titre": "Des chutes et des poux"
+    },
+    {
+      "code": "tailor",
+      "niveau": 2,
+      "titre": "Le Rouet qui grince"
+    },
+    {
+      "code": "tailor",
+      "niveau": 3,
+      "titre": "La Cuve du bleu roi"
+    },
+    {
+      "code": "tailor",
+      "niveau": 4,
+      "titre": "Le Métier au lion d'or"
+    },
+    {
+      "code": "tailor",
+      "niveau": 5,
+      "titre": "La Ronde des chapeaux"
+    },
+    {
+      "code": "tailor",
+      "niveau": 6,
+      "titre": "La Griffe du paon"
+    },
+    {
+      "code": "tailor",
+      "niveau": 7,
+      "titre": "La Dentelle aux huit yeux"
+    },
+    {
+      "code": "tailor",
+      "niveau": 8,
+      "titre": "Le Croissant de velours"
+    },
+    {
+      "code": "tailor",
+      "niveau": 9,
+      "titre": "La Mariée des marées"
+    },
+    {
+      "code": "tailor",
+      "niveau": 10,
+      "titre": "La Traîne du phénix"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 1,
+      "titre": "Un anneau de cuivre"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 2,
+      "titre": "Un peu d'or par-dessus"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 3,
+      "titre": "L'Établi du sertisseur"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 4,
+      "titre": "Le Creuset des elfes"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 5,
+      "titre": "L'Unique à la douzaine"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 6,
+      "titre": "La Ronde des joyaux"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 7,
+      "titre": "L'Or des deux dragons"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 8,
+      "titre": "Le Miroir de givre"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 9,
+      "titre": "Le Feu de la Montagne"
+    },
+    {
+      "code": "jeweler",
+      "niveau": 10,
+      "titre": "La Forge des Deux Arbres"
+    },
+    {
+      "code": "tanner",
+      "niveau": 1,
+      "titre": "Une botte orpheline"
+    },
+    {
+      "code": "tanner",
+      "niveau": 2,
+      "titre": "Le Bain du canard"
+    },
+    {
+      "code": "tanner",
+      "niveau": 3,
+      "titre": "La Peau du voisin"
+    },
+    {
+      "code": "tanner",
+      "niveau": 4,
+      "titre": "Le Gant du géant"
+    },
+    {
+      "code": "tanner",
+      "niveau": 5,
+      "titre": "La Maison du fouet"
+    },
+    {
+      "code": "tanner",
+      "niveau": 6,
+      "titre": "La Selle aux écailles"
+    },
+    {
+      "code": "tanner",
+      "niveau": 7,
+      "titre": "Le Harnais des ombres"
+    },
+    {
+      "code": "tanner",
+      "niveau": 8,
+      "titre": "Les Bains du basilic"
+    },
+    {
+      "code": "tanner",
+      "niveau": 9,
+      "titre": "Le Masque de minuit"
+    },
+    {
+      "code": "tanner",
+      "niveau": 10,
+      "titre": "Le Trône aux mille clous"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 1,
+      "titre": "Un vieux gant de cuisine"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 2,
+      "titre": "Une perche et du fil"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 3,
+      "titre": "La Cage aux buses"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 4,
+      "titre": "L'École du rappel"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 5,
+      "titre": "Le Vol des crécerelles"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 6,
+      "titre": "La Cour des fauconniers"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 7,
+      "titre": "La Tour des autours"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 8,
+      "titre": "La Fauconnerie royale"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 9,
+      "titre": "L'Aire des aigles"
+    },
+    {
+      "code": "trainer_aviary",
+      "niveau": 10,
+      "titre": "La Vigie d'Horus"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 1,
+      "titre": "Un œuf sous une poule"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 2,
+      "titre": "Un poussin à écailles"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 3,
+      "titre": "Une poule rôtie"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 4,
+      "titre": "La Crèche ignifugée"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 5,
+      "titre": "Le Premier Envol"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 6,
+      "titre": "Le Toit escamotable"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 7,
+      "titre": "La Grotte au trésor"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 8,
+      "titre": "La Crête des dragons"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 9,
+      "titre": "Le Volcan aux cent gueules"
+    },
+    {
+      "code": "trainer_lair",
+      "niveau": 10,
+      "titre": "L'Antre de Fáfnir"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 1,
+      "titre": "Un coin de plafond"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 2,
+      "titre": "Une mouche en laisse"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 3,
+      "titre": "La Toile à moustiques"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 4,
+      "titre": "Le Hamac du dresseur"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 5,
+      "titre": "Le Cocon du dresseur"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 6,
+      "titre": "Le Piège à chevaliers"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 7,
+      "titre": "Les Filets de soie"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 8,
+      "titre": "La Soierie des veuves"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 9,
+      "titre": "Les Voûtes aux huit yeux"
+    },
+    {
+      "code": "trainer_web",
+      "niveau": 10,
+      "titre": "Le Palais d'Arachné"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 1,
+      "titre": "Un panier trop petit"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 2,
+      "titre": "Le Coussin du chat"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 3,
+      "titre": "Le Lit du dresseur"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 4,
+      "titre": "Le Dresseur sur le tapis"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 5,
+      "titre": "Le Salon des griffes"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 6,
+      "titre": "Les Terrasses des lynx"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 7,
+      "titre": "La Cour des panthères"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 8,
+      "titre": "Le Jardin des tigres"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 9,
+      "titre": "Le Trône des lions"
+    },
+    {
+      "code": "trainer_cattery",
+      "niveau": 10,
+      "titre": "Le Palais de Bastet"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 1,
+      "titre": "Un trou peu profond"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 2,
+      "titre": "Un trou vide"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 3,
+      "titre": "Un trou bien plus profond"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 4,
+      "titre": "La Grille de chêne"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 5,
+      "titre": "Le Chêne en copeaux"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 6,
+      "titre": "La Herse d'acier"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 7,
+      "titre": "La Faille des cyclopes"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 8,
+      "titre": "Le Cirque des colosses"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 9,
+      "titre": "Les Chaînes des Titans"
+    },
+    {
+      "code": "trainer_pit",
+      "niveau": 10,
+      "titre": "Le Gouffre du Tartare"
     }
   ],
-  "row_count": 475
+  "row_count": 585
 }

@@ -76,7 +76,8 @@ assert.ok(html.indexOf('src="/core/roster-facets.js"') < html.indexOf('src="rost
 assert.ok(html.indexOf('src="roster-facets-ui.js"') < html.indexOf('src="ui.js"'));
 const css = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");
 assert.match(css, /body\[data-screen="camp"\]\[data-camp-scene="mercenaries"\]::before\{background-image:var\(--dormitory-bg/);
-assert.match(css, /:is\(\[data-camp-scene="dormitory"\],\[data-camp-scene="mercenaries"\]\) \[data-camp-scene-panel="dormitory"\]\{display:flex;align-items:center/);
+// La même règle sert à Construction (Idan, 2026-12-31 : « en mode parchemin, comme les autres »).
+assert.match(css, /:is\(\[data-camp-scene="dormitory"\],\[data-camp-scene="mercenaries"\]\) \[data-camp-scene-panel="dormitory"\],\s*body\[data-screen="camp"\]\[data-camp-scene="company"\] \[data-camp-scene-panel="company"\]\{display:flex;align-items:center/);
 const screen = fs.readFileSync(path.join(root, "prototype-web/screen-ui.js"), "utf8");
 assert.match(screen, /const campScenePanelOf=scene=>scene==="mercenaries"\?"dormitory":scene==="village"\?"building":scene;/);
 assert.match(screen, /scene==="mercenaries"&&document\.body\.dataset\.campScene==="mercenaries"&&open\.closest\("\.dorm-sheet"\)\?"dormitory":scene/);

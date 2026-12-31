@@ -31,7 +31,7 @@
 // creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même généraliser ça
 // à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa "matière" et sa
 // compétence ») : course = le code de l'atelier (camp-buildings.json, metier), même affectation. Chaque matin :
-// - chacun forge 100 × (compétence ÷ 50)² PO (camp.craft.yield, skill_ref, exponent) ;
+// - chacun forge 100 × (valeur ÷ 100)² PO, valeur = métier + Artisanat (camp.craft.yield, skill_ref, exponent) ;
 // - les débouchés de l'atelier : 50 × 1,5^niveau du Village + 100 PO (camp.craft.market_* ; « On prend 50 × 1,5^niveau
 //   + 100 »), et chaque ouvrier en plus en ajoute la moitié de ce qu'a ajouté le précédent (« 3 Forgeron c'est 175%. 4,
 //   187,5% ») ;
@@ -70,6 +70,8 @@
 
   // Les ateliers de métier : leur liste dans company.camp (craft_<code>) ; leur métier est dans camp-buildings.json.
   const CRAFTS=["blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker"];
+  // La catégorie des métiers (skills.json : leur parent), une compétence de camp.
+  const CRAFT_FAMILY="Artisanat";
   for(const hall of CRAFTS) COURSES[hall]={hall,key:"craft_"+hall,effect:"craft"};
   // Les phrases d'un atelier, avec l'endroit où il travaille (« chez le Forgeron »).
   function craftText(row,recipe=5){
@@ -98,13 +100,13 @@
       workerYield:k("camp.resources.worker_yield",40),forceRef:k("camp.resources.worker_force_ref",50),
       forceExponent:k("camp.resources.worker_force_exponent",2),
       reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200),
-      craftYield:k("camp.craft.yield",100),craftSkillRef:k("camp.craft.skill_ref",50),craftExponent:k("camp.craft.exponent",2),
+      craftYield:k("camp.craft.yield",100),craftSkillRef:k("camp.craft.skill_ref",100),craftExponent:k("camp.craft.exponent",2),
       marketBase:k("camp.craft.market_base",50),marketGrowth:k("camp.craft.market_growth",1.5),marketFlat:k("camp.craft.market_flat",100),
       marketExtraShare:k("camp.craft.market_extra_share",0.5),
       surplusShare:k("camp.craft.surplus_share",0.5),tierDivisor:k("camp.craft.tier_divisor",2),
       craftXpPerGold:k("camp.craft.skill_xp_per_gold",0.5),
       recipeCount:k("camp.craft.recipe_count",5),recipeTierBonus:k("camp.craft.recipe_tier_bonus",1),
-      gemSkillCap:k("camp.craft.gem_skill_cap",95),masterpieceDivisor:k("camp.craft.masterpiece_divisor",10),
+      gemSkillCap:k("camp.craft.gem_skill_cap",95),gemSkillDivisor:k("camp.craft.gem_skill_divisor",2),masterpieceDivisor:k("camp.craft.masterpiece_divisor",10),
       gemVariationChance:k("gems.slots.variation_chance",50),gemDice:k("gems.slots.variation_dice",3),gemMin:k("gems.slots.min",0)
     };
     const T=COURSE.text||craftText(ROW,C.recipeCount);
@@ -198,7 +200,9 @@
 
     // Un atelier : ce que forge un ouvrier (sa compétence du métier), les débouchés pour n ouvriers, le tier de ses objets.
     const METIER=ROW?.metier||null;
-    const craftSkill=m=>Number(m?.skills?.craft?.[METIER?.competence])||0;
+    // La valeur du métier : le métier + Artisanat, comme une arme + sa catégorie (Idan, 2026-12-31 : « Oui, on aligne.
+    // On fait comme pour les armes »).
+    const craftSkill=m=>METIER?(Number(m?.skills?.craft?.[METIER.competence])||0)+(Number(m?.skills?.camp?.[CRAFT_FAMILY])||0):0;
     const craftOutput=m=>METIER?Math.round(C.craftYield*Math.pow(Math.max(0,craftSkill(m))/C.craftSkillRef,C.craftExponent)):0;
     function marketFactor(workers){
       let factor=0,share=1;
@@ -292,7 +296,7 @@
       if(random()*100<luck(m)/C.masterpieceDivisor) return {slots:tier+C.gemDice,masterpiece:true};
       const varies=random()*100<C.gemVariationChance;
       const die=Math.floor(random()*C.gemDice)+1;
-      const up=random()*100<Math.min(C.gemSkillCap,craftSkill(m));
+      const up=random()*100<Math.min(C.gemSkillCap,craftSkill(m)/C.gemSkillDivisor);
       return {slots:Math.max(C.gemMin,tier+(varies?(up?1:-1)*die:0)),masterpiece:false};
     }
     // Le matin de la fabrication : les cinq objets sont détruits, l'objet fabriqué va au stock de la compagnie.
@@ -328,8 +332,9 @@
         const {cap,shares}=craftShares(state,report.map(r=>r.mercenary));
         let gold=0;
         report.forEach((r,i)=>Object.assign(r,shares[i]));
-        // L'XP de son métier : 0,5 par PO qu'il forge, avant les débouchés (Idan, 2026-12-31 : « 0,5 XP par PO »).
-        for(const r of report) r.xp={...(xpGains||{}),[METIER.competence]:r.output*C.craftXpPerGold};
+        // L'XP de son métier : 0,5 par PO qu'il forge, avant les débouchés (Idan, 2026-12-31 : « 0,5 XP par PO ») ; autant
+        // à Artisanat, comme une catégorie (Compagnon animal reçoit l'XP de chaque famille).
+        for(const r of report){ const xp=r.output*C.craftXpPerGold; r.xp={...(xpGains||{}),[METIER.competence]:xp,[CRAFT_FAMILY]:xp}; }
         for(const r of report){
           gold+=r.gold;
           r.items=forgeItems(state,entryOf(state,r.id),r.output-r.gold);
@@ -348,7 +353,7 @@
 
     return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
       reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains,
-      metier:METIER,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
+      metier:METIER,craftSkill,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
       recipeCap,craftChoices,canCraft,craftQueue,planCraft,cancelCraft,craftSlots};
   }
 

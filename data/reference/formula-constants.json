@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 550,
+  "row_count": 551,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3117,9 +3117,9 @@
     {
       "nom": "Atelier — compétence de référence",
       "code": "camp.craft.skill_ref",
-      "description": "Ateliers : la compétence de référence (100 PO forgés à 50).",
+      "description": "Ateliers : la valeur de référence du métier, métier + Artisanat comme une arme + sa catégorie (Idan, 2026-12-31 : « Oui, on aligne. On fait comme pour les armes ») : 100 PO forgés à 100 (le double de la valeur d'une compétence seule).",
       "formule": "Ateliers du Village",
-      "valeur": 50,
+      "valeur": 100,
       "version": "V1"
     },
     {
@@ -3205,9 +3205,17 @@
     {
       "nom": "Atelier — gemmes, compétence au plus",
       "code": "camp.craft.gem_skill_cap",
-      "description": "Fabrication : quand le nombre d'emplacements de gemme varie (gems.slots.variation_chance), il monte avec une chance égale à la compétence du métier, au plus ce pourcentage ; il baisse sinon (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! » ; « la compétence de l'artisan donne des objets avec plus de gemmes »).",
+      "description": "Fabrication : quand le nombre d'emplacements de gemme varie (gems.slots.variation_chance), il monte avec une chance égale à la valeur du métier (métier + Artisanat) ÷ camp.craft.gem_skill_divisor, au plus ce pourcentage ; il baisse sinon (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! » ; « la compétence de l'artisan donne des objets avec plus de gemmes »).",
       "formule": "Ateliers du Village",
       "valeur": 95,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — gemmes, diviseur de la valeur",
+      "code": "camp.craft.gem_skill_divisor",
+      "description": "Fabrication : la valeur du métier (métier + Artisanat, jusqu'au double d'une compétence seule) est divisée par ce nombre pour donner la chance que les emplacements de gemme montent (Idan, 2026-12-31 : « Oui, on aligne. On fait comme pour les armes »).",
+      "formule": "Ateliers du Village",
+      "valeur": 2,
       "version": "V1"
     },
     {

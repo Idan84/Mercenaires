@@ -37,7 +37,7 @@ for(const [code,[competence,matiere,penchant]] of Object.entries(METIERS)){
 }
 assert.deepEqual([row("enchanter").metier,row("enchanter").niveaux],[null,1]);
 assert.deepEqual(["yield","skill_ref","exponent","market_base","market_growth","market_flat","market_extra_share","surplus_share",
-  "tier_divisor"].map(k=>constant("camp.craft."+k)),[100,50,2,50,1.5,100,0.5,0.5,2]);
+  "tier_divisor","gem_skill_divisor"].map(k=>constant("camp.craft."+k)),[100,100,2,50,1.5,100,0.5,0.5,2,2],"skill_ref 100 : métier + Artisanat");
 assert.equal(constant("camp.craft.market_per_village"),undefined,"plus de 75 × niveau");
 assert.equal(reference.formulaConstants.row_count,reference.formulaConstants.rows.length);
 assert.equal(reference.roleNames.row_count,reference.roleNames.rows.length);
@@ -53,15 +53,20 @@ const forge=rules.craftWorkers.blacksmith;
 const captain=generator.createCaptain({id:1});
 const state=rules.createCampaign({captain,squad:[2,3,4,5].map(id=>generator.createMercenary({id,captain}))});
 const [, a, b, c, d]=state.company.roster;
-const setForge=(m,v)=>{ m.skills.craft.Forge=v; };
+// La valeur du métier : Forge + Artisanat (Idan, 2026-12-31 : « On fait comme pour les armes ») ; les deux à v, la
+// production est celle d'une compétence seule à v.
+const setForge=(m,v)=>{ m.skills.craft.Forge=v;m.skills.camp.Artisanat=v; };
 
-// La formule : 100 × (Forge ÷ 50)² ; les débouchés pour 1 à 4 ouvriers : 100 %, 150 %, 175 %, 187,5 %.
+// La formule : 100 × ((Forge + Artisanat) ÷ 100)² ; les débouchés pour 1 à 4 ouvriers : 100 %, 150 %, 175 %, 187,5 %.
 setForge(a,50);
 assert.equal(forge.craftOutput(a),100);
 setForge(a,47);
 assert.equal(forge.craftOutput(a),88,"un forgeron médian");
 setForge(a,34);
 assert.equal(forge.craftOutput(a),46,"un mauvais");
+a.skills.camp.Artisanat=0;
+assert.deepEqual([forge.craftSkill(a),forge.craftOutput(a)],[34,12],"sans Artisanat : la moitié de la valeur");
+setForge(a,34);
 assert.deepEqual([1,2,3,4].map(n=>forge.marketFactor(n)),[1,1.5,1.75,1.875]);
 assert.equal(rules.villageLevel(state),1);
 assert.equal(forge.market(state,1),175,"50 × 1,5 + 100 au Village 1");
@@ -90,8 +95,9 @@ assert.equal(a.ledger.earned.craft,88,"son livre de comptes : 88 PO d'artisanat"
 // L'XP de son métier (Idan, 2026-12-31 : « 0,5 XP par PO ») : 44 XP de Forge pour 88 PO forgés ; l'onglet Évolution
 // note « Travail ».
 // En plus, +5 en Marteau de guerre chaque matin chez le Forgeron (Idan, 2026-12-31).
-assert.deepEqual(done.workers[0].xp,{"Marteau de guerre":5,Forge:44});
+assert.deepEqual(done.workers[0].xp,{"Marteau de guerre":5,Forge:44,Artisanat:44},"autant à Artisanat, comme une catégorie");
 assert.equal(a.xp.skills.craft.Forge-progression.xpForContinuous(47),44,"+44 XP de Forge");
+assert.equal(a.xp.skills.camp.Artisanat-progression.xpForContinuous(47),44,"+44 XP d'Artisanat");
 assert.ok(a.skills.craft.Forge>47&&a.skills.craft.Forge<47.2,"Forge 47 → 47,13");
 assert.equal(forge.entryOf(state,a.id).stock||0,0,"pas de surplus");
 // Un excellent forgeron (Forge 90 : 324 PO) bute sur les débouchés : 175 PO, et la moitié du surplus s'accumule.
@@ -141,7 +147,7 @@ setForge(b,64);setForge(a,64);
 [morning]=rules.advanceTime(state,1);
 done=morning.crafts.blacksmith;
 assert.deepEqual(done.workers.map(w=>[w.output,w.gold]),[[164,131],[164,131]],"262,5 PO partagés");
-assert.deepEqual(done.workers.map(w=>w.xp),[{"Marteau de guerre":5,Forge:82},{"Marteau de guerre":5,Forge:82}],"l'XP sur ce qu'il forge, pas sur ce qu'il touche");
+assert.deepEqual(done.workers.map(w=>w.xp),[{"Marteau de guerre":5,Forge:82,Artisanat:82},{"Marteau de guerre":5,Forge:82,Artisanat:82}],"l'XP sur ce qu'il forge, pas sur ce qu'il touche");
 assert.equal(done.market,263);
 
 // Le tier : ⌈niveau ÷ 2⌉, le plus haut connu (T4) au plus (« un fall back sur T4 »).
@@ -159,10 +165,10 @@ assert.equal(reference.characterSheetCopy.contrat.sources.craft,"Artisanat");
 
 // Un autre métier : le Tanneur, sa compétence et des objets de cuir.
 const tanner=rules.craftWorkers.tanner;
-c.skills.craft["Travail du cuir"]=50;
+c.skills.craft["Travail du cuir"]=50;c.skills.camp.Artisanat=50;
 assert.equal(tanner.send(state,c.id).accepted,true);
 [morning]=rules.advanceTime(state,1);
-assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold,w.xp]),[[100,100,{Fouet:5,"Travail du cuir":50}]]);
+assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold,w.xp]),[[100,100,{Fouet:5,"Travail du cuir":50,Artisanat:50}]]);
 assert.equal(matterOf(tanner.entryOf(state,c.id).next.item),"Cuir");
 // Chaque atelier : +5 en plus de l'XP du métier (Idan, 2026-12-31) ; des noms qui existent sur la fiche.
 const BONUS={blacksmith:{"Marteau de guerre":5},pyrotechnist:{"Armes à feu":5},cabinetmaker:{"Bâtons":5},
@@ -177,4 +183,4 @@ assert.deepEqual(["alchemy_lab","enchanter"].map(code=>reference.campBuildings.r
 assert.equal(forge.withdraw(state,b.id).ok,true);
 assert.equal(roles.workOf(state,b),null);
 
-console.log("Ateliers : 6 métiers, 100 × (compétence ÷ 50)², débouchés 50 × 1,5^Village + 100 (100/150/175 %…), prorata, surplus ÷ 2 en objets de la matière au tier ⌈niveau ÷ 2⌉, 0,5 XP du métier par PO forgé — OK");
+console.log("Ateliers : 6 métiers, 100 × ((métier + Artisanat) ÷ 100)², débouchés 50 × 1,5^Village + 100 (100/150/175 %…), prorata, surplus ÷ 2 en objets de la matière au tier ⌈niveau ÷ 2⌉, 0,5 XP du métier par PO forgé — OK");

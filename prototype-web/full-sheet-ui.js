@@ -843,8 +843,9 @@ function ficheConseilCamp(c){
     const course=x.cle.startsWith("corvee:")?x.cle.slice(7):null;
     if(course==="palace"){ const r=campWorkRules("palace");
       ajoute(x.cle,m=>[v("Charisme")(m),100*(Number(r?.reputationLevel?.(m))||1)/max],copy.palace); }
-    // Un atelier (Idan, 2026-12-30) : la compétence de son métier.
-    else if(course&&campWorkRules(course)?.metier) ajoute(x.cle,m=>[v(campWorkRules(course).metier.competence)(m)],copy[course]);
+    // Un atelier (Idan, 2026-12-30) : les deux valeurs de son métier, le métier et Artisanat (lumber.js, craftSkill ;
+    // Idan, 2026-12-31 : « On fait comme pour les armes »).
+    else if(course&&campWorkRules(course)?.metier) ajoute(x.cle,m=>[v(campWorkRules(course).metier.competence)(m),v("Artisanat")(m)],copy[course]);
     else if(course) ajoute(x.cle,m=>[v("Force")(m)],copy[course]);
   }
   // Les apprentissages : les valeurs de leur test du matin (spell-study.js, armor-study.js, taming.js).

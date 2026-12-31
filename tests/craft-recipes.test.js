@@ -30,7 +30,8 @@ const camp={buildingLevel:()=>level,expeditionOf:(state,id)=>id===away?{id:"x"}:
 const forgeOf=ref=>Lumber.createLumberRules({reference:ref,course:"blacksmith",random:()=>rolls.length?rolls.shift():0.5,camp});
 const forge=forgeOf(reference);
 const item=(id,name,tier=1,extra={})=>({id,itemType:"weapon",name,tier,matter:"Métal",...extra});
-const merc=(id,Forge,Chance)=>({id,name:"M"+id,stats:{Chance},skills:{craft:{Forge}}});
+// La valeur du métier : Forge + Artisanat (Artisanat à Forge par défaut : la chance des gemmes est alors la Forge).
+const merc=(id,Forge,Chance,Artisanat=Forge)=>({id,name:"M"+id,stats:{Chance},skills:{craft:{Forge},camp:{Artisanat}}});
 const state={day:1,company:{captainId:1,gold:0,camp:{},roster:[merc(1,50,0),merc(2,47,50),merc(3,60,0)],
   stock:[...[1,2,3].map(i=>item("a"+i,"Épée longue")),item("b1","Hache"),item("b2","Hache"),item("e1","Épée longue"),
     item("t2","Masse",2),item("cuir","Gants",1,{matter:"Cuir",itemType:"gloves"}),item("vente","Hache",1,{forSale:true})]}};
@@ -116,6 +117,7 @@ assert.deepEqual(slots(merc(9,100,0),[0.5,0.2,0,0.96]),{slots:1,masterpiece:fals
 assert.deepEqual(slots(merc(9,50,0),[0.5,0.6]),{slots:2,masterpiece:false},"sans variation : son tier");
 assert.deepEqual(slots(merc(9,50,50),[0.04]),{slots:5,masterpiece:true},"Chance 50 : 4 < 5, chef-d'œuvre");
 assert.deepEqual(slots(merc(9,50,0),[0,0.6]),{slots:2,masterpiece:false},"Chance 0 : jamais de chef-d'œuvre");
+assert.deepEqual(slots(merc(9,60,0,0),[0.5,0.2,0,0.35]),{slots:1,masterpiece:false},"Forge 60 sans Artisanat : (60 + 0) ÷ 2 = 30, 35 baisse");
 assert.deepEqual(slots(merc(9,50,100),[0.09],4),{slots:7,masterpiece:true},"un T4 chef-d'œuvre : 7");
 
 // Deux d'avance : une par matin, dans l'ordre ; absent un matin (en mission), sa file attend son retour.

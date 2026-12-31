@@ -610,8 +610,10 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   parfait ») : plutôt de la pierre pour le Forgeron, le Bijoutier et le Pyrotechnicien, plutôt du bois pour les trois
   autres. Ses places : la règle de tous les lieux (1 + 2 + … + niveau). Un rôle de Travail, sans refus (Forgeron,
   Tanneuse…) ; le capitaine, non.
-- **Ce que forge chaque ouvrier**, chaque matin : **100 × (compétence ÷ 50)²** PO (« Soit il est mauvais et ça marche
-  pas (comme les bucherons) ») : 46 à 34, 88 à 47 (la médiane), 164 à 64.
+- **Ce que forge chaque ouvrier**, chaque matin : **100 × (valeur ÷ 100)²** PO (« Soit il est mauvais et ça marche
+  pas (comme les bucherons) »). La **valeur du métier** est le métier + **Artisanat**, comme une arme + sa catégorie
+  (Idan, 2026-12-31 : « Oui, on aligne. On fait comme pour les armes ») : 52 PO à 72 (les 10 % les plus faibles), 90 à
+  95 (la médiane), 149 à 122 (les 10 % les meilleurs).
 - **Les débouchés** de l'atelier : **50 × 1,5^niveau du Village + 100** PO (« On prend 50 × 1,5^niveau + 100 ») : 175
   au Village 1, 353 au 4, 480 au 5, 954 au 7, 2 983 au 10. Puis chaque ouvrier en plus en ajoute la moitié de ce qu'a
   ajouté le précédent (« chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4, 187,5% ») :
@@ -623,8 +625,9 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   tier **⌈niveau de l'atelier ÷ 2⌉** (« le T = Niveau de la forge / 2 » ; « il y aura des T5 […] un fall back sur
   T4 »), l'objet va dans **son sac**. Retiré de l'atelier, il perd ce qu'il avait accumulé.
 - Son livre de comptes note l'or sous « Artisanat ».
-- **Son XP** (Idan, 2026-12-31 : « 0,5 XP par PO ») : chaque matin de travail, la compétence de son métier
-  gagne **0,5 XP par PO qu'il forge**, avant les débouchés : 44 XP pour un forgeron médian (88 PO), un point tous
+- **Son XP** (Idan, 2026-12-31 : « 0,5 XP par PO ») : chaque matin de travail, son métier gagne **0,5 XP par PO
+  qu'il forge**, avant les débouchés, et Artisanat autant (comme Compagnon animal reçoit l'XP de chaque famille) :
+  44 XP pour un forgeron médian (88 PO), un point tous
   les 8 jours environ, au rythme d'une salle d'entraînement sur l'année (47 → 98 en 365 jours). L'onglet Évolution
   note « Travail ». En plus, chaque matin (Idan, 2026-12-31 ; `xp_travail`), **+5** :
 
@@ -652,7 +655,7 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
     T4 aux niveaux 5 et 6, T5 dès le niveau 7), et jamais au-dessus du plus haut tier connu (« le jeu aura de maniere
     certain des objets T5 ») : le T5 s'ouvre dès qu'il a son multiplicateur de valeur ;
   - **les gemmes** : la règle de la création (doc 05), mais quand le nombre varie, il monte avec une chance égale à la
-    compétence du métier (au plus 95 %) ; un **chef-d'œuvre** une fois sur (Chance ÷ 10) % : le maximum
+    valeur du métier ÷ 2 (au plus 95 %) ; un **chef-d'œuvre** une fois sur (Chance ÷ 10) % : le maximum
     d'emplacements (tier + 3) ;
   - **comme un apprentissage** : un objet par artisan et par jour, organisé au plus tard la veille ; les cinq objets
     sortent du stock (on peut annuler : ils reviennent), sont détruits le matin, et l'objet fabriqué va au stock de la

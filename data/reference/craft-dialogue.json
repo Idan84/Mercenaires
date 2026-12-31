@@ -1,13 +1,14 @@
 {
   "schema_version": 1,
   "name": "craft-dialogue",
-  "description": "Les ateliers de métier du Village (Idan, 2026-12-30 ; règles : game-core/lumber.js) : y faire travailler un mercenaire à partir de demain, jusqu'à ce qu'on le retire, sans refus. Un texte pour les six ateliers : {chez} (« chez le Forgeron ») et {atelier} (« Forgeron ») viennent de camp-buildings.json. panel : le module des mercenaires présents ({nom}, {n} : ce qu'il rapportera demain, sa part des débouchés) ; send : la demande, les répliques, l'issue ; log : le journal du matin ({or}). Les objets du surplus ne sont annoncés nulle part (Idan, 2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention »). {masculin|féminin} selon celui qui parle. Pré-maquette : textes de JC, à retoucher librement.",
+  "description": "Les ateliers de métier du Village (Idan, 2026-12-30 ; règles : game-core/lumber.js) : y faire travailler un mercenaire à partir de demain, jusqu'à ce qu'on le retire, sans refus. Un texte pour les six ateliers : {chez} (« chez le Forgeron ») et {atelier} (« Forgeron ») viennent de camp-buildings.json. panel : le module des mercenaires présents ({nom}, {n} : ce qu'il rapportera demain, sa part des débouchés) ; send : la demande, les répliques, l'issue ; fabrication : la fabrication (Idan, 2026-12-31 : cinq objets pour un meilleur), le bouton du parchemin, son panneau, ce qu'on dit dans le journal ({prenom}) ; log : le journal du matin ({or} ; made, masterpiece : l'objet fabriqué, {objet}). Les objets du surplus ne sont annoncés nulle part (Idan, 2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention »). {masculin|féminin} selon celui qui parle. Pré-maquette : textes de JC, à retoucher librement.",
   "panel": {
     "title": "À l’atelier",
     "starting": "dès demain",
     "withdraw": "Retirer",
     "withdrawn": "{nom} ne travaillera plus {chez}.",
-    "worker_output": "+{n} PO"
+    "worker_output": "+{n} PO",
+    "crafting": "fabrique demain"
   },
   "send": {
     "proposal": "On a besoin de bras {chez}, à partir de demain. Vous y allez.",
@@ -19,6 +20,19 @@
     "outcome_accepted": "{prenom} travaillera {chez} dès demain."
   },
   "log": {
-    "earned": "{atelier} : {or} PO."
+    "earned": "{atelier} : {or} PO.",
+    "made": "{prenom} a fabriqué : {objet}.",
+    "masterpiece": "{prenom} a fabriqué un chef-d’œuvre : {objet}."
+  },
+  "fabrication": {
+    "title": "Fabriquer",
+    "none": "Rien de prévu",
+    "planned_count": "{n} pour demain",
+    "nobody": "Personne à l’atelier",
+    "planned": "Fabrique demain",
+    "confirm": "Fabriquer demain",
+    "cancel": "Annuler",
+    "logged": "{prenom} fabriquera demain {chez}.",
+    "cancelled": "{prenom} ne fabriquera rien demain."
   }
 }

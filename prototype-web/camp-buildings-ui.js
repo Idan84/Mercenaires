@@ -263,10 +263,11 @@ function presenceReset(){ campPresence.open=null;campPresence.page=0;campPresenc
 function presenceButton(key,title,sub){
   return dormitoryRow({attr:`data-presence-open="${esc(key)}" aria-pressed="${campPresence.open===key}"`,icon:"mercenaires",title,sub,chevron:true});
 }
-function presenceCard(m,{detail="",busy=false,tip=""}={}){
+// action : ce que fait le clic (par défaut, ouvrir sa fiche ; craft-ui.js : choisir l'artisan).
+function presenceCard(m,{detail="",busy=false,tip="",action="data-character-id"}={}){
   const tags=typeof mercenaryTagLists==="function"?mercenaryTagLists([m]).get(m)||[]:[];
   const role=typeof characterTitle==="function"?characterTitle(m,tags)?.name||"":"";
-  return registerEntry(m,"data-character-id","",role,detail,false,false,(busy?'data-busy ':"")+(tip?`data-bulle="${esc(tip)}"`:""));
+  return registerEntry(m,action,"",role,detail,false,false,(busy?'data-busy ':"")+(tip?`data-bulle="${esc(tip)}"`:""));
 }
 // Le parchemin ouvert, à droite du parchemin du lieu : le titre, la jauge s'il y a des places, deux lignes sur le lieu,
 // les cartes du registre du Dispensaire, dix par page (5 × 2).

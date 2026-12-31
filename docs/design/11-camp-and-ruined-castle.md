@@ -657,6 +657,11 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   - **comme un apprentissage** : un objet par artisan et par jour, organisé la veille ; les cinq objets sortent du
     stock (on peut annuler : ils reviennent), sont détruits le matin, et l'objet fabriqué va au stock de la compagnie.
     Ce jour-là, il ne travaille pas à l'atelier : ni or, ni XP. Absent (mission, blessure), la fabrication attend.
+  - **l'écran** (pré-maquette, Idan, 2026-12-31 : « Oui, l'écran » ; `prototype-web/craft-ui.js`, doc 23,
+    brique `fabriquer`) : « Fabriquer » sur le parchemin de l'atelier ouvre le panneau des artisans ; pour l'un d'eux,
+    les cinq cases, puis les objets qu'il accepte rangés comme à l'Intendance (dès le premier choisi, les autres tiers
+    se grisent) et le bouton rouge « Fabriquer demain » ; une fabrication prévue montre ses objets et « Annuler ». Le
+    journal du matin dit l'objet fabriqué (et le chef-d'œuvre).
 - **La page** (pré-maquette, Idan, 2026-12-30 : « je te laisse faire les pages en mode premaquette ») : le gabarit
   de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent et ce que chacun
   rapportera demain, sa part des débouchés avec l'équipe de demain ; Idan, 2026-12-31 : « Ce qu'il rapporte ») et

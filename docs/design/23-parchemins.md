@@ -62,6 +62,7 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `construire_salle` | « Construire une salle » (« Chantier en cours » et la salle pendant un chantier) ; ouvre la fenêtre Construction des salles | Plus aucune salle à bâtir | Les salles du lieu, leur chantier ; la fenêtre : vignettes, prix, esclaves |
 | `entrainement` | « À l'entraînement » et le nombre d'élèves ; ouvre le panneau des mercenaires présents | Le lieu n'est pas encore bâti ; il n'apprend rien et personne n'y est (hall de la Grange, du Palais) | Les élèves du jour, les places |
 | `ouvriers` | Ceux qui travaillent au lieu (« Au Palais ») et leur nombre ; ouvre le panneau des mercenaires présents | Le lieu n'est pas bâti, ou n'a pas de Travail | Le Travail du lieu (lumber.js), ses places, ses ouvriers |
+| `fabriquer` | « Fabriquer » : ce qui est prévu pour demain ; ouvre le panneau de la fabrication (les artisans, puis les cinq cases et les objets acceptés ; Idan, 2026-12-31, doc 11) | Le lieu n'a pas de métier ou n'a pas de place | La fabrication (lumber.js : craftChoices, planCraft, cancelCraft), craft-dialogue.json |
 | `garde_du_corps` | « Garde du corps » : le client du jour, les contrats ; ouvre le panneau : l'offre (image et texte en attente, montant, prérequis), « Affecter » (filtre « Disponibles »), les gardes et leur croix | Ailleurs qu'au Cercle des Fines Lames ; le Cercle n'est pas bâti | L'offre du jour et les contrats (campaign.js, guard-ui.js) |
 | `prisonniers` | « Au cachot » et le nombre de prisonniers ; ouvre le panneau des mercenaires présents (depuis quand) | Le Cachot n'est pas bâti | Les prisonniers (dungeon.js), les cellules |
 | `discussion_approfondie` | « Avoir une discussion approfondie », grisé : à venir | Le Cachot n'est pas bâti | — |
@@ -119,7 +120,7 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `dortoir` | Le Dortoir (div, sans header ; sous-titre `sous_titre_dortoir`) | `jauge_dortoir`, `quartiers_dortoir`, `lieutenants_dortoir`, `filet`, groupe (`mes_mercenaires`, `construction_dortoir`) |
 | `construction_dortoir` | Le parchemin Construction du Dortoir (sans sous-titre) | `fermer_construction`, `chantier_dortoir`, `esclaves`, groupe (`agrandir_dortoir`, `ameliorer_dortoir`, `quartier_dortoir`, `chambre_vip`) |
 | `atelier` | L'atelier du Village sans métier : l'Enchanteur (sans sous-titre) | aucune pour l'instant |
-| `atelier_metier` | Les six ateliers de métier du Village : Ébéniste, Forgeron, Pyrotechnicien, Couturier, Bijoutier, Tanneur (au gabarit des bâtiments d'entraînement, doc 11) | menu (`ouvriers` : « À l’atelier »), `ameliorer` |
+| `atelier_metier` | Les six ateliers de métier du Village : Ébéniste, Forgeron, Pyrotechnicien, Couturier, Bijoutier, Tanneur (au gabarit des bâtiments d'entraînement, doc 11) | menu (`ouvriers` : « À l’atelier », `fabriquer`), `ameliorer` |
 | `village` | Le Village (titre « Village », sans sous-titre) ; tableau : la Cabane du bûcheron, la Guilde des mineurs, le Labo d'alchimie, puis les sept ateliers | aucune pour l'instant |
 
 ## Le tableau du centre

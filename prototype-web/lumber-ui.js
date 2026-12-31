@@ -44,7 +44,8 @@ let campWorkOpen=null;
 // rien s'il n'y travaille pas demain (en mission, blessé).
 const workNotes=(rules,c,entry,m,copy)=>{
   const gold=rules.metier?rules.craftEarnings(c,m):0;
-  return [entry.startDay>c.day?copy.starting:"",
+  // Une fabrication prévue pour demain (craft-ui.js) : ce jour-là, il ne rapporte rien.
+  return [entry.startDay>c.day?copy.starting:"",entry.craft?copy.crafting:"",
     rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m)))
       :gold>0?String(copy.worker_output||"").replace("{n}",fmt(gold)):""].filter(Boolean);
 };
@@ -140,7 +141,12 @@ function withdrawCampWorker(memberId,course){
 // surprise au joueur s'il fait attention »).
 function logCampWork(report,course){
   const copy=campWorkCopy(course).log||{};
-  if(report?.gold!=null){ if(report.workers.length) tavernLog(String(copy.earned||"").replace("{or}",fmt(report.gold)),"turn"); return; }
+  if(report?.gold!=null){
+    if(report.workers.length) tavernLog(String(copy.earned||"").replace("{or}",fmt(report.gold)),"turn");
+    // L'objet fabriqué ce matin (craft-ui.js), lui, est annoncé.
+    if(typeof logCrafted==="function") logCrafted(report,course);
+    return;
+  }
   if(!report?.total) return;
   tavernLog(String(copy.produced||"").replace("{total}",fmt(report.total)),"turn");
 }

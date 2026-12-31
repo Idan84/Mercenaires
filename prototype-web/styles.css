@@ -1558,6 +1558,17 @@ body[data-screen="camp"][data-camp-scene="quartermaster"]::before {
   background-image: var(--qm-bg, url("assets/intendance/salle-1.webp"));
   opacity: 1;
 }
+/* Construction : Cruxor attend à droite du chantier. */
+body[data-screen="camp"][data-camp-scene="company"]::before {
+  background-image: url("assets/construction/fond.webp");
+  opacity: 1;
+}
+/* En attendant le parchemin, garder à gauche les 750 px de la grille et les 23 px de chaque bord du panneau. */
+body[data-screen="camp"][data-camp-scene="company"] .app-shell {
+  margin-left: var(--parchemin-x);
+  max-width: 796px;
+  padding-inline: 0;
+}
 /* Dortoir (Idan, 2026-10-25) : le fond du niveau de qualité (images de Jean-Mimi), posé par camp-buildings-ui.js. */
 body[data-screen="camp"][data-camp-scene="dormitory"]::before {
   background-image: var(--dormitory-bg, url("assets/dormitory/dortoir-0.jpg"));

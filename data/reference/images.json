@@ -71,7 +71,7 @@
       "source": "Le jeu tire au hasard parmi plusieurs versions de ces images : la Design Lab propose « Ajouter une variante » en plus de « Remplacer » (Idan, 2026-11-16)."
     }
   ],
-  "row_count": 29,
+  "row_count": 30,
   "rows": [
     {
       "cle": "fond-camp",
@@ -91,6 +91,30 @@
       ],
       "motifs": [
         "assets/camp-home-background.jpg"
+      ],
+      "variantes": false
+    },
+    {
+      "cle": "fond-construction",
+      "famille": "Fond de Construction",
+      "nombre": 1,
+      "ou": "Camp, écran Construction.",
+      "pourquoi": "Cruxor et le chantier à droite, avec une zone libre à gauche pour le parchemin.",
+      "fichiers": "assets/construction/fond.webp",
+      "affichage": "Plein écran, centré sur la toile 16:9.",
+      "repere": [
+        1920,
+        1080
+      ],
+      "depot": "Illustration 16:9 sans interface ni transparence, 1920 × 1080.",
+      "format_jeu": "WebP 1920 × 1080.",
+      "alternates": "Une seule image.",
+      "source": "Construction-Cruxor.webp, validé par Idan le 31/12/2026.",
+      "exemples": [
+        "assets/construction/fond.webp"
+      ],
+      "motifs": [
+        "assets/construction/fond.webp"
       ],
       "variantes": false
     },

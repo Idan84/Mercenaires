@@ -962,7 +962,8 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-construction-list]")) chooseConstructionList(event.target.closest("[data-construction-list]").dataset.constructionList);
     else if(event.target.closest("[data-construction-list-close]")) chooseConstructionList(null);
     else if(event.target.closest("[data-construction-step]")){ constructionPage+=Number(event.target.closest("[data-construction-step]").dataset.constructionStep);renderCampBuildings(); }
-    else if(event.target.closest("[data-open-dormitory-build]")){ setDormitoryBuild(true);openCampScene("dormitory"); }
+    // En arrivant au Dortoir, son parchemin Construction se referme (screen-ui.js) : on l'ouvre une fois la scène changée.
+    else if(event.target.closest("[data-open-dormitory-build]")){ openCampScene("dormitory");setDormitoryBuild(true); }
     else if(event.target.closest("[data-open-building]")) openBuildingPage(event.target.closest("[data-open-building]").dataset.openBuilding);
     else if(event.target.closest("[data-open-tavern-place]")&&typeof openTavernPlace==="function") openTavernPlace(event.target.closest("[data-open-tavern-place]").dataset.openTavernPlace);
   });

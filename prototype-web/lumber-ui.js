@@ -135,16 +135,12 @@ function withdrawCampWorker(memberId,course){
   renderGame();
 }
 
-// Journal du matin : le bois ou la pierre de la journée ; au Palais et dans un atelier, l'or de la journée ; dans un
-// atelier, les objets du surplus rangés dans le sac de chacun.
+// Journal du matin : le bois ou la pierre de la journée ; au Palais et dans un atelier, l'or de la journée. Les objets
+// du surplus d'un atelier ne sont annoncés nulle part (Idan, 2026-12-31 : « on le marque nulle part. C'est un peu une
+// surprise au joueur s'il fait attention »).
 function logCampWork(report,course){
   const copy=campWorkCopy(course).log||{};
-  if(report?.gold!=null){
-    if(report.workers.length) tavernLog(String(copy.earned||"").replace("{or}",fmt(report.gold)),"turn");
-    for(const w of report.workers) for(const item of w.items||[])
-      tavernLog(studyFill(String(copy.items||"").replace("{objet}",item.name||""),w.mercenary),"gear");
-    return;
-  }
+  if(report?.gold!=null){ if(report.workers.length) tavernLog(String(copy.earned||"").replace("{or}",fmt(report.gold)),"turn"); return; }
   if(!report?.total) return;
   tavernLog(String(copy.produced||"").replace("{total}",fmt(report.total)),"turn");
 }

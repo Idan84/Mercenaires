@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "craft-dialogue",
-  "description": "Les ateliers de métier du Village (Idan, 2026-12-30 ; règles : game-core/lumber.js) : y faire travailler un mercenaire à partir de demain, jusqu'à ce qu'on le retire, sans refus. Un texte pour les six ateliers : {chez} (« chez le Forgeron ») et {atelier} (« Forgeron ») viennent de camp-buildings.json. panel : le module des mercenaires présents ({nom}, {n} : ce qu'il rapportera demain, sa part des débouchés) ; send : la demande, les répliques, l'issue ; log : le journal du matin ({or} ; {prenom}, {objet} : un objet du surplus rangé dans son sac). {masculin|féminin} selon celui qui parle. Pré-maquette : textes de JC, à retoucher librement.",
+  "description": "Les ateliers de métier du Village (Idan, 2026-12-30 ; règles : game-core/lumber.js) : y faire travailler un mercenaire à partir de demain, jusqu'à ce qu'on le retire, sans refus. Un texte pour les six ateliers : {chez} (« chez le Forgeron ») et {atelier} (« Forgeron ») viennent de camp-buildings.json. panel : le module des mercenaires présents ({nom}, {n} : ce qu'il rapportera demain, sa part des débouchés) ; send : la demande, les répliques, l'issue ; log : le journal du matin ({or}). Les objets du surplus ne sont annoncés nulle part (Idan, 2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention »). {masculin|féminin} selon celui qui parle. Pré-maquette : textes de JC, à retoucher librement.",
   "panel": {
     "title": "À l’atelier",
     "starting": "dès demain",
@@ -19,7 +19,6 @@
     "outcome_accepted": "{prenom} travaillera {chez} dès demain."
   },
   "log": {
-    "earned": "{atelier} : {or} PO.",
-    "items": "{prenom} range dans son sac : {objet}."
+    "earned": "{atelier} : {or} PO."
   }
 }

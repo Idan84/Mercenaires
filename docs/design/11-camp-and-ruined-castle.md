@@ -626,7 +626,8 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent et ce que chacun
   rapportera demain, sa part des débouchés avec l'équipe de demain ; Idan, 2026-12-31 : « Ce qu'il rapporte ») et
   « Améliorer ». On l'y envoie par le menu Discuter de sa fiche (« Chez le Forgeron »…),
-  sans refus ; le journal du matin dit l'or de l'atelier et chaque objet rangé dans un sac. Textes :
+  sans refus ; le journal du matin dit l'or de l'atelier. Les objets du surplus ne sont annoncés nulle part (Idan,
+  2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention ») : on les trouve dans son sac. Textes :
   `craft-dialogue.json`, un seul pour les six (`{chez}`, `{atelier}`). Titres de niveau : à venir (Chatty).
 
 **La Cabane du bûcheron** — salle principale **Le Billot** : **Haches** (« On fend du bois toute la journée. Le bois,

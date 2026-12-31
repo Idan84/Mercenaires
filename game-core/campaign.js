@@ -1638,7 +1638,8 @@
       }
       // L'XP du travail (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! ») : chaque ouvrier qui a
       // travaillé ce matin (camp-buildings.json, xp_travail) ; l'onglet Évolution note « Travail ».
-      // Les ateliers (Idan, 2026-12-30) : l'or de la journée, et les objets du surplus dans le sac de chacun.
+      // Les ateliers (Idan, 2026-12-30) : l'or de la journée, et les objets du surplus dans le sac de chacun, sans
+      // l'annoncer (Idan, 2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention »).
       const crafts=Object.fromEntries(Object.entries(craftWorkers).map(([code,rules])=>[code,rules?rules.morning(state):null]));
       for(const done of Object.values(crafts)) for(const w of done?.workers||[]) if(w.mercenary){
         if(ledgerRules) ledgerRules.addEarned(w.mercenary,"craft",w.gold,state.day);

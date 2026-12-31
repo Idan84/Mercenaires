@@ -40,10 +40,14 @@ function campWorkCopy(course){
 // La liste d'envoi restée ouverte quand on bascule le filtre « Disponibles ».
 let campWorkOpen=null;
 // Ce qu'on dit d'un ouvrier : il commence demain, ce qu'il rapporte.
-// Dans un atelier : ce qu'il forge par jour (avant les débouchés).
-const workNotes=(rules,c,entry,m,copy)=>[entry.startDay>c.day?copy.starting:"",
-  rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m)))
-    :rules.metier?String(copy.worker_output||"").replace("{n}",fmt(rules.craftOutput(m))):""].filter(Boolean);
+// Dans un atelier : ce qu'il rapportera demain, sa part des débouchés (Idan, 2026-12-31 : « Ce qu'il rapporte ») ;
+// rien s'il n'y travaille pas demain (en mission, blessé).
+const workNotes=(rules,c,entry,m,copy)=>{
+  const gold=rules.metier?rules.craftEarnings(c,m):0;
+  return [entry.startDay>c.day?copy.starting:"",
+    rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m)))
+      :gold>0?String(copy.worker_output||"").replace("{n}",fmt(gold)):""].filter(Boolean);
+};
 function campWorkHtml(c,course){
   const rules=c&&typeof campaignRules==="function"?campWorkRules(course):null;
   if(!rules||!(rules.slots(c)>0)) return "";

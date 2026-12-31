@@ -208,6 +208,20 @@
       }
       return items;
     }
+    // Ce que chacun rapporte : ce qu'il forge, au plus les débouchés de l'équipe, au prorata de ce que chacun forge.
+    function craftShares(state,members){
+      const outputs=members.map(craftOutput),made=outputs.reduce((sum,x)=>sum+x,0),cap=market(state,members.length);
+      const ratio=made>cap?cap/made:1;
+      return {cap,shares:outputs.map(output=>({output,gold:Math.round(output*ratio)}))};
+    }
+    // Ceux qui travaillent un matin : ni en mission, ni blessés (un fatigué travaille : « Le travail, c'est la santé »).
+    const atWork=(state,day=state.day)=>working(state,day)
+      .filter(e=>!camp.expeditionOf(state,e.id)&&memberOf(state,e.id)&&memberOf(state,e.id).recovery?.kind!=="wounded");
+    // Ce qu'il rapportera demain matin, avec l'équipe de demain (la page de l'atelier) ; 0 s'il n'y travaille pas.
+    function craftEarnings(state,m){
+      const crew=atWork(state,state.day+1).map(e=>memberOf(state,e.id)),i=crew.findIndex(x=>x.id===m?.id);
+      return i<0?0:craftShares(state,crew).shares[i].gold;
+    }
     const force=m=>camp.statOf?Number(camp.statOf(m,"Force"))||0:stat(m,"Force");
     const workerOutput=(state,m)=>Math.round(C.workerYield*Math.pow(Math.max(0,force(m))/C.forceRef,C.forceExponent)*hallFactor(state));
     // Chaque matin : ceux qui travaillent aujourd'hui rapportent. Blessé, il garde son travail sans y travailler ; un fatigué
@@ -215,8 +229,7 @@
     function morning(state){
       const list=entriesOf(state);
       for(let i=list.length-1;i>=0;i--) if(!memberOf(state,list[i].id)) list.splice(i,1);
-      const workers=working(state).filter(e=>!camp.expeditionOf(state,e.id)&&memberOf(state,e.id)?.recovery?.kind!=="wounded");
-      const report=workers.map(worker=>({id:worker.id,mercenary:memberOf(state,worker.id)}));
+      const report=atWork(state).map(worker=>({id:worker.id,mercenary:memberOf(state,worker.id)}));
       // Au Palais : de l'or, chacun selon son Charisme et sa réputation (et le Maître des plaisirs).
       if(COURSE.effect==="gold"){
         let gold=0;
@@ -226,12 +239,10 @@
       }
       // Un atelier : l'or, au plus les débouchés, au prorata ; le surplus vers son sac.
       if(COURSE.effect==="craft"){
-        for(const r of report) r.output=craftOutput(r.mercenary);
-        const made=report.reduce((sum,r)=>sum+r.output,0),cap=market(state,report.length);
-        const ratio=made>cap?cap/made:1;
+        const {cap,shares}=craftShares(state,report.map(r=>r.mercenary));
         let gold=0;
+        report.forEach((r,i)=>Object.assign(r,shares[i]));
         for(const r of report){
-          r.gold=Math.round(r.output*ratio);
           gold+=r.gold;
           r.items=forgeItems(state,entryOf(state,r.id),r.output-r.gold);
         }
@@ -248,7 +259,7 @@
 
     return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
       reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains,
-      metier:METIER,craftOutput,marketFactor,market,craftTier};
+      metier:METIER,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings};
   }
 
   return {createLumberRules,HALL,COURSES,CRAFTS};

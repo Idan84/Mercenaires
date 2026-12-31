@@ -120,6 +120,12 @@ state.company.camp.buildings.blacksmith.level=2;
 assert.equal(forge.slots(state),3,"1 + 2 places");
 setForge(b,64);setForge(a,64);
 assert.equal(forge.send(state,b.id).accepted,true);
+// Ce qu'il rapportera demain (la page ; Idan, 2026-12-31 : « Ce qu'il rapporte ») : sa part avec l'équipe de demain,
+// le nouveau venu compris ; rien pour qui n'y est pas ; seul si l'autre est blessé.
+assert.deepEqual([a,b,c].map(m=>forge.craftEarnings(state,m)),[131,131,0],"262,5 PO partagés demain");
+b.recovery={kind:"wounded"};
+assert.deepEqual([a,b].map(m=>forge.craftEarnings(state,m)),[164,0],"l'autre blessé : seul, sous les 175");
+delete b.recovery;
 rules.advanceTime(state,1);
 [morning]=rules.advanceTime(state,1);
 done=morning.crafts.blacksmith;

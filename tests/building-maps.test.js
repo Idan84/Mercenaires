@@ -21,7 +21,7 @@ function webpSize(file){
 }
 const box=v=>Array.isArray(v)&&v.length===4&&v.every(Number.isFinite);
 
-assert.deepEqual(Object.keys(maps),["ludus","survival_academy"]);
+assert.deepEqual(Object.keys(maps),["ludus","survival_academy","blade_circle"]);
 for(const [code,map] of Object.entries(maps)){
   assert.ok(rows.some(r=>r.code===code),code);
   assert.match(map.folder,/^assets\/[a-z]+\/$/);
@@ -36,7 +36,7 @@ for(const [code,map] of Object.entries(maps)){
       const file=path.join(web,map.folder,layer.file),[w,h]=webpSize(file);
       // Le Ludus est étiré dans son cadre (cour-NN.webp : 1672 × 941 sur 1920 × 1040), ses calques avec lui.
       assert.ok(w>0&&h>0,layer.file);
-      if(code==="survival_academy") assert.deepEqual([w,h],[layer.w,layer.h],layer.file+" : à sa taille");
+      if(code==="survival_academy"||code==="blade_circle") assert.deepEqual([w,h],[layer.w,layer.h],layer.file+" : à sa taille");
       assert.ok(box(layer.hit),layer.file);
       const [hx,hy,hw,hh]=layer.hit;
       assert.ok(hx>=0&&hy>=0&&hw>0&&hh>0&&hx+hw<=layer.w&&hy+hh<=layer.h,layer.file+" : la zone de clic dans le calque");
@@ -62,6 +62,9 @@ for(const [code,map] of Object.entries(maps)){
 }
 // L'Académie (Chatty, Idan84/Mercenaires#1117) : pas de blason (Idan, 2026-12-28 : « Si tu vois que le blason marche
 // pas, on ne le met pas ») ; l'Assommoir coupé à y = 970. Le Ludus : le blason sur sa bannière à chaque niveau.
+const circle=maps.blade_circle;
+assert.deepEqual(Object.keys(circle.rooms),["blade_long","blade_dual","blade_short","blade_single"],"Salon de thé au premier plan");
+for(const level of circle.levels) assert.deepEqual(webpSize(path.join(web,circle.folder,level.background)),[1920,1080]);
 const academy=maps.survival_academy;
 assert.ok(academy.levels.every(l=>!("crest" in l)));
 assert.ok(maps.ludus.levels.every(l=>box(l.crest.rect)));

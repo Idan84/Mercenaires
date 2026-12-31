@@ -245,18 +245,23 @@ assert.equal(run('trainingBuildingUi.handles("enchanter")'),false,"enchanter");
 // Le Cercle : la carte du Maître des lames ; rien sous le niveau ; sa phrase « Améliorer » (Idan, 2026-12-30 : « Permet
 // d'avoir plus de contrat »).
 levels.blade_circle=2;effects={bodyguardPay:.1};
+levels.blade_long=1;levels.blade_single=2;
 run('openBuildingPage("blade_circle")');
 html=box.innerHTML;
 assert.equal(classes["training-building"],true);
 assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><\/div>/);
 assert.match(html,/<span class="cd-titre">Maître des lames<\/span>/);
 assert.match(html,/data-presence-open="blade_circle"/);
+assert.match(html,/assets\/cercle\/palais-02\.webp/);
+assert.match(html,/assets\/cercle\/miroirs-01\.webp/);
+assert.match(html,/assets\/cercle\/the-02\.webp/);
+assert.deepEqual([...html.matchAll(/data-carte-salle="([^"]+)"/g)].map(m=>m[1]),["blade_long","blade_single"]);
+delete levels.blade_long;delete levels.blade_single;
+run('openBuildingPage("blade_circle")');
+html=box.innerHTML;
 assert.match(html,/<b>Améliorer le Cercle<\/b><small>Permet d’avoir plus de contrats<\/small>/);
-// Le tableau du centre (Idan, 2026-12-30) : le bâtiment et ses salles ; une salle pas encore bâtie, grisée.
-const board=html.slice(html.indexOf('<nav class="tableau-lieux"'));
-assert.deepEqual([...board.matchAll(/data-tableau="([a-z_]+)"/g)].map(m=>m[1]),["blade_circle","blade_long","blade_short","blade_dual","blade_single"]);
-assert.match(board,/class="tableau-carte is-actuelle" data-tableau="blade_circle" aria-current="true">[\s\S]*?<strong>Cercle des Fines Lames<\/strong><small>Niveau 2<\/small>/);
-assert.match(board,/data-tableau="blade_long" disabled>[\s\S]*?<small>À construire<\/small>/);
+// Sa carte (Chatty, Idan84/Mercenaires#1151) remplace le tableau du centre, comme au Ludus et à l'Académie.
+assert.doesNotMatch(html,/class="tableau-lieux"/);
 click("[data-training-plans]");
 const plansAt=box.innerHTML.indexOf('<section class="dorm-sheet plans"');
 const plansWindow=box.innerHTML.slice(plansAt,box.innerHTML.indexOf("</section>",plansAt));
@@ -270,6 +275,11 @@ html=box.innerHTML;
 assert.doesNotMatch(html,/stn-detail|Repère 40 %/);
 assert.doesNotMatch(html,/cd-titre|data-post-picker/,"pas d'instructeur");
 assert.match(html,/<b>Améliorer la Tour de guet<\/b><small>\+1 place · Repère mieux les déserteurs<\/small>/);
+// Le tableau du centre (Idan, 2026-12-30), sans carte : le bâtiment et ses salles ; une salle pas encore bâtie, grisée.
+const board=html.slice(html.indexOf('<nav class="tableau-lieux"'));
+assert.deepEqual([...board.matchAll(/data-tableau="([a-z_]+)"/g)].map(m=>m[1]),["watchtower","watchtower_ranged"]);
+assert.match(board,/class="tableau-carte is-actuelle" data-tableau="watchtower" aria-current="true">[\s\S]*?<strong>Tour de guet<\/strong><small>Niveau 1<\/small>/);
+assert.match(board,/data-tableau="watchtower_ranged" disabled>[\s\S]*?<small>À construire<\/small>/);
 click("[data-training-plans]");
 // Les noms de la fenêtre seule (le tableau du centre a les siens).
 const towerAt=box.innerHTML.indexOf('<section class="dorm-sheet plans"');

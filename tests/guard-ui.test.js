@@ -1,7 +1,7 @@
 "use strict";
 // node tests/guard-ui.test.js
 // Les contrats de garde du corps à l'écran (Idan, 2026-12-30 ; prototype-web/guard-ui.js) : la brique du Cercle, l'offre
-// du jour en double carré (image, titre, texte, montant ; ses tags cachés), le registre avec le filtre
+// du jour en double carré (image, titre, texte, montant et prérequis), le registre avec le filtre
 // « Disponibles », les gardes sous contrat et leur croix, le journal du matin, l'avertissement avant un changement
 // d'équipement.
 const assert=require("node:assert/strict");
@@ -63,16 +63,65 @@ assert.equal(run('guardBrick({c:state,code:"blade_circle",level:0})'),"");
 const page=reference.parchemins.rows.find(r=>r.cle==="batiment_entrainement");
 assert.ok(page.pour.includes("blade_circle")&&page.briques[1].includes("garde_du_corps"),"la brique dans la page");
 
-// 2. Ouvert : l'offre en double carré (la place de l'image ; « Un client attend » et le texte en attente tant que Chatty
-// ne les a pas écrits ; le montant), sans ses tags ; et « Affecter ».
+// 2. L'offre du jour, les libellés courts, la croix du parchemin et le bouton du capitaine.
 run('campPresence.open="guard"');
 brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
-assert.match(brick.panneau,/<div class="guard-offer"><span class="image-attente guard-offer-image" aria-hidden="true"><\/span>/);
+const visible=html=>html.replace(/<[^>]*>/g," ").replace(/\s+/g," ");
+assert.match(brick.panneau,/class="sheet-close croix" data-presence-close/);
+assert.match(brick.panneau,/presence-sheet--intro/);
+// La recette de l'atelier a aussi une introduction, sans le titre orné de l'annonce.
+assert.doesNotMatch(run('presenceSheet("guard",{title:"Atelier",intro:"<ul></ul>"})'),/presence-sheet--intro/);
+assert.match(visible(brick.panneau),/Poste à pourvoir Un client attend/);
+assert.match(brick.panneau,/class="talk-mini guard-offer-art">\s*<span class="image-attente guard-offer-image" aria-hidden="true"><\/span>/);
 assert.match(brick.panneau,/<h3 class="guard-offer-titre">Un client attend<\/h3>/);
 assert.match(brick.panneau,/<p class="guard-offer-text">Descriptif en cours de rédaction<\/p>/);
-assert.match(brick.panneau,/<p class="guard-offer-amount">90 PO par jour<\/p>/);
-assert.doesNotMatch(brick.panneau,/Fort|Force|guard-reqs/,"les tags ne se voient pas");
-assert.match(brick.panneau,/<button type="button" class="cap-btn" data-guard-pick>Affecter<\/button>/);
+assert.match(visible(brick.panneau),/90 PO par jour/);
+assert.match(visible(brick.panneau),/Exigences de la maison Grande force physique/);
+assert.match(brick.panneau,/data-bulle="[^"]*Force ≥ 200/);
+assert.doesNotMatch(visible(brick.panneau),/Prérequis|Fort|≥/);
+assert.match(brick.panneau,/class="cap-btn cap-btn--plein guard-assign" data-guard-pick>Affecter<\/button>/);
+assert.equal((brick.panneau.match(/data-guard-pick/g)||[]).length,1);
+const annonce=(level,tags)=>run(`guardOfferHtml({level:${level},tags:${JSON.stringify(tags)},amount:135})`);
+assert.doesNotMatch(annonce(1,[]),/guard-reqs|guard-tag|prérequis|Exigences de la maison/i);
+const duc=annonce(3,["Nanophobie"]);
+assert.match(duc,/class="tag-list"/);
+assert.match(visible(duc),/Petits peuples s’abstenir/);
+assert.doesNotMatch(visible(duc),/Nanophobie|Gobelin/i);
+assert.match(duc,/data-bulle="[^"]*Gobelin/i);
+
+// Chaque étiquette est lisible au clavier et donne le détail uniquement dans la bulle.
+const rows=reference.requirementTags.rows,{labels,combined}=copy.requirements;
+assert.deepEqual(Object.keys(labels).sort(),rows.map(r=>r.tag).sort());
+function uniqueTag(html,label){
+  assert.ok(label&&visible(html).includes(label),label);
+  assert.doesNotMatch(html,/undefined|NaN|Supremaciste_/,label);
+  const hints=[...html.matchAll(/<[^>]*\bdata-bulle="([^"]+)"[^>]*>/g)];
+  assert.equal(hints.length,1,label);
+  assert.match(hints[0][0],/tabindex="0"/,label);
+  return hints[0][1];
+}
+for(const {tag,valeurs} of rows){
+  uniqueTag(annonce(8,[tag]),labels[tag]);
+  if(!tag.startsWith("Supremaciste_")) continue;
+  for(const genre of rows.filter(r=>r.famille==="Genre")){
+    const duo=annonce(4,[genre.tag,tag]);
+    const detail=uniqueTag(duo,combined[genre.tag][tag]).toLowerCase();
+    assert.ok(detail.includes(genre.valeurs[0])&&detail.includes(valeurs[0].toLowerCase()),detail);
+    assert.ok(!visible(duo).includes(labels[genre.tag])&&!visible(duo).includes(labels[tag]));
+  }
+}
+const cinq=annonce(9,["Libidineux","Supremaciste_Gobelin","Fort","Endurant","Pyromancien"]);
+assert.match(visible(cinq),/Gobeline recherchée Grande force physique Endurance éprouvée Maîtrise du feu/);
+assert.equal((cinq.match(/data-bulle=/g)||[]).length,4);
+assert.doesNotMatch(visible(cinq),/Libidineux|≥|sort/i);
+assert.match(cinq,/data-bulle="[^"]*Force ≥ 225/);
+assert.match(cinq,/data-bulle="[^"]*4 sorts?[^"]*Feu/i);
+const distincts=annonce(10,["Sexiste","Bourgeois","Fort","Séduisant","Professeur"]);
+assert.equal((distincts.match(/data-bulle=/g)||[]).length,5);
+assert.match(distincts,/data-bulle="Ni esclave ni hors-la-loi\."/);
+assert.match(distincts,/data-bulle="[^"]*Transmission du savoir ≥ 250/);
+assert.match(annonce(5,["Sexiste","Guérisseur"]),/data-bulle="Au moins un sort de soin ou Médecine ≥ 125\."/);
+assert.match(annonce(6,["Libidineux","Dévot","Magicien"]),/data-bulle="Au moins 6 sorts connus/);
 // Le texte et l'image d'une ligne écrite (guard-contract-texts.json).
 offer.text={code:"g8-test",titre:"Cherche gros bras",texte:"Il faut porter mes malles.",image:"assets/test.webp"};
 brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
@@ -80,12 +129,27 @@ assert.match(brick.panneau,/<img class="guard-offer-image" src="assets\/test\.we
 assert.match(brick.panneau,/<h3 class="guard-offer-titre">Cherche gros bras<\/h3>/);
 assert.match(brick.panneau,/<p class="guard-offer-text">Il faut porter mes malles\.<\/p>/);
 offer.text=null;
-assert.equal(copy.requirements,undefined,"plus de prérequis à l'écran");
+
+// Six contrats en cours occupent deux pages avec une offre, une seule une fois l'offre close.
+const roster=Array.from({length:6},(_,i)=>({id:i+1,name:"Garde "+(i+1)}));
+context.cercle={day:state.day,company:{roster,guardOffer:offer,guardContracts:roster.map(m=>({memberId:m.id,amount:45}))}};
+const registre=()=>run('guardBrick({c:cercle,code:"blade_circle",level:8}).panneau');
+assert.equal((registre().match(/data-guard-withdraw/g)||[]).length,5);
+assert.match(registre(),/Poste à pourvoir/);
+run("campPresence.page=1");
+assert.match(registre(),/data-guard-withdraw="6"/);
+assert.doesNotMatch(registre(),/data-guard-withdraw="5"/);
+delete context.cercle.company.guardOffer;
+assert.doesNotMatch(registre(),/Poste à pourvoir|data-guard-pick/);
+assert.equal((registre().match(/data-guard-withdraw/g)||[]).length,6);
+assert.equal(run("campPresence.page"),0);
 
 // 3. Le registre : seulement ceux qui remplissent les prérequis (Idan, 2026-12-30 : « on peut directement filtrer les
 // mercenaires qui répondent aux critères ? ») ; la case « Disponibles » cochée (sans rôle seulement), le capitaine jamais.
 run("guardView.pick=true");
 brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
+assert.doesNotMatch(brick.panneau,/Poste à pourvoir|guard-reqs/);
+assert.match(brick.panneau,/class="sheet-close croix" data-guard-pick-close/);
 assert.match(brick.panneau,/<input type="checkbox" data-pick-free="guard" checked>/);
 const ids=html=>[...html.matchAll(/data-guard-assign="(\d+)"/g)].map(m=>Number(m[1]));
 assert.ok(!ids(brick.panneau).includes(captain.id),"pas le capitaine");
@@ -143,4 +207,4 @@ assert.match(fs.readFileSync(path.join(web,"tavern-ui.js"),"utf8"),/logGuardMorn
 const deal=fs.readFileSync(path.join(web,"deal-ui.js"),"utf8");
 assert.equal((deal.match(/guardEquipCheck\(m,/g)||[]).length,2,"réaménager et échanger");
 
-console.log("Garde du corps à l'écran : la brique du Cercle, l'offre (image et texte en attente), le registre « Disponibles », affecter, retirer, l'avertissement, le journal — OK");
+console.log("Garde du corps à l'écran : la brique du Cercle, l'offre et ses prérequis, la pagination, le registre « Disponibles », affecter, retirer, l'avertissement, le journal — OK");

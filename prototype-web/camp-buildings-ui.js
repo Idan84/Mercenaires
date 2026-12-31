@@ -275,15 +275,16 @@ function presenceCard(m,{detail="",busy=false,tip="",action="data-character-id"}
 // foot : le bouton du capitaine, en bas du parchemin.
 // close : ce que fait sa croix (par défaut, refermer le parchemin ; « Assigner un professeur » revient à ses élèves).
 // filter : le filtre « Disponibles » sous le titre (merc-card-ui.js, rolePickToggle), pour choisir quelqu'un pour un rôle.
-// intro : un bloc avant les cartes (l'offre du jour du Cercle, guard-ui.js).
-function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot="",close="data-presence-close",filter=false,intro=""}){
+// intro : l'offre du Cercle ou la recette de l'atelier. Seule l'offre habille le titre et réserve une rangée aux cartes.
+function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot="",close="data-presence-close",
+  filter=false,intro="",sheetClass="",pageSize=PRESENCE_PAGE}){
   if(campPresence.open!==key) return "";
   const all=lead?[lead,...cards]:cards;
-  const pages=Math.max(1,Math.ceil(all.length/PRESENCE_PAGE));
+  const pages=Math.max(1,Math.ceil(all.length/pageSize));
   campPresence.page=Math.max(0,Math.min(campPresence.page,pages-1));
-  const shown=all.slice(campPresence.page*PRESENCE_PAGE,(campPresence.page+1)*PRESENCE_PAGE);
+  const shown=all.slice(campPresence.page*pageSize,(campPresence.page+1)*pageSize);
   if(lead&&!cards.length) shown.push(`<p class="presence-vide presence-vide--ligne">${esc(empty)}</p>`);
-  return `<section class="dorm-sheet presence-sheet" aria-label="${esc(title)}">
+  return `<section class="dorm-sheet presence-sheet${sheetClass?" "+esc(sheetClass):""}" aria-label="${esc(title)}">
       <button type="button" class="sheet-close croix" ${close} aria-label="Fermer">×</button>
       <h2 class="presence-titre">${esc(title)}</h2>${filter?rolePickToggle(key,()=>{ campPresence.page=0;renderBuildingPage(); }):""}
       ${places?`<div class="presence-jauge">${placesGauge(places.used,places.total,{icon:"mercenaires"})}</div>`:""}

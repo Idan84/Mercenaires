@@ -7,7 +7,7 @@
 // - Sur la page du Cercle, la brique « Garde du corps » : le bouton et, à droite, le parchemin des mercenaires présents :
 //   l'offre du jour en « double carré » (Idan : « L'image d'illustration en carré le texte à côté ») : son image, son
 //   titre et son texte (guard-contract-texts.json, Chatty ; en attendant, la place de l'image, « Un client attend » et
-//   « Descriptif en cours de rédaction »), le montant par jour ; ses tags ne se voient pas (le texte les laisse deviner).
+//   « Descriptif en cours de rédaction »), les prérequis et le montant par jour.
 //   « Affecter » ouvre le registre de ceux qui remplissent ses prérequis, avec le filtre « Disponibles »
 //   (merc-card-ui.js) ; une carte grisée dit pourquoi. Puis les gardes sous contrat, chacun sa croix pour le retirer
 //   (le contrat est perdu).
@@ -15,15 +15,52 @@
 const GUARD_HALL="blade_circle",GUARD_KEY="guard";
 const guardCopy=()=>game.referenceData?.guardContractCopy||{};
 const guardFill=(text,vars={})=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"");
-// L'offre du jour : son image carrée et, à côté, son titre, son texte et son montant (guard-contracts.js, textOf).
-function guardOfferHtml(offer){
-  const copy=guardCopy().panel||{},text=offer.text||{};
+// Les infobulles reprennent les valeurs et les seuils utilisés pour la sélection, au niveau de cette offre.
+function guardRequirementDetail(copy,{row,need}){
+  const values=row.valeurs.map(v=>v.toLowerCase()),single=values.length===1;
+  let key=row.regle,list=values[0];
+  if(key==="parmi"){
+    key=single&&row.cle==="peuple"?"peuple_unique":row.cle;
+    if(!single) list=new Intl.ListFormat("fr",{type:"disjunction"}).format(values);
+  }else if(key==="hors"){
+    if(single) key="hors_unique";
+    else list=values.join(values.length>2?", ni ":" ni ");
+  }
+  return guardFill(copy[key],{valeurs:list,aptitude:row.valeurs[0],n:need,s:need>1?"s":""});
+}
+function guardRequirements({tags=[],level}){
+  if(!tags.length) return "";
+  const copy=guardCopy().requirements,rules=campaignRules().guardRules;
+  // Seule l'annonce réunit le genre et le peuple. Le contrat conserve ses deux conditions distinctes.
+  const genre=tags.find(tag=>copy.combined[tag]);
+  const peuple=genre&&tags.find(tag=>copy.combined[genre][tag]);
+  const items=tags.filter(tag=>!peuple||tag!==genre).map(tag=>{
+    const req=rules.requirementFor(tag,level);
+    const label=tag===peuple?copy.combined[genre][tag]:copy.labels[tag];
+    const hint=tag===peuple
+      ?guardFill(copy.pair,{genre:rules.requirementFor(genre,level).row.valeurs[0],peuple:req.row.valeurs[0].toLowerCase()})
+      :guardRequirementDetail(copy,req);
+    const detail=hint.replace(/^./,c=>c.toUpperCase());
+    return `<li><span class="guard-tag" data-bulle="${esc(detail)}" data-bulle-titre="${esc(label)}" tabindex="0" role="note" aria-label="${esc(label+" · "+detail)}">${esc(label)}</span></li>`;
+  });
+  return `<div class="guard-reqs${items.length===1?" guard-reqs--single":""}"><h4>${esc(copy.title)}</h4><ul class="tag-list">${items.join("")}</ul></div>`;
+}
+// L'offre du jour et sa commande sur le même feuillet, même avant l'arrivée des images par FTP.
+function guardOfferHtml(offer,occupied=false){
+  const copy=guardCopy().panel||{},text=offer.text||{},story=text.texte||copy.text_waiting||"";
   const art=text.image?`<img class="guard-offer-image" src="${esc(text.image)}" alt="">`:imageWaiting("guard-offer-image");
-  return `<div class="guard-offer">${art}
+  const gold=guardFill(copy.gold,{or:fmt(offer.amount)});
+  return `<div class="guard-offer${occupied?" guard-offer--compact":""}${story.length>260?" guard-offer--long":""}">
+      <div class="talk-mini guard-offer-art">${art}</div>
       <div class="guard-offer-corps">
+        <p class="guard-vacance">${esc(copy.vacancy)}</p>
         <h3 class="guard-offer-titre">${esc(text.titre||copy.client||"")}</h3>
-        <p class="guard-offer-text">${esc(text.texte||copy.text_waiting||"")}</p>
-        <p class="guard-offer-amount">${esc(guardFill(copy.amount,{or:fmt(offer.amount)}))}</p>
+        <p class="guard-offer-text">${esc(story)}</p>
+        ${guardRequirements(offer)}
+        <div class="guard-terms">
+          <p class="guard-offer-amount"><img src="assets/hud/picto-or.webp" alt=""><strong>${esc(gold)}</strong> <em>${esc(copy.per_day)}</em></p>
+          <button type="button" class="cap-btn cap-btn--plein guard-assign" data-guard-pick>${esc(copy.assign||"")}</button>
+        </div>
       </div>
     </div>`;
 }
@@ -64,8 +101,7 @@ function guardBrick({c,code,level}){
   const sheet=!open?"":guardView.pick
     ?presenceSheet(GUARD_KEY,{title:copy.assign||"",cards:guardPickCards(c),empty:copy.pick_empty||"",close:"data-guard-pick-close",filter:true})
     :presenceSheet(GUARD_KEY,{title,cards:guardContractCards(c),empty:"",
-      intro:offer?guardOfferHtml(offer):"",
-      foot:offer?`<button type="button" class="cap-btn" data-guard-pick>${esc(copy.assign||"")}</button>`:""});
+      intro:offer?guardOfferHtml(offer,n>0):"",sheetClass:offer?"presence-sheet--intro":"",pageSize:offer?5:PRESENCE_PAGE});
   return {html:presenceButton(GUARD_KEY,title,sub),panneau:sheet};
 }
 if(typeof parcheminUi!=="undefined") parcheminUi.brique("garde_du_corps",guardBrick);

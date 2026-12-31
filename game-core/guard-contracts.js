@@ -12,7 +12,7 @@
 // - Ses prérequis, des tags (Idan, 2026-12-30 ; requirement-tags.json) tirés selon son niveau (guard-contract-levels.json),
 //   à chances égales (« Oui ») : le genre, un préjugé (peuple, origine, sang, alignement), des tags physiques, mentaux
 //   et spéciaux ; un tag de valeur est validé à 25 × le niveau du contrat (guard.tag.per_level), lu sur la fiche avec
-//   l'équipement, sans les effets temporaires. Le joueur ne voit pas les tags : le texte les laisse deviner
+//   l'équipement, sans les effets temporaires. Le parchemin présente les tags séparément du récit
 //   (guard-contract-texts.json, Chatty, une ou plusieurs variantes par combinaison ; niveaux 7 à 10 : le texte du
 //   niveau 6 et une phrase par tag de plus, guard-contract-phrases.json).
 // - Le mercenaire affecté : la compagnie touche le montant chaque matin ; lui garde son salaire et gagne, chaque matin
@@ -109,9 +109,21 @@
       ascendance:m=>m?.ascendance,alignement:m=>m?.alignment};
     const spellCount=(m,school)=>(m?.spells||[]).filter(s=>!school||s.school===school).length;
     const value=(m,name)=>Number(camp.statOf?.(m,name))||0;
-    // Un tag est-il rempli par ce mercenaire, pour un contrat de ce niveau (N : le seuil est 25 × N) ?
+    // Un seuil unique pour le parchemin et le filtre des mercenaires, y compris les nombres de sorts.
+    function requirementFor(tag,level){
+      const row=TAG.get(tag);
+      let need=null;
+      switch(row?.regle){
+        case "seuil":
+        case "sort_ou_seuil": need=C.perLevel*(Number(level)||0); break;
+        case "au_moins_niveau": need=Number(level); break;
+        case "au_moins_demi_niveau": need=Math.floor(Number(level)/2); break;
+      }
+      return {row,need};
+    }
+    // Un tag est-il rempli par ce mercenaire, pour un contrat de ce niveau ?
     function meetsTag(tag,m,level){
-      const row=TAG.get(tag),need=C.perLevel*(Number(level)||0),v=row?.valeurs||[];
+      const {row,need}=requirementFor(tag,level),v=row?.valeurs||[];
       if(!row||!m) return false;
       const field=FIELD[row.cle]?.(m);
       switch(row.regle){
@@ -121,8 +133,8 @@
         case "aucune": return !m.ascendance;
         case "seuil": return value(m,v[0])>=need;
         case "sait_porter": return Boolean(camp.canWear?.(m,v[0]));
-        case "au_moins_niveau": return spellCount(m,v[0])>=Number(level);
-        case "au_moins_demi_niveau": return spellCount(m,v[0])>=Math.floor(Number(level)/2);
+        case "au_moins_niveau":
+        case "au_moins_demi_niveau": return spellCount(m,v[0])>=need;
         case "sort_ou_seuil": return Boolean(camp.knowsSpellTag?.(m,"role/soin"))||value(m,v[0])>=need;
         default: return false;
       }
@@ -195,7 +207,7 @@
         text:textOf(level,tags)};
     }
 
-    return {constants:C,BASE_LEVEL,offerChance,rollLevel,amount,slotOptions,combosOf,drawTags,meetsTag,meets,textOf,
+    return {constants:C,BASE_LEVEL,offerChance,rollLevel,amount,slotOptions,combosOf,drawTags,requirementFor,meetsTag,meets,textOf,
       xpDomains,dailyXp,xpFor,createOffer,groupOf,textCode,slug};
   }
 

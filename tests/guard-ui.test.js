@@ -1,7 +1,7 @@
 "use strict";
 // node tests/guard-ui.test.js
 // Les contrats de garde du corps à l'écran (Idan, 2026-12-30 ; prototype-web/guard-ui.js) : la brique du Cercle, l'offre
-// du jour en double carré (image, titre, texte, montant ; ses tags cachés), le registre avec le filtre
+// du jour en double carré (image, titre, texte, montant et prérequis), le registre avec le filtre
 // « Disponibles », les gardes sous contrat et leur croix, le journal du matin, l'avertissement avant un changement
 // d'équipement.
 const assert=require("node:assert/strict");
@@ -63,16 +63,29 @@ assert.equal(run('guardBrick({c:state,code:"blade_circle",level:0})'),"");
 const page=reference.parchemins.rows.find(r=>r.cle==="batiment_entrainement");
 assert.ok(page.pour.includes("blade_circle")&&page.briques[1].includes("garde_du_corps"),"la brique dans la page");
 
-// 2. Ouvert : l'offre en double carré (la place de l'image ; « Un client attend » et le texte en attente tant que Chatty
-// ne les a pas écrits ; le montant), sans ses tags ; et « Affecter ».
+// 2. L'offre du jour avec ou sans illustration, le montant, les prérequis et le bouton du capitaine.
 run('campPresence.open="guard"');
 brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
-assert.match(brick.panneau,/<div class="guard-offer"><span class="image-attente guard-offer-image" aria-hidden="true"><\/span>/);
+const visible=html=>html.replace(/<[^>]*>/g," ").replace(/\s+/g," ");
+assert.match(brick.panneau,/class="talk-mini guard-offer-art">\s*<span class="image-attente guard-offer-image" aria-hidden="true"><\/span>/);
 assert.match(brick.panneau,/<h3 class="guard-offer-titre">Un client attend<\/h3>/);
 assert.match(brick.panneau,/<p class="guard-offer-text">Descriptif en cours de rédaction<\/p>/);
-assert.match(brick.panneau,/<p class="guard-offer-amount">90 PO par jour<\/p>/);
-assert.doesNotMatch(brick.panneau,/Fort|Force|guard-reqs/,"les tags ne se voient pas");
-assert.match(brick.panneau,/<button type="button" class="cap-btn" data-guard-pick>Affecter<\/button>/);
+assert.match(visible(brick.panneau),/90 PO par jour/);
+assert.match(visible(brick.panneau),/Prérequis.*Fort.*Force ≥ 200/);
+assert.match(brick.panneau,/class="cap-btn cap-btn--plein guard-assign" data-guard-pick>Affecter<\/button>/);
+assert.equal((brick.panneau.match(/data-guard-pick/g)||[]).length,1);
+const annonce=(level,tags)=>run(`guardOfferHtml({level:${level},tags:${JSON.stringify(tags)},amount:135})`);
+assert.match(visible(annonce(1,[])),/Aucun prérequis/);
+assert.match(visible(annonce(3,["Nanophobie"])),/Nanophobie.*Sauf Nain, Halfling, Gnome et Gobelin/);
+for(const {tag} of reference.requirementTags.rows){
+  const html=annonce(8,[tag]);
+  assert.match(html,/data-bulle="[^"]+"/,tag);
+  assert.doesNotMatch(html,/undefined|NaN|Supremaciste_/,tag);
+}
+const cinq=annonce(9,["Libidineux","Supremaciste_Homme-bête","Fort","Endurant","Pyromancien"]);
+for(const tag of ["Libidineux","Suprémaciste · Homme-bête","Fort","Endurant","Pyromancien"]) assert.ok(visible(cinq).includes(tag),tag);
+assert.match(cinq,/data-bulle="[^"]*Force ≥ 225/);
+assert.match(cinq,/data-bulle="[^"]*4 sorts?[^"]*Feu/);
 // Le texte et l'image d'une ligne écrite (guard-contract-texts.json).
 offer.text={code:"g8-test",titre:"Cherche gros bras",texte:"Il faut porter mes malles.",image:"assets/test.webp"};
 brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
@@ -80,7 +93,18 @@ assert.match(brick.panneau,/<img class="guard-offer-image" src="assets\/test\.we
 assert.match(brick.panneau,/<h3 class="guard-offer-titre">Cherche gros bras<\/h3>/);
 assert.match(brick.panneau,/<p class="guard-offer-text">Il faut porter mes malles\.<\/p>/);
 offer.text=null;
-assert.equal(copy.requirements,undefined,"plus de prérequis à l'écran");
+
+// Six contrats en cours occupent deux pages avec une offre, une seule une fois l'offre close.
+const roster=Array.from({length:6},(_,i)=>({id:i+1,name:"Garde "+(i+1)}));
+context.cercle={day:state.day,company:{roster,guardOffer:offer,guardContracts:roster.map(m=>({memberId:m.id,amount:45}))}};
+const registre=()=>run('guardBrick({c:cercle,code:"blade_circle",level:8}).panneau');
+assert.equal((registre().match(/data-guard-withdraw/g)||[]).length,5);
+run("campPresence.page=1");
+assert.match(registre(),/data-guard-withdraw="6"/);
+assert.doesNotMatch(registre(),/data-guard-withdraw="5"/);
+delete context.cercle.company.guardOffer;
+assert.equal((registre().match(/data-guard-withdraw/g)||[]).length,6);
+assert.equal(run("campPresence.page"),0);
 
 // 3. Le registre : seulement ceux qui remplissent les prérequis (Idan, 2026-12-30 : « on peut directement filtrer les
 // mercenaires qui répondent aux critères ? ») ; la case « Disponibles » cochée (sans rôle seulement), le capitaine jamais.
@@ -143,4 +167,4 @@ assert.match(fs.readFileSync(path.join(web,"tavern-ui.js"),"utf8"),/logGuardMorn
 const deal=fs.readFileSync(path.join(web,"deal-ui.js"),"utf8");
 assert.equal((deal.match(/guardEquipCheck\(m,/g)||[]).length,2,"réaménager et échanger");
 
-console.log("Garde du corps à l'écran : la brique du Cercle, l'offre (image et texte en attente), le registre « Disponibles », affecter, retirer, l'avertissement, le journal — OK");
+console.log("Garde du corps à l'écran : la brique du Cercle, l'offre et ses prérequis, la pagination, le registre « Disponibles », affecter, retirer, l'avertissement, le journal — OK");

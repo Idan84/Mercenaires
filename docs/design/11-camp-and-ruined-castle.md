@@ -540,8 +540,10 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   même famille peuvent chacune fournir le texte de base. Le jeu choisit à chances égales entre les deux ordres de
   présentation disponibles, sans changer les prérequis du contrat. La phrase du tag spécial reste en dernier.
   Branchés même vides (« Branche les textes et les images, même vides ») : sans image, sa place ; sans titre, « Un
-  client attend » ; sans texte, « Descriptif en cours de rédaction ». Les tags ne s'affichent pas. « Affecter » ne
-  montre que ceux qui remplissent les prérequis (« pour le bouton affecter, on peut directement filtrer les
+  client attend » ; sans texte, « Descriptif en cours de rédaction ». Depuis le 31 décembre 2026, le parchemin
+  affiche les prérequis sous le récit, le montant quotidien et le bouton « Affecter ». Avec une offre, les gardes
+  déjà en poste occupent une rangée de cinq par page. Sans offre, le registre garde ses dix places par page.
+  « Affecter » ne montre que ceux qui remplissent les prérequis (« pour le bouton affecter, on peut directement filtrer les
   mercenaires qui répondent aux critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à
   affecter. ».
 - **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire

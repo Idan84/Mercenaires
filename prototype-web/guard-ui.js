@@ -7,7 +7,7 @@
 // - Sur la page du Cercle, la brique « Garde du corps » : le bouton et, à droite, le parchemin des mercenaires présents :
 //   l'offre du jour en « double carré » (Idan : « L'image d'illustration en carré le texte à côté ») : son image, son
 //   titre et son texte (guard-contract-texts.json, Chatty ; en attendant, la place de l'image, « Un client attend » et
-//   « Descriptif en cours de rédaction »), le montant par jour ; ses tags ne se voient pas (le texte les laisse deviner).
+//   « Descriptif en cours de rédaction »), les prérequis et le montant par jour.
 //   « Affecter » ouvre le registre de ceux qui remplissent ses prérequis, avec le filtre « Disponibles »
 //   (merc-card-ui.js) ; une carte grisée dit pourquoi. Puis les gardes sous contrat, chacun sa croix pour le retirer
 //   (le contrat est perdu).
@@ -15,15 +15,37 @@
 const GUARD_HALL="blade_circle",GUARD_KEY="guard";
 const guardCopy=()=>game.referenceData?.guardContractCopy||{};
 const guardFill=(text,vars={})=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"");
-// L'offre du jour : son image carrée et, à côté, son titre, son texte et son montant (guard-contracts.js, textOf).
-function guardOfferHtml(offer){
-  const copy=guardCopy().panel||{},text=offer.text||{};
+// Les noms restent en dehors du récit. Le filtre et l'infobulle lisent la même règle, au niveau de l'offre.
+function guardRequirements({tags=[],level}){
+  const copy=guardCopy().requirements||{},rules=campaignRules().guardRules;
+  if(!tags.length) return `<p class="guard-none">${esc(copy.none)}</p>`;
+  const items=tags.map(tag=>{
+    const {row,need}=rules.requirementFor(tag,level);
+    const values=row?.valeurs||[],first=values[0];
+    const label=tag.startsWith("Supremaciste_")?guardFill(copy.supremacist,{peuple:first}):tag;
+    const list=values.length>1?new Intl.ListFormat("fr",{type:row.regle==="hors"?"conjunction":"disjunction"}).format(values):first;
+    const detail=guardFill(copy[row?.regle],{valeurs:list,aptitude:first,n:need,s:need>1?"s":""});
+    const hint=detail?` data-bulle="${esc(detail)}" data-bulle-titre="${esc(label)}" aria-label="${esc(label+" · "+detail)}" tabindex="0"`:"";
+    const threshold=tags.length>1&&row?.regle==="seuil"?` <b>≥ ${esc(need)}</b>`:"";
+    return `<li><span class="guard-tag"${hint}>${esc(label)}${threshold}</span>${tags.length===1&&detail?`<span class="guard-detail">${esc(detail)}</span>`:""}</li>`;
+  });
+  return `<div class="guard-reqs"><h4>${esc(copy.title)}</h4><ul>${items.join("")}</ul></div>`;
+}
+// L'offre du jour et sa commande sur le même feuillet, même avant l'arrivée des images par FTP.
+function guardOfferHtml(offer,occupied=false){
+  const copy=guardCopy().panel||{},text=offer.text||{},story=text.texte||copy.text_waiting||"";
   const art=text.image?`<img class="guard-offer-image" src="${esc(text.image)}" alt="">`:imageWaiting("guard-offer-image");
-  return `<div class="guard-offer">${art}
+  const gold=guardFill(copy.gold,{or:fmt(offer.amount)});
+  return `<div class="guard-offer${occupied?" guard-offer--compact":""}${story.length>260?" guard-offer--long":""}">
+      <div class="talk-mini guard-offer-art">${art}</div>
       <div class="guard-offer-corps">
         <h3 class="guard-offer-titre">${esc(text.titre||copy.client||"")}</h3>
-        <p class="guard-offer-text">${esc(text.texte||copy.text_waiting||"")}</p>
-        <p class="guard-offer-amount">${esc(guardFill(copy.amount,{or:fmt(offer.amount)}))}</p>
+        <p class="guard-offer-text">${esc(story)}</p>
+        ${guardRequirements(offer)}
+        <div class="guard-terms">
+          <p class="guard-offer-amount"><img src="assets/hud/picto-or.webp" alt=""><strong>${esc(gold)}</strong> <em>${esc(copy.per_day)}</em></p>
+          <button type="button" class="cap-btn cap-btn--plein guard-assign" data-guard-pick>${esc(copy.assign||"")}</button>
+        </div>
       </div>
     </div>`;
 }
@@ -64,8 +86,7 @@ function guardBrick({c,code,level}){
   const sheet=!open?"":guardView.pick
     ?presenceSheet(GUARD_KEY,{title:copy.assign||"",cards:guardPickCards(c),empty:copy.pick_empty||"",close:"data-guard-pick-close",filter:true})
     :presenceSheet(GUARD_KEY,{title,cards:guardContractCards(c),empty:"",
-      intro:offer?guardOfferHtml(offer):"",
-      foot:offer?`<button type="button" class="cap-btn" data-guard-pick>${esc(copy.assign||"")}</button>`:""});
+      intro:offer?guardOfferHtml(offer,n>0):"",pageSize:offer?5:PRESENCE_PAGE});
   return {html:presenceButton(GUARD_KEY,title,sub),panneau:sheet};
 }
 if(typeof parcheminUi!=="undefined") parcheminUi.brique("garde_du_corps",guardBrick);

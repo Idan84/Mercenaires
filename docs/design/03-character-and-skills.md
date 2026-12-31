@@ -147,8 +147,10 @@ sont confus pour le joueur et ça fera deux chiffres en moins sur la fiche merce
   chiffre ; leur valeur servira sans doute au bonheur.
 
 Les deux montent jusqu'à 200 : le bord de la roue des métiers (onglet Camp) est 200, comme pour une arme. Les règles ne
-changent pas. Les postes et les salles qui entraînent une catégorie (la Grange du dresseur, comme les catégories d'armes
-du Ludus) gardent sa valeur. Codé : `game-core/skill-categories.js` (lu par `lumber.js` et `progress-history.js`) ;
+changent pas. Les postes et les salles montrent la même valeur que la fiche (Idan, 2026-12-31 : « faut changé ! ») :
+une famille ou un métier avec sa catégorie ; une catégorie cachée (Compagnon animal pour le Dresseur, une catégorie
+d'armes pour une salle du Ludus ou du Cercle) montre sa meilleure famille, sa meilleure arme (ui.js, shownNamedValue).
+Codé : `game-core/skill-categories.js` (lu par `lumber.js` et `progress-history.js`) ;
 fiche : `ui.js` (`shownSkillValue`), `full-sheet-ui.js` (`ficheCamp`, `ficheMonture`).
 
 ## Fiche : onglet Compétences, le style de combat (Idan, 2026-12-20)

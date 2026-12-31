@@ -1237,6 +1237,13 @@ function shownSkillValue(m,group,name){
   }
   return skillValue(m,group,name);
 }
+// Une compétence nommée, quel que soit son groupe, comme la fiche la montre (Idan, 2026-12-31 : les postes et les salles
+// « faut changé ! ») : une catégorie cachée (Lames longues, Compagnon animal) montre sa meilleure arme, sa meilleure
+// famille ; NaN pour ce qui n'est pas une compétence (caractéristique, résistance : leur valeur ne change pas).
+function shownNamedValue(m,name){
+  for(const group of ["martial","animal","craft","camp","social","magic"]) if(m?.skills?.[group]&&name in m.skills[group]) return shownSkillValue(m,group,name);
+  return NaN;
+}
 // Une arme ou une catégorie d'armes : sa valeur (arme + catégorie) va jusqu'au double des autres compétences ; un métier, une
 // famille d'animaux et leur catégorie de même.
 const shownSkillScale=(group,name)=>group==="martial"&&(martialWeaponFamily(name)||isWeaponFamily(name))

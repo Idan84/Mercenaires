@@ -146,7 +146,7 @@ assert.ok(opposites.get(cycle.at(-1)).includes(cycle[0]));
   const from=ui.indexOf("function skillValue(m,group,name){"),to=ui.indexOf("function skillColumn(c,title,names){");
   const game={referenceData:{skills:read("skills.json"),characterSheetCopy:copy}};
   const api=new Function("game","fmt","esc","comparePopover","equipmentEffectRules","sheetEquippedValue","equipmentDetail","MercenairesMartial",
-    "MercenairesSkillCategories",ui.slice(from,to)+"\nreturn {shownSkillValue,shownSkillScale,skillLine,skillOverlay,skillRows};")(
+    "MercenairesSkillCategories",ui.slice(from,to)+"\nreturn {shownSkillValue,shownNamedValue,shownSkillScale,skillLine,skillOverlay,skillRows};")(
     game,n=>String(Math.round(n)),x=>String(x??""),()=>"",()=>({effects:()=>({})}),()=>0,()=>"",require("../game-core/martial.js"),
     require("../game-core/skill-categories.js"));
   const m={skills:{martial:{"Haches":40,"Hache de guerre":38,"Hachette":10,"Hache double":1,"Boucliers":30,"Écu":20,"Combat à une main":25},
@@ -164,6 +164,9 @@ assert.ok(opposites.get(cycle.at(-1)).includes(cycle[0]));
   assert.equal(api.shownSkillValue(m,"camp","Artisanat"),75,"Artisanat : son meilleur métier");
   assert.equal(api.shownSkillValue(m,"camp","Intendance"),44,"une compétence de camp garde sa valeur");
   assert.ok(Number.isNaN(api.shownSkillValue(m,"craft","Alchimie")),"un métier qu'il n'a pas : pas de ligne");
+  // Les postes et les salles (Idan, 2026-12-31 : « faut changé ! ») : une compétence nommée, comme la fiche la montre.
+  assert.deepEqual(["Équidés","Compagnon animal","Haches","Forge","Intendance"].map(n=>api.shownNamedValue(m,n)),[21,42,78,75,44]);
+  assert.ok(Number.isNaN(api.shownNamedValue(m,"Force")),"une caractéristique : la valeur de la règle");
   assert.deepEqual([api.shownSkillScale("craft","Forge"),api.shownSkillScale("animal","Équidés"),api.shownSkillScale("camp","Intendance")],[2,2,1]);
   assert.match(api.skillOverlay(m,"animal","Compagnon animal"),/<h4>Compagnon animal<\/h4><button/,"pas de valeur pour Compagnon animal");
   assert.ok(Number.isNaN(api.shownSkillValue(m,"martial","Lames longues")),"aucune lame : pas de ligne");

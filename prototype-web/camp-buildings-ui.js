@@ -332,7 +332,12 @@ function trainingNow(c,m){
 function trainingPickCards(c,code){
   const rules=campaignRules(),room=rules.trainingRooms(c).find(r=>r.code===code),captain=c.company.captainId;
   if(!room) return [];
-  const value=m=>Math.round(rules.schoolTraining?rules.schoolTraining.valueOf(m,room):0);
+  // Sa valeur dans ce que travaille la salle, comme la fiche la montre (ui.js, shownNamedValue : une catégorie cachée, sa
+  // meilleure arme ou sa meilleure famille ; Idan, 2026-12-31) ; sinon celle de la règle (school-training.js, valueOf).
+  const value=m=>{
+    const shown=!room.school&&typeof shownNamedValue==="function"?shownNamedValue(m,room.trains):NaN;
+    return Math.round(Number.isFinite(shown)?shown:rules.schoolTraining?rules.schoolTraining.valueOf(m,room):0);
+  };
   const trains=room.school||room.trains||"";
   return rolePickList(c,c.company.roster.filter(m=>!m.dungeon&&rules.trainingRoomOf(c,m)!==code))
     .sort((a,b)=>(b.id===captain)-(a.id===captain)||value(b)-value(a)).map(m=>{

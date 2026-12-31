@@ -549,10 +549,20 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   exactes et les seuils du contrat. Au niveau 1, toute cette rubrique disparaît. Quand le genre et un peuple précis sont
   exigés ensemble, une seule étiquette les résume (« Gobeline recherchée »). Les 20 formulations possibles conservent
   les deux critères de sélection. Sans genre imposé, le peuple seul suffit (« Gobelins uniquement »). Le montant
-  quotidien et le bouton Capitaine « Affecter » restent côte à côte. Avec une offre, les gardes déjà en poste occupent
-  une rangée de cinq par page. Sans offre, le registre garde ses dix places par page. « Affecter » ne montre que ceux
-  qui remplissent les prérequis (« pour le bouton affecter, on peut directement filtrer les mercenaires qui répondent
-  aux critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à affecter. ».
+  quotidien et le bouton Capitaine « Affecter » restent côte à côte. « Affecter » ne montre que ceux qui remplissent
+  les prérequis (« pour le bouton affecter, on peut directement filtrer les mercenaires qui répondent aux
+  critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à affecter. ».
+- **Trois vues** (Idan, 2026-12-31 : « Si contrat en attente, vue de chatty avec un bouton à ajouter : Mes contrats.
+  Si pas de contrat en attente : On arrive sur tout mes contrats ») :
+  - **l'offre** (V5) et, dès qu'un contrat court, « Mes contrats » et leur nombre dans le coin haut gauche ;
+  - **Mes contrats** : l'en-tête de Chatty, puis les contrats « en carré », dix par page : l'illustration du contrat,
+    l'avatar du garde au coin, son nom et sa paie par jour ; sans offre, le Cercle s'ouvre sur cette vue ;
+  - **le contrat**, au clic : la vue réduite de l'offre (« Contrat en cours ») avec, dans la colonne de droite,
+    l'encart du garde (« L'avatar du mercenaire, son nom, son titre. Deux lignes : en poste depuis X jours. Chiffre
+    d'affaires généré : XXX PO. Un bouton terminer le contrat ») ; « Terminer le contrat » prend la place
+    d'« Affecter ». En poste depuis : les matins depuis le premier (« En poste dès demain » la veille) ; le chiffre
+    d'affaires : ce que le contrat a payé (pas les matins où il était blessé).
+  - La croix revient du contrat à « Mes contrats », puis de « Mes contrats » à l'offre.
 - **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
   et, chaque matin payé, gagne **+1 de réputation** (`guard.daily.reputation` ; Idan, 2026-12-30 : « C'est pas
   beaucoup, mais c'est pas non plus une mission ou on tue des dragons ! ») et **10 XP** (`guard.daily.xp`) dans un

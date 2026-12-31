@@ -2,8 +2,8 @@
 // node tests/guard-ui.test.js
 // Les contrats de garde du corps à l'écran (Idan, 2026-12-30 ; prototype-web/guard-ui.js) : la brique du Cercle, l'offre
 // du jour en double carré (image, titre, texte, montant et prérequis), le registre avec le filtre
-// « Disponibles », les gardes sous contrat et leur croix, le journal du matin, l'avertissement avant un changement
-// d'équipement.
+// « Disponibles », « Mes contrats » et un contrat avec l'encart du garde, le journal du matin, l'avertissement avant un
+// changement d'équipement.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -130,19 +130,49 @@ assert.match(brick.panneau,/<h3 class="guard-offer-titre">Cherche gros bras<\/h3
 assert.match(brick.panneau,/<p class="guard-offer-text">Il faut porter mes malles\.<\/p>/);
 offer.text=null;
 
-// Six contrats en cours occupent deux pages avec une offre, une seule une fois l'offre close.
-const roster=Array.from({length:6},(_,i)=>({id:i+1,name:"Garde "+(i+1)}));
-context.cercle={day:state.day,company:{roster,guardOffer:offer,guardContracts:roster.map(m=>({memberId:m.id,amount:45}))}};
-const registre=()=>run('guardBrick({c:cercle,code:"blade_circle",level:8}).panneau');
-assert.equal((registre().match(/data-guard-withdraw/g)||[]).length,5);
-assert.match(registre(),/Poste à pourvoir/);
+// Les trois vues (Idan, 2026-12-31) : avec une offre, « Mes contrats » et leur nombre ; la liste en carrés (dix par
+// page) ; sans offre, on arrive sur la liste ; au clic, le contrat dans la vue réduite avec l'encart du garde.
+const roster=Array.from({length:12},(_,i)=>({id:i+1,name:"Garde "+(i+1)}));
+context.cercle={day:20,company:{roster,guardOffer:{...offer,day:20},guardContracts:roster.map(m=>({memberId:m.id,amount:45,startDay:11,earned:405,
+  text:{titre:"Contrat "+m.id,texte:"Un récit.",image:m.id===1?"media/gardes/test.webp":null}}))}};
+const vue=()=>run('guardBrick({c:cercle,code:"blade_circle",level:8}).panneau');
+assert.match(vue(),/Poste à pourvoir/);
+assert.match(vue(),/<button type="button" class="guard-mes-contrats" data-guard-list>Mes contrats<b>12<\/b><\/button>/);
+assert.doesNotMatch(vue(),/data-guard-contract|data-guard-withdraw/,"l'offre seule, sans rangée de gardes");
+assert.doesNotMatch(run('guardBrick({c:state,code:"blade_circle",level:2}).panneau'),/guard-mes-contrats/,"sans contrat, pas de bouton");
+run("guardView.list=true");
+let liste=vue();
+assert.match(liste,/<h2 class="presence-titre">Mes contrats<\/h2>/);
+assert.match(liste,/presence-sheet presence-sheet--intro guard-liste/);
+assert.match(liste,/class="sheet-close croix" data-guard-back/,"la croix revient à l'offre");
+assert.equal((liste.match(/data-guard-contract=/g)||[]).length,10,"dix par page");
+assert.match(liste,/data-guard-contract="1" data-bulle="Contrat 1"[^>]*>\s*<span class="talk-mini guard-contrat-art"><img class="guard-offer-image" src="media\/gardes\/test\.webp" alt=""><\/span>/);
+assert.match(liste,/data-guard-contract="2"[^>]*>\s*<span class="talk-mini guard-contrat-art"><span class="image-attente guard-offer-image"/);
+assert.match(visible(liste),/Garde 1 45 PO par jour/);
 run("campPresence.page=1");
-assert.match(registre(),/data-guard-withdraw="6"/);
-assert.doesNotMatch(registre(),/data-guard-withdraw="5"/);
+assert.equal((vue().match(/data-guard-contract=/g)||[]).length,2);
+run("campPresence.page=0;guardView.list=false");
 delete context.cercle.company.guardOffer;
-assert.doesNotMatch(registre(),/Poste à pourvoir|data-guard-pick/);
-assert.equal((registre().match(/data-guard-withdraw/g)||[]).length,6);
-assert.equal(run("campPresence.page"),0);
+liste=vue();
+assert.match(liste,/<h2 class="presence-titre">Mes contrats<\/h2>/,"sans offre : la liste");
+assert.match(liste,/class="sheet-close croix" data-presence-close/);
+assert.doesNotMatch(liste,/Poste à pourvoir|data-guard-pick|guard-mes-contrats/);
+run('guardView.contract="3"');
+const contrat=vue();
+assert.match(visible(contrat),/Contrat en cours Contrat 3 Un récit\./);
+assert.match(contrat,/guard-offer guard-offer--compact/);
+assert.match(contrat,/class="sheet-close croix" data-guard-back/,"la croix revient à la liste");
+assert.match(visible(contrat),/Garde 3 En poste depuis 10 jours Chiffre d’affaires généré : 405 PO/);
+assert.match(contrat,/<b>10<\/b> jours/);
+assert.match(contrat,/data-character-id="3"/,"son avatar ouvre sa fiche");
+assert.match(contrat,/class="cap-btn cap-btn--plein guard-assign guard-fin" data-guard-withdraw="3">Terminer le contrat<\/button>/);
+assert.doesNotMatch(contrat,/data-guard-pick/);
+context.cercle.company.guardContracts[2].startDay=21;
+assert.match(visible(vue()),/En poste dès demain/);
+run('guardView.contract="99"');
+assert.match(vue(),/guard-liste/,"un contrat disparu : retour à la liste");
+assert.equal(run("guardView.contract"),null);
+run("guardViewReset()");
 
 // 3. Le registre : seulement ceux qui remplissent les prérequis (Idan, 2026-12-30 : « on peut directement filtrer les
 // mercenaires qui répondent aux critères ? ») ; la case « Disponibles » cochée (sans rôle seulement), le capitaine jamais.
@@ -174,8 +204,12 @@ assert.equal(rules.guardContractOf(state,strong).memberId,strong.id);
 assert.equal(run("guardView.pick"),false);
 brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
 assert.match(brick.html,/1 contrat/);
-assert.match(brick.panneau,new RegExp(`data-guard-withdraw="${strong.id}" aria-label="Retirer ${strong.name} du contrat">×</button>`));
-assert.match(brick.panneau,/90 PO par jour/);
+assert.match(brick.panneau,new RegExp(`data-guard-contract="${strong.id}"`),"l'offre prise : la liste");
+assert.match(visible(brick.panneau),/90 PO par jour/);
+run(`guardView.contract="${strong.id}"`);
+brick=run('guardBrick({c:state,code:"blade_circle",level:2})');
+assert.match(visible(brick.panneau),/En poste dès demain/);
+assert.match(brick.panneau,new RegExp(`data-guard-withdraw="${strong.id}">Terminer le contrat</button>`));
 
 // 5. L'avertissement avant un changement d'équipement qui lui ferait perdre son contrat ; sinon, tout de suite.
 let applied=0;
@@ -193,6 +227,7 @@ assert.equal(applied,2);
 run(`withdrawGuardOrder(${strong.id})`);
 assert.deepEqual(logs.pop(),[`${strong.name} n’est plus garde du corps : le contrat est perdu.`,"info"]);
 assert.equal(rules.guardContractOf(state,strong),null);
+assert.equal(run("guardView.contract"),null,"« Terminer le contrat » revient à la liste");
 
 // 6. Le journal du matin : les contrats payés, ceux qui sont perdus, le client du jour.
 run(`logGuardMorning({paid:[{amount:90},{amount:30}],lost:[{mercenary:{name:"Brune"}}],offer:{amount:45}})`);
@@ -207,4 +242,4 @@ assert.match(fs.readFileSync(path.join(web,"tavern-ui.js"),"utf8"),/logGuardMorn
 const deal=fs.readFileSync(path.join(web,"deal-ui.js"),"utf8");
 assert.equal((deal.match(/guardEquipCheck\(m,/g)||[]).length,2,"réaménager et échanger");
 
-console.log("Garde du corps à l'écran : la brique du Cercle, l'offre et ses prérequis, la pagination, le registre « Disponibles », affecter, retirer, l'avertissement, le journal — OK");
+console.log("Garde du corps à l'écran : la brique du Cercle, l'offre et ses prérequis, Mes contrats, un contrat, le registre « Disponibles », affecter, terminer, l'avertissement, le journal — OK");

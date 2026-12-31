@@ -14,7 +14,14 @@
     "assign": "Affecter",
     "pick_empty": "Personne à affecter.",
     "withdraw": "Retirer {nom} du contrat",
-    "vacancy": "Poste à pourvoir"
+    "vacancy": "Poste à pourvoir",
+    "my_contracts": "Mes contrats",
+    "contracts_empty": "Aucun contrat en cours",
+    "contract_kicker": "Contrat en cours",
+    "in_post": "En poste depuis {n} jour{s}",
+    "in_post_tomorrow": "En poste dès demain",
+    "turnover": "Chiffre d’affaires généré : {or} PO",
+    "end": "Terminer le contrat"
   },
   "requirements": {
     "title": "Exigences de la maison",

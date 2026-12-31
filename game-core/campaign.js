@@ -1369,6 +1369,11 @@
       if(contract) state.company.guardContracts=guardContracts(state).filter(c=>c!==contract);
       return contract;
     }
+    // Depuis combien de matins il est en poste (0 la veille du premier) et ce que le contrat a rapporté (Idan, 2026-12-31 :
+    // « en poste depuis X jours. Chiffre d'affaires généré : XXX PO »).
+    function guardContractStats(state,contract){
+      return {days:Math.max(0,(Number(state?.day)||0)-(Number(contract?.startDay)||0)+1),earned:Number(contract?.earned)||0};
+    }
     // Le retirer : le contrat est perdu.
     function withdrawGuard(state,mercenaryId){
       const contract=endGuardContract(state,mercenaryId);
@@ -1396,6 +1401,7 @@
         // Blessé : il garde son contrat, sans paie ce jour-là.
         if(isWounded(m)) continue;
         state.company.gold=(Number(state.company.gold)||0)+contract.amount;
+        contract.earned=(Number(contract.earned)||0)+contract.amount;
         if(ledgerRules) ledgerRules.addEarned(m,"bodyguard",contract.amount,state.day);
         const reputation=Number(guardRules.constants.reputation)||0;
         addCareerReputation(m,reputation);
@@ -2314,7 +2320,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,placesAt,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,roleOf,roleName,hasRole,roleNames,guardRules,villageLevel,guardContracts,guardContractOf,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,craftWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,roleOf,roleName,hasRole,roleNames,guardRules,villageLevel,guardContracts,guardContractOf,guardContractStats,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,craftWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,

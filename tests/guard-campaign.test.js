@@ -58,6 +58,8 @@ assert.equal(master.trainingRoom,undefined);
 assert.deepEqual([signed.contract.memberId,signed.contract.startDay,signed.contract.amount],[master.id,state.day+1,90]);
 assert.equal(rules.guardOffer(state),null,"l'offre est prise");
 assert.equal(rules.guardContractOf(state,master),signed.contract);
+// L'encart du contrat (Idan, 2026-12-31) : en poste dès demain, rien encore rapporté.
+assert.deepEqual(rules.guardContractStats(state,signed.contract),{days:0,earned:0});
 
 // Sous contrat, rien ne le bloque : une mission, une salle ou un poste met fin au contrat (un seul rôle, Idan, 2026-12-30 :
 // « En garde du corps, il ne peut pas retrouver son rôle, car à la perte le contrat se termine. »).
@@ -80,6 +82,7 @@ assert.deepEqual([morning.guard.paid[0].reputation,morning.guard.paid[0].xp],[1,
 assert.equal(master.reputationCareerDelta,careerBefore+1,"+1 de réputation (la part de carrière, qui s'ajoute)");
 assert.ok(Number(master.xp?.stats?.Force)>0,"l'XP de Force est notée");
 assert.deepEqual(morning.guard.lost,[]);
+assert.deepEqual(rules.guardContractStats(state,signed.contract),{days:1,earned:90},"en poste depuis 1 jour, 90 PO");
 assert.equal(morning.guard.offer,null,"pas de client ce matin");
 assert.equal(rules.guardOffer(state),null);
 

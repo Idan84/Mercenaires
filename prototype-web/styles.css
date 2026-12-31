@@ -2541,7 +2541,7 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
   color:var(--encre-2,#64492e)}
 .carte-directeur .cd-nom{font:700 32px/1.05 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre,#2c1b10);overflow-wrap:anywhere}
 .carte-directeur--vacant .cd-nom{color:var(--bordeaux,#7a1f1c)}
-.carte-directeur>button:not(:disabled):hover .cd-nom{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.carte-directeur>button:not(:disabled):hover .cd-nom,.guard-contrat:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .carte-directeur .cd-parler{display:block;width:48px;height:48px;transition:transform .12s}
 /* La petite carte, pour les lieutenants du Dortoir (Idan, 2026-12-26 : « son portrait + son nom en petit »), deux par ligne. */
 .dorm-lieutenants{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:4px 0 2px}

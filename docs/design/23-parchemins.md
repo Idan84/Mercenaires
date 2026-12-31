@@ -149,12 +149,14 @@ Construction des salles).
   l'Académie en ont une) : le bâtiment et ses salles ; rien pour un bâtiment sans salle (le Cachot).
 - Le Village (le picto Village de la barre du bas) : ses bâtiments (la colonne `tableau` de sa page) ; un clic ouvre la
   page du bâtiment. Ils ne sont plus dans le menu du Château.
-- Les visuels de Chatty par niveau (validés par Idan le 31 décembre 2026) : la Cabane du bûcheron et la Guilde des
-  mineurs ont leur fond (`assets/village/fonds/<code>-NN.webp`, 1664 × 936) et leur vignette au tableau
-  (`assets/village/cartes/<code>-NN.webp`, 480 × 270), de 01 à 10, selon le niveau du bâtiment, même pendant une
-  amélioration (`parchemin-ui.js`, `levelArt`). Sans salle (des lieux de travail, doc 11), elles n'ont pas de tableau
-  à elles : leur vignette est au tableau du Village. Une salle a son propre niveau et n'hérite jamais du décor de son
-  bâtiment.
+- Les visuels de Chatty par niveau (validés par Idan le 31 décembre 2026) : la Cabane du bûcheron, la Guilde des
+  mineurs et les ateliers du Forgeron, du Couturier, du Tanneur, du Bijoutier et du Pyrotechnicien
+  (Idan84/Mercenaires#1157 à #1161) ont leur fond (`assets/village/fonds/<code>-NN.webp`, 1664 × 936) et leur
+  vignette au tableau (`assets/village/cartes/<code>-NN.webp`, 480 × 270), de 01 à 10, selon le niveau du bâtiment,
+  même pendant une amélioration (`parchemin-ui.js`, `levelArt`). Leur carte de la liste Construction montre la
+  vignette du niveau 10 (`image_construction`). L'Ébéniste attend encore les siens. Sans salle (des lieux de travail,
+  doc 11), ces lieux n'ont pas de tableau à eux : leur vignette est au tableau du Village. Une salle a son propre
+  niveau et n'hérite jamais du décor de son bâtiment.
 
 ## À venir
 

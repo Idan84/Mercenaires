@@ -1658,7 +1658,7 @@
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Forgeron",
       "image_amelioration": null,
-      "image_construction": null,
+      "image_construction": "assets/village/cartes/blacksmith-10.webp",
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": {
@@ -1691,7 +1691,7 @@
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Pyrotechnicien",
       "image_amelioration": null,
-      "image_construction": null,
+      "image_construction": "assets/village/cartes/pyrotechnist-10.webp",
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": {
@@ -1724,7 +1724,7 @@
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Couturier",
       "image_amelioration": null,
-      "image_construction": null,
+      "image_construction": "assets/village/cartes/tailor-10.webp",
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": {
@@ -1784,7 +1784,7 @@
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Bijoutier",
       "image_amelioration": null,
-      "image_construction": null,
+      "image_construction": "assets/village/cartes/jeweler-10.webp",
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": {
@@ -1817,7 +1817,7 @@
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Tanneur",
       "image_amelioration": null,
-      "image_construction": null,
+      "image_construction": "assets/village/cartes/tanner-10.webp",
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": {

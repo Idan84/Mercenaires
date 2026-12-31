@@ -286,10 +286,13 @@ run('openBuildingPage("terror_cave")');
 html=box.innerHTML;
 assert.doesNotMatch(html,/stn-detail|cd-titre/);
 assert.match(html,/<b>Améliorer la Caverne<\/b>/);
-// La Cabane et la Guilde (Chatty, Idan84/Mercenaires#1153 et #1154) : de simples lieux de travail, sans salle (Idan,
-// 2026-12-31) ; leur fond suit le niveau du bâtiment, de 01 à 10, et leur vignette est au tableau du Village ; rien au
-// niveau 0. Ni tableau de salles, ni « Construire une salle », ni « À l'entraînement » : leurs ouvriers.
-for(const code of ["lumber_camp","miners_guild"]){
+// La Cabane et la Guilde (Chatty, Idan84/Mercenaires#1153 et #1154), puis cinq ateliers (#1157 à #1161) : de simples
+// lieux de travail, sans salle (Idan, 2026-12-31) ; leur fond suit le niveau du bâtiment, de 01 à 10, et leur vignette
+// est au tableau du Village ; rien au niveau 0. Ni tableau de salles, ni « Construire une salle », ni « À
+// l'entraînement » : leurs ouvriers. L'Ébéniste attend ses visuels : la case d'attente.
+assert.equal(run(`parcheminUi.levelArt("cabinetmaker",3,"fonds")`),null);
+const campRows=JSON.parse(fs.readFileSync(path.join(web,"..","data","reference","camp-buildings.json"),"utf8")).rows;
+for(const code of ["lumber_camp","miners_guild","blacksmith","tailor","tanner","jeweler","pyrotechnist"]){
   assert.equal(run(`parcheminUi.levelArt("${code}",0,"fonds")`),null);
   for(let n=1;n<=10;n++){
     levels[code]=n;
@@ -300,8 +303,10 @@ for(const code of ["lumber_camp","miners_guild"]){
     assert.equal(run(`parcheminUi.levelArt("${code}",${n},"cartes")`),carte);
   }
   html=box.innerHTML;
-  assert.doesNotMatch(html,/class="tableau-lieux"|data-training-plans|data-presence-open="(lumber_camp|miners_guild)"/,code);
+  assert.doesNotMatch(html,new RegExp(`class="tableau-lieux"|data-training-plans|data-presence-open="${code}"`),code);
+  // Sa carte de la liste Construction : la vignette du niveau 10.
+  assert.equal(campRows.find(r=>r.code===code).image_construction,`assets/village/cartes/${code}-10.webp`,code);
   // Le bâtiment seul : pas de menu du lieu dans la barre du bas (screen-ui.js : il en faut deux).
   assert.equal(JSON.parse(run(`JSON.stringify(trainingBuildingUi.places(game.campaign,"${code}"))`)).length,1,code);
 }
-console.log("Gabarit des bâtiments d'entraînement : Ludus, Cercle, Tour de guet, Caverne, Cabane, Guilde, Construction des salles, salles, menu du lieu, Échap OK");
+console.log("Gabarit des bâtiments d'entraînement : Ludus, Cercle, Tour de guet, Caverne, Cabane, Guilde, ateliers, Construction des salles, salles, menu du lieu, Échap OK");

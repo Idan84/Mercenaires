@@ -157,11 +157,13 @@ ui.renderCampBuildings();
 assert.ok(ui.constructionListEntries(game.campaign,"rooms").some(e=>e.code==="magic_room_lightning"&&e.group==="École de magie"));
 assert.deepEqual(ui.constructionListEntries(game.campaign,"room_upgrade").map(e=>e.code),["magic_room_fire","magic_room_water"]);
 ui.chooseConstructionList("room_upgrade");
-assert.match(elements["construction-list"].innerHTML,/<p class="construction-groupe">École de magie<\/p><button type="button" class="dorm-row dorm-row--action" data-camp-build="magic_room_fire" disabled>[\s\S]*?<b>Salle du Feu<\/b><small>École de magie : niveau 3 requis<\/small>[\s\S]*?<b>Salle de l’Eau<\/b><small>En chantier : niveau 2, prêt dans 3 jours<\/small>/);
+// Les salles par bâtiment (Idan, 2026-12-31 : « un mini menu à onglet ») : l'onglet de l'École, ses salles en grand.
+assert.match(elements["construction-list"].innerHTML,/<nav class="construction-onglets" aria-label="Bâtiments"><button type="button" data-construction-tab="École de magie" aria-pressed="true">École de magie<\/button><\/nav>/);
+assert.match(elements["construction-list"].innerHTML,/src="assets\/magic-school\/interiors\/Feu-10\.webp"[^>]*><div class="construction-texte"><h3>Salle du Feu<\/h3><p>École de magie : niveau 3 requis<\/p>[\s\S]*?data-camp-build="magic_room_fire" disabled>Améliorer<\/button>[\s\S]*?<h3>Salle de l’Eau<\/h3><p>En chantier : niveau 2, prêt dans 3 jours<\/p>/);
 // Pas assez de bois (1 000 au départ, Idan, 2026-12-30) : grisé, le montant en rouge.
 game.campaign.company.wood=500;
 ui.chooseConstructionList("upgrade");
-assert.match(elements["construction-list"].innerHTML,/data-camp-build="magic_school" disabled>[\s\S]*?<b>École de magie<\/b><small>Niveau 3 · \+3 places · Progrès plus rapides<\/small>[\s\S]*?dorm-cost--wood is-short/);
+assert.match(elements["construction-list"].innerHTML,/<h3>École de magie<\/h3><p>Niveau 3 · \+3 places · Progrès plus rapides<\/p><\/div><div class="construction-prix">[^]*?dorm-cost--wood is-short[^]*?data-camp-build="magic_school" disabled>Améliorer<\/button>/);
 ui.chooseConstructionList(null);
 // Ses salles bâties restent sur son parchemin : un état, pas un effet du niveau (parchemin-ui.js, effectLines).
 assert.match(company(),/École de magie<\/strong><span>Niveau 2 · 3 places<\/span>/);

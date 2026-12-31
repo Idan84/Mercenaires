@@ -113,7 +113,10 @@ const parcheminUi=(()=>{
     const part=b=>typeof b==="string"?one(b):group(b);
     const avant=(page.avant||[]).map(part).filter(Boolean).join("");
     // Le sous-titre : celui de la page ; null, sous_titre_niveau ; "" (le panneau Construction du Dortoir), aucun.
-    const titre=`<p class="titre-carte" tabindex="-1">${esc(page.titre||row.nom)}</p>${page.sous_titre===""?"":one(page.sous_titre||"sous_titre_niveau")}`;
+    // L'accroche (Idan, 2026-12-31, Construction : « Alors Capitaine, on bâtit quoi aujourd'hui ? »), seule exception à
+    // « rien sous le nom » : une phrase de la page, en italique fin.
+    const accroche=page.accroche?`<p class="accroche">${esc(page.accroche)}</p>`:"";
+    const titre=`<p class="titre-carte" tabindex="-1">${esc(page.titre||row.nom)}</p>${page.sous_titre===""?"":one(page.sous_titre||"sous_titre_niveau")}${accroche}`;
     const head=page.entete===null?titre:`<${page.entete||"header"}>${titre}</${page.entete||"header"}>`;
     const body=(page.briques||[]).map(part).filter(Boolean).join("\n      ");
     const classes=[page.classe,ctx.classes].filter(Boolean).join(" "),tag=page.balise||"aside";

@@ -258,7 +258,9 @@ ui.chooseConstructionList("upgrade");
 assert.equal($("construction-list").hidden,false);
 assert.match(company(),/data-construction-list="upgrade" aria-pressed="true"/);
 assert.match(list(),/^<div class="dorm-sheet parchemin dorm-build-sheet construction-liste">\s*<p class="titre-carte" tabindex="-1">Bâtiments à améliorer<\/p>\s*<button type="button" class="sheet-close croix" data-construction-list-close aria-label="Fermer la liste">×<\/button>\s*<label class="build-slaves"/);
-assert.match(list(),/data-open-dormitory-build>[\s\S]*?<b>Dortoir<\/b><small>Niveau 0 · 0 \/ 25 places occupées<\/small>/);
+// En grand (Idan, 2026-12-31) : le Dortoir, l'image de sa dernière qualité (« effet Big Mac »), le bouton capitaine.
+assert.match(list(),/<article class="construction-carte"><img class="construction-image" src="assets\/dormitory\/dortoir-10\.jpg"[^>]*><div class="construction-texte"><h3>Dortoir<\/h3><p>Niveau 0 · 0 \/ 25 places occupées<\/p><\/div><div class="construction-prix"><\/div><button type="button" class="cap-btn cap-btn--plein construction-bouton" data-open-dormitory-build>Améliorer<\/button><\/article>/);
+assert.match(list(),/data-construction-step="-1" aria-label="Précédents" disabled>‹<\/button>[\s\S]*data-construction-step="1" aria-label="Suivants" disabled>›<\/button>/,"une seule page : les deux flèches grisées");
 assert.doesNotMatch(list(),/data-dorm-expand|data-dorm-quality/,"les chantiers du Dortoir se lancent au Dortoir");
 ui.chooseConstructionList("upgrade");
 assert.equal($("construction-list").hidden,true,"un second clic la ferme");
@@ -348,14 +350,14 @@ assert.ok(!sheet().includes("dorm-work")&&build().includes("dorm-work"),"le chan
 assert.match(dormitory(),/data-dorm-expand disabled>[\s\S]*data-dorm-quality disabled>[\s\S]*data-dorm-quarter disabled data-bulle=/,"pas de second chantier");
 assert.match(dormitory(),/data-open-camp-scene="mercenaries" data-destination="Mes mercenaires">/,"ses mercenaires, toujours");
 ui.chooseConstructionList("upgrade");
-assert.match(list(),/<b>Dortoir<\/b><small>Chantier en cours<\/small>/,"le chantier se voit aussi dans Construction");
+assert.match(list(),/<h3>Dortoir<\/h3><p>Chantier en cours<\/p>/,"le chantier se voit aussi dans Construction");
 rules.advanceTime(game.campaign,1);
 ui.renderCampBuildings();
 assert.match(dormitory(),/prêtes dans 1 jour\./);
 rules.advanceTime(game.campaign,1);
 game.campaign.company.gold=300;
 ui.renderCampBuildings();
-assert.match(list(),/<b>Dortoir<\/b><small>Niveau 0 · 0 \/ 30 places occupées<\/small>/);
+assert.match(list(),/<h3>Dortoir<\/h3><p>Niveau 0 · 0 \/ 30 places occupées<\/p>/);
 assert.doesNotMatch(list(),/Chantier en cours/);
 ui.chooseConstructionList(null);
 assert.match(dormitory(),row("data-dorm-expand",'<span class="dorm-cost"><img src="assets/hud/picto-or.webp" alt="">120<'));

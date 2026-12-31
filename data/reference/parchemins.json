@@ -48,6 +48,10 @@
       "source": "La brique du sous-titre de l'en-tête ; null = sous_titre_niveau (le sous-titre de niveau et ses lignes ; pas encore bâti, son état) ; \"\" = aucun sous-titre"
     },
     {
+      "key": "accroche",
+      "source": "Une phrase sous le titre, en italique fin (Idan, 2026-12-31, Construction : « Alors Capitaine, on bâtit quoi aujourd'hui ? ») ; null = aucune (la règle : rien sous le nom)"
+    },
+    {
       "key": "briques",
       "source": "Les briques sous l'en-tête, dans l'ordre ; une liste dans la liste = un menu"
     },
@@ -79,6 +83,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "maitre",
         [
@@ -111,6 +116,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         [
           "entrainement"
@@ -133,6 +139,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "maitre",
         [
@@ -159,6 +166,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         [
           "entrainement",
@@ -183,6 +191,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         [
           "prisonniers",
@@ -206,6 +215,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "medecin",
         "blesses",
@@ -227,6 +237,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "fatigues",
         "ameliorer"
@@ -247,6 +258,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "entrainement",
         "ameliorer"
@@ -269,6 +281,7 @@
         "repli"
       ],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         {
           "menu": [
@@ -298,6 +311,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": "sous_titre_salle_ecole",
+      "accroche": null,
       "briques": [
         {
           "menu": [
@@ -326,6 +340,7 @@
       "entete": null,
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "plat_nom",
         "plat_image",
@@ -357,6 +372,7 @@
       "entete": null,
       "avant": [],
       "sous_titre": "sous_titre_dortoir",
+      "accroche": null,
       "briques": [
         "jauge_dortoir",
         "quartiers_dortoir",
@@ -388,6 +404,7 @@
       "entete": null,
       "avant": [],
       "sous_titre": "",
+      "accroche": null,
       "briques": [
         "fermer_construction",
         "chantier_dortoir",
@@ -420,13 +437,15 @@
       "entete": null,
       "avant": [],
       "sous_titre": "",
+      "accroche": "« Alors, Capitaine, on bâtit quoi aujourd’hui ? »",
       "briques": [
         {
           "menu": [
             "construction_batiments",
             "amelioration_batiments",
             "construction_salles",
-            "amelioration_salles"
+            "amelioration_salles",
+            "conseil_intendant"
           ],
           "balise": "div",
           "classe": "dorm-rows",
@@ -449,6 +468,7 @@
       "entete": null,
       "avant": [],
       "sous_titre": "",
+      "accroche": null,
       "briques": [
         "fermer_liste_construction",
         "esclaves",
@@ -477,6 +497,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": "",
+      "accroche": null,
       "briques": [],
       "tableau": null
     },
@@ -499,6 +520,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         [
           "ouvriers",
@@ -522,6 +544,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": "",
+      "accroche": null,
       "briques": [],
       "tableau": [
         "lumber_camp",

@@ -20,19 +20,27 @@ l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
 
 - **Le parchemin commun, à gauche** (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres »), sur le
   fond de Chatty, Cruxor sur le chantier (`assets/construction/fond.webp`). Son bouton de la barre du bas : le casque de
-  chantier de Chatty. La fenêtre s'appelle **Construction**, comme son bouton.
-- **Quatre cartes** (Idan : « On y met 4 boutons à gauche ») : **Bâtiments à construire**, **Bâtiments à améliorer**,
-  **Salles à construire**, **Salles à améliorer**, chacune avec son nombre ; une liste vide est grisée. Chacune ouvre à
-  droite le parchemin de sa liste (« Chacun ouvre un parchemin et là on va avoir un travail graphique et
-  rédactionnel ») ; un second clic ou la croix le referme.
-- **En attendant ce travail**, chaque ligne est la carte d'action de la brique « Améliorer » (doc 23) : le nom du lieu,
-  ce que le niveau apporte (à améliorer, le niveau visé devant), le prix ; un clic lance le chantier. Le chantier en
-  cours, une condition de niveau ou la salle du même bâtiment en chantier la grisent. Quatre lignes par page, et la
-  case « Faire venir des esclaves » en tête.
+  chantier de Chatty. La fenêtre s'appelle **Construction**, comme son bouton. Sous le titre, l'accroche « Alors,
+  Capitaine, on bâtit quoi aujourd'hui ? », en italique fin (doc 23).
+- **Cinq cartes** (Idan : « On y met 4 boutons à gauche ») : **Bâtiments à construire**, **Bâtiments à améliorer**,
+  **Salles à construire**, **Salles à améliorer**, chacune avec son nombre ; une liste vide est grisée. Puis
+  **Demander conseil à son intendant** (« On ajoute un 5ème bouton à gauche »), grisé : ce qu'il conseille reste à
+  définir.
+- **Chaque liste s'ouvre en grand**, sur toute la largeur à droite (« Les s'ouvrent en grand sur tout la largeur ») ;
+  un second clic ou la croix la referme. **Trois grandes cartes par page**, une flèche de chaque côté (« On fait 3
+  grandes cartes par page avec des fleches de slider »). Chaque carte : en haut, **l'image du lieu à son dernier
+  niveau** (« Chaque grande vue a toujours en haut une image 16:9 du batiment au dernier niveau (effet Big Mac !) » ;
+  `camp-buildings.json`, `image_construction`, sinon la case d'attente) ; son nom et ce que le niveau apporte (à
+  améliorer, le niveau visé devant) ; en dessous, **le prix** (« En dessous de l'image les infos de prix »), ou le
+  chantier en cours ; et **le bouton capitaine**, « Construire » ou « Améliorer » (« un gros bouton capitaine avec
+  construite »). Le chantier en cours, une condition de niveau ou la salle du même bâtiment en chantier le grisent. La
+  case « Faire venir des esclaves » est en tête.
+- **Les salles, par bâtiment** (« il faut qu'on fasse un mini menu à onglet ou autre pour les batiments, pour voir les
+  salles uniquement dans la page de leur batiment ») : un onglet par bâtiment, ses salles seules.
 - **Les bâtiments** : ceux qui ont un prix, ateliers du Village compris. **Le Dortoir**, en tête des bâtiments à
   améliorer, ouvre son propre parchemin Construction (§4).
-- **Les salles** : celles des bâtiments construits, sous le nom de leur bâtiment ; **la Cantine et la Cave**, salles de
-  la Taverne, sous « Taverne ».
+- **Les salles** : celles des bâtiments construits ; **la Cantine et la Cave**, salles de la Taverne, sous l'onglet
+  « Taverne ».
 - **La page d'un bâtiment garde ce qui lui est propre** (Idan, 2026-12-23 : « tout ce qui est propre aux salles devrait
   pas aller dans les salles ? Comme pour le dortoir ? ») : son amélioration et ses salles s'y font aussi, son poste s'y
   nomme. La Cantine s'améliore aussi sur son écran.

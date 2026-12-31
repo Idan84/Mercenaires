@@ -42,6 +42,9 @@ Construction (sa carte, la bulle de son nom). Ne pas tout dire est un choix (Ida
 à mettre des principes, surtout que des valeurs peuvent encore changer ») : les chiffres iront dans des bulles ou une
 encyclopédie.
 
+**L'accroche**, seule exception : une phrase de la page (`accroche`), en italique fin, sous le titre ; aujourd'hui,
+Construction (Idan, 2026-12-31 : « Alors Capitaine, on bâtit quoi aujourd'hui ? - Police fine en italique »).
+
 Les lignes d'effet du lieu (`camp-buildings.json`, `effets_niveau`) restent hors des parchemins : la ligne d'état des
 salles (Construction) et le journal du matin. Leurs variables, tirées des règles (une ligne dont une variable n'a pas
 de valeur, une fatigue de 0, ne s'affiche pas) :
@@ -102,8 +105,9 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `amelioration_batiments` | « Bâtiments à améliorer », leur nombre (le Dortoir compris) ; ouvre sa liste | Jamais | Les bâtiments bâtis, sauf au niveau maximal |
 | `construction_salles` | « Salles à construire », leur nombre ; ouvre sa liste | Jamais (grisée sans salle, « Aucune ») | Les salles des bâtiments bâtis, la Cantine et la Cave |
 | `amelioration_salles` | « Salles à améliorer », leur nombre ; ouvre sa liste | Jamais (grisée sans salle) | Les salles bâties, sauf au niveau maximal |
+| `conseil_intendant` | « Demander conseil à son intendant », grisé : à venir | Jamais | — |
 | `fermer_liste_construction` | La croix de la liste de Construction | Jamais | — |
-| `liste_construction` | La liste ouverte, quatre lignes par page : la carte d'action de la brique `ameliorer`, le nom du lieu en titre (à améliorer, le niveau visé devant ce qu'il apporte) ; les salles sous le nom de leur bâtiment ; le Dortoir en tête des bâtiments à améliorer, qui ouvre son parchemin Construction | Aucune liste ouverte | `camp-buildings.json`, les règles (chantier, prix, condition) |
+| `liste_construction` | La liste ouverte en grand : trois grandes cartes par page entre deux flèches ; chacune, l'image du lieu à son dernier niveau (l'effet Big Mac), son nom, ce que le niveau apporte (à améliorer, le niveau visé devant), son prix ou son chantier, le bouton capitaine (« Construire », « Améliorer ») ; les salles, un onglet par bâtiment ; le Dortoir en tête des bâtiments à améliorer, qui ouvre son parchemin Construction | Aucune liste ouverte | `camp-buildings.json` (`image_construction`), les règles (chantier, prix, condition) |
 | `filet` | Le filet de la charte, effilé aux deux bouts | Jamais | — |
 | `esclaves` | « Faire venir des esclaves » (or +50 %, durée divisée par 2) | Jamais | La case des chantiers |
 | `ameliorer` | La brique « Améliorer » : image, titre, ligne (toujours une : la phrase du bâtiment, un principe sans chiffre), prix, esclaves (doc 11) | Jamais : sa ligne dit le chantier en cours ou le niveau maximal | `camp-buildings.json` (`dans_la_phrase`, `image_amelioration`, `amelioration`), les règles |
@@ -125,8 +129,8 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `cantine` | La Cantine (article, titre « Cantine », sans header) | `plat_nom`, `plat_image`, `plat_phrase`, `changer_menu`, section « Amélioration de la Cantine » (`boissons`, `ameliorer`) |
 | `dortoir` | Le Dortoir (div, sans header ; sous-titre `sous_titre_dortoir`) | `jauge_dortoir`, `quartiers_dortoir`, `lieutenants_dortoir`, `filet`, groupe (`mes_mercenaires`, `construction_dortoir`) |
 | `construction_dortoir` | Le parchemin Construction du Dortoir (sans sous-titre) | `fermer_construction`, `chantier_dortoir`, `esclaves`, groupe (`agrandir_dortoir`, `ameliorer_dortoir`, `quartier_dortoir`, `chambre_vip`) |
-| `construction` | Construction (div, titre « Construction », sans sous-titre), sur le fond de Chatty | groupe (`construction_batiments`, `amelioration_batiments`, `construction_salles`, `amelioration_salles`) |
-| `construction_liste` | La liste ouverte à droite (son titre : celui de la liste ; sans sous-titre) | `fermer_liste_construction`, `esclaves`, groupe (`liste_construction`) |
+| `construction` | Construction (div, titre « Construction », sans sous-titre ; l'accroche « Alors, Capitaine, on bâtit quoi aujourd'hui ? »), sur le fond de Chatty | groupe (`construction_batiments`, `amelioration_batiments`, `construction_salles`, `amelioration_salles`, `conseil_intendant`) |
+| `construction_liste` | La liste ouverte en grand, sur toute la largeur à droite (son titre : celui de la liste ; sans sous-titre) | `fermer_liste_construction`, `esclaves`, groupe (`liste_construction`) |
 | `atelier` | L'atelier du Village sans métier : l'Enchanteur (sans sous-titre) | aucune pour l'instant |
 | `atelier_metier` | Les six ateliers de métier du Village : Ébéniste, Forgeron, Pyrotechnicien, Couturier, Bijoutier, Tanneur (au gabarit des bâtiments d'entraînement, doc 11) | menu (`ouvriers` : « À l’atelier », `fabriquer`), `ameliorer` |
 | `village` | Le Village (titre « Village », sans sous-titre) ; tableau : la Cabane du bûcheron, la Guilde des mineurs, le Labo d'alchimie, puis les sept ateliers | aucune pour l'instant |

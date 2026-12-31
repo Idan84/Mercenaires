@@ -520,20 +520,22 @@ function campBuildingCard(c,code){
 
 // Construction en parchemin (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres. On y met 4 boutons à
 // gauche : Bâtiments à construire, Bâtiments à améliorer, Salles à construire, Salles à améliorer. Chacun ouvre un
-// parchemin et là on va avoir un travail graphique et rédactionnel ») : le parchemin à gauche, sur le fond de Chatty
-// (Cruxor sur le chantier), et ses quatre cartes ; chacune ouvre à droite le parchemin de sa liste, comme la Construction
-// du Dortoir (pages « construction » et « construction_liste » de parchemins.json). En attendant ce travail, chaque
-// ligne de liste est la carte d'action des parchemins : le lieu, ce que le niveau apporte, son prix ; un clic lance le
-// chantier (un chantier par bâtiment, une salle à la fois). Les bâtiments : ceux qui ont un prix (pas les ateliers du
-// Village, Idan, 2026-12-30) ; le Dortoir s'améliore par son propre parchemin Construction. Les salles : celles des
-// bâtiments construits, et celles de la Taverne (la Cantine, la Cave), rangées sous leur bâtiment.
-let constructionList=null,constructionPage=0;
-const CONSTRUCTION_PER_PAGE=4;
+// parchemin ») : le parchemin à gauche, sur le fond de Chatty (Cruxor sur le chantier), son accroche, ses quatre cartes
+// et « Demander conseil à son intendant » (à venir) ; chaque liste s'ouvre en grand, sur toute la largeur à droite
+// (pages « construction » et « construction_liste » de parchemins.json) : trois grandes cartes par page et des flèches
+// (« On fait 3 grandes cartes par page avec des fleches de slider ») ; chacune, l'image du lieu à son dernier niveau
+// (« effet Big Mac ! », camp-buildings.json, image_construction ; sinon la case d'attente), son nom, ce que le niveau
+// apporte, son prix, et le bouton capitaine (« un gros bouton capitaine avec construire »). Les salles, par bâtiment
+// (« un mini menu à onglet […] pour voir les salles uniquement dans la page de leur batiment ») : les salles des
+// bâtiments construits, la Cantine et la Cave sous la Taverne. Les bâtiments : ceux qui ont un prix (pas l'Enchanteur) ;
+// le Dortoir s'améliore par son propre parchemin Construction. Un chantier par bâtiment, une salle à la fois.
+let constructionList=null,constructionPage=0,constructionTab=null;
+const CONSTRUCTION_PER_PAGE=3;
 const CONSTRUCTION_LISTS={
-  build:{title:"Bâtiments à construire",noun:"bâtiment"},
-  upgrade:{title:"Bâtiments à améliorer",noun:"bâtiment"},
-  rooms:{title:"Salles à construire",noun:"salle"},
-  room_upgrade:{title:"Salles à améliorer",noun:"salle"}
+  build:{title:"Bâtiments à construire",noun:"bâtiment",action:"Construire"},
+  upgrade:{title:"Bâtiments à améliorer",noun:"bâtiment",action:"Améliorer"},
+  rooms:{title:"Salles à construire",noun:"salle",action:"Construire"},
+  room_upgrade:{title:"Salles à améliorer",noun:"salle",action:"Améliorer"}
 };
 // Chaque lieu à construire ou à améliorer : son code, sa ligne, son niveau ; group, le bâtiment des salles.
 function constructionEntries(c){
@@ -564,37 +566,50 @@ parcheminBrique("construction_batiments",({c})=>constructionMenuRow(c,"build"));
 parcheminBrique("amelioration_batiments",({c})=>constructionMenuRow(c,"upgrade"));
 parcheminBrique("construction_salles",({c})=>constructionMenuRow(c,"rooms"));
 parcheminBrique("amelioration_salles",({c})=>constructionMenuRow(c,"room_upgrade"));
+// « On ajoute un 5ème bouton à gauche : Demander conseil à son intendant » : ce qu'il conseille reste à définir.
+parcheminBrique("conseil_intendant",()=>dormitoryRow({attr:"data-construction-advice",icon:null,title:"Demander conseil à son intendant",
+  sub:"À venir",disabled:true}));
 parcheminBrique("fermer_liste_construction",()=>'<button type="button" class="sheet-close croix" data-construction-list-close aria-label="Fermer la liste">×</button>');
-// Une ligne de liste : la carte d'action de la brique « Améliorer » (campOffer), le nom du lieu en titre ; à améliorer,
-// le niveau visé devant ce qu'il apporte.
-function constructionRow(c,{code,row,level}){
-  const offer=campOffer(c,code),icon=row.image_amelioration||null;
-  if(offer.work||!offer.next) return dormitoryRow({attr:"",icon,title:row.nom,disabled:true,
+// Une grande carte : l'image du dernier niveau, le nom, la ligne, le prix (ou le chantier) et le bouton capitaine.
+function constructionCardHtml({art,name,sub,price="",button}){
+  const image=art?`<img class="construction-image" src="${esc(art)}" alt="" loading="lazy" decoding="async">`:imageWaiting("construction-image");
+  return `<article class="construction-carte">${image}<div class="construction-texte"><h3>${esc(name)}</h3><p>${esc(sub)}</p></div>`+
+    `<div class="construction-prix">${price}</div>${button}</article>`;
+}
+function constructionCard(c,{code,row,level}){
+  const offer=campOffer(c,code),action=CONSTRUCTION_LISTS[constructionList]?.action||"Construire";
+  const button=disabled=>`<button type="button" class="cap-btn cap-btn--plein construction-bouton" data-camp-build="${esc(code)}"${disabled?" disabled":""}>${action}</button>`;
+  if(offer.work||!offer.next) return constructionCardHtml({art:row.image_construction,name:row.nom,button:button(true),
     sub:offer.work?`En chantier : niveau ${fmt(offer.work.level)}, prêt dans ${campDays(offer.work.endDay-c.day)}`:"Niveau maximal"});
   const sub=level&&!offer.next.locked&&!offer.next.busy?[`Niveau ${fmt(offer.next.level)}`,offer.sub].filter(Boolean).join(" · "):offer.sub;
-  return dormitoryRow({attr:`data-camp-build="${esc(code)}"`,icon,title:row.nom,sub,gold:offer.cost.gold,wood:offer.cost.wood,
-    stone:offer.cost.stone,days:offer.cost.days,short:offer.lack,disabled:offer.disabled});
+  return constructionCardHtml({art:row.image_construction,name:row.nom,sub,price:campCostIcons(offer.cost,offer.lack),button:button(offer.disabled)});
 }
-// Le Dortoir, en tête des bâtiments à améliorer : il ouvre son parchemin Construction (agrandir, améliorer, quartiers).
-function constructionDormitoryRow(c){
+// Le Dortoir, en tête des bâtiments à améliorer : l'image de sa dernière qualité ; il ouvre son parchemin Construction.
+function constructionDormitoryCard(c){
   const quality=campaignRules().dormitoryQuality(c);
-  return dormitoryRow({attr:"data-open-dormitory-build",icon:null,title:"Dortoir",chevron:true,
-    sub:c.company.camp.construction?"Chantier en cours":`Niveau ${fmt(quality.niveau)} · ${dormitoryPlacesLine(c)}`});
+  const best=(game.referenceData?.dormitoryQuality?.rows||[]).slice().sort((a,b)=>a.niveau-b.niveau).at(-1)?.image;
+  return constructionCardHtml({art:best?DORMITORY_ART_DIR+best:null,name:"Dortoir",
+    sub:c.company.camp.construction?"Chantier en cours":`Niveau ${fmt(quality.niveau)} · ${dormitoryPlacesLine(c)}`,
+    button:'<button type="button" class="cap-btn cap-btn--plein construction-bouton" data-open-dormitory-build>Améliorer</button>'});
 }
-// La liste ouverte, par pages : les salles sous le nom de leur bâtiment, repris en tête de page.
+// La liste ouverte : les onglets des bâtiments (salles), trois cartes par page, les flèches de part et d'autre.
 parcheminBrique("liste_construction",({c})=>{
   if(!constructionList) return "";
-  const rows=[...(constructionList==="upgrade"?[{html:constructionDormitoryRow(c)}]:[]),
-    ...constructionListEntries(c,constructionList).map(e=>({group:e.group,html:constructionRow(c,e)}))];
-  const pages=Math.max(1,Math.ceil(rows.length/CONSTRUCTION_PER_PAGE));
+  let entries=constructionListEntries(c,constructionList),tabs="";
+  if(constructionList==="rooms"||constructionList==="room_upgrade"){
+    const groups=[...new Set(entries.map(e=>e.group))];
+    if(!groups.includes(constructionTab)) constructionTab=groups[0]||null;
+    tabs=`<nav class="construction-onglets" aria-label="Bâtiments">${groups.map(g=>
+      `<button type="button" data-construction-tab="${esc(g)}" aria-pressed="${g===constructionTab}">${esc(g)}</button>`).join("")}</nav>`;
+    entries=entries.filter(e=>e.group===constructionTab);
+  }
+  const cards=[...(constructionList==="upgrade"?[constructionDormitoryCard(c)]:[]),...entries.map(e=>constructionCard(c,e))];
+  const pages=Math.max(1,Math.ceil(cards.length/CONSTRUCTION_PER_PAGE));
   constructionPage=Math.min(Math.max(0,constructionPage),pages-1);
-  let last=null;
-  const html=rows.slice(constructionPage*CONSTRUCTION_PER_PAGE,(constructionPage+1)*CONSTRUCTION_PER_PAGE).map(r=>{
-    const head=r.group&&r.group!==last?`<p class="construction-groupe">${esc(r.group)}</p>`:"";
-    last=r.group;
-    return head+r.html;
-  }).join("");
-  return html+campPages(constructionPage,pages,'data-construction-step="-1"','data-construction-step="1"');
+  const arrow=(step,label,off)=>`<button type="button" class="construction-fleche" data-construction-step="${step}" aria-label="${label}"${off?" disabled":""}>${step<0?"‹":"›"}</button>`;
+  return tabs+`<div class="construction-slider">${arrow(-1,"Précédents",constructionPage===0)}<div class="construction-cartes">`+
+    cards.slice(constructionPage*CONSTRUCTION_PER_PAGE,(constructionPage+1)*CONSTRUCTION_PER_PAGE).join("")+
+    `</div>${arrow(1,"Suivants",constructionPage>=pages-1)}</div>`;
 });
 function renderCampBuildings(){
   const box=$("camp-buildings"),c=game.campaign;
@@ -612,6 +627,12 @@ function renderCampBuildings(){
 }
 function chooseConstructionList(key){
   constructionList=CONSTRUCTION_LISTS[key]&&constructionList!==key?key:null;
+  constructionPage=0;
+  constructionTab=null;
+  renderCampBuildings();
+}
+function chooseConstructionTab(group){
+  constructionTab=group;
   constructionPage=0;
   renderCampBuildings();
 }
@@ -961,6 +982,7 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-camp-build]")) buildCampBuilding(event.target.closest("[data-camp-build]").dataset.campBuild);
     else if(event.target.closest("[data-construction-list]")) chooseConstructionList(event.target.closest("[data-construction-list]").dataset.constructionList);
     else if(event.target.closest("[data-construction-list-close]")) chooseConstructionList(null);
+    else if(event.target.closest("[data-construction-tab]")) chooseConstructionTab(event.target.closest("[data-construction-tab]").dataset.constructionTab);
     else if(event.target.closest("[data-construction-step]")){ constructionPage+=Number(event.target.closest("[data-construction-step]").dataset.constructionStep);renderCampBuildings(); }
     // En arrivant au Dortoir, son parchemin Construction se referme (screen-ui.js) : on l'ouvre une fois la scène changée.
     else if(event.target.closest("[data-open-dormitory-build]")){ openCampScene("dormitory");setDormitoryBuild(true); }

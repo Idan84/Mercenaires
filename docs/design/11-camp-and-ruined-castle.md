@@ -546,14 +546,13 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
 - **Le parchemin de garde du corps** (V5 validée le 31 décembre 2026) porte la mention « Poste à pourvoir » juste
   au-dessus du titre de l'annonce, uniquement en présence d'une offre. Sous le récit, les « Exigences de la maison »
   utilisent les 50 libellés courts de `guard-contract-copy.json`. Le survol ou le focus au clavier révèle les conditions
-  exactes et les seuils du contrat. Au niveau 1, toute cette rubrique disparaît. Quand le genre et un peuple précis
-  sont exigés ensemble, une seule étiquette les résume (« Gobeline recherchée »). Les 20 formulations possibles
-  conservent les deux critères de sélection. Sans genre imposé, le peuple seul suffit (« Gobelins uniquement »).
-  Le montant quotidien et le bouton Capitaine « Affecter » restent côte à côte. Avec une offre, les gardes déjà en
-  poste occupent une rangée de cinq par page. Sans offre, le registre garde ses dix places par page.
-  « Affecter » ne montre que ceux qui remplissent les prérequis (« pour le bouton affecter, on peut directement filtrer les
-  mercenaires qui répondent aux critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à
-  affecter. ».
+  exactes et les seuils du contrat. Au niveau 1, toute cette rubrique disparaît. Quand le genre et un peuple précis sont
+  exigés ensemble, une seule étiquette les résume (« Gobeline recherchée »). Les 20 formulations possibles conservent
+  les deux critères de sélection. Sans genre imposé, le peuple seul suffit (« Gobelins uniquement »). Le montant
+  quotidien et le bouton Capitaine « Affecter » restent côte à côte. Avec une offre, les gardes déjà en poste occupent
+  une rangée de cinq par page. Sans offre, le registre garde ses dix places par page. « Affecter » ne montre que ceux
+  qui remplissent les prérequis (« pour le bouton affecter, on peut directement filtrer les mercenaires qui répondent
+  aux critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à affecter. ».
 - **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
   et, chaque matin payé, gagne **+1 de réputation** (`guard.daily.reputation` ; Idan, 2026-12-30 : « C'est pas
   beaucoup, mais c'est pas non plus une mission ou on tue des dragons ! ») et **10 XP** (`guard.daily.xp`) dans un

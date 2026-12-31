@@ -34,18 +34,19 @@ const trainingBuildingUi=(()=>{
   const PAGES=new Set(["batiment_entrainement","grange","cachot"]);
   // Le registre des montures de la Grange (barn-ui.js), s'il est chargé.
   const barn=()=>typeof barnUi!=="undefined"?barnUi:null;
-  // La carte du bâtiment (building-map-ui.js : le Ludus, l'Académie de la survie), si elle est chargée.
+  // La carte du bâtiment (building-map-ui.js), si elle est chargée.
   const map=()=>typeof buildingMapUi!=="undefined"?buildingMapUi:null;
   const handles=code=>PAGES.has(parcheminUi.pageOf(code)?.cle);
   function reset(){ map()?.cancel();room="";plans=false;barn()?.reset(); }
   const rooms=code=>parcheminUi.rooms(code);
   // Les décors suivent le niveau de chaque salle.
+  const roomFolders={ludus:"ludus",survival_academy:"academie",blade_circle:"cercle"};
   function roomBackground(c,code){
-    const folder=code==="ludus"?"ludus":code==="survival_academy"?"academie":"";
+    const folder=roomFolders[code];
     if(!folder||!room) return "none";
     const level=rules().buildingLevel(c,room);
     if(!level) return "none";
-    const name=room.replace(/^(ludus|survival)_/,"");
+    const name=room.replace(/^(ludus|survival|blade)_/,"");
     return `url("assets/${folder}/salles/${name}-${String(level).padStart(2,"0")}.webp")`;
   }
   // Le bâtiment et ses salles : le template des parchemins (parchemin-ui.js), d'après leur page.

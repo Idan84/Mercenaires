@@ -132,35 +132,27 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 assert.equal(run("trainingBuildingUi.back()"),false);
 
 // Chaque fond référencé doit exister. Une salle absente ne charge aucune illustration.
-levels.ludus=10;
-for(const name of ["force","endurance","speed","dodge","constitution"]){
-  const key="ludus_"+name;
-  for(let n=0;n<=10;n++){
-    levels[key]=n;
-    room(key);
-    const asset=`assets/ludus/salles/${name}-${String(n).padStart(2,"0")}.webp`;
-    assert.equal(box.style["--fond-salle"],n?`url("${asset}")`:"none");
-    if(n) assert.ok(fs.existsSync(path.join(web,asset)),asset);
+for(const [building,folder,prefix,names] of [
+  ["ludus","ludus","ludus",["force","endurance","speed","dodge","constitution"]],
+  ["blade_circle","cercle","blade",["long","dual","short","single"]],
+  ["survival_academy","academie","survival",["fire","cold","lightning","stealth","poison"]]
+]){
+  levels[building]=10;
+  run(`openBuildingPage("${building}")`);
+  for(const name of names){
+    const key=prefix+"_"+name;
+    for(let n=0;n<=10;n++){
+      levels[key]=n;
+      room(key);
+      const asset=`assets/${folder}/salles/${name}-${String(n).padStart(2,"0")}.webp`;
+      assert.equal(box.style["--fond-salle"],n?`url("${asset}")`:"none");
+      if(n) assert.ok(fs.existsSync(path.join(web,asset)),asset);
+    }
+    delete levels[key];
   }
-  delete levels[key];
+  room("hall");
+  assert.equal(box.style["--fond-salle"],"none");
 }
-room("hall");
-
-levels.survival_academy=10;
-run('openBuildingPage("survival_academy")');
-for(const name of ["fire","cold","lightning","stealth","poison"]){
-  const key="survival_"+name;
-  for(let n=0;n<=10;n++){
-    levels[key]=n;
-    room(key);
-    const asset=`assets/academie/salles/${name}-${String(n).padStart(2,"0")}.webp`;
-    assert.equal(box.style["--fond-salle"],n?`url("${asset}")`:"none");
-    if(n) assert.ok(fs.existsSync(path.join(web,asset)),asset);
-  }
-  delete levels[key];
-}
-room("hall");
-assert.equal(box.style["--fond-salle"],"none");
 // La carte de l'Académie (building-map-ui.js, data/reference/building-maps.json), comme la cour du Ludus : le décor de
 // son niveau, ses salles construites à leur niveau, rien pour une salle à 0 ; l'Académie 10 avec le Placard 1 et
 // l'Assommoir 8 (recette de Chatty) ; les ombres et la coupe à y = 970 ; pas de blason (Idan, 2026-12-28 : « Si tu

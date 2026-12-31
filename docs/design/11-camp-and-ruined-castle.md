@@ -417,19 +417,18 @@ autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne d
 « Ici rien de particulier, comme le Ludus ») l'Académie de la survie, le Labo d'alchimie, la Grange du dresseur et le
 Palais des plaisirs, avec ceux qui y travaillent (« Au Palais », une variante des mercenaires présents) ; et le Cachot :
 les prisonniers (« Au cachot ») et « Avoir une discussion approfondie », grisé, à venir. Leurs actions (apprendre,
-apprivoiser, corvées, cachot) passent par le menu Discuter de la fiche ; les montures restent à l'Intendance. La Cabane,
-la Guilde et la Cave gardent leur ancienne page pour l'instant. Ces parchemins sont écrits par le template des
-parchemins (doc 23).
+apprivoiser, corvées, cachot) passent par le menu Discuter de la fiche ; les montures restent à l'Intendance. La Cave
+garde son ancienne page pour l'instant. Ces parchemins sont écrits par le template des parchemins (doc 23).
 
 **La carte du bâtiment** (Idan, 2026-12-28 : « un module commun au Ludus et à l'Académie ») : la cour du Ludus,
 l'Académie de la survie et le Cercle des Fines Lames (Chatty, 2026-12-31 : dix palais et quarante calques ; les salles
 dessinées dans l'ordre Miroirs, Bal masqué, Boudoir, Salon de thé) ont leur décor à la place du fond noir. Le décor suit
 le niveau du bâtiment ; ses salles construites y sont posées, chacune à son propre niveau, et une salle à 0 n'y est pas.
 Au survol, la salle s'éclaire et sa bulle dit son nom, son niveau et le titre de ce niveau ; au clic, un léger zoom vers
-elle, puis la salle, sur le fond de son niveau. Le blason de la compagnie est teint dans la bannière du Ludus, pas sur
-le bouclier de l'Académie (Idan, 2026-12-28 : « Si tu vois que le blason marche pas, on ne le met pas »). Les autres
-bâtiments gardent le fond noir en attendant leur carte. Un seul format de données pour toutes les cartes :
-`building-maps.json` (catalogue des données).
+elle, puis la salle, sur le fond de son niveau (Cercle : les quarante fonds de Chatty, Idan84/Mercenaires#1152). Le
+blason de la compagnie est teint dans la bannière du Ludus, pas sur le bouclier de l'Académie (Idan, 2026-12-28 : « Si
+tu vois que le blason marche pas, on ne le met pas »). Les autres bâtiments gardent le fond noir en attendant leur
+carte. Un seul format de données pour toutes les cartes : `building-maps.json` (catalogue des données).
 
 **La brique « Améliorer »** (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles. On va
 mettre ça sur toutes les pages du jeu »), la même sur tous les parchemins (Dispensaire, Bains et Sauna, École et ses

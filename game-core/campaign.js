@@ -1645,7 +1645,8 @@
         if(ledgerRules) ledgerRules.addEarned(w.mercenary,"craft",w.gold,state.day);
         for(const item of w.items||[]) (w.mercenary.items||(w.mercenary.items=[])).push({...item,owner:w.mercenary.id,slot:null});
       }
-      for(const done of [lumber,mine,palace,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,done.xp,"travail");
+      // Dans un atelier, chacun la sienne : la compétence du métier selon ce qu'il forge (lumber.js).
+      for(const done of [lumber,mine,palace,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,w.xp||done.xp,"travail");
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.

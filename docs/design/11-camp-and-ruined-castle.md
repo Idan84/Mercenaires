@@ -622,7 +622,11 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   dès qu'il atteint la valeur d'un objet de la matière tiré au hasard (toutes familles d'objets), au tier
   **⌈niveau de l'atelier ÷ 2⌉** (« le T = Niveau de la forge / 2 » ; « il y aura des T5 […] un fall back sur T4 »),
   l'objet va dans **son sac**. Retiré de l'atelier, il perd ce qu'il avait accumulé.
-- Son livre de comptes note l'or sous « Artisanat ». Son XP viendra plus tard.
+- Son livre de comptes note l'or sous « Artisanat ».
+- **Son XP** (Idan, 2026-12-31 : « 0,5 XP par PO ») : chaque matin de travail, la compétence de son métier
+  gagne **0,5 XP par PO qu'il forge**, avant les débouchés : 44 XP pour un forgeron médian (88 PO), un point tous
+  les 8 jours environ, au rythme d'une salle d'entraînement sur l'année (47 → 98 en 365 jours). L'onglet Évolution
+  note « Travail ».
 - **La page** (pré-maquette, Idan, 2026-12-30 : « je te laisse faire les pages en mode premaquette ») : le gabarit
   de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent et ce que chacun
   rapportera demain, sa part des débouchés avec l'équipe de demain ; Idan, 2026-12-31 : « Ce qu'il rapporte ») et

@@ -38,7 +38,8 @@
 // - l'or : ce qu'ils forgent, au plus les débouchés, partagé au prorata de ce que chacun forge ;
 // - le surplus de chacun, divisé par 2 (« on divise le surplus/2 »), s'accumule ; dès qu'il atteint la valeur d'un objet
 //   de la matière tiré au hasard, au tier ⌈niveau de l'atelier ÷ 2⌉ (« le T = Niveau de la forge / 2 », le plus haut tier
-//   connu au plus), l'objet va dans son sac (campaign.js le lui donne).
+//   connu au plus), l'objet va dans son sac (campaign.js le lui donne) ;
+// - l'XP de son métier : 0,5 par PO qu'il forge, avant les débouchés (camp.craft.skill_xp_per_gold ; Idan, 2026-12-31).
 (function(root,factory){
   const Stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
   const Words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
@@ -95,7 +96,8 @@
       craftYield:k("camp.craft.yield",100),craftSkillRef:k("camp.craft.skill_ref",50),craftExponent:k("camp.craft.exponent",2),
       marketBase:k("camp.craft.market_base",50),marketGrowth:k("camp.craft.market_growth",1.5),marketFlat:k("camp.craft.market_flat",100),
       marketExtraShare:k("camp.craft.market_extra_share",0.5),
-      surplusShare:k("camp.craft.surplus_share",0.5),tierDivisor:k("camp.craft.tier_divisor",2)
+      surplusShare:k("camp.craft.surplus_share",0.5),tierDivisor:k("camp.craft.tier_divisor",2),
+      craftXpPerGold:k("camp.craft.skill_xp_per_gold",0.5)
     };
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
@@ -242,6 +244,8 @@
         const {cap,shares}=craftShares(state,report.map(r=>r.mercenary));
         let gold=0;
         report.forEach((r,i)=>Object.assign(r,shares[i]));
+        // L'XP de son métier : 0,5 par PO qu'il forge, avant les débouchés (Idan, 2026-12-31 : « 0,5 XP par PO »).
+        for(const r of report) r.xp={...(xpGains||{}),[METIER.competence]:r.output*C.craftXpPerGold};
         for(const r of report){
           gold+=r.gold;
           r.items=forgeItems(state,entryOf(state,r.id),r.output-r.gold);

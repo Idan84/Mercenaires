@@ -14,6 +14,7 @@ const {createTavernRules}=require("../game-core/tavern.js");
 const {createCampaignRules}=require("../game-core/campaign.js");
 const Lumber=require("../game-core/lumber.js");
 const Roles=require("../game-core/roles.js");
+const Progression=require("../game-core/progression.js");
 
 const ROOT=path.resolve(__dirname,"..");
 const source=fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8");
@@ -45,7 +46,8 @@ let seed=41;
 const genRandom=()=>((seed=(seed*16807)%2147483647)/2147483647);
 const generator=createGenerator(reference,{random:genRandom,nameGenerator:(people,id)=>people+" "+id});
 let dice=[];
-const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,
+const progression=Progression.createProgressionRules({reference});
+const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,progression,
   random:()=>dice.length?dice.shift():0});
 const forge=rules.craftWorkers.blacksmith;
 const captain=generator.createCaptain({id:1});
@@ -85,6 +87,11 @@ let done=morning.crafts.blacksmith;
 assert.deepEqual([done.workers.map(w=>[w.id,w.output,w.gold]),done.gold,done.market,done.tier,done.matiere],
   [[[a.id,88,88]],88,175,1,"Métal"]);
 assert.equal(a.ledger.earned.craft,88,"son livre de comptes : 88 PO d'artisanat");
+// L'XP de son métier (Idan, 2026-12-31 : « 0,5 XP par PO ») : 44 XP de Forge pour 88 PO forgés ; l'onglet Évolution
+// note « Travail ».
+assert.deepEqual(done.workers[0].xp,{Forge:44});
+assert.equal(a.xp.skills.craft.Forge-progression.xpForContinuous(47),44,"+44 XP de Forge");
+assert.ok(a.skills.craft.Forge>47&&a.skills.craft.Forge<47.2,"Forge 47 → 47,13");
 assert.equal(forge.entryOf(state,a.id).stock||0,0,"pas de surplus");
 // Un excellent forgeron (Forge 90 : 324 PO) bute sur les débouchés : 175 PO, et la moitié du surplus s'accumule.
 setForge(a,90);
@@ -127,9 +134,13 @@ b.recovery={kind:"wounded"};
 assert.deepEqual([a,b].map(m=>forge.craftEarnings(state,m)),[164,0],"l'autre blessé : seul, sous les 175");
 delete b.recovery;
 rules.advanceTime(state,1);
+// Leur Forge a monté ce matin (l'XP du métier) : on la remet à 64 pour mesurer le partage.
+assert.ok(a.skills.craft.Forge>64&&b.skills.craft.Forge>64,"ils progressent en forgeant");
+setForge(b,64);setForge(a,64);
 [morning]=rules.advanceTime(state,1);
 done=morning.crafts.blacksmith;
 assert.deepEqual(done.workers.map(w=>[w.output,w.gold]),[[164,131],[164,131]],"262,5 PO partagés");
+assert.deepEqual(done.workers.map(w=>w.xp),[{Forge:82},{Forge:82}],"l'XP sur ce qu'il forge, pas sur ce qu'il touche");
 assert.equal(done.market,263);
 
 // Le tier : ⌈niveau ÷ 2⌉, le plus haut connu (T4) au plus (« un fall back sur T4 »).
@@ -149,13 +160,12 @@ assert.equal(reference.characterSheetCopy.contrat.sources.craft,"Artisanat");
 const tanner=rules.craftWorkers.tanner;
 c.skills.craft["Travail du cuir"]=50;
 assert.equal(tanner.send(state,c.id).accepted,true);
-rules.advanceTime(state,1);
 [morning]=rules.advanceTime(state,1);
-assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold]),[[100,100]]);
+assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold,w.xp]),[[100,100,{"Travail du cuir":50}]]);
 assert.equal(matterOf(tanner.entryOf(state,c.id).next.item),"Cuir");
 
 // Le retirer : libre ; son cumul est perdu.
 assert.equal(forge.withdraw(state,b.id).ok,true);
 assert.equal(roles.workOf(state,b),null);
 
-console.log("Ateliers : 6 métiers, 100 × (compétence ÷ 50)², débouchés 50 × 1,5^Village + 100 (100/150/175 %…), prorata, surplus ÷ 2 en objets de la matière au tier ⌈niveau ÷ 2⌉ — OK");
+console.log("Ateliers : 6 métiers, 100 × (compétence ÷ 50)², débouchés 50 × 1,5^Village + 100 (100/150/175 %…), prorata, surplus ÷ 2 en objets de la matière au tier ⌈niveau ÷ 2⌉, 0,5 XP du métier par PO forgé — OK");

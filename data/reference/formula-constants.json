@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 545,
+  "row_count": 546,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3176,6 +3176,14 @@
       "description": "Ateliers : le tier des objets du surplus = niveau de l'atelier ÷ ce nombre, arrondi au supérieur (Idan, 2026-12-30 : « le T = Niveau de la forge / 2 » ; « il y aura des T5 […] tu peux coder un fall back sur T4 ») : le plus haut tier connu au plus.",
       "formule": "Ateliers du Village",
       "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — XP du métier par PO",
+      "code": "camp.craft.skill_xp_per_gold",
+      "description": "Ateliers : chaque matin de travail, la compétence du métier gagne ce nombre d'XP par PO qu'il forge, avant les débouchés (Idan, 2026-12-31 : « 1 point par Or théorique, c'est beaucoup ? » ; « 0,5 XP par PO »).",
+      "formule": "Ateliers du Village",
+      "valeur": 0.5,
       "version": "V1"
     },
     {

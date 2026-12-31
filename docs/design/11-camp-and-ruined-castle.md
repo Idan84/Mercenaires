@@ -527,8 +527,9 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   de court et un petit texte drôle qui "justifie" les tags (qu'on ne verra pas) » ; « 30 / 300 / 1:1 ») : une image
   carrée, un titre de 30 caractères au plus et un texte de 300 caractères au plus. Chaque variante porte le chemin de
   son illustration. Plusieurs annonces peuvent partager la même scène. Les WebP sont déposés sur Hostinger dans
-  `media/gardes/` (voir `docs/DEPLOYMENT.md`) : 300 scènes pour 876 annonces (Chatty, lots 01 à 03). Si le fichier
-  manque, la case hachurée reste visible. Les textes des niveaux 1 à 6 sont dans `guard-contract-texts.json` (Chatty) :
+  `media/gardes/` (voir `docs/DEPLOYMENT.md`) : 720 scènes pour les 1 776 annonces (Chatty, lots 01 à 08). Si le
+  fichier manque, la case hachurée reste visible. Les textes des niveaux 1 à 6 sont dans
+  `guard-contract-texts.json` (Chatty) :
   une ligne par combinaison (1 269, dont `g1` pour le niveau 1, sans tag), plus ses **variantes** (Idan, 2026-12-30 :
   « un systeme de description alternatives » ; « pour les niveau 1 à 5, je vais lui en faire faire un peu plus ») :
   d'autres lignes de la même combinaison (`variante` 2, 3…, juste après la première) ; à l'arrivée du client, le jeu en

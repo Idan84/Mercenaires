@@ -400,7 +400,7 @@
       "depot": "PNG transparent ; pictos du haut (or, bois, pierre…) 192 px de haut ; boutons du bas 200 × 200 ; jour suivant 320 × 320.",
       "format_jeu": "WebP transparent.",
       "alternates": "Non. Le lieu actuel est grisé par le jeu.",
-      "source": "Hostinger media/hud-pack/ → scripts/build-hud-bars.js (next et boutons du bas) ; pas de master pour l'or, le bois, la pierre, les salaires et les mercenaires (bois et pierre : Chatty, 2026-12-23). Bouton du lieu : scripts/build-bouton-lieu.sh, depuis le bouton capitaine (assets/creation/bouton.webp).",
+      "source": "Hostinger media/hud-pack/ → scripts/build-hud-bars.js (next et neuf boutons du bas). Casque de chantier de Construction livré directement dans assets/hud/pictos-bas/construction.webp (Chatty, 2026-12-31). Pas de master pour l'or, le bois, la pierre, les salaires et les mercenaires (bois et pierre : Chatty, 2026-12-23). Bouton du lieu : scripts/build-bouton-lieu.sh, depuis le bouton capitaine (assets/creation/bouton.webp).",
       "exemples": [
         "assets/hud/picto-or.webp",
         "assets/hud/next.webp",

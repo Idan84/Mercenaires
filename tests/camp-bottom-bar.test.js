@@ -25,14 +25,15 @@ const {bottomLayout}=require("../scripts/build-hud-bars.js");
 const bottom=html.slice(html.indexOf('<div class="game-bottom-bar">'),html.indexOf("</aside>",html.indexOf('<div class="game-bottom-bar">')));
 const placesNav=bottom.slice(bottom.indexOf('<nav class="hud-places"'),bottom.indexOf("</nav>"));
 const actionsNav=bottom.slice(bottom.indexOf('<nav class="hud-actions"'),bottom.indexOf("</nav>",bottom.indexOf('<nav class="hud-actions"')));
-// Un picto, ou la case d'attente d'une icône attendue (Construction, Idan, 2026-12-30) : src vide.
+// Un picto, ou la case d'attente d'une icône attendue : src vide.
 const pictos=nav=>[...nav.matchAll(/<button id="(hud-[\w-]+-btn)" class="hud-nav"([^>]*)>(?:<img class="hud-nav-img" src="([^"]+)" alt="" width="200" height="200">|<span class="hud-nav-img image-attente" aria-hidden="true"><\/span>)<span class="hud-nav-label">([^<]+)<\/span><\/button>/g)]
   .map(([,id,attrs,src,label])=>({id,src,label,scene:attrs.match(/data-hud-scene="(\w+)"/)?.[1],action:attrs.match(/data-hud-action="(\w+)"/)?.[1],disabled:/\sdisabled\b/.test(attrs),title:attrs.match(/data-bulle="([^"]+)"/)?.[1]}));
 const places=pictos(placesNav),actions=pictos(actionsNav);
-// Le Village (Idan, 2026-12-30) : l'icône de Construction (le petit village) ; Construction attend la sienne.
+// Le Village (Idan, 2026-12-30) : l'ancienne icône de Construction (le petit village) ; Construction a son casque de
+// chantier (Chatty, 2026-12-31).
 assert.deepEqual(places.map(p=>p.label),["Château","Village","Taverne","Dortoir","Marchand","Intendance","Construction"],"dans l'ordre des images d'Idan");
 assert.deepEqual(places.map(p=>p.scene),["home","village","tavern","dormitory","merchant","quartermaster","company"],"chaque picto ouvre son lieu");
-assert.deepEqual(places.map(p=>p.src),["chateau","village","taverne","dortoir","marchand","intendance"].map(k=>`assets/hud/pictos-bas/${k}.webp`).concat([undefined]));
+assert.deepEqual(places.map(p=>p.src),["chateau","village","taverne","dortoir","marchand","intendance","construction"].map(k=>`assets/hud/pictos-bas/${k}.webp`));
 for(const p of [...places,...actions]){
   if(p.src) assert.ok(fs.existsSync(path.join(WEB,p.src)),p.src);
   assert.ok(p.title,p.label+" : son nom au survol");

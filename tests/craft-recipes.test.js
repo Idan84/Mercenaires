@@ -65,17 +65,29 @@ assert.equal(forge.canCraft(state,m2,t2s).ok,true,"au niveau 3, si");
 level=1;
 state.company.stock=state.company.stock.filter(i=>!t2s.slice(1).includes(i.id));
 
-// L'organiser la veille : les cinq objets sortent du stock ; un seul à la fois ; l'annuler les rend.
+// L'organiser au plus tard la veille : les cinq objets sortent du stock ; l'annuler les rend.
 const before=state.company.stock.length;
 let plan=forge.planCraft(state,2,["a1","a2","a3","b1","b2"]);
-assert.deepEqual([plan.ok,plan.craft.day,plan.craft.tier,state.company.stock.length],[true,2,2,before-5]);
-assert.equal(forge.canCraft(state,m2,["e1"]).reason,"Il a déjà de quoi faire.");
+assert.deepEqual([plan.ok,plan.craft.from,plan.craft.tier,plan.queue,state.company.stock.length],[true,2,2,1,before-5]);
 assert.equal(forge.cancelCraft(state,2).ok,true);
 assert.equal(state.company.stock.length,before);
 assert.equal(forge.cancelCraft(state,2).reason,"Il n’a rien à fabriquer.");
-// Le retirer de l'atelier les rend aussi.
+// Du travail d'avance (« On vient avec 50 items, il a du boulot pour 10 jours ! ») : une file ; on en annule une, par
+// sa place, ses objets reviennent.
+state.company.stock.push(...[1,2,3,4,5].map(i=>item("q"+i,"Hache")));
+assert.equal(forge.planCraft(state,2,["a1","a2","a3","b1","b2"]).queue,1);
+assert.equal(forge.planCraft(state,2,["q1","q2","q3","q4","q5"]).queue,2,"une deuxième, derrière");
+assert.deepEqual(forge.craftQueue(state,2).map(x=>x.items.map(i=>i.id).join()),["a1,a2,a3,b1,b2","q1,q2,q3,q4,q5"]);
+assert.deepEqual([forge.cancelCraft(state,2,0).ok,forge.craftQueue(state,2).length,state.company.stock.length],[true,1,before]);
+assert.equal(forge.cancelCraft(state,2,3).reason,"Il n’a rien à fabriquer.","pas de quatrième");
+forge.cancelCraft(state,2,0);
+state.company.stock=state.company.stock.filter(i=>!/^q/.test(i.id));
+// Le retirer de l'atelier rend toute sa file.
 forge.planCraft(state,2,["a1","a2","a3","b1","b2"]);
+state.company.stock.push(...[1,2,3,4,5].map(i=>item("r"+i,"Hache")));
+forge.planCraft(state,2,["r1","r2","r3","r4","r5"]);
 forge.withdraw(state,2);
+state.company.stock=state.company.stock.filter(i=>!/^r/.test(i.id));
 assert.equal(state.company.stock.length,before);
 level=2;
 assert.deepEqual([forge.send(state,2).ok,forge.send(state,3).ok],[true,true],"niveau 2 : 1 + 2 places");
@@ -93,7 +105,7 @@ assert.deepEqual(morning.made.map(x=>[x.id,x.item.name,x.item.tier,x.item.gemSlo
 assert.deepEqual(morning.made[0].used,["Épée longue","Épée longue","Épée longue","Hache","Hache"]);
 assert.ok(state.company.stock.some(i=>i.id===morning.made[0].item.id),"au stock de la compagnie");
 assert.ok(!state.company.stock.some(i=>["a1","a2","a3","b1","b2"].includes(i.id)),"les cinq sont détruits");
-assert.equal(forge.entryOf(state,2).craft,undefined);
+assert.equal(forge.entryOf(state,2).crafts,undefined,"sa file est vide");
 assert.equal(morning.workers.find(w=>w.id===2),undefined,"ni or ni XP pour lui");
 
 // Les gemmes : la compétence fait pencher la variation (au plus 95 %), le chef-d'œuvre donne le maximum (tier + 3).
@@ -106,16 +118,26 @@ assert.deepEqual(slots(merc(9,50,50),[0.04]),{slots:5,masterpiece:true},"Chance 
 assert.deepEqual(slots(merc(9,50,0),[0,0.6]),{slots:2,masterpiece:false},"Chance 0 : jamais de chef-d'œuvre");
 assert.deepEqual(slots(merc(9,50,100),[0.09],4),{slots:7,masterpiece:true},"un T4 chef-d'œuvre : 7");
 
-// Absent le matin (en mission) : la fabrication attend son retour.
-state.company.stock.push(...[1,2,3,4,5].map(i=>item("c"+i,"Épée longue")));
+// Deux d'avance : une par matin, dans l'ordre ; absent un matin (en mission), sa file attend son retour.
+state.company.stock.push(...[1,2,3,4,5].map(i=>item("c"+i,"Épée longue")),...[1,2,3,4,5].map(i=>item("d"+i,"Hache")));
 forge.planCraft(state,2,["c1","c2","c3","c4","c5"]);
+forge.planCraft(state,2,["d1","d2","d3","d4","d5"]);
 state.day=3;away=2;
 assert.deepEqual(forge.morning(state).made,[],"en mission : rien");
-assert.ok(forge.entryOf(state,2).craft,"elle attend");
+assert.equal(forge.craftQueue(state,2).length,2,"elle attend");
 state.day=4;away=null;
 rolls=[0.5,0.5,0.6];
 morning=forge.morning(state);
 assert.deepEqual(morning.made.map(x=>[x.item.name,x.item.tier]),[["Épée longue",2]],"cinq identiques : le même, au tier au-dessus");
+assert.deepEqual([forge.craftQueue(state,2).length,morning.workers.map(w=>w.id)],[1,[3]],"une seule par matin");
+state.day=5;rolls=[0.5,0.5,0.6];
+assert.deepEqual(forge.morning(state).made.map(x=>x.item.name),["Hache"],"puis la suivante");
+assert.equal(forge.entryOf(state,2).crafts,undefined);
+// Chacun sa file : on choisit qui fabrique (« si on a plusieurs forgerons »).
+state.company.stock.push(...[1,2,3,4,5].map(i=>item("f"+i,"Hache")),...[1,2,3,4,5].map(i=>item("g"+i,"Hache")));
+forge.planCraft(state,2,["f1","f2","f3","f4","f5"]);forge.planCraft(state,3,["g1","g2","g3","g4","g5"]);
+state.day=6;rolls=[];
+assert.deepEqual(forge.morning(state).made.map(x=>x.id),[2,3],"les deux fabriquent le même matin");
 
 // 2. Dans une campagne : la matière cachée des vraies données, l'objet neuf du générateur.
 let seed=41;
@@ -138,4 +160,4 @@ assert.deepEqual(day.crafts.blacksmith.made.map(x=>[x.item.name,x.item.tier,x.it
 assert.deepEqual(real.company.stock.map(i=>[i.name,i.tier]),[[wood,1],[metal,2]],"les cinq détruits, le neuf au stock");
 assert.deepEqual([a.ledger?.earned?.craft||0,a.skills.craft.Forge],[earned,skill],"ni or ni XP ce jour-là");
 
-console.log("Fabrication : 5 objets de sa matière et de même tier pour un du tier au-dessus (un de plus que le surplus, T5 prévu), le modèle d'un des cinq, la compétence pour les gemmes, le chef-d'œuvre, la veille comme un apprentissage, ni or ni XP — OK");
+console.log("Fabrication : 5 objets de sa matière et de même tier pour un du tier au-dessus (un de plus que le surplus, T5 prévu), le modèle d'un des cinq, la compétence pour les gemmes, le chef-d'œuvre, une file par artisan (une par matin), ni or ni XP — OK");

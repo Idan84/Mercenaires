@@ -117,3 +117,9 @@
 .stock-tile.craft-off{cursor:var(--grise-curseur);opacity:.45;filter:var(--grise-filtre)}
 .stock-tile.craft-off:hover .gear-tile{box-shadow:none}
 .presence-sheet .presence-vide:empty{display:none}
+/* Sa file : une ligne par fabrication, « Demain », ses cinq objets en petit, « Annuler ». */
+.craft-file{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:10px;justify-items:center}
+.craft-file-ligne{display:grid;grid-template-columns:150px auto auto;align-items:center;gap:16px}
+.craft-quand{font:italic 600 19px/1.2 var(--police-texte);color:var(--encre-2);text-align:right}
+.craft-file .craft-recette{margin:0;gap:6px}
+.craft-file .stock-tile .gear-tile{width:56px;height:56px}

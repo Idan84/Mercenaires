@@ -44,8 +44,8 @@ let campWorkOpen=null;
 // rien s'il n'y travaille pas demain (en mission, blessé).
 const workNotes=(rules,c,entry,m,copy)=>{
   const gold=rules.metier?rules.craftEarnings(c,m):0;
-  // Une fabrication prévue pour demain (craft-ui.js) : ce jour-là, il ne rapporte rien.
-  return [entry.startDay>c.day?copy.starting:"",entry.craft?copy.crafting:"",
+  // Une fabrication dans sa file (craft-ui.js) : demain, il ne rapporte rien.
+  return [entry.startDay>c.day?copy.starting:"",entry.crafts?.length?copy.crafting:"",
     rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m)))
       :gold>0?String(copy.worker_output||"").replace("{n}",fmt(gold)):""].filter(Boolean);
 };

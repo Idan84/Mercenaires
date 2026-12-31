@@ -662,14 +662,17 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   - **les gemmes** : la règle de la création (doc 05), mais quand le nombre varie, il monte avec une chance égale à la
     compétence du métier (au plus 95 %) ; un **chef-d'œuvre** une fois sur (Chance ÷ 10) % : le maximum
     d'emplacements (tier + 3) ;
-  - **comme un apprentissage** : un objet par artisan et par jour, organisé la veille ; les cinq objets sortent du
-    stock (on peut annuler : ils reviennent), sont détruits le matin, et l'objet fabriqué va au stock de la compagnie.
-    Ce jour-là, il ne travaille pas à l'atelier : ni or, ni XP. Absent (mission, blessure), la fabrication attend.
+  - **comme un apprentissage** : un objet par artisan et par jour, organisé au plus tard la veille ; les cinq objets
+    sortent du stock (on peut annuler : ils reviennent), sont détruits le matin, et l'objet fabriqué va au stock de la
+    compagnie. Ce jour-là, il ne travaille pas à l'atelier : ni or, ni XP. Absent (mission, blessure), il attend ;
+  - **du travail d'avance** (Idan, 2026-12-31 : « il faut qu'on puisse lui donner du travail d'avance sur plusieurs
+    jours... On vient avec 50 items, il a du boulot pour 10 jours ! ») : chaque artisan a sa file, la première chaque
+    matin où il est là ; on annule n'importe laquelle. On choisit qui fabrique (« si on a plusieurs forgerons ») ;
   - **l'écran** (pré-maquette, Idan, 2026-12-31 : « Oui, l'écran » ; `prototype-web/craft-ui.js`, doc 23,
     brique `fabriquer`) : « Fabriquer » sur le parchemin de l'atelier ouvre le panneau des artisans ; pour l'un d'eux,
+    sa file (« Demain », « Après-demain », « Dans 3 jours »…, chacune avec ses objets et « Annuler ») et « Ajouter » :
     les cinq cases, puis les objets qu'il accepte rangés comme à l'Intendance (dès le premier choisi, les autres tiers
-    se grisent) et le bouton rouge « Fabriquer demain » ; une fabrication prévue montre ses objets et « Annuler ». Le
-    journal du matin dit l'objet fabriqué (et le chef-d'œuvre).
+    se grisent) et le bouton rouge « Fabriquer ». Le journal du matin dit l'objet fabriqué (et le chef-d'œuvre).
 - **La page** (pré-maquette, Idan, 2026-12-30 : « je te laisse faire les pages en mode premaquette ») : le gabarit
   de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent et ce que chacun
   rapportera demain, sa part des débouchés avec l'équipe de demain ; Idan, 2026-12-31 : « Ce qu'il rapporte ») et

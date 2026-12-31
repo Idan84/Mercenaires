@@ -1563,12 +1563,6 @@ body[data-screen="camp"][data-camp-scene="company"]::before {
   background-image: url("assets/construction/fond.webp");
   opacity: 1;
 }
-/* En attendant le parchemin, garder à gauche les 750 px de la grille et les 23 px de chaque bord du panneau. */
-body[data-screen="camp"][data-camp-scene="company"] .app-shell {
-  margin-left: var(--parchemin-x);
-  max-width: 796px;
-  padding-inline: 0;
-}
 /* Dortoir (Idan, 2026-10-25) : le fond du niveau de qualité (images de Jean-Mimi), posé par camp-buildings-ui.js. */
 body[data-screen="camp"][data-camp-scene="dormitory"]::before {
   background-image: var(--dormitory-bg, url("assets/dormitory/dortoir-0.jpg"));
@@ -2358,24 +2352,6 @@ body[data-screen="camp"] .camp-scene>.panel{background:rgba(30,22,16,.85);border
 body[data-screen="camp"] .camp-scene>.panel h2{font:normal 32px Georgia,serif;color:#f0d395}
 body[data-screen="camp"] .camp-scene>.panel .eyebrow{color:#d3ac76}
 body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
-/* Constructions du camp (Idan, 2026-10-25) : pour l'instant le dortoir, dans Ma Compagnie. */
-.camp-buildings{max-width:750px;margin:0 auto 8px}
-.camp-buildings h3{margin:0 0 10px;font:normal 13px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d3ac76}
-/* Construction en deux onglets de cartes (Idan, 2026-12-01 : « Css basique, ça n'a pas d'importance ») : l'image du
-   bâtiment (assets/batiments/<code>.webp, à venir), deux lignes de description, le bouton. */
-.build-tabs{display:flex;gap:6px;margin:0 0 12px}
-.build-tab{padding:6px 14px;border:1px solid #9a7a4f;border-radius:8px;background:#201916;color:#d3ac76;cursor:pointer}
-.build-tab[aria-selected="true"]{background:#4a3424;color:#f3e4c2}
-.build-tab span{opacity:.7}
-.build-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.build-card{display:flex;flex-direction:column;border:1px solid #9a7a4f;border-radius:12px;overflow:hidden;background:linear-gradient(130deg,#4a3424,#201916);color:#eadcbc}
-.build-card-art{aspect-ratio:16/9;background:#2a2019 center/cover no-repeat}
-.build-card-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:10px 12px 12px}
-.build-card-body h4{margin:0;font-size:15px}
-.build-card-body h4 small{font-weight:normal;opacity:.7}
-.build-card-parent{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d3ac76}
-.build-card-text{margin:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.build-card .building-action{margin-top:auto}
 .building-page{max-width:750px;margin:0 auto}
 .building-card{display:grid;gap:14px;padding:14px 18px;border:1px solid #9a7a4f;border-radius:13px;background:linear-gradient(130deg,#4a3424,#201916);color:#eadcbc;box-shadow:0 10px 25px #0005}
 .building-info{display:flex;flex-direction:column;gap:4px}
@@ -2479,14 +2455,20 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 /* Écran Dortoir, d'après la maquette d'Idan (2026-11-14) : le décor en plein écran ; à gauche, sous la barre du haut, le
    parchemin d'Idan (celui de la création du capitaine, coins jamais déformés) : l'état du dortoir, puis quatre lignes.
    Pas de bouton retour : la barre du bas mène partout. */
-.dormitory-scene{max-width:none;margin:0}
+/* Construction (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres ») : la même mise en page, ses
+   listes dans le parchemin de droite. */
+:is(.dormitory-scene,.construction-scene){max-width:none;margin:0}
 .dormitory-scene .camp-scene-nav{display:none}
 /* Le parchemin centré en hauteur (Idan, 2026-12-22 : « qu'il faut centrer verticalement ») ; Mes mercenaires le remplace en plein écran. */
-body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="mercenaries"]) [data-camp-scene-panel="dormitory"]{display:flex;align-items:center;gap:24px;min-height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z))}
+body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="mercenaries"]) [data-camp-scene-panel="dormitory"],
+body[data-screen="camp"][data-camp-scene="company"] [data-camp-scene-panel="company"]{display:flex;align-items:center;gap:24px;min-height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z))}
 /* Dans la zone entre les deux barres, comme les autres parchemins (Idan, 2026-12-26). */
-body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="dormitory"]{position:fixed;inset:0;box-sizing:border-box;
+body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="dormitory"],
+body[data-screen="camp"][data-camp-scene="company"] [data-camp-scene-panel="company"]{position:fixed;inset:0;box-sizing:border-box;
   min-height:0;padding:var(--zone-haut) 0 var(--zone-bas) var(--parchemin-x)}
-body[data-screen="camp"][data-camp-scene="dormitory"] .dormitory-panel{margin-left:0}
+body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="company"]) .dormitory-panel{margin-left:0}
+/* Les salles d'une liste, sous le nom de leur bâtiment. */
+.construction-groupe{margin:4px 0 -4px;font:600 12px/1.2 var(--police-titre);letter-spacing:.14em;text-transform:uppercase;color:var(--encre-2)}
 /* Le parchemin à gauche de l'écran, comme sur la maquette, hors de la colonne centrale du camp (1 200 px). */
 /* Deux largeurs de parchemin (Idan, 2026-12-25 : « Deux largeurs ») : 580 px pour un bâtiment, 420 px pour une salle
    et pour l'École (son décor a la porte de la Salle de la Vie à gauche). */
@@ -2634,8 +2616,6 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .build-slaves:hover .build-slaves-box{transform:scale(1.08)}
 .build-slaves:hover span,.build-slaves input:checked~span{color:var(--bordeaux,#7a1f1c)}
 .build-slaves input:focus-visible+.build-slaves-box{outline:2px solid #a9814f;outline-offset:3px;border-radius:3px}
-.build-tabs .build-slaves{margin-left:auto;color:#e7c88d}
-.build-tabs .build-slaves:hover span,.build-tabs .build-slaves input:checked~span{color:#ffdc91}
 .canteen-level .build-slaves{justify-self:center;font-size:16px}
 /* Le filtre « Disponibles » des listes de choix d'un rôle (merc-card-ui.js, rolePickToggle) : la même case. */
 .build-slaves.pick-free{justify-self:center;align-self:center;width:max-content;margin:4px auto 6px;font-size:16px}

@@ -138,10 +138,10 @@ const documentStub={baseURI:"https://jeu.test/",body:{style:{setProperty:()=>{}}
 // Le template des parchemins (parchemin-ui.js) : le Dortoir, affiché avec les bâtiments, en est une page.
 game.referenceData={...game.referenceData,parchemins:require("../data/reference/parchemins.json")};
 let uiRef=null;
-globalThis.parcheminUi=new Function("game","campaignRules","esc","fmt","campDays",
-  fs.readFileSync(path.join(ROOT,"prototype-web","parchemin-ui.js"),"utf8")+"\nreturn parcheminUi;")(game,()=>rules,esc,fmt,(...a)=>uiRef.campDays(...a));
+globalThis.parcheminUi=new Function("game","campaignRules","esc","fmt","campDays","slavesToggle",
+  fs.readFileSync(path.join(ROOT,"prototype-web","parchemin-ui.js"),"utf8")+"\nreturn parcheminUi;")(game,()=>rules,esc,fmt,(...a)=>uiRef.campDays(...a),(...a)=>uiRef.slavesToggle(...a));
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document",
-  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings,campBuildingCard,captainTrainingButton,campDays};")(
+  js+"\nreturn {renderCampBuildings,buildCampBuilding,logCampBuildings,campBuildingCard,captainTrainingButton,campDays,chooseConstructionList,slavesToggle};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>{},()=>{},documentStub);
 uiRef=ui;
 // La gestion d'un bâtiment passe par sa page (Idan, 2026-12-01) : ses encarts (l'encart de chaque bâtiment, ses salles
@@ -150,15 +150,13 @@ const pages=()=>rules.campBuildingCodes().map(code=>ui.campBuildingCard(game.cam
 const company=pages,construction=()=>elements["camp-buildings"].innerHTML;
 game.campaign.company.gold=10000;
 ui.renderCampBuildings();
-// Construction (Idan, 2026-12-01) : une carte par bâtiment à construire, son image (dernier niveau), deux lignes, le bouton.
-assert.match(construction(),/<article class="build-card build-card--dispensary">\s*<div class="build-card-art" style="background-image:url\('assets\/batiments\/dispensary\.webp'\)" aria-hidden="true"><\/div>[\s\S]*?<h4>Dispensaire<\/h4>\s*<p class="build-card-text">On y recoud[^<]*<\/p>[\s\S]*?data-camp-build="dispensary">Construire<\/button>/);
-assert.doesNotMatch(construction(),/building-info/,"la gestion passe par la page du bâtiment");
-// La Cantine : son fond du niveau 10 (« l'effet Big Mac » ; canteen-ui.js).
-const canteenUi=new Function("$",fs.readFileSync(path.join(ROOT,"prototype-web","canteen-ui.js"),"utf8").match(/const CANTEEN_BG_DIR[^\n]*\nfunction canteenBackground[\s\S]*?\n\}/)[0]+"\nreturn canteenBackground;")($);
-const artUi=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document","canteenBackground",
-  js+"\nreturn {buildingArt};")(game,$,fmt,esc,()=>rules,String,()=>{},()=>{},()=>{},documentStub,canteenUi);
-assert.equal(artUi.buildingArt("canteen",rules.campBuildingRow("canteen")),"assets/cantine/cantine-10.webp");
-assert.equal(artUi.buildingArt("dispensary",rules.campBuildingRow("dispensary")),"assets/batiments/dispensary.webp");
+// Construction en parchemin (Idan, 2026-12-31) : la liste « Bâtiments à construire », une ligne par bâtiment : son nom,
+// ce que le niveau apporte, son prix ; un clic lance le chantier.
+const liste=()=>elements["construction-list"].innerHTML;
+assert.match(construction(),/data-construction-list="build" aria-pressed="false">[\s\S]*?<small>\d+ bâtiments<\/small>/);
+ui.chooseConstructionList("build");
+assert.match(liste(),/<button type="button" class="dorm-row dorm-row--action" data-camp-build="dispensary">[\s\S]*?<b>Dispensaire<\/b><small>Blessures plus courtes<\/small>[\s\S]*?alt="">300<span class="sr-only"> PO/);
+assert.doesNotMatch(liste(),/building-info/,"la gestion passe par la page du bâtiment");
 assert.match(company(),/<strong data-bulle="On y recoud[^"]*">Dispensaire<\/strong><span>À construire<\/span>/);
 assert.match(company(),/data-camp-build="dispensary">Construire<\/button>\s*<span class="building-cost">300 PO · 100 bois · 20 pierre · 2 jours<\/span>/);
 assert.match(company(),/<strong data-bulle="Vapeur[^"]*">Bains chauds<\/strong><span>À construire<\/span>/);
@@ -166,6 +164,7 @@ ui.buildCampBuilding("dispensary");
 assert.deepEqual(log.at(-1),{message:"Construction lancée : Dispensaire (niveau 1), 300 PO, 100 bois, 20 pierre, prêt dans 2 jours.",kind:"gear"});
 ui.renderCampBuildings();
 assert.match(company(),/Dispensaire<\/strong><span>À construire<\/span><\/div>\s*<span class="building-work">Chantier en cours : niveau 1, prêt dans 2 jours\.<\/span>/);
+assert.match(liste(),/<button type="button" class="dorm-row dorm-row--action"  disabled>[\s\S]*?<b>Dispensaire<\/b><small>En chantier : niveau 1, prêt dans 2 jours<\/small>/,"le chantier, dans la liste");
 game.campaign.company.camp.buildings={dispensary:{level:2,construction:null},baths:{level:3,construction:null}};
 game.campaign.company.gold=100;
 ui.renderCampBuildings();

@@ -16,19 +16,28 @@ Le château en ruines est la future base de la compagnie. Au départ : la **Tave
 **dortoir de 25 places** ; **10 000 pièces d'or** (or de départ et revenus seront recalés ensemble plus tard) ;
 l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
 
-### La fenêtre Construction (Idan, 2026-12-23)
+### Construction (Idan, 2026-12-23 ; en parchemin le 2026-12-31)
 
-- **Les bâtiments seulement**, en deux onglets. **À construire** : une carte par bâtiment (l'image de son dernier
-  niveau, sa description, son prix et sa durée, « Construire »). La Cantine et la Cave, salles de la Taverne, s'y
-  construisent aussi, une fois.
-- **Mes bâtiments** (Idan : « C'est bien de voir ce qu'on peut monter ») : le Dortoir et chaque bâtiment construit, son
-  niveau, son chantier ou le prix et la durée du niveau suivant, et un bouton pour y aller.
-- **Ce qui est propre à un bâtiment se fait sur sa page** (Idan : « tout ce qui est propre aux salles devrait pas aller
-  dans les salles ? Comme pour le dortoir ? ») : son amélioration, ses salles (construction et niveaux), son poste. La
-  Cantine s'améliore sur son écran.
+- **Le parchemin commun, à gauche** (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres »), sur le
+  fond de Chatty, Cruxor sur le chantier (`assets/construction/fond.webp`). Son bouton de la barre du bas : le casque de
+  chantier de Chatty. La fenêtre s'appelle **Construction**, comme son bouton.
+- **Quatre cartes** (Idan : « On y met 4 boutons à gauche ») : **Bâtiments à construire**, **Bâtiments à améliorer**,
+  **Salles à construire**, **Salles à améliorer**, chacune avec son nombre ; une liste vide est grisée. Chacune ouvre à
+  droite le parchemin de sa liste (« Chacun ouvre un parchemin et là on va avoir un travail graphique et
+  rédactionnel ») ; un second clic ou la croix le referme.
+- **En attendant ce travail**, chaque ligne est la carte d'action de la brique « Améliorer » (doc 23) : le nom du lieu,
+  ce que le niveau apporte (à améliorer, le niveau visé devant), le prix ; un clic lance le chantier. Le chantier en
+  cours, une condition de niveau ou la salle du même bâtiment en chantier la grisent. Quatre lignes par page, et la
+  case « Faire venir des esclaves » en tête.
+- **Les bâtiments** : ceux qui ont un prix, ateliers du Village compris. **Le Dortoir**, en tête des bâtiments à
+  améliorer, ouvre son propre parchemin Construction (§4).
+- **Les salles** : celles des bâtiments construits, sous le nom de leur bâtiment ; **la Cantine et la Cave**, salles de
+  la Taverne, sous « Taverne ».
+- **La page d'un bâtiment garde ce qui lui est propre** (Idan, 2026-12-23 : « tout ce qui est propre aux salles devrait
+  pas aller dans les salles ? Comme pour le dortoir ? ») : son amélioration et ses salles s'y font aussi, son poste s'y
+  nomme. La Cantine s'améliore aussi sur son écran.
 - **Les nominations quittent la fenêtre** : chaque poste se nomme sur la page de son bâtiment, l'intendant à
   l'Intendance (§16) ; **les lieutenants**, au Dortoir (§4).
-- La fenêtre s'appelle **Construction**, comme son bouton ; le jour et la renommée restent en petit, en tête.
 
 ### Le prix des chantiers (Idan, 2026-12-24)
 
@@ -55,7 +64,7 @@ par la logique... mais au debut plutot du bois, quand on monte, plus de pierres 
   manquant s'affiche en rouge.
 - **Faire venir des esclaves** (Idan : « augmente le prix en or de 50% mais réduit le temps de construction par
   2 ») : **l'or × 1,5** (arrondi à 10), **la durée ÷ 2** (arrondie au-dessus, au moins un jour) ; le bois et la pierre
-  ne changent pas. Une case « Faire venir des esclaves », à côté des onglets de Construction et au-dessus des chantiers
+  ne changent pas. Une case « Faire venir des esclaves », en tête des listes de Construction et au-dessus des chantiers
   du Dortoir, du Dispensaire, des Bains, du Sauna et de la Cantine, vaut pour les prix montrés et les chantiers lancés.
   Sa case : celle du kit doré (`kit/icones/case-vide.webp`, `case-cochee.webp`) ; cochée, le texte passe en bordeaux.
 - Constantes : `camp.build.*` (croissance, part et penchant, arrondi, esclaves), `camp.dormitory.expansion_lean`,

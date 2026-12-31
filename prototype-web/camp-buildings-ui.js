@@ -84,18 +84,25 @@ function campUpgradeGain(c,code){
 // chantier en cours, le niveau maximal, la condition, la même partout (« Ludus : niveau 4 requis », sans accord à faire),
 // la salle du même bâtiment en chantier, sinon ce que le niveau apporte (campUpgradeGain).
 function campUpgradeRow(c,code){
-  const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
+  const rules=campaignRules(),offer=campOffer(c,code);
   const row=rules.campBuildingRow(code)||{},icon=row.image_amelioration||null;
   const title=(rules.buildingLevel(c,code)?"Améliorer ":"Construire ")+(row.dans_la_phrase||"la salle");
-  if(work||!next) return dormitoryRow({attr:"",icon,disabled:true,
-    title:work?"Amélioration en cours":"Niveau maximal",
-    sub:work?`Niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}`:""});
-  // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée.
+  if(offer.work||!offer.next) return dormitoryRow({attr:"",icon,disabled:true,
+    title:offer.work?"Amélioration en cours":"Niveau maximal",
+    sub:offer.work?`Niveau ${fmt(offer.work.level)}, prêt dans ${campDays(offer.work.endDay-c.day)}`:""});
+  return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub:offer.sub,
+    gold:offer.cost.gold,wood:offer.cost.wood,stone:offer.cost.stone,days:offer.cost.days,short:offer.lack,disabled:offer.disabled})}</div>`;
+}
+// Le prochain niveau d'un lieu, la même offre partout (la brique « Améliorer », les listes de Construction) : le chantier
+// en cours, sinon le niveau suivant (null au niveau maximal), son prix (l'or, le bois et la pierre, Idan, 2026-12-24 ;
+// avec des esclaves si la case est cochée), ce qui manque, la ligne, et s'il est grisé. Une salle à la fois : celle du
+// même bâtiment déjà en chantier le dit (campaign.js, roomInWork).
+function campOffer(c,code){
+  const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
+  if(work||!next) return {work,next};
   const cost=campCost(next),lack=campLack(c,cost);
-  // Une salle à la fois : celle du même bâtiment déjà en chantier le dit (campaign.js, roomInWork).
   const sub=next.locked?`${next.requires?.name||""} : niveau ${fmt(next.level)} requis`:next.busy?`${next.busy.name} en chantier`:campUpgradeGain(c,code);
-  return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub,
-    gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:lack.any||next.locked||Boolean(next.busy)})}</div>`;
+  return {work:null,next,cost,lack,sub,disabled:lack.any||next.locked||Boolean(next.busy)};
 }
 // La carte qui ouvre la fenêtre Construction des salles (l'École de magie, les bâtiments d'entraînement) : son titre et
 // sa ligne ; une salle en chantier les remplace, puisqu'on n'en bâtit qu'une à la fois.
@@ -511,86 +518,101 @@ function campBuildingCard(c,code){
     </article>`;
 }
 
-// Construction (Idan, 2026-12-01 : « on fait des espèces de cartes avec une image du bâtiment dernier niveau, deux lignes
-// d'explications pour le joueur en mode immersif) et un bouton pour déclencher l'action » ; « toute la gestion du bâtiment
-// doit passer par la page du bâtiment » ; « pour l'instant, CSS basique ») : les bâtiments seulement (Idan, 2026-12-23 :
-// « Il faut dans tous les cas différencier la construction de batiments et de salles » ; les salles se construisent sur
-// la page de leur bâtiment), en deux onglets : À construire, une carte chacun (son image du dernier niveau,
-// assets/batiments/<code>.webp, quand elle existera ; sa description ; « Construire ») ; Mes bâtiments (« C'est bien de
-// voir ce qu'on peut monter »), le Dortoir et chaque bâtiment construit, son niveau, son chantier ou son niveau suivant,
-// et « Y aller » : il s'améliore sur sa page. Un lieu sans prix (les ateliers du Village, Idan, 2026-12-30) n'a pas de
-// chantier : il n'y est pas.
-const BUILDING_ART_DIR="assets/batiments/";
-let constructionTab="build";
+// Construction en parchemin (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres. On y met 4 boutons à
+// gauche : Bâtiments à construire, Bâtiments à améliorer, Salles à construire, Salles à améliorer. Chacun ouvre un
+// parchemin et là on va avoir un travail graphique et rédactionnel ») : le parchemin à gauche, sur le fond de Chatty
+// (Cruxor sur le chantier), et ses quatre cartes ; chacune ouvre à droite le parchemin de sa liste, comme la Construction
+// du Dortoir (pages « construction » et « construction_liste » de parchemins.json). En attendant ce travail, chaque
+// ligne de liste est la carte d'action des parchemins : le lieu, ce que le niveau apporte, son prix ; un clic lance le
+// chantier (un chantier par bâtiment, une salle à la fois). Les bâtiments : ceux qui ont un prix (pas les ateliers du
+// Village, Idan, 2026-12-30) ; le Dortoir s'améliore par son propre parchemin Construction. Les salles : celles des
+// bâtiments construits, et celles de la Taverne (la Cantine, la Cave), rangées sous leur bâtiment.
+let constructionList=null,constructionPage=0;
+const CONSTRUCTION_PER_PAGE=4;
+const CONSTRUCTION_LISTS={
+  build:{title:"Bâtiments à construire",noun:"bâtiment"},
+  upgrade:{title:"Bâtiments à améliorer",noun:"bâtiment"},
+  rooms:{title:"Salles à construire",noun:"salle"},
+  room_upgrade:{title:"Salles à améliorer",noun:"salle"}
+};
+// Chaque lieu à construire ou à améliorer : son code, sa ligne, son niveau ; group, le bâtiment des salles.
 function constructionEntries(c){
   const rules=campaignRules(),codes=rules.campBuildingCodes?rules.campBuildingCodes():[];
   return codes.map(code=>({code,row:rules.campBuildingRow(code),level:rules.buildingLevel(c,code)}))
-    .filter(({code,row})=>row&&!row.requiert&&row.prix_base!=null&&(!row.lieu||CAMP_BUILT_HERE.has(code)));
+    .filter(({row})=>row&&row.prix_base!=null)
+    .map(e=>{
+      const parent=e.row.requiert,tavern=CAMP_BUILT_HERE.has(e.code);
+      if(!parent&&!tavern) return e.row.lieu?null:{...e,room:false};
+      if(tavern) return {...e,room:true,group:"Taverne"};
+      return rules.buildingLevel(c,parent)>0?{...e,room:true,group:rules.campBuildingRow(parent)?.nom||""}:null;
+    }).filter(Boolean);
 }
-// L'image du dernier niveau (Idan, 2026-12-01 : « tu mets toujours l'image lvl 10 dans construction/amélioration… J'aime
-// cette idée que ce que tu achètes ne ressemble pas du tout à ce que tu obtiens ! C'est l'effet Big Mac ! ») : la Cantine,
-// son fond du niveau 10 (canteen-ui.js) ; le Dortoir, celle de sa dernière qualité.
-function buildingArt(code,row){
-  if(code==="canteen"&&typeof canteenBackground==="function") return canteenBackground(Number(row?.niveaux)||10,Number(row?.niveaux)||10);
-  return `${BUILDING_ART_DIR}${code}.webp`;
+// Les quatre listes : à construire (pas encore bâti, chantier compris), à améliorer (bâti, sauf au niveau maximal).
+function constructionListEntries(c,key){
+  const rules=campaignRules(),room=key==="rooms"||key==="room_upgrade",upgrade=key==="upgrade"||key==="room_upgrade";
+  return constructionEntries(c).filter(e=>e.room===room&&(upgrade
+    ?e.level>0&&(rules.buildingWork(c,e.code)||rules.nextBuildingLevel(c,e.code))
+    :!e.level));
 }
-function constructionCard(c,{code,row,level}){
-  return `<article class="build-card build-card--${esc(code)}">
-      <div class="build-card-art" style="background-image:url('${esc(buildingArt(code,row))}')" aria-hidden="true"></div>
-      <div class="build-card-body">
-        <h4>${esc(row.nom)}${level?` <small>niveau ${fmt(level)}</small>`:""}</h4>
-        <p class="build-card-text">${esc(row.description||"")}</p>
-        ${campBuildingAction(c,code,level)}
-      </div>
-    </article>`;
+const constructionCount=(c,key)=>constructionListEntries(c,key).length+(key==="upgrade"?1:0);
+function constructionMenuRow(c,key){
+  const {title,noun}=CONSTRUCTION_LISTS[key],n=constructionCount(c,key);
+  return dormitoryRow({attr:`data-construction-list="${key}" aria-pressed="${constructionList===key}"`,icon:null,title,
+    sub:n?`${fmt(n)} ${noun}${n>1?"s":""}`:"Aucun"+(noun==="salle"?"e":""),chevron:true,disabled:!n});
 }
-function dormitoryConstructionCard(c){
-  const rules=campaignRules(),work=c.company.camp.construction,quality=rules.dormitoryQuality(c);
-  const best=(game.referenceData?.dormitoryQuality?.rows||[]).slice().sort((a,b)=>a.niveau-b.niveau).at(-1)?.image||quality.image;
-  const art=best?` style="background-image:url('${DORMITORY_ART_DIR}${esc(best)}')"`:"";
-  return `<article class="build-card build-card--dormitory">
-      <div class="build-card-art"${art} aria-hidden="true"></div>
-      <div class="build-card-body">
-        <h4>Dortoir <small>niveau ${fmt(quality.niveau)}</small></h4>
-        <p class="build-card-text">${esc(quality.nom)} · ${dormitoryPlacesLine(c)}</p>
-        ${work?`<span class="building-work">${campWorkText(work,c.day)}</span>`:""}
-        <div class="building-action"><button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Y aller</button></div>
-      </div>
-    </article>`;
+parcheminBrique("construction_batiments",({c})=>constructionMenuRow(c,"build"));
+parcheminBrique("amelioration_batiments",({c})=>constructionMenuRow(c,"upgrade"));
+parcheminBrique("construction_salles",({c})=>constructionMenuRow(c,"rooms"));
+parcheminBrique("amelioration_salles",({c})=>constructionMenuRow(c,"room_upgrade"));
+parcheminBrique("fermer_liste_construction",()=>'<button type="button" class="sheet-close croix" data-construction-list-close aria-label="Fermer la liste">×</button>');
+// Une ligne de liste : la carte d'action de la brique « Améliorer » (campOffer), le nom du lieu en titre ; à améliorer,
+// le niveau visé devant ce qu'il apporte.
+function constructionRow(c,{code,row,level}){
+  const offer=campOffer(c,code),icon=row.image_amelioration||null;
+  if(offer.work||!offer.next) return dormitoryRow({attr:"",icon,title:row.nom,disabled:true,
+    sub:offer.work?`En chantier : niveau ${fmt(offer.work.level)}, prêt dans ${campDays(offer.work.endDay-c.day)}`:"Niveau maximal"});
+  const sub=level&&!offer.next.locked&&!offer.next.busy?[`Niveau ${fmt(offer.next.level)}`,offer.sub].filter(Boolean).join(" · "):offer.sub;
+  return dormitoryRow({attr:`data-camp-build="${esc(code)}"`,icon,title:row.nom,sub,gold:offer.cost.gold,wood:offer.cost.wood,
+    stone:offer.cost.stone,days:offer.cost.days,short:offer.lack,disabled:offer.disabled});
 }
-// Un bâtiment construit : son chantier, sinon le prix et la durée de son niveau suivant ; « Y aller » ouvre sa page (la
-// Cantine et la Cave : leur salle de la Taverne).
-function ownedBuildingCard(c,{code,row,level}){
-  const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
-  const cost=next&&campCost(next);
-  const state=work?`Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}.`
-    :next?`Niveau suivant : ${campCostHtml(cost,campLack(c,cost))}`
-    :"Niveau maximal.";
-  const go=row.lieu?`data-open-tavern-place="${esc(code)}"`:`data-open-building="${esc(code)}"`;
-  return `<article class="build-card build-card--owned build-card--${esc(code)}">
-      <div class="build-card-art" style="background-image:url('${esc(buildingArt(code,row))}')" aria-hidden="true"></div>
-      <div class="build-card-body">
-        <h4>${esc(row.nom)} <small>niveau ${fmt(level)}</small></h4>
-        <p class="build-card-text">${state}</p>
-        <div class="building-action"><button type="button" class="primary" ${go}>Y aller</button></div>
-      </div>
-    </article>`;
+// Le Dortoir, en tête des bâtiments à améliorer : il ouvre son parchemin Construction (agrandir, améliorer, quartiers).
+function constructionDormitoryRow(c){
+  const quality=campaignRules().dormitoryQuality(c);
+  return dormitoryRow({attr:"data-open-dormitory-build",icon:null,title:"Dortoir",chevron:true,
+    sub:c.company.camp.construction?"Chantier en cours":`Niveau ${fmt(quality.niveau)} · ${dormitoryPlacesLine(c)}`});
 }
+// La liste ouverte, par pages : les salles sous le nom de leur bâtiment, repris en tête de page.
+parcheminBrique("liste_construction",({c})=>{
+  if(!constructionList) return "";
+  const rows=[...(constructionList==="upgrade"?[{html:constructionDormitoryRow(c)}]:[]),
+    ...constructionListEntries(c,constructionList).map(e=>({group:e.group,html:constructionRow(c,e)}))];
+  const pages=Math.max(1,Math.ceil(rows.length/CONSTRUCTION_PER_PAGE));
+  constructionPage=Math.min(Math.max(0,constructionPage),pages-1);
+  let last=null;
+  const html=rows.slice(constructionPage*CONSTRUCTION_PER_PAGE,(constructionPage+1)*CONSTRUCTION_PER_PAGE).map(r=>{
+    const head=r.group&&r.group!==last?`<p class="construction-groupe">${esc(r.group)}</p>`:"";
+    last=r.group;
+    return head+r.html;
+  }).join("");
+  return html+campPages(constructionPage,pages,'data-construction-step="-1"','data-construction-step="1"');
+});
 function renderCampBuildings(){
   const box=$("camp-buildings"),c=game.campaign;
   if(!box) return;
   if(!c){ box.innerHTML=""; return; }
-  const rules=campaignRules(),entries=constructionEntries(c);
-  const toBuild=entries.filter(e=>!e.level),owned=entries.filter(e=>e.level);
-  const tab=(key,label,n)=>`<button type="button" role="tab" class="build-tab" data-construction-tab="${key}" aria-selected="${constructionTab===key}">${label} <span>${fmt(n)}</span></button>`;
-  const cards=constructionTab==="owned"?[dormitoryConstructionCard(c),...owned.map(e=>ownedBuildingCard(c,e))]:toBuild.map(e=>constructionCard(c,e));
-  box.innerHTML=`<div class="build-tabs" role="tablist">${tab("build","À construire",toBuild.length)}${tab("owned","Mes bâtiments",owned.length+1)}${slavesToggle()}</div>
-    <div class="build-grid" role="tabpanel">${cards.join("")||`<p class="muted">Rien à construire pour l’instant.</p>`}</div>`;
+  const ctx=(code,nom)=>({c,code,row:{nom},level:0});
+  box.innerHTML=parcheminUi.render(parcheminUi.pageOf("construction"),ctx("construction","Construction"));
+  const list=$("construction-list");
+  if(list){
+    list.hidden=!constructionList;
+    list.innerHTML=constructionList?parcheminUi.render(parcheminUi.pageOf("construction_list"),ctx("construction_list",CONSTRUCTION_LISTS[constructionList].title)):"";
+  }
   renderDormitory();
   renderBuildingPage();
 }
-function chooseConstructionTab(key){
-  constructionTab=key==="owned"?"owned":"build";
+function chooseConstructionList(key){
+  constructionList=CONSTRUCTION_LISTS[key]&&constructionList!==key?key:null;
+  constructionPage=0;
   renderCampBuildings();
 }
 
@@ -937,7 +959,10 @@ function initializeCampBuildingsUi(){
     else if(event.target.closest("[data-dorm-build]")) setDormitoryBuild(!dormitoryBuildOpen);
     else if(event.target.closest("[data-dorm-build-close]")) setDormitoryBuild(false);
     else if(event.target.closest("[data-camp-build]")) buildCampBuilding(event.target.closest("[data-camp-build]").dataset.campBuild);
-    else if(event.target.closest("[data-construction-tab]")) chooseConstructionTab(event.target.closest("[data-construction-tab]").dataset.constructionTab);
+    else if(event.target.closest("[data-construction-list]")) chooseConstructionList(event.target.closest("[data-construction-list]").dataset.constructionList);
+    else if(event.target.closest("[data-construction-list-close]")) chooseConstructionList(null);
+    else if(event.target.closest("[data-construction-step]")){ constructionPage+=Number(event.target.closest("[data-construction-step]").dataset.constructionStep);renderCampBuildings(); }
+    else if(event.target.closest("[data-open-dormitory-build]")){ setDormitoryBuild(true);openCampScene("dormitory"); }
     else if(event.target.closest("[data-open-building]")) openBuildingPage(event.target.closest("[data-open-building]").dataset.openBuilding);
     else if(event.target.closest("[data-open-tavern-place]")&&typeof openTavernPlace==="function") openTavernPlace(event.target.closest("[data-open-tavern-place]").dataset.openTavernPlace);
   });

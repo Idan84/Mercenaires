@@ -98,6 +98,12 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `ameliorer_dortoir` | « Améliorer », « Réduit la fatigue », le prix ; « Qualité maximale » | Jamais | `dormitory-quality.json` |
 | `quartier_dortoir` | « Quartier du lieutenant », sa condition, le prix ; « Tous construits » | Jamais | Les règles du Dortoir |
 | `chambre_vip` | « Construire une chambre VIP », grisé : à venir | Jamais | — |
+| `construction_batiments` | « Bâtiments à construire », leur nombre ; ouvre sa liste à droite | Jamais (grisée sans bâtiment, « Aucun ») | Les bâtiments qui ont un prix, pas encore bâtis |
+| `amelioration_batiments` | « Bâtiments à améliorer », leur nombre (le Dortoir compris) ; ouvre sa liste | Jamais | Les bâtiments bâtis, sauf au niveau maximal |
+| `construction_salles` | « Salles à construire », leur nombre ; ouvre sa liste | Jamais (grisée sans salle, « Aucune ») | Les salles des bâtiments bâtis, la Cantine et la Cave |
+| `amelioration_salles` | « Salles à améliorer », leur nombre ; ouvre sa liste | Jamais (grisée sans salle) | Les salles bâties, sauf au niveau maximal |
+| `fermer_liste_construction` | La croix de la liste de Construction | Jamais | — |
+| `liste_construction` | La liste ouverte, quatre lignes par page : la carte d'action de la brique `ameliorer`, le nom du lieu en titre (à améliorer, le niveau visé devant ce qu'il apporte) ; les salles sous le nom de leur bâtiment ; le Dortoir en tête des bâtiments à améliorer, qui ouvre son parchemin Construction | Aucune liste ouverte | `camp-buildings.json`, les règles (chantier, prix, condition) |
 | `filet` | Le filet de la charte, effilé aux deux bouts | Jamais | — |
 | `esclaves` | « Faire venir des esclaves » (or +50 %, durée divisée par 2) | Jamais | La case des chantiers |
 | `ameliorer` | La brique « Améliorer » : image, titre, ligne (toujours une : la phrase du bâtiment, un principe sans chiffre), prix, esclaves (doc 11) | Jamais : sa ligne dit le chantier en cours ou le niveau maximal | `camp-buildings.json` (`dans_la_phrase`, `image_amelioration`, `amelioration`), les règles |
@@ -119,6 +125,8 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `cantine` | La Cantine (article, titre « Cantine », sans header) | `plat_nom`, `plat_image`, `plat_phrase`, `changer_menu`, section « Amélioration de la Cantine » (`boissons`, `ameliorer`) |
 | `dortoir` | Le Dortoir (div, sans header ; sous-titre `sous_titre_dortoir`) | `jauge_dortoir`, `quartiers_dortoir`, `lieutenants_dortoir`, `filet`, groupe (`mes_mercenaires`, `construction_dortoir`) |
 | `construction_dortoir` | Le parchemin Construction du Dortoir (sans sous-titre) | `fermer_construction`, `chantier_dortoir`, `esclaves`, groupe (`agrandir_dortoir`, `ameliorer_dortoir`, `quartier_dortoir`, `chambre_vip`) |
+| `construction` | Construction (div, titre « Construction », sans sous-titre), sur le fond de Chatty | groupe (`construction_batiments`, `amelioration_batiments`, `construction_salles`, `amelioration_salles`) |
+| `construction_liste` | La liste ouverte à droite (son titre : celui de la liste ; sans sous-titre) | `fermer_liste_construction`, `esclaves`, groupe (`liste_construction`) |
 | `atelier` | L'atelier du Village sans métier : l'Enchanteur (sans sous-titre) | aucune pour l'instant |
 | `atelier_metier` | Les six ateliers de métier du Village : Ébéniste, Forgeron, Pyrotechnicien, Couturier, Bijoutier, Tanneur (au gabarit des bâtiments d'entraînement, doc 11) | menu (`ouvriers` : « À l’atelier », `fabriquer`), `ameliorer` |
 | `village` | Le Village (titre « Village », sans sous-titre) ; tableau : la Cabane du bûcheron, la Guilde des mineurs, le Labo d'alchimie, puis les sept ateliers | aucune pour l'instant |

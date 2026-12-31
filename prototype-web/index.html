@@ -209,29 +209,20 @@
            boutons du menu principal »). -->
       <section id="camp-home" class="camp-hub" aria-label="Accueil du camp"></section>
 
-      <!-- Construction (Idan, 2026-12-23 : la fenêtre s'appelle comme son bouton) : les bâtiments à construire et les miens ;
-           le nom de la compagnie, le jour et la renommée en petit, en tête. Les postes se nomment sur la page de leur
-           bâtiment, les lieutenants au Dortoir. -->
-      <section class="camp-scene hidden" data-camp-scene-panel="company" aria-label="Construction">
-        <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
-        <section class="panel">
-          <div class="section-title-row">
-            <div>
-              <p class="eyebrow" id="company-title">Compagnie sans nom</p>
-              <h2>Construction</h2>
-            </div>
-            <div class="company-actions">
-              <div class="company-meta">
-                <span>Jour <strong id="company-day">1</strong></span>
-                <span id="company-renown-meta">Renommée <strong id="company-renown">—</strong></span>
-                <span id="save-status" class="save-status"></span>
-                <button id="test-gold-btn" class="test-tool" data-bulle="Outil de test : ajoute 1 000 PO">+1 000 PO (test)</button>
-              </div>
-              <button id="mission-test-btn" class="primary">Mission Test</button>
-            </div>
-          </div>
-          <section id="camp-buildings" class="camp-buildings" aria-label="Constructions du camp"></section>
-        </section>
+      <!-- Construction (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres ») : le parchemin à gauche et
+           ses quatre listes, chacune ouverte dans un parchemin à droite (camp-buildings-ui.js), sur le fond de Chatty.
+           Les compteurs de la compagnie et les outils de test restent dans la page, cachés. -->
+      <section class="camp-scene hidden construction-scene" data-camp-scene-panel="company" aria-label="Construction">
+        <section id="camp-buildings" class="dormitory-panel" aria-label="Construction"></section>
+        <section id="construction-list" class="dorm-build-panel" aria-label="Liste de construction" hidden></section>
+        <div class="construction-outils" hidden>
+          <p id="company-title">Compagnie sans nom</p>
+          <span>Jour <strong id="company-day">1</strong></span>
+          <span>Renommée <strong id="company-renown">—</strong></span>
+          <span id="save-status" class="save-status"></span>
+          <button id="test-gold-btn" class="test-tool" type="button">+1 000 PO (test)</button>
+          <button id="mission-test-btn" class="primary" type="button">Mission Test</button>
+        </div>
       </section>
 
       <section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">

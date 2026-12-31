@@ -407,6 +407,63 @@
       "tableau": null
     },
     {
+      "cle": "construction",
+      "nom": "Construction : les quatre listes",
+      "pour": [
+        "construction"
+      ],
+      "salles_de": [],
+      "lieu": "construction",
+      "balise": "div",
+      "classe": "dorm-sheet parchemin construction-sheet",
+      "titre": "Construction",
+      "entete": null,
+      "avant": [],
+      "sous_titre": "",
+      "briques": [
+        {
+          "menu": [
+            "construction_batiments",
+            "amelioration_batiments",
+            "construction_salles",
+            "amelioration_salles"
+          ],
+          "balise": "div",
+          "classe": "dorm-rows",
+          "nom": ""
+        }
+      ],
+      "tableau": null
+    },
+    {
+      "cle": "construction_liste",
+      "nom": "Construction : la liste ouverte à droite",
+      "pour": [
+        "construction_list"
+      ],
+      "salles_de": [],
+      "lieu": "construction",
+      "balise": "div",
+      "classe": "dorm-sheet parchemin dorm-build-sheet construction-liste",
+      "titre": null,
+      "entete": null,
+      "avant": [],
+      "sous_titre": "",
+      "briques": [
+        "fermer_liste_construction",
+        "esclaves",
+        {
+          "menu": [
+            "liste_construction"
+          ],
+          "balise": "div",
+          "classe": "dorm-rows",
+          "nom": ""
+        }
+      ],
+      "tableau": null
+    },
+    {
       "cle": "atelier",
       "nom": "Atelier du Village (sans métier)",
       "pour": [
@@ -480,5 +537,5 @@
       ]
     }
   ],
-  "row_count": 16
+  "row_count": 18
 }

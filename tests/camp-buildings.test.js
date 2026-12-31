@@ -204,11 +204,13 @@ let uiRef=null;
 const parcheminUi=new Function("game","campaignRules","esc","fmt","slavesToggle",
   fs.readFileSync(path.join(ROOT,"prototype-web","parchemin-ui.js"),"utf8")+"\nreturn parcheminUi;")(game,()=>rules,esc,fmt,(...a)=>uiRef.slavesToggle(...a));
 const ui=new Function("game","$","fmt","esc","campaignRules","dormitoryPlacesText","tavernLog","saveGame","renderGame","document","parcheminUi",
-  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logDormitoryWork,chooseConstructionTab,chooseBuildSlaves,slavesToggle};")(
+  js+"\nreturn {renderCampBuildings,renderDormitory,setDormitoryBuild,expandDormitory,improveDormitory,buildLieutenantQuarter,logDormitoryWork,chooseConstructionList,chooseBuildSlaves,slavesToggle};")(
   game,$,fmt,esc,()=>rules,places=>String(places),(message,kind)=>log.push({message,kind}),()=>saved++,()=>rendered++,documentStub,parcheminUi);
 uiRef=ui;
 // Le Dortoir et son parchemin Construction, à droite (Idan, 2026-12-26).
 const company=()=>elements["camp-buildings"].innerHTML,sheet=()=>elements["dormitory-view"].innerHTML,build=()=>$("dormitory-build").innerHTML;
+// Construction en parchemin (Idan, 2026-12-31) : la liste ouverte à droite.
+const list=()=>$("construction-list").innerHTML;
 const dormitory=()=>sheet()+build();
 {
   // Les manuels à l'École, les montures à la Grange (Idan, 2026-12-01 : « on doit avoir l'action dans l'école de magie.
@@ -240,16 +242,26 @@ assert.match(js,/\?renderMercMini\(m,\{state:state\(e\)\}\)/);
 }
 assert.equal((js.match(/<\/span>\$\{campTraineesLine\(c,(room|code),level\)\}<\/div>/g)||[]).length,2);
 ui.renderCampBuildings();
-// Construction en deux onglets (Idan, 2026-12-01) : les bâtiments seulement (2026-12-23), À construire et Mes bâtiments
-// (« C'est bien de voir ce qu'on peut monter ») ; le Dortoir s'améliore sur sa page : sa carte, dans Mes bâtiments, y mène.
-assert.match(company(),/^<div class="build-tabs" role="tablist"><button type="button" role="tab" class="build-tab" data-construction-tab="build" aria-selected="true">À construire <span>\d+<\/span><\/button><button type="button" role="tab" class="build-tab" data-construction-tab="owned" aria-selected="false">Mes bâtiments <span>1<\/span>/);
-assert.doesNotMatch(company(),/Dortoir/,"le Dortoir n'est pas à construire");
+// Construction en parchemin (Idan, 2026-12-31 : « On y met 4 boutons à gauche […] Chacun ouvre un parchemin ») : les
+// quatre cartes, leur compte ; une liste vide est grisée ; aucune liste ouverte au départ.
+assert.match(company(),/^<div class="dorm-sheet parchemin construction-sheet">\s*<p class="titre-carte" tabindex="-1">Construction<\/p>/);
+assert.deepEqual([...company().matchAll(/data-construction-list="(\w+)" aria-pressed="false"/g)].map(m=>m[1]),["build","upgrade","rooms","room_upgrade"]);
+// Ici, sans bâtiment dans les données : rien à construire (grisé), le Dortoir seul à améliorer.
+assert.match(company(),/data-construction-list="build" aria-pressed="false" disabled>[\s\S]*?<b>Bâtiments à construire<\/b><small>Aucun<\/small>/);
+assert.match(company(),/data-construction-list="upgrade" aria-pressed="false">[\s\S]*?<b>Bâtiments à améliorer<\/b><small>1 bâtiment<\/small>/);
+assert.match(company(),/data-construction-list="room_upgrade" aria-pressed="false" disabled>[\s\S]*?<b>Salles à améliorer<\/b><small>Aucune<\/small>/,"rien à améliorer : grisé");
+assert.equal($("construction-list").hidden,true);
+assert.equal(list(),"");
 game.referenceData={...game.referenceData,dormitoryQuality:reference.dormitoryQuality};
-ui.chooseConstructionTab("owned");
-assert.match(company(),/<article class="build-card build-card--dormitory">\s*<div class="build-card-art" style="background-image:url\('assets\/dormitory\/dortoir-10\.jpg'\)"/,"l'image du niveau 10 (« l'effet Big Mac »)");
-assert.match(company(),/<h4>Dortoir <small>niveau 0<\/small><\/h4>\s*<p class="build-card-text">Paille humide · 0 \/ 25 places occupées<\/p>/);
-assert.match(company(),/<button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Y aller<\/button>/);
-assert.doesNotMatch(company(),/data-dorm-expand|data-dorm-quality/,"les chantiers se lancent au dortoir");
+// Bâtiments à améliorer : le Dortoir en tête, qui ouvre son propre parchemin Construction ; un second clic ferme.
+ui.chooseConstructionList("upgrade");
+assert.equal($("construction-list").hidden,false);
+assert.match(company(),/data-construction-list="upgrade" aria-pressed="true"/);
+assert.match(list(),/^<div class="dorm-sheet parchemin dorm-build-sheet construction-liste">\s*<p class="titre-carte" tabindex="-1">Bâtiments à améliorer<\/p>\s*<button type="button" class="sheet-close croix" data-construction-list-close aria-label="Fermer la liste">×<\/button>\s*<label class="build-slaves"/);
+assert.match(list(),/data-open-dormitory-build>[\s\S]*?<b>Dortoir<\/b><small>Niveau 0 · 0 \/ 25 places occupées<\/small>/);
+assert.doesNotMatch(list(),/data-dorm-expand|data-dorm-quality/,"les chantiers du Dortoir se lancent au Dortoir");
+ui.chooseConstructionList("upgrade");
+assert.equal($("construction-list").hidden,true,"un second clic la ferme");
 assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/dortoir-0.jpg")',"niveau 0 : son image");
 // Le Dortoir : Mes mercenaires puis Construction, qui ouvre à droite les chantiers et la chambre VIP, grisée (à venir).
 assert.equal(build(),"","le parchemin Construction est fermé");
@@ -322,7 +334,9 @@ for(const icon of ["agrandir","ameliorer","quartier","mercenaires","lit","chevro
 ui.chooseBuildSlaves(true);
 assert.match(dormitory(),/<input type="checkbox" data-build-slaves checked><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span>/);
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b>[\\s\\S]*?'+costs(150,1,40)));
-assert.match(company(),/<label class="build-slaves"[^>]*><input type="checkbox" data-build-slaves checked><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label><\/div>/,"aussi dans Construction, à côté des onglets");
+ui.chooseConstructionList("build");
+assert.match(list(),/<label class="build-slaves"[^>]*><input type="checkbox" data-build-slaves checked><i class="build-slaves-box" aria-hidden="true"><\/i><span>Faire venir des esclaves<\/span><\/label>/,"aussi dans les listes de Construction");
+ui.chooseConstructionList(null);
 ui.chooseBuildSlaves(false);
 assert.match(dormitory(),row("data-dorm-expand",'<b>Agrandir</b>[\\s\\S]*?'+costs(100,2,40)));
 ui.expandDormitory();
@@ -333,15 +347,17 @@ assert.match(dormitory(),/<p class="dorm-work"><svg[^]*?<\/svg>Chantier en cours
 assert.ok(!sheet().includes("dorm-work")&&build().includes("dorm-work"),"le chantier en cours, dans le parchemin Construction (Idan, 2026-12-26)");
 assert.match(dormitory(),/data-dorm-expand disabled>[\s\S]*data-dorm-quality disabled>[\s\S]*data-dorm-quarter disabled data-bulle=/,"pas de second chantier");
 assert.match(dormitory(),/data-open-camp-scene="mercenaries" data-destination="Mes mercenaires">/,"ses mercenaires, toujours");
-assert.match(company(),/<span class="building-work">Chantier en cours : \+5 places, prêtes dans 2 jours\.<\/span>/,"le chantier se voit aussi dans Ma Compagnie");
+ui.chooseConstructionList("upgrade");
+assert.match(list(),/<b>Dortoir<\/b><small>Chantier en cours<\/small>/,"le chantier se voit aussi dans Construction");
 rules.advanceTime(game.campaign,1);
 ui.renderCampBuildings();
 assert.match(dormitory(),/prêtes dans 1 jour\./);
 rules.advanceTime(game.campaign,1);
 game.campaign.company.gold=300;
 ui.renderCampBuildings();
-assert.match(company(),/0 \/ 30 places occupées/);
-assert.doesNotMatch(company(),/Chantier en cours/);
+assert.match(list(),/<b>Dortoir<\/b><small>Niveau 0 · 0 \/ 30 places occupées<\/small>/);
+assert.doesNotMatch(list(),/Chantier en cours/);
+ui.chooseConstructionList(null);
 assert.match(dormitory(),row("data-dorm-expand",'<span class="dorm-cost"><img src="assets/hud/picto-or.webp" alt="">120<'));
 assert.match(dormitory(),row("data-dorm-quality disabled",'<span class="dorm-cost is-short"><img src="assets/hud/picto-or.webp" alt="">500<'),"pas assez d’or : grisé, le prix en rouge");
 game.campaign.company.gold=5000;
@@ -393,7 +409,7 @@ for(const row of reference.dormitoryQuality.rows){
 // Branchements : la page, le rendu, le journal du matin, la Renommée.
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 // La fenêtre Construction (Idan, 2026-12-23) : ni postes ni lieutenants ; les lieutenants, dans leur fenêtre (Dortoir).
-assert.match(index,/data-camp-scene-panel="company" aria-label="Construction">[\s\S]*?<p class="eyebrow" id="company-title">Compagnie sans nom<\/p>\s*<h2>Construction<\/h2>[\s\S]*?<\/div>\s*<\/div>\s*<section id="camp-buildings"/);
+assert.match(index,/data-camp-scene-panel="company" aria-label="Construction">\s*<section id="camp-buildings" class="dormitory-panel" aria-label="Construction"><\/section>\s*<section id="construction-list" class="dorm-build-panel" aria-label="Liste de construction" hidden><\/section>/);
 assert.doesNotMatch(index,/company-posts|company-steward-panel|id="medic-panel"|id="director-panel"/,"les postes se nomment sur la page de leur bâtiment");
 assert.match(index,/<section id="dormitory-view" class="dormitory-panel"><\/section>\s*<section id="dormitory-build" class="dorm-build-panel" aria-label="Construction du dortoir" hidden><\/section>\s*<!--/);
 assert.doesNotMatch(index,/captain-summary/,"le capitaine et les postes passent dans Mes mercenaires (Idan, 2026-12-01)");

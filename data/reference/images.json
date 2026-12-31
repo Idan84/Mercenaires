@@ -415,7 +415,7 @@
     {
       "cle": "pictos-camp",
       "famille": "Pictos du camp",
-      "nombre": 19,
+      "nombre": 20,
       "ou": "Barre du haut (or, bois, pierre, salaires, mercenaires) ; bouton du jour suivant ; 10 boutons de la barre du bas ; le bouton du lieu (bouton capitaine en argent, nom du lieu gravé) et le panneau de son sous-menu (cadre seul, métal brossé répété) ; l'or aussi au dortoir, sur les missions et la fiche au survol.",
       "pourquoi": "Les chiffres et les lieux du camp.",
       "fichiers": "assets/hud/picto-*.webp, next.webp, bouton-lieu.webp, bouton-lieu-cadre.webp, metal-brosse.webp, pictos-bas/<lieu>.webp",

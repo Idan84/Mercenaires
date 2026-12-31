@@ -141,7 +141,8 @@ sont confus pour le joueur et ça fera deux chiffres en moins sur la fiche merce
 (la fiche, l'Évolution, l'En bref, la Grange, « Classer par ») :
 
 - un métier montre **métier + Artisanat**, la valeur des ateliers (doc 11) ;
-- une famille d'animaux montre **famille + Compagnon animal**, la valeur du cavalier au combat (doc 04) ;
+- une famille d'animaux montre **famille + Compagnon animal**, la valeur du cavalier au combat (doc 04) ; le Chapeau du
+  dresseur y ajoute son pourcentage, pour chacune des neuf familles (doc 05, Idan, 2026-12-31) ;
 - Artisanat et Compagnon animal restent deux compétences, avec leur valeur et leur XP, mais la fiche ne montre plus leur
   chiffre ; leur valeur servira sans doute au bonheur.
 

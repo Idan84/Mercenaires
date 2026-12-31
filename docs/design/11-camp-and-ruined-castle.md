@@ -861,7 +861,8 @@ recul des autres familles. Le Dresseur gagne 20 XP de Transmission du savoir par
   1. **Dressage** : X = moyenne de ses Intelligence, Charisme, Intimidation, Compagnon animal et compétence de la
      famille de la monture (Équidés…) + **bonus du Dresseur** (s'il n'est pas l'élève) = (Compagnon animal +
      Intelligence + Charisme + Intimidation du Dresseur) ÷ 20, environ +10 ; chance = 100 / (1 + e^(−(X − 60) / 10)) :
-     50 % à X = 60.
+     50 % à X = 60. Le Chapeau du dresseur de l'élève ajoute son pourcentage à Compagnon animal + la famille (doc 05,
+     Idan, 2026-12-31).
   2. **Alignement** : écart = crans sur l'axe Loyal–Chaotique + crans sur l'axe Bon–Mauvais (0 à 4) ; sans écart, réussi
      d'office ; sinon chance = 100 × ((100 − entêtement) ÷ 100)^écart, **entêtement** = (Intelligence + Volonté de
      l'animal) ÷ 2, sans autre caractéristique (« je veux qu'on evite au max d'ajouter des caractéristiques »). La

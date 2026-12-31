@@ -91,6 +91,16 @@ state.company.trainerId = trainer.id;
 // Avant de la lui donner (Idan, 2026-12-01 : « montrer le taux de réussite de domptage sur une journée ») : la même chance,
 // sans qu'il l'ait reçue ; un ogre est trop grand pour un destrier.
 assert.deepEqual(taming.oddsFor(state, student, horse), taming.dailyChance(state, {studentId: student.id, mountId: horse.id}));
+// Le Chapeau du dresseur (Idan, 2026-12-31 : « on transforme en bonus pour chaque type d'animal ») : sa valeur dans la
+// famille (Compagnon animal compris) vient du jeu, équipement compris (combat-engine.js, animalValue).
+{
+  const family = reference.mounts.rows.find(r => r.code === horse.mountCode)?.espece;
+  const raw = (student.skills.animal["Compagnon animal"] || 0) + (student.skills.animal[family] || 0);
+  const hat = Taming.createTamingRules({reference, camp: {animalValue: (m, f) => f === family ? raw * 1.2 : 0}});
+  const plain = Taming.createTamingRules({reference});
+  assert.ok(Math.abs(hat.oddsFor(state, student, horse).own - plain.oddsFor(state, student, horse).own - raw * 0.2 / 5) < 1e-9);
+  assert.match(read("prototype-web/tavern-ui.js"), /animalValueOf:\(m,family\)=>combatEngine\(\)\.animalValue\(\{character:m,activeSet:1\},family\)/);
+}
 assert.deepEqual([taming.tooBig(ogre, ogreHorse), taming.tooBig(student, horse)], [true, false]);
 const dealUi = read("prototype-web/deal-ui.js"), stableUi = read("prototype-web/stable-ui.js");
 assert.match(dealUi, /const odds=typeof mountOfferOdds==="function"\?mountOfferOdds\(game\.campaign,m,item\)/);

@@ -116,7 +116,7 @@
   // lieutenants : règles des lieutenants (lieutenants.js) ; leurs demandes de la veille sont jouées chaque matin.
   // bodyguard : règles des missions de garde du corps (bodyguard.js).
   // merchants (facultatif) : createMerchantRules(...) de game-core/merchants.js (le marchand du jour, doc 18).
-  function createCampaignRules({generator,tavern,reference,biographies=null,avatars=null,progression=null,affinity=null,names=null,missions=null,lieutenants=null,bodyguard=null,magic=null,merchants=null,statOf=null,random=Math.random,marketRandom=Math.random}){
+  function createCampaignRules({generator,tavern,reference,biographies=null,avatars=null,progression=null,affinity=null,names=null,missions=null,lieutenants=null,bodyguard=null,magic=null,merchants=null,statOf=null,animalValueOf=null,random=Math.random,marketRandom=Math.random}){
     const STARTING_GOLD=Tables.constant(reference,"company.gold.initial",10000);
     // Les progrès de chacun (progress-history.js) : relevés au recrutement puis à chaque passage du jour.
     const progressRules=ProgressHistory?ProgressHistory.createProgressHistoryRules({reference,progression}):null;
@@ -1086,7 +1086,9 @@
       buildingLevel,expeditionOf,awayOf:(state,id)=>awayOf(state,id),trainerOf:masterOnDuty("trainer"),busyElsewhere:elsewhere("taming"),
       // Un sous-rôle de l'entraînement (Idan, 2026-12-30) : l'aile qui loge l'animal (stables.js).
       trainingRoomOf:(state,m)=>trainingRoomOf(state,m),
-      wingOf:item=>{ if(!stableRules) return null; const code=stableRules.houseOf(item); return {code,at:stableRules.houseWords(code).at}; }}}):null;
+      wingOf:item=>{ if(!stableRules) return null; const code=stableRules.houseOf(item); return {code,at:stableRules.houseWords(code).at}; },
+      // Sa valeur dans la famille, avec le Chapeau du dresseur (fournie par le jeu : combat-engine.js, animalValue).
+      ...(animalValueOf?{animalValue:(m,family)=>animalValueOf(m,family)}:{})}}):null;
     // Cabane du bûcheron (Idan, 2026-11-03) et Guilde des mineurs (Idan, 2026-11-04) (règles : lumber.js) : les bûcherons et
     // les mineurs du jour, retenus au camp toute la journée ; le bois et la pierre de la journée (Idan, 2026-11-18).
     const campWorkRules=course=>Lumber?Lumber.createLumberRules({reference,random,affinity,course,camp:{

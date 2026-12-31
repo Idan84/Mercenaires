@@ -315,7 +315,10 @@ Emplacement **Casque / Chapeau** (`helmets.json`) ; ils tombent aussi du coffre 
   les sorts : **5 d’Altération magique** × le malus du tier (Idan, 2026-11-09 : T1 × 1,2, T2 × 1, T3 × 0,8, T4 × 0,6 ;
   doc 12). Les chapeaux ne gênent pas.
 - **Chapeau d’intelligence** (Initiative, choix du type de dégâts) ; **Chapeau du dresseur** (compétence Compagnon
-  animal, en pourcentage).
+  animal, en pourcentage). Depuis le 2026-12-31 (Idan : « on transforme en bonus pour chaque type d'animal. On garde
+  l'intitulé sur le chapeau, mais ça s'applique 9 fois ») : + son pourcentage de **chacune des neuf familles**
+  d'animaux, Compagnon animal compris (doc 03) ; Compagnon animal seul n'en reçoit rien. Il compte au combat (la part
+  du cavalier, doc 04), à l'apprivoisement (doc 11) et sur la fiche.
 - La Vitesse compte pour le déplacement et l’Initiative.
 - La Constitution compte dans les **PV max**, qui suivent Constitution, Endurance et Volonté équipées
   (`formulas/pv-maximum-v1.md`).

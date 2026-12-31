@@ -14,8 +14,9 @@
 // - Force, Pièges : + gants (Idan, 2026-10-24) ;
 // - Charisme, Intimidation : + culotte (Idan, 2026-10-24) ;
 // - Chance, Courage : + bagues ; écoles de magie : + bague de l'école, − bagues des écoles opposées (Idan, 2026-10-24) ;
-// - Constitution, Intelligence, Compagnon animal : + casque ou chapeau ; Puissance magique et Vitesse : − Casque de
-//   constitution (Idan, 2026-10-25) ;
+// - Constitution, Intelligence : + casque ou chapeau ; Puissance magique et Vitesse : − Casque de constitution (Idan,
+//   2026-10-25) ; le Chapeau du dresseur : + son pourcentage de chacune des neuf familles d'animaux, Compagnon animal
+//   compris (Idan, 2026-12-31 : « ça s'applique 9 fois » ; combat-engine.js, animalValue) ;
 // - Initiative : calculée avec la Vitesse au combat, le Courage avec la ceinture, la Volonté avec l'amulette et
 //   l'Intelligence avec le chapeau ;
 // - Points de vie : PV max calculés avec la Constitution, l'Endurance et la Volonté équipées (Idan, 2026-10-25) ;
@@ -39,10 +40,10 @@
     }
 
     // Bottes, ceinture, amulette, cape, gants, culotte et bagues (Idan, 2026-10-24) : + un pourcentage de la valeur de base, ou des points.
-    function gearLines(unit,stat){
-      return engine.gearBonuses(unit,stat).filter(x=>x.bonus).map(x=>({label:itemLabel(x.item),delta:x.bonus,reason:"gear",
-        ...(x.points!=null?{points:x.points}:{percent:x.percent})}));
-    }
+    // Une ligne par objet qui sert la valeur (gearBonuses, animalGearBonuses du moteur).
+    const bonusLines=bonuses=>bonuses.filter(x=>x.bonus).map(x=>({label:itemLabel(x.item),delta:x.bonus,reason:"gear",
+      ...(x.points!=null?{points:x.points}:{percent:x.percent})}));
+    const gearLines=(unit,stat)=>bonusLines(engine.gearBonuses(unit,stat));
 
     function speedLines(unit){
       const lines=gearLines(unit,"Vitesse");
@@ -78,9 +79,12 @@
         [...gearLines(unit,"Esquive"),...(armor&&dodge?[{label:itemLabel(armor),delta:-dodge,reason:"armor"}]:[]),
           ...(oneHand?[{label:"Combat à une main",delta:oneHand,reason:"style"}]:[])]);
       for(const stat of ["Perception","Endurance","Courage","Réserve de mana","Puissance magique","Volonté","Chance",
-        "Discrétion","Force","Pièges","Charisme","Intimidation","Constitution","Intelligence","Compagnon animal",
+        "Discrétion","Force","Pièges","Charisme","Intimidation","Constitution","Intelligence",
         ...(engine.MAGIC_SCHOOLS||[])]){
         add(stat,engine.baseValue(unit,stat),engine.statWithGear(unit,stat),gearLines(unit,stat));
+      }
+      for(const family of engine.ANIMAL_FAMILIES||[]){
+        add(family,engine.animalBase(unit,family),engine.animalValue(unit,family),bonusLines(engine.animalGearBonuses(unit,family)));
       }
       // Discrétion : moins le malus de l'armure (Idan, 2026-11-12).
       const stealth=engine.armorMobility(unit).stealth||0;

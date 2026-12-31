@@ -18,7 +18,7 @@
 //   a déjà accepté la monture. Un sous-rôle de l'entraînement (Idan, 2026-12-30) : il s'entraîne dans l'aile de l'animal.
 // - Chaque matin (le premier test le matin suivant son entrée), deux tests, à réussir le même jour :
 //   1. X = moyenne (Intelligence, Charisme, Intimidation, Compagnon animal, la famille de la monture : Équidés…) + bonus du
-//      Dresseur ; chance = 100 / (1 + e^(−(X − 60) / 10)) ; bonus du Dresseur = (Compagnon animal + Intelligence + Charisme
+//      Dresseur ; Compagnon animal + la famille avec le Chapeau du dresseur (+ son pourcentage des deux, Idan, 2026-12-31) ; chance = 100 / (1 + e^(−(X − 60) / 10)) ; bonus du Dresseur = (Compagnon animal + Intelligence + Charisme
 //      + Intimidation) ÷ 20 (environ +10), s'il y en a un (et qu'il n'est pas l'élève).
 //   2. L'alignement : écart = crans sur l'axe Loyal–Chaotique + crans sur l'axe Bon–Mauvais (0 à 4) ; sans écart, réussi
 //      d'office ; sinon, chance = 100 × ((100 − entêtement) / 100)^écart, entêtement = (Intelligence + Volonté de l'animal)
@@ -62,7 +62,9 @@
   }
 
   // camp : { buildingLevel(state, code), trainerOf(state) (le Dresseur), expeditionOf(state, id), busyElsewhere(state, id),
-  // trainingRoomOf(state, m) (sa salle), wingOf(item) → {code, at} (l'aile qui loge l'animal : « aux Écuries ») }.
+  // trainingRoomOf(state, m) (sa salle), wingOf(item) → {code, at} (l'aile qui loge l'animal : « aux Écuries »),
+  // animalValue(m, famille) (sa valeur dans la famille avec l'équipement : Compagnon animal compris, le Chapeau du
+  // dresseur aussi ; combat-engine.js) }.
   function createTamingRules({reference,random=Math.random,progression=null,camp={}}={}){
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
@@ -77,6 +79,8 @@
     const stat=(m,name)=>Number(m?.stats?.[name])||0;
     const intimidation=m=>Number(m?.skills?.social?.Intimidation)||0;
     const animal=(m,name)=>Number(m?.skills?.animal?.[name])||0;
+    // Compagnon animal + la famille (sans le jeu : sans équipement).
+    const familyValue=(m,family)=>camp.animalValue?Number(camp.animalValue(m,family))||0:animal(m,"Compagnon animal")+(family?animal(m,family):0);
     const no=reason=>({ok:false,reason});
     const roll=()=>random()*100;
     const trainerOf=state=>camp.trainerOf?.(state)||null;
@@ -142,7 +146,7 @@
     function oddsFor(state,m,item){
       const sheet=sheetOf(item);
       const family=sheet?.espece||item?.category||null;
-      const own=(stat(m,"Intelligence")+stat(m,"Charisme")+intimidation(m)+animal(m,"Compagnon animal")+(family?animal(m,family):0))/5;
+      const own=(stat(m,"Intelligence")+stat(m,"Charisme")+intimidation(m)+familyValue(m,family))/5;
       const trainer=trainerOf(state);
       const trainerBonus=trainer&&trainer!==m?(animal(trainer,"Compagnon animal")+stat(trainer,"Intelligence")+stat(trainer,"Charisme")+intimidation(trainer))/C.trainerDivisor:0;
       const x=own+trainerBonus;

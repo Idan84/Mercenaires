@@ -1222,6 +1222,9 @@ function shownSkillValue(m,group,name){
     const values=skillChildren(name).map(child=>shownSkillValue(m,children,child)).filter(Number.isFinite);
     return values.length?Math.max(...values):NaN;
   }
+  // Une famille d'animaux, le Chapeau du dresseur compris (Idan, 2026-12-31 ; combat-engine.js, animalValue).
+  if(group==="animal"&&m?.stats&&typeof combatEngine==="function"&&MercenairesSkillCategories.categoryOf(group,name)
+    &&Number.isFinite(skillValue(m,group,name))) return combatEngine().animalValue({character:m,activeSet:1},name);
   if(group!=="martial") return MercenairesSkillCategories.shownValue(group,name,(g,n)=>skillValue(m,g,n));
   const family=martialWeaponFamily(name);
   if(family){
@@ -1240,10 +1243,11 @@ const shownSkillScale=(group,name)=>group==="martial"&&(martialWeaponFamily(name
   ||MercenairesSkillCategories.categoryOf(group,name)||hiddenCategoryGroup(group,name)?2:1;
 // Cape de discrétion et gants de pièges (Idan, 2026-10-24) : ces compétences montrent la valeur avec l'équipement, en
 // vert, et son détail.
-// Le chapeau du dresseur (Idan, 2026-10-25) ne se montre plus ici : Compagnon animal n'a plus de valeur à lui (2026-12-31).
+// Le chapeau du dresseur (Idan, 2026-10-25) : sur chaque famille d'animaux depuis le 2026-12-31 (« ça s'applique 9 fois »).
 const SKILLS_WITH_GEAR=new Set(["Discrétion","Pièges"]);
 function skillValueCell(c,group,name){
-  const effect=group==="martial"&&SKILLS_WITH_GEAR.has(name)&&c.stats?equipmentEffectRules().effects(c)[name]:null;
+  const geared=group==="martial"&&SKILLS_WITH_GEAR.has(name)||group==="animal"&&MercenairesSkillCategories.categoryOf(group,name);
+  const effect=geared&&c.stats?equipmentEffectRules().effects(c)[name]:null;
   if(effect){
     const value=Math.round(effect.value),shift=Math.sign(value-Math.round(effect.base));
     return `<span class="sheet-stat-value${shift<0?" is-malus":shift>0?" is-bonus":""}" tabindex="0">${fmt(value)}${comparePopover(c,value,m=>sheetEquippedValue(m,name),equipmentDetail(effect,"Total"))}</span>`;

@@ -30,7 +30,9 @@ function campaignRules(){
       // Le marchand du jour (merchant-ui.js, chargé après ; doc 18).
       merchants:{morning:(state,options)=>typeof merchantRules==="function"?merchantRules().morning(state,options):null},
       // La Discrétion d'un déserteur, équipement compris, face à la Tour de guet (desertion.js).
-      statOf:(m,name)=>combatEngine().statWithGear({character:m,activeSet:1},name)});
+      statOf:(m,name)=>combatEngine().statWithGear({character:m,activeSet:1},name),
+      // Sa valeur dans une famille d'animaux, le Chapeau du dresseur compris (l'apprivoisement, taming.js).
+      animalValueOf:(m,family)=>combatEngine().animalValue({character:m,activeSet:1},family)});
   }
   return game.campaignRules;
 }

@@ -14,7 +14,7 @@ const UI = require(path.join(root, "prototype-web/roster-facets-ui.js"));
 
 // 1. Les filtres ne gardent que des faits, oui ou non (Idan, 2026-12-23 : « les filtres sont pas clairs ») ; le classement
 // par compétence est à part, dans « Classer par ».
-assert.deepEqual(UI.ROSTER_FACETS.map(f => f.cle), ["etat", "role", "en_main", "predilection", "armure_portee", "sait_porter",
+assert.deepEqual(UI.ROSTER_FACETS.map(f => f.cle), ["etat", "affectation", "role", "en_main", "predilection", "armure_portee", "sait_porter",
   "ecoles", "monture", "aptitudes", "tags", "peuple", "culture", "ascendance", "reputation", "affinite", "salaire"]);
 assert.ok(UI.ROSTER_FACETS.every(f => !f.classee));
 assert.deepEqual(UI.ROSTER_CLASSEMENTS.map(([cle]) => cle), ["reputation", "salary", "affinity"]);
@@ -24,7 +24,14 @@ const info = {ordres: {reputation: new Map([["1 étoile de bronze", 1], ["3 éto
   salaire: new Map([["40 à 49 PO", 40], ["20 à 29 PO", 20]])}, families: [{famille: "Armes de tir", armes: ["Fronde", "Arc"]}],
   schools: ["Eau", "Feu"], trades: ["Intendance", "Forge"]};
 const values = (cle, list) => UI.rosterFacetValues({cle}, new Map(list.map(v => [v, 1])), info);
-assert.deepEqual(values("etat", ["Blessé", "Disponible", "En mission"]), ["Disponible", "En mission", "Blessé"]);
+// L'état dit où il est ; ce qu'il fait au camp est son affectation (Idan, 2026-12-30 : les rôles, role-names.json).
+assert.deepEqual(values("etat", ["Blessé", "Occupé au camp", "Disponible", "En mission"]),
+  ["Disponible", "En mission", "Blessé", "Occupé au camp"]);
+assert.deepEqual(UI.ROSTER_ETATS, ["Disponible", "En mission", "Blessé", "Fatigué", "Occupé au camp", "Au cachot"]);
+global.game = {referenceData: {roleNames: JSON.parse(fs.readFileSync(path.join(root, "data/reference/role-names.json"), "utf8"))}};
+assert.deepEqual(values("affectation", ["Pilier de comptoir", "Travail", "Officier", "Entraînement"]),
+  ["Officier", "Travail", "Entraînement", "Pilier de comptoir"]);
+delete global.game;
 assert.deepEqual(values("en_main", ["Sans arme", "Arc", "Fronde"]), ["Fronde", "Arc", "Sans arme"]);
 assert.deepEqual(values("predilection", ["Arc", "Fronde"]), ["Fronde", "Arc"]);
 assert.deepEqual(values("armure_portee", ["Sans armure", "Lourde", "Vêtement"]), ["Vêtement", "Lourde", "Sans armure"]);
@@ -69,9 +76,10 @@ assert.ok(html.indexOf('src="/core/roster-facets.js"') < html.indexOf('src="rost
 assert.ok(html.indexOf('src="roster-facets-ui.js"') < html.indexOf('src="ui.js"'));
 const css = fs.readFileSync(path.join(root, "prototype-web/styles.css"), "utf8");
 assert.match(css, /body\[data-screen="camp"\]\[data-camp-scene="mercenaries"\]::before\{background-image:var\(--dormitory-bg/);
-assert.match(css, /:is\(\[data-camp-scene="dormitory"\],\[data-camp-scene="mercenaries"\]\) \[data-camp-scene-panel="dormitory"\]\{display:flex;align-items:center/);
+// La même règle sert à Construction (Idan, 2026-12-31 : « en mode parchemin, comme les autres »).
+assert.match(css, /:is\(\[data-camp-scene="dormitory"\],\[data-camp-scene="mercenaries"\]\) \[data-camp-scene-panel="dormitory"\],\s*body\[data-screen="camp"\]\[data-camp-scene="company"\] \[data-camp-scene-panel="company"\]\{display:flex;align-items:center/);
 const screen = fs.readFileSync(path.join(root, "prototype-web/screen-ui.js"), "utf8");
-assert.match(screen, /const campScenePanelOf=scene=>scene==="mercenaries"\?"dormitory":scene;/);
+assert.match(screen, /const campScenePanelOf=scene=>scene==="mercenaries"\?"dormitory":scene==="village"\?"building":scene;/);
 assert.match(screen, /scene==="mercenaries"&&document\.body\.dataset\.campScene==="mercenaries"&&open\.closest\("\.dorm-sheet"\)\?"dormitory":scene/);
 assert.match(screen, /openCampScene\(scene==="mercenaries"\?"dormitory":"home"\)/);
 assert.match(screen, /if\(!event\.target\.isConnected\) return;/);

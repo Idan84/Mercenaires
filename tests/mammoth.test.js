@@ -48,12 +48,12 @@ Math.random = random;
 const generator = createGenerator(reference, {random, nameGenerator: (people, id) => people + " " + id});
 const stable = createStableRules({reference, random, makeItem: (type, name) => generator.createItemByName(type, name)});
 const item = (name, id) => ({...generator.createItemByName("mount", name), id});
-const camp = {day: 3, company: {gold: 0, stock: [], roster: [], camp: {buildings: {trainer_barn: {level: 1}, trainer_wallow: {level: 1}}}}};
+const camp = {day: 3, company: {gold: 0, stock: [], roster: [], camp: {buildings: {trainer_barn: {level: 2}, trainer_wallow: {level: 2}}}}};
 assert.equal(stable.houseOf("mammouth"), stable.WALLOW);
-assert.equal(stable.canStore(camp, item("Mammouth de guerre", "m1")).ok, true, "niveau 1 : deux places, un mammouth");
+assert.equal(stable.canStore(camp, item("Mammouth de guerre", "m1")).ok, true, "niveau 2 : trois places, un mammouth");
 camp.company.stock.push(item("Mammouth de guerre", "m1"));
 assert.equal(stable.used(camp, stable.WALLOW), 2);
-assert.equal(stable.canStore(camp, item("Sanglier de combat", "s1")).ok, false, "plus de place pour un sanglier");
+assert.equal(stable.canStore(camp, item("Mammouth de guerre", "m2")).ok, false, "plus de place pour un deuxième mammouth");
 assert.equal(createItemValues({reference}).value(item("Mammouth de guerre", "v")), 15000, "300 × 50 PO");
 
 // 3. Au combat : tout le monde le monte ; très lent ; au tir, la monture prise selon les tailles (75 % sous un humain).

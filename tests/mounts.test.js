@@ -83,6 +83,11 @@ assert.equal(engine.riderShare(rider), 0.5, "part = (Compagnon animal + Équidé
 human.stats.Courage = 60;
 assert.equal(engine.mentalStat(rider, "Courage"), 47.5, "cheval 35 + (cavalier 60 − 35) × 0,5");
 assert.equal(engine.mentalStat(rider, "Force"), engine.statWithGear(rider, "Force"), "seuls le Courage et la Volonté se partagent");
+// Le Chapeau du dresseur compte dans la part (Idan, 2026-12-31) : (30 + 20) × 1,2 ÷ 100.
+human.items = [...(human.items || []), {id: "chapeau", itemType: "helmet", name: "Chapeau du dresseur", tier: 4}];
+human.equipment = {...(human.equipment || {}), slots: {...(human.equipment?.slots || {}), head: "chapeau"}};
+assert.equal(Math.round(engine.riderShare(rider) * 100) / 100, 0.6, "le chapeau : + 20 % de la famille");
+human.equipment.slots.head = null;
 human.skills.animal["Compagnon animal"] = 90;
 assert.equal(engine.riderShare(rider), 1, "au plus 1");
 assert.equal(engine.mentalStat(rider, "Courage"), 60);

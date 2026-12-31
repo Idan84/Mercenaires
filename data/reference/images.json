@@ -71,7 +71,7 @@
       "source": "Le jeu tire au hasard parmi plusieurs versions de ces images : la Design Lab propose « Ajouter une variante » en plus de « Remplacer » (Idan, 2026-11-16)."
     }
   ],
-  "row_count": 29,
+  "row_count": 30,
   "rows": [
     {
       "cle": "fond-camp",
@@ -91,6 +91,30 @@
       ],
       "motifs": [
         "assets/camp-home-background.jpg"
+      ],
+      "variantes": false
+    },
+    {
+      "cle": "fond-construction",
+      "famille": "Fond de Construction",
+      "nombre": 1,
+      "ou": "Camp, écran Construction.",
+      "pourquoi": "Cruxor et le chantier à droite, avec une zone libre à gauche pour le parchemin.",
+      "fichiers": "assets/construction/fond.webp",
+      "affichage": "Plein écran, centré sur la toile 16:9.",
+      "repere": [
+        1920,
+        1080
+      ],
+      "depot": "Illustration 16:9 sans interface ni transparence, 1920 × 1080.",
+      "format_jeu": "WebP 1920 × 1080.",
+      "alternates": "Une seule image.",
+      "source": "Construction-Cruxor.webp, validé par Idan le 31/12/2026.",
+      "exemples": [
+        "assets/construction/fond.webp"
+      ],
+      "motifs": [
+        "assets/construction/fond.webp"
       ],
       "variantes": false
     },
@@ -391,7 +415,7 @@
     {
       "cle": "pictos-camp",
       "famille": "Pictos du camp",
-      "nombre": 19,
+      "nombre": 20,
       "ou": "Barre du haut (or, bois, pierre, salaires, mercenaires) ; bouton du jour suivant ; 10 boutons de la barre du bas ; le bouton du lieu (bouton capitaine en argent, nom du lieu gravé) et le panneau de son sous-menu (cadre seul, métal brossé répété) ; l'or aussi au dortoir, sur les missions et la fiche au survol.",
       "pourquoi": "Les chiffres et les lieux du camp.",
       "fichiers": "assets/hud/picto-*.webp, next.webp, bouton-lieu.webp, bouton-lieu-cadre.webp, metal-brosse.webp, pictos-bas/<lieu>.webp",
@@ -400,7 +424,7 @@
       "depot": "PNG transparent ; pictos du haut (or, bois, pierre…) 192 px de haut ; boutons du bas 200 × 200 ; jour suivant 320 × 320.",
       "format_jeu": "WebP transparent.",
       "alternates": "Non. Le lieu actuel est grisé par le jeu.",
-      "source": "Hostinger media/hud-pack/ → scripts/build-hud-bars.js (next et boutons du bas) ; pas de master pour l'or, le bois, la pierre, les salaires et les mercenaires (bois et pierre : Chatty, 2026-12-23). Bouton du lieu : scripts/build-bouton-lieu.sh, depuis le bouton capitaine (assets/creation/bouton.webp).",
+      "source": "Hostinger media/hud-pack/ → scripts/build-hud-bars.js (next et neuf boutons du bas). Casque de chantier de Construction livré directement dans assets/hud/pictos-bas/construction.webp (Chatty, 2026-12-31). Pas de master pour l'or, le bois, la pierre, les salaires et les mercenaires (bois et pierre : Chatty, 2026-12-23). Bouton du lieu : scripts/build-bouton-lieu.sh, depuis le bouton capitaine (assets/creation/bouton.webp).",
       "exemples": [
         "assets/hud/picto-or.webp",
         "assets/hud/next.webp",

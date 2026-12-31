@@ -53,8 +53,9 @@ assert.deepEqual(doc.history.log.filter(e=>e.kind==="medic").map(e=>e.accepted),
 
 // À son poste, comme l'intendant : il part en mission et dort au dortoir (Idan, 2026-12-01).
 const lieutenants=createLieutenantRules({reference});
-assert.equal(steward.offer(state,doc.id).reason,"Le médecin ne peut pas être intendant.");
-assert.equal(lieutenants.canPromote(state,doc).reason,"Le médecin ne peut pas être lieutenant.");
+// Un autre poste lui est possible : la nomination remplace la sienne (Idan, 2026-12-30 : un seul rôle).
+assert.equal(steward.canOffer(state,doc).ok,true);
+assert.doesNotMatch(String(lieutenants.canPromote(state,doc).reason||""),/ne peut pas être lieutenant/);
 const usedWith=rules.dormitoryUsed(state);
 state.company.medicId=null;
 assert.equal(rules.dormitoryUsed(state),usedWith,"il dort au dortoir (Idan, 2026-12-01)");

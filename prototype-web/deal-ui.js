@@ -260,13 +260,19 @@ function runDeal({member,slot,stock,item}){
   closeDealMenu();
   const m=dealMember(member);
   if(!m) return;
-  const result=dealRules().propose(game.campaign,{mercenaryId:m.id,slot,stockItemId:stock||null,itemId:item||null});
-  if(!result.ok) return;
-  if(typeof refreshMercenaryDomains==="function") refreshMercenaryDomains([m]);
-  saveGame();
-  renderGame();
-  if($("character-dialog").open&&game.sheetCharacter) renderSheet();
-  if(!result.free) openDealDialog(m,result);
+  const propose=state=>dealRules().propose(state,{mercenaryId:m.id,slot,stockItemId:stock||null,itemId:item||null});
+  const apply=()=>{
+    const result=propose(game.campaign);
+    if(!result.ok) return;
+    if(typeof refreshMercenaryDomains==="function") refreshMercenaryDomains([m]);
+    saveGame();
+    renderGame();
+    if($("character-dialog").open&&game.sheetCharacter) renderSheet();
+    if(!result.free) openDealDialog(m,result);
+  };
+  // Garde du corps : avant de lui faire perdre son contrat, un avertissement (guard-ui.js) ; un échange à négocier ne
+  // change rien tout de suite.
+  if(typeof guardEquipCheck==="function") guardEquipCheck(m,propose,apply); else apply();
 }
 
 // Réaménagement libre : pas de dialogue, la fiche se redessine.
@@ -274,13 +280,18 @@ function runOwnMove(action){
   closeDealMenu();
   const m=dealMember(action?.member);
   if(!m) return;
-  const result=action.swap?dealRules().swapSets(game.campaign,{mercenaryId:m.id})
-    :dealRules().rearrange(game.campaign,{mercenaryId:m.id,itemId:action.item,slot:action.slot});
-  if(!result.ok) return;
-  if(typeof refreshMercenaryDomains==="function") refreshMercenaryDomains([m]);
-  saveGame();
-  renderGame();
-  if($("character-dialog").open&&game.sheetCharacter) renderSheet();
+  const move=state=>action.swap?dealRules().swapSets(state,{mercenaryId:m.id})
+    :dealRules().rearrange(state,{mercenaryId:m.id,itemId:action.item,slot:action.slot});
+  const apply=()=>{
+    const result=move(game.campaign);
+    if(!result.ok) return;
+    if(typeof refreshMercenaryDomains==="function") refreshMercenaryDomains([m]);
+    saveGame();
+    renderGame();
+    if($("character-dialog").open&&game.sheetCharacter) renderSheet();
+  };
+  // Garde du corps : avant de lui faire perdre son contrat, un avertissement (guard-ui.js).
+  if(typeof guardEquipCheck==="function") guardEquipCheck(m,move,apply); else apply();
 }
 
 function initializeDeals(){

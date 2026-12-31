@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 546,
+  "row_count": 560,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -1661,9 +1661,9 @@
     {
       "nom": "Taverne — poids des gardes du corps",
       "code": "tavern.missions.weight_bodyguard",
-      "description": "Poids de la garde du corps au tirage d’une case du tableau (Idan, 2026-11-08 : types équiprobables). Avant : 2.",
+      "description": "Poids de la garde du corps au tirage d’une case du tableau (Idan, 2026-11-08 : types équiprobables). 0 depuis le 2026-12-30 : retirée du tableau (« On supprime les gardes du corps des missions », le code reste). Avant : 1, puis 2.",
       "formule": "Taverne à 5 missions",
-      "valeur": 1,
+      "valeur": 0,
       "version": "V1"
     },
     {
@@ -2827,70 +2827,6 @@
       "version": "V1"
     },
     {
-      "nom": "Entraînement — pente du test",
-      "code": "school.training.chance_slope",
-      "description": "Entraînement libre (Idan, 2026-11-02) : chance de prendre la place visée = 100 / (1 + e^(−Δ / cette pente)) %, avec Δ = (Volonté − 50) / 2 + (meilleure école − 70) + Charisme du directeur / 10 + affinité avec le directeur / 10.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 15,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — chance minimale",
-      "code": "school.training.chance_min",
-      "description": "Entraînement libre (Idan, 2026-11-02) : la chance de prendre une place ne descend pas sous ce pourcentage.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 2,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — chance maximale",
-      "code": "school.training.chance_max",
-      "description": "Entraînement libre (Idan, 2026-11-02) : la chance de prendre une place ne dépasse pas ce pourcentage.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 95,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — Volonté de référence",
-      "code": "school.training.will_center",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, (Volonté − cette valeur) / diviseur.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 50,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — diviseur de la Volonté",
-      "code": "school.training.will_divisor",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, (Volonté − 50) / ce diviseur.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 2,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — école de référence",
-      "code": "school.training.school_center",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, meilleure école − cette valeur (meilleure école d’une recrue : 78 en médiane).",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 70,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — Charisme du directeur",
-      "code": "school.training.director_charisma_divisor",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, + Charisme du directeur de l’École / ce diviseur.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 10,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement — affinité avec le directeur",
-      "code": "school.training.director_affinity_divisor",
-      "description": "Entraînement libre (Idan, 2026-11-02) : dans Δ, + affinité du mercenaire envers le directeur (−100 à +100, calculée comme avec le capitaine) / ce diviseur.",
-      "formule": "Entraînement libre à l’École de magie",
-      "valeur": 10,
-      "version": "V1"
-    },
-    {
       "nom": "Entraînement — XP de base par jour",
       "code": "school.training.base_xp",
       "description": "Entraînement libre (Idan, 2026-11-02) : XP par jour = cette base × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + niveau du directeur / 100) × (1 + Transmission du savoir du directeur / 100). Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »).",
@@ -2936,38 +2872,6 @@
       "description": "Entraînement libre (Idan, 2026-11-02) : XP de Transmission du savoir gagnée par le directeur de l’École, par élève et par jour. Doublé après le bêta-test (Idan, 2026-11-07 : « On double l'xp gagné partout »). Doublé à nouveau (Idan, 2026-11-08 : « multiplie l'xp Gagné par 2 à nouveau »).",
       "formule": "Entraînement libre à l’École de magie",
       "valeur": 20,
-      "version": "V1"
-    },
-    {
-      "nom": "Entraînement libre — là où il est le plus doué",
-      "code": "camp.training.talent_share",
-      "description": "Chaque matin, un mercenaire disponible va, avec cette chance, là où il se classe le mieux dans la compagnie parmi les salles et ailes qui ont une place libre ; sinon au hasard parmi elles (Idan, 2026-11-03 : « Là où il est le plus doué à 75 % de chance, sinon au hasard »).",
-      "formule": "Entraînement libre V1",
-      "valeur": 0.75,
-      "version": "V1"
-    },
-    {
-      "nom": "Conseil d’entraînement — chance de base",
-      "code": "camp.training.advice_base",
-      "description": "Le capitaine lui conseille une salle (Discuter, Idan, 2026-12-06 : « Vous devriez aller à telle salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il y aille ») : chaque matin, il y va avec une chance de advice_base + affinité × advice_affinity_share % (de 0 à 100), si la salle a une place ; sinon il choisit comme d'habitude (« formule : parfaite »).",
-      "formule": "Conseil d’entraînement V1",
-      "valeur": 50,
-      "version": "V1"
-    },
-    {
-      "nom": "Conseil d’entraînement — part de l’affinité",
-      "code": "camp.training.advice_affinity_share",
-      "description": "La part de l’affinité avec le capitaine (de −100 à +100) ajoutée à la chance de suivre le conseil : 50 % + affinité / 2, de 0 % à −100 à 100 % à +100.",
-      "formule": "Conseil d’entraînement V1",
-      "valeur": 0.5,
-      "version": "V1"
-    },
-    {
-      "nom": "Conseil d’entraînement — durée",
-      "code": "camp.training.advice_days_die",
-      "description": "Le conseil tient D(advice_days_die) + affinité jours (Idan, 2026-12-06 : « Durée en jours : D100 + affinité. Mais un autre conseil remplace ») ; à 0 jour ou moins, il n’en tient pas compte.",
-      "formule": "Conseil d’entraînement V1",
-      "valeur": 100,
       "version": "V1"
     },
     {
@@ -3155,75 +3059,35 @@
       "version": "V1"
     },
     {
-      "nom": "Bûcherons — par niveau de la Cabane",
-      "code": "camp.lumber.workers_per_level",
-      "description": "Cabane du bûcheron (Idan, 2026-11-03 : « On peut envoyer 1 mercenaire par niveau de cabane ») : bûcherons par jour et par niveau.",
-      "formule": "Cabane du bûcheron",
-      "valeur": 1,
-      "version": "V1"
-    },
-    {
-      "nom": "Bûcherons — décalage du test",
-      "code": "camp.lumber.offer_offset",
-      "description": "Corvées (Cabane du bûcheron, Guilde des mineurs ; Idan, 2026-11-03 : « test assez dur » ; 2026-11-04 : « Dans les 3 cas, ils peuvent refuser ») : chance d'accepter 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine + ce décalage + appui de l'intendant (+ la relance : persuasion.*). Affinité 0 : 25 % ; 50 : 45 % ; 100 : 69 %.",
-      "formule": "Cabane du bûcheron",
-      "valeur": -30,
-      "version": "V1"
-    },
-    {
-      "nom": "Corvées — affinité par jour de travail",
-      "code": "camp.lumber.daily_affinity",
-      "description": "Corvées (Cabane du bûcheron, Guilde des mineurs ; Idan, 2026-11-04 : « on va mettre les mercenaires en durée indéterminée. On peut les retirer quand on le souhaite. Par contre, chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien ») : chaque matin de travail, son affinité avec le capitaine bouge de ce nombre ; × persuasion.intimidate.loss_factor s'il a été intimidé, × persuasion.convince.loss_factor s'il a été convaincu.",
-      "formule": "Cabane du bûcheron",
-      "valeur": -1,
-      "version": "V1"
-    },
-    {
-      "nom": "Mineurs — par niveau de la Guilde",
-      "code": "camp.mine.workers_per_level",
-      "description": "Guilde des mineurs (Idan, 2026-11-04 : « même chose mais avec les pierres pour des bâtiments de lvl 6 à 10 ») : mineurs par jour et par niveau. Même test et même perte quotidienne que les bûcherons (camp.lumber.offer_offset, camp.lumber.daily_affinity : « pareil »).",
-      "formule": "Guilde des mineurs",
-      "valeur": 1,
-      "version": "V1"
-    },
-    {
       "nom": "Bois — stock de départ",
       "code": "camp.resources.start_wood",
-      "description": "Idan, 2026-11-18 : « Stock de départ : fixe à 500 pour l'instant ».",
+      "description": "Idan, 2026-12-30 : « Stock de départ : 1000 bois et 1000 pierre » (500 avant).",
       "formule": "Bois et pierre",
-      "valeur": 500,
+      "valeur": 1000,
       "version": "V1"
     },
     {
       "nom": "Pierre — stock de départ",
       "code": "camp.resources.start_stone",
-      "description": "Idan, 2026-11-18 : « Stock de départ : fixe à 500 pour l'instant ».",
+      "description": "Idan, 2026-12-30 : « Stock de départ : 1000 bois et 1000 pierre » (500 avant).",
       "formule": "Bois et pierre",
-      "valeur": 500,
+      "valeur": 1000,
       "version": "V1"
     },
     {
-      "nom": "Cabane et Guilde — production du bâtiment",
-      "code": "camp.resources.hall_yield",
-      "description": "Idan, 2026-11-18 : « Batiment de base produit : 20 x jour x 0,5 etoiles de reputation x niveau du batiment ». Bois (Cabane) ou pierre (Guilde) par jour : cette valeur × camp.resources.hall_star_weight × étoiles de renommée de la compagnie (1 à 15) × niveau du bâtiment.",
+      "nom": "Bois et pierre — multiplicateur du bâtiment",
+      "code": "camp.resources.hall_divisor",
+      "description": "Idan, 2026-12-30 : « Le batiment multiplie le montant rapporté par 1+(niveau du bat + niveau de la ville)/100 » ; sans ouvrier, rien (« Rien tant que personne ne bosse ! »). La Cabane ou la Guilde, et le Village.",
       "formule": "Bois et pierre",
-      "valeur": 20,
-      "version": "V1"
-    },
-    {
-      "nom": "Cabane et Guilde — poids des étoiles",
-      "code": "camp.resources.hall_star_weight",
-      "description": "Voir camp.resources.hall_yield (« 0,5 etoiles de reputation »).",
-      "formule": "Bois et pierre",
-      "valeur": 0.5,
+      "valeur": 100,
       "version": "V1"
     },
     {
       "nom": "Ouvrier — production",
       "code": "camp.resources.worker_yield",
-      "description": "Idan, 2026-11-18 : « envoyer un mec très fort, c'est très utile, un gobelin avec 10 en force, ça rapporte rien ». Bois ou pierre par jour et par ouvrier : cette valeur × (Force ÷ camp.resources.worker_force_ref) ^ camp.resources.worker_force_exponent. Force 10 : 1 ; 35 : 7 ; 55 : 18 ; 77 : 36 ; 110 : 73.",
+      "description": "Bois ou pierre par jour d'un ouvrier de Force 50 (Idan, 2026-12-30 : « 40 × (Force ÷ 50)² » ; « C'est la Force AVEC l'équipement » ; Idan, 2026-11-18 : « un gobelin avec 10 en force, ça rapporte rien »), × le multiplicateur du bâtiment (camp.resources.hall_divisor).",
       "formule": "Bois et pierre",
-      "valeur": 15,
+      "valeur": 40,
       "version": "V1"
     },
     {
@@ -3243,27 +3107,147 @@
       "version": "V1"
     },
     {
-      "nom": "Palais — travailleurs par niveau",
-      "code": "camp.palace.workers_per_level",
-      "description": "Palais des plaisirs (Idan, 2026-11-04 : « On peut y faire travailler nos mercenaires, ils rapportent des pièces d'or en fonction de leur charisme et de leur réputation. Il faut un test d'affinité pour envoyer un mercenaire » ; « Il faut que ça soit rentable » ; « Le maître augmente les gains » ; « Parfait ») : mercenaires qui y travaillent par niveau du Palais, jusqu'à ce qu'on les retire.",
-      "formule": "Palais des plaisirs",
+      "nom": "Atelier — production",
+      "code": "camp.craft.yield",
+      "description": "Ateliers du Village : ce que forge chaque ouvrier par jour, en PO = ce nombre × (compétence du métier ÷ référence) ^ exposant (Idan, 2026-12-30 : « une formule ou le forgeron rapporte en Or, environ 75 Po à la creation » ; « Soit il est mauvais et ça marche pas (comme les bucherons) »).",
+      "formule": "Ateliers du Village",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — compétence de référence",
+      "code": "camp.craft.skill_ref",
+      "description": "Ateliers : la valeur de référence du métier, métier + Artisanat comme une arme + sa catégorie (Idan, 2026-12-31 : « Oui, on aligne. On fait comme pour les armes ») : 100 PO forgés à 100 (le double de la valeur d'une compétence seule).",
+      "formule": "Ateliers du Village",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — exposant de la compétence",
+      "code": "camp.craft.exponent",
+      "description": "Ateliers : l'exposant de la compétence (un mauvais ouvrier ne forge presque rien).",
+      "formule": "Ateliers du Village",
+      "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — débouchés, base",
+      "code": "camp.craft.market_base",
+      "description": "Ateliers : les débouchés d'un atelier pour un ouvrier, en PO par jour = cette base × croissance ^ niveau du Village + le fixe (Idan, 2026-12-30 : « On prend 50 × 1,5^niveau + 100 » ; « c'est limité par ses débouchés commerciaux ») : 175 PO au Village 1, 480 au 5, 2 983 au 10. L'or rapporté ne les dépasse pas.",
+      "formule": "Ateliers du Village",
+      "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — débouchés, croissance",
+      "code": "camp.craft.market_growth",
+      "description": "Ateliers : ce qui multiplie les débouchés à chaque niveau du Village.",
+      "formule": "Ateliers du Village",
+      "valeur": 1.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — débouchés, fixe",
+      "code": "camp.craft.market_flat",
+      "description": "Ateliers : ce qui s'ajoute aux débouchés, quel que soit le niveau du Village.",
+      "formule": "Ateliers du Village",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — clientèle d'un ouvrier en plus",
+      "code": "camp.craft.market_extra_share",
+      "description": "Ateliers : chaque ouvrier en plus ajoute aux débouchés cette part de ce qu'a ajouté le précédent (Idan, 2026-12-30 : « chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4, 187,5% ») : 100 %, 150 %, 175 %… vers 200 %.",
+      "formule": "Ateliers du Village",
+      "valeur": 0.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — part du surplus en objets",
+      "code": "camp.craft.surplus_share",
+      "description": "Ateliers : la part du surplus (ce qu'il forge au-delà des débouchés) qui devient des objets de la matière dans son sac (Idan, 2026-12-30 : « on divise le surplus/2 ») ; le reste est perdu.",
+      "formule": "Ateliers du Village",
+      "valeur": 0.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — tier des objets",
+      "code": "camp.craft.tier_divisor",
+      "description": "Ateliers : le tier des objets du surplus = niveau de l'atelier ÷ ce nombre, arrondi au supérieur (Idan, 2026-12-30 : « le T = Niveau de la forge / 2 » ; « il y aura des T5 […] tu peux coder un fall back sur T4 ») : le plus haut tier connu au plus.",
+      "formule": "Ateliers du Village",
+      "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — XP du métier par PO",
+      "code": "camp.craft.skill_xp_per_gold",
+      "description": "Ateliers : chaque matin de travail, la compétence du métier gagne ce nombre d'XP par PO qu'il forge, avant les débouchés (Idan, 2026-12-31 : « 1 point par Or théorique, c'est beaucoup ? » ; « 0,5 XP par PO »).",
+      "formule": "Ateliers du Village",
+      "valeur": 0.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — objets d'une fabrication",
+      "code": "camp.craft.recipe_count",
+      "description": "Fabrication : ce nombre d'objets de sa matière, de même tier, donnent un objet du tier au-dessus (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! » ; « on peut faire 5 objet de T1 pour un T2 »).",
+      "formule": "Ateliers du Village",
+      "valeur": 5,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — tier de plus en fabrication",
+      "code": "camp.craft.recipe_tier_bonus",
+      "description": "Fabrication : l'objet fabriqué monte au plus à ce nombre de tiers au-dessus de celui du surplus (⌈niveau de l'atelier ÷ 2⌉), et jamais au-dessus du plus haut tier connu (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! »).",
+      "formule": "Ateliers du Village",
       "valeur": 1,
       "version": "V1"
     },
     {
-      "nom": "Palais — décalage du test",
-      "code": "camp.palace.offer_offset",
-      "description": "Chance d'accepter 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine + ce décalage + appui de l'intendant (+ la relance : persuasion.*). Affinité 0 : 50 % ; 50 : 69 % ; 100 : 85 %.",
-      "formule": "Palais des plaisirs",
-      "valeur": 0,
+      "nom": "Atelier — gemmes, compétence au plus",
+      "code": "camp.craft.gem_skill_cap",
+      "description": "Fabrication : quand le nombre d'emplacements de gemme varie (gems.slots.variation_chance), il monte avec une chance égale à la valeur du métier (métier + Artisanat) ÷ camp.craft.gem_skill_divisor, au plus ce pourcentage ; il baisse sinon (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! » ; « la compétence de l'artisan donne des objets avec plus de gemmes »).",
+      "formule": "Ateliers du Village",
+      "valeur": 95,
       "version": "V1"
     },
     {
-      "nom": "Palais — affinité par jour de travail",
-      "code": "camp.palace.daily_affinity",
-      "description": "Idan, 2026-11-04 : « Pour la mine / palais / bûcheron […] chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien » ; × 2 s'il a été intimidé, × 0,5 s'il a été convaincu.",
-      "formule": "Palais des plaisirs",
-      "valeur": -1,
+      "nom": "Atelier — gemmes, diviseur de la valeur",
+      "code": "camp.craft.gem_skill_divisor",
+      "description": "Fabrication : la valeur du métier (métier + Artisanat, jusqu'au double d'une compétence seule) est divisée par ce nombre pour donner la chance que les emplacements de gemme montent (Idan, 2026-12-31 : « Oui, on aligne. On fait comme pour les armes »).",
+      "formule": "Ateliers du Village",
+      "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — chef-d'œuvre",
+      "code": "camp.craft.masterpiece_divisor",
+      "description": "Fabrication : un chef-d'œuvre une fois sur (Chance ÷ ce nombre) %, avec le maximum d'emplacements de gemme (tier + gems.slots.variation_dice) (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! » ; « avoir des objets qualitatifs avec un peu de chance »).",
+      "formule": "Ateliers du Village",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — emplacements de gemme, maximum",
+      "code": "camp.craft.socket_max",
+      "description": "Ajouter un emplacement de gemme dans un atelier : le maximum d'emplacements d'un objet, quel que soit son tier ; la chance baisse de 1 ÷ ce nombre par emplacement déjà là (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet » ; « ok » aux propositions de JC).",
+      "formule": "Ateliers du Village",
+      "valeur": 12,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — emplacement de gemme, chance au plus",
+      "code": "camp.craft.socket_chance_cap",
+      "description": "Ajouter un emplacement de gemme : la chance part de la valeur du métier (métier + Artisanat), au plus ce pourcentage, × (1 − emplacements ÷ camp.craft.socket_max) × (camp.craft.socket_tier_ref − tier) ÷ camp.craft.socket_tier_ref (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet » ; « ok » aux propositions de JC).",
+      "formule": "Ateliers du Village",
+      "valeur": 95,
+      "version": "V1"
+    },
+    {
+      "nom": "Atelier — emplacement de gemme, référence du tier",
+      "code": "camp.craft.socket_tier_ref",
+      "description": "Ajouter un emplacement de gemme : la chance × (ce nombre − tier) ÷ ce nombre ; T1 × 5/6 … T5 × 1/6 (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet » ; « ok » aux propositions de JC).",
+      "formule": "Ateliers du Village",
+      "valeur": 6,
       "version": "V1"
     },
     {
@@ -3280,14 +3264,6 @@
       "description": "Le Maître des plaisirs multiplie l'or de chacun par 1 + son Charisme ÷ ce diviseur (Charisme 60 : + 30 %).",
       "formule": "Palais des plaisirs",
       "valeur": 200,
-      "version": "V1"
-    },
-    {
-      "nom": "Cachot — cellules par niveau",
-      "code": "camp.dungeon.cells_per_level",
-      "description": "Le Cachot (Idan, 2026-11-04 : « On va créer un bâtiment \"Le cachot\". Avec 10 niveaux et un nombre de places par niveau. […] L'affinité va forcément en prendre un coup… Surtout qu'au cachot, on n'a pas de salaire… D'ailleurs le capitaine peut envoyer n'importe qui au cachot » ; « Parfait pour tout. Non l'affinité ne revient pas après ») : cellules par niveau du Cachot.",
-      "formule": "Le Cachot",
-      "valeur": 1,
       "version": "V1"
     },
     {
@@ -3768,22 +3744,6 @@
       "description": "Diviseur : −2 par jour à 0 %, 0 à 50 %, +2 à 100 %.",
       "formule": "Politique sociale",
       "valeur": 25,
-      "version": "V1"
-    },
-    {
-      "nom": "Politique sociale — corvées, taux par défaut",
-      "code": "social.chore.default_rate",
-      "description": "Part du salaire versée les jours de corvée (Bûcherons, Mineurs, Palais), un curseur par corvée (Idan : « par défaut, c'est 100 %. Avec les corvées, on perd moins d'affinité quand on monte le salaire ») ; la perte du jour × (2 − taux ÷ 100) : −2 à 0 %, −1 à 100 %, 0 à 200 %, jamais de gain.",
-      "formule": "Politique sociale",
-      "valeur": 100,
-      "version": "V1"
-    },
-    {
-      "nom": "Politique sociale — corvées, taux au plus",
-      "code": "social.chore.max_rate",
-      "description": "Le curseur d'une corvée va de 0 à ce taux (%).",
-      "formule": "Politique sociale",
-      "valeur": 200,
       "version": "V1"
     },
     {
@@ -4400,6 +4360,158 @@
       "description": "Part des jours où il ne se prononce pas (Idan, 2026-12-23 : « Il ne se prononce pas dans 20 % ») ; il a raison le reste du temps (20 %).",
       "formule": "Marchand du village",
       "valeur": 0.2,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — chance de base",
+      "code": "guard.offer.base",
+      "description": "Chance qu'un client se présente le matin (Idan, 2026-12-30) : P = cette base + niveau du Cercle ÷ guard.offer.circle_divisor + niveau du Village ÷ guard.offer.village_divisor + (Dextérité + étoiles du Maître des lames) ÷ guard.offer.master_divisor ; 0 si le Cercle des Fines Lames n'est pas bâti ; sans Maître, sa part vaut 0. L'offre ne vaut que ce jour-là (« Aujourd'hui ou c'est trop tard »).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 0.1,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — diviseur du Cercle",
+      "code": "guard.offer.circle_divisor",
+      "description": "Le niveau du Cercle des Fines Lames ÷ ce diviseur s'ajoute à la chance (niveau 10 : + 10 %).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — diviseur du Village",
+      "code": "guard.offer.village_divisor",
+      "description": "Le niveau du Village ÷ ce diviseur s'ajoute à la chance (Idan, 2026-12-30 : « rajoute niveau de la ville/100 en proba. Sachant qu'au début, elle est de 1 »).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 100,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — diviseur du Maître",
+      "code": "guard.offer.master_divisor",
+      "description": "(Dextérité + étoiles du Maître des lames) ÷ ce diviseur s'ajoute à la chance (Dextérité 80, 10 étoiles : + 9 %).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 1000,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — écart du niveau",
+      "code": "guard.level.spread",
+      "description": "Niveau du contrat (Idan, 2026-12-30) : tiré entre ⌈étoiles du Maître ÷ 2⌉ − cet écart et ⌈étoiles du Maître ÷ 2⌉ + cet écart, chaque valeur avec la même chance (« je garde l'arrondi à entier supérieur »), puis ramené entre 1 et le niveau du Cercle.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 3,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — niveau maximal",
+      "code": "guard.level.max",
+      "description": "Le niveau d'un contrat va de 1 à ce maximum, et jamais au-dessus du niveau du Cercle.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — montant de base",
+      "code": "guard.amount.base",
+      "description": "Montant du contrat, par jour (Idan, 2026-12-30) : cette base × guard.amount.growth^niveau × 1D(guard.amount.die), le dé tiré à l'arrivée de l'offre, arrondi. Niveau 1 : 30 / 60 / 90 PO ; niveau 10 : 1 153 / 2 307 / 3 460 PO.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 20,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — progression du montant",
+      "code": "guard.amount.growth",
+      "description": "Le montant est multiplié par cette valeur à chaque niveau du contrat (comme le salaire moyen d'une étoile à l'autre).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 1.5,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — dé du montant",
+      "code": "guard.amount.die",
+      "description": "Le montant est multiplié par 1D de ce nombre de faces, tiré une fois à l'arrivée de l'offre.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 3,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — réputation par jour",
+      "code": "guard.daily.reputation",
+      "description": "Réputation que gagne chaque matin payé le mercenaire sous contrat (Idan, 2026-12-30 : « +1 point de réputation par jour. C'est pas beaucoup, mais c'est pas non plus une mission ou on tue des dragons ! »).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — XP par jour",
+      "code": "guard.daily.xp",
+      "description": "XP que gagne chaque matin payé le mercenaire sous contrat, dans un seul domaine tiré à chances égales (Idan, 2026-12-30 : « 10 points d'xp ») : ce que demandent les tags du contrat (Fort : la Force, Dague : la Dague, Pyromancien : l'école de Feu…), sinon les domaines de guard-contract-levels.json, colonne xp (« pour les niveaux 1 à 4, ils gagnent en courage, intimidation, volonté ou charisme avant tout ! »).",
+      "formule": "Contrats de garde du corps",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Garde du corps — seuil d'un tag par niveau",
+      "code": "guard.tag.per_level",
+      "description": "Contrats de garde du corps (Idan, 2026-12-30 : « La formule pour voir si le tag est validé est : 25 x Niveau du contrat (donc entre 25 et 250) ») : un tag de valeur (Fort : Force, Discret : Discrétion…) est rempli si la valeur, lue sur la fiche avec l'équipement, est au moins ce nombre × le niveau du contrat ; de même Médecine pour Guérisseur.",
+      "formule": "Contrats de garde du corps",
+      "valeur": 25,
+      "version": "V1"
+    },
+    {
+      "nom": "Village — niveau de départ",
+      "code": "village.level.start",
+      "description": "Niveau du Village au début d'une partie (Idan, 2026-12-30 : « au début, elle est de 1 ») ; il compte dans la chance des contrats de garde du corps.",
+      "formule": "Village",
+      "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — part de blessés",
+      "code": "camp.advice.wounded_share",
+      "description": "Au moins cette part de blessés dans la compagnie (les prisonniers ne comptent pas) : l’intendant conseille d’abord le Dispensaire (Idan, 2026-12-31 : « Oui, code avec ces seuils »).",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 0.2,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — part de fatigués",
+      "code": "camp.advice.fatigued_share",
+      "description": "Au moins cette part de fatigués dans la compagnie : l’intendant conseille les Bains chauds, après les blessés.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 0.3,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — jours depuis une désertion",
+      "code": "camp.advice.desertion_days",
+      "description": "Une désertion depuis au plus ce nombre de jours : l’intendant conseille la Tour de guet, après les blessés et les fatigués.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 15,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — jours de solde en caisse",
+      "code": "camp.advice.cash_days",
+      "description": "Moins que ce nombre de jours de solde dans la caisse (l’or ÷ la solde d’une journée) : l’intendant conseille ce qui rapporte (building-advice.json, cash), le moins cher en or d’abord.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — Intendance pour les talents",
+      "code": "camp.advice.intendance_talents",
+      "description": "Dès cette Intendance, l’intendant voit aussi les talents qui attendent une salle ; en dessous, les besoins du camp seulement.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 40,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — Intendance pour les comptes",
+      "code": "camp.advice.intendance_accounts",
+      "description": "Dès cette Intendance, l’intendant conseille d’abord ce qu’on peut payer, sinon ce qu’il faut mettre de côté ; en dessous, il peut conseiller ce qu’on ne peut pas payer.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 70,
       "version": "V1"
     }
   ]

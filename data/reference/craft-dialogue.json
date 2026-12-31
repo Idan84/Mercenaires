@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "name": "craft-dialogue",
+  "description": "Les ateliers de métier du Village (Idan, 2026-12-30 ; règles : game-core/lumber.js) : y faire travailler un mercenaire à partir de demain, jusqu'à ce qu'on le retire, sans refus. Un texte pour les six ateliers : {chez} (« chez le Forgeron ») et {atelier} (« Forgeron ») viennent de camp-buildings.json. panel : le module des mercenaires présents ({nom}, {n} : ce qu'il rapportera demain, sa part des débouchés) ; send : la demande, les répliques, l'issue ; fabrication : la fabrication (Idan, 2026-12-31 : cinq objets pour un meilleur ; une file par artisan, {n} : sa place ou leur nombre), le bouton du parchemin, son panneau, ce qu'on dit dans le journal ({prenom}) ; log : le journal du matin ({or} ; made, masterpiece : l'objet fabriqué, {objet}). L'emplacement de gemme (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes ») : fabrication.socket_* ({p} : sa chance, {or} : son coût) ; log.socket_done, socket_failed. Les objets du surplus ne sont annoncés nulle part (Idan, 2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention »). {masculin|féminin} selon celui qui parle. Pré-maquette : textes de JC, à retoucher librement.",
+  "panel": {
+    "title": "À l’atelier",
+    "starting": "dès demain",
+    "withdraw": "Retirer",
+    "withdrawn": "{nom} ne travaillera plus {chez}.",
+    "worker_output": "+{n} PO",
+    "crafting": "fabrique demain"
+  },
+  "send": {
+    "proposal": "On a besoin de bras {chez}, à partir de demain. Vous y allez.",
+    "accepted": [
+      "Le métier, ça ne s’oublie pas.",
+      "Comptez sur moi, capitaine.",
+      "Enfin un travail où l’on ne saigne pas."
+    ],
+    "outcome_accepted": "{prenom} travaillera {chez} dès demain."
+  },
+  "log": {
+    "earned": "{atelier} : {or} PO.",
+    "made": "{prenom} a fabriqué : {objet}.",
+    "masterpiece": "{prenom} a fabriqué un chef-d’œuvre : {objet}.",
+    "socket_done": "{prenom} a ajouté un emplacement de gemme : {objet}.",
+    "socket_failed": "{prenom} n’a pas réussi à ajouter d’emplacement de gemme : {objet}."
+  },
+  "fabrication": {
+    "title": "Fabriquer",
+    "none": "Rien de prévu",
+    "planned_count": "{n} à fabriquer",
+    "nobody": "Personne à l’atelier",
+    "planned": "Fabrique demain",
+    "planned_many": "{n} jours de fabrication",
+    "when_first": "Demain",
+    "when_second": "Après-demain",
+    "when_n": "Dans {n} jours",
+    "add": "Ajouter",
+    "confirm": "Fabriquer",
+    "cancel": "Annuler",
+    "day": "jour",
+    "days": "jours",
+    "logged": "{prenom} a {jours} de fabrication {chez}.",
+    "cancelled": "{prenom} ne fera pas cette fabrication.",
+    "socket": "Ajouter un emplacement",
+    "socket_work": "Un emplacement de gemme",
+    "socket_odds": "{p} % de chances",
+    "socket_cost": "{or} PO",
+    "socket_confirm": "Ajouter l’emplacement",
+    "socket_empty": "Aucun objet à améliorer"
+  }
+}

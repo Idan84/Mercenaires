@@ -66,7 +66,24 @@ for(const code of ["survival_fire","alchemy_traps","pleasure_backroom"]) assert.
 assert.equal(P.pageOf("trainer_barn").cle,"grange");
 for(const code of ["trainer_stables","trainer_kennel","trainer_aviary","trainer_pit"]) assert.equal(P.pageOf(code).cle,"salle_grange",code);
 assert.equal(P.pageOf("dungeon").cle,"cachot");
-for(const code of ["lumber_camp","miners_guild","cellar"]) assert.equal(P.pageOf(code),null,code);
+// La Cabane et la Guilde au template (Idan, 2026-12-30), au Village ; la Cave, pas encore.
+for(const code of ["lumber_camp","miners_guild"]) assert.equal(P.pageOf(code).cle,"batiment_entrainement",code);
+assert.equal(P.pageOf("cellar"),null);
+// Le Labo d’alchimie y passe aussi (Idan, 2026-12-30 : « Tu peux déplacer le labo d’alchimie dans le village »).
+// Puis les sept ateliers (Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier /
+// Enchanteur/ Bijoutier / Tanneur ») : la page atelier ; au niveau 1 dès le début. Ceux qui ont un métier (Idan,
+// 2026-12-30 : « L'atelier a 10 niveaux » ; « Le prix des 10 niveaux : parfait ») : 10 niveaux au prix de la Cabane ;
+// l'Enchanteur, sans prix ni niveau suivant. Les six de métier ont leur page (Idan, 2026-12-30 : « je te laisse faire
+// les pages en mode premaquette ») : ceux qui y travaillent (« À l’atelier ») et l'amélioration, comme la Cabane.
+const ATELIERS=["cabinetmaker","blacksmith","pyrotechnist","tailor","enchanter","jeweler","tanner"];
+assert.deepEqual([P.pageOf("village").cle,P.pageOf("village").tableau],["village",["lumber_camp","miners_guild","alchemy_lab",...ATELIERS]]);
+assert.deepEqual(ATELIERS.map(code=>byCode.get(code).nom),["Ébéniste","Forgeron","Pyrotechnicien","Couturier","Enchanteur","Bijoutier","Tanneur"]);
+for(const code of ATELIERS){
+  const row=byCode.get(code);
+  assert.equal(P.pageOf(code).cle,row.metier?"atelier_metier":"atelier",code);
+  assert.deepEqual([row.niveau_depart,row.niveaux,row.prix_base,row.requiert,row.lieu],
+    row.metier?[1,10,byCode.get("lumber_camp").prix_base,null,null]:[1,1,null,null,null],code);
+}
 
 // Le rendu : l'en-tête, les briques dans l'ordre, le menu, puis les panneaux et les fenêtres.
 let html=P.render(P.pageOf("ludus"),{c:{},code:"ludus",plans:true});
@@ -88,6 +105,14 @@ assert.doesNotMatch(html,/batiment-menu/);
 // à la Construction ; aucune page n'a plus de brique de description.
 assert.doesNotMatch(html,/batiment-phrase|Le cochon est graissé/);
 for(const page of data.rows) assert.ok(!JSON.stringify(page.briques||[]).match(/"(phrase|description_salle)"/),page.nom||page.id);
+// L'atelier sans métier (l'Enchanteur) : son titre, rien d'autre (pas de sous-titre de niveau).
+levels.enchanter=1;
+assert.match(P.render(P.pageOf("enchanter"),{c:{},code:"enchanter"}),
+  /^<aside class="dorm-sheet parchemin batiment-sheet">\s*<header><p class="titre-carte" tabindex="-1">Enchanteur<\/p><\/header>\s*<\/aside>$/);
+// Un atelier de métier : son titre et son niveau, puis l'amélioration (« À l’atelier » vient de lumber-ui.js).
+levels.blacksmith=1;
+assert.match(P.render(P.pageOf("blacksmith"),{c:{},code:"blacksmith"}),
+  /^<aside class="dorm-sheet parchemin batiment-sheet">\s*<header><p class="titre-carte" tabindex="-1">Forgeron<\/p><div class="stn">Titre 1<\/div><\/header>\s*<div class="ameliorer"><\/div>\s*<\/aside>$/);
 // Un hall où l'on n'apprend rien et où personne n'est (la Grange) : pas d'« À l'entraînement » ; l'Académie, si.
 levels.trainer_barn=1;levels.survival_academy=1;
 assert.doesNotMatch(P.render(P.pageOf("trainer_barn"),{c:{},code:"trainer_barn"}),/À l’entraînement/,"le hall de la Grange");
@@ -105,7 +130,7 @@ for(const f of ["lumber-ui.js","dungeon-ui.js"]) vm.runInContext(fs.readFileSync
 const campagne={day:4,company:{roster:[{id:"a",name:"Aldo"}]}};
 levels.pleasure_palace=1;levels.dungeon=1;
 html=P.render(P.pageOf("pleasure_palace"),{c:campagne,code:"pleasure_palace"});
-assert.match(html,/<button data-presence-open="pleasure_palace">Au Palais · 1 mercenaire<\/button>/,"ceux qui travaillent au Palais");
+assert.match(html,/<button data-presence-open="work:pleasure_palace">Au Palais · 1 mercenaire<\/button>/,"ceux qui travaillent au Palais");
 assert.match(html,/<aside class="presence">Au Palais 1\/2 <div class="carte-m">Aldo dès demain<\/div><\/aside>/);
 assert.doesNotMatch(html,/À l’entraînement/,"le hall du Palais n'apprend rien");
 html=P.render(P.pageOf("dungeon"),{c:campagne,code:"dungeon"});
@@ -129,8 +154,9 @@ assert.deepEqual(E.effectLines({},"baths"),["Fatigue réduite de 2 jours","Mana 
 effetsValeurs={fatigueRelief:2,manaBonus:0};
 assert.deepEqual(E.effectLines({},"baths"),["Fatigue réduite de 2 jours"],"une variable à 0 : pas de ligne");
 // La brique « Améliorer » a toujours sa phrase (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours y en
-// avoir une et on doit la remplir ») : un principe, sans chiffre.
-for(const r of buildings){
+// avoir une et on doit la remplir ») : un principe, sans chiffre. Un lieu sans prix (les ateliers du Village) ne
+// s'améliore pas : pas de brique.
+for(const r of buildings.filter(r=>r.prix_base!=null)){
   assert.ok(typeof r.amelioration==="string"&&r.amelioration.trim(),r.code+" : la phrase sous « Améliorer »");
   assert.doesNotMatch(r.amelioration,/\d/,r.code+" : un principe, pas un chiffre");
 }

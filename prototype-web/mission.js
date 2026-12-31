@@ -908,7 +908,7 @@ function openMissionSelection(contract=null){
   if(contract&&contract.kind==="bodyguard") return openBodyguardSelection(contract);
   const offer=contract&&typeof contract==="object"&&contract.camp?contract:null;
   // Qui peut partir (campaign.js, canJoinExpedition) : ni déjà en expédition (doc 17), ni blessé (doc 10 §4 à §6 ; un
-  // fatigué, si), ni au Cachot ; occupé au camp (apprentissage, dressage, corvée), il part quand même (Idan, 2026-12-01 :
+  // fatigué, si), ni au Cachot ; avec un rôle au camp (salle, apprentissage, travail), il part quand même (Idan, 2026-12-01 :
   // « sans les retirer pour lancer la mission » ; son cartouche le dit, missionCampActivity). L'intendant, le médecin et
   // les maîtres partent aussi (« le maître peut s'absenter pour aller se battre mais pas s'entraîner » ; « oui le médecin,
   // en première ligne ! »).
@@ -937,16 +937,19 @@ function openBodyguardSelection(offer){
 }
 
 const missionFem=(c,word)=>word+(MercenairesRecruitDialogue.isFemale(c)?"e":"");
-// Occupé au camp (Idan, 2026-12-01 : « On a le petit cartouche qui permet justement de choisir ») : où il est ; au survol,
-// ce que devient son activité s'il part (un apprentissage ou un dressage attend son retour, une corvée s'arrête).
-const MISSION_CAMP_ACTIVITY={spell:"À l’École",armor:"À l’Académie",poison:"Au Labo",taming:"Au dressage",
-  lumber:"À la Cabane",mine:"À la Guilde",palace:"Au Palais"};
+// Son rôle au camp (Idan, 2026-12-01 : « On a le petit cartouche qui permet justement de choisir ») : son nom ; au survol,
+// ce qu'il devient s'il part (Idan, 2026-12-30 : « Il perd alors son rôle pendant la mission sauf les roles Officiers. Il
+// récupère automatiquement son rôle en revenant si une place est libre » ; garde du corps : le contrat se termine). Un
+// officier garde son poste : pas de cartouche.
 function missionCampActivity(c){
-  const activity=game.campaign&&campaignRules().campActivityOf?campaignRules().campActivityOf(game.campaign,c):null;
-  const label=activity&&MISSION_CAMP_ACTIVITY[activity.key];
-  if(!label) return null;
-  const tip=activity.chore?"S’il part, sa corvée s’arrête.":"S’il part, son apprentissage l’attend : il reprendra à son retour, une fois reposé.";
-  return {kind:"busy",label,title:`${activity.reason} ${tip}`};
+  const rules=game.campaign?campaignRules():null,role=rules?.roleOf?rules.roleOf(game.campaign,c):null;
+  if(!role||role.family==="officer") return null;
+  const activity=rules.campActivityOf?rules.campActivityOf(game.campaign,c):null;
+  const tip=role.key==="guard"?"{S’il|Si elle} part, son contrat de garde du corps se termine."
+    :role.family==="work"?"{S’il|Si elle} part, {il|elle} quitte son travail et le reprend à son retour si la place est libre."
+    :"{S’il|Si elle} part, {il|elle} quitte sa salle et la reprend à son retour si elle est libre"+(activity?" ; son apprentissage l’attend.":".");
+  const say=MercenairesRecruitDialogue.fill(tip,{},MercenairesRecruitDialogue.isFemale(c));
+  return {kind:"busy",label:role.name,title:[activity?.reason,say].filter(Boolean).join(" ")};
 }
 // L'état sous le portrait : occupé au camp ; prêt ; fatigué, encore au combat (−20 %) ; ou reposé en route.
 function missionChoiceState(c,offer){

@@ -677,7 +677,8 @@ Fiches : `data/reference/mounts.json` (une fiche fixe par monture, ennemie ou n�
   (cavalier, arme naturelle de la monture) : **Toucher et dégâts × 1,2**, en plus du bonus de charge et de la
   Force de la monture ; chance plafonnée à 100 % ; l'aperçu et le journal l'indiquent.
 - **Courage et Volonté partagés** : ceux de la monture + (ceux du cavalier − ceux de la monture) × part ; part =
-  (Compagnon animal + famille de la monture) ÷ 100, au plus 1. **Un seul test de Courage pour le couple** (un coup sur
+  (Compagnon animal + famille de la monture) ÷ 100, au plus 1 ; le Chapeau du dresseur y ajoute son pourcentage
+  (doc 05, Idan, 2026-12-31). **Un seul test de Courage pour le couple** (un coup sur
   la monture compte) ; ils fuient ensemble.
 - **Monture KO** : le cavalier tombe **Au sol** (jusqu'à sa prochaine activation) et se bat à pied ; la monture reste
   couchée, capturable après une victoire (doc 11 §8).

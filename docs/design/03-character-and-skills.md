@@ -128,10 +128,30 @@ arme+cat. » Les règles ne changent pas : la catégorie et l'arme restent deux 
 
 - une arme montre sa valeur au combat, **arme + catégorie** ; un bouclier, bouclier + Boucliers ;
 - une catégorie d'armes montre la valeur de sa **meilleure arme** et, dans sa fenêtre, plus de valeur à elle ;
-- les styles (une main, deux mains, deux armes, Boucliers) gardent leur valeur ; les animaux ne changent pas.
+- les styles (une main, deux mains, deux armes, Boucliers) gardent leur valeur.
 
 Une arme jamais pratiquée montre **1** (arme 1 + catégorie 0 : doc 02, « Compétences non pratiquées », Idan,
 2026-11-23) ; une perte d'XP ne fait pas descendre une compétence sous 1 (doc 08).
+
+## Fiche : la valeur des métiers et des familles d'animaux (Idan, 2026-12-31)
+
+« Oui, on aligne. On fait comme pour les armes, on cache le chiffre, on le reporte dans la valeur affichée du métier et
+on s'en servira certainement pour le bonheur. Idem pour compagnon animal. Mais c'est vrai que ces chiffres de catégories
+sont confus pour le joueur et ça fera deux chiffres en moins sur la fiche mercenaire ! » Partout où le joueur les voit
+(la fiche, l'Évolution, l'En bref, la Grange, « Classer par ») :
+
+- un métier montre **métier + Artisanat**, la valeur des ateliers (doc 11) ;
+- une famille d'animaux montre **famille + Compagnon animal**, la valeur du cavalier au combat (doc 04) ; le Chapeau du
+  dresseur y ajoute son pourcentage, pour chacune des neuf familles (doc 05, Idan, 2026-12-31) ;
+- Artisanat et Compagnon animal restent deux compétences, avec leur valeur et leur XP, mais la fiche ne montre plus leur
+  chiffre ; leur valeur servira sans doute au bonheur.
+
+Les deux montent jusqu'à 200 : le bord de la roue des métiers (onglet Camp) est 200, comme pour une arme. Les règles ne
+changent pas. Les postes et les salles montrent la même valeur que la fiche (Idan, 2026-12-31 : « faut changé ! ») :
+une famille ou un métier avec sa catégorie ; une catégorie cachée (Compagnon animal pour le Dresseur, une catégorie
+d'armes pour une salle du Ludus ou du Cercle) montre sa meilleure famille, sa meilleure arme (ui.js, shownNamedValue).
+Codé : `game-core/skill-categories.js` (lu par `lumber.js` et `progress-history.js`) ;
+fiche : `ui.js` (`shownSkillValue`), `full-sheet-ui.js` (`ficheCamp`, `ficheMonture`).
 
 ## Fiche : onglet Compétences, le style de combat (Idan, 2026-12-20)
 
@@ -335,7 +355,8 @@ k-aptitudes, k-conseils), la palette des écoles dans le CSS commun.
 - **Les actions** (apprendre un port d'armure, l'empoisonnement, la salle du capitaine) : « Non, tout part dans
   Discuter ». Le capitaine n'a pas de bouton Discuter : sa salle se choisit depuis les cartes des bâtiments (« Oui, on
   garde ça »).
-- **Le compagnon animal** (ses 9 familles : équidés, canidés, rapaces, félins, dragons…) : onglet Compagnon.
+- **Le compagnon animal** (ses 9 familles : équidés, canidés, rapaces, félins, dragons…) : onglet Compagnon ; chaque
+  famille avec Compagnon animal (« Fiche : la valeur des métiers et des familles d'animaux »).
 - **Les conseils de l'intendant** (« très bien, un peu comme Magie » ; pas d'intendant, pas de conseils) :
   - **Armure** : « Il serait meilleur en armure lourde s'il l'apprenait. » La mesure de son style (plus haut), sur
     toutes les armures : la meilleure, si c'est une armure qu'il ne sait pas porter, d'un autre type ; l'Académie de la
@@ -351,8 +372,9 @@ k-aptitudes, k-conseils), la palette des écoles dans le CSS commun.
 
 ## Fiche : onglets Camp et Historique (Idan, 2026-10-24)
 
-- **Camp** : Transmission du savoir, Intendance, Médecine, et l'Artisanat avec ses huit métiers, du meilleur au moins
-  bon ; en tête, le point fort au camp et le meilleur métier.
+- **Camp** : Transmission du savoir, Intendance, Médecine, et l'Artisanat avec ses huit métiers (métier + Artisanat,
+  Artisanat sans chiffre depuis le 2026-12-31), du meilleur au moins bon ; en tête, le point fort au camp et le
+  meilleur métier.
 - **Historique** : compteurs (jours dans la compagnie, missions, adversaires abattus par ses coups, retours blessé,
   coups encaissés, coups critiques) et journal daté, du plus récent au plus ancien : arrivée (fondation, escouade de
   départ, contrat), retours de mission (adversaires abattus, blessure et convalescence), échanges d'équipement

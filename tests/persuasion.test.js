@@ -60,6 +60,10 @@ const study=rules.spellStudy;
 // Un sort : il refuse (−2), on le convainc… il refuse encore : la perte du refus devient −1 (+1).
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:1,construction:null},
   survival_academy:{level:1,construction:null},alchemy_lab:{level:1,construction:null}};
+// Un apprentissage se fait dans sa salle (Idan, 2026-12-30) : le mage à la salle de feu, le soldat à l'Académie, l'alchimiste
+// au Labo.
+for(const [m,code] of [[mage,"magic_room_fire"],[soldier,"survival_academy"],[alchemist,"alchemy_lab"]])
+  assert.equal(rules.assignTraining(state,m.id,code).ok,true,code);
 const fireball=reference.spells.rows.find(s=>s.nom==="Boule de feu");
 const book=generator.createItemByName("manual",fireball.nom);
 state.company.stock.push(book);
@@ -232,8 +236,10 @@ const armorOffer=rules.armorStudy.offer(state,soldier.id);
 assert.equal(armorOffer.accepted,false);
 const armorWon=rules.armorStudy.retry(state,soldier.id,"challenge_won");
 assert.deepEqual([armorWon.accepted,armorWon.study?.status],[true,"planned"]);
-// Chaque test de refus passe par decide : apprentissages, échanges, corvées (plus les postes : Idan, 2026-12-01).
-for(const file of ["armor-study.js","equipment-deals.js","lumber.js","spell-study.js"])
+// Chaque test de refus passe par decide : apprentissages, échanges (plus les postes : Idan, 2026-12-01 ; plus le Travail :
+// Idan, 2026-12-30, « pas de refus de corvées »).
+assert.doesNotMatch(fs.readFileSync(path.join(ROOT,"game-core","lumber.js"),"utf8"),/decide\(|persuasion/);
+for(const file of ["armor-study.js","equipment-deals.js","spell-study.js"])
   assert.match(fs.readFileSync(path.join(ROOT,"game-core",file),"utf8"),/decide\(approach,/,file);
 assert.equal((fs.readFileSync(path.join(ROOT,"game-core","spell-study.js"),"utf8").match(/persuasion\.decide\(approach,/g)||[]).length,2,"élève et professeur");
 const persuasionCopy=reference.persuasionDialogue;

@@ -41,8 +41,8 @@ for (const code of ["destrier", "licorne"]) {
 }
 const kennel = reference.campBuildings.rows.find(r => r.code === "trainer_kennel");
 const stablesRow = reference.campBuildings.rows.find(r => r.code === "trainer_stables");
-assert.deepEqual([kennel.nom, kennel.requiert, kennel.places_par_niveau, kennel.prix_base, kennel.jours_base, kennel.niveaux],
-  ["Le Chenil", "trainer_barn", 2, stablesRow.prix_base, stablesRow.jours_base, stablesRow.niveaux], "comme les Écuries");
+assert.deepEqual([kennel.nom, kennel.requiert, kennel.places, kennel.prix_base, kennel.jours_base, kennel.niveaux],
+  ["Le Chenil", "trainer_barn", true, stablesRow.prix_base, stablesRow.jours_base, stablesRow.niveaux], "comme les Écuries");
 const fizzi = reference.merchants.rows.find(m => m.id === "fizzi-doigts-legers");
 assert.deepEqual([fizzi.peuple, fizzi.culture], ["Gobelin", "Gobelins des villes"]);
 assert.ok(fizzi.vend.some(v => v.type === "mount" && v.objet === "Loup"), "Fizzi vend des loups");
@@ -75,22 +75,23 @@ const wolfItem = generator.createItemByName("mount", "Loup");
 assert.deepEqual([wolfItem.mountCode, wolfItem.exchangeTier, values.value(wolfItem)], ["loup", 3, 3000], "300 × 10 PO");
 stall([generator.createItemByName("mount", "Loup"), generator.createItemByName("mount", "Loup"), generator.createItemByName("mount", "Loup")]);
 assert.equal(merchants.buy(state, 0).reason, "Il faut d’abord un Chenil (à la Grange du dresseur).");
-state.company.camp.buildings = {trainer_barn: {level: 1, construction: null}, trainer_stables: {level: 1, construction: null}};
+state.company.camp.buildings = {trainer_barn: {level: 2, construction: null}, trainer_stables: {level: 1, construction: null}};
 assert.equal(merchants.buy(state, 0).reason, "Il faut d’abord un Chenil (à la Grange du dresseur).", "les Écuries ne logent pas les loups");
 assert.equal(campaign.nextBuildingLevel(state, "trainer_kennel").locked, false, "une aile de la Grange");
-state.company.camp.buildings.trainer_kennel = {level: 1, construction: null};
-assert.deepEqual([stable.places(state), stable.places(state, stable.KENNEL)], [2, 2]);
-assert.equal(campaign.campBuildingEffects(state).kennelPlaces, 2);
+// Niveau 2 : 1 + 2 places (Idan, 2026-12-30 ; camp-places.js) ; les Écuries au niveau 1 : une place.
+state.company.camp.buildings.trainer_kennel = {level: 2, construction: null};
+assert.deepEqual([stable.places(state), stable.places(state, stable.KENNEL)], [1, 3]);
+assert.equal(campaign.campBuildingEffects(state).kennelPlaces, 3);
 const bought = merchants.buy(state, 0);
 assert.equal(bought.ok, true, bought.reason);
 assert.ok(reference.animalNames.rows.find(r => r.code === "loup").noms.includes(bought.item.petName), "un nom de loup : " + bought.item.petName);
 assert.equal(merchants.buy(state, 1).ok, true);
-assert.equal(merchants.buy(state, 2).reason, "Pas de place au Chenil.");
-assert.deepEqual([stable.mountsIn(state, stable.KENNEL).length, stable.mountsIn(state).length, stable.free(state)], [2, 0, 2],
-  "deux loups au Chenil, les Écuries libres");
+assert.equal(merchants.buy(state, 2).ok, true);
+assert.deepEqual([stable.mountsIn(state, stable.KENNEL).length, stable.mountsIn(state).length, stable.free(state)], [3, 0, 1],
+  "trois loups au Chenil, les Écuries libres");
 assert.equal(stable.admit(state, [{code: "destrier", origin: "test"}]).kept.length, 1, "un destrier va aux Écuries");
 assert.deepEqual(stable.admit(state, [{code: "loup", origin: "test"}]).released.map(c => c.code), ["loup"], "plus de place au Chenil");
-assert.equal(stable.upkeep(state), 30, "10 PO par loup et par destrier");
+assert.equal(stable.upkeep(state), 40, "10 PO par loup et par destrier");
 assert.equal(merchants.visitOf(state).buyback(bought.item).specialty, true, "Fizzi les rachète comme les siens");
 
 // 3. L'apprivoiser : tout le monde (c'est un compagnon) ; seul un petit le monte.
@@ -99,6 +100,9 @@ const give = (m, item) => { state.company.stock = state.company.stock.filter(i =
 const [wolfA, wolfB] = stable.mountsIn(state, stable.KENNEL);
 give(human, wolfA);
 give(ogre, wolfB);
+// Un sous-rôle de l'entraînement (Idan, 2026-12-30) : au Chenil, où loge le loup.
+assert.equal(taming.canTame(state, human, wolfA.id).reason, "Il doit s’entraîner au Chenil.");
+for (const m of [human, ogre]) assert.equal(campaign.assignTraining(state, m.id, "trainer_kennel").ok, true, m.name);
 assert.equal(taming.canTame(state, human, wolfA.id).ok, true, "un humain l'apprivoise");
 assert.equal(taming.canTame(state, ogre, wolfB.id).ok, true, "un ogre aussi");
 const horse = give(ogre, stable.mountsIn(state)[0]);
@@ -128,7 +132,7 @@ const equip = (m, item) => { if (!m.items.includes(item)) give(m, item); item.ta
 equip(human, wolfA);
 const goblinWolf = stable.admit(state, [{code: "loup", origin: "test"}]);
 assert.equal(goblinWolf.kept.length, 0, "le Chenil est plein");
-state.company.camp.buildings.trainer_kennel.level = 2;
+state.company.camp.buildings.trainer_kennel.level = 3;
 const third = stable.admit(state, [{code: "loup", origin: "test"}]).kept[0];
 equip(goblin, third);
 const foes = [generator.createMercenary({id: 900, captain})];
@@ -174,7 +178,7 @@ const captured = api.missionCapturedMounts(game.mission);
 assert.deepEqual(captured.map(c => [c.code, c.name]), [["loup", "Loup"]], "un loup capturé");
 state.company.camp.buildings.trainer_kennel.level = 3;
 api.admitMissionMounts(captured);
-assert.ok(game.mission.log.some(l => /Loup capturé.*il rejoint le Chenil \(4 \/ 6\)/.test(l.message)), "il rejoint le Chenil");
-assert.equal(stable.mountsIn(state, stable.KENNEL).length, 4);
+assert.ok(game.mission.log.some(l => /Loup capturé.*il rejoint le Chenil \(5 \/ 6\)/.test(l.message)), "il rejoint le Chenil");
+assert.equal(stable.mountsIn(state, stable.KENNEL).length, 5);
 
 console.log(JSON.stringify({ok: true, loups: stable.mountsIn(state, stable.KENNEL).map(m => m.petName)}, null, 2));

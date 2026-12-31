@@ -140,6 +140,11 @@ function stewardTalkOptions(t){
   if(t.view==="stats") return [...adviceStats(t.group).map(name=>({key:"stat",arg:name,label:name})),back];
   // Cruxor n'a pas de terrain à retrouver : « Vous comptez rester encore longtemps ? ».
   if(t.view==="debts") return [...debtDialogue(game.campaign).options,back];
+  // Le conseil de construction (plus bas, openConstructionAdviceTalk) : les quatre listes, puis sa réponse.
+  if(t.view==="construction") return [...CONSTRUCTION_ADVICE_LISTS.map(list=>({key:"advise",arg:list,label:adviceCopy("choice_"+list)})),
+    {key:"leave",label:o.leave}];
+  if(t.view==="construction_answer") return [...(t.advice?.code?[{key:"advice_show",label:adviceCopy("show")}]:[]),
+    {key:"advice_other",label:adviceCopy("other")},{key:"leave",label:o.leave}];
   const options=(old?["evaluate","stay","leave"]:["evaluate","recall","leave"]).map(key=>({key,label:o[key]}));
   return [{key:"debts",label:debtCopy().panel.question},...options];
 }
@@ -175,6 +180,20 @@ function openStewardTalk(){
   $("steward-talk-dialog").showModal();
   return true;
 }
+// Le conseil de construction (Idan, 2026-12-31 : « Ca ouvre la fenetre de dialogue avec 4 choix (batiment neuf /
+// upgrade salle neuve / upgrade.) ») : la carte « Demander conseil » de Construction ouvre son dialogue ; il demande ce
+// qu'on veut bâtir, répond pour la liste choisie (camp-buildings-ui.js, constructionAdviceFor), puis « Montre-moi » ouvre
+// la liste sur sa carte (showConstructionAdvice), « Autre chose » revient aux quatre choix. Seulement avec un intendant
+// nommé, au camp (la règle du bouton Discuter). Ses répliques : building-advice.json. true si elle s'ouvre.
+const CONSTRUCTION_ADVICE_LISTS=["build","upgrade","rooms","room_upgrade"];
+function openConstructionAdviceTalk(){
+  const c=game.campaign,intendant=c?campaignRules().intendantOf?.(c):null;
+  if(!intendant||typeof constructionAdviceFor!=="function"||(typeof ficheParlable==="function"&&!ficheParlable(intendant).ok)) return false;
+  game.stewardTalk={view:"construction",line:adviceCopy("ask"),advice:null,page:0};
+  renderStewardTalk();
+  $("steward-talk-dialog").showModal();
+  return true;
+}
 function stewardTalk(choice,arg){
   const t=game.stewardTalk,talk=stewardCopy().talk||{},steward=currentSteward();
   if(!t||!steward) return;
@@ -183,6 +202,9 @@ function stewardTalk(choice,arg){
     t.page=Math.max(0,Math.min(t.pages-1,t.page+(choice==="next"?1:-1)));
     renderStewardTalk(); return;
   }
+  if(choice==="advise"){ t.advice=constructionAdviceFor(arg); t.view="construction_answer"; t.line=t.advice?.text||adviceCopy("none"); t.page=0; renderStewardTalk(); return; }
+  if(choice==="advice_other"){ t.advice=null; t.view="construction"; t.line=adviceCopy("ask"); t.page=0; renderStewardTalk(); return; }
+  if(choice==="advice_show"){ $("steward-talk-dialog").close(); showConstructionAdvice(t.advice); return; }
   if(choice!=="repay")t.page=0;
   if(choice==="debts")t.view="debts";
   if(choice==="repay"&&t.view==="debts") repayDebt(arg);

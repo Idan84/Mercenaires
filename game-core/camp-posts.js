@@ -77,23 +77,18 @@
   }
   // Ce qui empêche un mercenaire de tenir un poste du camp, la même règle pour tous les postes et le lieutenant : le
   // capitaine ; le cachot (Idan, 2026-11-04 : pas de poste) ; la recrue du jour (Idan, 2026-11-02 : un poste attend le
-  // lendemain matin ; arrival) ; un lieutenant (il reste sur le terrain, Idan, 2026-10-25), l'intendant, le médecin ou un
-  // autre poste. Pas la mission (Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. »). as : la fin de la phrase
+  // lendemain matin ; arrival). Pas la mission (Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. »), ni un
+  // autre rôle : la nomination le remplace (roles.js, vacate). as : la fin de la phrase
   // (« être intendant », « diriger le Ludus ») ; except : le poste visé ("lieutenant", "steward", "medic" ou une clé de
   // POSTS). Les phrases s'accordent à lui ({Il|Elle}, « La Doctore »). {reason, arrival} ou null.
   function blocker(state,m,{as,except}={}){
-    const company=state.company,id=key=>company[key]!=null&&company[key]===m.id;
+    const company=state.company;
     const say=text=>Words?Words.fill(text,{},Words.isFemale(m)):text;
-    const holder=key=>`${postName(key,m,"titre")} ne peut pas ${as}.`;
     if(m.id===company.captainId) return {reason:`Le capitaine ne peut pas ${as}.`};
     if(m.dungeon) return {reason:say("{Il|Elle} est au cachot.")};
     if(Number(m.contract?.joinDay)>state.day) return {reason:say("{Il|Elle} rejoint la compagnie demain matin."),arrival:true};
-    if(except!=="lieutenant"&&(company.lieutenantIds||[]).includes(m.id))
-      return {reason:`Un lieutenant ne peut pas ${as}.`};
-    if(except!=="steward"&&id("intendantId")) return {reason:holder("steward")};
-    if(except!=="medic"&&id("medicId")) return {reason:holder("medic")};
-    const post=postOf(state,m);
-    if(post&&post.key!==except) return {reason:holder(post.key)};
+    // Un autre rôle, poste d'officier compris, ne l'en empêche plus : la nomination le remplace (Idan, 2026-12-30 :
+    // « Les autres ont un poste. On peut leur retirer ce poste en les affectant » ; roles.js, vacate).
     return null;
   }
   // Il quitte la compagnie : ses postes se libèrent.

@@ -9,13 +9,12 @@
 // - un blessé (recovery.kind « wounded ») touche taux × son salaire ; par défaut 50 %, de 0 à 100 % ; chaque jour de
 //   blessure, son affinité avec le capitaine bouge de (taux − 50) ÷ 25 : −2 à 0 %, 0 à 50 %, +2 à 100 % ; un fatigué touche
 //   tout son salaire ;
-// - une corvée (Bûcherons, Mineurs, Palais) : taux × son salaire les jours où il y travaille ; par défaut 100 %, de 0 à
-//   200 % ; la perte d'affinité du jour × (2 − taux ÷ 100) : −2 à 0 %, −1 à 100 %, 0 à 200 % (jamais de gain), puis × 2
-//   s'il a été intimidé, × 0,5 s'il a été convaincu ;
-// - les curseurs vont par pas de 5 ; pas besoin d'intendant.
+// - plus de curseur pour le travail (Idan, 2026-12-30 : « tu peux aussi virer la politique sociale » ; « pas les
+//   blessés ») : un ouvrier touche tout son salaire, et ne perd plus d'affinité (« on remplacera par le bonheur après ») ;
+// - le curseur va par pas de 5 ; pas besoin d'intendant.
 //
-// Constantes : social.* (formula-constants.json). État : state.company.socialPolicy = { wounded, chores: { lumber, mine,
-// palace } } (des pourcentages ; absent : les valeurs par défaut). Module pur.
+// Constantes : social.* (formula-constants.json). État : state.company.socialPolicy = { wounded } (un pourcentage ;
+// absent : la valeur par défaut). Module pur.
 (function(root,factory){
   const api=factory();
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
@@ -23,7 +22,6 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
-  const CHORES=["lumber","mine","palace"];
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 
   function createSocialPolicyRules({reference}={}){
@@ -31,36 +29,26 @@
     const C={
       woundedDefault:k("social.wounded.default_rate",50),woundedMax:k("social.wounded.max_rate",100),
       woundedNeutral:k("social.wounded.neutral_rate",50),woundedDivisor:k("social.wounded.affinity_divisor",25),
-      choreDefault:k("social.chore.default_rate",100),choreMax:k("social.chore.max_rate",200),step:k("social.rate_step",5)
+      step:k("social.rate_step",5)
     };
     const policyOf=state=>state.company.socialPolicy||{};
     const valid=(value,max,fallback)=>Number.isFinite(Number(value))?clamp(Number(value),0,max):fallback;
-    // Les taux, en %.
+    // Le taux des blessés, en %.
     const woundedRate=state=>valid(policyOf(state).wounded,C.woundedMax,C.woundedDefault);
-    const choreRate=(state,course)=>valid(policyOf(state).chores?.[course],C.choreMax,C.choreDefault);
-    // Régler un curseur (key : "wounded", ou une corvée) : par pas de 5, dans ses bornes.
+    // Régler le curseur des blessés : par pas de 5, dans ses bornes.
     function setRate(state,key,value){
-      const chore=CHORES.includes(key);
-      if(!chore&&key!=="wounded") return {ok:false,reason:"Curseur inconnu."};
-      const max=chore?C.choreMax:C.woundedMax;
-      const rate=clamp(Math.round((Number(value)||0)/C.step)*C.step,0,max);
-      const policy=state.company.socialPolicy||(state.company.socialPolicy={});
-      if(chore) (policy.chores||(policy.chores={}))[key]=rate;
-      else policy.wounded=rate;
+      if(key!=="wounded") return {ok:false,reason:"Curseur inconnu."};
+      const rate=clamp(Math.round((Number(value)||0)/C.step)*C.step,0,C.woundedMax);
+      (state.company.socialPolicy||(state.company.socialPolicy={})).wounded=rate;
       return {ok:true,key,rate};
     }
-    // Ce qu'un jour de blessure fait à l'affinité ; le facteur de la perte d'une corvée.
+    // Ce qu'un jour de blessure fait à l'affinité (le travail n'en fait plus perdre : Idan, 2026-12-30).
     const woundedAffinity=state=>(woundedRate(state)-C.woundedNeutral)/C.woundedDivisor;
-    const choreLossFactor=(state,course)=>Math.max(0,2-choreRate(state,course)/100);
-    // Le salaire du jour : blessé, ou en corvée (course : la corvée où il travaille aujourd'hui, ou null).
-    function payFactor(state,m,course=null){
-      if(m?.recovery?.kind==="wounded") return woundedRate(state)/100;
-      if(course) return choreRate(state,course)/100;
-      return 1;
-    }
+    // La part du salaire du jour : le taux des blessés, sinon tout.
+    const payFactor=(state,m)=>m?.recovery?.kind==="wounded"?woundedRate(state)/100:1;
 
-    return {constants:C,CHORES,woundedRate,choreRate,setRate,woundedAffinity,choreLossFactor,payFactor};
+    return {constants:C,woundedRate,setRate,woundedAffinity,payFactor};
   }
 
-  return {createSocialPolicyRules,CHORES};
+  return {createSocialPolicyRules};
 });

@@ -15,10 +15,10 @@
 //   dortoir, sous le gabarit de la monture) ; un compagnon (le loup, mounts.json compagnon), tout le monde.
 // - Au jour J, on organise J+1 : il entre à la Grange le lendemain matin (on peut annuler d'ici là) ; ni entraînement ni
 //   autre apprentissage jusqu'à la fin ; parti en mission, en pause (Idan, 2026-12-01). Pas de test pour qu'il y aille : il
-//   a déjà accepté la monture.
+//   a déjà accepté la monture. Un sous-rôle de l'entraînement (Idan, 2026-12-30) : il s'entraîne dans l'aile de l'animal.
 // - Chaque matin (le premier test le matin suivant son entrée), deux tests, à réussir le même jour :
 //   1. X = moyenne (Intelligence, Charisme, Intimidation, Compagnon animal, la famille de la monture : Équidés…) + bonus du
-//      Dresseur ; chance = 100 / (1 + e^(−(X − 60) / 10)) ; bonus du Dresseur = (Compagnon animal + Intelligence + Charisme
+//      Dresseur ; Compagnon animal + la famille avec le Chapeau du dresseur (+ son pourcentage des deux, Idan, 2026-12-31) ; chance = 100 / (1 + e^(−(X − 60) / 10)) ; bonus du Dresseur = (Compagnon animal + Intelligence + Charisme
 //      + Intimidation) ÷ 20 (environ +10), s'il y en a un (et qu'il n'est pas l'élève).
 //   2. L'alignement : écart = crans sur l'axe Loyal–Chaotique + crans sur l'axe Bon–Mauvais (0 à 4) ; sans écart, réussi
 //      d'office ; sinon, chance = 100 × ((100 − entêtement) / 100)^écart, entêtement = (Intelligence + Volonté de l'animal)
@@ -61,7 +61,10 @@
     return Math.abs(x.law-y.law)+Math.abs(x.moral-y.moral);
   }
 
-  // camp : { buildingLevel(state, code), trainerOf(state) (le Dresseur), expeditionOf(state, id), busyElsewhere(state, id) }.
+  // camp : { buildingLevel(state, code), trainerOf(state) (le Dresseur), expeditionOf(state, id), busyElsewhere(state, id),
+  // trainingRoomOf(state, m) (sa salle), wingOf(item) → {code, at} (l'aile qui loge l'animal : « aux Écuries »),
+  // animalValue(m, famille) (sa valeur dans la famille avec l'équipement : Compagnon animal compris, le Chapeau du
+  // dresseur aussi ; combat-engine.js) }.
   function createTamingRules({reference,random=Math.random,progression=null,camp={}}={}){
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
     const C={
@@ -76,6 +79,8 @@
     const stat=(m,name)=>Number(m?.stats?.[name])||0;
     const intimidation=m=>Number(m?.skills?.social?.Intimidation)||0;
     const animal=(m,name)=>Number(m?.skills?.animal?.[name])||0;
+    // Compagnon animal + la famille (sans le jeu : sans équipement).
+    const familyValue=(m,family)=>camp.animalValue?Number(camp.animalValue(m,family))||0:animal(m,"Compagnon animal")+(family?animal(m,family):0);
     const no=reason=>({ok:false,reason});
     const roll=()=>random()*100;
     const trainerOf=state=>camp.trainerOf?.(state)||null;
@@ -98,6 +103,16 @@
     // Ses montures à apprivoiser.
     const untamed=m=>(m?.items||[]).filter(i=>i.itemType==="mount"&&i.tamedBy!==m.id);
 
+    // Un sous-rôle de l'entraînement, comme un sort (Idan, 2026-12-30 : « Apprivoiser, c'est l'equivalent de
+    // l'apprentissage d'un sort. On copie les mécanismes. ») : il s'entraîne dans l'aile qui loge l'animal (les Écuries
+    // pour le destrier). Sans camp.trainingRoomOf (hors du jeu), pas de condition ; sorti de l'aile, il attend d'y revenir.
+    const wingOf=item=>camp.wingOf?.(item)||null;
+    function inWing(state,m,item){
+      const wing=wingOf(item);
+      return !camp.trainingRoomOf||!wing||camp.trainingRoomOf(state,m)===wing.code;
+    }
+    const notInWing=(m,item)=>Words.fill("{Il|Elle} doit s’entraîner "+wingOf(item).at+".",{},Words.isFemale(m));
+
     // Trop grand pour la monter ; un compagnon, jamais.
     const tooBig=(m,item)=>!sheetOf(item)?.compagnon&&!sizes.canRide(m,{gabarit:sheetOf(item)?.gabarit});
     function canTame(state,m,mountId){
@@ -108,10 +123,9 @@
       if(item.tamedBy===m.id) return no("Il l’a déjà apprivoisé.");
       // Un compagnon (le loup ; Idan, 2026-11-07 : « Loup de combat ») : celui qui ne peut pas le monter l'emmène à ses côtés.
       if(tooBig(m,item)) return no("Il est trop grand pour la monter.");
-      const expedition=camp.expeditionOf?.(state,m.id);
-      if(expedition) return no(Words.missionReason(m,expedition));
-      const busy=busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id);
-      if(busy) return no(busy);
+      const blocked=Agenda.studyBlocker({expedition:camp.expeditionOf?.(state,m.id),missionReason:e=>Words.missionReason(m,e),
+        busy:busyReason(state,m.id)||camp.busyElsewhere?.(state,m.id),inPlace:inWing(state,m,item),notInPlace:()=>notInWing(m,item)});
+      if(blocked) return no(blocked);
       return {ok:true,item};
     }
     function start(state,mercenaryId,mountId){
@@ -132,7 +146,7 @@
     function oddsFor(state,m,item){
       const sheet=sheetOf(item);
       const family=sheet?.espece||item?.category||null;
-      const own=(stat(m,"Intelligence")+stat(m,"Charisme")+intimidation(m)+animal(m,"Compagnon animal")+(family?animal(m,family):0))/5;
+      const own=(stat(m,"Intelligence")+stat(m,"Charisme")+intimidation(m)+familyValue(m,family))/5;
       const trainer=trainerOf(state);
       const trainerBonus=trainer&&trainer!==m?(animal(trainer,"Compagnon animal")+stat(trainer,"Intelligence")+stat(trainer,"Charisme")+intimidation(trainer))/C.trainerDivisor:0;
       const x=own+trainerBonus;
@@ -151,8 +165,8 @@
       for(const taming of [...list]){
         const m=memberOf(state,taming.studentId),item=mountOf(m,taming.mountId);
         if(!m||!item||item.tamedBy===m.id){ list.splice(list.indexOf(taming),1); if(m) dropped.push({taming,mercenary:m}); continue; }
-        // En pause (agenda.js, pauseOf) : en mission ou au repos ; sa place l'attend.
-        if(Agenda.pauseOf(state,m,camp.awayOf)) continue;
+        // En pause (agenda.js, pauseOf) : en mission ou blessé ; hors de l'aile de l'animal ; sa place l'attend.
+        if(Agenda.pauseOf(state,m,camp.awayOf)||!inWing(state,m,item)) continue;
         if(isPlanned(taming)){
           if(state.day<Number(taming.startDay)) continue;
           taming.status="active";

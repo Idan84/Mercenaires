@@ -142,7 +142,7 @@ assert.equal(rules.outcome(offer, {victory: false}).renown, -30, "un échec fait
 const terrain = createMissionTerrain({reference});
 assert.deepEqual(["Loups", "Licornes"].map(f => [terrain.landscape(f)?.nom, terrain.landscape(f)?.enceinte]), [["Forêt profonde", false], ["Clairière", false]]);
 
-// 5. Le tableau : une case sur trois.
+// 5. Le tableau : une case sur deux (types équiprobables ; la garde du corps n'est plus tirée depuis le 2026-12-30).
 const generator = createGenerator(reference, {random, nameGenerator: (people, id) => people + " " + id});
 const campMagic = Magic.createMagicRules({reference, combat: createCombatEngine(reference, {})});
 const campaign = createCampaignRules({generator, tavern: createTavernRules({random: () => 0.999, reference}), reference,
@@ -156,7 +156,8 @@ for (let i = 0; i < 80; i++) {
   campaign.fillTavernBoard(state);
   for (const o of campaign.boardOffers(state)) { total++; if (o.hunt) hunts++; }
 }
-assert.ok(hunts / total > 0.25 && hunts / total < 0.42, "une case sur trois (Idan, 2026-11-08 : types équiprobables) : " + hunts + " / " + total);
+assert.ok(hunts / total > 0.4 && hunts / total < 0.6, "une case sur deux (Idan, 2026-11-08 : types équiprobables ; plus de garde du corps) : " + hunts + " / " + total);
+assert.ok(!campaign.boardOffers(state).some(o => o.kind === "bodyguard"), "plus de garde du corps au tableau");
 // Une chasse se signe comme un contrat.
 const hunt = campaign.boardOffers(state).find(o => o.hunt) || (() => { const o = rules.createOffer({code: "hunt_wolves", level: 1}); state.tavernBoard.slots[0].offer = o; return o; })();
 const departed = campaign.departExpedition(state, [state.company.roster[1].id], hunt.id);

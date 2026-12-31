@@ -43,24 +43,26 @@ const dispensaryUi=(()=>{
   });
 
   // Le choix du médecin : la grande grille (les blessés et les fatigués passent par les mercenaires présents).
-  function entry(c,m,tags){
+  // Son rôle sur sa carte (Idan, 2026-12-30 : nommé, il le quitte ; merc-card-ui.js, rolePickName).
+  function entry(c,m){
     const locked=!medicRules().canOffer(c,m).ok;
-    const role=characterTitle(m,tags.get(m)||[])?.name||"";
-    return registerEntry(m,"data-medic-offer",locked?MercenairesRecruitDialogue.availableTomorrow:"Nommer",role,"Médecine "+fmt(medicSkill(m)),locked);
+    return registerEntry(m,"data-medic-offer",locked?MercenairesRecruitDialogue.availableTomorrow:"Nommer",rolePickName(c,m),"Médecine "+fmt(medicSkill(m)),locked);
   }
 
+  // Le filtre « Disponibles » (merc-card-ui.js) : la liste ouverte se redessine depuis sa première page.
   function register(c,list){
-    const {entries,count,current}=pageOf(list,page);
+    rolePick.repaints.set("medic",()=>{ page=0;renderBuildingPage(); });
+    const {entries,count,current}=pageOf(rolePickList(c,list),page);
     page=current;
-    const tags=mercenaryTagLists(entries);
-    return registerHtml("Nommer un médecin","Par compétence de Médecine décroissante",entries.map(m=>entry(c,m,tags)).join(""),page,count);
+    return registerHtml("Nommer un médecin","Par compétence de Médecine décroissante",entries.map(m=>entry(c,m)).join(""),page,count,{filter:"medic"});
   }
+  // filter : la clé du filtre « Disponibles » dans l'en-tête, quand on y choisit quelqu'un pour un rôle (merc-card-ui.js).
   function registerHtml(title,caption,content,page,count,{
-    close='data-disp="close"',prev='data-disp="prev"',next='data-disp="next"'
+    close='data-disp="close"',prev='data-disp="prev"',next='data-disp="next"',filter=false
   }={}){
     const pages=campPages(page,count,prev,next);
     return `<div class="dorm-sheet disp-register" aria-label="${esc(title)}">
-      <header><h2>${esc(title)}</h2>${esc(caption)}</header>
+      <header><h2>${esc(title)}</h2>${esc(caption)}${filter?rolePickToggle(filter):""}</header>
       <button type="button" class="register-close croix" ${close} aria-label="Fermer">×</button>
       <div class="disp-grid">${content}</div>${pages}
     </div>`;

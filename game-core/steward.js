@@ -65,6 +65,8 @@
       if(current) return no(current===m?"Il est déjà intendant.":"La compagnie a déjà un intendant.");
       const allowed=canOffer(state,m);
       if(!allowed.ok) return allowed;
+      // Un seul rôle (roles.js) : il quitte l'autre.
+      (globalThis.MercenairesRoles||require("./roles.js")).vacate(state,m,{keep:"officer:steward"});
       state.company.intendantId=m.id;
       state.company.intendantSince=state.day;
       const affinityDelta=shiftAffinity(m,C.appointedAffinity);
@@ -91,6 +93,9 @@
     function estimate(state,candidate,key,value){
       const steward=personOf(state);
       if(!steward) return no("La compagnie n’a pas d’intendant.");
+      // Blessé, l'officier n'apporte plus l'effet de son poste (Idan, 2026-12-30 : « Oui ! »).
+      if(steward.recovery?.kind==="wounded")
+        return no(Posts.postName("steward",steward,"titre")+(Posts.postName("steward",steward,"ligne").endsWith("e")?" est blessée.":" est blessé."));
       const known=candidate.stewardEstimates?.[key];
       if(Number.isFinite(known)) return {ok:true,estimate:known,repeated:true,steward};
       const real=Number(value);

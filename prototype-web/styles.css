@@ -1558,6 +1558,11 @@ body[data-screen="camp"][data-camp-scene="quartermaster"]::before {
   background-image: var(--qm-bg, url("assets/intendance/salle-1.webp"));
   opacity: 1;
 }
+/* Construction : Cruxor attend à droite du chantier. */
+body[data-screen="camp"][data-camp-scene="company"]::before {
+  background-image: url("assets/construction/fond.webp");
+  opacity: 1;
+}
 /* Dortoir (Idan, 2026-10-25) : le fond du niveau de qualité (images de Jean-Mimi), posé par camp-buildings-ui.js. */
 body[data-screen="camp"][data-camp-scene="dormitory"]::before {
   background-image: var(--dormitory-bg, url("assets/dormitory/dortoir-0.jpg"));
@@ -2299,6 +2304,8 @@ body[data-screen="camp"][data-camp-scene="home"] .app-shell{padding-top:calc(var
    relâchement ; grisés, le lieu où l'on est (« quand on est sur le château, on le grise ») et le Marchand sans marchand. */
 .hud-nav{position:relative;display:block;flex:none;width:calc(var(--hb-B) * var(--bb-p));height:calc(var(--hb-B) * var(--bb-p));padding:0;border:0;border-radius:calc(var(--hb-B) * .12);background:none;cursor:pointer;transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .15s}
 .hud-nav-img{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 6px #000c);pointer-events:none}
+/* L'icône attendue (Construction, Idan, 2026-12-30) : la case d'attente, à la taille d'un picto, claire sur la barre. */
+.hud-nav .image-attente{width:100%;height:100%;border-color:#c8b08a99;background:repeating-linear-gradient(-45deg,#c8b08a33 0 6px,transparent 6px 12px)}
 /* La chope (Taverne), le Marchand et la bulle des Discussions paraissent plus grands que les autres : leur image à 75 %
    au lieu de 80 % (Idan, 2026-11-28 : « Le bouton à l'icone de chope doit lui perdre 25% […] celui du marchand aussi »,
    puis « Ok » pour la bulle), dans la même place. */
@@ -2345,24 +2352,6 @@ body[data-screen="camp"] .camp-scene>.panel{background:rgba(30,22,16,.85);border
 body[data-screen="camp"] .camp-scene>.panel h2{font:normal 32px Georgia,serif;color:#f0d395}
 body[data-screen="camp"] .camp-scene>.panel .eyebrow{color:#d3ac76}
 body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
-/* Constructions du camp (Idan, 2026-10-25) : pour l'instant le dortoir, dans Ma Compagnie. */
-.camp-buildings{max-width:750px;margin:0 auto 8px}
-.camp-buildings h3{margin:0 0 10px;font:normal 13px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d3ac76}
-/* Construction en deux onglets de cartes (Idan, 2026-12-01 : « Css basique, ça n'a pas d'importance ») : l'image du
-   bâtiment (assets/batiments/<code>.webp, à venir), deux lignes de description, le bouton. */
-.build-tabs{display:flex;gap:6px;margin:0 0 12px}
-.build-tab{padding:6px 14px;border:1px solid #9a7a4f;border-radius:8px;background:#201916;color:#d3ac76;cursor:pointer}
-.build-tab[aria-selected="true"]{background:#4a3424;color:#f3e4c2}
-.build-tab span{opacity:.7}
-.build-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.build-card{display:flex;flex-direction:column;border:1px solid #9a7a4f;border-radius:12px;overflow:hidden;background:linear-gradient(130deg,#4a3424,#201916);color:#eadcbc}
-.build-card-art{aspect-ratio:16/9;background:#2a2019 center/cover no-repeat}
-.build-card-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:10px 12px 12px}
-.build-card-body h4{margin:0;font-size:15px}
-.build-card-body h4 small{font-weight:normal;opacity:.7}
-.build-card-parent{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d3ac76}
-.build-card-text{margin:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.build-card .building-action{margin-top:auto}
 .building-page{max-width:750px;margin:0 auto}
 .building-card{display:grid;gap:14px;padding:14px 18px;border:1px solid #9a7a4f;border-radius:13px;background:linear-gradient(130deg,#4a3424,#201916);color:#eadcbc;box-shadow:0 10px 25px #0005}
 .building-info{display:flex;flex-direction:column;gap:4px}
@@ -2466,14 +2455,48 @@ body[data-screen="camp"] .camp-scene>.panel .muted{color:#c2b29e}
 /* Écran Dortoir, d'après la maquette d'Idan (2026-11-14) : le décor en plein écran ; à gauche, sous la barre du haut, le
    parchemin d'Idan (celui de la création du capitaine, coins jamais déformés) : l'état du dortoir, puis quatre lignes.
    Pas de bouton retour : la barre du bas mène partout. */
-.dormitory-scene{max-width:none;margin:0}
+/* Construction (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres ») : la même mise en page, ses
+   listes dans le parchemin de droite. */
+:is(.dormitory-scene,.construction-scene){max-width:none;margin:0}
 .dormitory-scene .camp-scene-nav{display:none}
 /* Le parchemin centré en hauteur (Idan, 2026-12-22 : « qu'il faut centrer verticalement ») ; Mes mercenaires le remplace en plein écran. */
-body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="mercenaries"]) [data-camp-scene-panel="dormitory"]{display:flex;align-items:center;gap:24px;min-height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z))}
+body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="mercenaries"]) [data-camp-scene-panel="dormitory"],
+body[data-screen="camp"][data-camp-scene="company"] [data-camp-scene-panel="company"]{display:flex;align-items:center;gap:24px;min-height:calc(calc(100 * var(--dvh)) - 66px - var(--hud-bottom-z) - var(--hud-top-z))}
 /* Dans la zone entre les deux barres, comme les autres parchemins (Idan, 2026-12-26). */
-body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="dormitory"]{position:fixed;inset:0;box-sizing:border-box;
+body[data-screen="camp"][data-camp-scene="dormitory"] [data-camp-scene-panel="dormitory"],
+body[data-screen="camp"][data-camp-scene="company"] [data-camp-scene-panel="company"]{position:fixed;inset:0;box-sizing:border-box;
   min-height:0;padding:var(--zone-haut) 0 var(--zone-bas) var(--parchemin-x)}
-body[data-screen="camp"][data-camp-scene="dormitory"] .dormitory-panel{margin-left:0}
+body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="company"]) .dormitory-panel{margin-left:0}
+/* L'accroche sous le titre (Idan, 2026-12-31 : « Police fine en italique ») : la page qui en a une (parchemins.json). */
+.parchemin .accroche{margin:-4px 0 8px;text-align:center;font:italic 400 23px/1.25 var(--police-texte);color:var(--encre-2)}
+/* La liste de Construction ouverte en grand, sur toute la largeur à droite (Idan : « Les s'ouvrent en grand sur tout la
+   largeur ») : les onglets des bâtiments (les salles), trois grandes cartes, une flèche de chaque côté. */
+#construction-list{flex:1 1 auto;width:auto;min-width:0;margin-right:var(--parchemin-x)}
+.parchemin.construction-liste{width:100%}
+.construction-onglets{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;margin:0 0 6px}
+.construction-onglets button{padding:2px 0 5px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;
+  font:600 15px/1.2 var(--police-titre);letter-spacing:.12em;text-transform:uppercase;color:var(--encre-2)}
+.construction-onglets button:hover{color:var(--encre)}
+.construction-onglets button[aria-pressed="true"]{color:var(--bordeaux);border-bottom-color:var(--bordeaux)}
+.construction-slider{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.construction-fleche{width:44px;padding:0 0 6px;border:0;background:none;cursor:pointer;font:500 60px/1 var(--police-texte);color:var(--bordeaux)}
+.construction-fleche:disabled{opacity:.22;cursor:default}
+.construction-fleche:enabled:hover{transform:scale(1.15)}
+.construction-cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+/* Une grande carte : la carte claire des parchemins, l'image du dernier niveau en tête (l'effet Big Mac). */
+.construction-carte{display:flex;flex-direction:column;align-items:center;gap:8px;box-sizing:border-box;padding:10px 10px 18px;
+  border:1px solid rgba(100,73,46,.6);border-radius:10px;background:linear-gradient(rgba(255,255,255,.6),rgba(232,214,180,.35));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 5px rgba(60,40,20,.28);text-align:center}
+.construction-carte .construction-image{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid #a07a4a8c;border-radius:4px}
+.construction-texte h3{margin:0;font:700 25px/1.1 var(--police-texte);color:var(--encre)}
+.construction-texte p{margin:4px 0 0;min-height:2.5em;font:italic 19px/1.25 var(--police-texte);color:var(--encre-2)}
+.construction-prix{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;min-height:26px}
+.cap-btn.construction-bouton{max-width:100%;margin-top:auto}
+/* La carte que l'intendant conseille (camp-buildings-ui.js, showConstructionAdvice) : dans le cadre capitaine, la
+   baguette du bouton capitaine (.hc-baguette, plus bas), sans fond de couleur (Idan : « Cadre capitaine veut pas dire
+   fond de couleur »). */
+.construction-carte--conseil{position:relative}
+.construction-carte--conseil::after{content:""}
 /* Le parchemin à gauche de l'écran, comme sur la maquette, hors de la colonne centrale du camp (1 200 px). */
 /* Deux largeurs de parchemin (Idan, 2026-12-25 : « Deux largeurs ») : 580 px pour un bâtiment, 420 px pour une salle
    et pour l'École (son décor a la porte de la Salle de la Vie à gauche). */
@@ -2539,7 +2562,7 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
   color:var(--encre-2,#64492e)}
 .carte-directeur .cd-nom{font:700 32px/1.05 var(--police-texte,"EB Garamond",Georgia,serif);color:var(--encre,#2c1b10);overflow-wrap:anywhere}
 .carte-directeur--vacant .cd-nom{color:var(--bordeaux,#7a1f1c)}
-.carte-directeur>button:not(:disabled):hover .cd-nom{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.carte-directeur>button:not(:disabled):hover .cd-nom,.guard-contrat:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .carte-directeur .cd-parler{display:block;width:48px;height:48px;transition:transform .12s}
 /* La petite carte, pour les lieutenants du Dortoir (Idan, 2026-12-26 : « son portrait + son nom en petit »), deux par ligne. */
 .dorm-lieutenants{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:4px 0 2px}
@@ -2595,6 +2618,10 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .image-attente{display:block;box-sizing:border-box;width:64px;height:56px;border:2px dashed rgba(132,80,43,.55);border-radius:4px;
   background:repeating-linear-gradient(-45deg,rgba(132,80,43,.17) 0 6px,transparent 6px 12px)}
 .dorm-row-icon .dorm-icon{max-width:76px;max-height:clamp(44px,calc(6.2 * var(--vh)),70px);filter:drop-shadow(0 2px 2px rgba(60,40,20,.35))}
+/* Un portrait à la place de l'image (Construction, « Demander conseil » : l'intendant ; Idan, 2026-12-31) : carré, le
+   cadre doré de la petite carte de poste (.carte-directeur--petite). */
+.dorm-row-icon>:is(.avatar-frame,.old-steward-portrait){display:block;width:clamp(44px,calc(6.2 * var(--vh)),64px);height:auto;aspect-ratio:1;
+  flex:none;margin:0;box-sizing:border-box;border:3px ridge #be944e;border-radius:7px;box-shadow:2px 4px 8px #46210c77;object-fit:cover}
 .dorm-row-text{display:grid;gap:2px;min-width:0}
 .dorm-row-text b{display:flex;align-items:center;gap:8px;font:700 27px/1.1 var(--police-texte)}
 .dorm-row-text small{font-size:21px;color:var(--encre-2)}
@@ -2621,9 +2648,9 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .build-slaves:hover .build-slaves-box{transform:scale(1.08)}
 .build-slaves:hover span,.build-slaves input:checked~span{color:var(--bordeaux,#7a1f1c)}
 .build-slaves input:focus-visible+.build-slaves-box{outline:2px solid #a9814f;outline-offset:3px;border-radius:3px}
-.build-tabs .build-slaves{margin-left:auto;color:#e7c88d}
-.build-tabs .build-slaves:hover span,.build-tabs .build-slaves input:checked~span{color:#ffdc91}
 .canteen-level .build-slaves{justify-self:center;font-size:16px}
+/* Le filtre « Disponibles » des listes de choix d'un rôle (merc-card-ui.js, rolePickToggle) : la même case. */
+.build-slaves.pick-free{justify-self:center;align-self:center;width:max-content;margin:4px auto 6px;font-size:16px}
 /* 10 px de plus au-dessus de la case des esclaves (Idan, 2026-12-26). */
 .canteen-level .build-offer{margin-top:10px}
 .dorm-days{padding-left:10px;border-left:1px solid rgba(93,68,41,.4)}
@@ -3388,7 +3415,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
    sans ornements. */
 .hover-card--keeper{--hc-pan:22px;box-shadow:none;clip-path:polygon(var(--hc-pan) 0,calc(100% - var(--hc-pan)) 0,100% var(--hc-pan),100% calc(100% - var(--hc-pan)),calc(100% - var(--hc-pan)) 100%,var(--hc-pan) 100%,0 calc(100% - var(--hc-pan)),0 var(--hc-pan))}
 #tavern-talk-card{filter:drop-shadow(0 22px 26px rgba(0,0,0,.72))}
-.hc-baguette{position:absolute;z-index:3;inset:-.8px;box-sizing:border-box;border-style:solid;border-width:27px;border-image:url("assets/kit/boutons/bouton-cadre.webp") 100 / 27px stretch;pointer-events:none}
+.hc-baguette,.construction-carte--conseil::after{position:absolute;z-index:3;inset:-.8px;box-sizing:border-box;border-style:solid;border-width:27px;border-image:url("assets/kit/boutons/bouton-cadre.webp") 100 / 27px stretch;pointer-events:none}
 .hover-card--keeper .hc-banner{background:url("assets/creation/velours-brun.webp") center/cover,#402e1e}
 /* La page du tavernier (le faux easter egg) : ses 3 ou 4 paragraphes, à l'encre de la fiche, justifiés comme un
    communiqué officiel ; ils tiennent dans la page sans défiler (texte d'environ 1 200 signes). À droite, la marge passe
@@ -3804,7 +3831,6 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
 .sheet-skill-column .sheet-armors{padding:0;border:0;background:none}
 /* Camp : l'Artisanat en tête de colonne, ses métiers en spécialités (Idan, 2026-10-30). */
 .sheet-craft h4{display:flex;align-items:baseline;justify-content:space-between;padding:8px 11px;border:1px solid #9a7a4f;border-radius:8px;background:linear-gradient(180deg,#3b2a1b,#2e231c);color:#ffe1ac;font:700 15px Georgia,serif;letter-spacing:.06em}
-.sheet-craft h4 b{color:#ffd77a;font:700 19px Georgia,serif;letter-spacing:0}
 .sheet-craft-list{display:flex;flex-direction:column;gap:5px;margin-left:14px;padding-left:10px;border-left:2px solid #7a5c3c}
 .sheet-craft-list small{color:#bb9a6e;font:700 11px Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
 /* Fenêtre ouverte : les infobulles de l'onglet dessous se taisent. */

@@ -117,7 +117,7 @@ assert.match(css,/\.talk-mini-keeper\{[^}]*url\("\/media\/video\/Img_Tavern\.jpg
   // baguette du kit par-dessus, la fiche taillée à ses pans coupés.
   assert.doesNotMatch(card,/data-culture|data-kit/);
   assert.match(card,/<i class="hc-baguette" aria-hidden="true"><\/i>/);
-  assert.match(css,/\.hc-baguette\{[^}]*border-image:url\("assets\/kit\/boutons\/bouton-cadre\.webp"\) 100 \/ 27px stretch/);
+  assert.match(css,/\.hc-baguette(,[^{]*)?\{[^}]*border-image:url\("assets\/kit\/boutons\/bouton-cadre\.webp"\) 100 \/ 27px stretch/);
   assert.match(css,/\.hover-card--keeper\{--hc-pan:22px;box-shadow:none;clip-path:polygon\(/);
   assert.match(css,/\.hover-card--keeper \.hc-banner\{background:url\("assets\/creation\/velours-brun\.webp"\)/);
   assert.match(card,/<div class="hc-page hc-keeper"><p>Un\u00a0: deux\.<\/p><p>Trois\.<\/p><\/div>/);

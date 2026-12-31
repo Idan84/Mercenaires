@@ -67,9 +67,12 @@ for(const [table,type] of Object.entries(gear)) for(const t of reference[table].
   // Une ligne dès que la valeur arrondie change (Feu à 1 : + 15 % ne se voit pas).
   // La cape de résistance physique : les trois résistances physiques, dans les Résistances (Idan, 2026-12-24).
   const physique=t.caracteristique==="Résistance physique";
+  // Le Chapeau du dresseur : chaque famille d'animaux, Compagnon animal compris (Idan, 2026-12-31) ; ici, les Équidés.
+  const animal=t.caracteristique==="Compagnon animal";
   const valeur=c=>Math.round(physique?engine.typeResistance({character:c,activeSet:1},"tranchant").total
-    :engine.statWithGear({character:c,activeSet:1},t.caracteristique));
-  const l=physique?ligne(r,"resistance:Résistance au tranchant"):ligne(r,t.caracteristique)||ligne(r,"resistance:"+t.caracteristique);
+    :animal?engine.animalValue({character:c,activeSet:1},"Équidés"):engine.statWithGear({character:c,activeSet:1},t.caracteristique));
+  const l=physique?ligne(r,"resistance:Résistance au tranchant"):animal?ligne(r,"Équidés")
+    :ligne(r,t.caracteristique)||ligne(r,"resistance:"+t.caracteristique);
   if(valeur(comp.essayer(m,r.slot,item))!==valeur(m)) assert.ok(l&&l.valeurs[0]>l.porte,t.nom+" : "+t.caracteristique);
   if(type==="helmet"&&Number(t.alteration_magique_base)) assert.ok(ligne(r,"Magie"),t.nom+" : Magie");
   if(type==="helmet"&&Number(t.vitesse_t2)) assert.ok(ligne(r,"Vitesse"),t.nom+" : Vitesse");

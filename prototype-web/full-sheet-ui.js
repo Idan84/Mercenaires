@@ -340,9 +340,10 @@ function ficheEvolution(c){
   const typeDe=x=>evolutionType(x,layout);
   const vus=new Set();
   const changes=(c.progress?P.changes(c,day,jours):[]).filter(x=>{
-    const famille=x.group==="martial"?P.familyOf(x.name):null;
+    // Une arme, un métier, une famille d'animaux par catégorie et par sens (progress-history.js, familyOf).
+    const famille=P.familyOf(x.name,x.group);
     if(!famille) return true;
-    const k=famille+(x.delta>0?"+":"-");
+    const k=x.group+":"+famille+(x.delta>0?"+":"-");
     if(vus.has(k)) return false;
     vus.add(k); return true;
   });
@@ -752,7 +753,7 @@ function ficheConseilsMagie(c,vue,{M,u,fr,axes,pieces}){
 }
 
 // ---- La pastille d'état ----
-// Celle du jeu (rosterStatus) ; libre aujourd'hui mais à l'entraînement libre, la salle où il est (Idan, 2026-12-20 :
+// Celle du jeu (rosterStatus) ; libre aujourd’hui et affecté à une salle, la salle où il est (Idan, 2026-12-20 :
 // « court. Pas de montant d'xp. Juste "A la meule du ludus" »). Seulement sur la fiche complète. La salle avec son article
 // (« La Meule » : « à la Meule »), puis son bâtiment (character-sheet-copy.json, camp.entrainement) ; la salle principale :
 // le bâtiment seul (« Au Ludus ») ; une salle d'une école de magie : la salle seule (« À la Salle du Feu »).
@@ -768,11 +769,11 @@ function ficheLieuEntrainement(room){
 }
 function ficheEtat(c){
   const etat=rosterStatus(c),state=game.campaign;
-  if(!etat.free||!state) return etat;
+  if(etat.role?.family!=="training"||etat.label!==etat.role.name||!state) return etat;
   const rules=typeof campaignRules==="function"?campaignRules():null;
-  const day=rules?.schoolDayOf&&state.company.roster.includes(c)?rules.schoolDayOf(state):null;
-  const entry=day?.entries?.find(e=>e.id===c.id);
-  const room=entry?.code?(rules.trainingRooms?.(state)||[]).find(r=>r.code===entry.code):null;
+  // Sa salle d'entraînement, celle où on l'a affecté (Idan, 2026-12-30) : où il est, en phrase.
+  const code=rules?.trainingRoomOf&&state.company.roster.includes(c)?rules.trainingRoomOf(state,c):null;
+  const room=code?(rules.trainingRooms?.(state)||[]).find(r=>r.code===code):null;
   const lieu=room?ficheLieuEntrainement(room):"";
   return lieu?{kind:"steward",label:lieu}:etat;
 }
@@ -789,19 +790,24 @@ function ficheParlable(c){
 }
 
 // ---- L'onglet Camp ----
-// Les mêmes valeurs que la fiche courte. On exclut aussi le double éventuel du mercenaire
-// affiché (fiche ouverte à partir d'une copie de la liste de la compagnie).
+// Les mêmes valeurs que la fiche courte (shownSkillValue, ui.js) : un métier, métier + Artisanat ; Artisanat n'a plus de
+// chiffre (Idan, 2026-12-31 : « On fait comme pour les armes, on cache le chiffre »). On exclut aussi le double éventuel
+// du mercenaire affiché (fiche ouverte à partir d'une copie de la liste de la compagnie). Le bord de la roue des métiers :
+// 200, comme une arme (competences.liste.echelles.metier), ou la plus haute valeur de la compagnie si elle va au-delà.
 function ficheCamp(c){
   const autres=(game.campaign?.company?.roster||[]).filter(m=>m!==c&&(c.id==null||m.id!==c.id));
-  const val=(m,group,nom)=>{ const v=typeof skillValue==="function"?skillValue(m,group,nom):Number(m?.skills?.[group]?.[nom]);return Number.isFinite(v)?v:0; };
-  const serie=(groupe,noms)=>noms.map(nom=>({nom,valeur:val(c,groupe,nom),autres:autres.map(m=>val(m,groupe,nom))}));
+  const val=(m,group,nom)=>{ const v=shownSkillValue(m,group,nom);return Number.isFinite(v)?v:0; };
+  const serie=(groupe,noms,bord=100)=>noms.map(nom=>{
+    const valeur=val(c,groupe,nom),vals=autres.map(m=>val(m,groupe,nom));
+    return {nom,valeur,autres:vals,echelle:Math.max(bord,valeur,...vals)};
+  });
   const camp=typeof CAMP_SKILLS!=="undefined"?CAMP_SKILLS:["Transmission du savoir","Intendance","Médecine"];
   const metiers=typeof skillChildren==="function"?skillChildren("Artisanat"):[];
+  const bord=Number(game.referenceData?.characterSheetCopy?.competences?.liste?.echelles?.metier)||200;
   const prenom=c.firstName||c.name||"";
   return {
-    ...FICHE_VIEW.ficheAtelier(serie("camp",camp),serie("craft",metiers)),
+    ...FICHE_VIEW.ficheAtelier(serie("camp",camp),serie("craft",metiers,bord)),
     legende:prenom.length>16?prenom.slice(0,15)+"…":prenom,
-    artisanat:Math.round(val(c,"camp","Artisanat")),
     conseil:ficheConseilCamp(c)
   };
 }
@@ -813,7 +819,7 @@ function ficheCamp(c){
 // du savoir et son Charisme. Comme les conseils de l'onglet Magie : seulement avec un intendant nommé ; ni pour l'intendant
 // lui-même, ni pour le capitaine. Textes : character-sheet-copy.json, camp.conseil.
 const ficheValeur=(m,nom)=>{
-  for(const g of [m?.stats,m?.resistances,m?.skills?.martial,m?.skills?.magic,m?.skills?.animal,m?.skills?.camp,m?.skills?.social])
+  for(const g of [m?.stats,m?.resistances,m?.skills?.martial,m?.skills?.magic,m?.skills?.animal,m?.skills?.camp,m?.skills?.social,m?.skills?.craft])
     if(g&&nom in g) return Number(g[nom])||0;
   return 0;
 };
@@ -843,6 +849,9 @@ function ficheConseilCamp(c){
     const course=x.cle.startsWith("corvee:")?x.cle.slice(7):null;
     if(course==="palace"){ const r=campWorkRules("palace");
       ajoute(x.cle,m=>[v("Charisme")(m),100*(Number(r?.reputationLevel?.(m))||1)/max],copy.palace); }
+    // Un atelier (Idan, 2026-12-30) : les deux valeurs de son métier, le métier et Artisanat (lumber.js, craftSkill ;
+    // Idan, 2026-12-31 : « On fait comme pour les armes »).
+    else if(course&&campWorkRules(course)?.metier) ajoute(x.cle,m=>[v(campWorkRules(course).metier.competence)(m),v("Artisanat")(m)],copy[course]);
     else if(course) ajoute(x.cle,m=>[v("Force")(m)],copy[course]);
   }
   // Les apprentissages : les valeurs de leur test du matin (spell-study.js, armor-study.js, taming.js).
@@ -980,19 +989,21 @@ font:400 34px/1.3 var(--police-texte);color:var(--encre);text-align:left}
 // Le HTML d'un bloc n'exécute rien : ni script, ni gestionnaire d'événement, ni lien javascript:.
 // ---- L'onglet Monture (Idan, 2026-12-21 : « Donc faut ses compétences. Ses montures et quand on clique sur une des
 // montures, on a le détail de la monture » ; « Affichons les neufs, ça va vite de faire des montures ») ----
-// En haut, Compagnon animal et ses neuf familles (skills.json), comparés à la compagnie au survol ; à gauche, ses montures
-// (l'avatar carré, son nom, son statut) ; à droite, le détail de celle qu'on a choisie (l'avatar 9:16, sa fiche, sa chance
-// d'être apprivoisée). Sans avatar pour son type (en attendant ceux d'Idan) : un cadre provisoire. Règles : stables.js
-// (avatars, fiche, logement, entretien), taming.js (la Grange) ; mots : character-sheet-copy.json, monture.
+// En haut, Compagnon animal et ses neuf familles (skills.json), comparées à la compagnie au survol : une famille montre
+// famille + Compagnon animal, Compagnon animal n'a plus de chiffre (Idan, 2026-12-31 : « Idem pour compagnon animal ») ;
+// à gauche, ses montures (l'avatar carré, son nom, son statut) ; à droite, le détail de celle qu'on a choisie (l'avatar
+// 9:16, sa fiche, sa chance d'être apprivoisée). Sans avatar pour son type (en attendant ceux d'Idan) : un cadre
+// provisoire. Règles : stables.js (avatars, fiche, logement, entretien), taming.js (la Grange) ; mots :
+// character-sheet-copy.json, monture.
 const ficheRemplir=(modele,vars)=>String(modele||"").replace(/\{(\w+)\}/g,(m,k)=>vars[k]??"");
 const MONTURES_PAR_PAGE=4;
 function ficheMonture(c){
   const ref=game.referenceData||{},copie=ref.characterSheetCopy?.monture||{},state=game.campaign,company=state?.company;
-  const familles=["Compagnon animal",...(ref.skills?.rows||[]).filter(r=>r.parent==="Compagnon animal").map(r=>r.nom)];
-  const val=(m,nom)=>Math.round(Number(m?.skills?.animal?.[nom])||0);
+  const familles=(ref.skills?.rows||[]).filter(r=>r.parent==="Compagnon animal").map(r=>r.nom);
+  const val=(m,nom)=>Math.round(Number(shownSkillValue(m,"animal",nom))||0);
   const autres=(company?.roster||[]).filter(m=>m!==c);
-  const competences=familles.map((nom,i)=>({nom,valeur:val(c,nom),categorie:i===0,
-    comp:FICHE_VIEW.ficheComparer(val(c,nom),autres.map(m=>val(m,nom)))}));
+  const competences=[{nom:"Compagnon animal",categorie:true},...familles.map(nom=>({nom,valeur:val(c,nom),
+    comp:FICHE_VIEW.ficheComparer(val(c,nom),autres.map(m=>val(m,nom)))}))];
   const rules=typeof stableRules==="function"?stableRules():null;
   if(!rules) return {competences,montures:[],detail:null};
   const siennes=(c.items||[]).filter(i=>rules.isMount(i));
@@ -2139,11 +2150,11 @@ function ficheDiscussionMenu(c){
     const fill=t=>ficheDiscussionFill(c,t);
     if(fichePostesLibres(c).length||ficheProfesseurs(c).length) actions.push({cle:"postes",libelle:copy.proposer_poste||"Proposer un poste"});
     if(fichePosteTenu(c)) actions.push({cle:"renvoyer",libelle:fill(copy.renvoyer||"Le renvoyer sur le terrain")});
-    if(ficheSallesConseil(c).length) actions.push({cle:"conseil",libelle:copy.conseiller||"Lui conseiller une salle"});
+    if(ficheSallesOrdre(c).length||ficheSalleTenue(c)) actions.push({cle:"ordre",libelle:copy.affecter});
     // Un lieutenant : lui confier quelqu'un à rendre plus courageux ou plus respectueux (Idan, 2026-12-20 : « ajoute les
     // deux » ; « en faire la cible d'un lieutenant » se demande au lieutenant).
     actions.push(...ficheLieutenantDemandes(c));
-    if(ficheCorvees(c).length) actions.push({cle:"corvees",libelle:copy.corvees||"Corvées"});
+    if(ficheCorvees(c).length) actions.push({cle:"corvees",libelle:copy.corvees||"Travail"});
     if(ficheMontures(c).length) actions.push({cle:"montures",libelle:copy.proposer_monture||"Lui proposer un compagnon"});
     if(ficheApprendre(c).length) actions.push({cle:"apprendre",libelle:copy.apprendre||"Apprendre"});
     const dette=ficheDette(c);
@@ -2169,10 +2180,12 @@ function ficheDiscussionChoix(c,cle){
   const sous=(liste,vers)=>ficheDiscuter(c,{choix:[...liste.map(x=>({cle:x.cle,libelle:x.libelle})),retour(vers)]});
   // Professeur d'un sort (dans « Proposer un poste ») : il enseigne à un élève de l'École le sort qu'il connaît.
   if(cle.startsWith("professeur:")) return ficheAction(c,()=>offerStudyTeacher(cle.slice(11),c.id));
-  // Lui conseiller une salle : les bâtiments, puis leurs salles.
-  if(cle==="conseil") return sous(ficheSallesConseil(c).map(g=>({cle:"conseil:"+g.cle,libelle:g.libelle})));
-  if(cle.startsWith("conseil:")) return sous((ficheSallesConseil(c).find(g=>g.cle===cle.slice(8))?.salles||[]),"conseil");
-  if(cle.startsWith("salle:")) return ficheConseiller(c,cle.slice(6));
+  // L'affecter à une salle : l'en retirer s'il en a une, puis les bâtiments et leurs salles.
+  if(cle==="ordre") return sous([...(ficheSalleTenue(c)?[{cle:"salle-retirer",libelle:copy.ordre_retirer}]:[]),
+    ...ficheSallesOrdre(c).map(g=>({cle:"ordre:"+g.cle,libelle:g.libelle}))]);
+  if(cle.startsWith("ordre:")) return sous((ficheSallesOrdre(c).find(g=>g.cle===cle.slice(6))?.salles||[]),"ordre");
+  if(cle.startsWith("salle:")) return ficheOrdonner(c,cle.slice(6));
+  if(cle==="salle-retirer") return ficheRetirerSalle(c);
   // Corvées : la Cabane, la mine, le Palais, ou l'en retirer (lumber-ui.js : sa réponse tombe dans la bulle).
   if(cle==="corvees") return sous(ficheCorvees(c));
   if(cle.startsWith("corvee:")) return ficheAction(c,()=>sendCampWorker(c.id,cle.slice(7)));
@@ -2340,29 +2353,41 @@ function ficheAction(c,agir){
   if(game.campaign?.company.roster.includes(c)&&$("character-dialog")?.open) ficheDiscuter(c);
 }
 const ficheFill=(c,text,vars={})=>ficheDiscussionFill(c,text,vars);
-// Lui conseiller une salle (Idan, 2026-12-06 : « toutes » les salles) : par bâtiment, les salles où il peut aller.
-function ficheSallesConseil(c){
+// L'affecter à une salle (Idan, 2026-12-30 : « dans les bulles de discussion, on change le conseil en ordre ») : par
+// bâtiment, les salles où il reste une place (campaign.js, canAssignTraining ; « Pas de bouton grisé ici », 2026-12-06).
+function ficheSallesOrdre(c){
   const state=game.campaign,rules=state&&typeof campaignRules==="function"?campaignRules():null;
-  if(!rules?.adviseTraining||c.id===state.company.captainId) return [];
+  if(!rules?.assignTraining||c.id===state.company.captainId) return [];
   const groupes=new Map();
   for(const room of rules.trainingRooms(state)){
-    // Une salle réservée à d'autres (les ailes des animaux), ou qui n'entraîne rien : pas de conseil.
-    if(!rules.roomAllows(room,c)||!room.trains&&!room.school) continue;
+    // Une salle qui n'entraîne rien, pleine, ou réservée à d'autres (les ailes des animaux) : pas d'ordre.
+    if(!room.trains&&!room.school||!rules.canAssignTraining(state,c,room.code).ok) continue;
     const b=room.building||room.code;
     if(!groupes.has(b)) groupes.set(b,{cle:b,libelle:rules.campBuildingRow?.(b)?.nom||room.name,salles:[]});
     groupes.get(b).salles.push({cle:"salle:"+room.code,libelle:ficheSalleLibelle(room)});
   }
   return [...groupes.values()];
 }
+// Affecté à une salle : on peut l'en retirer (il se repose dès demain).
+function ficheSalleTenue(c){
+  const state=game.campaign,rules=state&&typeof campaignRules==="function"?campaignRules():null;
+  return rules?.trainingRoomOf&&c.id!==state.company.captainId?rules.trainingRoomOf(state,c):null;
+}
 // Le seul nom de la salle (Idan, 2026-12-27 : « petit bug ici » : « Salle de la Vie · Vie », « Salle de la
 // Transmutation · Transmutation » sur trois lignes ; « En fait, mets juste le nom de la salle »).
 const ficheSalleLibelle=room=>room.label||room.name;
-function ficheConseiller(c,code){
-  const copy=ficheDiscussionCopie(),state=game.campaign,result=campaignRules().adviseTraining(state,c.id,code);
+function ficheOrdonner(c,code){
+  const copy=ficheDiscussionCopie(),state=game.campaign,result=campaignRules().assignTraining(state,c.id,code);
   if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }
   const salle=result.room.label||result.room.name;
-  ficheHistoriqueAjoute(c,[{who:"you",text:ficheFill(c,copy.conseil_dit,{salle})},
-    {who:"note",text:ficheFill(c,result.ignored?copy.conseil_ignore:copy.conseil_suivi,{chance:fmt(result.chance)})}]);
+  ficheHistoriqueAjoute(c,[{who:"you",text:ficheFill(c,copy.ordre_dit,{salle})},{who:"note",text:ficheFill(c,copy.ordre_suivi)}]);
+  if(typeof saveGame==="function") saveGame();
+  ficheDiscuter(c);
+}
+function ficheRetirerSalle(c){
+  const copy=ficheDiscussionCopie(),result=campaignRules().removeTraining(game.campaign,c.id);
+  if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }
+  ficheHistoriqueAjoute(c,[{who:"you",text:ficheFill(c,copy.ordre_repos_dit)},{who:"note",text:ficheFill(c,copy.ordre_repos)}]);
   if(typeof saveGame==="function") saveGame();
   ficheDiscuter(c);
 }

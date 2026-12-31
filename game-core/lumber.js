@@ -4,83 +4,126 @@
 // (Idan, 2026-11-04 ; le test « pareil ») : course "lumber" ou "mine". Module pur : campaign.js lui donne le camp et appelle
 // morning(state) chaque matin.
 //
-// Les corvées (Idan, 2026-11-04 : « on va mettre les mercenaires en durée indéterminée. On peut les retirer quand on le
-// souhaite. Par contre, chaque jour fait baisser l'affinité » ; « Dans les 3 cas, ils peuvent refuser. -1 par jour c'est
-// bien » ; « Oui Go ! ») :
-// - Places : 1 par niveau du bâtiment (camp.<course>.workers_per_level), prises tant qu'il y reste.
+// Le Travail (Idan, 2026-11-04 : « on va mettre les mercenaires en durée indéterminée. On peut les retirer quand on le
+// souhaite. Par contre, chaque jour fait baisser l'affinité » ; « -1 par jour c'est bien » ; « Oui Go ! ») :
+// - Places : 1 + 2 + … + niveau du bâtiment (Idan, 2026-12-30 : « +n places (n étant le niveau) » ; la règle des
+//   places de tous les lieux, campaign.js, placesAt), prises tant qu'il y reste.
 // - On l'envoie aujourd'hui : il commence demain matin, puis chaque jour jusqu'à ce qu'on le retire ; retiré, il est libre
-//   le lendemain. Une seule corvée à la fois ; ni entraînement libre, ni apprentissage ; parti en mission, sa corvée
-//   s'arrête (campaign.js, departScheduled ; Idan, 2026-12-01).
-// - Il peut refuser : chance d'accepter = 10 + 80 / (1 + e^(−Δ/20)), Δ = 0,5 × affinité avec le capitaine − 30
-//   (camp.lumber.offer_offset) + l'appui de l'intendant ; une relance après un refus (persuasion.js) : Intimider
-//   (+ Intimidation du capitaine) ou Convaincre (+ Charisme ÷ 2) ; puis c'est non pour aujourd'hui. Le capitaine, sans test.
-// - Chaque matin de travail : affinité −1 (camp.lumber.daily_affinity), × 2 s'il a été intimidé, × 0,5 s'il a été convaincu.
-// - Effet (Idan, 2026-11-18 : « ils rapportent du bois et de la pierre » ; « Cabane et Guilde produisent ») : chaque matin,
-//   du bois (Cabane) ou de la pierre (Guilde) dans les réserves de la compagnie (company.wood, company.stone) :
-//   - le bâtiment : 20 × 0,5 × étoiles de renommée de la compagnie × niveau du bâtiment (camp.resources.hall_*) ;
-//   - chaque ouvrier : 15 × (Force ÷ 50)² (camp.resources.worker_*) : « envoyer un mec très fort, c'est très utile, un
-//     gobelin avec 10 en force, ça rapporte rien ».
+//   le lendemain. Un seul travail à la fois ; en mission, il le quitte et le reprend à son retour si la place est libre
+//   (campaign.js, Idan, 2026-12-30) ; blessé, il le garde sans y travailler.
+// - Depuis les rôles (Idan, 2026-12-30 : « pas de refus de corvées. D'ailleurs, il faut retirer le terme corvée, mais
+//   mettre Travail ») : c'est un rôle de travail ; il y va sans test et quitte son autre rôle (roles.js) ; le capitaine
+//   ne travaille pas. Un blessé garde son travail sans rien rapporter.
+// - Plus de perte d'affinité (Idan, 2026-12-30 : « On vire la perte d'affinité, on remplacera par le bonheur après »).
+// - Effet (Idan, 2026-11-18 : « ils rapportent du bois et de la pierre » ; revu le 2026-12-30) : chaque matin, du bois
+//   (Cabane) ou de la pierre (Guilde) dans les réserves de la compagnie (company.wood, company.stone), seulement ce que
+//   rapportent ses ouvriers (« Rien tant que personne ne bosse ! ») : chacun 40 × (Force ÷ 50)², la Force avec
+//   l'équipement (camp.resources.worker_* ; « un gobelin avec 10 en force, ça rapporte rien »), × 1 + (niveau du
+//   bâtiment + niveau du Village) ÷ 100 (camp.resources.hall_divisor ; « Le batiment multiplie le montant rapporté »).
 //
 // Le Palais des plaisirs (Idan, 2026-11-04 : « On peut y faire travailler nos mercenaires, ils rapportent des pièces d'or en
-// fonction de leur charisme et de leur réputation. Il faut un test d'affinité pour envoyer un mercenaire » ; « Il faut que
-// ça soit rentable » ; « Le maître augmente les gains » ; « Parfait ») : course "palace", même affectation, même refus et
-// même relance, −1 d'affinité par jour ; test plus facile (camp.palace.offer_offset : ~50 % à affinité 0). Chaque matin,
-// chacun rapporte Charisme × (1 + 0,2 × niveau de réputation) PO (camp.palace.reputation_weight ; niveau 1 à 15,
+// fonction de leur charisme et de leur réputation » ; « Il faut que ça soit rentable » ; « Le maître augmente les gains » ;
+// « Parfait ») : course "palace", même affectation, sans test ni perte d'affinité (Idan, 2026-12-30). Chaque
+// matin, chacun rapporte Charisme × (1 + 0,2 × niveau de réputation) PO (camp.palace.reputation_weight ; niveau 1 à 15,
 // reputation-stars.json), × (1 + Charisme du Maître des plaisirs ÷ 200) s'il y en a un (camp.palace.master_divisor).
+//
+// Les ateliers du Village (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or, environ 75 Po à la
+// creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même généraliser ça
+// à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa "matière" et sa
+// compétence ») : course = le code de l'atelier (camp-buildings.json, metier), même affectation. Chaque matin :
+// - chacun forge 100 × (valeur ÷ 100)² PO, valeur = métier + Artisanat (camp.craft.yield, skill_ref, exponent) ;
+// - les débouchés de l'atelier : 50 × 1,5^niveau du Village + 100 PO (camp.craft.market_* ; « On prend 50 × 1,5^niveau
+//   + 100 »), et chaque ouvrier en plus en ajoute la moitié de ce qu'a ajouté le précédent (« 3 Forgeron c'est 175%. 4,
+//   187,5% ») ;
+// - l'or : ce qu'ils forgent, au plus les débouchés, partagé au prorata de ce que chacun forge ;
+// - le surplus de chacun, divisé par 2 (« on divise le surplus/2 »), s'accumule ; dès qu'il atteint la valeur d'un objet
+//   de la matière tiré au hasard, au tier ⌈niveau de l'atelier ÷ 2⌉ (« le T = Niveau de la forge / 2 », le plus haut tier
+//   connu au plus), l'objet va dans son sac (campaign.js le lui donne) ;
+// - l'XP de son métier : 0,5 par PO qu'il forge, avant les débouchés (camp.craft.skill_xp_per_gold ; Idan, 2026-12-31) ;
+// - la fabrication : cinq objets de sa matière pour un du tier au-dessus (planCraft : sa file ; craftOne, le matin).
 (function(root,factory){
-  const Persuasion=typeof module!=="undefined"&&module.exports?require("./persuasion.js"):root.MercenairesPersuasion;
-  const OldSteward=typeof module!=="undefined"&&module.exports?require("./old-steward.js"):root.MercenairesOldSteward;
   const Stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
   const Words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
-  const Odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
-  const api=factory(Persuasion,OldSteward,Stars,Words,Odds);
+  const api=factory(Stars,Words);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLumber=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Persuasion,OldSteward,Stars,Words,Odds){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Stars,Words){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les places (camp-places.js, la règle de tous les lieux).
+  const CampPlaces=globalThis.MercenairesCampPlaces||require("./camp-places.js");
+  // Un métier et sa catégorie, Artisanat (skill-categories.js).
+  const SkillCategories=globalThis.MercenairesSkillCategories||require("./skill-categories.js");
   const HALL="lumber_camp";
   const COURSES={
-    lumber:{hall:"lumber_camp",key:"lumberjacks",offerKey:"lumberOffer",prefix:"camp.lumber",resource:"wood",text:{
+    lumber:{hall:"lumber_camp",key:"lumberjacks",prefix:"camp.lumber",resource:"wood",text:{
       noHall:"Il faut d’abord construire la Cabane du bûcheron.",already:"Il bûcheronne déjà.",
       full:"La Cabane n’a plus de place.",tomorrow:"Il part bûcheronner demain matin.",working:"Il bûcheronne.",
       notAssigned:"Il ne bûcheronne pas."}},
-    mine:{hall:"miners_guild",key:"miners",offerKey:"mineOffer",prefix:"camp.mine",resource:"stone",text:{
+    mine:{hall:"miners_guild",key:"miners",prefix:"camp.mine",resource:"stone",text:{
       noHall:"Il faut d’abord construire la Guilde des mineurs.",already:"Il travaille déjà à la mine.",
       full:"La Guilde n’a plus de place.",tomorrow:"Il descend à la mine demain matin.",working:"Il travaille à la mine.",
       notAssigned:"Il ne travaille pas à la mine."}},
-    palace:{hall:"pleasure_palace",key:"palaceWorkers",offerKey:"palaceOffer",prefix:"camp.palace",effect:"gold",text:{
+    palace:{hall:"pleasure_palace",key:"palaceWorkers",prefix:"camp.palace",effect:"gold",text:{
       noHall:"Il faut d’abord construire le Palais des plaisirs.",already:"Il travaille déjà au Palais.",
       full:"Le Palais n’a plus de place.",tomorrow:"Il commence au Palais demain matin.",working:"Il travaille au Palais.",
       notAssigned:"Il ne travaille pas au Palais."}}
   };
 
-  // course : "lumber" (Cabane, par défaut), "mine" (Guilde) ou "palace" (Palais des plaisirs).
+  // Les ateliers de métier : leur liste dans company.camp (craft_<code>) ; leur métier est dans camp-buildings.json.
+  const CRAFTS=["blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker"];
+  // La catégorie des métiers (skills.json : leur parent), une compétence de camp.
+  const CRAFT_FAMILY=SkillCategories.CATEGORIES.craft.name;
+  for(const hall of CRAFTS) COURSES[hall]={hall,key:"craft_"+hall,effect:"craft"};
+  // Les phrases d'un atelier, avec l'endroit où il travaille (« chez le Forgeron »).
+  function craftText(row,recipe=5){
+    const at=row?.metier?.chez||"à l’atelier";
+    const who=String(row?.dans_la_phrase||"l’artisan").replace(/^./,c=>c.toUpperCase());
+    return {noHall:"Il faut d’abord bâtir l’atelier.",already:`Il travaille déjà ${at}.`,full:`Plus de place ${at}.`,
+      tomorrow:`Il commence ${at} demain matin.`,working:`Il travaille ${at}.`,notAssigned:`Il ne travaille pas ${at}.`,
+      // La fabrication (sans le mot « tier » : le joueur ne le voit jamais).
+      recipe:`Il lui faut ${recipe} objets.`,refused:`${who} n’en fera rien.`,
+      mixed:"Ces objets ne se valent pas.",cap:"L’atelier n’est pas assez grand pour en faire mieux.",
+      noCraft:"Il n’a rien à fabriquer.",
+      // L'emplacement de gemme : un objet qu'il ne peut pas sertir de plus (sa matière, son maximum).
+      socketRefused:`${who} ne peut rien y ajouter.`,gold:Words?.notEnoughGold||"Pas assez d’or."};
+  }
+
+  // course : "lumber" (Cabane, par défaut), "mine" (Guilde), "palace" (Palais des plaisirs) ou un atelier (CRAFTS).
   // camp : { buildingLevel(state, code), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un
   //          apprentissage, l'autre corvée), offField(state, m) (intendant, médecin, maîtres : à leur poste),
-  //          companyLevel(state) → étoiles de renommée de la compagnie (1 à 15), masterOf(state) → le Maître des plaisirs }
-  //          (campaign.js).
+  //          villageLevel(state), statOf(m, nom) → la valeur avec l'équipement, masterOf(state) → le Maître des plaisirs,
+  //          drawItem(matière, tier) → {tier, value, item} : un objet de la matière tiré au hasard, et sa valeur,
+  //          matterOf(item) → sa matière (ou null), createItem(type, nom, tier) → un objet neuf, valueOf(item) → sa
+  //          valeur en PO (item-value.js) } (campaign.js).
   function createLumberRules({reference,random=Math.random,affinity=null,camp,course="lumber"}={}){
-    const oldSteward=OldSteward?OldSteward.createOldSteward({reference}):null;
-    const COURSE=COURSES[course]||COURSES.lumber,T=COURSE.text,hall=COURSE.hall;
+    const COURSE=COURSES[course]||COURSES.lumber,hall=COURSE.hall;
+    const ROW=(reference?.campBuildings?.rows||[]).find(r=>r.code===hall)||null;
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
-    const persuasion=Persuasion?Persuasion.createPersuasionRules({reference}):null;
     const C={
-      perLevel:k(COURSE.prefix+".workers_per_level",1),
-      hallYield:k("camp.resources.hall_yield",20),starWeight:k("camp.resources.hall_star_weight",0.5),
-      workerYield:k("camp.resources.worker_yield",15),forceRef:k("camp.resources.worker_force_ref",50),
+      hallDivisor:k("camp.resources.hall_divisor",100),
+      workerYield:k("camp.resources.worker_yield",40),forceRef:k("camp.resources.worker_force_ref",50),
       forceExponent:k("camp.resources.worker_force_exponent",2),
-      offset:k(COURSE.prefix+".offer_offset",k("camp.lumber.offer_offset",-30)),
-      daily:k(COURSE.prefix+".daily_affinity",k("camp.lumber.daily_affinity",-1)),
       reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200),
-      offerAffinity:k("spell_study.offer.affinity_weight",0.5),slope:k("spell_study.offer.slope",20)
+      craftYield:k("camp.craft.yield",100),craftSkillRef:k("camp.craft.skill_ref",100),craftExponent:k("camp.craft.exponent",2),
+      marketBase:k("camp.craft.market_base",50),marketGrowth:k("camp.craft.market_growth",1.5),marketFlat:k("camp.craft.market_flat",100),
+      marketExtraShare:k("camp.craft.market_extra_share",0.5),
+      surplusShare:k("camp.craft.surplus_share",0.5),tierDivisor:k("camp.craft.tier_divisor",2),
+      craftXpPerGold:k("camp.craft.skill_xp_per_gold",0.5),
+      recipeCount:k("camp.craft.recipe_count",5),recipeTierBonus:k("camp.craft.recipe_tier_bonus",1),
+      gemSkillCap:k("camp.craft.gem_skill_cap",95),gemSkillDivisor:k("camp.craft.gem_skill_divisor",2),masterpieceDivisor:k("camp.craft.masterpiece_divisor",10),
+      gemVariationChance:k("gems.slots.variation_chance",50),gemDice:k("gems.slots.variation_dice",3),gemMin:k("gems.slots.min",0),
+      gemValueFactor:k("gems.slots.value_factor",1.2),
+      socketMax:k("camp.craft.socket_max",12),socketChanceCap:k("camp.craft.socket_chance_cap",95),
+      socketTierRef:k("camp.craft.socket_tier_ref",6)
     };
+    const T=COURSE.text||craftText(ROW,C.recipeCount);
     const rosterOf=state=>state?.company?.roster||[];
+    const stockOf=state=>state.company.stock||(state.company.stock=[]);
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
     const captainOf=state=>memberOf(state,state.company.captainId);
     const isCaptain=(state,m)=>Boolean(m)&&m.id===state.company.captainId;
     const no=reason=>({ok:false,reason});
-    const roll=()=>random()*100;
     const stat=(m,name)=>Number(m?.stats?.[name])||0;
     // Niveau de réputation (1 à 15 : reputation-stars.json, colonne reputation_min). Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
     const starRules=Stars?Stars.createStarRules({reference}):null;
@@ -92,25 +135,19 @@
       return Math.round(stat(m,"Charisme")*(1+C.reputationWeight*reputationLevel(m))*masterFactor);
     }
 
-    // Les bûcherons (camp.lumberjacks), les mineurs (camp.miners) : [{ id, startDay, approach }] (approach : null,
-    // "intimidate" ou "convince"). Anciennes sauvegardes ({ id, day } : une seule journée) : gardées à partir de ce jour-là.
+    // Les bûcherons (camp.lumberjacks), les mineurs (camp.miners), le Palais (camp.palaceWorkers) : [{ id, startDay }].
     function entriesOf(state){
       const camp_=state.company.camp;
       if(!Array.isArray(camp_[COURSE.key])) camp_[COURSE.key]=[];
       const list=camp_[COURSE.key];
+      // Un officier n'a pas d'autre rôle (roles.js, vacate le retire déjà à la nomination) : filet de sécurité.
       for(let i=list.length-1;i>=0;i--){
-        const e=list[i];
-        // Nommé à un poste (intendant, médecin, directeur, maîtres) : il quitte sa corvée, pas de corvée pour eux
-        // (11-camp, Cabane du bûcheron).
-        const m=camp.offField?memberOf(state,e.id):null;
-        if(m&&camp.offField(state,m)){ list.splice(i,1); continue; }
-        if(e.startDay!=null) continue;
-        if(!(Number(e.day)>=state.day)){ list.splice(i,1); continue; }
-        list[i]={id:e.id,startDay:Number(e.day),approach:null};
+        const m=camp.offField?memberOf(state,list[i].id):null;
+        if(m&&camp.offField(state,m)) list.splice(i,1);
       }
       return list;
     }
-    const slots=state=>Math.max(0,(Number(camp.buildingLevel(state,hall))||0)*C.perLevel);
+    const slots=state=>CampPlaces.placesAt(camp.buildingLevel(state,hall));
     const entryOf=(state,id)=>entriesOf(state).find(e=>e.id===id)||null;
     const working=(state,day=state.day)=>entriesOf(state).filter(e=>e.startDay<=day);
     function busyReason(state,mercenaryId){
@@ -120,109 +157,265 @@
     }
     // Retenu demain (pour organiser J+1) : tant qu'on ne l'a pas retiré, il y est encore demain.
     const tomorrowReason=busyReason;
-    const affinityWithCaptain=(state,m)=>Number(affinity?.memberAffinity?.(captainOf(state),m)?.total)||0;
-    const stewardHelp=(state,m)=>oldSteward?oldSteward.help(state,m,affinity).bonus:0;
-    // La chance qu'il accepte (en %), sans jet ; approach : la relance (Intimider, Convaincre).
-    function chance(state,m,approach=null){
-      if(isCaptain(state,m)) return {chance:100,delta:null};
-      const extra=persuasion&&approach?persuasion.bonus(captainOf(state),approach):0;
-      const delta=C.offerAffinity*affinityWithCaptain(state,m)+C.offset+stewardHelp(state,m)+extra;
-      return {chance:Odds.curve(delta,C.slope),delta,extra};
-    }
-    // La perte d'affinité de chaque matin de travail.
-    const dailyLoss=approach=>C.daily*(persuasion?persuasion.lossFactor(approach):1);
 
+    // Le rôle de travail (Idan, 2026-12-30 : « On peut librement affecter n'importe qui n'importe ou dans la limite de ce
+    // que le jeu nous permet » ; « pas de refus ») : il y va, sans test ; il quitte son autre rôle (camp.leaveRole). Le
+    // capitaine, non (« Le capitaine peut avoir uniquement les roles d'entrainement »). Un blessé garde son travail
+    // sans rien rapporter.
     function canSend(state,m){
       if(!m) return no("Mercenaire introuvable.");
+      if(isCaptain(state,m)) return no("Le capitaine ne prend que l’entraînement.");
       if(!(slots(state)>0)) return no(T.noHall);
       if(entryOf(state,m.id)) return no(T.already);
-      if(camp.offField?.(state,m)) return no("Il ne quitte pas son poste au camp.");
-      // Un fatigué peut y aller (Idan, 2026-12-04 : « Le travail, c'est la santé »), pas un blessé.
-      if(m.recovery?.kind==="wounded") return no("Il doit d’abord se remettre.");
       const expedition=camp.expeditionOf(state,m.id);
       if(expedition) return no(Words.missionReason(m,expedition));
       const busy=camp.busyElsewhere?.(state,m.id);
       if(busy) return no(busy);
       if(entriesOf(state).length>=slots(state)) return no(T.full);
-      if(!isCaptain(state,m)&&m[COURSE.offerKey]?.day===state.day) return no("Vous lui en avez déjà parlé aujourd’hui.");
       return {ok:true};
     }
-    function assign(state,m,approach){
-      const entry={id:m.id,startDay:state.day+1,approach:approach||null};
+    function assign(state,m){
+      // Un seul rôle : il quitte l'autre avant de prendre celui-ci.
+      if(camp.leaveRole) camp.leaveRole(state,m.id); else camp.leaveTraining?.(state,m.id);
+      const entry={id:m.id,startDay:state.day+1};
       entriesOf(state).push(entry);
       return entry;
     }
-    // L'envoyer, à partir de demain : il accepte ou refuse (le capitaine accepte toujours).
+    // L'affecter, à partir de demain.
     function send(state,mercenaryId){
       const m=memberOf(state,mercenaryId);
       const check=canSend(state,m);
       if(!check.ok) return check;
-      const odds=chance(state,m).chance;
-      if(isCaptain(state,m)) return {ok:true,accepted:true,chance:odds,roll:null,mercenary:m,entry:assign(state,m,null)};
-      const dice=roll(),accepted=dice<odds;
-      m[COURSE.offerKey]={day:state.day,retried:false,accepted};
-      return {ok:true,accepted,chance:odds,roll:dice,mercenary:m,entry:accepted?assign(state,m,null):null,canRetry:!accepted};
-    }
-    // Après un refus, aujourd'hui : une seule relance, Intimider ou Convaincre.
-    function canRetry(state,m){
-      const offer=m?.[COURSE.offerKey];
-      if(!offer||offer.day!==state.day||offer.accepted) return no("Il n’a rien refusé aujourd’hui.");
-      if(offer.retried) return no("Vous avez déjà insisté aujourd’hui.");
-      if(entriesOf(state).length>=slots(state)) return no(T.full);
-      return {ok:true};
-    }
-    function retry(state,mercenaryId,approach){
-      const m=memberOf(state,mercenaryId);
-      if(!persuasion?.approachOf(approach)) return no("Approche inconnue.");
-      const check=canRetry(state,m);
-      if(!check.ok) return check;
-      const odds=chance(state,m,approach).chance,dice=roll(),accepted=persuasion.decide(approach,dice<odds);
-      Object.assign(m[COURSE.offerKey],{retried:true,accepted,approach});
-      return {ok:true,accepted,approach,chance:odds,roll:dice,mercenary:m,entry:accepted?assign(state,m,approach):null,dailyLoss:dailyLoss(approach)};
+      return {ok:true,accepted:true,mercenary:m,entry:assign(state,m)};
     }
     // Le retirer (avant de commencer, ou en cours) : il est libre dès demain ; l'affinité perdue ne revient pas.
     function withdraw(state,mercenaryId){
       const list=entriesOf(state),i=list.findIndex(e=>e.id===mercenaryId);
       if(i<0) return no(T.notAssigned);
       const [entry]=list.splice(i,1);
+      // Ses fabrications prévues : leurs objets reviennent au stock (et l'or d'un emplacement de gemme).
+      for(const craft of entry.crafts||[]) giveBack(state,craft);
+      delete entry.crafts;
       return {ok:true,entry};
     }
 
-    // Le bois ou la pierre d'une journée : le bâtiment (niveau × étoiles de renommée), puis chaque ouvrier selon sa Force.
-    const hallOutput=state=>Math.round(C.hallYield*C.starWeight*(Number(camp.companyLevel?.(state))||1)
-      *(Number(camp.buildingLevel(state,hall))||0));
-    const workerOutput=m=>Math.round(C.workerYield*Math.pow(Math.max(0,stat(m,"Force"))/C.forceRef,C.forceExponent));
-    // Chaque matin : ceux qui travaillent aujourd'hui perdent un peu d'affinité ; le bâtiment et ses ouvriers rapportent.
+    // Le bois ou la pierre d'une journée : rien sans ouvrier ; chacun selon sa Force (avec l'équipement), × le bâtiment et
+    // le Village.
+    const hallFactor=state=>1+((Number(camp.buildingLevel(state,hall))||0)+(Number(camp.villageLevel?.(state))||0))/C.hallDivisor;
+    // L'XP de chaque ouvrier, chaque matin de travail (camp-buildings.json, xp_travail ; Idan, 2026-12-30 : « Les
+    // bûcherons et les mineurs gagnent de l'xp ! ») ; campaign.js l'applique.
+    const xpGains=ROW?.xp_travail||null;
+
+    // Un atelier : ce que forge un ouvrier (sa compétence du métier), les débouchés pour n ouvriers, le tier de ses objets.
+    const METIER=ROW?.metier||null;
+    // La valeur du métier : le métier + Artisanat, comme une arme + sa catégorie (Idan, 2026-12-31 : « Oui, on aligne.
+    // On fait comme pour les armes ») ; la même que la fiche montre (skill-categories.js).
+    const craftSkill=m=>METIER?SkillCategories.shownValue("craft",METIER.competence,(g,n)=>Number(m?.skills?.[g]?.[n])||0):0;
+    const craftOutput=m=>METIER?Math.round(C.craftYield*Math.pow(Math.max(0,craftSkill(m))/C.craftSkillRef,C.craftExponent)):0;
+    function marketFactor(workers){
+      let factor=0,share=1;
+      for(let i=0;i<workers;i++){ factor+=share; share*=C.marketExtraShare; }
+      return factor;
+    }
+    const market=(state,workers)=>(C.marketBase*Math.pow(C.marketGrowth,Number(camp.villageLevel?.(state))||0)+C.marketFlat)*marketFactor(workers);
+    // Le plus haut tier connu (economy.item_value.tier_N_multiplier) : le T5 viendra (« un fall back sur T4 »).
+    const MAX_TIER=(()=>{ let t=1; while(Tables.constant(reference,`economy.item_value.tier_${t+1}_multiplier`,null)!=null) t++; return t; })();
+    const craftTier=state=>Math.min(MAX_TIER,Math.max(1,Math.ceil((Number(camp.buildingLevel(state,hall))||0)/C.tierDivisor)));
+    // Le surplus d'un ouvrier vers les objets de son sac : l'objet qu'il prépare (tiré au hasard, au tier de l'atelier) lui
+    // revient dès que son cumul en atteint la valeur.
+    function forgeItems(state,entry,surplus){
+      entry.stock=(Number(entry.stock)||0)+surplus*C.surplusShare;
+      const tier=craftTier(state),items=[];
+      for(let n=0;n<50;n++){
+        if(!entry.next||entry.next.tier!==tier) entry.next=camp.drawItem?.(METIER.matiere,tier)||null;
+        if(!entry.next||!(entry.next.value>0)||entry.stock<entry.next.value) break;
+        entry.stock-=entry.next.value;
+        items.push(entry.next.item);
+        entry.next=null;
+      }
+      return items;
+    }
+    // Ce que chacun rapporte : ce qu'il forge, au plus les débouchés de l'équipe, au prorata de ce que chacun forge.
+    function craftShares(state,members){
+      const outputs=members.map(craftOutput),made=outputs.reduce((sum,x)=>sum+x,0),cap=market(state,members.length);
+      const ratio=made>cap?cap/made:1;
+      return {cap,shares:outputs.map(output=>({output,gold:Math.round(output*ratio)}))};
+    }
+    // Ceux qui sont là un matin : ni en mission, ni blessés (un fatigué travaille : « Le travail, c'est la santé »).
+    const present=(state,e)=>!camp.expeditionOf(state,e.id)&&Boolean(memberOf(state,e.id))
+      &&memberOf(state,e.id).recovery?.kind!=="wounded";
+    // Il fabrique ce matin-là (la première de sa file, organisée au plus tard la veille) : il ne travaille pas à l'atelier.
+    const craftsOn=(e,day)=>Boolean(e.crafts?.length)&&e.crafts[0].from<=day;
+    const atWork=(state,day=state.day)=>working(state,day).filter(e=>present(state,e)&&!craftsOn(e,day));
+    // Ce qu'il rapportera demain matin, avec l'équipe de demain (la page de l'atelier) ; 0 s'il n'y travaille pas.
+    function craftEarnings(state,m){
+      const crew=atWork(state,state.day+1).map(e=>memberOf(state,e.id)),i=crew.findIndex(x=>x.id===m?.id);
+      return i<0?0:craftShares(state,crew).shares[i].gold;
+    }
+    // La fabrication (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! ») : cinq objets de sa
+    // matière (camp.craft.recipe_count), de même tier, pour un objet du tier au-dessus, au plus un tier de plus que le
+    // surplus (camp.craft.recipe_tier_bonus) et le plus haut tier connu (le T5 viendra). Le modèle : celui d'un des cinq,
+    // tiré au hasard (cinq identiques : le même). Un par artisan et par jour, organisé au plus tard la veille comme un
+    // apprentissage, et du travail d'avance (Idan, 2026-12-31 : « On vient avec 50 items, il a du boulot pour 10 jours ! ») :
+    // une file, la première chaque matin où il est là ; ses objets sortent du stock ; ce jour-là il ne travaille pas à
+    // l'atelier (ni or, ni XP). Les
+    // gemmes : la règle de la création (gems.js), mais la compétence du métier fait pencher la variation vers le haut (au
+    // plus 95 %) ; un chef-d'œuvre une fois sur Chance ÷ 10 % : le maximum d'emplacements (tier + 3).
+    const recipeCap=state=>Math.min(MAX_TIER,craftTier(state)+C.recipeTierBonus);
+    const accepts=(state,item)=>Boolean(METIER)&&Boolean(item)&&!item.forSale&&Number(item.tier)>0
+      &&camp.matterOf?.(item)===METIER.matiere&&Number(item.tier)<recipeCap(state);
+    // Ce que l'artisan accepte dans le stock (l'écran ne montre que ceux-là : la matière reste cachée).
+    const craftChoices=state=>stockOf(state).filter(item=>accepts(state,item));
+    function canCraft(state,m,itemIds){
+      const entry=METIER&&m?entryOf(state,m.id):null;
+      if(!entry) return no(T.notAssigned);
+      const ids=[...new Set((itemIds||[]).map(String))];
+      if(ids.length!==C.recipeCount) return no(T.recipe);
+      const items=ids.map(id=>stockOf(state).find(i=>String(i.id)===id));
+      if(items.some(i=>!i||i.forSale||!(Number(i.tier)>0)||camp.matterOf?.(i)!==METIER.matiere)) return no(T.refused);
+      if(new Set(items.map(i=>Number(i.tier))).size>1) return no(T.mixed);
+      if(Number(items[0].tier)>=recipeCap(state)) return no(T.cap);
+      return {ok:true,items,tier:Number(items[0].tier)+1};
+    }
+    // Sa file : les fabrications prévues, dans l'ordre.
+    const craftQueue=(state,mercenaryId)=>entryOf(state,mercenaryId)?.crafts||[];
+    // L'ajouter au bout de sa file (au plus tôt demain) : les cinq objets sortent du stock.
+    function planCraft(state,mercenaryId,itemIds){
+      const m=memberOf(state,mercenaryId),check=canCraft(state,m,itemIds);
+      if(!check.ok) return check;
+      state.company.stock=stockOf(state).filter(i=>!check.items.includes(i));
+      const entry=entryOf(state,m.id),craft={from:state.day+1,tier:check.tier,items:check.items};
+      (entry.crafts||(entry.crafts=[])).push(craft);
+      return {ok:true,mercenary:m,craft,queue:entry.crafts.length};
+    }
+    // Annuler une fabrication de sa file (par sa place ; la dernière par défaut) : ses objets reviennent au stock.
+    function cancelCraft(state,mercenaryId,index=null){
+      const entry=entryOf(state,mercenaryId),queue=entry?.crafts||[];
+      const i=index==null?queue.length-1:Number(index);
+      if(!(i>=0&&i<queue.length)) return no(T.noCraft);
+      const [craft]=queue.splice(i,1);
+      giveBack(state,craft);
+      if(!queue.length) delete entry.crafts;
+      return {ok:true,craft,queue:queue.length};
+    }
+    // Ce qu'un travail prévu rend quand on l'annule : ses objets ; l'emplacement de gemme, son objet et son or.
+    function giveBack(state,craft){
+      if(craft.kind!=="socket"){ stockOf(state).push(...craft.items); return; }
+      stockOf(state).push(craft.item);
+      state.company.gold=(Number(state.company.gold)||0)+(Number(craft.cost)||0);
+    }
+
+    // Ajouter un emplacement de gemme (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu
+    // importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et
+    // du tier élevé de l'objet. Ça doit nous coûter quelque chose » ; « ok » aux propositions de JC) : un objet de sa
+    // matière, à moins de 12 emplacements (camp.craft.socket_max). Il prend une journée de sa file, comme une fabrication
+    // (ni or ni XP ce jour-là), et coûte ce que l'emplacement ajoute à la valeur de l'objet (valeur × (1,2 − 1) :
+    // gems.slots.value_factor), payé en le prévoyant, rendu si on l'annule. Chance = min(95, valeur du métier) × (1 −
+    // emplacements ÷ 12) × (6 − tier) ÷ 6 (camp.craft.socket_chance_cap, socket_tier_ref) ; tirée le matin. Un échec :
+    // l'or et la journée sont perdus, l'objet garde ses emplacements.
+    const socketable=item=>Boolean(METIER)&&Boolean(item)&&!item.forSale&&Number(item.tier)>0
+      &&camp.matterOf?.(item)===METIER.matiere&&(Number(item.gemSlots)||0)<C.socketMax;
+    // Ce qu'il peut sertir dans le stock (l'écran ne montre que ceux-là).
+    const socketChoices=state=>stockOf(state).filter(socketable);
+    const socketCost=item=>Math.round((Number(camp.valueOf?.(item))||0)*(C.gemValueFactor-1));
+    function socketChance(m,item){
+      const slots=Number(item?.gemSlots)||0,tier=Number(item?.tier)||0;
+      return Math.min(C.socketChanceCap,craftSkill(m))*Math.max(0,1-slots/C.socketMax)*Math.max(0,C.socketTierRef-tier)/C.socketTierRef;
+    }
+    function canSocket(state,m,itemId){
+      const entry=METIER&&m?entryOf(state,m.id):null;
+      if(!entry) return no(T.notAssigned);
+      const item=stockOf(state).find(i=>String(i.id)===String(itemId));
+      if(!socketable(item)) return no(T.socketRefused);
+      const cost=socketCost(item);
+      if((Number(state.company.gold)||0)<cost) return no(T.gold);
+      return {ok:true,item,cost,chance:socketChance(m,item)};
+    }
+    // L'ajouter au bout de sa file : l'objet sort du stock, l'or est payé.
+    function planSocket(state,mercenaryId,itemId){
+      const m=memberOf(state,mercenaryId),check=canSocket(state,m,itemId);
+      if(!check.ok) return check;
+      state.company.stock=stockOf(state).filter(i=>i!==check.item);
+      state.company.gold=(Number(state.company.gold)||0)-check.cost;
+      const entry=entryOf(state,m.id),craft={kind:"socket",from:state.day+1,item:check.item,cost:check.cost};
+      (entry.crafts||(entry.crafts=[])).push(craft);
+      return {ok:true,mercenary:m,craft,queue:entry.crafts.length,chance:check.chance};
+    }
+    const luck=m=>camp.statOf?Number(camp.statOf(m,"Chance"))||0:stat(m,"Chance");
+    // Les emplacements de l'objet fabriqué : le chef-d'œuvre, sinon la variation de gems.js, penchée par sa compétence.
+    function craftSlots(tier,m){
+      if(random()*100<luck(m)/C.masterpieceDivisor) return {slots:tier+C.gemDice,masterpiece:true};
+      const varies=random()*100<C.gemVariationChance;
+      const die=Math.floor(random()*C.gemDice)+1;
+      const up=random()*100<Math.min(C.gemSkillCap,craftSkill(m)/C.gemSkillDivisor);
+      return {slots:Math.max(C.gemMin,tier+(varies?(up?1:-1)*die:0)),masterpiece:false};
+    }
+    // Le matin de la fabrication : les cinq objets sont détruits, l'objet fabriqué va au stock de la compagnie.
+    function craftOne(state,entry){
+      const m=memberOf(state,entry.id),craft=entry.crafts.shift();
+      if(!entry.crafts.length) delete entry.crafts;
+      // Un emplacement de gemme : réussi, il s'ajoute ; l'objet revient au stock dans tous les cas.
+      if(craft.kind==="socket"){
+        const chance=socketChance(m,craft.item),success=random()*100<chance;
+        if(success) craft.item.gemSlots=(Number(craft.item.gemSlots)||0)+1;
+        stockOf(state).push(craft.item);
+        return {id:m.id,mercenary:m,item:craft.item,socket:true,success,chance,slots:Number(craft.item.gemSlots)||0};
+      }
+      const {items,tier}=craft;
+      const pick=items[Math.min(items.length-1,Math.floor(random()*items.length))];
+      const made=camp.createItem?.(pick.itemType,pick.name,tier)||null;
+      // Sans objet créé (un modèle disparu des données) : rien n'est perdu.
+      if(!made){ stockOf(state).push(...items); return null; }
+      const gems=craftSlots(tier,m);
+      made.gemSlots=gems.slots;
+      stockOf(state).push(made);
+      return {id:m.id,mercenary:m,item:made,tier,masterpiece:gems.masterpiece,used:items.map(i=>i.name)};
+    }
+    const force=m=>camp.statOf?Number(camp.statOf(m,"Force"))||0:stat(m,"Force");
+    const workerOutput=(state,m)=>Math.round(C.workerYield*Math.pow(Math.max(0,force(m))/C.forceRef,C.forceExponent)*hallFactor(state));
+    // Chaque matin : ceux qui travaillent aujourd'hui rapportent. Blessé, il garde son travail sans y travailler ; un fatigué
+    // travaille (« Le travail, c'est la santé »).
     function morning(state){
       const list=entriesOf(state);
       for(let i=list.length-1;i>=0;i--) if(!memberOf(state,list[i].id)) list.splice(i,1);
-      const workers=working(state).filter(e=>!camp.expeditionOf(state,e.id));
-      const report=[];
-      for(const worker of workers){
-        const m=memberOf(state,worker.id);
-        // La politique sociale (Idan, 2026-11-04) : × (2 − taux ÷ 100) selon le salaire de la corvée.
-        const delta=isCaptain(state,m)?0:(dailyLoss(worker.approach)*(camp.lossFactor?camp.lossFactor(state):1))||0;
-        if(delta) m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta;
-        report.push({id:worker.id,approach:worker.approach,affinityDelta:delta,mercenary:m});
-      }
+      const report=atWork(state).map(worker=>({id:worker.id,mercenary:memberOf(state,worker.id)}));
       // Au Palais : de l'or, chacun selon son Charisme et sa réputation (et le Maître des plaisirs).
       if(COURSE.effect==="gold"){
         let gold=0;
         for(const r of report){ r.gold=earnings(state,r.mercenary); gold+=r.gold; }
         state.company.gold=(Number(state.company.gold)||0)+gold;
-        return {workers:report,gold};
+        return {workers:report,gold,xp:xpGains};
       }
-      // Cabane et Guilde : du bois ou de la pierre, même sans ouvrier.
-      const resource=COURSE.resource,fromHall=hallOutput(state);
-      let total=fromHall;
-      for(const r of report){ r.output=workerOutput(r.mercenary); total+=r.output; }
+      // Un atelier : l'or, au plus les débouchés, au prorata ; le surplus vers son sac.
+      if(COURSE.effect==="craft"){
+        const {cap,shares}=craftShares(state,report.map(r=>r.mercenary));
+        let gold=0;
+        report.forEach((r,i)=>Object.assign(r,shares[i]));
+        // L'XP de son métier : 0,5 par PO qu'il forge, avant les débouchés (Idan, 2026-12-31 : « 0,5 XP par PO ») ; autant
+        // à Artisanat, comme une catégorie (Compagnon animal reçoit l'XP de chaque famille).
+        for(const r of report){ const xp=r.output*C.craftXpPerGold; r.xp={...(xpGains||{}),[METIER.competence]:xp,[CRAFT_FAMILY]:xp}; }
+        for(const r of report){
+          gold+=r.gold;
+          r.items=forgeItems(state,entryOf(state,r.id),r.output-r.gold);
+        }
+        state.company.gold=(Number(state.company.gold)||0)+gold;
+        const made=working(state).filter(e=>craftsOn(e,state.day)&&present(state,e)).map(e=>craftOne(state,e)).filter(Boolean);
+        return {workers:report,gold,market:Math.round(cap),tier:craftTier(state),matiere:METIER?.matiere||null,xp:xpGains,made};
+      }
+      // Cabane et Guilde : du bois ou de la pierre, ce que rapportent ses ouvriers.
+      const resource=COURSE.resource;
+      let total=0;
+      for(const r of report){ r.output=workerOutput(state,r.mercenary); total+=r.output; }
       state.company[resource]=(Number(state.company[resource])||0)+total;
-      return {workers:report,resource,hall:fromHall,total};
+      return {workers:report,resource,factor:hallFactor(state),total,xp:xpGains};
     }
 
-    return {constants:C,HALL:hall,course,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,chance,dailyLoss,reputationLevel,earnings,canSend,send,
-      canRetry,retry,withdraw,cancel:withdraw,morning,hallOutput,workerOutput};
+    return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
+      reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains,
+      metier:METIER,craftSkill,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
+      recipeCap,craftChoices,canCraft,craftQueue,planCraft,cancelCraft,craftSlots,
+      socketChoices,socketCost,socketChance,canSocket,planSocket};
   }
 
-  return {createLumberRules,HALL,COURSES};
+  return {createLumberRules,HALL,COURSES,CRAFTS};
 });

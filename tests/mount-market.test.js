@@ -70,14 +70,15 @@ const offer = merchants.visitOf(state).offers[0];
 const affinityAmar = merchants.visitOf(state).affinity;
 assert.equal(offer.price, Math.round(3000 * 1.5 * (1 - 0.2 * affinityAmar / 100)), "le prix habituel : valeur × 1,5 selon l'affinité");
 assert.deepEqual(merchants.buy(state, 0), {ok: false, reason: "Il faut d’abord des Écuries (à la Grange du dresseur).", price: offer.price});
-state.company.camp.buildings = {trainer_barn: {level: 1, construction: null}, trainer_stables: {level: 1, construction: null}};
+// Niveau 2 : 1 + 2 places (Idan, 2026-12-30 ; camp-places.js).
+state.company.camp.buildings = {trainer_barn: {level: 2, construction: null}, trainer_stables: {level: 2, construction: null}};
 const gold = state.company.gold;
 assert.equal(merchants.buy(state, 0).ok, true);
 assert.equal(state.company.gold, gold - offer.price);
 assert.equal(stable.mountsOf(state).length, 1, "aux Écuries, à l'Intendance");
 assert.ok(state.company.stock.some(i => i.itemType === "mount"));
-// Une deuxième place, puis plus rien.
-stable.admit(state, [{code: "destrier", origin: "test"}]);
+// Les deux autres places, puis plus rien.
+stable.admit(state, [{code: "destrier", origin: "test"}, {code: "destrier", origin: "test"}]);
 assert.equal(merchants.buy(state, 1).reason, "Pas de place aux Écuries.");
 // Vendre à Ysolwen (qui n'en vend pas : × 0,4) puis à Amar (sa liste).
 const sold = state.company.stock.find(i => i.itemType === "mount");
@@ -85,12 +86,12 @@ assert.equal(merchants.visitOf(state).buyback(sold).specialty, true);
 const before = state.company.gold, sale = merchants.sell(state, sold.id);
 assert.equal(sale.ok, true);
 assert.equal(state.company.gold, before + sale.price);
-assert.equal(stable.mountsOf(state).length, 1, "une place se libère");
+assert.equal(stable.mountsOf(state).length, 2, "une place se libère");
 visit("ysolwen-chanteseve", [generator.createItemByName("mount", "Licorne")]);
 assert.equal(merchants.visitOf(state).offers[0].price, Math.round(9000 * 1.5 * (1 - 0.2 * merchants.visitOf(state).affinity / 100)));
 const bought = merchants.buy(state, 0);
 assert.equal(bought.ok, true, "une licorne chez l’elfe sylvaine : " + bought.reason);
-assert.equal(stable.upkeep(state), 40, "10 + 30 PO par jour");
+assert.equal(stable.upkeep(state), 50, "10 + 10 + 30 PO par jour");
 
 // 4. Proposer une monture à un mercenaire : son inventaire, « non équipable » ; on ne vend ni ne relâche la sienne.
 let roll = 0;
@@ -108,7 +109,7 @@ assert.equal(given.accepted, true, "il accepte");
 const owned = merc.items.find(i => i.itemType === "mount");
 assert.ok(owned && owned.owner === merc.id && !owned.slot, "dans son inventaire");
 assert.ok(!state.company.stock.some(i => i.id === owned.id), "plus à l'Intendance");
-assert.equal(stable.mountsOf(state).length, 2, "toujours aux Écuries");
+assert.equal(stable.mountsOf(state).length, 3, "toujours aux Écuries");
 assert.equal(stable.ownerOf(state, owned), merc);
 assert.equal(stable.release(state, owned.id).ok, false, "on ne relâche pas la monture d'un mercenaire");
 assert.equal(merchants.sell(state, owned.id).ok, false, "ni ne la vend");

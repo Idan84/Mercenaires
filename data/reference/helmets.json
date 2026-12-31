@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "helmets",
-  "description": "Casques et chapeaux (Idan, 2026-10-25), portés dans l’emplacement Casque / Chapeau. Bonus de +5 / 10 / 15 / 20 % de la valeur de base selon le tier. Casque de constitution : − malus_t<tier> % de la Puissance magique de base et − vitesse_t<tier> points de Vitesse (le poids du casque). Chapeau du dresseur : la compétence animale (Compagnon animal). Images : assets-src/Equipements/Casques. Altération magique base (Idan, 2026-11-09 : « encore 5 pour les casques (pas les chapeaux) ») : points retirés à la réussite des sorts, × le multiplicateur de malus de la qualité du casque (son tier : T1 Usée × 1,2 … T4 De luxe × 0,6).",
+  "description": "Casques et chapeaux (Idan, 2026-10-25), portés dans l’emplacement Casque / Chapeau. Bonus de +5 / 10 / 15 / 20 % de la valeur de base selon le tier. Casque de constitution : − malus_t<tier> % de la Puissance magique de base et − vitesse_t<tier> points de Vitesse (le poids du casque). Chapeau du dresseur : la compétence animale (Compagnon animal), appliquée à chacune des neuf familles d’animaux, Compagnon animal compris (Idan, 2026-12-31 : « ça s’applique 9 fois »). Images : assets-src/Equipements/Casques. Altération magique base (Idan, 2026-11-09 : « encore 5 pour les casques (pas les chapeaux) ») : points retirés à la réussite des sorts, × le multiplicateur de malus de la qualité du casque (son tier : T1 Usée × 1,2 … T4 De luxe × 0,6).",
   "columns": [
     {
       "source": "Nom",

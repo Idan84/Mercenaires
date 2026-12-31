@@ -25,7 +25,7 @@ function renderRosterAffinity(c) {
   </span>`;
 }
 
-// État sous le portrait, dans un cartel coloré (Idan, 2026-10-21) : vert Disponible, orange Fatigué,
+// État sous le portrait, dans un cartel coloré (Idan, 2026-10-21) : vert Pilier de comptoir (sans rôle), orange Fatigué,
 // rouge Blessé ; jaune réservé à « En mission » quand cet état existera.
 function rosterStatus(c){
   // Parti en expédition (doc 17) : en route, sur place ou sur le chemin du retour. Mission programmée (Idan, 2026-10-30) :
@@ -39,39 +39,29 @@ function rosterStatus(c){
   if(c.recovery) return {kind:"fatigued",label:recoveryLabel(c)};
   // Recruté aujourd'hui : au jour J, on organise J+1 (Idan, 2026-11-02) ; on l'équipe et on planifie sa journée de demain.
   if(game.campaign&&Number(c.contract?.joinDay)>game.campaign.day) return {kind:"available",label:MercenairesRecruitDialogue.availableTomorrow,arrival:true};
-  // L'intendant, à son poste (Idan, 2026-10-24) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
-  if(game.campaign&&c.id===game.campaign.company.intendantId) return {kind:"steward",label:MercenairesCampPosts.postName("steward",c,"court")};
-  // Le médecin, à son poste (Idan, 2026-11-01) ; il part en mission (Idan, 2026-12-01) : « En mission » plus haut.
-  if(game.campaign&&game.campaign.company.medicId!=null&&c.id===game.campaign.company.medicId) return {kind:"steward",label:MercenairesCampPosts.postName("medic",c,"court")};
+  // Son rôle (Idan, 2026-12-30 : Officier, Travail ou Entraînement ; campaign.js, roleOf) : son poste, son travail, sa
+  // salle (role). Un apprentissage est un sous-rôle de l'entraînement : il le dit d'abord, son rôle le suit.
+  const rules=game.campaign&&typeof campaignRules==="function"?campaignRules():null;
+  const role=rules?.roleOf?rules.roleOf(game.campaign,c):null;
+  const studyState=(kind,label)=>role?{kind,label,role}:{kind,label};
   // À l'École de magie, jusqu'à ce que l'élève connaisse son sort (Idan, 2026-11-02).
   const studying=game.campaign&&typeof campaignRules==="function"&&campaignRules().spellStudy?campaignRules().spellStudy:null;
   const own=studying?.studyOf(game.campaign,c.id);
-  if(own&&studying.isPlanned(own)) return {kind:"available",label:"Entre à l’École demain"};
-  if(own) return {kind:"steward",label:own.kind==="perfect"?"Perfectionne un sort":"Apprend un sort"};
-  if(studying?.teachingOf(game.campaign,c.id)) return {kind:"steward",label:"Enseigne un sort"};
+  if(own&&studying.isPlanned(own)) return studyState("available","Entre à l’École demain");
+  if(own) return studyState("steward",own.kind==="perfect"?"Perfectionne un sort":"Apprend un sort");
+  if(studying?.teachingOf(game.campaign,c.id)) return studyState("steward","Enseigne un sort");
   // Port d'armure à l'Académie (Idan, 2026-11-03).
   const armorStudy=game.campaign&&typeof campaignRules==="function"&&campaignRules().armorStudy?campaignRules().armorStudy.studyOf(game.campaign,c.id):null;
-  if(armorStudy) return campaignRules().armorStudy.isPlanned(armorStudy)?{kind:"available",label:"Entre à l’Académie demain"}:{kind:"steward",label:"Apprend une armure"};
+  if(armorStudy) return campaignRules().armorStudy.isPlanned(armorStudy)?studyState("available","Entre à l’Académie demain"):studyState("steward","Apprend une armure");
   // Empoisonnement des armes au Labo (Idan, 2026-11-03).
   const poisonStudy=game.campaign&&typeof campaignRules==="function"&&campaignRules().poisonStudy?campaignRules().poisonStudy.studyOf(game.campaign,c.id):null;
-  if(poisonStudy) return campaignRules().poisonStudy.isPlanned(poisonStudy)?{kind:"available",label:"Entre au Labo demain"}:{kind:"steward",label:"Apprend l’empoisonnement"};
+  if(poisonStudy) return campaignRules().poisonStudy.isPlanned(poisonStudy)?studyState("available","Entre au Labo demain"):studyState("steward","Apprend l’empoisonnement");
   // Apprivoise sa monture à la Grange du dresseur (Idan, 2026-11-07).
   const taming=game.campaign&&typeof campaignRules==="function"&&campaignRules().tamingRules?campaignRules().tamingRules.tamingOf(game.campaign,c.id):null;
-  if(taming) return campaignRules().tamingRules.isPlanned(taming)?{kind:"available",label:"Entre à la Grange demain"}:{kind:"steward",label:"Apprivoise son compagnon"};
-  // Bûcheron du jour, ou de demain (Idan, 2026-11-03).
-  const lumber=game.campaign&&typeof campaignRules==="function"&&campaignRules().lumberjacks?campaignRules().lumberjacks.busyReason(game.campaign,c.id):null;
-  if(lumber) return lumber.includes("demain")?{kind:"available",label:"Bûcheronne demain"}:{kind:"steward",label:"Bûcheronne"};
-  // Mineur du jour, ou de demain (Idan, 2026-11-04).
-  const mine=game.campaign&&typeof campaignRules==="function"&&campaignRules().miners?campaignRules().miners.busyReason(game.campaign,c.id):null;
-  if(mine) return mine.includes("demain")?{kind:"available",label:"À la mine demain"}:{kind:"steward",label:"À la mine"};
-  // Au Palais des plaisirs (Idan, 2026-11-04).
-  const palace=game.campaign&&typeof campaignRules==="function"&&campaignRules().palaceWorkers?campaignRules().palaceWorkers.busyReason(game.campaign,c.id):null;
-  if(palace) return palace.includes("demain")?{kind:"available",label:"Au Palais demain"}:{kind:"steward",label:"Au Palais"};
-  // Le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres (Idan, 2026-11-03), à leur poste ; ils partent en
-  // mission (Idan, 2026-12-01).
-  const post=game.campaign&&typeof MercenairesCampPosts!=="undefined"?MercenairesCampPosts.postOf(game.campaign,c):null;
-  if(post) return {kind:"steward",label:MercenairesCampPosts.postName(post.key,c,"court")};
-  return {kind:"available",label:"Disponible",free:true};
+  if(taming) return campaignRules().tamingRules.isPlanned(taming)?studyState("available","Entre à la Grange demain"):studyState("steward","Apprivoise son compagnon");
+  // Son rôle ; un officier part en mission : « En mission » plus haut. Sans rôle : Pilier de comptoir (free).
+  if(role) return {kind:"steward",label:role.name,role};
+  return {kind:"available",label:rules?.roleName?rules.roleName(game.campaign,c):"Pilier de comptoir",free:true};
 }
 
 function characterRow(c,hero=false,extra=""){
@@ -1211,6 +1201,10 @@ function skillChildren(parent){
 // meilleure arme. Les styles (Boucliers compris) gardent la leur ; un bouclier montre bouclier + Boucliers. Les règles ne
 // changent pas.
 // Les armes, leur catégorie et les styles : game-core/martial.js.
+// Les métiers et les familles d'animaux, de même (Idan, 2026-12-31 : « On fait comme pour les armes, on cache le chiffre,
+// on le reporte dans la valeur affichée du métier […] Idem pour compagnon animal ») : un métier montre métier + Artisanat,
+// une famille famille + Compagnon animal ; Artisanat et Compagnon animal montrent leur meilleur métier, leur meilleure
+// famille (game-core/skill-categories.js).
 let martialArmsCache=null;
 function martialArms(){
   if(!martialArmsCache&&game.referenceData) martialArmsCache=MercenairesMartial.createMartial(game.referenceData);
@@ -1220,8 +1214,18 @@ function martialWeaponFamily(name){ return martialArms()?.familyOf(name)||null; 
 function isWeaponFamily(name){
   return !MercenairesMartial.isStyle(name)&&skillChildren(name).some(child=>martialWeaponFamily(child)===name);
 }
+// Artisanat ou Compagnon animal : le groupe de ses métiers, de ses familles ; null pour le reste.
+const hiddenCategoryGroup=(group,name)=>MercenairesSkillCategories.childrenGroupOf(group,name);
 function shownSkillValue(m,group,name){
-  if(group!=="martial") return skillValue(m,group,name);
+  const children=hiddenCategoryGroup(group,name);
+  if(children){
+    const values=skillChildren(name).map(child=>shownSkillValue(m,children,child)).filter(Number.isFinite);
+    return values.length?Math.max(...values):NaN;
+  }
+  // Une famille d'animaux, le Chapeau du dresseur compris (Idan, 2026-12-31 ; combat-engine.js, animalValue).
+  if(group==="animal"&&m?.stats&&typeof combatEngine==="function"&&MercenairesSkillCategories.categoryOf(group,name)
+    &&Number.isFinite(skillValue(m,group,name))) return combatEngine().animalValue({character:m,activeSet:1},name);
+  if(group!=="martial") return MercenairesSkillCategories.shownValue(group,name,(g,n)=>skillValue(m,g,n));
   const family=martialWeaponFamily(name);
   if(family){
     const weapon=skillValue(m,"martial",name);
@@ -1233,14 +1237,24 @@ function shownSkillValue(m,group,name){
   }
   return skillValue(m,group,name);
 }
-// Une arme ou une catégorie d'armes : sa valeur (arme + catégorie) va jusqu'au double des autres compétences.
-const shownSkillScale=(group,name)=>group==="martial"&&(martialWeaponFamily(name)||isWeaponFamily(name))?2:1;
+// Une compétence nommée, quel que soit son groupe, comme la fiche la montre (Idan, 2026-12-31 : les postes et les salles
+// « faut changé ! ») : une catégorie cachée (Lames longues, Compagnon animal) montre sa meilleure arme, sa meilleure
+// famille ; NaN pour ce qui n'est pas une compétence (caractéristique, résistance : leur valeur ne change pas).
+function shownNamedValue(m,name){
+  for(const group of ["martial","animal","craft","camp","social","magic"]) if(m?.skills?.[group]&&name in m.skills[group]) return shownSkillValue(m,group,name);
+  return NaN;
+}
+// Une arme ou une catégorie d'armes : sa valeur (arme + catégorie) va jusqu'au double des autres compétences ; un métier, une
+// famille d'animaux et leur catégorie de même.
+const shownSkillScale=(group,name)=>group==="martial"&&(martialWeaponFamily(name)||isWeaponFamily(name))
+  ||MercenairesSkillCategories.categoryOf(group,name)||hiddenCategoryGroup(group,name)?2:1;
 // Cape de discrétion et gants de pièges (Idan, 2026-10-24) : ces compétences montrent la valeur avec l'équipement, en
 // vert, et son détail.
-// Chapeau du dresseur (Idan, 2026-10-25) : de même pour le Compagnon animal.
-const SKILLS_WITH_GEAR=new Set(["Discrétion","Pièges","Compagnon animal"]);
+// Le chapeau du dresseur (Idan, 2026-10-25) : sur chaque famille d'animaux depuis le 2026-12-31 (« ça s'applique 9 fois »).
+const SKILLS_WITH_GEAR=new Set(["Discrétion","Pièges"]);
 function skillValueCell(c,group,name){
-  const effect=["martial","animal"].includes(group)&&SKILLS_WITH_GEAR.has(name)&&c.stats?equipmentEffectRules().effects(c)[name]:null;
+  const geared=group==="martial"&&SKILLS_WITH_GEAR.has(name)||group==="animal"&&MercenairesSkillCategories.categoryOf(group,name);
+  const effect=geared&&c.stats?equipmentEffectRules().effects(c)[name]:null;
   if(effect){
     const value=Math.round(effect.value),shift=Math.sign(value-Math.round(effect.base));
     return `<span class="sheet-stat-value${shift<0?" is-malus":shift>0?" is-bonus":""}" tabindex="0">${fmt(value)}${comparePopover(c,value,m=>sheetEquippedValue(m,name),equipmentDetail(effect,"Total"))}</span>`;
@@ -1278,7 +1292,7 @@ function skillLine(c,group,name){
 function skillOverlay(c,group,name){
   const rows=skillChildRows(c,group,name);
   const usage=skillUsage(name);
-  const own=group==="martial"&&isWeaponFamily(name)?"":`<b>${fmt(skillValue(c,group,name))}</b>`;
+  const own=group==="martial"&&isWeaponFamily(name)||hiddenCategoryGroup(group,name)?"":`<b>${fmt(skillValue(c,group,name))}</b>`;
   return `<div class="sheet-skill-overlay">
     <section class="sheet-skill-window" role="dialog" aria-label="${esc(name)}">
       <header><h4>${esc(name)}</h4>${own}<button type="button" class="sheet-skill-close" aria-label="Fermer">×</button></header>
@@ -1354,27 +1368,31 @@ function renderSkillsTab(c){
 }
 
 // Onglet Camp (Idan, 2026-10-24) : les compétences de camp (Transmission du savoir, Intendance, Médecine) et
-// l'Artisanat avec ses métiers, du meilleur au moins bon.
+// l'Artisanat avec ses métiers, du meilleur au moins bon ; un métier montre métier + Artisanat, Artisanat n'a plus de
+// valeur à lui (Idan, 2026-12-31).
 const CAMP_SKILLS=["Transmission du savoir","Intendance","Médecine"];
 function renderCampTab(c){
   const status=rosterStatus(c);
-  const rated=(group,names)=>names.map(n=>({n,v:skillValue(c,group,n)})).filter(x=>Number.isFinite(x.v)).sort((a,b)=>b.v-a.v);
-  const camp=rated("camp",[...CAMP_SKILLS,"Artisanat"]);
+  const rated=(group,names)=>names.map(n=>({n,v:shownSkillValue(c,group,n)})).filter(x=>Number.isFinite(x.v)).sort((a,b)=>b.v-a.v);
+  const camp=rated("camp",CAMP_SKILLS);
   const crafts=rated("craft",skillChildren("Artisanat"));
-  const line=(group,x,child=false)=>`<div class="sheet-skill${child?" sheet-skill--child":""}"${skillLevelStyle(x.v)}>${skillName(x.n)}${skillValueCell(c,group,x.n)}</div>`;
-  const craft=rated("camp",["Artisanat"])[0];
-  // Entraînement libre (Idan, 2026-11-02) : ce qu'il fait aujourd'hui, une fois l'École de magie construite.
+  const line=(group,x,child=false)=>`<div class="sheet-skill${child?" sheet-skill--child":""}"${skillLevelStyle(x.v,shownSkillScale(group,x.n))}>${skillName(x.n)}${skillValueCell(c,group,x.n)}</div>`;
+  // Sa salle d'entraînement (Idan, 2026-12-30 : on l'y affecte, il y reste) et ce qu'il y a gagné aujourd'hui, une fois une
+  // salle construite ; sans salle, au repos.
   const rules=game.campaign&&typeof campaignRules==="function"?campaignRules():null;
-  const day=rules?.schoolDayOf&&game.campaign.company.roster.includes(c)?rules.schoolDayOf(game.campaign):null;
-  const entry=day?day.entries.find(e=>e.id===c.id):null;
-  const room=entry?.code?(rules.trainingRooms||rules.schoolRooms)(game.campaign).find(r=>r.code===entry.code):null;
+  const member=Boolean(rules?.trainingRoomOf)&&game.campaign.company.roster.includes(c);
+  const rooms=member?rules.trainingRooms(game.campaign):[];
+  const code=member?rules.trainingRoomOf(game.campaign,c):null;
+  const room=code?rooms.find(r=>r.code===code):null;
+  const entry=room?rules.schoolEntryOf(game.campaign,c.id):null;
   // Apprentissage des sorts (Idan, 2026-11-02) : élève ou professeur, il est à l'École jusqu'à la fin.
   const own=rules?.spellStudy&&game.campaign.company.roster.includes(c)?rules.spellStudy.studyOf(game.campaign,c.id):null;
   const study=own&&!rules.spellStudy.isPlanned(own)?own:null;
   const teaching=rules?.spellStudy&&!study&&game.campaign.company.roster.includes(c)?rules.spellStudy.teachingOf(game.campaign,c.id):null;
   const today=study?predilectionCard("Aujourd’hui",`${study.kind==="perfect"?"Perfectionne":"Apprend"} ${study.spellName}`,study.kind==="perfect"?"":`jour ${fmt(study.days+1)}`)
     :teaching?predilectionCard("Aujourd’hui",`Enseigne ${teaching.spellName}`,`jour ${fmt(teaching.days+1)}`)
-    :day?predilectionCard("Aujourd’hui",room?(room.label||(room.school?room.name:"Salle généraliste")):entry?"À la taverne":status.label,room?`+${fmt(entry.xp)} XP${room.building&&room.building!=="magic_school"&&room.trains?" · "+room.trains:""}`:""):"";
+    :rooms.length?predilectionCard("Aujourd’hui",room?(room.label||(room.school?room.name:"Salle généraliste")):status.label,
+      entry?`+${fmt(entry.xp)} XP${room.building&&room.building!=="magic_school"&&room.trains?" · "+room.trains:""}`:room&&!status.free?status.label:""):"";
   return `<section class="sheet-skills sheet-camp">
     <aside class="sheet-portrait">
       ${renderEvaluation(c)}${renderAvatar(c,{variant:"detail",kind:"full"})}
@@ -1387,10 +1405,10 @@ function renderCampTab(c){
         ${today}
       </div>
       <div class="sheet-skill-columns sheet-camp-columns">
-        <section class="sheet-skill-column"><h4>Camp</h4>${rated("camp",CAMP_SKILLS).map(x=>line("camp",x)).join("")}</section>
-        <!-- Artisanat (Idan, 2026-10-30) : la valeur globale en tête, ses métiers en dessous, comme des spécialités. -->
+        <section class="sheet-skill-column"><h4>Camp</h4>${camp.map(x=>line("camp",x)).join("")}</section>
+        <!-- Artisanat (Idan, 2026-10-30) : ses métiers en dessous, comme des spécialités. -->
         <section class="sheet-skill-column sheet-craft">
-          <h4>Artisanat${craft?`<b>${fmt(craft.v)}</b>`:""}</h4>
+          <h4>Artisanat</h4>
           <div class="sheet-craft-list"><small>Métiers</small>${crafts.map(x=>line("craft",x,true)).join("")}</div>
         </section>
       </div>

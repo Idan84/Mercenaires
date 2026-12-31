@@ -31,8 +31,9 @@ const barn = reference.campBuildings.rows.find(r => r.code === "trainer_barn");
 const stablesRow = reference.campBuildings.rows.find(r => r.code === "trainer_stables");
 assert.deepEqual([barn.nom, barn.niveaux, barn.prix_base, barn.jours_base, barn.requiert], ["Grange du dresseur", 10, 600, 2, null]);
 assert.equal(barn.penchant, "bois", "plus de bois que de pierre (Idan, 2026-12-24)");
-assert.deepEqual([stablesRow.nom, stablesRow.niveaux, stablesRow.requiert, stablesRow.places_par_niveau], ["Les Écuries", 10, "trainer_barn", 2]);
-assert.ok(reference.campBuildings.rows.every(r => Number.isFinite(r.places_par_niveau)), "la colonne partout");
+assert.deepEqual([stablesRow.nom, stablesRow.niveaux, stablesRow.requiert, stablesRow.places], ["Les Écuries", 10, "trainer_barn", true],
+  "ses places comme les autres lieux (Idan, 2026-12-30 : 1 + 2 + … + niveau)");
+assert.ok(reference.campBuildings.rows.every(r => typeof r.places === "boolean"), "la colonne partout");
 assert.equal(reference.mounts.rows.find(r => r.code === "destrier").entretien, 10, "10 PO par jour pour un destrier");
 const html = fs.readFileSync(path.join(ROOT, "prototype-web", "index.html"), "utf8");
 assert.ok(html.indexOf("/core/stables.js") > 0 && html.indexOf("/core/stables.js") < html.indexOf("/core/campaign.js"), "le module avant la campagne");
@@ -51,32 +52,32 @@ const state = rules.createCampaign({captain, squad: [2, 3, 4].map(id => generato
 assert.equal(stable.places(state), 0, "rien sans les Écuries");
 assert.equal(rules.nextBuildingLevel(state, "trainer_stables").locked, true, "il faut d'abord la Grange");
 state.company.camp.buildings = {trainer_barn: {level: 3, construction: null}, trainer_stables: {level: 1, construction: null}};
-assert.equal(stable.places(state), 2, "2 places au niveau 1");
-assert.equal(rules.campBuildingEffects(state).stablePlaces, 2);
+assert.equal(stable.places(state), 1, "1 place au niveau 1 (1 + 2 + … + niveau, Idan, 2026-12-30)");
+assert.equal(rules.campBuildingEffects(state).stablePlaces, 1);
 assert.equal(rules.nextBuildingLevel(state, "trainer_stables").locked, false);
 state.company.camp.buildings.trainer_stables.level = 3;
-assert.equal(stable.places(state), 6, "2 places par niveau");
-state.company.camp.buildings.trainer_stables.level = 1;
+assert.equal(stable.places(state), 6, "1 + 2 + 3 places au niveau 3");
+state.company.camp.buildings.trainer_stables.level = 2; // trois places
 
 // Arrivée : une place chacune, sinon relâchée.
 const destrier = origin => ({code: "destrier", name: "Destrier", origin});
-let admitted = stable.admit(state, [destrier("Mission Test"), destrier("Mission Test"), destrier("Mission Test")]);
-assert.equal(admitted.kept.length, 2);
+let admitted = stable.admit(state, [destrier("Mission Test"), destrier("Mission Test"), destrier("Mission Test"), destrier("Mission Test")]);
+assert.equal(admitted.kept.length, 3);
 assert.equal(admitted.released.length, 1, "pas de place : relâché");
-assert.equal(stable.mountsOf(state).length, 2);
+assert.equal(stable.mountsOf(state).length, 3);
 assert.equal(stable.mountsOf(state)[0].day, state.day);
-assert.equal(stable.upkeep(state), 20);
+assert.equal(stable.upkeep(state), 30);
 
 // Entretien du matin, comme les salaires.
 const gold = state.company.gold, payroll = rules.payroll(state);
 const [report] = rules.advanceTime(state, 1);
-assert.equal(report.stable.total, 20, "10 PO par destrier");
-assert.equal(state.company.gold, gold - payroll - 20);
+assert.equal(report.stable.total, 30, "10 PO par destrier");
+assert.equal(state.company.gold, gold - payroll - 30);
 
 // Relâcher : une place se libère.
 const first = stable.mountsOf(state)[0];
 assert.equal(stable.release(state, first.id).ok, true);
-assert.equal(stable.mountsOf(state).length, 1);
+assert.equal(stable.mountsOf(state).length, 2);
 assert.equal(stable.release(state, "inconnu").ok, false);
 
 // Le test de survie : le jet de mort de nos mercenaires.
@@ -152,16 +153,16 @@ assert.ok(!captured.some(x => x === undefined));
 // Mission Test : tout de suite aux Écuries (à l'Intendance), s'il reste une place.
 const clearMounts = () => { state.company.stock = (state.company.stock || []).filter(i => i.itemType !== "mount"); };
 clearMounts();
-state.company.camp.buildings.trainer_stables.level = 1;
+state.company.camp.buildings.trainer_stables.level = 2; // trois places
 api.admitMissionMounts(captured);
-assert.equal(stable.mountsOf(state).length, Math.min(2, captured.length));
+assert.equal(stable.mountsOf(state).length, Math.min(3, captured.length));
 assert.ok(stable.mountsOf(state).every(i => i.itemType === "mount" && i.owner == null), "une monture est un objet de l'Intendance");
-assert.ok(m.log.some(l => /Destrier capturé.*il rejoint les Écuries \(\d \/ 2\)/.test(l.message)));
+assert.ok(m.log.some(l => /Destrier capturé.*il rejoint les Écuries \(\d \/ 3\)/.test(l.message)));
 // Pas de place : relâché.
 clearMounts();
-stable.admit(state, [destrier("Mission Test"), destrier("Mission Test")]);
+stable.admit(state, [destrier("Mission Test"), destrier("Mission Test"), destrier("Mission Test")]);
 api.admitMissionMounts([destrier("Mission Test")]);
-assert.equal(stable.mountsOf(state).length, 2);
+assert.equal(stable.mountsOf(state).length, 3);
 assert.ok(m.log.some(l => /pas de place aux Écuries : il est relâché/.test(l.message)));
 
-console.log(JSON.stringify({ok: true, places: "2 par niveau", entretien: "10 PO par destrier et par jour", captures: captured.length}, null, 2));
+console.log(JSON.stringify({ok: true, places: "1 + 2 + … + niveau", entretien: "10 PO par destrier et par jour", captures: captured.length}, null, 2));

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "camp-building-level-titles",
-  "description": "Le titre de chaque niveau des bâtiments du camp et de leurs salles (Idan et Chatty, 2026-12-26 ; Idan84/Mercenaires#1094) : 495 titres, un par niveau des 51 lieux améliorables ; affiché dans le sous-titre de niveau des parchemins ; un niveau sans titre garde le texte d'attente.",
+  "description": "Le titre de chaque niveau des bâtiments du camp et de leurs salles (Idan et Chatty, 2026-12-26 ; Idan84/Mercenaires#1094) : 475 titres, un par niveau des 49 lieux améliorables ; affiché dans le sous-titre de niveau des parchemins ; un niveau sans titre garde le texte d'attente.",
   "columns": [
     {
       "key": "code",
@@ -1718,56 +1718,6 @@
       "titre": "Le Palais des mille troncs"
     },
     {
-      "code": "lumber_two_handed",
-      "niveau": 1,
-      "titre": "Une bûche sur un billot"
-    },
-    {
-      "code": "lumber_two_handed",
-      "niveau": 2,
-      "titre": "Le Premier Grand Coup"
-    },
-    {
-      "code": "lumber_two_handed",
-      "niveau": 3,
-      "titre": "Le Billot en deux"
-    },
-    {
-      "code": "lumber_two_handed",
-      "niveau": 4,
-      "titre": "La Bûche intacte"
-    },
-    {
-      "code": "lumber_two_handed",
-      "niveau": 5,
-      "titre": "L'École des bras cassés"
-    },
-    {
-      "code": "lumber_two_handed",
-      "niveau": 6,
-      "titre": "La Cour des fendeurs"
-    },
-    {
-      "code": "lumber_two_handed",
-      "niveau": 7,
-      "titre": "La Halle des brise-fers"
-    },
-    {
-      "code": "lumber_two_handed",
-      "niveau": 8,
-      "titre": "Le Cercle des pourfendeurs"
-    },
-    {
-      "code": "lumber_two_handed",
-      "niveau": 9,
-      "titre": "Les Géants de Brocéliande"
-    },
-    {
-      "code": "lumber_two_handed",
-      "niveau": 10,
-      "titre": "Merlin le Désenchanteur"
-    },
-    {
       "code": "miners_guild",
       "niveau": 1,
       "titre": "Un trou et une échelle"
@@ -1816,56 +1766,6 @@
       "code": "miners_guild",
       "niveau": 10,
       "titre": "Le Palais des rois nains"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 1,
-      "titre": "Un caillou sur un manche"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 2,
-      "titre": "La Dalle à fendre"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 3,
-      "titre": "Le Premier Orteil"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 4,
-      "titre": "Le Second Orteil"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 5,
-      "titre": "Les Bottes renforcées"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 6,
-      "titre": "La Cour des casse-pierres"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 7,
-      "titre": "La Halle des brise-écus"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 8,
-      "titre": "Le Concours de démolition"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 9,
-      "titre": "Le Marteau des montagnes"
-    },
-    {
-      "code": "mine_two_handed",
-      "niveau": 10,
-      "titre": "Le Poing des Titans"
     },
     {
       "code": "terror_cave",
@@ -2493,5 +2393,5 @@
       "titre": "La Table des dieux"
     }
   ],
-  "row_count": 495
+  "row_count": 475
 }

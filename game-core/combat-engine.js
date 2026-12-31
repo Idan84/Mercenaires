@@ -64,6 +64,9 @@
     const weapons=rows.weapons||[];
     const armors=rows.baseArmors||[];
     const skills=rows.skills||[];
+    // Les familles d'animaux (skills.json : les enfants de Compagnon animal ; animalValue, plus bas).
+    const ANIMAL="Compagnon animal";
+    const ANIMAL_FAMILIES=skills.filter(r=>r.parent===ANIMAL).map(r=>r.nom);
     const boots=rows.boots||[];
     const belts=rows.belts||[];
     const amulets=rows.amulets||[];
@@ -379,7 +382,8 @@
       const base=baseValue(unit,stat);
       return STAT_GEAR.map(({slot,byName})=>{
         const item=itemBySlot(unit,slot),template=item?byName.get(item.name):null;
-        if(!template) return null;
+        // Le Chapeau du dresseur sert les familles d'animaux, pas Compagnon animal seul (animalGearBonuses).
+        if(!template||template.caracteristique===ANIMAL) return null;
         if(!servesStat(template.caracteristique,stat)){
           if(servesStat(template.malus_caracteristique,stat)){
             const malus=ItemRules.tierValue(template,"malus",item);
@@ -1465,13 +1469,34 @@
     }
 
     // Courage post-attaque CAC V1 / Courage post-tir V1, avec le malus de Courage en sous-nombre V1 et l'aura (capitaine ou lieutenant).
+    // Une famille d'animaux (Équidés…) : la sienne + Compagnon animal (skill-categories.js), et le Chapeau du dresseur (Idan,
+    // 2026-12-31 : « on transforme en bonus pour chaque type d'animal. On garde l'intitulé sur le chapeau, mais ça
+    // s'applique 9 fois ») : son pourcentage de cette valeur, pour chacune des neuf familles. Sans famille : Compagnon
+    // animal seul, sans chapeau.
+    const isAnimalFamily=family=>ANIMAL_FAMILIES.includes(family);
+    function animalBase(unit,family){
+      return skillValue(unit,"animal",ANIMAL)+(isAnimalFamily(family)?skillValue(unit,"animal",family):0);
+    }
+    function animalGearBonuses(unit,family){
+      if(!isAnimalFamily(family)) return [];
+      const base=animalBase(unit,family);
+      return STAT_GEAR.map(({slot,byName})=>{
+        const item=itemBySlot(unit,slot),template=item?byName.get(item.name):null;
+        if(template?.caracteristique!==ANIMAL) return null;
+        const value=ItemRules.tierValue(template,"bonus",item);
+        return template.type_bonus==="points"?{item,slot,points:value,bonus:value}:{item,slot,percent:value,bonus:base*value/100};
+      }).filter(Boolean);
+    }
+    function animalValue(unit,family){
+      return animalBase(unit,family)+animalGearBonuses(unit,family).reduce((sum,x)=>sum+x.bonus,0);
+    }
     // Monté (Idan, 2026-11-07) : le Courage et la Volonté du couple = ceux du cheval + (ceux du cavalier − ceux du cheval)
-    // × part ; part = (Compagnon animal + la famille de la monture) ÷ 100, au plus 1.
+    // × part ; part = la valeur du cavalier dans la famille de la monture (Compagnon animal compris, le chapeau aussi) ÷ 100,
+    // au plus 1.
     function riderShare(unit){
       const m=mountOf(unit);
       if(!m) return 1;
-      const skill=skillValue(unit,"animal","Compagnon animal")+(m.character?.mountSkill?skillValue(unit,"animal",m.character.mountSkill):0);
-      return clamp(skill/MOUNT.shareDivisor,0,1);
+      return clamp(animalValue(unit,m.character?.mountSkill||null)/MOUNT.shareDivisor,0,1);
     }
     function mentalStat(unit,stat){
       const own=statWithGear(unit,stat),m=mountOf(unit);
@@ -1626,6 +1651,10 @@
       canRide,
       chargePower:chargePowerOf,
       riderShare,
+      ANIMAL_FAMILIES,
+      animalBase,
+      animalGearBonuses,
+      animalValue,
       stealthOf,
       mentalStat,
       mountChargeForce,

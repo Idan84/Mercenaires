@@ -57,7 +57,7 @@ Coût d'un seul point : 53 XP à 10, 169 à 30, 381 à 50, 763 à 75, 1 518 à 1
 
 ## 2 — XP naturelle
 
-- **Bêta-test** : toutes les XP de cette page et de la formation au camp (entraînement libre, médecin, directeur,
+- **Bêta-test** : toutes les XP de cette page et de la formation au camp (entraînement, médecin, directeur,
   professeur, Perfectionner) sont **× 4** (Idan, 2026-11-07 et 2026-11-08), déjà compté ci-dessous ; sauf les actions
   ajoutées le 2026-11-08, aux valeurs d'Idan.
 - Un plafond de gain par mission est envisagé, pas encore chiffré.
@@ -219,13 +219,14 @@ Le joueur oriente la progression d'un mercenaire en échange de **temps, d'argen
   médical / prison (médecine, alchimie, certaines formations magiques), d'autres selon les domaines. Leur niveau pourra
   modifier la formation ; valeurs à équilibrer.
 
-**Entraînement libre** (Idan, 2026-11-02 et 2026-11-03 ; doc 11 §7) : chaque jour, les mercenaires disponibles vont
-d'eux-mêmes à l'École de magie, au Ludus, à l'Académie de la survie ou au Cercle des Fines Lames : à 75 % là où ils se
-classent le mieux dans la compagnie, sinon au hasard ; gain selon l'Intelligence, l'Endurance, la Volonté ou la
-Dextérité. À l'École, qui y va dépend des places, de la Volonté, de la meilleure école et du directeur ; on y gagne de
-l'XP d'école (écoles opposées −¼ chacune) ou de Puissance magique, selon l'Intelligence, le niveau de la salle, le niveau
-et la Transmission du savoir du directeur. **Écuries et Chenil** (2026-11-07 ; doc 11 §8) : avec son animal apprivoisé,
-XP de la famille et de Compagnon animal, selon la moyenne de ses Charisme, Intelligence et Intimidation.
+**Entraînement par affectation** (Idan, 2026-12-30 ; doc 11 §7) : on affecte un mercenaire à une salle de l'École de
+magie, du Ludus, de l'Académie de la survie, du Cercle des Fines Lames ou d'un autre bâtiment d'entraînement ; il y
+reste jusqu'à nouvel ordre et s'y entraîne chaque jour au camp, sans test (blessé, fatigué, en mission ou en train
+d'apprendre, il ne gagne rien et garde sa place) ; sans affectation, il se repose. Gain selon l'Intelligence,
+l'Endurance, la Volonté ou la Dextérité ; à l'École, de l'XP d'école (écoles opposées −¼ chacune) ou de Puissance
+magique, selon l'Intelligence, le niveau de la salle, le niveau et la Transmission du savoir du directeur. **Écuries
+et Chenil** (2026-11-07 ; doc 11 §8) : avec son animal apprivoisé, XP de la famille et de Compagnon animal, selon la
+moyenne de ses Charisme, Intelligence et Intimidation.
 
 ## 4 — Principe de conception
 
@@ -247,17 +248,19 @@ règles symétriques.
 - Les armes comme la fiche les montre (doc 03, « Fiche : la valeur des armes ») : une arme vaut **arme + catégorie**, un
   bouclier bouclier + Boucliers ; une catégorie d'armes n'est jamais montrée au joueur (Idan, 2026-11-29 : elle « restait
   chez nous pour la technique, mais pas en affichage joueur ») : sa progression se lit sur ses armes. Les styles gardent
-  leur valeur.
+  leur valeur. De même un métier vaut **métier + Artisanat** et une famille d'animaux **famille + Compagnon animal**
+  (doc 03, Idan, 2026-12-31) : Artisanat et Compagnon animal ne sont pas relevés ; leur XP s'ajoute à celle du métier,
+  de la famille.
 - Les plus forts progrès d'une période (la case Progrès de la fiche : les 3 premiers) : les hausses seulement, une seule
-  arme par catégorie (une hausse de la catégorie fait monter toutes ses armes d'autant) : la plus forte hausse, puis la
-  meilleure valeur.
+  arme par catégorie (une hausse de la catégorie fait monter toutes ses armes d'autant), un seul métier, une seule
+  famille d'animaux : la plus forte hausse, puis la meilleure valeur. L'onglet Évolution de même, par sens.
 - Point de départ : la **signature** (le capitaine et l'escouade de départ : la création de la compagnie). Un membre
   d'une partie commencée avant est suivi à partir du premier jour passé.
 - Périodes affichables : **7 jours**, **30 jours**, **3 derniers mois** (91 jours), **12 derniers mois** (365 jours) et
   **depuis le recrutement** (constantes `progress_history.period.*`). 7 et 30 jours sont exacts au jour ; 3 et 12 mois se
   lisent par semaines entières (à quelques jours près).
 - Relevé au passage du jour : ce qui a changé dans la journée qui finit (retour de mission, entraînements), puis ce qui a
-  changé dans la nuit et le matin (entraînement libre, apprentissages, Cantine…).
+  changé dans la nuit et le matin (entraînement, apprentissages, Cantine…).
 - **L'XP aussi** (Idan, 2026-12-10 : « Oui pour la courbe en XP ») : chaque jour, l'XP de chaque valeur (une arme : la
   sienne et celle de sa catégorie), même quand le point ne bouge pas. L'onglet Évolution trace l'XP gagnée sur la période.
 - **La cause de chaque changement** (Idan, 2026-12-09 : « On garde quelque chose de simple : Entraînement 56 % » ;
@@ -270,8 +273,9 @@ règles symétriques.
     de loin) ;
   - au camp : **Entraînement : [la salle]** ; **Apprentissage d'un sort**, **d'un port d'armure**, **de
     l'empoisonnement** ; **Apprivoisement** ; **Enseignement** (le maître, le professeur, le directeur : la Transmission
-    du savoir) ; **Soigner les blessés** ; **Bonne alimentation** (la Cantine) ; les combats au camp (défi, mutinerie,
-    voleurs, la Cave) : **Combat au camp** (Idan, 2026-12-10 : « Combat au camp, ça me va ») ;
+    du savoir) ; **Soigner les blessés** ; **Bonne alimentation** (la Cantine) ; **Garde du corps** (le contrat du
+    Cercle, doc 11) ; les combats au camp (défi, mutinerie, voleurs, la Cave) : **Combat au camp** (Idan, 2026-12-10 :
+    « Combat au camp, ça me va ») ;
   - les baisses : une école, **Magie opposée** (doc 12) ; une arme ou un style, **Au détriment des autres** (§ ci-dessus).
   La cause principale d'une évolution sur une période : celle qui a fait bouger le plus d'XP, et sa part de toute l'XP qui
   a bougé. Ce qu'aucune source n'a noté n'a pas de cause (rien n'est affiché).

@@ -1,32 +1,18 @@
 "use strict";
 
-// Registre de l'intendance. Les montants, bornes et pas viennent de game-core/social-policy.js.
+// Registre de l'intendance : le salaire des blessés (Idan, 2026-12-30 : plus de curseur pour le travail). Les montants,
+// bornes et pas viennent de game-core/social-policy.js.
 function socialRules(){ return campaignRules().socialPolicy||null; }
 function socialCopy(){ return game.referenceData?.socialPolicyCopy||{}; }
-const SOCIAL_CHORE_BUILDINGS={palace:"pleasure_palace",lumber:"lumber_camp",mine:"miners_guild"};
-let activeSocialRate="wounded";
 function socialCaption(rate){
   return socialCopy().amounts?.[rate]||fmt(rate)+" % du salaire";
 }
 function socialPolicyHtml(c){
   const rules=c&&socialRules();
   if(!rules)return "";
-  const copy=socialCopy(),names=copy.panel,C=rules.constants;
-  const keys=["wounded",...Object.keys(SOCIAL_CHORE_BUILDINGS).filter(key=>campaignRules().buildingLevel(c,SOCIAL_CHORE_BUILDINGS[key])>0)];
-  if(!keys.includes(activeSocialRate)) activeSocialRate=keys[0];
-  const entry=key=>{
-    const injured=key==="wounded",max=injured?C.woundedMax:C.choreMax;
-    const value=injured?rules.woundedRate(c):rules.choreRate(c,key);
-    return {key,max,value,name:names[key]};
-  };
-  const nav=keys.map(key=>{
-    const {value,name}=entry(key);
-    return `<button data-qm-rate="${key}" aria-pressed="${activeSocialRate===key}"><span>${esc(name)}</span><b data-social-output="${key}">${fmt(value)} %</b></button>`;
-  });
-  const {key,max,value,name}=entry(activeSocialRate);
+  const copy=socialCopy(),C=rules.constants,key="wounded",max=C.woundedMax,value=rules.woundedRate(c),name=copy.panel[key];
   return `<div class="qm-index">
-      <h3>Blessures</h3>${nav.shift()}
-      ${nav.length?"<h3>Corvées</h3>"+nav.join(""):""}
+      <h3>Blessures</h3><button data-qm-rate="${key}" aria-pressed="true"><span>${esc(name)}</span><b data-social-output="${key}">${fmt(value)} %</b></button>
     </div>
     <div class="qm-rate">
       <img src="assets/intendance/${key}.webp" alt="">
@@ -65,8 +51,6 @@ function initializeSocialPolicy(){
   document.addEventListener("input",e=>{if(e.target.matches("[data-social-rate]"))displaySocialRate(e.target);});
   document.addEventListener("change",e=>{if(e.target.matches("[data-social-rate]"))commitSocialRate(e.target);});
   document.addEventListener("click",e=>{
-    const tab=e.target.closest("[data-qm-rate]");
-    if(tab){activeSocialRate=tab.dataset.qmRate;renderSocialPolicyPanel();return;}
     const delta=e.target.closest("[data-qm-adjust]");
     if(!delta)return;
     const input=$("qm-slider");

@@ -13,8 +13,8 @@
 //   800 px de large au plus) et mesures (trou où se loge le bouton Jour suivant, étendue de l'image) ;
 // - le bouton Jour suivant (media/hud-pack/next.png, commun à toutes les cultures) : recadré sur son disque, en WebP
 //   (prototype-web/assets/hud/next.webp) ;
-// - les six pictos des lieux de la barre du bas (Idan, 2026-11-14 : media/hud-pack/<nom>-1.png à -6.png, communs à toutes
-//   les cultures) : recadrés comme dans l'Atelier des barres, en WebP (prototype-web/assets/hud/pictos-bas/<lieu>.webp) ;
+// - les dix pictos de la barre du bas issus de media/hud-pack/ : recadrés en WebP comme dans l'Atelier des barres.
+//   Le casque Construction est livré directement dans pictos-bas/construction.webp depuis le 31/12/2026.
 // - applique les réglages d'Idan par culture (scripts/hud-bars-reglages.json, exportés de l'Atelier des barres) : la
 //   barre du haut et la barre du bas de chaque culture, calculées en bandes B (voir topLayout et bottomLayout) ;
 // - écrit prototype-web/hud-bars.js, la liste des barres et leurs mesures, lue par les deux barres du camp (screen-ui.js).
@@ -36,11 +36,13 @@ const ORNAMENT_MAX_WIDTH=800;
 // Le bouton Jour suivant : un carré de 1,12 fois le diamètre du disque, centré sur lui (voir NEXT_DISC dans styles.css).
 const NEXT_MARGIN=1.12,NEXT_SIZE=320;
 // Les pictos de la barre du bas : <nom>-<n>.png à la racine du dossier, reconnus par un mot de leur nom ; à gauche de
-// l'anneau, les six lieux, à droite les quatre actions (Idan, 2026-11-14), chacun dans l'ordre de ses numéros. Chacun est
+// l'anneau, six lieux (les maisons du pack vont au Village), à droite les quatre actions. Chacun est
 // recadré sur le carré central de PICTO_CROP de son côté (ils sont dessinés à la même échelle, sur la même toile).
 const PICTOS_OUT=path.join(ROOT,"prototype-web","assets","hud","pictos-bas");
-const BOTTOM_PICTOS=[["chateau","chateau"],["taverne","chope"],["dortoir","lit"],["marchand","balance"],["intendance","caisse"],
-  ["construction","maison"],["combat","epee"],["nouvelles","pigeon"],["journal","journal"],["discussions","bulle"]];
+// Le Village prend les maisons (Idan, 2026-12-30 : « On reprend l'icone de construction (le petit village) ») ; le casque
+// de Construction est livré directement dans pictos-bas/construction.webp (Chatty, 2026-12-31), hors du pack.
+const BOTTOM_PICTOS=[["chateau","chateau"],["village","maison"],["taverne","chope"],["dortoir","lit"],["marchand","balance"],
+  ["intendance","caisse"],["combat","epee"],["nouvelles","pigeon"],["journal","journal"],["discussions","bulle"]];
 const PICTO_CROP=960/1254,PICTO_SIZE=200;
 // Retouches d'un picto dont le dessin sort du lot (Idan, 2026-11-14 : « les épées du combat semblent décalées et un peu
 // trop grosses ») : taille, l'échelle du dessin ; haut, de combien de pixels (sur PICTO_SIZE) le remonter.

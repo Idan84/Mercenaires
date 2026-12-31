@@ -22,30 +22,37 @@
 // « Académie de la survie […] Ici rien de particulier, comme le Ludus ») l'Académie de la survie, le Labo d'alchimie,
 // la Grange du dresseur, le Palais des plaisirs (ceux qui y travaillent : la brique « ouvriers », lumber-ui.js) et le
 // Cachot (sa page : les prisonniers, dungeon-ui.js). Leurs actions (apprendre, apprivoiser, corvées, cachot) passent
-// par le menu Discuter de la fiche (full-sheet-ui.js). La Cabane et la Guilde gardent l'ancienne page pour l'instant.
+// par le menu Discuter de la fiche (full-sheet-ui.js). Puis la Cabane et la Guilde (Idan, 2026-12-30), au Village, et
+// ses six ateliers de métier (Forgeron, Tanneur… ; page « atelier_metier » : « À l’atelier » et l’amélioration).
+// Sans carte, le tableau des salles au centre, en attendant les vues de Chatty (parchemin-ui.js, tableau).
 // Les parchemins sont écrits par le template (parchemin-ui.js) d'après leurs pages (data/reference/parchemins.json) :
 // « batiment_entrainement » et « salle_entrainement », « grange » et « salle_grange » (la Grange du dresseur et ses
 // montures : barn-ui.js) ; ce module garde la navigation (salle ouverte, fenêtre, menu du lieu, Échap).
 const trainingBuildingUi=(()=>{
   let room="",plans=false;
   const rules=()=>campaignRules();
-  // Les bâtiments au gabarit : ceux que les pages « batiment_entrainement », « grange » et « cachot » listent
-  // (data/reference/parchemins.json).
-  const PAGES=new Set(["batiment_entrainement","grange","cachot"]);
+  // Les bâtiments au gabarit : ceux que les pages « batiment_entrainement », « grange », « cachot » et
+  // « atelier_metier » listent (data/reference/parchemins.json).
+  const PAGES=new Set(["batiment_entrainement","grange","cachot","atelier_metier"]);
   // Le registre des montures de la Grange (barn-ui.js), s'il est chargé.
   const barn=()=>typeof barnUi!=="undefined"?barnUi:null;
-  // La carte du bâtiment (building-map-ui.js : le Ludus, l'Académie de la survie), si elle est chargée.
+  // La carte du bâtiment (building-map-ui.js), si elle est chargée.
   const map=()=>typeof buildingMapUi!=="undefined"?buildingMapUi:null;
   const handles=code=>PAGES.has(parcheminUi.pageOf(code)?.cle);
   function reset(){ map()?.cancel();room="";plans=false;barn()?.reset(); }
   const rooms=code=>parcheminUi.rooms(code);
-  // Les décors suivent le niveau de chaque salle.
+  // Les décors suivent le niveau de chaque salle ; au Village, celui du bâtiment, sans salle ouverte (la Cabane, la
+  // Guilde, les ateliers : parchemin-ui.js, levelArt). Une salle a son propre niveau : elle n'hérite pas du décor de son
+  // bâtiment.
+  const roomFolders={ludus:"ludus",survival_academy:"academie",blade_circle:"cercle"};
   function roomBackground(c,code){
-    const folder=code==="ludus"?"ludus":code==="survival_academy"?"academie":"";
+    const hall=!room&&parcheminUi.levelArt?.(code,rules().buildingLevel(c,code),"fonds");
+    if(hall) return `url("${hall}")`;
+    const folder=roomFolders[code];
     if(!folder||!room) return "none";
     const level=rules().buildingLevel(c,room);
     if(!level) return "none";
-    const name=room.replace(/^(ludus|survival)_/,"");
+    const name=room.replace(/^(ludus|survival|blade)_/,"");
     return `url("assets/${folder}/salles/${name}-${String(level).padStart(2,"0")}.webp")`;
   }
   // Le bâtiment et ses salles : le template des parchemins (parchemin-ui.js), d'après leur page.
@@ -56,7 +63,9 @@ const trainingBuildingUi=(()=>{
     if(room) plans=false;
     const key=room||code;
     const court=!room&&map()?.has(code)?map().render(c,code,plans):"";
-    box.innerHTML=court+parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans});
+    // Sans carte (le Ludus, l'Académie en ont une), le tableau des salles au centre (parchemin-ui.js, tableau).
+    const board=map()?.has(code)?"":parcheminUi.tableau(parcheminUi.pageOf(code),{c,code,current:room||code});
+    box.innerHTML=court+parcheminUi.render(parcheminUi.pageOf(key),{c,code:key,plans})+board;
   }
   function show(key){
     room=key||"";plans=false;
@@ -91,6 +100,15 @@ const trainingBuildingUi=(()=>{
       if(!box.classList.contains("training-building")) return;
       const target=event.target.closest?.("[data-carte-salle]");
       if(target&&map()){ event.stopPropagation();map().enter(target,show);return; }
+      // Le tableau du centre : une salle, ou le bâtiment lui-même ; au Village, un de ses bâtiments.
+      const card=event.target.closest?.("[data-tableau]");
+      if(card){
+        event.stopPropagation();
+        const key=card.dataset.tableau;
+        if(buildingPageCode==="village") openBuildingPage(key);
+        else show(key===buildingPageCode?"":key);
+        return;
+      }
       const open=event.target.closest?.("[data-training-plans]"),close=event.target.closest?.("[data-training-plans-close]");
       if(!open&&!close) return;
       event.stopPropagation();

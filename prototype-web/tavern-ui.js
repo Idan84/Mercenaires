@@ -30,7 +30,9 @@ function campaignRules(){
       // Le marchand du jour (merchant-ui.js, chargé après ; doc 18).
       merchants:{morning:(state,options)=>typeof merchantRules==="function"?merchantRules().morning(state,options):null},
       // La Discrétion d'un déserteur, équipement compris, face à la Tour de guet (desertion.js).
-      statOf:(m,name)=>combatEngine().statWithGear({character:m,activeSet:1},name)});
+      statOf:(m,name)=>combatEngine().statWithGear({character:m,activeSet:1},name),
+      // Sa valeur dans une famille d'animaux, le Chapeau du dresseur compris (l'apprivoisement, taming.js).
+      animalValueOf:(m,family)=>combatEngine().animalValue({character:m,activeSet:1},family)});
   }
   return game.campaignRules;
 }
@@ -244,7 +246,11 @@ function logDayReport(report){
   if(typeof logArmorStudy==="function") logArmorStudy(report.armorStudy);
   if(typeof logArmorStudy==="function") logArmorStudy(report.poisonStudy,"poison");
   // Bûcherons (Idan, 2026-11-03) et mineurs (Idan, 2026-11-04) du jour.
-  if(typeof logCampWork==="function"){ logCampWork(report.lumber,"lumber"); logCampWork(report.mine,"mine"); logCampWork(report.palace,"palace"); }
+  if(typeof logCampWork==="function"){ logCampWork(report.lumber,"lumber"); logCampWork(report.mine,"mine"); logCampWork(report.palace,"palace");
+    // Les ateliers de métier (Idan, 2026-12-30).
+    for(const [code,done] of Object.entries(report.crafts||{})) logCampWork(done,code); }
+  // Les contrats de garde du corps et le client du jour (guard-ui.js ; Idan, 2026-12-30 : « Ca arrive en notification »).
+  if(typeof logGuardMorning==="function") logGuardMorning(report.guard);
   // Le marchand du jour (doc 18).
   if(typeof logMerchantMorning==="function") logMerchantMorning(report.merchant);
   // Le rapport des lieutenants (Idan, 2026-10-25) : une pop-up par demande de la veille.

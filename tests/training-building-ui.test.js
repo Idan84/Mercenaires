@@ -286,13 +286,12 @@ run('openBuildingPage("terror_cave")');
 html=box.innerHTML;
 assert.doesNotMatch(html,/stn-detail|cd-titre/);
 assert.match(html,/<b>Améliorer la Caverne<\/b>/);
-// La Cabane et la Guilde (Chatty, Idan84/Mercenaires#1153 et #1154), puis cinq ateliers (#1157 à #1161) : de simples
-// lieux de travail, sans salle (Idan, 2026-12-31) ; leur fond suit le niveau du bâtiment, de 01 à 10, et leur vignette
-// est au tableau du Village ; rien au niveau 0. Ni tableau de salles, ni « Construire une salle », ni « À
-// l'entraînement » : leurs ouvriers. L'Ébéniste attend ses visuels : la case d'attente.
-assert.equal(run(`parcheminUi.levelArt("cabinetmaker",3,"fonds")`),null);
+// La Cabane et la Guilde (Chatty, Idan84/Mercenaires#1153 et #1154), puis les six ateliers (#1157 à #1161, #1163) : de
+// simples lieux de travail, sans salle (Idan, 2026-12-31) ; leur fond suit le niveau du bâtiment, de 01 à 10, et leur
+// vignette est au tableau du Village ; rien au niveau 0. Ni tableau de salles, ni « Construire une salle », ni « À
+// l'entraînement » : leurs ouvriers.
 const campRows=JSON.parse(fs.readFileSync(path.join(web,"..","data","reference","camp-buildings.json"),"utf8")).rows;
-for(const code of ["lumber_camp","miners_guild","blacksmith","tailor","tanner","jeweler","pyrotechnist"]){
+for(const code of ["lumber_camp","miners_guild","cabinetmaker","blacksmith","tailor","tanner","jeweler","pyrotechnist"]){
   assert.equal(run(`parcheminUi.levelArt("${code}",0,"fonds")`),null);
   for(let n=1;n<=10;n++){
     levels[code]=n;

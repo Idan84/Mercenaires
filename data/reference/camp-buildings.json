@@ -1625,7 +1625,7 @@
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "l’Ébéniste",
       "image_amelioration": null,
-      "image_construction": null,
+      "image_construction": "assets/village/cartes/cabinetmaker-10.webp",
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": {

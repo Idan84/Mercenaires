@@ -97,7 +97,7 @@
     },
     {
       "key": "xp_travail",
-      "source": "L'XP gagnée par chaque ouvrier, chaque matin de travail, par caractéristique ou compétence (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! » ; 2026-12-31 : le Forgeron, le Pyrotechnicien, en plus de l'XP du métier) ; null = aucune"
+      "source": "L'XP gagnée par chaque ouvrier, chaque matin de travail, par caractéristique ou compétence (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! » ; 2026-12-31 : les six ateliers de métier, en plus de l'XP du métier) ; null = aucune"
     }
   ],
   "rows": [
@@ -1625,7 +1625,9 @@
         "matiere": "Bois",
         "chez": "chez l’Ébéniste"
       },
-      "xp_travail": null
+      "xp_travail": {
+        "Bâtons": 5
+      }
     },
     {
       "code": "blacksmith",
@@ -1719,7 +1721,9 @@
         "matiere": "Tissu",
         "chez": "chez le Couturier"
       },
-      "xp_travail": null
+      "xp_travail": {
+        "Dextérité": 5
+      }
     },
     {
       "code": "enchanter",
@@ -1775,7 +1779,9 @@
         "matiere": "Bijoux",
         "chez": "chez le Bijoutier"
       },
-      "xp_travail": null
+      "xp_travail": {
+        "Perception": 5
+      }
     },
     {
       "code": "tanner",
@@ -1805,7 +1811,9 @@
         "matiere": "Cuir",
         "chez": "chez le Tanneur"
       },
-      "xp_travail": null
+      "xp_travail": {
+        "Fouet": 5
+      }
     }
   ],
   "row_count": 64

@@ -162,10 +162,16 @@ const tanner=rules.craftWorkers.tanner;
 c.skills.craft["Travail du cuir"]=50;
 assert.equal(tanner.send(state,c.id).accepted,true);
 [morning]=rules.advanceTime(state,1);
-assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold,w.xp]),[[100,100,{"Travail du cuir":50}]]);
+assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold,w.xp]),[[100,100,{Fouet:5,"Travail du cuir":50}]]);
 assert.equal(matterOf(tanner.entryOf(state,c.id).next.item),"Cuir");
-// Le Pyrotechnicien : +5 en Armes à feu (la catégorie), en plus de l'XP du métier (Idan, 2026-12-31).
-assert.deepEqual(rules.craftWorkers.pyrotechnist.xpGains,{"Armes à feu":5});
+// Chaque atelier : +5 en plus de l'XP du métier (Idan, 2026-12-31) ; des noms qui existent sur la fiche.
+const BONUS={blacksmith:{"Marteau de guerre":5},pyrotechnist:{"Armes à feu":5},cabinetmaker:{"Bâtons":5},
+  tailor:{"Dextérité":5},tanner:{"Fouet":5},jeweler:{"Perception":5}};
+assert.deepEqual(Object.fromEntries(Lumber.CRAFTS.map(code=>[code,rules.craftWorkers[code].xpGains])),BONUS);
+for(const gains of Object.values(BONUS)) for(const name of Object.keys(gains))
+  assert.ok(name in c.stats||Object.values(c.skills).some(g=>name in g),name+" : sur la fiche");
+// L'Alchimiste et l'Enchanteur : mis de côté (« on va faire des regles un peu différentes »).
+assert.deepEqual(["alchemy_lab","enchanter"].map(code=>reference.campBuildings.rows.find(r=>r.code===code).metier),[null,null]);
 
 // Le retirer : libre ; son cumul est perdu.
 assert.equal(forge.withdraw(state,b.id).ok,true);

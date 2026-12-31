@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 554,
+  "row_count": 560,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -4464,6 +4464,54 @@
       "description": "Niveau du Village au début d'une partie (Idan, 2026-12-30 : « au début, elle est de 1 ») ; il compte dans la chance des contrats de garde du corps.",
       "formule": "Village",
       "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — part de blessés",
+      "code": "camp.advice.wounded_share",
+      "description": "Au moins cette part de blessés dans la compagnie (les prisonniers ne comptent pas) : l’intendant conseille d’abord le Dispensaire (Idan, 2026-12-31 : « Oui, code avec ces seuils »).",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 0.2,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — part de fatigués",
+      "code": "camp.advice.fatigued_share",
+      "description": "Au moins cette part de fatigués dans la compagnie : l’intendant conseille les Bains chauds, après les blessés.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 0.3,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — jours depuis une désertion",
+      "code": "camp.advice.desertion_days",
+      "description": "Une désertion depuis au plus ce nombre de jours : l’intendant conseille la Tour de guet, après les blessés et les fatigués.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 15,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — jours de solde en caisse",
+      "code": "camp.advice.cash_days",
+      "description": "Moins que ce nombre de jours de solde dans la caisse (l’or ÷ la solde d’une journée) : l’intendant conseille ce qui rapporte (building-advice.json, cash), le moins cher en or d’abord.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — Intendance pour les talents",
+      "code": "camp.advice.intendance_talents",
+      "description": "Dès cette Intendance, l’intendant voit aussi les talents qui attendent une salle ; en dessous, les besoins du camp seulement.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 40,
+      "version": "V1"
+    },
+    {
+      "nom": "Conseil de construction — Intendance pour les comptes",
+      "code": "camp.advice.intendance_accounts",
+      "description": "Dès cette Intendance, l’intendant conseille d’abord ce qu’on peut payer, sinon ce qu’il faut mettre de côté ; en dessous, il peut conseiller ce qu’on ne peut pas payer.",
+      "formule": "Conseil de construction de l’intendant",
+      "valeur": 70,
       "version": "V1"
     }
   ]

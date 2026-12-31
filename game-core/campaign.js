@@ -62,10 +62,12 @@
   const guardContracts=typeof module!=="undefined"&&module.exports?require("./guard-contracts.js"):root.MercenairesGuardContracts;
   // Les rôles (Idan, 2026-12-30) : officier, travail ou entraînement, un seul à la fois.
   const roles=typeof module!=="undefined"&&module.exports?require("./roles.js"):root.MercenairesRoles;
-  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars,words,bodySize,tavernModule,guardContracts,roles);
+  // Le conseil de construction de l'intendant (Idan, 2026-12-31 ; facultatif hors du jeu).
+  const buildingAdvice=typeof module!=="undefined"&&module.exports?require("./building-advice.js"):root.MercenairesBuildingAdvice;
+  const api=factory(history,regeneration,training,study,posts,armorPorts,armorStudy,lumber,agenda,dungeon,desertion,salaryReview,socialPolicy,stables,taming,canteen,memorial,duel,cellar,debts,mutiny,usurer,progressHistory,ledger,itemValue,villageMarket,stars,words,bodySize,tavernModule,guardContracts,roles,buildingAdvice);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesCampaign=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words,BodySize,TavernModule,GuardContracts,Roles){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Regeneration,Training,Study,Posts,ArmorPorts,ArmorStudy,Lumber,Agenda,Dungeon,Desertion,SalaryReview,SocialPolicy,Stables,Taming,Canteen,Memorial,Duel,Cellar,Debts,Mutiny,Usurer,ProgressHistory,Ledger,ItemValue,VillageMarket,Stars,Words,BodySize,TavernModule,GuardContracts,Roles,BuildingAdvice){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les tirages au hasard (random.js).
@@ -2162,6 +2164,43 @@
       return rosterOf(state).find(m=>m.id===state.company.intendantId)||null;
     }
 
+    // Le conseil de construction de l'intendant (Idan, 2026-12-31 ; règles : building-advice.js). codes : les cartes des
+    // listes de Construction (camp-buildings-ui.js) ; slaves : le prix avec des esclaves, si on les a choisis. Seulement
+    // celles qu'on peut lancer (ni chantier, ni niveau du bâtiment requis, ni autre salle du bâtiment en chantier).
+    // Les talents : les salles d'entraînement construites (sans les ailes des animaux ni le Mémorial) et celles qu'on
+    // peut lancer ; chacun y vaut ce que la salle travaille (school-training.js, valueOf). La compagnie, sans les
+    // prisonniers ; le capitaine compte pour le rang, pas comme talent. null sans intendant.
+    const adviceRules=BuildingAdvice?BuildingAdvice.createBuildingAdviceRules({reference}):null;
+    function buildingAdvice(state,codes,{slaves=false}={}){
+      const steward=intendantOf(state);
+      if(!steward||!adviceRules) return null;
+      const company=state.company,have=key=>Number(company[key])||0,candidates=[];
+      for(const code of codes||[]){
+        const next=buildingWork(state,code)?null:nextBuildingLevel(state,code);
+        if(!next||next.locked||next.busy) continue;
+        const cost=buildCostFor(next,slaves);
+        const missing={gold:Math.max(0,cost.gold-have("gold")),wood:Math.max(0,(Number(cost.wood)||0)-have("wood")),
+          stone:Math.max(0,(Number(cost.stone)||0)-have("stone"))};
+        candidates.push({code,level:next.level,gold:cost.gold,missing,affordable:!missing.gold&&!missing.wood&&!missing.stone,
+          adds:buildingPlacesAt(code,next.level)-buildingPlacesAt(code,next.level-1)});
+      }
+      const members=rosterOf(state).filter(m=>!m.dungeon);
+      const placeOf=row=>({code:row.code,school:row.ecole||null,trains:row.entraine||row.ecole||(row.code===SCHOOL_HALL?"Puissance magique":null)});
+      const places=[
+        ...trainingRooms(state).filter(r=>!r.animal&&r.code!==MEMORIAL.code)
+          .map(r=>({code:r.code,room:r,open:roomPlacesUsed(state,r.code)<r.places})),
+        ...candidates.map(c=>CAMP_BUILDINGS.get(c.code)).filter(row=>!buildingLevel(state,row.code)&&hasPlaces(row)&&!animalWing(row))
+          .map(row=>({code:row.code,room:placeOf(row),open:false}))];
+      const value=(m,room)=>schoolTraining?schoolTraining.valueOf(m,room):0;
+      const lastDesertion=Math.max(-Infinity,...(company.deserters||[]).map(d=>Number(d.day)).filter(Number.isFinite));
+      return adviceRules.advise({intendance:Number(steward.skills?.camp?.Intendance)||0,candidates,places,
+        members:members.map(m=>({id:m.id,room:trainingRoomOf(state,m),counts:m.id!==company.captainId,
+          values:Object.fromEntries(places.map(p=>[p.code,value(m,p.room)]))})),
+        camp:{count:members.length,wounded:members.filter(isWounded).length,
+          fatigued:members.filter(m=>m.recovery?.kind==="fatigued").length,
+          daysSinceDesertion:Number.isFinite(lastDesertion)?state.day-lastDesertion:null,gold:have("gold"),payroll:payroll(state)}});
+    }
+
     // Bilan de fin de mission appliqué à la compagnie (10-mission-time §7 et §8, décisions Idan du 2026-10-03) :
     // les morts quittent la compagnie, les blessés et les fatigués deviennent indisponibles,
     // la prime de mission de chaque survivant sous contrat est payée, et la mort du capitaine met fin à la partie.
@@ -2340,7 +2379,7 @@
       signCandidate,
       offerToCandidate,
       askTavernkeeper,
-      intendantOf,
+      intendantOf,buildingAdvice,adviceRules,
       medicOf,medicCareFactor,medicRenown,
       isAvailable,
       canJoinExpedition,

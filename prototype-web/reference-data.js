@@ -42,6 +42,7 @@ const REFERENCE_FILES = {
   guardContractCopy: "guard-contract-copy.json",
   requirementTags: "requirement-tags.json",
   guardContractLevels: "guard-contract-levels.json",
+  buildingAdvice: "building-advice.json",
   guardContractTexts: "guard-contract-texts.json",
   guardContractPhrases: "guard-contract-phrases.json",
   campBuildingLevelTitles: "camp-building-level-titles.json",

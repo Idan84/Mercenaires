@@ -471,6 +471,7 @@
       "accroche": null,
       "briques": [
         "fermer_liste_construction",
+        "conseil_construction",
         "esclaves",
         {
           "menu": [

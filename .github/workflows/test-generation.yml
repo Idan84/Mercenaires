@@ -240,6 +240,7 @@ jobs:
       - run: node tests/ledger.test.js
       - run: node tests/steward.test.js
       - run: node tests/steward-advice.test.js
+      - run: node tests/building-advice.test.js
       - run: node tests/sling-force.test.js
       - run: node tests/combat-style.test.js
       - run: node tests/steward-ui.test.js
@@ -302,6 +303,7 @@ jobs:
       - run: node --check game-core/regeneration.js
       - run: node --check game-core/camp-posts.js
       - run: node --check game-core/steward-advice.js
+      - run: node --check game-core/building-advice.js
       - run: node --check game-core/combat-style.js
       - run: node --check game-core/armor-ports.js
       - run: node --check game-core/equipment-compare.js

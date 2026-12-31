@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "name": "building-advice",
+  "description": "Le conseil de construction de l’intendant (Idan, 2026-12-31 : « Pour l'intendant, faudrait qu'il puisse nous conseiller le meilleur batiment ou salle à consturire » ; « J'aime bien 1+2+3+4 » ; « Oui, code avec ces seuils »). Les besoins du camp, dans l’ordre où il les regarde, et les lieux qui y répondent (camp-buildings.json, code) ; puis les phrases du conseil, sous le titre de la liste (« Conseil de … », le titre du conseil de la fiche : character-sheet-copy.json, camp.conseil.titre). Dans les phrases : {action} « Construisons » ou « Améliorons », {lieu} (dans_la_phrase, sinon le nom du lieu), {part} (en %), {jours}, {talents}, {manque}. Seuils et flair : formula-constants.json (camp.advice.*). Règles : game-core/building-advice.js ; doc 11, « Le conseil de construction de l’intendant ». Phrases à réécrire par Idan ou Chatty.",
+  "columns": [
+    {
+      "key": "code",
+      "source": "Le besoin, ou la phrase"
+    },
+    {
+      "key": "besoin",
+      "source": "Ce que c’est, en clair"
+    },
+    {
+      "key": "lieux",
+      "source": "Les lieux qui répondent au besoin (camp-buildings.json, code), dans l’ordre ; [] : une phrase seulement"
+    },
+    {
+      "key": "phrase",
+      "source": "La phrase de l’intendant"
+    }
+  ],
+  "row_count": 9,
+  "rows": [
+    {
+      "code": "wounded",
+      "besoin": "Au moins camp.advice.wounded_share de blessés dans la compagnie (les prisonniers ne comptent pas)",
+      "lieux": [
+        "dispensary"
+      ],
+      "phrase": "{action} {lieu} : {part} % de la compagnie est blessée."
+    },
+    {
+      "code": "fatigued",
+      "besoin": "Au moins camp.advice.fatigued_share de fatigués dans la compagnie",
+      "lieux": [
+        "baths"
+      ],
+      "phrase": "{action} {lieu} : {part} % de la compagnie est fatiguée."
+    },
+    {
+      "code": "desertion",
+      "besoin": "Une désertion ces camp.advice.desertion_days derniers jours",
+      "lieux": [
+        "watchtower"
+      ],
+      "phrase": "{action} {lieu} : quelqu’un a déserté ces {jours} derniers jours."
+    },
+    {
+      "code": "cash",
+      "besoin": "Moins de camp.advice.cash_days jours de solde dans la caisse ; ce qui rapporte, le moins cher en or d’abord",
+      "lieux": [
+        "pleasure_palace",
+        "lumber_camp",
+        "miners_guild",
+        "cabinetmaker",
+        "blacksmith",
+        "pyrotechnist",
+        "tailor",
+        "jeweler",
+        "tanner"
+      ],
+      "phrase": "{action} {lieu} : la caisse ne tiendra pas {jours} jours de solde."
+    },
+    {
+      "code": "talent",
+      "besoin": "Un talent attend cette salle (pas construite, ou pleine)",
+      "lieux": [],
+      "phrase": "{action} {lieu} : un de nos mercenaires y serait à sa place."
+    },
+    {
+      "code": "talents",
+      "besoin": "Plusieurs talents attendent cette salle (au plus les places que son niveau ajoute)",
+      "lieux": [],
+      "phrase": "{action} {lieu} : {talents} de nos mercenaires y seraient à leur place."
+    },
+    {
+      "code": "save",
+      "besoin": "Ajouté au conseil quand on ne peut pas le payer (Intendance camp.advice.intendance_accounts et plus)",
+      "lieux": [],
+      "phrase": "Mettons de côté : il nous manque {manque}."
+    },
+    {
+      "code": "none",
+      "besoin": "Rien ne presse",
+      "lieux": [],
+      "phrase": "Rien ne presse, Capitaine."
+    },
+    {
+      "code": "no_intendant",
+      "besoin": "La carte, sans intendant nommé (grisée)",
+      "lieux": [],
+      "phrase": "Aucun intendant"
+    }
+  ]
+}

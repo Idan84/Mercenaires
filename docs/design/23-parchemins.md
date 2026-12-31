@@ -43,7 +43,8 @@ Construction (sa carte, la bulle de son nom). Ne pas tout dire est un choix (Ida
 encyclopédie.
 
 **L'accroche**, seule exception : une phrase de la page (`accroche`), en italique fin, sous le titre ; aujourd'hui,
-Construction (Idan, 2026-12-31 : « Alors Capitaine, on bâtit quoi aujourd'hui ? - Police fine en italique »).
+Construction (Idan, 2026-12-31 : « Alors Capitaine, on bâtit quoi aujourd'hui ? - Police fine en italique »). Le
+conseil de l'intendant prend la même forme sous le titre d'une liste de Construction (brique `conseil_construction`).
 
 Les lignes d'effet du lieu (`camp-buildings.json`, `effets_niveau`) restent hors des parchemins : la ligne d'état des
 salles (Construction) et le journal du matin. Leurs variables, tirées des règles (une ligne dont une variable n'a pas
@@ -105,7 +106,8 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `amelioration_batiments` | « Bâtiments à améliorer », leur nombre (le Dortoir compris) ; ouvre sa liste | Jamais | Les bâtiments bâtis, sauf au niveau maximal |
 | `construction_salles` | « Salles à construire », leur nombre ; ouvre sa liste | Jamais (grisée sans salle, « Aucune ») | Les salles des bâtiments bâtis, la Cantine et la Cave |
 | `amelioration_salles` | « Salles à améliorer », leur nombre ; ouvre sa liste | Jamais (grisée sans salle) | Les salles bâties, sauf au niveau maximal |
-| `conseil_intendant` | « Demander conseil à son intendant », grisé : à venir | Jamais | — |
+| `conseil_intendant` | « Demander conseil à son intendant » (Idan, 2026-12-31) ; dessous, le nom de l'intendant, ou « Rien ne presse, Capitaine. » quand c'est son conseil ; au clic, la liste de la carte qu'il conseille s'ouvre à sa page et à son onglet | Jamais ; grisée « Aucun intendant » sans intendant | `building-advice.json`, les règles (`game-core/building-advice.js`, doc 11) |
+| `conseil_construction` | La raison de son conseil, sous le titre de la liste, comme l'accroche : « **Conseil de Marcel** — Construisons le dispensaire : 30 % de la compagnie est blessée. » ; la carte conseillée, dans le cadre capitaine | Pas de conseil demandé aujourd'hui, ou une autre liste ouverte | `building-advice.json`, `character-sheet-copy.json` (`camp.conseil.titre`) |
 | `fermer_liste_construction` | La croix de la liste de Construction | Jamais | — |
 | `liste_construction` | La liste ouverte en grand : trois grandes cartes par page entre deux flèches ; chacune, l'image du lieu à son dernier niveau (l'effet Big Mac), son nom, ce que le niveau apporte (à améliorer, le niveau visé devant), son prix ou son chantier, le bouton capitaine (« Construire », « Améliorer ») ; les salles, un onglet par bâtiment ; le Dortoir en tête des bâtiments à améliorer, qui ouvre son parchemin Construction | Aucune liste ouverte | `camp-buildings.json` (`image_construction`), les règles (chantier, prix, condition) |
 | `filet` | Le filet de la charte, effilé aux deux bouts | Jamais | — |
@@ -130,7 +132,7 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `dortoir` | Le Dortoir (div, sans header ; sous-titre `sous_titre_dortoir`) | `jauge_dortoir`, `quartiers_dortoir`, `lieutenants_dortoir`, `filet`, groupe (`mes_mercenaires`, `construction_dortoir`) |
 | `construction_dortoir` | Le parchemin Construction du Dortoir (sans sous-titre) | `fermer_construction`, `chantier_dortoir`, `esclaves`, groupe (`agrandir_dortoir`, `ameliorer_dortoir`, `quartier_dortoir`, `chambre_vip`) |
 | `construction` | Construction (div, titre « Construction », sans sous-titre ; l'accroche « Alors, Capitaine, on bâtit quoi aujourd'hui ? »), sur le fond de Chatty | groupe (`construction_batiments`, `amelioration_batiments`, `construction_salles`, `amelioration_salles`, `conseil_intendant`) |
-| `construction_liste` | La liste ouverte en grand, sur toute la largeur à droite (son titre : celui de la liste ; sans sous-titre) | `fermer_liste_construction`, `esclaves`, groupe (`liste_construction`) |
+| `construction_liste` | La liste ouverte en grand, sur toute la largeur à droite (son titre : celui de la liste ; sans sous-titre) | `fermer_liste_construction`, `conseil_construction`, `esclaves`, groupe (`liste_construction`) |
 | `atelier` | L'atelier du Village sans métier : l'Enchanteur (sans sous-titre) | aucune pour l'instant |
 | `atelier_metier` | Les six ateliers de métier du Village : Ébéniste, Forgeron, Pyrotechnicien, Couturier, Bijoutier, Tanneur (au gabarit des bâtiments d'entraînement, doc 11) | menu (`ouvriers` : « À l’atelier », `fabriquer`), `ameliorer` |
 | `village` | Le Village (titre « Village », sans sous-titre) ; tableau : la Cabane du bûcheron, la Guilde des mineurs, le Labo d'alchimie, puis les sept ateliers | aucune pour l'instant |

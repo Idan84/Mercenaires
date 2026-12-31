@@ -2492,6 +2492,11 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="comp
 .construction-texte p{margin:4px 0 0;min-height:2.5em;font:italic 19px/1.25 var(--police-texte);color:var(--encre-2)}
 .construction-prix{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;min-height:26px}
 .cap-btn.construction-bouton{max-width:100%;margin-top:auto}
+/* La carte que l'intendant conseille (camp-buildings-ui.js, askConstructionAdvice) : dans le cadre capitaine, la baguette
+   du bouton capitaine (.hc-baguette, plus bas), sans fond de couleur (Idan : « Cadre capitaine veut pas dire fond de
+   couleur »). */
+.construction-carte--conseil{position:relative}
+.construction-carte--conseil::after{content:""}
 /* Le parchemin à gauche de l'écran, comme sur la maquette, hors de la colonne centrale du camp (1 200 px). */
 /* Deux largeurs de parchemin (Idan, 2026-12-25 : « Deux largeurs ») : 580 px pour un bâtiment, 420 px pour une salle
    et pour l'École (son décor a la porte de la Salle de la Vie à gauche). */
@@ -3406,7 +3411,7 @@ body[data-screen="camp"][data-camp-scene="mercenaries"]::before{background-image
    sans ornements. */
 .hover-card--keeper{--hc-pan:22px;box-shadow:none;clip-path:polygon(var(--hc-pan) 0,calc(100% - var(--hc-pan)) 0,100% var(--hc-pan),100% calc(100% - var(--hc-pan)),calc(100% - var(--hc-pan)) 100%,var(--hc-pan) 100%,0 calc(100% - var(--hc-pan)),0 var(--hc-pan))}
 #tavern-talk-card{filter:drop-shadow(0 22px 26px rgba(0,0,0,.72))}
-.hc-baguette{position:absolute;z-index:3;inset:-.8px;box-sizing:border-box;border-style:solid;border-width:27px;border-image:url("assets/kit/boutons/bouton-cadre.webp") 100 / 27px stretch;pointer-events:none}
+.hc-baguette,.construction-carte--conseil::after{position:absolute;z-index:3;inset:-.8px;box-sizing:border-box;border-style:solid;border-width:27px;border-image:url("assets/kit/boutons/bouton-cadre.webp") 100 / 27px stretch;pointer-events:none}
 .hover-card--keeper .hc-banner{background:url("assets/creation/velours-brun.webp") center/cover,#402e1e}
 /* La page du tavernier (le faux easter egg) : ses 3 ou 4 paragraphes, à l'encre de la fiche, justifiés comme un
    communiqué officiel ; ils tiennent dans la page sans défiler (texte d'environ 1 200 signes). À droite, la marge passe

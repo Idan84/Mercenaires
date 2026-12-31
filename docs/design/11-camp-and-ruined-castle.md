@@ -24,8 +24,7 @@ l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
   Capitaine, on bâtit quoi aujourd'hui ? », en italique fin (doc 23).
 - **Cinq cartes** (Idan : « On y met 4 boutons à gauche ») : **Bâtiments à construire**, **Bâtiments à améliorer**,
   **Salles à construire**, **Salles à améliorer**, chacune avec son nombre ; une liste vide est grisée. Puis
-  **Demander conseil à son intendant** (« On ajoute un 5ème bouton à gauche »), grisé : ce qu'il conseille reste à
-  définir.
+  **Demander conseil à son intendant** (« On ajoute un 5ème bouton à gauche »), voir plus bas.
 - **Chaque liste s'ouvre en grand**, sur toute la largeur à droite (« Les s'ouvrent en grand sur tout la largeur ») ;
   un second clic ou la croix la referme. **Trois grandes cartes par page**, une flèche de chaque côté (« On fait 3
   grandes cartes par page avec des fleches de slider »). Chaque carte : en haut, **l'image du lieu à son dernier
@@ -46,6 +45,45 @@ l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
   nomme. La Cantine s'améliore aussi sur son écran.
 - **Les nominations quittent la fenêtre** : chaque poste se nomme sur la page de son bâtiment, l'intendant à
   l'Intendance (§16) ; **les lieutenants**, au Dortoir (§4).
+
+#### Le conseil de construction de l'intendant (Idan, 2026-12-31)
+
+« Pour l'intendant, faudrait qu'il puisse nous conseiller le meilleur batiment ou salle à consturire » ; sur les quatre
+idées proposées : « J'aime bien 1+2+3+4. Et ça nous echaufferas pour les conseils du Comex que je veux en plus » ; les
+seuils : « Oui, code avec ces seuils ». Règles : `game-core/building-advice.js` (un module à part, que les conseils du
+Comex reprendront) ; seuils : `formula-constants.json` (`camp.advice.*`) ; besoins, lieux et phrases :
+`building-advice.json`.
+
+- **Parmi quoi** : les cartes des quatre listes qu'on peut lancer aujourd'hui : ni chantier en cours, ni niveau du
+  bâtiment requis, ni autre salle du même bâtiment en chantier. Le Dortoir n'en fait pas partie.
+- **1. Les besoins du camp d'abord**, dans cet ordre ; la compagnie compte sans les prisonniers du Cachot :
+
+  | Besoin | Seuil | Il conseille |
+  |---|---|---|
+  | Blessés | au moins 20 % de la compagnie | le Dispensaire |
+  | Fatigués | au moins 30 % | les Bains chauds |
+  | Désertion | une désertion ces 15 derniers jours | la Tour de guet |
+  | Caisse | moins de 10 jours de solde (l'or ÷ la solde d'une journée) | ce qui rapporte, le moins cher en or d'abord : le Palais, la Cabane, la Guilde, les ateliers |
+
+  Un lieu au niveau maximal ou en chantier ne se conseille pas : il passe au besoin suivant.
+- **2. Les talents sans salle ensuite.** Chacun a sa meilleure salle d'entraînement, comme pour le conseil de la fiche
+  (rang dans la compagnie × valeur, voir « Le conseil de l'intendant », §16), parmi les salles construites et celles
+  qu'on peut lancer ; les ailes des animaux et le Mémorial n'en sont pas. Il compte s'il n'y est pas déjà et qu'elle
+  n'est pas construite, ou qu'elle est pleine ; une place libre, il n'y a qu'à l'y mettre. Le capitaine ne compte pas
+  comme talent. La carte qui en attend le plus l'emporte, et compte au plus les places que son niveau ajoute (une
+  salle neuve : une place) ; à égalité, celle qui en attend le plus sans ce plafond, puis l'ordre des cartes.
+- **3. Les comptes** : parmi ce qui précède, la première carte qu'on peut payer (avec ou sans esclaves, selon la
+  case). S'il n'y en a aucune, la première quand même, et ce qu'il faut mettre de côté : « Mettons de côté : il nous
+  manque 295 PO. »
+- **4. Le flair, par son Intendance** : sous 40, les besoins seulement ; dès 40, les talents aussi ; dès 70, les
+  comptes. Sous 70, il peut conseiller ce qu'on ne peut pas payer.
+- **Rien de tout ça** : « Rien ne presse, Capitaine. », sous le titre de sa carte. **Sans intendant**, la carte est
+  grisée : « Aucun intendant ».
+- **À l'écran** : au clic, la liste de la carte conseillée s'ouvre à sa page (et à l'onglet de son bâtiment, pour une
+  salle) ; la carte est dans le cadre capitaine (la baguette du bouton capitaine), et sa raison sous le titre de la
+  liste, en italique fin comme l'accroche : « **Conseil de Ragash** — Construisons le dispensaire : 29 % de la
+  compagnie est blessée. » Le conseil vaut pour le jour où on l'a demandé, jusqu'au prochain chantier ou au choix
+  d'une autre liste. Les phrases (`building-advice.json`) sont à réécrire par Idan ou Chatty.
 
 ### Le prix des chantiers (Idan, 2026-12-24)
 

@@ -241,12 +241,18 @@ for(const code of ["lumber_camp","miners_guild"]) assert.equal(run(`trainingBuil
 // Le Cercle : la carte du Maître des lames ; rien sous le niveau (la paie des gardes du corps est dans la phrase
 // « Améliorer » et le journal).
 levels.blade_circle=2;effects={bodyguardPay:.1};
+levels.blade_long=1;levels.blade_single=2;
 run('openBuildingPage("blade_circle")');
 html=box.innerHTML;
 assert.equal(classes["training-building"],true);
 assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><\/div>/);
 assert.match(html,/<span class="cd-titre">Maître des lames<\/span>/);
 assert.match(html,/data-presence-open="blade_circle"/);
+assert.match(html,/assets\/cercle\/palais-02\.webp/);
+assert.match(html,/assets\/cercle\/miroirs-01\.webp/);
+assert.match(html,/assets\/cercle\/the-02\.webp/);
+assert.deepEqual([...html.matchAll(/data-carte-salle="([^"]+)"/g)].map(m=>m[1]),["blade_long","blade_single"]);
+delete levels.blade_long;delete levels.blade_single;
 assert.match(html,/<b>Améliorer le Cercle<\/b><small>Garde du corps mieux payée<\/small>/);
 click("[data-training-plans]");
 assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),

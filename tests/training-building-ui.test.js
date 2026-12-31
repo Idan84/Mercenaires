@@ -19,6 +19,8 @@ const rules={
   // Les places à un niveau donné (campaign.js) : la brique « Améliorer » dit celles que le niveau suivant ajoute.
   buildingPlacesAt:(key,level)=>level>0?1+Math.floor(level/2):0,
   trainingRooms:()=>Object.keys(levels).filter(k=>levels[k]).map(code=>({code,building:"ludus",label:code})),captainTraining:()=>null,
+  // L'affectation (Idan, 2026-12-30) : personne d'affecté.
+  roomAssignees:()=>[],roomPlacesUsed:()=>0,schoolEntryOf:()=>null,trainingRoomOf:()=>null,canAssignTraining:()=>({ok:true}),
   // Une salle à la fois (campaign.js) : la salle du Ludus en chantier, et busy pour les autres.
   roomInWork(c,parent,except=null){
     const code=rows.filter(r=>r.requiert===parent).map(r=>r.code).find(key=>key!==except&&work[key]);
@@ -132,35 +134,27 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 assert.equal(run("trainingBuildingUi.back()"),false);
 
 // Chaque fond référencé doit exister. Une salle absente ne charge aucune illustration.
-levels.ludus=10;
-for(const name of ["force","endurance","speed","dodge","constitution"]){
-  const key="ludus_"+name;
-  for(let n=0;n<=10;n++){
-    levels[key]=n;
-    room(key);
-    const asset=`assets/ludus/salles/${name}-${String(n).padStart(2,"0")}.webp`;
-    assert.equal(box.style["--fond-salle"],n?`url("${asset}")`:"none");
-    if(n) assert.ok(fs.existsSync(path.join(web,asset)),asset);
+for(const [building,folder,prefix,names] of [
+  ["ludus","ludus","ludus",["force","endurance","speed","dodge","constitution"]],
+  ["blade_circle","cercle","blade",["long","dual","short","single"]],
+  ["survival_academy","academie","survival",["fire","cold","lightning","stealth","poison"]]
+]){
+  levels[building]=10;
+  run(`openBuildingPage("${building}")`);
+  for(const name of names){
+    const key=prefix+"_"+name;
+    for(let n=0;n<=10;n++){
+      levels[key]=n;
+      room(key);
+      const asset=`assets/${folder}/salles/${name}-${String(n).padStart(2,"0")}.webp`;
+      assert.equal(box.style["--fond-salle"],n?`url("${asset}")`:"none");
+      if(n) assert.ok(fs.existsSync(path.join(web,asset)),asset);
+    }
+    delete levels[key];
   }
-  delete levels[key];
+  room("hall");
+  assert.equal(box.style["--fond-salle"],"none");
 }
-room("hall");
-
-levels.survival_academy=10;
-run('openBuildingPage("survival_academy")');
-for(const name of ["fire","cold","lightning","stealth","poison"]){
-  const key="survival_"+name;
-  for(let n=0;n<=10;n++){
-    levels[key]=n;
-    room(key);
-    const asset=`assets/academie/salles/${name}-${String(n).padStart(2,"0")}.webp`;
-    assert.equal(box.style["--fond-salle"],n?`url("${asset}")`:"none");
-    if(n) assert.ok(fs.existsSync(path.join(web,asset)),asset);
-  }
-  delete levels[key];
-}
-room("hall");
-assert.equal(box.style["--fond-salle"],"none");
 // La carte de l'Académie (building-map-ui.js, data/reference/building-maps.json), comme la cour du Ludus : le décor de
 // son niveau, ses salles construites à leur niveau, rien pour une salle à 0 ; l'Académie 10 avec le Placard 1 et
 // l'Assommoir 8 (recette de Chatty) ; les ombres et la coupe à y = 970 ; pas de blason (Idan, 2026-12-28 : « Si tu
@@ -234,22 +228,36 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 
 // Les autres bâtiments qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
 // bâtiments ») ; ceux qui ont une fonction en plus gardent leur page pour l'instant.
-// Puis l'Académie, le Labo, la Grange, le Palais et le Cachot (Idan, 2026-12-26) ; pas encore la Cabane ni la Guilde.
-for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon"])
+// Puis l'Académie, le Labo, la Grange, le Palais et le Cachot (Idan, 2026-12-26) ; puis la Cabane et la Guilde, au Village
+// (Idan, 2026-12-30), et ses six ateliers de métier (page atelier_metier) ; pas l'Enchanteur, qui n'en a pas.
+for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon",
+  "lumber_camp","miners_guild","cabinetmaker","blacksmith","pyrotechnist","tailor","jeweler","tanner"])
   assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
-for(const code of ["lumber_camp","miners_guild"]) assert.equal(run(`trainingBuildingUi.handles("${code}")`),false,code);
-// Le Cercle : la carte du Maître des lames ; rien sous le niveau (la paie des gardes du corps est dans la phrase
-// « Améliorer » et le journal).
+assert.equal(run('trainingBuildingUi.handles("enchanter")'),false,"enchanter");
+// Le Cercle : la carte du Maître des lames ; rien sous le niveau ; sa phrase « Améliorer » (Idan, 2026-12-30 : « Permet
+// d'avoir plus de contrat »).
 levels.blade_circle=2;effects={bodyguardPay:.1};
+levels.blade_long=1;levels.blade_single=2;
 run('openBuildingPage("blade_circle")');
 html=box.innerHTML;
 assert.equal(classes["training-building"],true);
 assert.match(html,/<p class="titre-carte" tabindex="-1">Cercle des Fines Lames<\/p><div class="sous-titre-niveau">[\s\S]*?<span class="stn-niveau">Niveau 2<\/span><\/div>/);
 assert.match(html,/<span class="cd-titre">Maître des lames<\/span>/);
 assert.match(html,/data-presence-open="blade_circle"/);
-assert.match(html,/<b>Améliorer le Cercle<\/b><small>Garde du corps mieux payée<\/small>/);
+assert.match(html,/assets\/cercle\/palais-02\.webp/);
+assert.match(html,/assets\/cercle\/miroirs-01\.webp/);
+assert.match(html,/assets\/cercle\/the-02\.webp/);
+assert.deepEqual([...html.matchAll(/data-carte-salle="([^"]+)"/g)].map(m=>m[1]),["blade_long","blade_single"]);
+delete levels.blade_long;delete levels.blade_single;
+run('openBuildingPage("blade_circle")');
+html=box.innerHTML;
+assert.match(html,/<b>Améliorer le Cercle<\/b><small>Permet d’avoir plus de contrats<\/small>/);
+// Sa carte (Chatty, Idan84/Mercenaires#1151) remplace le tableau du centre, comme au Ludus et à l'Académie.
+assert.doesNotMatch(html,/class="tableau-lieux"/);
 click("[data-training-plans]");
-assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
+const plansAt=box.innerHTML.indexOf('<section class="dorm-sheet plans"');
+const plansWindow=box.innerHTML.slice(plansAt,box.innerHTML.indexOf("</section>",plansAt));
+assert.deepEqual([...plansWindow.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
   ["La Salle des Miroirs","Le Boudoir","Le Bal masqué","Le Salon de thé"]);
 click("[data-training-plans-close]");
 // La Tour de guet : pas de maître ; rien sous le niveau ; une seule salle, Le Créneau.
@@ -259,8 +267,15 @@ html=box.innerHTML;
 assert.doesNotMatch(html,/stn-detail|Repère 40 %/);
 assert.doesNotMatch(html,/cd-titre|data-post-picker/,"pas d'instructeur");
 assert.match(html,/<b>Améliorer la Tour de guet<\/b><small>\+1 place · Repère mieux les déserteurs<\/small>/);
+// Le tableau du centre (Idan, 2026-12-30), sans carte : le bâtiment et ses salles ; une salle pas encore bâtie, grisée.
+const board=html.slice(html.indexOf('<nav class="tableau-lieux"'));
+assert.deepEqual([...board.matchAll(/data-tableau="([a-z_]+)"/g)].map(m=>m[1]),["watchtower","watchtower_ranged"]);
+assert.match(board,/class="tableau-carte is-actuelle" data-tableau="watchtower" aria-current="true">[\s\S]*?<strong>Tour de guet<\/strong><small>Niveau 1<\/small>/);
+assert.match(board,/data-tableau="watchtower_ranged" disabled>[\s\S]*?<small>À construire<\/small>/);
 click("[data-training-plans]");
-assert.deepEqual([...box.innerHTML.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),["Le Créneau"]);
+// Les noms de la fenêtre seule (le tableau du centre a les siens).
+const towerAt=box.innerHTML.indexOf('<section class="dorm-sheet plans"');
+assert.deepEqual([...box.innerHTML.slice(towerAt,box.innerHTML.indexOf("</section>",towerAt)).matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),["Le Créneau"]);
 click("[data-training-plans-close]");
 levels.watchtower_ranged=1;
 assert.deepEqual(JSON.parse(run('JSON.stringify(trainingBuildingUi.places(game.campaign,"watchtower"))')),
@@ -271,4 +286,26 @@ run('openBuildingPage("terror_cave")');
 html=box.innerHTML;
 assert.doesNotMatch(html,/stn-detail|cd-titre/);
 assert.match(html,/<b>Améliorer la Caverne<\/b>/);
-console.log("Gabarit des bâtiments d'entraînement : Ludus, Cercle, Tour de guet, Caverne, Construction des salles, salles, menu du lieu, Échap OK");
+// La Cabane et la Guilde (Chatty, Idan84/Mercenaires#1153 et #1154), puis les six ateliers (#1157 à #1161, #1163) : de
+// simples lieux de travail, sans salle (Idan, 2026-12-31) ; leur fond suit le niveau du bâtiment, de 01 à 10, et leur
+// vignette est au tableau du Village ; rien au niveau 0. Ni tableau de salles, ni « Construire une salle », ni « À
+// l'entraînement » : leurs ouvriers.
+const campRows=JSON.parse(fs.readFileSync(path.join(web,"..","data","reference","camp-buildings.json"),"utf8")).rows;
+for(const code of ["lumber_camp","miners_guild","cabinetmaker","blacksmith","tailor","tanner","jeweler","pyrotechnist"]){
+  assert.equal(run(`parcheminUi.levelArt("${code}",0,"fonds")`),null);
+  for(let n=1;n<=10;n++){
+    levels[code]=n;
+    run(`openBuildingPage("${code}")`);
+    const nn=String(n).padStart(2,"0"),fond=`assets/village/fonds/${code}-${nn}.webp`,carte=`assets/village/cartes/${code}-${nn}.webp`;
+    assert.equal(box.style["--fond-salle"],`url("${fond}")`,code+" "+n);
+    assert.ok(fs.existsSync(path.join(web,fond))&&fs.existsSync(path.join(web,carte)),code+" "+n);
+    assert.equal(run(`parcheminUi.levelArt("${code}",${n},"cartes")`),carte);
+  }
+  html=box.innerHTML;
+  assert.doesNotMatch(html,new RegExp(`class="tableau-lieux"|data-training-plans|data-presence-open="${code}"`),code);
+  // Sa carte de la liste Construction : la vignette du niveau 10.
+  assert.equal(campRows.find(r=>r.code===code).image_construction,`assets/village/cartes/${code}-10.webp`,code);
+  // Le bâtiment seul : pas de menu du lieu dans la barre du bas (screen-ui.js : il en faut deux).
+  assert.equal(JSON.parse(run(`JSON.stringify(trainingBuildingUi.places(game.campaign,"${code}"))`)).length,1,code);
+}
+console.log("Gabarit des bâtiments d'entraînement : Ludus, Cercle, Tour de guet, Caverne, Cabane, Guilde, ateliers, Construction des salles, salles, menu du lieu, Échap OK");

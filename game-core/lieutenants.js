@@ -120,6 +120,8 @@
 
     function promote(state,m,salary){
       const company=state.company;
+      // Un seul rôle (roles.js) : il quitte l'autre.
+      (globalThis.MercenairesRoles||require("./roles.js")).vacate(state,m,{keep:"officer:lieutenant"});
       company.lieutenantIds=[...lieutenantIds(state).filter(id=>rosterOf(state).some(x=>x.id===id)),m.id];
       m.contract={...(m.contract||{}),dailySalary:salary};
       m.affinityAcquired=(Number(m.affinityAcquired)||0)+C.promoted;

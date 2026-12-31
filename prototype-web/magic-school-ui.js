@@ -237,7 +237,9 @@ const magicSchoolUi=(()=>{
   function people(c,item=null){
     const spell=item&&manualRules().spellOf(item),skill=spell?.ecole;
     const score=m=>Number(m.skills?.magic?.[skill])||0;
-    const list=item?[...c.company.roster].sort((a,b)=>score(b)-score(a)):schoolPostCandidates(c);
+    // Nommer un directeur : le filtre « Disponibles » (merc-card-ui.js) ; apprendre un sort n'est pas un rôle.
+    if(!item) rolePick.repaints.set("director",()=>{ page=0;renderBuildingPage(); });
+    const list=item?[...c.company.roster].sort((a,b)=>score(b)-score(a)):rolePickList(c,schoolPostCandidates(c));
     const {entries,count,current}=dispensaryUi.pageOf(list,page);
     page=current;
     const title=item?"Apprendre « "+(spell?.nom||item.name)+" »":"Nommer un directeur";
@@ -245,7 +247,7 @@ const magicSchoolUi=(()=>{
     const content=entries.map(m=>{
       if(!item){
         const arriving=!schoolDirectorRules().canOffer(c,m).ok;
-        return dispensaryUi.registerEntry(m,"data-director-offer",arriving?MercenairesRecruitDialogue.availableTomorrow:"Nommer","",directorSchoolText(m),arriving);
+        return dispensaryUi.registerEntry(m,"data-director-offer",arriving?MercenairesRecruitDialogue.availableTomorrow:"Nommer",rolePickName(c,m),directorSchoolText(m),arriving);
       }
       const rules=spellStudyRules(),known=(m.spells||[]).some(s=>s.code===spell?.code);
       const check=known?rules.canPerfect(c,m,item):rules.canStudy(c,m,item);
@@ -256,7 +258,7 @@ const magicSchoolUi=(()=>{
         `data-study-item="${esc(item.id)}"`);
     }).join("");
     return dispensaryUi.registerHtml(title,caption,content||"<p>Aucun candidat disponible.</p>",page,count,{
-      close:item?'data-school="books"':'data-school=""',prev:'data-school-step="-1"',next:'data-school-step="1"'
+      close:item?'data-school="books"':'data-school=""',prev:'data-school-step="-1"',next:'data-school-step="1"',filter:item?false:"director"
     });
   }
   function manuals(c){

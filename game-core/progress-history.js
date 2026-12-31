@@ -8,7 +8,9 @@
 // Les armes comme la fiche les montre (doc 03, « Fiche : la valeur des armes » ; Idan, 2026-11-23 : « on affiche
 // uniquement l'arme avec la valeur arme+cat » ; 2026-11-29 : la catégorie « restait chez nous pour la technique, mais pas
 // en affichage joueur ») : une arme vaut arme + catégorie, un bouclier bouclier + Boucliers ; une catégorie d'armes n'est
-// pas relevée (sa progression se lit sur ses armes) ; les styles gardent leur valeur.
+// pas relevée (sa progression se lit sur ses armes) ; les styles gardent leur valeur. De même un métier et une famille
+// d'animaux (skill-categories.js ; Idan, 2026-12-31 : « On fait comme pour les armes ») : métier + Artisanat, famille +
+// Compagnon animal ; Artisanat et Compagnon animal ne sont pas relevés.
 // Données pures (JSON) sur le mercenaire, mercenary.progress :
 // - since : jour du premier relevé (le recrutement ; pour un membre d'une partie commencée avant, le premier jour suivi) ;
 // - base : ses valeurs ce jour-là ; last : ses valeurs au dernier relevé (une valeur absente vaut 0) ;
@@ -28,10 +30,12 @@
 (function(root,factory){
   // Les armes, leurs catégories et les styles de combat (martial.js).
   const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
-  const api=factory(martial);
+  // Les métiers et Artisanat, les familles d'animaux et Compagnon animal (skill-categories.js).
+  const categories=typeof module!=="undefined"&&module.exports?require("./skill-categories.js"):root.MercenairesSkillCategories;
+  const api=factory(martial,categories);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProgressHistory=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Martial){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Martial,SkillCategories){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les périodes proposées à l'affichage, en jours (formula-constants.json, progress_history.period.*).
@@ -39,7 +43,8 @@
   const WEEK=7;
 
   // Les valeurs suivies d'un mercenaire, en points entiers ; une valeur nulle est omise (absente = 0).
-  // martial (facultatif) : {parentOf, families}, pour lire les armes comme la fiche (sinon les valeurs brutes).
+  // martial (facultatif) : {parentOf, families}, pour lire les armes, les métiers et les familles d'animaux comme la fiche
+  // (sinon les valeurs brutes).
   function valuesOf(mercenary,martial=null){
     const out={};
     const put=(key,value)=>{
@@ -57,6 +62,14 @@
           if(martial.families.has(name)) continue;
           const family=martial.parentOf.get(name);
           if(family&&Number.isFinite(Number(value))){ put("martial:"+name,Number(value)+(Number(values[family])||0)); continue; }
+        }
+        if(martial){
+          if(SkillCategories.isCategory(group,name)) continue;
+          const category=SkillCategories.categoryOf(group,name);
+          if(category&&Number.isFinite(Number(value))){
+            put(group+":"+name,Number(value)+(Number(mercenary.skills?.[category.group]?.[category.name])||0));
+            continue;
+          }
         }
         put(group+":"+name,value);
       }
@@ -137,9 +150,13 @@
         const v=Number(value);
         if(Number.isFinite(v)&&typeof value!=="boolean") put(family+":"+name,ofLevel(store[family]?.[name],v));
       }
+      const xpAt=(group,name)=>{
+        const v=mercenary?.skills?.[group]?.[name];
+        return typeof v==="boolean"||!Number.isFinite(Number(v))?null:ofContinuous(store.skills?.[group]?.[name],Number(v));
+      };
       for(const [group,values] of Object.entries(mercenary?.skills||{})){
         if(!values||typeof values!=="object") continue;
-        const xpOf=name=>{ const v=values[name]; return typeof v==="boolean"||!Number.isFinite(Number(v))?null:ofContinuous(store.skills?.[group]?.[name],Number(v)); };
+        const xpOf=name=>xpAt(group,name);
         for(const name of Object.keys(values)){
           const xp=xpOf(name);
           if(xp==null) continue;
@@ -147,6 +164,11 @@
             if(martial.families.has(name)) continue;
             const family=martial.parentOf.get(name);
             if(family&&xpOf(family)!=null){ put("martial:"+name,xp+xpOf(family)); continue; }
+          }
+          if(martial){
+            if(SkillCategories.isCategory(group,name)) continue;
+            const category=SkillCategories.categoryOf(group,name);
+            if(category&&xpAt(category.group,category.name)!=null){ put(group+":"+name,xp+xpAt(category.group,category.name)); continue; }
           }
           put(group+":"+name,xp);
         }
@@ -233,20 +255,22 @@
         for(const bucket of p.days||[]) if(bucket.day>from) addInto(diff,bucket.d);
         for(const bucket of p.weeks||[]) if(weekEnd(bucket.week)>from) addInto(diff,bucket.d);
       }
+      // Une catégorie cachée (Artisanat, Compagnon animal) n'est jamais montrée, même relevée avant le 2026-12-31.
       return Object.entries(diff).map(([key,delta])=>({key,...splitKey(key),from:(now[key]||0)-delta,to:now[key]||0,delta}))
+        .filter(c=>!(martial&&SkillCategories.isCategory(c.group,c.name)))
         .sort((a,b)=>(b.delta>0)-(a.delta>0)||Math.abs(b.delta)-Math.abs(a.delta)||a.key.localeCompare(b.key,"fr"));
     }
 
     // Les plus forts progrès de la période, pour une case de la fiche (Idan, 2026-11-29 : « les 3 progrès les plus
     // importants ») : les hausses seulement ; une seule arme par catégorie (une hausse de la catégorie fait monter toutes
-    // ses armes d'autant) : la plus forte hausse, puis la meilleure valeur.
+    // ses armes d'autant), un seul métier, une seule famille d'animaux : la plus forte hausse, puis la meilleure valeur.
     function highlights(mercenary,day,days=null,count=3){
       const seen=new Set(),out=[];
       const gains=changes(mercenary,day,days).filter(c=>c.delta>0)
         .sort((a,b)=>b.delta-a.delta||b.to-a.to||a.key.localeCompare(b.key,"fr"));
       for(const c of gains){
-        const family=c.group==="martial"?martial?.parentOf.get(c.name):null;
-        if(family){ if(seen.has(family)) continue; seen.add(family); }
+        const family=familyOf(c.name,c.group);
+        if(family){ if(seen.has(c.group+":"+family)) continue; seen.add(c.group+":"+family); }
         out.push(c);
         if(out.length>=count) break;
       }
@@ -347,8 +371,12 @@
       return {from,to:today,points};
     }
 
-    // La catégorie d'une arme (skills.json), pour n'en montrer qu'une par catégorie ; null pour le reste.
-    const familyOf=name=>martial?.parentOf.get(name)||null;
+    // La catégorie d'une arme (skills.json), d'un métier (Artisanat) ou d'une famille d'animaux (Compagnon animal), pour
+    // n'en montrer qu'une par catégorie ; null pour le reste.
+    function familyOf(name,group="martial"){
+      if(group==="martial") return martial?.parentOf.get(name)||null;
+      return martial?SkillCategories.categoryOf(group,name)?.name||null:null;
+    }
 
     return {PERIODS,valuesOf:shownValues,xpValues,start,record,recordAll,changes,highlights,valueAt,series,familyOf,track,trackAll,claim,causesOf};
   }

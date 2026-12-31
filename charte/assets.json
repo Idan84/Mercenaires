@@ -1702,7 +1702,7 @@
         {
           "name": "bas-construction.webp",
           "source": "prototype-web/assets/hud/pictos-bas/construction.webp",
-          "size": 5224,
+          "size": 11424,
           "type": "image/webp"
         },
         {
@@ -1745,6 +1745,12 @@
           "name": "bas-taverne.webp",
           "source": "prototype-web/assets/hud/pictos-bas/taverne.webp",
           "size": 6734,
+          "type": "image/webp"
+        },
+        {
+          "name": "bas-village.webp",
+          "source": "prototype-web/assets/hud/pictos-bas/village.webp",
+          "size": 5224,
           "type": "image/webp"
         }
       ]

@@ -9,6 +9,9 @@
   padding:var(--parchemin-pad) calc(var(--parchemin-pad) + 10px) var(--parchemin-pad-bas)}
 .presence-sheet .presence-titre,#building-view .presence-sheet .presence-titre{margin:0 0 4px;text-align:center;color:var(--bordeaux);
   font:700 40px/1.1 var(--police-titre)}
+/* La case « Disponibles » (merc-card-ui.js, rolePickToggle) dans le coin haut gauche, en face de la croix : elle ne prend
+   pas de ligne aux cartes. */
+.presence-sheet .build-slaves.pick-free{position:absolute;top:41px;left:55px;margin:0}
 .presence-jauge{display:grid;gap:6px;width:500px;align-self:center}
 .presence-texte{margin:0;min-height:2.6em;text-align:center;font:italic 500 21px/1.3 var(--police-texte);color:var(--encre-2)}
 .presence-vide{margin:auto 0;text-align:center;font:500 22px/1.3 var(--police-texte);color:var(--encre)}
@@ -28,7 +31,7 @@
 .presence-cartes .disp-entry[data-busy] b{color:var(--encre-2)}
 /* L'icône de la jauge, à la taille du lit du Dortoir. */
 .presence-jauge .dorm-icon{width:42px;height:auto;max-height:36px;object-fit:contain}
-/* La case du capitaine : « S'entraîner personnellement », puis sa carte et une petite croix pour le retirer. */
+/* La case d'un élève affecté : sa carte et une petite croix pour le retirer (Idan, 2026-12-30). */
 .presence-slot{position:relative;display:grid;place-items:center;min-width:0}
 .presence-slot>.disp-entry{width:100%;height:100%;box-sizing:border-box}
 .presence-retirer{position:absolute;top:2px;right:8px;width:30px;height:30px;padding:0;border:0;background:none;
@@ -37,5 +40,120 @@
 /* Sans élève, à côté de la case du capitaine. */
 .presence-vide--ligne{grid-column:2/-1;align-self:center}
 /* Le bouton du capitaine, en bas du parchemin, centré. */
-.presence-pied{display:flex;justify-content:center}
+.presence-pied{display:flex;justify-content:center;gap:18px}
 .presence-pied .captain-train{min-width:340px}
+/* Garde du corps (guard-ui.js). Les dimensions du parchemin, sa croix et le registre de sélection restent communs.
+   Sans texte de lieu, tout l'espace sous le titre revient à l'annonce. */
+.presence-sheet--intro>.presence-texte:empty{display:none}
+.presence-sheet--intro>.presence-titre,#building-view .presence-sheet--intro>.presence-titre{
+  display:flex;align-items:center;justify-content:center;margin:0;color:var(--encre-2);font-size:30px;letter-spacing:.09em}
+.presence-sheet--intro>.presence-titre::before,.presence-sheet--intro>.presence-titre::after{
+  content:"";width:170px;height:24px;margin:0 18px;background:currentColor;
+  -webkit-mask:var(--fil-centre) left center/126px 2px no-repeat,url("assets/creation/svg/lance.svg") right center/56px auto no-repeat;
+  mask:var(--fil-centre) left center/126px 2px no-repeat,url("assets/creation/svg/lance.svg") right center/56px auto no-repeat}
+.presence-sheet--intro>.presence-titre::after{transform:scaleX(-1)}
+.guard-offer{--art:444px;display:grid;grid-template-columns:var(--art) minmax(0,1fr);align-items:center;gap:40px;
+  flex:1;min-height:0;margin:0 12px}
+.guard-offer .guard-offer-art{width:var(--art);height:var(--art)}
+:is(.guard-offer-art,.guard-contrat-art) .image-attente{position:relative;width:94%;height:94%;background-color:#dec39d}
+.guard-offer-corps{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.guard-offer-titre{margin:0 0 12px;color:var(--bordeaux);font:700 46px/1.05 var(--police-texte)}
+.guard-offer-text{margin:0;color:var(--encre);font:italic 500 27px/1.25 var(--police-texte);text-wrap:pretty}
+.guard-offer--long .guard-offer-text{font-size:23px}
+.guard-reqs{margin-top:23px}
+.guard-reqs h4,.guard-vacance{display:flex;align-items:center;color:var(--encre-2);font:700 19px/1.15 var(--police-titre);
+  margin:0 0 13px;letter-spacing:.085em}
+.guard-vacance{font-size:17px;line-height:1.1;margin-bottom:6px;letter-spacing:.155em;text-transform:uppercase}
+.guard-reqs h4::after,.guard-vacance::after,.guard-terms::before{content:"";height:2px;background:var(--encre-2);opacity:.7;
+  -webkit-mask:var(--fil-centre) center/100% 100%;mask:var(--fil-centre) center/100% 100%}
+.guard-reqs h4::after,.guard-vacance::after{flex:1;margin-left:12px}
+.guard-vacance::after{max-width:130px}
+.guard-reqs .tag-list{gap:7px 8px}
+.guard-reqs li{display:flex}
+.guard-tag{display:inline-flex;align-items:center;padding:5px 8px 6px;white-space:nowrap;cursor:help;
+  font:700 19px/1.1 var(--police-texte);color:var(--bordeaux);background:#8c431016;border:1px solid #884828a6;
+  box-shadow:inset 0 0 0 2px #fff2ca77,inset 0 1px 5px #88482822;border-radius:4px}
+.guard-tag:hover,.guard-tag:focus-visible{background:#ffefd889;outline:1px solid var(--bordeaux)}
+.guard-terms{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:20px}
+.guard-terms::before{position:absolute;top:0;left:0;right:0}
+.guard-offer-amount{display:flex;align-items:center;margin:0;white-space:nowrap}
+.guard-offer-amount img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(1px 3px 2px #49250955)}
+.guard-offer-amount strong{margin:0 10px 0 12px;color:var(--bordeaux);font:700 41px/1 var(--police-texte);font-variant-numeric:lining-nums}
+.guard-offer-amount em{font:italic 500 23px/1 var(--police-texte);color:var(--encre-2)}
+/* Le bouton capitaine en grand, le même pour affecter un garde et pour construire (Idan, 2026-12-31 : « en général, nos
+   boutons capitaine sont plus hauts »). */
+.cap-btn:is(.guard-assign,.construction-bouton){--cap-h:81px;width:240px;font:700 18px/1 var(--police-titre);letter-spacing:.12em;text-transform:uppercase}
+/* Une seule étiquette (y compris le genre et le peuple réunis) tient sur la ligne du titre. */
+.guard-reqs--single{display:flex;align-items:center;margin-top:40px}
+.guard-reqs--single h4{flex:1;margin:0 12px 0 0}
+.guard-reqs--single .guard-tag{font-size:21px;padding:5px 13px 6px}
+.guard-reqs--single+.guard-terms{margin-top:40px}
+/* La vue réduite de l'offre, pour le contrat en cours. */
+.guard-offer--compact{--art:326px;gap:32px}
+.guard-offer--compact .guard-vacance{font-size:15px;margin-bottom:4px}
+.guard-offer--compact .guard-offer-titre{font-size:36px;margin-bottom:5px}
+.guard-offer--compact .guard-offer-text{font-size:23px;line-height:1.16}
+.guard-offer--compact.guard-offer--long .guard-offer-text{font-size:20px}
+.guard-offer--compact .guard-reqs{margin-top:10px}
+.guard-offer--compact .guard-reqs h4{font-size:15px}
+.guard-offer--compact .guard-reqs:not(.guard-reqs--single) h4{margin-bottom:5px}
+.guard-offer--compact .guard-tag{padding:3px 9px;font-size:18px}
+.guard-offer--compact .guard-terms{margin-top:9px;padding-top:7px}
+.guard-offer--compact .guard-offer-amount img{width:48px;height:48px}
+.guard-offer--compact .guard-offer-amount strong{font-size:34px}
+.guard-offer--compact .guard-assign{--cap-h:62px;width:200px;font-size:17px}
+/* « Mes contrats » (Idan, 2026-12-31) : sur l'offre, dans le coin haut gauche en face de la croix, avec leur nombre. */
+.guard-mes-contrats{all:unset;position:absolute;top:47px;left:58px;display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+  color:var(--encre-2);font:700 14px/1 var(--police-titre);letter-spacing:.12em;text-transform:uppercase}
+/* La pastille remonte sur le milieu des capitales (Idan, 2026-12-31 : « le cercle et son contenu doit remonter de 3 - 4 px »),
+   le chiffre en chiffres alignés (sinon le 7 d'EB Garamond descend sous la ligne). */
+.guard-mes-contrats b{position:relative;top:-3px;display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;
+  border-radius:12px;background:var(--bordeaux);color:#f6e7c8;font:700 15px/1 var(--police-texte);font-variant-numeric:lining-nums;letter-spacing:0}
+.guard-mes-contrats:hover,.guard-mes-contrats:focus-visible{color:var(--bordeaux);outline:none}
+/* La liste : dix carrés par page (5 × 2), l'illustration du contrat dans le cadre doré de l'offre, l'avatar du garde au
+   coin, son nom et sa paie dessous ; au clic, le contrat. */
+.guard-liste .disp-grid.presence-cartes{grid-template-rows:repeat(2,auto);align-content:center;gap:24px 12px}
+.guard-contrat{all:unset;position:relative;display:grid;justify-items:center;gap:3px;min-width:0;cursor:pointer;text-align:center}
+.guard-contrat .guard-contrat-art{width:148px;height:148px;margin-bottom:9px;transition:transform .12s}
+.guard-contrat-face{position:absolute;top:100px;left:calc(50% + 36px);transition:transform .12s}
+.guard-contrat-face .talk-mini{width:60px;height:60px}
+.guard-contrat-face .talk-mini i{font-size:20px}
+.guard-contrat strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--encre);font:700 20px/1.1 var(--police-texte)}
+.guard-contrat em{color:var(--bordeaux);font:700 18px/1.1 var(--police-texte);font-style:normal}
+.guard-contrat:is(:hover,:focus-visible) :is(.guard-contrat-art,.guard-contrat-face){transform:translateY(-3px)}
+.guard-contrat:focus-visible{outline:none}
+/* Le contrat : la vue réduite de l'offre, l'encart du garde au-dessus de la paie (son avatar ouvre sa fiche), « Terminer
+   le contrat » à la place d'« Affecter ». */
+.guard-encart{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:18px;margin-top:14px;padding:12px 16px;
+  border:1px solid #884828a6;border-radius:6px;background:#8c431010;box-shadow:inset 0 0 0 2px #fff2ca55,inset 0 1px 6px #88482822}
+.guard-encart-face{all:unset;cursor:pointer}
+.guard-encart-face .talk-mini{width:96px;height:96px}
+.guard-encart-face:focus-visible{outline:2px solid #a9814f;outline-offset:3px}
+.guard-encart-texte{display:grid;gap:2px}
+.guard-encart-texte strong{color:var(--encre);font:700 26px/1.1 var(--police-texte)}
+.guard-encart-texte em{margin-bottom:5px;color:var(--encre-2);font:italic 500 19px/1.15 var(--police-texte)}
+.guard-encart-texte span{color:var(--encre);font:500 19px/1.25 var(--police-texte)}
+.guard-encart-texte b{color:var(--bordeaux)}
+.guard-offer .cap-btn.guard-fin{width:auto}
+
+/* La fabrication (craft-ui.js ; Idan, 2026-12-31) : les cinq cases de la recette, puis les objets que l'artisan accepte,
+   rangés comme à l'Intendance. Une case vide : son cadre en pointillé. Un objet qu'on ne peut pas prendre : le grisé
+   commun (commun.css), un peu effacé, sans réaction au survol. */
+.presence-sheet .craft-recette{justify-content:center;margin:4px 0 16px}
+.presence-sheet .craft-choix{justify-content:center;gap:8px}
+.craft-slot--vide{cursor:default}
+.craft-slot--vide .gear-tile{border:1px dashed rgba(90,60,30,.45);background:rgba(90,60,30,.06)}
+.stock-tile.craft-off{cursor:var(--grise-curseur);opacity:.45;filter:var(--grise-filtre)}
+.stock-tile.craft-off:hover .gear-tile{box-shadow:none}
+.presence-sheet .presence-vide:empty{display:none}
+/* Sa file : une ligne par fabrication, « Demain », ses cinq objets en petit, « Annuler ». */
+.craft-file{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:10px;justify-items:center}
+.craft-file-ligne{display:grid;grid-template-columns:150px auto auto;align-items:center;gap:16px}
+.craft-quand{font:italic 600 19px/1.2 var(--police-texte);color:var(--encre-2);text-align:right}
+.craft-file .craft-recette{margin:0;gap:6px}
+.craft-file .stock-tile .gear-tile{width:56px;height:56px}
+/* L'emplacement de gemme (Idan, 2026-12-31) : dans la file, l'objet et ce qu'on y fait ; au choix, sa chance et son coût. */
+.craft-sertir{display:flex;align-items:center;gap:12px}
+.craft-sertir em{font:italic 600 19px/1.2 var(--police-texte);color:var(--encre-2)}
+.presence-sheet .craft-chance{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font:600 21px/1.2 var(--police-texte);color:var(--encre-2)}
+.craft-chance b{color:var(--bordeaux)}

@@ -68,6 +68,7 @@
       <div class="hud-kit" aria-hidden="true"></div>
       <nav class="hud-places" aria-label="Lieux du camp">
         <button id="hud-castle-btn" class="hud-nav" type="button" data-hud-scene="home" data-bulle="Château"><img class="hud-nav-img" src="assets/hud/pictos-bas/chateau.webp" alt="" width="200" height="200"><span class="hud-nav-label">Château</span></button>
+        <button id="hud-village-btn" class="hud-nav" type="button" data-hud-scene="village" data-bulle="Village"><img class="hud-nav-img" src="assets/hud/pictos-bas/village.webp" alt="" width="200" height="200"><span class="hud-nav-label">Village</span></button>
         <button id="hud-tavern-btn" class="hud-nav" type="button" data-hud-scene="tavern" data-bulle="Taverne"><img class="hud-nav-img" src="assets/hud/pictos-bas/taverne.webp" alt="" width="200" height="200"><span class="hud-nav-label">Taverne</span></button>
         <button id="hud-dormitory-btn" class="hud-nav" type="button" data-hud-scene="dormitory" data-bulle="Dortoir"><img class="hud-nav-img" src="assets/hud/pictos-bas/dortoir.webp" alt="" width="200" height="200"><span class="hud-nav-label">Dortoir</span></button>
         <button id="hud-merchant-btn" class="hud-nav" type="button" data-hud-scene="merchant" data-bulle="Marchand"><img class="hud-nav-img" src="assets/hud/pictos-bas/marchand.webp" alt="" width="200" height="200"><span class="hud-nav-label">Marchand</span></button>
@@ -208,29 +209,20 @@
            boutons du menu principal »). -->
       <section id="camp-home" class="camp-hub" aria-label="Accueil du camp"></section>
 
-      <!-- Construction (Idan, 2026-12-23 : la fenêtre s'appelle comme son bouton) : les bâtiments à construire et les miens ;
-           le nom de la compagnie, le jour et la renommée en petit, en tête. Les postes se nomment sur la page de leur
-           bâtiment, les lieutenants au Dortoir. -->
-      <section class="camp-scene hidden" data-camp-scene-panel="company" aria-label="Construction">
-        <div class="camp-scene-nav"><button class="secondary camp-scene-back" data-camp-back>← Retour au camp</button></div>
-        <section class="panel">
-          <div class="section-title-row">
-            <div>
-              <p class="eyebrow" id="company-title">Compagnie sans nom</p>
-              <h2>Construction</h2>
-            </div>
-            <div class="company-actions">
-              <div class="company-meta">
-                <span>Jour <strong id="company-day">1</strong></span>
-                <span id="company-renown-meta">Renommée <strong id="company-renown">—</strong></span>
-                <span id="save-status" class="save-status"></span>
-                <button id="test-gold-btn" class="test-tool" data-bulle="Outil de test : ajoute 1 000 PO">+1 000 PO (test)</button>
-              </div>
-              <button id="mission-test-btn" class="primary">Mission Test</button>
-            </div>
-          </div>
-          <section id="camp-buildings" class="camp-buildings" aria-label="Constructions du camp"></section>
-        </section>
+      <!-- Construction (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres ») : le parchemin à gauche et
+           ses quatre listes, chacune ouverte dans un parchemin à droite (camp-buildings-ui.js), sur le fond de Chatty.
+           Les compteurs de la compagnie et les outils de test restent dans la page, cachés. -->
+      <section class="camp-scene hidden construction-scene" data-camp-scene-panel="company" aria-label="Construction">
+        <section id="camp-buildings" class="dormitory-panel" aria-label="Construction"></section>
+        <section id="construction-list" class="dorm-build-panel" aria-label="Liste de construction" hidden></section>
+        <div class="construction-outils" hidden>
+          <p id="company-title">Compagnie sans nom</p>
+          <span>Jour <strong id="company-day">1</strong></span>
+          <span>Renommée <strong id="company-renown">—</strong></span>
+          <span id="save-status" class="save-status"></span>
+          <button id="test-gold-btn" class="test-tool" type="button">+1 000 PO (test)</button>
+          <button id="mission-test-btn" class="primary" type="button">Mission Test</button>
+        </div>
       </section>
 
       <section class="camp-scene hidden dormitory-scene" data-camp-scene-panel="dormitory" aria-label="Dortoir">
@@ -345,7 +337,7 @@
               </button>
               <button type="button" class="dorm-row" data-qm-open="pay">
                 <span class="dorm-row-icon"><img class="dorm-icon" src="assets/intendance/manual.webp" alt=""></span>
-                <span class="dorm-row-text"><b>Salaires et corvées</b><small>Ouvrir le registre</small></span><span class="dorm-chevron">›</span>
+                <span class="dorm-row-text"><b>Salaires et travail</b><small>Ouvrir le registre</small></span><span class="dorm-chevron">›</span>
               </button>
               <button type="button" class="dorm-row" disabled>
                 <span class="dorm-row-icon"><i class="qm-comex"></i></span>
@@ -806,8 +798,12 @@
   <script src="/core/body-size.js"></script>
   <!-- L'agenda (agenda.js) : la pause des apprentissages, lue par les sorts, les aptitudes et le dressage ; avant eux. -->
   <script src="/core/agenda.js"></script>
+  <!-- Les places des lieux du camp (camp-places.js : 1 + 2 + … + niveau) : avant le travail, le Cachot, les Écuries et la campagne. -->
+  <script src="/core/camp-places.js"></script>
   <!-- Les armes, leurs catégories et les styles (martial.js) : lus par le combat, la progression, la génération, la fiche. -->
   <script src="/core/martial.js"></script>
+  <!-- Les métiers et Artisanat, les familles d'animaux et Compagnon animal (skill-categories.js) : les ateliers, la progression, la fiche. -->
+  <script src="/core/skill-categories.js"></script>
   <!-- Le tier d'un objet et ses multiplicateurs (item-rules.js) : lus par le combat, la carte d'objet et la fiche. -->
   <script src="/core/item-rules.js"></script>
   <script src="/core/gems.js"></script>
@@ -825,8 +821,10 @@
   <script src="/core/old-steward.js"></script>
   <script src="/core/persuasion.js"></script>
   <script src="/core/camp-posts.js"></script>
+  <script src="/core/roles.js"></script>
   <script src="/core/steward.js"></script>
   <script src="/core/steward-advice.js"></script>
+  <script src="/core/building-advice.js"></script>
   <script src="/core/medic.js"></script>
   <script src="/core/school-director.js"></script>
   <script src="/core/lieutenants.js"></script>
@@ -856,6 +854,7 @@
   <script src="/core/ledger.js"></script>
   <script src="/core/item-value.js"></script>
   <script src="/core/village-market.js"></script>
+  <script src="/core/guard-contracts.js"></script>
   <script src="/core/regeneration.js"></script>
   <script src="/core/campaign.js"></script>
   <script src="/core/biography.js"></script>
@@ -925,6 +924,8 @@
   <script src="spell-study-ui.js"></script>
   <script src="armor-study-ui.js"></script>
   <script src="lumber-ui.js"></script>
+  <script src="craft-ui.js"></script>
+  <script src="guard-ui.js"></script>
   <script src="dungeon-ui.js"></script>
   <script src="memorial-ui.js"></script>
   <script src="canteen-ui.js"></script>

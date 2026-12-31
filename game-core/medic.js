@@ -47,6 +47,8 @@
       if(current) return no(current===m?"Il est déjà médecin.":"La compagnie a déjà un médecin.");
       const allowed=canOffer(state,m);
       if(!allowed.ok) return allowed;
+      // Un seul rôle (roles.js) : il quitte l'autre.
+      (globalThis.MercenairesRoles||require("./roles.js")).vacate(state,m,{keep:"officer:medic"});
       state.company.medicId=m.id;
       state.company.medicSince=state.day;
       const affinityDelta=steward.shiftAffinity(m,C.appointedAffinity);

@@ -172,7 +172,8 @@
       const id=state?.company?.intendantId;
       const steward=oldSteward?oldSteward.stewardOf(state):id==null?null:state.company.roster.find(m=>m.id===id)||null;
       const score=oldSteward?.isOld(steward)?affinityWith(state,merchant):initialWith(steward,merchant);
-      if(!steward||score===null||score<C.stewardMinAffinity) return {steward:null,bonus:0};
+      // Blessé, l'officier n'apporte plus l'effet de son poste (Idan, 2026-12-30 : « Oui ! »).
+      if(!steward||steward.recovery?.kind==="wounded"||score===null||score<C.stewardMinAffinity) return {steward:null,bonus:0};
       const skill=clamp(Number(steward.skills?.camp?.Intendance)||0,0,100);
       const bonus=Math.floor(skill/C.stewardStep)*C.stewardPerStep;
       return bonus>0?{steward,bonus}:{steward:null,bonus:0};

@@ -75,7 +75,8 @@ const barnUi=(()=>{
   }
   // Les mercenaires, par niveau décroissant dans sa famille ; ceux qui ne peuvent rien recevoir aujourd'hui, grisés.
   function people(c,item){
-    const skill=familyOf(item),score=m=>Number(m.skills?.animal?.[skill])||0;
+    // Sa valeur dans la famille, comme la fiche la montre : famille + Compagnon animal (ui.js, shownSkillValue).
+    const skill=familyOf(item),score=m=>Number(shownSkillValue(m,"animal",skill))||0;
     const deals=typeof dealRules==="function"?dealRules():null,INV=deals?.INVENTORY;
     const list=[...c.company.roster].sort((a,b)=>score(b)-score(a));
     const {entries,count:pages,current}=dispensaryUi.pageOf(list,page);

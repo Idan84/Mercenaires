@@ -48,8 +48,16 @@
       "source": "La brique du sous-titre de l'en-tête ; null = sous_titre_niveau (le sous-titre de niveau et ses lignes ; pas encore bâti, son état) ; \"\" = aucun sous-titre"
     },
     {
+      "key": "accroche",
+      "source": "Une phrase sous le titre, en italique fin (Idan, 2026-12-31, Construction : « Alors Capitaine, on bâtit quoi aujourd'hui ? ») ; null = aucune (la règle : rien sous le nom)"
+    },
+    {
       "key": "briques",
       "source": "Les briques sous l'en-tête, dans l'ordre ; une liste dans la liste = un menu"
+    },
+    {
+      "key": "tableau",
+      "source": "Le tableau du centre, en attendant la carte du lieu (Idan, 2026-12-30 : « Au centre, un tableau pour naviguer vers les salles ») : les lieux qu'il montre ; null = le bâtiment et ses salles"
     }
   ],
   "rows": [
@@ -63,7 +71,9 @@
         "terror_cave",
         "survival_academy",
         "alchemy_lab",
-        "pleasure_palace"
+        "pleasure_palace",
+        "lumber_camp",
+        "miners_guild"
       ],
       "salles_de": [],
       "lieu": null,
@@ -73,15 +83,18 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "maitre",
         [
           "construire_salle",
           "entrainement",
-          "ouvriers"
+          "ouvriers",
+          "garde_du_corps"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "salle_entrainement",
@@ -103,12 +116,14 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         [
           "entrainement"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "grange",
@@ -124,6 +139,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "maitre",
         [
@@ -133,7 +149,8 @@
           "entrainement"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "salle_grange",
@@ -149,6 +166,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         [
           "entrainement",
@@ -156,7 +174,8 @@
           "apprivoiser_salle"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "cachot",
@@ -172,13 +191,15 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         [
           "prisonniers",
           "discussion_approfondie"
         ],
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "dispensaire",
@@ -194,11 +215,13 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "medecin",
         "blesses",
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "bains",
@@ -214,10 +237,12 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "fatigues",
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "sauna",
@@ -233,10 +258,12 @@
       "entete": "header",
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "entrainement",
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "ecole",
@@ -254,6 +281,7 @@
         "repli"
       ],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         {
           "menu": [
@@ -266,7 +294,8 @@
           "nom": "Gestion de l’école"
         },
         "ameliorer"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "salle_ecole",
@@ -282,6 +311,7 @@
       "entete": "header",
       "avant": [],
       "sous_titre": "sous_titre_salle_ecole",
+      "accroche": null,
       "briques": [
         {
           "menu": [
@@ -293,7 +323,8 @@
           "nom": "La salle"
         },
         "offre_salle_ecole"
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "cantine",
@@ -309,6 +340,7 @@
       "entete": null,
       "avant": [],
       "sous_titre": null,
+      "accroche": null,
       "briques": [
         "plat_nom",
         "plat_image",
@@ -323,7 +355,8 @@
           "classe": "canteen-level",
           "nom": "Amélioration de la Cantine"
         }
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "dortoir",
@@ -339,6 +372,7 @@
       "entete": null,
       "avant": [],
       "sous_titre": "sous_titre_dortoir",
+      "accroche": null,
       "briques": [
         "jauge_dortoir",
         "quartiers_dortoir",
@@ -353,7 +387,8 @@
           "classe": "dorm-rows",
           "nom": ""
         }
-      ]
+      ],
+      "tableau": null
     },
     {
       "cle": "construction_dortoir",
@@ -369,6 +404,7 @@
       "entete": null,
       "avant": [],
       "sous_titre": "",
+      "accroche": null,
       "briques": [
         "fermer_construction",
         "chantier_dortoir",
@@ -384,8 +420,145 @@
           "classe": "dorm-rows",
           "nom": ""
         }
+      ],
+      "tableau": null
+    },
+    {
+      "cle": "construction",
+      "nom": "Construction : les quatre listes",
+      "pour": [
+        "construction"
+      ],
+      "salles_de": [],
+      "lieu": "construction",
+      "balise": "div",
+      "classe": "dorm-sheet parchemin construction-sheet",
+      "titre": "Construction",
+      "entete": null,
+      "avant": [],
+      "sous_titre": "",
+      "accroche": "« Alors, Capitaine, on bâtit quoi aujourd’hui ? »",
+      "briques": [
+        {
+          "menu": [
+            "construction_batiments",
+            "amelioration_batiments",
+            "construction_salles",
+            "amelioration_salles",
+            "conseil_intendant"
+          ],
+          "balise": "div",
+          "classe": "dorm-rows",
+          "nom": ""
+        }
+      ],
+      "tableau": null
+    },
+    {
+      "cle": "construction_liste",
+      "nom": "Construction : la liste ouverte à droite",
+      "pour": [
+        "construction_list"
+      ],
+      "salles_de": [],
+      "lieu": "construction",
+      "balise": "div",
+      "classe": "dorm-sheet parchemin dorm-build-sheet construction-liste",
+      "titre": null,
+      "entete": null,
+      "avant": [],
+      "sous_titre": "",
+      "accroche": null,
+      "briques": [
+        "fermer_liste_construction",
+        "esclaves",
+        {
+          "menu": [
+            "liste_construction"
+          ],
+          "balise": "div",
+          "classe": "dorm-rows",
+          "nom": ""
+        }
+      ],
+      "tableau": null
+    },
+    {
+      "cle": "atelier",
+      "nom": "Atelier du Village (sans métier)",
+      "pour": [
+        "enchanter"
+      ],
+      "salles_de": [],
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet",
+      "titre": null,
+      "entete": "header",
+      "avant": [],
+      "sous_titre": "",
+      "accroche": null,
+      "briques": [],
+      "tableau": null
+    },
+    {
+      "cle": "atelier_metier",
+      "nom": "Atelier de métier du Village",
+      "pour": [
+        "cabinetmaker",
+        "blacksmith",
+        "pyrotechnist",
+        "tailor",
+        "jeweler",
+        "tanner"
+      ],
+      "salles_de": [],
+      "lieu": null,
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet",
+      "titre": null,
+      "entete": "header",
+      "avant": [],
+      "sous_titre": null,
+      "accroche": null,
+      "briques": [
+        [
+          "ouvriers",
+          "fabriquer"
+        ],
+        "ameliorer"
+      ],
+      "tableau": null
+    },
+    {
+      "cle": "village",
+      "nom": "Le Village",
+      "pour": [
+        "village"
+      ],
+      "salles_de": [],
+      "lieu": "village",
+      "balise": "aside",
+      "classe": "dorm-sheet parchemin batiment-sheet",
+      "titre": "Village",
+      "entete": "header",
+      "avant": [],
+      "sous_titre": "",
+      "accroche": null,
+      "briques": [],
+      "tableau": [
+        "lumber_camp",
+        "miners_guild",
+        "alchemy_lab",
+        "cabinetmaker",
+        "blacksmith",
+        "pyrotechnist",
+        "tailor",
+        "enchanter",
+        "jeweler",
+        "tanner"
       ]
     }
   ],
-  "row_count": 13
+  "row_count": 18
 }

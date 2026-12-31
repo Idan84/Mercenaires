@@ -222,7 +222,8 @@ const ROUE={w:640,h:580,cx:320,cy:290,r:172,ecart:12};
 // panneau), un peu plus grande, ses étiquettes plus loin.
 const ROUE_RANGS={w:600,h:560,cx:300,cy:280,r:155,ecart:16,ecartV:18,panneau:664};
 // L'établi du Camp. Coordonnées dans l'illustration de 1625 × 968. Les quatre premiers
-// métiers descendent à droite, les quatre suivants remontent à gauche, dans l'ordre des axes.
+// métiers descendent à droite, les quatre suivants remontent à gauche, dans l'ordre des axes ; un métier garde le bord de
+// sa roue (echelle : 200, métier + Artisanat).
 const ROUE_CAMP={w:640,h:600,cx:320,cy:310,r:190,ecart:18,ecartV:22};
 function ficheAtelier(competences,metiers){
   function repere({nom,valeur,autres}){
@@ -236,7 +237,7 @@ function ficheAtelier(competences,metiers){
   }
   const axes=metiers.map((m,i)=>{
     const droite=i<4;
-    return {...repere(m),gauche:!droite,x:droite?1220:404,y:372+140*(droite?i:7-i),
+    return {...repere(m),echelle:m.echelle,gauche:!droite,x:droite?1220:404,y:372+140*(droite?i:7-i),
       texte:droite?63:-63,ancre:droite?"start":"end"};
   });
   return {competences:competences.map((c,i)=>({...repere(c),x:[414,906,1412][i]})),

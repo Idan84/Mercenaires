@@ -95,7 +95,7 @@ body[data-camp-scene="mercenaries"] #roster-panel{
 :is(#roster-panel,#lieutenants-dialog) .search svg{height:23px;width:23px}
 :is(#roster-panel,#lieutenants-dialog) .group{margin:17px 0 3px;color:#7a261b;font:700 17px/1.25 Cinzel,Georgia,serif;letter-spacing:1px;display:flex;align-items:center;gap:9px;margin-top:13px;font-size:18px}
 :is(#roster-panel,#lieutenants-dialog) .group:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#855623a8,#85562320)}
-:is(#roster-panel,#lieutenants-dialog) .facet{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;font-weight:600;line-height:1;text-align:left;border-bottom:1px solid #82552b30;height:35px;font-size:22px}
+:is(#roster-panel,#lieutenants-dialog) .facet{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;font-weight:600;line-height:1;text-align:left;border-bottom:1px solid #82552b30;height:32px;font-size:22px}
 :is(#roster-panel,#lieutenants-dialog) .facet:hover,:is(#roster-panel,#lieutenants-dialog) .choice:hover{color:#921f15;background:#985c3120;filter:none!important}
 :is(#roster-panel,#lieutenants-dialog) .facet span{margin-left:auto;background:#752423;color:#ffdc91;font-weight:bold;font-size:18px;padding:3px 7px;border-radius:4px}
 :is(#roster-panel,#lieutenants-dialog) .facet i{font:25px Georgia;color:#845921;margin-right:4px}

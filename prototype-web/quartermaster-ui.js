@@ -170,7 +170,7 @@ function openQuartermaster(key){
   stockView.page=0;
   const panel=$("qm-window");
   panel.dataset.view=key;
-  $("qm-title").textContent=({stock:"Réserves",pay:"Salaires et corvées"})[key];
+  $("qm-title").textContent=({stock:"Réserves",pay:"Salaires et travail"})[key];
   panel.classList.remove("hidden");
   panel.previousElementSibling.classList.add("hidden");
   renderQuartermaster();

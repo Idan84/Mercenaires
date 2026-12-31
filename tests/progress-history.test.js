@@ -73,6 +73,29 @@ h.stats.Force+=1;
 assert.deepEqual(rules.highlights(h,1,7).map(c=>[c.name,c.from,c.to,c.delta]),
   [["Hache de guerre",31,36,5],["Médecine",12,15,3],["Force",60,61,1]],"pas de Hachette en double");
 assert.equal(rules.highlights(h,1,7,2).length,2);
+// Un métier et une famille d'animaux de même (Idan, 2026-12-31 : « On fait comme pour les armes, on cache le chiffre ») :
+// métier + Artisanat, famille + Compagnon animal ; Artisanat et Compagnon animal ne sont pas relevés ; une hausse
+// d'Artisanat ne montre qu'un métier.
+{
+  const a=merc();
+  Object.assign(a.skills,{camp:{Médecine:12.2,Artisanat:30},craft:{Forge:40,Couture:20},animal:{"Compagnon animal":10,Équidés:25}});
+  const vus=rules.valuesOf(a);
+  assert.deepEqual([vus["craft:Forge"],vus["craft:Couture"],vus["animal:Équidés"]],[70,50,35]);
+  assert.ok(!("camp:Artisanat" in vus)&&!("animal:Compagnon animal" in vus),"les catégories ne sont pas relevées");
+  assert.deepEqual([rules.familyOf("Forge","craft"),rules.familyOf("Équidés","animal"),rules.familyOf("Médecine","camp")],
+    ["Artisanat","Compagnon animal",null]);
+  rules.start(a,1);
+  a.skills.camp.Artisanat+=4;
+  assert.deepEqual(rules.highlights(a,1,7).map(c=>[c.name,c.from,c.to,c.delta]),[["Forge",70,74,4]],"pas de Couture en double");
+  const progression=createProgressionRules({reference});
+  const xa=createProgressHistoryRules({reference,progression}).xpValues(a);
+  assert.equal(xa["craft:Forge"],Math.round(progression.xpForContinuous(40)+progression.xpForContinuous(34)),"son XP et celle d'Artisanat");
+  assert.ok(!("camp:Artisanat" in xa));
+  // Relevée avant (une partie commencée avant le 2026-12-31) : jamais montrée.
+  const ancien=merc();ancien.skills.animal={"Compagnon animal":51,Équidés:23};rules.start(ancien,1);
+  ancien.progress.base["animal:Compagnon animal"]=51;ancien.progress.last["animal:Compagnon animal"]=51;
+  assert.ok(!rules.changes(ancien,1,7).some(c=>c.name==="Compagnon animal"));
+}
 
 // 4. Sur un an : jour par jour sur 31 jours, puis par semaine ; au-delà d'un an, oublié (sauf « depuis le recrutement »).
 const n=merc();

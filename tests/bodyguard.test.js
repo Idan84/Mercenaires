@@ -74,7 +74,13 @@ const captain=generator.createCaptain({id:1});
 const squad=Array.from({length:5},(_,i)=>generator.createMercenary({id:i+2,captain}));
 const scripted=[];
 const scriptedRandom=()=>scripted.length?scripted.shift():random();
-const campaign=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,
+// La garde du corps n'est plus tirée au tableau (Idan, 2026-12-30 : poids 0, le code reste) : on la remet à 1 pour en
+// vérifier les règles.
+const boardReference={...reference,formulaConstants:{...reference.formulaConstants,
+  rows:reference.formulaConstants.rows.map(r=>r.code==="tavern.missions.weight_bodyguard"?{...r,valeur:1}:r)}};
+assert.equal(reference.formulaConstants.rows.find(r=>r.code==="tavern.missions.weight_bodyguard").valeur,0,
+  "plus de garde du corps au tableau");
+const campaign=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference:boardReference,
   bodyguard:createBodyguardRules({reference,random:scriptedRandom})});
 const state=campaign.createCampaign({captain,squad});
 // Tableau des missions (Idan, 2026-11-08) : 3 + 1 case par étoile de la compagnie ; sans contrat de ménage dans cette

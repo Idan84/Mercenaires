@@ -692,20 +692,28 @@
     ]
   },
   "discussion": {
-    "description": "Le bouton Discuter de la fiche complète (Idan, 2026-12-06) : la bulle du recrutement descend, la fiche se décale à gauche ; le menu, ce sont les questions du bas de la bulle, rangées en menus et sous-menus (l'arbre validé par Idan : doc 15). Une discussion qui l'attend s'ouvre d'abord ; sinon les actions possibles, sans bouton grisé. La bulle garde l'historique ; bonjour : sa première réplique, une fois par jour (V1 : une phrase générale ; doc 93, optimisation V2). {Le|La}, {il|elle} : accordés au mercenaire. conseil_* : le conseil d'une salle d'entraînement ({salle}, {chance}).",
+    "description": "Le bouton Discuter de la fiche complète (Idan, 2026-12-06) : la bulle du recrutement descend, la fiche se décale à gauche ; le menu, ce sont les questions du bas de la bulle, rangées en menus et sous-menus (l'arbre validé par Idan : doc 15). Une discussion qui l'attend s'ouvre d'abord ; sinon les actions possibles, sans bouton grisé. La bulle garde l'historique ; bonjour : sa première réplique, une fois par jour (V1 : une phrase générale ; doc 93, optimisation V2). {Le|La}, {il|elle} : accordés au mercenaire. ordre_* : l'ordre d'aller dans une salle d'entraînement ({salle}), ou de s'y reposer.",
     "bonjour": "Bonjour Capitaine, vous souhaitiez me parler ?",
     "retour": "Retour",
     "proposer_poste": "Proposer un poste",
     "renvoyer": "{Le|La} renvoyer sur le terrain",
-    "conseiller": "Lui conseiller une salle",
+    "affecter": "L’affecter à une salle",
     "proposer_monture": "Lui proposer un compagnon",
-    "conseil_dit": "{salle} : vous devriez aller vous y entraîner.",
-    "conseil_suivi": "Chaque matin, {chance} % de chances qu’{il|elle} y aille.",
-    "conseil_ignore": "{Il|Elle} n’en tiendra pas compte.",
-    "corvees": "Corvées",
+    "ordre_dit": "{salle} : vous vous y entraînerez jusqu’à nouvel ordre.",
+    "ordre_suivi": "{Il|Elle} s’y entraîne dès demain matin.",
+    "ordre_retirer": "L’en retirer",
+    "ordre_repos_dit": "Plus d’entraînement pour vous : reposez-vous.",
+    "ordre_repos": "{Il|Elle} se repose dès demain.",
+    "corvees": "Travail",
     "corvee_lumber": "Bûcheronner",
     "corvee_mine": "La mine",
     "corvee_palace": "Le Palais des plaisirs",
+    "corvee_blacksmith": "Chez le Forgeron",
+    "corvee_tanner": "Chez le Tanneur",
+    "corvee_jeweler": "Chez le Bijoutier",
+    "corvee_tailor": "Chez le Couturier",
+    "corvee_pyrotechnist": "Chez le Pyrotechnicien",
+    "corvee_cabinetmaker": "Chez l’Ébéniste",
     "corvee_retirer": "L’en retirer",
     "apprendre": "Apprendre",
     "apprendre_sort": "Un sort",
@@ -752,6 +760,8 @@
       "enseignement": "Enseignement",
       "soins": "Soigner les blessés",
       "alimentation": "Bonne alimentation",
+      "garde_du_corps": "Garde du corps",
+      "travail": "Travail",
       "magie_opposee": "Magie opposée",
       "detriment": "Au détriment des autres"
     },
@@ -763,6 +773,7 @@
       "missions": "Missions",
       "bodyguard": "Garde du corps",
       "palace": "Maison des plaisirs",
+      "craft": "Artisanat",
       "wood": "Bois",
       "stone": "Pierre"
     },
@@ -779,6 +790,12 @@
       "lumber": "{prenom} ferait {un bon bûcheron|une bonne bûcheronne}.",
       "mine": "{prenom} ferait {un bon mineur|une bonne mineuse}.",
       "palace": "{prenom} ferait des merveilles au Palais des plaisirs.",
+      "blacksmith": "{prenom} ferait {un bon forgeron|une bonne forgeronne}.",
+      "tanner": "{prenom} ferait {un bon tanneur|une bonne tanneuse}.",
+      "jeweler": "{prenom} ferait {un bon bijoutier|une bonne bijoutière}.",
+      "tailor": "{prenom} ferait {un bon couturier|une bonne couturière}.",
+      "pyrotechnist": "{prenom} ferait {un bon pyrotechnicien|une bonne pyrotechnicienne}.",
+      "cabinetmaker": "{prenom} ferait {un bon|une bonne} ébéniste.",
       "sort": "{prenom} devrait apprendre {sort}.",
       "perfectionner": "{prenom} devrait perfectionner {sort}.",
       "aptitude": "{prenom} devrait apprendre à {apprendre}.",
@@ -835,7 +852,7 @@
     },
     "paire": "{a} et {b}",
     "liste": {
-      "description": "La liste et la roue de l’onglet Compétences (Idan, 2026-12-20 ; doc 03, « La liste et la roue ») : à gauche les lignes, dans cet ordre ; un clic ouvre la roue de la ligne. groupe : un groupe de stats_layout (sans : ce qu’il ne garde pas ; plus : ce qu’il ajoute) ; competences : une liste de skills_layout ; categories : les catégories d’armes d’une liste de skills_layout, une ligne chacune, ses armes pour axes ; categorie : une catégorie seule. fusion : une catégorie dont les armes rejoignent une autre ligne (« Le B me semble bien »), titres : le nom de la ligne qui les reçoit. echelles : le bord de la roue, 100 (une arme : 200, arme + catégorie) ou plus si un membre de la compagnie va au-delà ; compagnie : les axes dont le bord est la plus haute valeur de la compagnie (des PV, des cases par tour).",
+      "description": "La liste et la roue de l’onglet Compétences (Idan, 2026-12-20 ; doc 03, « La liste et la roue ») : à gauche les lignes, dans cet ordre ; un clic ouvre la roue de la ligne. groupe : un groupe de stats_layout (sans : ce qu’il ne garde pas ; plus : ce qu’il ajoute) ; competences : une liste de skills_layout ; categories : les catégories d’armes d’une liste de skills_layout, une ligne chacune, ses armes pour axes ; categorie : une catégorie seule. fusion : une catégorie dont les armes rejoignent une autre ligne (« Le B me semble bien »), titres : le nom de la ligne qui les reçoit. echelles : le bord de la roue, 100 (une arme : 200, arme + catégorie ; metier, un métier de l’onglet Camp : 200, métier + Artisanat, Idan, 2026-12-31) ou plus si un membre de la compagnie va au-delà ; compagnie : les axes dont le bord est la plus haute valeur de la compagnie (des PV, des cases par tour).",
       "lignes": [
         {
           "groupe": "attaque"
@@ -898,6 +915,7 @@
       "echelles": {
         "defaut": 100,
         "arme": 200,
+        "metier": 200,
         "compagnie": [
           "Points de vie",
           "Mouvement"

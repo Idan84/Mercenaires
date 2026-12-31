@@ -16,19 +16,81 @@ Le château en ruines est la future base de la compagnie. Au départ : la **Tave
 **dortoir de 25 places** ; **10 000 pièces d'or** (or de départ et revenus seront recalés ensemble plus tard) ;
 l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
 
-### La fenêtre Construction (Idan, 2026-12-23)
+### Construction (Idan, 2026-12-23 ; en parchemin le 2026-12-31)
 
-- **Les bâtiments seulement**, en deux onglets. **À construire** : une carte par bâtiment (l'image de son dernier
-  niveau, sa description, son prix et sa durée, « Construire »). La Cantine et la Cave, salles de la Taverne, s'y
-  construisent aussi, une fois.
-- **Mes bâtiments** (Idan : « C'est bien de voir ce qu'on peut monter ») : le Dortoir et chaque bâtiment construit, son
-  niveau, son chantier ou le prix et la durée du niveau suivant, et un bouton pour y aller.
-- **Ce qui est propre à un bâtiment se fait sur sa page** (Idan : « tout ce qui est propre aux salles devrait pas aller
-  dans les salles ? Comme pour le dortoir ? ») : son amélioration, ses salles (construction et niveaux), son poste. La
-  Cantine s'améliore sur son écran.
+- **Le parchemin commun, à gauche** (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres »), sur le
+  fond de Chatty, Cruxor sur le chantier (`assets/construction/fond.webp`). Son bouton de la barre du bas : le casque de
+  chantier de Chatty. La fenêtre s'appelle **Construction**, comme son bouton. Sous le titre, l'accroche « Alors,
+  Capitaine, on bâtit quoi aujourd'hui ? », en italique fin (doc 23).
+- **Cinq cartes** (Idan : « On y met 4 boutons à gauche ») : **Bâtiments à construire**, **Bâtiments à améliorer**,
+  **Salles à construire**, **Salles à améliorer**, chacune avec son nombre ; une liste vide est grisée. Puis
+  **Demander conseil** (« On ajoute un 5ème bouton à gauche »), voir plus bas.
+- **Chaque liste s'ouvre en grand**, sur toute la largeur à droite (« Les s'ouvrent en grand sur tout la largeur ») ;
+  un second clic ou la croix la referme. **Trois grandes cartes par page**, une flèche de chaque côté (« On fait 3
+  grandes cartes par page avec des fleches de slider »). Chaque carte : en haut, **l'image du lieu à son dernier
+  niveau** (« Chaque grande vue a toujours en haut une image 16:9 du batiment au dernier niveau (effet Big Mac !) » ;
+  `camp-buildings.json`, `image_construction`, sinon la case d'attente) ; son nom et ce que le niveau apporte (à
+  améliorer, le niveau visé devant) ; en dessous, **le prix** (« En dessous de l'image les infos de prix »), ou le
+  chantier en cours ; et **le bouton capitaine**, « Construire » ou « Améliorer » (« un gros bouton capitaine avec
+  construite »). Le chantier en cours, une condition de niveau ou la salle du même bâtiment en chantier le grisent. La
+  case « Faire venir des esclaves » est en tête.
+- **Les salles, par bâtiment** (« il faut qu'on fasse un mini menu à onglet ou autre pour les batiments, pour voir les
+  salles uniquement dans la page de leur batiment ») : un onglet par bâtiment, ses salles seules.
+- **Les bâtiments** : ceux qui ont un prix, ateliers du Village compris. **Le Dortoir**, en tête des bâtiments à
+  améliorer, ouvre son propre parchemin Construction (§4).
+- **Les salles** : celles des bâtiments construits ; **la Cantine et la Cave**, salles de la Taverne, sous l'onglet
+  « Taverne ».
+- **La page d'un bâtiment garde ce qui lui est propre** (Idan, 2026-12-23 : « tout ce qui est propre aux salles devrait
+  pas aller dans les salles ? Comme pour le dortoir ? ») : son amélioration et ses salles s'y font aussi, son poste s'y
+  nomme. La Cantine s'améliore aussi sur son écran.
 - **Les nominations quittent la fenêtre** : chaque poste se nomme sur la page de son bâtiment, l'intendant à
   l'Intendance (§16) ; **les lieutenants**, au Dortoir (§4).
-- La fenêtre s'appelle **Construction**, comme son bouton ; le jour et la renommée restent en petit, en tête.
+
+#### Le conseil de construction de l'intendant (Idan, 2026-12-31)
+
+« Pour l'intendant, faudrait qu'il puisse nous conseiller le meilleur batiment ou salle à consturire » ; sur les quatre
+idées proposées : « J'aime bien 1+2+3+4. Et ça nous echaufferas pour les conseils du Comex que je veux en plus » ; les
+seuils : « Oui, code avec ces seuils ». Règles : `game-core/building-advice.js` (un module à part, que les conseils du
+Comex reprendront) ; seuils : `formula-constants.json` (`camp.advice.*`) ; besoins, lieux et phrases :
+`building-advice.json`.
+
+- **Parmi quoi** : les cartes des quatre listes qu'on peut lancer aujourd'hui : ni chantier en cours, ni niveau du
+  bâtiment requis, ni autre salle du même bâtiment en chantier. Le Dortoir n'en fait pas partie.
+- **1. Les besoins du camp d'abord**, dans cet ordre ; la compagnie compte sans les prisonniers du Cachot :
+
+  | Besoin | Seuil | Il conseille |
+  |---|---|---|
+  | Blessés | au moins 20 % de la compagnie | le Dispensaire |
+  | Fatigués | au moins 30 % | les Bains chauds |
+  | Désertion | une désertion ces 15 derniers jours | la Tour de guet |
+  | Caisse | moins de 10 jours de solde (l'or ÷ la solde d'une journée) | ce qui rapporte, le moins cher en or d'abord : le Palais, la Cabane, la Guilde, les ateliers |
+
+  Un lieu au niveau maximal ou en chantier ne se conseille pas : il passe au besoin suivant.
+- **2. Les talents sans salle ensuite.** Chacun a sa meilleure salle d'entraînement, comme pour le conseil de la fiche
+  (rang dans la compagnie × valeur, voir « Le conseil de l'intendant », §16), parmi les salles construites et celles
+  qu'on peut lancer ; les ailes des animaux et le Mémorial n'en sont pas. Il compte s'il n'y est pas déjà et qu'elle
+  n'est pas construite, ou qu'elle est pleine ; une place libre, il n'y a qu'à l'y mettre. Le capitaine ne compte pas
+  comme talent. La carte qui en attend le plus l'emporte, et compte au plus les places que son niveau ajoute (une
+  salle neuve : une place) ; à égalité, celle qui en attend le plus sans ce plafond, puis l'ordre des cartes.
+- **3. Les comptes** : parmi ce qui précède, la première carte qu'on peut payer (avec ou sans esclaves, selon la
+  case). S'il n'y en a aucune, la première quand même, et ce qu'il faut mettre de côté : « Mettons de côté : il nous
+  manque 295 PO. »
+- **4. Le flair, par son Intendance** : sous 40, les besoins seulement ; dès 40, les talents aussi ; dès 70, les
+  comptes. Sous 70, il peut conseiller ce qu'on ne peut pas payer.
+- **Rien de tout ça** : « Rien ne presse, Capitaine. »
+- **La carte** (Idan, 2026-12-31 : « En bas à gauche, on met l'avatar de notre intendant. On marque Demander Conseil et
+  en dessous, le nom de l'intendant ») : son portrait, **Demander conseil**, son nom. **Sans intendant**, elle est
+  grisée : « Aucun intendant » ; loin du camp, grisée aussi (la règle du bouton Discuter).
+- **Son dialogue** (« Ca ouvre la fenetre de dialogue avec 4 choix (batiment neuf / upgrade salle neuve / upgrade.) ») :
+  la fenêtre de l'intendant (celle de l'Intendance) ; il demande « Que voulez-vous bâtir, Capitaine ? » ; quatre
+  choix, une liste chacun : **Un bâtiment neuf**, **Améliorer un bâtiment**, **Une salle neuve**, **Améliorer une
+  salle** ; il conseille parmi les cartes de cette liste seulement, et répond dans la bulle : « Construisons le
+  dispensaire : 29 % de la compagnie est blessée. » Puis **Montre-moi** (la fenêtre se ferme, la liste s'ouvre à la
+  page de sa carte, et à l'onglet de son bâtiment pour une salle, la carte dans le cadre capitaine : la baguette du
+  bouton capitaine), **Autre chose** (les quatre choix) ou **Partir**. Aucune salle ne répond à un besoin du camp :
+  pour les salles, il ne regarde que les talents ; sous 40 d'Intendance, rien ne presse.
+- Le cadre vaut pour le jour où on a demandé, jusqu'au prochain chantier ou au choix d'une autre liste. Les phrases et
+  les répliques (`building-advice.json`) sont à réécrire par Idan ou Chatty.
 
 ### Le prix des chantiers (Idan, 2026-12-24)
 
@@ -55,7 +117,7 @@ par la logique... mais au debut plutot du bois, quand on monte, plus de pierres 
   manquant s'affiche en rouge.
 - **Faire venir des esclaves** (Idan : « augmente le prix en or de 50% mais réduit le temps de construction par
   2 ») : **l'or × 1,5** (arrondi à 10), **la durée ÷ 2** (arrondie au-dessus, au moins un jour) ; le bois et la pierre
-  ne changent pas. Une case « Faire venir des esclaves », à côté des onglets de Construction et au-dessus des chantiers
+  ne changent pas. Une case « Faire venir des esclaves », en tête des listes de Construction et au-dessus des chantiers
   du Dortoir, du Dispensaire, des Bains, du Sauna et de la Cantine, vaut pour les prix montrés et les chantiers lancés.
   Sa case : celle du kit doré (`kit/icones/case-vide.webp`, `case-cochee.webp`) ; cochée, le texte passe en bordeaux.
 - Constantes : `camp.build.*` (croissance, part et penchant, arrondi, esclaves), `camp.dormitory.expansion_lean`,
@@ -324,40 +386,40 @@ Apprentissage des sorts, entraînement des écoles de magie, développement des 
   magie ou le ludus, on ne peut construire qu'une salle à la fois, comme le dortoir »), construction ou amélioration,
   les autres attendent ; le bâtiment lui-même monte en parallèle de sa salle, et les bâtiments en parallèle entre eux
   et avec le dortoir ; or payé au lancement, niveau atteint le matin du dernier jour ;
-- **places** : **1 + ⌊niveau ÷ 2⌋**, pour l'École elle-même (la salle généraliste : Puissance magique ; la Réserve de
-  mana se travaille au Sauna) comme pour chaque salle ; **66 places** quand tout est au niveau 10, Salle du Bâton
-  comprise ;
+- **places** : **1 + 2 + … + niveau** (Idan, 2026-12-30 : « Le gain de niveau ne donne pas +1 place, mais +n places
+  (n étant le niveau) » ; 1, 3, 6, 10… **55 au niveau 10**), pour l'École elle-même (la salle généraliste : Puissance
+  magique ; la Réserve de mana se travaille au Sauna) comme pour chaque salle ; **605 places** quand tout est au
+  niveau 10, Salle du Bâton comprise. La même règle pour tous les lieux à places (salles d'entraînement, travail), sauf
+  le Dortoir et le Dispensaire ;
 - chaque niveau de l'École réduira le temps d'apprentissage (par exemple −10 %).
 
 **Directeur de l'École** : nommé comme l'intendant (§16 : il accepte toujours), une fois l'École construite ; un seul ; ni
 le capitaine, ni un lieutenant, ni l'intendant, ni le médecin. Il ne devient pas lieutenant et ne compte pas pour les
-10 mercenaires d'un lieutenant. Il agit sur l'entraînement libre de l'École, sur la chance d'apprendre un sort et sur
+10 mercenaires d'un lieutenant. Il agit sur l'entraînement à l'École, sur la chance d'apprendre un sort et sur
 l'XP de Perfectionner (doc 12). Comme les autres maîtres et l'intendant, il
 **peut partir en mission** et en garde du corps et **dort au dortoir** (Idan, 2026-12-01, §16), mais n'a pas d'autre
-occupation : ni entraînement libre, ni corvée.
+occupation : ni salle d'entraînement, ni corvée.
 
-**Entraînement libre** (Idan, 2026-11-02 : « un mercenaire hors mission, pas blessé pas fatigué ne restera pas oisif au
-camp ») :
+**Entraînement par affectation** (Idan, 2026-12-30 : « L'entrainement : Ils n'y vont plus seul. Il faut les affecter.
+Par contre, quand ils y sont, ils restent jusqu'à nouvel ordre ») ; il remplace l'entraînement libre du 2026-11-02
+(ordre tiré au hasard, test d'entrée, conseil du capitaine) :
 
-- **chaque matin**, une fois l'École construite : d'abord le **capitaine**, dans la salle choisie la veille par le
-  joueur (n'importe laquelle), **sans test** ; puis, **dans un ordre tiré au hasard**, les mercenaires **disponibles**
-  (au camp, ni blessés, ni fatigués, ni en mission même programmée, ni intendant, médecin ou directeur) ;
-- **à 75 %** (Idan, 2026-11-03), il va là où il **se classe le mieux dans la compagnie** (la part de ses camarades qu'il
-  dépasse dans ce que travaille la salle : les échelles ne se comparent pas, résistances 4 à 8, caractéristiques 55,
-  armes 28, meilleure école 75 en médiane), parmi les salles et ailes à place libre de tous les bâtiments
-  d'entraînement ; sinon **au hasard** ; plus de place : la taverne ;
-- **le conseil du capitaine** (Idan, 2026-12-06 : « l'inciter à suivre un entrainement particulier. Vous devriez aller à
-  telle salle du ludus. En fonction de l'affinité avec le capitaine, cela devrait augmenter la proba qu'il y aille ») :
-  dans Discuter (doc 15), le capitaine lui conseille une salle, **n'importe laquelle** (« toutes »). Chaque matin, il la
-  suit avec une chance de **50 % + affinité / 2** (« formule : parfaite » ; 0 % à −100, 100 % à +100), si elle a une
-  place ; sinon il choisit comme ci-dessus ; le test reste le même. Le conseil tient **D100 + affinité jours** ; « un autre
-  conseil remplace » ; à 0 jour ou moins, il n'en tient pas compte (`camp.training.advice_*`) ;
-- **test à l'École** : chance = **100 / (1 + e^(−Δ/15))**, de 2 à 95 %, **Δ = (Volonté − 50) / 2 + (meilleure école −
-  70) + Charisme du directeur / 10 + affinité avec le directeur / 10** (affinité comme avec le capitaine ; −100 à +100).
-  Raté : la taverne. Meilleure école d'une recrue : 78 en médiane ; doué (Volonté 50, école 100) 88 % ; moyen (50, 78)
-  63 % ; peu doué (40, 40) 9 % ; sans école 2 % ;
-- **test ailleurs** : le même sans le terme d'école, avec le maître : **Δ = (Volonté − 50) / 2 + Charisme du maître /
-  10 + affinité avec le maître / 10** (une chance sur deux pour un mercenaire moyen sans maître) ;
+- on **affecte** un mercenaire à une salle ou une aile construite, de n'importe quel bâtiment d'entraînement : dans la
+  salle, le bouton **Affecter** (à la place de « S'entraîner personnellement ») ; dans Discuter (doc 15), **L'affecter
+  à une salle** (le conseil devient un ordre) ; il y reste **jusqu'à nouvel ordre** ;
+- **l'ordre est suivi** s'il reste une place (seuls les affectés en prennent une) ; sinon le bouton est grisé : **Plus
+  de place** ; dans Discuter, une salle pleine n'est pas proposée ;
+- le **capitaine** s'affecte comme les autres ; un intendant, un médecin, un directeur ou un maître **ne quitte pas son
+  poste** ; nommé à un poste, il quitte sa salle ;
+- **chaque matin, sans test** : tout affecté au camp, ni blessé ni fatigué, ni en train d'apprendre, s'entraîne dans sa
+  salle ; **blessé, fatigué, en mission** (même programmée) ou **en train d'apprendre**, il ne gagne rien ce jour-là
+  et **garde sa place** ; il la reprend à son retour ;
+- **sans affectation, il se repose** et ne progresse pas ;
+- on le **retire** d'une salle par la petite croix de sa carte (ou « L'en retirer » dans Discuter) : il se repose dès
+  le lendemain ;
+- une **corvée** (Cabane, Guilde, Palais) ou une salle, pas les deux : l'envoyer à la corvée le retire de sa salle, et
+  l'affecter à une salle le retire de sa corvée ;
+- au Cachot, il perd sa salle ;
 - **gain par jour à l'École** = **80 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + niveau du directeur /
   100) × (1 + Transmission du savoir du directeur / 100)**, arrondi ; niveau du directeur : son école (sa Puissance
   magique en salle généraliste) ; sans directeur, ces facteurs valent 1. Salle 1 sans directeur (Intelligence 54)
@@ -368,10 +430,14 @@ camp ») :
 - à l'École, l'XP va à l'école de la salle, dont les **deux écoles opposées perdent chacune un quart** (doc 12) ; en
   salle généraliste, à la **Puissance magique** ; ailleurs, caractéristiques et résistances montent, et une arme, une
   catégorie ou un style fait reculer les autres comme en combat (doc 08) ;
-- un élève reste disponible pour une mission ;
-- à venir : le choix du mercenaire entre la magie et le combat selon ses goûts.
+- chaque maître gagne 20 XP de Transmission du savoir par élève de son bâtiment et par jour ;
+- un affecté reste disponible pour une mission ;
+- **les apprentissages sont parallèles à l'entraînement** (Idan, 2026-12-30 : « Pendant qu'il apprend, il ne gagne
+  rien à l'entraînement, mais conserve son affectation ») : un sort, un port d'armure ou l'empoisonnement **ne prend pas
+  de place** dans la salle où il s'apprend, et n'est plus limité par les places ; l'élève garde sa salle
+  d'entraînement, sans y rien gagner tant qu'il apprend ; sa carte y dit ce qu'il apprend.
 
-**Apprendre un sort** : avec le manuel, dans la salle de l'école du sort, avant l'entraînement libre, jusqu'à ce que
+**Apprendre un sort** : avec le manuel, dans la salle de l'école du sort (sans y prendre de place), jusqu'à ce que
 l'élève sache ; s'il part en mission, son apprentissage est en pause (§16) ; professeur facultatif ; règles au doc 12.
 
 **Le hall de l'École, replié** (Idan, 2026-12-26 : « un bouton retractable : à l'ouverture, on a à un bandeau à gauche
@@ -385,7 +451,7 @@ Les salles gardent leur parchemin ouvert.
 
 Sur le modèle de l'École : un bâtiment, un maître, une **salle principale** (ce qu'on y travaille sans aile) et des
 **ailes**. Sauf mention contraire, chaque bâtiment se construit puis monte de 1 à 10 au barème habituel, ses ailes au
-plus à son niveau, avec les places de l'École (1, +1 tous les 2 niveaux, par salle) et l'entraînement libre.
+plus à son niveau, avec les places de l'École (1 + 2 + … + niveau, par salle) et l'entraînement par affectation.
 
 **Les maîtres** : **le Doctore** (Ludus), **le Vétéran** (Académie), **le Maître des lames** (Cercle), **l'Alchimiste**
 (Labo d'alchimie) ; plus bas, le Maître des plaisirs (Palais) et le Dresseur (§8). Nommés **comme le directeur**, une
@@ -413,17 +479,18 @@ autres bâtiments ») : le Cercle des Fines Lames, la Tour de guet, la Caverne d
 « Ici rien de particulier, comme le Ludus ») l'Académie de la survie, le Labo d'alchimie, la Grange du dresseur et le
 Palais des plaisirs, avec ceux qui y travaillent (« Au Palais », une variante des mercenaires présents) ; et le Cachot :
 les prisonniers (« Au cachot ») et « Avoir une discussion approfondie », grisé, à venir. Leurs actions (apprendre,
-apprivoiser, corvées, cachot) passent par le menu Discuter de la fiche ; les montures restent à l'Intendance. La Cabane,
-la Guilde et la Cave gardent leur ancienne page pour l'instant. Ces parchemins sont écrits par le template des
-parchemins (doc 23).
+apprivoiser, corvées, cachot) passent par le menu Discuter de la fiche ; les montures restent à l'Intendance. La Cave
+garde son ancienne page pour l'instant. Ces parchemins sont écrits par le template des parchemins (doc 23).
 
-**La carte du bâtiment** (Idan, 2026-12-28 : « un module commun au Ludus et à l'Académie ») : la cour du Ludus et
-l'Académie de la survie ont leur décor à la place du fond noir. Le décor suit le niveau du bâtiment ; ses salles
-construites y sont posées, chacune à son propre niveau, et une salle à 0 n'y est pas. Au survol, la salle s'éclaire et
-sa bulle dit son nom, son niveau et le titre de ce niveau ; au clic, un léger zoom vers elle, puis la salle, sur le fond
-de son niveau. Le blason de la compagnie est teint dans la bannière du Ludus, pas sur le bouclier de l'Académie (Idan,
-2026-12-28 : « Si tu vois que le blason marche pas, on ne le met pas »). Les autres bâtiments gardent le fond noir en
-attendant leur carte. Un seul format de données pour toutes les cartes : `building-maps.json` (catalogue des données).
+**La carte du bâtiment** (Idan, 2026-12-28 : « un module commun au Ludus et à l'Académie ») : la cour du Ludus,
+l'Académie de la survie et le Cercle des Fines Lames (Chatty, 2026-12-31 : dix palais et quarante calques ; les salles
+dessinées dans l'ordre Miroirs, Bal masqué, Boudoir, Salon de thé) ont leur décor à la place du fond noir. Le décor suit
+le niveau du bâtiment ; ses salles construites y sont posées, chacune à son propre niveau, et une salle à 0 n'y est pas.
+Au survol, la salle s'éclaire et sa bulle dit son nom, son niveau et le titre de ce niveau ; au clic, un léger zoom vers
+elle, puis la salle, sur le fond de son niveau (Cercle : les quarante fonds de Chatty, Idan84/Mercenaires#1152). Le
+blason de la compagnie est teint dans la bannière du Ludus, pas sur le bouclier de l'Académie (Idan, 2026-12-28 : « Si
+tu vois que le blason marche pas, on ne le met pas »). Les autres bâtiments gardent le fond noir en attendant leur
+carte. Un seul format de données pour toutes les cartes : `building-maps.json` (catalogue des données).
 
 **La brique « Améliorer »** (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles. On va
 mettre ça sur toutes les pages du jeu »), la même sur tous les parchemins (Dispensaire, Bains et Sauna, École et ses
@@ -433,15 +500,15 @@ titre** : « Améliorer », ou « Construire » s'il n'est pas bâti, puis `dans
 « l’école »), sinon « la salle ». **Sa ligne**, jamais « Niveau N », selon le cas : l'amélioration en cours, le niveau
 maximal, la condition, la même partout (« Ludus : niveau 4 requis », « Bains chauds : niveau 2 requis » : sans accord à
 faire), la salle du même bâtiment en chantier, sinon ce que le niveau suivant apporte, comme au Dortoir (« Réduit la
-fatigue ») : les places qu'il ajoute, calculées (« +1 place »), puis `amelioration` : « Progrès plus rapides » pour une
-salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains, « Garde
-du corps mieux payée » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est une vraie
-expérience » à la Cantine. **Toujours une phrase** (Idan, 2026-12-27 : « Dans le composant améliorer, il doit toujours
-y en avoir une et on doit la remplir » ; « Court, compréhensible sans donner de chiffres précis sur les progres ») : un
-principe, jamais un chiffre (« Plus de bois, progrès plus rapides » à la Cabane, « Une cellule de plus » au Cachot,
-« Ses salles peuvent monter d’un niveau » à la Grange). Rien sous le nom du parchemin (doc 23). **Puis** le prix
-(or, bois, pierre, jours) et les esclaves ; grisée s'il manque de quoi payer, si le bâtiment parent est trop bas ou si
-une autre salle est en chantier.
+fatigue ») : les places qu'il ajoute, calculées (« +2 places »), puis `amelioration` : « Progrès plus rapides » pour une
+salle d'entraînement, « Blessures plus courtes » au Dispensaire, « Moins de fatigue, plus de mana » aux Bains,
+« Permet d’avoir plus de contrats » au Cercle, « Repère mieux les déserteurs » à la Tour de guet, « Bien manger est
+une vraie expérience » à la Cantine. **Toujours une phrase** (Idan, 2026-12-27 : « Dans le composant améliorer, il
+doit toujours y en avoir une et on doit la remplir » ; « Court, compréhensible sans donner de chiffres précis sur les
+progres ») : un principe, jamais un chiffre (« Plus de bois, progrès plus rapides » à la Cabane, « Plus de cellules »
+au Cachot, « Ses salles peuvent monter d’un niveau » à la Grange). Rien sous le nom du parchemin (doc 23). **Puis**
+le prix (or, bois, pierre, jours) et les esclaves ; grisée s'il manque de quoi payer, si le bâtiment parent est trop
+bas ou si une autre salle est en chantier.
 
 **Ludus** — maître : **le Doctore**.
 
@@ -470,9 +537,9 @@ l'**apprentissage des armures** (ci-dessous).
 - **dans l'ordre** : légère, intermédiaire, lourde ; **ni manuel ni professeur** : le seul coût est le temps ;
 - **le convaincre**, comme pour un sort : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine** + l'appui
   de l'intendant (50 % à affinité 0) ; une tentative par jour ; le capitaine sans test ;
-- il entre le lendemain matin (annulable d'ici là), prend **une place de la salle principale** avant l'entraînement
-  libre et n'a pas d'autre activité jusqu'à ce qu'il sache (une mission le met en pause : voir « Partir en mission »,
-  §16) ;
+- il entre le lendemain matin (annulable d'ici là), apprend dans la salle principale **sans y prendre de place** (Idan,
+  2026-12-30) et n'a pas d'autre apprentissage ni corvée jusqu'à ce qu'il sache (une mission le met en pause : voir
+  « Partir en mission », §16) ;
 - **chaque matin** : chance = **100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau de l'Académie)**, au plus 95 %, **X =
   (Force + Endurance) / 2 − 10 par cran** (0 légère, 10 intermédiaire, 20 lourde) **+ Transmission du Vétéran / 5** s'il
   a lui-même ce port ; réussi : ce port et ceux d'en dessous. Moyen (Force 54, Endurance 59), Académie 1 : légère 11 %
@@ -490,8 +557,87 @@ l'**apprentissage des armures** (ci-dessous).
 | **Le Bal masqué** | Combat à deux armes | « Une rapière, une main-gauche, et surtout ne pas marcher sur les pieds. » |
 | **Le Salon de thé** | Combat à une main | « La tasse dans une main, l'épée dans l'autre. Ne rien renverser. » |
 
-Deuxième fonction : on y croise des nobles. **Paiement d'une garde du corps × (1 + 5 % par niveau du Cercle)**, arrondi
-à 10 PO, pour les offres qui arrivent au tableau (doc 17 §12) ; pas plus d'offres pour autant.
+Deuxième fonction : **les contrats de garde du corps** (Idan, 2026-12-30 : « On va brancher des missions de garde du
+corps via le cercle des fines lames » ; règles : `game-core/guard-contracts.js`, constantes `guard.*`). Ils remplacent
+l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par niveau).
+
+- **Un client chaque matin, peut-être** : P = 0,1 + niveau du Cercle ÷ 100 + niveau du Village ÷ 100 + (Dextérité +
+  étoiles du Maître des lames) ÷ 1000 ; jamais si le Cercle n'est pas bâti ; sans Maître, sa part vaut 0. Le Village
+  est au niveau 1 au début d'une partie (`village.level.start`). L'offre arrive en notification et ne vaut que ce
+  jour-là (« Aujourd'hui ou c'est trop tard ») : on peut affecter un mercenaire qui a déjà une corvée ou une salle, ou
+  courir recruter à la Taverne.
+- **Son niveau** (1 à 10) : tiré entre ⌈étoiles du Maître ÷ 2⌉ − 3 et ⌈étoiles du Maître ÷ 2⌉ + 3, chaque valeur avec la
+  même chance (« je garde l'arrondi à entier supérieur »), puis ramené entre 1 et le niveau du Cercle.
+- **Le montant du contrat**, par jour : 20 × 1,5^niveau × 1D3, le dé tiré à l'arrivée, arrondi (niveau 1 : 30, 60 ou
+  90 PO ; niveau 10 : 1 153, 2 307 ou 3 460 PO). Il suit le salaire moyen d'une étoile à l'autre : à × 1, un contrat
+  de niveau n paie à peu près le salaire d'un mercenaire de n étoiles.
+- **Ses prérequis, des tags** (Idan, 2026-12-30), tous dans `requirement-tags.json` (« on va les enregistrer dans un
+  table large ») : le **genre** (Sexiste, Libidineux) ; un **préjugé** (Nanophobie, un Supremaciste par peuple,
+  Chlorophilie, Chlorophobie, Oxiotophilie, Herpétophobie, Thériophilie, Snob, Esclavagiste, Pègre, Bourgeois,
+  Sang-mêlé, Pur-sang, Démonophile, Dévot, Crapule, Procédurier) ; des tags **physiques** (Fort, Endurant, Souple,
+  Rapide, Habile, Discret, Fouet, Arbalète, Estoc, Dague, Pistolet, Détecteur de pièges), **mentaux** (Intelligent,
+  Courageux, Séduisant, Effrayant : l'Intimidation) et **spéciaux** (Armure lourde : il sait la porter ; Magicien : au
+  moins N sorts ; Guérisseur : un sort de soin ou Médecine ≥ 25 × N ; Pyromancien, Télékinésiste : au moins ⌊N ÷ 2⌋
+  sorts de l'école ; Professeur : Transmission du savoir). Un tag de valeur est validé à **25 × N**, N étant le niveau
+  du contrat (de 25 à 250), lu sur la fiche avec l'équipement, sans les effets temporaires. Par niveau : 1, aucun ;
+  2, genre ; 3, préjugé ; 4, genre et préjugé ; 5, genre et un tag physique, mental ou spécial ; 6, genre, préjugé et
+  un tag physique, mental ou spécial ; 7, genre, préjugé, physique et mental ; 8, genre, préjugé, physique ou mental,
+  et spécial ; 9, genre, préjugé, deux physiques ou deux mentaux, et spécial ; 10, genre, préjugé, physique, mental et
+  spécial. Soit 1 268 combinaisons des niveaux 2 à 6, et 46 196 en tout. Les tags d'une offre sont **tirés à chances
+  égales** (« avec un tirage à chances égales ? Oui »), case par case, selon `guard-contract-levels.json` ; la
+  vérification les relit chaque matin et avant un changement d'équipement (`guard.tag.per_level` = 25).
+- **L'offre à l'écran** (Idan, 2026-12-30 : « L'image d'illustration en carré le texte à côté. Je pense quelque chose
+  de court et un petit texte drôle qui "justifie" les tags (qu'on ne verra pas) » ; « 30 / 300 / 1:1 ») : une image
+  carrée, un titre de 30 caractères au plus et un texte de 300 caractères au plus. Chaque variante porte le chemin de
+  son illustration. Plusieurs annonces peuvent partager la même scène. Les WebP sont déposés sur Hostinger dans
+  `media/gardes/` (voir `docs/DEPLOYMENT.md`) : 720 scènes pour les 1 776 annonces (Chatty, lots 01 à 08). Si le
+  fichier manque, la case hachurée reste visible. Les textes des niveaux 1 à 6 sont dans
+  `guard-contract-texts.json` (Chatty) :
+  une ligne par combinaison (1 269, dont `g1` pour le niveau 1, sans tag), plus ses **variantes** (Idan, 2026-12-30 :
+  « un systeme de description alternatives » ; « pour les niveau 1 à 5, je vais lui en faire faire un peu plus ») :
+  d'autres lignes de la même combinaison (`variante` 2, 3…, juste après la première) ; à l'arrivée du client, le jeu en
+  tire une au hasard, à chances égales, parmi celles qui sont écrites, et l'offre la garde. Les niveaux 7 à 10
+  reprennent le texte et l'image du niveau 6 (genre, préjugé, première aptitude) puis ajoutent une phrase par aptitude
+  restante. Le jeu tire indépendamment une des dix variantes écrites pour chaque aptitude
+  (`guard-contract-phrases.json`, 22 séries de 10 phrases de 60 caractères au plus). Au niveau 9, les deux aptitudes de
+  même famille peuvent chacune fournir le texte de base. Le jeu choisit à chances égales entre les deux ordres de
+  présentation disponibles, sans changer les prérequis du contrat. La phrase du tag spécial reste en dernier.
+  Branchés même vides (« Branche les textes et les images, même vides ») : sans image, sa place ; sans titre, « Un
+  client attend » ; sans texte, « Descriptif en cours de rédaction ».
+- **Le parchemin de garde du corps** (V5 validée le 31 décembre 2026) porte la mention « Poste à pourvoir » juste
+  au-dessus du titre de l'annonce, uniquement en présence d'une offre. Sous le récit, les « Exigences de la maison »
+  utilisent les 50 libellés courts de `guard-contract-copy.json`. Le survol ou le focus au clavier révèle les conditions
+  exactes et les seuils du contrat. Au niveau 1, toute cette rubrique disparaît. Quand le genre et un peuple précis sont
+  exigés ensemble, une seule étiquette les résume (« Gobeline recherchée »). Les 20 formulations possibles conservent
+  les deux critères de sélection. Sans genre imposé, le peuple seul suffit (« Gobelins uniquement »). Le montant
+  quotidien et le bouton Capitaine « Affecter » restent côte à côte. « Affecter » ne montre que ceux qui remplissent
+  les prérequis (« pour le bouton affecter, on peut directement filtrer les mercenaires qui répondent aux
+  critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à affecter. ».
+- **Trois vues** (validées le 31 décembre 2026 ; Idan : « Si contrat en attente, vue de chatty avec un bouton à
+  ajouter : Mes contrats. Si pas de contrat en attente : On arrive sur tout mes contrats ») :
+  - **l'offre** (V5) et, dès qu'un contrat court, « Mes contrats » et leur nombre dans le coin haut gauche ;
+  - **Mes contrats** : l'en-tête de Chatty, puis les contrats « en carré », dix par page : l'illustration du contrat,
+    l'avatar du garde au coin, son nom et sa paie par jour ; sans offre, le Cercle s'ouvre sur cette vue ;
+  - **le contrat**, au clic : la vue réduite de l'offre (« Contrat en cours ») avec, dans la colonne de droite,
+    l'encart du garde (« L'avatar du mercenaire, son nom, son titre. Deux lignes : en poste depuis X jours. Chiffre
+    d'affaires généré : XXX PO. Un bouton terminer le contrat ») ; « Terminer le contrat » prend la place
+    d'« Affecter ». En poste depuis : les matins depuis le premier (« En poste dès demain » la veille) ; le chiffre
+    d'affaires : ce que le contrat a payé (pas les matins où il était blessé).
+  - La croix revient du contrat à « Mes contrats », puis de « Mes contrats » à l'offre.
+- **Le mercenaire affecté** reste au camp (« c'est juste un boulot dans le village ») : il garde son lit et son salaire
+  et, chaque matin payé, gagne **+1 de réputation** (`guard.daily.reputation` ; Idan, 2026-12-30 : « C'est pas
+  beaucoup, mais c'est pas non plus une mission ou on tue des dragons ! ») et **10 XP** (`guard.daily.xp`) dans un
+  domaine tiré à chances égales : ce que demandent les tags du contrat (Fort : la Force ; Dague : la Dague ;
+  Guérisseur : la Médecine ; Pyromancien, Télékinésiste : l'école), sinon **Courage, Intimidation, Volonté ou
+  Charisme** (`guard-contract-levels.json`, colonne `xp` : « pour les niveaux 1 à 4, ils gagnent en courage,
+  intimidation, volonté ou charisme avant tout ! » ; de même aux niveaux 5 et 6 quand le seul autre tag est Armure
+  lourde ou Magicien). L'onglet Évolution note la cause « Garde du corps ». Il quitte sa salle d'entraînement et sa
+  corvée ; un maître perd son poste (« C'est l'un ou l'autre »). La compagnie touche le montant chaque matin.
+- **On le retire quand on veut**, mais le contrat est perdu ; de même s'il ne remplit plus un prérequis, par exemple
+  après un changement d'équipement (on prévient avant), ou s'il quitte la compagnie ou va au Cachot.
+- **Sous contrat**, il ne part pas en mission et ne prend ni salle, ni corvée, ni apprentissage, ni poste : on le retire
+  d'abord. Le capitaine, l'intendant, le médecin et les lieutenants ne prennent pas de contrat, ni un mercenaire en
+  plein apprentissage (en attendant l'avis d'Idan). La recrue du jour, si : le contrat commence le lendemain matin.
 
 **La Tour de guet** — salle principale **La Vigie** : **Perception** (« Là-haut, on voit venir les ennuis. Et la
 pluie. ») ; une aile, **Le Créneau** : **Armes de tir** (« On tire sur tout ce qui approche. Le facteur ne passe
@@ -506,65 +652,187 @@ rampe aussi. ») ; apprises avec l'**Intelligence**. Les **potions** (préparati
 la fabrication, qui fera monter l'Alchimie.
 
 **Apprendre l'Empoisonnement des armes au Labo** : comme un port d'armure à l'Académie (même conviction, entrée le
-lendemain matin, une place de l'Alambic, pas d'autre activité jusqu'à la fin, même affinité, rien d'acquis s'il sort). Chaque matin,
-chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau du Labo), au plus 95 %, **X = (Intelligence + Dextérité) /
-2 + Résistance au poison + Transmission de l'Alchimiste / 5** s'il a lui-même l'aptitude (la Dextérité « pour pas en
-mettre partout ! »). Labo 1 : ~13 jours pour les 10 % les moins doués, ~7 en médiane (~5 avec un Alchimiste à 48), ~3
-pour les 10 % meilleurs. **Un seul apprentissage à la fois** (sort, armure ou empoisonnement).
+lendemain matin, sans place prise, pas d'autre apprentissage ni corvée jusqu'à la fin, même affinité, rien d'acquis s'il
+sort). Chaque matin, chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau du Labo), au plus 95 %, **X =
+(Intelligence + Dextérité) / 2 + Résistance au poison + Transmission de l'Alchimiste / 5** s'il a lui-même
+l'aptitude (la Dextérité « pour pas en mettre partout ! »). Labo 1 : ~13 jours pour les 10 % les moins doués, ~7 en
+médiane (~5 avec un Alchimiste à 48), ~3 pour les 10 % meilleurs. **Un seul apprentissage à la fois** (sort, armure ou
+empoisonnement).
 
-**La Cabane du bûcheron** — salle principale **Le Billot** : **Haches** (« On fend du bois toute la journée. Le bois,
-lui, ne se défend pas. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les bûcherons** (corvée, Idan,
+**Le Village** (Idan, 2026-12-30 : « On ajoute une icone Village en bas à gauche […] elle ouvre justement vers une vue
+avec guilde des mineurs et cabane du bucheron. On va les mettre au niveau 1 lors d'une nouvelle partie ») : le picto
+Village de la barre du bas (le petit village, l'ancienne icône de Construction, qui a son casque de chantier : Chatty,
+2026-12-31) ouvre sa vue : le fond noir, son parchemin, et au centre le tableau de ses bâtiments (doc 23), la Cabane du
+bûcheron et la Guilde des mineurs. Toutes deux sont **au niveau 1 dès le début d'une partie** (`camp-buildings.json`,
+`niveau_depart`) et ne sont plus dans le menu du Château. Le **Labo d'alchimie** y passe aussi (Idan, 2026-12-30 : « Tu
+peux déplacer le labo d'alchimie dans le village ») ; il reste à construire, comme avant. Puis **les sept ateliers**
+(Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier / Enchanteur/ Bijoutier /
+Tanneur ») : avec le Labo (l'Alchimie), un lieu par métier de l'Artisanat, dans cet ordre Travail du bois, Forge, Armes
+à feu & Explosifs, Couture, Enchantement, Joaillerie et Travail du cuir. Ils sont **au niveau 1 dès le début d'une
+partie** (« Niveau 1 d'office »). Leur page n'a que son titre pour l'instant. L'Enchanteur, sans prix ni niveau suivant,
+n'a pas encore de fonction ; les six autres ont leur métier (ci-dessous).
+
+**Les métiers des ateliers** (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or, environ 75 Po
+à la creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même
+généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa
+"matière" et sa compétence ») ; règles : `game-core/lumber.js`, données : `camp-buildings.json` (`metier`) :
+
+| Atelier | Compétence | Matière |
+|---|---|---|
+| Forgeron | Forge | Métal |
+| Tanneur | Travail du cuir | Cuir |
+| Bijoutier | Joaillerie | Bijoux |
+| Couturier | Couture | Tissu |
+| Pyrotechnicien | Armes à feu & Explosifs | Poudre |
+| Ébéniste | Travail du bois | Bois |
+
+- **10 niveaux** (« L'atelier a 10 niveaux »), au prix de la Cabane et de la Guilde (« Le prix des 10 niveaux :
+  parfait ») : plutôt de la pierre pour le Forgeron, le Bijoutier et le Pyrotechnicien, plutôt du bois pour les trois
+  autres. Ses places : la règle de tous les lieux (1 + 2 + … + niveau). Un rôle de Travail, sans refus (Forgeron,
+  Tanneuse…) ; le capitaine, non.
+- **Ce que forge chaque ouvrier**, chaque matin : **100 × (valeur ÷ 100)²** PO (« Soit il est mauvais et ça marche
+  pas (comme les bucherons) »). La **valeur du métier** est le métier + **Artisanat**, comme une arme + sa catégorie
+  (Idan, 2026-12-31 : « Oui, on aligne. On fait comme pour les armes ») : 52 PO à 72 (les 10 % les plus faibles), 90 à
+  95 (la médiane), 149 à 122 (les 10 % les meilleurs). La fiche montre cette valeur ; Artisanat n'y a plus de chiffre
+  (« on cache le chiffre […] on s'en servira certainement pour le bonheur » ; doc 03).
+- **Les débouchés** de l'atelier : **50 × 1,5^niveau du Village + 100** PO (« On prend 50 × 1,5^niveau + 100 ») : 175
+  au Village 1, 353 au 4, 480 au 5, 954 au 7, 2 983 au 10. Puis chaque ouvrier en plus en ajoute la moitié de ce qu'a
+  ajouté le précédent (« chaque forgeron a en partie sa propre clientèle » ; « 3 Forgeron c'est 175%. 4, 187,5% ») :
+  100 %, 150 %, 175 %, 187,5 %… vers 200 %.
+- **L'or** : ce qu'ils forgent, au plus les débouchés, partagé au prorata de ce que chacun forge. Au début, un forgeron
+  médian rapporte ce qu'il forge (88 PO) ; il faut une Forge de 66 pour buter sur les 175 PO du Village 1.
+- **Le surplus** (ce qu'il forge au-delà de sa part) : **divisé par 2** (« on divise le surplus/2 »), il
+  s'accumule ; dès qu'il atteint la valeur d'un objet de la matière tiré au hasard (toutes familles d'objets), au
+  tier **⌈niveau de l'atelier ÷ 2⌉** (« le T = Niveau de la forge / 2 » ; « il y aura des T5 […] un fall back sur
+  T4 »), l'objet va dans **son sac**. Retiré de l'atelier, il perd ce qu'il avait accumulé.
+- Son livre de comptes note l'or sous « Artisanat ».
+- **Son XP** (Idan, 2026-12-31 : « 0,5 XP par PO ») : chaque matin de travail, son métier gagne **0,5 XP par PO
+  qu'il forge**, avant les débouchés, et Artisanat autant (comme Compagnon animal reçoit l'XP de chaque famille) :
+  44 XP pour un forgeron médian (88 PO), un point tous
+  les 8 jours environ, au rythme d'une salle d'entraînement sur l'année (47 → 98 en 365 jours). L'onglet Évolution
+  note « Travail ». En plus, chaque matin (Idan, 2026-12-31 ; `xp_travail`), **+5** :
+
+  | Atelier | +5 en |
+  |---|---|
+  | Forgeron | Marteau de guerre |
+  | Pyrotechnicien | Armes à feu (la catégorie) |
+  | Ébéniste | Bâtons (la catégorie) |
+  | Couturier | Dextérité |
+  | Tanneur | Fouet |
+  | Bijoutier | Perception |
+
+  L'Alchimiste et l'Enchanteur sont mis de côté (Idan, 2026-12-31 : « on va faire des regles un peu
+  différentes ») : pas de métier pour l'instant.
+- **La fabrication** (Idan, 2026-12-31 : « le craft par destruction d'objets ! […] avoir des objets qualitatifs avec
+  un peu de chance. De monter en tier, de faire en sorte que la compétence de l'artisan donne des objets avec plus de
+  gemmes et de vider les stocks » ; « Tout me va ! ») ; règles : `game-core/lumber.js` (planCraft), constantes
+  `camp.craft.recipe_*`, `gem_skill_cap`, `masterpiece_divisor` :
+  - **cinq objets pour un du tier au-dessus** (« on peut faire 5 objet de T1 pour un T2 ») : de sa matière, de même
+    tier, pris dans le stock de la compagnie (ni équipés, ni en vente). La matière reste cachée : l'écran ne montre que
+    les objets que l'artisan accepte. Le T2 valant 5 T1, la recette est neutre en valeur ;
+  - **le modèle** : celui d'un des cinq, tiré au hasard (« avec 5 différents ou 5 identiques ») : cinq identiques
+    donnent le même au tier au-dessus ; 3 épées et 2 haches, l'épée 3 fois sur 5 ;
+  - **le tier au plus** : un de plus que le surplus (⌈niveau ÷ 2⌉ + 1 : T2 aux niveaux 1 et 2, T3 aux niveaux 3 et 4,
+    T4 aux niveaux 5 et 6, T5 dès le niveau 7), et jamais au-dessus du plus haut tier connu (« le jeu aura de maniere
+    certain des objets T5 ») : le T5 s'ouvre dès qu'il a son multiplicateur de valeur ;
+  - **les gemmes** : la règle de la création (doc 05), mais quand le nombre varie, il monte avec une chance égale à la
+    valeur du métier ÷ 2 (au plus 95 %) ; un **chef-d'œuvre** une fois sur (Chance ÷ 10) % : le maximum
+    d'emplacements (tier + 3) ;
+  - **comme un apprentissage** : un objet par artisan et par jour, organisé au plus tard la veille ; les cinq objets
+    sortent du stock (on peut annuler : ils reviennent), sont détruits le matin, et l'objet fabriqué va au stock de la
+    compagnie. Ce jour-là, il ne travaille pas à l'atelier : ni or, ni XP. Absent (mission, blessure), il attend ;
+  - **du travail d'avance** (Idan, 2026-12-31 : « il faut qu'on puisse lui donner du travail d'avance sur plusieurs
+    jours... On vient avec 50 items, il a du boulot pour 10 jours ! ») : chaque artisan a sa file, la première chaque
+    matin où il est là ; on annule n'importe laquelle. On choisit qui fabrique (« si on a plusieurs forgerons ») ;
+  - **l'écran** (pré-maquette, Idan, 2026-12-31 : « Oui, l'écran » ; `prototype-web/craft-ui.js`, doc 23,
+    brique `fabriquer`) : « Fabriquer » sur le parchemin de l'atelier ouvre le panneau des artisans ; pour l'un d'eux,
+    sa file (« Demain », « Après-demain », « Dans 3 jours »…, chacune avec ses objets et « Annuler ») et « Ajouter » :
+    les cinq cases, puis les objets qu'il accepte rangés comme à l'Intendance (dès le premier choisi, les autres tiers
+    se grisent) et le bouton rouge « Fabriquer ». Le journal du matin dit l'objet fabriqué (et le chef-d'œuvre).
+- **Ajouter un emplacement de gemme** (Idan, 2026-12-31 : « On continue avec nos 6 métiers... avec une fonction
+  d'upgrade d'un objet. On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les
+  chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet. Ça doit nous
+  coûter quelque chose » ; « ok » aux propositions de JC) :
+  - un objet **de sa matière**, à moins de **12 emplacements** (`camp.craft.socket_max`), quel que soit son tier ;
+  - **chance** = min(95, valeur du métier) × (1 − emplacements ÷ 12) × (6 − tier) ÷ 6 (`camp.craft.socket_chance_cap`,
+    `socket_tier_ref`) : avec un métier à 95, 73 % pour un T1 à 1 emplacement, 53 % pour un T2 à 2, 32 % pour un T3 à
+    4, 16 % pour un T4 à 6, 3 % pour un T5 à 10 ; tirée le matin ;
+  - **coût** : une journée de sa file, comme une fabrication (ni or ni XP ce jour-là), et de l'or : ce que l'emplacement
+    ajoute à la valeur de l'objet (valeur × 0,2, `gems.slots.value_factor`), payé en le prévoyant, rendu si on
+    l'annule (ou si on le retire de l'atelier) ;
+  - **échec** : l'or et la journée sont perdus, l'objet garde ses emplacements ; il revient au stock dans tous les cas ;
+  - **l'écran** : dans sa file, « Ajouter un emplacement » : l'objet à choisir parmi ceux qu'il peut améliorer, sa
+    chance et son coût, le bouton rouge « Ajouter l'emplacement » (grisé sans assez d'or) ; le journal du matin dit
+    l'emplacement ajouté ou manqué. Une file vide montre « Rien de prévu » et les deux boutons.
+- **La page** (pré-maquette, Idan, 2026-12-30 : « je te laisse faire les pages en mode premaquette ») : le gabarit
+  de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent et ce que chacun
+  rapportera demain, sa part des débouchés avec l'équipe de demain ; Idan, 2026-12-31 : « Ce qu'il rapporte ») et
+  « Améliorer ». On l'y envoie par le menu Discuter de sa fiche (« Chez le Forgeron »…),
+  sans refus ; le journal du matin dit l'or de l'atelier. Les objets du surplus ne sont annoncés nulle part (Idan,
+  2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention ») : on les trouve dans son sac. Textes :
+  `craft-dialogue.json`, un seul pour les six (`{chez}`, `{atelier}`). Titres de niveau : à venir (Chatty).
+
+**La Cabane du bûcheron** — un **lieu de travail**, sans salle ni entraînement (Idan, 2026-12-31 : « Tu peux virer les
+salles, on retire le merlin et la masse... Ça devient juste un lieu de travail » ; avant, Le Billot y entraînait les
+Haches). « On fend du bois toute la journée. Le bois, lui, ne se défend pas. » Pas de chef. **Les bûcherons** (Idan,
 2026-11-04) :
 
-- **1 par niveau** de la Cabane. Envoyé au jour J, il commence le lendemain matin et continue chaque jour **jusqu'à ce
-  qu'on le retire** ; retiré, il est libre le lendemain. Tant qu'il y est : ni entraînement libre, ni apprentissage ;
-  s'il part en mission, sa corvée s'arrête (Idan, 2026-12-01 ; §16). Ni l'intendant, ni le médecin, ni un maître à son poste, ni un blessé ;
-  un fatigué, si (Idan, 2026-12-04 : « Le travail, c'est la santé »).
-- **Il peut refuser** : 10 + 80 / (1 + e^(−Δ/20)), **Δ = 0,5 × affinité avec le capitaine − 30** + l'appui de
-  l'intendant ; ~25 % à affinité 0, 45 % à 50, 69 % à 100 ; puis **une relance** (ci-dessous). Le capitaine accepte
-  toujours.
-- **Chaque matin de travail : affinité −1** (× 2 intimidé, × 0,5 convaincu), perdue pour de bon ; rien pour le
-  capitaine. Le salaire de la corvée (« Politique sociale » de l'Intendance, doc 09 §7, un curseur par corvée), de 0 à
-  200 %, fait la perte du jour × (2 − taux ÷ 100) : −1 à 100 % (par défaut), 0 à 200 %.
+- **1 + 2 + … + niveau** places à la Cabane (Idan, 2026-12-30 ; 55 au niveau 10). Envoyé au jour J, il commence le
+  lendemain matin et continue chaque jour **jusqu'à ce qu'on le retire** ; retiré, il est libre le lendemain.
+- **Un rôle de Travail, sans refus** (Idan, 2026-12-30 : « pas de refus de corvées. D'ailleurs, il faut retirer le terme
+  corvée, mais mettre Travail ») : il y va sans test et quitte son rôle d'avant (sa salle d'entraînement, son poste
+  d'officier ; game-core/roles.js) ; le capitaine ne travaille pas. En mission ou blessé, il garde sa place sans y
+  travailler et la reprend à son retour (Idan, 2026-12-30) ; un fatigué travaille (Idan, 2026-12-04 : « Le travail,
+  c'est la santé »).
+- **Ni perte d'affinité, ni curseur de salaire** (Idan, 2026-12-30 : « On vire la perte d'affinité, on remplacera par
+  le bonheur après » ; « tu peux aussi virer la politique sociale » ; « non pardon, pas les blessés ») : il touche son
+  salaire entier ; seul le curseur des blessés reste à l'Intendance (doc 09 §7).
+- **De l'XP chaque matin de travail** (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! ») :
+  **+5** en Force, Haches (la catégorie), Hachette et Endurance (camp-buildings.json, `xp_travail`). L'arme et la
+  catégorie gagnées font reculer les autres, comme au combat et à l'entraînement ; l'onglet Évolution note « Travail ».
 - **Effet : du bois** (ci-dessous).
 
-**Bois et pierre** (Idan, 2026-11-18) :
+**Bois et pierre** (Idan, 2026-11-18 ; règle revue le 2026-12-30) :
 
-- **Stock de départ** : 500 bois, 500 pierre, affichés à côté de l'or.
-- **Chaque matin**, la Cabane rapporte du bois, la Guilde des mineurs de la pierre, même sans ouvrier : **20 × 0,5 ×
-  étoiles de renommée de la compagnie × niveau du bâtiment** ; plus, par ouvrier, **15 × (Force ÷ 50)²** (« un gobelin
-  avec 10 en force, ça rapporte rien ») : Force 10 → 1, 35 → 7, 55 → 18, 77 → 36, 110 → 73.
+- **Stock de départ** : 1 000 bois, 1 000 pierre, affichés à côté de l'or.
+- **Rien tant que personne ne bosse** : le bâtiment seul ne rapporte rien.
+- **Chaque matin**, chaque ouvrier rapporte **40 × (Force ÷ 50)²**, la Force **avec l'équipement**, du bois à la
+  Cabane, de la pierre à la Guilde des mineurs : Force 10 → 2, 35 → 20, 50 → 40, 55 → 48, 77 → 95, 110 → 194.
+- **Le bâtiment multiplie** ce qu'il rapporte par **1 + (niveau du bâtiment + niveau du village) ÷ 100** : × 1,02 aux
+  niveaux 1 et 1, × 1,2 aux niveaux 10 et 10. Arrondi par ouvrier.
 - **Usages** : les chantiers (§1, Idan, 2026-12-24) ; le marchand du village les achète et les vend au cours du jour
   (doc 18 §13).
 
 **Relance après un refus** (Idan, 2026-11-04), pour tout test de refus :
 
-- corvées, Palais, apprentissages, échanges d'équipement (doc 05) : **une seule relance**, **Intimider** ou
+- apprentissages, échanges d'équipement (doc 05) : **une seule relance**, **Intimider** ou
   **Convaincre**, ou « Laisser tomber » ; puis c'est non pour aujourd'hui ;
 - **Intimider** refait le test en ajoutant l'**Intimidation du capitaine** (médiane 38) ; **Convaincre**, son **Charisme
   ÷ 2** (médiane 27) : un test à 50 % passe à ~77 % ou 70 % ;
-- la perte d'affinité qui suit est **× 2** si on l'a intimidé, **× 0,5** si on l'a convaincu : pour une corvée, celle de
-  chaque jour ; sinon, celle du refus si la relance échoue, celle de l'accord si elle réussit ; échange d'équipement :
-  le gain est annulé s'il a été intimidé ;
+- la perte d'affinité qui suit est **× 2** si on l'a intimidé, **× 0,5** si on l'a convaincu : celle du refus si la
+  relance échoue, celle de l'accord si elle réussit ; échange d'équipement : le gain est annulé s'il a été intimidé ;
 - **apprentissages** (sort, professeur, port d'armure, empoisonnement) : refus −2 d'affinité ; relance ratée −4
   (intimidé) ou −1 (convaincu) en tout ; réussie, il entre le lendemain, mais **intimidé, il perd les +5 du premier
   matin ; convaincu, il les garde** (de même pour le professeur et ses +3) ;
-- **postes** : plus de refus, donc plus de relance (Idan, 2026-12-01 ; §16) ;
+- **postes** et **travail** (Cabane, Guilde, Palais) : plus de refus, donc plus de relance (Idan, 2026-12-01 ; §16 ;
+  2026-12-30) ;
 - **relance échouée** : en plus de « Partir », « **Au cachot !** », s'il reste une cellule (§11).
 
-**La Guilde des mineurs** — salle principale **Le Puits** : **Armes contondantes** (« On y descend avec une lanterne, on
-en remonte avec un marteau. »), apprises avec la **Force** ; pas de chef. Deuxième fonction, **les mineurs**, comme les
-bûcherons : 1 par niveau, même test, même perte ; **effet : de la pierre**. **Une seule corvée à la fois** : pour passer
-de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
+**La Guilde des mineurs** — un **lieu de travail**, sans salle ni entraînement, comme la Cabane (Idan, 2026-12-31 ;
+avant, Le Puits y entraînait les Armes contondantes). « On y descend avec une lanterne, on en remonte avec un
+marteau. » Pas de chef. **Les mineurs**, comme les bûcherons : mêmes places, sans test non plus, sans perte ; **+5 XP**
+chaque matin de travail en Force, Pic de guerre et Constitution (Idan, 2026-12-30) ; **effet : de la pierre**. **Un
+seul travail à la fois** : l'envoyer à la mine le retire de la Cabane (mine dès le lendemain).
 
 **Les dernières armes** (l'Ermitage et le Hall des Berserkers sont abandonnés) :
 
 - **La Caverne de la terreur** — salle principale **La Gueule** : **Courage** (« On y entre en héros. On en ressort en
   courant. ») ; aile **Le Hérisson** : **Armes d'hast** (« Des piques partout, et quelque chose de gros derrière. ») ;
   apprises avec le **Courage** ; pas de chef ; peut-être des cristaux plus tard.
-- **Combat à deux mains** : aile **Le Merlin** de la Cabane (« Le merlin se tient à deux mains. La bûche n'a rien
-  demandé. ») et aile **La Masse** de la Guilde (« Une masse de carrier, deux mains, et la roche finit par céder. Le
-  carrier aussi. ») ; apprises avec la **Force**.
+- **Haches, Combat à deux mains, Armes contondantes** : plus de salle depuis que la Cabane et la Guilde sont de simples
+  lieux de travail (Idan, 2026-12-31 : « on retire le merlin et la masse »). Le tableau « Architecture des bâtiments »
+  les place ailleurs (« on évolue vers ça ») : Le Billot (Haches) et Le Merlin (Combat à deux mains) au Cachot,
+  « L'atelier de gestion de la colère » (Armes contondantes) au Centre de bien-être. À brancher.
 - **Bâtons** : la **Salle du Bâton** de l'École de magie (« Un bâton de mage, c'est d'abord un bâton. Demandez au
   gobelin qui a ri. »), comme une salle d'école.
 - **Le Sauna** des Bains chauds : **Réserve de mana** (« On transpire, on médite, on remplit sa réserve. Surtout de
@@ -579,14 +847,13 @@ de la Cabane à la mine, on le retire d'abord (mine dès le lendemain).
   apprend le fouet. Officiellement, pour le dressage. »), apprises avec le **Charisme** ;
 - **le Maître des plaisirs**, nommé comme les autres maîtres et choisi sur son Charisme, aide
   l'Arrière-salle et **multiplie l'or de chacun par 1 + son Charisme ÷ 200** (Charisme 60 : +30 %) ;
-- **le travail**, comme une corvée (1 par niveau, une seule corvée à la fois, relance, **−1 d'affinité par jour**) ; le
-  test des bûcherons sans le −30 : **~50 % à affinité 0**, 69 % à 50, 85 % à 100 ;
+- **le travail**, comme à la Cabane (mêmes places, un seul travail à la fois, sans test ni refus, ni perte d'affinité) ;
 - **or de chaque journée = Charisme × (1 + 0,2 × niveau de réputation)** (1 à 15), arrondi : ~55 PO pour un faible
   (Charisme 39, niveau 2), ~86 pour un moyen (54, niveau 3), ~124 pour un très bon (69, niveau 4) ; le salaire médian
   est de 48 PO.
 
-**Sur la fiche complète** (Idan, 2026-12-20 : « court. Pas de montant d'xp. Juste "A la meule du ludus" ») : libre mais à
-l'entraînement libre ce jour-là, sa pastille d'état dit où il est, sans l'XP : la salle puis son bâtiment (« À la Meule du
+**Sur la fiche complète** (Idan, 2026-12-20 : « court. Pas de montant d'xp. Juste "A la meule du ludus" ») : libre et
+affecté à une salle, sa pastille d'état dit où il est, sans l'XP : la salle puis son bâtiment (« À la Meule du
 Ludus », « À l'Assommoir de l'Académie ») ; la salle principale, le bâtiment seul (« Au Ludus ») ; une salle d'une école de
 magie, la salle seule (« À la Salle du Feu »). Les noms des bâtiments : `character-sheet-copy.json`, `camp.entrainement`.
 
@@ -602,9 +869,11 @@ Données : `data/reference/mounts.json` ; fiches des animaux : doc 04.
 - **Grange du dresseur** : à construire, puis 10 niveaux au barème habituel. Son maître, le **Dresseur** (Animal,
   Intelligence, Charisme, Intimidation), nommé comme les autres maîtres et choisi sur son Compagnon animal, aide à
   apprivoiser.
-- **Ses ailes**, au plus au niveau de la Grange, mêmes prix et durées, **2 places par niveau** chacune (20 au niveau
-  10) ; chaque animal loge dans la sienne : **Écuries** (chevaux, licorne, Pégase), **Chenil** (loup, cerbère, molosse),
-  **Serre** (les papillons), **Souille** (les bêtes à cornes, 2026-11-16). On s'entraîne à la Serre avec son papillon
+- **Ses ailes**, au plus au niveau de la Grange, mêmes prix et durées, chacune avec **les places de tous les lieux**
+  (1 + 2 + … + niveau, 55 au niveau 10 ; Idan, 2026-12-30 : « Je veux pleins de dragons »), pour les animaux qui y
+  logent comme pour ceux qui s'y entraînent ; chaque animal loge dans la sienne : **Écuries** (chevaux, licorne,
+  Pégase), **Chenil** (loup, cerbère, molosse), **Serre** (les papillons), **Souille** (les bêtes à cornes,
+  2026-11-16). On s'entraîne à la Serre avec son papillon
   (Papillons et Compagnon animal), à la Souille avec sa bête (**Bêtes à cornes** et Compagnon animal). Le Nid de griffon
   viendra avec le griffon. Cinq ailes de plus (Idan, 2026-12-26), mêmes prix, durées et places, chacune avec sa
   compétence : la **Volière** (les rapaces, Rapaces), la **Tanière** (les dragons, Dragons), la **Toile** (les
@@ -662,9 +931,9 @@ par jour ; trois, 1,6 %. Cerbère : (20 + 60) ÷ 2. Le rang 3 est celui du destr
 
 ### S'entraîner avec son compagnon (Idan, 2026-11-07)
 
-Les **Écuries** (Équidés) et le **Chenil** (Canidés) entrent dans l'**entraînement libre** (§7), avec le test des
-bâtiments d'entraînement et le Dresseur comme maître ; **seulement pour celui qui y a son animal apprivoisé**, pas au
-repos ; leurs places sont celles des animaux. **Gain** : la formule de l'entraînement libre, avec la **moyenne de ses
+Les **Écuries** (Équidés) et le **Chenil** (Canidés) entrent dans l'**entraînement par affectation** (§7), avec le
+Dresseur comme maître ; **seulement pour celui qui y a son animal apprivoisé**, pas au
+repos ; leurs places sont celles des animaux. **Gain** : la formule de l'entraînement, avec la **moyenne de ses
 Charisme, Intelligence et Intimidation** ; la famille de l'animal et **Compagnon animal** montent chacune du gain, sans
 recul des autres familles. Le Dresseur gagne 20 XP de Transmission du savoir par élève et par jour.
 
@@ -680,7 +949,8 @@ recul des autres familles. Le Dresseur gagne 20 XP de Transmission du savoir par
   1. **Dressage** : X = moyenne de ses Intelligence, Charisme, Intimidation, Compagnon animal et compétence de la
      famille de la monture (Équidés…) + **bonus du Dresseur** (s'il n'est pas l'élève) = (Compagnon animal +
      Intelligence + Charisme + Intimidation du Dresseur) ÷ 20, environ +10 ; chance = 100 / (1 + e^(−(X − 60) / 10)) :
-     50 % à X = 60.
+     50 % à X = 60. Le Chapeau du dresseur de l'élève ajoute son pourcentage à Compagnon animal + la famille (doc 05,
+     Idan, 2026-12-31).
   2. **Alignement** : écart = crans sur l'axe Loyal–Chaotique + crans sur l'axe Bon–Mauvais (0 à 4) ; sans écart, réussi
      d'office ; sinon chance = 100 × ((100 − entêtement) ÷ 100)^écart, **entêtement** = (Intelligence + Volonté de
      l'animal) ÷ 2, sans autre caractéristique (« je veux qu'on evite au max d'ajouter des caractéristiques »). La
@@ -720,7 +990,8 @@ de l'animal qu'on ne monte pas et qui se bat à côté (le loup d'un humain) s'a
 2026-12-27).
 
 - **En haut** : Compagnon animal, puis ses neuf familles (`skills.json`) ; au survol, la compagnie (la moyenne des
-  autres, de min à max).
+  autres, de min à max). Une famille montre **famille + Compagnon animal** ; Compagnon animal, en tête, n'a plus ni
+  chiffre ni survol (Idan, 2026-12-31 : « Idem pour compagnon animal » ; doc 03).
 - **À gauche, ses montures** : l'avatar carré, son nom, son espèce, son statut (Équipé, Apprivoisé, À apprivoiser,
   À la Grange, Au repos). Un clic la montre à droite ; beaucoup de montures : les flèches du kit.
 - **À droite, la monture choisie** : l'avatar 9:16 ; son nom (le crayon pour la renommer) ; espèce et famille ; son
@@ -796,9 +1067,10 @@ module. Ailleurs, dans le parchemin du lieu, le bouton du dispensaire, dont l'in
 titre en rouge (« Les mercenaires blessés », « Les mercenaires fatigués », « À l'entraînement »), la jauge du Dortoir
 pour les lieux à places limitées, deux lignes sur le lieu, puis les cartes du registre du Dispensaire, sans filets
 (portrait, nom, titre, et selon le lieu les jours restants, l'XP du jour, ce qu'il apprend ou « En pause »), dix par
-page (5 × 2), flèches et molette ; un clic ouvre sa fiche. Dans les salles d'entraînement, en bas du parchemin,
-centré, le bouton « S'entraîner personnellement » ; choisi, il disparaît et la carte du capitaine se met en première
-case (« Dès demain » avant son premier jour), avec une petite croix en haut à droite pour le retirer de l'entraînement.
+page (5 × 2), flèches et molette ; un clic ouvre sa fiche. Dans les salles d'entraînement (Idan, 2026-12-30), en bas
+du parchemin, centré, le bouton **Affecter** (grisé quand la salle est pleine) ouvre le registre de la compagnie dans le
+même parchemin, le capitaine d'abord, puis du meilleur au moins bon dans ce que travaille la salle ; chaque élève
+affecté (« Dès demain » avant son premier jour) a une petite croix en haut à droite pour le retirer de l'entraînement.
 La croix du parchemin et Échap le referment, changer de lieu aussi. Les deux lignes sont validées (Idan, 2026-12-26) :
 celle du Dispensaire est d'Idan, les autres reprennent la compétence travaillée par la salle. Dans le parchemin d'une
 salle (Sauna, salles de l'École), sous le titre de niveau, ni les places (la jauge du module les montre) ni ce
@@ -829,9 +1101,9 @@ entretien) et a une **capacité illimitée**. Textes : `data/reference/memorial.
 - **L'épitaphe** : une centaine, délirantes (« Mort comme il a vécu : en retard sur l'initiative. »), au hasard,
   **jamais deux fois dans une même partie** tant qu'il en reste ; au masculin ou au féminin.
 
-**Étudier la Nécromancie au Mémorial** (un mini bonus gratuit) : une salle de l'entraînement libre (§7), ouverte **dès
+**Étudier la Nécromancie au Mémorial** (un mini bonus gratuit) : une salle d'entraînement (§7), ouverte **dès
 le premier mort**, **une place**, le capitaine compris ; elle travaille la **Nécromancie** (ses écoles opposées
-reculent, comme à l'École). **Niveau = morts ÷ 10**, sans arrondi ni plafond. Test et gain d'une salle de l'École,
+reculent, comme à l’École). **Niveau = morts ÷ 10**, sans arrondi ni plafond. Gain d’une salle de l’École,
 **sans directeur** : 80 × Intelligence / 50 × (1 + 0,1 × niveau) ; Intelligence 50 : 81 XP par jour à 1 mort, 88 à 10,
 160 à 100, 320 à 300.
 
@@ -842,7 +1114,8 @@ les trophées.
 
 ## 11 — Prison
 
-**Le Cachot** (Idan, 2026-11-04) — 10 niveaux, barème habituel, **1 cellule par niveau** :
+**Le Cachot** (Idan, 2026-11-04) — 10 niveaux, barème habituel, **1 + 2 + … + niveau cellules** (55 au niveau 10 ;
+Idan, 2026-12-30 : « et de prisonniers (pour les nourrir..) ») :
 
 - **qui** : tout membre, sauf le capitaine et ceux qui partent ou sont partis en mission ; depuis le Cachot, ou quand
   une relance a échoué (« Au cachot ! ») ;
@@ -904,7 +1177,7 @@ Idan, 2026-11-09 : « On va la faire gladiateur ! »
   s'il est épargné.
 - **Dans tous les cas** : **+150 XP d'Intimidation** et **+50 XP de Charisme** pour le capitaine, l'XP normale du combat
   pour les deux ; ni prime, ni réputation ; puis fatigue ou blessure de fin de mission, pour les deux.
-- **Après un refus** (apprentissage, échange, corvée) : « Défier » est la troisième relance (grisée si l'un des
+- **Après un refus** (apprentissage, échange) : « Défier » est la troisième relance (grisée si l'un des
   deux ne peut pas se battre) et compte comme la relance du jour ; le duel compte comme depuis la fiche (verdict, XP,
   affinité de la compagnie). **Gagné et épargné, il cède** ; **perdu, le refus tient**, sans perte ni gain d'affinité en
   plus ; mis à mort, plus rien à demander. L'issue s'applique avant le bilan du duel.
@@ -934,7 +1207,7 @@ onglet par grande catégorie, ses catégories en accordéon.
 
 **L'écran, V4 de Chatty (PR 987, validée par Idan le 2026-12-23).** Le fond est l'une des 15 salles illustrées, choisie
 par le niveau de renommée de la compagnie ; il ne dépend pas du stock. À gauche, un parchemin comme celui du dortoir :
-l'intendant (Cruxor a son portrait), « Lui parler », « Nommer un intendant », puis Réserves, Salaires et corvées et
+l'intendant (Cruxor a son portrait), « Lui parler », « Nommer un intendant », puis Réserves, Salaires et travail et
 Réunion du Comex (à venir, inactive). Pas de bouton retour (Idan, 2026-12-23 : « on peut le retirer vu qu'on a la barre
 de menu ») ; une fenêtre ouverte prend toute la place, parchemin compris (« en grand ça le va »). Ses lignes ouvrent
 des fenêtres :
@@ -944,7 +1217,7 @@ des fenêtres :
 - **À vendre** : une étiquette réversible posée sur un exemplaire du stock et gardée par la sauvegarde. Tant qu'il la
   porte, il n'est plus proposé (équipement, échanges, manuels à l'École, montures à la Grange) et il passe en tête de
   « Vendre » chez le marchand ([doc 18](/design/#doc=18-merchants.md) §8). Seule la vente le retire du stock.
-- **Salaires et corvées** : le registre de la Politique sociale, mêmes taux, bornes et pas
+- **Salaires et travail** : le registre de la Politique sociale, le seul curseur des blessés
   ([doc 09](/design/#doc=09-reputation-renown-and-salaries.md) §7).
 - **La discussion** avec l'intendant prend la boîte des conversations de la fiche. « Quelles sont nos dettes ? » donne
   le reste à verser et un remboursement par créancier ; les évaluations, la retraite de Cruxor et le retrait du poste
@@ -994,7 +1267,7 @@ une occupation autre… le maître peut s'absenter pour aller se battre mais pas
 Alchimiste, Maître des plaisirs, Dresseur) partent en contrat et en garde du corps en gardant leur poste :
 
 - **leur poste compte pendant leur absence** (« comme si de rien n'était. Ils bossent en remote depuis la forêt ! ») ;
-- ni entraînement libre, ni corvée ; ils peuvent **apprendre** un sort, une armure, l'empoisonnement, ou apprivoiser
+- ni salle d'entraînement, ni corvée ; ils peuvent **apprendre** un sort, une armure, l'empoisonnement, ou apprivoiser
   (le bloquer serait « trop restrictif ») ;
 - ils **dorment au dortoir** (« On va les laisser en dortoir. J'ai trop de places actuellement ») ; seul le capitaine
   n'y prend pas de place.
@@ -1005,12 +1278,13 @@ cartouche qui permet justement de choisir ») : sur l'écran de mission, son car
 dressage », « À la Cabane »…), le survol ce que devient son activité. Seul le **Cachot** retient un mercenaire.
 
 - **Apprentissage** (sort, port d'armure, empoisonnement, perfectionner) et **dressage** : **en pause** ; il reprend à son
-  retour **une fois reposé** (ni blessé ni fatigué : « Une fois reposé »), là où il en était ; **sa place l'attend**
-  (personne ne la prend). Inscrit pour le lendemain, il entre à son retour, une fois reposé. Un **professeur** parti
-  n'aide pas l'élève tant qu'il n'est pas rentré ; le directeur et les maîtres, à leur poste, aident toujours.
-- **Il ne revient pas** (mort, capturé) : sa place se libère le lendemain matin ; inscrit mais pas encore entré, son
-  manuel revient à l'Intendance, comme pour une annulation ; une monture en dressage retourne à l'enclos.
-- **Corvée** (Cabane, Guilde, Palais) : elle **s'arrête** le matin du départ, sans perte ; il faudra le renvoyer.
+  retour **une fois reposé** (ni blessé ni fatigué : « Une fois reposé »), là où il en était. Inscrit pour le
+  lendemain, il entre à son retour, une fois reposé. Un **professeur** parti n'aide pas l'élève tant qu'il n'est pas
+  rentré ; le directeur et les maîtres, à leur poste, aident toujours.
+- **Il ne revient pas** (mort, capturé) : son apprentissage s'arrête le lendemain matin ; inscrit mais pas encore
+  entré, son manuel revient à l'Intendance, comme pour une annulation ; une monture en dressage retourne à l'enclos.
+- **Corvée** (Cabane, Guilde, Palais) et **salle d'entraînement** : il les **garde** et les reprend à son retour, sans
+  rien y faire pendant la mission (Idan, 2026-12-30).
 
 - **Évaluer les candidats de la Taverne** : comme le tavernier (candidat → catégorie → caractéristique), mais il répond
   par un chiffre, à ±20 % × (1 − Intendance/100) près (doc 14 §7) ; gratuit, et la réponse ne change pas si l'on repose
@@ -1078,7 +1352,8 @@ infobulles ») : un seul panneau peint (`assets/fiche/camp/etabli.webp`).
 
 - **En haut**, les trois compétences de camp (Transmission du savoir, Intendance, Médecine), chacune avec son objet
   peint, sa valeur et son rang dans la compagnie.
-- **Au centre**, l'Artisanat (sa valeur en titre) et le cadran octogonal de ses 8 métiers : la valeur et le rang de
+- **Au centre**, l'Artisanat (en titre, sans chiffre depuis le 2026-12-31 : chaque métier montre métier + Artisanat,
+  le bord du cadran est 200 ; doc 03) et le cadran octogonal de ses 8 métiers : la valeur et le rang de
   chacun, sa surface, la **moyenne** des autres en pointillés, leur **étendue** (du min au max) en voile. Sans les
   membres à 1 ou moins, comme l'onglet Magie (« ça fausse la lecture sinon »).
 - **Au survol** d'une valeur, la moyenne et l'étendue des autres remplacent le rang, sur place : pas de bulle (rien que

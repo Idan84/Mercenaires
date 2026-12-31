@@ -58,17 +58,13 @@ function dormitoryPlacesLine(c){
 // Ce que fait le niveau atteint, en quelques mots. D'abord les lignes du lieu dans les données (camp-buildings.json,
 // effets_niveau), les mêmes que sous le sous-titre de son parchemin (parchemin-ui.js, effectLines) : les Bains, la Tour
 // de guet, le Cercle des Fines Lames… (audit, Idan, 2026-12-27 : « fatigue −2 jours » ici, « Fatigue réduite de 2 jours »
-// sur le parchemin). Sans ligne dans les données : le Dispensaire (Idan, 2026-11-01) et les logements des animaux.
+// sur le parchemin). Sans ligne dans les données : le Dispensaire (Idan, 2026-11-01) ; les ailes de la Grange ont
+// leurs places comme les autres salles (camp-places.js).
 function campBuildingEffectText(code,effects,c=game.campaign){
   const lines=typeof parcheminUi!=="undefined"&&c?parcheminUi.effectLines(c,code):[];
   // Dans une phrase (« Niveau 3 · fatigue réduite… », « terminé (fatigue réduite…) ») : la première lettre en minuscule.
   if(lines.length) return lines.map(l=>l.charAt(0).toLocaleLowerCase("fr")+l.slice(1)).join(" · ");
   if(code==="dispensary") return `blessures −${fmt(Math.round((1-effects.woundFactor)*100))} %`;
-  // Les Écuries et le Chenil (Idan, 2026-11-07) : deux places par niveau pour les animaux ; on s'y entraîne aussi avec
-  // son animal : les places prises le disent (campBuildingLevelState).
-  const animalPlaces=code==="trainer_kennel"?effects.kennelPlaces:code==="trainer_greenhouse"?effects.greenhousePlaces
-    :code==="trainer_wallow"?effects.wallowPlaces:effects.stablePlaces;
-  if(Number(campaignRules().campBuildingRow(code)?.places_par_niveau)>0&&animalPlaces&&!campaignRules().campBuildingRow(code)?.entraine) return `${fmt(animalPlaces)} place${animalPlaces>1?"s":""}`;
   return "";
 }
 // Ce que le niveau suivant apporte, la ligne sous « Améliorer » à la place de « Niveau N » (Idan, 2026-12-26 : « un
@@ -88,18 +84,25 @@ function campUpgradeGain(c,code){
 // chantier en cours, le niveau maximal, la condition, la même partout (« Ludus : niveau 4 requis », sans accord à faire),
 // la salle du même bâtiment en chantier, sinon ce que le niveau apporte (campUpgradeGain).
 function campUpgradeRow(c,code){
-  const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
+  const rules=campaignRules(),offer=campOffer(c,code);
   const row=rules.campBuildingRow(code)||{},icon=row.image_amelioration||null;
   const title=(rules.buildingLevel(c,code)?"Améliorer ":"Construire ")+(row.dans_la_phrase||"la salle");
-  if(work||!next) return dormitoryRow({attr:"",icon,disabled:true,
-    title:work?"Amélioration en cours":"Niveau maximal",
-    sub:work?`Niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}`:""});
-  // L'or, le bois et la pierre (Idan, 2026-12-24), avec des esclaves si la case est cochée.
+  if(offer.work||!offer.next) return dormitoryRow({attr:"",icon,disabled:true,
+    title:offer.work?"Amélioration en cours":"Niveau maximal",
+    sub:offer.work?`Niveau ${fmt(offer.work.level)}, prêt dans ${campDays(offer.work.endDay-c.day)}`:""});
+  return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub:offer.sub,
+    gold:offer.cost.gold,wood:offer.cost.wood,stone:offer.cost.stone,days:offer.cost.days,short:offer.lack,disabled:offer.disabled})}</div>`;
+}
+// Le prochain niveau d'un lieu, la même offre partout (la brique « Améliorer », les listes de Construction) : le chantier
+// en cours, sinon le niveau suivant (null au niveau maximal), son prix (l'or, le bois et la pierre, Idan, 2026-12-24 ;
+// avec des esclaves si la case est cochée), ce qui manque, la ligne, et s'il est grisé. Une salle à la fois : celle du
+// même bâtiment déjà en chantier le dit (campaign.js, roomInWork).
+function campOffer(c,code){
+  const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
+  if(work||!next) return {work,next};
   const cost=campCost(next),lack=campLack(c,cost);
-  // Une salle à la fois : celle du même bâtiment déjà en chantier le dit (campaign.js, roomInWork).
   const sub=next.locked?`${next.requires?.name||""} : niveau ${fmt(next.level)} requis`:next.busy?`${next.busy.name} en chantier`:campUpgradeGain(c,code);
-  return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub,
-    gold:cost.gold,wood:cost.wood,stone:cost.stone,days:cost.days,short:lack,disabled:lack.any||next.locked||Boolean(next.busy)})}</div>`;
+  return {work:null,next,cost,lack,sub,disabled:lack.any||next.locked||Boolean(next.busy)};
 }
 // La carte qui ouvre la fenêtre Construction des salles (l'École de magie, les bâtiments d'entraînement) : son titre et
 // sa ligne ; une salle en chantier les remplace, puisqu'on n'en bâtit qu'une à la fois.
@@ -149,34 +152,50 @@ function campBuildingAction(c,code,level,buttonClass="primary",icons=false){
   return `<div class="building-action"><button type="button" class="${buttonClass}" data-camp-build="${esc(code)}"${lack.any||next.locked||next.busy?" disabled":""}>${level?"Améliorer : niveau "+fmt(next.level):"Construire"}</button>
       <span class="building-cost">${price}${why}</span></div>`;
 }
-// Entraînement libre (Idan, 2026-11-02) : les élèves du jour dans une salle (entrées de camp.schoolDay).
-// Apprentissage des sorts (Idan, 2026-11-02) : un élève qui apprend un sort prend aussi une place de sa salle ; de même à
-// l'Académie pour une armure (2026-11-03).
-// Les élèves d'une salle : campaign.js, roomLearners.
+// Les élèves d'une salle (Idan, 2026-12-30 : on les y affecte, ils y restent jusqu'à nouvel ordre ; un apprentissage ne
+// prend pas de place) : ceux qu'on y a affectés, avec l'XP gagnée ce matin (xp : null s'il n'a rien gagné aujourd'hui)
+// et ce qu'il apprend, où que ce soit (pendant qu'il apprend, il ne gagne rien à l'entraînement).
 function schoolStudents(c,code){
-  const rules=campaignRules(),day=rules.schoolDayOf?rules.schoolDayOf(c):null;
-  const learners=(rules.roomLearners?rules.roomLearners(c,code):[]).map(({kind,study:s})=>kind==="spell"?{id:s.studentId,spell:s.spellName}
-    :{id:s.studentId,learn:kind==="armor"?`l’armure ${s.type.toLocaleLowerCase("fr")}`:"l’empoisonnement"});
-  return [...learners,...(day?day.entries.filter(e=>e.code===code):[])];
+  const rules=campaignRules();
+  return (rules.roomAssignees?rules.roomAssignees(c,code):[]).map(m=>{
+    const today=rules.schoolEntryOf?.(c,m.id);
+    return {id:m.id,assigned:true,xp:today?.code===code?today.xp:null,...studentLearning(c,m)};
+  });
+}
+// Ce qu'il apprend (un sort, une armure, l'empoisonnement) : {spell} ou {learn}, rien s'il n'apprend pas (ou pas encore).
+function studentLearning(c,m){
+  const rules=campaignRules(),spell=rules.spellStudy?.studyOf?.(c,m.id);
+  if(spell&&!rules.spellStudy.isPlanned?.(spell)) return {spell:spell.spellName};
+  const armor=rules.armorStudy?.studyOf?.(c,m.id);
+  if(armor&&!rules.armorStudy.isPlanned?.(armor)) return {learn:`l’armure ${armor.type.toLocaleLowerCase("fr")}`};
+  const poison=rules.poisonStudy?.studyOf?.(c,m.id);
+  if(poison&&!rules.poisonStudy.isPlanned?.(poison)) return {learn:"l’empoisonnement"};
+  return {};
+}
+// Ce qu'il fait dans sa salle aujourd'hui : il apprend, il a gagné son XP, il est en pause (en mission, au repos, retenu
+// ailleurs) ou il commence demain. {label, busy, tip}.
+function studentToday(c,e){
+  const m=c.company.roster.find(x=>x.id===e.id),pause=typeof campPause==="function"?campPause(c,m):null;
+  if(pause) return {label:"En pause",busy:true,tip:pause.now};
+  if(e.spell) return {label:`Apprend ${e.spell}`};
+  if(e.learn) return {label:`Apprend ${e.learn}`};
+  if(e.xp!=null) return {label:`+${fmt(e.xp)} XP par jour`};
+  const held=m?campaignRules().agenda?.reason(c,m.id):null;
+  return held?{label:"En pause",busy:true,tip:held}:{label:"Dès demain"};
 }
 function schoolStudentsTitle(c,students){
   const name=id=>c.company.roster.find(m=>m.id===id)?.name||"?";
-  const what=e=>e.spell?`apprend ${e.spell}`:e.learn?`apprend ${e.learn}`:`+${fmt(e.xp)} XP`;
-  return students.length?"Aujourd’hui : "+students.map(e=>`${name(e.id)} (${what(e)})`).join(", "):"Personne aujourd’hui";
+  return students.length?"Aujourd’hui : "+students.map(e=>`${name(e.id)} (${studentToday(c,e).label.toLocaleLowerCase("fr")})`).join(", ")
+    :"Personne aujourd’hui";
 }
-// Qui s'y entraîne aujourd'hui, sous la salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y entraîne ») :
-// sa petite fiche avec la fiche au survol (Idan, 2026-12-04 ; merc-card-ui.js), et au cartouche l'XP du jour ou ce qu'il
-// apprend ; parti en mission ou au repos, « en pause ».
+// Qui s'y entraîne, sous la salle (Idan, 2026-12-01 : « dans les bâtiments, on voit qui s'y entraîne ») : sa petite
+// fiche avec la fiche au survol (Idan, 2026-12-04 ; merc-card-ui.js), et au cartouche ce qu'il y fait aujourd'hui.
 function campTraineesLine(c,code,level){
   if(!level||!(campaignRules().buildingPlaces?.(c,code)>0)) return "";
   const students=schoolStudents(c,code);
   if(!students.length) return "";
   const member=id=>c.company.roster.find(m=>m.id===id);
-  const state=e=>{
-    const pause=typeof campPause==="function"?campPause(c,member(e.id)):null;
-    if(pause) return {kind:"busy",label:"en pause",title:pause.now};
-    return {kind:"ready",label:e.spell?`apprend ${e.spell}`:e.learn?`apprend ${e.learn}`:`+${fmt(e.xp)} XP`};
-  };
+  const state=e=>{ const t=studentToday(c,e); return t.busy?{kind:"busy",label:"en pause",title:t.tip}:{kind:"ready",label:t.label.toLocaleLowerCase("fr")}; };
   const cards=students.map(e=>({e,m:member(e.id)})).filter(x=>x.m).map(({e,m})=>typeof renderMercMini==="function"
     ?renderMercMini(m,{state:state(e)}):`<b>${esc(m.name)}</b> ${esc(state(e).label)}`);
   return typeof renderMercMinis==="function"?`<div class="building-trainees">${renderMercMinis(cards)}</div>`
@@ -245,34 +264,41 @@ function placesGauge(used,total,{icon="lit",count=fmt}={}){
 // Pour les endroits avec places limitées, on va reprendre la jauge du dortoir. On réserve deux phrases explicatives sur
 // le lieu […] les cartes mercenaires : portrait / nom / titre / info contextuelle […] Une petite croix en haut à droite
 // pour fermer le parchemin »). Un seul ouvert à la fois ; il se ferme en changeant de lieu, par la croix ou Échap.
-const campPresence={open:null,page:0};
+const campPresence={open:null,page:0,pick:null};
 const PRESENCE_PAGE=10;
-function presenceReset(){ campPresence.open=null;campPresence.page=0; }
+function presenceReset(){ campPresence.open=null;campPresence.page=0;campPresence.pick=null; }
 function presenceButton(key,title,sub){
   return dormitoryRow({attr:`data-presence-open="${esc(key)}" aria-pressed="${campPresence.open===key}"`,icon:"mercenaires",title,sub,chevron:true});
 }
-function presenceCard(m,{detail="",busy=false,tip=""}={}){
+// Son titre, sous son nom (les cartes des mercenaires présents, l'encart d'un contrat de garde du corps).
+function presenceTitle(m){
   const tags=typeof mercenaryTagLists==="function"?mercenaryTagLists([m]).get(m)||[]:[];
-  const role=typeof characterTitle==="function"?characterTitle(m,tags)?.name||"":"";
-  return registerEntry(m,"data-character-id","",role,detail,false,false,(busy?'data-busy ':"")+(tip?`data-bulle="${esc(tip)}"`:""));
+  return typeof characterTitle==="function"?characterTitle(m,tags)?.name||"":"";
+}
+// action : ce que fait le clic (par défaut, ouvrir sa fiche ; craft-ui.js : choisir l'artisan).
+function presenceCard(m,{detail="",busy=false,tip="",action="data-character-id"}={}){
+  return registerEntry(m,action,"",presenceTitle(m),detail,false,false,(busy?'data-busy ':"")+(tip?`data-bulle="${esc(tip)}"`:""));
 }
 // Le parchemin ouvert, à droite du parchemin du lieu : le titre, la jauge s'il y a des places, deux lignes sur le lieu,
 // les cartes du registre du Dispensaire, dix par page (5 × 2).
 // lead : la case du capitaine, en tête de la grille ; sans élève, la phrase vide prend le reste de la ligne.
 // foot : le bouton du capitaine, en bas du parchemin.
 // close : ce que fait sa croix (par défaut, refermer le parchemin ; « Assigner un professeur » revient à ses élèves).
-function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot="",close="data-presence-close"}){
+// filter : le filtre « Disponibles » sous le titre (merc-card-ui.js, rolePickToggle), pour choisir quelqu'un pour un rôle.
+// intro : l'offre du Cercle ou la recette de l'atelier. Seule l'offre habille le titre et réserve une rangée aux cartes.
+function presenceSheet(key,{title,places=null,text="",cards=[],empty="",lead="",foot="",close="data-presence-close",
+  filter=false,intro="",sheetClass="",pageSize=PRESENCE_PAGE}){
   if(campPresence.open!==key) return "";
   const all=lead?[lead,...cards]:cards;
-  const pages=Math.max(1,Math.ceil(all.length/PRESENCE_PAGE));
+  const pages=Math.max(1,Math.ceil(all.length/pageSize));
   campPresence.page=Math.max(0,Math.min(campPresence.page,pages-1));
-  const shown=all.slice(campPresence.page*PRESENCE_PAGE,(campPresence.page+1)*PRESENCE_PAGE);
+  const shown=all.slice(campPresence.page*pageSize,(campPresence.page+1)*pageSize);
   if(lead&&!cards.length) shown.push(`<p class="presence-vide presence-vide--ligne">${esc(empty)}</p>`);
-  return `<section class="dorm-sheet presence-sheet" aria-label="${esc(title)}">
+  return `<section class="dorm-sheet presence-sheet${sheetClass?" "+esc(sheetClass):""}" aria-label="${esc(title)}">
       <button type="button" class="sheet-close croix" ${close} aria-label="Fermer">×</button>
-      <h2 class="presence-titre">${esc(title)}</h2>
+      <h2 class="presence-titre">${esc(title)}</h2>${filter?rolePickToggle(key,()=>{ campPresence.page=0;renderBuildingPage(); }):""}
       ${places?`<div class="presence-jauge">${placesGauge(places.used,places.total,{icon:"mercenaires"})}</div>`:""}
-      <p class="presence-texte">${esc(text)}</p>
+      <p class="presence-texte">${esc(text)}</p>${intro}
       ${shown.length?`<div class="disp-grid presence-cartes">${shown.join("")}</div>`:`<p class="presence-vide">${esc(empty)}</p>`}
       ${campPages(campPresence.page,pages,'data-presence-step="-1"','data-presence-step="1"')}
       ${foot?`<div class="presence-pied">${foot}</div>`:""}
@@ -284,41 +310,63 @@ function presenceTrainingText(row){
   const skill=row?.entraine||(row?.ecole?"Magie "+String(row.nom||"").replace(/^Salle\s+/,""):row?.code==="magic_school"?"Puissance magique":"");
   return skill?`L’entraînement permet de progresser en ${skill.charAt(0).toLocaleLowerCase("fr")+skill.slice(1).toLocaleLowerCase("fr")}.`:"";
 }
-// Les élèves d'une salle : l'XP du jour, ce qu'il apprend, ou « En pause » (en mission, au repos). Le capitaine qui a
-// choisi la salle a sa propre case (presenceCaptain).
+// Les élèves d'une salle, le capitaine d'abord : ce qu'il y fait aujourd'hui ; ceux qu'on y a affectés ont une petite
+// croix pour les en retirer (Idan, 2026-12-30 : « on peut les retirer » ; comme la case du capitaine, 2026-12-26).
 function presenceTrainees(c,code){
-  const member=id=>c.company.roster.find(m=>m.id===id),captain=campaignRules().captainTraining?.(c)===code?c.company.captainId:null;
-  return schoolStudents(c,code).filter(e=>e.id!==captain).map(e=>({e,m:member(e.id)})).filter(x=>x.m).map(({e,m})=>{
-    const pause=typeof campPause==="function"?campPause(c,m):null;
-    if(pause) return presenceCard(m,{detail:"En pause",busy:true,tip:pause.now});
-    return presenceCard(m,{detail:e.spell?`Apprend ${e.spell}`:e.learn?`Apprend ${e.learn}`:`+${fmt(e.xp)} XP par jour`});
-  });
+  const member=id=>c.company.roster.find(m=>m.id===id),captain=c.company.captainId;
+  return schoolStudents(c,code).map(e=>({e,m:member(e.id)})).filter(x=>x.m).sort((a,b)=>(b.m.id===captain)-(a.m.id===captain))
+    .map(({e,m})=>{
+      const t=studentToday(c,e),card=presenceCard(m,{detail:t.label,busy:Boolean(t.busy),tip:t.tip||""});
+      if(!e.assigned) return card;
+      return `<div class="presence-slot">${card}
+      <button type="button" class="presence-retirer" data-training-remove="${esc(m.id)}" aria-label="Retirer ${esc(m.name)} de l’entraînement">×</button></div>`;
+    });
 }
-// Le capitaine (Idan, 2026-12-26 : « On déplace le bouton d'entraînement du capitaine ici. On change en "S'entraîner
-// personnellement". Quand on le clique, le bouton disparaît et la carte du capitaine s'y met. À la différence des autres,
-// on a une petite croix en haut à droite de sa case pour le retirer de l'entraînement ») : le bouton en bas du parchemin
-// (« Tu trouves pas que le bouton est horrible là où il est ? » : pas dans la grille) ; choisi, sa carte en tête de la
-// grille. {lead, foot}.
-function presenceCaptain(c,code){
-  const rules=campaignRules();
-  if(!rules.trainingRooms?.(c).some(room=>room.code===code)) return {lead:"",foot:""};
-  if(rules.captainTraining(c)!==code)
-    return {lead:"",foot:`<button type="button" class="cap-btn captain-train" data-captain-train="${esc(code)}">S’entraîner personnellement</button>`};
-  const m=c.company.roster.find(x=>x.id===c.company.captainId);
-  if(!m) return {lead:"",foot:""};
-  const today=schoolStudents(c,code).find(e=>e.id===m.id),pause=typeof campPause==="function"?campPause(c,m):null;
-  const detail=pause?"En pause":today?`+${fmt(today.xp)} XP par jour`:"Dès demain";
-  return {foot:"",lead:`<div class="presence-slot is-captain">${presenceCard(m,{detail,busy:Boolean(pause),tip:pause?.now||""})}
-      <button type="button" class="presence-retirer" data-captain-train="" aria-label="Retirer le capitaine de l’entraînement">×</button></div>`};
+// Affecter (Idan, 2026-12-30 : « Dans les salles, on change le bouton pour les affecter ») : le bouton en bas du parchemin,
+// à la place de « S'entraîner personnellement » (Idan, 2026-12-26), grisé quand la salle est pleine ; il ouvre le registre
+// de la compagnie dans le même parchemin : le capitaine d'abord, puis du meilleur au moins bon dans ce que travaille la
+// salle ; une carte grisée dit pourquoi (un poste, l'aile d'un autre). La croix revient aux élèves.
+function trainingAssignButton(c,code){
+  const rules=campaignRules(),room=rules.trainingRooms?.(c).find(r=>r.code===code);
+  if(!room) return "";
+  const full=rules.roomPlacesUsed(c,code)>=room.places;
+  return `<button type="button" class="cap-btn captain-train" data-training-pick="${esc(code)}"${full?' disabled data-bulle="Plus de place."':""}>Affecter</button>`;
+}
+// Ce qu'il fait aujourd'hui, pour le registre : son rôle (sa salle, son poste, son travail), sinon Pilier de comptoir, ou
+// son état (ui.js, rosterStatus).
+function trainingNow(c,m){
+  const rules=campaignRules(),code=rules.trainingRoomOf(c,m),room=code?rules.trainingRooms(c).find(r=>r.code===code):null;
+  if(room) return room.label||room.name;
+  return typeof rosterStatus==="function"?rosterStatus(m).label:rolePickName(c,m);
+}
+function trainingPickCards(c,code){
+  const rules=campaignRules(),room=rules.trainingRooms(c).find(r=>r.code===code),captain=c.company.captainId;
+  if(!room) return [];
+  // Sa valeur dans ce que travaille la salle, comme la fiche la montre (ui.js, shownNamedValue : une catégorie cachée, sa
+  // meilleure arme ou sa meilleure famille ; Idan, 2026-12-31) ; sinon celle de la règle (school-training.js, valueOf).
+  const value=m=>{
+    const shown=!room.school&&typeof shownNamedValue==="function"?shownNamedValue(m,room.trains):NaN;
+    return Math.round(Number.isFinite(shown)?shown:rules.schoolTraining?rules.schoolTraining.valueOf(m,room):0);
+  };
+  const trains=room.school||room.trains||"";
+  return rolePickList(c,c.company.roster.filter(m=>!m.dungeon&&rules.trainingRoomOf(c,m)!==code))
+    .sort((a,b)=>(b.id===captain)-(a.id===captain)||value(b)-value(a)).map(m=>{
+      const check=rules.canAssignTraining(c,m,code);
+      return registerEntry(m,"data-training-assign","Affecter",check.ok?trainingNow(c,m):check.reason,
+        [trains,fmt(value(m))].filter(Boolean).join(" "),!check.ok,false,`data-training-room="${esc(code)}"`);
+    });
 }
 // Le module complet d'une salle d'entraînement : le bouton (dans le parchemin du lieu) et le parchemin ouvert.
 function presenceTraining(c,code,{button="À l’entraînement",title="À l’entraînement"}={}){
   const rules=campaignRules(),row=rules.campBuildingRow(code),n=schoolStudents(c,code).length;
-  const total=Number(rules.buildingPlaces?.(c,code))||0,captain=presenceCaptain(c,code);
+  const total=Number(rules.buildingPlaces?.(c,code))||0,places=total?{used:rules.roomPlacesUsed?.(c,code)??n,total}:null;
+  const picking=campPresence.pick===code;
   return {
-    button:presenceButton(code,button,n?`${fmt(n)} mercenaire${n>1?"s":""}`:"Personne aujourd’hui"),
-    sheet:presenceSheet(code,{title,places:total?{used:n,total}:null,text:presenceTrainingText(row),
-      lead:captain.lead,foot:captain.foot,cards:presenceTrainees(c,code),empty:"Aucun élève dans cette salle."})
+    button:presenceButton(code,button,n?`${fmt(n)} mercenaire${n>1?"s":""}`:"Personne"),
+    sheet:picking?presenceSheet(code,{title:"Affecter",places,text:presenceTrainingText(row),cards:trainingPickCards(c,code),
+      empty:"Personne à affecter.",close:'data-training-pick=""',filter:true})
+      :presenceSheet(code,{title,places,text:presenceTrainingText(row),foot:trainingAssignButton(c,code),
+        cards:presenceTrainees(c,code),empty:"Aucun élève dans cette salle."})
   };
 }
 // Les lieutenants au Dortoir (Idan, 2026-12-26 : « On ajoute sous les quartiers des lieutenants 3 lignes de cases qu'on
@@ -391,6 +439,8 @@ function openCampPicker(title,contents){
   dialog.className="camp-picker";
   dialog.setAttribute("aria-label",title);
   let page=0;
+  // Le filtre « Disponibles » des nominations (merc-card-ui.js) : la liste se redessine depuis sa première page.
+  rolePick.repaints.set("picker",()=>{ if(dialog.isConnected){ page=0;paint(); } });
   function paint(){
     dialog.innerHTML=contents(page);
     dialog.querySelector("[data-picker-close]").focus({preventScroll:true});
@@ -417,15 +467,15 @@ function postPickerPage(post,title,page){
   const c=game.campaign,steward=post==="steward";
   const list=steward?stewardCandidates(c):schoolPostCandidates(c,post);
   const skill=steward?"Intendance":masterSkill(post,list[0]).name;
-  const {entries,count,current}=dispensaryUi.pageOf(list,page);
+  const {entries,count,current}=dispensaryUi.pageOf(rolePickList(c,list),page);
   const rows=entries.map(m=>{
     const locked=!(steward?stewardRules():schoolDirectorRules(post)).canOffer(c,m).ok;
     const detail=steward?"Intendance "+fmt(stewardSkill(m)):postSkillText(post,m);
     return dispensaryUi.registerEntry(m,steward?"data-steward-offer":"data-director-offer",
-      locked?MercenairesRecruitDialogue.availableTomorrow:"Nommer","",detail,locked,false,steward?"":`data-post="${esc(post)}"`);
+      locked?MercenairesRecruitDialogue.availableTomorrow:"Nommer",rolePickName(c,m),detail,locked,false,steward?"":`data-post="${esc(post)}"`);
   }).join("");
   return dispensaryUi.registerHtml(title,"Par niveau décroissant en "+skill,rows||"<p>Aucun candidat disponible.</p>",current,count,
-    {close:"data-picker-close",prev:'data-picker-step="-1"',next:'data-picker-step="1"'});
+    {close:"data-picker-close",prev:'data-picker-step="-1"',next:'data-picker-step="1"',filter:"picker"});
 }
 function openPostPicker(post){
   const title=post==="steward"?"Nommer un intendant":campPostCopy(post).panel.appoint;
@@ -468,85 +518,176 @@ function campBuildingCard(c,code){
     </article>`;
 }
 
-// Construction (Idan, 2026-12-01 : « on fait des espèces de cartes avec une image du bâtiment dernier niveau, deux lignes
-// d'explications pour le joueur en mode immersif) et un bouton pour déclencher l'action » ; « toute la gestion du bâtiment
-// doit passer par la page du bâtiment » ; « pour l'instant, CSS basique ») : les bâtiments seulement (Idan, 2026-12-23 :
-// « Il faut dans tous les cas différencier la construction de batiments et de salles » ; les salles se construisent sur
-// la page de leur bâtiment), en deux onglets : À construire, une carte chacun (son image du dernier niveau,
-// assets/batiments/<code>.webp, quand elle existera ; sa description ; « Construire ») ; Mes bâtiments (« C'est bien de
-// voir ce qu'on peut monter »), le Dortoir et chaque bâtiment construit, son niveau, son chantier ou son niveau suivant,
-// et « Y aller » : il s'améliore sur sa page.
-const BUILDING_ART_DIR="assets/batiments/";
-let constructionTab="build";
+// Construction en parchemin (Idan, 2026-12-31 : « On le passe en mode parchemin, comme les autres. On y met 4 boutons à
+// gauche : Bâtiments à construire, Bâtiments à améliorer, Salles à construire, Salles à améliorer. Chacun ouvre un
+// parchemin ») : le parchemin à gauche, sur le fond de Chatty (Cruxor sur le chantier), son accroche, ses quatre cartes
+// et « Demander conseil à son intendant » (à venir) ; chaque liste s'ouvre en grand, sur toute la largeur à droite
+// (pages « construction » et « construction_liste » de parchemins.json) : trois grandes cartes par page et des flèches
+// (« On fait 3 grandes cartes par page avec des fleches de slider ») ; chacune, l'image du lieu à son dernier niveau
+// (« effet Big Mac ! », camp-buildings.json, image_construction ; sinon la case d'attente), son nom, ce que le niveau
+// apporte, son prix, et le bouton capitaine (« un gros bouton capitaine avec construire »). Les salles, par bâtiment
+// (« un mini menu à onglet […] pour voir les salles uniquement dans la page de leur batiment ») : les salles des
+// bâtiments construits, la Cantine et la Cave sous la Taverne. Les bâtiments : ceux qui ont un prix (pas l'Enchanteur) ;
+// le Dortoir s'améliore par son propre parchemin Construction. Un chantier par bâtiment, une salle à la fois.
+// constructionAdvice : le conseil de l'intendant montré aujourd'hui (plus bas, showConstructionAdvice).
+let constructionList=null,constructionPage=0,constructionTab=null,constructionAdvice=null;
+const CONSTRUCTION_PER_PAGE=3;
+const CONSTRUCTION_LISTS={
+  build:{title:"Bâtiments à construire",noun:"bâtiment",action:"Construire"},
+  upgrade:{title:"Bâtiments à améliorer",noun:"bâtiment",action:"Améliorer"},
+  rooms:{title:"Salles à construire",noun:"salle",action:"Construire"},
+  room_upgrade:{title:"Salles à améliorer",noun:"salle",action:"Améliorer"}
+};
+// Chaque lieu à construire ou à améliorer : son code, sa ligne, son niveau ; group, le bâtiment des salles.
 function constructionEntries(c){
   const rules=campaignRules(),codes=rules.campBuildingCodes?rules.campBuildingCodes():[];
   return codes.map(code=>({code,row:rules.campBuildingRow(code),level:rules.buildingLevel(c,code)}))
-    .filter(({code,row})=>row&&!row.requiert&&(!row.lieu||CAMP_BUILT_HERE.has(code)));
+    .filter(({row})=>row&&row.prix_base!=null)
+    .map(e=>{
+      const parent=e.row.requiert,tavern=CAMP_BUILT_HERE.has(e.code);
+      if(!parent&&!tavern) return e.row.lieu?null:{...e,room:false};
+      if(tavern) return {...e,room:true,group:"Taverne"};
+      return rules.buildingLevel(c,parent)>0?{...e,room:true,group:rules.campBuildingRow(parent)?.nom||""}:null;
+    }).filter(Boolean);
 }
-// L'image du dernier niveau (Idan, 2026-12-01 : « tu mets toujours l'image lvl 10 dans construction/amélioration… J'aime
-// cette idée que ce que tu achètes ne ressemble pas du tout à ce que tu obtiens ! C'est l'effet Big Mac ! ») : la Cantine,
-// son fond du niveau 10 (canteen-ui.js) ; le Dortoir, celle de sa dernière qualité.
-function buildingArt(code,row){
-  if(code==="canteen"&&typeof canteenBackground==="function") return canteenBackground(Number(row?.niveaux)||10,Number(row?.niveaux)||10);
-  return `${BUILDING_ART_DIR}${code}.webp`;
+// Les quatre listes : à construire (pas encore bâti, chantier compris), à améliorer (bâti, sauf au niveau maximal).
+function constructionListEntries(c,key){
+  const rules=campaignRules(),room=key==="rooms"||key==="room_upgrade",upgrade=key==="upgrade"||key==="room_upgrade";
+  return constructionEntries(c).filter(e=>e.room===room&&(upgrade
+    ?e.level>0&&(rules.buildingWork(c,e.code)||rules.nextBuildingLevel(c,e.code))
+    :!e.level));
+}
+const constructionCount=(c,key)=>constructionListEntries(c,key).length+(key==="upgrade"?1:0);
+function constructionMenuRow(c,key){
+  const {title,noun}=CONSTRUCTION_LISTS[key],n=constructionCount(c,key);
+  return dormitoryRow({attr:`data-construction-list="${key}" aria-pressed="${constructionList===key}"`,icon:null,title,
+    sub:n?`${fmt(n)} ${noun}${n>1?"s":""}`:"Aucun"+(noun==="salle"?"e":""),chevron:true,disabled:!n});
+}
+parcheminBrique("construction_batiments",({c})=>constructionMenuRow(c,"build"));
+parcheminBrique("amelioration_batiments",({c})=>constructionMenuRow(c,"upgrade"));
+parcheminBrique("construction_salles",({c})=>constructionMenuRow(c,"rooms"));
+parcheminBrique("amelioration_salles",({c})=>constructionMenuRow(c,"room_upgrade"));
+// « On ajoute un 5ème bouton à gauche : Demander conseil à son intendant » ; ce qu'il conseille (Idan, 2026-12-31 :
+// « J'aime bien 1+2+3+4 » ; « Oui, code avec ces seuils ») : game-core/building-advice.js, que campaign.js nourrit
+// (buildingAdvice). La carte (« En bas à gauche, on met l'avatar de notre intendant. On marque Demander Conseil et en
+// dessous, le nom de l'intendant ») ouvre son dialogue (« Ca ouvre la fenetre de dialogue avec 4 choix » ;
+// steward-ui.js) : on choisit une des quatre listes, il répond (constructionAdviceFor) ; « Montre-moi » ouvre la liste à
+// la page de sa carte (et à l'onglet de son bâtiment, pour une salle), la carte dans le cadre capitaine (la baguette du
+// bouton capitaine ; showConstructionAdvice). Sans intendant, la carte grisée ; on ne lui parle pas quand il est loin du
+// camp (la règle du bouton Discuter). Le conseil vaut pour le jour où on l'a demandé, jusqu'au prochain chantier ou au
+// choix d'une autre liste. Ses phrases : building-advice.json.
+const adviceCopy=code=>(game.referenceData?.buildingAdvice?.rows||[]).find(row=>row.code===code)?.phrase||"";
+// Le lieu dans une phrase : dans_la_phrase, sinon son nom, l'article en minuscule (« la Meule ») ; « la Salle du Feu ».
+const lieuDansLaPhrase=row=>row.dans_la_phrase||(/^(La |Le |Les |L’)/.test(row.nom)?row.nom.replace(/^./,x=>x.toLowerCase()):"la "+row.nom);
+// Ce qui manque : « 200 PO, 40 bois et 200 pierres » (le nombre et son unité sur la même ligne).
+function adviceMissing(m){
+  const parts=[m.gold?`${fmt(m.gold)}\u00a0PO`:"",m.wood?`${fmt(m.wood)}\u00a0bois`:"",m.stone?`${fmt(m.stone)}\u00a0pierre${m.stone>1?"s":""}`:""].filter(Boolean);
+  return parts.length>1?parts.slice(0,-1).join(", ")+" et "+parts.at(-1):parts[0]||"";
+}
+function constructionAdviceText(c,advice){
+  if(advice.reason==="none") return adviceCopy("none");
+  const rules=campaignRules(),row=rules.campBuildingRow(advice.code)||{nom:""};
+  const values={action:rules.buildingLevel(c,advice.code)?"Améliorons":"Construisons",lieu:lieuDansLaPhrase(row),
+    part:fmt(Math.round(100*(Number(advice.share)||0))),jours:fmt(Number(advice.days)||0),talents:fmt(Number(advice.talents)||0),
+    manque:advice.missing?adviceMissing(advice.missing):""};
+  const fill=text=>text.replace(/\{(\w+)\}/g,(all,key)=>values[key]??all);
+  const key=advice.reason==="talents"?(advice.talents>1?"talents":"talent"):advice.reason;
+  return [fill(adviceCopy(key)),advice.save?fill(adviceCopy("save")):""].filter(Boolean).join(" ");
+}
+const adviceToday=c=>constructionAdvice&&constructionAdvice.day===c.day?constructionAdvice:null;
+// Son conseil pour une des quatre listes : { code (la carte, sauf rien ne presse), reason, …, list, day, text }, ou null.
+function constructionAdviceFor(list){
+  const c=game.campaign,rules=campaignRules();
+  if(!c||!rules.buildingAdvice||!CONSTRUCTION_LISTS[list]) return null;
+  const advice=rules.buildingAdvice(c,constructionListEntries(c,list).map(e=>e.code),{slaves:buildWithSlaves});
+  return advice?{...advice,list,day:c.day,text:constructionAdviceText(c,advice)}:null;
+}
+// « Montre-moi » : la liste, à la page de sa carte (le Dortoir en tête des bâtiments à améliorer), dans le cadre capitaine.
+function showConstructionAdvice(advice){
+  const c=game.campaign,entry=c&&advice?.code?constructionListEntries(c,advice.list).find(e=>e.code===advice.code):null;
+  if(!entry) return;
+  constructionAdvice=advice;
+  constructionList=advice.list;
+  constructionTab=entry.room?entry.group:null;
+  const shown=constructionListEntries(c,advice.list).filter(e=>!entry.room||e.group===entry.group);
+  constructionPage=Math.floor((shown.findIndex(e=>e.code===entry.code)+(advice.list==="upgrade"?1:0))/CONSTRUCTION_PER_PAGE);
+  renderCampBuildings();
+}
+// La carte : son portrait, « Demander conseil », son nom ; grisée sans intendant, ou quand il est loin du camp.
+parcheminBrique("conseil_intendant",({c})=>{
+  const intendant=campaignRules().intendantOf?.(c);
+  if(!intendant) return dormitoryRow({attr:"data-construction-advice",icon:null,title:"Demander conseil",sub:adviceCopy("no_intendant"),disabled:true});
+  const parlable=typeof ficheParlable==="function"?ficheParlable(intendant):{ok:true};
+  const face=typeof stewardPortrait==="function"?stewardPortrait(intendant,"compact"):"";
+  return dormitoryRow({attr:"data-construction-advice",icon:null,face,title:"Demander conseil",sub:intendant.name,chevron:true,
+    disabled:!parlable.ok,tip:parlable.ok?"":parlable.raison||""});
+});
+parcheminBrique("fermer_liste_construction",()=>'<button type="button" class="sheet-close croix" data-construction-list-close aria-label="Fermer la liste">×</button>');
+// Une grande carte : l'image du dernier niveau, le nom, la ligne, le prix (ou le chantier) et le bouton capitaine.
+function constructionCardHtml({art,name,sub,price="",button,advised=false}){
+  const image=art?`<img class="construction-image" src="${esc(art)}" alt="" loading="lazy" decoding="async">`:imageWaiting("construction-image");
+  return `<article class="construction-carte${advised?" construction-carte--conseil":""}">${image}<div class="construction-texte"><h3>${esc(name)}</h3><p>${esc(sub)}</p></div>`+
+    `<div class="construction-prix">${price}</div>${button}</article>`;
 }
 function constructionCard(c,{code,row,level}){
-  return `<article class="build-card build-card--${esc(code)}">
-      <div class="build-card-art" style="background-image:url('${esc(buildingArt(code,row))}')" aria-hidden="true"></div>
-      <div class="build-card-body">
-        <h4>${esc(row.nom)}${level?` <small>niveau ${fmt(level)}</small>`:""}</h4>
-        <p class="build-card-text">${esc(row.description||"")}</p>
-        ${campBuildingAction(c,code,level)}
-      </div>
-    </article>`;
+  const offer=campOffer(c,code),action=CONSTRUCTION_LISTS[constructionList]?.action||"Construire",advised=adviceToday(c)?.code===code;
+  const button=disabled=>`<button type="button" class="cap-btn cap-btn--plein construction-bouton" data-camp-build="${esc(code)}"${disabled?" disabled":""}>${action}</button>`;
+  if(offer.work||!offer.next) return constructionCardHtml({art:row.image_construction,name:row.nom,button:button(true),advised,
+    sub:offer.work?`En chantier : niveau ${fmt(offer.work.level)}, prêt dans ${campDays(offer.work.endDay-c.day)}`:"Niveau maximal"});
+  const sub=level&&!offer.next.locked&&!offer.next.busy?[`Niveau ${fmt(offer.next.level)}`,offer.sub].filter(Boolean).join(" · "):offer.sub;
+  return constructionCardHtml({art:row.image_construction,name:row.nom,sub,price:campCostIcons(offer.cost,offer.lack),button:button(offer.disabled),advised});
 }
-function dormitoryConstructionCard(c){
-  const rules=campaignRules(),work=c.company.camp.construction,quality=rules.dormitoryQuality(c);
-  const best=(game.referenceData?.dormitoryQuality?.rows||[]).slice().sort((a,b)=>a.niveau-b.niveau).at(-1)?.image||quality.image;
-  const art=best?` style="background-image:url('${DORMITORY_ART_DIR}${esc(best)}')"`:"";
-  return `<article class="build-card build-card--dormitory">
-      <div class="build-card-art"${art} aria-hidden="true"></div>
-      <div class="build-card-body">
-        <h4>Dortoir <small>niveau ${fmt(quality.niveau)}</small></h4>
-        <p class="build-card-text">${esc(quality.nom)} · ${dormitoryPlacesLine(c)}</p>
-        ${work?`<span class="building-work">${campWorkText(work,c.day)}</span>`:""}
-        <div class="building-action"><button type="button" class="primary" data-open-camp-scene="dormitory" data-destination="Dortoir">Y aller</button></div>
-      </div>
-    </article>`;
+// Le Dortoir, en tête des bâtiments à améliorer : l'image de sa dernière qualité ; il ouvre son parchemin Construction.
+function constructionDormitoryCard(c){
+  const quality=campaignRules().dormitoryQuality(c);
+  const best=(game.referenceData?.dormitoryQuality?.rows||[]).slice().sort((a,b)=>a.niveau-b.niveau).at(-1)?.image;
+  return constructionCardHtml({art:best?DORMITORY_ART_DIR+best:null,name:"Dortoir",
+    sub:c.company.camp.construction?"Chantier en cours":`Niveau ${fmt(quality.niveau)} · ${dormitoryPlacesLine(c)}`,
+    button:'<button type="button" class="cap-btn cap-btn--plein construction-bouton" data-open-dormitory-build>Améliorer</button>'});
 }
-// Un bâtiment construit : son chantier, sinon le prix et la durée de son niveau suivant ; « Y aller » ouvre sa page (la
-// Cantine et la Cave : leur salle de la Taverne).
-function ownedBuildingCard(c,{code,row,level}){
-  const rules=campaignRules(),work=rules.buildingWork(c,code),next=rules.nextBuildingLevel(c,code);
-  const cost=next&&campCost(next);
-  const state=work?`Chantier en cours : niveau ${fmt(work.level)}, prêt dans ${campDays(work.endDay-c.day)}.`
-    :next?`Niveau suivant : ${campCostHtml(cost,campLack(c,cost))}`
-    :"Niveau maximal.";
-  const go=row.lieu?`data-open-tavern-place="${esc(code)}"`:`data-open-building="${esc(code)}"`;
-  return `<article class="build-card build-card--owned build-card--${esc(code)}">
-      <div class="build-card-art" style="background-image:url('${esc(buildingArt(code,row))}')" aria-hidden="true"></div>
-      <div class="build-card-body">
-        <h4>${esc(row.nom)} <small>niveau ${fmt(level)}</small></h4>
-        <p class="build-card-text">${state}</p>
-        <div class="building-action"><button type="button" class="primary" ${go}>Y aller</button></div>
-      </div>
-    </article>`;
-}
+// La liste ouverte : les onglets des bâtiments (salles), trois cartes par page, les flèches de part et d'autre.
+parcheminBrique("liste_construction",({c})=>{
+  if(!constructionList) return "";
+  let entries=constructionListEntries(c,constructionList),tabs="";
+  if(constructionList==="rooms"||constructionList==="room_upgrade"){
+    const groups=[...new Set(entries.map(e=>e.group))];
+    if(!groups.includes(constructionTab)) constructionTab=groups[0]||null;
+    tabs=`<nav class="construction-onglets" aria-label="Bâtiments">${groups.map(g=>
+      `<button type="button" data-construction-tab="${esc(g)}" aria-pressed="${g===constructionTab}">${esc(g)}</button>`).join("")}</nav>`;
+    entries=entries.filter(e=>e.group===constructionTab);
+  }
+  const cards=[...(constructionList==="upgrade"?[constructionDormitoryCard(c)]:[]),...entries.map(e=>constructionCard(c,e))];
+  const pages=Math.max(1,Math.ceil(cards.length/CONSTRUCTION_PER_PAGE));
+  constructionPage=Math.min(Math.max(0,constructionPage),pages-1);
+  const arrow=(step,label,off)=>`<button type="button" class="construction-fleche" data-construction-step="${step}" aria-label="${label}"${off?" disabled":""}>${step<0?"‹":"›"}</button>`;
+  return tabs+`<div class="construction-slider">${arrow(-1,"Précédents",constructionPage===0)}<div class="construction-cartes">`+
+    cards.slice(constructionPage*CONSTRUCTION_PER_PAGE,(constructionPage+1)*CONSTRUCTION_PER_PAGE).join("")+
+    `</div>${arrow(1,"Suivants",constructionPage>=pages-1)}</div>`;
+});
 function renderCampBuildings(){
   const box=$("camp-buildings"),c=game.campaign;
   if(!box) return;
   if(!c){ box.innerHTML=""; return; }
-  const rules=campaignRules(),entries=constructionEntries(c);
-  const toBuild=entries.filter(e=>!e.level),owned=entries.filter(e=>e.level);
-  const tab=(key,label,n)=>`<button type="button" role="tab" class="build-tab" data-construction-tab="${key}" aria-selected="${constructionTab===key}">${label} <span>${fmt(n)}</span></button>`;
-  const cards=constructionTab==="owned"?[dormitoryConstructionCard(c),...owned.map(e=>ownedBuildingCard(c,e))]:toBuild.map(e=>constructionCard(c,e));
-  box.innerHTML=`<div class="build-tabs" role="tablist">${tab("build","À construire",toBuild.length)}${tab("owned","Mes bâtiments",owned.length+1)}${slavesToggle()}</div>
-    <div class="build-grid" role="tabpanel">${cards.join("")||`<p class="muted">Rien à construire pour l’instant.</p>`}</div>`;
+  const ctx=(code,nom)=>({c,code,row:{nom},level:0});
+  box.innerHTML=parcheminUi.render(parcheminUi.pageOf("construction"),ctx("construction","Construction"));
+  const list=$("construction-list");
+  if(list){
+    list.hidden=!constructionList;
+    list.innerHTML=constructionList?parcheminUi.render(parcheminUi.pageOf("construction_list"),ctx("construction_list",CONSTRUCTION_LISTS[constructionList].title)):"";
+  }
   renderDormitory();
   renderBuildingPage();
 }
-function chooseConstructionTab(key){
-  constructionTab=key==="owned"?"owned":"build";
+function chooseConstructionList(key){
+  constructionList=CONSTRUCTION_LISTS[key]&&constructionList!==key?key:null;
+  constructionAdvice=null;
+  constructionPage=0;
+  constructionTab=null;
+  renderCampBuildings();
+}
+function chooseConstructionTab(group){
+  constructionTab=group;
+  constructionPage=0;
   renderCampBuildings();
 }
 
@@ -555,18 +696,31 @@ function chooseConstructionTab(key){
 // Taverne » ; « on fera le graphisme de chaque page en détail plus tard ») : le menu du Château (le bouton du lieu,
 // screen-ui.js) liste les bâtiments construits, sans leurs salles ni celles de la Taverne ; leur page reprend, en attendant
 // son graphisme, leur encart de Construction (niveau, amélioration, salles, élèves, ouvriers…).
-// Le Mémorial, qui n'est pas un bâtiment à construire, quitte Construction pour ce menu (sa page existe déjà).
+// Le Mémorial, qui n'est pas un bâtiment à construire, quitte Construction pour ce menu (sa page existe déjà). Les
+// bâtiments du Village (la Cabane, la Guilde) n'y sont pas : on y va par le Village (Idan, 2026-12-30).
 let buildingPageCode=null;
 function builtCampBuildings(c=game.campaign){
   if(!c) return [];
   const rules=campaignRules();
   const built=(rules.campBuildingCodes?rules.campBuildingCodes():[]).map(code=>({code,row:rules.campBuildingRow(code)}))
-    .filter(({code,row})=>row&&!row.requiert&&!row.lieu&&rules.buildingLevel(c,code)>0)
+    .filter(({code,row})=>row&&!row.requiert&&!row.lieu&&rules.buildingLevel(c,code)>0&&!villageBuildings().has(code))
     .map(({code,row})=>({key:code,label:row.nom}));
   const memorial=typeof memorialRules==="function"&&memorialRules()?[{key:"memorial",label:(typeof memorialCopy==="function"&&memorialCopy().name)||"Mémorial"}]:[];
   return [...built,...memorial];
 }
+// Les bâtiments du Village (parchemins.json, la page « village », tableau) : on y va par le Village, pas par le Château.
+function villageBuildings(){
+  const page=typeof parcheminUi!=="undefined"?parcheminUi.pageOf("village"):null;
+  return new Set(page?.tableau||[]);
+}
+function openVillage(){
+  buildingPageCode="village";
+  presenceReset();
+  if(typeof trainingBuildingUi!=="undefined") trainingBuildingUi.reset();
+  renderBuildingPage();
+}
 function openBuildingPage(code){
+  if(code==="village"){ openCampScene("village"); return; }
   if(code==="memorial"){ game.memorialOpen=null; if(typeof renderMemorial==="function") renderMemorial(); openCampScene("memorial"); return; }
   const row=campaignRules().campBuildingRow(code);
   if(!row) return;
@@ -579,14 +733,16 @@ function openBuildingPage(code){
   openCampScene("building");
   if(typeof gameAction==="function") gameAction("Destination : "+row.nom+".");
 }
-// En pause (la règle : game-core/agenda.js, pauseOf) : parti en mission, ou pas encore reposé (blessé, fatigué), son
-// apprentissage ou son dressage attend ; sa place aussi. {now, planned} : ce qu'on écrit, ou null.
+// En pause (la règle : game-core/agenda.js, pauseOf) : parti en mission (il a quitté sa salle et la reprend au retour si
+// elle est libre ; Idan, 2026-12-30), ou blessé ; un fatigué apprend. Hors de toute salle, son apprentissage attend qu'il
+// y revienne (un sous-rôle de l'entraînement). {now, planned} : ce qu'on écrit, ou null.
 function campPause(c,m){
   if(!c||!m) return null;
-  const pause=MercenairesAgenda.pauseOf(c,m,campaignRules().awayOf);
-  const rested="reposé"+(MercenairesRecruitDialogue.isFemale(m)?"e":"");
-  if(pause==="mission") return {now:`en mission : reprend à son retour, une fois ${rested}`,planned:`entre à son retour de mission, une fois ${rested}`};
-  if(pause==="repos") return {now:`au repos : reprend une fois ${rested}`,planned:`entre une fois ${rested}`};
+  const rules=campaignRules(),pause=MercenairesAgenda.pauseOf(c,m,rules.awayOf);
+  const fem=MercenairesRecruitDialogue.isFemale(m)?"e":"";
+  if(pause==="mission") return {now:"en mission : reprend à son retour si sa place est libre",planned:"entre à son retour de mission si sa place est libre"};
+  if(pause==="repos") return {now:`blessé${fem} : reprend une fois guéri${fem}`,planned:`entre une fois guéri${fem}`};
+  if(rules.roleOf&&rules.roleOf(c,m)?.family!=="training") return {now:"hors de sa salle : reprend quand il y revient",planned:"entre quand il revient dans sa salle"};
   return null;
 }
 
@@ -616,9 +772,24 @@ function buildingStockHtml(c,code){
     :`<p class="muted">${esc(spec.empty)}</p>`;
   return `<section class="building-stock" data-building-stock="${esc(spec.kind)}"><h4>${esc(spec.title)}</h4>${body}</section>`;
 }
+// Les pages sans écran à elles (parchemins.json, cle) : le parchemin et le tableau du centre, rien d'autre.
+const SIMPLE_PAGES=new Set(["village","atelier"]);
 function renderBuildingPage(){
   const box=$("building-view"),c=game.campaign;
   if(!box) return;
+  // Le Village (Idan, 2026-12-30 : « elle ouvre justement vers une vue avec guilde des mineurs et cabane du
+  // bucheron ») : le fond noir, son parchemin et, au centre, le tableau de ses bâtiments (parchemins.json, village).
+  // L'Enchanteur, la page atelier (sans métier) : le fond noir et le parchemin, son titre seul pour l'instant ; les six
+  // ateliers de métier passent par le gabarit des bâtiments d'entraînement (training-building-ui.js).
+  const simple=c&&buildingPageCode&&typeof parcheminUi!=="undefined"?parcheminUi.pageOf(buildingPageCode):null;
+  if(simple&&SIMPLE_PAGES.has(simple.cle)){
+    box.classList?.remove("dispensary","baths","magic-school");
+    box.classList?.add("training-building");
+    box.style?.setProperty("--fond-salle","none");
+    const code=buildingPageCode,place=code==="village"?{row:{code,nom:simple.titre},level:0}:{};
+    box.innerHTML=parcheminUi.render(simple,{c,code,...place})+parcheminUi.tableau(simple,{c,code});
+    return;
+  }
   const row=c&&buildingPageCode?campaignRules().campBuildingRow(buildingPageCode):null;
   const dispensary=row&&buildingPageCode==="dispensary"&&typeof dispensaryUi!=="undefined";
   const baths=row&&buildingPageCode==="baths"&&typeof bathsUi!=="undefined"&&typeof dispensaryUi!=="undefined";
@@ -651,7 +822,7 @@ const DORMITORY_HOURGLASS='<svg class="dorm-hourglass" viewBox="0 0 24 24" fill=
 // L'image ou le picto attendu (Idan, 2026-12-26 : « si on attend des images ou des pictos, on met un placeholder.
 // Toujours. Ça nous rappelle qu'on doit le faire ») : une case hachurée à la place de l'image (styles.css).
 function imageWaiting(cls=""){ return `<span class="image-attente${cls?" "+cls:""}" aria-hidden="true"></span>`; }
-// Une icône du dortoir, ou une autre image du jeu par son chemin sous assets/ (« hud/pictos-bas/construction »).
+// Une icône du dortoir, ou une autre image du jeu par son chemin sous assets/ (« hud/pictos-bas/village »).
 function dormitoryIcon(name){
   const src=name.includes("/")?`assets/${name}.webp`:`${DORMITORY_ICON_DIR}${name}.webp`;
   return `<img class="dorm-icon dorm-icon--${name.split("/").pop()}" src="${src}" alt="" aria-hidden="true">`;
@@ -666,12 +837,12 @@ function campCostIcons({gold,wood,stone,days},short){
   const chip=(kind,picto,n,label)=>`<span class="dorm-cost${kind?" dorm-cost--"+kind:""}${lack[kind||"gold"]?" is-short":""}"><img src="assets/hud/${picto}.webp" alt="">${fmt(n)}<span class="sr-only"> ${label}</span></span>`;
   return gold==null?"":`<span class="dorm-costs">${chip("","picto-or",gold,"PO")}${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days">${DORMITORY_HOURGLASS}${fmt(days)}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span></span>`;
 }
-function dormitoryRow({attr,icon,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
+function dormitoryRow({attr,icon,face="",title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
   const cost=campCostIcons({gold,wood,stone,days},short);
   // La carte claire, la même partout : la carte de menu (un chevron) ou la carte d'action (un prix). Sans image (icon null),
-  // la case d'attente à sa place, en attendant l'image (imageWaiting).
+  // la case d'attente à sa place, en attendant l'image (imageWaiting). face : un portrait à la place de l'image.
   return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}" ${attr}${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}"`:""}>
-        <span class="dorm-row-icon">${icon?dormitoryIcon(icon):imageWaiting()}</span>
+        <span class="dorm-row-icon">${face||(icon?dormitoryIcon(icon):imageWaiting())}</span>
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" data-bulle="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;
@@ -700,7 +871,7 @@ parcheminBrique("mes_mercenaires",({c})=>{
   return dormitoryRow({attr:'data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"',icon:"mercenaires",title:"Mes mercenaires",
     sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true});
 });
-parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:"hud/pictos-bas/construction",
+parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:null,
   title:"Construction",sub:c.company.camp.construction?"Chantier en cours":"Aucun chantier",chevron:true}));
 // Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
 // retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place
@@ -775,12 +946,32 @@ function expandDormitory(){ startCampWork(campaignRules().startDormitoryExpansio
 function improveDormitory(){ startCampWork(campaignRules().startDormitoryQuality(game.campaign,{slaves:buildWithSlaves})); }
 function buildLieutenantQuarter(){ startCampWork(campaignRules().startLieutenantQuarter(game.campaign,{slaves:buildWithSlaves})); }
 function buildCampBuilding(code){ startCampWork(campaignRules().startBuilding(game.campaign,code,{slaves:buildWithSlaves})); }
+// Le nom d'une salle dans le journal : « salle généraliste », « Ludus (Force) », « Salle du Feu ».
+function trainingRoomWhere(room){
+  return room.code==="magic_school"?"salle généraliste":room.code===room.building?`${room.name} (${room.trains})`:room.name;
+}
 function chooseCaptainTraining(code){
   const result=campaignRules().setCaptainTraining(game.campaign,code||null);
   if(!result.ok){ tavernLog(result.reason,"bad"); renderCampBuildings(); return; }
   const room=campaignRules().trainingRooms(game.campaign).find(r=>r.code===result.code);
-  const where=room?(room.code==="magic_school"?"salle généraliste":room.code===room.building?`${room.name} (${room.trains})`:room.name):null;
-  tavernLog(room?`Dès demain matin, le capitaine s’entraîne : ${where}.`:"Dès demain, le capitaine passe ses journées à la taverne.","info");
+  tavernLog(room?`Dès demain matin, le capitaine s’entraîne : ${trainingRoomWhere(room)}.`:"Dès demain, le capitaine se repose.","info");
+  saveGame();
+  renderGame();
+}
+// L'ordre d'affectation (Idan, 2026-12-30) : il quitte son rôle d'avant (salle, poste, travail), et s'entraîne dès demain matin.
+function assignTrainingOrder(id,code){
+  const result=campaignRules().assignTraining(game.campaign,id,code);
+  if(!result.ok){ tavernLog(result.reason,"bad"); renderBuildingPage(); return; }
+  tavernLog(MercenairesRecruitDialogue.fillFor(result.mercenary,"Dès demain matin, {prenom} s’entraîne : {salle}.",
+    {salle:trainingRoomWhere(result.room)}),"info");
+  campPresence.pick=null;campPresence.page=0;
+  saveGame();
+  renderGame();
+}
+function removeTrainingOrder(id){
+  const result=campaignRules().removeTraining(game.campaign,id);
+  if(!result.ok){ tavernLog(result.reason,"bad"); renderBuildingPage(); return; }
+  tavernLog(MercenairesRecruitDialogue.fillFor(result.mercenary,"Dès demain, {prenom} se repose."),"info");
   saveGame();
   renderGame();
 }
@@ -826,19 +1017,30 @@ function initializeCampBuildingsUi(){
   if(typeof barnUi!=="undefined") barnUi.bind($("building-view"));
   document.addEventListener("click",event=>{
     const train=event.target.closest("[data-captain-train]"),presence=event.target.closest("[data-presence-open],[data-presence-close],[data-presence-step]");
+    const pick=event.target.closest("[data-training-pick]"),assign=event.target.closest("[data-training-assign]");
+    const remove=event.target.closest("[data-training-remove]");
     if(presence){
       if(presence.dataset.presenceStep) campPresence.page+=Number(presence.dataset.presenceStep);
-      else{ const key=presence.dataset.presenceOpen;campPresence.open=key&&campPresence.open!==key?key:null;campPresence.page=0; }
+      else{ const key=presence.dataset.presenceOpen;campPresence.open=key&&campPresence.open!==key?key:null;campPresence.page=0;campPresence.pick=null; }
       renderBuildingPage();
     }
+    else if(pick){ campPresence.pick=pick.dataset.trainingPick||null;campPresence.page=0;renderBuildingPage(); }
+    else if(assign) assignTrainingOrder(Number(assign.dataset.trainingAssign),assign.dataset.trainingRoom);
+    else if(remove) removeTrainingOrder(Number(remove.dataset.trainingRemove));
     else if(train) chooseCaptainTraining(train.dataset.captainTrain);
     else if(event.target.closest("[data-dorm-expand]")) expandDormitory();
     else if(event.target.closest("[data-dorm-quality]")) improveDormitory();
     else if(event.target.closest("[data-dorm-quarter]")) buildLieutenantQuarter();
     else if(event.target.closest("[data-dorm-build]")) setDormitoryBuild(!dormitoryBuildOpen);
     else if(event.target.closest("[data-dorm-build-close]")) setDormitoryBuild(false);
-    else if(event.target.closest("[data-camp-build]")) buildCampBuilding(event.target.closest("[data-camp-build]").dataset.campBuild);
+    else if(event.target.closest("[data-camp-build]")){ constructionAdvice=null;buildCampBuilding(event.target.closest("[data-camp-build]").dataset.campBuild); }
+    else if(event.target.closest("[data-construction-advice]")&&typeof openConstructionAdviceTalk==="function") openConstructionAdviceTalk();
+    else if(event.target.closest("[data-construction-list]")) chooseConstructionList(event.target.closest("[data-construction-list]").dataset.constructionList);
+    else if(event.target.closest("[data-construction-list-close]")) chooseConstructionList(null);
     else if(event.target.closest("[data-construction-tab]")) chooseConstructionTab(event.target.closest("[data-construction-tab]").dataset.constructionTab);
+    else if(event.target.closest("[data-construction-step]")){ constructionPage+=Number(event.target.closest("[data-construction-step]").dataset.constructionStep);renderCampBuildings(); }
+    // En arrivant au Dortoir, son parchemin Construction se referme (screen-ui.js) : on l'ouvre une fois la scène changée.
+    else if(event.target.closest("[data-open-dormitory-build]")){ openCampScene("dormitory");setDormitoryBuild(true); }
     else if(event.target.closest("[data-open-building]")) openBuildingPage(event.target.closest("[data-open-building]").dataset.openBuilding);
     else if(event.target.closest("[data-open-tavern-place]")&&typeof openTavernPlace==="function") openTavernPlace(event.target.closest("[data-open-tavern-place]").dataset.openTavernPlace);
   });

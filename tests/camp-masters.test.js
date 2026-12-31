@@ -73,12 +73,11 @@ assert.equal(veteran.offer(state,survivor.id).accepted,true);
 assert.equal(bladeMaster.offer(state,fencer.id).accepted,true);
 assert.deepEqual(Posts.mastersOf(state),{ludus:brute,survival_academy:survivor,blade_circle:fencer});
 
-// Un seul poste par mercenaire ; hors mission comme le directeur.
-assert.equal(veteran.canOffer(state,brute).reason,"Le Doctore ne peut pas diriger l’Académie.");
-assert.equal(director.canOffer(state,fencer).reason,"Le Maître des lames ne peut pas diriger l’École.");
-assert.equal(createStewardRules({reference,random:()=>0}).offer(state,brute.id).reason,"Le Doctore ne peut pas être intendant.");
-assert.equal(createMedicRules({reference,dispensaryLevel:()=>1}).offer(state,survivor.id).reason,"Le Vétéran ne peut pas être médecin.");
-assert.equal(createLieutenantRules({reference}).canPromote(state,fencer).reason,"Le Maître des lames ne peut pas être lieutenant.");
+// Un seul rôle par mercenaire (Idan, 2026-12-30 ; roles.js) : un autre poste lui est possible, et la nomination remplace
+// le sien.
+assert.equal(veteran.canOffer(state,brute).ok,true);
+assert.equal(director.canOffer(state,fencer).ok,true);
+assert.doesNotMatch(String(createLieutenantRules({reference}).canPromote(state,fencer).reason||""),/ne peut pas être lieutenant/);
 // Les maîtres partent en mission (Idan, 2026-12-01 : « le maître peut s'absenter pour aller se battre mais pas
 // s'entraîner ») : en contrat (la garde du corps : bodyguard.test.js), à leur poste.
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
@@ -92,32 +91,38 @@ state.company.doctoreId=null;
 assert.equal(rules.dormitoryUsed(state),used,"il dort au dortoir (Idan, 2026-12-01 : « On va les laisser en dortoir »)");
 state.company.doctoreId=brute.id;
 
-// Le test et le gain dans une aile du Ludus : le Doctore aide comme le directeur à l'École.
-const training=createSchoolTrainingRules({reference,affinity:{affinity:()=>({ok:true,initial:20})}});
+// Le gain dans une aile du Ludus : le Doctore aide comme le directeur à l'École.
+const training=createSchoolTrainingRules({reference});
 const student={id:"s",name:"Élève",stats:{Volonté:50,Endurance:50,Force:40}};
 const master={id:"m",name:"Maître",stats:{Force:60,Charisme:30},skills:{camp:{"Transmission du savoir":40}}};
 const mill={code:"ludus_force",building:"ludus",trains:"Force",learnWith:"Endurance",level:1,places:2};
-assert.equal(training.trainingChance(student).delta,0);
-assert.equal(training.trainingChance(student,master).delta,3+2,"Charisme 30 / 10 + affinité 20 / 10");
 assert.equal(training.directorLevel(master,mill),60,"sa Force à la Meule");
 assert.equal(training.dailyXp(student,mill),88,"80 × 50 / 50 × 1,1 (XP doublée deux fois, Idan, 2026-11-07 et 2026-11-08)");
 assert.equal(training.dailyXp(student,mill,master),Math.round(88*1.6*1.4),"× (1 + 60 / 100) × (1 + 40 / 100)");
 assert.equal(training.directorLevel(master,{code:"survival_fire",building:"survival_academy",trains:"Résistance au feu"}),0);
-const always=createSchoolTrainingRules({reference,random:()=>0});
-const run=always.runDay({rooms:[mill,{code:"blade_circle",building:"blade_circle",trains:"Dextérité",learnWith:"Dextérité",level:1,places:1}],
-  candidates:[student,{id:"t",name:"Autre",stats:{Volonté:50,Endurance:50,Force:30,Dextérité:20}}],masters:{ludus:master}});
-// L'autre va au Cercle (là où il est le plus doué), sans maître : 80 × 20 / 50 × 1,1 (XP doublée deux fois, Idan, 2026-11-07 et 2026-11-08).
+const other2={id:"t",name:"Autre",stats:{Volonté:50,Endurance:50,Force:30,Dextérité:20}};
+const run=training.runDay({rooms:[mill,{code:"blade_circle",building:"blade_circle",trains:"Dextérité",learnWith:"Dextérité",level:1,places:1}],
+  trainees:[{mercenary:other2,code:"blade_circle"},{mercenary:student,code:"ludus_force"}],masters:{ludus:master}});
+// L'autre au Cercle, sans maître : 80 × 20 / 50 × 1,1 (XP doublée deux fois, Idan, 2026-11-07 et 2026-11-08).
 assert.deepEqual(run.entries.map(e=>[e.id,e.code,e.xp]),[["t","blade_circle",35],["s","ludus_force",197]]);
 assert.deepEqual([run.masterXp,run.directorXp],[{ludus:20},0],"20 XP de Transmission par élève de son bâtiment");
 
-// Le matin du camp : chaque maître compte les élèves de son bâtiment ; les maîtres ne s'entraînent pas.
+// Le matin du camp : chaque maître compte les élèves de son bâtiment. Un maître peut prendre une salle :
+// il perd alors son poste (un seul rôle, Idan). Ici les salles sont pleines, son poste ne le bloque pas.
+const masters=[brute,survivor,fencer];
+for(const m of state.company.roster.filter(m=>!masters.includes(m))){
+  const room=rules.trainingRooms(state).find(r=>rules.canAssignTraining(state,m,r.code).ok);
+  if(room) rules.assignTraining(state,m.id,room.code);
+}
+for(const m of masters) assert.doesNotMatch(rules.canAssignTraining(state,m,rules.trainingRooms(state)[0].code).reason||"",/poste/);
 const day=rules.runSchoolDay(state);
+assert.ok(day.entries.length>0,"des élèves");
 const roomOf=new Map(rules.trainingRooms(state).map(r=>[r.code,r.building]));
 for(const p of Posts.POSTS.slice(1)){
   const students=day.entries.filter(e=>e.code&&roomOf.get(e.code)===p.building).length;
   assert.equal(day.masterXp[p.building]||0,20*students,p.key);
 }
-assert.ok(!day.entries.some(e=>[brute.id,survivor.id,fencer.id].includes(e.id)),"les maîtres enseignent");
+assert.ok(!day.entries.some(e=>masters.some(m=>m.id===e.id)),"les maîtres enseignent");
 
 // Lui retirer le poste : comme le directeur, −10 d'affinité ; ses jours en poste au journal.
 state.day+=3;
@@ -136,7 +141,12 @@ assert.equal(alchemist.offer(state,other.id).reason,"Il faut d’abord construir
 assert.equal(alchemist.recall(state).reason,"Le Labo n’a pas d’Alchimiste.");
 state.company.camp.buildings.alchemy_lab={level:1,construction:null};
 assert.equal(alchemist.offer(state,other.id).accepted,true);
-assert.equal(createStewardRules({reference,random:()=>0}).offer(state,other.id).reason,"L’Alchimiste ne peut pas être intendant.");
+// Un seul rôle (Idan, 2026-12-30) : nommé intendant, l'Alchimiste quitte le Labo.
+{
+  const twin=structuredClone(state);
+  const named=createStewardRules({reference,random:()=>0}).offer(twin,other.id);
+  assert.deepEqual([named.accepted,twin.company.intendantId,twin.company.alchemistId],[true,other.id,null]);
+}
 assert.equal(alchemist.offer(state,brute.id).reason,"Le Labo a déjà un Alchimiste.");
 state.company.alchemistId=null;
 
@@ -157,7 +167,7 @@ for(const key of ["doctore","veteran","bladeMaster","alchemist","pleasureMaster"
 // Interface : chaque maître se nomme sur la page de son bâtiment, une fois construit (camp-buildings-ui.js, buildingPost).
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.doesNotMatch(html,/id="(director|doctore|veteran|blade-master|alchemist|pleasure-master|trainer)-panel"/);
-assert.match(html,/<script src="\/core\/camp-posts\.js"><\/script>\s*<script src="\/core\/steward\.js"><\/script>/);
+assert.match(html,/<script src="\/core\/camp-posts\.js"><\/script>\s*<script src="\/core\/roles\.js"><\/script>\s*<script src="\/core\/steward\.js"><\/script>/);
 // Les nominations quittent l'Intendance (Idan, 2026-12-01 : « Ça n'a rien à faire là. On va les mettre dans ma compagnie
 // et dans chaque bâtiment »), puis la fenêtre Construction (2026-12-23) : chacun sur la page de son bâtiment.
 assert.doesNotMatch(html,/company-posts|company-steward-panel/);
@@ -191,7 +201,9 @@ assert.ok(order.length>=1&&order.join()===[...order].sort((a,b)=>b-a).join(),"le
 const physique=m=>["Résistance au tranchant","Résistance au perforant","Résistance au contondant"].reduce((s,n)=>s+(Number(m.resistances?.[n])||0),0)/3;
 assert.ok(order[0]>0,"une vraie valeur");
 assert.deepEqual(order,doctorePicks.map(physique),"la moyenne des trois");
-for(const id of [captain.id,survivor.id,fencer.id]) assert.ok(!doctorePicks.some(m=>m.id===id));
+// Le capitaine jamais ; les autres maîtres oui, ils perdraient leur poste (un seul rôle, Idan, 2026-12-30).
+assert.ok(!doctorePicks.some(m=>m.id===captain.id));
+for(const id of [survivor.id,fencer.id]) assert.ok(doctorePicks.some(m=>m.id===id));
 assert.match(elements["veteran-panel"].innerHTML,/<small>Le Vétéran<\/small><strong>/);
 assert.match(elements["veteran-panel"].innerHTML,/data-bulle="Boucliers \d+ · /);
 assert.match(elements["veteran-panel"].innerHTML,/data-post="veteran" data-director-recall>Lui retirer le poste<\/button>/);
@@ -237,7 +249,8 @@ assert.deepEqual([ui.campPostLabel("veteran",{sex:"F"}),ui.campPostLabel("bladeM
 const sheetJs=fs.readFileSync(path.join(ROOT,"prototype-web","ui.js"),"utf8");
 assert.match(sheetJs,/if\(MercenairesCampPosts\.postByKey\(String\(entry\.kind\)\.replace\(\/_recall\$\/,""\)\)\)/);
 assert.match(sheetJs,/MercenairesCampPosts\.POSTS\.map\(post=>\[post\.key\+"Days",/);
-assert.match(sheetJs,/if\(post\) return \{kind:"steward",label:MercenairesCampPosts\.postName\(post\.key,c,"court"\)\};/);
+// Son poste sous son portrait : son rôle d'officier (ui.js, rosterStatus ; campaign.js, roleOf).
+assert.match(sheetJs,/if\(role\) return \{kind:"steward",label:role\.name,role\};/);
 
 // La règle commune des postes (camp-posts.js, blocker ; Idan, 2026-12-27 : « On peut toujours nommer. Meme en mission. ») :
 // la même pour l'intendant, le médecin, le directeur, les maîtres et le lieutenant. Le cachot refuse, la mission non, la
@@ -253,7 +266,7 @@ assert.match(sheetJs,/if\(post\) return \{kind:"steward",label:MercenairesCampPo
   delete m.dungeon; m.contract.joinDay=4;
   assert.deepEqual(Posts.blocker(state,m,as),{reason:"Il rejoint la compagnie demain matin.",arrival:true});
   m.contract.joinDay=1; state.company.medicId=91;
-  assert.deepEqual(Posts.blocker(state,m,as),{reason:"Le médecin ne peut pas être intendant."});
+  assert.equal(Posts.blocker(state,m,as),null,"un autre poste ne le bloque plus : la nomination le remplace");
   assert.equal(Posts.blocker(state,m,{as:"être médecin",except:"medic"}),null,"son propre poste ne le bloque pas");
   for(const file of ["steward.js","medic.js","school-director.js","lieutenants.js"]){
     const code=fs.readFileSync(path.join(ROOT,"game-core",file),"utf8");

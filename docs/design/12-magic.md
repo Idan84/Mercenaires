@@ -682,19 +682,21 @@ culture** (tableau), un de l'école où il est **le meilleur**, un de sa **deuxi
   mission ; pas de prérequis d'école.
 
 **École de magie** (doc 11 §7) : le bâtiment et ses neuf salles se construisent au camp, avec un directeur,
-l'entraînement libre et l'apprentissage des sorts.
+l'entraînement par affectation et l'apprentissage des sorts.
 
 **Apprendre un sort à l'École** (Idan, 2026-11-02 : « Le seul coût est la durée… qui est indéterminée ») :
 
-- **Conditions** : le manuel ; la **salle de l'école du sort** construite, avec une place libre ; le mercenaire au camp
+- **Conditions** : le manuel ; la **salle de l'école du sort** construite (sans limite de places : un apprentissage
+  n'en prend pas, Idan, 2026-12-30) ; le mercenaire au camp
   (pas d'expédition, même programmée), ni élève ni professeur.
 - **Le convaincre** (« Apprendre à… » sur le manuel) : **10 + 80 / (1 + e^(−Δ/20))**, **Δ = 0,5 × affinité avec le
   capitaine + 0,5 × (école du sort − 50)** + l'appui de l'intendant (0,2 × Intendance + 0,25 × affinité envers lui) ;
   une tentative par jour ; le **capitaine** apprend sans test. Affinité 0 et école 80 : 64 % ; sans l'école : 28 % ;
   affinité 50 et école 80 : 80 %.
-- **S'il accepte** (doc 16) : il **entre à l'École le lendemain matin** ; d'ici là, le manuel est mis de côté et la
-  place réservée, et « Annuler » rend le manuel, sans effet sur l'affinité. Au matin, le manuel est détruit, l'affinité
-  appliquée ; il prend une place (avant l'entraînement libre), sans entraînement libre, jusqu'à connaître le sort ; s'il
+- **S'il accepte** (doc 16) : il **entre à l'École le lendemain matin** ; d'ici là, le manuel est mis de côté, et
+  « Annuler » rend le manuel, sans effet sur l'affinité. Au matin, le manuel est détruit, l'affinité
+  appliquée ; il apprend dans la salle, sans y prendre de place ; il garde sa salle d'entraînement sans y rien gagner,
+  jusqu'à connaître le sort ; s'il
   part en mission ou en garde du corps, l'apprentissage est **en pause** et reprend à son retour, une fois reposé (doc 11
   §16). Premier test le matin suivant.
 - **Chaque matin** : chance = **100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau de la salle)**, au plus 95 %, avec
@@ -730,10 +732,10 @@ l'entraînement libre et l'apprentissage des sorts.
 **Perfectionner un sort à l'École** (Idan, 2026-11-02 : « consommer des manuels contre de l'xp de sort ») :
 
 - **Un manuel du même sort**, pour un membre qui le **connaît déjà** (« Perfectionner », avec l'XP prévue). **Pas de
-  test** ; affinité **+2**. La **salle de l'école du sort**, une place libre ; sans plafond de niveau.
+  test** ; affinité **+2**. La **salle de l'école du sort**, construite ; sans plafond de niveau.
 - **Une journée à l'École** : il **entre le lendemain matin** (annulable d'ici là) ; au matin, le manuel est détruit et
-  l'affinité appliquée ; il passe la journée dans la salle (une place, ni entraînement libre ; en pause s'il part en
-  mission, doc 11 §16) ; l'XP tombe **le matin suivant**, puis il sort.
+  l'affinité appliquée ; il passe la journée dans la salle (sans y prendre de place ni gagner d'entraînement ; en pause
+  s'il part en mission, doc 11 §16) ; l'XP tombe **le matin suivant**, puis il sort.
 - **XP du sort = 4 000 × Intelligence / 50 × (1 + 0,1 × niveau de la salle) × (1 + Transmission du savoir du directeur /
   100)**. Intelligence 54, salle 3, sans directeur : **5 616 XP** (≈ 78 lancers) : un sort passe du niveau 1 à 44, de 10
   à 45, de 20 à 47, de 50 à 62, de 90 à 94 (courbe par zones, doc 08 §1) ; avec un directeur à 48 de Transmission :

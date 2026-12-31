@@ -59,6 +59,14 @@ student.alignment = "Chaotique mauvais";
 
 assert.equal(taming.canTame(state, student, horse.id).reason, "Il faut d’abord construire la Grange du dresseur.");
 state.company.camp.buildings = {trainer_barn: {level: 1, construction: null}, trainer_stables: {level: 2, construction: null}};
+// Un sous-rôle de l'entraînement, comme un sort (Idan, 2026-12-30 : « Apprivoiser, c'est l'equivalent de l'apprentissage
+// d'un sort. On copie les mécanismes. ») : il s'entraîne dans l'aile qui loge l'animal ; il y entre avec un animal à lui,
+// même à apprivoiser, mais n'y gagne rien tant qu'il ne l'a pas apprivoisé.
+assert.equal(taming.canTame(state, student, horse.id).reason, "Il doit s’entraîner aux Écuries.");
+assert.equal(rules.canAssignTraining(state, other, "trainer_stables").reason, "Cette aile est réservée à ceux qui y ont leur animal.");
+assert.equal(rules.assignTraining(state, student.id, "trainer_stables").ok, true, "avec son destrier, à apprivoiser");
+const stablesRoom = rules.trainingRooms(state).find(r => r.code === "trainer_stables");
+assert.deepEqual([stablesRoom.enter.has(student.id), stablesRoom.only.has(student.id)], [true, false]);
 assert.equal(taming.canTame(state, student, horse.id).ok, true);
 assert.equal(taming.canTame(state, other, horse.id).reason, "Ce compagnon n’est pas à lui.");
 ogre.people = "Ogre";
@@ -83,6 +91,16 @@ state.company.trainerId = trainer.id;
 // Avant de la lui donner (Idan, 2026-12-01 : « montrer le taux de réussite de domptage sur une journée ») : la même chance,
 // sans qu'il l'ait reçue ; un ogre est trop grand pour un destrier.
 assert.deepEqual(taming.oddsFor(state, student, horse), taming.dailyChance(state, {studentId: student.id, mountId: horse.id}));
+// Le Chapeau du dresseur (Idan, 2026-12-31 : « on transforme en bonus pour chaque type d'animal ») : sa valeur dans la
+// famille (Compagnon animal compris) vient du jeu, équipement compris (combat-engine.js, animalValue).
+{
+  const family = reference.mounts.rows.find(r => r.code === horse.mountCode)?.espece;
+  const raw = (student.skills.animal["Compagnon animal"] || 0) + (student.skills.animal[family] || 0);
+  const hat = Taming.createTamingRules({reference, camp: {animalValue: (m, f) => f === family ? raw * 1.2 : 0}});
+  const plain = Taming.createTamingRules({reference});
+  assert.ok(Math.abs(hat.oddsFor(state, student, horse).own - plain.oddsFor(state, student, horse).own - raw * 0.2 / 5) < 1e-9);
+  assert.match(read("prototype-web/tavern-ui.js"), /animalValueOf:\(m,family\)=>combatEngine\(\)\.animalValue\(\{character:m,activeSet:1\},family\)/);
+}
 assert.deepEqual([taming.tooBig(ogre, ogreHorse), taming.tooBig(student, horse)], [true, false]);
 const dealUi = read("prototype-web/deal-ui.js"), stableUi = read("prototype-web/stable-ui.js");
 assert.match(dealUi, /const odds=typeof mountOfferOdds==="function"\?mountOfferOdds\(game\.campaign,m,item\)/);
@@ -145,6 +163,10 @@ taming.start(state, student.id, unicorn.id);
 rules.advanceTime(state, 1);
 const active = taming.tamingOf(state, student.id);
 assert.equal(active.status, "active");
+// Sorti de l'aile, il attend d'y revenir.
+assert.equal(rules.removeTraining(state, student.id).ok, true);
+assert.equal(rules.advanceTime(state, 1)[0].taming.tested.length, 0, "hors des Écuries : en pause");
+assert.equal(rules.assignTraining(state, student.id, "trainer_stables").ok, true);
 assert.equal(taming.stop(state, active.id).cancelled, false);
 assert.deepEqual(student.history.log.filter(e => e.kind === "taming_stopped").map(e => e.mount), ["Licorne"]);
 assert.equal(unicorn.tamedBy, undefined);
@@ -179,7 +201,7 @@ assert.ok(html.indexOf("/core/taming.js") > 0 && html.indexOf("/core/taming.js")
 // Le Dresseur se nomme sur la page de la Grange (Idan, 2026-12-23 : plus dans la fenêtre Construction).
 assert.match(read("game-core/camp-posts.js"), /key:"trainer"[^}]*building:"trainer_barn"/);
 assert.match(read("prototype-web/tavern-ui.js"), /logTaming\(report\.taming\)/);
-assert.match(read("prototype-web/ui.js"), /\{kind:"steward",label:"Apprivoise son compagnon"\}/);
+assert.match(read("prototype-web/ui.js"), /studyState\("steward","Apprivoise son compagnon"\)/);
 const fmt = value => String(Math.round(Number(value) || 0));
 const esc = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const lines = [];
@@ -187,6 +209,8 @@ const ui = new Function("game", "campaignRules", "fmt", "esc", "tavernLog", "sav
   read("prototype-web/stable-ui.js") + "\nreturn {stableHtml,logTaming,startTaming};")(
   {campaign: state, referenceData: reference}, () => rules, fmt, esc, (text, kind) => lines.push([text, kind]), () => {}, () => {});
 assert.equal(rules.dungeonRules.release(state, student.id).ok, true);
+// Le Cachot lui a retiré sa salle : il revient aux Écuries pour apprivoiser.
+assert.equal(rules.assignTraining(state, student.id, "trainer_stables").ok, true);
 let shown = ui.stableHtml(state);
 assert.match(shown, new RegExp(`data-taming-start="${unicorn.id}"[^>]*data-bulle="Chaque jour : [^"]+"[^>]*>Apprivoiser</button>`));
 assert.doesNotMatch(shown, new RegExp(`data-taming-start="${horse.id}"`), "déjà apprivoisée");

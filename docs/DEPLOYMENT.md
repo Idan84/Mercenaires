@@ -70,6 +70,16 @@ Les identifiants ne s'écrivent jamais dans le dépôt, une Issue ou une convers
 
 Idan dépose ses médias directement sur Hostinger (gestionnaire de fichiers de hPanel, ou un client FTP avec le compte du site), dans `public_html/bloodandwages/media/`. Ce dossier n'est pas dans Git et la mise en ligne automatique n'y touche jamais. Les fichiers sont servis tels quels : aucun redimensionnement, aucune compression.
 
+### Illustrations de garde du corps · `media/gardes/`
+
+Décompresser chaque lot et déposer directement les fichiers WebP dans `public_html/bloodandwages/media/gardes/`
+en conservant les minuscules et les quatre chiffres du nom, sans sous-dossier par lot. Le premier lot va de
+`gdc-0001.webp` à `gdc-0100.webp`. Les PNG originaux restent hors du serveur de jeu et de Git.
+
+Dans `data/reference/guard-contract-texts.json`, le champ `image` de chaque couple `code` et `variante` contient
+un chemin relatif tel que `media/gardes/gdc-0001.webp`. Une même image peut servir à plusieurs annonces.
+Le jeu lit ce chemin directement et affiche la case d’attente si le champ est vide ou si le fichier manque.
+
 ### Avatars : `media/avatars/`
 
 - Majuscules indifférentes : `Media/Avatars/` convient aussi. S'il existe plusieurs variantes, celle qui contient des images l'emporte ; `api/avatars.php` indique dans `base` le dossier retenu.

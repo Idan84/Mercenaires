@@ -59,7 +59,7 @@ assert.equal(engine.headgearSpeedPenalty(wearer("Chapeau d’intelligence",3)),0
 const bare={character:{...wearer("Chapeau d’intelligence",4).character,items:[],equipment:{slots:{}}},activeSet:1};
 near(engine.initiative(wearer("Chapeau d’intelligence",4))-engine.initiative(bare),0.25*10);
 assert.equal(engine.baseValue(wearer("Chapeau du dresseur",2),"Compagnon animal"),30);
-near(engine.statWithGear(wearer("Chapeau du dresseur",2),"Compagnon animal"),33);
+near(engine.statWithGear(wearer("Chapeau du dresseur",2),"Compagnon animal"),30,"le chapeau sert les familles, pas Compagnon animal seul");
 
 // PV max (Idan, 2026-10-25) : ceil(3 × (Constitution + 0,2 × Endurance + 0,1 × Volonté)), avec l'équipement et la
 // Constitution gagnée en mission ; les ennemis gardent les PV de leur fiche.
@@ -84,8 +84,19 @@ const e=effects(tank.character);
 assert.deepEqual(e.Constitution.lines.map(l=>[l.label,l.percent]),[["Casque de constitution (Usée)",5]]);
 assert.deepEqual(e["Puissance magique"].lines.map(l=>[l.label,l.percent]),[["Casque de constitution (Usée)",-20]]);
 assert.deepEqual(e.Vitesse.lines.map(l=>[l.label,l.delta,l.reason]),[["Casque de constitution (Usée)",-4,"helmet"]]);
-near(e["Compagnon animal"].value,30);
-near(effects(wearer("Chapeau du dresseur",4).character)["Compagnon animal"].value,36);
+// Le Chapeau du dresseur (Idan, 2026-12-31 : « on transforme en bonus pour chaque type d'animal. On garde l'intitulé sur
+// le chapeau, mais ça s'applique 9 fois ») : + son pourcentage de chaque famille, Compagnon animal compris.
+assert.ok(!("Compagnon animal" in e),"Compagnon animal n'a plus de valeur à lui sur la fiche");
+near(e["Équidés"].value,30,"sans chapeau : 0 + Compagnon animal 30");
+const tamer=wearer("Chapeau du dresseur",4);tamer.character.skills.animal["Équidés"]=10;
+const fx=effects(tamer.character);
+assert.equal(engine.ANIMAL_FAMILIES.length,9);
+for(const family of engine.ANIMAL_FAMILIES) assert.ok(fx[family]?.lines.length===1,family+" : la ligne du chapeau");
+near(fx["Équidés"].value,48,"(10 + 30) × 1,2");
+near(fx["Canidés"].value,36,"(0 + 30) × 1,2");
+assert.deepEqual(fx["Équidés"].lines.map(l=>[l.percent,Math.round(l.delta)]),[[20,8]]);
+near(engine.animalValue(tamer,"Équidés"),48);
+near(engine.animalValue(tamer,null),30,"sans famille : Compagnon animal seul, sans chapeau");
 assert.deepEqual(effects(wearer("Chapeau d’intelligence",4).character).Initiative.lines.map(l=>[l.label,l.delta]),[["Intelligence avec l’équipement",2.5]]);
 
 // La carte d'objet.

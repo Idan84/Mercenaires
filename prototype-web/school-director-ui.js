@@ -40,6 +40,10 @@ function masterSkill(post,m){
   // La valeur du moteur (school-training.js, valueOf), la même que son niveau dans la salle : caractéristique,
   // résistance, compétence martiale, école ou compétence animale (le Dresseur) ; la « Résistance physique » du Ludus est
   // la moyenne des trois résistances physiques (Idan, 2026-12-24). La liste la lisait sous l'ancien nom : 0 pour tous.
+  // À l'écran, une compétence comme la fiche la montre (ui.js, shownNamedValue ; Idan, 2026-12-31 : « faut changé ! ») :
+  // Compagnon animal, sa meilleure famille ; une catégorie d'armes, sa meilleure arme.
+  const shown=typeof shownNamedValue==="function"?shownNamedValue(m,name):NaN;
+  if(Number.isFinite(shown)) return {name,value:shown};
   const training=campaignRules().schoolTraining;
   if(training) return {name,value:training.valueOf(m,{trains:name})};
   for(const group of [m?.stats,m?.resistances,m?.skills?.martial,m?.skills?.magic,m?.skills?.animal]) if(group&&name in group) return {name,value:Number(group[name])||0};

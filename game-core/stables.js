@@ -10,7 +10,7 @@
 // - une monture est un objet (itemType « mount », mounts.json) : sans propriétaire, au stock de l'Intendance ; donnée à un
 //   mercenaire, dans ses objets ; où qu'elle soit, elle loge aux Écuries ;
 // - la Grange du dresseur (trainer_barn, 10 niveaux) et son aile les Écuries (trainer_stables, au plus au niveau de la
-//   Grange) : places = places_par_niveau (2) × niveau des Écuries (camp-buildings.json) ; un achat ou une capture demande
+//   Grange) : places = 1 + 2 + … + niveau des Écuries (camp-places.js, Idan, 2026-12-30) ; un achat ou une capture demande
 //   une place libre ;
 // - capture : après une victoire, chaque monture capturable restée KO sur la carte passe le jet de mort de nos mercenaires
 //   (doc 10 §3, mission-end.js : à 0 PV ou plus, elle survit) ; une monture partie avec son cavalier n'est pas prise ;
@@ -28,7 +28,7 @@
 // - son nom (Idan, 2026-11-07 : « à la capture ou à l'achat de l'animal, on lui attribue un nom ») : un nom de sa liste
 //   (animal-names.json) qu'aucun autre de nos animaux ne porte (item.petName) ; le joueur le renomme librement ;
 // - son logement (mounts.json, logement ; Idan, 2026-11-07 : « Il loge au chenil ») : les Écuries pour les chevaux et la
-//   licorne, le Chenil (trainer_kennel, l'autre aile de la Grange, 2 places par niveau) pour le loup ; chacun ses places.
+//   licorne, le Chenil (trainer_kennel, l'autre aile de la Grange) pour le loup ; chacun ses places (camp-places.js).
 // Module pur ; makeItem(type, nom) fabrique l'objet (le générateur).
 (function(root,factory){
   // Le jet de mort (mission-end.js) : lu au moment de créer les règles, le script peut se charger après celui-ci.
@@ -41,6 +41,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(missionEnd,BodySize){
   // Les tirages au hasard (random.js).
   const Random=globalThis.MercenairesRandom||require("./random.js");
+  // Les places d'une aile (camp-places.js : 1 + 2 + … + niveau, pour les animaux qui y logent).
+  const CampPlaces=globalThis.MercenairesCampPlaces||require("./camp-places.js");
   // La Serre (Idan, 2026-11-09 : « J'ai envie de faire les papillons ! ») : la troisième aile, pour les papillons. La
   // Souille (Idan, 2026-11-16 : « Logé à la porcherie ! Nouvelle salle », puis « On change la salle en Souille ») : la
   // quatrième, pour les bêtes à cornes (le sanglier, puis le mammouth…).
@@ -87,7 +89,7 @@
       const s=typeof itemOrCode==="string"?sheet(itemOrCode):sheetOf(itemOrCode);
       return s?.logement&&s.logement in HOUSE_WORDS?s.logement:STABLES;
     }
-    function places(state,house=STABLES){ return (Number(houseRows.get(house)?.places_par_niveau)||0)*levelOf(state,house); }
+    function places(state,house=STABLES){ return houseRows.get(house)?.places?CampPlaces.placesAt(levelOf(state,house)):0; }
     function mountsIn(state,house=STABLES){ return mountsOf(state).filter(i=>houseOf(i)===house); }
     // Sa place (mounts.json, place ; 1 par défaut) : le molosse n'en prend qu'une demie (Idan, 2026-11-09).
     function placeOf(itemOrCode){

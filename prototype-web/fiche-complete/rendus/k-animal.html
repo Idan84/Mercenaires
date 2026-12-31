@@ -1,6 +1,6 @@
 {{#monture}}<section class="ka cuir">
-{{#competences}}<div class="c{{#categorie}} c--tete{{/categorie}}{{#active}} liee{{/active}}" tabindex="0">
-<span class="n">{{nom}}</span><b>{{valeur}}</b>
+{{#competences}}<div class="c{{#categorie}} c--tete{{/categorie}}{{#active}} liee{{/active}}"{{^categorie}} tabindex="0"{{/categorie}}>
+<span class="n">{{nom}}</span>{{^categorie}}<b>{{valeur}}</b>{{/categorie}}
 {{#comp}}<span class="autres"><strong>{{nom}} <b>{{valeur}}</b></strong>
 {{#rang}}<span class="rang">{{rang}}<sup>{{#premier}}{{t.premier}}{{/premier}}{{^premier}}{{t.autre}}{{/premier}}</sup> {{t.rang}}</span>{{/rang}}
 {{t.moyenne}} <b>{{moy}}</b><br>{{t.de}} <b>{{min}}</b> {{t.a}} <b>{{max}}</b></span>{{/comp}}</div>{{/competences}}

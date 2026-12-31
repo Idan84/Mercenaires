@@ -2,7 +2,7 @@
 
 // Apprentissage d'un sort à l'École de magie (Idan, 2026-11-02) : le manuel et la salle de l'école du sort ; conviction
 // comme pour l'équipement (Δ = 0,5 × affinité + 0,5 × (école − 50) + appui de l'intendant), une fois par jour, le
-// capitaine sans test ; le manuel détruit, une place prise, l'élève reste au camp ; chaque matin 100 / (1 + e^(−(X −
+// capitaine sans test ; le manuel détruit, sans place prise (2026-12-30), l'élève reste au camp ; chaque matin 100 / (1 + e^(−(X −
 // 100)/20)) × (1 + 0,1 × salle), au plus 95 %, X = (Int + école) / 2 + (école du directeur + Transmission) / 10 +
 // Transmission du professeur / 5 ; sort au niveau de la salle ou du professeur × Transmission / 100 ; professeur qui
 // connaît le sort, Δ = (affinité avec le capitaine + affinité envers l'élève) / 2, il reste au camp, on peut le libérer ;
@@ -53,7 +53,7 @@ const book=manual();
 // Affinité avec le capitaine ramenée à 0 (part initiale compensée).
 const neutral=m=>{ m.affinityAcquired=0; m.affinityAcquired=-affinity.memberAffinity(captain,m).total; };
 
-// Il faut la salle de l'école du sort, avec une place.
+// Il faut la salle de l'école du sort.
 assert.equal(study.canStudy(state,mage,book).reason,"Il faut d’abord construire la Salle du Feu.");
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:1,construction:null}};
 assert.equal(study.canStudy(state,mage,book).ok,true);
@@ -107,9 +107,9 @@ assert.ok(state.company.stock.includes(book),"le manuel revient à l'Intendance"
 assert.equal(mage.affinityAcquired,affinityAtAccept);
 state.day+=1; dice=[0];
 assert.equal(study.offer(state,mage.id,book.id).accepted,true);
-// Salle du Feu au niveau 1 : 1 place, réservée ; la suivante attend.
+// Un apprentissage ne prend pas de place de la salle (Idan, 2026-12-30) : un second élève peut apprendre.
 const second=manual();
-assert.equal(study.canStudy(state,other,second).reason,"La Salle du Feu n’a plus de place.");
+assert.equal(study.canStudy(state,other,second).ok,true,"pas de limite de places");
 assert.equal(study.canStudy(state,mage,second).reason,"Il entre à l’École de magie demain matin.","pas de suite planifiée");
 // Le lendemain matin : il entre ; le manuel est détruit, +5 ; premier test le matin suivant.
 state.day+=1;
@@ -247,7 +247,7 @@ assert.equal(other.history.log.at(-1).kind,"study_stopped");
   gone.add(other.id);
   state.day+=1; dice=[0];
   assert.deepEqual([paused.advance(state).started.length,own.status],[0,"planned"],"parti : il n'entre pas");
-  assert.equal(paused.learnersIn(state,own.room),1,"sa place l'attend");
+  assert.equal(paused.learnersIn(state,own.room),1,"son apprentissage l'attend");
   gone.delete(other.id);
   state.day+=1;
   assert.deepEqual([paused.advance(state).started.length,own.status,own.startDay],[1,"active",state.day],"rentré, il entre");
@@ -262,13 +262,15 @@ assert.equal(other.history.log.at(-1).kind,"study_stopped");
   gone.add(teacher.id);
   assert.ok(withTeacher>0&&paused.dailyChance(state,own,state.day+1).teacherBonus===0,"professeur parti : pas d'aide");
   gone.delete(teacher.id);
-  // Rentré fatigué (ou blessé) : la pause dure jusqu'à ce qu'il soit reposé (Idan, 2026-12-01 : « Une fois reposé »).
+  // Rentré blessé : la pause dure jusqu'à ce qu'il soit guéri. Fatigué, il apprend : la fatigue ne nuit qu'en mission
+  // (Idan, 2026-12-30 : « Fatigué nuit à ses carac en mission. Blessé l'empêche d'avoir les gains de son rôle. »).
+  other.recovery={kind:"wounded",daysLeft:2};
+  state.day+=1; dice=[0.99];
+  assert.deepEqual([paused.advance(state).tested.length,own.days],[0,0],"blessé : en pause");
   other.recovery={kind:"fatigued",daysLeft:2};
   state.day+=1; dice=[0.99];
-  assert.deepEqual([paused.advance(state).tested.length,own.days],[0,0],"fatigué : toujours en pause");
+  assert.deepEqual([paused.advance(state).tested.length,own.days],[1,1],"fatigué : il apprend");
   delete other.recovery;
-  state.day+=1; dice=[0.99];
-  assert.deepEqual([paused.advance(state).tested.length,own.days],[1,1],"reposé, il reprend");
   paused.stop(state,own.id);
   // Mort en mission avant d'entrer : le manuel revient à l'Intendance (Idan, 2026-12-01).
   const lastBook=manual();
@@ -285,11 +287,15 @@ assert.equal(other.history.log.at(-1).kind,"study_stopped");
   state.company.stock.splice(state.company.stock.indexOf(lastBook),1);
 }
 
-// Dans la campagne : l'élève et le professeur restent au camp ; la place est prise avant l'entraînement libre.
+// Dans la campagne : l'élève et le professeur restent au camp.
 const campaignStudy=rules.spellStudy;
 assert.ok(campaignStudy,"la campagne a ses règles d'apprentissage");
 const fourthBook=manual();
 neutral(fourth); fourth.skills.magic.Feu=200; fourth.stats.Intelligence=10;
+// Un sous-rôle de l'entraînement (Idan, 2026-12-30 : « Pour apprendre un sort feu, il faut qu'il s'entraine dans la salle
+// de feu ») : d'abord la salle.
+assert.match(campaignStudy.canStudy(state,fourth,fourthBook).reason,/^Il doit s’entraîner dans la /);
+assert.equal(rules.assignTraining(state,fourth.id,"magic_room_fire").ok,true);
 let accepted2=null;
 for(let i=0;i<40&&!accepted2?.accepted;i++){ state.day+=1; accepted2=campaignStudy.offer(state,fourth.id,fourthBook.id); }
 assert.equal(accepted2.accepted,true);
@@ -305,8 +311,17 @@ const [enter]=rules.advanceTime(state,1);
 assert.deepEqual([enter.study.started.length,enter.study.tested.length],[1,0],"il entre ce matin");
 const [report]=rules.advanceTime(state,1);
 assert.ok(report.study&&report.study.tested.length===1,"un test par élève chaque matin");
-assert.ok(!report.school.entries.some(e=>e.id===fourth.id),"l'élève ne fait pas l'entraînement libre");
-assert.ok(!report.school.entries.some(e=>e.code==="magic_room_fire"),"la place de la Salle du Feu est prise");
+assert.ok(!report.school.entries.some(e=>e.id===fourth.id),"l'élève ne gagne rien à l'entraînement");
+// Il garde sa salle pendant son apprentissage, sans y rien gagner ; l'apprentissage n'y prend pas d'autre place.
+assert.equal(rules.roomPlacesUsed(state,"magic_room_fire"),1,"sa place d'entraînement");
+const [withRoom]=rules.advanceTime(state,1);
+assert.ok(!withRoom.school.entries.some(e=>e.id===fourth.id),"il apprend : rien à l'entraînement");
+assert.equal(rules.trainingRoomOf(state,fourth),"magic_room_fire","il garde sa salle");
+// Sorti de la salle, l'apprentissage attend qu'il y revienne.
+rules.removeTraining(state,fourth.id);
+const waiting=campaignStudy.studyOf(state,fourth.id),waited=waiting.days;
+rules.advanceTime(state,1);
+assert.equal(waiting.days,waited,"hors de la salle : en pause");
 
 // Interface.
 const deal=fs.readFileSync(path.join(ROOT,"prototype-web","deal-ui.js"),"utf8");
@@ -320,15 +335,20 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","tavern-ui.js"),"utf
 // Occupé au camp, il part quand même ; seul le Cachot le retient (Idan, 2026-12-01).
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8"),/const available=game\.campaign\?allCharacters\(\)\.filter\(c=>campaignRules\(\)\.canJoinExpedition\(game\.campaign,c\)\)/);
 assert.match(fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8"),/function canJoinExpedition\(state,m\)\{ return Boolean\(m\)&&isAvailable\(m,state\)&&!missionBlocker\(state,m\); \}/,"ni poste ni activité : seuls la blessure, l'expédition et le Cachot retiennent");
-// Son cartouche dit où il est, le survol ce que devient son activité ; à l'École, « en pause » pendant la mission.
+// Son cartouche dit son rôle, le survol ce qu'il devient s'il part (Idan, 2026-12-30 : il quitte sa salle et la reprend au
+// retour si elle est libre ; un officier garde son poste) ; à l'École, « en pause » pendant la mission.
 const missionUi=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
-assert.match(missionUi,/const MISSION_CAMP_ACTIVITY=\{spell:"À l’École",armor:"À l’Académie",poison:"Au Labo",taming:"Au dressage",\s*lumber:"À la Cabane",mine:"À la Guilde",palace:"Au Palais"\};/);
-assert.match(missionUi,/S’il part, son apprentissage l’attend : il reprendra à son retour, une fois reposé\./);
+assert.match(missionUi,/if\(!role\|\|role\.family==="officer"\) return null;/);
+assert.match(missionUi,/\{S’il\|Si elle\} part, \{il\|elle\} quitte sa salle et la reprend à son retour si elle est libre"\+\(activity\?" ; son apprentissage l’attend\.":"\."\)/);
+assert.match(missionUi,/\{S’il\|Si elle\} part, son contrat de garde du corps se termine\./);
 {
+  const role=(c,m)=>m.id==="sans"?null:{family:"training",key:"ludus",name:"Ludus"};
   const campPause=new Function("campaignRules",fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+"\nreturn campPause;")(
-    ()=>({awayOf:(c,id)=>id==="loin"?{}:null}));
-  assert.deepEqual(campPause({},{id:"loin",sex:"femme"}),{now:"en mission : reprend à son retour, une fois reposée",planned:"entre à son retour de mission, une fois reposée"});
-  assert.deepEqual(campPause({},{id:"ici",recovery:{kind:"wounded"}}),{now:"au repos : reprend une fois reposé",planned:"entre une fois reposé"});
+    ()=>({awayOf:(c,id)=>id==="loin"?{}:null,roleOf:role}));
+  assert.deepEqual(campPause({},{id:"loin",sex:"femme"}),{now:"en mission : reprend à son retour si sa place est libre",planned:"entre à son retour de mission si sa place est libre"});
+  assert.deepEqual(campPause({},{id:"ici",recovery:{kind:"wounded"}}),{now:"blessé : reprend une fois guéri",planned:"entre une fois guéri"});
+  assert.equal(campPause({},{id:"ici",recovery:{kind:"fatigued"}}),null,"un fatigué apprend");
+  assert.deepEqual(campPause({},{id:"sans"}),{now:"hors de sa salle : reprend quand il y revient",planned:"entre quand il revient dans sa salle"});
   assert.equal(campPause({},{id:"ici"}),null);
 }
 for(const file of ["spell-study-ui.js","armor-study-ui.js","stable-ui.js"])
@@ -352,14 +372,16 @@ const ui=new Function("game","$","fmt","esc","campaignRules","manualRules","tave
 const menuBook=manual();
 let menu=ui.studyLearnMenu(menuBook);
 assert.match(menu,/<p class="deal-menu-title">Apprendre à…<\/p><p class="deal-menu-current">Boule de feu · Feu<\/p>/);
-assert.match(menu,/La Salle du Feu n’a plus de place\./);
+assert.doesNotMatch(menu,/n’a plus de place/,"un apprentissage ne prend pas de place (Idan, 2026-12-30)");
 state.company.camp.buildings.magic_room_fire.level=2;
+// Ceux qui s'entraînent dans la salle du feu (Idan, 2026-12-30).
+for(const m of [captain,fifth]) assert.equal(rules.assignTraining(state,m.id,"magic_room_fire").ok,true,m.name);
 menu=ui.studyLearnMenu(menuBook);
 assert.match(menu,new RegExp(`data-study-offer="${captain.id}" data-study-item="${menuBook.id}">Apprendre<small>Salle du Feu<\\/small>`));
 assert.match(menu,new RegExp(`data-study-offer="${fifth.id}" data-study-item="${menuBook.id}">Lui proposer<small>Salle du Feu<\\/small>`));
 const list=ui.studyListHtml(state);
 assert.match(list,/<h4>Apprentissages<\/h4>/);
-assert.match(list,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${fourth.id}" data-character-id="${fourth.id}">[\\s\\S]*?>${fourth.name}<\\/button>\\s*<stars><span class="merc-mini-state merc-mini-state--ready" data-bulle="Chance de le savoir demain matin : \\d+ %">Boule de feu<\\/span>\\s*<\\/div><div class="merc-tile-extra">Salle du Feu · jour 2<\\/div>`));
+assert.match(list,new RegExp(`<div class="merc-tile"><div class="merc-mini" data-merc-hover="${fourth.id}" data-character-id="${fourth.id}">[\\s\\S]*?>${fourth.name}<\\/button>\\s*<stars><span class="merc-mini-state merc-mini-state--ready" data-bulle="Chance de le savoir demain matin : \\d+ %">Boule de feu<\\/span>\\s*<\\/div><div class="merc-tile-extra">Salle du Feu · jour 3<\\/div>`));
 assert.match(list,/data-study-teacher="[^"]+" data-teacher-id="[^"]+"><b>[^<]+<\/b><small>Transmission \d+<\/small>/,"ceux qui connaissent le sort");
 assert.match(list,/<button type="button" class="cap-btn" data-study-stop="[^"]+" data-bulle="Le manuel est perdu et rien n’est acquis\.">Le faire sortir<\/button>/);
 assert.match(list,/<summary class="cap-btn"[^>]*>Ajouter un professeur<\/summary>/,"les actions en boutons capitaine");

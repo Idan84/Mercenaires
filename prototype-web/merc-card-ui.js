@@ -41,6 +41,32 @@ function renderMercTile(c,{state=null,actions="",extra=""}={}){
   return `<div class="merc-tile">${renderMercMini(c,{state})}${extra?`<div class="merc-tile-extra">${extra}</div>`:""}${actions?`<div class="merc-tile-actions">${actions}</div>`:""}</div>`;
 }
 
+// Le filtre « Disponibles » des listes où l'on choisit quelqu'un pour un rôle (Idan, 2026-12-30 : « Partout ou on peut
+// selectionner des rôles, il faut qu'on puisse filtrer tres simplement par disponible uniquement, sinon le joueur va faire
+// des erreurs ») : coché d'office, la liste ne montre que ceux qui n'ont pas de rôle (Pilier de comptoir) ; décoché, tout
+// le monde, son rôle sur sa carte. Un seul réglage pour toutes les listes, pas sauvegardé. Chaque liste donne sa clé et
+// de quoi se redessiner (rolePickToggle(clé, repaint)).
+const rolePick={free:true,repaints:new Map()};
+function rolePickList(c,list){
+  const rules=typeof campaignRules==="function"?campaignRules():null;
+  return rolePick.free&&rules?.hasRole?list.filter(m=>!rules.hasRole(c,m)):list;
+}
+// La case à cocher du kit, la même que « Faire venir des esclaves » (styles.css, .build-slaves).
+function rolePickToggle(key,repaint){
+  if(repaint) rolePick.repaints.set(key,repaint);
+  return `<label class="build-slaves pick-free"><input type="checkbox" data-pick-free="${esc(key)}"${rolePick.free?" checked":""}><i class="build-slaves-box" aria-hidden="true"></i><span>Disponibles</span></label>`;
+}
+// Son rôle sur sa carte (campaign.js, roleName) : « Pilier de comptoir » s'il n'en a pas.
+const rolePickName=(c,m)=>typeof campaignRules==="function"&&campaignRules().roleName?campaignRules().roleName(c,m):"";
+if(typeof document!=="undefined"&&document.addEventListener) document.addEventListener("click",event=>{
+  const toggle=event.target.closest?.("[data-pick-free]");
+  if(!toggle) return;
+  // Avant la liste elle-même (une fenêtre se fermerait au clic d'un bouton).
+  event.stopPropagation();
+  rolePick.free=!rolePick.free;
+  rolePick.repaints.get(toggle.dataset.pickFree)?.();
+},true);
+
 // La fiche au survol : un court délai pour qu'elle ne clignote pas ; fermée quand la souris s'en va, au clic, au
 // défilement. Hors de l'écran de mission, qui a la sienne (mission.js).
 const MERC_HOVER_DELAY=200;

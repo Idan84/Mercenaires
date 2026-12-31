@@ -42,6 +42,9 @@ Construction (sa carte, la bulle de son nom). Ne pas tout dire est un choix (Ida
 à mettre des principes, surtout que des valeurs peuvent encore changer ») : les chiffres iront dans des bulles ou une
 encyclopédie.
 
+**L'accroche**, seule exception : une phrase de la page (`accroche`), en italique fin, sous le titre ; aujourd'hui,
+Construction (Idan, 2026-12-31 : « Alors Capitaine, on bâtit quoi aujourd'hui ? - Police fine en italique »).
+
 Les lignes d'effet du lieu (`camp-buildings.json`, `effets_niveau`) restent hors des parchemins : la ligne d'état des
 salles (Construction) et le journal du matin. Leurs variables, tirées des règles (une ligne dont une variable n'a pas
 de valeur, une fatigue de 0, ne s'affiche pas) :
@@ -61,7 +64,9 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `maitre` | La carte du maître ; vacant, « Proposer le poste » (le registre des candidats) | Le lieu n'a pas de poste (Tour de guet, Caverne) | Le poste du lieu (camp-posts.js), son titulaire |
 | `construire_salle` | « Construire une salle » (« Chantier en cours » et la salle pendant un chantier) ; ouvre la fenêtre Construction des salles | Plus aucune salle à bâtir | Les salles du lieu, leur chantier ; la fenêtre : vignettes, prix, esclaves |
 | `entrainement` | « À l'entraînement » et le nombre d'élèves ; ouvre le panneau des mercenaires présents | Le lieu n'est pas encore bâti ; il n'apprend rien et personne n'y est (hall de la Grange, du Palais) | Les élèves du jour, les places |
-| `ouvriers` | Ceux qui travaillent au lieu (« Au Palais ») et leur nombre ; ouvre le panneau des mercenaires présents | Le lieu n'est pas bâti, ou n'a pas de corvée | La corvée du lieu (lumber.js), ses places, ses ouvriers |
+| `ouvriers` | Ceux qui travaillent au lieu (« Au Palais ») et leur nombre ; ouvre le panneau des mercenaires présents | Le lieu n'est pas bâti, ou n'a pas de Travail | Le Travail du lieu (lumber.js), ses places, ses ouvriers |
+| `fabriquer` | « Fabriquer » : ce qui est prévu pour demain ; ouvre le panneau de la fabrication (les artisans, la file de chacun, puis les cinq cases et les objets acceptés, ou « Ajouter un emplacement » de gemme ; Idan, 2026-12-31, doc 11) | Le lieu n'a pas de métier ou n'a pas de place | La fabrication (lumber.js : craftChoices, planCraft, cancelCraft), craft-dialogue.json |
+| `garde_du_corps` | « Garde du corps » ouvre le parchemin du Cercle. L'annonce « Poste à pourvoir » réunit l'illustration, le récit, les exigences au survol ou au clavier, la paie quotidienne et « Affecter » (filtre « Disponibles »), avec « Mes contrats » dès qu'un contrat court. Sans annonce, il s'ouvre sur « Mes contrats » (les contrats en carrés) ; un contrat montre l'encart du garde et « Terminer le contrat » (Idan, 2026-12-31, doc 11). | Ailleurs qu'au Cercle des Fines Lames ou avant sa construction | L'offre du jour et les contrats (campaign.js, guard-ui.js) |
 | `prisonniers` | « Au cachot » et le nombre de prisonniers ; ouvre le panneau des mercenaires présents (depuis quand) | Le Cachot n'est pas bâti | Les prisonniers (dungeon.js), les cellules |
 | `discussion_approfondie` | « Avoir une discussion approfondie », grisé : à venir | Le Cachot n'est pas bâti | — |
 | `montures` | « Compagnons animaux » et leur nombre à l'Intendance ; ouvre leur registre (barn-ui.js) | Jamais (« Aucun à l'Intendance ») | Les montures de l'Intendance, leur avatar, leur entretien |
@@ -96,6 +101,13 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `ameliorer_dortoir` | « Améliorer », « Réduit la fatigue », le prix ; « Qualité maximale » | Jamais | `dormitory-quality.json` |
 | `quartier_dortoir` | « Quartier du lieutenant », sa condition, le prix ; « Tous construits » | Jamais | Les règles du Dortoir |
 | `chambre_vip` | « Construire une chambre VIP », grisé : à venir | Jamais | — |
+| `construction_batiments` | « Bâtiments à construire », leur nombre ; ouvre sa liste à droite | Jamais (grisée sans bâtiment, « Aucun ») | Les bâtiments qui ont un prix, pas encore bâtis |
+| `amelioration_batiments` | « Bâtiments à améliorer », leur nombre (le Dortoir compris) ; ouvre sa liste | Jamais | Les bâtiments bâtis, sauf au niveau maximal |
+| `construction_salles` | « Salles à construire », leur nombre ; ouvre sa liste | Jamais (grisée sans salle, « Aucune ») | Les salles des bâtiments bâtis, la Cantine et la Cave |
+| `amelioration_salles` | « Salles à améliorer », leur nombre ; ouvre sa liste | Jamais (grisée sans salle) | Les salles bâties, sauf au niveau maximal |
+| `conseil_intendant` | « Demander conseil » (Idan, 2026-12-31) : le portrait de l'intendant à la place de l'image, son nom dessous ; au clic, son dialogue (quatre choix, sa réponse, « Montre-moi » ouvre la liste sur sa carte, dans le cadre capitaine) | Jamais ; grisée « Aucun intendant » sans intendant, grisée loin du camp (la règle du bouton Discuter) | `building-advice.json`, les règles (`game-core/building-advice.js`, doc 11) |
+| `fermer_liste_construction` | La croix de la liste de Construction | Jamais | — |
+| `liste_construction` | La liste ouverte en grand : trois grandes cartes par page entre deux flèches ; chacune, l'image du lieu à son dernier niveau (l'effet Big Mac), son nom, ce que le niveau apporte (à améliorer, le niveau visé devant), son prix ou son chantier, le bouton capitaine (« Construire », « Améliorer ») ; les salles, un onglet par bâtiment ; le Dortoir en tête des bâtiments à améliorer, qui ouvre son parchemin Construction | Aucune liste ouverte | `camp-buildings.json` (`image_construction`), les règles (chantier, prix, condition) |
 | `filet` | Le filet de la charte, effilé aux deux bouts | Jamais | — |
 | `esclaves` | « Faire venir des esclaves » (or +50 %, durée divisée par 2) | Jamais | La case des chantiers |
 | `ameliorer` | La brique « Améliorer » : image, titre, ligne (toujours une : la phrase du bâtiment, un principe sans chiffre), prix, esclaves (doc 11) | Jamais : sa ligne dit le chantier en cours ou le niveau maximal | `camp-buildings.json` (`dans_la_phrase`, `image_amelioration`, `amelioration`), les règles |
@@ -104,8 +116,8 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 
 | Page | Pour | Briques |
 |---|---|---|
-| `batiment_entrainement` | Ludus, Cercle des Fines Lames, Tour de guet, Caverne de la terreur, Académie de la survie, Labo d'alchimie, Palais des plaisirs | `maitre`, menu (`construire_salle`, `entrainement`, `ouvriers`), `ameliorer` |
-| `salle_entrainement` | Les salles de ces sept bâtiments | menu (`entrainement`), `ameliorer` |
+| `batiment_entrainement` | Ludus, Cercle des Fines Lames, Tour de guet, Caverne de la terreur, Académie de la survie, Labo d'alchimie, Palais des plaisirs, Cabane du bûcheron, Guilde des mineurs | `maitre`, menu (`construire_salle`, `entrainement`, `ouvriers`), `ameliorer` |
+| `salle_entrainement` | Les salles de ces neuf bâtiments | menu (`entrainement`), `ameliorer` |
 | `grange` | La Grange du dresseur | `maitre`, menu (`construire_salle`, `montures`, `apprivoiser`, `entrainement`), `ameliorer` |
 | `salle_grange` | Les salles de la Grange (Écuries, Chenil, Serre, Souille, Volière…) | menu (`entrainement`, `montures_salle`, `apprivoiser_salle`), `ameliorer` |
 | `cachot` | Le Cachot | menu (`prisonniers`, `discussion_approfondie`), `ameliorer` |
@@ -117,12 +129,40 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `cantine` | La Cantine (article, titre « Cantine », sans header) | `plat_nom`, `plat_image`, `plat_phrase`, `changer_menu`, section « Amélioration de la Cantine » (`boissons`, `ameliorer`) |
 | `dortoir` | Le Dortoir (div, sans header ; sous-titre `sous_titre_dortoir`) | `jauge_dortoir`, `quartiers_dortoir`, `lieutenants_dortoir`, `filet`, groupe (`mes_mercenaires`, `construction_dortoir`) |
 | `construction_dortoir` | Le parchemin Construction du Dortoir (sans sous-titre) | `fermer_construction`, `chantier_dortoir`, `esclaves`, groupe (`agrandir_dortoir`, `ameliorer_dortoir`, `quartier_dortoir`, `chambre_vip`) |
+| `construction` | Construction (div, titre « Construction », sans sous-titre ; l'accroche « Alors, Capitaine, on bâtit quoi aujourd'hui ? »), sur le fond de Chatty | groupe (`construction_batiments`, `amelioration_batiments`, `construction_salles`, `amelioration_salles`, `conseil_intendant`) |
+| `construction_liste` | La liste ouverte en grand, sur toute la largeur à droite (son titre : celui de la liste ; sans sous-titre) | `fermer_liste_construction`, `esclaves`, groupe (`liste_construction`) |
+| `atelier` | L'atelier du Village sans métier : l'Enchanteur (sans sous-titre) | aucune pour l'instant |
+| `atelier_metier` | Les six ateliers de métier du Village : Ébéniste, Forgeron, Pyrotechnicien, Couturier, Bijoutier, Tanneur (au gabarit des bâtiments d'entraînement, doc 11) | menu (`ouvriers` : « À l’atelier », `fabriquer`), `ameliorer` |
+| `village` | Le Village (titre « Village », sans sous-titre) ; tableau : la Cabane du bûcheron, la Guilde des mineurs, le Labo d'alchimie, puis les sept ateliers | aucune pour l'instant |
+
+## Le tableau du centre
+
+En attendant la carte d'un lieu (Idan, 2026-12-30 : « On crée la vue pré carte interactive : Fond noir / Parchemin à
+gauche avec ses boutons. Au centre, un tableau pour naviguer vers les salles. On remplacera ce tableau par les vues de
+chatty petit à petit ») : sur le fond noir, à droite du parchemin, une carte par lieu, avec sa vignette 16:9 (la case
+d'attente), son nom et son état (« Niveau N », « En chantier », « À construire ») ; un clic ouvre la salle dans le même
+parchemin, ou le bâtiment lui-même. Une salle pas encore bâtie est grisée, comme à l'École ; celle où l'on est est
+marquée. Le tableau s'efface quand un panneau s'ouvre à droite du parchemin (les mercenaires présents, la fenêtre
+Construction des salles).
+
+- Les bâtiments au template `batiment_entrainement`, `grange` et `cachot` qui n'ont pas de carte (le Ludus et
+  l'Académie en ont une) : le bâtiment et ses salles ; rien pour un bâtiment sans salle (le Cachot).
+- Le Village (le picto Village de la barre du bas) : ses bâtiments (la colonne `tableau` de sa page) ; un clic ouvre la
+  page du bâtiment. Ils ne sont plus dans le menu du Château.
+- Les visuels de Chatty par niveau (validés par Idan le 31 décembre 2026) : la Cabane du bûcheron, la Guilde des
+  mineurs et les six ateliers de métier (Idan84/Mercenaires#1157 à #1161, #1163) ont leur fond
+  (`assets/village/fonds/<code>-NN.webp`, 1664 × 936) et leur vignette au tableau
+  (`assets/village/cartes/<code>-NN.webp`, 480 × 270), de 01 à 10, selon le niveau du bâtiment, même pendant une
+  amélioration (`parchemin-ui.js`, `levelArt`). Leur carte de la liste Construction montre la vignette du niveau 10
+  (`image_construction`). Sans salle (des lieux de travail, doc 11), ces lieux n'ont pas de tableau à eux : leur
+  vignette est au tableau du Village. Une salle a son propre niveau et n'hérite jamais du décor de son bâtiment.
 
 ## À venir
 
 L'Académie, le Labo, la Grange, le Palais et le Cachot sont passés sur le template (Idan, 2026-12-26 : « Ici rien de
 particulier, comme le Ludus ») ; leurs actions (apprendre, apprivoiser, corvées, cachot) passent par le menu Discuter
-de la fiche. Restent : la Cabane du bûcheron, la Guilde des mineurs et la Cave ; ceux qui travaillent au Palais (des
+de la fiche. La Cabane du bûcheron et la Guilde des mineurs y sont passées (Idan, 2026-12-30). Reste la Cave ; ceux
+qui travaillent au Palais (des
 détails à voir, une variante des mercenaires présents) ; les animaux interactifs de la Grange ; puis les autres pages
 du jeu (l'Intendance, le Marchand, les mercenaires présents).
 

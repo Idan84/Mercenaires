@@ -34,7 +34,8 @@ const context=vm.createContext({
   // Le nom des postes (la table de camp-posts.js), comme dans le jeu.
   MercenairesCampPosts:require("../game-core/camp-posts.js")
 });
-for(const f of ["camp-buildings-ui.js","parchemin-ui.js","dispensary-ui.js","baths-ui.js"])
+// merc-card-ui.js d'abord, comme dans le jeu (le filtre « Disponibles » des nominations).
+for(const f of ["merc-card-ui.js","camp-buildings-ui.js","parchemin-ui.js","dispensary-ui.js","baths-ui.js"])
   vm.runInContext(fs.readFileSync(path.join(web,f),"utf8"),context);
 const ui=vm.runInContext("dispensaryUi",context);
 context.initializeCampBuildingsUi();
@@ -145,7 +146,13 @@ Object.assign(rules,{
   },
   campBuildingEffects:()=>({fatigueRelief:levels.baths,manaBonus:5*levels.baths}),
   buildingPlaces:()=>1+Math.floor(levels[sauna]/2),schoolDayOf:()=>day,
-  trainingRooms:()=>[{building:"baths",code:sauna,label:"Le Sauna"}],captainTraining:()=>sauna
+  trainingRooms:()=>[{building:"baths",code:sauna,label:"Le Sauna",trains:"Réserve de mana",places:1+Math.floor(levels[sauna]/2)}],
+  captainTraining:()=>sauna,
+  // L'affectation (Idan, 2026-12-30) : m.trainingRoom ; un poste au camp refuse.
+  trainingRoomOf:(c,m)=>m?.trainingRoom||null,roomAssignees:(c,code)=>company.roster.filter(m=>m.trainingRoom===code),
+  roomPlacesUsed:(c,code)=>company.roster.filter(m=>m.trainingRoom===code).length,
+  schoolEntryOf:(c,id)=>day.entries.find(e=>e.id===id)||null,
+  canAssignTraining:(c,m)=>m.id===900?{ok:false,reason:"Il ne quitte pas son poste au camp."}:{ok:true}
 });
 const fill=n=>{
   company.roster=Array.from({length:n},(_,i)=>({id:i+1,name:"Merc "+i,recovery:{kind:"fatigued",daysLeft:n-i}}));
@@ -179,7 +186,7 @@ for(let i=1;i<=5;i++){
     }
     // Ni ce que la salle entraîne, ni « Aujourd’hui au sauna » (Idan, 2026-12-25 : la version de la Salle de la Vie).
     assert.doesNotMatch(box.innerHTML,/Réserve de mana|Entraînement par la|Aujourd’hui au sauna/);
-    assert.match(box.innerHTML,/data-presence-open="baths_sauna"[\s\S]*<b>À l’entraînement<\/b><small>Personne aujourd’hui<\/small>/);
+    assert.match(box.innerHTML,/data-presence-open="baths_sauna"[\s\S]*<b>À l’entraînement<\/b><small>Personne<\/small>/);
     assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
     assert.equal(box.innerHTML.includes("Bains chauds : niveau"),j>=i&&j<5);
     context.renderBuildingPage();
@@ -212,35 +219,46 @@ for(const n of [1,10,11,20,41]){
 }
 fill(2);
 delete company.roster[0].recovery;
-rules.captainTraining=()=>null;
+// Blessé : en pause. Fatigué, il s'entraîne (Idan, 2026-12-30 : « Fatigué nuit à ses carac en mission »).
+company.roster[1].recovery={kind:"wounded",daysLeft:2};
+for(const m of company.roster.slice(0,2)) m.trainingRoom=sauna;
 day.entries=[{code:sauna,id:2,xp:4},{code:sauna,id:1,xp:7}];
 click({disp:"sauna"});
 assert.match(box.innerHTML,/<b>À l’entraînement<\/b><small>2 mercenaires<\/small>/);
 presence({presenceOpen:"baths_sauna"});
-// La salle d'entraînement : la jauge du Dortoir, ce qu'on y travaille, l'XP du jour ou « En pause » (au repos).
+// La salle d'entraînement : la jauge du Dortoir, ce qu'on y travaille, l'XP du jour ou « En pause » (blessé).
 assert.match(sheet(),/<h2 class="presence-titre">À l’entraînement<\/h2>/);
 assert.match(sheet(),/<div class="presence-jauge"><div class="dorm-places">[\s\S]*<strong>2 \/ 2 places<\/strong><span>0 place libre<\/span>/);
 assert.match(sheet(),/L’entraînement permet de progresser en réserve de mana\./);
 assert.match(sheet(),/data-busy data-bulle="[^"]+" data-character-id="2"[\s\S]*?<b>En pause<\/b>/);
 assert.match(sheet(),/<b>\+7 XP par jour<\/b>/);
-// Le capitaine (Idan, 2026-12-26) : « S'entraîner personnellement » en bas du parchemin ; choisi, sa carte en tête de la
-// grille, avec une petite croix pour le retirer ; il n'apparaît pas une seconde fois parmi les élèves.
-assert.match(sheet(),/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-captain-train="baths_sauna">S’entraîner personnellement<\/button><\/div>/);
-let choice;
-context.chooseCaptainTraining=code=>{choice=code;};
-events.click({target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:sauna}}:null}});
-assert.equal(choice,sauna);
-rules.captainTraining=()=>choice;
+// L'affectation (Idan, 2026-12-30 : « on change le bouton pour les affecter et on peut les retirer ») : une croix sur chaque
+// élève ; « Affecter » en bas du parchemin, grisé quand la salle est pleine.
+assert.match(sheet(),/<button type="button" class="presence-retirer" data-training-remove="1" aria-label="Retirer Merc 0 de l’entraînement">×<\/button>/);
+assert.match(sheet(),/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-training-pick="baths_sauna" disabled data-bulle="Plus de place\.">Affecter<\/button><\/div>/);
+assert.doesNotMatch(sheet(),/S’entraîner personnellement/);
+let removed;
+context.removeTrainingOrder=id=>{removed=id;};
+events.click({target:{closest:s=>s==="[data-training-remove]"?{dataset:{trainingRemove:"1"}}:null}});
+assert.equal(removed,1);
+// Une place libre : le registre de la compagnie, le capitaine d'abord ; une carte grisée dit pourquoi.
+delete company.roster[1].trainingRoom;
 company.roster.push({id:0,name:"Aldric"});
 context.renderBuildingPage();
-assert.match(sheet(),/<div class="presence-slot is-captain"><button type="button" class="disp-entry"  data-character-id="0">[\s\S]*?<strong>Aldric<\/strong><em>Oracle<\/em><b>Dès demain<\/b>[\s\S]*?<button type="button" class="presence-retirer" data-captain-train="" aria-label="Retirer le capitaine de l’entraînement">×<\/button><\/div>/);
-assert.doesNotMatch(sheet(),/S’entraîner personnellement/,"le bouton disparaît");
-day.entries.push({code:sauna,id:0,xp:9});
-context.renderBuildingPage();
-assert.match(sheet(),/<strong>Aldric<\/strong><em>Oracle<\/em><b>\+9 XP par jour<\/b>/);
-assert.equal((sheet().match(/data-character-id="0"/g)||[]).length,1,"une seule carte du capitaine");
-events.click({target:{closest:s=>s==="[data-captain-train]"?{dataset:{captainTrain:""}}:null}});
-assert.equal(choice,"");
+assert.match(sheet(),/data-training-pick="baths_sauna">Affecter<\/button>/);
+events.click({target:{closest:s=>s==="[data-training-pick]"?{dataset:{trainingPick:sauna}}:null}});
+assert.match(sheet(),/<h2 class="presence-titre">Affecter<\/h2>/);
+assert.match(sheet(),/data-training-pick="" aria-label="Fermer">×/,"la croix revient aux élèves");
+const picks=[...sheet().matchAll(/data-training-room="baths_sauna" data-training-assign="(\d+)"/g)].map(m=>Number(m[1]));
+assert.deepEqual(picks,[0,2,900,901],"le capitaine d'abord ; pas celui qui y est déjà");
+assert.match(sheet(),/data-training-assign="900" disabled data-bulle="Affecter Merc[^"]*|data-training-assign="900" disabled/);
+assert.match(sheet(),/<em>Il ne quitte pas son poste au camp\.<\/em>/);
+let assigned;
+context.assignTrainingOrder=(id,code)=>{assigned=[id,code];};
+events.click({target:{closest:s=>s==="[data-training-assign]"?{dataset:{trainingAssign:"0",trainingRoom:sauna}}:null}});
+assert.deepEqual(assigned,[0,sauna]);
+events.click({target:{closest:s=>s==="[data-training-pick]"?{dataset:{trainingPick:""}}:null}});
+assert.match(sheet(),/<h2 class="presence-titre">À l’entraînement<\/h2>/);
 presence({presenceClose:""});
 context.openBuildingPage("dispensary");
 assert.doesNotMatch(box.innerHTML,/bath-world/);

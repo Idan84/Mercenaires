@@ -231,6 +231,10 @@ Données : `data/reference/one-shot-missions.json`.
 
 ## 12 — Garde du corps (Idan, 2026-10-25)
 
+**Retirée du tableau** (Idan, 2026-12-30 : « On supprime les gardes du corps des missions ») : son poids est à 0
+(`tavern.missions.weight_bodyguard`) ; ses règles et son code restent, en attendant les affectations à durée
+indéterminée qui la remplaceront.
+
 Une mission sans combat pour gagner de l'or ; la contrepartie : on est privé des mercenaires. Données et textes :
 `data/reference/bodyguard-missions.json`.
 
@@ -451,8 +455,8 @@ chefs 2 à 4) sont mesurés avec ces valeurs.
 - **Cases : 3 + nombre d'étoiles de la compagnie** (Idan, 2026-11-08 ; 1★ d'argent = 6 étoiles, donc 9 cases ;
   `data/reference/formula-constants.json`). Si la renommée baisse, une case vide en trop disparaît ; une offre en cours
   garde la sienne.
-- **Type** : chaque case tire un type au hasard, **tous équiprobables** : contrat « Faire le ménage », garde du corps,
-  chasse. Un nouveau type s'ajoute au tirage (une dizaine à terme).
+- **Type** : chaque case tire un type au hasard, **tous équiprobables** : contrat « Faire le ménage » et chasse ; la
+  garde du corps n'est plus tirée depuis le 2026-12-30 (§12). Un nouveau type s'ajoute au tirage (une dizaine à terme).
 - **Niveau** : les trois types suivent la Renommée de la compagnie, écart −4 à +1 (§12, §16, §23).
 - **Case prise** : vide jusqu'au lendemain, puis une nouvelle mission arrive.
 - **Offre perdue** : une offre non signée qui dépasse sa date est prise par une autre compagnie et remplacée aussitôt ;

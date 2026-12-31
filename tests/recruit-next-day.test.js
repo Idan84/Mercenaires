@@ -79,7 +79,7 @@ assert.equal(require("../game-core/recruit-dialogue.js").availableTomorrow,"Disp
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","medic-ui.js"),"utf8"),/arriving=!medicRules\(\)\.canOffer\(c,m\)\.ok;[\s\S]{0,200}\$\{arriving\?` disabled data-bulle="Il rejoint la compagnie demain matin\."`/,"medic-ui.js");
 // L'intendant, le directeur et les maîtres se nomment dans le registre du dispensaire (Chatty, 2026-12-24 :
 // camp-buildings-ui.js, postPickerPage) : la recrue du jour y est grisée, « Disponible demain » (Idan, 2026-12-27).
-assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/const locked=!\(steward\?stewardRules\(\):schoolDirectorRules\(post\)\)\.canOffer\(c,m\)\.ok;[\s\S]{0,300}locked\?MercenairesRecruitDialogue\.availableTomorrow:"Nommer","",detail,locked/);
+assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/const locked=!\(steward\?stewardRules\(\):schoolDirectorRules\(post\)\)\.canOffer\(c,m\)\.ok;[\s\S]{0,300}locked\?MercenairesRecruitDialogue\.availableTomorrow:"Nommer",rolePickName\(c,m\),detail,locked/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8"),/function registerEntry\(m,action,label,role,detail,locked=false[\s\S]{0,400}\$\{locked\?" disabled":""\}/);
 
 // Le panneau du directeur : la recrue du jour est grisée.
@@ -93,7 +93,10 @@ globalThis.MercenairesSchoolDirector=require("../game-core/school-director.js");
 // Le registre, page par page (dispensaryUi) : chaque ligne dit si elle est grisée.
 const dispensaryUi={pageOf:list=>({entries:list,count:1,current:0}),
   registerEntry:(m,action,label,role,detail,locked)=>`<${action}="${m.id}"${locked?" disabled":""}>${label}`,registerHtml:(title,sub,rows)=>rows};
+// Le filtre « Disponibles » des nominations (merc-card-ui.js, chargé avant dans le jeu).
+const cards=fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8");
 const panel=new Function("game","$","fmt","esc","campaignRules","renderAvatar","stewardDays","MercenairesRecruitDialogue","dispensaryUi",
+  cards.slice(cards.indexOf("const rolePick="),cards.indexOf("// La fiche au survol"))+"\n"+
   fs.readFileSync(path.join(ROOT,"prototype-web","school-director-ui.js"),"utf8")+"\n"+
   fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8")+"\nreturn {renderSchoolDirectorPanel,postPickerPage};")(
   {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",{fill:text=>String(text||""),firstName:m=>m.name,availableTomorrow:"Disponible demain"},dispensaryUi);

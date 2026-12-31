@@ -156,17 +156,20 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),"utf8");
   const liste={base:"media/Equipements_PNG",files:[
     {path:"Armes/Hache_guerre_2.png",octets:10,date:"2026-12-22T18:00:00Z"},
     {path:"Cape d esquive T3.png",octets:11,date:"2026-12-22T18:01:00Z"},
-    {path:"Truc_9.png",octets:12,date:"2026-12-22T18:02:00Z"}]};
-  const [hache,cape,truc]=depotsPng(liste);
+    {path:"Truc_9.png",octets:12,date:"2026-12-22T18:02:00Z"},
+    {path:"Weapons & Shields_part_1/Grande_epee_3_2a2019c0.png",octets:13,date:"2026-12-30T21:07:57Z"}]};
+  const [hache,cape,truc,grande]=depotsPng(liste);
   assert.deepEqual([hache.type,hache.famille,hache.cible,hache.fichier],
     ["remplacer","objets","assets/equipment-large/armes/hache-de-guerre-2.webp","media/Equipements_PNG/Armes/Hache_guerre_2.png"]);
   assert.equal(cape.cible,"assets/equipment-large/capes/cape-d-esquive-3.webp","en vrac, sans sous-dossier");
   assert.match(truc.erreur,/Nom ou tier non reconnu/);
   assert.match(destination(truc).erreur,/Nom ou tier non reconnu/);
-  // Le master garde le nom de l'ancien, en PNG ; l'ancien JPEG part.
+  // Un autre nom d'Idan (2026-12-30 : « Grande_epee », les dessins de l'Épée à deux mains ; build-equipment.js, ALIASES).
+  assert.equal(grande.cible,"assets/equipment-large/armes/epee-a-deux-mains-3.webp");
+  // Le master garde le nom de l'ancien, en PNG ; l'ancien master part (un JPEG, ou le PNG d'un lot précédent).
   const dest=destination(hache);
   assert.match(dest.master,/^assets-src\/Equipements\/Armes\/Hache_guerre_2(_\d+)?\.png$/);
-  assert.ok(dest.supprimer.length&&dest.supprimer.every(f=>/\.jpg$/.test(f)));
+  assert.ok(dest.supprimer.length&&dest.supprimer.every(f=>/\/Hache_guerre_2[^/]*\.(jpe?g|png)$/.test(f)));
   // Un PNG qui change (taille ou date) est repris ; deux noms inconnus ne se remplacent pas l'un l'autre.
   const change=depotsPng({files:[{...liste.files[0],octets:99}]})[0];
   assert.notEqual(change.id,hache.id);

@@ -32,10 +32,16 @@ function slug(name){
 function words(name){
   return plain(name).split(/[^a-z0-9]+/).filter(word=>word&&!STOPWORDS.has(word));
 }
-// Nom de référence désigné par un nom de fichier : mêmes mots, sinon le seul nom qui contient tous ses mots.
+// Les autres noms qu'Idan donne à un objet dans ses fichiers (2026-12-30 : « Grande_epee » dans le lot des armes, les
+// mêmes dessins que l'Épée à deux mains).
+const ALIASES={"epee-grande":"Épée à deux mains"};
+// Nom de référence désigné par un nom de fichier : un autre nom connu, mêmes mots, sinon le seul nom qui contient tous
+// ses mots.
 function findReference(raw,names){
   const wanted=words(raw),key=list=>[...list].sort().join("-");
   if(!wanted.length) return null;
+  const alias=ALIASES[key(wanted)];
+  if(alias&&names.includes(alias)) return alias;
   const exact=names.filter(name=>key(words(name))===key(wanted));
   if(exact.length===1) return exact[0];
   const loose=names.filter(name=>{ const have=new Set(words(name)); return wanted.every(word=>have.has(word)); });

@@ -30,7 +30,7 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
   L.addEarned(a,"palace",35,13);L.addEarned(a,"bodyguard",0,13);L.addGoods(a,"wood",12,13);L.addDue(a,"nope",5,13);
   const s=L.summary(a,19);
   assert.deepEqual(s,{since:10,days:10,cost:94,paid:75,earned:135,due:{salary:40,bonus:50,upkeep:4},
-    sources:{missions:100,bodyguard:0,palace:35,wood:0,stone:0},goods:{wood:12,stone:0},perDay:4.1});
+    sources:{missions:100,bodyguard:0,palace:35,wood:0,stone:0,craft:0},goods:{wood:12,stone:0},perDay:4.1});
   // Le bois et la pierre, à leur prix du jour (« Mets 1 PO par unité pour l'instant »).
   L.addEarned(a,"wood",12,13);
   assert.equal(L.summary(a,19).sources.wood,12);

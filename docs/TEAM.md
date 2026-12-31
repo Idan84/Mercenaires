@@ -103,6 +103,7 @@ Une ligne par chantier ouvert ; on la retire quand il est fusionné.
 
 | Chantier | Responsable | Branche / PR | État |
 |---|---|---|---|
+| Offres de garde du corps du Cercle | Chatty | [#1150](https://github.com/Idan84/Mercenaires/pull/1150) | V5 validée par Idan. Libellés courts et conditions au survol ou au clavier. |
 
 ## En attente de décision
 

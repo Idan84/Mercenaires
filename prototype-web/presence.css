@@ -60,38 +60,43 @@
 .guard-offer-titre{margin:0 0 12px;color:var(--bordeaux);font:700 46px/1.05 var(--police-texte)}
 .guard-offer-text{margin:0;color:var(--encre);font:italic 500 27px/1.25 var(--police-texte);text-wrap:pretty}
 .guard-offer--long .guard-offer-text{font-size:23px}
-.guard-reqs,.guard-none{margin:26px 0 0}
-.guard-reqs h4,.guard-none{display:flex;align-items:center;color:var(--encre-2);font:700 17px/1.15 var(--police-titre);
-  text-transform:uppercase;letter-spacing:.11em}
-.guard-reqs h4{margin:0 0 9px}
-.guard-reqs h4::after,.guard-none::after,.guard-terms::before{content:"";height:2px;background:var(--encre-2);opacity:.7;
+.guard-reqs{margin-top:23px}
+.guard-reqs h4,.guard-vacance{display:flex;align-items:center;color:var(--encre-2);font:700 19px/1.15 var(--police-titre);
+  margin:0 0 13px;letter-spacing:.085em}
+.guard-vacance{font-size:17px;line-height:1.1;margin-bottom:6px;letter-spacing:.155em;text-transform:uppercase}
+.guard-reqs h4::after,.guard-vacance::after,.guard-terms::before{content:"";height:2px;background:var(--encre-2);opacity:.7;
   -webkit-mask:var(--fil-centre) center/100% 100%;mask:var(--fil-centre) center/100% 100%}
-.guard-reqs h4::after,.guard-none::after{flex:1;margin-left:12px}
-.guard-reqs ul{display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:-6px 0 0}
-.guard-reqs li{display:flex;align-items:center;flex-wrap:wrap;margin:6px 8px 0 0}
-.guard-tag{display:inline-flex;align-items:center;padding:5px 13px 6px;white-space:nowrap;cursor:help;
-  font:700 20px/1.1 var(--police-texte);color:var(--bordeaux);background:#8c431016;border:1px solid #884828a6;
+.guard-reqs h4::after,.guard-vacance::after{flex:1;margin-left:12px}
+.guard-vacance::after{max-width:130px}
+.guard-reqs .tag-list{gap:7px 8px}
+.guard-reqs li{display:flex}
+.guard-tag{display:inline-flex;align-items:center;padding:5px 8px 6px;white-space:nowrap;cursor:help;
+  font:700 19px/1.1 var(--police-texte);color:var(--bordeaux);background:#8c431016;border:1px solid #884828a6;
   box-shadow:inset 0 0 0 2px #fff2ca77,inset 0 1px 5px #88482822;border-radius:4px}
-.guard-tag b{margin-left:7px;font-variant-numeric:lining-nums;color:var(--encre-2)}
 .guard-tag:hover,.guard-tag:focus-visible{background:#ffefd889;outline:1px solid var(--bordeaux)}
-.guard-detail{margin-left:14px;color:var(--encre);font:500 22px/1.15 var(--police-texte)}
-.guard-terms{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:27px;padding-top:20px}
+.guard-terms{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:20px}
 .guard-terms::before{position:absolute;top:0;left:0;right:0}
 .guard-offer-amount{display:flex;align-items:center;margin:0;white-space:nowrap}
 .guard-offer-amount img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(1px 3px 2px #49250955)}
 .guard-offer-amount strong{margin:0 10px 0 12px;color:var(--bordeaux);font:700 41px/1 var(--police-texte);font-variant-numeric:lining-nums}
 .guard-offer-amount em{font:italic 500 23px/1 var(--police-texte);color:var(--encre-2)}
 .cap-btn.guard-assign{--cap-h:81px;width:240px;font:700 18px/1 var(--police-titre);letter-spacing:.12em;text-transform:uppercase}
-.guard-offer--long .guard-reqs,.guard-offer--long .guard-terms{margin-top:16px}
+/* Une seule étiquette (y compris le genre et le peuple réunis) tient sur la ligne du titre. */
+.guard-reqs--single{display:flex;align-items:center;margin-top:40px}
+.guard-reqs--single h4{flex:1;margin:0 12px 0 0}
+.guard-reqs--single .guard-tag{font-size:21px;padding:5px 13px 6px}
+.guard-reqs--single+.guard-terms{margin-top:40px}
 /* Sous une offre, une rangée de cinq gardes avec la paie de chacun, leur croix et la pagination du registre. */
 .guard-offer--compact{--art:326px;gap:32px}
-.guard-offer--compact .guard-offer-titre{font-size:36px;margin-bottom:6px}
+.guard-offer--compact .guard-vacance{font-size:15px;margin-bottom:4px}
+.guard-offer--compact .guard-offer-titre{font-size:36px;margin-bottom:5px}
 .guard-offer--compact .guard-offer-text{font-size:23px;line-height:1.16}
 .guard-offer--compact.guard-offer--long .guard-offer-text{font-size:20px}
-.guard-offer--compact .guard-reqs,.guard-offer--compact .guard-none,.guard-offer--compact .guard-terms{margin-top:10px}
-.guard-offer--compact .guard-reqs h4{margin-bottom:5px;font-size:15px}
+.guard-offer--compact .guard-reqs{margin-top:10px}
+.guard-offer--compact .guard-reqs h4{font-size:15px}
+.guard-offer--compact .guard-reqs:not(.guard-reqs--single) h4{margin-bottom:5px}
 .guard-offer--compact .guard-tag{padding:3px 9px;font-size:18px}
-.guard-offer--compact .guard-terms{padding-top:7px}
+.guard-offer--compact .guard-terms{margin-top:9px;padding-top:7px}
 .guard-offer--compact .guard-offer-amount img{width:48px;height:48px}
 .guard-offer--compact .guard-offer-amount strong{font-size:34px}
 .guard-offer--compact .guard-assign{--cap-h:62px;width:200px;font-size:17px}

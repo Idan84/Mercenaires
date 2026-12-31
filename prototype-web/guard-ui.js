@@ -15,21 +15,35 @@
 const GUARD_HALL="blade_circle",GUARD_KEY="guard";
 const guardCopy=()=>game.referenceData?.guardContractCopy||{};
 const guardFill=(text,vars={})=>String(text||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"");
-// Les noms restent en dehors du récit. Le filtre et l'infobulle lisent la même règle, au niveau de l'offre.
+// Les infobulles reprennent les valeurs et les seuils utilisés pour la sélection, au niveau de cette offre.
+function guardRequirementDetail(copy,{row,need}){
+  const values=row.valeurs.map(v=>v.toLowerCase()),single=values.length===1;
+  let key=row.regle,list=values[0];
+  if(key==="parmi"){
+    key=single&&row.cle==="peuple"?"peuple_unique":row.cle;
+    if(!single) list=new Intl.ListFormat("fr",{type:"disjunction"}).format(values);
+  }else if(key==="hors"){
+    if(single) key="hors_unique";
+    else list=values.join(values.length>2?", ni ":" ni ");
+  }
+  return guardFill(copy[key],{valeurs:list,aptitude:row.valeurs[0],n:need,s:need>1?"s":""});
+}
 function guardRequirements({tags=[],level}){
-  const copy=guardCopy().requirements||{},rules=campaignRules().guardRules;
-  if(!tags.length) return `<p class="guard-none">${esc(copy.none)}</p>`;
-  const items=tags.map(tag=>{
-    const {row,need}=rules.requirementFor(tag,level);
-    const values=row?.valeurs||[],first=values[0];
-    const label=tag.startsWith("Supremaciste_")?guardFill(copy.supremacist,{peuple:first}):tag;
-    const list=values.length>1?new Intl.ListFormat("fr",{type:row.regle==="hors"?"conjunction":"disjunction"}).format(values):first;
-    const detail=guardFill(copy[row?.regle],{valeurs:list,aptitude:first,n:need,s:need>1?"s":""});
-    const hint=detail?` data-bulle="${esc(detail)}" data-bulle-titre="${esc(label)}" aria-label="${esc(label+" · "+detail)}" tabindex="0"`:"";
-    const threshold=tags.length>1&&row?.regle==="seuil"?` <b>≥ ${esc(need)}</b>`:"";
-    return `<li><span class="guard-tag"${hint}>${esc(label)}${threshold}</span>${tags.length===1&&detail?`<span class="guard-detail">${esc(detail)}</span>`:""}</li>`;
+  if(!tags.length) return "";
+  const copy=guardCopy().requirements,rules=campaignRules().guardRules;
+  // Seule l'annonce réunit le genre et le peuple. Le contrat conserve ses deux conditions distinctes.
+  const genre=tags.find(tag=>copy.combined[tag]);
+  const peuple=genre&&tags.find(tag=>copy.combined[genre][tag]);
+  const items=tags.filter(tag=>!peuple||tag!==genre).map(tag=>{
+    const req=rules.requirementFor(tag,level);
+    const label=tag===peuple?copy.combined[genre][tag]:copy.labels[tag];
+    const hint=tag===peuple
+      ?guardFill(copy.pair,{genre:rules.requirementFor(genre,level).row.valeurs[0],peuple:req.row.valeurs[0].toLowerCase()})
+      :guardRequirementDetail(copy,req);
+    const detail=hint.replace(/^./,c=>c.toUpperCase());
+    return `<li><span class="guard-tag" data-bulle="${esc(detail)}" data-bulle-titre="${esc(label)}" tabindex="0" role="note" aria-label="${esc(label+" · "+detail)}">${esc(label)}</span></li>`;
   });
-  return `<div class="guard-reqs"><h4>${esc(copy.title)}</h4><ul>${items.join("")}</ul></div>`;
+  return `<div class="guard-reqs${items.length===1?" guard-reqs--single":""}"><h4>${esc(copy.title)}</h4><ul class="tag-list">${items.join("")}</ul></div>`;
 }
 // L'offre du jour et sa commande sur le même feuillet, même avant l'arrivée des images par FTP.
 function guardOfferHtml(offer,occupied=false){
@@ -39,6 +53,7 @@ function guardOfferHtml(offer,occupied=false){
   return `<div class="guard-offer${occupied?" guard-offer--compact":""}${story.length>260?" guard-offer--long":""}">
       <div class="talk-mini guard-offer-art">${art}</div>
       <div class="guard-offer-corps">
+        <p class="guard-vacance">${esc(copy.vacancy)}</p>
         <h3 class="guard-offer-titre">${esc(text.titre||copy.client||"")}</h3>
         <p class="guard-offer-text">${esc(story)}</p>
         ${guardRequirements(offer)}

@@ -540,9 +540,15 @@ l'ancienne garde du corps du tableau et son bonus de paie du Cercle (+ 5 % par n
   même famille peuvent chacune fournir le texte de base. Le jeu choisit à chances égales entre les deux ordres de
   présentation disponibles, sans changer les prérequis du contrat. La phrase du tag spécial reste en dernier.
   Branchés même vides (« Branche les textes et les images, même vides ») : sans image, sa place ; sans titre, « Un
-  client attend » ; sans texte, « Descriptif en cours de rédaction ». Depuis le 31 décembre 2026, le parchemin
-  affiche les prérequis sous le récit, le montant quotidien et le bouton « Affecter ». Avec une offre, les gardes
-  déjà en poste occupent une rangée de cinq par page. Sans offre, le registre garde ses dix places par page.
+  client attend » ; sans texte, « Descriptif en cours de rédaction ».
+- **Le parchemin de garde du corps** (V5 validée le 31 décembre 2026) porte la mention « Poste à pourvoir » juste
+  au-dessus du titre de l'annonce, uniquement en présence d'une offre. Sous le récit, les « Exigences de la maison »
+  utilisent les 50 libellés courts de `guard-contract-copy.json`. Le survol ou le focus au clavier révèle les conditions
+  exactes et les seuils du contrat. Au niveau 1, toute cette rubrique disparaît. Quand le genre et un peuple précis
+  sont exigés ensemble, une seule étiquette les résume (« Gobeline recherchée »). Les 20 formulations possibles
+  conservent les deux critères de sélection. Sans genre imposé, le peuple seul suffit (« Gobelins uniquement »).
+  Le montant quotidien et le bouton Capitaine « Affecter » restent côte à côte. Avec une offre, les gardes déjà en
+  poste occupent une rangée de cinq par page. Sans offre, le registre garde ses dix places par page.
   « Affecter » ne montre que ceux qui remplissent les prérequis (« pour le bouton affecter, on peut directement filtrer les
   mercenaires qui répondent aux critères ? ») ; une carte grisée dit pourquoi (en mission) ; personne : « Personne à
   affecter. ».

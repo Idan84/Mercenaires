@@ -639,6 +639,24 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
 
   L'Alchimiste et l'Enchanteur sont mis de côté (Idan, 2026-12-31 : « on va faire des regles un peu
   différentes ») : pas de métier pour l'instant.
+- **La fabrication** (Idan, 2026-12-31 : « le craft par destruction d'objets ! […] avoir des objets qualitatifs avec
+  un peu de chance. De monter en tier, de faire en sorte que la compétence de l'artisan donne des objets avec plus de
+  gemmes et de vider les stocks » ; « Tout me va ! ») ; règles : `game-core/lumber.js` (planCraft), constantes
+  `camp.craft.recipe_*`, `gem_skill_cap`, `masterpiece_divisor` :
+  - **cinq objets pour un du tier au-dessus** (« on peut faire 5 objet de T1 pour un T2 ») : de sa matière, de même
+    tier, pris dans le stock de la compagnie (ni équipés, ni en vente). La matière reste cachée : l'écran ne montre que
+    les objets que l'artisan accepte. Le T2 valant 5 T1, la recette est neutre en valeur ;
+  - **le modèle** : celui d'un des cinq, tiré au hasard (« avec 5 différents ou 5 identiques ») : cinq identiques
+    donnent le même au tier au-dessus ; 3 épées et 2 haches, l'épée 3 fois sur 5 ;
+  - **le tier au plus** : un de plus que le surplus (⌈niveau ÷ 2⌉ + 1 : T2 aux niveaux 1 et 2, T3 aux niveaux 3 et 4,
+    T4 aux niveaux 5 et 6, T5 dès le niveau 7), et jamais au-dessus du plus haut tier connu (« le jeu aura de maniere
+    certain des objets T5 ») : le T5 s'ouvre dès qu'il a son multiplicateur de valeur ;
+  - **les gemmes** : la règle de la création (doc 05), mais quand le nombre varie, il monte avec une chance égale à la
+    compétence du métier (au plus 95 %) ; un **chef-d'œuvre** une fois sur (Chance ÷ 10) % : le maximum
+    d'emplacements (tier + 3) ;
+  - **comme un apprentissage** : un objet par artisan et par jour, organisé la veille ; les cinq objets sortent du
+    stock (on peut annuler : ils reviennent), sont détruits le matin, et l'objet fabriqué va au stock de la compagnie.
+    Ce jour-là, il ne travaille pas à l'atelier : ni or, ni XP. Absent (mission, blessure), la fabrication attend.
 - **La page** (pré-maquette, Idan, 2026-12-30 : « je te laisse faire les pages en mode premaquette ») : le gabarit
   de la Cabane (doc 23, page `atelier_metier`) : « À l’atelier » (ceux qui y travaillent et ce que chacun
   rapportera demain, sa part des débouchés avec l'équipe de demain ; Idan, 2026-12-31 : « Ce qu'il rapporte ») et

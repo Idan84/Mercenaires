@@ -169,7 +169,7 @@ const large = new Function("game","esc","MercenairesItemCard","equipmentArt","eq
 )(game, esc, {createItemCards}, () => "assets/equipment/armes/lance-3.webp", () => "assets/equipment-large/armes/lance-3.webp", undefined);
 assert.match(large.renderItemCard(item("weapon","Lance",3)), /<figure class="item-card-art"><img src="assets\/equipment-large\/armes\/lance-3\.webp"/);
 const sheetUi = fs.readFileSync(path.join(ROOT, "prototype-web/ui.js"), "utf8");
-assert.match(sheetUi, /function equipmentArtLarge\(item\)\{\s*return equipmentArt\(item\)\?\.replace\("assets\/equipment\/","assets\/equipment-large\/"\)\|\|null;/);
+assert.match(sheetUi, /function equipmentArtLarge\(item\)\{\s*if\(item\?\.itemType==="mount"\) return equipmentArt\(item\);\s*return equipmentArt\(item\)\?\.replace\("assets\/equipment\/","assets\/equipment-large\/"\)\|\|null;/);
 assert.doesNotMatch(sheetUi, /gear-caption/, "plus de nom d'objet sur la silhouette");
 for (const file of fs.readdirSync(path.join(ROOT, "prototype-web/assets/equipment"), {recursive:true}).filter(f => /\.webp$/.test(f) && !/^frames/.test(f))) {
   assert.ok(fs.existsSync(path.join(ROOT, "prototype-web/assets/equipment-large", file)), "grande image manquante : " + file);

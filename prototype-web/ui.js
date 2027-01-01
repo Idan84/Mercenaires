@@ -679,6 +679,9 @@ function equipmentArt(item){
     const spell=(game?.referenceData?.spells?.rows||[]).find(s=>s.code===item.spellCode);
     return spell?.icone?`assets/${spell.icone}`:null;
   }
+  // Un compagnon animal (Idan, 2027-01-01 : « Tu peux aussi brancher son avatar partout.. Je le voyais pas dans les min
+  // de l'intendance ») : son avatar carré (stables.js, avatarOf) ; sans avatar, le picto. On n'en tire pas ici.
+  if(item?.itemType==="mount") return (typeof stableRules==="function"&&stableRules()?.avatarOf?.(item)?.carre)||null;
   const dir=EQUIPMENT_ART_DIRS[item?.itemType];
   const has=key=>typeof EQUIPMENT_ART!=="undefined"&&EQUIPMENT_ART.has(key);
   // Une potion (Idan, 2027-01-01) : l'image de son tier (<code>-<tier>), sinon celle de sa sorte, sans tier.
@@ -691,6 +694,7 @@ function equipmentArt(item){
 }
 // Grande image de la carte d'objet (Idan, 2026-10-25) : la même en 512 px.
 function equipmentArtLarge(item){
+  if(item?.itemType==="mount") return equipmentArt(item);
   return equipmentArt(item)?.replace("assets/equipment/","assets/equipment-large/")||null;
 }
 // Le tier d'un objet (item-tiers.json, item-rules.js) : son nom affiché (Usée, Correcte, De bonne facture, De luxe), la
@@ -711,8 +715,9 @@ function gearTile(slot,item,{extraClass="",dealSlot=null}={}){
   // Fiole sans image : sa couleur dit ce qu'elle contient (soins, mana, poison).
   const potion=!art&&item?.itemType==="potion"?` gear-tile--potion gear-tile--${esc(String(item.templateId||"").replace(/^potion:/,""))}`:"";
   // Un manuel (Idan, 2026-12-24 : « on vire le cadre, on vire le picto de l'école sur la miniature ») : l'icône du sort
-  // seule ; sans tier, donc pas de cadre de tier.
-  const framed=art?item?.itemType==="manual"?" gear-tile--art gear-tile--manual":` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
+  // seule ; sans tier, donc pas de cadre de tier. Un compagnon animal non plus : son avatar seul.
+  const bare=item?.itemType==="manual"||item?.itemType==="mount";
+  const framed=art?bare?` gear-tile--art gear-tile--bare gear-tile--${esc(item.itemType)}`:` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
   const title=item?"":` data-bulle="${esc(slot.label)} : vide"`;
   return `<span class="gear-tile ${item?"is-filled":"is-empty"}${quality}${potion}${framed}${extraClass?" "+extraClass:""}" tabindex="${item?0:-1}"${title} data-slot="${esc(dealSlot||slot.id)}"${item?` data-item="${esc(item.id)}"`:""}>
     ${art?`<img class="gear-art" src="${art}" alt="" loading="lazy">`:gearIcon(gearKind(slot,item))}${item?gearTooltip(item):""}

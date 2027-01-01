@@ -127,12 +127,15 @@ function logTaming(report){
   }
 }
 
-// La carte de survol d'une monture (ui.js, gearTooltip) : sa famille, son alignement, son entretien, son statut.
+// La carte de survol d'une monture (ui.js, gearTooltip) : son avatar (comme l'image d'un objet, renderItemCard), sa
+// famille, son alignement, son entretien, son statut.
 function mountCardHtml(item){
   const c=game.campaign,rules=stableRules(),sheet=rules?.sheetOf(item);
   if(!sheet) return "";
   const lines=[item.petName?item.name:"",sheet.espece,sheet.alignement,fmt(rules.upkeepOf(item))+" PO par jour"].filter(Boolean).join(" · ");
+  const art=rules.avatarOf?.(item)?.carre;
   return `<div class="item-card">
+    ${art?`<figure class="item-card-art"><img src="${esc(art)}" alt=""></figure>`:""}
     <div class="item-card-names"><strong class="item-card-title">${esc(mountName(item))}</strong><span class="item-card-sub">${esc(lines)}</span></div>
     ${c?`<p class="item-card-flavor">${esc(mountStatus(c,item))}</p>`:""}
   </div>`;

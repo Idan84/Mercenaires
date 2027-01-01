@@ -1292,9 +1292,12 @@
       } else if (itemType === "mount") {
         // Monture (Idan, 2026-11-07 ; mounts.json) : un animal, sans tier ; il loge aux Écuries (stables.js) ;
         // son rang pour un échange (rang_echange) tient lieu de tier quand on le propose à un mercenaire.
+        // Son sexe (Idan, 2027-01-01 : « Tu peux rajouter à chaque animal compagnon un attribut sexe (F ou M) ») : F ou M,
+        // à chances égales, dès sa création.
         const row = mountRows.find(r => r.nom === name || r.code === name);
         return row ? {id:makeItemId(holder, "mount"), templateId:`mount:${row.code}`, name:row.nom, itemType:"mount", slot:"mount",
-          category:row.espece || null, mountCode:row.code, exchangeTier:Number(row.rang_echange) || 1, owner:null} : null;
+          category:row.espece || null, mountCode:row.code, exchangeTier:Number(row.rang_echange) || 1,
+          sex:random() < 0.5 ? "F" : "M", owner:null} : null;
       } else if (STAT_GEAR[itemType]) {
         // Sans nom : un objet de la famille tiré au hasard (accessoires sur les morts, Idan, 2026-11-08).
         const list = STAT_GEAR[itemType].rows;

@@ -1050,6 +1050,15 @@ type sans avatar : un cadre provisoire sur la fiche. La mise en ligne crée le d
   d'une **monture morte** ; puis un qu'aucune des nôtres ne porte plus ; puis un au hasard. Une monture d'avant les
   avatars en reçoit un dès qu'il en existe pour son type. Règle : `game-core/stables.js`, `giveAvatar`.
 - « On pourra utiliser aussi ses avatars pour le combat » : pas encore branché.
+- **Partout** (Idan, 2027-01-01 : « Tu peux aussi brancher son avatar partout.. Je le voyais pas dans les min de
+  l'intendance ») : sa case d'objet (Réserves de l'Intendance, marchands, échanges, fiche) montre son avatar carré,
+  sans cadre de tier, comme un manuel ; sa carte aussi. Sans avatar, le picto. On n'en tire jamais à l'affichage.
+
+### Le sexe des compagnons animaux (Idan, 2027-01-01)
+
+« Tu peux rajouter à chaque animal compagnon un attribut sexe (F ou M) » ; « mais pas des anges ». F ou M, à chances
+égales, dès sa création (`game-core/mercenary-generator.js`, `sex`) ; les invocations n'en ont pas. Pas encore
+affiché : à décider avec Idan.
 
 ### L'onglet Compagnon de la fiche complète (Idan, 2026-12-21)
 

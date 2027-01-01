@@ -75,8 +75,10 @@ assert.match(html,/<div class="plans-veil" data-training-plans-close aria-hidden
 assert.match(html,/<h2 id="plans-title">Construction des salles<\/h2>/);
 assert.deepEqual([...html.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
   ["La Longue Piste","La Course au Cochon","La Quintaine","Le Réfectoire du Doctore"],"les salles à bâtir, pas La Meule");
-assert.match(html,/<article class="plan"><span class="image-attente plan-vignette" aria-hidden="true"><\/span><div><strong>La Quintaine<\/strong><small>Esquive<\/small><div class="price">/,
-  "la case d'attente en attendant l'image");
+// Sa vignette : la salle à son dernier niveau (Idan, 2027-01-01 : « Les miniatures des salles derniers niveaux partout
+// ou on peut construire ou ameillorer » ; camp-buildings.json, image_construction).
+assert.match(html,/<article class="plan"><img class="plan-vignette" src="assets\/ludus\/salles\/dodge-10\.webp" alt="" loading="lazy"><div><strong>La Quintaine<\/strong><small>Esquive<\/small><div class="price">/,
+  "la vignette du dernier niveau");
 assert.match(html,/data-camp-build="ludus_dodge" aria-label="Construire · La Quintaine">Construire<\/button>/);
 assert.match(html,/class="build-slaves[\s\S]*?Coût en or \+50 % · Durée divisée par deux/,"les esclaves en pied");
 click("[data-training-plans-close]");
@@ -91,7 +93,7 @@ run("renderBuildingPage()");
 assert.match(box.innerHTML,/<b>Chantier en cours<\/b><small>La Course au Cochon<\/small>/);
 click("[data-training-plans]");
 html=box.innerHTML;
-assert.match(html,/<article class="plan working"><span class="image-attente plan-vignette" aria-hidden="true"><\/span><div><strong>La Course au Cochon<\/strong><small>Vitesse<\/small>[\s\S]*?Fin des travaux au jour 4[\s\S]*?<em>En chantier<\/em>/);
+assert.match(html,/<article class="plan working"><img class="plan-vignette" src="assets\/ludus\/salles\/speed-10\.webp" alt="" loading="lazy"><div><strong>La Course au Cochon<\/strong><small>Vitesse<\/small>[\s\S]*?Fin des travaux au jour 4[\s\S]*?<em>En chantier<\/em>/);
 assert.match(html,/data-camp-build="ludus_dodge" aria-label="Construire · La Quintaine" disabled>Construire<\/button>/,"elle attend");
 assert.match(html,/<footer><em>La Course au Cochon en chantier · fin des travaux au jour 4<\/em><\/footer>/);
 assert.doesNotMatch(html.slice(html.indexOf('<section class="dorm-sheet plans"')),/build-slaves/,"rien à lancer : pas d'esclaves");

@@ -33,6 +33,10 @@ const CampJournal=(()=>{
     if(faces(e).length===1&&!e.go) return portrait(e.faces[0],Math.round(size*.86));
     return icon(e.icon,size);
   }
+  function buildArt(e){
+    const list=e.building&&typeof campBuildArt==="function"?campBuildArt(e.building,e.level):[];
+    return list.length?'<div class="chantier">'+list.map(src=>'<img src="'+esc(src)+'" alt="">').join("")+'</div>':"";
+  }
   function pager(key,page,total){
     if(total<=1) return "";
     const arrow=(delta,dir,name)=>button(key+delta,icon(dir,28),"arrow",`aria-label="${name}" ${page+delta<0||page+delta>=total?"disabled":""}`);
@@ -175,7 +179,8 @@ const CampJournal=(()=>{
       body='<div class="terms"><b>'+esc(status(row,state.ctx))+'</b>'+esc(calendar(day).date)+'</div>';
       if(faces(e).length) body+=peoplePage(e);
     }else if(faces(e).length) body=peoplePage(e);
-    else if(e.icon==="build") body=action("company","Voir les constructions");
+    // Un chantier terminé : le lieu à son dernier niveau puis sa version actuelle (Idan, 2027-01-01, la blague « Big Mac »).
+    else if(e.icon==="build") body=buildArt(e)+action("company","Voir les constructions");
     else if(e.paid) body=action("debts","Voir les comptes");
     return bar+'<div class="detail-body"><div class="hero">'+(solo?portrait(solo,132):art(e,135))+'</div>'+
       '<div class="small title">'+esc(label(e)+" · "+calendar(day).short)+'</div><h2>'+esc(heading)+'</h2>'+

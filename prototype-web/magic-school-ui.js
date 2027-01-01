@@ -164,8 +164,7 @@ const magicSchoolUi=(()=>{
   }
   // La fenêtre « Construction des salles » (camp-buildings-ui.js), chaque salle en vignette à son dernier niveau.
   function projects(c){
-    return campPlansWindow(c,vacancies(c,campaignRules()),{close:'data-school=""',parent:school,
-      vignette:row=>interiorUrl(row.code,Number(row.niveaux)||10)});
+    return campPlansWindow(c,vacancies(c,campaignRules()),{close:'data-school=""',parent:school});
   }
   function offer(c,rules,code,n){
     const next=rules.nextBuildingLevel(c,code);

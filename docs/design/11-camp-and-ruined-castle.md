@@ -34,6 +34,16 @@ l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
   chantier en cours ; et **le bouton capitaine**, « Construire » ou « Améliorer » (« un gros bouton capitaine avec
   construite »). Le chantier en cours, une condition de niveau ou la salle du même bâtiment en chantier le grisent. La
   case « Faire venir des esclaves » est en tête.
+- **Le chantier terminé, la blague « Big Mac »** (Idan, 2027-01-01 : « Quand un batiment ou un salle est construit ou
+  ameilloré dans les notifications ou dans le journal, on ajoute, là où on a de la place : La construction est terminée.
+  Ca ne ressemble pas totalement à ce qu'on avait commandé mais ça fera l'affaire. Avec l'idée de remettre la vignette
+  lvl10 et la version actuelle. Bien entendu, pour le dernier niveau, on change la blague ! On marque Enfin un
+  entrepreneur qui va survivre au chantier ! »). Dans les nouvelles du jour, sous « La Meule niveau 3 », la phrase
+  (`day-news.json`, `chantier_termine`) ; au dernier niveau du lieu, l'autre (`chantier_dernier_niveau`). Le Dortoir
+  aussi : sa qualité a un dernier niveau, ses places et les quartiers des lieutenants non. Le journal de bord reprend
+  la ligne et, sur sa page, **les deux vignettes** : le lieu à son dernier niveau (ce qu'on avait commandé), puis sa
+  version actuelle (`camp-buildings.json`, `image_niveau`, l'image de chaque niveau) ; une seule au dernier niveau,
+  aucune pour un lieu sans image (le Dortoir, le Labo…). Le bulletin garde la case d'attente de l'icône de Construction.
 - **Les salles, par bâtiment** (« il faut qu'on fasse un mini menu à onglet ou autre pour les batiments, pour voir les
   salles uniquement dans la page de leur batiment ») : un onglet par bâtiment, ses salles seules.
 - **Les bâtiments** : ceux qui ont un prix, ateliers du Village compris. **Le Dortoir**, en tête des bâtiments à
@@ -472,7 +482,10 @@ qu'elle entraîne, son prix ou la fin de son chantier, les esclaves en pied ; pe
 attendent et le pied le dit. Une salle s'ouvre dans le même parchemin : son titre, son niveau, sa phrase, « À
 l'entraînement » et son amélioration (« Ludus : niveau 4 requis » au-delà du bâtiment). Échap ferme la fenêtre, puis
 ramène d'une salle au bâtiment ; plus de « Retour au camp ». Une image ou un picto attendu a sa case d'attente, hachurée
-(les vignettes des salles, l'image de l'amélioration d'une salle ; les bâtiments ont la leur, Idan84/Mercenaires#1103).
+(l'image de l'amélioration d'une salle ; les bâtiments ont la leur, Idan84/Mercenaires#1103). Les vignettes des salles
+sont celles des listes de Construction, pour tous les bâtiments à salles (Idan, 2027-01-01 : « Les miniatures des salles
+derniers niveaux partout ou on peut construire ou ameillorer » ; `camp-buildings.json`, `image_construction`) : l'École,
+le Ludus, l'Académie de la survie et le Cercle des Fines Lames ; la case d'attente pour une salle encore sans image.
 Rien sous le nom du parchemin (Idan, 2026-12-27 : « Vire la ligne sous le nom ») : ce que fait le niveau (les
 déserteurs repérés par la Tour de guet, la paie des gardes du corps au Cercle) reste au journal et à la ligne d'état de
 la Construction. Sous « Améliorer », ce que le niveau suivant apporte (la brique « Améliorer », ci-dessous). Le Ludus d'abord, puis ceux qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux

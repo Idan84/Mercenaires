@@ -112,10 +112,12 @@ function campPlansLabel(c,parent){
 }
 // La fenêtre « Construction des salles » d'un bâtiment à salles (l'École de magie, les bâtiments d'entraînement), à droite
 // de son parchemin : chaque salle à construire, sa vignette, son prix ou la fin de son chantier ; les esclaves en pied.
-// La vignette : la salle à son dernier niveau, même pour bâtir le premier (Idan, 2026-12-26 : « c'est l'effet Big Mac ») ;
-// sans image encore, la case d'attente. Une salle à la fois : pendant un chantier, les autres attendent. close :
-// l'attribut qui la ferme ; vignette(row) : l'adresse de l'image ; sub(row) : la ligne sous son nom (ce qu'elle entraîne).
-function campPlansWindow(c,codes,{close,parent,vignette=()=>"",sub=()=>""}){
+// La vignette : la salle à son dernier niveau, même pour bâtir le premier (Idan, 2026-12-26 : « c'est l'effet Big Mac » ;
+// 2027-01-01 : « Les miniatures des salles derniers niveaux partout ou on peut construire ou ameillorer »), la même que
+// dans les listes de Construction (camp-buildings.json, image_construction) ; sans image encore, la case d'attente. Une
+// salle à la fois : pendant un chantier, les autres attendent. close : l'attribut qui la ferme ; sub(row) : la ligne sous
+// son nom (ce qu'elle entraîne).
+function campPlansWindow(c,codes,{close,parent,vignette=row=>row.image_construction||"",sub=()=>""}){
   const rules=campaignRules(),busy=parent?rules.roomInWork?.(c,parent):null;
   const lines=codes.map(code=>{
     const row=rules.campBuildingRow(code),work=rules.buildingWork(c,code),line=sub(row),src=vignette(row);
@@ -997,6 +999,32 @@ function logCampBuildings(list){
     const effect=campBuildingEffectText(b.code,campaignRules().campBuildingEffects(game.campaign));
     tavernLog(`${b.name} : niveau ${fmt(b.level)} terminé${effect?" ("+effect+")":""}.`,"turn");
   }
+}
+
+// La blague « Big Mac » (Idan, 2027-01-01 : « Quand un batiment ou un salle est construit ou ameilloré dans les
+// notifications ou dans le journal, on ajoute, là où on a de la place : La construction est terminée. […] Avec l'idée de
+// remettre la vignette lvl10 et la version actuelle. Bien entendu, pour le dernier niveau, on change la blague ! ») : la
+// phrase du chantier terminé (day-news.json), l'autre quand le lieu atteint son dernier niveau. Le dortoir aussi : sa
+// qualité a un dernier niveau (dormitory-quality.json) ; ses places et les quartiers des lieutenants, non.
+function campBuildJoke(code,level,day){
+  const row=campaignRules().campBuildingRow(code);
+  return dayPhrase(row&&level>=Number(row.niveaux)?"chantier_dernier_niveau":"chantier_termine",day);
+}
+function dormitoryBuildJoke(built,day){
+  const top=Math.max(...(game.referenceData?.dormitoryQuality?.rows||[]).map(row=>Number(row.niveau)||0));
+  const last=built.kind==="dormitory_quality"&&built.level>=top;
+  return dayPhrase(last?"chantier_dernier_niveau":"chantier_termine",day);
+}
+// L'image d'un lieu à un niveau (camp-buildings.json, image_niveau : {n}, ou {nn} sur deux chiffres) ; sans, "".
+function campLevelImage(row,level){
+  const n=Math.max(1,Math.min(Number(row?.niveaux)||1,Math.round(Number(level)||1)));
+  return row?.image_niveau?row.image_niveau.replace("{nn}",String(n).padStart(2,"0")).replace("{n}",String(n)):"";
+}
+// Les vignettes du chantier terminé : le lieu à son dernier niveau (ce qu'on avait commandé), puis sa version actuelle ;
+// une seule au dernier niveau, aucune sans image.
+function campBuildArt(code,level){
+  const row=campaignRules().campBuildingRow(code);
+  return [row?.image_construction||"",campLevelImage(row,level)].filter((src,i,all)=>src&&all.indexOf(src)===i);
 }
 
 // Journal du matin : le chantier terminé.

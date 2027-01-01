@@ -1,5 +1,5 @@
 {
-  "description": "Notification du jour (Idan, 2026-10-31) : phrases de la fenêtre qui s'ouvre à chaque nouvelle journée (prototype-web/day-news-ui.js). Une phrase est tirée parmi les variantes de chaque liste, la même pour une journée donnée ; ajouter des variantes ici suffit. Au camp (Idan, 2026-12-01 : « on nous parle un peu plus de ce qui s'est passé ») : {prenom}, {sort}, {monture}, {armure}, {lieu}, {n} ; {masculin|féminin} selon le mercenaire.",
+  "description": "Notification du jour (Idan, 2026-10-31) : phrases de la fenêtre qui s'ouvre à chaque nouvelle journée (prototype-web/day-news-ui.js). Une phrase est tirée parmi les variantes de chaque liste, la même pour une journée donnée ; ajouter des variantes ici suffit. Au camp (Idan, 2026-12-01 : « on nous parle un peu plus de ce qui s'est passé ») : {prenom}, {sort}, {monture}, {armure}, {lieu}, {n} ; {masculin|féminin} selon le mercenaire. Au chantier terminé d’un bâtiment ou d’une salle (Idan, 2027-01-01, sa blague « Big Mac ») : chantier_termine, puis chantier_dernier_niveau quand il atteint son dernier niveau (« Bien entendu, pour le dernier niveau, on change la blague ! »).",
   "calme": [
     "Rien à signaler aujourd’hui."
   ],
@@ -58,5 +58,11 @@
   "ressources": [
     "Le travail rapporte",
     "Le travail du jour rapporte"
+  ],
+  "chantier_termine": [
+    "La construction est terminée. Ça ne ressemble pas totalement à ce qu’on avait commandé mais ça fera l’affaire."
+  ],
+  "chantier_dernier_niveau": [
+    "Enfin un entrepreneur qui va survivre au chantier !"
   ]
 }

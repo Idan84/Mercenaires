@@ -106,7 +106,7 @@ assert.equal(rules.armorStudy.canStudy(state,c).reason,"Il doit s’entraîner �
 assert.equal(rules.poisonStudy.canStudy(state,c).reason,"Il doit travailler au Labo d’alchimie.");
 assert.deepEqual(rules.miners.canSend(state,c).ok,true);
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.equal(rules.departExpedition(state,[c.id,d.id,e.id]).ok,true,"il part en mission demain matin");
+assert.equal(rules.departExpedition(state,[c.id,d.id,e.id,state.company.captainId]).ok,true,"il part en mission demain matin");
 assert.equal(rules.expeditionOf(state,c.id)?.status,"scheduled");
 
 // 3. campaign.js ne relie plus les activités deux à deux.

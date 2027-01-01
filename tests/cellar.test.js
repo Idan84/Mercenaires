@@ -67,7 +67,9 @@ const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>
 const cellar=rules.cellarRules;
 assert.ok(cellar&&rules.applyCellarFight);
 const captain=generator.createCaptain({id:1});
-const state=rules.createCampaign({captain,squad:[2,3,4,5,6,7].map(id=>generator.createMercenary({id,captain}))});
+// Sans Cruxor, mercenaire et intendant dès le jour 1 (Idan, 2027-01-01) : ce test compte la compagnie de départ.
+const withoutCruxor=s=>{ s.company.roster=s.company.roster.filter(m=>m.unique!=="cruxor"); s.company.intendantId=null; delete s.company.intendantSince; return s; };
+const state=withoutCruxor(rules.createCampaign({captain,squad:[2,3,4,5,6,7].map(id=>generator.createMercenary({id,captain}))}));
 state.company.gold=10000;
 assert.equal(cellar.draw(state),null,"pas de cave avant sa construction");
 assert.deepEqual(rules.nextBuildingLevel(state,"cellar"),{code:"cellar",name:"La Cave",level:1,gold:300,wood:100,stone:20,days:2});
@@ -106,7 +108,7 @@ for(let i=0;i<20;i++){
 }
 // Moins de deux : pas de bagarre.
 {
-  const lonely=rules.createCampaign({captain:generator.createCaptain({id:50}),squad:[51,52].map(id=>generator.createMercenary({id,captain}))});
+  const lonely=withoutCruxor(rules.createCampaign({captain:generator.createCaptain({id:50}),squad:[51,52].map(id=>generator.createMercenary({id,captain}))}));
   lonely.company.camp={...(lonely.company.camp||{}),buildings:{...(lonely.company.camp?.buildings||{}),cellar:{level:1,construction:null}}};
   lonely.company.roster[1].recovery={kind:"wounded",daysLeft:5};
   assert.equal(cellar.draw(lonely).none,true,"un seul disponible");

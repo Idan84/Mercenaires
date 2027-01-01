@@ -20,7 +20,7 @@ const R=file=>require(path.join(ROOT,"game-core",file));
 // Les données.
 const D=reference.oldSteward,M=D.mercenaire;
 assert.deepEqual([M.peuple,M.culture,M.origine,M.alignement],["Humain","Cités libres","Érudit","Loyal neutre"]);
-assert.deepEqual([M.part_des_valeurs,M.salaire,M.prime,M.aptitudes],[0.5,10,0,["Immortel"]]);
+assert.deepEqual([M.part_des_valeurs,M.salaire,M.prime,M.part_du_butin,M.aptitudes],[0.5,10,0,1,["Immortel"]]);
 // L'aptitude Immortel (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel. On ajoute cette compétence chez
 // Cruxor et le tag qui va avec. Ca permettra de réutiliser ça pour des personnages spéciaux de campagne ») : jamais tirée.
 const skill=reference.skills.rows.find(r=>r.nom==="Immortel");
@@ -51,18 +51,25 @@ const steward=R("steward.js").createStewardRules({reference,random:()=>0});
 const captain=base.createCaptain({id:1});
 const state=rules.createCampaign({captain,squad:[2,3,4].map(id=>base.createMercenary({id,captain}))});
 
-// Le dortoir plein : il reste quand même.
-state.company.camp.dormitoryCapacity=rules.dormitoryUsed(state);
-const sizeBefore=state.company.roster.length;
-const intendant=state.company.roster.find(m=>m.id!==captain.id);
-const offer=steward.offer(state,intendant.id);
-assert.equal(offer.oldRetired,true,"il quitte le poste");
-const cruxor=rules.enlistOldSteward(state);
-assert.ok(cruxor,"il rejoint la compagnie");
-assert.equal(state.company.roster.length,sizeBefore+1);
-assert.ok(rules.dormitoryUsed(state)>state.company.camp.dormitoryCapacity,"même si le dortoir déborde");
-assert.equal(state.company.oldSteward.memberId,cruxor.id);
+// Dès le jour 1 (Idan, 2027-01-01 : « L'intendant est un officier et cruxor rejoint toutes les compagnies dès le jour 1 !
+// Salaire à 10 PO et 1% ! ») : mercenaire et intendant ; l'ancien intendant hors compagnie n'apparaît plus.
+const cruxor=state.company.roster.find(m=>m.unique==="cruxor");
+assert.ok(cruxor,"il est dans la compagnie");
+assert.equal(state.company.roster.length,5,"le capitaine, les trois recrues et lui");
+assert.deepEqual([state.company.intendantId,state.company.intendantSince],[cruxor.id,1],"intendant dès le jour 1");
+assert.deepEqual([steward.oldSteward.present(state),steward.personOf(state)],[false,cruxor]);
+assert.deepEqual([state.company.oldSteward.memberId,state.company.oldSteward.retiredDay],[cruxor.id,1]);
 assert.equal(rules.enlistOldSteward(state),null,"une seule fois");
+assert.deepEqual(cruxor.history.log.find(e=>e.kind==="joined"),{day:1,kind:"joined",initial:true,oldSteward:true});
+// Un officier : il mène une mission (chef de mission).
+assert.equal(rules.canLead(state,cruxor),true);
+// Remplacé, il reste comme mercenaire, sans poste.
+const intendant=state.company.roster.find(m=>m.id!==captain.id&&m!==cruxor);
+assert.equal(steward.offer(state,intendant.id).reason,"La compagnie a déjà un intendant.");
+assert.equal(steward.recall(state).ok,true);
+assert.deepEqual([steward.offer(state,intendant.id).ok,state.company.intendantId],[true,intendant.id]);
+assert.ok(state.company.roster.includes(cruxor),"il reste");
+assert.equal(rules.canLead(state,cruxor),false,"sans poste, il ne mène plus");
 
 // Son identité.
 assert.deepEqual([cruxor.name,cruxor.firstName,cruxor.familyName,cruxor.sex,cruxor.unique],["Cruxor Limortel","Cruxor","Limortel","M","cruxor"]);
@@ -97,7 +104,7 @@ assert.equal(cruxor.pv,cruxor.pvMax);
 assert.ok(cruxor.reputation<drawn.reputation,"sa réputation suit ses valeurs");
 
 // 10 PO, jamais renégociés ; disponible tout de suite.
-assert.deepEqual(cruxor.contract,{dailySalary:10,missionBonus:0,signedDay:state.day,joinDay:state.day,fixedSalary:true});
+assert.deepEqual(cruxor.contract,{dailySalary:10,missionBonus:0,missionShare:1,signedDay:1,joinDay:1,fixedSalary:true});
 assert.match(read("game-core/salary-review.js"),/\|\|m\.contract\?\.fixedSalary\) continue;/);
 
 // Il reste lui-même : sauvegarde, avatars et biographies complétés au chargement.
@@ -137,4 +144,4 @@ const ui=read("prototype-web/steward-ui.js");
 assert.match(ui,/if\(result\.oldRetired&&typeof campaignRules==="function"\) result\.oldMember=campaignRules\(\)\.enlistOldSteward\?\.\(game\.campaign\)\|\|null;/);
 assert.match(ui,/quitte l’Intendance et reste dans la compagnie, comme mercenaire\./);
 
-console.log("Cruxor Limortel : mercenaire quand on le remplace, la moitié d'une recrue, 10 PO, jets de mort réussis, blessures × 2 — OK");
+console.log("Cruxor Limortel : mercenaire et intendant dès le jour 1, la moitié d'une recrue, 10 PO et 1 %, jets de mort réussis, blessures × 2 — OK");

@@ -82,7 +82,7 @@ assert.equal(lumber.canSend(state,first).reason,"Il bûcheronne déjà.");
 assert.equal(rules.studyBusy(state,first),"Il part bûcheronner demain matin.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 // Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
-{ const leaving=rules.departExpedition(state,[first.id,second.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
+{ const leaving=rules.departExpedition(state,[first.id,second.id,state.company.captainId]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
 // Un blessé peut y être affecté : il garde son travail sans rien rapporter (plus bas).
 hurt.recovery={kind:"wounded",daysLeft:3};
@@ -175,7 +175,7 @@ assert.match(index,/<script src="lumber-ui\.js"><\/script>/);
 delete state.tavernBoard;
 state.missionBoard={offer:{id:"contrat-bois",code:"cleanup",distance:1}};
 assert.ok(lumber.entryOf(state,third.id),"il bûcheronne");
-const woodsman=rules.departExpedition(state,[third.id]);
+const woodsman=rules.departExpedition(state,[third.id,state.company.captainId]);
 assert.equal(woodsman.ok,true,woodsman.reason);
 const [departure]=rules.advanceTime(state,1);
 assert.ok(!departure.lumber.workers.some(w=>w.id===third.id),"le matin du départ, il ne travaille pas");

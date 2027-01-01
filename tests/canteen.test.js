@@ -52,7 +52,9 @@ assert.equal(rules.campBuildingRow("cellar")?.lieu,"taverne");
 
 const captain=generator.createCaptain({id:1});
 captain.people="Nain";
-const state=rules.createCampaign({captain,squad:[2,3,4].map(id=>generator.createMercenary({id,captain}))});
+// Sans Cruxor, mercenaire et intendant dès le jour 1 (Idan, 2027-01-01) : ce test compte la compagnie de départ.
+const withoutCruxor=s=>{ s.company.roster=s.company.roster.filter(m=>m.unique!=="cruxor"); s.company.intendantId=null; delete s.company.intendantSince; return s; };
+const state=withoutCruxor(rules.createCampaign({captain,squad:[2,3,4].map(id=>generator.createMercenary({id,captain}))}));
 state.company.gold=1e6;
 assert.deepEqual(rules.nextBuildingLevel(state,"canteen"),{code:"canteen",name:"La Cantine",level:1,gold:300,wood:100,stone:20,days:2});
 assert.equal(canteen.canteenOf(state),null,"pas de Cantine avant sa construction");

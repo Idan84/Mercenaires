@@ -663,8 +663,8 @@
           captainId:captain.id,
           roster:[captain,...squad],
           intendantId:null,
-          // Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12 ; old-steward.js) : là dès le premier jour, il part
-          // quand un mercenaire devient intendant.
+          // Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12 ; old-steward.js) : là dès le premier jour. Il est
+          // mercenaire et intendant dès le jour 1 (enlistOldSteward, plus bas).
           oldSteward:{since:1,retiredDay:null},
           medicId:null,
           directorId:null,
@@ -716,6 +716,15 @@
       // Les progrès partent d'ici : le capitaine et l'escouade de départ.
       if(progressRules) for(const m of state.company.roster) progressRules.start(m,state.day);
       if(ledgerRules) for(const m of state.company.roster) ledgerRules.start(m,state.day);
+      // Cruxor (Idan, 2027-01-01 : « L'intendant est un officier et cruxor rejoint toutes les compagnies dès le jour 1 !
+      // Salaire à 10 PO et 1% ! ») : mercenaire dès le jour 1, et intendant ; l'ancien intendant hors compagnie
+      // (old-steward.js, person) n'apparaît plus.
+      const cruxor=enlistOldSteward(state,{initial:true});
+      if(cruxor){
+        state.company.intendantId=cruxor.id;
+        state.company.intendantSince=state.day;
+        state.company.oldSteward.retiredDay=state.day;
+      }
       return state;
     }
 
@@ -1915,6 +1924,13 @@
       if(slot){ slot.offer=expedition.offer; slot.emptyUntil=null; delete slot.takenId; }
       return {ok:true,expedition,returned:Boolean(slot)};
     }
+    // Le chef de mission (Idan, 2027-01-01 : « Donner un intéret supplementaire aux officiers (lieutenant et tous les postes
+    // nommés) en obligeant un chef de mission, le capitaine ou un officier à minima ») : une mission du tableau ne part pas
+    // sans le capitaine ou un officier (roles.js : lieutenant, intendant, médecin, directeur de l'École, maîtres). Ni les
+    // chasses ni les gardes du corps (« Chasses et Garde du corps ne sont pas des missions pour moi »).
+    const LEADER_REASON="Il faut le capitaine ou un officier pour partir.";
+    const canLead=(state,m)=>Boolean(m)&&(m.id===state?.company?.captainId||Boolean(Roles?.officerKeyOf(state,m)));
+    const needsLeader=offer=>Boolean(offer)&&!offer.hunt&&offer.kind!=="bodyguard";
     function departExpedition(state,memberIds,offerId=null){
       const offer=boardOffer(state,{id:offerId,kind:"cleanup"});
       if(!offer) return {ok:false,reason:offerId==null?"Aucun contrat au tableau.":"Ce contrat n’est plus au tableau."};
@@ -1927,6 +1943,7 @@
       if(wounded) return {ok:false,reason:wounded.name+(she?" est blessée : elle":" est blessé : il")+" doit d’abord guérir."};
       const blocked=ids.map(id=>missionBlocker(state,{id})).find(Boolean);
       if(blocked) return {ok:false,reason:blocked};
+      if(needsLeader(offer)&&!rosterOf(state).some(m=>ids.includes(m.id)&&canLead(state,m))) return {ok:false,reason:LEADER_REASON};
       // Départ le lendemain matin, puis les jours de marche.
       const expedition={id:offer.id,offer,memberIds:ids,sent:ids.length,signedDay:state.day,departDay:state.day+1,arriveDay:state.day+1+offer.distance,status:"scheduled"};
       expeditionsOf(state).push(expedition);
@@ -2134,7 +2151,7 @@
     // renégocié. L'aptitude Immortel : ses jets de mort en mission sont toujours réussis, ses blessures durent deux fois
     // plus (mission-end.js). Données : old-steward.json,
     // mercenaire. Une seule fois : null s'il est déjà là ou s'il n'y a pas de quoi le créer.
-    function enlistOldSteward(state){
+    function enlistOldSteward(state,{initial=false}={}){
       const D=reference?.oldSteward,M=D?.mercenaire,old=state?.company?.oldSteward;
       if(!M||!generator?.createMercenary||!old||old.memberId!=null) return null;
       const id=state.nextId++;
@@ -2170,9 +2187,12 @@
         const armor=m.items.find(item=>item.itemType==="armor");
         m.equipment={...m.equipment,slots,...(armor?{armorClass:armor.category}:{})};
       }
-      m.contract={dailySalary:Number(M.salaire)||0,missionBonus:Number(M.prime)||0,signedDay:state.day,joinDay:state.day,fixedSalary:true};
+      // Sa part du butin (Idan, 2027-01-01 : « Salaire à 10 PO et 1% ! ») : notée pour les parts, qui remplaceront la
+      // prime (doc 09 §6).
+      m.contract={dailySalary:Number(M.salaire)||0,missionBonus:Number(M.prime)||0,missionShare:Number(M.part_du_butin)||0,
+        signedDay:state.day,joinDay:state.day,fixedSalary:true};
       rosterOf(state).push(m);
-      History.record(m,state.day,"joined",{initial:false,oldSteward:true});
+      History.record(m,state.day,"joined",{initial,oldSteward:true});
       if(progressRules) progressRules.start(m,state.day);
       if(ledgerRules) ledgerRules.start(m,state.day);
       old.memberId=m.id;
@@ -2389,7 +2409,7 @@
       busyReason,
       departScheduled,
       canAdvanceDay,
-      departExpedition,cancelExpedition,
+      departExpedition,cancelExpedition,LEADER_REASON,canLead,needsLeader,
       completeExpeditionCombat,
       dormitoryFree,
       dormitoryUsed,

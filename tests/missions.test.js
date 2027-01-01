@@ -388,6 +388,18 @@ assert.ok(!offers().includes(first)&&offers().length===campaign.boardSize(game),
 // l'attend ; après le combat, elle rentre en autant de jours avec l'or, les objets et les primes.
 const signed=offers()[2],signedSlot=campaign.tavernSlots(game)[2];
 assert.deepEqual(campaign.departExpedition(game,[2,3],"inconnu"),{ok:false,reason:"Ce contrat n’est plus au tableau."});
+// Le chef de mission (Idan, 2027-01-01 : « en obligeant un chef de mission, le capitaine ou un officier à minima ») : sans
+// le capitaine ni un officier, la mission ne part pas ; une chasse ou une garde du corps, si (« ne sont pas des missions
+// pour moi »).
+assert.deepEqual(campaign.departExpedition(game,[2,3],signed.id),{ok:false,reason:campaign.LEADER_REASON});
+assert.equal(campaign.LEADER_REASON,"Il faut le capitaine ou un officier pour partir.");
+assert.deepEqual([campaign.needsLeader(signed),campaign.needsLeader({hunt:true}),campaign.needsLeader({kind:"bodyguard"})],[true,false,false]);
+assert.deepEqual([campaign.canLead(game,captain),campaign.canLead(game,game.company.roster.find(m=>m.id===2))],[true,false]);
+game.company.intendantId=2;
+assert.equal(campaign.canLead(game,game.company.roster.find(m=>m.id===2)),true,"l'intendant est un officier");
+game.company.intendantId=null;
+game.company.lieutenantIds=[2,3];
+assert.equal(campaign.canLead(game,game.company.roster.find(m=>m.id===3)),true,"un lieutenant mène la mission");
 const departure=campaign.departExpedition(game,[2,3],signed.id);
 assert.ok(departure.ok);
 const trip=departure.expedition;
@@ -512,6 +524,7 @@ assert.equal(campaign.ensureHalvedMissionBonuses(halved),false,"une seule fois")
 // pas dans celle du premier.
 const twice=campaign.createCampaign({captain,squad:[80,81,82,83].map(id=>generator.createMercenary({id,captain}))});
 const [slotA,slotB]=campaign.tavernSlots(twice),offerA=slotA.offer,offerB=slotB.offer;
+twice.company.lieutenantIds=[80,82];
 const tripA=campaign.departExpedition(twice,[80,81],offerA.id),tripB=campaign.departExpedition(twice,[82,83],offerB.id);
 assert.ok(tripA.ok&&tripB.ok);
 assert.deepEqual([slotA.offer,slotB.offer],[null,null]);

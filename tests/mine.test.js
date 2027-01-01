@@ -71,7 +71,7 @@ assert.equal(lumber.canSend(state,first).ok,true);
 assert.equal(rules.studyBusy(state,first),"Il descend à la mine demain matin.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 // Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
-{ const leaving=rules.departExpedition(state,[first.id,third.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
+{ const leaving=rules.departExpedition(state,[first.id,third.id,state.company.captainId]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
 assert.equal(lumber.send(state,third.id).accepted,true);
 // Plein : au niveau 1, une place pour deux mineurs (le temps du test ; 3 places au niveau 2).

@@ -208,6 +208,18 @@ Données : `data/reference/one-shot-missions.json`.
   Archers, Guerriers et Assassins 15 chacun.
 - **Escouade** : 1 à 20 mercenaires ; l'écran de choix affiche le coût des primes si tous reviennent et les jours de
   marche.
+- **Chef de mission** (Idan, 2027-01-01 : « Donner un intéret supplementaires aux officiers (lieutenant et tous les
+  postes nommés) en obligeant un chef de mission, le capitaine ou un officier à minima ») : une mission du tableau ne
+  part pas sans **le capitaine ou un officier** dans l'escouade. Il suffit d'en avoir un ; rien à désigner.
+  - **Les officiers** : les lieutenants, l'intendant (Cruxor dès le jour 1, doc 11), le médecin, le directeur de
+    l'École et les maîtres (`roles.js`, `officerKeyOf`). Leur nombre grossira avec les chefs de bâtiment.
+  - **Pas pour** les chasses ni les gardes du corps (Idan : « Chasses et Garde du corps ne sont pas des missions pour
+    moi »).
+  - **Le revers** : un officier en mission garde son poste sans y travailler, et il peut mourir au combat.
+  - **L'écran d'escouade** (Idan : « on fait un filtre Officiers. On précise qu'il faut un officier pour partir en
+    mission sinon le bouton lancer la mission est grisé ») : l'onglet « Officiers » après « Tous » ; sans chef,
+    « Partir demain » est grisé, et la règle s'affiche sous le bouton et au survol.
+  - Code : `campaign.js` (`canLead`, `needsLeader`, `LEADER_REASON`), `mission.js` (`missionNeedsLeader`).
 - **Mission programmée** (Idan, 2026-10-30 : « on doit pouvoir encore leur parler et les équiper. C'est
   fondamental. ») : signée, l'escouade reste au camp jusqu'au lendemain matin ; on peut l'équiper et lui parler, elle
   recharge son mana la nuit, mais ne prend aucune autre mission et ne devient pas intendant. Jusqu'au départ, « Annuler

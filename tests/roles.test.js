@@ -138,7 +138,7 @@ assert.deepEqual(role(d),["work","guard"]);
 assert.equal(rules.roleName(state,d),"Garde du corps");
 delete state.tavernBoard;
 state.missionBoard={offer:{id:"contrat-garde",code:"cleanup",distance:1}};
-{ const go=rules.departExpedition(state,[d.id]); assert.equal(go.ok,true,go.reason); }
+{ const go=rules.departExpedition(state,[d.id,state.company.captainId]); assert.equal(go.ok,true,go.reason); }
 rules.advanceTime(state,1);
 assert.deepEqual([role(d),d.missionRole,rules.guardContracts(state).length],[null,undefined,0]);
 

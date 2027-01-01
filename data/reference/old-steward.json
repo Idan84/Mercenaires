@@ -69,6 +69,7 @@
     "part_des_valeurs": 0.5,
     "salaire": 10,
     "prime": 0,
+    "part_du_butin": 1,
     "aptitudes": [
       "Immortel"
     ],

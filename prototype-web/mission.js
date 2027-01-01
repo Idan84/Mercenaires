@@ -978,14 +978,29 @@ const missionChoiceDays=n=>typeof missionDays==="function"?missionDays(n):n+" jo
 const MISSION_CHOICE_TABS=4;
 const missionSearchKey=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 
+// Le chef de mission (Idan, 2027-01-01 : « Dans l'onglet de selection d'escouade, on fait un filtre Officiers. On précise
+// qu'il faut un officier pour partir en mission sinon le bouton lancer la mission est grisé ») : la règle est celle de
+// campaign.js (canLead, needsLeader) ; l'onglet « Officiers » montre le capitaine et les officiers. Ni les chasses ni les
+// gardes du corps.
+const MISSION_LEADER_FILTER="@officiers";
+function missionNeedsLeader(sel){
+  const rules=game.campaign?campaignRules():null;
+  return Boolean(sel?.contract&&!sel.bodyguard&&rules?.needsLeader?.(sel.contract));
+}
+function missionCanLead(c){
+  const rules=game.campaign?campaignRules():null;
+  return Boolean(rules?.canLead?.(game.campaign,c));
+}
+
 // La galerie, les tags et l'escouade.
 function renderMissionChoice(list,{error=""}={}){
   const sel=game.missionSelect;
   const lists=typeof mercenaryTagLists==="function"?mercenaryTagLists(list):new Map();
   const tagsOf=c=>(lists.get(c)||[]).map(t=>t.id);
+  const leads=missionNeedsLeader(sel);
   $("mission-select-list").innerHTML=list.map(c=>{
     const state=sel.state(c);
-    return `<label class="mission-pick" data-hover-card="${c.id}" data-tags="${esc(tagsOf(c).join(" "))}" data-name="${esc(missionSearchKey(c.name))}">
+    return `<label class="mission-pick" data-hover-card="${c.id}" data-tags="${esc(tagsOf(c).join(" "))}" data-name="${esc(missionSearchKey(c.name))}"${leads&&missionCanLead(c)?" data-leader":""}>
       <input type="checkbox" value="${c.id}" ${sel.order.includes(c.id)?"checked":""}>
       <span class="mission-pick-portrait">${renderAvatar(c,{variant:"compact",kind:"portrait"})}<i class="mission-pick-add" aria-hidden="true"></i></span>
       <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" data-bulle="Voir la fiche">${esc(c.name)}</button>
@@ -999,7 +1014,8 @@ function renderMissionChoice(list,{error=""}={}){
   const order=[...count.keys()].sort((a,b)=>count.get(b)-count.get(a));
   const main=order.slice(0,MISSION_CHOICE_TABS),others=order.slice(MISSION_CHOICE_TABS);
   const tab=(id,label,extra="")=>`<button type="button" class="mission-tab${extra}" data-tag-filter="${esc(id)}" aria-pressed="${id===""}">${esc(label)}</button>`;
-  $("mission-select-tags").innerHTML=!order.length?"":tab("","Tous")
+  $("mission-select-tags").innerHTML=!order.length&&!leads?"":tab("","Tous")
+    +(leads?tab(MISSION_LEADER_FILTER,"Officiers"):"")
     +main.map(id=>tab(id,names.get(id))).join("")
     +(others.length?`<span class="mission-tabs-more"><button type="button" class="mission-tab mission-tab--more" aria-expanded="false" aria-haspopup="true">Autres compétences</button>
       <span class="mission-tabs-menu" hidden>${others.map(id=>tab(id,names.get(id))).join("")}</span></span>`:"");
@@ -1007,8 +1023,6 @@ function renderMissionChoice(list,{error=""}={}){
   $("mission-select-error").textContent=error;
   $("cancel-mission-select-btn").textContent=sel.detailId?"‹ Retour à l’annonce":"‹ Retour";
   $("start-mission-btn").textContent=sel.contract||sel.bodyguard?"Partir demain":"Lancer la mission";
-  // Au jour J, on organise J+1 (doc 16) : jusqu'au matin, « Annuler le départ » sur l'annonce.
-  $("mission-squad-note").textContent=sel.contract||sel.bodyguard?"D’ici demain matin, le départ peut encore être annulé.":"";
   updateMissionSelectionCount();
   $("mission-select-dialog").showModal();
   game.missionSelect.page=0;
@@ -1062,7 +1076,8 @@ function refreshMissionRoster(){
   let shown=0;
   document.querySelectorAll("#mission-select-list .mission-pick").forEach(card=>{
     const input=card.querySelector("input");
-    card.hidden=order.includes(Number(input?.value))||Boolean(tag)&&!card.dataset.tags.split(" ").includes(tag)||Boolean(search)&&!card.dataset.name.includes(search);
+    const outOfTab=tag===MISSION_LEADER_FILTER?!("leader" in card.dataset):Boolean(tag)&&!card.dataset.tags.split(" ").includes(tag);
+    card.hidden=order.includes(Number(input?.value))||outOfTab||Boolean(search)&&!card.dataset.name.includes(search);
     if(!card.hidden) shown++;
   });
   const empty=document.querySelector("#mission-select-list .mission-roster-empty");
@@ -1304,10 +1319,17 @@ function updateMissionSelectionCount(event){
   }
   const {min,max,contract,bodyguard,order:ids}=sel;
   $("mission-select-count").textContent=ids.length+" / "+max;
-  $("start-mission-btn").disabled=ids.length<min||ids.length>max;
+  const start=$("start-mission-btn");
+  start.disabled=ids.length<min||ids.length>max;
   renderMissionSquad();
   refreshMissionRoster();
   const chosen=ids.map(id=>allCharacters().find(c=>c.id===id)).filter(Boolean);
+  // Sans le capitaine ni un officier, le bouton est grisé, la règle dessous et au survol. Sinon, au jour J, on organise
+  // J+1 (doc 16) : jusqu'au matin, « Annuler le départ » sur l'annonce.
+  const reason=missionNeedsLeader(sel)&&!chosen.some(missionCanLead)?campaignRules().LEADER_REASON:"";
+  if(reason){ start.setAttribute("aria-disabled","true"); start.dataset.bulle=reason; }
+  else{ start.removeAttribute("aria-disabled"); delete start.dataset.bulle; }
+  $("mission-squad-note").textContent=reason||(contract||bodyguard?"D’ici demain matin, le départ peut encore être annulé.":"");
   // Les fatigués de l'escouade : ceux qui le seront encore au combat, ceux qui se reposent en route.
   const tired=chosen.filter(c=>c.recovery?.kind==="fatigued"),fatigue=$("mission-squad-fatigue");
   if(tired.length&&!bodyguard){
@@ -1326,6 +1348,7 @@ function updateMissionSelectionCount(event){
 }
 
 function startMissionFromSelection(){
+  if($("start-mission-btn").getAttribute("aria-disabled")==="true") return;
   const {min,max,contract}=game.missionSelect||{min:3,max:3,contract:null};
   const ids=[...document.querySelectorAll("#mission-select-list input:checked")].map(x=>Number(x.value));
   if(ids.length<min||ids.length>max) return;

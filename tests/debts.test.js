@@ -69,7 +69,9 @@ const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>
   progression:Progression.createProgressionRules({reference}),random:()=>0.5});
 assert.ok(rules.debtRules,"les dettes sont branchées");
 const captain=generator.createCaptain({id:1});
-const game=rules.createCampaign({captain,squad:[2,3,4,5].map(id=>generator.createMercenary({id,captain,forcedPeople:"Humain"}))});
+// Sans Cruxor, mercenaire et intendant dès le jour 1 (Idan, 2027-01-01) : ce test compte la compagnie de départ.
+const withoutCruxor=s=>{ s.company.roster=s.company.roster.filter(m=>m.unique!=="cruxor"); s.company.intendantId=null; delete s.company.intendantSince; return s; };
+const game=withoutCruxor(rules.createCampaign({captain,squad:[2,3,4,5].map(id=>generator.createMercenary({id,captain,forcedPeople:"Humain"}))}));
 const [boss,m2,m3,m4,m5]=game.company.roster;
 for(const [m,salary] of [[m2,40],[m3,30],[m4,20],[m5,10]]) m.contract.dailySalary=salary;
 const list=()=>rules.debtRules.list(game).map(e=>[e.id,e.amount]);
@@ -182,7 +184,7 @@ assert.deepEqual(api.debtDialogue(game).options,[],"quand tout est payé");
 // 4. Les rentrées avant les dépenses (Idan, 2026-12-01 : « fais les rentrées avant les dépenses, c'est plus simple ») :
 // l'acompte d'une garde du corps qui part ce matin arrive avant la paie ; la caisse vide la veille ne crée pas de dette.
 {
-  const g=rules.createCampaign({captain:generator.createCaptain({id:101}),squad:[102,103].map(id=>generator.createMercenary({id,captain,forcedPeople:"Humain"}))});
+  const g=withoutCruxor(rules.createCampaign({captain:generator.createCaptain({id:101}),squad:[102,103].map(id=>generator.createMercenary({id,captain,forcedPeople:"Humain"}))}));
   const [,a1,a2]=g.company.roster;
   a1.contract.dailySalary=60;a2.contract.dailySalary=40;
   g.company.gold=0;

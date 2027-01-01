@@ -393,7 +393,19 @@ assert.doesNotMatch(choice, /unavailable|"disabled"|profile\?\.type|maxHp|c\.peo
 // Les tags (Idan, 2026-11-22 ; doc 20 §12) : « Tous » (éteint à l'ouverture), puis ceux de l'atelier que portent les
 // mercenaires de la galerie, les plus portés d'abord, au-delà de quatre dans « Autres compétences » (Idan, 2026-11-22).
 assert.match(choice, /const lists=typeof mercenaryTagLists==="function"\?mercenaryTagLists\(list\):new Map\(\);/);
-assert.match(choice, /tab\("","Tous"\)\s*\+main\.map\(id=>tab\(id,names\.get\(id\)\)\)/);
+assert.match(choice, /tab\("","Tous"\)\s*\+\(leads\?tab\(MISSION_LEADER_FILTER,"Officiers"\):""\)\s*\+main\.map\(id=>tab\(id,names\.get\(id\)\)\)/);
+// Le chef de mission (Idan, 2027-01-01 : « on fait un filtre Officiers. On précise qu'il faut un officier pour partir en
+// mission sinon le bouton lancer la mission est grisé ») : l'onglet « Officiers » (capitaine et officiers, campaign.js
+// canLead), pour une mission seulement (needsLeader) ; sans chef, le bouton grisé, la règle dessous et au survol.
+assert.match(missionJs, /const MISSION_LEADER_FILTER="@officiers";/);
+assert.match(missionJs, /rules\?\.needsLeader\?\.\(sel\.contract\)/);
+assert.match(missionJs, /rules\?\.canLead\?\.\(game\.campaign,c\)/);
+assert.match(choice, /\$\{leads&&missionCanLead\(c\)\?" data-leader":""\}/);
+assert.match(missionJs, /tag===MISSION_LEADER_FILTER\?!\("leader" in card\.dataset\)/);
+assert.match(missionJs, /const reason=missionNeedsLeader\(sel\)&&!chosen\.some\(missionCanLead\)\?campaignRules\(\)\.LEADER_REASON:"";/);
+assert.match(missionJs, /if\(reason\)\{ start\.setAttribute\("aria-disabled","true"\); start\.dataset\.bulle=reason; \}/);
+assert.match(missionJs, /\$\("mission-squad-note"\)\.textContent=reason\|\|/);
+assert.match(missionJs, /if\(\$\("start-mission-btn"\)\.getAttribute\("aria-disabled"\)==="true"\) return;/);
 assert.match(missionJs, /const MISSION_CHOICE_TABS=4;/);
 assert.match(choice, />Autres compétences<\/button>/);
 assert.match(missionJs, /picked\?picked\.textContent:"Autres compétences"/);

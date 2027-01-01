@@ -722,8 +722,9 @@ ValeurVue  = Valeur × (1 + Biais)
 | Mauvais | 25 | 40 | 30 % |
 | Nul | 0 | 30 | 45 % |
 
-- **Cruxor Limortel** reste celui du doc 11 (chaque mercenaire l'apprécie comme le capitaine), avec **30 d'Intendance**
-  (Idan, 2026-11-22 ; 10 avant). Il n'a pas d'Intelligence : 50 pour la formule.
+- **Cruxor Limortel** : **30 d'Intendance** (Idan, 2026-11-22 ; 10 avant). Mercenaire et intendant dès le jour 1
+  (doc 11), il tague avec sa propre Intelligence et l'affinité de chacun envers lui, comme un intendant nommé. L'ancien
+  intendant hors compagnie (50 d'Intelligence, l'affinité du capitaine) n'apparaît plus.
 - **Un tirage par couple intendant / mercenaire** (taille et sens), gardé tant que rien ne change ; on retire quand le
   mercenaire change d'étoile de réputation ou quand on change d'intendant. La taille est tirée entre 0 et l'erreur au plus
   (Idan, 2026-11-22 : « sinon le biais sera trop marqué… je veux qu'il diffère pour chaque mercenaire ») : un mauvais
@@ -742,7 +743,7 @@ ValeurVue  = Valeur × (1 + Biais)
 ### Ce que JC a dû préciser en codant (à valider par Idan)
 
 - **Le capitaine** est décrit par l'intendant comme les mercenaires (il est dans « le meilleur de la compagnie »).
-- **Sans intendant** (Cruxor parti et personne au poste) : aucun tag ne s'affiche (Idan, 2026-11-22).
+- **Sans intendant** (personne au poste) : aucun tag ne s'affiche (Idan, 2026-11-22).
 - **La fiche du candidat** (Idan, 2026-11-22) : « C'est normalement la fiche au survol avec des ? quand on ne connait pas
   les infos. En lui parlant, en parlant à l'aubergiste ou à l'intendant, on doit remplir les cases » (doc 14 §6 bis).
 - **Les écoles de magie** comptent comme des compétences (elles reçoivent le biais). **La réserve de mana** aussi

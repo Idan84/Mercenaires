@@ -1327,7 +1327,7 @@ onglet par grande catégorie, ses catégories en accordéon.
 
 **L'écran, V4 de Chatty (PR 987, validée par Idan le 2026-12-23).** Le fond est l'une des 15 salles illustrées, choisie
 par le niveau de renommée de la compagnie ; il ne dépend pas du stock. À gauche, un parchemin comme celui du dortoir :
-l'intendant (Cruxor a son portrait), « Lui parler », « Nommer un intendant », puis Réserves, Salaires et travail et
+l'intendant (Cruxor dès le jour 1), « Lui parler », « Nommer un intendant », puis Réserves, Salaires et travail et
 Réunion du Comex (à venir, inactive). Pas de bouton retour (Idan, 2026-12-23 : « on peut le retirer vu qu'on a la barre
 de menu ») ; une fenêtre ouverte prend toute la place, parchemin compris (« en grand ça le va »). Ses lignes ouvrent
 des fenêtres :
@@ -1340,8 +1340,7 @@ des fenêtres :
 - **Salaires et travail** : le registre de la Politique sociale, le seul curseur des blessés
   ([doc 09](/design/#doc=09-reputation-renown-and-salaries.md) §7).
 - **La discussion** avec l'intendant prend la boîte des conversations de la fiche. « Quelles sont nos dettes ? » donne
-  le reste à verser et un remboursement par créancier ; les évaluations, la retraite de Cruxor et le retrait du poste
-  restent.
+  le reste à verser et un remboursement par créancier ; les évaluations et le retrait du poste restent.
 
 ### Stock d'armes de départ (Idan, 2026-10-23)
 
@@ -1488,21 +1487,22 @@ infobulles ») : un seul panneau peint (`assets/fiche/camp/etabli.webp`).
 Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-conseil` sont retirées) ; données :
 `prototype-web/full-sheet-ui.js` (`ficheCamp`) et `full-sheet-view.js` (`ficheAtelier`).
 
-#### Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12)
+#### Cruxor Limortel, l'intendant du premier jour (Idan, 2026-11-12 et 2027-01-01)
 
 « Un vieux qui […] veut juste partir à la retraite, et qui demande en permanence à être remplacé. » Données :
 `data/reference/old-steward.json`.
 
-- **Là dès le premier jour**, avec **30 d'Intendance** (Idan, 2026-11-22 ; 10 avant) ; il fait tout ce que fait un intendant (candidats, échanges,
-  apprentissages, prix des marchands, et il décrit les mercenaires pour leurs tags, doc 20 §12).
-- **Ce n'est pas un mercenaire** : ni salaire, ni place au dortoir, ni fiche, ni mission.
-- **Affinité** : chaque mercenaire (et chaque marchand) l'apprécie exactement comme le capitaine.
-- **Il demande à partir, mais n'ose pas de lui-même** : seulement quand on lui parle, en fin de phrase (« Vous savez, je
-  pensais à ma retraite et… »).
+- **Mercenaire et intendant dès le jour 1** (Idan, 2027-01-01 : « L'intendant est un officier et cruxor rejoint
+  toutes les compagnies dès le jour 1 ! Salaire à 10 PO et 1% ! »), avec **30 d'Intendance** (Idan, 2026-11-22 ; 10
+  avant). Il fait tout ce que fait un intendant (candidats, échanges, apprentissages, prix des marchands, et il décrit
+  les mercenaires pour leurs tags, doc 20 §12). Officier, il peut mener une mission (doc 17 §11).
+- **Avant le 2027-01-01**, il n'était pas un mercenaire (ni salaire, ni place au dortoir, ni fiche, ni mission) ;
+  chaque mercenaire l'appréciait comme le capitaine, et il ne rejoignait la compagnie qu'une fois remplacé. Ses
+  répliques de retraite (« Vous savez, je pensais à ma retraite et… ») et d'adieu (`talk`, validées par Idan le
+  2026-12-24) restent dans les données, mais ne s'affichent plus : à décider.
 - **Remplacé, il reste comme mercenaire** (Idan, 2026-12-24 : « Je l'aime bien ! […] si on le retire de
-  l'intendance, on le garde comme mercenaire ! ») : dès qu'un mercenaire est nommé, il fait ses adieux au poste (il ne
-  le reprend pas tout seul si le nouvel intendant le perd ou meurt) et rejoint la compagnie le jour même, **même si le
-  dortoir est plein**. Ses trois répliques d'adieu (`talk.farewell`) ont été validées par Idan le 2026-12-24.
+  l'intendance, on le garde comme mercenaire ! ») : on lui retire le poste, puis on nomme le nouvel intendant ; lui
+  reste dans la compagnie, sans poste.
   - **Son identité** : Humain des Cités libres, Érudit, Loyal neutre ; son nom ; son avatar en guerrier (Idan :
     « L'avatar de Cruxor en guerrier ! » ; `assets/intendance/cruxor-guerrier.webp`, carré, et
     `cruxor-guerrier-pied.webp`, 9:16) ; pas de biographie tirée. L'intendant garde son portrait (`cruxor.webp`).
@@ -1512,7 +1512,8 @@ Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-
   - **« Une fiche de soldat très mauvais »** : une recrue de niveau 1 tirée normalement, puis **toutes ses valeurs
     divisées par 2** (caractéristiques, compétences, résistances ; « La moitié d'une recrue ») ; il garde **30
     d'Intendance**. PV, mana et réputation suivent ces valeurs.
-  - **10 PO de salaire**, fixe : jamais renégocié ; pas de prime de mission.
+  - **10 PO de salaire**, fixe : jamais renégocié ; pas de prime de mission ; **1 % de part du butin**
+    (`part_du_butin`), pour les parts qui remplaceront la prime (doc 09 §6).
   - **L'aptitude Immortel** et son tag (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel. On ajoute
     cette compétence chez Cruxor et le tag qui va avec ») ; doc 03, « Physiologie », et doc 20.
   - **Il réussit tous ses jets de mort en mission**, même relevé en zombie (« Il survit quand même ») : il rentre

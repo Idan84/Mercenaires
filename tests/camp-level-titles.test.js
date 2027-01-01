@@ -11,9 +11,9 @@ const dormitory=require("../data/reference/dormitory-quality.json").rows;
 assert.equal(data.row_count,data.rows.length);
 assert.deepEqual(data.columns.map(c=>c.key),["code","niveau","titre"]);
 for(const r of data.rows) assert.deepEqual(Object.keys(r),["code","niveau","titre"]);
-// Un titre par niveau de chaque lieu améliorable (la Cave de la Taverne, à niveau unique, n'en a pas). L'Enchanteur, qui
-// vient d'avoir ses 10 niveaux (Idan, 2027-01-01), attend les siens (Chatty) : le texte d'attente d'ici là.
-const WAITING=["enchanter"];
+// Un titre par niveau de chaque lieu améliorable (la Cave de la Taverne, à niveau unique, n'en a pas). Un lieu dont les
+// titres sont attendus garde le texte d'attente (WAITING) ; l'Enchanteur a les siens (Chatty, Idan84/Mercenaires#1174).
+const WAITING=[];
 for(const code of WAITING) assert.ok(!data.rows.some(r=>r.code===code),code+" : ses titres sont arrivés, le retirer de l'attente");
 const expected=buildings.filter(b=>b.niveaux>1&&!WAITING.includes(b.code)).flatMap(b=>Array.from({length:b.niveaux},(_,i)=>b.code+":"+(i+1))).sort();
 assert.deepEqual(data.rows.map(r=>r.code+":"+r.niveau).sort(),expected,"un titre par niveau, ni plus ni moins");
@@ -37,5 +37,6 @@ assert.equal(ui.campLevelTitle("ludus",1),"Terrain vague");
 assert.equal(ui.campLevelTitle("ludus",10),"Le Berceau des légendes");
 assert.equal(ui.campLevelTitle("survival_stealth",4),"Chambre 404");
 assert.equal(ui.campLevelTitle("cellar",1),"Titre de niveau non-rédigé","un niveau sans titre : le texte d'attente");
-assert.equal(ui.campLevelTitle("enchanter",1),"Titre de niveau non-rédigé");
+// Le niveau 3 de l'Enchanteur, raccourci (Idan, 2027-01-01 : « En quatre exemplaires »).
+assert.equal(ui.campLevelTitle("enchanter",3),"En quatre exemplaires");
 console.log("Titres de niveau du camp : "+data.rows.length+" titres, un par niveau, sans doublon, branchés sur le sous-titre OK");

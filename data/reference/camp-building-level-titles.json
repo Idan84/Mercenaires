@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "camp-building-level-titles",
-  "description": "Les 585 titres de niveau des 60 lieux améliorables du camp et de leurs salles (Idan et Chatty, Idan84/Mercenaires#1094, #1148 et #1162). Les parchemins affichent ces titres en sous-titre ou, à défaut, le texte d'attente.",
+  "description": "Les 575 titres de niveau des 59 lieux améliorables du camp et de leurs salles (Idan et Chatty, Idan84/Mercenaires#1094, #1148, #1162 et #1174). Les parchemins affichent ces titres en sous-titre ou, à défaut, le texte d'attente.",
   "columns": [
     {
       "key": "code",
@@ -2493,6 +2493,56 @@
       "titre": "La Traîne du phénix"
     },
     {
+      "code": "enchanter",
+      "niveau": 1,
+      "titre": "Le Copiste sans le sou"
+    },
+    {
+      "code": "enchanter",
+      "niveau": 2,
+      "titre": "La Plume buissonnière"
+    },
+    {
+      "code": "enchanter",
+      "niveau": 3,
+      "titre": "En quatre exemplaires"
+    },
+    {
+      "code": "enchanter",
+      "niveau": 4,
+      "titre": "Le Démon de l'encrier"
+    },
+    {
+      "code": "enchanter",
+      "niveau": 5,
+      "titre": "Un sacré coup de presse"
+    },
+    {
+      "code": "enchanter",
+      "niveau": 6,
+      "titre": "La Relieuse à huit pattes"
+    },
+    {
+      "code": "enchanter",
+      "niveau": 7,
+      "titre": "Les Neuf Plumes du paon"
+    },
+    {
+      "code": "enchanter",
+      "niveau": 8,
+      "titre": "La Rotative des arcanes"
+    },
+    {
+      "code": "enchanter",
+      "niveau": 9,
+      "titre": "Le Palais des copies"
+    },
+    {
+      "code": "enchanter",
+      "niveau": 10,
+      "titre": "L'Imprimerie impériale"
+    },
+    {
       "code": "jeweler",
       "niveau": 1,
       "titre": "Un anneau de cuivre"
@@ -2843,5 +2893,5 @@
       "titre": "Le Gouffre du Tartare"
     }
   ],
-  "row_count": 565
+  "row_count": 575
 }

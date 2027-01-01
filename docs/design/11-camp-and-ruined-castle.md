@@ -713,21 +713,21 @@ partie** (« Niveau 1 d'office »). Les sept ont leur métier (ci-dessous) ; l'E
 **La boutique de l’Enchanteur** (`enchanter`, décors et titres validés par Idan le 1er janvier 2027 ; Chatty,
 Idan84/Mercenaires#1174). Du pupitre du copiste à la chaîne de presses impériales, le chat accompagne chaque étape. Les
 dix fonds laissent le côté gauche au parchemin ; le fond et la vignette suivent le niveau de la boutique
-(`image_niveau`, doc 23). Les titres entreront dans `camp-building-level-titles.json` quand celui du niveau 3 sera
-tranché : il compte 30 caractères pour une limite de 26 (Chatty propose « En quatre exemplaires »).
+(`image_niveau`, doc 23). Les titres sont dans `camp-building-level-titles.json` ; celui du niveau 3, raccourci pour
+tenir en 26 caractères (Idan, 2027-01-01 : « En quatre exemplaires »).
 
 | Niveau | Titre du décor | Fichier du fond et de la vignette |
 | --- | --- | --- |
 | 1 | Le Copiste sans le sou | `enchanter-01.webp` |
 | 2 | La Plume buissonnière | `enchanter-02.webp` |
-| 3 | La Copie en quatre exemplaires | `enchanter-03.webp` |
-| 4 | Le Démon de l’encrier | `enchanter-04.webp` |
+| 3 | En quatre exemplaires | `enchanter-03.webp` |
+| 4 | Le Démon de l'encrier | `enchanter-04.webp` |
 | 5 | Un sacré coup de presse | `enchanter-05.webp` |
 | 6 | La Relieuse à huit pattes | `enchanter-06.webp` |
 | 7 | Les Neuf Plumes du paon | `enchanter-07.webp` |
 | 8 | La Rotative des arcanes | `enchanter-08.webp` |
 | 9 | Le Palais des copies | `enchanter-09.webp` |
-| 10 | L’Imprimerie impériale | `enchanter-10.webp` |
+| 10 | L'Imprimerie impériale | `enchanter-10.webp` |
 
 **Les métiers des ateliers** (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or, environ 75 Po
 à la creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même
@@ -831,8 +831,8 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   sans refus ; le journal du matin dit l'or de l'atelier. Les objets du surplus ne sont annoncés nulle part (Idan,
   2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention ») : on les trouve dans son sac. Textes :
   `craft-dialogue.json`, un seul pour les sept (`{chez}`, `{atelier}`). Titres de niveau : ceux de Chatty
-  (Idan84/Mercenaires#1164), dans `camp-building-level-titles.json` ; ceux de l'Enchanteur sont à écrire (le texte
-  d'attente d'ici là).
+  (Idan84/Mercenaires#1164), dans `camp-building-level-titles.json` ; ceux de l'Enchanteur aussi (Chatty,
+  Idan84/Mercenaires#1174).
 
 **L'Enchanteur** (Idan, 2027-01-01 : « C'est une salle de travail dont la fonction est de recopier des manuels de sorts
 de faire des petits enchantements pour la population. Ils travaillent avec les mêmes règles que les forgerons, avec la

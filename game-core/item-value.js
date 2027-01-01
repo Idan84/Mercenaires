@@ -15,6 +15,8 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les potions et leurs tiers (potions.js).
+  const Potions=globalThis.MercenairesPotions||require("./potions.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const TIER_FALLBACK={1:0.6,2:3,3:12,4:62.5};
 
@@ -25,8 +27,9 @@
     const statGear={boots:byName(reference?.boots),belt:byName(reference?.belts),amulet:byName(reference?.amulets),
       cape:byName(reference?.capes),gloves:byName(reference?.gloves),pants:byName(reference?.pants),ring:byName(reference?.rings),
       helmet:byName(reference?.helmets)};
-    // Potions et fioles (Idan, 2026-10-29) : sans tier, la valeur est leur prix de base.
-    const potions=byName(reference?.potions);
+    // Potions (Idan, 2027-01-01) : prix de base × multiplicateur du tier, comme tout objet ; la Fiole de poison, sans
+    // tier pour l'instant, vaut son prix de base.
+    const potions=Potions.createPotionRules({reference});
     // Manuels de sorts (Idan, 2026-10-31 ; spell-manuals.js) : la même valeur pour tous les sorts (economy.manual_value ;
     // Idan, 2026-11-01 : « Un sort, on le fixe à 3000 PO »), sans tier.
     const spells=rows(reference?.spells);
@@ -41,7 +44,7 @@
         const code=String(item.templateId||"").replace(/^armor:/,"");
         return armors.find(a=>a.code===code)||armors.find(a=>a.nom===item.name)||null;
       }
-      if(item?.itemType==="potion") return potions.get(item.name)||null;
+      if(item?.itemType==="potion") return potions.row(item);
       return statGear[item?.itemType]?.get(item?.name)||null;
     }
 
@@ -79,7 +82,8 @@
       if(item?.itemType==="mount") return mountValue(item);
       const base=basePrice(item);
       if(base===null) return null;
-      const tier=item?.itemType==="potion"?1:tierMultiplier(item.tier);
+      const potion=item?.itemType==="potion"?potions.row(item):null;
+      const tier=potion&&!potions.tiered(potion)?1:tierMultiplier(potion?potions.tierOf(item,potion):item.tier);
       return Math.round(base*tier*gemMultiplier(item));
     }
 

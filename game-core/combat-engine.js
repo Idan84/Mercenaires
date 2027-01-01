@@ -703,11 +703,15 @@
     function armorTypeResistance(unit,type){
       return PHYSICAL_TYPES.some(t=>t.name===type)?effectiveArmorResistance(unit,type):armorElementalResistance(unit,type);
     }
+    // Potion de résistance ou de peau de pierre (Idan, 2027-01-01 : « Ça monte jusqu'à 25 / 50 / 75 / 100. C'est à dire, peu
+    // importe l'armure qu'il a déjà de base ») : unit.resistanceFloor = {type: {value, turns}} ; la résistance vaut au
+    // moins cette valeur, critique et coup dans le dos compris (100 : immunité).
     function typeResistance(unit,type,{armorFactor=1}={}){
       const resistance=bodyResistance(unit,type),worn=armorTypeResistance(unit,type);
       const armor=worn>0?worn*armorFactor:worn;
-      const bonus=Number(unit?.elementalBonus?.[type]?.bonus)||0,total=resistance+armor+bonus;
-      return {resistance,armor,bonus,total,applied:Math.max(total,RESIST.min)};
+      const bonus=Number(unit?.elementalBonus?.[type]?.bonus)||0,floor=Number(unit?.resistanceFloor?.[type]?.value)||0;
+      const total=floor?Math.max(resistance+armor+bonus,floor):resistance+armor+bonus;
+      return {resistance,armor,bonus,...(floor?{floor}:{}),total,applied:Math.max(total,RESIST.min)};
     }
     // Les dégâts qui passent une résistance : la part fixe (fixedShare × la valeur, si elle est positive), puis le %.
     function resistedAmount(amount,applied){

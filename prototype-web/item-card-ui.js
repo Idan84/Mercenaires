@@ -117,12 +117,20 @@ function statGearCardBody(card){
   return {rows,traits:[],flavor:null};
 }
 
-// Potions et fioles (Idan, 2026-10-29) : usage unique, sur soi, par une action rapide en combat.
+// Potions et fioles (Idan, 2026-10-29 ; tiers, 2027-01-01) : usage unique, sur soi, par une action rapide en combat.
+// Leur effet à leur tier (game-core/potions.js).
 function potionCardBody(card){
-  const rows=card.effect==="soin"?[cardRow("Soins",`+${cardNumber(card.percent)} % des PV max`,"bonus")]
-    :card.effect==="mana"?[cardRow("Mana",`+${cardNumber(card.percent)} % du mana max`,"bonus")]
-    :[cardRow("Arme empoisonnée",`${cardNumber(card.turns)} tours`,"bonus"),cardRow("Poison",`${cardNumber(card.poison)} PV par tour`)];
+  const turns=n=>`${cardNumber(n)} tour${n>1?"s":""}`;
+  const duration=card.turns?[cardRow("Durée",turns(card.turns))]:[];
+  const rows=card.effect==="soin"?[cardRow("Soins",`+${cardNumber(card.value)} % des PV max`,"bonus")]
+    :card.effect==="mana"?[cardRow("Mana",`+${cardNumber(card.value)} % du mana max`,"bonus")]
+    :card.effect==="caracteristique"?[cardRow(card.stat,`+${cardNumber(card.value)}`,"bonus"),...duration]
+    :card.effect==="resistance"?[cardRow(card.resistances,`${cardNumber(card.value)}${card.value>=100?" (immunité)":""}`,"bonus"),...duration]
+    :card.effect==="teleportation"?[cardRow("Téléportation",`${cardNumber(card.value)} cases`,"bonus")]
+    :[cardRow("Arme empoisonnée",turns(card.turns),"bonus"),cardRow("Poison",`${cardNumber(card.poison)} PV par tour`)];
   const traits=["Action rapide en combat, sur soi",
+    card.effect==="resistance"?"Quelle que soit l’armure":"",
+    card.effect==="teleportation"?"Vers une case libre, sans ligne de vue ni attaque d’opportunité":"",
     card.effect==="poison_arme"?"Chaque coup qui blesse empoisonne la cible (corps à corps et tir)":""].filter(Boolean);
   return {rows,traits,flavor:card.description};
 }

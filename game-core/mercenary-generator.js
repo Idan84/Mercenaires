@@ -6,10 +6,12 @@
   const gems = node ? require("./gems.js") : root.MercenairesGems;
   // Les styles de combat (martial.js).
   const martial = node ? require("./martial.js") : root.MercenairesMartial;
-  const api = factory(gems, martial);
+  // Les potions et leurs tiers (potions.js).
+  const potions = node ? require("./potions.js") : root.MercenairesPotions;
+  const api = factory(gems, martial, potions);
   if (node) module.exports = api;
   root.MercenairesCore = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function(Gems, Martial) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function(Gems, Martial, Potions) {
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables = globalThis.MercenairesTables || require("./reference-tables.js");
   // Les tirages au hasard (random.js).
@@ -77,6 +79,7 @@
     const ringRows = rows.rings || [];
     const helmetRows = rows.helmets || [];
     const potionRows = rows.potions || [];
+    const potionRules = Potions ? Potions.createPotionRules({reference:{potions:potionRows}}) : null;
     const spellRows = rows.spells || [];
     const mountRows = rows.mounts || [];
     const equipmentSlotRows = rows.equipmentSlots || [];
@@ -1216,28 +1219,32 @@
     function createStartingRingStock(captain) { return createStartingStatGearStock(captain, "ring", "ring"); }
     function createStartingHelmetStock(captain) { return createStartingStatGearStock(captain, "helmet", "helmet"); }
 
-    // Potions et fioles (Idan, 2026-10-29) : objets de ceinture à usage unique (potions.json), sans tier
-    // pour l'instant ; elles vont dans les emplacements belt_item_1 à belt_item_4.
-    function potionItem(character, template) {
+    // Potions et fioles (Idan, 2026-10-29) : objets de ceinture à usage unique (potions.json) ; elles vont dans les
+    // emplacements belt_item_1 à belt_item_4. Une potion a un tier (Idan, 2027-01-01) et le nom de ce tier (« Petite
+    // potion de force ») ; la Fiole de poison n'en a pas encore (toujours T1, son nom de toujours).
+    function potionItem(character, template, tier = 1) {
       if (!template) return null;
+      const t = potionRules ? potionRules.tierOf({tier}, template) : 1;
       return {
         id: makeItemId(character, "belt_item"),
         templateId: `potion:${template.code || normalizeKey(template.nom)}`,
-        name: template.nom,
+        name: potionRules ? potionRules.nameOf(template, t) : template.nom,
         itemType: "potion",
         slot: null,
         owner: character.id ?? null,
-        tier: 1,
+        tier: t,
         category: "Potion",
         combatFamily: null,
         grip: null,
         description: template.description || null
       };
     }
-    // Stock de départ : 1D6 fioles de chaque sorte, comme les autres objets (Idan, 2026-10-29).
+    // Stock de départ : 1D6 fioles de chaque sorte, comme les autres objets (Idan, 2026-10-29) ; le tier aussi, tiré
+    // comme pour tout objet, selon la réputation du capitaine.
     function createStartingPotionStock(captain) {
       const count = () => rollDice(constant("company.starting_stock.potion_dice_count", 1), constant("company.starting_stock.potion_dice_sides", 6));
-      return potionRows.flatMap(template => Array.from({length:count()}, () => ({...potionItem(captain, template), owner:null})));
+      return potionRows.flatMap(template => Array.from({length:count()},
+        () => ({...potionItem(captain, template, rollEquipmentTier(captain.reputation)), owner:null})));
     }
 
     // Coffre d'un camp ennemi (doc 17 §8) : un objet à bonus tiré au hasard (bottes, ceinture, amulette, cape, gants,
@@ -1274,8 +1281,8 @@
         item = row ? createItemInstance(holder, {templateId:`armor:${row.code || normalizeKey(row.nom)}`, name:row.nom,
           itemType:"armor", slot:"armor", category:row.type_armure, description:row.description}) : null;
       } else if (itemType === "potion") {
-        const row = potionRows.find(r => r.nom === name);
-        return row ? {...potionItem(holder, row), owner:null} : null;
+        const row = potionRules ? potionRules.row(name) : potionRows.find(r => r.nom === name);
+        return row ? {...potionItem(holder, row, tier), owner:null} : null;
       } else if (itemType === "manual") {
         // Manuel de sort (Idan, 2026-10-31 ; spell-manuals.js) : sans tier, sa catégorie est son école.
         const spell = spellRows.find(r => r.code === name || r.nom === name || "Manuel : " + r.nom === name);
@@ -1446,10 +1453,13 @@
           slots[gear.slot] = item.id;
         }
       }
-      // Une fiole (Idan, 2026-10-29) : 5 % de chance, d'une sorte tirée au hasard, dans le premier emplacement de ceinture.
+      // Une potion (Idan, 2026-10-29) : 5 % de chance, dans le premier emplacement de ceinture ; n'importe quelle potion,
+      // T1 ou T2 (Idan, 2027-01-01 ; potions.js, recruitPick), jamais la fiole.
       const potionChance = Number(startingEquipmentGeneration.potion_chance);
-      if (potionRows.length && random() < (Number.isFinite(potionChance) ? potionChance : 0.05)) {
-        const potion = {...potionItem(character, randomChoice(potionRows)), slot:"belt_item_1"};
+      const pick = potionRules && potionRows.length && random() < (Number.isFinite(potionChance) ? potionChance : 0.05)
+        ? potionRules.recruitPick(random) : null;
+      if (pick) {
+        const potion = {...potionItem(character, pick.row, pick.tier), slot:"belt_item_1"};
         items.push(potion);
         slots.belt_item_1 = potion.id;
       }

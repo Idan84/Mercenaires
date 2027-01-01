@@ -680,9 +680,14 @@ function equipmentArt(item){
     return spell?.icone?`assets/${spell.icone}`:null;
   }
   const dir=EQUIPMENT_ART_DIRS[item?.itemType];
-  const key=item?.itemType==="potion"?String(item.templateId||"").replace(/^potion:/,"potions/"):
-    dir?`${dir}/${pictoSlug(item.name)}-${item.tier}`:null;
-  return key&&typeof EQUIPMENT_ART!=="undefined"&&EQUIPMENT_ART.has(key)?`assets/equipment/${key}.webp`:null;
+  const has=key=>typeof EQUIPMENT_ART!=="undefined"&&EQUIPMENT_ART.has(key);
+  // Une potion (Idan, 2027-01-01) : l'image de son tier (<code>-<tier>), sinon celle de sa sorte, sans tier.
+  if(item?.itemType==="potion"){
+    const key=String(item.templateId||"").replace(/^potion:/,"potions/"),tiered=`${key}-${item.tier}`;
+    return has(tiered)?`assets/equipment/${tiered}.webp`:has(key)?`assets/equipment/${key}.webp`:null;
+  }
+  const key=dir?`${dir}/${pictoSlug(item.name)}-${item.tier}`:null;
+  return key&&has(key)?`assets/equipment/${key}.webp`:null;
 }
 // Grande image de la carte d'objet (Idan, 2026-10-25) : la même en 512 px.
 function equipmentArtLarge(item){

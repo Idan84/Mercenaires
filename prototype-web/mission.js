@@ -1390,7 +1390,9 @@ function missionWindedTag(u){
 // au survol »).
 function missionStateTags(u){
   const e=missionFeminine(u)?"e":"",magic=missionMagic();
-  const named=codes=>codes.map(code=>magic?.spell?.(code)?.nom||code).join(", ");
+  // Une potion (« potion:<code> ») : le nom de celle qu'il a bue (Petite potion de force…).
+  const potion=code=>u.statBuffs?.[code]?.label||Object.values(u.resistanceFloor||{}).find(f=>"potion:"+f.code===code)?.label;
+  const named=codes=>codes.map(code=>magic?.spell?.(code)?.nom||potion(code)||code).join(", ");
   const label={
     empoisonne:"Empoisonné"+e,endormi:"Endormi"+e,incapable:[u.paralyzed&&"Paralysé"+e,u.frozen&&"Figé"+e],
     immobilise:"Immobilisé"+e,en_feu:"En feu",sentinelle:"En sentinelle",encercle:"Encerclé"+e,a_terre:"Au sol",
@@ -3380,6 +3382,16 @@ function handleMissionHexClick(q,r){
     return;
   }
 
+  const teleport=missionTeleportMode();
+  if(teleport){
+    if(useMissionPotion(u,teleport,{q,r})){
+      m.mode=null;
+      if(missionActiveUnitLost()) return;
+      renderMission();
+    }
+    return;
+  }
+
   if(m.mode==="venom"){
     if(clicked&&clicked.team!==u.team){
       m.mode=null;
@@ -4356,9 +4368,17 @@ function tickMissionBuffs(unit){
   for(const [code,fx] of Object.entries(unit.statBuffs||{})){
     if(fx.turns>0){ fx.turns-=1; continue; }
     delete unit.statBuffs[code];
-    if(!fx.silent) missionLog((magic?.spell(code)?.nom||code)+" : l’effet prend fin pour "+name+".","magic");
+    if(!fx.silent) missionLog((fx.label||magic?.spell(code)?.nom||code)+" : l’effet prend fin pour "+name+".","magic");
     if((fx.stats||[]).includes("Constitution")) missionRefreshMaxHp(unit);
   }
+  // Potions de résistance et de peau de pierre (unit.resistanceFloor, combat-engine.js) : comme un bonus de sort.
+  const ended=new Set();
+  for(const [type,fx] of Object.entries(unit.resistanceFloor||{})){
+    if(fx.turns>0){ fx.turns-=1; continue; }
+    delete unit.resistanceFloor[type];
+    ended.add(fx.label);
+  }
+  for(const label of ended) missionLog(label+" : l’effet prend fin pour "+name+".","magic");
   if(unit.venom){
     if(unit.venom.turns>0) unit.venom.turns-=1;
     else{ unit.venom=null; missionLog(name+" ne peut plus cracher de venin.","magic"); }
@@ -4727,11 +4747,17 @@ function missionAiSpell(unit){
   return false;
 }
 
-// Potions et fioles (Idan, 2026-10-29) : les fioles des 4 poches de ceinture, bues ou appliquées sur soi seulement par une
-// action rapide, puis consommées (elles quittent la ceinture du mercenaire). Effets : data/reference/potions.json.
+// Potions et fioles (Idan, 2026-10-29 ; tiers, 2027-01-01) : les fioles des 4 poches de ceinture, bues ou appliquées sur
+// soi par une action rapide, puis consommées (elles quittent la ceinture du mercenaire). Effets à leur tier :
+// game-core/potions.js (données : data/reference/potions.json).
 const MISSION_POCKETS=["belt_item_1","belt_item_2","belt_item_3","belt_item_4"];
+function missionPotionRules(){
+  const ref=game.referenceData;
+  if(game.potionRules?.reference!==ref) game.potionRules={reference:ref,rules:MercenairesPotions.createPotionRules({reference:ref})};
+  return game.potionRules.rules;
+}
 function missionPotionRow(item){
-  return item?.itemType==="potion"?(game.referenceData?.potions?.rows||[]).find(p=>p.nom===item.name)||null:null;
+  return item?.itemType==="potion"?missionPotionRules().effect(item):null;
 }
 function missionBeltPotions(unit){
   const c=unit?.character,slots=c?.equipment?.slots||{};
@@ -4740,9 +4766,21 @@ function missionBeltPotions(unit){
     return {slot,item,potion:missionPotionRow(item)};
   }).filter(p=>p.potion);
 }
-function missionPotionEffect(potion){
-  return potion.effet==="soin"?"+"+potion.pourcentage+" % des PV max":potion.effet==="mana"?"+"+potion.pourcentage+" % du mana max"
-    :"arme empoisonnée "+potion.tours+" tours";
+function missionPotionEffect(potion){ return missionPotionRules().text(potion); }
+// Téléportation (Idan, 2027-01-01 : « sans ldv. Libre. Pas de restriction et pas d'attaque d'opportunités ») : toute case
+// libre à portée, où tient toute son empreinte (grande créature, cavalier et monture).
+function missionTeleportCells(unit,range){
+  const e=game.mission?.engine;
+  if(!e||!unit) return [];
+  const others=new Set(missionUnitsWithMounts().filter(x=>x.alive&&!x.offMap&&x!==unit&&x!==unit.mount&&x!==unit.rider)
+    .flatMap(missionFootprint).map(c=>missionKey(c.q,c.r)));
+  const fits=c=>(e.footprintAt?e.footprintAt(c.q,c.r,e.sizeOf(unit),unit.facing):[c])
+    .every(x=>validMissionHex(x.q,x.r)&&!others.has(missionKey(x.q,x.r))&&!missionTerrainAt(x.q,x.r)&&!missionDecorBlocksMove(x.q,x.r,unit));
+  return missionCells().filter(c=>{ const d=e.axialDistance(unit,c); return d>0&&d<=range&&fits(c); });
+}
+function missionTeleportMode(){
+  const mode=String(game.mission?.mode||"");
+  return mode.startsWith("teleport:")?mode.slice(9):null;
 }
 // Pourquoi la fiole ne servirait à rien maintenant (bouton grisé, l'IA s'abstient), ou "". drinker : celui qui la boit
 // (le cheval avec « Viser le cheval ») ; l'action rapide reste celle du cavalier.
@@ -4755,6 +4793,7 @@ function missionPotionBlock(unit,potion,drinker=unit){
   if(potion.effet==="soin"&&drinker.hp>=drinker.pvMax) return "PV au maximum.";
   const magic=missionMagic();
   if(potion.effet==="mana"&&(!magic||magic.currentMana(drinker)>=magic.manaMax(drinker))) return "Mana au maximum.";
+  if(potion.effet==="teleportation"&&!missionTeleportCells(unit,potion.value).length) return "Aucune case libre à portée.";
   if(potion.effet==="poison_arme"&&!game.mission.engine.canPoisonWeapon(unit)) return "Il ne sait pas empoisonner une arme.";
   if(potion.effet==="poison_arme"&&!game.mission.engine.activeWeaponItem(unit)) return "Aucune arme à enduire.";
   // Ni arme contondante ni arme à feu (Idan, 2026-11-12) : combat-engine.js, poisonableWeapon.
@@ -4762,45 +4801,85 @@ function missionPotionBlock(unit,potion,drinker=unit){
     return "Cette arme ne peut pas être empoisonnée.";
   return "";
 }
-function useMissionPotion(unit,slot){
+// Combien de temps dure l'effet, dit comme pour un sort qu'on se lance soi-même (l'activation en cours compte).
+function missionSelfDuration(turns){
+  return turns>1?"pour cette activation et la suivante":"jusqu’à sa prochaine activation";
+}
+// cell : la case d'arrivée d'une potion de téléportation.
+function useMissionPotion(unit,slot,cell=null){
   const m=game.mission,entry=missionBeltPotions(unit).find(p=>p.slot===slot);
   if(!m||!entry||missionPotionBlock(unit,entry.potion,missionPotionDrinker(unit,entry.potion))) return false;
-  const {item,potion}=entry,name=unit.character.name,percent=Number(potion.pourcentage)||0;
+  const {item,potion}=entry,name=unit.character.name,value=Number(potion.value)||0,lower=potion.name.toLowerCase();
+  if(potion.effet==="teleportation"&&!(cell&&missionTeleportCells(unit,value).some(c=>c.q===cell.q&&c.r===cell.r))) return false;
   unit.quickAvailable=false;
   // Avec « Viser le cheval », le cavalier fait boire sa monture (Idan, 2026-11-07), une potion de soin ou de mana.
   const drinker=missionPotionDrinker(unit,potion),horse=drinker!==unit?drinker:null;
   const who=horse?name+" fait boire à "+horse.character.name:name+" boit";
   if(potion.effet==="soin"){
-    const healed=healMissionUnit(drinker,Math.ceil(drinker.pvMax*percent/100-1e-9));
-    missionLog(who+" une "+potion.nom.toLowerCase()+" : +"+healed+" PV ("+Math.max(0,drinker.hp)+" / "+drinker.pvMax+").","magic");
+    const healed=healMissionUnit(drinker,Math.ceil(drinker.pvMax*value/100-1e-9));
+    missionLog(who+" une "+lower+" : +"+healed+" PV ("+Math.max(0,drinker.hp)+" / "+drinker.pvMax+").","magic");
   }else if(potion.effet==="mana"){
     const magic=missionMagic(),max=magic.manaMax(drinker),before=magic.currentMana(drinker);
-    drinker.character.mana=Math.round(Math.min(max,before+Math.ceil(max*percent/100-1e-9))*100)/100;
+    drinker.character.mana=Math.round(Math.min(max,before+Math.ceil(max*value/100-1e-9))*100)/100;
     const gained=Math.round(drinker.character.mana-before);
-    missionLog(who+" une "+potion.nom.toLowerCase()+" : +"+gained+" mana ("+Math.floor(drinker.character.mana)+" / "+Math.round(max)+").","magic");
+    missionLog(who+" une "+lower+" : +"+gained+" mana ("+Math.floor(drinker.character.mana)+" / "+Math.round(max)+").","magic");
     missionFx(drinker,"+"+gained+" mana","heal");
+  }else if(potion.effet==="caracteristique"){
+    // Une potion s'ajoute au sort du même effet (Idan, 2027-01-01 : « potions+ sort ok ») : sa propre entrée ; la même
+    // potion bue à nouveau remplace la première.
+    unit.statBuffs={...(unit.statBuffs||{}),["potion:"+potion.code]:{stats:[potion.stat],value,unit:"points",turns:potion.turns-1,label:potion.name}};
+    if(potion.stat==="Constitution") missionRefreshMaxHp(unit);
+    missionLog(who+" une "+lower+" : "+missionPotionRules().statText(potion)+", "+missionSelfDuration(potion.turns)+".","magic");
+    missionFx(unit,"+"+value+" "+potion.stat,"heal");
+  }else if(potion.effet==="resistance"){
+    const floor={...(unit.resistanceFloor||{})};
+    for(const type of potion.types) floor[type]={value,turns:potion.turns-1,code:potion.code,label:potion.name};
+    unit.resistanceFloor=floor;
+    const rules=missionPotionRules();
+    missionLog(who+" une "+lower+" : "+rules.resistanceLabel(potion.types).toLowerCase()+" à "+value+(value>=100?" (immunité)":"")
+      +", "+missionSelfDuration(potion.turns)+".","magic");
+    missionFx(unit,value>=100?"Immunisé":"Résistance "+value,"heal");
+  }else if(potion.effet==="teleportation"){
+    // Ni ligne de vue, ni attaque d'opportunité, ni sentinelle : il disparaît et réapparaît (son cheval avec lui).
+    const from={q:unit.q,r:unit.r},distance=m.engine.axialDistance(from,cell);
+    unit.q=cell.q;unit.r=cell.r;
+    missionLog(who+" une "+lower+" et réapparaît "+missionCases(distance)+" plus loin.","move");
+    missionFx(unit,"Téléporté","magic");
   }else if(potion.effet==="poison_arme"){
-    const weapon=m.engine.activeWeaponItem(unit),turns=Number(potion.tours)||3;
-    unit.weaponPoison={turns:Math.max(0,turns-1),amount:Number(potion.degats_poison)||0,itemId:weapon.id,weapon:weapon.name};
+    const weapon=m.engine.activeWeaponItem(unit),turns=Number(potion.turns)||3;
+    unit.weaponPoison={turns:Math.max(0,turns-1),amount:Number(potion.poison)||0,itemId:weapon.id,weapon:weapon.name};
     missionLog(name+" enduit son arme ("+weapon.name+") de poison : "+turns+" tours, chaque coup qui blesse empoisonne.","magic");
     missionFx(unit,"Arme empoisonnée","poison");
   }
   // La fiole est consommée : elle quitte la ceinture du mercenaire.
   unit.character.items=(unit.character.items||[]).filter(x=>x!==item);
   unit.character.equipment.slots[slot]=null;
+  if(missionTeleportMode()===slot) m.mode=null;
   return true;
 }
+// Une ligne par potion et par tier, avec leur nombre. La téléportation demande une case : le bouton choisit le mode.
 function renderMissionPotionButtons(u){
-  const groups=new Map();
+  const groups=new Map(),m=game.mission;
   for(const p of missionBeltPotions(u)){
-    const group=groups.get(p.potion.code);
-    if(group) group.count+=1; else groups.set(p.potion.code,{...p,count:1});
+    const key=p.potion.code+"-"+p.potion.tier,group=groups.get(key);
+    if(group) group.count+=1; else groups.set(key,{...p,count:1});
   }
   return [...groups.values()].map(({slot,potion,count})=>{
     const effect=missionPotionEffect(potion),reason=missionPotionBlock(u,potion,missionPotionDrinker(u,potion));
-    return `<button class="secondary mission-spell mission-potion" data-potion="${esc(slot)}" data-bulle-titre="${esc(potion.nom)}" data-bulle="${esc("Action rapide, sur soi · "+effect+(reason?"\n"+reason:""))}"${reason?" disabled":""}>`
-      +`<span class="mission-spell-text">${esc(potion.nom)}${count>1?" ×"+count:""}<small>rapide · ${effect}</small></span></button>`;
+    const selected=potion.effet==="teleportation"&&missionTeleportMode()===slot;
+    return `<button class="secondary mission-spell mission-potion${selected?" selected":""}" data-potion="${esc(slot)}" data-bulle-titre="${esc(potion.name)}" data-bulle="${esc("Action rapide, sur soi · "+effect+(reason?"\n"+reason:""))}"${reason?" disabled":""}>`
+      +`<span class="mission-spell-text">${esc(potion.name)}${count>1?" ×"+count:""}<small>rapide · ${esc(effect)}</small></span></button>`;
   }).join("");
+}
+// Le bouton d'une potion : la boire, ou, pour la téléportation, choisir la case (re-cliquer annule).
+function clickMissionPotion(slot){
+  const u=missionActiveUnit(),entry=missionBeltPotions(u).find(p=>p.slot===slot);
+  if(!entry) return false;
+  if(entry.potion.effet==="teleportation"){
+    toggleMissionMode("teleport:"+slot);
+    return false;
+  }
+  return useMissionPotion(u,slot);
 }
 // IA et combat automatique : une potion de soins sous 30 % des PV ; sinon une potion de mana quand le mana ne suffit plus
 // pour aucun sort connu.
@@ -5510,6 +5589,12 @@ function missionRangeCells(){
   const set=new Set(),m=game.mission,u=missionSpellUnit();
   if(!m||!u||m.phase!=="player"||!m.mode||m.mode==="move") return set;
   const e=m.engine,add=within=>{ for(const c of missionCells()){ const d=e.axialDistance(u,c); if(d>0&&within(d)) set.add(missionKey(c.q,c.r)); } };
+  const teleport=missionTeleportMode(),drink=teleport?missionBeltPotions(u).find(p=>p.slot===teleport):null;
+  if(drink){
+    const reach=Number(drink.potion.value)||0;
+    add(d=>d<=reach);
+    return set;
+  }
   const spellCode=missionSpellMode(),magic=missionMagic();
   if(spellCode){
     const s=magic?.spell(spellCode);
@@ -5562,6 +5647,11 @@ function targetableMissionCells(){
   const spellCode=missionSpellMode(),magic=missionMagic();
   if(m.mode==="dismount"){
     for(const c of missionDismountCells(u)) set.add(missionKey(c.q,c.r));
+    return set;
+  }
+  const teleport=missionTeleportMode(),drink=teleport?missionBeltPotions(u).find(p=>p.slot===teleport):null;
+  if(drink){
+    for(const c of missionTeleportCells(u,Number(drink.potion.value)||0)) set.add(missionKey(c.q,c.r));
     return set;
   }
   if(m.mode==="venom"){
@@ -6821,7 +6911,7 @@ function initializeMissionUi(){
   $("mission-spells").addEventListener("click",event=>{
     const potion=event.target.closest("[data-potion]");
     if(potion){
-      if(!potion.disabled&&useMissionPotion(missionActiveUnit(),potion.dataset.potion)) renderMission();
+      if(!potion.disabled&&clickMissionPotion(potion.dataset.potion)) renderMission();
       return;
     }
     const venom=event.target.closest("[data-venom]");

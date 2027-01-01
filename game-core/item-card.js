@@ -16,10 +16,12 @@
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
   // Le tier d'un objet et ses multiplicateurs (item-rules.js), comme le combat les compte.
-  const api=factory(node?require("./gems.js"):root.MercenairesGems,node?require("./item-rules.js"):root.MercenairesItemRules);
+  // Les potions et leurs tiers (potions.js).
+  const api=factory(node?require("./gems.js"):root.MercenairesGems,node?require("./item-rules.js"):root.MercenairesItemRules,
+    node?require("./potions.js"):root.MercenairesPotions);
   if(node) module.exports=api;
   root.MercenairesItemCard=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Gems,ItemRules){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Gems,ItemRules,Potions){
   const POWERS=[["Tranchant","puissance_tranchante_base"],["Perforant","puissance_perforante_base"],["Contondant","puissance_contondante_base"]];
   const RESISTANCES=[["Tranchant","resistance_tranchant"],["Perforant","resistance_perforant"],["Contondant","resistance_contondant"],
     ["Brûlant","resistance_brulant"],["Glaçant","resistance_glacant"],["Foudroyant","resistance_foudroyant"]];
@@ -39,7 +41,7 @@
       pants:{category:"Culotte",byName:new Map(rows(reference?.pants).map(r=>[r.nom,r]))},
       ring:{category:"Bague",byName:new Map(rows(reference?.rings).map(r=>[r.nom,r]))},
       helmet:{category:"Casque",byName:new Map(rows(reference?.helmets).map(r=>[r.nom,r]))}};
-    const potions=new Map(rows(reference?.potions).map(r=>[r.nom,r]));
+    const potions=Potions?Potions.createPotionRules({reference}):null;
     const tierRow=ItemRules.tierTable(reference?.itemTiers);
     const titles=new Map(rows(reference?.itemTitles).map(r=>[r.nom,r]));
 
@@ -146,10 +148,12 @@
       const slots=Number(item.gemSlots);
       const gems=Number.isFinite(slots)&&slots>0&&Gems?Gems.links(slots):null;
       const head={title:title(item),name:item.name,tier:Number(item.tier)||1,tierName:q.name,gems};
-      // Potions et fioles (Idan, 2026-10-29) : leur effet, sans tier.
-      const potion=item.itemType==="potion"?potions.get(item.name):null;
-      if(potion) return {...head,kind:"potion",category:"Potion",effect:potion.effet,percent:Number(potion.pourcentage)||0,
-        turns:Number(potion.tours)||0,poison:Number(potion.degats_poison)||0,description:potion.description||null};
+      // Potions et fioles (Idan, 2026-10-29 ; tiers, 2027-01-01) : leur effet à leur tier (potions.js). value : le % rendu
+      // (soin, mana), les points (caracteristique), la résistance atteinte (resistance), la portée (teleportation).
+      const potion=item.itemType==="potion"&&potions?potions.effect(item):null;
+      if(potion) return {...head,kind:"potion",category:"Potion",effect:potion.effet,value:potion.value,
+        turns:potion.turns||0,stat:potion.stat,types:potion.types,resistances:potion.types.length?potions.resistanceLabel(potion.types):null,
+        poison:potion.poison||0,description:potion.description};
       if(item.itemType==="weapon"&&weapons.has(item.name)) return {...head,...weaponCard(item,weapons.get(item.name),q)};
       const gear=statGear[item.itemType]?.byName.get(item.name);
       if(gear) return {...head,...statGearCard(item,gear)};

@@ -106,7 +106,8 @@ Chaque objet tire son tier **indépendamment**, selon la réputation personnelle
 **Le tier et son nom** (Idan, 2026-11-01 ; 2026-12-28 : « En fait Tier et qualité, c'est la même chose » ; « C'est juste
 un nom ») : **T1 Usée**, **T2 Correcte**, **T3 De bonne facture**, **T4 De luxe** (`item-tiers.json`). Le tier multiplie
 les valeurs bénéfiques de l’objet (T1 × 0,8, T2 × 1, T3 × 1,2, T4 × 1,4) et ses malus (T1 × 1,2, T2 × 1, T3 × 0,8, T4
-× 0,6). Une potion, un manuel ou une monture n’en ont pas. T5, T6 et les cristaux sur les armes viendront.
+× 0,6). Une potion, un manuel ou une monture n’en ont pas (une potion a ses propres tiers : Potions et
+fioles). T5, T6 et les cristaux sur les armes viendront.
 
 **Le joueur ne voit jamais le tier** (Idan, 2026-10-30) : un **cadre de couleur** dit son nom, et un **nom public**
 subtil, drôle et décalé dit le niveau (« Pétoire rafistolée » pour une arquebuse T1 ; `item-titles.json`), avec le nom de
@@ -323,25 +324,51 @@ Emplacement **Casque / Chapeau** (`helmets.json`) ; ils tombent aussi du coffre 
 - La Constitution compte dans les **PV max**, qui suivent Constitution, Endurance et Volonté équipées
   (`formulas/pv-maximum-v1.md`).
 
-### Potions et fioles (Idan, 2026-10-29)
+### Potions et fioles (Idan, 2026-10-29 ; tiers et nouvelles potions, 2027-01-01)
 
-Trois consommables (`potions.json`) dans les **4 emplacements de ceinture**, sans tier pour l’instant :
+Treize consommables (`potions.json` ; règles : `game-core/potions.js`) dans les **4 emplacements de ceinture**.
+Douze potions ont **4 tiers**, au nom de Petite, normale, Grande et Énorme (« Petite potion de soins », « Potion de
+soins »…) ; la Fiole de poison n'en a pas encore (les poisons viendront ensuite). Le tier d'une potion règle son effet,
+pas le multiplicateur des objets.
 
-- **Potion de soins** : **20 %** des PV max (arrondi au supérieur, sans dépasser le maximum) ; rien pour un flétri.
-- **Potion de mana** : **20 %** du mana max.
-- **Fiole de poison** : l’**arme active** est enduite **3 tours** ; chaque coup qui **blesse**, mêlée ou tir, empoisonne
+| Potion | T1 | T2 | T3 | T4 | Durée | Valeur de base |
+|---|---|---|---|---|---|---|
+| Soins (PV max) | 5 % | 10 % | 15 % | 20 % | — | 50 PO |
+| Mana (mana max) | 5 % | 10 % | 15 % | 20 % | — | 50 PO |
+| Force, Dextérité, Perception, Puissance magique | +30 | +60 | +120 | +250 | 2 tours | 100 PO |
+| Vitesse | +15 | +30 | +60 | +125 | 2 tours | 100 PO |
+| Résistance au feu, au froid, à la foudre | 25 | 50 | 75 | 100 | 1 tour | 60 PO |
+| Peau de pierre (tranchant, perforant, contondant) | 25 | 50 | 75 | 100 | 1 tour | 100 PO |
+| Téléportation (cases) | 3 | 5 | 8 | 12 | — | 80 PO |
+| Fiole de poison | — | — | — | — | 3 tours | 20 PO |
+
+- **Soins** : arrondi au supérieur, sans dépasser le maximum ; rien pour un flétri. **Mana** : de même.
+- **Caractéristiques** : le bonus s'ajoute à tout le reste, un sort compris (Idan : « potions + sort ok »). Deux tours :
+  cette activation et la suivante.
+- **Résistances** (Idan : « Ça monte jusqu'à 25 / 50 / 75 / 100. C'est à dire, peu importe l'armure qu'il a déjà de
+  base ») : la résistance totale (corps, armure, bonus) **monte au moins à cette valeur**, sans s'y ajouter ; 100 rend
+  **immunisé**. Une résistance déjà plus haute ne change pas. Un tour : jusqu'à sa prochaine activation.
+- **Téléportation** (Idan : « sans ldv. Libre. Pas de restriction et pas d'attaque d'opportunités ») : vers une case
+  libre à portée (tout le socle doit tenir, hors obstacles, décors et autres unités), sans ligne de vue ni attaque
+  d'opportunité. Un cavalier emmène sa monture.
+- **Fiole de poison** : l'**arme active** est enduite **3 tours** ; chaque coup qui **blesse**, mêlée ou tir, empoisonne
   (poison du doc 12 : **15 PV par tour** depuis le 2026-12-24, 3 tours, jet de résistance à chaque activation).
   **Seulement une arme tranchante ou perforante, jamais une arme à feu** (Idan, 2026-11-12) : ni bâtons, fléau, fronde,
-  marteau, masse, massue, nunchaku, boucliers ; le Pic de guerre s’empoisonne. **Il faut l’aptitude Empoisonnement des
-  armes** (Idan, 2026-11-03 ; Labo d’alchimie, doc 11 §7) : sinon la fiole reste à la ceinture et ne compte pas dans le
-  profil. La sarbacane empoisonne d’elle-même.
+  marteau, masse, massue, nunchaku, boucliers ; le Pic de guerre s'empoisonne. **Il faut l'aptitude Empoisonnement des
+  armes** (Idan, 2026-11-03 ; Labo d'alchimie, doc 11 §7) : sinon la fiole reste à la ceinture et ne compte pas dans le
+  profil. La sarbacane empoisonne d'elle-même.
 - **Usage** : en combat, **action rapide**, **sur soi seulement** ; consommée. Les autres repartent avec le mercenaire.
 - **Distribution libre** : elles se donnent et se reprennent sans jet, sans affinité, sans limite, sans historique
   (première poche libre).
-- **Génération** : **1D6 de chaque sorte** au stock de départ (doc 11 §16) ; **5 %** de chance qu’une recrue en ait une
-  (sorte au hasard). **Valeur** : 25 PO (soins, mana), 20 PO (poison).
+- **Génération** : **1D6 de chaque sorte** au stock de départ (doc 11 §16), au tier de la réputation du capitaine
+  (même table que l'équipement) ; **5 %** de chance qu'une recrue porte une potion, n'importe laquelle, **T1 ou T2**
+  (Idan, 2027-01-01 : « n'importe quelle potion t1 ou 2 pour une recrue »), jamais la fiole.
+- **Valeur** : valeur de base × multiplicateur du tier (× 0,6, × 3, × 12, × 62,5 : `economy.item_value`) ; le marchand
+  vend × 1,5. Soins : 30, 150, 600, 3 125 PO. La fiole reste à 20 PO.
+- **Vente** : les marchands gardent les potions de soins et de mana et la fiole, à leur tier ; les autres potions
+  existent sans être vendues (Idan, 2027-01-01 : « On peut déjà les faire exister sans les vendre ? »).
 - **IA et combat automatique** : soins sous 30 % des PV ; mana quand il ne suffit plus pour aucun sort connu ; poison au
-  premier contact, juste avant de frapper. Pas de potions pour les ennemis pour l’instant.
+  premier contact, juste avant de frapper. Elle ne boit pas encore les autres potions. Pas de potions pour les ennemis.
 - **XP** : les PV rendus comptent pour la Constitution (doc 08).
 
 ### Bâtons (Idan, 2026-10-29)

@@ -119,10 +119,15 @@
         .map(c=>({name:c.nom,file:c.code+".jpg",present:Boolean(c.portrait),url:c.portrait?"assets/"+c.portrait:null}))}))};
   }
 
+  // Une image par tier pour une potion (Idan, 2027-01-01 : Petite, normale, Grande, Énorme) ; une seule pour la Fiole de
+  // poison, sans tier. Les tiers et leurs noms : potions.js.
   function potionSection(reference){
-    return {key:"potions",title:"Potions et fioles",master:"assets-src/Potions/<code>.png",
-      note:"Un PNG transparent par code, sans tier.",
-      groups:[{name:"Ceinture",items:rows(reference.potions).map(p=>({name:p.nom,file:p.code+".png",key:"potions/"+p.code}))}]};
+    const potions=(globalThis.MercenairesPotions||require("./potions.js")).createPotionRules({reference});
+    return {key:"potions",title:"Potions et fioles",master:"assets-src/Potions/<code>-<tier>.png",
+      note:"Un PNG transparent par potion et par tier ; un seul, <code>.png, pour la Fiole de poison.",
+      groups:[{name:"Ceinture",items:potions.rows.flatMap(p=>potions.tiered(p)
+        ?potions.TIERS.map(t=>({name:potions.nameOf(p,t),file:`${p.code}-${t}.png`,key:`potions/${p.code}-${t}`}))
+        :[{name:p.nom,file:p.code+".png",key:"potions/"+p.code}])}]};
   }
 
   function equipmentSection(reference){

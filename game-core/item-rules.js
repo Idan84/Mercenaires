@@ -16,7 +16,9 @@
   root.MercenairesItemRules=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   const tierOf=item=>Math.min(4,Math.max(1,Math.round(Number(item?.tier)||1)));
-  const tierValue=(row,prefix,item)=>Number(row?.[prefix+"_t"+tierOf(item)])||0;
+  // La colonne <préfixe>_t<tier> d'une ligne, telle quelle (une valeur, un nom ; potions.js) ; tierValue : en nombre.
+  const tierColumn=(row,prefix,tier)=>row?.[prefix+"_t"+tier];
+  const tierValue=(row,prefix,item)=>Number(tierColumn(row,prefix,tierOf(item)))||0;
   const resistance=(base,multiplier)=>base>=0?base*multiplier:base/multiplier;
   const NEUTRAL=Object.freeze({tier:null,nom:null,code:null,multiplicateur_bonus:1,multiplicateur_malus:1});
   // tierTable(item-tiers.json) : la fonction qui donne à un objet la ligne de son tier.
@@ -25,5 +27,5 @@
     const byTier=new Map((Array.isArray(data)?data:(data?.rows||[])).map(r=>[Number(r.tier),r]));
     return item=>item&&item.tier!=null&&!UNTIERED.has(item.itemType)&&byTier.get(tierOf(item))||NEUTRAL;
   }
-  return {tierOf,tierValue,resistance,tierTable,NEUTRAL};
+  return {tierOf,tierValue,tierColumn,resistance,tierTable,NEUTRAL};
 });

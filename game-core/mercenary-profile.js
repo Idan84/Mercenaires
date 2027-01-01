@@ -14,10 +14,12 @@
   const martial=typeof module!=="undefined"&&module.exports?require("./martial.js"):root.MercenairesMartial;
   // Le tier d'un objet (item-rules.js).
   const itemRules=typeof module!=="undefined"&&module.exports?require("./item-rules.js"):root.MercenairesItemRules;
-  const api=factory(bodySize,martial,itemRules);
+  // Les potions et leurs tiers (potions.js).
+  const potions=typeof module!=="undefined"&&module.exports?require("./potions.js"):root.MercenairesPotions;
+  const api=factory(bodySize,martial,itemRules,potions);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesProfile=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(BodySize,Martial,ItemRules){
+})(typeof globalThis!=="undefined"?globalThis:this,function(BodySize,Martial,ItemRules,Potions){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
@@ -30,7 +32,7 @@
     const categories=(data.categories||[]).map(cat=>({...cat,sous:(cat.sous||[]).map(sub=>({...sub,key:cat.code+"."+sub.code}))}));
     const subByKey=new Map(categories.flatMap(cat=>cat.sous.map(sub=>[sub.key,sub])));
     const spellRoles=data.sorts||{},creatureRoles=data.creatures||{};
-    const weaponRows=rows(reference?.weapons),potionRows=rows(reference?.potions);
+    const weaponRows=rows(reference?.weapons),potionRules=Potions.createPotionRules({reference});
     const constant=Tables.constants(reference);
 
     // ---- L'étalon : adversaire de mesure, jamais montré ----
@@ -106,19 +108,26 @@
     const best=values=>{ const v=values.filter(x=>x!=null&&Number.isFinite(x)); return v.length?Math.max(...v):null; };
     const stat=(character,name)=>engine.statWithGear({character,activeSet:1},name);
 
-    // Objets à la ceinture (belt_item_1 à 4) : potions et fioles.
+    // Objets à la ceinture (belt_item_1 à 4) : potions et fioles, avec leur effet à leur tier (potions.js).
     function beltPotions(character){
       const slots=character.equipment?.slots||{};
       const ids=new Set(Object.entries(slots).filter(([slot,id])=>/^belt_item/.test(slot)&&id).map(([,id])=>id));
       return (character.items||[]).filter(item=>item.itemType==="potion"&&ids.has(item.id))
-        .map(item=>potionRows.find(r=>r.nom===item.name||"potion:"+r.code===item.templateId)).filter(Boolean);
+        .map(item=>potionRules.effect(item)).filter(Boolean);
+    }
+    // L'étalonnage mesure chaque recrue comme si elle portait la potion de la source, à son tier normal (T2), comme l'aura :
+    // une recrue ne porte qu'une potion sur vingt, d'une sorte parmi douze, trop peu pour poser des seuils (2027-01-01).
+    function calibrationPotion(effet){
+      const r=potionRules.rows.find(p=>p.effet===effet);
+      return r?potionRules.effect({itemType:"potion",templateId:"potion:"+r.code,tier:2}):null;
     }
     // Poison : dégâts × tours × chance qu'un coup blesse × chance que l'étalon ne résiste pas.
     // La fiole ne compte que s'il sait empoisonner une arme (Idan, 2026-11-03) ; l'étalonnage (calibrate) la mesure chez
-    // tous ceux qui en portent une, pour poser les seuils, comme l'aura.
+    // tous, comme s'ils en portaient une, pour poser les seuils, comme l'aura.
     function poisonSet(character,set,ranged,context={}){
       const skilled=context.calibrate||engine.canPoisonWeapon({character});
-      const vial=skilled?beltPotions(character).find(p=>p.effet==="poison_arme"):null;
+      const vial=skilled?beltPotions(character).find(p=>p.effet==="poison_arme")
+        ||(context.calibrate?calibrationPotion("poison_arme"):null):null;
       const defender=refs().leger;
       const resisted=engine.poisonResistChance(defender)/100;
       const turns=Number(engine.POISON?.turns)||3;
@@ -127,7 +136,7 @@
       const bonus=Number(engine.tierModifiers(held.item)?.multiplicateur_bonus)||1;
       const dice=Number(String(held.weapon.degats_pv_base||"").match(/^(\d+)/)?.[1])||1;
       const blowgun=held.weapon.empoisonne?Math.ceil(10*dice*bonus-1e-9):0;
-      const amount=Math.max(blowgun,vial?Number(vial.degats_poison)||0:0);
+      const amount=Math.max(blowgun,vial?Number(vial.poison)||0:0);
       if(!amount) return null;
       const hit=strike(held.unit,defender,ranged?"ranged":"melee",ranged?midRange(held.unit):1);
       return amount*turns*hit.pHit*(1-resisted);
@@ -176,8 +185,10 @@
         const melee=strike(refs().leger,unit,"melee",1).pHit*(1-parry),ranged=strike(refs().archer,unit,"ranged",6).pHit;
         return 1-(melee+ranged)/2;
       },
-      potions_soin:c=>{
-        const heal=beltPotions(c).filter(p=>p.effet==="soin").reduce((sum,p)=>sum+(Number(p.pourcentage)||0),0);
+      potions_soin:(c,context={})=>{
+        const worn=beltPotions(c).filter(p=>p.effet==="soin");
+        const heal=(worn.length?worn:context.calibrate?[calibrationPotion("soin")].filter(Boolean):[])
+          .reduce((sum,p)=>sum+(Number(p.value)||0),0);
         return heal?heal/100*engine.maxHp({character:c,activeSet:1}):null;
       },
       perception:c=>stat(c,"Perception"),

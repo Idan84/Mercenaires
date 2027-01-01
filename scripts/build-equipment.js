@@ -120,15 +120,18 @@ function main(){
     console.log(`Frames/${file} → ${out}.webp`);
   }
 
-  // Les fioles n'ont pas de tier. Leur code sert de nom au PNG et aux deux WebP.
+  // Les potions : une image par tier, <code>-<tier>.png (Idan, 2027-01-01), ou une seule, <code>.png, pour toutes (la
+  // Fiole de poison, sans tier, et les images d'avant les tiers). Le nom du PNG sert aux deux WebP.
   for(const {code} of rows("potions.json")){
-    const file=code+".png",source=path.join(ROOT,"assets-src","Potions",file);
-    if(!fs.existsSync(source)) continue;
-    const out="potions/"+code;
-    available.push(out);
-    if(!wanted("Potions/"+file)) continue;
-    for(const dir of [OUT,OUT_LARGE]) fs.mkdirSync(path.join(dir,"potions"),{recursive:true});
-    convertirObjet(source,path.join(OUT,out+".webp"),path.join(OUT_LARGE,out+".webp"));
+    for(const name of [code,...[1,2,3,4].map(t=>code+"-"+t)]){
+      const file=name+".png",source=path.join(ROOT,"assets-src","Potions",file);
+      if(!fs.existsSync(source)) continue;
+      const out="potions/"+name;
+      available.push(out);
+      if(!wanted("Potions/"+file)) continue;
+      for(const dir of [OUT,OUT_LARGE]) fs.mkdirSync(path.join(dir,"potions"),{recursive:true});
+      convertirObjet(source,path.join(OUT,out+".webp"),path.join(OUT_LARGE,out+".webp"));
+    }
   }
 
   available.sort();

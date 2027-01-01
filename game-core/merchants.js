@@ -44,6 +44,9 @@
   // onAcquire(state, item) : à l'achat (une monture reçoit son nom : stables.js, giveName).
   function createMerchantRules({reference,generator,affinity=null,random=Math.random,canStore=null,onAcquire=null}={}){
     const oldSteward=OldSteward?OldSteward.createOldSteward({reference}):null;
+    // Une potion est dans sa liste par sa sorte, quel que soit son tier (« Grande potion de soins » : Potion de soins).
+    const potions=(globalThis.MercenairesPotions||require("./potions.js")).createPotionRules({reference});
+    const listedName=item=>item?.itemType==="potion"?potions.row(item)?.nom||item.name:item?.name;
     const constant=Tables.constants(reference);
     const C={
       base:constant("merchants.arrival.base",0.3),
@@ -186,7 +189,7 @@
       return Math.max(1,Math.round(value*C.margin*(1-C.affinityFactor*(Number(affinityScore)||0)/100)*(1-(Number(stewardBonus)||0))));
     }
 
-    const specialtyOf=(merchant,item)=>(merchant?.sells||[]).some(s=>s.type===item?.itemType&&(s.school?s.school===item?.school:s.name===item?.name));
+    const specialtyOf=(merchant,item)=>(merchant?.sells||[]).some(s=>s.type===item?.itemType&&(s.school?s.school===item?.school:s.name===listedName(item)));
     const quantityKey=item=>`${item?.itemType}|${item?.name}|${Number(item?.tier)||1}`;
 
     // Prix de rachat (vous vendez), ou null si l'objet n'a pas de valeur. options : affinity, steward (bonus), specialty,

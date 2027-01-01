@@ -122,7 +122,7 @@ marchands. ⚠ : moins de deux marchands.
 
 <!-- couverture:debut (généré par node scripts/merchant-coverage.js : ne pas modifier à la main) -->
 
-**Bilan** : 103 objets ; **103** vendus par au moins 2 marchands (les montures : un marchand chacune), **0** par un seul, **0** par aucun.
+**Bilan** : 113 objets ; **113** vendus par au moins 2 marchands (les montures : un marchand chacune), **0** par un seul, **10** par aucun.
 
 **32 marchands**, dont 16 marchandes.
 
@@ -243,8 +243,18 @@ marchands. ⚠ : moins de deux marchands.
 | Bagues | Bague du nécromancien | Gudrun, Cairn, Bimble | 3 |
 | Bagues | Bague du soigneur | Aymeric, Dottie | 2 |
 | Fioles | Fiole de poison | Isska, Calaena, Malaika | 3 |
+| Fioles | Potion de dextérité | — | 0 |
+| Fioles | Potion de force | — | 0 |
 | Fioles | Potion de mana | Dottie, Bimble, Kippa | 3 |
+| Fioles | Potion de peau de pierre | — | 0 |
+| Fioles | Potion de perception | — | 0 |
+| Fioles | Potion de puissance magique | — | 0 |
+| Fioles | Potion de résistance à la foudre | — | 0 |
+| Fioles | Potion de résistance au feu | — | 0 |
+| Fioles | Potion de résistance au froid | — | 0 |
 | Fioles | Potion de soins | Gorma, Isska, Dottie | 3 |
+| Fioles | Potion de téléportation | — | 0 |
+| Fioles | Potion de vitesse | — | 0 |
 | Montures | Cerbère | Bruga | 1 |
 | Montures | Destrier | Amar | 1 |
 | Montures | Licorne | Ysolwen | 1 |

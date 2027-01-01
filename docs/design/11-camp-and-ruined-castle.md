@@ -1243,8 +1243,9 @@ des fenêtres :
   chance), **capes** (résistance physique, esquive, discrétion), **paires de gants** (pièges, dextérité, force),
   **culottes** (charisme, intimidation, affinité), **bagues** (parmi onze : chance, courage, une par école de magie),
   **casques ou chapeaux** (constitution, intelligence, dresseur) ;
-- **potions et fioles** : **1D6 de chaque sorte** (potion de soins, potion de mana, fiole de poison) ; elles se donnent
-  et se reprennent librement, sans négociation.
+- **potions et fioles** : **1D6 de chaque sorte** (les douze potions et la fiole de poison, doc 05), chaque potion au
+  tier de la réputation du capitaine (même table de tier) ; elles se donnent et se reprennent librement, sans
+  négociation.
 
 ### L'intendant (Idan, 2026-10-24)
 

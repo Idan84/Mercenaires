@@ -1909,7 +1909,7 @@
     {
       "nom": "Stock de départ — fioles, nombre de dés",
       "code": "company.starting_stock.potion_dice_count",
-      "description": "La compagnie démarre avec (nombre de dés)D(faces) fioles de chaque sorte (potion de soins, potion de mana, fiole de poison) : 1D6, comme les autres objets (Idan, 2026-10-29).",
+      "description": "La compagnie démarre avec (nombre de dés)D(faces) fioles de chaque sorte (les douze potions, au tier de la réputation du capitaine, et la fiole de poison ; doc 05) : 1D6, comme les autres objets (Idan, 2026-10-29).",
       "formule": "Stock d’armes de départ",
       "valeur": 1,
       "version": "V1"

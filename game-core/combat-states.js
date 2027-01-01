@@ -32,7 +32,9 @@
         malus:distinct([unit?.statMalus&&(unit.statMalus.code||"statMalus"),unit?.mindFog&&(unit.mindFog.code||"mindFog"),
           unit?.frenzy&&(unit.frenzy.code||"frenzy"),...buffs.filter(([code,fx])=>isMalus(code,fx)).map(([code])=>code)]),
         bonus:distinct([...buffs.filter(([code,fx])=>!isMalus(code,fx)).map(([code])=>code),
-          ...Object.values(unit?.elementalBonus||{}).map(b=>b?.code)])
+          ...Object.values(unit?.elementalBonus||{}).map(b=>b?.code),
+          // Potions de résistance et de peau de pierre (mission.js, resistanceFloor).
+          ...Object.values(unit?.resistanceFloor||{}).map(b=>b?.code&&"potion:"+b.code)])
       };
     }
     // Combien d'effets de chaque sorte porte l'unité (0 : éteint).

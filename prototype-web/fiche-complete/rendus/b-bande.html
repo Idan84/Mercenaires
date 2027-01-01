@@ -1,6 +1,6 @@
 <section class="bande">
 <div class="col"><h3>{{t.origines}}</h3>
-<div class="pictos">{{#pictos}}{{#goutte}}<span class="picto goutte" title="{{nom}}"><img src="assets/pictos/goutte-rubis.webp" alt=""><img src="{{src}}" alt="{{nom}}"></span>{{/goutte}}{{^goutte}}<img class="picto" src="{{src}}" alt="{{nom}}" title="{{nom}}" style="{{optique}}">{{/goutte}}{{/pictos}}</div>
+<div class="pictos">{{#pictos}}{{#goutte}}<span class="picto goutte" data-picto-kind="{{kind}}" data-picto-name="{{nom}}"><img src="assets/pictos/goutte-rubis.webp" alt=""><img src="{{src}}" alt="{{nom}}"></span>{{/goutte}}{{^goutte}}<img class="picto" src="{{src}}" alt="{{nom}}" data-picto-kind="{{kind}}" data-picto-name="{{nom}}" style="{{optique}}">{{/goutte}}{{/pictos}}</div>
 <strong data-mesure>{{#culture}}{{culture}}{{/culture}}{{^culture}}{{peuple}}{{/culture}}</strong></div>
 <div class="col"><h3>{{t.reputation}}</h3>
 <div class="etoiles" role="img" aria-label="{{reputation.niveau}}">{{#reputation.liste}}<i class="etoile{{#plein}} etoile--{{metal}}{{/plein}}"></i>{{/reputation.liste}}</div>

@@ -34,7 +34,7 @@ assert.deepEqual(Lumber.CRAFTS,Object.keys(METIERS));
 for(const [code,[competence,matiere,penchant]] of Object.entries(METIERS)){
   const r=row(code);
   assert.deepEqual([r.metier.competence,r.metier.matiere,r.niveaux,r.prix_base,r.jours_base,r.penchant,r.niveau_depart,r.places],
-    [competence,matiere,10,row("lumber_camp").prix_base,row("lumber_camp").jours_base,penchant,1,false],code);
+    [competence,matiere,10,row("lumber_camp").prix_base,row("lumber_camp").jours_base,penchant,null,false],code);
   assert.match(r.metier.chez,/^chez l(e |’)/,code);
 }
 assert.deepEqual(Lumber.CRAFTS.filter(code=>row(code).metier.copie),["enchanter"],"seul l'Enchanteur copie");
@@ -54,6 +54,10 @@ const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>
 const forge=rules.craftWorkers.blacksmith;
 const captain=generator.createCaptain({id:1});
 const state=rules.createCampaign({captain,squad:[2,3,4,5].map(id=>generator.createMercenary({id,captain}))});
+// Les ateliers sont à construire (Idan, 2027-01-01 : « On va remettre au niveau 0 toutes les salles sauf la cabane et la
+// guilde ») ; ici, le Forgeron est bâti.
+assert.equal(rules.buildingLevel(state,"blacksmith"),0,"à construire");
+state.company.camp.buildings.blacksmith={level:1,construction:null};
 const [, a, b, c, d]=state.company.roster;
 // La valeur du métier : Forge + Artisanat (Idan, 2026-12-31 : « On fait comme pour les armes ») ; les deux à v, la
 // production est celle d'une compétence seule à v.
@@ -167,6 +171,7 @@ assert.equal(reference.characterSheetCopy.contrat.sources.craft,"Artisanat");
 
 // Un autre métier : le Tanneur, sa compétence et des objets de cuir.
 const tanner=rules.craftWorkers.tanner;
+state.company.camp.buildings.tanner={level:1,construction:null};
 c.skills.craft["Travail du cuir"]=50;c.skills.camp.Artisanat=50;
 assert.equal(tanner.send(state,c.id).accepted,true);
 [morning]=rules.advanceTime(state,1);

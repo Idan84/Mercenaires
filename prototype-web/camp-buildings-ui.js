@@ -333,7 +333,7 @@ function trainingAssignButton(c,code){
   const rules=campaignRules(),room=rules.trainingRooms?.(c).find(r=>r.code===code);
   if(!room) return "";
   const full=rules.roomPlacesUsed(c,code)>=room.places;
-  return `<button type="button" class="cap-btn captain-train" data-training-pick="${esc(code)}"${full?' disabled data-bulle="Plus de place."':""}>Affecter</button>`;
+  return `<button type="button" class="cap-btn cap-btn--plein presence-affecter" data-training-pick="${esc(code)}"${full?' disabled data-bulle="Plus de place."':""}>Affecter</button>`;
 }
 // Ce qu'il fait aujourd'hui, pour le registre : son rôle (sa salle, son poste, son travail), sinon Pilier de comptoir, ou
 // son état (ui.js, rosterStatus).

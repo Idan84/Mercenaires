@@ -29,7 +29,7 @@ const row=code=>reference.campBuildings.rows.find(r=>r.code===code);
 const e=row("enchanter");
 assert.ok(Lumber.CRAFTS.includes("enchanter"));
 assert.deepEqual([e.niveaux,e.prix_base,e.jours_base,e.niveau_depart,e.penchant],[10,row("lumber_camp").prix_base,
-  row("lumber_camp").jours_base,1,""]);
+  row("lumber_camp").jours_base,null,""]);
 assert.deepEqual(e.metier,{competence:"Enchantement",matiere:null,chez:"chez l’Enchanteur",copie:true});
 assert.deepEqual(e.xp_travail,{"Puissance magique":5});
 assert.ok(e.amelioration);
@@ -52,8 +52,10 @@ const [, a, b, c]=state.company.roster;
 // Enchantement + Artisanat (la valeur montrée, comme à la forge) ; l'école du sort.
 const setEnch=(m,shown,school)=>{ m.skills.craft.Enchantement=shown/2;m.skills.camp.Artisanat=shown/2;m.skills.magic.Vie=school; };
 const manual=code=>generator.createItemByName("manual",code);
-const level=n=>{ state.company.camp.buildings.enchanter.level=n; };
-assert.equal(rules.buildingLevel(state,"enchanter"),1,"niveau 1 d'office");
+const level=n=>{ state.company.camp.buildings.enchanter={level:n,construction:null}; };
+// À construire (Idan, 2027-01-01 : « On va remettre au niveau 0 toutes les salles sauf la cabane et la guilde »).
+assert.equal(rules.buildingLevel(state,"enchanter"),0,"à construire");
+level(1);
 
 // 1. La durée : 40 × (50 ÷ X)³ ÷ (1 + 0,1 × niveau), au jour supérieur, entre 1 et 40 ; X = (Enchantement + Artisanat
 // + école) ÷ 2. Le tableau montré à Idan : école à 1, recrue moyenne, bonne, meilleure, maître ; niveaux 1, 5 et 10.

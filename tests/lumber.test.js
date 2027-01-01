@@ -49,9 +49,9 @@ const affinityOf=m=>Number(m.affinityAcquired)||0;
 
 // Il faut la Cabane ; 1 bûcheron par niveau. Elle est là dès le début d'une partie, au niveau 1 (Idan, 2026-12-30).
 assert.deepEqual(state.company.camp.buildings.lumber_camp,{level:1,construction:null});
-// La Guilde et les sept ateliers du Village aussi (Idan, 2026-12-30 : « Niveau 1 d'office »).
-assert.deepEqual(Object.entries(state.company.camp.buildings).map(([code,b])=>code+":"+b.level),["lumber_camp:1","miners_guild:1",
-  "cabinetmaker:1","blacksmith:1","pyrotechnist:1","tailor:1","enchanter:1","jeweler:1","tanner:1"]);
+// La Guilde aussi ; les sept ateliers sont à construire (Idan, 2027-01-01 : « On va remettre au niveau 0 toutes les
+// salles sauf la cabane et la guilde »).
+assert.deepEqual(Object.entries(state.company.camp.buildings).map(([code,b])=>code+":"+b.level),["lumber_camp:1","miners_guild:1"]);
 state.company.camp.buildings={};
 assert.equal(lumber.canSend(state,first).reason,"Il faut d’abord construire la Cabane du bûcheron.");
 state.company.camp.buildings={lumber_camp:{level:2,construction:null}};
@@ -156,6 +156,38 @@ html=ui.lumberHtml(state);
 assert.match(html,new RegExp(`<h4>Bûcherons \\(2 / 3\\)</h4><div class="merc-tiles">[\\s\\S]*>${third.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">\\+2 bois</span>[\\s\\S]*>${second.name}</button>\\s*<span class="merc-mini-state merc-mini-state--ready">dès demain · \\+\\d+ bois</span>`));
 assert.match(html,/<p class="camp-work-output">Production : \+\d+ bois par jour<\/p>/);
 assert.match(html,new RegExp(`data-course="lumber" data-work-withdraw="${second.id}">Retirer`));
+// Affecter (Idan, 2027-01-01 : « Il manque un bouton Assigner dans toutes les salles du village ! ») : au pied du
+// parchemin des ouvriers, le bouton des salles d'entraînement, grisé quand c'est plein ; il ouvre le registre (le
+// capitaine d'abord, puis du meilleur au moins bon) ; la petite croix d'un ouvrier l'en retire.
+const sheets=[],presence={open:null,page:0,pick:null};
+const work=new Function("game","campaignRules","renderAvatar","fmt","esc","studyFill","renderReputationStars","presenceButton",
+  "presenceSheet","presenceCard","registerEntry","campPresence",
+  fs.readFileSync(path.join(ROOT,"prototype-web","merc-card-ui.js"),"utf8")+"\n"+fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8")+"\nreturn {campWorkPresence};")(
+  {campaign:state,referenceData:reference},()=>rules,()=>"",fmt,esc,text=>String(text||""),()=>"",(key,title,sub)=>[key,title,sub].join("|"),
+  (key,o)=>{ sheets.push({key,...o});return "parchemin"; },(m,{detail})=>`<carte ${m.id}> ${detail}`,
+  (m,action,label,role,detail,locked,talk,extra)=>({id:m.id,action,label,role,detail,locked,extra}),presence);
+const lumberSheet=()=>{ const out=work.campWorkPresence(state,"lumber_camp");return {out,sheet:sheets.pop()}; };
+let {out:workOut,sheet}=lumberSheet();
+assert.deepEqual([workOut.html,workOut.panneau,sheet.key,sheet.title,sheet.places],
+  ["work:lumber_camp|Bûcherons|2 mercenaires","parchemin","work:lumber_camp","Bûcherons",{used:2,total:3}]);
+assert.equal(sheet.foot,'<button type="button" class="cap-btn cap-btn--plein presence-affecter" data-work-pick="work:lumber_camp">Affecter</button>');
+assert.deepEqual(sheet.cards.map(card=>card.match(/data-work-withdraw="(\d+)"/)?.[1]).map(Number).sort(),[second.id,third.id].sort(),
+  "la croix de chaque ouvrier");
+assert.ok(sheet.cards.every(card=>card.includes('class="presence-retirer" data-course="lumber"')));
+presence.pick="work:lumber_camp";
+({sheet}=lumberSheet());
+assert.deepEqual([sheet.title,sheet.close,sheet.filter,sheet.empty,sheet.foot],["Affecter",'data-work-pick=""',true,"Personne à affecter.",undefined]);
+assert.ok(sheet.cards.every(card=>card.action==="data-work-send"&&card.label==="Affecter"&&card.extra==='data-course="lumber"'));
+assert.ok(!sheet.cards.some(card=>[second.id,third.id].includes(card.id)),"pas ceux qui y sont déjà");
+const picked=sheet.cards.filter(card=>card.id!==state.company.captainId).map(card=>Number(card.detail.match(/\+(\d+) bois/)[1]));
+assert.deepEqual(picked,[...picked].sort((a,b)=>b-a),"du meilleur au moins bon, en bois par jour");
+const captainCard=sheet.cards.find(card=>card.id===state.company.captainId);
+if(captainCard) assert.equal(sheet.cards[0],captainCard,"le capitaine d'abord");
+presence.pick=null;
+lumber.send(state,first.id);
+({sheet}=lumberSheet());
+assert.match(sheet.foot,/data-work-pick="work:lumber_camp" disabled data-bulle="Plus de place\.">Affecter</,"plein : grisé");
+lumber.withdraw(state,first.id);
 const copy=reference.lumberDialogue;
 assert.ok(copy.send.accepted.length>=3);
 const uiSource=fs.readFileSync(path.join(ROOT,"prototype-web","lumber-ui.js"),"utf8");

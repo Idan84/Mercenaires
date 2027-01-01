@@ -41,7 +41,6 @@
 .presence-vide--ligne{grid-column:2/-1;align-self:center}
 /* Le bouton du capitaine, en bas du parchemin, centré. */
 .presence-pied{display:flex;justify-content:center;gap:18px}
-.presence-pied .captain-train{min-width:340px}
 /* Garde du corps (guard-ui.js). Les dimensions du parchemin, sa croix et le registre de sélection restent communs.
    Sans texte de lieu, tout l'espace sous le titre revient à l'annonce. */
 .presence-sheet--intro>.presence-texte:empty{display:none}
@@ -81,8 +80,9 @@
 .guard-offer-amount strong{margin:0 10px 0 12px;color:var(--bordeaux);font:700 41px/1 var(--police-texte);font-variant-numeric:lining-nums}
 .guard-offer-amount em{font:italic 500 23px/1 var(--police-texte);color:var(--encre-2)}
 /* Le bouton capitaine en grand, le même pour affecter un garde et pour construire (Idan, 2026-12-31 : « en général, nos
-   boutons capitaine sont plus hauts »). */
-.cap-btn:is(.guard-assign,.construction-bouton){--cap-h:81px;width:240px;font:700 18px/1 var(--police-titre);letter-spacing:.12em;text-transform:uppercase}
+   boutons capitaine sont plus hauts »), et pour affecter dans une salle ou un lieu de travail (Idan, 2027-01-01 : « un
+   bouton capitaine normal et pas un ultrafin »). */
+.cap-btn:is(.guard-assign,.construction-bouton,.presence-affecter){--cap-h:81px;width:240px;font:700 18px/1 var(--police-titre);letter-spacing:.12em;text-transform:uppercase}
 /* Une seule étiquette (y compris le genre et le peuple réunis) tient sur la ligne du titre. */
 .guard-reqs--single{display:flex;align-items:center;margin-top:40px}
 .guard-reqs--single h4{flex:1;margin:0 12px 0 0}

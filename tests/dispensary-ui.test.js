@@ -235,7 +235,7 @@ assert.match(sheet(),/<b>\+7 XP par jour<\/b>/);
 // L'affectation (Idan, 2026-12-30 : « on change le bouton pour les affecter et on peut les retirer ») : une croix sur chaque
 // élève ; « Affecter » en bas du parchemin, grisé quand la salle est pleine.
 assert.match(sheet(),/<button type="button" class="presence-retirer" data-training-remove="1" aria-label="Retirer Merc 0 de l’entraînement">×<\/button>/);
-assert.match(sheet(),/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-training-pick="baths_sauna" disabled data-bulle="Plus de place\.">Affecter<\/button><\/div>/);
+assert.match(sheet(),/<div class="presence-pied"><button type="button" class="cap-btn cap-btn--plein presence-affecter" data-training-pick="baths_sauna" disabled data-bulle="Plus de place\.">Affecter<\/button><\/div>/);
 assert.doesNotMatch(sheet(),/S’entraîner personnellement/);
 let removed;
 context.removeTrainingOrder=id=>{removed=id;};

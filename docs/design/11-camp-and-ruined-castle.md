@@ -707,8 +707,19 @@ bûcheron et la Guilde des mineurs. Toutes deux sont **au niveau 1 dès le débu
 peux déplacer le labo d'alchimie dans le village ») ; il reste à construire, comme avant. Puis **les sept ateliers**
 (Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier / Enchanteur/ Bijoutier /
 Tanneur ») : avec le Labo (l'Alchimie), un lieu par métier de l'Artisanat, dans cet ordre Travail du bois, Forge, Armes
-à feu & Explosifs, Couture, Enchantement, Joaillerie et Travail du cuir. Ils sont **au niveau 1 dès le début d'une
-partie** (« Niveau 1 d'office »). Les sept ont leur métier (ci-dessous) ; l'Enchanteur a en plus la copie des manuels.
+à feu & Explosifs, Couture, Enchantement, Joaillerie et Travail du cuir. Ils sont **à construire** (Idan, 2027-01-01 :
+« On va remettre au niveau 0 toutes les salles sauf la cabane et la guilde » ; avant, « Niveau 1 d'office »). Les sept
+ont leur métier (ci-dessous) ; l'Enchanteur a en plus la copie des manuels.
+
+**Se déplacer et affecter dans le Village** (Idan, 2027-01-01 : « il manque le bouton en bas à droite, à côté du
+chateau du village pour se balader dans les différentes salles. Il manque un bouton Assigner dans toutes les salles du
+village ! »). Dans le Village et dans chacun de ses bâtiments, le bouton du lieu, à côté de « Château » dans la barre du
+bas, s'appelle « Village » : la vue du Village, puis ses bâtiments construits, dans l'ordre de son tableau
+(`screen-ui.js`, `hudPlaceOf`). Le parchemin de leurs ouvriers a au pied le bouton « Affecter » des salles
+d'entraînement, grisé quand c'est plein ; il ouvre le registre de la compagnie dans le même parchemin, le capitaine
+d'abord, puis du meilleur au moins bon (le bois ou la pierre qu'il rapporterait, sinon son métier) ; une carte grisée
+dit pourquoi. Il y va sans refus. La petite croix d'un ouvrier l'en retire (`lumber-ui.js`, `campWorkPresence`). Le
+Palais des plaisirs, qui a le même parchemin, l'a aussi.
 
 **La boutique de l’Enchanteur** (`enchanter`, décors et titres validés par Idan le 1er janvier 2027 ; Chatty,
 Idan84/Mercenaires#1174). Du pupitre du copiste à la chaîne de presses impériales, le chat accompagne chaque étape. Les

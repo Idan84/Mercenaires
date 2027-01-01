@@ -143,10 +143,12 @@ ui.renderCampBuildings();
 assert.match(company(),/<strong data-bulle="Grimoires[^"]*">École de magie<\/strong><span>À construire<\/span>/);
 assert.match(company(),/data-camp-build="magic_school">Construire<\/button>\s*<span class="building-cost">1 000 PO · 320 bois · 80 pierre · 2 jours<\/span>/);
 assert.doesNotMatch(company(),/Salle du Feu/,"pas de salle avant l'École");
-// Construction en parchemin (Idan, 2026-12-31) : les bâtiments à construire (le Dortoir, la Cabane, la Guilde et les
-// ateliers du Village sont là dès le début) ; les salles de la Taverne avec les salles, aucune autre avant son bâtiment.
+// Construction en parchemin (Idan, 2026-12-31) : les bâtiments à construire (le Dortoir, la Cabane et la Guilde sont là
+// dès le début ; les ateliers du Village sont à construire, Idan, 2027-01-01 : « On va remettre au niveau 0 toutes les
+// salles sauf la cabane et la guilde ») ; les salles de la Taverne avec les salles, aucune autre avant son bâtiment.
 assert.deepEqual(ui.constructionListEntries(game.campaign,"build").map(e=>e.code),["dispensary","baths","magic_school","ludus",
-  "survival_academy","blade_circle","watchtower","alchemy_lab","terror_cave","pleasure_palace","dungeon","trainer_barn"]);
+  "survival_academy","blade_circle","watchtower","alchemy_lab","terror_cave","pleasure_palace","dungeon","trainer_barn",
+  "cabinetmaker","blacksmith","pyrotechnist","tailor","enchanter","jeweler","tanner"]);
 assert.deepEqual(ui.constructionListEntries(game.campaign,"rooms").map(e=>[e.code,e.group]),[["canteen","Taverne"],["cellar","Taverne"]]);
 ui.buildCampBuilding("magic_room_fire");
 assert.deepEqual(log.at(-1),{message:"Salle du Feu : il faut d’abord École de magie au niveau 1.",kind:"bad"});

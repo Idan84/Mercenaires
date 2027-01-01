@@ -84,21 +84,52 @@ function campWorkHtml(c,course){
 // Ceux qui travaillent au lieu, dans son parchemin (Idan, 2026-12-26 : le Palais, « proche du module les mercenaires
 // présents (juste une variante) ») : le bouton et le parchemin ouvert à droite, comme « À l'entraînement »
 // (camp-buildings-ui.js, presenceButton et presenceSheet) ; chacun avec ce que dit l'ancienne carte (dès demain, ce qu'il
-// rapporte). On l'y envoie et on l'en retire par le menu Discuter de sa fiche.
+// rapporte) et sa petite croix pour l'en retirer. Affecter (Idan, 2027-01-01 : « Il manque un bouton Assigner dans
+// toutes les salles du village ! ») : le bouton des salles d'entraînement (trainingAssignButton), en bas du parchemin,
+// grisé quand c'est plein ; il ouvre le registre dans le même parchemin, le capitaine d'abord, puis du meilleur au moins
+// bon dans ce que demande le travail ; une carte grisée dit pourquoi. Il y va sans refus (sendCampWorker, son accord).
+// La croix du registre revient aux ouvriers.
+// Ce qu'il vaut pour ce travail : ce qu'il rapporterait en bois ou en pierre, sinon son métier (la valeur montrée, ui.js).
+function workValue(rules,c,m){
+  if(rules.resource) return Math.round(rules.workerOutput(c,m));
+  const skill=rules.metier?.competence,shown=skill&&typeof shownNamedValue==="function"?shownNamedValue(m,skill):NaN;
+  return Math.round(Number.isFinite(shown)?shown:Number(rules.craftSkill?.(m))||0);
+}
+function workValueText(rules,value,copy){
+  if(rules.resource) return String(copy.worker_output||"").replace("{n}",fmt(value));
+  return rules.metier?.competence?rules.metier.competence+" "+fmt(value):"";
+}
+function campWorkPickCards(c,rules,course,copy){
+  const captain=c.company.captainId,working=new Set(rules.entriesOf(c).map(e=>e.id));
+  return rolePickList(c,c.company.roster.filter(m=>!m.dungeon&&!working.has(m.id)))
+    .map(m=>({m,value:workValue(rules,c,m)})).sort((a,b)=>(b.m.id===captain)-(a.m.id===captain)||b.value-a.value)
+    .map(({m,value})=>{
+      const check=rules.canSend(c,m);
+      return registerEntry(m,"data-work-send","Affecter",check.ok?rolePickName(c,m):check.reason,workValueText(rules,value,copy),
+        !check.ok,false,`data-course="${esc(course)}"`);
+    });
+}
 function campWorkPresence(c,code){
   const course=Object.keys(CAMP_WORKS).find(k=>campWorkRules(k)?.HALL===code),rules=course?campWorkRules(course):null;
   if(!c||!rules||!(rules.slots(c)>0)) return null;
   const copy=campWorkCopy(course).panel||{};
   // Sa propre clé (work:…) : la Cabane et la Guilde ont aussi « À l'entraînement » (Idan, 2026-12-30).
-  const entries=rules.entriesOf(c),n=entries.length,nobody="Personne aujourd’hui",key="work:"+code;
+  const entries=rules.entriesOf(c),n=entries.length,nobody="Personne aujourd’hui",key="work:"+code,slots=rules.slots(c);
+  const places={used:n,total:slots};
   const cards=entries.map(entry=>{
     const m=c.company.roster.find(x=>x.id===entry.id);
     if(!m) return "";
     const notes=workNotes(rules,c,entry,m,copy);
-    return presenceCard(m,{detail:notes.join(" · ")});
+    return `<div class="presence-slot">${presenceCard(m,{detail:notes.join(" · ")})}
+      <button type="button" class="presence-retirer" data-course="${esc(course)}" data-work-withdraw="${esc(m.id)}" aria-label="${esc(copy.withdraw||"")} ${esc(m.name)}">×</button></div>`;
   }).filter(Boolean);
-  return {html:presenceButton(key,copy.title||"",n?`${fmt(n)} mercenaire${n>1?"s":""}`:nobody),
-    panneau:presenceSheet(key,{title:copy.title||"",places:{used:n,total:rules.slots(c)},cards,empty:nobody})};
+  const full=n>=slots;
+  const assign=`<button type="button" class="cap-btn cap-btn--plein presence-affecter" data-work-pick="${esc(key)}"${full?' disabled data-bulle="Plus de place."':""}>Affecter</button>`;
+  const panneau=campPresence.pick===key
+    ?presenceSheet(key,{title:"Affecter",places,cards:campWorkPickCards(c,rules,course,copy),empty:"Personne à affecter.",
+      close:'data-work-pick=""',filter:true})
+    :presenceSheet(key,{title:copy.title||"",places,cards,empty:nobody,foot:assign});
+  return {html:presenceButton(key,copy.title||"",n?`${fmt(n)} mercenaire${n>1?"s":""}`:nobody),panneau};
 }
 if(typeof parcheminUi!=="undefined") parcheminUi.brique("ouvriers",({c,code,level})=>level?campWorkPresence(c,code):"");
 
@@ -127,6 +158,8 @@ function sendCampWorker(memberId,course){
   if(!m) return;
   const result=campWorkRules(course).send(game.campaign,m.id);
   if(!result.ok){ tavernLog(result.reason,"warn"); return; }
+  // Affecté depuis le registre du parchemin : on revient à ses ouvriers.
+  if(typeof campPresence!=="undefined"){ campPresence.pick=null;campPresence.page=0; }
   saveGame();
   renderGame();
   if(m.id===game.campaign.company.captainId){ tavernLog(campWorkCopy(course).panel?.captain||"","gear"); return; }
@@ -167,6 +200,8 @@ function logCampWork(report,course){
 
 function initializeCampWork(){
   document.addEventListener("click",event=>{
+    const pick=event.target.closest?.("[data-work-pick]");
+    if(pick){ campPresence.pick=pick.dataset.workPick||null;campPresence.page=0;renderBuildingPage();return; }
     const send=event.target.closest?.("[data-work-send]");
     if(send){ sendCampWorker(send.dataset.workSend,send.dataset.course); return; }
     const withdraw=event.target.closest?.("[data-work-withdraw]");

@@ -1694,7 +1694,7 @@
       "image_construction": "assets/village/cartes/cabinetmaker-10.webp",
       "image_niveau": "assets/village/cartes/cabinetmaker-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Travail du bois",
         "matiere": "Bois",
@@ -1729,7 +1729,7 @@
       "image_construction": "assets/village/cartes/blacksmith-10.webp",
       "image_niveau": "assets/village/cartes/blacksmith-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Forge",
         "matiere": "Métal",
@@ -1764,7 +1764,7 @@
       "image_construction": "assets/village/cartes/pyrotechnist-10.webp",
       "image_niveau": "assets/village/cartes/pyrotechnist-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Armes à feu & Explosifs",
         "matiere": "Poudre",
@@ -1799,7 +1799,7 @@
       "image_construction": "assets/village/cartes/tailor-10.webp",
       "image_niveau": "assets/village/cartes/tailor-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Couture",
         "matiere": "Tissu",
@@ -1834,7 +1834,7 @@
       "image_construction": "assets/village/cartes/enchanter-10.webp",
       "image_niveau": "assets/village/cartes/enchanter-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Enchantement",
         "matiere": null,
@@ -1870,7 +1870,7 @@
       "image_construction": "assets/village/cartes/jeweler-10.webp",
       "image_niveau": "assets/village/cartes/jeweler-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Joaillerie",
         "matiere": "Bijoux",
@@ -1905,7 +1905,7 @@
       "image_construction": "assets/village/cartes/tanner-10.webp",
       "image_niveau": "assets/village/cartes/tanner-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Travail du cuir",
         "matiere": "Cuir",

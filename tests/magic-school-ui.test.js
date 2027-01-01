@@ -65,7 +65,7 @@ click(fire);
 assert.match(box.innerHTML,/data-camp-build="magic_room_fire" disabled/);
 assert.doesNotMatch(box.innerHTML,/data-captain-train=/,"le capitaine s'entraîne depuis le module");
 run(`campPresence.open="${fire}";renderBuildingPage()`);
-assert.match(box.innerHTML,/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-training-pick="magic_room_fire">Affecter<\/button><\/div>/);
+assert.match(box.innerHTML,/<div class="presence-pied"><button type="button" class="cap-btn cap-btn--plein presence-affecter" data-training-pick="magic_room_fire">Affecter<\/button><\/div>/);
 run("presenceReset();renderBuildingPage()");
 // Le hall replié (Idan, 2026-12-26 : « un bouton rétractable ») : à l'arrivée, le bandeau « École de magie » et tout le
 // hall ; au clic, le parchemin se déplie, et le reste pendant la visite ; sa languette ou Échap le replient.
@@ -309,7 +309,7 @@ rules.trainingRooms=c=>[...roomsBefore(c),{code:school,building:school,label:"Sa
 const chosenBefore=rules.captainTraining;
 rules.captainTraining=()=>null;
 run('campPresence.open="magic_school";renderBuildingPage()');
-assert.match(box.innerHTML,/class="cap-btn captain-train[^"]*" data-training-pick=/);
+assert.match(box.innerHTML,/class="cap-btn cap-btn--plein presence-affecter" data-training-pick=/);
 rules.captainTraining=chosenBefore;
 run("presenceReset();renderBuildingPage()");
 assert.doesNotMatch(box.innerHTML,/<select/,"plus de liste déroulante pour le capitaine");

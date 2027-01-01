@@ -82,7 +82,7 @@ for(const code of ATELIERS){
   const row=byCode.get(code);
   assert.equal(P.pageOf(code).cle,row.metier?"atelier_metier":"atelier",code);
   assert.deepEqual([row.niveau_depart,row.niveaux,row.prix_base,row.requiert,row.lieu],
-    row.metier?[1,10,byCode.get("lumber_camp").prix_base,null,null]:[1,1,null,null,null],code);
+    row.metier?[null,10,byCode.get("lumber_camp").prix_base,null,null]:[1,1,null,null,null],code);
 }
 
 // Le rendu : l'en-tête, les briques dans l'ordre, le menu, puis les panneaux et les fenêtres.
@@ -123,13 +123,14 @@ Object.assign(rules,{palaceWorkers:{HALL:"pleasure_palace",slots:()=>2,entriesOf
 Object.assign(ctx,{presenceButton:(key,title,sub)=>`<button data-presence-open="${key}">${title} · ${sub}</button>`,
   presenceSheet:(key,{title,places,cards,empty})=>`<aside class="presence">${title} ${places.used}/${places.total} ${cards.join("")||empty}</aside>`,
   presenceCard:(m,{detail})=>`<div class="carte-m">${m.name} ${detail}</div>`,
-  MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js")});
+  campPresence:{open:null,page:0,pick:null},MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js")});
 for(const f of ["lumber-ui.js","dungeon-ui.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT,"prototype-web",f),"utf8"),ctx);
 const campagne={day:4,company:{roster:[{id:"a",name:"Aldo"}]}};
 levels.pleasure_palace=1;levels.dungeon=1;
 html=P.render(P.pageOf("pleasure_palace"),{c:campagne,code:"pleasure_palace"});
 assert.match(html,/<button data-presence-open="work:pleasure_palace">Au Palais · 1 mercenaire<\/button>/,"ceux qui travaillent au Palais");
-assert.match(html,/<aside class="presence">Au Palais 1\/2 <div class="carte-m">Aldo dès demain<\/div><\/aside>/);
+// Chaque carte a sa croix pour le retirer (lumber-ui.js, campWorkPresence).
+assert.match(html,/<aside class="presence">Au Palais 1\/2 <div class="presence-slot"><div class="carte-m">Aldo dès demain<\/div>\s*<button type="button" class="presence-retirer" data-course="palace" data-work-withdraw="a"[^>]*>×<\/button><\/div><\/aside>/);
 assert.doesNotMatch(html,/À l’entraînement/,"le hall du Palais n'apprend rien");
 html=P.render(P.pageOf("dungeon"),{c:campagne,code:"dungeon"});
 assert.match(html,/<nav class="batiment-menu" aria-label="Le Cachot"><button data-presence-open="dungeon">Au cachot · 1 mercenaire<\/button><button disabled>Avoir une discussion approfondie<\/button><\/nav>/,

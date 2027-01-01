@@ -796,7 +796,7 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   « Améliorer ». On l'y envoie par le menu Discuter de sa fiche (« Chez le Forgeron »…),
   sans refus ; le journal du matin dit l'or de l'atelier. Les objets du surplus ne sont annoncés nulle part (Idan,
   2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention ») : on les trouve dans son sac. Textes :
-  `craft-dialogue.json`, un seul pour les six (`{chez}`, `{atelier}`). Titres de niveau : ceux de Chatty
+  `craft-dialogue.json`, un seul pour les sept (`{chez}`, `{atelier}`). Titres de niveau : ceux de Chatty
   (Idan84/Mercenaires#1164), dans `camp-building-level-titles.json` ; ceux de l'Enchanteur sont à écrire (le texte
   d'attente d'ici là).
 
@@ -835,7 +835,13 @@ compétence Enchantement. Ils gagnent aussi en xp en puissance magique, 5/jour �
 
   - **comme une fabrication** : elle prend sa file, un jour de présence après l'autre ; absent (mission, blessure), elle
     attend. Ces jours-là, il ne travaille pas à l'atelier : ni or, ni XP du travail. Annulée, ou l'enchanteur retiré de
-    l'atelier, le manuel revient et la copie commencée est perdue.
+    l'atelier, le manuel revient et la copie commencée est perdue ;
+  - **l'écran** (pré-maquette ; `prototype-web/craft-ui.js`, brique `fabriquer`, textes `craft-dialogue.json`,
+    `copie`) : « Copier » à la place de « Fabriquer » (son image attend : la case d'attente) ; la file de l'enchanteur
+    dit quand commence chaque copie et ses jours restants (« Demain · 11 jours », « Dans 12 jours · 11 jours »),
+    chacune avec « Annuler » ; « Copier un manuel » : les manuels du stock, grisés quand il ne connaît pas l'école (la
+    raison au survol), la durée pour lui (« 11 jours de copie ») et le bouton rouge « Copier ». Sur la page, sa carte
+    dit « copie un manuel » ; le journal du matin dit le manuel copié.
 
 **La Cabane du bûcheron** — un **lieu de travail**, sans salle ni entraînement (Idan, 2026-12-31 : « Tu peux virer les
 salles, on retire le merlin et la masse... Ça devient juste un lieu de travail » ; avant, Le Billot y entraînait les

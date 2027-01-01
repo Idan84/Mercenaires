@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
   "name": "craft-dialogue",
-  "description": "Les ateliers de métier du Village (Idan, 2026-12-30 ; règles : game-core/lumber.js) : y faire travailler un mercenaire à partir de demain, jusqu'à ce qu'on le retire, sans refus. Un texte pour les six ateliers : {chez} (« chez le Forgeron ») et {atelier} (« Forgeron ») viennent de camp-buildings.json. panel : le module des mercenaires présents ({nom}, {n} : ce qu'il rapportera demain, sa part des débouchés) ; send : la demande, les répliques, l'issue ; fabrication : la fabrication (Idan, 2026-12-31 : cinq objets pour un meilleur ; une file par artisan, {n} : sa place ou leur nombre), le bouton du parchemin, son panneau, ce qu'on dit dans le journal ({prenom}) ; log : le journal du matin ({or} ; made, masterpiece : l'objet fabriqué, {objet}). L'emplacement de gemme (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes ») : fabrication.socket_* ({p} : sa chance, {or} : son coût) ; log.socket_done, socket_failed. Les objets du surplus ne sont annoncés nulle part (Idan, 2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention »). {masculin|féminin} selon celui qui parle. Pré-maquette : textes de JC, à retoucher librement.",
+  "description": "Les ateliers de métier du Village (Idan, 2026-12-30 ; règles : game-core/lumber.js) : y faire travailler un mercenaire à partir de demain, jusqu'à ce qu'on le retire, sans refus. Un texte pour les sept ateliers : {chez} (« chez le Forgeron ») et {atelier} (« Forgeron ») viennent de camp-buildings.json. panel : le module des mercenaires présents ({nom}, {n} : ce qu'il rapportera demain, sa part des débouchés) ; send : la demande, les répliques, l'issue ; fabrication : la fabrication (Idan, 2026-12-31 : cinq objets pour un meilleur ; une file par artisan, {n} : sa place ou leur nombre), le bouton du parchemin, son panneau, ce qu'on dit dans le journal ({prenom}) ; log : le journal du matin ({or} ; made, masterpiece : l'objet fabriqué, {objet}). L'emplacement de gemme (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes ») : fabrication.socket_* ({p} : sa chance, {or} : son coût) ; log.socket_done, socket_failed. Les objets du surplus ne sont annoncés nulle part (Idan, 2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention »). {masculin|féminin} selon celui qui parle. Pré-maquette : textes de JC, à retoucher librement. La copie d'un manuel de sort chez l'Enchanteur (Idan, 2027-01-01 : « On peut leur demander de dupliquer un manuel de sort ») : copie, qui remplace fabrication pour lui ({n} : leur nombre ou ses jours ; {jours} : ses jours de copie) ; panel.copying ; log.copied ({objet} : le manuel).",
   "panel": {
     "title": "À l’atelier",
     "starting": "dès demain",
     "withdraw": "Retirer",
     "withdrawn": "{nom} ne travaillera plus {chez}.",
     "worker_output": "+{n} PO",
-    "crafting": "fabrique demain"
+    "crafting": "fabrique demain",
+    "copying": "copie un manuel"
   },
   "send": {
     "proposal": "On a besoin de bras {chez}, à partir de demain. Vous y allez.",
@@ -24,7 +25,8 @@
     "made": "{prenom} a fabriqué : {objet}.",
     "masterpiece": "{prenom} a fabriqué un chef-d’œuvre : {objet}.",
     "socket_done": "{prenom} a ajouté un emplacement de gemme : {objet}.",
-    "socket_failed": "{prenom} n’a pas réussi à ajouter d’emplacement de gemme : {objet}."
+    "socket_failed": "{prenom} n’a pas réussi à ajouter d’emplacement de gemme : {objet}.",
+    "copied": "{prenom} a copié : {objet}."
   },
   "fabrication": {
     "title": "Fabriquer",
@@ -49,5 +51,19 @@
     "socket_cost": "{or} PO",
     "socket_confirm": "Ajouter l’emplacement",
     "socket_empty": "Aucun objet à améliorer"
+  },
+  "copie": {
+    "title": "Copier",
+    "planned_count": "{n} à copier",
+    "planned": "Copie demain",
+    "planned_many": "{n} jours de copie",
+    "add": "Copier un manuel",
+    "confirm": "Copier",
+    "logged": "{prenom} a {jours} de copie {chez}.",
+    "cancelled": "{prenom} ne fera pas cette copie.",
+    "days_left": "{n} jours",
+    "day_left": "1 jour",
+    "duration": "{jours} de copie",
+    "empty": "Aucun manuel à copier"
   }
 }

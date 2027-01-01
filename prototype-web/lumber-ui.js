@@ -48,8 +48,8 @@ let campWorkOpen=null;
 // (lumber.js, potionChance ; Idan, 2027-01-01 : « on marque % de fabriquer un potion (on calcule en T1) »).
 const workNotes=(rules,c,entry,m,copy)=>{
   const gold=rules.metier?(rules.course==="alchemy"?rules.potionChance(c,m):rules.craftEarnings(c,m)):0;
-  // Une fabrication dans sa file (craft-ui.js) : demain, il ne rapporte rien.
-  return [entry.startDay>c.day?copy.starting:"",entry.crafts?.length?copy.crafting:"",
+  // Une fabrication dans sa file (craft-ui.js) : demain, il ne rapporte rien ; chez l'Enchanteur, il copie un manuel.
+  return [entry.startDay>c.day?copy.starting:"",entry.crafts?.length?(rules.copies?copy.copying:copy.crafting):"",
     rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m)))
       :gold>0?String(copy.worker_output||"").replace("{n}",fmt(gold)):""].filter(Boolean);
 };

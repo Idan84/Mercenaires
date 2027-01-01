@@ -693,8 +693,27 @@ peux déplacer le labo d'alchimie dans le village ») ; il reste à construire, 
 (Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier / Enchanteur/ Bijoutier /
 Tanneur ») : avec le Labo (l'Alchimie), un lieu par métier de l'Artisanat, dans cet ordre Travail du bois, Forge, Armes
 à feu & Explosifs, Couture, Enchantement, Joaillerie et Travail du cuir. Ils sont **au niveau 1 dès le début d'une
-partie** (« Niveau 1 d'office »). Leur page n'a que son titre pour l'instant. L'Enchanteur, sans prix ni niveau suivant,
-n'a pas encore de fonction ; les six autres ont leur métier (ci-dessous).
+partie** (« Niveau 1 d'office »). Les six ateliers de métier sont décrits ci-dessous. L’Enchanteur a sa propre progression
+visuelle. En jeu, sa page affiche encore uniquement son nom au niveau 1, sans prix ni niveau suivant.
+
+**La boutique de l’Enchanteur** (`enchanter`, décors et titres validés par Idan le 1er janvier 2027). L’Enchanteur
+copie des manuels de sorts. Du pupitre du copiste à la chaîne de presses impériales, le chat accompagne chaque
+étape. Les dix fonds laissent le côté gauche au parchemin. Le métier et les améliorations restent à intégrer.
+
+| Niveau | Titre du décor | Fichier du fond et de la vignette |
+| --- | --- | --- |
+| 1 | Le Copiste sans le sou | `enchanter-01.webp` |
+| 2 | La Plume buissonnière | `enchanter-02.webp` |
+| 3 | La Copie en quatre exemplaires | `enchanter-03.webp` |
+| 4 | Le Démon de l’encrier | `enchanter-04.webp` |
+| 5 | Un sacré coup de presse | `enchanter-05.webp` |
+| 6 | La Relieuse à huit pattes | `enchanter-06.webp` |
+| 7 | Les Neuf Plumes du paon | `enchanter-07.webp` |
+| 8 | La Rotative des arcanes | `enchanter-08.webp` |
+| 9 | Le Palais des copies | `enchanter-09.webp` |
+| 10 | L’Imprimerie impériale | `enchanter-10.webp` |
+
+Dans `prototype-web/assets/village/`, les fonds sont dans `fonds/` et les vignettes dans `cartes/`.
 
 **Les métiers des ateliers** (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or, environ 75 Po
 à la creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même

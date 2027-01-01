@@ -5,11 +5,12 @@ const CampJournal=(()=>{
   const model=CompanyChronicle,{title,faces,member,candidate,fallen,agreed,status,required}=model;
   const dialog=()=>$("company-journal");
   const pictures={gold:"hud/picto-or",heal:"fiche/emblemes/regeneration",merchant:"hud/pictos-bas/marchand",
-    march:"hud/pictos-bas/combat",swords:"hud/pictos-bas/combat",build:null,
+    march:"hud/pictos-bas/combat",swords:"hud/pictos-bas/combat",build:"hud/pictos-bas/construction",
     alert:"hud/pictos-bas/discussions",back:"hud/pictos-bas/chateau",up:"fiche/emblemes/vol",
     book:"hud/pictos-bas/journal",tavern:"journal/chope",guest:"journal/usurier",purse:"journal/bourse",
     bird:"journal/pigeon",pigeon:"hud/pictos-bas/nouvelles",left:"kit/fleches/gauche",right:"kit/fleches/droite"};
-  // Une image attendue (null : l'icône de Construction, Idan, 2026-12-30) : la case d'attente à sa place.
+  // Une image attendue (null) : la case d'attente à sa place. La Construction a le casque de chantier de Chatty,
+  // celui de la barre du bas (Idan, 2027-01-01 : « Picto de Chatty »).
   const icon=(key,size,cl="art")=>pictures[key]===null?`<span class="${cl} image-attente" style="width:${size}px;height:${size}px" aria-hidden="true"></span>`
     :`<img class="${cl}" src="assets/${pictures[key]||pictures.book}.webp" width="${size}" height="${size}" alt="">`;
   const button=(act,html,cl="btn",attrs="")=>`<button type="button" class="${cl}" data-log-act="${act}" ${attrs}>${html}</button>`;

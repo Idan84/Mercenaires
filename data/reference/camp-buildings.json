@@ -81,11 +81,11 @@
     },
     {
       "key": "image_amelioration",
-      "source": "L'image de la brique « Améliorer » (prototype-web/assets/dormitory/icones/<nom>.webp) ; null = la case d'attente, en attendant l'image"
+      "source": "L'icône de la brique « Améliorer » (prototype-web/assets/dormitory/icones/<nom>.webp), quand le lieu n'a pas encore de vignette (image_construction) ; null = la case d'attente, en attendant l'image"
     },
     {
       "key": "image_construction",
-      "source": "L'image du lieu à son dernier niveau, en tête de sa carte dans Construction (Idan, 2026-12-31 : « Chaque grande vue a toujours en haut une image 16:9 du batiment au dernier niveau (effet Big Mac !) ») ; null = la case d'attente"
+      "source": "L'image du lieu à son dernier niveau, en tête de sa carte dans Construction (Idan, 2026-12-31 : « Chaque grande vue a toujours en haut une image 16:9 du batiment au dernier niveau (effet Big Mac !) ») et dans la brique « Améliorer » (Idan, 2027-01-01 : « Vignette 10 ») ; null = la case d'attente"
     },
     {
       "key": "image_niveau",

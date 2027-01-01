@@ -43,7 +43,8 @@ l'**Initial Squad**. Constructions et améliorations progressent en **jours**.
   aussi : sa qualité a un dernier niveau, ses places et les quartiers des lieutenants non. Le journal de bord reprend
   la ligne et, sur sa page, **les deux vignettes** : le lieu à son dernier niveau (ce qu'on avait commandé), puis sa
   version actuelle (`camp-buildings.json`, `image_niveau`, l'image de chaque niveau) ; une seule au dernier niveau,
-  aucune pour un lieu sans image (le Dortoir, le Labo…). Le bulletin garde la case d'attente de l'icône de Construction.
+  aucune pour un lieu sans image (le Dortoir, la Cave…). Le bulletin montre le casque de chantier de Chatty, celui de la
+  barre du bas (Idan, 2027-01-01 : « Picto de Chatty »).
 - **Les salles, par bâtiment** (« il faut qu'on fasse un mini menu à onglet ou autre pour les batiments, pour voir les
   salles uniquement dans la page de leur batiment ») : un onglet par bâtiment, ses salles seules.
 - **Les bâtiments** : ceux qui ont un prix, ateliers du Village compris. **Le Dortoir**, en tête des bâtiments à
@@ -509,8 +510,9 @@ carte. Un seul format de données pour toutes les cartes : `building-maps.json` 
 **La brique « Améliorer »** (Idan, 2026-12-26 : « un template avec des briques et des valeurs conditionnelles. On va
 mettre ça sur toutes les pages du jeu »), la même sur tous les parchemins (Dispensaire, Bains et Sauna, École et ses
 salles, Cantine, bâtiments d'entraînement et leurs salles) ; un écran ne lui donne que le bâtiment, tout le reste vient
-des données (`camp-buildings.json`) et des règles. **Son image** : `image_amelioration`, sinon la case d'attente. **Son
-titre** : « Améliorer », ou « Construire » s'il n'est pas bâti, puis `dans_la_phrase` (« le Ludus », « les bains »,
+des données (`camp-buildings.json`) et des règles. **Son image** : la vignette du dernier niveau, `image_construction`
+(Idan, 2027-01-01 : « Vignette 10 »), sinon l'icône `image_amelioration`, sinon la case d'attente. **Son titre** :
+« Améliorer », ou « Construire » s'il n'est pas bâti, puis `dans_la_phrase` (« le Ludus », « les bains »,
 « l’école »), sinon « la salle ». **Sa ligne**, jamais « Niveau N », selon le cas : l'amélioration en cours, le niveau
 maximal, la condition, la même partout (« Ludus : niveau 4 requis », « Bains chauds : niveau 2 requis » : sans accord à
 faire), la salle du même bâtiment en chantier, sinon ce que le niveau suivant apporte, comme au Dortoir (« Réduit la
@@ -1089,8 +1091,9 @@ type sans avatar : un cadre provisoire sur la fiche. La mise en ligne crée le d
 ### Le sexe des compagnons animaux (Idan, 2027-01-01)
 
 « Tu peux rajouter à chaque animal compagnon un attribut sexe (F ou M) » ; « mais pas des anges ». F ou M, à chances
-égales, dès sa création (`game-core/mercenary-generator.js`, `sex`) ; les invocations n'en ont pas. Pas encore
-affiché : à décider avec Idan.
+égales, dès sa création (`game-core/mercenary-generator.js`, `sex`) ; les invocations n'en ont pas. Gardé en base, pas
+affiché (Idan, 2027-01-01 : « On les mets en base... Ca aidera à gérer la reproduction..mais plus tard ? ») : la
+reproduction n'a pas encore de règle.
 
 ### L'onglet Compagnon de la fiche complète (Idan, 2026-12-21)
 

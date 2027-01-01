@@ -78,19 +78,20 @@ function campUpgradeGain(c,code){
 }
 // La brique « Améliorer » des parchemins (Idan, 2026-12-25 : la version du Sauna partout ; 2026-12-26 : « un template
 // avec des briques et des valeurs conditionnelles »), la même sur tous les écrans, qui ne lui donnent que le code : son
-// image et son titre viennent des données (camp-buildings.json : image_amelioration, sinon la case d'attente ;
+// image et son titre viennent des données (camp-buildings.json : la vignette du dernier niveau, image_construction,
+// Idan, 2027-01-01 : « Vignette 10 » ; sans elle, l'icône image_amelioration ; sinon la case d'attente ;
 // « Améliorer » ou « Construire » et dans_la_phrase, sinon « la salle ») ; puis la ligne, le prix et les esclaves,
 // grisée s'il manque de quoi payer ou si le bâtiment parent n'a pas encore ce niveau. La ligne, selon le cas : le
 // chantier en cours, le niveau maximal, la condition, la même partout (« Ludus : niveau 4 requis », sans accord à faire),
 // la salle du même bâtiment en chantier, sinon ce que le niveau apporte (campUpgradeGain).
 function campUpgradeRow(c,code){
   const rules=campaignRules(),offer=campOffer(c,code);
-  const row=rules.campBuildingRow(code)||{},icon=row.image_amelioration||null;
+  const row=rules.campBuildingRow(code)||{},icon=row.image_amelioration||null,vignette=row.image_construction||"";
   const title=(rules.buildingLevel(c,code)?"Améliorer ":"Construire ")+(row.dans_la_phrase||"la salle");
-  if(offer.work||!offer.next) return dormitoryRow({attr:"",icon,disabled:true,
+  if(offer.work||!offer.next) return dormitoryRow({attr:"",icon,vignette,wide:true,disabled:true,
     title:offer.work?"Amélioration en cours":"Niveau maximal",
     sub:offer.work?`Niveau ${fmt(offer.work.level)}, prêt dans ${campDays(offer.work.endDay-c.day)}`:""});
-  return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub:offer.sub,
+  return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,vignette,wide:true,title,sub:offer.sub,
     gold:offer.cost.gold,wood:offer.cost.wood,stone:offer.cost.stone,days:offer.cost.days,short:offer.lack,disabled:offer.disabled})}</div>`;
 }
 // Le prochain niveau d'un lieu, la même offre partout (la brique « Améliorer », les listes de Construction) : le chantier
@@ -842,12 +843,15 @@ function campCostIcons({gold,wood,stone,days},short){
   const chip=(kind,picto,n,label)=>`<span class="dorm-cost${kind?" dorm-cost--"+kind:""}${lack[kind||"gold"]?" is-short":""}"><img src="assets/hud/${picto}.webp" alt="">${fmt(n)}<span class="sr-only"> ${label}</span></span>`;
   return gold==null?"":`<span class="dorm-costs">${chip("","picto-or",gold,"PO")}${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days">${DORMITORY_HOURGLASS}${fmt(days)}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span></span>`;
 }
-function dormitoryRow({attr,icon,face="",title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
+function dormitoryRow({attr,icon,face="",vignette="",wide=false,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
   const cost=campCostIcons({gold,wood,stone,days},short);
-  // La carte claire, la même partout : la carte de menu (un chevron) ou la carte d'action (un prix). Sans image (icon null),
-  // la case d'attente à sa place, en attendant l'image (imageWaiting). face : un portrait à la place de l'image.
-  return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}" ${attr}${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}"`:""}>
-        <span class="dorm-row-icon">${face||(icon?dormitoryIcon(icon):imageWaiting())}</span>
+  // La carte claire, la même partout : la carte de menu (un chevron) ou la carte d'action (un prix). Sans image (icon
+  // null), la case d'attente à sa place, en attendant l'image (imageWaiting). face : un portrait à la place de
+  // l'image ; vignette : une vignette 16:9 (la brique « Améliorer »), dans une case plus large (wide) où l'icône se
+  // centre à défaut.
+  const art=face||(vignette?`<img class="dorm-vignette" src="${esc(vignette)}" alt="" loading="lazy">`:icon?dormitoryIcon(icon):imageWaiting());
+  return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}${wide?" dorm-row--vignette":""}" ${attr}${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}"`:""}>
+        <span class="dorm-row-icon">${art}</span>
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" data-bulle="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;

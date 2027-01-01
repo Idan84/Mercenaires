@@ -69,6 +69,9 @@ assert.equal(entries.find(e => e.text.startsWith("Dortoir niveau 10")).detail, p
 const journal = read("prototype-web/journal-ui.js");
 assert.match(journal, /else if\(e\.icon==="build"\) body=buildArt\(e\)\+action\("company","Voir les constructions"\);/);
 assert.match(journal, /campBuildArt\(e\.building,e\.level\)/);
+// Son icône : le casque de chantier de Chatty, celui de la barre du bas (Idan, 2027-01-01 : « Picto de Chatty »).
+assert.match(journal, /build:"hud\/pictos-bas\/construction"/);
+assert.ok(fs.existsSync(path.join(root, "prototype-web/assets/hud/pictos-bas/construction.webp")));
 
 // La fenêtre « Construction des salles » : la vignette du dernier niveau par défaut, pour tous les bâtiments à salles.
 assert.match(ui, /function campPlansWindow\(c,codes,\{close,parent,vignette=row=>row\.image_construction\|\|"",sub=\(\)=>""\}\)/);

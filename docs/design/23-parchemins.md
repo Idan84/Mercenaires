@@ -110,7 +110,7 @@ de valeur, une fatigue de 0, ne s'affiche pas) :
 | `liste_construction` | La liste ouverte en grand : trois grandes cartes par page entre deux flèches ; chacune, l'image du lieu à son dernier niveau (l'effet Big Mac), son nom, ce que le niveau apporte (à améliorer, le niveau visé devant), son prix ou son chantier, le bouton capitaine (« Construire », « Améliorer ») ; les salles, un onglet par bâtiment ; le Dortoir en tête des bâtiments à améliorer, qui ouvre son parchemin Construction | Aucune liste ouverte | `camp-buildings.json` (`image_construction`), les règles (chantier, prix, condition) |
 | `filet` | Le filet de la charte, effilé aux deux bouts | Jamais | — |
 | `esclaves` | « Faire venir des esclaves » (or +50 %, durée divisée par 2) | Jamais | La case des chantiers |
-| `ameliorer` | La brique « Améliorer » : image, titre, ligne (toujours une : la phrase du bâtiment, un principe sans chiffre), prix, esclaves (doc 11) | Jamais : sa ligne dit le chantier en cours ou le niveau maximal | `camp-buildings.json` (`dans_la_phrase`, `image_amelioration`, `amelioration`), les règles |
+| `ameliorer` | La brique « Améliorer » : la vignette du dernier niveau (sinon une icône), titre, ligne (toujours une : la phrase du bâtiment, un principe sans chiffre), prix, esclaves (doc 11) | Jamais : sa ligne dit le chantier en cours ou le niveau maximal | `camp-buildings.json` (`dans_la_phrase`, `image_construction`, `image_amelioration`, `amelioration`), les règles |
 
 ## Les pages
 

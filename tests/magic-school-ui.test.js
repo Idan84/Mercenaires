@@ -42,7 +42,10 @@ for(let h=1;h<=10;h++){
     run('openBuildingPage("magic_school")');
     assert.equal(classes["magic-school"],true);
     assert.equal((box.innerHTML.match(/class="magic-hit"/g)||[]).length,n?10:0,"les salles construites seules se cliquent");
-    const images=Array.from(box.innerHTML.matchAll(/src="assets\/magic-school\/([^"]+)"/g),m=>m[1]);
+    // La brique « Améliorer » montre la vignette du dernier niveau (Idan, 2027-01-01 : « Vignette 10 ») ; les autres
+    // images suivent les niveaux.
+    assert.match(box.innerHTML,/<img class="dorm-vignette" src="assets\/magic-school\/Ecole-10\.webp"/);
+    const images=Array.from(box.innerHTML.replace(/<img class="dorm-vignette"[^>]*>/g,"").matchAll(/src="assets\/magic-school\/([^"]+)"/g),m=>m[1]);
     assert.deepEqual(images,["Ecole-"+tag(h)+".webp",...n?Object.values(art).map(name=>name+"-"+tag(n)+"-E"+tag(h)+".webp"):[]]);
     images.forEach(file=>files.add(file));
   }
@@ -367,7 +370,8 @@ for(const [room,name,spellName] of [
       const file="assets/magic-school/interiors/"+name+"-"+tag(n)+".webp";
       assert.ok(fs.existsSync(path.join(web,file)),file);
       assert.ok(box.innerHTML.includes('src="'+file+'"'));
-      assert.equal(box.innerHTML.match(/magic-school\/interiors\//g).length,1);
+      // Le décor de la salle à son niveau ; la brique « Améliorer », la vignette du dernier (Idan, 2027-01-01).
+      assert.equal(box.innerHTML.replace(/<img class="dorm-vignette"[^>]*>/g,"").match(/magic-school\/interiors\//g).length,1);
       // Pas de picto de l'école dans la salle pour l'instant (Idan, 2026-12-26 : « On vire le picto de l'école »).
       assert.ok(!box.innerHTML.includes('src="assets/pictos/'+icon+'.webp"'));
       // Les mercenaires présents (Idan, 2026-12-26) : le bouton dans la salle, le parchemin à droite au clic.

@@ -2621,6 +2621,10 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
    placeholder. Toujours »), hachurée pour se voir (camp-buildings-ui.js, imageWaiting). */
 .image-attente{display:block;box-sizing:border-box;width:64px;height:56px;border:2px dashed rgba(132,80,43,.55);border-radius:4px;
   background:repeating-linear-gradient(-45deg,rgba(132,80,43,.17) 0 6px,transparent 6px 12px)}
+/* La brique « Améliorer » (Idan, 2027-01-01 : « Vignette 10 ») : la vignette du dernier niveau, 16:9, aux bords de
+   celles de la Construction des salles (.plan-vignette) ; l'icône s'y centre quand la vignette manque. */
+.dorm-vignette{display:block;box-sizing:border-box;height:clamp(44px,calc(6.2 * var(--vh)),70px);aspect-ratio:16/9;object-fit:cover;
+  border:1px solid #6b40208c;border-radius:3px;box-shadow:0 2px 4px #51290e69}
 .dorm-row-icon .dorm-icon{max-width:76px;max-height:clamp(44px,calc(6.2 * var(--vh)),70px);filter:drop-shadow(0 2px 2px rgba(60,40,20,.35))}
 /* Un portrait à la place de l'image (Construction, « Demander conseil » : l'intendant ; Idan, 2026-12-31) : carré, le
    cadre doré de la petite carte de poste (.carte-directeur--petite). */
@@ -2631,6 +2635,7 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .dorm-row-text small{font-size:21px;color:var(--encre-2)}
 .dorm-row--action{grid-template-columns:84px auto auto 1fr;grid-template-rows:auto auto auto;align-items:end;gap:7px 10px;height:auto;
   min-height:clamp(56px,calc(7.6 * var(--vh)),84px);padding-right:12px}
+.dorm-row--action.dorm-row--vignette{grid-template-columns:clamp(88px,calc(12.6 * var(--vh)),136px) auto auto 1fr}
 .dorm-row--action .dorm-row-text{display:contents}
 .dorm-row--action .dorm-row-icon{grid-row:1/4;align-self:center}
 .dorm-row--action b{grid-column:2/-1;align-self:end}
